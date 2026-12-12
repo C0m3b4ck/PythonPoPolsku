@@ -16,7 +16,7 @@ showerror = Mbox.showerror
 
 class ReplaceDialogTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.root = Tk()
         cls.root.withdraw()
@@ -30,7 +30,7 @@ class ReplaceDialogTest(unittest.TestCase):
         cls.text.undo_block_stop = Mock()
         cls.dialog.text = cls.text
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         se.messagebox = orig_mbox
         del cls.text, cls.dialog, cls.engine

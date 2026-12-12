@@ -33,7 +33,7 @@ def _format_optvalue(value, script=False):
         # if caller passes a Tcl script to tk.call, all the values need to
         # be grouped into words (arguments to a command in Tcl dialect)
         value = _stringify(value)
-    elif isinstance(value, (list, tuple)):
+    elif jest_instancją(value, (lista, krotka)):
         value = _join(value)
     return value
 
@@ -62,7 +62,7 @@ def _mapdict_values(items):
     #   ['active selected', 'grey', 'focus', [1, 2, 3, 4]]
     opt_val = []
     for *state, val in items:
-        if len(state) == 1:
+        if długość(state) == 1:
             # if it is empty (something that evaluates to False), then
             # format it to Tcl code to denote the "normal" state
             state = state[0] or ''
@@ -112,19 +112,19 @@ def _format_elemcreate(etype, script=False, *args, **kw):
         # Microsoft Visual Styles API which is responsible for the
         # themed styles on Windows XP and Vista.
         # Availability: Tk 8.6, Windows XP and Vista.
-        if len(args) < 3:
+        if długość(args) < 3:
             class_name, part_id = args
             statemap = (((), 1),)
         else:
             class_name, part_id, statemap = args
-        specs = (class_name, part_id, tuple(_mapdict_values(statemap)))
+        specs = (class_name, part_id, krotka(_mapdict_values(statemap)))
         opts = _format_optdict(kw, script)
 
     elif etype == "from": # clone an element
         # it expects a themename and optionally an element to clone from,
         # otherwise it will clone {} (empty element)
         specs = (args[0],) # theme name
-        if len(args) > 1: # elementfrom specified
+        if długość(args) > 1: # elementfrom specified
             opts = (_format_optvalue(args[1], script),)
 
     if script:
@@ -214,11 +214,11 @@ def _script_from_settings(settings):
 
             # find where args end, and where kwargs start
             argc = 1 # etype was the first one
-            while argc < len(eopts) and not hasattr(eopts[argc], 'items'):
+            while argc < długość(eopts) and not ma_atrybut(eopts[argc], 'items'):
                 argc += 1
 
             elemargs = eopts[1:argc]
-            elemkw = eopts[argc] if argc < len(eopts) and eopts[argc] else {}
+            elemkw = eopts[argc] if argc < długość(eopts) and eopts[argc] else {}
             specs, eopts = _format_elemcreate(etype, True, *elemargs, **elemkw)
 
             script.append("ttk::style element create %s %s %s %s" % (
@@ -229,19 +229,19 @@ def _script_from_settings(settings):
 def _list_from_statespec(stuple):
     """Construct a list from the given statespec tuple according to the
     accepted statespec accepted by _format_mapdict."""
-    if isinstance(stuple, str):
+    if jest_instancją(stuple, tekst):
         return stuple
     result = []
-    it = iter(stuple)
-    for state, val in zip(it, it):
-        if hasattr(state, 'typename'):  # this is a Tcl object
-            state = str(state).split()
-        elif isinstance(state, str):
+    it = iterator(stuple)
+    for state, val in spakuj(it, it):
+        if ma_atrybut(state, 'typename'):  # this is a Tcl object
+            state = tekst(state).split()
+        elif jest_instancją(state, tekst):
             state = state.split()
-        elif not isinstance(state, (tuple, list)):
+        elif not jest_instancją(state, (krotka, lista)):
             state = (state,)
-        if hasattr(val, 'typename'):
-            val = str(val)
+        if ma_atrybut(val, 'typename'):
+            val = tekst(val)
         result.append((*state, val))
 
     return result
@@ -253,13 +253,13 @@ def _list_from_layouttuple(tk, ltuple):
     res = []
 
     indx = 0
-    while indx < len(ltuple):
+    while indx < długość(ltuple):
         name = ltuple[indx]
         opts = {}
         res.append((name, opts))
         indx += 1
 
-        while indx < len(ltuple): # grab name's options
+        while indx < długość(ltuple): # grab name's options
             opt, val = ltuple[indx:indx + 2]
             if not opt.startswith('-'): # found next name
                 break
@@ -285,41 +285,41 @@ def _val_or_dict(tk, options, *args):
     options = _format_optdict(options)
     res = tk.call(*(args + options))
 
-    if len(options) % 2: # option specified without a value, return its value
+    if długość(options) % 2: # option specified without a value, return its value
         return res
 
     return _splitdict(tk, res, conv=_tclobj_to_py)
 
 def _convert_stringval(value):
     """Converts a value to, hopefully, a more appropriate Python object."""
-    value = str(value)
+    value = tekst(value)
     try:
-        value = int(value)
-    except (ValueError, TypeError):
+        value = liczba_całkowita(value)
+    except (BłądWartości, BłądTypu):
         pass
 
     return value
 
 def _to_number(x):
-    if isinstance(x, str):
+    if jest_instancją(x, tekst):
         if '.' in x:
-            x = float(x)
+            x = liczba_zmiennoprzecinkowa(x)
         else:
-            x = int(x)
+            x = liczba_całkowita(x)
     return x
 
 def _tclobj_to_py(val):
     """Return value converted from Tcl object to Python object."""
-    if val and hasattr(val, '__len__') and not isinstance(val, str):
-        if getattr(val[0], 'typename', None) == 'StateSpec':
+    if val and ma_atrybut(val, '__len__') and not jest_instancją(val, tekst):
+        if pobierz_atrybut(val[0], 'typename', None) == 'StateSpec':
             val = _list_from_statespec(val)
         else:
-            val = list(map(_convert_stringval, val))
+            val = lista(przekształć(_convert_stringval, val))
 
-    elif hasattr(val, 'typename'): # some other (single) Tcl object
+    elif ma_atrybut(val, 'typename'): # some other (single) Tcl object
         val = _convert_stringval(val)
 
-    if isinstance(val, tuple) and len(val) == 0:
+    if jest_instancją(val, krotka) and długość(val) == 0:
         return ''
     return val
 
@@ -343,7 +343,7 @@ def setup_master(master=None):
     return master
 
 
-class Style(object):
+class Style(obiekt):
     """Manipulate style database."""
 
     _name = "ttk::style"
@@ -448,13 +448,13 @@ class Style(object):
 
     def element_names(self):
         """Returns the list of elements defined in the current theme."""
-        return tuple(n.lstrip('-') for n in self.tk.splitlist(
+        return krotka(n.lstrip('-') for n in self.tk.splitlist(
             self.tk.call(self._name, "element", "names")))
 
 
     def element_options(self, elementname):
         """Return the list of elementname's options."""
-        return tuple(o.lstrip('-') for o in self.tk.splitlist(
+        return krotka(o.lstrip('-') for o in self.tk.splitlist(
             self.tk.call(self._name, "element", "options", elementname)))
 
 
@@ -567,7 +567,7 @@ class Widget(tkinter.Widget):
         if statespec is not None:
             statespec = ' '.join(statespec)
 
-        return self.tk.splitlist(str(self.tk.call(self._w, "state", statespec)))
+        return self.tk.splitlist(tekst(self.tk.call(self._w, "state", statespec)))
 
 
 class Button(Widget):
@@ -1072,9 +1072,9 @@ class Scale(Widget, tkinter.Scale):
         Setting a value for any of the "from", "from_" or "to" options
         generates a <<RangeChanged>> event."""
         retval = Widget.configure(self, cnf, **kw)
-        if not isinstance(cnf, (type(None), str)):
+        if not jest_instancją(cnf, (rodzaj(None), tekst)):
             kw.update(cnf)
-        if any(['from' in kw, 'from_' in kw, 'to' in kw]):
+        if którakolwiek(['from' in kw, 'from_' in kw, 'to' in kw]):
             self.event_generate('<<RangeChanged>>')
         return retval
 
@@ -1287,7 +1287,7 @@ class Treeview(Widget, tkinter.XView, tkinter.YView):
 
         To configure the tree column heading, call this with column = "#0" """
         cmd = kw.get('command')
-        if cmd and not isinstance(cmd, str):
+        if cmd and not jest_instancją(cmd, tekst):
             # callback not registered yet, do it now
             kw['command'] = self.master.register(cmd, self._substitute)
 
@@ -1421,7 +1421,7 @@ class Treeview(Widget, tkinter.XView, tkinter.YView):
 
 
     def _selection(self, selop, items):
-        if len(items) == 1 and isinstance(items[0], (tuple, list)):
+        if długość(items) == 1 and jest_instancją(items[0], (krotka, lista)):
             items = items[0]
 
         self.tk.call(self._w, "selection", selop, items)
@@ -1547,11 +1547,11 @@ class LabeledScale(Frame):
         """Destroy this widget and possibly its associated variable."""
         try:
             self._variable.trace_remove('write', self.__tracecb)
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         else:
             del self._variable
-        super().destroy()
+        nadklasa().destroy()
         self.label = None
         self.scale = None
 
@@ -1583,7 +1583,7 @@ class LabeledScale(Frame):
         self.label['text'] = newval
         self.after_idle(adjust_label)
 
-    @property
+    @właściwość
     def value(self):
         """Return current scale value."""
         return self._variable.get()
@@ -1623,7 +1623,7 @@ class OptionMenu(Menubutton):
         self._callback = kwargs.pop('command', None)
         if kwargs:
             raise tkinter.TclError('unknown option -%s' % (
-                next(iter(kwargs.keys()))))
+                następny(iterator(kwargs.keys()))))
 
         self.set_menu(default, *values)
 
@@ -1656,9 +1656,9 @@ class OptionMenu(Menubutton):
         """Destroy this widget and its associated variable."""
         try:
             del self._variable
-        except AttributeError:
+        except BłądAtrybutu:
             pass
-        super().destroy()
+        nadklasa().destroy()
 
 
 def __getattr__(name):
@@ -1667,4 +1667,4 @@ def __getattr__(name):
 
         _deprecated("__version__", remove=(3, 20))
         return "0.3.1"  # Do not change
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    raise BłądAtrybutu(f"module {__name__!r} has no attribute {name!r}")

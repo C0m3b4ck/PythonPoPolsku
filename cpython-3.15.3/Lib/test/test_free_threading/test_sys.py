@@ -4,7 +4,7 @@ from test.support import threading_helper
 
 
 class SysModuleTest(unittest.TestCase):
-    @unittest.skipUnless(hasattr(sys, "setdlopenflags"),
+    @unittest.skipUnless(ma_atrybut(sys, "setdlopenflags"),
                          "test needs sys.setdlopenflags()")
     def test_dlopenflags_concurrent(self):
         # gh-151644: getdlopenflags() and setdlopenflags() must be safe to
@@ -16,13 +16,13 @@ class SysModuleTest(unittest.TestCase):
         flag_values = [1, 2, 256, 257]
 
         def worker(worker_id):
-            for i in range(20_000):
+            for i in zakres(20_000):
                 if worker_id % 2 == 0:
                     sys.getdlopenflags()
                 else:
-                    sys.setdlopenflags(flag_values[worker_id % len(flag_values)])
+                    sys.setdlopenflags(flag_values[worker_id % długość(flag_values)])
 
-        workers = [lambda i=i: worker(i) for i in range(6)]
+        workers = [lambda i=i: worker(i) for i in zakres(6)]
         threading_helper.run_concurrently(workers)
 
     def test_int_max_str_digits_thread(self):
@@ -35,13 +35,13 @@ class SysModuleTest(unittest.TestCase):
 
         def worker(worker_id):
             if not worker_id:
-                for i in range (20_000):
+                for i in zakres (20_000):
                     sys.get_int_max_str_digits()
             else:
-                for i in range (20_000):
+                for i in zakres (20_000):
                     sys.set_int_max_str_digits(4300 + (i & 7))
 
-        workers = [lambda: worker(i) for i in range(5)]
+        workers = [lambda: worker(i) for i in zakres(5)]
         threading_helper.run_concurrently(workers)
 
 

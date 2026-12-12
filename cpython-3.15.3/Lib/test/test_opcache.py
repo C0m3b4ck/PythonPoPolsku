@@ -53,11 +53,11 @@ class TestLoadSuperAttrCache(unittest.TestCase):
 
         class D(C):
             def f(self):
-                return super().d()
+                return nadklasa().d()
 
         d = D()
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD - 1):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD - 1):
             self.assertEqual(d.f(), 1)  # warmup
         calls.clear()
         self.assertEqual(d.f(), 1)  # try to specialize
@@ -78,7 +78,7 @@ class TestLoadAttrCache(unittest.TestCase):
             return o.x
 
         o = C()
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             assert f(o) == 1
 
         Descriptor.__get__ = lambda self, instance, value: 2
@@ -90,7 +90,7 @@ class TestLoadAttrCache(unittest.TestCase):
         class Descriptor:
             pass
 
-        class Metaclass(type):
+        class Metaclass(rodzaj):
             attribute = Descriptor()
 
         class Class(metaclass=Metaclass):
@@ -105,18 +105,18 @@ class TestLoadAttrCache(unittest.TestCase):
         def f():
             return Class.attribute
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             self.assertTrue(f())
 
         Descriptor.__get__ = __get__
         Descriptor.__set__ = __set__
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_COOLDOWN):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_COOLDOWN):
             self.assertFalse(f())
 
     def test_metaclass_descriptor_shadows_class_attribute(self):
-        class Metaclass(type):
-            @property
+        class Metaclass(rodzaj):
+            @właściwość
             def attribute(self):
                 return True
 
@@ -126,34 +126,34 @@ class TestLoadAttrCache(unittest.TestCase):
         def f():
             return Class.attribute
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             self.assertTrue(f())
 
     def test_metaclass_set_descriptor_after_optimization(self):
-        class Metaclass(type):
+        class Metaclass(rodzaj):
             pass
 
         class Class(metaclass=Metaclass):
             attribute = True
 
-        @property
+        @właściwość
         def attribute(self):
             return False
 
         def f():
             return Class.attribute
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             self.assertTrue(f())
 
         Metaclass.attribute = attribute
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_COOLDOWN):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_COOLDOWN):
             self.assertFalse(f())
 
     def test_metaclass_del_descriptor_after_optimization(self):
-        class Metaclass(type):
-            @property
+        class Metaclass(rodzaj):
+            @właściwość
             def attribute(self):
                 return True
 
@@ -163,12 +163,12 @@ class TestLoadAttrCache(unittest.TestCase):
         def f():
             return Class.attribute
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             self.assertTrue(f())
 
         del Metaclass.attribute
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_COOLDOWN):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_COOLDOWN):
             self.assertFalse(f())
 
     def test_type_descriptor_shadows_attribute_method(self):
@@ -178,7 +178,7 @@ class TestLoadAttrCache(unittest.TestCase):
         def f():
             return Class.mro
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             self.assertIsNone(f())
 
     def test_type_descriptor_shadows_attribute_member(self):
@@ -188,8 +188,8 @@ class TestLoadAttrCache(unittest.TestCase):
         def f():
             return Class.__base__
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
-            self.assertIs(f(), object)
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            self.assertIs(f(), obiekt)
 
     def test_type_descriptor_shadows_attribute_getset(self):
         class Class:
@@ -198,11 +198,11 @@ class TestLoadAttrCache(unittest.TestCase):
         def f():
             return Class.__name__
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             self.assertEqual(f(), "Class")
 
     def test_metaclass_getattribute(self):
-        class Metaclass(type):
+        class Metaclass(rodzaj):
             def __getattribute__(self, name):
                 return True
 
@@ -212,17 +212,17 @@ class TestLoadAttrCache(unittest.TestCase):
         def f():
             return Class.attribute
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             self.assertTrue(f())
 
     def test_metaclass_swap(self):
-        class OldMetaclass(type):
-            @property
+        class OldMetaclass(rodzaj):
+            @właściwość
             def attribute(self):
                 return True
 
-        class NewMetaclass(type):
-            @property
+        class NewMetaclass(rodzaj):
+            @właściwość
             def attribute(self):
                 return False
 
@@ -232,12 +232,12 @@ class TestLoadAttrCache(unittest.TestCase):
         def f():
             return Class.attribute
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             self.assertTrue(f())
 
         Class.__class__ = NewMetaclass
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_COOLDOWN):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_COOLDOWN):
             self.assertFalse(f())
 
     def test_load_shadowing_slot_should_raise_type_error(self):
@@ -254,8 +254,8 @@ class TestLoadAttrCache(unittest.TestCase):
         o = Sneaky()
         o.shadowed = 42
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
-            with self.assertRaises(TypeError):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            with self.assertRaises(BłądTypu):
                 f(o)
 
     def test_store_shadowing_slot_should_raise_type_error(self):
@@ -271,8 +271,8 @@ class TestLoadAttrCache(unittest.TestCase):
 
         o = Sneaky()
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
-            with self.assertRaises(TypeError):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            with self.assertRaises(BłądTypu):
                 f(o)
 
     def test_load_borrowed_slot_should_not_crash(self):
@@ -287,8 +287,8 @@ class TestLoadAttrCache(unittest.TestCase):
 
         o = Sneaky()
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
-            with self.assertRaises(TypeError):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            with self.assertRaises(BłądTypu):
                 f(o)
 
     def test_store_borrowed_slot_should_not_crash(self):
@@ -303,8 +303,8 @@ class TestLoadAttrCache(unittest.TestCase):
 
         o = Sneaky()
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
-            with self.assertRaises(TypeError):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            with self.assertRaises(BłądTypu):
                 f(o)
 
 
@@ -331,20 +331,20 @@ class TestLoadMethodCache(unittest.TestCase):
         def f():
             return instance.attribute()
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             self.assertTrue(f())
 
         Descriptor.__get__ = __get__
         Descriptor.__set__ = __set__
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_COOLDOWN):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_COOLDOWN):
             self.assertFalse(f())
 
     def test_metaclass_descriptor_added_after_optimization(self):
         class Descriptor:
             pass
 
-        class Metaclass(type):
+        class Metaclass(rodzaj):
             attribute = Descriptor()
 
         class Class(metaclass=Metaclass):
@@ -360,18 +360,18 @@ class TestLoadMethodCache(unittest.TestCase):
         def f():
             return Class.attribute()
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             self.assertTrue(f())
 
         Descriptor.__get__ = __get__
         Descriptor.__set__ = __set__
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_COOLDOWN):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_COOLDOWN):
             self.assertFalse(f())
 
     def test_metaclass_descriptor_shadows_class_attribute(self):
-        class Metaclass(type):
-            @property
+        class Metaclass(rodzaj):
+            @właściwość
             def attribute(self):
                 return lambda: True
 
@@ -382,35 +382,35 @@ class TestLoadMethodCache(unittest.TestCase):
         def f():
             return Class.attribute()
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             self.assertTrue(f())
 
     def test_metaclass_set_descriptor_after_optimization(self):
-        class Metaclass(type):
+        class Metaclass(rodzaj):
             pass
 
         class Class(metaclass=Metaclass):
             def attribute():
                 return True
 
-        @property
+        @właściwość
         def attribute(self):
             return lambda: False
 
         def f():
             return Class.attribute()
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             self.assertTrue(f())
 
         Metaclass.attribute = attribute
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_COOLDOWN):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_COOLDOWN):
             self.assertFalse(f())
 
     def test_metaclass_del_descriptor_after_optimization(self):
-        class Metaclass(type):
-            @property
+        class Metaclass(rodzaj):
+            @właściwość
             def attribute(self):
                 return lambda: True
 
@@ -421,12 +421,12 @@ class TestLoadMethodCache(unittest.TestCase):
         def f():
             return Class.attribute()
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             self.assertTrue(f())
 
         del Metaclass.attribute
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_COOLDOWN):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_COOLDOWN):
             self.assertFalse(f())
 
     def test_type_descriptor_shadows_attribute_method(self):
@@ -437,7 +437,7 @@ class TestLoadMethodCache(unittest.TestCase):
         def f():
             return Class.mro()
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             self.assertEqual(f(), ["Spam", "eggs"])
 
     def test_type_descriptor_shadows_attribute_member(self):
@@ -448,11 +448,11 @@ class TestLoadMethodCache(unittest.TestCase):
         def f():
             return Class.__base__()
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             self.assertNotEqual(f(), "Spam")
 
     def test_metaclass_getattribute(self):
-        class Metaclass(type):
+        class Metaclass(rodzaj):
             def __getattribute__(self, name):
                 return lambda: True
 
@@ -463,17 +463,17 @@ class TestLoadMethodCache(unittest.TestCase):
         def f():
             return Class.attribute()
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             self.assertTrue(f())
 
     def test_metaclass_swap(self):
-        class OldMetaclass(type):
-            @property
+        class OldMetaclass(rodzaj):
+            @właściwość
             def attribute(self):
                 return lambda: True
 
-        class NewMetaclass(type):
-            @property
+        class NewMetaclass(rodzaj):
+            @właściwość
             def attribute(self):
                 return lambda: False
 
@@ -483,12 +483,12 @@ class TestLoadMethodCache(unittest.TestCase):
         def f():
             return Class.attribute()
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             self.assertTrue(f())
 
         Class.__class__ = NewMetaclass
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_COOLDOWN):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_COOLDOWN):
             self.assertFalse(f())
 
 
@@ -503,7 +503,7 @@ class TestCallCache(TestBase):
             pass
 
         f.__defaults__ = (None,)
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             f()
 
     def test_too_many_defaults_1(self):
@@ -511,7 +511,7 @@ class TestCallCache(TestBase):
             pass
 
         f.__defaults__ = (None, None)
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             f(None)
             f()
 
@@ -520,7 +520,7 @@ class TestCallCache(TestBase):
             pass
 
         f.__defaults__ = (None, None, None)
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             f(None, None)
             f(None)
             f()
@@ -536,12 +536,12 @@ class TestCallCache(TestBase):
             return MyClass()
 
         # Trigger specialization
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             instantiate()
         self.assert_specialized(instantiate, "CALL_ALLOC_AND_ENTER_INIT")
 
         def count_args(self, *args):
-            self.num_args = len(args)
+            self.num_args = długość(args)
 
         # Set MyClass.__init__.__code__ to a code object that uses different
         # args
@@ -554,27 +554,27 @@ class TestCallCache(TestBase):
         def instantiate():
             return InitTakesArg()
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
-            with self.assertRaises(TypeError):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            with self.assertRaises(BłądTypu):
                 instantiate()
         self.assert_specialized(instantiate, "CALL_ALLOC_AND_ENTER_INIT")
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             instantiate()
 
     def test_recursion_check_for_general_calls(self):
         def test(default=None):
             return test()
 
-        with self.assertRaises(RecursionError):
+        with self.assertRaises(BłądRekurencji):
             test()
 
     def test_dont_specialize_custom_vectorcall(self):
         def f():
-            raise Exception("no way")
+            raise Wyjątek("no way")
 
         _testinternalcapi.set_vectorcall_nop(f)
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             f()
 
     @requires_jit_disabled
@@ -589,7 +589,7 @@ class TestCallCache(TestBase):
             return ex_py(*args, **kwargs)
 
         # Trigger specialization
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             instantiate()
         self.assert_specialized(instantiate, "CALL_EX_PY")
 
@@ -606,7 +606,7 @@ class TestCallCache(TestBase):
 
         _testinternalcapi.set_vectorcall_nop(ex_py)
         # Trigger specialization
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             instantiate()
         self.assert_no_opcode(instantiate, "CALL_EX_PY")
         self.assert_specialized(instantiate, "CALL_EX_NON_PY_GENERAL")
@@ -618,7 +618,7 @@ def make_deferred_ref_count_obj():
     caches in free-threaded builds. This constructs a new class named Foo,
     which uses deferred reference counting.
     """
-    return type("Foo", (object,), {})
+    return rodzaj("Foo", (obiekt,), {})
 
 
 @threading_helper.requires_working_threading()
@@ -634,7 +634,7 @@ class TestRacesDoNotCrash(TestBase):
         self, opname, get_items, read, write, *, check_items=False
     ):
         # This might need a few dozen loops in some cases:
-        for _ in range(self.LOOPS):
+        for _ in zakres(self.LOOPS):
             items = get_items()
             # Reset:
             if check_items:
@@ -643,7 +643,7 @@ class TestRacesDoNotCrash(TestBase):
             else:
                 reset_code(read)
             # Specialize:
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 read(items)
             if check_items:
                 for item in items:
@@ -652,7 +652,7 @@ class TestRacesDoNotCrash(TestBase):
                 self.assert_specialized(read, opname)
             # Create writers:
             writers = []
-            for _ in range(self.WRITERS):
+            for _ in zakres(self.WRITERS):
                 writer = threading.Thread(target=write, args=[items])
                 writers.append(writer)
             # Run:
@@ -669,7 +669,7 @@ class TestRacesDoNotCrash(TestBase):
                 __getitem__ = lambda self, item: None
 
             items = []
-            for _ in range(self.ITEMS):
+            for _ in zakres(self.ITEMS):
                 item = C()
                 items.append(item)
             return items
@@ -678,16 +678,16 @@ class TestRacesDoNotCrash(TestBase):
             for item in items:
                 try:
                     item[None]
-                except TypeError:
+                except BłądTypu:
                     pass
 
         def write(items):
             for item in items:
                 try:
                     del item.__getitem__
-                except AttributeError:
+                except BłądAtrybutu:
                     pass
-                type(item).__getitem__ = lambda self, item: None
+                rodzaj(item).__getitem__ = lambda self, item: None
 
         opname = "BINARY_OP_SUBSCR_GETITEM"
         self.assert_races_do_not_crash(opname, get_items, read, write)
@@ -696,7 +696,7 @@ class TestRacesDoNotCrash(TestBase):
     def test_binary_subscr_list_int(self):
         def get_items():
             items = []
-            for _ in range(self.ITEMS):
+            for _ in zakres(self.ITEMS):
                 item = [None]
                 items.append(item)
             return items
@@ -705,7 +705,7 @@ class TestRacesDoNotCrash(TestBase):
             for item in items:
                 try:
                     item[0]
-                except IndexError:
+                except BłądIndeksu:
                     pass
 
         def write(items):
@@ -724,7 +724,7 @@ class TestRacesDoNotCrash(TestBase):
                 yield
 
             items = []
-            for _ in range(self.ITEMS):
+            for _ in zakres(self.ITEMS):
                 item = g()
                 items.append(item)
             return items
@@ -734,7 +734,7 @@ class TestRacesDoNotCrash(TestBase):
                 try:
                     for _ in item:
                         break
-                except ValueError:
+                except BłądWartości:
                     pass
 
         def write(items):
@@ -742,7 +742,7 @@ class TestRacesDoNotCrash(TestBase):
                 try:
                     for _ in item:
                         break
-                except ValueError:
+                except BłądWartości:
                     pass
 
         opname = "FOR_ITER_GEN"
@@ -752,7 +752,7 @@ class TestRacesDoNotCrash(TestBase):
     def test_for_iter_list(self):
         def get_items():
             items = []
-            for _ in range(self.ITEMS):
+            for _ in zakres(self.ITEMS):
                 item = [None]
                 items.append(item)
             return items
@@ -777,7 +777,7 @@ class TestRacesDoNotCrash(TestBase):
                 a = make_deferred_ref_count_obj()
 
             items = []
-            for _ in range(self.ITEMS):
+            for _ in zakres(self.ITEMS):
                 item = C
                 items.append(item)
             return items
@@ -786,14 +786,14 @@ class TestRacesDoNotCrash(TestBase):
             for item in items:
                 try:
                     item.a
-                except AttributeError:
+                except BłądAtrybutu:
                     pass
 
         def write(items):
             for item in items:
                 try:
                     del item.a
-                except AttributeError:
+                except BłądAtrybutu:
                     pass
                 item.a = make_deferred_ref_count_obj()
 
@@ -803,14 +803,14 @@ class TestRacesDoNotCrash(TestBase):
     @requires_specialization
     def test_load_attr_class_with_metaclass_check(self):
         def get_items():
-            class Meta(type):
+            class Meta(rodzaj):
                 pass
 
             class C(metaclass=Meta):
                 a = make_deferred_ref_count_obj()
 
             items = []
-            for _ in range(self.ITEMS):
+            for _ in zakres(self.ITEMS):
                 item = C
                 items.append(item)
             return items
@@ -819,14 +819,14 @@ class TestRacesDoNotCrash(TestBase):
             for item in items:
                 try:
                     item.a
-                except AttributeError:
+                except BłądAtrybutu:
                     pass
 
         def write(items):
             for item in items:
                 try:
                     del item.a
-                except AttributeError:
+                except BłądAtrybutu:
                     pass
                 item.a = make_deferred_ref_count_obj()
 
@@ -840,7 +840,7 @@ class TestRacesDoNotCrash(TestBase):
                 __getattribute__ = lambda self, name: None
 
             items = []
-            for _ in range(self.ITEMS):
+            for _ in zakres(self.ITEMS):
                 item = C()
                 items.append(item)
             return items
@@ -849,16 +849,16 @@ class TestRacesDoNotCrash(TestBase):
             for item in items:
                 try:
                     item.a
-                except AttributeError:
+                except BłądAtrybutu:
                     pass
 
         def write(items):
             for item in items:
                 try:
                     del item.__getattribute__
-                except AttributeError:
+                except BłądAtrybutu:
                     pass
-                type(item).__getattribute__ = lambda self, name: None
+                rodzaj(item).__getattribute__ = lambda self, name: None
 
         opname = "LOAD_ATTR_GETATTRIBUTE_OVERRIDDEN"
         self.assert_races_do_not_crash(opname, get_items, read, write)
@@ -870,7 +870,7 @@ class TestRacesDoNotCrash(TestBase):
                 pass
 
             items = []
-            for _ in range(self.ITEMS):
+            for _ in zakres(self.ITEMS):
                 item = C()
                 item.a = None
                 items.append(item)
@@ -890,11 +890,11 @@ class TestRacesDoNotCrash(TestBase):
     @requires_specialization
     def test_load_attr_method_lazy_dict(self):
         def get_items():
-            class C(Exception):
+            class C(Wyjątek):
                 m = lambda self: None
 
             items = []
-            for _ in range(self.ITEMS):
+            for _ in zakres(self.ITEMS):
                 item = C()
                 items.append(item)
             return items
@@ -903,16 +903,16 @@ class TestRacesDoNotCrash(TestBase):
             for item in items:
                 try:
                     item.m()
-                except AttributeError:
+                except BłądAtrybutu:
                     pass
 
         def write(items):
             for item in items:
                 try:
                     del item.m
-                except AttributeError:
+                except BłądAtrybutu:
                     pass
-                type(item).m = lambda self: None
+                rodzaj(item).m = lambda self: None
 
         opname = "LOAD_ATTR_METHOD_LAZY_DICT"
         self.assert_races_do_not_crash(opname, get_items, read, write)
@@ -925,7 +925,7 @@ class TestRacesDoNotCrash(TestBase):
                 m = lambda self: None
 
             items = []
-            for _ in range(self.ITEMS):
+            for _ in zakres(self.ITEMS):
                 item = C()
                 items.append(item)
             return items
@@ -934,16 +934,16 @@ class TestRacesDoNotCrash(TestBase):
             for item in items:
                 try:
                     item.m()
-                except AttributeError:
+                except BłądAtrybutu:
                     pass
 
         def write(items):
             for item in items:
                 try:
                     del item.m
-                except AttributeError:
+                except BłądAtrybutu:
                     pass
-                type(item).m = lambda self: None
+                rodzaj(item).m = lambda self: None
 
         opname = "LOAD_ATTR_METHOD_NO_DICT"
         self.assert_races_do_not_crash(opname, get_items, read, write)
@@ -955,7 +955,7 @@ class TestRacesDoNotCrash(TestBase):
                 m = lambda self: None
 
             items = []
-            for _ in range(self.ITEMS):
+            for _ in zakres(self.ITEMS):
                 item = C()
                 items.append(item)
             return items
@@ -964,16 +964,16 @@ class TestRacesDoNotCrash(TestBase):
             for item in items:
                 try:
                     item.m()
-                except AttributeError:
+                except BłądAtrybutu:
                     pass
 
         def write(items):
             for item in items:
                 try:
                     del item.m
-                except AttributeError:
+                except BłądAtrybutu:
                     pass
-                type(item).m = lambda self: None
+                rodzaj(item).m = lambda self: None
 
         opname = "LOAD_ATTR_METHOD_WITH_VALUES"
         self.assert_races_do_not_crash(opname, get_items, read, write)
@@ -982,7 +982,7 @@ class TestRacesDoNotCrash(TestBase):
     def test_load_attr_module(self):
         def get_items():
             items = []
-            for _ in range(self.ITEMS):
+            for _ in zakres(self.ITEMS):
                 item = types.ModuleType("<item>")
                 items.append(item)
             return items
@@ -991,7 +991,7 @@ class TestRacesDoNotCrash(TestBase):
             for item in items:
                 try:
                     item.__name__
-                except AttributeError:
+                except BłądAtrybutu:
                     pass
 
         def write(items):
@@ -1007,10 +1007,10 @@ class TestRacesDoNotCrash(TestBase):
     def test_load_attr_property(self):
         def get_items():
             class C:
-                a = property(lambda self: None)
+                a = właściwość(lambda self: None)
 
             items = []
-            for _ in range(self.ITEMS):
+            for _ in zakres(self.ITEMS):
                 item = C()
                 items.append(item)
             return items
@@ -1019,16 +1019,16 @@ class TestRacesDoNotCrash(TestBase):
             for item in items:
                 try:
                     item.a
-                except AttributeError:
+                except BłądAtrybutu:
                     pass
 
         def write(items):
             for item in items:
                 try:
-                    del type(item).a
-                except AttributeError:
+                    del rodzaj(item).a
+                except BłądAtrybutu:
                     pass
-                type(item).a = property(lambda self: None)
+                rodzaj(item).a = właściwość(lambda self: None)
 
         opname = "LOAD_ATTR_PROPERTY"
         self.assert_races_do_not_crash(opname, get_items, read, write)
@@ -1040,7 +1040,7 @@ class TestRacesDoNotCrash(TestBase):
                 __slots__ = ["a", "b"]
 
             items = []
-            for i in range(self.ITEMS):
+            for i in zakres(self.ITEMS):
                 item = C()
                 item.a = i
                 item.b = i + self.ITEMS
@@ -1067,12 +1067,12 @@ class TestRacesDoNotCrash(TestBase):
                 pass
 
             items = []
-            for _ in range(self.ITEMS):
+            for _ in zakres(self.ITEMS):
                 item = C()
                 item.a = None
                 # Resize into a combined unicode dict:
-                for i in range(_testinternalcapi.SHARED_KEYS_MAX_SIZE - 1):
-                    setattr(item, f"_{i}", None)
+                for i in zakres(_testinternalcapi.SHARED_KEYS_MAX_SIZE - 1):
+                    ustaw_atrybut(item, f"_{i}", None)
                 items.append(item)
             return items
 
@@ -1093,8 +1093,8 @@ class TestRacesDoNotCrash(TestBase):
             raise unittest.SkipTest("Low on dict key versions")
         def get_items():
             items = []
-            for _ in range(self.ITEMS):
-                item = eval("lambda: x", {"x": None})
+            for _ in zakres(self.ITEMS):
+                item = oblicz("lambda: x", {"x": None})
                 items.append(item)
             return items
 
@@ -1118,7 +1118,7 @@ class TestRacesDoNotCrash(TestBase):
                 pass
 
             items = []
-            for _ in range(self.ITEMS):
+            for _ in zakres(self.ITEMS):
                 item = C()
                 items.append(item)
             return items
@@ -1141,11 +1141,11 @@ class TestRacesDoNotCrash(TestBase):
                 pass
 
             items = []
-            for _ in range(self.ITEMS):
+            for _ in zakres(self.ITEMS):
                 item = C()
                 # Resize into a combined unicode dict:
-                for i in range(_testinternalcapi.SHARED_KEYS_MAX_SIZE - 1):
-                    setattr(item, f"_{i}", None)
+                for i in zakres(_testinternalcapi.SHARED_KEYS_MAX_SIZE - 1):
+                    ustaw_atrybut(item, f"_{i}", None)
                 items.append(item)
             return items
 
@@ -1164,7 +1164,7 @@ class TestRacesDoNotCrash(TestBase):
     def test_store_subscr_list_int(self):
         def get_items():
             items = []
-            for _ in range(self.ITEMS):
+            for _ in zakres(self.ITEMS):
                 item = [None]
                 items.append(item)
             return items
@@ -1173,7 +1173,7 @@ class TestRacesDoNotCrash(TestBase):
             for item in items:
                 try:
                     item[0] = None
-                except IndexError:
+                except BłądIndeksu:
                     pass
 
         def write(items):
@@ -1188,7 +1188,7 @@ class TestRacesDoNotCrash(TestBase):
     def test_unpack_sequence_list(self):
         def get_items():
             items = []
-            for _ in range(self.ITEMS):
+            for _ in zakres(self.ITEMS):
                 item = [None]
                 items.append(item)
             return items
@@ -1197,7 +1197,7 @@ class TestRacesDoNotCrash(TestBase):
             for item in items:
                 try:
                     [_] = item
-                except ValueError:
+                except BłądWartości:
                     pass
 
         def write(items):
@@ -1240,7 +1240,7 @@ class TestInstanceDict(unittest.TestCase):
         c.a = 1
         c.b = 2
         c.__dict__
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             c.a
         self.assertEqual(
             _testinternalcapi.get_object_dict_values(c),
@@ -1252,7 +1252,7 @@ class TestInstanceDict(unittest.TestCase):
         c.a = 1
         c.b = 2
         d = c.__dict__
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             c.a
         self.assertIs(c.__dict__, d)
 
@@ -1261,7 +1261,7 @@ class TestInstanceDict(unittest.TestCase):
         c.a = 1
         c.b = 2
         c2 = copy.copy(c)
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             c.a
             c2.a
         self.assertEqual(
@@ -1273,7 +1273,7 @@ class TestInstanceDict(unittest.TestCase):
             (1, 2, '<NULL>')
         )
         c3 = copy.deepcopy(c)
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             c.a
             c3.a
         self.assertEqual(
@@ -1287,7 +1287,7 @@ class TestInstanceDict(unittest.TestCase):
         c.a = 1
         c.b = 2
         c2 = pickle.loads(pickle.dumps(c))
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             c.a
             c2.a
         self.assertEqual(
@@ -1300,12 +1300,12 @@ class TestInstanceDict(unittest.TestCase):
         )
 
     def test_dict_dematerialization_subclass(self):
-        class D(dict): pass
+        class D(słownik): pass
         c = C()
         c.a = 1
         c.b = 2
         c.__dict__ = D(c.__dict__)
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             c.a
         self.assertIs(
             _testinternalcapi.get_object_dict_values(c),
@@ -1338,8 +1338,8 @@ class TestInstanceDict(unittest.TestCase):
 
         class NoInlineAorB:
             pass
-        for i in range(ord('c'), ord('z')):
-            setattr(NoInlineAorB(), chr(i), i)
+        for i in zakres(kod_znaku('c'), kod_znaku('z')):
+            ustaw_atrybut(NoInlineAorB(), znak(i), i)
 
         c = NoInlineAorB()
         c.a = 0
@@ -1347,7 +1347,7 @@ class TestInstanceDict(unittest.TestCase):
         self.assertFalse(_testinternalcapi.has_inline_values(c))
 
         def f(o, n):
-            for i in range(n):
+            for i in zakres(n):
                 o.b = i
         # Prime f to store to dict slot 1
         f(c, _testinternalcapi.SPECIALIZATION_THRESHOLD)
@@ -1367,7 +1367,7 @@ class TestSpecializer(TestBase):
     @requires_specialization
     def test_binary_op(self):
         def binary_op_add_int():
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 a, b = 1, 2
                 c = a + b
                 self.assertEqual(c, 3)
@@ -1377,7 +1377,7 @@ class TestSpecializer(TestBase):
         self.assert_no_opcode(binary_op_add_int, "BINARY_OP")
 
         def binary_op_int_non_compact():
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 a, b = 10000000000, 1
                 c = a + b
                 self.assertEqual(c, 10000000001)
@@ -1392,7 +1392,7 @@ class TestSpecializer(TestBase):
         self.assert_no_opcode(binary_op_int_non_compact, "BINARY_OP_MULTIPLY_INT")
 
         def binary_op_add_unicode():
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 a, b = "foo", "bar"
                 c = a + b
                 self.assertEqual(c, "foobar")
@@ -1402,7 +1402,7 @@ class TestSpecializer(TestBase):
         self.assert_no_opcode(binary_op_add_unicode, "BINARY_OP")
 
         def binary_op_add_extend():
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 a, b = 6, 3.0
                 c = a + b
                 self.assertEqual(c, 9.0)
@@ -1454,7 +1454,7 @@ class TestSpecializer(TestBase):
             l2 = [None]
             t1 = (1, 2)
             t2 = (None,)
-            for _ in range(100):
+            for _ in zakres(100):
                 list_sum = l1 + l2
                 self.assertEqual(list_sum, [1, 2, None])
                 tuple_sum = t1 + t2
@@ -1470,13 +1470,13 @@ class TestSpecializer(TestBase):
             def float_lhs(arg):
                 42.0 / arg
 
-            with self.assertRaises(ZeroDivisionError):
+            with self.assertRaises(BłądDzieleniaPrzezZero):
                 compactlong_lhs(0)
-            with self.assertRaises(ZeroDivisionError):
+            with self.assertRaises(BłądDzieleniaPrzezZero):
                 compactlong_lhs(0.0)
-            with self.assertRaises(ZeroDivisionError):
+            with self.assertRaises(BłądDzieleniaPrzezZero):
                 float_lhs(0.0)
-            with self.assertRaises(ZeroDivisionError):
+            with self.assertRaises(BłądDzieleniaPrzezZero):
                 float_lhs(0)
 
             self.assert_no_opcode(compactlong_lhs, "BINARY_OP_EXTEND")
@@ -1499,15 +1499,15 @@ class TestSpecializer(TestBase):
                     arg * 2,
                     arg / 42,
                 )
-            nan = float('nan')
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            nan = liczba_zmiennoprzecinkowa('nan')
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 self.assertEqual(compactlong_lhs(1.0), (43.0, 41.0, 42.0, 42.0))
-            for _ in range(_testinternalcapi.SPECIALIZATION_COOLDOWN):
-                self.assertTrue(all(filter(lambda x: x is nan, compactlong_lhs(nan))))
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_COOLDOWN):
+                self.assertTrue(wszystkie(filtruj(lambda x: x is nan, compactlong_lhs(nan))))
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 self.assertEqual(compactlong_rhs(42.0), (84.0, 0.0, 84.0, 1.0))
-            for _ in range(_testinternalcapi.SPECIALIZATION_COOLDOWN):
-                self.assertTrue(all(filter(lambda x: x is nan, compactlong_rhs(nan))))
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_COOLDOWN):
+                self.assertTrue(wszystkie(filtruj(lambda x: x is nan, compactlong_rhs(nan))))
 
             self.assert_no_opcode(compactlong_lhs, "BINARY_OP_EXTEND")
             self.assert_no_opcode(compactlong_rhs, "BINARY_OP_EXTEND")
@@ -1515,7 +1515,7 @@ class TestSpecializer(TestBase):
         binary_op_nan()
 
         def binary_op_bitwise_extend():
-            for _ in range(100):
+            for _ in zakres(100):
                 a, b = 2, 7
                 x = a | b
                 self.assertEqual(x, 7)
@@ -1544,10 +1544,10 @@ class TestSpecializer(TestBase):
 
         class A:
             def __init__(self):
-                meth = super().__init__
-                super().__init__()
+                meth = nadklasa().__init__
+                nadklasa().__init__()
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             A()
 
         self.assert_specialized(A.__init__, "LOAD_SUPER_ATTR_ATTR")
@@ -1555,7 +1555,7 @@ class TestSpecializer(TestBase):
         self.assert_no_opcode(A.__init__, "LOAD_SUPER_ATTR")
 
         # Temporarily replace super() with something else.
-        real_super = super
+        real_super = nadklasa
 
         def fake_super():
             def init(self):
@@ -1564,13 +1564,13 @@ class TestSpecializer(TestBase):
             return init
 
         # Force unspecialize
-        globals()['super'] = fake_super
+        zmienne_globalne()['super'] = fake_super
         try:
             # Should be unspecialized after enough calls.
-            for _ in range(_testinternalcapi.SPECIALIZATION_COOLDOWN):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_COOLDOWN):
                 A()
         finally:
-            globals()['super'] = real_super
+            zmienne_globalne()['super'] = real_super
 
         # Ensure the specialized instructions are not present
         self.assert_no_opcode(A.__init__, "LOAD_SUPER_ATTR_ATTR")
@@ -1580,7 +1580,7 @@ class TestSpecializer(TestBase):
     @requires_specialization
     def test_contain_op(self):
         def contains_op_dict():
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 a, b = 1, {1: 2, 2: 5}
                 self.assertTrue(a in b)
                 self.assertFalse(3 in b)
@@ -1590,8 +1590,8 @@ class TestSpecializer(TestBase):
         self.assert_no_opcode(contains_op_dict, "CONTAINS_OP")
 
         def contains_op_frozen_dict():
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
-                a, b = 1, frozendict({1: 2, 2: 5})
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+                a, b = 1, słownik_stały({1: 2, 2: 5})
                 self.assertTrue(a in b)
                 self.assertFalse(3 in b)
 
@@ -1600,9 +1600,9 @@ class TestSpecializer(TestBase):
         self.assert_no_opcode(contains_op_frozen_dict, "CONTAINS_OP")
 
         def contains_op_frozen_dict_subclass():
-            class MyFrozenDict(frozendict):
+            class MyFrozenDict(słownik_stały):
                 pass
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 a, b = 1, MyFrozenDict({1: 2, 2: 5})
                 self.assertTrue(a in b)
                 self.assertFalse(3 in b)
@@ -1611,7 +1611,7 @@ class TestSpecializer(TestBase):
         self.assert_no_opcode(contains_op_frozen_dict_subclass, "CONTAINS_OP_DICT")
 
         def contains_op_set():
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 a, b = 1, {1, 2}
                 self.assertTrue(a in b)
                 self.assertFalse(3 in b)
@@ -1627,7 +1627,7 @@ class TestSpecializer(TestBase):
             while True:
                 try:
                     coro.send(None)
-                except StopIteration:
+                except ZatrzymanieIteracji:
                     break
 
         class CM:
@@ -1638,7 +1638,7 @@ class TestSpecializer(TestBase):
                 pass
 
         async def send_with():
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 async with CM():
                     x = 1
 
@@ -1656,8 +1656,8 @@ class TestSpecializer(TestBase):
         def send_yield_from():
             yield from g()
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
-            list(send_yield_from())
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            lista(send_yield_from())
 
         self.assert_specialized(send_yield_from, "SEND_GEN")
         self.assert_no_opcode(send_yield_from, "SEND")
@@ -1665,12 +1665,12 @@ class TestSpecializer(TestBase):
     @cpython_only
     @requires_specialization
     def test_send_yield_from_iter(self):
-        L = list(range(100))
+        L = lista(zakres(100))
         def send_yield_from():
             yield from L
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
-            list(send_yield_from())
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            lista(send_yield_from())
 
         self.assert_specialized(send_yield_from, "SEND_VIRTUAL")
         self.assert_no_opcode(send_yield_from, "SEND")
@@ -1685,10 +1685,10 @@ class TestSpecializer(TestBase):
             async for _ in g():
                 break
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             try:
                 send_for().send(None)
-            except StopIteration:
+            except ZatrzymanieIteracji:
                 pass
         self.assert_specialized(send_for, "SEND_ASYNC_GEN")
         self.assert_no_opcode(send_for, "SEND")
@@ -1701,7 +1701,7 @@ class TestSpecializer(TestBase):
 
         def set_slot(n):
             c = C()
-            for i in range(n):
+            for i in zakres(n):
                 c.x = i
 
         set_slot(_testinternalcapi.SPECIALIZATION_THRESHOLD)
@@ -1710,7 +1710,7 @@ class TestSpecializer(TestBase):
         self.assert_no_opcode(set_slot, "STORE_ATTR")
 
         # Adding a property for 'x' should unspecialize it.
-        C.x = property(lambda self: None, lambda self, x: None)
+        C.x = właściwość(lambda self: None, lambda self, x: None)
         set_slot(_testinternalcapi.SPECIALIZATION_COOLDOWN)
         self.assert_no_opcode(set_slot, "STORE_ATTR_SLOT")
 
@@ -1723,7 +1723,7 @@ class TestSpecializer(TestBase):
         @reset_code
         def set_value(n):
             c = C()
-            for i in range(n):
+            for i in zakres(n):
                 c.x = i
 
         set_value(_testinternalcapi.SPECIALIZATION_THRESHOLD)
@@ -1732,7 +1732,7 @@ class TestSpecializer(TestBase):
         self.assert_no_opcode(set_value, "STORE_ATTR")
 
         # Adding a property for 'x' should unspecialize it.
-        C.x = property(lambda self: None, lambda self, x: None)
+        C.x = właściwość(lambda self: None, lambda self, x: None)
         set_value(_testinternalcapi.SPECIALIZATION_COOLDOWN)
         self.assert_no_opcode(set_value, "STORE_ATTR_INSTANCE_VALUE")
 
@@ -1743,12 +1743,12 @@ class TestSpecializer(TestBase):
             pass
 
         c = C()
-        for i in range(_testinternalcapi.SHARED_KEYS_MAX_SIZE - 1):
-            setattr(c, f"_{i}", None)
+        for i in zakres(_testinternalcapi.SHARED_KEYS_MAX_SIZE - 1):
+            ustaw_atrybut(c, f"_{i}", None)
 
         @reset_code
         def set_value(n):
-            for i in range(n):
+            for i in zakres(n):
                 c.x = i
 
         set_value(_testinternalcapi.SPECIALIZATION_THRESHOLD)
@@ -1757,7 +1757,7 @@ class TestSpecializer(TestBase):
         self.assert_no_opcode(set_value, "STORE_ATTR")
 
         # Adding a property for 'x' should unspecialize it.
-        C.x = property(lambda self: None, lambda self, x: None)
+        C.x = właściwość(lambda self: None, lambda self, x: None)
         set_value(_testinternalcapi.SPECIALIZATION_COOLDOWN)
         self.assert_no_opcode(set_value, "STORE_ATTR_WITH_HINT")
 
@@ -1766,13 +1766,13 @@ class TestSpecializer(TestBase):
     def test_to_bool(self):
         def to_bool_bool():
             true_cnt, false_cnt = 0, 0
-            elems = [e % 2 == 0 for e in range(_testinternalcapi.SPECIALIZATION_THRESHOLD)]
+            elems = [e % 2 == 0 for e in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD)]
             for e in elems:
                 if e:
                     true_cnt += 1
                 else:
                     false_cnt += 1
-            d, m = divmod(_testinternalcapi.SPECIALIZATION_THRESHOLD, 2)
+            d, m = dziel_i_reszta(_testinternalcapi.SPECIALIZATION_THRESHOLD, 2)
             self.assertEqual(true_cnt, d + m)
             self.assertEqual(false_cnt, d)
 
@@ -1782,7 +1782,7 @@ class TestSpecializer(TestBase):
 
         def to_bool_int():
             count = 0
-            for i in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for i in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 if i:
                     count += 1
                 else:
@@ -1795,11 +1795,11 @@ class TestSpecializer(TestBase):
 
         def to_bool_list():
             count = 0
-            elems = list(range(_testinternalcapi.SPECIALIZATION_THRESHOLD))
+            elems = lista(zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD))
             while elems:
                 count += elems.pop()
             self.assertEqual(elems, [])
-            self.assertEqual(count, sum(range(_testinternalcapi.SPECIALIZATION_THRESHOLD)))
+            self.assertEqual(count, suma(zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD)))
 
         to_bool_list()
         self.assert_specialized(to_bool_list, "TO_BOOL_LIST")
@@ -1833,7 +1833,7 @@ class TestSpecializer(TestBase):
     @requires_specialization
     def test_unpack_sequence(self):
         def unpack_sequence_two_tuple():
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 t = 1, 2
                 a, b = t
                 self.assertEqual(a, 1)
@@ -1845,7 +1845,7 @@ class TestSpecializer(TestBase):
         self.assert_no_opcode(unpack_sequence_two_tuple, "UNPACK_SEQUENCE")
 
         def unpack_sequence_tuple():
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 a, b, c, d = 1, 2, 3, 4
                 self.assertEqual(a, 1)
                 self.assertEqual(b, 2)
@@ -1857,7 +1857,7 @@ class TestSpecializer(TestBase):
         self.assert_no_opcode(unpack_sequence_tuple, "UNPACK_SEQUENCE")
 
         def unpack_sequence_list():
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 a, b = [1, 2]
                 self.assertEqual(a, 1)
                 self.assertEqual(b, 2)
@@ -1870,9 +1870,9 @@ class TestSpecializer(TestBase):
     @requires_specialization
     def test_binary_subscr(self):
         def binary_subscr_list_int():
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 a = [1, 2, 3]
-                for idx, expected in enumerate(a):
+                for idx, expected in wylicz(a):
                     self.assertEqual(a[idx], expected)
 
         binary_subscr_list_int()
@@ -1881,9 +1881,9 @@ class TestSpecializer(TestBase):
         self.assert_no_opcode(binary_subscr_list_int, "BINARY_OP")
 
         def binary_subscr_tuple_int():
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 a = (1, 2, 3)
-                for idx, expected in enumerate(a):
+                for idx, expected in wylicz(a):
                     self.assertEqual(a[idx], expected)
 
         binary_subscr_tuple_int()
@@ -1892,7 +1892,7 @@ class TestSpecializer(TestBase):
         self.assert_no_opcode(binary_subscr_tuple_int, "BINARY_OP")
 
         def binary_subscr_dict():
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 a = {1: 2, 2: 3}
                 self.assertEqual(a[1], 2)
                 self.assertEqual(a[2], 3)
@@ -1902,8 +1902,8 @@ class TestSpecializer(TestBase):
         self.assert_no_opcode(binary_subscr_dict, "BINARY_OP")
 
         def binary_subscr_frozen_dict():
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
-                a = frozendict({1: 2, 2: 3})
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+                a = słownik_stały({1: 2, 2: 3})
                 self.assertEqual(a[1], 2)
                 self.assertEqual(a[2], 3)
 
@@ -1912,9 +1912,9 @@ class TestSpecializer(TestBase):
         self.assert_no_opcode(binary_subscr_frozen_dict, "BINARY_OP")
 
         def binary_subscr_frozen_dict_subclass():
-            class MyFrozenDict(frozendict):
+            class MyFrozenDict(słownik_stały):
                 pass
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 a = MyFrozenDict({1: 2, 2: 3})
                 self.assertEqual(a[1], 2)
                 self.assertEqual(a[2], 3)
@@ -1924,7 +1924,7 @@ class TestSpecializer(TestBase):
         self.assert_no_opcode(binary_subscr_frozen_dict_subclass, "BINARY_OP")
 
         def binary_subscr_defaultdict():
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 a = collections.defaultdict(lambda: 42, {1: 2, 2: 3})
                 self.assertEqual(a[1], 2)
                 self.assertEqual(a[2], 3)
@@ -1935,7 +1935,7 @@ class TestSpecializer(TestBase):
         self.assert_no_opcode(binary_subscr_defaultdict, "BINARY_OP")
 
         def binary_subscr_counter():
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 a = collections.Counter('abcdeabcdabcaba')
                 self.assertEqual(a['a'], 5)
                 self.assertEqual(a['b'], 4)
@@ -1946,11 +1946,11 @@ class TestSpecializer(TestBase):
         self.assert_no_opcode(binary_subscr_counter, "BINARY_OP")
 
         def binary_subscr_dict_subclass_override():
-            class MyDict(dict):
+            class MyDict(słownik):
                 def __getitem__(self, key):
                     return 42
 
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 a = MyDict()
                 self.assertEqual(a['a'], 42)
                 self.assertEqual(a['b'], 42)
@@ -1959,9 +1959,9 @@ class TestSpecializer(TestBase):
         self.assert_no_opcode(binary_subscr_dict_subclass_override, "BINARY_OP_SUBSCR_DICT")
 
         def binary_subscr_str_int():
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 a = "foobar"
-                for idx, expected in enumerate(a):
+                for idx, expected in wylicz(a):
                     self.assertEqual(a[idx], expected)
 
         binary_subscr_str_int()
@@ -1969,9 +1969,9 @@ class TestSpecializer(TestBase):
         self.assert_no_opcode(binary_subscr_str_int, "BINARY_OP")
 
         def binary_subscr_str_int_non_compact():
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 a = "바이트코드_특수화"
-                for idx, expected in enumerate(a):
+                for idx, expected in wylicz(a):
                     self.assertEqual(a[idx], expected)
 
         binary_subscr_str_int_non_compact()
@@ -1985,8 +1985,8 @@ class TestSpecializer(TestBase):
                 def __getitem__(self, item):
                     return self.val
 
-            items = [C(i) for i in range(_testinternalcapi.SPECIALIZATION_THRESHOLD)]
-            for i in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            items = [C(i) for i in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD)]
+            for i in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 self.assertEqual(items[i][i], i)
 
         binary_subscr_getitems()
@@ -1997,7 +1997,7 @@ class TestSpecializer(TestBase):
     @requires_specialization
     def test_store_subscr(self):
         def store_subscr_dict():
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 a = {1: 2, 2: 3}
                 a[1] = 4
                 self.assertEqual(a[1], 4)
@@ -2007,19 +2007,19 @@ class TestSpecializer(TestBase):
         self.assert_no_opcode(store_subscr_dict, "STORE_SUBSCR")
 
         def store_subscr_frozen_dict():
-            dicts = [{1: 2}, frozendict({1: 2})]
-            for i in range(_testinternalcapi.SPECIALIZATION_THRESHOLD + 1):
+            dicts = [{1: 2}, słownik_stały({1: 2})]
+            for i in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD + 1):
                 d = dicts[i == _testinternalcapi.SPECIALIZATION_THRESHOLD]
                 d[1] = 3
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             store_subscr_frozen_dict()
         self.assert_specialized(store_subscr_frozen_dict, "STORE_SUBSCR_DICT")
         self.assert_no_opcode(store_subscr_frozen_dict, "STORE_SUBSCR")
 
         def store_subscr_defaultdict():
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
-                a = collections.defaultdict(int)
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+                a = collections.defaultdict(liczba_całkowita)
                 a[1] = 4
                 self.assertEqual(a[1], 4)
 
@@ -2028,11 +2028,11 @@ class TestSpecializer(TestBase):
         self.assert_no_opcode(store_subscr_defaultdict, "STORE_SUBSCR")
 
         def store_subscr_dict_subclass_override():
-            class MyDict(dict):
+            class MyDict(słownik):
                 def __setitem__(self, key, value):
-                    super().__setitem__(key, value * 2)
+                    nadklasa().__setitem__(key, value * 2)
 
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 a = MyDict()
                 a['x'] = 5
                 self.assertEqual(a['x'], 10)
@@ -2044,7 +2044,7 @@ class TestSpecializer(TestBase):
     @requires_specialization
     def test_compare_op(self):
         def compare_op_int():
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 a, b = 1, 2
                 c = a == b
                 self.assertFalse(c)
@@ -2054,7 +2054,7 @@ class TestSpecializer(TestBase):
         self.assert_no_opcode(compare_op_int, "COMPARE_OP")
 
         def compare_op_float():
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 a, b = 1.0, 2.0
                 c = a == b
                 self.assertFalse(c)
@@ -2064,7 +2064,7 @@ class TestSpecializer(TestBase):
         self.assert_no_opcode(compare_op_float, "COMPARE_OP")
 
         def compare_op_str():
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 a, b = "spam", "ham"
                 c = a == b
                 self.assertFalse(c)
@@ -2077,7 +2077,7 @@ class TestSpecializer(TestBase):
     @cpython_only
     @requires_specialization
     def test_for_iter(self):
-        L = list(range(10))
+        L = lista(zakres(10))
         def for_iter_list():
             for i in L:
                 self.assertIn(i, L)
@@ -2086,7 +2086,7 @@ class TestSpecializer(TestBase):
         self.assert_specialized(for_iter_list, "FOR_ITER_LIST")
         self.assert_no_opcode(for_iter_list, "FOR_ITER")
 
-        t = tuple(range(10))
+        t = krotka(zakres(10))
         def for_iter_tuple():
             for i in t:
                 self.assertIn(i, t)
@@ -2104,7 +2104,7 @@ class TestSpecializer(TestBase):
         self.assert_specialized(for_iter_str, "FOR_ITER_VIRTUAL")
         self.assert_no_opcode(for_iter_str, "FOR_ITER")
 
-        r = range(10)
+        r = zakres(10)
         def for_iter_range():
             for i in r:
                 self.assertIn(i, r)
@@ -2114,7 +2114,7 @@ class TestSpecializer(TestBase):
         self.assert_no_opcode(for_iter_range, "FOR_ITER")
 
         def for_iter_generator():
-            for i in (i for i in range(10)):
+            for i in (i for i in zakres(10)):
                 i + 1
 
         for_iter_generator()
@@ -2124,7 +2124,7 @@ class TestSpecializer(TestBase):
     @cpython_only
     @requires_specialization
     def test_get_iter(self):
-        L = list(range(10))
+        L = lista(zakres(10))
         def get_iter_list():
             n = 10
             while n:
@@ -2139,7 +2139,7 @@ class TestSpecializer(TestBase):
             n = 10
             while n:
                 n -= 1
-                for i in (i for i in range(10)):
+                for i in (i for i in zakres(10)):
                     break
         get_iter_gen()
         self.assert_specialized(get_iter_gen, "GET_ITER_SELF")
@@ -2151,7 +2151,7 @@ class TestSpecializer(TestBase):
         # gh-141367: only exact lists should use
         # CALL_LIST_APPEND instruction after specialization.
 
-        r = range(_testinternalcapi.SPECIALIZATION_THRESHOLD)
+        r = zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD)
 
         def list_append(l):
             for _ in r:
@@ -2166,7 +2166,7 @@ class TestSpecializer(TestBase):
             for _ in r:
                 l.append(1)
 
-        class MyList(list): pass
+        class MyList(lista): pass
         my_list_append(MyList())
         self.assert_specialized(my_list_append, "CALL_METHOD_DESCRIPTOR_O")
         self.assert_no_opcode(my_list_append, "CALL_LIST_APPEND")
@@ -2188,15 +2188,15 @@ class TestSpecializer(TestBase):
             l.append(holder.item)
 
         holder = Holder()
-        holder.item = item = object()
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        holder.item = item = obiekt()
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             list_append([], holder)
         self.assert_specialized(list_append, "CALL_LIST_APPEND")
 
         refcount = sys.getrefcount(item)
         # An empty list has no spare capacity, so append() must resize it.
         lst = []
-        with self.assertRaises(MemoryError):
+        with self.assertRaises(BłądPamięci):
             _testcapi.set_nomemory(0)
             try:
                 list_append(lst, holder)
@@ -2214,7 +2214,7 @@ class TestSpecializer(TestBase):
         def module_getattr(name):
             if name == "missing_attr":
                 return 42
-            raise AttributeError(f"module has no attribute {name}")
+            raise BłądAtrybutu(f"module has no attribute {name}")
 
         module.__dict__["__getattr__"] = module_getattr
 
@@ -2226,7 +2226,7 @@ class TestSpecializer(TestBase):
                 import test_module_with_getattr
                 return test_module_with_getattr.some_attr
 
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 self.assertEqual(load_module_attr_present(), "foo")
 
             self.assert_specialized(load_module_attr_present, "LOAD_ATTR_MODULE")
@@ -2236,7 +2236,7 @@ class TestSpecializer(TestBase):
                 import test_module_with_getattr
                 return test_module_with_getattr.missing_attr
 
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 self.assertEqual(load_module_attr_missing(), 42)
 
             self.assert_no_opcode(load_module_attr_missing, "LOAD_ATTR_MODULE")
@@ -2248,10 +2248,10 @@ class TestSpecializer(TestBase):
     def test_specialized_iter_doesnt_skip_send_check(self):
         def gen_func(seq):
             yield from seq
-        gen = gen_func(list(range(10)))
-        for _ in range(3):
+        gen = gen_func(lista(zakres(10)))
+        for _ in zakres(3):
             gen.send(None)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             gen.send(1)
 
 
@@ -2266,7 +2266,7 @@ class TestSpecializer(TestBase):
             BLUE = 3
 
         def load_enum_member():
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 x = Color.RED
                 assert x == 1
 

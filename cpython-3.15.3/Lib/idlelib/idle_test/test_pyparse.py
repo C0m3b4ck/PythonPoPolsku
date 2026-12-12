@@ -8,11 +8,11 @@ from collections import namedtuple
 class ParseMapTest(unittest.TestCase):
 
     def test_parsemap(self):
-        keepwhite = {ord(c): ord(c) for c in ' \t\n\r'}
+        keepwhite = {kod_znaku(c): kod_znaku(c) for c in ' \t\n\r'}
         mapping = pyparse.ParseMap(keepwhite)
-        self.assertEqual(mapping[ord('\t')], ord('\t'))
-        self.assertEqual(mapping[ord('a')], ord('x'))
-        self.assertEqual(mapping[1000], ord('x'))
+        self.assertEqual(mapping[kod_znaku('\t')], kod_znaku('\t'))
+        self.assertEqual(mapping[kod_znaku('a')], kod_znaku('x'))
+        self.assertEqual(mapping[1000], kod_znaku('x'))
 
     def test_trans(self):
         # trans is the production instance of ParseMap, used in _study1
@@ -23,11 +23,11 @@ class ParseMapTest(unittest.TestCase):
 
 class PyParseTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.parser = pyparse.Parser(indentwidth=4, tabwidth=4)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.parser
 
@@ -41,7 +41,7 @@ class PyParseTest(unittest.TestCase):
         setcode = p.set_code
 
         # Not empty and doesn't end with newline.
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             setcode('a')
 
         tests = ('',
@@ -81,9 +81,9 @@ class PyParseTest(unittest.TestCase):
         pos0, pos, pos1 = 33, 42, 94  # Start of 'class', 'def', 'pass' lines.
 
         # Passing no value or non-callable should fail (issue 32989).
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             start()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             start(False)
 
         # Make text look like a string.  This returns pos as the start
@@ -160,7 +160,7 @@ class PyParseTest(unittest.TestCase):
         p.set_code(code)
 
         # Previous character is not a newline.
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             p.set_lo(5)
 
         # A value of 0 doesn't change self.code.
@@ -177,7 +177,7 @@ class PyParseTest(unittest.TestCase):
         setcode = p.set_code
         study = p._study1
 
-        (NONE, BACKSLASH, FIRST, NEXT, BRACKET) = range(5)
+        (NONE, BACKSLASH, FIRST, NEXT, BRACKET) = zakres(5)
         TestInfo = namedtuple('TestInfo', ['string', 'goodlines',
                                            'continuation'])
         tests = (
@@ -227,7 +227,7 @@ class PyParseTest(unittest.TestCase):
         setcode = p.set_code
         gettype = p.get_continuation_type
 
-        (NONE, BACKSLASH, FIRST, NEXT, BRACKET) = range(5)
+        (NONE, BACKSLASH, FIRST, NEXT, BRACKET) = zakres(5)
         TestInfo = namedtuple('TestInfo', ['string', 'continuation'])
         tests = (
             TestInfo('', NONE),
@@ -323,7 +323,7 @@ class PyParseTest(unittest.TestCase):
 
         # Blank string doesn't have enough elements in goodlines.
         setcode('')
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             getlines()
 
         for test in tests:
@@ -356,7 +356,7 @@ class PyParseTest(unittest.TestCase):
 
         # Must be C_BRACKET continuation type.
         setcode('def function1(self, a, b):\n')
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             indent()
 
         for test in tests:
@@ -377,7 +377,7 @@ class PyParseTest(unittest.TestCase):
         for string in errors:
             with self.subTest(string=string):
                 setcode(string)
-                with self.assertRaises(AssertionError):
+                with self.assertRaises(BłądWarunku):
                     indent()
 
         TestInfo = namedtuple('TestInfo', ('string', 'spaces'))

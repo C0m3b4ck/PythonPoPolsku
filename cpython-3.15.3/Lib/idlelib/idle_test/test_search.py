@@ -15,11 +15,11 @@ from idlelib import searchengine
 
 class SearchDialogTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.root = Tk()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.root.destroy()
         del cls.root

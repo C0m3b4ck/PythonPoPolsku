@@ -23,8 +23,8 @@ class StringArrayTestCase(unittest.TestCase):
         self.assertEqual(buf.value, b"xZCD")
         self.assertEqual(buf.raw, b"xZCD")
 
-        self.assertRaises(ValueError, setattr, buf, "value", b"aaaaaaaa")
-        self.assertRaises(TypeError, setattr, buf, "value", 42)
+        self.assertRaises(BłądWartości, ustaw_atrybut, buf, "value", b"aaaaaaaa")
+        self.assertRaises(BłądTypu, ustaw_atrybut, buf, "value", 42)
 
     def test_create_string_buffer_value(self):
         buf = create_string_buffer(32)
@@ -32,17 +32,17 @@ class StringArrayTestCase(unittest.TestCase):
         buf.value = b"Hello, World"
         self.assertEqual(buf.value, b"Hello, World")
 
-        self.assertRaises(TypeError, setattr, buf, "value", memoryview(b"Hello, World"))
-        self.assertRaises(TypeError, setattr, buf, "value", memoryview(b"abc"))
-        self.assertRaises(ValueError, setattr, buf, "raw", memoryview(b"x" * 100))
+        self.assertRaises(BłądTypu, ustaw_atrybut, buf, "value", widok_pamięci(b"Hello, World"))
+        self.assertRaises(BłądTypu, ustaw_atrybut, buf, "value", widok_pamięci(b"abc"))
+        self.assertRaises(BłądWartości, ustaw_atrybut, buf, "raw", widok_pamięci(b"x" * 100))
 
     def test_create_string_buffer_raw(self):
         buf = create_string_buffer(32)
 
-        buf.raw = memoryview(b"Hello, World")
+        buf.raw = widok_pamięci(b"Hello, World")
         self.assertEqual(buf.value, b"Hello, World")
-        self.assertRaises(TypeError, setattr, buf, "value", memoryview(b"abc"))
-        self.assertRaises(ValueError, setattr, buf, "raw", memoryview(b"x" * 100))
+        self.assertRaises(BłądTypu, ustaw_atrybut, buf, "value", widok_pamięci(b"abc"))
+        self.assertRaises(BłądWartości, ustaw_atrybut, buf, "raw", widok_pamięci(b"x" * 100))
 
     def test_param_1(self):
         BUF = c_char * 4
@@ -55,7 +55,7 @@ class StringArrayTestCase(unittest.TestCase):
     def test_del_segfault(self):
         BUF = c_char * 4
         buf = BUF()
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del buf.raw
 
 
@@ -78,7 +78,7 @@ class WStringArrayTestCase(unittest.TestCase):
     @unittest.skipIf(sizeof(c_wchar) < 4,
                      "sizeof(wchar_t) is smaller than 4 bytes")
     def test_nonbmp(self):
-        u = chr(0x10ffff)
+        u = znak(0x10ffff)
         w = c_wchar(u)
         self.assertEqual(w.value, u)
 
@@ -86,7 +86,7 @@ class WStringArrayTestCase(unittest.TestCase):
 class WStringTestCase(unittest.TestCase):
     def test_wchar(self):
         c_wchar("x")
-        repr(byref(c_wchar("x")))
+        reprezentacja(byref(c_wchar("x")))
         c_wchar("x")
 
     def test_basic_wstrings(self):
@@ -112,22 +112,22 @@ class WStringTestCase(unittest.TestCase):
 
     def test_toolong(self):
         cs = create_unicode_buffer("abc")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             cs.value = "abcdef"
 
         cs = create_unicode_buffer(4)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             cs.value = "abcdef"
 
 
 def run_test(rep, msg, func, arg):
-    items = range(rep)
+    items = zakres(rep)
     from time import perf_counter as clock
     start = clock()
     for i in items:
         func(arg); func(arg); func(arg); func(arg); func(arg)
     stop = clock()
-    print("%20s: %.2f us" % (msg, ((stop-start)*1e6/5/rep)))
+    wyświetl("%20s: %.2f us" % (msg, ((stop-start)*1e6/5/rep)))
 
 
 if __name__ == '__main__':

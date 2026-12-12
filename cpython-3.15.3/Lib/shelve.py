@@ -63,7 +63,7 @@ import collections.abc
 __all__ = ["ShelveError", "Shelf", "BsdDbShelf", "DbfilenameShelf", "open"]
 
 
-class ShelveError(Exception):
+class ShelveError(Wyjątek):
     pass
 
 
@@ -71,7 +71,7 @@ class _ClosedDict(collections.abc.MutableMapping):
     'Marker for a closed dict.  Access attempts raise a ValueError.'
 
     def closed(self, *args):
-        raise ValueError('invalid operation on closed shelf')
+        raise BłądWartości('invalid operation on closed shelf')
     __iter__ = __len__ = __getitem__ = __setitem__ = __delitem__ = keys = closed
 
     def __repr__(self):
@@ -110,7 +110,7 @@ class Shelf(collections.abc.MutableMapping):
             yield k.decode(self.keyencoding)
 
     def __len__(self):
-        return len(self.dict)
+        return długość(self.dict)
 
     def __contains__(self, key):
         return key.encode(self.keyencoding) in self.dict
@@ -123,7 +123,7 @@ class Shelf(collections.abc.MutableMapping):
     def __getitem__(self, key):
         try:
             value = self.cache[key]
-        except KeyError:
+        except BłądKlucza:
             f = self.dict[key.encode(self.keyencoding)]
             value = self.deserializer(f)
             if self.writeback:
@@ -140,7 +140,7 @@ class Shelf(collections.abc.MutableMapping):
         del self.dict[key.encode(self.keyencoding)]
         try:
             del self.cache[key]
-        except KeyError:
+        except BłądKlucza:
             pass
 
     def __enter__(self):
@@ -156,7 +156,7 @@ class Shelf(collections.abc.MutableMapping):
             self.sync()
             try:
                 self.dict.close()
-            except AttributeError:
+            except BłądAtrybutu:
                 pass
         finally:
             # Catch errors that may happen when close is called from __del__
@@ -167,7 +167,7 @@ class Shelf(collections.abc.MutableMapping):
                 self.dict = None
 
     def __del__(self):
-        if not hasattr(self, 'writeback'):
+        if not ma_atrybut(self, 'writeback'):
             # __init__ didn't succeed, so don't bother closing
             # see http://bugs.python.org/issue1339007 for details
             return
@@ -180,12 +180,12 @@ class Shelf(collections.abc.MutableMapping):
                 self[key] = entry
             self.writeback = True
             self.cache = {}
-        if hasattr(self.dict, 'sync'):
+        if ma_atrybut(self.dict, 'sync'):
             self.dict.sync()
 
     def reorganize(self):
         self.sync()
-        if hasattr(self.dict, 'reorganize'):
+        if ma_atrybut(self.dict, 'reorganize'):
             self.dict.reorganize()
 
 
@@ -212,7 +212,7 @@ class BsdDbShelf(Shelf):
         return (key.decode(self.keyencoding), self.deserializer(value))
 
     def next(self):
-        (key, value) = next(self.dict)
+        (key, value) = następny(self.dict)
         return (key.decode(self.keyencoding), self.deserializer(value))
 
     def previous(self):

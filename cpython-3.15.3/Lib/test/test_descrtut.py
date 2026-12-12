@@ -13,21 +13,21 @@ import doctest
 import unittest
 
 
-class defaultdict(dict):
+class defaultdict(słownik):
     def __init__(self, default=None):
-        dict.__init__(self)
+        słownik.__init__(self)
         self.default = default
 
     def __getitem__(self, key):
         try:
-            return dict.__getitem__(self, key)
-        except KeyError:
+            return słownik.__getitem__(self, key)
+        except BłądKlucza:
             return self.default
 
     def get(self, key, *args):
         if not args:
             args = (self.default,)
-        return dict.get(self, key, *args)
+        return słownik.get(self, key, *args)
 
     def merge(self, other):
         for key in other:
@@ -101,23 +101,23 @@ just like classic classes:
     >>>
 """ % {'modname': __name__}
 
-class defaultdict2(dict):
+class defaultdict2(słownik):
     __slots__ = ['default']
 
     def __init__(self, default=None):
-        dict.__init__(self)
+        słownik.__init__(self)
         self.default = default
 
     def __getitem__(self, key):
         try:
-            return dict.__getitem__(self, key)
-        except KeyError:
+            return słownik.__getitem__(self, key)
+        except BłądKlucza:
             return self.default
 
     def get(self, key, *args):
         if not args:
             args = (self.default,)
-        return dict.get(self, key, *args)
+        return słownik.get(self, key, *args)
 
     def merge(self, other):
         for key in other:
@@ -414,21 +414,21 @@ called C.save()
 called C.save()
 """
 
-class A(object):
+class A(obiekt):
     def m(self):
         return "A"
 
 class B(A):
     def m(self):
-        return "B" + super(B, self).m()
+        return "B" + nadklasa(B, self).m()
 
 class C(A):
     def m(self):
-        return "C" + super(C, self).m()
+        return "C" + nadklasa(C, self).m()
 
 class D(C, B):
     def m(self):
-        return "D" + super(D, self).m()
+        return "D" + nadklasa(D, self).m()
 
 
 test_7 = """

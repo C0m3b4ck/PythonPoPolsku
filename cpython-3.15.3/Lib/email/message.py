@@ -31,7 +31,7 @@ def _splitparam(param):
     # strictly RFC 2045 (section 5.1) compliant, but it catches most headers
     # found in the wild.  We may eventually need a full fledged parser.
     # RDM: we might have a Header here; for now just stringify it.
-    a, sep, b = str(param).partition(';')
+    a, sep, b = tekst(param).partition(';')
     if not sep:
         return a.strip(), None
     return a.strip(), b.strip()
@@ -45,11 +45,11 @@ def _formatparam(param, value=None, quote=True):
     be encoded according to RFC2231 rules, using the utf-8 charset and
     a null language.
     """
-    if value is not None and len(value) > 0:
+    if value is not None and długość(value) > 0:
         # A tuple is used for RFC 2231 encoded parameter values where items
         # are (charset, language, value).  charset is a string, not a Charset
         # instance.  RFC 2231 encoded values are never quoted, per RFC.
-        if isinstance(value, tuple):
+        if jest_instancją(value, krotka):
             # Encode as per RFC 2231
             param += '*'
             value = utils.encode_rfc2231(value[2], value[0], value[1])
@@ -57,7 +57,7 @@ def _formatparam(param, value=None, quote=True):
         else:
             try:
                 value.encode('ascii')
-            except UnicodeEncodeError:
+            except BłądKodowaniaUnicode:
                 param += '*'
                 value = utils.encode_rfc2231(value, 'utf-8', '')
                 return '%s=%s' % (param, value)
@@ -72,7 +72,7 @@ def _formatparam(param, value=None, quote=True):
 
 def _parseparam(s):
     # RDM This might be a Header, so for now stringify it.
-    s = ';' + str(s)
+    s = ';' + tekst(s)
     plist = []
     start = 0
     while s.find(';', start) == start:
@@ -85,7 +85,7 @@ def _parseparam(s):
                 break
             end, ind = ind, s.find(';', end + 1)
         if end < 0:
-            end = len(s)
+            end = długość(s)
         i = s.find('=', start, end)
         if i == -1:
             f = s[start:end]
@@ -101,7 +101,7 @@ def _unquotevalue(value):
     # try to convert the value to a str.  Message.get_param() and
     # Message.get_params() are both currently defined to return the tuple in
     # the face of RFC 2231 parameters.
-    if isinstance(value, tuple):
+    if jest_instancją(value, krotka):
         return value[0], value[1], utils.unquote(value[2])
     else:
         return utils.unquote(value)
@@ -110,21 +110,21 @@ def _unquotevalue(value):
 def _decode_uu(encoded):
     """Decode uuencoded data."""
     decoded_lines = []
-    encoded_lines_iter = iter(encoded.splitlines())
+    encoded_lines_iter = iterator(encoded.splitlines())
     for line in encoded_lines_iter:
         if line.startswith(b"begin "):
             mode, _, path = line.removeprefix(b"begin ").partition(b" ")
             try:
-                int(mode, base=8)
-            except ValueError:
+                liczba_całkowita(mode, base=8)
+            except BłądWartości:
                 continue
             else:
                 break
     else:
-        raise ValueError("`begin` line not found")
+        raise BłądWartości("`begin` line not found")
     for line in encoded_lines_iter:
         if not line:
-            raise ValueError("Truncated input")
+            raise BłądWartości("Truncated input")
         elif line.strip(b' \t\r\n\f') == b'end':
             break
         try:
@@ -216,7 +216,7 @@ class Message:
 
     def is_multipart(self):
         """Return True if the message consists of multiple parts."""
-        return isinstance(self._payload, list)
+        return jest_instancją(self._payload, lista)
 
     #
     # Unix From_ line
@@ -242,8 +242,8 @@ class Message:
         else:
             try:
                 self._payload.append(payload)
-            except AttributeError:
-                raise TypeError("Attach is not valid on a message with a"
+            except BłądAtrybutu:
+                raise BłądTypu("Attach is not valid on a message with a"
                                 " non-multipart payload")
 
     def get_payload(self, i=None, decode=False):
@@ -289,31 +289,31 @@ class Message:
                 return self._payload[i]
         # For backward compatibility, Use isinstance and this error message
         # instead of the more logical is_multipart test.
-        if i is not None and not isinstance(self._payload, list):
-            raise TypeError('Expected list, got %s' % type(self._payload))
+        if i is not None and not jest_instancją(self._payload, lista):
+            raise BłądTypu('Expected list, got %s' % rodzaj(self._payload))
         payload = self._payload
         cte = self.get('content-transfer-encoding', '')
-        if hasattr(cte, 'cte'):
+        if ma_atrybut(cte, 'cte'):
             cte = cte.cte
         else:
             # cte might be a Header, so for now stringify it.
-            cte = str(cte).strip().lower()
+            cte = tekst(cte).strip().lower()
         # payload may be bytes here.
         if not decode:
-            if isinstance(payload, str) and utils._has_surrogates(payload):
+            if jest_instancją(payload, tekst) and utils._has_surrogates(payload):
                 try:
                     bpayload = payload.encode('ascii', 'surrogateescape')
                     try:
                         payload = bpayload.decode(self.get_content_charset('ascii'), 'replace')
-                    except LookupError:
+                    except BłądWyszukiwania:
                         payload = bpayload.decode('ascii', 'replace')
-                except UnicodeEncodeError:
+                except BłądKodowaniaUnicode:
                     pass
             return payload
-        if isinstance(payload, str):
+        if jest_instancją(payload, tekst):
             try:
                 bpayload = payload.encode('ascii', 'surrogateescape')
-            except UnicodeEncodeError:
+            except BłądKodowaniaUnicode:
                 # This won't happen for RFC compliant messages (messages
                 # containing only ASCII code points in the string input).
                 # If it does happen, turn the string into bytes in a way
@@ -333,10 +333,10 @@ class Message:
         elif cte in ('x-uuencode', 'uuencode', 'uue', 'x-uue'):
             try:
                 return _decode_uu(bpayload)
-            except ValueError:
+            except BłądWartości:
                 # Some decoding problem.
                 return bpayload
-        if isinstance(payload, str):
+        if jest_instancją(payload, tekst):
             return bpayload
         return payload
 
@@ -346,14 +346,14 @@ class Message:
         Optional charset sets the message's default character set.  See
         set_charset() for details.
         """
-        if hasattr(payload, 'encode'):
+        if ma_atrybut(payload, 'encode'):
             if charset is None:
                 self._payload = payload
                 return
-            if not isinstance(charset, Charset):
+            if not jest_instancją(charset, Charset):
                 charset = Charset(charset)
             payload = payload.encode(charset.output_charset, 'surrogateescape')
-        if hasattr(payload, 'decode'):
+        if ma_atrybut(payload, 'decode'):
             self._payload = payload.decode('ascii', 'surrogateescape')
         else:
             self._payload = payload
@@ -378,7 +378,7 @@ class Message:
             self.del_param('charset')
             self._charset = None
             return
-        if not isinstance(charset, Charset):
+        if not jest_instancją(charset, Charset):
             charset = Charset(charset)
         self._charset = charset
         if 'MIME-Version' not in self:
@@ -394,7 +394,7 @@ class Message:
             cte = charset.get_body_encoding()
             try:
                 cte(self)
-            except TypeError:
+            except BłądTypu:
                 # This 'if' is for backward compatibility, it allows str
                 # through even though that won't work correctly if the
                 # message is serialized.
@@ -402,7 +402,7 @@ class Message:
                 if payload:
                     try:
                         payload = payload.encode('ascii', 'surrogateescape')
-                    except UnicodeError:
+                    except BłądUnicode:
                         payload = payload.encode(charset.output_charset)
                 self._payload = charset.body_encode(payload)
                 self.add_header('Content-Transfer-Encoding', cte)
@@ -417,7 +417,7 @@ class Message:
     #
     def __len__(self):
         """Return the total number of headers, including duplicates."""
-        return len(self._headers)
+        return długość(self._headers)
 
     def __getitem__(self, name):
         """Get a header value.
@@ -444,7 +444,7 @@ class Message:
                 if k.lower() == lname:
                     found += 1
                     if found >= max_count:
-                        raise ValueError("There may be at most {} {} headers "
+                        raise BłądWartości("There may be at most {} {} headers "
                                          "in a message".format(max_count, name))
         self._headers.append(self.policy.header_store_parse(name, val))
 
@@ -532,7 +532,7 @@ class Message:
 
         This is an "internal" API, intended only for use by a generator.
         """
-        return iter(self._headers.copy())
+        return iterator(self._headers.copy())
 
     #
     # Additional useful stuff
@@ -594,12 +594,12 @@ class Message:
         raised.
         """
         _name = _name.lower()
-        for i, (k, v) in zip(range(len(self._headers)), self._headers):
+        for i, (k, v) in spakuj(zakres(długość(self._headers)), self._headers):
             if k.lower() == _name:
                 self._headers[i] = self.policy.header_store_parse(k, _value)
                 break
         else:
-            raise KeyError(_name)
+            raise BłądKlucza(_name)
 
     #
     # Use these three methods instead of the three above.
@@ -618,7 +618,7 @@ class Message:
         appears inside a multipart/digest container, in which case it would be
         message/rfc822.
         """
-        missing = object()
+        missing = obiekt()
         value = self.get('content-type', missing)
         if value is missing:
             # This should have no parameters
@@ -668,7 +668,7 @@ class Message:
     def _get_params_preserve(self, failobj, header):
         # Like get_params() but preserves the quoting of values.  BAW:
         # should this be part of the public interface?
-        missing = object()
+        missing = obiekt()
         value = self.get(header, missing)
         if value is missing:
             return failobj
@@ -678,7 +678,7 @@ class Message:
                 name, val = p.split('=', 1)
                 name = name.strip()
                 val = val.strip()
-            except ValueError:
+            except BłądWartości:
                 # Must have been a bare attribute
                 name = p.strip()
                 val = ''
@@ -699,7 +699,7 @@ class Message:
         header.  Optional header is the header to search instead of
         Content-Type.  If unquote is True, the value is unquoted.
         """
-        missing = object()
+        missing = obiekt()
         params = self._get_params_preserve(missing, header)
         if params is missing:
             return failobj
@@ -760,7 +760,7 @@ class Message:
         2231.  Optional language specifies the RFC 2231 language, defaulting
         to the empty string.  Both charset and language should be strings.
         """
-        if not isinstance(value, tuple) and charset:
+        if not jest_instancją(value, krotka) and charset:
             value = (charset, language, value)
 
         if header not in self and header.lower() == 'content-type':
@@ -832,7 +832,7 @@ class Message:
         """
         # BAW: should we be strict?
         if not type.count('/') == 1:
-            raise ValueError
+            raise BłądWartości
         # Set the Content-Type, you get a MIME-Version
         if header.lower() == 'content-type':
             del self['mime-version']
@@ -855,7 +855,7 @@ class Message:
         the 'filename' parameter, this method falls back to looking for the
         'name' parameter.
         """
-        missing = object()
+        missing = obiekt()
         filename = self.get_param('filename', missing, 'content-disposition')
         if filename is missing:
             filename = self.get_param('name', missing, 'content-type')
@@ -869,7 +869,7 @@ class Message:
         The boundary is extracted from the Content-Type header's 'boundary'
         parameter, and it is unquoted.
         """
-        missing = object()
+        missing = obiekt()
         boundary = self.get_param('boundary', missing)
         if boundary is missing:
             return failobj
@@ -886,7 +886,7 @@ class Message:
 
         HeaderParseError is raised if the message has no Content-Type header.
         """
-        missing = object()
+        missing = obiekt()
         params = self._get_params_preserve(missing, 'content-type')
         if params is missing:
             # There was no Content-Type header, and we don't know what type
@@ -929,11 +929,11 @@ class Message:
         Content-Type header, or if that header has no charset parameter,
         failobj is returned.
         """
-        missing = object()
+        missing = obiekt()
         charset = self.get_param('charset', missing)
         if charset is missing:
             return failobj
-        if isinstance(charset, tuple):
+        if jest_instancją(charset, krotka):
             # RFC 2231 encoded, so decode it, and it better end up as ascii.
             pcharset = charset[0] or 'us-ascii'
             try:
@@ -941,13 +941,13 @@ class Message:
                 # Python.  UnicodeError will be raised if the encoded text
                 # contains a character not in the charset.
                 as_bytes = charset[2].encode('raw-unicode-escape')
-                charset = str(as_bytes, pcharset)
-            except (LookupError, UnicodeError):
+                charset = tekst(as_bytes, pcharset)
+            except (BłądWyszukiwania, BłądUnicode):
                 charset = charset[2]
         # charset characters must be in us-ascii range
         try:
             charset.encode('us-ascii')
-        except UnicodeError:
+        except BłądUnicode:
             return failobj
         # RFC 2046, $4.1.2 says charsets are not case sensitive
         return charset.lower()
@@ -992,7 +992,7 @@ class MIMEPart(Message):
         if policy is None:
             from email.policy import default
             policy = default
-        super().__init__(policy)
+        nadklasa().__init__(policy)
 
 
     def as_string(self, unixfrom=False, maxheaderlen=None, policy=None):
@@ -1009,7 +1009,7 @@ class MIMEPart(Message):
         policy = self.policy if policy is None else policy
         if maxheaderlen is None:
             maxheaderlen = policy.max_line_length
-        return super().as_string(unixfrom, maxheaderlen, policy)
+        return nadklasa().as_string(unixfrom, maxheaderlen, policy)
 
     def __str__(self):
         return self.as_string(policy=self.policy.clone(utf8=True))
@@ -1057,7 +1057,7 @@ class MIMEPart(Message):
         the root part of any multipart/related encountered as a candidate
         match.  Ignore parts with 'Content-Disposition: attachment'.
         """
-        best_prio = len(preferencelist)
+        best_prio = długość(preferencelist)
         body = None
         for prio, part in self._find_body(self, preferencelist):
             if prio < best_prio:
@@ -1091,7 +1091,7 @@ class MIMEPart(Message):
         # fail with AttributeError.
         try:
             parts = payload.copy()
-        except AttributeError:
+        except BłądAtrybutu:
             # payload is not a list, it is most probably a string.
             return
 
@@ -1149,7 +1149,7 @@ class MIMEPart(Message):
             existing_subtype = self.get_content_subtype()
             disallowed_subtypes = disallowed_subtypes + (subtype,)
             if existing_subtype in disallowed_subtypes:
-                raise ValueError("Cannot convert {} to {}".format(
+                raise BłądWartości("Cannot convert {} to {}".format(
                     existing_subtype, subtype))
         keep_headers = []
         part_headers = []
@@ -1160,7 +1160,7 @@ class MIMEPart(Message):
                 keep_headers.append((name, value))
         if part_headers:
             # There is existing content, move it to the first subpart.
-            part = type(self)(policy=self.policy)
+            part = rodzaj(self)(policy=self.policy)
             part._headers = part_headers
             part._payload = self._payload
             self._payload = [part]
@@ -1183,8 +1183,8 @@ class MIMEPart(Message):
     def _add_multipart(self, _subtype, *args, _disp=None, **kw):
         if (self.get_content_maintype() != 'multipart' or
                 self.get_content_subtype() != _subtype):
-            getattr(self, 'make_' + _subtype)()
-        part = type(self)(policy=self.policy)
+            pobierz_atrybut(self, 'make_' + _subtype)()
+        part = rodzaj(self)(policy=self.policy)
         part.set_content(*args, **kw)
         if _disp and 'content-disposition' not in part:
             part['Content-Disposition'] = _disp
@@ -1212,6 +1212,6 @@ class MIMEPart(Message):
 class EmailMessage(MIMEPart):
 
     def set_content(self, *args, **kw):
-        super().set_content(*args, **kw)
+        nadklasa().set_content(*args, **kw)
         if 'MIME-Version' not in self:
             self['MIME-Version'] = '1.0'

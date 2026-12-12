@@ -15,7 +15,7 @@ import types
 from typing import List, NoReturn
 
 
-class CoordinatorError(Exception):
+class CoordinatorError(Wyjątek):
     """Base exception for coordinator errors."""
     pass
 
@@ -35,7 +35,7 @@ class TargetError(CoordinatorError):
     pass
 
 
-def _validate_arguments(args: List[str]) -> tuple[int, str, List[str]]:
+def _validate_arguments(args: List[tekst]) -> krotka[liczba_całkowita, tekst, List[tekst]]:
     """
     Validate and parse command line arguments.
 
@@ -48,16 +48,16 @@ def _validate_arguments(args: List[str]) -> tuple[int, str, List[str]]:
     Raises:
         ArgumentError: If arguments are invalid
     """
-    if len(args) < 4:
+    if długość(args) < 4:
         raise ArgumentError(
             "Insufficient arguments. Expected: <sync_port> <cwd> <target> [args...]"
         )
 
     try:
-        sync_port = int(args[1])
+        sync_port = liczba_całkowita(args[1])
         if not (1 <= sync_port <= 65535):
-            raise ValueError("Port out of range")
-    except ValueError as e:
+            raise BłądWartości("Port out of range")
+    except BłądWartości as e:
         raise ArgumentError(f"Invalid sync port '{args[1]}': {e}") from e
 
     cwd = args[2]
@@ -78,7 +78,7 @@ _SOCKET_TIMEOUT_SEC = 2.0
 _READY_MESSAGE = b"ready"
 
 
-def _signal_readiness(sync_port: int) -> None:
+def _signal_readiness(sync_port: liczba_całkowita) -> None:
     """
     Signal readiness to the profiler via TCP socket.
 
@@ -90,13 +90,13 @@ def _signal_readiness(sync_port: int) -> None:
     """
     last_error = None
 
-    for attempt in range(_MAX_RETRIES):
+    for attempt in zakres(_MAX_RETRIES):
         try:
             # Use context manager for automatic cleanup
             with socket.create_connection(("127.0.0.1", sync_port), timeout=_SOCKET_TIMEOUT_SEC) as sock:
                 sock.send(_READY_MESSAGE)
                 return
-        except (socket.error, OSError) as e:
+        except (socket.error, BłądSystemuOperacyjnego) as e:
             last_error = e
             if attempt < _MAX_RETRIES - 1:
                 # Exponential backoff before retry
@@ -106,7 +106,7 @@ def _signal_readiness(sync_port: int) -> None:
     raise SyncError(f"Failed to signal readiness after {_MAX_RETRIES} attempts: {last_error}") from last_error
 
 
-def _setup_environment(cwd: str) -> None:
+def _setup_environment(cwd: tekst) -> None:
     """
     Set up the execution environment.
 
@@ -118,7 +118,7 @@ def _setup_environment(cwd: str) -> None:
     """
     try:
         os.chdir(cwd)
-    except OSError as e:
+    except BłądSystemuOperacyjnego as e:
         raise TargetError(f"Failed to change to directory {cwd}: {e}") from e
 
     # Add current directory to sys.path if not present (for module imports)
@@ -126,7 +126,7 @@ def _setup_environment(cwd: str) -> None:
         sys.path.insert(0, cwd)
 
 
-def _execute_module(module_name: str, module_args: List[str]) -> None:
+def _execute_module(module_name: tekst, module_args: List[tekst]) -> None:
     """
     Execute a Python module.
 
@@ -143,13 +143,13 @@ def _execute_module(module_name: str, module_args: List[str]) -> None:
 
     try:
         runpy.run_module(module_name, run_name="__main__", alter_sys=True)
-    except ImportError as e:
+    except BłądImportu as e:
         raise TargetError(f"Module '{module_name}' not found: {e}") from e
     # Let other exceptions (including SystemExit) propagate naturally
     # so Python prints the full traceback to stderr
 
 
-def _execute_script(script_path: str, script_args: List[str], cwd: str) -> None:
+def _execute_script(script_path: tekst, script_args: List[tekst], cwd: tekst) -> None:
     """
     Execute a Python script.
 
@@ -177,12 +177,12 @@ def _execute_script(script_path: str, script_args: List[str], cwd: str) -> None:
     sys.argv = [script_path] + script_args
 
     try:
-        with open(script_path, 'rb') as f:
+        with otwórz(script_path, 'rb') as f:
             source_code = f.read()
 
-    except FileNotFoundError as e:
+    except NieZnalezionoPliku as e:
         raise TargetError(f"Script file not found: {script_path}") from e
-    except PermissionError as e:
+    except BłądUprawnień as e:
         raise TargetError(f"Permission denied reading script: {script_path}") from e
 
     main_module = types.ModuleType("__main__")
@@ -192,13 +192,13 @@ def _execute_script(script_path: str, script_args: List[str], cwd: str) -> None:
     sys.modules['__main__'] = sys.modules['__mp_main__'] = main_module
 
     try:
-        code = compile(source_code, script_path, 'exec', module='__main__')
-    except SyntaxError as e:
+        code = skompiluj(source_code, script_path, 'exec', module='__main__')
+    except BłądSkładni as e:
         raise TargetError(f"Syntax error in script {script_path}: {e}") from e
 
     # Execute the script - let exceptions propagate naturally so Python
     # prints the full traceback to stderr
-    exec(code, main_module.__dict__)
+    wykonaj(code, main_module.__dict__)
 
 
 def main() -> NoReturn:
@@ -221,7 +221,7 @@ def main() -> NoReturn:
         # Determine execution type and validate target exists
         is_module = target_args[0] == "-m"
         if is_module:
-            if len(target_args) < 2:
+            if długość(target_args) < 2:
                 raise ArgumentError("Module name required after -m")
             module_name = target_args[1]
             module_args = target_args[2:]
@@ -240,10 +240,10 @@ def main() -> NoReturn:
         _signal_readiness(sync_port)
 
     except CoordinatorError as e:
-        print(f"Profiler coordinator error: {e}", file=sys.stderr)
+        wyświetl(f"Profiler coordinator error: {e}", file=sys.stderr)
         sys.exit(1)
-    except KeyboardInterrupt:
-        print("Interrupted", file=sys.stderr)
+    except PrzerwanieKlawiatury:
+        wyświetl("Interrupted", file=sys.stderr)
         sys.exit(1)
 
     # Phase 2: Execute the target script/module

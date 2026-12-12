@@ -57,7 +57,7 @@ class Using__package__:
         self.assertEqual(module.__name__, 'pkg')
 
     def test_warn_when_using___name__(self):
-        with self.assertWarns(ImportWarning):
+        with self.assertWarns(OstrzeżenieImportu):
             self.import_module({'__name__': 'pkg.fake', '__path__': []})
 
     def test_None_as___package__(self):
@@ -75,18 +75,18 @@ class Using__package__:
 
     def test_warn_when_package_and_spec_disagree(self):
         # Raise a DeprecationWarning if __package__ != __spec__.parent.
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.import_module({'__package__': 'pkg.fake',
                                 '__spec__': FakeSpec('pkg.fakefake')})
 
     def test_bad__package__(self):
         globals = {'__package__': '<not real>'}
-        with self.assertRaises(ModuleNotFoundError):
+        with self.assertRaises(NieZnalezionoModułu):
             self.__import__('', globals, {}, ['relimport'], 1)
 
     def test_bunk__package__(self):
         globals = {'__package__': 42}
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.__import__('', globals, {}, ['relimport'], 1)
 
 
@@ -140,7 +140,7 @@ class Setting__package__:
             with util.import_state(meta_path=[mock]):
                 del mock['pkg.mod'].__package__
                 pkg = self.__import__('pkg.mod')
-                module = getattr(pkg, 'mod')
+                module = pobierz_atrybut(pkg, 'mod')
                 self.assertEqual(module.__package__, 'pkg')
 
 

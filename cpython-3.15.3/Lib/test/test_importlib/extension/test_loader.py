@@ -110,14 +110,14 @@ class SinglePhaseExtensionModuleTests(abc.LoaderTests):
 
     def test_unloadable(self):
         name = 'asdfjkl;'
-        with self.assertRaises(ImportError) as cm:
+        with self.assertRaises(BłądImportu) as cm:
             self.load_module_by_name(name)
         self.assertEqual(cm.exception.name, name)
 
     def test_unloadable_nonascii(self):
         # Test behavior with nonexistent module with non-ASCII name.
         name = 'fo\xf3'
-        with self.assertRaises(ImportError) as cm:
+        with self.assertRaises(BłądImportu) as cm:
             self.load_module_by_name(name)
         self.assertEqual(cm.exception.name, name)
 
@@ -201,14 +201,14 @@ class MultiPhaseExtensionModuleTests(abc.LoaderTests):
     def test_unloadable(self):
         # Test nonexistent module.
         name = 'asdfjkl;'
-        with self.assertRaises(ImportError) as cm:
+        with self.assertRaises(BłądImportu) as cm:
             self.load_module_by_name(name)
         self.assertEqual(cm.exception.name, name)
 
     def test_unloadable_nonascii(self):
         # Test behavior with nonexistent module with non-ASCII name.
         name = 'fo\xf3'
-        with self.assertRaises(ImportError) as cm:
+        with self.assertRaises(BłądImportu) as cm:
             self.load_module_by_name(name)
         self.assertEqual(cm.exception.name, name)
 
@@ -235,7 +235,7 @@ class MultiPhaseExtensionModuleTests(abc.LoaderTests):
                 ]:
             with self.subTest(name_base):
                 name = self.name + '_' + name_base
-                with self.assertRaises(SystemError) as cm:
+                with self.assertRaises(BłądSystemowy) as cm:
                     self.load_module_by_name(name)
 
                 # If there is an unreported exception, it should be chained

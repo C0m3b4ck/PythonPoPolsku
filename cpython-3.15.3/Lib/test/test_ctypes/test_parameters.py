@@ -23,7 +23,7 @@ class SimpleTypesTestCase(unittest.TestCase):
     def setUp(self):
         try:
             from _ctypes import set_conversion_mode
-        except ImportError:
+        except BłądImportu:
             pass
         else:
             self.prev_conv_mode = set_conversion_mode("ascii", "strict")
@@ -31,7 +31,7 @@ class SimpleTypesTestCase(unittest.TestCase):
     def tearDown(self):
         try:
             from _ctypes import set_conversion_mode
-        except ImportError:
+        except BłądImportu:
             pass
         else:
             set_conversion_mode(*self.prev_conv_mode)
@@ -41,12 +41,12 @@ class SimpleTypesTestCase(unittest.TestCase):
         class CVOIDP(c_void_p):
             def from_param(cls, value):
                 return value * 2
-            from_param = classmethod(from_param)
+            from_param = metoda_klasowa(from_param)
 
         class CCHARP(c_char_p):
             def from_param(cls, value):
                 return value * 4
-            from_param = classmethod(from_param)
+            from_param = metoda_klasowa(from_param)
 
         self.assertEqual(CVOIDP.from_param("abc"), "abcabc")
         self.assertEqual(CCHARP.from_param("abc"), "abcabcabcabc")
@@ -55,7 +55,7 @@ class SimpleTypesTestCase(unittest.TestCase):
         class CWCHARP(c_wchar_p):
             def from_param(cls, value):
                 return value * 3
-            from_param = classmethod(from_param)
+            from_param = metoda_klasowa(from_param)
 
         self.assertEqual(CWCHARP.from_param("abc"), "abcabcabc")
 
@@ -68,8 +68,8 @@ class SimpleTypesTestCase(unittest.TestCase):
 
         # new in 0.9.1: convert (encode) unicode to ascii
         self.assertEqual(c_char_p.from_param(b"123")._obj, b"123")
-        self.assertRaises(TypeError, c_char_p.from_param, "123\377")
-        self.assertRaises(TypeError, c_char_p.from_param, 42)
+        self.assertRaises(BłądTypu, c_char_p.from_param, "123\377")
+        self.assertRaises(BłądTypu, c_char_p.from_param, 42)
 
         # calling c_char_p.from_param with a c_char_p instance
         # returns the argument itself:
@@ -79,39 +79,39 @@ class SimpleTypesTestCase(unittest.TestCase):
     def test_cw_strings(self):
         c_wchar_p.from_param("123")
 
-        self.assertRaises(TypeError, c_wchar_p.from_param, 42)
-        self.assertRaises(TypeError, c_wchar_p.from_param, b"123\377")
+        self.assertRaises(BłądTypu, c_wchar_p.from_param, 42)
+        self.assertRaises(BłądTypu, c_wchar_p.from_param, b"123\377")
 
         pa = c_wchar_p.from_param(c_wchar_p("123"))
-        self.assertEqual(type(pa), c_wchar_p)
+        self.assertEqual(rodzaj(pa), c_wchar_p)
 
     def test_c_char(self):
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             c_char.from_param(b"abc")
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          "one character bytes, bytearray, or an integer "
                          "in range(256) expected, not bytes of length 3")
 
     def test_c_wchar(self):
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             c_wchar.from_param("abc")
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          "a unicode character expected, not a string of length 3")
 
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             c_wchar.from_param("")
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          "a unicode character expected, not a string of length 0")
 
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             c_wchar.from_param(123)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          "a unicode character expected, not instance of int")
 
         if sizeof(c_wchar) < 4:
-            with self.assertRaises(TypeError) as cm:
+            with self.assertRaises(BłądTypu) as cm:
                 c_wchar.from_param('\U0001f40d')
-            self.assertEqual(str(cm.exception),
+            self.assertEqual(tekst(cm.exception),
                              "the string '\\U0001f40d' cannot be converted to "
                              "a single wchar_t character")
 
@@ -127,9 +127,9 @@ class SimpleTypesTestCase(unittest.TestCase):
         self.assertEqual(LPINT.from_param(None), None)
 
         if c_int != c_long:
-            self.assertRaises(TypeError, LPINT.from_param, pointer(c_long(42)))
-        self.assertRaises(TypeError, LPINT.from_param, pointer(c_uint(42)))
-        self.assertRaises(TypeError, LPINT.from_param, pointer(c_short(42)))
+            self.assertRaises(BłądTypu, LPINT.from_param, pointer(c_long(42)))
+        self.assertRaises(BłądTypu, LPINT.from_param, pointer(c_uint(42)))
+        self.assertRaises(BłądTypu, LPINT.from_param, pointer(c_short(42)))
 
     def test_byref_pointer(self):
         # The from_param class method of POINTER(typ) classes accepts what is
@@ -138,10 +138,10 @@ class SimpleTypesTestCase(unittest.TestCase):
 
         LPINT.from_param(byref(c_int(42)))
 
-        self.assertRaises(TypeError, LPINT.from_param, byref(c_short(22)))
+        self.assertRaises(BłądTypu, LPINT.from_param, byref(c_short(22)))
         if c_int != c_long:
-            self.assertRaises(TypeError, LPINT.from_param, byref(c_long(22)))
-        self.assertRaises(TypeError, LPINT.from_param, byref(c_uint(22)))
+            self.assertRaises(BłądTypu, LPINT.from_param, byref(c_long(22)))
+        self.assertRaises(BłądTypu, LPINT.from_param, byref(c_uint(22)))
 
     def test_byref_pointerpointer(self):
         # See above
@@ -149,30 +149,30 @@ class SimpleTypesTestCase(unittest.TestCase):
         LPLPINT = POINTER(POINTER(c_int))
         LPLPINT.from_param(byref(pointer(c_int(42))))
 
-        self.assertRaises(TypeError, LPLPINT.from_param, byref(pointer(c_short(22))))
+        self.assertRaises(BłądTypu, LPLPINT.from_param, byref(pointer(c_short(22))))
         if c_int != c_long:
-            self.assertRaises(TypeError, LPLPINT.from_param, byref(pointer(c_long(22))))
-        self.assertRaises(TypeError, LPLPINT.from_param, byref(pointer(c_uint(22))))
+            self.assertRaises(BłądTypu, LPLPINT.from_param, byref(pointer(c_long(22))))
+        self.assertRaises(BłądTypu, LPLPINT.from_param, byref(pointer(c_uint(22))))
 
     def test_array_pointers(self):
         INTARRAY = c_int * 3
         ia = INTARRAY()
-        self.assertEqual(len(ia), 3)
-        self.assertEqual([ia[i] for i in range(3)], [0, 0, 0])
+        self.assertEqual(długość(ia), 3)
+        self.assertEqual([ia[i] for i in zakres(3)], [0, 0, 0])
 
         # Pointers are only compatible with arrays containing items of
         # the same type!
         LPINT = POINTER(c_int)
         LPINT.from_param((c_int*3)())
-        self.assertRaises(TypeError, LPINT.from_param, c_short*3)
-        self.assertRaises(TypeError, LPINT.from_param, c_long*3)
-        self.assertRaises(TypeError, LPINT.from_param, c_uint*3)
+        self.assertRaises(BłądTypu, LPINT.from_param, c_short*3)
+        self.assertRaises(BłądTypu, LPINT.from_param, c_long*3)
+        self.assertRaises(BłądTypu, LPINT.from_param, c_uint*3)
 
     def test_noctypes_argtype(self):
         func = CDLL(_ctypes_test.__file__)._testfunc_p_p
         func.restype = c_void_p
         # TypeError: has no from_param method
-        self.assertRaises(TypeError, setattr, func, "argtypes", (object,))
+        self.assertRaises(BłądTypu, ustaw_atrybut, func, "argtypes", (obiekt,))
 
         class Adapter:
             def from_param(cls, obj):
@@ -180,7 +180,7 @@ class SimpleTypesTestCase(unittest.TestCase):
 
         func.argtypes = (Adapter(),)
         self.assertEqual(func(None), None)
-        self.assertEqual(func(object()), None)
+        self.assertEqual(func(obiekt()), None)
 
         class Adapter:
             def from_param(cls, obj):
@@ -188,24 +188,24 @@ class SimpleTypesTestCase(unittest.TestCase):
 
         func.argtypes = (Adapter(),)
         # don't know how to convert parameter 1
-        self.assertRaises(ArgumentError, func, object())
+        self.assertRaises(ArgumentError, func, obiekt())
         self.assertEqual(func(c_void_p(42)), 42)
 
         class Adapter:
             def from_param(cls, obj):
-                raise ValueError(obj)
+                raise BłądWartości(obj)
 
         func.argtypes = (Adapter(),)
         # ArgumentError: argument 1: ValueError: 99
         self.assertRaises(ArgumentError, func, 99)
 
     def test_abstract(self):
-        self.assertRaises(TypeError, Array.from_param, 42)
-        self.assertRaises(TypeError, Structure.from_param, 42)
-        self.assertRaises(TypeError, Union.from_param, 42)
-        self.assertRaises(TypeError, _CFuncPtr.from_param, 42)
-        self.assertRaises(TypeError, _Pointer.from_param, 42)
-        self.assertRaises(TypeError, _SimpleCData.from_param, 42)
+        self.assertRaises(BłądTypu, Array.from_param, 42)
+        self.assertRaises(BłądTypu, Structure.from_param, 42)
+        self.assertRaises(BłądTypu, Union.from_param, 42)
+        self.assertRaises(BłądTypu, _CFuncPtr.from_param, 42)
+        self.assertRaises(BłądTypu, _Pointer.from_param, 42)
+        self.assertRaises(BłądTypu, _SimpleCData.from_param, 42)
 
     @test.support.cpython_only
     def test_issue31311(self):
@@ -213,47 +213,47 @@ class SimpleTypesTestCase(unittest.TestCase):
         # of a bad __dict__.
 
         class BadStruct(Structure):
-            @property
+            @właściwość
             def __dict__(self):
                 pass
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             BadStruct().__setstate__({}, b'foo')
 
         class WorseStruct(Structure):
-            @property
+            @właściwość
             def __dict__(self):
                 1/0
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             WorseStruct().__setstate__({}, b'foo')
 
     def test_parameter_repr(self):
-        self.assertRegex(repr(c_bool.from_param(True)), r"^<cparam '\?' at 0x[A-Fa-f0-9]+>$")
-        self.assertEqual(repr(c_char.from_param(97)), "<cparam 'c' ('a')>")
-        self.assertRegex(repr(c_wchar.from_param('a')), r"^<cparam 'u' at 0x[A-Fa-f0-9]+>$")
-        self.assertEqual(repr(c_byte.from_param(98)), "<cparam 'b' (98)>")
-        self.assertEqual(repr(c_ubyte.from_param(98)), "<cparam 'B' (98)>")
-        self.assertEqual(repr(c_short.from_param(511)), "<cparam 'h' (511)>")
-        self.assertEqual(repr(c_ushort.from_param(511)), "<cparam 'H' (511)>")
-        self.assertRegex(repr(c_int.from_param(20000)), r"^<cparam '[li]' \(20000\)>$")
-        self.assertRegex(repr(c_uint.from_param(20000)), r"^<cparam '[LI]' \(20000\)>$")
-        self.assertRegex(repr(c_long.from_param(20000)), r"^<cparam '[li]' \(20000\)>$")
-        self.assertRegex(repr(c_ulong.from_param(20000)), r"^<cparam '[LI]' \(20000\)>$")
-        self.assertRegex(repr(c_longlong.from_param(20000)), r"^<cparam '[liq]' \(20000\)>$")
-        self.assertRegex(repr(c_ulonglong.from_param(20000)), r"^<cparam '[LIQ]' \(20000\)>$")
-        self.assertEqual(repr(c_float.from_param(1.5)), "<cparam 'f' (1.5)>")
-        self.assertEqual(repr(c_double.from_param(1.5)), "<cparam 'd' (1.5)>")
+        self.assertRegex(reprezentacja(c_bool.from_param(True)), r"^<cparam '\?' at 0x[A-Fa-f0-9]+>$")
+        self.assertEqual(reprezentacja(c_char.from_param(97)), "<cparam 'c' ('a')>")
+        self.assertRegex(reprezentacja(c_wchar.from_param('a')), r"^<cparam 'u' at 0x[A-Fa-f0-9]+>$")
+        self.assertEqual(reprezentacja(c_byte.from_param(98)), "<cparam 'b' (98)>")
+        self.assertEqual(reprezentacja(c_ubyte.from_param(98)), "<cparam 'B' (98)>")
+        self.assertEqual(reprezentacja(c_short.from_param(511)), "<cparam 'h' (511)>")
+        self.assertEqual(reprezentacja(c_ushort.from_param(511)), "<cparam 'H' (511)>")
+        self.assertRegex(reprezentacja(c_int.from_param(20000)), r"^<cparam '[li]' \(20000\)>$")
+        self.assertRegex(reprezentacja(c_uint.from_param(20000)), r"^<cparam '[LI]' \(20000\)>$")
+        self.assertRegex(reprezentacja(c_long.from_param(20000)), r"^<cparam '[li]' \(20000\)>$")
+        self.assertRegex(reprezentacja(c_ulong.from_param(20000)), r"^<cparam '[LI]' \(20000\)>$")
+        self.assertRegex(reprezentacja(c_longlong.from_param(20000)), r"^<cparam '[liq]' \(20000\)>$")
+        self.assertRegex(reprezentacja(c_ulonglong.from_param(20000)), r"^<cparam '[LIQ]' \(20000\)>$")
+        self.assertEqual(reprezentacja(c_float.from_param(1.5)), "<cparam 'f' (1.5)>")
+        self.assertEqual(reprezentacja(c_double.from_param(1.5)), "<cparam 'd' (1.5)>")
         if sys.float_repr_style == 'short':
-            self.assertEqual(repr(c_double.from_param(1e300)), "<cparam 'd' (1e+300)>")
-        self.assertRegex(repr(c_longdouble.from_param(1.5)), r"^<cparam ('d' \(1.5\)|'g' at 0x[A-Fa-f0-9]+)>$")
-        self.assertRegex(repr(c_char_p.from_param(b'hihi')), r"^<cparam 'z' \(0x[A-Fa-f0-9]+\)>$")
-        self.assertRegex(repr(c_wchar_p.from_param('hihi')), r"^<cparam 'Z' \(0x[A-Fa-f0-9]+\)>$")
-        self.assertRegex(repr(c_void_p.from_param(0x12)), r"^<cparam 'P' \(0x0*12\)>$")
-        if hasattr(ctypes, 'c_double_complex'):
-            self.assertRegex(repr(ctypes.c_double_complex.from_param(0)),
+            self.assertEqual(reprezentacja(c_double.from_param(1e300)), "<cparam 'd' (1e+300)>")
+        self.assertRegex(reprezentacja(c_longdouble.from_param(1.5)), r"^<cparam ('d' \(1.5\)|'g' at 0x[A-Fa-f0-9]+)>$")
+        self.assertRegex(reprezentacja(c_char_p.from_param(b'hihi')), r"^<cparam 'z' \(0x[A-Fa-f0-9]+\)>$")
+        self.assertRegex(reprezentacja(c_wchar_p.from_param('hihi')), r"^<cparam 'Z' \(0x[A-Fa-f0-9]+\)>$")
+        self.assertRegex(reprezentacja(c_void_p.from_param(0x12)), r"^<cparam 'P' \(0x0*12\)>$")
+        if ma_atrybut(ctypes, 'c_double_complex'):
+            self.assertRegex(reprezentacja(ctypes.c_double_complex.from_param(0)),
                              r"^<cparam 'Zd' at 0x[A-Fa-f0-9]+>$")
-            self.assertRegex(repr(ctypes.c_float_complex.from_param(0)),
+            self.assertRegex(reprezentacja(ctypes.c_float_complex.from_param(0)),
                              r"^<cparam 'Zf' at 0x[A-Fa-f0-9]+>$")
-            self.assertRegex(repr(ctypes.c_longdouble_complex.from_param(0)),
+            self.assertRegex(reprezentacja(ctypes.c_longdouble_complex.from_param(0)),
                              r"^<cparam 'Zg' at 0x[A-Fa-f0-9]+>$")
 
     @test.support.cpython_only
@@ -266,7 +266,7 @@ class SimpleTypesTestCase(unittest.TestCase):
             def __del__(self):
                 trace.append(4)
 
-            @classmethod
+            @metoda_klasowa
             def from_param(cls, value):
                 trace.append(2)
                 return cls()
@@ -289,7 +289,7 @@ class SimpleTypesTestCase(unittest.TestCase):
             def __del__(self):
                 trace.append(4)
 
-            @classmethod
+            @metoda_klasowa
             def from_param(cls, value):
                 trace.append(2)
                 return cls()

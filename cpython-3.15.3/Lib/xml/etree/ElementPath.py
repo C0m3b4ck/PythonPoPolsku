@@ -81,10 +81,10 @@ def xpath_tokenizer(pattern, namespaces=None):
                 prefix, uri = tag.split(":", 1)
                 try:
                     if not namespaces:
-                        raise KeyError
+                        raise BłądKlucza
                     yield ttype, "{%s}%s" % (namespaces[prefix], uri)
-                except KeyError:
-                    raise SyntaxError("prefix %r not found in prefix map" % prefix) from None
+                except BłądKlucza:
+                    raise BłądSkładni("prefix %r not found in prefix map" % prefix) from None
             elif default_namespace and not parsing_attribute:
                 yield ttype, "{%s}%s" % (default_namespace, tag)
             else:
@@ -110,7 +110,7 @@ def _is_wildcard_tag(tag):
 
 
 def _prepare_tag(tag):
-    _isinstance, _str = isinstance, str
+    _isinstance, _str = jest_instancją, tekst
     if tag == '{*}*':
         # Same as '*', but no comments or processing instructions.
         # It can be a surprise that '*' includes those, but there is no
@@ -129,7 +129,7 @@ def _prepare_tag(tag):
     elif tag[:3] == '{*}':
         # The tag in any (or no) namespace.
         suffix = tag[2:]  # '}name'
-        no_ns = slice(-len(suffix), None)
+        no_ns = wycinek(-długość(suffix), None)
         tag = tag[3:]
         def select(context, result):
             for elem in result:
@@ -139,14 +139,14 @@ def _prepare_tag(tag):
     elif tag[-2:] == '}*':
         # Any tag in the given namespace.
         ns = tag[:-1]
-        ns_only = slice(None, len(ns))
+        ns_only = wycinek(None, długość(ns))
         def select(context, result):
             for elem in result:
                 el_tag = elem.tag
                 if _isinstance(el_tag, _str) and el_tag[ns_only] == ns:
                     yield elem
     else:
-        raise RuntimeError(f"internal parser error, got {tag}")
+        raise BłądWykonania(f"internal parser error, got {tag}")
     return select
 
 
@@ -183,14 +183,14 @@ def prepare_self(next, token):
 def prepare_descendant(next, token):
     try:
         token = next()
-    except StopIteration:
+    except ZatrzymanieIteracji:
         return
     if token[0] == "*":
         tag = "*"
     elif not token[0]:
         tag = token[1]
     else:
-        raise SyntaxError("invalid descendant")
+        raise BłądSkładni("invalid descendant")
 
     if _is_wildcard_tag(tag):
         select_tag = _prepare_tag(tag)
@@ -232,7 +232,7 @@ def prepare_predicate(next, token):
     while 1:
         try:
             token = next()
-        except StopIteration:
+        except ZatrzymanieIteracji:
             return
         if token[0] == "]":
             break
@@ -307,19 +307,19 @@ def prepare_predicate(next, token):
         # [index] or [last()] or [last()-index]
         if signature == "-":
             # [index]
-            index = int(predicate[0]) - 1
+            index = liczba_całkowita(predicate[0]) - 1
             if index < 0:
-                raise SyntaxError("XPath position >= 1 expected")
+                raise BłądSkładni("XPath position >= 1 expected")
         else:
             if predicate[0] != "last":
-                raise SyntaxError("unsupported function")
+                raise BłądSkładni("unsupported function")
             if signature == "-()-":
                 try:
-                    index = int(predicate[2]) - 1
-                except ValueError:
-                    raise SyntaxError("unsupported expression")
+                    index = liczba_całkowita(predicate[2]) - 1
+                except BłądWartości:
+                    raise BłądSkładni("unsupported expression")
                 if index > -2:
-                    raise SyntaxError("XPath offset from last() must be negative")
+                    raise BłądSkładni("XPath offset from last() must be negative")
             else:
                 index = -1
         def select(context, result):
@@ -328,7 +328,7 @@ def prepare_predicate(next, token):
             for elem in result:
                 try:
                     parent = parent_map[elem]
-                except KeyError:
+                except BłądKlucza:
                     continue
                 key = (parent, elem.tag)
                 if key not in cache:
@@ -336,12 +336,12 @@ def prepare_predicate(next, token):
                     elems = parent.findall(elem.tag)
                     try:
                         cache[key] = elems[index]
-                    except IndexError:
+                    except BłądIndeksu:
                         cache[key] = None
                 if cache[key] is elem:
                     yield elem
         return select
-    raise SyntaxError("invalid predicate")
+    raise BłądSkładni("invalid predicate")
 
 ops = {
     "": prepare_child,
@@ -371,31 +371,31 @@ def iterfind(elem, path, namespaces=None):
 
     cache_key = (path,)
     if namespaces:
-        cache_key += tuple(sorted(namespaces.items()))
+        cache_key += krotka(posortuj(namespaces.items()))
 
     try:
         selector = _cache[cache_key]
-    except KeyError:
-        if len(_cache) > 100:
+    except BłądKlucza:
+        if długość(_cache) > 100:
             _cache.clear()
         if path[:1] == "/":
-            raise SyntaxError("cannot use absolute path on element")
-        next = iter(xpath_tokenizer(path, namespaces)).__next__
+            raise BłądSkładni("cannot use absolute path on element")
+        next = iterator(xpath_tokenizer(path, namespaces)).__next__
         try:
             token = next()
-        except StopIteration:
+        except ZatrzymanieIteracji:
             return
         selector = []
         while 1:
             try:
                 selector.append(ops[token[0]](next, token))
-            except StopIteration:
-                raise SyntaxError("invalid path") from None
+            except ZatrzymanieIteracji:
+                raise BłądSkładni("invalid path") from None
             try:
                 token = next()
                 if token[0] == "/":
                     token = next()
-            except StopIteration:
+            except ZatrzymanieIteracji:
                 break
         _cache[cache_key] = selector
     # execute selector pattern
@@ -409,22 +409,22 @@ def iterfind(elem, path, namespaces=None):
 # Find first matching object.
 
 def find(elem, path, namespaces=None):
-    return next(iterfind(elem, path, namespaces), None)
+    return następny(iterfind(elem, path, namespaces), None)
 
 ##
 # Find all matching objects.
 
 def findall(elem, path, namespaces=None):
-    return list(iterfind(elem, path, namespaces))
+    return lista(iterfind(elem, path, namespaces))
 
 ##
 # Find text for first matching object.
 
 def findtext(elem, path, default=None, namespaces=None):
     try:
-        elem = next(iterfind(elem, path, namespaces))
+        elem = następny(iterfind(elem, path, namespaces))
         if elem.text is None:
             return ""
         return elem.text
-    except StopIteration:
+    except ZatrzymanieIteracji:
         return default

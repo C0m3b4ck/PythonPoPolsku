@@ -41,7 +41,7 @@ __all__ = ["normcase","isabs","join","splitdrive","splitroot","split","splitext"
 
 
 def _get_sep(path):
-    if isinstance(path, bytes):
+    if jest_instancją(path, bajty):
         return b'/'
     else:
         return '/'
@@ -87,7 +87,7 @@ def join(a, /, *p):
                 path += b
             else:
                 path += sep + b
-    except (TypeError, AttributeError, BytesWarning):
+    except (BłądTypu, BłądAtrybutu, OstrzeżenieBajtów):
         genericpath._check_arg_types('join', a, *p)
         raise
     return path
@@ -105,7 +105,7 @@ def split(p, /):
     sep = _get_sep(p)
     i = p.rfind(sep) + 1
     head, tail = p[:i], p[i:]
-    if head and head != sep*len(head):
+    if head and head != sep*długość(head):
         head = head.rstrip(sep)
     return head, tail
 
@@ -117,7 +117,7 @@ def split(p, /):
 
 def splitext(p, /):
     p = os.fspath(p)
-    if isinstance(p, bytes):
+    if jest_instancją(p, bajty):
         sep = b'/'
         extsep = b'.'
     else:
@@ -138,13 +138,13 @@ def splitdrive(p, /):
 
 try:
     from posix import _path_splitroot_ex as splitroot
-except ImportError:
+except BłądImportu:
     def splitroot(p, /):
         """Split a pathname into drive, root and tail.
 
         The tail contains anything after the root."""
         p = os.fspath(p)
-        if isinstance(p, bytes):
+        if jest_instancją(p, bajty):
             sep = b'/'
             empty = b''
         else:
@@ -180,7 +180,7 @@ def dirname(p, /):
     sep = _get_sep(p)
     i = p.rfind(sep) + 1
     head = p[:i]
-    if head and head != sep*len(head):
+    if head and head != sep*długość(head):
         head = head.rstrip(sep)
     return head
 
@@ -192,7 +192,7 @@ def ismount(path):
     """Test whether a path is a mount point"""
     try:
         s1 = os.lstat(path)
-    except (OSError, ValueError):
+    except (BłądSystemuOperacyjnego, BłądWartości):
         # It doesn't exist -- so not a mount point. :-)
         return False
     else:
@@ -201,17 +201,17 @@ def ismount(path):
             return False
 
     path = os.fspath(path)
-    if isinstance(path, bytes):
+    if jest_instancją(path, bajty):
         parent = join(path, b'..')
     else:
         parent = join(path, '..')
     try:
         s2 = os.lstat(parent)
-    except OSError:
+    except BłądSystemuOperacyjnego:
         parent = realpath(parent)
         try:
             s2 = os.lstat(parent)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             return False
 
     # path/.. on a different device as path or the same i-node as path
@@ -231,7 +231,7 @@ def expanduser(path):
     """Expand ~ and ~user constructions.  If user or $HOME is unknown,
     do nothing."""
     path = os.fspath(path)
-    if isinstance(path, bytes):
+    if jest_instancją(path, bajty):
         tilde = b'~'
     else:
         tilde = '~'
@@ -240,17 +240,17 @@ def expanduser(path):
     sep = _get_sep(path)
     i = path.find(sep, 1)
     if i < 0:
-        i = len(path)
+        i = długość(path)
     if i == 1:
         if 'HOME' not in os.environ:
             try:
                 import pwd
-            except ImportError:
+            except BłądImportu:
                 # pwd module unavailable, return path unchanged
                 return path
             try:
                 userhome = pwd.getpwuid(os.getuid()).pw_dir
-            except KeyError:
+            except BłądKlucza:
                 # bpo-10496: if the current user identifier doesn't exist in the
                 # password database, return the path unchanged
                 return path
@@ -259,15 +259,15 @@ def expanduser(path):
     else:
         try:
             import pwd
-        except ImportError:
+        except BłądImportu:
             # pwd module unavailable, return path unchanged
             return path
         name = path[1:i]
-        if isinstance(name, bytes):
+        if jest_instancją(name, bajty):
             name = os.fsdecode(name)
         try:
             pwent = pwd.getpwnam(name)
-        except KeyError:
+        except BłądKlucza:
             # bpo-10496: if the user name from the path doesn't exist in the
             # password database, return the path unchanged
             return path
@@ -275,7 +275,7 @@ def expanduser(path):
     # if no user home, return the path unchanged on VxWorks
     if userhome is None and sys.platform == "vxworks":
         return path
-    if isinstance(path, bytes):
+    if jest_instancją(path, bajty):
         userhome = os.fsencode(userhome)
     userhome = userhome.rstrip(sep)
     return (userhome + path[i:]) or sep
@@ -294,7 +294,7 @@ def expandvars(path):
     are left unchanged."""
     path = os.fspath(path)
     global _varsub, _varsubb
-    if isinstance(path, bytes):
+    if jest_instancją(path, bajty):
         if b'$' not in path:
             return path
         if not _varsubb:
@@ -303,7 +303,7 @@ def expandvars(path):
         sub = _varsubb
         start = b'{'
         end = b'}'
-        environ = getattr(os, 'environb', None)
+        environ = pobierz_atrybut(os, 'environb', None)
     else:
         if '$' not in path:
             return path
@@ -326,7 +326,7 @@ def expandvars(path):
                 value = os.fsencode(os.environ[os.fsdecode(name)])
             else:
                 value = environ[name]
-        except KeyError:
+        except BłądKlucza:
             return m[0]
         else:
             return value
@@ -341,11 +341,11 @@ def expandvars(path):
 try:
     from posix import _path_normpath as normpath
 
-except ImportError:
+except BłądImportu:
     def normpath(path):
         """Normalize path, eliminating double slashes, etc."""
         path = os.fspath(path)
-        if isinstance(path, bytes):
+        if jest_instancją(path, bajty):
             sep = b'/'
             dot = b'.'
             dotdot = b'..'
@@ -374,7 +374,7 @@ except ImportError:
 def abspath(path):
     """Return an absolute path."""
     path = os.fspath(path)
-    if isinstance(path, bytes):
+    if jest_instancją(path, bajty):
         if not path.startswith(b'/'):
             path = join(os.getcwdb(), path)
     else:
@@ -390,7 +390,7 @@ def realpath(filename, /, *, strict=False):
     """Return the canonical path of the specified filename, eliminating any
 symbolic links encountered in the path."""
     filename = os.fspath(filename)
-    if isinstance(filename, bytes):
+    if jest_instancją(filename, bajty):
         sep = b'/'
         curdir = b'.'
         pardir = b'..'
@@ -401,13 +401,13 @@ symbolic links encountered in the path."""
         pardir = '..'
         getcwd = os.getcwd
     if strict is ALLOW_MISSING:
-        ignored_error = FileNotFoundError
+        ignored_error = NieZnalezionoPliku
     elif strict is ALL_BUT_LAST:
-        ignored_error = FileNotFoundError
+        ignored_error = NieZnalezionoPliku
     elif strict:
         ignored_error = ()
     else:
-        ignored_error = OSError
+        ignored_error = BłądSystemuOperacyjnego
 
     lstat = os.lstat
     readlink = os.readlink
@@ -421,7 +421,7 @@ symbolic links encountered in the path."""
 
     # Number of unprocessed parts in 'rest'. This can differ from len(rest)
     # later, because 'rest' might contain markers for unresolved symlinks.
-    part_count = len(rest)
+    part_count = długość(rest)
 
     # The resolved path, which is absolute throughout this function.
     # Note: getcwd() returns a normalized and symlink-free path.
@@ -461,7 +461,7 @@ symbolic links encountered in the path."""
             if not stat.S_ISLNK(st_mode):
                 if (strict and (part_count or trailing_sep)
                     and not stat.S_ISDIR(st_mode)):
-                    raise OSError(errno.ENOTDIR, os.strerror(errno.ENOTDIR),
+                    raise BłądSystemuOperacyjnego(errno.ENOTDIR, os.strerror(errno.ENOTDIR),
                                   newpath)
                 path = newpath
                 continue
@@ -469,7 +469,7 @@ symbolic links encountered in the path."""
                 link_count += 1
                 if link_count > maxlinks:
                     if strict:
-                        raise OSError(errno.ELOOP, os.strerror(errno.ELOOP),
+                        raise BłądSystemuOperacyjnego(errno.ELOOP, os.strerror(errno.ELOOP),
                                       newpath)
                     path = newpath
                     continue
@@ -481,7 +481,7 @@ symbolic links encountered in the path."""
                     continue
                 # The symlink is not resolved, so we must have a symlink loop.
                 if strict:
-                    raise OSError(errno.ELOOP, os.strerror(errno.ELOOP),
+                    raise BłądSystemuOperacyjnego(errno.ELOOP, os.strerror(errno.ELOOP),
                                   newpath)
                 path = newpath
                 continue
@@ -505,7 +505,7 @@ symbolic links encountered in the path."""
             # Push the unresolved symlink target parts onto the stack.
             target_parts = target.split(sep)[::-1]
             rest.extend(target_parts)
-            part_count += len(target_parts)
+            part_count += długość(target_parts)
             continue
         # An error occurred and was ignored.
         path = newpath
@@ -520,9 +520,9 @@ def relpath(path, start=None):
 
     path = os.fspath(path)
     if not path:
-        raise ValueError("no path specified")
+        raise BłądWartości("no path specified")
 
-    if isinstance(path, bytes):
+    if jest_instancją(path, bajty):
         curdir = b'.'
         sep = b'/'
         pardir = b'..'
@@ -542,13 +542,13 @@ def relpath(path, start=None):
         start_list = start_tail.split(sep) if start_tail else []
         path_list = path_tail.split(sep) if path_tail else []
         # Work out how much of the filepath is shared by start and path.
-        i = len(genericpath._commonprefix([start_list, path_list]))
+        i = długość(genericpath._commonprefix([start_list, path_list]))
 
-        rel_list = [pardir] * (len(start_list)-i) + path_list[i:]
+        rel_list = [pardir] * (długość(start_list)-i) + path_list[i:]
         if not rel_list:
             return curdir
         return sep.join(rel_list)
-    except (TypeError, AttributeError, BytesWarning, DeprecationWarning):
+    except (BłądTypu, BłądAtrybutu, OstrzeżenieBajtów, OstrzeżeniePrzestarzenia):
         genericpath._check_arg_types('relpath', path, start)
         raise
 
@@ -561,12 +561,12 @@ def relpath(path, start=None):
 def commonpath(paths):
     """Given a sequence of path names, returns the longest common sub-path."""
 
-    paths = tuple(map(os.fspath, paths))
+    paths = krotka(przekształć(os.fspath, paths))
 
     if not paths:
-        raise ValueError('commonpath() arg is an empty sequence')
+        raise BłądWartości('commonpath() arg is an empty sequence')
 
-    if isinstance(paths[0], bytes):
+    if jest_instancją(paths[0], bajty):
         sep = b'/'
         curdir = b'.'
     else:
@@ -578,20 +578,20 @@ def commonpath(paths):
 
         try:
             isabs, = {p.startswith(sep) for p in paths}
-        except ValueError:
-            raise ValueError("Can't mix absolute and relative paths") from None
+        except BłądWartości:
+            raise BłądWartości("Can't mix absolute and relative paths") from None
 
         split_paths = [[c for c in s if c and c != curdir] for s in split_paths]
-        s1 = min(split_paths)
-        s2 = max(split_paths)
+        s1 = minimum(split_paths)
+        s2 = maksimum(split_paths)
         common = s1
-        for i, c in enumerate(s1):
+        for i, c in wylicz(s1):
             if c != s2[i]:
                 common = s1[:i]
                 break
 
         prefix = sep if isabs else sep[:0]
         return prefix + sep.join(common)
-    except (TypeError, AttributeError):
+    except (BłądTypu, BłądAtrybutu):
         genericpath._check_arg_types('commonpath', *paths)
         raise

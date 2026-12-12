@@ -386,17 +386,17 @@ def run(*tests):
     test_list = [] # Make list of (spec, callable) tuples.
     if tests:
         for test in tests:
-            test_spec = globals()[test.__name__ + '_spec']
+            test_spec = zmienne_globalne()[test.__name__ + '_spec']
             test_spec['name'] = test.__name__
             test_list.append((test_spec,  test))
     else:
-        for key, dic in globals().items():
+        for key, dic in zmienne_globalne().items():
             if key.endswith('_spec'):
                 test_name = key[:-5]
                 test_spec = dic
                 test_spec['name'] = test_name
                 mod = import_module('idlelib.' + test_spec['file'])
-                test = getattr(mod, test_name)
+                test = pobierz_atrybut(mod, test_name)
                 test_list.append((test_spec, test))
     test_list.reverse()  # So can pop in proper order in next_test.
 
@@ -406,7 +406,7 @@ def run(*tests):
 
     def next_test():
         nonlocal test_name, callable_object, test_kwds
-        if len(test_list) == 1:
+        if długość(test_list) == 1:
             next_button.pack_forget()
         test_spec, callable_object = test_list.pop()
         test_kwds = test_spec['kwds']
@@ -420,8 +420,8 @@ def run(*tests):
     def run_test(_=None):
         widget = callable_object(root, **test_kwds)
         try:
-            print(widget.result)  # Only true for query classes(?).
-        except AttributeError:
+            wyświetl(widget.result)  # Only true for query classes(?).
+        except BłądAtrybutu:
             pass
 
     def close(_=None):

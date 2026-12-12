@@ -92,7 +92,7 @@ del klass
 
 try:
     from _io import _WindowsConsoleIO
-except ImportError:
+except BłądImportu:
     pass
 else:
     RawIOBase.register(_WindowsConsoleIO)
@@ -101,7 +101,7 @@ else:
 # Static Typing Support
 #
 
-GenericAlias = type(list[int])
+GenericAlias = rodzaj(lista[liczba_całkowita])
 
 
 class Reader(metaclass=abc.ABCMeta):
@@ -120,13 +120,13 @@ class Reader(metaclass=abc.ABCMeta):
         read.
         """
 
-    @classmethod
+    @metoda_klasowa
     def __subclasshook__(cls, C):
         if cls is Reader:
             return _check_methods(C, "read")
-        return NotImplemented
+        return Niezaimplementowane
 
-    __class_getitem__ = classmethod(GenericAlias)
+    __class_getitem__ = metoda_klasowa(GenericAlias)
 
 
 class Writer(metaclass=abc.ABCMeta):
@@ -141,10 +141,10 @@ class Writer(metaclass=abc.ABCMeta):
     def write(self, data, /):
         """Write *data* to the output stream and return the number of items written."""
 
-    @classmethod
+    @metoda_klasowa
     def __subclasshook__(cls, C):
         if cls is Writer:
             return _check_methods(C, "write")
-        return NotImplemented
+        return Niezaimplementowane
 
-    __class_getitem__ = classmethod(GenericAlias)
+    __class_getitem__ = metoda_klasowa(GenericAlias)

@@ -13,7 +13,7 @@ import warnings
 @contextlib.contextmanager
 def deprecated():
     with warnings.catch_warnings():
-        warnings.simplefilter('ignore', DeprecationWarning)
+        warnings.simplefilter('ignore', OstrzeżeniePrzestarzenia)
         yield
 
 
@@ -53,7 +53,7 @@ class ExecModuleTests(abc.LoaderTests):
         )
         module = types.ModuleType(name)
         module.__spec__ = spec
-        assert not hasattr(module, 'initialized')
+        assert not ma_atrybut(module, 'initialized')
 
         with fresh(name):
             self.machinery.FrozenImporter.exec_module(module)
@@ -70,7 +70,7 @@ class ExecModuleTests(abc.LoaderTests):
         module, output = self.exec_module(name)
         check = {'__name__': name}
         for attr, value in check.items():
-            self.assertEqual(getattr(module, attr), value)
+            self.assertEqual(pobierz_atrybut(module, attr), value)
         self.assertEqual(output, 'Hello world!\n')
         self.assertHasAttr(module, '__spec__')
         self.assertEqual(module.__spec__.loader_state.origname, name)
@@ -80,7 +80,7 @@ class ExecModuleTests(abc.LoaderTests):
         module, output = self.exec_module(name)
         check = {'__name__': name}
         for attr, value in check.items():
-            attr_value = getattr(module, attr)
+            attr_value = pobierz_atrybut(module, attr)
             self.assertEqual(attr_value, value,
                         'for {name}.{attr}, {given!r} != {expected!r}'.format(
                                  name=name, attr=attr, given=attr_value,
@@ -94,7 +94,7 @@ class ExecModuleTests(abc.LoaderTests):
             module, output = self.exec_module(name)
         check = {'__name__': name}
         for attr, value in check.items():
-            attr_value = getattr(module, attr)
+            attr_value = pobierz_atrybut(module, attr)
             self.assertEqual(attr_value, value,
                     'for {name}.{attr}, {given} != {expected!r}'.format(
                              name=name, attr=attr, given=attr_value,
@@ -104,7 +104,7 @@ class ExecModuleTests(abc.LoaderTests):
     def test_module_repr_indirect_through_spec(self):
         name = '__hello__'
         module, output = self.exec_module(name)
-        self.assertEqual(repr(module),
+        self.assertEqual(reprezentacja(module),
                          "<module '__hello__' (frozen)>")
 
     # No way to trigger an error in a frozen module.
@@ -113,7 +113,7 @@ class ExecModuleTests(abc.LoaderTests):
     def test_unloadable(self):
         with import_helper.frozen_modules():
             assert self.machinery.FrozenImporter.find_spec('_not_real') is None
-        with self.assertRaises(ImportError) as cm:
+        with self.assertRaises(BłądImportu) as cm:
             self.exec_module('_not_real')
         self.assertEqual(cm.exception.name, '_not_real')
 
@@ -133,7 +133,7 @@ class InspectLoaderTests:
         with import_helper.frozen_modules():
             code = self.machinery.FrozenImporter.get_code(name)
             mod = types.ModuleType(name)
-            exec(code, mod.__dict__)
+            wykonaj(code, mod.__dict__)
         with captured_stdout() as stdout:
             mod.main()
         self.assertHasAttr(mod, 'initialized')
@@ -152,13 +152,13 @@ class InspectLoaderTests:
         for name, is_package in test_for:
             with import_helper.frozen_modules():
                 result = self.machinery.FrozenImporter.is_package(name)
-            self.assertEqual(bool(result), is_package)
+            self.assertEqual(logiczna(result), is_package)
 
     def test_failure(self):
         # Raise ImportError for modules that are not frozen.
         for meth_name in ('get_code', 'get_source', 'is_package'):
-            method = getattr(self.machinery.FrozenImporter, meth_name)
-            with self.assertRaises(ImportError) as cm:
+            method = pobierz_atrybut(self.machinery.FrozenImporter, meth_name)
+            with self.assertRaises(BłądImportu) as cm:
                 with import_helper.frozen_modules():
                     method('importlib')
             self.assertEqual(cm.exception.name, 'importlib')

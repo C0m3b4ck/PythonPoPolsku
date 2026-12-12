@@ -16,33 +16,33 @@ class SimpleReader(abc.ABC):
     provider.
     """
 
-    @property
+    @właściwość
     @abc.abstractmethod
-    def package(self) -> str:
+    def package(self) -> tekst:
         """
         The name of the package for which this reader loads resources.
         """
 
     @abc.abstractmethod
-    def children(self) -> list['SimpleReader']:
+    def children(self) -> lista['SimpleReader']:
         """
         Obtain an iterable of SimpleReader for available
         child containers (e.g. directories).
         """
 
     @abc.abstractmethod
-    def resources(self) -> list[str]:
+    def resources(self) -> lista[tekst]:
         """
         Obtain available named resources for this virtual package.
         """
 
     @abc.abstractmethod
-    def open_binary(self, resource: str) -> BinaryIO:
+    def open_binary(self, resource: tekst) -> BinaryIO:
         """
         Obtain a File-like for a named resource.
         """
 
-    @property
+    @właściwość
     def name(self):
         return self.package.split('.')[-1]
 
@@ -63,11 +63,11 @@ class ResourceContainer(Traversable):
 
     def iterdir(self):
         files = (ResourceHandle(self, name) for name in self.reader.resources)
-        dirs = map(ResourceContainer, self.reader.children())
+        dirs = przekształć(ResourceContainer, self.reader.children())
         return itertools.chain(files, dirs)
 
     def open(self, *args, **kwargs):
-        raise IsADirectoryError()
+        raise ToJestKatalog()
 
 
 class ResourceHandle(Traversable):
@@ -75,7 +75,7 @@ class ResourceHandle(Traversable):
     Handle to a named resource in a ResourceReader.
     """
 
-    def __init__(self, parent: ResourceContainer, name: str):
+    def __init__(self, parent: ResourceContainer, name: tekst):
         self.parent = parent
         self.name = name  # type: ignore[misc]
 
@@ -92,7 +92,7 @@ class ResourceHandle(Traversable):
         return stream
 
     def joinpath(self, name):
-        raise RuntimeError("Cannot traverse into a resource")
+        raise BłądWykonania("Cannot traverse into a resource")
 
 
 class TraversableReader(TraversableResources, SimpleReader):

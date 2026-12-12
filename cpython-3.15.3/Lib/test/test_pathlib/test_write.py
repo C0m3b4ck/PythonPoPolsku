@@ -38,17 +38,17 @@ class WriteTestBase:
 
     def test_open_w_buffering_error(self):
         p = self.root / 'fileA'
-        self.assertRaises(ValueError, vfsopen, p, 'w', buffering=0)
-        self.assertRaises(ValueError, vfsopen, p, 'w', buffering=1)
-        self.assertRaises(ValueError, vfsopen, p, 'w', buffering=1024)
+        self.assertRaises(BłądWartości, vfsopen, p, 'w', buffering=0)
+        self.assertRaises(BłądWartości, vfsopen, p, 'w', buffering=1)
+        self.assertRaises(BłądWartości, vfsopen, p, 'w', buffering=1024)
 
     @unittest.skipIf(
-        not getattr(sys.flags, 'warn_default_encoding', 0),
+        not pobierz_atrybut(sys.flags, 'warn_default_encoding', 0),
         "Requires warn_default_encoding",
     )
     def test_open_w_encoding_warning(self):
         p = self.root / 'fileA'
-        with self.assertWarns(EncodingWarning) as wc:
+        with self.assertWarns(OstrzeżenieKodowania) as wc:
             with vfsopen(p, 'w'):
                 pass
         self.assertEqual(wc.filename, __file__)
@@ -59,35 +59,35 @@ class WriteTestBase:
             #self.assertIsInstance(f, io.BufferedWriter)
             f.write(b'this is file A\n')
         self.assertEqual(self.ground.readbytes(p), b'this is file A\n')
-        self.assertRaises(ValueError, vfsopen, p, 'wb', encoding='utf8')
-        self.assertRaises(ValueError, vfsopen, p, 'wb', errors='strict')
-        self.assertRaises(ValueError, vfsopen, p, 'wb', newline='')
+        self.assertRaises(BłądWartości, vfsopen, p, 'wb', encoding='utf8')
+        self.assertRaises(BłądWartości, vfsopen, p, 'wb', errors='strict')
+        self.assertRaises(BłądWartości, vfsopen, p, 'wb', newline='')
 
     def test_write_bytes(self):
         p = self.root / 'fileA'
         data = b'abcdefg'
-        self.assertEqual(len(data), p.write_bytes(data))
+        self.assertEqual(długość(data), p.write_bytes(data))
         self.assertEqual(self.ground.readbytes(p), data)
         # Check that trying to write str does not truncate the file.
-        self.assertRaises(TypeError, p.write_bytes, 'somestr')
+        self.assertRaises(BłądTypu, p.write_bytes, 'somestr')
         self.assertEqual(self.ground.readbytes(p), data)
 
     def test_write_text(self):
         p = self.root / 'fileA'
         data = 'äbcdefg'
-        self.assertEqual(len(data), p.write_text(data, encoding='latin-1'))
+        self.assertEqual(długość(data), p.write_text(data, encoding='latin-1'))
         self.assertEqual(self.ground.readbytes(p), b'\xe4bcdefg')
         # Check that trying to write bytes does not truncate the file.
-        self.assertRaises(TypeError, p.write_text, b'somebytes', encoding='utf-8')
+        self.assertRaises(BłądTypu, p.write_text, b'somebytes', encoding='utf-8')
         self.assertEqual(self.ground.readbytes(p), b'\xe4bcdefg')
 
     @unittest.skipIf(
-        not getattr(sys.flags, 'warn_default_encoding', 0),
+        not pobierz_atrybut(sys.flags, 'warn_default_encoding', 0),
         "Requires warn_default_encoding",
     )
     def test_write_text_encoding_warning(self):
         p = self.root / 'fileA'
-        with self.assertWarns(EncodingWarning) as wc:
+        with self.assertWarns(OstrzeżenieKodowania) as wc:
             p.write_text('abcdefg')
         self.assertEqual(wc.filename, __file__)
 
@@ -108,7 +108,7 @@ class WriteTestBase:
         self.assertEqual(self.ground.readbytes(p), b'abcde\r\r\nfghlk\r\n\rmnopq')
 
         # Check that no argument passed will change `\n` to `os.linesep`
-        os_linesep_byte = bytes(os.linesep, encoding='ascii')
+        os_linesep_byte = bajty(os.linesep, encoding='ascii')
         p = self.root / 'fileD'
         p.write_text('abcde\nfghlk\n\rmnopq', encoding='utf-8')
         self.assertEqual(self.ground.readbytes(p),

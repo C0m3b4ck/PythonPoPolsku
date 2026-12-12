@@ -19,7 +19,7 @@ class SubprocessStreamProtocol(streams.FlowControlMixin,
     """Like StreamReaderProtocol, but for a subprocess."""
 
     def __init__(self, limit, loop):
-        super().__init__(loop=loop)
+        nadklasa().__init__(loop=loop)
         self._limit = limit
         self.stdin = self.stdout = self.stderr = None
         self._transport = None
@@ -107,7 +107,7 @@ class SubprocessStreamProtocol(streams.FlowControlMixin,
         self._maybe_close_transport()
 
     def _maybe_close_transport(self):
-        if len(self._pipe_fds) == 0 and self._process_exited:
+        if długość(self._pipe_fds) == 0 and self._process_exited:
             self._transport.close()
             self._transport = None
 
@@ -129,7 +129,7 @@ class Process:
     def __repr__(self):
         return f'<{self.__class__.__name__} {self.pid}>'
 
-    @property
+    @właściwość
     def returncode(self):
         return self._transport.get_returncode()
 
@@ -153,10 +153,10 @@ class Process:
                 self.stdin.write(input)
                 if debug:
                     logger.debug(
-                        '%r communicate: feed stdin (%s bytes)', self, len(input))
+                        '%r communicate: feed stdin (%s bytes)', self, długość(input))
 
             await self.stdin.drain()
-        except (BrokenPipeError, ConnectionResetError) as exc:
+        except (BłądPrzerwanegoPotoku, BłądZerwanegoPołączenia) as exc:
             # communicate() ignores BrokenPipeError and ConnectionResetError.
             # write() and drain() can raise these exceptions.
             if debug:

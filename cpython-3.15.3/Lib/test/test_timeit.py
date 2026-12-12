@@ -53,7 +53,7 @@ class TestTimeit(unittest.TestCase):
     def tearDown(self):
         try:
             del timeit._fake_timer
-        except AttributeError:
+        except BłądAtrybutu:
             pass
 
     def test_reindent_empty(self):
@@ -77,26 +77,26 @@ class TestTimeit(unittest.TestCase):
             "print()\n    pass\n    break")
 
     def test_timer_invalid_stmt(self):
-        self.assertRaises(ValueError, timeit.Timer, stmt=None)
-        self.assertRaises(SyntaxError, timeit.Timer, stmt='return')
-        self.assertRaises(SyntaxError, timeit.Timer, stmt='yield')
-        self.assertRaises(SyntaxError, timeit.Timer, stmt='yield from ()')
-        self.assertRaises(SyntaxError, timeit.Timer, stmt='break')
-        self.assertRaises(SyntaxError, timeit.Timer, stmt='continue')
-        self.assertRaises(SyntaxError, timeit.Timer, stmt='from timeit import *')
-        self.assertRaises(SyntaxError, timeit.Timer, stmt='  pass')
-        self.assertRaises(SyntaxError, timeit.Timer,
+        self.assertRaises(BłądWartości, timeit.Timer, stmt=None)
+        self.assertRaises(BłądSkładni, timeit.Timer, stmt='return')
+        self.assertRaises(BłądSkładni, timeit.Timer, stmt='yield')
+        self.assertRaises(BłądSkładni, timeit.Timer, stmt='yield from ()')
+        self.assertRaises(BłądSkładni, timeit.Timer, stmt='break')
+        self.assertRaises(BłądSkładni, timeit.Timer, stmt='continue')
+        self.assertRaises(BłądSkładni, timeit.Timer, stmt='from timeit import *')
+        self.assertRaises(BłądSkładni, timeit.Timer, stmt='  pass')
+        self.assertRaises(BłądSkładni, timeit.Timer,
                           setup='while False:\n  pass', stmt='  break')
 
     def test_timer_invalid_setup(self):
-        self.assertRaises(ValueError, timeit.Timer, setup=None)
-        self.assertRaises(SyntaxError, timeit.Timer, setup='return')
-        self.assertRaises(SyntaxError, timeit.Timer, setup='yield')
-        self.assertRaises(SyntaxError, timeit.Timer, setup='yield from ()')
-        self.assertRaises(SyntaxError, timeit.Timer, setup='break')
-        self.assertRaises(SyntaxError, timeit.Timer, setup='continue')
-        self.assertRaises(SyntaxError, timeit.Timer, setup='from timeit import *')
-        self.assertRaises(SyntaxError, timeit.Timer, setup='  pass')
+        self.assertRaises(BłądWartości, timeit.Timer, setup=None)
+        self.assertRaises(BłądSkładni, timeit.Timer, setup='return')
+        self.assertRaises(BłądSkładni, timeit.Timer, setup='yield')
+        self.assertRaises(BłądSkładni, timeit.Timer, setup='yield from ()')
+        self.assertRaises(BłądSkładni, timeit.Timer, setup='break')
+        self.assertRaises(BłądSkładni, timeit.Timer, setup='continue')
+        self.assertRaises(BłądSkładni, timeit.Timer, setup='from timeit import *')
+        self.assertRaises(BłądSkładni, timeit.Timer, setup='  pass')
 
     def test_timer_empty_stmt(self):
         timeit.Timer(stmt='')
@@ -161,12 +161,12 @@ class TestTimeit(unittest.TestCase):
         global _global_timer
         _global_timer = FakeTimer()
         t = timeit.Timer(stmt='_global_timer.inc()', timer=_global_timer)
-        self.assertRaises(NameError, t.timeit, number=3)
+        self.assertRaises(BłądNazwy, t.timeit, number=3)
         timeit.timeit(stmt='_global_timer.inc()', timer=_global_timer,
-                      globals=globals(), number=3)
+                      globals=zmienne_globalne(), number=3)
         local_timer = FakeTimer()
         timeit.timeit(stmt='local_timer.inc()', timer=local_timer,
-                      globals=locals(), number=3)
+                      globals=zmienne_lokalne(), number=3)
 
     def repeat(self, stmt, setup, repeat=None, number=None):
         self.fake_timer = FakeTimer()
@@ -183,7 +183,7 @@ class TestTimeit(unittest.TestCase):
         delta_times = t.repeat(**kwargs)
         self.assertEqual(self.fake_timer.setup_calls, repeat)
         self.assertEqual(self.fake_timer.count, repeat * number)
-        self.assertEqual(delta_times, repeat * [float(number)])
+        self.assertEqual(delta_times, repeat * [liczba_zmiennoprzecinkowa(number)])
 
     # Takes too long to run in debug build.
     #def test_repeat_default(self):
@@ -228,7 +228,7 @@ class TestTimeit(unittest.TestCase):
 
     def assert_exc_string(self, exc_string, expected_exc_name):
         exc_lines = exc_string.splitlines()
-        self.assertGreater(len(exc_lines), 2)
+        self.assertGreater(długość(exc_lines), 2)
         self.assertStartsWith(exc_lines[0], 'Traceback')
         self.assertStartsWith(exc_lines[-1], expected_exc_name)
 
@@ -394,7 +394,7 @@ class TestTimeit(unittest.TestCase):
 
     def test_autorange_with_callback(self):
         def callback(a, b):
-            print("{} {:.3f}".format(a, b))
+            wyświetl("{} {:.3f}".format(a, b))
         with captured_stdout() as s:
             num_loops, time_taken = self.autorange(callback=callback)
         self.assertEqual(num_loops, 500)

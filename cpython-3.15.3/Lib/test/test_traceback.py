@@ -36,7 +36,7 @@ import _colorize
 MODULE_PREFIX = f'{__name__}.' if __name__ == '__main__' else ''
 
 test_code = namedtuple('code', ['co_filename', 'co_name'])
-test_code.co_positions = lambda _: iter([(6, 6, 0, 0)])
+test_code.co_positions = lambda _: iterator([(6, 6, 0, 0)])
 test_frame = namedtuple('frame', ['f_code', 'f_globals', 'f_locals'])
 test_tb = namedtuple('tb', ['tb_frame', 'tb_lineno', 'tb_next', 'tb_lasti'])
 
@@ -54,12 +54,12 @@ class TracebackCases(unittest.TestCase):
     # For now, a very minimal set of tests.  I want to be sure that
     # formatting of SyntaxErrors works based on changes for 2.1.
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.colorize = _colorize.COLORIZE
         _colorize.COLORIZE = False
 
     def tearDown(self):
-        super().tearDown()
+        nadklasa().tearDown()
         _colorize.COLORIZE = self.colorize
 
     def get_exception_format(self, func, exc):
@@ -68,67 +68,67 @@ class TracebackCases(unittest.TestCase):
         except exc as value:
             return traceback.format_exception_only(exc, value)
         else:
-            raise ValueError("call did not raise exception")
+            raise BłądWartości("call did not raise exception")
 
     def syntax_error_with_caret(self):
-        compile("def fact(x):\n\treturn x!\n", "?", "exec")
+        skompiluj("def fact(x):\n\treturn x!\n", "?", "exec")
 
     def syntax_error_with_caret_2(self):
-        compile("1 +\n", "?", "exec")
+        skompiluj("1 +\n", "?", "exec")
 
     def syntax_error_with_caret_range(self):
-        compile("f(x, y for y in range(30), z)", "?", "exec")
+        skompiluj("f(x, y for y in range(30), z)", "?", "exec")
 
     def syntax_error_bad_indentation(self):
-        compile("def spam():\n  print(1)\n print(2)", "?", "exec")
+        skompiluj("def spam():\n  print(1)\n print(2)", "?", "exec")
 
     def syntax_error_with_caret_non_ascii(self):
-        compile('Python = "\u1e54\xfd\u0163\u0125\xf2\xf1" +', "?", "exec")
+        skompiluj('Python = "\u1e54\xfd\u0163\u0125\xf2\xf1" +', "?", "exec")
 
     def syntax_error_bad_indentation2(self):
-        compile(" print(2)", "?", "exec")
+        skompiluj(" print(2)", "?", "exec")
 
     def tokenizer_error_with_caret_range(self):
-        compile("blech  (  ", "?", "exec")
+        skompiluj("blech  (  ", "?", "exec")
 
     def syntax_error_with_caret_wide_char(self):
-        compile("女女女=1; 女女女/", "?", "exec")
+        skompiluj("女女女=1; 女女女/", "?", "exec")
 
     def syntax_error_with_caret_wide_char_range(self):
-        compile("f(x, 女女女 for 女女女 in range(30), z)", "?", "exec")
+        skompiluj("f(x, 女女女 for 女女女 in range(30), z)", "?", "exec")
 
     def test_caret(self):
         err = self.get_exception_format(self.syntax_error_with_caret,
-                                        SyntaxError)
-        self.assertEqual(len(err), 4)
+                                        BłądSkładni)
+        self.assertEqual(długość(err), 4)
         self.assertEqual(err[1].strip(), "return x!")
         self.assertIn("^", err[2]) # third line has caret
         self.assertEqual(err[1].find("!"), err[2].find("^")) # in the right place
         self.assertEqual(err[2].count("^"), 1)
 
         err = self.get_exception_format(self.syntax_error_with_caret_2,
-                                        SyntaxError)
+                                        BłądSkładni)
         self.assertIn("^", err[2]) # third line has caret
         self.assertEqual(err[2].count('\n'), 1)   # and no additional newline
         self.assertEqual(err[1].find("+") + 1, err[2].find("^"))  # in the right place
         self.assertEqual(err[2].count("^"), 1)
 
         err = self.get_exception_format(self.syntax_error_with_caret_non_ascii,
-                                        SyntaxError)
+                                        BłądSkładni)
         self.assertIn("^", err[2]) # third line has caret
         self.assertEqual(err[2].count('\n'), 1)   # and no additional newline
         self.assertEqual(err[1].find("+") + 1, err[2].find("^"))  # in the right place
         self.assertEqual(err[2].count("^"), 1)
 
         err = self.get_exception_format(self.syntax_error_with_caret_range,
-                                        SyntaxError)
+                                        BłądSkładni)
         self.assertIn("^", err[2]) # third line has caret
         self.assertEqual(err[2].count('\n'), 1)   # and no additional newline
         self.assertEqual(err[1].find("y"), err[2].find("^"))  # in the right place
-        self.assertEqual(err[2].count("^"), len("y for y in range(30)"))
+        self.assertEqual(err[2].count("^"), długość("y for y in range(30)"))
 
         err = self.get_exception_format(self.tokenizer_error_with_caret_range,
-                                        SyntaxError)
+                                        BłądSkładni)
         self.assertIn("^", err[2]) # third line has caret
         self.assertEqual(err[2].count('\n'), 1)   # and no additional newline
         self.assertEqual(err[1].find("("), err[2].find("^"))  # in the right place
@@ -136,22 +136,22 @@ class TracebackCases(unittest.TestCase):
 
     def test_caret_wide_char(self):
         err = self.get_exception_format(self.syntax_error_with_caret_wide_char,
-                                        SyntaxError)
+                                        BłądSkładni)
         self.assertIn("^", err[2])
         # "女女女=1; 女女女/" has display width 17
         self.assertEqual(err[2].find("^"), 4 + 17)
 
         err = self.get_exception_format(self.syntax_error_with_caret_wide_char_range,
-                                        SyntaxError)
+                                        BłądSkładni)
         self.assertIn("^", err[2])
         self.assertEqual(err[2].find("^"), 4 + 5)
         # "女女女 for 女女女 in range(30)" has display width 30
         self.assertEqual(err[2].count("^"), 30)
 
     def test_nocaret(self):
-        exc = SyntaxError("error", ("x.py", 23, None, "bad syntax"))
-        err = traceback.format_exception_only(SyntaxError, exc)
-        self.assertEqual(len(err), 3)
+        exc = BłądSkładni("error", ("x.py", 23, None, "bad syntax"))
+        err = traceback.format_exception_only(BłądSkładni, exc)
+        self.assertEqual(długość(err), 3)
         self.assertEqual(err[1].strip(), "bad syntax")
 
     @force_not_colorized
@@ -159,14 +159,14 @@ class TracebackCases(unittest.TestCase):
         # Make sure that if `-X no_debug_ranges` is used, there are no carets
         # in the traceback.
         try:
-            with open(TESTFN, 'w') as f:
+            with otwórz(TESTFN, 'w') as f:
                 f.write("x = 1 / 0\n")
 
             _, _, stderr = assert_python_failure(
                 '-X', 'no_debug_ranges', TESTFN)
 
             lines = stderr.splitlines()
-            self.assertEqual(len(lines), 4)
+            self.assertEqual(długość(lines), 4)
             self.assertEqual(lines[0], b'Traceback (most recent call last):')
             self.assertIn(b'line 1, in <module>', lines[1])
             self.assertEqual(lines[2], b'    x = 1 / 0')
@@ -183,14 +183,14 @@ class TracebackCases(unittest.TestCase):
                 traceback.print_exc()
             """)
         try:
-            with open(TESTFN, 'w') as f:
+            with otwórz(TESTFN, 'w') as f:
                 f.write(code)
 
             _, _, stderr = assert_python_ok(
                 '-X', 'no_debug_ranges', TESTFN)
 
             lines = stderr.splitlines()
-            self.assertEqual(len(lines), 4)
+            self.assertEqual(długość(lines), 4)
             self.assertEqual(lines[0], b'Traceback (most recent call last):')
             self.assertIn(b'line 4, in <module>', lines[1])
             self.assertEqual(lines[2], b'    x = 1 / 0')
@@ -215,7 +215,7 @@ class TracebackCases(unittest.TestCase):
                     pass
         """)
         try:
-            with open(TESTFN, 'w') as f:
+            with otwórz(TESTFN, 'w') as f:
                 f.write(code)
 
             rc, _, _ = assert_python_ok(TESTFN)
@@ -225,30 +225,30 @@ class TracebackCases(unittest.TestCase):
 
     def test_bad_indentation(self):
         err = self.get_exception_format(self.syntax_error_bad_indentation,
-                                        IndentationError)
-        self.assertEqual(len(err), 4)
+                                        BłądWcięcia)
+        self.assertEqual(długość(err), 4)
         self.assertEqual(err[1].strip(), "print(2)")
         self.assertIn("^", err[2])
         self.assertEqual(err[1].find(")") + 1, err[2].find("^"))
 
         # No caret for "unexpected indent"
         err = self.get_exception_format(self.syntax_error_bad_indentation2,
-                                        IndentationError)
-        self.assertEqual(len(err), 3)
+                                        BłądWcięcia)
+        self.assertEqual(długość(err), 3)
         self.assertEqual(err[1].strip(), "print(2)")
 
     def test_base_exception(self):
         # Test that exceptions derived from BaseException are formatted right
-        e = KeyboardInterrupt()
+        e = PrzerwanieKlawiatury()
         lst = traceback.format_exception_only(e.__class__, e)
         self.assertEqual(lst, ['KeyboardInterrupt\n'])
 
     def test_format_exception_only_bad__str__(self):
-        class X(Exception):
+        class X(Wyjątek):
             def __str__(self):
                 1/0
         err = traceback.format_exception_only(X, X())
-        self.assertEqual(len(err), 1)
+        self.assertEqual(długość(err), 1)
         str_value = '<exception str() failed>'
         if X.__module__ in ('__main__', 'builtins'):
             str_name = X.__qualname__
@@ -257,12 +257,12 @@ class TracebackCases(unittest.TestCase):
         self.assertEqual(err[0], "%s: %s\n" % (str_name, str_value))
 
     def test_format_exception_group_without_show_group(self):
-        eg = ExceptionGroup('A', [ValueError('B')])
+        eg = GrupaWyjątków('A', [BłądWartości('B')])
         err = traceback.format_exception_only(eg)
         self.assertEqual(err, ['ExceptionGroup: A (1 sub-exception)\n'])
 
     def test_format_exception_group(self):
-        eg = ExceptionGroup('A', [ValueError('B')])
+        eg = GrupaWyjątków('A', [BłądWartości('B')])
         err = traceback.format_exception_only(eg, show_group=True)
         self.assertEqual(err, [
             'ExceptionGroup: A (1 sub-exception)\n',
@@ -270,7 +270,7 @@ class TracebackCases(unittest.TestCase):
         ])
 
     def test_format_base_exception_group(self):
-        eg = BaseExceptionGroup('A', [BaseException('B')])
+        eg = GrupaBłędówPodstawowych('A', [BłądPodstawowy('B')])
         err = traceback.format_exception_only(eg, show_group=True)
         self.assertEqual(err, [
             'BaseExceptionGroup: A (1 sub-exception)\n',
@@ -278,9 +278,9 @@ class TracebackCases(unittest.TestCase):
         ])
 
     def test_format_exception_group_with_note(self):
-        exc = ValueError('B')
+        exc = BłądWartości('B')
         exc.add_note('Note')
-        eg = ExceptionGroup('A', [exc])
+        eg = GrupaWyjątków('A', [exc])
         err = traceback.format_exception_only(eg, show_group=True)
         self.assertEqual(err, [
             'ExceptionGroup: A (1 sub-exception)\n',
@@ -289,15 +289,15 @@ class TracebackCases(unittest.TestCase):
         ])
 
     def test_format_exception_group_explicit_class(self):
-        eg = ExceptionGroup('A', [ValueError('B')])
-        err = traceback.format_exception_only(ExceptionGroup, eg, show_group=True)
+        eg = GrupaWyjątków('A', [BłądWartości('B')])
+        err = traceback.format_exception_only(GrupaWyjątków, eg, show_group=True)
         self.assertEqual(err, [
             'ExceptionGroup: A (1 sub-exception)\n',
             '   ValueError: B\n',
         ])
 
     def test_format_exception_group_multiple_exceptions(self):
-        eg = ExceptionGroup('A', [ValueError('B'), TypeError('C')])
+        eg = GrupaWyjątków('A', [BłądWartości('B'), BłądTypu('C')])
         err = traceback.format_exception_only(eg, show_group=True)
         self.assertEqual(err, [
             'ExceptionGroup: A (2 sub-exceptions)\n',
@@ -306,7 +306,7 @@ class TracebackCases(unittest.TestCase):
         ])
 
     def test_format_exception_group_multiline_messages(self):
-        eg = ExceptionGroup('A\n1', [ValueError('B\n2')])
+        eg = GrupaWyjątków('A\n1', [BłądWartości('B\n2')])
         err = traceback.format_exception_only(eg, show_group=True)
         self.assertEqual(err, [
             'ExceptionGroup: A\n1 (1 sub-exception)\n',
@@ -315,9 +315,9 @@ class TracebackCases(unittest.TestCase):
         ])
 
     def test_format_exception_group_multiline2_messages(self):
-        exc = ValueError('B\n\n2\n')
+        exc = BłądWartości('B\n\n2\n')
         exc.add_note('\nC\n\n3')
-        eg = ExceptionGroup('A\n\n1\n', [exc, IndexError('D')])
+        eg = GrupaWyjątków('A\n\n1\n', [exc, BłądIndeksu('D')])
         err = traceback.format_exception_only(eg, show_group=True)
         self.assertEqual(err, [
             'ExceptionGroup: A\n\n1\n (2 sub-exceptions)\n',
@@ -333,8 +333,8 @@ class TracebackCases(unittest.TestCase):
         ])
 
     def test_format_exception_group_syntax_error(self):
-        exc = SyntaxError("error", ("x.py", 23, None, "bad syntax"))
-        eg = ExceptionGroup('A\n1', [exc])
+        exc = BłądSkładni("error", ("x.py", 23, None, "bad syntax"))
+        eg = GrupaWyjątków('A\n1', [exc])
         err = traceback.format_exception_only(eg, show_group=True)
         self.assertEqual(err, [
             'ExceptionGroup: A\n1 (1 sub-exception)\n',
@@ -344,12 +344,12 @@ class TracebackCases(unittest.TestCase):
         ])
 
     def test_format_exception_group_nested_with_notes(self):
-        exc = IndexError('D')
+        exc = BłądIndeksu('D')
         exc.add_note('Note\nmultiline')
-        eg = ExceptionGroup('A', [
-            ValueError('B'),
-            ExceptionGroup('C', [exc, LookupError('E')]),
-            TypeError('F'),
+        eg = GrupaWyjątków('A', [
+            BłądWartości('B'),
+            GrupaWyjątków('C', [exc, BłądWyszukiwania('E')]),
+            BłądTypu('F'),
         ])
         err = traceback.format_exception_only(eg, show_group=True)
         self.assertEqual(err, [
@@ -367,18 +367,18 @@ class TracebackCases(unittest.TestCase):
         def f():
             try:
                 1 / 0
-            except ZeroDivisionError as e:
+            except BłądDzieleniaPrzezZero as e:
                 return e
 
         def g():
             try:
-                raise TypeError('g')
-            except TypeError as e:
+                raise BłądTypu('g')
+            except BłądTypu as e:
                 return e
 
-        eg = ExceptionGroup('A', [
+        eg = GrupaWyjątków('A', [
             f(),
-            ExceptionGroup('B', [g()]),
+            GrupaWyjątków('B', [g()]),
         ])
         err = traceback.format_exception_only(eg, show_group=True)
         self.assertEqual(err, [
@@ -393,12 +393,12 @@ class TracebackCases(unittest.TestCase):
             try:
                 try:
                     1 / 0
-                except ZeroDivisionError:
-                    raise ValueError(0)
-            except Exception as e:
+                except BłądDzieleniaPrzezZero:
+                    raise BłądWartości(0)
+            except Wyjątek as e:
                 return e
 
-        eg = ExceptionGroup('A', [f()])
+        eg = GrupaWyjątków('A', [f()])
         err = traceback.format_exception_only(eg, show_group=True)
         self.assertEqual(err, [
             'ExceptionGroup: A (1 sub-exception)\n',
@@ -408,25 +408,25 @@ class TracebackCases(unittest.TestCase):
     def test_format_exception_group_syntax_error_with_custom_values(self):
         # See https://github.com/python/cpython/issues/128894
         for exc in [
-            SyntaxError('error', 'abcd'),
-            SyntaxError('error', [None] * 4),
-            SyntaxError('error', (1, 2, 3, 4)),
-            SyntaxError('error', (1, 2, 3, 4)),
-            SyntaxError('error', (1, 'a', 'b', 2)),
+            BłądSkładni('error', 'abcd'),
+            BłądSkładni('error', [None] * 4),
+            BłądSkładni('error', (1, 2, 3, 4)),
+            BłądSkładni('error', (1, 2, 3, 4)),
+            BłądSkładni('error', (1, 'a', 'b', 2)),
             # with end_lineno and end_offset:
-            SyntaxError('error', 'abcdef'),
-            SyntaxError('error', [None] * 6),
-            SyntaxError('error', (1, 2, 3, 4, 5, 6)),
-            SyntaxError('error', (1, 'a', 'b', 2, 'c', 'd')),
+            BłądSkładni('error', 'abcdef'),
+            BłądSkładni('error', [None] * 6),
+            BłądSkładni('error', (1, 2, 3, 4, 5, 6)),
+            BłądSkładni('error', (1, 'a', 'b', 2, 'c', 'd')),
         ]:
             with self.subTest(exc=exc):
                 err = traceback.format_exception_only(exc, show_group=True)
                 # Should not raise an exception:
                 if exc.lineno is not None:
-                    self.assertEqual(len(err), 2)
+                    self.assertEqual(długość(err), 2)
                     self.assertTrue(err[0].startswith('  File'))
                 else:
-                    self.assertEqual(len(err), 1)
+                    self.assertEqual(długość(err), 1)
                 self.assertEqual(err[-1], 'SyntaxError: error\n')
 
     @requires_subprocess()
@@ -445,12 +445,12 @@ class TracebackCases(unittest.TestCase):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.STDOUT)
         stdout, stderr = process.communicate()
-        output_encoding = str(stdout, 'ascii').splitlines()[0]
+        output_encoding = tekst(stdout, 'ascii').splitlines()[0]
 
         def do_test(firstlines, message, charset, lineno):
             # Raise the message in a subprocess, and catch the output
             try:
-                with open(TESTFN, "w", encoding=charset) as output:
+                with otwórz(TESTFN, "w", encoding=charset) as output:
                     output.write("""{0}if 1:
                         import traceback;
                         raise RuntimeError('{1}')
@@ -557,42 +557,42 @@ class TracebackCases(unittest.TestCase):
     def test_print_exception(self):
         output = StringIO()
         traceback.print_exception(
-            Exception, Exception("projector"), None, file=output
+            Wyjątek, Wyjątek("projector"), None, file=output
         )
         self.assertEqual(output.getvalue(), "Exception: projector\n")
 
     def test_print_exception_exc(self):
         output = StringIO()
-        traceback.print_exception(Exception("projector"), file=output)
+        traceback.print_exception(Wyjątek("projector"), file=output)
         self.assertEqual(output.getvalue(), "Exception: projector\n")
 
     def test_print_last(self):
-        with support.swap_attr(sys, 'last_exc', ValueError(42)):
+        with support.swap_attr(sys, 'last_exc', BłądWartości(42)):
             output = StringIO()
             traceback.print_last(file=output)
             self.assertEqual(output.getvalue(), "ValueError: 42\n")
 
     def test_format_exception_exc(self):
-        e = Exception("projector")
+        e = Wyjątek("projector")
         output = traceback.format_exception(e)
         self.assertEqual(output, ["Exception: projector\n"])
-        with self.assertRaisesRegex(ValueError, 'Both or neither'):
+        with self.assertRaisesRegex(BłądWartości, 'Both or neither'):
             traceback.format_exception(e.__class__, e)
-        with self.assertRaisesRegex(ValueError, 'Both or neither'):
+        with self.assertRaisesRegex(BłądWartości, 'Both or neither'):
             traceback.format_exception(e.__class__, tb=e.__traceback__)
-        with self.assertRaisesRegex(TypeError, 'required positional argument'):
+        with self.assertRaisesRegex(BłądTypu, 'required positional argument'):
             traceback.format_exception(exc=e)
 
     def test_format_exception_only_exc(self):
-        output = traceback.format_exception_only(Exception("projector"))
+        output = traceback.format_exception_only(Wyjątek("projector"))
         self.assertEqual(output, ["Exception: projector\n"])
 
-    @support.subTests("arg", [NotImplemented, "invalid syntax"])
+    @support.subTests("arg", [Niezaimplementowane, "invalid syntax"])
     def test_format_syntax_error_message(self, arg):
-        exc = SyntaxError(arg)
-        lines = traceback.format_exception_only(type(exc), exc)
+        exc = BłądSkładni(arg)
+        lines = traceback.format_exception_only(rodzaj(exc), exc)
         result = "".join(lines)
-        self.assertIn(str(arg), result)
+        self.assertIn(tekst(arg), result)
 
     def test_exception_is_None(self):
         NONE_EXC_STRING = 'NoneType: None\n'
@@ -619,17 +619,17 @@ class TracebackCases(unittest.TestCase):
 
     def test_signatures(self):
         self.assertEqual(
-            str(inspect.signature(traceback.print_exception)),
+            tekst(inspect.signature(traceback.print_exception)),
             ('(exc, /, value=<implicit>, tb=<implicit>, '
              'limit=None, file=None, chain=True, **kwargs)'))
 
         self.assertEqual(
-            str(inspect.signature(traceback.format_exception)),
+            tekst(inspect.signature(traceback.format_exception)),
             ('(exc, /, value=<implicit>, tb=<implicit>, limit=None, '
              'chain=True, **kwargs)'))
 
         self.assertEqual(
-            str(inspect.signature(traceback.format_exception_only)),
+            tekst(inspect.signature(traceback.format_exception_only)),
             '(exc, /, value=<implicit>, *, show_group=False, **kwargs)')
 
 
@@ -637,7 +637,7 @@ class PurePythonExceptionFormattingMixin:
     def get_exception(self, callable, slice_start=0, slice_end=-1):
         try:
             callable()
-        except BaseException:
+        except BłądPodstawowy:
             return traceback.format_exc().splitlines()[slice_start:slice_end]
         else:
             self.fail("No exception thrown.")
@@ -653,7 +653,7 @@ class CAPIExceptionFormattingMixin:
         try:
             callable()
             self.fail("No exception thrown.")
-        except Exception as e:
+        except Wyjątek as e:
             with captured_output("stderr") as tbstderr:
                 exception_print(e, self.LEGACY)
             return tbstderr.getvalue().splitlines()[slice_start:slice_end]
@@ -672,7 +672,7 @@ class TracebackErrorLocationCaretTestBase:
         # NOTE: In caret tests, "if True:" is used as a way to force indicator
         #   display, since the raising expression spans only part of the line.
         def f():
-            if True: raise ValueError("basic caret tests")
+            if True: raise BłądWartości("basic caret tests")
 
         lineno_f = f.__code__.co_firstlineno
         expected_f = (
@@ -691,7 +691,7 @@ class TracebackErrorLocationCaretTestBase:
         # Make sure that even if a line contains multi-byte unicode characters
         # the correct carets are printed.
         def f_with_unicode():
-            if True: raise ValueError("Ĥellö Wörld")
+            if True: raise BłądWartości("Ĥellö Wörld")
 
         lineno_f = f_with_unicode.__code__.co_firstlineno
         expected_f = (
@@ -708,7 +708,7 @@ class TracebackErrorLocationCaretTestBase:
 
     def test_caret_in_type_annotation(self):
         def f_with_type():
-            def foo(a: THIS_DOES_NOT_EXIST ) -> int:
+            def foo(a: THIS_DOES_NOT_EXIST ) -> liczba_całkowita:
                 return 0
             foo.__annotations__
 
@@ -731,7 +731,7 @@ class TracebackErrorLocationCaretTestBase:
         # Make sure no carets are printed for expressions spanning multiple
         # lines.
         def f_with_multiline():
-            if True: raise ValueError(
+            if True: raise BłądWartości(
                 "error over multiple lines"
             )
 
@@ -768,7 +768,7 @@ class TracebackErrorLocationCaretTestBase:
 
         def f_with_multiline():
             # Need to defer the compilation until in self.get_exception(..)
-            return compile(code, "?", "exec")
+            return skompiluj(code, "?", "exec")
 
         lineno_f = f_with_multiline.__code__.co_firstlineno
 
@@ -797,7 +797,7 @@ class TracebackErrorLocationCaretTestBase:
 
         def f_with_multiline():
             # Need to defer the compilation until in self.get_exception(..)
-            return compile(code, "?", "exec")
+            return skompiluj(code, "?", "exec")
 
         lineno_f = f_with_multiline.__code__.co_firstlineno
 
@@ -1093,7 +1093,7 @@ class TracebackErrorLocationCaretTestBase:
         def f_with_call():
             def f1(a):
                 def f2(b):
-                    raise RuntimeError("fail")
+                    raise BłądWykonania("fail")
                 return f2
             return f1("x")("y")("z")
 
@@ -1116,7 +1116,7 @@ class TracebackErrorLocationCaretTestBase:
         def f_with_call():
             def f1(a):
                 def f2(b):
-                    raise RuntimeError("fail")
+                    raise BłądWykonania("fail")
                 return f2
             return f1("ó")("á")
 
@@ -1138,7 +1138,7 @@ class TracebackErrorLocationCaretTestBase:
     def test_caret_for_call_with_spaces_and_parenthesis(self):
         def f_with_binary_operator():
             def f(a):
-                raise RuntimeError("fail")
+                raise BłądWykonania("fail")
             return f     (    "x"  ) + 2
 
         lineno_f = f_with_binary_operator.__code__.co_firstlineno
@@ -1161,7 +1161,7 @@ class TracebackErrorLocationCaretTestBase:
             class C:
                 def y(self, a):
                     def f(b):
-                        raise RuntimeError("fail")
+                        raise BłądWykonania("fail")
                     return f
             def g(x):
                 return C()
@@ -1274,14 +1274,14 @@ class TracebackErrorLocationCaretTestBase:
         self.assertEqual(result_lines, expected_error.splitlines())
 
     def test_traceback_specialization_with_syntax_error(self):
-        bytecode = compile("1 / 0 / 1 / 2\n", TESTFN, "exec")
+        bytecode = skompiluj("1 / 0 / 1 / 2\n", TESTFN, "exec")
 
-        with open(TESTFN, "w") as file:
+        with otwórz(TESTFN, "w") as file:
             # make the file's contents invalid
             file.write("1 $ 0 / 1 / 2\n")
         self.addCleanup(unlink, TESTFN)
 
-        func = partial(exec, bytecode)
+        func = partial(wykonaj, bytecode)
         result_lines = self.get_exception(func)
 
         lineno_f = bytecode.co_firstlineno
@@ -1298,13 +1298,13 @@ class TracebackErrorLocationCaretTestBase:
 
     def test_traceback_very_long_line(self):
         source = "if True: " + "a" * 256
-        bytecode = compile(source, TESTFN, "exec")
+        bytecode = skompiluj(source, TESTFN, "exec")
 
-        with open(TESTFN, "w") as file:
+        with otwórz(TESTFN, "w") as file:
             file.write(source)
         self.addCleanup(unlink, TESTFN)
 
-        func = partial(exec, bytecode)
+        func = partial(wykonaj, bytecode)
         result_lines = self.get_exception(func)
 
         lineno_f = bytecode.co_firstlineno
@@ -1315,7 +1315,7 @@ class TracebackErrorLocationCaretTestBase:
             '    ~~~~~~~~^^\n'
             f'  File "{TESTFN}", line {lineno_f}, in <module>\n'
             f'    {source}\n'
-            f'    {" "*len("if True: ") + "^"*256}\n'
+            f'    {" "*długość("if True: ") + "^"*256}\n'
         )
         self.assertEqual(result_lines, expected_error.splitlines())
 
@@ -1344,7 +1344,7 @@ class TracebackErrorLocationCaretTestBase:
         # The implementation must account for both "indent" and "margin" offsets.
 
         def exc():
-            if True: raise ExceptionGroup("eg", [ValueError(1), TypeError(2)])
+            if True: raise GrupaWyjątków("eg", [BłądWartości(1), BłądTypu(2)])
 
         expected_error = (
              f'  + Exception Group Traceback (most recent call last):\n'
@@ -1402,7 +1402,7 @@ class TracebackErrorLocationCaretTestBase:
 
     def test_decorator_application_lineno_correct(self):
         def dec_error(func):
-            raise TypeError
+            raise BłądTypu
         def dec_fine(func):
             return func
         def applydecs():
@@ -1513,7 +1513,7 @@ class TracebackErrorLocationCaretTestBase:
     def test_byte_offset_with_wide_characters_middle(self):
         def f():
             ｗｉｄｔｈ = 1
-            raise ValueError(ｗｉｄｔｈ)
+            raise BłądWartości(ｗｉｄｔｈ)
 
         actual = self.get_exception(f)
         expected = [
@@ -1531,7 +1531,7 @@ class TracebackErrorLocationCaretTestBase:
             ｗｗｗ = 1
             ｔｈ = 0
 
-            print(1, ｗｗｗ(
+            wyświetl(1, ｗｗｗ(
                     ｔｈ))
 
         actual = self.get_exception(f)
@@ -1608,7 +1608,7 @@ class TracebackErrorLocationCaretTestBase:
 
     def test_memory_error(self):
         def f():
-            raise MemoryError()
+            raise BłądPamięci()
 
         actual = self.get_exception(f)
         expected = ['Traceback (most recent call last):',
@@ -1826,7 +1826,7 @@ class TestKeywordTypoSuggestions(unittest.TestCase):
 
     def test_keyword_suggestions_from_file(self):
         with tempfile.TemporaryDirectory() as script_dir:
-            for i, (code, expected_kw) in enumerate(self.TYPO_CASES):
+            for i, (code, expected_kw) in wylicz(self.TYPO_CASES):
                 with self.subTest(typo=expected_kw):
                     source = textwrap.dedent(code).strip()
                     script_name = make_script(script_dir, f"script_{i}", source)
@@ -1901,10 +1901,10 @@ class TracebackFormatMixin:
     DEBUG_RANGES = True
 
     def some_exception(self):
-        raise KeyError('blah')
+        raise BłądKlucza('blah')
 
     def _filter_debug_ranges(self, expected):
-        return [line for line in expected if not set(line.strip()) <= set("^~")]
+        return [line for line in expected if not zbiór(line.strip()) <= zbiór("^~")]
 
     def _maybe_filter_debug_ranges(self, expected):
         if not self.DEBUG_RANGES:
@@ -1916,7 +1916,7 @@ class TracebackFormatMixin:
         from _testcapi import traceback_print
         try:
             self.some_exception()
-        except KeyError as e:
+        except BłądKlucza as e:
             tb = e.__traceback__
             if cleanup_func is not None:
                 # Clear the inner frames, not this one
@@ -1955,7 +1955,7 @@ class TracebackFormatMixin:
         # Make sure that the traceback is properly indented.
         tb_lines = python_fmt.splitlines()
         banner = tb_lines[0]
-        self.assertEqual(len(tb_lines), 5)
+        self.assertEqual(długość(tb_lines), 5)
         location, source_line = tb_lines[-2], tb_lines[-1]
         self.assertStartsWith(banner, 'Traceback')
         self.assertStartsWith(location, '  File')
@@ -2010,7 +2010,7 @@ class TracebackFormatMixin:
         with captured_output("stderr") as stderr_f:
             try:
                 f()
-            except RecursionError:
+            except BłądRekurencji:
                 render_exc()
             else:
                 self.fail("no recursion occurred")
@@ -2050,18 +2050,18 @@ class TracebackFormatMixin:
 
         # Check the recursion count is roughly as expected
         rec_limit = sys.getrecursionlimit()
-        self.assertIn(int(re.search(r"\d+", actual[-2]).group()), range(rec_limit-60, rec_limit))
+        self.assertIn(liczba_całkowita(re.search(r"\d+", actual[-2]).group()), zakres(rec_limit-60, rec_limit))
 
         # Check a known (limited) number of recursive invocations
         def g(count=10):
             if count:
                 return g(count-1) + 1
-            raise ValueError
+            raise BłądWartości
 
         with captured_output("stderr") as stderr_g:
             try:
                 g()
-            except ValueError:
+            except BłądWartości:
                 render_exc()
             else:
                 self.fail("no value error was raised")
@@ -2101,7 +2101,7 @@ class TracebackFormatMixin:
         with captured_output("stderr") as stderr_h:
             try:
                 h()
-            except ValueError:
+            except BłądWartości:
                 render_exc()
             else:
                 self.fail("no value error was raised")
@@ -2131,7 +2131,7 @@ class TracebackFormatMixin:
         with captured_output("stderr") as stderr_g:
             try:
                 g(traceback._RECURSIVE_CUTOFF)
-            except ValueError:
+            except BłądWartości:
                 render_exc()
             else:
                 self.fail("no error raised")
@@ -2163,7 +2163,7 @@ class TracebackFormatMixin:
         with captured_output("stderr") as stderr_g:
             try:
                 g(traceback._RECURSIVE_CUTOFF + 1)
-            except ValueError:
+            except BłądWartości:
                 render_exc()
             else:
                 self.fail("no error raised")
@@ -2218,7 +2218,7 @@ class TracebackFormatMixin:
     def test_unhashable(self):
         from _testcapi import exception_print
 
-        class UnhashableException(Exception):
+        class UnhashableException(Wyjątek):
             def __eq__(self, other):
                 return True
 
@@ -2236,15 +2236,15 @@ class TracebackFormatMixin:
             exception_print(exc_val)
 
         tb = stderr_f.getvalue().strip().splitlines()
-        self.assertEqual(11, len(tb))
+        self.assertEqual(11, długość(tb))
         self.assertEqual(context_message.strip(), tb[5])
         self.assertIn('UnhashableException: ex2', tb[3])
         self.assertIn('UnhashableException: ex1', tb[10])
 
     def deep_eg(self):
-        e = TypeError(1)
-        for i in range(2000):
-            e = ExceptionGroup('eg', [e])
+        e = BłądTypu(1)
+        for i in zakres(2000):
+            e = GrupaWyjątków('eg', [e])
         return e
 
     @cpython_only
@@ -2266,7 +2266,7 @@ class TracebackFormatMixin:
         eg = self.deep_eg()
         with captured_output("stderr") as stderr_f:
             with support.infinite_recursion(max_depth=LIMIT):
-                traceback.print_exception(type(eg), eg, eg.__traceback__)
+                traceback.print_exception(rodzaj(eg), eg, eg.__traceback__)
         output = stderr_f.getvalue()
         self.assertIn('ExceptionGroup', output)
         self.assertLessEqual(output.count('ExceptionGroup'), LIMIT)
@@ -2285,7 +2285,7 @@ class TracebackFormatMixin:
 
     def test_print_exception_bad_type_python(self):
         msg = "Exception expected for value, int found"
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             traceback.print_exception(42)
 
 
@@ -2313,21 +2313,21 @@ class TestFallbackTracebackFormat(unittest.TestCase, TracebackFormatMixin):
         sys.unraisablehook = lambda *args: None
         self.original_hook = traceback._print_exception_bltin
         traceback._print_exception_bltin = lambda *args: 1/0
-        return super().setUp()
+        return nadklasa().setUp()
 
     def tearDown(self) -> None:
         traceback._print_exception_bltin = self.original_hook
         sys.unraisablehook = self.original_unraisable_hook
-        return super().tearDown()
+        return nadklasa().tearDown()
 
 class BaseExceptionReportingTests:
 
     def get_exception(self, exception_or_callable):
-        if isinstance(exception_or_callable, BaseException):
+        if jest_instancją(exception_or_callable, BłądPodstawowy):
             return exception_or_callable
         try:
             exception_or_callable()
-        except Exception as e:
+        except Wyjątek as e:
             return e
 
     callable_line = get_exception.__code__.co_firstlineno + 4
@@ -2348,14 +2348,14 @@ class BaseExceptionReportingTests:
     def test_simple(self):
         try:
             1/0 # Marker
-        except ZeroDivisionError as _:
+        except BłądDzieleniaPrzezZero as _:
             e = _
         lines = self.get_report(e).splitlines()
         if has_no_debug_ranges():
-            self.assertEqual(len(lines), 4)
+            self.assertEqual(długość(lines), 4)
             self.assertStartsWith(lines[3], 'ZeroDivisionError')
         else:
-            self.assertEqual(len(lines), 5)
+            self.assertEqual(długość(lines), 5)
             self.assertStartsWith(lines[4], 'ZeroDivisionError')
         self.assertStartsWith(lines[0], 'Traceback')
         self.assertStartsWith(lines[1], '  File')
@@ -2365,12 +2365,12 @@ class BaseExceptionReportingTests:
         def inner_raise():
             try:
                 self.zero_div()
-            except ZeroDivisionError as e:
-                raise KeyError from e
+            except BłądDzieleniaPrzezZero as e:
+                raise BłądKlucza from e
         def outer_raise():
             inner_raise() # Marker
         blocks = boundaries.split(self.get_report(outer_raise))
-        self.assertEqual(len(blocks), 3)
+        self.assertEqual(długość(blocks), 3)
         self.assertEqual(blocks[1], cause_message)
         self.check_zero_div(blocks[0])
         self.assertIn('inner_raise() # Marker', blocks[2])
@@ -2379,12 +2379,12 @@ class BaseExceptionReportingTests:
         def inner_raise():
             try:
                 self.zero_div()
-            except ZeroDivisionError:
-                raise KeyError
+            except BłądDzieleniaPrzezZero:
+                raise BłądKlucza
         def outer_raise():
             inner_raise() # Marker
         blocks = boundaries.split(self.get_report(outer_raise))
-        self.assertEqual(len(blocks), 3)
+        self.assertEqual(długość(blocks), 3)
         self.assertEqual(blocks[1], context_message)
         self.check_zero_div(blocks[0])
         self.assertIn('inner_raise() # Marker', blocks[2])
@@ -2392,13 +2392,13 @@ class BaseExceptionReportingTests:
     def test_context_suppression(self):
         try:
             try:
-                raise Exception
-            except Exception:
-                raise ZeroDivisionError from None
-        except ZeroDivisionError as _:
+                raise Wyjątek
+            except Wyjątek:
+                raise BłądDzieleniaPrzezZero from None
+        except BłądDzieleniaPrzezZero as _:
             e = _
         lines = self.get_report(e).splitlines()
-        self.assertEqual(len(lines), 4)
+        self.assertEqual(długość(lines), 4)
         self.assertStartsWith(lines[3], 'ZeroDivisionError')
         self.assertStartsWith(lines[0], 'Traceback')
         self.assertStartsWith(lines[1], '  File')
@@ -2410,16 +2410,16 @@ class BaseExceptionReportingTests:
         def inner_raise():
             try:
                 self.zero_div()
-            except ZeroDivisionError as _e:
+            except BłądDzieleniaPrzezZero as _e:
                 e = _e
             try:
                 xyzzy
-            except NameError:
-                raise KeyError from e
+            except BłądNazwy:
+                raise BłądKlucza from e
         def outer_raise():
             inner_raise() # Marker
         blocks = boundaries.split(self.get_report(outer_raise))
-        self.assertEqual(len(blocks), 3)
+        self.assertEqual(długość(blocks), 3)
         self.assertEqual(blocks[1], cause_message)
         self.check_zero_div(blocks[0])
         self.assertIn('inner_raise() # Marker', blocks[2])
@@ -2429,15 +2429,15 @@ class BaseExceptionReportingTests:
             try:
                 try:
                     self.zero_div()
-                except ZeroDivisionError as e:
+                except BłądDzieleniaPrzezZero as e:
                     z = e
-                    raise KeyError from e
-            except KeyError as e:
+                    raise BłądKlucza from e
+            except BłądKlucza as e:
                 raise z from e
         def outer_raise():
             inner_raise() # Marker
         blocks = boundaries.split(self.get_report(outer_raise))
-        self.assertEqual(len(blocks), 3)
+        self.assertEqual(długość(blocks), 3)
         self.assertEqual(blocks[1], cause_message)
         # The first block is the KeyError raised from the ZeroDivisionError
         self.assertIn('raise KeyError from e', blocks[0])
@@ -2450,11 +2450,11 @@ class BaseExceptionReportingTests:
     def test_syntax_error_offset_at_eol(self):
         # See #10186.
         def e():
-            raise SyntaxError('', ('', 0, 5, 'hello'))
+            raise BłądSkładni('', ('', 0, 5, 'hello'))
         msg = self.get_report(e).splitlines()
         self.assertEqual(msg[-2], "        ^")
         def e():
-            exec("x = 5 | 4 |")
+            wykonaj("x = 5 | 4 |")
         msg = self.get_report(e).splitlines()
         self.assertEqual(msg[-2], '               ^')
 
@@ -2462,7 +2462,7 @@ class BaseExceptionReportingTests:
         # See #34463.
 
         # Without filename
-        e = SyntaxError('bad syntax')
+        e = BłądSkładni('bad syntax')
         msg = self.get_report(e).splitlines()
         self.assertEqual(msg,
             ['SyntaxError: bad syntax'])
@@ -2472,7 +2472,7 @@ class BaseExceptionReportingTests:
             ['  File "<string>", line 100', 'SyntaxError: bad syntax'])
 
         # With filename
-        e = SyntaxError('bad syntax')
+        e = BłądSkładni('bad syntax')
         e.filename = 'myfile.py'
 
         msg = self.get_report(e).splitlines()
@@ -2485,17 +2485,17 @@ class BaseExceptionReportingTests:
 
     def test_message_none(self):
         # A message that looks like "None" should not be treated specially
-        err = self.get_report(Exception(None))
+        err = self.get_report(Wyjątek(None))
         self.assertIn('Exception: None\n', err)
-        err = self.get_report(Exception('None'))
+        err = self.get_report(Wyjątek('None'))
         self.assertIn('Exception: None\n', err)
-        err = self.get_report(Exception())
+        err = self.get_report(Wyjątek())
         self.assertIn('Exception\n', err)
-        err = self.get_report(Exception(''))
+        err = self.get_report(Wyjątek(''))
         self.assertIn('Exception\n', err)
 
     def test_syntax_error_various_offsets(self):
-        for offset in range(-5, 10):
+        for offset in zakres(-5, 10):
             for add in [0, 2]:
                 text = " " * add + "text%d" % offset
                 expected = ['  File "file.py", line 1']
@@ -2504,20 +2504,20 @@ class BaseExceptionReportingTests:
                 elif offset <= 6:
                     expected.append("    %s" % text.lstrip())
                     # Set the caret length to match the length of the text minus the offset.
-                    caret_length = max(1, len(text.lstrip()) - offset + 1)
+                    caret_length = maksimum(1, długość(text.lstrip()) - offset + 1)
                     expected.append("    %s%s" % (" " * (offset - 1), "^" * caret_length))
                 else:
-                    caret_length = max(1, len(text.lstrip()) - 4)
+                    caret_length = maksimum(1, długość(text.lstrip()) - 4)
                     expected.append("    %s" % text.lstrip())
                     expected.append("    %s%s" % (" " * 5, "^" * caret_length))
                 expected.append("SyntaxError: msg")
                 expected.append("")
-                err = self.get_report(SyntaxError("msg", ("file.py", 1, offset + add, text)))
+                err = self.get_report(BłądSkładni("msg", ("file.py", 1, offset + add, text)))
                 exp = "\n".join(expected)
                 self.assertEqual(exp, err)
 
     def test_exception_with_note(self):
-        e = ValueError(123)
+        e = BłądWartości(123)
         vanilla = self.get_report(e)
 
         e.add_note('My Note')
@@ -2535,7 +2535,7 @@ class BaseExceptionReportingTests:
         self.assertEqual(self.get_report(e), vanilla)
 
     def test_exception_with_invalid_notes(self):
-        e = ValueError(123)
+        e = BłądWartości(123)
         vanilla = self.get_report(e)
 
         # non-sequence __notes__
@@ -2549,7 +2549,7 @@ class BaseExceptionReportingTests:
         # unprintable, non-sequence __notes__
         class Unprintable:
             def __repr__(self):
-                raise ValueError('bad value')
+                raise BłądWartości('bad value')
 
         e.__notes__ = BadThing()
         notes_repr = 'bad repr'
@@ -2578,11 +2578,11 @@ class BaseExceptionReportingTests:
         self.assertEqual(self.get_report(e), vanilla + err_msg + '\n')
 
         # an exception with a broken __getattr__ raising a non expected error
-        class BrokenException(Exception):
+        class BrokenException(Wyjątek):
             broken = False
             def __getattr__(self, name):
                 if self.broken:
-                    raise ValueError(f'no {name}')
+                    raise BłądWartości(f'no {name}')
 
         e = BrokenException(123)
         vanilla = self.get_report(e)
@@ -2592,7 +2592,7 @@ class BaseExceptionReportingTests:
             vanilla + "Ignored error getting __notes__: ValueError('no __notes__')\n")
 
     def test_exception_with_multiple_notes(self):
-        for e in [ValueError(42), SyntaxError('bad syntax')]:
+        for e in [BłądWartości(42), BłądSkładni('bad syntax')]:
             with self.subTest(e=e):
                 vanilla = self.get_report(e)
 
@@ -2617,7 +2617,7 @@ class BaseExceptionReportingTests:
     def test_exception_qualname(self):
         class A:
             class B:
-                class X(Exception):
+                class X(Wyjątek):
                     def __str__(self):
                         return "I am X"
 
@@ -2628,7 +2628,7 @@ class BaseExceptionReportingTests:
         self.assertEqual(exp, MODULE_PREFIX + err)
 
     def test_exception_modulename(self):
-        class X(Exception):
+        class X(Wyjątek):
             def __str__(self):
                 return "I am X"
 
@@ -2652,15 +2652,15 @@ class BaseExceptionReportingTests:
                 exc = e
             """)
 
-        code = compile(src, "<does not exist>", "exec")
+        code = skompiluj(src, "<does not exist>", "exec")
         g, l = {}, {}
-        exec(code, g, l)
+        wykonaj(code, g, l)
         err = self.get_report(l['exc'])
         exp = '  File "<does not exist>", line 3, in <module>\nValueError: 42\n'
         self.assertIn(exp, err)
 
     def test_exception_modulename_not_unicode(self):
-        class X(Exception):
+        class X(Wyjątek):
             def __str__(self):
                 return "I am X"
 
@@ -2671,7 +2671,7 @@ class BaseExceptionReportingTests:
         self.assertEqual(exp, err)
 
     def test_exception_bad__str__(self):
-        class X(Exception):
+        class X(Wyjątek):
             def __str__(self):
                 1/0
         err = self.get_report(X())
@@ -2684,7 +2684,7 @@ class BaseExceptionReportingTests:
 
     def test_exception_group_basic(self):
         def exc():
-            raise ExceptionGroup("eg", [ValueError(1), TypeError(2)])
+            raise GrupaWyjątków("eg", [BłądWartości(1), BłądTypu(2)])
 
         expected = (
              f'  + Exception Group Traceback (most recent call last):\n'
@@ -2705,11 +2705,11 @@ class BaseExceptionReportingTests:
 
     def test_exception_group_cause(self):
         def exc():
-            EG = ExceptionGroup
+            EG = GrupaWyjątków
             try:
-                raise EG("eg1", [ValueError(1), TypeError(2)])
-            except Exception as e:
-                raise EG("eg2", [ValueError(3), TypeError(4)]) from e
+                raise EG("eg1", [BłądWartości(1), BłądTypu(2)])
+            except Wyjątek as e:
+                raise EG("eg2", [BłądWartości(3), BłądTypu(4)]) from e
 
         expected = (f'  + Exception Group Traceback (most recent call last):\n'
                     f'  |   File "{__file__}", line {exc.__code__.co_firstlineno + 3}, in exc\n'
@@ -2741,14 +2741,14 @@ class BaseExceptionReportingTests:
 
     def test_exception_group_context_with_context(self):
         def exc():
-            EG = ExceptionGroup
+            EG = GrupaWyjątków
             try:
                 try:
-                    raise EG("eg1", [ValueError(1), TypeError(2)])
+                    raise EG("eg1", [BłądWartości(1), BłądTypu(2)])
                 except EG:
-                    raise EG("eg2", [ValueError(3), TypeError(4)])
+                    raise EG("eg2", [BłądWartości(3), BłądTypu(4)])
             except EG:
-                raise ImportError(5)
+                raise BłądImportu(5)
 
         expected = (
              f'  + Exception Group Traceback (most recent call last):\n'
@@ -2788,13 +2788,13 @@ class BaseExceptionReportingTests:
 
     def test_exception_group_nested(self):
         def exc():
-            EG = ExceptionGroup
-            VE = ValueError
-            TE = TypeError
+            EG = GrupaWyjątków
+            VE = BłądWartości
+            TE = BłądTypu
             try:
                 try:
                     raise EG("nested", [TE(2), TE(3)])
-                except Exception as e:
+                except Wyjątek as e:
                     exc = e
                 raise EG("eg", [VE(1), exc, VE(4)])
             except EG:
@@ -2838,9 +2838,9 @@ class BaseExceptionReportingTests:
 
     def test_exception_group_width_limit(self):
         excs = []
-        for i in range(1000):
-            excs.append(ValueError(i))
-        eg = ExceptionGroup('eg', excs)
+        for i in zakres(1000):
+            excs.append(BłądWartości(i))
+        eg = GrupaWyjątków('eg', excs)
 
         expected = ('  | ExceptionGroup: eg (1000 sub-exceptions)\n'
                     '  +-+---------------- 1 ----------------\n'
@@ -2881,11 +2881,11 @@ class BaseExceptionReportingTests:
         self.assertEqual(report, expected)
 
     def test_exception_group_depth_limit(self):
-        exc = TypeError('bad type')
-        for i in range(1000):
-            exc = ExceptionGroup(
+        exc = BłądTypu('bad type')
+        for i in zakres(1000):
+            exc = GrupaWyjątków(
                 f'eg{i}',
-                [ValueError(i), exc, ValueError(-i)])
+                [BłądWartości(i), exc, BłądWartości(-i)])
 
         expected = ('  | ExceptionGroup: eg999 (3 sub-exceptions)\n'
                     '  +-+---------------- 1 ----------------\n'
@@ -2968,12 +2968,12 @@ class BaseExceptionReportingTests:
                 excs = []
                 for msg in ['bad value', 'terrible value']:
                     try:
-                        raise ValueError(msg)
-                    except ValueError as e:
+                        raise BłądWartości(msg)
+                    except BłądWartości as e:
                         e.add_note(f'the {msg}')
                         excs.append(e)
-                raise ExceptionGroup("nested", excs)
-            except ExceptionGroup as e:
+                raise GrupaWyjątków("nested", excs)
+            except GrupaWyjątków as e:
                 e.add_note(('>> Multi line note\n'
                             '>> Because I am such\n'
                             '>> an important exception.\n'
@@ -3018,13 +3018,13 @@ class BaseExceptionReportingTests:
                 excs = []
                 for msg in ['bad value', 'terrible value']:
                     try:
-                        raise ValueError(msg)
-                    except ValueError as e:
+                        raise BłądWartości(msg)
+                    except BłądWartości as e:
                         e.add_note(f'the {msg}')
                         e.add_note(f'Goodbye {msg}')
                         excs.append(e)
-                raise ExceptionGroup("nested", excs)
-            except ExceptionGroup as e:
+                raise GrupaWyjątków("nested", excs)
+            except GrupaWyjątków as e:
                 e.add_note(('>> Multi line note\n'
                             '>> Because I am such\n'
                             '>> an important exception.\n'
@@ -3072,8 +3072,8 @@ class BaseExceptionReportingTests:
 
         def exc():
             try:
-                raise Exception(42)
-            except* Exception as e:
+                raise Wyjątek(42)
+            except* Wyjątek as e:
                 raise
 
         expected = (f'  + Exception Group Traceback (most recent call last):\n'
@@ -3105,7 +3105,7 @@ class BaseExceptionReportingTests:
         lineno = f.__code__.co_firstlineno
         tb = types.TracebackType(tb_next, frame, lasti, lineno)
 
-        exc = KeyboardInterrupt()
+        exc = PrzerwanieKlawiatury()
         exc.__traceback__ = tb
 
         expected = (f'Traceback (most recent call last):\n'
@@ -3130,9 +3130,9 @@ class PyExcReportingTests(BaseExceptionReportingTests, unittest.TestCase):
     def get_report(self, e):
         e = self.get_exception(e)
         s = ''.join(
-            traceback.format_exception(type(e), e, e.__traceback__))
+            traceback.format_exception(rodzaj(e), e, e.__traceback__))
         with captured_output("stderr") as sio:
-            traceback.print_exception(type(e), e, e.__traceback__)
+            traceback.print_exception(rodzaj(e), e, e.__traceback__)
         self.assertEqual(sio.getvalue(), s)
         return s
 
@@ -3158,7 +3158,7 @@ class LimitTests(unittest.TestCase):
         It's enough to test extact_tb, extract_stack and format_exception '''
 
     def last_raises1(self):
-        raise Exception('Last raised')
+        raise Wyjątek('Last raised')
 
     def last_raises2(self):
         self.last_raises1()
@@ -3194,15 +3194,15 @@ class LimitTests(unittest.TestCase):
         def assertEqualExcept(actual, expected, ignore):
             self.assertEqual(actual[:ignore], expected[:ignore])
             self.assertEqual(actual[ignore+1:], expected[ignore+1:])
-            self.assertEqual(len(actual), len(expected))
+            self.assertEqual(długość(actual), długość(expected))
 
         with support.swap_attr(sys, 'tracebacklimit', 1000):
             nolim = extract()
-            self.assertGreater(len(nolim), 5)
+            self.assertGreater(długość(nolim), 5)
             self.assertEqual(extract(limit=2), nolim[-2:])
             assertEqualExcept(extract(limit=100), nolim[-100:], -5-1)
             self.assertEqual(extract(limit=-2), nolim[:2])
-            assertEqualExcept(extract(limit=-100), nolim[:100], len(nolim)-5-1)
+            assertEqualExcept(extract(limit=-100), nolim[:100], długość(nolim)-5-1)
             self.assertEqual(extract(limit=0), [])
             del sys.tracebacklimit
             assertEqualExcept(extract(), nolim, -5-1)
@@ -3218,14 +3218,14 @@ class LimitTests(unittest.TestCase):
     def test_extract_tb(self):
         try:
             self.last_raises5()
-        except Exception as e:
+        except Wyjątek as e:
             tb = e.__traceback__
         def extract(**kwargs):
             return traceback.extract_tb(tb, **kwargs)
 
         with support.swap_attr(sys, 'tracebacklimit', 1000):
             nolim = extract()
-            self.assertEqual(len(nolim), 5+1)
+            self.assertEqual(długość(nolim), 5+1)
             self.assertEqual(extract(limit=2), nolim[:2])
             self.assertEqual(extract(limit=10), nolim)
             self.assertEqual(extract(limit=-2), nolim[-2:])
@@ -3245,7 +3245,7 @@ class LimitTests(unittest.TestCase):
     def test_format_exception(self):
         try:
             self.last_raises5()
-        except Exception as e:
+        except Wyjątek as e:
             exc = e
         # [1:-1] to exclude "Traceback (...)" header and
         # exception type and value
@@ -3254,7 +3254,7 @@ class LimitTests(unittest.TestCase):
 
         with support.swap_attr(sys, 'tracebacklimit', 1000):
             nolim = extract()
-            self.assertEqual(len(nolim), 5+1)
+            self.assertEqual(długość(nolim), 5+1)
             self.assertEqual(extract(limit=2), nolim[:2])
             self.assertEqual(extract(limit=10), nolim)
             self.assertEqual(extract(limit=-2), nolim[-2:])
@@ -3288,18 +3288,18 @@ class MiscTracebackCases(unittest.TestCase):
 
         try:
             outer()
-        except BaseException as e:
+        except BłądPodstawowy as e:
             tb = e.__traceback__
 
         # Initial assertion: there's one local in the inner frame.
         inner_frame = tb.tb_next.tb_next.tb_next.tb_frame
-        self.assertEqual(len(inner_frame.f_locals), 1)
+        self.assertEqual(długość(inner_frame.f_locals), 1)
 
         # Clear traceback frames
         traceback.clear_frames(tb)
 
         # Local variable dict should now be empty.
-        self.assertEqual(len(inner_frame.f_locals), 0)
+        self.assertEqual(długość(inner_frame.f_locals), 0)
 
     def test_extract_stack(self):
         def extract():
@@ -3310,33 +3310,33 @@ class MiscTracebackCases(unittest.TestCase):
             (__file__, lineno+2, 'test_extract_stack', 'result = extract()'),
             (__file__, lineno+1, 'extract', 'return traceback.extract_stack()'),
             ])
-        self.assertEqual(len(result[0]), 4)
+        self.assertEqual(długość(result[0]), 4)
 
 
 class TestFrame(unittest.TestCase):
 
     def test_basics(self):
         linecache.clearcache()
-        linecache.lazycache("f", globals())
+        linecache.lazycache("f", zmienne_globalne())
         f = traceback.FrameSummary("f", 1, "dummy")
         self.assertEqual(f,
             ("f", 1, "dummy", '"""Test cases for traceback module"""'))
-        self.assertEqual(tuple(f),
+        self.assertEqual(krotka(f),
             ("f", 1, "dummy", '"""Test cases for traceback module"""'))
         self.assertEqual(f, traceback.FrameSummary("f", 1, "dummy"))
-        self.assertEqual(f, tuple(f))
+        self.assertEqual(f, krotka(f))
         # Since tuple.__eq__ doesn't support FrameSummary, the equality
         # operator fallbacks to FrameSummary.__eq__.
-        self.assertEqual(tuple(f), f)
+        self.assertEqual(krotka(f), f)
         self.assertIsNone(f.locals)
-        self.assertNotEqual(f, object())
+        self.assertNotEqual(f, obiekt())
         self.assertEqual(f, ALWAYS_EQ)
 
     def test_lazy_lines(self):
         linecache.clearcache()
         f = traceback.FrameSummary("f", 1, "dummy", lookup_line=False)
         self.assertEqual(None, f._lines)
-        linecache.lazycache("f", globals())
+        linecache.lazycache("f", zmienne_globalne())
         self.assertEqual(
             '"""Test cases for traceback module"""',
             f.line)
@@ -3351,21 +3351,21 @@ class TestFrame(unittest.TestCase):
 
     def test_len(self):
         f = traceback.FrameSummary("f", 1, "dummy", line="line")
-        self.assertEqual(len(f), 4)
+        self.assertEqual(długość(f), 4)
 
 
 class TestStack(unittest.TestCase):
 
     def test_walk_stack(self):
         def deeper():
-            return list(traceback.walk_stack(None))
-        s1, s2 = list(traceback.walk_stack(None)), deeper()
-        self.assertEqual(len(s2) - len(s1), 1)
+            return lista(traceback.walk_stack(None))
+        s1, s2 = lista(traceback.walk_stack(None)), deeper()
+        self.assertEqual(długość(s2) - długość(s1), 1)
         self.assertEqual(s2[1:], s1)
 
     def test_walk_innermost_frame(self):
         def inner():
-            return list(traceback.walk_stack(None))
+            return lista(traceback.walk_stack(None))
         frames = inner()
         innermost_frame, _ = frames[0]
         self.assertEqual(innermost_frame.f_code.co_name, "inner")
@@ -3373,10 +3373,10 @@ class TestStack(unittest.TestCase):
     def test_walk_tb(self):
         try:
             1/0
-        except Exception as e:
+        except Wyjątek as e:
             tb = e.__traceback__
-        s = list(traceback.walk_tb(tb))
-        self.assertEqual(len(s), 1)
+        s = lista(traceback.walk_tb(tb))
+        self.assertEqual(długość(s), 1)
 
     def test_extract_stack(self):
         s = traceback.StackSummary.extract(traceback.walk_stack(None))
@@ -3384,14 +3384,14 @@ class TestStack(unittest.TestCase):
 
     def test_extract_stack_limit(self):
         s = traceback.StackSummary.extract(traceback.walk_stack(None), limit=5)
-        self.assertEqual(len(s), 5)
+        self.assertEqual(długość(s), 5)
 
     def test_extract_stack_lookup_lines(self):
         linecache.clearcache()
-        linecache.updatecache('/foo.py', globals())
+        linecache.updatecache('/foo.py', zmienne_globalne())
         c = test_code('/foo.py', 'method')
         f = test_frame(c, None, None)
-        s = traceback.StackSummary.extract(iter([(f, 6)]), lookup_lines=True)
+        s = traceback.StackSummary.extract(iterator([(f, 6)]), lookup_lines=True)
         linecache.clearcache()
         self.assertEqual(s[0].line, "import sys")
 
@@ -3399,9 +3399,9 @@ class TestStack(unittest.TestCase):
         linecache.clearcache()
         c = test_code('/foo.py', 'method')
         f = test_frame(c, None, None)
-        s = traceback.StackSummary.extract(iter([(f, 6)]), lookup_lines=False)
+        s = traceback.StackSummary.extract(iterator([(f, 6)]), lookup_lines=False)
         self.assertEqual({}, linecache.cache)
-        linecache.updatecache('/foo.py', globals())
+        linecache.updatecache('/foo.py', zmienne_globalne())
         self.assertEqual(s[0].line, "import sys")
 
     def test_from_list(self):
@@ -3427,17 +3427,17 @@ class TestStack(unittest.TestCase):
             s.format())
 
     def test_locals(self):
-        linecache.updatecache('/foo.py', globals())
+        linecache.updatecache('/foo.py', zmienne_globalne())
         c = test_code('/foo.py', 'method')
-        f = test_frame(c, globals(), {'something': 1})
-        s = traceback.StackSummary.extract(iter([(f, 6)]), capture_locals=True)
+        f = test_frame(c, zmienne_globalne(), {'something': 1})
+        s = traceback.StackSummary.extract(iterator([(f, 6)]), capture_locals=True)
         self.assertEqual(s[0].locals, {'something': '1'})
 
     def test_no_locals(self):
-        linecache.updatecache('/foo.py', globals())
+        linecache.updatecache('/foo.py', zmienne_globalne())
         c = test_code('/foo.py', 'method')
-        f = test_frame(c, globals(), {'something': 1})
-        s = traceback.StackSummary.extract(iter([(f, 6)]))
+        f = test_frame(c, zmienne_globalne(), {'something': 1})
+        s = traceback.StackSummary.extract(iterator([(f, 6)]))
         self.assertEqual(s[0].locals, None)
 
     def test_format_locals(self):
@@ -3477,7 +3477,7 @@ class TestStack(unittest.TestCase):
         def g():
             try:
                 f()
-            except Exception as e:
+            except Wyjątek as e:
                 return e.__traceback__
 
         tb = g()
@@ -3486,12 +3486,12 @@ class TestStack(unittest.TestCase):
             def format_frame_summary(self, frame_summary, colorize=False):
                 if frame_summary.name == 'g':
                     return None
-                return super().format_frame_summary(frame_summary)
+                return nadklasa().format_frame_summary(frame_summary)
 
         stack = Skip_G.extract(
             traceback.walk_tb(tb)).format()
 
-        self.assertEqual(len(stack), 1)
+        self.assertEqual(długość(stack), 1)
         lno = f.__code__.co_firstlineno + 1
         self.assertEqual(
             stack[0],
@@ -3504,26 +3504,26 @@ class TestStack(unittest.TestCase):
         # statement to execute and to get a ZeroDivisionError for a traceback
         statement = "abcdef = 1 / 0 and 2.0"
         colno = statement.index('1 / 0')
-        end_colno = colno + len('1 / 0')
+        end_colno = colno + długość('1 / 0')
 
         # Actual line to use when rendering the traceback
         # and whose AST will be extracted (it will be empty).
         cached_line = '# this line will be used during rendering'
         self.addCleanup(unlink, TESTFN)
-        with open(TESTFN, "w") as file:
+        with otwórz(TESTFN, "w") as file:
             file.write(cached_line)
         linecache.updatecache(TESTFN, {})
 
         try:
-            exec(compile(statement, TESTFN, "exec"))
-        except ZeroDivisionError as exc:
+            wykonaj(skompiluj(statement, TESTFN, "exec"))
+        except BłądDzieleniaPrzezZero as exc:
             # This is the simplest way to create a StackSummary
             # whose FrameSummary items have their column offsets.
             s = traceback.TracebackException.from_exception(exc).stack
             self.assertIsInstance(s, traceback.StackSummary)
             with unittest.mock.patch.object(s, '_should_show_carets',
                                             wraps=s._should_show_carets) as ff:
-                self.assertEqual(len(s), 2)
+                self.assertEqual(długość(s), 2)
                 self.assertListEqual(
                     s.format_frame_summary(s[1]).splitlines(),
                     [
@@ -3534,18 +3534,18 @@ class TestStack(unittest.TestCase):
                 ff.assert_called_with(colno, end_colno, [cached_line], None)
 
 class Unrepresentable:
-    def __repr__(self) -> str:
-        raise Exception("Unrepresentable")
+    def __repr__(self) -> tekst:
+        raise Wyjątek("Unrepresentable")
 
 
 # Used in test_dont_swallow_cause_or_context_of_falsey_exception and
 # test_dont_swallow_subexceptions_of_falsey_exceptiongroup.
-class FalseyException(Exception):
+class FalseyException(Wyjątek):
     def __bool__(self):
         return False
 
 
-class FalseyExceptionGroup(ExceptionGroup):
+class FalseyExceptionGroup(GrupaWyjątków):
     def __bool__(self):
         return False
 
@@ -3554,7 +3554,7 @@ class TestTracebackException(unittest.TestCase):
     def do_test_smoke(self, exc, expected_type_str):
         try:
             raise exc
-        except Exception as e:
+        except Wyjątek as e:
             exc_obj = e
             exc = traceback.TracebackException.from_exception(e)
             expected_stack = traceback.StackSummary.extract(
@@ -3563,16 +3563,16 @@ class TestTracebackException(unittest.TestCase):
         self.assertEqual(None, exc.__context__)
         self.assertEqual(False, exc.__suppress_context__)
         self.assertEqual(expected_stack, exc.stack)
-        with self.assertWarns(DeprecationWarning):
-            self.assertEqual(type(exc_obj), exc.exc_type)
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
+            self.assertEqual(rodzaj(exc_obj), exc.exc_type)
         self.assertEqual(expected_type_str, exc.exc_type_str)
-        self.assertEqual(str(exc_obj), str(exc))
+        self.assertEqual(tekst(exc_obj), tekst(exc))
 
     def test_smoke_builtin(self):
-        self.do_test_smoke(ValueError(42), 'ValueError')
+        self.do_test_smoke(BłądWartości(42), 'ValueError')
 
     def test_smoke_user_exception(self):
-        class MyException(Exception):
+        class MyException(Wyjątek):
             pass
 
         if __name__ == '__main__':
@@ -3589,7 +3589,7 @@ class TestTracebackException(unittest.TestCase):
             1/0
         try:
             foo()
-        except Exception as e:
+        except Wyjątek as e:
             exc_obj = e
             tb = e.__traceback__
             self.expected_stack = traceback.StackSummary.extract(
@@ -3603,10 +3603,10 @@ class TestTracebackException(unittest.TestCase):
         self.assertEqual(None, exc.__context__)
         self.assertEqual(False, exc.__suppress_context__)
         self.assertEqual(expected_stack, exc.stack)
-        with self.assertWarns(DeprecationWarning):
-            self.assertEqual(type(exc_obj), exc.exc_type)
-        self.assertEqual(type(exc_obj).__name__, exc.exc_type_str)
-        self.assertEqual(str(exc_obj), str(exc))
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
+            self.assertEqual(rodzaj(exc_obj), exc.exc_type)
+        self.assertEqual(rodzaj(exc_obj).__name__, exc.exc_type_str)
+        self.assertEqual(tekst(exc_obj), tekst(exc))
 
     def test_cause(self):
         try:
@@ -3615,22 +3615,22 @@ class TestTracebackException(unittest.TestCase):
             finally:
                 exc = sys.exception()
                 exc_context = traceback.TracebackException.from_exception(exc)
-                cause = Exception("cause")
-                raise Exception("uh oh") from cause
-        except Exception as e:
+                cause = Wyjątek("cause")
+                raise Wyjątek("uh oh") from cause
+        except Wyjątek as e:
             exc_obj = e
             exc = traceback.TracebackException.from_exception(e)
             expected_stack = traceback.StackSummary.extract(
                 traceback.walk_tb(e.__traceback__))
-        exc_cause = traceback.TracebackException(Exception, cause, None)
+        exc_cause = traceback.TracebackException(Wyjątek, cause, None)
         self.assertEqual(exc_cause, exc.__cause__)
         self.assertEqual(exc_context, exc.__context__)
         self.assertEqual(True, exc.__suppress_context__)
         self.assertEqual(expected_stack, exc.stack)
-        with self.assertWarns(DeprecationWarning):
-            self.assertEqual(type(exc_obj), exc.exc_type)
-        self.assertEqual(type(exc_obj).__name__, exc.exc_type_str)
-        self.assertEqual(str(exc_obj), str(exc))
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
+            self.assertEqual(rodzaj(exc_obj), exc.exc_type)
+        self.assertEqual(rodzaj(exc_obj).__name__, exc.exc_type_str)
+        self.assertEqual(tekst(exc_obj), tekst(exc))
 
     def test_context(self):
         try:
@@ -3639,8 +3639,8 @@ class TestTracebackException(unittest.TestCase):
             finally:
                 exc = sys.exception()
                 exc_context = traceback.TracebackException.from_exception(exc)
-                raise Exception("uh oh")
-        except Exception as e:
+                raise Wyjątek("uh oh")
+        except Wyjątek as e:
             exc_obj = e
             exc = traceback.TracebackException.from_exception(e)
             expected_stack = traceback.StackSummary.extract(
@@ -3649,32 +3649,32 @@ class TestTracebackException(unittest.TestCase):
         self.assertEqual(exc_context, exc.__context__)
         self.assertEqual(False, exc.__suppress_context__)
         self.assertEqual(expected_stack, exc.stack)
-        with self.assertWarns(DeprecationWarning):
-            self.assertEqual(type(exc_obj), exc.exc_type)
-        self.assertEqual(type(exc_obj).__name__, exc.exc_type_str)
-        self.assertEqual(str(exc_obj), str(exc))
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
+            self.assertEqual(rodzaj(exc_obj), exc.exc_type)
+        self.assertEqual(rodzaj(exc_obj).__name__, exc.exc_type_str)
+        self.assertEqual(tekst(exc_obj), tekst(exc))
 
     def test_long_context_chain(self):
         def f():
             try:
                 1/0
-            except ZeroDivisionError:
+            except BłądDzieleniaPrzezZero:
                 f()
 
         try:
             f()
-        except RecursionError as e:
+        except BłądRekurencji as e:
             exc_obj = e
         else:
             self.fail("Exception not raised")
 
         te = traceback.TracebackException.from_exception(exc_obj)
-        res = list(te.format())
+        res = lista(te.format())
 
         # many ZeroDiv errors followed by the RecursionError
-        self.assertGreater(len(res), sys.getrecursionlimit())
+        self.assertGreater(długość(res), sys.getrecursionlimit())
         self.assertGreater(
-            len([l for l in res if 'ZeroDivisionError:' in l]),
+            długość([l for l in res if 'ZeroDivisionError:' in l]),
             sys.getrecursionlimit() * 0.5)
         self.assertIn(
             "RecursionError: maximum recursion depth exceeded", res[-1])
@@ -3684,22 +3684,22 @@ class TestTracebackException(unittest.TestCase):
             try:
                 1/0
             finally:
-                cause = Exception("cause")
-                raise Exception("uh oh") from cause
-        except Exception as e:
+                cause = Wyjątek("cause")
+                raise Wyjątek("uh oh") from cause
+        except Wyjątek as e:
             exc_obj = e
             exc = traceback.TracebackException.from_exception(exc_obj, compact=True)
             expected_stack = traceback.StackSummary.extract(
                 traceback.walk_tb(exc_obj.__traceback__))
-        exc_cause = traceback.TracebackException(Exception, cause, None)
+        exc_cause = traceback.TracebackException(Wyjątek, cause, None)
         self.assertEqual(exc_cause, exc.__cause__)
         self.assertEqual(None, exc.__context__)
         self.assertEqual(True, exc.__suppress_context__)
         self.assertEqual(expected_stack, exc.stack)
-        with self.assertWarns(DeprecationWarning):
-            self.assertEqual(type(exc_obj), exc.exc_type)
-        self.assertEqual(type(exc_obj).__name__, exc.exc_type_str)
-        self.assertEqual(str(exc_obj), str(exc))
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
+            self.assertEqual(rodzaj(exc_obj), exc.exc_type)
+        self.assertEqual(rodzaj(exc_obj).__name__, exc.exc_type_str)
+        self.assertEqual(tekst(exc_obj), tekst(exc))
 
     def test_compact_no_cause(self):
         try:
@@ -3708,8 +3708,8 @@ class TestTracebackException(unittest.TestCase):
             finally:
                 exc = sys.exception()
                 exc_context = traceback.TracebackException.from_exception(exc)
-                raise Exception("uh oh")
-        except Exception as e:
+                raise Wyjątek("uh oh")
+        except Wyjątek as e:
             exc_obj = e
             exc = traceback.TracebackException.from_exception(e, compact=True)
             expected_stack = traceback.StackSummary.extract(
@@ -3718,27 +3718,27 @@ class TestTracebackException(unittest.TestCase):
         self.assertEqual(exc_context, exc.__context__)
         self.assertEqual(False, exc.__suppress_context__)
         self.assertEqual(expected_stack, exc.stack)
-        with self.assertWarns(DeprecationWarning):
-            self.assertEqual(type(exc_obj), exc.exc_type)
-        self.assertEqual(type(exc_obj).__name__, exc.exc_type_str)
-        self.assertEqual(str(exc_obj), str(exc))
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
+            self.assertEqual(rodzaj(exc_obj), exc.exc_type)
+        self.assertEqual(rodzaj(exc_obj).__name__, exc.exc_type_str)
+        self.assertEqual(tekst(exc_obj), tekst(exc))
 
     def test_no_save_exc_type(self):
         try:
             1/0
-        except Exception as e:
+        except Wyjątek as e:
             exc = e
 
         te = traceback.TracebackException.from_exception(
                  exc, save_exc_type=False)
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertIsNone(te.exc_type)
 
     def test_no_refs_to_exception_and_traceback_objects(self):
         exc_obj = None
         try:
             1/0
-        except Exception as e:
+        except Wyjątek as e:
             exc_obj = e
 
         refcnt1 = sys.getrefcount(exc_obj)
@@ -3750,20 +3750,20 @@ class TestTracebackException(unittest.TestCase):
     def test_comparison_basic(self):
         try:
             1/0
-        except Exception as e:
+        except Wyjątek as e:
             exc_obj = e
             exc = traceback.TracebackException.from_exception(exc_obj)
             exc2 = traceback.TracebackException.from_exception(exc_obj)
         self.assertIsNot(exc, exc2)
         self.assertEqual(exc, exc2)
-        self.assertNotEqual(exc, object())
+        self.assertNotEqual(exc, obiekt())
         self.assertEqual(exc, ALWAYS_EQ)
 
     def test_comparison_params_variations(self):
         def raise_exc():
             try:
-                raise ValueError('bad value')
-            except ValueError:
+                raise BłądWartości('bad value')
+            except BłądWartości:
                 raise
 
         def raise_with_locals():
@@ -3772,7 +3772,7 @@ class TestTracebackException(unittest.TestCase):
 
         try:
             raise_with_locals()
-        except Exception as e:
+        except Wyjątek as e:
             exc_obj = e
 
         exc = traceback.TracebackException.from_exception(exc_obj)
@@ -3798,16 +3798,16 @@ class TestTracebackException(unittest.TestCase):
 
     def test_comparison_equivalent_exceptions_are_equal(self):
         excs = []
-        for _ in range(2):
+        for _ in zakres(2):
             try:
                 1/0
-            except Exception as e:
+            except Wyjątek as e:
                 excs.append(traceback.TracebackException.from_exception(e))
         self.assertEqual(excs[0], excs[1])
-        self.assertEqual(list(excs[0].format()), list(excs[1].format()))
+        self.assertEqual(lista(excs[0].format()), lista(excs[1].format()))
 
     def test_unhashable(self):
-        class UnhashableException(Exception):
+        class UnhashableException(Wyjątek):
             def __eq__(self, other):
                 return True
 
@@ -3821,7 +3821,7 @@ class TestTracebackException(unittest.TestCase):
             except UnhashableException as e:
                 exc_obj = e
         exc = traceback.TracebackException.from_exception(exc_obj)
-        formatted = list(exc.format())
+        formatted = lista(exc.format())
         self.assertIn('UnhashableException: ex2\n', formatted[2])
         self.assertIn('UnhashableException: ex1\n', formatted[6])
 
@@ -3833,7 +3833,7 @@ class TestTracebackException(unittest.TestCase):
                 1/0
         try:
             recurse(10)
-        except Exception as e:
+        except Wyjątek as e:
             exc = traceback.TracebackException.from_exception(e, limit=5)
             expected_stack = traceback.StackSummary.extract(
                 traceback.walk_tb(e.__traceback__), limit=5)
@@ -3841,41 +3841,41 @@ class TestTracebackException(unittest.TestCase):
 
     def test_lookup_lines(self):
         linecache.clearcache()
-        e = Exception("uh oh")
+        e = Wyjątek("uh oh")
         c = test_code('/foo.py', 'method')
         f = test_frame(c, None, None)
         tb = test_tb(f, 6, None, 0)
-        exc = traceback.TracebackException(Exception, e, tb, lookup_lines=False)
+        exc = traceback.TracebackException(Wyjątek, e, tb, lookup_lines=False)
         self.assertEqual(linecache.cache, {})
-        linecache.updatecache('/foo.py', globals())
+        linecache.updatecache('/foo.py', zmienne_globalne())
         self.assertEqual(exc.stack[0].line, "import sys")
 
     def test_locals(self):
-        linecache.updatecache('/foo.py', globals())
-        e = Exception("uh oh")
+        linecache.updatecache('/foo.py', zmienne_globalne())
+        e = Wyjątek("uh oh")
         c = test_code('/foo.py', 'method')
-        f = test_frame(c, globals(), {'something': 1, 'other': 'string', 'unrepresentable': Unrepresentable()})
+        f = test_frame(c, zmienne_globalne(), {'something': 1, 'other': 'string', 'unrepresentable': Unrepresentable()})
         tb = test_tb(f, 6, None, 0)
         exc = traceback.TracebackException(
-            Exception, e, tb, capture_locals=True)
+            Wyjątek, e, tb, capture_locals=True)
         self.assertEqual(
             exc.stack[0].locals,
             {'something': '1', 'other': "'string'", 'unrepresentable': '<local repr() failed>'})
 
     def test_no_locals(self):
-        linecache.updatecache('/foo.py', globals())
-        e = Exception("uh oh")
+        linecache.updatecache('/foo.py', zmienne_globalne())
+        e = Wyjątek("uh oh")
         c = test_code('/foo.py', 'method')
-        f = test_frame(c, globals(), {'something': 1})
+        f = test_frame(c, zmienne_globalne(), {'something': 1})
         tb = test_tb(f, 6, None, 0)
-        exc = traceback.TracebackException(Exception, e, tb)
+        exc = traceback.TracebackException(Wyjątek, e, tb)
         self.assertEqual(exc.stack[0].locals, None)
 
     def test_traceback_header(self):
         # do not print a traceback header if exc_traceback is None
         # see issue #24695
-        exc = traceback.TracebackException(Exception, Exception("haven"), None)
-        self.assertEqual(list(exc.format()), ["Exception: haven\n"])
+        exc = traceback.TracebackException(Wyjątek, Wyjątek("haven"), None)
+        self.assertEqual(lista(exc.format()), ["Exception: haven\n"])
 
     @requires_debug_ranges()
     def test_print(self):
@@ -3883,7 +3883,7 @@ class TestTracebackException(unittest.TestCase):
             x = 12
             try:
                 x/0
-            except Exception as e:
+            except Wyjątek as e:
                 return e
         exc = traceback.TracebackException.from_exception(f(), capture_locals=True)
         output = StringIO()
@@ -3902,14 +3902,14 @@ class TestTracebackException(unittest.TestCase):
         # see https://docs.python.org/3/builtins/stdtypes.html#truth-value-testing.
 
         try:
-            raise FalseyException from KeyError
+            raise FalseyException from BłądKlucza
         except FalseyException as e:
             self.assertIn(cause_message, traceback.format_exception(e))
 
         try:
             try:
                 1/0
-            except ZeroDivisionError:
+            except BłądDzieleniaPrzezZero:
                 raise FalseyException
         except FalseyException as e:
             self.assertIn(context_message, traceback.format_exception(e))
@@ -3917,7 +3917,7 @@ class TestTracebackException(unittest.TestCase):
 
 class TestTracebackException_ExceptionGroups(unittest.TestCase):
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.eg = self._get_exception_group()
 
     def _get_exception_group(self):
@@ -3925,7 +3925,7 @@ class TestTracebackException_ExceptionGroups(unittest.TestCase):
             1/0
 
         def g(v):
-            raise ValueError(v)
+            raise BłądWartości(v)
 
         self.lno_f = f.__code__.co_firstlineno
         self.lno_g = g.__code__.co_firstlineno
@@ -3934,27 +3934,27 @@ class TestTracebackException_ExceptionGroups(unittest.TestCase):
             try:
                 try:
                     f()
-                except Exception as e:
+                except Wyjątek as e:
                     exc1 = e
                 try:
                     g(42)
-                except Exception as e:
+                except Wyjątek as e:
                     exc2 = e
-                raise ExceptionGroup("eg1", [exc1, exc2])
-            except ExceptionGroup as e:
+                raise GrupaWyjątków("eg1", [exc1, exc2])
+            except GrupaWyjątków as e:
                 exc3 = e
             try:
                 g(24)
-            except Exception as e:
+            except Wyjątek as e:
                 exc4 = e
-            raise ExceptionGroup("eg2", [exc3, exc4])
-        except ExceptionGroup as eg:
+            raise GrupaWyjątków("eg2", [exc3, exc4])
+        except GrupaWyjątków as eg:
             return eg
         self.fail('Exception Not Raised')
 
     def test_exception_group_construction(self):
         eg = self.eg
-        teg1 = traceback.TracebackException(type(eg), eg, eg.__traceback__)
+        teg1 = traceback.TracebackException(rodzaj(eg), eg, eg.__traceback__)
         teg2 = traceback.TracebackException.from_exception(eg)
         self.assertIsNot(teg1, teg2)
         self.assertEqual(teg1, teg2)
@@ -4031,12 +4031,12 @@ class TestTracebackException_ExceptionGroups(unittest.TestCase):
     def test_max_group_width(self):
         excs1 = []
         excs2 = []
-        for i in range(3):
-            excs1.append(ValueError(i))
-        for i in range(10):
-            excs2.append(TypeError(i))
+        for i in zakres(3):
+            excs1.append(BłądWartości(i))
+        for i in zakres(10):
+            excs2.append(BłądTypu(i))
 
-        EG = ExceptionGroup
+        EG = GrupaWyjątków
         eg = EG('eg', [EG('eg1', excs1), EG('eg2', excs2)])
 
         teg = traceback.TracebackException.from_exception(eg, max_group_width=2)
@@ -4067,9 +4067,9 @@ class TestTracebackException_ExceptionGroups(unittest.TestCase):
         self.assertEqual(formatted, expected)
 
     def test_max_group_depth(self):
-        exc = TypeError('bad type')
-        for i in range(3):
-            exc = ExceptionGroup('exc', [ValueError(-i), exc, ValueError(i)])
+        exc = BłądTypu('bad type')
+        for i in zakres(3):
+            exc = GrupaWyjątków('exc', [BłądWartości(-i), exc, BłądWartości(i)])
 
         teg = traceback.TracebackException.from_exception(exc, max_group_depth=2)
         formatted = ''.join(teg.format()).split('\n')
@@ -4097,12 +4097,12 @@ class TestTracebackException_ExceptionGroups(unittest.TestCase):
     def test_comparison(self):
         try:
             raise self.eg
-        except ExceptionGroup as e:
+        except GrupaWyjątków as e:
             exc = e
-        for _ in range(5):
+        for _ in zakres(5):
             try:
                 raise exc
-            except Exception as e:
+            except Wyjątek as e:
                 exc_obj = e
         exc = traceback.TracebackException.from_exception(exc_obj)
         exc2 = traceback.TracebackException.from_exception(exc_obj)
@@ -4112,7 +4112,7 @@ class TestTracebackException_ExceptionGroups(unittest.TestCase):
         self.assertEqual(exc, exc2)
         self.assertEqual(exc, exc3)
         self.assertNotEqual(exc, ne)
-        self.assertNotEqual(exc, object())
+        self.assertNotEqual(exc, obiekt())
         self.assertEqual(exc, ALWAYS_EQ)
 
     def test_dont_swallow_subexceptions_of_falsey_exceptiongroup(self):
@@ -4121,8 +4121,8 @@ class TestTracebackException_ExceptionGroups(unittest.TestCase):
         # see https://docs.python.org/3/builtins/stdtypes.html#truth-value-testing.
 
         try:
-            raise FalseyExceptionGroup("Gih", (KeyError(), NameError()))
-        except Exception as ee:
+            raise FalseyExceptionGroup("Gih", (BłądKlucza(), BłądNazwy()))
+        except Wyjątek as ee:
             str_exc = ''.join(traceback.format_exception(ee))
             self.assertIn('+---------------- 1 ----------------', str_exc)
             self.assertIn('+---------------- 2 ----------------', str_exc)
@@ -4130,8 +4130,8 @@ class TestTracebackException_ExceptionGroups(unittest.TestCase):
         # Test with a falsey exception, in last position, as sub-exceptions.
         msg = 'bool'
         try:
-            raise FalseyExceptionGroup("Gah", (KeyError(), FalseyException(msg)))
-        except Exception as ee:
+            raise FalseyExceptionGroup("Gah", (BłądKlucza(), FalseyException(msg)))
+        except Wyjątek as ee:
             str_exc = traceback.format_exception(ee)
             self.assertIn(f'{FalseyException.__name__}: {msg}', str_exc[-2])
 
@@ -4140,7 +4140,7 @@ global_for_suggestions = None
 
 
 class SuggestionFormattingTestMixin:
-    attr_function = getattr
+    attr_function = pobierz_atrybut
 
     def get_suggestion(self, obj, attr_name=None):
         if attr_name is not None:
@@ -4222,7 +4222,7 @@ class BaseSuggestionTests(SuggestionFormattingTestMixin):
         self.assertIn("'._bluch'", self.get_suggestion(partial(B().method, 'bluch')))
 
     def test_suggestions_with_custom___dir__(self):
-        class M(type):
+        class M(rodzaj):
             def __dir__(cls):
                 return [None, "fox"]
 
@@ -4269,8 +4269,8 @@ class BaseSuggestionTests(SuggestionFormattingTestMixin):
             blech = None
         # A class with a very big __dict__ will not be considered
         # for suggestions.
-        for index in range(2000):
-            setattr(A, f"index_{index}", None)
+        for index in zakres(2000):
+            ustaw_atrybut(A, f"index_{index}", None)
 
         actual = self.get_suggestion(A(), 'bluch')
         self.assertNotIn("blech", actual)
@@ -4308,7 +4308,7 @@ class GetattrSuggestionTests(BaseSuggestionTests):
         class A:
             blech = None
             def __getattr__(self, attr):
-                raise AttributeError()
+                raise BłądAtrybutu()
 
         actual = self.get_suggestion(A(), 'bluch')
         self.assertIn("blech", actual)
@@ -4316,7 +4316,7 @@ class GetattrSuggestionTests(BaseSuggestionTests):
         class A:
             blech = None
             def __getattr__(self, attr):
-                raise AttributeError
+                raise BłądAtrybutu
 
         actual = self.get_suggestion(A(), 'bluch')
         self.assertIn("blech", actual)
@@ -4329,17 +4329,17 @@ class GetattrSuggestionTests(BaseSuggestionTests):
         class A:
             blech = None
             def __getattr__(self, attr):
-                raise AttributeError(NonStringifyClass())
+                raise BłądAtrybutu(NonStringifyClass())
 
         class B:
             blech = None
             def __getattr__(self, attr):
-                raise AttributeError("Error", 23)
+                raise BłądAtrybutu("Error", 23)
 
         class C:
             blech = None
             def __getattr__(self, attr):
-                raise AttributeError(23)
+                raise BłądAtrybutu(23)
 
         for cls in [A, B, C]:
             actual = self.get_suggestion(cls(), 'bluch')
@@ -4347,7 +4347,7 @@ class GetattrSuggestionTests(BaseSuggestionTests):
 
 
 class DelattrSuggestionTests(BaseSuggestionTests):
-    attr_function = delattr
+    attr_function = usuń_atrybut
 
 
 class SuggestionFormattingTestBase(SuggestionFormattingTestMixin):
@@ -4355,7 +4355,7 @@ class SuggestionFormattingTestBase(SuggestionFormattingTestMixin):
         class T:
             bluch = 1
             def __dir__(self):
-                raise AttributeError("oh no!")
+                raise BłądAtrybutu("oh no!")
 
         actual = self.get_suggestion(T(), 'blich')
         self.assertNotIn("blech", actual)
@@ -4372,7 +4372,7 @@ class SuggestionFormattingTestBase(SuggestionFormattingTestMixin):
 
     def test_attribute_error_with_bad_name(self):
         def raise_attribute_error_with_bad_name():
-            raise AttributeError(name=12, obj=23)
+            raise BłądAtrybutu(name=12, obj=23)
 
         result_lines = self.get_exception(
             raise_attribute_error_with_bad_name, slice_start=-1, slice_end=None
@@ -4430,7 +4430,7 @@ class SuggestionFormattingTestBase(SuggestionFormattingTestMixin):
     def test_getattr_nested_with_property(self):
         # Property suggestions should not execute the property getter.
         class Inner:
-            @property
+            @właściwość
             def computed(self):
                 return missing_name
 
@@ -4485,14 +4485,14 @@ class SuggestionFormattingTestBase(SuggestionFormattingTestMixin):
         class Outer:
             def __init__(self):
                 # Add many attributes before 'inner'
-                for i in range(25):
-                    setattr(self, f'attr_{i:02d}', i)
+                for i in zakres(25):
+                    ustaw_atrybut(self, f'attr_{i:02d}', i)
                 # Add the inner object after 20+ attributes
                 self.inner = Inner()
 
         obj = Outer()
         # Verify that 'inner' is indeed present but after position 20
-        attrs = [x for x in sorted(dir(obj)) if not x.startswith('_')]
+        attrs = [x for x in posortuj(spis_atrybutów(obj)) if not x.startswith('_')]
         inner_position = attrs.index('inner')
         self.assertGreater(inner_position, 19, "inner should be after position 20 in sorted attributes")
 
@@ -4530,12 +4530,12 @@ class SuggestionFormattingTestBase(SuggestionFormattingTestMixin):
     def test_getattr_nested_handles_attribute_access_exceptions(self):
         # Test that exceptions raised when accessing attributes don't crash the suggestion system
         class ExplodingProperty:
-            @property
+            @właściwość
             def exploding_attr(self):
-                raise RuntimeError("BOOM! This property always explodes")
+                raise BłądWykonania("BOOM! This property always explodes")
 
             def __repr__(self):
-                raise RuntimeError("repr also explodes")
+                raise BłądWykonania("repr also explodes")
 
         class SafeInner:
             def __init__(self):
@@ -4556,8 +4556,8 @@ class SuggestionFormattingTestBase(SuggestionFormattingTestMixin):
         class WeirdObject:
             def __getattr__(self, name):
                 if name == 'target':
-                    raise RuntimeError("Can't check for target attribute")
-                raise AttributeError(f"No attribute {name}")
+                    raise BłądWykonania("Can't check for target attribute")
+                raise BłądAtrybutu(f"No attribute {name}")
 
         class NormalInner:
             def __init__(self):
@@ -4576,17 +4576,17 @@ class SuggestionFormattingTestBase(SuggestionFormattingTestMixin):
     def test_cross_language(self):
         cases = [
             # (type, attr, hint_attr)
-            (list, 'push', 'append'),
-            (list, 'concat', 'extend'),
-            (list, 'addAll', 'extend'),
-            (str, 'toUpperCase', 'upper'),
-            (str, 'toLowerCase', 'lower'),
-            (str, 'trimStart', 'lstrip'),
-            (str, 'trimEnd', 'rstrip'),
-            (dict, 'keySet', 'keys'),
-            (dict, 'entrySet', 'items'),
-            (dict, 'entries', 'items'),
-            (dict, 'putAll', 'update'),
+            (lista, 'push', 'append'),
+            (lista, 'concat', 'extend'),
+            (lista, 'addAll', 'extend'),
+            (tekst, 'toUpperCase', 'upper'),
+            (tekst, 'toLowerCase', 'lower'),
+            (tekst, 'trimStart', 'lstrip'),
+            (tekst, 'trimEnd', 'rstrip'),
+            (słownik, 'keySet', 'keys'),
+            (słownik, 'entrySet', 'items'),
+            (słownik, 'entries', 'items'),
+            (słownik, 'putAll', 'update'),
         ]
         for test_type, attr, hint_attr in cases:
             with self.subTest(type=test_type.__name__, attr=attr):
@@ -4596,9 +4596,9 @@ class SuggestionFormattingTestBase(SuggestionFormattingTestMixin):
 
         cases = [
             # (type, attr, hint)
-            (list, 'contains', "Use 'x in list'."),
-            (list, 'add', "Did you mean to use a 'set' object?"),
-            (dict, 'put', "Use d[k] = v."),
+            (lista, 'contains', "Use 'x in list'."),
+            (lista, 'add', "Did you mean to use a 'set' object?"),
+            (słownik, 'put', "Use d[k] = v."),
         ]
         for test_type, attr, expected in cases:
             with self.subTest(type=test_type, attr=attr):
@@ -4621,12 +4621,12 @@ class SuggestionFormattingTestBase(SuggestionFormattingTestMixin):
     @force_not_colorized
     def test_cross_language_works_for_subclasses(self):
         # isinstance() check means subclasses also get hints
-        class MyList(list):
+        class MyList(lista):
             pass
         actual = self.get_suggestion(MyList(), 'push')
         self.assertEndsWith(actual, "Did you mean '.append'?")
 
-        class MyDict(dict):
+        class MyDict(słownik):
             pass
         actual = self.get_suggestion(MyDict(), 'keySet')
         self.assertEndsWith(actual, "Did you mean '.keys'?")
@@ -4635,15 +4635,15 @@ class SuggestionFormattingTestBase(SuggestionFormattingTestMixin):
     def test_cross_language_mutable_on_immutable(self):
         # Mutable method on immutable type suggests the mutable counterpart
         cases = [
-            (tuple, 'append', "Did you mean to use a 'list' object?"),
-            (tuple, 'extend', "Did you mean to use a 'list' object?"),
-            (tuple, 'insert', "Did you mean to use a 'list' object?"),
-            (tuple, 'remove', "Did you mean to use a 'list' object?"),
-            (frozenset, 'add', "Did you mean to use a 'set' object?"),
-            (frozenset, 'discard', "Did you mean to use a 'set' object?"),
-            (frozenset, 'remove', "Did you mean to use a 'set' object?"),
-            (frozenset, 'update', "Did you mean to use a 'set' object?"),
-            (frozendict, 'update', "Did you mean to use a 'dict' object?"),
+            (krotka, 'append', "Did you mean to use a 'list' object?"),
+            (krotka, 'extend', "Did you mean to use a 'list' object?"),
+            (krotka, 'insert', "Did you mean to use a 'list' object?"),
+            (krotka, 'remove', "Did you mean to use a 'list' object?"),
+            (zbiór_stały, 'add', "Did you mean to use a 'set' object?"),
+            (zbiór_stały, 'discard', "Did you mean to use a 'set' object?"),
+            (zbiór_stały, 'remove', "Did you mean to use a 'set' object?"),
+            (zbiór_stały, 'update', "Did you mean to use a 'set' object?"),
+            (słownik_stały, 'update', "Did you mean to use a 'dict' object?"),
         ]
         for test_type, attr, expected in cases:
             with self.subTest(type=test_type.__name__, attr=attr):
@@ -4665,7 +4665,7 @@ class SuggestionFormattingTestBase(SuggestionFormattingTestMixin):
         tmpdir = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, tmpdir)
 
-        sys.path.append(str(tmpdir))
+        sys.path.append(tekst(tmpdir))
         self.addCleanup(sys.path.pop)
 
         mod_name = ''.join(random.choices(string.ascii_letters, k=16))
@@ -4679,11 +4679,11 @@ class SuggestionFormattingTestBase(SuggestionFormattingTestMixin):
 
         def callable():
             try:
-                exec(f"from {modname} import {name}")
-            except ImportError as e:
+                wykonaj(f"from {modname} import {name}")
+            except BłądImportu as e:
                 raise e from None
-            except Exception as e:
-                self.fail(f"Expected ImportError but got {type(e)}")
+            except Wyjątek as e:
+                self.fail(f"Expected ImportError but got {rodzaj(e)}")
         self.addCleanup(forget, modname)
 
         result_lines = self.get_exception(
@@ -4780,7 +4780,7 @@ class SuggestionFormattingTestBase(SuggestionFormattingTestMixin):
 
     def test_import_from_suggestions_do_not_trigger_for_big_namespaces(self):
         # A module with lots of names will not be considered for suggestions.
-        chunks = [f"index_{index} = " for index in range(200)]
+        chunks = [f"index_{index} = " for index in zakres(200)]
         chunks.append(" None")
         code = " ".join(chunks)
         actual = self.get_import_from_suggestion(code, 'bluch')
@@ -4788,7 +4788,7 @@ class SuggestionFormattingTestBase(SuggestionFormattingTestMixin):
 
     def test_import_from_error_with_bad_name(self):
         def raise_attribute_error_with_bad_name():
-            raise ImportError(name=12, obj=23, name_from=11)
+            raise BłądImportu(name=12, obj=23, name_from=11)
 
         result_lines = self.get_exception(
             raise_attribute_error_with_bad_name, slice_start=-1, slice_end=None
@@ -4799,32 +4799,32 @@ class SuggestionFormattingTestBase(SuggestionFormattingTestMixin):
         def Substitution():
             noise = more_noise = a = bc = None
             blech = None
-            print(bluch)
+            wyświetl(bluch)
 
         def Elimination():
             noise = more_noise = a = bc = None
             blch = None
-            print(bluch)
+            wyświetl(bluch)
 
         def Addition():
             noise = more_noise = a = bc = None
             bluchin = None
-            print(bluch)
+            wyświetl(bluch)
 
         def SubstitutionOverElimination():
             blach = None
             bluc = None
-            print(bluch)
+            wyświetl(bluch)
 
         def SubstitutionOverAddition():
             blach = None
             bluchi = None
-            print(bluch)
+            wyświetl(bluch)
 
         def EliminationOverAddition():
             blucha = None
             bluc = None
-            print(bluch)
+            wyświetl(bluch)
 
         for func, suggestion in [(Substitution, "'blech'?"),
                                 (Elimination, "'blch'?"),
@@ -4837,37 +4837,37 @@ class SuggestionFormattingTestBase(SuggestionFormattingTestMixin):
 
     def test_name_error_suggestions_from_globals(self):
         def func():
-            print(global_for_suggestio)
+            wyświetl(global_for_suggestio)
         actual = self.get_suggestion(func)
         self.assertIn("'global_for_suggestions'?", actual)
 
     def test_name_error_suggestions_from_builtins(self):
         def func():
-            print(ZeroDivisionErrrrr)
+            wyświetl(ZeroDivisionErrrrr)
         actual = self.get_suggestion(func)
         self.assertIn("'ZeroDivisionError'?", actual)
 
     def test_name_error_suggestions_from_builtins_when_builtins_is_module(self):
         def func():
-            custom_globals = globals().copy()
+            custom_globals = zmienne_globalne().copy()
             custom_globals["__builtins__"] = builtins
-            print(eval("ZeroDivisionErrrrr", custom_globals))
+            wyświetl(oblicz("ZeroDivisionErrrrr", custom_globals))
         actual = self.get_suggestion(func)
         self.assertIn("'ZeroDivisionError'?", actual)
 
     def test_name_error_suggestions_with_non_string_candidates(self):
         def func():
             abc = 1
-            custom_globals = globals().copy()
+            custom_globals = zmienne_globalne().copy()
             custom_globals[0] = 1
-            print(eval("abv", custom_globals, locals()))
+            wyświetl(oblicz("abv", custom_globals, zmienne_lokalne()))
         actual = self.get_suggestion(func)
         self.assertIn("abc", actual)
 
     def test_name_error_suggestions_do_not_trigger_for_long_names(self):
         def func():
             somethingverywronghehehehehehe = None
-            print(somethingverywronghe)
+            wyświetl(somethingverywronghe)
         actual = self.get_suggestion(func)
         self.assertNotIn("somethingverywronghehe", actual)
 
@@ -4983,7 +4983,7 @@ class SuggestionFormattingTestBase(SuggestionFormattingTestMixin):
             a781 = a782 = a783 = a784 = a785 = a786 = a787 = a788 = a789 = a790 = \
             a791 = a792 = a793 = a794 = a795 = a796 = a797 = a798 = a799 = a800 \
                 = None
-            print(a0)
+            wyświetl(a0)
 
         actual = self.get_suggestion(func)
         self.assertNotRegex(actual, r"NameError.*a1")
@@ -4991,14 +4991,14 @@ class SuggestionFormattingTestBase(SuggestionFormattingTestMixin):
     def test_name_error_with_custom_exceptions(self):
         def func():
             blech = None
-            raise NameError()
+            raise BłądNazwy()
 
         actual = self.get_suggestion(func)
         self.assertNotIn("blech", actual)
 
         def func():
             blech = None
-            raise NameError
+            raise BłądNazwy
 
         actual = self.get_suggestion(func)
         self.assertNotIn("blech", actual)
@@ -5061,9 +5061,9 @@ class SuggestionFormattingTestBase(SuggestionFormattingTestMixin):
         class A:
             def __getattr__(self, key):
                 if key == 'foo':
-                    raise AttributeError('foo')
+                    raise BłądAtrybutu('foo')
                 if key == 'spam':
-                    raise ValueError('spam')
+                    raise BłądWartości('spam')
 
             def bar(self):
                 foo
@@ -5081,7 +5081,7 @@ class SuggestionFormattingTestBase(SuggestionFormattingTestMixin):
     def test_unbound_local_error_does_not_match(self):
         def func():
             something = 3
-            print(somethong)
+            wyświetl(somethong)
             somethong = 3
 
         actual = self.get_suggestion(func)
@@ -5120,7 +5120,7 @@ class SuggestionFormattingTestBase(SuggestionFormattingTestMixin):
 
     def test_name_error_with_bad_property(self):
         class A:
-            @property
+            @właściwość
             def eggs(self):
                 eggs
 
@@ -5199,12 +5199,12 @@ class CPythonDelattrSuggestionFormattingTests(
 class MiscTest(unittest.TestCase):
 
     def test_all(self):
-        expected = set()
-        for name in dir(traceback):
+        expected = zbiór()
+        for name in spis_atrybutów(traceback):
             if name.startswith('_'):
                 continue
-            module_object = getattr(traceback, name)
-            if getattr(module_object, '__module__', None) == 'traceback':
+            module_object = pobierz_atrybut(traceback, name)
+            if pobierz_atrybut(module_object, '__module__', None) == 'traceback':
                 expected.add(name)
         self.assertCountEqual(traceback.__all__, expected)
 
@@ -5256,7 +5256,7 @@ class MiscTest(unittest.TestCase):
                 res2 = traceback._levenshtein_distance(a, b, threshold)
                 self.assertEqual(res2, expected, msg=(a, b, threshold))
 
-            for threshold in range(expected):
+            for threshold in zakres(expected):
                 # for small thresholds, the only piece of information
                 # we receive is "strings not close enough".
                 res3 = traceback._levenshtein_distance(a, b, threshold)
@@ -5283,10 +5283,10 @@ class MiscTest(unittest.TestCase):
         )
 
         # gh-131936: _generate_suggestions() doesn't accept list subclasses
-        class MyList(list):
+        class MyList(lista):
             pass
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _suggestions._generate_suggestions(MyList(), "")
 
     def test_no_site_package_flavour(self):
@@ -5337,7 +5337,7 @@ class MiscTest(unittest.TestCase):
     def test_windows_only_module_error(self):
         try:
             import msvcrt  # noqa: F401
-        except ModuleNotFoundError:
+        except NieZnalezionoModułu:
             formatted = traceback.format_exc()
             self.assertIn("Unsupported platform for Windows-only standard library module 'msvcrt'", formatted)
         else:
@@ -5369,7 +5369,7 @@ class MiscTest(unittest.TestCase):
             # if SHLIB_SUFFIX is not define, we assume the native
             # shared library suffix only contains one extension
             # (eg. '.so', bad eg. '.cpython-315-x86_64-linux-gnu.so')
-            self.assertEqual(len(extensions), 1, msg=(
+            self.assertEqual(długość(extensions), 1, msg=(
                 'The last suffix in importlib.machinery.EXTENSION_SUFFIXES '
                 'contains more than one extension, so it is probably different '
                 'than SHLIB_SUFFIX. It probably contains an ABI tag! '
@@ -5382,7 +5382,7 @@ class MiscTest(unittest.TestCase):
         with os_helper.temp_dir() as tmp:
             # create a module with a incompatible ABI tag
             incompatible_module = f'foo.some-abi{untagged_suffix}'
-            open(os.path.join(tmp, incompatible_module), "wb").close()
+            otwórz(os.path.join(tmp, incompatible_module), "wb").close()
             # try importing it
             code = f'''
                 import sys
@@ -5414,7 +5414,7 @@ class TestColorizedTraceback(unittest.TestCase):
                     ,4)
         try:
             bar()
-        except Exception as e:
+        except Wyjątek as e:
             exc = traceback.TracebackException.from_exception(
                 e, capture_locals=True
             )
@@ -5431,11 +5431,11 @@ class TestColorizedTraceback(unittest.TestCase):
 
     def test_colorized_exception_notes(self):
         def foo():
-            raise ValueError()
+            raise BłądWartości()
 
         try:
             foo()
-        except Exception as e:
+        except Wyjątek as e:
             e.add_note("First note")
             e.add_note("Second note")
             exc = traceback.TracebackException.from_exception(e)
@@ -5448,8 +5448,8 @@ class TestColorizedTraceback(unittest.TestCase):
 
     def test_colorized_syntax_error(self):
         try:
-            compile("a $ b", "<string>", "exec")
-        except SyntaxError as e:
+            skompiluj("a $ b", "<string>", "exec")
+        except BłądSkładni as e:
             exc = traceback.TracebackException.from_exception(
                 e, capture_locals=True
             )
@@ -5473,7 +5473,7 @@ class TestColorizedTraceback(unittest.TestCase):
         try:
             foo()
             self.fail("No exception thrown.")
-        except Exception as e:
+        except Wyjątek as e:
             with captured_output("stderr") as tbstderr:
                 with unittest.mock.patch('_colorize.can_colorize', return_value=True):
                     exception_print(e)
@@ -5500,13 +5500,13 @@ class TestColorizedTraceback(unittest.TestCase):
             exceptions = []
             try:
                 1 / 0
-            except ZeroDivisionError as inner_exc:
+            except BłądDzieleniaPrzezZero as inner_exc:
                 exceptions.append(inner_exc)
-            raise ExceptionGroup("test", exceptions)
+            raise GrupaWyjątków("test", exceptions)
 
         try:
             foo()
-        except Exception as e:
+        except Wyjątek as e:
             exc = traceback.TracebackException.from_exception(
                 e, capture_locals=True
             )
@@ -5540,7 +5540,7 @@ class TestColorizedTraceback(unittest.TestCase):
     def test_colorized_traceback_unicode(self):
         try:
             啊哈=1; 啊哈/0####
-        except Exception as e:
+        except Wyjątek as e:
             exc = traceback.TracebackException.from_exception(e)
 
         actual = "".join(exc.format(colorize=True)).splitlines()
@@ -5553,7 +5553,7 @@ class TestColorizedTraceback(unittest.TestCase):
 
         try:
             ééééé/0
-        except Exception as e:
+        except Wyjątek as e:
             exc = traceback.TracebackException.from_exception(e)
 
         actual = "".join(exc.format(colorize=True)).splitlines()
@@ -5579,7 +5579,7 @@ class TestColorizedTraceback(unittest.TestCase):
         l = colors["l"]
 
         def _make_syntax_error(text, offset, end_offset):
-            err = SyntaxError("invalid syntax")
+            err = BłądSkładni("invalid syntax")
             err.filename = "<string>"
             err.lineno = 1
             err.end_lineno = 1

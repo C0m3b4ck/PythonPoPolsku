@@ -101,25 +101,25 @@ _keynames = {
 }
 
 
-class KeySpecError(Exception):
+class KeySpecError(Wyjątek):
     pass
 
 
-def parse_keys(keys: str) -> list[str]:
+def parse_keys(keys: tekst) -> lista[tekst]:
     """Parse keys in keyspec format to a sequence of keys."""
     s = 0
-    r: list[str] = []
-    while s < len(keys):
+    r: lista[tekst] = []
+    while s < długość(keys):
         k, s = _parse_single_key_sequence(keys, s)
         r.extend(k)
     return r
 
 
-def _parse_single_key_sequence(key: str, s: int) -> tuple[list[str], int]:
+def _parse_single_key_sequence(key: tekst, s: liczba_całkowita) -> krotka[lista[tekst], liczba_całkowita]:
     ctrl = 0
     meta = 0
     ret = ""
-    while not ret and s < len(key):
+    while not ret and s < długość(key):
         if key[s] == "\\":
             c = key[s + 1].lower()
             if c in _escapes:
@@ -129,11 +129,11 @@ def _parse_single_key_sequence(key: str, s: int) -> tuple[list[str], int]:
                 if key[s + 2] != "-":
                     raise KeySpecError(
                         "\\C must be followed by `-' (char %d of %s)"
-                        % (s + 2, repr(key))
+                        % (s + 2, reprezentacja(key))
                     )
                 if ctrl:
                     raise KeySpecError(
-                        "doubled \\C- (char %d of %s)" % (s + 1, repr(key))
+                        "doubled \\C- (char %d of %s)" % (s + 1, reprezentacja(key))
                     )
                 ctrl = 1
                 s += 3
@@ -141,48 +141,48 @@ def _parse_single_key_sequence(key: str, s: int) -> tuple[list[str], int]:
                 if key[s + 2] != "-":
                     raise KeySpecError(
                         "\\M must be followed by `-' (char %d of %s)"
-                        % (s + 2, repr(key))
+                        % (s + 2, reprezentacja(key))
                     )
                 if meta:
                     raise KeySpecError(
-                        "doubled \\M- (char %d of %s)" % (s + 1, repr(key))
+                        "doubled \\M- (char %d of %s)" % (s + 1, reprezentacja(key))
                     )
                 meta = 1
                 s += 3
             elif c.isdigit():
                 n = key[s + 1 : s + 4]
-                ret = chr(int(n, 8))
+                ret = znak(liczba_całkowita(n, 8))
                 s += 4
             elif c == "x":
                 n = key[s + 2 : s + 4]
-                ret = chr(int(n, 16))
+                ret = znak(liczba_całkowita(n, 16))
                 s += 4
             elif c == "<":
                 t = key.find(">", s)
                 if t == -1:
                     raise KeySpecError(
                         "unterminated \\< starting at char %d of %s"
-                        % (s + 1, repr(key))
+                        % (s + 1, reprezentacja(key))
                     )
                 ret = key[s + 2 : t].lower()
                 if ret not in _keynames:
                     raise KeySpecError(
                         "unrecognised keyname `%s' at char %d of %s"
-                        % (ret, s + 2, repr(key))
+                        % (ret, s + 2, reprezentacja(key))
                     )
                 ret = _keynames[ret]
                 s = t + 1
             else:
                 raise KeySpecError(
                     "unknown backslash escape %s at char %d of %s"
-                    % (repr(c), s + 2, repr(key))
+                    % (reprezentacja(c), s + 2, reprezentacja(key))
                 )
         else:
             ret = key[s]
             s += 1
     if ctrl:
-        if len(ret) == 1:
-            ret = chr(ord(ret) & 0x1F)  # curses.ascii.ctrl()
+        if długość(ret) == 1:
+            ret = znak(kod_znaku(ret) & 0x1F)  # curses.ascii.ctrl()
         elif ret in {"left", "right"}:
             ret = f"ctrl {ret}"
         else:
@@ -197,14 +197,14 @@ def _parse_single_key_sequence(key: str, s: int) -> tuple[list[str], int]:
 def compile_keymap(keymap, empty=b""):
     r = {}
     for key, value in keymap.items():
-        if isinstance(key, bytes):
+        if jest_instancją(key, bajty):
             first = key[:1]
         else:
             first = key[0]
         r.setdefault(first, {})[key[1:]] = value
     for key, value in r.items():
         if empty in value:
-            if len(value) != 1:
+            if długość(value) != 1:
                 raise KeySpecError("key definitions for %s clash" % (value.values(),))
             else:
                 r[key] = value[empty]

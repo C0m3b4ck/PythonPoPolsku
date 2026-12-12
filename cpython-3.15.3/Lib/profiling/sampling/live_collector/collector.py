@@ -53,28 +53,28 @@ from .trend_tracker import TrendTracker
 class ThreadData:
     """Encapsulates all profiling data for a single thread."""
 
-    thread_id: int
+    thread_id: liczba_całkowita
 
     # Function call statistics: {location: {direct_calls: int, cumulative_calls: int}}
-    result: dict = field(default_factory=lambda: collections.defaultdict(
-        lambda: dict(direct_calls=0, cumulative_calls=0)
+    result: słownik = field(default_factory=lambda: collections.defaultdict(
+        lambda: słownik(direct_calls=0, cumulative_calls=0)
     ))
 
     # Thread status statistics
-    has_gil: int = 0
-    on_cpu: int = 0
-    gil_requested: int = 0
-    unknown: int = 0
-    has_exception: int = 0
-    total: int = 0  # Total status samples for this thread
+    has_gil: liczba_całkowita = 0
+    on_cpu: liczba_całkowita = 0
+    gil_requested: liczba_całkowita = 0
+    unknown: liczba_całkowita = 0
+    has_exception: liczba_całkowita = 0
+    total: liczba_całkowita = 0  # Total status samples for this thread
 
     # Sample counts
-    sample_count: int = 0
-    gc_frame_samples: int = 0
+    sample_count: liczba_całkowita = 0
+    gc_frame_samples: liczba_całkowita = 0
 
     # Opcode statistics: {location: {opcode: count}}
-    opcode_stats: dict = field(default_factory=lambda: collections.defaultdict(
-        lambda: collections.defaultdict(int)
+    opcode_stats: słownik = field(default_factory=lambda: collections.defaultdict(
+        lambda: collections.defaultdict(liczba_całkowita)
     ))
 
     def increment_status_flag(self, status_flags):
@@ -134,7 +134,7 @@ class LiveStatsCollector(Collector):
             async_aware: Async tracing mode - None (sync only), "all" or "running"
         """
         self.result = collections.defaultdict(
-            lambda: dict(total_rec_calls=0, direct_calls=0, cumulative_calls=0)
+            lambda: słownik(total_rec_calls=0, direct_calls=0, cumulative_calls=0)
         )
         self.sample_interval_usec = sample_interval_usec
         self.sample_interval_sec = (
@@ -174,7 +174,7 @@ class LiveStatsCollector(Collector):
         self.gc_frame_samples = 0  # Track samples with GC frames
 
         # Opcode statistics: {location: {opcode: count}}
-        self.opcode_stats = collections.defaultdict(lambda: collections.defaultdict(int))
+        self.opcode_stats = collections.defaultdict(lambda: collections.defaultdict(liczba_całkowita))
         self.show_opcodes = opcodes  # Show opcode panel when --opcodes flag is passed
         self.selected_row = 0  # Currently selected row in table for opcode view
         self.scroll_offset = 0  # Scroll offset for table when in opcode mode
@@ -213,9 +213,9 @@ class LiveStatsCollector(Collector):
         # Trend tracking (initialized after colors are set up)
         self._trend_tracker = None
 
-        self._seen_locations = set()
+        self._seen_locations = zbiór()
 
-    @property
+    @właściwość
     def elapsed_time(self):
         """Get the elapsed time, frozen when finished."""
         if self.finished and self.finish_timestamp is not None:
@@ -225,7 +225,7 @@ class LiveStatsCollector(Collector):
             return self.finish_timestamp - self.start_time
         return time.perf_counter() - self.start_time if self.start_time else 0
 
-    @property
+    @właściwość
     def current_time_display(self):
         """Get the current time for display, frozen when finished."""
         if self.finished and self.finish_wall_time is not None:
@@ -240,7 +240,7 @@ class LiveStatsCollector(Collector):
 
     def _get_current_thread_data(self):
         """Get ThreadData for currently selected thread in PER_THREAD mode."""
-        if self.view_mode == "PER_THREAD" and self.current_thread_index < len(self.thread_ids):
+        if self.view_mode == "PER_THREAD" and self.current_thread_index < długość(self.thread_ids):
             thread_id = self.thread_ids[self.current_thread_index]
             return self.per_thread_data.get(thread_id)
         return None
@@ -284,8 +284,8 @@ class LiveStatsCollector(Collector):
             prefixes.append(user_site)
 
         # Remove duplicates and sort by length (longest first) to match most specific paths first
-        prefixes = list(set(prefixes))
-        prefixes.sort(key=lambda x: len(x), reverse=True)
+        prefixes = lista(zbiór(prefixes))
+        prefixes.sort(key=lambda x: długość(x), reverse=True)
 
         return prefixes
 
@@ -295,7 +295,7 @@ class LiveStatsCollector(Collector):
         for prefix_path in self._path_prefixes:
             if filepath.startswith(prefix_path):
                 # Remove the prefix completely
-                relative = filepath[len(prefix_path) :].lstrip(os.sep)
+                relative = filepath[długość(prefix_path) :].lstrip(os.sep)
                 return relative
 
         # If no match, return the original path
@@ -334,7 +334,7 @@ class LiveStatsCollector(Collector):
             thread_data.result[top_location]["direct_calls"] += 1
 
         # Track opcode for top frame (the actively executing instruction)
-        opcode = getattr(top_frame, 'opcode', None)
+        opcode = pobierz_atrybut(top_frame, 'opcode', None)
         if opcode is not None:
             self.opcode_stats[top_location][opcode] += 1
             if thread_data:
@@ -430,7 +430,7 @@ class LiveStatsCollector(Collector):
         extra_header_lines = (
             FINISHED_BANNER_EXTRA_LINES if self.finished else 0
         )
-        max_stats_lines = max(
+        max_stats_lines = maksimum(
             0,
             height
             - HEADER_LINES
@@ -527,7 +527,7 @@ class LiveStatsCollector(Collector):
             self.display.redraw()
             self.display.refresh()
 
-        except Exception:
+        except Wyjątek:
             pass
 
     def _cycle_sort(self, reverse=False):
@@ -546,10 +546,10 @@ class LiveStatsCollector(Collector):
         try:
             current_idx = sort_modes.index(self.sort_by)
             if reverse:
-                self.sort_by = sort_modes[(current_idx - 1) % len(sort_modes)]
+                self.sort_by = sort_modes[(current_idx - 1) % długość(sort_modes)]
             else:
-                self.sort_by = sort_modes[(current_idx + 1) % len(sort_modes)]
-        except ValueError:
+                self.sort_by = sort_modes[(current_idx + 1) % długość(sort_modes)]
+        except BłądWartości:
             self.sort_by = "nsamples"
 
     def _setup_colors(self):
@@ -560,7 +560,7 @@ class LiveStatsCollector(Collector):
         A_NORMAL = self.display.get_attr("A_NORMAL")
 
         if self.display.has_colors() and self._can_colorize:
-            with contextlib.suppress(Exception):
+            with contextlib.suppress(Wyjątek):
                 theme = _colorize.get_theme(force_color=True).live_profiler
                 default_bg = -1
 
@@ -753,12 +753,12 @@ class LiveStatsCollector(Collector):
         if self.display:
             height, _ = self.display.get_dimensions()
             extra_header = FINISHED_BANNER_EXTRA_LINES if self.finished else 0
-            max_stats = max(0, height - HEADER_LINES - extra_header - FOOTER_LINES - SAFETY_MARGIN)
+            max_stats = maksimum(0, height - HEADER_LINES - extra_header - FOOTER_LINES - SAFETY_MARGIN)
             stats_list = stats_list[:max_stats]
-            visible_rows = max(1, height - 8 - 2 - 12)
+            visible_rows = maksimum(1, height - 8 - 2 - 12)
         else:
             visible_rows = self.limit
-        total_rows = len(stats_list)
+        total_rows = długość(stats_list)
         return stats_list, visible_rows, total_rows
 
     def _move_selection_down(self):
@@ -771,7 +771,7 @@ class LiveStatsCollector(Collector):
             return
 
         # Max scroll is when last item is at bottom
-        max_scroll = max(0, total_rows - visible_rows)
+        max_scroll = maksimum(0, total_rows - visible_rows)
         # Current absolute position
         abs_pos = self.scroll_offset + self.selected_row
 
@@ -785,9 +785,9 @@ class LiveStatsCollector(Collector):
                 self.scroll_offset += 1
 
         # Clamp to valid range
-        self.scroll_offset = min(self.scroll_offset, max_scroll)
-        max_selected = min(visible_rows - 1, total_rows - self.scroll_offset - 1)
-        self.selected_row = min(self.selected_row, max(0, max_selected))
+        self.scroll_offset = minimum(self.scroll_offset, max_scroll)
+        max_selected = minimum(visible_rows - 1, total_rows - self.scroll_offset - 1)
+        self.selected_row = minimum(self.selected_row, maksimum(0, max_selected))
 
     def _move_selection_up(self):
         """Move selection up in opcode mode with scrolling."""
@@ -802,32 +802,32 @@ class LiveStatsCollector(Collector):
         # Clamp to valid range based on actual stats_list
         stats_list, visible_rows, total_rows = self._get_visible_rows_info()
         if total_rows > 0:
-            max_scroll = max(0, total_rows - visible_rows)
-            self.scroll_offset = min(self.scroll_offset, max_scroll)
-            max_selected = min(visible_rows - 1, total_rows - self.scroll_offset - 1)
-            self.selected_row = min(self.selected_row, max(0, max_selected))
+            max_scroll = maksimum(0, total_rows - visible_rows)
+            self.scroll_offset = minimum(self.scroll_offset, max_scroll)
+            max_selected = minimum(visible_rows - 1, total_rows - self.scroll_offset - 1)
+            self.selected_row = minimum(self.selected_row, maksimum(0, max_selected))
 
     def _navigate_to_previous_thread(self):
         """Navigate to previous thread in PER_THREAD mode, or switch from ALL to PER_THREAD."""
-        if len(self.thread_ids) > 0:
+        if długość(self.thread_ids) > 0:
             if self.view_mode == "ALL":
                 self.view_mode = "PER_THREAD"
-                self.current_thread_index = len(self.thread_ids) - 1
+                self.current_thread_index = długość(self.thread_ids) - 1
             else:
                 self.current_thread_index = (
                     self.current_thread_index - 1
-                ) % len(self.thread_ids)
+                ) % długość(self.thread_ids)
 
     def _navigate_to_next_thread(self):
         """Navigate to next thread in PER_THREAD mode, or switch from ALL to PER_THREAD."""
-        if len(self.thread_ids) > 0:
+        if długość(self.thread_ids) > 0:
             if self.view_mode == "ALL":
                 self.view_mode = "PER_THREAD"
                 self.current_thread_index = 0
             else:
                 self.current_thread_index = (
                     self.current_thread_index + 1
-                ) % len(self.thread_ids)
+                ) % długość(self.thread_ids)
 
     def _show_terminal_too_small(self, height, width):
         """Display a message when terminal is too small."""
@@ -841,23 +841,23 @@ class LiveStatsCollector(Collector):
         if height >= 4:
             self.display.add_str(
                 height // 2 - 2,
-                max(0, (width - len(msg1)) // 2),
+                maksimum(0, (width - długość(msg1)) // 2),
                 msg1[: width - 1],
                 A_BOLD,
             )
             self.display.add_str(
                 height // 2 - 1,
-                max(0, (width - len(msg2)) // 2),
+                maksimum(0, (width - długość(msg2)) // 2),
                 msg2[: width - 1],
             )
             self.display.add_str(
                 height // 2,
-                max(0, (width - len(msg3)) // 2),
+                maksimum(0, (width - długość(msg3)) // 2),
                 msg3[: width - 1],
             )
             self.display.add_str(
                 height // 2 + 1,
-                max(0, (width - len(msg4)) // 2),
+                maksimum(0, (width - długość(msg4)) // 2),
                 msg4[: width - 1],
             )
         elif height >= 1:
@@ -879,28 +879,28 @@ class LiveStatsCollector(Collector):
         if height >= 5:
             self.display.add_str(
                 height // 2 - 2,
-                max(0, (width - len(msg1)) // 2),
+                maksimum(0, (width - długość(msg1)) // 2),
                 msg1[: width - 1],
                 A_BOLD,
             )
             self.display.add_str(
                 height // 2 - 1,
-                max(0, (width - len(msg2)) // 2),
+                maksimum(0, (width - długość(msg2)) // 2),
                 msg2[: width - 1],
             )
             self.display.add_str(
                 height // 2,
-                max(0, (width - len(msg3)) // 2),
+                maksimum(0, (width - długość(msg3)) // 2),
                 msg3[: width - 1],
             )
             self.display.add_str(
                 height // 2 + 1,
-                max(0, (width - len(msg4)) // 2),
+                maksimum(0, (width - długość(msg4)) // 2),
                 msg4[: width - 1],
             )
             self.display.add_str(
                 height // 2 + 3,
-                max(0, (width - len(msg5)) // 2),
+                maksimum(0, (width - długość(msg5)) // 2),
                 msg5[: width - 1],
                 A_DIM,
             )
@@ -936,14 +936,14 @@ class LiveStatsCollector(Collector):
                 if self.filter_input_buffer:
                     self.filter_input_buffer = self.filter_input_buffer[:-1]
             elif ch >= 32 and ch < 127:  # Printable characters
-                self.filter_input_buffer += chr(ch)
+                self.filter_input_buffer += znak(ch)
 
             # Update display if input was processed while finished
             self._handle_finished_input_update(ch != -1)
             return
 
         # Handle help toggle keys
-        if ch == ord("h") or ch == ord("H") or ch == ord("?"):
+        if ch == kod_znaku("h") or ch == kod_znaku("H") or ch == kod_znaku("?"):
             self.show_help = not self.show_help
             return
 
@@ -953,62 +953,62 @@ class LiveStatsCollector(Collector):
             return
 
         # Handle regular commands
-        if ch == ord("q") or ch == ord("Q"):
+        if ch == kod_znaku("q") or ch == kod_znaku("Q"):
             self.running = False
 
-        elif ch == ord("s"):
+        elif ch == kod_znaku("s"):
             self._cycle_sort(reverse=False)
 
-        elif ch == ord("S"):
+        elif ch == kod_znaku("S"):
             self._cycle_sort(reverse=True)
 
-        elif ch == ord("p") or ch == ord("P"):
+        elif ch == kod_znaku("p") or ch == kod_znaku("P"):
             self.paused = not self.paused
 
-        elif ch == ord("r") or ch == ord("R"):
+        elif ch == kod_znaku("r") or ch == kod_znaku("R"):
             # Don't allow reset when profiling is finished
             if not self.finished:
                 self.reset_stats()
 
-        elif ch == ord("+") or ch == ord("="):
+        elif ch == kod_znaku("+") or ch == kod_znaku("="):
             # Decrease update interval (faster refresh)
-            self.display_update_interval_sec = max(
+            self.display_update_interval_sec = maksimum(
                 0.05, self.display_update_interval_sec - 0.05
             )  # Min 20Hz
 
-        elif ch == ord("-") or ch == ord("_"):
+        elif ch == kod_znaku("-") or ch == kod_znaku("_"):
             # Increase update interval (slower refresh)
-            self.display_update_interval_sec = min(
+            self.display_update_interval_sec = minimum(
                 1.0, self.display_update_interval_sec + 0.05
             )  # Max 1Hz
 
-        elif ch == ord("c") or ch == ord("C"):
+        elif ch == kod_znaku("c") or ch == kod_znaku("C"):
             if self.filter_pattern:
                 self.filter_pattern = None
 
-        elif ch == ord("/"):
+        elif ch == kod_znaku("/"):
             self.filter_input_mode = True
             self.filter_input_buffer = self.filter_pattern or ""
 
-        elif ch == ord("t") or ch == ord("T"):
+        elif ch == kod_znaku("t") or ch == kod_znaku("T"):
             # Toggle between ALL and PER_THREAD modes
             if self.view_mode == "ALL":
-                if len(self.thread_ids) > 0:
+                if długość(self.thread_ids) > 0:
                     self.view_mode = "PER_THREAD"
                     self.current_thread_index = 0
             else:
                 self.view_mode = "ALL"
 
-        elif ch == ord("x") or ch == ord("X"):
+        elif ch == kod_znaku("x") or ch == kod_znaku("X"):
             # Toggle trend colors on/off
             if self._trend_tracker is not None:
                 self._trend_tracker.toggle()
 
-        elif ch == ord("j") or ch == ord("J"):
+        elif ch == kod_znaku("j") or ch == kod_znaku("J"):
             # Move selection down in opcode mode (with scrolling)
             self._move_selection_down()
 
-        elif ch == ord("k") or ch == ord("K"):
+        elif ch == kod_znaku("k") or ch == kod_znaku("K"):
             # Move selection up in opcode mode (with scrolling)
             self._move_selection_up()
 
@@ -1067,10 +1067,10 @@ class LiveStatsCollector(Collector):
         self._saved_stderr = sys.stderr
         # Open devnull and ensure it's cleaned up even if an exception occurs
         try:
-            self._devnull = open(os.devnull, "w")
+            self._devnull = otwórz(os.devnull, "w")
             sys.stdout = self._devnull
             sys.stderr = self._devnull
-        except Exception:
+        except Wyjątek:
             # If redirection fails, restore original streams
             sys.stdout = self._saved_stdout
             sys.stderr = self._saved_stderr
@@ -1094,18 +1094,18 @@ class LiveStatsCollector(Collector):
         finally:
             # Always close devnull, even if stdout/stderr restoration fails
             if self._devnull is not None:
-                with contextlib.suppress(Exception):
+                with contextlib.suppress(Wyjątek):
                     self._devnull.close()
                 self._devnull = None
 
         if self.display is not None and self.stdscr is not None:
-            with contextlib.suppress(Exception):
+            with contextlib.suppress(Wyjątek):
                 curses.curs_set(1)  # Show cursor
                 self.display.set_nodelay(False)
 
     def export(self, filename):
         """Export is not supported in live mode."""
-        raise NotImplementedError(
+        raise BłądNiezaimplementowania(
             "Export to file is not supported in live mode. "
             "Use the live TUI to view statistics in real-time."
         )

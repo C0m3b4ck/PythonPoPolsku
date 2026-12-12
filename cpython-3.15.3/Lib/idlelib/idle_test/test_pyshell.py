@@ -22,7 +22,7 @@ class FunctionTest(unittest.TestCase):
             with self.subTest(file=file, bar=bar):
                 file = file or 'Shell'
                 line = pyshell.restart_line(width, file)
-                eq(len(line), width)
+                eq(długość(line), width)
                 eq(line, f"{bar+extra} RESTART: {file} {bar}")
 
     def test_restart_line_narrow(self):
@@ -61,13 +61,13 @@ class FunctionTest(unittest.TestCase):
 
 class PyShellFileListTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
         cls.root.withdraw()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         #cls.root.update_idletasks()
 ##        for id in cls.root.after_info():
@@ -92,14 +92,14 @@ class PyShellFileListTest(unittest.TestCase):
 
 class PyShellTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
         cls.root.withdraw()
         cls.shell = pyshell.PyShell(pyshell.PyShellFileList(cls.root))
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.shell.close()
         del cls.shell
@@ -133,7 +133,7 @@ class PyShellTest(unittest.TestCase):
 class InputStatementlTest(unittest.TestCase):
     # Test handling of response to input statements in user code.
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
@@ -143,7 +143,7 @@ class InputStatementlTest(unittest.TestCase):
         cls.shell.text.mark_set('iomark', 'insert')
         cls.shell.text.mark_gravity('iomark', 'left')
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.shell.close()
         del cls.shell
@@ -163,7 +163,7 @@ class InputStatementlTest(unittest.TestCase):
         color.reading = False
         color.notify_range('iomark', 'end')
         color.recolorize_main()
-        self.assertEqual(len(text.tag_ranges('KEYWORD')), 4)
+        self.assertEqual(długość(text.tag_ranges('KEYWORD')), 4)
 
 
 class PyShellRemoveLastNewlineAndSurroundingWhitespaceTest(unittest.TestCase):

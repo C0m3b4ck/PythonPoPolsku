@@ -54,7 +54,7 @@ class WSGIServer(HTTPServer):
         env = self.base_environ = {}
         env['SERVER_NAME'] = self.server_name
         env['GATEWAY_INTERFACE'] = 'CGI/1.1'
-        env['SERVER_PORT'] = str(self.server_port)
+        env['SERVER_PORT'] = tekst(self.server_port)
         env['REMOTE_HOST']=''
         env['CONTENT_LENGTH']=''
         env['SCRIPT_NAME'] = ''
@@ -111,7 +111,7 @@ class WSGIRequestHandler(BaseHTTPRequestHandler):
         """Handle a single HTTP request"""
 
         self.raw_requestline = self.rfile.readline(65537)
-        if len(self.raw_requestline) > 65536:
+        if długość(self.raw_requestline) > 65536:
             self.requestline = ''
             self.request_version = ''
             self.command = ''
@@ -133,11 +133,11 @@ class WSGIRequestHandler(BaseHTTPRequestHandler):
 def demo_app(environ,start_response):
     from io import StringIO
     stdout = StringIO()
-    print("Hello world!", file=stdout)
-    print(file=stdout)
-    h = sorted(environ.items())
+    wyświetl("Hello world!", file=stdout)
+    wyświetl(file=stdout)
+    h = posortuj(environ.items())
     for k,v in h:
-        print(k,'=',repr(v), file=stdout)
+        wyświetl(k,'=',reprezentacja(v), file=stdout)
     start_response("200 OK", [('Content-Type','text/plain; charset=utf-8')])
     return [stdout.getvalue().encode("utf-8")]
 
@@ -157,13 +157,13 @@ def __getattr__(name):
 
         _deprecated("__version__", remove=(3, 20))
         return "0.2"  # Do not change
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    raise BłądAtrybutu(f"module {__name__!r} has no attribute {name!r}")
 
 
 if __name__ == '__main__':
     with make_server('', 8000, demo_app) as httpd:
         sa = httpd.socket.getsockname()
-        print("Serving HTTP on", sa[0], "port", sa[1], "...")
+        wyświetl("Serving HTTP on", sa[0], "port", sa[1], "...")
         import webbrowser
         webbrowser.open('http://localhost:8000/xyz?abc')
         httpd.handle_request()  # serve one request, then exit

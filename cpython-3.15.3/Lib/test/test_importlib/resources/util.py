@@ -17,37 +17,37 @@ from . import zip as zip_
 
 class Reader(ResourceReader):
     def __init__(self, **kwargs):
-        vars(self).update(kwargs)
+        zmienne(self).update(kwargs)
 
     def get_resource_reader(self, package):
         return self
 
     def open_resource(self, path):
         self._path = path
-        if isinstance(self.file, Exception):
+        if jest_instancją(self.file, Wyjątek):
             raise self.file
         return self.file
 
     def resource_path(self, path_):
         self._path = path_
-        if isinstance(self.path, Exception):
+        if jest_instancją(self.path, Wyjątek):
             raise self.path
         return self.path
 
     def is_resource(self, path_):
         self._path = path_
-        if isinstance(self.path, Exception):
+        if jest_instancją(self.path, Wyjątek):
             raise self.path
 
         def part(entry):
             return entry.split('/')
 
-        return any(
-            len(parts) == 1 and parts[0] == path_ for parts in map(part, self._contents)
+        return którakolwiek(
+            długość(parts) == 1 and parts[0] == path_ for parts in przekształć(part, self._contents)
         )
 
     def contents(self):
-        if isinstance(self.path, Exception):
+        if jest_instancją(self.path, Wyjątek):
             raise self.path
         yield from self._contents
 
@@ -120,7 +120,7 @@ class CommonTestsBase(metaclass=abc.ABCMeta):
         can return a viable data stream.
         """
         bytes_data = io.BytesIO(b'Hello, world!')
-        package = create_package(file=bytes_data, path=FileNotFoundError())
+        package = create_package(file=bytes_data, path=NieZnalezionoPliku())
         self.execute(package, 'utf-8.file')
         assert package.__loader__._path == 'utf-8.file'
 
@@ -136,20 +136,20 @@ class CommonTestsBase(metaclass=abc.ABCMeta):
         assert package.__loader__._path == 'utf-8.file'
 
     def test_useless_loader(self):
-        package = create_package(file=FileNotFoundError(), path=FileNotFoundError())
-        with self.assertRaises(FileNotFoundError):
+        package = create_package(file=NieZnalezionoPliku(), path=NieZnalezionoPliku())
+        with self.assertRaises(NieZnalezionoPliku):
             self.execute(package, 'utf-8.file')
 
 
-fixtures = dict(
+fixtures = słownik(
     data01={
         '__init__.py': '',
-        'binary.file': bytes(range(4)),
+        'binary.file': bajty(zakres(4)),
         'utf-16.file': '\ufeffHello, UTF-16 world!\n'.encode('utf-16-le'),
         'utf-8.file': 'Hello, UTF-8 world!\n'.encode('utf-8'),
         'subdirectory': {
             '__init__.py': '',
-            'binary.file': bytes(range(4, 8)),
+            'binary.file': bajty(zakres(4, 8)),
         },
     },
     data02={
@@ -159,11 +159,11 @@ fixtures = dict(
         'subdirectory': {'subsubdir': {'resource.txt': 'a resource'}},
     },
     namespacedata01={
-        'binary.file': bytes(range(4)),
+        'binary.file': bajty(zakres(4)),
         'utf-16.file': '\ufeffHello, UTF-16 world!\n'.encode('utf-16-le'),
         'utf-8.file': 'Hello, UTF-8 world!\n'.encode('utf-8'),
         'subdirectory': {
-            'binary.file': bytes(range(12, 16)),
+            'binary.file': bajty(zakres(12, 16)),
         },
     },
 )
@@ -189,7 +189,7 @@ class ZipSetup(ModuleSetup):
         temp_dir = self.fixtures.enter_context(os_helper.temp_dir())
         modules = pathlib.Path(temp_dir) / 'zipped modules.zip'
         self.fixtures.enter_context(
-            import_helper.DirsOnSysPath(str(zip_.make_zip_file(spec, modules)))
+            import_helper.DirsOnSysPath(tekst(zip_.make_zip_file(spec, modules)))
         )
 
 
@@ -273,34 +273,34 @@ class MemorySetup(ModuleSetup):
 
         def iterdir(self):
             directory = self._resolve()
-            if not isinstance(directory, dict):
+            if not jest_instancją(directory, słownik):
                 # Filesystem openers raise OSError, and that exception is mirrored here.
-                raise OSError(f"{self._fullname} is not a directory")
+                raise BłądSystemuOperacyjnego(f"{self._fullname} is not a directory")
             for path in directory:
                 yield MemorySetup.MemoryTraversable(
                     self._module, f"{self._fullname}/{path}"
                 )
 
-        def is_dir(self) -> bool:
-            return isinstance(self._resolve(), dict)
+        def is_dir(self) -> logiczna:
+            return jest_instancją(self._resolve(), słownik)
 
-        def is_file(self) -> bool:
+        def is_file(self) -> logiczna:
             return not self.is_dir()
 
         def open(self, mode='r', encoding=None, errors=None, *_, **__):
             contents = self._resolve()
-            if isinstance(contents, dict):
+            if jest_instancją(contents, słownik):
                 # Filesystem openers raise OSError when attempting to open a directory,
                 # and that exception is mirrored here.
-                raise OSError(f"{self._fullname} is a directory")
-            if isinstance(contents, str):
+                raise BłądSystemuOperacyjnego(f"{self._fullname} is a directory")
+            if jest_instancją(contents, tekst):
                 contents = contents.encode("utf-8")
             result = io.BytesIO(contents)
             if "b" in mode:
                 return result
             return io.TextIOWrapper(result, encoding=encoding, errors=errors)
 
-        @property
+        @właściwość
         def name(self):
             return pathlib.PurePosixPath(self._fullname).name
 

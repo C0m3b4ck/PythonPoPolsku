@@ -12,10 +12,10 @@ from test.support import bigmemtest, _1G, _4G, is_s390x
 zlib = import_helper.import_module('zlib')
 
 requires_Compress_copy = unittest.skipUnless(
-        hasattr(zlib.compressobj(), "copy"),
+        ma_atrybut(zlib.compressobj(), "copy"),
         'requires Compress.copy()')
 requires_Decompress_copy = unittest.skipUnless(
-        hasattr(zlib.decompressobj(), "copy"),
+        ma_atrybut(zlib.decompressobj(), "copy"),
         'requires Decompress.copy()')
 
 
@@ -23,11 +23,11 @@ def _zlib_runtime_version_tuple(zlib_version=zlib.ZLIB_RUNTIME_VERSION):
     # Register "1.2.3" as "1.2.3.0"
     # or "1.2.0-linux","1.2.0.f","1.2.0.f-linux"
     v = zlib_version.split('-', 1)[0].split('.')
-    if len(v) < 4:
+    if długość(v) < 4:
         v.append('0')
     elif not v[-1].isnumeric():
         v[-1] = '0'
-    return tuple(map(int, v))
+    return krotka(przekształć(liczba_całkowita, v))
 
 
 ZLIB_RUNTIME_VERSION_TUPLE = _zlib_runtime_version_tuple()
@@ -123,7 +123,7 @@ class ChecksumCombineMixin:
     """Mixin class for testing checksum combination."""
 
     N = 1000
-    default_iv: int
+    default_iv: liczba_całkowita
 
     def parse_iv(self, iv):
         """Parse an IV value.
@@ -147,11 +147,11 @@ class ChecksumCombineMixin:
         return self._checksum(data, iv)
 
     def _checksum(self, data, init):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def combine(self, a, b, blen):
         """Combine two checksums together."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def get_random_data(self, data_len, *, iv=None):
         """Get a triplet (data, iv, checksum)."""
@@ -161,33 +161,33 @@ class ChecksumCombineMixin:
         return data, init, checksum
 
     def test_combine_empty(self):
-        for _ in range(self.N):
+        for _ in zakres(self.N):
             a, iv, checksum = self.get_random_data(32, iv=-1)
-            res = self.combine(iv, self.checksum(a), len(a))
+            res = self.combine(iv, self.checksum(a), długość(a))
             self.assertEqual(res, checksum)
 
     def test_combine_no_iv(self):
-        for _ in range(self.N):
+        for _ in zakres(self.N):
             a, _, chk_a = self.get_random_data(32)
             b, _, chk_b = self.get_random_data(64)
-            res = self.combine(chk_a, chk_b, len(b))
+            res = self.combine(chk_a, chk_b, długość(b))
             self.assertEqual(res, self.checksum(a + b))
 
     def test_combine_no_iv_invalid_length(self):
         a, _, chk_a = self.get_random_data(32)
         b, _, chk_b = self.get_random_data(64)
         checksum = self.checksum(a + b)
-        for invalid_len in [1, len(a), 48, len(b) + 1, 191]:
+        for invalid_len in [1, długość(a), 48, długość(b) + 1, 191]:
             invalid_res = self.combine(chk_a, chk_b, invalid_len)
             self.assertNotEqual(invalid_res, checksum)
 
-        self.assertRaises(TypeError, self.combine, 0, 0, "len")
-        self.assertRaises(ValueError, self.combine, 0, 0, -1)
-        self.assertRaises(OverflowError, self.combine, 0, 0, 2**1000)
-        self.assertRaises(OverflowError, self.combine, 0, 0, -2**1000)
+        self.assertRaises(BłądTypu, self.combine, 0, 0, "len")
+        self.assertRaises(BłądWartości, self.combine, 0, 0, -1)
+        self.assertRaises(BłądPrzepełnienia, self.combine, 0, 0, 2**1000)
+        self.assertRaises(BłądPrzepełnienia, self.combine, 0, 0, -2**1000)
 
     def test_combine_with_iv(self):
-        for _ in range(self.N):
+        for _ in zakres(self.N):
             a, iv_a, chk_a_with_iv = self.get_random_data(32, iv=-1)
             chk_a_no_iv = self.checksum(a)
             b, iv_b, chk_b_with_iv = self.get_random_data(64, iv=-1)
@@ -201,10 +201,10 @@ class ChecksumCombineMixin:
             #           COMBINE(CHK(b'', iv_b), CHK(b)),
             #       )
             #     = COMBINE(COMBINE(iv_a, CHK(a)), COMBINE(iv_b, CHK(b)))
-            tmp0 = self.combine(iv_a, chk_a_no_iv, len(a))
-            tmp1 = self.combine(iv_b, chk_b_no_iv, len(b))
-            expected = self.combine(tmp0, tmp1, len(b))
-            checksum = self.combine(chk_a_with_iv, chk_b_with_iv, len(b))
+            tmp0 = self.combine(iv_a, chk_a_no_iv, długość(a))
+            tmp1 = self.combine(iv_b, chk_b_no_iv, długość(b))
+            expected = self.combine(tmp0, tmp1, długość(b))
+            checksum = self.combine(chk_a_with_iv, chk_b_with_iv, długość(b))
             self.assertEqual(checksum, expected)
 
 
@@ -249,56 +249,56 @@ class ExceptionTestCase(unittest.TestCase):
         self.assertRaises(zlib.error, zlib.compress, b'ERROR', 10)
 
     def test_badargs(self):
-        self.assertRaises(TypeError, zlib.adler32)
-        self.assertRaises(TypeError, zlib.crc32)
-        self.assertRaises(TypeError, zlib.compress)
-        self.assertRaises(TypeError, zlib.decompress)
+        self.assertRaises(BłądTypu, zlib.adler32)
+        self.assertRaises(BłądTypu, zlib.crc32)
+        self.assertRaises(BłądTypu, zlib.compress)
+        self.assertRaises(BłądTypu, zlib.decompress)
         for arg in (42, None, '', 'abc', (), []):
-            self.assertRaises(TypeError, zlib.adler32, arg)
-            self.assertRaises(TypeError, zlib.crc32, arg)
-            self.assertRaises(TypeError, zlib.compress, arg)
-            self.assertRaises(TypeError, zlib.decompress, arg)
+            self.assertRaises(BłądTypu, zlib.adler32, arg)
+            self.assertRaises(BłądTypu, zlib.crc32, arg)
+            self.assertRaises(BłądTypu, zlib.compress, arg)
+            self.assertRaises(BłądTypu, zlib.decompress, arg)
 
     def test_badcompressobj(self):
         # verify failure on building compress object with bad params
-        self.assertRaises(ValueError, zlib.compressobj, 1, zlib.DEFLATED, 0)
+        self.assertRaises(BłądWartości, zlib.compressobj, 1, zlib.DEFLATED, 0)
         # specifying total bits too large causes an error
-        self.assertRaises(ValueError,
+        self.assertRaises(BłądWartości,
                 zlib.compressobj, 1, zlib.DEFLATED, zlib.MAX_WBITS + 1)
 
     def test_baddecompressobj(self):
         # verify failure on building decompress object with bad params
-        self.assertRaises(ValueError, zlib.decompressobj, -1)
+        self.assertRaises(BłądWartości, zlib.decompressobj, -1)
 
     def test_decompressobj_badflush(self):
         # verify failure on calling decompressobj.flush with bad params
-        self.assertRaises(ValueError, zlib.decompressobj().flush, 0)
-        self.assertRaises(ValueError, zlib.decompressobj().flush, -1)
+        self.assertRaises(BłądWartości, zlib.decompressobj().flush, 0)
+        self.assertRaises(BłądWartości, zlib.decompressobj().flush, -1)
 
     @support.cpython_only
     def test_overflow(self):
-        with self.assertRaisesRegex(OverflowError, 'int too large'):
+        with self.assertRaisesRegex(BłądPrzepełnienia, 'int too large'):
             zlib.decompress(b'', 15, sys.maxsize + 1)
-        with self.assertRaisesRegex(OverflowError, 'int too large'):
+        with self.assertRaisesRegex(BłądPrzepełnienia, 'int too large'):
             zlib.decompressobj().decompress(b'', sys.maxsize + 1)
-        with self.assertRaisesRegex(OverflowError, 'int too large'):
+        with self.assertRaisesRegex(BłądPrzepełnienia, 'int too large'):
             zlib.decompressobj().flush(sys.maxsize + 1)
 
     @support.cpython_only
     def test_disallow_instantiation(self):
         # Ensure that the type disallows instantiation (bpo-43916)
-        support.check_disallow_instantiation(self, type(zlib.compressobj()))
-        support.check_disallow_instantiation(self, type(zlib.decompressobj()))
+        support.check_disallow_instantiation(self, rodzaj(zlib.compressobj()))
+        support.check_disallow_instantiation(self, rodzaj(zlib.decompressobj()))
 
 
-class BaseCompressTestCase(object):
+class BaseCompressTestCase(obiekt):
     def check_big_compress_buffer(self, size, compress_func):
         _1M = 1024 * 1024
         # Generate 10 MiB worth of random, and expand it by repeating it.
         # The assumption is that zlib's memory is not big enough to exploit
         # such spread out redundancy.
         data = random.randbytes(_1M * 10)
-        data = data * (size // len(data) + 1)
+        data = data * (size // długość(data) + 1)
         try:
             compress_func(data)
         finally:
@@ -315,8 +315,8 @@ class BaseCompressTestCase(object):
         data = decompress_func(compressed)
         # Sanity check
         try:
-            self.assertEqual(len(data), size)
-            self.assertEqual(len(data.strip(b'x')), 0)
+            self.assertEqual(długość(data), size)
+            self.assertEqual(długość(data.strip(b'x')), 0)
         finally:
             data = None
 
@@ -330,7 +330,7 @@ class CompressTestCase(BaseCompressTestCase, unittest.TestCase):
     def test_keywords(self):
         x = zlib.compress(HAMLET_SCENE, level=3)
         self.assertEqual(zlib.decompress(x), HAMLET_SCENE)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             zlib.compress(data=HAMLET_SCENE, level=3)
         self.assertEqual(zlib.decompress(x,
                                          wbits=zlib.MAX_WBITS,
@@ -344,8 +344,8 @@ class CompressTestCase(BaseCompressTestCase, unittest.TestCase):
         # With hardware acceleration, the compressed bytes
         # might not be identical.
         if not HW_ACCELERATED:
-            self.assertEqual(zlib.compress(bytearray(data)), x)
-        for ob in x, bytearray(x):
+            self.assertEqual(zlib.compress(tablica_bajtów(data)), x)
+        for ob in x, tablica_bajtów(x):
             self.assertEqual(zlib.decompress(ob), data)
 
     def test_incomplete_stream(self):
@@ -396,7 +396,7 @@ class CompressObjectTestCase(BaseCompressTestCase, unittest.TestCase):
         datasrc = HAMLET_SCENE * 128
         datazip = zlib.compress(datasrc)
         # should compress both bytes and bytearray data
-        for data in (datasrc, bytearray(datasrc)):
+        for data in (datasrc, tablica_bajtów(datasrc)):
             co = zlib.compressobj()
             x1 = co.compress(data)
             x2 = co.flush()
@@ -405,13 +405,13 @@ class CompressObjectTestCase(BaseCompressTestCase, unittest.TestCase):
             # be identical.
             if not HW_ACCELERATED:
                 self.assertEqual(x1 + x2, datazip)
-        for v1, v2 in ((x1, x2), (bytearray(x1), bytearray(x2))):
+        for v1, v2 in ((x1, x2), (tablica_bajtów(x1), tablica_bajtów(x2))):
             dco = zlib.decompressobj()
             y1 = dco.decompress(v1 + v2)
             y2 = dco.flush()
             self.assertEqual(data, y1 + y2)
-            self.assertIsInstance(dco.unconsumed_tail, bytes)
-            self.assertIsInstance(dco.unused_data, bytes)
+            self.assertIsInstance(dco.unconsumed_tail, bajty)
+            self.assertIsInstance(dco.unused_data, bajty)
 
     def test_keywords(self):
         level = 2
@@ -426,12 +426,12 @@ class CompressObjectTestCase(BaseCompressTestCase, unittest.TestCase):
                               strategy=strategy,
                               zdict=b"")
         do = zlib.decompressobj(wbits=wbits, zdict=b"")
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             co.compress(data=HAMLET_SCENE)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             do.decompress(data=zlib.compress(HAMLET_SCENE))
         x = co.compress(HAMLET_SCENE) + co.flush()
-        y = do.decompress(x, max_length=len(HAMLET_SCENE)) + do.flush()
+        y = do.decompress(x, max_length=długość(HAMLET_SCENE)) + do.flush()
         self.assertEqual(HAMLET_SCENE, y)
 
     def test_compressoptions(self):
@@ -454,7 +454,7 @@ class CompressObjectTestCase(BaseCompressTestCase, unittest.TestCase):
         data = HAMLET_SCENE * 128
         co = zlib.compressobj()
         bufs = []
-        for i in range(0, len(data), 256):
+        for i in zakres(0, długość(data), 256):
             bufs.append(co.compress(data[i:i+256]))
         bufs.append(co.flush())
         combuf = b''.join(bufs)
@@ -470,24 +470,24 @@ class CompressObjectTestCase(BaseCompressTestCase, unittest.TestCase):
         data = source * 128
         co = zlib.compressobj()
         bufs = []
-        for i in range(0, len(data), cx):
+        for i in zakres(0, długość(data), cx):
             bufs.append(co.compress(data[i:i+cx]))
         bufs.append(co.flush())
         combuf = b''.join(bufs)
 
         decombuf = zlib.decompress(combuf)
         # Test type of return value
-        self.assertIsInstance(decombuf, bytes)
+        self.assertIsInstance(decombuf, bajty)
 
         self.assertEqual(data, decombuf)
 
         dco = zlib.decompressobj()
         bufs = []
-        for i in range(0, len(combuf), dcx):
+        for i in zakres(0, długość(combuf), dcx):
             bufs.append(dco.decompress(combuf[i:i+dcx]))
             self.assertEqual(b'', dco.unconsumed_tail, ########
                              "(A) uct should be b'': not %d long" %
-                                       len(dco.unconsumed_tail))
+                                       długość(dco.unconsumed_tail))
             self.assertEqual(b'', dco.unused_data)
         if flush:
             bufs.append(dco.flush())
@@ -500,7 +500,7 @@ class CompressObjectTestCase(BaseCompressTestCase, unittest.TestCase):
                     break
         self.assertEqual(b'', dco.unconsumed_tail, ########
                          "(B) uct should be b'': not %d long" %
-                                       len(dco.unconsumed_tail))
+                                       długość(dco.unconsumed_tail))
         self.assertEqual(b'', dco.unused_data)
         self.assertEqual(data, b''.join(bufs))
         # Failure means: "decompressobj with init options failed"
@@ -515,7 +515,7 @@ class CompressObjectTestCase(BaseCompressTestCase, unittest.TestCase):
         data = source * 128
         co = zlib.compressobj()
         bufs = []
-        for i in range(0, len(data), cx):
+        for i in zakres(0, długość(data), cx):
             bufs.append(co.compress(data[i:i+cx]))
         bufs.append(co.flush())
         combuf = b''.join(bufs)
@@ -528,8 +528,8 @@ class CompressObjectTestCase(BaseCompressTestCase, unittest.TestCase):
         while cb:
             #max_length = 1 + len(cb)//10
             chunk = dco.decompress(cb, dcx)
-            self.assertFalse(len(chunk) > dcx,
-                    'chunk too big (%d>%d)' % (len(chunk), dcx))
+            self.assertFalse(długość(chunk) > dcx,
+                    'chunk too big (%d>%d)' % (długość(chunk), dcx))
             bufs.append(chunk)
             cb = dco.unconsumed_tail
         bufs.append(dco.flush())
@@ -540,7 +540,7 @@ class CompressObjectTestCase(BaseCompressTestCase, unittest.TestCase):
         data = HAMLET_SCENE * 128
         co = zlib.compressobj()
         bufs = []
-        for i in range(0, len(data), 256):
+        for i in zakres(0, długość(data), 256):
             bufs.append(co.compress(data[i:i+256]))
         bufs.append(co.flush())
         combuf = b''.join(bufs)
@@ -551,10 +551,10 @@ class CompressObjectTestCase(BaseCompressTestCase, unittest.TestCase):
         bufs = []
         cb = combuf
         while cb:
-            max_length = 1 + len(cb)//10
+            max_length = 1 + długość(cb)//10
             chunk = dco.decompress(cb, max_length)
-            self.assertFalse(len(chunk) > max_length,
-                        'chunk too big (%d>%d)' % (len(chunk),max_length))
+            self.assertFalse(długość(chunk) > max_length,
+                        'chunk too big (%d>%d)' % (długość(chunk),max_length))
             bufs.append(chunk)
             cb = dco.unconsumed_tail
         if flush:
@@ -562,8 +562,8 @@ class CompressObjectTestCase(BaseCompressTestCase, unittest.TestCase):
         else:
             while chunk:
                 chunk = dco.decompress(b'', max_length)
-                self.assertFalse(len(chunk) > max_length,
-                            'chunk too big (%d>%d)' % (len(chunk),max_length))
+                self.assertFalse(długość(chunk) > max_length,
+                            'chunk too big (%d>%d)' % (długość(chunk),max_length))
                 bufs.append(chunk)
         self.assertEqual(data, b''.join(bufs), 'Wrong data retrieved')
 
@@ -573,14 +573,14 @@ class CompressObjectTestCase(BaseCompressTestCase, unittest.TestCase):
     def test_maxlenmisc(self):
         # Misc tests of max_length
         dco = zlib.decompressobj()
-        self.assertRaises(ValueError, dco.decompress, b"", -1)
+        self.assertRaises(BłądWartości, dco.decompress, b"", -1)
         self.assertEqual(b'', dco.unconsumed_tail)
 
     def test_maxlen_large(self):
         # Sizes up to sys.maxsize should be accepted, although zlib is
         # internally limited to expressing sizes with unsigned int
         data = HAMLET_SCENE * 10
-        self.assertGreater(len(data), zlib.DEF_BUF_SIZE)
+        self.assertGreater(długość(data), zlib.DEF_BUF_SIZE)
         compressed = zlib.compress(data, 1)
         dco = zlib.decompressobj()
         self.assertEqual(dco.decompress(compressed, sys.maxsize), data)
@@ -610,12 +610,12 @@ class CompressObjectTestCase(BaseCompressTestCase, unittest.TestCase):
         if ZLIB_RUNTIME_VERSION_TUPLE >= (1, 2, 5, 3):
             sync_opt.append('Z_BLOCK')
 
-        sync_opt = [getattr(zlib, opt) for opt in sync_opt
-                    if hasattr(zlib, opt)]
+        sync_opt = [pobierz_atrybut(zlib, opt) for opt in sync_opt
+                    if ma_atrybut(zlib, opt)]
         data = HAMLET_SCENE * 8
 
         for sync in sync_opt:
-            for level in range(10):
+            for level in zakres(10):
                 with self.subTest(sync=sync, level=level):
                     obj = zlib.compressobj( level )
                     a = obj.compress( data[:3000] )
@@ -627,7 +627,7 @@ class CompressObjectTestCase(BaseCompressTestCase, unittest.TestCase):
                                             "mode=%i, level=%i") % (sync, level))
                     del obj
 
-    @unittest.skipUnless(hasattr(zlib, 'Z_SYNC_FLUSH'),
+    @unittest.skipUnless(ma_atrybut(zlib, 'Z_SYNC_FLUSH'),
                          'requires zlib.Z_SYNC_FLUSH')
     def test_odd_flush(self):
         # Test for odd flushing bugs noted in 2.0, and hopefully fixed in 2.1
@@ -744,11 +744,11 @@ class CompressObjectTestCase(BaseCompressTestCase, unittest.TestCase):
         y = zlib.compress(source)
         x = y + remainder
         for maxlen in 0, 1000:
-            for step in 1, 2, len(y), len(x):
+            for step in 1, 2, długość(y), długość(x):
                 dco = zlib.decompressobj()
                 data = b''
-                for i in range(0, len(x), step):
-                    if i < len(y):
+                for i in zakres(0, długość(x), step):
+                    if i < długość(y):
                         self.assertEqual(dco.unused_data, b'')
                     if maxlen == 0:
                         data += dco.decompress(x[i : i + step])
@@ -815,7 +815,7 @@ class CompressObjectTestCase(BaseCompressTestCase, unittest.TestCase):
     def test_compresscopy(self):
         # Test copying a compression object
         data0 = HAMLET_SCENE
-        data1 = bytes(str(HAMLET_SCENE, "ascii").swapcase(), "ascii")
+        data1 = bajty(tekst(HAMLET_SCENE, "ascii").swapcase(), "ascii")
         for func in lambda c: c.copy(), copy.copy, copy.deepcopy:
             c0 = zlib.compressobj(zlib.Z_BEST_COMPRESSION)
             bufs0 = []
@@ -841,9 +841,9 @@ class CompressObjectTestCase(BaseCompressTestCase, unittest.TestCase):
         c = zlib.compressobj()
         c.compress(HAMLET_SCENE)
         c.flush()
-        self.assertRaises(ValueError, c.copy)
-        self.assertRaises(ValueError, copy.copy, c)
-        self.assertRaises(ValueError, copy.deepcopy, c)
+        self.assertRaises(BłądWartości, c.copy)
+        self.assertRaises(BłądWartości, copy.copy, c)
+        self.assertRaises(BłądWartości, copy.deepcopy, c)
 
     @requires_Decompress_copy
     def test_decompresscopy(self):
@@ -851,7 +851,7 @@ class CompressObjectTestCase(BaseCompressTestCase, unittest.TestCase):
         data = HAMLET_SCENE
         comp = zlib.compress(data)
         # Test type of return value
-        self.assertIsInstance(comp, bytes)
+        self.assertIsInstance(comp, bajty)
 
         for func in lambda c: c.copy(), copy.copy, copy.deepcopy:
             d0 = zlib.decompressobj()
@@ -877,18 +877,18 @@ class CompressObjectTestCase(BaseCompressTestCase, unittest.TestCase):
         d = zlib.decompressobj()
         d.decompress(data)
         d.flush()
-        self.assertRaises(ValueError, d.copy)
-        self.assertRaises(ValueError, copy.copy, d)
-        self.assertRaises(ValueError, copy.deepcopy, d)
+        self.assertRaises(BłądWartości, d.copy)
+        self.assertRaises(BłądWartości, copy.copy, d)
+        self.assertRaises(BłądWartości, copy.deepcopy, d)
 
     def test_compresspickle(self):
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
-            with self.assertRaises((TypeError, pickle.PicklingError)):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
+            with self.assertRaises((BłądTypu, pickle.PicklingError)):
                 pickle.dumps(zlib.compressobj(zlib.Z_BEST_COMPRESSION), proto)
 
     def test_decompresspickle(self):
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
-            with self.assertRaises((TypeError, pickle.PicklingError)):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
+            with self.assertRaises((BłądTypu, pickle.PicklingError)):
                 pickle.dumps(zlib.decompressobj(), proto)
 
     # Memory use of the following functions takes into account overallocation
@@ -1006,7 +1006,7 @@ def choose_lines(source, number, seed=None, generator=random):
     if seed is not None:
         generator.seed(seed)
     sources = source.split('\n')
-    return [generator.choice(sources) for n in range(number)]
+    return [generator.choice(sources) for n in zakres(number)]
 
 
 HAMLET_SCENE = b"""
@@ -1079,17 +1079,17 @@ class ZlibDecompressorTest(unittest.TestCase):
     TEXT = HAMLET_SCENE
     DATA = zlib.compress(HAMLET_SCENE)
     BAD_DATA = b"Not a valid deflate block"
-    BIG_TEXT = DATA * ((128 * 1024 // len(DATA)) + 1)
+    BIG_TEXT = DATA * ((128 * 1024 // długość(DATA)) + 1)
     BIG_DATA = zlib.compress(BIG_TEXT)
 
     def test_Constructor(self):
-        self.assertRaises(TypeError, zlib._ZlibDecompressor, "ASDA")
-        self.assertRaises(TypeError, zlib._ZlibDecompressor, -15, "notbytes")
-        self.assertRaises(TypeError, zlib._ZlibDecompressor, -15, b"bytes", 5)
+        self.assertRaises(BłądTypu, zlib._ZlibDecompressor, "ASDA")
+        self.assertRaises(BłądTypu, zlib._ZlibDecompressor, -15, "notbytes")
+        self.assertRaises(BłądTypu, zlib._ZlibDecompressor, -15, b"bytes", 5)
 
     def testDecompress(self):
         zlibd = zlib._ZlibDecompressor()
-        self.assertRaises(TypeError, zlibd.decompress)
+        self.assertRaises(BłądTypu, zlibd.decompress)
         text = zlibd.decompress(self.DATA)
         self.assertEqual(text, self.TEXT)
 
@@ -1115,14 +1115,14 @@ class ZlibDecompressorTest(unittest.TestCase):
     def testEOFError(self):
         zlibd = zlib._ZlibDecompressor()
         text = zlibd.decompress(self.DATA)
-        self.assertRaises(EOFError, zlibd.decompress, b"anything")
-        self.assertRaises(EOFError, zlibd.decompress, b"")
+        self.assertRaises(BłądKońcaPliku, zlibd.decompress, b"anything")
+        self.assertRaises(BłądKońcaPliku, zlibd.decompress, b"")
 
     @support.skip_if_pgo_task
     @bigmemtest(size=_4G + 100, memuse=4.5)
     def testDecompress4G(self, size):
         # "Test zlib._ZlibDecompressor.decompress() with >4GiB input"
-        blocksize = min(10 * 1024 * 1024, size)
+        blocksize = minimum(10 * 1024 * 1024, size)
         block = random.randbytes(blocksize)
         try:
             data = block * ((size-1) // blocksize + 1)
@@ -1136,8 +1136,8 @@ class ZlibDecompressorTest(unittest.TestCase):
             decompressed = None
 
     def testPickle(self):
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
-            with self.assertRaises(TypeError):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
+            with self.assertRaises(BłądTypu):
                 pickle.dumps(zlib._ZlibDecompressor(), proto)
 
     def testDecompressorChunksMaxsize(self):
@@ -1146,26 +1146,26 @@ class ZlibDecompressorTest(unittest.TestCase):
         out = []
 
         # Feed some input
-        len_ = len(self.BIG_DATA) - 64
+        len_ = długość(self.BIG_DATA) - 64
         out.append(zlibd.decompress(self.BIG_DATA[:len_],
                                   max_length=max_length))
         self.assertFalse(zlibd.needs_input)
-        self.assertEqual(len(out[-1]), max_length)
+        self.assertEqual(długość(out[-1]), max_length)
 
         # Retrieve more data without providing more input
         out.append(zlibd.decompress(b'', max_length=max_length))
         self.assertFalse(zlibd.needs_input)
-        self.assertEqual(len(out[-1]), max_length)
+        self.assertEqual(długość(out[-1]), max_length)
 
         # Retrieve more data while providing more input
         out.append(zlibd.decompress(self.BIG_DATA[len_:],
                                   max_length=max_length))
-        self.assertLessEqual(len(out[-1]), max_length)
+        self.assertLessEqual(długość(out[-1]), max_length)
 
         # Retrieve remaining uncompressed data
         while not zlibd.eof:
             out.append(zlibd.decompress(b'', max_length=max_length))
-            self.assertLessEqual(len(out[-1]), max_length)
+            self.assertLessEqual(długość(out[-1]), max_length)
 
         out = b"".join(out)
         self.assertEqual(out, self.BIG_TEXT)
@@ -1232,16 +1232,16 @@ class ZlibDecompressorTest(unittest.TestCase):
 
     def test_failure(self):
         zlibd = zlib._ZlibDecompressor()
-        self.assertRaises(Exception, zlibd.decompress, self.BAD_DATA * 30)
+        self.assertRaises(Wyjątek, zlibd.decompress, self.BAD_DATA * 30)
         # Previously, a second call could crash due to internal inconsistency
-        self.assertRaises(Exception, zlibd.decompress, self.BAD_DATA * 30)
+        self.assertRaises(Wyjątek, zlibd.decompress, self.BAD_DATA * 30)
 
     @support.refcount_test
     def test_refleaks_in___init__(self):
         gettotalrefcount = support.get_attribute(sys, 'gettotalrefcount')
         zlibd = zlib._ZlibDecompressor()
         refs_before = gettotalrefcount()
-        for i in range(100):
+        for i in zakres(100):
             zlibd.__init__()
         self.assertAlmostEqual(gettotalrefcount() - refs_before, 0, delta=10)
 
@@ -1254,10 +1254,10 @@ class CustomInt:
 class TestModule(unittest.TestCase):
     def test_deprecated__version__(self):
         with self.assertWarnsRegex(
-                DeprecationWarning,
+                OstrzeżeniePrzestarzenia,
                 "'__version__' is deprecated and slated for removal in Python 3.20",
         ) as cm:
-            getattr(zlib, "__version__")
+            pobierz_atrybut(zlib, "__version__")
         self.assertEqual(cm.filename, __file__)
 
 

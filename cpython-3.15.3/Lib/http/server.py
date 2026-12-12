@@ -135,8 +135,8 @@ class HTTPSServer(HTTPServer):
                  password=None, alpn_protocols=None):
         try:
             import ssl
-        except ImportError:
-            raise RuntimeError("SSL module is missing; "
+        except BłądImportu:
+            raise BłądWykonania("SSL module is missing; "
                                "HTTPS support is unavailable")
 
         self.ssl = ssl
@@ -148,13 +148,13 @@ class HTTPSServer(HTTPServer):
             ["http/1.1"] if alpn_protocols is None else alpn_protocols
         )
 
-        super().__init__(server_address,
+        nadklasa().__init__(server_address,
                          RequestHandlerClass,
                          bind_and_activate)
 
     def server_activate(self):
         """Wrap the socket in SSLSocket."""
-        super().server_activate()
+        nadklasa().server_activate()
         context = self._create_context()
         self.socket = context.wrap_socket(self.socket, server_side=True)
 
@@ -306,18 +306,18 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
         self.command = None  # set in case of error on the first line
         self.request_version = version = self.default_request_version
         self.close_connection = True
-        requestline = str(self.raw_requestline, 'iso-8859-1')
+        requestline = tekst(self.raw_requestline, 'iso-8859-1')
         requestline = requestline.rstrip('\r\n')
         self.requestline = requestline
         words = requestline.split()
-        if len(words) == 0:
+        if długość(words) == 0:
             return False
 
-        if len(words) >= 3:  # Enough to determine protocol version
+        if długość(words) >= 3:  # Enough to determine protocol version
             version = words[-1]
             try:
                 if not version.startswith('HTTP/'):
-                    raise ValueError
+                    raise BłądWartości
                 base_version_number = version.split('/', 1)[1]
                 version_number = base_version_number.split(".")
                 # RFC 2145 section 3.1 says there can be only one "." and
@@ -326,14 +326,14 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
                 #   - HTTP/2.4 is a lower version than HTTP/2.13, which in
                 #      turn is lower than HTTP/12.3;
                 #   - Leading zeros MUST be ignored by recipients.
-                if len(version_number) != 2:
-                    raise ValueError
-                if any(not component.isdigit() for component in version_number):
-                    raise ValueError("non digit in http version")
-                if any(len(component) > 10 for component in version_number):
-                    raise ValueError("unreasonable length http version")
-                version_number = int(version_number[0]), int(version_number[1])
-            except (ValueError, IndexError):
+                if długość(version_number) != 2:
+                    raise BłądWartości
+                if którakolwiek(not component.isdigit() for component in version_number):
+                    raise BłądWartości("non digit in http version")
+                if którakolwiek(długość(component) > 10 for component in version_number):
+                    raise BłądWartości("unreasonable length http version")
+                version_number = liczba_całkowita(version_number[0]), liczba_całkowita(version_number[1])
+            except (BłądWartości, BłądIndeksu):
                 # Send the error response with a status line and headers.
                 self.request_version = ''
                 self.send_error(
@@ -349,14 +349,14 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
                     "Invalid HTTP version (%s)" % base_version_number)
                 return False
 
-        if not 2 <= len(words) <= 3:
+        if not 2 <= długość(words) <= 3:
             self.request_version = ''
             self.send_error(
                 HTTPStatus.BAD_REQUEST,
                 "Bad request syntax (%r)" % requestline)
             return False
         command, path = words[:2]
-        if len(words) == 2:
+        if długość(words) == 2:
             self.close_connection = True
             if command != 'GET':
                 self.request_version = ''
@@ -387,13 +387,13 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
             self.send_error(
                 HTTPStatus.REQUEST_HEADER_FIELDS_TOO_LARGE,
                 "Line too long",
-                str(err))
+                tekst(err))
             return False
         except http.client.HTTPException as err:
             self.send_error(
                 HTTPStatus.REQUEST_HEADER_FIELDS_TOO_LARGE,
                 "Too many headers",
-                str(err)
+                tekst(err)
             )
             return False
 
@@ -440,7 +440,7 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
         """
         try:
             self.raw_requestline = self.rfile.readline(65537)
-            if len(self.raw_requestline) > 65536:
+            if długość(self.raw_requestline) > 65536:
                 self.requestline = ''
                 self.request_version = ''
                 self.command = ''
@@ -453,15 +453,15 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
                 # An error code has been sent, just exit
                 return
             mname = 'do_' + self.command
-            if not hasattr(self, mname):
+            if not ma_atrybut(self, mname):
                 self.send_error(
                     HTTPStatus.NOT_IMPLEMENTED,
                     "Unsupported method (%r)" % self.command)
                 return
-            method = getattr(self, mname)
+            method = pobierz_atrybut(self, mname)
             method()
             self.wfile.flush() #actually send the response if not already done.
-        except TimeoutError as e:
+        except PrzekroczonoCzas as e:
             #a read or a write timed out.  Discard this connection
             self.log_error("Request timed out: %r", e)
             self.close_connection = True
@@ -495,7 +495,7 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
 
         try:
             shortmsg, longmsg = self.responses[code]
-        except KeyError:
+        except BłądKlucza:
             shortmsg, longmsg = '???', '???'
         if message is None:
             message = shortmsg
@@ -522,7 +522,7 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
             })
             body = content.encode('UTF-8', 'replace')
             self.send_header("Content-Type", self.error_content_type)
-            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Content-Length', tekst(długość(body)))
         self.end_headers()
 
         if self.command != 'HEAD' and body:
@@ -549,7 +549,7 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
                     message = self.responses[code][0]
                 else:
                     message = ''
-            if not hasattr(self, '_headers_buffer'):
+            if not ma_atrybut(self, '_headers_buffer'):
                 self._headers_buffer = []
             self._headers_buffer.append(("%s %d %s\r\n" %
                     (self.protocol_version, code, message)).encode(
@@ -558,11 +558,11 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
     def send_header(self, keyword, value, *, _is_extra=False):
         """Send a MIME header to the headers buffer."""
         if self.request_version != 'HTTP/0.9':
-            if not hasattr(self, '_headers_buffer'):
+            if not ma_atrybut(self, '_headers_buffer'):
                 self._headers_buffer = []
             self._headers_buffer.append(
                 ("%s: %s\r\n" % (keyword, value)).encode('latin-1', 'strict'))
-            if not hasattr(self, '_default_response_headers'):
+            if not ma_atrybut(self, '_default_response_headers'):
                 self._default_response_headers = []
             if not _is_extra:
                 self._default_response_headers.append((keyword, value))
@@ -580,16 +580,16 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
             self.flush_headers()
 
     def flush_headers(self):
-        if hasattr(self, '_headers_buffer'):
+        if ma_atrybut(self, '_headers_buffer'):
             self.wfile.write(b"".join(self._headers_buffer))
             self._headers_buffer = []
-        if hasattr(self, '_default_response_headers'):
+        if ma_atrybut(self, '_default_response_headers'):
             self._default_response_headers = []
 
     def _colorize_request(self, code, size, t):
         try:
-            code_int = int(code)
-        except (TypeError, ValueError):
+            code_int = liczba_całkowita(code)
+        except (BłądTypu, BłądWartości):
             code_color = ""
         else:
             if code_int >= 500:
@@ -605,7 +605,7 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
 
         request_line = self.requestline.translate(self._control_char_table)
         parts = request_line.split(None, 2)
-        if len(parts) == 3:
+        if długość(parts) == 3:
             method, path, version = parts
             request_line = f"{method} {t.path}{path}{t.reset} {version}"
 
@@ -617,11 +617,11 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
         This is called by send_response().
 
         """
-        if isinstance(code, HTTPStatus):
+        if jest_instancją(code, HTTPStatus):
             code = code.value
         self._log_request_info = (code, size)
         self.log_message('"%s" %s %s',
-                         self.requestline, str(code), str(size))
+                         self.requestline, tekst(code), tekst(size))
 
     def log_error(self, format, *args):
         """Log an error.
@@ -638,9 +638,9 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
         self.log_message(format, *args)
 
     # https://en.wikipedia.org/wiki/List_of_Unicode_characters#Control_codes
-    _control_char_table = str.maketrans(
-            {c: fr'\x{c:02x}' for c in itertools.chain(range(0x20), range(0x7f,0xa0))})
-    _control_char_table[ord('\\')] = r'\\'
+    _control_char_table = tekst.maketrans(
+            {c: fr'\x{c:02x}' for c in itertools.chain(zakres(0x20), zakres(0x7f,0xa0))})
+    _control_char_table[kod_znaku('\\')] = r'\\'
 
     def log_message(self, format, *args):
         """Log an arbitrary message.
@@ -664,11 +664,11 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
         message = (format % args).translate(self._control_char_table)
         t = _colorize.get_theme(tty_file=sys.stderr).http_server
 
-        info = getattr(self, "_log_request_info", None)
+        info = pobierz_atrybut(self, "_log_request_info", None)
         if info is not None:
             self._log_request_info = None
             message = self._colorize_request(*info, t)
-        elif getattr(self, "_log_is_error", False):
+        elif pobierz_atrybut(self, "_log_is_error", False):
             self._log_is_error = False
             message = f"{t.error}{message}{t.reset}"
 
@@ -751,7 +751,7 @@ class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
             directory = os.getcwd()
         self.directory = os.fspath(directory)
         self.extra_response_headers = extra_response_headers
-        super().__init__(*args, **kwargs)
+        nadklasa().__init__(*args, **kwargs)
 
     def do_GET(self):
         """Serve a GET request."""
@@ -820,8 +820,8 @@ class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
             self.send_error(HTTPStatus.NOT_FOUND, "File not found")
             return None
         try:
-            f = open(path, 'rb')
-        except OSError:
+            f = otwórz(path, 'rb')
+        except BłądSystemuOperacyjnego:
             self.send_error(HTTPStatus.NOT_FOUND, "File not found")
             return None
 
@@ -834,7 +834,7 @@ class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
                 try:
                     ims = email.utils.parsedate_to_datetime(
                         self.headers["If-Modified-Since"])
-                except (TypeError, IndexError, OverflowError, ValueError):
+                except (BłądTypu, BłądIndeksu, BłądPrzepełnienia, BłądWartości):
                     # ignore ill-formed values
                     pass
                 else:
@@ -857,7 +857,7 @@ class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
 
             self.send_response(HTTPStatus.OK)
             self.send_header("Content-type", ctype)
-            self.send_header("Content-Length", str(fs[6]))
+            self.send_header("Content-Length", tekst(fs[6]))
             self.send_header("Last-Modified",
                 self.date_time_string(fs.st_mtime))
             self._send_extra_response_headers()
@@ -877,7 +877,7 @@ class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
         """
         try:
             list = os.listdir(path)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             self.send_error(
                 HTTPStatus.NOT_FOUND,
                 "No permission to list directory")
@@ -890,7 +890,7 @@ class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
         try:
             displaypath = urllib.parse.unquote(displaypath,
                                                errors='surrogatepass')
-        except UnicodeDecodeError:
+        except BłądDekodowaniaUnicode:
             displaypath = urllib.parse.unquote(displaypath)
         displaypath = html.escape(displaypath, quote=False)
         enc = sys.getfilesystemencoding()
@@ -924,7 +924,7 @@ class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
         f.seek(0)
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-type", "text/html; charset=%s" % enc)
-        self.send_header("Content-Length", str(len(encoded)))
+        self.send_header("Content-Length", tekst(długość(encoded)))
         self._send_extra_response_headers()
         self.end_headers()
         return f
@@ -943,12 +943,12 @@ class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
         # Don't forget explicit trailing slash when normalizing. Issue17324
         try:
             path = urllib.parse.unquote(path, errors='surrogatepass')
-        except UnicodeDecodeError:
+        except BłądDekodowaniaUnicode:
             path = urllib.parse.unquote(path)
         trailing_slash = path.endswith('/')
         path = posixpath.normpath(path)
         words = path.split('/')
-        words = filter(None, words)
+        words = filtruj(None, words)
         path = self.directory
         for word in words:
             if os.path.dirname(word) or word in (os.curdir, os.pardir):
@@ -1010,12 +1010,12 @@ def nobody_uid():
         return nobody
     try:
         import pwd
-    except ImportError:
+    except BłądImportu:
         return -1
     try:
         nobody = pwd.getpwnam('nobody')[2]
-    except KeyError:
-        nobody = 1 + max(x[2] for x in pwd.getpwall())
+    except BłądKlucza:
+        nobody = 1 + maksimum(x[2] for x in pwd.getpwall())
     return nobody
 
 
@@ -1030,7 +1030,7 @@ def _get_best_family(*address):
         type=socket.SOCK_STREAM,
         flags=socket.AI_PASSIVE,
     )
-    family, type, proto, canonname, sockaddr = next(iter(infos))
+    family, type, proto, canonname, sockaddr = następny(iterator(infos))
     return family, sockaddr
 
 
@@ -1070,14 +1070,14 @@ def test(HandlerClass=SimpleHTTPRequestHandler,
         protocol = 'HTTPS' if tls_cert else 'HTTP'
         t = _colorize.get_theme().http_server
         url = f"{protocol.lower()}://{url_host}:{port}/"
-        print(
+        wyświetl(
             f"{t.serving}Serving {protocol} on {host} port {port}{t.reset} "
             f"({t.url}{url}{t.reset}) ..."
         )
         try:
             httpd.serve_forever()
-        except KeyboardInterrupt:
-            print("\nKeyboard interrupt received, exiting.")
+        except PrzerwanieKlawiatury:
+            wyświetl("\nKeyboard interrupt received, exiting.")
             sys.exit(0)
 
 
@@ -1106,7 +1106,7 @@ def _main(args=None):
                         help='path to the TLS key file')
     parser.add_argument('--tls-password-file', metavar='PATH',
                         help='path to the password file for the TLS key')
-    parser.add_argument('port', default=8000, type=int, nargs='?',
+    parser.add_argument('port', default=8000, type=liczba_całkowita, nargs='?',
                         help='bind to this port '
                              '(default: %(default)s)')
     parser.add_argument('-H', '--header', nargs=2, action='append',
@@ -1124,9 +1124,9 @@ def _main(args=None):
             parser.error("--tls-password-file requires --tls-cert to be set")
 
         try:
-            with open(args.tls_password_file, "r", encoding="utf-8") as f:
+            with otwórz(args.tls_password_file, "r", encoding="utf-8") as f:
                 tls_key_password = f.read().strip()
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             parser.error(f"Failed to read TLS password file: {e}")
 
     # ensure dual-stack is not disabled; ref #38907
@@ -1134,10 +1134,10 @@ def _main(args=None):
 
         def server_bind(self):
             # suppress exception when protocol is IPv4
-            with contextlib.suppress(Exception):
+            with contextlib.suppress(Wyjątek):
                 self.socket.setsockopt(
                     socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
-            return super().server_bind()
+            return nadklasa().server_bind()
 
         def finish_request(self, request, client_address):
             self.RequestHandlerClass(request, client_address, self,
@@ -1170,7 +1170,7 @@ def __getattr__(name):
 
         _deprecated("__version__", remove=(3, 20))
         return "0.6"  # Do not change
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    raise BłądAtrybutu(f"module {__name__!r} has no attribute {name!r}")
 
 
 if __name__ == '__main__':

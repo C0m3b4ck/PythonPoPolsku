@@ -16,10 +16,10 @@ import sys
 
 
 eps = 1E-05
-NAN = float('nan')
-NNAN = float('-nan')
-INF = float('inf')
-NINF = float('-inf')
+NAN = liczba_zmiennoprzecinkowa('nan')
+NNAN = liczba_zmiennoprzecinkowa('-nan')
+INF = liczba_zmiennoprzecinkowa('inf')
+NINF = liczba_zmiennoprzecinkowa('-inf')
 FLOAT_MAX = sys.float_info.max
 FLOAT_MIN = sys.float_info.min
 
@@ -62,8 +62,8 @@ def ulp_abs_check(expected, got, ulp_tol, abs_tol):
 
     Returns None on success and an error message on failure.
     """
-    ulp_error = abs(to_ulps(expected) - to_ulps(got))
-    abs_error = abs(expected - got)
+    ulp_error = bezwzględna(to_ulps(expected) - to_ulps(got))
+    abs_error = bezwzględna(expected - got)
 
     # Succeed if either abs_error <= abs_tol or ulp_error <= ulp_tol.
     if abs_error <= abs_tol or ulp_error <= ulp_tol:
@@ -82,7 +82,7 @@ def parse_mtestfile(fname):
       id fn arg -> expected [flag]*
 
     """
-    with open(fname, encoding="utf-8") as fp:
+    with otwórz(fname, encoding="utf-8") as fp:
         for line in fp:
             # strip comments, and skip blank lines
             if '--' in line:
@@ -96,7 +96,7 @@ def parse_mtestfile(fname):
             exp = rhs_pieces[0]
             flags = rhs_pieces[1:]
 
-            yield (id, fn, float(arg), float(exp), flags)
+            yield (id, fn, liczba_zmiennoprzecinkowa(arg), liczba_zmiennoprzecinkowa(exp), flags)
 
 
 def parse_testfile(fname):
@@ -105,7 +105,7 @@ def parse_testfile(fname):
     Empty lines or lines starting with -- are ignored
     yields id, fn, arg_real, arg_imag, exp_real, exp_imag
     """
-    with open(fname, encoding="utf-8") as fp:
+    with otwórz(fname, encoding="utf-8") as fp:
         for line in fp:
             # skip comment lines and blank lines
             if line.startswith('--') or not line.strip():
@@ -118,8 +118,8 @@ def parse_testfile(fname):
             flags = rhs_pieces[2:]
 
             yield (id, fn,
-                   float(arg_real), float(arg_imag),
-                   float(exp_real), float(exp_imag),
+                   liczba_zmiennoprzecinkowa(arg_real), liczba_zmiennoprzecinkowa(arg_imag),
+                   liczba_zmiennoprzecinkowa(exp_real), liczba_zmiennoprzecinkowa(exp_imag),
                    flags)
 
 
@@ -146,12 +146,12 @@ def result_check(expected, got, ulp_tol=5, abs_tol=0.0):
     failure = "not equal"
 
     # Turn mixed float and int comparison (e.g. floor()) to all-float
-    if isinstance(expected, float) and isinstance(got, int):
-        got = float(got)
-    elif isinstance(got, float) and isinstance(expected, int):
-        expected = float(expected)
+    if jest_instancją(expected, liczba_zmiennoprzecinkowa) and jest_instancją(got, liczba_całkowita):
+        got = liczba_zmiennoprzecinkowa(got)
+    elif jest_instancją(got, liczba_zmiennoprzecinkowa) and jest_instancją(expected, liczba_całkowita):
+        expected = liczba_zmiennoprzecinkowa(expected)
 
-    if isinstance(expected, float) and isinstance(got, float):
+    if jest_instancją(expected, liczba_zmiennoprzecinkowa) and jest_instancją(got, liczba_zmiennoprzecinkowa):
         if math.isnan(expected) and math.isnan(got):
             # Pass, since both nan
             failure = None
@@ -178,11 +178,11 @@ class FloatLike:
     def __float__(self):
         return self.value
 
-class IntSubclass(int):
+class IntSubclass(liczba_całkowita):
     pass
 
 # Class providing an __index__ method.
-class MyIndexable(object):
+class MyIndexable(obiekt):
     def __init__(self, value):
         self.value = value
 
@@ -195,19 +195,19 @@ class IndexableFloatLike:
         self.index_value = index_value
 
     def __float__(self):
-        if isinstance(self.float_value, BaseException):
+        if jest_instancją(self.float_value, BłądPodstawowy):
             raise self.float_value
         return self.float_value
 
     def __index__(self):
-        if isinstance(self.index_value, BaseException):
+        if jest_instancją(self.index_value, BłądPodstawowy):
             raise self.index_value
         return self.index_value
 
 
 class BadDescr:
     def __get__(self, obj, objtype=None):
-        raise ValueError
+        raise BłądWartości
 
 class MathTests(unittest.TestCase):
 
@@ -231,39 +231,39 @@ class MathTests(unittest.TestCase):
         self.assertEqual(math.tau, 2*math.pi)
 
     def testAcos(self):
-        self.assertRaises(TypeError, math.acos)
+        self.assertRaises(BłądTypu, math.acos)
         self.ftest('acos(-1)', math.acos(-1), math.pi)
         self.ftest('acos(0)', math.acos(0), math.pi/2)
         self.ftest('acos(1)', math.acos(1), 0)
-        self.assertRaises(ValueError, math.acos, INF)
-        self.assertRaises(ValueError, math.acos, NINF)
-        self.assertRaises(ValueError, math.acos, 1 + eps)
-        self.assertRaises(ValueError, math.acos, -1 - eps)
+        self.assertRaises(BłądWartości, math.acos, INF)
+        self.assertRaises(BłądWartości, math.acos, NINF)
+        self.assertRaises(BłądWartości, math.acos, 1 + eps)
+        self.assertRaises(BłądWartości, math.acos, -1 - eps)
         self.assertTrue(math.isnan(math.acos(NAN)))
 
     def testAcosh(self):
-        self.assertRaises(TypeError, math.acosh)
+        self.assertRaises(BłądTypu, math.acosh)
         self.ftest('acosh(1)', math.acosh(1), 0)
         self.ftest('acosh(2)', math.acosh(2), 1.3169578969248168)
-        self.assertRaises(ValueError, math.acosh, 0)
-        self.assertRaises(ValueError, math.acosh, -1)
+        self.assertRaises(BłądWartości, math.acosh, 0)
+        self.assertRaises(BłądWartości, math.acosh, -1)
         self.assertEqual(math.acosh(INF), INF)
-        self.assertRaises(ValueError, math.acosh, NINF)
+        self.assertRaises(BłądWartości, math.acosh, NINF)
         self.assertTrue(math.isnan(math.acosh(NAN)))
 
     def testAsin(self):
-        self.assertRaises(TypeError, math.asin)
+        self.assertRaises(BłądTypu, math.asin)
         self.ftest('asin(-1)', math.asin(-1), -math.pi/2)
         self.ftest('asin(0)', math.asin(0), 0)
         self.ftest('asin(1)', math.asin(1), math.pi/2)
-        self.assertRaises(ValueError, math.asin, INF)
-        self.assertRaises(ValueError, math.asin, NINF)
-        self.assertRaises(ValueError, math.asin, 1 + eps)
-        self.assertRaises(ValueError, math.asin, -1 - eps)
+        self.assertRaises(BłądWartości, math.asin, INF)
+        self.assertRaises(BłądWartości, math.asin, NINF)
+        self.assertRaises(BłądWartości, math.asin, 1 + eps)
+        self.assertRaises(BłądWartości, math.asin, -1 - eps)
         self.assertTrue(math.isnan(math.asin(NAN)))
 
     def testAsinh(self):
-        self.assertRaises(TypeError, math.asinh)
+        self.assertRaises(BłądTypu, math.asinh)
         self.ftest('asinh(0)', math.asinh(0), 0)
         self.ftest('asinh(1)', math.asinh(1), 0.88137358701954305)
         self.ftest('asinh(-1)', math.asinh(-1), -0.88137358701954305)
@@ -272,7 +272,7 @@ class MathTests(unittest.TestCase):
         self.assertTrue(math.isnan(math.asinh(NAN)))
 
     def testAtan(self):
-        self.assertRaises(TypeError, math.atan)
+        self.assertRaises(BłądTypu, math.atan)
         self.ftest('atan(-1)', math.atan(-1), -math.pi/4)
         self.ftest('atan(0)', math.atan(0), 0)
         self.ftest('atan(1)', math.atan(1), math.pi/4)
@@ -281,20 +281,20 @@ class MathTests(unittest.TestCase):
         self.assertTrue(math.isnan(math.atan(NAN)))
 
     def testAtanh(self):
-        self.assertRaises(TypeError, math.atan)
+        self.assertRaises(BłądTypu, math.atan)
         self.ftest('atanh(0)', math.atanh(0), 0)
         self.ftest('atanh(0.5)', math.atanh(0.5), 0.54930614433405489)
         self.ftest('atanh(-0.5)', math.atanh(-0.5), -0.54930614433405489)
-        self.assertRaises(ValueError, math.atanh, 1)
-        self.assertRaises(ValueError, math.atanh, -1)
-        self.assertRaises(ValueError, math.atanh, INF)
-        self.assertRaises(ValueError, math.atanh, NINF)
+        self.assertRaises(BłądWartości, math.atanh, 1)
+        self.assertRaises(BłądWartości, math.atanh, -1)
+        self.assertRaises(BłądWartości, math.atanh, INF)
+        self.assertRaises(BłądWartości, math.atanh, NINF)
         self.assertTrue(math.isnan(math.atanh(NAN)))
 
     @unittest.skipIf(sys.platform.startswith("sunos"),
                      "skipping, see gh-138573")
     def testAtan2(self):
-        self.assertRaises(TypeError, math.atan2)
+        self.assertRaises(BłądTypu, math.atan2)
         self.ftest('atan2(-1, 0)', math.atan2(-1, 0), -math.pi/2)
         self.ftest('atan2(-1, 1)', math.atan2(-1, 1), -math.pi/4)
         self.ftest('atan2(0, 1)', math.atan2(0, 1), 0)
@@ -356,7 +356,7 @@ class MathTests(unittest.TestCase):
         self.assertTrue(math.isnan(math.atan2(NAN, NAN)))
 
     def testCbrt(self):
-        self.assertRaises(TypeError, math.cbrt)
+        self.assertRaises(BłądTypu, math.cbrt)
         self.ftest('cbrt(0)', math.cbrt(0), 0)
         self.ftest('cbrt(1)', math.cbrt(1), 1)
         self.ftest('cbrt(8)', math.cbrt(8), 2)
@@ -372,8 +372,8 @@ class MathTests(unittest.TestCase):
         self.assertTrue(math.isnan(math.cbrt(NAN)))
 
     def testCeil(self):
-        self.assertRaises(TypeError, math.ceil)
-        self.assertEqual(int, type(math.ceil(0.5)))
+        self.assertRaises(BłądTypu, math.ceil)
+        self.assertEqual(liczba_całkowita, rodzaj(math.ceil(0.5)))
         self.assertEqual(math.ceil(0.5), 1)
         self.assertEqual(math.ceil(1.0), 1)
         self.assertEqual(math.ceil(1.5), 2)
@@ -389,7 +389,7 @@ class MathTests(unittest.TestCase):
         class TestCeil:
             def __ceil__(self):
                 return 42
-        class FloatCeil(float):
+        class FloatCeil(liczba_zmiennoprzecinkowa):
             def __ceil__(self):
                 return 42
         class TestNoCeil:
@@ -399,13 +399,13 @@ class MathTests(unittest.TestCase):
         self.assertEqual(math.ceil(TestCeil()), 42)
         self.assertEqual(math.ceil(FloatCeil()), 42)
         self.assertEqual(math.ceil(FloatLike(42.5)), 43)
-        self.assertRaises(TypeError, math.ceil, TestNoCeil())
-        self.assertRaises(ValueError, math.ceil, TestBadCeil())
+        self.assertRaises(BłądTypu, math.ceil, TestNoCeil())
+        self.assertRaises(BłądWartości, math.ceil, TestBadCeil())
 
         t = TestNoCeil()
         t.__ceil__ = lambda *args: args
-        self.assertRaises(TypeError, math.ceil, t)
-        self.assertRaises(TypeError, math.ceil, t, 0)
+        self.assertRaises(BłądTypu, math.ceil, t)
+        self.assertRaises(BłądTypu, math.ceil, t, 0)
 
         self.assertEqual(math.ceil(FloatLike(+1.0)), +1.0)
         self.assertEqual(math.ceil(FloatLike(-1.0)), -1.0)
@@ -418,7 +418,7 @@ class MathTests(unittest.TestCase):
         self.assertEqual(math.copysign(3, 0.), 3.0)
         self.assertEqual(math.copysign(4., -0.), -4.0)
 
-        self.assertRaises(TypeError, math.copysign)
+        self.assertRaises(BłądTypu, math.copysign)
         # copysign should let us distinguish signs of zeros
         self.assertEqual(math.copysign(1., 0.), 1.)
         self.assertEqual(math.copysign(1., -0.), -1.)
@@ -442,23 +442,23 @@ class MathTests(unittest.TestCase):
         # given platform.
         self.assertTrue(math.isinf(math.copysign(INF, NAN)))
         # similarly, copysign(2., NAN) could be 2. or -2.
-        self.assertEqual(abs(math.copysign(2., NAN)), 2.)
+        self.assertEqual(bezwzględna(math.copysign(2., NAN)), 2.)
 
     def test_signbit(self):
-        self.assertRaises(TypeError, math.signbit)
-        self.assertRaises(TypeError, math.signbit, '1.0')
+        self.assertRaises(BłądTypu, math.signbit)
+        self.assertRaises(BłądTypu, math.signbit, '1.0')
 
         # C11, §7.12.3.6 requires signbit() to return a nonzero value
         # if and only if the sign of its argument value is negative,
         # but in practice, we are only interested in a boolean value.
-        self.assertIsInstance(math.signbit(1.0), bool)
+        self.assertIsInstance(math.signbit(1.0), logiczna)
 
         for arg in [0., 1., INF, NAN]:
             self.assertFalse(math.signbit(arg))
             self.assertTrue(math.signbit(-arg))
 
     def testCos(self):
-        self.assertRaises(TypeError, math.cos)
+        self.assertRaises(BłądTypu, math.cos)
         self.ftest('cos(-pi/2)', math.cos(-math.pi/2), 0, abs_tol=math.ulp(1))
         self.ftest('cos(0)', math.cos(0), 1)
         self.ftest('cos(pi/2)', math.cos(math.pi/2), 0, abs_tol=math.ulp(1))
@@ -466,15 +466,15 @@ class MathTests(unittest.TestCase):
         try:
             self.assertTrue(math.isnan(math.cos(INF)))
             self.assertTrue(math.isnan(math.cos(NINF)))
-        except ValueError:
-            self.assertRaises(ValueError, math.cos, INF)
-            self.assertRaises(ValueError, math.cos, NINF)
+        except BłądWartości:
+            self.assertRaises(BłądWartości, math.cos, INF)
+            self.assertRaises(BłądWartości, math.cos, NINF)
         self.assertTrue(math.isnan(math.cos(NAN)))
 
     @unittest.skipIf(sys.platform == 'win32' and platform.machine() in ('ARM', 'ARM64'),
                     "Windows UCRT is off by 2 ULP this test requires accuracy within 1 ULP")
     def testCosh(self):
-        self.assertRaises(TypeError, math.cosh)
+        self.assertRaises(BłądTypu, math.cosh)
         self.ftest('cosh(0)', math.cosh(0), 1)
         self.ftest('cosh(2)-2*cosh(1)**2', math.cosh(2)-2*math.cosh(1)**2, -1) # Thanks to Lambert
         self.assertEqual(math.cosh(INF), INF)
@@ -482,24 +482,24 @@ class MathTests(unittest.TestCase):
         self.assertTrue(math.isnan(math.cosh(NAN)))
 
     def testDegrees(self):
-        self.assertRaises(TypeError, math.degrees)
+        self.assertRaises(BłądTypu, math.degrees)
         self.ftest('degrees(pi)', math.degrees(math.pi), 180.0)
         self.ftest('degrees(pi/2)', math.degrees(math.pi/2), 90.0)
         self.ftest('degrees(-pi/4)', math.degrees(-math.pi/4), -45.0)
         self.ftest('degrees(0)', math.degrees(0), 0)
 
     def testExp(self):
-        self.assertRaises(TypeError, math.exp)
+        self.assertRaises(BłądTypu, math.exp)
         self.ftest('exp(-1)', math.exp(-1), 1/math.e)
         self.ftest('exp(0)', math.exp(0), 1)
         self.ftest('exp(1)', math.exp(1), math.e)
         self.assertEqual(math.exp(INF), INF)
         self.assertEqual(math.exp(NINF), 0.)
         self.assertTrue(math.isnan(math.exp(NAN)))
-        self.assertRaises(OverflowError, math.exp, 1000000)
+        self.assertRaises(BłądPrzepełnienia, math.exp, 1000000)
 
     def testExp2(self):
-        self.assertRaises(TypeError, math.exp2)
+        self.assertRaises(BłądTypu, math.exp2)
         self.ftest('exp2(-1)', math.exp2(-1), 0.5)
         self.ftest('exp2(0)', math.exp2(0), 1)
         self.ftest('exp2(1)', math.exp2(1), 2)
@@ -507,17 +507,17 @@ class MathTests(unittest.TestCase):
         self.assertEqual(math.exp2(INF), INF)
         self.assertEqual(math.exp2(NINF), 0.)
         self.assertTrue(math.isnan(math.exp2(NAN)))
-        self.assertRaises(OverflowError, math.exp2, 1000000)
+        self.assertRaises(BłądPrzepełnienia, math.exp2, 1000000)
 
     def testFabs(self):
-        self.assertRaises(TypeError, math.fabs)
+        self.assertRaises(BłądTypu, math.fabs)
         self.ftest('fabs(-1)', math.fabs(-1), 1)
         self.ftest('fabs(0)', math.fabs(0), 0)
         self.ftest('fabs(1)', math.fabs(1), 1)
 
     def testFloor(self):
-        self.assertRaises(TypeError, math.floor)
-        self.assertEqual(int, type(math.floor(0.5)))
+        self.assertRaises(BłądTypu, math.floor)
+        self.assertEqual(liczba_całkowita, rodzaj(math.floor(0.5)))
         self.assertEqual(math.floor(0.5), 0)
         self.assertEqual(math.floor(1.0), 1)
         self.assertEqual(math.floor(1.5), 1)
@@ -528,12 +528,12 @@ class MathTests(unittest.TestCase):
         #self.assertEqual(math.ceil(NINF), NINF)
         #self.assertTrue(math.isnan(math.floor(NAN)))
 
-        class TestFloorIsNone(float):
+        class TestFloorIsNone(liczba_zmiennoprzecinkowa):
             __floor__ = None
         class TestFloor:
             def __floor__(self):
                 return 42
-        class FloatFloor(float):
+        class FloatFloor(liczba_zmiennoprzecinkowa):
             def __floor__(self):
                 return 42
         class TestNoFloor:
@@ -543,20 +543,20 @@ class MathTests(unittest.TestCase):
         self.assertEqual(math.floor(TestFloor()), 42)
         self.assertEqual(math.floor(FloatFloor()), 42)
         self.assertEqual(math.floor(FloatLike(41.9)), 41)
-        self.assertRaises(TypeError, math.floor, TestNoFloor())
-        self.assertRaises(ValueError, math.floor, TestBadFloor())
-        self.assertRaises(TypeError, math.floor, TestFloorIsNone(3.5))
+        self.assertRaises(BłądTypu, math.floor, TestNoFloor())
+        self.assertRaises(BłądWartości, math.floor, TestBadFloor())
+        self.assertRaises(BłądTypu, math.floor, TestFloorIsNone(3.5))
 
         t = TestNoFloor()
         t.__floor__ = lambda *args: args
-        self.assertRaises(TypeError, math.floor, t)
-        self.assertRaises(TypeError, math.floor, t, 0)
+        self.assertRaises(BłądTypu, math.floor, t)
+        self.assertRaises(BłądTypu, math.floor, t, 0)
 
         self.assertEqual(math.floor(FloatLike(+1.0)), +1.0)
         self.assertEqual(math.floor(FloatLike(-1.0)), -1.0)
 
     def testFmod(self):
-        self.assertRaises(TypeError, math.fmod)
+        self.assertRaises(BłądTypu, math.fmod)
         self.ftest('fmod(10, 1)', math.fmod(10, 1), 0.0)
         self.ftest('fmod(10, 0.5)', math.fmod(10, 0.5), 0.0)
         self.ftest('fmod(10, 1.5)', math.fmod(10, 1.5), 1.0)
@@ -566,21 +566,21 @@ class MathTests(unittest.TestCase):
         self.assertTrue(math.isnan(math.fmod(NAN, 1.)))
         self.assertTrue(math.isnan(math.fmod(1., NAN)))
         self.assertTrue(math.isnan(math.fmod(NAN, NAN)))
-        self.assertRaises(ValueError, math.fmod, 1., 0.)
-        self.assertRaises(ValueError, math.fmod, INF, 1.)
-        self.assertRaises(ValueError, math.fmod, NINF, 1.)
-        self.assertRaises(ValueError, math.fmod, INF, 0.)
+        self.assertRaises(BłądWartości, math.fmod, 1., 0.)
+        self.assertRaises(BłądWartości, math.fmod, INF, 1.)
+        self.assertRaises(BłądWartości, math.fmod, NINF, 1.)
+        self.assertRaises(BłądWartości, math.fmod, INF, 0.)
         self.assertEqual(math.fmod(3.0, INF), 3.0)
         self.assertEqual(math.fmod(-3.0, INF), -3.0)
         self.assertEqual(math.fmod(3.0, NINF), 3.0)
         self.assertEqual(math.fmod(-3.0, NINF), -3.0)
         self.assertEqual(math.fmod(0.0, 3.0), 0.0)
         self.assertEqual(math.fmod(0.0, NINF), 0.0)
-        self.assertRaises(ValueError, math.fmod, INF, INF)
+        self.assertRaises(BłądWartości, math.fmod, INF, INF)
 
     def test_fmax(self):
-        self.assertRaises(TypeError, math.fmax)
-        self.assertRaises(TypeError, math.fmax, 'x', 'y')
+        self.assertRaises(BłądTypu, math.fmax)
+        self.assertRaises(BłądTypu, math.fmax, 'x', 'y')
 
         self.assertEqual(math.fmax(0., 0.), 0.)
         self.assertEqual(math.fmax(1., 2.), 2.)
@@ -622,8 +622,8 @@ class MathTests(unittest.TestCase):
         self.assertTrue(math.isnan(math.fmax(NNAN, NAN)))
 
     def test_fmin(self):
-        self.assertRaises(TypeError, math.fmin)
-        self.assertRaises(TypeError, math.fmin, 'x', 'y')
+        self.assertRaises(BłądTypu, math.fmin)
+        self.assertRaises(BłądTypu, math.fmin, 'x', 'y')
 
         self.assertEqual(math.fmin(0., 0.), 0.)
         self.assertEqual(math.fmin(1., 2.), 1.)
@@ -665,11 +665,11 @@ class MathTests(unittest.TestCase):
         self.assertTrue(math.isnan(math.fmin(NNAN, NAN)))
 
     def testFrexp(self):
-        self.assertRaises(TypeError, math.frexp)
+        self.assertRaises(BłądTypu, math.frexp)
 
         def testfrexp(name, result, expected):
             (mant, exp), (emant, eexp) = result, expected
-            if abs(mant-emant) > eps or exp != eexp:
+            if bezwzględna(mant-emant) > eps or exp != eexp:
                 self.fail('%s returned %r, expected %r'%\
                           (name, result, expected))
 
@@ -710,7 +710,7 @@ class MathTests(unittest.TestCase):
             tmant, texp = 0, 0
             for x in iterable:
                 mant, exp = math.frexp(x)
-                mant, exp = int(math.ldexp(mant, mant_dig)), exp - mant_dig
+                mant, exp = liczba_całkowita(math.ldexp(mant, mant_dig)), exp - mant_dig
                 if texp > exp:
                     tmant <<= texp-exp
                     texp = exp
@@ -721,10 +721,10 @@ class MathTests(unittest.TestCase):
             # used float(str(tmant)) * 2.0**texp for this, but that's
             # a little unsafe because str -> float conversion can't be
             # relied upon to do correct rounding on all platforms.
-            tail = max(len(bin(abs(tmant)))-2 - mant_dig, etiny - texp)
+            tail = maksimum(długość(dwójkowo(bezwzględna(tmant)))-2 - mant_dig, etiny - texp)
             if tail > 0:
                 h = 1 << (tail-1)
-                tmant = tmant // (2*h) + bool(tmant & h and tmant & 3*h-1)
+                tmant = tmant // (2*h) + logiczna(tmant & h and tmant & 3*h-1)
                 texp += tail
             return math.ldexp(tmant, texp)
 
@@ -737,41 +737,41 @@ class MathTests(unittest.TestCase):
             ([2.0**53, 1.0, 2.0**-100], 2.0**53+2.0),
             ([2.0**53+10.0, 1.0, 2.0**-100], 2.0**53+12.0),
             ([2.0**53-4.0, 0.5, 2.0**-54], 2.0**53-3.0),
-            ([1./n for n in range(1, 1001)],
-             float.fromhex('0x1.df11f45f4e61ap+2')),
-            ([(-1.)**n/n for n in range(1, 1001)],
-             float.fromhex('-0x1.62a2af1bd3624p-1')),
+            ([1./n for n in zakres(1, 1001)],
+             liczba_zmiennoprzecinkowa.fromhex('0x1.df11f45f4e61ap+2')),
+            ([(-1.)**n/n for n in zakres(1, 1001)],
+             liczba_zmiennoprzecinkowa.fromhex('-0x1.62a2af1bd3624p-1')),
             ([1e16, 1., 1e-16], 10000000000000002.0),
             ([1e16-2., 1.-2.**-53, -(1e16-2.), -(1.-2.**-53)], 0.0),
             # exercise code for resizing partials array
-            ([2.**n - 2.**(n+50) + 2.**(n+52) for n in range(-1074, 972, 2)] +
+            ([2.**n - 2.**(n+50) + 2.**(n+52) for n in zakres(-1074, 972, 2)] +
              [-2.**1022],
-             float.fromhex('0x1.5555555555555p+970')),
+             liczba_zmiennoprzecinkowa.fromhex('0x1.5555555555555p+970')),
             ]
 
         # Telescoping sum, with exact differences (due to Sterbenz)
-        terms = [1.7**i for i in range(1001)]
+        terms = [1.7**i for i in zakres(1001)]
         test_values.append((
-            [terms[i+1] - terms[i] for i in range(1000)] + [-terms[1000]],
+            [terms[i+1] - terms[i] for i in zakres(1000)] + [-terms[1000]],
             -terms[0]
         ))
 
-        for i, (vals, expected) in enumerate(test_values):
+        for i, (vals, expected) in wylicz(test_values):
             try:
                 actual = math.fsum(vals)
-            except OverflowError:
+            except BłądPrzepełnienia:
                 self.fail("test %d failed: got OverflowError, expected %r "
                           "for math.fsum(%.100r)" % (i, expected, vals))
-            except ValueError:
+            except BłądWartości:
                 self.fail("test %d failed: got ValueError, expected %r "
                           "for math.fsum(%.100r)" % (i, expected, vals))
             self.assertEqual(actual, expected)
 
         from random import random, gauss, shuffle
-        for j in range(1000):
+        for j in zakres(1000):
             vals = [7, 1e100, -7, -1e100, -9e-20, 8e-20] * 10
             s = 0
-            for i in range(200):
+            for i in zakres(200):
                 v = gauss(0, random()) ** 7 - s
                 s += v
                 vals.append(v)
@@ -784,17 +784,17 @@ class MathTests(unittest.TestCase):
         self.assertTrue(math.isnan(math.fsum([math.nan, 1.0])))
         self.assertEqual(math.fsum([1e100, FloatLike(1.0), -1e100, 1e-100,
                                     1e50, FloatLike(-1.0), -1e50]), 1e-100)
-        self.assertRaises(OverflowError, math.fsum, [1e+308, 1e+308])
-        self.assertRaises(ValueError, math.fsum, [math.inf, -math.inf])
-        self.assertRaises(TypeError, math.fsum, ['spam'])
-        self.assertRaises(TypeError, math.fsum, 1)
-        self.assertRaises(OverflowError, math.fsum, [10**1000])
+        self.assertRaises(BłądPrzepełnienia, math.fsum, [1e+308, 1e+308])
+        self.assertRaises(BłądWartości, math.fsum, [math.inf, -math.inf])
+        self.assertRaises(BłądTypu, math.fsum, ['spam'])
+        self.assertRaises(BłądTypu, math.fsum, 1)
+        self.assertRaises(BłądPrzepełnienia, math.fsum, [10**1000])
 
         def bad_iter():
             yield 1.0
-            raise ZeroDivisionError
+            raise BłądDzieleniaPrzezZero
 
-        self.assertRaises(ZeroDivisionError, math.fsum, bad_iter())
+        self.assertRaises(BłądDzieleniaPrzezZero, math.fsum, bad_iter())
 
     def testGcd(self):
         gcd = math.gcd
@@ -832,10 +832,10 @@ class MathTests(unittest.TestCase):
         self.assertEqual(gcd(120, 84, 102), 6)
         self.assertEqual(gcd(120, 1, 84), 1)
 
-        self.assertRaises(TypeError, gcd, 120.0)
-        self.assertRaises(TypeError, gcd, 120.0, 84)
-        self.assertRaises(TypeError, gcd, 120, 84.0)
-        self.assertRaises(TypeError, gcd, 120, 1, 84.0)
+        self.assertRaises(BłądTypu, gcd, 120.0)
+        self.assertRaises(BłądTypu, gcd, 120.0, 84)
+        self.assertRaises(BłądTypu, gcd, 120, 84.0)
+        self.assertRaises(BłądTypu, gcd, 120, 1, 84.0)
         self.assertEqual(gcd(MyIndexable(120), MyIndexable(84)), 12)
 
     def testHypot(self):
@@ -847,10 +847,10 @@ class MathTests(unittest.TestCase):
         # Test different numbers of arguments (from zero to five)
         # against a straightforward pure python implementation
         args = math.e, math.pi, math.sqrt(2.0), math.gamma(3.5), math.sin(2.1)
-        for i in range(len(args)+1):
+        for i in zakres(długość(args)+1):
             self.assertAlmostEqual(
                 hypot(*args[:i]),
-                math.sqrt(sum(s**2 for s in args[:i]))
+                math.sqrt(suma(s**2 for s in args[:i]))
             )
 
         # Test allowable types (those with __float__)
@@ -877,12 +877,12 @@ class MathTests(unittest.TestCase):
         )
 
         # Test handling of bad arguments
-        with self.assertRaises(TypeError):         # Reject keyword args
+        with self.assertRaises(BłądTypu):         # Reject keyword args
             hypot(x=1)
-        with self.assertRaises(TypeError):         # Reject values without __float__
+        with self.assertRaises(BłądTypu):         # Reject values without __float__
             hypot(1.1, 'string', 2.2)
         int_too_big_for_float = 10 ** (sys.float_info.max_10_exp + 5)
-        with self.assertRaises((ValueError, OverflowError)):
+        with self.assertRaises((BłądWartości, BłądPrzepełnienia)):
             hypot(1, int_too_big_for_float)
 
         # Any infinity gives positive infinity.
@@ -908,16 +908,16 @@ class MathTests(unittest.TestCase):
 
         # Verify scaling for extremely large values
         fourthmax = FLOAT_MAX / 4.0
-        for n in range(32):
+        for n in zakres(32):
             self.assertTrue(math.isclose(hypot(*([fourthmax]*n)),
                                          fourthmax * math.sqrt(n)))
 
         # Verify scaling for extremely small values
-        for exp in range(32):
+        for exp in zakres(32):
             scale = FLOAT_MIN / 2.0 ** exp
             self.assertEqual(math.hypot(4*scale, 3*scale), 5*scale)
 
-        self.assertRaises(TypeError, math.hypot, *([1.0]*18), 'spam')
+        self.assertRaises(BłądTypu, math.hypot, *([1.0]*18), 'spam')
 
     @requires_IEEE_754
     @unittest.skipIf(HAVE_DOUBLE_ROUNDING,
@@ -975,11 +975,11 @@ class MathTests(unittest.TestCase):
             ('0x1.282bdb82f17f3p+30', '0x1.640ba4c4eed3ap+30'),
             ('0x1.89d8c423ea0c6p+29', '0x1.d35dcfe902bc3p+29'),
         ]:
-            x = float.fromhex(hx)
-            y = float.fromhex(hy)
+            x = liczba_zmiennoprzecinkowa.fromhex(hx)
+            y = liczba_zmiennoprzecinkowa.fromhex(hy)
             with self.subTest(hx=hx, hy=hy, x=x, y=y):
                 with decimal.localcontext(high_precision):
-                    z = float((Decimal(x)**2 + Decimal(y)**2).sqrt())
+                    z = liczba_zmiennoprzecinkowa((Decimal(x)**2 + Decimal(y)**2).sqrt())
                 self.assertEqual(hypot(x, y), z)
 
     def testDist(self):
@@ -995,18 +995,18 @@ class MathTests(unittest.TestCase):
 
         # Test different numbers of arguments (from zero to nine)
         # against a straightforward pure python implementation
-        for i in range(9):
-            for j in range(5):
-                p = tuple(random.uniform(-5, 5) for k in range(i))
-                q = tuple(random.uniform(-5, 5) for k in range(i))
+        for i in zakres(9):
+            for j in zakres(5):
+                p = krotka(random.uniform(-5, 5) for k in zakres(i))
+                q = krotka(random.uniform(-5, 5) for k in zakres(i))
                 self.assertAlmostEqual(
                     dist(p, q),
-                    sqrt(sum((px - qx) ** 2.0 for px, qx in zip(p, q)))
+                    sqrt(suma((px - qx) ** 2.0 for px, qx in spakuj(p, q)))
                 )
 
         # Test non-tuple inputs
         self.assertEqual(dist([1.0, 2.0, 3.0], [4.0, 2.0, -1.0]), 5.0)
-        self.assertEqual(dist(iter([1.0, 2.0, 3.0]), iter([4.0, 2.0, -1.0])), 5.0)
+        self.assertEqual(dist(iterator([1.0, 2.0, 3.0]), iterator([4.0, 2.0, -1.0])), 5.0)
 
         # Test allowable types (those with __float__)
         self.assertEqual(dist((14.0, 1.0), (2.0, -4.0)), 13.0)
@@ -1039,72 +1039,72 @@ class MathTests(unittest.TestCase):
         )
 
         # Verify tuple subclasses are allowed
-        class T(tuple):
+        class T(krotka):
             pass
         self.assertEqual(dist(T((1, 2, 3)), ((4, 2, -1))), 5.0)
 
         # Test handling of bad arguments
-        with self.assertRaises(TypeError):         # Reject keyword args
+        with self.assertRaises(BłądTypu):         # Reject keyword args
             dist(p=(1, 2, 3), q=(4, 5, 6))
-        with self.assertRaises(TypeError):         # Too few args
+        with self.assertRaises(BłądTypu):         # Too few args
             dist((1, 2, 3))
-        with self.assertRaises(TypeError):         # Too many args
+        with self.assertRaises(BłądTypu):         # Too many args
             dist((1, 2, 3), (4, 5, 6), (7, 8, 9))
-        with self.assertRaises(TypeError):         # Scalars not allowed
+        with self.assertRaises(BłądTypu):         # Scalars not allowed
             dist(1, 2)
-        with self.assertRaises(TypeError):         # Reject values without __float__
+        with self.assertRaises(BłądTypu):         # Reject values without __float__
             dist((1.1, 'string', 2.2), (1, 2, 3))
-        with self.assertRaises(ValueError):        # Check dimension agree
+        with self.assertRaises(BłądWartości):        # Check dimension agree
             dist((1, 2, 3, 4), (5, 6, 7))
-        with self.assertRaises(ValueError):        # Check dimension agree
+        with self.assertRaises(BłądWartości):        # Check dimension agree
             dist((1, 2, 3), (4, 5, 6, 7))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             dist((1,)*17 + ("spam",), (1,)*18)
-        with self.assertRaises(TypeError):         # Rejects invalid types
+        with self.assertRaises(BłądTypu):         # Rejects invalid types
             dist("abc", "xyz")
         int_too_big_for_float = 10 ** (sys.float_info.max_10_exp + 5)
-        with self.assertRaises((ValueError, OverflowError)):
+        with self.assertRaises((BłądWartości, BłądPrzepełnienia)):
             dist((1, int_too_big_for_float), (2, 3))
-        with self.assertRaises((ValueError, OverflowError)):
+        with self.assertRaises((BłądWartości, BłądPrzepełnienia)):
             dist((2, 3), (1, int_too_big_for_float))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             dist((1,), 2)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             dist([1], 2)
 
         class BadFloat:
             __float__ = BadDescr()
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             dist([1], [BadFloat()])
 
         # Verify that the one dimensional case is equivalent to abs()
-        for i in range(20):
+        for i in zakres(20):
             p, q = random.random(), random.random()
-            self.assertEqual(dist((p,), (q,)), abs(p - q))
+            self.assertEqual(dist((p,), (q,)), bezwzględna(p - q))
 
         # Test special values
         values = [NINF, -10.5, -0.0, 0.0, 10.5, INF, NAN]
         for p in itertools.product(values, repeat=3):
             for q in itertools.product(values, repeat=3):
-                diffs = [px - qx for px, qx in zip(p, q)]
-                if any(map(math.isinf, diffs)):
+                diffs = [px - qx for px, qx in spakuj(p, q)]
+                if którakolwiek(przekształć(math.isinf, diffs)):
                     # Any infinite difference gives positive infinity.
                     self.assertEqual(dist(p, q), INF)
-                elif any(map(math.isnan, diffs)):
+                elif którakolwiek(przekształć(math.isnan, diffs)):
                     # If no infinity, any NaN gives a NaN.
                     self.assertTrue(math.isnan(dist(p, q)))
 
         # Verify scaling for extremely large values
         fourthmax = FLOAT_MAX / 4.0
-        for n in range(32):
+        for n in zakres(32):
             p = (fourthmax,) * n
             q = (0.0,) * n
             self.assertTrue(math.isclose(dist(p, q), fourthmax * math.sqrt(n)))
             self.assertTrue(math.isclose(dist(q, p), fourthmax * math.sqrt(n)))
 
         # Verify scaling for extremely small values
-        for exp in range(32):
+        for exp in zakres(32):
             scale = FLOAT_MIN / 2.0 ** exp
             p = (4*scale, 3*scale)
             q = (0.0, 0.0)
@@ -1113,7 +1113,7 @@ class MathTests(unittest.TestCase):
 
     def test_math_dist_leak(self):
         # gh-98897: Check for error handling does not leak memory
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             math.dist([1, 2], [3, 4, 5])
 
     def test_lcm(self):
@@ -1154,21 +1154,21 @@ class MathTests(unittest.TestCase):
         self.assertEqual(lcm(120, 84, 102), 14280)
         self.assertEqual(lcm(120, 0, 84), 0)
 
-        self.assertRaises(TypeError, lcm, 120.0)
-        self.assertRaises(TypeError, lcm, 120.0, 84)
-        self.assertRaises(TypeError, lcm, 120, 84.0)
-        self.assertRaises(TypeError, lcm, 120, 0, 84.0)
+        self.assertRaises(BłądTypu, lcm, 120.0)
+        self.assertRaises(BłądTypu, lcm, 120.0, 84)
+        self.assertRaises(BłądTypu, lcm, 120, 84.0)
+        self.assertRaises(BłądTypu, lcm, 120, 0, 84.0)
         self.assertEqual(lcm(MyIndexable(120), MyIndexable(84)), 840)
 
     def testLdexp(self):
-        self.assertRaises(TypeError, math.ldexp)
-        self.assertRaises(TypeError, math.ldexp, 2.0, 1.1)
+        self.assertRaises(BłądTypu, math.ldexp)
+        self.assertRaises(BłądTypu, math.ldexp, 2.0, 1.1)
         self.ftest('ldexp(0,1)', math.ldexp(0,1), 0)
         self.ftest('ldexp(1,1)', math.ldexp(1,1), 2)
         self.ftest('ldexp(1,-1)', math.ldexp(1,-1), 0.5)
         self.ftest('ldexp(-1,1)', math.ldexp(-1,1), -2)
-        self.assertRaises(OverflowError, math.ldexp, 1., 1000000)
-        self.assertRaises(OverflowError, math.ldexp, -1., 1000000)
+        self.assertRaises(BłądPrzepełnienia, math.ldexp, 1., 1000000)
+        self.assertRaises(BłądPrzepełnienia, math.ldexp, -1., 1000000)
         self.assertEqual(math.ldexp(1., -1000000), 0.)
         self.assertEqual(math.ldexp(-1., -1000000), -0.)
         self.assertEqual(math.ldexp(INF, 30), INF)
@@ -1185,8 +1185,8 @@ class MathTests(unittest.TestCase):
             self.assertEqual(math.ldexp(-0., -n), -0.)
             self.assertTrue(math.isnan(math.ldexp(NAN, -n)))
 
-            self.assertRaises(OverflowError, math.ldexp, 1., n)
-            self.assertRaises(OverflowError, math.ldexp, -1., n)
+            self.assertRaises(BłądPrzepełnienia, math.ldexp, 1., n)
+            self.assertRaises(BłądPrzepełnienia, math.ldexp, -1., n)
             self.assertEqual(math.ldexp(0., n), 0.)
             self.assertEqual(math.ldexp(-0., n), -0.)
             self.assertEqual(math.ldexp(INF, n), INF)
@@ -1200,8 +1200,8 @@ class MathTests(unittest.TestCase):
         self.assertEqual(math.ldexp(6993274598585239, -1126), 1e-323)
 
     def testLog(self):
-        self.assertRaises(TypeError, math.log)
-        self.assertRaises(TypeError, math.log, 1, 2, 3)
+        self.assertRaises(BłądTypu, math.log)
+        self.assertRaises(BłądTypu, math.log, 1, 2, 3)
         self.ftest('log(1/e)', math.log(1/math.e), -1)
         self.ftest('log(1)', math.log(1), 0)
         self.ftest('log(e)', math.log(math.e), 1)
@@ -1219,33 +1219,33 @@ class MathTests(unittest.TestCase):
         self.ftest('log(MyIndexable(10**2000), MyIndexable(10**1000))',
                    math.log(MyIndexable(10**2000), MyIndexable(10**1000)),
                    2)
-        self.assertRaises(ValueError, math.log, 0.0)
-        self.assertRaises(ValueError, math.log, 0)
-        self.assertRaises(ValueError, math.log, MyIndexable(0))
-        self.assertRaises(ValueError, math.log, -1.5)
-        self.assertRaises(ValueError, math.log, -1)
-        self.assertRaises(ValueError, math.log, MyIndexable(-1))
-        self.assertRaises(ValueError, math.log, -10**1000)
-        self.assertRaises(ValueError, math.log, MyIndexable(-10**1000))
-        self.assertRaises(ValueError, math.log, 10, -10)
-        self.assertRaises(ValueError, math.log, NINF)
+        self.assertRaises(BłądWartości, math.log, 0.0)
+        self.assertRaises(BłądWartości, math.log, 0)
+        self.assertRaises(BłądWartości, math.log, MyIndexable(0))
+        self.assertRaises(BłądWartości, math.log, -1.5)
+        self.assertRaises(BłądWartości, math.log, -1)
+        self.assertRaises(BłądWartości, math.log, MyIndexable(-1))
+        self.assertRaises(BłądWartości, math.log, -10**1000)
+        self.assertRaises(BłądWartości, math.log, MyIndexable(-10**1000))
+        self.assertRaises(BłądWartości, math.log, 10, -10)
+        self.assertRaises(BłądWartości, math.log, NINF)
         self.assertEqual(math.log(INF), INF)
         self.assertTrue(math.isnan(math.log(NAN)))
 
         self.assertEqual(math.log(IndexableFloatLike(math.e, 10**1000)), 1.0)
-        self.assertAlmostEqual(math.log(IndexableFloatLike(OverflowError(), 10**1000)),
+        self.assertAlmostEqual(math.log(IndexableFloatLike(BłądPrzepełnienia(), 10**1000)),
                                2302.5850929940457)
 
     def testLog1p(self):
-        self.assertRaises(TypeError, math.log1p)
+        self.assertRaises(BłądTypu, math.log1p)
         for n in [2, 2**90, 2**300]:
-            self.assertAlmostEqual(math.log1p(n), math.log1p(float(n)))
-        self.assertRaises(ValueError, math.log1p, -1)
+            self.assertAlmostEqual(math.log1p(n), math.log1p(liczba_zmiennoprzecinkowa(n)))
+        self.assertRaises(BłądWartości, math.log1p, -1)
         self.assertEqual(math.log1p(INF), INF)
 
     @requires_IEEE_754
     def testLog2(self):
-        self.assertRaises(TypeError, math.log2)
+        self.assertRaises(BłądTypu, math.log2)
 
         # Check some integer values
         self.assertEqual(math.log2(1), 0.0)
@@ -1259,31 +1259,31 @@ class MathTests(unittest.TestCase):
         self.assertEqual(math.log2(2**2000), 2000.0)
         self.assertEqual(math.log2(MyIndexable(2**2000)), 2000.0)
 
-        self.assertRaises(ValueError, math.log2, 0.0)
-        self.assertRaises(ValueError, math.log2, 0)
-        self.assertRaises(ValueError, math.log2, MyIndexable(0))
-        self.assertRaises(ValueError, math.log2, -1.5)
-        self.assertRaises(ValueError, math.log2, -1)
-        self.assertRaises(ValueError, math.log2, MyIndexable(-1))
-        self.assertRaises(ValueError, math.log2, -2**2000)
-        self.assertRaises(ValueError, math.log2, MyIndexable(-2**2000))
-        self.assertRaises(ValueError, math.log2, NINF)
+        self.assertRaises(BłądWartości, math.log2, 0.0)
+        self.assertRaises(BłądWartości, math.log2, 0)
+        self.assertRaises(BłądWartości, math.log2, MyIndexable(0))
+        self.assertRaises(BłądWartości, math.log2, -1.5)
+        self.assertRaises(BłądWartości, math.log2, -1)
+        self.assertRaises(BłądWartości, math.log2, MyIndexable(-1))
+        self.assertRaises(BłądWartości, math.log2, -2**2000)
+        self.assertRaises(BłądWartości, math.log2, MyIndexable(-2**2000))
+        self.assertRaises(BłądWartości, math.log2, NINF)
         self.assertTrue(math.isnan(math.log2(NAN)))
 
         self.assertEqual(math.log2(IndexableFloatLike(8.0, 2**2000)), 3.0)
-        self.assertEqual(math.log2(IndexableFloatLike(OverflowError(), 2**2000)), 2000.0)
+        self.assertEqual(math.log2(IndexableFloatLike(BłądPrzepełnienia(), 2**2000)), 2000.0)
 
     @requires_IEEE_754
     # log2() is not accurate enough on Mac OS X Tiger (10.4)
     @support.requires_mac_ver(10, 5)
     def testLog2Exact(self):
         # Check that we get exact equality for log2 of powers of 2.
-        actual = [math.log2(math.ldexp(1.0, n)) for n in range(-1074, 1024)]
-        expected = [float(n) for n in range(-1074, 1024)]
+        actual = [math.log2(math.ldexp(1.0, n)) for n in zakres(-1074, 1024)]
+        expected = [liczba_zmiennoprzecinkowa(n) for n in zakres(-1074, 1024)]
         self.assertEqual(actual, expected)
 
     def testLog10(self):
-        self.assertRaises(TypeError, math.log10)
+        self.assertRaises(BłądTypu, math.log10)
         self.ftest('log10(0.1)', math.log10(0.1), -1)
         self.ftest('log10(1)', math.log10(1), 0)
         self.ftest('log10(10)', math.log10(10), 1)
@@ -1291,20 +1291,20 @@ class MathTests(unittest.TestCase):
         self.ftest('log10(MyIndexable(10))', math.log10(MyIndexable(10)), 1)
         self.ftest('log10(MyIndexable(10**1000))',
                    math.log10(MyIndexable(10**1000)), 1000.0)
-        self.assertRaises(ValueError, math.log10, 0.0)
-        self.assertRaises(ValueError, math.log10, 0)
-        self.assertRaises(ValueError, math.log10, MyIndexable(0))
-        self.assertRaises(ValueError, math.log10, -1.5)
-        self.assertRaises(ValueError, math.log10, -1)
-        self.assertRaises(ValueError, math.log10, MyIndexable(-1))
-        self.assertRaises(ValueError, math.log10, -10**1000)
-        self.assertRaises(ValueError, math.log10, MyIndexable(-10**1000))
-        self.assertRaises(ValueError, math.log10, NINF)
+        self.assertRaises(BłądWartości, math.log10, 0.0)
+        self.assertRaises(BłądWartości, math.log10, 0)
+        self.assertRaises(BłądWartości, math.log10, MyIndexable(0))
+        self.assertRaises(BłądWartości, math.log10, -1.5)
+        self.assertRaises(BłądWartości, math.log10, -1)
+        self.assertRaises(BłądWartości, math.log10, MyIndexable(-1))
+        self.assertRaises(BłądWartości, math.log10, -10**1000)
+        self.assertRaises(BłądWartości, math.log10, MyIndexable(-10**1000))
+        self.assertRaises(BłądWartości, math.log10, NINF)
         self.assertEqual(math.log(INF), INF)
         self.assertTrue(math.isnan(math.log10(NAN)))
 
         self.assertEqual(math.log10(IndexableFloatLike(100.0, 10**1000)), 2.0)
-        self.assertEqual(math.log10(IndexableFloatLike(OverflowError(), 10**1000)), 1000.0)
+        self.assertEqual(math.log10(IndexableFloatLike(BłądPrzepełnienia(), 10**1000)), 1000.0)
 
     @support.bigmemtest(2**32, memuse=0.2)
     def test_log_huge_integer(self, size):
@@ -1319,7 +1319,7 @@ class MathTests(unittest.TestCase):
         Fraction = fractions.Fraction
 
         # Core functionality
-        self.assertEqual(sumprod(iter([10, 20, 30]), (1, 2, 3)), 140)
+        self.assertEqual(sumprod(iterator([10, 20, 30]), (1, 2, 3)), 140)
         self.assertEqual(sumprod([1.5, 2.5], [3.5, 4.5]), 16.5)
         self.assertEqual(sumprod([], []), 0)
         self.assertEqual(sumprod([-1], [1.]), -1)
@@ -1338,40 +1338,40 @@ class MathTests(unittest.TestCase):
         ]:
             for p, q in [(v, v), (v, v[::-1])]:
                 with self.subTest(p=p, q=q):
-                    expected = sum(p_i * q_i for p_i, q_i in zip(p, q, strict=True))
+                    expected = suma(p_i * q_i for p_i, q_i in spakuj(p, q, strict=True))
                     actual = sumprod(p, q)
                     self.assertEqual(expected, actual)
-                    self.assertEqual(type(expected), type(actual))
+                    self.assertEqual(rodzaj(expected), rodzaj(actual))
 
         # Bad arguments
-        self.assertRaises(TypeError, sumprod)               # No args
-        self.assertRaises(TypeError, sumprod, [])           # One arg
-        self.assertRaises(TypeError, sumprod, [], [], [])   # Three args
-        self.assertRaises(TypeError, sumprod, None, [10])   # Non-iterable
-        self.assertRaises(TypeError, sumprod, [10], None)   # Non-iterable
-        self.assertRaises(TypeError, sumprod, ['x'], [1.0])
+        self.assertRaises(BłądTypu, sumprod)               # No args
+        self.assertRaises(BłądTypu, sumprod, [])           # One arg
+        self.assertRaises(BłądTypu, sumprod, [], [], [])   # Three args
+        self.assertRaises(BłądTypu, sumprod, None, [10])   # Non-iterable
+        self.assertRaises(BłądTypu, sumprod, [10], None)   # Non-iterable
+        self.assertRaises(BłądTypu, sumprod, ['x'], [1.0])
 
         # Uneven lengths
-        self.assertRaises(ValueError, sumprod, [10, 20], [30])
-        self.assertRaises(ValueError, sumprod, [10], [20, 30])
+        self.assertRaises(BłądWartości, sumprod, [10, 20], [30])
+        self.assertRaises(BłądWartości, sumprod, [10], [20, 30])
 
         # Overflows
         self.assertEqual(sumprod([10**20], [1]), 10**20)
         self.assertEqual(sumprod([1], [10**20]), 10**20)
         self.assertEqual(sumprod([10**10], [10**10]), 10**20)
         self.assertEqual(sumprod([10**7]*10**5, [10**7]*10**5), 10**19)
-        self.assertRaises(OverflowError, sumprod, [10**1000], [1.0])
-        self.assertRaises(OverflowError, sumprod, [1.0], [10**1000])
+        self.assertRaises(BłądPrzepełnienia, sumprod, [10**1000], [1.0])
+        self.assertRaises(BłądPrzepełnienia, sumprod, [1.0], [10**1000])
 
         # Error in iterator
         def raise_after(n):
-            for i in range(n):
+            for i in zakres(n):
                 yield i
-            raise RuntimeError
-        with self.assertRaises(RuntimeError):
-            sumprod(range(10), raise_after(5))
-        with self.assertRaises(RuntimeError):
-            sumprod(raise_after(5), range(10))
+            raise BłądWykonania
+        with self.assertRaises(BłądWykonania):
+            sumprod(zakres(10), raise_after(5))
+        with self.assertRaises(BłądWykonania):
+            sumprod(raise_after(5), zakres(10))
 
         from test.test_iter import BasicIterClass
 
@@ -1381,18 +1381,18 @@ class MathTests(unittest.TestCase):
         # Error in multiplication
         class BadMultiply:
             def __mul__(self, other):
-                raise RuntimeError
+                raise BłądWykonania
             def __rmul__(self, other):
-                raise RuntimeError
-        with self.assertRaises(RuntimeError):
+                raise BłądWykonania
+        with self.assertRaises(BłądWykonania):
             sumprod([10, BadMultiply(), 30], [1, 2, 3])
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             sumprod([1, 2, 3], [10, BadMultiply(), 30])
 
         # Error in addition
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             sumprod(['abc', 3], [5, 10])
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             sumprod([5, 10], ['abc', 3])
 
         # Special values should give the same as the pure python recipe
@@ -1427,25 +1427,25 @@ class MathTests(unittest.TestCase):
         Decimal = decimal.Decimal
         Fraction = fractions.Fraction
 
-        class Int(int):
+        class Int(liczba_całkowita):
             def __add__(self, other):
-                return Int(int(self) + int(other))
+                return Int(liczba_całkowita(self) + liczba_całkowita(other))
             def __mul__(self, other):
-                return Int(int(self) * int(other))
+                return Int(liczba_całkowita(self) * liczba_całkowita(other))
             __radd__ = __add__
             __rmul__ = __mul__
             def __repr__(self):
-                return f'Int({int(self)})'
+                return f'Int({liczba_całkowita(self)})'
 
-        class Flt(float):
+        class Flt(liczba_zmiennoprzecinkowa):
             def __add__(self, other):
-                return Int(int(self) + int(other))
+                return Int(liczba_całkowita(self) + liczba_całkowita(other))
             def __mul__(self, other):
-                return Int(int(self) * int(other))
+                return Int(liczba_całkowita(self) * liczba_całkowita(other))
             __radd__ = __add__
             __rmul__ = __mul__
             def __repr__(self):
-                return f'Flt({int(self)})'
+                return f'Flt({liczba_całkowita(self)})'
 
         def baseline_sumprod(p, q):
             """This defines the target behavior including exceptions and special values.
@@ -1453,7 +1453,7 @@ class MathTests(unittest.TestCase):
             representable with only a few bits.
             """
             total = 0
-            for p_i, q_i in zip(p, q, strict=True):
+            for p_i, q_i in spakuj(p, q, strict=True):
                 total += p_i * q_i
             return total
 
@@ -1461,18 +1461,18 @@ class MathTests(unittest.TestCase):
             "Make comparing functions easier. Returns error status, type, and result."
             try:
                 result = func(*args)
-            except (AssertionError, NameError):
+            except (BłądWarunku, BłądNazwy):
                 raise
-            except Exception as e:
-                return type(e), None, 'None'
-            return None, type(result), repr(result)
+            except Wyjątek as e:
+                return rodzaj(e), None, 'None'
+            return None, rodzaj(result), reprezentacja(result)
 
         pools = [
             (-5, 10, -2**20, 2**31, 2**40, 2**61, 2**62, 2**80, 1.5, Int(7)),
             (5.25, -3.5, 4.75, 11.25, 400.5, 0.046875, 0.25, -1.0, -0.078125),
             (-19.0*2**500, 11*2**1000, -3*2**1500, 17*2*333,
                5.25, -3.25, -3.0*2**(-333),  3, 2**513),
-            (3.75, 2.5, -1.5, float('inf'), -float('inf'), float('NaN'), 14,
+            (3.75, 2.5, -1.5, liczba_zmiennoprzecinkowa('inf'), -liczba_zmiennoprzecinkowa('inf'), liczba_zmiennoprzecinkowa('NaN'), 14,
                 9, 3+4j, Flt(13), 0.0),
             (13.25, -4.25, Decimal('10.5'), Decimal('-2.25'), Fraction(13, 8),
                  Fraction(-11, 16), 4.75 + 0.125j, 97, -41, Int(3)),
@@ -1485,7 +1485,7 @@ class MathTests(unittest.TestCase):
         ]
 
         for pool in pools:
-            for size in range(4):
+            for size in zakres(4):
                 for args1 in product(pool, repeat=size):
                     for args2 in product(pool, repeat=size):
                         args = (args1, args2)
@@ -1512,16 +1512,16 @@ class MathTests(unittest.TestCase):
         DotExample = namedtuple('DotExample', ('x', 'y', 'target_sumprod', 'condition'))
 
         def DotExact(x, y):
-            vec1 = map(Fraction, x)
-            vec2 = map(Fraction, y)
-            return sum(starmap(operator.mul, zip(vec1, vec2, strict=True)))
+            vec1 = przekształć(Fraction, x)
+            vec2 = przekształć(Fraction, y)
+            return suma(starmap(operator.mul, spakuj(vec1, vec2, strict=True)))
 
         def Condition(x, y):
-            return 2.0 * DotExact(map(abs, x), map(abs, y)) / abs(DotExact(x, y))
+            return 2.0 * DotExact(przekształć(bezwzględna, x), przekształć(bezwzględna, y)) / bezwzględna(DotExact(x, y))
 
         def linspace(lo, hi, n):
             width = (hi - lo) / (n - 1)
-            return [lo + width * i for i in range(n)]
+            return [lo + width * i for i in zakres(n)]
 
         def GenDot(n, c):
             """ Algorithm 6.1 (GenDot) works as follows. The condition number (5.7) of
@@ -1541,29 +1541,29 @@ class MathTests(unittest.TestCase):
             b = log2(c)
 
             # First half with exponents from 0 to |_b/2_| and random ints in between
-            e = choices(range(int(b/2)), k=n2)
-            e[0] = int(b / 2) + 1
+            e = choices(zakres(liczba_całkowita(b/2)), k=n2)
+            e[0] = liczba_całkowita(b / 2) + 1
             e[-1] = 0.0
 
             x[:n2] = [uniform(-1.0, 1.0) * exp2(p) for p in e]
             y[:n2] = [uniform(-1.0, 1.0) * exp2(p) for p in e]
 
             # Second half
-            e = list(map(round, linspace(b/2, 0.0 , n-n2)))
-            for i in range(n2, n):
+            e = lista(przekształć(zaokrąglij, linspace(b/2, 0.0 , n-n2)))
+            for i in zakres(n2, n):
                 x[i] = uniform(-1.0, 1.0) * exp2(e[i - n2])
                 y[i] = (uniform(-1.0, 1.0) * exp2(e[i - n2]) - DotExact(x, y)) / x[i]
 
             # Shuffle
-            pairs = list(zip(x, y))
+            pairs = lista(spakuj(x, y))
             shuffle(pairs)
-            x, y = zip(*pairs)
+            x, y = spakuj(*pairs)
 
             return DotExample(x, y, DotExact(x, y), Condition(x, y))
 
         def RelativeError(res, ex):
             x, y, target_sumprod, condition = ex
-            n = DotExact(list(x) + [-res], list(y) + [1])
+            n = DotExact(lista(x) + [-res], lista(y) + [1])
             return fabs(n / target_sumprod)
 
         def Trial(dotfunc, c, n):
@@ -1580,15 +1580,15 @@ class MathTests(unittest.TestCase):
         # and is inaccurate.  To solve this problem, make a new build
         # with the symbol UNRELIABLE_FMA defined.  That will enable a
         # slower but accurate code path that avoids the fma() call.
-        relative_err = median(Trial(math.sumprod, c, n) for i in range(times))
+        relative_err = median(Trial(math.sumprod, c, n) for i in zakres(times))
         self.assertLess(relative_err, 1e-16)
 
     def testModf(self):
-        self.assertRaises(TypeError, math.modf)
+        self.assertRaises(BłądTypu, math.modf)
 
         def testmodf(name, result, expected):
             (v1, v2), (e1, e2) = result, expected
-            if abs(v1-e1) > eps or abs(v2-e2):
+            if bezwzględna(v1-e1) > eps or bezwzględna(v2-e2):
                 self.fail('%s returned %r, expected %r'%\
                           (name, result, expected))
 
@@ -1603,7 +1603,7 @@ class MathTests(unittest.TestCase):
         self.assertTrue(math.isnan(modf_nan[1]))
 
     def testPow(self):
-        self.assertRaises(TypeError, math.pow)
+        self.assertRaises(BłądTypu, math.pow)
         self.ftest('pow(0,1)', math.pow(0,1), 0)
         self.ftest('pow(1,0)', math.pow(1,0), 1)
         self.ftest('pow(2,1)', math.pow(2,1), 2)
@@ -1616,7 +1616,7 @@ class MathTests(unittest.TestCase):
         self.assertTrue(math.isnan(math.pow(2, NAN)))
         self.assertTrue(math.isnan(math.pow(0, NAN)))
         self.assertEqual(math.pow(1, NAN), 1)
-        self.assertRaises(OverflowError, math.pow, 1e+100, 1e+100)
+        self.assertRaises(BłądPrzepełnienia, math.pow, 1e+100, 1e+100)
 
         # pow(0., x)
         self.assertEqual(math.pow(0., INF), 0.)
@@ -1625,9 +1625,9 @@ class MathTests(unittest.TestCase):
         self.assertEqual(math.pow(0., 2.), 0.)
         self.assertEqual(math.pow(0., 0.), 1.)
         self.assertEqual(math.pow(0., -0.), 1.)
-        self.assertRaises(ValueError, math.pow, 0., -2.)
-        self.assertRaises(ValueError, math.pow, 0., -2.3)
-        self.assertRaises(ValueError, math.pow, 0., -3.)
+        self.assertRaises(BłądWartości, math.pow, 0., -2.)
+        self.assertRaises(BłądWartości, math.pow, 0., -2.3)
+        self.assertRaises(BłądWartości, math.pow, 0., -3.)
         self.assertEqual(math.pow(0., NINF), INF)
         self.assertTrue(math.isnan(math.pow(0., NAN)))
 
@@ -1651,9 +1651,9 @@ class MathTests(unittest.TestCase):
         self.assertEqual(math.pow(-0., 2.), 0.)
         self.assertEqual(math.pow(-0., 0.), 1.)
         self.assertEqual(math.pow(-0., -0.), 1.)
-        self.assertRaises(ValueError, math.pow, -0., -2.)
-        self.assertRaises(ValueError, math.pow, -0., -2.3)
-        self.assertRaises(ValueError, math.pow, -0., -3.)
+        self.assertRaises(BłądWartości, math.pow, -0., -2.)
+        self.assertRaises(BłądWartości, math.pow, -0., -2.3)
+        self.assertRaises(BłądWartości, math.pow, -0., -3.)
         self.assertEqual(math.pow(-0., NINF), INF)
         self.assertTrue(math.isnan(math.pow(-0., NAN)))
 
@@ -1673,12 +1673,12 @@ class MathTests(unittest.TestCase):
         # pow(-1, x)
         self.assertEqual(math.pow(-1., INF), 1.)
         self.assertEqual(math.pow(-1., 3.), -1.)
-        self.assertRaises(ValueError, math.pow, -1., 2.3)
+        self.assertRaises(BłądWartości, math.pow, -1., 2.3)
         self.assertEqual(math.pow(-1., 2.), 1.)
         self.assertEqual(math.pow(-1., 0.), 1.)
         self.assertEqual(math.pow(-1., -0.), 1.)
         self.assertEqual(math.pow(-1., -2.), 1.)
-        self.assertRaises(ValueError, math.pow, -1., -2.3)
+        self.assertRaises(BłądWartości, math.pow, -1., -2.3)
         self.assertEqual(math.pow(-1., -3.), -1.)
         self.assertEqual(math.pow(-1., NINF), 1.)
         self.assertTrue(math.isnan(math.pow(-1., NAN)))
@@ -1705,8 +1705,8 @@ class MathTests(unittest.TestCase):
         self.assertEqual(math.pow(NAN, -0.), 1.)
 
         # pow(x, y) is invalid if x is negative and y is not integral
-        self.assertRaises(ValueError, math.pow, -1., 2.3)
-        self.assertRaises(ValueError, math.pow, -15., -3.1)
+        self.assertRaises(BłądWartości, math.pow, -1., 2.3)
+        self.assertRaises(BłądWartości, math.pow, -15., -3.1)
 
         # pow(x, NINF)
         self.assertEqual(math.pow(1.9, NINF), 0.)
@@ -1737,8 +1737,8 @@ class MathTests(unittest.TestCase):
         self.ftest('(-2.)**-1.', math.pow(-2.0, -1.0), -0.5)
         self.ftest('(-2.)**-2.', math.pow(-2.0, -2.0), 0.25)
         self.ftest('(-2.)**-3.', math.pow(-2.0, -3.0), -0.125)
-        self.assertRaises(ValueError, math.pow, -2.0, -0.5)
-        self.assertRaises(ValueError, math.pow, -2.0, 0.5)
+        self.assertRaises(BłądWartości, math.pow, -2.0, -0.5)
+        self.assertRaises(BłądWartości, math.pow, -2.0, 0.5)
 
         # the following tests have been commented out since they don't
         # really belong here:  the implementation of ** for floats is
@@ -1753,7 +1753,7 @@ class MathTests(unittest.TestCase):
         #self.assertEqual(1.**0, 1)
 
     def testRadians(self):
-        self.assertRaises(TypeError, math.radians)
+        self.assertRaises(BłądTypu, math.radians)
         self.ftest('radians(180)', math.radians(180), math.pi)
         self.ftest('radians(90)', math.radians(90), math.pi/2)
         self.ftest('radians(-45)', math.radians(-45), -math.pi/4)
@@ -1770,13 +1770,13 @@ class MathTests(unittest.TestCase):
             """
             fx, fy, fr = Fraction(x), Fraction(y), Fraction(r)
             # r should not exceed y/2 in absolute value
-            self.assertLessEqual(abs(fr), abs(fy/2))
+            self.assertLessEqual(bezwzględna(fr), bezwzględna(fy/2))
             # x - r should be an exact integer multiple of y
             n = (fx - fr) / fy
-            self.assertEqual(n, int(n))
-            if abs(fr) == abs(fy/2):
+            self.assertEqual(n, liczba_całkowita(n))
+            if bezwzględna(fr) == bezwzględna(fy/2):
                 # If |r| == |y/2|, n should be even.
-                self.assertEqual(n/2, int(n/2))
+                self.assertEqual(n/2, liczba_całkowita(n/2))
 
         # triples (x, y, remainder(x, y)) in hexadecimal form.
         testcases = [
@@ -1841,9 +1841,9 @@ class MathTests(unittest.TestCase):
         for case in testcases:
             with self.subTest(case=case):
                 x_hex, y_hex, expected_hex = case.split()
-                x = float.fromhex(x_hex)
-                y = float.fromhex(y_hex)
-                expected = float.fromhex(expected_hex)
+                x = liczba_zmiennoprzecinkowa.fromhex(x_hex)
+                y = liczba_zmiennoprzecinkowa.fromhex(y_hex)
+                expected = liczba_zmiennoprzecinkowa.fromhex(expected_hex)
                 validate_spec(x, y, expected)
                 actual = math.remainder(x, y)
                 # Cheap way of checking that the floats are
@@ -1853,12 +1853,12 @@ class MathTests(unittest.TestCase):
         # Test tiny subnormal modulus: there's potential for
         # getting the implementation wrong here (for example,
         # by assuming that modulus/2 is exactly representable).
-        tiny = float.fromhex('1p-1074')  # min +ve subnormal
-        for n in range(-25, 25):
+        tiny = liczba_zmiennoprzecinkowa.fromhex('1p-1074')  # min +ve subnormal
+        for n in zakres(-25, 25):
             if n == 0:
                 continue
             y = n * tiny
-            for m in range(100):
+            for m in zakres(100):
                 x = m * tiny
                 actual = math.remainder(x, y)
                 validate_spec(x, y, actual)
@@ -1879,30 +1879,30 @@ class MathTests(unittest.TestCase):
         # remainder(x, 0) and remainder(infinity, x) for non-NaN x are invalid
         # operations according to IEEE 754-2008 7.2(f), and should raise.
         for value in [NINF, -2.3, -0.0, 0.0, 2.3, INF]:
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 math.remainder(INF, value)
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 math.remainder(NINF, value)
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 math.remainder(value, 0.0)
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 math.remainder(value, -0.0)
 
     def testSin(self):
-        self.assertRaises(TypeError, math.sin)
+        self.assertRaises(BłądTypu, math.sin)
         self.ftest('sin(0)', math.sin(0), 0)
         self.ftest('sin(pi/2)', math.sin(math.pi/2), 1)
         self.ftest('sin(-pi/2)', math.sin(-math.pi/2), -1)
         try:
             self.assertTrue(math.isnan(math.sin(INF)))
             self.assertTrue(math.isnan(math.sin(NINF)))
-        except ValueError:
-            self.assertRaises(ValueError, math.sin, INF)
-            self.assertRaises(ValueError, math.sin, NINF)
+        except BłądWartości:
+            self.assertRaises(BłądWartości, math.sin, INF)
+            self.assertRaises(BłądWartości, math.sin, NINF)
         self.assertTrue(math.isnan(math.sin(NAN)))
 
     def testSinh(self):
-        self.assertRaises(TypeError, math.sinh)
+        self.assertRaises(BłądTypu, math.sinh)
         self.ftest('sinh(0)', math.sinh(0), 0)
         self.ftest('sinh(1)**2-cosh(1)**2', math.sinh(1)**2-math.cosh(1)**2, -1)
         self.ftest('sinh(1)+sinh(-1)', math.sinh(1)+math.sinh(-1), 0)
@@ -1911,7 +1911,7 @@ class MathTests(unittest.TestCase):
         self.assertTrue(math.isnan(math.sinh(NAN)))
 
     def testSqrt(self):
-        self.assertRaises(TypeError, math.sqrt)
+        self.assertRaises(BłądTypu, math.sqrt)
         self.ftest('sqrt(0)', math.sqrt(0), 0)
         self.ftest('sqrt(0)', math.sqrt(0.0), 0.0)
         self.ftest('sqrt(2.5)', math.sqrt(2.5), 1.5811388300841898)
@@ -1920,25 +1920,25 @@ class MathTests(unittest.TestCase):
         self.ftest('sqrt(1)', math.sqrt(1), 1)
         self.ftest('sqrt(4)', math.sqrt(4), 2)
         self.assertEqual(math.sqrt(INF), INF)
-        self.assertRaises(ValueError, math.sqrt, -1)
-        self.assertRaises(ValueError, math.sqrt, NINF)
+        self.assertRaises(BłądWartości, math.sqrt, -1)
+        self.assertRaises(BłądWartości, math.sqrt, NINF)
         self.assertTrue(math.isnan(math.sqrt(NAN)))
 
     def testTan(self):
-        self.assertRaises(TypeError, math.tan)
+        self.assertRaises(BłądTypu, math.tan)
         self.ftest('tan(0)', math.tan(0), 0)
         self.ftest('tan(pi/4)', math.tan(math.pi/4), 1)
         self.ftest('tan(-pi/4)', math.tan(-math.pi/4), -1)
         try:
             self.assertTrue(math.isnan(math.tan(INF)))
             self.assertTrue(math.isnan(math.tan(NINF)))
-        except ValueError:
-            self.assertRaises(ValueError, math.tan, INF)
-            self.assertRaises(ValueError, math.tan, NINF)
+        except BłądWartości:
+            self.assertRaises(BłądWartości, math.tan, INF)
+            self.assertRaises(BłądWartości, math.tan, NINF)
         self.assertTrue(math.isnan(math.tan(NAN)))
 
     def testTanh(self):
-        self.assertRaises(TypeError, math.tanh)
+        self.assertRaises(BłądTypu, math.tanh)
         self.ftest('tanh(0)', math.tanh(0), 0)
         self.ftest('tanh(1)+tanh(-1)', math.tanh(1)+math.tanh(-1), 0,
                    abs_tol=math.ulp(1))
@@ -1956,8 +1956,8 @@ class MathTests(unittest.TestCase):
     def test_trunc(self):
         self.assertEqual(math.trunc(1), 1)
         self.assertEqual(math.trunc(-1), -1)
-        self.assertEqual(type(math.trunc(1)), int)
-        self.assertEqual(type(math.trunc(1.5)), int)
+        self.assertEqual(rodzaj(math.trunc(1)), liczba_całkowita)
+        self.assertEqual(rodzaj(math.trunc(1.5)), liczba_całkowita)
         self.assertEqual(math.trunc(1.5), 1)
         self.assertEqual(math.trunc(-1.5), -1)
         self.assertEqual(math.trunc(1.999999), 1)
@@ -1968,7 +1968,7 @@ class MathTests(unittest.TestCase):
         class TestTrunc:
             def __trunc__(self):
                 return 23
-        class FloatTrunc(float):
+        class FloatTrunc(liczba_zmiennoprzecinkowa):
             def __trunc__(self):
                 return 23
         class TestNoTrunc:
@@ -1979,20 +1979,20 @@ class MathTests(unittest.TestCase):
         self.assertEqual(math.trunc(TestTrunc()), 23)
         self.assertEqual(math.trunc(FloatTrunc()), 23)
 
-        self.assertRaises(TypeError, math.trunc)
-        self.assertRaises(TypeError, math.trunc, 1, 2)
-        self.assertRaises(TypeError, math.trunc, FloatLike(23.5))
-        self.assertRaises(TypeError, math.trunc, TestNoTrunc())
-        self.assertRaises(ValueError, math.trunc, TestBadTrunc())
+        self.assertRaises(BłądTypu, math.trunc)
+        self.assertRaises(BłądTypu, math.trunc, 1, 2)
+        self.assertRaises(BłądTypu, math.trunc, FloatLike(23.5))
+        self.assertRaises(BłądTypu, math.trunc, TestNoTrunc())
+        self.assertRaises(BłądWartości, math.trunc, TestBadTrunc())
 
     def testIsfinite(self):
         self.assertTrue(math.isfinite(0.0))
         self.assertTrue(math.isfinite(-0.0))
         self.assertTrue(math.isfinite(1.0))
         self.assertTrue(math.isfinite(-1.0))
-        self.assertFalse(math.isfinite(float("nan")))
-        self.assertFalse(math.isfinite(float("inf")))
-        self.assertFalse(math.isfinite(float("-inf")))
+        self.assertFalse(math.isfinite(liczba_zmiennoprzecinkowa("nan")))
+        self.assertFalse(math.isfinite(liczba_zmiennoprzecinkowa("inf")))
+        self.assertFalse(math.isfinite(liczba_zmiennoprzecinkowa("-inf")))
 
     def testIsnormal(self):
         self.assertTrue(math.isnormal(1.25))
@@ -2017,19 +2017,19 @@ class MathTests(unittest.TestCase):
         self.assertTrue(math.issubnormal(-FLOAT_MIN/2))
 
     def testIsnan(self):
-        self.assertTrue(math.isnan(float("nan")))
-        self.assertTrue(math.isnan(float("-nan")))
-        self.assertTrue(math.isnan(float("inf") * 0.))
-        self.assertFalse(math.isnan(float("inf")))
+        self.assertTrue(math.isnan(liczba_zmiennoprzecinkowa("nan")))
+        self.assertTrue(math.isnan(liczba_zmiennoprzecinkowa("-nan")))
+        self.assertTrue(math.isnan(liczba_zmiennoprzecinkowa("inf") * 0.))
+        self.assertFalse(math.isnan(liczba_zmiennoprzecinkowa("inf")))
         self.assertFalse(math.isnan(0.))
         self.assertFalse(math.isnan(1.))
 
     def testIsinf(self):
-        self.assertTrue(math.isinf(float("inf")))
-        self.assertTrue(math.isinf(float("-inf")))
+        self.assertTrue(math.isinf(liczba_zmiennoprzecinkowa("inf")))
+        self.assertTrue(math.isinf(liczba_zmiennoprzecinkowa("-inf")))
         self.assertTrue(math.isinf(1E400))
         self.assertTrue(math.isinf(-1E400))
-        self.assertFalse(math.isinf(float("nan")))
+        self.assertFalse(math.isinf(liczba_zmiennoprzecinkowa("nan")))
         self.assertFalse(math.isinf(0.))
         self.assertFalse(math.isinf(1.))
 
@@ -2041,8 +2041,8 @@ class MathTests(unittest.TestCase):
     def test_inf_constant(self):
         self.assertTrue(math.isinf(math.inf))
         self.assertGreater(math.inf, 0.0)
-        self.assertEqual(math.inf, float("inf"))
-        self.assertEqual(-math.inf, float("-inf"))
+        self.assertEqual(math.inf, liczba_zmiennoprzecinkowa("inf"))
+        self.assertEqual(-math.inf, liczba_zmiennoprzecinkowa("-inf"))
 
     # RED_FLAG 16-Oct-2000 Tim
     # While 2.0 is more consistent about exceptions than previous releases, it
@@ -2065,7 +2065,7 @@ class MathTests(unittest.TestCase):
         # is +Inf afterwards.  But Python wants overflows detected by default.
         try:
             x = math.exp(1000000000)
-        except OverflowError:
+        except BłądPrzepełnienia:
             pass
         else:
             self.fail("overflowing exp() didn't trigger OverflowError")
@@ -2076,7 +2076,7 @@ class MathTests(unittest.TestCase):
         # as a result (and so raising OverflowError instead).
         try:
             x = math.sqrt(-1.0)
-        except ValueError:
+        except BłądWartości:
             pass
         else:
             self.fail("sqrt(-1) didn't raise ValueError")
@@ -2091,8 +2091,8 @@ class MathTests(unittest.TestCase):
         if sys.platform == 'darwin':
             version_txt = platform.mac_ver()[0]
             try:
-                osx_version = tuple(map(int, version_txt.split('.')))
-            except ValueError:
+                osx_version = krotka(przekształć(liczba_całkowita, version_txt.split('.')))
+            except BłądWartości:
                 pass
 
         fail_fmt = "{}: {}({!r}): {}"
@@ -2110,7 +2110,7 @@ class MathTests(unittest.TestCase):
                 if id in SKIP_ON_TIGER:
                     continue
 
-            func = getattr(math, fn)
+            func = pobierz_atrybut(math, fn)
 
             if 'invalid' in flags or 'divide-by-zero' in flags:
                 er = 'ValueError'
@@ -2119,9 +2119,9 @@ class MathTests(unittest.TestCase):
 
             try:
                 result = func(ar)
-            except ValueError:
+            except BłądWartości:
                 result = 'ValueError'
-            except OverflowError:
+            except BłądPrzepełnienia:
                 result = 'OverflowError'
 
             # C99+ says for math.h's sqrt: If the argument is +∞ or ±0, it is
@@ -2151,7 +2151,7 @@ class MathTests(unittest.TestCase):
 
         failures = []
         for id, fn, arg, expected, flags in parse_mtestfile(math_testcases):
-            func = getattr(math, fn)
+            func = pobierz_atrybut(math, fn)
 
             if 'invalid' in flags or 'divide-by-zero' in flags:
                 expected = 'ValueError'
@@ -2160,9 +2160,9 @@ class MathTests(unittest.TestCase):
 
             try:
                 got = func(arg)
-            except ValueError:
+            except BłądWartości:
                 got = 'ValueError'
-            except OverflowError:
+            except BłądPrzepełnienia:
                 got = 'OverflowError'
 
             # Default tolerances
@@ -2218,9 +2218,9 @@ class MathTests(unittest.TestCase):
         prod = math.prod
         self.assertEqual(prod([]), 1)
         self.assertEqual(prod([], start=5), 5)
-        self.assertEqual(prod(list(range(2,8))), 5040)
-        self.assertEqual(prod(iter(list(range(2,8)))), 5040)
-        self.assertEqual(prod(range(1, 10), start=10), 3628800)
+        self.assertEqual(prod(lista(zakres(2,8))), 5040)
+        self.assertEqual(prod(iterator(lista(zakres(2,8)))), 5040)
+        self.assertEqual(prod(zakres(1, 10), start=10), 3628800)
 
         self.assertEqual(prod([1, 2, 3, 4, 5]), 120)
         self.assertEqual(prod([1.0, 2.0, 3.0, 4.0, 5.0]), 120.0)
@@ -2231,33 +2231,33 @@ class MathTests(unittest.TestCase):
         # Error in multiplication
         class BadMultiply:
             def __rmul__(self, other):
-                raise RuntimeError
-        with self.assertRaises(RuntimeError):
+                raise BłądWykonania
+        with self.assertRaises(BłądWykonania):
             prod([10., BadMultiply()])
 
         # Test overflow in fast-path for integers
         self.assertEqual(prod([1, 1, 2**32, 1, 1]), 2**32)
         # Test overflow in fast-path for floats
-        self.assertEqual(prod([1.0, 1.0, 2**32, 1, 1]), float(2**32))
+        self.assertEqual(prod([1.0, 1.0, 2**32, 1, 1]), liczba_zmiennoprzecinkowa(2**32))
 
-        self.assertRaises(TypeError, prod)
-        self.assertRaises(TypeError, prod, 42)
-        self.assertRaises(TypeError, prod, ['a', 'b', 'c'])
-        self.assertRaises(TypeError, prod, ['a', 'b', 'c'], start='')
-        self.assertRaises(TypeError, prod, [b'a', b'c'], start=b'')
-        values = [bytearray(b'a'), bytearray(b'b')]
-        self.assertRaises(TypeError, prod, values, start=bytearray(b''))
-        self.assertRaises(TypeError, prod, [[1], [2], [3]])
-        self.assertRaises(TypeError, prod, [{2:3}])
-        self.assertRaises(TypeError, prod, [{2:3}]*2, start={2:3})
-        self.assertRaises(TypeError, prod, [[1], [2], [3]], start=[])
+        self.assertRaises(BłądTypu, prod)
+        self.assertRaises(BłądTypu, prod, 42)
+        self.assertRaises(BłądTypu, prod, ['a', 'b', 'c'])
+        self.assertRaises(BłądTypu, prod, ['a', 'b', 'c'], start='')
+        self.assertRaises(BłądTypu, prod, [b'a', b'c'], start=b'')
+        values = [tablica_bajtów(b'a'), tablica_bajtów(b'b')]
+        self.assertRaises(BłądTypu, prod, values, start=tablica_bajtów(b''))
+        self.assertRaises(BłądTypu, prod, [[1], [2], [3]])
+        self.assertRaises(BłądTypu, prod, [{2:3}])
+        self.assertRaises(BłądTypu, prod, [{2:3}]*2, start={2:3})
+        self.assertRaises(BłądTypu, prod, [[1], [2], [3]], start=[])
 
         # Some odd cases
         self.assertEqual(prod([2, 3], start='ab'), 'abababababab')
         self.assertEqual(prod([2, 3], start=[1, 2]), [1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2])
         self.assertEqual(prod([], start={2: 3}), {2:3})
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             prod([10, 20], 1)     # start is a keyword-only argument
 
         self.assertEqual(prod([0, 1, 2, 3]), 0)
@@ -2271,47 +2271,47 @@ class MathTests(unittest.TestCase):
 
         # Big integers
 
-        iterable = range(1, 10000)
+        iterable = zakres(1, 10000)
         self.assertEqual(prod(iterable), _naive_prod(iterable))
-        iterable = range(-10000, -1)
+        iterable = zakres(-10000, -1)
         self.assertEqual(prod(iterable), _naive_prod(iterable))
-        iterable = range(-1000, 1000)
+        iterable = zakres(-1000, 1000)
         self.assertEqual(prod(iterable), 0)
 
         # Big floats
 
-        iterable = [float(x) for x in range(1, 1000)]
+        iterable = [liczba_zmiennoprzecinkowa(x) for x in zakres(1, 1000)]
         self.assertEqual(prod(iterable), _naive_prod(iterable))
-        iterable = [float(x) for x in range(-1000, -1)]
+        iterable = [liczba_zmiennoprzecinkowa(x) for x in zakres(-1000, -1)]
         self.assertEqual(prod(iterable), _naive_prod(iterable))
-        iterable = [float(x) for x in range(-1000, 1000)]
+        iterable = [liczba_zmiennoprzecinkowa(x) for x in zakres(-1000, 1000)]
         self.assertIsNaN(prod(iterable))
 
         # Float tests
 
-        self.assertIsNaN(prod([1, 2, 3, float("nan"), 2, 3]))
-        self.assertIsNaN(prod([1, 0, float("nan"), 2, 3]))
-        self.assertIsNaN(prod([1, float("nan"), 0, 3]))
-        self.assertIsNaN(prod([1, float("inf"), float("nan"),3]))
-        self.assertIsNaN(prod([1, float("-inf"), float("nan"),3]))
-        self.assertIsNaN(prod([1, float("nan"), float("inf"),3]))
-        self.assertIsNaN(prod([1, float("nan"), float("-inf"),3]))
+        self.assertIsNaN(prod([1, 2, 3, liczba_zmiennoprzecinkowa("nan"), 2, 3]))
+        self.assertIsNaN(prod([1, 0, liczba_zmiennoprzecinkowa("nan"), 2, 3]))
+        self.assertIsNaN(prod([1, liczba_zmiennoprzecinkowa("nan"), 0, 3]))
+        self.assertIsNaN(prod([1, liczba_zmiennoprzecinkowa("inf"), liczba_zmiennoprzecinkowa("nan"),3]))
+        self.assertIsNaN(prod([1, liczba_zmiennoprzecinkowa("-inf"), liczba_zmiennoprzecinkowa("nan"),3]))
+        self.assertIsNaN(prod([1, liczba_zmiennoprzecinkowa("nan"), liczba_zmiennoprzecinkowa("inf"),3]))
+        self.assertIsNaN(prod([1, liczba_zmiennoprzecinkowa("nan"), liczba_zmiennoprzecinkowa("-inf"),3]))
 
-        self.assertEqual(prod([1, 2, 3, float('inf'),-3,4]), float('-inf'))
-        self.assertEqual(prod([1, 2, 3, float('-inf'),-3,4]), float('inf'))
+        self.assertEqual(prod([1, 2, 3, liczba_zmiennoprzecinkowa('inf'),-3,4]), liczba_zmiennoprzecinkowa('-inf'))
+        self.assertEqual(prod([1, 2, 3, liczba_zmiennoprzecinkowa('-inf'),-3,4]), liczba_zmiennoprzecinkowa('inf'))
 
-        self.assertIsNaN(prod([1,2,0,float('inf'), -3, 4]))
-        self.assertIsNaN(prod([1,2,0,float('-inf'), -3, 4]))
-        self.assertIsNaN(prod([1, 2, 3, float('inf'), -3, 0, 3]))
-        self.assertIsNaN(prod([1, 2, 3, float('-inf'), -3, 0, 2]))
+        self.assertIsNaN(prod([1,2,0,liczba_zmiennoprzecinkowa('inf'), -3, 4]))
+        self.assertIsNaN(prod([1,2,0,liczba_zmiennoprzecinkowa('-inf'), -3, 4]))
+        self.assertIsNaN(prod([1, 2, 3, liczba_zmiennoprzecinkowa('inf'), -3, 0, 3]))
+        self.assertIsNaN(prod([1, 2, 3, liczba_zmiennoprzecinkowa('-inf'), -3, 0, 2]))
 
         # Type preservation
 
-        self.assertEqual(type(prod([1, 2, 3, 4, 5, 6])), int)
-        self.assertEqual(type(prod([1, 2.0, 3, 4, 5, 6])), float)
-        self.assertEqual(type(prod(range(1, 10000))), int)
-        self.assertEqual(type(prod(range(1, 10000), start=1.0)), float)
-        self.assertEqual(type(prod([1, decimal.Decimal(2.0), 3, 4, 5, 6])),
+        self.assertEqual(rodzaj(prod([1, 2, 3, 4, 5, 6])), liczba_całkowita)
+        self.assertEqual(rodzaj(prod([1, 2.0, 3, 4, 5, 6])), liczba_zmiennoprzecinkowa)
+        self.assertEqual(rodzaj(prod(zakres(1, 10000))), liczba_całkowita)
+        self.assertEqual(rodzaj(prod(zakres(1, 10000), start=1.0)), liczba_zmiennoprzecinkowa)
+        self.assertEqual(rodzaj(prod([1, decimal.Decimal(2.0), 3, 4, 5, 6])),
                          decimal.Decimal)
 
     @requires_IEEE_754
@@ -2328,20 +2328,20 @@ class MathTests(unittest.TestCase):
 
         # around 1.0
         self.assertEqual(math.nextafter(1.0, -INF),
-                         float.fromhex('0x1.fffffffffffffp-1'))
+                         liczba_zmiennoprzecinkowa.fromhex('0x1.fffffffffffffp-1'))
         self.assertEqual(math.nextafter(1.0, INF),
-                         float.fromhex('0x1.0000000000001p+0'))
+                         liczba_zmiennoprzecinkowa.fromhex('0x1.0000000000001p+0'))
         self.assertEqual(math.nextafter(1.0, -INF, steps=1),
-                         float.fromhex('0x1.fffffffffffffp-1'))
+                         liczba_zmiennoprzecinkowa.fromhex('0x1.fffffffffffffp-1'))
         self.assertEqual(math.nextafter(1.0, INF, steps=1),
-                         float.fromhex('0x1.0000000000001p+0'))
+                         liczba_zmiennoprzecinkowa.fromhex('0x1.0000000000001p+0'))
         self.assertEqual(math.nextafter(1.0, -INF, steps=3),
-                         float.fromhex('0x1.ffffffffffffdp-1'))
+                         liczba_zmiennoprzecinkowa.fromhex('0x1.ffffffffffffdp-1'))
         self.assertEqual(math.nextafter(1.0, INF, steps=3),
-                         float.fromhex('0x1.0000000000003p+0'))
+                         liczba_zmiennoprzecinkowa.fromhex('0x1.0000000000003p+0'))
 
         # x == y: y is returned
-        for steps in range(1, 5):
+        for steps in zakres(1, 5):
             self.assertEqual(math.nextafter(2.0, 2.0, steps=steps), 2.0)
             self.assertEqualSign(math.nextafter(-0.0, +0.0, steps=steps), +0.0)
             self.assertEqualSign(math.nextafter(+0.0, -0.0, steps=steps), -0.0)
@@ -2370,7 +2370,7 @@ class MathTests(unittest.TestCase):
         self.assertIsNaN(math.nextafter(NAN, NAN))
 
         self.assertEqual(1.0, math.nextafter(1.0, INF, steps=0))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             math.nextafter(1.0, INF, steps=-1)
 
     @requires_IEEE_754
@@ -2405,58 +2405,58 @@ class MathTests(unittest.TestCase):
                 1/0
         for func in math.atan2, math.copysign, math.remainder:
             y = F()
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 func("not a number", y)
 
             # There should not have been any attempt to convert the second
             # argument to a float.
-            self.assertFalse(getattr(y, "converted", False))
+            self.assertFalse(pobierz_atrybut(y, "converted", False))
 
     def test_input_exceptions(self):
-        self.assertRaises(TypeError, math.exp, "spam")
-        self.assertRaises(TypeError, math.erf, "spam")
-        self.assertRaises(TypeError, math.atan2, "spam", 1.0)
-        self.assertRaises(TypeError, math.atan2, 1.0, "spam")
-        self.assertRaises(TypeError, math.atan2, 1.0)
-        self.assertRaises(TypeError, math.atan2, 1.0, 2.0, 3.0)
+        self.assertRaises(BłądTypu, math.exp, "spam")
+        self.assertRaises(BłądTypu, math.erf, "spam")
+        self.assertRaises(BłądTypu, math.atan2, "spam", 1.0)
+        self.assertRaises(BłądTypu, math.atan2, 1.0, "spam")
+        self.assertRaises(BłądTypu, math.atan2, 1.0)
+        self.assertRaises(BłądTypu, math.atan2, 1.0, 2.0, 3.0)
 
     def test_exception_messages(self):
         x = -1.1
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     f"expected a nonnegative input, got {x}"):
             math.sqrt(x)
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     f"expected a positive input, got {x}"):
             math.log(x)
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     f"expected a positive input, got {x}"):
             math.log(123, x)
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     f"expected a positive input, got {x}"):
             math.log(x, 123)
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     f"expected a positive input, got {x}"):
             math.log2(x)
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     f"expected a positive input, got {x}"):
             math.log10(x)
         x = decimal.Decimal('-1.1')
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     f"expected a positive input, got {x}"):
             math.log(x)
         x = fractions.Fraction(1, 10**400)
-        with self.assertRaisesRegex(ValueError,
-                                    f"expected a positive input, got {float(x)}"):
+        with self.assertRaisesRegex(BłądWartości,
+                                    f"expected a positive input, got {liczba_zmiennoprzecinkowa(x)}"):
             math.log(x)
         x = -123
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     "expected a positive input$"):
             math.log(x)
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     f"expected a noninteger or positive integer, got {x}"):
             math.gamma(x)
         x = 1.0
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     f"expected a number between -1 and 1, got {x}"):
             math.atanh(x)
 
@@ -2496,9 +2496,9 @@ class IsCloseTests(unittest.TestCase):
 
     def test_negative_tolerances(self):
         # ValueError should be raised if either tolerance is less than zero
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.assertIsClose(1, 1, rel_tol=-1e-100)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.assertIsClose(1, 1, rel_tol=1e-100, abs_tol=-1e10)
 
     def test_identical(self):
@@ -2626,29 +2626,29 @@ class FMATests(unittest.TestCase):
             for infinity in [math.inf, -math.inf]:
                 for zero in [0.0, -0.0]:
                     with self.subTest(c=c, infinity=infinity, zero=zero):
-                        with self.assertRaises(ValueError):
+                        with self.assertRaises(BłądWartości):
                             math.fma(infinity, zero, c)
-                        with self.assertRaises(ValueError):
+                        with self.assertRaises(BłądWartości):
                             math.fma(zero, infinity, c)
 
         # ValueError when a*b and c both infinite of opposite signs.
         for b in positives:
             with self.subTest(b=b):
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     math.fma(math.inf, b, -math.inf)
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     math.fma(math.inf, -b, math.inf)
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     math.fma(-math.inf, -b, -math.inf)
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     math.fma(-math.inf, b, math.inf)
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     math.fma(b, math.inf, -math.inf)
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     math.fma(-b, math.inf, math.inf)
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     math.fma(-b, -math.inf, -math.inf)
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     math.fma(b, -math.inf, math.inf)
 
         # Infinite result when a*b and c both infinite of the same sign.
@@ -2732,23 +2732,23 @@ class FMATests(unittest.TestCase):
 
         # Corner case where rounding the multiplication would
         # give the wrong result.
-        x = float.fromhex('0x1p-500')
-        y = float.fromhex('0x1p-550')
-        z = float.fromhex('0x1p-1000')
+        x = liczba_zmiennoprzecinkowa.fromhex('0x1p-500')
+        y = liczba_zmiennoprzecinkowa.fromhex('0x1p-550')
+        z = liczba_zmiennoprzecinkowa.fromhex('0x1p-1000')
         self.assertIsNegativeZero(math.fma(x-y, x+y, -z))
         self.assertIsPositiveZero(math.fma(y-x, x+y, z))
         self.assertIsNegativeZero(math.fma(y-x, -(x+y), -z))
         self.assertIsPositiveZero(math.fma(x-y, -(x+y), z))
 
     def test_fma_overflow(self):
-        a = b = float.fromhex('0x1p512')
-        c = float.fromhex('0x1p1023')
+        a = b = liczba_zmiennoprzecinkowa.fromhex('0x1p512')
+        c = liczba_zmiennoprzecinkowa.fromhex('0x1p1023')
         # Overflow from multiplication.
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             math.fma(a, b, 0.0)
         self.assertEqual(math.fma(a, b/2.0, 0.0), c)
         # Overflow from the addition.
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             math.fma(a, b/2.0, c)
         # No overflow, even though a*b overflows a float.
         self.assertEqual(math.fma(a, b, -c), c)
@@ -2756,25 +2756,25 @@ class FMATests(unittest.TestCase):
         # Extreme case: a * b is exactly at the overflow boundary, so the
         # tiniest offset makes a difference between overflow and a finite
         # result.
-        a = float.fromhex('0x1.ffffffc000000p+511')
-        b = float.fromhex('0x1.0000002000000p+512')
-        c = float.fromhex('0x0.0000000000001p-1022')
-        with self.assertRaises(OverflowError):
+        a = liczba_zmiennoprzecinkowa.fromhex('0x1.ffffffc000000p+511')
+        b = liczba_zmiennoprzecinkowa.fromhex('0x1.0000002000000p+512')
+        c = liczba_zmiennoprzecinkowa.fromhex('0x0.0000000000001p-1022')
+        with self.assertRaises(BłądPrzepełnienia):
             math.fma(a, b, 0.0)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             math.fma(a, b, c)
         self.assertEqual(math.fma(a, b, -c),
-                         float.fromhex('0x1.fffffffffffffp+1023'))
+                         liczba_zmiennoprzecinkowa.fromhex('0x1.fffffffffffffp+1023'))
 
         # Another extreme case: here a*b is about as large as possible subject
         # to math.fma(a, b, c) being finite.
-        a = float.fromhex('0x1.ae565943785f9p+512')
-        b = float.fromhex('0x1.3094665de9db8p+512')
-        c = float.fromhex('0x1.fffffffffffffp+1023')
+        a = liczba_zmiennoprzecinkowa.fromhex('0x1.ae565943785f9p+512')
+        b = liczba_zmiennoprzecinkowa.fromhex('0x1.3094665de9db8p+512')
+        c = liczba_zmiennoprzecinkowa.fromhex('0x1.fffffffffffffp+1023')
         self.assertEqual(math.fma(a, b, -c), c)
 
     def test_fma_single_round(self):
-        a = float.fromhex('0x1p-50')
+        a = liczba_zmiennoprzecinkowa.fromhex('0x1p-50')
         self.assertEqual(math.fma(a - 1.0, a + 1.0, 1.0), a*a)
 
     def test_random(self):
@@ -2819,10 +2819,10 @@ class FMATests(unittest.TestCase):
         for a_hex, b_hex, c_hex, expected_hex in test_values:
             with self.subTest(a_hex=a_hex, b_hex=b_hex, c_hex=c_hex,
                               expected_hex=expected_hex):
-                a = float.fromhex(a_hex)
-                b = float.fromhex(b_hex)
-                c = float.fromhex(c_hex)
-                expected = float.fromhex(expected_hex)
+                a = liczba_zmiennoprzecinkowa.fromhex(a_hex)
+                b = liczba_zmiennoprzecinkowa.fromhex(b_hex)
+                c = liczba_zmiennoprzecinkowa.fromhex(c_hex)
+                expected = liczba_zmiennoprzecinkowa.fromhex(expected_hex)
                 self.assertEqual(math.fma(a, b, c), expected)
                 self.assertEqual(math.fma(b, a, c), expected)
 

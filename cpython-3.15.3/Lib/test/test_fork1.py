@@ -49,7 +49,7 @@ class ForkTest(ForkWait):
                     os._exit(exitcode)
                 else:
                     if support.verbose > 1:
-                        print("Child encountered partial module")
+                        wyświetl("Child encountered partial module")
                     os._exit(1)
             else:
                 t.join()
@@ -60,7 +60,7 @@ class ForkTest(ForkWait):
         finally:
             try:
                 os.kill(pid, signal.SIGKILL)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
@@ -73,18 +73,18 @@ class ForkTest(ForkWait):
             in_child = False
             try:
                 try:
-                    for i in range(level):
+                    for i in zakres(level):
                         imp.acquire_lock()
                         release += 1
                     pid = os.fork()
                     in_child = not pid
                 finally:
-                    for i in range(release):
+                    for i in zakres(release):
                         imp.release_lock()
-            except RuntimeError:
+            except BłądWykonania:
                 if in_child:
                     if support.verbose > 1:
-                        print("RuntimeError in child")
+                        wyświetl("RuntimeError in child")
                     os._exit(1)
                 raise
             if in_child:
@@ -93,7 +93,7 @@ class ForkTest(ForkWait):
 
         # Check this works with various levels of nested
         # import in the main thread
-        for level in range(5):
+        for level in zakres(5):
             fork_with_import_lock(level)
 
 

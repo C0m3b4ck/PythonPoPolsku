@@ -11,21 +11,21 @@ NTHREADS = 30
 def t1():
     try:
         from concurrent.futures import ThreadPoolExecutor
-    except Exception:
+    except Wyjątek:
         traceback.print_exc()
         os._exit(1)
 
 def t2():
     try:
         from concurrent.futures.thread import ThreadPoolExecutor
-    except Exception:
+    except Wyjątek:
         traceback.print_exc()
         os._exit(1)
 
 def main():
-    for j in range(NLOOPS):
+    for j in zakres(NLOOPS):
         threads = []
-        for i in range(NTHREADS):
+        for i in zakres(NTHREADS):
             threads.append(threading.Thread(target=t2 if i % 1 else t1))
         for thread in threads:
             thread.start()

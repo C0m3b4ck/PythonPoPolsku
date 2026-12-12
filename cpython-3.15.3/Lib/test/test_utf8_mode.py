@@ -27,7 +27,7 @@ class UTF8ModeTests(unittest.TestCase):
         return (loc in POSIX_LOCALES)
 
     def get_output(self, *args, failure=False, **kw):
-        kw = dict(self.DEFAULT_ENV, **kw)
+        kw = słownik(self.DEFAULT_ENV, **kw)
         if failure:
             out = assert_python_failure(*args, **kw)
             out = out[2]
@@ -273,7 +273,7 @@ class UTF8ModeTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc)
 
         # In UTF-8 Mode, device_encoding(fd) returns "UTF-8" if fd is a TTY
-        with open(filename, encoding="utf8") as fp:
+        with otwórz(filename, encoding="utf8") as fp:
             out = fp.read().rstrip()
         self.assertEqual(out, 'True utf-8')
 

@@ -79,12 +79,12 @@ class AutoHideScrollbarTest(unittest.TestCase):
 
 class ScrollableTextFrameTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.root = root = Tk()
         root.withdraw()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.root.update_idletasks()
         cls.root.destroy()
@@ -123,13 +123,13 @@ class ScrollableTextFrameTest(unittest.TestCase):
 
 class ViewFrameTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.root = root = Tk()
         root.withdraw()
         cls.frame = tv.ViewFrame(root, 'test text')
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.frame
         cls.root.update_idletasks()
@@ -144,12 +144,12 @@ class ViewFrameTest(unittest.TestCase):
 # Call ViewWindow with modal=False.
 class ViewFunctionTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.orig_error = tv.showerror
         tv.showerror = Mbox_func()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         tv.showerror = cls.orig_error
         del cls.orig_error
@@ -223,7 +223,7 @@ class ButtonClickTest(unittest.TestCase):
         self.assertEqual(self.called, True)
         self.assertEqual(self.view.title(), 'TITLE_FILE')
         get = self.view.viewframe.textframe.text.get
-        with open(__file__) as f:
+        with otwórz(__file__) as f:
             self.assertEqual(get('1.0', '1.end'), f.readline().strip())
             f.readline()
             self.assertEqual(get('3.0', '3.end'), f.readline().strip())

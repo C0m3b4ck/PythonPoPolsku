@@ -15,34 +15,34 @@ from unittest.mock import (
 )
 
 
-class Iter(object):
+class Iter(obiekt):
     def __init__(self):
-        self.thing = iter(['this', 'is', 'an', 'iter'])
+        self.thing = iterator(['this', 'is', 'an', 'iter'])
 
     def __iter__(self):
         return self
 
     def next(self):
-        return next(self.thing)
+        return następny(self.thing)
 
     __next__ = next
 
 
-class Something(object):
+class Something(obiekt):
     def meth(self, a, b, c, d=None): pass
 
-    @classmethod
+    @metoda_klasowa
     def cmeth(cls, a, b, c, d=None): pass
 
-    @staticmethod
+    @metoda_statyczna
     def smeth(a, b, c, d=None): pass
 
 
-class SomethingElse(object):
+class SomethingElse(obiekt):
     def __init__(self):
         self._instance = None
 
-    @property
+    @właściwość
     def instance(self):
         if not self._instance:
             self._instance = 'object'
@@ -64,7 +64,7 @@ class MockTest(unittest.TestCase):
         # if __all__ is badly defined then import * will raise an error
         # We have to exec it because you can't import * inside a method
         # in Python 3
-        exec("from unittest.mock import *")
+        wykonaj("from unittest.mock import *")
 
 
     def test_constructor(self):
@@ -111,8 +111,8 @@ class MockTest(unittest.TestCase):
     def test_change_side_effect_via_delegate(self):
         def f(): pass
         mock = create_autospec(f)
-        mock.mock.side_effect = TypeError()
-        with self.assertRaises(TypeError):
+        mock.mock.side_effect = BłądTypu()
+        with self.assertRaises(BłądTypu):
             mock()
 
     def test_create_autospec_should_be_configurable_by_kwargs(self):
@@ -120,9 +120,9 @@ class MockTest(unittest.TestCase):
         the parent mock during initialization."""
         mocked_result = 'mocked value'
         class_mock = create_autospec(spec=Something, **{
-            'return_value.meth.side_effect': [ValueError, DEFAULT],
+            'return_value.meth.side_effect': [BłądWartości, DEFAULT],
             'return_value.meth.return_value': mocked_result})
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             class_mock().meth(a=None, b=None, c=None)
         self.assertEqual(class_mock().meth(a=None, b=None, c=None), mocked_result)
         # Only the parent mock should be configurable because the user will
@@ -136,58 +136,58 @@ class MockTest(unittest.TestCase):
 
     def test_repr(self):
         mock = Mock(name='foo')
-        self.assertIn('foo', repr(mock))
-        self.assertIn("'%s'" % id(mock), repr(mock))
+        self.assertIn('foo', reprezentacja(mock))
+        self.assertIn("'%s'" % identyfikator(mock), reprezentacja(mock))
 
         mocks = [(Mock(), 'mock'), (Mock(name='bar'), 'bar')]
         for mock, name in mocks:
-            self.assertIn('%s.bar' % name, repr(mock.bar))
-            self.assertIn('%s.foo()' % name, repr(mock.foo()))
-            self.assertIn('%s.foo().bing' % name, repr(mock.foo().bing))
-            self.assertIn('%s()' % name, repr(mock()))
-            self.assertIn('%s()()' % name, repr(mock()()))
+            self.assertIn('%s.bar' % name, reprezentacja(mock.bar))
+            self.assertIn('%s.foo()' % name, reprezentacja(mock.foo()))
+            self.assertIn('%s.foo().bing' % name, reprezentacja(mock.foo().bing))
+            self.assertIn('%s()' % name, reprezentacja(mock()))
+            self.assertIn('%s()()' % name, reprezentacja(mock()()))
             self.assertIn('%s()().foo.bar.baz().bing' % name,
-                          repr(mock()().foo.bar.baz().bing))
+                          reprezentacja(mock()().foo.bar.baz().bing))
 
 
     def test_repr_with_spec(self):
-        class X(object):
+        class X(obiekt):
             pass
 
         mock = Mock(spec=X)
-        self.assertIn(" spec='X' ", repr(mock))
+        self.assertIn(" spec='X' ", reprezentacja(mock))
 
         mock = Mock(spec=X())
-        self.assertIn(" spec='X' ", repr(mock))
+        self.assertIn(" spec='X' ", reprezentacja(mock))
 
         mock = Mock(spec_set=X)
-        self.assertIn(" spec_set='X' ", repr(mock))
+        self.assertIn(" spec_set='X' ", reprezentacja(mock))
 
         mock = Mock(spec_set=X())
-        self.assertIn(" spec_set='X' ", repr(mock))
+        self.assertIn(" spec_set='X' ", reprezentacja(mock))
 
         mock = Mock(spec=X, name='foo')
-        self.assertIn(" spec='X' ", repr(mock))
-        self.assertIn(" name='foo' ", repr(mock))
+        self.assertIn(" spec='X' ", reprezentacja(mock))
+        self.assertIn(" name='foo' ", reprezentacja(mock))
 
         mock = Mock(name='foo')
-        self.assertNotIn("spec", repr(mock))
+        self.assertNotIn("spec", reprezentacja(mock))
 
         mock = Mock()
-        self.assertNotIn("spec", repr(mock))
+        self.assertNotIn("spec", reprezentacja(mock))
 
         mock = Mock(spec=['foo'])
-        self.assertNotIn("spec", repr(mock))
+        self.assertNotIn("spec", reprezentacja(mock))
 
 
     def test_side_effect(self):
         mock = Mock()
 
         def effect(*args, **kwargs):
-            raise SystemError('kablooie')
+            raise BłądSystemowy('kablooie')
 
         mock.side_effect = effect
-        self.assertRaises(SystemError, mock, 1, 2, fish=3)
+        self.assertRaises(BłądSystemowy, mock, 1, 2, fish=3)
         mock.assert_called_with(1, 2, fish=3)
 
         results = [1, 2, 3]
@@ -230,13 +230,13 @@ class MockTest(unittest.TestCase):
         def f(): pass
 
         mock = create_autospec(f)
-        mock.side_effect = ValueError('Bazinga!')
-        self.assertRaisesRegex(ValueError, 'Bazinga!', mock)
+        mock.side_effect = BłądWartości('Bazinga!')
+        self.assertRaisesRegex(BłądWartości, 'Bazinga!', mock)
 
 
     def test_autospec_mock(self):
-        class A(object):
-            class B(object):
+        class A(obiekt):
+            class B(obiekt):
                 C = None
 
         with mock.patch.object(A, 'B'):
@@ -285,7 +285,7 @@ class MockTest(unittest.TestCase):
         result = "real result"
 
         class Result:
-            @staticmethod
+            @metoda_statyczna
             def get_result():
                 """This is a static method because when the mocked instance of
                 'Result' will call this method, it won't be able to consume
@@ -477,10 +477,10 @@ class MockTest(unittest.TestCase):
 
         # Will raise an exception if it fails
         mock.assert_called_with()
-        self.assertRaises(AssertionError, mock.assert_called_with, 1)
+        self.assertRaises(BłądWarunku, mock.assert_called_with, 1)
 
         mock.reset_mock()
-        self.assertRaises(AssertionError, mock.assert_called_with)
+        self.assertRaises(BłądWarunku, mock.assert_called_with)
 
         mock(1, 2, 3, a='fish', b='nothing')
         mock.assert_called_with(1, 2, 3, a='fish', b='nothing')
@@ -500,12 +500,12 @@ class MockTest(unittest.TestCase):
         mock(1, b=2, c=3)
         mock.assert_called_with(1, 2, 3)
         mock.assert_called_with(a=1, b=2, c=3)
-        self.assertRaises(AssertionError, mock.assert_called_with,
+        self.assertRaises(BłądWarunku, mock.assert_called_with,
                           1, b=3, c=2)
         # Expected call doesn't match the spec's signature
-        with self.assertRaises(AssertionError) as cm:
+        with self.assertRaises(BłądWarunku) as cm:
             mock.assert_called_with(e=8)
-        self.assertIsInstance(cm.exception.__cause__, TypeError)
+        self.assertIsInstance(cm.exception.__cause__, BłądTypu)
 
 
     def test_assert_called_with_method_spec(self):
@@ -513,7 +513,7 @@ class MockTest(unittest.TestCase):
             mock(1, b=2, c=3)
             mock.assert_called_with(1, 2, 3)
             mock.assert_called_with(a=1, b=2, c=3)
-            self.assertRaises(AssertionError, mock.assert_called_with,
+            self.assertRaises(BłądWarunku, mock.assert_called_with,
                               1, b=3, c=2)
 
         mock = Mock(spec=Something().meth)
@@ -530,9 +530,9 @@ class MockTest(unittest.TestCase):
 
     def test_assert_called_exception_message(self):
         msg = "Expected '{0}' to have been called"
-        with self.assertRaisesRegex(AssertionError, msg.format('mock')):
+        with self.assertRaisesRegex(BłądWarunku, msg.format('mock')):
             Mock().assert_called()
-        with self.assertRaisesRegex(AssertionError, msg.format('test_name')):
+        with self.assertRaisesRegex(BłądWarunku, msg.format('test_name')):
             Mock(name="test_name").assert_called()
 
 
@@ -544,10 +544,10 @@ class MockTest(unittest.TestCase):
         mock.assert_called_once_with()
 
         mock()
-        self.assertRaises(AssertionError, mock.assert_called_once_with)
+        self.assertRaises(BłądWarunku, mock.assert_called_once_with)
 
         mock.reset_mock()
-        self.assertRaises(AssertionError, mock.assert_called_once_with)
+        self.assertRaises(BłądWarunku, mock.assert_called_once_with)
 
         mock('foo', 'bar', baz=2)
         mock.assert_called_once_with('foo', 'bar', baz=2)
@@ -555,7 +555,7 @@ class MockTest(unittest.TestCase):
         mock.reset_mock()
         mock('foo', 'bar', baz=2)
         self.assertRaises(
-            AssertionError,
+            BłądWarunku,
             lambda: mock.assert_called_once_with('bob', 'bar', baz=2)
         )
 
@@ -563,7 +563,7 @@ class MockTest(unittest.TestCase):
         m = Mock()
         m(1)
         m(2)
-        self.assertRaisesRegex(AssertionError,
+        self.assertRaisesRegex(BłądWarunku,
             re.escape("Calls: [call(1), call(2)]"),
             lambda: m.assert_called_once_with(2))
 
@@ -576,17 +576,17 @@ class MockTest(unittest.TestCase):
         mock(1, b=2, c=3)
         mock.assert_called_once_with(1, 2, 3)
         mock.assert_called_once_with(a=1, b=2, c=3)
-        self.assertRaises(AssertionError, mock.assert_called_once_with,
+        self.assertRaises(BłądWarunku, mock.assert_called_once_with,
                           1, b=3, c=2)
         # Expected call doesn't match the spec's signature
-        with self.assertRaises(AssertionError) as cm:
+        with self.assertRaises(BłądWarunku) as cm:
             mock.assert_called_once_with(e=8)
-        self.assertIsInstance(cm.exception.__cause__, TypeError)
+        self.assertIsInstance(cm.exception.__cause__, BłądTypu)
         # Mock called more than once => always fails
         mock(4, 5, 6)
-        self.assertRaises(AssertionError, mock.assert_called_once_with,
+        self.assertRaises(BłądWarunku, mock.assert_called_once_with,
                           1, 2, 3)
-        self.assertRaises(AssertionError, mock.assert_called_once_with,
+        self.assertRaises(BłądWarunku, mock.assert_called_once_with,
                           4, 5, 6)
 
 
@@ -663,14 +663,14 @@ class MockTest(unittest.TestCase):
                 # this should be allowed
                 mock.something
                 self.assertRaisesRegex(
-                    AttributeError,
+                    BłądAtrybutu,
                     "Mock object has no attribute 'something_else'",
-                    getattr, mock, 'something_else'
+                    pobierz_atrybut, mock, 'something_else'
                 )
 
 
     def test_from_spec(self):
-        class Something(object):
+        class Something(obiekt):
             x = 3
             __something__ = None
             def y(self): pass
@@ -681,14 +681,14 @@ class MockTest(unittest.TestCase):
             mock.y
             mock.__something__
             self.assertRaisesRegex(
-                AttributeError,
+                BłądAtrybutu,
                 "Mock object has no attribute 'z'",
-                getattr, mock, 'z'
+                pobierz_atrybut, mock, 'z'
             )
             self.assertRaisesRegex(
-                AttributeError,
+                BłądAtrybutu,
                 "Mock object has no attribute '__foobar__'",
-                getattr, mock, '__foobar__'
+                pobierz_atrybut, mock, '__foobar__'
             )
 
         test_attributes(Mock(spec=Something))
@@ -716,13 +716,13 @@ class MockTest(unittest.TestCase):
 
 
     def test_wraps_prevents_automatic_creation_of_mocks(self):
-        class Real(object):
+        class Real(obiekt):
             pass
 
         real = Real()
         mock = Mock(wraps=real)
 
-        self.assertRaises(AttributeError, lambda: mock.new_attr())
+        self.assertRaises(BłądAtrybutu, lambda: mock.new_attr())
 
 
     def test_wraps_call_with_nondefault_return_value(self):
@@ -736,14 +736,14 @@ class MockTest(unittest.TestCase):
 
 
     def test_wraps_attributes(self):
-        class Real(object):
+        class Real(obiekt):
             attribute = Mock()
 
         real = Real()
 
         mock = Mock(wraps=real)
         self.assertEqual(mock.attribute(), real.attribute())
-        self.assertRaises(AttributeError, lambda: mock.fish)
+        self.assertRaises(BłądAtrybutu, lambda: mock.fish)
 
         self.assertNotEqual(mock.attribute, real.attribute)
         result = mock.attribute.frog(1, 2, fish=3)
@@ -752,7 +752,7 @@ class MockTest(unittest.TestCase):
 
 
     def test_customize_wrapped_object_with_side_effect_iterable_with_default(self):
-        class Real(object):
+        class Real(obiekt):
             def method(self):
                 return sentinel.ORIGINAL_VALUE
 
@@ -762,11 +762,11 @@ class MockTest(unittest.TestCase):
 
         self.assertEqual(mock.method(), sentinel.VALUE1)
         self.assertEqual(mock.method(), sentinel.ORIGINAL_VALUE)
-        self.assertRaises(StopIteration, mock.method)
+        self.assertRaises(ZatrzymanieIteracji, mock.method)
 
 
     def test_customize_wrapped_object_with_side_effect_iterable(self):
-        class Real(object):
+        class Real(obiekt):
             def method(self): pass
 
         real = Real()
@@ -775,22 +775,22 @@ class MockTest(unittest.TestCase):
 
         self.assertEqual(mock.method(), sentinel.VALUE1)
         self.assertEqual(mock.method(), sentinel.VALUE2)
-        self.assertRaises(StopIteration, mock.method)
+        self.assertRaises(ZatrzymanieIteracji, mock.method)
 
 
     def test_customize_wrapped_object_with_side_effect_exception(self):
-        class Real(object):
+        class Real(obiekt):
             def method(self): pass
 
         real = Real()
         mock = Mock(wraps=real)
-        mock.method.side_effect = RuntimeError
+        mock.method.side_effect = BłądWykonania
 
-        self.assertRaises(RuntimeError, mock.method)
+        self.assertRaises(BłądWykonania, mock.method)
 
 
     def test_customize_wrapped_object_with_side_effect_function(self):
-        class Real(object):
+        class Real(obiekt):
             def method(self): pass
         def side_effect():
             return sentinel.VALUE
@@ -803,7 +803,7 @@ class MockTest(unittest.TestCase):
 
 
     def test_customize_wrapped_object_with_return_value(self):
-        class Real(object):
+        class Real(obiekt):
             def method(self): pass
 
         real = Real()
@@ -815,7 +815,7 @@ class MockTest(unittest.TestCase):
 
     def test_customize_wrapped_object_with_return_value_and_side_effect(self):
         # side_effect should always take precedence over return_value.
-        class Real(object):
+        class Real(obiekt):
             def method(self): pass
 
         real = Real()
@@ -825,12 +825,12 @@ class MockTest(unittest.TestCase):
 
         self.assertEqual(mock.method(), sentinel.VALUE1)
         self.assertEqual(mock.method(), sentinel.VALUE2)
-        self.assertRaises(StopIteration, mock.method)
+        self.assertRaises(ZatrzymanieIteracji, mock.method)
 
 
     def test_customize_wrapped_object_with_return_value_and_side_effect2(self):
         # side_effect can return DEFAULT to default to return_value
-        class Real(object):
+        class Real(obiekt):
             def method(self): pass
 
         real = Real()
@@ -842,7 +842,7 @@ class MockTest(unittest.TestCase):
 
 
     def test_customize_wrapped_object_with_return_value_and_side_effect_default(self):
-        class Real(object):
+        class Real(obiekt):
             def method(self): pass
 
         real = Real()
@@ -852,7 +852,7 @@ class MockTest(unittest.TestCase):
 
         self.assertEqual(mock.method(), sentinel.VALUE1)
         self.assertEqual(mock.method(), sentinel.RETURN)
-        self.assertRaises(StopIteration, mock.method)
+        self.assertRaises(ZatrzymanieIteracji, mock.method)
 
 
     def test_magic_method_wraps_dict(self):
@@ -907,54 +907,54 @@ class MockTest(unittest.TestCase):
 
 
     def test_exceptional_side_effect(self):
-        mock = Mock(side_effect=AttributeError)
-        self.assertRaises(AttributeError, mock)
+        mock = Mock(side_effect=BłądAtrybutu)
+        self.assertRaises(BłądAtrybutu, mock)
 
-        mock = Mock(side_effect=AttributeError('foo'))
-        self.assertRaises(AttributeError, mock)
+        mock = Mock(side_effect=BłądAtrybutu('foo'))
+        self.assertRaises(BłądAtrybutu, mock)
 
 
     def test_baseexceptional_side_effect(self):
-        mock = Mock(side_effect=KeyboardInterrupt)
-        self.assertRaises(KeyboardInterrupt, mock)
+        mock = Mock(side_effect=PrzerwanieKlawiatury)
+        self.assertRaises(PrzerwanieKlawiatury, mock)
 
-        mock = Mock(side_effect=KeyboardInterrupt('foo'))
-        self.assertRaises(KeyboardInterrupt, mock)
+        mock = Mock(side_effect=PrzerwanieKlawiatury('foo'))
+        self.assertRaises(PrzerwanieKlawiatury, mock)
 
 
     def test_assert_called_with_message(self):
         mock = Mock()
-        self.assertRaisesRegex(AssertionError, 'not called',
+        self.assertRaisesRegex(BłądWarunku, 'not called',
                                 mock.assert_called_with)
 
 
     def test_assert_called_once_with_message(self):
         mock = Mock(name='geoffrey')
-        self.assertRaisesRegex(AssertionError,
+        self.assertRaisesRegex(BłądWarunku,
                      r"Expected 'geoffrey' to be called once\.",
                      mock.assert_called_once_with)
 
 
     def test__name__(self):
         mock = Mock()
-        self.assertRaises(AttributeError, lambda: mock.__name__)
+        self.assertRaises(BłądAtrybutu, lambda: mock.__name__)
 
         mock.__name__ = 'foo'
         self.assertEqual(mock.__name__, 'foo')
 
 
     def test_spec_list_subclass(self):
-        class Sub(list):
+        class Sub(lista):
             pass
         mock = Mock(spec=Sub(['foo']))
 
         mock.append(3)
         mock.append.assert_called_with(3)
-        self.assertRaises(AttributeError, getattr, mock, 'foo')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, mock, 'foo')
 
 
     def test_spec_class(self):
-        class X(object):
+        class X(obiekt):
             pass
 
         mock = Mock(spec=X)
@@ -994,7 +994,7 @@ class MockTest(unittest.TestCase):
 
 
     def test_setting_attribute_with_spec_set(self):
-        class X(object):
+        class X(obiekt):
             y = 3
 
         mock = Mock(spec=X)
@@ -1005,7 +1005,7 @@ class MockTest(unittest.TestCase):
             mock.x = 'foo'
 
         mock.y = 'foo'
-        self.assertRaises(AttributeError, set_attr)
+        self.assertRaises(BłądAtrybutu, set_attr)
 
 
     def test_copy(self):
@@ -1013,7 +1013,7 @@ class MockTest(unittest.TestCase):
         self.addCleanup(sys.setrecursionlimit, current)
 
         # can't use sys.maxint as this doesn't exist in Python 3
-        sys.setrecursionlimit(int(10e8))
+        sys.setrecursionlimit(liczba_całkowita(10e8))
         # this segfaults without the fix in place
         copy.copy(Mock())
 
@@ -1023,19 +1023,19 @@ class MockTest(unittest.TestCase):
             def _get(self):
                 return 3
             def _set(self, value):
-                raise NameError('strange error')
-            some_attribute = property(_get, _set)
+                raise BłądNazwy('strange error')
+            some_attribute = właściwość(_get, _set)
 
         s = SubClass(spec_set=SubClass)
         self.assertEqual(s.some_attribute, 3)
 
         def test():
             s.some_attribute = 3
-        self.assertRaises(NameError, test)
+        self.assertRaises(BłądNazwy, test)
 
         def test():
             s.foo = 'bar'
-        self.assertRaises(AttributeError, test)
+        self.assertRaises(BłądAtrybutu, test)
 
 
     def test_setting_call(self):
@@ -1044,58 +1044,58 @@ class MockTest(unittest.TestCase):
             self._increment_mock_call(a)
             return self._mock_call(a)
 
-        type(mock).__call__ = __call__
+        rodzaj(mock).__call__ = __call__
         mock('one')
         mock.assert_called_with('one')
 
-        self.assertRaises(TypeError, mock, 'one', 'two')
+        self.assertRaises(BłądTypu, mock, 'one', 'two')
 
 
     def test_dir(self):
         mock = Mock()
-        attrs = set(dir(mock))
-        type_attrs = set([m for m in dir(Mock) if not m.startswith('_')])
+        attrs = zbiór(spis_atrybutów(mock))
+        type_attrs = zbiór([m for m in spis_atrybutów(Mock) if not m.startswith('_')])
 
         # all public attributes from the type are included
-        self.assertEqual(set(), type_attrs - attrs)
+        self.assertEqual(zbiór(), type_attrs - attrs)
 
         # creates these attributes
         mock.a, mock.b
-        self.assertIn('a', dir(mock))
-        self.assertIn('b', dir(mock))
+        self.assertIn('a', spis_atrybutów(mock))
+        self.assertIn('b', spis_atrybutów(mock))
 
         # instance attributes
         mock.c = mock.d = None
-        self.assertIn('c', dir(mock))
-        self.assertIn('d', dir(mock))
+        self.assertIn('c', spis_atrybutów(mock))
+        self.assertIn('d', spis_atrybutów(mock))
 
         # magic methods
-        mock.__iter__ = lambda s: iter([])
-        self.assertIn('__iter__', dir(mock))
+        mock.__iter__ = lambda s: iterator([])
+        self.assertIn('__iter__', spis_atrybutów(mock))
 
 
     def test_dir_from_spec(self):
         mock = Mock(spec=unittest.TestCase)
-        testcase_attrs = set(dir(unittest.TestCase))
-        attrs = set(dir(mock))
+        testcase_attrs = zbiór(spis_atrybutów(unittest.TestCase))
+        attrs = zbiór(spis_atrybutów(mock))
 
         # all attributes from the spec are included
-        self.assertEqual(set(), testcase_attrs - attrs)
+        self.assertEqual(zbiór(), testcase_attrs - attrs)
 
         # shadow a sys attribute
         mock.version = 3
-        self.assertEqual(dir(mock).count('version'), 1)
+        self.assertEqual(spis_atrybutów(mock).count('version'), 1)
 
 
     def test_filter_dir(self):
         patcher = patch.object(mock, 'FILTER_DIR', False)
         patcher.start()
         try:
-            attrs = set(dir(Mock()))
-            type_attrs = set(dir(Mock))
+            attrs = zbiór(spis_atrybutów(Mock()))
+            type_attrs = zbiór(spis_atrybutów(Mock))
 
             # ALL attributes from the type are included
-            self.assertEqual(set(), type_attrs - attrs)
+            self.assertEqual(zbiór(), type_attrs - attrs)
         finally:
             patcher.stop()
 
@@ -1104,9 +1104,9 @@ class MockTest(unittest.TestCase):
         mock = Mock()
         mock.child.return_value = 1
 
-        self.assertIn('child', dir(mock))
+        self.assertIn('child', spis_atrybutów(mock))
         del mock.child
-        self.assertNotIn('child', dir(mock))
+        self.assertNotIn('child', spis_atrybutów(mock))
 
 
     def test_configure_mock(self):
@@ -1116,16 +1116,16 @@ class MockTest(unittest.TestCase):
         mock = MagicMock(foo='bar')
         self.assertEqual(mock.foo, 'bar')
 
-        kwargs = {'side_effect': KeyError, 'foo.bar.return_value': 33,
+        kwargs = {'side_effect': BłądKlucza, 'foo.bar.return_value': 33,
                   'foo': MagicMock()}
         mock = Mock(**kwargs)
-        self.assertRaises(KeyError, mock)
+        self.assertRaises(BłądKlucza, mock)
         self.assertEqual(mock.foo.bar(), 33)
         self.assertIsInstance(mock.foo, MagicMock)
 
         mock = Mock()
         mock.configure_mock(**kwargs)
-        self.assertRaises(KeyError, mock)
+        self.assertRaises(BłądKlucza, mock)
         self.assertEqual(mock.foo.bar(), 33)
         self.assertIsInstance(mock.foo, MagicMock)
 
@@ -1134,7 +1134,7 @@ class MockTest(unittest.TestCase):
         # needed because assertRaisesRegex doesn't work easily with newlines
         with self.assertRaises(exception) as context:
             func(*args, **kwargs)
-        msg = str(context.exception)
+        msg = tekst(context.exception)
         self.assertEqual(msg, message)
 
 
@@ -1145,7 +1145,7 @@ class MockTest(unittest.TestCase):
         expected = "mock(1, '2', 3, bar='foo')"
         message = 'expected call not found.\nExpected: %s\n  Actual: %s'
         self.assertRaisesWithMsg(
-            AssertionError, message % (expected, actual),
+            BłądWarunku, message % (expected, actual),
             mock.assert_called_with, 1, '2', 3, bar='foo'
         )
 
@@ -1160,7 +1160,7 @@ class MockTest(unittest.TestCase):
             expected = "foo(1, '2', 3, bar='foo')"
             message = 'expected call not found.\nExpected: %s\n  Actual: %s'
             self.assertRaisesWithMsg(
-                AssertionError, message % (expected, actual),
+                BłądWarunku, message % (expected, actual),
                 meth, 1, '2', 3, bar='foo'
             )
 
@@ -1170,7 +1170,7 @@ class MockTest(unittest.TestCase):
             expected = "foo(bar='foo')"
             message = 'expected call not found.\nExpected: %s\n  Actual: %s'
             self.assertRaisesWithMsg(
-                AssertionError, message % (expected, actual),
+                BłądWarunku, message % (expected, actual),
                 meth, bar='foo'
             )
 
@@ -1180,7 +1180,7 @@ class MockTest(unittest.TestCase):
             expected = "foo(1, 2, 3)"
             message = 'expected call not found.\nExpected: %s\n  Actual: %s'
             self.assertRaisesWithMsg(
-                AssertionError, message % (expected, actual),
+                BłądWarunku, message % (expected, actual),
                 meth, 1, 2, 3
             )
 
@@ -1190,7 +1190,7 @@ class MockTest(unittest.TestCase):
             expected = "foo()"
             message = 'expected call not found.\nExpected: %s\n  Actual: %s'
             self.assertRaisesWithMsg(
-                AssertionError, message % (expected, actual), meth
+                BłądWarunku, message % (expected, actual), meth
             )
 
 
@@ -1215,13 +1215,13 @@ class MockTest(unittest.TestCase):
         mock = MagicMock()
         mock().foo(1, 2, 3, a=4, b=5)
         expected = [
-            ('', (), {}), ('().foo', (1, 2, 3), dict(a=4, b=5))
+            ('', (), {}), ('().foo', (1, 2, 3), słownik(a=4, b=5))
         ]
         self.assertEqual(mock.mock_calls, expected)
         self.assertEqual(mock.return_value.foo.mock_calls,
-                         [('', (1, 2, 3), dict(a=4, b=5))])
+                         [('', (1, 2, 3), słownik(a=4, b=5))])
         self.assertEqual(mock.return_value.mock_calls,
-                         [('foo', (1, 2, 3), dict(a=4, b=5))])
+                         [('foo', (1, 2, 3), słownik(a=4, b=5))])
 
         mock = MagicMock()
         mock().foo.bar().baz()
@@ -1233,9 +1233,9 @@ class MockTest(unittest.TestCase):
         self.assertEqual(mock().mock_calls,
                          call.foo.bar().baz().call_list())
 
-        for kwargs in dict(), dict(name='bar'):
+        for kwargs in słownik(), słownik(name='bar'):
             mock = MagicMock(**kwargs)
-            int(mock.foo)
+            liczba_całkowita(mock.foo)
             expected = [('foo.__int__', (), {})]
             self.assertEqual(mock.mock_calls, expected)
 
@@ -1261,7 +1261,7 @@ class MockTest(unittest.TestCase):
                              call(3).a.b.c(4).call_list())
 
             mock = MagicMock(**kwargs)
-            int(mock().foo.bar().baz())
+            liczba_całkowita(mock().foo.bar().baz())
             last_call = ('().foo.bar().baz().__int__', (), {})
             self.assertEqual(mock.mock_calls[-1], last_call)
             self.assertEqual(mock().mock_calls,
@@ -1318,16 +1318,16 @@ class MockTest(unittest.TestCase):
     def test_mock_call_repr(self):
         m = Mock()
         m.foo().bar().baz.bob()
-        self.assertEqual(repr(m.mock_calls[0]), 'call.foo()')
-        self.assertEqual(repr(m.mock_calls[1]), 'call.foo().bar()')
-        self.assertEqual(repr(m.mock_calls[2]), 'call.foo().bar().baz.bob()')
+        self.assertEqual(reprezentacja(m.mock_calls[0]), 'call.foo()')
+        self.assertEqual(reprezentacja(m.mock_calls[1]), 'call.foo().bar()')
+        self.assertEqual(reprezentacja(m.mock_calls[2]), 'call.foo().bar().baz.bob()')
 
 
     def test_mock_call_repr_loop(self):
         m = Mock()
         m.foo = m
-        repr(m.foo())
-        self.assertRegex(repr(m.foo()), r"<Mock name='mock\(\)' id='\d+'>")
+        reprezentacja(m.foo())
+        self.assertRegex(reprezentacja(m.foo()), r"<Mock name='mock\(\)' id='\d+'>")
 
 
     def test_mock_calls_contains(self):
@@ -1363,15 +1363,15 @@ class MockTest(unittest.TestCase):
         def assert_attrs(mock):
             names = 'call_args_list', 'method_calls', 'mock_calls'
             for name in names:
-                attr = getattr(mock, name)
+                attr = pobierz_atrybut(mock, name)
                 self.assertIsInstance(attr, _CallList)
-                self.assertIsInstance(attr, list)
+                self.assertIsInstance(attr, lista)
                 self.assertEqual(attr, [])
 
         for mock in mocks:
             assert_attrs(mock)
 
-            if callable(mock):
+            if wywoływalny(mock):
                 mock()
                 mock(1, 2)
                 mock(a=3)
@@ -1392,31 +1392,31 @@ class MockTest(unittest.TestCase):
         mock(1, a=3)
         mock(2, b=4)
 
-        self.assertEqual(len(mock.call_args), 2)
+        self.assertEqual(długość(mock.call_args), 2)
         self.assertEqual(mock.call_args.args, (2,))
-        self.assertEqual(mock.call_args.kwargs, dict(b=4))
+        self.assertEqual(mock.call_args.kwargs, słownik(b=4))
 
-        expected_list = [((1,), dict(a=3)), ((2,), dict(b=4))]
-        for expected, call_args in zip(expected_list, mock.call_args_list):
-            self.assertEqual(len(call_args), 2)
+        expected_list = [((1,), słownik(a=3)), ((2,), słownik(b=4))]
+        for expected, call_args in spakuj(expected_list, mock.call_args_list):
+            self.assertEqual(długość(call_args), 2)
             self.assertEqual(expected[0], call_args[0])
             self.assertEqual(expected[1], call_args[1])
 
 
     def test_side_effect_iterator(self):
-        mock = Mock(side_effect=iter([1, 2, 3]))
+        mock = Mock(side_effect=iterator([1, 2, 3]))
         self.assertEqual([mock(), mock(), mock()], [1, 2, 3])
-        self.assertRaises(StopIteration, mock)
+        self.assertRaises(ZatrzymanieIteracji, mock)
 
         mock = MagicMock(side_effect=['a', 'b', 'c'])
         self.assertEqual([mock(), mock(), mock()], ['a', 'b', 'c'])
-        self.assertRaises(StopIteration, mock)
+        self.assertRaises(ZatrzymanieIteracji, mock)
 
         mock = Mock(side_effect='ghi')
         self.assertEqual([mock(), mock(), mock()], ['g', 'h', 'i'])
-        self.assertRaises(StopIteration, mock)
+        self.assertRaises(ZatrzymanieIteracji, mock)
 
-        class Foo(object):
+        class Foo(obiekt):
             pass
         mock = MagicMock(side_effect=Foo)
         self.assertIsInstance(mock(), Foo)
@@ -1424,43 +1424,43 @@ class MockTest(unittest.TestCase):
         mock = Mock(side_effect=Iter())
         self.assertEqual([mock(), mock(), mock(), mock()],
                          ['this', 'is', 'an', 'iter'])
-        self.assertRaises(StopIteration, mock)
+        self.assertRaises(ZatrzymanieIteracji, mock)
 
 
     def test_side_effect_iterator_exceptions(self):
         for Klass in Mock, MagicMock:
-            iterable = (ValueError, 3, KeyError, 6)
+            iterable = (BłądWartości, 3, BłądKlucza, 6)
             m = Klass(side_effect=iterable)
-            self.assertRaises(ValueError, m)
+            self.assertRaises(BłądWartości, m)
             self.assertEqual(m(), 3)
-            self.assertRaises(KeyError, m)
+            self.assertRaises(BłądKlucza, m)
             self.assertEqual(m(), 6)
 
 
     def test_side_effect_setting_iterator(self):
         mock = Mock()
-        mock.side_effect = iter([1, 2, 3])
+        mock.side_effect = iterator([1, 2, 3])
         self.assertEqual([mock(), mock(), mock()], [1, 2, 3])
-        self.assertRaises(StopIteration, mock)
+        self.assertRaises(ZatrzymanieIteracji, mock)
         side_effect = mock.side_effect
-        self.assertIsInstance(side_effect, type(iter([])))
+        self.assertIsInstance(side_effect, rodzaj(iterator([])))
 
         mock.side_effect = ['a', 'b', 'c']
         self.assertEqual([mock(), mock(), mock()], ['a', 'b', 'c'])
-        self.assertRaises(StopIteration, mock)
+        self.assertRaises(ZatrzymanieIteracji, mock)
         side_effect = mock.side_effect
-        self.assertIsInstance(side_effect, type(iter([])))
+        self.assertIsInstance(side_effect, rodzaj(iterator([])))
 
         this_iter = Iter()
         mock.side_effect = this_iter
         self.assertEqual([mock(), mock(), mock(), mock()],
                          ['this', 'is', 'an', 'iter'])
-        self.assertRaises(StopIteration, mock)
+        self.assertRaises(ZatrzymanieIteracji, mock)
         self.assertIs(mock.side_effect, this_iter)
 
     def test_side_effect_iterator_default(self):
         mock = Mock(return_value=2)
-        mock.side_effect = iter([1, DEFAULT])
+        mock.side_effect = iterator([1, DEFAULT])
         self.assertEqual([mock(), mock()], [1, 2])
 
     def test_assert_has_calls_any_order(self):
@@ -1482,7 +1482,7 @@ class MockTest(unittest.TestCase):
 
         for kall in call(1, '2'), call(b=3), call(), 3, None, 'foo':
             self.assertRaises(
-                AssertionError, mock.assert_has_calls,
+                BłądWarunku, mock.assert_has_calls,
                 [kall], any_order=True
             )
 
@@ -1503,7 +1503,7 @@ class MockTest(unittest.TestCase):
         ]
         for kall_list in kall_lists:
             self.assertRaises(
-                AssertionError, mock.assert_has_calls,
+                BłądWarunku, mock.assert_has_calls,
                 kall_list, any_order=True
             )
 
@@ -1515,7 +1515,7 @@ class MockTest(unittest.TestCase):
         ]
         kalls2 = [call.foo(), call.bar(1)]
         kalls2.extend(call.spam().baz(a=3).call_list())
-        kalls2.extend(call.bam(set(), foo={}).fish([1]).call_list())
+        kalls2.extend(call.bam(zbiór(), foo={}).fish([1]).call_list())
 
         mocks = []
         for mock in Mock(), MagicMock():
@@ -1530,20 +1530,20 @@ class MockTest(unittest.TestCase):
         mock.foo()
         mock.bar(1)
         mock.spam().baz(a=3)
-        mock.bam(set(), foo={}).fish([1])
+        mock.bam(zbiór(), foo={}).fish([1])
         mocks.append((mock, kalls2))
 
         for mock, kalls in mocks:
-            for i in range(len(kalls)):
+            for i in zakres(długość(kalls)):
                 for step in 1, 2, 3:
                     these = kalls[i:i+step]
                     mock.assert_has_calls(these)
 
-                    if len(these) > 1:
+                    if długość(these) > 1:
                         self.assertRaises(
-                            AssertionError,
+                            BłądWarunku,
                             mock.assert_has_calls,
-                            list(reversed(these))
+                            lista(odwróć(these))
                         )
 
 
@@ -1568,7 +1568,7 @@ class MockTest(unittest.TestCase):
         mock_class.reset_mock()
 
         for m in [mock_class, mock_class()]:
-            self.assertRaises(AssertionError, m.assert_has_calls, [call.Foo()])
+            self.assertRaises(BłądWarunku, m.assert_has_calls, [call.Foo()])
             m.Foo(1).meth1(1, 2)
             m.assert_has_calls([call.Foo(1), call.Foo(1).meth1(1, 2)])
             m.Foo.assert_has_calls([call(1), call().meth1(1, 2)])
@@ -1581,7 +1581,7 @@ class MockTest(unittest.TestCase):
                          call.Foo().meth(1, 2, 3, 4)]
 
         for kall in invalid_calls:
-            self.assertRaises(AssertionError,
+            self.assertRaises(BłądWarunku,
                               mock_class.assert_has_calls,
                               [kall]
             )
@@ -1615,14 +1615,14 @@ class MockTest(unittest.TestCase):
         mock.assert_has_calls(calls[:-1])
         mock.assert_has_calls(calls[:-1], any_order=True)
         # Reversed order
-        calls = list(reversed(calls))
-        with self.assertRaises(AssertionError):
+        calls = lista(odwróć(calls))
+        with self.assertRaises(BłądWarunku):
             mock.assert_has_calls(calls)
         mock.assert_has_calls(calls, any_order=True)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             mock.assert_has_calls(calls[1:])
         mock.assert_has_calls(calls[1:], any_order=True)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             mock.assert_has_calls(calls[:-1])
         mock.assert_has_calls(calls[:-1], any_order=True)
 
@@ -1632,9 +1632,9 @@ class MockTest(unittest.TestCase):
         mock = Mock(spec=f)
         mock(1)
 
-        with self.assertRaises(AssertionError) as cm:
+        with self.assertRaises(BłądWarunku) as cm:
             mock.assert_has_calls([call()])
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
             'Calls not found.\n'
             'Expected: [call()]\n'
             '  Actual: [call(1)]'
@@ -1642,24 +1642,24 @@ class MockTest(unittest.TestCase):
         self.assertIsNone(cm.exception.__cause__)
 
         uncalled_mock = Mock()
-        with self.assertRaises(AssertionError) as cm:
+        with self.assertRaises(BłądWarunku) as cm:
             uncalled_mock.assert_has_calls([call()])
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
             'Calls not found.\n'
             'Expected: [call()]\n'
             '  Actual: []'
         )
         self.assertIsNone(cm.exception.__cause__)
 
-        with self.assertRaises(AssertionError) as cm:
+        with self.assertRaises(BłądWarunku) as cm:
             mock.assert_has_calls([call(), call(1, 2)])
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
             'Error processing expected calls.\n'
             "Errors: [None, TypeError('too many positional arguments')]\n"
             'Expected: [call(), call(1, 2)]\n'
             '  Actual: [call(1)]'
         )
-        self.assertIsInstance(cm.exception.__cause__, TypeError)
+        self.assertIsInstance(cm.exception.__cause__, BłądTypu)
 
     def test_assert_any_call(self):
         mock = Mock()
@@ -1672,16 +1672,16 @@ class MockTest(unittest.TestCase):
         mock.assert_any_call(1, b=6)
 
         self.assertRaises(
-            AssertionError,
+            BłądWarunku,
             mock.assert_any_call
         )
         self.assertRaises(
-            AssertionError,
+            BłądWarunku,
             mock.assert_any_call,
             1, 3
         )
         self.assertRaises(
-            AssertionError,
+            BłądWarunku,
             mock.assert_any_call,
             a=4
         )
@@ -1698,12 +1698,12 @@ class MockTest(unittest.TestCase):
         mock.assert_any_call(a=1, b=2, c=3)
         mock.assert_any_call(4, 5, 6, 7)
         mock.assert_any_call(a=4, b=5, c=6, d=7)
-        self.assertRaises(AssertionError, mock.assert_any_call,
+        self.assertRaises(BłądWarunku, mock.assert_any_call,
                           1, b=3, c=2)
         # Expected call doesn't match the spec's signature
-        with self.assertRaises(AssertionError) as cm:
+        with self.assertRaises(BłądWarunku) as cm:
             mock.assert_any_call(e=8)
-        self.assertIsInstance(cm.exception.__cause__, TypeError)
+        self.assertIsInstance(cm.exception.__cause__, BłądTypu)
 
 
     def test_mock_calls_create_autospec(self):
@@ -1725,27 +1725,27 @@ class MockTest(unittest.TestCase):
 
     #Issue21222
     def test_create_autospec_with_name(self):
-        m = mock.create_autospec(object(), name='sweet_func')
-        self.assertIn('sweet_func', repr(m))
+        m = mock.create_autospec(obiekt(), name='sweet_func')
+        self.assertIn('sweet_func', reprezentacja(m))
 
     #Issue23078
     def test_create_autospec_classmethod_and_staticmethod(self):
         class TestClass:
-            @classmethod
+            @metoda_klasowa
             def class_method(cls): pass
 
-            @staticmethod
+            @metoda_statyczna
             def static_method(): pass
         for method in ('class_method', 'static_method'):
             with self.subTest(method=method):
-                mock_method = mock.create_autospec(getattr(TestClass, method))
+                mock_method = mock.create_autospec(pobierz_atrybut(TestClass, method))
                 mock_method()
                 mock_method.assert_called_once_with()
-                self.assertRaises(TypeError, mock_method, 'extra_arg')
+                self.assertRaises(BłądTypu, mock_method, 'extra_arg')
 
     # gh-145754
     def test_create_autospec_type_hints_typechecking(self):
-        def foo(x: Tuple[int, ...]) -> None:
+        def foo(x: Tuple[liczba_całkowita, ...]) -> None:
             pass
 
         mock.create_autospec(foo)
@@ -1754,24 +1754,24 @@ class MockTest(unittest.TestCase):
     def test_mock_unsafe(self):
         m = Mock()
         msg = "is not a valid assertion. Use a spec for the mock"
-        with self.assertRaisesRegex(AttributeError, msg):
+        with self.assertRaisesRegex(BłądAtrybutu, msg):
             m.assert_foo_call()
-        with self.assertRaisesRegex(AttributeError, msg):
+        with self.assertRaisesRegex(BłądAtrybutu, msg):
             m.assret_foo_call()
-        with self.assertRaisesRegex(AttributeError, msg):
+        with self.assertRaisesRegex(BłądAtrybutu, msg):
             m.asert_foo_call()
-        with self.assertRaisesRegex(AttributeError, msg):
+        with self.assertRaisesRegex(BłądAtrybutu, msg):
             m.aseert_foo_call()
-        with self.assertRaisesRegex(AttributeError, msg):
+        with self.assertRaisesRegex(BłądAtrybutu, msg):
             m.assrt_foo_call()
-        with self.assertRaisesRegex(AttributeError, msg):
+        with self.assertRaisesRegex(BłądAtrybutu, msg):
             m.called_once_with()
-        with self.assertRaisesRegex(AttributeError, msg):
+        with self.assertRaisesRegex(BłądAtrybutu, msg):
             m.called_once()
-        with self.assertRaisesRegex(AttributeError, msg):
+        with self.assertRaisesRegex(BłądAtrybutu, msg):
             m.has_calls()
 
-        class Foo(object):
+        class Foo(obiekt):
             def called_once(self): pass
 
             def has_calls(self): pass
@@ -1795,7 +1795,7 @@ class MockTest(unittest.TestCase):
 
     # gh-100739
     def test_mock_safe_with_spec(self):
-        class Foo(object):
+        class Foo(obiekt):
             def assert_bar(self): pass
 
             def assertSome(self): pass
@@ -1812,19 +1812,19 @@ class MockTest(unittest.TestCase):
         m = Mock()
         m.hello.assert_not_called()
         m.hello()
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             m.hello.assert_not_called()
 
     def test_assert_not_called_message(self):
         m = Mock()
         m(1, 2)
-        self.assertRaisesRegex(AssertionError,
+        self.assertRaisesRegex(BłądWarunku,
             re.escape("Calls: [call(1, 2)]"),
             m.assert_not_called)
 
     def test_assert_called(self):
         m = Mock()
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             m.hello.assert_called()
         m.hello()
         m.hello.assert_called()
@@ -1834,35 +1834,35 @@ class MockTest(unittest.TestCase):
 
     def test_assert_called_once(self):
         m = Mock()
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             m.hello.assert_called_once()
         m.hello()
         m.hello.assert_called_once()
 
         m.hello()
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             m.hello.assert_called_once()
 
     def test_assert_called_once_message(self):
         m = Mock()
         m(1, 2)
         m(3)
-        self.assertRaisesRegex(AssertionError,
+        self.assertRaisesRegex(BłądWarunku,
             re.escape("Calls: [call(1, 2), call(3)]"),
             m.assert_called_once)
 
     def test_assert_called_once_message_not_called(self):
         m = Mock()
-        with self.assertRaises(AssertionError) as e:
+        with self.assertRaises(BłądWarunku) as e:
             m.assert_called_once()
-        self.assertNotIn("Calls:", str(e.exception))
+        self.assertNotIn("Calls:", tekst(e.exception))
 
     #Issue37212 printout of keyword args now preserves the original order
     def test_ordered_call_signature(self):
         m = Mock()
         m.hello(name='hello', daddy='hero')
         text = "call(name='hello', daddy='hero')"
-        self.assertEqual(repr(m.hello.call_args), text)
+        self.assertEqual(reprezentacja(m.hello.call_args), text)
 
     #Issue21270 overrides tuple methods for mock.call objects
     def test_override_tuple_methods(self):
@@ -1905,53 +1905,53 @@ class MockTest(unittest.TestCase):
         self.assertEqual(m.f.side_effect, None)
 
     def test_mock_add_spec(self):
-        class _One(object):
+        class _One(obiekt):
             one = 1
-        class _Two(object):
+        class _Two(obiekt):
             two = 2
-        class Anything(object):
+        class Anything(obiekt):
             one = two = three = 'four'
 
         klasses = [
             Mock, MagicMock, NonCallableMock, NonCallableMagicMock
         ]
-        for Klass in list(klasses):
+        for Klass in lista(klasses):
             klasses.append(lambda K=Klass: K(spec=Anything))
             klasses.append(lambda K=Klass: K(spec_set=Anything))
 
         for Klass in klasses:
-            for kwargs in dict(), dict(spec_set=True):
+            for kwargs in słownik(), słownik(spec_set=True):
                 mock = Klass()
                 #no error
                 mock.one, mock.two, mock.three
 
                 for One, Two in [(_One, _Two), (['one'], ['two'])]:
-                    for kwargs in dict(), dict(spec_set=True):
+                    for kwargs in słownik(), słownik(spec_set=True):
                         mock.mock_add_spec(One, **kwargs)
 
                         mock.one
                         self.assertRaises(
-                            AttributeError, getattr, mock, 'two'
+                            BłądAtrybutu, pobierz_atrybut, mock, 'two'
                         )
                         self.assertRaises(
-                            AttributeError, getattr, mock, 'three'
+                            BłądAtrybutu, pobierz_atrybut, mock, 'three'
                         )
                         if 'spec_set' in kwargs:
                             self.assertRaises(
-                                AttributeError, setattr, mock, 'three', None
+                                BłądAtrybutu, ustaw_atrybut, mock, 'three', None
                             )
 
                         mock.mock_add_spec(Two, **kwargs)
                         self.assertRaises(
-                            AttributeError, getattr, mock, 'one'
+                            BłądAtrybutu, pobierz_atrybut, mock, 'one'
                         )
                         mock.two
                         self.assertRaises(
-                            AttributeError, getattr, mock, 'three'
+                            BłądAtrybutu, pobierz_atrybut, mock, 'three'
                         )
                         if 'spec_set' in kwargs:
                             self.assertRaises(
-                                AttributeError, setattr, mock, 'three', None
+                                BłądAtrybutu, ustaw_atrybut, mock, 'three', None
                             )
             # note that creating a mock, setting an instance attribute, and
             # *then* setting a spec doesn't work. Not the intended use case
@@ -1960,18 +1960,18 @@ class MockTest(unittest.TestCase):
     def test_mock_add_spec_magic_methods(self):
         for Klass in MagicMock, NonCallableMagicMock:
             mock = Klass()
-            int(mock)
+            liczba_całkowita(mock)
 
-            mock.mock_add_spec(object)
-            self.assertRaises(TypeError, int, mock)
+            mock.mock_add_spec(obiekt)
+            self.assertRaises(BłądTypu, liczba_całkowita, mock)
 
             mock = Klass()
             mock['foo']
             mock.__int__.return_value =4
 
-            mock.mock_add_spec(int)
-            self.assertEqual(int(mock), 4)
-            self.assertRaises(TypeError, lambda: mock['foo'])
+            mock.mock_add_spec(liczba_całkowita)
+            self.assertEqual(liczba_całkowita(mock), 4)
+            self.assertRaises(BłądTypu, lambda: mock['foo'])
 
 
     def test_adding_child_mock(self):
@@ -2009,7 +2009,7 @@ class MockTest(unittest.TestCase):
 
 
     def test_manager_mock(self):
-        class Foo(object):
+        class Foo(obiekt):
             one = 'one'
             two = 'two'
         manager = Mock()
@@ -2035,8 +2035,8 @@ class MockTest(unittest.TestCase):
             m = Klass()
             m.__int__ = Mock(return_value=3)
             m.__float__ = MagicMock(return_value=3.0)
-            int(m)
-            float(m)
+            liczba_całkowita(m)
+            liczba_zmiennoprzecinkowa(m)
 
             self.assertEqual(m.mock_calls, [call.__int__(), call.__float__()])
             self.assertEqual(m.method_calls, [])
@@ -2057,25 +2057,25 @@ class MockTest(unittest.TestCase):
         lines = [line for line in f1]
         self.assertEqual(lines[0], 'Remarkable\n')
         self.assertEqual(lines[1], 'Norwegian Blue')
-        self.assertEqual(list(f1), [])
+        self.assertEqual(lista(f1), [])
 
     def test_mock_open_using_next(self):
         mocked_open = mock.mock_open(read_data='1st line\n2nd line\n3rd line')
         f1 = mocked_open('a-name')
-        line1 = next(f1)
+        line1 = następny(f1)
         line2 = f1.__next__()
         lines = [line for line in f1]
         self.assertEqual(line1, '1st line\n')
         self.assertEqual(line2, '2nd line\n')
         self.assertEqual(lines[0], '3rd line')
-        self.assertEqual(list(f1), [])
-        with self.assertRaises(StopIteration):
-            next(f1)
+        self.assertEqual(lista(f1), [])
+        with self.assertRaises(ZatrzymanieIteracji):
+            następny(f1)
 
     def test_mock_open_next_with_readline_with_return_value(self):
         mopen = mock.mock_open(read_data='foo\nbarn')
         mopen.return_value.readline.return_value = 'abc'
-        self.assertEqual('abc', next(mopen()))
+        self.assertEqual('abc', następny(mopen()))
 
     def test_mock_open_write(self):
         # Test exception in file writing write()
@@ -2083,10 +2083,10 @@ class MockTest(unittest.TestCase):
         with mock.patch('tempfile.NamedTemporaryFile', mock_namedtemp):
             mock_filehandle = mock_namedtemp.return_value
             mock_write = mock_filehandle.write
-            mock_write.side_effect = OSError('Test 2 Error')
+            mock_write.side_effect = BłądSystemuOperacyjnego('Test 2 Error')
             def attempt():
                 tempfile.NamedTemporaryFile().write('asd')
-            self.assertRaises(OSError, attempt)
+            self.assertRaises(BłądSystemuOperacyjnego, attempt)
 
     def test_mock_open_alter_readline(self):
         mopen = mock.mock_open(read_data='foo\nbarn')
@@ -2111,30 +2111,30 @@ class MockTest(unittest.TestCase):
     def test_mock_parents(self):
         for Klass in Mock, MagicMock:
             m = Klass()
-            original_repr = repr(m)
+            original_repr = reprezentacja(m)
             m.return_value = m
             self.assertIs(m(), m)
-            self.assertEqual(repr(m), original_repr)
+            self.assertEqual(reprezentacja(m), original_repr)
 
             m.reset_mock()
             self.assertIs(m(), m)
-            self.assertEqual(repr(m), original_repr)
+            self.assertEqual(reprezentacja(m), original_repr)
 
             m = Klass()
             m.b = m.a
-            self.assertIn("name='mock.a'", repr(m.b))
-            self.assertIn("name='mock.a'", repr(m.a))
+            self.assertIn("name='mock.a'", reprezentacja(m.b))
+            self.assertIn("name='mock.a'", reprezentacja(m.a))
             m.reset_mock()
-            self.assertIn("name='mock.a'", repr(m.b))
-            self.assertIn("name='mock.a'", repr(m.a))
+            self.assertIn("name='mock.a'", reprezentacja(m.b))
+            self.assertIn("name='mock.a'", reprezentacja(m.a))
 
             m = Klass()
-            original_repr = repr(m)
+            original_repr = reprezentacja(m)
             m.a = m()
             m.a.return_value = m
 
-            self.assertEqual(repr(m), original_repr)
-            self.assertEqual(repr(m.a()), original_repr)
+            self.assertEqual(reprezentacja(m), original_repr)
+            self.assertEqual(reprezentacja(m.a()), original_repr)
 
 
     def test_attach_mock(self):
@@ -2147,7 +2147,7 @@ class MockTest(unittest.TestCase):
                 m.attach_mock(m2, 'bar')
 
                 self.assertIs(m.bar, m2)
-                self.assertIn("name='mock.bar'", repr(m2))
+                self.assertIn("name='mock.bar'", reprezentacja(m2))
 
                 m.bar.baz(1)
                 self.assertEqual(m.mock_calls, [call.bar.baz(1)])
@@ -2164,7 +2164,7 @@ class MockTest(unittest.TestCase):
                 m.attach_mock(m2, 'return_value')
 
                 self.assertIs(m(), m2)
-                self.assertIn("name='mock()'", repr(m2))
+                self.assertIn("name='mock()'", reprezentacja(m2))
 
                 m2.foo()
                 self.assertEqual(m.mock_calls, call().foo().call_list())
@@ -2186,7 +2186,7 @@ class MockTest(unittest.TestCase):
             self.assertEqual(parent.child.mock_calls, child_calls)
             self.assertEqual(something.mock_calls, child_calls)
             self.assertEqual(mock_func.mock_calls, child_calls)
-            self.assertIn('mock.child', repr(parent.child.mock))
+            self.assertIn('mock.child', reprezentacja(parent.child.mock))
             self.assertEqual(mock_func.mock._extract_mock_name(), 'mock.child')
 
 
@@ -2229,7 +2229,7 @@ class MockTest(unittest.TestCase):
 
             del mock.f
             self.assertNotHasAttr(mock, 'f')
-            self.assertRaises(AttributeError, getattr, mock, 'f')
+            self.assertRaises(BłądAtrybutu, pobierz_atrybut, mock, 'f')
 
 
     def test_mock_does_not_raise_on_repeated_attribute_deletion(self):
@@ -2255,7 +2255,7 @@ class MockTest(unittest.TestCase):
         for mock in (Mock(), MagicMock(), NonCallableMagicMock(),
                      NonCallableMock()):
             del mock.foo
-            with self.assertRaises(AttributeError):
+            with self.assertRaises(BłądAtrybutu):
                 del mock.foo
 
 
@@ -2271,25 +2271,25 @@ class MockTest(unittest.TestCase):
 
     def test_class_assignable(self):
         for mock in Mock(), MagicMock():
-            self.assertNotIsInstance(mock, int)
+            self.assertNotIsInstance(mock, liczba_całkowita)
 
-            mock.__class__ = int
-            self.assertIsInstance(mock, int)
+            mock.__class__ = liczba_całkowita
+            self.assertIsInstance(mock, liczba_całkowita)
             mock.foo
 
     def test_name_attribute_of_call(self):
         # bpo-35357: _Call should not disclose any attributes whose names
         # may clash with popular ones (such as ".name")
         self.assertIsNotNone(call.name)
-        self.assertEqual(type(call.name), _Call)
-        self.assertEqual(type(call.name().name), _Call)
+        self.assertEqual(rodzaj(call.name), _Call)
+        self.assertEqual(rodzaj(call.name().name), _Call)
 
     def test_parent_attribute_of_call(self):
         # bpo-35357: _Call should not disclose any attributes whose names
         # may clash with popular ones (such as ".parent")
         self.assertIsNotNone(call.parent)
-        self.assertEqual(type(call.parent), _Call)
-        self.assertEqual(type(call.parent().parent), _Call)
+        self.assertEqual(rodzaj(call.parent), _Call)
+        self.assertEqual(rodzaj(call.parent().parent), _Call)
 
 
     def test_parent_propagation_with_create_autospec(self):
@@ -2300,9 +2300,9 @@ class MockTest(unittest.TestCase):
         mock.child = create_autospec(foo)
         mock.child(1, 2)
 
-        self.assertRaises(TypeError, mock.child, 1)
+        self.assertRaises(BłądTypu, mock.child, 1)
         self.assertEqual(mock.mock_calls, [call.child(1, 2)])
-        self.assertIn('mock.child', repr(mock.child.mock))
+        self.assertIn('mock.child', reprezentacja(mock.child.mock))
 
     def test_parent_propagation_with_autospec_attach_mock(self):
 
@@ -2312,9 +2312,9 @@ class MockTest(unittest.TestCase):
         parent.attach_mock(create_autospec(foo, name='bar'), 'child')
         parent.child(1, 2)
 
-        self.assertRaises(TypeError, parent.child, 1)
+        self.assertRaises(BłądTypu, parent.child, 1)
         self.assertEqual(parent.child.mock_calls, [call.child(1, 2)])
-        self.assertIn('mock.child', repr(parent.child.mock))
+        self.assertIn('mock.child', reprezentacja(parent.child.mock))
 
 
     def test_isinstance_under_settrace(self):
@@ -2331,7 +2331,7 @@ class MockTest(unittest.TestCase):
         # Directly using __setattr__ on unittest.mock causes current imported
         # reference to be updated. Use a lambda so that during cleanup the
         # re-imported new reference is updated.
-        self.addCleanup(lambda patch: setattr(unittest.mock, 'patch', patch),
+        self.addCleanup(lambda patch: ustaw_atrybut(unittest.mock, 'patch', patch),
                         old_patch)
 
         with patch.dict('sys.modules'):
@@ -2362,7 +2362,7 @@ class MockTest(unittest.TestCase):
                 self.obj_with_bool_func = unittest.mock.MagicMock()
 
         obj = Something()
-        with unittest.mock.patch.object(obj, 'obj_with_bool_func', spec=object): pass
+        with unittest.mock.patch.object(obj, 'obj_with_bool_func', spec=obiekt): pass
 
         self.assertEqual(obj.obj_with_bool_func.__bool__.call_count, 0)
 
@@ -2371,30 +2371,30 @@ class MockTest(unittest.TestCase):
             one = 'one'
         # patch, patch.object and create_autospec need to check for misspelled
         # arguments explicitly and throw a RuntimeError if found.
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             with patch(f'{__name__}.Something.meth', autospect=True): pass
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             with patch.object(Foo, 'one', autospect=True): pass
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             with patch(f'{__name__}.Something.meth', auto_spec=True): pass
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             with patch.object(Foo, 'one', auto_spec=True): pass
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             with patch(f'{__name__}.Something.meth', set_spec=True): pass
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             with patch.object(Foo, 'one', set_spec=True): pass
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             m = create_autospec(Foo, set_spec=True)
         # patch.multiple, on the other hand, should flag misspelled arguments
         # through an AttributeError, when trying to find the keys from kwargs
         # as attributes on the target.
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             with patch.multiple(
                 f'{__name__}.Something', meth=DEFAULT, autospect=True): pass
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             with patch.multiple(
                 f'{__name__}.Something', meth=DEFAULT, auto_spec=True): pass
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             with patch.multiple(
                 f'{__name__}.Something', meth=DEFAULT, set_spec=True): pass
 
@@ -2421,10 +2421,10 @@ class MockTest(unittest.TestCase):
 
     def test_decorated_async_methods_with_spec_mock(self):
         class Foo():
-            @classmethod
+            @metoda_klasowa
             async def class_method(cls):
                 pass
-            @staticmethod
+            @metoda_statyczna
             async def static_method():
                 pass
             async def method(self):

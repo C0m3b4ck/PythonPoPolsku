@@ -5,7 +5,7 @@ def __dir__():
 
 def __getattr__(name):
     if name == "yolo":
-        raise AttributeError("Deprecated, use whatever instead")
+        raise BłądAtrybutu("Deprecated, use whatever instead")
     return f"There is {name}"
 
 y = 2

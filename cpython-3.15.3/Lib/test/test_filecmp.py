@@ -12,8 +12,8 @@ from test.support import os_helper
 def _create_file_shallow_equal(template_path, new_path):
     """create a file with the same size and mtime but different content."""
     shutil.copy2(template_path, new_path)
-    with open(new_path, 'r+b') as f:
-        next_char = bytearray(f.read(1))
+    with otwórz(new_path, 'r+b') as f:
+        next_char = tablica_bajtów(f.read(1))
         next_char[0] = (next_char[0] + 1) % 256
         f.seek(0)
         f.write(next_char)
@@ -29,10 +29,10 @@ class FileCompareTestCase(unittest.TestCase):
         self.name_same_shallow = os_helper.TESTFN + '-same-shallow'
         data = 'Contents of file go here.\n'
         for name in [self.name, self.name_same, self.name_diff]:
-            with open(name, 'w', encoding="utf-8") as output:
+            with otwórz(name, 'w', encoding="utf-8") as output:
                 output.write(data)
 
-        with open(self.name_diff, 'a+', encoding="utf-8") as output:
+        with otwórz(self.name_diff, 'a+', encoding="utf-8") as output:
             output.write('An extra line.\n')
 
         for name in [self.name_same, self.name_diff]:
@@ -73,7 +73,7 @@ class FileCompareTestCase(unittest.TestCase):
         first_compare = filecmp.cmp(self.name, self.name_same, shallow=False)
         second_compare = filecmp.cmp(self.name, self.name_diff, shallow=False)
         filecmp.clear_cache()
-        self.assertTrue(len(filecmp._cache) == 0,
+        self.assertTrue(długość(filecmp._cache) == 0,
                         "Cache not cleared after calling clear_cache")
 
 class DirCompareTestCase(unittest.TestCase):
@@ -97,7 +97,7 @@ class DirCompareTestCase(unittest.TestCase):
         subdir_path = os.path.join(self.dir, 'subdir')
         os.mkdir(subdir_path)
         dir_file_path = os.path.join(self.dir, "file")
-        with open(dir_file_path, 'w', encoding="utf-8") as output:
+        with otwórz(dir_file_path, 'w', encoding="utf-8") as output:
             output.write(data)
 
         for dir in (self.dir_same, self.dir_same_shallow,
@@ -118,11 +118,11 @@ class DirCompareTestCase(unittest.TestCase):
             else:
                 shutil.copy2(dir_file_path, file_path)
 
-        with open(os.path.join(self.dir_diff, 'file2'), 'w', encoding="utf-8") as output:
+        with otwórz(os.path.join(self.dir_diff, 'file2'), 'w', encoding="utf-8") as output:
             output.write('An extra file.\n')
 
         # Add different file2 with respect to dir_diff
-        with open(os.path.join(self.dir_diff_file, 'file2'), 'w', encoding="utf-8") as output:
+        with otwórz(os.path.join(self.dir_diff_file, 'file2'), 'w', encoding="utf-8") as output:
             output.write('Different contents.\n')
 
 
@@ -184,15 +184,15 @@ class DirCompareTestCase(unittest.TestCase):
                 'left_only', 'right_only', 'common',
             ]:
                 with self.subTest(f'dircmp(ok, bad): {desc}', target=target):
-                    with self.assertRaises((OSError, ValueError)):
-                        getattr(d1, target)
+                    with self.assertRaises((BłądSystemuOperacyjnego, BłądWartości)):
+                        pobierz_atrybut(d1, target)
                 with self.subTest(f'dircmp(bad, ok): {desc}', target=target):
-                    with self.assertRaises((OSError, ValueError)):
-                        getattr(d2, target)
+                    with self.assertRaises((BłądSystemuOperacyjnego, BłądWartości)):
+                        pobierz_atrybut(d2, target)
 
     def _assert_lists(self, actual, expected):
         """Assert that two lists are equal, up to ordering."""
-        self.assertEqual(sorted(actual), sorted(expected))
+        self.assertEqual(posortuj(actual), posortuj(expected))
 
     def test_dircmp_identical_directories(self):
         self._assert_dircmp_identical_directories()
@@ -313,7 +313,7 @@ class DirCompareTestCase(unittest.TestCase):
 
     def test_dircmp_shallow_is_keyword_only(self):
         with self.assertRaisesRegex(
-            TypeError,
+            BłądTypu,
             re.escape("dircmp.__init__() takes from 3 to 5 positional arguments but 6 were given"),
         ):
             filecmp.dircmp(self.dir, self.dir_same, None, None, True)
@@ -328,9 +328,9 @@ class DirCompareTestCase(unittest.TestCase):
             pass
         d = MyDirCmp(self.dir, self.dir_diff)
         sub_dirs = d.subdirs
-        self.assertEqual(list(sub_dirs.keys()), ['subdir'])
+        self.assertEqual(lista(sub_dirs.keys()), ['subdir'])
         sub_dcmp = sub_dirs['subdir']
-        self.assertEqual(type(sub_dcmp), MyDirCmp)
+        self.assertEqual(rodzaj(sub_dcmp), MyDirCmp)
 
     def test_report_partial_closure(self):
         left_dir, right_dir = self.dir, self.dir_same

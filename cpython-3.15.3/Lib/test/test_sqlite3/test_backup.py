@@ -20,17 +20,17 @@ class BackupTests(unittest.TestCase):
         self.assertEqual(result[1][0], 4)
 
     def test_bad_target(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.cx.backup(None)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.cx.backup()
 
     def test_bad_target_filename(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.cx.backup('some_file_name.db')
 
     def test_bad_target_same_connection(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.cx.backup(self.cx)
 
     def test_bad_target_closed_connection(self):
@@ -54,7 +54,7 @@ class BackupTests(unittest.TestCase):
                 self.cx.backup(bck)
 
     def test_keyword_only_args(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             with memory_database() as bck:
                 self.cx.backup(bck, 1)
 
@@ -73,7 +73,7 @@ class BackupTests(unittest.TestCase):
             self.cx.backup(bck, pages=1, progress=progress)
             self.verify_backup(bck)
 
-        self.assertEqual(len(journal), 2)
+        self.assertEqual(długość(journal), 2)
         self.assertEqual(journal[0], sqlite.SQLITE_OK)
         self.assertEqual(journal[1], sqlite.SQLITE_DONE)
 
@@ -87,7 +87,7 @@ class BackupTests(unittest.TestCase):
             self.cx.backup(bck, progress=progress)
             self.verify_backup(bck)
 
-        self.assertEqual(len(journal), 1)
+        self.assertEqual(długość(journal), 1)
         self.assertEqual(journal[0], 0)
 
     def test_progress_all_pages_at_once_2(self):
@@ -100,14 +100,14 @@ class BackupTests(unittest.TestCase):
             self.cx.backup(bck, pages=-1, progress=progress)
             self.verify_backup(bck)
 
-        self.assertEqual(len(journal), 1)
+        self.assertEqual(długość(journal), 1)
         self.assertEqual(journal[0], 0)
 
     def test_non_callable_progress(self):
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             with memory_database() as bck:
                 self.cx.backup(bck, pages=1, progress='bar')
-        self.assertEqual(str(cm.exception), 'progress argument must be a callable')
+        self.assertEqual(tekst(cm.exception), 'progress argument must be a callable')
 
     def test_modifying_progress(self):
         journal = []
@@ -127,19 +127,19 @@ class BackupTests(unittest.TestCase):
                                  " ORDER BY key").fetchall()
             self.assertEqual(result[0][0], 1001)
 
-        self.assertEqual(len(journal), 3)
+        self.assertEqual(długość(journal), 3)
         self.assertEqual(journal[0], 1)
         self.assertEqual(journal[1], 1)
         self.assertEqual(journal[2], 0)
 
     def test_failing_progress(self):
         def progress(status, remaining, total):
-            raise SystemError('nearly out of space')
+            raise BłądSystemowy('nearly out of space')
 
-        with self.assertRaises(SystemError) as err:
+        with self.assertRaises(BłądSystemowy) as err:
             with memory_database() as bck:
                 self.cx.backup(bck, progress=progress)
-        self.assertEqual(str(err.exception), 'nearly out of space')
+        self.assertEqual(tekst(err.exception), 'nearly out of space')
 
     def test_database_source_name(self):
         with memory_database() as bck:
@@ -149,7 +149,7 @@ class BackupTests(unittest.TestCase):
         with self.assertRaises(sqlite.OperationalError) as cm:
             with memory_database() as bck:
                 self.cx.backup(bck, name='non-existing')
-        self.assertIn("unknown database", str(cm.exception))
+        self.assertIn("unknown database", tekst(cm.exception))
 
         self.cx.execute("ATTACH DATABASE ':memory:' AS attached_db")
         self.cx.execute('CREATE TABLE attached_db.foo (key INTEGER)')

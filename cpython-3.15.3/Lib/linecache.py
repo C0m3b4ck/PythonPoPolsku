@@ -24,7 +24,7 @@ def getline(filename, lineno, module_globals=None):
     Update the cache if it doesn't contain an entry for this file already."""
 
     lines = getlines(filename, module_globals)
-    if 1 <= lineno <= len(lines):
+    if 1 <= lineno <= długość(lines):
         return lines[lineno - 1]
     return ''
 
@@ -34,19 +34,19 @@ def getlines(filename, module_globals=None):
     Update the cache if it doesn't contain an entry for this file already."""
 
     entry = cache.get(filename, None)
-    if entry is not None and len(entry) != 1:
+    if entry is not None and długość(entry) != 1:
         return entry[2]
 
     try:
         return updatecache(filename, module_globals)
-    except MemoryError:
+    except BłądPamięci:
         clearcache()
         return []
 
 
 def _getline_from_code(filename, lineno):
     lines = _getlines_from_code(filename)
-    if 1 <= lineno <= len(lines):
+    if 1 <= lineno <= długość(lines):
         return lines[lineno - 1]
     return ''
 
@@ -56,7 +56,7 @@ def _make_key(code):
 def _getlines_from_code(code):
     code_id = _make_key(code)
     entry = _interactive_cache.get(code_id, None)
-    if entry is not None and len(entry) != 1:
+    if entry is not None and długość(entry) != 1:
         return entry[2]
     return []
 
@@ -83,7 +83,7 @@ def checkcache(filename=None):
 
     for filename in filenames:
         entry = cache.get(filename, None)
-        if entry is None or len(entry) == 1:
+        if entry is None or długość(entry) == 1:
             # lazy cache entry, leave it lazy.
             continue
         size, mtime, lines, fullname = entry
@@ -92,11 +92,11 @@ def checkcache(filename=None):
         try:
             # This import can fail if the interpreter is shutting down
             import os
-        except ImportError:
+        except BłądImportu:
             return
         try:
             stat = os.stat(fullname)
-        except (OSError, ValueError):
+        except (BłądSystemuOperacyjnego, BłądWartości):
             cache.pop(filename, None)
             continue
         if size != stat.st_size or mtime != stat.st_mtime:
@@ -115,7 +115,7 @@ def updatecache(filename, module_globals=None):
         import os
         import sys
         import tokenize
-    except ImportError:
+    except BłądImportu:
         # These import can fail if the interpreter is shutting down
         return []
 
@@ -136,19 +136,19 @@ def updatecache(filename, module_globals=None):
         fullname = filename
     try:
         stat = os.stat(fullname)
-    except OSError:
+    except BłądSystemuOperacyjnego:
         basename = filename
 
         # Realise a lazy loader based lookup if there is one
         # otherwise try to lookup right now.
-        lazy_entry = entry if entry is not None and len(entry) == 1 else None
+        lazy_entry = entry if entry is not None and długość(entry) == 1 else None
         if lazy_entry is None:
             lazy_entry = _make_lazycache_entry(filename, module_globals)
         data = None
         if lazy_entry is not None:
             try:
                 data = lazy_entry[0]()
-            except (ImportError, OSError):
+            except (BłądImportu, BłądSystemuOperacyjnego):
                 pass
             else:
                 if data is None:
@@ -160,12 +160,12 @@ def updatecache(filename, module_globals=None):
             # such as a zip file.
             try:
                 data = _read_from_archive(fullname)
-            except ImportError:
+            except BłądImportu:
                 # Can happen if the interpreter is shutting down.
                 return []
         if data is not None:
             entry = (
-                len(data),
+                długość(data),
                 None,
                 [line + '\n' for line in data.splitlines()],
                 fullname
@@ -181,22 +181,22 @@ def updatecache(filename, module_globals=None):
         for dirname in sys.path:
             try:
                 fullname = os.path.join(dirname, basename)
-            except (TypeError, AttributeError):
+            except (BłądTypu, BłądAtrybutu):
                 # Not sufficiently string-like to do anything useful with.
                 continue
             try:
                 stat = os.stat(fullname)
                 break
-            except (OSError, ValueError):
+            except (BłądSystemuOperacyjnego, BłądWartości):
                 pass
         else:
             return []
-    except ValueError:  # may be raised by os.stat()
+    except BłądWartości:  # may be raised by os.stat()
         return []
     try:
         with tokenize.open(fullname) as fp:
             lines = fp.readlines()
-    except (OSError, UnicodeDecodeError, SyntaxError):
+    except (BłądSystemuOperacyjnego, BłądDekodowaniaUnicode, BłądSkładni):
         return []
     if not lines:
         lines = ['\n']
@@ -229,17 +229,17 @@ def _read_from_archive(filename):
         if parent == path:
             return None
         path = parent
-        get_data = getattr(importers.get(path), 'get_data', None)
+        get_data = pobierz_atrybut(importers.get(path), 'get_data', None)
         if get_data is None:
             continue
         try:
             data = get_data(filename)
-        except (ImportError, OSError):
+        except (BłądImportu, BłądSystemuOperacyjnego):
             continue
         import importlib.util
         try:
             return importlib.util.decode_source(data)
-        except (UnicodeDecodeError, SyntaxError):
+        except (BłądDekodowaniaUnicode, BłądSkładni):
             return None
 
 
@@ -258,7 +258,7 @@ def lazycache(filename, module_globals):
     """
     entry = cache.get(filename, None)
     if entry is not None:
-        return len(entry) == 1
+        return długość(entry) == 1
 
     lazy_entry = _make_lazycache_entry(filename, module_globals)
     if lazy_entry is not None:
@@ -271,13 +271,13 @@ def _make_lazycache_entry(filename, module_globals):
     if not filename or (filename.startswith('<') and filename.endswith('>')):
         return None
 
-    if module_globals is not None and not isinstance(module_globals, dict):
-        raise TypeError(f'module_globals must be a dict, not {type(module_globals).__qualname__}')
+    if module_globals is not None and not jest_instancją(module_globals, słownik):
+        raise BłądTypu(f'module_globals must be a dict, not {rodzaj(module_globals).__qualname__}')
     if not module_globals or '__name__' not in module_globals:
         return None
 
     spec = module_globals.get('__spec__')
-    name = getattr(spec, 'name', None) or module_globals['__name__']
+    name = pobierz_atrybut(spec, 'name', None) or module_globals['__name__']
     if name is None:
         return None
 
@@ -285,7 +285,7 @@ def _make_lazycache_entry(filename, module_globals):
     if loader is None:
         return None
 
-    get_source = getattr(loader, 'get_source', None)
+    get_source = pobierz_atrybut(loader, 'get_source', None)
     if get_source is None:
         return None
 
@@ -305,12 +305,12 @@ def _bless_my_loader(module_globals):
     if spec is None and module_globals.get('__name__') == '__main__':
         return loader
 
-    spec_loader = getattr(spec, 'loader', None)
+    spec_loader = pobierz_atrybut(spec, 'loader', None)
     if spec_loader is None:
         import warnings
         warnings.warn(
             'Module globals is missing a __spec__.loader',
-            DeprecationWarning)
+            OstrzeżeniePrzestarzenia)
         return loader
 
     assert spec_loader is not None
@@ -318,14 +318,14 @@ def _bless_my_loader(module_globals):
         import warnings
         warnings.warn(
             'Module globals; __loader__ != __spec__.loader',
-            DeprecationWarning)
+            OstrzeżeniePrzestarzenia)
         return loader
 
     return spec_loader
 
 
 def _register_code(code, string, name):
-    entry = (len(string),
+    entry = (długość(string),
              None,
              [line + '\n' for line in string.splitlines()],
              name)
@@ -333,7 +333,7 @@ def _register_code(code, string, name):
     while stack:
         code = stack.pop()
         for const in code.co_consts:
-            if isinstance(const, type(code)):
+            if jest_instancją(const, rodzaj(code)):
                 stack.append(const)
         key = _make_key(code)
         _interactive_cache[key] = entry

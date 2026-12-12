@@ -17,7 +17,7 @@ from http.client import HTTPException
 
 try:
     from _testcapi import INT_MAX, PY_SSIZE_T_MAX, UINT_MAX
-except ImportError:
+except BłądImportu:
     INT_MAX = PY_SSIZE_T_MAX = UINT_MAX = 2**64 - 1
 
 class UnicodeNamesTest(unittest.TestCase):
@@ -63,12 +63,12 @@ class UnicodeNamesTest(unittest.TestCase):
         string = "The rEd fOx ate the sheep."
 
         self.assertEqual(
-            "".join([self.checkletter(*args) for args in zip(chars, string)]),
+            "".join([self.checkletter(*args) for args in spakuj(chars, string)]),
             string
         )
 
     def test_ascii_letters(self):
-        for char in "".join(map(chr, range(ord("a"), ord("z")))):
+        for char in "".join(przekształć(znak, zakres(kod_znaku("a"), kod_znaku("z")))):
             name = "LATIN SMALL LETTER %s" % char.upper()
             code = unicodedata.lookup(name)
             self.assertEqual(unicodedata.name(code), name)
@@ -91,7 +91,7 @@ class UnicodeNamesTest(unittest.TestCase):
         self.checkletter("haNGul SYllABle WAe", '\uc65c')
         self.checkletter("HAngUL syLLabLE waE", '\uc65c')
 
-        self.assertRaises(ValueError, unicodedata.name, "\ud7a4")
+        self.assertRaises(BłądWartości, unicodedata.name, "\ud7a4")
 
     def test_cjk_unified_ideographs(self):
         self.checkletter("CJK UNIFIED IDEOGRAPH-3400", "\u3400")
@@ -136,8 +136,8 @@ class UnicodeNamesTest(unittest.TestCase):
         self.checkletter("nushu character-1b2fb", "\U0001b2fb")
 
     def test_bmp_characters(self):
-        for code in range(0x10000):
-            char = chr(code)
+        for code in zakres(0x10000):
+            char = znak(code)
             name = unicodedata.name(char, None)
             if name is not None:
                 self.assertEqual(unicodedata.lookup(name), char)
@@ -166,27 +166,27 @@ class UnicodeNamesTest(unittest.TestCase):
             ('BYZANTINE MUSICAL SYMBOL FTHORA SKLIRON CHROMA VASIS', 0x1D0C5)
         ]
         for alias, codepoint in aliases:
-            self.checkletter(alias, chr(codepoint))
-            name = unicodedata.name(chr(codepoint))
+            self.checkletter(alias, znak(codepoint))
+            name = unicodedata.name(znak(codepoint))
             self.assertNotEqual(name, alias)
             self.assertEqual(unicodedata.lookup(alias),
                              unicodedata.lookup(name))
-            with self.assertRaises(KeyError):
+            with self.assertRaises(BłądKlucza):
                 unicodedata.ucd_3_2_0.lookup(alias)
 
     def test_aliases_names_in_pua_range(self):
         # We are storing aliases in the PUA 15, but their names shouldn't leak
-        for cp in range(0xf0000, 0xf0100):
-            with self.assertRaises(ValueError) as cm:
-                unicodedata.name(chr(cp))
-            self.assertEqual(str(cm.exception), 'no such name')
+        for cp in zakres(0xf0000, 0xf0100):
+            with self.assertRaises(BłądWartości) as cm:
+                unicodedata.name(znak(cp))
+            self.assertEqual(tekst(cm.exception), 'no such name')
 
     def test_named_sequences_names_in_pua_range(self):
         # We are storing named seq in the PUA 15, but their names shouldn't leak
-        for cp in range(0xf0100, 0xf0fff):
-            with self.assertRaises(ValueError) as cm:
-                unicodedata.name(chr(cp))
-            self.assertEqual(str(cm.exception), 'no such name')
+        for cp in zakres(0xf0100, 0xf0fff):
+            with self.assertRaises(BłądWartości) as cm:
+                unicodedata.name(znak(cp))
+            self.assertEqual(tekst(cm.exception), 'no such name')
 
     def test_named_sequences_sample(self):
         # Check a few named sequences.  See #12753.
@@ -199,9 +199,9 @@ class UnicodeNamesTest(unittest.TestCase):
         ]
         for seqname, codepoints in sequences:
             self.assertEqual(unicodedata.lookup(seqname), codepoints)
-            with self.assertRaises(SyntaxError):
+            with self.assertRaises(BłądSkładni):
                 self.checkletter(seqname, None)
-            with self.assertRaises(KeyError):
+            with self.assertRaises(BłądKlucza):
                 unicodedata.ucd_3_2_0.lookup(seqname)
 
     def test_named_sequences_full(self):
@@ -217,7 +217,7 @@ class UnicodeNamesTest(unittest.TestCase):
         except urllib.error.HTTPError as exc:
             exc.close()
             self.skipTest(f"Could not retrieve {url}: {exc!r}")
-        except (OSError, HTTPException) as exc:
+        except (BłądSystemuOperacyjnego, HTTPException) as exc:
             self.skipTest(f"Could not retrieve {url}: {exc!r}")
         with testdata:
             for line in testdata:
@@ -225,39 +225,39 @@ class UnicodeNamesTest(unittest.TestCase):
                 if not line or line.startswith('#'):
                     continue
                 seqname, codepoints = line.split(';')
-                codepoints = ''.join(chr(int(cp, 16)) for cp in codepoints.split())
+                codepoints = ''.join(znak(liczba_całkowita(cp, 16)) for cp in codepoints.split())
                 self.assertEqual(unicodedata.lookup(seqname), codepoints)
-                with self.assertRaises(SyntaxError):
+                with self.assertRaises(BłądSkładni):
                     self.checkletter(seqname, None)
-                with self.assertRaises(KeyError):
+                with self.assertRaises(BłądKlucza):
                     unicodedata.ucd_3_2_0.lookup(seqname)
 
     def test_errors(self):
-        self.assertRaises(TypeError, unicodedata.name)
-        self.assertRaises(TypeError, unicodedata.name, 'xx')
-        self.assertRaises(TypeError, unicodedata.lookup)
-        self.assertRaises(KeyError, unicodedata.lookup, 'unknown')
+        self.assertRaises(BłądTypu, unicodedata.name)
+        self.assertRaises(BłądTypu, unicodedata.name, 'xx')
+        self.assertRaises(BłądTypu, unicodedata.lookup)
+        self.assertRaises(BłądKlucza, unicodedata.lookup, 'unknown')
 
     def test_strict_error_handling(self):
         # bogus character name
         self.assertRaises(
-            UnicodeError,
-            str, b"\\N{blah}", 'unicode-escape', 'strict'
+            BłądUnicode,
+            tekst, b"\\N{blah}", 'unicode-escape', 'strict'
         )
         # long bogus character name
         self.assertRaises(
-            UnicodeError,
-            str, bytes("\\N{%s}" % ("x" * 100000), "ascii"), 'unicode-escape', 'strict'
+            BłądUnicode,
+            tekst, bajty("\\N{%s}" % ("x" * 100000), "ascii"), 'unicode-escape', 'strict'
         )
         # missing closing brace
         self.assertRaises(
-            UnicodeError,
-            str, b"\\N{SPACE", 'unicode-escape', 'strict'
+            BłądUnicode,
+            tekst, b"\\N{SPACE", 'unicode-escape', 'strict'
         )
         # missing opening brace
         self.assertRaises(
-            UnicodeError,
-            str, b"\\NSPACE", 'unicode-escape', 'strict'
+            BłądUnicode,
+            tekst, b"\\NSPACE", 'unicode-escape', 'strict'
         )
 
     @support.cpython_only
@@ -266,8 +266,8 @@ class UnicodeNamesTest(unittest.TestCase):
     def test_issue16335(self, size):
         # very very long bogus character name
         x = b'\\N{SPACE' + b'x' * (UINT_MAX + 1) + b'}'
-        self.assertEqual(len(x), len(b'\\N{SPACE}') + (UINT_MAX + 1))
-        self.assertRaisesRegex(UnicodeError,
+        self.assertEqual(długość(x), długość(b'\\N{SPACE}') + (UINT_MAX + 1))
+        self.assertRaisesRegex(BłądUnicode,
             'unknown Unicode character name',
             x.decode, 'unicode-escape'
         )

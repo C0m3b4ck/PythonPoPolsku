@@ -11,7 +11,7 @@ from typing import Optional, cast
 
 from .abc import ResourceReader, Traversable
 
-Package = types.ModuleType | str
+Package = types.ModuleType | tekst
 Anchor = Package
 
 
@@ -32,7 +32,7 @@ def get_resource_reader(package: types.ModuleType) -> Optional[ResourceReader]:
     # zipimport.zipimporter does not support weak references, resulting in a
     # TypeError.  That seems terrible.
     spec = package.__spec__
-    reader = getattr(spec.loader, 'get_resource_reader', None)  # type: ignore[union-attr]
+    reader = pobierz_atrybut(spec.loader, 'get_resource_reader', None)  # type: ignore[union-attr]
     if reader is None:
         return None
     return reader(spec.name)  # type: ignore[union-attr]
@@ -44,7 +44,7 @@ def resolve(cand: Optional[Anchor]) -> types.ModuleType:
 
 
 @resolve.register
-def _(cand: str) -> types.ModuleType:
+def _(cand: tekst) -> types.ModuleType:
     return importlib.import_module(cand)
 
 
@@ -68,7 +68,7 @@ def _infer_caller():
     not_this_file = itertools.filterfalse(is_this_file, stack)
     # also exclude 'wrapper' due to singledispatch in the call stack
     callers = itertools.filterfalse(is_wrapper, not_this_file)
-    return next(callers).frame
+    return następny(callers).frame
 
 
 def _assert_spec(package: types.ModuleType) -> None:
@@ -78,7 +78,7 @@ def _assert_spec(package: types.ModuleType) -> None:
     (https://docs.python.org/3/reference/import.html#main-spec).
     """
     if package.__spec__ is None:
-        raise TypeError(
+        raise BłądTypu(
             f"Cannot access resources for '{package.__name__}' "
             "as it does not appear to correspond to an importable module (its __spec__ is None)."
         )
@@ -121,7 +121,7 @@ def _tempfile(
     finally:
         try:
             _os_remove(raw_path)
-        except FileNotFoundError:
+        except NieZnalezionoPliku:
             pass
 
 
@@ -129,7 +129,7 @@ def _temp_file(path):
     return _tempfile(path.read_bytes, suffix=path.name)
 
 
-def _is_present_dir(path: Traversable) -> bool:
+def _is_present_dir(path: Traversable) -> logiczna:
     """
     Some Traversables implement ``is_dir()`` to raise an
     exception (i.e. ``FileNotFoundError``) when the
@@ -137,7 +137,7 @@ def _is_present_dir(path: Traversable) -> bool:
     to always return a boolean and only return True
     if there's a dir and it exists.
     """
-    with contextlib.suppress(FileNotFoundError):
+    with contextlib.suppress(NieZnalezionoPliku):
         return path.is_dir()
     return False
 

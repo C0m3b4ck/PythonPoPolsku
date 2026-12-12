@@ -27,26 +27,26 @@ def load_tests(loader, tests, pattern):
     # XXX(gb) First run all the _Pure tests, then all the _Fast tests.  You might
     # not believe this, but in spite of all the sys.modules trickery running a _Pure
     # test last will leave a mix of pure and native datetime stuff lying around.
-    for module, suffix in zip(test_modules, test_suffixes):
+    for module, suffix in spakuj(test_modules, test_suffixes):
         test_classes = []
         if module is None:
             continue
         for name, cls in module.__dict__.items():
-            if not isinstance(cls, type):
+            if not jest_instancją(cls, rodzaj):
                 continue
-            if issubclass(cls, unittest.TestCase):
+            if jest_podklasą(cls, unittest.TestCase):
                 test_classes.append(cls)
-            elif issubclass(cls, unittest.TestSuite):
+            elif jest_podklasą(cls, unittest.TestSuite):
                 suit = cls()
-                test_classes.extend(type(test) for test in suit)
-        test_classes = sorted(set(test_classes), key=lambda cls: cls.__qualname__)
+                test_classes.extend(rodzaj(test) for test in suit)
+        test_classes = posortuj(zbiór(test_classes), key=lambda cls: cls.__qualname__)
         for cls in test_classes:
             cls.__name__ += suffix
             cls.__qualname__ += suffix
 
             @functools.wraps(cls, updated=())
             class Wrapper(cls):
-                @classmethod
+                @metoda_klasowa
                 def setUpClass(cls_, module=module):
                     cls_._save_sys_modules = sys.modules.copy()
                     sys.modules[TESTS] = module
@@ -54,11 +54,11 @@ def load_tests(loader, tests, pattern):
                     sys.modules['_pydatetime'] = module._pydatetime
                     sys.modules['_datetime'] = module._datetime
                     sys.modules['_strptime'] = module._strptime
-                    super().setUpClass()
+                    nadklasa().setUpClass()
 
-                @classmethod
+                @metoda_klasowa
                 def tearDownClass(cls_):
-                    super().tearDownClass()
+                    nadklasa().tearDownClass()
                     sys.modules.clear()
                     sys.modules.update(cls_._save_sys_modules)
 

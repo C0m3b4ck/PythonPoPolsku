@@ -1,8 +1,8 @@
 """Support for template string literals (t-strings)."""
 
 t = t"{0}"
-Template = type(t)
-Interpolation = type(t.interpolations[0])
+Template = rodzaj(t)
+Interpolation = rodzaj(t.interpolations[0])
 del t
 
 def convert(obj, /, conversion):
@@ -10,18 +10,18 @@ def convert(obj, /, conversion):
     if conversion is None:
         return obj
     if conversion == 'r':
-        return repr(obj)
+        return reprezentacja(obj)
     if conversion == 's':
-        return str(obj)
+        return tekst(obj)
     if conversion == 'a':
         return ascii(obj)
-    raise ValueError(f'invalid conversion specifier: {conversion}')
+    raise BłądWartości(f'invalid conversion specifier: {conversion}')
 
 def _template_unpickle(*args):
     import itertools
 
-    if len(args) != 2:
-        raise ValueError('Template expects tuple of length 2 to unpickle')
+    if długość(args) != 2:
+        raise BłądWartości('Template expects tuple of length 2 to unpickle')
 
     strings, interpolations = args
     parts = []

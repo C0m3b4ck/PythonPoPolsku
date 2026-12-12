@@ -28,7 +28,7 @@ log_foobar = logging.getLogger('foo.bar')
 log_quux = logging.getLogger('quux')
 
 
-class Test(object):
+class Test(obiekt):
     "Keep these TestCase classes out of the main namespace"
 
     class Foo(unittest.TestCase):
@@ -42,7 +42,7 @@ class Test(object):
         """A test case which logs its calls."""
 
         def __init__(self, events):
-            super(Test.LoggingTestCase, self).__init__('test')
+            nadklasa(Test.LoggingTestCase, self).__init__('test')
             self.events = events
 
         def setUp(self):
@@ -55,7 +55,7 @@ class Test(object):
             self.events.append('tearDown')
 
 
-class List(list):
+class List(lista):
     pass
 
 
@@ -99,7 +99,7 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
         with test.assertRaises(test.failureException):
             test.assertEqual(3, 2)
 
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             test.run()
 
     # "class TestCase([methodName])"
@@ -124,7 +124,7 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
 
         try:
             Test('testfoo')
-        except ValueError:
+        except BłądWartości:
             pass
         else:
             self.fail("Failed to raise ValueError")
@@ -147,7 +147,7 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
                 pass
 
         result = Foo().defaultTestResult()
-        self.assertEqual(type(result), unittest.TestResult)
+        self.assertEqual(rodzaj(result), unittest.TestResult)
 
     # "When a setUp() method is defined, the test runner will run that method
     # prior to each test. Likewise, if a tearDown() method is defined, the
@@ -162,8 +162,8 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
 
         class Foo(Test.LoggingTestCase):
             def setUp(self):
-                super(Foo, self).setUp()
-                raise RuntimeError('raised by Foo.setUp')
+                nadklasa(Foo, self).setUp()
+                raise BłądWykonania('raised by Foo.setUp')
 
         Foo(events).run(result)
         expected = ['startTest', 'setUp', 'addError', 'stopTest']
@@ -178,8 +178,8 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
                 return LoggingResult(self.events)
 
             def setUp(self):
-                super(Foo, self).setUp()
-                raise RuntimeError('raised by Foo.setUp')
+                nadklasa(Foo, self).setUp()
+                raise BłądWykonania('raised by Foo.setUp')
 
         Foo(events).run()
         expected = ['startTestRun', 'startTest', 'setUp', 'addError',
@@ -199,8 +199,8 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
 
         class Foo(Test.LoggingTestCase):
             def test(self):
-                super(Foo, self).test()
-                raise RuntimeError('raised by Foo.test')
+                nadklasa(Foo, self).test()
+                raise BłądWykonania('raised by Foo.test')
 
         expected = ['startTest', 'setUp', 'test',
                     'addError', 'tearDown', 'stopTest']
@@ -217,8 +217,8 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
                 return LoggingResult(self.events)
 
             def test(self):
-                super(Foo, self).test()
-                raise RuntimeError('raised by Foo.test')
+                nadklasa(Foo, self).test()
+                raise BłądWykonania('raised by Foo.test')
 
         expected = ['startTestRun', 'startTest', 'setUp', 'test',
                     'addError', 'tearDown', 'stopTest', 'stopTestRun']
@@ -238,7 +238,7 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
 
         class Foo(Test.LoggingTestCase):
             def test(self):
-                super(Foo, self).test()
+                nadklasa(Foo, self).test()
                 self.fail('raised by Foo.test')
 
         expected = ['startTest', 'setUp', 'test',
@@ -253,7 +253,7 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
             def defaultTestResult(self):
                 return LoggingResult(self.events)
             def test(self):
-                super(Foo, self).test()
+                nadklasa(Foo, self).test()
                 self.fail('raised by Foo.test')
 
         expected = ['startTestRun', 'startTest', 'setUp', 'test',
@@ -275,8 +275,8 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
 
         class Foo(Test.LoggingTestCase):
             def tearDown(self):
-                super(Foo, self).tearDown()
-                raise RuntimeError('raised by Foo.tearDown')
+                nadklasa(Foo, self).tearDown()
+                raise BłądWykonania('raised by Foo.tearDown')
 
         Foo(events).run(result)
         expected = ['startTest', 'setUp', 'test', 'tearDown', 'addError',
@@ -290,8 +290,8 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
             def defaultTestResult(self):
                 return LoggingResult(self.events)
             def tearDown(self):
-                super(Foo, self).tearDown()
-                raise RuntimeError('raised by Foo.tearDown')
+                nadklasa(Foo, self).tearDown()
+                raise BłądWykonania('raised by Foo.tearDown')
 
         events = []
         Foo(events).run()
@@ -309,7 +309,7 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
             def test(self):
                 pass
 
-        with self.assertWarns(RuntimeWarning):
+        with self.assertWarns(OstrzeżenieWykonania):
             Foo('test').run()
 
     def test_deprecation_of_return_val_from_test(self):
@@ -325,50 +325,50 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
             def test3(self):
                 return Nothing()
 
-        with self.assertWarns(DeprecationWarning) as w:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as w:
             Foo('test1').run()
-        self.assertIn('It is deprecated to return a value that is not None', str(w.warning))
-        self.assertIn('test1', str(w.warning))
+        self.assertIn('It is deprecated to return a value that is not None', tekst(w.warning))
+        self.assertIn('test1', tekst(w.warning))
         self.assertEqual(w.filename, __file__)
-        self.assertIn("returned 'int'", str(w.warning))
+        self.assertIn("returned 'int'", tekst(w.warning))
 
-        with self.assertWarns(DeprecationWarning) as w:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as w:
             Foo('test2').run()
-        self.assertIn('It is deprecated to return a value that is not None', str(w.warning))
-        self.assertIn('test2', str(w.warning))
+        self.assertIn('It is deprecated to return a value that is not None', tekst(w.warning))
+        self.assertIn('test2', tekst(w.warning))
         self.assertEqual(w.filename, __file__)
-        self.assertIn("returned 'generator'", str(w.warning))
+        self.assertIn("returned 'generator'", tekst(w.warning))
 
-        with self.assertWarns(DeprecationWarning) as w:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as w:
             Foo('test3').run()
-        self.assertIn('It is deprecated to return a value that is not None', str(w.warning))
-        self.assertIn('test3', str(w.warning))
+        self.assertIn('It is deprecated to return a value that is not None', tekst(w.warning))
+        self.assertIn('test3', tekst(w.warning))
         self.assertEqual(w.filename, __file__)
-        self.assertIn(f'returned {Nothing.__name__!r}', str(w.warning))
+        self.assertIn(f'returned {Nothing.__name__!r}', tekst(w.warning))
 
     def test_deprecation_of_return_val_from_test_async_method(self):
         class Foo(unittest.TestCase):
             async def test1(self):
                 return 1
 
-        with self.assertWarns(DeprecationWarning) as w:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as w:
             warnings.filterwarnings('ignore',
-                    'coroutine .* was never awaited', RuntimeWarning)
+                    'coroutine .* was never awaited', OstrzeżenieWykonania)
             Foo('test1').run()
             support.gc_collect()
-        self.assertIn('It is deprecated to return a value that is not None', str(w.warning))
-        self.assertIn('test1', str(w.warning))
+        self.assertIn('It is deprecated to return a value that is not None', tekst(w.warning))
+        self.assertIn('test1', tekst(w.warning))
         self.assertEqual(w.filename, __file__)
-        self.assertIn("returned 'coroutine'", str(w.warning))
+        self.assertIn("returned 'coroutine'", tekst(w.warning))
         self.assertIn(
             'Maybe you forgot to use IsolatedAsyncioTestCase as the base class?',
-            str(w.warning),
+            tekst(w.warning),
         )
 
     def _check_call_order__subtests(self, result, events, expected_events):
         class Foo(Test.LoggingTestCase):
             def test(self):
-                super(Foo, self).test()
+                nadklasa(Foo, self).test()
                 for i in [1, 2, 3]:
                     with self.subTest(i=i):
                         if i == 1:
@@ -376,7 +376,7 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
                         for j in [2, 3]:
                             with self.subTest(j=j):
                                 if i * j == 6:
-                                    raise RuntimeError('raised by Foo.test')
+                                    raise BłądWykonania('raised by Foo.test')
                 1 / 0
 
         # Order is the following:
@@ -410,7 +410,7 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
     def _check_call_order__subtests_success(self, result, events, expected_events):
         class Foo(Test.LoggingTestCase):
             def test(self):
-                super(Foo, self).test()
+                nadklasa(Foo, self).test()
                 for i in [1, 2]:
                     with self.subTest(i=i):
                         for j in [2, 3]:
@@ -445,7 +445,7 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
 
         class Foo(Test.LoggingTestCase):
             def test(self):
-                super(Foo, self).test()
+                nadklasa(Foo, self).test()
                 with self.subTest(i=1):
                     self.fail('failure')
                 with self.subTest(i=2):
@@ -509,7 +509,7 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
             def test(self):
                 pass
 
-        self.assertIs(Foo('test').failureException, AssertionError)
+        self.assertIs(Foo('test').failureException, BłądWarunku)
 
     # "This class attribute gives the exception raised by the test() method.
     # If a test framework needs to use a specialized exception, possibly to
@@ -523,11 +523,11 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
 
         class Foo(unittest.TestCase):
             def test(self):
-                raise RuntimeError()
+                raise BłądWykonania()
 
-            failureException = RuntimeError
+            failureException = BłądWykonania
 
-        self.assertIs(Foo('test').failureException, RuntimeError)
+        self.assertIs(Foo('test').failureException, BłądWykonania)
 
 
         Foo('test').run(result)
@@ -548,9 +548,9 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
             def test(self):
                 self.fail("foo")
 
-            failureException = RuntimeError
+            failureException = BłądWykonania
 
-        self.assertIs(Foo('test').failureException, RuntimeError)
+        self.assertIs(Foo('test').failureException, BłądWykonania)
 
 
         Foo('test').run(result)
@@ -586,7 +586,7 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
             def runTest(self):
                 pass
 
-        self.assertIsInstance(Foo().id(), str)
+        self.assertIsInstance(Foo().id(), tekst)
 
 
     # "If result is omitted or None, a temporary result object is created,
@@ -682,12 +682,12 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
             'Tests shortDescription() whitespace is trimmed, so that the first')
 
     def testAddTypeEqualityFunc(self):
-        class SadSnake(object):
+        class SadSnake(obiekt):
             """Dummy class for test_addTypeEqualityFunc."""
         s1, s2 = SadSnake(), SadSnake()
         self.assertFalse(s1 == s2)
         def AllSnakesCreatedEqual(a, b, msg=None):
-            return type(a) == type(b) == SadSnake
+            return rodzaj(a) == rodzaj(b) == SadSnake
         self.addTypeEqualityFunc(SadSnake, AllSnakesCreatedEqual)
         self.assertEqual(s1, s2)
         # No this doesn't clean up and remove the SadSnake equality func
@@ -695,98 +695,98 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
         # will ever notice that.
 
     def testAssertIs(self):
-        thing = object()
+        thing = obiekt()
         self.assertIs(thing, thing)
-        self.assertRaises(self.failureException, self.assertIs, thing, object())
+        self.assertRaises(self.failureException, self.assertIs, thing, obiekt())
 
     def testAssertIsNot(self):
-        thing = object()
-        self.assertIsNot(thing, object())
+        thing = obiekt()
+        self.assertIsNot(thing, obiekt())
         self.assertRaises(self.failureException, self.assertIsNot, thing, thing)
 
     def testAssertIsInstance(self):
         thing = List()
-        self.assertIsInstance(thing, list)
-        self.assertIsInstance(thing, (int, list))
+        self.assertIsInstance(thing, lista)
+        self.assertIsInstance(thing, (liczba_całkowita, lista))
         with self.assertRaises(self.failureException) as cm:
-            self.assertIsInstance(thing, int)
-        self.assertEqual(str(cm.exception),
+            self.assertIsInstance(thing, liczba_całkowita)
+        self.assertEqual(tekst(cm.exception),
                 "[] is not an instance of <class 'int'>")
         with self.assertRaises(self.failureException) as cm:
-            self.assertIsInstance(thing, (int, float))
-        self.assertEqual(str(cm.exception),
+            self.assertIsInstance(thing, (liczba_całkowita, liczba_zmiennoprzecinkowa))
+        self.assertEqual(tekst(cm.exception),
                 "[] is not an instance of any of (<class 'int'>, <class 'float'>)")
 
         with self.assertRaises(self.failureException) as cm:
-            self.assertIsInstance(thing, int, 'ababahalamaha')
-        self.assertIn('ababahalamaha', str(cm.exception))
+            self.assertIsInstance(thing, liczba_całkowita, 'ababahalamaha')
+        self.assertIn('ababahalamaha', tekst(cm.exception))
         with self.assertRaises(self.failureException) as cm:
-            self.assertIsInstance(thing, int, msg='ababahalamaha')
-        self.assertIn('ababahalamaha', str(cm.exception))
+            self.assertIsInstance(thing, liczba_całkowita, msg='ababahalamaha')
+        self.assertIn('ababahalamaha', tekst(cm.exception))
 
     def testAssertNotIsInstance(self):
         thing = List()
-        self.assertNotIsInstance(thing, int)
-        self.assertNotIsInstance(thing, (int, float))
+        self.assertNotIsInstance(thing, liczba_całkowita)
+        self.assertNotIsInstance(thing, (liczba_całkowita, liczba_zmiennoprzecinkowa))
         with self.assertRaises(self.failureException) as cm:
-            self.assertNotIsInstance(thing, list)
-        self.assertEqual(str(cm.exception),
+            self.assertNotIsInstance(thing, lista)
+        self.assertEqual(tekst(cm.exception),
                 "[] is an instance of <class 'list'>")
         with self.assertRaises(self.failureException) as cm:
-            self.assertNotIsInstance(thing, (int, list))
-        self.assertEqual(str(cm.exception),
+            self.assertNotIsInstance(thing, (liczba_całkowita, lista))
+        self.assertEqual(tekst(cm.exception),
                 "[] is an instance of <class 'list'>")
 
         with self.assertRaises(self.failureException) as cm:
-            self.assertNotIsInstance(thing, list, 'ababahalamaha')
-        self.assertIn('ababahalamaha', str(cm.exception))
+            self.assertNotIsInstance(thing, lista, 'ababahalamaha')
+        self.assertIn('ababahalamaha', tekst(cm.exception))
         with self.assertRaises(self.failureException) as cm:
-            self.assertNotIsInstance(thing, list, msg='ababahalamaha')
-        self.assertIn('ababahalamaha', str(cm.exception))
+            self.assertNotIsInstance(thing, lista, msg='ababahalamaha')
+        self.assertIn('ababahalamaha', tekst(cm.exception))
 
     def testAssertIsSubclass(self):
-        self.assertIsSubclass(List, list)
-        self.assertIsSubclass(List, (int, list))
+        self.assertIsSubclass(List, lista)
+        self.assertIsSubclass(List, (liczba_całkowita, lista))
         with self.assertRaises(self.failureException) as cm:
-            self.assertIsSubclass(List, int)
-        self.assertEqual(str(cm.exception),
+            self.assertIsSubclass(List, liczba_całkowita)
+        self.assertEqual(tekst(cm.exception),
                 f"{List!r} is not a subclass of <class 'int'>")
         with self.assertRaises(self.failureException) as cm:
-            self.assertIsSubclass(List, (int, float))
-        self.assertEqual(str(cm.exception),
+            self.assertIsSubclass(List, (liczba_całkowita, liczba_zmiennoprzecinkowa))
+        self.assertEqual(tekst(cm.exception),
                 f"{List!r} is not a subclass of any of (<class 'int'>, <class 'float'>)")
         with self.assertRaises(self.failureException) as cm:
-            self.assertIsSubclass(1, int)
-        self.assertEqual(str(cm.exception), "1 is not a class")
+            self.assertIsSubclass(1, liczba_całkowita)
+        self.assertEqual(tekst(cm.exception), "1 is not a class")
 
         with self.assertRaises(self.failureException) as cm:
-            self.assertIsSubclass(List, int, 'ababahalamaha')
-        self.assertIn('ababahalamaha', str(cm.exception))
+            self.assertIsSubclass(List, liczba_całkowita, 'ababahalamaha')
+        self.assertIn('ababahalamaha', tekst(cm.exception))
         with self.assertRaises(self.failureException) as cm:
-            self.assertIsSubclass(List, int, msg='ababahalamaha')
-        self.assertIn('ababahalamaha', str(cm.exception))
+            self.assertIsSubclass(List, liczba_całkowita, msg='ababahalamaha')
+        self.assertIn('ababahalamaha', tekst(cm.exception))
 
     def testAssertNotIsSubclass(self):
-        self.assertNotIsSubclass(List, int)
-        self.assertNotIsSubclass(List, (int, float))
+        self.assertNotIsSubclass(List, liczba_całkowita)
+        self.assertNotIsSubclass(List, (liczba_całkowita, liczba_zmiennoprzecinkowa))
         with self.assertRaises(self.failureException) as cm:
-            self.assertNotIsSubclass(List, list)
-        self.assertEqual(str(cm.exception),
+            self.assertNotIsSubclass(List, lista)
+        self.assertEqual(tekst(cm.exception),
                 f"{List!r} is a subclass of <class 'list'>")
         with self.assertRaises(self.failureException) as cm:
-            self.assertNotIsSubclass(List, (int, list))
-        self.assertEqual(str(cm.exception),
+            self.assertNotIsSubclass(List, (liczba_całkowita, lista))
+        self.assertEqual(tekst(cm.exception),
                 f"{List!r} is a subclass of <class 'list'>")
         with self.assertRaises(self.failureException) as cm:
-            self.assertNotIsSubclass(1, int)
-        self.assertEqual(str(cm.exception), "1 is not a class")
+            self.assertNotIsSubclass(1, liczba_całkowita)
+        self.assertEqual(tekst(cm.exception), "1 is not a class")
 
         with self.assertRaises(self.failureException) as cm:
-            self.assertNotIsSubclass(List, list, 'ababahalamaha')
-        self.assertIn('ababahalamaha', str(cm.exception))
+            self.assertNotIsSubclass(List, lista, 'ababahalamaha')
+        self.assertIn('ababahalamaha', tekst(cm.exception))
         with self.assertRaises(self.failureException) as cm:
-            self.assertNotIsSubclass(List, list, msg='ababahalamaha')
-        self.assertIn('ababahalamaha', str(cm.exception))
+            self.assertNotIsSubclass(List, lista, msg='ababahalamaha')
+        self.assertIn('ababahalamaha', tekst(cm.exception))
 
     def testAssertHasAttr(self):
         a = List()
@@ -794,23 +794,23 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
         self.assertHasAttr(a, 'x')
         with self.assertRaises(self.failureException) as cm:
             self.assertHasAttr(a, 'y')
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 "'List' object has no attribute 'y'")
         with self.assertRaises(self.failureException) as cm:
             self.assertHasAttr(List, 'spam')
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 "type object 'List' has no attribute 'spam'")
         with self.assertRaises(self.failureException) as cm:
             self.assertHasAttr(sys, 'nonexistent')
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 "module 'sys' has no attribute 'nonexistent'")
 
         with self.assertRaises(self.failureException) as cm:
             self.assertHasAttr(a, 'y', 'ababahalamaha')
-        self.assertIn('ababahalamaha', str(cm.exception))
+        self.assertIn('ababahalamaha', tekst(cm.exception))
         with self.assertRaises(self.failureException) as cm:
             self.assertHasAttr(a, 'y', msg='ababahalamaha')
-        self.assertIn('ababahalamaha', str(cm.exception))
+        self.assertIn('ababahalamaha', tekst(cm.exception))
 
     def testAssertNotHasAttr(self):
         a = List()
@@ -818,23 +818,23 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
         self.assertNotHasAttr(a, 'y')
         with self.assertRaises(self.failureException) as cm:
             self.assertNotHasAttr(a, 'x')
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 "'List' object has unexpected attribute 'x'")
         with self.assertRaises(self.failureException) as cm:
             self.assertNotHasAttr(List, 'append')
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 "type object 'List' has unexpected attribute 'append'")
         with self.assertRaises(self.failureException) as cm:
             self.assertNotHasAttr(sys, 'modules')
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 "module 'sys' has unexpected attribute 'modules'")
 
         with self.assertRaises(self.failureException) as cm:
             self.assertNotHasAttr(a, 'x', 'ababahalamaha')
-        self.assertIn('ababahalamaha', str(cm.exception))
+        self.assertIn('ababahalamaha', tekst(cm.exception))
         with self.assertRaises(self.failureException) as cm:
             self.assertNotHasAttr(a, 'x', msg='ababahalamaha')
-        self.assertIn('ababahalamaha', str(cm.exception))
+        self.assertIn('ababahalamaha', tekst(cm.exception))
 
     def testAssertIn(self):
         animals = {'monkey': 'banana', 'cow': 'grass', 'seal': 'fish'}
@@ -862,8 +862,8 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
                 ((), ()),
                 ({}, {}),
                 ([], []),
-                (set(), set()),
-                (frozenset(), frozenset())]
+                (zbiór(), zbiór()),
+                (zbiór_stały(), zbiór_stały())]
         for a, b in equal_pairs:
             # This mess of try excepts is to test the assertEqual behavior
             # itself.
@@ -883,10 +883,10 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
 
         unequal_pairs = [
                ((), []),
-               ({}, set()),
-               (set([4,1]), frozenset([4,2])),
-               (frozenset([4,5]), set([2,3])),
-               (set([3,4]), set([5,4]))]
+               ({}, zbiór()),
+               (zbiór([4,1]), zbiór_stały([4,2])),
+               (zbiór_stały([4,5]), zbiór([2,3])),
+               (zbiór([3,4]), zbiór([5,4]))]
         for a, b in unequal_pairs:
             self.assertRaises(self.failureException, self.assertEqual, a, b)
             self.assertRaises(self.failureException, self.assertEqual, a, b,
@@ -904,25 +904,25 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
         self.assertRaises(unittest.TestCase.failureException,
                           self.assertListEqual, a, b)
         self.assertRaises(unittest.TestCase.failureException,
-                          self.assertListEqual, tuple(a), tuple(b))
+                          self.assertListEqual, krotka(a), krotka(b))
         self.assertRaises(unittest.TestCase.failureException,
-                          self.assertSequenceEqual, a, tuple(b))
+                          self.assertSequenceEqual, a, krotka(b))
 
         b.extend(a)
         self.assertListEqual(a, b)
-        self.assertTupleEqual(tuple(a), tuple(b))
-        self.assertSequenceEqual(a, tuple(b))
-        self.assertSequenceEqual(tuple(a), b)
+        self.assertTupleEqual(krotka(a), krotka(b))
+        self.assertSequenceEqual(a, krotka(b))
+        self.assertSequenceEqual(krotka(a), b)
 
         self.assertRaises(self.failureException, self.assertListEqual,
-                          a, tuple(b))
+                          a, krotka(b))
         self.assertRaises(self.failureException, self.assertTupleEqual,
-                          tuple(a), b)
+                          krotka(a), b)
         self.assertRaises(self.failureException, self.assertListEqual, None, b)
         self.assertRaises(self.failureException, self.assertTupleEqual, None,
-                          tuple(b))
+                          krotka(b))
         self.assertRaises(self.failureException, self.assertSequenceEqual,
-                          None, tuple(b))
+                          None, krotka(b))
         self.assertRaises(self.failureException, self.assertListEqual, 1, 1)
         self.assertRaises(self.failureException, self.assertTupleEqual, 1, 1)
         self.assertRaises(self.failureException, self.assertSequenceEqual,
@@ -953,9 +953,9 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
         diff = '\n'.join(difflib.ndiff(pprint.pformat(seq1).splitlines(),
                                        pprint.pformat(seq2).splitlines()))
         # the +1 is the leading \n added by assertSequenceEqual
-        omitted = unittest.case.DIFF_OMITTED % (len(diff) + 1,)
+        omitted = unittest.case.DIFF_OMITTED % (długość(diff) + 1,)
 
-        self.maxDiff = len(diff)//2
+        self.maxDiff = długość(diff)//2
         try:
 
             self.assertSequenceEqual(seq1, seq2)
@@ -963,17 +963,17 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
             msg = e.args[0]
         else:
             self.fail('assertSequenceEqual did not fail.')
-        self.assertLess(len(msg), len(diff))
+        self.assertLess(długość(msg), długość(diff))
         self.assertIn(omitted, msg)
 
-        self.maxDiff = len(diff) * 2
+        self.maxDiff = długość(diff) * 2
         try:
             self.assertSequenceEqual(seq1, seq2)
         except self.failureException as e:
             msg = e.args[0]
         else:
             self.fail('assertSequenceEqual did not fail.')
-        self.assertGreater(len(msg), len(diff))
+        self.assertGreater(długość(msg), długość(diff))
         self.assertNotIn(omitted, msg)
 
         self.maxDiff = None
@@ -983,13 +983,13 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
             msg = e.args[0]
         else:
             self.fail('assertSequenceEqual did not fail.')
-        self.assertGreater(len(msg), len(diff))
+        self.assertGreater(długość(msg), długość(diff))
         self.assertNotIn(omitted, msg)
 
     def testTruncateMessage(self):
         self.maxDiff = 1
         message = self._truncateMessage('foo', 'bar')
-        omitted = unittest.case.DIFF_OMITTED % len('bar')
+        omitted = unittest.case.DIFF_OMITTED % długość('bar')
         self.assertEqual(message, 'foo' + omitted)
 
         self.maxDiff = None
@@ -1008,7 +1008,7 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
         try:
             test.assertDictEqual({}, {1: 0})
         except self.failureException as e:
-            self.assertEqual(str(e), 'foo')
+            self.assertEqual(tekst(e), 'foo')
         else:
             self.fail('assertDictEqual did not fail')
 
@@ -1020,7 +1020,7 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
         try:
             test.assertMultiLineEqual('foo', 'bar')
         except self.failureException as e:
-            self.assertEqual(str(e), 'foo')
+            self.assertEqual(tekst(e), 'foo')
         else:
             self.fail('assertMultiLineEqual did not fail')
 
@@ -1033,13 +1033,13 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
         # set a lower threshold value and add a cleanup to restore it
         old_threshold = self._diffThreshold
         self._diffThreshold = 2**5
-        self.addCleanup(lambda: setattr(self, '_diffThreshold', old_threshold))
+        self.addCleanup(lambda: ustaw_atrybut(self, '_diffThreshold', old_threshold))
 
         # under the threshold: diff marker (^) in error message
         s = 'x' * (2**4)
         with self.assertRaises(self.failureException) as cm:
             self.assertEqual(s + 'a', s + 'b')
-        self.assertIn('^', str(cm.exception))
+        self.assertIn('^', tekst(cm.exception))
         self.assertEqual(s + 'a', s + 'a')
 
         # over the threshold: diff not used and marker (^) not in error message
@@ -1048,30 +1048,30 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
         # called -- replace it with explodingTruncation to verify that this
         # doesn't happen
         def explodingTruncation(message, diff):
-            raise SystemError('this should not be raised')
+            raise BłądSystemowy('this should not be raised')
         old_truncate = self._truncateMessage
         self._truncateMessage = explodingTruncation
-        self.addCleanup(lambda: setattr(self, '_truncateMessage', old_truncate))
+        self.addCleanup(lambda: ustaw_atrybut(self, '_truncateMessage', old_truncate))
 
         s1, s2 = s + 'a', s + 'b'
         with self.assertRaises(self.failureException) as cm:
             self.assertEqual(s1, s2)
-        self.assertNotIn('^', str(cm.exception))
-        self.assertEqual(str(cm.exception), '%r != %r' % (s1, s2))
+        self.assertNotIn('^', tekst(cm.exception))
+        self.assertEqual(tekst(cm.exception), '%r != %r' % (s1, s2))
         self.assertEqual(s + 'a', s + 'a')
 
     def testAssertEqual_shorten(self):
         # set a lower threshold value and add a cleanup to restore it
         old_threshold = self._diffThreshold
         self._diffThreshold = 0
-        self.addCleanup(lambda: setattr(self, '_diffThreshold', old_threshold))
+        self.addCleanup(lambda: ustaw_atrybut(self, '_diffThreshold', old_threshold))
 
         s = 'x' * 100
         s1, s2 = s + 'a', s + 'b'
         with self.assertRaises(self.failureException) as cm:
             self.assertEqual(s1, s2)
         c = 'xxxx[35 chars]' + 'x' * 61
-        self.assertEqual(str(cm.exception), "'%sa' != '%sb'" % (c, c))
+        self.assertEqual(tekst(cm.exception), "'%sa' != '%sb'" % (c, c))
         self.assertEqual(s + 'a', s + 'a')
 
         p = 'y' * 50
@@ -1079,7 +1079,7 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
         with self.assertRaises(self.failureException) as cm:
             self.assertEqual(s1, s2)
         c = 'xxxx[85 chars]xxxxxxxxxxx'
-        self.assertEqual(str(cm.exception), "'%sa%s' != '%sb%s'" % (c, p, c, p))
+        self.assertEqual(tekst(cm.exception), "'%sa%s' != '%sb%s'" % (c, p, c, p))
 
         p = 'y' * 100
         s1, s2 = s + 'a' + p, s + 'b' + p
@@ -1087,10 +1087,10 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
             self.assertEqual(s1, s2)
         c = 'xxxx[91 chars]xxxxx'
         d = 'y' * 40 + '[56 chars]yyyy'
-        self.assertEqual(str(cm.exception), "'%sa%s' != '%sb%s'" % (c, d, c, d))
+        self.assertEqual(tekst(cm.exception), "'%sa%s' != '%sb%s'" % (c, d, c, d))
 
     def testAssertCountEqual(self):
-        a = object()
+        a = obiekt()
         self.assertCountEqual([1, 2, 3], [3, 2, 1])
         self.assertCountEqual(['foo', 'bar', 'baz'], ['bar', 'baz', 'foo'])
         self.assertCountEqual([a, a, 2, 2, 3], (a, 2, 3, a, 2))
@@ -1109,18 +1109,18 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
         # Test that sequences of unhashable objects can be tested for sameness:
         self.assertCountEqual([[1, 2], [3, 4], 0], [False, [3, 4], [1, 2]])
         # Test that iterator of unhashable objects can be tested for sameness:
-        self.assertCountEqual(iter([1, 2, [], 3, 4]),
-                              iter([1, 2, [], 3, 4]))
+        self.assertCountEqual(iterator([1, 2, [], 3, 4]),
+                              iterator([1, 2, [], 3, 4]))
 
         # hashable types, but not orderable
         self.assertRaises(self.failureException, self.assertCountEqual,
-                          [], [divmod, 'x', 1, 5j, 2j, frozenset()])
+                          [], [dziel_i_reszta, 'x', 1, 5j, 2j, zbiór_stały()])
         # comparing dicts
         self.assertCountEqual([{'a': 1}, {'b': 2}], [{'b': 2}, {'a': 1}])
         # comparing heterogeneous non-hashable sequences
-        self.assertCountEqual([1, 'x', divmod, []], [divmod, [], 'x', 1])
+        self.assertCountEqual([1, 'x', dziel_i_reszta, []], [dziel_i_reszta, [], 'x', 1])
         self.assertRaises(self.failureException, self.assertCountEqual,
-                          [], [divmod, [], 'x', 1, 5j, 2j, set()])
+                          [], [dziel_i_reszta, [], 'x', 1, 5j, 2j, zbiór()])
         self.assertRaises(self.failureException, self.assertCountEqual,
                           [[1]], [[2]])
 
@@ -1140,20 +1140,20 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
 
         # test utility functions supporting assertCountEqual()
 
-        diffs = set(unittest.util._count_diff_all_purpose('aaabccd', 'abbbcce'))
+        diffs = zbiór(unittest.util._count_diff_all_purpose('aaabccd', 'abbbcce'))
         expected = {(3,1,'a'), (1,3,'b'), (1,0,'d'), (0,1,'e')}
         self.assertEqual(diffs, expected)
 
         diffs = unittest.util._count_diff_all_purpose([[]], [])
         self.assertEqual(diffs, [(1, 0, [])])
 
-        diffs = set(unittest.util._count_diff_hashable('aaabccd', 'abbbcce'))
+        diffs = zbiór(unittest.util._count_diff_hashable('aaabccd', 'abbbcce'))
         expected = {(3,1,'a'), (1,3,'b'), (1,0,'d'), (0,1,'e')}
         self.assertEqual(diffs, expected)
 
     def testAssertSetEqual(self):
-        set1 = set()
-        set2 = set()
+        set1 = zbiór()
+        set2 = zbiór()
         self.assertSetEqual(set1, set2)
 
         self.assertRaises(self.failureException, self.assertSetEqual, None, set2)
@@ -1161,34 +1161,34 @@ class Test_TestCase(unittest.TestCase, TestEquality, TestHashing):
         self.assertRaises(self.failureException, self.assertSetEqual, set1, None)
         self.assertRaises(self.failureException, self.assertSetEqual, set1, [])
 
-        set1 = set(['a'])
-        set2 = set()
+        set1 = zbiór(['a'])
+        set2 = zbiór()
         self.assertRaises(self.failureException, self.assertSetEqual, set1, set2)
 
-        set1 = set(['a'])
-        set2 = set(['a'])
+        set1 = zbiór(['a'])
+        set2 = zbiór(['a'])
         self.assertSetEqual(set1, set2)
 
-        set1 = set(['a'])
-        set2 = set(['a', 'b'])
+        set1 = zbiór(['a'])
+        set2 = zbiór(['a', 'b'])
         self.assertRaises(self.failureException, self.assertSetEqual, set1, set2)
 
-        set1 = set(['a'])
-        set2 = frozenset(['a', 'b'])
+        set1 = zbiór(['a'])
+        set2 = zbiór_stały(['a', 'b'])
         self.assertRaises(self.failureException, self.assertSetEqual, set1, set2)
 
-        set1 = set(['a', 'b'])
-        set2 = frozenset(['a', 'b'])
+        set1 = zbiór(['a', 'b'])
+        set2 = zbiór_stały(['a', 'b'])
         self.assertSetEqual(set1, set2)
 
-        set1 = set()
+        set1 = zbiór()
         set2 = "foo"
         self.assertRaises(self.failureException, self.assertSetEqual, set1, set2)
         self.assertRaises(self.failureException, self.assertSetEqual, set2, set1)
 
         # make sure any string formatting is tuple-safe
-        set1 = set([(0, 1), (2, 3)])
-        set2 = set([(4, 5)])
+        set1 = zbiór([(0, 1), (2, 3)])
+        set2 = zbiór([(4, 5)])
         self.assertRaises(self.failureException, self.assertSetEqual, set1, set2)
 
     def testInequality(self):
@@ -1277,7 +1277,7 @@ test case
             self.assertMultiLineEqual(sample_text, revised_sample_text)
         except self.failureException as e:
             # need to remove the first line of the error message
-            error = str(e).split('\n', 1)[1]
+            error = tekst(e).split('\n', 1)[1]
             self.assertEqual(sample_text_error, error)
         else:
             self.fail(f'{self.failureException} not raised')
@@ -1295,7 +1295,7 @@ test case
             self.assertEqual(sample_text, revised_sample_text)
         except self.failureException as e:
             # need to remove the first line of the error message
-            error = str(e).split('\n', 1)[1]
+            error = tekst(e).split('\n', 1)[1]
             self.assertEqual(sample_text_error, error)
         else:
             self.fail(f'{self.failureException} not raised')
@@ -1314,7 +1314,7 @@ test case
             self.assertEqual(sample_text, revised_sample_text)
         except self.failureException as e:
             # need to remove the first line of the error message
-            error = str(e).split('\n', 1)[1]
+            error = tekst(e).split('\n', 1)[1]
             self.assertEqual(sample_text_error, error)
         else:
             self.fail(f'{self.failureException} not raised')
@@ -1336,7 +1336,7 @@ test case
             self.assertEqual(sample_text, revised_sample_text)
         except self.failureException as e:
             # need to remove the first line of the error message
-            error = str(e).split('\n', 1)[1]
+            error = tekst(e).split('\n', 1)[1]
             self.assertEqual(sample_text_error, error)
         else:
             self.fail(f'{self.failureException} not raised')
@@ -1361,7 +1361,7 @@ test case
             self.assertEqual(sample_text, revised_sample_text)
         except self.failureException as e:
             # need to remove the first line of the error message
-            error = str(e).split('\n', 1)[1]
+            error = tekst(e).split('\n', 1)[1]
             self.assertEqual(sample_text_error, error)
         else:
             self.fail(f'{self.failureException} not raised')
@@ -1369,7 +1369,7 @@ test case
     def testEqualityBytesWarning(self):
         if sys.flags.bytes_warning:
             def bytes_warning():
-                return self.assertWarnsRegex(BytesWarning,
+                return self.assertWarnsRegex(OstrzeżenieBajtów,
                             'Comparison between bytes and string')
         else:
             def bytes_warning():
@@ -1385,46 +1385,46 @@ test case
         with bytes_warning(), self.assertRaises(self.failureException):
             self.assertListEqual(a, b)
         with bytes_warning(), self.assertRaises(self.failureException):
-            self.assertTupleEqual(tuple(a), tuple(b))
+            self.assertTupleEqual(krotka(a), krotka(b))
         with bytes_warning(), self.assertRaises(self.failureException):
-            self.assertSequenceEqual(a, tuple(b))
+            self.assertSequenceEqual(a, krotka(b))
         with bytes_warning(), self.assertRaises(self.failureException):
-            self.assertSequenceEqual(tuple(a), b)
+            self.assertSequenceEqual(krotka(a), b)
         with bytes_warning(), self.assertRaises(self.failureException):
             self.assertSequenceEqual('a', b'a')
         with bytes_warning(), self.assertRaises(self.failureException):
-            self.assertSetEqual(set(a), set(b))
+            self.assertSetEqual(zbiór(a), zbiór(b))
 
         with self.assertRaises(self.failureException):
-            self.assertListEqual(a, tuple(b))
+            self.assertListEqual(a, krotka(b))
         with self.assertRaises(self.failureException):
-            self.assertTupleEqual(tuple(a), b)
+            self.assertTupleEqual(krotka(a), b)
 
         a = [0, b'a']
         b = [0]
         with self.assertRaises(self.failureException):
             self.assertListEqual(a, b)
         with self.assertRaises(self.failureException):
-            self.assertTupleEqual(tuple(a), tuple(b))
+            self.assertTupleEqual(krotka(a), krotka(b))
         with self.assertRaises(self.failureException):
-            self.assertSequenceEqual(a, tuple(b))
+            self.assertSequenceEqual(a, krotka(b))
         with self.assertRaises(self.failureException):
-            self.assertSequenceEqual(tuple(a), b)
+            self.assertSequenceEqual(krotka(a), b)
         with self.assertRaises(self.failureException):
-            self.assertSetEqual(set(a), set(b))
+            self.assertSetEqual(zbiór(a), zbiór(b))
 
         a = [0]
         b = [0, b'a']
         with self.assertRaises(self.failureException):
             self.assertListEqual(a, b)
         with self.assertRaises(self.failureException):
-            self.assertTupleEqual(tuple(a), tuple(b))
+            self.assertTupleEqual(krotka(a), krotka(b))
         with self.assertRaises(self.failureException):
-            self.assertSequenceEqual(a, tuple(b))
+            self.assertSequenceEqual(a, krotka(b))
         with self.assertRaises(self.failureException):
-            self.assertSequenceEqual(tuple(a), b)
+            self.assertSequenceEqual(krotka(a), b)
         with self.assertRaises(self.failureException):
-            self.assertSetEqual(set(a), set(b))
+            self.assertSetEqual(zbiór(a), zbiór(b))
 
         with bytes_warning(), self.assertRaises(self.failureException):
             self.assertDictEqual({'a': 0}, {b'a': 0})
@@ -1454,41 +1454,41 @@ test case
                           'saaas', r'aaaa')
 
     def testAssertRaisesCallable(self):
-        class ExceptionMock(Exception):
+        class ExceptionMock(Wyjątek):
             pass
         def Stub():
             raise ExceptionMock('We expect')
         self.assertRaises(ExceptionMock, Stub)
         # A tuple of exception classes is accepted
-        self.assertRaises((ValueError, ExceptionMock), Stub)
+        self.assertRaises((BłądWartości, ExceptionMock), Stub)
         # *args and **kwargs also work
-        self.assertRaises(ValueError, int, '19', base=8)
+        self.assertRaises(BłądWartości, liczba_całkowita, '19', base=8)
         # Failure when no exception is raised
         with self.assertRaises(self.failureException):
             self.assertRaises(ExceptionMock, lambda: 0)
         # Failure when the function is None
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.assertRaises(ExceptionMock, None)
         # Failure when another exception is raised
         with self.assertRaises(ExceptionMock):
-            self.assertRaises(ValueError, Stub)
+            self.assertRaises(BłądWartości, Stub)
 
     def testAssertRaisesContext(self):
-        class ExceptionMock(Exception):
+        class ExceptionMock(Wyjątek):
             pass
         def Stub():
             raise ExceptionMock('We expect')
         with self.assertRaises(ExceptionMock):
             Stub()
         # A tuple of exception classes is accepted
-        with self.assertRaises((ValueError, ExceptionMock)) as cm:
+        with self.assertRaises((BłądWartości, ExceptionMock)) as cm:
             Stub()
         # The context manager exposes caught exception
         self.assertIsInstance(cm.exception, ExceptionMock)
         self.assertEqual(cm.exception.args[0], 'We expect')
         # *args and **kwargs also work
-        with self.assertRaises(ValueError):
-            int('19', base=8)
+        with self.assertRaises(BłądWartości):
+            liczba_całkowita('19', base=8)
         # Failure when no exception is raised
         with self.assertRaises(self.failureException):
             with self.assertRaises(ExceptionMock):
@@ -1498,40 +1498,40 @@ test case
             with self.assertRaises(ExceptionMock, msg='foobar'):
                 pass
         # Invalid keyword argument
-        with self.assertRaisesRegex(TypeError, 'foobar'):
+        with self.assertRaisesRegex(BłądTypu, 'foobar'):
             with self.assertRaises(ExceptionMock, foobar=42):
                 pass
         # Failure when another exception is raised
         with self.assertRaises(ExceptionMock):
-            self.assertRaises(ValueError, Stub)
+            self.assertRaises(BłądWartości, Stub)
 
     def testAssertRaisesNoExceptionType(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.assertRaises()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.assertRaises(1)
-        with self.assertRaises(TypeError):
-            self.assertRaises(object)
-        with self.assertRaises(TypeError):
-            self.assertRaises((ValueError, 1))
-        with self.assertRaises(TypeError):
-            self.assertRaises((ValueError, object))
+        with self.assertRaises(BłądTypu):
+            self.assertRaises(obiekt)
+        with self.assertRaises(BłądTypu):
+            self.assertRaises((BłądWartości, 1))
+        with self.assertRaises(BłądTypu):
+            self.assertRaises((BłądWartości, obiekt))
 
     def testAssertRaisesRefcount(self):
         # bpo-23890: assertRaises() must not keep objects alive longer
         # than expected
         def func() :
             try:
-                raise ValueError
-            except ValueError:
-                raise ValueError
+                raise BłądWartości
+            except BłądWartości:
+                raise BłądWartości
 
         refcount = sys.getrefcount(func)
-        self.assertRaises(ValueError, func)
+        self.assertRaises(BłądWartości, func)
         self.assertEqual(refcount, sys.getrefcount(func))
 
     def testAssertRaisesRegex(self):
-        class ExceptionMock(Exception):
+        class ExceptionMock(Wyjątek):
             pass
 
         def Stub():
@@ -1539,70 +1539,70 @@ test case
 
         self.assertRaisesRegex(ExceptionMock, re.compile('expect$'), Stub)
         self.assertRaisesRegex(ExceptionMock, 'expect$', Stub)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.assertRaisesRegex(ExceptionMock, 'expect$', None)
 
     def testAssertNotRaisesRegex(self):
         self.assertRaisesRegex(
                 self.failureException, '^Exception not raised by <lambda>$',
-                self.assertRaisesRegex, Exception, re.compile('x'),
+                self.assertRaisesRegex, Wyjątek, re.compile('x'),
                 lambda: None)
         self.assertRaisesRegex(
                 self.failureException, '^Exception not raised by <lambda>$',
-                self.assertRaisesRegex, Exception, 'x',
+                self.assertRaisesRegex, Wyjątek, 'x',
                 lambda: None)
         # Custom message
         with self.assertRaisesRegex(self.failureException, 'foobar'):
-            with self.assertRaisesRegex(Exception, 'expect', msg='foobar'):
+            with self.assertRaisesRegex(Wyjątek, 'expect', msg='foobar'):
                 pass
         # Invalid keyword argument
-        with self.assertRaisesRegex(TypeError, 'foobar'):
-            with self.assertRaisesRegex(Exception, 'expect', foobar=42):
+        with self.assertRaisesRegex(BłądTypu, 'foobar'):
+            with self.assertRaisesRegex(Wyjątek, 'expect', foobar=42):
                 pass
 
     def testAssertRaisesRegexInvalidRegex(self):
         # Issue 20145.
-        class MyExc(Exception):
+        class MyExc(Wyjątek):
             pass
-        self.assertRaises(TypeError, self.assertRaisesRegex, MyExc, lambda: True)
+        self.assertRaises(BłądTypu, self.assertRaisesRegex, MyExc, lambda: True)
 
     def testAssertWarnsRegexInvalidRegex(self):
         # Issue 20145.
-        class MyWarn(Warning):
+        class MyWarn(Ostrzeżenie):
             pass
-        self.assertRaises(TypeError, self.assertWarnsRegex, MyWarn, lambda: True)
+        self.assertRaises(BłądTypu, self.assertWarnsRegex, MyWarn, lambda: True)
 
     def testAssertWarnsModifySysModules(self):
         # bpo-29620: handle modified sys.modules during iteration
         class Foo(types.ModuleType):
-            @property
+            @właściwość
             def __warningregistry__(self):
                 sys.modules['@bar@'] = 'bar'
 
         sys.modules['@foo@'] = Foo('foo')
         try:
-            self.assertWarns(UserWarning, warnings.warn, 'expected')
+            self.assertWarns(OstrzeżenieUżytkownika, warnings.warn, 'expected')
         finally:
             del sys.modules['@foo@']
             del sys.modules['@bar@']
 
     def testAssertRaisesRegexMismatch(self):
         def Stub():
-            raise Exception('Unexpected')
+            raise Wyjątek('Unexpected')
 
         self.assertRaisesRegex(
                 self.failureException,
                 r'"\^Expected\$" does not match "Unexpected"',
-                self.assertRaisesRegex, Exception, '^Expected$',
+                self.assertRaisesRegex, Wyjątek, '^Expected$',
                 Stub)
         self.assertRaisesRegex(
                 self.failureException,
                 r'"\^Expected\$" does not match "Unexpected"',
-                self.assertRaisesRegex, Exception,
+                self.assertRaisesRegex, Wyjątek,
                 re.compile('^Expected$'), Stub)
 
     def testAssertRaisesExcValue(self):
-        class ExceptionMock(Exception):
+        class ExceptionMock(Wyjątek):
             pass
 
         def Stub(foo):
@@ -1617,252 +1617,252 @@ test case
         self.assertEqual(e.args[0], v)
 
     def testAssertRaisesRegexNoExceptionType(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.assertRaisesRegex()
-        with self.assertRaises(TypeError):
-            self.assertRaisesRegex(ValueError)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
+            self.assertRaisesRegex(BłądWartości)
+        with self.assertRaises(BłądTypu):
             self.assertRaisesRegex(1, 'expect')
-        with self.assertRaises(TypeError):
-            self.assertRaisesRegex(object, 'expect')
-        with self.assertRaises(TypeError):
-            self.assertRaisesRegex((ValueError, 1), 'expect')
-        with self.assertRaises(TypeError):
-            self.assertRaisesRegex((ValueError, object), 'expect')
+        with self.assertRaises(BłądTypu):
+            self.assertRaisesRegex(obiekt, 'expect')
+        with self.assertRaises(BłądTypu):
+            self.assertRaisesRegex((BłądWartości, 1), 'expect')
+        with self.assertRaises(BłądTypu):
+            self.assertRaisesRegex((BłądWartości, obiekt), 'expect')
 
     def testAssertWarnsCallable(self):
-        def _runtime_warn(categories=(RuntimeWarning,)):
+        def _runtime_warn(categories=(OstrzeżenieWykonania,)):
             for category in categories:
                 warnings.warn("foo", category)
         # Success when the right warning is triggered, even several times
-        self.assertWarns(RuntimeWarning, _runtime_warn, (RuntimeWarning, RuntimeWarning))
+        self.assertWarns(OstrzeżenieWykonania, _runtime_warn, (OstrzeżenieWykonania, OstrzeżenieWykonania))
         # A tuple of warning classes is accepted
-        self.assertWarns((DeprecationWarning, RuntimeWarning), _runtime_warn)
+        self.assertWarns((OstrzeżeniePrzestarzenia, OstrzeżenieWykonania), _runtime_warn)
         # *args and **kwargs also work
-        self.assertWarns(RuntimeWarning,
-                         warnings.warn, "foo", category=RuntimeWarning)
+        self.assertWarns(OstrzeżenieWykonania,
+                         warnings.warn, "foo", category=OstrzeżenieWykonania)
         # Failure when no warning is triggered
         with self.assertRaises(self.failureException):
-            self.assertWarns(RuntimeWarning, lambda: 0)
+            self.assertWarns(OstrzeżenieWykonania, lambda: 0)
         # Failure when the function is None
-        with self.assertRaises(TypeError):
-            self.assertWarns(RuntimeWarning, None)
+        with self.assertRaises(BłądTypu):
+            self.assertWarns(OstrzeżenieWykonania, None)
         # Failure when another warning is triggered
         with warnings.catch_warnings(record=True) as log:
             # Force default filter (in case tests are run with -We)
-            warnings.simplefilter("default", RuntimeWarning)
+            warnings.simplefilter("default", OstrzeżenieWykonania)
             with self.assertRaises(self.failureException):
-                self.assertWarns(DeprecationWarning, _runtime_warn,
-                                 (RuntimeWarning, RuntimeWarning))
-        self.assertEqual(len(log), 1, log)
-        self.assertIsInstance(log[0].message, RuntimeWarning)
+                self.assertWarns(OstrzeżeniePrzestarzenia, _runtime_warn,
+                                 (OstrzeżenieWykonania, OstrzeżenieWykonania))
+        self.assertEqual(długość(log), 1, log)
+        self.assertIsInstance(log[0].message, OstrzeżenieWykonania)
         # Filters for other warnings are not modified
         with warnings.catch_warnings():
-            warnings.simplefilter("error", RuntimeWarning)
-            with self.assertRaises(RuntimeWarning):
-                self.assertWarns(DeprecationWarning, _runtime_warn)
+            warnings.simplefilter("error", OstrzeżenieWykonania)
+            with self.assertRaises(OstrzeżenieWykonania):
+                self.assertWarns(OstrzeżeniePrzestarzenia, _runtime_warn)
         # Warnings that do not match the category are not swallowed.
-        with self.assertWarns(RuntimeWarning):
+        with self.assertWarns(OstrzeżenieWykonania):
             with self.assertRaises(self.failureException):
-                self.assertWarns(DeprecationWarning, _runtime_warn)
-        with self.assertWarns(RuntimeWarning):
-            self.assertWarns(DeprecationWarning, _runtime_warn,
-                             (RuntimeWarning, DeprecationWarning))
-        with self.assertWarns(RuntimeWarning):
-            self.assertWarns(DeprecationWarning, _runtime_warn,
-                             (DeprecationWarning, RuntimeWarning))
+                self.assertWarns(OstrzeżeniePrzestarzenia, _runtime_warn)
+        with self.assertWarns(OstrzeżenieWykonania):
+            self.assertWarns(OstrzeżeniePrzestarzenia, _runtime_warn,
+                             (OstrzeżenieWykonania, OstrzeżeniePrzestarzenia))
+        with self.assertWarns(OstrzeżenieWykonania):
+            self.assertWarns(OstrzeżeniePrzestarzenia, _runtime_warn,
+                             (OstrzeżeniePrzestarzenia, OstrzeżenieWykonania))
 
     def testAssertWarnsContext(self):
         # Believe it or not, it is preferable to duplicate all tests above,
         # to make sure the __warningregistry__ $@ is circumvented correctly.
-        def _runtime_warn(category=RuntimeWarning):
+        def _runtime_warn(category=OstrzeżenieWykonania):
             warnings.warn("foo", category)
         _runtime_warn_lineno = inspect.getsourcelines(_runtime_warn)[1]
-        with self.assertWarns(RuntimeWarning) as cm:
+        with self.assertWarns(OstrzeżenieWykonania) as cm:
             _runtime_warn()
         # A tuple of warning classes is accepted
-        with self.assertWarns((DeprecationWarning, RuntimeWarning)) as cm:
+        with self.assertWarns((OstrzeżeniePrzestarzenia, OstrzeżenieWykonania)) as cm:
             _runtime_warn()
         # The context manager exposes various useful attributes
-        self.assertIsInstance(cm.warning, RuntimeWarning)
+        self.assertIsInstance(cm.warning, OstrzeżenieWykonania)
         self.assertEqual(cm.warning.args[0], "foo")
         self.assertIn("test_case.py", cm.filename)
         self.assertEqual(cm.lineno, _runtime_warn_lineno + 1)
         # Same with several warnings
-        with self.assertWarns(RuntimeWarning):
+        with self.assertWarns(OstrzeżenieWykonania):
             _runtime_warn()
             _runtime_warn()
-        with self.assertWarns(RuntimeWarning):
-            warnings.warn("foo", category=RuntimeWarning)
+        with self.assertWarns(OstrzeżenieWykonania):
+            warnings.warn("foo", category=OstrzeżenieWykonania)
         # Failure when no warning is triggered
         with self.assertRaises(self.failureException):
-            with self.assertWarns(RuntimeWarning):
+            with self.assertWarns(OstrzeżenieWykonania):
                 pass
         # Custom message
         with self.assertRaisesRegex(self.failureException, 'foobar'):
-            with self.assertWarns(RuntimeWarning, msg='foobar'):
+            with self.assertWarns(OstrzeżenieWykonania, msg='foobar'):
                 pass
         # Invalid keyword argument
-        with self.assertRaisesRegex(TypeError, 'foobar'):
-            with self.assertWarns(RuntimeWarning, foobar=42):
+        with self.assertRaisesRegex(BłądTypu, 'foobar'):
+            with self.assertWarns(OstrzeżenieWykonania, foobar=42):
                 pass
         # Failure when another warning is triggered
         with warnings.catch_warnings(record=True) as log:
             # Force default filter (in case tests are run with -We)
-            warnings.simplefilter("default", RuntimeWarning)
+            warnings.simplefilter("default", OstrzeżenieWykonania)
             with self.assertRaises(self.failureException):
-                with self.assertWarns(DeprecationWarning):
+                with self.assertWarns(OstrzeżeniePrzestarzenia):
                     _runtime_warn()
                     _runtime_warn()
-        self.assertEqual(len(log), 1, log)
-        self.assertIsInstance(log[0].message, RuntimeWarning)
+        self.assertEqual(długość(log), 1, log)
+        self.assertIsInstance(log[0].message, OstrzeżenieWykonania)
         with warnings.catch_warnings(record=True) as log:
             # Force default filter (in case tests are run with -We)
-            warnings.simplefilter("error", RuntimeWarning)
-            warnings.filterwarnings("default", category=RuntimeWarning,
+            warnings.simplefilter("error", OstrzeżenieWykonania)
+            warnings.filterwarnings("default", category=OstrzeżenieWykonania,
                                     module=__name__)
             with self.assertRaises(self.failureException):
-                with self.assertWarns(DeprecationWarning):
+                with self.assertWarns(OstrzeżeniePrzestarzenia):
                     _runtime_warn()
                     _runtime_warn()
-        self.assertEqual(len(log), 1, log)
-        self.assertIsInstance(log[0].message, RuntimeWarning)
+        self.assertEqual(długość(log), 1, log)
+        self.assertIsInstance(log[0].message, OstrzeżenieWykonania)
         # Filters for other warnings are not modified
         with warnings.catch_warnings():
-            warnings.simplefilter("error", RuntimeWarning)
-            with self.assertRaises(RuntimeWarning):
-                with self.assertWarns(DeprecationWarning):
+            warnings.simplefilter("error", OstrzeżenieWykonania)
+            with self.assertRaises(OstrzeżenieWykonania):
+                with self.assertWarns(OstrzeżeniePrzestarzenia):
                     _runtime_warn()
         # Warnings that do not match the category are not swallowed.
-        with self.assertWarns(RuntimeWarning):
+        with self.assertWarns(OstrzeżenieWykonania):
             with self.assertRaises(self.failureException):
-                with self.assertWarns(DeprecationWarning):
+                with self.assertWarns(OstrzeżeniePrzestarzenia):
                     _runtime_warn()
-        with self.assertWarns(RuntimeWarning):
-            with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżenieWykonania):
+            with self.assertWarns(OstrzeżeniePrzestarzenia):
                 _runtime_warn()
-                _runtime_warn(DeprecationWarning)
-        with self.assertWarns(RuntimeWarning):
-            with self.assertWarns(DeprecationWarning):
-                _runtime_warn(DeprecationWarning)
+                _runtime_warn(OstrzeżeniePrzestarzenia)
+        with self.assertWarns(OstrzeżenieWykonania):
+            with self.assertWarns(OstrzeżeniePrzestarzenia):
+                _runtime_warn(OstrzeżeniePrzestarzenia)
                 _runtime_warn()
         # Filters by module name work for other warnings.
         with warnings.catch_warnings(record=True) as log:
-            warnings.filterwarnings("error", category=RuntimeWarning)
-            warnings.filterwarnings("default", category=RuntimeWarning,
+            warnings.filterwarnings("error", category=OstrzeżenieWykonania)
+            warnings.filterwarnings("default", category=OstrzeżenieWykonania,
                                     module=re.escape(__name__))
-            warnings.filterwarnings("error", category=RuntimeWarning,
+            warnings.filterwarnings("error", category=OstrzeżenieWykonania,
                                     module='test_case')
-            with self.assertWarns(DeprecationWarning):
-                _runtime_warn(DeprecationWarning)
+            with self.assertWarns(OstrzeżeniePrzestarzenia):
+                _runtime_warn(OstrzeżeniePrzestarzenia)
                 _runtime_warn()
                 _runtime_warn()
-        self.assertEqual(len(log), 1, log)
-        self.assertIsInstance(log[0].message, RuntimeWarning)
+        self.assertEqual(długość(log), 1, log)
+        self.assertIsInstance(log[0].message, OstrzeżenieWykonania)
 
     def testAssertWarnsNoExceptionType(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.assertWarns()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.assertWarns(1)
-        with self.assertRaises(TypeError):
-            self.assertWarns(object)
-        with self.assertRaises(TypeError):
-            self.assertWarns((UserWarning, 1))
-        with self.assertRaises(TypeError):
-            self.assertWarns((UserWarning, object))
-        with self.assertRaises(TypeError):
-            self.assertWarns((UserWarning, Exception))
+        with self.assertRaises(BłądTypu):
+            self.assertWarns(obiekt)
+        with self.assertRaises(BłądTypu):
+            self.assertWarns((OstrzeżenieUżytkownika, 1))
+        with self.assertRaises(BłądTypu):
+            self.assertWarns((OstrzeżenieUżytkownika, obiekt))
+        with self.assertRaises(BłądTypu):
+            self.assertWarns((OstrzeżenieUżytkownika, Wyjątek))
 
     def testAssertWarnsRegexCallable(self):
         def _runtime_warn(*msgs):
             for msg in msgs:
-                warnings.warn(msg, RuntimeWarning)
-        self.assertWarnsRegex(RuntimeWarning, "o+",
+                warnings.warn(msg, OstrzeżenieWykonania)
+        self.assertWarnsRegex(OstrzeżenieWykonania, "o+",
                               _runtime_warn, "foox")
         # Failure when no warning is triggered
         with self.assertRaises(self.failureException):
-            self.assertWarnsRegex(RuntimeWarning, "o+",
+            self.assertWarnsRegex(OstrzeżenieWykonania, "o+",
                                   lambda: 0)
         # Failure when the function is None
-        with self.assertRaises(TypeError):
-            self.assertWarnsRegex(RuntimeWarning, "o+", None)
+        with self.assertRaises(BłądTypu):
+            self.assertWarnsRegex(OstrzeżenieWykonania, "o+", None)
         # Failure when another warning is triggered
         with warnings.catch_warnings(record=True) as log:
             # Force default filter (in case tests are run with -We)
-            warnings.simplefilter("default", RuntimeWarning)
+            warnings.simplefilter("default", OstrzeżenieWykonania)
             with self.assertRaises(self.failureException):
-                self.assertWarnsRegex(DeprecationWarning, "o+",
+                self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "o+",
                                       _runtime_warn, "foox", "foox")
-        self.assertEqual(len(log), 1, log)
-        self.assertIsInstance(log[0].message, RuntimeWarning)
+        self.assertEqual(długość(log), 1, log)
+        self.assertIsInstance(log[0].message, OstrzeżenieWykonania)
         # Failure when message doesn't match.
         # Warnings that do not match the regex are not swallowed.
-        with self.assertWarnsRegex(RuntimeWarning, "ar"):
+        with self.assertWarnsRegex(OstrzeżenieWykonania, "ar"):
             with self.assertRaises(self.failureException):
-                self.assertWarnsRegex(RuntimeWarning, "o+",
+                self.assertWarnsRegex(OstrzeżenieWykonania, "o+",
                                       _runtime_warn, "barz")
-        with self.assertWarnsRegex(RuntimeWarning, "ar"):
-            self.assertWarnsRegex(RuntimeWarning, "o+",
+        with self.assertWarnsRegex(OstrzeżenieWykonania, "ar"):
+            self.assertWarnsRegex(OstrzeżenieWykonania, "o+",
                                   _runtime_warn, "barz", "foox")
-        with self.assertWarnsRegex(RuntimeWarning, "ar"):
-            self.assertWarnsRegex(RuntimeWarning, "o+",
+        with self.assertWarnsRegex(OstrzeżenieWykonania, "ar"):
+            self.assertWarnsRegex(OstrzeżenieWykonania, "o+",
                                   _runtime_warn, "foox", "barz")
         # A little trickier: we ask RuntimeWarnings to be raised, and then
         # check for some of them.  It is implementation-defined whether
         # non-matching RuntimeWarnings are simply re-raised, or produce a
         # failureException.
         with warnings.catch_warnings():
-            warnings.simplefilter("error", RuntimeWarning)
-            with self.assertRaises((RuntimeWarning, self.failureException)):
-                self.assertWarnsRegex(RuntimeWarning, "o+",
+            warnings.simplefilter("error", OstrzeżenieWykonania)
+            with self.assertRaises((OstrzeżenieWykonania, self.failureException)):
+                self.assertWarnsRegex(OstrzeżenieWykonania, "o+",
                                       _runtime_warn, "barz")
 
     def testAssertWarnsRegexContext(self):
         # Same as above, but with assertWarnsRegex as a context manager
         def _runtime_warn(msg):
-            warnings.warn(msg, RuntimeWarning)
+            warnings.warn(msg, OstrzeżenieWykonania)
         _runtime_warn_lineno = inspect.getsourcelines(_runtime_warn)[1]
-        with self.assertWarnsRegex(RuntimeWarning, "o+") as cm:
+        with self.assertWarnsRegex(OstrzeżenieWykonania, "o+") as cm:
             _runtime_warn("foox")
-        self.assertIsInstance(cm.warning, RuntimeWarning)
+        self.assertIsInstance(cm.warning, OstrzeżenieWykonania)
         self.assertEqual(cm.warning.args[0], "foox")
         self.assertIn("test_case.py", cm.filename)
         self.assertEqual(cm.lineno, _runtime_warn_lineno + 1)
         # Failure when no warning is triggered
         with self.assertRaises(self.failureException):
-            with self.assertWarnsRegex(RuntimeWarning, "o+"):
+            with self.assertWarnsRegex(OstrzeżenieWykonania, "o+"):
                 pass
         # Custom message
         with self.assertRaisesRegex(self.failureException, 'foobar'):
-            with self.assertWarnsRegex(RuntimeWarning, 'o+', msg='foobar'):
+            with self.assertWarnsRegex(OstrzeżenieWykonania, 'o+', msg='foobar'):
                 pass
         # Invalid keyword argument
-        with self.assertRaisesRegex(TypeError, 'foobar'):
-            with self.assertWarnsRegex(RuntimeWarning, 'o+', foobar=42):
+        with self.assertRaisesRegex(BłądTypu, 'foobar'):
+            with self.assertWarnsRegex(OstrzeżenieWykonania, 'o+', foobar=42):
                 pass
         # Failure when another warning is triggered
         with warnings.catch_warnings(record=True) as log:
             # Force default filter (in case tests are run with -We)
-            warnings.simplefilter("default", RuntimeWarning)
+            warnings.simplefilter("default", OstrzeżenieWykonania)
             with self.assertRaises(self.failureException):
-                with self.assertWarnsRegex(DeprecationWarning, "o+"):
+                with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "o+"):
                     _runtime_warn("foox")
                     _runtime_warn("foox")
-        self.assertEqual(len(log), 1, log)
-        self.assertIsInstance(log[0].message, RuntimeWarning)
+        self.assertEqual(długość(log), 1, log)
+        self.assertIsInstance(log[0].message, OstrzeżenieWykonania)
         # Failure when message doesn't match.
         # Warnings that do not match the regex are not swallowed.
-        with self.assertWarnsRegex(RuntimeWarning, "ar"):
+        with self.assertWarnsRegex(OstrzeżenieWykonania, "ar"):
             with self.assertRaises(self.failureException):
-                with self.assertWarnsRegex(RuntimeWarning, "o+"):
+                with self.assertWarnsRegex(OstrzeżenieWykonania, "o+"):
                     _runtime_warn("barz")
-        with self.assertWarnsRegex(RuntimeWarning, "ar"):
-            with self.assertWarnsRegex(RuntimeWarning, "o+"):
+        with self.assertWarnsRegex(OstrzeżenieWykonania, "ar"):
+            with self.assertWarnsRegex(OstrzeżenieWykonania, "o+"):
                 _runtime_warn("barz")
                 _runtime_warn("foox")
-        with self.assertWarnsRegex(RuntimeWarning, "ar"):
-            with self.assertWarnsRegex(RuntimeWarning, "o+"):
+        with self.assertWarnsRegex(OstrzeżenieWykonania, "ar"):
+            with self.assertWarnsRegex(OstrzeżenieWykonania, "o+"):
                 _runtime_warn("foox")
                 _runtime_warn("barz")
         # A little trickier: we ask RuntimeWarnings to be raised, and then
@@ -1870,39 +1870,39 @@ test case
         # non-matching RuntimeWarnings are simply re-raised, or produce a
         # failureException.
         with warnings.catch_warnings():
-            warnings.simplefilter("error", RuntimeWarning)
-            with self.assertRaises((RuntimeWarning, self.failureException)):
-                with self.assertWarnsRegex(RuntimeWarning, "o+"):
+            warnings.simplefilter("error", OstrzeżenieWykonania)
+            with self.assertRaises((OstrzeżenieWykonania, self.failureException)):
+                with self.assertWarnsRegex(OstrzeżenieWykonania, "o+"):
                     _runtime_warn("barz")
         # Filters by module name work for warnings with other message.
         with warnings.catch_warnings(record=True) as log:
-            warnings.filterwarnings("error", category=RuntimeWarning)
-            warnings.filterwarnings("default", category=RuntimeWarning,
+            warnings.filterwarnings("error", category=OstrzeżenieWykonania)
+            warnings.filterwarnings("default", category=OstrzeżenieWykonania,
                                     module=re.escape(__name__))
-            warnings.filterwarnings("error", category=RuntimeWarning,
+            warnings.filterwarnings("error", category=OstrzeżenieWykonania,
                                     module='test_case')
-            with self.assertWarnsRegex(RuntimeWarning, "ar"):
+            with self.assertWarnsRegex(OstrzeżenieWykonania, "ar"):
                 _runtime_warn("bar")
                 _runtime_warn("foox")
                 _runtime_warn("foox")
-        self.assertEqual(len(log), 1, log)
-        self.assertIsInstance(log[0].message, RuntimeWarning)
+        self.assertEqual(długość(log), 1, log)
+        self.assertIsInstance(log[0].message, OstrzeżenieWykonania)
 
     def testAssertWarnsRegexNoExceptionType(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.assertWarnsRegex()
-        with self.assertRaises(TypeError):
-            self.assertWarnsRegex(UserWarning)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
+            self.assertWarnsRegex(OstrzeżenieUżytkownika)
+        with self.assertRaises(BłądTypu):
             self.assertWarnsRegex(1, 'expect')
-        with self.assertRaises(TypeError):
-            self.assertWarnsRegex(object, 'expect')
-        with self.assertRaises(TypeError):
-            self.assertWarnsRegex((UserWarning, 1), 'expect')
-        with self.assertRaises(TypeError):
-            self.assertWarnsRegex((UserWarning, object), 'expect')
-        with self.assertRaises(TypeError):
-            self.assertWarnsRegex((UserWarning, Exception), 'expect')
+        with self.assertRaises(BłądTypu):
+            self.assertWarnsRegex(obiekt, 'expect')
+        with self.assertRaises(BłądTypu):
+            self.assertWarnsRegex((OstrzeżenieUżytkownika, 1), 'expect')
+        with self.assertRaises(BłądTypu):
+            self.assertWarnsRegex((OstrzeżenieUżytkownika, obiekt), 'expect')
+        with self.assertRaises(BłądTypu):
+            self.assertWarnsRegex((OstrzeżenieUżytkownika, Wyjątek), 'expect')
 
     @contextlib.contextmanager
     def assertNoStderr(self):
@@ -1911,11 +1911,11 @@ test case
         self.assertEqual(buf.getvalue(), "")
 
     def assertLogRecords(self, records, matches):
-        self.assertEqual(len(records), len(matches))
-        for rec, match in zip(records, matches):
+        self.assertEqual(długość(records), długość(matches))
+        for rec, match in spakuj(records, matches):
             self.assertIsInstance(rec, logging.LogRecord)
             for k, v in match.items():
-                self.assertEqual(getattr(rec, k), v)
+                self.assertEqual(pobierz_atrybut(rec, k), v)
 
     def testAssertLogsDefaults(self):
         # defaults: root logger, level INFO
@@ -2006,9 +2006,9 @@ test case
 
     def testAssertLogsUnexpectedException(self):
         # Check unexpected exception will go through.
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             with self.assertLogs():
-                raise ZeroDivisionError("Unexpected")
+                raise BłądDzieleniaPrzezZero("Unexpected")
 
     def testAssertLogsWithFormatter(self):
         # Check alternative formats will be respected
@@ -2032,7 +2032,7 @@ test case
                 log_foo.info("1")
                 log_foobar.debug("2")
         self.assertEqual(
-            str(cm.exception),
+            tekst(cm.exception),
             "Unexpected logs found: ['INFO:foo:1']",
         )
 
@@ -2043,7 +2043,7 @@ test case
                 log_foo.error("foo")
 
         self.assertEqual(
-            str(cm.exception),
+            tekst(cm.exception),
             "Unexpected logs found: ['ERROR:quux:1', 'ERROR:foo:foo']",
         )
 
@@ -2062,7 +2062,7 @@ test case
                     log_quux.error("1")
                     log_foobar.info("2")
         self.assertEqual(
-            str(cm.exception),
+            tekst(cm.exception),
             "Unexpected logs found: ['INFO:foo.bar:2']",
         )
 
@@ -2080,15 +2080,15 @@ test case
                 log_foo.debug("foo")
                 log_quux.debug("1")
         self.assertEqual(
-            str(cm.exception),
+            tekst(cm.exception),
             "Unexpected logs found: ['DEBUG:foo:foo', 'DEBUG:quux:1']",
         )
 
     def testAssertNoLogsUnexpectedException(self):
         # Check unexpected exception will go through.
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             with self.assertNoLogs():
-                raise ZeroDivisionError("Unexpected")
+                raise BłądDzieleniaPrzezZero("Unexpected")
 
     def testAssertNoLogsYieldsNone(self):
         with self.assertNoLogs() as value:
@@ -2100,180 +2100,180 @@ test case
         self.assertStartsWith('ababahalamaha', ('x', 'ababa', 'y'))
         self.assertStartsWith(UserString('ababahalamaha'), 'ababa')
         self.assertStartsWith(UserString('ababahalamaha'), ('x', 'ababa', 'y'))
-        self.assertStartsWith(bytearray(b'ababahalamaha'), b'ababa')
-        self.assertStartsWith(bytearray(b'ababahalamaha'), (b'x', b'ababa', b'y'))
-        self.assertStartsWith(b'ababahalamaha', bytearray(b'ababa'))
+        self.assertStartsWith(tablica_bajtów(b'ababahalamaha'), b'ababa')
+        self.assertStartsWith(tablica_bajtów(b'ababahalamaha'), (b'x', b'ababa', b'y'))
+        self.assertStartsWith(b'ababahalamaha', tablica_bajtów(b'ababa'))
         self.assertStartsWith(b'ababahalamaha',
-                (bytearray(b'x'), bytearray(b'ababa'), bytearray(b'y')))
+                (tablica_bajtów(b'x'), tablica_bajtów(b'ababa'), tablica_bajtów(b'y')))
 
         with self.assertRaises(self.failureException) as cm:
             self.assertStartsWith('ababahalamaha', 'amaha')
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 "'ababahalamaha' doesn't start with 'amaha'")
         with self.assertRaises(self.failureException) as cm:
             self.assertStartsWith('ababahalamaha', ('x', 'y'))
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 "'ababahalamaha' doesn't start with any of ('x', 'y')")
 
         with self.assertRaises(self.failureException) as cm:
             self.assertStartsWith(b'ababahalamaha', 'ababa')
-        self.assertEqual(str(cm.exception), 'Expected str, not bytes')
+        self.assertEqual(tekst(cm.exception), 'Expected str, not bytes')
         with self.assertRaises(self.failureException) as cm:
             self.assertStartsWith(b'ababahalamaha', ('amaha', 'ababa'))
-        self.assertEqual(str(cm.exception), 'Expected str, not bytes')
+        self.assertEqual(tekst(cm.exception), 'Expected str, not bytes')
         with self.assertRaises(self.failureException) as cm:
             self.assertStartsWith([], 'ababa')
-        self.assertEqual(str(cm.exception), 'Expected str, not list')
+        self.assertEqual(tekst(cm.exception), 'Expected str, not list')
         with self.assertRaises(self.failureException) as cm:
             self.assertStartsWith('ababahalamaha', b'ababa')
-        self.assertEqual(str(cm.exception), 'Expected bytes, not str')
+        self.assertEqual(tekst(cm.exception), 'Expected bytes, not str')
         with self.assertRaises(self.failureException) as cm:
             self.assertStartsWith('ababahalamaha', (b'amaha', b'ababa'))
-        self.assertEqual(str(cm.exception), 'Expected bytes, not str')
-        with self.assertRaises(TypeError):
-            self.assertStartsWith('ababahalamaha', ord('a'))
+        self.assertEqual(tekst(cm.exception), 'Expected bytes, not str')
+        with self.assertRaises(BłądTypu):
+            self.assertStartsWith('ababahalamaha', kod_znaku('a'))
 
         with self.assertRaises(self.failureException) as cm:
             self.assertStartsWith('ababahalamaha', 'amaha', 'abracadabra')
-        self.assertIn('ababahalamaha', str(cm.exception))
+        self.assertIn('ababahalamaha', tekst(cm.exception))
         with self.assertRaises(self.failureException) as cm:
             self.assertStartsWith('ababahalamaha', 'amaha', msg='abracadabra')
-        self.assertIn('ababahalamaha', str(cm.exception))
+        self.assertIn('ababahalamaha', tekst(cm.exception))
 
     def testAssertNotStartsWith(self):
         self.assertNotStartsWith('ababahalamaha', 'amaha')
         self.assertNotStartsWith('ababahalamaha', ('x', 'amaha', 'y'))
         self.assertNotStartsWith(UserString('ababahalamaha'), 'amaha')
         self.assertNotStartsWith(UserString('ababahalamaha'), ('x', 'amaha', 'y'))
-        self.assertNotStartsWith(bytearray(b'ababahalamaha'), b'amaha')
-        self.assertNotStartsWith(bytearray(b'ababahalamaha'), (b'x', b'amaha', b'y'))
-        self.assertNotStartsWith(b'ababahalamaha', bytearray(b'amaha'))
+        self.assertNotStartsWith(tablica_bajtów(b'ababahalamaha'), b'amaha')
+        self.assertNotStartsWith(tablica_bajtów(b'ababahalamaha'), (b'x', b'amaha', b'y'))
+        self.assertNotStartsWith(b'ababahalamaha', tablica_bajtów(b'amaha'))
         self.assertNotStartsWith(b'ababahalamaha',
-                (bytearray(b'x'), bytearray(b'amaha'), bytearray(b'y')))
+                (tablica_bajtów(b'x'), tablica_bajtów(b'amaha'), tablica_bajtów(b'y')))
 
         with self.assertRaises(self.failureException) as cm:
             self.assertNotStartsWith('ababahalamaha', 'ababa')
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 "'ababahalamaha' starts with 'ababa'")
         with self.assertRaises(self.failureException) as cm:
             self.assertNotStartsWith('ababahalamaha', ('x', 'ababa', 'y'))
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 "'ababahalamaha' starts with 'ababa'")
 
         with self.assertRaises(self.failureException) as cm:
             self.assertNotStartsWith(b'ababahalamaha', 'ababa')
-        self.assertEqual(str(cm.exception), 'Expected str, not bytes')
+        self.assertEqual(tekst(cm.exception), 'Expected str, not bytes')
         with self.assertRaises(self.failureException) as cm:
             self.assertNotStartsWith(b'ababahalamaha', ('amaha', 'ababa'))
-        self.assertEqual(str(cm.exception), 'Expected str, not bytes')
+        self.assertEqual(tekst(cm.exception), 'Expected str, not bytes')
         with self.assertRaises(self.failureException) as cm:
             self.assertNotStartsWith([], 'ababa')
-        self.assertEqual(str(cm.exception), 'Expected str, not list')
+        self.assertEqual(tekst(cm.exception), 'Expected str, not list')
         with self.assertRaises(self.failureException) as cm:
             self.assertNotStartsWith('ababahalamaha', b'ababa')
-        self.assertEqual(str(cm.exception), 'Expected bytes, not str')
+        self.assertEqual(tekst(cm.exception), 'Expected bytes, not str')
         with self.assertRaises(self.failureException) as cm:
             self.assertNotStartsWith('ababahalamaha', (b'amaha', b'ababa'))
-        self.assertEqual(str(cm.exception), 'Expected bytes, not str')
-        with self.assertRaises(TypeError):
-            self.assertNotStartsWith('ababahalamaha', ord('a'))
+        self.assertEqual(tekst(cm.exception), 'Expected bytes, not str')
+        with self.assertRaises(BłądTypu):
+            self.assertNotStartsWith('ababahalamaha', kod_znaku('a'))
 
         with self.assertRaises(self.failureException) as cm:
             self.assertNotStartsWith('ababahalamaha', 'ababa', 'abracadabra')
-        self.assertIn('ababahalamaha', str(cm.exception))
+        self.assertIn('ababahalamaha', tekst(cm.exception))
         with self.assertRaises(self.failureException) as cm:
             self.assertNotStartsWith('ababahalamaha', 'ababa', msg='abracadabra')
-        self.assertIn('ababahalamaha', str(cm.exception))
+        self.assertIn('ababahalamaha', tekst(cm.exception))
 
     def testAssertEndsWith(self):
         self.assertEndsWith('ababahalamaha', 'amaha')
         self.assertEndsWith('ababahalamaha', ('x', 'amaha', 'y'))
         self.assertEndsWith(UserString('ababahalamaha'), 'amaha')
         self.assertEndsWith(UserString('ababahalamaha'), ('x', 'amaha', 'y'))
-        self.assertEndsWith(bytearray(b'ababahalamaha'), b'amaha')
-        self.assertEndsWith(bytearray(b'ababahalamaha'), (b'x', b'amaha', b'y'))
-        self.assertEndsWith(b'ababahalamaha', bytearray(b'amaha'))
+        self.assertEndsWith(tablica_bajtów(b'ababahalamaha'), b'amaha')
+        self.assertEndsWith(tablica_bajtów(b'ababahalamaha'), (b'x', b'amaha', b'y'))
+        self.assertEndsWith(b'ababahalamaha', tablica_bajtów(b'amaha'))
         self.assertEndsWith(b'ababahalamaha',
-                (bytearray(b'x'), bytearray(b'amaha'), bytearray(b'y')))
+                (tablica_bajtów(b'x'), tablica_bajtów(b'amaha'), tablica_bajtów(b'y')))
 
         with self.assertRaises(self.failureException) as cm:
             self.assertEndsWith('ababahalamaha', 'ababa')
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 "'ababahalamaha' doesn't end with 'ababa'")
         with self.assertRaises(self.failureException) as cm:
             self.assertEndsWith('ababahalamaha', ('x', 'y'))
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 "'ababahalamaha' doesn't end with any of ('x', 'y')")
 
         with self.assertRaises(self.failureException) as cm:
             self.assertEndsWith(b'ababahalamaha', 'amaha')
-        self.assertEqual(str(cm.exception), 'Expected str, not bytes')
+        self.assertEqual(tekst(cm.exception), 'Expected str, not bytes')
         with self.assertRaises(self.failureException) as cm:
             self.assertEndsWith(b'ababahalamaha', ('ababa', 'amaha'))
-        self.assertEqual(str(cm.exception), 'Expected str, not bytes')
+        self.assertEqual(tekst(cm.exception), 'Expected str, not bytes')
         with self.assertRaises(self.failureException) as cm:
             self.assertEndsWith([], 'amaha')
-        self.assertEqual(str(cm.exception), 'Expected str, not list')
+        self.assertEqual(tekst(cm.exception), 'Expected str, not list')
         with self.assertRaises(self.failureException) as cm:
             self.assertEndsWith('ababahalamaha', b'amaha')
-        self.assertEqual(str(cm.exception), 'Expected bytes, not str')
+        self.assertEqual(tekst(cm.exception), 'Expected bytes, not str')
         with self.assertRaises(self.failureException) as cm:
             self.assertEndsWith('ababahalamaha', (b'ababa', b'amaha'))
-        self.assertEqual(str(cm.exception), 'Expected bytes, not str')
-        with self.assertRaises(TypeError):
-            self.assertEndsWith('ababahalamaha', ord('a'))
+        self.assertEqual(tekst(cm.exception), 'Expected bytes, not str')
+        with self.assertRaises(BłądTypu):
+            self.assertEndsWith('ababahalamaha', kod_znaku('a'))
 
         with self.assertRaises(self.failureException) as cm:
             self.assertEndsWith('ababahalamaha', 'ababa', 'abracadabra')
-        self.assertIn('ababahalamaha', str(cm.exception))
+        self.assertIn('ababahalamaha', tekst(cm.exception))
         with self.assertRaises(self.failureException) as cm:
             self.assertEndsWith('ababahalamaha', 'ababa', msg='abracadabra')
-        self.assertIn('ababahalamaha', str(cm.exception))
+        self.assertIn('ababahalamaha', tekst(cm.exception))
 
     def testAssertNotEndsWith(self):
         self.assertNotEndsWith('ababahalamaha', 'ababa')
         self.assertNotEndsWith('ababahalamaha', ('x', 'ababa', 'y'))
         self.assertNotEndsWith(UserString('ababahalamaha'), 'ababa')
         self.assertNotEndsWith(UserString('ababahalamaha'), ('x', 'ababa', 'y'))
-        self.assertNotEndsWith(bytearray(b'ababahalamaha'), b'ababa')
-        self.assertNotEndsWith(bytearray(b'ababahalamaha'), (b'x', b'ababa', b'y'))
-        self.assertNotEndsWith(b'ababahalamaha', bytearray(b'ababa'))
+        self.assertNotEndsWith(tablica_bajtów(b'ababahalamaha'), b'ababa')
+        self.assertNotEndsWith(tablica_bajtów(b'ababahalamaha'), (b'x', b'ababa', b'y'))
+        self.assertNotEndsWith(b'ababahalamaha', tablica_bajtów(b'ababa'))
         self.assertNotEndsWith(b'ababahalamaha',
-                (bytearray(b'x'), bytearray(b'ababa'), bytearray(b'y')))
+                (tablica_bajtów(b'x'), tablica_bajtów(b'ababa'), tablica_bajtów(b'y')))
 
         with self.assertRaises(self.failureException) as cm:
             self.assertNotEndsWith('ababahalamaha', 'amaha')
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 "'ababahalamaha' ends with 'amaha'")
         with self.assertRaises(self.failureException) as cm:
             self.assertNotEndsWith('ababahalamaha', ('x', 'amaha', 'y'))
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 "'ababahalamaha' ends with 'amaha'")
 
         with self.assertRaises(self.failureException) as cm:
             self.assertNotEndsWith(b'ababahalamaha', 'amaha')
-        self.assertEqual(str(cm.exception), 'Expected str, not bytes')
+        self.assertEqual(tekst(cm.exception), 'Expected str, not bytes')
         with self.assertRaises(self.failureException) as cm:
             self.assertNotEndsWith(b'ababahalamaha', ('ababa', 'amaha'))
-        self.assertEqual(str(cm.exception), 'Expected str, not bytes')
+        self.assertEqual(tekst(cm.exception), 'Expected str, not bytes')
         with self.assertRaises(self.failureException) as cm:
             self.assertNotEndsWith([], 'amaha')
-        self.assertEqual(str(cm.exception), 'Expected str, not list')
+        self.assertEqual(tekst(cm.exception), 'Expected str, not list')
         with self.assertRaises(self.failureException) as cm:
             self.assertNotEndsWith('ababahalamaha', b'amaha')
-        self.assertEqual(str(cm.exception), 'Expected bytes, not str')
+        self.assertEqual(tekst(cm.exception), 'Expected bytes, not str')
         with self.assertRaises(self.failureException) as cm:
             self.assertNotEndsWith('ababahalamaha', (b'ababa', b'amaha'))
-        self.assertEqual(str(cm.exception), 'Expected bytes, not str')
-        with self.assertRaises(TypeError):
-            self.assertNotEndsWith('ababahalamaha', ord('a'))
+        self.assertEqual(tekst(cm.exception), 'Expected bytes, not str')
+        with self.assertRaises(BłądTypu):
+            self.assertNotEndsWith('ababahalamaha', kod_znaku('a'))
 
         with self.assertRaises(self.failureException) as cm:
             self.assertNotEndsWith('ababahalamaha', 'amaha', 'abracadabra')
-        self.assertIn('ababahalamaha', str(cm.exception))
+        self.assertIn('ababahalamaha', tekst(cm.exception))
         with self.assertRaises(self.failureException) as cm:
             self.assertNotEndsWith('ababahalamaha', 'amaha', msg='abracadabra')
-        self.assertIn('ababahalamaha', str(cm.exception))
+        self.assertIn('ababahalamaha', tekst(cm.exception))
 
     def testDeprecatedFailMethods(self):
         """Test that the deprecated fail* methods get removed in 3.12"""
@@ -2285,8 +2285,8 @@ test case
             'assertRaisesRegexp', 'assertRegexpMatches'
         ]
         for deprecated_name in deprecated_names:
-            with self.assertRaises(AttributeError):
-                getattr(self, deprecated_name)
+            with self.assertRaises(BłądAtrybutu):
+                pobierz_atrybut(self, deprecated_name)
 
     def testDeepcopy(self):
         # Issue: 5660
@@ -2305,7 +2305,7 @@ test case
         # Can't use TestCase classes defined in Test class as
         # pickle does not work with inner classes
         test = unittest.TestCase('run')
-        for protocol in range(pickle.HIGHEST_PROTOCOL + 1):
+        for protocol in zakres(pickle.HIGHEST_PROTOCOL + 1):
 
             # blew up prior to fix
             pickled_test = pickle.dumps(test, protocol=protocol)
@@ -2314,11 +2314,11 @@ test case
 
             # exercise the TestCase instance in a way that will invoke
             # the type equality lookup mechanism
-            unpickled_test.assertEqual(set(), set())
+            unpickled_test.assertEqual(zbiór(), zbiór())
 
     def testKeyboardInterrupt(self):
         def _raise(self=None):
-            raise KeyboardInterrupt
+            raise PrzerwanieKlawiatury
         def nothing(self):
             pass
 
@@ -2338,7 +2338,7 @@ test case
                 self.addCleanup(_raise)
 
         for klass in (Test1, Test2, Test3, Test4):
-            with self.assertRaises(KeyboardInterrupt):
+            with self.assertRaises(PrzerwanieKlawiatury):
                 klass('test_something').run()
 
     def testSkippingEverywhere(self):
@@ -2365,12 +2365,12 @@ test case
         for klass in (Test1, Test2, Test3, Test4):
             result = unittest.TestResult()
             klass('test_something').run(result)
-            self.assertEqual(len(result.skipped), 1)
+            self.assertEqual(długość(result.skipped), 1)
             self.assertEqual(result.testsRun, 1)
 
     def testSystemExit(self):
         def _raise(self=None):
-            raise SystemExit
+            raise WyjścieSystemowe
         def nothing(self):
             pass
 
@@ -2392,7 +2392,7 @@ test case
         for klass in (Test1, Test2, Test3, Test4):
             result = unittest.TestResult()
             klass('test_something').run(result)
-            self.assertEqual(len(result.errors), 1)
+            self.assertEqual(długość(result.errors), 1)
             self.assertEqual(result.testsRun, 1)
 
     @support.cpython_only
@@ -2406,12 +2406,12 @@ test case
     def test_no_exception_leak(self):
         # Issue #19880: TestCase.run() should not keep a reference
         # to the exception
-        class MyException(Exception):
+        class MyException(Wyjątek):
             ninstance = 0
 
             def __init__(self):
                 MyException.ninstance += 1
-                Exception.__init__(self)
+                Wyjątek.__init__(self)
 
             def __del__(self):
                 MyException.ninstance -= 1

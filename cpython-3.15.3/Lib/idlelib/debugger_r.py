@@ -38,7 +38,7 @@ codetable = {}
 tracebacktable = {}
 
 def wrap_frame(frame):
-    fid = id(frame)
+    fid = identyfikator(frame)
     frametable[fid] = frame
     return fid
 
@@ -48,8 +48,8 @@ def wrap_info(info):
         return None
     else:
         traceback = info[2]
-        assert isinstance(traceback, types.TracebackType)
-        traceback_id = id(traceback)
+        assert jest_instancją(traceback, types.TracebackType)
+        traceback_id = identyfikator(traceback)
         tracebacktable[traceback_id] = traceback
         modified_info = (info[0], info[1], traceback_id)
         return modified_info
@@ -121,26 +121,26 @@ class IdbAdapter:
 
     def frame_attr(self, fid, name):
         frame = frametable[fid]
-        return getattr(frame, name)
+        return pobierz_atrybut(frame, name)
 
     def frame_globals(self, fid):
         frame = frametable[fid]
         gdict = frame.f_globals
-        did = id(gdict)
+        did = identyfikator(gdict)
         dicttable[did] = gdict
         return did
 
     def frame_locals(self, fid):
         frame = frametable[fid]
         ldict = frame.f_locals
-        did = id(ldict)
+        did = identyfikator(ldict)
         dicttable[did] = ldict
         return did
 
     def frame_code(self, fid):
         frame = frametable[fid]
         code = frame.f_code
-        cid = id(code)
+        cid = identyfikator(code)
         codetable[cid] = code
         return cid
 
@@ -157,14 +157,14 @@ class IdbAdapter:
     #----------called by a DictProxy----------
 
     def dict_keys(self, did):
-        raise NotImplementedError("dict_keys not public or pickleable")
+        raise BłądNiezaimplementowania("dict_keys not public or pickleable")
 ##         return dicttable[did].keys()
 
     ### Needed until dict_keys type is finished and pickleable.
     # xxx finished. pickleable?
     ### Will probably need to extend rpc.py:SocketIO._proxify at that time.
     def dict_keys_list(self, did):
-        return list(dicttable[did].keys())
+        return lista(dicttable[did].keys())
 
     def dict_item(self, did, key):
         value = dicttable[did][key]
@@ -205,7 +205,7 @@ class FrameProxy:
 
     def __getattr__(self, name):
         if name[:1] == "_":
-            raise AttributeError(name)
+            raise BłądAtrybutu(name)
         if name == "f_code":
             return self._get_f_code()
         if name == "f_globals":
@@ -274,7 +274,7 @@ class DictProxy:
 
     def __getattr__(self, name):
         ##print("*** Failed DictProxy.__getattr__:", name)
-        raise AttributeError(name)
+        raise BłądAtrybutu(name)
 
 
 class GUIAdapter:

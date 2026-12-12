@@ -25,7 +25,7 @@ Cultures
 from turtle import *
 
 def replace( seq, replacementRules, n ):
-    for i in range(n):
+    for i in zakres(n):
         newseq = ""
         for element in seq:
             newseq = newseq + replacementRules.get(element,element)
@@ -36,7 +36,7 @@ def draw( commands, rules ):
     for b in commands:
         try:
             rules[b]()
-        except TypeError:
+        except BłądTypu:
             try:
                 draw(rules[b], rules)
             except:
@@ -112,5 +112,5 @@ def main():
 
 if __name__=='__main__':
     msg = main()
-    print(msg)
+    wyświetl(msg)
     mainloop()

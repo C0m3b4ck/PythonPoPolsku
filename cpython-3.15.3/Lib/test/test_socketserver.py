@@ -27,7 +27,7 @@ test.support.requires_working_socket(module=True)
 TEST_STR = b"hello world\n"
 HOST = socket_helper.HOST
 
-HAVE_UNIX_SOCKETS = hasattr(socket, "AF_UNIX")
+HAVE_UNIX_SOCKETS = ma_atrybut(socket, "AF_UNIX")
 requires_unix_sockets = unittest.skipUnless(HAVE_UNIX_SOCKETS,
                                             'requires Unix sockets')
 HAVE_FORKING = test.support.has_fork_support
@@ -41,7 +41,7 @@ def receive(sock, n, timeout=test.support.SHORT_TIMEOUT):
     if sock in r:
         return sock.recv(n)
     else:
-        raise RuntimeError("timed out on %r" % (sock,))
+        raise BłądWykonania("timed out on %r" % (sock,))
 
 
 @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
@@ -74,7 +74,7 @@ class SocketServerTest(unittest.TestCase):
         for fn in self.test_files:
             try:
                 os.remove(fn)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
         self.test_files[:] = []
 
@@ -99,10 +99,10 @@ class SocketServerTest(unittest.TestCase):
                 line = self.rfile.readline()
                 self.wfile.write(line)
 
-        if verbose: print("creating server")
+        if verbose: wyświetl("creating server")
         try:
             server = MyServer(addr, MyHandler)
-        except PermissionError as e:
+        except BłądUprawnień as e:
             # Issue 29184: cannot bind() a Unix socket on Android.
             self.skipTest('Cannot create server (%s, %s): %s' %
                           (svrcls, addr, e))
@@ -117,8 +117,8 @@ class SocketServerTest(unittest.TestCase):
         # the server.
         addr = server.server_address
         if verbose:
-            print("ADDR =", addr)
-            print("CLASS =", svrcls)
+            wyświetl("ADDR =", addr)
+            wyświetl("CLASS =", svrcls)
 
         t = threading.Thread(
             name='%s serving' % svrcls,
@@ -129,20 +129,20 @@ class SocketServerTest(unittest.TestCase):
             kwargs={'poll_interval':0.01})
         t.daemon = True  # In case this function raises.
         t.start()
-        if verbose: print("server running")
-        for i in range(3):
-            if verbose: print("test client", i)
+        if verbose: wyświetl("server running")
+        for i in zakres(3):
+            if verbose: wyświetl("test client", i)
             testfunc(svrcls.address_family, addr)
-        if verbose: print("waiting for server")
+        if verbose: wyświetl("waiting for server")
         server.shutdown()
         t.join()
         server.server_close()
         self.assertEqual(-1, server.socket.fileno())
-        if HAVE_FORKING and isinstance(server, socketserver.ForkingMixIn):
+        if HAVE_FORKING and jest_instancją(server, socketserver.ForkingMixIn):
             # bpo-31151: Check that ForkingMixIn.server_close() waits until
             # all children completed
             self.assertFalse(server.active_children)
-        if verbose: print("done")
+        if verbose: wyświetl("done")
 
     def stream_examine(self, proto, addr):
         with socket.socket(proto, socket.SOCK_STREAM) as s:
@@ -257,7 +257,7 @@ class SocketServerTest(unittest.TestCase):
             pass
 
         threads = []
-        for i in range(20):
+        for i in zakres(20):
             s = MyServer((HOST, 0), MyHandler)
             t = threading.Thread(
                 name='MyServer serving',
@@ -284,8 +284,8 @@ class SocketServerTest(unittest.TestCase):
         # failed.
         # Create many servers for which bind() will fail, to see if this result
         # in FD exhaustion.
-        for i in range(1024):
-            with self.assertRaises(OverflowError):
+        for i in zakres(1024):
+            with self.assertRaises(BłądPrzepełnienia):
                 socketserver.TCPServer((HOST, -1),
                                        socketserver.StreamRequestHandler)
 
@@ -305,39 +305,39 @@ class ErrorHandlerTest(unittest.TestCase):
         os_helper.unlink(os_helper.TESTFN)
 
     def test_sync_handled(self):
-        BaseErrorTestServer(ValueError)
+        BaseErrorTestServer(BłądWartości)
         self.check_result(handled=True)
 
     def test_sync_not_handled(self):
-        with self.assertRaises(SystemExit):
-            BaseErrorTestServer(SystemExit)
+        with self.assertRaises(WyjścieSystemowe):
+            BaseErrorTestServer(WyjścieSystemowe)
         self.check_result(handled=False)
 
     def test_threading_handled(self):
-        ThreadingErrorTestServer(ValueError)
+        ThreadingErrorTestServer(BłądWartości)
         self.check_result(handled=True)
 
     def test_threading_not_handled(self):
         with threading_helper.catch_threading_exception() as cm:
-            ThreadingErrorTestServer(SystemExit)
+            ThreadingErrorTestServer(WyjścieSystemowe)
             self.check_result(handled=False)
 
-            self.assertIs(cm.exc_type, SystemExit)
+            self.assertIs(cm.exc_type, WyjścieSystemowe)
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     @requires_forking
     def test_forking_handled(self):
-        ForkingErrorTestServer(ValueError)
+        ForkingErrorTestServer(BłądWartości)
         self.check_result(handled=True)
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     @requires_forking
     def test_forking_not_handled(self):
-        ForkingErrorTestServer(SystemExit)
+        ForkingErrorTestServer(WyjścieSystemowe)
         self.check_result(handled=False)
 
     def check_result(self, handled):
-        with open(os_helper.TESTFN) as log:
+        with otwórz(os_helper.TESTFN) as log:
             expected = 'Handler called\n' + 'Error handled\n' * handled
             self.assertEqual(log.read(), expected)
 
@@ -345,7 +345,7 @@ class ErrorHandlerTest(unittest.TestCase):
 class BaseErrorTestServer(socketserver.TCPServer):
     def __init__(self, exception):
         self.exception = exception
-        super().__init__((HOST, 0), BadHandler)
+        nadklasa().__init__((HOST, 0), BadHandler)
         with socket.create_connection(self.server_address):
             pass
         try:
@@ -355,7 +355,7 @@ class BaseErrorTestServer(socketserver.TCPServer):
         self.wait_done()
 
     def handle_error(self, request, client_address):
-        with open(os_helper.TESTFN, 'a') as log:
+        with otwórz(os_helper.TESTFN, 'a') as log:
             log.write('Error handled\n')
 
     def wait_done(self):
@@ -364,7 +364,7 @@ class BaseErrorTestServer(socketserver.TCPServer):
 
 class BadHandler(socketserver.BaseRequestHandler):
     def handle(self):
-        with open(os_helper.TESTFN, 'a') as log:
+        with otwórz(os_helper.TESTFN, 'a') as log:
             log.write('Handler called\n')
         raise self.server.exception('Test error')
 
@@ -373,10 +373,10 @@ class ThreadingErrorTestServer(socketserver.ThreadingMixIn,
         BaseErrorTestServer):
     def __init__(self, *pos, **kw):
         self.done = threading.Event()
-        super().__init__(*pos, **kw)
+        nadklasa().__init__(*pos, **kw)
 
     def shutdown_request(self, *pos, **kw):
-        super().shutdown_request(*pos, **kw)
+        nadklasa().shutdown_request(*pos, **kw)
         self.done.set()
 
     def wait_done(self):
@@ -449,16 +449,16 @@ class SocketWriterTest(unittest.TestCase):
                 # inconvenient moment.
                 while True:
                     pthread_kill(main_thread, signal.SIGUSR1)
-                    if interrupted.wait(timeout=float(1)):
+                    if interrupted.wait(timeout=liczba_zmiennoprzecinkowa(1)):
                         break
                 nonlocal received2
-                received2 = len(reader.read())
+                received2 = długość(reader.read())
 
         background = threading.Thread(target=run_client)
         background.start()
         server.handle_request()
         background.join()
-        self.assertEqual(server.sent1, len(response1))
+        self.assertEqual(server.sent1, długość(response1))
         self.assertEqual(response1, b'write data\n')
         self.assertEqual(server.received, b'client response\n')
         self.assertEqual(server.sent2, test.support.SOCK_MAX_SIZE)
@@ -470,10 +470,10 @@ class MiscTestCase(unittest.TestCase):
     def test_all(self):
         # objects defined in the module should be in __all__
         expected = []
-        for name in dir(socketserver):
+        for name in spis_atrybutów(socketserver):
             if not name.startswith('_'):
-                mod_object = getattr(socketserver, name)
-                if getattr(mod_object, '__module__', None) == 'socketserver':
+                mod_object = pobierz_atrybut(socketserver, name)
+                if pobierz_atrybut(mod_object, '__module__', None) == 'socketserver':
                     expected.append(name)
         self.assertCountEqual(socketserver.__all__, expected)
 
@@ -508,20 +508,20 @@ class MiscTestCase(unittest.TestCase):
             pass
 
         server = MyServer((HOST, 0), socketserver.StreamRequestHandler)
-        for n in range(10):
+        for n in zakres(10):
             with socket.create_connection(server.server_address):
                 server.handle_request()
-        self.assertLess(len(server._threads), 10)
+        self.assertLess(długość(server._threads), 10)
         server.server_close()
 
 
 class TestModule(unittest.TestCase):
     def test_deprecated__version__(self):
         with self.assertWarnsRegex(
-            DeprecationWarning,
+            OstrzeżeniePrzestarzenia,
             "'__version__' is deprecated and slated for removal in Python 3.20",
         ) as cm:
-            getattr(socketserver, "__version__")
+            pobierz_atrybut(socketserver, "__version__")
         self.assertEqual(cm.filename, __file__)
 
 

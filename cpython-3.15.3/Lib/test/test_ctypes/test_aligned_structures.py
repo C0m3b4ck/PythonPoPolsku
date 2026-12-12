@@ -13,7 +13,7 @@ class TestAlignedStructures(unittest.TestCase, StructCheckMixin):
             (LittleEndianStructure, "<"),
             (BigEndianStructure, ">"),
         ):
-            data =  bytearray(struct.pack(f"{e}i12x16s", 7, b"hello world!"))
+            data =  tablica_bajtów(struct.pack(f"{e}i12x16s", 7, b"hello world!"))
             class Aligned(base):
                 _align_ = 16
                 _fields_ = [
@@ -31,7 +31,7 @@ class TestAlignedStructures(unittest.TestCase, StructCheckMixin):
             main = Main.from_buffer(data)
             self.assertEqual(main.first, 7)
             self.assertEqual(main.string.value, b'hello world!')
-            self.assertEqual(bytes(main.string), b'hello world!\0\0\0\0')
+            self.assertEqual(bajty(main.string), b'hello world!\0\0\0\0')
             self.assertEqual(Main.string.offset, 16)
             self.assertEqual(Main.string.size, 16)
             self.assertEqual(alignment(main.string), 16)
@@ -39,8 +39,8 @@ class TestAlignedStructures(unittest.TestCase, StructCheckMixin):
 
     def test_aligned_structures(self):
         for base, data in (
-            (LittleEndianStructure, bytearray(b"\1\0\0\0\1\0\0\0\7\0\0\0")),
-            (BigEndianStructure, bytearray(b"\1\0\0\0\1\0\0\0\7\0\0\0")),
+            (LittleEndianStructure, tablica_bajtów(b"\1\0\0\0\1\0\0\0\7\0\0\0")),
+            (BigEndianStructure, tablica_bajtów(b"\1\0\0\0\1\0\0\0\7\0\0\0")),
         ):
             class SomeBools(base):
                 _align_ = 4
@@ -74,7 +74,7 @@ class TestAlignedStructures(unittest.TestCase, StructCheckMixin):
             with (
                 self.subTest(base=base),
                 self.assertRaisesRegex(
-                    ValueError,
+                    BłądWartości,
                     '_align_ must be a non-negative integer',
                 )
             ):
@@ -105,7 +105,7 @@ class TestAlignedStructures(unittest.TestCase, StructCheckMixin):
                 self.assertEqual(alignment(MyStructure()), 1)
 
     def test_oversized_structure(self):
-        data = bytearray(b"\0" * 8)
+        data = tablica_bajtów(b"\0" * 8)
         for base in (LittleEndianStructure, BigEndianStructure):
             class SomeBoolsTooBig(base):
                 _align_ = 8
@@ -121,7 +121,7 @@ class TestAlignedStructures(unittest.TestCase, StructCheckMixin):
                     ("z", c_uint32),
                 ]
             self.check_struct(Main)
-            with self.assertRaises(ValueError) as ctx:
+            with self.assertRaises(BłądWartości) as ctx:
                 Main.from_buffer(data)
                 self.assertEqual(
                     ctx.exception.args[0],
@@ -133,7 +133,7 @@ class TestAlignedStructures(unittest.TestCase, StructCheckMixin):
             (LittleEndianStructure, "<"),
             (BigEndianStructure, ">"),
         ):
-            data = bytearray(struct.pack(f"{e}4i", 1, 2, 3, 4))
+            data = tablica_bajtów(struct.pack(f"{e}4i", 1, 2, 3, 4))
             class UnalignedSub(base):
                 x: c_uint32
                 _fields_ = [
@@ -171,7 +171,7 @@ class TestAlignedStructures(unittest.TestCase, StructCheckMixin):
             (LittleEndianStructure, LittleEndianUnion, "<"),
             (BigEndianStructure, BigEndianUnion, ">"),
         ):
-            data = bytearray(struct.pack(f"{e}4i", 1, 2, 3, 4))
+            data = tablica_bajtów(struct.pack(f"{e}4i", 1, 2, 3, 4))
             class AlignedUnion(ubase):
                 _align_ = 8
                 _fields_ = [
@@ -190,7 +190,7 @@ class TestAlignedStructures(unittest.TestCase, StructCheckMixin):
             main = Main.from_buffer(data)
             self.assertEqual(main.first, 1)
             self.assertEqual(main.union.a, 3)
-            self.assertEqual(bytes(main.union.b), data[8:-1])
+            self.assertEqual(bajty(main.union.b), data[8:-1])
             self.assertEqual(Main.union.offset, 8)
             self.assertEqual(Main.union.size, 8)
             self.assertEqual(alignment(main.union), 8)
@@ -201,7 +201,7 @@ class TestAlignedStructures(unittest.TestCase, StructCheckMixin):
             (LittleEndianStructure, LittleEndianUnion, "<"),
             (BigEndianStructure, BigEndianUnion, ">"),
         ):
-            data = bytearray(struct.pack(f"{e}4i", 1, 2, 3, 4))
+            data = tablica_bajtów(struct.pack(f"{e}4i", 1, 2, 3, 4))
             class Sub(sbase):
                 _align_ = 8
                 _fields_ = [
@@ -240,7 +240,7 @@ class TestAlignedStructures(unittest.TestCase, StructCheckMixin):
             (LittleEndianStructure, LittleEndianUnion, "<"),
             (BigEndianStructure, BigEndianUnion, ">"),
         ):
-            data = bytearray(struct.pack(f"{e}H2xI", 1, 0xD60102D7))
+            data = tablica_bajtów(struct.pack(f"{e}H2xI", 1, 0xD60102D7))
             class SubUnion(ubase):
                 _align_ = 2
                 _fields_ = [
@@ -277,7 +277,7 @@ class TestAlignedStructures(unittest.TestCase, StructCheckMixin):
             (LittleEndianUnion, "<"),
             (BigEndianUnion, ">"),
         ):
-            data = bytearray(struct.pack(f"{e}I4x", 0xD60102D6))
+            data = tablica_bajtów(struct.pack(f"{e}I4x", 0xD60102D6))
             class SubUnion(ubase):
                 _align_ = 8
                 _fields_ = [
@@ -304,7 +304,7 @@ class TestAlignedStructures(unittest.TestCase, StructCheckMixin):
             (LittleEndianStructure, "<"),
             (BigEndianStructure, ">"),
         ):
-            data = bytearray(struct.pack(f"{e}B2H4xB", 1, 2, 3, 4))
+            data = tablica_bajtów(struct.pack(f"{e}B2H4xB", 1, 2, 3, 4))
 
             class Inner(sbase):
                 _align_ = 8

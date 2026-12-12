@@ -48,7 +48,7 @@ class ParenMatch:
         self.counter = 0
         self.is_restore_active = 0
 
-    @classmethod
+    @metoda_klasowa
     def reload(cls):
         cls.STYLE = idleConf.GetOption(
             'extensions','ParenMatch','style', default='opener')

@@ -13,8 +13,8 @@ from unittest import TestCase, main as unittest_main
 from test.test_importlib import util as test_importlib_util
 
 
-StaticMethodType = type(staticmethod(lambda: None))
-ClassMethodType = type(classmethod(lambda c: None))
+StaticMethodType = rodzaj(metoda_statyczna(lambda: None))
+ClassMethodType = rodzaj(metoda_klasowa(lambda c: None))
 
 # Here we test the python class browser code.
 #
@@ -35,7 +35,7 @@ def temporary_main_spec():
         yield  # Do nothing if __main__ is not present
         return
 
-    original_spec = getattr(main_mod, "__spec__", None)
+    original_spec = pobierz_atrybut(main_mod, "__spec__", None)
     if original_spec is None:
         main_mod.__spec__ = importlib.machinery.ModuleSpec(
             name="__main__", loader=None, origin="built-in"
@@ -50,16 +50,16 @@ class PyclbrTest(TestCase):
 
     def assertListEq(self, l1, l2, ignore):
         ''' succeed iff {l1} - {ignore} == {l2} - {ignore} '''
-        missing = (set(l1) ^ set(l2)) - set(ignore)
+        missing = (zbiór(l1) ^ zbiór(l2)) - zbiór(ignore)
         if missing:
-            print("l1=%r\nl2=%r\nignore=%r" % (l1, l2, ignore), file=sys.stderr)
+            wyświetl("l1=%r\nl2=%r\nignore=%r" % (l1, l2, ignore), file=sys.stderr)
             self.fail("%r missing" % missing.pop())
 
     def assertHaskey(self, obj, key, ignore):
         ''' succeed iff key in obj or key in ignore. '''
         if key in ignore: return
         if key not in obj:
-            print("***",key, file=sys.stderr)
+            wyświetl("***",key, file=sys.stderr)
         self.assertIn(key, obj)
 
     def assertEqualsOrIgnored(self, a, b, ignore):
@@ -73,23 +73,23 @@ class PyclbrTest(TestCase):
             ignore are ignored.   If no module is provided, the appropriate
             module is loaded with __import__.'''
 
-        ignore = set(ignore) | set(['object'])
+        ignore = zbiór(ignore) | zbiór(['object'])
 
         if module is None:
             # Import it.
             # ('<silly>' is to work around an API silliness in __import__)
-            module = __import__(moduleName, globals(), {}, ['<silly>'])
+            module = __import__(moduleName, zmienne_globalne(), {}, ['<silly>'])
 
         dict = pyclbr.readmodule_ex(moduleName)
 
         def ismethod(oclass, obj, name):
             classdict = oclass.__dict__
-            if isinstance(obj, MethodType):
+            if jest_instancją(obj, MethodType):
                 # could be a classmethod
-                if (not isinstance(classdict[name], ClassMethodType) or
+                if (not jest_instancją(classdict[name], ClassMethodType) or
                     obj.__self__ is not oclass):
                     return False
-            elif not isinstance(obj, FunctionType):
+            elif not jest_instancją(obj, FunctionType):
                 return False
 
             objname = obj.__name__
@@ -103,32 +103,32 @@ class PyclbrTest(TestCase):
             if name in ignore:
                 continue
             self.assertHasAttr(module, name)
-            py_item = getattr(module, name)
-            if isinstance(value, pyclbr.Function):
+            py_item = pobierz_atrybut(module, name)
+            if jest_instancją(value, pyclbr.Function):
                 self.assertIsInstance(py_item, (FunctionType, BuiltinFunctionType))
                 if py_item.__module__ != moduleName:
                     continue   # skip functions that came from somewhere else
                 self.assertEqual(py_item.__module__, value.module)
             else:
-                self.assertIsInstance(py_item, type)
+                self.assertIsInstance(py_item, rodzaj)
                 if py_item.__module__ != moduleName:
                     continue   # skip classes that came from somewhere else
 
                 real_bases = [base.__name__ for base in py_item.__bases__]
-                pyclbr_bases = [ getattr(base, 'name', base)
+                pyclbr_bases = [ pobierz_atrybut(base, 'name', base)
                                  for base in value.super ]
 
                 try:
                     self.assertListEq(real_bases, pyclbr_bases, ignore)
                 except:
-                    print("class=%s" % py_item, file=sys.stderr)
+                    wyświetl("class=%s" % py_item, file=sys.stderr)
                     raise
 
                 actualMethods = []
                 for m in py_item.__dict__.keys():
                     if m == "__annotate__":
                         continue
-                    if ismethod(py_item, getattr(py_item, m), m):
+                    if ismethod(py_item, pobierz_atrybut(py_item, m), m):
                         actualMethods.append(m)
 
                 if stripped_typename := name.lstrip('_'):
@@ -139,7 +139,7 @@ class PyclbrTest(TestCase):
                         else:
                             foundMethods.append(m)
                 else:
-                    foundMethods = list(value.methods.keys())
+                    foundMethods = lista(value.methods.keys())
 
                 try:
                     self.assertListEq(foundMethods, actualMethods, ignore)
@@ -149,19 +149,19 @@ class PyclbrTest(TestCase):
                                                ignore)
                     # can't check file or lineno
                 except:
-                    print("class=%s" % py_item, file=sys.stderr)
+                    wyświetl("class=%s" % py_item, file=sys.stderr)
                     raise
 
         # Now check for missing stuff.
         def defined_in(item, module):
-            if isinstance(item, type):
+            if jest_instancją(item, rodzaj):
                 return item.__module__ == module.__name__
-            if isinstance(item, FunctionType):
+            if jest_instancją(item, FunctionType):
                 return item.__globals__ is module.__dict__
             return False
-        for name in dir(module):
-            item = getattr(module, name)
-            if isinstance(item,  (type, FunctionType)):
+        for name in spis_atrybutów(module):
+            item = pobierz_atrybut(module, name)
+            if jest_instancją(item,  (rodzaj, FunctionType)):
                 if defined_in(item, module):
                     self.assertHaskey(dict, name, ignore)
 
@@ -229,10 +229,10 @@ class PyclbrTest(TestCase):
                 self.assertIs(ob.parent, parent2)
             for key in children1.keys():
                 o1, o2 = children1[key], children2[key]
-                t1 = type(o1), o1.name, o1.file, o1.module, o1.lineno, o1.end_lineno
-                t2 = type(o2), o2.name, o2.file, o2.module, o2.lineno, o2.end_lineno
+                t1 = rodzaj(o1), o1.name, o1.file, o1.module, o1.lineno, o1.end_lineno
+                t2 = rodzaj(o2), o2.name, o2.file, o2.module, o2.lineno, o2.end_lineno
                 self.assertEqual(t1, t2)
-                if type(o1) is mb.Class:
+                if rodzaj(o1) is mb.Class:
                     self.assertEqual(o1.methods, o2.methods)
                 # Skip superclasses for now as not part of example
                 compare(o1, o1.children, o2, o2.children)
@@ -274,13 +274,13 @@ class ReadmoduleTests(TestCase):
         # not a package.
         #
         # Issue #14798.
-        self.assertRaises(ImportError, pyclbr.readmodule_ex, 'asyncio.foo')
+        self.assertRaises(BłądImportu, pyclbr.readmodule_ex, 'asyncio.foo')
 
     def test_module_has_no_spec(self):
         module_name = "doesnotexist"
         assert module_name not in pyclbr._modules
         with test_importlib_util.uncache(module_name):
-            with self.assertRaises(ModuleNotFoundError):
+            with self.assertRaises(NieZnalezionoModułu):
                 pyclbr.readmodule_ex(module_name)
 
 

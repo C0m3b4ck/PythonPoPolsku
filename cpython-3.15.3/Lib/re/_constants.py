@@ -20,7 +20,7 @@ from _sre import MAXREPEAT, MAXGROUPS  # noqa: F401
 # SRE standard exception (access as sre.error)
 # should this really be here?
 
-class PatternError(Exception):
+class PatternError(Wyjątek):
     """Exception raised for invalid regular expressions.
 
     Attributes:
@@ -40,7 +40,7 @@ class PatternError(Exception):
         self.pos = pos
         if pattern is not None and pos is not None:
             msg = '%s at position %d' % (msg, pos)
-            if isinstance(pattern, str):
+            if jest_instancją(pattern, tekst):
                 newline = '\n'
             else:
                 newline = b'\n'
@@ -50,15 +50,15 @@ class PatternError(Exception):
                 msg = '%s (line %d, column %d)' % (msg, self.lineno, self.colno)
         else:
             self.lineno = self.colno = None
-        super().__init__(msg)
+        nadklasa().__init__(msg)
 
 
 # Backward compatibility after renaming in 3.13
 error = PatternError
 
-class _NamedIntConstant(int):
+class _NamedIntConstant(liczba_całkowita):
     def __new__(cls, value, name):
-        self = super(_NamedIntConstant, cls).__new__(cls, value)
+        self = nadklasa(_NamedIntConstant, cls).__new__(cls, value)
         self.name = name
         return self
 
@@ -70,8 +70,8 @@ class _NamedIntConstant(int):
 MAXREPEAT = _NamedIntConstant(MAXREPEAT, 'MAXREPEAT')
 
 def _makecodes(*names):
-    items = [_NamedIntConstant(i, name) for i, name in enumerate(names)]
-    globals().update({item.name: item for item in items})
+    items = [_NamedIntConstant(i, name) for i, name in wylicz(names)]
+    zmienne_globalne().update({item.name: item for item in items})
     return items
 
 # operators
@@ -206,7 +206,7 @@ CH_UNICODE = {
     CATEGORY_NOT_LINEBREAK: CATEGORY_UNI_NOT_LINEBREAK
 }
 
-CH_NEGATE = dict(zip(CHCODES[::2] + CHCODES[1::2], CHCODES[1::2] + CHCODES[::2]))
+CH_NEGATE = słownik(spakuj(CHCODES[::2] + CHCODES[1::2], CHCODES[1::2] + CHCODES[::2]))
 
 # flags
 SRE_FLAG_IGNORECASE = 2 # case insensitive

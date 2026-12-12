@@ -16,7 +16,7 @@ import unittest
 if sys.flags.optimize >= 2:
     raise unittest.SkipTest("Cannot test docstrings with -O2")
 
-class C(object):
+class C(obiekt):
     """Class C.
 
     >>> print(C())  # 2
@@ -44,7 +44,7 @@ class C(object):
         """
         return "42"
 
-    class D(object):
+    class D(obiekt):
         """A nested D class.
 
         >>> print("In D!")   # 5
@@ -75,14 +75,14 @@ class C(object):
         """
         self._x = value
 
-    x = property(getx, setx, doc="""\
+    x = właściwość(getx, setx, doc="""\
         >>> c = C()    # 13
         >>> c.x = 12   # 14
         >>> print(c.x)  # 15
         -12
         """)
 
-    @staticmethod
+    @metoda_statyczna
     def statm():
         """
         A static method.
@@ -94,7 +94,7 @@ class C(object):
         """
         return 666
 
-    @classmethod
+    @metoda_klasowa
     def clsm(cls, val):
         """
         A class method.

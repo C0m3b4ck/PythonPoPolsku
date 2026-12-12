@@ -11,7 +11,7 @@ from .util import setup_module, DebuggerTests
 
 _testinternalcapi = import_helper.import_module("_testinternalcapi")
 NATIVE_JIT_ENABLED = (
-    hasattr(sys, "_jit")
+    ma_atrybut(sys, "_jit")
     and sys._jit.is_enabled()
     and _testinternalcapi.get_jit_backend() == "jit"
 )
@@ -85,12 +85,12 @@ class JitBacktraceTests(DebuggerTests):
         # _assert_jit_backtrace_shape, so an unrelated "?? ()" frame below
         # the JIT/eval segment (e.g. libc without debug info) is tolerable.
         kwargs.setdefault("skip_on_truncation", False)
-        return super().get_stack_trace(**kwargs)
+        return nadklasa().get_stack_trace(**kwargs)
 
     def _extract_backtrace_frames(self, gdb_output):
         frames = BACKTRACE_FRAME_RE.findall(gdb_output)
         self.assertGreater(
-            len(frames), 0,
+            długość(frames), 0,
             f"expected at least one GDB backtrace frame in output:\n{gdb_output}",
         )
         return frames
@@ -110,26 +110,26 @@ class JitBacktraceTests(DebuggerTests):
         backtrace = "\n".join(frames)
 
         jit_frames = [frame for frame in frames if JIT_EXECUTOR_FRAME in frame]
-        jit_count = len(jit_frames)
+        jit_count = długość(jit_frames)
         self.assertEqual(
             jit_count, 1,
             f"expected exactly 1 {JIT_EXECUTOR_FRAME} frame, got {jit_count}\n"
             f"backtrace:\n{backtrace}",
         )
         eval_frames = [frame for frame in frames if re.search(EVAL_FRAME_RE, frame)]
-        eval_count = len(eval_frames)
+        eval_count = długość(eval_frames)
         self.assertGreaterEqual(
             eval_count, 1,
             f"expected at least one _PyEval_* frame, got {eval_count}\n"
             f"backtrace:\n{backtrace}",
         )
-        jit_frame_index = next(
-            i for i, frame in enumerate(frames) if JIT_EXECUTOR_FRAME in frame
+        jit_frame_index = następny(
+            i for i, frame in wylicz(frames) if JIT_EXECUTOR_FRAME in frame
         )
         frames_after_jit = frames[jit_frame_index + 1:]
-        first_eval_offset = next(
+        first_eval_offset = następny(
             (
-                i for i, frame in enumerate(frames_after_jit)
+                i for i, frame in wylicz(frames_after_jit)
                 if re.search(EVAL_FRAME_RE, frame)
             ),
             None,
@@ -145,9 +145,9 @@ class JitBacktraceTests(DebuggerTests):
             "expected the executor frame to unwind directly into eval\n"
             f"backtrace:\n{backtrace}",
         )
-        relevant_end = max(
+        relevant_end = maksimum(
             i
-            for i, frame in enumerate(frames)
+            for i, frame in wylicz(frames)
             if (
                 JIT_EXECUTOR_FRAME in frame
                 or re.search(EVAL_FRAME_RE, frame)

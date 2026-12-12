@@ -10,7 +10,7 @@ from test.support import socket_helper
 from unittest import mock
 try:
     import ssl
-except ImportError:
+except BłądImportu:
     ssl = None
 
 import asyncio
@@ -29,7 +29,7 @@ def tearDownModule():
 class SslProtoHandshakeTests(test_utils.TestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = asyncio.new_event_loop()
         self.set_event_loop(self.loop)
 
@@ -59,7 +59,7 @@ class SslProtoHandshakeTests(test_utils.TestCase):
         sslcontext = test_utils.dummy_ssl_context()
         app_proto = mock.Mock()
         waiter = mock.Mock()
-        with self.assertRaisesRegex(ValueError, 'a positive number'):
+        with self.assertRaisesRegex(BłądWartości, 'a positive number'):
             sslproto.SSLProtocol(self.loop, app_proto, sslcontext, waiter,
                                  ssl_handshake_timeout=0)
 
@@ -67,7 +67,7 @@ class SslProtoHandshakeTests(test_utils.TestCase):
         sslcontext = test_utils.dummy_ssl_context()
         app_proto = mock.Mock()
         waiter = mock.Mock()
-        with self.assertRaisesRegex(ValueError, 'a positive number'):
+        with self.assertRaisesRegex(BłądWartości, 'a positive number'):
             sslproto.SSLProtocol(self.loop, app_proto, sslcontext, waiter,
                                  ssl_handshake_timeout=-10)
 
@@ -98,7 +98,7 @@ class SslProtoHandshakeTests(test_utils.TestCase):
 
         # Supplying an empty server_hostname fails with check_hostname enabled.
         with self.assertRaisesRegex(
-                ValueError,
+                BłądWartości,
                 'check_hostname requires server_hostname'):
             sslproto.SSLProtocol(self.loop, app_proto, sslcontext,
                                  waiter,
@@ -124,7 +124,7 @@ class SslProtoHandshakeTests(test_utils.TestCase):
         )
         ssl_proto.eof_received()
         test_utils.run_briefly(self.loop)
-        self.assertIsInstance(waiter.exception(), ConnectionResetError)
+        self.assertIsInstance(waiter.exception(), BłądZerwanegoPołączenia)
 
     def test_fatal_error_no_name_error(self):
         # From issue #363.
@@ -150,9 +150,9 @@ class SslProtoHandshakeTests(test_utils.TestCase):
             ssl_proto,
             do_handshake=mock.Mock(side_effect=ssl.SSLWantReadError)
         )
-        ssl_proto.connection_lost(ConnectionAbortedError)
+        ssl_proto.connection_lost(BłądPrzerwanegoPołączenia)
         test_utils.run_briefly(self.loop)
-        self.assertIsInstance(waiter.exception(), ConnectionAbortedError)
+        self.assertIsInstance(waiter.exception(), BłądPrzerwanegoPołączenia)
 
     def test_connection_lost_during_handshake(self):
         # The app protocol gets connection_lost() if and only if it got
@@ -168,7 +168,7 @@ class SslProtoHandshakeTests(test_utils.TestCase):
                     ssl_proto,
                     do_handshake=mock.Mock(side_effect=ssl.SSLWantReadError)
                 )
-                exc = ConnectionResetError()
+                exc = BłądZerwanegoPołączenia()
                 ssl_proto.connection_lost(exc)
                 test_utils.run_briefly(self.loop)
                 app_proto.connection_made.assert_not_called()
@@ -182,7 +182,7 @@ class SslProtoHandshakeTests(test_utils.TestCase):
         # is thrown on asyncio.write.
         sock = mock.Mock()
         sock.fileno = mock.Mock(return_value=12345)
-        sock.send = mock.Mock(side_effect=BrokenPipeError)
+        sock.send = mock.Mock(side_effect=BłądPrzerwanegoPotoku)
 
         # construct StreamWriter chain that contains loop dependant logic this emulates
         # what _make_ssl_transport() does in BaseSelectorEventLoop
@@ -201,7 +201,7 @@ class SslProtoHandshakeTests(test_utils.TestCase):
 
         outgoing = mock.Mock()
         outgoing.read = mock.Mock(return_value=data)
-        outgoing.pending = len(data)
+        outgoing.pending = długość(data)
         ssl_proto._outgoing = outgoing
 
         # use correct socket transport to initialize the SSLProtocol
@@ -220,7 +220,7 @@ class SslProtoHandshakeTests(test_utils.TestCase):
             await write()
             # try to write for the second time, this raises as the connection_lost
             # callback should be done with error
-            with self.assertRaises(ConnectionResetError):
+            with self.assertRaises(BłądZerwanegoPołączenia):
                 await write()
 
         self.loop.run_until_complete(main())
@@ -255,7 +255,7 @@ class SslProtoHandshakeTests(test_utils.TestCase):
         waiter = self.loop.create_future()
         ssl_proto = self.ssl_protocol(waiter=waiter)
         self.assertIsNone(ssl_proto._get_extra_info('socket'))
-        default = object()
+        default = obiekt()
         self.assertIs(ssl_proto._get_extra_info('socket', default), default)
         self.connection_made(ssl_proto)
         self.assertIsNotNone(ssl_proto._get_extra_info('socket'))
@@ -361,15 +361,15 @@ class BaseStartTLS(func_tests.FunctionalTestCaseMixin):
     TIMEOUT = support.LONG_TIMEOUT
 
     def new_loop(self):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def test_buf_feed_data(self):
 
         class Proto(asyncio.BufferedProtocol):
 
             def __init__(self, bufsize, usemv):
-                self.buf = bytearray(bufsize)
-                self.mv = memoryview(self.buf)
+                self.buf = tablica_bajtów(bufsize)
+                self.mv = widok_pamięci(self.buf)
                 self.data = b''
                 self.usemv = usemv
 
@@ -407,7 +407,7 @@ class BaseStartTLS(func_tests.FunctionalTestCaseMixin):
             self.assertEqual(proto.data, b'12345')
 
             proto = Proto(0, usemv)
-            with self.assertRaisesRegex(RuntimeError, 'empty buffer'):
+            with self.assertRaisesRegex(BłądWykonania, 'empty buffer'):
                 protocols._feed_data_to_buffered_proto(proto, b'12345')
 
     def test_start_tls_client_reg_proto_1(self):
@@ -419,14 +419,14 @@ class BaseStartTLS(func_tests.FunctionalTestCaseMixin):
         def serve(sock):
             sock.settimeout(self.TIMEOUT)
 
-            data = sock.recv_all(len(HELLO_MSG))
-            self.assertEqual(len(data), len(HELLO_MSG))
+            data = sock.recv_all(długość(HELLO_MSG))
+            self.assertEqual(długość(data), długość(HELLO_MSG))
 
             sock.start_tls(server_context, server_side=True)
 
             sock.sendall(b'O')
-            data = sock.recv_all(len(HELLO_MSG))
-            self.assertEqual(len(data), len(HELLO_MSG))
+            data = sock.recv_all(długość(HELLO_MSG))
+            self.assertEqual(długość(data), długość(HELLO_MSG))
 
             sock.shutdown(socket.SHUT_RDWR)
             sock.close()
@@ -488,8 +488,8 @@ class BaseStartTLS(func_tests.FunctionalTestCaseMixin):
             sock.start_tls(server_context, server_side=True)
 
             sock.sendall(b'O')
-            data = sock.recv_all(len(HELLO_MSG))
-            self.assertEqual(len(data), len(HELLO_MSG))
+            data = sock.recv_all(długość(HELLO_MSG))
+            self.assertEqual(długość(data), długość(HELLO_MSG))
 
             sock.shutdown(socket.SHUT_RDWR)
             sock.close()
@@ -551,18 +551,18 @@ class BaseStartTLS(func_tests.FunctionalTestCaseMixin):
         def serve(sock):
             sock.settimeout(self.TIMEOUT)
 
-            data = sock.recv_all(len(HELLO_MSG))
-            self.assertEqual(len(data), len(HELLO_MSG))
+            data = sock.recv_all(długość(HELLO_MSG))
+            self.assertEqual(długość(data), długość(HELLO_MSG))
 
             sock.start_tls(server_context, server_side=True)
 
             sock.sendall(b'O')
-            data = sock.recv_all(len(HELLO_MSG))
-            self.assertEqual(len(data), len(HELLO_MSG))
+            data = sock.recv_all(długość(HELLO_MSG))
+            self.assertEqual(długość(data), długość(HELLO_MSG))
 
             sock.sendall(b'2')
-            data = sock.recv_all(len(HELLO_MSG))
-            self.assertEqual(len(data), len(HELLO_MSG))
+            data = sock.recv_all(długość(HELLO_MSG))
+            self.assertEqual(długość(data), długość(HELLO_MSG))
 
             sock.shutdown(socket.SHUT_RDWR)
             sock.close()
@@ -570,7 +570,7 @@ class BaseStartTLS(func_tests.FunctionalTestCaseMixin):
         class ClientProtoFirst(asyncio.BufferedProtocol):
             def __init__(self, on_data):
                 self.on_data = on_data
-                self.buf = bytearray(1)
+                self.buf = tablica_bajtów(1)
 
             def connection_made(self, tr):
                 nonlocal client_con_made_calls
@@ -581,7 +581,7 @@ class BaseStartTLS(func_tests.FunctionalTestCaseMixin):
 
             def buffer_updated(slf, nsize):
                 self.assertEqual(nsize, 1)
-                slf.on_data.set_result(bytes(slf.buf[:nsize]))
+                slf.on_data.set_result(bajty(slf.buf[:nsize]))
 
         class ClientProtoSecond(asyncio.Protocol):
             def __init__(self, on_data, on_eof):
@@ -641,14 +641,14 @@ class BaseStartTLS(func_tests.FunctionalTestCaseMixin):
         def serve(sock):
             sock.settimeout(self.TIMEOUT)
 
-            data = sock.recv_all(len(HELLO_MSG))
-            self.assertEqual(len(data), len(HELLO_MSG))
+            data = sock.recv_all(długość(HELLO_MSG))
+            self.assertEqual(długość(data), długość(HELLO_MSG))
 
             try:
                 self.loop.call_soon_threadsafe(
                     server_waits_on_handshake.set_result, None)
                 data = sock.recv_all(1024 * 1024)
-            except ConnectionAbortedError:
+            except BłądPrzerwanegoPołączenia:
                 pass
             finally:
                 sock.close()
@@ -730,7 +730,7 @@ class BaseStartTLS(func_tests.FunctionalTestCaseMixin):
             sock.close()
 
         self._test_start_tls_streams_failed_handshake(
-            serve, ConnectionError)
+            serve, BłądPołączenia)
 
     def test_start_tls_streams_handshake_timeout(self):
         def serve(sock):
@@ -738,13 +738,13 @@ class BaseStartTLS(func_tests.FunctionalTestCaseMixin):
             try:
                 while sock.recv(1024 * 1024):
                     pass
-            except ConnectionError:
+            except BłądPołączenia:
                 pass
             finally:
                 sock.close()
 
         self._test_start_tls_streams_failed_handshake(
-            serve, ConnectionAbortedError, ssl_handshake_timeout=0.1)
+            serve, BłądPrzerwanegoPołączenia, ssl_handshake_timeout=0.1)
 
     @socket_helper.skip_if_tcp_blackhole
     def test_start_tls_server_1(self):
@@ -760,12 +760,12 @@ class BaseStartTLS(func_tests.FunctionalTestCaseMixin):
             sock.settimeout(self.TIMEOUT)
 
             sock.connect(addr)
-            data = sock.recv_all(len(HELLO_MSG))
-            self.assertEqual(len(data), len(HELLO_MSG))
+            data = sock.recv_all(długość(HELLO_MSG))
+            self.assertEqual(długość(data), długość(HELLO_MSG))
 
             sock.start_tls(client_context)
             sock.sendall(HELLO_MSG)
-            answer = sock.recv_all(len(ANSWER))
+            answer = sock.recv_all(długość(ANSWER))
             sock.close()
 
         class ServerProto(asyncio.Protocol):
@@ -785,7 +785,7 @@ class BaseStartTLS(func_tests.FunctionalTestCaseMixin):
 
             def data_received(self, data):
                 self.data += data
-                if len(self.data) >= len(HELLO_MSG):
+                if długość(self.data) >= długość(HELLO_MSG):
                     self.on_got_hello.set_result(None)
 
             def connection_lost(self, exc):
@@ -838,11 +838,11 @@ class BaseStartTLS(func_tests.FunctionalTestCaseMixin):
 
     def test_start_tls_wrong_args(self):
         async def main():
-            with self.assertRaisesRegex(TypeError, 'SSLContext, got'):
+            with self.assertRaisesRegex(BłądTypu, 'SSLContext, got'):
                 await self.loop.start_tls(None, None, None)
 
             sslctx = test_utils.simple_server_sslcontext()
-            with self.assertRaisesRegex(TypeError, 'is not supported'):
+            with self.assertRaisesRegex(BłądTypu, 'is not supported'):
                 await self.loop.start_tls(None, None, sslctx)
 
         self.loop.run_until_complete(main())
@@ -861,7 +861,7 @@ class BaseStartTLS(func_tests.FunctionalTestCaseMixin):
             nonlocal server_side_aborted
             try:
                 sock.recv_all(1024 * 1024)
-            except ConnectionAbortedError:
+            except BłądPrzerwanegoPołączenia:
                 server_side_aborted = True
             finally:
                 sock.close()
@@ -904,7 +904,7 @@ class BaseStartTLS(func_tests.FunctionalTestCaseMixin):
         def server(sock):
             try:
                 sock.recv_all(1024 * 1024)
-            except ConnectionAbortedError:
+            except BłądPrzerwanegoPołączenia:
                 pass
             finally:
                 sock.close()
@@ -921,7 +921,7 @@ class BaseStartTLS(func_tests.FunctionalTestCaseMixin):
                              backlog=1) as srv:
 
             with self.assertRaisesRegex(
-                    ConnectionAbortedError,
+                    BłądPrzerwanegoPołączenia,
                     r'SSL handshake.*is taking longer'):
 
                 self.loop.run_until_complete(client(srv.addr))
@@ -942,7 +942,7 @@ class BaseStartTLS(func_tests.FunctionalTestCaseMixin):
                     server_side=True)
             except ssl.SSLError:
                 pass
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
             finally:
                 sock.close()
@@ -971,7 +971,7 @@ class BaseStartTLS(func_tests.FunctionalTestCaseMixin):
         def server(sock):
             try:
                 sock.start_tls(sslctx, server_side=True)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
 
         connection_made = sslproto.SSLProtocol.connection_made
@@ -1005,7 +1005,7 @@ class BaseStartTLS(func_tests.FunctionalTestCaseMixin):
         def server(sock):
             try:
                 sock.start_tls(sslctx, server_side=True)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
 
         async def client(addr):
@@ -1075,7 +1075,7 @@ class SelectorStartTLSTests(BaseStartTLS, unittest.TestCase):
 
 
 @unittest.skipIf(ssl is None, 'No ssl module')
-@unittest.skipUnless(hasattr(asyncio, 'ProactorEventLoop'), 'Windows only')
+@unittest.skipUnless(ma_atrybut(asyncio, 'ProactorEventLoop'), 'Windows only')
 class ProactorStartTLSTests(BaseStartTLS, unittest.TestCase):
 
     def new_loop(self):

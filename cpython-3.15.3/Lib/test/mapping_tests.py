@@ -40,18 +40,18 @@ class BasicTestImmutableMappingProtocol(unittest.TestCase):
     def test_read(self):
         # Test for read only operations on mapping
         p = self._empty_mapping()
-        p1 = dict(p) #workaround for singleton objects
+        p1 = słownik(p) #workaround for singleton objects
         d = self._full_mapping(self.reference)
         if d is p:
             p = p1
         #Indexing
         for key, value in self.reference.items():
             self.assertEqual(d[key], value)
-        knownkey = list(self.other.keys())[0]
-        self.assertRaises(KeyError, lambda:d[knownkey])
+        knownkey = lista(self.other.keys())[0]
+        self.assertRaises(BłądKlucza, lambda:d[knownkey])
         #len
-        self.assertEqual(len(p), 0)
-        self.assertEqual(len(d), len(self.reference))
+        self.assertEqual(długość(p), 0)
+        self.assertEqual(długość(d), długość(self.reference))
         #__contains__
         for k in self.reference:
             self.assertIn(k, d)
@@ -69,18 +69,18 @@ class BasicTestImmutableMappingProtocol(unittest.TestCase):
         def check_iterandlist(iter, lst, ref):
             self.assertHasAttr(iter, '__next__')
             self.assertHasAttr(iter, '__iter__')
-            x = list(iter)
-            self.assertTrue(set(x)==set(lst)==set(ref))
-        check_iterandlist(iter(d.keys()), list(d.keys()),
+            x = lista(iter)
+            self.assertTrue(zbiór(x)==zbiór(lst)==zbiór(ref))
+        check_iterandlist(iterator(d.keys()), lista(d.keys()),
                           self.reference.keys())
-        check_iterandlist(iter(d), list(d.keys()), self.reference.keys())
-        check_iterandlist(iter(d.values()), list(d.values()),
+        check_iterandlist(iterator(d), lista(d.keys()), self.reference.keys())
+        check_iterandlist(iterator(d.values()), lista(d.values()),
                           self.reference.values())
-        check_iterandlist(iter(d.items()), list(d.items()),
+        check_iterandlist(iterator(d.items()), lista(d.items()),
                           self.reference.items())
         #get
-        key, value = next(iter(d.items()))
-        knownkey, knownvalue = next(iter(self.other.items()))
+        key, value = następny(iterator(d.items()))
+        knownkey, knownvalue = następny(iterator(self.other.items()))
         self.assertEqual(d.get(key, knownvalue), value)
         self.assertEqual(d.get(knownkey, knownvalue), knownvalue)
         self.assertNotIn(knownkey, d)
@@ -91,55 +91,55 @@ class BasicTestImmutableMappingProtocol(unittest.TestCase):
     def test_bool(self):
         self.assertTrue(not self._empty_mapping())
         self.assertTrue(self.reference)
-        self.assertFalse(bool(self._empty_mapping()))
-        self.assertTrue(bool(self.reference))
+        self.assertFalse(logiczna(self._empty_mapping()))
+        self.assertTrue(logiczna(self.reference))
 
     def test_keys(self):
         d = self._empty_mapping()
-        self.assertEqual(list(d.keys()), [])
+        self.assertEqual(lista(d.keys()), [])
         d = self.reference
-        self.assertIn(list(self.inmapping.keys())[0], d.keys())
-        self.assertNotIn(list(self.other.keys())[0], d.keys())
-        self.assertRaises(TypeError, d.keys, None)
+        self.assertIn(lista(self.inmapping.keys())[0], d.keys())
+        self.assertNotIn(lista(self.other.keys())[0], d.keys())
+        self.assertRaises(BłądTypu, d.keys, None)
 
     def test_values(self):
         d = self._empty_mapping()
-        self.assertEqual(list(d.values()), [])
+        self.assertEqual(lista(d.values()), [])
 
-        self.assertRaises(TypeError, d.values, None)
+        self.assertRaises(BłądTypu, d.values, None)
 
     def test_items(self):
         d = self._empty_mapping()
-        self.assertEqual(list(d.items()), [])
+        self.assertEqual(lista(d.items()), [])
 
-        self.assertRaises(TypeError, d.items, None)
+        self.assertRaises(BłądTypu, d.items, None)
 
     def test_len(self):
         d = self._empty_mapping()
-        self.assertEqual(len(d), 0)
+        self.assertEqual(długość(d), 0)
 
     def test_getitem(self):
         d = self.reference
-        self.assertEqual(d[list(self.inmapping.keys())[0]],
-                         list(self.inmapping.values())[0])
+        self.assertEqual(d[lista(self.inmapping.keys())[0]],
+                         lista(self.inmapping.values())[0])
 
-        self.assertRaises(TypeError, d.__getitem__)
+        self.assertRaises(BłądTypu, d.__getitem__)
 
     # no test_fromkeys or test_copy as both os.environ and selves don't support it
 
     def test_get(self):
         d = self._empty_mapping()
-        self.assertIsNone(d.get(list(self.other.keys())[0]))
-        self.assertEqual(d.get(list(self.other.keys())[0], 3), 3)
+        self.assertIsNone(d.get(lista(self.other.keys())[0]))
+        self.assertEqual(d.get(lista(self.other.keys())[0], 3), 3)
         d = self.reference
-        self.assertIsNone(d.get(list(self.other.keys())[0]))
-        self.assertEqual(d.get(list(self.other.keys())[0], 3), 3)
-        self.assertEqual(d.get(list(self.inmapping.keys())[0]),
-                         list(self.inmapping.values())[0])
-        self.assertEqual(d.get(list(self.inmapping.keys())[0], 3),
-                         list(self.inmapping.values())[0])
-        self.assertRaises(TypeError, d.get)
-        self.assertRaises(TypeError, d.get, None, None, None)
+        self.assertIsNone(d.get(lista(self.other.keys())[0]))
+        self.assertEqual(d.get(lista(self.other.keys())[0], 3), 3)
+        self.assertEqual(d.get(lista(self.inmapping.keys())[0]),
+                         lista(self.inmapping.values())[0])
+        self.assertEqual(d.get(lista(self.inmapping.keys())[0], 3),
+                         lista(self.inmapping.values())[0])
+        self.assertRaises(BłądTypu, d.get)
+        self.assertRaises(BłądTypu, d.get, None, None, None)
 
 
 class BasicTestMappingProtocol(BasicTestImmutableMappingProtocol):
@@ -160,19 +160,19 @@ class BasicTestMappingProtocol(BasicTestImmutableMappingProtocol):
             self.assertEqual(p[key], value)
         for key in self.reference.keys():
             del p[key]
-            self.assertRaises(KeyError, lambda:p[key])
+            self.assertRaises(BłądKlucza, lambda:p[key])
         p = self._empty_mapping()
         #update
         p.update(self.reference)
-        self.assertEqual(dict(p), self.reference)
-        items = list(p.items())
+        self.assertEqual(słownik(p), self.reference)
+        items = lista(p.items())
         p = self._empty_mapping()
         p.update(items)
-        self.assertEqual(dict(p), self.reference)
+        self.assertEqual(słownik(p), self.reference)
         d = self._full_mapping(self.reference)
         #setdefault
-        key, value = next(iter(d.items()))
-        knownkey, knownvalue = next(iter(self.other.items()))
+        key, value = następny(iterator(d.items()))
+        knownkey, knownvalue = następny(iterator(self.other.items()))
         self.assertEqual(d.setdefault(key, knownvalue), value)
         self.assertEqual(d[key], value)
         self.assertEqual(d.setdefault(knownkey, knownvalue), knownvalue)
@@ -180,7 +180,7 @@ class BasicTestMappingProtocol(BasicTestImmutableMappingProtocol):
         #pop
         self.assertEqual(d.pop(knownkey), knownvalue)
         self.assertNotIn(knownkey, d)
-        self.assertRaises(KeyError, d.pop, knownkey)
+        self.assertRaises(BłądKlucza, d.pop, knownkey)
         default = 909
         d[knownkey] = knownvalue
         self.assertEqual(d.pop(knownkey, default), knownvalue)
@@ -191,13 +191,13 @@ class BasicTestMappingProtocol(BasicTestImmutableMappingProtocol):
         self.assertNotIn(key, d)
         self.assertEqual(value, self.reference[key])
         p=self._empty_mapping()
-        self.assertRaises(KeyError, p.popitem)
+        self.assertRaises(BłądKlucza, p.popitem)
 
     def test_update(self):
         # mapping argument
         d = self._empty_mapping()
         d.update(self.other)
-        self.assertEqual(list(d.items()), list(self.other.items()))
+        self.assertEqual(lista(d.items()), lista(self.other.items()))
 
         # No argument
         d = self._empty_mapping()
@@ -207,16 +207,16 @@ class BasicTestMappingProtocol(BasicTestImmutableMappingProtocol):
         # item sequence
         d = self._empty_mapping()
         d.update(self.other.items())
-        self.assertEqual(list(d.items()), list(self.other.items()))
+        self.assertEqual(lista(d.items()), lista(self.other.items()))
 
         # Iterator
         d = self._empty_mapping()
         d.update(self.other.items())
-        self.assertEqual(list(d.items()), list(self.other.items()))
+        self.assertEqual(lista(d.items()), lista(self.other.items()))
 
         # FIXME: Doesn't work with UserDict
         # self.assertRaises((TypeError, AttributeError), d.update, None)
-        self.assertRaises((TypeError, AttributeError), d.update, 42)
+        self.assertRaises((BłądTypu, BłądAtrybutu), d.update, 42)
 
         outerself = self
         class SimpleUserDict:
@@ -228,11 +228,11 @@ class BasicTestMappingProtocol(BasicTestImmutableMappingProtocol):
                 return self.d[i]
         d.clear()
         d.update(SimpleUserDict())
-        i1 = sorted(d.items())
-        i2 = sorted(self.reference.items())
+        i1 = posortuj(d.items())
+        i2 = posortuj(self.reference.items())
         self.assertEqual(i1, i2)
 
-        class Exc(Exception): pass
+        class Exc(Wyjątek): pass
 
         d = self._empty_mapping()
         class FailingUserDict:
@@ -263,22 +263,22 @@ class BasicTestMappingProtocol(BasicTestImmutableMappingProtocol):
             def keys(self):
                 class BogonIter:
                     def __init__(self):
-                        self.i = ord('a')
+                        self.i = kod_znaku('a')
                     def __iter__(self):
                         return self
                     def __next__(self):
-                        if self.i <= ord('z'):
-                            rtn = chr(self.i)
+                        if self.i <= kod_znaku('z'):
+                            rtn = znak(self.i)
                             self.i += 1
                             return rtn
-                        raise StopIteration
+                        raise ZatrzymanieIteracji
                 return BogonIter()
             def __getitem__(self, key):
                 raise Exc
         self.assertRaises(Exc, d.update, FailingUserDict())
 
         d = self._empty_mapping()
-        class badseq(object):
+        class badseq(obiekt):
             def __iter__(self):
                 return self
             def __next__(self):
@@ -286,27 +286,27 @@ class BasicTestMappingProtocol(BasicTestImmutableMappingProtocol):
 
         self.assertRaises(Exc, d.update, badseq())
 
-        self.assertRaises(ValueError, d.update, [(1, 2, 3)])
+        self.assertRaises(BłądWartości, d.update, [(1, 2, 3)])
 
     def test_setdefault(self):
         d = self._empty_mapping()
-        self.assertRaises(TypeError, d.setdefault)
+        self.assertRaises(BłądTypu, d.setdefault)
 
     def test_popitem(self):
         d = self._empty_mapping()
-        self.assertRaises(KeyError, d.popitem)
-        self.assertRaises(TypeError, d.popitem, 42)
+        self.assertRaises(BłądKlucza, d.popitem)
+        self.assertRaises(BłądTypu, d.popitem, 42)
 
     def test_pop(self):
         d = self._empty_mapping()
-        k, v = list(self.inmapping.items())[0]
+        k, v = lista(self.inmapping.items())[0]
         d[k] = v
-        self.assertRaises(KeyError, d.pop, list(self.other.keys())[0])
+        self.assertRaises(BłądKlucza, d.pop, lista(self.other.keys())[0])
 
         self.assertEqual(d.pop(k), v)
-        self.assertEqual(len(d), 0)
+        self.assertEqual(długość(d), 0)
 
-        self.assertRaises(KeyError, d.pop, k)
+        self.assertRaises(BłądKlucza, d.pop, k)
 
 
 class TestMappingProtocol(BasicTestMappingProtocol):
@@ -319,13 +319,13 @@ class TestMappingProtocol(BasicTestMappingProtocol):
         BasicTestMappingProtocol.test_bool(self)
         self.assertTrue(not self._empty_mapping())
         self.assertTrue(self._full_mapping({"x": "y"}))
-        self.assertTrue(bool(self._empty_mapping()) is False)
-        self.assertTrue(bool(self._full_mapping({"x": "y"})) is True)
+        self.assertTrue(logiczna(self._empty_mapping()) is False)
+        self.assertTrue(logiczna(self._full_mapping({"x": "y"})) is True)
 
     def test_keys(self):
         BasicTestMappingProtocol.test_keys(self)
         d = self._empty_mapping()
-        self.assertEqual(list(d.keys()), [])
+        self.assertEqual(lista(d.keys()), [])
         d = self._full_mapping({'a': 1, 'b': 2})
         k = d.keys()
         self.assertIn('a', k)
@@ -335,13 +335,13 @@ class TestMappingProtocol(BasicTestMappingProtocol):
     def test_values(self):
         BasicTestMappingProtocol.test_values(self)
         d = self._full_mapping({1:2})
-        self.assertEqual(list(d.values()), [2])
+        self.assertEqual(lista(d.values()), [2])
 
     def test_items(self):
         BasicTestMappingProtocol.test_items(self)
 
         d = self._full_mapping({1:2})
-        self.assertEqual(list(d.items()), [(1, 2)])
+        self.assertEqual(lista(d.items()), [(1, 2)])
 
     def test_contains(self):
         d = self._empty_mapping()
@@ -353,12 +353,12 @@ class TestMappingProtocol(BasicTestMappingProtocol):
         self.assertIn('b', d)
         self.assertNotIn('c', d)
 
-        self.assertRaises(TypeError, d.__contains__)
+        self.assertRaises(BłądTypu, d.__contains__)
 
     def test_len(self):
         BasicTestMappingProtocol.test_len(self)
         d = self._full_mapping({'a': 1, 'b': 2})
-        self.assertEqual(len(d), 2)
+        self.assertEqual(długość(d), 2)
 
     def test_getitem(self):
         BasicTestMappingProtocol.test_getitem(self)
@@ -372,14 +372,14 @@ class TestMappingProtocol(BasicTestMappingProtocol):
         del d['b']
         self.assertEqual(d, {'a': 4, 'c': 3})
 
-        self.assertRaises(TypeError, d.__getitem__)
+        self.assertRaises(BłądTypu, d.__getitem__)
 
     def test_clear(self):
         d = self._full_mapping({1:1, 2:2, 3:3})
         d.clear()
         self.assertEqual(d, {})
 
-        self.assertRaises(TypeError, d.clear, None)
+        self.assertRaises(BłądTypu, d.clear, None)
 
     def test_update(self):
         BasicTestMappingProtocol.test_update(self)
@@ -437,22 +437,22 @@ class TestMappingProtocol(BasicTestMappingProtocol):
         def g():
             yield 1
         self.assertEqual(d.fromkeys(g()), {1:None})
-        self.assertRaises(TypeError, {}.fromkeys, 3)
+        self.assertRaises(BłądTypu, {}.fromkeys, 3)
         class dictlike(self.type2test): pass
         self.assertEqual(dictlike.fromkeys('a'), {'a':None})
         self.assertEqual(dictlike().fromkeys('a'), {'a':None})
         self.assertTrue(dictlike.fromkeys('a').__class__ is dictlike)
         self.assertTrue(dictlike().fromkeys('a').__class__ is dictlike)
-        self.assertTrue(type(dictlike.fromkeys('a')) is dictlike)
+        self.assertTrue(rodzaj(dictlike.fromkeys('a')) is dictlike)
         class mydict(self.type2test):
             def __new__(cls):
                 return collections.UserDict()
         ud = mydict.fromkeys('ab')
         self.assertEqual(ud, {'a':None, 'b':None})
         self.assertIsInstance(ud, collections.UserDict)
-        self.assertRaises(TypeError, dict.fromkeys)
+        self.assertRaises(BłądTypu, słownik.fromkeys)
 
-        class Exc(Exception): pass
+        class Exc(Wyjątek): pass
 
         class baddict1(self.type2test):
             def __init__(self, *args, **kwargs):
@@ -460,7 +460,7 @@ class TestMappingProtocol(BasicTestMappingProtocol):
 
         self.assertRaises(Exc, baddict1.fromkeys, [1])
 
-        class BadSeq(object):
+        class BadSeq(obiekt):
             def __iter__(self):
                 return self
             def __next__(self):
@@ -480,7 +480,7 @@ class TestMappingProtocol(BasicTestMappingProtocol):
         d = self._empty_mapping()
         self.assertEqual(d.copy(), d)
         self.assertIsInstance(d.copy(), d.__class__)
-        self.assertRaises(TypeError, d.copy, None)
+        self.assertRaises(BłądTypu, d.copy, None)
 
     def test_get(self):
         BasicTestMappingProtocol.test_get(self)
@@ -502,28 +502,28 @@ class TestMappingProtocol(BasicTestMappingProtocol):
         d.setdefault('key', []).append(3)
         self.assertEqual(d['key'][0], 3)
         d.setdefault('key', []).append(4)
-        self.assertEqual(len(d['key']), 2)
+        self.assertEqual(długość(d['key']), 2)
 
     def test_popitem(self):
         BasicTestMappingProtocol.test_popitem(self)
         for copymode in -1, +1:
             # -1: b has same structure as a
             # +1: b is a.copy()
-            for log2size in range(12):
+            for log2size in zakres(12):
                 size = 2**log2size
                 a = self._empty_mapping()
                 b = self._empty_mapping()
-                for i in range(size):
-                    a[repr(i)] = i
+                for i in zakres(size):
+                    a[reprezentacja(i)] = i
                     if copymode < 0:
-                        b[repr(i)] = i
+                        b[reprezentacja(i)] = i
                 if copymode > 0:
                     b = a.copy()
-                for i in range(size):
+                for i in zakres(size):
                     ka, va = ta = a.popitem()
-                    self.assertEqual(va, int(ka))
+                    self.assertEqual(va, liczba_całkowita(ka))
                     kb, vb = tb = b.popitem()
-                    self.assertEqual(vb, int(kb))
+                    self.assertEqual(vb, liczba_całkowita(kb))
                     self.assertTrue(not(copymode < 0 and ta != tb))
                 self.assertTrue(not a)
                 self.assertTrue(not b)
@@ -544,9 +544,9 @@ class TestHashMappingProtocol(TestMappingProtocol):
 
     def test_getitem(self):
         TestMappingProtocol.test_getitem(self)
-        class Exc(Exception): pass
+        class Exc(Wyjątek): pass
 
-        class BadEq(object):
+        class BadEq(obiekt):
             def __eq__(self, other):
                 raise Exc()
             def __hash__(self):
@@ -554,9 +554,9 @@ class TestHashMappingProtocol(TestMappingProtocol):
 
         d = self._empty_mapping()
         d[BadEq()] = 42
-        self.assertRaises(KeyError, d.__getitem__, 23)
+        self.assertRaises(BłądKlucza, d.__getitem__, 23)
 
-        class BadHash(object):
+        class BadHash(obiekt):
             fail = False
             def __hash__(self):
                 if self.fail:
@@ -582,9 +582,9 @@ class TestHashMappingProtocol(TestMappingProtocol):
     def test_pop(self):
         TestMappingProtocol.test_pop(self)
 
-        class Exc(Exception): pass
+        class Exc(Wyjątek): pass
 
-        class BadHash(object):
+        class BadHash(obiekt):
             fail = False
             def __hash__(self):
                 if self.fail:
@@ -608,26 +608,26 @@ class TestHashMappingProtocol(TestMappingProtocol):
                 if count >= 1:
                     self.fail("changing dict size during iteration doesn't raise Error")
                 count += 1
-        except RuntimeError:
+        except BłądWykonania:
             pass
 
     def test_repr(self):
         d = self._empty_mapping()
-        self.assertEqual(repr(d), '{}')
+        self.assertEqual(reprezentacja(d), '{}')
         d[1] = 2
-        self.assertEqual(repr(d), '{1: 2}')
+        self.assertEqual(reprezentacja(d), '{1: 2}')
         d = self._empty_mapping()
         d[1] = d
-        self.assertEqual(repr(d), '{1: {...}}')
+        self.assertEqual(reprezentacja(d), '{1: {...}}')
 
-        class Exc(Exception): pass
+        class Exc(Wyjątek): pass
 
-        class BadRepr(object):
+        class BadRepr(obiekt):
             def __repr__(self):
                 raise Exc()
 
         d = self._full_mapping({1: BadRepr()})
-        self.assertRaises(Exc, repr, d)
+        self.assertRaises(Exc, reprezentacja, d)
 
     @support.run_with_limited_c_stack()
     @support.skip_wasi_stack_overflow()
@@ -635,20 +635,20 @@ class TestHashMappingProtocol(TestMappingProtocol):
     @support.skip_if_sanitizer("requires deep stack", ub=True)
     def test_repr_deep(self):
         d = self._empty_mapping()
-        for i in range(support.exceeds_recursion_limit()):
+        for i in zakres(support.exceeds_recursion_limit()):
             d0 = d
             d = self._empty_mapping()
             d[1] = d0
-        self.assertRaises(RecursionError, repr, d)
+        self.assertRaises(BłądRekurencji, reprezentacja, d)
 
     def test_eq(self):
         self.assertEqual(self._empty_mapping(), self._empty_mapping())
         self.assertEqual(self._full_mapping({1: 2}),
                          self._full_mapping({1: 2}))
 
-        class Exc(Exception): pass
+        class Exc(Wyjątek): pass
 
-        class BadCmp(object):
+        class BadCmp(obiekt):
             def __eq__(self, other):
                 raise Exc()
             def __hash__(self):
@@ -662,9 +662,9 @@ class TestHashMappingProtocol(TestMappingProtocol):
     def test_setdefault(self):
         TestMappingProtocol.test_setdefault(self)
 
-        class Exc(Exception): pass
+        class Exc(Wyjątek): pass
 
-        class BadHash(object):
+        class BadHash(obiekt):
             fail = False
             def __hash__(self):
                 if self.fail:

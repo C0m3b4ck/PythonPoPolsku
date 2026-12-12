@@ -239,7 +239,7 @@ class PackTest(AbstractWidgetTest, unittest.TestCase):
         b.pack_configure(side='right', in_=a, anchor='s', expand=True, fill='x',
                          ipadx=5, padx=10, ipady=2, pady=(5, 15))
         info = a.pack_info()
-        self.assertIsInstance(info, dict)
+        self.assertIsInstance(info, słownik)
         self.assertEqual(info['anchor'], 'center')
         self.assertEqual(info['expand'], self._str(0))
         self.assertEqual(info['fill'], 'none')
@@ -250,7 +250,7 @@ class PackTest(AbstractWidgetTest, unittest.TestCase):
         self.assertEqual(info['pady'], self._str(0))
         self.assertEqual(info['side'], 'top')
         info = b.pack_info()
-        self.assertIsInstance(info, dict)
+        self.assertIsInstance(info, słownik)
         self.assertEqual(info['anchor'], 's')
         self.assertEqual(info['expand'], self._str(1))
         self.assertEqual(info['fill'], 'x')
@@ -330,7 +330,7 @@ class PlaceTest(AbstractWidgetTest, unittest.TestCase):
         with self.assertRaisesRegex(
                 TclError,
                 """can't place "?%s"? relative to itself"""
-                 % re.escape(str(f2))):
+                 % re.escape(tekst(f2))):
             f2.place_configure(in_=f2)
         self.assertEqual(f2.winfo_manager(), '')
         with self.assertRaisesRegex(TclError, 'bad window path name'):
@@ -481,7 +481,7 @@ class PlaceTest(AbstractWidgetTest, unittest.TestCase):
         foo.place_forget()
         self.root.update()
         self.assertFalse(foo.winfo_ismapped())
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             foo.place_forget(0)
 
     def test_place_info(self):
@@ -490,7 +490,7 @@ class PlaceTest(AbstractWidgetTest, unittest.TestCase):
                            relx=0.1, rely=0.2, relwidth=0.3, relheight=0.4,
                            anchor='se', bordermode='outside')
         info = f2.place_info()
-        self.assertIsInstance(info, dict)
+        self.assertIsInstance(info, słownik)
         self.assertEqual(info['x'], '1')
         self.assertEqual(info['y'], '2')
         self.assertEqual(info['width'], '3')
@@ -503,7 +503,7 @@ class PlaceTest(AbstractWidgetTest, unittest.TestCase):
         self.assertEqual(info['bordermode'], 'outside')
         self.assertEqual(info['x'], '1')
         self.assertEqual(info['x'], '1')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             f2.place_info(0)
 
     def test_place_content(self):
@@ -512,7 +512,7 @@ class PlaceTest(AbstractWidgetTest, unittest.TestCase):
         self.assertEqual(foo.place_content(), [])
         bar.place_configure(in_=foo)
         self.assertEqual(foo.place_content(), [bar])
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             foo.place_content(0)
 
     def test_place_slaves(self):
@@ -521,7 +521,7 @@ class PlaceTest(AbstractWidgetTest, unittest.TestCase):
         self.assertEqual(foo.place_slaves(), [])
         bar.place_configure(in_=foo)
         self.assertEqual(foo.place_slaves(), [bar])
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             foo.place_slaves(0)
 
     def test_place_method_aliases(self):
@@ -544,13 +544,13 @@ class GridTest(AbstractWidgetTest, unittest.TestCase):
 
     def tearDown(self):
         cols, rows = self.root.grid_size()
-        for i in range(cols + 1):
+        for i in zakres(cols + 1):
             self.root.grid_columnconfigure(i, weight=0, minsize=0, pad=0, uniform='')
-        for i in range(rows + 1):
+        for i in zakres(rows + 1):
             self.root.grid_rowconfigure(i, weight=0, minsize=0, pad=0, uniform='')
         self.root.grid_propagate(1)
         self.root.grid_anchor('nw')
-        super().tearDown()
+        nadklasa().tearDown()
 
     def test_grid_configure(self):
         b = tkinter.Button(self.root)
@@ -599,7 +599,7 @@ class GridTest(AbstractWidgetTest, unittest.TestCase):
         self.assertEqual(b.grid_info()['ipadx'], self._str(1))
         b.grid_configure(ipadx='.5c')
         self.assertEqual(b.grid_info()['ipadx'],
-                         self._str(round(pixels_conv('.5c') * self.scaling)))
+                         self._str(zaokrąglij(pixels_conv('.5c') * self.scaling)))
 
     def test_grid_configure_ipady(self):
         b = tkinter.Button(self.root)
@@ -610,7 +610,7 @@ class GridTest(AbstractWidgetTest, unittest.TestCase):
         self.assertEqual(b.grid_info()['ipady'], self._str(1))
         b.grid_configure(ipady='.5c')
         self.assertEqual(b.grid_info()['ipady'],
-                         self._str(round(pixels_conv('.5c') * self.scaling)))
+                         self._str(zaokrąglij(pixels_conv('.5c') * self.scaling)))
 
     def test_grid_configure_padx(self):
         b = tkinter.Button(self.root)
@@ -623,7 +623,7 @@ class GridTest(AbstractWidgetTest, unittest.TestCase):
         self.assertEqual(b.grid_info()['padx'], self._str((10, 5)))
         b.grid_configure(padx='.5c')
         self.assertEqual(b.grid_info()['padx'],
-                         self._str(round(pixels_conv('.5c') * self.scaling)))
+                         self._str(zaokrąglij(pixels_conv('.5c') * self.scaling)))
 
     def test_grid_configure_pady(self):
         b = tkinter.Button(self.root)
@@ -636,7 +636,7 @@ class GridTest(AbstractWidgetTest, unittest.TestCase):
         self.assertEqual(b.grid_info()['pady'], self._str((10, 5)))
         b.grid_configure(pady='.5c')
         self.assertEqual(b.grid_info()['pady'],
-                         self._str(round(pixels_conv('.5c') * self.scaling)))
+                         self._str(zaokrąglij(pixels_conv('.5c') * self.scaling)))
 
     def test_grid_configure_row(self):
         b = tkinter.Button(self.root)
@@ -664,7 +664,7 @@ class GridTest(AbstractWidgetTest, unittest.TestCase):
         self.assertEqual(f.grid_info()['sticky'], 'nesw')
 
     def test_grid_columnconfigure(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.root.grid_columnconfigure()
         self.assertEqual(self.root.grid_columnconfigure(0),
                          {'minsize': 0, 'pad': 0, 'uniform': None, 'weight': 0})
@@ -720,7 +720,7 @@ class GridTest(AbstractWidgetTest, unittest.TestCase):
         self.assertEqual(self.root.grid_columnconfigure(0)['uniform'], 'foo')
 
     def test_grid_rowconfigure(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.root.grid_rowconfigure()
         self.assertEqual(self.root.grid_rowconfigure(0),
                          {'minsize': 0, 'pad': 0, 'uniform': None, 'weight': 0})
@@ -821,7 +821,7 @@ class GridTest(AbstractWidgetTest, unittest.TestCase):
         b.grid_configure(row=2, column=2, rowspan=2, columnspan=2,
                          padx=3, pady=4, sticky='ns')
         info = b.grid_info()
-        self.assertIsInstance(info, dict)
+        self.assertIsInstance(info, słownik)
         self.assertEqual(info['in'], self.root)
         self.assertEqual(info['row'], self._str(2))
         self.assertEqual(info['column'], self._str(2))
@@ -836,7 +836,7 @@ class GridTest(AbstractWidgetTest, unittest.TestCase):
             self.root.grid_anchor('x')
         with self.assertRaisesRegex(TclError, 'ambiguous anchor ""'):
             self.root.grid_anchor('')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.root.grid_anchor('se', 'nw')
         self.root.grid_anchor('se')
         self.assertEqual(self.root.tk.call('grid', 'anchor', self.root), 'se')
@@ -853,7 +853,7 @@ class GridTest(AbstractWidgetTest, unittest.TestCase):
             self.root.grid_bbox(0, 0, 'x', 0)
         with self.assertRaisesRegex(TclError, 'expected integer but got "x"'):
             self.root.grid_bbox(0, 0, 0, 'x')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.root.grid_bbox(0, 0, 0, 0, 0)
         t = self.root
         # de-maximize
@@ -873,11 +873,11 @@ class GridTest(AbstractWidgetTest, unittest.TestCase):
         self.assertEqual(t.grid_bbox(10, 10, 12, 12), (165, 165, 0, 0))
 
     def test_grid_location(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.root.grid_location()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.root.grid_location(0)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.root.grid_location(0, 0, 0)
         with self.assertRaisesRegex(TclError,
                 EXPECTED_SCREEN_DISTANCE_ERRMSG.format('x')):
@@ -908,7 +908,7 @@ class GridTest(AbstractWidgetTest, unittest.TestCase):
 
     def test_grid_propagate(self):
         self.assertEqual(self.root.grid_propagate(), True)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.root.grid_propagate(False, False)
         self.root.grid_propagate(False)
         self.assertFalse(self.root.grid_propagate())
@@ -929,7 +929,7 @@ class GridTest(AbstractWidgetTest, unittest.TestCase):
         self.assertEqual(f.winfo_height(), 85)
 
     def test_grid_size(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.root.grid_size(0)
         self.assertEqual(self.root.grid_size(), (0, 0))
         f = tkinter.Scale(self.root)

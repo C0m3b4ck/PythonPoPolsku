@@ -121,9 +121,9 @@ here = os.path.abspath(os.path.dirname(__file__))
 
 def make_cert_key(cmdlineargs, hostname, sign=False, extra_san='',
                   ext='req_x509_extensions_full', key='rsa:3072'):
-    print("creating cert for " + hostname)
+    wyświetl("creating cert for " + hostname)
     tempnames = []
-    for i in range(3):
+    for i in zakres(3):
         with tempfile.NamedTemporaryFile(delete=False) as f:
             tempnames.append(f.name)
     req_file, cert_file, key_file = tempnames
@@ -135,7 +135,7 @@ def make_cert_key(cmdlineargs, hostname, sign=False, extra_san='',
             enddate=cmdlineargs.enddate,
             days=cmdlineargs.days
         )
-        with open(req_file, 'w') as f:
+        with otwórz(req_file, 'w') as f:
             f.write(req)
         args = ['req', '-new', '-nodes', '-days', cmdlineargs.days,
                 '-newkey', key, '-keyout', key_file,
@@ -163,9 +163,9 @@ def make_cert_key(cmdlineargs, hostname, sign=False, extra_san='',
             check_call(['openssl'] + args)
 
 
-        with open(cert_file, 'r') as f:
+        with otwórz(cert_file, 'r') as f:
             cert = f.read()
-        with open(key_file, 'r') as f:
+        with otwórz(key_file, 'r') as f:
             key = f.read()
         return cert, key
     finally:
@@ -179,14 +179,14 @@ def unmake_ca():
 
 def make_ca(cmdlineargs):
     os.mkdir(TMP_CADIR)
-    with open(os.path.join('cadir','index.txt'),'a+') as f:
+    with otwórz(os.path.join('cadir','index.txt'),'a+') as f:
         pass # empty file
-    with open(os.path.join('cadir','crl.txt'),'a+') as f:
+    with otwórz(os.path.join('cadir','crl.txt'),'a+') as f:
         f.write("00")
-    with open(os.path.join('cadir','index.txt.attr'),'w+') as f:
+    with otwórz(os.path.join('cadir','index.txt.attr'),'w+') as f:
         f.write('unique_subject = no')
     # random start value for serial numbers
-    with open(os.path.join('cadir','serial'), 'w') as f:
+    with otwórz(os.path.join('cadir','serial'), 'w') as f:
         f.write('CB2D80995A69525B\n')
 
     with tempfile.NamedTemporaryFile("w") as t:
@@ -225,9 +225,9 @@ def make_ca(cmdlineargs):
 def write_cert_reference(path):
     import _ssl
     refdata = pprint.pformat(_ssl._test_decode_cert(path))
-    print(refdata)
-    with open(path + '.reference', 'w') as f:
-        print(refdata, file=f)
+    wyświetl(refdata)
+    with otwórz(path + '.reference', 'w') as f:
+        wyświetl(refdata, file=f)
 
 
 # The distrusted test material (compromised eMudhra CA certs and a leaf signed
@@ -253,11 +253,11 @@ distrusted_key_template = """
 
 def make_distrusted_spki_cert(cmdlineargs):
     # leaf signed by the distrusted intermediate, chains to the distrusted root
-    print("creating distrusted-SPKI test cert")
+    wyświetl("creating distrusted-SPKI test cert")
     # The standard library can read but not write encrypted zip files, so we
     # need the Info-ZIP "zip" command to repackage the archive.
     if shutil.which('zip') is None:
-        raise SystemExit(
+        raise WyjścieSystemowe(
             f"the 'zip' command is required to write the encrypted {DISTRUSTED_ZIP} "
             "(the zipfile module cannot create encrypted archives); "
             "please install Info-ZIP's zip utility"
@@ -282,13 +282,13 @@ def make_distrusted_spki_cert(cmdlineargs):
         cakey_file = os.path.join(workdir, 'cakey.pem')
 
         inter_file = os.path.join(stage, 'distrusted_intermediate.pem')
-        with open(os.path.join(stage, 'distrusted_root.pem'), 'wb') as f:
+        with otwórz(os.path.join(stage, 'distrusted_root.pem'), 'wb') as f:
             f.write(root)
-        with open(inter_file, 'wb') as f:
+        with otwórz(inter_file, 'wb') as f:
             f.write(intermediate)
 
         # recreate the intermediate's key (secp384r1 scalar 4) on the fly
-        with open(cakey_conf, 'w') as f:
+        with otwórz(cakey_conf, 'w') as f:
             f.write(distrusted_key_template.format(scalar='00' * 47 + '04'))
         check_call(['openssl', 'asn1parse', '-genconf', cakey_conf,
                     '-out', cakey_der, '-noout'])
@@ -302,7 +302,7 @@ def make_distrusted_spki_cert(cmdlineargs):
             enddate=cmdlineargs.enddate,
             days=cmdlineargs.days
         )
-        with open(req_file, 'w') as f:
+        with otwórz(req_file, 'w') as f:
             f.write(req)
         # ECC leaf to match the ECC intermediate
         check_call(['openssl', 'req', '-new', '-nodes', '-days', cmdlineargs.days,
@@ -314,12 +314,12 @@ def make_distrusted_spki_cert(cmdlineargs):
                     '-cert', inter_file, '-keyfile', cakey_file,
                     '-out', cert_file, '-outdir', 'cadir',
                     '-policy', 'policy_anything', '-batch', '-infiles', csr_file])
-        with open(key_file) as f:
+        with otwórz(key_file) as f:
             key = f.read()
-        with open(cert_file) as f:
+        with otwórz(cert_file) as f:
             cert = f.read()
         # server sends leaf + intermediate, client trusts the root
-        with open(os.path.join(stage, 'distrusted_keycert.pem'), 'w') as f:
+        with otwórz(os.path.join(stage, 'distrusted_keycert.pem'), 'w') as f:
             f.write(key)
             f.write(cert)
             f.write(intermediate.decode())
@@ -340,44 +340,44 @@ if __name__ == '__main__':
 
     os.chdir(here)
     cert, key = make_cert_key(cmdlineargs, 'localhost', ext='req_x509_extensions_simple')
-    with open('ssl_cert.pem', 'w') as f:
+    with otwórz('ssl_cert.pem', 'w') as f:
         f.write(cert)
-    with open('ssl_key.pem', 'w') as f:
+    with otwórz('ssl_key.pem', 'w') as f:
         f.write(key)
-    print("password protecting ssl_key.pem in ssl_key.passwd.pem")
+    wyświetl("password protecting ssl_key.pem in ssl_key.passwd.pem")
     check_call(['openssl','pkey','-in','ssl_key.pem','-out','ssl_key.passwd.pem','-aes256','-passout','pass:somepass'])
     check_call(['openssl','pkey','-in','ssl_key.pem','-out','keycert.passwd.pem','-aes256','-passout','pass:somepass'])
 
-    with open('keycert.pem', 'w') as f:
+    with otwórz('keycert.pem', 'w') as f:
         f.write(key)
         f.write(cert)
 
-    with open('keycert.passwd.pem', 'a+') as f:
+    with otwórz('keycert.passwd.pem', 'a+') as f:
         f.write(cert)
 
     # For certificate matching tests
     make_ca(cmdlineargs)
     cert, key = make_cert_key(cmdlineargs, 'fakehostname', ext='req_x509_extensions_simple')
-    with open('keycert2.pem', 'w') as f:
+    with otwórz('keycert2.pem', 'w') as f:
         f.write(key)
         f.write(cert)
 
     cert, key = make_cert_key(cmdlineargs, 'localhost', sign=True)
-    with open('keycert3.pem', 'w') as f:
+    with otwórz('keycert3.pem', 'w') as f:
         f.write(key)
         f.write(cert)
 
     check_call(['openssl', 'x509', '-outform', 'pem', '-in', 'keycert3.pem', '-out', 'cert3.pem'])
 
     cert, key = make_cert_key(cmdlineargs, 'fakehostname', sign=True)
-    with open('keycert4.pem', 'w') as f:
+    with otwórz('keycert4.pem', 'w') as f:
         f.write(key)
         f.write(cert)
 
     cert, key = make_cert_key(
         cmdlineargs, 'localhost-ecc', sign=True, key='param:secp384r1.pem'
     )
-    with open('keycertecc.pem', 'w') as f:
+    with otwórz('keycertecc.pem', 'w') as f:
         f.write(key)
         f.write(cert)
 
@@ -396,7 +396,7 @@ if __name__ == '__main__':
     ]
 
     cert, key = make_cert_key(cmdlineargs, 'allsans', sign=True, extra_san='\n'.join(extra_san))
-    with open('allsans.pem', 'w') as f:
+    with otwórz('allsans.pem', 'w') as f:
         f.write(key)
         f.write(cert)
 
@@ -413,18 +413,18 @@ if __name__ == '__main__':
 
     # IDN SANS, signed
     cert, key = make_cert_key(cmdlineargs, 'idnsans', sign=True, extra_san='\n'.join(extra_san))
-    with open('idnsans.pem', 'w') as f:
+    with otwórz('idnsans.pem', 'w') as f:
         f.write(key)
         f.write(cert)
 
     cert, key = make_cert_key(cmdlineargs, 'nosan', sign=True, ext='req_x509_extensions_nosan')
-    with open('nosan.pem', 'w') as f:
+    with otwórz('nosan.pem', 'w') as f:
         f.write(key)
         f.write(cert)
 
     make_distrusted_spki_cert(cmdlineargs)
 
     unmake_ca()
-    print("Writing out reference data for Lib/test/test_ssl.py and Lib/test/test_asyncio/utils.py")
+    wyświetl("Writing out reference data for Lib/test/test_ssl.py and Lib/test/test_asyncio/utils.py")
     write_cert_reference('keycert.pem')
     write_cert_reference('keycert3.pem')

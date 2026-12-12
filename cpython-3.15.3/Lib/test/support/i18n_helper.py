@@ -31,7 +31,7 @@ def _extract_msgids(po):
         msgid_string = msgid_string.replace(r'\"', '"')
         if msgid_string:
             msgids.append(msgid_string)
-    return sorted(msgids)
+    return posortuj(msgids)
 
 
 def _get_snapshot_path(module_name):

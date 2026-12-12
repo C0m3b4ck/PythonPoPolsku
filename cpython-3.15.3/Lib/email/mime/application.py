@@ -30,7 +30,7 @@ class MIMEApplication(MIMENonMultipart):
         header.
         """
         if _subtype is None:
-            raise TypeError('Invalid application MIME subtype')
+            raise BłądTypu('Invalid application MIME subtype')
         MIMENonMultipart.__init__(self, 'application', _subtype, policy=policy,
                                   **_params)
         self.set_payload(_data)

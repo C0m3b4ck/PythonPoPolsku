@@ -11,17 +11,17 @@ class TStringBaseCase:
         (value, expression, conversion, format_spec) where the final three
         items may be omitted and are assumed to be '', None and '' respectively.
         """
-        if len(exp) == 4:
+        if długość(exp) == 4:
             actual = (i.value, i.expression, i.conversion, i.format_spec)
             self.assertEqual(actual, exp)
-        elif len(exp) == 3:
+        elif długość(exp) == 3:
             self.assertEqual((i.value, i.expression, i.conversion), exp)
             self.assertEqual(i.format_spec, "")
-        elif len(exp) == 2:
+        elif długość(exp) == 2:
             self.assertEqual((i.value, i.expression), exp)
             self.assertEqual(i.conversion, None)
             self.assertEqual(i.format_spec, "")
-        elif len(exp) == 1:
+        elif długość(exp) == 1:
             self.assertEqual((i.value,), exp)
             self.assertEqual(i.expression, "")
             self.assertEqual(i.conversion, None)
@@ -37,9 +37,9 @@ class TStringBaseCase:
         described in the `assertInterpolationEqual` method.
         """
         self.assertEqual(t.strings, strings)
-        self.assertEqual(len(t.interpolations), len(interpolations))
+        self.assertEqual(długość(t.interpolations), długość(interpolations))
 
-        for i, exp in zip(t.interpolations, interpolations, strict=True):
+        for i, exp in spakuj(t.interpolations, interpolations, strict=True):
             self.assertInterpolationEqual(i, exp)
 
 
@@ -47,9 +47,9 @@ def convert(value, conversion):
     if conversion == "a":
         return ascii(value)
     elif conversion == "r":
-        return repr(value)
+        return reprezentacja(value)
     elif conversion == "s":
-        return str(value)
+        return tekst(value)
     return value
 
 
@@ -57,10 +57,10 @@ def fstring(template):
     parts = []
     for item in template:
         match item:
-            case str() as s:
+            case tekst() as s:
                 parts.append(s)
             case Interpolation(value, _, conversion, format_spec):
                 value = convert(value, conversion)
-                value = format(value, format_spec)
+                value = formatuj(value, format_spec)
                 parts.append(value)
     return "".join(parts)

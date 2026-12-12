@@ -16,7 +16,7 @@ from test.support.os_helper import TESTFN
 
 try:
     select.poll
-except AttributeError:
+except BłądAtrybutu:
     raise unittest.SkipTest("select.poll not defined")
 
 requires_working_socket(module=True)
@@ -38,13 +38,13 @@ class PollTests(unittest.TestCase):
 
         NUM_PIPES = 12
         MSG = b" This is a test."
-        MSG_LEN = len(MSG)
+        MSG_LEN = długość(MSG)
         readers = []
         writers = []
         r2w = {}
         w2r = {}
 
-        for i in range(NUM_PIPES):
+        for i in zakres(NUM_PIPES):
             rd, wr = os.pipe()
             p.register(rd)
             p.modify(rd, select.POLLIN)
@@ -60,17 +60,17 @@ class PollTests(unittest.TestCase):
             ready = p.poll()
             ready_writers = find_ready_matching(ready, select.POLLOUT)
             if not ready_writers:
-                raise RuntimeError("no pipes ready for writing")
+                raise BłądWykonania("no pipes ready for writing")
             wr = random.choice(ready_writers)
             os.write(wr, MSG)
 
             ready = p.poll()
             ready_readers = find_ready_matching(ready, select.POLLIN)
             if not ready_readers:
-                raise RuntimeError("no pipes ready for reading")
+                raise BłądWykonania("no pipes ready for reading")
             rd = random.choice(ready_readers)
             buf = os.read(rd, MSG_LEN)
-            self.assertEqual(len(buf), MSG_LEN)
+            self.assertEqual(długość(buf), MSG_LEN)
             bufs.append(buf)
             os.close(r2w[rd]) ; os.close( rd )
             p.unregister( r2w[rd] )
@@ -89,7 +89,7 @@ class PollTests(unittest.TestCase):
         r = p.poll()
         self.assertEqual(r[0], (FD, select.POLLNVAL))
 
-        with open(TESTFN, 'w') as f:
+        with otwórz(TESTFN, 'w') as f:
             fd = f.fileno()
             p = select.poll()
             p.register(f)
@@ -101,12 +101,12 @@ class PollTests(unittest.TestCase):
 
         # type error for invalid arguments
         p = select.poll()
-        self.assertRaises(TypeError, p.register, p)
-        self.assertRaises(TypeError, p.unregister, p)
+        self.assertRaises(BłądTypu, p.register, p)
+        self.assertRaises(BłądTypu, p.unregister, p)
 
         # can't unregister non-existent object
         p = select.poll()
-        self.assertRaises(KeyError, p.unregister, 3)
+        self.assertRaises(BłądKlucza, p.unregister, 3)
 
         # Test error cases
         pollster = select.poll()
@@ -117,8 +117,8 @@ class PollTests(unittest.TestCase):
             def fileno(self):
                 return 'fileno'
 
-        self.assertRaises(TypeError, pollster.register, Nope(), 0)
-        self.assertRaises(TypeError, pollster.register, Almost(), 0)
+        self.assertRaises(BłądTypu, pollster.register, Nope(), 0)
+        self.assertRaises(BłądTypu, pollster.register, Almost(), 0)
 
     # Another test case for poll().  This is copied from the test case for
     # select(), modified to use poll() instead.
@@ -158,40 +158,40 @@ class PollTests(unittest.TestCase):
         pollster = select.poll()
         pollster.register(1)
 
-        self.assertRaises(OverflowError, pollster.poll, 1 << 64)
+        self.assertRaises(BłądPrzepełnienia, pollster.poll, 1 << 64)
 
         x = 2 + 3
         if x != 5:
             self.fail('Overflow must have occurred')
 
         # Issues #15989, #17919
-        self.assertRaises(ValueError, pollster.register, 0, -1)
-        self.assertRaises(OverflowError, pollster.register, 0, 1 << 64)
-        self.assertRaises(ValueError, pollster.modify, 1, -1)
-        self.assertRaises(OverflowError, pollster.modify, 1, 1 << 64)
+        self.assertRaises(BłądWartości, pollster.register, 0, -1)
+        self.assertRaises(BłądPrzepełnienia, pollster.register, 0, 1 << 64)
+        self.assertRaises(BłądWartości, pollster.modify, 1, -1)
+        self.assertRaises(BłądPrzepełnienia, pollster.modify, 1, 1 << 64)
 
     @cpython_only
     def test_poll_c_limits(self):
         try:
             import _testcapi
             from _testcapi import USHRT_MAX, INT_MAX, UINT_MAX
-            HAVE_PPOLL = getattr(_testcapi, 'HAVE_PPOLL', False)
-        except ImportError:
+            HAVE_PPOLL = pobierz_atrybut(_testcapi, 'HAVE_PPOLL', False)
+        except BłądImportu:
             raise unittest.SkipTest("requires _testcapi")
 
         pollster = select.poll()
         pollster.register(1)
 
         # Issues #15989, #17919
-        self.assertRaises(OverflowError, pollster.register, 0, USHRT_MAX + 1)
-        self.assertRaises(OverflowError, pollster.modify, 1, USHRT_MAX + 1)
+        self.assertRaises(BłądPrzepełnienia, pollster.register, 0, USHRT_MAX + 1)
+        self.assertRaises(BłądPrzepełnienia, pollster.modify, 1, USHRT_MAX + 1)
         if HAVE_PPOLL:
             MS_TO_NS = 1_000_000
             tmax = _testcapi.INT64_MAX // MS_TO_NS
-            self.assertRaises(OverflowError, pollster.poll, tmax + 1)
+            self.assertRaises(BłądPrzepełnienia, pollster.poll, tmax + 1)
         else:
-            self.assertRaises(OverflowError, pollster.poll, INT_MAX + 1)
-            self.assertRaises(OverflowError, pollster.poll, UINT_MAX + 1)
+            self.assertRaises(BłądPrzepełnienia, pollster.poll, INT_MAX + 1)
+            self.assertRaises(BłądPrzepełnienia, pollster.poll, UINT_MAX + 1)
 
     @threading_helper.reap_threads
     def test_threaded_poll(self):
@@ -199,7 +199,7 @@ class PollTests(unittest.TestCase):
         self.addCleanup(os.close, r)
         self.addCleanup(os.close, w)
         rfds = []
-        for i in range(10):
+        for i in zakres(10):
             fd = os.dup(r)
             self.addCleanup(os.close, fd)
             rfds.append(fd)
@@ -215,7 +215,7 @@ class PollTests(unittest.TestCase):
             for fd in rfds:
                 pollster.unregister(fd)
             pollster.register(w, select.POLLOUT)
-            self.assertRaises(RuntimeError, pollster.poll)
+            self.assertRaises(BłądWykonania, pollster.poll)
         finally:
             # and make the call to poll() from the thread return
             os.write(w, b'spam')

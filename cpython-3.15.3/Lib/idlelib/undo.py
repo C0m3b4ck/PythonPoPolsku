@@ -40,10 +40,10 @@ class UndoDelegator(Delegator):
     def dump_event(self, event):
         from pprint import pprint
         pprint(self.undolist[:self.pointer])
-        print("pointer:", self.pointer, end=' ')
-        print("saved:", self.saved, end=' ')
-        print("can_merge:", self.can_merge, end=' ')
-        print("get_saved():", self.get_saved())
+        wyświetl("pointer:", self.pointer, end=' ')
+        wyświetl("saved:", self.saved, end=' ')
+        wyświetl("can_merge:", self.can_merge, end=' ')
+        wyświetl("get_saved():", self.get_saved())
         pprint(self.undolist[self.pointer:])
         return "break"
 
@@ -105,8 +105,8 @@ class UndoDelegator(Delegator):
         if self.undoblock.bump_depth(-1) == 0:
             cmd = self.undoblock
             self.undoblock = 0
-            if len(cmd) > 0:
-                if len(cmd) == 1:
+            if długość(cmd) > 0:
+                if długość(cmd) == 1:
                     # no need to wrap a single cmd
                     cmd = cmd.getcmd(0)
                 # this blk of cmds, or single cmd, has already
@@ -127,7 +127,7 @@ class UndoDelegator(Delegator):
         if self.saved > self.pointer:
             self.saved = -1
         self.pointer = self.pointer + 1
-        if len(self.undolist) > self.max_undo:
+        if długość(self.undolist) > self.max_undo:
             ##print "truncating undo list"
             del self.undolist[0]
             self.pointer = self.pointer - 1
@@ -148,7 +148,7 @@ class UndoDelegator(Delegator):
         return "break"
 
     def redo_event(self, event):
-        if self.pointer >= len(self.undolist):
+        if self.pointer >= długość(self.undolist):
             self.bell()
             return "break"
         cmd = self.undolist[self.pointer]
@@ -178,7 +178,7 @@ class Command:
         t = (self.index1, self.index2, self.chars, self.tags)
         if self.tags is None:
             t = t[:-1]
-        return s + repr(t)
+        return s + reprezentacja(t)
 
     def do(self, text):
         pass
@@ -217,7 +217,7 @@ class InsertCommand(Command):
             # Insert before the final newline
             self.index1 = text.index("end-1c")
         text.insert(self.index1, self.chars, self.tags)
-        self.index2 = text.index("%s+%dc" % (self.index1, len(self.chars)))
+        self.index2 = text.index("%s+%dc" % (self.index1, długość(self.chars)))
         self.marks_after = self.save_marks(text)
         ##sys.__stderr__.write("do: %s\n" % self)
 
@@ -242,7 +242,7 @@ class InsertCommand(Command):
             return False
         if self.tags != cmd.tags:
             return False
-        if len(cmd.chars) != 1:
+        if długość(cmd.chars) != 1:
             return False
         if self.chars and \
            self.classify(self.chars[-1]) != self.classify(cmd.chars):
@@ -313,7 +313,7 @@ class CommandSequence(Command):
         return s + "(\n" + ",\n".join(strs) + "\n)"
 
     def __len__(self):
-        return len(self.cmds)
+        return długość(self.cmds)
 
     def append(self, cmd):
         self.cmds.append(cmd)
@@ -341,7 +341,7 @@ def _undo_delegator(parent):  # htest #
     from idlelib.percolator import Percolator
     top = Toplevel(parent)
     top.title("Test UndoDelegator")
-    x, y = map(int, parent.geometry().split('+')[1:])
+    x, y = przekształć(liczba_całkowita, parent.geometry().split('+')[1:])
     top.geometry("+%d+%d" % (x, y + 175))
 
     text = Text(top, height=10)

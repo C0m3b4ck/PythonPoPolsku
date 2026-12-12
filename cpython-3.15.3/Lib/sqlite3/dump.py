@@ -83,7 +83,7 @@ def _iterdump(connection, *, filter=None):
         # Build the insert statement for each row of the current table
         table_name_ident = _quote_name(table_name)
         res = cu.execute(f'PRAGMA table_info({table_name_ident})')
-        column_names = [str(table_info[1]) for table_info in res.fetchall()]
+        column_names = [tekst(table_info[1]) for table_info in res.fetchall()]
         q = "SELECT 'INSERT INTO {0} VALUES('{1}')' FROM {2};".format(
             _escape_single_quotes(table_name_ident),
             "','".join(

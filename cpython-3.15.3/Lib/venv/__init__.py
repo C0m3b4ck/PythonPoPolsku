@@ -48,7 +48,7 @@ class EnvBuilder:
 
     def __init__(self, system_site_packages=False, clear=False,
                  symlinks=False, upgrade=False, with_pip=False, prompt=None,
-                 upgrade_deps=False, *, scm_ignore_files=frozenset()):
+                 upgrade_deps=False, *, scm_ignore_files=zbiór_stały()):
         self.system_site_packages = system_site_packages
         self.clear = clear
         self.symlinks = symlinks
@@ -59,7 +59,7 @@ class EnvBuilder:
             prompt = os.path.basename(os.getcwd())
         self.prompt = prompt
         self.upgrade_deps = upgrade_deps
-        self.scm_ignore_files = frozenset(map(str.lower, scm_ignore_files))
+        self.scm_ignore_files = zbiór_stały(przekształć(tekst.lower, scm_ignore_files))
 
     def create(self, env_dir):
         """
@@ -71,7 +71,7 @@ class EnvBuilder:
         env_dir = os.path.abspath(env_dir)
         context = self.ensure_directories(env_dir)
         for scm in self.scm_ignore_files:
-            getattr(self, f"create_{scm}_ignore_file")(context)
+            pobierz_atrybut(self, f"create_{scm}_ignore_file")(context)
         # See issue 24875. We need system_site_packages to be False
         # until after pip is installed.
         true_system_site_packages = self.system_site_packages
@@ -106,7 +106,7 @@ class EnvBuilder:
         }
         return sysconfig.get_path(name, scheme='venv', vars=vars)
 
-    @classmethod
+    @metoda_klasowa
     def _same_path(cls, path1, path2):
         """Check whether two paths appear the same.
 
@@ -121,11 +121,11 @@ class EnvBuilder:
             import _winapi
             try:
                 path1 = _winapi.GetLongPathName(os.fsdecode(path1))
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
             try:
                 path2 = _winapi.GetLongPathName(os.fsdecode(path2))
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
             if os.path.normcase(path1) == os.path.normcase(path2):
                 return True
@@ -145,10 +145,10 @@ class EnvBuilder:
             if not os.path.exists(d):
                 os.makedirs(d)
             elif os.path.islink(d) or os.path.isfile(d):
-                raise ValueError('Unable to create directory %r' % d)
+                raise BłądWartości('Unable to create directory %r' % d)
 
         if os.pathsep in os.fspath(env_dir):
-            raise ValueError(f'Refusing to create a venv in {env_dir} because '
+            raise BłądWartości(f'Refusing to create a venv in {env_dir} because '
                              f'it contains the PATH separator {os.pathsep}.')
         if os.path.exists(env_dir) and self.clear:
             self.clear_directory(env_dir)
@@ -159,7 +159,7 @@ class EnvBuilder:
         create_if_needed(env_dir)
         executable = sys._base_executable
         if not executable:  # see gh-96861
-            raise ValueError('Unable to determine path to the running '
+            raise BłądWartości('Unable to determine path to the running '
                              'Python interpreter. Provide an explicit path or '
                              'check that your PATH environment variable is '
                              'correctly set.')
@@ -224,7 +224,7 @@ class EnvBuilder:
                         being processed.
         """
         context.cfg_path = path = os.path.join(context.env_dir, 'pyvenv.cfg')
-        with open(path, 'w', encoding='utf-8') as f:
+        with otwórz(path, 'w', encoding='utf-8') as f:
             f.write('home = %s\n' % context.python_dir)
             if self.system_site_packages:
                 incl = 'true'
@@ -276,7 +276,7 @@ class EnvBuilder:
                         os.symlink(os.path.basename(src), dst)
                     else:
                         os.symlink(src, dst)
-            except Exception:   # may need to use a more specific exception
+            except Wyjątek:   # may need to use a more specific exception
                 logger.warning('Unable to symlink %r to %r', src, dst)
                 force_copy = True
         if force_copy:
@@ -290,7 +290,7 @@ class EnvBuilder:
         ignored by git.
         """
         gitignore_path = os.path.join(context.env_dir, '.gitignore')
-        with open(gitignore_path, 'w', encoding='utf-8') as file:
+        with otwórz(gitignore_path, 'w', encoding='utf-8') as file:
             file.write('# Created by venv; '
                        'see https://docs.python.org/3/library/venv.html\n')
             file.write('*\n')
@@ -401,13 +401,13 @@ class EnvBuilder:
                     try:
                         os.symlink(src, dest)
                         to_unlink.append(dest)
-                    except OSError:
+                    except BłądSystemuOperacyjnego:
                         logger.warning('Unable to symlink %r to %r', src, dest)
                         do_copies = True
                         for f in to_unlink:
                             try:
                                 os.unlink(f)
-                            except OSError:
+                            except BłądSystemuOperacyjnego:
                                 logger.warning('Failed to clean up symlink %r',
                                                f)
                         logger.warning('Retrying with copies')
@@ -418,7 +418,7 @@ class EnvBuilder:
                     dest = os.path.join(binpath, dest)
                     try:
                         shutil.copy2(src, dest)
-                    except OSError:
+                    except BłądSystemuOperacyjnego:
                         logger.warning('Unable to copy %r to %r', src, dest)
 
             if sysconfig.is_python_build():
@@ -541,7 +541,7 @@ class EnvBuilder:
                         specific values.
         """
         binpath = context.bin_path
-        plen = len(path)
+        plen = długość(path)
         if os.name == 'nt':
             def skip_file(f):
                 f = os.path.normcase(f)
@@ -571,7 +571,7 @@ class EnvBuilder:
                 if os.name == 'nt' and srcfile.endswith(('.exe', '.pdb')):
                     shutil.copy2(srcfile, dstfile)
                     continue
-                with open(srcfile, 'rb') as f:
+                with otwórz(srcfile, 'rb') as f:
                     data = f.read()
                 try:
                     context.script_path = srcfile
@@ -579,14 +579,14 @@ class EnvBuilder:
                         self.replace_variables(data.decode('utf-8'), context)
                             .encode('utf-8')
                     )
-                except UnicodeError as e:
+                except BłądUnicode as e:
                     logger.warning('unable to copy script %r, '
                                    'may be binary: %s', srcfile, e)
                     continue
                 if new_data == data:
                     shutil.copyfile(srcfile, dstfile)
                 else:
-                    with open(dstfile, 'wb') as f:
+                    with otwórz(dstfile, 'wb') as f:
                         f.write(new_data)
 
     def upgrade_dependencies(self, context):
@@ -599,7 +599,7 @@ class EnvBuilder:
 
 def create(env_dir, system_site_packages=False, clear=False,
            symlinks=False, with_pip=False, prompt=None, upgrade_deps=False,
-           *, scm_ignore_files=frozenset()):
+           *, scm_ignore_files=zbiór_stały()):
     """Create a virtual environment in a directory."""
     builder = EnvBuilder(system_site_packages=system_site_packages,
                          clear=clear, symlinks=symlinks, with_pip=with_pip,
@@ -665,13 +665,13 @@ def main(args=None):
                         help=f'Upgrade core dependencies ({", ".join(CORE_VENV_DEPS)}) '
                              'to the latest version in PyPI')
     parser.add_argument('--without-scm-ignore-files', dest='scm_ignore_files',
-                        action='store_const', const=frozenset(),
-                        default=frozenset(['git']),
+                        action='store_const', const=zbiór_stały(),
+                        default=zbiór_stały(['git']),
                         help='Skips adding SCM ignore files to the environment '
                              'directory (Git is supported by default).')
     options = parser.parse_args(args)
     if options.upgrade and options.clear:
-        raise ValueError('you cannot supply --upgrade and --clear together.')
+        raise BłądWartości('you cannot supply --upgrade and --clear together.')
     builder = EnvBuilder(system_site_packages=options.system_site,
                          clear=options.clear,
                          symlinks=options.symlinks,
@@ -689,6 +689,6 @@ if __name__ == '__main__':
     try:
         main()
         rc = 0
-    except Exception as e:
-        print('Error: %s' % e, file=sys.stderr)
+    except Wyjątek as e:
+        wyświetl('Error: %s' % e, file=sys.stderr)
     sys.exit(rc)

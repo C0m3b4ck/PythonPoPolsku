@@ -28,7 +28,7 @@ __all__ = ["error", "open"]
 
 _BLOCKSIZE = 512
 
-error = OSError
+error = BłądSystemuOperacyjnego
 
 class _Database(collections.abc.MutableMapping):
 
@@ -74,12 +74,12 @@ class _Database(collections.abc.MutableMapping):
             for filename in (self._datfile, self._bakfile, self._dirfile):
                 try:
                     _os.remove(filename)
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     pass
         # Mod by Jack: create data file if needed
         try:
             f = _io.open(self._datfile, 'r', encoding="Latin-1")
-        except OSError:
+        except BłądSystemuOperacyjnego:
             if flag not in ('c', 'n'):
                 raise
             with _io.open(self._datfile, 'w', encoding="Latin-1") as f:
@@ -93,7 +93,7 @@ class _Database(collections.abc.MutableMapping):
         self._index = {}
         try:
             f = _io.open(self._dirfile, 'r', encoding="Latin-1")
-        except OSError:
+        except BłądSystemuOperacyjnego:
             if flag not in ('c', 'n'):
                 raise
             with self._io.open(self._dirfile, 'w', encoding="Latin-1") as f:
@@ -118,12 +118,12 @@ class _Database(collections.abc.MutableMapping):
 
         try:
             self._os.unlink(self._bakfile)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
 
         try:
             self._os.rename(self._dirfile, self._bakfile)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
 
         with self._io.open(self._dirfile, 'w', encoding="Latin-1") as f:
@@ -142,7 +142,7 @@ class _Database(collections.abc.MutableMapping):
             raise error('DBM object has already been closed')
 
     def __getitem__(self, key):
-        if isinstance(key, str):
+        if jest_instancją(key, tekst):
             key = key.encode('utf-8')
         self._verify_open()
         pos, siz = self._index[key]     # may raise KeyError
@@ -158,12 +158,12 @@ class _Database(collections.abc.MutableMapping):
     def _addval(self, val):
         with _io.open(self._datfile, 'rb+') as f:
             f.seek(0, 2)
-            pos = int(f.tell())
+            pos = liczba_całkowita(f.tell())
             npos = ((pos + _BLOCKSIZE - 1) // _BLOCKSIZE) * _BLOCKSIZE
             f.write(b'\0'*(npos-pos))
             pos = npos
             f.write(val)
-        return (pos, len(val))
+        return (pos, długość(val))
 
     # Write val to the data file, starting at offset pos.  The caller
     # is responsible for ensuring that there's enough room starting at
@@ -173,7 +173,7 @@ class _Database(collections.abc.MutableMapping):
         with _io.open(self._datfile, 'rb+') as f:
             f.seek(pos)
             f.write(val)
-        return (pos, len(val))
+        return (pos, długość(val))
 
     # key is a new key whose associated value starts in the data file
     # at offset pos and with length siz.  Add an index record to
@@ -187,14 +187,14 @@ class _Database(collections.abc.MutableMapping):
     def __setitem__(self, key, val):
         if self._readonly:
             raise error('The database is opened for reading only')
-        if isinstance(key, str):
+        if jest_instancją(key, tekst):
             key = key.encode('utf-8')
-        elif not isinstance(key, (bytes, bytearray)):
-            raise TypeError("keys must be bytes or strings")
-        if isinstance(val, str):
+        elif not jest_instancją(key, (bajty, tablica_bajtów)):
+            raise BłądTypu("keys must be bytes or strings")
+        if jest_instancją(val, tekst):
             val = val.encode('utf-8')
-        elif not isinstance(val, (bytes, bytearray)):
-            raise TypeError("values must be bytes or strings")
+        elif not jest_instancją(val, (bajty, tablica_bajtów)):
+            raise BłądTypu("values must be bytes or strings")
         self._verify_open()
         self._modified = True
         if key not in self._index:
@@ -204,7 +204,7 @@ class _Database(collections.abc.MutableMapping):
             # (padded) space currently occupied by the old value.
             pos, siz = self._index[key]
             oldblocks = (siz + _BLOCKSIZE - 1) // _BLOCKSIZE
-            newblocks = (len(val) + _BLOCKSIZE - 1) // _BLOCKSIZE
+            newblocks = (długość(val) + _BLOCKSIZE - 1) // _BLOCKSIZE
             if newblocks <= oldblocks:
                 self._index[key] = self._setval(pos, val)
             else:
@@ -224,7 +224,7 @@ class _Database(collections.abc.MutableMapping):
     def __delitem__(self, key):
         if self._readonly:
             raise error('The database is opened for reading only')
-        if isinstance(key, str):
+        if jest_instancją(key, tekst):
             key = key.encode('utf-8')
         self._verify_open()
         self._modified = True
@@ -238,8 +238,8 @@ class _Database(collections.abc.MutableMapping):
 
     def keys(self):
         try:
-            return list(self._index)
-        except TypeError:
+            return lista(self._index)
+        except BłądTypu:
             raise error('DBM object has already been closed') from None
 
     def items(self):
@@ -247,11 +247,11 @@ class _Database(collections.abc.MutableMapping):
         return [(key, self[key]) for key in self._index.keys()]
 
     def __contains__(self, key):
-        if isinstance(key, str):
+        if jest_instancją(key, tekst):
             key = key.encode('utf-8')
         try:
             return key in self._index
-        except TypeError:
+        except BłądTypu:
             if self._index is None:
                 raise error('DBM object has already been closed') from None
             else:
@@ -259,15 +259,15 @@ class _Database(collections.abc.MutableMapping):
 
     def iterkeys(self):
         try:
-            return iter(self._index)
-        except TypeError:
+            return iterator(self._index)
+        except BłądTypu:
             raise error('DBM object has already been closed') from None
     __iter__ = iterkeys
 
     def __len__(self):
         try:
-            return len(self._index)
-        except TypeError:
+            return długość(self._index)
+        except BłądTypu:
             raise error('DBM object has already been closed') from None
 
     def close(self):
@@ -298,7 +298,7 @@ class _Database(collections.abc.MutableMapping):
             reorganize_pos = 0
 
             # Iterate over existing keys, sorted by starting byte.
-            for key in sorted(self._index, key = lambda k: self._index[k][0]):
+            for key in posortuj(self._index, key = lambda k: self._index[k][0]):
                 pos, siz = self._index[key]
                 f.seek(pos)
                 val = f.read(siz)
@@ -336,11 +336,11 @@ def open(file, flag='c', mode=0o666):
     try:
         um = _os.umask(0)
         _os.umask(um)
-    except AttributeError:
+    except BłądAtrybutu:
         pass
     else:
         # Turn off any bits that are set in the umask
         mode = mode & (~um)
     if flag not in ('r', 'w', 'c', 'n'):
-        raise ValueError("Flag must be one of 'r', 'w', 'c', or 'n'")
+        raise BłądWartości("Flag must be one of 'r', 'w', 'c', or 'n'")
     return _Database(file, mode, flag=flag)

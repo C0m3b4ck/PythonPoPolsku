@@ -19,7 +19,7 @@ class AugAssignTest(unittest.TestCase):
         self.assertEqual(x, 3.0)
 
     def test_with_unpacking(self):
-        self.assertRaises(SyntaxError, compile, "x, b += 3", "<test>", "exec")
+        self.assertRaises(BłądSkładni, skompiluj, "x, b += 3", "<test>", "exec")
 
     def testInList(self):
         x = [2]
@@ -66,7 +66,7 @@ class AugAssignTest(unittest.TestCase):
 
     def testSequenceRepeatRightOperand(self):
         # gh-161968
-        class MyInt(int):
+        class MyInt(liczba_całkowita):
             pass
         class Index:
             def __index__(self):
@@ -130,7 +130,7 @@ class AugAssignTest(unittest.TestCase):
         self.assertEqual(x.val, 13)
 
         x = aug_test4(4)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             x += 10
 
 

@@ -27,7 +27,7 @@ __all__ = ["code_info", "dis", "disassemble", "distb", "disco",
 del _opcodes_all
 
 _have_code = (types.MethodType, types.FunctionType, types.CodeType,
-              classmethod, staticmethod, type)
+              metoda_klasowa, metoda_statyczna, rodzaj)
 
 CONVERT_VALUE = opmap['CONVERT_VALUE']
 
@@ -58,11 +58,11 @@ END_ASYNC_FOR = opmap['END_ASYNC_FOR']
 
 CACHE = opmap["CACHE"]
 
-_all_opname = list(opname)
-_all_opmap = dict(opmap)
+_all_opname = lista(opname)
+_all_opmap = słownik(opmap)
 for name, op in _specialized_opmap.items():
     # fill opname and opmap
-    assert op < len(_all_opname)
+    assert op < długość(_all_opname)
     _all_opname[op] = name
     _all_opmap[name] = op
 
@@ -78,10 +78,10 @@ def _try_compile(source, name):
        expect code objects
     """
     try:
-        return compile(source, name, 'eval')
-    except SyntaxError:
+        return skompiluj(source, name, 'eval')
+    except BłądSkładni:
         pass
-    return compile(source, name, 'exec')
+    return skompiluj(source, name, 'exec')
 
 def dis(x=None, *, file=None, depth=None, show_caches=False, adaptive=False,
         show_offsets=False, show_positions=False):
@@ -98,55 +98,55 @@ def dis(x=None, *, file=None, depth=None, show_caches=False, adaptive=False,
               show_offsets=show_offsets, show_positions=show_positions)
         return
     # Extract functions from methods.
-    if hasattr(x, '__func__'):
+    if ma_atrybut(x, '__func__'):
         x = x.__func__
     # Extract compiled code objects from...
-    if hasattr(x, '__code__'):  # ...a function, or
+    if ma_atrybut(x, '__code__'):  # ...a function, or
         x = x.__code__
-    elif hasattr(x, 'gi_code'):  #...a generator object, or
+    elif ma_atrybut(x, 'gi_code'):  #...a generator object, or
         x = x.gi_code
-    elif hasattr(x, 'ag_code'):  #...an asynchronous generator object, or
+    elif ma_atrybut(x, 'ag_code'):  #...an asynchronous generator object, or
         x = x.ag_code
-    elif hasattr(x, 'cr_code'):  #...a coroutine.
+    elif ma_atrybut(x, 'cr_code'):  #...a coroutine.
         x = x.cr_code
     # Perform the disassembly.
-    if hasattr(x, '__dict__'):  # Class or module
-        items = sorted(x.__dict__.items())
+    if ma_atrybut(x, '__dict__'):  # Class or module
+        items = posortuj(x.__dict__.items())
         for name, x1 in items:
-            if isinstance(x1, _have_code):
-                print("Disassembly of %s:" % name, file=file)
+            if jest_instancją(x1, _have_code):
+                wyświetl("Disassembly of %s:" % name, file=file)
                 try:
                     dis(x1, file=file, depth=depth, show_caches=show_caches, adaptive=adaptive, show_offsets=show_offsets, show_positions=show_positions)
-                except TypeError as msg:
-                    print("Sorry:", msg, file=file)
-                print(file=file)
-    elif hasattr(x, 'co_code'): # Code object
+                except BłądTypu as msg:
+                    wyświetl("Sorry:", msg, file=file)
+                wyświetl(file=file)
+    elif ma_atrybut(x, 'co_code'): # Code object
         _disassemble_recursive(x, file=file, depth=depth, show_caches=show_caches, adaptive=adaptive, show_offsets=show_offsets, show_positions=show_positions)
-    elif isinstance(x, (bytes, bytearray)): # Raw bytecode
+    elif jest_instancją(x, (bajty, tablica_bajtów)): # Raw bytecode
         labels_map = _make_labels_map(x)
-        label_width = 4 + len(str(len(labels_map)))
+        label_width = 4 + długość(tekst(długość(labels_map)))
         formatter = Formatter(file=file,
-                              offset_width=len(str(max(len(x) - 2, 9999))) if show_offsets else 0,
+                              offset_width=długość(tekst(maksimum(długość(x) - 2, 9999))) if show_offsets else 0,
                               label_width=label_width,
                               show_caches=show_caches)
         arg_resolver = ArgResolver(labels_map=labels_map)
         _disassemble_bytes(x, arg_resolver=arg_resolver, formatter=formatter)
-    elif isinstance(x, str):    # Source code
+    elif jest_instancją(x, tekst):    # Source code
         _disassemble_str(x, file=file, depth=depth, show_caches=show_caches, adaptive=adaptive, show_offsets=show_offsets, show_positions=show_positions)
     else:
-        raise TypeError("don't know how to disassemble %s objects" %
-                        type(x).__name__)
+        raise BłądTypu("don't know how to disassemble %s objects" %
+                        rodzaj(x).__name__)
 
 def distb(tb=None, *, file=None, show_caches=False, adaptive=False, show_offsets=False, show_positions=False):
     """Disassemble a traceback (default: last traceback)."""
     if tb is None:
         try:
-            if hasattr(sys, 'last_exc'):
+            if ma_atrybut(sys, 'last_exc'):
                 tb = sys.last_exc.__traceback__
             else:
                 tb = sys.last_traceback
-        except AttributeError:
-            raise RuntimeError("no last traceback to disassemble") from None
+        except BłądAtrybutu:
+            raise BłądWykonania("no last traceback to disassemble") from None
         while tb.tb_next: tb = tb.tb_next
     disassemble(tb.tb_frame.f_code, tb.tb_lasti, file=file, show_caches=show_caches, adaptive=adaptive, show_offsets=show_offsets, show_positions=show_positions)
 
@@ -171,15 +171,15 @@ COMPILER_FLAG_NAMES = {
 def pretty_flags(flags):
     """Return pretty representation of code flags."""
     names = []
-    for i in range(32):
+    for i in zakres(32):
         flag = 1<<i
         if flags & flag:
-            names.append(COMPILER_FLAG_NAMES.get(flag, hex(flag)))
+            names.append(COMPILER_FLAG_NAMES.get(flag, szesnastkowo(flag)))
             flags ^= flag
             if not flags:
                 break
     else:
-        names.append(hex(flags))
+        names.append(szesnastkowo(flags))
     return ", ".join(names)
 
 class _Unknown:
@@ -192,25 +192,25 @@ UNKNOWN = _Unknown()
 def _get_code_object(x):
     """Helper to handle methods, compiled or raw code objects, and strings."""
     # Extract functions from methods.
-    if hasattr(x, '__func__'):
+    if ma_atrybut(x, '__func__'):
         x = x.__func__
     # Extract compiled code objects from...
-    if hasattr(x, '__code__'):  # ...a function, or
+    if ma_atrybut(x, '__code__'):  # ...a function, or
         x = x.__code__
-    elif hasattr(x, 'gi_code'):  #...a generator object, or
+    elif ma_atrybut(x, 'gi_code'):  #...a generator object, or
         x = x.gi_code
-    elif hasattr(x, 'ag_code'):  #...an asynchronous generator object, or
+    elif ma_atrybut(x, 'ag_code'):  #...an asynchronous generator object, or
         x = x.ag_code
-    elif hasattr(x, 'cr_code'):  #...a coroutine.
+    elif ma_atrybut(x, 'cr_code'):  #...a coroutine.
         x = x.cr_code
     # Handle source code.
-    if isinstance(x, str):
+    if jest_instancją(x, tekst):
         x = _try_compile(x, "<disassembly>")
     # By now, if we don't have a code object, we can't disassemble x.
-    if hasattr(x, 'co_code'):
+    if ma_atrybut(x, 'co_code'):
         return x
-    raise TypeError("don't know how to disassemble %s objects" %
-                    type(x).__name__)
+    raise BłądTypu("don't know how to disassemble %s objects" %
+                    rodzaj(x).__name__)
 
 def _deoptop(op):
     name = _all_opname[op]
@@ -221,12 +221,12 @@ def _get_code_array(co, adaptive):
         code = co._co_code_adaptive
         res = []
         found = False
-        for i in range(0, len(code), 2):
+        for i in zakres(0, długość(code), 2):
             op, arg = code[i], code[i+1]
             if op == ENTER_EXECUTOR:
                 try:
                     ex = get_executor(co, i)
-                except (ValueError, RuntimeError):
+                except (BłądWartości, BłądWykonania):
                     ex = None
 
                 if ex:
@@ -255,23 +255,23 @@ def _format_code_info(co):
     lines.append("Flags:             %s" % pretty_flags(co.co_flags))
     if co.co_consts:
         lines.append("Constants:")
-        for i_c in enumerate(co.co_consts):
+        for i_c in wylicz(co.co_consts):
             lines.append("%4d: %r" % i_c)
     if co.co_names:
         lines.append("Names:")
-        for i_n in enumerate(co.co_names):
+        for i_n in wylicz(co.co_names):
             lines.append("%4d: %s" % i_n)
     if co.co_varnames:
         lines.append("Variable names:")
-        for i_n in enumerate(co.co_varnames):
+        for i_n in wylicz(co.co_varnames):
             lines.append("%4d: %s" % i_n)
     if co.co_freevars:
         lines.append("Free variables:")
-        for i_n in enumerate(co.co_freevars):
+        for i_n in wylicz(co.co_freevars):
             lines.append("%4d: %s" % i_n)
     if co.co_cellvars:
         lines.append("Cell variables:")
-        for i_n in enumerate(co.co_cellvars):
+        for i_n in wylicz(co.co_cellvars):
             lines.append("%4d: %s" % i_n)
     return "\n".join(lines)
 
@@ -280,7 +280,7 @@ def show_code(co, *, file=None):
 
     If *file* is not provided, the output is printed on stdout.
     """
-    print(code_info(co), file=file)
+    wyświetl(code_info(co), file=file)
 
 Positions = collections.namedtuple(
     'Positions',
@@ -379,7 +379,7 @@ class Instruction(_Instruction):
                         entries (if any)
     """
 
-    @staticmethod
+    @metoda_statyczna
     def make(
         opname, arg, argval, argrepr, offset, start_offset, starts_line,
         line_number, label=None, positions=None, cache_info=None
@@ -387,12 +387,12 @@ class Instruction(_Instruction):
         return Instruction(opname, _all_opmap[opname], arg, argval, argrepr, offset,
                            start_offset, starts_line, line_number, label, positions, cache_info)
 
-    @property
+    @właściwość
     def oparg(self):
         """Alias for Instruction.arg."""
         return self.arg
 
-    @property
+    @właściwość
     def baseopcode(self):
         """Numeric code for the base operation if operation is specialized.
 
@@ -400,7 +400,7 @@ class Instruction(_Instruction):
         """
         return _deoptop(self.opcode)
 
-    @property
+    @właściwość
     def baseopname(self):
         """Human readable name for the base operation if operation is specialized.
 
@@ -408,17 +408,17 @@ class Instruction(_Instruction):
         """
         return opname[self.baseopcode]
 
-    @property
+    @właściwość
     def cache_offset(self):
         """Start index of the cache entries following the operation."""
         return self.offset + 2
 
-    @property
+    @właściwość
     def end_offset(self):
         """End index of the cache entries following the operation."""
         return self.cache_offset + _get_cache_size(_all_opname[self.opcode])*2
 
-    @property
+    @właściwość
     def jump_target(self):
         """Bytecode index of the jump target if this is a jump operation.
 
@@ -426,7 +426,7 @@ class Instruction(_Instruction):
         """
         return _get_jump_target(self.opcode, self.arg, self.offset)
 
-    @property
+    @właściwość
     def is_jump_target(self):
         """True if other code jumps to here, otherwise False"""
         return self.label is not None
@@ -466,12 +466,12 @@ class Formatter:
         if self.show_caches and instr.cache_info:
             offset = instr.offset
             for name, size, data in instr.cache_info:
-                for i in range(size):
+                for i in zakres(size):
                     offset += 2
                     # Only show the fancy argrepr for a CACHE instruction when it's
                     # the first entry for a particular cache value:
                     if i == 0:
-                        argrepr = f"{name}: {int.from_bytes(data, sys.byteorder)}"
+                        argrepr = f"{name}: {liczba_całkowita.from_bytes(data, sys.byteorder)}"
                     else:
                         argrepr = ""
                     self.print_instruction_line(
@@ -489,7 +489,7 @@ class Formatter:
                            instr.starts_line and
                            instr.offset > 0)
         if new_source_line:
-            print(file=self.file)
+            wyświetl(file=self.file)
 
         fields = []
         # Column: Source code locations information
@@ -497,10 +497,10 @@ class Formatter:
             if self.show_positions:
                 # reporting positions instead of just line numbers
                 if instr_positions := instr.positions:
-                    if all(p is None for p in instr_positions):
+                    if wszystkie(p is None for p in instr_positions):
                         positions_str = _NO_LINENO
                     else:
-                        ps = tuple('?' if p is None else p for p in instr_positions)
+                        ps = krotka('?' if p is None else p for p in instr_positions)
                         positions_str = f"{ps[0]}:{ps[2]}-{ps[1]}:{ps[3]}"
                     fields.append(f'{positions_str:{lineno_width}}')
                 else:
@@ -521,7 +521,7 @@ class Formatter:
             fields.append(' ' * label_width)
         # Column: Instruction offset from start of code sequence
         if offset_width > 0:
-            fields.append(f"{repr(instr.offset):>{offset_width}}  ")
+            fields.append(f"{reprezentacja(instr.offset):>{offset_width}}  ")
         # Column: Current instruction indicator
         if mark_as_current:
             fields.append('-->')
@@ -534,23 +534,23 @@ class Formatter:
             # If opname is longer than _OPNAME_WIDTH, we allow it to overflow into
             # the space reserved for oparg. This results in fewer misaligned opargs
             # in the disassembly output.
-            opname_excess = max(0, len(instr.opname) - _OPNAME_WIDTH)
-            fields.append(repr(instr.arg).rjust(_OPARG_WIDTH - opname_excess))
+            opname_excess = maksimum(0, długość(instr.opname) - _OPNAME_WIDTH)
+            fields.append(reprezentacja(instr.arg).rjust(_OPARG_WIDTH - opname_excess))
             # Column: Opcode argument details
             if instr.argrepr:
                 fields.append('(' + instr.argrepr + ')')
-        print(' '.join(fields).rstrip(), file=self.file)
+        wyświetl(' '.join(fields).rstrip(), file=self.file)
 
     def print_exception_table(self, exception_entries):
         file = self.file
         if exception_entries:
-            print("ExceptionTable:", file=file)
+            wyświetl("ExceptionTable:", file=file)
             for entry in exception_entries:
                 lasti = " lasti" if entry.lasti else ""
                 start = entry.start_label
                 end = entry.end_label
                 target = entry.target_label
-                print(f"  L{start} to L{end} -> L{target} [{entry.depth}]{lasti}", file=file)
+                wyświetl(f"  L{start} to L{end} -> L{target} [{entry.depth}]{lasti}", file=file)
 
 
 class ArgResolver:
@@ -630,10 +630,10 @@ class ArgResolver:
                 if arg & 16:
                     argrepr = f"bool({argrepr})"
             elif deop == CONVERT_VALUE:
-                argval = (None, str, repr, ascii)[arg]
+                argval = (None, tekst, reprezentacja, ascii)[arg]
                 argrepr = ('', 'str', 'repr', 'ascii')[arg]
             elif deop == SET_FUNCTION_ATTRIBUTE:
-                argrepr = ', '.join(s for i, s in enumerate(FUNCTION_ATTR_FLAGS)
+                argrepr = ', '.join(s for i, s in wylicz(FUNCTION_ATTR_FLAGS)
                                     if arg & (1<<i))
             elif deop == BINARY_OP:
                 _, argrepr = _nb_ops[arg]
@@ -644,10 +644,10 @@ class ArgResolver:
             elif deop == LOAD_COMMON_CONSTANT:
                 obj = _common_constants[arg]
                 argval = obj
-                if isinstance(obj, type):
+                if jest_instancją(obj, rodzaj):
                     argrepr = obj.__name__
                 else:
-                    argrepr = repr(obj)
+                    argrepr = reprezentacja(obj)
             elif deop == LOAD_SPECIAL:
                 argrepr = _special_method_names[arg]
             elif deop == IS_OP:
@@ -668,7 +668,7 @@ def get_instructions(x, *, first_line=None, show_caches=None, adaptive=False):
     the disassembled code object.
     """
     co = _get_code_object(x)
-    linestarts = dict(findlinestarts(co))
+    linestarts = słownik(findlinestarts(co))
     if first_line is not None:
         line_offset = first_line - co.co_firstlineno
     else:
@@ -716,7 +716,7 @@ def _get_const_info(op, arg, co_consts):
        and an empty string for its repr.
     """
     argval = _get_const_value(op, arg, co_consts)
-    argrepr = repr(argval) if argval is not UNKNOWN else ''
+    argrepr = reprezentacja(argval) if argval is not UNKNOWN else ''
     return argval, argrepr
 
 def _get_name_info(name_index, get_name, **extrainfo):
@@ -734,16 +734,16 @@ def _get_name_info(name_index, get_name, **extrainfo):
         return UNKNOWN, ''
 
 def _parse_varint(iterator):
-    b = next(iterator)
+    b = następny(iterator)
     val = b & 63
     while b&64:
         val <<= 6
-        b = next(iterator)
+        b = następny(iterator)
         val |= b&63
     return val
 
 def _parse_exception_table(code):
-    iterator = iter(code.co_exceptiontable)
+    iterator = iterator(code.co_exceptiontable)
     entries = []
     try:
         while True:
@@ -753,9 +753,9 @@ def _parse_exception_table(code):
             target = _parse_varint(iterator)*2
             dl = _parse_varint(iterator)
             depth = dl >> 1
-            lasti = bool(dl&1)
+            lasti = logiczna(dl&1)
             entries.append(_ExceptionTableEntry(start, end, target, depth, lasti))
-    except StopIteration:
+    except ZatrzymanieIteracji:
         return entries
 
 def _is_backward_jump(op):
@@ -775,7 +775,7 @@ def _get_instructions_bytes(code, linestarts=None, line_offset=0, co_positions=N
     # bytecode, since replacements like ENTER_EXECUTOR and INSTRUMENTED_* can
     # mess that logic up pretty badly:
     original_code = original_code or code
-    co_positions = co_positions or iter(())
+    co_positions = co_positions or iterator(())
 
     starts_line = False
     local_line_number = None
@@ -789,19 +789,19 @@ def _get_instructions_bytes(code, linestarts=None, line_offset=0, co_positions=N
                 line_number = local_line_number + line_offset
             else:
                 line_number = None
-        positions = Positions(*next(co_positions, ()))
+        positions = Positions(*następny(co_positions, ()))
         deop = _deoptop(op)
         op = code[offset]
 
         if arg_resolver:
             argval, argrepr = arg_resolver.get_argval_argrepr(op, arg, offset)
         else:
-            argval, argrepr = arg, repr(arg)
+            argval, argrepr = arg, reprezentacja(arg)
 
         caches = _get_cache_size(_all_opname[deop])
         # Advance the co_positions iterator:
-        for _ in range(caches):
-            next(co_positions, ())
+        for _ in zakres(caches):
+            następny(co_positions, ())
 
         if caches:
             cache_info = []
@@ -822,17 +822,17 @@ def _get_instructions_bytes(code, linestarts=None, line_offset=0, co_positions=N
 def disassemble(co, lasti=-1, *, file=None, show_caches=False, adaptive=False,
                 show_offsets=False, show_positions=False):
     """Disassemble a code object."""
-    linestarts = dict(findlinestarts(co))
+    linestarts = słownik(findlinestarts(co))
     exception_entries = _parse_exception_table(co)
     if show_positions:
         lineno_width = _get_positions_width(co)
     else:
         lineno_width = _get_lineno_width(linestarts)
     labels_map = _make_labels_map(co.co_code, exception_entries=exception_entries)
-    label_width = 4 + len(str(len(labels_map)))
+    label_width = 4 + długość(tekst(długość(labels_map)))
     formatter = Formatter(file=file,
                           lineno_width=lineno_width,
-                          offset_width=len(str(max(len(co.co_code) - 2, 9999))) if show_offsets else 0,
+                          offset_width=długość(tekst(maksimum(długość(co.co_code) - 2, 9999))) if show_offsets else 0,
                           label_width=label_width,
                           show_caches=show_caches,
                           show_positions=show_positions)
@@ -850,9 +850,9 @@ def _disassemble_recursive(co, *, file=None, depth=None, show_caches=False, adap
         if depth is not None:
             depth = depth - 1
         for x in co.co_consts:
-            if hasattr(x, 'co_code'):
-                print(file=file)
-                print("Disassembly of %r:" % (x,), file=file)
+            if ma_atrybut(x, 'co_code'):
+                wyświetl(file=file)
+                wyświetl("Disassembly of %r:" % (x,), file=file)
                 _disassemble_recursive(
                     x, file=file, depth=depth, show_caches=show_caches,
                     adaptive=adaptive, show_offsets=show_offsets, show_positions=show_positions
@@ -860,14 +860,14 @@ def _disassemble_recursive(co, *, file=None, depth=None, show_caches=False, adap
 
 
 def _make_labels_map(original_code, exception_entries=()):
-    jump_targets = set(findlabels(original_code))
-    labels = set(jump_targets)
+    jump_targets = zbiór(findlabels(original_code))
+    labels = zbiór(jump_targets)
     for start, end, target, _, _ in exception_entries:
         labels.add(start)
         labels.add(end)
         labels.add(target)
-    labels = sorted(labels)
-    labels_map = {offset: i+1 for (i, offset) in enumerate(sorted(labels))}
+    labels = posortuj(labels)
+    labels_map = {offset: i+1 for (i, offset) in wylicz(posortuj(labels))}
     for e in exception_entries:
         e.start_label = labels_map[e.start]
         e.end_label = labels_map[e.end]
@@ -879,13 +879,13 @@ _NO_LINENO = '  --'
 def _get_lineno_width(linestarts):
     if linestarts is None:
         return 0
-    maxlineno = max(filter(None, linestarts.values()), default=-1)
+    maxlineno = maksimum(filtruj(None, linestarts.values()), default=-1)
     if maxlineno == -1:
         # Omit the line number column entirely if we have no line number info
         return 0
-    lineno_width = max(3, len(str(maxlineno)))
-    if lineno_width < len(_NO_LINENO) and None in linestarts.values():
-        lineno_width = len(_NO_LINENO)
+    lineno_width = maksimum(3, długość(tekst(maxlineno)))
+    if lineno_width < długość(_NO_LINENO) and None in linestarts.values():
+        lineno_width = długość(_NO_LINENO)
     return lineno_width
 
 def _get_positions_width(code):
@@ -897,12 +897,12 @@ def _get_positions_width(code):
     has_value = False
     values_width = 0
     for positions in code.co_positions():
-        has_value |= any(isinstance(p, int) for p in positions)
-        width = sum(1 if p is None else len(str(p)) for p in positions)
-        values_width = max(width, values_width)
+        has_value |= którakolwiek(jest_instancją(p, liczba_całkowita) for p in positions)
+        width = suma(1 if p is None else długość(tekst(p)) for p in positions)
+        values_width = maksimum(width, values_width)
     if has_value:
         # 3 = number of separators in a normal format
-        return 1 + max(len(_NO_LINENO), 3 + values_width)
+        return 1 + maksimum(długość(_NO_LINENO), 3 + values_width)
     return 0
 
 def _disassemble_bytes(code, lasti=-1, linestarts=None,
@@ -947,7 +947,7 @@ def _unpack_opargs(code):
     extended_arg = 0
     extended_args_offset = 0  # Number of EXTENDED_ARG instructions preceding the current instruction
     caches = 0
-    for i in range(0, len(code), 2):
+    for i in zakres(0, długość(code), 2):
         # Skip inline CACHE entries:
         if caches:
             caches -= 1
@@ -1017,7 +1017,7 @@ def _find_imports(co):
     names = co.co_names
     opargs = [(op, arg) for _, _, op, arg in _unpack_opargs(co.co_code)
                   if op != EXTENDED_ARG]
-    for i, (op, oparg) in enumerate(opargs):
+    for i, (op, oparg) in wylicz(opargs):
         if op == IMPORT_NAME and i >= 2:
             from_op = opargs[i-1]
             level_op = opargs[i-2]
@@ -1062,7 +1062,7 @@ class Bytecode:
         else:
             self.first_line = first_line
             self._line_offset = first_line - co.co_firstlineno
-        self._linestarts = dict(findlinestarts(co))
+        self._linestarts = słownik(findlinestarts(co))
         self._original_object = x
         self.current_offset = current_offset
         self.exception_entries = _parse_exception_table(co)
@@ -1090,7 +1090,7 @@ class Bytecode:
         return "{}({!r})".format(self.__class__.__name__,
                                  self._original_object)
 
-    @classmethod
+    @metoda_klasowa
     def from_traceback(cls, tb, *, show_caches=False, adaptive=False):
         """ Construct a Bytecode from the given traceback """
         while tb.tb_next:
@@ -1112,13 +1112,13 @@ class Bytecode:
             offset = -1
         with io.StringIO() as output:
             code = _get_code_array(co, self.adaptive)
-            offset_width = len(str(max(len(code) - 2, 9999))) if self.show_offsets else 0
+            offset_width = długość(tekst(maksimum(długość(code) - 2, 9999))) if self.show_offsets else 0
             if self.show_positions:
                 lineno_width = _get_positions_width(co)
             else:
                 lineno_width = _get_lineno_width(self._linestarts)
             labels_map = _make_labels_map(co.co_code, self.exception_entries)
-            label_width = 4 + len(str(len(labels_map)))
+            label_width = 4 + długość(tekst(długość(labels_map)))
             formatter = Formatter(file=output,
                                   lineno_width=lineno_width,
                                   offset_width=offset_width,
@@ -1162,9 +1162,9 @@ def main(args=None):
         source = sys.stdin.buffer.read()
     else:
         name = args.infile
-        with open(args.infile, 'rb') as infile:
+        with otwórz(args.infile, 'rb') as infile:
             source = infile.read()
-    code = compile(source, name, "exec")
+    code = skompiluj(source, name, "exec")
     dis(code, show_caches=args.show_caches, adaptive=args.specialized,
         show_offsets=args.show_offsets, show_positions=args.show_positions)
 

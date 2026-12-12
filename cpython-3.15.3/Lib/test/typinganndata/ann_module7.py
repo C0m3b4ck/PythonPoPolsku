@@ -4,7 +4,7 @@ from __future__ import annotations
 
 DEFAULT_BUFFER_SIZE = 8192
 
-class BufferedReader(object):
+class BufferedReader(obiekt):
     """BufferedReader(raw, buffer_size=DEFAULT_BUFFER_SIZE)\n--\n\n
     Create a new buffered reader using the given readable raw IO object.
     """

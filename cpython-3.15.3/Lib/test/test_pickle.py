@@ -33,7 +33,7 @@ from test.pickletester import BigmemPickleTests
 try:
     import _pickle
     has_c_implementation = True
-except ImportError:
+except BłądImportu:
     has_c_implementation = False
 
 
@@ -44,10 +44,10 @@ class LazyImportTest(unittest.TestCase):
 
 
 class PyPickleTests(AbstractPickleModuleTests, unittest.TestCase):
-    dump = staticmethod(pickle._dump)
-    dumps = staticmethod(pickle._dumps)
-    load = staticmethod(pickle._load)
-    loads = staticmethod(pickle._loads)
+    dump = metoda_statyczna(pickle._dump)
+    dumps = metoda_statyczna(pickle._dumps)
+    load = metoda_statyczna(pickle._load)
+    loads = metoda_statyczna(pickle._loads)
     Pickler = pickle._Pickler
     Unpickler = pickle._Unpickler
 
@@ -55,11 +55,11 @@ class PyPickleTests(AbstractPickleModuleTests, unittest.TestCase):
 class PyUnpicklerTests(AbstractUnpickleTests, unittest.TestCase):
 
     unpickler = pickle._Unpickler
-    bad_stack_errors = (IndexError,)
-    truncated_errors = (pickle.UnpicklingError, EOFError,
-                        AttributeError, ValueError,
-                        struct.error, IndexError, ImportError)
-    truncated_data_error = (EOFError, '')
+    bad_stack_errors = (BłądIndeksu,)
+    truncated_errors = (pickle.UnpicklingError, BłądKońcaPliku,
+                        BłądAtrybutu, BłądWartości,
+                        struct.error, BłądIndeksu, BłądImportu)
+    truncated_data_error = (BłądKońcaPliku, '')
     size_overflow_error = (pickle.UnpicklingError, 'exceeds')
 
     def loads(self, buf, **kwds):
@@ -77,7 +77,7 @@ class PyPicklingErrorTests(AbstractPicklingErrorTests, unittest.TestCase):
         p = self.pickler(f, proto, **kwargs)
         p.dump(arg)
         f.seek(0)
-        return bytes(f.read())
+        return bajty(f.read())
 
 
 class PyPicklerTests(AbstractPickleTests, unittest.TestCase):
@@ -90,7 +90,7 @@ class PyPicklerTests(AbstractPickleTests, unittest.TestCase):
         p = self.pickler(f, proto, **kwargs)
         p.dump(arg)
         f.seek(0)
-        return bytes(f.read())
+        return bajty(f.read())
 
     def loads(self, buf, **kwds):
         f = io.BytesIO(buf)
@@ -101,12 +101,12 @@ class PyPicklerTests(AbstractPickleTests, unittest.TestCase):
 class InMemoryPickleTests(AbstractPickleTests, AbstractUnpickleTests,
                           BigmemPickleTests, unittest.TestCase):
 
-    bad_stack_errors = (pickle.UnpicklingError, IndexError)
-    truncated_errors = (pickle.UnpicklingError, EOFError,
-                        AttributeError, ValueError,
-                        struct.error, IndexError, ImportError)
-    truncated_data_error = ((pickle.UnpicklingError, EOFError), '')
-    size_overflow_error = ((OverflowError, pickle.UnpicklingError), 'exceeds')
+    bad_stack_errors = (pickle.UnpicklingError, BłądIndeksu)
+    truncated_errors = (pickle.UnpicklingError, BłądKońcaPliku,
+                        BłądAtrybutu, BłądWartości,
+                        struct.error, BłądIndeksu, BłądImportu)
+    truncated_data_error = ((pickle.UnpicklingError, BłądKońcaPliku), '')
+    size_overflow_error = ((BłądPrzepełnienia, pickle.UnpicklingError), 'exceeds')
 
     def dumps(self, arg, protocol=None, **kwargs):
         return pickle.dumps(arg, protocol, **kwargs)
@@ -119,7 +119,7 @@ class InMemoryPickleTests(AbstractPickleTests, AbstractUnpickleTests,
     test_custom_find_class = None
 
 
-class PersistentPicklerUnpicklerMixin(object):
+class PersistentPicklerUnpicklerMixin(obiekt):
 
     def dumps(self, arg, proto=None):
         class PersPickler(self.pickler):
@@ -156,7 +156,7 @@ class PyIdPersPicklerTests(AbstractIdentityPersistentPicklerTests,
     @support.cpython_only
     def test_pickler_reference_cycle(self):
         def check(Pickler):
-            for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+            for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
                 f = io.BytesIO()
                 pickler = Pickler(f, proto)
                 pickler.dump('abc')
@@ -173,13 +173,13 @@ class PyIdPersPicklerTests(AbstractIdentityPersistentPicklerTests,
         check(PersPickler)
 
         class PersPickler(self.pickler):
-            @classmethod
+            @metoda_klasowa
             def persistent_id(cls, obj):
                 return obj
         check(PersPickler)
 
         class PersPickler(self.pickler):
-            @staticmethod
+            @metoda_statyczna
             def persistent_id(obj):
                 return obj
         check(PersPickler)
@@ -191,7 +191,7 @@ class PyIdPersPicklerTests(AbstractIdentityPersistentPicklerTests,
         class Pickler(self.pickler):
             def __init__(self, *args, **kwargs):
                 self.dispatch_table = table
-                super().__init__(*args, **kwargs)
+                nadklasa().__init__(*args, **kwargs)
 
         class DispatchTable:
             pass
@@ -209,7 +209,7 @@ class PyIdPersPicklerTests(AbstractIdentityPersistentPicklerTests,
     @support.cpython_only
     def test_unpickler_reference_cycle(self):
         def check(Unpickler):
-            for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+            for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
                 unpickler = Unpickler(io.BytesIO(self.dumps('abc', proto)))
                 self.assertEqual(unpickler.load(), 'abc')
             unpickler = Unpickler(io.BytesIO())
@@ -224,13 +224,13 @@ class PyIdPersPicklerTests(AbstractIdentityPersistentPicklerTests,
         check(PersUnpickler)
 
         class PersUnpickler(self.unpickler):
-            @classmethod
+            @metoda_klasowa
             def persistent_load(cls, pid):
                 return pid
         check(PersUnpickler)
 
         class PersUnpickler(self.unpickler):
-            @staticmethod
+            @metoda_statyczna
             def persistent_load(pid):
                 return pid
         check(PersUnpickler)
@@ -239,10 +239,10 @@ class PyIdPersPicklerTests(AbstractIdentityPersistentPicklerTests,
         class PersPickler(self.pickler):
             def persistent_id(subself, obj):
                 called.append(obj)
-                self.assertIsNone(super().persistent_id(obj))
+                self.assertIsNone(nadklasa().persistent_id(obj))
                 return obj
 
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             f = io.BytesIO()
             pickler = PersPickler(f, proto)
             called = []
@@ -255,10 +255,10 @@ class PyIdPersPicklerTests(AbstractIdentityPersistentPicklerTests,
             def persistent_load(subself, pid):
                 called.append(pid)
                 with self.assertRaises(self.persistent_load_error):
-                    super().persistent_load(pid)
+                    nadklasa().persistent_load(pid)
                 return pid
 
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             unpickler = PersUnpickler(io.BytesIO(self.dumps('abc', proto)))
             called = []
             self.assertEqual(unpickler.load(), 'abc')
@@ -269,7 +269,7 @@ class PyIdPersPicklerTests(AbstractIdentityPersistentPicklerTests,
             called.append(obj)
             return obj
 
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             f = io.BytesIO()
             pickler = self.pickler(f, proto)
             called = []
@@ -287,7 +287,7 @@ class PyIdPersPicklerTests(AbstractIdentityPersistentPicklerTests,
             called.append(pid)
             return pid
 
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             unpickler = self.unpickler(io.BytesIO(self.dumps('abc', proto)))
             called = []
             old_persistent_load = unpickler.persistent_load
@@ -301,13 +301,13 @@ class PyIdPersPicklerTests(AbstractIdentityPersistentPicklerTests,
     def test_pickler_super_instance_attribute(self):
         class PersPickler(self.pickler):
             def persistent_id(subself, obj):
-                raise AssertionError('should never be called')
+                raise BłądWarunku('should never be called')
             def _persistent_id(subself, obj):
                 called.append(obj)
-                self.assertIsNone(super().persistent_id(obj))
+                self.assertIsNone(nadklasa().persistent_id(obj))
                 return obj
 
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             f = io.BytesIO()
             pickler = PersPickler(f, proto)
             called = []
@@ -323,14 +323,14 @@ class PyIdPersPicklerTests(AbstractIdentityPersistentPicklerTests,
     def test_unpickler_super_instance_attribute(self):
         class PersUnpickler(self.unpickler):
             def persistent_load(subself, pid):
-                raise AssertionError('should never be called')
+                raise BłądWarunku('should never be called')
             def _persistent_load(subself, pid):
                 called.append(pid)
                 with self.assertRaises(self.persistent_load_error):
-                    super().persistent_load(pid)
+                    nadklasa().persistent_load(pid)
                 return pid
 
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             unpickler = PersUnpickler(io.BytesIO(self.dumps('abc', proto)))
             called = []
             old_persistent_load = unpickler.persistent_load
@@ -380,7 +380,7 @@ if has_c_implementation:
         bad_stack_errors = (pickle.UnpicklingError,)
         truncated_errors = (pickle.UnpicklingError,)
         truncated_data_error = (pickle.UnpicklingError, 'truncated')
-        size_overflow_error = (OverflowError, 'exceeds')
+        size_overflow_error = (BłądPrzepełnienia, 'exceeds')
 
     class CPicklingErrorTests(PyPicklingErrorTests):
         pickler = _pickle.Pickler
@@ -394,38 +394,38 @@ if has_c_implementation:
             for name in 'bin', 'fast':
                 with self.subTest(name=name):
                     for value in 0, 1, True:
-                        setattr(pickler, name, value)
-                        self.assertEqual(getattr(pickler, name), int(value))
-                    with self.assertRaises(TypeError):
-                        setattr(pickler, name, 'x')
-                    with self.assertRaises(OverflowError):
-                        setattr(pickler, name, sys.maxsize + 1)
-                    with self.assertRaises(OverflowError):
-                        setattr(pickler, name, -sys.maxsize - 2)
-                    with self.assertRaises(OverflowError):
-                        setattr(pickler, name, 2**1000)
-                    with self.assertRaises(OverflowError):
-                        setattr(pickler, name, -2**1000)
+                        ustaw_atrybut(pickler, name, value)
+                        self.assertEqual(pobierz_atrybut(pickler, name), liczba_całkowita(value))
+                    with self.assertRaises(BłądTypu):
+                        ustaw_atrybut(pickler, name, 'x')
+                    with self.assertRaises(BłądPrzepełnienia):
+                        ustaw_atrybut(pickler, name, sys.maxsize + 1)
+                    with self.assertRaises(BłądPrzepełnienia):
+                        ustaw_atrybut(pickler, name, -sys.maxsize - 2)
+                    with self.assertRaises(BłądPrzepełnienia):
+                        ustaw_atrybut(pickler, name, 2**1000)
+                    with self.assertRaises(BłądPrzepełnienia):
+                        ustaw_atrybut(pickler, name, -2**1000)
                     with self.assertRaisesRegex(
-                            TypeError, "can't delete numeric/char attribute"):
-                        delattr(pickler, name)
+                            BłądTypu, "can't delete numeric/char attribute"):
+                        usuń_atrybut(pickler, name)
                     # a failed assignment does not change the value
-                    self.assertEqual(getattr(pickler, name), 1)
+                    self.assertEqual(pobierz_atrybut(pickler, name), 1)
 
-            self.assertRaises(AttributeError, getattr, pickler,
+            self.assertRaises(BłądAtrybutu, pobierz_atrybut, pickler,
                               'dispatch_table')
             table = {}
             pickler.dispatch_table = table
             self.assertIs(pickler.dispatch_table, table)
             del pickler.dispatch_table
-            self.assertRaises(AttributeError, getattr, pickler,
+            self.assertRaises(BłądAtrybutu, pobierz_atrybut, pickler,
                               'dispatch_table')
 
             pickler.memo = {}
             self.assertEqual(pickler.memo.copy(), {})
-            with self.assertRaisesRegex(TypeError, 'must be a PicklerMemoProxy'):
+            with self.assertRaisesRegex(BłądTypu, 'must be a PicklerMemoProxy'):
                 pickler.memo = None
-            with self.assertRaisesRegex(TypeError,
+            with self.assertRaisesRegex(BłądTypu,
                                         'attribute deletion is not supported'):
                 del pickler.memo
 
@@ -433,10 +433,10 @@ if has_c_implementation:
             unpickler = _pickle.Unpickler(io.BytesIO(b'.'))
             unpickler.memo = {}
             self.assertEqual(unpickler.memo.copy(), {})
-            with self.assertRaisesRegex(TypeError,
+            with self.assertRaisesRegex(BłądTypu,
                                         'must be an UnpicklerMemoProxy'):
                 unpickler.memo = None
-            with self.assertRaisesRegex(TypeError,
+            with self.assertRaisesRegex(BłądTypu,
                                         'attribute deletion is not supported'):
                 del unpickler.memo
 
@@ -463,10 +463,10 @@ if has_c_implementation:
 
         def test_issue18339(self):
             unpickler = self.unpickler_class(io.BytesIO())
-            with self.assertRaises(TypeError):
-                unpickler.memo = object
+            with self.assertRaises(BłądTypu):
+                unpickler.memo = obiekt
             # used to cause a segfault
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 unpickler.memo = {-1: None}
             unpickler.memo = {1: None}
 
@@ -475,8 +475,8 @@ if has_c_implementation:
             pickler = self.pickler_class(f)
             class X:
                 def __reduce__(slf):
-                    self.assertRaises(RuntimeError, pickler.dump, 42)
-                    return list, ()
+                    self.assertRaises(BłądWykonania, pickler.dump, 42)
+                    return lista, ()
             pickler.dump(X())  # should not crash
             self.assertEqual(pickle.loads(f.getvalue()), [])
 
@@ -485,15 +485,15 @@ if has_c_implementation:
             pickler = self.pickler_class(f)
             class X:
                 def __reduce__(slf):
-                    self.assertRaises(RuntimeError, pickler.__init__, f)
-                    return list, ()
+                    self.assertRaises(BłądWykonania, pickler.__init__, f)
+                    return lista, ()
             pickler.dump([X()])  # should not fail
             self.assertEqual(pickle.loads(f.getvalue()), [[]])
 
         def test_concurrent_unpickler_load(self):
             global reducer
             def reducer():
-                self.assertRaises(RuntimeError, unpickler.load)
+                self.assertRaises(BłądWykonania, unpickler.load)
                 return 42
             f = io.BytesIO(b'(c%b\nreducer\n(tRl.' % (__name__.encode(),))
             unpickler = self.unpickler_class(f)
@@ -503,7 +503,7 @@ if has_c_implementation:
         def test_concurrent_unpickler_load_and_init(self):
             global reducer
             def reducer():
-                self.assertRaises(RuntimeError, unpickler.__init__, f)
+                self.assertRaises(BłądWykonania, unpickler.__init__, f)
                 return 42
             f = io.BytesIO(b'(c%b\nreducer\n(tRl.' % (__name__.encode(),))
             unpickler = self.unpickler_class(f)
@@ -534,8 +534,8 @@ if has_c_implementation:
             self._types = (
                 _pickle.Pickler,
                 _pickle.Unpickler,
-                type(pickler.memo),
-                type(unpickler.memo),
+                rodzaj(pickler.memo),
+                rodzaj(unpickler.memo),
 
                 # We cannot test the _pickle.Pdata;
                 # there's no way to get to it.
@@ -550,7 +550,7 @@ if has_c_implementation:
         def test_immutable(self):
             for tp in self._types:
                 with self.subTest(tp=tp):
-                    with self.assertRaisesRegex(TypeError, "immutable"):
+                    with self.assertRaisesRegex(BłądTypu, "immutable"):
                         tp.foo = "bar"
 
     @support.cpython_only
@@ -560,15 +560,15 @@ if has_c_implementation:
         def test_pickler(self):
             basesize = support.calcobjsize('7P2n3i2n4i2P')
             p = _pickle.Pickler(io.BytesIO())
-            self.assertEqual(object.__sizeof__(p), basesize)
+            self.assertEqual(obiekt.__sizeof__(p), basesize)
             MT_size = struct.calcsize('3nP0n')
             ME_size = struct.calcsize('Pn0P')
             check = self.check_sizeof
             check(p, basesize +
                 MT_size + 8 * ME_size +  # Minimal memo table size.
                 sys.getsizeof(b'x'*4096))  # Minimal write buffer size.
-            for i in range(6):
-                p.dump(chr(i))
+            for i in zakres(6):
+                p.dump(znak(i))
             check(p, basesize +
                 MT_size + 32 * ME_size +  # Size of memo table required to
                                           # save references to 6 objects.
@@ -584,12 +584,12 @@ if has_c_implementation:
                 for errors in 'strict', 'replace':
                     u = unpickler(io.BytesIO(),
                                   encoding=encoding, errors=errors)
-                    self.assertEqual(object.__sizeof__(u), basesize)
+                    self.assertEqual(obiekt.__sizeof__(u), basesize)
                     check(u, basesize +
                              32 * P +  # Minimal memo table size.
-                             len(encoding) + 1 + len(errors) + 1)
+                             długość(encoding) + 1 + długość(errors) + 1)
 
-            stdsize = basesize + len('ASCII') + 1 + len('strict') + 1
+            stdsize = basesize + długość('ASCII') + 1 + długość('strict') + 1
             def check_unpickler(data, memo_size, marks_size):
                 dump = pickle.dumps(data)
                 u = unpickler(io.BytesIO(dump),
@@ -601,10 +601,10 @@ if has_c_implementation:
             # 20 is minimal non-empty mark stack size.
             check_unpickler([0] * 100, 32, 20)
             # 128 is memo table size required to save references to 100 objects.
-            check_unpickler([chr(i) for i in range(100)], 128, 20)
+            check_unpickler([znak(i) for i in zakres(100)], 128, 20)
             def recurse(deep):
                 data = 0
-                for i in range(deep):
+                for i in zakres(deep):
                     data = [data, data]
                 return data
             check_unpickler(recurse(0), 32, 0)
@@ -652,44 +652,44 @@ def reverse_mapping(module, name):
 def getmodule(module):
     try:
         return sys.modules[module]
-    except KeyError:
+    except BłądKlucza:
         try:
             with warnings.catch_warnings():
                 action = 'always' if support.verbose else 'ignore'
-                warnings.simplefilter(action, DeprecationWarning)
+                warnings.simplefilter(action, OstrzeżeniePrzestarzenia)
                 __import__(module)
-        except AttributeError as exc:
+        except BłądAtrybutu as exc:
             if support.verbose:
-                print("Can't import module %r: %s" % (module, exc))
-            raise ImportError
-        except ImportError as exc:
+                wyświetl("Can't import module %r: %s" % (module, exc))
+            raise BłądImportu
+        except BłądImportu as exc:
             if support.verbose:
-                print(exc)
+                wyświetl(exc)
             raise
         return sys.modules[module]
 
 def getattribute(module, name):
     obj = getmodule(module)
     for n in name.split('.'):
-        obj = getattr(obj, n)
+        obj = pobierz_atrybut(obj, n)
     return obj
 
 def get_exceptions(mod):
-    for name in dir(mod):
-        attr = getattr(mod, name)
-        if isinstance(attr, type) and issubclass(attr, BaseException):
+    for name in spis_atrybutów(mod):
+        attr = pobierz_atrybut(mod, name)
+        if jest_instancją(attr, rodzaj) and jest_podklasą(attr, BłądPodstawowy):
             yield name, attr
 
 class CompatPickleTests(unittest.TestCase):
     def test_import(self):
-        modules = set(IMPORT_MAPPING.values())
-        modules |= set(REVERSE_IMPORT_MAPPING)
+        modules = zbiór(IMPORT_MAPPING.values())
+        modules |= zbiór(REVERSE_IMPORT_MAPPING)
         modules |= {module for module, name in REVERSE_NAME_MAPPING}
         modules |= {module for module, name in NAME_MAPPING.values()}
         for module in modules:
             try:
                 getmodule(module)
-            except ImportError:
+            except BłądImportu:
                 pass
 
     def test_import_mapping(self):
@@ -697,7 +697,7 @@ class CompatPickleTests(unittest.TestCase):
             with self.subTest((module3, module2)):
                 try:
                     getmodule(module3)
-                except ImportError:
+                except BłądImportu:
                     pass
                 if module3[:1] != '_':
                     self.assertIn(module2, IMPORT_MAPPING)
@@ -708,17 +708,17 @@ class CompatPickleTests(unittest.TestCase):
             with self.subTest(((module3, name3), (module2, name2))):
                 if (module2, name2) == ('exceptions', 'OSError'):
                     attr = getattribute(module3, name3)
-                    self.assertIsSubclass(attr, OSError)
+                    self.assertIsSubclass(attr, BłądSystemuOperacyjnego)
                 elif (module2, name2) == ('exceptions', 'ImportError'):
                     attr = getattribute(module3, name3)
-                    self.assertIsSubclass(attr, ImportError)
+                    self.assertIsSubclass(attr, BłądImportu)
                 else:
                     module, name = mapping(module2, name2)
                     if module3[:1] != '_':
                         self.assertEqual((module, name), (module3, name3))
                     try:
                         attr = getattribute(module3, name3)
-                    except ImportError:
+                    except BłądImportu:
                         pass
                     else:
                         self.assertEqual(getattribute(module, name), attr)
@@ -728,9 +728,9 @@ class CompatPickleTests(unittest.TestCase):
             with self.subTest((module2, module3)):
                 try:
                     getmodule(module3)
-                except ImportError as exc:
+                except BłądImportu as exc:
                     if support.verbose:
-                        print(exc)
+                        wyświetl(exc)
                 if ((module2, module3) not in ALT_IMPORT_MAPPING and
                     REVERSE_IMPORT_MAPPING.get(module3, None) != module2):
                     for (m3, n3), (m2, n2) in REVERSE_NAME_MAPPING.items():
@@ -748,7 +748,7 @@ class CompatPickleTests(unittest.TestCase):
             with self.subTest(((module2, name2), (module3, name3))):
                 try:
                     attr = getattribute(module3, name3)
-                except ImportError:
+                except BłądImportu:
                     pass
                 module, name = reverse_mapping(module3, name3)
                 if (module2, name2, module3, name3) not in ALT_NAME_MAPPING:
@@ -770,20 +770,20 @@ class CompatPickleTests(unittest.TestCase):
 
         for name, exc in get_exceptions(builtins):
             with self.subTest(name):
-                if exc in (BlockingIOError,
-                           ResourceWarning,
-                           StopAsyncIteration,
-                           PythonFinalizationError,
-                           RecursionError,
-                           EncodingWarning,
-                           BaseExceptionGroup,
-                           ExceptionGroup,
-                           _IncompleteInputError):
+                if exc in (BłądBlokującegoWejściaWyjścia,
+                           OstrzeżenieZasobów,
+                           ZatrzymanieAsynchronicznejIteracji,
+                           BłądFinalizacjiPythona,
+                           BłądRekurencji,
+                           OstrzeżenieKodowania,
+                           GrupaBłędówPodstawowych,
+                           GrupaWyjątków,
+                           BłądNiekompletnegoWejścia):
                     continue
-                if exc is not OSError and issubclass(exc, OSError):
+                if exc is not BłądSystemuOperacyjnego and jest_podklasą(exc, BłądSystemuOperacyjnego):
                     self.assertEqual(reverse_mapping('builtins', name),
                                      ('exceptions', 'OSError'))
-                elif exc is not ImportError and issubclass(exc, ImportError):
+                elif exc is not BłądImportu and jest_podklasą(exc, BłądImportu):
                     self.assertEqual(reverse_mapping('builtins', name),
                                      ('exceptions', 'ImportError'))
                     self.assertEqual(mapping('exceptions', name),
@@ -797,7 +797,7 @@ class CompatPickleTests(unittest.TestCase):
     def test_multiprocessing_exceptions(self):
         module = import_helper.import_module('multiprocessing.context')
         for name, exc in get_exceptions(module):
-            if issubclass(exc, Warning):
+            if jest_podklasą(exc, Ostrzeżenie):
                 continue
             with self.subTest(name):
                 self.assertEqual(reverse_mapping('multiprocessing.context', name),
@@ -811,7 +811,7 @@ class CommandLineTest(unittest.TestCase):
         self.filename = tempfile.mktemp()
         self.addCleanup(os_helper.unlink, self.filename)
 
-    @staticmethod
+    @metoda_statyczna
     def text_normalize(string):
         """Dedent *string* and strip it from its surrounding whitespaces.
 
@@ -821,7 +821,7 @@ class CommandLineTest(unittest.TestCase):
         return dedent(string).strip()
 
     def set_pickle_data(self, data):
-        with open(self.filename, 'wb') as f:
+        with otwórz(self.filename, 'wb') as f:
             pickle.dump(data, f)
 
     def invoke_pickle(self, *flags):
@@ -852,7 +852,7 @@ class CommandLineTest(unittest.TestCase):
     @support.force_not_colorized
     def test_unknown_flag(self):
         stderr = io.StringIO()
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(WyjścieSystemowe):
             # check that the parser help is shown
             with contextlib.redirect_stderr(stderr):
                 _ = self.invoke_pickle('--unknown')

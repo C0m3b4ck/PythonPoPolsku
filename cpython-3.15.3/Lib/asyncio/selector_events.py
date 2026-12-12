@@ -17,7 +17,7 @@ import warnings
 import weakref
 try:
     import ssl
-except ImportError:  # pragma: no cover
+except BłądImportu:  # pragma: no cover
     ssl = None
 
 from . import base_events
@@ -30,12 +30,12 @@ from . import transports
 from . import trsock
 from .log import logger
 
-_HAS_SENDMSG = hasattr(socket.socket, 'sendmsg')
+_HAS_SENDMSG = ma_atrybut(socket.socket, 'sendmsg')
 
 if _HAS_SENDMSG:
     try:
         SC_IOV_MAX = os.sysconf('SC_IOV_MAX')
-    except OSError:
+    except BłądSystemuOperacyjnego:
         # Fallback to send
         _HAS_SENDMSG = False
 
@@ -44,10 +44,10 @@ def _test_selector_event(selector, fd, event):
     # for the file descriptor 'fd'.
     try:
         key = selector.get_key(fd)
-    except KeyError:
+    except BłądKlucza:
         return False
     else:
-        return bool(key.events & event)
+        return logiczna(key.events & event)
 
 
 class BaseSelectorEventLoop(base_events.BaseEventLoop):
@@ -57,7 +57,7 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
     """
 
     def __init__(self, selector=None):
-        super().__init__()
+        nadklasa().__init__()
 
         if selector is None:
             selector = selectors.DefaultSelector()
@@ -99,11 +99,11 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
 
     def close(self):
         if self.is_running():
-            raise RuntimeError("Cannot close a running event loop")
+            raise BłądWykonania("Cannot close a running event loop")
         if self.is_closed():
             return
         self._close_self_pipe()
-        super().close()
+        nadklasa().close()
         if self._selector is not None:
             self._selector.close()
             self._selector = None
@@ -134,9 +134,9 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
                 if not data:
                     break
                 self._process_self_data(data)
-            except InterruptedError:
+            except BłądPrzerwania:
                 continue
-            except BlockingIOError:
+            except BłądBlokującegoWejściaWyjścia:
                 break
 
     def _write_to_self(self):
@@ -151,7 +151,7 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
 
         try:
             csock.send(b'\0')
-        except OSError:
+        except BłądSystemuOperacyjnego:
             if self._debug:
                 logger.debug("Fail to write a null byte into the "
                              "self-pipe socket",
@@ -174,21 +174,21 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
         # listening socket has triggered an EVENT_READ. There may be multiple
         # connections waiting for an .accept() so it is called in a loop.
         # See https://bugs.python.org/issue27906 for more details.
-        for _ in range(backlog + 1):
+        for _ in zakres(backlog + 1):
             try:
                 conn, addr = sock.accept()
                 if self._debug:
                     logger.debug("%r got a new connection from %r: %r",
                                  server, addr, conn)
                 conn.setblocking(False)
-            except ConnectionAbortedError:
+            except BłądPrzerwanegoPołączenia:
                 # Discard connections that were aborted before accept().
                 continue
-            except (BlockingIOError, InterruptedError):
+            except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
                 # Early exit because of a signal or
                 # the socket accept buffer is empty.
                 return
-            except OSError as exc:
+            except BłądSystemuOperacyjnego as exc:
                 # There's nowhere to send the error, so just log it.
                 if exc.errno in (errno.EMFILE, errno.ENFILE,
                                  errno.ENOBUFS, errno.ENOMEM):
@@ -244,7 +244,7 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
 
             try:
                 await waiter
-            except BaseException:
+            except BłądPodstawowy:
                 transport.close()
                 # gh-109534: When an exception is raised by the SSLProtocol object the
                 # exception set in this future can keep the protocol object alive and
@@ -253,9 +253,9 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
                 raise
                 # It's now up to the protocol to handle the connection.
 
-        except (SystemExit, KeyboardInterrupt):
+        except (WyjścieSystemowe, PrzerwanieKlawiatury):
             raise
-        except BaseException as exc:
+        except BłądPodstawowy as exc:
             if self._debug:
                 context = {
                     'message':
@@ -270,15 +270,15 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
 
     def _ensure_fd_no_transport(self, fd):
         fileno = fd
-        if not isinstance(fileno, int):
+        if not jest_instancją(fileno, liczba_całkowita):
             try:
-                fileno = int(fileno.fileno())
-            except (AttributeError, TypeError, ValueError):
+                fileno = liczba_całkowita(fileno.fileno())
+            except (BłądAtrybutu, BłądTypu, BłądWartości):
                 # This code matches selectors._fileobj_to_fd function.
-                raise ValueError(f"Invalid file object: {fd!r}") from None
+                raise BłądWartości(f"Invalid file object: {fd!r}") from None
         transport = self._transports.get(fileno)
         if transport and not transport.is_closing():
-            raise RuntimeError(
+            raise BłądWykonania(
                 f'File descriptor {fd!r} is used by transport '
                 f'{transport!r}')
 
@@ -381,10 +381,10 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
         """
         base_events._check_ssl_socket(sock)
         if self._debug and sock.gettimeout() != 0:
-            raise ValueError("the socket must be non-blocking")
+            raise BłądWartości("the socket must be non-blocking")
         try:
             return sock.recv(n)
-        except (BlockingIOError, InterruptedError):
+        except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
             pass
         fut = self.create_future()
         fd = sock.fileno()
@@ -405,11 +405,11 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
             return
         try:
             data = sock.recv(n)
-        except (BlockingIOError, InterruptedError):
+        except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
             return  # try again next time
-        except (SystemExit, KeyboardInterrupt):
+        except (WyjścieSystemowe, PrzerwanieKlawiatury):
             raise
-        except BaseException as exc:
+        except BłądPodstawowy as exc:
             fut.set_exception(exc)
         else:
             fut.set_result(data)
@@ -422,10 +422,10 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
         """
         base_events._check_ssl_socket(sock)
         if self._debug and sock.gettimeout() != 0:
-            raise ValueError("the socket must be non-blocking")
+            raise BłądWartości("the socket must be non-blocking")
         try:
             return sock.recv_into(buf)
-        except (BlockingIOError, InterruptedError):
+        except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
             pass
         fut = self.create_future()
         fd = sock.fileno()
@@ -443,11 +443,11 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
             return
         try:
             nbytes = sock.recv_into(buf)
-        except (BlockingIOError, InterruptedError):
+        except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
             return  # try again next time
-        except (SystemExit, KeyboardInterrupt):
+        except (WyjścieSystemowe, PrzerwanieKlawiatury):
             raise
-        except BaseException as exc:
+        except BłądPodstawowy as exc:
             fut.set_exception(exc)
         else:
             fut.set_result(nbytes)
@@ -462,10 +462,10 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
         """
         base_events._check_ssl_socket(sock)
         if self._debug and sock.gettimeout() != 0:
-            raise ValueError("the socket must be non-blocking")
+            raise BłądWartości("the socket must be non-blocking")
         try:
             return sock.recvfrom(bufsize)
-        except (BlockingIOError, InterruptedError):
+        except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
             pass
         fut = self.create_future()
         fd = sock.fileno()
@@ -483,11 +483,11 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
             return
         try:
             result = sock.recvfrom(bufsize)
-        except (BlockingIOError, InterruptedError):
+        except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
             return  # try again next time
-        except (SystemExit, KeyboardInterrupt):
+        except (WyjścieSystemowe, PrzerwanieKlawiatury):
             raise
-        except BaseException as exc:
+        except BłądPodstawowy as exc:
             fut.set_exception(exc)
         else:
             fut.set_result(result)
@@ -500,13 +500,13 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
         """
         base_events._check_ssl_socket(sock)
         if self._debug and sock.gettimeout() != 0:
-            raise ValueError("the socket must be non-blocking")
+            raise BłądWartości("the socket must be non-blocking")
         if not nbytes:
-            nbytes = len(buf)
+            nbytes = długość(buf)
 
         try:
             return sock.recvfrom_into(buf, nbytes)
-        except (BlockingIOError, InterruptedError):
+        except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
             pass
         fut = self.create_future()
         fd = sock.fileno()
@@ -525,11 +525,11 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
             return
         try:
             result = sock.recvfrom_into(buf, bufsize)
-        except (BlockingIOError, InterruptedError):
+        except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
             return  # try again next time
-        except (SystemExit, KeyboardInterrupt):
+        except (WyjścieSystemowe, PrzerwanieKlawiatury):
             raise
-        except BaseException as exc:
+        except BłądPodstawowy as exc:
             fut.set_exception(exc)
         else:
             fut.set_result(result)
@@ -546,13 +546,13 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
         """
         base_events._check_ssl_socket(sock)
         if self._debug and sock.gettimeout() != 0:
-            raise ValueError("the socket must be non-blocking")
+            raise BłądWartości("the socket must be non-blocking")
         try:
             n = sock.send(data)
-        except (BlockingIOError, InterruptedError):
+        except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
             n = 0
 
-        if n == len(data):
+        if n == długość(data):
             # all data sent
             return
 
@@ -561,7 +561,7 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
         self._ensure_fd_no_transport(fd)
         # use a trick with a list in closure to store a mutable state
         handle = self._add_writer(fd, self._sock_sendall, fut, sock,
-                                  memoryview(data), [n])
+                                  widok_pamięci(data), [n])
         fut.add_done_callback(
             functools.partial(self._sock_write_done, fd, handle=handle))
         return await fut
@@ -573,17 +573,17 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
         start = pos[0]
         try:
             n = sock.send(view[start:])
-        except (BlockingIOError, InterruptedError):
+        except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
             return
-        except (SystemExit, KeyboardInterrupt):
+        except (WyjścieSystemowe, PrzerwanieKlawiatury):
             raise
-        except BaseException as exc:
+        except BłądPodstawowy as exc:
             fut.set_exception(exc)
             return
 
         start += n
 
-        if start == len(view):
+        if start == długość(view):
             fut.set_result(None)
         else:
             pos[0] = start
@@ -596,10 +596,10 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
         """
         base_events._check_ssl_socket(sock)
         if self._debug and sock.gettimeout() != 0:
-            raise ValueError("the socket must be non-blocking")
+            raise BłądWartości("the socket must be non-blocking")
         try:
             return sock.sendto(data, address)
-        except (BlockingIOError, InterruptedError):
+        except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
             pass
 
         fut = self.create_future()
@@ -618,11 +618,11 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
             return
         try:
             n = sock.sendto(data, 0, address)
-        except (BlockingIOError, InterruptedError):
+        except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
             return
-        except (SystemExit, KeyboardInterrupt):
+        except (WyjścieSystemowe, PrzerwanieKlawiatury):
             raise
-        except BaseException as exc:
+        except BłądPodstawowy as exc:
             fut.set_exception(exc)
         else:
             fut.set_result(n)
@@ -634,7 +634,7 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
         """
         base_events._check_ssl_socket(sock)
         if self._debug and sock.gettimeout() != 0:
-            raise ValueError("the socket must be non-blocking")
+            raise BłądWartości("the socket must be non-blocking")
 
         if sock.family == socket.AF_INET or (
                 base_events._HAS_IPv6 and sock.family == socket.AF_INET6):
@@ -656,7 +656,7 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
         fd = sock.fileno()
         try:
             sock.connect(address)
-        except (BlockingIOError, InterruptedError):
+        except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
             # Issue #23618: When the C function connect() fails with EINTR, the
             # connection runs in background. We have to wait until the socket
             # becomes writable to be notified when the connection succeed or
@@ -666,9 +666,9 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
                 fd, self._sock_connect_cb, fut, sock, address)
             fut.add_done_callback(
                 functools.partial(self._sock_write_done, fd, handle=handle))
-        except (SystemExit, KeyboardInterrupt):
+        except (WyjścieSystemowe, PrzerwanieKlawiatury):
             raise
-        except BaseException as exc:
+        except BłądPodstawowy as exc:
             fut.set_exception(exc)
         else:
             fut.set_result(None)
@@ -687,13 +687,13 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
             err = sock.getsockopt(socket.SOL_SOCKET, socket.SO_ERROR)
             if err != 0:
                 # Jump to any except clause below.
-                raise OSError(err, f'Connect call failed {address}')
-        except (BlockingIOError, InterruptedError):
+                raise BłądSystemuOperacyjnego(err, f'Connect call failed {address}')
+        except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
             # socket is still registered, the callback will be retried later
             pass
-        except (SystemExit, KeyboardInterrupt):
+        except (WyjścieSystemowe, PrzerwanieKlawiatury):
             raise
-        except BaseException as exc:
+        except BłądPodstawowy as exc:
             fut.set_exception(exc)
         else:
             fut.set_result(None)
@@ -711,7 +711,7 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
         """
         base_events._check_ssl_socket(sock)
         if self._debug and sock.gettimeout() != 0:
-            raise ValueError("the socket must be non-blocking")
+            raise BłądWartości("the socket must be non-blocking")
         fut = self.create_future()
         self._sock_accept(fut, sock)
         return await fut
@@ -724,14 +724,14 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
         try:
             conn, address = sock.accept()
             conn.setblocking(False)
-        except (BlockingIOError, InterruptedError):
+        except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
             self._ensure_fd_no_transport(fd)
             handle = self._add_reader(fd, self._sock_accept, fut, sock)
             fut.add_done_callback(
                 functools.partial(self._sock_read_done, fd, handle=handle))
-        except (SystemExit, KeyboardInterrupt):
+        except (WyjścieSystemowe, PrzerwanieKlawiatury):
             raise
-        except BaseException as exc:
+        except BłądPodstawowy as exc:
             fut.set_exception(exc)
         else:
             fut.set_result((conn, address))
@@ -780,11 +780,11 @@ class _SelectorTransport(transports._FlowControlMixin,
     _sock = None
 
     def __init__(self, loop, sock, protocol, extra=None, server=None, context=None):
-        super().__init__(extra, loop)
+        nadklasa().__init__(extra, loop)
         self._extra['socket'] = trsock.TransportSocket(sock)
         try:
             self._extra['sockname'] = sock.getsockname()
-        except OSError:
+        except BłądSystemuOperacyjnego:
             self._extra['sockname'] = None
         if 'peername' not in self._extra:
             try:
@@ -880,14 +880,14 @@ class _SelectorTransport(transports._FlowControlMixin,
 
     def __del__(self, _warn=warnings.warn):
         if self._sock is not None:
-            _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+            _warn(f"unclosed transport {self!r}", OstrzeżenieZasobów, source=self)
             self._sock.close()
             if self._server is not None:
                 self._server._detach(self)
 
     def _fatal_error(self, exc, message='Fatal error on transport'):
         # Should be called from exception handler only.
-        if isinstance(exc, OSError):
+        if jest_instancją(exc, BłądSystemuOperacyjnego):
             if self._loop.get_debug():
                 logger.debug("%r: %s", self, message, exc_info=True)
         else:
@@ -948,7 +948,7 @@ class _SelectorSocketTransport(_SelectorTransport):
     def __init__(self, loop, sock, protocol, waiter=None,
                  extra=None, server=None, context=None):
         self._read_ready_cb = None
-        super().__init__(loop, sock, protocol, extra, server, context)
+        nadklasa().__init__(loop, sock, protocol, extra, server, context)
         self._eof = False
         self._empty_waiter = None
         if _HAS_SENDMSG:
@@ -968,12 +968,12 @@ class _SelectorSocketTransport(_SelectorTransport):
             self._call_soon(futures._set_result_unless_cancelled, waiter, None)
 
     def set_protocol(self, protocol):
-        if isinstance(protocol, protocols.BufferedProtocol):
+        if jest_instancją(protocol, protocols.BufferedProtocol):
             self._read_ready_cb = self._read_ready__get_buffer
         else:
             self._read_ready_cb = self._read_ready__data_received
 
-        super().set_protocol(protocol)
+        nadklasa().set_protocol(protocol)
 
     def _read_ready(self):
         self._read_ready_cb()
@@ -984,22 +984,22 @@ class _SelectorSocketTransport(_SelectorTransport):
 
         try:
             buf = self._protocol.get_buffer(-1)
-            if not len(buf):
-                raise RuntimeError('get_buffer() returned an empty buffer')
-        except (SystemExit, KeyboardInterrupt):
+            if not długość(buf):
+                raise BłądWykonania('get_buffer() returned an empty buffer')
+        except (WyjścieSystemowe, PrzerwanieKlawiatury):
             raise
-        except BaseException as exc:
+        except BłądPodstawowy as exc:
             self._fatal_error(
                 exc, 'Fatal error: protocol.get_buffer() call failed.')
             return
 
         try:
             nbytes = self._sock.recv_into(buf)
-        except (BlockingIOError, InterruptedError):
+        except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
             return
-        except (SystemExit, KeyboardInterrupt):
+        except (WyjścieSystemowe, PrzerwanieKlawiatury):
             raise
-        except BaseException as exc:
+        except BłądPodstawowy as exc:
             self._fatal_error(exc, 'Fatal read error on socket transport')
             return
 
@@ -1009,9 +1009,9 @@ class _SelectorSocketTransport(_SelectorTransport):
 
         try:
             self._protocol.buffer_updated(nbytes)
-        except (SystemExit, KeyboardInterrupt):
+        except (WyjścieSystemowe, PrzerwanieKlawiatury):
             raise
-        except BaseException as exc:
+        except BłądPodstawowy as exc:
             self._fatal_error(
                 exc, 'Fatal error: protocol.buffer_updated() call failed.')
 
@@ -1020,11 +1020,11 @@ class _SelectorSocketTransport(_SelectorTransport):
             return
         try:
             data = self._sock.recv(self.max_size)
-        except (BlockingIOError, InterruptedError):
+        except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
             return
-        except (SystemExit, KeyboardInterrupt):
+        except (WyjścieSystemowe, PrzerwanieKlawiatury):
             raise
-        except BaseException as exc:
+        except BłądPodstawowy as exc:
             self._fatal_error(exc, 'Fatal read error on socket transport')
             return
 
@@ -1034,9 +1034,9 @@ class _SelectorSocketTransport(_SelectorTransport):
 
         try:
             self._protocol.data_received(data)
-        except (SystemExit, KeyboardInterrupt):
+        except (WyjścieSystemowe, PrzerwanieKlawiatury):
             raise
-        except BaseException as exc:
+        except BłądPodstawowy as exc:
             self._fatal_error(
                 exc, 'Fatal error: protocol.data_received() call failed.')
 
@@ -1046,9 +1046,9 @@ class _SelectorSocketTransport(_SelectorTransport):
 
         try:
             keep_open = self._protocol.eof_received()
-        except (SystemExit, KeyboardInterrupt):
+        except (WyjścieSystemowe, PrzerwanieKlawiatury):
             raise
-        except BaseException as exc:
+        except BłądPodstawowy as exc:
             self._fatal_error(
                 exc, 'Fatal error: protocol.eof_received() call failed.')
             return
@@ -1062,13 +1062,13 @@ class _SelectorSocketTransport(_SelectorTransport):
             self.close()
 
     def write(self, data):
-        if not isinstance(data, (bytes, bytearray, memoryview)):
-            raise TypeError(f'data argument must be a bytes, bytearray, or memoryview '
-                            f'object, not {type(data).__name__!r}')
+        if not jest_instancją(data, (bajty, tablica_bajtów, widok_pamięci)):
+            raise BłądTypu(f'data argument must be a bytes, bytearray, or memoryview '
+                            f'object, not {rodzaj(data).__name__!r}')
         if self._eof:
-            raise RuntimeError('Cannot call write() after write_eof()')
+            raise BłądWykonania('Cannot call write() after write_eof()')
         if self._empty_waiter is not None:
-            raise RuntimeError('unable to write; sendfile is in progress')
+            raise BłądWykonania('unable to write; sendfile is in progress')
         if not data:
             return
 
@@ -1082,15 +1082,15 @@ class _SelectorSocketTransport(_SelectorTransport):
             # Optimization: try to send now.
             try:
                 n = self._sock.send(data)
-            except (BlockingIOError, InterruptedError):
+            except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
                 pass
-            except (SystemExit, KeyboardInterrupt):
+            except (WyjścieSystemowe, PrzerwanieKlawiatury):
                 raise
-            except BaseException as exc:
+            except BłądPodstawowy as exc:
                 self._fatal_error(exc, 'Fatal write error on socket transport')
                 return
             else:
-                data = memoryview(data)[n:]
+                data = widok_pamięci(data)[n:]
                 if not data:
                     return
             # Not all was written; register write handler.
@@ -1098,7 +1098,7 @@ class _SelectorSocketTransport(_SelectorTransport):
 
         # Add it to the buffer.
         self._buffer.append(data)
-        self._buffer_size += len(data)
+        self._buffer_size += długość(data)
         self._maybe_pause_protocol()
 
     def _get_sendmsg_buffer(self):
@@ -1111,11 +1111,11 @@ class _SelectorSocketTransport(_SelectorTransport):
         try:
             nbytes = self._sock.sendmsg(self._get_sendmsg_buffer())
             self._adjust_leftover_buffer(nbytes)
-        except (BlockingIOError, InterruptedError):
+        except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
             pass
-        except (SystemExit, KeyboardInterrupt):
+        except (WyjścieSystemowe, PrzerwanieKlawiatury):
             raise
-        except BaseException as exc:
+        except BłądPodstawowy as exc:
             self._loop._remove_writer(self._sock_fd)
             self._buffer.clear()
             self._buffer_size = 0
@@ -1135,12 +1135,12 @@ class _SelectorSocketTransport(_SelectorTransport):
                 elif self._eof:
                     self._sock.shutdown(socket.SHUT_WR)
 
-    def _adjust_leftover_buffer(self, nbytes: int) -> None:
+    def _adjust_leftover_buffer(self, nbytes: liczba_całkowita) -> None:
         self._buffer_size -= nbytes
         buffer = self._buffer
         while nbytes:
             b = buffer.popleft()
-            b_len = len(b)
+            b_len = długość(b)
             if b_len <= nbytes:
                 nbytes -= b_len
             else:
@@ -1154,16 +1154,16 @@ class _SelectorSocketTransport(_SelectorTransport):
         try:
             buffer = self._buffer.popleft()
             n = self._sock.send(buffer)
-            if n != len(buffer):
+            if n != długość(buffer):
                 # Not all data was written
                 self._buffer.appendleft(buffer[n:])
             self._buffer_size -= n
-        except (BlockingIOError, InterruptedError):
+        except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
             self._buffer.appendleft(buffer)
             return
-        except (SystemExit, KeyboardInterrupt):
+        except (WyjścieSystemowe, PrzerwanieKlawiatury):
             raise
-        except BaseException as exc:
+        except BłądPodstawowy as exc:
             self._loop._remove_writer(self._sock_fd)
             self._buffer.clear()
             self._buffer_size = 0
@@ -1192,9 +1192,9 @@ class _SelectorSocketTransport(_SelectorTransport):
 
     def writelines(self, list_of_data):
         if self._eof:
-            raise RuntimeError('Cannot call writelines() after write_eof()')
+            raise BłądWykonania('Cannot call writelines() after write_eof()')
         if self._empty_waiter is not None:
-            raise RuntimeError('unable to writelines; sendfile is in progress')
+            raise BłądWykonania('unable to writelines; sendfile is in progress')
         if not list_of_data:
             return
 
@@ -1208,8 +1208,8 @@ class _SelectorSocketTransport(_SelectorTransport):
             # gh-155888: an empty chunk can never be drained, so never buffer it
             if not data:
                 continue
-            self._buffer.append(memoryview(data))
-            self._buffer_size += len(data)
+            self._buffer.append(widok_pamięci(data))
+            self._buffer_size += długość(data)
         if not self._buffer:
             return
         self._write_ready()
@@ -1223,17 +1223,17 @@ class _SelectorSocketTransport(_SelectorTransport):
 
     def _call_connection_lost(self, exc):
         try:
-            super()._call_connection_lost(exc)
+            nadklasa()._call_connection_lost(exc)
         finally:
             self._write_ready = None
             self._read_ready_cb = None
             if self._empty_waiter is not None:
                 self._empty_waiter.set_exception(
-                    ConnectionError("Connection is closed by peer"))
+                    BłądPołączenia("Connection is closed by peer"))
 
     def _make_empty_waiter(self):
         if self._empty_waiter is not None:
-            raise RuntimeError("Empty waiter is already set")
+            raise BłądWykonania("Empty waiter is already set")
         self._empty_waiter = self._loop.create_future()
         if not self._buffer:
             self._empty_waiter.set_result(None)
@@ -1244,7 +1244,7 @@ class _SelectorSocketTransport(_SelectorTransport):
 
     def close(self):
         self._read_ready_cb = None
-        super().close()
+        nadklasa().close()
 
 
 class _SelectorDatagramTransport(_SelectorTransport, transports.DatagramTransport):
@@ -1254,7 +1254,7 @@ class _SelectorDatagramTransport(_SelectorTransport, transports.DatagramTranspor
 
     def __init__(self, loop, sock, protocol, address=None,
                  waiter=None, extra=None):
-        super().__init__(loop, sock, protocol, extra)
+        nadklasa().__init__(loop, sock, protocol, extra)
         self._address = address
         self._buffer_size = 0
         self._call_soon(self._protocol.connection_made, self)
@@ -1272,25 +1272,25 @@ class _SelectorDatagramTransport(_SelectorTransport, transports.DatagramTranspor
             return
         try:
             data, addr = self._sock.recvfrom(self.max_size)
-        except (BlockingIOError, InterruptedError):
+        except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
             pass
-        except OSError as exc:
+        except BłądSystemuOperacyjnego as exc:
             self._protocol.error_received(exc)
-        except (SystemExit, KeyboardInterrupt):
+        except (WyjścieSystemowe, PrzerwanieKlawiatury):
             raise
-        except BaseException as exc:
+        except BłądPodstawowy as exc:
             self._fatal_error(exc, 'Fatal read error on datagram transport')
         else:
             self._protocol.datagram_received(data, addr)
 
     def sendto(self, data, addr=None):
-        if not isinstance(data, (bytes, bytearray, memoryview)):
-            raise TypeError(f'data argument must be a bytes-like object, '
-                            f'not {type(data).__name__!r}')
+        if not jest_instancją(data, (bajty, tablica_bajtów, widok_pamięci)):
+            raise BłądTypu(f'data argument must be a bytes-like object, '
+                            f'not {rodzaj(data).__name__!r}')
 
         if self._address:
             if addr not in (None, self._address):
-                raise ValueError(
+                raise BłądWartości(
                     f'Invalid address: must be None or {self._address}')
             addr = self._address
 
@@ -1308,42 +1308,42 @@ class _SelectorDatagramTransport(_SelectorTransport, transports.DatagramTranspor
                 else:
                     self._sock.sendto(data, addr)
                 return
-            except (BlockingIOError, InterruptedError):
+            except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
                 self._add_writer(self._sock_fd, self._sendto_ready)
-            except OSError as exc:
+            except BłądSystemuOperacyjnego as exc:
                 self._protocol.error_received(exc)
                 return
-            except (SystemExit, KeyboardInterrupt):
+            except (WyjścieSystemowe, PrzerwanieKlawiatury):
                 raise
-            except BaseException as exc:
+            except BłądPodstawowy as exc:
                 self._fatal_error(
                     exc, 'Fatal write error on datagram transport')
                 return
 
         # Ensure that what we buffer is immutable.
-        self._buffer.append((bytes(data), addr))
-        self._buffer_size += len(data) + self._header_size
+        self._buffer.append((bajty(data), addr))
+        self._buffer_size += długość(data) + self._header_size
         self._maybe_pause_protocol()
 
     def _sendto_ready(self):
         while self._buffer:
             data, addr = self._buffer.popleft()
-            self._buffer_size -= len(data) + self._header_size
+            self._buffer_size -= długość(data) + self._header_size
             try:
                 if self._extra['peername']:
                     self._sock.send(data)
                 else:
                     self._sock.sendto(data, addr)
-            except (BlockingIOError, InterruptedError):
+            except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
                 self._buffer.appendleft((data, addr))  # Try again later.
-                self._buffer_size += len(data) + self._header_size
+                self._buffer_size += długość(data) + self._header_size
                 break
-            except OSError as exc:
+            except BłądSystemuOperacyjnego as exc:
                 self._protocol.error_received(exc)
                 return
-            except (SystemExit, KeyboardInterrupt):
+            except (WyjścieSystemowe, PrzerwanieKlawiatury):
                 raise
-            except BaseException as exc:
+            except BłądPodstawowy as exc:
                 self._fatal_error(
                     exc, 'Fatal write error on datagram transport')
                 return

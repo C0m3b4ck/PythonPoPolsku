@@ -82,7 +82,7 @@ class CAPITest(unittest.TestCase):
         hash_buffer = _testcapi.hash_buffer
 
         def check(data):
-            self.assertEqual(hash_buffer(data), hash(data))
+            self.assertEqual(hash_buffer(data), skrót(data))
 
         check(b'')
         check(b'abc')

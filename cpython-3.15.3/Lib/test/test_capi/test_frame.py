@@ -22,15 +22,15 @@ class FrameTest(unittest.TestCase):
         x = 1
         self.assertEqual(_testcapi.frame_getvar(current_frame, "x"), 1)
         self.assertEqual(_testcapi.frame_getvarstring(current_frame, b"x"), 1)
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             _testcapi.frame_getvar(current_frame, "y")
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             _testcapi.frame_getvarstring(current_frame, b"y")
 
         # wrong name type
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _testcapi.frame_getvar(current_frame, b'x')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _testcapi.frame_getvar(current_frame, 123)
 
     def getgenframe(self):
@@ -38,7 +38,7 @@ class FrameTest(unittest.TestCase):
 
     def test_frame_get_generator(self):
         gen = self.getgenframe()
-        frame = next(gen)
+        frame = następny(gen)
         self.assertIs(gen, _testcapi.frame_getgenerator(frame))
 
     def test_frame_fback_api(self):
@@ -47,7 +47,7 @@ class FrameTest(unittest.TestCase):
         def dummy():
             pass
 
-        frame = _testcapi.frame_new(dummy.__code__, globals(), locals())
+        frame = _testcapi.frame_new(dummy.__code__, zmienne_globalne(), zmienne_lokalne())
         # The following line should not cause a segmentation fault.
         self.assertIsNone(frame.f_back)
 

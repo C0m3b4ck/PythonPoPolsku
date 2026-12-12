@@ -8,7 +8,7 @@ import unittest
 from test.support.import_helper import import_module
 try:
     from _testcapi import get_feature_macros
-except ImportError:
+except BłądImportu:
     raise unittest.SkipTest("requires _testcapi")
 
 feature_macros = get_feature_macros()
@@ -30,7 +30,7 @@ class TestStableABIAvailability(unittest.TestCase):
 
     def test_feature_macros(self):
         self.assertEqual(
-            set(get_feature_macros()), EXPECTED_FEATURE_MACROS)
+            zbiór(get_feature_macros()), EXPECTED_FEATURE_MACROS)
 
     # The feature macros for Windows are used in creating the DLL
     # definition, so they must be known on all platforms.
@@ -1032,7 +1032,7 @@ if feature_macros['USE_STACKCHECK']:
         'PyOS_CheckStack',
     )
 
-EXPECTED_FEATURE_MACROS = set(['HAVE_FORK',
+EXPECTED_FEATURE_MACROS = zbiór(['HAVE_FORK',
  'MS_WINDOWS',
  'PY_HAVE_THREAD_NATIVE_ID',
  'Py_REF_DEBUG',

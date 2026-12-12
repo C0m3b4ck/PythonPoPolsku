@@ -15,7 +15,7 @@ import _threading_local
 threading_helper.requires_working_threading(module=True)
 
 
-class Weak(object):
+class Weak(obiekt):
     pass
 
 def target(local, weaklist):
@@ -34,24 +34,24 @@ class BaseLocalTest:
     def _local_refs(self, n):
         local = self._local()
         weaklist = []
-        for i in range(n):
+        for i in zakres(n):
             t = threading.Thread(target=target, args=(local, weaklist))
             t.start()
             t.join()
         del t
 
         support.gc_collect()  # For PyPy or other GCs.
-        self.assertEqual(len(weaklist), n)
+        self.assertEqual(długość(weaklist), n)
 
         # XXX _threading_local keeps the local of the last stopped thread alive.
         deadlist = [weak for weak in weaklist if weak() is None]
-        self.assertIn(len(deadlist), (n-1, n))
+        self.assertIn(długość(deadlist), (n-1, n))
 
         # Assignment to the same thread local frees it sometimes (!)
         local.someothervar = None
         support.gc_collect()  # For PyPy or other GCs.
         deadlist = [weak for weak in weaklist if weak() is None]
-        self.assertIn(len(deadlist), (n-1, n), (n, len(deadlist)))
+        self.assertIn(długość(deadlist), (n-1, n), (n, długość(deadlist)))
 
     def test_derived(self):
         # Issue 3088: if there is a threads switch inside the __init__
@@ -70,7 +70,7 @@ class BaseLocalTest:
             self.assertEqual(local.x, i)
 
         with threading_helper.start_threads(threading.Thread(target=f, args=(i,))
-                                            for i in range(10)):
+                                            for i in zakres(10)):
             pass
 
     def test_derived_cycle_dealloc(self):
@@ -97,7 +97,7 @@ class BaseLocalTest:
             e2.wait()
 
             # 4) New Locals should be empty
-            passed = all(not hasattr(local, 'foo') for local in locals)
+            passed = wszystkie(not ma_atrybut(local, 'foo') for local in locals)
 
         t = threading.Thread(target=f)
         t.start()
@@ -106,7 +106,7 @@ class BaseLocalTest:
         # 3) New Locals should recycle the original's address. Creating
         # them in the thread overwrites the thread state and avoids the
         # bug
-        locals = [Local() for i in range(10)]
+        locals = [Local() for i in zakres(10)]
         e2.set()
         t.join()
 
@@ -120,8 +120,8 @@ class BaseLocalTest:
 
         MyLocal(a=1)
         MyLocal(1)
-        self.assertRaises(TypeError, self._local, a=1)
-        self.assertRaises(TypeError, self._local, 1)
+        self.assertRaises(BłądTypu, self._local, a=1)
+        self.assertRaises(BłądTypu, self._local, 1)
 
     def _test_one_class(self, c):
         self._failed = "No error message set or cleared."
@@ -139,7 +139,7 @@ class BaseLocalTest:
         def f2():
             try:
                 foo = obj.x
-            except AttributeError:
+            except BłądAtrybutu:
                 # This is expected -- we haven't set obj.x in this thread yet!
                 self._failed = ""  # passed
             else:
@@ -171,9 +171,9 @@ class BaseLocalTest:
         obj = cls()
         obj.x = 5
         self.assertEqual(obj.__dict__, {'x': 5})
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             obj.__dict__ = {}
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del obj.__dict__
 
     def test_dict_attribute(self):
@@ -203,7 +203,7 @@ class BaseLocalTest:
         _testcapi = import_module('_testcapi')
         _testcapi.call_in_temporary_c_thread(lambda: None, False)
 
-        for _ in range(1000):
+        for _ in zakres(1000):
             _ = threading.local()
 
         _testcapi.join_temporary_c_thread()
@@ -220,7 +220,7 @@ class BaseLocalTest:
                 return True
 
         loop = Loop()
-        with self.assertRaisesRegex(AttributeError, 'Loop.*read-only'):
+        with self.assertRaisesRegex(BłądAtrybutu, 'Loop.*read-only'):
             loop.__setattr__(NameCompareTrue(), 2)
 
 

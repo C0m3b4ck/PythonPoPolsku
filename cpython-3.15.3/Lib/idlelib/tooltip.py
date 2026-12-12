@@ -66,7 +66,7 @@ class TooltipBase:
     def showcontents(self):
         """content display hook for sub-classes"""
         # See ToolTip for an example
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def hidetip(self):
         """hide the tooltip"""
@@ -93,7 +93,7 @@ class OnHoverTooltipBase(TooltipBase):
         e.g. after hovering over the anchor widget with the mouse for enough
         time.
         """
-        super().__init__(anchor_widget)
+        nadklasa().__init__(anchor_widget)
         self.hover_delay = hover_delay
 
         self._after_id = None
@@ -108,7 +108,7 @@ class OnHoverTooltipBase(TooltipBase):
             self.anchor_widget.unbind("<Button>", self._id3) # pragma: no cover
         except TclError:
             pass
-        super().__del__()
+        nadklasa().__del__()
 
     def _show_event(self, event=None):
         """event handler to display the tooltip"""
@@ -140,7 +140,7 @@ class OnHoverTooltipBase(TooltipBase):
             self.unschedule()
         except TclError:  # pragma: no cover
             pass
-        super().hidetip()
+        nadklasa().hidetip()
 
 
 class Hovertip(OnHoverTooltipBase):
@@ -156,7 +156,7 @@ class Hovertip(OnHoverTooltipBase):
         e.g. after hovering over the anchor widget with the mouse for enough
         time.
         """
-        super().__init__(anchor_widget, hover_delay=hover_delay)
+        nadklasa().__init__(anchor_widget, hover_delay=hover_delay)
         self.text = text
         self.foreground = foreground
         self.background = background
@@ -171,7 +171,7 @@ class Hovertip(OnHoverTooltipBase):
 def _tooltip(parent):  # htest #
     top = Toplevel(parent)
     top.title("Test tooltip")
-    x, y = map(int, parent.geometry().split('+')[1:])
+    x, y = przekształć(liczba_całkowita, parent.geometry().split('+')[1:])
     top.geometry("+%d+%d" % (x, y + 150))
     label = Label(top, text="Place your mouse over buttons")
     label.pack()

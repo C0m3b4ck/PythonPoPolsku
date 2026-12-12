@@ -10,16 +10,16 @@ class DelegatorTest(unittest.TestCase):
         # Test a simple use scenario.
 
         # Initialize an int delegator.
-        mydel = Delegator(int)
-        self.assertIs(mydel.delegate, int)
-        self.assertEqual(mydel._Delegator__cache, set())
+        mydel = Delegator(liczba_całkowita)
+        self.assertIs(mydel.delegate, liczba_całkowita)
+        self.assertEqual(mydel._Delegator__cache, zbiór())
         # Trying to access a non-attribute of int fails.
-        self.assertRaises(AttributeError, mydel.__getattr__, 'xyz')
+        self.assertRaises(BłądAtrybutu, mydel.__getattr__, 'xyz')
 
         # Add real int attribute 'bit_length' by accessing it.
         bl = mydel.bit_length
-        self.assertIs(bl, int.bit_length)
-        self.assertIs(mydel.__dict__['bit_length'], int.bit_length)
+        self.assertIs(bl, liczba_całkowita.bit_length)
+        self.assertIs(mydel.__dict__['bit_length'], liczba_całkowita.bit_length)
         self.assertEqual(mydel._Delegator__cache, {'bit_length'})
 
         # Add attribute 'numerator'.
@@ -34,10 +34,10 @@ class DelegatorTest(unittest.TestCase):
         # However, this is not required and not part of the specification
 
         # Change delegate to float, first resetting the attributes.
-        mydel.setdelegate(float)  # calls resetcache
+        mydel.setdelegate(liczba_zmiennoprzecinkowa)  # calls resetcache
         self.assertNotIn('bit_length', mydel.__dict__)
-        self.assertEqual(mydel._Delegator__cache, set())
-        self.assertIs(mydel.delegate, float)
+        self.assertEqual(mydel._Delegator__cache, zbiór())
+        self.assertIs(mydel.delegate, liczba_zmiennoprzecinkowa)
 
 
 if __name__ == '__main__':

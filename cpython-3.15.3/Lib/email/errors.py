@@ -5,7 +5,7 @@
 """email package exception classes."""
 
 
-class MessageError(Exception):
+class MessageError(Wyjątek):
     """Base class for errors in the email package."""
 
 
@@ -21,7 +21,7 @@ class BoundaryError(MessageParseError):
     """Couldn't find terminating boundary."""
 
 
-class MultipartConversionError(MessageError, TypeError):
+class MultipartConversionError(MessageError, BłądTypu):
     """Conversion to a multipart is prohibited."""
 
 
@@ -34,12 +34,12 @@ class HeaderWriteError(MessageError):
 
 
 # These are parsing defects which the parser was able to work around.
-class MessageDefect(ValueError):
+class MessageDefect(BłądWartości):
     """Base class for a message defect."""
 
     def __init__(self, line=None):
         if line is not None:
-            super().__init__(line)
+            nadklasa().__init__(line)
         self.line = line
 
 class NoBoundaryInMultipartDefect(MessageDefect):
@@ -86,7 +86,7 @@ class HeaderDefect(MessageDefect):
     """Base class for a header defect."""
 
     def __init__(self, *args, **kw):
-        super().__init__(*args, **kw)
+        nadklasa().__init__(*args, **kw)
 
 class InvalidHeaderDefect(HeaderDefect):
     """Header is not valid, message gives details."""
@@ -98,7 +98,7 @@ class NonPrintableDefect(HeaderDefect):
     """ASCII characters outside the ascii-printable range found"""
 
     def __init__(self, non_printables):
-        super().__init__(non_printables)
+        nadklasa().__init__(non_printables)
         self.non_printables = non_printables
 
     def __str__(self):

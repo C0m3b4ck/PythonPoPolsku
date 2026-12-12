@@ -2885,15 +2885,15 @@ class SyntaxWarningTest(unittest.TestCase):
         errtest is a regular expression that must be present in the
         text of the warning raised.
         """
-        with self.assertWarnsRegex(SyntaxWarning, errtext):
-            compile(code, filename, mode)
+        with self.assertWarnsRegex(OstrzeżenieSkładni, errtext):
+            skompiluj(code, filename, mode)
 
     def check_no_warning(self, code, filename="<testcase>", mode="exec"):
         """Check that compiling code does not raise any warnings."""
         import warnings
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
-            compile(code, filename, mode)
+            skompiluj(code, filename, mode)
         self.assertEqual(caught, [])
 
     def test_return_in_finally(self):
@@ -3025,12 +3025,12 @@ class SyntaxWarningTest(unittest.TestCase):
     def test_from_lazy_imports_as_error(self):
         import warnings
         with warnings.catch_warnings():
-            warnings.simplefilter("error", SyntaxWarning)
+            warnings.simplefilter("error", OstrzeżenieSkładni)
             with self.assertRaisesRegex(
-                SyntaxError,
+                BłądSkładni,
                 re.escape("did you mean 'lazy from . import'?"),
             ) as cm:
-                compile("from . lazy import x", "<test>", "exec")
+                skompiluj("from . lazy import x", "<test>", "exec")
         self.assertEqual(cm.exception.lineno, 1)
         self.assertEqual(cm.exception.offset, 8)
         self.assertEqual(cm.exception.end_offset, 12)
@@ -3048,11 +3048,11 @@ class SyntaxErrorTestCase(unittest.TestCase):
         is the expected subclass of SyntaxError (e.g. IndentationError).
         """
         try:
-            compile(code, filename, mode)
-        except SyntaxError as err:
-            if subclass and not isinstance(err, subclass):
+            skompiluj(code, filename, mode)
+        except BłądSkładni as err:
+            if subclass and not jest_instancją(err, subclass):
                 self.fail("SyntaxError is not a %s" % subclass.__name__)
-            mo = re.search(errtext, str(err))
+            mo = re.search(errtext, tekst(err))
             if mo is None:
                 self.fail("SyntaxError did not contain %r" % (errtext,))
             self.assertEqual(err.filename, filename)
@@ -3191,16 +3191,16 @@ class SyntaxErrorTestCase(unittest.TestCase):
 
     def test_unexpected_indent(self):
         self._check_error("foo()\n bar()\n", "unexpected indent",
-                          subclass=IndentationError)
+                          subclass=BłądWcięcia)
 
     def test_no_indent(self):
         self._check_error("if 1:\nfoo()", "expected an indented block",
-                          subclass=IndentationError)
+                          subclass=BłądWcięcia)
 
     def test_bad_outdent(self):
         self._check_error("if 1:\n  foo()\n bar()",
                           "unindent does not match .* level",
-                          subclass=IndentationError)
+                          subclass=BłądWcięcia)
 
     def test_kwargs_last(self):
         self._check_error("int(base=10, '2')",
@@ -3240,8 +3240,8 @@ pass
 pass
 """
         try:
-            compile(s, '<string>', 'exec')
-        except SyntaxError:
+            skompiluj(s, '<string>', 'exec')
+        except BłądSkładni:
             self.fail("Empty line after a line continuation character is valid.")
 
         # See issue-46091
@@ -3258,9 +3258,9 @@ def fib(n):
     a, b = 0, 1
 """
         try:
-            compile(s1, '<string>', 'exec')
-            compile(s2, '<string>', 'exec')
-        except SyntaxError:
+            skompiluj(s1, '<string>', 'exec')
+            skompiluj(s2, '<string>', 'exec')
+        except BłądSkładni:
             self.fail("Indented statement over multiple lines is valid")
 
     def test_continuation_bad_indentation(self):
@@ -3273,7 +3273,7 @@ if x:
   foo = 1
         """
 
-        self.assertRaises(IndentationError, exec, code)
+        self.assertRaises(BłądWcięcia, wykonaj, code)
 
     @support.cpython_only
     def test_disallowed_type_param_names(self):
@@ -3289,7 +3289,7 @@ if x:
         # These compilations are here to make sure __class__, __classcell__ and __classdictcell__
         # don't break in the future like __classdict__ did in this case.
         for name in ('__class__', '__classcell__', '__classdictcell__'):
-            compile(f"""
+            skompiluj(f"""
 class A:
     class B[{name}]: pass
                 """, "<testcase>", mode="exec")
@@ -3297,7 +3297,7 @@ class A:
     @support.cpython_only
     def test_nested_named_except_blocks(self):
         code = ""
-        for i in range(12):
+        for i in zakres(12):
             code += f"{'    '*i}try:\n"
             code += f"{'    '*(i+1)}raise Exception\n"
             code += f"{'    '*i}except Exception as e:\n"
@@ -3314,7 +3314,7 @@ class A:
                     with (
                     a
                 """)
-            for i in range(n):
+            for i in zakres(n):
                 code += f"    as a{i}, a\n"
             code += "): yield a"
             return code
@@ -3322,11 +3322,11 @@ class A:
         CO_MAXBLOCKS = 21  # static nesting limit of the compiler
         MAX_MANAGERS = CO_MAXBLOCKS - 1  # One for the StopIteration block
 
-        for n in range(MAX_MANAGERS):
+        for n in zakres(MAX_MANAGERS):
             with self.subTest(f"within range: {n=}"):
-                compile(get_code(n), "<string>", "exec")
+                skompiluj(get_code(n), "<string>", "exec")
 
-        for n in range(MAX_MANAGERS, MAX_MANAGERS + 5):
+        for n in zakres(MAX_MANAGERS, MAX_MANAGERS + 5):
             with self.subTest(f"out of range: {n=}"):
                 self._check_error(get_code(n), "too many statically nested blocks")
 
@@ -3340,7 +3340,7 @@ class A:
                     async with (
                     a
                 """) ]
-            for i in range(n):
+            for i in zakres(n):
                 code.append(f"    as a{i}, a\n")
             code.append("): yield a")
             return "".join(code)
@@ -3348,11 +3348,11 @@ class A:
         CO_MAXBLOCKS = 21  # static nesting limit of the compiler
         MAX_MANAGERS = CO_MAXBLOCKS - 1  # One for the StopIteration block
 
-        for n in range(MAX_MANAGERS):
+        for n in zakres(MAX_MANAGERS):
             with self.subTest(f"within range: {n=}"):
-                compile(get_code(n), "<string>", "exec")
+                skompiluj(get_code(n), "<string>", "exec")
 
-        for n in range(MAX_MANAGERS, MAX_MANAGERS + 5):
+        for n in zakres(MAX_MANAGERS, MAX_MANAGERS + 5):
             with self.subTest(f"out of range: {n=}"):
                 self._check_error(get_code(n), "too many statically nested blocks")
 
@@ -3441,7 +3441,7 @@ def match(x):
 
 match(34)
 """
-        compile(code, "<string>", "exec")
+        skompiluj(code, "<string>", "exec")
 
     def test_case_call_does_not_raise_syntax_error(self):
         code = """
@@ -3450,7 +3450,7 @@ def case(x):
 
 case(34)
 """
-        compile(code, "<string>", "exec")
+        skompiluj(code, "<string>", "exec")
 
     def test_multiline_compiler_error_points_to_the_end(self):
         self._check_error(
@@ -3515,12 +3515,12 @@ while 1:
         # must count toward CO_MAXBLOCKS (gh-156091).
         def src(depth):
             e = "i for i in r"
-            for _ in range(depth - 1):
+            for _ in zakres(depth - 1):
                 e = "[" + e + "] for i in r"
             return "x = [" + e + "]"
 
         CO_MAXBLOCKS = 21
-        compile(src(CO_MAXBLOCKS), "<testcase>", "exec")
+        skompiluj(src(CO_MAXBLOCKS), "<testcase>", "exec")
         self._check_error(src(CO_MAXBLOCKS + 1),
                           "too many statically nested blocks")
 
@@ -3529,8 +3529,8 @@ while 1:
         source = "-" * 100000 + "4"
         for mode in ["exec", "eval", "single"]:
             with self.subTest(mode=mode):
-                with self.assertRaisesRegex(MemoryError, r"too complex"):
-                    compile(source, "<string>", mode)
+                with self.assertRaisesRegex(BłądPamięci, r"too complex"):
+                    skompiluj(source, "<string>", mode)
 
     @support.cpython_only
     @support.skip_wasi_stack_overflow()
@@ -3538,8 +3538,8 @@ while 1:
         # Check that a very deep invalid rule in the PEG
         # parser doesn't have exponential backtracking.
         source = "d{{{{{{{{{{{{{{{{{{{{{{{{{```{{{{{{{ef f():y"
-        with self.assertRaises(SyntaxError):
-            compile(source, "<string>", "exec")
+        with self.assertRaises(BłądSkładni):
+            skompiluj(source, "<string>", "exec")
 
     def test_except_stmt_invalid_as_expr(self):
         self._check_error(
@@ -3555,7 +3555,7 @@ while 1:
             lineno=4,
             end_lineno=4,
             offset=22,
-            end_offset=22 + len("obj.attr"),
+            end_offset=22 + długość("obj.attr"),
         )
 
     def test_match_stmt_invalid_as_expr(self):
@@ -3571,7 +3571,7 @@ while 1:
             lineno=3,
             end_lineno=3,
             offset=15,
-            end_offset=15 + len("obj.attr"),
+            end_offset=15 + długość("obj.attr"),
         )
 
     def test_ifexp_else_stmt(self):
@@ -3624,7 +3624,7 @@ while 1:
         )
 
     def test_diamond_operator_barry_as_flufl(self):
-        compile(
+        skompiluj(
             "from __future__ import barry_as_FLUFL\n1<>2",
             "<test>", "exec",
         )
@@ -3769,10 +3769,10 @@ from ...mod lazy import join
     def test_lazy_import_valid_cases(self):
         """Test that lazy imports work at module level."""
         # These should compile without errors
-        compile("lazy import os", "<test>", "exec")
-        compile("lazy from sys import path", "<test>", "exec")
-        compile("lazy import json as j", "<test>", "exec")
-        compile("lazy from datetime import datetime as dt", "<test>", "exec")
+        skompiluj("lazy import os", "<test>", "exec")
+        skompiluj("lazy from sys import path", "<test>", "exec")
+        skompiluj("lazy import json as j", "<test>", "exec")
+        skompiluj("lazy from datetime import datetime as dt", "<test>", "exec")
 
 
 def load_tests(loader, tests, pattern):

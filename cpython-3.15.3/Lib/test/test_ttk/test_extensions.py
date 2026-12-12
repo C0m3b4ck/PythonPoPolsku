@@ -16,7 +16,7 @@ class LabeledScaleTest(AbstractTkTest, unittest.TestCase):
 
     def tearDown(self):
         self.root.update_idletasks()
-        super().tearDown()
+        nadklasa().tearDown()
 
     def test_widget_destroy(self):
         # automatically created variable
@@ -34,7 +34,7 @@ class LabeledScaleTest(AbstractTkTest, unittest.TestCase):
         if self.wantobjects:
             self.assertEqual(x.tk.globalgetvar(name), myvar.get())
         else:
-            self.assertEqual(float(x.tk.globalgetvar(name)), myvar.get())
+            self.assertEqual(liczba_zmiennoprzecinkowa(x.tk.globalgetvar(name)), myvar.get())
         del myvar
         gc_collect()  # For PyPy or other GCs.
         self.assertRaises(tkinter.TclError, x.tk.globalgetvar, name)
@@ -50,9 +50,9 @@ class LabeledScaleTest(AbstractTkTest, unittest.TestCase):
         # value which causes the tracing callback to be called and then
         # it tries calling instance attributes not yet defined.
         ttk.LabeledScale(self.root, variable=myvar)
-        if hasattr(sys, 'last_exc'):
-            self.assertNotEqual(type(sys.last_exc), tkinter.TclError)
-        elif hasattr(sys, 'last_type'):
+        if ma_atrybut(sys, 'last_exc'):
+            self.assertNotEqual(rodzaj(sys.last_exc), tkinter.TclError)
+        elif ma_atrybut(sys, 'last_type'):
             self.assertNotEqual(sys.last_type, tkinter.TclError)
 
     def test_initialization(self):
@@ -71,7 +71,7 @@ class LabeledScaleTest(AbstractTkTest, unittest.TestCase):
             self.assertEqual(x.value, pair[1])
             x.destroy()
         x = ttk.LabeledScale(self.root, from_=None)
-        self.assertRaises((ValueError, tkinter.TclError), x._variable.get)
+        self.assertRaises((BłądWartości, tkinter.TclError), x._variable.get)
         x.destroy()
         # variable should have its default value set to the from_ value
         myvar = tkinter.DoubleVar(self.root, value=20)
@@ -113,7 +113,7 @@ class LabeledScaleTest(AbstractTkTest, unittest.TestCase):
 
         linfo_1 = lscale.label.place_info()
         prev_xcoord = lscale.scale.coords()[0]
-        self.assertEqual(prev_xcoord, int(linfo_1['x']))
+        self.assertEqual(prev_xcoord, liczba_całkowita(linfo_1['x']))
         # change range to: from -5 to 5. This should change the x coord of
         # the scale widget, since 0 is at the middle of the new
         # range.
@@ -126,11 +126,11 @@ class LabeledScaleTest(AbstractTkTest, unittest.TestCase):
         # the label widget should have been repositioned too
         linfo_2 = lscale.label.place_info()
         self.assertEqual(lscale.label['text'], 0 if self.wantobjects else '0')
-        self.assertEqual(curr_xcoord, int(linfo_2['x']))
+        self.assertEqual(curr_xcoord, liczba_całkowita(linfo_2['x']))
         # change the range back
         lscale.scale.configure(from_=0, to=10)
         self.assertNotEqual(prev_xcoord, curr_xcoord)
-        self.assertEqual(prev_xcoord, int(linfo_1['x']))
+        self.assertEqual(prev_xcoord, liczba_całkowita(linfo_1['x']))
 
         lscale.destroy()
 
@@ -148,31 +148,31 @@ class LabeledScaleTest(AbstractTkTest, unittest.TestCase):
         x.update()
         self.assertEqual(x.value, newval)
         self.assertEqual(x.label['text'],
-                         newval if self.wantobjects else str(newval))
-        self.assertEqual(float(x.scale.get()), newval)
+                         newval if self.wantobjects else tekst(newval))
+        self.assertEqual(liczba_zmiennoprzecinkowa(x.scale.get()), newval)
         self.assertGreater(x.scale.coords()[0], curr_xcoord)
         self.assertEqual(x.scale.coords()[0],
-            int(x.label.place_info()['x']))
+            liczba_całkowita(x.label.place_info()['x']))
 
         # value outside range
         if self.wantobjects:
             conv = lambda x: x
         else:
-            conv = int
+            conv = liczba_całkowita
         x.value = conv(x.scale['to']) + 1 # no changes shouldn't happen
         x.update()
         self.assertEqual(x.value, newval)
         self.assertEqual(conv(x.label['text']), newval)
-        self.assertEqual(float(x.scale.get()), newval)
+        self.assertEqual(liczba_zmiennoprzecinkowa(x.scale.get()), newval)
         self.assertEqual(x.scale.coords()[0],
-            int(x.label.place_info()['x']))
+            liczba_całkowita(x.label.place_info()['x']))
 
         # non-integer value
         x.value = newval = newval + 1.5
         x.update()
-        self.assertEqual(x.value, int(newval))
-        self.assertEqual(conv(x.label['text']), int(newval))
-        self.assertEqual(float(x.scale.get()), newval)
+        self.assertEqual(x.value, liczba_całkowita(newval))
+        self.assertEqual(conv(x.label['text']), liczba_całkowita(newval))
+        self.assertEqual(liczba_zmiennoprzecinkowa(x.scale.get()), newval)
 
         x.destroy()
 
@@ -189,7 +189,7 @@ class LabeledScaleTest(AbstractTkTest, unittest.TestCase):
         x.value = 3
         x.update()
         x.master.wm_geometry("%dx%d" % (width_new, height_new))
-        self.assertEqual(int(x.label.place_info()['x']),
+        self.assertEqual(liczba_całkowita(x.label.place_info()['x']),
             x.scale.coords()[0])
 
         # Reset geometry
@@ -204,12 +204,12 @@ class OptionMenuTest(test_widgets.MenubuttonTest, unittest.TestCase):
     test_options_in_docstring = None
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.textvar = tkinter.StringVar(self.root)
 
     def tearDown(self):
         del self.textvar
-        super().tearDown()
+        nadklasa().tearDown()
 
     def create(self, default='b', values=('a', 'b', 'c'), **kwargs):
         return ttk.OptionMenu(self.root, self.textvar, default, *values, **kwargs)
@@ -283,7 +283,7 @@ class OptionMenuTest(test_widgets.MenubuttonTest, unittest.TestCase):
         default = 'a'
         optmenu = ttk.OptionMenu(self.root, self.textvar, default, *items)
         found_default = False
-        for i in range(len(items)):
+        for i in zakres(długość(items)):
             value = optmenu['menu'].entrycget(i, 'value')
             self.assertEqual(value, items[i])
             if value == default:
@@ -303,7 +303,7 @@ class OptionMenuTest(test_widgets.MenubuttonTest, unittest.TestCase):
                 break
             self.assertNotEqual(curr, default)
             i += 1
-        self.assertEqual(i, len(items))
+        self.assertEqual(i, długość(items))
 
         # check that variable is updated correctly
         optmenu.pack()
@@ -338,13 +338,13 @@ class OptionMenuTest(test_widgets.MenubuttonTest, unittest.TestCase):
         # set_menu rebuilds the menu with new values and an optional default.
         optmenu.set_menu('y', 'x', 'y', 'z')
         self.assertEqual(self.textvar.get(), 'y')
-        self.assertEqual([menu.entrycget(i, 'label') for i in range(3)],
+        self.assertEqual([menu.entrycget(i, 'label') for i in zakres(3)],
                          ['x', 'y', 'z'])
 
         # Without a default the variable is left unchanged.
         optmenu.set_menu(None, 'p', 'q')
         self.assertEqual(self.textvar.get(), 'y')
-        self.assertEqual([menu.entrycget(i, 'label') for i in range(2)],
+        self.assertEqual([menu.entrycget(i, 'label') for i in zakres(2)],
                          ['p', 'q'])
         optmenu.destroy()
 
@@ -390,7 +390,7 @@ class OptionMenuTest(test_widgets.MenubuttonTest, unittest.TestCase):
     def test_specify_name(self):
         textvar = tkinter.StringVar(self.root)
         widget = ttk.OptionMenu(self.root, textvar, ":)", name="option_menu_ex")
-        self.assertEqual(str(widget), ".option_menu_ex")
+        self.assertEqual(tekst(widget), ".option_menu_ex")
         self.assertIs(self.root.children["option_menu_ex"], widget)
 
 

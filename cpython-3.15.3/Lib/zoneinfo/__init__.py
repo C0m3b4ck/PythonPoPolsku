@@ -12,7 +12,7 @@ from ._common import ZoneInfoNotFoundError
 
 try:
     from _zoneinfo import ZoneInfo
-except (ImportError, AttributeError):  # pragma: nocover
+except (BłądImportu, BłądAtrybutu):  # pragma: nocover
     # AttributeError: module 'datetime' has no attribute 'datetime_CAPI'.
     # This happens when the '_datetime' module is not available and the
     # pure Python implementation is used instead.
@@ -27,8 +27,8 @@ def __getattr__(name):
     if name == "TZPATH":
         return _tzpath.TZPATH
     else:
-        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+        raise BłądAtrybutu(f"module {__name__!r} has no attribute {name!r}")
 
 
 def __dir__():
-    return sorted(list(globals()) + ["TZPATH"])
+    return posortuj(lista(zmienne_globalne()) + ["TZPATH"])

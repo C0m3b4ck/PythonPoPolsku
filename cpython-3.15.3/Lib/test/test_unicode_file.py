@@ -13,7 +13,7 @@ from test.support.os_helper import (rmtree, change_cwd, TESTFN_UNICODE,
 if not os.path.supports_unicode_filenames:
     try:
         TESTFN_UNICODE.encode(sys.getfilesystemencoding())
-    except (UnicodeError, TypeError):
+    except (BłądUnicode, BłądTypu):
         # Either the file system encoding is None, or the file name
         # cannot be encoded in the file system encoding.
         raise unittest.SkipTest("No Unicode filesystem semantics on this platform.")

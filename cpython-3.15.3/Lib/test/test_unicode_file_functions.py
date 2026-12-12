@@ -53,26 +53,26 @@ if not os.path.supports_unicode_filenames:
     try:
         for name in filenames:
             name.encode(fsencoding)
-    except UnicodeEncodeError:
+    except BłądKodowaniaUnicode:
         raise unittest.SkipTest("only NT+ and systems with "
                                 "Unicode-friendly filesystem encoding")
 
 
 class UnicodeFileTests(unittest.TestCase):
-    files = set(filenames)
+    files = zbiór(filenames)
     normal_form = None
 
     def setUp(self):
         try:
             os.mkdir(os_helper.TESTFN)
-        except FileExistsError:
+        except PlikIstnieje:
             pass
         self.addCleanup(os_helper.rmtree, os_helper.TESTFN)
 
-        files = set()
+        files = zbiór()
         for name in self.files:
             name = os.path.join(os_helper.TESTFN, self.norm(name))
-            with open(name, 'wb') as f:
+            with otwórz(name, 'wb') as f:
                 f.write((name+'\n').encode("utf-8"))
             os.stat(name)
             files.add(name)
@@ -84,7 +84,7 @@ class UnicodeFileTests(unittest.TestCase):
         return s
 
     def _apply_failure(self, fn, filename,
-                       expected_exception=FileNotFoundError,
+                       expected_exception=NieZnalezionoPliku,
                        check_filename=True):
         with self.assertRaises(expected_exception) as c:
             fn(filename)
@@ -98,7 +98,7 @@ class UnicodeFileTests(unittest.TestCase):
         # Pass non-existing Unicode filenames all over the place.
         for name in self.files:
             name = "not_" + name
-            self._apply_failure(open, name)
+            self._apply_failure(otwórz, name)
             self._apply_failure(os.stat, name)
             self._apply_failure(os.chdir, name)
             self._apply_failure(os.rmdir, name)
@@ -107,13 +107,13 @@ class UnicodeFileTests(unittest.TestCase):
 
     if sys.platform == 'win32':
         # Windows is lunatic. Issue #13366.
-        _listdir_failure = NotADirectoryError, FileNotFoundError
+        _listdir_failure = ToNieJestKatalog, NieZnalezionoPliku
     else:
-        _listdir_failure = NotADirectoryError
+        _listdir_failure = ToNieJestKatalog
 
     def test_open(self):
         for name in self.files:
-            f = open(name, 'wb')
+            f = otwórz(name, 'wb')
             f.write((name+'\n').encode("utf-8"))
             f.close()
             os.stat(name)
@@ -129,13 +129,13 @@ class UnicodeFileTests(unittest.TestCase):
         "test fails on WASI when host platform is macOS."
     )
     def test_normalize(self):
-        files = set(self.files)
-        others = set()
-        for nf in set(['NFC', 'NFD', 'NFKC', 'NFKD']):
-            others |= set(normalize(nf, file) for file in files)
+        files = zbiór(self.files)
+        others = zbiór()
+        for nf in zbiór(['NFC', 'NFD', 'NFKC', 'NFKD']):
+            others |= zbiór(normalize(nf, file) for file in files)
         others -= files
         for name in others:
-            self._apply_failure(open, name)
+            self._apply_failure(otwórz, name)
             self._apply_failure(os.stat, name)
             self._apply_failure(os.chdir, name)
             self._apply_failure(os.rmdir, name)
@@ -147,15 +147,15 @@ class UnicodeFileTests(unittest.TestCase):
     # Python NFD normalization.
     @unittest.skipIf(is_apple, 'irrelevant test on Apple platforms')
     def test_listdir(self):
-        sf0 = set(self.files)
+        sf0 = zbiór(self.files)
         with warnings.catch_warnings():
-            warnings.simplefilter("ignore", DeprecationWarning)
+            warnings.simplefilter("ignore", OstrzeżeniePrzestarzenia)
             f1 = os.listdir(os_helper.TESTFN.encode(
                             sys.getfilesystemencoding()))
         f2 = os.listdir(os_helper.TESTFN)
-        sf2 = set(os.path.join(os_helper.TESTFN, f) for f in f2)
+        sf2 = zbiór(os.path.join(os_helper.TESTFN, f) for f in f2)
         self.assertEqual(sf0, sf2, "%a != %a" % (sf0, sf2))
-        self.assertEqual(len(f1), len(f2))
+        self.assertEqual(długość(f1), długość(f2))
 
     def test_rename(self):
         for name in self.files:
@@ -167,7 +167,7 @@ class UnicodeFileTests(unittest.TestCase):
                                'Gr\xfc\xdf-\u66e8\u66e9\u66eb')
         filename = '\xdf-\u66e8\u66e9\u66eb'
         with os_helper.temp_cwd(dirname):
-            with open(filename, 'wb') as f:
+            with otwórz(filename, 'wb') as f:
                 f.write((filename + '\n').encode("utf-8"))
             os.access(filename,os.R_OK)
             os.remove(filename)

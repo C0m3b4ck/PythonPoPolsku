@@ -21,7 +21,7 @@ import array
 from array import _array_reconstructor as array_reconstructor
 
 with warnings.catch_warnings():
-    warnings.simplefilter('ignore', DeprecationWarning)
+    warnings.simplefilter('ignore', OstrzeżeniePrzestarzenia)
     sizeof_wchar = array.array('u').itemsize
 
 
@@ -49,11 +49,11 @@ class MiscTest(unittest.TestCase):
         self.assertIsInstance(array.array("B"), collections.abc.Reversible)
 
     def test_bad_constructor(self):
-        self.assertRaises(TypeError, array.array)
-        self.assertRaises(TypeError, array.array, spam=42)
-        self.assertRaises(ValueError, array.array, 'xx')
-        self.assertRaises(ValueError, array.array, 'x')
-        self.assertRaises(ValueError, array.array, 'Z')
+        self.assertRaises(BłądTypu, array.array)
+        self.assertRaises(BłądTypu, array.array, spam=42)
+        self.assertRaises(BłądWartości, array.array, 'xx')
+        self.assertRaises(BłądWartości, array.array, 'x')
+        self.assertRaises(BłądWartości, array.array, 'Z')
 
     @support.cpython_only
     def test_does_not_crash_on_broken_imports(self):
@@ -76,24 +76,24 @@ class MiscTest(unittest.TestCase):
     def test_disallow_instantiation(self):
         my_array = array.array("I")
         support.check_disallow_instantiation(
-            self, type(iter(my_array)), my_array
+            self, rodzaj(iterator(my_array)), my_array
         )
 
     @support.cpython_only
     def test_immutable(self):
         # bpo-43908: check that array.array is immutable
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             array.array.foo = 1
 
     def test_empty(self):
         # Exercise code for handling zero-length arrays
         a = array.array('B')
         a[:] = a
-        self.assertEqual(len(a), 0)
-        self.assertEqual(len(a + a), 0)
-        self.assertEqual(len(a * 3), 0)
+        self.assertEqual(długość(a), 0)
+        self.assertEqual(długość(a + a), 0)
+        self.assertEqual(długość(a * 3), 0)
         a += a
-        self.assertEqual(len(a), 0)
+        self.assertEqual(długość(a), 0)
 
     def test_fromlist_reentrant_index_mutation(self):
 
@@ -109,14 +109,14 @@ class MiscTest(unittest.TestCase):
                 lst = []
                 lst.append(Evil(lst))
                 a = array.array(typecode)
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     a.fromlist(lst)
 
     def test_typecodes(self):
-        self.assertIsInstance(array.typecodes, tuple)
+        self.assertIsInstance(array.typecodes, krotka)
         for typecode in array.typecodes:
-            self.assertIsInstance(typecode, str)
-            self.assertGreaterEqual(len(typecode), 1)
+            self.assertIsInstance(typecode, tekst)
+            self.assertGreaterEqual(długość(typecode), 1)
 
     @support.cpython_only
     @support.requires_docstrings
@@ -129,13 +129,13 @@ class MiscTest(unittest.TestCase):
         for line in array.array.__doc__.splitlines():
             match = row.match(line)
             if match is not None:
-                documented[match.group(1)] = int(match.group(2))
+                documented[match.group(1)] = liczba_całkowita(match.group(2))
 
-        self.assertEqual(sorted(documented), sorted(array.typecodes))
+        self.assertEqual(posortuj(documented), posortuj(array.typecodes))
         for typecode, minimum_size in documented.items():
             with self.subTest(typecode=typecode):
                 with warnings.catch_warnings():
-                    warnings.simplefilter('ignore', DeprecationWarning)
+                    warnings.simplefilter('ignore', OstrzeżeniePrzestarzenia)
                     self.assertGreaterEqual(array.array(typecode).itemsize,
                                             minimum_size)
 
@@ -185,24 +185,24 @@ class ArrayReconstructorTest(unittest.TestCase):
             "ignore",
             message="The 'u' type code is deprecated and "
                     "will be removed in Python 3.16",
-            category=DeprecationWarning)
+            category=OstrzeżeniePrzestarzenia)
 
     def test_error(self):
-        self.assertRaises(TypeError, array_reconstructor,
+        self.assertRaises(BłądTypu, array_reconstructor,
                           "", "b", 0, b"")
-        self.assertRaises(TypeError, array_reconstructor,
-                          str, "b", 0, b"")
-        self.assertRaises(TypeError, array_reconstructor,
+        self.assertRaises(BłądTypu, array_reconstructor,
+                          tekst, "b", 0, b"")
+        self.assertRaises(BłądTypu, array_reconstructor,
                           array.array, "b", '', b"")
-        self.assertRaises(TypeError, array_reconstructor,
+        self.assertRaises(BłądTypu, array_reconstructor,
                           array.array, "b", 0, "")
-        self.assertRaises(ValueError, array_reconstructor,
+        self.assertRaises(BłądWartości, array_reconstructor,
                           array.array, "?", 0, b"")
-        self.assertRaises(ValueError, array_reconstructor,
+        self.assertRaises(BłądWartości, array_reconstructor,
                           array.array, "b", UNKNOWN_FORMAT, b"")
-        self.assertRaises(ValueError, array_reconstructor,
+        self.assertRaises(BłądWartości, array_reconstructor,
                           array.array, "b", MACHINE_FORMAT_CODE_MAX + 1, b"")
-        self.assertRaises(ValueError, array_reconstructor,
+        self.assertRaises(BłądWartości, array_reconstructor,
                           array.array, "d", 16, b"a")
 
     def test_numbers(self):
@@ -247,25 +247,25 @@ class ArrayReconstructorTest(unittest.TestCase):
             (['l'], SIGNED_INT64_BE, '>qqq',
              [-1<<63, (1<<63)-1, 0]),
             (['e'], IEEE_754_FLOAT16_LE, '<eeee',
-             [1.0, float('inf'), float('-inf'), -0.0]),
+             [1.0, liczba_zmiennoprzecinkowa('inf'), liczba_zmiennoprzecinkowa('-inf'), -0.0]),
             (['e'], IEEE_754_FLOAT16_BE, '>eeee',
-             [1.0, float('inf'), float('-inf'), -0.0]),
+             [1.0, liczba_zmiennoprzecinkowa('inf'), liczba_zmiennoprzecinkowa('-inf'), -0.0]),
             (['f'], IEEE_754_FLOAT_LE, '<ffff',
-             [16711938.0, float('inf'), float('-inf'), -0.0]),
+             [16711938.0, liczba_zmiennoprzecinkowa('inf'), liczba_zmiennoprzecinkowa('-inf'), -0.0]),
             (['f'], IEEE_754_FLOAT_BE, '>ffff',
-             [16711938.0, float('inf'), float('-inf'), -0.0]),
+             [16711938.0, liczba_zmiennoprzecinkowa('inf'), liczba_zmiennoprzecinkowa('-inf'), -0.0]),
             (['d'], IEEE_754_DOUBLE_LE, '<dddd',
-             [9006104071832581.0, float('inf'), float('-inf'), -0.0]),
+             [9006104071832581.0, liczba_zmiennoprzecinkowa('inf'), liczba_zmiennoprzecinkowa('-inf'), -0.0]),
             (['d'], IEEE_754_DOUBLE_BE, '>dddd',
-             [9006104071832581.0, float('inf'), float('-inf'), -0.0]),
+             [9006104071832581.0, liczba_zmiennoprzecinkowa('inf'), liczba_zmiennoprzecinkowa('-inf'), -0.0]),
             (['Zf'], IEEE_754_FLOAT_COMPLEX_LE, '<ZfZfZfZf',
-             [16711938.0j, float('inf'), complex('1-infj'), -0.0]),
+             [16711938.0j, liczba_zmiennoprzecinkowa('inf'), liczba_zespolona('1-infj'), -0.0]),
             (['Zf'], IEEE_754_FLOAT_COMPLEX_BE, '>ZfZfZfZf',
-             [16711938.0j, float('inf'), complex('1-infj'), -0.0]),
+             [16711938.0j, liczba_zmiennoprzecinkowa('inf'), liczba_zespolona('1-infj'), -0.0]),
             (['Zd'], IEEE_754_DOUBLE_COMPLEX_LE, '<ZdZdZdZd',
-             [9006104071832581.0j, float('inf'), complex('1-infj'), -0.0]),
+             [9006104071832581.0j, liczba_zmiennoprzecinkowa('inf'), liczba_zespolona('1-infj'), -0.0]),
             (['Zd'], IEEE_754_DOUBLE_COMPLEX_BE, '>ZdZdZdZd',
-             [9006104071832581.0j, float('inf'), complex('1-infj'), -0.0]),
+             [9006104071832581.0j, liczba_zmiennoprzecinkowa('inf'), liczba_zespolona('1-infj'), -0.0]),
         )
         for testcase in testcases:
             valid_typecodes, mformat_code, struct_fmt, values = testcase
@@ -273,7 +273,7 @@ class ArrayReconstructorTest(unittest.TestCase):
             for typecode in valid_typecodes:
                 try:
                     a = array.array(typecode, values)
-                except OverflowError:
+                except BłądPrzepełnienia:
                     continue  # Skip this test case.
                 b = array_reconstructor(
                     array.array, typecode, mformat_code, arraystr)
@@ -323,38 +323,38 @@ class BaseTest:
             "ignore",
             message="The 'u' type code is deprecated and "
                     "will be removed in Python 3.16",
-            category=DeprecationWarning)
+            category=OstrzeżeniePrzestarzenia)
 
     def assertEntryEqual(self, entry1, entry2):
         self.assertEqual(entry1, entry2)
 
     def badtypecode(self):
         # Return a typecode that is different from our own
-        return typecodes[(typecodes.index(self.typecode)+1) % len(typecodes)]
+        return typecodes[(typecodes.index(self.typecode)+1) % długość(typecodes)]
 
     def test_constructor(self):
         a = array.array(self.typecode)
         self.assertEqual(a.typecode, self.typecode)
         self.assertGreaterEqual(a.itemsize, self.minitemsize)
-        self.assertRaises(TypeError, array.array, self.typecode, None)
+        self.assertRaises(BłądTypu, array.array, self.typecode, None)
 
     def test_len(self):
         a = array.array(self.typecode)
         a.append(self.example[0])
-        self.assertEqual(len(a), 1)
+        self.assertEqual(długość(a), 1)
 
         a = array.array(self.typecode, self.example)
-        self.assertEqual(len(a), len(self.example))
+        self.assertEqual(długość(a), długość(self.example))
 
     def test_buffer_info(self):
         a = array.array(self.typecode, self.example)
-        self.assertRaises(TypeError, a.buffer_info, 42)
+        self.assertRaises(BłądTypu, a.buffer_info, 42)
         bi = a.buffer_info()
-        self.assertIsInstance(bi, tuple)
-        self.assertEqual(len(bi), 2)
-        self.assertIsInstance(bi[0], int)
-        self.assertIsInstance(bi[1], int)
-        self.assertEqual(bi[1], len(a))
+        self.assertIsInstance(bi, krotka)
+        self.assertEqual(długość(bi), 2)
+        self.assertIsInstance(bi[0], liczba_całkowita)
+        self.assertIsInstance(bi[1], liczba_całkowita)
+        self.assertEqual(bi[1], długość(a))
 
     def test_byteswap(self):
         if self.typecode in ('u', 'w'):
@@ -362,7 +362,7 @@ class BaseTest:
         else:
             example = self.example
         a = array.array(self.typecode, example)
-        self.assertRaises(TypeError, a.byteswap, 42)
+        self.assertRaises(BłądTypu, a.byteswap, 42)
         if a.itemsize in (1, 2, 4, 8, 16):
             b = array.array(self.typecode, example)
             b.byteswap()
@@ -377,171 +377,171 @@ class BaseTest:
         import copy
         a = array.array(self.typecode, self.example)
         b = copy.copy(a)
-        self.assertNotEqual(id(a), id(b))
+        self.assertNotEqual(identyfikator(a), identyfikator(b))
         self.assertEqual(a, b)
 
     def test_deepcopy(self):
         import copy
         a = array.array(self.typecode, self.example)
         b = copy.deepcopy(a)
-        self.assertNotEqual(id(a), id(b))
+        self.assertNotEqual(identyfikator(a), identyfikator(b))
         self.assertEqual(a, b)
 
     def test_reduce_ex(self):
         a = array.array(self.typecode, self.example)
-        for protocol in range(3):
+        for protocol in zakres(3):
             self.assertIs(a.__reduce_ex__(protocol)[0], array.array)
-        for protocol in range(3, pickle.HIGHEST_PROTOCOL + 1):
+        for protocol in zakres(3, pickle.HIGHEST_PROTOCOL + 1):
             self.assertIs(a.__reduce_ex__(protocol)[0], array_reconstructor)
 
     def test_pickle(self):
-        for protocol in range(pickle.HIGHEST_PROTOCOL + 1):
+        for protocol in zakres(pickle.HIGHEST_PROTOCOL + 1):
             a = array.array(self.typecode, self.example)
             b = pickle.loads(pickle.dumps(a, protocol))
-            self.assertNotEqual(id(a), id(b))
+            self.assertNotEqual(identyfikator(a), identyfikator(b))
             self.assertEqual(a, b)
 
             a = ArraySubclass(self.typecode, self.example)
             a.x = 10
             b = pickle.loads(pickle.dumps(a, protocol))
-            self.assertNotEqual(id(a), id(b))
+            self.assertNotEqual(identyfikator(a), identyfikator(b))
             self.assertEqual(a, b)
             self.assertEqual(a.x, b.x)
-            self.assertEqual(type(a), type(b))
+            self.assertEqual(rodzaj(a), rodzaj(b))
 
     def test_pickle_for_empty_array(self):
-        for protocol in range(pickle.HIGHEST_PROTOCOL + 1):
+        for protocol in zakres(pickle.HIGHEST_PROTOCOL + 1):
             a = array.array(self.typecode)
             b = pickle.loads(pickle.dumps(a, protocol))
-            self.assertNotEqual(id(a), id(b))
+            self.assertNotEqual(identyfikator(a), identyfikator(b))
             self.assertEqual(a, b)
 
             a = ArraySubclass(self.typecode)
             a.x = 10
             b = pickle.loads(pickle.dumps(a, protocol))
-            self.assertNotEqual(id(a), id(b))
+            self.assertNotEqual(identyfikator(a), identyfikator(b))
             self.assertEqual(a, b)
             self.assertEqual(a.x, b.x)
-            self.assertEqual(type(a), type(b))
+            self.assertEqual(rodzaj(a), rodzaj(b))
 
     def test_iterator_pickle(self):
         orig = array.array(self.typecode, self.example)
-        data = list(orig)
+        data = lista(orig)
         data2 = data[::-1]
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             # initial iterator
-            itorig = iter(orig)
+            itorig = iterator(orig)
             d = pickle.dumps((itorig, orig), proto)
             it, a = pickle.loads(d)
             a.fromlist(data2)
-            self.assertEqual(type(it), type(itorig))
-            self.assertEqual(list(it), data + data2)
+            self.assertEqual(rodzaj(it), rodzaj(itorig))
+            self.assertEqual(lista(it), data + data2)
 
             # running iterator
-            next(itorig)
+            następny(itorig)
             d = pickle.dumps((itorig, orig), proto)
             it, a = pickle.loads(d)
             a.fromlist(data2)
-            self.assertEqual(type(it), type(itorig))
-            self.assertEqual(list(it), data[1:] + data2)
+            self.assertEqual(rodzaj(it), rodzaj(itorig))
+            self.assertEqual(lista(it), data[1:] + data2)
 
             # empty iterator
-            for i in range(1, len(data)):
-                next(itorig)
+            for i in zakres(1, długość(data)):
+                następny(itorig)
             d = pickle.dumps((itorig, orig), proto)
             it, a = pickle.loads(d)
             a.fromlist(data2)
-            self.assertEqual(type(it), type(itorig))
-            self.assertEqual(list(it), data2)
+            self.assertEqual(rodzaj(it), rodzaj(itorig))
+            self.assertEqual(lista(it), data2)
 
             # exhausted iterator
-            self.assertRaises(StopIteration, next, itorig)
+            self.assertRaises(ZatrzymanieIteracji, następny, itorig)
             d = pickle.dumps((itorig, orig), proto)
             it, a = pickle.loads(d)
             a.fromlist(data2)
-            self.assertEqual(list(it), [])
+            self.assertEqual(lista(it), [])
 
     def test_exhausted_iterator(self):
         a = array.array(self.typecode, self.example)
-        self.assertEqual(list(a), list(self.example))
-        exhit = iter(a)
-        empit = iter(a)
+        self.assertEqual(lista(a), lista(self.example))
+        exhit = iterator(a)
+        empit = iterator(a)
         for x in exhit:  # exhaust the iterator
-            next(empit)  # not exhausted
+            następny(empit)  # not exhausted
         a.append(self.outside)
-        self.assertEqual(list(exhit), [])
-        self.assertEqual(list(empit), [self.outside])
-        self.assertEqual(list(a), list(self.example) + [self.outside])
+        self.assertEqual(lista(exhit), [])
+        self.assertEqual(lista(empit), [self.outside])
+        self.assertEqual(lista(a), lista(self.example) + [self.outside])
 
     def test_reverse_iterator(self):
         a = array.array(self.typecode, self.example)
-        self.assertEqual(list(a), list(self.example))
-        self.assertEqual(list(reversed(a)), list(iter(a))[::-1])
+        self.assertEqual(lista(a), lista(self.example))
+        self.assertEqual(lista(odwróć(a)), lista(iterator(a))[::-1])
 
     def test_reverse_iterator_picking(self):
         orig = array.array(self.typecode, self.example)
-        data = list(orig)
+        data = lista(orig)
         data2 = [self.outside] + data
-        rev_data = data[len(data)-2::-1] + [self.outside]
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        rev_data = data[długość(data)-2::-1] + [self.outside]
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             # initial iterator
-            itorig = reversed(orig)
+            itorig = odwróć(orig)
             d = pickle.dumps((itorig, orig), proto)
             it, a = pickle.loads(d)
             a.insert(0, self.outside)
-            self.assertEqual(type(it), type(itorig))
-            self.assertEqual(list(it), rev_data)
-            self.assertEqual(list(a), data2)
+            self.assertEqual(rodzaj(it), rodzaj(itorig))
+            self.assertEqual(lista(it), rev_data)
+            self.assertEqual(lista(a), data2)
 
             # running iterator
-            next(itorig)
+            następny(itorig)
             d = pickle.dumps((itorig, orig), proto)
             it, a = pickle.loads(d)
             a.insert(0, self.outside)
-            self.assertEqual(type(it), type(itorig))
-            self.assertEqual(list(it), rev_data[1:])
-            self.assertEqual(list(a), data2)
+            self.assertEqual(rodzaj(it), rodzaj(itorig))
+            self.assertEqual(lista(it), rev_data[1:])
+            self.assertEqual(lista(a), data2)
 
             # empty iterator
-            for i in range(1, len(data)):
-                next(itorig)
+            for i in zakres(1, długość(data)):
+                następny(itorig)
             d = pickle.dumps((itorig, orig), proto)
             it, a = pickle.loads(d)
             a.insert(0, self.outside)
-            self.assertEqual(type(it), type(itorig))
-            self.assertEqual(list(it), [])
-            self.assertEqual(list(a), data2)
+            self.assertEqual(rodzaj(it), rodzaj(itorig))
+            self.assertEqual(lista(it), [])
+            self.assertEqual(lista(a), data2)
 
             # exhausted iterator
-            self.assertRaises(StopIteration, next, itorig)
+            self.assertRaises(ZatrzymanieIteracji, następny, itorig)
             d = pickle.dumps((itorig, orig), proto)
             it, a = pickle.loads(d)
             a.insert(0, self.outside)
-            self.assertEqual(list(it), [])
-            self.assertEqual(list(a), data2)
+            self.assertEqual(lista(it), [])
+            self.assertEqual(lista(a), data2)
 
     def test_exhausted_reverse_iterator(self):
         a = array.array(self.typecode, self.example)
-        self.assertEqual(list(a), list(self.example))
-        exhit = reversed(a)
-        empit = reversed(a)
+        self.assertEqual(lista(a), lista(self.example))
+        exhit = odwróć(a)
+        empit = odwróć(a)
         for x in exhit:  # exhaust the iterator
-            next(empit)  # Pointing past the 0th position.
+            następny(empit)  # Pointing past the 0th position.
         a.insert(0, self.outside)
-        self.assertEqual(list(exhit), [])
+        self.assertEqual(lista(exhit), [])
         # The iterator index points past the 0th position so inserting
         # an element in the beginning does not make it appear.
-        self.assertEqual(list(empit), [])
-        self.assertEqual(list(a), [self.outside] + list(self.example))
+        self.assertEqual(lista(empit), [])
+        self.assertEqual(lista(a), [self.outside] + lista(self.example))
 
     def test_insert(self):
         a = array.array(self.typecode, self.example)
         a.insert(0, self.example[0])
-        self.assertEqual(len(a), 1+len(self.example))
+        self.assertEqual(długość(a), 1+długość(self.example))
         self.assertEqual(a[0], a[1])
-        self.assertRaises(TypeError, a.insert)
-        self.assertRaises(TypeError, a.insert, None)
-        self.assertRaises(TypeError, a.insert, 0, None)
+        self.assertRaises(BłądTypu, a.insert)
+        self.assertRaises(BłądTypu, a.insert, None)
+        self.assertRaises(BłądTypu, a.insert, 0, None)
 
         a = array.array(self.typecode, self.example)
         a.insert(-1, self.example[0])
@@ -569,19 +569,19 @@ class BaseTest:
 
     def test_tofromfile(self):
         a = array.array(self.typecode, 2*self.example)
-        self.assertRaises(TypeError, a.tofile)
+        self.assertRaises(BłądTypu, a.tofile)
         os_helper.unlink(os_helper.TESTFN)
-        f = open(os_helper.TESTFN, 'wb')
+        f = otwórz(os_helper.TESTFN, 'wb')
         try:
             a.tofile(f)
             f.close()
             b = array.array(self.typecode)
-            f = open(os_helper.TESTFN, 'rb')
-            self.assertRaises(TypeError, b.fromfile)
-            b.fromfile(f, len(self.example))
+            f = otwórz(os_helper.TESTFN, 'rb')
+            self.assertRaises(BłądTypu, b.fromfile)
+            b.fromfile(f, długość(self.example))
             self.assertEqual(b, array.array(self.typecode, self.example))
             self.assertNotEqual(a, b)
-            self.assertRaises(EOFError, b.fromfile, f, len(self.example)+1)
+            self.assertRaises(BłądKońcaPliku, b.fromfile, f, długość(self.example)+1)
             self.assertEqual(a, b)
             f.close()
         finally:
@@ -593,25 +593,25 @@ class BaseTest:
         # Issue #5395: Check if fromfile raises a proper OSError
         # instead of EOFError.
         a = array.array(self.typecode)
-        f = open(os_helper.TESTFN, 'wb')
+        f = otwórz(os_helper.TESTFN, 'wb')
         try:
-            self.assertRaises(OSError, a.fromfile, f, len(self.example))
+            self.assertRaises(BłądSystemuOperacyjnego, a.fromfile, f, długość(self.example))
         finally:
             f.close()
             os_helper.unlink(os_helper.TESTFN)
 
     def test_filewrite(self):
         a = array.array(self.typecode, 2*self.example)
-        f = open(os_helper.TESTFN, 'wb')
+        f = otwórz(os_helper.TESTFN, 'wb')
         try:
             f.write(a)
             f.close()
             b = array.array(self.typecode)
-            f = open(os_helper.TESTFN, 'rb')
-            b.fromfile(f, len(self.example))
+            f = otwórz(os_helper.TESTFN, 'rb')
+            b.fromfile(f, długość(self.example))
             self.assertEqual(b, array.array(self.typecode, self.example))
             self.assertNotEqual(a, b)
-            b.fromfile(f, len(self.example))
+            b.fromfile(f, długość(self.example))
             self.assertEqual(a, b)
             f.close()
         finally:
@@ -622,25 +622,25 @@ class BaseTest:
     def test_tofromlist(self):
         a = array.array(self.typecode, 2*self.example)
         b = array.array(self.typecode)
-        self.assertRaises(TypeError, a.tolist, 42)
-        self.assertRaises(TypeError, b.fromlist)
-        self.assertRaises(TypeError, b.fromlist, 42)
-        self.assertRaises(TypeError, b.fromlist, [None])
+        self.assertRaises(BłądTypu, a.tolist, 42)
+        self.assertRaises(BłądTypu, b.fromlist)
+        self.assertRaises(BłądTypu, b.fromlist, 42)
+        self.assertRaises(BłądTypu, b.fromlist, [None])
         b.fromlist(a.tolist())
         self.assertEqual(a, b)
 
     def test_tofrombytes(self):
         a = array.array(self.typecode, 2*self.example)
         b = array.array(self.typecode)
-        self.assertRaises(TypeError, a.tobytes, 42)
-        self.assertRaises(TypeError, b.frombytes)
-        self.assertRaises(TypeError, b.frombytes, 42)
+        self.assertRaises(BłądTypu, a.tobytes, 42)
+        self.assertRaises(BłądTypu, b.frombytes)
+        self.assertRaises(BłądTypu, b.frombytes, 42)
         b.frombytes(a.tobytes())
-        c = array.array(self.typecode, bytearray(a.tobytes()))
+        c = array.array(self.typecode, tablica_bajtów(a.tobytes()))
         self.assertEqual(a, b)
         self.assertEqual(a, c)
         if a.itemsize>1:
-            self.assertRaises(ValueError, b.frombytes, b"x")
+            self.assertRaises(BłądWartości, b.frombytes, b"x")
 
     def test_fromarray(self):
         a = array.array(self.typecode, self.example)
@@ -649,14 +649,14 @@ class BaseTest:
 
     def test_repr(self):
         a = array.array(self.typecode, 2*self.example)
-        self.assertEqual(a, eval(repr(a), {"array": array.array}))
+        self.assertEqual(a, oblicz(reprezentacja(a), {"array": array.array}))
 
         a = array.array(self.typecode)
-        self.assertEqual(repr(a), "array('%s')" % self.typecode)
+        self.assertEqual(reprezentacja(a), "array('%s')" % self.typecode)
 
     def test_str(self):
         a = array.array(self.typecode, 2*self.example)
-        str(a)
+        tekst(a)
 
     def test_cmp(self):
         a = array.array(self.typecode, self.example)
@@ -703,9 +703,9 @@ class BaseTest:
         )
 
         b = array.array(self.badtypecode())
-        self.assertRaises(TypeError, a.__add__, b)
+        self.assertRaises(BłądTypu, a.__add__, b)
 
-        self.assertRaises(TypeError, a.__add__, "bad")
+        self.assertRaises(BłądTypu, a.__add__, "bad")
 
     def test_iadd(self):
         a = array.array(self.typecode, self.example[::-1])
@@ -724,9 +724,9 @@ class BaseTest:
         )
 
         b = array.array(self.badtypecode())
-        self.assertRaises(TypeError, a.__add__, b)
+        self.assertRaises(BłądTypu, a.__add__, b)
 
-        self.assertRaises(TypeError, a.__iadd__, "bad")
+        self.assertRaises(BłądTypu, a.__iadd__, "bad")
 
     def test_mul(self):
         a = 5*array.array(self.typecode, self.example)
@@ -759,7 +759,7 @@ class BaseTest:
             array.array(self.typecode, [a[0]] * 5)
         )
 
-        self.assertRaises(TypeError, a.__mul__, "bad")
+        self.assertRaises(BłądTypu, a.__mul__, "bad")
 
     def test_imul(self):
         a = array.array(self.typecode, self.example)
@@ -788,7 +788,7 @@ class BaseTest:
         a *= -1
         self.assertEqual(a, array.array(self.typecode))
 
-        self.assertRaises(TypeError, a.__imul__, "bad")
+        self.assertRaises(BłądTypu, a.__imul__, "bad")
 
     def test_getitem(self):
         a = array.array(self.typecode, self.example)
@@ -796,11 +796,11 @@ class BaseTest:
         self.assertEntryEqual(a[0], self.example[0])
         self.assertEntryEqual(a[-1], self.example[-1])
         self.assertEntryEqual(a[-1], self.example[-1])
-        self.assertEntryEqual(a[len(self.example)-1], self.example[-1])
-        self.assertEntryEqual(a[-len(self.example)], self.example[0])
-        self.assertRaises(TypeError, a.__getitem__)
-        self.assertRaises(IndexError, a.__getitem__, len(self.example))
-        self.assertRaises(IndexError, a.__getitem__, -len(self.example)-1)
+        self.assertEntryEqual(a[długość(self.example)-1], self.example[-1])
+        self.assertEntryEqual(a[-długość(self.example)], self.example[0])
+        self.assertRaises(BłądTypu, a.__getitem__)
+        self.assertRaises(BłądIndeksu, a.__getitem__, długość(self.example))
+        self.assertRaises(BłądIndeksu, a.__getitem__, -długość(self.example)-1)
 
     def test_setitem(self):
         a = array.array(self.typecode, self.example)
@@ -820,25 +820,25 @@ class BaseTest:
         self.assertEntryEqual(a[0], a[-1])
 
         a = array.array(self.typecode, self.example)
-        a[len(self.example)-1] = a[0]
+        a[długość(self.example)-1] = a[0]
         self.assertEntryEqual(a[0], a[-1])
 
         a = array.array(self.typecode, self.example)
-        a[-len(self.example)] = a[-1]
+        a[-długość(self.example)] = a[-1]
         self.assertEntryEqual(a[0], a[-1])
 
-        self.assertRaises(TypeError, a.__setitem__)
-        self.assertRaises(TypeError, a.__setitem__, None)
-        self.assertRaises(TypeError, a.__setitem__, 0, None)
+        self.assertRaises(BłądTypu, a.__setitem__)
+        self.assertRaises(BłądTypu, a.__setitem__, None)
+        self.assertRaises(BłądTypu, a.__setitem__, 0, None)
         self.assertRaises(
-            IndexError,
+            BłądIndeksu,
             a.__setitem__,
-            len(self.example), self.example[0]
+            długość(self.example), self.example[0]
         )
         self.assertRaises(
-            IndexError,
+            BłądIndeksu,
             a.__setitem__,
-            -len(self.example)-1, self.example[0]
+            -długość(self.example)-1, self.example[0]
         )
 
     def test_delitem(self):
@@ -857,23 +857,23 @@ class BaseTest:
         )
 
         a = array.array(self.typecode, self.example)
-        del a[len(self.example)-1]
+        del a[długość(self.example)-1]
         self.assertEqual(
             a,
             array.array(self.typecode, self.example[:-1])
         )
 
         a = array.array(self.typecode, self.example)
-        del a[-len(self.example)]
+        del a[-długość(self.example)]
         self.assertEqual(
             a,
             array.array(self.typecode, self.example[1:])
         )
 
-        self.assertRaises(TypeError, a.__delitem__)
-        self.assertRaises(TypeError, a.__delitem__, None)
-        self.assertRaises(IndexError, a.__delitem__, len(self.example))
-        self.assertRaises(IndexError, a.__delitem__, -len(self.example)-1)
+        self.assertRaises(BłądTypu, a.__delitem__)
+        self.assertRaises(BłądTypu, a.__delitem__, None)
+        self.assertRaises(BłądIndeksu, a.__delitem__, długość(self.example))
+        self.assertRaises(BłądIndeksu, a.__delitem__, -długość(self.example)-1)
 
     def test_getslice(self):
         a = array.array(self.typecode, self.example)
@@ -934,8 +934,8 @@ class BaseTest:
             for stop in indices:
                 # Everything except the initial 0 (invalid step)
                 for step in indices[1:]:
-                    self.assertEqual(list(a[start:stop:step]),
-                                     list(a)[start:stop:step])
+                    self.assertEqual(lista(a[start:stop:step]),
+                                     lista(a)[start:stop:step])
 
     def test_setslice(self):
         a = array.array(self.typecode, self.example)
@@ -1019,12 +1019,12 @@ class BaseTest:
         )
 
         a = array.array(self.typecode, self.example)
-        self.assertRaises(TypeError, a.__setitem__, slice(0, 0), None)
-        self.assertRaises(TypeError, a.__setitem__, slice(0, 1), None)
+        self.assertRaises(BłądTypu, a.__setitem__, wycinek(0, 0), None)
+        self.assertRaises(BłądTypu, a.__setitem__, wycinek(0, 1), None)
 
         b = array.array(self.badtypecode())
-        self.assertRaises(TypeError, a.__setitem__, slice(0, 0), b)
-        self.assertRaises(TypeError, a.__setitem__, slice(0, 1), b)
+        self.assertRaises(BłądTypu, a.__setitem__, wycinek(0, 0), b)
+        self.assertRaises(BłądTypu, a.__setitem__, wycinek(0, 1), b)
 
     def test_extended_set_del_slice(self):
         indices = (0, None, 1, 3, 19, 100, sys.maxsize, -1, -2, -31, -100)
@@ -1033,7 +1033,7 @@ class BaseTest:
                 # Everything except the initial 0 (invalid step)
                 for step in indices[1:]:
                     a = array.array(self.typecode, self.example)
-                    L = list(a)
+                    L = lista(a)
                     # Make sure we have a slice of exactly the right length,
                     # but with (hopefully) different data.
                     data = L[start:stop:step]
@@ -1049,11 +1049,11 @@ class BaseTest:
     def test_index(self):
         example = 2*self.example
         a = array.array(self.typecode, example)
-        self.assertRaises(TypeError, a.index)
+        self.assertRaises(BłądTypu, a.index)
         for x in example:
             self.assertEqual(a.index(x), example.index(x))
-        self.assertRaises(ValueError, a.index, None)
-        self.assertRaises(ValueError, a.index, self.outside)
+        self.assertRaises(BłądWartości, a.index, None)
+        self.assertRaises(BłądWartości, a.index, self.outside)
 
         a = array.array('i', [-2, -1, 0, 0, 1, 2])
         self.assertEqual(a.index(0), 2)
@@ -1064,12 +1064,12 @@ class BaseTest:
         self.assertEqual(a.index(0, -3), 3)
         self.assertEqual(a.index(0, 3, 4), 3)
         self.assertEqual(a.index(0, -3, -2), 3)
-        self.assertRaises(ValueError, a.index, 2, 0, -10)
+        self.assertRaises(BłądWartości, a.index, 2, 0, -10)
 
     def test_count(self):
         example = 2*self.example
         a = array.array(self.typecode, example)
-        self.assertRaises(TypeError, a.count)
+        self.assertRaises(BłądTypu, a.count)
         for x in example:
             self.assertEqual(a.count(x), example.count(x))
         self.assertEqual(a.count(self.outside), 0)
@@ -1085,19 +1085,19 @@ class BaseTest:
             self.assertEqual(a, array.array(self.typecode, example2))
 
         a = array.array(self.typecode, self.example)
-        self.assertRaises(ValueError, a.remove, self.outside)
+        self.assertRaises(BłądWartości, a.remove, self.outside)
 
-        self.assertRaises(ValueError, a.remove, None)
+        self.assertRaises(BłądWartości, a.remove, None)
 
     def test_pop(self):
         a = array.array(self.typecode)
-        self.assertRaises(IndexError, a.pop)
+        self.assertRaises(BłądIndeksu, a.pop)
 
         a = array.array(self.typecode, 2*self.example)
-        self.assertRaises(TypeError, a.pop, 42, 42)
-        self.assertRaises(TypeError, a.pop, None)
-        self.assertRaises(IndexError, a.pop, len(a))
-        self.assertRaises(IndexError, a.pop, -len(a)-1)
+        self.assertRaises(BłądTypu, a.pop, 42, 42)
+        self.assertRaises(BłądTypu, a.pop, None)
+        self.assertRaises(BłądIndeksu, a.pop, długość(a))
+        self.assertRaises(BłądIndeksu, a.pop, -długość(a)-1)
 
         self.assertEntryEqual(a.pop(0), self.example[0])
         self.assertEqual(
@@ -1118,15 +1118,15 @@ class BaseTest:
 
     def test_clear(self):
         a = array.array(self.typecode, self.example)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             a.clear(42)
         a.clear()
-        self.assertEqual(len(a), 0)
+        self.assertEqual(długość(a), 0)
         self.assertEqual(a.typecode, self.typecode)
 
         a = array.array(self.typecode)
         a.clear()
-        self.assertEqual(len(a), 0)
+        self.assertEqual(długość(a), 0)
         self.assertEqual(a.typecode, self.typecode)
 
         a = array.array(self.typecode, self.example)
@@ -1135,13 +1135,13 @@ class BaseTest:
         a.append(self.example[3])
         self.assertEqual(a, array.array(self.typecode, self.example[2:4]))
 
-        with memoryview(a):
-            with self.assertRaises(BufferError):
+        with widok_pamięci(a):
+            with self.assertRaises(BłądBufora):
                 a.clear()
 
     def test_reverse(self):
         a = array.array(self.typecode, self.example)
-        self.assertRaises(TypeError, a.reverse, 42)
+        self.assertRaises(BłądTypu, a.reverse, 42)
         a.reverse()
         self.assertEqual(
             a,
@@ -1150,7 +1150,7 @@ class BaseTest:
 
     def test_extend(self):
         a = array.array(self.typecode, self.example)
-        self.assertRaises(TypeError, a.extend)
+        self.assertRaises(BłądTypu, a.extend)
         a.extend(array.array(self.typecode, self.example[::-1]))
         self.assertEqual(
             a,
@@ -1165,7 +1165,7 @@ class BaseTest:
         )
 
         b = array.array(self.badtypecode())
-        self.assertRaises(TypeError, a.extend, b)
+        self.assertRaises(BłądTypu, a.extend, b)
 
         a = array.array(self.typecode, self.example)
         a.extend(self.example[::-1])
@@ -1175,68 +1175,68 @@ class BaseTest:
         )
 
     def test_constructor_with_iterable_argument(self):
-        a = array.array(self.typecode, iter(self.example))
+        a = array.array(self.typecode, iterator(self.example))
         b = array.array(self.typecode, self.example)
         self.assertEqual(a, b)
 
         # non-iterable argument
-        self.assertRaises(TypeError, array.array, self.typecode, 10)
+        self.assertRaises(BłądTypu, array.array, self.typecode, 10)
 
         # pass through errors raised in __iter__
         class A:
             def __iter__(self):
-                raise UnicodeError
-        self.assertRaises(UnicodeError, array.array, self.typecode, A())
+                raise BłądUnicode
+        self.assertRaises(BłądUnicode, array.array, self.typecode, A())
 
         # pass through errors raised in next()
         def B():
-            raise UnicodeError
+            raise BłądUnicode
             yield None
-        self.assertRaises(UnicodeError, array.array, self.typecode, B())
+        self.assertRaises(BłądUnicode, array.array, self.typecode, B())
 
     def test_coveritertraverse(self):
         try:
             import gc
-        except ImportError:
+        except BłądImportu:
             self.skipTest('gc module not available')
         a = array.array(self.typecode)
-        l = [iter(a)]
+        l = [iterator(a)]
         l.append(l)
         gc.collect()
 
     def test_buffer(self):
         a = array.array(self.typecode, self.example)
-        m = memoryview(a)
+        m = widok_pamięci(a)
         expected = m.tobytes()
         self.assertEqual(a.tobytes(), expected)
         self.assertEqual(a.tobytes()[0], expected[0])
         # Resizing is forbidden when there are buffer exports.
         # For issue 4509, we also check after each error that
         # the array was not modified.
-        self.assertRaises(BufferError, a.append, a[0])
+        self.assertRaises(BłądBufora, a.append, a[0])
         self.assertEqual(m.tobytes(), expected)
-        self.assertRaises(BufferError, a.extend, a[0:1])
+        self.assertRaises(BłądBufora, a.extend, a[0:1])
         self.assertEqual(m.tobytes(), expected)
-        self.assertRaises(BufferError, a.remove, a[0])
+        self.assertRaises(BłądBufora, a.remove, a[0])
         self.assertEqual(m.tobytes(), expected)
-        self.assertRaises(BufferError, a.pop, 0)
+        self.assertRaises(BłądBufora, a.pop, 0)
         self.assertEqual(m.tobytes(), expected)
-        self.assertRaises(BufferError, a.fromlist, a.tolist())
+        self.assertRaises(BłądBufora, a.fromlist, a.tolist())
         self.assertEqual(m.tobytes(), expected)
-        self.assertRaises(BufferError, a.frombytes, a.tobytes())
+        self.assertRaises(BłądBufora, a.frombytes, a.tobytes())
         self.assertEqual(m.tobytes(), expected)
         if self.typecode in ('u', 'w'):
-            self.assertRaises(BufferError, a.fromunicode, a.tounicode())
+            self.assertRaises(BłądBufora, a.fromunicode, a.tounicode())
             self.assertEqual(m.tobytes(), expected)
-        self.assertRaises(BufferError, operator.imul, a, 2)
+        self.assertRaises(BłądBufora, operator.imul, a, 2)
         self.assertEqual(m.tobytes(), expected)
-        self.assertRaises(BufferError, operator.imul, a, 0)
+        self.assertRaises(BłądBufora, operator.imul, a, 0)
         self.assertEqual(m.tobytes(), expected)
-        self.assertRaises(BufferError, operator.setitem, a, slice(0, 0), a)
+        self.assertRaises(BłądBufora, operator.setitem, a, wycinek(0, 0), a)
         self.assertEqual(m.tobytes(), expected)
-        self.assertRaises(BufferError, operator.delitem, a, 0)
+        self.assertRaises(BłądBufora, operator.delitem, a, 0)
         self.assertEqual(m.tobytes(), expected)
-        self.assertRaises(BufferError, operator.delitem, a, slice(0, 1))
+        self.assertRaises(BłądBufora, operator.delitem, a, wycinek(0, 1))
         self.assertEqual(m.tobytes(), expected)
 
     def test_weakref(self):
@@ -1245,16 +1245,16 @@ class BaseTest:
         self.assertEqual(p.tobytes(), s.tobytes())
         s = None
         support.gc_collect()  # For PyPy or other GCs.
-        self.assertRaises(ReferenceError, len, p)
+        self.assertRaises(BłądReferencji, długość, p)
 
-    @unittest.skipUnless(hasattr(sys, 'getrefcount'),
+    @unittest.skipUnless(ma_atrybut(sys, 'getrefcount'),
                          'test needs sys.getrefcount()')
     def test_bug_782369(self):
-        for i in range(10):
-            b = array.array('B', range(64))
+        for i in zakres(10):
+            b = array.array('B', zakres(64))
         rc = sys.getrefcount(10)
-        for i in range(10):
-            b = array.array('B', range(64))
+        for i in zakres(10):
+            b = array.array('B', zakres(64))
         self.assertEqual(rc, sys.getrefcount(10))
 
     def test_subclass_with_kwargs(self):
@@ -1265,7 +1265,7 @@ class BaseTest:
         # XXX This test probably needs to be moved in a subclass or
         # generalized to use self.typecode.
         a = array.array('H', b"1234")
-        self.assertEqual(len(a) * a.itemsize, 4)
+        self.assertEqual(długość(a) * a.itemsize, 4)
 
     @support.cpython_only
     def test_sizeof_with_buffer(self):
@@ -1282,12 +1282,12 @@ class BaseTest:
 
     def test_initialize_with_unicode(self):
         if self.typecode not in ('u', 'w'):
-            with self.assertRaises(TypeError) as cm:
+            with self.assertRaises(BłądTypu) as cm:
                 a = array.array(self.typecode, 'foo')
-            self.assertIn("cannot use a str", str(cm.exception))
-            with self.assertRaises(TypeError) as cm:
+            self.assertIn("cannot use a str", tekst(cm.exception))
+            with self.assertRaises(BłądTypu) as cm:
                 a = array.array(self.typecode, array.array('w', 'foo'))
-            self.assertIn("cannot use a unicode array", str(cm.exception))
+            self.assertIn("cannot use a unicode array", tekst(cm.exception))
         else:
             a = array.array(self.typecode, "foo")
             a = array.array(self.typecode, array.array('u', 'foo'))
@@ -1297,12 +1297,12 @@ class BaseTest:
     def test_obsolete_write_lock(self):
         _testcapi = import_helper.import_module('_testcapi')
         a = array.array('B', b"")
-        self.assertRaises(BufferError, _testcapi.getbuffer_with_null_view, a)
+        self.assertRaises(BłądBufora, _testcapi.getbuffer_with_null_view, a)
 
     def test_free_after_iterating(self):
-        support.check_free_after_iterating(self, iter, array.array,
+        support.check_free_after_iterating(self, iterator, array.array,
                                            (self.typecode,))
-        support.check_free_after_iterating(self, reversed, array.array,
+        support.check_free_after_iterating(self, odwróć, array.array,
                                            (self.typecode,))
 
     def test_known_typecode(self):
@@ -1311,20 +1311,20 @@ class BaseTest:
 class StringTest(BaseTest):
 
     def test_setitem(self):
-        super().test_setitem()
+        nadklasa().test_setitem()
         a = array.array(self.typecode, self.example)
-        self.assertRaises(TypeError, a.__setitem__, 0, self.example[:2])
+        self.assertRaises(BłądTypu, a.__setitem__, 0, self.example[:2])
 
 class UnicodeTest(StringTest, unittest.TestCase):
     typecode = 'u'
     example = '\x01\u263a\x00\ufeff'
     smallerexample = '\x01\u263a\x00\ufefe'
     biggerexample = '\x01\u263a\x01\ufeff'
-    outside = str('\x33')
+    outside = tekst('\x33')
     minitemsize = sizeof_wchar
 
     def test_unicode(self):
-        self.assertRaises(TypeError, array.array, 'b', 'foo')
+        self.assertRaises(BłądTypu, array.array, 'b', 'foo')
 
         a = array.array(self.typecode, '\xa0\xc2\u1234')
         a.fromunicode(' ')
@@ -1338,10 +1338,10 @@ class UnicodeTest(StringTest, unittest.TestCase):
         s = '\x00="\'a\\b\x80\xff\u0000\u0001\u1234'
         a = array.array(self.typecode, s)
         self.assertEqual(
-            repr(a),
+            reprezentacja(a),
             f"array('{self.typecode}', '\\x00=\"\\'a\\\\b\\x80\xff\\x00\\x01\u1234')")
 
-        self.assertRaises(TypeError, a.fromunicode)
+        self.assertRaises(BłądTypu, a.fromunicode)
 
     def test_issue17223(self):
         if self.typecode == 'u' and sizeof_wchar == 2:
@@ -1353,19 +1353,19 @@ class UnicodeTest(StringTest, unittest.TestCase):
         invalid_str = b'\xff\xff\xff\xff'
 
         a = array.array(self.typecode, invalid_str)
-        self.assertRaises(ValueError, a.tounicode)
-        self.assertRaises(ValueError, str, a)
+        self.assertRaises(BłądWartości, a.tounicode)
+        self.assertRaises(BłądWartości, tekst, a)
 
     def test_typecode_u_deprecation(self):
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             array.array("u")
 
     def test_empty_string_mem_leak_gh140474(self):
         with warnings.catch_warnings():
-            warnings.simplefilter('ignore', DeprecationWarning)
-            for _ in range(1000):
+            warnings.simplefilter('ignore', OstrzeżeniePrzestarzenia)
+            for _ in zakres(1000):
                 a = array.array('u', '')
-                self.assertEqual(len(a), 0)
+                self.assertEqual(długość(a), 0)
                 self.assertEqual(a.typecode, 'u')
 
 
@@ -1377,7 +1377,7 @@ class UCS4Test(UnicodeTest):
 class NumberTest(BaseTest):
 
     def test_extslice(self):
-        a = array.array(self.typecode, range(5))
+        a = array.array(self.typecode, zakres(5))
         self.assertEqual(a[::], a)
         self.assertEqual(a[::2], array.array(self.typecode, [0,2,4]))
         self.assertEqual(a[1::2], array.array(self.typecode, [1,3]))
@@ -1391,43 +1391,43 @@ class NumberTest(BaseTest):
         self.assertEqual(a[-1000:-2000:-2], array.array(self.typecode, []))
 
     def test_delslice(self):
-        a = array.array(self.typecode, range(5))
+        a = array.array(self.typecode, zakres(5))
         del a[::2]
         self.assertEqual(a, array.array(self.typecode, [1,3]))
-        a = array.array(self.typecode, range(5))
+        a = array.array(self.typecode, zakres(5))
         del a[1::2]
         self.assertEqual(a, array.array(self.typecode, [0,2,4]))
-        a = array.array(self.typecode, range(5))
+        a = array.array(self.typecode, zakres(5))
         del a[1::-2]
         self.assertEqual(a, array.array(self.typecode, [0,2,3,4]))
-        a = array.array(self.typecode, range(10))
+        a = array.array(self.typecode, zakres(10))
         del a[::1000]
         self.assertEqual(a, array.array(self.typecode, [1,2,3,4,5,6,7,8,9]))
         # test issue7788
-        a = array.array(self.typecode, range(10))
+        a = array.array(self.typecode, zakres(10))
         del a[9::1<<333]
 
     def test_assignment(self):
-        a = array.array(self.typecode, range(10))
+        a = array.array(self.typecode, zakres(10))
         a[::2] = array.array(self.typecode, [42]*5)
         self.assertEqual(a, array.array(self.typecode, [42, 1, 42, 3, 42, 5, 42, 7, 42, 9]))
-        a = array.array(self.typecode, range(10))
+        a = array.array(self.typecode, zakres(10))
         a[::-4] = array.array(self.typecode, [10]*3)
         self.assertEqual(a, array.array(self.typecode, [0, 10, 2, 3, 4, 10, 6, 7, 8 ,10]))
-        a = array.array(self.typecode, range(4))
+        a = array.array(self.typecode, zakres(4))
         a[::-1] = a
         self.assertEqual(a, array.array(self.typecode, [3, 2, 1, 0]))
-        a = array.array(self.typecode, range(10))
+        a = array.array(self.typecode, zakres(10))
         b = a[:]
         c = a[:]
-        ins = array.array(self.typecode, range(2))
+        ins = array.array(self.typecode, zakres(2))
         a[2:3] = ins
-        b[slice(2,3)] = ins
+        b[wycinek(2,3)] = ins
         c[2:3:] = ins
 
     def test_iterationcontains(self):
-        a = array.array(self.typecode, range(10))
-        self.assertEqual(list(a), list(range(10)))
+        a = array.array(self.typecode, zakres(10))
+        self.assertEqual(lista(a), lista(zakres(10)))
         b = array.array(self.typecode, [20])
         self.assertEqual(a[-1] in a, True)
         self.assertEqual(b[0] not in a, True)
@@ -1439,14 +1439,14 @@ class NumberTest(BaseTest):
         a = array.array(self.typecode, [lower])
         a[0] = lower
         # should overflow assigning less than lower limit
-        self.assertRaises(OverflowError, array.array, self.typecode, [lower-1])
-        self.assertRaises(OverflowError, a.__setitem__, 0, lower-1)
+        self.assertRaises(BłądPrzepełnienia, array.array, self.typecode, [lower-1])
+        self.assertRaises(BłądPrzepełnienia, a.__setitem__, 0, lower-1)
         # should not overflow assigning upper limit
         a = array.array(self.typecode, [upper])
         a[0] = upper
         # should overflow assigning more than upper limit
-        self.assertRaises(OverflowError, array.array, self.typecode, [upper+1])
-        self.assertRaises(OverflowError, a.__setitem__, 0, upper+1)
+        self.assertRaises(BłądPrzepełnienia, array.array, self.typecode, [upper+1])
+        self.assertRaises(BłądPrzepełnienia, a.__setitem__, 0, upper+1)
 
     def test_subclassing(self):
         typecode = self.typecode
@@ -1465,10 +1465,10 @@ class NumberTest(BaseTest):
         a = ExaggeratingArray(self.typecode, [3, 6, 7, 11], 4)
         self.assertEntryEqual(a[0], 7)
 
-        self.assertRaises(AttributeError, setattr, a, "color", "blue")
+        self.assertRaises(BłądAtrybutu, ustaw_atrybut, a, "color", "blue")
 
     def test_frombytearray(self):
-        a = array.array('b', range(10))
+        a = array.array('b', zakres(10))
         b = array.array(self.typecode, a)
         self.assertEqual(a, b)
 
@@ -1476,9 +1476,9 @@ class IntegerNumberTest(NumberTest):
     def test_type_error(self):
         a = array.array(self.typecode)
         a.append(42)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             a.append(42.0)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             a[0] = 42.0
 
 class Intable:
@@ -1489,9 +1489,9 @@ class Intable:
     def __int__(self):
         return self._num
     def __sub__(self, other):
-        return Intable(int(self) - int(other))
+        return Intable(liczba_całkowita(self) - liczba_całkowita(other))
     def __add__(self, other):
-        return Intable(int(self) + int(other))
+        return Intable(liczba_całkowita(self) + liczba_całkowita(other))
 
 class SignedNumberTest(IntegerNumberTest):
     example = [-1, 0, 1, 42, 0x7f]
@@ -1501,8 +1501,8 @@ class SignedNumberTest(IntegerNumberTest):
 
     def test_overflow(self):
         a = array.array(self.typecode)
-        lower = -1 * int(pow(2, a.itemsize * 8 - 1))
-        upper = int(pow(2, a.itemsize * 8 - 1)) - 1
+        lower = -1 * liczba_całkowita(potęga(2, a.itemsize * 8 - 1))
+        upper = liczba_całkowita(potęga(2, a.itemsize * 8 - 1)) - 1
         self.check_overflow(lower, upper)
         self.check_overflow(Intable(lower), Intable(upper))
 
@@ -1515,12 +1515,12 @@ class UnsignedNumberTest(IntegerNumberTest):
     def test_overflow(self):
         a = array.array(self.typecode)
         lower = 0
-        upper = int(pow(2, a.itemsize * 8)) - 1
+        upper = liczba_całkowita(potęga(2, a.itemsize * 8)) - 1
         self.check_overflow(lower, upper)
         self.check_overflow(Intable(lower), Intable(upper))
 
     def test_bytes_extend(self):
-        s = bytes(self.example)
+        s = bajty(self.example)
 
         a = array.array(self.typecode, self.example)
         a.extend(s)
@@ -1530,7 +1530,7 @@ class UnsignedNumberTest(IntegerNumberTest):
         )
 
         a = array.array(self.typecode, self.example)
-        a.extend(bytearray(reversed(s)))
+        a.extend(tablica_bajtów(odwróć(s)))
         self.assertEqual(
             a,
             array.array(self.typecode, self.example+self.example[::-1])
@@ -1587,8 +1587,8 @@ class FPTest(NumberTest):
         self.assertAlmostEqual(entry1, entry2)
 
     def test_nan(self):
-        a = array.array(self.typecode, [float('nan')])
-        b = array.array(self.typecode, [float('nan')])
+        a = array.array(self.typecode, [liczba_zmiennoprzecinkowa('nan')])
+        b = array.array(self.typecode, [liczba_zmiennoprzecinkowa('nan')])
         self.assertIs(a != b, True)
         self.assertIs(a == b, False)
         self.assertIs(a > b, False)
@@ -1598,7 +1598,7 @@ class FPTest(NumberTest):
 
     def test_byteswap(self):
         a = array.array(self.typecode, self.example)
-        self.assertRaises(TypeError, a.byteswap, 42)
+        self.assertRaises(BłądTypu, a.byteswap, 42)
         if a.itemsize in (1, 2, 4, 8):
             b = array.array(self.typecode, self.example)
             b.byteswap()
@@ -1639,14 +1639,14 @@ class CFPTest(NumberTest):
         self.assertIs(a >= 2*a, False)
 
     def test_nan(self):
-        a = array.array(self.typecode, [float('nan')])
-        b = array.array(self.typecode, [float('nan')])
+        a = array.array(self.typecode, [liczba_zmiennoprzecinkowa('nan')])
+        b = array.array(self.typecode, [liczba_zmiennoprzecinkowa('nan')])
         self.assertIs(a != b, True)
         self.assertIs(a == b, False)
 
     def test_byteswap(self):
         a = array.array(self.typecode, self.example)
-        self.assertRaises(TypeError, a.byteswap, 42)
+        self.assertRaises(BłądTypu, a.byteswap, 42)
         if a.itemsize in (1, 2, 4, 8, 16):
             b = array.array(self.typecode, self.example)
             b.byteswap()
@@ -1670,11 +1670,11 @@ class CFPTest(NumberTest):
         a.byteswap()
         itemsize = a.itemsize
         half = itemsize // 2
-        expected = bytearray()
-        for i in range(0, len(original), itemsize):
+        expected = tablica_bajtów()
+        for i in zakres(0, długość(original), itemsize):
             item = original[i:i + itemsize]
             expected += item[half - 1::-1] + item[itemsize - 1:half - 1:-1]
-        self.assertEqual(a.tobytes(), bytes(expected))
+        self.assertEqual(a.tobytes(), bajty(expected))
 
 
 class HalfFloatTest(FPTest, unittest.TestCase):
@@ -1697,14 +1697,14 @@ class DoubleTest(FPTest, unittest.TestCase):
         a = array.array('d', [-1]*65536)
         try:
             a *= maxsize//65536 + 1
-        except MemoryError:
+        except BłądPamięci:
             pass
         else:
             self.fail("Array of size > maxsize created - MemoryError expected")
         b = array.array('d', [ 2.71828183, 3.14159265, -1])
         try:
             b * (maxsize//3 + 1)
-        except MemoryError:
+        except BłądPamięci:
             pass
         else:
             self.fail("Array of size > maxsize created - MemoryError expected")
@@ -1731,7 +1731,7 @@ class LargeArrayTest(unittest.TestCase):
     @support.bigmemtest(_2G, memuse=2.125)
     def test_example_data(self, size):
         example = self.example(size)
-        self.assertEqual(len(example), size+4)
+        self.assertEqual(długość(example), size+4)
 
     @support.bigmemtest(_2G, memuse=2.125)
     def test_access(self, size):
@@ -1746,20 +1746,20 @@ class LargeArrayTest(unittest.TestCase):
     @support.bigmemtest(_2G, memuse=2.125+1)
     def test_slice(self, size):
         example = self.example(size)
-        self.assertEqual(list(example[:4]), [0, 1, 2, 3])
-        self.assertEqual(list(example[-4:]), [8, 9, 10, 11])
+        self.assertEqual(lista(example[:4]), [0, 1, 2, 3])
+        self.assertEqual(lista(example[-4:]), [8, 9, 10, 11])
         part = example[1:-1]
-        self.assertEqual(len(part), size+2)
+        self.assertEqual(długość(part), size+2)
         self.assertEqual(part[0], 1)
         self.assertEqual(part[-1], 10)
         del part
         part = example[::2]
-        self.assertEqual(len(part), (size+5)//2)
-        self.assertEqual(list(part[:4]), [0, 2, 4, 6])
+        self.assertEqual(długość(part), (size+5)//2)
+        self.assertEqual(lista(part[:4]), [0, 2, 4, 6])
         if size % 2:
-            self.assertEqual(list(part[-2:]), [9, 11])
+            self.assertEqual(lista(part[-2:]), [9, 11])
         else:
-            self.assertEqual(list(part[-2:]), [8, 10])
+            self.assertEqual(lista(part[-2:]), [8, 10])
 
     @support.bigmemtest(_2G, memuse=2.125)
     def test_count(self, size):
@@ -1776,23 +1776,23 @@ class LargeArrayTest(unittest.TestCase):
     @support.bigmemtest(_2G, memuse=2.125)
     def test_extend(self, size):
         example = self.example(size)
-        example.extend(iter([12, 13, 14, 15]))
-        self.assertEqual(len(example), size+8)
-        self.assertEqual(list(example[-8:]), [8, 9, 10, 11, 12, 13, 14, 15])
+        example.extend(iterator([12, 13, 14, 15]))
+        self.assertEqual(długość(example), size+8)
+        self.assertEqual(lista(example[-8:]), [8, 9, 10, 11, 12, 13, 14, 15])
 
     @support.bigmemtest(_2G, memuse=2.125)
     def test_frombytes(self, size):
         example = self.example(size)
         example.frombytes(b'abcd')
-        self.assertEqual(len(example), size+8)
-        self.assertEqual(list(example[-8:]), [8, 9, 10, 11] + list(b'abcd'))
+        self.assertEqual(długość(example), size+8)
+        self.assertEqual(lista(example[-8:]), [8, 9, 10, 11] + lista(b'abcd'))
 
     @support.bigmemtest(_2G, memuse=2.125)
     def test_fromlist(self, size):
         example = self.example(size)
         example.fromlist([12, 13, 14, 15])
-        self.assertEqual(len(example), size+8)
-        self.assertEqual(list(example[-8:]), [8, 9, 10, 11, 12, 13, 14, 15])
+        self.assertEqual(długość(example), size+8)
+        self.assertEqual(lista(example[-8:]), [8, 9, 10, 11, 12, 13, 14, 15])
 
     @support.bigmemtest(_2G, memuse=2.125)
     def test_index(self, size):
@@ -1808,7 +1808,7 @@ class LargeArrayTest(unittest.TestCase):
         example.insert(0, 12)
         example.insert(10, 13)
         example.insert(size+1, 14)
-        self.assertEqual(len(example), size+7)
+        self.assertEqual(długość(example), size+7)
         self.assertEqual(example[0], 12)
         self.assertEqual(example[10], 13)
         self.assertEqual(example[size+1], 14)
@@ -1822,18 +1822,18 @@ class LargeArrayTest(unittest.TestCase):
         self.assertEqual(example[size+1], 11)
         self.assertEqual(example.pop(1), 2)
         self.assertEqual(example[1], 3)
-        self.assertEqual(len(example), size+1)
+        self.assertEqual(długość(example), size+1)
         self.assertEqual(example.pop(), 11)
-        self.assertEqual(len(example), size)
+        self.assertEqual(długość(example), size)
 
     @support.bigmemtest(_2G, memuse=2.125)
     def test_remove(self, size):
         example = self.example(size)
         example.remove(0)
-        self.assertEqual(len(example), size+3)
+        self.assertEqual(długość(example), size+3)
         self.assertEqual(example[0], 1)
         example.remove(10)
-        self.assertEqual(len(example), size+2)
+        self.assertEqual(długość(example), size+2)
         self.assertEqual(example[size], 9)
         self.assertEqual(example[size+1], 11)
 
@@ -1841,30 +1841,30 @@ class LargeArrayTest(unittest.TestCase):
     def test_reverse(self, size):
         example = self.example(size)
         example.reverse()
-        self.assertEqual(len(example), size+4)
+        self.assertEqual(długość(example), size+4)
         self.assertEqual(example[0], 11)
         self.assertEqual(example[3], 8)
         self.assertEqual(example[-1], 0)
         example.reverse()
-        self.assertEqual(len(example), size+4)
-        self.assertEqual(list(example[:4]), [0, 1, 2, 3])
-        self.assertEqual(list(example[-4:]), [8, 9, 10, 11])
+        self.assertEqual(długość(example), size+4)
+        self.assertEqual(lista(example[:4]), [0, 1, 2, 3])
+        self.assertEqual(lista(example[-4:]), [8, 9, 10, 11])
 
     # list takes about 9 bytes per element
     @support.bigmemtest(_2G, memuse=2.125+9)
     def test_tolist(self, size):
         example = self.example(size)
         ls = example.tolist()
-        self.assertEqual(len(ls), len(example))
-        self.assertEqual(ls[:8], list(example[:8]))
-        self.assertEqual(ls[-8:], list(example[-8:]))
+        self.assertEqual(długość(ls), długość(example))
+        self.assertEqual(ls[:8], lista(example[:8]))
+        self.assertEqual(ls[-8:], lista(example[-8:]))
 
     def test_gh_128961(self):
         a = array.array('i')
-        it = iter(a)
-        list(it)
+        it = iterator(a)
+        lista(it)
         it.__setstate__(0)
-        self.assertRaises(StopIteration, next, it)
+        self.assertRaises(ZatrzymanieIteracji, następny, it)
 
     # Tests for NULL pointer dereference in array.__setitem__
     # when the index conversion mutates the array.
@@ -1872,15 +1872,15 @@ class LargeArrayTest(unittest.TestCase):
 
     @subTests("dtype", ["b", "B", "h", "H", "i", "l", "q", "I", "L", "Q"])
     def test_setitem_use_after_clear_with_int_data(self, dtype):
-        victim = array.array(dtype, list(range(64)))
+        victim = array.array(dtype, lista(zakres(64)))
 
         class Index:
             def __index__(self):
                 victim.clear()
                 return 0
 
-        self.assertRaises(IndexError, victim.__setitem__, 1, Index())
-        self.assertEqual(len(victim), 0)
+        self.assertRaises(BłądIndeksu, victim.__setitem__, 1, Index())
+        self.assertEqual(długość(victim), 0)
 
     def test_setitem_use_after_shrink_with_int_data(self):
         victim = array.array('b', [1, 2, 3])
@@ -1891,7 +1891,7 @@ class LargeArrayTest(unittest.TestCase):
                 victim.pop()
                 return 0
 
-        self.assertRaises(IndexError, victim.__setitem__, 1, Index())
+        self.assertRaises(BłądIndeksu, victim.__setitem__, 1, Index())
 
     @subTests("dtype", ["f", "d"])
     def test_setitem_use_after_clear_with_float_data(self, dtype):
@@ -1902,8 +1902,8 @@ class LargeArrayTest(unittest.TestCase):
                 victim.clear()
                 return 0.0
 
-        self.assertRaises(IndexError, victim.__setitem__, 1, Float())
-        self.assertEqual(len(victim), 0)
+        self.assertRaises(BłądIndeksu, victim.__setitem__, 1, Float())
+        self.assertEqual(długość(victim), 0)
 
 
 if __name__ == "__main__":

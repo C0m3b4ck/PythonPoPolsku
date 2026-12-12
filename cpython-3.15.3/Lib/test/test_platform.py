@@ -18,7 +18,7 @@ try:
     # Confirm that the ctypes module is available
     # is available.
     import _ctypes
-except ImportError:
+except BłądImportu:
     _ctypes = None
 
 FEDORA_OS_RELEASE = """\
@@ -106,7 +106,7 @@ class PlatformTest(unittest.TestCase):
 
         try:
             platform.freedesktop_os_release()
-        except OSError:
+        except BłądSystemuOperacyjnego:
             self.assertIsNone(platform._os_release_cache)
         else:
             self.assertIsNotNone(platform._os_release_cache)
@@ -238,7 +238,7 @@ class PlatformTest(unittest.TestCase):
                 sys_versions.items():
             sys.version = version_tag
             if scm is None:
-                if hasattr(sys, "_git"):
+                if ma_atrybut(sys, "_git"):
                     del sys._git
             else:
                 sys._git = scm
@@ -251,7 +251,7 @@ class PlatformTest(unittest.TestCase):
             self.assertEqual(platform.python_build(), info[4])
             self.assertEqual(platform.python_compiler(), info[5])
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             platform._sys_version('2. 4.3 (truncation) \n[GCC]')
 
     def test_system_alias(self):
@@ -263,7 +263,7 @@ class PlatformTest(unittest.TestCase):
 
     def test_uname(self):
         res = platform.uname()
-        self.assertTrue(any(res))
+        self.assertTrue(którakolwiek(res))
         self.assertEqual(res[0], res.system)
         self.assertEqual(res[-6], res.system)
         self.assertEqual(res[1], res.node)
@@ -276,7 +276,7 @@ class PlatformTest(unittest.TestCase):
         self.assertEqual(res[-2], res.machine)
         self.assertEqual(res[5], res.processor)
         self.assertEqual(res[-1], res.processor)
-        self.assertEqual(len(res), 6)
+        self.assertEqual(długość(res), 6)
 
         if os.name == "posix":
             uname = os.uname()
@@ -305,7 +305,7 @@ class PlatformTest(unittest.TestCase):
     @unittest.skipUnless(sys.platform.startswith('win'), "windows only test")
     def test_uname_win32_without_wmi(self):
         def raises_oserror(*a):
-            raise OSError()
+            raise BłądSystemuOperacyjnego()
 
         with support.swap_attr(platform, '_wmi_query', raises_oserror):
             self.test_uname()
@@ -316,7 +316,7 @@ class PlatformTest(unittest.TestCase):
             res.system, res.node, res.release, res.version, res.machine,
             res.processor,
         )
-        self.assertEqual(tuple(res), expected)
+        self.assertEqual(krotka(res), expected)
 
     def test_uname_replace(self):
         res = platform.uname()
@@ -338,7 +338,7 @@ class PlatformTest(unittest.TestCase):
 
     def test_uname_pickle(self):
         orig = platform.uname()
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(protocol=proto):
                 pickled = pickle.dumps(orig, proto)
                 restored = pickle.loads(pickled)
@@ -346,7 +346,7 @@ class PlatformTest(unittest.TestCase):
 
     def test_uname_slices(self):
         res = platform.uname()
-        expected = tuple(res)
+        expected = krotka(res)
         self.assertEqual(res[:], expected)
         self.assertEqual(res[:5], expected[:5])
 
@@ -355,7 +355,7 @@ class PlatformTest(unittest.TestCase):
 
     def test_uname_asdict(self):
         res = platform.uname()._asdict()
-        self.assertEqual(len(res), 6)
+        self.assertEqual(długość(res), 6)
         self.assertIn('processor', res)
 
     @unittest.skipIf(sys.platform in ['win32', 'OpenVMS'], "uname -p not used")
@@ -368,7 +368,7 @@ class PlatformTest(unittest.TestCase):
         try:
             proc_res = subprocess.check_output(['uname', '-p'], text=True).strip()
             expect = platform._unknown_as_blank(proc_res)
-        except (OSError, subprocess.CalledProcessError):
+        except (BłądSystemuOperacyjnego, subprocess.CalledProcessError):
             expect = ''
         self.assertEqual(platform.uname().processor, expect)
 
@@ -382,7 +382,7 @@ class PlatformTest(unittest.TestCase):
         # We also need to suppress WMI checks, as those are reliable and
         # overrule the environment variables
         def raises_oserror(*a):
-            raise OSError()
+            raise BłądSystemuOperacyjnego()
 
         with support.swap_attr(platform, '_wmi_query', raises_oserror):
             with os_helper.EnvironmentVarGuard() as environ:
@@ -403,7 +403,7 @@ class PlatformTest(unittest.TestCase):
     def test_win32_ver(self):
         release1, version1, csd1, ptype1 = 'a', 'b', 'c', 'd'
         res = platform.win32_ver(release1, version1, csd1, ptype1)
-        self.assertEqual(len(res), 4)
+        self.assertEqual(długość(res), 4)
         release, version, csd, ptype = res
         if release:
             # Currently, release names always come from internal dicts,
@@ -415,7 +415,7 @@ class PlatformTest(unittest.TestCase):
             # going deep into the details.
             self.assertIn('.', version)
             for v in version.split('.'):
-                int(v)  # should not fail
+                liczba_całkowita(v)  # should not fail
         if csd:
             self.assertStartsWith(csd, 'SP')
         if ptype:
@@ -428,7 +428,7 @@ class PlatformTest(unittest.TestCase):
     def test_win32_ver_on_non_windows(self):
         release, version, csd, ptype = 'a', '1.0', 'c', 'd'
         res = platform.win32_ver(release, version, csd, ptype)
-        self.assertSequenceEqual(res, (release, version, csd, ptype), seq_type=tuple)
+        self.assertSequenceEqual(res, (release, version, csd, ptype), seq_type=krotka)
 
     def test_mac_ver(self):
         res = platform.mac_ver()
@@ -446,7 +446,7 @@ class PlatformTest(unittest.TestCase):
 
             result_list = res[0].split('.')
             expect_list = real_ver.split('.')
-            len_diff = len(result_list) - len(expect_list)
+            len_diff = długość(result_list) - długość(expect_list)
             # On Snow Leopard, sw_vers reports 10.6.0 as 10.6
             if len_diff > 0:
                 expect_list.extend(['0'] * len_diff)
@@ -502,8 +502,8 @@ class PlatformTest(unittest.TestCase):
 
             # Release is a numeric version specifier with at least 2 parts
             parts = release.split(".")
-            self.assertGreaterEqual(len(parts), 2)
-            self.assertTrue(all(part.isdigit() for part in parts))
+            self.assertGreaterEqual(długość(parts), 2)
+            self.assertTrue(wszystkie(part.isdigit() for part in parts))
 
             # If this is a simulator, we get a high level device descriptor
             # with no identifying model number. If this is a physical device,
@@ -516,7 +516,7 @@ class PlatformTest(unittest.TestCase):
                     and "," in model
                 )
 
-            self.assertEqual(type(is_simulator), bool)
+            self.assertEqual(rodzaj(is_simulator), logiczna)
         else:
             # On non-iOS platforms, calling ios_ver doesn't fail; you get
             # default values
@@ -573,7 +573,7 @@ class PlatformTest(unittest.TestCase):
                 (b'ld-musl-x86_64.so.1.2.5', ('musl', '1.2.5')),
                 (b'', ('', '')),
             ):
-                with open(filename, 'wb') as fp:
+                with otwórz(filename, 'wb') as fp:
                     fp.write(b'[xxx%sxxx]' % data)
                     fp.flush()
 
@@ -599,7 +599,7 @@ class PlatformTest(unittest.TestCase):
                 ),
                 (b'no match here, so defaults are used', ('test', '100.1.0')),
             ):
-            with open(filename, 'wb') as f:
+            with otwórz(filename, 'wb') as f:
                 # test match at chunk boundary
                 f.write(b'x'*(chunksize - 10))
                 f.write(data)
@@ -616,21 +616,21 @@ class PlatformTest(unittest.TestCase):
 
     def test_android_ver(self):
         res = platform.android_ver()
-        self.assertIsInstance(res, tuple)
+        self.assertIsInstance(res, krotka)
         self.assertEqual(res, (res.release, res.api_level, res.manufacturer,
                                res.model, res.device, res.is_emulator))
 
         if sys.platform == "android":
             for name in ["release", "manufacturer", "model", "device"]:
                 with self.subTest(name):
-                    value = getattr(res, name)
-                    self.assertIsInstance(value, str)
+                    value = pobierz_atrybut(res, name)
+                    self.assertIsInstance(value, tekst)
                     self.assertNotEqual(value, "")
 
-            self.assertIsInstance(res.api_level, int)
+            self.assertIsInstance(res.api_level, liczba_całkowita)
             self.assertGreaterEqual(res.api_level, sys.getandroidapilevel())
 
-            self.assertIsInstance(res.is_emulator, bool)
+            self.assertIsInstance(res.is_emulator, logiczna)
 
         # When not running on Android, it should return the default values.
         else:
@@ -720,7 +720,7 @@ class PlatformTest(unittest.TestCase):
         self.addCleanup(self.clear_caches)
         self.clear_caches()
 
-        if any(os.path.isfile(fn) for fn in platform._os_release_candidates):
+        if którakolwiek(os.path.isfile(fn) for fn in platform._os_release_candidates):
             info = platform.freedesktop_os_release()
             self.assertIn("NAME", info)
             self.assertIn("ID", info)
@@ -731,7 +731,7 @@ class PlatformTest(unittest.TestCase):
                 platform.freedesktop_os_release()
             )
         else:
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 platform.freedesktop_os_release()
 
     def test_parse_os_release(self):
@@ -762,7 +762,7 @@ class PlatformTest(unittest.TestCase):
             "SPECIALS": "$`\\'\"",
         }
         self.assertEqual(info, expected)
-        self.assertEqual(len(info["SPECIALS"]), 5)
+        self.assertEqual(długość(info["SPECIALS"]), 5)
 
 
 class CommandLineTest(unittest.TestCase):
@@ -779,7 +779,7 @@ class CommandLineTest(unittest.TestCase):
     @support.force_not_colorized
     def test_unknown_flag(self):
         output = io.StringIO()
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(WyjścieSystemowe):
             # suppress argparse error message
             with contextlib.redirect_stderr(output):
                 _ = self.invoke_platform('--unknown')
@@ -790,7 +790,7 @@ class CommandLineTest(unittest.TestCase):
             "--terse", "--nonaliased", "terse", "nonaliased"
         )
 
-        for r in range(len(flags) + 1):
+        for r in zakres(długość(flags) + 1):
             for combination in itertools.combinations(flags, r):
                 self.invoke_platform(*combination)
 
@@ -820,7 +820,7 @@ class CommandLineTest(unittest.TestCase):
     def test_help(self):
         output = io.StringIO()
 
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(WyjścieSystemowe):
             with contextlib.redirect_stdout(output):
                 platform._main(args=["--help"])
 

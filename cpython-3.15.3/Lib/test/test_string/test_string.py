@@ -45,19 +45,19 @@ class ModuleTest(unittest.TestCase):
         self.assertEqual(fmt.format("foo"), "foo")
         self.assertEqual(fmt.format("foo{0}", "bar"), "foobar")
         self.assertEqual(fmt.format("foo{1}{0}-{1}", "bar", 6), "foo6bar-6")
-        self.assertRaises(TypeError, fmt.format)
-        self.assertRaises(TypeError, string.Formatter.format)
+        self.assertRaises(BłądTypu, fmt.format)
+        self.assertRaises(BłądTypu, string.Formatter.format)
 
     def test_format_keyword_arguments(self):
         fmt = string.Formatter()
         self.assertEqual(fmt.format("-{arg}-", arg='test'), '-test-')
-        self.assertRaises(KeyError, fmt.format, "-{arg}-")
+        self.assertRaises(BłądKlucza, fmt.format, "-{arg}-")
         self.assertEqual(fmt.format("-{self}-", self='test'), '-test-')
-        self.assertRaises(KeyError, fmt.format, "-{self}-")
+        self.assertRaises(BłądKlucza, fmt.format, "-{self}-")
         self.assertEqual(fmt.format("-{format_string}-", format_string='test'),
                          '-test-')
-        self.assertRaises(KeyError, fmt.format, "-{format_string}-")
-        with self.assertRaisesRegex(TypeError, "format_string"):
+        self.assertRaises(BłądKlucza, fmt.format, "-{format_string}-")
+        with self.assertRaisesRegex(BłądTypu, "format_string"):
             fmt.format(format_string="-{arg}-", arg='test')
 
     def test_auto_numbering(self):
@@ -73,23 +73,23 @@ class ModuleTest(unittest.TestCase):
         self.assertEqual(fmt.format('{:^{pad}}{}', 'foo', 'bar', pad=6),
                          '{:^{pad}}{}'.format('foo', 'bar', pad=6))
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             fmt.format('foo{1}{}', 'bar', 6)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             fmt.format('foo{}{1}', 'bar', 6)
 
     def test_conversion_specifiers(self):
         fmt = string.Formatter()
         self.assertEqual(fmt.format("-{arg!r}-", arg='test'), "-'test'-")
         self.assertEqual(fmt.format("{0!s}", 'test'), 'test')
-        self.assertRaises(ValueError, fmt.format, "{0!h}", 'test')
+        self.assertRaises(BłądWartości, fmt.format, "{0!h}", 'test')
         # issue13579
         self.assertEqual(fmt.format("{0!a}", 42), '42')
         self.assertEqual(fmt.format("{0!a}",  string.ascii_letters),
             "'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'")
-        self.assertEqual(fmt.format("{0!a}",  chr(255)), "'\\xff'")
-        self.assertEqual(fmt.format("{0!a}",  chr(256)), "'\\u0100'")
+        self.assertEqual(fmt.format("{0!a}",  znak(255)), "'\\xff'")
+        self.assertEqual(fmt.format("{0!a}",  znak(256)), "'\\u0100'")
 
     def test_name_lookup(self):
         fmt = string.Formatter()
@@ -98,16 +98,16 @@ class ModuleTest(unittest.TestCase):
                 return attr
         x = AnyAttr()
         self.assertEqual(fmt.format("{0.lumber}{0.jack}", x), 'lumberjack')
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             fmt.format("{0.lumber}{0.jack}", '')
 
     def test_index_lookup(self):
         fmt = string.Formatter()
         lookup = ["eggs", "and", "spam"]
         self.assertEqual(fmt.format("{0[2]}{0[0]}", lookup), 'spameggs')
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             fmt.format("{0[2]}{0[0]}", [])
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             fmt.format("{0[2]}{0[0]}", {})
 
     def test_auto_numbering_lookup(self):
@@ -120,10 +120,10 @@ class ModuleTest(unittest.TestCase):
     def test_auto_numbering_reenterability(self):
         class ReenteringFormatter(string.Formatter):
             def format_field(self, value, format_spec):
-                if format_spec.isdigit() and int(format_spec) > 0:
-                    return self.format('{:{}}!', value, int(format_spec) - 1)
+                if format_spec.isdigit() and liczba_całkowita(format_spec) > 0:
+                    return self.format('{:{}}!', value, liczba_całkowita(format_spec) - 1)
                 else:
-                    return super().format_field(value, format_spec)
+                    return nadklasa().format_field(value, format_spec)
         fmt = ReenteringFormatter()
         x = types.SimpleNamespace(a='X')
         self.assertEqual(fmt.format('{.a:{}}', x, 3), 'X!!!')
@@ -135,11 +135,11 @@ class ModuleTest(unittest.TestCase):
                 self.namespace = namespace
 
             def get_value(self, key, args, kwds):
-                if isinstance(key, str):
+                if jest_instancją(key, tekst):
                     try:
                         # Check explicitly passed arguments first
                         return kwds[key]
-                    except KeyError:
+                    except BłądKlucza:
                         return self.namespace[key]
                 else:
                     string.Formatter.get_value(key, args, kwds)
@@ -151,7 +151,7 @@ class ModuleTest(unittest.TestCase):
     def test_override_format_field(self):
         class CallFormatter(string.Formatter):
             def format_field(self, value, format_spec):
-                return format(value(), format_spec)
+                return formatuj(value(), format_spec)
 
         fmt = CallFormatter()
         self.assertEqual(fmt.format('*{0}*', lambda : 'result'), '*result*')
@@ -162,7 +162,7 @@ class ModuleTest(unittest.TestCase):
             def convert_field(self, value, conversion):
                 if conversion == 'x':
                     return None
-                return super().convert_field(value, conversion)
+                return nadklasa().convert_field(value, conversion)
 
         fmt = XFormatter()
         self.assertEqual(fmt.format("{0!r}:{0!x}", 'foo', 'foo'), "'foo':None")
@@ -188,31 +188,31 @@ class ModuleTest(unittest.TestCase):
         class CheckAllUsedFormatter(string.Formatter):
             def check_unused_args(self, used_args, args, kwargs):
                 # Track which arguments actually got used
-                unused_args = set(kwargs.keys())
-                unused_args.update(range(0, len(args)))
+                unused_args = zbiór(kwargs.keys())
+                unused_args.update(zakres(0, długość(args)))
 
                 for arg in used_args:
                     unused_args.remove(arg)
 
                 if unused_args:
-                    raise ValueError("unused arguments")
+                    raise BłądWartości("unused arguments")
 
         fmt = CheckAllUsedFormatter()
         self.assertEqual(fmt.format("{0}", 10), "10")
         self.assertEqual(fmt.format("{0}{i}", 10, i=100), "10100")
         self.assertEqual(fmt.format("{0}{i}{1}", 10, 20, i=100), "1010020")
-        self.assertRaises(ValueError, fmt.format, "{0}{i}{1}", 10, 20, i=100, j=0)
-        self.assertRaises(ValueError, fmt.format, "{0}", 10, 20)
-        self.assertRaises(ValueError, fmt.format, "{0}", 10, 20, i=100)
-        self.assertRaises(ValueError, fmt.format, "{i}", 10, 20, i=100)
+        self.assertRaises(BłądWartości, fmt.format, "{0}{i}{1}", 10, 20, i=100, j=0)
+        self.assertRaises(BłądWartości, fmt.format, "{0}", 10, 20)
+        self.assertRaises(BłądWartości, fmt.format, "{0}", 10, 20, i=100)
+        self.assertRaises(BłądWartości, fmt.format, "{i}", 10, 20, i=100)
 
     def test_vformat_recursion_limit(self):
         fmt = string.Formatter()
         args = ()
-        kwargs = dict(i=100)
-        with self.assertRaises(ValueError) as err:
-            fmt._vformat("{i}", args, kwargs, set(), -1)
-        self.assertIn("recursion", str(err.exception))
+        kwargs = słownik(i=100)
+        with self.assertRaises(BłądWartości) as err:
+            fmt._vformat("{i}", args, kwargs, zbiór(), -1)
+        self.assertIn("recursion", tekst(err.exception))
 
 
 # Template tests (formerly housed in test_pep292.py)
@@ -225,56 +225,56 @@ class Mapping:
         obj = self
         for part in name.split('.'):
             try:
-                obj = getattr(obj, part)
-            except AttributeError:
-                raise KeyError(name)
+                obj = pobierz_atrybut(obj, part)
+            except BłądAtrybutu:
+                raise BłądKlucza(name)
         return obj
 
 
 class TestTemplate(unittest.TestCase):
     def test_regular_templates(self):
         s = Template('$who likes to eat a bag of $what worth $$100')
-        self.assertEqual(s.substitute(dict(who='tim', what='ham')),
+        self.assertEqual(s.substitute(słownik(who='tim', what='ham')),
                          'tim likes to eat a bag of ham worth $100')
-        self.assertRaises(KeyError, s.substitute, dict(who='tim'))
-        self.assertRaises(TypeError, Template.substitute)
+        self.assertRaises(BłądKlucza, s.substitute, słownik(who='tim'))
+        self.assertRaises(BłądTypu, Template.substitute)
 
     def test_regular_templates_with_braces(self):
         s = Template('$who likes ${what} for ${meal}')
-        d = dict(who='tim', what='ham', meal='dinner')
+        d = słownik(who='tim', what='ham', meal='dinner')
         self.assertEqual(s.substitute(d), 'tim likes ham for dinner')
-        self.assertRaises(KeyError, s.substitute,
-                          dict(who='tim', what='ham'))
+        self.assertRaises(BłądKlucza, s.substitute,
+                          słownik(who='tim', what='ham'))
 
     def test_regular_templates_with_upper_case(self):
         s = Template('$WHO likes ${WHAT} for ${MEAL}')
-        d = dict(WHO='tim', WHAT='ham', MEAL='dinner')
+        d = słownik(WHO='tim', WHAT='ham', MEAL='dinner')
         self.assertEqual(s.substitute(d), 'tim likes ham for dinner')
 
     def test_regular_templates_with_non_letters(self):
         s = Template('$_wh0_ likes ${_w_h_a_t_} for ${mea1}')
-        d = dict(_wh0_='tim', _w_h_a_t_='ham', mea1='dinner')
+        d = słownik(_wh0_='tim', _w_h_a_t_='ham', mea1='dinner')
         self.assertEqual(s.substitute(d), 'tim likes ham for dinner')
 
     def test_escapes(self):
         eq = self.assertEqual
         s = Template('$who likes to eat a bag of $$what worth $$100')
-        eq(s.substitute(dict(who='tim', what='ham')),
+        eq(s.substitute(słownik(who='tim', what='ham')),
            'tim likes to eat a bag of $what worth $100')
         s = Template('$who likes $$')
-        eq(s.substitute(dict(who='tim', what='ham')), 'tim likes $')
+        eq(s.substitute(słownik(who='tim', what='ham')), 'tim likes $')
 
     def test_percents(self):
         eq = self.assertEqual
         s = Template('%(foo)s $foo ${foo}')
-        d = dict(foo='baz')
+        d = słownik(foo='baz')
         eq(s.substitute(d), '%(foo)s baz baz')
         eq(s.safe_substitute(d), '%(foo)s baz baz')
 
     def test_stringification(self):
         eq = self.assertEqual
         s = Template('tim has eaten $count bags of ham today')
-        d = dict(count=7)
+        d = słownik(count=7)
         eq(s.substitute(d), 'tim has eaten 7 bags of ham today')
         eq(s.safe_substitute(d), 'tim has eaten 7 bags of ham today')
         s = Template('tim has eaten ${count} bags of ham today')
@@ -283,20 +283,20 @@ class TestTemplate(unittest.TestCase):
     def test_tupleargs(self):
         eq = self.assertEqual
         s = Template('$who ate ${meal}')
-        d = dict(who=('tim', 'fred'), meal=('ham', 'kung pao'))
+        d = słownik(who=('tim', 'fred'), meal=('ham', 'kung pao'))
         eq(s.substitute(d), "('tim', 'fred') ate ('ham', 'kung pao')")
         eq(s.safe_substitute(d), "('tim', 'fred') ate ('ham', 'kung pao')")
 
     def test_SafeTemplate(self):
         eq = self.assertEqual
         s = Template('$who likes ${what} for ${meal}')
-        eq(s.safe_substitute(dict(who='tim')), 'tim likes ${what} for ${meal}')
-        eq(s.safe_substitute(dict(what='ham')), '$who likes ham for ${meal}')
-        eq(s.safe_substitute(dict(what='ham', meal='dinner')),
+        eq(s.safe_substitute(słownik(who='tim')), 'tim likes ${what} for ${meal}')
+        eq(s.safe_substitute(słownik(what='ham')), '$who likes ham for ${meal}')
+        eq(s.safe_substitute(słownik(what='ham', meal='dinner')),
            '$who likes ham for dinner')
-        eq(s.safe_substitute(dict(who='tim', what='ham')),
+        eq(s.safe_substitute(słownik(who='tim', what='ham')),
            'tim likes ham for ${meal}')
-        eq(s.safe_substitute(dict(who='tim', what='ham', meal='dinner')),
+        eq(s.safe_substitute(słownik(who='tim', what='ham', meal='dinner')),
            'tim likes ham for dinner')
 
     def test_precompiled_pattern(self):
@@ -316,17 +316,17 @@ class TestTemplate(unittest.TestCase):
     def test_invalid_placeholders(self):
         raises = self.assertRaises
         s = Template('$who likes $')
-        raises(ValueError, s.substitute, dict(who='tim'))
+        raises(BłądWartości, s.substitute, słownik(who='tim'))
         s = Template('$who likes ${what)')
-        raises(ValueError, s.substitute, dict(who='tim'))
+        raises(BłądWartości, s.substitute, słownik(who='tim'))
         s = Template('$who likes $100')
-        raises(ValueError, s.substitute, dict(who='tim'))
+        raises(BłądWartości, s.substitute, słownik(who='tim'))
         # Template.idpattern should match to only ASCII characters.
         # https://bugs.python.org/issue31672
         s = Template("$who likes $\u0131")  # (DOTLESS I)
-        raises(ValueError, s.substitute, dict(who='tim'))
+        raises(BłądWartości, s.substitute, słownik(who='tim'))
         s = Template("$who likes $\u0130")  # (LATIN CAPITAL LETTER I WITH DOT ABOVE)
-        raises(ValueError, s.substitute, dict(who='tim'))
+        raises(BłądWartości, s.substitute, słownik(who='tim'))
 
     def test_idpattern_override(self):
         class PathPattern(Template):
@@ -343,8 +343,8 @@ class TestTemplate(unittest.TestCase):
         class MyPattern(Template):
             flags = 0
         s = MyPattern('$wHO likes ${WHAT} for ${meal}')
-        d = dict(wHO='tim', WHAT='ham', meal='dinner', w='fred')
-        self.assertRaises(ValueError, s.substitute, d)
+        d = słownik(wHO='tim', WHAT='ham', meal='dinner', w='fred')
+        self.assertRaises(BłądWartości, s.substitute, d)
         self.assertEqual(s.safe_substitute(d), 'fredHO likes ${WHAT} for dinner')
 
     def test_idpattern_override_inside_outside(self):
@@ -354,7 +354,7 @@ class TestTemplate(unittest.TestCase):
             idpattern = r'[a-z]+'
             braceidpattern = r'[A-Z]+'
             flags = 0
-        m = dict(foo='foo', BAR='BAR')
+        m = słownik(foo='foo', BAR='BAR')
         s = MyPattern('$foo ${BAR}')
         self.assertEqual(s.substitute(m), 'foo BAR')
 
@@ -365,11 +365,11 @@ class TestTemplate(unittest.TestCase):
             idpattern = r'[a-z]+'
             braceidpattern = r'[A-Z]+'
             flags = 0
-        m = dict(foo='foo', BAR='BAR')
+        m = słownik(foo='foo', BAR='BAR')
         s = MyPattern('$FOO')
-        self.assertRaises(ValueError, s.substitute, m)
+        self.assertRaises(BłądWartości, s.substitute, m)
         s = MyPattern('${bar}')
-        self.assertRaises(ValueError, s.substitute, m)
+        self.assertRaises(BłądWartości, s.substitute, m)
 
     def test_pattern_override(self):
         class MyPattern(Template):
@@ -396,8 +396,8 @@ class TestTemplate(unittest.TestCase):
             (?P<invalid>@)                      |
             """
         s = BadPattern('@bag.foo.who likes to eat a bag of @bag.what')
-        self.assertRaises(ValueError, s.substitute, {})
-        self.assertRaises(ValueError, s.safe_substitute, {})
+        self.assertRaises(BłądWartości, s.substitute, {})
+        self.assertRaises(BłądWartości, s.safe_substitute, {})
 
     def test_braced_override(self):
         class MyTemplate(Template):
@@ -412,7 +412,7 @@ class TestTemplate(unittest.TestCase):
 
         tmpl = 'PyCon in $@@location@@'
         t = MyTemplate(tmpl)
-        self.assertRaises(KeyError, t.substitute, {})
+        self.assertRaises(BłądKlucza, t.substitute, {})
         val = t.substitute({'location': 'Cleveland'})
         self.assertEqual(val, 'PyCon in Cleveland')
 
@@ -449,27 +449,27 @@ class TestTemplate(unittest.TestCase):
               )
             """
         s = MyTemplate('')
-        with self.assertRaises(ValueError) as err:
+        with self.assertRaises(BłądWartości) as err:
             s.substitute({})
-        self.assertIn('line 1, col 1', str(err.exception))
+        self.assertIn('line 1, col 1', tekst(err.exception))
 
     def test_unicode_values(self):
         s = Template('$who likes $what')
-        d = dict(who='t\xffm', what='f\xfe\fed')
+        d = słownik(who='t\xffm', what='f\xfe\fed')
         self.assertEqual(s.substitute(d), 't\xffm likes f\xfe\x0ced')
 
     def test_keyword_arguments(self):
         eq = self.assertEqual
         s = Template('$who likes $what')
         eq(s.substitute(who='tim', what='ham'), 'tim likes ham')
-        eq(s.substitute(dict(who='tim'), what='ham'), 'tim likes ham')
-        eq(s.substitute(dict(who='fred', what='kung pao'),
+        eq(s.substitute(słownik(who='tim'), what='ham'), 'tim likes ham')
+        eq(s.substitute(słownik(who='fred', what='kung pao'),
                         who='tim', what='ham'),
            'tim likes ham')
         s = Template('the mapping is $mapping')
-        eq(s.substitute(dict(foo='none'), mapping='bozo'),
+        eq(s.substitute(słownik(foo='none'), mapping='bozo'),
            'the mapping is bozo')
-        eq(s.substitute(dict(mapping='one'), mapping='two'),
+        eq(s.substitute(słownik(mapping='one'), mapping='two'),
            'the mapping is two')
 
         s = Template('the self is $self')
@@ -480,18 +480,18 @@ class TestTemplate(unittest.TestCase):
         raises = self.assertRaises
         s = Template('$who likes $what')
         eq(s.safe_substitute(who='tim', what='ham'), 'tim likes ham')
-        eq(s.safe_substitute(dict(who='tim'), what='ham'), 'tim likes ham')
-        eq(s.safe_substitute(dict(who='fred', what='kung pao'),
+        eq(s.safe_substitute(słownik(who='tim'), what='ham'), 'tim likes ham')
+        eq(s.safe_substitute(słownik(who='fred', what='kung pao'),
                         who='tim', what='ham'),
            'tim likes ham')
         s = Template('the mapping is $mapping')
-        eq(s.safe_substitute(dict(foo='none'), mapping='bozo'),
+        eq(s.safe_substitute(słownik(foo='none'), mapping='bozo'),
            'the mapping is bozo')
-        eq(s.safe_substitute(dict(mapping='one'), mapping='two'),
+        eq(s.safe_substitute(słownik(mapping='one'), mapping='two'),
            'the mapping is two')
-        d = dict(mapping='one')
-        raises(TypeError, s.substitute, d, {})
-        raises(TypeError, s.safe_substitute, d, {})
+        d = słownik(mapping='one')
+        raises(BłądTypu, s.substitute, d, {})
+        raises(BłądTypu, s.safe_substitute, d, {})
 
         s = Template('the self is $self')
         eq(s.safe_substitute(self='bozo'), 'the self is bozo')
@@ -503,17 +503,17 @@ class TestTemplate(unittest.TestCase):
             delimiter = '&'
         s = AmpersandTemplate('this &gift is for &{who} &&')
         eq(s.substitute(gift='bud', who='you'), 'this bud is for you &')
-        raises(KeyError, s.substitute)
+        raises(BłądKlucza, s.substitute)
         eq(s.safe_substitute(gift='bud', who='you'), 'this bud is for you &')
         eq(s.safe_substitute(), 'this &gift is for &{who} &')
         s = AmpersandTemplate('this &gift is for &{who} &')
-        raises(ValueError, s.substitute, dict(gift='bud', who='you'))
+        raises(BłądWartości, s.substitute, słownik(gift='bud', who='you'))
         eq(s.safe_substitute(), 'this &gift is for &{who} &')
 
         class PieDelims(Template):
             delimiter = '@'
         s = PieDelims('@who likes to eat a bag of @{what} worth $100')
-        self.assertEqual(s.substitute(dict(who='tim', what='ham')),
+        self.assertEqual(s.substitute(słownik(who='tim', what='ham')),
                          'tim likes to eat a bag of ham worth $100')
 
     def test_is_valid(self):
@@ -535,7 +535,7 @@ class TestTemplate(unittest.TestCase):
             (?P<invalid>@)                      |
             """
         s = BadPattern('@bag.foo.who likes to eat a bag of @bag.what')
-        self.assertRaises(ValueError, s.is_valid)
+        self.assertRaises(BłądWartości, s.is_valid)
 
     def test_get_identifiers(self):
         eq = self.assertEqual
@@ -565,7 +565,7 @@ class TestTemplate(unittest.TestCase):
             (?P<invalid>@)                      |
             """
         s = BadPattern('@bag.foo.who likes to eat a bag of @bag.what')
-        self.assertRaises(ValueError, s.get_identifiers)
+        self.assertRaises(BłądWartości, s.get_identifiers)
 
 
 if __name__ == '__main__':

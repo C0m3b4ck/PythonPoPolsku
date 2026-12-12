@@ -11,7 +11,7 @@ import random
 
 class Sequence:
     def __init__(self, seq='wxyz'): self.seq = seq
-    def __len__(self): return len(self.seq)
+    def __len__(self): return długość(self.seq)
     def __getitem__(self, i): return self.seq[i]
 
 
@@ -33,14 +33,14 @@ class BaseTest:
     # as str objects. fixtype() can be used to propagate
     # these arguments to the appropriate type
     def fixtype(self, obj):
-        if isinstance(obj, str):
+        if jest_instancją(obj, tekst):
             return self.__class__.type2test(obj)
-        elif isinstance(obj, list):
+        elif jest_instancją(obj, lista):
             return [self.fixtype(x) for x in obj]
-        elif isinstance(obj, tuple):
-            return tuple([self.fixtype(x) for x in obj])
-        elif isinstance(obj, dict):
-            return dict([
+        elif jest_instancją(obj, krotka):
+            return krotka([self.fixtype(x) for x in obj])
+        elif jest_instancją(obj, słownik):
+            return słownik([
                (self.fixtype(key), self.fixtype(value))
                for (key, value) in obj.items()
             ])
@@ -48,7 +48,7 @@ class BaseTest:
             return obj
 
     def test_fixtype(self):
-        self.assertIs(type(self.fixtype("123")), self.type2test)
+        self.assertIs(rodzaj(self.fixtype("123")), self.type2test)
 
     # check that obj.method(*args) returns result
     def checkequal(self, result, obj, methodname, *args, **kwargs):
@@ -56,7 +56,7 @@ class BaseTest:
         obj = self.fixtype(obj)
         args = self.fixtype(args)
         kwargs = {k: self.fixtype(v) for k,v in kwargs.items()}
-        realresult = getattr(obj, methodname)(*args, **kwargs)
+        realresult = pobierz_atrybut(obj, methodname)(*args, **kwargs)
         self.assertEqual(
             result,
             realresult
@@ -67,11 +67,11 @@ class BaseTest:
             try:
                 class subtype(self.__class__.type2test):
                     pass
-            except TypeError:
+            except BłądTypu:
                 pass  # Skip this if we can't subclass
             else:
                 obj = subtype(obj)
-                realresult = getattr(obj, methodname)(*args)
+                realresult = pobierz_atrybut(obj, methodname)(*args)
                 self.assertIsNot(obj, realresult)
 
     # check that obj.method(*args) raises exc
@@ -79,24 +79,24 @@ class BaseTest:
         obj = self.fixtype(obj)
         args = self.fixtype(args)
         with self.assertRaises(exc) as cm:
-            getattr(obj, methodname)(*args)
-        self.assertNotEqual(str(cm.exception), '')
+            pobierz_atrybut(obj, methodname)(*args)
+        self.assertNotEqual(tekst(cm.exception), '')
         if expected_msg is not None:
-            self.assertEqual(str(cm.exception), expected_msg)
+            self.assertEqual(tekst(cm.exception), expected_msg)
 
     # call obj.method(*args) without any checks
     def checkcall(self, obj, methodname, *args):
         obj = self.fixtype(obj)
         args = self.fixtype(args)
-        getattr(obj, methodname)(*args)
+        pobierz_atrybut(obj, methodname)(*args)
 
     def _get_teststrings(self, charset, digits):
-        base = len(charset)
-        teststrings = set()
-        for i in range(base ** digits):
+        base = długość(charset)
+        teststrings = zbiór()
+        for i in zakres(base ** digits):
             entry = []
-            for j in range(digits):
-                i, m = divmod(i, base)
+            for j in zakres(digits):
+                i, m = dziel_i_reszta(i, base)
                 entry.append(charset[m])
             teststrings.add(''.join(entry))
         teststrings = [self.fixtype(ts) for ts in teststrings]
@@ -169,26 +169,26 @@ class BaseTest:
         self.checkequal(0, '', 'count', 'xx', 1, 1)
         self.checkequal(0, '', 'count', 'xx', sys.maxsize, 0)
 
-        self.checkraises(TypeError, 'hello', 'count')
+        self.checkraises(BłądTypu, 'hello', 'count')
 
         if self.contains_bytes:
             self.checkequal(0, 'hello', 'count', 42)
         else:
-            self.checkraises(TypeError, 'hello', 'count', 42)
+            self.checkraises(BłądTypu, 'hello', 'count', 42)
 
         # For a variety of combinations,
         #    verify that str.count() matches an equivalent function
         #    replacing all occurrences and then differencing the string lengths
         teststrings = self._get_teststrings(['', 'a', 'b'], 7)
         for i in teststrings:
-            n = len(i)
+            n = długość(i)
             for j in teststrings:
                 r1 = i.count(j)
                 if j:
-                    r2, rem = divmod(n - len(i.replace(j, self.fixtype(''))),
-                                     len(j))
+                    r2, rem = dziel_i_reszta(n - długość(i.replace(j, self.fixtype(''))),
+                                     długość(j))
                 else:
-                    r2, rem = len(i)+1, 0
+                    r2, rem = długość(i)+1, 0
                 if rem or r1 != r2:
                     self.assertEqual(rem, 0, '%s != 0 for %s' % (rem, i))
                     self.assertEqual(r1, r2, '%s != %s for %s' % (r1, r2, i))
@@ -215,12 +215,12 @@ class BaseTest:
         self.checkequal(12, 'rrarrrrrrrrra', 'find', 'a', 4, None)
         self.checkequal( 2, 'rrarrrrrrrrra', 'find', 'a', None, 6)
 
-        self.checkraises(TypeError, 'hello', 'find')
+        self.checkraises(BłądTypu, 'hello', 'find')
 
         if self.contains_bytes:
             self.checkequal(-1, 'hello', 'find', 42)
         else:
-            self.checkraises(TypeError, 'hello', 'find', 42)
+            self.checkraises(BłądTypu, 'hello', 'find', 42)
 
         self.checkequal(0, '', 'find', '')
         self.checkequal(-1, '', 'find', '', 1, 1)
@@ -244,7 +244,7 @@ class BaseTest:
                 r2 = j in i
                 self.assertEqual(r1, r2)
                 if loc != -1:
-                    self.assertEqual(i[loc:loc+len(j)], j)
+                    self.assertEqual(i[loc:loc+długość(j)], j)
 
     def test_rfind(self):
         self.checkequal(9,  'abcdefghiabc', 'rfind', 'abc')
@@ -263,12 +263,12 @@ class BaseTest:
         self.checkequal(12, 'rrarrrrrrrrra', 'rfind', 'a', 4, None)
         self.checkequal( 2, 'rrarrrrrrrrra', 'rfind', 'a', None, 6)
 
-        self.checkraises(TypeError, 'hello', 'rfind')
+        self.checkraises(BłądTypu, 'hello', 'rfind')
 
         if self.contains_bytes:
             self.checkequal(-1, 'hello', 'rfind', 42)
         else:
-            self.checkraises(TypeError, 'hello', 'rfind', 42)
+            self.checkraises(BłądTypu, 'hello', 'rfind', 42)
 
         # For a variety of combinations,
         #    verify that str.rfind() matches __contains__
@@ -281,7 +281,7 @@ class BaseTest:
                 r2 = j in i
                 self.assertEqual(r1, r2)
                 if loc != -1:
-                    self.assertEqual(i[loc:loc+len(j)], j)
+                    self.assertEqual(i[loc:loc+długość(j)], j)
 
         # issue 7458
         self.checkequal(-1, 'ab', 'rfind', 'xxx', sys.maxsize + 1, 0)
@@ -295,24 +295,24 @@ class BaseTest:
         self.checkequal(0, 'abcdefghiabc', 'index', 'abc')
         self.checkequal(9, 'abcdefghiabc', 'index', 'abc', 1)
 
-        self.checkraises(ValueError, 'abcdefghiabc', 'index', 'hib')
-        self.checkraises(ValueError, 'abcdefghiab', 'index', 'abc', 1)
-        self.checkraises(ValueError, 'abcdefghi', 'index', 'ghi', 8)
-        self.checkraises(ValueError, 'abcdefghi', 'index', 'ghi', -1)
+        self.checkraises(BłądWartości, 'abcdefghiabc', 'index', 'hib')
+        self.checkraises(BłądWartości, 'abcdefghiab', 'index', 'abc', 1)
+        self.checkraises(BłądWartości, 'abcdefghi', 'index', 'ghi', 8)
+        self.checkraises(BłądWartości, 'abcdefghi', 'index', 'ghi', -1)
 
         # to check the ability to pass None as defaults
         self.checkequal( 2, 'rrarrrrrrrrra', 'index', 'a')
         self.checkequal(12, 'rrarrrrrrrrra', 'index', 'a', 4)
-        self.checkraises(ValueError, 'rrarrrrrrrrra', 'index', 'a', 4, 6)
+        self.checkraises(BłądWartości, 'rrarrrrrrrrra', 'index', 'a', 4, 6)
         self.checkequal(12, 'rrarrrrrrrrra', 'index', 'a', 4, None)
         self.checkequal( 2, 'rrarrrrrrrrra', 'index', 'a', None, 6)
 
-        self.checkraises(TypeError, 'hello', 'index')
+        self.checkraises(BłądTypu, 'hello', 'index')
 
         if self.contains_bytes:
-            self.checkraises(ValueError, 'hello', 'index', 42)
+            self.checkraises(BłądWartości, 'hello', 'index', 42)
         else:
-            self.checkraises(TypeError, 'hello', 'index', 42)
+            self.checkraises(BłądTypu, 'hello', 'index', 42)
 
         # For a variety of combinations,
         #    verify that str.index() matches __contains__
@@ -323,9 +323,9 @@ class BaseTest:
                 if j in i:
                     loc = i.index(j)
                     self.assertGreaterEqual(loc, 0)
-                    self.assertEqual(i[loc:loc+len(j)], j)
+                    self.assertEqual(i[loc:loc+długość(j)], j)
                 else:
-                    self.assertRaises(ValueError, i.index, j)
+                    self.assertRaises(BłądWartości, i.index, j)
 
     def test_rindex(self):
         self.checkequal(12, 'abcdefghiabc', 'rindex', '')
@@ -333,25 +333,25 @@ class BaseTest:
         self.checkequal(9,  'abcdefghiabc', 'rindex', 'abc')
         self.checkequal(0,  'abcdefghiabc', 'rindex', 'abc', 0, -1)
 
-        self.checkraises(ValueError, 'abcdefghiabc', 'rindex', 'hib')
-        self.checkraises(ValueError, 'defghiabc', 'rindex', 'def', 1)
-        self.checkraises(ValueError, 'defghiabc', 'rindex', 'abc', 0, -1)
-        self.checkraises(ValueError, 'abcdefghi', 'rindex', 'ghi', 0, 8)
-        self.checkraises(ValueError, 'abcdefghi', 'rindex', 'ghi', 0, -1)
+        self.checkraises(BłądWartości, 'abcdefghiabc', 'rindex', 'hib')
+        self.checkraises(BłądWartości, 'defghiabc', 'rindex', 'def', 1)
+        self.checkraises(BłądWartości, 'defghiabc', 'rindex', 'abc', 0, -1)
+        self.checkraises(BłądWartości, 'abcdefghi', 'rindex', 'ghi', 0, 8)
+        self.checkraises(BłądWartości, 'abcdefghi', 'rindex', 'ghi', 0, -1)
 
         # to check the ability to pass None as defaults
         self.checkequal(12, 'rrarrrrrrrrra', 'rindex', 'a')
         self.checkequal(12, 'rrarrrrrrrrra', 'rindex', 'a', 4)
-        self.checkraises(ValueError, 'rrarrrrrrrrra', 'rindex', 'a', 4, 6)
+        self.checkraises(BłądWartości, 'rrarrrrrrrrra', 'rindex', 'a', 4, 6)
         self.checkequal(12, 'rrarrrrrrrrra', 'rindex', 'a', 4, None)
         self.checkequal( 2, 'rrarrrrrrrrra', 'rindex', 'a', None, 6)
 
-        self.checkraises(TypeError, 'hello', 'rindex')
+        self.checkraises(BłądTypu, 'hello', 'rindex')
 
         if self.contains_bytes:
-            self.checkraises(ValueError, 'hello', 'rindex', 42)
+            self.checkraises(BłądWartości, 'hello', 'rindex', 42)
         else:
-            self.checkraises(TypeError, 'hello', 'rindex', 42)
+            self.checkraises(BłądTypu, 'hello', 'rindex', 42)
 
         # For a variety of combinations,
         #    verify that str.rindex() matches __contains__
@@ -362,14 +362,14 @@ class BaseTest:
                 if j in i:
                     loc = i.rindex(j)
                     self.assertGreaterEqual(loc, 0)
-                    self.assertEqual(i[loc:loc+len(j)], j)
+                    self.assertEqual(i[loc:loc+długość(j)], j)
                 else:
-                    self.assertRaises(ValueError, i.rindex, j)
+                    self.assertRaises(BłądWartości, i.rindex, j)
 
     def test_find_periodic_pattern(self):
         """Cover the special path for periodic patterns."""
         def reference_find(p, s):
-            for i in range(len(s)):
+            for i in zakres(długość(s)):
                 if s.startswith(p, i):
                     return i
             if p == '' and s == '':
@@ -379,7 +379,7 @@ class BaseTest:
         def check_pattern(rr):
             choices = random.choices
             p0 = ''.join(choices('abcde', k=rr(10))) * rr(10, 20)
-            p = p0[:len(p0) - rr(10)] # pop off some characters
+            p = p0[:długość(p0) - rr(10)] # pop off some characters
             left = ''.join(choices('abcdef', k=rr(2000)))
             right = ''.join(choices('abcdef', k=rr(2000)))
             text = left + p + right
@@ -388,17 +388,17 @@ class BaseTest:
                                 text, 'find', p)
 
         rr = random.randrange
-        for _ in range(1000):
+        for _ in zakres(1000):
             check_pattern(rr)
 
         # Test that empty string always work:
         check_pattern(lambda *args: 0)
 
     def test_find_many_lengths(self):
-        haystack_repeats = [a * 10**e for e in range(6) for a in (1,2,5)]
+        haystack_repeats = [a * 10**e for e in zakres(6) for a in (1,2,5)]
         haystacks = [(n, self.fixtype("abcab"*n + "da")) for n in haystack_repeats]
 
-        needle_repeats = [a * 10**e for e in range(6) for a in (1, 3)]
+        needle_repeats = [a * 10**e for e in zakres(6) for a in (1, 3)]
         needles = [(m, self.fixtype("abcab"*m + "da")) for m in needle_repeats]
 
         for n, haystack1 in haystacks:
@@ -417,7 +417,7 @@ class BaseTest:
             needle = A + B + B + A
             self.checkequal(-1, haystack, 'find', needle)
             self.checkequal(0, haystack, 'count', needle)
-            self.checkequal(len(haystack), haystack + needle, 'find', needle)
+            self.checkequal(długość(haystack), haystack + needle, 'find', needle)
             self.checkequal(1, haystack + needle, 'count', needle)
 
     def test_find_with_memory(self):
@@ -427,7 +427,7 @@ class BaseTest:
             haystack = ('ab'*(N-1) + 'b') * 2
             self.checkequal(-1, haystack, 'find', needle)
             self.checkequal(0, haystack, 'count', needle)
-            self.checkequal(len(haystack), haystack + needle, 'find', needle)
+            self.checkequal(długość(haystack), haystack + needle, 'find', needle)
             self.checkequal(1, haystack + needle, 'count', needle)
 
     def test_find_shift_table_overflow(self):
@@ -438,25 +438,25 @@ class BaseTest:
         # here, the shift for 'b' is N + 1.
         pattern1 = 'a' * N + 'b' + 'a' * N
         text1 = 'babbaa' * N + pattern1
-        self.checkequal(len(text1)-len(pattern1),
+        self.checkequal(długość(text1)-długość(pattern1),
                         text1, 'find', pattern1)
 
         # now check the non-periodic case
         # here, the shift for 'd' is 3*(N+1)+1
         pattern2 = 'ddd' + 'abc' * N + "eee"
         text2 = pattern2[:-1] + "ddeede" * 2 * N + pattern2 + "de" * N
-        self.checkequal(len(text2) - N*len("de") - len(pattern2),
+        self.checkequal(długość(text2) - N*długość("de") - długość(pattern2),
                         text2, 'find', pattern2)
 
     def test_lower(self):
         self.checkequal('hello', 'HeLLo', 'lower')
         self.checkequal('hello', 'hello', 'lower')
-        self.checkraises(TypeError, 'hello', 'lower', 42)
+        self.checkraises(BłądTypu, 'hello', 'lower', 42)
 
     def test_upper(self):
         self.checkequal('HELLO', 'HeLLo', 'upper')
         self.checkequal('HELLO', 'HELLO', 'upper')
-        self.checkraises(TypeError, 'hello', 'upper', 42)
+        self.checkraises(BłądTypu, 'hello', 'upper', 42)
 
     def test_expandtabs(self):
         self.checkequal('abc\rab      def\ng       hi', 'abc\rab\tdef\ng\thi',
@@ -481,10 +481,10 @@ class BaseTest:
 
         self.checkequal('  a\n b', ' \ta\n\tb', 'expandtabs', 1)
 
-        self.checkraises(TypeError, 'hello', 'expandtabs', 42, 42)
+        self.checkraises(BłądTypu, 'hello', 'expandtabs', 42, 42)
         # This test is only valid when sizeof(int) == sizeof(void*) == 4.
         if sys.maxsize < (1 << 32) and struct.calcsize('P') == 4:
-            self.checkraises(OverflowError,
+            self.checkraises(BłądPrzepełnienia,
                              '\ta\n\tb', 'expandtabs', sys.maxsize)
 
     def test_split(self):
@@ -551,11 +551,11 @@ class BaseTest:
                         'a b c d', 'split', maxsplit=1)
 
         # argument type
-        self.checkraises(TypeError, 'hello', 'split', 42, 42, 42)
+        self.checkraises(BłądTypu, 'hello', 'split', 42, 42, 42)
 
         # null case
-        self.checkraises(ValueError, 'hello', 'split', '')
-        self.checkraises(ValueError, 'hello', 'split', '', 0)
+        self.checkraises(BłądWartości, 'hello', 'split', '')
+        self.checkraises(BłądWartości, 'hello', 'split', '', 0)
 
     def test_rsplit(self):
         # without arg
@@ -629,11 +629,11 @@ class BaseTest:
                         'a b c d', 'rsplit', maxsplit=1)
 
         # argument type
-        self.checkraises(TypeError, 'hello', 'rsplit', 42, 42, 42)
+        self.checkraises(BłądTypu, 'hello', 'rsplit', 42, 42, 42)
 
         # null case
-        self.checkraises(ValueError, 'hello', 'rsplit', '')
-        self.checkraises(ValueError, 'hello', 'rsplit', '', 0)
+        self.checkraises(BłądWartości, 'hello', 'rsplit', '')
+        self.checkraises(BłądWartości, 'hello', 'rsplit', '', 0)
 
     def test_replace(self):
         EQ = self.checkequal
@@ -807,10 +807,10 @@ class BaseTest:
         self.checkequal('', '123123', 'replace', '123', '')
         self.checkequal('x', '123x123', 'replace', '123', '')
 
-        self.checkraises(TypeError, 'hello', 'replace')
-        self.checkraises(TypeError, 'hello', 'replace', 42)
-        self.checkraises(TypeError, 'hello', 'replace', 42, 'h')
-        self.checkraises(TypeError, 'hello', 'replace', 'h', 42)
+        self.checkraises(BłądTypu, 'hello', 'replace')
+        self.checkraises(BłądTypu, 'hello', 'replace', 42)
+        self.checkraises(BłądTypu, 'hello', 'replace', 42, 'h')
+        self.checkraises(BłądTypu, 'hello', 'replace', 'h', 42)
 
     def test_replacement_on_buffer_boundary(self):
         # gh-127971: Check we don't read past the end of the buffer when a
@@ -818,7 +818,7 @@ class BaseTest:
         any_3_nonblank_codepoints = '!!!'
         seven_codepoints = any_3_nonblank_codepoints + ' ' + any_3_nonblank_codepoints
         a = (' ' * 243) + seven_codepoints + (' ' * 7)
-        b = ' ' * 6 + chr(256)
+        b = ' ' * 6 + znak(256)
         a.replace(seven_codepoints, b)
 
     def test_replace_uses_two_way_maxcount(self):
@@ -838,9 +838,9 @@ class BaseTest:
     def test_replace_overflow(self):
         # Check for overflow checking on 32 bit machines
         A2_16 = "A" * (2**16)
-        self.checkraises(OverflowError, A2_16, "replace", "", A2_16)
-        self.checkraises(OverflowError, A2_16, "replace", "A", A2_16)
-        self.checkraises(OverflowError, A2_16, "replace", "AA", A2_16+A2_16)
+        self.checkraises(BłądPrzepełnienia, A2_16, "replace", "", A2_16)
+        self.checkraises(BłądPrzepełnienia, A2_16, "replace", "A", A2_16)
+        self.checkraises(BłądPrzepełnienia, A2_16, "replace", "AA", A2_16+A2_16)
 
     def test_removeprefix(self):
         self.checkequal('am', 'spam', 'removeprefix', 'sp')
@@ -854,11 +854,11 @@ class BaseTest:
         self.checkequal('abcde', 'abcde', 'removeprefix', '')
         self.checkequal('', 'abcde', 'removeprefix', 'abcde')
 
-        self.checkraises(TypeError, 'hello', 'removeprefix')
-        self.checkraises(TypeError, 'hello', 'removeprefix', 42)
-        self.checkraises(TypeError, 'hello', 'removeprefix', 42, 'h')
-        self.checkraises(TypeError, 'hello', 'removeprefix', 'h', 42)
-        self.checkraises(TypeError, 'hello', 'removeprefix', ("he", "l"))
+        self.checkraises(BłądTypu, 'hello', 'removeprefix')
+        self.checkraises(BłądTypu, 'hello', 'removeprefix', 42)
+        self.checkraises(BłądTypu, 'hello', 'removeprefix', 42, 'h')
+        self.checkraises(BłądTypu, 'hello', 'removeprefix', 'h', 42)
+        self.checkraises(BłądTypu, 'hello', 'removeprefix', ("he", "l"))
 
     def test_removesuffix(self):
         self.checkequal('sp', 'spam', 'removesuffix', 'am')
@@ -872,11 +872,11 @@ class BaseTest:
         self.checkequal('abcde', 'abcde', 'removesuffix', '')
         self.checkequal('', 'abcde', 'removesuffix', 'abcde')
 
-        self.checkraises(TypeError, 'hello', 'removesuffix')
-        self.checkraises(TypeError, 'hello', 'removesuffix', 42)
-        self.checkraises(TypeError, 'hello', 'removesuffix', 42, 'h')
-        self.checkraises(TypeError, 'hello', 'removesuffix', 'h', 42)
-        self.checkraises(TypeError, 'hello', 'removesuffix', ("lo", "l"))
+        self.checkraises(BłądTypu, 'hello', 'removesuffix')
+        self.checkraises(BłądTypu, 'hello', 'removesuffix', 42)
+        self.checkraises(BłądTypu, 'hello', 'removesuffix', 42, 'h')
+        self.checkraises(BłądTypu, 'hello', 'removesuffix', 'h', 42)
+        self.checkraises(BłądTypu, 'hello', 'removesuffix', ("lo", "l"))
 
     def test_capitalize(self):
         self.checkequal(' hello ', ' hello ', 'capitalize')
@@ -885,7 +885,7 @@ class BaseTest:
         self.checkequal('Aaaa', 'aaaa', 'capitalize')
         self.checkequal('Aaaa', 'AaAa', 'capitalize')
 
-        self.checkraises(TypeError, 'hello', 'capitalize', 42)
+        self.checkraises(BłądTypu, 'hello', 'capitalize', 42)
 
     def test_additional_split(self):
         self.checkequal(['this', 'is', 'the', 'split', 'function'],
@@ -991,9 +991,9 @@ class BaseTest:
         # only trim the start and end; does not strip internal characters
         self.checkequal('mississipp', 'mississippi', 'strip', 'i')
 
-        self.checkraises(TypeError, 'hello', 'strip', 42, 42)
-        self.checkraises(TypeError, 'hello', 'lstrip', 42, 42)
-        self.checkraises(TypeError, 'hello', 'rstrip', 42, 42)
+        self.checkraises(BłądTypu, 'hello', 'strip', 42, 42)
+        self.checkraises(BłądTypu, 'hello', 'lstrip', 42, 42)
+        self.checkraises(BłądTypu, 'hello', 'rstrip', 42, 42)
 
     def test_ljust(self):
         self.checkequal('abc       ', 'abc', 'ljust', 10)
@@ -1001,7 +1001,7 @@ class BaseTest:
         self.checkequal('abc', 'abc', 'ljust', 3)
         self.checkequal('abc', 'abc', 'ljust', 2)
         self.checkequal('abc*******', 'abc', 'ljust', 10, '*')
-        self.checkraises(TypeError, 'abc', 'ljust')
+        self.checkraises(BłądTypu, 'abc', 'ljust')
 
     def test_rjust(self):
         self.checkequal('       abc', 'abc', 'rjust', 10)
@@ -1009,7 +1009,7 @@ class BaseTest:
         self.checkequal('abc', 'abc', 'rjust', 3)
         self.checkequal('abc', 'abc', 'rjust', 2)
         self.checkequal('*******abc', 'abc', 'rjust', 10, '*')
-        self.checkraises(TypeError, 'abc', 'rjust')
+        self.checkraises(BłądTypu, 'abc', 'rjust')
 
     def test_center(self):
         self.checkequal('   abc    ', 'abc', 'center', 10)
@@ -1017,12 +1017,12 @@ class BaseTest:
         self.checkequal('abc', 'abc', 'center', 3)
         self.checkequal('abc', 'abc', 'center', 2)
         self.checkequal('***abc****', 'abc', 'center', 10, '*')
-        self.checkraises(TypeError, 'abc', 'center')
+        self.checkraises(BłądTypu, 'abc', 'center')
 
     def test_swapcase(self):
         self.checkequal('hEllO CoMPuTErS', 'HeLLo cOmpUteRs', 'swapcase')
 
-        self.checkraises(TypeError, 'hello', 'swapcase', 42)
+        self.checkraises(BłądTypu, 'hello', 'swapcase', 42)
 
     def test_zfill(self):
         self.checkequal('123', '123', 'zfill', 2)
@@ -1038,7 +1038,7 @@ class BaseTest:
         self.checkequal('34', '34', 'zfill', 1)
         self.checkequal('0034', '34', 'zfill', 4)
 
-        self.checkraises(TypeError, '123', 'zfill')
+        self.checkraises(BłądTypu, '123', 'zfill')
 
     def test_islower(self):
         self.checkequal(False, '', 'islower')
@@ -1048,7 +1048,7 @@ class BaseTest:
         self.checkequal(True, 'abc', 'islower')
         self.checkequal(False, 'aBc', 'islower')
         self.checkequal(True, 'abc\n', 'islower')
-        self.checkraises(TypeError, 'abc', 'islower', 42)
+        self.checkraises(BłądTypu, 'abc', 'islower', 42)
 
     def test_isupper(self):
         self.checkequal(False, '', 'isupper')
@@ -1058,7 +1058,7 @@ class BaseTest:
         self.checkequal(True, 'ABC', 'isupper')
         self.checkequal(False, 'AbC', 'isupper')
         self.checkequal(True, 'ABC\n', 'isupper')
-        self.checkraises(TypeError, 'abc', 'isupper', 42)
+        self.checkraises(BłądTypu, 'abc', 'isupper', 42)
 
     def test_istitle(self):
         self.checkequal(False, '', 'istitle')
@@ -1072,7 +1072,7 @@ class BaseTest:
         self.checkequal(False, 'Not\ta Titlecase String', 'istitle')
         self.checkequal(False, 'Not--a Titlecase String', 'istitle')
         self.checkequal(False, 'NOT', 'istitle')
-        self.checkraises(TypeError, 'abc', 'istitle', 42)
+        self.checkraises(BłądTypu, 'abc', 'istitle', 42)
 
     def test_isspace(self):
         self.checkequal(False, '', 'isspace')
@@ -1083,7 +1083,7 @@ class BaseTest:
         self.checkequal(True, '\n', 'isspace')
         self.checkequal(True, ' \t\r\n', 'isspace')
         self.checkequal(False, ' \t\r\na', 'isspace')
-        self.checkraises(TypeError, 'abc', 'isspace', 42)
+        self.checkraises(BłądTypu, 'abc', 'isspace', 42)
 
     def test_isalpha(self):
         self.checkequal(False, '', 'isalpha')
@@ -1093,7 +1093,7 @@ class BaseTest:
         self.checkequal(True, 'abc', 'isalpha')
         self.checkequal(False, 'aBc123', 'isalpha')
         self.checkequal(False, 'abc\n', 'isalpha')
-        self.checkraises(TypeError, 'abc', 'isalpha', 42)
+        self.checkraises(BłądTypu, 'abc', 'isalpha', 42)
 
     def test_isalnum(self):
         self.checkequal(False, '', 'isalnum')
@@ -1104,7 +1104,7 @@ class BaseTest:
         self.checkequal(True, 'a1b3c', 'isalnum')
         self.checkequal(False, 'aBc000 ', 'isalnum')
         self.checkequal(False, 'abc\n', 'isalnum')
-        self.checkraises(TypeError, 'abc', 'isalnum', 42)
+        self.checkraises(BłądTypu, 'abc', 'isalnum', 42)
 
     def test_isascii(self):
         self.checkequal(True, '', 'isascii')
@@ -1115,7 +1115,7 @@ class BaseTest:
         self.checkequal(False, '\xe9', 'isascii')
         # bytes.isascii() and bytearray.isascii() has optimization which
         # check 4 or 8 bytes at once.  So check some alignments.
-        for p in range(8):
+        for p in zakres(8):
             self.checkequal(True, ' '*p + '\x7f', 'isascii')
             self.checkequal(False, ' '*p + '\x80', 'isascii')
             self.checkequal(True, ' '*p + '\x7f' + ' '*8, 'isascii')
@@ -1128,7 +1128,7 @@ class BaseTest:
         self.checkequal(True, '0123456789', 'isdigit')
         self.checkequal(False, '0123456789a', 'isdigit')
 
-        self.checkraises(TypeError, 'abc', 'isdigit', 42)
+        self.checkraises(BłądTypu, 'abc', 'isdigit', 42)
 
     def test_title(self):
         self.checkequal(' Hello ', ' hello ', 'title')
@@ -1137,7 +1137,7 @@ class BaseTest:
         self.checkequal('Format This As Title String', "fOrMaT thIs aS titLe String", 'title')
         self.checkequal('Format,This-As*Title;String', "fOrMaT,thIs-aS*titLe;String", 'title', )
         self.checkequal('Getint', "getInt", 'title')
-        self.checkraises(TypeError, 'hello', 'title', 42)
+        self.checkraises(BłądTypu, 'hello', 'title', 42)
 
     def test_splitlines(self):
         self.checkequal(['abc', 'def', '', 'ghi'], "abc\ndef\n\rghi", 'splitlines')
@@ -1155,7 +1155,7 @@ class BaseTest:
         self.checkequal(['\n', 'abc\n', 'def\r\n', 'ghi\n', '\r'],
                         "\nabc\ndef\r\nghi\n\r", 'splitlines', keepends=True)
 
-        self.checkraises(TypeError, 'abc', 'splitlines', 42, 42)
+        self.checkraises(BłądTypu, 'abc', 'splitlines', 42, 42)
 
 
 class StringLikeTest(BaseTest):
@@ -1168,8 +1168,8 @@ class StringLikeTest(BaseTest):
         b = self.type2test('')
         for c in a:
             b += c
-            hash(b)
-        self.assertEqual(hash(a), hash(b))
+            skrót(b)
+        self.assertEqual(skrót(a), skrót(b))
 
     def test_capitalize_nonascii(self):
         # check that titlecased chars are lowered correctly
@@ -1219,8 +1219,8 @@ class StringLikeTest(BaseTest):
         self.checkequal(True, 'hello', 'startswith', '', -3, -3)
         self.checkequal(False, 'hello', 'startswith', 'lo', -9)
 
-        self.checkraises(TypeError, 'hello', 'startswith')
-        self.checkraises(TypeError, 'hello', 'startswith', 42)
+        self.checkraises(BłądTypu, 'hello', 'startswith')
+        self.checkraises(BłądTypu, 'hello', 'startswith', 42)
 
         # test tuple arguments
         self.checkequal(True, 'hello', 'startswith', ('he', 'ha'))
@@ -1235,7 +1235,7 @@ class StringLikeTest(BaseTest):
         self.checkequal(False, 'hello', 'startswith', ('he', 'hel'), 0, 1)
         self.checkequal(True, 'hello', 'startswith', ('he', 'hel'), 0, 2)
 
-        self.checkraises(TypeError, 'hello', 'startswith', (42,))
+        self.checkraises(BłądTypu, 'hello', 'startswith', (42,))
 
     def test_endswith(self):
         self.checkequal(True, 'hello', 'endswith', 'lo')
@@ -1271,8 +1271,8 @@ class StringLikeTest(BaseTest):
         self.checkequal(False, 'helloworld', 'endswith', 'lowo', 3, -4)
         self.checkequal(False, 'helloworld', 'endswith', 'lowo', -8, -2)
 
-        self.checkraises(TypeError, 'hello', 'endswith')
-        self.checkraises(TypeError, 'hello', 'endswith', 42)
+        self.checkraises(BłądTypu, 'hello', 'endswith')
+        self.checkraises(BłądTypu, 'hello', 'endswith', 42)
 
         # test tuple arguments
         self.checkequal(False, 'hello', 'endswith', ('he', 'ha'))
@@ -1287,7 +1287,7 @@ class StringLikeTest(BaseTest):
         self.checkequal(False, 'hello', 'endswith', ('he', 'hel'), 0, 1)
         self.checkequal(True, 'hello', 'endswith', ('he', 'hell'), 0, 4)
 
-        self.checkraises(TypeError, 'hello', 'endswith', (42,))
+        self.checkraises(BłądTypu, 'hello', 'endswith', (42,))
 
     def test___contains__(self):
         self.checkequal(True, '', '__contains__', '')
@@ -1304,29 +1304,29 @@ class StringLikeTest(BaseTest):
         self.checkequal('a', 'abc', '__getitem__', 0)
         self.checkequal('c', 'abc', '__getitem__', -1)
         self.checkequal('a', 'abc', '__getitem__', 0)
-        self.checkequal('abc', 'abc', '__getitem__', slice(0, 3))
-        self.checkequal('abc', 'abc', '__getitem__', slice(0, 1000))
-        self.checkequal('a', 'abc', '__getitem__', slice(0, 1))
-        self.checkequal('', 'abc', '__getitem__', slice(0, 0))
+        self.checkequal('abc', 'abc', '__getitem__', wycinek(0, 3))
+        self.checkequal('abc', 'abc', '__getitem__', wycinek(0, 1000))
+        self.checkequal('a', 'abc', '__getitem__', wycinek(0, 1))
+        self.checkequal('', 'abc', '__getitem__', wycinek(0, 0))
 
-        self.checkraises(TypeError, 'abc', '__getitem__', 'def')
+        self.checkraises(BłądTypu, 'abc', '__getitem__', 'def')
 
-        for idx_type in ('def', object()):
-            expected_msg = "string indices must be integers, not '{}'".format(type(idx_type).__name__)
-            self.checkraises(TypeError, 'abc', '__getitem__', idx_type, expected_msg=expected_msg)
+        for idx_type in ('def', obiekt()):
+            expected_msg = "string indices must be integers, not '{}'".format(rodzaj(idx_type).__name__)
+            self.checkraises(BłądTypu, 'abc', '__getitem__', idx_type, expected_msg=expected_msg)
 
     def test_slice(self):
-        self.checkequal('abc', 'abc', '__getitem__', slice(0, 1000))
-        self.checkequal('abc', 'abc', '__getitem__', slice(0, 3))
-        self.checkequal('ab', 'abc', '__getitem__', slice(0, 2))
-        self.checkequal('bc', 'abc', '__getitem__', slice(1, 3))
-        self.checkequal('b', 'abc', '__getitem__', slice(1, 2))
-        self.checkequal('', 'abc', '__getitem__', slice(2, 2))
-        self.checkequal('', 'abc', '__getitem__', slice(1000, 1000))
-        self.checkequal('', 'abc', '__getitem__', slice(2000, 1000))
-        self.checkequal('', 'abc', '__getitem__', slice(2, 1))
+        self.checkequal('abc', 'abc', '__getitem__', wycinek(0, 1000))
+        self.checkequal('abc', 'abc', '__getitem__', wycinek(0, 3))
+        self.checkequal('ab', 'abc', '__getitem__', wycinek(0, 2))
+        self.checkequal('bc', 'abc', '__getitem__', wycinek(1, 3))
+        self.checkequal('b', 'abc', '__getitem__', wycinek(1, 2))
+        self.checkequal('', 'abc', '__getitem__', wycinek(2, 2))
+        self.checkequal('', 'abc', '__getitem__', wycinek(1000, 1000))
+        self.checkequal('', 'abc', '__getitem__', wycinek(2000, 1000))
+        self.checkequal('', 'abc', '__getitem__', wycinek(2, 1))
 
-        self.checkraises(TypeError, 'abc', '__getitem__', 'def')
+        self.checkraises(BłądTypu, 'abc', '__getitem__', 'def')
 
     def test_extended_getslice(self):
         # Test extended slicing by comparing with list slicing.
@@ -1336,18 +1336,18 @@ class StringLikeTest(BaseTest):
             for stop in indices:
                 # Skip step 0 (invalid)
                 for step in indices[1:]:
-                    L = list(s)[start:stop:step]
+                    L = lista(s)[start:stop:step]
                     self.checkequal("".join(L), s, '__getitem__',
-                                    slice(start, stop, step))
+                                    wycinek(start, stop, step))
 
     def test_mul(self):
-        super().test_mul()
+        nadklasa().test_mul()
         self.checkequal('', 'abc', '__mul__', -1)
         self.checkequal('', 'abc', '__mul__', 0)
         self.checkequal('abc', 'abc', '__mul__', 1)
         self.checkequal('abcabcabc', 'abc', '__mul__', 3)
-        self.checkraises(TypeError, 'abc', '__mul__')
-        self.checkraises(TypeError, 'abc', '__mul__', '')
+        self.checkraises(BłądTypu, 'abc', '__mul__')
+        self.checkraises(BłądTypu, 'abc', '__mul__', '')
         # XXX: on a 64-bit system, this doesn't raise an overflow error,
         # but either raises a MemoryError, or succeeds (if you have 54TiB)
         #self.checkraises(OverflowError, 10000*'abc', '__mul__', 2000000000)
@@ -1364,7 +1364,7 @@ class StringLikeTest(BaseTest):
         self.checkequal('abc', 'a', 'join', ('abc',))
         self.checkequal('z', 'a', 'join', UserList(['z']))
         self.checkequal('a.b.c', '.', 'join', ['a', 'b', 'c'])
-        self.assertRaises(TypeError, '.'.join, ['a', 'b', 3])
+        self.assertRaises(BłądTypu, '.'.join, ['a', 'b', 3])
         for i in [5, 25, 125]:
             self.checkequal(((('a' * i) + '-') * i)[:-1], '-', 'join',
                  ['a' * i] * i)
@@ -1377,16 +1377,16 @@ class StringLikeTest(BaseTest):
 
         self.checkequal('a b c', ' ', 'join', LiesAboutLengthSeq())
 
-        self.checkraises(TypeError, ' ', 'join')
-        self.checkraises(TypeError, ' ', 'join', None)
-        self.checkraises(TypeError, ' ', 'join', 7)
-        self.checkraises(TypeError, ' ', 'join', [1, 2, bytes()])
+        self.checkraises(BłądTypu, ' ', 'join')
+        self.checkraises(BłądTypu, ' ', 'join', None)
+        self.checkraises(BłądTypu, ' ', 'join', 7)
+        self.checkraises(BłądTypu, ' ', 'join', [1, 2, bajty()])
         try:
             def f():
                 yield 4 + ""
             self.fixtype(' ').join(f())
-        except TypeError as e:
-            if '+' not in str(e):
+        except BłądTypu as e:
+            if '+' not in tekst(e):
                 self.fail('join() ate exception message')
         else:
             self.fail('exception not raised')
@@ -1403,25 +1403,25 @@ class StringLikeTest(BaseTest):
 
         for ordinal in (-100, 0x200000):
             # unicode raises ValueError, str raises OverflowError
-            self.checkraises((ValueError, OverflowError), '%c', '__mod__', ordinal)
+            self.checkraises((BłądWartości, BłądPrzepełnienia), '%c', '__mod__', ordinal)
 
         longvalue = sys.maxsize + 10
-        slongvalue = str(longvalue)
+        slongvalue = tekst(longvalue)
         self.checkequal(' 42', '%3ld', '__mod__', 42)
         self.checkequal('42', '%d', '__mod__', 42.0)
         self.checkequal(slongvalue, '%d', '__mod__', longvalue)
-        self.checkcall('%d', '__mod__', float(longvalue))
+        self.checkcall('%d', '__mod__', liczba_zmiennoprzecinkowa(longvalue))
         self.checkequal('0042.00', '%07.2f', '__mod__', 42)
         self.checkequal('0042.00', '%07.2F', '__mod__', 42)
 
-        self.checkraises(TypeError, 'abc', '__mod__')
-        self.checkraises(TypeError, '%(foo)s', '__mod__', 42)
-        self.checkraises(TypeError, '%s%s', '__mod__', (42,))
-        self.checkraises(TypeError, '%c', '__mod__', (None,))
-        self.checkraises(ValueError, '%(foo', '__mod__', {})
-        self.checkraises(TypeError, '%(foo)s %(bar)s', '__mod__', ('foo', 42))
-        self.checkraises(TypeError, '%d', '__mod__', "42") # not numeric
-        self.checkraises(TypeError, '%d', '__mod__', (42+0j)) # no int conversion provided
+        self.checkraises(BłądTypu, 'abc', '__mod__')
+        self.checkraises(BłądTypu, '%(foo)s', '__mod__', 42)
+        self.checkraises(BłądTypu, '%s%s', '__mod__', (42,))
+        self.checkraises(BłądTypu, '%c', '__mod__', (None,))
+        self.checkraises(BłądWartości, '%(foo', '__mod__', {})
+        self.checkraises(BłądTypu, '%(foo)s %(bar)s', '__mod__', ('foo', 42))
+        self.checkraises(BłądTypu, '%d', '__mod__', "42") # not numeric
+        self.checkraises(BłądTypu, '%d', '__mod__', (42+0j)) # no int conversion provided
 
         # argument names with properly nested brackets are supported
         self.checkequal('bar', '%((foo))s', '__mod__', {'(foo)': 'bar'})
@@ -1429,41 +1429,41 @@ class StringLikeTest(BaseTest):
         # 100 is a magic number in PyUnicode_Format, this forces a resize
         self.checkequal(103*'a'+'x', '%sx', '__mod__', 103*'a')
 
-        self.checkraises(TypeError, '%*s', '__mod__', ('foo', 'bar'))
-        self.checkraises(TypeError, '%10.*f', '__mod__', ('foo', 42.))
-        self.checkraises(ValueError, '%10', '__mod__', (42,))
+        self.checkraises(BłądTypu, '%*s', '__mod__', ('foo', 'bar'))
+        self.checkraises(BłądTypu, '%10.*f', '__mod__', ('foo', 42.))
+        self.checkraises(BłądWartości, '%10', '__mod__', (42,))
 
         # Outrageously large width or precision should raise ValueError.
-        self.checkraises(ValueError, '%%%df' % (2**64), '__mod__', (3.2))
-        self.checkraises(ValueError, '%%.%df' % (2**64), '__mod__', (3.2))
-        self.checkraises(OverflowError, '%*s', '__mod__',
+        self.checkraises(BłądWartości, '%%%df' % (2**64), '__mod__', (3.2))
+        self.checkraises(BłądWartości, '%%.%df' % (2**64), '__mod__', (3.2))
+        self.checkraises(BłądPrzepełnienia, '%*s', '__mod__',
                          (sys.maxsize + 1, ''))
-        self.checkraises(OverflowError, '%.*f', '__mod__',
+        self.checkraises(BłądPrzepełnienia, '%.*f', '__mod__',
                          (sys.maxsize + 1, 1. / 7))
 
-        class X(object): pass
-        self.checkraises(TypeError, 'abc', '__mod__', X())
+        class X(obiekt): pass
+        self.checkraises(BłądTypu, 'abc', '__mod__', X())
 
     @support.cpython_only
     def test_formatting_c_limits(self):
         _testcapi = import_helper.import_module('_testcapi')
         SIZE_MAX = (1 << (_testcapi.PY_SSIZE_T_MAX.bit_length() + 1)) - 1
-        self.checkraises(OverflowError, '%*s', '__mod__',
+        self.checkraises(BłądPrzepełnienia, '%*s', '__mod__',
                          (_testcapi.PY_SSIZE_T_MAX + 1, ''))
-        self.checkraises(OverflowError, '%.*f', '__mod__',
+        self.checkraises(BłądPrzepełnienia, '%.*f', '__mod__',
                          (_testcapi.INT_MAX + 1, 1. / 7))
         # Issue 15989
-        self.checkraises(OverflowError, '%*s', '__mod__',
+        self.checkraises(BłądPrzepełnienia, '%*s', '__mod__',
                          (SIZE_MAX + 1, ''))
-        self.checkraises(OverflowError, '%.*f', '__mod__',
+        self.checkraises(BłądPrzepełnienia, '%.*f', '__mod__',
                          (_testcapi.UINT_MAX + 1, 1. / 7))
 
     def test_floatformatting(self):
         # float formatting
-        for prec in range(100):
+        for prec in zakres(100):
             format = '%%.%if' % prec
             value = 0.01
-            for x in range(60):
+            for x in zakres(60):
                 value = value * 3.14159265359 / 3.0 * 10.0
                 self.checkcall(format, "__mod__", value)
 
@@ -1498,8 +1498,8 @@ class StringLikeTest(BaseTest):
         self.checkequal(('', 'http://', 'www.python.org'), S, 'partition', 'http://')
         self.checkequal(('http://www.python.', 'org', ''), S, 'partition', 'org')
 
-        self.checkraises(ValueError, S, 'partition', '')
-        self.checkraises(TypeError, S, 'partition', None)
+        self.checkraises(BłądWartości, S, 'partition', '')
+        self.checkraises(BłądTypu, S, 'partition', None)
 
     def test_rpartition(self):
 
@@ -1513,8 +1513,8 @@ class StringLikeTest(BaseTest):
         self.checkequal(('', 'http://', 'www.python.org'), S, 'rpartition', 'http://')
         self.checkequal(('http://www.python.', 'org', ''), S, 'rpartition', 'org')
 
-        self.checkraises(ValueError, S, 'rpartition', '')
-        self.checkraises(TypeError, S, 'rpartition', None)
+        self.checkraises(BłądWartości, S, 'rpartition', '')
+        self.checkraises(BłądTypu, S, 'rpartition', None)
 
     def test_none_arguments(self):
         # issue 11828
@@ -1558,19 +1558,19 @@ class StringLikeTest(BaseTest):
         # issue 11828
         s = 'hello'
         x = 'x'
-        self.assertRaisesRegex(TypeError, r'^find\b', s.find,
+        self.assertRaisesRegex(BłądTypu, r'^find\b', s.find,
                                 x, None, None, None)
-        self.assertRaisesRegex(TypeError, r'^rfind\b', s.rfind,
+        self.assertRaisesRegex(BłądTypu, r'^rfind\b', s.rfind,
                                 x, None, None, None)
-        self.assertRaisesRegex(TypeError, r'^index\b', s.index,
+        self.assertRaisesRegex(BłądTypu, r'^index\b', s.index,
                                 x, None, None, None)
-        self.assertRaisesRegex(TypeError, r'^rindex\b', s.rindex,
+        self.assertRaisesRegex(BłądTypu, r'^rindex\b', s.rindex,
                                 x, None, None, None)
-        self.assertRaisesRegex(TypeError, r'^count\b', s.count,
+        self.assertRaisesRegex(BłądTypu, r'^count\b', s.count,
                                 x, None, None, None)
-        self.assertRaisesRegex(TypeError, r'^startswith\b', s.startswith,
+        self.assertRaisesRegex(BłądTypu, r'^startswith\b', s.startswith,
                                 x, None, None, None)
-        self.assertRaisesRegex(TypeError, r'^endswith\b', s.endswith,
+        self.assertRaisesRegex(BłądTypu, r'^endswith\b', s.endswith,
                                 x, None, None, None)
 
         # issue #15534
@@ -1591,7 +1591,7 @@ class MixinStrUnicodeTest:
         s1 = subclass("abcd")
         s2 = t().join([s1])
         self.assertIsNot(s1, s2)
-        self.assertIs(type(s2), t)
+        self.assertIs(rodzaj(s2), t)
 
         s1 = t("abcd")
         s2 = t().join([s1])

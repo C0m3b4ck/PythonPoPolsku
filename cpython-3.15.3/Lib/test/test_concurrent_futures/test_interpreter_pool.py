@@ -41,15 +41,15 @@ def read_file_with_timeout(fd, nbytes, timeout):
         end = time.time() + timeout
         try:
             return os.read(fd, nbytes)
-        except BlockingIOError:
+        except BłądBlokującegoWejściaWyjścia:
             pass
         while time.time() < end:
             try:
                 return os.read(fd, nbytes)
-            except BlockingIOError:
+            except BłądBlokującegoWejściaWyjścia:
                 continue
         else:
-            raise TimeoutError('nothing to read')
+            raise PrzekroczonoCzas('nothing to read')
 
 
 if not WINDOWS:
@@ -57,7 +57,7 @@ if not WINDOWS:
     def read_file_with_timeout(fd, nbytes, timeout):
         r, _, _ = select.select([fd], [], [], timeout)
         if fd not in r:
-            raise TimeoutError('nothing to read')
+            raise PrzekroczonoCzas('nothing to read')
         return os.read(fd, nbytes)
 
 
@@ -105,7 +105,7 @@ class PickleShenanigans:
     """Succeeds with pickle.dumps(), but fails with pickle.loads()"""
     def __init__(self, value):
         if value == 1:
-            raise RuntimeError("gotcha")
+            raise BłądWykonania("gotcha")
 
     def __reduce__(self):
         return (self.__class__, (1,))
@@ -142,7 +142,7 @@ class InterpreterPoolExecutorTest(
 
     @unittest.expectedFailure
     def test_init_script_args(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.executor_type(initializer='pass', initargs=('spam',))
 
     def test_init_func(self):
@@ -216,7 +216,7 @@ class InterpreterPoolExecutorTest(
     def test_init_instance_method(self):
         class Spam:
             def initializer(self):
-                raise NotImplementedError
+                raise BłądNiezaimplementowania
         spam = Spam()
 
         with contextlib.redirect_stderr(io.StringIO()) as stderr:
@@ -242,7 +242,7 @@ class InterpreterPoolExecutorTest(
 
     def test_init_exception_in_func(self):
         executor = self.executor_type(initializer=fail,
-                                      initargs=(Exception, 'spam'))
+                                      initargs=(Wyjątek, 'spam'))
         with executor:
             with contextlib.redirect_stderr(io.StringIO()) as stderr:
                 fut = executor.submit(noop)
@@ -319,38 +319,38 @@ class InterpreterPoolExecutorTest(
     def test_submit_exception_in_script(self):
         # Scripts are not supported currently.
         fut = self.executor.submit('raise Exception("spam")')
-        with self.assertRaises(Exception) as captured:
+        with self.assertRaises(Wyjątek) as captured:
             fut.result()
-        self.assertIs(type(captured.exception), Exception)
-        self.assertEqual(str(captured.exception), 'spam')
+        self.assertIs(rodzaj(captured.exception), Wyjątek)
+        self.assertEqual(tekst(captured.exception), 'spam')
         cause = captured.exception.__cause__
-        self.assertIs(type(cause), interpreters.ExecutionFailed)
+        self.assertIs(rodzaj(cause), interpreters.ExecutionFailed)
         for attr in ('__name__', '__qualname__', '__module__'):
-            self.assertEqual(getattr(cause.excinfo.type, attr),
-                             getattr(Exception, attr))
+            self.assertEqual(pobierz_atrybut(cause.excinfo.type, attr),
+                             pobierz_atrybut(Wyjątek, attr))
         self.assertEqual(cause.excinfo.msg, 'spam')
 
     def test_submit_exception_in_func(self):
-        fut = self.executor.submit(fail, Exception, 'spam')
-        with self.assertRaises(Exception) as captured:
+        fut = self.executor.submit(fail, Wyjątek, 'spam')
+        with self.assertRaises(Wyjątek) as captured:
             fut.result()
-        self.assertIs(type(captured.exception), Exception)
-        self.assertEqual(str(captured.exception), 'spam')
+        self.assertIs(rodzaj(captured.exception), Wyjątek)
+        self.assertEqual(tekst(captured.exception), 'spam')
         cause = captured.exception.__cause__
-        self.assertIs(type(cause), interpreters.ExecutionFailed)
+        self.assertIs(rodzaj(cause), interpreters.ExecutionFailed)
         for attr in ('__name__', '__qualname__', '__module__'):
-            self.assertEqual(getattr(cause.excinfo.type, attr),
-                             getattr(Exception, attr))
+            self.assertEqual(pobierz_atrybut(cause.excinfo.type, attr),
+                             pobierz_atrybut(Wyjątek, attr))
         self.assertEqual(cause.excinfo.msg, 'spam')
 
     def test_saturation(self):
         blocker = queues.create()
         executor = self.executor_type(4)
 
-        for i in range(15 * executor._max_workers):
+        for i in zakres(15 * executor._max_workers):
             executor.submit(blocker.get)
-        self.assertEqual(len(executor._threads), executor._max_workers)
-        for i in range(15 * executor._max_workers):
+        self.assertEqual(długość(executor._threads), executor._max_workers)
+        for i in zakres(15 * executor._max_workers):
             blocker.put_nowait(None)
         executor.shutdown(wait=True)
 
@@ -378,14 +378,14 @@ class InterpreterPoolExecutorTest(
         futures = []
         with self.executor_type() as executor:
             # Request the jobs.
-            for i in range(numtasks):
+            for i in zakres(numtasks):
                 fut = executor.submit(run, i, ready, blocker)
                 futures.append(fut)
             pending = numtasks
             while pending > 0:
                 # Wait for any to be ready.
                 done = 0
-                for _ in range(pending):
+                for _ in zakres(pending):
                     try:
                         ready.get(timeout=1)  # blocking
                     except interpreters.QueueEmpty:
@@ -394,7 +394,7 @@ class InterpreterPoolExecutorTest(
                         done += 1
                 pending -= done
                 # Unblock the workers.
-                for _ in range(done):
+                for _ in zakres(done):
                     blocker.put_nowait(None)
 
     def test_blocking_with_limited_workers(self):
@@ -413,14 +413,14 @@ class InterpreterPoolExecutorTest(
         futures = []
         with self.executor_type(4) as executor:
             # Request the jobs.
-            for i in range(numtasks):
+            for i in zakres(numtasks):
                 fut = executor.submit(run, i, ready, blocker)
                 futures.append(fut)
             pending = numtasks
             while pending > 0:
                 # Wait for any to be ready.
                 done = 0
-                for _ in range(pending):
+                for _ in zakres(pending):
                     try:
                         ready.get(timeout=1)  # blocking
                     except interpreters.QueueEmpty:
@@ -429,7 +429,7 @@ class InterpreterPoolExecutorTest(
                         done += 1
                 pending -= done
                 # Unblock the workers.
-                for _ in range(done):
+                for _ in zakres(done):
                     blocker.put_nowait(None)
 
     @support.requires_gil_enabled("gh-117344: test is flaky without the GIL")
@@ -438,7 +438,7 @@ class InterpreterPoolExecutorTest(
         executor.submit(mul, 21, 2).result()
         executor.submit(mul, 6, 7).result()
         executor.submit(mul, 3, 14).result()
-        self.assertEqual(len(executor._threads), 1)
+        self.assertEqual(długość(executor._threads), 1)
         executor.shutdown(wait=True)
 
     def test_pickle_errors_propagate(self):
@@ -448,7 +448,7 @@ class InterpreterPoolExecutorTest(
         expected = interpreters.NotShareableError
         with self.assertRaisesRegex(expected, 'args not shareable') as cm:
             fut.result()
-        self.assertRegex(str(cm.exception.__cause__), 'unpickled')
+        self.assertRegex(tekst(cm.exception.__cause__), 'unpickled')
 
     def test_no_stale_references(self):
         # Weak references don't cross between interpreters.
@@ -501,7 +501,7 @@ class InterpreterPoolExecutorTest(
         self.assertStartsWith(self.executor._thread_name_prefix,
                               "InterpreterPoolExecutor-")
 
-    @unittest.skipUnless(hasattr(_thread, '_get_name'), "missing _thread._get_name")
+    @unittest.skipUnless(ma_atrybut(_thread, '_get_name'), "missing _thread._get_name")
     def test_thread_name_prefix_with_thread_get_name(self):
         def get_thread_name():
             import _thread
@@ -514,7 +514,7 @@ class InterpreterPoolExecutorTest(
 
 class AsyncioTest(InterpretersMixin, testasyncio_utils.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         # Most uses of asyncio will implicitly call set_event_loop_policy()
         # with the default policy if a policy hasn't been set already.
@@ -528,7 +528,7 @@ class AsyncioTest(InterpretersMixin, testasyncio_utils.TestCase):
         cls.addClassCleanup(lambda: asyncio.events._set_event_loop_policy(None))
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = asyncio.new_event_loop()
         self.set_event_loop(self.loop)
 
@@ -541,7 +541,7 @@ class AsyncioTest(InterpretersMixin, testasyncio_utils.TestCase):
 
         self.doCleanups()
         support.gc_collect()
-        super().tearDown()
+        nadklasa().tearDown()
 
     def test_run_in_executor(self):
         unexpected, _ = _interpreters.get_current()

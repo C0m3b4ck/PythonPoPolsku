@@ -32,7 +32,7 @@ class TestSetups(unittest.TestCase):
     def test_setup_class(self):
         class Test(unittest.TestCase):
             setUpCalled = 0
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 Test.setUpCalled += 1
                 unittest.TestCase.setUpClass()
@@ -45,12 +45,12 @@ class TestSetups(unittest.TestCase):
 
         self.assertEqual(Test.setUpCalled, 1)
         self.assertEqual(result.testsRun, 2)
-        self.assertEqual(len(result.errors), 0)
+        self.assertEqual(długość(result.errors), 0)
 
     def test_teardown_class(self):
         class Test(unittest.TestCase):
             tearDownCalled = 0
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 Test.tearDownCalled += 1
                 unittest.TestCase.tearDownClass()
@@ -63,12 +63,12 @@ class TestSetups(unittest.TestCase):
 
         self.assertEqual(Test.tearDownCalled, 1)
         self.assertEqual(result.testsRun, 2)
-        self.assertEqual(len(result.errors), 0)
+        self.assertEqual(długość(result.errors), 0)
 
     def test_teardown_class_two_classes(self):
         class Test(unittest.TestCase):
             tearDownCalled = 0
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 Test.tearDownCalled += 1
                 unittest.TestCase.tearDownClass()
@@ -79,7 +79,7 @@ class TestSetups(unittest.TestCase):
 
         class Test2(unittest.TestCase):
             tearDownCalled = 0
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 Test2.tearDownCalled += 1
                 unittest.TestCase.tearDownClass()
@@ -93,13 +93,13 @@ class TestSetups(unittest.TestCase):
         self.assertEqual(Test.tearDownCalled, 1)
         self.assertEqual(Test2.tearDownCalled, 1)
         self.assertEqual(result.testsRun, 4)
-        self.assertEqual(len(result.errors), 0)
+        self.assertEqual(długość(result.errors), 0)
 
     def test_error_in_setupclass(self):
         class BrokenTest(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
-                raise TypeError('foo')
+                raise BłądTypu('foo')
             def test_one(self):
                 pass
             def test_two(self):
@@ -108,18 +108,18 @@ class TestSetups(unittest.TestCase):
         result = self.runTests(BrokenTest)
 
         self.assertEqual(result.testsRun, 0)
-        self.assertEqual(len(result.errors), 1)
+        self.assertEqual(długość(result.errors), 1)
         error, _ = result.errors[0]
-        self.assertEqual(str(error),
+        self.assertEqual(tekst(error),
                     'setUpClass (%s.%s)' % (__name__, BrokenTest.__qualname__))
 
     def test_error_in_teardown_class(self):
         class Test(unittest.TestCase):
             tornDown = 0
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 Test.tornDown += 1
-                raise TypeError('foo')
+                raise BłądTypu('foo')
             def test_one(self):
                 pass
             def test_two(self):
@@ -127,10 +127,10 @@ class TestSetups(unittest.TestCase):
 
         class Test2(unittest.TestCase):
             tornDown = 0
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 Test2.tornDown += 1
-                raise TypeError('foo')
+                raise BłądTypu('foo')
             def test_one(self):
                 pass
             def test_two(self):
@@ -138,24 +138,24 @@ class TestSetups(unittest.TestCase):
 
         result = self.runTests(Test, Test2)
         self.assertEqual(result.testsRun, 4)
-        self.assertEqual(len(result.errors), 2)
+        self.assertEqual(długość(result.errors), 2)
         self.assertEqual(Test.tornDown, 1)
         self.assertEqual(Test2.tornDown, 1)
 
         error, _ = result.errors[0]
-        self.assertEqual(str(error),
+        self.assertEqual(tekst(error),
                     'tearDownClass (%s.%s)' % (__name__, Test.__qualname__))
 
     def test_class_not_torndown_when_setup_fails(self):
         class Test(unittest.TestCase):
             tornDown = False
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
-                raise TypeError
-            @classmethod
+                raise BłądTypu
+            @metoda_klasowa
             def tearDownClass(cls):
                 Test.tornDown = True
-                raise TypeError('foo')
+                raise BłądTypu('foo')
             def test_one(self):
                 pass
 
@@ -166,10 +166,10 @@ class TestSetups(unittest.TestCase):
         class Test(unittest.TestCase):
             classSetUp = False
             tornDown = False
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 Test.classSetUp = True
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 Test.tornDown = True
             def test_one(self):
@@ -183,27 +183,27 @@ class TestSetups(unittest.TestCase):
     def test_setup_teardown_order_with_pathological_suite(self):
         results = []
 
-        class Module1(object):
-            @staticmethod
+        class Module1(obiekt):
+            @metoda_statyczna
             def setUpModule():
                 results.append('Module1.setUpModule')
-            @staticmethod
+            @metoda_statyczna
             def tearDownModule():
                 results.append('Module1.tearDownModule')
 
-        class Module2(object):
-            @staticmethod
+        class Module2(obiekt):
+            @metoda_statyczna
             def setUpModule():
                 results.append('Module2.setUpModule')
-            @staticmethod
+            @metoda_statyczna
             def tearDownModule():
                 results.append('Module2.tearDownModule')
 
         class Test1(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 results.append('setup 1')
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 results.append('teardown 1')
             def testOne(self):
@@ -212,10 +212,10 @@ class TestSetups(unittest.TestCase):
                 results.append('Test1.testTwo')
 
         class Test2(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 results.append('setup 2')
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 results.append('teardown 2')
             def testOne(self):
@@ -224,10 +224,10 @@ class TestSetups(unittest.TestCase):
                 results.append('Test2.testTwo')
 
         class Test3(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 results.append('setup 3')
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 results.append('teardown 3')
             def testOne(self):
@@ -251,7 +251,7 @@ class TestSetups(unittest.TestCase):
         runner = self.getRunner()
         result = runner.run(suite)
         self.assertEqual(result.testsRun, 6)
-        self.assertEqual(len(result.errors), 0)
+        self.assertEqual(długość(result.errors), 0)
 
         self.assertEqual(results,
                          ['Module1.setUpModule', 'setup 1',
@@ -263,9 +263,9 @@ class TestSetups(unittest.TestCase):
                           'teardown 3', 'Module2.tearDownModule'])
 
     def test_setup_module(self):
-        class Module(object):
+        class Module(obiekt):
             moduleSetup = 0
-            @staticmethod
+            @metoda_statyczna
             def setUpModule():
                 Module.moduleSetup += 1
 
@@ -280,27 +280,27 @@ class TestSetups(unittest.TestCase):
         result = self.runTests(Test)
         self.assertEqual(Module.moduleSetup, 1)
         self.assertEqual(result.testsRun, 2)
-        self.assertEqual(len(result.errors), 0)
+        self.assertEqual(długość(result.errors), 0)
 
     def test_error_in_setup_module(self):
-        class Module(object):
+        class Module(obiekt):
             moduleSetup = 0
             moduleTornDown = 0
-            @staticmethod
+            @metoda_statyczna
             def setUpModule():
                 Module.moduleSetup += 1
-                raise TypeError('foo')
-            @staticmethod
+                raise BłądTypu('foo')
+            @metoda_statyczna
             def tearDownModule():
                 Module.moduleTornDown += 1
 
         class Test(unittest.TestCase):
             classSetUp = False
             classTornDown = False
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 Test.classSetUp = True
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 Test.classTornDown = True
             def test_one(self):
@@ -323,9 +323,9 @@ class TestSetups(unittest.TestCase):
         self.assertEqual(result.testsRun, 0)
         self.assertFalse(Test.classSetUp)
         self.assertFalse(Test.classTornDown)
-        self.assertEqual(len(result.errors), 1)
+        self.assertEqual(długość(result.errors), 1)
         error, _ = result.errors[0]
-        self.assertEqual(str(error), 'setUpModule (Module)')
+        self.assertEqual(tekst(error), 'setUpModule (Module)')
 
     def test_testcase_with_missing_module(self):
         class Test(unittest.TestCase):
@@ -340,9 +340,9 @@ class TestSetups(unittest.TestCase):
         self.assertEqual(result.testsRun, 2)
 
     def test_teardown_module(self):
-        class Module(object):
+        class Module(obiekt):
             moduleTornDown = 0
-            @staticmethod
+            @metoda_statyczna
             def tearDownModule():
                 Module.moduleTornDown += 1
 
@@ -357,23 +357,23 @@ class TestSetups(unittest.TestCase):
         result = self.runTests(Test)
         self.assertEqual(Module.moduleTornDown, 1)
         self.assertEqual(result.testsRun, 2)
-        self.assertEqual(len(result.errors), 0)
+        self.assertEqual(długość(result.errors), 0)
 
     def test_error_in_teardown_module(self):
-        class Module(object):
+        class Module(obiekt):
             moduleTornDown = 0
-            @staticmethod
+            @metoda_statyczna
             def tearDownModule():
                 Module.moduleTornDown += 1
-                raise TypeError('foo')
+                raise BłądTypu('foo')
 
         class Test(unittest.TestCase):
             classSetUp = False
             classTornDown = False
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 Test.classSetUp = True
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 Test.classTornDown = True
             def test_one(self):
@@ -395,13 +395,13 @@ class TestSetups(unittest.TestCase):
         self.assertEqual(result.testsRun, 4)
         self.assertTrue(Test.classSetUp)
         self.assertTrue(Test.classTornDown)
-        self.assertEqual(len(result.errors), 1)
+        self.assertEqual(długość(result.errors), 1)
         error, _ = result.errors[0]
-        self.assertEqual(str(error), 'tearDownModule (Module)')
+        self.assertEqual(tekst(error), 'tearDownModule (Module)')
 
     def test_skiptest_in_setupclass(self):
         class Test(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 raise unittest.SkipTest('foo')
             def test_one(self):
@@ -411,10 +411,10 @@ class TestSetups(unittest.TestCase):
 
         result = self.runTests(Test)
         self.assertEqual(result.testsRun, 0)
-        self.assertEqual(len(result.errors), 0)
-        self.assertEqual(len(result.skipped), 1)
+        self.assertEqual(długość(result.errors), 0)
+        self.assertEqual(długość(result.skipped), 1)
         skipped = result.skipped[0][0]
-        self.assertEqual(str(skipped),
+        self.assertEqual(tekst(skipped),
                     'setUpClass (%s.%s)' % (__name__, Test.__qualname__))
 
     def test_skiptest_in_setupmodule(self):
@@ -424,8 +424,8 @@ class TestSetups(unittest.TestCase):
             def test_two(self):
                 pass
 
-        class Module(object):
-            @staticmethod
+        class Module(obiekt):
+            @metoda_statyczna
             def setUpModule():
                 raise unittest.SkipTest('foo')
 
@@ -434,27 +434,27 @@ class TestSetups(unittest.TestCase):
 
         result = self.runTests(Test)
         self.assertEqual(result.testsRun, 0)
-        self.assertEqual(len(result.errors), 0)
-        self.assertEqual(len(result.skipped), 1)
+        self.assertEqual(długość(result.errors), 0)
+        self.assertEqual(długość(result.skipped), 1)
         skipped = result.skipped[0][0]
-        self.assertEqual(str(skipped), 'setUpModule (Module)')
+        self.assertEqual(tekst(skipped), 'setUpModule (Module)')
 
     def test_suite_debug_executes_setups_and_teardowns(self):
         ordering = []
 
-        class Module(object):
-            @staticmethod
+        class Module(obiekt):
+            @metoda_statyczna
             def setUpModule():
                 ordering.append('setUpModule')
-            @staticmethod
+            @metoda_statyczna
             def tearDownModule():
                 ordering.append('tearDownModule')
 
         class Test(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 ordering.append('setUpClass')
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 ordering.append('tearDownClass')
             def test_something(self):
@@ -469,37 +469,37 @@ class TestSetups(unittest.TestCase):
         self.assertEqual(ordering, expectedOrder)
 
     def test_suite_debug_propagates_exceptions(self):
-        class Module(object):
-            @staticmethod
+        class Module(obiekt):
+            @metoda_statyczna
             def setUpModule():
                 if phase == 0:
-                    raise Exception('setUpModule')
-            @staticmethod
+                    raise Wyjątek('setUpModule')
+            @metoda_statyczna
             def tearDownModule():
                 if phase == 1:
-                    raise Exception('tearDownModule')
+                    raise Wyjątek('tearDownModule')
 
         class Test(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 if phase == 2:
-                    raise Exception('setUpClass')
-            @classmethod
+                    raise Wyjątek('setUpClass')
+            @metoda_klasowa
             def tearDownClass(cls):
                 if phase == 3:
-                    raise Exception('tearDownClass')
+                    raise Wyjątek('tearDownClass')
             def test_something(self):
                 if phase == 4:
-                    raise Exception('test_something')
+                    raise Wyjątek('test_something')
 
         Test.__module__ = 'Module'
         sys.modules['Module'] = Module
 
         messages = ('setUpModule', 'tearDownModule', 'setUpClass', 'tearDownClass', 'test_something')
-        for phase, msg in enumerate(messages):
+        for phase, msg in wylicz(messages):
             _suite = unittest.defaultTestLoader.loadTestsFromTestCase(Test)
             suite = unittest.TestSuite([_suite])
-            with self.assertRaisesRegex(Exception, msg):
+            with self.assertRaisesRegex(Wyjątek, msg):
                 suite.debug()
 
 

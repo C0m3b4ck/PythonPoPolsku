@@ -15,11 +15,11 @@ class AutoHideScrollbar(Scrollbar):
     Only the grid geometry manager is supported.
     """
     def set(self, lo, hi):
-        if float(lo) > 0.0 or float(hi) < 1.0:
+        if liczba_zmiennoprzecinkowa(lo) > 0.0 or liczba_zmiennoprzecinkowa(hi) < 1.0:
             self.grid()
         else:
             self.grid_remove()
-        super().set(lo, hi)
+        nadklasa().set(lo, hi)
 
     def pack(self, **kwargs):
         raise TclError(f'{self.__class__.__name__} does not support "pack"')
@@ -44,7 +44,7 @@ class ScrollableTextFrame(Frame):
         Note: Changing the wrapping mode of the text widget after
         instantiation is not supported.
         """
-        super().__init__(master, **kwargs)
+        nadklasa().__init__(master, **kwargs)
 
         text = self.text = Text(self, wrap=wrap)
         text.grid(row=0, column=0, sticky=NSEW)
@@ -80,7 +80,7 @@ class ViewFrame(Frame):
 
         The Text widget is accessible via the 'text' attribute.
         """
-        super().__init__(parent)
+        nadklasa().__init__(parent)
         self.parent = parent
         self.bind('<Return>', self.ok)
         self.bind('<Escape>', self.ok)
@@ -119,7 +119,7 @@ class ViewWindow(Toplevel):
         _htest - bool; change box location when running htest.
         _utest - bool; don't wait_window when running unittest.
         """
-        super().__init__(parent)
+        nadklasa().__init__(parent)
         self['borderwidth'] = 5
         # Place dialog below parent if running htest.
         x = parent.winfo_rootx() + 10
@@ -167,15 +167,15 @@ def view_file(parent, title, filename, encoding, modal=True, wrap='word',
     with contents of the file.
     """
     try:
-        with open(filename, encoding=encoding) as file:
+        with otwórz(filename, encoding=encoding) as file:
             contents = file.read()
-    except OSError:
+    except BłądSystemuOperacyjnego:
         showerror(title='File Load Error',
                   message=f'Unable to load file {filename!r} .',
                   parent=parent)
-    except UnicodeDecodeError as err:
+    except BłądDekodowaniaUnicode as err:
         showerror(title='Unicode Decode Error',
-                  message=str(err),
+                  message=tekst(err),
                   parent=parent)
     else:
         return view_text(parent, title, contents, modal, wrap=wrap,

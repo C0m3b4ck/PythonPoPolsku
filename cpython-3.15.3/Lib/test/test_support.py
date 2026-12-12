@@ -33,12 +33,12 @@ TESTFN = os_helper.TESTFN
 class LogCaptureHandler(logging.StreamHandler):
     # Inspired by pytest's caplog
     def __init__(self):
-        super().__init__(io.StringIO())
+        nadklasa().__init__(io.StringIO())
         self.records = []
 
     def emit(self, record) -> None:
         self.records.append(record)
-        super().emit(record)
+        nadklasa().emit(record)
 
     def handleError(self, record):
         raise
@@ -56,33 +56,33 @@ def _caplog():
 
 
 class TestSupport(unittest.TestCase):
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
-        orig_filter_len = len(warnings._get_filters())
+        orig_filter_len = długość(warnings._get_filters())
         cls._warnings_helper_token = support.ignore_deprecations_from(
             "test.support.warnings_helper", like=".*used in test_support.*"
         )
         cls._test_support_token = support.ignore_deprecations_from(
             __name__, like=".*You should NOT be seeing this.*"
         )
-        assert len(warnings._get_filters()) == orig_filter_len + 2
+        assert długość(warnings._get_filters()) == orig_filter_len + 2
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
-        orig_filter_len = len(warnings._get_filters())
+        orig_filter_len = długość(warnings._get_filters())
         support.clear_ignored_deprecations(
             cls._warnings_helper_token,
             cls._test_support_token,
         )
-        assert len(warnings._get_filters()) == orig_filter_len - 2
+        assert długość(warnings._get_filters()) == orig_filter_len - 2
 
     def test_ignored_deprecations_are_silent(self):
         """Test support.ignore_deprecations_from() silences warnings"""
         with warnings.catch_warnings(record=True) as warning_objs:
             warnings_helper._warn_about_deprecation()
-            warnings.warn("You should NOT be seeing this.", DeprecationWarning)
-            messages = [str(w.message) for w in warning_objs]
-        self.assertEqual(len(messages), 0, messages)
+            warnings.warn("You should NOT be seeing this.", OstrzeżeniePrzestarzenia)
+            messages = [tekst(w.message) for w in warning_objs]
+        self.assertEqual(długość(messages), 0, messages)
 
     def test_import_module(self):
         import_helper.import_module("ftplib")
@@ -100,7 +100,7 @@ class TestSupport(unittest.TestCase):
     @unittest.skipIf(support.is_android or support.is_apple_mobile,
                      'Mobile platforms redirect stdout to system log')
     def test_get_original_stdout(self):
-        if isinstance(sys.stdout, io.StringIO):
+        if jest_instancją(sys.stdout, io.StringIO):
             # gh-55258: When --junit-xml is used, stdout is a StringIO:
             # use sys.__stdout__ in this case.
             self.assertEqual(support.get_original_stdout(), sys.__stdout__)
@@ -114,7 +114,7 @@ class TestSupport(unittest.TestCase):
         self.assertNotIn("sched", sys.modules)
 
     def test_unlink(self):
-        with open(TESTFN, "w", encoding="utf-8") as f:
+        with otwórz(TESTFN, "w", encoding="utf-8") as f:
             pass
         os_helper.unlink(TESTFN)
         self.assertFalse(os.path.exists(TESTFN))
@@ -146,8 +146,8 @@ class TestSupport(unittest.TestCase):
 
     def test_forget(self):
         mod_filename = TESTFN + '.py'
-        with open(mod_filename, 'w', encoding="utf-8") as f:
-            print('foo = 1', file=f)
+        with otwórz(mod_filename, 'w', encoding="utf-8") as f:
+            wyświetl('foo = 1', file=f)
         sys.path.insert(0, os.curdir)
         importlib.invalidate_caches()
         try:
@@ -206,13 +206,13 @@ class TestSupport(unittest.TestCase):
         """Test passing a directory that already exists."""
         def call_temp_dir(path):
             with os_helper.temp_dir(path) as temp_path:
-                raise Exception("should not get here")
+                raise Wyjątek("should not get here")
 
         path = tempfile.mkdtemp()
         path = os.path.realpath(path)
         try:
             self.assertTrue(os.path.isdir(path))
-            self.assertRaises(FileExistsError, call_temp_dir, path)
+            self.assertRaises(PlikIstnieje, call_temp_dir, path)
             # Make sure temp_dir did not delete the original directory.
             self.assertTrue(os.path.isdir(path))
         finally:
@@ -227,14 +227,14 @@ class TestSupport(unittest.TestCase):
             with warnings_helper.check_warnings() as recorder, _caplog() as caplog:
                 with os_helper.temp_dir(path, quiet=True) as temp_path:
                     self.assertEqual(path, temp_path)
-                warnings = [str(w.message) for w in recorder.warnings]
+                warnings = [tekst(w.message) for w in recorder.warnings]
             # Make sure temp_dir did not delete the original directory.
             self.assertTrue(os.path.isdir(path))
         finally:
             shutil.rmtree(path)
 
         self.assertListEqual(warnings, [])
-        self.assertEqual(len(caplog.records), 1)
+        self.assertEqual(długość(caplog.records), 1)
         record = caplog.records[0]
         self.assertStartsWith(
             record.getMessage(),
@@ -285,11 +285,11 @@ class TestSupport(unittest.TestCase):
 
         def call_change_cwd(path):
             with os_helper.change_cwd(path) as new_cwd:
-                raise Exception("should not get here")
+                raise Wyjątek("should not get here")
 
         with os_helper.temp_dir() as parent_dir:
             non_existent_dir = os.path.join(parent_dir, 'does_not_exist')
-            self.assertRaises(FileNotFoundError, call_change_cwd,
+            self.assertRaises(NieZnalezionoPliku, call_change_cwd,
                               non_existent_dir)
 
         self.assertEqual(os.getcwd(), original_cwd)
@@ -304,10 +304,10 @@ class TestSupport(unittest.TestCase):
                 with os_helper.change_cwd(bad_dir, quiet=True) as new_cwd:
                     self.assertEqual(new_cwd, original_cwd)
                     self.assertEqual(os.getcwd(), new_cwd)
-                warnings = [str(w.message) for w in recorder.warnings]
+                warnings = [tekst(w.message) for w in recorder.warnings]
 
         self.assertListEqual(warnings, [])
-        self.assertEqual(len(caplog.records), 1)
+        self.assertEqual(długość(caplog.records), 1)
         record = caplog.records[0]
         self.assertStartsWith(
             record.getMessage(),
@@ -324,10 +324,10 @@ class TestSupport(unittest.TestCase):
         with warnings_helper.check_warnings() as recorder, _caplog() as caplog:
             with os_helper.change_cwd(path=path, quiet=True):
                 pass
-            messages = [str(w.message) for w in recorder.warnings]
+            messages = [tekst(w.message) for w in recorder.warnings]
 
         self.assertListEqual(messages, [])
-        self.assertEqual(len(caplog.records), 1)
+        self.assertEqual(długość(caplog.records), 1)
         record = caplog.records[0]
         self.assertStartsWith(
             record.getMessage(),
@@ -360,13 +360,13 @@ class TestSupport(unittest.TestCase):
 
     def test_make_bad_fd(self):
         fd = os_helper.make_bad_fd()
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             os.write(fd, b"foo")
         self.assertEqual(cm.exception.errno, errno.EBADF)
 
     def test_check_syntax_error(self):
         support.check_syntax_error(self, "def class", lineno=1, offset=5)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             support.check_syntax_error(self, "x=1")
 
     def test_CleanImport(self):
@@ -383,12 +383,12 @@ class TestSupport(unittest.TestCase):
 
     def test_captured_stdout(self):
         with support.captured_stdout() as stdout:
-            print("hello")
+            wyświetl("hello")
         self.assertEqual(stdout.getvalue(), "hello\n")
 
     def test_captured_stderr(self):
         with support.captured_stderr() as stderr:
-            print("hello", file=sys.stderr)
+            wyświetl("hello", file=sys.stderr)
         self.assertEqual(stderr.getvalue(), "hello\n")
 
     def test_captured_stdin(self):
@@ -396,14 +396,14 @@ class TestSupport(unittest.TestCase):
             stdin.write('hello\n')
             stdin.seek(0)
             # call test code that consumes from sys.stdin
-            captured = input()
+            captured = wprowadź()
         self.assertEqual(captured, "hello")
 
     def test_gc_collect(self):
         support.gc_collect()
 
     def test_python_is_optimized(self):
-        self.assertIsInstance(support.python_is_optimized(), bool)
+        self.assertIsInstance(support.python_is_optimized(), logiczna)
 
     def test_swap_attr(self):
         class Obj:
@@ -462,11 +462,11 @@ class TestSupport(unittest.TestCase):
 
         missing_items = support.detect_api_mismatch(
                 self.RefClass, self.OtherClass, ignore=ignore)
-        self.assertEqual(set(), missing_items)
+        self.assertEqual(zbiór(), missing_items)
 
         missing_items = support.detect_api_mismatch(
                 self.OtherClass, self.RefClass, ignore=ignore)
-        self.assertEqual(set(), missing_items)
+        self.assertEqual(zbiór(), missing_items)
 
     def test_check__all__(self):
         extra = {'tempdir'}
@@ -490,10 +490,10 @@ class TestSupport(unittest.TestCase):
                              extra=extra,
                              not_exported=not_exported)
 
-        self.assertRaises(AssertionError, support.check__all__, self, unittest)
+        self.assertRaises(BłądWarunku, support.check__all__, self, unittest)
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
-    @unittest.skipUnless(hasattr(os, 'waitpid') and hasattr(os, 'WNOHANG'),
+    @unittest.skipUnless(ma_atrybut(os, 'waitpid') and ma_atrybut(os, 'WNOHANG'),
                          'need os.waitpid() and os.WNOHANG')
     @support.requires_fork()
     def test_reap_children(self):
@@ -543,7 +543,7 @@ class TestSupport(unittest.TestCase):
                               env=env)
         if expected is None:
             expected = args
-        self.assertEqual(proc.stdout.rstrip(), repr(expected))
+        self.assertEqual(proc.stdout.rstrip(), reprezentacja(expected))
         self.assertEqual(proc.returncode, 0)
 
     @support.requires_resource('cpu')
@@ -704,7 +704,7 @@ class TestSupport(unittest.TestCase):
                 # can consume more than 3 frames and so raises RecursionError.
                 try:
                     recursive_function(available + 1)
-                except RecursionError:
+                except BłądRekurencji:
                     pass
                 else:
                     self.fail("RecursionError was not raised")
@@ -713,7 +713,7 @@ class TestSupport(unittest.TestCase):
         with support.infinite_recursion(3):
             try:
                 recursive_function(3)
-            except RecursionError:
+            except BłądRekurencji:
                 pass
             else:
                 self.fail("RecursionError was not raised")
@@ -726,13 +726,13 @@ class TestSupport(unittest.TestCase):
         TiB = GiB * 1024
         self.assertEqual(parse('0k'), 0)
         self.assertEqual(parse('3k'), 3 * KiB)
-        self.assertEqual(parse('2.4m'), int(2.4 * MiB))
-        self.assertEqual(parse('4g'), int(4 * GiB))
+        self.assertEqual(parse('2.4m'), liczba_całkowita(2.4 * MiB))
+        self.assertEqual(parse('4g'), liczba_całkowita(4 * GiB))
         self.assertEqual(parse('1t'), TiB)
 
         for limit in ('', '3', '3.5.10k', '10x'):
             with self.subTest(limit=limit):
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     parse(limit)
 
     def test_set_memlimit(self):
@@ -796,9 +796,9 @@ class TestSupport(unittest.TestCase):
 
     def test_get_signal_name(self):
         for exitcode, expected in (
-            (-int(signal.SIGINT), 'SIGINT'),
-            (-int(signal.SIGSEGV), 'SIGSEGV'),
-            (128 + int(signal.SIGABRT), 'SIGABRT'),
+            (-liczba_całkowita(signal.SIGINT), 'SIGINT'),
+            (-liczba_całkowita(signal.SIGSEGV), 'SIGSEGV'),
+            (128 + liczba_całkowita(signal.SIGABRT), 'SIGABRT'),
             (3221225477, "STATUS_ACCESS_VIOLATION"),
             (0xC00000FD, "STATUS_STACK_OVERFLOW"),
             (0xC0000906, "0xC0000906"),
@@ -815,15 +815,15 @@ class TestSupport(unittest.TestCase):
         self.assertIs(linked, support.linked_to_musl())
         # The musl version is either triple or just a major version number.
         if linked:
-            self.assertIsInstance(linked, tuple)
-            self.assertIn(len(linked), (1, 3))
+            self.assertIsInstance(linked, krotka)
+            self.assertIn(długość(linked), (1, 3))
             for v in linked:
-                self.assertIsInstance(v, int)
+                self.assertIsInstance(v, liczba_całkowita)
 
     def test_built_with_c_assertions(self):
         # Check that calling the function doesn't raise an exception
         result = support.built_with_c_assertions()
-        self.assertIsInstance(result, bool)
+        self.assertIsInstance(result, logiczna)
 
     # XXX -follows a list of untested API
     # make_legacy_pyc
@@ -850,9 +850,9 @@ class TestSupport(unittest.TestCase):
 @hashlib_helper.requires_builtin_hashes()
 class TestHashlibSupport(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
-        super().setUpClass()
+        nadklasa().setUpClass()
         cls.hashlib = import_helper.import_module("hashlib")
         cls.hmac = import_helper.import_module("hmac")
 
@@ -873,7 +873,7 @@ class TestHashlibSupport(unittest.TestCase):
 
     def check_context(self, disabled=True):
         if disabled:
-            return self.assertRaises(ValueError)
+            return self.assertRaises(BłądWartości)
         return contextlib.nullcontext()
 
     def try_import_attribute(self, fullname, default=None):
@@ -883,11 +883,11 @@ class TestHashlibSupport(unittest.TestCase):
         module_name, attribute = fullname.split('.', maxsplit=1)
         try:
             module = importlib.import_module(module_name)
-        except ImportError:
+        except BłądImportu:
             return default
         try:
-            return getattr(module, attribute, default)
-        except TypeError:
+            return pobierz_atrybut(module, attribute, default)
+        except BłądTypu:
             return default
 
     def fetch_hash_function(self, name, implementation):
@@ -895,12 +895,12 @@ class TestHashlibSupport(unittest.TestCase):
         match hashlib_helper.Implementation(implementation):
             case hashlib_helper.Implementation.hashlib:
                 method_name = info.hashlib.member_name
-                assert isinstance(method_name, str), method_name
-                return getattr(self.hashlib, method_name)
+                assert jest_instancją(method_name, tekst), method_name
+                return pobierz_atrybut(self.hashlib, method_name)
             case hashlib_helper.Implementation.openssl:
                 method_name = info.openssl.member_name
-                assert isinstance(method_name, str | None), method_name
-                return getattr(self._hashlib, method_name or "", None)
+                assert jest_instancją(method_name, tekst | None), method_name
+                return pobierz_atrybut(self._hashlib, method_name or "", None)
         fullname = info[implementation].fullname
         return self.try_import_attribute(fullname)
 
@@ -922,7 +922,7 @@ class TestHashlibSupport(unittest.TestCase):
         if name in hashlib_helper.NON_HMAC_DIGEST_NAMES:
             # HMAC-BLAKE and HMAC-SHAKE raise a ValueError as they are not
             # supported at all (they do not make any sense in practice).
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 self._hashlib.hmac_digest(b"", b"", name)
         else:
             with self.check_context(disabled):
@@ -941,7 +941,7 @@ class TestHashlibSupport(unittest.TestCase):
         if name in hashlib_helper.NON_HMAC_DIGEST_NAMES:
             # HMAC-BLAKE and HMAC-SHAKE raise a ValueError as they are not
             # supported at all (they do not make any sense in practice).
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 self._hmac.compute_digest(b"", b"", name)
         else:
             with self.check_context(disabled):
@@ -969,7 +969,7 @@ class TestHashlibSupport(unittest.TestCase):
         # In FIPS mode, the function may be available but would still need
         # to raise a ValueError, so we will test the helper separately.
         self.skip_if_fips_mode()
-        flags = dict(allow_openssl=allow_openssl, allow_builtin=allow_builtin)
+        flags = słownik(allow_openssl=allow_openssl, allow_builtin=allow_builtin)
         is_fully_disabled = not allow_builtin and not allow_openssl
 
         with hashlib_helper.block_algorithm(name, **flags):
@@ -988,7 +988,7 @@ class TestHashlibSupport(unittest.TestCase):
             # use the built-in implementation, while others (since we are not
             # in FIPS mode and since _hashlib exists) use the OpenSSL function.
             with self.check_context(is_fully_disabled):
-                _ = getattr(self.hashlib, name)()
+                _ = pobierz_atrybut(self.hashlib, name)()
 
             self.check_openssl_hash(name, disabled=not allow_openssl)
             self.check_builtin_hash(name, disabled=not allow_builtin)
@@ -1008,23 +1008,23 @@ class TestHashlibSupport(unittest.TestCase):
     def test_disable_hash_md5_in_fips_mode(self):
         self.skip_if_not_fips_mode()
 
-        self.assertRaises(ValueError, self.hashlib.new, "md5")
-        self.assertRaises(ValueError, self._hashlib.new, "md5")
-        self.assertRaises(ValueError, self.hashlib.md5)
-        self.assertRaises(ValueError, self._hashlib.openssl_md5)
+        self.assertRaises(BłądWartości, self.hashlib.new, "md5")
+        self.assertRaises(BłądWartości, self._hashlib.new, "md5")
+        self.assertRaises(BłądWartości, self.hashlib.md5)
+        self.assertRaises(BłądWartości, self._hashlib.openssl_md5)
 
-        kwargs = dict(usedforsecurity=True)
-        self.assertRaises(ValueError, self.hashlib.new, "md5", **kwargs)
-        self.assertRaises(ValueError, self._hashlib.new, "md5", **kwargs)
-        self.assertRaises(ValueError, self.hashlib.md5, **kwargs)
-        self.assertRaises(ValueError, self._hashlib.openssl_md5, **kwargs)
+        kwargs = słownik(usedforsecurity=True)
+        self.assertRaises(BłądWartości, self.hashlib.new, "md5", **kwargs)
+        self.assertRaises(BłądWartości, self._hashlib.new, "md5", **kwargs)
+        self.assertRaises(BłądWartości, self.hashlib.md5, **kwargs)
+        self.assertRaises(BłądWartości, self._hashlib.openssl_md5, **kwargs)
 
     @hashlib_helper.block_algorithm("md5", allow_openssl=True)
     def test_disable_hash_md5_in_fips_mode_allow_openssl(self):
         self.skip_if_not_fips_mode()
         # Allow the OpenSSL interface to be used but not the HACL* one.
         # hashlib.new("md5") is dispatched to hashlib.openssl_md5()
-        self.assertRaises(ValueError, self.hashlib.new, "md5")
+        self.assertRaises(BłądWartości, self.hashlib.new, "md5")
         # dispatched to hashlib.openssl_md5() in FIPS mode
         h2 = self.hashlib.new("md5", usedforsecurity=False)
         self.assertIsInstance(h2, self._hashlib.HASH)
@@ -1035,7 +1035,7 @@ class TestHashlibSupport(unittest.TestCase):
 
         hashlib_md5 = inspect.unwrap(self.hashlib.md5)
         self.assertIs(hashlib_md5, self._hashlib.openssl_md5)
-        self.assertRaises(ValueError, self.hashlib.md5)
+        self.assertRaises(BłądWartości, self.hashlib.md5)
         # allow MD5 to be used in FIPS mode if usedforsecurity=False
         h3 = self.hashlib.md5(usedforsecurity=False)
         self.assertIsInstance(h3, self._hashlib.HASH)
@@ -1047,7 +1047,7 @@ class TestHashlibSupport(unittest.TestCase):
         h1 = self.hashlib.new("md5")  # dispatched to _md5.md5()
         self.assertNotIsInstance(h1, self._hashlib.HASH)
         h2 = self.hashlib.new("md5", usedforsecurity=False)
-        self.assertIsInstance(h2, type(h1))
+        self.assertIsInstance(h2, rodzaj(h1))
 
         # block_algorithm() mocks hashlib.md5 and _hashlib.openssl_md5
         self.assertHasAttr(self.hashlib.md5, "__wrapped__")
@@ -1056,8 +1056,8 @@ class TestHashlibSupport(unittest.TestCase):
         hashlib_md5 = inspect.unwrap(self.hashlib.md5)
         openssl_md5 = inspect.unwrap(self._hashlib.openssl_md5)
         self.assertIs(hashlib_md5, openssl_md5)
-        self.assertRaises(ValueError, self.hashlib.md5)
-        self.assertRaises(ValueError, self.hashlib.md5,
+        self.assertRaises(BłądWartości, self.hashlib.md5)
+        self.assertRaises(BłądWartości, self.hashlib.md5,
                           usedforsecurity=False)
 
     @hashlib_helper.block_algorithm("md5",
@@ -1067,7 +1067,7 @@ class TestHashlibSupport(unittest.TestCase):
         self.skip_if_not_fips_mode()
         # hashlib.new() isn't blocked as it falls back to _md5.md5
         self.assertIsInstance(self.hashlib.new("md5"), self._md5.MD5Type)
-        self.assertRaises(ValueError, self._hashlib.new, "md5")
+        self.assertRaises(BłądWartości, self._hashlib.new, "md5")
         h = self._hashlib.new("md5", usedforsecurity=False)
         self.assertIsInstance(h, self._hashlib.HASH)
 
@@ -1075,7 +1075,7 @@ class TestHashlibSupport(unittest.TestCase):
         self.assertNotHasAttr(self._hashlib.openssl_md5, "__wrapped__")
 
         self.assertIs(self.hashlib.md5, self._hashlib.openssl_md5)
-        self.assertRaises(ValueError, self.hashlib.md5)
+        self.assertRaises(BłądWartości, self.hashlib.md5)
         h = self.hashlib.md5(usedforsecurity=False)
         self.assertIsInstance(h, self._hashlib.HASH)
 
@@ -1085,7 +1085,7 @@ class TestIsolated(unittest.TestCase):
     # subprocesses through @isolation.runInSubprocess()) under a private
     # TestResult, and check that each subprocess outcome is replayed in the parent.
 
-    @staticmethod
+    @metoda_statyczna
     def _run(name):
         suite = unittest.TestLoader().loadTestsFromName(
             'test._isolated_sample.' + name)
@@ -1093,15 +1093,15 @@ class TestIsolated(unittest.TestCase):
         suite.run(result)
         return result
 
-    @staticmethod
+    @metoda_statyczna
     def _names(items):
         # Map outcome entries (which are (test, detail) pairs, except
         # unexpectedSuccesses which are bare tests) to their method names.
         names = []
         for item in items:
-            test = item[0] if isinstance(item, tuple) else item
+            test = item[0] if jest_instancją(item, krotka) else item
             names.append(test.id().rpartition('.')[2])
-        return sorted(names)
+        return posortuj(names)
 
     @support.requires_subprocess()
     def test_method_outcomes(self):
@@ -1129,9 +1129,9 @@ class TestIsolated(unittest.TestCase):
     def test_subtests_reported_individually(self):
         result = self._run('SubtestSample')
         self.assertEqual(result.testsRun, 1)
-        self.assertEqual(len(result.failures), 1)
+        self.assertEqual(długość(result.failures), 1)
         test, _ = result.failures[0]
-        self.assertIn('i=1', str(test))
+        self.assertIn('i=1', tekst(test))
 
     @support.requires_subprocess()
     def test_skip_reason_propagated(self):
@@ -1141,7 +1141,7 @@ class TestIsolated(unittest.TestCase):
     @support.requires_subprocess()
     def test_subprocess_traceback_is_cause(self):
         result = self._run('MethodSample.test_fail')
-        self.assertEqual(len(result.failures), 1)
+        self.assertEqual(długość(result.failures), 1)
         _, tb = result.failures[0]
         # The real assertion that failed in the subprocess is shown ...
         self.assertIn('self.assertEqual(1, 2)', tb)
@@ -1159,7 +1159,7 @@ class TestIsolated(unittest.TestCase):
         suite.run(result)
         # The duration reported in the parent is the one measured in the
         # subprocess (around the sleep), not the near-instant replay time.
-        self.assertEqual(len(result.collectedDurations), 1)
+        self.assertEqual(długość(result.collectedDurations), 1)
         name, elapsed = result.collectedDurations[0]
         self.assertEqual(name.split()[0], 'test_slow')
         self.assertGreaterEqual(elapsed, DURATION_SLEEP / 2)
@@ -1181,7 +1181,7 @@ class TestIsolated(unittest.TestCase):
         # no outcome to replay.
         result = self._run('BrokenSubclassSample')
         self.assertEqual(result.testsRun, 1)
-        self.assertEqual(len(result.errors), 1)
+        self.assertEqual(długość(result.errors), 1)
         self.assertIn('did not run in a subprocess', result.errors[0][1])
 
     @support.requires_subprocess()
@@ -1189,7 +1189,7 @@ class TestIsolated(unittest.TestCase):
         from test._isolated_sample import EXIT_CODE
         result = self._run('MethodExitSample.test_passes_then_dies')
         self.assertEqual(result.testsRun, 1)
-        self.assertEqual(len(result.errors), 1)
+        self.assertEqual(długość(result.errors), 1)
         self.assertIn(f'exited with code {EXIT_CODE}', result.errors[0][1])
 
     @support.requires_subprocess()
@@ -1205,8 +1205,8 @@ class TestIsolated(unittest.TestCase):
         result = self._run('ClassExitSample')
         self.assertEqual(result.testsRun, 2)
         self.assertEqual(result.failures, [])
-        self.assertEqual(len(result.errors), 1)
-        self.assertIn('tearDownClass', str(result.errors[0][0]))
+        self.assertEqual(długość(result.errors), 1)
+        self.assertIn('tearDownClass', tekst(result.errors[0][0]))
         self.assertIn(f'exited with code {EXIT_CODE}', result.errors[0][1])
 
     @support.requires_subprocess()
@@ -1232,7 +1232,7 @@ class TestIsolated(unittest.TestCase):
         from test._isolated_sample import TIMEOUT
         result = self._run('TimeoutSample')
         self.assertEqual(result.testsRun, 1)
-        self.assertEqual(len(result.errors), 1)
+        self.assertEqual(długość(result.errors), 1)
         self.assertIn(f'within {TIMEOUT} seconds', result.errors[0][1])
 
     @support.requires_subprocess()
@@ -1258,7 +1258,7 @@ class TestIsolated(unittest.TestCase):
             finally:
                 isolation._start_test = orig
         self.assertEqual(result.testsRun, 1)
-        self.assertEqual(len(result.skipped), 1)
+        self.assertEqual(długość(result.skipped), 1)
         self.assertEqual(calls, [])
 
 
@@ -1281,7 +1281,7 @@ class TestSubTests(unittest.TestCase):
         result = self.run_test(Sample)
         self.assertEqual(ran, [1, 2, 3])
         self.assertEqual(result.testsRun, 1)
-        self.assertEqual(len(result.failures), 1)
+        self.assertEqual(długość(result.failures), 1)
         self.assertEndsWith(result.failures[0][0].id(), 'test_it (a=2)')
 
     # Running an asyncio event loop needs a working socket.
@@ -1306,7 +1306,7 @@ class TestSubTests(unittest.TestCase):
         result = self.run_test(Sample)
         self.assertEqual(ran, [1, 2, 3])
         self.assertEqual(result.testsRun, 1)
-        self.assertEqual(len(result.failures), 1)
+        self.assertEqual(długość(result.failures), 1)
         self.assertEndsWith(result.failures[0][0].id(), 'test_it (a=2)')
 
     def test_multiple_parameters(self):
@@ -1322,7 +1322,7 @@ class TestSubTests(unittest.TestCase):
         self.assertEqual(ran, [(1, 'x'), (2, 'y')])
 
     def test_cannot_decorate_class(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             @support.subTests('a', [1])
             class Sample(unittest.TestCase):
                 pass

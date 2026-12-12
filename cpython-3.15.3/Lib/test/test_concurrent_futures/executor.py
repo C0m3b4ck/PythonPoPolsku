@@ -15,7 +15,7 @@ def capture(*args, **kwargs):
     return args, kwargs
 
 
-class MyObject(object):
+class MyObject(obiekt):
     def my_method(self):
         pass
 
@@ -29,12 +29,12 @@ def raiser(exception, msg='std'):
     raise exception(msg)
 
 
-class FalseyBoolException(Exception):
+class FalseyBoolException(Wyjątek):
     def __bool__(self):
         return False
 
 
-class FalseyLenException(Exception):
+class FalseyLenException(Wyjątek):
     def __len__(self):
         return 0
 
@@ -45,7 +45,7 @@ class ExecutorTest:
     # ExecutorShutdownTest.
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_submit(self):
-        future = self.executor.submit(pow, 2, 8)
+        future = self.executor.submit(potęga, 2, 8)
         self.assertEqual(256, future.result())
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
@@ -54,27 +54,27 @@ class ExecutorTest:
         self.assertEqual(16, future.result())
         future = self.executor.submit(capture, 1, self=2, fn=3)
         self.assertEqual(future.result(), ((1,), {'self': 2, 'fn': 3}))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.executor.submit(fn=capture, arg=1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.executor.submit(arg=1)
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_map(self):
         self.assertEqual(
-                list(self.executor.map(pow, range(10), range(10))),
-                list(map(pow, range(10), range(10))))
+                lista(self.executor.map(potęga, zakres(10), zakres(10))),
+                lista(przekształć(potęga, zakres(10), zakres(10))))
 
         self.assertEqual(
-                list(self.executor.map(pow, range(10), range(10), chunksize=3)),
-                list(map(pow, range(10), range(10))))
+                lista(self.executor.map(potęga, zakres(10), zakres(10), chunksize=3)),
+                lista(przekształć(potęga, zakres(10), zakres(10))))
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_map_exception(self):
-        i = self.executor.map(divmod, [1, 1, 1, 1], [2, 3, 0, 5])
+        i = self.executor.map(dziel_i_reszta, [1, 1, 1, 1], [2, 3, 0, 5])
         self.assertEqual(i.__next__(), (0, 1))
         self.assertEqual(i.__next__(), (0, 1))
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             i.__next__()
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
@@ -99,42 +99,42 @@ class ExecutorTest:
         for buffersize in ("foo", 2.0):
             with self.subTest(buffersize=buffersize):
                 with self.assertRaisesRegex(
-                    TypeError,
+                    BłądTypu,
                     "buffersize must be an integer or None",
                 ):
-                    self.executor.map(str, range(4), buffersize=buffersize)
+                    self.executor.map(tekst, zakres(4), buffersize=buffersize)
 
     def test_map_buffersize_value_validation(self):
         for buffersize in (0, -1):
             with self.subTest(buffersize=buffersize):
                 with self.assertRaisesRegex(
-                    ValueError,
+                    BłądWartości,
                     "buffersize must be None or > 0",
                 ):
-                    self.executor.map(str, range(4), buffersize=buffersize)
+                    self.executor.map(tekst, zakres(4), buffersize=buffersize)
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_map_buffersize(self):
-        ints = range(4)
-        for buffersize in (1, 2, len(ints), len(ints) * 2):
+        ints = zakres(4)
+        for buffersize in (1, 2, długość(ints), długość(ints) * 2):
             with self.subTest(buffersize=buffersize):
-                res = self.executor.map(str, ints, buffersize=buffersize)
-                self.assertListEqual(list(res), ["0", "1", "2", "3"])
+                res = self.executor.map(tekst, ints, buffersize=buffersize)
+                self.assertListEqual(lista(res), ["0", "1", "2", "3"])
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_map_buffersize_on_multiple_iterables(self):
-        ints = range(4)
-        for buffersize in (1, 2, len(ints), len(ints) * 2):
+        ints = zakres(4)
+        for buffersize in (1, 2, długość(ints), długość(ints) * 2):
             with self.subTest(buffersize=buffersize):
                 res = self.executor.map(add, ints, ints, buffersize=buffersize)
-                self.assertListEqual(list(res), [0, 2, 4, 6])
+                self.assertListEqual(lista(res), [0, 2, 4, 6])
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_map_buffersize_on_infinite_iterable(self):
-        res = self.executor.map(str, itertools.count(), buffersize=2)
-        self.assertEqual(next(res, None), "0")
-        self.assertEqual(next(res, None), "1")
-        self.assertEqual(next(res, None), "2")
+        res = self.executor.map(tekst, itertools.count(), buffersize=2)
+        self.assertEqual(następny(res, None), "0")
+        self.assertEqual(następny(res, None), "1")
+        self.assertEqual(następny(res, None), "2")
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_map_buffersize_on_multiple_infinite_iterables(self):
@@ -144,26 +144,26 @@ class ExecutorTest:
             itertools.count(),
             buffersize=2
         )
-        self.assertEqual(next(res, None), 0)
-        self.assertEqual(next(res, None), 2)
-        self.assertEqual(next(res, None), 4)
+        self.assertEqual(następny(res, None), 0)
+        self.assertEqual(następny(res, None), 2)
+        self.assertEqual(następny(res, None), 4)
 
     def test_map_buffersize_on_empty_iterable(self):
-        res = self.executor.map(str, [], buffersize=2)
-        self.assertIsNone(next(res, None))
+        res = self.executor.map(tekst, [], buffersize=2)
+        self.assertIsNone(następny(res, None))
 
     def test_map_buffersize_without_iterable(self):
-        res = self.executor.map(str, buffersize=2)
-        self.assertIsNone(next(res, None))
+        res = self.executor.map(tekst, buffersize=2)
+        self.assertIsNone(następny(res, None))
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_map_buffersize_when_buffer_is_full(self):
-        ints = iter(range(4))
+        ints = iterator(zakres(4))
         buffersize = 2
-        self.executor.map(str, ints, buffersize=buffersize)
+        self.executor.map(tekst, ints, buffersize=buffersize)
         self.executor.shutdown(wait=True)  # wait for tasks to complete
         self.assertEqual(
-            next(ints),
+            następny(ints),
             buffersize,
             msg="should have fetched only `buffersize` elements from `ints`.",
         )
@@ -173,7 +173,7 @@ class ExecutorTest:
         # Issue #12456: race condition at shutdown where trying to post a
         # sentinel in the call queue blocks (the queue is full while processes
         # have exited).
-        self.executor.map(str, [2] * (self.worker_count + 1))
+        self.executor.map(tekst, [2] * (self.worker_count + 1))
         self.executor.shutdown()
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
@@ -216,7 +216,7 @@ class ExecutorTest:
 
     def test_max_workers_negative(self):
         for number in (0, -1):
-            with self.assertRaisesRegex(ValueError,
+            with self.assertRaisesRegex(BłądWartości,
                                         "max_workers must be greater "
                                         "than 0"):
                 self.executor_type(max_workers=number)
@@ -225,7 +225,7 @@ class ExecutorTest:
     def test_free_reference(self):
         # Issue #14406: Result iterator should not keep an internal
         # reference to result objects.
-        for obj in self.executor.map(make_dummy_object, range(10)):
+        for obj in self.executor.map(make_dummy_object, zakres(10)):
             wr = weakref.ref(obj)
             del obj
             support.gc_collect()  # For PyPy or other GCs.

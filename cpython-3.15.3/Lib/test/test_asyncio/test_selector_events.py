@@ -10,7 +10,7 @@ from unittest import mock
 
 try:
     import ssl
-except ImportError:
+except BłądImportu:
     ssl = None
 
 import asyncio
@@ -40,7 +40,7 @@ class TestBaseSelectorEventLoop(BaseSelectorEventLoop):
 
 def list_to_buffer(l=()):
     buffer = collections.deque()
-    buffer.extend((memoryview(i) for i in l))
+    buffer.extend((widok_pamięci(i) for i in l))
     return buffer
 
 
@@ -57,7 +57,7 @@ def close_transport(transport):
 class BaseSelectorEventLoopTests(test_utils.TestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.selector = mock.Mock()
         self.selector.select.return_value = []
         self.loop = TestBaseSelectorEventLoop(self.selector)
@@ -73,7 +73,7 @@ class BaseSelectorEventLoopTests(test_utils.TestCase):
 
         # Calling repr() must not fail when the event loop is closed
         self.loop.close()
-        repr(transport)
+        reprezentacja(transport)
 
         close_transport(transport)
 
@@ -86,7 +86,7 @@ class BaseSelectorEventLoopTests(test_utils.TestCase):
         self.loop.remove_reader = mock.Mock()
         self.loop.remove_writer = mock.Mock()
         self.loop._ensure_fd_no_transport = mock.Mock()
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             self.loop._make_ssl_transport(m, m, m, m)
         self.assertEqual(self.loop._ensure_fd_no_transport.call_count, 1)
 
@@ -126,13 +126,13 @@ class BaseSelectorEventLoopTests(test_utils.TestCase):
 
         # operation blocked when the loop is closed
         f = self.loop.create_future()
-        self.assertRaises(RuntimeError, self.loop.run_forever)
-        self.assertRaises(RuntimeError, self.loop.run_until_complete, f)
+        self.assertRaises(BłądWykonania, self.loop.run_forever)
+        self.assertRaises(BłądWykonania, self.loop.run_until_complete, f)
         fd = 0
         def callback():
             pass
-        self.assertRaises(RuntimeError, self.loop.add_reader, fd, callback)
-        self.assertRaises(RuntimeError, self.loop.add_writer, fd, callback)
+        self.assertRaises(BłądWykonania, self.loop.add_reader, fd, callback)
+        self.assertRaises(BłądWykonania, self.loop.add_writer, fd, callback)
 
     def test_close_no_selector(self):
         self.loop.remove_reader = mock.Mock()
@@ -142,22 +142,22 @@ class BaseSelectorEventLoopTests(test_utils.TestCase):
         self.assertIsNone(self.loop._selector)
 
     def test_read_from_self_tryagain(self):
-        self.loop._ssock.recv.side_effect = BlockingIOError
+        self.loop._ssock.recv.side_effect = BłądBlokującegoWejściaWyjścia
         self.assertIsNone(self.loop._read_from_self())
 
     def test_read_from_self_exception(self):
-        self.loop._ssock.recv.side_effect = OSError
-        self.assertRaises(OSError, self.loop._read_from_self)
+        self.loop._ssock.recv.side_effect = BłądSystemuOperacyjnego
+        self.assertRaises(BłądSystemuOperacyjnego, self.loop._read_from_self)
 
     def test_write_to_self_tryagain(self):
-        self.loop._csock.send.side_effect = BlockingIOError
+        self.loop._csock.send.side_effect = BłądBlokującegoWejściaWyjścia
         with test_utils.disable_logger():
             self.assertIsNone(self.loop._write_to_self())
 
     def test_write_to_self_exception(self):
         # _write_to_self() swallows OSError
-        self.loop._csock.send.side_effect = RuntimeError()
-        self.assertRaises(RuntimeError, self.loop._write_to_self)
+        self.loop._csock.send.side_effect = BłądWykonania()
+        self.assertRaises(BłądWykonania, self.loop._write_to_self)
 
     @mock.patch('socket.getaddrinfo')
     def test_sock_connect_resolve_using_socket_params(self, m_gai):
@@ -385,7 +385,7 @@ class BaseSelectorEventLoopTests(test_utils.TestCase):
             # whose sockets generate this errno more reproducibly than
             # Linux and other OS.
             if sock.accept.call_count % 2 == 0:
-                raise ConnectionAbortedError
+                raise BłądPrzerwanegoPołączenia
             return (mock.Mock(), mock.Mock())
 
         sock.accept.side_effect = mock_sock_accept
@@ -405,7 +405,7 @@ class BaseSelectorEventLoopTests(test_utils.TestCase):
 class SelectorTransportTests(test_utils.TestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = self.new_test_loop()
         self.protocol = test_utils.make_test_protocol(asyncio.Protocol)
         self.sock = mock.Mock(socket.socket)
@@ -471,7 +471,7 @@ class SelectorTransportTests(test_utils.TestCase):
 
     @mock.patch('asyncio.log.logger.error')
     def test_fatal_error(self, m_exc):
-        exc = OSError()
+        exc = BłądSystemuOperacyjnego()
         tr = self.create_transport()
         tr._force_close = mock.Mock()
         tr._fatal_error(exc)
@@ -482,7 +482,7 @@ class SelectorTransportTests(test_utils.TestCase):
 
     @mock.patch('asyncio.log.logger.error')
     def test_fatal_error_custom_exception(self, m_exc):
-        class MyError(Exception):
+        class MyError(Wyjątek):
             pass
         exc = MyError()
         tr = self.create_transport()
@@ -497,7 +497,7 @@ class SelectorTransportTests(test_utils.TestCase):
         tr._force_close.assert_called_with(exc)
 
     def test_connection_lost(self):
-        exc = OSError()
+        exc = BłądSystemuOperacyjnego()
         tr = self.create_transport()
         self.assertIsNotNone(tr._protocol)
         self.assertIsNotNone(tr._loop)
@@ -529,7 +529,7 @@ class SelectorTransportTests(test_utils.TestCase):
 class SelectorSocketTransportTests(test_utils.TestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = self.new_test_loop()
         self.protocol = test_utils.make_test_protocol(asyncio.Protocol)
         self.sock = mock.Mock(socket.socket)
@@ -607,7 +607,7 @@ class SelectorSocketTransportTests(test_utils.TestCase):
 
         self.loop.call_exception_handler = mock.Mock()
 
-        self.protocol.eof_received.side_effect = LookupError()
+        self.protocol.eof_received.side_effect = BłądWyszukiwania()
 
         self.sock.recv.return_value = b''
         transport._read_ready()
@@ -620,7 +620,7 @@ class SelectorSocketTransportTests(test_utils.TestCase):
         transport._fatal_error = mock.Mock()
 
         self.loop.call_exception_handler = mock.Mock()
-        self.protocol.data_received.side_effect = LookupError()
+        self.protocol.data_received.side_effect = BłądWyszukiwania()
 
         self.sock.recv.return_value = b'data'
         transport._read_ready()
@@ -659,7 +659,7 @@ class SelectorSocketTransportTests(test_utils.TestCase):
 
     @mock.patch('logging.exception')
     def test_read_ready_tryagain(self, m_exc):
-        self.sock.recv.side_effect = BlockingIOError
+        self.sock.recv.side_effect = BłądBlokującegoWejściaWyjścia
 
         transport = self.socket_transport()
         transport._fatal_error = mock.Mock()
@@ -669,7 +669,7 @@ class SelectorSocketTransportTests(test_utils.TestCase):
 
     @mock.patch('logging.exception')
     def test_read_ready_tryagain_interrupted(self, m_exc):
-        self.sock.recv.side_effect = InterruptedError
+        self.sock.recv.side_effect = BłądPrzerwania
 
         transport = self.socket_transport()
         transport._fatal_error = mock.Mock()
@@ -679,7 +679,7 @@ class SelectorSocketTransportTests(test_utils.TestCase):
 
     @mock.patch('logging.exception')
     def test_read_ready_conn_reset(self, m_exc):
-        err = self.sock.recv.side_effect = ConnectionResetError()
+        err = self.sock.recv.side_effect = BłądZerwanegoPołączenia()
 
         transport = self.socket_transport()
         transport._force_close = mock.Mock()
@@ -689,7 +689,7 @@ class SelectorSocketTransportTests(test_utils.TestCase):
 
     @mock.patch('logging.exception')
     def test_read_ready_err(self, m_exc):
-        err = self.sock.recv.side_effect = OSError()
+        err = self.sock.recv.side_effect = BłądSystemuOperacyjnego()
 
         transport = self.socket_transport()
         transport._fatal_error = mock.Mock()
@@ -701,24 +701,24 @@ class SelectorSocketTransportTests(test_utils.TestCase):
 
     def test_write(self):
         data = b'data'
-        self.sock.send.return_value = len(data)
+        self.sock.send.return_value = długość(data)
 
         transport = self.socket_transport()
         transport.write(data)
         self.sock.send.assert_called_with(data)
 
     def test_write_bytearray(self):
-        data = bytearray(b'data')
-        self.sock.send.return_value = len(data)
+        data = tablica_bajtów(b'data')
+        self.sock.send.return_value = długość(data)
 
         transport = self.socket_transport()
         transport.write(data)
         self.sock.send.assert_called_with(data)
-        self.assertEqual(data, bytearray(b'data'))  # Hasn't been mutated.
+        self.assertEqual(data, tablica_bajtów(b'data'))  # Hasn't been mutated.
 
     def test_write_memoryview(self):
-        data = memoryview(b'data')
-        self.sock.send.return_value = len(data)
+        data = widok_pamięci(b'data')
+        self.sock.send.return_value = długość(data)
 
         transport = self.socket_transport()
         transport.write(data)
@@ -726,7 +726,7 @@ class SelectorSocketTransportTests(test_utils.TestCase):
 
     def test_write_no_data(self):
         transport = self.socket_transport()
-        transport._buffer.append(memoryview(b'data'))
+        transport._buffer.append(widok_pamięci(b'data'))
         transport.write(b'')
         self.assertFalse(self.sock.send.called)
         self.assertEqual(list_to_buffer([b'data']), transport._buffer)
@@ -750,7 +750,7 @@ class SelectorSocketTransportTests(test_utils.TestCase):
         self.assertEqual(list_to_buffer([b'ta']), transport._buffer)
 
     def test_write_partial_bytearray(self):
-        data = bytearray(b'data')
+        data = tablica_bajtów(b'data')
         self.sock.send.return_value = 2
 
         transport = self.socket_transport()
@@ -758,10 +758,10 @@ class SelectorSocketTransportTests(test_utils.TestCase):
 
         self.loop.assert_writer(7, transport._write_ready)
         self.assertEqual(list_to_buffer([b'ta']), transport._buffer)
-        self.assertEqual(data, bytearray(b'data'))  # Hasn't been mutated.
+        self.assertEqual(data, tablica_bajtów(b'data'))  # Hasn't been mutated.
 
     def test_write_partial_memoryview(self):
-        data = memoryview(b'data')
+        data = widok_pamięci(b'data')
         self.sock.send.return_value = 2
 
         transport = self.socket_transport()
@@ -782,7 +782,7 @@ class SelectorSocketTransportTests(test_utils.TestCase):
         self.assertEqual(list_to_buffer([b'data']), transport._buffer)
 
     def test_write_tryagain(self):
-        self.sock.send.side_effect = BlockingIOError
+        self.sock.send.side_effect = BłądBlokującegoWejściaWyjścia
 
         data = b'data'
         transport = self.socket_transport()
@@ -795,16 +795,16 @@ class SelectorSocketTransportTests(test_utils.TestCase):
         self.sock.sendmsg = mock.Mock()
         self.sock.sendmsg.return_value = 0
         transport = self.socket_transport(sendmsg=True)
-        transport._buffer.append(memoryview(b'data'))
+        transport._buffer.append(widok_pamięci(b'data'))
         transport.write(b'')
         self.assertFalse(self.sock.sendmsg.called)
         self.assertEqual(list_to_buffer([b'data']), transport._buffer)
 
     @unittest.skipUnless(selector_events._HAS_SENDMSG, 'no sendmsg')
     def test_writelines_sendmsg_full(self):
-        data = memoryview(b'data')
+        data = widok_pamięci(b'data')
         self.sock.sendmsg = mock.Mock()
-        self.sock.sendmsg.return_value = len(data)
+        self.sock.sendmsg.return_value = długość(data)
 
         transport = self.socket_transport(sendmsg=True)
         transport.writelines([data])
@@ -813,7 +813,7 @@ class SelectorSocketTransportTests(test_utils.TestCase):
 
     @unittest.skipUnless(selector_events._HAS_SENDMSG, 'no sendmsg')
     def test_writelines_sendmsg_partial(self):
-        data = memoryview(b'data')
+        data = widok_pamięci(b'data')
         self.sock.sendmsg = mock.Mock()
         self.sock.sendmsg.return_value = 2
 
@@ -823,8 +823,8 @@ class SelectorSocketTransportTests(test_utils.TestCase):
         self.assertTrue(self.loop.writers)
 
     def test_writelines_send_full(self):
-        data = memoryview(b'data')
-        self.sock.send.return_value = len(data)
+        data = widok_pamięci(b'data')
+        self.sock.send.return_value = długość(data)
         self.sock.send.fileno.return_value = 7
 
         transport = self.socket_transport()
@@ -833,7 +833,7 @@ class SelectorSocketTransportTests(test_utils.TestCase):
         self.assertFalse(self.loop.writers)
 
     def test_writelines_send_partial(self):
-        data = memoryview(b'data')
+        data = widok_pamięci(b'data')
         self.sock.send.return_value = 2
         self.sock.send.fileno.return_value = 7
 
@@ -843,7 +843,7 @@ class SelectorSocketTransportTests(test_utils.TestCase):
         self.assertTrue(self.loop.writers)
 
     def test_writelines_send_tryagain(self):
-        self.sock.send.side_effect = BlockingIOError
+        self.sock.send.side_effect = BłądBlokującegoWejściaWyjścia
 
         transport = self.socket_transport()
         transport.write(b'data1')
@@ -855,7 +855,7 @@ class SelectorSocketTransportTests(test_utils.TestCase):
         self.assertEqual(transport.get_write_buffer_size(), 15)
 
     def test_writelines_pauses_protocol(self):
-        data = memoryview(b'data')
+        data = widok_pamięci(b'data')
         self.sock.send.return_value = 2
         self.sock.send.fileno.return_value = 7
 
@@ -870,7 +870,7 @@ class SelectorSocketTransportTests(test_utils.TestCase):
         # GH-136234
         transport = self.socket_transport()
         self.sock.send = mock.Mock()
-        self.sock.send.side_effect = ConnectionResetError
+        self.sock.send.side_effect = BłądZerwanegoPołączenia
         transport.write(b'data1')  # Will fail immediately, causing connection lost
 
         transport.writelines([b'data2'])
@@ -884,9 +884,9 @@ class SelectorSocketTransportTests(test_utils.TestCase):
 
     @unittest.skipUnless(selector_events._HAS_SENDMSG, 'no sendmsg')
     def test_write_sendmsg_full(self):
-        data = memoryview(b'data')
+        data = widok_pamięci(b'data')
         self.sock.sendmsg = mock.Mock()
-        self.sock.sendmsg.return_value = len(data)
+        self.sock.sendmsg.return_value = długość(data)
 
         transport = self.socket_transport(sendmsg=True)
         transport._buffer.append(data)
@@ -898,7 +898,7 @@ class SelectorSocketTransportTests(test_utils.TestCase):
     @unittest.skipUnless(selector_events._HAS_SENDMSG, 'no sendmsg')
     def test_write_sendmsg_partial(self):
 
-        data = memoryview(b'data')
+        data = widok_pamięci(b'data')
         self.sock.sendmsg = mock.Mock()
         # Sent partial data
         self.sock.sendmsg.return_value = 2
@@ -913,7 +913,7 @@ class SelectorSocketTransportTests(test_utils.TestCase):
 
     @unittest.skipUnless(selector_events._HAS_SENDMSG, 'no sendmsg')
     def test_write_sendmsg_half_buffer(self):
-        data = [memoryview(b'data1'), memoryview(b'data2')]
+        data = [widok_pamięci(b'data1'), widok_pamięci(b'data2')]
         self.sock.sendmsg = mock.Mock()
         # Sent partial data
         self.sock.sendmsg.return_value = 2
@@ -928,9 +928,9 @@ class SelectorSocketTransportTests(test_utils.TestCase):
 
     @unittest.skipUnless(selector_events._HAS_SENDMSG, 'no sendmsg')
     def test_write_sendmsg_OSError(self):
-        data = memoryview(b'data')
+        data = widok_pamięci(b'data')
         self.sock.sendmsg = mock.Mock()
-        err = self.sock.sendmsg.side_effect = OSError()
+        err = self.sock.sendmsg.side_effect = BłądSystemuOperacyjnego()
 
         transport = self.socket_transport(sendmsg=True)
         transport._fatal_error = mock.Mock()
@@ -946,7 +946,7 @@ class SelectorSocketTransportTests(test_utils.TestCase):
 
     @mock.patch('asyncio.selector_events.logger')
     def test_write_exception(self, m_log):
-        err = self.sock.send.side_effect = OSError()
+        err = self.sock.send.side_effect = BłądSystemuOperacyjnego()
 
         data = b'data'
         transport = self.socket_transport()
@@ -969,7 +969,7 @@ class SelectorSocketTransportTests(test_utils.TestCase):
 
     def test_write_str(self):
         transport = self.socket_transport()
-        self.assertRaises(TypeError, transport.write, 'str')
+        self.assertRaises(BłądTypu, transport.write, 'str')
 
     def test_write_closing(self):
         transport = self.socket_transport()
@@ -980,7 +980,7 @@ class SelectorSocketTransportTests(test_utils.TestCase):
 
     def test_write_ready(self):
         data = b'data'
-        self.sock.send.return_value = len(data)
+        self.sock.send.return_value = długość(data)
 
         transport = self.socket_transport()
         transport._buffer.append(data)
@@ -990,8 +990,8 @@ class SelectorSocketTransportTests(test_utils.TestCase):
         self.assertFalse(self.loop.writers)
 
     def test_write_ready_closing(self):
-        data = memoryview(b'data')
-        self.sock.send.return_value = len(data)
+        data = widok_pamięci(b'data')
+        self.sock.send.return_value = długość(data)
 
         transport = self.socket_transport()
         transport._closing = True
@@ -1007,10 +1007,10 @@ class SelectorSocketTransportTests(test_utils.TestCase):
     def test_write_ready_no_data(self):
         transport = self.socket_transport()
         # This is an internal error.
-        self.assertRaises(AssertionError, transport._write_ready)
+        self.assertRaises(BłądWarunku, transport._write_ready)
 
     def test_write_ready_partial(self):
-        data = memoryview(b'data')
+        data = widok_pamięci(b'data')
         self.sock.send.return_value = 2
 
         transport = self.socket_transport()
@@ -1032,7 +1032,7 @@ class SelectorSocketTransportTests(test_utils.TestCase):
         self.assertEqual(list_to_buffer([b'data']), transport._buffer)
 
     def test_write_ready_tryagain(self):
-        self.sock.send.side_effect = BlockingIOError
+        self.sock.send.side_effect = BłądBlokującegoWejściaWyjścia
 
         transport = self.socket_transport()
         transport._buffer = list_to_buffer([b'data1', b'data2'])
@@ -1046,7 +1046,7 @@ class SelectorSocketTransportTests(test_utils.TestCase):
         self.assertEqual(transport.get_write_buffer_size(), 10)
 
     def test_write_ready_exception(self):
-        err = self.sock.send.side_effect = OSError()
+        err = self.sock.send.side_effect = BłądSystemuOperacyjnego()
 
         transport = self.socket_transport()
         transport._fatal_error = mock.Mock()
@@ -1067,7 +1067,7 @@ class SelectorSocketTransportTests(test_utils.TestCase):
 
     def test_write_eof_buffer(self):
         tr = self.socket_transport()
-        self.sock.send.side_effect = BlockingIOError
+        self.sock.send.side_effect = BłądBlokującegoWejściaWyjścia
         tr.write(b'data')
         tr.write_eof()
         self.assertEqual(tr._buffer, list_to_buffer([b'data']))
@@ -1103,7 +1103,7 @@ class SelectorSocketTransportTests(test_utils.TestCase):
         # Also tested with real SSL transport in
         # test.test_asyncio.test_ssl.TestSSL.test_remote_shutdown_receives_trailing_data
 
-        data = memoryview(b'data')
+        data = widok_pamięci(b'data')
         self.sock.send.return_value = 2
         self.sock.send.fileno.return_value = 7
 
@@ -1182,11 +1182,11 @@ class SelectorSocketTransportTests(test_utils.TestCase):
 class SelectorSocketTransportBufferedProtocolTests(test_utils.TestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = self.new_test_loop()
 
         self.protocol = test_utils.make_test_protocol(asyncio.BufferedProtocol)
-        self.buf = bytearray(1)
+        self.buf = tablica_bajtów(1)
         self.protocol.get_buffer.side_effect = lambda hint: self.buf
 
         self.sock = mock.Mock(socket.socket)
@@ -1212,7 +1212,7 @@ class SelectorSocketTransportBufferedProtocolTests(test_utils.TestCase):
         transport._fatal_error = mock.Mock()
 
         self.loop.call_exception_handler = mock.Mock()
-        self.protocol.get_buffer.side_effect = LookupError()
+        self.protocol.get_buffer.side_effect = BłądWyszukiwania()
 
         transport._read_ready()
 
@@ -1225,7 +1225,7 @@ class SelectorSocketTransportBufferedProtocolTests(test_utils.TestCase):
         transport._fatal_error = mock.Mock()
 
         self.loop.call_exception_handler = mock.Mock()
-        self.protocol.get_buffer.side_effect = lambda hint: bytearray(0)
+        self.protocol.get_buffer.side_effect = lambda hint: tablica_bajtów(0)
 
         transport._read_ready()
 
@@ -1245,7 +1245,7 @@ class SelectorSocketTransportBufferedProtocolTests(test_utils.TestCase):
         # switch protocol to a BufferedProtocol
 
         buf_proto = test_utils.make_test_protocol(asyncio.BufferedProtocol)
-        buf = bytearray(4)
+        buf = tablica_bajtów(4)
         buf_proto.get_buffer.side_effect = lambda hint: buf
 
         transport.set_protocol(buf_proto)
@@ -1261,7 +1261,7 @@ class SelectorSocketTransportBufferedProtocolTests(test_utils.TestCase):
         transport._fatal_error = mock.Mock()
 
         self.loop.call_exception_handler = mock.Mock()
-        self.protocol.buffer_updated.side_effect = LookupError()
+        self.protocol.buffer_updated.side_effect = BłądWyszukiwania()
 
         self.sock.recv_into.return_value = 10
         transport._read_ready()
@@ -1277,7 +1277,7 @@ class SelectorSocketTransportBufferedProtocolTests(test_utils.TestCase):
 
         self.loop.call_exception_handler = mock.Mock()
 
-        self.protocol.eof_received.side_effect = LookupError()
+        self.protocol.eof_received.side_effect = BłądWyszukiwania()
 
         self.sock.recv_into.return_value = 0
         transport._read_ready()
@@ -1317,7 +1317,7 @@ class SelectorSocketTransportBufferedProtocolTests(test_utils.TestCase):
 
     @mock.patch('logging.exception')
     def test_read_ready_tryagain(self, m_exc):
-        self.sock.recv_into.side_effect = BlockingIOError
+        self.sock.recv_into.side_effect = BłądBlokującegoWejściaWyjścia
 
         transport = self.socket_transport()
         transport._fatal_error = mock.Mock()
@@ -1327,7 +1327,7 @@ class SelectorSocketTransportBufferedProtocolTests(test_utils.TestCase):
 
     @mock.patch('logging.exception')
     def test_read_ready_tryagain_interrupted(self, m_exc):
-        self.sock.recv_into.side_effect = InterruptedError
+        self.sock.recv_into.side_effect = BłądPrzerwania
 
         transport = self.socket_transport()
         transport._fatal_error = mock.Mock()
@@ -1337,7 +1337,7 @@ class SelectorSocketTransportBufferedProtocolTests(test_utils.TestCase):
 
     @mock.patch('logging.exception')
     def test_read_ready_conn_reset(self, m_exc):
-        err = self.sock.recv_into.side_effect = ConnectionResetError()
+        err = self.sock.recv_into.side_effect = BłądZerwanegoPołączenia()
 
         transport = self.socket_transport()
         transport._force_close = mock.Mock()
@@ -1347,7 +1347,7 @@ class SelectorSocketTransportBufferedProtocolTests(test_utils.TestCase):
 
     @mock.patch('logging.exception')
     def test_read_ready_err(self, m_exc):
-        err = self.sock.recv_into.side_effect = OSError()
+        err = self.sock.recv_into.side_effect = BłądSystemuOperacyjnego()
 
         transport = self.socket_transport()
         transport._fatal_error = mock.Mock()
@@ -1361,14 +1361,14 @@ class SelectorSocketTransportBufferedProtocolTests(test_utils.TestCase):
 class SelectorDatagramTransportTests(test_utils.TestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = self.new_test_loop()
         self.protocol = test_utils.make_test_protocol(asyncio.DatagramProtocol)
         self.sock = mock.Mock(spec_set=socket.socket)
         self.sock.fileno.return_value = 7
 
     def datagram_transport(self, address=None):
-        self.sock.getpeername.side_effect = None if address else OSError
+        self.sock.getpeername.side_effect = None if address else BłądSystemuOperacyjnego
         transport = _SelectorDatagramTransport(self.loop, self.sock,
                                                self.protocol,
                                                address=address)
@@ -1391,7 +1391,7 @@ class SelectorDatagramTransportTests(test_utils.TestCase):
     def test_read_ready_tryagain(self):
         transport = self.datagram_transport()
 
-        self.sock.recvfrom.side_effect = BlockingIOError
+        self.sock.recvfrom.side_effect = BłądBlokującegoWejściaWyjścia
         transport._fatal_error = mock.Mock()
         transport._read_ready()
 
@@ -1400,7 +1400,7 @@ class SelectorDatagramTransportTests(test_utils.TestCase):
     def test_read_ready_err(self):
         transport = self.datagram_transport()
 
-        err = self.sock.recvfrom.side_effect = RuntimeError()
+        err = self.sock.recvfrom.side_effect = BłądWykonania()
         transport._fatal_error = mock.Mock()
         transport._read_ready()
 
@@ -1411,7 +1411,7 @@ class SelectorDatagramTransportTests(test_utils.TestCase):
     def test_read_ready_oserr(self):
         transport = self.datagram_transport()
 
-        err = self.sock.recvfrom.side_effect = OSError()
+        err = self.sock.recvfrom.side_effect = BłądSystemuOperacyjnego()
         transport._fatal_error = mock.Mock()
         transport._read_ready()
 
@@ -1427,7 +1427,7 @@ class SelectorDatagramTransportTests(test_utils.TestCase):
             self.sock.sendto.call_args[0], (data, ('0.0.0.0', 1234)))
 
     def test_sendto_bytearray(self):
-        data = bytearray(b'data')
+        data = tablica_bajtów(b'data')
         transport = self.datagram_transport()
         transport.sendto(data, ('0.0.0.0', 1234))
         self.assertTrue(self.sock.sendto.called)
@@ -1435,7 +1435,7 @@ class SelectorDatagramTransportTests(test_utils.TestCase):
             self.sock.sendto.call_args[0], (data, ('0.0.0.0', 1234)))
 
     def test_sendto_memoryview(self):
-        data = memoryview(b'data')
+        data = widok_pamięci(b'data')
         transport = self.datagram_transport()
         transport.sendto(data, ('0.0.0.0', 1234))
         self.assertTrue(self.sock.sendto.called)
@@ -1457,10 +1457,10 @@ class SelectorDatagramTransportTests(test_utils.TestCase):
         self.assertEqual(
             [(b'data1', ('0.0.0.0', 12345)),
              (b'data2', ('0.0.0.0', 12345))],
-            list(transport._buffer))
+            lista(transport._buffer))
 
     def test_sendto_buffer_bytearray(self):
-        data2 = bytearray(b'data2')
+        data2 = tablica_bajtów(b'data2')
         transport = self.datagram_transport()
         transport._buffer.append((b'data1', ('0.0.0.0', 12345)))
         transport.sendto(data2, ('0.0.0.0', 12345))
@@ -1468,11 +1468,11 @@ class SelectorDatagramTransportTests(test_utils.TestCase):
         self.assertEqual(
             [(b'data1', ('0.0.0.0', 12345)),
              (b'data2', ('0.0.0.0', 12345))],
-            list(transport._buffer))
-        self.assertIsInstance(transport._buffer[1][0], bytes)
+            lista(transport._buffer))
+        self.assertIsInstance(transport._buffer[1][0], bajty)
 
     def test_sendto_buffer_memoryview(self):
-        data2 = memoryview(b'data2')
+        data2 = widok_pamięci(b'data2')
         transport = self.datagram_transport()
         transport._buffer.append((b'data1', ('0.0.0.0', 12345)))
         transport.sendto(data2, ('0.0.0.0', 12345))
@@ -1480,8 +1480,8 @@ class SelectorDatagramTransportTests(test_utils.TestCase):
         self.assertEqual(
             [(b'data1', ('0.0.0.0', 12345)),
              (b'data2', ('0.0.0.0', 12345))],
-            list(transport._buffer))
-        self.assertIsInstance(transport._buffer[1][0], bytes)
+            lista(transport._buffer))
+        self.assertIsInstance(transport._buffer[1][0], bajty)
 
     def test_sendto_buffer_nodata(self):
         data2 = b''
@@ -1492,25 +1492,25 @@ class SelectorDatagramTransportTests(test_utils.TestCase):
         self.assertEqual(
             [(b'data1', ('0.0.0.0', 12345)),
              (b'', ('0.0.0.0', 12345))],
-            list(transport._buffer))
-        self.assertIsInstance(transport._buffer[1][0], bytes)
+            lista(transport._buffer))
+        self.assertIsInstance(transport._buffer[1][0], bajty)
 
     def test_sendto_tryagain(self):
         data = b'data'
 
-        self.sock.sendto.side_effect = BlockingIOError
+        self.sock.sendto.side_effect = BłądBlokującegoWejściaWyjścia
 
         transport = self.datagram_transport()
         transport.sendto(data, ('0.0.0.0', 12345))
 
         self.loop.assert_writer(7, transport._sendto_ready)
         self.assertEqual(
-            [(b'data', ('0.0.0.0', 12345))], list(transport._buffer))
+            [(b'data', ('0.0.0.0', 12345))], lista(transport._buffer))
 
     @mock.patch('asyncio.selector_events.logger')
     def test_sendto_exception(self, m_log):
         data = b'data'
-        err = self.sock.sendto.side_effect = RuntimeError()
+        err = self.sock.sendto.side_effect = BłądWykonania()
 
         transport = self.datagram_transport()
         transport._fatal_error = mock.Mock()
@@ -1533,7 +1533,7 @@ class SelectorDatagramTransportTests(test_utils.TestCase):
     def test_sendto_error_received(self):
         data = b'data'
 
-        self.sock.sendto.side_effect = ConnectionRefusedError
+        self.sock.sendto.side_effect = BłądOdrzuconegoPołączenia
 
         transport = self.datagram_transport()
         transport._fatal_error = mock.Mock()
@@ -1545,7 +1545,7 @@ class SelectorDatagramTransportTests(test_utils.TestCase):
     def test_sendto_error_received_connected(self):
         data = b'data'
 
-        self.sock.send.side_effect = ConnectionRefusedError
+        self.sock.send.side_effect = BłądOdrzuconegoPołączenia
 
         transport = self.datagram_transport(address=('0.0.0.0', 1))
         transport._fatal_error = mock.Mock()
@@ -1556,12 +1556,12 @@ class SelectorDatagramTransportTests(test_utils.TestCase):
 
     def test_sendto_str(self):
         transport = self.datagram_transport()
-        self.assertRaises(TypeError, transport.sendto, 'str', ())
+        self.assertRaises(BłądTypu, transport.sendto, 'str', ())
 
     def test_sendto_connected_addr(self):
         transport = self.datagram_transport(address=('0.0.0.0', 1))
         self.assertRaises(
-            ValueError, transport.sendto, b'str', ('0.0.0.0', 2))
+            BłądWartości, transport.sendto, b'str', ('0.0.0.0', 2))
 
     def test_sendto_closing(self):
         transport = self.datagram_transport(address=(1,))
@@ -1574,12 +1574,12 @@ class SelectorDatagramTransportTests(test_utils.TestCase):
         data = b'data'
 
         # First queue up the buffer by having the socket blocked
-        self.sock.sendto.side_effect = BlockingIOError
+        self.sock.sendto.side_effect = BłądBlokującegoWejściaWyjścia
         transport = self.datagram_transport()
         transport.sendto(data, ('0.0.0.0', 12345))
         self.loop.assert_writer(7, transport._sendto_ready)
-        self.assertEqual(1, len(transport._buffer))
-        self.assertEqual(transport._buffer_size, len(data) + transport._header_size)
+        self.assertEqual(1, długość(transport._buffer))
+        self.assertEqual(transport._buffer_size, długość(data) + transport._header_size)
 
         # Now let the socket send the buffer
         self.sock.sendto.side_effect = None
@@ -1595,12 +1595,12 @@ class SelectorDatagramTransportTests(test_utils.TestCase):
         data = b'data'
 
         # First queue up the buffer by having the socket blocked
-        self.sock.sendto.side_effect = BlockingIOError
+        self.sock.sendto.side_effect = BłądBlokującegoWejściaWyjścia
         transport = self.datagram_transport()
         transport.sendto(data, ('0.0.0.0', 12345))
         self.loop.assert_writer(7, transport._sendto_ready)
-        self.assertEqual(1, len(transport._buffer))
-        self.assertEqual(transport._buffer_size, len(data) + transport._header_size)
+        self.assertEqual(1, długość(transport._buffer))
+        self.assertEqual(transport._buffer_size, długość(data) + transport._header_size)
 
         # Now try to send the buffer, it will be added to buffer again if it fails
         transport._sendto_ready()
@@ -1608,12 +1608,12 @@ class SelectorDatagramTransportTests(test_utils.TestCase):
         self.assertEqual(
             self.sock.sendto.call_args[0], (data, ('0.0.0.0', 12345)))
         self.assertTrue(self.loop.writers)
-        self.assertEqual(1, len(transport._buffer))
-        self.assertEqual(transport._buffer_size, len(data) + transport._header_size)
+        self.assertEqual(1, długość(transport._buffer))
+        self.assertEqual(transport._buffer_size, długość(data) + transport._header_size)
 
     def test_sendto_ready(self):
         data = b'data'
-        self.sock.sendto.return_value = len(data)
+        self.sock.sendto.return_value = długość(data)
 
         transport = self.datagram_transport()
         transport._buffer.append((data, ('0.0.0.0', 12345)))
@@ -1626,7 +1626,7 @@ class SelectorDatagramTransportTests(test_utils.TestCase):
 
     def test_sendto_ready_closing(self):
         data = b'data'
-        self.sock.send.return_value = len(data)
+        self.sock.send.return_value = długość(data)
 
         transport = self.datagram_transport()
         transport._closing = True
@@ -1646,7 +1646,7 @@ class SelectorDatagramTransportTests(test_utils.TestCase):
         self.assertFalse(self.loop.writers)
 
     def test_sendto_ready_tryagain(self):
-        self.sock.sendto.side_effect = BlockingIOError
+        self.sock.sendto.side_effect = BłądBlokującegoWejściaWyjścia
 
         transport = self.datagram_transport()
         transport._buffer.extend([(b'data1', ()), (b'data2', ())])
@@ -1656,10 +1656,10 @@ class SelectorDatagramTransportTests(test_utils.TestCase):
         self.loop.assert_writer(7, transport._sendto_ready)
         self.assertEqual(
             [(b'data1', ()), (b'data2', ())],
-            list(transport._buffer))
+            lista(transport._buffer))
 
     def test_sendto_ready_exception(self):
-        err = self.sock.sendto.side_effect = RuntimeError()
+        err = self.sock.sendto.side_effect = BłądWykonania()
 
         transport = self.datagram_transport()
         transport._fatal_error = mock.Mock()
@@ -1671,7 +1671,7 @@ class SelectorDatagramTransportTests(test_utils.TestCase):
                                    'Fatal write error on datagram transport')
 
     def test_sendto_ready_error_received(self):
-        self.sock.sendto.side_effect = ConnectionRefusedError
+        self.sock.sendto.side_effect = BłądOdrzuconegoPołączenia
 
         transport = self.datagram_transport()
         transport._fatal_error = mock.Mock()
@@ -1681,7 +1681,7 @@ class SelectorDatagramTransportTests(test_utils.TestCase):
         self.assertFalse(transport._fatal_error.called)
 
     def test_sendto_ready_error_received_connection(self):
-        self.sock.send.side_effect = ConnectionRefusedError
+        self.sock.send.side_effect = BłądOdrzuconegoPołączenia
 
         transport = self.datagram_transport(address=('0.0.0.0', 1))
         transport._fatal_error = mock.Mock()
@@ -1694,14 +1694,14 @@ class SelectorDatagramTransportTests(test_utils.TestCase):
     @mock.patch('asyncio.base_events.logger.error')
     def test_fatal_error_connected(self, m_exc):
         transport = self.datagram_transport(address=('0.0.0.0', 1))
-        err = ConnectionRefusedError()
+        err = BłądOdrzuconegoPołączenia()
         transport._fatal_error(err)
         self.assertFalse(self.protocol.error_received.called)
         m_exc.assert_not_called()
 
     @mock.patch('asyncio.base_events.logger.error')
     def test_fatal_error_connected_custom_error(self, m_exc):
-        class MyException(Exception):
+        class MyException(Wyjątek):
             pass
         transport = self.datagram_transport(address=('0.0.0.0', 1))
         err = MyException()

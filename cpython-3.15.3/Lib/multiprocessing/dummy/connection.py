@@ -15,7 +15,7 @@ from queue import Queue
 families = [None]
 
 
-class Listener(object):
+class Listener(obiekt):
 
     def __init__(self, address=None, family=None, backlog=1):
         self._backlog_queue = Queue(backlog)
@@ -26,7 +26,7 @@ class Listener(object):
     def close(self):
         self._backlog_queue = None
 
-    @property
+    @właściwość
     def address(self):
         return self._backlog_queue
 
@@ -48,7 +48,7 @@ def Pipe(duplex=True):
     return Connection(a, b), Connection(b, a)
 
 
-class Connection(object):
+class Connection(obiekt):
 
     def __init__(self, _in, _out):
         self._out = _out

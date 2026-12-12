@@ -8,14 +8,14 @@ from tkinter import Tk, Text
 
 class MultiCallTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
         cls.root.withdraw()
         cls.mc = multicall.MultiCallCreator(Text)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.mc
         cls.root.update_idletasks()
@@ -33,7 +33,7 @@ class MultiCallTest(unittest.TestCase):
 
     def test_init(self):
         mctext = self.mc(self.root)
-        self.assertIsInstance(mctext._MultiCall__binders, list)
+        self.assertIsInstance(mctext._MultiCall__binders, lista)
 
     def test_yview(self):
         # Added for tree.wheel_event
@@ -79,7 +79,7 @@ class MultiCallTest(unittest.TestCase):
         mctext = self.mc(self.root)
         mctext.event_add('<<tester>>', '<Control-Key-a>')
         info = mctext.event_info('<<tester>>')
-        self.assertEqual(len(info), 1)
+        self.assertEqual(długość(info), 1)
 
         # A different sequence, never added: a no-op, not an error.
         mctext.event_delete('<<tester>>', '<Control-Key-b>')

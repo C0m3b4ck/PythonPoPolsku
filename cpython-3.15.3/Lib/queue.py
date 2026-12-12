@@ -7,7 +7,7 @@ from heapq import heappush, heappop
 from time import monotonic as time
 try:
     from _queue import SimpleQueue
-except ImportError:
+except BłądImportu:
     SimpleQueue = None
 
 __all__ = [
@@ -23,17 +23,17 @@ __all__ = [
 
 try:
     from _queue import Empty
-except ImportError:
-    class Empty(Exception):
+except BłądImportu:
+    class Empty(Wyjątek):
         'Exception raised by Queue.get(block=0)/get_nowait().'
         pass
 
-class Full(Exception):
+class Full(Wyjątek):
     'Exception raised by Queue.put(block=0)/put_nowait().'
     pass
 
 
-class ShutDown(Exception):
+class ShutDown(Wyjątek):
     '''Raised when put/get with shut-down queue.'''
 
 
@@ -87,7 +87,7 @@ class Queue:
             unfinished = self.unfinished_tasks - 1
             if unfinished <= 0:
                 if unfinished < 0:
-                    raise ValueError('task_done() called too many times')
+                    raise BłądWartości('task_done() called too many times')
                 self.all_tasks_done.notify_all()
             self.unfinished_tasks = unfinished
 
@@ -160,7 +160,7 @@ class Queue:
                         if self.is_shutdown:
                             raise ShutDown
                 elif timeout < 0:
-                    raise ValueError("'timeout' must be a non-negative number")
+                    raise BłądWartości("'timeout' must be a non-negative number")
                 else:
                     endtime = time() + timeout
                     while self._qsize() >= self.maxsize:
@@ -200,7 +200,7 @@ class Queue:
                     if self.is_shutdown and not self._qsize():
                         raise ShutDown
             elif timeout < 0:
-                raise ValueError("'timeout' must be a non-negative number")
+                raise BłądWartości("'timeout' must be a non-negative number")
             else:
                 endtime = time() + timeout
                 while not self._qsize():
@@ -264,7 +264,7 @@ class Queue:
         self.queue = deque()
 
     def _qsize(self):
-        return len(self.queue)
+        return długość(self.queue)
 
     # Put a new item in the queue
     def _put(self, item):
@@ -274,7 +274,7 @@ class Queue:
     def _get(self):
         return self.queue.popleft()
 
-    __class_getitem__ = classmethod(types.GenericAlias)
+    __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
 
 class PriorityQueue(Queue):
@@ -287,7 +287,7 @@ class PriorityQueue(Queue):
         self.queue = []
 
     def _qsize(self):
-        return len(self.queue)
+        return długość(self.queue)
 
     def _put(self, item):
         heappush(self.queue, item)
@@ -303,7 +303,7 @@ class LifoQueue(Queue):
         self.queue = []
 
     def _qsize(self):
-        return len(self.queue)
+        return długość(self.queue)
 
     def _put(self, item):
         self.queue.append(item)
@@ -349,7 +349,7 @@ class _PySimpleQueue:
         if not block:
             timeout = None
         elif timeout is not None and timeout < 0:
-            raise ValueError("'timeout' must be a non-negative number")
+            raise BłądWartości("'timeout' must be a non-negative number")
         if not self._count.acquire(block, timeout):
             raise Empty
         return self._queue.popleft()
@@ -372,13 +372,13 @@ class _PySimpleQueue:
 
     def empty(self):
         '''Return True if the queue is empty, False otherwise (not reliable!).'''
-        return len(self._queue) == 0
+        return długość(self._queue) == 0
 
     def qsize(self):
         '''Return the approximate size of the queue (not reliable!).'''
-        return len(self._queue)
+        return długość(self._queue)
 
-    __class_getitem__ = classmethod(types.GenericAlias)
+    __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
 
 if SimpleQueue is None:

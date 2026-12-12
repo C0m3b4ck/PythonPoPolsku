@@ -193,7 +193,7 @@ class TextTest:
 
 class MockTextTest(TextTest, unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         from idlelib.idle_test.mock_tk import Text
         cls.Text = Text
@@ -216,14 +216,14 @@ class MockTextTest(TextTest, unittest.TestCase):
 
 class TkTextTest(TextTest, unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         from tkinter import Tk, Text
         cls.Text = Text
         cls.root = Tk()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.root.destroy()
         del cls.root

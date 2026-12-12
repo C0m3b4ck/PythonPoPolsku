@@ -15,28 +15,28 @@ try:
     import zlib
     del zlib
     _ZLIB_SUPPORTED = True
-except ImportError:
+except BłądImportu:
     _ZLIB_SUPPORTED = False
 
 try:
     import bz2
     del bz2
     _BZ2_SUPPORTED = True
-except ImportError:
+except BłądImportu:
     _BZ2_SUPPORTED = False
 
 try:
     import lzma
     del lzma
     _LZMA_SUPPORTED = True
-except ImportError:
+except BłądImportu:
     _LZMA_SUPPORTED = False
 
 try:
     from compression import zstd
     del zstd
     _ZSTD_SUPPORTED = True
-except ImportError:
+except BłądImportu:
     _ZSTD_SUPPORTED = False
 
 _WINDOWS = os.name == 'nt'
@@ -54,10 +54,10 @@ else:
 COPY_BUFSIZE = 1024 * 1024 if _WINDOWS else 256 * 1024
 # This should never be removed, see rationale in:
 # https://bugs.python.org/issue43743#msg393429
-_USE_CP_SENDFILE = (hasattr(os, "sendfile")
+_USE_CP_SENDFILE = (ma_atrybut(os, "sendfile")
                     and sys.platform.startswith(("linux", "android", "sunos")))
-_USE_CP_COPY_FILE_RANGE = hasattr(os, "copy_file_range")
-_HAS_FCOPYFILE = posix and hasattr(posix, "_fcopyfile")  # macOS
+_USE_CP_COPY_FILE_RANGE = ma_atrybut(os, "copy_file_range")
+_HAS_FCOPYFILE = posix and ma_atrybut(posix, "_fcopyfile")  # macOS
 
 # CMD defaults in Windows 10
 _WIN_DEFAULT_PATHEXT = ".COM;.EXE;.BAT;.CMD;.VBS;.JS;.WS;.MSC"
@@ -72,25 +72,25 @@ __all__ = ["copyfileobj", "copyfile", "copymode", "copystat", "copy", "copy2",
            "SameFileError"]
            # disk_usage is added later, if available on the platform
 
-class Error(OSError):
+class Error(BłądSystemuOperacyjnego):
     pass
 
 class SameFileError(Error):
     """Raised when source and destination are the same file."""
 
-class SpecialFileError(OSError):
+class SpecialFileError(BłądSystemuOperacyjnego):
     """Raised when trying to do a kind of operation (e.g. copying) which is
     not supported on a special file (e.g. a named pipe)"""
 
 
-class ReadError(OSError):
+class ReadError(BłądSystemuOperacyjnego):
     """Raised when an archive cannot be read"""
 
-class RegistryError(Exception):
+class RegistryError(Wyjątek):
     """Raised when a registry operation with the archiving
     and unpacking registries fails"""
 
-class _GiveupOnFastCopy(Exception):
+class _GiveupOnFastCopy(Wyjątek):
     """Raised as a signal to fallback on using raw read()/write()
     file copy when fast-copy functions fail to do so.
     """
@@ -102,12 +102,12 @@ def _fastcopy_fcopyfile(fsrc, fdst, flags):
     try:
         infd = fsrc.fileno()
         outfd = fdst.fileno()
-    except Exception as err:
+    except Wyjątek as err:
         raise _GiveupOnFastCopy(err)  # not a regular file
 
     try:
         posix._fcopyfile(infd, outfd, flags)
-    except OSError as err:
+    except BłądSystemuOperacyjnego as err:
         err.filename = fsrc.name
         err.filename2 = fdst.name
         if err.errno in {errno.EINVAL, errno.ENOTSUP}:
@@ -125,13 +125,13 @@ def _determine_linux_fastcopy_blocksize(infd):
     content changes while being copied.
     """
     try:
-        blocksize = max(os.fstat(infd).st_size, 2 ** 23)  # min 8 MiB
-    except OSError:
+        blocksize = maksimum(os.fstat(infd).st_size, 2 ** 23)  # min 8 MiB
+    except BłądSystemuOperacyjnego:
         blocksize = 2 ** 27  # 128 MiB
     # On 32-bit architectures truncate to 1 GiB to avoid OverflowError,
     # see gh-82500.
     if sys.maxsize < 2 ** 32:
-        blocksize = min(blocksize, 2 ** 30)
+        blocksize = minimum(blocksize, 2 ** 30)
     return blocksize
 
 def _fastcopy_copy_file_range(fsrc, fdst):
@@ -144,7 +144,7 @@ def _fastcopy_copy_file_range(fsrc, fdst):
     try:
         infd = fsrc.fileno()
         outfd = fdst.fileno()
-    except Exception as err:
+    except Wyjątek as err:
         raise _GiveupOnFastCopy(err)  # not a regular file
 
     blocksize = _determine_linux_fastcopy_blocksize(infd)
@@ -152,7 +152,7 @@ def _fastcopy_copy_file_range(fsrc, fdst):
     while True:
         try:
             n_copied = os.copy_file_range(infd, outfd, blocksize, offset_dst=offset)
-        except OSError as err:
+        except BłądSystemuOperacyjnego as err:
             # ...in oder to have a more informative exception.
             err.filename = fsrc.name
             err.filename2 = fdst.name
@@ -193,7 +193,7 @@ def _fastcopy_sendfile(fsrc, fdst):
     try:
         infd = fsrc.fileno()
         outfd = fdst.fileno()
-    except Exception as err:
+    except Wyjątek as err:
         raise _GiveupOnFastCopy(err)  # not a regular file
 
     blocksize = _determine_linux_fastcopy_blocksize(infd)
@@ -201,7 +201,7 @@ def _fastcopy_sendfile(fsrc, fdst):
     while True:
         try:
             sent = os.sendfile(outfd, infd, offset, blocksize)
-        except OSError as err:
+        except BłądSystemuOperacyjnego as err:
             # ...in order to have a more informative exception.
             err.filename = fsrc.name
             err.filename2 = fdst.name
@@ -234,7 +234,7 @@ def _copyfileobj_readinto(fsrc, fdst, length=COPY_BUFSIZE):
     # Localize variable access to minimize overhead.
     fsrc_readinto = fsrc.readinto
     fdst_write = fdst.write
-    with memoryview(bytearray(length)) as mv:
+    with widok_pamięci(tablica_bajtów(length)) as mv:
         while True:
             n = fsrc_readinto(mv)
             if not n:
@@ -258,16 +258,16 @@ def copyfileobj(fsrc, fdst, length=0):
 
 def _samefile(src, dst):
     # Macintosh, Unix.
-    if isinstance(src, os.DirEntry) and hasattr(os.path, 'samestat'):
+    if jest_instancją(src, os.DirEntry) and ma_atrybut(os.path, 'samestat'):
         try:
             return os.path.samestat(src.stat(), os.stat(dst))
-        except OSError:
+        except BłądSystemuOperacyjnego:
             return False
 
-    if hasattr(os.path, 'samefile'):
+    if ma_atrybut(os.path, 'samefile'):
         try:
             return os.path.samefile(src, dst)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             return False
 
     # All other platforms: check for same pathname.
@@ -275,10 +275,10 @@ def _samefile(src, dst):
             os.path.normcase(os.path.abspath(dst)))
 
 def _stat(fn):
-    return fn.stat() if isinstance(fn, os.DirEntry) else os.stat(fn)
+    return fn.stat() if jest_instancją(fn, os.DirEntry) else os.stat(fn)
 
 def _islink(fn):
-    return fn.is_symlink() if isinstance(fn, os.DirEntry) else os.path.islink(fn)
+    return fn.is_symlink() if jest_instancją(fn, os.DirEntry) else os.path.islink(fn)
 
 def copyfile(src, dst, *, follow_symlinks=True):
     """Copy data from src to dst in the most efficient way possible.
@@ -293,16 +293,16 @@ def copyfile(src, dst, *, follow_symlinks=True):
         raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
 
     file_size = 0
-    for i, fn in enumerate([src, dst]):
+    for i, fn in wylicz([src, dst]):
         try:
             st = _stat(fn)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             # File most likely does not exist
             pass
         else:
             # XXX What about other special files? (sockets, devices...)
             if stat.S_ISFIFO(st.st_mode):
-                fn = fn.path if isinstance(fn, os.DirEntry) else fn
+                fn = fn.path if jest_instancją(fn, os.DirEntry) else fn
                 raise SpecialFileError("`%s` is a named pipe" % fn)
             if _WINDOWS and i == 0:
                 file_size = st.st_size
@@ -310,9 +310,9 @@ def copyfile(src, dst, *, follow_symlinks=True):
     if not follow_symlinks and _islink(src):
         os.symlink(os.readlink(src), dst)
     else:
-        with open(src, 'rb') as fsrc:
+        with otwórz(src, 'rb') as fsrc:
             try:
-                with open(dst, 'wb') as fdst:
+                with otwórz(dst, 'wb') as fdst:
                     # macOS
                     if _HAS_FCOPYFILE:
                         try:
@@ -338,15 +338,15 @@ def copyfile(src, dst, *, follow_symlinks=True):
                     # Windows, see:
                     # https://github.com/python/cpython/pull/7160#discussion_r195405230
                     elif _WINDOWS and file_size > 0:
-                        _copyfileobj_readinto(fsrc, fdst, min(file_size, COPY_BUFSIZE))
+                        _copyfileobj_readinto(fsrc, fdst, minimum(file_size, COPY_BUFSIZE))
                         return dst
 
                     copyfileobj(fsrc, fdst)
 
             # Issue 43219, raise a less confusing exception
-            except IsADirectoryError as e:
+            except ToJestKatalog as e:
                 if not os.path.exists(dst):
-                    raise FileNotFoundError(f'Directory does not exist: {dst}') from e
+                    raise NieZnalezionoPliku(f'Directory does not exist: {dst}') from e
                 else:
                     raise
 
@@ -363,7 +363,7 @@ def copymode(src, dst, *, follow_symlinks=True):
     sys.audit("shutil.copymode", src, dst)
 
     if not follow_symlinks and _islink(src) and os.path.islink(dst):
-        if hasattr(os, 'lchmod'):
+        if ma_atrybut(os, 'lchmod'):
             stat_func, chmod_func = os.lstat, os.lchmod
         else:
             return
@@ -378,7 +378,7 @@ def copymode(src, dst, *, follow_symlinks=True):
     st = stat_func(src)
     chmod_func(dst, stat.S_IMODE(st.st_mode))
 
-if hasattr(os, 'listxattr'):
+if ma_atrybut(os, 'listxattr'):
     def _copyxattr(src, dst, *, follow_symlinks=True):
         """Copy extended filesystem attributes from `src` to `dst`.
 
@@ -390,7 +390,7 @@ if hasattr(os, 'listxattr'):
 
         try:
             names = os.listxattr(src, follow_symlinks=follow_symlinks)
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             if e.errno not in (errno.ENOTSUP, errno.ENODATA, errno.EINVAL):
                 raise
             return
@@ -398,7 +398,7 @@ if hasattr(os, 'listxattr'):
             try:
                 value = os.getxattr(src, name, follow_symlinks=follow_symlinks)
                 os.setxattr(dst, name, value, follow_symlinks=follow_symlinks)
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 if e.errno not in (errno.EPERM, errno.ENOTSUP, errno.ENODATA,
                                    errno.EINVAL, errno.EACCES):
                     raise
@@ -428,17 +428,17 @@ def copystat(src, dst, *, follow_symlinks=True):
     if follow:
         # use the real function if it exists
         def lookup(name):
-            return getattr(os, name, _nop)
+            return pobierz_atrybut(os, name, _nop)
     else:
         # use the real function only if it exists
         # *and* it supports follow_symlinks
         def lookup(name):
-            fn = getattr(os, name, _nop)
+            fn = pobierz_atrybut(os, name, _nop)
             if fn in os.supports_follow_symlinks:
                 return fn
             return _nop
 
-    if isinstance(src, os.DirEntry):
+    if jest_instancją(src, os.DirEntry):
         st = src.stat(follow_symlinks=follow)
     else:
         st = lookup("stat")(src, follow_symlinks=follow)
@@ -450,7 +450,7 @@ def copystat(src, dst, *, follow_symlinks=True):
     _copyxattr(src, dst, follow_symlinks=follow)
     try:
         lookup("chmod")(dst, mode, follow_symlinks=follow)
-    except NotImplementedError:
+    except BłądNiezaimplementowania:
         # if we got a NotImplementedError, it's because
         #   * follow_symlinks=False,
         #   * lchown() is unavailable, and
@@ -462,12 +462,12 @@ def copystat(src, dst, *, follow_symlinks=True):
         # symlink.  give up, suppress the error.
         # (which is what shutil always did in this circumstance.)
         pass
-    if hasattr(st, 'st_flags'):
+    if ma_atrybut(st, 'st_flags'):
         try:
             lookup("chflags")(dst, st.st_flags, follow_symlinks=follow)
-        except OSError as why:
+        except BłądSystemuOperacyjnego as why:
             for err in 'EOPNOTSUPP', 'ENOTSUP':
-                if hasattr(errno, err) and why.errno == getattr(errno, err):
+                if ma_atrybut(errno, err) and why.errno == pobierz_atrybut(errno, err):
                     break
             else:
                 raise
@@ -504,7 +504,7 @@ def copy2(src, dst, *, follow_symlinks=True):
     if os.path.isdir(dst):
         dst = os.path.join(dst, os.path.basename(src))
 
-    if hasattr(_winapi, "CopyFile2"):
+    if ma_atrybut(_winapi, "CopyFile2"):
         src_ = os.fsdecode(src)
         dst_ = os.fsdecode(dst)
         flags = _winapi.COPY_FILE_ALLOW_DECRYPTED_DESTINATION # for compat
@@ -513,7 +513,7 @@ def copy2(src, dst, *, follow_symlinks=True):
         try:
             _winapi.CopyFile2(src_, dst_, flags)
             return dst
-        except OSError as exc:
+        except BłądSystemuOperacyjnego as exc:
             if (exc.winerror == _winapi.ERROR_PRIVILEGE_NOT_HELD
                 and not follow_symlinks):
                 # Likely encountered a symlink we aren't allowed to create.
@@ -539,7 +539,7 @@ def ignore_patterns(*patterns):
         ignored_names = []
         for pattern in patterns:
             ignored_names.extend(fnmatch.filter(names, pattern))
-        return set(ignored_names)
+        return zbiór(ignored_names)
     return _ignore_patterns
 
 def _copytree(entries, src, dst, symlinks, ignore, copy_function,
@@ -596,14 +596,14 @@ def _copytree(entries, src, dst, symlinks, ignore, copy_function,
         # continue with other files
         except Error as err:
             errors.extend(err.args[0])
-        except OSError as why:
-            errors.append((srcname, dstname, str(why)))
+        except BłądSystemuOperacyjnego as why:
+            errors.append((srcname, dstname, tekst(why)))
     try:
         copystat(src, dst)
-    except OSError as why:
+    except BłądSystemuOperacyjnego as why:
         # Copying file access times may fail on Windows
-        if getattr(why, 'winerror', None) is None:
-            errors.append((src, dst, str(why)))
+        if pobierz_atrybut(why, 'winerror', None) is None:
+            errors.append((src, dst, tekst(why)))
     if errors:
         raise Error(errors)
     return dst
@@ -650,13 +650,13 @@ def copytree(src, dst, symlinks=False, ignore=None, copy_function=copy2,
     """
     sys.audit("shutil.copytree", src, dst)
     with os.scandir(src) as itr:
-        entries = list(itr)
+        entries = lista(itr)
     return _copytree(entries=entries, src=src, dst=dst, symlinks=symlinks,
                      ignore=ignore, copy_function=copy_function,
                      ignore_dangling_symlinks=ignore_dangling_symlinks,
                      dirs_exist_ok=dirs_exist_ok)
 
-if hasattr(os.stat_result, 'st_file_attributes'):
+if ma_atrybut(os.stat_result, 'st_file_attributes'):
     def _rmtree_islink(st):
         return (stat.S_ISLNK(st.st_mode) or
             (st.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT
@@ -668,22 +668,22 @@ else:
 # version vulnerable to race conditions
 def _rmtree_unsafe(path, dir_fd, onexc):
     if dir_fd is not None:
-        raise NotImplementedError("dir_fd unavailable on this platform")
+        raise BłądNiezaimplementowania("dir_fd unavailable on this platform")
     try:
         st = os.lstat(path)
-    except OSError as err:
+    except BłądSystemuOperacyjnego as err:
         onexc(os.lstat, path, err)
         return
     try:
         if _rmtree_islink(st):
             # symlinks to directories are forbidden, see bug #1669
-            raise OSError("Cannot call rmtree on a symbolic link")
-    except OSError as err:
+            raise BłądSystemuOperacyjnego("Cannot call rmtree on a symbolic link")
+    except BłądSystemuOperacyjnego as err:
         onexc(os.path.islink, path, err)
         # can't continue even if onexc hook returns
         return
     def onerror(err):
-        if not isinstance(err, FileNotFoundError):
+        if not jest_instancją(err, NieZnalezionoPliku):
             onexc(os.scandir, err.filename, err)
     results = os.walk(path, topdown=False, onerror=onerror, followlinks=os._walk_symlinks_as_files)
     for dirpath, dirnames, filenames in results:
@@ -691,29 +691,29 @@ def _rmtree_unsafe(path, dir_fd, onexc):
             fullname = os.path.join(dirpath, name)
             try:
                 os.rmdir(fullname)
-            except FileNotFoundError:
+            except NieZnalezionoPliku:
                 continue
-            except OSError as err:
+            except BłądSystemuOperacyjnego as err:
                 onexc(os.rmdir, fullname, err)
         for name in filenames:
             fullname = os.path.join(dirpath, name)
             try:
                 os.unlink(fullname)
-            except FileNotFoundError:
+            except NieZnalezionoPliku:
                 continue
-            except OSError as err:
+            except BłądSystemuOperacyjnego as err:
                 onexc(os.unlink, fullname, err)
     try:
         os.rmdir(path)
-    except FileNotFoundError:
+    except NieZnalezionoPliku:
         pass
-    except OSError as err:
+    except BłądSystemuOperacyjnego as err:
         onexc(os.rmdir, path, err)
 
 # Version using fd-based APIs to protect against races
 def _rmtree_safe_fd(path, dir_fd, onexc):
     # While the unsafe rmtree works fine on bytes, the fd based does not.
-    if isinstance(path, bytes):
+    if jest_instancją(path, bajty):
         path = os.fsdecode(path)
     stack = [(os.lstat, dir_fd, path, None)]
     try:
@@ -727,7 +727,7 @@ def _rmtree_safe_fd(path, dir_fd, onexc):
                 continue
             try:
                 os.close(fd)
-            except OSError as err:
+            except BłądSystemuOperacyjnego as err:
                 onexc(os.close, path, err)
 
 def _rmtree_safe_fd_step(stack, onexc):
@@ -769,14 +769,14 @@ def _rmtree_safe_fd_step(stack, onexc):
         try:
             if not os.path.samestat(orig_st, os.fstat(topfd)):
                 # Symlinks to directories are forbidden, see GH-46010.
-                raise OSError("Cannot call rmtree on a symbolic link")
+                raise BłądSystemuOperacyjnego("Cannot call rmtree on a symbolic link")
             stack.append((os.rmdir, dirfd, path, orig_entry))
         finally:
             stack.append((os.close, topfd, path, orig_entry))
 
         func = os.scandir  # For error reporting.
         with os.scandir(topfd) as scandir_it:
-            entries = list(scandir_it)
+            entries = lista(scandir_it)
         for entry in entries:
             fullname = os.path.join(path, entry.name)
             try:
@@ -784,21 +784,21 @@ def _rmtree_safe_fd_step(stack, onexc):
                     # Traverse into sub-directory.
                     stack.append((os.lstat, topfd, fullname, entry))
                     continue
-            except FileNotFoundError:
+            except NieZnalezionoPliku:
                 continue
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
             try:
                 os.unlink(entry.name, dir_fd=topfd)
-            except FileNotFoundError:
+            except NieZnalezionoPliku:
                 continue
-            except OSError as err:
+            except BłądSystemuOperacyjnego as err:
                 onexc(os.unlink, fullname, err, direntry=entry, dir_fd=topfd)
-    except FileNotFoundError as err:
+    except NieZnalezionoPliku as err:
         if orig_entry is None or func is os.close:
             err.filename = path
             onexc(func, path, err, direntry=orig_entry, dir_fd=parent_fd)
-    except OSError as err:
+    except BłądSystemuOperacyjnego as err:
         err.filename = path
         onexc(func, path, err, direntry=orig_entry, dir_fd=parent_fd)
 
@@ -848,7 +848,7 @@ def rmtree(path, ignore_errors=False, onerror=None, *, onexc=None, dir_fd=None,
                 if exc is None:
                     exc_info = None, None, None
                 else:
-                    exc_info = type(exc), exc, exc.__traceback__
+                    exc_info = rodzaj(exc), exc, exc.__traceback__
                 return onerror(func, path, exc_info)
     elif not _onexc_kwargs:
         # Only the internal caller in tempfile asks for the extra arguments.
@@ -927,7 +927,7 @@ def move(src, dst, copy_function=copy2):
             raise Error("Destination path '%s' already exists" % real_dst)
     try:
         os.rename(src, real_dst)
-    except OSError:
+    except BłądSystemuOperacyjnego:
         if os.path.islink(src):
             linkto = os.readlink(src)
             os.symlink(linkto, real_dst)
@@ -939,7 +939,7 @@ def move(src, dst, copy_function=copy2):
             if (_is_immutable(src)
                     or (not os.access(src, os.W_OK) and os.listdir(src)
                         and sys.platform == 'darwin')):
-                raise PermissionError("Cannot move the non-empty directory "
+                raise BłądUprawnień("Cannot move the non-empty directory "
                                       "'%s': Lacking write permission to '%s'."
                                       % (src, src))
             copytree(src, real_dst, copy_function=copy_function,
@@ -962,7 +962,7 @@ def _destinsrc(src, dst):
 def _is_immutable(src):
     st = _stat(src)
     immutable_states = [stat.UF_IMMUTABLE, stat.SF_IMMUTABLE]
-    return hasattr(st, 'st_flags') and st.st_flags in immutable_states
+    return ma_atrybut(st, 'st_flags') and st.st_flags in immutable_states
 
 def _get_gid(name):
     """Returns a gid, given a group name."""
@@ -971,12 +971,12 @@ def _get_gid(name):
 
     try:
         from grp import getgrnam
-    except ImportError:
+    except BłądImportu:
         return None
 
     try:
         result = getgrnam(name)
-    except KeyError:
+    except BłądKlucza:
         result = None
     if result is not None:
         return result[2]
@@ -989,12 +989,12 @@ def _get_uid(name):
 
     try:
         from pwd import getpwnam
-    except ImportError:
+    except BłądImportu:
         return None
 
     try:
         result = getpwnam(name)
-    except KeyError:
+    except BłądKlucza:
         result = None
     if result is not None:
         return result[2]
@@ -1027,7 +1027,7 @@ def _make_tarball(base_name, base_dir, compress="gzip", verbose=0, dry_run=0,
     elif _ZSTD_SUPPORTED and compress == 'zst':
         tar_compression = 'zst'
     else:
-        raise ValueError("bad value for 'compress', or compression format not "
+        raise BłądWartości("bad value for 'compress', or compression format not "
                          "supported : {0}".format(compress))
 
     import tarfile  # late import for breaking circular dependency
@@ -1111,7 +1111,7 @@ def _make_zipfile(base_name, base_dir, verbose=0, dry_run=0,
                 if root_dir is not None:
                     arcdirpath = os.path.relpath(arcdirpath, root_dir)
                 arcdirpath = os.path.normpath(arcdirpath)
-                for name in sorted(dirnames):
+                for name in posortuj(dirnames):
                     path = os.path.join(dirpath, name)
                     arcname = os.path.join(arcdirpath, name)
                     zf.write(path, arcname)
@@ -1122,7 +1122,7 @@ def _make_zipfile(base_name, base_dir, verbose=0, dry_run=0,
                     path = os.path.normpath(path)
                     try:
                         st = os.stat(path)
-                    except OSError:
+                    except BłądSystemuOperacyjnego:
                         continue
                     # Do not add the archive to itself.
                     if (stat.S_ISREG(st.st_mode) and
@@ -1186,13 +1186,13 @@ def register_archive_format(name, function, extra_args=None, description=''):
     """
     if extra_args is None:
         extra_args = []
-    if not callable(function):
-        raise TypeError('The %s object is not callable' % function)
-    if not isinstance(extra_args, (tuple, list)):
-        raise TypeError('extra_args needs to be a sequence')
+    if not wywoływalny(function):
+        raise BłądTypu('The %s object is not callable' % function)
+    if not jest_instancją(extra_args, (krotka, lista)):
+        raise BłądTypu('extra_args needs to be a sequence')
     for element in extra_args:
-        if not isinstance(element, (tuple, list)) or len(element) !=2:
-            raise TypeError('extra_args elements are : (arg_name, value)')
+        if not jest_instancją(element, (krotka, lista)) or długość(element) !=2:
+            raise BłądTypu('extra_args elements are : (arg_name, value)')
 
     _ARCHIVE_FORMATS[name] = (function, extra_args, description)
 
@@ -1220,8 +1220,8 @@ def make_archive(base_name, format, root_dir=None, base_dir=None, verbose=0,
     sys.audit("shutil.make_archive", base_name, format, root_dir, base_dir)
     try:
         format_info = _ARCHIVE_FORMATS[format]
-    except KeyError:
-        raise ValueError("unknown archive format '%s'" % format) from None
+    except BłądKlucza:
+        raise BłądWartości("unknown archive format '%s'" % format) from None
 
     kwargs = {'dry_run': dry_run, 'logger': logger,
               'owner': owner, 'group': group}
@@ -1237,13 +1237,13 @@ def make_archive(base_name, format, root_dir=None, base_dir=None, verbose=0,
     else:
         base_dir = os.fspath(base_dir)
 
-    supports_root_dir = getattr(func, 'supports_root_dir', False)
+    supports_root_dir = pobierz_atrybut(func, 'supports_root_dir', False)
     save_cwd = None
     if root_dir is not None:
         root_dir = os.fspath(root_dir)
         stmd = os.stat(root_dir).st_mode
         if not stat.S_ISDIR(stmd):
-            raise NotADirectoryError(errno.ENOTDIR, 'Not a directory', root_dir)
+            raise ToNieJestKatalog(errno.ENOTDIR, 'Not a directory', root_dir)
 
         if supports_root_dir:
             kwargs['root_dir'] = root_dir
@@ -1291,8 +1291,8 @@ def _check_unpack_options(extensions, function, extra_args):
             raise RegistryError(msg % (extension,
                                        existing_extensions[extension]))
 
-    if not callable(function):
-        raise TypeError('The registered function must be a callable')
+    if not wywoływalny(function):
+        raise BłądTypu('The registered function must be a callable')
 
 
 def register_unpack_format(name, extensions, function, extra_args=None,
@@ -1419,11 +1419,11 @@ def unpack_archive(filename, extract_dir=None, format=None, *, filter=None):
     if format is not None:
         try:
             format_info = _UNPACK_FORMATS[format]
-        except KeyError:
-            raise ValueError("Unknown unpack format '{0}'".format(format)) from None
+        except BłądKlucza:
+            raise BłądWartości("Unknown unpack format '{0}'".format(format)) from None
 
         func = format_info[1]
-        func(filename, extract_dir, **dict(format_info[2]), **filter_kwargs)
+        func(filename, extract_dir, **słownik(format_info[2]), **filter_kwargs)
     else:
         # we need to look at the registered unpackers supported extensions
         format = _find_unpack_format(filename)
@@ -1431,11 +1431,11 @@ def unpack_archive(filename, extract_dir=None, format=None, *, filter=None):
             raise ReadError("Unknown archive format '{0}'".format(filename))
 
         func = _UNPACK_FORMATS[format][1]
-        kwargs = dict(_UNPACK_FORMATS[format][2]) | filter_kwargs
+        kwargs = słownik(_UNPACK_FORMATS[format][2]) | filter_kwargs
         func(filename, extract_dir, **kwargs)
 
 
-if hasattr(os, 'statvfs'):
+if ma_atrybut(os, 'statvfs'):
 
     __all__.append('disk_usage')
     _ntuple_diskusage = collections.namedtuple('usage', 'total used free')
@@ -1487,7 +1487,7 @@ def chown(path, user=None, group=None, *, dir_fd=None, follow_symlinks=True):
     sys.audit('shutil.chown', path, user, group)
 
     if user is None and group is None:
-        raise ValueError("user and/or group must be set")
+        raise BłądWartości("user and/or group must be set")
 
     _user = user
     _group = group
@@ -1496,17 +1496,17 @@ def chown(path, user=None, group=None, *, dir_fd=None, follow_symlinks=True):
     if user is None:
         _user = -1
     # user can either be an int (the uid) or a string (the system username)
-    elif isinstance(user, str):
+    elif jest_instancją(user, tekst):
         _user = _get_uid(user)
         if _user is None:
-            raise LookupError("no such user: {!r}".format(user))
+            raise BłądWyszukiwania("no such user: {!r}".format(user))
 
     if group is None:
         _group = -1
-    elif not isinstance(group, int):
+    elif not jest_instancją(group, liczba_całkowita):
         _group = _get_gid(group)
         if _group is None:
-            raise LookupError("no such group: {!r}".format(group))
+            raise BłądWyszukiwania("no such group: {!r}".format(group))
 
     os.chown(path, _user, _group, dir_fd=dir_fd,
              follow_symlinks=follow_symlinks)
@@ -1532,20 +1532,20 @@ def get_terminal_size(fallback=(80, 24)):
     """
     # columns, lines are the working values
     try:
-        columns = int(os.environ['COLUMNS'])
-    except (KeyError, ValueError):
+        columns = liczba_całkowita(os.environ['COLUMNS'])
+    except (BłądKlucza, BłądWartości):
         columns = 0
 
     try:
-        lines = int(os.environ['LINES'])
-    except (KeyError, ValueError):
+        lines = liczba_całkowita(os.environ['LINES'])
+    except (BłądKlucza, BłądWartości):
         lines = 0
 
     # only query if necessary
     if columns <= 0 or lines <= 0:
         try:
             size = os.get_terminal_size(sys.__stdout__.fileno())
-        except (AttributeError, ValueError, OSError):
+        except (BłądAtrybutu, BłądWartości, BłądSystemuOperacyjnego):
             # stdout is None, closed, detached, or not a terminal, or
             # os.get_terminal_size() is unsupported
             size = os.terminal_size(fallback)
@@ -1585,7 +1585,7 @@ def which(cmd, mode=os.F_OK | os.X_OK, path=None):
     path.
 
     """
-    use_bytes = isinstance(cmd, bytes)
+    use_bytes = jest_instancją(cmd, bajty)
 
     # If we're given a path with a directory part, look it up directly rather
     # than referring to PATH directories. This includes checking relative to
@@ -1599,7 +1599,7 @@ def which(cmd, mode=os.F_OK | os.X_OK, path=None):
             if path is None:
                 try:
                     path = os.confstr("CS_PATH")
-                except (AttributeError, ValueError):
+                except (BłądAtrybutu, BłądWartości):
                     # os.confstr() or CS_PATH is not available
                     path = os.defpath
             # bpo-35755: Don't use os.defpath if the PATH environment variable
@@ -1639,14 +1639,14 @@ def which(cmd, mode=os.F_OK | os.X_OK, path=None):
         # If X_OK not in mode, simulate the first result of where.exe:
         # always look at direct match before a PATHEXT match.
         normcmd = cmd.upper()
-        if not (mode & os.X_OK) or any(normcmd.endswith(ext.upper()) for ext in pathext):
+        if not (mode & os.X_OK) or którakolwiek(normcmd.endswith(ext.upper()) for ext in pathext):
             files.insert(0, cmd)
     else:
         # On other platforms you don't have things like PATHEXT to tell you
         # what file suffixes are executable, so just pass on cmd as-is.
         files = [cmd]
 
-    seen = set()
+    seen = zbiór()
     for dir in path:
         normdir = os.path.normcase(dir)
         if normdir not in seen:
@@ -1666,5 +1666,5 @@ def __getattr__(name):
             "isn't raised by any shutil function.",
             remove=(3, 16)
         )
-        return RuntimeError
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+        return BłądWykonania
+    raise BłądAtrybutu(f"module {__name__!r} has no attribute {name!r}")

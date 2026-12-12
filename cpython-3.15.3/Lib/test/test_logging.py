@@ -69,12 +69,12 @@ from socketserver import (ThreadingUDPServer, DatagramRequestHandler,
 
 try:
     import win32evtlog, win32evtlogutil, pywintypes
-except ImportError:
+except BłądImportu:
     win32evtlog = win32evtlogutil = pywintypes = None
 
 try:
     import zlib
-except ImportError:
+except BłądImportu:
     pass
 
 
@@ -110,7 +110,7 @@ class BaseTest(unittest.TestCase):
             self.saved_level_to_name = logging._levelToName.copy()
             self.logger_states = logger_states = {}
             for name in saved_loggers:
-                logger_states[name] = getattr(saved_loggers[name],
+                logger_states[name] = pobierz_atrybut(saved_loggers[name],
                                               'disabled', None)
 
         # Set two unused loggers
@@ -127,10 +127,10 @@ class BaseTest(unittest.TestCase):
         self.root_hdlr.setFormatter(self.root_formatter)
         if self.logger1.hasHandlers():
             hlist = self.logger1.handlers + self.root_logger.handlers
-            raise AssertionError('Unexpected handlers: %s' % hlist)
+            raise BłądWarunku('Unexpected handlers: %s' % hlist)
         if self.logger2.hasHandlers():
             hlist = self.logger2.handlers + self.root_logger.handlers
-            raise AssertionError('Unexpected handlers: %s' % hlist)
+            raise BłądWarunku('Unexpected handlers: %s' % hlist)
         self.root_logger.addHandler(self.root_hdlr)
         self.assertTrue(self.logger1.hasHandlers())
         self.assertTrue(self.logger2.hasHandlers())
@@ -173,13 +173,13 @@ class BaseTest(unittest.TestCase):
         stream = stream or self.stream
         pat = re.compile(pat or self.expected_log_pat)
         actual_lines = stream.getvalue().splitlines()
-        self.assertEqual(len(actual_lines), len(expected_values))
-        for actual, expected in zip(actual_lines, expected_values):
+        self.assertEqual(długość(actual_lines), długość(expected_values))
+        for actual, expected in spakuj(actual_lines, expected_values):
             match = pat.search(actual)
             if not match:
                 self.fail("Log line does not match expected pattern:\n" +
                             actual)
-            self.assertEqual(tuple(match.groups()), expected)
+            self.assertEqual(krotka(match.groups()), expected)
         s = stream.read()
         if s:
             self.fail("Remaining output at end of log stream:\n" + s)
@@ -406,17 +406,17 @@ class BasicFilterTest(BaseTest):
 
     def test_filter_repr(self):
         f = logging.Filter('myapp')
-        self.assertEqual(repr(f), '<Filter (myapp)>')
+        self.assertEqual(reprezentacja(f), '<Filter (myapp)>')
 
     def test_filter_repr_empty(self):
         f = logging.Filter()
-        self.assertEqual(repr(f), '<Filter ()>')
+        self.assertEqual(reprezentacja(f), '<Filter ()>')
 
     def test_filter_repr_subclass(self):
         class MyFilter(logging.Filter):
             pass
         f = MyFilter('myapp')
-        self.assertEqual(repr(f), '<MyFilter (myapp)>')
+        self.assertEqual(reprezentacja(f), '<MyFilter (myapp)>')
 
 #
 #   First, we define our levels. There can be as many as you want - the only
@@ -437,7 +437,7 @@ GARRULOUS   = 113
 CHATTERBOX  = 112
 BORING      = 111
 
-LEVEL_RANGE = range(BORING, SILENT + 1)
+LEVEL_RANGE = zakres(BORING, SILENT + 1)
 
 #
 #   Next, we define names for our levels. You don't need to do this - in which
@@ -516,11 +516,11 @@ class CustomLevelsAndFiltersTest(BaseTest):
         self.assertEqual(stream_2.getvalue(), "new message!\n")
 
     def test_logging_filter_replaces_record(self):
-        records = set()
+        records = zbiór()
 
         class RecordingFilter(logging.Filter):
             def filter(self, record: logging.LogRecord):
-                records.add(id(record))
+                records.add(identyfikator(record))
                 return copy.copy(record)
 
         logger = logging.getLogger("logger")
@@ -530,7 +530,7 @@ class CustomLevelsAndFiltersTest(BaseTest):
 
         logger.info("msg")
 
-        self.assertEqual(2, len(records))
+        self.assertEqual(2, długość(records))
 
     def test_logger_filter(self):
         # Filter at logger level.
@@ -618,7 +618,7 @@ class HandlerTest(BaseTest):
         self.assertEqual(h.name, 'generic')
         h.name = 'anothergeneric'
         self.assertEqual(h.name, 'anothergeneric')
-        self.assertRaises(NotImplementedError, h.emit, None)
+        self.assertRaises(BłądNiezaimplementowania, h.emit, None)
 
     def test_builtin_handlers(self):
         # We can't actually *use* too many handlers in the tests,
@@ -656,11 +656,11 @@ class HandlerTest(BaseTest):
                 self.assertEqual(h.facility, h.LOG_USER)
                 self.assertTrue(h.unixsocket)
                 h.close()
-            except OSError: # syslogd might not be available
+            except BłądSystemuOperacyjnego: # syslogd might not be available
                 pass
         for method in ('GET', 'POST', 'PUT'):
             if method == 'PUT':
-                self.assertRaises(ValueError, logging.handlers.HTTPHandler,
+                self.assertRaises(BłądWartości, logging.handlers.HTTPHandler,
                                   'localhost', '/log', method)
             else:
                 h = logging.handlers.HTTPHandler('localhost', '/log', method)
@@ -701,11 +701,11 @@ class HandlerTest(BaseTest):
     def test_race(self):
         # Issue #14632 refers.
         def remove_loop(fname, tries):
-            for _ in range(tries):
+            for _ in zakres(tries):
                 try:
                     os.unlink(fname)
                     self.deletion_time = time.time()
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     pass
                 time.sleep(0.004 * random.randint(0, 4))
 
@@ -724,14 +724,14 @@ class HandlerTest(BaseTest):
             f = logging.Formatter('%(asctime)s: %(levelname)s: %(message)s')
             h.setFormatter(f)
             try:
-                for _ in range(log_count):
+                for _ in zakres(log_count):
                     time.sleep(0.005)
                     r = logging.makeLogRecord({'msg': 'testing' })
                     try:
                         self.handle_time = time.time()
                         h.handle(r)
-                    except Exception:
-                        print('Deleted at %s, '
+                    except Wyjątek:
+                        wyświetl('Deleted at %s, '
                               'opened at %s' % (self.deletion_time,
                                                 self.handle_time))
                         raise
@@ -754,20 +754,20 @@ class HandlerTest(BaseTest):
         """Ensure child logging locks are not held; bpo-6721 & bpo-36533."""
         class _OurHandler(logging.Handler):
             def __init__(self):
-                super().__init__()
+                nadklasa().__init__()
                 self.sub_handler = logging.StreamHandler(
-                    stream=open('/dev/null', 'wt', encoding='utf-8'))
+                    stream=otwórz('/dev/null', 'wt', encoding='utf-8'))
 
             def emit(self, record):
                 with self.sub_handler.lock:
                     self.sub_handler.emit(record)
 
-        self.assertEqual(len(logging._handlers), 0)
+        self.assertEqual(długość(logging._handlers), 0)
         refed_h = _OurHandler()
         self.addCleanup(refed_h.sub_handler.stream.close)
         refed_h.name = 'because we need at least one for this test'
-        self.assertGreater(len(logging._handlers), 0)
-        self.assertGreater(len(logging._at_fork_reinit_lock_weakset), 1)
+        self.assertGreater(długość(logging._handlers), 0)
+        self.assertGreater(długość(logging._at_fork_reinit_lock_weakset), 1)
         test_logger = logging.getLogger('test_post_fork_child_no_deadlock')
         test_logger.addHandler(refed_h)
         test_logger.setLevel(logging.DEBUG)
@@ -832,15 +832,15 @@ class HandlerTest(BaseTest):
         self.assertEqual(calls, ['removing', 'counting'])
 
 
-class BadStream(object):
+class BadStream(obiekt):
     def write(self, data):
-        raise RuntimeError('deliberate mistake')
+        raise BłądWykonania('deliberate mistake')
 
 class TestStreamHandler(logging.StreamHandler):
     def handleError(self, record):
         self.error_record = record
 
-class StreamWithIntName(object):
+class StreamWithIntName(obiekt):
     level = logging.NOTSET
     name = 2
 
@@ -883,7 +883,7 @@ class StreamHandlerTest(BaseTest):
 
     def test_can_represent_stream_with_int_name(self):
         h = logging.StreamHandler(StreamWithIntName())
-        self.assertEqual(repr(h), '<StreamHandler 2 (NOTSET)>')
+        self.assertEqual(reprezentacja(h), '<StreamHandler 2 (NOTSET)>')
 
 # -- The following section could be moved into a server_helper.py module
 # -- if it proves to be of wider utility than just test_logging
@@ -962,7 +962,7 @@ class TestSMTPServer(smtpd.SMTPServer):
         asyncore.close_all(map=self._map, ignore_all=True)
 
 
-class ControlMixin(object):
+class ControlMixin(obiekt):
     """
     This mixin is used to start a server on a separate thread, and
     shut it down programmatically. Request handling is simplified - instead
@@ -999,7 +999,7 @@ class ControlMixin(object):
         service loop.
         """
         self.ready.set()
-        super(ControlMixin, self).serve_forever(poll_interval)
+        nadklasa(ControlMixin, self).serve_forever(poll_interval)
 
     def stop(self):
         """
@@ -1029,14 +1029,14 @@ class TestHTTPServer(ControlMixin, HTTPServer):
             def __getattr__(self, name, default=None):
                 if name.startswith('do_'):
                     return self.process_request
-                raise AttributeError(name)
+                raise BłądAtrybutu(name)
 
             def process_request(self):
                 self.server._handler(self)
 
             def log_message(self, format, *args):
                 if log:
-                    super(DelegatingHTTPRequestHandler,
+                    nadklasa(DelegatingHTTPRequestHandler,
                           self).log_message(format, *args)
         HTTPServer.__init__(self, addr, DelegatingHTTPRequestHandler)
         ControlMixin.__init__(self, handler, poll_interval)
@@ -1047,7 +1047,7 @@ class TestHTTPServer(ControlMixin, HTTPServer):
             sock, addr = self.socket.accept()
             if self.sslctx:
                 sock = self.sslctx.wrap_socket(sock, server_side=True)
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             # socket errors are silenced by the caller, print them here
             sys.stderr.write("Got an error:\n%s\n" % e)
             raise
@@ -1082,7 +1082,7 @@ class TestTCPServer(ControlMixin, ThreadingTCPServer):
         ControlMixin.__init__(self, handler, poll_interval)
 
     def server_bind(self):
-        super(TestTCPServer, self).server_bind()
+        nadklasa(TestTCPServer, self).server_bind()
         self.port = self.socket.getsockname()[1]
 
 class TestUDPServer(ControlMixin, ThreadingUDPServer):
@@ -1113,8 +1113,8 @@ class TestUDPServer(ControlMixin, ThreadingUDPServer):
                 data = self.wfile.getvalue()
                 if data:
                     try:
-                        super(DelegatingUDPRequestHandler, self).finish()
-                    except OSError:
+                        nadklasa(DelegatingUDPRequestHandler, self).finish()
+                    except BłądSystemuOperacyjnego:
                         if not self.server._closed:
                             raise
 
@@ -1125,14 +1125,14 @@ class TestUDPServer(ControlMixin, ThreadingUDPServer):
         self._closed = False
 
     def server_bind(self):
-        super(TestUDPServer, self).server_bind()
+        nadklasa(TestUDPServer, self).server_bind()
         self.port = self.socket.getsockname()[1]
 
     def server_close(self):
-        super(TestUDPServer, self).server_close()
+        nadklasa(TestUDPServer, self).server_close()
         self._closed = True
 
-if hasattr(socket, "AF_UNIX"):
+if ma_atrybut(socket, "AF_UNIX"):
     class TestUnixStreamServer(TestTCPServer):
         address_family = socket.AF_UNIX
 
@@ -1163,7 +1163,7 @@ class SMTPHandlerTest(BaseTest):
         self.handled.wait(self.TIMEOUT)
         server.stop()
         self.assertTrue(self.handled.is_set())
-        self.assertEqual(len(self.messages), 1)
+        self.assertEqual(długość(self.messages), 1)
         peer, mailfrom, rcpttos, data = self.messages[0]
         self.assertEqual(mailfrom, 'me')
         self.assertEqual(rcpttos, ['you'])
@@ -1210,13 +1210,13 @@ class MemoryHandlerTest(BaseTest):
         ]
         self.assert_log_lines(lines)
         for n in (4, 14):
-            for i in range(9):
+            for i in zakres(9):
                 self.mem_logger.debug(self.next_message())
             self.assert_log_lines(lines)
             # This will flush because it's the 10th message since the last
             #  flush.
             self.mem_logger.debug(self.next_message())
-            lines = lines + [('DEBUG', str(i)) for i in range(n, n + 10)]
+            lines = lines + [('DEBUG', tekst(i)) for i in zakres(n, n + 10)]
             self.assert_log_lines(lines)
 
         self.mem_logger.debug(self.next_message())
@@ -1300,7 +1300,7 @@ class MemoryHandlerTest(BaseTest):
         try:
             self.mem_hdlr.setTarget(target)
 
-            for _ in range(10):
+            for _ in zakres(10):
                 time.sleep(0.005)
                 self.mem_logger.info("not flushed")
                 self.mem_logger.warning("flushed")
@@ -1654,11 +1654,11 @@ class ConfigFileTest(BaseTest):
 
     def test_config2_failure(self):
         # A simple config file which overrides the default settings.
-        self.assertRaises(Exception, self.apply_config, self.config2)
+        self.assertRaises(Wyjątek, self.apply_config, self.config2)
 
     def test_config3_failure(self):
         # A simple config file which overrides the default settings.
-        self.assertRaises(Exception, self.apply_config, self.config3)
+        self.assertRaises(Wyjątek, self.apply_config, self.config3)
 
     def test_config4_ok(self):
         # A config file specifying a custom formatter class.
@@ -1666,8 +1666,8 @@ class ConfigFileTest(BaseTest):
             self.apply_config(self.config4)
             logger = logging.getLogger()
             try:
-                raise RuntimeError()
-            except RuntimeError:
+                raise BłądWykonania()
+            except BłądWykonania:
                 logging.exception("just testing")
             sys.stdout.seek(0)
             self.assertEqual(output.getvalue(),
@@ -1810,16 +1810,16 @@ class ConfigFileTest(BaseTest):
             """
 
         file = io.StringIO(textwrap.dedent(test_config))
-        self.assertRaises(RuntimeError, logging.config.fileConfig, file)
+        self.assertRaises(BłądWykonania, logging.config.fileConfig, file)
 
     def test_exception_if_confg_file_is_empty(self):
         fd, fn = tempfile.mkstemp(prefix='test_empty_', suffix='.ini')
         os.close(fd)
-        self.assertRaises(RuntimeError, logging.config.fileConfig, fn)
+        self.assertRaises(BłądWykonania, logging.config.fileConfig, fn)
         os.remove(fn)
 
     def test_exception_if_config_file_does_not_exist(self):
-        self.assertRaises(FileNotFoundError, logging.config.fileConfig, 'filenotfound')
+        self.assertRaises(NieZnalezionoPliku, logging.config.fileConfig, 'filenotfound')
 
     def test_defaults_do_no_interpolation(self):
         """bpo-33802 defaults should not get interpolated"""
@@ -1850,7 +1850,7 @@ class ConfigFileTest(BaseTest):
             logging.config.fileConfig(
                 fn,
                 encoding="utf-8",
-                defaults=dict(
+                defaults=słownik(
                     version=1,
                     disable_existing_loggers=False,
                     formatters={
@@ -1887,12 +1887,12 @@ class SocketHandlerTest(BaseTest):
             server.start()
             # Uncomment next line to test error recovery in setUp()
             # raise OSError('dummy error raised')
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             self.server_exception = e
             return
         server.ready.wait()
         hcls = logging.handlers.SocketHandler
-        if isinstance(server.server_address, tuple):
+        if jest_instancją(server.server_address, krotka):
             self.sock_hdlr = hcls('localhost', server.port)
         else:
             self.sock_hdlr = hcls(server.server_address, None)
@@ -1916,12 +1916,12 @@ class SocketHandlerTest(BaseTest):
         conn = request.connection
         while True:
             chunk = conn.recv(4)
-            if len(chunk) < 4:
+            if długość(chunk) < 4:
                 break
             slen = struct.unpack(">L", chunk)[0]
             chunk = conn.recv(slen)
-            while len(chunk) < slen:
-                chunk = chunk + conn.recv(slen - len(chunk))
+            while długość(chunk) < slen:
+                chunk = chunk + conn.recv(slen - długość(chunk))
             obj = pickle.loads(chunk)
             record = logging.makeLogRecord(obj)
             self.log_output += record.msg + '\n'
@@ -1948,8 +1948,8 @@ class SocketHandlerTest(BaseTest):
         self.server.stop()
         # The logging call should try to connect, which should fail
         try:
-            raise RuntimeError('Deliberate mistake')
-        except RuntimeError:
+            raise BłądWykonania('Deliberate mistake')
+        except BłądWykonania:
             self.root_logger.exception('Never sent')
         self.root_logger.error('Never sent, either')
         now = time.time()
@@ -1958,12 +1958,12 @@ class SocketHandlerTest(BaseTest):
         self.root_logger.error('Nor this')
 
 
-@unittest.skipUnless(hasattr(socket, "AF_UNIX"), "Unix sockets required")
+@unittest.skipUnless(ma_atrybut(socket, "AF_UNIX"), "Unix sockets required")
 class UnixSocketHandlerTest(SocketHandlerTest):
 
     """Test for SocketHandler with unix sockets."""
 
-    if hasattr(socket, "AF_UNIX"):
+    if ma_atrybut(socket, "AF_UNIX"):
         server_class = TestUnixStreamServer
 
     def setUp(self):
@@ -1993,12 +1993,12 @@ class DatagramHandlerTest(BaseTest):
             server.start()
             # Uncomment next line to test error recovery in setUp()
             # raise OSError('dummy error raised')
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             self.server_exception = e
             return
         server.ready.wait()
         hcls = logging.handlers.DatagramHandler
-        if isinstance(server.server_address, tuple):
+        if jest_instancją(server.server_address, krotka):
             self.sock_hdlr = hcls('localhost', server.port)
         else:
             self.sock_hdlr = hcls(server.server_address, None)
@@ -2020,7 +2020,7 @@ class DatagramHandlerTest(BaseTest):
 
     def handle_datagram(self, request):
         slen = struct.pack('>L', 0) # length of prefix
-        packet = request.packet[len(slen):]
+        packet = request.packet[długość(slen):]
         obj = pickle.loads(packet)
         record = logging.makeLogRecord(obj)
         self.log_output += record.msg + '\n'
@@ -2038,12 +2038,12 @@ class DatagramHandlerTest(BaseTest):
         self.handled.wait()
         self.assertEqual(self.log_output, "spam\neggs\n")
 
-@unittest.skipUnless(hasattr(socket, "AF_UNIX"), "Unix sockets required")
+@unittest.skipUnless(ma_atrybut(socket, "AF_UNIX"), "Unix sockets required")
 class UnixDatagramHandlerTest(DatagramHandlerTest):
 
     """Test for DatagramHandler using Unix sockets."""
 
-    if hasattr(socket, "AF_UNIX"):
+    if ma_atrybut(socket, "AF_UNIX"):
         server_class = TestUnixDatagramServer
 
     def setUp(self):
@@ -2073,12 +2073,12 @@ class SysLogHandlerTest(BaseTest):
             server.start()
             # Uncomment next line to test error recovery in setUp()
             # raise OSError('dummy error raised')
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             self.server_exception = e
             return
         server.ready.wait()
         hcls = logging.handlers.SysLogHandler
-        if isinstance(server.server_address, tuple):
+        if jest_instancją(server.server_address, krotka):
             self.sl_hdlr = hcls((server.server_address[0], server.port))
         else:
             self.sl_hdlr = hcls(server.server_address)
@@ -2141,12 +2141,12 @@ class SysLogHandlerTest(BaseTest):
 
         instance_mock_sock.close.assert_called()
 
-@unittest.skipUnless(hasattr(socket, "AF_UNIX"), "Unix sockets required")
+@unittest.skipUnless(ma_atrybut(socket, "AF_UNIX"), "Unix sockets required")
 class UnixSysLogHandlerTest(SysLogHandlerTest):
 
     """Test for SysLogHandler with Unix sockets."""
 
-    if hasattr(socket, "AF_UNIX"):
+    if ma_atrybut(socket, "AF_UNIX"):
         server_class = TestUnixDatagramServer
 
     def setUp(self):
@@ -2166,11 +2166,11 @@ class IPv6SysLogHandlerTest(SysLogHandlerTest):
 
     def setUp(self):
         self.server_class.address_family = socket.AF_INET6
-        super(IPv6SysLogHandlerTest, self).setUp()
+        nadklasa(IPv6SysLogHandlerTest, self).setUp()
 
     def tearDown(self):
         self.server_class.address_family = socket.AF_INET
-        super(IPv6SysLogHandlerTest, self).tearDown()
+        nadklasa(IPv6SysLogHandlerTest, self).tearDown()
 
 @support.requires_working_socket()
 class UnresolvableSysLogAddressTest(BaseTest):
@@ -2206,7 +2206,7 @@ class HTTPHandlerTest(BaseTest):
         self.log_data = urlparse(request.path)
         if self.command == 'POST':
             try:
-                rlen = int(request.headers['Content-Length'])
+                rlen = liczba_całkowita(request.headers['Content-Length'])
                 self.post_data = request.rfile.read(rlen)
             except:
                 self.post_data = None
@@ -2224,7 +2224,7 @@ class HTTPHandlerTest(BaseTest):
             if secure:
                 try:
                     import ssl
-                except ImportError:
+                except BłądImportu:
                     sslctx = None
                 else:
                     here = os.path.dirname(__file__)
@@ -2283,7 +2283,7 @@ class MemoryTest(BaseTest):
         """Watch the given objects for survival, by creating weakrefs to
         them."""
         for obj in args:
-            key = id(obj), repr(obj)
+            key = identyfikator(obj), reprezentacja(obj)
             self._survivors[key] = weakref.ref(obj)
 
     def _assertTruesurvival(self):
@@ -2296,7 +2296,7 @@ class MemoryTest(BaseTest):
                 dead.append(repr_)
         if dead:
             self.fail("%d objects should have survived "
-                "but have been destroyed: %s" % (len(dead), ", ".join(dead)))
+                "but have been destroyed: %s" % (długość(dead), ", ".join(dead)))
 
     def test_persistent_loggers(self):
         # Logger objects are persistent and retain their configuration, even
@@ -2339,7 +2339,7 @@ class EncodingTest(BaseTest):
                 log.removeHandler(handler)
                 handler.close()
             # check we wrote exactly those bytes, ignoring trailing \n etc
-            f = open(fn, encoding="utf-8")
+            f = otwórz(fn, encoding="utf-8")
             try:
                 self.assertEqual(f.read().rstrip(), data)
             finally:
@@ -2376,7 +2376,7 @@ class WarningsTest(BaseTest):
         with warnings.catch_warnings():
             logging.captureWarnings(True)
             self.addCleanup(logging.captureWarnings, False)
-            warnings.filterwarnings("always", category=UserWarning)
+            warnings.filterwarnings("always", category=OstrzeżenieUżytkownika)
             stream = io.StringIO()
             h = logging.StreamHandler(stream)
             logger = logging.getLogger("py.warnings")
@@ -2389,7 +2389,7 @@ class WarningsTest(BaseTest):
 
             # See if an explicit file uses the original implementation
             a_file = io.StringIO()
-            warnings.showwarning("Explicit", UserWarning, "dummy.py", 42,
+            warnings.showwarning("Explicit", OstrzeżenieUżytkownika, "dummy.py", 42,
                                  a_file, "Dummy line")
             s = a_file.getvalue()
             a_file.close()
@@ -2405,8 +2405,8 @@ class WarningsTest(BaseTest):
             logger = logging.getLogger("py.warnings")
             self.assertEqual(logger.handlers, [])
 
-            warnings.showwarning("Explicit", UserWarning, "dummy.py", 42)
-            self.assertEqual(len(logger.handlers), 1)
+            warnings.showwarning("Explicit", OstrzeżenieUżytkownika, "dummy.py", 42)
+            self.assertEqual(długość(logger.handlers), 1)
             self.assertIsInstance(logger.handlers[0], logging.NullHandler)
 
 
@@ -2434,8 +2434,8 @@ class CustomQueueProtocol:
         self.queue = queue.Queue(maxsize)
 
     def __getattr__(self, attribute):
-        queue = object.__getattribute__(self, 'queue')
-        return getattr(queue, attribute)
+        queue = obiekt.__getattribute__(self, 'queue')
+        return pobierz_atrybut(queue, attribute)
 
 class CustomQueueFakeProtocol(CustomQueueProtocol):
     # An object implementing the minimial Queue API for
@@ -3095,7 +3095,7 @@ class ConfigDictTest(BaseTest):
         custom_property = "."
 
         def format(self, record):
-            return super().format(record)
+            return nadklasa().format(record)
 
     config17 = {
         'version': 1,
@@ -3335,7 +3335,7 @@ class ConfigDictTest(BaseTest):
     # Remove when deprecation ends.
     class DeprecatedStrmHandler(logging.StreamHandler):
         def __init__(self, strm=None):
-            super().__init__(stream=strm)
+            nadklasa().__init__(stream=strm)
 
     config_custom_handler_with_deprecated_strm_arg = {
         "version": 1,
@@ -3403,19 +3403,19 @@ class ConfigDictTest(BaseTest):
 
     def test_config2_failure(self):
         # A simple config which overrides the default settings.
-        self.assertRaises(Exception, self.apply_config, self.config2)
+        self.assertRaises(Wyjątek, self.apply_config, self.config2)
 
     def test_config2a_failure(self):
         # A simple config which overrides the default settings.
-        self.assertRaises(Exception, self.apply_config, self.config2a)
+        self.assertRaises(Wyjątek, self.apply_config, self.config2a)
 
     def test_config2b_failure(self):
         # A simple config which overrides the default settings.
-        self.assertRaises(Exception, self.apply_config, self.config2b)
+        self.assertRaises(Wyjątek, self.apply_config, self.config2b)
 
     def test_config3_failure(self):
         # A simple config which overrides the default settings.
-        self.assertRaises(Exception, self.apply_config, self.config3)
+        self.assertRaises(Wyjątek, self.apply_config, self.config3)
 
     def test_config4_ok(self):
         # A config specifying a custom formatter class.
@@ -3424,8 +3424,8 @@ class ConfigDictTest(BaseTest):
             self.check_handler('hand1', logging.StreamHandler)
             #logger = logging.getLogger()
             try:
-                raise RuntimeError()
-            except RuntimeError:
+                raise BłądWykonania()
+            except BłądWykonania:
                 logging.exception("just testing")
             sys.stdout.seek(0)
             self.assertEqual(output.getvalue(),
@@ -3439,8 +3439,8 @@ class ConfigDictTest(BaseTest):
             self.apply_config(self.config4a)
             #logger = logging.getLogger()
             try:
-                raise RuntimeError()
-            except RuntimeError:
+                raise BłądWykonania()
+            except BłądWykonania:
                 logging.exception("just testing")
             sys.stdout.seek(0)
             self.assertEqual(output.getvalue(),
@@ -3458,11 +3458,11 @@ class ConfigDictTest(BaseTest):
             "is deprecated and scheduled for removal in Python 3.16. "
             "Define handlers with the 'stream' argument instead."
         )
-        with self.assertWarnsRegex(DeprecationWarning, msg):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, msg):
             self.test_config1_ok(config=self.config_custom_handler_with_deprecated_strm_arg)
 
     def test_config6_failure(self):
-        self.assertRaises(Exception, self.apply_config, self.config6)
+        self.assertRaises(Wyjątek, self.apply_config, self.config6)
 
     def test_config7_ok(self):
         with support.captured_stdout() as output:
@@ -3616,10 +3616,10 @@ class ConfigDictTest(BaseTest):
         self.test_config1_ok(self.config11)
 
     def test_config12_failure(self):
-        self.assertRaises(Exception, self.apply_config, self.config12)
+        self.assertRaises(Wyjątek, self.apply_config, self.config12)
 
     def test_config13_failure(self):
-        self.assertRaises(Exception, self.apply_config, self.config13)
+        self.assertRaises(Wyjątek, self.apply_config, self.config13)
 
     def test_config14_ok(self):
         with support.captured_stdout() as output:
@@ -3693,10 +3693,10 @@ class ConfigDictTest(BaseTest):
             # The server can listen on IPv6, so do not force a family.
             sock = socket.create_connection(('localhost', port), timeout=2.0)
 
-            slen = struct.pack('>L', len(text))
+            slen = struct.pack('>L', długość(text))
             s = slen + text
             sentsofar = 0
-            left = len(s)
+            left = długość(s)
             while left > 0:
                 sent = sock.send(s[sentsofar:])
                 sentsofar += sent
@@ -3816,10 +3816,10 @@ class ConfigDictTest(BaseTest):
             self.assertTrue(t.ready.wait(support.SHORT_TIMEOUT),
                             msg='the listener did not report the failure')
             threading_helper.join_thread(t)
-            self.assertIs(cm.exc_type, OverflowError)
+            self.assertIs(cm.exc_type, BłądPrzepełnienia)
 
     def test_bad_format(self):
-        self.assertRaises(ValueError, self.apply_config, self.bad_format)
+        self.assertRaises(BłądWartości, self.apply_config, self.bad_format)
 
     def test_bad_format_with_dollar_style(self):
         config = copy.deepcopy(self.bad_format)
@@ -3830,7 +3830,7 @@ class ConfigDictTest(BaseTest):
         self.assertIsInstance(handler.target, logging.Handler)
         self.assertIsInstance(handler.formatter._style,
                               logging.StringTemplateStyle)
-        self.assertEqual(sorted(logging.getHandlerNames()),
+        self.assertEqual(posortuj(logging.getHandlerNames()),
                          ['bufferGlobal', 'fileGlobal'])
 
     def test_custom_formatter_class_with_validate(self):
@@ -3853,13 +3853,13 @@ class ConfigDictTest(BaseTest):
         self.assertIsInstance(handler.formatter, ExceptionFormatter)
 
     def test_custom_formatter_class_with_validate3(self):
-        self.assertRaises(ValueError, self.apply_config, self.custom_formatter_class_validate3)
+        self.assertRaises(BłądWartości, self.apply_config, self.custom_formatter_class_validate3)
 
     def test_custom_formatter_function_with_validate(self):
-        self.assertRaises(ValueError, self.apply_config, self.custom_formatter_with_function)
+        self.assertRaises(BłądWartości, self.apply_config, self.custom_formatter_with_function)
 
     def test_custom_formatter_function_with_defaults(self):
-        self.assertRaises(ValueError, self.apply_config, self.custom_formatter_with_defaults)
+        self.assertRaises(BłądWartości, self.apply_config, self.custom_formatter_with_defaults)
 
     def test_baseconfig(self):
         d = {
@@ -3922,12 +3922,12 @@ class ConfigDictTest(BaseTest):
         self.assertEqual(bc.convert('cfg://adict.nest4.somedict[a]'), 1)
         v = bc.convert('cfg://nest3')
         self.assertEqual(v.pop(1), ['a', 'b', 'c'])
-        self.assertRaises(KeyError, bc.convert, 'cfg://nosuch')
-        self.assertRaises(ValueError, bc.convert, 'cfg://!')
-        self.assertRaises(KeyError, bc.convert, 'cfg://adict[2]')
-        self.assertRaises(KeyError, bc.convert, 'cfg://adict[alpha numeric ] 1 with spaces]')
-        self.assertRaises(ValueError, bc.convert, 'cfg://adict[ alpha ]] numeric 1 %( - © ©ß¯] ]')
-        self.assertRaises(ValueError, bc.convert, 'cfg://adict[ alpha [ numeric 1 %( - © ©ß¯] ]')
+        self.assertRaises(BłądKlucza, bc.convert, 'cfg://nosuch')
+        self.assertRaises(BłądWartości, bc.convert, 'cfg://!')
+        self.assertRaises(BłądKlucza, bc.convert, 'cfg://adict[2]')
+        self.assertRaises(BłądKlucza, bc.convert, 'cfg://adict[alpha numeric ] 1 with spaces]')
+        self.assertRaises(BłądWartości, bc.convert, 'cfg://adict[ alpha ]] numeric 1 %( - © ©ß¯] ]')
+        self.assertRaises(BłądWartości, bc.convert, 'cfg://adict[ alpha [ numeric 1 %( - © ©ß¯] ]')
 
     def test_namedtuple(self):
         # see bpo-39142
@@ -3935,12 +3935,12 @@ class ConfigDictTest(BaseTest):
 
         class MyHandler(logging.StreamHandler):
             def __init__(self, resource, *args, **kwargs):
-                super().__init__(*args, **kwargs)
+                nadklasa().__init__(*args, **kwargs)
                 self.resource: namedtuple = resource
 
             def emit(self, record):
                 record.msg += f' {self.resource.type}'
-                return super().emit(record)
+                return nadklasa().emit(record)
 
         Resource = namedtuple('Resource', ['type', 'labels'])
         resource = Resource(type='my_type', labels=['a'])
@@ -3992,7 +3992,7 @@ class ConfigDictTest(BaseTest):
         class NotAFilter: pass
         for filter_ in [None, 1, NotAFilter()]:
             self.assertRaises(
-                ValueError,
+                BłądWartości,
                 self.apply_config,
                 {"version": 1, "root": {"level": "DEBUG", "filters": [filter_]}}
             )
@@ -4009,7 +4009,7 @@ class ConfigDictTest(BaseTest):
         try:
             self.apply_config(cd)
             qh = logging.getHandlerByName('ah')
-            self.assertEqual(sorted(logging.getHandlerNames()), ['ah', 'h1'])
+            self.assertEqual(posortuj(logging.getHandlerNames()), ['ah', 'h1'])
             self.assertIsNotNone(qh.listener)
             qh.listener.start()
             logging.debug('foo')
@@ -4025,7 +4025,7 @@ class ConfigDictTest(BaseTest):
             # wait until the handler completed its last task
             qh.listener.queue.join()
 
-            with open(fn, encoding='utf-8') as f:
+            with otwórz(fn, encoding='utf-8') as f:
                 data = f.read().splitlines()
             self.assertEqual(data, ['foo', 'bar', 'baz'])
         finally:
@@ -4055,14 +4055,14 @@ class ConfigDictTest(BaseTest):
             self.do_queuehandler_configuration(qspec, lspec)
 
         # Some failure cases
-        qvalues = (None, 4, int, '', 'foo')
-        lvalues = (None, 4, int, '', 'bar')
+        qvalues = (None, 4, liczba_całkowita, '', 'foo')
+        lvalues = (None, 4, liczba_całkowita, '', 'bar')
         for qspec, lspec in itertools.product(qvalues, lvalues):
             if lspec is None and qspec is None:
                 continue
-            with self.assertRaises(ValueError) as ctx:
+            with self.assertRaises(BłądWartości) as ctx:
                 self.do_queuehandler_configuration(qspec, lspec)
-            msg = str(ctx.exception)
+            msg = tekst(ctx.exception)
             self.assertEqual(msg, "Unable to configure handler 'ah'")
 
     def _apply_simple_queue_listener_configuration(self, qspec):
@@ -4103,8 +4103,8 @@ class ConfigDictTest(BaseTest):
     def test_config_queue_handler_invalid_config_does_not_create_multiprocessing_manager(self, manager):
         # gh-120868, gh-121723
 
-        for qspec in [object(), CustomQueueWrongProtocol()]:
-            with self.subTest(qspec=qspec), self.assertRaises(ValueError):
+        for qspec in [obiekt(), CustomQueueWrongProtocol()]:
+            with self.subTest(qspec=qspec), self.assertRaises(BłądWartości):
                 self._apply_simple_queue_listener_configuration(qspec)
                 manager.assert_not_called()
 
@@ -4128,7 +4128,7 @@ class ConfigDictTest(BaseTest):
             with self.subTest(start_method=start_method):
                 ctx = multiprocessing.get_context(start_method)
                 qspec = ctx.SimpleQueue()
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     self._apply_simple_queue_listener_configuration(qspec)
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
@@ -4153,9 +4153,9 @@ class ConfigDictTest(BaseTest):
                                   initargs=(q, "text"), maxtasksperchild=1):
                         records.append(q.get(timeout=60))
                     self.assertTrue(q.empty())
-                self.assertEqual(len(records), 1)
+                self.assertEqual(długość(records), 1)
 
-    @staticmethod
+    @metoda_statyczna
     def _mpinit_issue121723(qspec, message_to_log):
         # static method for pickling support
         logging.config.dictConfig({
@@ -4191,7 +4191,7 @@ class ConfigDictTest(BaseTest):
             try:
                 self.apply_config(cd)
                 qh = logging.getHandlerByName('ah')
-                self.assertEqual(sorted(logging.getHandlerNames()), ['ah', 'h1'])
+                self.assertEqual(posortuj(logging.getHandlerNames()), ['ah', 'h1'])
                 self.assertIsNotNone(qh.listener)
                 self.assertIs(qh.queue, qspec)
                 self.assertIs(qh.listener.queue, qspec)
@@ -4256,7 +4256,7 @@ class ConfigDictTest(BaseTest):
     def test_kwargs_passing(self):
         class CustomQueueHandler(logging.handlers.QueueHandler):
             def __init__(self, *args, **kwargs):
-                super().__init__(queue.Queue())
+                nadklasa().__init__(queue.Queue())
                 self.custom_kwargs = kwargs
 
         custom_kwargs = {'foo': 'bar'}
@@ -4290,7 +4290,7 @@ class ManagerTest(BaseTest):
                 logged.append(msg)
 
         man = logging.Manager(None)
-        self.assertRaises(TypeError, man.setLoggerClass, int)
+        self.assertRaises(BłądTypu, man.setLoggerClass, liczba_całkowita)
         man.setLoggerClass(MyLogger)
         logger = man.getLogger('test')
         logger.warning('should appear in logged')
@@ -4300,7 +4300,7 @@ class ManagerTest(BaseTest):
 
     def test_set_log_record_factory(self):
         man = logging.Manager(None)
-        expected = object()
+        expected = obiekt()
         man.setLogRecordFactory(expected)
         self.assertEqual(man.logRecordFactory, expected)
 
@@ -4333,7 +4333,7 @@ class ChildLoggerTest(BaseTest):
         kids = l1.getChildren()
         self.assertEqual({l2}, kids)
         kids = l2.getChildren()
-        self.assertEqual(set(), kids)
+        self.assertEqual(zbiór(), kids)
 
 class DerivedLogRecord(logging.LogRecord):
     pass
@@ -4346,11 +4346,11 @@ class LogRecordFactoryTest(BaseTest):
                 self.cls = cls
 
             def filter(self, record):
-                t = type(record)
+                t = rodzaj(record)
                 if t is not self.cls:
                     msg = 'Unexpected LogRecord type %s, expected %s' % (t,
                             self.cls)
-                    raise TypeError(msg)
+                    raise BłądTypu(msg)
                 return True
 
         BaseTest.setUp(self)
@@ -4364,7 +4364,7 @@ class LogRecordFactoryTest(BaseTest):
         logging.setLogRecordFactory(self.orig_factory)
 
     def test_logrecord_class(self):
-        self.assertRaises(TypeError, self.root_logger.warning,
+        self.assertRaises(BłądTypu, self.root_logger.warning,
                           self.next_message())
         logging.setLogRecordFactory(DerivedLogRecord)
         self.root_logger.error(self.next_message())
@@ -4465,10 +4465,10 @@ class QueueHandlerTest(BaseTest):
     def test_queue_listener_multi_start(self):
         handler = TestHandler(support.Matcher())
         with logging.handlers.QueueListener(self.queue, handler) as listener:
-            self.assertRaises(RuntimeError, listener.start)
+            self.assertRaises(BłądWykonania, listener.start)
 
         with listener:
-            self.assertRaises(RuntimeError, listener.start)
+            self.assertRaises(BłądWykonania, listener.start)
 
         listener.start()
         listener.stop()
@@ -4479,7 +4479,7 @@ class QueueHandlerTest(BaseTest):
         listener.start()
         try:
             1 / 0
-        except ZeroDivisionError as e:
+        except BłądDzieleniaPrzezZero as e:
             exc = e
             self.que_logger.exception(self.next_message(), exc_info=exc)
         self.que_logger.error(self.next_message(), stack_info=True)
@@ -4498,7 +4498,7 @@ class QueueHandlerTest(BaseTest):
         listener.stop()
         self.assertEqual(self.stream.getvalue().strip(), "que -> ERROR: error")
 
-if hasattr(logging.handlers, 'QueueListener'):
+if ma_atrybut(logging.handlers, 'QueueListener'):
     import multiprocessing
     from unittest.mock import patch
 
@@ -4512,7 +4512,7 @@ if hasattr(logging.handlers, 'QueueListener'):
 
         repeat = 20
 
-        @staticmethod
+        @metoda_statyczna
         def setup_and_log(log_queue, ident):
             """
             Creates a logger with a QueueHandler that logs to a queue read by a
@@ -4538,7 +4538,7 @@ if hasattr(logging.handlers, 'QueueListener'):
 
         @patch.object(logging.handlers.QueueListener, 'handle')
         def test_handle_called_with_queue_queue(self, mock_handle):
-            for i in range(self.repeat):
+            for i in zakres(self.repeat):
                 log_queue = queue.Queue()
                 self.setup_and_log(log_queue, '%s_%s' % (self.id(), i))
             self.assertEqual(mock_handle.call_count, 5 * self.repeat,
@@ -4549,7 +4549,7 @@ if hasattr(logging.handlers, 'QueueListener'):
             # bpo-28668: The multiprocessing (mp) module is not functional
             # when the mp.synchronize module cannot be imported.
             support.skip_if_broken_multiprocessing_synchronize()
-            for i in range(self.repeat):
+            for i in zakres(self.repeat):
                 log_queue = multiprocessing.Queue()
                 self.setup_and_log(log_queue, '%s_%s' % (self.id(), i))
                 log_queue.close()
@@ -4557,7 +4557,7 @@ if hasattr(logging.handlers, 'QueueListener'):
             self.assertEqual(mock_handle.call_count, 5 * self.repeat,
                              'correct number of handled log messages')
 
-        @staticmethod
+        @metoda_statyczna
         def get_all_from_queue(log_queue):
             try:
                 while True:
@@ -4575,18 +4575,18 @@ if hasattr(logging.handlers, 'QueueListener'):
             # bpo-28668: The multiprocessing (mp) module is not functional
             # when the mp.synchronize module cannot be imported.
             support.skip_if_broken_multiprocessing_synchronize()
-            for i in range(self.repeat):
+            for i in zakres(self.repeat):
                 queue = multiprocessing.Queue()
                 self.setup_and_log(queue, '%s_%s' %(self.id(), i))
                 # time.sleep(1)
-                items = list(self.get_all_from_queue(queue))
+                items = lista(self.get_all_from_queue(queue))
                 queue.close()
                 queue.join_thread()
 
                 expected = [[], [logging.handlers.QueueListener._sentinel]]
                 self.assertIn(items, expected,
                               'Found unexpected messages in queue: %s' % (
-                                    [m.msg if isinstance(m, logging.LogRecord)
+                                    [m.msg if jest_instancją(m, logging.LogRecord)
                                      else m for m in items]))
 
         def test_calls_task_done_after_stop(self):
@@ -4595,7 +4595,7 @@ if hasattr(logging.handlers, 'QueueListener'):
             listener = logging.handlers.QueueListener(log_queue)
             listener.start()
             listener.stop()
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 # Make sure all tasks are done and .join won't block.
                 log_queue.task_done()
 
@@ -4619,7 +4619,7 @@ class AssertErrorMessage:
         try:
             self.assertRaises((), *args, **kwargs)
         except exception as e:
-            self.assertEqual(message, str(e))
+            self.assertEqual(message, tekst(e))
 
 class FormatterTest(unittest.TestCase, AssertErrorMessage):
     def setUp(self):
@@ -4640,7 +4640,7 @@ class FormatterTest(unittest.TestCase, AssertErrorMessage):
         }
 
     def get_record(self, name=None):
-        result = dict(self.common)
+        result = słownik(self.common)
         if name is not None:
             result.update(self.variants[name])
         return logging.makeLogRecord(result)
@@ -4651,7 +4651,7 @@ class FormatterTest(unittest.TestCase, AssertErrorMessage):
         f = logging.Formatter('${%(message)s}')
         self.assertEqual(f.format(r), '${Message with 2 placeholders}')
         f = logging.Formatter('%(random)s')
-        self.assertRaises(ValueError, f.format, r)
+        self.assertRaises(BłądWartości, f.format, r)
         self.assertFalse(f.usesTime())
         f = logging.Formatter('%(asctime)s')
         self.assertTrue(f.usesTime())
@@ -4666,7 +4666,7 @@ class FormatterTest(unittest.TestCase, AssertErrorMessage):
         f = logging.Formatter('$%{message}%$', style='{')
         self.assertEqual(f.format(r), '$%Message with 2 placeholders%$')
         f = logging.Formatter('{random}', style='{')
-        self.assertRaises(ValueError, f.format, r)
+        self.assertRaises(BłądWartości, f.format, r)
         f = logging.Formatter("{message}", style='{')
         self.assertFalse(f.usesTime())
         f = logging.Formatter('{asctime}', style='{')
@@ -4686,7 +4686,7 @@ class FormatterTest(unittest.TestCase, AssertErrorMessage):
         f = logging.Formatter('$$%${message}%$$', style='$')
         self.assertEqual(f.format(r), '$%Message with 2 placeholders%$')
         f = logging.Formatter('${random}', style='$')
-        self.assertRaises(ValueError, f.format, r)
+        self.assertRaises(BłądWartości, f.format, r)
         self.assertFalse(f.usesTime())
         f = logging.Formatter('${asctime}', style='$')
         self.assertTrue(f.usesTime())
@@ -4749,108 +4749,108 @@ class FormatterTest(unittest.TestCase, AssertErrorMessage):
 
         # Testing when ValueError being raised from incorrect format
         # Percentage Style
-        self.assertRaises(ValueError, logging.Formatter, "%(asctime)Z")
-        self.assertRaises(ValueError, logging.Formatter, "%(asctime)b")
-        self.assertRaises(ValueError, logging.Formatter, "%(asctime)*")
-        self.assertRaises(ValueError, logging.Formatter, "%(asctime)*3s")
-        self.assertRaises(ValueError, logging.Formatter, "%(asctime)_")
-        self.assertRaises(ValueError, logging.Formatter, '{asctime}')
-        self.assertRaises(ValueError, logging.Formatter, '${message}')
-        self.assertRaises(ValueError, logging.Formatter, '%(foo)#12.3*f')  # with both * and decimal number as precision
-        self.assertRaises(ValueError, logging.Formatter, '%(foo)0*.8*f')
+        self.assertRaises(BłądWartości, logging.Formatter, "%(asctime)Z")
+        self.assertRaises(BłądWartości, logging.Formatter, "%(asctime)b")
+        self.assertRaises(BłądWartości, logging.Formatter, "%(asctime)*")
+        self.assertRaises(BłądWartości, logging.Formatter, "%(asctime)*3s")
+        self.assertRaises(BłądWartości, logging.Formatter, "%(asctime)_")
+        self.assertRaises(BłądWartości, logging.Formatter, '{asctime}')
+        self.assertRaises(BłądWartości, logging.Formatter, '${message}')
+        self.assertRaises(BłądWartości, logging.Formatter, '%(foo)#12.3*f')  # with both * and decimal number as precision
+        self.assertRaises(BłądWartości, logging.Formatter, '%(foo)0*.8*f')
 
         # StrFormat Style
         # Testing failure for '-' in field name
         self.assert_error_message(
-            ValueError,
+            BłądWartości,
             "invalid format: invalid field name/expression: 'name-thing'",
             logging.Formatter, "{name-thing}", style="{"
         )
         # Testing failure for style mismatch
         self.assert_error_message(
-            ValueError,
+            BłądWartości,
             "invalid format: no fields",
             logging.Formatter, '%(asctime)s', style='{'
         )
         # Testing failure for invalid conversion
         self.assert_error_message(
-            ValueError,
+            BłądWartości,
             "invalid conversion: 'Z'"
         )
-        self.assertRaises(ValueError, logging.Formatter, '{asctime!s:#30,15f}', style='{')
+        self.assertRaises(BłądWartości, logging.Formatter, '{asctime!s:#30,15f}', style='{')
         self.assert_error_message(
-            ValueError,
+            BłądWartości,
             "invalid format: expected ':' after conversion specifier",
             logging.Formatter, '{asctime!aa:15}', style='{'
         )
         # Testing failure for invalid spec
         self.assert_error_message(
-            ValueError,
+            BłądWartości,
             "invalid format: bad specifier: '.2ff'",
             logging.Formatter, '{process:.2ff}', style='{'
         )
-        self.assertRaises(ValueError, logging.Formatter, '{process:.2Z}', style='{')
-        self.assertRaises(ValueError, logging.Formatter, '{process!s:<##30,12g}', style='{')
-        self.assertRaises(ValueError, logging.Formatter, '{process!s:<#30#,12g}', style='{')
-        self.assertRaises(ValueError, logging.Formatter, '{process!s:{{w}},{{p}}}', style='{')
+        self.assertRaises(BłądWartości, logging.Formatter, '{process:.2Z}', style='{')
+        self.assertRaises(BłądWartości, logging.Formatter, '{process!s:<##30,12g}', style='{')
+        self.assertRaises(BłądWartości, logging.Formatter, '{process!s:<#30#,12g}', style='{')
+        self.assertRaises(BłądWartości, logging.Formatter, '{process!s:{{w}},{{p}}}', style='{')
         # Testing failure for mismatch braces
         self.assert_error_message(
-            ValueError,
+            BłądWartości,
             "invalid format: expected '}' before end of string",
             logging.Formatter, '{process', style='{'
         )
         self.assert_error_message(
-            ValueError,
+            BłądWartości,
             "invalid format: Single '}' encountered in format string",
             logging.Formatter, 'process}', style='{'
         )
-        self.assertRaises(ValueError, logging.Formatter, '{{foo!r:4.2}', style='{')
-        self.assertRaises(ValueError, logging.Formatter, '{{foo!r:4.2}}', style='{')
-        self.assertRaises(ValueError, logging.Formatter, '{foo/bar}', style='{')
-        self.assertRaises(ValueError, logging.Formatter, '{foo:{{w}}.{{p}}}}', style='{')
-        self.assertRaises(ValueError, logging.Formatter, '{foo!X:{{w}}.{{p}}}', style='{')
-        self.assertRaises(ValueError, logging.Formatter, '{foo!a:random}', style='{')
-        self.assertRaises(ValueError, logging.Formatter, '{foo!a:ran{dom}', style='{')
-        self.assertRaises(ValueError, logging.Formatter, '{foo!a:ran{d}om}', style='{')
-        self.assertRaises(ValueError, logging.Formatter, '{foo.!a:d}', style='{')
+        self.assertRaises(BłądWartości, logging.Formatter, '{{foo!r:4.2}', style='{')
+        self.assertRaises(BłądWartości, logging.Formatter, '{{foo!r:4.2}}', style='{')
+        self.assertRaises(BłądWartości, logging.Formatter, '{foo/bar}', style='{')
+        self.assertRaises(BłądWartości, logging.Formatter, '{foo:{{w}}.{{p}}}}', style='{')
+        self.assertRaises(BłądWartości, logging.Formatter, '{foo!X:{{w}}.{{p}}}', style='{')
+        self.assertRaises(BłądWartości, logging.Formatter, '{foo!a:random}', style='{')
+        self.assertRaises(BłądWartości, logging.Formatter, '{foo!a:ran{dom}', style='{')
+        self.assertRaises(BłądWartości, logging.Formatter, '{foo!a:ran{d}om}', style='{')
+        self.assertRaises(BłądWartości, logging.Formatter, '{foo.!a:d}', style='{')
 
         # Dollar style
         # Testing failure for mismatch bare $
         self.assert_error_message(
-            ValueError,
+            BłądWartości,
             "invalid format: bare \'$\' not allowed",
             logging.Formatter, '$bar $$$', style='$'
         )
         self.assert_error_message(
-            ValueError,
+            BłądWartości,
             "invalid format: bare \'$\' not allowed",
             logging.Formatter, 'bar $', style='$'
         )
         self.assert_error_message(
-            ValueError,
+            BłądWartości,
             "invalid format: bare \'$\' not allowed",
             logging.Formatter, 'foo $.', style='$'
         )
         # Testing failure for mismatch style
         self.assert_error_message(
-            ValueError,
+            BłądWartości,
             "invalid format: no fields",
             logging.Formatter, '{asctime}', style='$'
         )
-        self.assertRaises(ValueError, logging.Formatter, '%(asctime)s', style='$')
+        self.assertRaises(BłądWartości, logging.Formatter, '%(asctime)s', style='$')
 
         # Testing failure for incorrect fields
         self.assert_error_message(
-            ValueError,
+            BłądWartości,
             "invalid format: no fields",
             logging.Formatter, 'foo', style='$'
         )
-        self.assertRaises(ValueError, logging.Formatter, '${asctime', style='$')
+        self.assertRaises(BłądWartości, logging.Formatter, '${asctime', style='$')
 
     def test_defaults_parameter(self):
         fmts = ['%(custom)s %(message)s', '{custom} {message}', '$custom $message']
         styles = ['%', '{', '$']
-        for fmt, style in zip(fmts, styles):
+        for fmt, style in spakuj(fmts, styles):
             f = logging.Formatter(fmt, style=style, defaults={'custom': 'Default'})
             r = self.get_record()
             self.assertEqual(f.format(r), 'Default Message with 2 placeholders')
@@ -4860,7 +4860,7 @@ class FormatterTest(unittest.TestCase, AssertErrorMessage):
             # Without default
             f = logging.Formatter(fmt, style=style)
             r = self.get_record()
-            self.assertRaises(ValueError, f.format, r)
+            self.assertRaises(BłądWartości, f.format, r)
 
             # Non-existing default is ignored
             f = logging.Formatter(fmt, style=style, defaults={'Non-existing': 'Default'})
@@ -4868,7 +4868,7 @@ class FormatterTest(unittest.TestCase, AssertErrorMessage):
             self.assertEqual(f.format(r), '1234 Message with 2 placeholders')
 
     def test_invalid_style(self):
-        self.assertRaises(ValueError, logging.Formatter, None, None, 'x')
+        self.assertRaises(BłądWartości, logging.Formatter, None, None, 'x')
 
     def test_time(self):
         r = self.get_record()
@@ -4898,7 +4898,7 @@ class FormatterTest(unittest.TestCase, AssertErrorMessage):
 
     def test_issue_89047(self):
         f = logging.Formatter(fmt='{asctime}.{msecs:03.0f} {message}', style='{', datefmt="%Y-%m-%d %H:%M:%S")
-        for i in range(2500):
+        for i in zakres(2500):
             time.sleep(0.0004)
             r = logging.makeLogRecord({'msg': 'Message %d' % (i + 1)})
             s = f.format(r)
@@ -4921,7 +4921,7 @@ class FormatterTest(unittest.TestCase, AssertErrorMessage):
             with self.subTest(ns):
                 self.assertEqual(record.msecs, want)
                 self.assertEqual(record.created, ns / 1e9)
-                self.assertAlmostEqual(record.created - int(record.created),
+                self.assertAlmostEqual(record.created - liczba_całkowita(record.created),
                                        record.msecs / 1e3,
                                        delta=1e-3)
 
@@ -4968,34 +4968,34 @@ class FormatterTest(unittest.TestCase, AssertErrorMessage):
         """)
         rc, out, err = assert_python_ok("-c", code)
         out = out.decode()
-        for offset_ns, line in zip(offsets_ns, out.splitlines(), strict=True):
+        for offset_ns, line in spakuj(offsets_ns, out.splitlines(), strict=True):
             with self.subTest(offset_ns=offset_ns):
-                created, relativeCreated = map(float, line.split())
+                created, relativeCreated = przekształć(liczba_zmiennoprzecinkowa, line.split())
                 self.assertAlmostEqual(created, (start_ns + offset_ns) / 1e9, places=6)
                 # After PR gh-102412, precision (places) increases from 3 to 7
                 self.assertAlmostEqual(relativeCreated, offset_ns / 1e6, places=7)
 
     def test_formatter_repr(self):
         f = logging.Formatter('%(message)s')
-        self.assertEqual(repr(f), '<Formatter (%(message)s)>')
+        self.assertEqual(reprezentacja(f), '<Formatter (%(message)s)>')
 
     def test_formatter_repr_default(self):
         f = logging.Formatter()
-        self.assertEqual(repr(f), '<Formatter (%(message)s)>')
+        self.assertEqual(reprezentacja(f), '<Formatter (%(message)s)>')
 
     def test_formatter_repr_subclass(self):
         class MyFormatter(logging.Formatter):
             pass
         f = MyFormatter('%(message)s')
-        self.assertEqual(repr(f), '<MyFormatter (%(message)s)>')
+        self.assertEqual(reprezentacja(f), '<MyFormatter (%(message)s)>')
 
 
 class TestBufferingFormatter(logging.BufferingFormatter):
     def formatHeader(self, records):
-        return '[(%d)' % len(records)
+        return '[(%d)' % długość(records)
 
     def formatFooter(self, records):
-        return '(%d)]' % len(records)
+        return '(%d)]' % długość(records)
 
 class BufferingFormatterTest(unittest.TestCase):
     def setUp(self):
@@ -5022,8 +5022,8 @@ class ExceptionTest(BaseTest):
         h = RecordingHandler()
         r.addHandler(h)
         try:
-            raise RuntimeError('deliberate mistake')
-        except RuntimeError:
+            raise BłądWykonania('deliberate mistake')
+        except BłądWykonania:
             logging.exception('failed', stack_info=True)
         r.removeHandler(h)
         h.close()
@@ -5081,7 +5081,7 @@ class FakeHandler:
 
     def __init__(self, identifier, called):
         for method in ('acquire', 'flush', 'close', 'release'):
-            setattr(self, method, self.record_call(identifier, method, called))
+            ustaw_atrybut(self, method, self.record_call(identifier, method, called))
 
     def record_call(self, identifier, method_name, called):
         def inner():
@@ -5092,7 +5092,7 @@ class FakeHandler:
 class RecordingHandler(logging.NullHandler):
 
     def __init__(self, *args, **kwargs):
-        super(RecordingHandler, self).__init__(*args, **kwargs)
+        nadklasa(RecordingHandler, self).__init__(*args, **kwargs)
         self.records = []
 
     def handle(self, record):
@@ -5105,11 +5105,11 @@ class ShutdownTest(BaseTest):
     """Test suite for the shutdown method."""
 
     def setUp(self):
-        super(ShutdownTest, self).setUp()
+        nadklasa(ShutdownTest, self).setUp()
         self.called = []
 
         raise_exceptions = logging.raiseExceptions
-        self.addCleanup(setattr, logging, 'raiseExceptions', raise_exceptions)
+        self.addCleanup(ustaw_atrybut, logging, 'raiseExceptions', raise_exceptions)
 
     def raise_error(self, error):
         def inner():
@@ -5123,9 +5123,9 @@ class ShutdownTest(BaseTest):
         handler2 = FakeHandler(2, self.called)
 
         # create live weakref to those handlers
-        handlers = map(logging.weakref.ref, [handler0, handler1, handler2])
+        handlers = przekształć(logging.weakref.ref, [handler0, handler1, handler2])
 
-        logging.shutdown(handlerList=list(handlers))
+        logging.shutdown(handlerList=lista(handlers))
 
         expected = ['2 - acquire', '2 - flush', '2 - close', '2 - release',
                     '1 - acquire', '1 - flush', '1 - close', '1 - release',
@@ -5134,57 +5134,57 @@ class ShutdownTest(BaseTest):
 
     def _test_with_failure_in_method(self, method, error):
         handler = FakeHandler(0, self.called)
-        setattr(handler, method, self.raise_error(error))
+        ustaw_atrybut(handler, method, self.raise_error(error))
         handlers = [logging.weakref.ref(handler)]
 
-        logging.shutdown(handlerList=list(handlers))
+        logging.shutdown(handlerList=lista(handlers))
 
         self.assertEqual('0 - release', self.called[-1])
 
     def test_with_ioerror_in_acquire(self):
-        self._test_with_failure_in_method('acquire', OSError)
+        self._test_with_failure_in_method('acquire', BłądSystemuOperacyjnego)
 
     def test_with_ioerror_in_flush(self):
-        self._test_with_failure_in_method('flush', OSError)
+        self._test_with_failure_in_method('flush', BłądSystemuOperacyjnego)
 
     def test_with_ioerror_in_close(self):
-        self._test_with_failure_in_method('close', OSError)
+        self._test_with_failure_in_method('close', BłądSystemuOperacyjnego)
 
     def test_with_valueerror_in_acquire(self):
-        self._test_with_failure_in_method('acquire', ValueError)
+        self._test_with_failure_in_method('acquire', BłądWartości)
 
     def test_with_valueerror_in_flush(self):
-        self._test_with_failure_in_method('flush', ValueError)
+        self._test_with_failure_in_method('flush', BłądWartości)
 
     def test_with_valueerror_in_close(self):
-        self._test_with_failure_in_method('close', ValueError)
+        self._test_with_failure_in_method('close', BłądWartości)
 
     def test_with_other_error_in_acquire_without_raise(self):
         logging.raiseExceptions = False
-        self._test_with_failure_in_method('acquire', IndexError)
+        self._test_with_failure_in_method('acquire', BłądIndeksu)
 
     def test_with_other_error_in_flush_without_raise(self):
         logging.raiseExceptions = False
-        self._test_with_failure_in_method('flush', IndexError)
+        self._test_with_failure_in_method('flush', BłądIndeksu)
 
     def test_with_other_error_in_close_without_raise(self):
         logging.raiseExceptions = False
-        self._test_with_failure_in_method('close', IndexError)
+        self._test_with_failure_in_method('close', BłądIndeksu)
 
     def test_with_other_error_in_acquire_with_raise(self):
         logging.raiseExceptions = True
-        self.assertRaises(IndexError, self._test_with_failure_in_method,
-                          'acquire', IndexError)
+        self.assertRaises(BłądIndeksu, self._test_with_failure_in_method,
+                          'acquire', BłądIndeksu)
 
     def test_with_other_error_in_flush_with_raise(self):
         logging.raiseExceptions = True
-        self.assertRaises(IndexError, self._test_with_failure_in_method,
-                          'flush', IndexError)
+        self.assertRaises(BłądIndeksu, self._test_with_failure_in_method,
+                          'flush', BłądIndeksu)
 
     def test_with_other_error_in_close_with_raise(self):
         logging.raiseExceptions = True
-        self.assertRaises(IndexError, self._test_with_failure_in_method,
-                          'close', IndexError)
+        self.assertRaises(BłądIndeksu, self._test_with_failure_in_method,
+                          'close', BłądIndeksu)
 
 
 class ModuleLevelMiscTest(BaseTest):
@@ -5200,12 +5200,12 @@ class ModuleLevelMiscTest(BaseTest):
         logging.disable(83)
         self.assertEqual(logging.root.manager.disable, 83)
 
-        self.assertRaises(ValueError, logging.disable, "doesnotexists")
+        self.assertRaises(BłądWartości, logging.disable, "doesnotexists")
 
         class _NotAnIntOrString:
             pass
 
-        self.assertRaises(TypeError, logging.disable, _NotAnIntOrString())
+        self.assertRaises(BłądTypu, logging.disable, _NotAnIntOrString())
 
         logging.disable("WARN")
 
@@ -5222,17 +5222,17 @@ class ModuleLevelMiscTest(BaseTest):
         recording = RecordingHandler()
         logging.root.addHandler(recording)
 
-        log_method = getattr(logging, method)
+        log_method = pobierz_atrybut(logging, method)
         if level is not None:
             log_method(level, "test me: %r", recording)
         else:
             log_method("test me: %r", recording)
 
-        self.assertEqual(len(recording.records), 1)
+        self.assertEqual(długość(recording.records), 1)
         record = recording.records[0]
         self.assertEqual(record.getMessage(), "test me: %r" % recording)
 
-        expected_level = level if level is not None else getattr(logging, method.upper())
+        expected_level = level if level is not None else pobierz_atrybut(logging, method.upper())
         self.assertEqual(record.levelno, expected_level)
 
         # basicConfig was not called!
@@ -5257,7 +5257,7 @@ class ModuleLevelMiscTest(BaseTest):
         self._test_log('critical')
 
     def test_set_logger_class(self):
-        self.assertRaises(TypeError, logging.setLoggerClass, object)
+        self.assertRaises(BłądTypu, logging.setLoggerClass, obiekt)
 
         class MyLogger(logging.Logger):
             pass
@@ -5274,7 +5274,7 @@ class ModuleLevelMiscTest(BaseTest):
 
         class MyLogger(logging.getLoggerClass()):
             def __init__(self, name='MyLogger', level=logging.NOTSET):
-                super().__init__(name, level)
+                nadklasa().__init__(name, level)
                 message.append('initialized')
 
         logging.setLoggerClass(MyLogger)
@@ -5346,7 +5346,7 @@ class ModuleLevelMiscTest(BaseTest):
         """)
         assert_python_ok("-c", code)
 
-        with open(filename, encoding="utf-8") as fp:
+        with otwórz(filename, encoding="utf-8") as fp:
             self.assertEqual(fp.read().rstrip(), "ERROR:root:log in __del__")
 
     def test_recursion_error(self):
@@ -5377,7 +5377,7 @@ class ModuleLevelMiscTest(BaseTest):
 class LogRecordTest(BaseTest):
     def test_str_rep(self):
         r = logging.makeLogRecord({})
-        s = str(r)
+        s = tekst(r)
         self.assertStartsWith(s, '<LogRecord: ')
         self.assertEndsWith(s, '>')
 
@@ -5392,7 +5392,7 @@ class LogRecordTest(BaseTest):
         r.removeHandler(h)
         h.close()
 
-    @staticmethod # pickled as target of child process in the following test
+    @metoda_statyczna # pickled as target of child process in the following test
     def _extract_logrecord_process_name(key, logMultiprocessing, conn=None):
         prev_logMultiprocessing = logging.logMultiprocessing
         logging.logMultiprocessing = logMultiprocessing
@@ -5522,7 +5522,7 @@ class BasicConfigTest(unittest.TestCase):
     """Test suite for logging.basicConfig."""
 
     def setUp(self):
-        super(BasicConfigTest, self).setUp()
+        nadklasa(BasicConfigTest, self).setUp()
         self.handlers = logging.root.handlers
         self.saved_handlers = logging._handlers.copy()
         self.saved_handler_list = logging._handlerList[:]
@@ -5534,10 +5534,10 @@ class BasicConfigTest(unittest.TestCase):
         for h in logging.root.handlers[:]:
             logging.root.removeHandler(h)
             h.close()
-        super(BasicConfigTest, self).tearDown()
+        nadklasa(BasicConfigTest, self).tearDown()
 
     def cleanup(self):
-        setattr(logging.root, 'handlers', self.handlers)
+        ustaw_atrybut(logging.root, 'handlers', self.handlers)
         logging._handlers.clear()
         logging._handlers.update(self.saved_handlers)
         logging._handlerList[:] = self.saved_handler_list
@@ -5547,7 +5547,7 @@ class BasicConfigTest(unittest.TestCase):
         logging.basicConfig()
 
         # handler defaults to a StreamHandler to sys.stderr
-        self.assertEqual(len(logging.root.handlers), 1)
+        self.assertEqual(długość(logging.root.handlers), 1)
         handler = logging.root.handlers[0]
         self.assertIsInstance(handler, logging.StreamHandler)
         self.assertEqual(handler.stream, sys.stderr)
@@ -5588,7 +5588,7 @@ class BasicConfigTest(unittest.TestCase):
 
         logging.basicConfig(filename='test.log', encoding='utf-8')
 
-        self.assertEqual(len(logging.root.handlers), 1)
+        self.assertEqual(długość(logging.root.handlers), 1)
         handler = logging.root.handlers[0]
         self.assertIsInstance(handler, logging.FileHandler)
 
@@ -5616,7 +5616,7 @@ class BasicConfigTest(unittest.TestCase):
         self.addCleanup(stream.close)
         logging.basicConfig(stream=stream)
 
-        self.assertEqual(len(logging.root.handlers), 1)
+        self.assertEqual(długość(logging.root.handlers), 1)
         handler = logging.root.handlers[0]
         self.assertIsInstance(handler, logging.StreamHandler)
         self.assertEqual(handler.stream, stream)
@@ -5654,20 +5654,20 @@ class BasicConfigTest(unittest.TestCase):
         handlers = [logging.StreamHandler()]
         stream = sys.stderr
         formatter = logging.Formatter()
-        assertRaises(ValueError, logging.basicConfig, filename='test.log',
+        assertRaises(BłądWartości, logging.basicConfig, filename='test.log',
                                                       stream=stream)
-        assertRaises(ValueError, logging.basicConfig, filename='test.log',
+        assertRaises(BłądWartości, logging.basicConfig, filename='test.log',
                                                       handlers=handlers)
-        assertRaises(ValueError, logging.basicConfig, stream=stream,
+        assertRaises(BłądWartości, logging.basicConfig, stream=stream,
                                                       handlers=handlers)
-        assertRaises(ValueError, logging.basicConfig, formatter=formatter,
+        assertRaises(BłądWartości, logging.basicConfig, formatter=formatter,
                                                       format='%(message)s')
-        assertRaises(ValueError, logging.basicConfig, formatter=formatter,
+        assertRaises(BłądWartości, logging.basicConfig, formatter=formatter,
                                                       datefmt='%H:%M:%S')
-        assertRaises(ValueError, logging.basicConfig, formatter=formatter,
+        assertRaises(BłądWartości, logging.basicConfig, formatter=formatter,
                                                       style='%')
         # Issue 23207: test for invalid kwargs
-        assertRaises(ValueError, logging.basicConfig, loglevel=logging.INFO)
+        assertRaises(BłądWartości, logging.basicConfig, loglevel=logging.INFO)
         # Should pop both filename and filemode even if filename is None
         logging.basicConfig(filename=None, filemode='a')
 
@@ -5697,13 +5697,13 @@ class BasicConfigTest(unittest.TestCase):
         logging.warning('warn')
         logging.info('info')
         logging.debug('debug')
-        self.assertEqual(len(logging.root.handlers), 1)
+        self.assertEqual(długość(logging.root.handlers), 1)
         logging.basicConfig(level=logging.INFO, handlers=new_handlers,
                             force=True)
         logging.warning('warn')
         logging.info('info')
         logging.debug('debug')
-        self.assertEqual(len(logging.root.handlers), 1)
+        self.assertEqual(długość(logging.root.handlers), 1)
         self.assertEqual(old_string_io.getvalue().strip(),
                          'WARNING:root:warn')
         self.assertEqual(new_string_io.getvalue().strip(),
@@ -5716,14 +5716,14 @@ class BasicConfigTest(unittest.TestCase):
                                 errors='strict',
                                 format='%(message)s', level=logging.DEBUG)
 
-            self.assertEqual(len(logging.root.handlers), 1)
+            self.assertEqual(długość(logging.root.handlers), 1)
             handler = logging.root.handlers[0]
             self.assertIsInstance(handler, logging.FileHandler)
             self.assertEqual(handler.encoding, encoding)
             logging.debug('The Øresund Bridge joins Copenhagen to Malmö')
         finally:
             handler.close()
-            with open('test.log', encoding='utf-8') as f:
+            with otwórz('test.log', encoding='utf-8') as f:
                 data = f.read().strip()
             os.remove('test.log')
             self.assertEqual(data,
@@ -5736,14 +5736,14 @@ class BasicConfigTest(unittest.TestCase):
                                 errors='ignore',
                                 format='%(message)s', level=logging.DEBUG)
 
-            self.assertEqual(len(logging.root.handlers), 1)
+            self.assertEqual(długość(logging.root.handlers), 1)
             handler = logging.root.handlers[0]
             self.assertIsInstance(handler, logging.FileHandler)
             self.assertEqual(handler.encoding, encoding)
             logging.debug('The Øresund Bridge joins Copenhagen to Malmö')
         finally:
             handler.close()
-            with open('test.log', encoding='utf-8') as f:
+            with otwórz('test.log', encoding='utf-8') as f:
                 data = f.read().strip()
             os.remove('test.log')
             self.assertEqual(data, 'The resund Bridge joins Copenhagen to Malm')
@@ -5754,7 +5754,7 @@ class BasicConfigTest(unittest.TestCase):
             logging.basicConfig(filename='test.log', encoding=encoding,
                                 format='%(message)s', level=logging.DEBUG)
 
-            self.assertEqual(len(logging.root.handlers), 1)
+            self.assertEqual(długość(logging.root.handlers), 1)
             handler = logging.root.handlers[0]
             self.assertIsInstance(handler, logging.FileHandler)
             self.assertEqual(handler.encoding, encoding)
@@ -5762,7 +5762,7 @@ class BasicConfigTest(unittest.TestCase):
             logging.debug('😂: ☃️: The Øresund Bridge joins Copenhagen to Malmö')
         finally:
             handler.close()
-            with open('test.log', encoding='utf-8') as f:
+            with otwórz('test.log', encoding='utf-8') as f:
                 data = f.read().strip()
             os.remove('test.log')
             self.assertEqual(data, r'\U0001f602: \u2603\ufe0f: The \xd8resund '
@@ -5776,7 +5776,7 @@ class BasicConfigTest(unittest.TestCase):
                                 errors=None,
                                 format='%(message)s', level=logging.DEBUG)
 
-            self.assertEqual(len(logging.root.handlers), 1)
+            self.assertEqual(długość(logging.root.handlers), 1)
             handler = logging.root.handlers[0]
             self.assertIsInstance(handler, logging.FileHandler)
             self.assertEqual(handler.encoding, encoding)
@@ -5785,7 +5785,7 @@ class BasicConfigTest(unittest.TestCase):
             message = []
 
             def dummy_handle_error(record):
-                message.append(str(sys.exception()))
+                message.append(tekst(sys.exception()))
 
             handler.handleError = dummy_handle_error
             logging.debug('The Øresund Bridge joins Copenhagen to Malmö')
@@ -5794,7 +5794,7 @@ class BasicConfigTest(unittest.TestCase):
                           "character '\\xd8' in position 4:", message[0])
         finally:
             handler.close()
-            with open('test.log', encoding='utf-8') as f:
+            with otwórz('test.log', encoding='utf-8') as f:
                 data = f.read().strip()
             os.remove('test.log')
             # didn't write anything due to the encoding error
@@ -5828,14 +5828,14 @@ class BasicConfigTest(unittest.TestCase):
                                 encoding=encoding, level=logging.WARNING,
                                 format='%(taskName)s - %(message)s')
 
-            self.assertEqual(len(logging.root.handlers), 1)
+            self.assertEqual(długość(logging.root.handlers), 1)
             handler = logging.root.handlers[0]
             self.assertIsInstance(handler, logging.FileHandler)
 
             with asyncio.Runner(debug=True) as runner:
                 logging.logAsyncioTasks = True
                 runner.run(log_record())
-            with open(log_filename, encoding='utf-8') as f:
+            with otwórz(log_filename, encoding='utf-8') as f:
                 data = f.read().strip()
             self.assertRegex(data, r'Task-\d+ - hello world')
         finally:
@@ -5858,7 +5858,7 @@ class BasicConfigTest(unittest.TestCase):
 
         support.patch(self, logging, 'basicConfig', my_basic_config)
 
-        log_method = getattr(logging, method)
+        log_method = pobierz_atrybut(logging, method)
         if level is not None:
             log_method(level, "test me")
         else:
@@ -5888,7 +5888,7 @@ class BasicConfigTest(unittest.TestCase):
 
 class LoggerAdapterTest(unittest.TestCase):
     def setUp(self):
-        super(LoggerAdapterTest, self).setUp()
+        nadklasa(LoggerAdapterTest, self).setUp()
         old_handler_list = logging._handlerList[:]
 
         self.recording = RecordingHandler()
@@ -5909,11 +5909,11 @@ class LoggerAdapterTest(unittest.TestCase):
         exc = None
         try:
             1 / 0
-        except ZeroDivisionError as e:
+        except BłądDzieleniaPrzezZero as e:
             exc = e
             self.adapter.exception(msg, self.recording)
 
-        self.assertEqual(len(self.recording.records), 1)
+        self.assertEqual(długość(self.recording.records), 1)
         record = self.recording.records[0]
         self.assertEqual(record.levelno, logging.ERROR)
         self.assertEqual(record.msg, msg)
@@ -5924,12 +5924,12 @@ class LoggerAdapterTest(unittest.TestCase):
     def test_exception_excinfo(self):
         try:
             1 / 0
-        except ZeroDivisionError as e:
+        except BłądDzieleniaPrzezZero as e:
             exc = e
 
         self.adapter.exception('exc_info test', exc_info=exc)
 
-        self.assertEqual(len(self.recording.records), 1)
+        self.assertEqual(długość(self.recording.records), 1)
         record = self.recording.records[0]
         self.assertEqual(record.exc_info,
                          (exc.__class__, exc, exc.__traceback__))
@@ -5938,7 +5938,7 @@ class LoggerAdapterTest(unittest.TestCase):
         msg = 'critical test! %r'
         self.adapter.critical(msg, self.recording)
 
-        self.assertEqual(len(self.recording.records), 1)
+        self.assertEqual(długość(self.recording.records), 1)
         record = self.recording.records[0]
         self.assertEqual(record.levelno, logging.CRITICAL)
         self.assertEqual(record.msg, msg)
@@ -5948,7 +5948,7 @@ class LoggerAdapterTest(unittest.TestCase):
     def test_is_enabled_for(self):
         old_disable = self.adapter.logger.manager.disable
         self.adapter.logger.manager.disable = 33
-        self.addCleanup(setattr, self.adapter.logger.manager, 'disable',
+        self.addCleanup(ustaw_atrybut, self.adapter.logger.manager, 'disable',
                         old_disable)
         self.assertFalse(self.adapter.isEnabledFor(32))
 
@@ -5966,9 +5966,9 @@ class LoggerAdapterTest(unittest.TestCase):
         adapter = PrefixAdapter(logger=self.logger, extra=None)
         adapter_adapter = PrefixAdapter(logger=adapter, extra=None)
         adapter_adapter.prefix = 'AdapterAdapter'
-        self.assertEqual(repr(adapter), repr(adapter_adapter))
+        self.assertEqual(reprezentacja(adapter), reprezentacja(adapter_adapter))
         adapter_adapter.log(logging.CRITICAL, msg, self.recording)
-        self.assertEqual(len(self.recording.records), 1)
+        self.assertEqual(długość(self.recording.records), 1)
         record = self.recording.records[0]
         self.assertEqual(record.levelno, logging.CRITICAL)
         self.assertEqual(record.msg, f"Adapter AdapterAdapter {msg}")
@@ -5977,7 +5977,7 @@ class LoggerAdapterTest(unittest.TestCase):
         orig_manager = adapter_adapter.manager
         self.assertIs(adapter.manager, orig_manager)
         self.assertIs(self.logger.manager, orig_manager)
-        temp_manager = object()
+        temp_manager = obiekt()
         try:
             adapter_adapter.manager = temp_manager
             self.assertIs(adapter_adapter.manager, temp_manager)
@@ -5994,10 +5994,10 @@ class LoggerAdapterTest(unittest.TestCase):
         records = self.recording.records
         adapter = StyleAdapter(self.logger)
         adapter.warning('Hello, {}!', 'world')
-        self.assertEqual(str(records[-1].msg), 'Hello, world!')
+        self.assertEqual(tekst(records[-1].msg), 'Hello, world!')
         self.assertEqual(records[-1].funcName, 'test_styled_adapter')
         adapter.log(logging.WARNING, 'Goodbye {}.', 'world')
-        self.assertEqual(str(records[-1].msg), 'Goodbye world.')
+        self.assertEqual(tekst(records[-1].msg), 'Goodbye world.')
         self.assertEqual(records[-1].funcName, 'test_styled_adapter')
 
     def test_nested_styled_adapter(self):
@@ -6006,10 +6006,10 @@ class LoggerAdapterTest(unittest.TestCase):
         adapter.prefix = '{}'
         adapter2 = StyleAdapter(adapter)
         adapter2.warning('Hello, {}!', 'world')
-        self.assertEqual(str(records[-1].msg), '{} Hello, world!')
+        self.assertEqual(tekst(records[-1].msg), '{} Hello, world!')
         self.assertEqual(records[-1].funcName, 'test_nested_styled_adapter')
         adapter2.log(logging.WARNING, 'Goodbye {}.', 'world')
-        self.assertEqual(str(records[-1].msg), '{} Goodbye world.')
+        self.assertEqual(tekst(records[-1].msg), '{} Goodbye world.')
         self.assertEqual(records[-1].funcName, 'test_nested_styled_adapter')
 
     def test_find_caller_with_stacklevel(self):
@@ -6049,14 +6049,14 @@ class LoggerAdapterTest(unittest.TestCase):
                                              extra={'foo': '1'})
 
         self.adapter.critical('foo should be here')
-        self.assertEqual(len(self.recording.records), 1)
+        self.assertEqual(długość(self.recording.records), 1)
         record = self.recording.records[0]
         self.assertHasAttr(record, 'foo')
         self.assertEqual(record.foo, '1')
 
     def test_extra_not_merged_by_default(self):
         self.adapter.critical('foo should NOT be here', extra={'foo': 'nope'})
-        self.assertEqual(len(self.recording.records), 1)
+        self.assertEqual(długość(self.recording.records), 1)
         record = self.recording.records[0]
         self.assertNotHasAttr(record, 'foo')
 
@@ -6066,7 +6066,7 @@ class LoggerAdapterTest(unittest.TestCase):
                                              merge_extra=True)
 
         self.adapter.critical('foo and bar should be here', extra={'bar': '2'})
-        self.assertEqual(len(self.recording.records), 1)
+        self.assertEqual(długość(self.recording.records), 1)
         record = self.recording.records[0]
         self.assertHasAttr(record, 'foo')
         self.assertHasAttr(record, 'bar')
@@ -6074,13 +6074,13 @@ class LoggerAdapterTest(unittest.TestCase):
         self.assertEqual(record.bar, '2')
 
         self.adapter.critical('no extra')  # should not fail
-        self.assertEqual(len(self.recording.records), 2)
+        self.assertEqual(długość(self.recording.records), 2)
         record = self.recording.records[-1]
         self.assertEqual(record.foo, '1')
         self.assertNotHasAttr(record, 'bar')
 
         self.adapter.critical('none extra', extra=None)  # should not fail
-        self.assertEqual(len(self.recording.records), 3)
+        self.assertEqual(długość(self.recording.records), 3)
         record = self.recording.records[-1]
         self.assertEqual(record.foo, '1')
         self.assertNotHasAttr(record, 'bar')
@@ -6091,7 +6091,7 @@ class LoggerAdapterTest(unittest.TestCase):
                                              merge_extra=True)
 
         self.adapter.critical('foo shall be min', extra={'foo': '2'})
-        self.assertEqual(len(self.recording.records), 1)
+        self.assertEqual(długość(self.recording.records), 1)
         record = self.recording.records[0]
         self.assertHasAttr(record, 'foo')
         self.assertEqual(record.foo, '2')
@@ -6101,17 +6101,17 @@ class LoggerAdapterTest(unittest.TestCase):
                                              merge_extra=True)
 
         self.adapter.critical('foo should be here', extra={'foo': '1'})
-        self.assertEqual(len(self.recording.records), 1)
+        self.assertEqual(długość(self.recording.records), 1)
         record = self.recording.records[-1]
         self.assertEqual(record.foo, '1')
 
         self.adapter.critical('no extra')  # should not fail
-        self.assertEqual(len(self.recording.records), 2)
+        self.assertEqual(długość(self.recording.records), 2)
         record = self.recording.records[-1]
         self.assertNotHasAttr(record, 'foo')
 
         self.adapter.critical('none extra', extra=None)  # should not fail
-        self.assertEqual(len(self.recording.records), 3)
+        self.assertEqual(długość(self.recording.records), 3)
         record = self.recording.records[-1]
         self.assertNotHasAttr(record, 'foo')
 
@@ -6143,7 +6143,7 @@ class StyleAdapter(logging.LoggerAdapter):
 class LoggerTest(BaseTest, AssertErrorMessage):
 
     def setUp(self):
-        super(LoggerTest, self).setUp()
+        nadklasa(LoggerTest, self).setUp()
         self.recording = RecordingHandler()
         self.logger = logging.Logger(name='blah')
         self.logger.addHandler(self.recording)
@@ -6153,10 +6153,10 @@ class LoggerTest(BaseTest, AssertErrorMessage):
 
     def test_set_invalid_level(self):
         self.assert_error_message(
-            TypeError, 'Level not an integer or a valid string: None',
+            BłądTypu, 'Level not an integer or a valid string: None',
             self.logger.setLevel, None)
         self.assert_error_message(
-            TypeError, 'Level not an integer or a valid string: (0, 0)',
+            BłądTypu, 'Level not an integer or a valid string: (0, 0)',
             self.logger.setLevel, (0, 0))
 
     def test_exception(self):
@@ -6164,11 +6164,11 @@ class LoggerTest(BaseTest, AssertErrorMessage):
         exc = None
         try:
             1 / 0
-        except ZeroDivisionError as e:
+        except BłądDzieleniaPrzezZero as e:
             exc = e
             self.logger.exception(msg, self.recording)
 
-        self.assertEqual(len(self.recording.records), 1)
+        self.assertEqual(długość(self.recording.records), 1)
         record = self.recording.records[0]
         self.assertEqual(record.levelno, logging.ERROR)
         self.assertEqual(record.msg, msg)
@@ -6178,7 +6178,7 @@ class LoggerTest(BaseTest, AssertErrorMessage):
 
     def test_log_invalid_level_with_raise(self):
         with support.swap_attr(logging, 'raiseExceptions', True):
-            self.assertRaises(TypeError, self.logger.log, '10', 'test message')
+            self.assertRaises(BłądTypu, self.logger.log, '10', 'test message')
 
     def test_log_invalid_level_no_raise(self):
         with support.swap_attr(logging, 'raiseExceptions', False):
@@ -6191,7 +6191,7 @@ class LoggerTest(BaseTest, AssertErrorMessage):
 
         self.logger.findCaller(stack_info=True)
 
-        self.assertEqual(len(called), 1)
+        self.assertEqual(długość(called), 1)
         self.assertEqual('Stack (most recent call last):\n', called[0])
 
     def test_find_caller_with_stacklevel(self):
@@ -6240,9 +6240,9 @@ class LoggerTest(BaseTest, AssertErrorMessage):
         rv = logging._logRecordFactory(name, level, fn, lno, msg, args,
                                        exc_info, func, sinfo)
 
-        for key in ('message', 'asctime') + tuple(rv.__dict__.keys()):
+        for key in ('message', 'asctime') + krotka(rv.__dict__.keys()):
             extra = {key: 'some value'}
-            self.assertRaises(KeyError, self.logger.makeRecord, name, level,
+            self.assertRaises(BłądKlucza, self.logger.makeRecord, name, level,
                               fn, lno, msg, args, exc_info,
                               extra=extra, sinfo=sinfo)
 
@@ -6270,7 +6270,7 @@ class LoggerTest(BaseTest, AssertErrorMessage):
     def test_is_enabled_for(self):
         old_disable = self.logger.manager.disable
         self.logger.manager.disable = 23
-        self.addCleanup(setattr, self.logger.manager, 'disable', old_disable)
+        self.addCleanup(ustaw_atrybut, self.logger.manager, 'disable', old_disable)
         self.assertFalse(self.logger.isEnabledFor(22))
 
     def test_is_enabled_for_disabled_logger(self):
@@ -6280,8 +6280,8 @@ class LoggerTest(BaseTest, AssertErrorMessage):
         self.logger.disabled = True
         self.logger.manager.disable = 21
 
-        self.addCleanup(setattr, self.logger, 'disabled', old_disabled)
-        self.addCleanup(setattr, self.logger.manager, 'disable', old_disable)
+        self.addCleanup(ustaw_atrybut, self.logger, 'disabled', old_disabled)
+        self.addCleanup(ustaw_atrybut, self.logger.manager, 'disable', old_disable)
 
         self.assertFalse(self.logger.isEnabledFor(22))
 
@@ -6299,11 +6299,11 @@ class LoggerTest(BaseTest, AssertErrorMessage):
         self.assertIsNot(root, logging.getLogger('foo.bar').parent)
 
     def test_invalid_names(self):
-        self.assertRaises(TypeError, logging.getLogger, any)
-        self.assertRaises(TypeError, logging.getLogger, b'foo')
+        self.assertRaises(BłądTypu, logging.getLogger, którakolwiek)
+        self.assertRaises(BłądTypu, logging.getLogger, b'foo')
 
     def test_pickling(self):
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             for name in ('', 'root', 'foo', 'foo.bar', 'baz.bar'):
                 logger = logging.getLogger(name)
                 s = pickle.dumps(logger, proto)
@@ -6412,7 +6412,7 @@ class FileHandlerTest(BaseFileTest):
         fh.emit(self.next_rec())    # '1'
         fh.close()
         fh.emit(self.next_rec())    # '2'
-        with open(self.fn) as fp:
+        with otwórz(self.fn) as fp:
             self.assertEqual(fp.read().strip(), '1')
 
     def _check_open_error(self, h):
@@ -6420,7 +6420,7 @@ class FileHandlerTest(BaseFileTest):
         # raiseExceptions, like an error during the actual write.
         r = logging.makeLogRecord({})
         old_raise = logging.raiseExceptions
-        self.addCleanup(setattr, logging, 'raiseExceptions', old_raise)
+        self.addCleanup(ustaw_atrybut, logging, 'raiseExceptions', old_raise)
 
         logging.raiseExceptions = True
         with support.captured_stderr() as stderr:
@@ -6469,7 +6469,7 @@ class RotatingFileHandlerTest(BaseFileTest):
         self.assertFalse(rh.shouldRollover(None))
         rh.close()
 
-        with open(self.fn, 'wb') as f:
+        with otwórz(self.fn, 'wb') as f:
             f.write(b'\n')
         rh = logging.handlers.RotatingFileHandler(
                 self.fn, encoding="utf-8", maxBytes=0)
@@ -6486,20 +6486,20 @@ class RotatingFileHandlerTest(BaseFileTest):
         self.assertFalse(rh.shouldRollover(self.next_rec()))
         rh.close()
 
-    @unittest.skipUnless(hasattr(os, "mkfifo"), 'requires os.mkfifo()')
+    @unittest.skipUnless(ma_atrybut(os, "mkfifo"), 'requires os.mkfifo()')
     def test_should_not_rollover_named_pipe(self):
         # gh-143237 - test with non-seekable special file (named pipe)
         filename = os_helper.TESTFN
         self.addCleanup(os_helper.unlink, filename)
         try:
             os.mkfifo(filename)
-        except PermissionError as e:
+        except BłądUprawnień as e:
             self.skipTest('os.mkfifo(): %s' % e)
 
         data = 'not read'
         def other_side():
             nonlocal data
-            with open(filename, 'rb') as f:
+            with otwórz(filename, 'rb') as f:
                 data = f.read()
 
         thread = threading.Thread(target=other_side)
@@ -6513,7 +6513,7 @@ class RotatingFileHandlerTest(BaseFileTest):
         self.assertEqual(data.decode(), m.msg + os.linesep)
 
     def test_should_rollover(self):
-        with open(self.fn, 'wb') as f:
+        with otwórz(self.fn, 'wb') as f:
             f.write(b'\n')
         rh = logging.handlers.RotatingFileHandler(self.fn, encoding="utf-8", maxBytes=2)
         self.assertTrue(rh.shouldRollover(self.next_rec()))
@@ -6598,10 +6598,10 @@ class RotatingFileHandlerTest(BaseFileTest):
             return name + ".gz"
 
         def rotator(source, dest):
-            with open(source, "rb") as sf:
+            with otwórz(source, "rb") as sf:
                 data = sf.read()
                 compressed = zlib.compress(data, 9)
-                with open(dest, "wb") as df:
+                with otwórz(dest, "wb") as df:
                     df.write(compressed)
             os.remove(source)
 
@@ -6617,20 +6617,20 @@ class RotatingFileHandlerTest(BaseFileTest):
         fn = namer(self.fn + ".1")
         self.assertLogFile(fn)
         newline = os.linesep
-        with open(fn, "rb") as f:
+        with otwórz(fn, "rb") as f:
             compressed = f.read()
             data = zlib.decompress(compressed)
             self.assertEqual(data.decode("ascii"), m1.msg + newline)
         rh.emit(self.next_rec())
         fn = namer(self.fn + ".2")
         self.assertLogFile(fn)
-        with open(fn, "rb") as f:
+        with otwórz(fn, "rb") as f:
             compressed = f.read()
             data = zlib.decompress(compressed)
             self.assertEqual(data.decode("ascii"), m1.msg + newline)
         rh.emit(self.next_rec())
         fn = namer(self.fn + ".2")
-        with open(fn, "rb") as f:
+        with otwórz(fn, "rb") as f:
             compressed = f.read()
             data = zlib.decompress(compressed)
             self.assertEqual(data.decode("ascii"), m2.msg + newline)
@@ -6646,14 +6646,14 @@ class TimedRotatingFileHandlerTest(BaseFileTest):
                 handler = logging.handlers.TimedRotatingFileHandler(
                     filename, when=when, delay=True, encoding='utf-8', **kwargs)
                 try:
-                    for i, timestamp in enumerate(timestamps):
+                    for i, timestamp in wylicz(timestamps):
                         now[0] = timestamp
-                        handler.emit(logging.makeLogRecord({'msg': str(i)}))
+                        handler.emit(logging.makeLogRecord({'msg': tekst(i)}))
                 finally:
                     handler.close()
             actual = {}
             for name in os.listdir(dirname):
-                with open(os.path.join(dirname, name), encoding='utf-8') as f:
+                with otwórz(os.path.join(dirname, name), encoding='utf-8') as f:
                     actual[name.removeprefix('app.log')] = f.read().splitlines()
             self.assertEqual(actual, expected)
 
@@ -6668,16 +6668,16 @@ class TimedRotatingFileHandlerTest(BaseFileTest):
         )
         for when, start, count in cases:
             interval = 3600 if when == 'H' else 86400
-            timestamps = [start.timestamp() + i * interval for i in range(count)]
+            timestamps = [start.timestamp() + i * interval for i in zakres(count)]
             suffix = '.%Y-%m-%d_%H' if when == 'H' else '.%Y-%m-%d'
             for utc in (False, True):
                 with self.subTest(when=when, start=start, utc=utc):
                     convert = time.gmtime if utc else time.localtime
                     expected = {
-                        time.strftime(suffix, convert(timestamp)): [str(i)]
-                        for i, timestamp in enumerate(timestamps[:-1])
+                        time.strftime(suffix, convert(timestamp)): [tekst(i)]
+                        for i, timestamp in wylicz(timestamps[:-1])
                     }
-                    expected[''] = [str(count - 1)]
+                    expected[''] = [tekst(count - 1)]
                     self.assert_rollover_contents(
                         when, timestamps, expected, utc=utc)
 
@@ -6741,7 +6741,7 @@ class TimedRotatingFileHandlerTest(BaseFileTest):
         found = False
         now = datetime.datetime.now()
         GO_BACK = 5 * 60 # seconds
-        for secs in range(GO_BACK):
+        for secs in zakres(GO_BACK):
             prev = now - datetime.timedelta(seconds=secs)
             fn = self.fn + prev.strftime(".%Y-%m-%d_%H-%M-%S")
             found = os.path.exists(fn)
@@ -6753,13 +6753,13 @@ class TimedRotatingFileHandlerTest(BaseFileTest):
             # print additional diagnostics
             dn, fn = os.path.split(self.fn)
             files = [f for f in os.listdir(dn) if f.startswith(fn)]
-            print('Test time: %s' % now.strftime("%Y-%m-%d %H-%M-%S"), file=sys.stderr)
-            print('The only matching files are: %s' % files, file=sys.stderr)
+            wyświetl('Test time: %s' % now.strftime("%Y-%m-%d %H-%M-%S"), file=sys.stderr)
+            wyświetl('The only matching files are: %s' % files, file=sys.stderr)
             for f in files:
-                print('Contents of %s:' % f)
+                wyświetl('Contents of %s:' % f)
                 path = os.path.join(dn, f)
-                with open(path, 'r') as tf:
-                    print(tf.read())
+                with otwórz(path, 'r') as tf:
+                    wyświetl(tf.read())
         self.assertTrue(found, msg=msg)
 
     def test_rollover_at_midnight(self, weekly=False):
@@ -6775,7 +6775,7 @@ class TimedRotatingFileHandlerTest(BaseFileTest):
         atTime = atTime.replace(microsecond=0)
         fmt = logging.Formatter('%(asctime)s %(message)s')
         when = f'W{now.weekday()}' if weekly else 'MIDNIGHT'
-        for i in range(3):
+        for i in zakres(3):
             fh = logging.handlers.TimedRotatingFileHandler(
                 self.fn, encoding="utf-8", when=when, atTime=atTime)
             fh.setFormatter(fmt)
@@ -6783,12 +6783,12 @@ class TimedRotatingFileHandlerTest(BaseFileTest):
             fh.emit(r2)
             fh.close()
         self.assertLogFile(self.fn)
-        with open(self.fn, encoding="utf-8") as f:
-            for i, line in enumerate(f):
+        with otwórz(self.fn, encoding="utf-8") as f:
+            for i, line in wylicz(f):
                 self.assertIn(f'testing1 {i}', line)
 
         os.utime(self.fn, (now.timestamp() - 1,)*2)
-        for i in range(2):
+        for i in zakres(2):
             fh = logging.handlers.TimedRotatingFileHandler(
                 self.fn, encoding="utf-8", when=when, atTime=atTime)
             fh.setFormatter(fmt)
@@ -6798,11 +6798,11 @@ class TimedRotatingFileHandlerTest(BaseFileTest):
         rolloverDate = now - datetime.timedelta(days=7 if weekly else 1)
         otherfn = f'{self.fn}.{rolloverDate:%Y-%m-%d}'
         self.assertLogFile(otherfn)
-        with open(self.fn, encoding="utf-8") as f:
-            for i, line in enumerate(f):
+        with otwórz(self.fn, encoding="utf-8") as f:
+            for i, line in wylicz(f):
                 self.assertIn(f'testing2 {i}', line)
-        with open(otherfn, encoding="utf-8") as f:
-            for i, line in enumerate(f):
+        with otwórz(otherfn, encoding="utf-8") as f:
+            for i, line in wylicz(f):
                 self.assertIn(f'testing1 {i}', line)
 
     def test_rollover_at_weekday(self):
@@ -6831,10 +6831,10 @@ class TimedRotatingFileHandlerTest(BaseFileTest):
                         emit(msg)
                     now[0] += 2
                     if target == '_open':
-                        failure = patch.object(fh, '_open', side_effect=OSError)
+                        failure = patch.object(fh, '_open', side_effect=BłądSystemuOperacyjnego)
                         fh.delay = False
                     else:
-                        failure = patch('os.remove', side_effect=OSError)
+                        failure = patch('os.remove', side_effect=BłądSystemuOperacyjnego)
                     with failure as failed, support.captured_stderr():
                         emit('c')
                     failed.assert_called_once()
@@ -6844,11 +6844,11 @@ class TimedRotatingFileHandlerTest(BaseFileTest):
                         now[0] += 2
                         emit(msg)
                 fh.close()
-                with open(fn, encoding='utf-8') as f:
+                with otwórz(fn, encoding='utf-8') as f:
                     self.assertEqual(f.read(), 'e\n')
                 backups = [f for f in os.listdir(os.path.dirname(fn))
                            if f != 'test.log']
-                self.assertEqual(len(backups), 1)
+                self.assertEqual(długość(backups), 1)
 
     def test_rollover_existing_backup(self):
         now = [1_000_000_000]
@@ -6859,7 +6859,7 @@ class TimedRotatingFileHandlerTest(BaseFileTest):
             t = fh.rolloverAt - fh.interval
             dfn = fh.rotation_filename(
                 fn + '.' + time.strftime(fh.suffix, time.localtime(t)))
-            with open(dfn, 'w', encoding='utf-8') as f:
+            with otwórz(dfn, 'w', encoding='utf-8') as f:
                 f.write('existing\n')
             now[0] += 2
             fh.emit(logging.makeLogRecord({'msg': 'b'}))
@@ -6870,20 +6870,20 @@ class TimedRotatingFileHandlerTest(BaseFileTest):
             now[0] += 2
             fh.emit(logging.makeLogRecord({'msg': 'c'}))
         fh.close()
-        with open(dfn, encoding='utf-8') as f:
+        with otwórz(dfn, encoding='utf-8') as f:
             self.assertEqual(f.read(), 'existing\n')
-        with open(next_dfn, encoding='utf-8') as f:
+        with otwórz(next_dfn, encoding='utf-8') as f:
             self.assertEqual(f.read(), 'a\nb\n')
-        with open(fn, encoding='utf-8') as f:
+        with otwórz(fn, encoding='utf-8') as f:
             self.assertEqual(f.read(), 'c\n')
 
     def test_invalid(self):
         assertRaises = self.assertRaises
-        assertRaises(ValueError, logging.handlers.TimedRotatingFileHandler,
+        assertRaises(BłądWartości, logging.handlers.TimedRotatingFileHandler,
                      self.fn, 'X', encoding="utf-8", delay=True)
-        assertRaises(ValueError, logging.handlers.TimedRotatingFileHandler,
+        assertRaises(BłądWartości, logging.handlers.TimedRotatingFileHandler,
                      self.fn, 'W', encoding="utf-8", delay=True)
-        assertRaises(ValueError, logging.handlers.TimedRotatingFileHandler,
+        assertRaises(BłądWartości, logging.handlers.TimedRotatingFileHandler,
                      self.fn, 'W7', encoding="utf-8", delay=True)
 
     # TODO: Test for utc=False.
@@ -6928,13 +6928,13 @@ class TimedRotatingFileHandlerTest(BaseFileTest):
 
     # TODO: Test for utc=False.
     def test_compute_rollover_weekly_attime(self):
-        currentTime = int(time.time())
+        currentTime = liczba_całkowita(time.time())
         today = currentTime - currentTime % 86400
 
         atTime = datetime.time(12, 0, 0)
 
         wday = time.gmtime(today).tm_wday
-        for day in range(7):
+        for day in zakres(7):
             rh = logging.handlers.TimedRotatingFileHandler(
                 self.fn, encoding="utf-8", when='W%d' % day, interval=1, backupCount=0,
                 utc=True, atTime=atTime)
@@ -6954,14 +6954,14 @@ class TimedRotatingFileHandlerTest(BaseFileTest):
 
                 actual = rh.computeRollover(today)
                 if actual != expected:
-                    print('failed in timezone: %d' % time.timezone)
-                    print('local vars: %s' % locals())
+                    wyświetl('failed in timezone: %d' % time.timezone)
+                    wyświetl('local vars: %s' % zmienne_lokalne())
                 self.assertEqual(actual, expected)
 
                 actual = rh.computeRollover(today + 12 * 60 * 60 - 1)
                 if actual != expected:
-                    print('failed in timezone: %d' % time.timezone)
-                    print('local vars: %s' % locals())
+                    wyświetl('failed in timezone: %d' % time.timezone)
+                    wyświetl('local vars: %s' % zmienne_lokalne())
                 self.assertEqual(actual, expected)
 
                 if day == wday:
@@ -6969,14 +6969,14 @@ class TimedRotatingFileHandlerTest(BaseFileTest):
                     expected += 7 * 24 * 60 * 60
                 actual = rh.computeRollover(today + 12 * 60 * 60)
                 if actual != expected:
-                    print('failed in timezone: %d' % time.timezone)
-                    print('local vars: %s' % locals())
+                    wyświetl('failed in timezone: %d' % time.timezone)
+                    wyświetl('local vars: %s' % zmienne_lokalne())
                 self.assertEqual(actual, expected)
 
                 actual = rh.computeRollover(today + 13 * 60 * 60)
                 if actual != expected:
-                    print('failed in timezone: %d' % time.timezone)
-                    print('local vars: %s' % locals())
+                    wyświetl('failed in timezone: %d' % time.timezone)
+                    wyświetl('local vars: %s' % zmienne_lokalne())
                 self.assertEqual(actual, expected)
             finally:
                 rh.close()
@@ -6987,7 +6987,7 @@ class TimedRotatingFileHandlerTest(BaseFileTest):
         self.addCleanup(shutil.rmtree, wd)
         times = []
         dt = datetime.datetime.now()
-        for i in range(10):
+        for i in zakres(10):
             times.append(dt.strftime('%Y-%m-%d_%H-%M-%S'))
             dt += datetime.timedelta(seconds=5)
         prefixes = ('a.b', 'a.b.c', 'd.e', 'd.e.f', 'g')
@@ -7022,13 +7022,13 @@ class TimedRotatingFileHandlerTest(BaseFileTest):
         # Create empty files
         for fn in files:
             p = os.path.join(wd, fn)
-            with open(p, 'wb') as f:
+            with otwórz(p, 'wb') as f:
                 pass
         # Now the checks that only the correct files are offered up for deletion
-        for i, prefix in enumerate(prefixes):
+        for i, prefix in wylicz(prefixes):
             rotator = rotators[i]
             candidates = rotator.getFilesToDelete()
-            self.assertEqual(len(candidates), 3, candidates)
+            self.assertEqual(długość(candidates), 3, candidates)
             if prefix.startswith('a.b'):
                 p = '%s.log.' % prefix
                 for c in candidates:
@@ -7039,7 +7039,7 @@ class TimedRotatingFileHandlerTest(BaseFileTest):
                     d, fn = os.path.split(c)
                     self.assertEndsWith(fn, '.log')
                     self.assertStartsWith(fn, prefix + '.')
-                    self.assertTrue(fn[len(prefix) + 2].isdigit())
+                    self.assertTrue(fn[długość(prefix) + 2].isdigit())
             elif prefix == 'g':
                 for c in candidates:
                     d, fn = os.path.split(c)
@@ -7054,13 +7054,13 @@ class TimedRotatingFileHandlerTest(BaseFileTest):
         times = []
         dt = datetime.datetime.now()
         n_files = 10
-        for _ in range(n_files):
+        for _ in zakres(n_files):
             times.append(dt.strftime('%Y-%m-%d_%H-%M-%S'))
             dt += datetime.timedelta(seconds=5)
         prefixes = ('a.log', 'a.log.b')
         files = []
         rotators = []
-        for i, prefix in enumerate(prefixes):
+        for i, prefix in wylicz(prefixes):
             backupCount = i+1
             rotator = logging.handlers.TimedRotatingFileHandler(wd / prefix, when='s',
                                                                 interval=5,
@@ -7075,16 +7075,16 @@ class TimedRotatingFileHandlerTest(BaseFileTest):
         for f in files:
             (wd / f).touch()
         # Now the checks that only the correct files are offered up for deletion
-        for i, prefix in enumerate(prefixes):
+        for i, prefix in wylicz(prefixes):
             backupCount = i+1
             rotator = rotators[i]
             candidates = rotator.getFilesToDelete()
-            self.assertEqual(len(candidates), n_files - backupCount, candidates)
+            self.assertEqual(długość(candidates), n_files - backupCount, candidates)
             matcher = re.compile(r"^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\z")
             for c in candidates:
                 d, fn = os.path.split(c)
                 self.assertStartsWith(fn, prefix+'.')
-                suffix = fn[(len(prefix)+1):]
+                suffix = fn[(długość(prefix)+1):]
                 self.assertRegex(suffix, matcher)
 
     # Run with US-style DST rules: DST begins 2 a.m. on second Sunday in
@@ -7487,21 +7487,21 @@ for when, exp in (('S', 1),
                                                         currentMinute) * 60 +
                                 currentSecond)
                         result = currentTime + r
-                        print('t: %s (%s)' % (t, rh.utc), file=sys.stderr)
-                        print('currentHour: %s' % currentHour, file=sys.stderr)
-                        print('currentMinute: %s' % currentMinute, file=sys.stderr)
-                        print('currentSecond: %s' % currentSecond, file=sys.stderr)
-                        print('r: %s' % r, file=sys.stderr)
-                        print('result: %s' % result, file=sys.stderr)
-                    except Exception as e:
-                        print('exception in diagnostic code: %s' % e, file=sys.stderr)
+                        wyświetl('t: %s (%s)' % (t, rh.utc), file=sys.stderr)
+                        wyświetl('currentHour: %s' % currentHour, file=sys.stderr)
+                        wyświetl('currentMinute: %s' % currentMinute, file=sys.stderr)
+                        wyświetl('currentSecond: %s' % currentSecond, file=sys.stderr)
+                        wyświetl('r: %s' % r, file=sys.stderr)
+                        wyświetl('result: %s' % result, file=sys.stderr)
+                    except Wyjątek as e:
+                        wyświetl('exception in diagnostic code: %s' % e, file=sys.stderr)
             self.assertEqual(exp, actual)
             rh.close()
         name = "test_compute_rollover_%s" % when
         if interval > 1:
             name += "_interval"
         test_compute_rollover.__name__ = name
-        setattr(TimedRotatingFileHandlerTest, name, test_compute_rollover)
+        ustaw_atrybut(TimedRotatingFileHandlerTest, name, test_compute_rollover)
 
 
 class NTEventLogHandlerTest(BaseTest):
@@ -7566,8 +7566,8 @@ class TestModule(unittest.TestCase):
         msg = "is deprecated and slated for removal in Python 3.20"
         for attr in ("__version__", "__date__"):
             with self.subTest(attr=attr):
-                with self.assertWarnsRegex(DeprecationWarning, msg) as cm:
-                    getattr(logging, attr)
+                with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, msg) as cm:
+                    pobierz_atrybut(logging, attr)
                 self.assertEqual(cm.filename, __file__)
 
 

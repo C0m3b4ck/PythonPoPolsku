@@ -11,7 +11,7 @@ from test import support
 if not support.has_fork_support:
     raise unittest.SkipTest("requires working os.fork()")
 
-if not hasattr(os, 'wait3'):
+if not ma_atrybut(os, 'wait3'):
     raise unittest.SkipTest("os.wait3 not defined")
 
 class Wait3Test(ForkWait):
@@ -40,7 +40,7 @@ class Wait3Test(ForkWait):
             pid, status, rusage = os.wait3(os.WNOHANG)
             self.assertEqual(0, pid)
             self.assertEqual(0, status)
-            self.assertEqual(0, sum(rusage))
+            self.assertEqual(0, suma(rusage))
         finally:
             proc.stdin.close()
             proc.wait()

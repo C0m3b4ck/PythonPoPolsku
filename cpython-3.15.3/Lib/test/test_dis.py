@@ -25,7 +25,7 @@ def get_tb():
     def _error():
         try:
             1 / 0
-        except Exception as e:
+        except Wyjątek as e:
             tb = e.__traceback__
         return tb
 
@@ -40,11 +40,11 @@ class _C:
     def __init__(self, x):
         self.x = x == 1
 
-    @staticmethod
+    @metoda_statyczna
     def sm(x):
         x = x == 1
 
-    @classmethod
+    @metoda_klasowa
     def cm(cls, x):
         cls.x = x == 1
 
@@ -107,7 +107,7 @@ Disassembly of %s:
        _C.sm.__name__, dis_c_static_method)
 
 def _f(a):
-    print(a)
+    wyświetl(a)
     return 1
 
 dis_f = """\
@@ -161,7 +161,7 @@ dis_f_co_code = """\
 """
 
 def bug708901():
-    for res in range(1,
+    for res in zakres(1,
                      10):
         pass
 
@@ -234,7 +234,7 @@ dis_bug42562 = """\
 """
 
 # Extended arg followed by NOP
-code_bug_45757 = bytes([
+code_bug_45757 = bajty([
         opcode.opmap['EXTENDED_ARG'], 0x01,
         opcode.opmap['NOP'],          0xFF,
         opcode.opmap['EXTENDED_ARG'], 0x01,
@@ -251,7 +251,7 @@ dis_bug_45757 = """\
 """
 
 # [255, 255, 255, 252] is -4 in a 4 byte signed integer
-bug46724 = bytes([
+bug46724 = bajty([
     opcode.EXTENDED_ARG, 255,
     opcode.EXTENDED_ARG, 255,
     opcode.EXTENDED_ARG, 255,
@@ -796,7 +796,7 @@ async def _co(x):
 def _h(y):
     def foo(x):
         '''funcdoc'''
-        return list(x + z for z in y)
+        return lista(x + z for z in y)
     return foo
 
 dis_nested_0 = """\
@@ -980,7 +980,7 @@ class DisTestBase(unittest.TestCase):
         count = 0
         for line in lines:
             m = re.match(r'  L(\d+) to L(\d+) -> L\d+ \[\d+\]', line)
-            start, end = [int(g) for g in m.groups()]
+            start, end = [liczba_całkowita(g) for g in m.groups()]
             self.assertGreaterEqual(end, start)
             self.assertGreaterEqual(start, prev_end)
             prev_start, prev_end = start, end
@@ -1015,7 +1015,7 @@ class DisTests(DisTestBase):
         got = self.get_disassembly(func, depth=0, **kwargs)
         self.do_disassembly_compare(got, expected)
         # Add checks for dis.disco
-        if hasattr(func, '__code__'):
+        if ma_atrybut(func, '__code__'):
             got_disco = io.StringIO()
             with contextlib.redirect_stdout(got_disco):
                 dis.disco(func.__code__, **kwargs)
@@ -1033,12 +1033,12 @@ class DisTests(DisTestBase):
         self.assertEqual(dis.opmap["EXTENDED_ARG"], dis.EXTENDED_ARG)
 
     def test_widths(self):
-        long_opcodes = set(['JUMP_BACKWARD_NO_INTERRUPT',
+        long_opcodes = zbiór(['JUMP_BACKWARD_NO_INTERRUPT',
                             'LOAD_FAST_BORROW_LOAD_FAST_BORROW',
                             'INSTRUMENTED_CALL_FUNCTION_EX',
                             'YIELD_FROM_CORO_CHECK',
                             'ANNOTATIONS_PLACEHOLDER'])
-        for op, opname in enumerate(dis.opname):
+        for op, opname in wylicz(dis.opname):
             if opname in long_opcodes or opname.startswith("INSTRUMENTED"):
                 continue
             if opname in opcode._specialized_opmap:
@@ -1047,7 +1047,7 @@ class DisTests(DisTestBase):
                 width = dis._OPNAME_WIDTH
                 if op in dis.hasarg:
                     width += 1 + dis._OPARG_WIDTH
-                self.assertLessEqual(len(opname), width)
+                self.assertLessEqual(długość(opname), width)
 
     def test_dis(self):
         self.do_disassembly_test(_f, dis_f)
@@ -1058,14 +1058,14 @@ class DisTests(DisTestBase):
     @requires_debug_ranges()
     def test_dis_with_all_positions(self):
         def format_instr_positions(instr):
-            values = tuple('?' if p is None else p for p in instr.positions)
+            values = krotka('?' if p is None else p for p in instr.positions)
             return '%s:%s-%s:%s' % (values[0], values[2], values[1], values[3])
 
-        instrs = list(dis.get_instructions(_f))
+        instrs = lista(dis.get_instructions(_f))
         for instr in instrs:
             with self.subTest(instr=instr):
-                self.assertTrue(all(p is not None for p in instr.positions))
-        positions = tuple(map(format_instr_positions, instrs))
+                self.assertTrue(wszystkie(p is not None for p in instr.positions))
+        positions = krotka(przekształć(format_instr_positions, instrs))
         expected = dis_f_with_positions_format % positions
         self.do_disassembly_test(_f, expected, show_positions=True)
 
@@ -1074,7 +1074,7 @@ class DisTests(DisTestBase):
         code = ("def f():\n"
                 "   try: pass\n"
                 "   finally:pass")
-        f = compile(ast.parse(code), "?", "exec").co_consts[0]
+        f = skompiluj(ast.parse(code), "?", "exec").co_consts[0]
 
         expect = '\n'.join([
             '1:0-1:0              RESUME                   0',
@@ -1105,7 +1105,7 @@ class DisTests(DisTestBase):
         ass_x = func.body[0].targets[0]
         # remove columns information but keep line information
         ass_x.col_offset = ass_x.end_col_offset = -1
-        f = compile(tree, "?", "exec").co_consts[0]
+        f = skompiluj(tree, "?", "exec").co_consts[0]
 
         expect = '\n'.join([
             '1:0-1:0            RESUME                   0',
@@ -1171,20 +1171,20 @@ class DisTests(DisTestBase):
         def func(count):
             namespace = {}
             func = "def foo():\n " + "".join(["\n "] * count + ["spam\n"])
-            exec(func, namespace)
+            wykonaj(func, namespace)
             return namespace['foo']
 
         # Test all small ranges
-        for i in range(1, 300):
+        for i in zakres(1, 300):
             expected = _BIG_LINENO_FORMAT % (i + 2)
             self.do_disassembly_test(func(i), expected)
 
         # Test some larger ranges too
-        for i in range(300, 1000, 10):
+        for i in zakres(300, 1000, 10):
             expected = _BIG_LINENO_FORMAT % (i + 2)
             self.do_disassembly_test(func(i), expected)
 
-        for i in range(1000, 5000, 10):
+        for i in zakres(1000, 5000, 10):
             expected = _BIG_LINENO_FORMAT2 % (i + 2)
             self.do_disassembly_test(func(i), expected)
 
@@ -1250,24 +1250,24 @@ class DisTests(DisTestBase):
     def test_dis_none(self):
         try:
             del sys.last_exc
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         try:
             del sys.last_traceback
-        except AttributeError:
+        except BłądAtrybutu:
             pass
-        self.assertRaises(RuntimeError, dis.dis, None)
+        self.assertRaises(BłądWykonania, dis.dis, None)
 
     def test_dis_traceback(self):
         self.maxDiff = None
         try:
             del sys.last_traceback
-        except AttributeError:
+        except BłądAtrybutu:
             pass
 
         try:
             1/0
-        except Exception as e:
+        except Wyjątek as e:
             tb = e.__traceback__
             sys.last_exc = e
 
@@ -1275,7 +1275,7 @@ class DisTests(DisTestBase):
         self.do_disassembly_test(None, tb_dis)
 
     def test_dis_object(self):
-        self.assertRaises(TypeError, dis.dis, object())
+        self.assertRaises(BłądTypu, dis.dis, obiekt())
 
     def test_disassemble_recursive(self):
         def check(expected, **kwargs):
@@ -1294,7 +1294,7 @@ class DisTests(DisTestBase):
         # see gh-102114
         try:
             dis._try_compile(")", "")
-        except Exception as e:
+        except Wyjątek as e:
             self.assertIsNone(e.__context__)
 
     def test_async_for_presentation(self):
@@ -1314,10 +1314,10 @@ class DisTests(DisTestBase):
         self.assertIn("from", line)
 
 
-    @staticmethod
+    @metoda_statyczna
     def code_quicken(f):
         _testinternalcapi = import_helper.import_module("_testinternalcapi")
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             f()
 
     @cpython_only
@@ -1339,8 +1339,8 @@ class DisTests(DisTestBase):
               LOAD_ATTR_SLOT           0 (__class__)
               RETURN_VALUE
 """
-        co = compile("'a'.__class__", "", "eval")
-        self.code_quicken(lambda: exec(co, {}, {}))
+        co = skompiluj("'a'.__class__", "", "eval")
+        self.code_quicken(lambda: wykonaj(co, {}, {}))
         got = self.get_disassembly(co, adaptive=True)
         jit = sys._jit.is_enabled()
         expected = load_attr_quicken.format("_JIT" if jit else "")
@@ -1358,8 +1358,8 @@ class DisTests(DisTestBase):
               CALL_STR_1               1
               RETURN_VALUE
 """
-        co = compile("str(1)", "", "eval")
-        self.code_quicken(lambda: exec(co, {}, {}))
+        co = skompiluj("str(1)", "", "eval")
+        self.code_quicken(lambda: wykonaj(co, {}, {}))
         got = self.get_disassembly(co, adaptive=True)
         jit = sys._jit.is_enabled()
         expected = call_quicken.format("_JIT" if jit else "")
@@ -1382,7 +1382,7 @@ class DisTests(DisTestBase):
     def test_loop_with_conditional_at_end_is_quickened(self):
         _testinternalcapi = import_helper.import_module("_testinternalcapi")
         def for_loop_true(x):
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 if x:
                     pass
 
@@ -1391,7 +1391,7 @@ class DisTests(DisTestBase):
                       self.get_disassembly(for_loop_true, adaptive=True))
 
         def for_loop_false(x):
-            for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+            for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
                 if x:
                     pass
 
@@ -1416,7 +1416,7 @@ class DisTests(DisTestBase):
     def get_cached_values(self, quickened, adaptive):
         def f():
             l = []
-            for i in range(42):
+            for i in zakres(42):
                 l.append(i)
         if quickened:
             self.code_quicken(f)
@@ -1438,13 +1438,13 @@ class DisTests(DisTestBase):
                         pattern = r"^(\w+: \d+)?$"
                     else:
                         pattern = r"^(\w+: 0)?$"
-                    caches = list(self.get_cached_values(quickened, adaptive))
+                    caches = lista(self.get_cached_values(quickened, adaptive))
                     for cache in caches:
                         self.assertRegex(cache, pattern)
                     total_caches = 23
                     empty_caches = 7
                     self.assertEqual(caches.count(""), empty_caches)
-                    self.assertEqual(len(caches), total_caches)
+                    self.assertEqual(długość(caches), total_caches)
 
     @cpython_only
     def test_show_currinstr_with_cache(self):
@@ -1453,7 +1453,7 @@ class DisTests(DisTestBase):
         line correctly
         """
         def f():
-            print(a)
+            wyświetl(a)
         # The code above should generate a LOAD_GLOBAL which has CACHE instr after
         # However, this might change in the future. So we explicitly try to find
         # a CACHE entry in the instructions. If we can't do that, fail the test
@@ -1513,10 +1513,10 @@ Variable names:
    0: x"""
 
 
-@staticmethod
+@metoda_statyczna
 def tricky(a, b, /, x, y, z=True, *args, c, d, e=[], **kwds):
     def f(c=c):
-        print(a, b, x, y, z, c, d, e, f)
+        wyświetl(a, b, x, y, z, c, d, e, f)
     yield a, b, x, y, z, c, d, e, f
 
 code_info_tricky = """\
@@ -1669,7 +1669,7 @@ class CodeInfoTests(unittest.TestCase):
             self.assertRegex(output.getvalue(), expected)
 
     def test_code_info_object(self):
-        self.assertRaises(TypeError, dis.code_info, object())
+        self.assertRaises(BłądTypu, dis.code_info, obiekt())
 
     def test_pretty_flags_no_flags(self):
         self.assertEqual(dis.pretty_flags(0), '0x0')
@@ -1680,40 +1680,40 @@ class CodeInfoTests(unittest.TestCase):
 def outer(a=1, b=2):
     def f(c=3, d=4):
         def inner(e=5, f=6):
-            print(a, b, c, d, e, f)
-        print(a, b, c, d)
+            wyświetl(a, b, c, d, e, f)
+        wyświetl(a, b, c, d)
         return inner
-    print(a, b, '', 1, [], {}, "Hello world!")
+    wyświetl(a, b, '', 1, [], {}, "Hello world!")
     return f
 
 def jumpy():
     # This won't actually run (but that's OK, we only disassemble it)
-    for i in range(10):
-        print(i)
+    for i in zakres(10):
+        wyświetl(i)
         if i < 4:
             continue
         if i > 6:
             break
     else:
-        print("I can haz else clause?")
+        wyświetl("I can haz else clause?")
     while i:
-        print(i)
+        wyświetl(i)
         i -= 1
         if i > 6:
             continue
         if i < 4:
             break
     else:
-        print("Who let lolcatz into this test suite?")
+        wyświetl("Who let lolcatz into this test suite?")
     try:
         1 / 0
-    except ZeroDivisionError:
-        print("Here we go, here we go, here we go...")
+    except BłądDzieleniaPrzezZero:
+        wyświetl("Here we go, here we go, here we go...")
     else:
         with i as dodgy:
-            print("Never reach this")
+            wyświetl("Never reach this")
     finally:
-        print("OK, now we're done")
+        wyświetl("OK, now we're done")
 
 # End fodder for opinfo generation tests
 expected_outer_line = 1
@@ -1754,27 +1754,27 @@ def _prepare_test_cases():
     result = "\n".join(
         [
             "expected_opinfo_outer = [",
-            *map(_stringify_instruction, _instructions_outer),
+            *przekształć(_stringify_instruction, _instructions_outer),
             "]",
             "",
             "expected_opinfo_f = [",
-            *map(_stringify_instruction, _instructions_f),
+            *przekształć(_stringify_instruction, _instructions_f),
             "]",
             "",
             "expected_opinfo_inner = [",
-            *map(_stringify_instruction, _instructions_inner),
+            *przekształć(_stringify_instruction, _instructions_inner),
             "]",
             "",
             "expected_opinfo_jumpy = [",
-            *map(_stringify_instruction, _instructions_jumpy),
+            *przekształć(_stringify_instruction, _instructions_jumpy),
             "]",
         ]
     )
-    result = result.replace(repr(repr(code_object_f)), "repr(code_object_f)")
-    result = result.replace(repr(code_object_f), "code_object_f")
-    result = result.replace(repr(repr(code_object_inner)), "repr(code_object_inner)")
-    result = result.replace(repr(code_object_inner), "code_object_inner")
-    print(result)
+    result = result.replace(reprezentacja(reprezentacja(code_object_f)), "repr(code_object_f)")
+    result = result.replace(reprezentacja(code_object_f), "code_object_f")
+    result = result.replace(reprezentacja(reprezentacja(code_object_inner)), "repr(code_object_inner)")
+    result = result.replace(reprezentacja(code_object_inner), "code_object_inner")
+    wyświetl(result)
 
 # from test.test_dis import _prepare_test_cases; _prepare_test_cases()
 
@@ -1788,7 +1788,7 @@ expected_opinfo_outer = [
   make_inst(opname='LOAD_FAST_BORROW', arg=0, argval='a', argrepr='a', offset=10, start_offset=10, starts_line=False, line_number=2),
   make_inst(opname='LOAD_FAST_BORROW', arg=1, argval='b', argrepr='b', offset=12, start_offset=12, starts_line=False, line_number=2),
   make_inst(opname='BUILD_TUPLE', arg=2, argval=2, argrepr='', offset=14, start_offset=14, starts_line=False, line_number=2),
-  make_inst(opname='LOAD_CONST', arg=1, argval=code_object_f, argrepr=repr(code_object_f), offset=16, start_offset=16, starts_line=False, line_number=2),
+  make_inst(opname='LOAD_CONST', arg=1, argval=code_object_f, argrepr=reprezentacja(code_object_f), offset=16, start_offset=16, starts_line=False, line_number=2),
   make_inst(opname='MAKE_FUNCTION', arg=None, argval=None, argrepr='', offset=18, start_offset=18, starts_line=False, line_number=2),
   make_inst(opname='SET_FUNCTION_ATTRIBUTE', arg=8, argval=8, argrepr='closure', offset=20, start_offset=20, starts_line=False, line_number=2),
   make_inst(opname='SET_FUNCTION_ATTRIBUTE', arg=1, argval=1, argrepr='defaults', offset=22, start_offset=22, starts_line=False, line_number=2),
@@ -1818,7 +1818,7 @@ expected_opinfo_f = [
   make_inst(opname='LOAD_FAST_BORROW', arg=0, argval='c', argrepr='c', offset=16, start_offset=16, starts_line=False, line_number=3),
   make_inst(opname='LOAD_FAST_BORROW', arg=1, argval='d', argrepr='d', offset=18, start_offset=18, starts_line=False, line_number=3),
   make_inst(opname='BUILD_TUPLE', arg=4, argval=4, argrepr='', offset=20, start_offset=20, starts_line=False, line_number=3),
-  make_inst(opname='LOAD_CONST', arg=1, argval=code_object_inner, argrepr=repr(code_object_inner), offset=22, start_offset=22, starts_line=False, line_number=3),
+  make_inst(opname='LOAD_CONST', arg=1, argval=code_object_inner, argrepr=reprezentacja(code_object_inner), offset=22, start_offset=22, starts_line=False, line_number=3),
   make_inst(opname='MAKE_FUNCTION', arg=None, argval=None, argrepr='', offset=24, start_offset=24, starts_line=False, line_number=3),
   make_inst(opname='SET_FUNCTION_ATTRIBUTE', arg=8, argval=8, argrepr='closure', offset=26, start_offset=26, starts_line=False, line_number=3),
   make_inst(opname='SET_FUNCTION_ATTRIBUTE', arg=1, argval=1, argrepr='defaults', offset=28, start_offset=28, starts_line=False, line_number=3),
@@ -2000,46 +2000,46 @@ class InstructionTestCase(BytecodeTestCase):
 class InstructionTests(InstructionTestCase):
 
     def __init__(self, *args):
-        super().__init__(*args)
+        nadklasa().__init__(*args)
         self.maxDiff = None
 
     def test_instruction_str(self):
         # smoke test for __str__
         instrs = dis.get_instructions(simple)
         for instr in instrs:
-            str(instr)
+            tekst(instr)
 
     def test_default_first_line(self):
         actual = dis.get_instructions(simple)
-        self.assertInstructionsEqual(list(actual), expected_opinfo_simple)
+        self.assertInstructionsEqual(lista(actual), expected_opinfo_simple)
 
     def test_first_line_set_to_None(self):
         actual = dis.get_instructions(simple, first_line=None)
-        self.assertInstructionsEqual(list(actual), expected_opinfo_simple)
+        self.assertInstructionsEqual(lista(actual), expected_opinfo_simple)
 
     def test_outer(self):
         actual = dis.get_instructions(outer, first_line=expected_outer_line)
-        self.assertInstructionsEqual(list(actual), expected_opinfo_outer)
+        self.assertInstructionsEqual(lista(actual), expected_opinfo_outer)
 
     def test_nested(self):
         with captured_stdout():
             f = outer()
         actual = dis.get_instructions(f, first_line=expected_f_line)
-        self.assertInstructionsEqual(list(actual), expected_opinfo_f)
+        self.assertInstructionsEqual(lista(actual), expected_opinfo_f)
 
     def test_doubly_nested(self):
         with captured_stdout():
             inner = outer()()
         actual = dis.get_instructions(inner, first_line=expected_inner_line)
-        self.assertInstructionsEqual(list(actual), expected_opinfo_inner)
+        self.assertInstructionsEqual(lista(actual), expected_opinfo_inner)
 
     def test_jumpy(self):
         actual = dis.get_instructions(jumpy, first_line=expected_jumpy_line)
-        self.assertInstructionsEqual(list(actual), expected_opinfo_jumpy)
+        self.assertInstructionsEqual(lista(actual), expected_opinfo_jumpy)
 
     @requires_debug_ranges()
     def test_co_positions(self):
-        code = compile('f(\n  x, y, z\n)', '<test>', 'exec')
+        code = skompiluj('f(\n  x, y, z\n)', '<test>', 'exec')
         positions = [
             instr.positions
             for instr in dis.get_instructions(code)
@@ -2066,13 +2066,13 @@ class InstructionTests(InstructionTestCase):
 
     @requires_debug_ranges()
     def test_co_positions_missing_info(self):
-        code = compile('x, y, z', '<test>', 'exec')
+        code = skompiluj('x, y, z', '<test>', 'exec')
         code_without_location_table = code.replace(co_linetable=b'')
         actual = dis.get_instructions(code_without_location_table)
         for instruction in actual:
             with self.subTest(instruction=instruction):
                 positions = instruction.positions
-                self.assertEqual(len(positions), 4)
+                self.assertEqual(długość(positions), 4)
                 if instruction.opname == "RESUME":
                     continue
                 self.assertIsNone(positions.lineno)
@@ -2090,8 +2090,8 @@ class InstructionTests(InstructionTestCase):
         code = roots.__code__
         ops = code.co_code[::2]
         cache_opcode = opcode.opmap["CACHE"]
-        caches = sum(op == cache_opcode for op in ops)
-        non_caches = len(ops) - caches
+        caches = suma(op == cache_opcode for op in ops)
+        non_caches = długość(ops) - caches
         # Make sure we have "lots of caches". If not, roots should be changed:
         assert 1 / 3 <= caches / non_caches, "this test needs more caches!"
         for show_caches in (False, True):
@@ -2099,7 +2099,7 @@ class InstructionTests(InstructionTestCase):
                 with self.subTest(f"{adaptive=}, {show_caches=}"):
                     co_positions = [
                         positions
-                        for op, positions in zip(ops, code.co_positions(), strict=True)
+                        for op, positions in spakuj(ops, code.co_positions(), strict=True)
                         if show_caches or op != cache_opcode
                     ]
                     dis_positions = [
@@ -2240,14 +2240,14 @@ class InstructionTests(InstructionTestCase):
         # When no extended args are present,
         # start_offset should be equal to offset
 
-        instructions = list(dis.Bytecode(_f))
+        instructions = lista(dis.Bytecode(_f))
         for instruction in instructions:
             self.assertEqual(instruction.offset, instruction.start_offset)
 
         def last_item(iterable):
             return functools.reduce(lambda a, b : b, iterable)
 
-        code = bytes([
+        code = bajty([
             opcode.opmap["LOAD_FAST"], 0x00,
             opcode.opmap["EXTENDED_ARG"], 0x01,
             opcode.opmap["POP_JUMP_IF_TRUE"], 0xFF,
@@ -2257,7 +2257,7 @@ class InstructionTests(InstructionTestCase):
         self.assertEqual(4, jump.offset)
         self.assertEqual(2, jump.start_offset)
 
-        code = bytes([
+        code = bajty([
             opcode.opmap["LOAD_FAST"], 0x00,
             opcode.opmap["EXTENDED_ARG"], 0x01,
             opcode.opmap["EXTENDED_ARG"], 0x01,
@@ -2269,7 +2269,7 @@ class InstructionTests(InstructionTestCase):
         self.assertEqual(8, jump.offset)
         self.assertEqual(2, jump.start_offset)
 
-        code = bytes([
+        code = bajty([
             opcode.opmap["LOAD_FAST"], 0x00,
             opcode.opmap["EXTENDED_ARG"], 0x01,
             opcode.opmap["POP_JUMP_IF_TRUE"], 0xFF,
@@ -2280,7 +2280,7 @@ class InstructionTests(InstructionTestCase):
             opcode.opmap["POP_JUMP_IF_TRUE"], 0xFF,
             opcode.opmap["CACHE"], 0x00,
         ])
-        instructions = list(self.get_instructions(code))
+        instructions = lista(self.get_instructions(code))
         # 1st jump
         self.assertEqual(4, instructions[2].offset)
         self.assertEqual(2, instructions[2].start_offset)
@@ -2289,7 +2289,7 @@ class InstructionTests(InstructionTestCase):
         self.assertEqual(8, instructions[6].start_offset)
 
     def test_cache_offset_and_end_offset(self):
-        code = bytes([
+        code = bajty([
             opcode.opmap["LOAD_GLOBAL"], 0x01,
             opcode.opmap["CACHE"], 0x00,
             opcode.opmap["CACHE"], 0x00,
@@ -2301,7 +2301,7 @@ class InstructionTests(InstructionTestCase):
             opcode.opmap["CACHE"], 0x00,
             opcode.opmap["CACHE"], 0x00
         ])
-        instructions = list(self.get_instructions(code))
+        instructions = lista(self.get_instructions(code))
         self.assertEqual(2, instructions[0].cache_offset)
         self.assertEqual(10, instructions[0].end_offset)
         self.assertEqual(12, instructions[1].cache_offset)
@@ -2311,8 +2311,8 @@ class InstructionTests(InstructionTestCase):
 
         # end_offset of the previous instruction should be equal to the
         # start_offset of the following instruction
-        instructions = list(dis.Bytecode(self.test_cache_offset_and_end_offset))
-        for prev, curr in zip(instructions, instructions[1:]):
+        instructions = lista(dis.Bytecode(self.test_cache_offset_and_end_offset))
+        for prev, curr in spakuj(instructions, instructions[1:]):
             self.assertEqual(prev.end_offset, curr.start_offset)
 
 
@@ -2327,24 +2327,24 @@ class BytecodeTests(InstructionTestCase, DisTestBase):
                 b = dis.Bytecode(obj)
                 self.assertIsInstance(b.codeobj, types.CodeType)
 
-        self.assertRaises(TypeError, dis.Bytecode, object())
+        self.assertRaises(BłądTypu, dis.Bytecode, obiekt())
 
     def test_iteration(self):
         for obj in [_f, _C(1).__init__, "a=1", _f.__code__]:
             with self.subTest(obj=obj):
-                via_object = list(dis.Bytecode(obj))
-                via_generator = list(dis.get_instructions(obj))
+                via_object = lista(dis.Bytecode(obj))
+                via_generator = lista(dis.get_instructions(obj))
                 self.assertInstructionsEqual(via_object, via_generator)
 
     def test_explicit_first_line(self):
         actual = dis.Bytecode(outer, first_line=expected_outer_line)
-        self.assertInstructionsEqual(list(actual), expected_opinfo_outer)
+        self.assertInstructionsEqual(lista(actual), expected_opinfo_outer)
 
     def test_source_line_in_disassembly(self):
         # Use the line in the source code
         actual = dis.Bytecode(simple).dis()
         actual = actual.strip().partition(" ")[0]  # extract the line no
-        expected = str(simple.__code__.co_firstlineno)
+        expected = tekst(simple.__code__.co_firstlineno)
         self.assertEqual(actual, expected)
         # Use an explicit first line number
         actual = dis.Bytecode(simple, first_line=350).dis()
@@ -2378,26 +2378,26 @@ class BytecodeTests(InstructionTestCase, DisTestBase):
     def test_bytecode_co_positions(self):
         bytecode = dis.Bytecode("a=1")
         it = bytecode.codeobj.co_positions()
-        next(it) # Ignore the CACHE for the RESUME
-        for instr, positions in zip(bytecode, it):
+        następny(it) # Ignore the CACHE for the RESUME
+        for instr, positions in spakuj(bytecode, it):
             self.assertEqual(instr.positions, positions)
 
 class TestBytecodeTestCase(BytecodeTestCase):
     def test_assert_not_in_with_op_not_in_bytecode(self):
-        code = compile("a = 1", "<string>", "exec")
+        code = skompiluj("a = 1", "<string>", "exec")
         self.assertInBytecode(code, "LOAD_SMALL_INT", 1)
         self.assertNotInBytecode(code, "LOAD_NAME")
         self.assertNotInBytecode(code, "LOAD_NAME", "a")
 
     def test_assert_not_in_with_arg_not_in_bytecode(self):
-        code = compile("a = 1", "<string>", "exec")
+        code = skompiluj("a = 1", "<string>", "exec")
         self.assertInBytecode(code, "LOAD_SMALL_INT")
         self.assertInBytecode(code, "LOAD_SMALL_INT", 1)
         self.assertNotInBytecode(code, "LOAD_CONST", 2)
 
     def test_assert_not_in_with_arg_in_bytecode(self):
-        code = compile("a = 1", "<string>", "exec")
-        with self.assertRaises(AssertionError):
+        code = skompiluj("a = 1", "<string>", "exec")
+        with self.assertRaises(BłądWarunku):
             self.assertNotInBytecode(code, "LOAD_SMALL_INT", 1)
 
 class TestFinderMethods(unittest.TestCase):
@@ -2413,9 +2413,9 @@ class TestFinderMethods(unittest.TestCase):
         ]
         for src, expected in cases:
             with self.subTest(src=src):
-                code = compile(src, "<string>", "exec")
-                res = tuple(dis._find_imports(code))
-                self.assertEqual(len(res), 1)
+                code = skompiluj(src, "<string>", "exec")
+                res = krotka(dis._find_imports(code))
+                self.assertEqual(długość(res), 1)
                 self.assertEqual(res[0], expected)
 
     def test__find_store_names(self):
@@ -2428,8 +2428,8 @@ class TestFinderMethods(unittest.TestCase):
         ]
         for src, expected in cases:
             with self.subTest(src=src):
-                code = compile(src, "<string>", "exec")
-                res = tuple(dis._find_store_names(code))
+                code = skompiluj(src, "<string>", "exec")
+                res = krotka(dis._find_store_names(code))
                 self.assertEqual(res, expected)
 
     def test_findlabels(self):
@@ -2440,7 +2440,7 @@ class TestFinderMethods(unittest.TestCase):
             if instr.is_jump_target
         ]
 
-        self.assertEqual(sorted(labels), sorted(jumps))
+        self.assertEqual(posortuj(labels), posortuj(jumps))
 
     def test_findlinestarts(self):
         def func():
@@ -2455,13 +2455,13 @@ class TestDisTraceback(DisTestBase):
     def setUp(self) -> None:
         try:  # We need to clean up existing tracebacks
             del sys.last_exc
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         try:  # We need to clean up existing tracebacks
             del sys.last_traceback
-        except AttributeError:
+        except BłądAtrybutu:
             pass
-        return super().setUp()
+        return nadklasa().setUp()
 
     def get_disassembly(self, tb):
         output = io.StringIO()
@@ -2470,7 +2470,7 @@ class TestDisTraceback(DisTestBase):
         return output.getvalue()
 
     def test_distb_empty(self):
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             dis.distb()
 
     def test_distb_last_traceback(self):
@@ -2509,12 +2509,12 @@ def _unroll_caches_as_Instructions(instrs, show_caches=False):
 
         offset = instr.offset
         for name, size, data in (instr.cache_info or ()):
-            for i in range(size):
+            for i in zakres(size):
                 offset += 2
                 # Only show the fancy argrepr for a CACHE instruction when it's
                 # the first entry for a particular cache value:
                 if i == 0:
-                    argrepr = f"{name}: {int.from_bytes(data, sys.byteorder)}"
+                    argrepr = f"{name}: {liczba_całkowita.from_bytes(data, sys.byteorder)}"
                 else:
                     argrepr = ""
 
@@ -2528,7 +2528,7 @@ class TestDisCLI(unittest.TestCase):
         self.filename = tempfile.mktemp()
         self.addCleanup(os_helper.unlink, self.filename)
 
-    @staticmethod
+    @metoda_statyczna
     def text_normalize(string):
         """Dedent *string* and strip it from its surrounding whitespaces.
 
@@ -2538,7 +2538,7 @@ class TestDisCLI(unittest.TestCase):
         return textwrap.dedent(string).strip()
 
     def set_source(self, content):
-        with open(self.filename, 'w') as fp:
+        with otwórz(self.filename, 'w') as fp:
             fp.write(self.text_normalize(content))
 
     def invoke_dis(self, *flags):
@@ -2569,13 +2569,13 @@ class TestDisCLI(unittest.TestCase):
                 return None
         ''')
 
-        for r in range(1, len(base_flags) + 1):
+        for r in zakres(1, długość(base_flags) + 1):
             for choices in itertools.combinations(base_flags, r=r):
                 for args in itertools.product(*choices):
                     with self.subTest(args=args[1:]):
                         _ = self.invoke_dis(*args)
 
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(WyjścieSystemowe):
             # suppress argparse error message
             with contextlib.redirect_stderr(io.StringIO()):
                 _ = self.invoke_dis('--unknown')

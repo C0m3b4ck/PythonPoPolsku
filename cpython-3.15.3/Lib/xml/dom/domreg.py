@@ -62,7 +62,7 @@ def getDOMImplementation(name=None, features=()):
 
     # User did not specify a name, try implementations in arbitrary
     # order, returning the one that has the required features
-    if isinstance(features, str):
+    if jest_instancją(features, tekst):
         features = _parse_feature_string(features)
     for creator in registered.values():
         dom = creator()
@@ -72,22 +72,22 @@ def getDOMImplementation(name=None, features=()):
     for creator in well_known_implementations.keys():
         try:
             dom = getDOMImplementation(name = creator)
-        except Exception: # typically ImportError, or AttributeError
+        except Wyjątek: # typically ImportError, or AttributeError
             continue
         if _good_enough(dom, features):
             return dom
 
-    raise ImportError("no suitable DOM implementation found")
+    raise BłądImportu("no suitable DOM implementation found")
 
 def _parse_feature_string(s):
     features = []
     parts = s.split()
     i = 0
-    length = len(parts)
+    length = długość(parts)
     while i < length:
         feature = parts[i]
         if feature[0] in "0123456789":
-            raise ValueError("bad feature name: %r" % (feature,))
+            raise BłądWartości("bad feature name: %r" % (feature,))
         i = i + 1
         version = None
         if i < length:
@@ -96,4 +96,4 @@ def _parse_feature_string(s):
                 i = i + 1
                 version = v
         features.append((feature, version))
-    return tuple(features)
+    return krotka(features)

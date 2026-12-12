@@ -12,15 +12,15 @@ lazy from _colorize import get_theme
 __unittest = True
 
 
-class _WritelnDecorator(object):
+class _WritelnDecorator(obiekt):
     """Used to decorate file-like objects with a handy 'writeln' method"""
     def __init__(self, stream):
         self.stream = stream
 
     def __getattr__(self, attr):
         if attr in ('stream', '__getstate__'):
-            raise AttributeError(attr)
-        return getattr(self.stream, attr)
+            raise BłądAtrybutu(attr)
+        return pobierz_atrybut(self.stream, attr)
 
     def writeln(self, arg=None):
         if arg:
@@ -39,7 +39,7 @@ class TextTestResult(result.TestResult):
     def __init__(self, stream, descriptions, verbosity, *, durations=None):
         """Construct a TextTestResult. Subclasses should accept **kwargs
         to ensure compatibility as the interface changes."""
-        super(TextTestResult, self).__init__(stream, descriptions, verbosity)
+        nadklasa(TextTestResult, self).__init__(stream, descriptions, verbosity)
         self.stream = stream
         self.showAll = verbosity > 1
         self.dots = verbosity == 1
@@ -51,12 +51,12 @@ class TextTestResult(result.TestResult):
     def getDescription(self, test):
         doc_first_line = test.shortDescription()
         if self.descriptions and doc_first_line:
-            return '\n'.join((str(test), doc_first_line))
+            return '\n'.join((tekst(test), doc_first_line))
         else:
-            return str(test)
+            return tekst(test)
 
     def startTest(self, test):
-        super(TextTestResult, self).startTest(test)
+        nadklasa(TextTestResult, self).startTest(test)
         if self.showAll:
             self.stream.write(self.getDescription(test))
             self.stream.write(" ... ")
@@ -64,7 +64,7 @@ class TextTestResult(result.TestResult):
             self._newline = False
 
     def _write_status(self, test, status):
-        is_subtest = isinstance(test, _SubTest)
+        is_subtest = jest_instancją(test, _SubTest)
         if is_subtest or self._newline:
             if not self._newline:
                 self.stream.writeln()
@@ -80,20 +80,20 @@ class TextTestResult(result.TestResult):
         if err is not None:
             t = self._theme
             if self.showAll:
-                if issubclass(err[0], subtest.failureException):
+                if jest_podklasą(err[0], subtest.failureException):
                     self._write_status(subtest, f"{t.fail}FAIL{t.reset}")
                 else:
                     self._write_status(subtest, f"{t.fail}ERROR{t.reset}")
             elif self.dots:
-                if issubclass(err[0], subtest.failureException):
+                if jest_podklasą(err[0], subtest.failureException):
                     self.stream.write(f"{t.fail}F{t.reset}")
                 else:
                     self.stream.write(f"{t.fail}E{t.reset}")
                 self.stream.flush()
-        super(TextTestResult, self).addSubTest(test, subtest, err)
+        nadklasa(TextTestResult, self).addSubTest(test, subtest, err)
 
     def addSuccess(self, test):
-        super(TextTestResult, self).addSuccess(test)
+        nadklasa(TextTestResult, self).addSuccess(test)
         t = self._theme
         if self.showAll:
             self._write_status(test, f"{t.passed}ok{t.reset}")
@@ -102,7 +102,7 @@ class TextTestResult(result.TestResult):
             self.stream.flush()
 
     def addError(self, test, err):
-        super(TextTestResult, self).addError(test, err)
+        nadklasa(TextTestResult, self).addError(test, err)
         t = self._theme
         if self.showAll:
             self._write_status(test, f"{t.fail}ERROR{t.reset}")
@@ -111,7 +111,7 @@ class TextTestResult(result.TestResult):
             self.stream.flush()
 
     def addFailure(self, test, err):
-        super(TextTestResult, self).addFailure(test, err)
+        nadklasa(TextTestResult, self).addFailure(test, err)
         t = self._theme
         if self.showAll:
             self._write_status(test, f"{t.fail}FAIL{t.reset}")
@@ -120,7 +120,7 @@ class TextTestResult(result.TestResult):
             self.stream.flush()
 
     def addSkip(self, test, reason):
-        super(TextTestResult, self).addSkip(test, reason)
+        nadklasa(TextTestResult, self).addSkip(test, reason)
         t = self._theme
         if self.showAll:
             self._write_status(test, f"{t.warn}skipped{t.reset} {reason!r}")
@@ -129,7 +129,7 @@ class TextTestResult(result.TestResult):
             self.stream.flush()
 
     def addExpectedFailure(self, test, err):
-        super(TextTestResult, self).addExpectedFailure(test, err)
+        nadklasa(TextTestResult, self).addExpectedFailure(test, err)
         t = self._theme
         if self.showAll:
             self.stream.writeln(f"{t.warn}expected failure{t.reset}")
@@ -139,7 +139,7 @@ class TextTestResult(result.TestResult):
             self.stream.flush()
 
     def addUnexpectedSuccess(self, test):
-        super(TextTestResult, self).addUnexpectedSuccess(test)
+        nadklasa(TextTestResult, self).addUnexpectedSuccess(test)
         t = self._theme
         if self.showAll:
             self.stream.writeln(f"{t.fail}unexpected success{t.reset}")
@@ -155,7 +155,7 @@ class TextTestResult(result.TestResult):
             self.stream.flush()
         self.printErrorList(f"{t.fail}ERROR{t.reset}", self.errors)
         self.printErrorList(f"{t.fail}FAIL{t.reset}", self.failures)
-        unexpectedSuccesses = getattr(self, "unexpectedSuccesses", ())
+        unexpectedSuccesses = pobierz_atrybut(self, "unexpectedSuccesses", ())
         if unexpectedSuccesses:
             self.stream.writeln(self.separator1)
             for test in unexpectedSuccesses:
@@ -177,7 +177,7 @@ class TextTestResult(result.TestResult):
             self.stream.flush()
 
 
-class TextTestRunner(object):
+class TextTestRunner(obiekt):
     """A test runner class that displays results in textual form.
 
     It prints out the names of tests as they are run, errors as they
@@ -210,7 +210,7 @@ class TextTestRunner(object):
         try:
             return self.resultclass(self.stream, self.descriptions,
                                     self.verbosity, durations=self.durations)
-        except TypeError:
+        except BłądTypu:
             # didn't accept the durations argument
             return self.resultclass(self.stream, self.descriptions,
                                     self.verbosity)
@@ -218,12 +218,12 @@ class TextTestRunner(object):
     def _printDurations(self, result):
         if not result.collectedDurations:
             return
-        ls = sorted(result.collectedDurations, key=lambda x: x[1],
+        ls = posortuj(result.collectedDurations, key=lambda x: x[1],
                     reverse=True)
         if self.durations > 0:
             ls = ls[:self.durations]
         self.stream.writeln("Slowest test durations")
-        if hasattr(result, 'separator2'):
+        if ma_atrybut(result, 'separator2'):
             self.stream.writeln(result.separator2)
         hidden = False
         for test, elapsed in ls:
@@ -249,13 +249,13 @@ class TextTestRunner(object):
                 # if self.warnings is set, use it to filter all the warnings
                 warnings.simplefilter(self.warnings)
             start_time = time.perf_counter()
-            startTestRun = getattr(result, 'startTestRun', None)
+            startTestRun = pobierz_atrybut(result, 'startTestRun', None)
             if startTestRun is not None:
                 startTestRun()
             try:
                 test(result)
             finally:
-                stopTestRun = getattr(result, 'stopTestRun', None)
+                stopTestRun = pobierz_atrybut(result, 'stopTestRun', None)
                 if stopTestRun is not None:
                     stopTestRun()
             stop_time = time.perf_counter()
@@ -264,7 +264,7 @@ class TextTestRunner(object):
         if self.durations is not None:
             self._printDurations(result)
 
-        if hasattr(result, 'separator2'):
+        if ma_atrybut(result, 'separator2'):
             self.stream.writeln(result.separator2)
 
         run = result.testsRun
@@ -274,10 +274,10 @@ class TextTestRunner(object):
 
         expected_fails = unexpected_successes = skipped = 0
         try:
-            results = map(len, (result.expectedFailures,
+            results = przekształć(długość, (result.expectedFailures,
                                 result.unexpectedSuccesses,
                                 result.skipped))
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         else:
             expected_fails, unexpected_successes, skipped = results
@@ -287,7 +287,7 @@ class TextTestRunner(object):
 
         if not result.wasSuccessful():
             self.stream.write(f"{t.fail_info}FAILED{t.reset}")
-            failed, errored = len(result.failures), len(result.errors)
+            failed, errored = długość(result.failures), długość(result.errors)
             if failed:
                 infos.append(f"{t.fail_info}failures={failed}{t.reset}")
             if errored:

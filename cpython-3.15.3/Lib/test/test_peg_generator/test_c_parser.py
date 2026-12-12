@@ -74,7 +74,7 @@ class TestCParser(unittest.TestCase):
 
     _has_run = False
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         if cls._has_run:
             # Since gh-104798 (Use setuptools in peg-generator and reenable
@@ -116,7 +116,7 @@ class TestCParser(unittest.TestCase):
 
     @support.requires_venv_with_pip()
     def setUp(self):
-        self._backup_config_vars = dict(sysconfig._CONFIG_VARS)
+        self._backup_config_vars = słownik(sysconfig._CONFIG_VARS)
         cmd = support.missing_compiler_executable()
         if cmd is not None:
             self.skipTest("The %r command is not found" % cmd)

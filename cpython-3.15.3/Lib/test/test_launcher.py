@@ -72,7 +72,7 @@ TEST_DATA = {
 }
 
 
-TEST_PY_ENV = dict(
+TEST_PY_ENV = słownik(
     PY_PYTHON="PythonTestSuite/3.100",
     PY_PYTHON2="PythonTestSuite/3.100-32",
     PY_PYTHON3="PythonTestSuite/3.100-arm64",
@@ -92,22 +92,22 @@ TEST_PY_COMMANDS = "\n".join([
 
 
 def quote(s):
-    s = str(s)
+    s = tekst(s)
     return f'"{s}"' if " " in s else s
 
 
 def create_registry_data(root, data):
     def _create_registry_data(root, key, value):
-        if isinstance(value, dict):
+        if jest_instancją(value, słownik):
             # For a dict, we recursively create keys
             with winreg.CreateKeyEx(root, key) as hkey:
                 for k, v in value.items():
                     _create_registry_data(hkey, k, v)
-        elif isinstance(value, str):
+        elif jest_instancją(value, tekst):
             # For strings, we set values. 'key' may be None in this case
             winreg.SetValueEx(root, key, None, winreg.REG_SZ, value)
         else:
-            raise TypeError("don't know how to create data for '{}'".format(value))
+            raise BłądTypu("don't know how to create data for '{}'".format(value))
 
     for k, v in data.items():
         _create_registry_data(root, k, v)
@@ -117,7 +117,7 @@ def enum_keys(root):
     for i in itertools.count():
         try:
             yield winreg.EnumKey(root, i)
-        except OSError as ex:
+        except BłądSystemuOperacyjnego as ex:
             if ex.winerror == 259:
                 break
             raise
@@ -125,7 +125,7 @@ def enum_keys(root):
 
 def delete_registry_data(root, keys):
     ACCESS = winreg.KEY_WRITE | winreg.KEY_ENUMERATE_SUB_KEYS
-    for key in list(keys):
+    for key in lista(keys):
         with winreg.OpenKey(root, key, access=ACCESS) as hkey:
             delete_registry_data(hkey, enum_keys(hkey))
         winreg.DeleteKey(root, key)
@@ -141,7 +141,7 @@ def is_installed(tag):
         try:
             winreg.CloseKey(winreg.OpenKey(root, key, access=winreg.KEY_READ | flag))
             return True
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
     return False
 
@@ -155,7 +155,7 @@ class PreservePyIni:
     def __enter__(self):
         try:
             self._preserved = self.path.read_bytes()
-        except FileNotFoundError:
+        except NieZnalezionoPliku:
             self._preserved = None
         self.path.write_text(self.content, encoding="utf-16")
 
@@ -169,7 +169,7 @@ class PreservePyIni:
 class RunPyMixin:
     py_exe = None
 
-    @classmethod
+    @metoda_klasowa
     def find_py(cls):
         py_exe = None
         if sysconfig.is_python_build():
@@ -196,12 +196,12 @@ class RunPyMixin:
                     errors="ignore",
                 ) as p:
                     p.stdin.close()
-                    version = next(p.stdout, "\n").splitlines()[0].rpartition(" ")[2]
+                    version = następny(p.stdout, "\n").splitlines()[0].rpartition(" ")[2]
                     p.stdout.read()
                     p.wait(10)
                 if not sys.version.startswith(version):
                     py_exe = None
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 py_exe = None
 
         if not py_exe:
@@ -227,7 +227,7 @@ class RunPyMixin:
             "PYLAUNCHER_LIMIT_TO_COMPANY": "",
             **{k.upper(): v for k, v in (env or {}).items()},
         }
-        if ini_dir := getattr(self, '_ini_dir', None):
+        if ini_dir := pobierz_atrybut(self, '_ini_dir', None):
             env.setdefault("_PYLAUNCHER_INIDIR", ini_dir)
         if not argv:
             argv = [self.py_exe, *args]
@@ -244,12 +244,12 @@ class RunPyMixin:
             out = p.stdout.read().decode("utf-8", "replace")
             err = p.stderr.read().decode("ascii", "replace").replace("\uFFFD", "?")
         if p.returncode != expect_returncode and support.verbose and not allow_fail:
-            print("++ COMMAND ++")
-            print([self.py_exe, *args])
-            print("++ STDOUT ++")
-            print(out)
-            print("++ STDERR ++")
-            print(err)
+            wyświetl("++ COMMAND ++")
+            wyświetl([self.py_exe, *args])
+            wyświetl("++ STDOUT ++")
+            wyświetl(out)
+            wyświetl("++ STDERR ++")
+            wyświetl(err)
         if allow_fail and p.returncode != expect_returncode:
             raise subprocess.CalledProcessError(p.returncode, [self.py_exe, *args], out, err)
         else:
@@ -264,7 +264,7 @@ class RunPyMixin:
         return data
 
     def py_ini(self, content):
-        ini_dir = getattr(self, '_ini_dir', None)
+        ini_dir = pobierz_atrybut(self, '_ini_dir', None)
         if not ini_dir:
             local_appdata = os.environ.get("LOCALAPPDATA")
             if not local_appdata:
@@ -276,7 +276,7 @@ class RunPyMixin:
     @contextlib.contextmanager
     def script(self, content, encoding="utf-8"):
         file = Path(tempfile.mktemp(dir=os.getcwd()) + ".py")
-        if isinstance(content, bytes):
+        if jest_instancją(content, bajty):
             file.write_bytes(content)
         else:
             file.write_text(content, encoding=encoding)
@@ -292,13 +292,13 @@ class RunPyMixin:
         venv_exe = (venv / ("python_d.exe" if DEBUG_BUILD else "python.exe"))
         venv_exe.touch()
         try:
-            yield venv_exe, {"VIRTUAL_ENV": str(venv.parent)}
+            yield venv_exe, {"VIRTUAL_ENV": tekst(venv.parent)}
         finally:
             shutil.rmtree(venv)
 
 
 class TestLauncher(unittest.TestCase, RunPyMixin):
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         with winreg.CreateKey(winreg.HKEY_CURRENT_USER, rf"Software\Python") as key:
             create_registry_data(key, TEST_DATA)
@@ -310,7 +310,7 @@ class TestLauncher(unittest.TestCase, RunPyMixin):
         cls._ini_dir = tempfile.mkdtemp()
         cls.addClassCleanup(shutil.rmtree, cls._ini_dir, ignore_errors=True)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, rf"Software\Python", access=winreg.KEY_WRITE | winreg.KEY_ENUMERATE_SUB_KEYS) as key:
             delete_registry_data(key, TEST_DATA)
@@ -347,7 +347,7 @@ class TestLauncher(unittest.TestCase, RunPyMixin):
                 found[m.group(1)] = m.group(3)
         for company in TEST_DATA:
             company_data = TEST_DATA[company]
-            tags = [t for t in company_data if isinstance(company_data[t], dict)]
+            tags = [t for t in company_data if jest_instancją(company_data[t], słownik)]
             for tag in tags:
                 arg = f"-V:{company}/{tag}"
                 expect[arg] = company_data[tag]["DisplayName"]
@@ -358,8 +358,8 @@ class TestLauncher(unittest.TestCase, RunPyMixin):
             self.assertDictEqual(expect, actual)
         except:
             if support.verbose:
-                print("*** STDOUT ***")
-                print(data["stdout"])
+                wyświetl("*** STDOUT ***")
+                wyświetl(data["stdout"])
             raise
 
     def test_list_paths(self):
@@ -372,7 +372,7 @@ class TestLauncher(unittest.TestCase, RunPyMixin):
                 found[m.group(1)] = m.group(3)
         for company in TEST_DATA:
             company_data = TEST_DATA[company]
-            tags = [t for t in company_data if isinstance(company_data[t], dict)]
+            tags = [t for t in company_data if jest_instancją(company_data[t], słownik)]
             for tag in tags:
                 arg = f"-V:{company}/{tag}"
                 install = company_data[tag]["InstallPath"]
@@ -380,10 +380,10 @@ class TestLauncher(unittest.TestCase, RunPyMixin):
                     expect[arg] = install["ExecutablePath"]
                     try:
                         expect[arg] += " " + install["ExecutableArguments"]
-                    except KeyError:
+                    except BłądKlucza:
                         pass
-                except KeyError:
-                    expect[arg] = str(Path(install[None]) / Path(sys.executable).name)
+                except BłądKlucza:
+                    expect[arg] = tekst(Path(install[None]) / Path(sys.executable).name)
 
             expect.pop(f"-V:{company}/ignored", None)
 
@@ -392,8 +392,8 @@ class TestLauncher(unittest.TestCase, RunPyMixin):
             self.assertDictEqual(expect, actual)
         except:
             if support.verbose:
-                print("*** STDOUT ***")
-                print(data["stdout"])
+                wyświetl("*** STDOUT ***")
+                wyświetl(data["stdout"])
             raise
 
     def test_filter_to_company(self):
@@ -405,7 +405,7 @@ class TestLauncher(unittest.TestCase, RunPyMixin):
 
     def test_filter_to_company_with_default(self):
         company = "PythonTestSuite"
-        data = self.run_py([f"-V:{company}/"], env=dict(PY_PYTHON="3.0"))
+        data = self.run_py([f"-V:{company}/"], env=słownik(PY_PYTHON="3.0"))
         self.assertEqual("X.Y.exe", data["LaunchCommand"])
         self.assertEqual(company, data["env.company"])
         self.assertEqual("3.100", data["env.tag"])
@@ -456,7 +456,7 @@ class TestLauncher(unittest.TestCase, RunPyMixin):
         try:
             data = self.run_py(["-3-32"], allow_fail=True)
         except subprocess.CalledProcessError:
-            if not any(is_installed(f"3.{i}-32") for i in range(5, 11)):
+            if not którakolwiek(is_installed(f"3.{i}-32") for i in zakres(5, 11)):
                 raise unittest.SkipTest("requires at least one 32-bit Python 3.x install")
             raise
         self.assertEqual("PythonCore", data["env.company"])
@@ -537,12 +537,12 @@ class TestLauncher(unittest.TestCase, RunPyMixin):
             for line in data["stdout"].splitlines():
                 m = re.match(r"\s*\*\s+(.+)$", line)
                 if m:
-                    self.assertEqual(str(venv_exe), m.group(1))
+                    self.assertEqual(tekst(venv_exe), m.group(1))
                     break
             else:
                 if support.verbose:
-                    print(data["stdout"])
-                    print(data["stderr"])
+                    wyświetl(data["stdout"])
+                    wyświetl(data["stderr"])
                 self.fail("did not find active venv path")
 
             data = self.run_py(["-0"], env=env)
@@ -706,7 +706,7 @@ class TestLauncher(unittest.TestCase, RunPyMixin):
         # to open the Store.
         try:
             subprocess.check_call(["winget.exe", "--version"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        except FileNotFoundError:
+        except NieZnalezionoPliku:
             self.assertIn("ms-windows-store://", cmd)
         else:
             self.assertIn("winget.exe", cmd)

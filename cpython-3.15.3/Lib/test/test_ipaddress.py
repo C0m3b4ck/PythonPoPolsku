@@ -35,9 +35,9 @@ class BaseTestCase(unittest.TestCase):
     # test, the original test suite will likely be reduced over time as
     # redundant tests are identified.
 
-    @property
+    @właściwość
     def factory(self):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @contextlib.contextmanager
     def assertCleanError(self, exc_type, details, *args):
@@ -77,18 +77,18 @@ class CommonTestMixin:
             self.factory("")
 
     def test_floats_rejected(self):
-        with self.assertAddressError(re.escape(repr("1.0"))):
+        with self.assertAddressError(re.escape(reprezentacja("1.0"))):
             self.factory(1.0)
 
     def test_not_an_index_issue15559(self):
         # Implementing __index__ makes for a very nasty interaction with the
         # bytes constructor. Thus, we disallow implicit use as an integer
-        self.assertRaises(TypeError, operator.index, self.factory(1))
-        self.assertRaises(TypeError, hex, self.factory(1))
-        self.assertRaises(TypeError, bytes, self.factory(1))
+        self.assertRaises(BłądTypu, operator.index, self.factory(1))
+        self.assertRaises(BłądTypu, szesnastkowo, self.factory(1))
+        self.assertRaises(BłądTypu, bajty, self.factory(1))
 
     def pickle_test(self, addr):
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(proto=proto):
                 x = self.factory(addr)
                 y = pickle.loads(pickle.dumps(x, proto))
@@ -120,8 +120,8 @@ class CommonTestMixin_v4(CommonTestMixin):
         self.assertInstancesEqual(3232235521, "192.168.0.1")
 
     def test_packed(self):
-        self.assertInstancesEqual(bytes.fromhex("00000000"), "0.0.0.0")
-        self.assertInstancesEqual(bytes.fromhex("c0a80001"), "192.168.0.1")
+        self.assertInstancesEqual(bajty.fromhex("00000000"), "0.0.0.0")
+        self.assertInstancesEqual(bajty.fromhex("c0a80001"), "192.168.0.1")
 
     def test_negative_ints_rejected(self):
         msg = "-1 (< 0) is not permitted as an IPv4 address"
@@ -155,11 +155,11 @@ class CommonTestMixin_v6(CommonTestMixin):
         self.assertInstancesEqual(3232235521, "::c0a8:1")
 
     def test_packed(self):
-        addr = b'\0'*12 + bytes.fromhex("00000000")
+        addr = b'\0'*12 + bajty.fromhex("00000000")
         self.assertInstancesEqual(addr, "::")
-        addr = b'\0'*12 + bytes.fromhex("c0a80001")
+        addr = b'\0'*12 + bajty.fromhex("c0a80001")
         self.assertInstancesEqual(addr, "::c0a8:1")
-        addr = bytes.fromhex("c0a80001") + b'\0'*12
+        addr = bajty.fromhex("c0a80001") + b'\0'*12
         self.assertInstancesEqual(addr, "c0a8:1::")
 
     def test_negative_ints_rejected(self):
@@ -219,7 +219,7 @@ class AddressTestCase_v4(BaseTestCase, CommonTestMixin_v4):
             ("" ,"1.2.3.42"),
         ]
         for (fmt, txt) in v4_pairs:
-            self.assertEqual(txt, format(v4, fmt))
+            self.assertEqual(txt, formatuj(v4, fmt))
 
     def test_network_passed_as_address(self):
         addr = "127.0.0.1/24"
@@ -355,7 +355,7 @@ class AddressTestCase_v6(BaseTestCase, CommonTestMixin_v6):
         ]
 
         for (fmt, txt) in v6_pairs:
-            self.assertEqual(txt, format(v6, fmt))
+            self.assertEqual(txt, formatuj(v6, fmt))
 
     def test_network_passed_as_address(self):
         def assertBadSplit(addr):
@@ -583,9 +583,9 @@ class NetmaskTestMixin_v4(CommonTestMixin_v4):
     def test_no_mask(self):
         for address in ('1.2.3.4', 0x01020304, b'\x01\x02\x03\x04'):
             net = self.factory(address)
-            self.assertEqual(str(net), '1.2.3.4/32')
-            self.assertEqual(str(net.netmask), '255.255.255.255')
-            self.assertEqual(str(net.hostmask), '0.0.0.0')
+            self.assertEqual(tekst(net), '1.2.3.4/32')
+            self.assertEqual(tekst(net.netmask), '255.255.255.255')
+            self.assertEqual(tekst(net.hostmask), '0.0.0.0')
             # IPv4Network has prefixlen, but IPv4Interface doesn't.
             # Should we add it to IPv4Interface too? (bpo-36392)
 
@@ -608,28 +608,28 @@ class NetmaskTestMixin_v4(CommonTestMixin_v4):
         assertBadAddress("1.2.3.256", re.escape("256 (> 255)"))
 
     def test_valid_netmask(self):
-        self.assertEqual(str(self.factory(('192.0.2.0', 24))), '192.0.2.0/24')
-        self.assertEqual(str(self.factory(('192.0.2.0', '24'))), '192.0.2.0/24')
-        self.assertEqual(str(self.factory(('192.0.2.0', '255.255.255.0'))),
+        self.assertEqual(tekst(self.factory(('192.0.2.0', 24))), '192.0.2.0/24')
+        self.assertEqual(tekst(self.factory(('192.0.2.0', '24'))), '192.0.2.0/24')
+        self.assertEqual(tekst(self.factory(('192.0.2.0', '255.255.255.0'))),
                          '192.0.2.0/24')
-        self.assertEqual(str(self.factory('192.0.2.0/255.255.255.0')),
+        self.assertEqual(tekst(self.factory('192.0.2.0/255.255.255.0')),
                          '192.0.2.0/24')
-        for i in range(0, 33):
+        for i in zakres(0, 33):
             # Generate and re-parse the CIDR format (trivial).
             net_str = '0.0.0.0/%d' % i
             net = self.factory(net_str)
-            self.assertEqual(str(net), net_str)
+            self.assertEqual(tekst(net), net_str)
             # Generate and re-parse the expanded netmask.
             self.assertEqual(
-                str(self.factory('0.0.0.0/%s' % net.netmask)), net_str)
+                tekst(self.factory('0.0.0.0/%s' % net.netmask)), net_str)
             # Zero prefix is treated as decimal.
-            self.assertEqual(str(self.factory('0.0.0.0/0%d' % i)), net_str)
+            self.assertEqual(tekst(self.factory('0.0.0.0/0%d' % i)), net_str)
             # Generate and re-parse the expanded hostmask.  The ambiguous
             # cases (/0 and /32) are treated as netmasks.
             if i in (32, 0):
                 net_str = '0.0.0.0/%d' % (32 - i)
             self.assertEqual(
-                str(self.factory('0.0.0.0/%s' % net.hostmask)), net_str)
+                tekst(self.factory('0.0.0.0/%s' % net.hostmask)), net_str)
 
     def test_netmask_errors(self):
         def assertBadNetmask(addr, netmask):
@@ -710,16 +710,16 @@ class NetworkTestCase_v4(BaseTestCase, NetmaskTestMixin_v4):
                 self.factory('10.0.0.0/30')))
 
     def test_subnet_of_mixed_types(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ipaddress.IPv4Network('10.0.0.0/30').supernet_of(
                 ipaddress.IPv6Network('::1/128'))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ipaddress.IPv6Network('::1/128').supernet_of(
                 ipaddress.IPv4Network('10.0.0.0/30'))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ipaddress.IPv4Network('10.0.0.0/30').subnet_of(
                 ipaddress.IPv6Network('::1/128'))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ipaddress.IPv6Network('::1/128').subnet_of(
                 ipaddress.IPv4Network('10.0.0.0/30'))
 
@@ -730,16 +730,16 @@ class NetmaskTestMixin_v6(CommonTestMixin_v6):
     def test_no_mask(self):
         for address in ('::1', 1, b'\x00'*15 + b'\x01'):
             net = self.factory(address)
-            self.assertEqual(str(net), '::1/128')
-            self.assertEqual(str(net.netmask), 'ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff')
-            self.assertEqual(str(net.hostmask), '::')
+            self.assertEqual(tekst(net), '::1/128')
+            self.assertEqual(tekst(net.netmask), 'ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff')
+            self.assertEqual(tekst(net.hostmask), '::')
             # IPv6Network has prefixlen, but IPv6Interface doesn't.
             # Should we add it to IPv4Interface too? (bpo-36392)
 
         scoped_net = self.factory('::1%scope')
-        self.assertEqual(str(scoped_net), '::1%scope/128')
-        self.assertEqual(str(scoped_net.netmask), 'ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff')
-        self.assertEqual(str(scoped_net.hostmask), '::')
+        self.assertEqual(tekst(scoped_net), '::1%scope/128')
+        self.assertEqual(tekst(scoped_net.netmask), 'ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff')
+        self.assertEqual(tekst(scoped_net.hostmask), '::')
 
     def test_split_netmask(self):
         addr = "cafe:cafe::/128/190"
@@ -772,25 +772,25 @@ class NetmaskTestMixin_v6(CommonTestMixin_v6):
     def test_valid_netmask(self):
         # We only support CIDR for IPv6, because expanded netmasks are not
         # standard notation.
-        self.assertEqual(str(self.factory(('2001:db8::', 32))),
+        self.assertEqual(tekst(self.factory(('2001:db8::', 32))),
                          '2001:db8::/32')
-        self.assertEqual(str(self.factory(('2001:db8::', '32'))),
+        self.assertEqual(tekst(self.factory(('2001:db8::', '32'))),
                          '2001:db8::/32')
-        self.assertEqual(str(self.factory('2001:db8::/32')), '2001:db8::/32')
-        for i in range(0, 129):
+        self.assertEqual(tekst(self.factory('2001:db8::/32')), '2001:db8::/32')
+        for i in zakres(0, 129):
             # Generate and re-parse the CIDR format (trivial).
             net_str = '::/%d' % i
-            self.assertEqual(str(self.factory(net_str)), net_str)
+            self.assertEqual(tekst(self.factory(net_str)), net_str)
             # Zero prefix is treated as decimal.
-            self.assertEqual(str(self.factory('::/0%d' % i)), net_str)
+            self.assertEqual(tekst(self.factory('::/0%d' % i)), net_str)
 
-        self.assertEqual(str(self.factory('2001:db8::%scope/32')), '2001:db8::%scope/32')
-        for i in range(0, 129):
+        self.assertEqual(tekst(self.factory('2001:db8::%scope/32')), '2001:db8::%scope/32')
+        for i in zakres(0, 129):
             # Generate and re-parse the CIDR format (trivial).
             net_str = '::/%d' % i
-            self.assertEqual(str(self.factory(net_str)), net_str)
+            self.assertEqual(tekst(self.factory(net_str)), net_str)
             # Zero prefix is treated as decimal.
-            self.assertEqual(str(self.factory('::/0%d' % i)), net_str)
+            self.assertEqual(tekst(self.factory('::/0%d' % i)), net_str)
 
     def test_netmask_errors(self):
         def assertBadNetmask(addr, netmask):
@@ -886,7 +886,7 @@ class FactoryFunctionErrors(BaseTestCase):
         """Ensure a clean ValueError with the expected message"""
         addr = "camelot"
         msg = '%r does not appear to be an IPv4 or IPv6 %s'
-        with self.assertCleanError(ValueError, msg, addr, kind):
+        with self.assertCleanError(BłądWartości, msg, addr, kind):
             factory(addr)
 
     def test_ip_address(self):
@@ -933,12 +933,12 @@ class ComparisonTests(unittest.TestCase):
 
     def test_foreign_type_equality(self):
         # __eq__ should never raise TypeError directly
-        other = object()
+        other = obiekt()
         for obj in self.objects_with_scoped:
             self.assertNotEqual(obj, other)
             self.assertFalse(obj == other)
-            self.assertEqual(obj.__eq__(other), NotImplemented)
-            self.assertEqual(obj.__ne__(other), NotImplemented)
+            self.assertEqual(obj.__eq__(other), Niezaimplementowane)
+            self.assertEqual(obj.__ne__(other), Niezaimplementowane)
 
     def test_mixed_type_equality(self):
         # Ensure none of the internal objects accidentally
@@ -950,7 +950,7 @@ class ComparisonTests(unittest.TestCase):
                 self.assertNotEqual(lhs, rhs)
 
     def test_scoped_ipv6_equality(self):
-        for lhs, rhs in zip(self.v6_objects, self.v6_scoped_objects):
+        for lhs, rhs in spakuj(self.v6_objects, self.v6_scoped_objects):
             self.assertNotEqual(lhs, rhs)
 
     def test_v4_with_v6_scoped_equality(self):
@@ -1004,23 +1004,23 @@ class ComparisonTests(unittest.TestCase):
     def test_mixed_type_ordering(self):
         for lhs in self.objects_with_scoped:
             for rhs in self.objects_with_scoped:
-                if isinstance(lhs, type(rhs)) or isinstance(rhs, type(lhs)):
+                if jest_instancją(lhs, rodzaj(rhs)) or jest_instancją(rhs, rodzaj(lhs)):
                     continue
-                self.assertRaises(TypeError, lambda: lhs < rhs)
-                self.assertRaises(TypeError, lambda: lhs > rhs)
-                self.assertRaises(TypeError, lambda: lhs <= rhs)
-                self.assertRaises(TypeError, lambda: lhs >= rhs)
+                self.assertRaises(BłądTypu, lambda: lhs < rhs)
+                self.assertRaises(BłądTypu, lambda: lhs > rhs)
+                self.assertRaises(BłądTypu, lambda: lhs <= rhs)
+                self.assertRaises(BłądTypu, lambda: lhs >= rhs)
 
     def test_foreign_type_ordering(self):
-        other = object()
+        other = obiekt()
         for obj in self.objects_with_scoped:
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 obj < other
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 obj > other
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 obj <= other
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 obj >= other
             self.assertTrue(obj < LARGEST)
             self.assertFalse(obj > LARGEST)
@@ -1037,18 +1037,18 @@ class ComparisonTests(unittest.TestCase):
         v6_ordered = [self.v6addr, self.v6net, self.v6intf]
         v6_scoped_ordered = [self.v6addr_scoped, self.v6net_scoped, self.v6intf_scoped]
         self.assertEqual(v4_ordered,
-                         sorted(self.v4_objects,
+                         posortuj(self.v4_objects,
                                 key=ipaddress.get_mixed_type_key))
         self.assertEqual(v6_ordered,
-                         sorted(self.v6_objects,
+                         posortuj(self.v6_objects,
                                 key=ipaddress.get_mixed_type_key))
         self.assertEqual(v6_scoped_ordered,
-                         sorted(self.v6_scoped_objects,
+                         posortuj(self.v6_scoped_objects,
                                 key=ipaddress.get_mixed_type_key))
         self.assertEqual(v4_ordered + v6_scoped_ordered,
-                         sorted(self.v4_objects + self.v6_scoped_objects,
+                         posortuj(self.v4_objects + self.v6_scoped_objects,
                                 key=ipaddress.get_mixed_type_key))
-        self.assertEqual(NotImplemented, ipaddress.get_mixed_type_key(object))
+        self.assertEqual(Niezaimplementowane, ipaddress.get_mixed_type_key(obiekt))
 
     def test_incompatible_versions(self):
         # These should always raise TypeError
@@ -1059,25 +1059,25 @@ class ComparisonTests(unittest.TestCase):
         v6addr_scoped = ipaddress.ip_address('::1%scope')
         v6net_scoped = ipaddress.ip_network('::1%scope')
 
-        self.assertRaises(TypeError, v4addr.__lt__, v6addr)
-        self.assertRaises(TypeError, v4addr.__gt__, v6addr)
-        self.assertRaises(TypeError, v4net.__lt__, v6net)
-        self.assertRaises(TypeError, v4net.__gt__, v6net)
+        self.assertRaises(BłądTypu, v4addr.__lt__, v6addr)
+        self.assertRaises(BłądTypu, v4addr.__gt__, v6addr)
+        self.assertRaises(BłądTypu, v4net.__lt__, v6net)
+        self.assertRaises(BłądTypu, v4net.__gt__, v6net)
 
-        self.assertRaises(TypeError, v6addr.__lt__, v4addr)
-        self.assertRaises(TypeError, v6addr.__gt__, v4addr)
-        self.assertRaises(TypeError, v6net.__lt__, v4net)
-        self.assertRaises(TypeError, v6net.__gt__, v4net)
+        self.assertRaises(BłądTypu, v6addr.__lt__, v4addr)
+        self.assertRaises(BłądTypu, v6addr.__gt__, v4addr)
+        self.assertRaises(BłądTypu, v6net.__lt__, v4net)
+        self.assertRaises(BłądTypu, v6net.__gt__, v4net)
 
-        self.assertRaises(TypeError, v4addr.__lt__, v6addr_scoped)
-        self.assertRaises(TypeError, v4addr.__gt__, v6addr_scoped)
-        self.assertRaises(TypeError, v4net.__lt__, v6net_scoped)
-        self.assertRaises(TypeError, v4net.__gt__, v6net_scoped)
+        self.assertRaises(BłądTypu, v4addr.__lt__, v6addr_scoped)
+        self.assertRaises(BłądTypu, v4addr.__gt__, v6addr_scoped)
+        self.assertRaises(BłądTypu, v4net.__lt__, v6net_scoped)
+        self.assertRaises(BłądTypu, v4net.__gt__, v6net_scoped)
 
-        self.assertRaises(TypeError, v6addr_scoped.__lt__, v4addr)
-        self.assertRaises(TypeError, v6addr_scoped.__gt__, v4addr)
-        self.assertRaises(TypeError, v6net_scoped.__lt__, v4net)
-        self.assertRaises(TypeError, v6net_scoped.__gt__, v4net)
+        self.assertRaises(BłądTypu, v6addr_scoped.__lt__, v4addr)
+        self.assertRaises(BłądTypu, v6addr_scoped.__gt__, v4addr)
+        self.assertRaises(BłądTypu, v6net_scoped.__lt__, v4net)
+        self.assertRaises(BłądTypu, v6net_scoped.__gt__, v4net)
 
 
 class IpaddrUnitTest(unittest.TestCase):
@@ -1101,11 +1101,11 @@ class IpaddrUnitTest(unittest.TestCase):
 
     def testRepr(self):
         self.assertEqual("IPv4Interface('1.2.3.4/32')",
-                         repr(ipaddress.IPv4Interface('1.2.3.4')))
+                         reprezentacja(ipaddress.IPv4Interface('1.2.3.4')))
         self.assertEqual("IPv6Interface('::1/128')",
-                         repr(ipaddress.IPv6Interface('::1')))
+                         reprezentacja(ipaddress.IPv6Interface('::1')))
         self.assertEqual("IPv6Interface('::1%scope/128')",
-                         repr(ipaddress.IPv6Interface('::1%scope')))
+                         reprezentacja(ipaddress.IPv6Interface('::1%scope')))
 
     # issue #16531: constructing IPv4Network from an (address, mask) tuple
     def testIPv4Tuple(self):
@@ -1122,17 +1122,17 @@ class IpaddrUnitTest(unittest.TestCase):
         self.assertEqual(ipaddress.IPv4Network((3221225985,
                                                 '255.255.255.255')), net)
         # strict=True and host bits set
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ipaddress.IPv4Network(('192.0.2.1', 24))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ipaddress.IPv4Network((ip, 24))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ipaddress.IPv4Network((3221225985, 24))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ipaddress.IPv4Network(('192.0.2.1', '255.255.255.0'))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ipaddress.IPv4Network((ip, '255.255.255.0'))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ipaddress.IPv4Network((3221225985, '255.255.255.0'))
         # strict=False and host bits set
         net = ipaddress.IPv4Network('192.0.2.0/24')
@@ -1171,11 +1171,11 @@ class IpaddrUnitTest(unittest.TestCase):
                          ipaddress.IPv4Interface('192.0.2.1/24'))
 
         # Invalid netmask
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ipaddress.IPv4Network(('192.0.2.1', '255.255.255.255.0'))
 
         # Invalid netmask using factory
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ipaddress.ip_network(('192.0.2.1', '255.255.255.255.0'))
 
     # issue #16531: constructing IPv6Network from an (address, mask) tuple
@@ -1204,12 +1204,12 @@ class IpaddrUnitTest(unittest.TestCase):
 
         # strict=True and host bits set
         ip = ipaddress.IPv6Address('2001:db8::1')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ipaddress.IPv6Network(('2001:db8::1', 96))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ipaddress.IPv6Network((
                 42540766411282592856903984951653826561, 96))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ipaddress.IPv6Network((ip, 96))
         # strict=False and host bits set
         net = ipaddress.IPv6Network('2001:db8::/96')
@@ -1231,18 +1231,18 @@ class IpaddrUnitTest(unittest.TestCase):
                          ipaddress.IPv6Interface('2001:db8::1/96'))
 
         ip_scoped = ipaddress.IPv6Address('2001:db8::1%scope')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ipaddress.IPv6Network(('2001:db8::1%scope', 96))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ipaddress.IPv6Network((ip_scoped, 96))
         # strict=False and host bits set
 
         # Invalid netmask
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ipaddress.IPv6Network(('2001:db8::1', '255.255.255.0'))
 
         # Invalid netmask using factory
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ipaddress.ip_network(('2001:db8::1', '255.255.255.0'))
 
     # issue57
@@ -1261,41 +1261,41 @@ class IpaddrUnitTest(unittest.TestCase):
                             ipaddress.IPv6Address('::1%scope'))
 
     def testInvalidIntToBytes(self):
-        self.assertRaises(ValueError, ipaddress.v4_int_to_packed, -1)
-        self.assertRaises(ValueError, ipaddress.v4_int_to_packed,
+        self.assertRaises(BłądWartości, ipaddress.v4_int_to_packed, -1)
+        self.assertRaises(BłądWartości, ipaddress.v4_int_to_packed,
                           2 ** ipaddress.IPV4LENGTH)
-        self.assertRaises(ValueError, ipaddress.v6_int_to_packed, -1)
-        self.assertRaises(ValueError, ipaddress.v6_int_to_packed,
+        self.assertRaises(BłądWartości, ipaddress.v6_int_to_packed, -1)
+        self.assertRaises(BłądWartości, ipaddress.v6_int_to_packed,
                           2 ** ipaddress.IPV6LENGTH)
 
     def testInternals(self):
         ip1 = ipaddress.IPv4Address('10.10.10.10')
         ip2 = ipaddress.IPv4Address('10.10.10.11')
         ip3 = ipaddress.IPv4Address('10.10.10.12')
-        self.assertEqual(list(ipaddress._find_address_range([ip1])),
+        self.assertEqual(lista(ipaddress._find_address_range([ip1])),
                          [(ip1, ip1)])
-        self.assertEqual(list(ipaddress._find_address_range([ip1, ip3])),
+        self.assertEqual(lista(ipaddress._find_address_range([ip1, ip3])),
                          [(ip1, ip1), (ip3, ip3)])
-        self.assertEqual(list(ipaddress._find_address_range([ip1, ip2, ip3])),
+        self.assertEqual(lista(ipaddress._find_address_range([ip1, ip2, ip3])),
                          [(ip1, ip3)])
         self.assertEqual(128, ipaddress._count_righthand_zero_bits(0, 128))
-        self.assertEqual("IPv4Network('1.2.3.0/24')", repr(self.ipv4_network))
+        self.assertEqual("IPv4Network('1.2.3.0/24')", reprezentacja(self.ipv4_network))
 
     def testGetNetwork(self):
-        self.assertEqual(int(self.ipv4_network.network_address), 16909056)
-        self.assertEqual(str(self.ipv4_network.network_address), '1.2.3.0')
+        self.assertEqual(liczba_całkowita(self.ipv4_network.network_address), 16909056)
+        self.assertEqual(tekst(self.ipv4_network.network_address), '1.2.3.0')
 
-        self.assertEqual(int(self.ipv6_network.network_address),
+        self.assertEqual(liczba_całkowita(self.ipv6_network.network_address),
                          42540616829182469433403647294022090752)
-        self.assertEqual(str(self.ipv6_network.network_address),
+        self.assertEqual(tekst(self.ipv6_network.network_address),
                          '2001:658:22a:cafe::')
-        self.assertEqual(str(self.ipv6_network.hostmask),
+        self.assertEqual(tekst(self.ipv6_network.hostmask),
                          '::ffff:ffff:ffff:ffff')
-        self.assertEqual(int(self.ipv6_scoped_network.network_address),
+        self.assertEqual(liczba_całkowita(self.ipv6_scoped_network.network_address),
                          42540616829182469433403647294022090752)
-        self.assertEqual(str(self.ipv6_scoped_network.network_address),
+        self.assertEqual(tekst(self.ipv6_scoped_network.network_address),
                          '2001:658:22a:cafe::%scope')
-        self.assertEqual(str(self.ipv6_scoped_network.hostmask),
+        self.assertEqual(tekst(self.ipv6_scoped_network.hostmask),
                          '::ffff:ffff:ffff:ffff')
 
     def testIpFromInt(self):
@@ -1305,9 +1305,9 @@ class IpaddrUnitTest(unittest.TestCase):
         ipv4 = ipaddress.ip_network('1.2.3.4')
         ipv6 = ipaddress.ip_network('2001:658:22a:cafe:200:0:0:1')
         ipv6_scoped = ipaddress.ip_network('2001:658:22a:cafe:200:0:0:1%scope')
-        self.assertEqual(ipv4, ipaddress.ip_network(int(ipv4.network_address)))
-        self.assertEqual(ipv6, ipaddress.ip_network(int(ipv6.network_address)))
-        self.assertNotEqual(ipv6_scoped, ipaddress.ip_network(int(ipv6_scoped.network_address)))
+        self.assertEqual(ipv4, ipaddress.ip_network(liczba_całkowita(ipv4.network_address)))
+        self.assertEqual(ipv6, ipaddress.ip_network(liczba_całkowita(ipv6.network_address)))
+        self.assertNotEqual(ipv6_scoped, ipaddress.ip_network(liczba_całkowita(ipv6_scoped.network_address)))
 
         v6_int = 42540616829182469433547762482097946625
         self.assertEqual(self.ipv6_interface._ip,
@@ -1339,16 +1339,16 @@ class IpaddrUnitTest(unittest.TestCase):
                          address(b'\x00' * 16))
 
     def testGetIp(self):
-        self.assertEqual(int(self.ipv4_interface.ip), 16909060)
-        self.assertEqual(str(self.ipv4_interface.ip), '1.2.3.4')
+        self.assertEqual(liczba_całkowita(self.ipv4_interface.ip), 16909060)
+        self.assertEqual(tekst(self.ipv4_interface.ip), '1.2.3.4')
 
-        self.assertEqual(int(self.ipv6_interface.ip),
+        self.assertEqual(liczba_całkowita(self.ipv6_interface.ip),
                          42540616829182469433547762482097946625)
-        self.assertEqual(str(self.ipv6_interface.ip),
+        self.assertEqual(tekst(self.ipv6_interface.ip),
                          '2001:658:22a:cafe:200::1')
-        self.assertEqual(int(self.ipv6_scoped_interface.ip),
+        self.assertEqual(liczba_całkowita(self.ipv6_scoped_interface.ip),
                          42540616829182469433547762482097946625)
-        self.assertEqual(str(self.ipv6_scoped_interface.ip),
+        self.assertEqual(tekst(self.ipv6_scoped_interface.ip),
                          '2001:658:22a:cafe:200::1')
 
     def testIPv6IPv4MappedStringRepresentation(self):
@@ -1358,45 +1358,45 @@ class IpaddrUnitTest(unittest.TestCase):
         ipv6_ipv4_str = short_prefix + ipv4
         ipv6_ipv4_addr = ipaddress.IPv6Address(ipv6_ipv4_str)
         ipv6_ipv4_iface = ipaddress.IPv6Interface(ipv6_ipv4_str)
-        self.assertEqual(str(ipv6_ipv4_addr), ipv6_ipv4_str)
+        self.assertEqual(tekst(ipv6_ipv4_addr), ipv6_ipv4_str)
         self.assertEqual(ipv6_ipv4_addr.exploded, long_prefix + ipv4)
-        self.assertEqual(str(ipv6_ipv4_iface.ip), ipv6_ipv4_str)
+        self.assertEqual(tekst(ipv6_ipv4_iface.ip), ipv6_ipv4_str)
 
     def testGetScopeId(self):
         self.assertEqual(self.ipv6_address.scope_id,
                          None)
-        self.assertEqual(str(self.ipv6_scoped_address.scope_id),
+        self.assertEqual(tekst(self.ipv6_scoped_address.scope_id),
                          'scope')
         self.assertEqual(self.ipv6_interface.scope_id,
                          None)
-        self.assertEqual(str(self.ipv6_scoped_interface.scope_id),
+        self.assertEqual(tekst(self.ipv6_scoped_interface.scope_id),
                          'scope')
         self.assertEqual(self.ipv6_network.network_address.scope_id,
                          None)
-        self.assertEqual(str(self.ipv6_scoped_network.network_address.scope_id),
+        self.assertEqual(tekst(self.ipv6_scoped_network.network_address.scope_id),
                          'scope')
 
     def testGetNetmask(self):
-        self.assertEqual(int(self.ipv4_network.netmask), 4294967040)
-        self.assertEqual(str(self.ipv4_network.netmask), '255.255.255.0')
-        self.assertEqual(int(self.ipv6_network.netmask),
+        self.assertEqual(liczba_całkowita(self.ipv4_network.netmask), 4294967040)
+        self.assertEqual(tekst(self.ipv4_network.netmask), '255.255.255.0')
+        self.assertEqual(liczba_całkowita(self.ipv6_network.netmask),
                          340282366920938463444927863358058659840)
         self.assertEqual(self.ipv6_network.prefixlen, 64)
-        self.assertEqual(int(self.ipv6_scoped_network.netmask),
+        self.assertEqual(liczba_całkowita(self.ipv6_scoped_network.netmask),
                          340282366920938463444927863358058659840)
         self.assertEqual(self.ipv6_scoped_network.prefixlen, 64)
 
     def testZeroNetmask(self):
         ipv4_zero_netmask = ipaddress.IPv4Interface('1.2.3.4/0')
-        self.assertEqual(int(ipv4_zero_netmask.network.netmask), 0)
+        self.assertEqual(liczba_całkowita(ipv4_zero_netmask.network.netmask), 0)
         self.assertEqual(ipv4_zero_netmask._prefix_from_prefix_string('0'), 0)
 
         ipv6_zero_netmask = ipaddress.IPv6Interface('::1/0')
-        self.assertEqual(int(ipv6_zero_netmask.network.netmask), 0)
+        self.assertEqual(liczba_całkowita(ipv6_zero_netmask.network.netmask), 0)
         self.assertEqual(ipv6_zero_netmask._prefix_from_prefix_string('0'), 0)
 
         ipv6_scoped_zero_netmask = ipaddress.IPv6Interface('::1%scope/0')
-        self.assertEqual(int(ipv6_scoped_zero_netmask.network.netmask), 0)
+        self.assertEqual(liczba_całkowita(ipv6_scoped_zero_netmask.network.netmask), 0)
         self.assertEqual(ipv6_scoped_zero_netmask._prefix_from_prefix_string('0'), 0)
 
     def testIPv4Net(self):
@@ -1404,17 +1404,17 @@ class IpaddrUnitTest(unittest.TestCase):
         self.assertEqual(net.prefixlen, 24)
 
     def testGetBroadcast(self):
-        self.assertEqual(int(self.ipv4_network.broadcast_address), 16909311)
-        self.assertEqual(str(self.ipv4_network.broadcast_address), '1.2.3.255')
+        self.assertEqual(liczba_całkowita(self.ipv4_network.broadcast_address), 16909311)
+        self.assertEqual(tekst(self.ipv4_network.broadcast_address), '1.2.3.255')
 
-        self.assertEqual(int(self.ipv6_network.broadcast_address),
+        self.assertEqual(liczba_całkowita(self.ipv6_network.broadcast_address),
                          42540616829182469451850391367731642367)
-        self.assertEqual(str(self.ipv6_network.broadcast_address),
+        self.assertEqual(tekst(self.ipv6_network.broadcast_address),
                          '2001:658:22a:cafe:ffff:ffff:ffff:ffff')
 
-        self.assertEqual(int(self.ipv6_scoped_network.broadcast_address),
+        self.assertEqual(liczba_całkowita(self.ipv6_scoped_network.broadcast_address),
                          42540616829182469451850391367731642367)
-        self.assertEqual(str(self.ipv6_scoped_network.broadcast_address),
+        self.assertEqual(tekst(self.ipv6_scoped_network.broadcast_address),
                          '2001:658:22a:cafe:ffff:ffff:ffff:ffff')
 
     def testGetPrefixlen(self):
@@ -1424,50 +1424,50 @@ class IpaddrUnitTest(unittest.TestCase):
 
     def testGetSupernet(self):
         self.assertEqual(self.ipv4_network.supernet().prefixlen, 23)
-        self.assertEqual(str(self.ipv4_network.supernet().network_address),
+        self.assertEqual(tekst(self.ipv4_network.supernet().network_address),
                          '1.2.2.0')
         self.assertEqual(
             ipaddress.IPv4Interface('0.0.0.0/0').network.supernet(),
             ipaddress.IPv4Network('0.0.0.0/0'))
 
         self.assertEqual(self.ipv6_network.supernet().prefixlen, 63)
-        self.assertEqual(str(self.ipv6_network.supernet().network_address),
+        self.assertEqual(tekst(self.ipv6_network.supernet().network_address),
                          '2001:658:22a:cafe::')
         self.assertEqual(ipaddress.IPv6Interface('::0/0').network.supernet(),
                          ipaddress.IPv6Network('::0/0'))
         self.assertEqual(self.ipv6_scoped_network.supernet().prefixlen, 63)
-        self.assertEqual(str(self.ipv6_scoped_network.supernet().network_address),
+        self.assertEqual(tekst(self.ipv6_scoped_network.supernet().network_address),
                          '2001:658:22a:cafe::')
 
     def testGetSupernet3(self):
         self.assertEqual(self.ipv4_network.supernet(3).prefixlen, 21)
-        self.assertEqual(str(self.ipv4_network.supernet(3).network_address),
+        self.assertEqual(tekst(self.ipv4_network.supernet(3).network_address),
                          '1.2.0.0')
 
         self.assertEqual(self.ipv6_network.supernet(3).prefixlen, 61)
-        self.assertEqual(str(self.ipv6_network.supernet(3).network_address),
+        self.assertEqual(tekst(self.ipv6_network.supernet(3).network_address),
                          '2001:658:22a:caf8::')
         self.assertEqual(self.ipv6_scoped_network.supernet(3).prefixlen, 61)
-        self.assertEqual(str(self.ipv6_scoped_network.supernet(3).network_address),
+        self.assertEqual(tekst(self.ipv6_scoped_network.supernet(3).network_address),
                          '2001:658:22a:caf8::')
 
     def testGetSupernet4(self):
-        self.assertRaises(ValueError, self.ipv4_network.supernet,
+        self.assertRaises(BłądWartości, self.ipv4_network.supernet,
                           prefixlen_diff=2, new_prefix=1)
-        self.assertRaises(ValueError, self.ipv4_network.supernet,
+        self.assertRaises(BłądWartości, self.ipv4_network.supernet,
                           new_prefix=25)
         self.assertEqual(self.ipv4_network.supernet(prefixlen_diff=2),
                          self.ipv4_network.supernet(new_prefix=22))
 
-        self.assertRaises(ValueError, self.ipv6_network.supernet,
+        self.assertRaises(BłądWartości, self.ipv6_network.supernet,
                           prefixlen_diff=2, new_prefix=1)
-        self.assertRaises(ValueError, self.ipv6_network.supernet,
+        self.assertRaises(BłądWartości, self.ipv6_network.supernet,
                           new_prefix=65)
         self.assertEqual(self.ipv6_network.supernet(prefixlen_diff=2),
                          self.ipv6_network.supernet(new_prefix=62))
-        self.assertRaises(ValueError, self.ipv6_scoped_network.supernet,
+        self.assertRaises(BłądWartości, self.ipv6_scoped_network.supernet,
                           prefixlen_diff=2, new_prefix=1)
-        self.assertRaises(ValueError, self.ipv6_scoped_network.supernet,
+        self.assertRaises(BłądWartości, self.ipv6_scoped_network.supernet,
                           new_prefix=65)
         self.assertEqual(self.ipv6_scoped_network.supernet(prefixlen_diff=2),
                          self.ipv6_scoped_network.supernet(new_prefix=62))
@@ -1475,27 +1475,27 @@ class IpaddrUnitTest(unittest.TestCase):
     def testHosts(self):
         hosts = self.ipv4_network.hosts()
         self.assertIsInstance(hosts, Iterator)
-        self.assertEqual(ipaddress.IPv4Address('1.2.3.1'), next(hosts))
-        hosts = list(self.ipv4_network.hosts())
-        self.assertEqual(254, len(hosts))
+        self.assertEqual(ipaddress.IPv4Address('1.2.3.1'), następny(hosts))
+        hosts = lista(self.ipv4_network.hosts())
+        self.assertEqual(254, długość(hosts))
         self.assertEqual(ipaddress.IPv4Address('1.2.3.1'), hosts[0])
         self.assertEqual(ipaddress.IPv4Address('1.2.3.254'), hosts[-1])
 
         ipv6_network = ipaddress.IPv6Network('2001:658:22a:cafe::/120')
         hosts = ipv6_network.hosts()
         self.assertIsInstance(hosts, Iterator)
-        self.assertEqual(ipaddress.IPv6Address('2001:658:22a:cafe::1'), next(hosts))
-        hosts = list(ipv6_network.hosts())
-        self.assertEqual(255, len(hosts))
+        self.assertEqual(ipaddress.IPv6Address('2001:658:22a:cafe::1'), następny(hosts))
+        hosts = lista(ipv6_network.hosts())
+        self.assertEqual(255, długość(hosts))
         self.assertEqual(ipaddress.IPv6Address('2001:658:22a:cafe::1'), hosts[0])
         self.assertEqual(ipaddress.IPv6Address('2001:658:22a:cafe::ff'), hosts[-1])
 
         ipv6_scoped_network = ipaddress.IPv6Network('2001:658:22a:cafe::%scope/120')
         hosts = ipv6_scoped_network.hosts()
         self.assertIsInstance(hosts, Iterator)
-        self.assertEqual((ipaddress.IPv6Address('2001:658:22a:cafe::1')), next(hosts))
-        hosts = list(ipv6_scoped_network.hosts())
-        self.assertEqual(255, len(hosts))
+        self.assertEqual((ipaddress.IPv6Address('2001:658:22a:cafe::1')), następny(hosts))
+        hosts = lista(ipv6_scoped_network.hosts())
+        self.assertEqual(255, długość(hosts))
         self.assertEqual(ipaddress.IPv6Address('2001:658:22a:cafe::1'), hosts[0])
         self.assertEqual(ipaddress.IPv6Address('2001:658:22a:cafe::ff'), hosts[-1])
 
@@ -1506,14 +1506,14 @@ class IpaddrUnitTest(unittest.TestCase):
         tpl_args = ('2.0.0.0', 31)
         hosts = ipaddress.ip_network(str_args).hosts()
         self.assertIsInstance(hosts, Iterator)
-        self.assertEqual(next(hosts), addrs[0])
+        self.assertEqual(następny(hosts), addrs[0])
         hosts = ipaddress.ip_network(tpl_args).hosts()
         self.assertIsInstance(hosts, Iterator)
-        self.assertEqual(next(hosts), addrs[0])
-        self.assertEqual(addrs, list(ipaddress.ip_network(str_args).hosts()))
-        self.assertEqual(addrs, list(ipaddress.ip_network(tpl_args).hosts()))
-        self.assertEqual(list(ipaddress.ip_network(str_args).hosts()),
-                         list(ipaddress.ip_network(tpl_args).hosts()))
+        self.assertEqual(następny(hosts), addrs[0])
+        self.assertEqual(addrs, lista(ipaddress.ip_network(str_args).hosts()))
+        self.assertEqual(addrs, lista(ipaddress.ip_network(tpl_args).hosts()))
+        self.assertEqual(lista(ipaddress.ip_network(str_args).hosts()),
+                         lista(ipaddress.ip_network(tpl_args).hosts()))
 
         # special case where the network is a /32
         addrs = [ipaddress.IPv4Address('1.2.3.4')]
@@ -1521,14 +1521,14 @@ class IpaddrUnitTest(unittest.TestCase):
         tpl_args = ('1.2.3.4', 32)
         hosts = ipaddress.ip_network(str_args).hosts()
         self.assertIsInstance(hosts, Iterator)
-        self.assertEqual(next(hosts), addrs[0])
+        self.assertEqual(następny(hosts), addrs[0])
         hosts = ipaddress.ip_network(tpl_args).hosts()
         self.assertIsInstance(hosts, Iterator)
-        self.assertEqual(next(hosts), addrs[0])
-        self.assertEqual(addrs, list(ipaddress.ip_network(str_args).hosts()))
-        self.assertEqual(addrs, list(ipaddress.ip_network(tpl_args).hosts()))
-        self.assertEqual(list(ipaddress.ip_network(str_args).hosts()),
-                         list(ipaddress.ip_network(tpl_args).hosts()))
+        self.assertEqual(następny(hosts), addrs[0])
+        self.assertEqual(addrs, lista(ipaddress.ip_network(str_args).hosts()))
+        self.assertEqual(addrs, lista(ipaddress.ip_network(tpl_args).hosts()))
+        self.assertEqual(lista(ipaddress.ip_network(str_args).hosts()),
+                         lista(ipaddress.ip_network(tpl_args).hosts()))
 
         addrs = [ipaddress.IPv6Address('2001:658:22a:cafe::'),
                  ipaddress.IPv6Address('2001:658:22a:cafe::1')]
@@ -1536,91 +1536,91 @@ class IpaddrUnitTest(unittest.TestCase):
         tpl_args = ('2001:658:22a:cafe::', 127)
         hosts = ipaddress.ip_network(str_args).hosts()
         self.assertIsInstance(hosts, Iterator)
-        self.assertEqual(next(hosts), addrs[0])
+        self.assertEqual(następny(hosts), addrs[0])
         hosts = ipaddress.ip_network(tpl_args).hosts()
         self.assertIsInstance(hosts, Iterator)
-        self.assertEqual(next(hosts), addrs[0])
-        self.assertEqual(addrs, list(ipaddress.ip_network(str_args).hosts()))
-        self.assertEqual(addrs, list(ipaddress.ip_network(tpl_args).hosts()))
-        self.assertEqual(list(ipaddress.ip_network(str_args).hosts()),
-                         list(ipaddress.ip_network(tpl_args).hosts()))
+        self.assertEqual(następny(hosts), addrs[0])
+        self.assertEqual(addrs, lista(ipaddress.ip_network(str_args).hosts()))
+        self.assertEqual(addrs, lista(ipaddress.ip_network(tpl_args).hosts()))
+        self.assertEqual(lista(ipaddress.ip_network(str_args).hosts()),
+                         lista(ipaddress.ip_network(tpl_args).hosts()))
 
         addrs = [ipaddress.IPv6Address('2001:658:22a:cafe::1'), ]
         str_args = '2001:658:22a:cafe::1/128'
         tpl_args = ('2001:658:22a:cafe::1', 128)
         hosts = ipaddress.ip_network(str_args).hosts()
         self.assertIsInstance(hosts, Iterator)
-        self.assertEqual(next(hosts), addrs[0])
+        self.assertEqual(następny(hosts), addrs[0])
         hosts = ipaddress.ip_network(tpl_args).hosts()
         self.assertIsInstance(hosts, Iterator)
-        self.assertEqual(next(hosts), addrs[0])
-        self.assertEqual(addrs, list(ipaddress.ip_network(str_args).hosts()))
-        self.assertEqual(addrs, list(ipaddress.ip_network(tpl_args).hosts()))
-        self.assertEqual(list(ipaddress.ip_network(str_args).hosts()),
-                         list(ipaddress.ip_network(tpl_args).hosts()))
+        self.assertEqual(następny(hosts), addrs[0])
+        self.assertEqual(addrs, lista(ipaddress.ip_network(str_args).hosts()))
+        self.assertEqual(addrs, lista(ipaddress.ip_network(tpl_args).hosts()))
+        self.assertEqual(lista(ipaddress.ip_network(str_args).hosts()),
+                         lista(ipaddress.ip_network(tpl_args).hosts()))
 
     def testFancySubnetting(self):
-        self.assertEqual(sorted(self.ipv4_network.subnets(prefixlen_diff=3)),
-                         sorted(self.ipv4_network.subnets(new_prefix=27)))
-        self.assertRaises(ValueError, list,
+        self.assertEqual(posortuj(self.ipv4_network.subnets(prefixlen_diff=3)),
+                         posortuj(self.ipv4_network.subnets(new_prefix=27)))
+        self.assertRaises(BłądWartości, lista,
                           self.ipv4_network.subnets(new_prefix=23))
-        self.assertRaises(ValueError, list,
+        self.assertRaises(BłądWartości, lista,
                           self.ipv4_network.subnets(prefixlen_diff=3,
                                                    new_prefix=27))
-        self.assertEqual(sorted(self.ipv6_network.subnets(prefixlen_diff=4)),
-                         sorted(self.ipv6_network.subnets(new_prefix=68)))
-        self.assertRaises(ValueError, list,
+        self.assertEqual(posortuj(self.ipv6_network.subnets(prefixlen_diff=4)),
+                         posortuj(self.ipv6_network.subnets(new_prefix=68)))
+        self.assertRaises(BłądWartości, lista,
                           self.ipv6_network.subnets(new_prefix=63))
-        self.assertRaises(ValueError, list,
+        self.assertRaises(BłądWartości, lista,
                           self.ipv6_network.subnets(prefixlen_diff=4,
                                                    new_prefix=68))
-        self.assertEqual(sorted(self.ipv6_scoped_network.subnets(prefixlen_diff=4)),
-                         sorted(self.ipv6_scoped_network.subnets(new_prefix=68)))
-        self.assertRaises(ValueError, list,
+        self.assertEqual(posortuj(self.ipv6_scoped_network.subnets(prefixlen_diff=4)),
+                         posortuj(self.ipv6_scoped_network.subnets(new_prefix=68)))
+        self.assertRaises(BłądWartości, lista,
                           self.ipv6_scoped_network.subnets(new_prefix=63))
-        self.assertRaises(ValueError, list,
+        self.assertRaises(BłądWartości, lista,
                           self.ipv6_scoped_network.subnets(prefixlen_diff=4,
                                                            new_prefix=68))
 
     def testGetSubnets(self):
-        self.assertEqual(list(self.ipv4_network.subnets())[0].prefixlen, 25)
-        self.assertEqual(str(list(
+        self.assertEqual(lista(self.ipv4_network.subnets())[0].prefixlen, 25)
+        self.assertEqual(tekst(lista(
                     self.ipv4_network.subnets())[0].network_address),
                          '1.2.3.0')
-        self.assertEqual(str(list(
+        self.assertEqual(tekst(lista(
                     self.ipv4_network.subnets())[1].network_address),
                          '1.2.3.128')
 
-        self.assertEqual(list(self.ipv6_network.subnets())[0].prefixlen, 65)
-        self.assertEqual(list(self.ipv6_scoped_network.subnets())[0].prefixlen, 65)
+        self.assertEqual(lista(self.ipv6_network.subnets())[0].prefixlen, 65)
+        self.assertEqual(lista(self.ipv6_scoped_network.subnets())[0].prefixlen, 65)
 
     def testGetSubnetForSingle32(self):
         ip = ipaddress.IPv4Network('1.2.3.4/32')
-        subnets1 = [str(x) for x in ip.subnets()]
-        subnets2 = [str(x) for x in ip.subnets(2)]
+        subnets1 = [tekst(x) for x in ip.subnets()]
+        subnets2 = [tekst(x) for x in ip.subnets(2)]
         self.assertEqual(subnets1, ['1.2.3.4/32'])
         self.assertEqual(subnets1, subnets2)
 
     def testGetSubnetForSingle128(self):
         ip = ipaddress.IPv6Network('::1/128')
-        subnets1 = [str(x) for x in ip.subnets()]
-        subnets2 = [str(x) for x in ip.subnets(2)]
+        subnets1 = [tekst(x) for x in ip.subnets()]
+        subnets2 = [tekst(x) for x in ip.subnets(2)]
         self.assertEqual(subnets1, ['::1/128'])
         self.assertEqual(subnets1, subnets2)
 
         ip_scoped = ipaddress.IPv6Network('::1%scope/128')
-        subnets1 = [str(x) for x in ip_scoped.subnets()]
-        subnets2 = [str(x) for x in ip_scoped.subnets(2)]
+        subnets1 = [tekst(x) for x in ip_scoped.subnets()]
+        subnets2 = [tekst(x) for x in ip_scoped.subnets(2)]
         self.assertEqual(subnets1, ['::1%scope/128'])
         self.assertEqual(subnets1, subnets2)
 
     def testSubnet2(self):
-        ips = [str(x) for x in self.ipv4_network.subnets(2)]
+        ips = [tekst(x) for x in self.ipv4_network.subnets(2)]
         self.assertEqual(
             ips,
             ['1.2.3.0/26', '1.2.3.64/26', '1.2.3.128/26', '1.2.3.192/26'])
 
-        ipsv6 = [str(x) for x in self.ipv6_network.subnets(2)]
+        ipsv6 = [tekst(x) for x in self.ipv6_network.subnets(2)]
         self.assertEqual(
             ipsv6,
             ['2001:658:22a:cafe::/66',
@@ -1629,15 +1629,15 @@ class IpaddrUnitTest(unittest.TestCase):
              '2001:658:22a:cafe:c000::/66'])
 
     def testGetSubnets3(self):
-        subnets = [str(x) for x in self.ipv4_network.subnets(8)]
+        subnets = [tekst(x) for x in self.ipv4_network.subnets(8)]
         self.assertEqual(subnets[:3],
             ['1.2.3.0/32', '1.2.3.1/32', '1.2.3.2/32'])
         self.assertEqual(subnets[-3:],
             ['1.2.3.253/32', '1.2.3.254/32', '1.2.3.255/32'])
-        self.assertEqual(len(subnets), 256)
+        self.assertEqual(długość(subnets), 256)
 
         ipv6_network = ipaddress.IPv6Network('2001:658:22a:cafe::/120')
-        subnets = [str(x) for x in ipv6_network.subnets(8)]
+        subnets = [tekst(x) for x in ipv6_network.subnets(8)]
         self.assertEqual(subnets[:3],
             ['2001:658:22a:cafe::/128',
              '2001:658:22a:cafe::1/128',
@@ -1646,57 +1646,57 @@ class IpaddrUnitTest(unittest.TestCase):
             ['2001:658:22a:cafe::fd/128',
              '2001:658:22a:cafe::fe/128',
              '2001:658:22a:cafe::ff/128'])
-        self.assertEqual(len(subnets), 256)
+        self.assertEqual(długość(subnets), 256)
 
     def testSubnetFailsForLargeCidrDiff(self):
-        self.assertRaises(ValueError, list,
+        self.assertRaises(BłądWartości, lista,
                           self.ipv4_interface.network.subnets(9))
-        self.assertRaises(ValueError, list,
+        self.assertRaises(BłądWartości, lista,
                           self.ipv4_network.subnets(9))
-        self.assertRaises(ValueError, list,
+        self.assertRaises(BłądWartości, lista,
                           self.ipv6_interface.network.subnets(65))
-        self.assertRaises(ValueError, list,
+        self.assertRaises(BłądWartości, lista,
                           self.ipv6_network.subnets(65))
-        self.assertRaises(ValueError, list,
+        self.assertRaises(BłądWartości, lista,
                           self.ipv6_scoped_interface.network.subnets(65))
-        self.assertRaises(ValueError, list,
+        self.assertRaises(BłądWartości, lista,
                           self.ipv6_scoped_network.subnets(65))
 
     def testSupernetFailsForLargeCidrDiff(self):
-        self.assertRaises(ValueError,
+        self.assertRaises(BłądWartości,
                           self.ipv4_interface.network.supernet, 25)
-        self.assertRaises(ValueError,
+        self.assertRaises(BłądWartości,
                           self.ipv6_interface.network.supernet, 65)
-        self.assertRaises(ValueError,
+        self.assertRaises(BłądWartości,
                           self.ipv6_scoped_interface.network.supernet, 65)
 
     def testSubnetFailsForNegativeCidrDiff(self):
-        self.assertRaises(ValueError, list,
+        self.assertRaises(BłądWartości, lista,
                           self.ipv4_interface.network.subnets(-1))
-        self.assertRaises(ValueError, list,
+        self.assertRaises(BłądWartości, lista,
                           self.ipv4_network.subnets(-1))
-        self.assertRaises(ValueError, list,
+        self.assertRaises(BłądWartości, lista,
                           self.ipv6_interface.network.subnets(-1))
-        self.assertRaises(ValueError, list,
+        self.assertRaises(BłądWartości, lista,
                           self.ipv6_network.subnets(-1))
-        self.assertRaises(ValueError, list,
+        self.assertRaises(BłądWartości, lista,
                           self.ipv6_scoped_interface.network.subnets(-1))
-        self.assertRaises(ValueError, list,
+        self.assertRaises(BłądWartości, lista,
                           self.ipv6_scoped_network.subnets(-1))
 
     def testGetNum_Addresses(self):
         self.assertEqual(self.ipv4_network.num_addresses, 256)
-        self.assertEqual(list(self.ipv4_network.subnets())[0].num_addresses,
+        self.assertEqual(lista(self.ipv4_network.subnets())[0].num_addresses,
                          128)
         self.assertEqual(self.ipv4_network.supernet().num_addresses, 512)
 
         self.assertEqual(self.ipv6_network.num_addresses, 18446744073709551616)
-        self.assertEqual(list(self.ipv6_network.subnets())[0].num_addresses,
+        self.assertEqual(lista(self.ipv6_network.subnets())[0].num_addresses,
                          9223372036854775808)
         self.assertEqual(self.ipv6_network.supernet().num_addresses,
                          36893488147419103232)
         self.assertEqual(self.ipv6_scoped_network.num_addresses, 18446744073709551616)
-        self.assertEqual(list(self.ipv6_scoped_network.subnets())[0].num_addresses,
+        self.assertEqual(lista(self.ipv6_scoped_network.subnets())[0].num_addresses,
                          9223372036854775808)
         self.assertEqual(self.ipv6_scoped_network.supernet().num_addresses,
                          36893488147419103232)
@@ -1715,25 +1715,25 @@ class IpaddrUnitTest(unittest.TestCase):
                 ipaddress.IPv4Network('1.0.0.0/15')))
 
     def testNth(self):
-        self.assertEqual(str(self.ipv4_network[5]), '1.2.3.5')
-        self.assertRaises(IndexError, self.ipv4_network.__getitem__, 256)
+        self.assertEqual(tekst(self.ipv4_network[5]), '1.2.3.5')
+        self.assertRaises(BłądIndeksu, self.ipv4_network.__getitem__, 256)
 
-        self.assertEqual(str(self.ipv6_network[5]),
+        self.assertEqual(tekst(self.ipv6_network[5]),
                          '2001:658:22a:cafe::5')
-        self.assertRaises(IndexError, self.ipv6_network.__getitem__, 1 << 64)
-        self.assertEqual(str(self.ipv6_scoped_network[5]),
+        self.assertRaises(BłądIndeksu, self.ipv6_network.__getitem__, 1 << 64)
+        self.assertEqual(tekst(self.ipv6_scoped_network[5]),
                          '2001:658:22a:cafe::5')
-        self.assertRaises(IndexError, self.ipv6_scoped_network.__getitem__, 1 << 64)
+        self.assertRaises(BłądIndeksu, self.ipv6_scoped_network.__getitem__, 1 << 64)
 
     def testGetitem(self):
         # https://code.google.com/p/ipaddr-py/issues/detail?id=15
         addr = ipaddress.IPv4Network('172.31.255.128/255.255.255.240')
         self.assertEqual(28, addr.prefixlen)
-        addr_list = list(addr)
-        self.assertEqual('172.31.255.128', str(addr_list[0]))
-        self.assertEqual('172.31.255.128', str(addr[0]))
-        self.assertEqual('172.31.255.143', str(addr_list[-1]))
-        self.assertEqual('172.31.255.143', str(addr[-1]))
+        addr_list = lista(addr)
+        self.assertEqual('172.31.255.128', tekst(addr_list[0]))
+        self.assertEqual('172.31.255.128', tekst(addr[0]))
+        self.assertEqual('172.31.255.143', tekst(addr_list[-1]))
+        self.assertEqual('172.31.255.143', tekst(addr[-1]))
         self.assertEqual(addr_list[-1], addr[-1])
 
     def testEqual(self):
@@ -1831,17 +1831,17 @@ class IpaddrUnitTest(unittest.TestCase):
         self.assertTrue(self.ipv6_scoped_address != 2)
 
     def testSlash32Constructor(self):
-        self.assertEqual(str(ipaddress.IPv4Interface(
+        self.assertEqual(tekst(ipaddress.IPv4Interface(
                     '1.2.3.4/255.255.255.255')), '1.2.3.4/32')
 
     def testSlash128Constructor(self):
-        self.assertEqual(str(ipaddress.IPv6Interface('::1/128')),
+        self.assertEqual(tekst(ipaddress.IPv6Interface('::1/128')),
                                   '::1/128')
-        self.assertEqual(str(ipaddress.IPv6Interface('::1%scope/128')),
+        self.assertEqual(tekst(ipaddress.IPv6Interface('::1%scope/128')),
                                   '::1%scope/128')
 
     def testSlash0Constructor(self):
-        self.assertEqual(str(ipaddress.IPv4Interface('1.2.3.4/0.0.0.0')),
+        self.assertEqual(tekst(ipaddress.IPv4Interface('1.2.3.4/0.0.0.0')),
                           '1.2.3.4/0')
 
     def testCollapsing(self):
@@ -1855,7 +1855,7 @@ class IpaddrUnitTest(unittest.TestCase):
         # check that addresses are subsumed properly.
         collapsed = ipaddress.collapse_addresses(
             [ip1, ip2, ip3, ip4, ip5, ip6])
-        self.assertEqual(list(collapsed),
+        self.assertEqual(lista(collapsed),
                 [ipaddress.IPv4Network('1.1.1.0/30'),
                  ipaddress.IPv4Network('1.1.1.4/32')])
 
@@ -1868,7 +1868,7 @@ class IpaddrUnitTest(unittest.TestCase):
         #ip6 = ipaddress.IPv4Interface('1.1.1.4/30')
         # check that addresses are subsumed properly.
         collapsed = ipaddress.collapse_addresses([ip1, ip2, ip3, ip4])
-        self.assertEqual(list(collapsed),
+        self.assertEqual(lista(collapsed),
                          [ipaddress.IPv4Network('1.1.1.0/30')])
 
         # test only IP networks
@@ -1883,24 +1883,24 @@ class IpaddrUnitTest(unittest.TestCase):
         # check that addresses are subsumed properly.
         collapsed = ipaddress.collapse_addresses([ip1, ip2, ip3, ip4, ip5,
                                                      ip6])
-        self.assertEqual(list(collapsed),
+        self.assertEqual(lista(collapsed),
                          [ipaddress.IPv4Network('1.1.0.0/22'),
                           ipaddress.IPv4Network('1.1.4.0/24')])
 
         # test that two addresses are supernet'ed properly
         collapsed = ipaddress.collapse_addresses([ip1, ip2])
-        self.assertEqual(list(collapsed),
+        self.assertEqual(lista(collapsed),
                          [ipaddress.IPv4Network('1.1.0.0/23')])
 
         # test same IP networks
         ip_same1 = ip_same2 = ipaddress.IPv4Network('1.1.1.1/32')
-        self.assertEqual(list(ipaddress.collapse_addresses(
+        self.assertEqual(lista(ipaddress.collapse_addresses(
                     [ip_same1, ip_same2])),
                          [ip_same1])
 
         # test same IP addresses
         ip_same1 = ip_same2 = ipaddress.IPv4Address('1.1.1.1')
-        self.assertEqual(list(ipaddress.collapse_addresses(
+        self.assertEqual(lista(ipaddress.collapse_addresses(
                     [ip_same1, ip_same2])),
                          [ipaddress.ip_network('1.1.1.1/32')])
         ip1 = ipaddress.IPv6Network('2001::/100')
@@ -1908,14 +1908,14 @@ class IpaddrUnitTest(unittest.TestCase):
         ip3 = ipaddress.IPv6Network('2001::/96')
         # test that ipv6 addresses are subsumed properly.
         collapsed = ipaddress.collapse_addresses([ip1, ip2, ip3])
-        self.assertEqual(list(collapsed), [ip3])
+        self.assertEqual(lista(collapsed), [ip3])
 
         ip1 = ipaddress.IPv6Network('2001::%scope/100')
         ip2 = ipaddress.IPv6Network('2001::%scope/120')
         ip3 = ipaddress.IPv6Network('2001::%scope/96')
         # test that ipv6 addresses are subsumed properly.
         collapsed = ipaddress.collapse_addresses([ip1, ip2, ip3])
-        self.assertEqual(list(collapsed), [ip3])
+        self.assertEqual(lista(collapsed), [ip3])
 
         # the toejam test
         addr_tuples = [
@@ -1927,7 +1927,7 @@ class IpaddrUnitTest(unittest.TestCase):
                  ipaddress.IPv6Network('2001::/128')),
         ]
         for ip1, ip2 in addr_tuples:
-            self.assertRaises(TypeError, ipaddress.collapse_addresses,
+            self.assertRaises(BłądTypu, ipaddress.collapse_addresses,
                               [ip1, ip2])
 
         addr_tuples = [
@@ -1939,7 +1939,7 @@ class IpaddrUnitTest(unittest.TestCase):
                  ipaddress.IPv6Network('2001::%scope/128')),
         ]
         for ip1, ip2 in addr_tuples:
-            self.assertRaises(TypeError, ipaddress.collapse_addresses,
+            self.assertRaises(BłądTypu, ipaddress.collapse_addresses,
                               [ip1, ip2])
 
     def testSummarizing(self):
@@ -1951,67 +1951,67 @@ class IpaddrUnitTest(unittest.TestCase):
 
         # summarize works only for IPv4 & IPv6
         class IPv7Address(ipaddress.IPv6Address):
-            @property
+            @właściwość
             def version(self):
                 return 7
         ip_invalid1 = IPv7Address('::1')
         ip_invalid2 = IPv7Address('::1')
-        self.assertRaises(ValueError, list,
+        self.assertRaises(BłądWartości, lista,
                           summarize(ip_invalid1, ip_invalid2))
         # test that a summary over ip4 & ip6 fails
-        self.assertRaises(TypeError, list,
+        self.assertRaises(BłądTypu, lista,
                           summarize(ip1, ipaddress.IPv6Address('::1')))
-        self.assertRaises(TypeError, list,
+        self.assertRaises(BłądTypu, lista,
                           summarize(ip1, ipaddress.IPv6Address('::1%scope')))
         # test a /24 is summarized properly
-        self.assertEqual(list(summarize(ip1, ip2))[0],
+        self.assertEqual(lista(summarize(ip1, ip2))[0],
                          ipaddress.ip_network('1.1.1.0/24'))
         # test an IPv4 range that isn't on a network byte boundary
         ip2 = ipaddress.ip_address('1.1.1.8')
-        self.assertEqual(list(summarize(ip1, ip2)),
+        self.assertEqual(lista(summarize(ip1, ip2)),
                          [ipaddress.ip_network('1.1.1.0/29'),
                           ipaddress.ip_network('1.1.1.8')])
         # all!
         ip1 = ipaddress.IPv4Address(0)
         ip2 = ipaddress.IPv4Address(ipaddress.IPv4Address._ALL_ONES)
         self.assertEqual([ipaddress.IPv4Network('0.0.0.0/0')],
-                         list(summarize(ip1, ip2)))
+                         lista(summarize(ip1, ip2)))
 
         ip1 = ipaddress.ip_address('1::')
         ip2 = ipaddress.ip_address('1:ffff:ffff:ffff:ffff:ffff:ffff:ffff')
         # test an IPv6 is summarized properly
-        self.assertEqual(list(summarize(ip1, ip2))[0],
+        self.assertEqual(lista(summarize(ip1, ip2))[0],
                          ipaddress.ip_network('1::/16'))
         # test an IPv6 range that isn't on a network byte boundary
         ip2 = ipaddress.ip_address('2::')
-        self.assertEqual(list(summarize(ip1, ip2)),
+        self.assertEqual(lista(summarize(ip1, ip2)),
                          [ipaddress.ip_network('1::/16'),
                           ipaddress.ip_network('2::/128')])
 
         ip1 = ipaddress.ip_address('1::%scope')
         ip2 = ipaddress.ip_address('1:ffff:ffff:ffff:ffff:ffff:ffff:ffff%scope')
         # test an IPv6 is summarized properly
-        self.assertEqual(list(summarize(ip1, ip2))[0],
+        self.assertEqual(lista(summarize(ip1, ip2))[0],
                          ipaddress.ip_network('1::/16'))
         # test an IPv6 range that isn't on a network byte boundary
         ip2 = ipaddress.ip_address('2::%scope')
-        self.assertEqual(list(summarize(ip1, ip2)),
+        self.assertEqual(lista(summarize(ip1, ip2)),
                          [ipaddress.ip_network('1::/16'),
                           ipaddress.ip_network('2::/128')])
 
         # test exception raised when first is greater than last
-        self.assertRaises(ValueError, list,
+        self.assertRaises(BłądWartości, lista,
                           summarize(ipaddress.ip_address('1.1.1.0'),
                                     ipaddress.ip_address('1.1.0.0')))
         # test exception raised when first and last aren't IP addresses
-        self.assertRaises(TypeError, list,
+        self.assertRaises(BłądTypu, lista,
                           summarize(ipaddress.ip_network('1.1.1.0'),
                                     ipaddress.ip_network('1.1.0.0')))
-        self.assertRaises(TypeError, list,
+        self.assertRaises(BłądTypu, lista,
                           summarize(ipaddress.ip_network('1.1.1.0'),
                                     ipaddress.ip_network('1.1.0.0')))
         # test exception raised when first and last are not same version
-        self.assertRaises(TypeError, list,
+        self.assertRaises(BłądTypu, lista,
                           summarize(ipaddress.ip_address('::'),
                                     ipaddress.ip_network('1.1.0.0')))
 
@@ -2136,15 +2136,15 @@ class IpaddrUnitTest(unittest.TestCase):
 
         # Test comparing different protocols.
         # Should always raise a TypeError.
-        self.assertRaises(TypeError,
+        self.assertRaises(BłądTypu,
                           self.ipv4_network.compare_networks,
                           self.ipv6_network)
         ipv6 = ipaddress.IPv6Interface('::/0')
         ipv4 = ipaddress.IPv4Interface('0.0.0.0/0')
-        self.assertRaises(TypeError, ipv4.__lt__, ipv6)
-        self.assertRaises(TypeError, ipv4.__gt__, ipv6)
-        self.assertRaises(TypeError, ipv6.__lt__, ipv4)
-        self.assertRaises(TypeError, ipv6.__gt__, ipv4)
+        self.assertRaises(BłądTypu, ipv4.__lt__, ipv6)
+        self.assertRaises(BłądTypu, ipv4.__gt__, ipv6)
+        self.assertRaises(BłądTypu, ipv6.__lt__, ipv4)
+        self.assertRaises(BłądTypu, ipv6.__gt__, ipv4)
 
         # Regression test for issue 19.
         ip1 = ipaddress.ip_network('10.1.2.128/25')
@@ -2174,9 +2174,9 @@ class IpaddrUnitTest(unittest.TestCase):
         unsorted.sort()
         self.assertEqual(sorted, unsorted)
         self.assertIs(ip1.__lt__(ipaddress.ip_address('10.10.10.0')),
-                      NotImplemented)
+                      Niezaimplementowane)
         self.assertIs(ip2.__lt__(ipaddress.ip_address('10.10.10.0')),
-                      NotImplemented)
+                      Niezaimplementowane)
 
         # <=, >=
         self.assertTrue(ipaddress.ip_network('1.1.1.1') <=
@@ -2194,9 +2194,9 @@ class IpaddrUnitTest(unittest.TestCase):
                          ipaddress.ip_network('::1'))
 
     def testStrictNetworks(self):
-        self.assertRaises(ValueError, ipaddress.ip_network, '192.168.1.1/24')
-        self.assertRaises(ValueError, ipaddress.ip_network, '::1/120')
-        self.assertRaises(ValueError, ipaddress.ip_network, '::1%scope/120')
+        self.assertRaises(BłądWartości, ipaddress.ip_network, '192.168.1.1/24')
+        self.assertRaises(BłądWartości, ipaddress.ip_network, '::1/120')
+        self.assertRaises(BłądWartości, ipaddress.ip_network, '::1%scope/120')
 
     def testOverlaps(self):
         other = ipaddress.IPv4Network('1.2.3.0/30')
@@ -2210,7 +2210,7 @@ class IpaddrUnitTest(unittest.TestCase):
         ipv4_string = '192.168.0.1'
         ipv4 = ipaddress.IPv4Interface(ipv4_string)
         v4compat_ipv6 = ipaddress.IPv6Interface('::%s' % ipv4_string)
-        self.assertEqual(int(v4compat_ipv6.ip), int(ipv4.ip))
+        self.assertEqual(liczba_całkowita(v4compat_ipv6.ip), liczba_całkowita(ipv4.ip))
         v4mapped_ipv6 = ipaddress.IPv6Interface('::ffff:%s' % ipv4_string)
         self.assertNotEqual(v4mapped_ipv6.ip, ipv4.ip)
         self.assertRaises(ipaddress.AddressValueError, ipaddress.IPv6Interface,
@@ -2291,10 +2291,10 @@ class IpaddrUnitTest(unittest.TestCase):
         ipv4addr = ipaddress.ip_address('1.2.3.4')
         ipv6net = ipaddress.ip_network('::1.2.3.4')
         ipv6addr = ipaddress.ip_address('::1.2.3.4')
-        self.assertEqual(ipaddress.IPv4Network, type(ipv4net))
-        self.assertEqual(ipaddress.IPv4Address, type(ipv4addr))
-        self.assertEqual(ipaddress.IPv6Network, type(ipv6net))
-        self.assertEqual(ipaddress.IPv6Address, type(ipv6addr))
+        self.assertEqual(ipaddress.IPv4Network, rodzaj(ipv4net))
+        self.assertEqual(ipaddress.IPv4Address, rodzaj(ipv4addr))
+        self.assertEqual(ipaddress.IPv6Network, rodzaj(ipv6net))
+        self.assertEqual(ipaddress.IPv6Address, rodzaj(ipv6addr))
 
     def testReservedIpv4(self):
         # test networks
@@ -2584,14 +2584,14 @@ class IpaddrUnitTest(unittest.TestCase):
         addr4 = ipaddress.ip_address('10.1.1.0')
         addr5 = ipaddress.ip_network('2001:db8::0/32')
         addr6 = ipaddress.ip_network('10.1.1.5/32')
-        self.assertEqual(sorted(list(addr1.address_exclude(addr2))),
+        self.assertEqual(posortuj(lista(addr1.address_exclude(addr2))),
                          [ipaddress.ip_network('10.1.1.64/26'),
                           ipaddress.ip_network('10.1.1.128/25')])
-        self.assertRaises(ValueError, list, addr1.address_exclude(addr3))
-        self.assertRaises(TypeError, list, addr1.address_exclude(addr4))
-        self.assertRaises(TypeError, list, addr1.address_exclude(addr5))
-        self.assertEqual(list(addr1.address_exclude(addr1)), [])
-        self.assertEqual(sorted(list(addr1.address_exclude(addr6))),
+        self.assertRaises(BłądWartości, lista, addr1.address_exclude(addr3))
+        self.assertRaises(BłądTypu, lista, addr1.address_exclude(addr4))
+        self.assertRaises(BłądTypu, lista, addr1.address_exclude(addr5))
+        self.assertEqual(lista(addr1.address_exclude(addr1)), [])
+        self.assertEqual(posortuj(lista(addr1.address_exclude(addr6))),
                          [ipaddress.ip_network('10.1.1.0/30'),
                           ipaddress.ip_network('10.1.1.4/32'),
                           ipaddress.ip_network('10.1.1.6/31'),
@@ -2602,16 +2602,16 @@ class IpaddrUnitTest(unittest.TestCase):
                           ipaddress.ip_network('10.1.1.128/25')])
 
     def testHash(self):
-        self.assertEqual(hash(ipaddress.ip_interface('10.1.1.0/24')),
-                         hash(ipaddress.ip_interface('10.1.1.0/24')))
-        self.assertEqual(hash(ipaddress.ip_network('10.1.1.0/24')),
-                         hash(ipaddress.ip_network('10.1.1.0/24')))
-        self.assertEqual(hash(ipaddress.ip_address('10.1.1.0')),
-                         hash(ipaddress.ip_address('10.1.1.0')))
+        self.assertEqual(skrót(ipaddress.ip_interface('10.1.1.0/24')),
+                         skrót(ipaddress.ip_interface('10.1.1.0/24')))
+        self.assertEqual(skrót(ipaddress.ip_network('10.1.1.0/24')),
+                         skrót(ipaddress.ip_network('10.1.1.0/24')))
+        self.assertEqual(skrót(ipaddress.ip_address('10.1.1.0')),
+                         skrót(ipaddress.ip_address('10.1.1.0')))
         # i70
-        self.assertEqual(hash(ipaddress.ip_address('1.2.3.4')),
-                         hash(ipaddress.ip_address(
-                    int(ipaddress.ip_address('1.2.3.4')._ip))))
+        self.assertEqual(skrót(ipaddress.ip_address('1.2.3.4')),
+                         skrót(ipaddress.ip_address(
+                    liczba_całkowita(ipaddress.ip_address('1.2.3.4')._ip))))
         ip1 = ipaddress.ip_address('10.1.1.0')
         ip2 = ipaddress.ip_address('1::')
         dummy = {}
@@ -2626,7 +2626,7 @@ class IpaddrUnitTest(unittest.TestCase):
         net = self.ipv4_network
         self.assertEqual('1.2.3.0/24', net.compressed)
         net = self.ipv6_network
-        self.assertRaises(ValueError, net._string_from_ip_int, 2**128 + 1)
+        self.assertRaises(BłądWartości, net._string_from_ip_int, 2**128 + 1)
 
     def testIPv6NetworkHelpers(self):
         net = self.ipv6_network
@@ -2635,14 +2635,14 @@ class IpaddrUnitTest(unittest.TestCase):
                          net.with_netmask)
         self.assertEqual('2001:658:22a:cafe::/::ffff:ffff:ffff:ffff',
                          net.with_hostmask)
-        self.assertEqual('2001:658:22a:cafe::/64', str(net))
+        self.assertEqual('2001:658:22a:cafe::/64', tekst(net))
 
     def testIPv4NetworkHelpers(self):
         net = self.ipv4_network
         self.assertEqual('1.2.3.0/24', net.with_prefixlen)
         self.assertEqual('1.2.3.0/255.255.255.0', net.with_netmask)
         self.assertEqual('1.2.3.0/0.0.0.255', net.with_hostmask)
-        self.assertEqual('1.2.3.0/24', str(net))
+        self.assertEqual('1.2.3.0/24', tekst(net))
 
     def testCopyConstructor(self):
         addr1 = ipaddress.ip_network('10.1.1.0/24')
@@ -2683,8 +2683,8 @@ class IpaddrUnitTest(unittest.TestCase):
             'ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255':
                 'ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff/128',
             }
-        for uncompressed, compressed in list(test_addresses.items()):
-            self.assertEqual(compressed, str(ipaddress.IPv6Interface(
+        for uncompressed, compressed in lista(test_addresses.items()):
+            self.assertEqual(compressed, tekst(ipaddress.IPv6Interface(
                 uncompressed)))
 
     def testExplodeShortHandIpStr(self):
@@ -2752,9 +2752,9 @@ class IpaddrUnitTest(unittest.TestCase):
                 self.assertEqual(addr.reverse_pointer, expected)
 
     def testIntRepresentation(self):
-        self.assertEqual(16909060, int(self.ipv4_address))
+        self.assertEqual(16909060, liczba_całkowita(self.ipv4_address))
         self.assertEqual(42540616829182469433547762482097946625,
-                         int(self.ipv6_address))
+                         liczba_całkowita(self.ipv6_address))
 
     def testForceVersion(self):
         self.assertEqual(ipaddress.ip_network(1).version, 4)
@@ -2887,10 +2887,10 @@ class IpaddrUnitTest(unittest.TestCase):
 class TestModule(unittest.TestCase):
     def test_deprecated__version__(self):
         with self.assertWarnsRegex(
-            DeprecationWarning,
+            OstrzeżeniePrzestarzenia,
             "'__version__' is deprecated and slated for removal in Python 3.20",
         ) as cm:
-            getattr(ipaddress, "__version__")
+            pobierz_atrybut(ipaddress, "__version__")
         self.assertEqual(cm.filename, __file__)
 
 

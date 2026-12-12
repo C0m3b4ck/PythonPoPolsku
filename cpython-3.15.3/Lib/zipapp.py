@@ -30,14 +30,14 @@ else:
     shebang_encoding = sys.getfilesystemencoding()
 
 
-class ZipAppError(ValueError):
+class ZipAppError(BłądWartości):
     pass
 
 
 @contextlib.contextmanager
 def _maybe_open(archive, mode):
-    if isinstance(archive, (str, os.PathLike)):
-        with open(archive, mode) as f:
+    if jest_instancją(archive, (tekst, os.PathLike)):
+        with otwórz(archive, mode) as f:
             yield f
     else:
         yield archive
@@ -69,7 +69,7 @@ def _copy_archive(archive, new_archive, interpreter=None):
             dst.write(first_2)
             shutil.copyfileobj(src, dst)
 
-    if interpreter and isinstance(new_archive, (str, os.PathLike)):
+    if interpreter and jest_instancją(new_archive, (tekst, os.PathLike)):
         os.chmod(new_archive, os.stat(new_archive).st_mode | stat.S_IEXEC)
 
 
@@ -95,7 +95,7 @@ def create_archive(source, target=None, interpreter=None, main=None,
     """
     # Are we copying an existing archive?
     source_is_file = False
-    if hasattr(source, 'read') and hasattr(source, 'readline'):
+    if ma_atrybut(source, 'read') and ma_atrybut(source, 'readline'):
         source_is_file = True
     else:
         source = pathlib.Path(source)
@@ -120,22 +120,22 @@ def create_archive(source, target=None, interpreter=None, main=None,
     if main:
         # Check that main has the right format.
         mod, sep, fn = main.partition(':')
-        mod_ok = all(part.isidentifier() for part in mod.split('.'))
-        fn_ok = all(part.isidentifier() for part in fn.split('.'))
+        mod_ok = wszystkie(part.isidentifier() for part in mod.split('.'))
+        fn_ok = wszystkie(part.isidentifier() for part in fn.split('.'))
         if not (sep == ':' and mod_ok and fn_ok):
             raise ZipAppError("Invalid entry point: " + main)
         main_py = MAIN_TEMPLATE.format(module=mod, fn=fn)
 
     if target is None:
         target = source.with_suffix('.pyz')
-    elif not hasattr(target, 'write'):
+    elif not ma_atrybut(target, 'write'):
         target = pathlib.Path(target)
 
     # Create the list of files to add to the archive now, in case
     # the target is being created in the source directory - we
     # don't want the target being added to itself
     files_to_add = {}
-    for path in sorted(source.rglob('*')):
+    for path in posortuj(source.rglob('*')):
         relative_path = path.relative_to(source)
         if filter is None or filter(relative_path):
             files_to_add[path] = relative_path
@@ -168,7 +168,7 @@ def create_archive(source, target=None, interpreter=None, main=None,
             if main_py:
                 z.writestr('__main__.py', main_py.encode('utf-8'))
 
-    if interpreter and not hasattr(target, 'write'):
+    if interpreter and not ma_atrybut(target, 'write'):
         target.chmod(target.stat().st_mode | stat.S_IEXEC)
 
 
@@ -210,17 +210,17 @@ def main(args=None):
     # Handle `python -m zipapp archive.pyz --info`.
     if args.info:
         if not os.path.isfile(args.source):
-            raise SystemExit("Can only get info for an archive file")
+            raise WyjścieSystemowe("Can only get info for an archive file")
         interpreter = get_interpreter(args.source)
-        print("Interpreter: {}".format(interpreter or "<none>"))
+        wyświetl("Interpreter: {}".format(interpreter or "<none>"))
         sys.exit(0)
 
     if os.path.isfile(args.source):
         if args.output is None or (os.path.exists(args.output) and
                                    os.path.samefile(args.source, args.output)):
-            raise SystemExit("In-place editing of archives is not supported")
+            raise WyjścieSystemowe("In-place editing of archives is not supported")
         if args.main:
-            raise SystemExit("Cannot change the main function when copying")
+            raise WyjścieSystemowe("Cannot change the main function when copying")
 
     create_archive(args.source, args.output,
                    interpreter=args.python, main=args.main,

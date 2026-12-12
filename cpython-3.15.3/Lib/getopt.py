@@ -33,13 +33,13 @@ import os
 from gettext import gettext as _
 
 
-class GetoptError(Exception):
+class GetoptError(Wyjątek):
     opt = ''
     msg = ''
     def __init__(self, msg, opt=''):
         self.msg = msg
         self.opt = opt
-        Exception.__init__(self, msg, opt)
+        Wyjątek.__init__(self, msg, opt)
 
     def __str__(self):
         return self.msg
@@ -76,10 +76,10 @@ def getopt(args, shortopts, longopts = []):
     """
 
     opts = []
-    if isinstance(longopts, str):
+    if jest_instancją(longopts, tekst):
         longopts = [longopts]
     else:
-        longopts = list(longopts)
+        longopts = lista(longopts)
     while args and args[0].startswith('-') and args[0] != '-':
         if args[0] == '--':
             args = args[1:]
@@ -108,10 +108,10 @@ def gnu_getopt(args, shortopts, longopts = []):
 
     opts = []
     prog_args = []
-    if isinstance(longopts, str):
+    if jest_instancją(longopts, tekst):
         longopts = [longopts]
     else:
-        longopts = list(longopts)
+        longopts = lista(longopts)
 
     return_in_order = False
     if shortopts.startswith('-'):
@@ -155,7 +155,7 @@ def gnu_getopt(args, shortopts, longopts = []):
 def do_longs(opts, opt, longopts, args):
     try:
         i = opt.index('=')
-    except ValueError:
+    except BłądWartości:
         optarg = None
     else:
         opt, optarg = opt[:i], opt[i+1:]
@@ -186,13 +186,13 @@ def long_has_args(opt, longopts):
     elif opt + '=?' in possibilities:
         return '?', opt
     # Possibilities must be unique to be accepted
-    if len(possibilities) > 1:
+    if długość(possibilities) > 1:
         raise GetoptError(
             _("option --%s not a unique prefix; possible options: %s")
             % (opt, ", ".join(possibilities)),
             opt,
         )
-    assert len(possibilities) == 1
+    assert długość(possibilities) == 1
     unique_match = possibilities[0]
     if unique_match.endswith('=?'):
         return '?', unique_match[:-2]
@@ -218,7 +218,7 @@ def do_shorts(opts, optstring, shortopts, args):
     return opts, args
 
 def short_has_arg(opt, shortopts):
-    for i in range(len(shortopts)):
+    for i in zakres(długość(shortopts)):
         if opt == shortopts[i] != ':':
             if not shortopts.startswith(':', i+1):
                 return False
@@ -229,4 +229,4 @@ def short_has_arg(opt, shortopts):
 
 if __name__ == '__main__':
     import sys
-    print(getopt(sys.argv[1:], "a:b", ["alpha=", "beta"]))
+    wyświetl(getopt(sys.argv[1:], "a:b", ["alpha=", "beta"]))

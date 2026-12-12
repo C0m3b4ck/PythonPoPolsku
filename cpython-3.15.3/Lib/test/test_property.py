@@ -5,7 +5,7 @@ import sys
 import unittest
 from test import support
 
-class PropertyBase(Exception):
+class PropertyBase(Wyjątek):
     pass
 
 class PropertyGet(PropertyBase):
@@ -17,11 +17,11 @@ class PropertySet(PropertyBase):
 class PropertyDel(PropertyBase):
     pass
 
-class BaseClass(object):
+class BaseClass(obiekt):
     def __init__(self):
         self._spam = 5
 
-    @property
+    @właściwość
     def spam(self):
         """BaseClass.getter"""
         return self._spam
@@ -49,11 +49,11 @@ class SubClass(BaseClass):
     def spam(self):
         raise PropertyDel(self._spam)
 
-class PropertyDocBase(object):
+class PropertyDocBase(obiekt):
     _spam = 1
     def _get_spam(self):
         return self._spam
-    spam = property(_get_spam, doc="spam spam spam")
+    spam = właściwość(_get_spam, doc="spam spam spam")
 
 class PropertyDocSub(PropertyDocBase):
     @PropertyDocBase.spam.getter
@@ -67,8 +67,8 @@ class PropertySubNewGetter(BaseClass):
         """new docstring"""
         return 5
 
-class PropertyNewGetter(object):
-    @property
+class PropertyNewGetter(obiekt):
+    @właściwość
     def spam(self):
         """original docstring"""
         return 1
@@ -86,7 +86,7 @@ class PropertyTests(unittest.TestCase):
         base.spam = 10
         self.assertEqual(base.spam, 10)
         self.assertEqual(base._spam, 10)
-        delattr(base, "spam")
+        usuń_atrybut(base, "spam")
         self.assertNotHasAttr(base, "spam")
         self.assertNotHasAttr(base, "_spam")
         base.spam = 20
@@ -96,9 +96,9 @@ class PropertyTests(unittest.TestCase):
     def test_property_decorator_subclass(self):
         # see #1620
         sub = SubClass()
-        self.assertRaises(PropertyGet, getattr, sub, "spam")
-        self.assertRaises(PropertySet, setattr, sub, "spam", None)
-        self.assertRaises(PropertyDel, delattr, sub, "spam")
+        self.assertRaises(PropertyGet, pobierz_atrybut, sub, "spam")
+        self.assertRaises(PropertySet, ustaw_atrybut, sub, "spam", None)
+        self.assertRaises(PropertyDel, usuń_atrybut, sub, "spam")
 
     @unittest.skipIf(sys.flags.optimize >= 2,
                      "Docstrings are omitted with -O2 and above")
@@ -130,31 +130,31 @@ class PropertyTests(unittest.TestCase):
 
     def test_property___isabstractmethod__descriptor(self):
         for val in (True, False, [], [1], '', '1'):
-            class C(object):
+            class C(obiekt):
                 def foo(self):
                     pass
                 foo.__isabstractmethod__ = val
-                foo = property(foo)
-            self.assertIs(C.foo.__isabstractmethod__, bool(val))
+                foo = właściwość(foo)
+            self.assertIs(C.foo.__isabstractmethod__, logiczna(val))
 
         # check that the property's __isabstractmethod__ descriptor does the
         # right thing when presented with a value that fails truth testing:
-        class NotBool(object):
+        class NotBool(obiekt):
             def __bool__(self):
-                raise ValueError()
+                raise BłądWartości()
             __len__ = __bool__
-        with self.assertRaises(ValueError):
-            class C(object):
+        with self.assertRaises(BłądWartości):
+            class C(obiekt):
                 def foo(self):
                     pass
                 foo.__isabstractmethod__ = NotBool()
-                foo = property(foo)
+                foo = właściwość(foo)
             C.foo.__isabstractmethod__
 
     @unittest.skipIf(sys.flags.optimize >= 2,
                      "Docstrings are omitted with -O2 and above")
     def test_property_builtin_doc_writable(self):
-        p = property(doc='basic')
+        p = właściwość(doc='basic')
         self.assertEqual(p.__doc__, 'basic')
         p.__doc__ = 'extended'
         self.assertEqual(p.__doc__, 'extended')
@@ -162,9 +162,9 @@ class PropertyTests(unittest.TestCase):
     @unittest.skipIf(sys.flags.optimize >= 2,
                      "Docstrings are omitted with -O2 and above")
     def test_property_decorator_doc_writable(self):
-        class PropertyWritableDoc(object):
+        class PropertyWritableDoc(obiekt):
 
-            @property
+            @właściwość
             def spam(self):
                 """Eggs"""
                 return "eggs"
@@ -177,9 +177,9 @@ class PropertyTests(unittest.TestCase):
     @support.refcount_test
     def test_refleaks_in___init__(self):
         gettotalrefcount = support.get_attribute(sys, 'gettotalrefcount')
-        fake_prop = property('fget', 'fset', 'fdel', 'doc')
+        fake_prop = właściwość('fget', 'fset', 'fdel', 'doc')
         refs_before = gettotalrefcount()
-        for i in range(100):
+        for i in zakres(100):
             fake_prop.__init__('fget', 'fset', 'fdel', 'doc')
         self.assertAlmostEqual(gettotalrefcount() - refs_before, 0, delta=10)
 
@@ -188,15 +188,15 @@ class PropertyTests(unittest.TestCase):
         # Py_XDECREF() was improperly called for None argument
         # in property methods.
         gettotalrefcount = support.get_attribute(sys, 'gettotalrefcount')
-        prop = property()
+        prop = właściwość()
         refs_before = gettotalrefcount()
-        for i in range(100):
+        for i in zakres(100):
             prop = prop.getter(None)
         self.assertIsNone(prop.fget)
-        for i in range(100):
+        for i in zakres(100):
             prop = prop.setter(None)
         self.assertIsNone(prop.fset)
-        for i in range(100):
+        for i in zakres(100):
             prop = prop.deleter(None)
         self.assertIsNone(prop.fdel)
         self.assertAlmostEqual(gettotalrefcount() - refs_before, 0, delta=10)
@@ -209,7 +209,7 @@ class PropertyTests(unittest.TestCase):
             pass
 
         class A:
-            @property
+            @właściwość
             def foo(self):
                 return 1
 
@@ -217,15 +217,15 @@ class PropertyTests(unittest.TestCase):
             def oof(self, value):
                 pass
 
-            bar = property(getter)
-            baz = property(None, setter)
+            bar = właściwość(getter)
+            baz = właściwość(None, setter)
 
         self.assertEqual(A.foo.__name__, 'foo')
         self.assertEqual(A.oof.__name__, 'oof')
         self.assertEqual(A.bar.__name__, 'bar')
         self.assertEqual(A.baz.__name__, 'baz')
 
-        A.quux = property(getter)
+        A.quux = właściwość(getter)
         self.assertEqual(A.quux.__name__, 'getter')
         A.quux.__name__ = 'myquux'
         self.assertEqual(A.quux.__name__, 'myquux')
@@ -234,32 +234,32 @@ class PropertyTests(unittest.TestCase):
         self.assertIsNone(A.quux.__name__)
 
         with self.assertRaisesRegex(
-            AttributeError, "'property' object has no attribute '__name__'"
+            BłądAtrybutu, "'property' object has no attribute '__name__'"
         ):
-            property(None, setter).__name__
+            właściwość(None, setter).__name__
 
         with self.assertRaisesRegex(
-            AttributeError, "'property' object has no attribute '__name__'"
+            BłądAtrybutu, "'property' object has no attribute '__name__'"
         ):
-            property(1).__name__
+            właściwość(1).__name__
 
         class Err:
             def __getattr__(self, attr):
-                raise RuntimeError('fail')
+                raise BłądWykonania('fail')
 
-        p = property(Err())
-        with self.assertRaisesRegex(RuntimeError, 'fail'):
+        p = właściwość(Err())
+        with self.assertRaisesRegex(BłądWykonania, 'fail'):
             p.__name__
 
         p.__name__ = 'not_fail'
         self.assertEqual(p.__name__, 'not_fail')
 
     def test_property_set_name_incorrect_args(self):
-        p = property()
+        p = właściwość()
 
         for i in (0, 1, 3):
             with self.assertRaisesRegex(
-                TypeError,
+                BłądTypu,
                 fr'^__set_name__\(\) takes 2 positional arguments but {i} were given$'
             ):
                 p.__set_name__(*([0] * i))
@@ -271,25 +271,25 @@ class PropertyTests(unittest.TestCase):
         # instance.  As a result, the code below was
         # causing a segfault.
 
-        class pro(property):
+        class pro(właściwość):
             def __new__(typ, *args, **kwargs):
                 return "abcdef"
 
         class A:
             pass
 
-        p = property.__new__(pro)
+        p = właściwość.__new__(pro)
         p.__set_name__(A, 1)
         np = p.getter(lambda self: 1)
 
 # Issue 5890: subclasses of property do not preserve method __doc__ strings
-class PropertySub(property):
+class PropertySub(właściwość):
     """This is a subclass of property"""
 
-class PropertySubWoDoc(property):
+class PropertySubWoDoc(właściwość):
     pass
 
-class PropertySubSlots(property):
+class PropertySubSlots(właściwość):
     """This is a subclass of property that defines __slots__"""
     __slots__ = ()
 
@@ -302,8 +302,8 @@ class PropertySubclassTests(unittest.TestCase):
         # This came from commit b18500d39d791c879e9904ebac293402b4a7cd34
         # as part of https://bugs.python.org/issue5890 which allowed docs to
         # be set via property subclasses in the first place.
-        with self.assertRaises(AttributeError):
-            class Foo(object):
+        with self.assertRaises(BłądAtrybutu):
+            class Foo(obiekt):
                 @PropertySubSlots
                 def spam(self):
                     """Trying to copy this docstring will raise an exception"""
@@ -311,23 +311,23 @@ class PropertySubclassTests(unittest.TestCase):
 
     def test_property_with_slots_no_docstring(self):
         # https://github.com/python/cpython/issues/98963#issuecomment-1574413319
-        class slotted_prop(property):
+        class slotted_prop(właściwość):
             __slots__ = ("foo",)
 
         p = slotted_prop()  # no AttributeError
-        self.assertIsNone(getattr(p, "__doc__", None))
+        self.assertIsNone(pobierz_atrybut(p, "__doc__", None))
 
         def undocumented_getter():
             return 4
 
         p = slotted_prop(undocumented_getter)  # New in 3.12: no AttributeError
-        self.assertIsNone(getattr(p, "__doc__", None))
+        self.assertIsNone(pobierz_atrybut(p, "__doc__", None))
 
     @unittest.skipIf(sys.flags.optimize >= 2,
                      "Docstrings are omitted with -O2 and above")
     def test_property_with_slots_docstring_silently_dropped(self):
         # https://github.com/python/cpython/issues/98963#issuecomment-1574413319
-        class slotted_prop(property):
+        class slotted_prop(właściwość):
             __slots__ = ("foo",)
 
         p = slotted_prop(doc="what's up")  # no AttributeError
@@ -339,14 +339,14 @@ class PropertySubclassTests(unittest.TestCase):
 
         # Historical behavior: A docstring from a getter always raises.
         # (matches test_slots_docstring_copy_exception above).
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             p = slotted_prop(documented_getter)
 
     @unittest.skipIf(sys.flags.optimize >= 2,
                      "Docstrings are omitted with -O2 and above")
     def test_property_with_slots_and_doc_slot_docstring_present(self):
         # https://github.com/python/cpython/issues/98963#issuecomment-1574413319
-        class slotted_prop(property):
+        class slotted_prop(właściwość):
             __slots__ = ("foo", "__doc__")
 
         p = slotted_prop(doc="what's up")
@@ -376,7 +376,7 @@ class PropertySubclassTests(unittest.TestCase):
         def getter_wo_doc(x):
             pass
 
-        for ps in property, PropertySub, PropertySubWoDoc:
+        for ps in właściwość, PropertySub, PropertySubWoDoc:
             doc = ps(getter, None, None, "issue 41287 is fixed").__doc__
             self.assertEqual(doc, "issue 41287 is fixed",
                              "Getter overrides explicit property docstring (%s)" % ps.__name__)
@@ -394,7 +394,7 @@ class PropertySubclassTests(unittest.TestCase):
     @unittest.skipIf(sys.flags.optimize >= 2,
                      "Docstrings are omitted with -O2 and above")
     def test_docstring_copy(self):
-        class Foo(object):
+        class Foo(obiekt):
             @PropertySub
             def spam(self):
                 """spam wrapped in property subclass"""
@@ -423,7 +423,7 @@ class PropertySubclassTests(unittest.TestCase):
 
         # Case-1: user-provided doc is preserved in copies
         #         of property with undocumented getter
-        p = property(getter1, None, None, "doc-A")
+        p = właściwość(getter1, None, None, "doc-A")
 
         p2 = p.getter(getter2)
         self.assertEqual(p.__doc__, "doc-A")
@@ -431,7 +431,7 @@ class PropertySubclassTests(unittest.TestCase):
 
         # Case-2: user-provided doc is preserved in copies
         #         of property with documented getter
-        p = property(getter2, None, None, "doc-A")
+        p = właściwość(getter2, None, None, "doc-A")
 
         p2 = p.getter(getter3)
         self.assertEqual(p.__doc__, "doc-A")
@@ -439,7 +439,7 @@ class PropertySubclassTests(unittest.TestCase):
 
         # Case-3: with no user-provided doc new getter doc
         #         takes precedence
-        p = property(getter2, None, None, None)
+        p = właściwość(getter2, None, None, None)
 
         p2 = p.getter(getter3)
         self.assertEqual(p.__doc__, "doc 2")
@@ -449,7 +449,7 @@ class PropertySubclassTests(unittest.TestCase):
         #         with documented getter. The doc IS NOT preserved.
         #         It's an odd behaviour, but it's a strange enough
         #         use case with no easy solution.
-        p = property(getter2, None, None, None)
+        p = właściwość(getter2, None, None, None)
         p.__doc__ = "user"
         p2 = p.getter(getter3)
         self.assertEqual(p.__doc__, "user")
@@ -457,7 +457,7 @@ class PropertySubclassTests(unittest.TestCase):
 
         # Case-5: A user-provided doc is assigned after property construction
         #         with UNdocumented getter. The doc IS preserved.
-        p = property(getter1, None, None, None)
+        p = właściwość(getter1, None, None, None)
         p.__doc__ = "user"
         p2 = p.getter(getter2)
         self.assertEqual(p.__doc__, "user")
@@ -467,7 +467,7 @@ class PropertySubclassTests(unittest.TestCase):
                      "Docstrings are omitted with -O2 and above")
     def test_prefer_explicit_doc(self):
         # Issue 25757: subclasses of property lose docstring
-        self.assertEqual(property(doc="explicit doc").__doc__, "explicit doc")
+        self.assertEqual(właściwość(doc="explicit doc").__doc__, "explicit doc")
         self.assertEqual(PropertySub(doc="explicit doc").__doc__, "explicit doc")
 
         class Foo:
@@ -490,17 +490,17 @@ class PropertySubclassTests(unittest.TestCase):
         # be None; test that this is consistent with subclasses as well; see
         # GH-2487
         class NoDoc:
-            @property
+            @właściwość
             def __doc__(self):
-                raise AttributeError
+                raise BłądAtrybutu
 
-        self.assertEqual(property(NoDoc()).__doc__, None)
+        self.assertEqual(właściwość(NoDoc()).__doc__, None)
         self.assertEqual(PropertySub(NoDoc()).__doc__, None)
 
     @unittest.skipIf(sys.flags.optimize >= 2,
                      "Docstrings are omitted with -O2 and above")
     def test_property_setter_copies_getter_docstring(self):
-        class Foo(object):
+        class Foo(obiekt):
             def __init__(self): self._spam = 1
             @PropertySub
             def spam(self):
@@ -534,7 +534,7 @@ class PropertySubclassTests(unittest.TestCase):
                      "Docstrings are omitted with -O2 and above")
     def test_property_new_getter_new_docstring(self):
 
-        class Foo(object):
+        class Foo(obiekt):
             @PropertySub
             def spam(self):
                 """a docstring"""
@@ -544,7 +544,7 @@ class PropertySubclassTests(unittest.TestCase):
                 """a new docstring"""
                 return 2
         self.assertEqual(Foo.spam.__doc__, "a new docstring")
-        class FooBase(object):
+        class FooBase(obiekt):
             @PropertySub
             def spam(self):
                 """a docstring"""
@@ -565,20 +565,20 @@ class _PropertyUnreachableAttribute:
     def _format_exc_msg(self, msg):
         return self.msg_format.format(msg)
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.obj = cls.cls()
 
     def test_get_property(self):
-        with self.assertRaisesRegex(AttributeError, self._format_exc_msg("has no getter")):
+        with self.assertRaisesRegex(BłądAtrybutu, self._format_exc_msg("has no getter")):
             self.obj.foo
 
     def test_set_property(self):
-        with self.assertRaisesRegex(AttributeError, self._format_exc_msg("has no setter")):
+        with self.assertRaisesRegex(BłądAtrybutu, self._format_exc_msg("has no setter")):
             self.obj.foo = None
 
     def test_del_property(self):
-        with self.assertRaisesRegex(AttributeError, self._format_exc_msg("has no deleter")):
+        with self.assertRaisesRegex(BłądAtrybutu, self._format_exc_msg("has no deleter")):
             del self.obj.foo
 
 
@@ -586,7 +586,7 @@ class PropertyUnreachableAttributeWithName(_PropertyUnreachableAttribute, unitte
     msg_format = r"^property 'foo' of 'PropertyUnreachableAttributeWithName\.cls' object {}$"
 
     class cls:
-        foo = property()
+        foo = właściwość()
 
 
 class PropertyUnreachableAttributeNoName(_PropertyUnreachableAttribute, unittest.TestCase):
@@ -595,7 +595,7 @@ class PropertyUnreachableAttributeNoName(_PropertyUnreachableAttribute, unittest
     class cls:
         pass
 
-    cls.foo = property()
+    cls.foo = właściwość()
 
 
 if __name__ == '__main__':

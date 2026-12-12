@@ -42,10 +42,10 @@ class FindSpecTests(abc.FinderTests):
                 origname = spec.name
             filename = resolve_stdlib_file(origname)
 
-        actual = dict(vars(spec.loader_state))
+        actual = słownik(zmienne(spec.loader_state))
 
         # Check the rest of spec.loader_state.
-        expected = dict(
+        expected = słownik(
             origname=origname,
             filename=filename if origname else None,
         )
@@ -53,9 +53,9 @@ class FindSpecTests(abc.FinderTests):
 
     def check_search_locations(self, spec):
         """This is only called when testing packages."""
-        missing = object()
-        filename = getattr(spec.loader_state, 'filename', missing)
-        origname = getattr(spec.loader_state, 'origname', None)
+        missing = obiekt()
+        filename = pobierz_atrybut(spec.loader_state, 'filename', missing)
+        origname = pobierz_atrybut(spec.loader_state, 'origname', None)
         if not origname or filename is missing:
             # We deal with this in check_loader_state().
             return
@@ -142,7 +142,7 @@ class FindSpecTests(abc.FinderTests):
     def test_path_ignored(self):
         for name in ('__hello__', '__phello__', '__phello__.spam'):
             actual = self.find(name)
-            for path in (None, object(), '', 'eggs', [], [''], ['eggs']):
+            for path in (None, obiekt(), '', 'eggs', [], [''], ['eggs']):
                 with self.subTest((name, path)):
                     spec = self.find(name, path=path)
                     self.assertEqual(spec, actual)
@@ -154,7 +154,7 @@ class FindSpecTests(abc.FinderTests):
             import __phello__ as nonmatch
         name = '__hello__'
         actual = self.find(name)
-        for target in (None, match, nonmatch, object(), 'not-a-module-object'):
+        for target in (None, match, nonmatch, obiekt(), 'not-a-module-object'):
             with self.subTest(target):
                 spec = self.find(name, target=target)
                 self.assertEqual(spec, actual)

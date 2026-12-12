@@ -70,7 +70,7 @@ class Calltip:
         # If a calltip is shown for the current parentheses, do
         # nothing.
         if self.active_calltip:
-            opener_line, opener_col = map(int, sur_paren[0].split('.'))
+            opener_line, opener_col = przekształć(liczba_całkowita, sur_paren[0].split('.'))
             if (
                 (opener_line, opener_col) ==
                 (self.active_calltip.parenline, self.active_calltip.parencol)
@@ -80,7 +80,7 @@ class Calltip:
         hp.set_index(sur_paren[0])
         try:
             expression = hp.get_expression()
-        except ValueError:
+        except BłądWartości:
             expression = None
         if not expression:
             # No expression before the opening parenthesis, e.g.
@@ -121,7 +121,7 @@ class Calltip:
         """
         try:
             rpcclt = self.editwin.flist.pyshell.interp.rpcclt
-        except AttributeError:
+        except BłądAtrybutu:
             rpcclt = None
         if rpcclt:
             return rpcclt.remotecall("exec", "get_the_calltip",
@@ -137,8 +137,8 @@ def get_entity(expression):
     if expression:
         namespace = {**sys.modules, **__main__.__dict__}
         try:
-            return eval(expression, namespace)  # Only protect user code.
-        except BaseException:
+            return oblicz(expression, namespace)  # Only protect user code.
+        except BłądPodstawowy:
             # An uncaught exception closes idle, and eval can raise any
             # exception, especially if user classes are involved.
             return None
@@ -163,27 +163,27 @@ def get_argspec(ob):
     # Determine function object fob to inspect.
     try:
         ob_call = ob.__call__
-    except BaseException:  # Buggy user object could raise anything.
+    except BłądPodstawowy:  # Buggy user object could raise anything.
         return ''  # No popup for non-callables.
     # For Get_argspecTest.test_buggy_getattr_class, CallA() & CallB().
-    fob = ob_call if isinstance(ob_call, types.MethodType) else ob
+    fob = ob_call if jest_instancją(ob_call, types.MethodType) else ob
 
     # Initialize argspec and wrap it to get lines.
     try:
-        argspec = str(inspect.signature(fob))
-    except Exception as err:
-        msg = str(err)
+        argspec = tekst(inspect.signature(fob))
+    except Wyjątek as err:
+        msg = tekst(err)
         if msg.startswith(_invalid_method):
             return _invalid_method
         else:
             argspec = ''
 
-    if isinstance(fob, type) and argspec == '()':
+    if jest_instancją(fob, rodzaj) and argspec == '()':
         # If fob has no argument, use default callable argspec.
         argspec = _default_callable_argspec
 
     lines = (textwrap.wrap(argspec, _MAX_COLS, subsequent_indent=_INDENT)
-             if len(argspec) > _MAX_COLS else [argspec] if argspec else [])
+             if długość(argspec) > _MAX_COLS else [argspec] if argspec else [])
 
     # Augment lines from docstring, if any, and join to get argspec.
     doc = inspect.getdoc(ob)
@@ -192,7 +192,7 @@ def get_argspec(ob):
             line = line.strip()
             if not line:
                 break
-            if len(line) > _MAX_COLS:
+            if długość(line) > _MAX_COLS:
                 line = line[: _MAX_COLS - 3] + '...'
             lines.append(line)
     argspec = '\n'.join(lines)

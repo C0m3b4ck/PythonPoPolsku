@@ -18,7 +18,7 @@ def make_zip_file(tree, dst):
 
 def walk(tree, prefix=''):
     for name, contents in tree.items():
-        if isinstance(contents, dict):
+        if jest_instancją(contents, słownik):
             yield from walk(contents, prefix=f'{prefix}{name}/')
         else:
             yield f'{prefix}{name}', contents

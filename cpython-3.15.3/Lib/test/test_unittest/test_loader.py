@@ -59,7 +59,7 @@ class Test_TestLoader(unittest.TestCase):
         loader = unittest.TestLoader()
         try:
             loader.loadTestsFromTestCase(NotATestCase)
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail('Should raise TypeError')
@@ -81,7 +81,7 @@ class Test_TestLoader(unittest.TestCase):
 
         suite = loader.loadTestsFromTestCase(Foo)
         self.assertIsInstance(suite, loader.suiteClass)
-        self.assertEqual(list(suite), [Foo('runTest')])
+        self.assertEqual(lista(suite), [Foo('runTest')])
 
     # "Do not load any tests from `TestCase` class itself."
     def test_loadTestsFromTestCase__from_TestCase(self):
@@ -89,7 +89,7 @@ class Test_TestLoader(unittest.TestCase):
 
         suite = loader.loadTestsFromTestCase(unittest.TestCase)
         self.assertIsInstance(suite, loader.suiteClass)
-        self.assertEqual(list(suite), [])
+        self.assertEqual(lista(suite), [])
 
     # "Do not load any tests from `FunctionTestCase` class."
     def test_loadTestsFromTestCase__from_FunctionTestCase(self):
@@ -97,7 +97,7 @@ class Test_TestLoader(unittest.TestCase):
 
         suite = loader.loadTestsFromTestCase(unittest.FunctionTestCase)
         self.assertIsInstance(suite, loader.suiteClass)
-        self.assertEqual(list(suite), [])
+        self.assertEqual(lista(suite), [])
 
     # "Do not load any tests from a TestCase-derived class that is an abstract
     # base class."
@@ -113,7 +113,7 @@ class Test_TestLoader(unittest.TestCase):
         loader = unittest.TestLoader()
         suite = loader.loadTestsFromTestCase(Foo)
         self.assertEqual(loader.loadTestsFromTestCase(FooBase), empty_suite)
-        self.assertEqual(list(suite), [Foo('test')])
+        self.assertEqual(lista(suite), [Foo('test')])
 
     ################################################################
     ### /Tests for TestLoader.loadTestsFromTestCase
@@ -134,7 +134,7 @@ class Test_TestLoader(unittest.TestCase):
         self.assertIsInstance(suite, loader.suiteClass)
 
         expected = [loader.suiteClass([MyTestCase('test')])]
-        self.assertEqual(list(suite), expected)
+        self.assertEqual(lista(suite), expected)
 
     # "This test ensures that internal `TestCase` subclasses are not loaded"
     def test_loadTestsFromModule__TestCase_subclass_internals(self):
@@ -147,7 +147,7 @@ class Test_TestLoader(unittest.TestCase):
         loader = unittest.TestLoader()
         suite = loader.loadTestsFromModule(m)
         self.assertIsInstance(suite, loader.suiteClass)
-        self.assertEqual(list(suite), [])
+        self.assertEqual(lista(suite), [])
 
     # "This method searches `module` for classes derived from TestCase"
     #
@@ -158,7 +158,7 @@ class Test_TestLoader(unittest.TestCase):
         loader = unittest.TestLoader()
         suite = loader.loadTestsFromModule(m)
         self.assertIsInstance(suite, loader.suiteClass)
-        self.assertEqual(list(suite), [])
+        self.assertEqual(lista(suite), [])
 
     # "This method searches `module` for classes derived from TestCase"
     #
@@ -173,7 +173,7 @@ class Test_TestLoader(unittest.TestCase):
         suite = loader.loadTestsFromModule(m)
         self.assertIsInstance(suite, loader.suiteClass)
 
-        self.assertEqual(list(suite), [loader.suiteClass()])
+        self.assertEqual(lista(suite), [loader.suiteClass()])
 
     # "This method searches `module` for classes derived from TestCase"s
     #
@@ -190,14 +190,14 @@ class Test_TestLoader(unittest.TestCase):
             def test(self):
                 pass
 
-        class NotAModule(object):
+        class NotAModule(obiekt):
             test_2 = MyTestCase
 
         loader = unittest.TestLoader()
         suite = loader.loadTestsFromModule(NotAModule)
 
         reference = [unittest.TestSuite([MyTestCase('test')])]
-        self.assertEqual(list(suite), reference)
+        self.assertEqual(lista(suite), reference)
 
 
     # Check that loadTestsFromModule honors a module
@@ -223,9 +223,9 @@ class Test_TestLoader(unittest.TestCase):
 
         # In Python 3.12, the undocumented and unofficial use_load_tests has
         # been removed.
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             loader.loadTestsFromModule(m, False)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             loader.loadTestsFromModule(m, use_load_tests=False)
 
     def test_loadTestsFromModule__pattern(self):
@@ -251,7 +251,7 @@ class Test_TestLoader(unittest.TestCase):
         m = types.ModuleType('m')
 
         def load_tests(loader, tests, pattern):
-            raise TypeError('some failure')
+            raise BłądTypu('some failure')
         m.load_tests = load_tests
 
         loader = unittest.TestLoader()
@@ -260,14 +260,14 @@ class Test_TestLoader(unittest.TestCase):
         self.assertEqual(suite.countTestCases(), 1)
         # Errors loading the suite are also captured for introspection.
         self.assertNotEqual([], loader.errors)
-        self.assertEqual(1, len(loader.errors))
+        self.assertEqual(1, długość(loader.errors))
         error = loader.errors[0]
         self.assertTrue(
             'Failed to call load_tests:' in error,
             'missing error string in %r' % error)
-        test = list(suite)[0]
+        test = lista(suite)[0]
 
-        self.assertRaisesRegex(TypeError, "some failure", test.m)
+        self.assertRaisesRegex(BłądTypu, "some failure", test.m)
 
     # Check that loadTestsFromModule skips abstract base classes derived from
     # TestCase, which can't be instantiated.
@@ -285,7 +285,7 @@ class Test_TestLoader(unittest.TestCase):
         loader = unittest.TestLoader()
         suite = loader.loadTestsFromModule(m)
         expected = [loader.suiteClass([MyTestCase('test')])]
-        self.assertEqual(list(suite), expected)
+        self.assertEqual(lista(suite), expected)
 
     ################################################################
     ### /Tests for TestLoader.loadTestsFromModule()
@@ -304,8 +304,8 @@ class Test_TestLoader(unittest.TestCase):
 
         try:
             loader.loadTestsFromName('')
-        except ValueError as e:
-            self.assertEqual(str(e), "Empty module name")
+        except BłądWartości as e:
+            self.assertEqual(tekst(e), "Empty module name")
         else:
             self.fail("TestLoader.loadTestsFromName failed to raise ValueError")
 
@@ -326,7 +326,7 @@ class Test_TestLoader(unittest.TestCase):
             expected, error,
             'missing error string in %r' % error)
         self.assertRaisesRegex(
-            ImportError, expected_regex, getattr(test, 'abc () //'))
+            BłądImportu, expected_regex, pobierz_atrybut(test, 'abc () //'))
 
     # "The specifier name is a ``dotted name'' that may resolve ... to a
     # module"
@@ -341,7 +341,7 @@ class Test_TestLoader(unittest.TestCase):
         self.assertIn(
             expected, error,
             'missing error string in %r' % error)
-        self.assertRaisesRegex(ImportError, expected, test.sdasfasfasdf)
+        self.assertRaisesRegex(BłądImportu, expected, test.sdasfasfasdf)
 
     # "The specifier name is a ``dotted name'' that may resolve either to
     # a module, a test case class, a TestSuite instance, a test method
@@ -358,7 +358,7 @@ class Test_TestLoader(unittest.TestCase):
         self.assertIn(
             expected, error,
             'missing error string in %r' % error)
-        self.assertRaisesRegex(AttributeError, expected, test.sdasfasfasdf)
+        self.assertRaisesRegex(BłądAtrybutu, expected, test.sdasfasfasdf)
 
     # "The specifier name is a ``dotted name'' that may resolve either to
     # a module, a test case class, a TestSuite instance, a test method
@@ -375,7 +375,7 @@ class Test_TestLoader(unittest.TestCase):
         self.assertIn(
             expected, error,
             'missing error string in %r' % error)
-        self.assertRaisesRegex(ImportError, expected, test.sdasfasfasdf)
+        self.assertRaisesRegex(BłądImportu, expected, test.sdasfasfasdf)
 
     # "The specifier name is a ``dotted name'' that may resolve either to
     # a module, a test case class, a TestSuite instance, a test method
@@ -393,7 +393,7 @@ class Test_TestLoader(unittest.TestCase):
         self.assertIn(
             expected, error,
             'missing error string in %r' % error)
-        self.assertRaisesRegex(AttributeError, expected, test.sdasfasfasdf)
+        self.assertRaisesRegex(BłądAtrybutu, expected, test.sdasfasfasdf)
 
     # "The specifier name is a ``dotted name'' that may resolve either to
     # a module, a test case class, a TestSuite instance, a test method
@@ -415,7 +415,7 @@ class Test_TestLoader(unittest.TestCase):
         self.assertIn(
             expected, error,
             'missing error string in %r' % error)
-        self.assertRaisesRegex(AttributeError, expected, getattr(test, ''))
+        self.assertRaisesRegex(BłądAtrybutu, expected, pobierz_atrybut(test, ''))
 
     # "The specifier name is a ``dotted name'' that may resolve either to
     # a module, a test case class, a TestSuite instance, a test method
@@ -438,7 +438,7 @@ class Test_TestLoader(unittest.TestCase):
             expected, error,
             'missing error string in %r' % error)
         self.assertRaisesRegex(
-            AttributeError, expected_regex, getattr(test, 'abc () //'))
+            BłądAtrybutu, expected_regex, pobierz_atrybut(test, 'abc () //'))
 
     # "The method optionally resolves name relative to the given module"
     #
@@ -454,14 +454,14 @@ class Test_TestLoader(unittest.TestCase):
             def test(self):
                 pass
 
-        class NotAModule(object):
+        class NotAModule(obiekt):
             test_2 = MyTestCase
 
         loader = unittest.TestLoader()
         suite = loader.loadTestsFromName('test_2', NotAModule)
 
         reference = [MyTestCase('test')]
-        self.assertEqual(list(suite), reference)
+        self.assertEqual(lista(suite), reference)
 
     # "The specifier name is a ``dotted name'' that may resolve either to
     # a module, a test case class, a TestSuite instance, a test method
@@ -472,12 +472,12 @@ class Test_TestLoader(unittest.TestCase):
     # object?
     def test_loadTestsFromName__relative_bad_object(self):
         m = types.ModuleType('m')
-        m.testcase_1 = object()
+        m.testcase_1 = obiekt()
 
         loader = unittest.TestLoader()
         try:
             loader.loadTestsFromName('testcase_1', m)
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("Should have raised TypeError")
@@ -494,7 +494,7 @@ class Test_TestLoader(unittest.TestCase):
         loader = unittest.TestLoader()
         suite = loader.loadTestsFromName('testcase_1', m)
         self.assertIsInstance(suite, loader.suiteClass)
-        self.assertEqual(list(suite), [MyTestCase('test')])
+        self.assertEqual(lista(suite), [MyTestCase('test')])
 
     # "The specifier name is a ``dotted name'' that may resolve either to
     # a module, a test case class, a TestSuite instance, a test method
@@ -511,7 +511,7 @@ class Test_TestLoader(unittest.TestCase):
         suite = loader.loadTestsFromName('testsuite', m)
         self.assertIsInstance(suite, loader.suiteClass)
 
-        self.assertEqual(list(suite), [MyTestCase('test')])
+        self.assertEqual(lista(suite), [MyTestCase('test')])
 
     # "The specifier name is a ``dotted name'' that may resolve ... to
     # ... a test method within a test case class"
@@ -526,7 +526,7 @@ class Test_TestLoader(unittest.TestCase):
         suite = loader.loadTestsFromName('testcase_1.test', m)
         self.assertIsInstance(suite, loader.suiteClass)
 
-        self.assertEqual(list(suite), [MyTestCase('test')])
+        self.assertEqual(lista(suite), [MyTestCase('test')])
 
     # "The specifier name is a ``dotted name'' that may resolve either to
     # a module, a test case class, a TestSuite instance, a test method
@@ -550,7 +550,7 @@ class Test_TestLoader(unittest.TestCase):
         self.assertIn(
             expected, error,
             'missing error string in %r' % error)
-        self.assertRaisesRegex(AttributeError, expected, test.testfoo)
+        self.assertRaisesRegex(BłądAtrybutu, expected, test.testfoo)
 
     # "The specifier name is a ``dotted name'' that may resolve ... to
     # ... a callable object which returns a ... TestSuite instance"
@@ -565,7 +565,7 @@ class Test_TestLoader(unittest.TestCase):
         loader = unittest.TestLoader()
         suite = loader.loadTestsFromName('return_TestSuite', m)
         self.assertIsInstance(suite, loader.suiteClass)
-        self.assertEqual(list(suite), [testcase_1, testcase_2])
+        self.assertEqual(lista(suite), [testcase_1, testcase_2])
 
     # "The specifier name is a ``dotted name'' that may resolve ... to
     # ... a callable object which returns a TestCase ... instance"
@@ -579,7 +579,7 @@ class Test_TestLoader(unittest.TestCase):
         loader = unittest.TestLoader()
         suite = loader.loadTestsFromName('return_TestCase', m)
         self.assertIsInstance(suite, loader.suiteClass)
-        self.assertEqual(list(suite), [testcase_1])
+        self.assertEqual(lista(suite), [testcase_1])
 
     # "The specifier name is a ``dotted name'' that may resolve ... to
     # ... a callable object which returns a TestCase ... instance"
@@ -599,7 +599,7 @@ class Test_TestLoader(unittest.TestCase):
         loader.suiteClass = SubTestSuite
         suite = loader.loadTestsFromName('return_TestCase', m)
         self.assertIsInstance(suite, loader.suiteClass)
-        self.assertEqual(list(suite), [testcase_1])
+        self.assertEqual(lista(suite), [testcase_1])
 
     # "The specifier name is a ``dotted name'' that may resolve ... to
     # ... a test method within a test case class"
@@ -620,7 +620,7 @@ class Test_TestLoader(unittest.TestCase):
         suite = loader.loadTestsFromName('testcase_1.test', m)
         self.assertIsInstance(suite, loader.suiteClass)
 
-        self.assertEqual(list(suite), [MyTestCase('test')])
+        self.assertEqual(lista(suite), [MyTestCase('test')])
 
     # "The specifier name is a ``dotted name'' that may resolve ... to
     # ... a callable object which returns a TestCase or TestSuite instance"
@@ -635,7 +635,7 @@ class Test_TestLoader(unittest.TestCase):
         loader = unittest.TestLoader()
         try:
             suite = loader.loadTestsFromName('return_wrong', m)
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("TestLoader.loadTestsFromName failed to raise TypeError")
@@ -654,7 +654,7 @@ class Test_TestLoader(unittest.TestCase):
             suite = loader.loadTestsFromName(module_name)
 
             self.assertIsInstance(suite, loader.suiteClass)
-            self.assertEqual(list(suite), [])
+            self.assertEqual(lista(suite), [])
 
             # module should now be loaded, thanks to loadTestsFromName()
             self.assertIn(module_name, sys.modules)
@@ -680,9 +680,9 @@ class Test_TestLoader(unittest.TestCase):
         self.assertEqual(suite.countTestCases(), 1)
         # Errors loading the suite are also captured for introspection.
         self.assertNotEqual([], loader.errors)
-        self.assertEqual(1, len(loader.errors))
+        self.assertEqual(1, długość(loader.errors))
         error = loader.errors[0]
-        test = list(suite)[0]
+        test = lista(suite)[0]
         return error, test
 
     # "Similar to loadTestsFromName(), but takes a sequence of names rather
@@ -694,7 +694,7 @@ class Test_TestLoader(unittest.TestCase):
 
         suite = loader.loadTestsFromNames([])
         self.assertIsInstance(suite, loader.suiteClass)
-        self.assertEqual(list(suite), [])
+        self.assertEqual(lista(suite), [])
 
     # "Similar to loadTestsFromName(), but takes a sequence of names rather
     # than a single name."
@@ -709,7 +709,7 @@ class Test_TestLoader(unittest.TestCase):
 
         suite = loader.loadTestsFromNames([], unittest)
         self.assertIsInstance(suite, loader.suiteClass)
-        self.assertEqual(list(suite), [])
+        self.assertEqual(lista(suite), [])
 
     # "The specifier name is a ``dotted name'' that may resolve either to
     # a module, a test case class, a TestSuite instance, a test method
@@ -722,8 +722,8 @@ class Test_TestLoader(unittest.TestCase):
 
         try:
             loader.loadTestsFromNames([''])
-        except ValueError as e:
-            self.assertEqual(str(e), "Empty module name")
+        except BłądWartości as e:
+            self.assertEqual(tekst(e), "Empty module name")
         else:
             self.fail("TestLoader.loadTestsFromNames failed to raise ValueError")
 
@@ -738,14 +738,14 @@ class Test_TestLoader(unittest.TestCase):
 
         # XXX Should this raise ValueError or ImportError?
         suite = loader.loadTestsFromNames(['abc () //'])
-        error, test = self.check_deferred_error(loader, list(suite)[0])
+        error, test = self.check_deferred_error(loader, lista(suite)[0])
         expected = "Failed to import test module: abc () //"
         expected_regex = r"Failed to import test module: abc \(\) //"
         self.assertIn(
             expected,  error,
             'missing error string in %r' % error)
         self.assertRaisesRegex(
-            ImportError, expected_regex, getattr(test, 'abc () //'))
+            BłądImportu, expected_regex, pobierz_atrybut(test, 'abc () //'))
 
     # "The specifier name is a ``dotted name'' that may resolve either to
     # a module, a test case class, a TestSuite instance, a test method
@@ -757,12 +757,12 @@ class Test_TestLoader(unittest.TestCase):
         loader = unittest.TestLoader()
 
         suite = loader.loadTestsFromNames(['sdasfasfasdf'])
-        error, test = self.check_deferred_error(loader, list(suite)[0])
+        error, test = self.check_deferred_error(loader, lista(suite)[0])
         expected = "Failed to import test module: sdasfasfasdf"
         self.assertIn(
             expected, error,
             'missing error string in %r' % error)
-        self.assertRaisesRegex(ImportError, expected, test.sdasfasfasdf)
+        self.assertRaisesRegex(BłądImportu, expected, test.sdasfasfasdf)
 
     # "The specifier name is a ``dotted name'' that may resolve either to
     # a module, a test case class, a TestSuite instance, a test method
@@ -775,12 +775,12 @@ class Test_TestLoader(unittest.TestCase):
 
         suite = loader.loadTestsFromNames(
             ['unittest.loader.sdasfasfasdf', 'test.test_unittest.dummy'])
-        error, test = self.check_deferred_error(loader, list(suite)[0])
+        error, test = self.check_deferred_error(loader, lista(suite)[0])
         expected = "module 'unittest.loader' has no attribute 'sdasfasfasdf'"
         self.assertIn(
             expected, error,
             'missing error string in %r' % error)
-        self.assertRaisesRegex(AttributeError, expected, test.sdasfasfasdf)
+        self.assertRaisesRegex(BłądAtrybutu, expected, test.sdasfasfasdf)
 
     # "The specifier name is a ``dotted name'' that may resolve either to
     # a module, a test case class, a TestSuite instance, a test method
@@ -795,12 +795,12 @@ class Test_TestLoader(unittest.TestCase):
         loader = unittest.TestLoader()
 
         suite = loader.loadTestsFromNames(['sdasfasfasdf'], unittest)
-        error, test = self.check_deferred_error(loader, list(suite)[0])
+        error, test = self.check_deferred_error(loader, lista(suite)[0])
         expected = "module 'unittest' has no attribute 'sdasfasfasdf'"
         self.assertIn(
             expected, error,
             'missing error string in %r' % error)
-        self.assertRaisesRegex(AttributeError, expected, test.sdasfasfasdf)
+        self.assertRaisesRegex(BłądAtrybutu, expected, test.sdasfasfasdf)
 
     # "The specifier name is a ``dotted name'' that may resolve either to
     # a module, a test case class, a TestSuite instance, a test method
@@ -815,12 +815,12 @@ class Test_TestLoader(unittest.TestCase):
         loader = unittest.TestLoader()
 
         suite = loader.loadTestsFromNames(['TestCase', 'sdasfasfasdf'], unittest)
-        error, test = self.check_deferred_error(loader, list(suite)[1])
+        error, test = self.check_deferred_error(loader, lista(suite)[1])
         expected = "module 'unittest' has no attribute 'sdasfasfasdf'"
         self.assertIn(
             expected, error,
             'missing error string in %r' % error)
-        self.assertRaisesRegex(AttributeError, expected, test.sdasfasfasdf)
+        self.assertRaisesRegex(BłądAtrybutu, expected, test.sdasfasfasdf)
 
     # "The specifier name is a ``dotted name'' that may resolve either to
     # a module, a test case class, a TestSuite instance, a test method
@@ -837,12 +837,12 @@ class Test_TestLoader(unittest.TestCase):
         loader = unittest.TestLoader()
 
         suite = loader.loadTestsFromNames([''], unittest)
-        error, test = self.check_deferred_error(loader, list(suite)[0])
+        error, test = self.check_deferred_error(loader, lista(suite)[0])
         expected = "has no attribute ''"
         self.assertIn(
             expected, error,
             'missing error string in %r' % error)
-        self.assertRaisesRegex(AttributeError, expected, getattr(test, ''))
+        self.assertRaisesRegex(BłądAtrybutu, expected, pobierz_atrybut(test, ''))
 
     # "The specifier name is a ``dotted name'' that may resolve either to
     # a module, a test case class, a TestSuite instance, a test method
@@ -857,14 +857,14 @@ class Test_TestLoader(unittest.TestCase):
 
         # XXX Should this raise AttributeError or ValueError?
         suite = loader.loadTestsFromNames(['abc () //'], unittest)
-        error, test = self.check_deferred_error(loader, list(suite)[0])
+        error, test = self.check_deferred_error(loader, lista(suite)[0])
         expected = "module 'unittest' has no attribute 'abc () //'"
         expected_regex = r"module 'unittest' has no attribute 'abc \(\) //'"
         self.assertIn(
             expected, error,
             'missing error string in %r' % error)
         self.assertRaisesRegex(
-            AttributeError, expected_regex, getattr(test, 'abc () //'))
+            BłądAtrybutu, expected_regex, pobierz_atrybut(test, 'abc () //'))
 
     # "The method optionally resolves name relative to the given module"
     #
@@ -878,14 +878,14 @@ class Test_TestLoader(unittest.TestCase):
             def test(self):
                 pass
 
-        class NotAModule(object):
+        class NotAModule(obiekt):
             test_2 = MyTestCase
 
         loader = unittest.TestLoader()
         suite = loader.loadTestsFromNames(['test_2'], NotAModule)
 
         reference = [unittest.TestSuite([MyTestCase('test')])]
-        self.assertEqual(list(suite), reference)
+        self.assertEqual(lista(suite), reference)
 
     # "The specifier name is a ``dotted name'' that may resolve either to
     # a module, a test case class, a TestSuite instance, a test method
@@ -896,12 +896,12 @@ class Test_TestLoader(unittest.TestCase):
     # object?
     def test_loadTestsFromNames__relative_bad_object(self):
         m = types.ModuleType('m')
-        m.testcase_1 = object()
+        m.testcase_1 = obiekt()
 
         loader = unittest.TestLoader()
         try:
             loader.loadTestsFromNames(['testcase_1'], m)
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("Should have raised TypeError")
@@ -920,7 +920,7 @@ class Test_TestLoader(unittest.TestCase):
         self.assertIsInstance(suite, loader.suiteClass)
 
         expected = loader.suiteClass([MyTestCase('test')])
-        self.assertEqual(list(suite), [expected])
+        self.assertEqual(lista(suite), [expected])
 
     # "The specifier name is a ``dotted name'' that may resolve ... to
     # ... a TestSuite instance"
@@ -935,7 +935,7 @@ class Test_TestLoader(unittest.TestCase):
         suite = loader.loadTestsFromNames(['testsuite'], m)
         self.assertIsInstance(suite, loader.suiteClass)
 
-        self.assertEqual(list(suite), [m.testsuite])
+        self.assertEqual(lista(suite), [m.testsuite])
 
     # "The specifier name is a ``dotted name'' that may resolve ... to ... a
     # test method within a test case class"
@@ -951,7 +951,7 @@ class Test_TestLoader(unittest.TestCase):
         self.assertIsInstance(suite, loader.suiteClass)
 
         ref_suite = unittest.TestSuite([MyTestCase('test')])
-        self.assertEqual(list(suite), [ref_suite])
+        self.assertEqual(lista(suite), [ref_suite])
 
     # #14971: Make sure the dotted name resolution works even if the actual
     # function doesn't have the same name as is used to find it.
@@ -967,7 +967,7 @@ class Test_TestLoader(unittest.TestCase):
         self.assertIsInstance(suite, loader.suiteClass)
 
         ref_suite = unittest.TestSuite([MyTestCase('test')])
-        self.assertEqual(list(suite), [ref_suite])
+        self.assertEqual(lista(suite), [ref_suite])
 
     # "The specifier name is a ``dotted name'' that may resolve ... to ... a
     # test method within a test case class"
@@ -983,12 +983,12 @@ class Test_TestLoader(unittest.TestCase):
 
         loader = unittest.TestLoader()
         suite = loader.loadTestsFromNames(['testcase_1.testfoo'], m)
-        error, test = self.check_deferred_error(loader, list(suite)[0])
+        error, test = self.check_deferred_error(loader, lista(suite)[0])
         expected = "type object 'MyTestCase' has no attribute 'testfoo'"
         self.assertIn(
             expected, error,
             'missing error string in %r' % error)
-        self.assertRaisesRegex(AttributeError, expected, test.testfoo)
+        self.assertRaisesRegex(BłądAtrybutu, expected, test.testfoo)
 
     # "The specifier name is a ``dotted name'' that may resolve ... to
     # ... a callable object which returns a ... TestSuite instance"
@@ -1005,7 +1005,7 @@ class Test_TestLoader(unittest.TestCase):
         self.assertIsInstance(suite, loader.suiteClass)
 
         expected = unittest.TestSuite([testcase_1, testcase_2])
-        self.assertEqual(list(suite), [expected])
+        self.assertEqual(lista(suite), [expected])
 
     # "The specifier name is a ``dotted name'' that may resolve ... to
     # ... a callable object which returns a TestCase ... instance"
@@ -1021,7 +1021,7 @@ class Test_TestLoader(unittest.TestCase):
         self.assertIsInstance(suite, loader.suiteClass)
 
         ref_suite = unittest.TestSuite([testcase_1])
-        self.assertEqual(list(suite), [ref_suite])
+        self.assertEqual(lista(suite), [ref_suite])
 
     # "The specifier name is a ``dotted name'' that may resolve ... to
     # ... a callable object which returns a TestCase or TestSuite instance"
@@ -1035,7 +1035,7 @@ class Test_TestLoader(unittest.TestCase):
 
         testcase_1 = Test1('test')
         class Foo(unittest.TestCase):
-            @staticmethod
+            @metoda_statyczna
             def foo():
                 return testcase_1
         m.Foo = Foo
@@ -1045,7 +1045,7 @@ class Test_TestLoader(unittest.TestCase):
         self.assertIsInstance(suite, loader.suiteClass)
 
         ref_suite = unittest.TestSuite([testcase_1])
-        self.assertEqual(list(suite), [ref_suite])
+        self.assertEqual(lista(suite), [ref_suite])
 
     # "The specifier name is a ``dotted name'' that may resolve ... to
     # ... a callable object which returns a TestCase or TestSuite instance"
@@ -1060,7 +1060,7 @@ class Test_TestLoader(unittest.TestCase):
         loader = unittest.TestLoader()
         try:
             suite = loader.loadTestsFromNames(['return_wrong'], m)
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("TestLoader.loadTestsFromNames failed to raise TypeError")
@@ -1079,7 +1079,7 @@ class Test_TestLoader(unittest.TestCase):
             suite = loader.loadTestsFromNames([module_name])
 
             self.assertIsInstance(suite, loader.suiteClass)
-            self.assertEqual(list(suite), [unittest.TestSuite()])
+            self.assertEqual(lista(suite), [unittest.TestSuite()])
 
             # module should now be loaded, thanks to loadTestsFromName()
             self.assertIn(module_name, sys.modules)
@@ -1099,7 +1099,7 @@ class Test_TestLoader(unittest.TestCase):
 
         loader = unittest.TestLoader()
         for name in 'Foo.test_1', 'Foo.test_2':
-            with self.subTest(name=name), self.assertRaisesRegex(TypeError,
+            with self.subTest(name=name), self.assertRaisesRegex(BłądTypu,
                     "Cannot instantiate abstract test case Foo"):
                 loader.loadTestsFromNames([name], m)
 
@@ -1143,7 +1143,7 @@ class Test_TestLoader(unittest.TestCase):
     # XXX It's too late in the 2.5 release cycle to fix this, but it should
     # probably be revisited for 2.6
     def test_getTestCaseNames__not_a_TestCase(self):
-        class BadCase(int):
+        class BadCase(liczba_całkowita):
             def test_foo(self):
                 pass
 
@@ -1268,10 +1268,10 @@ class Test_TestLoader(unittest.TestCase):
 
         loader = unittest.TestLoader()
         loader.testMethodPrefix = 'foo'
-        self.assertEqual(list(loader.loadTestsFromModule(m)), tests_1)
+        self.assertEqual(lista(loader.loadTestsFromModule(m)), tests_1)
 
         loader.testMethodPrefix = 'test'
-        self.assertEqual(list(loader.loadTestsFromModule(m)), tests_2)
+        self.assertEqual(lista(loader.loadTestsFromModule(m)), tests_2)
 
     # "String giving the prefix of method names which will be interpreted as
     # test methods"
@@ -1363,7 +1363,7 @@ class Test_TestLoader(unittest.TestCase):
         loader.sortTestMethodsUsing = reversed_cmp
 
         tests = [loader.suiteClass([Foo('test_2'), Foo('test_1')])]
-        self.assertEqual(list(loader.loadTestsFromModule(m)), tests)
+        self.assertEqual(lista(loader.loadTestsFromModule(m)), tests)
 
     # "Function to be used to compare method names when sorting them in
     # getTestCaseNames() and all the loadTestsFromX() methods"
@@ -1399,7 +1399,7 @@ class Test_TestLoader(unittest.TestCase):
         loader.sortTestMethodsUsing = reversed_cmp
 
         tests = [loader.suiteClass([Foo('test_2'), Foo('test_1')])]
-        self.assertEqual(list(loader.loadTestsFromNames(['Foo'], m)), tests)
+        self.assertEqual(lista(loader.loadTestsFromNames(['Foo'], m)), tests)
 
     # "Function to be used to compare method names when sorting them in
     # getTestCaseNames()"
@@ -1431,7 +1431,7 @@ class Test_TestLoader(unittest.TestCase):
             def test_1(self): pass
 
         test_names = ['test_2', 'test_3', 'test_1']
-        self.assertEqual(loader.getTestCaseNames(Foo), sorted(test_names))
+        self.assertEqual(loader.getTestCaseNames(Foo), posortuj(test_names))
 
 
     # "it can be set to None to disable the sort."
@@ -1447,7 +1447,7 @@ class Test_TestLoader(unittest.TestCase):
         loader.sortTestMethodsUsing = None
 
         test_names = ['test_2', 'test_1']
-        self.assertEqual(set(loader.getTestCaseNames(Foo)), set(test_names))
+        self.assertEqual(zbiór(loader.getTestCaseNames(Foo)), zbiór(test_names))
 
     ################################################################
     ### /Tests for TestLoader.sortTestMethodsUsing
@@ -1465,7 +1465,7 @@ class Test_TestLoader(unittest.TestCase):
         tests = [Foo('test_1'), Foo('test_2')]
 
         loader = unittest.TestLoader()
-        loader.suiteClass = list
+        loader.suiteClass = lista
         self.assertEqual(loader.loadTestsFromTestCase(Foo), tests)
 
     # It is implicit in the documentation for TestLoader.suiteClass that
@@ -1481,7 +1481,7 @@ class Test_TestLoader(unittest.TestCase):
         tests = [[Foo('test_1'), Foo('test_2')]]
 
         loader = unittest.TestLoader()
-        loader.suiteClass = list
+        loader.suiteClass = lista
         self.assertEqual(loader.loadTestsFromModule(m), tests)
 
     # It is implicit in the documentation for TestLoader.suiteClass that
@@ -1497,7 +1497,7 @@ class Test_TestLoader(unittest.TestCase):
         tests = [Foo('test_1'), Foo('test_2')]
 
         loader = unittest.TestLoader()
-        loader.suiteClass = list
+        loader.suiteClass = lista
         self.assertEqual(loader.loadTestsFromName('Foo', m), tests)
 
     # It is implicit in the documentation for TestLoader.suiteClass that
@@ -1513,7 +1513,7 @@ class Test_TestLoader(unittest.TestCase):
         tests = [[Foo('test_1'), Foo('test_2')]]
 
         loader = unittest.TestLoader()
-        loader.suiteClass = list
+        loader.suiteClass = lista
         self.assertEqual(loader.loadTestsFromNames(['Foo'], m), tests)
 
     # "The default value is the TestSuite class"
@@ -1529,7 +1529,7 @@ class Test_TestLoader(unittest.TestCase):
         class Foo(unittest.TestCase):
             pass
 
-        setattr(Foo, 'test_partial', functools.partial(noop, None))
+        ustaw_atrybut(Foo, 'test_partial', functools.partial(noop, None))
 
         loader = unittest.TestLoader()
 
@@ -1546,7 +1546,7 @@ class TestObsoleteFunctions(unittest.TestCase):
         def check_2(self): pass
         def test(self): pass
 
-    @staticmethod
+    @metoda_statyczna
     def reverse_three_way_cmp(a, b):
         return unittest.util.three_way_cmp(b, a)
 

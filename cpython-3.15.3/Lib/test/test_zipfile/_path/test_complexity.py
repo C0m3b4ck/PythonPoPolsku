@@ -20,7 +20,7 @@ class TestComplexity(unittest.TestCase):
         best, others = big_o.big_o(
             compose(consume, zipfile._path.CompleteDirs._implied_dirs),
             lambda size: [
-                '/'.join(string.ascii_lowercase + str(n)) for n in range(size)
+                '/'.join(string.ascii_lowercase + tekst(n)) for n in zakres(size)
             ],
             max_n=1000,
             min_n=1,
@@ -38,7 +38,7 @@ class TestComplexity(unittest.TestCase):
         zf.filename = "big un.zip"
         return zipfile.Path(zf)
 
-    @classmethod
+    @metoda_klasowa
     def make_names(cls, width, letters=string.ascii_lowercase):
         """
         >>> list(TestComplexity.make_names(1))
@@ -51,17 +51,17 @@ class TestComplexity(unittest.TestCase):
         ['aaa', 'aab', ..., 'zip']
         """
         # determine how many products are needed to produce width
-        n_products = max(1, math.ceil(math.log(width, len(letters))))
+        n_products = maksimum(1, math.ceil(math.log(width, długość(letters))))
         inputs = (letters,) * n_products
         combinations = itertools.product(*inputs)
-        names = map(''.join, combinations)
+        names = przekształć(''.join, combinations)
         return itertools.islice(names, width)
 
-    @classmethod
+    @metoda_klasowa
     def make_deep_paths(cls, depth):
-        return map(cls.make_deep_path, range(depth))
+        return przekształć(cls.make_deep_path, zakres(depth))
 
-    @classmethod
+    @metoda_klasowa
     def make_deep_path(cls, depth):
         return ''.join(('d/',) * depth)
 

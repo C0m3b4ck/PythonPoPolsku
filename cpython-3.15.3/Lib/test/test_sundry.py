@@ -23,9 +23,9 @@ class TestUntestedModules(unittest.TestCase):
             try:
                 # Not available on Windows
                 import tty  # noqa: F401
-            except ImportError:
+            except BłądImportu:
                 if support.verbose:
-                    print("skipping tty")
+                    wyświetl("skipping tty")
 
 
 if __name__ == "__main__":

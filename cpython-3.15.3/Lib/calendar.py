@@ -25,19 +25,19 @@ __all__ = ["IllegalMonthError", "IllegalWeekdayError", "setfirstweekday",
            "SATURDAY", "SUNDAY"]
 
 # Exception raised for bad input (with string parameter for details)
-error = ValueError
+error = BłądWartości
 
 # Exceptions raised for bad input
 # This is trick for backward compatibility. Since 3.13, we will raise IllegalMonthError instead of
 # IndexError for bad month number(out of 1-12). But we can't remove IndexError for backward compatibility.
-class IllegalMonthError(ValueError, IndexError):
+class IllegalMonthError(BłądWartości, BłądIndeksu):
     def __init__(self, month):
         self.month = month
     def __str__(self):
         return "bad month number %r; must be 1-12" % self.month
 
 
-class IllegalWeekdayError(ValueError):
+class IllegalWeekdayError(BłądWartości):
     def __init__(self, weekday):
         self.weekday = weekday
     def __str__(self):
@@ -48,13 +48,13 @@ def __getattr__(name):
     if name in ('January', 'February'):
         import warnings
         warnings.warn(f"The '{name}' attribute is deprecated, use '{name.upper()}' instead",
-                      DeprecationWarning, stacklevel=2)
+                      OstrzeżeniePrzestarzenia, stacklevel=2)
         if name == 'January':
             return 1
         else:
             return 2
 
-    raise AttributeError(f"module '{__name__}' has no attribute '{name}'")
+    raise BłądAtrybutu(f"module '{__name__}' has no attribute '{name}'")
 
 
 # Constants for months
@@ -96,7 +96,7 @@ mdays = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
 class _localized_month:
 
-    _months = [datetime.date(2001, i+1, 1).strftime for i in range(12)]
+    _months = [datetime.date(2001, i+1, 1).strftime for i in zakres(12)]
     _months.insert(0, lambda x: "")
 
     def __init__(self, format):
@@ -104,7 +104,7 @@ class _localized_month:
 
     def __getitem__(self, i):
         funcs = self._months[i]
-        if isinstance(i, slice):
+        if jest_instancją(i, wycinek):
             return [f(self.format) for f in funcs]
         else:
             return funcs(self.format)
@@ -116,14 +116,14 @@ class _localized_month:
 class _localized_day:
 
     # January 1, 2001, was a Monday.
-    _days = [datetime.date(2001, 1, i+1).strftime for i in range(7)]
+    _days = [datetime.date(2001, 1, i+1).strftime for i in zakres(7)]
 
     def __init__(self, format):
         self.format = format
 
     def __getitem__(self, i):
         funcs = self._days[i]
-        if isinstance(i, slice):
+        if jest_instancją(i, wycinek):
             return [f(self.format) for f in funcs]
         else:
             return funcs(self.format)
@@ -146,16 +146,16 @@ month_abbr = _localized_month('%b')
 try:
     standalone_month_name = _localized_month('%OB')
     standalone_month_abbr = _localized_month('%Ob')
-except ValueError:
+except BłądWartości:
     standalone_month_name = month_name
     standalone_month_abbr = month_abbr
 else:
     # Some systems that do not support '%OB' will keep it as-is (i.e.,
     # we get [..., '%OB', '%OB', '%OB']), so for non-distinct names,
     # we fall back to month_name/month_abbr.
-    if len(set(standalone_month_name)) != len(set(month_name)):
+    if długość(zbiór(standalone_month_name)) != długość(zbiór(month_name)):
         standalone_month_name = month_name
-    if len(set(standalone_month_abbr)) != len(set(month_abbr)):
+    if długość(zbiór(standalone_month_abbr)) != długość(zbiór(month_abbr)):
         standalone_month_abbr = month_abbr
 
 
@@ -210,7 +210,7 @@ def _nextmonth(year, month):
         return year, month+1
 
 
-class Calendar(object):
+class Calendar(obiekt):
     """
     Base calendar class. This class doesn't do any formatting. It simply
     provides data to subclasses.
@@ -225,14 +225,14 @@ class Calendar(object):
     def setfirstweekday(self, firstweekday):
         self._firstweekday = firstweekday
 
-    firstweekday = property(getfirstweekday, setfirstweekday)
+    firstweekday = właściwość(getfirstweekday, setfirstweekday)
 
     def iterweekdays(self):
         """
         Return an iterator for one week of weekday numbers starting with the
         configured first one.
         """
-        for i in range(self.firstweekday, self.firstweekday + 7):
+        for i in zakres(self.firstweekday, self.firstweekday + 7):
             yield i%7
 
     def itermonthdates(self, year, month):
@@ -252,7 +252,7 @@ class Calendar(object):
         day1, ndays = monthrange(year, month)
         days_before = (day1 - self.firstweekday) % 7
         yield from repeat(0, days_before)
-        yield from range(1, ndays + 1)
+        yield from zakres(1, ndays + 1)
         days_after = (self.firstweekday - day1 - ndays) % 7
         yield from repeat(0, days_after)
 
@@ -261,7 +261,7 @@ class Calendar(object):
         Like itermonthdates(), but will yield (day number, weekday number)
         tuples. For days outside the specified month the day number is 0.
         """
-        for i, d in enumerate(self.itermonthdays(year, month), self.firstweekday):
+        for i, d in wylicz(self.itermonthdays(year, month), self.firstweekday):
             yield d, i % 7
 
     def itermonthdays3(self, year, month):
@@ -274,12 +274,12 @@ class Calendar(object):
         days_after = (self.firstweekday - day1 - ndays) % 7
         y, m = _prevmonth(year, month)
         end = _monthlen(y, m) + 1
-        for d in range(end-days_before, end):
+        for d in zakres(end-days_before, end):
             yield y, m, d
-        for d in range(1, ndays + 1):
+        for d in zakres(1, ndays + 1):
             yield year, month, d
         y, m = _nextmonth(year, month)
-        for d in range(1, days_after + 1):
+        for d in zakres(1, days_after + 1):
             yield y, m, d
 
     def itermonthdays4(self, year, month):
@@ -287,7 +287,7 @@ class Calendar(object):
         Like itermonthdates(), but will yield (year, month, day, day_of_week) tuples.
         Can be used for dates outside of datetime.date range.
         """
-        for i, (y, m, d) in enumerate(self.itermonthdays3(year, month)):
+        for i, (y, m, d) in wylicz(self.itermonthdays3(year, month)):
             yield y, m, d, (self.firstweekday + i) % 7
 
     def monthdatescalendar(self, year, month):
@@ -295,8 +295,8 @@ class Calendar(object):
         Return a matrix (list of lists) representing a month's calendar.
         Each row represents a week; week entries are datetime.date values.
         """
-        dates = list(self.itermonthdates(year, month))
-        return [ dates[i:i+7] for i in range(0, len(dates), 7) ]
+        dates = lista(self.itermonthdates(year, month))
+        return [ dates[i:i+7] for i in zakres(0, długość(dates), 7) ]
 
     def monthdays2calendar(self, year, month):
         """
@@ -305,16 +305,16 @@ class Calendar(object):
         (day number, weekday number) tuples. Day numbers outside this month
         are zero.
         """
-        days = list(self.itermonthdays2(year, month))
-        return [ days[i:i+7] for i in range(0, len(days), 7) ]
+        days = lista(self.itermonthdays2(year, month))
+        return [ days[i:i+7] for i in zakres(0, długość(days), 7) ]
 
     def monthdayscalendar(self, year, month):
         """
         Return a matrix representing a month's calendar.
         Each row represents a week; days outside this month are zero.
         """
-        days = list(self.itermonthdays(year, month))
-        return [ days[i:i+7] for i in range(0, len(days), 7) ]
+        days = lista(self.itermonthdays(year, month))
+        return [ days[i:i+7] for i in zakres(0, długość(days), 7) ]
 
     def yeardatescalendar(self, year, width=3):
         """
@@ -324,7 +324,7 @@ class Calendar(object):
         days. Days are datetime.date objects.
         """
         months = [self.monthdatescalendar(year, m) for m in Month]
-        return [months[i:i+width] for i in range(0, len(months), width) ]
+        return [months[i:i+width] for i in zakres(0, długość(months), width) ]
 
     def yeardays2calendar(self, year, width=3):
         """
@@ -334,7 +334,7 @@ class Calendar(object):
         zero.
         """
         months = [self.monthdays2calendar(year, m) for m in Month]
-        return [months[i:i+width] for i in range(0, len(months), width) ]
+        return [months[i:i+width] for i in zakres(0, długość(months), width) ]
 
     def yeardayscalendar(self, year, width=3):
         """
@@ -343,7 +343,7 @@ class Calendar(object):
         Day numbers outside this month are zero.
         """
         months = [self.monthdayscalendar(year, m) for m in Month]
-        return [months[i:i+width] for i in range(0, len(months), width) ]
+        return [months[i:i+width] for i in zakres(0, długość(months), width) ]
 
 
 class TextCalendar(Calendar):
@@ -356,7 +356,7 @@ class TextCalendar(Calendar):
         """
         Print a single week (no newline).
         """
-        print(self.formatweek(theweek, width), end='')
+        wyświetl(self.formatweek(theweek, width), end='')
 
     def formatday(self, day, weekday, width):
         """
@@ -378,7 +378,7 @@ class TextCalendar(Calendar):
         """
         Returns a formatted week day name.
         """
-        if width >= max(map(len, day_name)):
+        if width >= maksimum(przekształć(długość, day_name)):
             names = day_name
         else:
             names = day_abbr
@@ -405,14 +405,14 @@ class TextCalendar(Calendar):
         """
         Print a month's calendar.
         """
-        print(self.formatmonth(theyear, themonth, w, l), end='')
+        wyświetl(self.formatmonth(theyear, themonth, w, l), end='')
 
     def formatmonth(self, theyear, themonth, w=0, l=0):
         """
         Return a month's calendar string (multi-line).
         """
-        w = max(2, w)
-        l = max(1, l)
+        w = maksimum(2, w)
+        l = maksimum(1, l)
         s = self.formatmonthname(theyear, themonth, 7 * (w + 1) - 1)
         s = s.rstrip()
         s += '\n' * l
@@ -427,18 +427,18 @@ class TextCalendar(Calendar):
         """
         Returns a year's calendar as a multi-line string.
         """
-        w = max(2, w)
-        l = max(1, l)
-        c = max(2, c)
+        w = maksimum(2, w)
+        l = maksimum(1, l)
+        c = maksimum(2, c)
         colwidth = (w + 1) * 7 - 1
         v = []
         a = v.append
-        a(repr(theyear).center(colwidth*m+c*(m-1)).rstrip())
+        a(reprezentacja(theyear).center(colwidth*m+c*(m-1)).rstrip())
         a('\n'*l)
         header = self.formatweekheader(w)
-        for (i, row) in enumerate(self.yeardays2calendar(theyear, m)):
+        for (i, row) in wylicz(self.yeardays2calendar(theyear, m)):
             # months in this row
-            months = range(m*i+1, min(m*(i+1)+1, 13))
+            months = zakres(m*i+1, minimum(m*(i+1)+1, 13))
             a('\n'*l)
             names = (self.formatmonthname(theyear, k, colwidth, False)
                      for k in months)
@@ -449,11 +449,11 @@ class TextCalendar(Calendar):
             a('\n'*l)
 
             # max number of weeks for this row
-            height = max(len(cal) for cal in row)
-            for j in range(height):
+            height = maksimum(długość(cal) for cal in row)
+            for j in zakres(height):
                 weeks = []
                 for cal in row:
-                    if j >= len(cal):
+                    if j >= długość(cal):
                         weeks.append('')
                     else:
                         weeks.append(self.formatweek(cal[j], w))
@@ -463,7 +463,7 @@ class TextCalendar(Calendar):
 
     def pryear(self, theyear, w=0, l=0, c=6, m=3):
         """Print a year's calendar."""
-        print(self.formatyear(theyear, w, l, c, m), end='')
+        wyświetl(self.formatyear(theyear, w, l, c, m), end='')
 
 
 class HTMLCalendar(Calendar):
@@ -558,13 +558,13 @@ class HTMLCalendar(Calendar):
         """
         v = []
         a = v.append
-        width = max(width, 1)
+        width = maksimum(width, 1)
         a(f'<table class="{self.cssclass_year}">')
         a('\n')
         a(f'<tr><th colspan="{width}" class="{self.cssclass_year_head}">{theyear}</th></tr>')
-        for i in range(JANUARY, JANUARY+12, width):
+        for i in zakres(JANUARY, JANUARY+12, width):
             # months in this row
-            months = range(i, min(i+width, 13))
+            months = zakres(i, minimum(i+width, 13))
             a('<tr>')
             for m in months:
                 a('<td>')
@@ -654,11 +654,11 @@ class LocaleTextCalendar(TextCalendar):
 
     def formatweekday(self, day, width):
         with different_locale(self.locale):
-            return super().formatweekday(day, width)
+            return nadklasa().formatweekday(day, width)
 
     def formatmonthname(self, theyear, themonth, width, withyear=True):
         with different_locale(self.locale):
-            return super().formatmonthname(theyear, themonth, width, withyear)
+            return nadklasa().formatmonthname(theyear, themonth, width, withyear)
 
 
 class LocaleHTMLCalendar(HTMLCalendar):
@@ -674,16 +674,16 @@ class LocaleHTMLCalendar(HTMLCalendar):
 
     def formatweekday(self, day):
         with different_locale(self.locale):
-            return super().formatweekday(day)
+            return nadklasa().formatweekday(day)
 
     def formatmonthname(self, theyear, themonth, withyear=True):
         with different_locale(self.locale):
-            return super().formatmonthname(theyear, themonth, withyear)
+            return nadklasa().formatmonthname(theyear, themonth, withyear)
 
 
 class _CLIDemoCalendar(TextCalendar):
     def __init__(self, highlight_day=None, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+        nadklasa().__init__(*args, **kwargs)
         self.highlight_day = highlight_day
 
     def _get_theme(self):
@@ -718,7 +718,7 @@ class _CLIDemoCalendar(TextCalendar):
         """
         Return a header for a week.
         """
-        header = super().formatweekheader(width)
+        header = nadklasa().formatweekheader(width)
         theme = self._get_theme().calendar
         return f"{theme.weekday}{header}{theme.reset}"
 
@@ -726,7 +726,7 @@ class _CLIDemoCalendar(TextCalendar):
         """
         Return a formatted month name.
         """
-        name = super().formatmonthname(theyear, themonth, width, withyear)
+        name = nadklasa().formatmonthname(theyear, themonth, width, withyear)
         theme = self._get_theme().calendar
         if (
             self.highlight_day
@@ -753,8 +753,8 @@ class _CLIDemoCalendar(TextCalendar):
             highlight_day = self.highlight_day.day
         else:
             highlight_day = None
-        w = max(2, w)
-        l = max(1, l)
+        w = maksimum(2, w)
+        l = maksimum(1, l)
         s = self.formatmonthname(theyear, themonth, 7 * (w + 1) - 1)
         s = s.rstrip()
         s += '\n' * l
@@ -769,20 +769,20 @@ class _CLIDemoCalendar(TextCalendar):
         """
         Returns a year's calendar as a multi-line string.
         """
-        w = max(2, w)
-        l = max(1, l)
-        c = max(2, c)
+        w = maksimum(2, w)
+        l = maksimum(1, l)
+        c = maksimum(2, c)
         colwidth = (w + 1) * 7 - 1
         v = []
         a = v.append
         theme = self._get_theme().calendar
-        year = repr(theyear).center(colwidth*m+c*(m-1)).rstrip()
+        year = reprezentacja(theyear).center(colwidth*m+c*(m-1)).rstrip()
         a(f"{theme.header}{year}{theme.reset}")
         a('\n'*l)
         header = self.formatweekheader(w)
-        for (i, row) in enumerate(self.yeardays2calendar(theyear, m)):
+        for (i, row) in wylicz(self.yeardays2calendar(theyear, m)):
             # months in this row
-            months = range(m*i+1, min(m*(i+1)+1, 13))
+            months = zakres(m*i+1, minimum(m*(i+1)+1, 13))
             a('\n'*l)
             names = (self.formatmonthname(theyear, k, colwidth, False)
                      for k in months)
@@ -802,11 +802,11 @@ class _CLIDemoCalendar(TextCalendar):
                 month_pos = None
 
             # max number of weeks for this row
-            height = max(len(cal) for cal in row)
-            for j in range(height):
+            height = maksimum(długość(cal) for cal in row)
+            for j in zakres(height):
                 weeks = []
-                for k, cal in enumerate(row):
-                    if j >= len(cal):
+                for k, cal in wylicz(row):
+                    if j >= długość(cal):
                         weeks.append('')
                     else:
                         day = (
@@ -822,7 +822,7 @@ class _CLIDemoCalendar(TextCalendar):
 
 class _CLIDemoLocaleCalendar(LocaleTextCalendar, _CLIDemoCalendar):
     def __init__(self, highlight_day=None, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+        nadklasa().__init__(*args, **kwargs)
         self.highlight_day = highlight_day
 
 
@@ -853,7 +853,7 @@ _spacing = 6                # Number of spaces between columns
 
 def format(cols, colwidth=_colwidth, spacing=_spacing):
     """Prints multi-column formatting for year calendars"""
-    print(formatstring(cols, colwidth, spacing))
+    wyświetl(formatstring(cols, colwidth, spacing))
 
 
 def formatstring(cols, colwidth=_colwidth, spacing=_spacing):
@@ -885,22 +885,22 @@ def main(args=None):
     htmlgroup = parser.add_argument_group('html only arguments')
     textgroup.add_argument(
         "-w", "--width",
-        type=int, default=2,
+        type=liczba_całkowita, default=2,
         help="width of date column"
     )
     textgroup.add_argument(
         "-l", "--lines",
-        type=int, default=1,
+        type=liczba_całkowita, default=1,
         help="number of lines for each week"
     )
     textgroup.add_argument(
         "-s", "--spacing",
-        type=int, default=6,
+        type=liczba_całkowita, default=6,
         help="spacing between months"
     )
     textgroup.add_argument(
         "-m", "--months",
-        type=int, default=3,
+        type=liczba_całkowita, default=3,
         help="months per row"
     )
     htmlgroup.add_argument(
@@ -926,17 +926,17 @@ def main(args=None):
     )
     parser.add_argument(
         "-f", "--first-weekday",
-        type=int, default=0,
+        type=liczba_całkowita, default=0,
         help="weekday (0 is Monday, 6 is Sunday) to start each week"
     )
     parser.add_argument(
         "year",
-        nargs='?', type=int,
+        nargs='?', type=liczba_całkowita,
         help="year number"
     )
     parser.add_argument(
         "month",
-        nargs='?', type=int,
+        nargs='?', type=liczba_całkowita,
         help="month number (1-12)"
     )
 
@@ -958,7 +958,7 @@ def main(args=None):
         encoding = options.encoding
         if encoding is None:
             encoding = 'utf-8'
-        optdict = dict(encoding=encoding, css=options.css)
+        optdict = słownik(encoding=encoding, css=options.css)
         write = sys.stdout.buffer.write
 
         if options.year is None:
@@ -974,7 +974,7 @@ def main(args=None):
         else:
             cal = _CLIDemoCalendar(highlight_day=today)
         cal.setfirstweekday(options.first_weekday)
-        optdict = dict(w=options.width, l=options.lines)
+        optdict = słownik(w=options.width, l=options.lines)
         if options.month is None:
             optdict["c"] = options.spacing
             optdict["m"] = options.months

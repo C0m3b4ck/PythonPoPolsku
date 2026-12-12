@@ -17,13 +17,13 @@ class BaseTestCase(unittest.TestCase):
     '''Parent class with utility methods for textwrap tests.'''
 
     def show(self, textin):
-        if isinstance(textin, list):
+        if jest_instancją(textin, lista):
             result = []
-            for i in range(len(textin)):
+            for i in zakres(długość(textin)):
                 result.append("  %d: %r" % (i, textin[i]))
             result = "\n".join(result) if result else "  no lines"
-        elif isinstance(textin, str):
-            result = "  %s\n" % repr(textin)
+        elif jest_instancją(textin, tekst):
+            result = "  %s\n" % reprezentacja(textin)
         return result
 
 
@@ -433,8 +433,8 @@ What a mess!
     def test_bad_width(self):
         # Ensure that width <= 0 is caught.
         text = "Whatever, it doesn't matter."
-        self.assertRaises(ValueError, wrap, text, 0)
-        self.assertRaises(ValueError, wrap, text, -1)
+        self.assertRaises(BłądWartości, wrap, text, 0)
+        self.assertRaises(BłądWartości, wrap, text, -1)
 
     def test_no_split_at_umlaut(self):
         text = "Die Empf\xe4nger-Auswahl"
@@ -538,10 +538,10 @@ class MaxLinesTestCase(BaseTestCase):
                         max_lines=2,
                         placeholder='...')
         # long placeholder and indentation
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             wrap(self.text, 16, initial_indent='    ',
                  max_lines=1, placeholder=' [truncated]...')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             wrap(self.text, 16, subsequent_indent='    ',
                  max_lines=2, placeholder=' [truncated]...')
         self.check_wrap(self.text, 16,
@@ -766,10 +766,10 @@ some (including a hanging indent).'''
 class DedentTestCase(unittest.TestCase):
 
     def test_type_error(self):
-        with self.assertRaisesRegex(TypeError, "expected str object, not"):
+        with self.assertRaisesRegex(BłądTypu, "expected str object, not"):
             dedent(0)
 
-        with self.assertRaisesRegex(TypeError, "expected str object, not"):
+        with self.assertRaisesRegex(BłądTypu, "expected str object, not"):
             dedent(b'')
 
     def assertUnchanged(self, text):
@@ -1016,7 +1016,7 @@ class IndentTestCase(unittest.TestCase):
           # Pathological case
           "\n  Hi.\r\n  This is a test.\n\r\n  Testing.\r\n\n",
         )
-        for text, expect in zip(self.CASES, expected):
+        for text, expect in spakuj(self.CASES, expected):
             self.assertEqual(indent(text, prefix), expect)
 
     def test_indent_explicit_default(self):
@@ -1034,7 +1034,7 @@ class IndentTestCase(unittest.TestCase):
           # Pathological case
           "\n  Hi.\r\n  This is a test.\n\r\n  Testing.\r\n\n",
         )
-        for text, expect in zip(self.CASES, expected):
+        for text, expect in spakuj(self.CASES, expected):
             self.assertEqual(indent(text, prefix, None), expect)
 
     def test_indent_all_lines(self):
@@ -1053,7 +1053,7 @@ class IndentTestCase(unittest.TestCase):
           "  \n  Hi.\r\n  This is a test.\n  \r\n  Testing.\r\n  \n",
         )
         predicate = lambda line: True
-        for text, expect in zip(self.CASES, expected):
+        for text, expect in spakuj(self.CASES, expected):
             self.assertEqual(indent(text, prefix, predicate), expect)
 
     def test_indent_empty_lines(self):
@@ -1072,7 +1072,7 @@ class IndentTestCase(unittest.TestCase):
           "  \nHi.\r\nThis is a test.\n  \r\nTesting.\r\n  \n",
         )
         predicate = lambda line: not line.strip()
-        for text, expect in zip(self.CASES, expected):
+        for text, expect in spakuj(self.CASES, expected):
             self.assertEqual(indent(text, prefix, predicate), expect)
 
 
@@ -1087,8 +1087,8 @@ class ShortenTestCase(BaseTestCase):
         text = "Hello there, how are you this fine day? I'm glad to hear it!"
 
         self.check_shorten(text, 18, "Hello there, [...]")
-        self.check_shorten(text, len(text), text)
-        self.check_shorten(text, len(text) - 1,
+        self.check_shorten(text, długość(text), text)
+        self.check_shorten(text, długość(text) - 1,
             "Hello there, how are you this fine day? "
             "I'm glad to [...]")
 
@@ -1098,8 +1098,8 @@ class ShortenTestCase(BaseTestCase):
         self.check_shorten(text, 17, "Hello there,$$", placeholder='$$')
         self.check_shorten(text, 18, "Hello there, how$$", placeholder='$$')
         self.check_shorten(text, 18, "Hello there, $$", placeholder=' $$')
-        self.check_shorten(text, len(text), text, placeholder='$$')
-        self.check_shorten(text, len(text) - 1,
+        self.check_shorten(text, długość(text), text, placeholder='$$')
+        self.check_shorten(text, długość(text) - 1,
             "Hello there, how are you this fine day? "
             "I'm glad to hear$$", placeholder='$$')
 
@@ -1126,7 +1126,7 @@ class ShortenTestCase(BaseTestCase):
 
     def test_width_too_small_for_placeholder(self):
         shorten("x" * 20, width=8, placeholder="(......)")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             shorten("x" * 20, width=8, placeholder="(.......)")
 
     def test_first_word_too_long_but_placeholder_fits(self):

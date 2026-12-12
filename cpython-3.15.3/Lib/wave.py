@@ -89,7 +89,7 @@ __all__ = [
     "WAVE_FORMAT_EXTENSIBLE",
 ]
 
-class Error(Exception):
+class Error(Wyjątek):
     pass
 
 WAVE_FORMAT_PCM = 0x0001
@@ -105,10 +105,10 @@ _wave_params = namedtuple('_wave_params',
 
 
 def _byteswap(data, width):
-    swapped_data = bytearray(len(data))
+    swapped_data = tablica_bajtów(długość(data))
 
-    for i in range(0, len(data), width):
-        for j in range(width):
+    for i in zakres(0, długość(data), width):
+        for j in zakres(width):
             swapped_data[i + width - 1 - j] = data[i + j]
 
     return swapped_data.take_bytes()
@@ -124,18 +124,18 @@ class _Chunk:
             strflag = '<'
         self.file = file
         self.chunkname = file.read(4)
-        if len(self.chunkname) < 4:
-            raise EOFError
+        if długość(self.chunkname) < 4:
+            raise BłądKońcaPliku
         try:
             self.chunksize = struct.unpack_from(strflag+'L', file.read(4))[0]
         except struct.error:
-            raise EOFError from None
+            raise BłądKońcaPliku from None
         if inclheader:
             self.chunksize = self.chunksize - 8 # subtract header
         self.size_read = 0
         try:
             self.offset = self.file.tell()
-        except (AttributeError, OSError):
+        except (BłądAtrybutu, BłądSystemuOperacyjnego):
             self.seekable = False
         else:
             self.seekable = True
@@ -158,21 +158,21 @@ class _Chunk:
         """
 
         if self.closed:
-            raise ValueError("I/O operation on closed file")
+            raise BłądWartości("I/O operation on closed file")
         if not self.seekable:
-            raise OSError("cannot seek")
+            raise BłądSystemuOperacyjnego("cannot seek")
         if whence == 1:
             pos = pos + self.size_read
         elif whence == 2:
             pos = pos + self.chunksize
         if pos < 0 or pos > self.chunksize:
-            raise RuntimeError
+            raise BłądWykonania
         self.file.seek(self.offset + pos, 0)
         self.size_read = pos
 
     def tell(self):
         if self.closed:
-            raise ValueError("I/O operation on closed file")
+            raise BłądWartości("I/O operation on closed file")
         return self.size_read
 
     def read(self, size=-1):
@@ -182,7 +182,7 @@ class _Chunk:
         """
 
         if self.closed:
-            raise ValueError("I/O operation on closed file")
+            raise BłądWartości("I/O operation on closed file")
         if self.size_read >= self.chunksize:
             return b''
         if size < 0:
@@ -190,12 +190,12 @@ class _Chunk:
         if size > self.chunksize - self.size_read:
             size = self.chunksize - self.size_read
         data = self.file.read(size)
-        self.size_read = self.size_read + len(data)
+        self.size_read = self.size_read + długość(data)
         if self.size_read == self.chunksize and \
            self.align and \
            (self.chunksize & 1):
             dummy = self.file.read(1)
-            self.size_read = self.size_read + len(dummy)
+            self.size_read = self.size_read + długość(dummy)
         return data
 
     def skip(self):
@@ -206,7 +206,7 @@ class _Chunk:
         """
 
         if self.closed:
-            raise ValueError("I/O operation on closed file")
+            raise BłądWartości("I/O operation on closed file")
         if self.seekable:
             try:
                 n = self.chunksize - self.size_read
@@ -216,13 +216,13 @@ class _Chunk:
                 self.file.seek(n, 1)
                 self.size_read = self.size_read + n
                 return
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
         while self.size_read < self.chunksize:
-            n = min(8192, self.chunksize - self.size_read)
+            n = minimum(8192, self.chunksize - self.size_read)
             dummy = self.read(n)
             if not dummy:
-                raise EOFError
+                raise BłądKońcaPliku
 
 
 class Wave_read:
@@ -274,7 +274,7 @@ class Wave_read:
             self._data_seek_needed = 1
             try:
                 chunk = _Chunk(self._file, bigendian = 0)
-            except EOFError:
+            except BłądKońcaPliku:
                 break
             chunkname = chunk.getname()
             if chunkname == b'fmt ':
@@ -293,7 +293,7 @@ class Wave_read:
 
     def __init__(self, f):
         self._i_opened_the_file = None
-        if isinstance(f, (bytes, str, os.PathLike)):
+        if jest_instancją(f, (bajty, tekst, os.PathLike)):
             f = builtins.open(f, 'rb')
             self._i_opened_the_file = f
         # else, assume it is an open file object already
@@ -379,7 +379,7 @@ class Wave_read:
             data = _byteswap(data, self._sampwidth)
         if self._convert and data:
             data = self._convert(data)
-        self._soundpos = self._soundpos + len(data) // (self._nchannels * self._sampwidth)
+        self._soundpos = self._soundpos + długość(data) // (self._nchannels * self._sampwidth)
         return data
 
     #
@@ -390,27 +390,27 @@ class Wave_read:
         try:
             self._format, self._nchannels, self._framerate, dwAvgBytesPerSec, wBlockAlign = struct.unpack_from('<HHLLH', chunk.read(14))
         except struct.error:
-            raise EOFError from None
+            raise BłądKońcaPliku from None
         if self._format not in (WAVE_FORMAT_PCM, WAVE_FORMAT_IEEE_FLOAT, WAVE_FORMAT_EXTENSIBLE):
             raise Error('unknown format: %r' % (self._format,))
         try:
             sampwidth = struct.unpack_from('<H', chunk.read(2))[0]
         except struct.error:
-            raise EOFError from None
+            raise BłądKońcaPliku from None
         if self._format == WAVE_FORMAT_EXTENSIBLE:
             try:
                 cbSize, wValidBitsPerSample, dwChannelMask = struct.unpack_from('<HHL', chunk.read(8))
                 # Read the entire UUID from the chunk
                 SubFormat = chunk.read(16)
-                if len(SubFormat) < 16:
-                    raise EOFError
+                if długość(SubFormat) < 16:
+                    raise BłądKońcaPliku
             except struct.error:
-                raise EOFError from None
+                raise BłądKońcaPliku from None
             if SubFormat != KSDATAFORMAT_SUBTYPE_PCM:
                 try:
                     import uuid
                     subformat_msg = f'unknown extended format: {uuid.UUID(bytes_le=SubFormat)}'
-                except Exception:
+                except Wyjątek:
                     subformat_msg = 'unknown extended format'
                 raise Error(subformat_msg)
         self._sampwidth = (sampwidth + 7) // 8
@@ -455,7 +455,7 @@ class Wave_write:
 
     def __init__(self, f):
         self._i_opened_the_file = None
-        if isinstance(f, (bytes, str, os.PathLike)):
+        if jest_instancją(f, (bajty, tekst, os.PathLike)):
             f = builtins.open(f, 'wb')
             self._i_opened_the_file = f
         try:
@@ -521,7 +521,7 @@ class Wave_write:
     def setframerate(self, framerate):
         if self._datawritten:
             raise Error('cannot change parameters after starting to write')
-        framerate = int(round(framerate))
+        framerate = liczba_całkowita(zaokrąglij(framerate))
         if framerate <= 0:
             raise Error('bad frame rate')
         self._framerate = framerate
@@ -568,7 +568,7 @@ class Wave_write:
     def setparams(self, params):
         if self._datawritten:
             raise Error('cannot change parameters after starting to write')
-        if len(params) == 6:
+        if długość(params) == 6:
             nchannels, sampwidth, framerate, nframes, comptype, compname = params
             format = WAVE_FORMAT_PCM
         else:
@@ -590,16 +590,16 @@ class Wave_write:
         return self._nframeswritten
 
     def writeframesraw(self, data):
-        if not isinstance(data, (bytes, bytearray)):
-            data = memoryview(data).cast('B')
-        self._ensure_header_written(len(data))
-        nframes = len(data) // (self._sampwidth * self._nchannels)
+        if not jest_instancją(data, (bajty, tablica_bajtów)):
+            data = widok_pamięci(data).cast('B')
+        self._ensure_header_written(długość(data))
+        nframes = długość(data) // (self._sampwidth * self._nchannels)
         if self._convert:
             data = self._convert(data)
         if self._sampwidth != 1 and sys.byteorder == 'big':
             data = _byteswap(data, self._sampwidth)
         self._file.write(data)
-        self._datawritten += len(data)
+        self._datawritten += długość(data)
         self._nframeswritten = self._nframeswritten + nframes
 
     def writeframes(self, data):
@@ -648,7 +648,7 @@ class Wave_write:
         self._datalength = self._nframes * self._nchannels * self._sampwidth
         try:
             self._form_length_pos = self._file.tell()
-        except (AttributeError, OSError):
+        except (BłądAtrybutu, BłądSystemuOperacyjnego):
             self._form_length_pos = None
         has_fact = self._needs_fact_chunk()
         header_overhead = 36 + (12 if has_fact else 0)
@@ -663,7 +663,7 @@ class Wave_write:
             self._file.write(struct.pack('<L', 4))
             try:
                 self._fact_sample_count_pos = self._file.tell()
-            except (AttributeError, OSError):
+            except (BłądAtrybutu, BłądSystemuOperacyjnego):
                 self._fact_sample_count_pos = None
             self._file.write(struct.pack('<L', self._nframes))
         self._file.write(b'data')
@@ -692,7 +692,7 @@ class Wave_write:
 
 def open(f, mode=None):
     if mode is None:
-        if hasattr(f, 'mode'):
+        if ma_atrybut(f, 'mode'):
             mode = f.mode
         else:
             mode = 'rb'

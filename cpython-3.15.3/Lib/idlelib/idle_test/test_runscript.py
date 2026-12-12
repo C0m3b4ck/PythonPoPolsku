@@ -10,13 +10,13 @@ from idlelib.editor import EditorWindow
 
 class ScriptBindingTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
         cls.root.withdraw()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.root.update_idletasks()
         for id in cls.root.after_info():
@@ -36,7 +36,7 @@ class ScriptBindingTest(unittest.TestCase):
         sb.flist = mock.Mock()
         sb.errorbox = mock.Mock()
         with (mock.patch('idlelib.runscript.compile', create=True,
-                         side_effect=MemoryError()),
+                         side_effect=BłądPamięci()),
               mock.patch('idlelib.runscript.open', mock.mock_open(read_data=b'x\n'))):
             self.assertFalse(sb.checksyntax('test.py'))
         sb.errorbox.assert_called_once_with('MemoryError', '<no detail available>')

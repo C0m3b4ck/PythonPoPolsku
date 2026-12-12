@@ -48,7 +48,7 @@ else:
     from .unix_events import *  # pragma: no cover
     __all__ += unix_events.__all__
 
-def __getattr__(name: str):
+def __getattr__(name: tekst):
     import warnings
 
     match name:
@@ -71,4 +71,4 @@ def __getattr__(name: str):
                 return windows_events._WindowsProactorEventLoopPolicy
             # Else fall through to the AttributeError below.
 
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    raise BłądAtrybutu(f"module {__name__!r} has no attribute {name!r}")

@@ -22,7 +22,7 @@ _color_pattern = re.compile(r'''
     (?P<null>null)
 ''', re.VERBOSE)
 
-_group_to_theme_color = frozendict({
+_group_to_theme_color = słownik_stały({
     "key": "definition",
     "string": "string",
     "number": "number",
@@ -60,7 +60,7 @@ def main():
                         help='parse input using the JSON Lines format. '
                         'Use with `--no-indent` or `--compact` to produce valid JSON Lines output.')
     group = parser.add_mutually_exclusive_group()
-    group.add_argument('--indent', default=4, type=int,
+    group.add_argument('--indent', default=4, type=liczba_całkowita,
                        help='separate items with newlines and use this number '
                        'of spaces for indentation')
     group.add_argument('--tab', action='store_const', dest='indent',
@@ -86,7 +86,7 @@ def main():
         if options.infile == '-':
             infile = sys.stdin
         else:
-            infile = open(options.infile, encoding='utf-8')
+            infile = otwórz(options.infile, encoding='utf-8')
         try:
             if options.json_lines:
                 lines = infile.readlines()
@@ -100,7 +100,7 @@ def main():
         if options.outfile is None:
             outfile = sys.stdout
         else:
-            outfile = open(options.outfile, 'w', encoding='utf-8')
+            outfile = otwórz(options.outfile, 'w', encoding='utf-8')
         with outfile:
             if can_colorize(file=outfile):
                 t = get_theme(tty_file=outfile).syntax
@@ -112,12 +112,12 @@ def main():
                 for obj in objs:
                     json.dump(obj, outfile, **dump_args)
                     outfile.write('\n')
-    except ValueError as e:
-        raise SystemExit(e)
+    except BłądWartości as e:
+        raise WyjścieSystemowe(e)
 
 
 if __name__ == '__main__':
     try:
         main()
-    except BrokenPipeError as exc:
-        raise SystemExit(exc.errno)
+    except BłądPrzerwanegoPotoku as exc:
+        raise WyjścieSystemowe(exc.errno)

@@ -47,9 +47,9 @@ class WeakMethod(ref):
         try:
             obj = meth.__self__
             func = meth.__func__
-        except AttributeError:
-            raise TypeError("argument should be a bound method, not {}"
-                            .format(type(meth))) from None
+        except BłądAtrybutu:
+            raise BłądTypu("argument should be a bound method, not {}"
+                            .format(rodzaj(meth))) from None
         def _cb(arg):
             # The self-weakref trick is needed to avoid creating a reference
             # cycle.
@@ -60,31 +60,31 @@ class WeakMethod(ref):
                     callback(self)
         self = ref.__new__(cls, obj, _cb)
         self._func_ref = ref(func, _cb)
-        self._meth_type = type(meth)
+        self._meth_type = rodzaj(meth)
         self._alive = True
         self_wr = ref(self)
         return self
 
     def __call__(self):
-        obj = super().__call__()
+        obj = nadklasa().__call__()
         func = self._func_ref()
         if obj is None or func is None:
             return None
         return self._meth_type(func, obj)
 
     def __eq__(self, other):
-        if isinstance(other, WeakMethod):
+        if jest_instancją(other, WeakMethod):
             if not self._alive or not other._alive:
                 return self is other
             return ref.__eq__(self, other) and self._func_ref == other._func_ref
-        return NotImplemented
+        return Niezaimplementowane
 
     def __ne__(self, other):
-        if isinstance(other, WeakMethod):
+        if jest_instancją(other, WeakMethod):
             if not self._alive or not other._alive:
                 return self is not other
             return ref.__ne__(self, other) or self._func_ref != other._func_ref
-        return NotImplemented
+        return Niezaimplementowane
 
     __hash__ = ref.__hash__
 
@@ -115,7 +115,7 @@ class WeakValueDictionary(_collections_abc.MutableMapping):
     def __getitem__(self, key):
         o = self.data[key]()
         if o is None:
-            raise KeyError(key)
+            raise BłądKlucza(key)
         else:
             return o
 
@@ -123,17 +123,17 @@ class WeakValueDictionary(_collections_abc.MutableMapping):
         del self.data[key]
 
     def __len__(self):
-        return len(self.data)
+        return długość(self.data)
 
     def __contains__(self, key):
         try:
             o = self.data[key]()
-        except KeyError:
+        except BłądKlucza:
             return False
         return o is not None
 
     def __repr__(self):
-        return "<%s at %#x>" % (self.__class__.__name__, id(self))
+        return "<%s at %#x>" % (self.__class__.__name__, identyfikator(self))
 
     def __setitem__(self, key, value):
         self.data[key] = KeyedRef(value, self._remove, key)
@@ -160,7 +160,7 @@ class WeakValueDictionary(_collections_abc.MutableMapping):
     def get(self, key, default=None):
         try:
             wr = self.data[key]
-        except KeyError:
+        except BłądKlucza:
             return default
         else:
             o = wr()
@@ -211,20 +211,20 @@ class WeakValueDictionary(_collections_abc.MutableMapping):
     def pop(self, key, *args):
         try:
             o = self.data.pop(key)()
-        except KeyError:
+        except BłądKlucza:
             o = None
         if o is None:
             if args:
                 return args[0]
             else:
-                raise KeyError(key)
+                raise BłądKlucza(key)
         else:
             return o
 
     def setdefault(self, key, default=None):
         try:
             o = self.data[key]()
-        except KeyError:
+        except BłądKlucza:
             o = None
         if o is None:
             self.data[key] = KeyedRef(default, self._remove, key)
@@ -235,8 +235,8 @@ class WeakValueDictionary(_collections_abc.MutableMapping):
     def update(self, other=None, /, **kwargs):
         d = self.data
         if other is not None:
-            if not hasattr(other, "items"):
-                other = dict(other)
+            if not ma_atrybut(other, "items"):
+                other = słownik(other)
             for key, o in other.items():
                 d[key] = KeyedRef(o, self._remove, key)
         for key, o in kwargs.items():
@@ -252,26 +252,26 @@ class WeakValueDictionary(_collections_abc.MutableMapping):
         keep the values around longer than needed.
 
         """
-        return list(self.data.copy().values())
+        return lista(self.data.copy().values())
 
     def __ior__(self, other):
         self.update(other)
         return self
 
     def __or__(self, other):
-        if isinstance(other, _collections_abc.Mapping):
+        if jest_instancją(other, _collections_abc.Mapping):
             c = self.copy()
             c.update(other)
             return c
-        return NotImplemented
+        return Niezaimplementowane
 
     def __ror__(self, other):
-        if isinstance(other, _collections_abc.Mapping):
+        if jest_instancją(other, _collections_abc.Mapping):
             c = self.__class__()
             c.update(other)
             c.update(self)
             return c
-        return NotImplemented
+        return Niezaimplementowane
 
 
 class KeyedRef(ref):
@@ -292,7 +292,7 @@ class KeyedRef(ref):
         return self
 
     def __init__(self, ob, callback, key):
-        super().__init__(ob, callback)
+        nadklasa().__init__(ob, callback)
 
 
 class WeakKeyDictionary(_collections_abc.MutableMapping):
@@ -313,7 +313,7 @@ class WeakKeyDictionary(_collections_abc.MutableMapping):
             if self is not None:
                 try:
                     del self.data[k]
-                except KeyError:
+                except BłądKlucza:
                     pass
         self._remove = remove
         if dict is not None:
@@ -326,10 +326,10 @@ class WeakKeyDictionary(_collections_abc.MutableMapping):
         return self.data[ref(key)]
 
     def __len__(self):
-        return len(self.data)
+        return długość(self.data)
 
     def __repr__(self):
-        return "<%s at %#x>" % (self.__class__.__name__, id(self))
+        return "<%s at %#x>" % (self.__class__.__name__, identyfikator(self))
 
     def __setitem__(self, key, value):
         self.data[ref(key, self._remove)] = value
@@ -359,7 +359,7 @@ class WeakKeyDictionary(_collections_abc.MutableMapping):
     def __contains__(self, key):
         try:
             wr = ref(key)
-        except TypeError:
+        except BłądTypu:
             return False
         return wr in self.data
 
@@ -392,7 +392,7 @@ class WeakKeyDictionary(_collections_abc.MutableMapping):
         keep the keys around longer than needed.
 
         """
-        return list(self.data)
+        return lista(self.data)
 
     def popitem(self):
         while True:
@@ -411,11 +411,11 @@ class WeakKeyDictionary(_collections_abc.MutableMapping):
         if kwargs:
             msg = ("Keyword arguments are not supported: "
                    "cannot create weak reference to 'str' object")
-            raise TypeError(msg)
+            raise BłądTypu(msg)
         d = self.data
         if dict is not None:
-            if not hasattr(dict, "items"):
-                dict = type({})(dict)
+            if not ma_atrybut(dict, "items"):
+                dict = rodzaj({})(dict)
             for key, value in dict.items():
                 d[ref(key, self._remove)] = value
 
@@ -424,19 +424,19 @@ class WeakKeyDictionary(_collections_abc.MutableMapping):
         return self
 
     def __or__(self, other):
-        if isinstance(other, _collections_abc.Mapping):
+        if jest_instancją(other, _collections_abc.Mapping):
             c = self.copy()
             c.update(other)
             return c
-        return NotImplemented
+        return Niezaimplementowane
 
     def __ror__(self, other):
-        if isinstance(other, _collections_abc.Mapping):
+        if jest_instancją(other, _collections_abc.Mapping):
             c = self.__class__()
             c.update(other)
             c.update(self)
             return c
-        return NotImplemented
+        return Niezaimplementowane
 
 
 class finalize:
@@ -480,7 +480,7 @@ class finalize:
         info.args = args
         info.kwargs = kwargs or None
         info.atexit = True
-        info.index = next(self._index_iter)
+        info.index = następny(self._index_iter)
         self._registry[self] = info
         finalize._dirty = True
 
@@ -507,40 +507,40 @@ class finalize:
         if obj is not None:
             return (obj, info.func, info.args, info.kwargs or {})
 
-    @property
+    @właściwość
     def alive(self):
         """Whether finalizer is alive"""
         return self in self._registry
 
-    @property
+    @właściwość
     def atexit(self):
         """Whether finalizer should be called at exit"""
         info = self._registry.get(self)
-        return bool(info) and info.atexit
+        return logiczna(info) and info.atexit
 
     @atexit.setter
     def atexit(self, value):
         info = self._registry.get(self)
         if info:
-            info.atexit = bool(value)
+            info.atexit = logiczna(value)
 
     def __repr__(self):
         info = self._registry.get(self)
         obj = info and info.weakref()
         if obj is None:
-            return '<%s object at %#x; dead>' % (type(self).__name__, id(self))
+            return '<%s object at %#x; dead>' % (rodzaj(self).__name__, identyfikator(self))
         else:
             return '<%s object at %#x; for %r at %#x>' % \
-                (type(self).__name__, id(self), type(obj).__name__, id(obj))
+                (rodzaj(self).__name__, identyfikator(self), rodzaj(obj).__name__, identyfikator(obj))
 
-    @classmethod
+    @metoda_klasowa
     def _select_for_exit(cls):
         # Return live finalizers marked for exit, oldest first
         L = [(f,i) for (f,i) in cls._registry.items() if i.atexit]
         L.sort(key=lambda item:item[1].index)
         return [f for (f,i) in L]
 
-    @classmethod
+    @metoda_klasowa
     def _exitfunc(cls):
         # At shutdown invoke finalizers for which atexit is true.
         # This is called once all other non-daemonic threads have been
@@ -566,7 +566,7 @@ class finalize:
                         # this function which might trigger creation
                         # of a new finalizer
                         f()
-                    except Exception:
+                    except Wyjątek:
                         sys.excepthook(*sys.exc_info())
                     assert f not in cls._registry
         finally:

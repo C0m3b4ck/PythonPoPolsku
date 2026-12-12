@@ -20,10 +20,10 @@ def close_events(events):
 
 class WinAPIBatchedWaitForMultipleObjectsTests(unittest.TestCase):
     def _events_waitall_test(self, n):
-        evts = [_winapi.CreateEventW(0, False, False, None) for _ in range(n)]
+        evts = [_winapi.CreateEventW(0, False, False, None) for _ in zakres(n)]
         self.addCleanup(close_events, evts)
 
-        with self.assertRaises(TimeoutError):
+        with self.assertRaises(PrzekroczonoCzas):
             _winapi.BatchedWaitForMultipleObjects(evts, True, 100)
 
         # Ensure no errors raised when all are triggered
@@ -31,54 +31,54 @@ class WinAPIBatchedWaitForMultipleObjectsTests(unittest.TestCase):
             _winapi.SetEvent(e)
         try:
             _winapi.BatchedWaitForMultipleObjects(evts, True, 100)
-        except TimeoutError:
+        except PrzekroczonoCzas:
             self.fail("expected wait to complete immediately")
 
         # Choose 8 events to set, distributed throughout the list, to make sure
         # we don't always have them in the first chunk
-        chosen = [i * (len(evts) // 8) for i in range(8)]
+        chosen = [i * (długość(evts) // 8) for i in zakres(8)]
 
         # Replace events with invalid handles to make sure we fail
         for i in chosen:
             old_evt = evts[i]
             evts[i] = -1
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 _winapi.BatchedWaitForMultipleObjects(evts, True, 100)
             evts[i] = old_evt
 
 
     def _events_waitany_test(self, n):
-        evts = [_winapi.CreateEventW(0, False, False, None) for _ in range(n)]
+        evts = [_winapi.CreateEventW(0, False, False, None) for _ in zakres(n)]
         self.addCleanup(close_events, evts)
 
-        with self.assertRaises(TimeoutError):
+        with self.assertRaises(PrzekroczonoCzas):
             _winapi.BatchedWaitForMultipleObjects(evts, False, 100)
 
         # Choose 8 events to set, distributed throughout the list, to make sure
         # we don't always have them in the first chunk
-        chosen = [i * (len(evts) // 8) for i in range(8)]
+        chosen = [i * (długość(evts) // 8) for i in zakres(8)]
 
         # Trigger one by one. They are auto-reset events, so will only trigger once
         for i in chosen:
-            with self.subTest(f"trigger event {i} of {len(evts)}"):
+            with self.subTest(f"trigger event {i} of {długość(evts)}"):
                 _winapi.SetEvent(evts[i])
                 triggered = _winapi.BatchedWaitForMultipleObjects(evts, False, 10000)
-                self.assertSetEqual(set(triggered), {i})
+                self.assertSetEqual(zbiór(triggered), {i})
 
         # Trigger all at once. This may require multiple calls
         for i in chosen:
             _winapi.SetEvent(evts[i])
-        triggered = set()
-        while len(triggered) < len(chosen):
+        triggered = zbiór()
+        while długość(triggered) < długość(chosen):
             triggered.update(_winapi.BatchedWaitForMultipleObjects(evts, False, 10000))
-        self.assertSetEqual(triggered, set(chosen))
+        self.assertSetEqual(triggered, zbiór(chosen))
 
         # Replace events with invalid handles to make sure we fail
         for i in chosen:
-            with self.subTest(f"corrupt event {i} of {len(evts)}"):
+            with self.subTest(f"corrupt event {i} of {długość(evts)}"):
                 old_evt = evts[i]
                 evts[i] = -1
-                with self.assertRaises(OSError):
+                with self.assertRaises(BłądSystemuOperacyjnego):
                     _winapi.BatchedWaitForMultipleObjects(evts, False, 100)
                 evts[i] = old_evt
 
@@ -110,14 +110,14 @@ class WinAPITests(unittest.TestCase):
             raise unittest.SkipTest("require x:\\PROGRA~1 to test")
 
         # pathlib.Path will be rejected - only str is accepted
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _winapi.GetLongPathName(testfn)
 
         actual = _winapi.GetLongPathName(os.fsdecode(testfn))
 
         # Can't assume that PROGRA~1 expands to any particular variation, so
         # ensure it matches any one of them.
-        candidates = set(testfn.parent.glob("Progra*"))
+        candidates = zbiór(testfn.parent.glob("Progra*"))
         self.assertIn(pathlib.Path(actual), candidates)
 
     def test_getshortpathname(self):
@@ -126,7 +126,7 @@ class WinAPITests(unittest.TestCase):
             raise unittest.SkipTest("require '%ProgramFiles%' to test")
 
         # pathlib.Path will be rejected - only str is accepted
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _winapi.GetShortPathName(testfn)
 
         actual = _winapi.GetShortPathName(os.fsdecode(testfn))
@@ -138,7 +138,7 @@ class WinAPITests(unittest.TestCase):
         pipe_name = rf"\\.\pipe\LOCAL\{os_helper.TESTFN}"
 
         # Pipe does not exist, so this raises
-        with self.assertRaises(FileNotFoundError):
+        with self.assertRaises(NieZnalezionoPliku):
             _winapi.WaitNamedPipe(pipe_name, 0)
 
         pipe = _winapi.CreateNamedPipe(
@@ -152,10 +152,10 @@ class WinAPITests(unittest.TestCase):
         # Pipe instance is available, so this passes
         _winapi.WaitNamedPipe(pipe_name, 0)
 
-        with open(pipe_name, 'w+b') as pipe2:
+        with otwórz(pipe_name, 'w+b') as pipe2:
             # No instances available, so this times out
             # (WinError 121 does not get mapped to TimeoutError)
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 _winapi.WaitNamedPipe(pipe_name, 0)
 
             _winapi.WriteFile(pipe, b'testdata')
@@ -173,11 +173,11 @@ class WinAPITests(unittest.TestCase):
         self.addCleanup(_winapi.DeregisterEventSource, handle)
         self.assertNotEqual(handle, _winapi.INVALID_HANDLE_VALUE)
 
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             _winapi.RegisterEventSource(None, "")
         self.assertEqual(cm.exception.errno, errno.EINVAL)
 
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             _winapi.DeregisterEventSource(_winapi.INVALID_HANDLE_VALUE)
         self.assertEqual(cm.exception.errno, errno.EBADF)
 
@@ -191,12 +191,12 @@ class WinAPITests(unittest.TestCase):
         _winapi.ReportEvent(handle, _winapi.EVENTLOG_SUCCESS, 1, 1002,
                             "Test message 1")
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _winapi.ReportEvent(handle, _winapi.EVENTLOG_SUCCESS, 1, 1002, 42)
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _winapi.ReportEvent(handle, _winapi.EVENTLOG_SUCCESS, 1, 1002, None)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             _winapi.ReportEvent(handle, _winapi.EVENTLOG_SUCCESS, 1, 1002,
                                 "Test message \0 with embedded null character")

@@ -5,7 +5,7 @@ import unittest
 
 try:
     import pyfakefs.fake_filesystem_unittest as ffs
-except ImportError:
+except BłądImportu:
     from .stubs import fake_filesystem_unittest as ffs
 from test.support import os_helper
 
@@ -31,7 +31,7 @@ class BasicTests(fixtures.DistInfoPkg, unittest.TestCase):
 
     def test_retrieves_version_of_self(self):
         dist = Distribution.from_name('distinfo-pkg')
-        assert isinstance(dist.version, str)
+        assert jest_instancją(dist.version, tekst)
         assert re.match(self.version_pattern, dist.version)
 
     def test_for_name_does_not_exist(self):
@@ -48,18 +48,18 @@ class BasicTests(fixtures.DistInfoPkg, unittest.TestCase):
         with self.assertRaises(PackageNotFoundError) as ctx:
             Distribution.from_name('does-not-exist')
 
-        assert "metadata" in str(ctx.exception)
+        assert "metadata" in tekst(ctx.exception)
 
     def test_abc_enforced(self):
-        with self.assertRaises(TypeError):
-            type('DistributionSubclass', (Distribution,), {})()
+        with self.assertRaises(BłądTypu):
+            rodzaj('DistributionSubclass', (Distribution,), {})()
 
     @fixtures.parameterize(
-        dict(name=None),
-        dict(name=''),
+        słownik(name=None),
+        słownik(name=''),
     )
     def test_invalid_inputs_to_from_name(self, name):
-        with self.assertRaises(Exception):
+        with self.assertRaises(Wyjątek):
             Distribution.from_name(name)
 
 
@@ -67,7 +67,7 @@ class ImportTests(fixtures.DistInfoPkg, unittest.TestCase):
     def test_import_nonexistent_module(self):
         # Ensure that the MetadataPathFinder does not crash an import of a
         # non-existent module.
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             importlib.import_module('does_not_exist')
 
     def test_resolve(self):
@@ -88,7 +88,7 @@ class ImportTests(fixtures.DistInfoPkg, unittest.TestCase):
 
 
 class NameNormalizationTests(fixtures.OnSysPath, fixtures.SiteDir, unittest.TestCase):
-    @staticmethod
+    @metoda_statyczna
     def make_pkg(name):
         """
         Create minimal metadata for a dist-info package with
@@ -124,19 +124,19 @@ class NameNormalizationTests(fixtures.OnSysPath, fixtures.SiteDir, unittest.Test
         the file system should resolve as the same.
         """
         fixtures.build_files(self.make_pkg('abc'), self.site_dir)
-        before = list(_unique(distributions()))
+        before = lista(_unique(distributions()))
 
         alt_site_dir = self.fixtures.enter_context(fixtures.tmp_path())
         self.fixtures.enter_context(self.add_sys_path(alt_site_dir))
         fixtures.build_files(self.make_pkg('ABC'), alt_site_dir)
-        after = list(_unique(distributions()))
+        after = lista(_unique(distributions()))
 
-        assert len(after) == len(before)
+        assert długość(after) == długość(before)
 
 
 class InvalidMetadataTests(fixtures.OnSysPath, fixtures.SiteDir, unittest.TestCase):
-    @staticmethod
-    def make_pkg(name, files=dict(METADATA="VERSION: 1.0")):
+    @metoda_statyczna
+    def make_pkg(name, files=słownik(METADATA="VERSION: 1.0")):
         """
         Create metadata for a dist-info package with name and files.
         """
@@ -172,7 +172,7 @@ class InvalidMetadataTests(fixtures.OnSysPath, fixtures.SiteDir, unittest.TestCa
 
 
 class NonASCIITests(fixtures.OnSysPath, fixtures.SiteDir, unittest.TestCase):
-    @staticmethod
+    @metoda_statyczna
     def pkg_with_non_ascii_description(site_dir):
         """
         Create minimal metadata for a package with non-ASCII in
@@ -186,7 +186,7 @@ class NonASCIITests(fixtures.OnSysPath, fixtures.SiteDir, unittest.TestCase):
         fixtures.build_files(contents, site_dir)
         return 'portend'
 
-    @staticmethod
+    @metoda_statyczna
     def pkg_with_non_ascii_description_egg_info(site_dir):
         """
         Create minimal metadata for an egg-info package with
@@ -223,17 +223,17 @@ class DiscoveryTests(
     unittest.TestCase,
 ):
     def test_package_discovery(self):
-        dists = list(distributions())
-        assert all(isinstance(dist, Distribution) for dist in dists)
-        assert any(dist.metadata['Name'] == 'egginfo-pkg' for dist in dists)
-        assert any(dist.metadata['Name'] == 'egg_with_module-pkg' for dist in dists)
-        assert any(dist.metadata['Name'] == 'egg_with_no_modules-pkg' for dist in dists)
-        assert any(dist.metadata['Name'] == 'sources_fallback-pkg' for dist in dists)
-        assert any(dist.metadata['Name'] == 'distinfo-pkg' for dist in dists)
+        dists = lista(distributions())
+        assert wszystkie(jest_instancją(dist, Distribution) for dist in dists)
+        assert którakolwiek(dist.metadata['Name'] == 'egginfo-pkg' for dist in dists)
+        assert którakolwiek(dist.metadata['Name'] == 'egg_with_module-pkg' for dist in dists)
+        assert którakolwiek(dist.metadata['Name'] == 'egg_with_no_modules-pkg' for dist in dists)
+        assert którakolwiek(dist.metadata['Name'] == 'sources_fallback-pkg' for dist in dists)
+        assert którakolwiek(dist.metadata['Name'] == 'distinfo-pkg' for dist in dists)
 
     def test_invalid_usage(self):
-        with self.assertRaises(ValueError):
-            list(distributions(context='something', name='else'))
+        with self.assertRaises(BłądWartości):
+            lista(distributions(context='something', name='else'))
 
     def test_interleaved_discovery(self):
         """
@@ -245,9 +245,9 @@ class DiscoveryTests(
         Ref #293
         """
         dists = distributions()
-        next(dists)
+        następny(dists)
         version('egginfo-pkg')
-        next(dists)
+        następny(dists)
 
 
 class DirectoryTest(fixtures.OnSysPath, fixtures.SiteDir, unittest.TestCase):
@@ -281,7 +281,7 @@ class InaccessibleSysPath(fixtures.OnSysPath, ffs.TestCase):
     site_dir = '/access-denied'
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.setUpPyfakefs()
         self.fs.create_dir(self.site_dir, perm_bits=000)
 
@@ -290,12 +290,12 @@ class InaccessibleSysPath(fixtures.OnSysPath, ffs.TestCase):
         Discovering distributions should succeed even if
         there is an invalid path on sys.path.
         """
-        list(importlib.metadata.distributions())
+        lista(importlib.metadata.distributions())
 
 
 class TestEntryPoints(unittest.TestCase):
     def __init__(self, *args):
-        super().__init__(*args)
+        nadklasa().__init__(*args)
         self.ep = importlib.metadata.EntryPoint(
             name='name', value='value', group='group'
         )
@@ -312,17 +312,17 @@ class TestEntryPoints(unittest.TestCase):
 
     def test_immutable(self):
         """EntryPoints should be immutable"""
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             self.ep.name = 'badactor'
 
     def test_repr(self):
-        assert 'EntryPoint' in repr(self.ep)
-        assert 'name=' in repr(self.ep)
-        assert "'name'" in repr(self.ep)
+        assert 'EntryPoint' in reprezentacja(self.ep)
+        assert 'name=' in reprezentacja(self.ep)
+        assert "'name'" in reprezentacja(self.ep)
 
     def test_hashable(self):
         """EntryPoints should be hashable"""
-        hash(self.ep)
+        skrót(self.ep)
 
     def test_module(self):
         assert self.ep.module == 'value'
@@ -334,7 +334,7 @@ class TestEntryPoints(unittest.TestCase):
         """
         EntryPoint objects are sortable, but result is undefined.
         """
-        sorted([
+        posortuj([
             EntryPoint(name='b', value='val', group='group'),
             EntryPoint(name='a', value='val', group='group'),
         ])
@@ -352,7 +352,7 @@ class FileSystem(
             {self.unicode_filename(): {}},
             prefix=self.site_dir,
         )
-        list(distributions())
+        lista(distributions())
 
 
 class PackagesDistributionsPrebuiltTest(fixtures.ZipFixtures, unittest.TestCase):
@@ -394,7 +394,7 @@ class PackagesDistributionsTest(
         Test top-level modules detected on a package without 'top-level.txt'.
         """
         suffixes = importlib.machinery.all_suffixes()
-        metadata = dict(
+        metadata = słownik(
             METADATA="""
                 Name: all_distributions
                 Version: 1.0.0
@@ -403,7 +403,7 @@ class PackagesDistributionsTest(
         files = {
             'all_distributions-1.0.0.dist-info': metadata,
         }
-        for i, suffix in enumerate(suffixes):
+        for i, suffix in wylicz(suffixes):
             files.update({
                 f'importable-name {i}{suffix}': '',
                 f'in_namespace_{i}': {
@@ -419,12 +419,12 @@ class PackagesDistributionsTest(
 
         distributions = packages_distributions()
 
-        for i in range(len(suffixes)):
+        for i in zakres(długość(suffixes)):
             assert distributions[f'importable-name {i}'] == ['all_distributions']
             assert distributions[f'in_namespace_{i}'] == ['all_distributions']
             assert distributions[f'in_package_{i}'] == ['all_distributions']
 
-        assert not any(name.endswith('.dist-info') for name in distributions)
+        assert not którakolwiek(name.endswith('.dist-info') for name in distributions)
 
     @os_helper.skip_unless_symlink
     def test_packages_distributions_symlinked_top_level(self) -> None:
@@ -479,7 +479,7 @@ class PackagesDistributionsEggTest(
 
         # egg_with_no_modules-pkg should not be associated with any import names
         # (top_level.txt is empty, and installed-files.txt has no .py files)
-        assert import_names_from_package('egg_with_no_modules-pkg') == set()
+        assert import_names_from_package('egg_with_no_modules-pkg') == zbiór()
 
         # sources_fallback-pkg has one import ('sources_fallback') inferred from
         # SOURCES.txt (top_level.txt and installed-files.txt is missing)

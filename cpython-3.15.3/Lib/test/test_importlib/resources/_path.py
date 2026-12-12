@@ -6,13 +6,13 @@ from typing import Protocol, Union, runtime_checkable
 # from jaraco.path 3.7.1
 
 
-class Symlink(str):
+class Symlink(tekst):
     """
     A string indicating the target of a symlink.
     """
 
 
-FilesSpec = dict[str, Union[str, bytes, Symlink, 'FilesSpec']]
+FilesSpec = słownik[tekst, Union[tekst, bajty, Symlink, 'FilesSpec']]
 
 
 @runtime_checkable
@@ -28,13 +28,13 @@ class TreeMaker(Protocol):
     def symlink_to(self, target): ...  # pragma: no cover
 
 
-def _ensure_tree_maker(obj: str | TreeMaker) -> TreeMaker:
-    return obj if isinstance(obj, TreeMaker) else pathlib.Path(obj)  # type: ignore[return-value]
+def _ensure_tree_maker(obj: tekst | TreeMaker) -> TreeMaker:
+    return obj if jest_instancją(obj, TreeMaker) else pathlib.Path(obj)  # type: ignore[return-value]
 
 
 def build(
     spec: FilesSpec,
-    prefix: str | TreeMaker = pathlib.Path(),  # type: ignore[assignment]
+    prefix: tekst | TreeMaker = pathlib.Path(),  # type: ignore[assignment]
 ):
     """
     Build a set of files/directories, as described by the spec.
@@ -66,18 +66,18 @@ def build(
 
 
 @functools.singledispatch
-def create(content: str | bytes | FilesSpec, path):
+def create(content: tekst | bajty | FilesSpec, path):
     path.mkdir(exist_ok=True)
     build(content, prefix=path)  # type: ignore[arg-type]
 
 
 @create.register
-def _(content: bytes, path):
+def _(content: bajty, path):
     path.write_bytes(content)
 
 
 @create.register
-def _(content: str, path):
+def _(content: tekst, path):
     path.write_text(content, encoding='utf-8')
 
 

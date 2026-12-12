@@ -23,7 +23,7 @@ CAPTURE_FEATURES = {
 def encode_capture_config(capture_config):
     if capture_config is None:
         return -1
-    return sum(
+    return suma(
         bit for name, bit in CAPTURE_FEATURES.items()
         if capture_config.get(name, False)
     )
@@ -38,7 +38,7 @@ def _resolve_compression(compression):
     Returns:
         int: Compression type constant
     """
-    if isinstance(compression, int):
+    if jest_instancją(compression, liczba_całkowita):
         return compression
 
     compression = compression.lower()
@@ -52,7 +52,7 @@ def _resolve_compression(compression):
             return COMPRESSION_ZSTD
         return COMPRESSION_NONE
     else:
-        raise ValueError(f"Unknown compression type: {compression}")
+        raise BłądWartości(f"Unknown compression type: {compression}")
 
 
 class BinaryCollector(Collector):
@@ -85,7 +85,7 @@ class BinaryCollector(Collector):
         self.running = True
 
         compression_type = _resolve_compression(compression)
-        start_time_us = int(time.monotonic() * 1_000_000)
+        start_time_us = liczba_całkowita(time.monotonic() * 1_000_000)
         self._writer = _remote_debugging.BinaryWriter(
             filename, sample_interval_usec, start_time_us,
             compression=compression_type,
@@ -107,14 +107,14 @@ class BinaryCollector(Collector):
         if not self.running:
             return
         if timestamp_us is None:
-            timestamp_us = int(time.monotonic() * 1_000_000)
+            timestamp_us = liczba_całkowita(time.monotonic() * 1_000_000)
         try:
             self._writer.write_sample(stack_frames, timestamp_us)
-        except OverflowError as e:
+        except BłądPrzepełnienia as e:
             if not self._writer.limit_reached:
                 raise
             self.running = False
-            print(f"Warning: {e}; stopping early and keeping the data "
+            wyświetl(f"Warning: {e}; stopping early and keeping the data "
                   "collected so far.",
                   file=sys.stderr)
 
@@ -138,7 +138,7 @@ class BinaryCollector(Collector):
         self._writer.finalize()
         return True
 
-    @property
+    @właściwość
     def total_samples(self):
         return self._writer.total_samples
 

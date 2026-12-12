@@ -69,7 +69,7 @@ example_namespace =  {
     "run_argv0": sys.argv[0],
     "run_name_in_sys_modules": False,
     "module_in_sys_modules": False,
-    "nested": dict(implicit_namespace,
+    "nested": słownik(implicit_namespace,
                    x=1, __name__="<run>", __loader__=None),
 }
 example_namespace.update(implicit_namespace)
@@ -95,7 +95,7 @@ class CodeExecutionMixin:
         result_ns = result_ns.copy()
         expected_ns = expected_ns.copy()
         # Impls are permitted to add extra names, so filter them out
-        for k in list(result_ns):
+        for k in lista(result_ns):
             if k.startswith("__") and k.endswith("__"):
                 if k not in expected_ns:
                     result_ns.pop(k)
@@ -111,16 +111,16 @@ class CodeExecutionMixin:
             # If an expected loader is set, we just check we got the right
             # type, rather than checking for full equality
             if expected_spec.loader is not None:
-                self.assertEqual(type(result_spec.loader),
-                                 type(expected_spec.loader))
+                self.assertEqual(rodzaj(result_spec.loader),
+                                 rodzaj(expected_spec.loader))
             for attr in self.CHECKED_SPEC_ATTRIBUTES:
                 k = "__spec__." + attr
-                actual = (k, getattr(result_spec, attr))
-                expected = (k, getattr(expected_spec, attr))
+                actual = (k, pobierz_atrybut(result_spec, attr))
+                expected = (k, pobierz_atrybut(expected_spec, attr))
                 self.assertEqual(actual, expected)
         # For the rest, we still don't use direct dict comparison on the
         # namespace, as the diffs are too hard to debug if anything breaks
-        self.assertEqual(set(result_ns), set(expected_ns))
+        self.assertEqual(zbiór(result_ns), zbiór(expected_ns))
         for k in result_ns:
             actual = (k, result_ns[k])
             expected = (k, expected_ns[k])
@@ -133,7 +133,7 @@ class CodeExecutionMixin:
            using them to create the actual namespace
            Second argument is the expected result
         """
-        sentinel = object()
+        sentinel = obiekt()
         expected_ns = expected_namespace.copy()
         run_name = expected_ns["__name__"]
         saved_argv0 = sys.argv[0]
@@ -198,7 +198,7 @@ class RunModuleTestCase(unittest.TestCase, CodeExecutionMixin):
     def expect_import_error(self, mod_name):
         try:
             run_module(mod_name)
-        except ImportError:
+        except BłądImportu:
             pass
         else:
             self.fail("Expected import error for " + mod_name)
@@ -232,7 +232,7 @@ class RunModuleTestCase(unittest.TestCase, CodeExecutionMixin):
             with self.subTest(mod_name=mod_name):
                 try:
                     run_module(mod_name)
-                except ImportError as exc:
+                except BłądImportu as exc:
                     self.assertEqual(exc.name, expected_name)
                 else:
                     self.fail("Expected ImportError for %r" % mod_name)
@@ -252,55 +252,55 @@ class RunModuleTestCase(unittest.TestCase, CodeExecutionMixin):
                      *, namespace=False, parent_namespaces=False):
         # Enforce a couple of internal sanity checks on test cases
         if (namespace or parent_namespaces) and not depth:
-            raise RuntimeError("Can't mark top level module as a "
+            raise BłądWykonania("Can't mark top level module as a "
                                "namespace package")
         pkg_name = "__runpy_pkg__"
         test_fname = mod_base+os.extsep+"py"
         pkg_dir = sub_dir = os.path.realpath(tempfile.mkdtemp())
-        if verbose > 1: print("  Package tree in:", sub_dir)
+        if verbose > 1: wyświetl("  Package tree in:", sub_dir)
         sys.path.insert(0, pkg_dir)
-        if verbose > 1: print("  Updated sys.path:", sys.path[0])
+        if verbose > 1: wyświetl("  Updated sys.path:", sys.path[0])
         if depth:
             namespace_flags = [parent_namespaces] * depth
             namespace_flags[-1] = namespace
             for namespace_flag in namespace_flags:
                 sub_dir = os.path.join(sub_dir, pkg_name)
                 pkg_fname = self._add_pkg_dir(sub_dir, namespace_flag)
-                if verbose > 1: print("  Next level in:", sub_dir)
-                if verbose > 1: print("  Created:", pkg_fname)
+                if verbose > 1: wyświetl("  Next level in:", sub_dir)
+                if verbose > 1: wyświetl("  Created:", pkg_fname)
         mod_fname = os.path.join(sub_dir, test_fname)
-        with open(mod_fname, "w") as mod_file:
+        with otwórz(mod_fname, "w") as mod_file:
             mod_file.write(source)
-        if verbose > 1: print("  Created:", mod_fname)
+        if verbose > 1: wyświetl("  Created:", mod_fname)
         mod_name = (pkg_name+".")*depth + mod_base
         mod_spec = importlib.util.spec_from_file_location(mod_name,
                                                           mod_fname)
         return pkg_dir, mod_fname, mod_name, mod_spec
 
     def _del_pkg(self, top):
-        for entry in list(sys.modules):
+        for entry in lista(sys.modules):
             if entry.startswith("__runpy_pkg__"):
                 del sys.modules[entry]
-        if verbose > 1: print("  Removed sys.modules entries")
+        if verbose > 1: wyświetl("  Removed sys.modules entries")
         del sys.path[0]
-        if verbose > 1: print("  Removed sys.path entry")
+        if verbose > 1: wyświetl("  Removed sys.path entry")
         for root, dirs, files in os.walk(top, topdown=False):
             for name in files:
                 try:
                     os.remove(os.path.join(root, name))
-                except OSError as ex:
-                    if verbose > 1: print(ex) # Persist with cleaning up
+                except BłądSystemuOperacyjnego as ex:
+                    if verbose > 1: wyświetl(ex) # Persist with cleaning up
             for name in dirs:
                 fullname = os.path.join(root, name)
                 try:
                     os.rmdir(fullname)
-                except OSError as ex:
-                    if verbose > 1: print(ex) # Persist with cleaning up
+                except BłądSystemuOperacyjnego as ex:
+                    if verbose > 1: wyświetl(ex) # Persist with cleaning up
         try:
             os.rmdir(top)
-            if verbose > 1: print("  Removed package tree")
-        except OSError as ex:
-            if verbose > 1: print(ex) # Persist with cleaning up
+            if verbose > 1: wyświetl("  Removed package tree")
+        except BłądSystemuOperacyjnego as ex:
+            if verbose > 1: wyświetl(ex) # Persist with cleaning up
 
     def _fix_ns_for_legacy_pyc(self, ns, alter_sys):
         char_to_add = "c"
@@ -336,7 +336,7 @@ class RunModuleTestCase(unittest.TestCase, CodeExecutionMixin):
         def create_ns(init_globals):
             return run_module(mod_name, init_globals, alter_sys=alter_sys)
         try:
-            if verbose > 1: print("Running from source:", mod_name)
+            if verbose > 1: wyświetl("Running from source:", mod_name)
             self.check_code_execution(create_ns, expected_ns)
             importlib.invalidate_caches()
             __import__(mod_name)
@@ -345,14 +345,14 @@ class RunModuleTestCase(unittest.TestCase, CodeExecutionMixin):
                 unload(mod_name)  # In case loader caches paths
                 os.remove(mod_fname)
                 importlib.invalidate_caches()
-                if verbose > 1: print("Running from compiled:", mod_name)
+                if verbose > 1: wyświetl("Running from compiled:", mod_name)
                 self._fix_ns_for_legacy_pyc(expected_ns, alter_sys)
                 self.check_code_execution(create_ns, expected_ns)
             else:
                 os.remove(mod_fname)
         finally:
             self._del_pkg(pkg_dir)
-        if verbose > 1: print("Module executed successfully")
+        if verbose > 1: wyświetl("Module executed successfully")
 
     def _check_package(self, depth, alter_sys=False,
                           *, namespace=False, parent_namespaces=False):
@@ -378,7 +378,7 @@ class RunModuleTestCase(unittest.TestCase, CodeExecutionMixin):
         def create_ns(init_globals):
             return run_module(pkg_name, init_globals, alter_sys=alter_sys)
         try:
-            if verbose > 1: print("Running from source:", pkg_name)
+            if verbose > 1: wyświetl("Running from source:", pkg_name)
             self.check_code_execution(create_ns, expected_ns)
             importlib.invalidate_caches()
             __import__(mod_name)
@@ -386,7 +386,7 @@ class RunModuleTestCase(unittest.TestCase, CodeExecutionMixin):
                 make_legacy_pyc(mod_fname, allow_compile=True)
                 unload(mod_name)  # In case loader caches paths
                 os.remove(mod_fname)
-                if verbose > 1: print("Running from compiled:", pkg_name)
+                if verbose > 1: wyświetl("Running from compiled:", pkg_name)
                 importlib.invalidate_caches()
                 self._fix_ns_for_legacy_pyc(expected_ns, alter_sys)
                 self.check_code_execution(create_ns, expected_ns)
@@ -394,30 +394,30 @@ class RunModuleTestCase(unittest.TestCase, CodeExecutionMixin):
                 os.remove(mod_fname)
         finally:
             self._del_pkg(pkg_dir)
-        if verbose > 1: print("Package executed successfully")
+        if verbose > 1: wyświetl("Package executed successfully")
 
     def _add_relative_modules(self, base_dir, source, depth):
         if depth <= 1:
-            raise ValueError("Relative module test needs depth > 1")
+            raise BłądWartości("Relative module test needs depth > 1")
         pkg_name = "__runpy_pkg__"
         module_dir = base_dir
-        for i in range(depth):
+        for i in zakres(depth):
             parent_dir = module_dir
             module_dir = os.path.join(module_dir, pkg_name)
         # Add sibling module
         sibling_fname = os.path.join(module_dir, "sibling.py")
         create_empty_file(sibling_fname)
-        if verbose > 1: print("  Added sibling module:", sibling_fname)
+        if verbose > 1: wyświetl("  Added sibling module:", sibling_fname)
         # Add nephew module
         uncle_dir = os.path.join(parent_dir, "uncle")
         self._add_pkg_dir(uncle_dir)
-        if verbose > 1: print("  Added uncle package:", uncle_dir)
+        if verbose > 1: wyświetl("  Added uncle package:", uncle_dir)
         cousin_dir = os.path.join(uncle_dir, "cousin")
         self._add_pkg_dir(cousin_dir)
-        if verbose > 1: print("  Added cousin package:", cousin_dir)
+        if verbose > 1: wyświetl("  Added cousin package:", cousin_dir)
         nephew_fname = os.path.join(cousin_dir, "nephew.py")
         create_empty_file(nephew_fname)
-        if verbose > 1: print("  Added nephew module:", nephew_fname)
+        if verbose > 1: wyświetl("  Added nephew module:", nephew_fname)
 
     def _check_relative_imports(self, depth, run_name=None):
         contents = r"""\
@@ -434,7 +434,7 @@ from ..uncle.cousin import nephew
         try:
             self._add_relative_modules(pkg_dir, contents, depth)
             pkg_name = mod_name.rpartition('.')[0]
-            if verbose > 1: print("Running from source:", mod_name)
+            if verbose > 1: wyświetl("Running from source:", mod_name)
             d1 = run_module(mod_name, run_name=run_name) # Read from source
             self.assertEqual(d1["__name__"], expected_name)
             self.assertEqual(d1["__package__"], pkg_name)
@@ -447,7 +447,7 @@ from ..uncle.cousin import nephew
             if not sys.dont_write_bytecode and sys.implementation.cache_tag:
                 make_legacy_pyc(mod_fname)
                 unload(mod_name)  # In case the loader caches paths
-                if verbose > 1: print("Running from compiled:", mod_name)
+                if verbose > 1: wyświetl("Running from compiled:", mod_name)
                 importlib.invalidate_caches()
                 d2 = run_module(mod_name, run_name=run_name) # Read from bytecode
                 self.assertEqual(d2["__name__"], expected_name)
@@ -457,21 +457,21 @@ from ..uncle.cousin import nephew
                 del d2 # Ensure __loader__ entry doesn't keep file open
         finally:
             self._del_pkg(pkg_dir)
-        if verbose > 1: print("Module executed successfully")
+        if verbose > 1: wyświetl("Module executed successfully")
 
     def test_run_module(self):
-        for depth in range(4):
-            if verbose > 1: print("Testing package depth:", depth)
+        for depth in zakres(4):
+            if verbose > 1: wyświetl("Testing package depth:", depth)
             self._check_module(depth)
 
     def test_run_module_in_namespace_package(self):
-        for depth in range(1, 4):
-            if verbose > 1: print("Testing package depth:", depth)
+        for depth in zakres(1, 4):
+            if verbose > 1: wyświetl("Testing package depth:", depth)
             self._check_module(depth, namespace=True, parent_namespaces=True)
 
     def test_run_package(self):
-        for depth in range(1, 4):
-            if verbose > 1: print("Testing package depth:", depth)
+        for depth in zakres(1, 4):
+            if verbose > 1: wyświetl("Testing package depth:", depth)
             self._check_package(depth)
 
     def test_run_package_init_exceptions(self):
@@ -482,23 +482,23 @@ from ..uncle.cousin import nephew
         self.addCleanup(self._del_pkg, pkg_dir)
         init = os.path.join(pkg_dir, "__runpy_pkg__", "__init__.py")
 
-        exceptions = (ImportError, AttributeError, TypeError, ValueError)
+        exceptions = (BłądImportu, BłądAtrybutu, BłądTypu, BłądWartości)
         for exception in exceptions:
             name = exception.__name__
             with self.subTest(name):
                 source = "raise {0}('{0} in __init__.py.')".format(name)
-                with open(init, "wt", encoding="ascii") as mod_file:
+                with otwórz(init, "wt", encoding="ascii") as mod_file:
                     mod_file.write(source)
                 try:
                     run_module(mod_name)
                 except exception as err:
-                    self.assertNotIn("finding spec", format(err))
+                    self.assertNotIn("finding spec", formatuj(err))
                 else:
                     self.fail("Nothing raised; expected {}".format(name))
                 try:
                     run_module(mod_name + ".submodule")
                 except exception as err:
-                    self.assertNotIn("finding spec", format(err))
+                    self.assertNotIn("finding spec", formatuj(err))
                 else:
                     self.fail("Nothing raised; expected {}".format(name))
 
@@ -506,7 +506,7 @@ from ..uncle.cousin import nephew
         pkg_dir, _, mod_name, _ = self._make_pkg("", 1)
         try:
             __import__(mod_name)
-            with self.assertWarnsRegex(RuntimeWarning,
+            with self.assertWarnsRegex(OstrzeżenieWykonania,
                     r"found in sys\.modules"):
                 run_module(mod_name)
         finally:
@@ -520,46 +520,46 @@ from ..uncle.cousin import nephew
         __import__(package)
         self.assertIn(package, sys.modules)
         with warnings.catch_warnings():
-            warnings.simplefilter("error", RuntimeWarning)
+            warnings.simplefilter("error", OstrzeżenieWykonania)
             run_module(package)
         # But the warning should occur if we imported the __main__ submodule
         __import__(mod_name)
-        with self.assertWarnsRegex(RuntimeWarning, r"found in sys\.modules"):
+        with self.assertWarnsRegex(OstrzeżenieWykonania, r"found in sys\.modules"):
             run_module(package)
 
     def test_run_package_in_namespace_package(self):
-        for depth in range(1, 4):
-            if verbose > 1: print("Testing package depth:", depth)
+        for depth in zakres(1, 4):
+            if verbose > 1: wyświetl("Testing package depth:", depth)
             self._check_package(depth, parent_namespaces=True)
 
     def test_run_namespace_package(self):
-        for depth in range(1, 4):
-            if verbose > 1: print("Testing package depth:", depth)
+        for depth in zakres(1, 4):
+            if verbose > 1: wyświetl("Testing package depth:", depth)
             self._check_package(depth, namespace=True)
 
     def test_run_namespace_package_in_namespace_package(self):
-        for depth in range(1, 4):
-            if verbose > 1: print("Testing package depth:", depth)
+        for depth in zakres(1, 4):
+            if verbose > 1: wyświetl("Testing package depth:", depth)
             self._check_package(depth, namespace=True, parent_namespaces=True)
 
     def test_run_module_alter_sys(self):
-        for depth in range(4):
-            if verbose > 1: print("Testing package depth:", depth)
+        for depth in zakres(4):
+            if verbose > 1: wyświetl("Testing package depth:", depth)
             self._check_module(depth, alter_sys=True)
 
     def test_run_package_alter_sys(self):
-        for depth in range(1, 4):
-            if verbose > 1: print("Testing package depth:", depth)
+        for depth in zakres(1, 4):
+            if verbose > 1: wyświetl("Testing package depth:", depth)
             self._check_package(depth, alter_sys=True)
 
     def test_explicit_relative_import(self):
-        for depth in range(2, 5):
-            if verbose > 1: print("Testing relative imports at depth:", depth)
+        for depth in zakres(2, 5):
+            if verbose > 1: wyświetl("Testing relative imports at depth:", depth)
             self._check_relative_imports(depth)
 
     def test_main_relative_import(self):
-        for depth in range(2, 5):
-            if verbose > 1: print("Testing main relative imports at depth:", depth)
+        for depth in zakres(2, 5):
+            if verbose > 1: wyświetl("Testing main relative imports at depth:", depth)
             self._check_relative_imports(depth, "__main__")
 
     def test_run_name(self):
@@ -590,9 +590,9 @@ from ..uncle.cousin import nephew
         base_name = "__runpy_pkg__"
         package_suffixes = ["uncle", "uncle.cousin"]
         module_suffixes = ["uncle.cousin.nephew", base_name + ".sibling"]
-        expected_packages = set()
-        expected_modules = set()
-        for depth in range(1, max_depth):
+        expected_packages = zbiór()
+        expected_modules = zbiór()
+        for depth in zakres(1, max_depth):
             pkg_name = ".".join([base_name] * depth)
             expected_packages.add(pkg_name)
             for name in package_suffixes:
@@ -605,7 +605,7 @@ from ..uncle.cousin import nephew
         pkg_dir, mod_fname, mod_name, mod_spec = (
                self._make_pkg("", max_depth))
         self.addCleanup(self._del_pkg, pkg_dir)
-        for depth in range(2, max_depth+1):
+        for depth in zakres(2, max_depth+1):
             self._add_relative_modules(pkg_dir, "", depth)
         for moduleinfo in pkgutil.walk_packages([pkg_dir]):
             self.assertIsInstance(moduleinfo, pkgutil.ModuleInfo)
@@ -615,8 +615,8 @@ from ..uncle.cousin import nephew
                 expected_packages.remove(moduleinfo.name)
             else:
                 expected_modules.remove(moduleinfo.name)
-        self.assertEqual(len(expected_packages), 0, expected_packages)
-        self.assertEqual(len(expected_modules), 0, expected_modules)
+        self.assertEqual(długość(expected_packages), 0, expected_packages)
+        self.assertEqual(długość(expected_modules), 0, expected_modules)
 
 class RunPathTestCase(unittest.TestCase, CodeExecutionMixin):
     """Unit tests for runpy.run_path"""
@@ -674,7 +674,7 @@ class RunPathTestCase(unittest.TestCase, CodeExecutionMixin):
 
     def _check_import_error(self, script_name, msg):
         msg = re.escape(msg)
-        self.assertRaisesRegex(ImportError, msg, run_path, script_name)
+        self.assertRaisesRegex(BłądImportu, msg, run_path, script_name)
 
     def test_basic_script(self):
         with temp_dir() as script_dir:
@@ -739,7 +739,7 @@ class RunPathTestCase(unittest.TestCase, CodeExecutionMixin):
             self._make_test_script(script_dir, 'not_main')
             try:
                 run_path(script_dir)
-            except ImportError as exc:
+            except BłądImportu as exc:
                 self.assertEqual(exc.name, '__main__')
             else:
                 self.fail("Expected ImportError for directory without "
@@ -782,12 +782,12 @@ class RunPathTestCase(unittest.TestCase, CodeExecutionMixin):
             script_name = self._make_test_script(script_dir, mod_name, source)
             zip_name, fname = make_zip_script(script_dir, 'test_zip', script_name)
             with infinite_recursion(25):
-                self.assertRaises(RecursionError, run_path, zip_name)
+                self.assertRaises(BłądRekurencji, run_path, zip_name)
 
     def test_encoding(self):
         with temp_dir() as script_dir:
             filename = os.path.join(script_dir, 'script.py')
-            with open(filename, 'w', encoding='latin1') as f:
+            with otwórz(filename, 'w', encoding='latin1') as f:
                 f.write("""
 #coding:latin1
 s = "non-ASCII: h\xe9"
@@ -804,11 +804,11 @@ s = "non-ASCII: h\xe9"
             warnings.filterwarnings('always', module=module_re)
             warnings.filterwarnings('error', module='syntax_warnings')
             ns = run_module('test.test_import.data.syntax_warnings')
-        self.assertEqual(sorted(wm.lineno for wm in wlog), [4, 7, 10, 13, 14, 21])
+        self.assertEqual(posortuj(wm.lineno for wm in wlog), [4, 7, 10, 13, 14, 21])
         filename = ns['__file__']
         for wm in wlog:
             self.assertEqual(wm.filename, filename)
-            self.assertIs(wm.category, SyntaxWarning)
+            self.assertIs(wm.category, OstrzeżenieSkładni)
 
     def test_run_path_filter_syntax_warnings_by_module(self):
         filename = support.findfile('test_import/data/syntax_warnings.py')
@@ -820,10 +820,10 @@ s = "non-ASCII: h\xe9"
             warnings.filterwarnings('error',
                     module=r'test\.test_import\.data\.syntax_warnings')
             run_path(filename)
-        self.assertEqual(sorted(wm.lineno for wm in wlog), [4, 7, 10, 13, 14, 21])
+        self.assertEqual(posortuj(wm.lineno for wm in wlog), [4, 7, 10, 13, 14, 21])
         for wm in wlog:
             self.assertEqual(wm.filename, filename)
-            self.assertIs(wm.category, SyntaxWarning)
+            self.assertIs(wm.category, OstrzeżenieSkładni)
 
         with warnings.catch_warnings(record=True) as wlog:
             warnings.simplefilter('error')
@@ -834,7 +834,7 @@ s = "non-ASCII: h\xe9"
             warnings.filterwarnings('error',
                     module=r'test\.test_import\.data\.syntax_warnings')
             run_path(filename, run_name='package.script')
-        self.assertEqual(sorted(wm.lineno for wm in wlog), [4, 7, 10, 13, 14, 21])
+        self.assertEqual(posortuj(wm.lineno for wm in wlog), [4, 7, 10, 13, 14, 21])
 
 
 @force_not_colorized_test_class
@@ -845,7 +845,7 @@ class TestExit(unittest.TestCase):
         if sys.platform == "win32"
         else -signal.SIGINT
     )
-    @staticmethod
+    @metoda_statyczna
     @contextlib.contextmanager
     def tmp_path(*args, **kwargs):
         with temp_dir() as tmp_fn:
@@ -862,7 +862,7 @@ class TestExit(unittest.TestCase):
                     """
                 )
             )
-            super().run(*args, **kwargs)
+            nadklasa().run(*args, **kwargs)
 
     @requires_subprocess()
     def assertSigInt(self, cmd, *args, **kwargs):
@@ -995,7 +995,7 @@ class MiscTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             name = 'test_remove_sys_path0'
             filename = os.path.join(tmpdir, f'{name}.py')
-            with open(filename, 'w') as fp:
+            with otwórz(filename, 'w') as fp:
                 fp.write(CODE)
 
             # Test "python script.py"

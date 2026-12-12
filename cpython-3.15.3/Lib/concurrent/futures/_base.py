@@ -36,7 +36,7 @@ _STATE_TO_DESCRIPTION_MAP = {
 # Logger for internal use by the futures package.
 LOGGER = logging.getLogger("concurrent.futures")
 
-class Error(Exception):
+class Error(Wyjątek):
     """Base class for all future-related exceptions."""
     pass
 
@@ -50,7 +50,7 @@ class InvalidStateError(Error):
     """The operation is not allowed in this state."""
     pass
 
-class _Waiter(object):
+class _Waiter(obiekt):
     """Provides the event that wait() and as_completed() block on."""
     def __init__(self):
         self.event = threading.Event()
@@ -69,37 +69,37 @@ class _AsCompletedWaiter(_Waiter):
     """Used by as_completed()."""
 
     def __init__(self):
-        super(_AsCompletedWaiter, self).__init__()
+        nadklasa(_AsCompletedWaiter, self).__init__()
         self.lock = threading.Lock()
 
     def add_result(self, future):
         with self.lock:
-            super(_AsCompletedWaiter, self).add_result(future)
+            nadklasa(_AsCompletedWaiter, self).add_result(future)
             self.event.set()
 
     def add_exception(self, future):
         with self.lock:
-            super(_AsCompletedWaiter, self).add_exception(future)
+            nadklasa(_AsCompletedWaiter, self).add_exception(future)
             self.event.set()
 
     def add_cancelled(self, future):
         with self.lock:
-            super(_AsCompletedWaiter, self).add_cancelled(future)
+            nadklasa(_AsCompletedWaiter, self).add_cancelled(future)
             self.event.set()
 
 class _FirstCompletedWaiter(_Waiter):
     """Used by wait(return_when=FIRST_COMPLETED)."""
 
     def add_result(self, future):
-        super().add_result(future)
+        nadklasa().add_result(future)
         self.event.set()
 
     def add_exception(self, future):
-        super().add_exception(future)
+        nadklasa().add_exception(future)
         self.event.set()
 
     def add_cancelled(self, future):
-        super().add_cancelled(future)
+        nadklasa().add_cancelled(future)
         self.event.set()
 
 class _AllCompletedWaiter(_Waiter):
@@ -109,7 +109,7 @@ class _AllCompletedWaiter(_Waiter):
         self.num_pending_calls = num_pending_calls
         self.stop_on_exception = stop_on_exception
         self.lock = threading.Lock()
-        super().__init__()
+        nadklasa().__init__()
 
     def _decrement_pending_calls(self):
         with self.lock:
@@ -118,25 +118,25 @@ class _AllCompletedWaiter(_Waiter):
                 self.event.set()
 
     def add_result(self, future):
-        super().add_result(future)
+        nadklasa().add_result(future)
         self._decrement_pending_calls()
 
     def add_exception(self, future):
-        super().add_exception(future)
+        nadklasa().add_exception(future)
         if self.stop_on_exception:
             self.event.set()
         else:
             self._decrement_pending_calls()
 
     def add_cancelled(self, future):
-        super().add_cancelled(future)
+        nadklasa().add_cancelled(future)
         self._decrement_pending_calls()
 
-class _AcquireFutures(object):
+class _AcquireFutures(obiekt):
     """A context manager that does an ordered acquire of Future conditions."""
 
     def __init__(self, futures):
-        self.futures = sorted(futures, key=id)
+        self.futures = posortuj(futures, key=identyfikator)
 
     def __enter__(self):
         for future in self.futures:
@@ -152,7 +152,7 @@ def _create_and_install_waiters(fs, return_when):
     elif return_when == FIRST_COMPLETED:
         waiter = _FirstCompletedWaiter()
     else:
-        pending_count = sum(
+        pending_count = suma(
                 f._state not in [CANCELLED_AND_NOTIFIED, FINISHED] for f in fs)
 
         if return_when == FIRST_EXCEPTION:
@@ -160,7 +160,7 @@ def _create_and_install_waiters(fs, return_when):
         elif return_when == ALL_COMPLETED:
             waiter = _AllCompletedWaiter(pending_count, stop_on_exception=False)
         else:
-            raise ValueError("Invalid return condition: %r" % return_when)
+            raise BłądWartości("Invalid return condition: %r" % return_when)
 
     for f in fs:
         f._waiters.append(waiter)
@@ -211,15 +211,15 @@ def as_completed(fs, timeout=None):
     if timeout is not None:
         end_time = timeout + time.monotonic()
 
-    fs = set(fs)
-    total_futures = len(fs)
+    fs = zbiór(fs)
+    total_futures = długość(fs)
     with _AcquireFutures(fs):
-        finished = set(
+        finished = zbiór(
                 f for f in fs
                 if f._state in [CANCELLED_AND_NOTIFIED, FINISHED])
         pending = fs - finished
         waiter = _create_and_install_waiters(fs, _AS_COMPLETED)
-    finished = list(finished)
+    finished = lista(finished)
     try:
         yield from _yield_finished_futures(finished, waiter,
                                            ref_collect=(fs,))
@@ -232,7 +232,7 @@ def as_completed(fs, timeout=None):
                 if wait_timeout < 0:
                     raise TimeoutError(
                             '%d (of %d) futures unfinished' % (
-                            len(pending), total_futures))
+                            długość(pending), total_futures))
 
             waiter.event.wait(wait_timeout)
 
@@ -280,7 +280,7 @@ def wait(fs, timeout=None, return_when=ALL_COMPLETED):
         futures. Duplicate futures given to *fs* are removed and will be
         returned only once.
     """
-    fs = set(fs)
+    fs = zbiór(fs)
     with _AcquireFutures(fs):
         done = {f for f in fs
                    if f._state in [CANCELLED_AND_NOTIFIED, FINISHED]}
@@ -288,11 +288,11 @@ def wait(fs, timeout=None, return_when=ALL_COMPLETED):
         if (return_when == FIRST_COMPLETED) and done:
             return DoneAndNotDoneFutures(done, not_done)
         elif (return_when == FIRST_EXCEPTION) and done:
-            if any(f for f in done
+            if którakolwiek(f for f in done
                    if not f.cancelled() and f.exception() is not None):
                 return DoneAndNotDoneFutures(done, not_done)
 
-        if len(done) == len(fs):
+        if długość(done) == długość(fs):
             return DoneAndNotDoneFutures(done, not_done)
 
         waiter = _create_and_install_waiters(fs, return_when)
@@ -317,7 +317,7 @@ def _result_or_cancel(fut, timeout=None):
         del fut
 
 
-class Future(object):
+class Future(obiekt):
     """Represents the result of an asynchronous computation."""
 
     def __init__(self):
@@ -333,7 +333,7 @@ class Future(object):
         for callback in self._done_callbacks:
             try:
                 callback(self)
-            except Exception:
+            except Wyjątek:
                 LOGGER.exception('exception calling callback for %r', self)
 
     def __repr__(self):
@@ -342,18 +342,18 @@ class Future(object):
                 if self._exception:
                     return '<%s at %#x state=%s raised %s>' % (
                         self.__class__.__name__,
-                        id(self),
+                        identyfikator(self),
                         _STATE_TO_DESCRIPTION_MAP[self._state],
                         self._exception.__class__.__name__)
                 else:
                     return '<%s at %#x state=%s returned %s>' % (
                         self.__class__.__name__,
-                        id(self),
+                        identyfikator(self),
                         _STATE_TO_DESCRIPTION_MAP[self._state],
                         self._result.__class__.__name__)
             return '<%s at %#x state=%s>' % (
                     self.__class__.__name__,
-                    id(self),
+                    identyfikator(self),
                    _STATE_TO_DESCRIPTION_MAP[self._state])
 
     def cancel(self):
@@ -418,7 +418,7 @@ class Future(object):
                 return
         try:
             fn(self)
-        except Exception:
+        except Wyjątek:
             LOGGER.exception('exception calling callback for %r', self)
 
     def result(self, timeout=None):
@@ -529,9 +529,9 @@ class Future(object):
                 return True
             else:
                 LOGGER.critical('Future %s in unexpected state: %s',
-                                id(self),
+                                identyfikator(self),
                                 self._state)
-                raise RuntimeError('Future in unexpected state')
+                raise BłądWykonania('Future in unexpected state')
 
     def set_result(self, result):
         """Sets the return value of work associated with the future.
@@ -590,9 +590,9 @@ class Future(object):
                 return True, True, None, None
             return False, False, None, None
 
-    __class_getitem__ = classmethod(types.GenericAlias)
+    __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
-class Executor(object):
+class Executor(obiekt):
     """This is an abstract base class for concrete asynchronous executors."""
 
     def submit(self, fn, /, *args, **kwargs):
@@ -605,7 +605,7 @@ class Executor(object):
         Returns:
             A Future representing the given call.
         """
-        raise NotImplementedError()
+        raise BłądNiezaimplementowania()
 
     def map(self, fn, *iterables, timeout=None, chunksize=1, buffersize=None):
         """Returns an iterator equivalent to map(fn, iter).
@@ -634,15 +634,15 @@ class Executor(object):
                 generated before the given timeout.
             Exception: If fn(*args) raises for any values.
         """
-        if buffersize is not None and not isinstance(buffersize, int):
-            raise TypeError("buffersize must be an integer or None")
+        if buffersize is not None and not jest_instancją(buffersize, liczba_całkowita):
+            raise BłądTypu("buffersize must be an integer or None")
         if buffersize is not None and buffersize < 1:
-            raise ValueError("buffersize must be None or > 0")
+            raise BłądWartości("buffersize must be None or > 0")
 
         if timeout is not None:
             end_time = timeout + time.monotonic()
 
-        zipped_iterables = zip(*iterables)
+        zipped_iterables = spakuj(*iterables)
         if buffersize:
             fs = collections.deque(
                 self.submit(fn, *args) for args in islice(zipped_iterables, buffersize)
@@ -664,7 +664,7 @@ class Executor(object):
                     if (
                         buffersize
                         and (executor := executor_weakref())
-                        and (args := next(zipped_iterables, None))
+                        and (args := następny(zipped_iterables, None))
                     ):
                         fs.appendleft(executor.submit(fn, *args))
                     # Careful not to keep a reference to the popped future
@@ -701,7 +701,7 @@ class Executor(object):
         return False
 
 
-class BrokenExecutor(RuntimeError):
+class BrokenExecutor(BłądWykonania):
     """
     Raised when an executor has become non-functional after a severe failure.
     """

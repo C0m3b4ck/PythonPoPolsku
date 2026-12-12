@@ -56,7 +56,7 @@ class InputTranslator(ABC):
         return None
 
     @abstractmethod
-    def empty(self) -> bool:
+    def empty(self) -> logiczna:
         return True
 
 
@@ -70,29 +70,29 @@ class KeymapTranslator(InputTranslator):
         self.character_cls = character_cls
         d = {}
         for keyspec, command in keymap:
-            keyseq = tuple(parse_keys(keyspec))
+            keyseq = krotka(parse_keys(keyspec))
             d[keyseq] = command
         if self.verbose:
-            print(d)
+            wyświetl(d)
         self.k = self.ck = compile_keymap(d, ())
         self.results = deque()
         self.stack = []
 
     def push(self, evt):
         if self.verbose:
-            print("pushed", evt.data, end="")
+            wyświetl("pushed", evt.data, end="")
         key = evt.data
         d = self.k.get(key)
-        if isinstance(d, dict):
+        if jest_instancją(d, słownik):
             if self.verbose:
-                print("transition")
+                wyświetl("transition")
             self.stack.append(key)
             self.k = d
         else:
             if d is None:
                 if self.verbose:
-                    print("invalid")
-                if self.stack or len(key) > 1 or unicodedata.category(key) == "C":
+                    wyświetl("invalid")
+                if self.stack or długość(key) > 1 or unicodedata.category(key) == "C":
                     self.results.append((self.invalid_cls, self.stack + [key]))
                 else:
                     # small optimization:
@@ -100,7 +100,7 @@ class KeymapTranslator(InputTranslator):
                     self.results.append((self.character_cls, [key]))
             else:
                 if self.verbose:
-                    print("matched", d)
+                    wyświetl("matched", d)
                 self.results.append((d, self.stack + [key]))
             self.stack = []
             self.k = self.ck
@@ -111,5 +111,5 @@ class KeymapTranslator(InputTranslator):
         else:
             return None
 
-    def empty(self) -> bool:
+    def empty(self) -> logiczna:
         return not self.results

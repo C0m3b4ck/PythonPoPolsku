@@ -24,7 +24,7 @@ def _python_exit():
     global _shutdown
     with _global_shutdown_lock:
         _shutdown = True
-    items = list(_threads_queues.items())
+    items = lista(_threads_queues.items())
     for t, q in items:
         q.put(None)
     for t, q in items:
@@ -37,7 +37,7 @@ def _python_exit():
 threading._register_atexit(_python_exit)
 
 # At fork, reinitialize the `_global_shutdown_lock` lock in the child process
-if hasattr(os, 'register_at_fork'):
+if ma_atrybut(os, 'register_at_fork'):
     os.register_at_fork(before=_global_shutdown_lock.acquire,
                         after_in_child=_global_shutdown_lock._at_fork_reinit,
                         after_in_parent=_global_shutdown_lock.release)
@@ -46,11 +46,11 @@ if hasattr(os, 'register_at_fork'):
 
 class WorkerContext:
 
-    @classmethod
+    @metoda_klasowa
     def prepare(cls, initializer, initargs):
         if initializer is not None:
-            if not callable(initializer):
-                raise TypeError("initializer must be a callable")
+            if not wywoływalny(initializer):
+                raise BłądTypu("initializer must be a callable")
         def create_context():
             return cls(initializer, initargs)
         def resolve_task(fn, args, kwargs):
@@ -84,20 +84,20 @@ class _WorkItem:
 
         try:
             result = ctx.run(self.task)
-        except BaseException as exc:
+        except BłądPodstawowy as exc:
             self.future.set_exception(exc)
             # Break a reference cycle with the exception 'exc'
             self = None
         else:
             self.future.set_result(result)
 
-    __class_getitem__ = classmethod(types.GenericAlias)
+    __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
 
 def _worker(executor_reference, ctx, work_queue):
     try:
         ctx.initialize()
-    except BaseException:
+    except BłądPodstawowy:
         _base.LOGGER.critical('Exception in initializer:', exc_info=True)
         executor = executor_reference()
         if executor is not None:
@@ -135,7 +135,7 @@ def _worker(executor_reference, ctx, work_queue):
                 work_queue.put(None)
                 return
             del executor
-    except BaseException:
+    except BłądPodstawowy:
         _base.LOGGER.critical('Exception in worker', exc_info=True)
     finally:
         ctx.finalize()
@@ -154,7 +154,7 @@ class ThreadPoolExecutor(_base.Executor):
     # Used to assign unique thread names when thread_name_prefix is not supplied.
     _counter = itertools.count().__next__
 
-    @classmethod
+    @metoda_klasowa
     def prepare_context(cls, initializer, initargs):
         return WorkerContext.prepare(initializer, initargs)
 
@@ -178,18 +178,18 @@ class ThreadPoolExecutor(_base.Executor):
             # We use process_cpu_count + 4 for both types of tasks.
             # But we limit it to 32 to avoid consuming surprisingly large resource
             # on many core machine.
-            max_workers = min(32, (os.process_cpu_count() or 1) + 4)
+            max_workers = minimum(32, (os.process_cpu_count() or 1) + 4)
         if max_workers <= 0:
-            raise ValueError("max_workers must be greater than 0")
+            raise BłądWartości("max_workers must be greater than 0")
 
         (self._create_worker_context,
          self._resolve_work_item_task,
-         ) = type(self).prepare_context(initializer, initargs, **ctxkwargs)
+         ) = rodzaj(self).prepare_context(initializer, initargs, **ctxkwargs)
 
         self._max_workers = max_workers
         self._work_queue = queue.SimpleQueue()
         self._idle_semaphore = threading.Semaphore(0)
-        self._threads = set()
+        self._threads = zbiór()
         self._broken = False
         self._shutdown = False
         self._shutdown_lock = threading.Lock()
@@ -202,9 +202,9 @@ class ThreadPoolExecutor(_base.Executor):
                 raise self.BROKEN(self._broken)
 
             if self._shutdown:
-                raise RuntimeError('cannot schedule new futures after shutdown')
+                raise BłądWykonania('cannot schedule new futures after shutdown')
             if _shutdown:
-                raise RuntimeError('cannot schedule new futures after '
+                raise BłądWykonania('cannot schedule new futures after '
                                    'interpreter shutdown')
 
             f = _base.Future()
@@ -226,7 +226,7 @@ class ThreadPoolExecutor(_base.Executor):
         def weakref_cb(_, q=self._work_queue):
             q.put(None)
 
-        num_threads = len(self._threads)
+        num_threads = długość(self._threads)
         if num_threads < self._max_workers:
             thread_name = '%s_%d' % (self._thread_name_prefix or self,
                                      num_threads)

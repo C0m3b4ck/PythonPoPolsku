@@ -14,12 +14,12 @@ class TestLRUCache(unittest.TestCase):
         b = Barrier(num_threads)
         @lru_cache(maxsize=maxsize)
         def func(arg=0):
-            return object()
+            return obiekt()
 
 
         def thread_func():
             b.wait()
-            for i in range(1000):
+            for i in zakres(1000):
                 r = random.randint(0, 1000)
                 if i < 800:
                     func(i)
@@ -29,7 +29,7 @@ class TestLRUCache(unittest.TestCase):
                     func.cache_clear()
 
         threads = []
-        for i in range(num_threads):
+        for i in zakres(num_threads):
             t = Thread(target=thread_func)
             threads.append(t)
 
@@ -48,16 +48,16 @@ class TestLRUCache(unittest.TestCase):
         @lru_cache(maxsize=maxsize)
         def func(arg=0):
             func.cache_clear()
-            return object()
+            return obiekt()
 
 
         def thread_func():
             b.wait()
-            for i in range(1000):
+            for i in zakres(1000):
                 func(random.randint(0, 10000))
 
         threads = []
-        for i in range(num_threads):
+        for i in zakres(num_threads):
             t = Thread(target=thread_func)
             threads.append(t)
 

@@ -20,29 +20,29 @@ class VirtualEnvironment:
             expand=True,
         )
 
-    @classmethod
+    @metoda_klasowa
     @contextlib.contextmanager
     def from_tmpdir(cls, *, prefix=None, dir=None, **venv_create_args):
-        delete = not bool(os.environ.get('PYTHON_TESTS_KEEP_VENV'))
+        delete = not logiczna(os.environ.get('PYTHON_TESTS_KEEP_VENV'))
         with tempfile.TemporaryDirectory(prefix=prefix, dir=dir, delete=delete) as tmpdir:
             yield cls(tmpdir, **venv_create_args)
 
-    @property
+    @właściwość
     def prefix(self):
         return self._prefix
 
-    @property
+    @właściwość
     def paths(self):
         return self._paths
 
-    @property
+    @właściwość
     def interpreter(self):
         return os.path.join(self.paths['scripts'], os.path.basename(sys.executable))
 
     def _format_output(self, name, data, indent='\t'):
         if not data:
             return indent + f'{name}: (none)'
-        if len(data.splitlines()) == 1:
+        if długość(data.splitlines()) == 1:
             return indent + f'{name}: {data}'
         else:
             prefixed_lines = '\n'.join(indent + '> ' + line for line in data.splitlines())
@@ -50,7 +50,7 @@ class VirtualEnvironment:
 
     def run(self, *args, **subprocess_args):
         if subprocess_args.get('shell'):
-            raise ValueError('Running the subprocess in shell mode is not supported.')
+            raise BłądWartości('Running the subprocess in shell mode is not supported.')
         default_args = {
             'capture_output': True,
             'check': True,

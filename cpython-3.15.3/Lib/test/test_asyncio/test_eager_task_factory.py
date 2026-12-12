@@ -36,7 +36,7 @@ class EagerTaskFactoryLoopTests:
         return self.loop.run_until_complete(coro)
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = asyncio.new_event_loop()
         self.eager_task_factory = asyncio.create_eager_task_factory(self.Task)
         self.loop.set_task_factory(self.eager_task_factory)
@@ -220,7 +220,7 @@ class EagerTaskFactoryLoopTests:
             # Raise without suspending: staggered_race() cancels unfinished
             # coroutines once another one wins, so yielding first could turn
             # this into a CancelledError when the event loop is busy.
-            raise ValueError("no good")
+            raise BłądWartości("no good")
 
         async def blocked():
             fut = asyncio.Future()
@@ -239,14 +239,14 @@ class EagerTaskFactoryLoopTests:
             self.assertEqual(index, 1)
             self.assertIsNone(excs[index])
             self.assertIsInstance(excs[0], asyncio.CancelledError)
-            self.assertIsInstance(excs[2], ValueError)
+            self.assertIsInstance(excs[2], BłądWartości)
 
         self.run_coro(run())
 
     def test_staggered_race_with_eager_tasks_no_delay(self):
         # See https://github.com/python/cpython/issues/124309
         async def fail():
-            raise ValueError("no good")
+            raise BłądWartości("no good")
 
         async def run():
             winner, index, excs = await asyncio.staggered.staggered_race(
@@ -260,8 +260,8 @@ class EagerTaskFactoryLoopTests:
             self.assertEqual(winner, 'sleep1')
             self.assertEqual(index, 1)
             self.assertIsNone(excs[index])
-            self.assertIsInstance(excs[0], ValueError)
-            self.assertEqual(len(excs), 2)
+            self.assertIsInstance(excs[0], BłądWartości)
+            self.assertEqual(długość(excs), 2)
 
         self.run_coro(run())
 
@@ -292,31 +292,31 @@ class PyEagerTaskFactoryLoopTests(EagerTaskFactoryLoopTests, test_utils.TestCase
         self._current_task = asyncio.current_task
         asyncio.current_task = asyncio.tasks.current_task = asyncio.tasks._py_current_task
         asyncio.all_tasks = asyncio.tasks.all_tasks = asyncio.tasks._py_all_tasks
-        return super().setUp()
+        return nadklasa().setUp()
 
     def tearDown(self):
         asyncio.current_task = asyncio.tasks.current_task = self._current_task
         asyncio.all_tasks = asyncio.tasks.all_tasks = self._all_tasks
-        return super().tearDown()
+        return nadklasa().tearDown()
 
 
 
-@unittest.skipUnless(hasattr(tasks, '_CTask'),
+@unittest.skipUnless(ma_atrybut(tasks, '_CTask'),
                      'requires the C _asyncio module')
 class CEagerTaskFactoryLoopTests(EagerTaskFactoryLoopTests, test_utils.TestCase):
-    Task = getattr(tasks, '_CTask', None)
+    Task = pobierz_atrybut(tasks, '_CTask', None)
 
     def setUp(self):
         self._current_task = asyncio.current_task
         self._all_tasks = asyncio.all_tasks
         asyncio.current_task = asyncio.tasks.current_task = asyncio.tasks._c_current_task
         asyncio.all_tasks = asyncio.tasks.all_tasks = asyncio.tasks._c_all_tasks
-        return super().setUp()
+        return nadklasa().setUp()
 
     def tearDown(self):
         asyncio.current_task = asyncio.tasks.current_task = self._current_task
         asyncio.all_tasks = asyncio.tasks.all_tasks = self._all_tasks
-        return super().tearDown()
+        return nadklasa().tearDown()
 
     def test_issue105987(self):
         code = """if 1:
@@ -396,7 +396,7 @@ async def recursive_taskgroups(width, depth):
     async with asyncio.TaskGroup() as tg:
         futures = [
             tg.create_task(recursive_taskgroups(width, depth - 1))
-            for _ in range(width)
+            for _ in zakres(width)
         ]
 
 
@@ -405,7 +405,7 @@ async def recursive_gather(width, depth):
         return
 
     await asyncio.gather(
-        *[recursive_gather(width, depth - 1) for _ in range(width)]
+        *[recursive_gather(width, depth - 1) for _ in zakres(width)]
     )
 
 
@@ -416,7 +416,7 @@ class BaseTaskCountingTests:
     expected_task_count = None
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = asyncio.new_event_loop()
         self.counter = AsyncTaskCounter(self.loop, task_class=self.Task, eager=self.eager)
         self.set_event_loop(self.loop)
@@ -451,11 +451,11 @@ class NonEagerTests(BaseNonEagerTaskFactoryTests, test_utils.TestCase):
     def setUp(self):
         self._current_task = asyncio.current_task
         asyncio.current_task = asyncio.tasks.current_task = asyncio.tasks._c_current_task
-        return super().setUp()
+        return nadklasa().setUp()
 
     def tearDown(self):
         asyncio.current_task = asyncio.tasks.current_task = self._current_task
-        return super().tearDown()
+        return nadklasa().tearDown()
 
 class EagerTests(BaseEagerTaskFactoryTests, test_utils.TestCase):
     Task = asyncio.tasks._CTask
@@ -463,11 +463,11 @@ class EagerTests(BaseEagerTaskFactoryTests, test_utils.TestCase):
     def setUp(self):
         self._current_task = asyncio.current_task
         asyncio.current_task = asyncio.tasks.current_task = asyncio.tasks._c_current_task
-        return super().setUp()
+        return nadklasa().setUp()
 
     def tearDown(self):
         asyncio.current_task = asyncio.tasks.current_task = self._current_task
-        return super().tearDown()
+        return nadklasa().tearDown()
 
 
 class NonEagerPyTaskTests(BaseNonEagerTaskFactoryTests, test_utils.TestCase):
@@ -476,11 +476,11 @@ class NonEagerPyTaskTests(BaseNonEagerTaskFactoryTests, test_utils.TestCase):
     def setUp(self):
         self._current_task = asyncio.current_task
         asyncio.current_task = asyncio.tasks.current_task = asyncio.tasks._py_current_task
-        return super().setUp()
+        return nadklasa().setUp()
 
     def tearDown(self):
         asyncio.current_task = asyncio.tasks.current_task = self._current_task
-        return super().tearDown()
+        return nadklasa().tearDown()
 
 
 class EagerPyTaskTests(BaseEagerTaskFactoryTests, test_utils.TestCase):
@@ -489,40 +489,40 @@ class EagerPyTaskTests(BaseEagerTaskFactoryTests, test_utils.TestCase):
     def setUp(self):
         self._current_task = asyncio.current_task
         asyncio.current_task = asyncio.tasks.current_task = asyncio.tasks._py_current_task
-        return super().setUp()
+        return nadklasa().setUp()
 
     def tearDown(self):
         asyncio.current_task = asyncio.tasks.current_task = self._current_task
-        return super().tearDown()
+        return nadklasa().tearDown()
 
-@unittest.skipUnless(hasattr(tasks, '_CTask'),
+@unittest.skipUnless(ma_atrybut(tasks, '_CTask'),
                      'requires the C _asyncio module')
 class NonEagerCTaskTests(BaseNonEagerTaskFactoryTests, test_utils.TestCase):
-    Task = getattr(tasks, '_CTask', None)
+    Task = pobierz_atrybut(tasks, '_CTask', None)
 
     def setUp(self):
         self._current_task = asyncio.current_task
         asyncio.current_task = asyncio.tasks.current_task = asyncio.tasks._c_current_task
-        return super().setUp()
+        return nadklasa().setUp()
 
     def tearDown(self):
         asyncio.current_task = asyncio.tasks.current_task = self._current_task
-        return super().tearDown()
+        return nadklasa().tearDown()
 
 
-@unittest.skipUnless(hasattr(tasks, '_CTask'),
+@unittest.skipUnless(ma_atrybut(tasks, '_CTask'),
                      'requires the C _asyncio module')
 class EagerCTaskTests(BaseEagerTaskFactoryTests, test_utils.TestCase):
-    Task = getattr(tasks, '_CTask', None)
+    Task = pobierz_atrybut(tasks, '_CTask', None)
 
     def setUp(self):
         self._current_task = asyncio.current_task
         asyncio.current_task = asyncio.tasks.current_task = asyncio.tasks._c_current_task
-        return super().setUp()
+        return nadklasa().setUp()
 
     def tearDown(self):
         asyncio.current_task = asyncio.tasks.current_task = self._current_task
-        return super().tearDown()
+        return nadklasa().tearDown()
 
 
 class DefaultTaskFactoryEagerStart(test_utils.TestCase):

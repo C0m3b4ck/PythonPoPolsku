@@ -15,15 +15,15 @@ class TransportSocket:
     def __init__(self, sock: socket.socket):
         self._sock = sock
 
-    @property
+    @właściwość
     def family(self):
         return self._sock.family
 
-    @property
+    @właściwość
     def type(self):
         return self._sock.type
 
-    @property
+    @właściwość
     def proto(self):
         return self._sock.proto
 
@@ -51,7 +51,7 @@ class TransportSocket:
         return f"{s}>"
 
     def __getstate__(self):
-        raise TypeError("Cannot serialize asyncio.TransportSocket object")
+        raise BłądTypu("Cannot serialize asyncio.TransportSocket object")
 
     def fileno(self):
         return self._sock.fileno()
@@ -85,7 +85,7 @@ class TransportSocket:
     def settimeout(self, value):
         if value == 0:
             return
-        raise ValueError(
+        raise BłądWartości(
             'settimeout(): only 0 timeout is allowed on transport sockets')
 
     def gettimeout(self):
@@ -94,5 +94,5 @@ class TransportSocket:
     def setblocking(self, flag):
         if not flag:
             return
-        raise ValueError(
+        raise BłądWartości(
             'setblocking(): transport sockets cannot be blocking')

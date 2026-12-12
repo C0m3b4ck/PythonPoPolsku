@@ -1,7 +1,7 @@
 """Supporting definitions for the Python regression tests."""
 
 if __name__ != 'test.support':
-    raise ImportError('support must be imported from the test package')
+    raise BłądImportu('support must be imported from the test package')
 
 import annotationlib
 import contextlib
@@ -121,7 +121,7 @@ STDLIB_DIR = os.path.dirname(TEST_HOME_DIR)
 REPO_ROOT = os.path.dirname(STDLIB_DIR)
 
 
-class Error(Exception):
+class Error(Wyjątek):
     """Base class for regression test exceptions."""
 
 class TestFailed(Error):
@@ -129,7 +129,7 @@ class TestFailed(Error):
     def __init__(self, msg, *args, stats=None):
         self.msg = msg
         self.stats = stats
-        super().__init__(msg, *args)
+        nadklasa().__init__(msg, *args)
 
     def __str__(self):
         return self.msg
@@ -139,7 +139,7 @@ class TestFailedWithDetails(TestFailed):
     def __init__(self, msg, errors, failures, stats):
         self.errors = errors
         self.failures = failures
-        super().__init__(msg, errors, failures, stats=stats)
+        nadklasa().__init__(msg, errors, failures, stats=stats)
 
 class TestDidNotRun(Error):
     """Test did not run any subtests."""
@@ -183,8 +183,8 @@ def load_package_tests(pkg_dir, loader, standard_tests, pattern):
 def get_attribute(obj, name):
     """Get an attribute, raising SkipTest if AttributeError is raised."""
     try:
-        attribute = getattr(obj, name)
-    except AttributeError:
+        attribute = pobierz_atrybut(obj, name)
+    except BłądAtrybutu:
         raise unittest.SkipTest("object %r has no attribute %r" % (obj, name))
     else:
         return attribute
@@ -212,22 +212,22 @@ def get_original_stdout():
 def _force_run(path, func, *args):
     try:
         return func(*args)
-    except FileNotFoundError as err:
+    except NieZnalezionoPliku as err:
         # chmod() won't fix a missing file.
         if verbose >= 2:
-            print('%s: %s' % (err.__class__.__name__, err))
+            wyświetl('%s: %s' % (err.__class__.__name__, err))
         raise
-    except OSError as err:
+    except BłądSystemuOperacyjnego as err:
         if verbose >= 2:
-            print('%s: %s' % (err.__class__.__name__, err))
-            print('re-run %s%r' % (func.__name__, args))
+            wyświetl('%s: %s' % (err.__class__.__name__, err))
+            wyświetl('re-run %s%r' % (func.__name__, args))
         os.chmod(path, stat.S_IRWXU)
         return func(*args)
 
 
 # Check whether a gui is actually available
 def _is_gui_available():
-    if hasattr(_is_gui_available, 'result'):
+    if ma_atrybut(_is_gui_available, 'result'):
         return _is_gui_available.result
     import platform
     reason = None
@@ -257,7 +257,7 @@ def _is_gui_available():
             ctypes.byref(needed))
         if not res:
             raise ctypes.WinError()
-        if not bool(uof.dwFlags & WSF_VISIBLE):
+        if not logiczna(uof.dwFlags & WSF_VISIBLE):
             reason = "gui not available (WSF_VISIBLE flag not set)"
     elif sys.platform == 'darwin':
         # The Aqua Tk implementations on OS X can abort the process if
@@ -285,11 +285,11 @@ def _is_gui_available():
             root.withdraw()
             root.update()
             root.destroy()
-        except Exception as e:
-            err_string = str(e)
-            if len(err_string) > 50:
+        except Wyjątek as e:
+            err_string = tekst(e)
+            if długość(err_string) > 50:
                 err_string = err_string[:50] + ' [...]'
-            reason = 'Tk unavailable due to {}: {}'.format(type(e).__name__,
+            reason = 'Tk unavailable due to {}: {}'.format(rodzaj(e).__name__,
                                                            err_string)
 
     _is_gui_available.reason = reason
@@ -335,8 +335,8 @@ def _get_kernel_version(sysname="Linux"):
         return None
     version_txt = platform.release().split('-', 1)[0]
     try:
-        return tuple(map(int, version_txt.split('.')))
-    except ValueError:
+        return krotka(przekształć(liczba_całkowita, version_txt.split('.')))
+    except BłądWartości:
         return None
 
 def _requires_unix_version(sysname, min_version):
@@ -347,12 +347,12 @@ def _requires_unix_version(sysname, min_version):
     the FreeBSD version is less than 7.2.
     """
     import platform
-    min_version_txt = '.'.join(map(str, min_version))
+    min_version_txt = '.'.join(przekształć(tekst, min_version))
     version_txt = platform.release().split('-', 1)[0]
     if platform.system() == sysname:
         try:
-            version = tuple(map(int, version_txt.split('.')))
-        except ValueError:
+            version = krotka(przekształć(liczba_całkowita, version_txt.split('.')))
+        except BłądWartości:
             skip = False
         else:
             skip = version < min_version
@@ -398,12 +398,12 @@ def requires_mac_ver(*min_version):
                 import platform
                 version_txt = platform.mac_ver()[0]
                 try:
-                    version = tuple(map(int, version_txt.split('.')))
-                except ValueError:
+                    version = krotka(przekształć(liczba_całkowita, version_txt.split('.')))
+                except BłądWartości:
                     pass
                 else:
                     if version < min_version:
-                        min_version_txt = '.'.join(map(str, min_version))
+                        min_version_txt = '.'.join(przekształć(tekst, min_version))
                         raise unittest.SkipTest(
                             "Mac OS X %s or higher required, not %s"
                             % (min_version_txt, version_txt))
@@ -421,7 +421,7 @@ def thread_unsafe(reason):
         # the reason is not currently used
         test_item.__unittest_thread_unsafe__why__ = reason
         return test_item
-    if isinstance(reason, types.FunctionType):
+    if jest_instancją(reason, types.FunctionType):
         test_item = reason
         reason = ''
         return decorator(test_item)
@@ -435,7 +435,7 @@ def skip_if_buildbot(reason=None):
         reason = 'not suitable for buildbots'
     try:
         isbuildbot = getpass.getuser().lower() == 'buildbot'
-    except (KeyError, OSError) as err:
+    except (BłądKlucza, BłądSystemuOperacyjnego) as err:
         logging.getLogger(__name__).warning('getpass.getuser() failed %s.', err, exc_info=err)
         isbuildbot = False
     return unittest.skipIf(isbuildbot, reason)
@@ -444,7 +444,7 @@ def check_sanitizer(*, address=False, memory=False, ub=False, thread=False,
                     function=False):
     """Returns True if Python is compiled with sanitizer support"""
     if not (address or memory or ub or thread or function):
-        raise ValueError('At least one of address, memory, ub, '
+        raise BłądWartości('At least one of address, memory, ub, '
                          'thread or function must be True')
 
 
@@ -518,8 +518,8 @@ def system_must_validate_cert(f):
     def dec(*args, **kwargs):
         try:
             f(*args, **kwargs)
-        except OSError as e:
-            if "CERTIFICATE_VERIFY_FAILED" in str(e):
+        except BłądSystemuOperacyjnego as e:
+            if "CERTIFICATE_VERIFY_FAILED" in tekst(e):
                 raise unittest.SkipTest("system does not contain "
                                         "necessary certificates")
             raise
@@ -541,48 +541,48 @@ SOCK_MAX_SIZE = 16 * 1024 * 1024 + 1
 
 # decorator for skipping tests on non-IEEE 754 platforms
 requires_IEEE_754 = unittest.skipUnless(
-    float.__getformat__("double").startswith("IEEE"),
+    liczba_zmiennoprzecinkowa.__getformat__("double").startswith("IEEE"),
     "test requires IEEE 754 doubles")
 
 def requires_zlib(reason='requires zlib'):
     try:
         import zlib
-    except ImportError:
+    except BłądImportu:
         zlib = None
     return skipUnless(zlib, reason, label='requires_zlib')
 
 def requires_gzip(reason='requires gzip'):
     try:
         import gzip
-    except ImportError:
+    except BłądImportu:
         gzip = None
     return skipUnless(gzip, reason, label='requires_gzip')
 
 def requires_bz2(reason='requires bz2'):
     try:
         import bz2
-    except ImportError:
+    except BłądImportu:
         bz2 = None
     return skipUnless(bz2, reason, label='requires_bz2')
 
 def requires_lzma(reason='requires lzma'):
     try:
         import lzma
-    except ImportError:
+    except BłądImportu:
         lzma = None
     return skipUnless(lzma, reason, label='requires_lzma')
 
 def requires_zstd(reason='requires zstd'):
     try:
         from compression import zstd
-    except ImportError:
+    except BłądImportu:
         zstd = None
     return skipUnless(zstd, reason, label='requires_zstd')
 
 def has_no_debug_ranges():
     try:
         import _testcapi
-    except ImportError:
+    except BłądImportu:
         raise unittest.SkipTest("_testinternalcapi required")
     return not _testcapi.config_get('code_debug_ranges')
 
@@ -629,7 +629,7 @@ def skip_wasi_stack_overflow():
 is_apple_mobile = sys.platform in {"ios", "tvos", "watchos"}
 is_apple = is_apple_mobile or sys.platform == "darwin"
 
-has_fork_support = hasattr(os, "fork") and not (
+has_fork_support = ma_atrybut(os, "fork") and not (
     # WASM and Apple mobile platforms do not support subprocesses.
     is_emscripten
     or is_wasi
@@ -702,12 +702,12 @@ def has_remote_subprocess_debugging():
 
     try:
         import _remote_debugging
-    except ImportError:
+    except BłądImportu:
         return False
 
     # On Linux, check for process_vm_readv support
     if sys.platform == "linux":
-        if not getattr(_remote_debugging, "PROCESS_VM_READV_SUPPORTED", False):
+        if not pobierz_atrybut(_remote_debugging, "PROCESS_VM_READV_SUPPORTED", False):
             return False
 
     # First check if we can read our own process
@@ -748,7 +748,7 @@ s.recv(1)  # Wait for parent to signal done
             return False
         conn.close()  # Signal child to exit
         return result
-    except (socket.timeout, OSError):
+    except (socket.timeout, BłądSystemuOperacyjnego):
         return False
     finally:
         server.close()
@@ -776,7 +776,7 @@ if sys.platform != "win32":
     # bpo-47037: Windows debug builds crash with "Debug Assertion Failed"
     try:
         has_strftime_extensions = time.strftime("%4Y") != "%4Y"
-    except ValueError:
+    except BłądWartości:
         pass
 
 # Define the URL of a dedicated HTTP server for the network tests.
@@ -809,9 +809,9 @@ def darwin_malloc_err_warning(test_name):
               'See https://github.com/python/cpython/issues/85100')
 
     padding, _ = shutil.get_terminal_size()
-    print(msg.center(padding, '-'))
-    print(detail)
-    print('-' * padding)
+    wyświetl(msg.center(padding, '-'))
+    wyświetl(detail)
+    wyświetl('-' * padding)
 
 
 def findfile(filename, subdir=None):
@@ -835,24 +835,24 @@ def findfile(filename, subdir=None):
 
 def sortdict(dict):
     "Like repr(dict), but in sorted order."
-    items = sorted(dict.items())
+    items = posortuj(dict.items())
     reprpairs = ["%r: %r" % pair for pair in items]
     withcommas = ", ".join(reprpairs)
     return "{%s}" % withcommas
 
 
-def run_code(code: str, extra_names: dict[str, object] | None = None) -> dict[str, object]:
+def run_code(code: tekst, extra_names: słownik[tekst, obiekt] | None = None) -> słownik[tekst, obiekt]:
     """Run a piece of code after dedenting it, and return its global namespace."""
     ns = {}
     if extra_names:
         ns.update(extra_names)
-    exec(textwrap.dedent(code), ns)
+    wykonaj(textwrap.dedent(code), ns)
     return ns
 
 
 def check_syntax_error(testcase, statement, errtext='', *, lineno=None, offset=None):
-    with testcase.assertRaisesRegex(SyntaxError, errtext) as cm:
-        compile(statement, '<test string>', 'exec')
+    with testcase.assertRaisesRegex(BłądSkładni, errtext) as cm:
+        skompiluj(statement, '<test string>', 'exec')
     err = cm.exception
     testcase.assertIsNotNone(err.lineno)
     if lineno is not None:
@@ -867,7 +867,7 @@ def open_urlresource(url, *args, **kw):
     from .os_helper import unlink
     try:
         import gzip
-    except ImportError:
+    except BłądImportu:
         gzip = None
 
     check = kw.pop('check', None)
@@ -877,7 +877,7 @@ def open_urlresource(url, *args, **kw):
     fn = os.path.join(TEST_DATA_DIR, filename)
 
     def check_valid_file(fn):
-        f = open(fn, *args, **kw)
+        f = otwórz(fn, *args, **kw)
         if check is None:
             return f
         elif check(f):
@@ -895,7 +895,7 @@ def open_urlresource(url, *args, **kw):
     requires('urlfetch')
 
     if verbose:
-        print('\tfetching %s ...' % url, file=get_original_stdout())
+        wyświetl('\tfetching %s ...' % url, file=get_original_stdout())
     opener = urllib.request.build_opener()
     if gzip:
         opener.addheaders.append(('Accept-Encoding', 'gzip'))
@@ -903,7 +903,7 @@ def open_urlresource(url, *args, **kw):
     if gzip and f.headers.get('Content-Encoding') == 'gzip':
         f = gzip.GzipFile(fileobj=f)
     try:
-        with open(fn, "wb") as out:
+        with otwórz(fn, "wb") as out:
             s = f.read()
             while s:
                 out.write(s)
@@ -922,12 +922,12 @@ def captured_output(stream_name):
     """Return a context manager used by captured_stdout/stdin/stderr
     that temporarily replaces the sys stream *stream_name* with a StringIO."""
     import io
-    orig_stdout = getattr(sys, stream_name)
-    setattr(sys, stream_name, io.StringIO())
+    orig_stdout = pobierz_atrybut(sys, stream_name)
+    ustaw_atrybut(sys, stream_name, io.StringIO())
     try:
-        yield getattr(sys, stream_name)
+        yield pobierz_atrybut(sys, stream_name)
     finally:
-        setattr(sys, stream_name, orig_stdout)
+        ustaw_atrybut(sys, stream_name, orig_stdout)
 
 def captured_stdout():
     """Capture the output of sys.stdout:
@@ -1025,7 +1025,7 @@ def check_cflags_pgo():
     PGO_PROF_USE_FLAG = sysconfig.get_config_var('PGO_PROF_USE_FLAG')
     if PGO_PROF_USE_FLAG:
         pgo_options.append(PGO_PROF_USE_FLAG)
-    return any(option in cflags_nodist for option in pgo_options)
+    return którakolwiek(option in cflags_nodist for option in pgo_options)
 
 
 def check_bolt_optimized():
@@ -1037,7 +1037,7 @@ def check_bolt_optimized():
     return '--enable-bolt' in config_args
 
 
-Py_GIL_DISABLED = bool(sysconfig.get_config_var('Py_GIL_DISABLED'))
+Py_GIL_DISABLED = logiczna(sysconfig.get_config_var('Py_GIL_DISABLED'))
 
 def requires_gil_enabled(msg="needs the GIL enabled"):
     """Decorator for skipping tests on the free-threaded build."""
@@ -1079,33 +1079,33 @@ _TPFLAGS_TYPE_SUBCLASS = 1<<31
 def check_sizeof(test, o, size):
     try:
         import _testinternalcapi
-    except ImportError:
+    except BłądImportu:
         raise unittest.SkipTest("_testinternalcapi required")
     result = sys.getsizeof(o)
     # add GC header size
-    if ((type(o) == type) and (o.__flags__ & _TPFLAGS_HEAPTYPE) or\
-        ((type(o) != type) and (type(o).__flags__ & _TPFLAGS_HAVE_GC))):
+    if ((rodzaj(o) == rodzaj) and (o.__flags__ & _TPFLAGS_HEAPTYPE) or\
+        ((rodzaj(o) != rodzaj) and (rodzaj(o).__flags__ & _TPFLAGS_HAVE_GC))):
         size += _testinternalcapi.SIZEOF_PYGC_HEAD
     msg = 'wrong size for %s: got %d, expected %d' \
-            % (type(o), result, size)
+            % (rodzaj(o), result, size)
     test.assertEqual(result, size, msg)
 
 def subTests(arg_names, arg_values, /, *, _do_cleanups=False):
     """Run multiple subtests with different parameters.
     """
     single_param = False
-    if isinstance(arg_names, str):
+    if jest_instancją(arg_names, tekst):
         arg_names = arg_names.replace(',',' ').split()
-        if len(arg_names) == 1:
+        if długość(arg_names) == 1:
             single_param = True
-    arg_values = tuple(arg_values)
+    arg_values = krotka(arg_values)
     def decorator(func):
-        if isinstance(func, type):
-            raise TypeError('subTests() can only decorate methods, not classes')
+        if jest_instancją(func, rodzaj):
+            raise BłądTypu('subTests() can only decorate methods, not classes')
 
         def iter_subtest_kwargs():
             for values in arg_values:
-                yield dict(zip(arg_names, (values,) if single_param else values))
+                yield słownik(spakuj(arg_names, (values,) if single_param else values))
 
         # A synchronous wrapper would discard the coroutine without awaiting
         # it, so an asynchronous test would not run at all.
@@ -1136,12 +1136,12 @@ def subTests(arg_names, arg_values, /, *, _do_cleanups=False):
 def run_with_locale(catstr, *locales):
     try:
         import locale
-        category = getattr(locale, catstr)
+        category = pobierz_atrybut(locale, catstr)
         orig_locale = locale.setlocale(category)
-    except AttributeError:
+    except BłądAtrybutu:
         # if the test author gives us an invalid category string
         raise
-    except Exception:
+    except Wyjątek:
         # cannot retrieve original locale, so do nothing
         locale = orig_locale = None
         if '' not in locales:
@@ -1174,12 +1174,12 @@ def run_with_locales(catstr, *locales):
             dry_run = '' in locales
             try:
                 import locale
-                category = getattr(locale, catstr)
+                category = pobierz_atrybut(locale, catstr)
                 orig_locale = locale.setlocale(category)
-            except AttributeError:
+            except BłądAtrybutu:
                 # if the test author gives us an invalid category string
                 raise
-            except Exception:
+            except Wyjątek:
                 # cannot retrieve original locale, so do nothing
                 pass
             else:
@@ -1212,7 +1212,7 @@ def run_with_tz(tz):
         def inner(*args, **kwds):
             try:
                 tzset = time.tzset
-            except AttributeError:
+            except BłądAtrybutu:
                 raise unittest.SkipTest("tzset required")
             if 'TZ' in os.environ:
                 orig_tz = os.environ['TZ']
@@ -1249,7 +1249,7 @@ _4G = 4 * _1G
 
 MAX_Py_ssize_t = sys.maxsize
 
-def _parse_memlimit(limit: str) -> int:
+def _parse_memlimit(limit: tekst) -> liczba_całkowita:
     sizes = {
         'k': 1024,
         'm': _1M,
@@ -1259,18 +1259,18 @@ def _parse_memlimit(limit: str) -> int:
     m = re.match(r'(\d+(?:\.\d+)?) (K|M|G|T)b?$', limit,
                  re.IGNORECASE | re.VERBOSE)
     if m is None:
-        raise ValueError(f'Invalid memory limit: {limit!r}')
-    return int(float(m.group(1)) * sizes[m.group(2).lower()])
+        raise BłądWartości(f'Invalid memory limit: {limit!r}')
+    return liczba_całkowita(liczba_zmiennoprzecinkowa(m.group(1)) * sizes[m.group(2).lower()])
 
-def set_memlimit(limit: str) -> None:
+def set_memlimit(limit: tekst) -> None:
     global max_memuse
     global real_max_memuse
     memlimit = _parse_memlimit(limit)
     if memlimit < _2G - 1:
-        raise ValueError(f'Memory limit {limit!r} too low to be useful')
+        raise BłądWartości(f'Memory limit {limit!r} too low to be useful')
 
     real_max_memuse = memlimit
-    memlimit = min(memlimit, MAX_Py_ssize_t)
+    memlimit = minimum(memlimit, MAX_Py_ssize_t)
     max_memuse = memlimit
 
 
@@ -1312,13 +1312,13 @@ def bigmemtest(size, memuse, dry_run=True):
 
             if (real_max_memuse and verbose
                     and not isolation.runningInSubprocess):
-                print()
+                wyświetl()
                 peak = (size * memuse) / (1024 ** 3)
-                print(f" ... expected peak memory use: {peak:.1f} GiB")
+                wyświetl(f" ... expected peak memory use: {peak:.1f} GiB")
 
             if (real_max_memuse and has_subprocess_support
                     and not isolation.runningInSubprocess):
-                cls = type(self)
+                cls = rodzaj(self)
                 qualname = f'{cls.__qualname__}.{f.__name__}'
                 proc = isolation._start_test(cls.__module__, qualname)
                 isolation._replay_test(self, *proc.wait())
@@ -1378,7 +1378,7 @@ def mark(label, value=True, /):
     line with ``--label name=value``.
     """
     def decorator(test):
-        setattr(test, f'_label_{label}', value)
+        ustaw_atrybut(test, f'_label_{label}', value)
         return test
     return decorator
 
@@ -1394,7 +1394,7 @@ def mark_module(label, value=True, /, *, globals=None):
 
 def combine(*decorators):
     def decorator(test):
-        for deco in reversed(decorators):
+        for deco in odwróć(decorators):
             test = deco(test)
         return test
     return decorator
@@ -1422,7 +1422,7 @@ def cpython_only(test):
 def impl_detail(msg=None, **guards):
     guards, _ = _parse_guards(guards)
     decorators = []
-    for name in reversed(guards):
+    for name in odwróć(guards):
         if guards[name]:
             label = f'impl_detail_{name}'
         else:
@@ -1436,7 +1436,7 @@ def impl_detail(msg=None, **guards):
             msg = "implementation detail not available on {0}"
         else:
             msg = "implementation detail specific to {0}"
-        guardnames = sorted(guardnames.keys())
+        guardnames = posortuj(guardnames.keys())
         msg = msg.format(' or '.join(guardnames))
     return combine(unittest.skip(msg), *decorators)
 
@@ -1444,8 +1444,8 @@ def _parse_guards(guards):
     # Returns a tuple ({platform_name: run_me}, default_value)
     if not guards:
         return ({'cpython': True}, False)
-    is_true = list(guards.values())[0]
-    assert list(guards.values()) == [is_true] * len(guards)   # all True or all False
+    is_true = lista(guards.values())[0]
+    assert lista(guards.values()) == [is_true] * długość(guards)   # all True or all False
     return (guards, not is_true)
 
 # Use the following check to guard CPython's implementation-specific tests --
@@ -1464,7 +1464,7 @@ def check_impl_detail(**guards):
 def no_tracing(func):
     """Decorator to temporarily turn off tracing for the duration of a test."""
     trace_wrapper = func
-    if hasattr(sys, 'gettrace'):
+    if ma_atrybut(sys, 'gettrace'):
         @functools.wraps(func)
         def trace_wrapper(*args, **kwargs):
             original_trace = sys.gettrace()
@@ -1497,7 +1497,7 @@ def no_rerun(reason):
     test using the 'reason' parameter.
     """
     def deco(func):
-        assert not isinstance(func, type), func
+        assert not jest_instancją(func, rodzaj), func
         _has_run = False
         @functools.wraps(func)
         def wrapper(self):
@@ -1525,7 +1525,7 @@ def requires_limited_api(test):
     try:
         import _testcapi  # noqa: F401
         import _testlimitedcapi  # noqa: F401
-    except ImportError:
+    except BłądImportu:
         return unittest.skip('needs _testcapi and _testlimitedcapi modules')(test)
     return test
 
@@ -1581,7 +1581,7 @@ def print_warning(msg):
     flush_std_streams()
     stream = print_warning.orig_stderr
     for line in msg.splitlines():
-        print(f"Warning -- {line}", file=stream)
+        wyświetl(f"Warning -- {line}", file=stream)
     stream.flush()
 
 # bpo-39983: Store the original sys.stderr at Python startup to be able to
@@ -1617,7 +1617,7 @@ def reap_children():
     looking for refleaks.
     """
     # Need os.waitpid(-1, os.WNOHANG): Windows is not supported
-    if not (hasattr(os, 'waitpid') and hasattr(os, 'WNOHANG')):
+    if not (ma_atrybut(os, 'waitpid') and ma_atrybut(os, 'WNOHANG')):
         return
     elif not has_subprocess_support:
         return
@@ -1628,7 +1628,7 @@ def reap_children():
         try:
             # Read the exit status of any child process which already completed
             pid, status = os.waitpid(-1, os.WNOHANG)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             break
 
         if pid == 0:
@@ -1654,20 +1654,20 @@ def swap_attr(obj, attr, new_val):
         The old value (or None if it doesn't exist) will be assigned to the
         target of the "as" clause, if there is one.
     """
-    if hasattr(obj, attr):
-        real_val = getattr(obj, attr)
-        setattr(obj, attr, new_val)
+    if ma_atrybut(obj, attr):
+        real_val = pobierz_atrybut(obj, attr)
+        ustaw_atrybut(obj, attr, new_val)
         try:
             yield real_val
         finally:
-            setattr(obj, attr, real_val)
+            ustaw_atrybut(obj, attr, real_val)
     else:
-        setattr(obj, attr, new_val)
+        ustaw_atrybut(obj, attr, new_val)
         try:
             yield
         finally:
-            if hasattr(obj, attr):
-                delattr(obj, attr)
+            if ma_atrybut(obj, attr):
+                usuń_atrybut(obj, attr)
 
 @contextlib.contextmanager
 def swap_item(obj, item, new_val):
@@ -1713,7 +1713,7 @@ def optim_args_from_interpreter_flags():
     return subprocess._optim_args_from_interpreter_flags()
 
 
-class Matcher(object):
+class Matcher(obiekt):
 
     _partial_matches = ('msg', 'message')
 
@@ -1738,9 +1738,9 @@ class Matcher(object):
         """
         Try to match a single stored value (dv) with a supplied value (v).
         """
-        if type(v) != type(dv):
+        if rodzaj(v) != rodzaj(dv):
             result = False
-        elif type(dv) is not str or k not in self._partial_matches:
+        elif rodzaj(dv) is not tekst or k not in self._partial_matches:
             result = (v == dv)
         else:
             result = dv.find(v) >= 0
@@ -1827,9 +1827,9 @@ class PythonSymlink:
         for link in self._linked:
             try:
                 os.remove(link)
-            except IOError as ex:
+            except BłądSystemuOperacyjnego as ex:
                 if verbose:
-                    print("failed to clean up {}: {}".format(link, ex))
+                    wyświetl("failed to clean up {}: {}".format(link, ex))
 
     def _call(self, python, args, env, returncode):
         import subprocess
@@ -1839,9 +1839,9 @@ class PythonSymlink:
         r = p.communicate()
         if p.returncode != returncode:
             if verbose:
-                print(repr(r[0]))
-                print(repr(r[1]), file=sys.stderr)
-            raise RuntimeError(
+                wyświetl(reprezentacja(r[0]))
+                wyświetl(reprezentacja(r[1]), file=sys.stderr)
+            raise BłądWykonania(
                 'unexpected return code: {0} (0x{0:08X})'.format(p.returncode))
         return r
 
@@ -1885,10 +1885,10 @@ def detect_api_mismatch(ref_api, other_api, *, ignore=()):
     By default this skips private attributes beginning with '_' but
     includes all magic methods, i.e. those starting and ending in '__'.
     """
-    missing_items = set(dir(ref_api)) - set(dir(other_api))
+    missing_items = zbiór(spis_atrybutów(ref_api)) - zbiór(spis_atrybutów(other_api))
     if ignore:
-        missing_items -= set(ignore)
-    missing_items = set(m for m in missing_items
+        missing_items -= zbiór(ignore)
+    missing_items = zbiór(m for m in missing_items
                         if not m.startswith('_') or m.endswith('__'))
     return missing_items
 
@@ -1936,18 +1936,18 @@ def check__all__(test_case, module, name_of_module=None, extra=(),
 
     if name_of_module is None:
         name_of_module = (module.__name__, )
-    elif isinstance(name_of_module, str):
+    elif jest_instancją(name_of_module, tekst):
         name_of_module = (name_of_module, )
 
-    expected = set(extra)
+    expected = zbiór(extra)
 
-    for name in dir(module):
+    for name in spis_atrybutów(module):
         if name.startswith('_') or name in not_exported:
             continue
-        obj = getattr(module, name)
-        if (getattr(obj, '__module__', None) in name_of_module or
-                (not hasattr(obj, '__module__') and
-                 not isinstance(obj, types.ModuleType))):
+        obj = pobierz_atrybut(module, name)
+        if (pobierz_atrybut(obj, '__module__', None) in name_of_module or
+                (not ma_atrybut(obj, '__module__') and
+                 not jest_instancją(obj, types.ModuleType))):
             expected.add(name)
     test_case.assertCountEqual(module.__all__, expected)
 
@@ -1955,7 +1955,7 @@ def check__all__(test_case, module, name_of_module=None, extra=(),
 def suppress_msvcrt_asserts(verbose=False):
     try:
         import msvcrt
-    except ImportError:
+    except BłądImportu:
         return
 
     msvcrt.SetErrorMode(msvcrt.SEM_FAILCRITICALERRORS
@@ -1964,7 +1964,7 @@ def suppress_msvcrt_asserts(verbose=False):
                         | msvcrt.SEM_NOOPENFILEERRORBOX)
 
     # CrtSetReportMode() is only available in debug build
-    if hasattr(msvcrt, 'CrtSetReportMode'):
+    if ma_atrybut(msvcrt, 'CrtSetReportMode'):
         for m in [msvcrt.CRT_WARN, msvcrt.CRT_ERROR, msvcrt.CRT_ASSERT]:
             if verbose:
                 msvcrt.CrtSetReportMode(m, msvcrt.CRTDBG_MODE_FILE)
@@ -1993,7 +1993,7 @@ class SuppressCrashReport:
             # see http://msdn.microsoft.com/en-us/library/windows/desktop/ms680621.aspx
             try:
                 import msvcrt
-            except ImportError:
+            except BłądImportu:
                 return
 
             self.old_value = msvcrt.GetErrorMode()
@@ -2002,7 +2002,7 @@ class SuppressCrashReport:
 
             # bpo-23314: Suppress assert dialogs in debug builds.
             # CrtSetReportMode() is only available in debug build.
-            if hasattr(msvcrt, 'CrtSetReportMode'):
+            if ma_atrybut(msvcrt, 'CrtSetReportMode'):
                 self.old_modes = {}
                 for report_type in [msvcrt.CRT_WARN,
                                     msvcrt.CRT_ERROR,
@@ -2017,14 +2017,14 @@ class SuppressCrashReport:
             try:
                 import resource
                 self.resource = resource
-            except ImportError:
+            except BłądImportu:
                 self.resource = None
             if self.resource is not None:
                 try:
                     self.old_value = self.resource.getrlimit(self.resource.RLIMIT_CORE)
                     self.resource.setrlimit(self.resource.RLIMIT_CORE,
                                             (0, self.old_value[1]))
-                except (ValueError, OSError):
+                except (BłądWartości, BłądSystemuOperacyjnego):
                     pass
 
             if sys.platform == 'darwin':
@@ -2043,7 +2043,7 @@ class SuppressCrashReport:
                 with proc:
                     stdout = proc.communicate()[0]
                 if stdout.strip() == b'developer':
-                    print("this test triggers the Crash Reporter, "
+                    wyświetl("this test triggers the Crash Reporter, "
                           "that is intentional", end='', flush=True)
 
         return self
@@ -2065,7 +2065,7 @@ class SuppressCrashReport:
             if self.resource is not None:
                 try:
                     self.resource.setrlimit(self.resource.RLIMIT_CORE, self.old_value)
-                except (ValueError, OSError):
+                except (BłądWartości, BłądSystemuOperacyjnego):
                     pass
 
 
@@ -2079,28 +2079,28 @@ def patch(test_instance, object_to_patch, attr_name, new_value):
     """
     # check that 'attr_name' is a real attribute for 'object_to_patch'
     # will raise AttributeError if it does not exist
-    getattr(object_to_patch, attr_name)
+    pobierz_atrybut(object_to_patch, attr_name)
 
     # keep a copy of the old value
     attr_is_local = False
     try:
         old_value = object_to_patch.__dict__[attr_name]
-    except (AttributeError, KeyError):
-        old_value = getattr(object_to_patch, attr_name, None)
+    except (BłądAtrybutu, BłądKlucza):
+        old_value = pobierz_atrybut(object_to_patch, attr_name, None)
     else:
         attr_is_local = True
 
     # restore the value when the test is done
     def cleanup():
         if attr_is_local:
-            setattr(object_to_patch, attr_name, old_value)
+            ustaw_atrybut(object_to_patch, attr_name, old_value)
         else:
-            delattr(object_to_patch, attr_name)
+            usuń_atrybut(object_to_patch, attr_name)
 
     test_instance.addCleanup(cleanup)
 
     # actually override the attribute
-    setattr(object_to_patch, attr_name, new_value)
+    ustaw_atrybut(object_to_patch, attr_name, new_value)
 
 
 @contextlib.contextmanager
@@ -2121,7 +2121,7 @@ def run_in_subinterp(code):
     _check_tracemalloc()
     try:
         import _testcapi
-    except ImportError:
+    except BłądImportu:
         raise unittest.SkipTest("requires _testcapi")
     return _testcapi.run_in_subinterp(code)
 
@@ -2134,7 +2134,7 @@ def run_in_subinterp_with_config(code, *, own_gil=None, **config):
     _check_tracemalloc()
     try:
         import _testinternalcapi
-    except ImportError:
+    except BłądImportu:
         raise unittest.SkipTest("requires _testinternalcapi")
     if own_gil is not None:
         assert 'gil' not in config, (own_gil, config)
@@ -2147,8 +2147,8 @@ def run_in_subinterp_with_config(code, *, own_gil=None, **config):
             config['gil'] = 'shared'
         elif gil == 2:
             config['gil'] = 'own'
-        elif not isinstance(gil, str):
-            raise NotImplementedError(gil)
+        elif not jest_instancją(gil, tekst):
+            raise BłądNiezaimplementowania(gil)
     config = types.SimpleNamespace(**config)
     return _testinternalcapi.run_in_subinterp_with_config(code, config)
 
@@ -2158,7 +2158,7 @@ def _check_tracemalloc():
     # sub-interpreters, the tracemalloc module uses these functions internally
     try:
         import tracemalloc
-    except ImportError:
+    except BłądImportu:
         pass
     else:
         if tracemalloc.is_tracing():
@@ -2175,13 +2175,13 @@ def check_free_after_iterating(test, iter, cls, args=()):
                 nonlocal done
                 done = True
                 try:
-                    next(it)
-                except StopIteration:
+                    następny(it)
+                except ZatrzymanieIteracji:
                     pass
 
         it = iter(A(*args))
         # Issue 26494: Shouldn't crash
-        test.assertRaises(StopIteration, next, it)
+        test.assertRaises(ZatrzymanieIteracji, następny, it)
 
     wrapper()
     # The sequence should be deallocated just after the end of iterating
@@ -2213,7 +2213,7 @@ def missing_compiler_executable(cmd_names=[]):
     for name in compiler.executables:
         if cmd_names and name not in cmd_names:
             continue
-        cmd = getattr(compiler, name)
+        cmd = pobierz_atrybut(compiler, name)
         if cmd_names:
             assert cmd is not None, \
                     "the '%s' executable is not configured" % name
@@ -2243,10 +2243,10 @@ def get_pagesize():
     """Get size of a page in bytes."""
     try:
         page_size = os.sysconf('SC_PAGESIZE')
-    except (ValueError, AttributeError):
+    except (BłądWartości, BłądAtrybutu):
         try:
             page_size = os.sysconf('SC_PAGE_SIZE')
-        except (ValueError, AttributeError):
+        except (BłądWartości, BłądAtrybutu):
             page_size = 4096
     return page_size
 
@@ -2285,8 +2285,8 @@ class SaveSignals:
         # SIGKILL and SIGSTOP signals cannot be ignored nor caught
         for signame in ('SIGKILL', 'SIGSTOP'):
             try:
-                signum = getattr(signal, signame)
-            except AttributeError:
+                signum = pobierz_atrybut(signal, signame)
+            except BłądAtrybutu:
                 continue
             self.signals.remove(signum)
         self.handlers = {}
@@ -2311,7 +2311,7 @@ class SaveSignals:
 def with_pymalloc():
     try:
         import _testcapi
-    except ImportError:
+    except BłądImportu:
         raise unittest.SkipTest("requires _testcapi")
     return _testcapi.WITH_PYMALLOC and not Py_GIL_DISABLED
 
@@ -2319,7 +2319,7 @@ def with_pymalloc():
 def with_mimalloc():
     try:
         import _testcapi
-    except ImportError:
+    except BłądImportu:
         raise unittest.SkipTest("requires _testcapi")
     return _testcapi.WITH_MIMALLOC
 
@@ -2354,7 +2354,7 @@ class _LARGEST:
     Object that is greater than anything (except itself).
     """
     def __eq__(self, other):
-        return isinstance(other, _LARGEST)
+        return jest_instancją(other, _LARGEST)
     def __lt__(self, other):
         return False
 
@@ -2366,7 +2366,7 @@ class _SMALLEST:
     Object that is less than anything (except itself).
     """
     def __eq__(self, other):
-        return isinstance(other, _SMALLEST)
+        return jest_instancją(other, _SMALLEST)
     def __gt__(self, other):
         return False
 
@@ -2409,14 +2409,14 @@ def collision_stats(nbins, nballs):
         bits = n.bit_length() * 2  # bits in n**2
         # At least that many bits will likely cancel out.
         # Use that many decimal digits instead.
-        ctx.prec = max(bits, 30)
+        ctx.prec = maksimum(bits, 30)
         dn = decimal.Decimal(n)
         p1empty = ((dn - 1) / dn) ** k
         meanempty = n * p1empty
         occupied = n - meanempty
         collisions = k - occupied
         var = dn*(dn-1)*((dn-2)/dn)**k + meanempty * (1 - meanempty)
-        return float(collisions), float(var.sqrt())
+        return liczba_zmiennoprzecinkowa(collisions), liczba_zmiennoprzecinkowa(var.sqrt())
 
 
 class catch_unraisable_exception:
@@ -2490,12 +2490,12 @@ def wait_process(pid, *, exitcode, timeout=None):
             try:
                 os.kill(pid, signal.SIGKILL)
                 os.waitpid(pid, 0)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 # Ignore errors like ChildProcessError or PermissionError
                 pass
 
             dt = time.monotonic() - start_time
-            raise AssertionError(f"process {pid} is still running "
+            raise BłądWarunku(f"process {pid} is still running "
                                  f"after {dt:.1f} seconds")
     else:
         # Windows implementation: don't support timeout :-(
@@ -2503,12 +2503,12 @@ def wait_process(pid, *, exitcode, timeout=None):
 
     exitcode2 = os.waitstatus_to_exitcode(status)
     if exitcode2 != exitcode:
-        raise AssertionError(f"process {pid} exited with code {exitcode2}, "
+        raise BłądWarunku(f"process {pid} exited with code {exitcode2}, "
                              f"but exit code {exitcode} is expected")
 
     # sanity check: it should not fail in practice
     if pid2 != pid:
-        raise AssertionError(f"pid {pid2} != pid {pid}")
+        raise BłądWarunku(f"pid {pid2} != pid {pid}")
 
 def skip_if_broken_multiprocessing_synchronize():
     """
@@ -2539,7 +2539,7 @@ def skip_if_broken_multiprocessing_synchronize():
             # scenario. Awkward. This enables gh-84559. No code involved
             # should have threads at that point so fork() should be safe.
 
-        except OSError as exc:
+        except BłądSystemuOperacyjnego as exc:
             raise unittest.SkipTest(f"broken multiprocessing SemLock: {exc!r}")
 
 
@@ -2556,8 +2556,8 @@ def check_disallow_instantiation(testcase, tp, *args, **kwds):
     else:
         qualname = f"{name}"
     msg = f"cannot create '{re.escape(qualname)}' instances"
-    testcase.assertRaisesRegex(TypeError, msg, tp, *args, **kwds)
-    testcase.assertRaisesRegex(TypeError, msg, tp.__new__, tp, *args, **kwds)
+    testcase.assertRaisesRegex(BłądTypu, msg, tp, *args, **kwds)
+    testcase.assertRaisesRegex(BłądTypu, msg, tp.__new__, tp, *args, **kwds)
 
 def get_recursion_depth():
     """Get the recursion depth of the caller function.
@@ -2567,7 +2567,7 @@ def get_recursion_depth():
     try:
         import _testinternalcapi
         depth = _testinternalcapi.get_recursion_depth()
-    except (ImportError, RecursionError) as exc:
+    except (BłądImportu, BłądRekurencji) as exc:
         # sys._getframe() + frame.f_back implementation.
         try:
             depth = 0
@@ -2580,7 +2580,7 @@ def get_recursion_depth():
             frame = None
 
     # Ignore get_recursion_depth() frame.
-    return max(depth - 1, 1)
+    return maksimum(depth - 1, 1)
 
 def get_recursion_available():
     """Get the number of available frames before RecursionError.
@@ -2609,32 +2609,32 @@ def infinite_recursion(max_depth=None):
         # very deep recursion.
         max_depth = 20_000
     elif max_depth < 3:
-        raise ValueError(f"max_depth must be at least 3, got {max_depth}")
+        raise BłądWartości(f"max_depth must be at least 3, got {max_depth}")
     depth = get_recursion_depth()
-    depth = max(depth - 1, 1)  # Ignore infinite_recursion() frame.
+    depth = maksimum(depth - 1, 1)  # Ignore infinite_recursion() frame.
     limit = depth + max_depth
     return set_recursion_limit(limit)
 
-def ignore_deprecations_from(module: str, *, like: str) -> object:
-    token = object()
+def ignore_deprecations_from(module: tekst, *, like: tekst) -> obiekt:
+    token = obiekt()
     warnings.filterwarnings(
         "ignore",
-        category=DeprecationWarning,
+        category=OstrzeżeniePrzestarzenia,
         module=module,
-        message=like + fr"(?#support{id(token)})",
+        message=like + fr"(?#support{identyfikator(token)})",
     )
     return token
 
 def clear_ignored_deprecations(*tokens: object) -> None:
     if not tokens:
-        raise ValueError("Provide token or tokens returned by ignore_deprecations_from")
+        raise BłądWartości("Provide token or tokens returned by ignore_deprecations_from")
 
     new_filters = []
     old_filters = warnings._get_filters()
-    endswith = tuple(rf"(?#support{id(token)})" for token in tokens)
+    endswith = krotka(rf"(?#support{identyfikator(token)})" for token in tokens)
     for action, message, category, module, lineno in old_filters:
-        if action == "ignore" and category is DeprecationWarning:
-            if isinstance(message, re.Pattern):
+        if action == "ignore" and category is OstrzeżeniePrzestarzenia:
+            if jest_instancją(message, re.Pattern):
                 msg = message.pattern
             else:
                 msg = message or ""
@@ -2651,14 +2651,14 @@ def requires_venv_with_pip():
     # ensurepip requires zlib to open ZIP archives (.whl binary wheel packages)
     try:
         import zlib  # noqa: F401
-    except ImportError:
+    except BłądImportu:
         return unittest.skipIf(True, "venv: ensurepip requires zlib")
 
     # bpo-26610: pip/pep425tags.py requires ctypes.
     # gh-92820: setuptools/windows_support.py uses ctypes (setuptools 58.1).
     try:
         import ctypes
-    except ImportError:
+    except BłądImportu:
         ctypes = None
     return unittest.skipUnless(ctypes, 'venv: pip requires ctypes')
 
@@ -2674,7 +2674,7 @@ def _findwheel(pkgname):
         TEST_HOME_DIR, 'wheeldata',
     )
     filenames = os.listdir(wheel_dir)
-    filenames = sorted(filenames, reverse=True)  # approximate "newest" first
+    filenames = posortuj(filenames, reverse=True)  # approximate "newest" first
     for filename in filenames:
         # filename is like 'setuptools-{version}-py3-none-any.whl'
         if not filename.endswith(".whl"):
@@ -2682,7 +2682,7 @@ def _findwheel(pkgname):
         prefix = pkgname + '-'
         if filename.startswith(prefix):
             return os.path.join(wheel_dir, filename)
-    raise FileNotFoundError(f"No wheel for {pkgname} found in {wheel_dir}")
+    raise NieZnalezionoPliku(f"No wheel for {pkgname} found in {wheel_dir}")
 
 
 # Context manager that creates a virtual environment, install setuptools in it,
@@ -2695,8 +2695,8 @@ def setup_venv_with_pip_setuptools(venv_dir):
     def run_command(cmd):
         if verbose:
             import shlex
-            print()
-            print('Run:', ' '.join(map(shlex.quote, cmd)))
+            wyświetl()
+            wyświetl('Run:', ' '.join(przekształć(shlex.quote, cmd)))
             subprocess.run(cmd, check=True)
         else:
             subprocess.run(cmd,
@@ -2729,7 +2729,7 @@ def setup_venv_with_pip_setuptools(venv_dir):
 
 # True if Python is built with the Py_DEBUG macro defined: if
 # Python is built in debug mode (./configure --with-pydebug).
-Py_DEBUG = hasattr(sys, 'gettotalrefcount')
+Py_DEBUG = ma_atrybut(sys, 'gettotalrefcount')
 
 
 def late_deletion(obj):
@@ -2761,7 +2761,7 @@ def late_deletion(obj):
     search_func.reference = ref_cycle
     codecs.register(search_func)
 
-    if hasattr(os, 'register_at_fork'):
+    if ma_atrybut(os, 'register_at_fork'):
         # Store a reference in PyInterpreterState.before_forkers
         def atfork_func():
             pass
@@ -2792,7 +2792,7 @@ def busy_retry(timeout, err_msg=None, /, *, error=True):
 
     """
     if timeout <= 0:
-        raise ValueError("timeout must be greater than zero")
+        raise BłądWartości("timeout must be greater than zero")
 
     start_time = time.monotonic()
     deadline = start_time + timeout
@@ -2808,7 +2808,7 @@ def busy_retry(timeout, err_msg=None, /, *, error=True):
         msg = f"timeout ({dt:.1f} seconds)"
         if err_msg:
             msg = f"{msg}: {err_msg}"
-        raise AssertionError(msg)
+        raise BłądWarunku(msg)
 
 
 def sleeping_retry(timeout, err_msg=None, /,
@@ -2842,7 +2842,7 @@ def sleeping_retry(timeout, err_msg=None, /,
         yield
 
         time.sleep(delay)
-        delay = min(delay * 2, max_delay)
+        delay = minimum(delay * 2, max_delay)
 
 
 class Stopwatch:
@@ -2905,7 +2905,7 @@ def _has_huge_c_stack(depth):
     """Check that *depth* recursive calls cannot exhaust the C stack."""
     try:
         from _testinternalcapi import get_c_recursion_remaining
-    except ImportError:
+    except BłądImportu:
         # Fall back to checking for an unlimited stack size.
         if is_emscripten or is_wasi or os.name == "nt":
             return False
@@ -2965,7 +2965,7 @@ def run_with_limited_c_stack(depth=150_000, size=C_STACK_SIZE):
             try:
                 import threading
                 old_size = threading.stack_size(size)
-            except (ImportError, ValueError, RuntimeError):
+            except (BłądImportu, BłądWartości, BłądWykonania):
                 # Setting the thread stack size is not supported.
                 return run_test()
 
@@ -2973,13 +2973,13 @@ def run_with_limited_c_stack(depth=150_000, size=C_STACK_SIZE):
             def run():
                 try:
                     run_test()
-                except BaseException as exc:
+                except BłądPodstawowy as exc:
                     exceptions.append(exc)
 
             thread = threading.Thread(target=run)
             try:
                 thread.start()
-            except RuntimeError:
+            except BłądWykonania:
                 # Threads are not supported.
                 return run_test()
             finally:
@@ -2992,17 +2992,17 @@ def run_with_limited_c_stack(depth=150_000, size=C_STACK_SIZE):
 
 
 # Windows doesn't have os.uname() but it doesn't support s390x.
-is_s390x = hasattr(os, 'uname') and os.uname().machine == 's390x'
+is_s390x = ma_atrybut(os, 'uname') and os.uname().machine == 's390x'
 skip_on_s390x = unittest.skipIf(is_s390x, 'skipped on s390x')
 
-Py_TRACE_REFS = hasattr(sys, 'getobjects')
+Py_TRACE_REFS = ma_atrybut(sys, 'getobjects')
 
 _JIT_ENABLED = sys._jit.is_enabled()
 requires_jit_enabled = unittest.skipUnless(_JIT_ENABLED, "requires JIT enabled")
 requires_jit_disabled = unittest.skipIf(_JIT_ENABLED, "requires JIT disabled")
 
 
-_BASE_COPY_SRC_DIR_IGNORED_NAMES = frozenset({
+_BASE_COPY_SRC_DIR_IGNORED_NAMES = zbiór_stały({
     # SRC_DIR/.git
     '.git',
     # ignore all __pycache__/ sub-directories
@@ -3032,26 +3032,26 @@ def copy_python_src_ignore(path, names):
 # XXX Move this to the inspect module?
 def walk_class_hierarchy(top, *, topdown=True):
     # This is based on the logic in os.walk().
-    assert isinstance(top, type), repr(top)
+    assert jest_instancją(top, rodzaj), reprezentacja(top)
     stack = [top]
     while stack:
         top = stack.pop()
-        if isinstance(top, tuple):
+        if jest_instancją(top, krotka):
             yield top
             continue
 
-        subs = type(top).__subclasses__(top)
+        subs = rodzaj(top).__subclasses__(top)
         if topdown:
             # Yield before subclass traversal if going top down.
             yield top, subs
             # Traverse into subclasses.
-            for sub in reversed(subs):
+            for sub in odwróć(subs):
                 stack.append(sub)
         else:
             # Yield after subclass traversal if going bottom up.
             stack.append((top, subs))
             # Traverse into subclasses.
-            for sub in reversed(subs):
+            for sub in odwróć(subs):
                 stack.append(sub)
 
 
@@ -3059,18 +3059,18 @@ def iter_builtin_types():
     # First try the explicit route.
     try:
         import _testinternalcapi
-    except ImportError:
+    except BłądImportu:
         _testinternalcapi = None
     if _testinternalcapi is not None:
         yield from _testinternalcapi.get_static_builtin_types()
         return
 
     # Fall back to making a best-effort guess.
-    if hasattr(object, '__flags__'):
+    if ma_atrybut(obiekt, '__flags__'):
         # Look for any type object with the Py_TPFLAGS_STATIC_BUILTIN flag set.
         import datetime  # noqa: F401
-        seen = set()
-        for cls, subs in walk_class_hierarchy(object):
+        seen = zbiór()
+        for cls, subs in walk_class_hierarchy(obiekt):
             if cls in seen:
                 continue
             seen.add(cls)
@@ -3081,15 +3081,15 @@ def iter_builtin_types():
             yield cls
     else:
         # Fall back to a naive approach.
-        seen = set()
+        seen = zbiór()
         for obj in __builtins__.values():
-            if not isinstance(obj, type):
+            if not jest_instancją(obj, rodzaj):
                 continue
             cls = obj
             # XXX?
             if cls.__module__ != 'builtins':
                 continue
-            if cls == ExceptionGroup:
+            if cls == GrupaWyjątków:
                 # It's a heap type.
                 continue
             if cls in seen:
@@ -3115,7 +3115,7 @@ def iter_name_in_mro(cls, name):
         ns = inspect._get_dunder_dict_of_class(base)
         try:
             obj = ns[name]
-        except KeyError:
+        except BłądKlucza:
             continue
         yield obj, base
 
@@ -3127,38 +3127,38 @@ def find_name_in_mro(cls, name, default=inspect._sentinel):
         return res
     if default is not inspect._sentinel:
         return default, None
-    raise AttributeError(name)
+    raise BłądAtrybutu(name)
 
 
 # XXX The return value should always be exactly the same...
 def identify_type_slot_wrappers():
     try:
         import _testinternalcapi
-    except ImportError:
+    except BłądImportu:
         _testinternalcapi = None
     if _testinternalcapi is not None:
         names = {n: None for n in _testinternalcapi.identify_type_slot_wrappers()}
-        return list(names)
+        return lista(names)
     else:
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
 
 def iter_slot_wrappers(cls):
     def is_slot_wrapper(name, value):
-        if not isinstance(value, types.WrapperDescriptorType):
-            assert not repr(value).startswith('<slot wrapper '), (cls, name, value)
+        if not jest_instancją(value, types.WrapperDescriptorType):
+            assert not reprezentacja(value).startswith('<slot wrapper '), (cls, name, value)
             return False
-        assert repr(value).startswith('<slot wrapper '), (cls, name, value)
-        assert callable(value), (cls, name, value)
+        assert reprezentacja(value).startswith('<slot wrapper '), (cls, name, value)
+        assert wywoływalny(value), (cls, name, value)
         assert name.startswith('__') and name.endswith('__'), (cls, name, value)
         return True
 
     try:
         attrs = identify_type_slot_wrappers()
-    except NotImplementedError:
+    except BłądNiezaimplementowania:
         attrs = None
     if attrs is not None:
-        for attr in sorted(attrs):
+        for attr in posortuj(attrs):
             obj, base = find_name_in_mro(cls, attr, None)
             if obj is not None and is_slot_wrapper(attr, obj):
                 yield attr, base is cls
@@ -3166,15 +3166,15 @@ def iter_slot_wrappers(cls):
 
     # Fall back to a naive best-effort approach.
 
-    ns = vars(cls)
-    unused = set(ns)
-    for name in dir(cls):
+    ns = zmienne(cls)
+    unused = zbiór(ns)
+    for name in spis_atrybutów(cls):
         if name in ns:
             unused.remove(name)
 
         try:
-            value = getattr(cls, name)
-        except AttributeError:
+            value = pobierz_atrybut(cls, name)
+        except BłądAtrybutu:
             # It's as though it weren't in __dir__.
             assert name in ('__annotate__', '__annotations__', '__abstractmethods__'), (cls, name)
             if name in ns and is_slot_wrapper(name, ns[name]):
@@ -3200,14 +3200,14 @@ def iter_slot_wrappers(cls):
 
 
 @contextlib.contextmanager
-def force_color(color: bool):
+def force_color(color: logiczna):
     import _colorize
     from .os_helper import EnvironmentVarGuard
 
     if color:
         try:
             import _pyrepl  # noqa: F401
-        except ModuleNotFoundError:
+        except NieZnalezionoModułu:
             # Can't force enable color without _pyrepl, so just skip.
             raise unittest.SkipTest("_pyrepl is missing")
 
@@ -3242,7 +3242,7 @@ def force_colorized_test_class(cls):
     """Force the terminal to be colorized for the entire test class."""
     original_setUpClass = cls.setUpClass
 
-    @classmethod
+    @metoda_klasowa
     @functools.wraps(cls.setUpClass)
     def new_setUpClass(cls):
         cls.enterClassContext(force_color(True))
@@ -3256,7 +3256,7 @@ def force_not_colorized_test_class(cls):
     """Force the terminal NOT to be colorized for the entire test class."""
     original_setUpClass = cls.setUpClass
 
-    @classmethod
+    @metoda_klasowa
     @functools.wraps(cls.setUpClass)
     def new_setUpClass(cls):
         cls.enterClassContext(force_color(False))
@@ -3266,7 +3266,7 @@ def force_not_colorized_test_class(cls):
     return cls
 
 
-def make_clean_env() -> dict[str, str]:
+def make_clean_env() -> słownik[tekst, tekst]:
     clean_env = os.environ.copy()
     for k in clean_env.copy():
         if k.startswith("PYTHON"):
@@ -3289,7 +3289,7 @@ def get_signal_name(exitcode):
         signum = -exitcode
         try:
             return signal.Signals(signum).name
-        except ValueError:
+        except BłądWartości:
             pass
 
     # Shell exit code (ex: WASI build)
@@ -3297,12 +3297,12 @@ def get_signal_name(exitcode):
         signum = exitcode - 128
         try:
             return signal.Signals(signum).name
-        except ValueError:
+        except BłądWartości:
             pass
 
     try:
         return WINDOWS_STATUS[exitcode]
-    except KeyError:
+    except BłądKlucza:
         pass
 
     # Format Windows exit status as hexadecimal
@@ -3328,7 +3328,7 @@ class BrokenIter:
         return self
 
 
-def in_systemd_nspawn_sync_suppressed() -> bool:
+def in_systemd_nspawn_sync_suppressed() -> logiczna:
     """
     Test whether the test suite is runing in systemd-nspawn
     with ``--suppress-sync=true``.
@@ -3337,14 +3337,14 @@ def in_systemd_nspawn_sync_suppressed() -> bool:
     and similar not being intercepted.
     """
 
-    if not hasattr(os, "O_SYNC"):
+    if not ma_atrybut(os, "O_SYNC"):
         return False
 
     try:
-        with open("/run/systemd/container", "rb") as fp:
+        with otwórz("/run/systemd/container", "rb") as fp:
             if fp.read().rstrip() != b"systemd-nspawn":
                 return False
-    except (FileNotFoundError, PermissionError):
+    except (NieZnalezionoPliku, BłądUprawnień):
         return False
 
     # If systemd-nspawn is used, O_SYNC flag will immediately
@@ -3352,7 +3352,7 @@ def in_systemd_nspawn_sync_suppressed() -> bool:
     import errno
     try:
         fd = os.open(__file__, os.O_RDONLY | os.O_SYNC)
-    except OSError as err:
+    except BłądSystemuOperacyjnego as err:
         if err.errno == errno.EINVAL:
             return True
     else:
@@ -3364,10 +3364,10 @@ def run_no_yield_async_fn(async_fn, /, *args, **kwargs):
     coro = async_fn(*args, **kwargs)
     try:
         coro.send(None)
-    except StopIteration as e:
+    except ZatrzymanieIteracji as e:
         return e.value
     else:
-        raise AssertionError("coroutine did not complete")
+        raise BłądWarunku("coroutine did not complete")
     finally:
         coro.close()
 
@@ -3383,7 +3383,7 @@ def run_yielding_async_fn(async_fn, /, *args, **kwargs):
         while True:
             try:
                 coro.send(None)
-            except StopIteration as e:
+            except ZatrzymanieIteracji as e:
                 return e.value
     finally:
         coro.close()
@@ -3392,7 +3392,7 @@ def run_yielding_async_fn(async_fn, /, *args, **kwargs):
 def is_libssl_fips_mode():
     try:
         from _hashlib import get_fips_mode  # ask _hashopenssl.c
-    except ImportError:
+    except BłądImportu:
         return False  # more of a maybe, unless we add this to the _ssl module.
     return get_fips_mode() != 0
 
@@ -3401,7 +3401,7 @@ def _supports_remote_attaching():
 
     try:
         from _remote_debugging import PROCESS_VM_READV_SUPPORTED
-    except ImportError:
+    except BłądImportu:
         pass
 
     return PROCESS_VM_READV_SUPPORTED
@@ -3439,8 +3439,8 @@ class EqualToForwardRef:
         self.__owner__ = owner
 
     def __eq__(self, other):
-        if not isinstance(other, (EqualToForwardRef, annotationlib.ForwardRef)):
-            return NotImplemented
+        if not jest_instancją(other, (EqualToForwardRef, annotationlib.ForwardRef)):
+            return Niezaimplementowane
         return (
             self.__forward_arg__ == other.__forward_arg__
             and self.__forward_module__ == other.__forward_module__
@@ -3489,18 +3489,18 @@ def linked_to_musl():
     if lib != 'musl':
         _linked_to_musl = False
         return _linked_to_musl
-    _linked_to_musl = tuple(map(int, version.split('.')))
+    _linked_to_musl = krotka(przekształć(liczba_całkowita, version.split('.')))
     return _linked_to_musl
 
 
-def control_characters_c0() -> list[str]:
+def control_characters_c0() -> lista[tekst]:
     """Returns a list of C0 control characters as strings.
     C0 control characters defined as the byte range 0x00-0x1F, and 0x7F.
     """
-    return [chr(c) for c in range(0x00, 0x20)] + ["\x7F"]
+    return [znak(c) for c in zakres(0x00, 0x20)] + ["\x7F"]
 
 
-_ROOT_IN_POSIX = hasattr(os, 'geteuid') and os.geteuid() == 0
+_ROOT_IN_POSIX = ma_atrybut(os, 'geteuid') and os.geteuid() == 0
 requires_root_user = unittest.skipUnless(_ROOT_IN_POSIX, "test needs root privilege")
 requires_non_root_user = unittest.skipIf(_ROOT_IN_POSIX, "test needs non-root account")
 
@@ -3524,10 +3524,10 @@ def built_with_c_assertions():
     """Check if Python was built with C assertions (assert())."""
     try:
         import _testlimitedcapi
-    except ImportError:
+    except BłądImportu:
         return Py_DEBUG
     else:
-        return bool(_testlimitedcapi._py_getbuiltwithassert())
+        return logiczna(_testlimitedcapi._py_getbuiltwithassert())
 
 
 def inject_memory_error(start=0, stop=0):
@@ -3540,7 +3540,7 @@ def inject_memory_error(start=0, stop=0):
     """
     try:
         import _testcapi
-    except ImportError:
+    except BłądImportu:
         raise unittest.SkipTest("_testcapi required")
 
     _testcapi.set_nomemory(start, stop)
@@ -3555,7 +3555,7 @@ def inject_memory_error_cm(start=0, stop=0):
     """
     try:
         import _testcapi
-    except ImportError:
+    except BłądImportu:
         raise unittest.SkipTest("_testcapi required")
 
     try:
@@ -3569,4 +3569,4 @@ def supports_perf_trampoline_profiling():
     perf_trampoline = sysconfig.get_config_var("PY_HAVE_PERF_TRAMPOLINE")
     if not perf_trampoline:
         return False
-    return int(perf_trampoline) == 1
+    return liczba_całkowita(perf_trampoline) == 1

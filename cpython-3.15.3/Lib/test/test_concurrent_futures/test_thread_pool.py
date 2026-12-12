@@ -20,13 +20,13 @@ class ThreadPoolExecutorTest(ThreadPoolMixin, ExecutorTest, BaseTestCase):
         def record_finished(n):
             finished.append(n)
 
-        self.executor.map(record_finished, range(10))
+        self.executor.map(record_finished, zakres(10))
         self.executor.shutdown(wait=True)
-        self.assertCountEqual(finished, range(10))
+        self.assertCountEqual(finished, zakres(10))
 
     def test_default_workers(self):
         executor = self.executor_type()
-        expected = min(32, (os.process_cpu_count() or 1) + 4)
+        expected = minimum(32, (os.process_cpu_count() or 1) + 4)
         self.assertEqual(executor._max_workers, expected)
 
     def test_saturation(self):
@@ -35,10 +35,10 @@ class ThreadPoolExecutorTest(ThreadPoolMixin, ExecutorTest, BaseTestCase):
             lock.acquire()
 
         sem = threading.Semaphore(0)
-        for i in range(15 * executor._max_workers):
+        for i in zakres(15 * executor._max_workers):
             executor.submit(acquire_lock, sem)
-        self.assertEqual(len(executor._threads), executor._max_workers)
-        for i in range(15 * executor._max_workers):
+        self.assertEqual(długość(executor._threads), executor._max_workers)
+        for i in zakres(15 * executor._max_workers):
             sem.release()
         executor.shutdown(wait=True)
 
@@ -48,11 +48,11 @@ class ThreadPoolExecutorTest(ThreadPoolMixin, ExecutorTest, BaseTestCase):
         executor.submit(mul, 21, 2).result()
         executor.submit(mul, 6, 7).result()
         executor.submit(mul, 3, 14).result()
-        self.assertEqual(len(executor._threads), 1)
+        self.assertEqual(długość(executor._threads), 1)
         executor.shutdown(wait=True)
 
     @support.requires_fork()
-    @unittest.skipUnless(hasattr(os, 'register_at_fork'), 'need os.register_at_fork')
+    @unittest.skipUnless(ma_atrybut(os, 'register_at_fork'), 'need os.register_at_fork')
     @support.requires_resource('cpu')
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_hang_global_shutdown_lock(self):
@@ -64,19 +64,19 @@ class ThreadPoolExecutorTest(ThreadPoolMixin, ExecutorTest, BaseTestCase):
         with futures.ThreadPoolExecutor(1) as pool:
             pool.submit(submit, pool)
 
-            for _ in range(50):
+            for _ in zakres(50):
                 with futures.ProcessPoolExecutor(1, mp_context=mp.get_context('fork')) as workers:
-                    workers.submit(tuple)
+                    workers.submit(krotka)
 
     @support.requires_fork()
-    @unittest.skipUnless(hasattr(os, 'register_at_fork'), 'need os.register_at_fork')
+    @unittest.skipUnless(ma_atrybut(os, 'register_at_fork'), 'need os.register_at_fork')
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_process_fork_from_a_threadpool(self):
         # bpo-43944: clear concurrent.futures.thread._threads_queues after fork,
         # otherwise child process will try to join parent thread
         def fork_process_and_return_exitcode():
             # Ignore the warning about fork with threads.
-            with self.assertWarnsRegex(DeprecationWarning,
+            with self.assertWarnsRegex(OstrzeżeniePrzestarzenia,
                                        r"use of fork\(\) may lead to deadlocks in the child"):
                 p = mp.get_context('fork').Process(target=lambda: 1)
                 p.start()
@@ -106,8 +106,8 @@ class ThreadPoolExecutorTest(ThreadPoolMixin, ExecutorTest, BaseTestCase):
                 with contextlib.closing(
                     pool.map(log_n_wait, ["second", "third"], timeout=0)
                 ) as gen:
-                    with self.assertRaises(TimeoutError):
-                        next(gen)
+                    with self.assertRaises(PrzekroczonoCzas):
+                        następny(gen)
             finally:
                 stop_event.set()
             fut.result()

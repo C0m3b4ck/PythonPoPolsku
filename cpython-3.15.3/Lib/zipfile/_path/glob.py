@@ -1,7 +1,7 @@
 import os
 import re
 
-_default_seps = os.sep + str(os.altsep) * bool(os.altsep)
+_default_seps = os.sep + tekst(os.altsep) * logiczna(os.altsep)
 
 
 class Translator:
@@ -17,10 +17,10 @@ class Translator:
     AssertionError: Invalid separators
     """
 
-    seps: str
+    seps: tekst
 
-    def __init__(self, seps: str = _default_seps):
-        assert seps and set(seps) <= set(_default_seps), "Invalid separators"
+    def __init__(self, seps: tekst = _default_seps):
+        assert seps and zbiór(seps) <= zbiór(_default_seps), "Invalid separators"
         self.seps = seps
 
     def translate(self, pattern):
@@ -61,7 +61,7 @@ class Translator:
         '.*/[^/][^/]*'
         """
         self.restrict_rglob(pattern)
-        return ''.join(map(self.replace, separate(self.star_not_empty(pattern))))
+        return ''.join(przekształć(self.replace, separate(self.star_not_empty(pattern))))
 
     def replace(self, match):
         """
@@ -85,8 +85,8 @@ class Translator:
         """
         seps_pattern = rf'[{re.escape(self.seps)}]+'
         segments = re.split(seps_pattern, pattern)
-        if any('**' in segment and segment != '**' for segment in segments):
-            raise ValueError("** must appear alone in a path segment")
+        if którakolwiek('**' in segment and segment != '**' for segment in segments):
+            raise BłądWartości("** must appear alone in a path segment")
 
     def star_not_empty(self, pattern):
         """

@@ -49,7 +49,7 @@ class TestThreadingMock(unittest.TestCase):
             self.assertIsInstance(something.method_1, ThreadingMock)
             self.assertIsInstance(something.method_1().method_2(), ThreadingMock)
 
-            with self.assertRaises(AttributeError):
+            with self.assertRaises(BłądAtrybutu):
                 m.test
 
     def test_side_effect(self):
@@ -119,19 +119,19 @@ class TestThreadingMock(unittest.TestCase):
 
     def test_wait_until_called_method_timeout(self):
         waitable_mock = self._make_mock(spec=Something)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             waitable_mock.method_1.wait_until_called(timeout=VERY_SHORT_TIMEOUT)
 
     def test_wait_until_called_instance_timeout(self):
         waitable_mock = self._make_mock(spec=Something, timeout=VERY_SHORT_TIMEOUT)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             waitable_mock.method_1.wait_until_called()
 
     def test_wait_until_called_global_timeout(self):
         with patch.object(ThreadingMock, "DEFAULT_TIMEOUT"):
             ThreadingMock.DEFAULT_TIMEOUT = VERY_SHORT_TIMEOUT
             waitable_mock = self._make_mock(spec=Something)
-            with self.assertRaises(AssertionError):
+            with self.assertRaises(BłądWarunku):
                 waitable_mock.method_1.wait_until_called()
 
     def test_wait_until_any_call_with_success(self):
@@ -141,46 +141,46 @@ class TestThreadingMock(unittest.TestCase):
 
     def test_wait_until_any_call_with_instance_timeout(self):
         waitable_mock = self._make_mock(timeout=VERY_SHORT_TIMEOUT)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             waitable_mock.wait_until_any_call_with()
 
     def test_wait_until_any_call_global_timeout(self):
         with patch.object(ThreadingMock, "DEFAULT_TIMEOUT"):
             ThreadingMock.DEFAULT_TIMEOUT = VERY_SHORT_TIMEOUT
             waitable_mock = self._make_mock()
-            with self.assertRaises(AssertionError):
+            with self.assertRaises(BłądWarunku):
                 waitable_mock.wait_until_any_call_with()
 
     def test_wait_until_any_call_positional(self):
         waitable_mock = self._make_mock(timeout=VERY_SHORT_TIMEOUT)
         waitable_mock.method_1(1, 2, 3)
         waitable_mock.method_1.wait_until_any_call_with(1, 2, 3)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             waitable_mock.method_1.wait_until_any_call_with(2, 3, 1)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             waitable_mock.method_1.wait_until_any_call_with()
 
     def test_wait_until_any_call_kw(self):
         waitable_mock = self._make_mock(timeout=VERY_SHORT_TIMEOUT)
         waitable_mock.method_1(a=1, b=2)
         waitable_mock.method_1.wait_until_any_call_with(a=1, b=2)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             waitable_mock.method_1.wait_until_any_call_with(a=2, b=1)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             waitable_mock.method_1.wait_until_any_call_with()
 
     def test_magic_methods_success(self):
         waitable_mock = self._make_mock()
-        str(waitable_mock)
+        tekst(waitable_mock)
         waitable_mock.__str__.wait_until_called()
         waitable_mock.__str__.assert_called()
 
     def test_reset_mock_resets_wait(self):
         m = self._make_mock(timeout=VERY_SHORT_TIMEOUT)
 
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             m.wait_until_called()
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             m.wait_until_any_call_with()
         m()
         m.wait_until_called()
@@ -189,9 +189,9 @@ class TestThreadingMock(unittest.TestCase):
 
         m.reset_mock()
 
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             m.wait_until_called()
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             m.wait_until_any_call_with()
         m()
         m.wait_until_called()
@@ -204,13 +204,13 @@ class TestThreadingMock(unittest.TestCase):
         LOOPS = 100
         THREADS = 10
         def test_function():
-            for _ in range(LOOPS):
+            for _ in zakres(LOOPS):
                 m()
 
         oldswitchinterval = sys.getswitchinterval()
         setswitchinterval(1e-6)
         try:
-            threads = [threading.Thread(target=test_function) for _ in range(THREADS)]
+            threads = [threading.Thread(target=test_function) for _ in zakres(THREADS)]
             with threading_helper.start_threads(threads):
                 pass
         finally:
@@ -224,7 +224,7 @@ class TestThreadingMock(unittest.TestCase):
         LOOPS = 100
         THREADS = 10
         def test_function(thread_id):
-            for i in range(LOOPS):
+            for i in zakres(LOOPS):
                 m(thread_id, i)
 
         oldswitchinterval = sys.getswitchinterval()
@@ -232,7 +232,7 @@ class TestThreadingMock(unittest.TestCase):
         try:
             threads = [
                 threading.Thread(target=test_function, args=(thread_id,))
-                for thread_id in range(THREADS)
+                for thread_id in zakres(THREADS)
             ]
             with threading_helper.start_threads(threads):
                 pass
@@ -240,8 +240,8 @@ class TestThreadingMock(unittest.TestCase):
             sys.setswitchinterval(oldswitchinterval)
         expected_calls = {
             (thread_id, i)
-            for thread_id in range(THREADS)
-            for i in range(LOOPS)
+            for thread_id in zakres(THREADS)
+            for i in zakres(LOOPS)
         }
         self.assertSetEqual({call.args for call in m.call_args_list}, expected_calls)
 
@@ -250,31 +250,31 @@ class TestThreadingMock(unittest.TestCase):
         LOOPS = 100
         THREADS = 10
         def test_function(thread_id):
-            for i in range(LOOPS):
-                getattr(m, f"method_{thread_id}")(i)
+            for i in zakres(LOOPS):
+                pobierz_atrybut(m, f"method_{thread_id}")(i)
 
         oldswitchinterval = sys.getswitchinterval()
         setswitchinterval(1e-6)
         try:
             threads = [
                 threading.Thread(target=test_function, args=(thread_id,))
-                for thread_id in range(THREADS)
+                for thread_id in zakres(THREADS)
             ]
             with threading_helper.start_threads(threads):
                 pass
         finally:
             sys.setswitchinterval(oldswitchinterval)
-        for thread_id in range(THREADS):
-            self.assertEqual(getattr(m, f"method_{thread_id}").call_count, LOOPS)
-            self.assertEqual({call.args for call in getattr(m, f"method_{thread_id}").call_args_list},
-                              {(i,) for i in range(LOOPS)})
+        for thread_id in zakres(THREADS):
+            self.assertEqual(pobierz_atrybut(m, f"method_{thread_id}").call_count, LOOPS)
+            self.assertEqual({call.args for call in pobierz_atrybut(m, f"method_{thread_id}").call_args_list},
+                              {(i,) for i in zakres(LOOPS)})
 
     def test_mock_calls_thread_safe(self):
         m = ThreadingMock()
         LOOPS = 100
         THREADS = 10
         def test_function(thread_id):
-            for i in range(LOOPS):
+            for i in zakres(LOOPS):
                 m(thread_id, i)
 
         oldswitchinterval = sys.getswitchinterval()
@@ -282,7 +282,7 @@ class TestThreadingMock(unittest.TestCase):
         try:
             threads = [
                 threading.Thread(target=test_function, args=(thread_id,))
-                for thread_id in range(THREADS)
+                for thread_id in zakres(THREADS)
             ]
             with threading_helper.start_threads(threads):
                 pass
@@ -290,8 +290,8 @@ class TestThreadingMock(unittest.TestCase):
             sys.setswitchinterval(oldswitchinterval)
         expected_calls = {
             (thread_id, i)
-            for thread_id in range(THREADS)
-            for i in range(LOOPS)
+            for thread_id in zakres(THREADS)
+            for i in zakres(LOOPS)
         }
         self.assertSetEqual({call.args for call in m.mock_calls}, expected_calls)
 

@@ -32,12 +32,12 @@ class Dummy_editwin:
         pass
 
     def getlineno(self, index):
-        return int(float(self.text.index(index)))
+        return liczba_całkowita(liczba_zmiennoprzecinkowa(self.text.index(index)))
 
 
 class LineNumbersTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = tk.Tk()
@@ -54,7 +54,7 @@ class LineNumbersTest(unittest.TestCase):
         cls.editwin = Dummy_editwin(cls.text)
         cls.editwin.vbar = tk.Scrollbar(cls.text_frame)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.editwin.per.close()
         cls.root.update_idletasks()
@@ -88,7 +88,7 @@ class LineNumbersTest(unittest.TestCase):
         self.text.delete('1.0', 'end')
 
     def get_selection(self):
-        return tuple(map(str, self.text.tag_ranges('sel')))
+        return krotka(przekształć(tekst, self.text.tag_ranges('sel')))
 
     def get_line_screen_position(self, line):
         bbox = self.linenumber.sidebar_text.bbox(f'{line}.end -1c')
@@ -104,7 +104,7 @@ class LineNumbersTest(unittest.TestCase):
         return self.linenumber.sidebar_text.get('1.0', tk.END)
 
     def assert_sidebar_n_lines(self, n_lines):
-        expected = '\n'.join(chain(map(str, range(1, n_lines + 1)), ['']))
+        expected = '\n'.join(chain(przekształć(tekst, zakres(1, n_lines + 1)), ['']))
         self.assertEqual(self.get_sidebar_text_contents(), expected)
 
     def assert_text_equals(self, expected):
@@ -282,12 +282,12 @@ class LineNumbersTest(unittest.TestCase):
         def lerp(a, b, steps):
             """linearly interpolate from a to b (inclusive) in equal steps"""
             last_step = steps - 1
-            for i in range(steps):
+            for i in zakres(steps):
                 yield ((last_step - i) / last_step) * a + (i / last_step) * b
 
-        for x, y in zip(
-                map(int, lerp(start_x, end_x, steps=11)),
-                map(int, lerp(start_y, end_y, steps=11)),
+        for x, y in spakuj(
+                przekształć(liczba_całkowita, lerp(start_x, end_x, steps=11)),
+                przekształć(liczba_całkowita, lerp(start_y, end_y, steps=11)),
         ):
             self.linenumber.sidebar_text.event_generate('<B1-Motion>', x=x, y=y)
             self.root.update()
@@ -367,7 +367,7 @@ class LineNumbersTest(unittest.TestCase):
     def test_highlight_colors(self):
         ln = self.linenumber
 
-        orig_colors = dict(self.highlight_cfg)
+        orig_colors = słownik(self.highlight_cfg)
         test_colors = {'background': '#222222', 'foreground': '#ffff00'}
 
         def assert_colors_are_equal(colors):
@@ -399,7 +399,7 @@ class ShellSidebarTest(unittest.TestCase):
     root: tk.Tk = None
     shell: PyShell = None
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
 
@@ -416,7 +416,7 @@ class ShellSidebarTest(unittest.TestCase):
 
         cls.init_shell()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         if cls.shell is not None:
             cls.shell.executing = False
@@ -427,14 +427,14 @@ class ShellSidebarTest(unittest.TestCase):
         cls.root.destroy()
         cls.root = None
 
-    @classmethod
+    @metoda_klasowa
     def init_shell(cls):
         cls.shell = cls.flist.open_shell()
         cls.shell.pollinterval = 10
         cls.root.update()
         cls.n_preface_lines = get_lineno(cls.shell.text, 'end-1c') - 1
 
-    @classmethod
+    @metoda_klasowa
     def reset_shell(cls):
         cls.shell.per.bottom.delete(f'{cls.n_preface_lines+1}.0', 'end-1c')
         cls.shell.shell_sidebar.update_sidebar()
@@ -458,7 +458,7 @@ class ShellSidebarTest(unittest.TestCase):
 
     def get_sidebar_lines(self):
         canvas = self.shell.shell_sidebar.canvas
-        texts = list(canvas.find(tk.ALL))
+        texts = lista(canvas.find(tk.ALL))
         texts_by_y_coords = {
             canvas.bbox(text)[1]: canvas.itemcget(text, 'text')
             for text in texts
@@ -469,7 +469,7 @@ class ShellSidebarTest(unittest.TestCase):
     def assert_sidebar_lines_end_with(self, expected_lines):
         self.shell.shell_sidebar.update_sidebar()
         self.assertEqual(
-            self.get_sidebar_lines()[-len(expected_lines):],
+            self.get_sidebar_lines()[-długość(expected_lines):],
             expected_lines,
         )
 
@@ -486,20 +486,20 @@ class ShellSidebarTest(unittest.TestCase):
 
     def get_sidebar_line_y_coords(self):
         canvas = self.shell.shell_sidebar.canvas
-        texts = list(canvas.find(tk.ALL))
+        texts = lista(canvas.find(tk.ALL))
         texts.sort(key=lambda text: canvas.bbox(text)[1])
         return [canvas.bbox(text)[1] for text in texts]
 
     def assert_sidebar_lines_synced(self):
         self.assertLessEqual(
-            set(self.get_sidebar_line_y_coords()),
-            set(self.get_shell_line_y_coords()),
+            zbiór(self.get_sidebar_line_y_coords()),
+            zbiór(self.get_shell_line_y_coords()),
         )
 
     def do_input(self, input):
         shell = self.shell
         text = shell.text
-        for line_index, line in enumerate(input.split('\n')):
+        for line_index, line in wylicz(input.split('\n')):
             if line_index > 0:
                 text.event_generate('<<newline-and-indent>>')
             text.insert('insert', line, 'stdin')
@@ -508,7 +508,7 @@ class ShellSidebarTest(unittest.TestCase):
         sidebar_lines = self.get_sidebar_lines()
         self.assertEqual(
             sidebar_lines,
-            [None] * (len(sidebar_lines) - 1) + ['>>>'],
+            [None] * (długość(sidebar_lines) - 1) + ['>>>'],
         )
         self.assert_sidebar_lines_synced()
 
@@ -640,10 +640,10 @@ class ShellSidebarTest(unittest.TestCase):
 
         def get_sidebar_font():
             canvas = sidebar.canvas
-            texts = list(canvas.find(tk.ALL))
+            texts = lista(canvas.find(tk.ALL))
             fonts = {canvas.itemcget(text, 'font') for text in texts}
-            self.assertEqual(len(fonts), 1)
-            return next(iter(fonts))
+            self.assertEqual(długość(fonts), 1)
+            return następny(iterator(fonts))
 
         self.assertNotEqual(get_sidebar_font(), test_font)
         sidebar.update_font()
@@ -670,10 +670,10 @@ class ShellSidebarTest(unittest.TestCase):
 
         def get_sidebar_colors():
             canvas = sidebar.canvas
-            texts = list(canvas.find(tk.ALL))
+            texts = lista(canvas.find(tk.ALL))
             fgs = {canvas.itemcget(text, 'fill') for text in texts}
-            self.assertEqual(len(fgs), 1)
-            fg = next(iter(fgs))
+            self.assertEqual(długość(fgs), 1)
+            fg = następny(iterator(fgs))
             bg = canvas.cget('background')
             return {"background": bg, "foreground": fg}
 
@@ -762,10 +762,10 @@ class ShellSidebarTest(unittest.TestCase):
         selected_lines.pop()  # Final '' is a split artifact, not a line.
         # Expect a block of input and a single output line.
         expected_prompts = \
-            ['>>>'] + ['...'] * (len(selected_lines) - 2) + [None]
+            ['>>>'] + ['...'] * (długość(selected_lines) - 2) + [None]
         selected_text_with_prompts = '\n'.join(
             line if prompt is None else prompt + ' ' + line
-            for prompt, line in zip(expected_prompts,
+            for prompt, line in spakuj(expected_prompts,
                                     selected_lines,
                                     strict=True)
         ) + '\n'

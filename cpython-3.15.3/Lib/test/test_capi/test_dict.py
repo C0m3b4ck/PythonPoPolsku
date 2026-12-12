@@ -13,13 +13,13 @@ _testlimitedcapi = import_helper.import_module("_testlimitedcapi")
 NULL = None
 INVALID_UTF8 = b'\xff'
 
-class DictSubclass(dict):
+class DictSubclass(słownik):
     def __getitem__(self, key):
-        raise RuntimeError('do not get evil')
+        raise BłądWykonania('do not get evil')
     def __setitem__(self, key, value):
-        raise RuntimeError('do not set evil')
+        raise BłądWykonania('do not set evil')
     def __delitem__(self, key):
-        raise RuntimeError('do not del evil')
+        raise BłądWykonania('do not del evil')
 
 def gen():
     yield 'a'
@@ -27,18 +27,18 @@ def gen():
     yield 'c'
 
 
-class FrozenDictSubclass(frozendict):
+class FrozenDictSubclass(słownik_stały):
     pass
 
 
-DICT_TYPES = (dict, DictSubclass, OrderedDict)
-FROZENDICT_TYPES = (frozendict, FrozenDictSubclass)
+DICT_TYPES = (słownik, DictSubclass, OrderedDict)
+FROZENDICT_TYPES = (słownik_stały, FrozenDictSubclass)
 ANYDICT_TYPES = DICT_TYPES + FROZENDICT_TYPES
 MAPPING_TYPES = (UserDict,)
 NOT_DICT_TYPES = FROZENDICT_TYPES + MAPPING_TYPES
 NOT_FROZENDICT_TYPES = DICT_TYPES + MAPPING_TYPES
 NOT_ANYDICT_TYPES = MAPPING_TYPES
-OTHER_TYPES = (lambda: [1], lambda: 42, object)  # (list, int, object)
+OTHER_TYPES = (lambda: [1], lambda: 42, obiekt)  # (list, int, object)
 
 
 class CAPITest(unittest.TestCase):
@@ -58,7 +58,7 @@ class CAPITest(unittest.TestCase):
         # Test PyDict_CheckExact()
         check = _testlimitedcapi.dict_checkexact
         for dict_type in DICT_TYPES:
-            self.assertEqual(check(dict_type({1: 2})), dict_type == dict)
+            self.assertEqual(check(dict_type({1: 2})), dict_type == słownik)
         for test_type in NOT_DICT_TYPES:
             self.assertFalse(check(test_type({1: 2})))
         for test_type in OTHER_TYPES:
@@ -70,7 +70,7 @@ class CAPITest(unittest.TestCase):
         dict_new = _testlimitedcapi.dict_new
         dct = dict_new()
         self.assertEqual(dct, {})
-        self.assertIs(type(dct), dict)
+        self.assertIs(rodzaj(dct), słownik)
         dct2 = dict_new()
         self.assertIsNot(dct2, dct)
 
@@ -82,17 +82,17 @@ class CAPITest(unittest.TestCase):
                 continue
             dct = dict_type({1: 2})
             proxy = dictproxy_new(dct)
-            self.assertIs(type(proxy), MappingProxyType)
+            self.assertIs(rodzaj(proxy), MappingProxyType)
             self.assertEqual(proxy, dct)
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 proxy[1] = 3
             self.assertEqual(proxy[1], 2)
-            if not isinstance(dct, frozendict):
+            if not jest_instancją(dct, słownik_stały):
                 dct[1] = 4
                 self.assertEqual(proxy[1], 4)
 
-        self.assertRaises(TypeError, dictproxy_new, [])
-        self.assertRaises(TypeError, dictproxy_new, 42)
+        self.assertRaises(BłądTypu, dictproxy_new, [])
+        self.assertRaises(BłądTypu, dictproxy_new, 42)
         # CRASHES dictproxy_new(NULL)
 
     def test_dict_copy(self):
@@ -101,12 +101,12 @@ class CAPITest(unittest.TestCase):
         for dict_type in DICT_TYPES:
             dct = dict_type({1: 2})
             dct_copy = copy(dct)
-            self.assertIs(type(dct_copy), dict)
+            self.assertIs(rodzaj(dct_copy), słownik)
             self.assertEqual(dct_copy, dct)
 
         for test_type in NOT_DICT_TYPES + OTHER_TYPES:
-            self.assertRaises(SystemError, copy, test_type())
-        self.assertRaises(SystemError, copy, NULL)
+            self.assertRaises(BłądSystemowy, copy, test_type())
+        self.assertRaises(BłądSystemowy, copy, NULL)
 
     def test_dict_clear(self):
         # Test PyDict_Clear()
@@ -127,7 +127,7 @@ class CAPITest(unittest.TestCase):
         lst = [1, 2]
         clear(lst)
         self.assertEqual(lst, [1, 2])
-        clear(object())
+        clear(obiekt())
 
         # CRASHES clear(NULL)
 
@@ -138,8 +138,8 @@ class CAPITest(unittest.TestCase):
             self.assertEqual(size(dict_type({1: 2, 3: 4})), 2)
 
         for test_type in NOT_ANYDICT_TYPES + OTHER_TYPES:
-            self.assertRaises(SystemError, size, test_type())
-        self.assertRaises(SystemError, size, NULL)
+            self.assertRaises(BłądSystemowy, size, test_type())
+        self.assertRaises(BłądSystemowy, size, NULL)
 
     def test_dict_getitem(self):
         # Test PyDict_GetItem()
@@ -147,17 +147,17 @@ class CAPITest(unittest.TestCase):
         for dict_type in ANYDICT_TYPES:
             dct = dict_type({'a': 1, '\U0001f40d': 2})
             self.assertEqual(getitem(dct, 'a'), 1)
-            self.assertIs(getitem(dct, 'b'), KeyError)
+            self.assertIs(getitem(dct, 'b'), BłądKlucza)
             self.assertEqual(getitem(dct, '\U0001f40d'), 2)
 
         with support.catch_unraisable_exception() as cm:
-            self.assertIs(getitem({}, []), KeyError)  # unhashable
-            self.assertEqual(cm.unraisable.exc_type, TypeError)
-            self.assertEqual(str(cm.unraisable.exc_value),
+            self.assertIs(getitem({}, []), BłądKlucza)  # unhashable
+            self.assertEqual(cm.unraisable.exc_type, BłądTypu)
+            self.assertEqual(tekst(cm.unraisable.exc_value),
                              "unhashable type: 'list'")
 
         for test_type in NOT_ANYDICT_TYPES + OTHER_TYPES:
-            self.assertIs(getitem(test_type(), 'a'), KeyError)
+            self.assertIs(getitem(test_type(), 'a'), BłądKlucza)
 
         # CRASHES getitem({}, NULL)
         # CRASHES getitem(NULL, 'a')
@@ -168,17 +168,17 @@ class CAPITest(unittest.TestCase):
         for dict_type in ANYDICT_TYPES:
             dct = dict_type({'a': 1, '\U0001f40d': 2})
             self.assertEqual(getitemstring(dct, b'a'), 1)
-            self.assertIs(getitemstring(dct, b'b'), KeyError)
+            self.assertIs(getitemstring(dct, b'b'), BłądKlucza)
             self.assertEqual(getitemstring(dct, '\U0001f40d'.encode()), 2)
 
         with support.catch_unraisable_exception() as cm:
-            self.assertIs(getitemstring({}, INVALID_UTF8), KeyError)
-            self.assertEqual(cm.unraisable.exc_type, UnicodeDecodeError)
-            self.assertRegex(str(cm.unraisable.exc_value),
+            self.assertIs(getitemstring({}, INVALID_UTF8), BłądKlucza)
+            self.assertEqual(cm.unraisable.exc_type, BłądDekodowaniaUnicode)
+            self.assertRegex(tekst(cm.unraisable.exc_value),
                              "'utf-8' codec can't decode")
 
         for test_type in NOT_ANYDICT_TYPES + OTHER_TYPES:
-            self.assertIs(getitemstring(test_type(), b'a'), KeyError)
+            self.assertIs(getitemstring(test_type(), b'a'), BłądKlucza)
         # CRASHES getitemstring({}, NULL)
         # CRASHES getitemstring(NULL, b'a')
 
@@ -188,12 +188,12 @@ class CAPITest(unittest.TestCase):
         for dict_type in ANYDICT_TYPES:
             dct = dict_type({'a': 1, '\U0001f40d': 2})
             self.assertEqual(getitem(dct, 'a'), 1)
-            self.assertIs(getitem(dct, 'b'), KeyError)
+            self.assertIs(getitem(dct, 'b'), BłądKlucza)
             self.assertEqual(getitem(dct, '\U0001f40d'), 2)
 
-        self.assertRaises(TypeError, getitem, {}, [])  # unhashable
+        self.assertRaises(BłądTypu, getitem, {}, [])  # unhashable
         for test_type in NOT_ANYDICT_TYPES + OTHER_TYPES:
-            self.assertRaises(SystemError, getitem, test_type(), 'a')
+            self.assertRaises(BłądSystemowy, getitem, test_type(), 'a')
         # CRASHES getitem({}, NULL)
         # CRASHES getitem(NULL, 'a')
 
@@ -203,12 +203,12 @@ class CAPITest(unittest.TestCase):
         for dict_type in ANYDICT_TYPES:
             dct = dict_type({'a': 1, '\U0001f40d': 2})
             self.assertEqual(getitemstring(dct, b'a'), 1)
-            self.assertIs(getitemstring(dct, b'b'), KeyError)
+            self.assertIs(getitemstring(dct, b'b'), BłądKlucza)
             self.assertEqual(getitemstring(dct, '\U0001f40d'.encode()), 2)
 
-        self.assertRaises(UnicodeDecodeError, getitemstring, {}, INVALID_UTF8)
+        self.assertRaises(BłądDekodowaniaUnicode, getitemstring, {}, INVALID_UTF8)
         for test_type in NOT_ANYDICT_TYPES + OTHER_TYPES:
-            self.assertRaises(SystemError, getitemstring, test_type(), b'a')
+            self.assertRaises(BłądSystemowy, getitemstring, test_type(), b'a')
         # CRASHES getitemstring({}, NULL)
         # CRASHES getitemstring(NULL, b'a')
 
@@ -218,12 +218,12 @@ class CAPITest(unittest.TestCase):
         for dict_type in ANYDICT_TYPES:
             dct = dict_type({'a': 1, '\U0001f40d': 2})
             self.assertEqual(getitem(dct, 'a'), 1)
-            self.assertIs(getitem(dct, 'b'), KeyError)
+            self.assertIs(getitem(dct, 'b'), BłądKlucza)
             self.assertEqual(getitem(dct, '\U0001f40d'), 2)
 
-        self.assertRaises(TypeError, getitem, {}, [])  # unhashable
+        self.assertRaises(BłądTypu, getitem, {}, [])  # unhashable
         for test_type in NOT_ANYDICT_TYPES + OTHER_TYPES:
-            self.assertRaises(SystemError, getitem, [], 'a')
+            self.assertRaises(BłądSystemowy, getitem, [], 'a')
         # CRASHES getitem({}, NULL)
         # CRASHES getitem(NULL, 'a')
 
@@ -236,9 +236,9 @@ class CAPITest(unittest.TestCase):
             self.assertFalse(contains(dct, 'b'))
             self.assertTrue(contains(dct, '\U0001f40d'))
 
-        self.assertRaises(TypeError, contains, {}, [])  # unhashable
+        self.assertRaises(BłądTypu, contains, {}, [])  # unhashable
         for test_type in NOT_ANYDICT_TYPES + OTHER_TYPES:
-            self.assertRaises(SystemError, contains, test_type(), 'a')
+            self.assertRaises(BłądSystemowy, contains, test_type(), 'a')
 
         # CRASHES contains({}, NULL)
         # CRASHES contains(NULL, 'a')
@@ -251,10 +251,10 @@ class CAPITest(unittest.TestCase):
             self.assertTrue(contains_string(dct, b'a'))
             self.assertFalse(contains_string(dct, b'b'))
             self.assertTrue(contains_string(dct, '\U0001f40d'.encode()))
-            self.assertRaises(UnicodeDecodeError, contains_string, dct, INVALID_UTF8)
+            self.assertRaises(BłądDekodowaniaUnicode, contains_string, dct, INVALID_UTF8)
 
         for test_type in NOT_ANYDICT_TYPES + OTHER_TYPES:
-            self.assertRaises(SystemError, contains_string, test_type(), b'a')
+            self.assertRaises(BłądSystemowy, contains_string, test_type(), b'a')
 
         # CRASHES contains({}, NULL)
         # CRASHES contains(NULL, b'a')
@@ -262,7 +262,7 @@ class CAPITest(unittest.TestCase):
     @contextlib.contextmanager
     def frozendict_does_not_support(self, what):
         errmsg = f'frozendict object does not support item {what}'
-        with self.assertRaisesRegex(TypeError, errmsg):
+        with self.assertRaisesRegex(BłądTypu, errmsg):
             yield
 
     def test_dict_setitem(self):
@@ -275,12 +275,12 @@ class CAPITest(unittest.TestCase):
             setitem(dct, '\U0001f40d', 8)
             self.assertEqual(dct, {'a': 5, '\U0001f40d': 8})
 
-        self.assertRaises(TypeError, setitem, {}, [], 5)  # unhashable
+        self.assertRaises(BłądTypu, setitem, {}, [], 5)  # unhashable
         for test_type in FROZENDICT_TYPES:
             with self.frozendict_does_not_support('assignment'):
                 setitem(test_type(), 'a', 5)
         for test_type in MAPPING_TYPES + OTHER_TYPES:
-            self.assertRaises(SystemError, setitem, test_type(), 'a', 5)
+            self.assertRaises(BłądSystemowy, setitem, test_type(), 'a', 5)
         # CRASHES setitem({}, NULL, 5)
         # CRASHES setitem({}, 'a', NULL)
         # CRASHES setitem(NULL, 'a', 5)
@@ -295,12 +295,12 @@ class CAPITest(unittest.TestCase):
             setitemstring(dct, '\U0001f40d'.encode(), 8)
             self.assertEqual(dct, {'a': 5, '\U0001f40d': 8})
 
-        self.assertRaises(UnicodeDecodeError, setitemstring, {}, INVALID_UTF8, 5)
+        self.assertRaises(BłądDekodowaniaUnicode, setitemstring, {}, INVALID_UTF8, 5)
         for test_type in FROZENDICT_TYPES:
             with self.frozendict_does_not_support('assignment'):
                 setitemstring(test_type(), b'a', 5)
         for test_type in MAPPING_TYPES + OTHER_TYPES:
-            self.assertRaises(SystemError, setitemstring, test_type(), b'a', 5)
+            self.assertRaises(BłądSystemowy, setitemstring, test_type(), b'a', 5)
         # CRASHES setitemstring({}, NULL, 5)
         # CRASHES setitemstring({}, b'a', NULL)
         # CRASHES setitemstring(NULL, b'a', 5)
@@ -312,18 +312,18 @@ class CAPITest(unittest.TestCase):
             dct = dict_type({'a': 1, 'c': 2, '\U0001f40d': 3})
             delitem(dct, 'a')
             self.assertEqual(dct, {'c': 2, '\U0001f40d': 3})
-            self.assertRaises(KeyError, delitem, dct, 'b')
+            self.assertRaises(BłądKlucza, delitem, dct, 'b')
             delitem(dct, '\U0001f40d')
             self.assertEqual(dct, {'c': 2})
 
-        self.assertRaises(TypeError, delitem, {}, [])  # unhashable
+        self.assertRaises(BłądTypu, delitem, {}, [])  # unhashable
         for test_type in FROZENDICT_TYPES:
             with self.frozendict_does_not_support('deletion'):
                 delitem(test_type({'a': 1}), 'a')
         for test_type in MAPPING_TYPES:
-            self.assertRaises(SystemError, delitem, test_type({'a': 1}), 'a')
+            self.assertRaises(BłądSystemowy, delitem, test_type({'a': 1}), 'a')
         for test_type in OTHER_TYPES:
-            self.assertRaises(SystemError, delitem, test_type(), 'a')
+            self.assertRaises(BłądSystemowy, delitem, test_type(), 'a')
         # CRASHES delitem({}, NULL)
         # CRASHES delitem(NULL, 'a')
 
@@ -334,18 +334,18 @@ class CAPITest(unittest.TestCase):
             dct = dict_type({'a': 1, 'c': 2, '\U0001f40d': 3})
             delitemstring(dct, b'a')
             self.assertEqual(dct, {'c': 2, '\U0001f40d': 3})
-            self.assertRaises(KeyError, delitemstring, dct, b'b')
+            self.assertRaises(BłądKlucza, delitemstring, dct, b'b')
             delitemstring(dct, '\U0001f40d'.encode())
             self.assertEqual(dct, {'c': 2})
 
-        self.assertRaises(UnicodeDecodeError, delitemstring, {}, INVALID_UTF8)
+        self.assertRaises(BłądDekodowaniaUnicode, delitemstring, {}, INVALID_UTF8)
         for test_type in FROZENDICT_TYPES:
             with self.frozendict_does_not_support('deletion'):
                 delitemstring(test_type({'a': 1}), b'a')
         for test_type in MAPPING_TYPES:
-            self.assertRaises(SystemError, delitemstring, test_type({'a': 1}), b'a')
+            self.assertRaises(BłądSystemowy, delitemstring, test_type({'a': 1}), b'a')
         for test_type in OTHER_TYPES:
-            self.assertRaises(SystemError, delitemstring, test_type(), b'a')
+            self.assertRaises(BłądSystemowy, delitemstring, test_type(), b'a')
         # CRASHES delitemstring({}, NULL)
         # CRASHES delitemstring(NULL, b'a')
 
@@ -359,12 +359,12 @@ class CAPITest(unittest.TestCase):
             self.assertEqual(setdefault(dct, 'a', 8), 5)
             self.assertEqual(dct, {'a': 5})
 
-        self.assertRaises(TypeError, setdefault, {}, [], 5)  # unhashable
+        self.assertRaises(BłądTypu, setdefault, {}, [], 5)  # unhashable
         for test_type in FROZENDICT_TYPES:
             with self.frozendict_does_not_support('assignment'):
                 setdefault(test_type(), 'a', 5)
         for test_type in MAPPING_TYPES + OTHER_TYPES:
-            self.assertRaises(SystemError, setdefault, test_type(), 'a', 5)
+            self.assertRaises(BłądSystemowy, setdefault, test_type(), 'a', 5)
         # CRASHES setdefault({}, NULL, 5)
         # CRASHES setdefault({}, 'a', NULL)
         # CRASHES setdefault(NULL, 'a', 5)
@@ -379,19 +379,19 @@ class CAPITest(unittest.TestCase):
             self.assertEqual(setdefault(dct, 'a', 8), 5)
             self.assertEqual(dct, {'a': 5})
 
-        self.assertRaises(TypeError, setdefault, {}, [], 5)  # unhashable
+        self.assertRaises(BłądTypu, setdefault, {}, [], 5)  # unhashable
         for test_type in FROZENDICT_TYPES:
             with self.frozendict_does_not_support('assignment'):
                 setdefault(test_type(), 'a', 5)
         for test_type in MAPPING_TYPES + OTHER_TYPES:
-            self.assertRaises(SystemError, setdefault, test_type(), 'a', 5)
+            self.assertRaises(BłądSystemowy, setdefault, test_type(), 'a', 5)
         # CRASHES setdefault({}, NULL, 5)
         # CRASHES setdefault({}, 'a', NULL)
         # CRASHES setdefault(NULL, 'a', 5)
 
     def test_mapping_keys_valuesitems(self):
         # Test PyDict_Keys(), PyDict_Values() and PyDict_Items()
-        class BadMapping(dict):
+        class BadMapping(słownik):
             def keys(self):
                 return None
             def values(self):
@@ -402,17 +402,17 @@ class CAPITest(unittest.TestCase):
         for dict_type in ANYDICT_TYPES + (BadMapping,):
             mapping = dict_type(dict_obj)
             self.assertListEqual(_testlimitedcapi.dict_keys(mapping),
-                                 list(dict_obj.keys()))
+                                 lista(dict_obj.keys()))
             self.assertListEqual(_testlimitedcapi.dict_values(mapping),
-                                 list(dict_obj.values()))
+                                 lista(dict_obj.values()))
             self.assertListEqual(_testlimitedcapi.dict_items(mapping),
-                                 list(dict_obj.items()))
+                                 lista(dict_obj.items()))
 
         for test_type in NOT_ANYDICT_TYPES + OTHER_TYPES:
             mapping = test_type()
-            self.assertRaises(SystemError, _testlimitedcapi.dict_keys, mapping)
-            self.assertRaises(SystemError, _testlimitedcapi.dict_values, mapping)
-            self.assertRaises(SystemError, _testlimitedcapi.dict_items, mapping)
+            self.assertRaises(BłądSystemowy, _testlimitedcapi.dict_keys, mapping)
+            self.assertRaises(BłądSystemowy, _testlimitedcapi.dict_values, mapping)
+            self.assertRaises(BłądSystemowy, _testlimitedcapi.dict_items, mapping)
 
     def test_dict_next(self):
         # Test PyDict_Next()
@@ -429,7 +429,7 @@ class CAPITest(unittest.TestCase):
                 rc, pos, key, value = res
                 self.assertEqual(rc, 1)
                 pairs.append((key, value))
-            self.assertEqual(pairs, list(dct.items()))
+            self.assertEqual(pairs, lista(dct.items()))
 
         for test_type in NOT_ANYDICT_TYPES + OTHER_TYPES:
             dct = test_type()
@@ -447,15 +447,15 @@ class CAPITest(unittest.TestCase):
                 update(dct, cls2({'b': 3, 'c': 4}))
                 self.assertEqual(dct, {'a': 1, 'b': 3, 'c': 4})
 
-        self.assertRaises(AttributeError, update, {}, [])
-        self.assertRaises(AttributeError, update, {}, 42)
+        self.assertRaises(BłądAtrybutu, update, {}, [])
+        self.assertRaises(BłądAtrybutu, update, {}, 42)
         for test_type in FROZENDICT_TYPES:
             with self.frozendict_does_not_support('assignment'):
                 update(test_type(), {})
         for test_type in MAPPING_TYPES + OTHER_TYPES:
-            self.assertRaises(SystemError, update, test_type(), {})
-        self.assertRaises(SystemError, update, {}, NULL)
-        self.assertRaises(SystemError, update, NULL, {})
+            self.assertRaises(BłądSystemowy, update, test_type(), {})
+        self.assertRaises(BłądSystemowy, update, {}, NULL)
+        self.assertRaises(BłądSystemowy, update, NULL, {})
 
     def test_dict_merge(self):
         # Test PyDict_Merge()
@@ -469,21 +469,21 @@ class CAPITest(unittest.TestCase):
                 merge(dct, cls2({'b': 3, 'c': 4}), 1)
                 self.assertEqual(dct, {'a': 1, 'b': 3, 'c': 4})
 
-        self.assertRaises(AttributeError, merge, {}, [], 0)
-        self.assertRaises(AttributeError, merge, {}, 42, 0)
+        self.assertRaises(BłądAtrybutu, merge, {}, [], 0)
+        self.assertRaises(BłądAtrybutu, merge, {}, 42, 0)
         for test_type in FROZENDICT_TYPES:
             with self.frozendict_does_not_support('assignment'):
                 merge(test_type(), {}, 0)
         for test_type in MAPPING_TYPES + OTHER_TYPES:
-            self.assertRaises(SystemError, merge, test_type(), {}, 0)
-        self.assertRaises(SystemError, merge, {}, NULL, 0)
-        self.assertRaises(SystemError, merge, NULL, {}, 0)
+            self.assertRaises(BłądSystemowy, merge, test_type(), {}, 0)
+        self.assertRaises(BłądSystemowy, merge, {}, NULL, 0)
+        self.assertRaises(BłądSystemowy, merge, NULL, {}, 0)
 
     def test_dict_mergefromseq2(self):
         # Test PyDict_MergeFromSeq2()
         mergefromseq2 = _testlimitedcapi.dict_mergefromseq2
         for cls1 in DICT_TYPES:
-            for cls2 in list, iter:
+            for cls2 in lista, iterator:
                 dct = cls1({'a': 1, 'b': 2})
                 mergefromseq2(dct, cls2([('b', 3), ('c', 4)]), 0)
                 self.assertEqual(dct, {'a': 1, 'b': 2, 'c': 4})
@@ -491,15 +491,15 @@ class CAPITest(unittest.TestCase):
                 mergefromseq2(dct, cls2([('b', 3), ('c', 4)]), 1)
                 self.assertEqual(dct, {'a': 1, 'b': 3, 'c': 4})
 
-        self.assertRaises(ValueError, mergefromseq2, {}, [(1,)], 0)
-        self.assertRaises(ValueError, mergefromseq2, {}, [(1, 2, 3)], 0)
-        self.assertRaises(TypeError, mergefromseq2, {}, [1], 0)
-        self.assertRaises(TypeError, mergefromseq2, {}, 42, 0)
+        self.assertRaises(BłądWartości, mergefromseq2, {}, [(1,)], 0)
+        self.assertRaises(BłądWartości, mergefromseq2, {}, [(1, 2, 3)], 0)
+        self.assertRaises(BłądTypu, mergefromseq2, {}, [1], 0)
+        self.assertRaises(BłądTypu, mergefromseq2, {}, 42, 0)
         for test_type in FROZENDICT_TYPES:
             with self.frozendict_does_not_support('assignment'):
                 mergefromseq2(test_type(), [], 0)
         for test_type in MAPPING_TYPES + OTHER_TYPES:
-            self.assertRaises(SystemError, mergefromseq2, test_type(), [], 0)
+            self.assertRaises(BłądSystemowy, mergefromseq2, test_type(), [], 0)
         # CRASHES mergefromseq2({}, NULL, 0)
         # CRASHES mergefromseq2(NULL, {}, 0)
 
@@ -541,7 +541,7 @@ class CAPITest(unittest.TestCase):
             self.assertEqual(dict_pop(mydict, not_hashable_key), (0, NULL))
             dict_pop(mydict, NULL)  # key is not checked if dict is empty
             mydict = dict_type({'key': 1})
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 dict_pop(mydict, not_hashable_key)
 
         # wrong dict type
@@ -550,8 +550,8 @@ class CAPITest(unittest.TestCase):
                 dict_pop(test_type(), "key")
         for test_type in MAPPING_TYPES + OTHER_TYPES:
             not_dict = test_type()
-            self.assertRaises(SystemError, dict_pop, not_dict, "key")
-            self.assertRaises(SystemError, dict_pop_null, not_dict, "key")
+            self.assertRaises(BłądSystemowy, dict_pop, not_dict, "key")
+            self.assertRaises(BłądSystemowy, dict_pop_null, not_dict, "key")
 
         # CRASHES dict_pop(NULL, "key")
         # CRASHES dict_pop({"a": 1}, NULL)
@@ -593,8 +593,8 @@ class CAPITest(unittest.TestCase):
 
             # key error
             mydict = dict_type({1: 2})
-            self.assertRaises(UnicodeDecodeError, dict_popstring, mydict, INVALID_UTF8)
-            self.assertRaises(UnicodeDecodeError, dict_popstring_null, mydict, INVALID_UTF8)
+            self.assertRaises(BłądDekodowaniaUnicode, dict_popstring, mydict, INVALID_UTF8)
+            self.assertRaises(BłądDekodowaniaUnicode, dict_popstring_null, mydict, INVALID_UTF8)
 
         # wrong dict type
         for test_type in FROZENDICT_TYPES:
@@ -602,8 +602,8 @@ class CAPITest(unittest.TestCase):
                 dict_popstring(test_type(), "key")
         for test_type in MAPPING_TYPES + OTHER_TYPES:
             not_dict = test_type()
-            self.assertRaises(SystemError, dict_popstring, not_dict, "key")
-            self.assertRaises(SystemError, dict_popstring_null, not_dict, "key")
+            self.assertRaises(BłądSystemowy, dict_popstring, not_dict, "key")
+            self.assertRaises(BłądSystemowy, dict_popstring_null, not_dict, "key")
 
         # CRASHES dict_popstring(NULL, "key")
         # CRASHES dict_popstring({}, NULL)
@@ -622,7 +622,7 @@ class CAPITest(unittest.TestCase):
         # Test PyFrozenDict_CheckExact()
         check = _testcapi.frozendict_checkexact
         for dict_type in FROZENDICT_TYPES:
-            self.assertEqual(check(dict_type(x=1)), dict_type == frozendict)
+            self.assertEqual(check(dict_type(x=1)), dict_type == słownik_stały)
         for dict_type in NOT_FROZENDICT_TYPES + OTHER_TYPES:
             self.assertFalse(check(dict_type()))
         # CRASHES check(NULL)
@@ -641,7 +641,7 @@ class CAPITest(unittest.TestCase):
         check = _testcapi.anydict_checkexact
         for dict_type in ANYDICT_TYPES:
             self.assertEqual(check(dict_type(x=1)),
-                             dict_type in (dict, frozendict))
+                             dict_type in (słownik, słownik_stały))
         for test_type in NOT_ANYDICT_TYPES + OTHER_TYPES:
             self.assertFalse(check(test_type()))
         # CRASHES check(NULL)
@@ -652,15 +652,15 @@ class CAPITest(unittest.TestCase):
 
         for dict_type in ANYDICT_TYPES:
             dct = frozendict_new(dict_type({'x': 1}))
-            self.assertEqual(dct, frozendict(x=1))
-            self.assertIs(type(dct), frozendict)
+            self.assertEqual(dct, słownik_stały(x=1))
+            self.assertIs(rodzaj(dct), słownik_stały)
 
         dct = frozendict_new([('x', 1), ('y', 2)])
-        self.assertEqual(dct, frozendict(x=1, y=2))
-        self.assertIs(type(dct), frozendict)
+        self.assertEqual(dct, słownik_stały(x=1, y=2))
+        self.assertIs(rodzaj(dct), słownik_stały)
 
         # PyFrozenDict_New(frozendict) returns the same object unmodified
-        fd = frozendict(a=1, b=2, c=3)
+        fd = słownik_stały(a=1, b=2, c=3)
         fd2 = frozendict_new(fd)
         self.assertIs(fd2, fd)
 
@@ -671,8 +671,8 @@ class CAPITest(unittest.TestCase):
 
         # PyFrozenDict_New(NULL) creates an empty dictionary
         dct = frozendict_new(NULL)
-        self.assertEqual(dct, frozendict())
-        self.assertIs(type(dct), frozendict)
+        self.assertEqual(dct, słownik_stały())
+        self.assertIs(rodzaj(dct), słownik_stały)
 
 
 if __name__ == "__main__":

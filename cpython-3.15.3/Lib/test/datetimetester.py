@@ -36,30 +36,30 @@ import time as _time
 
 try:
     import _testcapi
-except ImportError:
+except BłądImportu:
     _testcapi = None
 try:
     import _interpreters
-except ModuleNotFoundError:
+except NieZnalezionoModułu:
     _interpreters = None
 
 # Needed by test_datetime
 import _strptime
 try:
     import _pydatetime
-except ImportError:
+except BłądImportu:
     _pydatetime = None
 try:
     import _datetime
-except ImportError:
+except BłądImportu:
     _datetime = None
 #
 
 pickle_loads = {pickle.loads, pickle._loads}
 
 pickle_choices = [(pickle, pickle, proto)
-                  for proto in range(pickle.HIGHEST_PROTOCOL + 1)]
-assert len(pickle_choices) == pickle.HIGHEST_PROTOCOL + 1
+                  for proto in zakres(pickle.HIGHEST_PROTOCOL + 1)]
+assert długość(pickle_choices) == pickle.HIGHEST_PROTOCOL + 1
 
 EPOCH_NAIVE = datetime(1970, 1, 1, 0, 0)  # For calculating transitions
 
@@ -68,8 +68,8 @@ EPOCH_NAIVE = datetime(1970, 1, 1, 0, 0)  # For calculating transitions
 OTHERSTUFF = (10, 34.5, "abc", {}, [], ())
 
 # XXX Copied from test_float.
-INF = float("inf")
-NAN = float("nan")
+INF = liczba_zmiennoprzecinkowa("inf")
+NAN = liczba_zmiennoprzecinkowa("nan")
 
 
 #############################################################################
@@ -87,7 +87,7 @@ class TestModule(unittest.TestCase):
 
     def test_all(self):
         """Test that __all__ only points to valid attributes."""
-        all_attrs = dir(datetime_module)
+        all_attrs = spis_atrybutów(datetime_module)
         for attr in datetime_module.__all__:
             self.assertIn(attr, all_attrs)
 
@@ -96,12 +96,12 @@ class TestModule(unittest.TestCase):
             self.skipTest('Only run for Fast C implementation')
 
         datetime = datetime_module
-        names = set(name for name in dir(datetime)
+        names = zbiór(name for name in spis_atrybutów(datetime)
                     if not name.startswith('__') and not name.endswith('__'))
-        allowed = set(['MAXYEAR', 'MINYEAR', 'date', 'datetime',
+        allowed = zbiór(['MAXYEAR', 'MINYEAR', 'date', 'datetime',
                        'datetime_CAPI', 'time', 'timedelta', 'timezone',
                        'tzinfo', 'UTC', 'sys'])
-        self.assertEqual(names - allowed, set([]))
+        self.assertEqual(names - allowed, zbiór([]))
 
     def test_divide_and_round(self):
         if '_Fast' in self.__class__.__name__:
@@ -137,9 +137,9 @@ class TestModule(unittest.TestCase):
 class FixedOffset(tzinfo):
 
     def __init__(self, offset, name, dstoffset=42):
-        if isinstance(offset, int):
+        if jest_instancją(offset, liczba_całkowita):
             offset = timedelta(minutes=offset)
-        if isinstance(dstoffset, int):
+        if jest_instancją(dstoffset, liczba_całkowita):
             dstoffset = timedelta(minutes=dstoffset)
         self.__offset = offset
         self.__name = name
@@ -170,7 +170,7 @@ class TestTZInfo(unittest.TestCase):
     def test_refcnt_crash_bug_22044(self):
         tz1 = _TZInfo()
         dt1 = datetime(2014, 7, 21, 11, 32, 3, 0, tz1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             dt1.utcoffset()
 
     def test_non_abstractness(self):
@@ -179,9 +179,9 @@ class TestTZInfo(unittest.TestCase):
         # NotImplementedError.
         useless = tzinfo()
         dt = datetime.max
-        self.assertRaises(NotImplementedError, useless.tzname, dt)
-        self.assertRaises(NotImplementedError, useless.utcoffset, dt)
-        self.assertRaises(NotImplementedError, useless.dst, dt)
+        self.assertRaises(BłądNiezaimplementowania, useless.tzname, dt)
+        self.assertRaises(BłądNiezaimplementowania, useless.utcoffset, dt)
+        self.assertRaises(BłądNiezaimplementowania, useless.dst, dt)
 
     def test_subclass_must_override(self):
         class NotEnough(tzinfo):
@@ -193,9 +193,9 @@ class TestTZInfo(unittest.TestCase):
         self.assertIsInstance(ne, tzinfo)
 
         dt = datetime.now()
-        self.assertRaises(NotImplementedError, ne.tzname, dt)
-        self.assertRaises(NotImplementedError, ne.utcoffset, dt)
-        self.assertRaises(NotImplementedError, ne.dst, dt)
+        self.assertRaises(BłądNiezaimplementowania, ne.tzname, dt)
+        self.assertRaises(BłądNiezaimplementowania, ne.utcoffset, dt)
+        self.assertRaises(BłądNiezaimplementowania, ne.dst, dt)
 
     def test_normal(self):
         fo = FixedOffset(3, "Three")
@@ -210,11 +210,11 @@ class TestTZInfo(unittest.TestCase):
         # carry no data), but they need to be picklable anyway else
         # concrete subclasses can't be pickled.
         orig = tzinfo.__new__(tzinfo)
-        self.assertIs(type(orig), tzinfo)
+        self.assertIs(rodzaj(orig), tzinfo)
         for pickler, unpickler, proto in pickle_choices:
             green = pickler.dumps(orig, proto)
             derived = unpickler.loads(green)
-            self.assertIs(type(derived), tzinfo)
+            self.assertIs(rodzaj(derived), tzinfo)
 
     def test_pickling_subclass(self):
         # Make sure we can pickle/unpickle an instance of a subclass.
@@ -227,14 +227,14 @@ class TestTZInfo(unittest.TestCase):
             orig = otype(*args)
             oname = orig.tzname(None)
             self.assertIsInstance(orig, tzinfo)
-            self.assertIs(type(orig), otype)
+            self.assertIs(rodzaj(orig), otype)
             self.assertEqual(orig.utcoffset(None), offset)
             self.assertEqual(orig.tzname(None), oname)
             for pickler, unpickler, proto in pickle_choices:
                 green = pickler.dumps(orig, proto)
                 derived = unpickler.loads(green)
                 self.assertIsInstance(derived, tzinfo)
-                self.assertIs(type(derived), otype)
+                self.assertIs(rodzaj(derived), otype)
                 self.assertEqual(derived.utcoffset(None), offset)
                 self.assertEqual(derived.tzname(None), oname)
                 self.assertNotHasAttr(derived, 'spam')
@@ -272,15 +272,15 @@ class TestTimeZone(unittest.TestCase):
     def test_str(self):
         for tz in [self.ACDT, self.EST, timezone.utc,
                    timezone.min, timezone.max]:
-            self.assertEqual(str(tz), tz.tzname(None))
+            self.assertEqual(tekst(tz), tz.tzname(None))
 
     def test_repr(self):
         datetime = datetime_module
         for tz in [self.ACDT, self.EST, timezone.utc,
                    timezone.min, timezone.max]:
             # test round-trip
-            tzrep = repr(tz)
-            self.assertEqual(tz, eval(tzrep))
+            tzrep = reprezentacja(tz)
+            self.assertEqual(tz, oblicz(tzrep))
 
     def test_class_members(self):
         limit = timedelta(hours=23, minutes=59)
@@ -297,21 +297,21 @@ class TestTimeZone(unittest.TestCase):
             self.assertNotEqual(tz.utcoffset(None) % timedelta(minutes=1), 0)
         # invalid offsets
         for invalid in [timedelta(1, 1), timedelta(1)]:
-            self.assertRaises(ValueError, timezone, invalid)
-            self.assertRaises(ValueError, timezone, -invalid)
+            self.assertRaises(BłądWartości, timezone, invalid)
+            self.assertRaises(BłądWartości, timezone, -invalid)
 
-        with self.assertRaises(TypeError): timezone(None)
-        with self.assertRaises(TypeError): timezone(42)
-        with self.assertRaises(TypeError): timezone(ZERO, None)
-        with self.assertRaises(TypeError): timezone(ZERO, 42)
-        with self.assertRaises(TypeError): timezone(ZERO, 'ABC', 'extra')
+        with self.assertRaises(BłądTypu): timezone(None)
+        with self.assertRaises(BłądTypu): timezone(42)
+        with self.assertRaises(BłądTypu): timezone(ZERO, None)
+        with self.assertRaises(BłądTypu): timezone(ZERO, 42)
+        with self.assertRaises(BłądTypu): timezone(ZERO, 'ABC', 'extra')
 
     def test_inheritance(self):
         self.assertIsInstance(timezone.utc, tzinfo)
         self.assertIsInstance(self.EST, tzinfo)
 
     def test_cannot_subclass(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class MyTimezone(timezone): pass
 
     def test_utcoffset(self):
@@ -321,15 +321,15 @@ class TestTimeZone(unittest.TestCase):
             self.assertEqual(offset, timezone(offset).utcoffset(dummy))
             self.assertEqual(-offset, timezone(-offset).utcoffset(dummy))
 
-        with self.assertRaises(TypeError): self.EST.utcoffset('')
-        with self.assertRaises(TypeError): self.EST.utcoffset(5)
+        with self.assertRaises(BłądTypu): self.EST.utcoffset('')
+        with self.assertRaises(BłądTypu): self.EST.utcoffset(5)
 
 
     def test_dst(self):
         self.assertIsNone(timezone.utc.dst(self.DT))
 
-        with self.assertRaises(TypeError): self.EST.dst('')
-        with self.assertRaises(TypeError): self.EST.dst(5)
+        with self.assertRaises(BłądTypu): self.EST.dst('')
+        with self.assertRaises(BłądTypu): self.EST.dst(5)
 
     def test_tzname(self):
         self.assertEqual('UTC', timezone.utc.tzname(None))
@@ -351,13 +351,13 @@ class TestTimeZone(unittest.TestCase):
         self.assertEqual('UTC-01:06:40.000001',
                          timezone(-timedelta(0, 4000, 1)).tzname(None))
 
-        with self.assertRaises(TypeError): self.EST.tzname('')
-        with self.assertRaises(TypeError): self.EST.tzname(5)
+        with self.assertRaises(BłądTypu): self.EST.tzname('')
+        with self.assertRaises(BłądTypu): self.EST.tzname(5)
 
     def test_fromutc(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             timezone.utc.fromutc(self.DT)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             timezone.utc.fromutc('not datetime')
         for tz in [self.EST, self.ACDT, Eastern]:
             utctime = self.DT.replace(tzinfo=tz)
@@ -370,7 +370,7 @@ class TestTimeZone(unittest.TestCase):
         self.assertNotEqual(timezone(ZERO), timezone(HOUR))
         self.assertEqual(timezone(HOUR), timezone(HOUR))
         self.assertEqual(timezone(-5 * HOUR), timezone(-5 * HOUR, 'EST'))
-        with self.assertRaises(TypeError): timezone(ZERO) < timezone(ZERO)
+        with self.assertRaises(BłądTypu): timezone(ZERO) < timezone(ZERO)
         self.assertIn(timezone(ZERO), {timezone(ZERO)})
         self.assertTrue(timezone(ZERO) != None)
         self.assertFalse(timezone(ZERO) == None)
@@ -446,7 +446,7 @@ class TestTimeZone(unittest.TestCase):
 
         for delta in bad_time_deltas:
             with self.subTest(test_type='bad', delta=delta):
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     timezone(delta)
 
     def test_comparison_with_tzinfo(self):
@@ -497,15 +497,15 @@ class HarmlessMixedComparison:
     def test_harmful_mixed_comparison(self):
         me = self.theclass(1, 1, 1)
 
-        self.assertRaises(TypeError, lambda: me < ())
-        self.assertRaises(TypeError, lambda: me <= ())
-        self.assertRaises(TypeError, lambda: me > ())
-        self.assertRaises(TypeError, lambda: me >= ())
+        self.assertRaises(BłądTypu, lambda: me < ())
+        self.assertRaises(BłądTypu, lambda: me <= ())
+        self.assertRaises(BłądTypu, lambda: me > ())
+        self.assertRaises(BłądTypu, lambda: me >= ())
 
-        self.assertRaises(TypeError, lambda: () < me)
-        self.assertRaises(TypeError, lambda: () <= me)
-        self.assertRaises(TypeError, lambda: () > me)
-        self.assertRaises(TypeError, lambda: () >= me)
+        self.assertRaises(BłądTypu, lambda: () < me)
+        self.assertRaises(BłądTypu, lambda: () <= me)
+        self.assertRaises(BłądTypu, lambda: () > me)
+        self.assertRaises(BłądTypu, lambda: () >= me)
 
 #############################################################################
 # timedelta tests
@@ -551,13 +551,13 @@ class TestTimeDelta(HarmlessMixedComparison, unittest.TestCase):
         eq(td(seconds=0.5, microseconds=2.0**60), td(13343998, 77407, 346976))
 
         # Check type of args to constructor
-        ra(TypeError, lambda: td(weeks='1'))
-        ra(TypeError, lambda: td(days='1'))
-        ra(TypeError, lambda: td(hours='1'))
-        ra(TypeError, lambda: td(minutes='1'))
-        ra(TypeError, lambda: td(seconds='1'))
-        ra(TypeError, lambda: td(milliseconds='1'))
-        ra(TypeError, lambda: td(microseconds='1'))
+        ra(BłądTypu, lambda: td(weeks='1'))
+        ra(BłądTypu, lambda: td(days='1'))
+        ra(BłądTypu, lambda: td(hours='1'))
+        ra(BłądTypu, lambda: td(minutes='1'))
+        ra(BłądTypu, lambda: td(seconds='1'))
+        ra(BłądTypu, lambda: td(milliseconds='1'))
+        ra(BłądTypu, lambda: td(microseconds='1'))
 
     def test_computations(self):
         eq = self.assertEqual
@@ -573,8 +573,8 @@ class TestTimeDelta(HarmlessMixedComparison, unittest.TestCase):
         eq(+a, td(7))
         eq(-b, td(-1, 24*3600 - 60))
         eq(-c, td(-1, 24*3600 - 1, 999000))
-        eq(abs(a), a)
-        eq(abs(-a), a)
+        eq(bezwzględna(a), a)
+        eq(bezwzględna(-a), a)
         eq(td(6, 24*3600), a)
         eq(td(0, 0, 60*1000000), b)
         eq(a*10, td(70))
@@ -628,10 +628,10 @@ class TestTimeDelta(HarmlessMixedComparison, unittest.TestCase):
         eq((5*us) / -2, -2*us)
         eq((3*us) / -2.0, -2*us)
         eq((5*us) / -2.0, -2*us)
-        for i in range(-10, 10):
-            eq((i*us/3)//us, round(i/3))
-        for i in range(-10, 10):
-            eq((i*us/-3)//us, round(i/-3))
+        for i in zakres(-10, 10):
+            eq((i*us/3)//us, zaokrąglij(i/3))
+        for i in zakres(-10, 10):
+            eq((i*us/-3)//us, zaokrąglij(i/-3))
 
         # Issue #23521
         eq(td(seconds=1) / (1 / 0.6112295), td(microseconds=611229))
@@ -647,25 +647,25 @@ class TestTimeDelta(HarmlessMixedComparison, unittest.TestCase):
 
         # Add/sub ints or floats should be illegal
         for i in 1, 1.0:
-            self.assertRaises(TypeError, lambda: a+i)
-            self.assertRaises(TypeError, lambda: a-i)
-            self.assertRaises(TypeError, lambda: i+a)
-            self.assertRaises(TypeError, lambda: i-a)
+            self.assertRaises(BłądTypu, lambda: a+i)
+            self.assertRaises(BłądTypu, lambda: a-i)
+            self.assertRaises(BłądTypu, lambda: i+a)
+            self.assertRaises(BłądTypu, lambda: i-a)
 
         # Division of int by timedelta doesn't make sense.
         # Division by zero doesn't make sense.
         zero = 0
-        self.assertRaises(TypeError, lambda: zero // a)
-        self.assertRaises(ZeroDivisionError, lambda: a // zero)
-        self.assertRaises(ZeroDivisionError, lambda: a / zero)
-        self.assertRaises(ZeroDivisionError, lambda: a / 0.0)
-        self.assertRaises(TypeError, lambda: a / '')
+        self.assertRaises(BłądTypu, lambda: zero // a)
+        self.assertRaises(BłądDzieleniaPrzezZero, lambda: a // zero)
+        self.assertRaises(BłądDzieleniaPrzezZero, lambda: a / zero)
+        self.assertRaises(BłądDzieleniaPrzezZero, lambda: a / 0.0)
+        self.assertRaises(BłądTypu, lambda: a / '')
 
     @support.requires_IEEE_754
     def test_disallowed_special(self):
         a = timedelta(42)
-        self.assertRaises(ValueError, a.__mul__, NAN)
-        self.assertRaises(ValueError, a.__truediv__, NAN)
+        self.assertRaises(BłądWartości, a.__mul__, NAN)
+        self.assertRaises(BłądWartości, a.__truediv__, NAN)
 
     def test_basic_attributes(self):
         days, seconds, us = 1, 7, 31
@@ -704,16 +704,16 @@ class TestTimeDelta(HarmlessMixedComparison, unittest.TestCase):
                        seconds=12,
                        microseconds=(3*60 - 12) * 1000000)
         t2 = timedelta()
-        self.assertEqual(hash(t1), hash(t2))
+        self.assertEqual(skrót(t1), skrót(t2))
 
         t1 += timedelta(weeks=7)
         t2 += timedelta(days=7*7)
         self.assertEqual(t1, t2)
-        self.assertEqual(hash(t1), hash(t2))
+        self.assertEqual(skrót(t1), skrót(t2))
 
         d = {t1: 1}
         d[t2] = 2
-        self.assertEqual(len(d), 1)
+        self.assertEqual(długość(d), 1)
         self.assertEqual(d[t1], 2)
 
     def test_pickling(self):
@@ -755,33 +755,33 @@ class TestTimeDelta(HarmlessMixedComparison, unittest.TestCase):
             self.assertEqual(badarg == t1, False)
             self.assertEqual(badarg != t1, True)
 
-            self.assertRaises(TypeError, lambda: t1 <= badarg)
-            self.assertRaises(TypeError, lambda: t1 < badarg)
-            self.assertRaises(TypeError, lambda: t1 > badarg)
-            self.assertRaises(TypeError, lambda: t1 >= badarg)
-            self.assertRaises(TypeError, lambda: badarg <= t1)
-            self.assertRaises(TypeError, lambda: badarg < t1)
-            self.assertRaises(TypeError, lambda: badarg > t1)
-            self.assertRaises(TypeError, lambda: badarg >= t1)
+            self.assertRaises(BłądTypu, lambda: t1 <= badarg)
+            self.assertRaises(BłądTypu, lambda: t1 < badarg)
+            self.assertRaises(BłądTypu, lambda: t1 > badarg)
+            self.assertRaises(BłądTypu, lambda: t1 >= badarg)
+            self.assertRaises(BłądTypu, lambda: badarg <= t1)
+            self.assertRaises(BłądTypu, lambda: badarg < t1)
+            self.assertRaises(BłądTypu, lambda: badarg > t1)
+            self.assertRaises(BłądTypu, lambda: badarg >= t1)
 
     def test_str(self):
         td = timedelta
         eq = self.assertEqual
 
-        eq(str(td(1)), "1 day, 0:00:00")
-        eq(str(td(-1)), "-1 day, 0:00:00")
-        eq(str(td(2)), "2 days, 0:00:00")
-        eq(str(td(-2)), "-2 days, 0:00:00")
+        eq(tekst(td(1)), "1 day, 0:00:00")
+        eq(tekst(td(-1)), "-1 day, 0:00:00")
+        eq(tekst(td(2)), "2 days, 0:00:00")
+        eq(tekst(td(-2)), "-2 days, 0:00:00")
 
-        eq(str(td(hours=12, minutes=58, seconds=59)), "12:58:59")
-        eq(str(td(hours=2, minutes=3, seconds=4)), "2:03:04")
-        eq(str(td(weeks=-30, hours=23, minutes=12, seconds=34)),
+        eq(tekst(td(hours=12, minutes=58, seconds=59)), "12:58:59")
+        eq(tekst(td(hours=2, minutes=3, seconds=4)), "2:03:04")
+        eq(tekst(td(weeks=-30, hours=23, minutes=12, seconds=34)),
            "-210 days, 23:12:34")
 
-        eq(str(td(milliseconds=1)), "0:00:00.001000")
-        eq(str(td(microseconds=3)), "0:00:00.000003")
+        eq(tekst(td(milliseconds=1)), "0:00:00.001000")
+        eq(tekst(td(microseconds=3)), "0:00:00.000003")
 
-        eq(str(td(days=999999999, hours=23, minutes=59, seconds=59,
+        eq(tekst(td(days=999999999, hours=23, minutes=59, seconds=59,
                    microseconds=999999)),
            "999999999 days, 23:59:59.999999")
 
@@ -790,31 +790,31 @@ class TestTimeDelta(HarmlessMixedComparison, unittest.TestCase):
 
     def test_repr(self):
         name = 'datetime.' + self.theclass.__name__
-        self.assertEqual(repr(self.theclass(1)),
+        self.assertEqual(reprezentacja(self.theclass(1)),
                          "%s(days=1)" % name)
-        self.assertEqual(repr(self.theclass(10, 2)),
+        self.assertEqual(reprezentacja(self.theclass(10, 2)),
                          "%s(days=10, seconds=2)" % name)
-        self.assertEqual(repr(self.theclass(-10, 2, 400000)),
+        self.assertEqual(reprezentacja(self.theclass(-10, 2, 400000)),
                          "%s(days=-10, seconds=2, microseconds=400000)" % name)
-        self.assertEqual(repr(self.theclass(seconds=60)),
+        self.assertEqual(reprezentacja(self.theclass(seconds=60)),
                          "%s(seconds=60)" % name)
-        self.assertEqual(repr(self.theclass()),
+        self.assertEqual(reprezentacja(self.theclass()),
                          "%s(0)" % name)
-        self.assertEqual(repr(self.theclass(microseconds=100)),
+        self.assertEqual(reprezentacja(self.theclass(microseconds=100)),
                          "%s(microseconds=100)" % name)
-        self.assertEqual(repr(self.theclass(days=1, microseconds=100)),
+        self.assertEqual(reprezentacja(self.theclass(days=1, microseconds=100)),
                          "%s(days=1, microseconds=100)" % name)
-        self.assertEqual(repr(self.theclass(seconds=1, microseconds=100)),
+        self.assertEqual(reprezentacja(self.theclass(seconds=1, microseconds=100)),
                          "%s(seconds=1, microseconds=100)" % name)
 
     def test_repr_subclass(self):
         """Subclasses should have bare names in the repr (gh-107773)."""
         td = SubclassTimeDelta(days=1)
-        self.assertEqual(repr(td), "SubclassTimeDelta(days=1)")
+        self.assertEqual(reprezentacja(td), "SubclassTimeDelta(days=1)")
         td = SubclassTimeDelta(seconds=30)
-        self.assertEqual(repr(td), "SubclassTimeDelta(seconds=30)")
+        self.assertEqual(reprezentacja(td), "SubclassTimeDelta(seconds=30)")
         td = SubclassTimeDelta(weeks=2)
-        self.assertEqual(repr(td), "SubclassTimeDelta(days=14)")
+        self.assertEqual(reprezentacja(td), "SubclassTimeDelta(days=14)")
 
     def test_roundtrip(self):
         for td in (timedelta(days=999999999, hours=23, minutes=59,
@@ -824,10 +824,10 @@ class TestTimeDelta(HarmlessMixedComparison, unittest.TestCase):
                    timedelta(days=1, seconds=2, microseconds=3)):
 
             # Verify td -> string -> td identity.
-            s = repr(td)
+            s = reprezentacja(td)
             self.assertStartsWith(s, 'datetime.')
             s = s[9:]
-            td2 = eval(s)
+            td2 = oblicz(s)
             self.assertEqual(td, td2)
 
             # Verify identity via reconstructing from pieces.
@@ -848,28 +848,28 @@ class TestTimeDelta(HarmlessMixedComparison, unittest.TestCase):
 
         td = timedelta.min + tiny
         td -= tiny  # no problem
-        self.assertRaises(OverflowError, td.__sub__, tiny)
-        self.assertRaises(OverflowError, td.__add__, -tiny)
+        self.assertRaises(BłądPrzepełnienia, td.__sub__, tiny)
+        self.assertRaises(BłądPrzepełnienia, td.__add__, -tiny)
 
         td = timedelta.max - tiny
         td += tiny  # no problem
-        self.assertRaises(OverflowError, td.__add__, tiny)
-        self.assertRaises(OverflowError, td.__sub__, -tiny)
+        self.assertRaises(BłądPrzepełnienia, td.__add__, tiny)
+        self.assertRaises(BłądPrzepełnienia, td.__sub__, -tiny)
 
-        self.assertRaises(OverflowError, lambda: -timedelta.max)
+        self.assertRaises(BłądPrzepełnienia, lambda: -timedelta.max)
 
         day = timedelta(1)
-        self.assertRaises(OverflowError, day.__mul__, 10**9)
-        self.assertRaises(OverflowError, day.__mul__, 1e9)
-        self.assertRaises(OverflowError, day.__truediv__, 1e-20)
-        self.assertRaises(OverflowError, day.__truediv__, 1e-10)
-        self.assertRaises(OverflowError, day.__truediv__, 9e-10)
+        self.assertRaises(BłądPrzepełnienia, day.__mul__, 10**9)
+        self.assertRaises(BłądPrzepełnienia, day.__mul__, 1e9)
+        self.assertRaises(BłądPrzepełnienia, day.__truediv__, 1e-20)
+        self.assertRaises(BłądPrzepełnienia, day.__truediv__, 1e-10)
+        self.assertRaises(BłądPrzepełnienia, day.__truediv__, 9e-10)
 
     @support.requires_IEEE_754
     def _test_overflow_special(self):
         day = timedelta(1)
-        self.assertRaises(OverflowError, day.__mul__, INF)
-        self.assertRaises(OverflowError, day.__mul__, -INF)
+        self.assertRaises(BłądPrzepełnienia, day.__mul__, INF)
+        self.assertRaises(BłądPrzepełnienia, day.__mul__, -INF)
 
     def test_microsecond_rounding(self):
         td = timedelta
@@ -919,7 +919,7 @@ class TestTimeDelta(HarmlessMixedComparison, unittest.TestCase):
     def test_subclass_timedelta(self):
 
         class T(timedelta):
-            @staticmethod
+            @metoda_statyczna
             def from_td(td):
                 return T(td.days, td.seconds, td.microseconds)
 
@@ -927,24 +927,24 @@ class TestTimeDelta(HarmlessMixedComparison, unittest.TestCase):
                 sum = (self.days * 24 +
                        self.seconds / 3600.0 +
                        self.microseconds / 3600e6)
-                return round(sum)
+                return zaokrąglij(sum)
 
         t1 = T(days=1)
-        self.assertIs(type(t1), T)
+        self.assertIs(rodzaj(t1), T)
         self.assertEqual(t1.as_hours(), 24)
 
         t2 = T(days=-1, seconds=-3600)
-        self.assertIs(type(t2), T)
+        self.assertIs(rodzaj(t2), T)
         self.assertEqual(t2.as_hours(), -25)
 
         t3 = t1 + t2
-        self.assertIs(type(t3), timedelta)
+        self.assertIs(rodzaj(t3), timedelta)
         t4 = T.from_td(t3)
-        self.assertIs(type(t4), T)
+        self.assertIs(rodzaj(t4), T)
         self.assertEqual(t3.days, t4.days)
         self.assertEqual(t3.seconds, t4.seconds)
         self.assertEqual(t3.microseconds, t4.microseconds)
-        self.assertEqual(str(t3), str(t4))
+        self.assertEqual(tekst(t3), tekst(t4))
         self.assertEqual(t4.as_hours(), -1)
 
     def test_subclass_date(self):
@@ -997,8 +997,8 @@ class TestTimeDelta(HarmlessMixedComparison, unittest.TestCase):
         self.assertEqual(t // minute, 2)
 
         zerotd = timedelta(0)
-        self.assertRaises(ZeroDivisionError, truediv, t, zerotd)
-        self.assertRaises(ZeroDivisionError, floordiv, t, zerotd)
+        self.assertRaises(BłądDzieleniaPrzezZero, truediv, t, zerotd)
+        self.assertRaises(BłądDzieleniaPrzezZero, floordiv, t, zerotd)
 
         # self.assertRaises(TypeError, truediv, t, 2)
         # note: floor division of a timedelta by an integer *is*
@@ -1015,51 +1015,51 @@ class TestTimeDelta(HarmlessMixedComparison, unittest.TestCase):
         self.assertEqual(r, timedelta(seconds=30))
 
         zerotd = timedelta(0)
-        self.assertRaises(ZeroDivisionError, mod, t, zerotd)
+        self.assertRaises(BłądDzieleniaPrzezZero, mod, t, zerotd)
 
-        self.assertRaises(TypeError, mod, t, 10)
+        self.assertRaises(BłądTypu, mod, t, 10)
 
     def test_divmod(self):
         t = timedelta(minutes=2, seconds=30)
         minute = timedelta(minutes=1)
-        q, r = divmod(t, minute)
+        q, r = dziel_i_reszta(t, minute)
         self.assertEqual(q, 2)
         self.assertEqual(r, timedelta(seconds=30))
 
         t = timedelta(minutes=-2, seconds=30)
-        q, r = divmod(t, minute)
+        q, r = dziel_i_reszta(t, minute)
         self.assertEqual(q, -2)
         self.assertEqual(r, timedelta(seconds=30))
 
         zerotd = timedelta(0)
-        self.assertRaises(ZeroDivisionError, divmod, t, zerotd)
+        self.assertRaises(BłądDzieleniaPrzezZero, dziel_i_reszta, t, zerotd)
 
-        self.assertRaises(TypeError, divmod, t, 10)
+        self.assertRaises(BłądTypu, dziel_i_reszta, t, 10)
 
     def test_issue31293(self):
         # The interpreter shouldn't crash in case a timedelta is divided or
         # multiplied by a float with a bad as_integer_ratio() method.
         def get_bad_float(bad_ratio):
-            class BadFloat(float):
+            class BadFloat(liczba_zmiennoprzecinkowa):
                 def as_integer_ratio(self):
                     return bad_ratio
             return BadFloat()
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             timedelta() / get_bad_float(1 << 1000)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             timedelta() * get_bad_float(1 << 1000)
 
         for bad_ratio in [(), (42, ), (1, 2, 3)]:
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 timedelta() / get_bad_float(bad_ratio)
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 timedelta() * get_bad_float(bad_ratio)
 
     def test_issue31752(self):
         # The interpreter shouldn't crash because divmod() returns negative
         # remainder.
-        class BadInt(int):
+        class BadInt(liczba_całkowita):
             def __mul__(self, other):
                 return Prod()
             def __rmul__(self, other):
@@ -1075,7 +1075,7 @@ class TestTimeDelta(HarmlessMixedComparison, unittest.TestCase):
             def __radd__(self, other):
                 return Sum()
 
-        class Sum(int):
+        class Sum(liczba_całkowita):
             def __divmod__(self, other):
                 return divmodresult
 
@@ -1084,27 +1084,27 @@ class TestTimeDelta(HarmlessMixedComparison, unittest.TestCase):
                 # The following examples should not crash.
                 try:
                     timedelta(microseconds=BadInt(1))
-                except TypeError:
+                except BłądTypu:
                     pass
                 try:
                     timedelta(hours=BadInt(1))
-                except TypeError:
+                except BłądTypu:
                     pass
                 try:
                     timedelta(weeks=BadInt(1))
-                except (TypeError, ValueError):
+                except (BłądTypu, BłądWartości):
                     pass
                 try:
                     timedelta(1) * BadInt(1)
-                except (TypeError, ValueError):
+                except (BłądTypu, BłądWartości):
                     pass
                 try:
                     BadInt(1) * timedelta(1)
-                except TypeError:
+                except BłądTypu:
                     pass
                 try:
                     timedelta(1) // BadInt(1)
-                except TypeError:
+                except BłądTypu:
                     pass
 
 
@@ -1183,12 +1183,12 @@ class TestDateOnly(unittest.TestCase):
             with self.subTest(string=string, format=format):
                 got = date.strptime(string, format)
                 self.assertEqual(expected, got)
-                self.assertIs(type(got), date)
+                self.assertIs(rodzaj(got), date)
 
     def test_strptime_single_digit(self):
         # bpo-34903: Check that single digit dates are allowed.
         strptime = date.strptime
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             # %y does require two digits.
             newdate = strptime('01/02/3', '%d/%m/%y')
 
@@ -1215,15 +1215,15 @@ class TestDateOnly(unittest.TestCase):
 
     def test_strptime_leap_year(self):
         # GH-70647: %d errors if parsing a format with a day and no year.
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             # The existing behavior that GH-70647 seeks to change.
             date.strptime('02-29', '%m-%d')
         # %e without a year is deprecated, scheduled for removal in 3.17.
         _strptime._regex_cache.clear()
-        with self.assertWarnsRegex(DeprecationWarning,
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia,
                                    r'.*day of month without a year.*'):
             date.strptime('02-01', '%m-%e')
-        with self._assertNotWarns(DeprecationWarning):
+        with self._assertNotWarns(OstrzeżeniePrzestarzenia):
             date.strptime('20-03-14', '%y-%m-%d')
             date.strptime('02-29,2024', '%m-%d,%Y')
             date.strptime('02-29,2024', '%m-%e,%Y')
@@ -1247,10 +1247,10 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
         for dt in (self.theclass(1, 2, 3),
                    self.theclass.today()):
             # Verify dt -> string -> date identity.
-            s = repr(dt)
+            s = reprezentacja(dt)
             self.assertStartsWith(s, 'datetime.')
             s = s[9:]
-            dt2 = eval(s)
+            dt2 = oblicz(s)
             self.assertEqual(dt, dt2)
 
             # Verify identity via reconstructing from pieces.
@@ -1260,11 +1260,11 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
     def test_repr_subclass(self):
         """Subclasses should have bare names in the repr (gh-107773)."""
         td = SubclassDate(1, 2, 3)
-        self.assertEqual(repr(td), "SubclassDate(1, 2, 3)")
+        self.assertEqual(reprezentacja(td), "SubclassDate(1, 2, 3)")
         td = SubclassDate(2014, 1, 1)
-        self.assertEqual(repr(td), "SubclassDate(2014, 1, 1)")
+        self.assertEqual(reprezentacja(td), "SubclassDate(2014, 1, 1)")
         td = SubclassDate(2010, 10, day=10)
-        self.assertEqual(repr(td), "SubclassDate(2010, 10, 10)")
+        self.assertEqual(reprezentacja(td), "SubclassDate(2010, 10, 10)")
 
     def test_ordinal_conversions(self):
         # Check some fixed values.
@@ -1277,7 +1277,7 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
             self.assertEqual(n, d.toordinal())
             fromord = self.theclass.fromordinal(n)
             self.assertEqual(d, fromord)
-            if hasattr(fromord, "hour"):
+            if ma_atrybut(fromord, "hour"):
             # if we're checking something fancier than a date, verify
             # the extra fields have been zeroed out
                 self.assertEqual(fromord.hour, 0)
@@ -1287,7 +1287,7 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
 
         # Check first and last days of year spottily across the whole
         # range of years supported.
-        for year in range(MINYEAR, MAXYEAR+1, 7):
+        for year in zakres(MINYEAR, MAXYEAR+1, 7):
             # Verify (year, 1, 1) -> ordinal -> y, m, d is identity.
             d = self.theclass(year, 1, 1)
             n = d.toordinal()
@@ -1304,10 +1304,10 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
         dim = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
         for year, isleap in (2000, True), (2002, False):
             n = self.theclass(year, 1, 1).toordinal()
-            for month, maxday in zip(range(1, 13), dim):
+            for month, maxday in spakuj(zakres(1, 13), dim):
                 if month == 2 and isleap:
                     maxday += 1
-                for day in range(1, maxday+1):
+                for day in zakres(1, maxday+1):
                     d = self.theclass(year, month, day)
                     self.assertEqual(d.toordinal(), n)
                     self.assertEqual(d, self.theclass.fromordinal(n))
@@ -1320,7 +1320,7 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
         b = a.fromordinal(aord)
         self.assertEqual(a, b)
 
-        self.assertRaises(ValueError, lambda: a.fromordinal(aord - 1))
+        self.assertRaises(BłądWartości, lambda: a.fromordinal(aord - 1))
 
         b = a + timedelta(days=1)
         self.assertEqual(b.toordinal(), aord + 1)
@@ -1332,7 +1332,7 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
         b = a.fromordinal(aord)
         self.assertEqual(a, b)
 
-        self.assertRaises(ValueError, lambda: a.fromordinal(aord + 1))
+        self.assertRaises(BłądWartości, lambda: a.fromordinal(aord + 1))
 
         b = a - timedelta(days=1)
         self.assertEqual(b.toordinal(), aord - 1)
@@ -1342,34 +1342,34 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
         # bad years
         self.theclass(MINYEAR, 1, 1)  # no exception
         self.theclass(MAXYEAR, 1, 1)  # no exception
-        self.assertRaises(ValueError, self.theclass, MINYEAR-1, 1, 1)
-        self.assertRaises(ValueError, self.theclass, MAXYEAR+1, 1, 1)
+        self.assertRaises(BłądWartości, self.theclass, MINYEAR-1, 1, 1)
+        self.assertRaises(BłądWartości, self.theclass, MAXYEAR+1, 1, 1)
         # bad months
         self.theclass(2000, 1, 1)    # no exception
         self.theclass(2000, 12, 1)   # no exception
-        self.assertRaises(ValueError, self.theclass, 2000, 0, 1)
-        self.assertRaises(ValueError, self.theclass, 2000, 13, 1)
+        self.assertRaises(BłądWartości, self.theclass, 2000, 0, 1)
+        self.assertRaises(BłądWartości, self.theclass, 2000, 13, 1)
         # bad days
         self.theclass(2000, 2, 29)   # no exception
         self.theclass(2004, 2, 29)   # no exception
         self.theclass(2400, 2, 29)   # no exception
-        self.assertRaises(ValueError, self.theclass, 2000, 2, 30)
-        self.assertRaises(ValueError, self.theclass, 2001, 2, 29)
-        self.assertRaises(ValueError, self.theclass, 2100, 2, 29)
-        self.assertRaises(ValueError, self.theclass, 1900, 2, 29)
-        self.assertRaises(ValueError, self.theclass, 2000, 1, 0)
-        self.assertRaises(ValueError, self.theclass, 2000, 1, 32)
+        self.assertRaises(BłądWartości, self.theclass, 2000, 2, 30)
+        self.assertRaises(BłądWartości, self.theclass, 2001, 2, 29)
+        self.assertRaises(BłądWartości, self.theclass, 2100, 2, 29)
+        self.assertRaises(BłądWartości, self.theclass, 1900, 2, 29)
+        self.assertRaises(BłądWartości, self.theclass, 2000, 1, 0)
+        self.assertRaises(BłądWartości, self.theclass, 2000, 1, 32)
 
     def test_hash_equality(self):
         d = self.theclass(2000, 12, 31)
         # same thing
         e = self.theclass(2000, 12, 31)
         self.assertEqual(d, e)
-        self.assertEqual(hash(d), hash(e))
+        self.assertEqual(skrót(d), skrót(e))
 
         dic = {d: 1}
         dic[e] = 2
-        self.assertEqual(len(dic), 1)
+        self.assertEqual(długość(dic), 1)
         self.assertEqual(dic[d], 2)
         self.assertEqual(dic[e], 2)
 
@@ -1377,11 +1377,11 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
         # same thing
         e = self.theclass(2001,  1,  1)
         self.assertEqual(d, e)
-        self.assertEqual(hash(d), hash(e))
+        self.assertEqual(skrót(d), skrót(e))
 
         dic = {d: 1}
         dic[e] = 2
-        self.assertEqual(len(dic), 1)
+        self.assertEqual(długość(dic), 1)
         self.assertEqual(dic[d], 2)
         self.assertEqual(dic[e], 2)
 
@@ -1391,7 +1391,7 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
         c = self.theclass(2001,2,1)
 
         diff = a-b
-        self.assertEqual(diff.days, 46*365 + len(range(1956, 2002, 4)))
+        self.assertEqual(diff.days, 46*365 + długość(zakres(1956, 2002, 4)))
         self.assertEqual(diff.seconds, 0)
         self.assertEqual(diff.microseconds, 0)
 
@@ -1418,22 +1418,22 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
 
         # Add/sub ints or floats should be illegal
         for i in 1, 1.0:
-            self.assertRaises(TypeError, lambda: a+i)
-            self.assertRaises(TypeError, lambda: a-i)
-            self.assertRaises(TypeError, lambda: i+a)
-            self.assertRaises(TypeError, lambda: i-a)
+            self.assertRaises(BłądTypu, lambda: a+i)
+            self.assertRaises(BłądTypu, lambda: a-i)
+            self.assertRaises(BłądTypu, lambda: i+a)
+            self.assertRaises(BłądTypu, lambda: i-a)
 
         # delta - date is senseless.
-        self.assertRaises(TypeError, lambda: day - a)
+        self.assertRaises(BłądTypu, lambda: day - a)
         # mixing date and (delta or date) via * or // is senseless
-        self.assertRaises(TypeError, lambda: day * a)
-        self.assertRaises(TypeError, lambda: a * day)
-        self.assertRaises(TypeError, lambda: day // a)
-        self.assertRaises(TypeError, lambda: a // day)
-        self.assertRaises(TypeError, lambda: a * a)
-        self.assertRaises(TypeError, lambda: a // a)
+        self.assertRaises(BłądTypu, lambda: day * a)
+        self.assertRaises(BłądTypu, lambda: a * day)
+        self.assertRaises(BłądTypu, lambda: day // a)
+        self.assertRaises(BłądTypu, lambda: a // day)
+        self.assertRaises(BłądTypu, lambda: a * a)
+        self.assertRaises(BłądTypu, lambda: a // a)
         # date + date is senseless
-        self.assertRaises(TypeError, lambda: a + a)
+        self.assertRaises(BłądTypu, lambda: a + a)
 
     def test_overflow(self):
         tiny = self.theclass.resolution
@@ -1441,13 +1441,13 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
         for delta in [tiny, timedelta(1), timedelta(2)]:
             dt = self.theclass.min + delta
             dt -= delta  # no problem
-            self.assertRaises(OverflowError, dt.__sub__, delta)
-            self.assertRaises(OverflowError, dt.__add__, -delta)
+            self.assertRaises(BłądPrzepełnienia, dt.__sub__, delta)
+            self.assertRaises(BłądPrzepełnienia, dt.__add__, -delta)
 
             dt = self.theclass.max - delta
             dt += delta  # no problem
-            self.assertRaises(OverflowError, dt.__add__, delta)
-            self.assertRaises(OverflowError, dt.__sub__, -delta)
+            self.assertRaises(BłądPrzepełnienia, dt.__add__, delta)
+            self.assertRaises(BłądPrzepełnienia, dt.__sub__, -delta)
 
     def test_fromtimestamp(self):
         import time
@@ -1466,12 +1466,12 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
         # exempt such platforms (provided they return reasonable
         # results!).
         for insane in -1e200, 1e200:
-            self.assertRaises(OverflowError, self.theclass.fromtimestamp,
+            self.assertRaises(BłądPrzepełnienia, self.theclass.fromtimestamp,
                               insane)
 
     def test_fromtimestamp_with_none_arg(self):
         # See gh-120268 for more details
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.theclass.fromtimestamp(None)
 
     def test_today(self):
@@ -1479,7 +1479,7 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
 
         # We claim that today() is like fromtimestamp(time.time()), so
         # prove it.
-        for dummy in range(3):
+        for dummy in zakres(3):
             today = self.theclass.today()
             ts = time.time()
             todayagain = self.theclass.fromtimestamp(ts)
@@ -1504,7 +1504,7 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
                                    delta=timedelta(seconds=0.5))
 
     def test_weekday(self):
-        for i in range(7):
+        for i in zakres(7):
             # March 4, 2002 is a Monday
             self.assertEqual(self.theclass(2002, 3, 4+i).weekday(), i)
             self.assertEqual(self.theclass(2002, 3, 4+i).isoweekday(), i+1)
@@ -1528,7 +1528,7 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
         for cal_date, iso_date in week_mondays:
             base_date = self.theclass(*cal_date)
             # Adds one test case for every day of the specified weeks
-            for i in range(7):
+            for i in zakres(7):
                 new_date = base_date + timedelta(i)
                 new_iso = iso_date[0:2] + (iso_date[2] + i,)
                 test_cases.append((new_date, new_iso))
@@ -1550,7 +1550,7 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
         d = self.theclass(2019, 1, 1)
         p = pickle.dumps(d.isocalendar())
         res = pickle.loads(p)
-        self.assertEqual(type(res), tuple)
+        self.assertEqual(rodzaj(res), krotka)
         self.assertEqual(res, (2019, 1, 2))
 
     def test_iso_long_years(self):
@@ -1581,9 +1581,9 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
             320  348  376
             325  353  381
         """
-        iso_long_years = sorted(map(int, ISO_LONG_YEARS_TABLE.split()))
+        iso_long_years = posortuj(przekształć(liczba_całkowita, ISO_LONG_YEARS_TABLE.split()))
         L = []
-        for i in range(400):
+        for i in zakres(400):
             d = self.theclass(2000+i, 12, 31)
             d1 = self.theclass(1600+i, 12, 31)
             self.assertEqual(d.isocalendar()[1:], d1.isocalendar()[1:])
@@ -1605,9 +1605,9 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
         self.assertEqual(t.strftime(""), "") # SF bug #761337
         self.assertEqual(t.strftime('x'*1000), 'x'*1000) # SF bug #1556784
 
-        self.assertRaises(TypeError, t.strftime) # needs an arg
-        self.assertRaises(TypeError, t.strftime, "one", "two") # too many args
-        self.assertRaises(TypeError, t.strftime, 42) # arg wrong type
+        self.assertRaises(BłądTypu, t.strftime) # needs an arg
+        self.assertRaises(BłądTypu, t.strftime, "one", "two") # too many args
+        self.assertRaises(BłądTypu, t.strftime, 42) # arg wrong type
 
         # test that unicode input is allowed (issue 2782)
         self.assertEqual(t.strftime("%m"), "03")
@@ -1626,13 +1626,13 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
         for f in ["%e", "%", "%#"]:
             try:
                 t.strftime(f)
-            except ValueError:
+            except BłądWartości:
                 pass
 
         # bpo-34482: Check that surrogates don't cause a crash.
         try:
             t.strftime('%y\ud800%m')
-        except UnicodeEncodeError:
+        except BłądKodowaniaUnicode:
             pass
 
         #check that this standard extension works
@@ -1649,7 +1649,7 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
         t = self.theclass(2005, 3, 2)
         try:
             _time.strftime('%')
-        except ValueError:
+        except BłądWartości:
             self.skipTest('time module does not support trailing %')
         self.assertEqual(t.strftime('%'), _time.strftime('%', t.timetuple()))
         self.assertEqual(
@@ -1659,9 +1659,9 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
 
     def test_format(self):
         dt = self.theclass(2007, 9, 10)
-        self.assertEqual(dt.__format__(''), str(dt))
+        self.assertEqual(dt.__format__(''), tekst(dt))
 
-        with self.assertRaisesRegex(TypeError, 'must be str, not int'):
+        with self.assertRaisesRegex(BłądTypu, 'must be str, not int'):
             dt.__format__(123)
 
         # check that a derived class's __str__() gets called
@@ -1676,7 +1676,7 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
             def strftime(self, format_spec):
                 return 'B'
         b = B(2007, 9, 10)
-        self.assertEqual(b.__format__(''), str(dt))
+        self.assertEqual(b.__format__(''), tekst(dt))
 
         for fmt in ["m:%m d:%d y:%y",
                     "m:%m d:%d y:%y H:%H M:%M S:%S",
@@ -1688,7 +1688,7 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
 
     def test_resolution_info(self):
         # XXX: Should min and max respect subclassing?
-        if issubclass(self.theclass, datetime):
+        if jest_podklasą(self.theclass, datetime):
             expected_class = datetime
         else:
             expected_class = date
@@ -1708,7 +1708,7 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
         self.assertEqual(self.theclass.max - big, self.theclass.min)
 
     def test_timetuple(self):
-        for i in range(7):
+        for i in zakres(7):
             # January 2, 1956 is a Monday (0)
             d = self.theclass(1956, 1, 2+i)
             t = d.timetuple()
@@ -1785,13 +1785,13 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
             self.assertEqual(badarg == t1, False)
             self.assertEqual(badarg != t1, True)
 
-            self.assertRaises(TypeError, lambda: t1 < badarg)
-            self.assertRaises(TypeError, lambda: t1 > badarg)
-            self.assertRaises(TypeError, lambda: t1 >= badarg)
-            self.assertRaises(TypeError, lambda: badarg <= t1)
-            self.assertRaises(TypeError, lambda: badarg < t1)
-            self.assertRaises(TypeError, lambda: badarg > t1)
-            self.assertRaises(TypeError, lambda: badarg >= t1)
+            self.assertRaises(BłądTypu, lambda: t1 < badarg)
+            self.assertRaises(BłądTypu, lambda: t1 > badarg)
+            self.assertRaises(BłądTypu, lambda: t1 >= badarg)
+            self.assertRaises(BłądTypu, lambda: badarg <= t1)
+            self.assertRaises(BłądTypu, lambda: badarg < t1)
+            self.assertRaises(BłądTypu, lambda: badarg > t1)
+            self.assertRaises(BłądTypu, lambda: badarg >= t1)
 
     def test_mixed_compare(self):
         our = self.theclass(2000, 4, 5)
@@ -1803,8 +1803,8 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
         self.assertEqual(1 != our, True)
 
         # But the ordering is undefined
-        self.assertRaises(TypeError, lambda: our < 1)
-        self.assertRaises(TypeError, lambda: 1 < our)
+        self.assertRaises(BłądTypu, lambda: our < 1)
+        self.assertRaises(BłądTypu, lambda: 1 < our)
 
         # Repeat those tests with a different class
 
@@ -1816,8 +1816,8 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
         self.assertEqual(their == our, False)
         self.assertEqual(our != their, True)
         self.assertEqual(their != our, True)
-        self.assertRaises(TypeError, lambda: our < their)
-        self.assertRaises(TypeError, lambda: their < our)
+        self.assertRaises(BłądTypu, lambda: our < their)
+        self.assertRaises(BłądTypu, lambda: their < our)
 
     def test_bool(self):
         # All dates are considered true.
@@ -1871,7 +1871,7 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
         changes = (("year", 2),
                    ("month", 3),
                    ("day", 4))
-        for i, (name, newval) in enumerate(changes):
+        for i, (name, newval) in wylicz(changes):
             newargs = args[:]
             newargs[i] = newval
             expected = cls(*newargs)
@@ -1880,8 +1880,8 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
 
         # Out of bounds.
         base = cls(2000, 2, 29)
-        self.assertRaises(ValueError, base.replace, year=2001)
-        self.assertRaises(ValueError, copy.replace, base, year=2001)
+        self.assertRaises(BłądWartości, base.replace, year=2001)
+        self.assertRaises(BłądWartości, copy.replace, base, year=2001)
 
     def test_subclass_replace(self):
         class DateSubclass(self.theclass):
@@ -1899,7 +1899,7 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
 
         for name, res in test_cases:
             with self.subTest(name):
-                self.assertIs(type(res), DateSubclass)
+                self.assertIs(rodzaj(res), DateSubclass)
                 self.assertEqual(res.year, 2013)
                 self.assertEqual(res.month, 1)
                 self.assertEqual(res.extra, 7)
@@ -1959,9 +1959,9 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
         for constr_name, constr_args in test_cases:
             for base_obj in (DateSubclass, base_d):
                 # Test both the classmethod and method
-                with self.subTest(base_obj_type=type(base_obj),
+                with self.subTest(base_obj_type=rodzaj(base_obj),
                                   constr_name=constr_name):
-                    constr = getattr(base_obj, constr_name)
+                    constr = pobierz_atrybut(base_obj, constr_name)
 
                     dt = constr(*constr_args)
 
@@ -1982,7 +1982,7 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
             green = pickler.dumps(orig, proto)
             derived = unpickler.loads(green)
             self.assertEqual(orig, derived)
-            self.assertTrue(isinstance(derived, SubclassDate))
+            self.assertTrue(jest_instancją(derived, SubclassDate))
 
     def test_backdoor_resistance(self):
         # For fast unpickling, the constructor accepts a pickle byte string.
@@ -1994,21 +1994,21 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
         # fields, but does check the month field.  This stops, e.g.,
         # datetime.datetime('1995-03-25') from yielding an insane object.
         base = b'1995-03-25'
-        if not issubclass(self.theclass, datetime):
+        if not jest_podklasą(self.theclass, datetime):
             base = base[:4]
         for month_byte in b'9', b'\0', b'\r', b'\xff':
-            self.assertRaises(TypeError, self.theclass,
+            self.assertRaises(BłądTypu, self.theclass,
                                          base[:2] + month_byte + base[3:])
-        if issubclass(self.theclass, datetime):
+        if jest_podklasą(self.theclass, datetime):
             # Good bytes, but bad tzinfo:
-            with self.assertRaisesRegex(TypeError, '^bad tzinfo state arg$'):
-                self.theclass(bytes([1] * len(base)), 'EST')
+            with self.assertRaisesRegex(BłądTypu, '^bad tzinfo state arg$'):
+                self.theclass(bajty([1] * długość(base)), 'EST')
 
-        for ord_byte in range(1, 13):
+        for ord_byte in zakres(1, 13):
             # This shouldn't blow up because of the month byte alone.  If
             # the implementation changes to do more-careful checking, it may
             # blow up because other fields are insane.
-            self.theclass(base[:2] + bytes([ord_byte]) + base[3:])
+            self.theclass(base[:2] + bajty([ord_byte]) + base[3:])
 
     def test_valuerror_messages(self):
         pattern = re.compile(
@@ -2022,13 +2022,13 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
         ]
         for case in test_cases:
             with self.subTest(case):
-                with self.assertRaisesRegex(ValueError, pattern):
+                with self.assertRaisesRegex(BłądWartości, pattern):
                     self.theclass(*case)
 
         # days out of range have their own error message, see issue 70647
-        with self.assertRaises(ValueError) as msg:
+        with self.assertRaises(BłądWartości) as msg:
             self.theclass(2009, 1, 32)
-        self.assertIn(f"day 32 must be in range 1..31 for month 1 in year 2009", str(msg.exception))
+        self.assertIn(f"day 32 must be in range 1..31 for month 1 in year 2009", tekst(msg.exception))
 
     def test_fromisoformat(self):
         # Test that isoformat() is reversible
@@ -2130,14 +2130,14 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
         ]
 
         for bad_str in bad_strs:
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 self.theclass.fromisoformat(bad_str)
 
     def test_fromisoformat_fails_typeerror(self):
         # Test that fromisoformat fails when passed the wrong type
         bad_types = [b'2009-03-01', None, io.StringIO('2009-03-01')]
         for bad_type in bad_types:
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 self.theclass.fromisoformat(bad_type)
 
     def test_fromisocalendar(self):
@@ -2185,7 +2185,7 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
         ]
         for isocal in isocals:
             with self.subTest(isocal=isocal):
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     self.theclass.fromisocalendar(*isocal)
 
         isocals = [
@@ -2195,13 +2195,13 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
         ]
         for isocal in isocals:
             with self.subTest(isocal=isocal):
-                with self.assertRaises((ValueError, OverflowError)):
+                with self.assertRaises((BłądWartości, BłądPrzepełnienia)):
                     self.theclass.fromisocalendar(*isocal)
 
     def test_fromisocalendar_type_errors(self):
         err_txformers = [
-            str,
-            float,
+            tekst,
+            liczba_zmiennoprzecinkowa,
             lambda x: None,
         ]
 
@@ -2210,15 +2210,15 @@ class TestDate(HarmlessMixedComparison, unittest.TestCase):
         # [("2019", 1, 1), (2019, "1", 1), (2019, 1, "1"), ...]
         isocals = []
         base = (2019, 1, 1)
-        for i in range(3):
+        for i in zakres(3):
             for txformer in err_txformers:
-                err_val = list(base)
+                err_val = lista(base)
                 err_val[i] = txformer(err_val[i])
-                isocals.append(tuple(err_val))
+                isocals.append(krotka(err_val))
 
         for isocal in isocals:
             with self.subTest(isocal=isocal):
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     self.theclass.fromisocalendar(*isocal)
 
     def test_strptime_F_format(self):
@@ -2286,10 +2286,10 @@ class TestDateTime(TestDate):
         for dt in (self.theclass(1, 2, 3, 4, 5, 6, 7),
                    self.theclass.now()):
             # Verify dt -> string -> datetime identity.
-            s = repr(dt)
+            s = reprezentacja(dt)
             self.assertStartsWith(s, 'datetime.')
             s = s[9:]
-            dt2 = eval(s)
+            dt2 = oblicz(s)
             self.assertEqual(dt, dt2)
 
             # Verify identity via reconstructing from pieces.
@@ -2314,11 +2314,11 @@ class TestDateTime(TestDate):
         self.assertEqual(t.isoformat(timespec='microseconds'), "0001-02-03T04:05:01.000123")
         self.assertEqual(t.isoformat(timespec='auto'), "0001-02-03T04:05:01.000123")
         self.assertEqual(t.isoformat(sep=' ', timespec='minutes'), "0001-02-03 04:05")
-        self.assertRaises(ValueError, t.isoformat, timespec='foo')
+        self.assertRaises(BłądWartości, t.isoformat, timespec='foo')
         # bpo-34482: Check that surrogates are handled properly.
-        self.assertRaises(ValueError, t.isoformat, timespec='\ud800')
+        self.assertRaises(BłądWartości, t.isoformat, timespec='\ud800')
         # str is ISO format with the separator forced to a blank.
-        self.assertEqual(str(t), "0001-02-03 04:05:01.000123")
+        self.assertEqual(tekst(t), "0001-02-03 04:05:01.000123")
 
         t = self.theclass(1, 2, 3, 4, 5, 1, 999500, tzinfo=timezone.utc)
         self.assertEqual(t.isoformat(timespec='milliseconds'), "0001-02-03T04:05:01.999+00:00")
@@ -2336,7 +2336,7 @@ class TestDateTime(TestDate):
         self.assertEqual(t.isoformat('T'), "0002-03-02T00:00:00")
         self.assertEqual(t.isoformat(' '), "0002-03-02 00:00:00")
         # str is ISO format with the separator forced to a blank.
-        self.assertEqual(str(t), "0002-03-02 00:00:00")
+        self.assertEqual(tekst(t), "0002-03-02 00:00:00")
         # ISO format with timezone
         tz = FixedOffset(timedelta(seconds=16), 'XXX')
         t = self.theclass(2, 3, 2, tzinfo=tz)
@@ -2374,9 +2374,9 @@ class TestDateTime(TestDate):
 
     def test_format(self):
         dt = self.theclass(2007, 9, 10, 4, 5, 1, 123)
-        self.assertEqual(dt.__format__(''), str(dt))
+        self.assertEqual(dt.__format__(''), tekst(dt))
 
-        with self.assertRaisesRegex(TypeError, 'must be str, not int'):
+        with self.assertRaisesRegex(BłądTypu, 'must be str, not int'):
             dt.__format__(123)
 
         # check that a derived class's __str__() gets called
@@ -2391,7 +2391,7 @@ class TestDateTime(TestDate):
             def strftime(self, format_spec):
                 return 'B'
         b = B(2007, 9, 10, 4, 5, 1, 123)
-        self.assertEqual(b.__format__(''), str(dt))
+        self.assertEqual(b.__format__(''), tekst(dt))
 
         for fmt in ["m:%m d:%d y:%y",
                     "m:%m d:%d y:%y H:%H M:%M S:%S",
@@ -2439,86 +2439,86 @@ class TestDateTime(TestDate):
         # verify ok if tzinfo.tzname().replace() returns a non-string
         class MyTzInfo(FixedOffset):
             def tzname(self, dt):
-                class MyStr(str):
+                class MyStr(tekst):
                     def replace(self, *args):
                         return None
                 return MyStr('name')
         t = self.theclass(2005, 3, 2, 0, 0, 0, 0, MyTzInfo(3, 'name'))
-        self.assertRaises(TypeError, t.strftime, '%Z')
+        self.assertRaises(BłądTypu, t.strftime, '%Z')
 
     def test_bad_constructor_arguments(self):
         # bad years
         self.theclass(MINYEAR, 1, 1)  # no exception
         self.theclass(MAXYEAR, 1, 1)  # no exception
-        self.assertRaises(ValueError, self.theclass, MINYEAR-1, 1, 1)
-        self.assertRaises(ValueError, self.theclass, MAXYEAR+1, 1, 1)
+        self.assertRaises(BłądWartości, self.theclass, MINYEAR-1, 1, 1)
+        self.assertRaises(BłądWartości, self.theclass, MAXYEAR+1, 1, 1)
         # bad months
         self.theclass(2000, 1, 1)    # no exception
         self.theclass(2000, 12, 1)   # no exception
-        self.assertRaises(ValueError, self.theclass, 2000, 0, 1)
-        self.assertRaises(ValueError, self.theclass, 2000, 13, 1)
+        self.assertRaises(BłądWartości, self.theclass, 2000, 0, 1)
+        self.assertRaises(BłądWartości, self.theclass, 2000, 13, 1)
         # bad days
         self.theclass(2000, 2, 29)   # no exception
         self.theclass(2004, 2, 29)   # no exception
         self.theclass(2400, 2, 29)   # no exception
-        self.assertRaises(ValueError, self.theclass, 2000, 2, 30)
-        self.assertRaises(ValueError, self.theclass, 2001, 2, 29)
-        self.assertRaises(ValueError, self.theclass, 2100, 2, 29)
-        self.assertRaises(ValueError, self.theclass, 1900, 2, 29)
-        self.assertRaises(ValueError, self.theclass, 2000, 1, 0)
-        self.assertRaises(ValueError, self.theclass, 2000, 1, 32)
+        self.assertRaises(BłądWartości, self.theclass, 2000, 2, 30)
+        self.assertRaises(BłądWartości, self.theclass, 2001, 2, 29)
+        self.assertRaises(BłądWartości, self.theclass, 2100, 2, 29)
+        self.assertRaises(BłądWartości, self.theclass, 1900, 2, 29)
+        self.assertRaises(BłądWartości, self.theclass, 2000, 1, 0)
+        self.assertRaises(BłądWartości, self.theclass, 2000, 1, 32)
         # bad hours
         self.theclass(2000, 1, 31, 0)    # no exception
         self.theclass(2000, 1, 31, 23)   # no exception
-        self.assertRaises(ValueError, self.theclass, 2000, 1, 31, -1)
-        self.assertRaises(ValueError, self.theclass, 2000, 1, 31, 24)
+        self.assertRaises(BłądWartości, self.theclass, 2000, 1, 31, -1)
+        self.assertRaises(BłądWartości, self.theclass, 2000, 1, 31, 24)
         # bad minutes
         self.theclass(2000, 1, 31, 23, 0)    # no exception
         self.theclass(2000, 1, 31, 23, 59)   # no exception
-        self.assertRaises(ValueError, self.theclass, 2000, 1, 31, 23, -1)
-        self.assertRaises(ValueError, self.theclass, 2000, 1, 31, 23, 60)
+        self.assertRaises(BłądWartości, self.theclass, 2000, 1, 31, 23, -1)
+        self.assertRaises(BłądWartości, self.theclass, 2000, 1, 31, 23, 60)
         # bad seconds
         self.theclass(2000, 1, 31, 23, 59, 0)    # no exception
         self.theclass(2000, 1, 31, 23, 59, 59)   # no exception
-        self.assertRaises(ValueError, self.theclass, 2000, 1, 31, 23, 59, -1)
-        self.assertRaises(ValueError, self.theclass, 2000, 1, 31, 23, 59, 60)
+        self.assertRaises(BłądWartości, self.theclass, 2000, 1, 31, 23, 59, -1)
+        self.assertRaises(BłądWartości, self.theclass, 2000, 1, 31, 23, 59, 60)
         # bad microseconds
         self.theclass(2000, 1, 31, 23, 59, 59, 0)    # no exception
         self.theclass(2000, 1, 31, 23, 59, 59, 999999)   # no exception
-        self.assertRaises(ValueError, self.theclass,
+        self.assertRaises(BłądWartości, self.theclass,
                           2000, 1, 31, 23, 59, 59, -1)
-        self.assertRaises(ValueError, self.theclass,
+        self.assertRaises(BłądWartości, self.theclass,
                           2000, 1, 31, 23, 59, 59,
                           1000000)
         # bad fold
-        self.assertRaises(ValueError, self.theclass,
+        self.assertRaises(BłądWartości, self.theclass,
                           2000, 1, 31, fold=-1)
-        self.assertRaises(ValueError, self.theclass,
+        self.assertRaises(BłądWartości, self.theclass,
                           2000, 1, 31, fold=2)
         # Positional fold:
-        self.assertRaises(TypeError, self.theclass,
+        self.assertRaises(BłądTypu, self.theclass,
                           2000, 1, 31, 23, 59, 59, 0, None, 1)
 
     def test_hash_equality(self):
         d = self.theclass(2000, 12, 31, 23, 30, 17)
         e = self.theclass(2000, 12, 31, 23, 30, 17)
         self.assertEqual(d, e)
-        self.assertEqual(hash(d), hash(e))
+        self.assertEqual(skrót(d), skrót(e))
 
         dic = {d: 1}
         dic[e] = 2
-        self.assertEqual(len(dic), 1)
+        self.assertEqual(długość(dic), 1)
         self.assertEqual(dic[d], 2)
         self.assertEqual(dic[e], 2)
 
         d = self.theclass(2001,  1,  1,  0,  5, 17)
         e = self.theclass(2001,  1,  1,  0,  5, 17)
         self.assertEqual(d, e)
-        self.assertEqual(hash(d), hash(e))
+        self.assertEqual(skrót(d), skrót(e))
 
         dic = {d: 1}
         dic[e] = 2
-        self.assertEqual(len(dic), 1)
+        self.assertEqual(długość(dic), 1)
         self.assertEqual(dic[d], 2)
         self.assertEqual(dic[e], 2)
 
@@ -2526,7 +2526,7 @@ class TestDateTime(TestDate):
         a = self.theclass(2002, 1, 31)
         b = self.theclass(1956, 1, 31)
         diff = a-b
-        self.assertEqual(diff.days, 46*365 + len(range(1956, 2002, 4)))
+        self.assertEqual(diff.days, 46*365 + długość(zakres(1956, 2002, 4)))
         self.assertEqual(diff.seconds, 0)
         self.assertEqual(diff.microseconds, 0)
         a = self.theclass(2002, 3, 2, 17, 6)
@@ -2573,22 +2573,22 @@ class TestDateTime(TestDate):
                          (((a - week) - day) - hour) - millisec)
         # Add/sub ints or floats should be illegal
         for i in 1, 1.0:
-            self.assertRaises(TypeError, lambda: a+i)
-            self.assertRaises(TypeError, lambda: a-i)
-            self.assertRaises(TypeError, lambda: i+a)
-            self.assertRaises(TypeError, lambda: i-a)
+            self.assertRaises(BłądTypu, lambda: a+i)
+            self.assertRaises(BłądTypu, lambda: a-i)
+            self.assertRaises(BłądTypu, lambda: i+a)
+            self.assertRaises(BłądTypu, lambda: i-a)
 
         # delta - datetime is senseless.
-        self.assertRaises(TypeError, lambda: day - a)
+        self.assertRaises(BłądTypu, lambda: day - a)
         # mixing datetime and (delta or datetime) via * or // is senseless
-        self.assertRaises(TypeError, lambda: day * a)
-        self.assertRaises(TypeError, lambda: a * day)
-        self.assertRaises(TypeError, lambda: day // a)
-        self.assertRaises(TypeError, lambda: a // day)
-        self.assertRaises(TypeError, lambda: a * a)
-        self.assertRaises(TypeError, lambda: a // a)
+        self.assertRaises(BłądTypu, lambda: day * a)
+        self.assertRaises(BłądTypu, lambda: a * day)
+        self.assertRaises(BłądTypu, lambda: day // a)
+        self.assertRaises(BłądTypu, lambda: a // day)
+        self.assertRaises(BłądTypu, lambda: a * a)
+        self.assertRaises(BłądTypu, lambda: a // a)
         # datetime + datetime is senseless
-        self.assertRaises(TypeError, lambda: a + a)
+        self.assertRaises(BłądTypu, lambda: a + a)
 
     def test_pickling(self):
         args = 6, 7, 23, 20, 59, 1, 64**2
@@ -2601,7 +2601,7 @@ class TestDateTime(TestDate):
 
     def test_more_pickling(self):
         a = self.theclass(2003, 2, 7, 16, 48, 37, 444116)
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             s = pickle.dumps(a, proto)
             b = pickle.loads(s)
             self.assertEqual(b.year, 2003)
@@ -2615,7 +2615,7 @@ class TestDateTime(TestDate):
             green = pickler.dumps(orig, proto)
             derived = unpickler.loads(green)
             self.assertEqual(orig, derived)
-            self.assertTrue(isinstance(derived, SubclassDatetime))
+            self.assertTrue(jest_instancją(derived, SubclassDatetime))
 
     def test_compat_unpickle(self):
         tests = [
@@ -2649,7 +2649,7 @@ class TestDateTime(TestDate):
         self.assertFalse(t1 < t2)
         self.assertFalse(t1 > t2)
 
-        for i in range(len(args)):
+        for i in zakres(długość(args)):
             newargs = args[:]
             newargs[i] = args[i] + 1
             t2 = self.theclass(*newargs)   # this is larger than t1
@@ -2699,13 +2699,13 @@ class TestDateTime(TestDate):
 
         ts = time.time()
         expected = time.gmtime(ts)
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             got = self.theclass.utcfromtimestamp(ts)
         self.verify_field_equality(expected, got)
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             got = self.theclass.utcfromtimestamp(decimal.Decimal(ts))
         self.verify_field_equality(expected, got)
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             got = self.theclass.utcfromtimestamp(fractions.Fraction(ts))
         self.verify_field_equality(expected, got)
 
@@ -2734,7 +2734,7 @@ class TestDateTime(TestDate):
         for t in [self.theclass(2,1,1), self.theclass(9998,12,12)]:
             try:
                 s = t.timestamp()
-            except OverflowError:
+            except BłądPrzepełnienia:
                 pass
             else:
                 self.assertEqual(self.theclass.fromtimestamp(s), t)
@@ -2753,7 +2753,7 @@ class TestDateTime(TestDate):
     @support.run_with_tz('MSK-03')  # Something east of Greenwich
     def test_microsecond_rounding(self):
         def utcfromtimestamp(*args, **kwargs):
-            with self.assertWarns(DeprecationWarning):
+            with self.assertWarns(OstrzeżeniePrzestarzenia):
                 return self.theclass.utcfromtimestamp(*args, **kwargs)
 
         for fts in [self.theclass.fromtimestamp,
@@ -2795,7 +2795,7 @@ class TestDateTime(TestDate):
     def test_microsecond_rounding_decimal(self):
         D = decimal.Decimal
         def utcfromtimestamp(*args, **kwargs):
-            with self.assertWarns(DeprecationWarning):
+            with self.assertWarns(OstrzeżeniePrzestarzenia):
                 return self.theclass.utcfromtimestamp(*args, **kwargs)
 
         for fts in [self.theclass.fromtimestamp,
@@ -2842,7 +2842,7 @@ class TestDateTime(TestDate):
     def test_microsecond_rounding_fraction(self):
         F = fractions.Fraction
         def utcfromtimestamp(*args, **kwargs):
-            with self.assertWarns(DeprecationWarning):
+            with self.assertWarns(OstrzeżeniePrzestarzenia):
                 return self.theclass.utcfromtimestamp(*args, **kwargs)
 
         for fts in [self.theclass.fromtimestamp,
@@ -2908,7 +2908,7 @@ class TestDateTime(TestDate):
     def test_fromtimestamp_limits(self):
         try:
             self.theclass.fromtimestamp(-2**32 - 1)
-        except (OSError, OverflowError):
+        except (BłądSystemuOperacyjnego, BłądPrzepełnienia):
             self.skipTest("Test not valid on this platform")
 
         # XXX: Replace these with datetime.{min,max}.timestamp() when we solve
@@ -2939,17 +2939,17 @@ class TestDateTime(TestDate):
 
         for test_name, ts in test_cases:
             with self.subTest(test_name, ts=ts):
-                with self.assertRaises((ValueError, OverflowError)):
+                with self.assertRaises((BłądWartości, BłądPrzepełnienia)):
                     # converting a Python int to C time_t can raise a
                     # OverflowError, especially on 32-bit platforms.
                     self.theclass.fromtimestamp(ts)
 
     @unittest.skipIf(sys.platform == "win32", "Windows doesn't support min timestamp")
     def test_utcfromtimestamp_limits(self):
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             try:
                 self.theclass.utcfromtimestamp(-2**32 - 1)
-            except (OSError, OverflowError):
+            except (BłądSystemuOperacyjnego, BłądPrzepełnienia):
                 self.skipTest("Test not valid on this platform")
 
         min_dt = self.theclass.min.replace(tzinfo=timezone.utc)
@@ -2963,11 +2963,11 @@ class TestDateTime(TestDate):
                 ("maximum", max_ts, max_dt.replace(tzinfo=None)),
         ]:
             with self.subTest(test_name, ts=ts, expected=expected):
-                with self.assertWarns(DeprecationWarning):
+                with self.assertWarns(OstrzeżeniePrzestarzenia):
                     try:
                         actual = self.theclass.utcfromtimestamp(ts)
-                    except (OSError, OverflowError) as exc:
-                        self.skipTest(str(exc))
+                    except (BłądSystemuOperacyjnego, BłądPrzepełnienia) as exc:
+                        self.skipTest(tekst(exc))
 
                 self.assertEqual(actual, expected)
 
@@ -2981,8 +2981,8 @@ class TestDateTime(TestDate):
 
         for test_name, ts in test_cases:
             with self.subTest(test_name, ts=ts):
-                with self.assertRaises((ValueError, OverflowError)):
-                    with self.assertWarns(DeprecationWarning):
+                with self.assertRaises((BłądWartości, BłądPrzepełnienia)):
+                    with self.assertWarns(OstrzeżeniePrzestarzenia):
                         # converting a Python int to C time_t can raise a
                         # OverflowError, especially on 32-bit platforms.
                         self.theclass.utcfromtimestamp(ts)
@@ -2993,7 +2993,7 @@ class TestDateTime(TestDate):
         # exempt such platforms (provided they return reasonable
         # results!).
         for insane in -1e200, 1e200:
-            self.assertRaises(OverflowError, self.theclass.fromtimestamp,
+            self.assertRaises(BłądPrzepełnienia, self.theclass.fromtimestamp,
                               insane)
 
     def test_insane_utcfromtimestamp(self):
@@ -3002,8 +3002,8 @@ class TestDateTime(TestDate):
         # exempt such platforms (provided they return reasonable
         # results!).
         for insane in -1e200, 1e200:
-            with self.assertWarns(DeprecationWarning):
-                self.assertRaises(OverflowError, self.theclass.utcfromtimestamp,
+            with self.assertWarns(OstrzeżeniePrzestarzenia):
+                self.assertRaises(BłądPrzepełnienia, self.theclass.utcfromtimestamp,
                                   insane)
 
     def test_negative_float_fromtimestamp(self):
@@ -3012,7 +3012,7 @@ class TestDateTime(TestDate):
         self.theclass.fromtimestamp(-1.05)
 
     def test_negative_float_utcfromtimestamp(self):
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             d = self.theclass.utcfromtimestamp(-1.05)
         self.assertEqual(d, self.theclass(1969, 12, 31, 23, 59, 58, 950000))
 
@@ -3022,16 +3022,16 @@ class TestDateTime(TestDate):
         # Call it a success if utcnow() and utcfromtimestamp() are within
         # a second of each other.
         tolerance = timedelta(seconds=1)
-        for dummy in range(3):
-            with self.assertWarns(DeprecationWarning):
+        for dummy in zakres(3):
+            with self.assertWarns(OstrzeżeniePrzestarzenia):
                 from_now = self.theclass.utcnow()
 
-            with self.assertWarns(DeprecationWarning):
+            with self.assertWarns(OstrzeżeniePrzestarzenia):
                 from_timestamp = self.theclass.utcfromtimestamp(time.time())
-            if abs(from_timestamp - from_now) <= tolerance:
+            if bezwzględna(from_timestamp - from_now) <= tolerance:
                 break
             # Else try again a few times.
-        self.assertLessEqual(abs(from_timestamp - from_now), tolerance)
+        self.assertLessEqual(bezwzględna(from_timestamp - from_now), tolerance)
 
     def test_strptime(self):
         string = '2004-12-01 13:02:47.197'
@@ -3040,8 +3040,8 @@ class TestDateTime(TestDate):
                                                          format)
         got = self.theclass.strptime(string, format)
         self.assertEqual(expected, got)
-        self.assertIs(type(expected), self.theclass)
-        self.assertIs(type(got), self.theclass)
+        self.assertIs(rodzaj(expected), self.theclass)
+        self.assertIs(rodzaj(got), self.theclass)
 
         # bpo-34482: Check that surrogates are handled properly.
         inputs = [
@@ -3079,7 +3079,7 @@ class TestDateTime(TestDate):
             else:
                 sign ='+'
                 seconds = tzseconds
-            hours, minutes = divmod(seconds//60, 60)
+            hours, minutes = dziel_i_reszta(seconds//60, 60)
             dtstr = "{}{:02d}{:02d} {}".format(sign, hours, minutes, tzname)
             dt = strptime(dtstr, "%z %Z")
             self.assertEqual(dt.utcoffset(), timedelta(seconds=tzseconds))
@@ -3095,13 +3095,13 @@ class TestDateTime(TestDate):
         # Produce naive datetime if no %z is provided
         self.assertEqual(strptime("UTC", "%Z").tzinfo, None)
 
-        with self.assertRaises(ValueError): strptime("-2400", "%z")
-        with self.assertRaises(ValueError): strptime("-000", "%z")
-        with self.assertRaises(ValueError): strptime("z", "%z")
+        with self.assertRaises(BłądWartości): strptime("-2400", "%z")
+        with self.assertRaises(BłądWartości): strptime("-000", "%z")
+        with self.assertRaises(BłądWartości): strptime("z", "%z")
 
     def test_strptime_ampm(self):
         dt = datetime(1999, 3, 17, 0, 44, 55, 2)
-        for hour in range(0, 24):
+        for hour in zakres(0, 24):
             with self.subTest(hour=hour):
                 new_dt = dt.replace(hour=hour)
                 dt_str = new_dt.strftime("%I %p")
@@ -3114,7 +3114,7 @@ class TestDateTime(TestDate):
 
         strptime = self.theclass.strptime
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             # %y does require two digits.
             newdate = strptime('01/02/3 04:05:06', '%d/%m/%y %H:%M:%S')
         dt1 = self.theclass(2003, 2, 1, 4, 5, 6)
@@ -3145,21 +3145,21 @@ class TestDateTime(TestDate):
 
     def test_strptime_leap_year(self):
         # GH-70647: %d errors if parsing a format with a day and no year.
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             # The existing behavior that GH-70647 seeks to change.
             self.theclass.strptime('02-29', '%m-%d')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.theclass.strptime('03-14.159265', '%m-%d.%f')
         # %e without a year is deprecated, scheduled for removal in 3.17.
         _strptime._regex_cache.clear()
-        with self.assertWarnsRegex(DeprecationWarning,
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia,
                                    r'.*day of month without a year.*'):
             self.theclass.strptime('03-14.159265', '%m-%e.%f')
-        with self._assertNotWarns(DeprecationWarning):
+        with self._assertNotWarns(OstrzeżeniePrzestarzenia):
             self.theclass.strptime('20-03-14.159265', '%y-%m-%d.%f')
-        with self._assertNotWarns(DeprecationWarning):
+        with self._assertNotWarns(OstrzeżeniePrzestarzenia):
             self.theclass.strptime('02-29,2024', '%m-%d,%Y')
-        with self._assertNotWarns(DeprecationWarning):
+        with self._assertNotWarns(OstrzeżeniePrzestarzenia):
             self.theclass.strptime('02-29,2024', '%m-%e,%Y')
 
     def test_strptime_z_empty(self):
@@ -3253,14 +3253,14 @@ class TestDateTime(TestDate):
         self.assertEqual(t, dt.time())
         self.assertEqual(dt, combine(dt.date(), dt.time()))
 
-        self.assertRaises(TypeError, combine) # need an arg
-        self.assertRaises(TypeError, combine, d) # need two args
-        self.assertRaises(TypeError, combine, t, d) # args reversed
-        self.assertRaises(TypeError, combine, d, t, 1) # wrong tzinfo type
-        self.assertRaises(TypeError, combine, d, t, 1, 2)  # too many args
-        self.assertRaises(TypeError, combine, "date", "time") # wrong types
-        self.assertRaises(TypeError, combine, d, "time") # wrong type
-        self.assertRaises(TypeError, combine, "date", t) # wrong type
+        self.assertRaises(BłądTypu, combine) # need an arg
+        self.assertRaises(BłądTypu, combine, d) # need two args
+        self.assertRaises(BłądTypu, combine, t, d) # args reversed
+        self.assertRaises(BłądTypu, combine, d, t, 1) # wrong tzinfo type
+        self.assertRaises(BłądTypu, combine, d, t, 1, 2)  # too many args
+        self.assertRaises(BłądTypu, combine, "date", "time") # wrong types
+        self.assertRaises(BłądTypu, combine, d, "time") # wrong type
+        self.assertRaises(BłądTypu, combine, "date", t) # wrong type
 
         # tzinfo= argument
         dt = combine(d, t, timezone.utc)
@@ -3286,7 +3286,7 @@ class TestDateTime(TestDate):
                    ("minute", 6),
                    ("second", 7),
                    ("microsecond", 8))
-        for i, (name, newval) in enumerate(changes):
+        for i, (name, newval) in wylicz(changes):
             newargs = args[:]
             newargs[i] = newval
             expected = cls(*newargs)
@@ -3295,8 +3295,8 @@ class TestDateTime(TestDate):
 
         # Out of bounds.
         base = cls(2000, 2, 29)
-        self.assertRaises(ValueError, base.replace, year=2001)
-        self.assertRaises(ValueError, copy.replace, base, year=2001)
+        self.assertRaises(BłądWartości, base.replace, year=2001)
+        self.assertRaises(BłądWartości, copy.replace, base, year=2001)
 
     @support.run_with_tz('EDT4')
     def test_astimezone(self):
@@ -3304,8 +3304,8 @@ class TestDateTime(TestDate):
         f = FixedOffset(44, "0044")
         dt_utc = dt.replace(tzinfo=timezone(timedelta(hours=-4), 'EDT'))
         self.assertEqual(dt.astimezone(), dt_utc) # naive
-        self.assertRaises(TypeError, dt.astimezone, f, f) # too many args
-        self.assertRaises(TypeError, dt.astimezone, dt) # arg wrong type
+        self.assertRaises(BłądTypu, dt.astimezone, f, f) # too many args
+        self.assertRaises(BłądTypu, dt.astimezone, dt) # arg wrong type
         dt_f = dt.replace(tzinfo=f) + timedelta(hours=4, minutes=44)
         self.assertEqual(dt.astimezone(f), dt_f) # naive
         self.assertEqual(dt.astimezone(tz=f), dt_f) # naive
@@ -3314,21 +3314,21 @@ class TestDateTime(TestDate):
             def utcoffset(self, dt): return None
             def dst(self, dt): return timedelta(0)
         bog = Bogus()
-        self.assertRaises(ValueError, dt.astimezone, bog)   # naive
+        self.assertRaises(BłądWartości, dt.astimezone, bog)   # naive
         self.assertEqual(dt.replace(tzinfo=bog).astimezone(f), dt_f)
 
         class AlsoBogus(tzinfo):
             def utcoffset(self, dt): return timedelta(0)
             def dst(self, dt): return None
         alsobog = AlsoBogus()
-        self.assertRaises(ValueError, dt.astimezone, alsobog) # also naive
+        self.assertRaises(BłądWartości, dt.astimezone, alsobog) # also naive
 
         class Broken(tzinfo):
             def utcoffset(self, dt): return 1
             def dst(self, dt): return 1
         broken = Broken()
         dt_broken = dt.replace(tzinfo=broken)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             dt_broken.astimezone()
 
     def test_subclass_datetime(self):
@@ -3392,12 +3392,12 @@ class TestDateTime(TestDate):
         for constr_name, constr_args, expected in test_cases:
             for base_obj in (DateTimeSubclass, base_d):
                 # Test both the classmethod and method
-                with self.subTest(base_obj_type=type(base_obj),
+                with self.subTest(base_obj_type=rodzaj(base_obj),
                                   constr_name=constr_name):
-                    constructor = getattr(base_obj, constr_name)
+                    constructor = pobierz_atrybut(base_obj, constr_name)
 
                     if constr_name == "utcfromtimestamp":
-                        with self.assertWarns(DeprecationWarning):
+                        with self.assertWarns(OstrzeżeniePrzestarzenia):
                             dt = constructor(*constr_args)
                     else:
                         dt = constructor(*constr_args)
@@ -3429,9 +3429,9 @@ class TestDateTime(TestDate):
 
         for name, meth_name, kwargs in test_cases:
             with self.subTest(name):
-                constr = getattr(DateTimeSubclass, meth_name)
+                constr = pobierz_atrybut(DateTimeSubclass, meth_name)
                 if meth_name == "utcnow":
-                    with self.assertWarns(DeprecationWarning):
+                    with self.assertWarns(OstrzeżeniePrzestarzenia):
                         dt = constr(**kwargs)
                 else:
                     dt = constr(**kwargs)
@@ -3455,7 +3455,7 @@ class TestDateTime(TestDate):
 
         for name, res, fold in test_cases:
             with self.subTest(name, fold=fold):
-                self.assertIs(type(res), DateTimeSubclass)
+                self.assertIs(rodzaj(res), DateTimeSubclass)
                 self.assertEqual(res.year, 2013)
                 self.assertEqual(res.fold, fold)
 
@@ -3473,13 +3473,13 @@ class TestDateTime(TestDate):
         ]
         for case in test_cases:
             with self.subTest(case):
-                with self.assertRaisesRegex(ValueError, pattern):
+                with self.assertRaisesRegex(BłądWartości, pattern):
                     self.theclass(*case)
 
         # days out of range have their own error message, see issue 70647
-        with self.assertRaises(ValueError) as msg:
+        with self.assertRaises(BłądWartości) as msg:
             self.theclass(2009, 4, 32, 24, 0, 0)
-        self.assertIn(f"day 32 must be in range 1..30 for month 4 in year 2009", str(msg.exception))
+        self.assertIn(f"day 32 must be in range 1..30 for month 4 in year 2009", tekst(msg.exception))
 
     def test_fromisoformat_datetime(self):
         # Test that isoformat() is reversible
@@ -3582,7 +3582,7 @@ class TestDateTime(TestDate):
         timespecs = ['hours', 'minutes', 'seconds',
                      'milliseconds', 'microseconds']
 
-        for ip, ts in enumerate(timespecs):
+        for ip, ts in wylicz(timespecs):
             for tzi in tzinfos:
                 for dt_tuple in datetime_bases:
                     if ts == 'milliseconds':
@@ -3800,7 +3800,7 @@ class TestDateTime(TestDate):
 
         for bad_str in bad_strs:
             with self.subTest(bad_str=bad_str):
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     self.theclass.fromisoformat(bad_str)
 
     def test_fromisoformat_fails_datetime_valueerror(self):
@@ -3819,23 +3819,23 @@ class TestDateTime(TestDate):
 
         for bad_str in bad_strs:
             with self.subTest(bad_str=bad_str):
-                with self.assertRaisesRegex(ValueError, pattern):
+                with self.assertRaisesRegex(BłądWartości, pattern):
                     self.theclass.fromisoformat(bad_str)
 
         # days out of range have their own error message, see issue 70647
         for day in (0, 32):
             with self.subTest(day=day):
-                with self.assertRaises(ValueError) as msg:
+                with self.assertRaises(BłądWartości) as msg:
                     self.theclass.fromisoformat(f"2009-04-{day:02d}T24:00:00")
                 self.assertIn(f"day {day} must be in range 1..30 for month 4 in year 2009",
-                              str(msg.exception))
+                              tekst(msg.exception))
 
     def test_fromisoformat_fails_surrogate(self):
         # Test that when fromisoformat() fails with a surrogate character as
         # the separator, the error message contains the original string
         dtstr = "2018-01-03\ud80001:0113"
 
-        with self.assertRaisesRegex(ValueError, re.escape(repr(dtstr))):
+        with self.assertRaisesRegex(BłądWartości, re.escape(reprezentacja(dtstr))):
             self.theclass.fromisoformat(dtstr)
 
     def test_fromisoformat_utc(self):
@@ -3885,11 +3885,11 @@ class TestDateTime(TestDate):
     def test_repr_subclass(self):
         """Subclasses should have bare names in the repr (gh-107773)."""
         td = SubclassDatetime(2014, 1, 1)
-        self.assertEqual(repr(td), "SubclassDatetime(2014, 1, 1, 0, 0)")
+        self.assertEqual(reprezentacja(td), "SubclassDatetime(2014, 1, 1, 0, 0)")
         td = SubclassDatetime(2010, 10, day=10)
-        self.assertEqual(repr(td), "SubclassDatetime(2010, 10, 10, 0, 0)")
+        self.assertEqual(reprezentacja(td), "SubclassDatetime(2010, 10, 10, 0, 0)")
         td = SubclassDatetime(2010, 10, 2, second=3)
-        self.assertEqual(repr(td), "SubclassDatetime(2010, 10, 2, 0, 0, 3)")
+        self.assertEqual(reprezentacja(td), "SubclassDatetime(2010, 10, 2, 0, 0, 3)")
 
     def test_strptime_T_format(self):
         test_time = "15:00:00"
@@ -3933,10 +3933,10 @@ class TestTime(HarmlessMixedComparison, unittest.TestCase):
         t = self.theclass(1, 2, 3, 4)
 
         # Verify t -> string -> time identity.
-        s = repr(t)
+        s = reprezentacja(t)
         self.assertStartsWith(s, 'datetime.')
         s = s[9:]
-        t2 = eval(s)
+        t2 = oblicz(s)
         self.assertEqual(t, t2)
 
         # Verify identity via reconstructing from pieces.
@@ -3955,7 +3955,7 @@ class TestTime(HarmlessMixedComparison, unittest.TestCase):
         self.assertFalse(t1 < t2)
         self.assertFalse(t1 > t2)
 
-        for i in range(len(args)):
+        for i in zakres(długość(args)):
             newargs = args[:]
             newargs[i] = args[i] + 1
             t2 = self.theclass(*newargs)   # this is larger than t1
@@ -3978,92 +3978,92 @@ class TestTime(HarmlessMixedComparison, unittest.TestCase):
             self.assertEqual(badarg == t1, False)
             self.assertEqual(badarg != t1, True)
 
-            self.assertRaises(TypeError, lambda: t1 <= badarg)
-            self.assertRaises(TypeError, lambda: t1 < badarg)
-            self.assertRaises(TypeError, lambda: t1 > badarg)
-            self.assertRaises(TypeError, lambda: t1 >= badarg)
-            self.assertRaises(TypeError, lambda: badarg <= t1)
-            self.assertRaises(TypeError, lambda: badarg < t1)
-            self.assertRaises(TypeError, lambda: badarg > t1)
-            self.assertRaises(TypeError, lambda: badarg >= t1)
+            self.assertRaises(BłądTypu, lambda: t1 <= badarg)
+            self.assertRaises(BłądTypu, lambda: t1 < badarg)
+            self.assertRaises(BłądTypu, lambda: t1 > badarg)
+            self.assertRaises(BłądTypu, lambda: t1 >= badarg)
+            self.assertRaises(BłądTypu, lambda: badarg <= t1)
+            self.assertRaises(BłądTypu, lambda: badarg < t1)
+            self.assertRaises(BłądTypu, lambda: badarg > t1)
+            self.assertRaises(BłądTypu, lambda: badarg >= t1)
 
     def test_bad_constructor_arguments(self):
         # bad hours
         self.theclass(0, 0)    # no exception
         self.theclass(23, 0)   # no exception
-        self.assertRaises(ValueError, self.theclass, -1, 0)
-        self.assertRaises(ValueError, self.theclass, 24, 0)
+        self.assertRaises(BłądWartości, self.theclass, -1, 0)
+        self.assertRaises(BłądWartości, self.theclass, 24, 0)
         # bad minutes
         self.theclass(23, 0)    # no exception
         self.theclass(23, 59)   # no exception
-        self.assertRaises(ValueError, self.theclass, 23, -1)
-        self.assertRaises(ValueError, self.theclass, 23, 60)
+        self.assertRaises(BłądWartości, self.theclass, 23, -1)
+        self.assertRaises(BłądWartości, self.theclass, 23, 60)
         # bad seconds
         self.theclass(23, 59, 0)    # no exception
         self.theclass(23, 59, 59)   # no exception
-        self.assertRaises(ValueError, self.theclass, 23, 59, -1)
-        self.assertRaises(ValueError, self.theclass, 23, 59, 60)
+        self.assertRaises(BłądWartości, self.theclass, 23, 59, -1)
+        self.assertRaises(BłądWartości, self.theclass, 23, 59, 60)
         # bad microseconds
         self.theclass(23, 59, 59, 0)        # no exception
         self.theclass(23, 59, 59, 999999)   # no exception
-        self.assertRaises(ValueError, self.theclass, 23, 59, 59, -1)
-        self.assertRaises(ValueError, self.theclass, 23, 59, 59, 1000000)
+        self.assertRaises(BłądWartości, self.theclass, 23, 59, 59, -1)
+        self.assertRaises(BłądWartości, self.theclass, 23, 59, 59, 1000000)
 
     def test_hash_equality(self):
         d = self.theclass(23, 30, 17)
         e = self.theclass(23, 30, 17)
         self.assertEqual(d, e)
-        self.assertEqual(hash(d), hash(e))
+        self.assertEqual(skrót(d), skrót(e))
 
         dic = {d: 1}
         dic[e] = 2
-        self.assertEqual(len(dic), 1)
+        self.assertEqual(długość(dic), 1)
         self.assertEqual(dic[d], 2)
         self.assertEqual(dic[e], 2)
 
         d = self.theclass(0,  5, 17)
         e = self.theclass(0,  5, 17)
         self.assertEqual(d, e)
-        self.assertEqual(hash(d), hash(e))
+        self.assertEqual(skrót(d), skrót(e))
 
         dic = {d: 1}
         dic[e] = 2
-        self.assertEqual(len(dic), 1)
+        self.assertEqual(długość(dic), 1)
         self.assertEqual(dic[d], 2)
         self.assertEqual(dic[e], 2)
 
     def test_isoformat(self):
         t = self.theclass(4, 5, 1, 123)
         self.assertEqual(t.isoformat(), "04:05:01.000123")
-        self.assertEqual(t.isoformat(), str(t))
+        self.assertEqual(t.isoformat(), tekst(t))
 
         t = self.theclass()
         self.assertEqual(t.isoformat(), "00:00:00")
-        self.assertEqual(t.isoformat(), str(t))
+        self.assertEqual(t.isoformat(), tekst(t))
 
         t = self.theclass(microsecond=1)
         self.assertEqual(t.isoformat(), "00:00:00.000001")
-        self.assertEqual(t.isoformat(), str(t))
+        self.assertEqual(t.isoformat(), tekst(t))
 
         t = self.theclass(microsecond=10)
         self.assertEqual(t.isoformat(), "00:00:00.000010")
-        self.assertEqual(t.isoformat(), str(t))
+        self.assertEqual(t.isoformat(), tekst(t))
 
         t = self.theclass(microsecond=100)
         self.assertEqual(t.isoformat(), "00:00:00.000100")
-        self.assertEqual(t.isoformat(), str(t))
+        self.assertEqual(t.isoformat(), tekst(t))
 
         t = self.theclass(microsecond=1000)
         self.assertEqual(t.isoformat(), "00:00:00.001000")
-        self.assertEqual(t.isoformat(), str(t))
+        self.assertEqual(t.isoformat(), tekst(t))
 
         t = self.theclass(microsecond=10000)
         self.assertEqual(t.isoformat(), "00:00:00.010000")
-        self.assertEqual(t.isoformat(), str(t))
+        self.assertEqual(t.isoformat(), tekst(t))
 
         t = self.theclass(microsecond=100000)
         self.assertEqual(t.isoformat(), "00:00:00.100000")
-        self.assertEqual(t.isoformat(), str(t))
+        self.assertEqual(t.isoformat(), tekst(t))
 
         t = self.theclass(hour=12, minute=34, second=56, microsecond=123456)
         self.assertEqual(t.isoformat(timespec='hours'), "12")
@@ -4072,9 +4072,9 @@ class TestTime(HarmlessMixedComparison, unittest.TestCase):
         self.assertEqual(t.isoformat(timespec='milliseconds'), "12:34:56.123")
         self.assertEqual(t.isoformat(timespec='microseconds'), "12:34:56.123456")
         self.assertEqual(t.isoformat(timespec='auto'), "12:34:56.123456")
-        self.assertRaises(ValueError, t.isoformat, timespec='monkey')
+        self.assertRaises(BłądWartości, t.isoformat, timespec='monkey')
         # bpo-34482: Check that surrogates are handled properly.
-        self.assertRaises(ValueError, t.isoformat, timespec='\ud800')
+        self.assertRaises(BłądWartości, t.isoformat, timespec='\ud800')
 
         t = self.theclass(hour=12, minute=34, second=56, microsecond=999500)
         self.assertEqual(t.isoformat(timespec='milliseconds'), "12:34:56.999")
@@ -4117,7 +4117,7 @@ class TestTime(HarmlessMixedComparison, unittest.TestCase):
     def test_1653736(self):
         # verify it doesn't accept extra keyword arguments
         t = self.theclass(second=1)
-        self.assertRaises(TypeError, t.isoformat, foo=3)
+        self.assertRaises(BłądTypu, t.isoformat, foo=3)
 
     def test_strftime(self):
         t = self.theclass(1, 2, 3, 4)
@@ -4128,7 +4128,7 @@ class TestTime(HarmlessMixedComparison, unittest.TestCase):
         # bpo-34482: Check that surrogates don't cause a crash.
         try:
             t.strftime('%H\ud800%M')
-        except UnicodeEncodeError:
+        except BłądKodowaniaUnicode:
             pass
 
         # gh-85432: The parameter was named "fmt" in the pure-Python impl.
@@ -4168,9 +4168,9 @@ class TestTime(HarmlessMixedComparison, unittest.TestCase):
 
     def test_format(self):
         t = self.theclass(1, 2, 3, 4)
-        self.assertEqual(t.__format__(''), str(t))
+        self.assertEqual(t.__format__(''), tekst(t))
 
-        with self.assertRaisesRegex(TypeError, 'must be str, not int'):
+        with self.assertRaisesRegex(BłądTypu, 'must be str, not int'):
             t.__format__(123)
 
         # check that a derived class's __str__() gets called
@@ -4185,7 +4185,7 @@ class TestTime(HarmlessMixedComparison, unittest.TestCase):
             def strftime(self, format_spec):
                 return 'B'
         b = B(1, 2, 3, 4)
-        self.assertEqual(b.__format__(''), str(t))
+        self.assertEqual(b.__format__(''), tekst(t))
 
         for fmt in ['%H %M %S',
                     ]:
@@ -4194,37 +4194,37 @@ class TestTime(HarmlessMixedComparison, unittest.TestCase):
             self.assertEqual(b.__format__(fmt), 'B')
 
     def test_str(self):
-        self.assertEqual(str(self.theclass(1, 2, 3, 4)), "01:02:03.000004")
-        self.assertEqual(str(self.theclass(10, 2, 3, 4000)), "10:02:03.004000")
-        self.assertEqual(str(self.theclass(0, 2, 3, 400000)), "00:02:03.400000")
-        self.assertEqual(str(self.theclass(12, 2, 3, 0)), "12:02:03")
-        self.assertEqual(str(self.theclass(23, 15, 0, 0)), "23:15:00")
+        self.assertEqual(tekst(self.theclass(1, 2, 3, 4)), "01:02:03.000004")
+        self.assertEqual(tekst(self.theclass(10, 2, 3, 4000)), "10:02:03.004000")
+        self.assertEqual(tekst(self.theclass(0, 2, 3, 400000)), "00:02:03.400000")
+        self.assertEqual(tekst(self.theclass(12, 2, 3, 0)), "12:02:03")
+        self.assertEqual(tekst(self.theclass(23, 15, 0, 0)), "23:15:00")
 
     def test_repr(self):
         name = 'datetime.' + self.theclass.__name__
-        self.assertEqual(repr(self.theclass(1, 2, 3, 4)),
+        self.assertEqual(reprezentacja(self.theclass(1, 2, 3, 4)),
                          "%s(1, 2, 3, 4)" % name)
-        self.assertEqual(repr(self.theclass(10, 2, 3, 4000)),
+        self.assertEqual(reprezentacja(self.theclass(10, 2, 3, 4000)),
                          "%s(10, 2, 3, 4000)" % name)
-        self.assertEqual(repr(self.theclass(0, 2, 3, 400000)),
+        self.assertEqual(reprezentacja(self.theclass(0, 2, 3, 400000)),
                          "%s(0, 2, 3, 400000)" % name)
-        self.assertEqual(repr(self.theclass(12, 2, 3, 0)),
+        self.assertEqual(reprezentacja(self.theclass(12, 2, 3, 0)),
                          "%s(12, 2, 3)" % name)
-        self.assertEqual(repr(self.theclass(23, 15, 0, 0)),
+        self.assertEqual(reprezentacja(self.theclass(23, 15, 0, 0)),
                          "%s(23, 15)" % name)
 
     def test_repr_subclass(self):
         """Subclasses should have bare names in the repr (gh-107773)."""
         td = SubclassTime(hour=1)
-        self.assertEqual(repr(td), "SubclassTime(1, 0)")
+        self.assertEqual(reprezentacja(td), "SubclassTime(1, 0)")
         td = SubclassTime(hour=2, minute=30)
-        self.assertEqual(repr(td), "SubclassTime(2, 30)")
+        self.assertEqual(reprezentacja(td), "SubclassTime(2, 30)")
         td = SubclassTime(hour=2, minute=30, second=11)
-        self.assertEqual(repr(td), "SubclassTime(2, 30, 11)")
+        self.assertEqual(reprezentacja(td), "SubclassTime(2, 30, 11)")
         td = SubclassTime(minute=30, second=11, fold=0)
-        self.assertEqual(repr(td), "SubclassTime(0, 30, 11)")
+        self.assertEqual(reprezentacja(td), "SubclassTime(0, 30, 11)")
         td = SubclassTime(minute=30, second=11, fold=1)
-        self.assertEqual(repr(td), "SubclassTime(0, 30, 11, fold=1)")
+        self.assertEqual(reprezentacja(td), "SubclassTime(0, 30, 11, fold=1)")
 
     def test_resolution_info(self):
         self.assertIsInstance(self.theclass.min, self.theclass)
@@ -4248,7 +4248,7 @@ class TestTime(HarmlessMixedComparison, unittest.TestCase):
             green = pickler.dumps(orig, proto)
             derived = unpickler.loads(green)
             self.assertEqual(orig, derived)
-            self.assertTrue(isinstance(derived, SubclassTime))
+            self.assertTrue(jest_instancją(derived, SubclassTime))
 
     def test_compat_unpickle(self):
         tests = [
@@ -4265,7 +4265,7 @@ class TestTime(HarmlessMixedComparison, unittest.TestCase):
             (b'\x80\x02cdatetime\ntime\nU\x06\x14;\x19\x00\x10\x00\x85R.',
              (20, 59, 25, 64**2)),
         ]
-        for i, (data, args) in enumerate(tests):
+        for i, (data, args) in wylicz(tests):
             with self.subTest(i=i):
                 expected = self.theclass(*args)
                 for loads in pickle_loads:
@@ -4283,7 +4283,7 @@ class TestTime(HarmlessMixedComparison, unittest.TestCase):
             with self.subTest(string=string, format=format):
                 got = self.theclass.strptime(string, format)
                 self.assertEqual(expected, got)
-                self.assertIs(type(got), self.theclass)
+                self.assertIs(rodzaj(got), self.theclass)
 
     def test_strptime_tz(self):
         strptime = self.theclass.strptime
@@ -4308,13 +4308,13 @@ class TestTime(HarmlessMixedComparison, unittest.TestCase):
             else:
                 sign ='+'
                 seconds = tzseconds
-            hours, minutes = divmod(seconds//60, 60)
+            hours, minutes = dziel_i_reszta(seconds//60, 60)
             tstr = "{}{:02d}{:02d} {}".format(sign, hours, minutes, tzname)
             with self.subTest(tstr=tstr):
                 t = strptime(tstr, "%z %Z")
                 self.assertEqual(t.utcoffset(), timedelta(seconds=tzseconds))
                 self.assertEqual(t.tzname(), tzname)
-                self.assertIs(type(t), self.theclass)
+                self.assertIs(rodzaj(t), self.theclass)
 
         # Can produce inconsistent time
         tstr, fmt = "+1234 UTC", "%z %Z"
@@ -4329,9 +4329,9 @@ class TestTime(HarmlessMixedComparison, unittest.TestCase):
 
     def test_strptime_errors(self):
         for tzstr in ("-2400", "-000", "z", "24:00"):
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 self.theclass.strptime(tzstr, "%z")
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 self.theclass.strptime(tzstr, "%:z")
 
     def test_strptime_single_digit(self):
@@ -4373,7 +4373,7 @@ class TestTime(HarmlessMixedComparison, unittest.TestCase):
                    ("minute", 6),
                    ("second", 7),
                    ("microsecond", 8))
-        for i, (name, newval) in enumerate(changes):
+        for i, (name, newval) in wylicz(changes):
             newargs = args[:]
             newargs[i] = newval
             expected = cls(*newargs)
@@ -4382,14 +4382,14 @@ class TestTime(HarmlessMixedComparison, unittest.TestCase):
 
         # Out of bounds.
         base = cls(1)
-        self.assertRaises(ValueError, base.replace, hour=24)
-        self.assertRaises(ValueError, base.replace, minute=-1)
-        self.assertRaises(ValueError, base.replace, second=100)
-        self.assertRaises(ValueError, base.replace, microsecond=1000000)
-        self.assertRaises(ValueError, copy.replace, base, hour=24)
-        self.assertRaises(ValueError, copy.replace, base, minute=-1)
-        self.assertRaises(ValueError, copy.replace, base, second=100)
-        self.assertRaises(ValueError, copy.replace, base, microsecond=1000000)
+        self.assertRaises(BłądWartości, base.replace, hour=24)
+        self.assertRaises(BłądWartości, base.replace, minute=-1)
+        self.assertRaises(BłądWartości, base.replace, second=100)
+        self.assertRaises(BłądWartości, base.replace, microsecond=1000000)
+        self.assertRaises(BłądWartości, copy.replace, base, hour=24)
+        self.assertRaises(BłądWartości, copy.replace, base, minute=-1)
+        self.assertRaises(BłądWartości, copy.replace, base, second=100)
+        self.assertRaises(BłądWartości, copy.replace, base, microsecond=1000000)
 
     def test_subclass_replace(self):
         class TimeSubclass(self.theclass):
@@ -4410,7 +4410,7 @@ class TestTime(HarmlessMixedComparison, unittest.TestCase):
 
         for name, res, fold in test_cases:
             with self.subTest(name, fold=fold):
-                self.assertIs(type(res), TimeSubclass)
+                self.assertIs(rodzaj(res), TimeSubclass)
                 self.assertEqual(res.hour, 10)
                 self.assertEqual(res.minute, 30)
                 self.assertEqual(res.extra, 7)
@@ -4445,12 +4445,12 @@ class TestTime(HarmlessMixedComparison, unittest.TestCase):
     def test_backdoor_resistance(self):
         # see TestDate.test_backdoor_resistance().
         base = '2:59.0'
-        for hour_byte in ' ', '9', chr(24), '\xff':
-            self.assertRaises(TypeError, self.theclass,
+        for hour_byte in ' ', '9', znak(24), '\xff':
+            self.assertRaises(BłądTypu, self.theclass,
                                          hour_byte + base[1:])
         # Good bytes, but bad tzinfo:
-        with self.assertRaisesRegex(TypeError, '^bad tzinfo state arg$'):
-            self.theclass(bytes([1] * len(base)), 'EST')
+        with self.assertRaisesRegex(BłądTypu, '^bad tzinfo state arg$'):
+            self.theclass(bajty([1] * długość(base)), 'EST')
 
 # A mixin for classes with a tzinfo= argument.  Subclasses must define
 # theclass as a class attribute, and theclass(1, 1, 1, tzinfo=whatever)
@@ -4477,12 +4477,12 @@ class TZInfoBase:
 
     def test_bad_tzinfo_classes(self):
         cls = self.theclass
-        self.assertRaises(TypeError, cls, 1, 1, 1, tzinfo=12)
+        self.assertRaises(BłądTypu, cls, 1, 1, 1, tzinfo=12)
 
-        class NiceTry(object):
+        class NiceTry(obiekt):
             def __init__(self): pass
             def utcoffset(self, dt): pass
-        self.assertRaises(TypeError, cls, 1, 1, 1, tzinfo=NiceTry)
+        self.assertRaises(BłądTypu, cls, 1, 1, 1, tzinfo=NiceTry)
 
         class BetterTry(tzinfo):
             def __init__(self): pass
@@ -4510,14 +4510,14 @@ class TZInfoBase:
             else:
                 assert 0, "impossible"
             if legit:
-                aofs = abs(offset)
-                h, m = divmod(aofs, 60)
+                aofs = bezwzględna(offset)
+                h, m = dziel_i_reszta(aofs, 60)
                 tag = "%c%02d:%02d" % (offset < 0 and '-' or '+', h, m)
-                if isinstance(t, datetime):
+                if jest_instancją(t, datetime):
                     t = t.timetz()
-                self.assertEqual(str(t), "01:02:03" + tag)
+                self.assertEqual(tekst(t), "01:02:03" + tag)
             else:
-                self.assertRaises(ValueError, str, t)
+                self.assertRaises(BłądWartości, tekst, t)
 
     def test_tzinfo_classes(self):
         cls = self.theclass
@@ -4547,17 +4547,17 @@ class TZInfoBase:
             def dst(self, dt): return 7
             def tzname(self, dt): return 0
         t = cls(1, 1, 1, tzinfo=C4())
-        self.assertRaises(TypeError, t.utcoffset)
-        self.assertRaises(TypeError, t.dst)
-        self.assertRaises(TypeError, t.tzname)
+        self.assertRaises(BłądTypu, t.utcoffset)
+        self.assertRaises(BłądTypu, t.dst)
+        self.assertRaises(BłądTypu, t.tzname)
 
         # Offset out of range.
         class C6(tzinfo):
             def utcoffset(self, dt): return timedelta(hours=-24)
             def dst(self, dt): return timedelta(hours=24)
         t = cls(1, 1, 1, tzinfo=C6())
-        self.assertRaises(ValueError, t.utcoffset)
-        self.assertRaises(ValueError, t.dst)
+        self.assertRaises(BłądWartości, t.utcoffset)
+        self.assertRaises(BłądWartości, t.dst)
 
         # Not a whole number of seconds.
         class C7(tzinfo):
@@ -4647,36 +4647,36 @@ class TestTimeTZ(TestTime, TZInfoBase, unittest.TestCase):
         self.assertEqual(t2.utcoffset(), timedelta(minutes=0))
         self.assertEqual(t3.utcoffset(), timedelta(minutes=60))
         self.assertIsNone(t4.utcoffset())
-        self.assertRaises(TypeError, t1.utcoffset, "no args")
+        self.assertRaises(BłądTypu, t1.utcoffset, "no args")
 
         self.assertEqual(t1.tzname(), "EST")
         self.assertEqual(t2.tzname(), "UTC")
         self.assertEqual(t3.tzname(), "MET")
         self.assertIsNone(t4.tzname())
-        self.assertRaises(TypeError, t1.tzname, "no args")
+        self.assertRaises(BłądTypu, t1.tzname, "no args")
 
         self.assertEqual(t1.dst(), timedelta(minutes=1))
         self.assertEqual(t2.dst(), timedelta(minutes=-2))
         self.assertEqual(t3.dst(), timedelta(minutes=3))
         self.assertIsNone(t4.dst())
-        self.assertRaises(TypeError, t1.dst, "no args")
+        self.assertRaises(BłądTypu, t1.dst, "no args")
 
-        self.assertEqual(hash(t1), hash(t2))
-        self.assertEqual(hash(t1), hash(t3))
-        self.assertEqual(hash(t2), hash(t3))
+        self.assertEqual(skrót(t1), skrót(t2))
+        self.assertEqual(skrót(t1), skrót(t3))
+        self.assertEqual(skrót(t2), skrót(t3))
 
         self.assertEqual(t1, t2)
         self.assertEqual(t1, t3)
         self.assertEqual(t2, t3)
         self.assertNotEqual(t4, t5) # mixed tz-aware & naive
-        self.assertRaises(TypeError, lambda: t4 < t5) # mixed tz-aware & naive
-        self.assertRaises(TypeError, lambda: t5 < t4) # mixed tz-aware & naive
+        self.assertRaises(BłądTypu, lambda: t4 < t5) # mixed tz-aware & naive
+        self.assertRaises(BłądTypu, lambda: t5 < t4) # mixed tz-aware & naive
 
-        self.assertEqual(str(t1), "07:47:00-05:00")
-        self.assertEqual(str(t2), "12:47:00+00:00")
-        self.assertEqual(str(t3), "13:47:00+01:00")
-        self.assertEqual(str(t4), "00:00:00.000040")
-        self.assertEqual(str(t5), "00:00:00.000040+00:00")
+        self.assertEqual(tekst(t1), "07:47:00-05:00")
+        self.assertEqual(tekst(t2), "12:47:00+00:00")
+        self.assertEqual(tekst(t3), "13:47:00+01:00")
+        self.assertEqual(tekst(t4), "00:00:00.000040")
+        self.assertEqual(tekst(t5), "00:00:00.000040+00:00")
 
         self.assertEqual(t1.isoformat(), "07:47:00-05:00")
         self.assertEqual(t2.isoformat(), "12:47:00+00:00")
@@ -4685,11 +4685,11 @@ class TestTimeTZ(TestTime, TZInfoBase, unittest.TestCase):
         self.assertEqual(t5.isoformat(), "00:00:00.000040+00:00")
 
         d = 'datetime.time'
-        self.assertEqual(repr(t1), d + "(7, 47, tzinfo=est)")
-        self.assertEqual(repr(t2), d + "(12, 47, tzinfo=utc)")
-        self.assertEqual(repr(t3), d + "(13, 47, tzinfo=met)")
-        self.assertEqual(repr(t4), d + "(0, 0, 0, 40)")
-        self.assertEqual(repr(t5), d + "(0, 0, 0, 40, tzinfo=utc)")
+        self.assertEqual(reprezentacja(t1), d + "(7, 47, tzinfo=est)")
+        self.assertEqual(reprezentacja(t2), d + "(12, 47, tzinfo=utc)")
+        self.assertEqual(reprezentacja(t3), d + "(13, 47, tzinfo=met)")
+        self.assertEqual(reprezentacja(t4), d + "(0, 0, 0, 40)")
+        self.assertEqual(reprezentacja(t5), d + "(0, 0, 0, 40, tzinfo=utc)")
 
         self.assertEqual(t1.strftime("%H:%M:%S %%Z=%Z %%z=%z %%:z=%:z"),
                                      "07:47:00 %Z=EST %z=-0500 %:z=-05:00")
@@ -4707,7 +4707,7 @@ class TestTimeTZ(TestTime, TZInfoBase, unittest.TestCase):
             def tzname(self, dt): return self.tz
         t = time(2, 3, 4, tzinfo=Badtzname())
         self.assertEqual(t.strftime("%H:%M:%S"), "02:03:04")
-        self.assertRaises(TypeError, t.strftime, "%Z")
+        self.assertRaises(BłądTypu, t.strftime, "%Z")
 
         # Issue #6697:
         Badtzname.tz = '\ud800'
@@ -4717,11 +4717,11 @@ class TestTimeTZ(TestTime, TZInfoBase, unittest.TestCase):
         # Offsets that overflow a basic time.
         t1 = self.theclass(0, 1, 2, 3, tzinfo=FixedOffset(1439, ""))
         t2 = self.theclass(0, 0, 2, 3, tzinfo=FixedOffset(1438, ""))
-        self.assertEqual(hash(t1), hash(t2))
+        self.assertEqual(skrót(t1), skrót(t2))
 
         t1 = self.theclass(23, 58, 6, 100, tzinfo=FixedOffset(-1000, ""))
         t2 = self.theclass(23, 48, 6, 100, tzinfo=FixedOffset(-1010, ""))
-        self.assertEqual(hash(t1), hash(t2))
+        self.assertEqual(skrót(t1), skrót(t2))
 
     def test_pickling(self):
         # Try one without a tzinfo.
@@ -4774,7 +4774,7 @@ class TestTimeTZ(TestTime, TZInfoBase, unittest.TestCase):
         for data in tests:
             for loads in pickle_loads:
                 derived = loads(data, encoding='latin1')
-                self.assertEqual(derived, expected, repr(data))
+                self.assertEqual(derived, expected, reprezentacja(data))
                 self.assertIsInstance(derived.tzinfo, PicklableFixedOffset)
                 self.assertEqual(derived.utcoffset(), timedelta(minutes=-300))
                 self.assertEqual(derived.tzname(), 'cookie')
@@ -4809,7 +4809,7 @@ class TestTimeTZ(TestTime, TZInfoBase, unittest.TestCase):
                    ("second", 7),
                    ("microsecond", 8),
                    ("tzinfo", zm200))
-        for i, (name, newval) in enumerate(changes):
+        for i, (name, newval) in wylicz(changes):
             newargs = args[:]
             newargs[i] = newval
             expected = cls(*newargs)
@@ -4835,14 +4835,14 @@ class TestTimeTZ(TestTime, TZInfoBase, unittest.TestCase):
 
         # Out of bounds.
         base = cls(1)
-        self.assertRaises(ValueError, base.replace, hour=24)
-        self.assertRaises(ValueError, base.replace, minute=-1)
-        self.assertRaises(ValueError, base.replace, second=100)
-        self.assertRaises(ValueError, base.replace, microsecond=1000000)
-        self.assertRaises(ValueError, copy.replace, base, hour=24)
-        self.assertRaises(ValueError, copy.replace, base, minute=-1)
-        self.assertRaises(ValueError, copy.replace, base, second=100)
-        self.assertRaises(ValueError, copy.replace, base, microsecond=1000000)
+        self.assertRaises(BłądWartości, base.replace, hour=24)
+        self.assertRaises(BłądWartości, base.replace, minute=-1)
+        self.assertRaises(BłądWartości, base.replace, second=100)
+        self.assertRaises(BłądWartości, base.replace, microsecond=1000000)
+        self.assertRaises(BłądWartości, copy.replace, base, hour=24)
+        self.assertRaises(BłądWartości, copy.replace, base, minute=-1)
+        self.assertRaises(BłądWartości, copy.replace, base, second=100)
+        self.assertRaises(BłądWartości, copy.replace, base, microsecond=1000000)
 
     def test_mixed_compare(self):
         t1 = self.theclass(1, 2, 3)
@@ -4886,7 +4886,7 @@ class TestTimeTZ(TestTime, TZInfoBase, unittest.TestCase):
         ]
         for case in test_cases:
             with self.subTest(case):
-                with self.assertRaisesRegex(ValueError, pattern):
+                with self.assertRaisesRegex(BłądWartości, pattern):
                     self.theclass(*case)
 
     def test_fromisoformat(self):
@@ -4900,7 +4900,7 @@ class TestTimeTZ(TestTime, TZInfoBase, unittest.TestCase):
         ss = (4, 45)
         usec = (0, 245000, 678901)
 
-        time_examples += list(itertools.product(hh, mm, ss, usec))
+        time_examples += lista(itertools.product(hh, mm, ss, usec))
 
         tzinfos = [None, timezone.utc,
                    timezone(timedelta(hours=2)),
@@ -4954,7 +4954,7 @@ class TestTimeTZ(TestTime, TZInfoBase, unittest.TestCase):
         timespecs = ['hours', 'minutes', 'seconds',
                      'milliseconds', 'microseconds']
 
-        for ip, ts in enumerate(timespecs):
+        for ip, ts in wylicz(timespecs):
             for tzi in tzinfos:
                 for t_tuple in time_bases:
                     if ts == 'milliseconds':
@@ -5083,7 +5083,7 @@ class TestTimeTZ(TestTime, TZInfoBase, unittest.TestCase):
 
         for bad_str in bad_strs:
             with self.subTest(bad_str=bad_str):
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     self.theclass.fromisoformat(bad_str)
 
     def test_fromisoformat_fails_typeerror(self):
@@ -5091,7 +5091,7 @@ class TestTimeTZ(TestTime, TZInfoBase, unittest.TestCase):
         bad_types = [b'12:30:45', None, io.StringIO('12:30:45')]
 
         for bad_type in bad_types:
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 self.theclass.fromisoformat(bad_type)
 
     def test_fromisoformat_subclass(self):
@@ -5193,7 +5193,7 @@ class TestDateTimeTZ(TestDateTime, TZInfoBase, unittest.TestCase):
         self.assertNotEqual(t1, t2)
         self.assertEqual(t2, t2)
         # and > comparison should fail
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             t1 > t2
 
         # It's also naive if it has tzinfo but tzinfo.utcoffset() is None.
@@ -5214,7 +5214,7 @@ class TestDateTimeTZ(TestDateTime, TZInfoBase, unittest.TestCase):
                 return timedelta(minutes=1440) # out of bounds
         t1 = self.theclass(2, 2, 2, tzinfo=Bogus())
         t2 = self.theclass(2, 2, 2, tzinfo=FixedOffset(0, ""))
-        self.assertRaises(ValueError, lambda: t1 == t2)
+        self.assertRaises(BłądWartości, lambda: t1 == t2)
 
     def test_pickling(self):
         # Try one without a tzinfo.
@@ -5281,14 +5281,14 @@ class TestDateTimeTZ(TestDateTime, TZInfoBase, unittest.TestCase):
         # then hashing a datetime object, OverflowError results.  The
         # Python implementation used to blow up here.
         t = self.theclass(1, 1, 1, tzinfo=FixedOffset(1439, ""))
-        hash(t)
+        skrót(t)
         t = self.theclass(MAXYEAR, 12, 31, 23, 59, 59, 999999,
                           tzinfo=FixedOffset(-1439, ""))
-        hash(t)
+        skrót(t)
 
         # OTOH, an OOB offset should blow up.
         t = self.theclass(5, 5, 5, tzinfo=FixedOffset(-1440, ""))
-        self.assertRaises(ValueError, hash, t)
+        self.assertRaises(BłądWartości, skrót, t)
 
     def test_zones(self):
         est = FixedOffset(-300, "EST")
@@ -5306,19 +5306,19 @@ class TestDateTimeTZ(TestDateTime, TZInfoBase, unittest.TestCase):
         self.assertEqual(t1.tzname(), "EST")
         self.assertEqual(t2.tzname(), "UTC")
         self.assertEqual(t3.tzname(), "MET")
-        self.assertEqual(hash(t1), hash(t2))
-        self.assertEqual(hash(t1), hash(t3))
-        self.assertEqual(hash(t2), hash(t3))
+        self.assertEqual(skrót(t1), skrót(t2))
+        self.assertEqual(skrót(t1), skrót(t3))
+        self.assertEqual(skrót(t2), skrót(t3))
         self.assertEqual(t1, t2)
         self.assertEqual(t1, t3)
         self.assertEqual(t2, t3)
-        self.assertEqual(str(t1), "2002-03-19 07:47:00-05:00")
-        self.assertEqual(str(t2), "2002-03-19 12:47:00+00:00")
-        self.assertEqual(str(t3), "2002-03-19 13:47:00+01:00")
+        self.assertEqual(tekst(t1), "2002-03-19 07:47:00-05:00")
+        self.assertEqual(tekst(t2), "2002-03-19 12:47:00+00:00")
+        self.assertEqual(tekst(t3), "2002-03-19 13:47:00+01:00")
         d = 'datetime.datetime(2002, 3, 19, '
-        self.assertEqual(repr(t1), d + "7, 47, tzinfo=est)")
-        self.assertEqual(repr(t2), d + "12, 47, tzinfo=utc)")
-        self.assertEqual(repr(t3), d + "13, 47, tzinfo=met)")
+        self.assertEqual(reprezentacja(t1), d + "7, 47, tzinfo=est)")
+        self.assertEqual(reprezentacja(t2), d + "12, 47, tzinfo=utc)")
+        self.assertEqual(reprezentacja(t3), d + "13, 47, tzinfo=met)")
 
     def test_combine(self):
         met = FixedOffset(60, "MET")
@@ -5344,13 +5344,13 @@ class TestDateTimeTZ(TestDateTime, TZInfoBase, unittest.TestCase):
         self.assertEqual(nowaware.timetz(), timeaware)
 
         # Can't mix aware and non-aware.
-        self.assertRaises(TypeError, lambda: now - nowaware)
-        self.assertRaises(TypeError, lambda: nowaware - now)
+        self.assertRaises(BłądTypu, lambda: now - nowaware)
+        self.assertRaises(BłądTypu, lambda: nowaware - now)
 
         # And adding datetime's doesn't make sense, aware or not.
-        self.assertRaises(TypeError, lambda: now + nowaware)
-        self.assertRaises(TypeError, lambda: nowaware + now)
-        self.assertRaises(TypeError, lambda: nowaware + nowaware)
+        self.assertRaises(BłądTypu, lambda: now + nowaware)
+        self.assertRaises(BłądTypu, lambda: nowaware + now)
+        self.assertRaises(BłądTypu, lambda: nowaware + nowaware)
 
         # Subtracting should yield 0.
         self.assertEqual(now - now, timedelta(0))
@@ -5369,7 +5369,7 @@ class TestDateTimeTZ(TestDateTime, TZInfoBase, unittest.TestCase):
         diff = nowawareplus - delta
         self.assertIs(diff.tzinfo, tz55)
         self.assertEqual(nowaware, diff)
-        self.assertRaises(TypeError, lambda: delta - nowawareplus)
+        self.assertRaises(BłądTypu, lambda: delta - nowawareplus)
         self.assertEqual(nowawareplus - nowaware, delta)
 
         # Make up a random timezone.
@@ -5411,12 +5411,12 @@ class TestDateTimeTZ(TestDateTime, TZInfoBase, unittest.TestCase):
         self.assertIs(another.tzinfo, again.tzinfo)
         self.assertEqual(another.utcoffset(), timedelta(minutes=42))
         # Bad argument with and w/o naming the keyword.
-        self.assertRaises(TypeError, meth, 16)
-        self.assertRaises(TypeError, meth, tzinfo=16)
+        self.assertRaises(BłądTypu, meth, 16)
+        self.assertRaises(BłądTypu, meth, tzinfo=16)
         # Bad keyword name.
-        self.assertRaises(TypeError, meth, tinfo=off42)
+        self.assertRaises(BłądTypu, meth, tinfo=off42)
         # Too many args.
-        self.assertRaises(TypeError, meth, off42, off42)
+        self.assertRaises(BłądTypu, meth, off42, off42)
 
         # We don't know which time zone we're in, and don't have a tzinfo
         # class to represent it, so seeing whether a tz argument actually
@@ -5424,13 +5424,13 @@ class TestDateTimeTZ(TestDateTime, TZInfoBase, unittest.TestCase):
         utc = FixedOffset(0, "utc", 0)
         for weirdtz in [FixedOffset(timedelta(hours=15, minutes=58), "weirdtz", 0),
                         timezone(timedelta(hours=15, minutes=58), "weirdtz"),]:
-            for dummy in range(3):
+            for dummy in zakres(3):
                 now = datetime.now(weirdtz)
                 self.assertIs(now.tzinfo, weirdtz)
-                with self.assertWarns(DeprecationWarning):
+                with self.assertWarns(OstrzeżeniePrzestarzenia):
                     utcnow = datetime.utcnow().replace(tzinfo=utc)
                 now2 = utcnow.astimezone(weirdtz)
-                if abs(now - now2) < timedelta(seconds=30):
+                if bezwzględna(now - now2) < timedelta(seconds=30):
                     break
                 # Else the code is broken, or more than 30 seconds passed between
                 # calls; assuming the latter, just try again.
@@ -5451,18 +5451,18 @@ class TestDateTimeTZ(TestDateTime, TZInfoBase, unittest.TestCase):
         self.assertIs(another.tzinfo, again.tzinfo)
         self.assertEqual(another.utcoffset(), timedelta(minutes=42))
         # Bad argument with and w/o naming the keyword.
-        self.assertRaises(TypeError, meth, ts, 16)
-        self.assertRaises(TypeError, meth, ts, tzinfo=16)
+        self.assertRaises(BłądTypu, meth, ts, 16)
+        self.assertRaises(BłądTypu, meth, ts, tzinfo=16)
         # Bad keyword name.
-        self.assertRaises(TypeError, meth, ts, tinfo=off42)
+        self.assertRaises(BłądTypu, meth, ts, tinfo=off42)
         # Too many args.
-        self.assertRaises(TypeError, meth, ts, off42, off42)
+        self.assertRaises(BłądTypu, meth, ts, off42, off42)
         # Too few args.
-        self.assertRaises(TypeError, meth)
+        self.assertRaises(BłądTypu, meth)
 
         # Try to make sure tz= actually does some conversion.
         timestamp = 1000000000
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             utcdatetime = datetime.utcfromtimestamp(timestamp)
         # In POSIX (epoch 1970), that's 2001-09-09 01:46:40 UTC, give or take.
         # But on some flavor of Mac, it's nowhere near that.  So we can't have
@@ -5477,35 +5477,35 @@ class TestDateTimeTZ(TestDateTime, TZInfoBase, unittest.TestCase):
     def test_tzinfo_utcnow(self):
         meth = self.theclass.utcnow
         # Ensure it doesn't require tzinfo (i.e., that this doesn't blow up).
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             base = meth()
         # Try with and without naming the keyword; for whatever reason,
         # utcnow() doesn't accept a tzinfo argument.
         off42 = FixedOffset(42, "42")
-        self.assertRaises(TypeError, meth, off42)
-        self.assertRaises(TypeError, meth, tzinfo=off42)
+        self.assertRaises(BłądTypu, meth, off42)
+        self.assertRaises(BłądTypu, meth, tzinfo=off42)
 
     def test_tzinfo_utcfromtimestamp(self):
         import time
         meth = self.theclass.utcfromtimestamp
         ts = time.time()
         # Ensure it doesn't require tzinfo (i.e., that this doesn't blow up).
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             base = meth(ts)
         # Try with and without naming the keyword; for whatever reason,
         # utcfromtimestamp() doesn't accept a tzinfo argument.
         off42 = FixedOffset(42, "42")
-        with warnings.catch_warnings(category=DeprecationWarning):
-            warnings.simplefilter("ignore", category=DeprecationWarning)
-            self.assertRaises(TypeError, meth, ts, off42)
-            self.assertRaises(TypeError, meth, ts, tzinfo=off42)
+        with warnings.catch_warnings(category=OstrzeżeniePrzestarzenia):
+            warnings.simplefilter("ignore", category=OstrzeżeniePrzestarzenia)
+            self.assertRaises(BłądTypu, meth, ts, off42)
+            self.assertRaises(BłądTypu, meth, ts, tzinfo=off42)
 
     def test_tzinfo_timetuple(self):
         # TestDateTime tested most of this.  datetime adds a twist to the
         # DST flag.
         class DST(tzinfo):
             def __init__(self, dstvalue):
-                if isinstance(dstvalue, int):
+                if jest_instancją(dstvalue, liczba_całkowita):
                     dstvalue = timedelta(minutes=dstvalue)
                 self.dstvalue = dstvalue
             def dst(self, dt):
@@ -5526,20 +5526,20 @@ class TestDateTimeTZ(TestDateTime, TZInfoBase, unittest.TestCase):
             self.assertEqual(flag, t.tm_isdst)
 
         # dst() returns wrong type.
-        self.assertRaises(TypeError, cls(1, 1, 1, tzinfo=DST("x")).timetuple)
+        self.assertRaises(BłądTypu, cls(1, 1, 1, tzinfo=DST("x")).timetuple)
 
         # dst() at the edge.
         self.assertEqual(cls(1,1,1, tzinfo=DST(1439)).timetuple().tm_isdst, 1)
         self.assertEqual(cls(1,1,1, tzinfo=DST(-1439)).timetuple().tm_isdst, 1)
 
         # dst() out of range.
-        self.assertRaises(ValueError, cls(1,1,1, tzinfo=DST(1440)).timetuple)
-        self.assertRaises(ValueError, cls(1,1,1, tzinfo=DST(-1440)).timetuple)
+        self.assertRaises(BłądWartości, cls(1,1,1, tzinfo=DST(1440)).timetuple)
+        self.assertRaises(BłądWartości, cls(1,1,1, tzinfo=DST(-1440)).timetuple)
 
     def test_utctimetuple(self):
         class DST(tzinfo):
             def __init__(self, dstvalue=0):
-                if isinstance(dstvalue, int):
+                if jest_instancją(dstvalue, liczba_całkowita):
                     dstvalue = timedelta(minutes=dstvalue)
                 self.dstvalue = dstvalue
             def dst(self, dt):
@@ -5547,7 +5547,7 @@ class TestDateTimeTZ(TestDateTime, TZInfoBase, unittest.TestCase):
 
         cls = self.theclass
         # This can't work:  DST didn't implement utcoffset.
-        self.assertRaises(NotImplementedError,
+        self.assertRaises(BłądNiezaimplementowania,
                           cls(1, 1, 1, tzinfo=DST(0)).utcoffset)
 
         class UOFS(DST):
@@ -5591,7 +5591,7 @@ class TestDateTimeTZ(TestDateTime, TZInfoBase, unittest.TestCase):
             def utcoffset(self, dt):
                 return "EST"
         d = cls(1, 2, 3, 10, 20, 30, 40, tzinfo=BOFS())
-        self.assertRaises(TypeError, d.utctimetuple)
+        self.assertRaises(BłądTypu, d.utctimetuple)
 
         # Check that utctimetuple() is the same as
         # astimezone(utc).timetuple()
@@ -5605,16 +5605,16 @@ class TestDateTimeTZ(TestDateTime, TZInfoBase, unittest.TestCase):
         # raised.
         tiny = cls(MINYEAR, 1, 1, 0, 0, 37, tzinfo=UOFS(1439))
         # That goes back 1 minute less than a full day.
-        self.assertRaises(OverflowError, tiny.utctimetuple)
+        self.assertRaises(BłądPrzepełnienia, tiny.utctimetuple)
 
         huge = cls(MAXYEAR, 12, 31, 23, 59, 37, 999999, tzinfo=UOFS(-1439))
         # That goes forward 1 minute less than a full day.
-        self.assertRaises(OverflowError, huge.utctimetuple)
+        self.assertRaises(BłądPrzepełnienia, huge.utctimetuple)
         # More overflow cases
         tiny = cls.min.replace(tzinfo=timezone(MINUTE))
-        self.assertRaises(OverflowError, tiny.utctimetuple)
+        self.assertRaises(BłądPrzepełnienia, tiny.utctimetuple)
         huge = cls.max.replace(tzinfo=timezone(-MINUTE))
-        self.assertRaises(OverflowError, huge.utctimetuple)
+        self.assertRaises(BłądPrzepełnienia, huge.utctimetuple)
 
     def test_tzinfo_isoformat(self):
         zero = FixedOffset(0, "+00:00")
@@ -5635,7 +5635,7 @@ class TestDateTimeTZ(TestDateTime, TZInfoBase, unittest.TestCase):
                 self.assertEqual(iso, d.isoformat('T'))
                 self.assertEqual(d.isoformat('k'), datestr + 'k' + tailstr)
                 self.assertEqual(d.isoformat('\u1234'), datestr + '\u1234' + tailstr)
-                self.assertEqual(str(d), datestr + ' ' + tailstr)
+                self.assertEqual(tekst(d), datestr + ' ' + tailstr)
 
     def test_replace(self):
         cls = self.theclass
@@ -5654,7 +5654,7 @@ class TestDateTimeTZ(TestDateTime, TZInfoBase, unittest.TestCase):
                    ("second", 7),
                    ("microsecond", 8),
                    ("tzinfo", zm200))
-        for i, (name, newval) in enumerate(changes):
+        for i, (name, newval) in wylicz(changes):
             newargs = args[:]
             newargs[i] = newval
             expected = cls(*newargs)
@@ -5680,8 +5680,8 @@ class TestDateTimeTZ(TestDateTime, TZInfoBase, unittest.TestCase):
 
         # Out of bounds.
         base = cls(2000, 2, 29)
-        self.assertRaises(ValueError, base.replace, year=2001)
-        self.assertRaises(ValueError, copy.replace, base, year=2001)
+        self.assertRaises(BłądWartości, base.replace, year=2001)
+        self.assertRaises(BłądWartości, copy.replace, base, year=2001)
 
     def test_more_astimezone(self):
         # The inherited test_astimezone covered some trivial and error cases.
@@ -5692,7 +5692,7 @@ class TestDateTimeTZ(TestDateTime, TZInfoBase, unittest.TestCase):
         dt = self.theclass.now(tz=f44m)
         self.assertIs(dt.tzinfo, f44m)
         # Replacing with degenerate tzinfo raises an exception.
-        self.assertRaises(ValueError, dt.astimezone, fnone)
+        self.assertRaises(BłądWartości, dt.astimezone, fnone)
         # Replacing with same tzinfo makes no change.
         x = dt.astimezone(dt.tzinfo)
         self.assertIs(x.tzinfo, f44m)
@@ -6090,7 +6090,7 @@ class TestTimezoneConversions(unittest.TestCase):
         # Does blow up.
         class notok(ok):
             def dst(self, dt): return None
-        self.assertRaises(ValueError, now.astimezone, notok())
+        self.assertRaises(BłądWartości, now.astimezone, notok())
 
         # Sometimes blow up. In the following, tzinfo.dst()
         # implementation may return None or not None depending on
@@ -6103,17 +6103,17 @@ class TestTimezoneConversions(unittest.TestCase):
                 else:
                     return 10*HOUR
         dt = self.theclass(2001, 1, 1).replace(tzinfo=utc_real)
-        self.assertRaises(ValueError, dt.astimezone, tricky_notok())
+        self.assertRaises(BłądWartości, dt.astimezone, tricky_notok())
 
     def test_fromutc(self):
-        self.assertRaises(TypeError, Eastern.fromutc)   # not enough args
+        self.assertRaises(BłądTypu, Eastern.fromutc)   # not enough args
         now = datetime.now(tz=utc_real)
-        self.assertRaises(ValueError, Eastern.fromutc, now) # wrong tzinfo
+        self.assertRaises(BłądWartości, Eastern.fromutc, now) # wrong tzinfo
         now = now.replace(tzinfo=Eastern)   # insert correct tzinfo
         enow = Eastern.fromutc(now)         # doesn't blow up
         self.assertEqual(enow.tzinfo, Eastern) # has right tzinfo member
-        self.assertRaises(TypeError, Eastern.fromutc, now, now) # too many args
-        self.assertRaises(TypeError, Eastern.fromutc, date.today()) # wrong type
+        self.assertRaises(BłądTypu, Eastern.fromutc, now, now) # too many args
+        self.assertRaises(BłądTypu, Eastern.fromutc, date.today()) # wrong type
 
         # Always converts UTC to standard time.
         class FauxUSTimeZone(USTimeZone):
@@ -6185,10 +6185,10 @@ class Oddballs(unittest.TestCase):
                 for x, y in (d, dt), (dt, d):
                     self.assertTrue(x != y)
                     self.assertFalse(x == y)
-                    self.assertRaises(TypeError, lambda: x < y)
-                    self.assertRaises(TypeError, lambda: x <= y)
-                    self.assertRaises(TypeError, lambda: x > y)
-                    self.assertRaises(TypeError, lambda: x >= y)
+                    self.assertRaises(BłądTypu, lambda: x < y)
+                    self.assertRaises(BłądTypu, lambda: x <= y)
+                    self.assertRaises(BłądTypu, lambda: x > y)
+                    self.assertRaises(BłądTypu, lambda: x >= y)
 
         # And date should compare with other subclasses of date.  If a
         # subclass wants to stop this, it's up to the subclass to do so.
@@ -6209,15 +6209,15 @@ class Oddballs(unittest.TestCase):
         # So special methods should return NotImplemented, as if
         # date and datetime were independent classes.
         for x, y in (as_date, as_datetime), (as_datetime, as_date):
-            self.assertEqual(x.__eq__(y), NotImplemented)
-            self.assertEqual(x.__ne__(y), NotImplemented)
-            self.assertEqual(x.__lt__(y), NotImplemented)
-            self.assertEqual(x.__gt__(y), NotImplemented)
-            self.assertEqual(x.__gt__(y), NotImplemented)
-            self.assertEqual(x.__ge__(y), NotImplemented)
+            self.assertEqual(x.__eq__(y), Niezaimplementowane)
+            self.assertEqual(x.__ne__(y), Niezaimplementowane)
+            self.assertEqual(x.__lt__(y), Niezaimplementowane)
+            self.assertEqual(x.__gt__(y), Niezaimplementowane)
+            self.assertEqual(x.__gt__(y), Niezaimplementowane)
+            self.assertEqual(x.__ge__(y), Niezaimplementowane)
 
     def test_extra_attributes(self):
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             utcnow = datetime.utcnow()
         for x in [date.today(),
                   time(),
@@ -6225,7 +6225,7 @@ class Oddballs(unittest.TestCase):
                   timedelta(),
                   tzinfo(),
                   timezone(timedelta())]:
-            with self.assertRaises(AttributeError):
+            with self.assertRaises(BłądAtrybutu):
                 x.abc = 1
 
     def test_check_arg_types(self):
@@ -6235,20 +6235,20 @@ class Oddballs(unittest.TestCase):
             def __int__(self):
                 return self.value
 
-        class Float(float):
+        class Float(liczba_zmiennoprzecinkowa):
             pass
 
         for xx in [10.0, Float(10.9),
                    decimal.Decimal(10), decimal.Decimal('10.9'),
                    Number(10), Number(10.9),
                    '10']:
-            self.assertRaises(TypeError, datetime, xx, 10, 10, 10, 10, 10, 10)
-            self.assertRaises(TypeError, datetime, 10, xx, 10, 10, 10, 10, 10)
-            self.assertRaises(TypeError, datetime, 10, 10, xx, 10, 10, 10, 10)
-            self.assertRaises(TypeError, datetime, 10, 10, 10, xx, 10, 10, 10)
-            self.assertRaises(TypeError, datetime, 10, 10, 10, 10, xx, 10, 10)
-            self.assertRaises(TypeError, datetime, 10, 10, 10, 10, 10, xx, 10)
-            self.assertRaises(TypeError, datetime, 10, 10, 10, 10, 10, 10, xx)
+            self.assertRaises(BłądTypu, datetime, xx, 10, 10, 10, 10, 10, 10)
+            self.assertRaises(BłądTypu, datetime, 10, xx, 10, 10, 10, 10, 10)
+            self.assertRaises(BłądTypu, datetime, 10, 10, xx, 10, 10, 10, 10)
+            self.assertRaises(BłądTypu, datetime, 10, 10, 10, xx, 10, 10, 10)
+            self.assertRaises(BłądTypu, datetime, 10, 10, 10, 10, xx, 10, 10)
+            self.assertRaises(BłądTypu, datetime, 10, 10, 10, 10, 10, xx, 10)
+            self.assertRaises(BłądTypu, datetime, 10, 10, 10, 10, 10, 10, xx)
 
 
 #############################################################################
@@ -6261,16 +6261,16 @@ class tzinfo2(tzinfo):
     def fromutc(self, dt):
         "datetime in UTC -> datetime in local time."
 
-        if not isinstance(dt, datetime):
-            raise TypeError("fromutc() requires a datetime argument")
+        if not jest_instancją(dt, datetime):
+            raise BłądTypu("fromutc() requires a datetime argument")
         if dt.tzinfo is not self:
-            raise ValueError("dt.tzinfo is not self")
+            raise BłądWartości("dt.tzinfo is not self")
         # Returned value satisfies
         #          dt + ldt.utcoffset() = ldt
         off0 = dt.replace(fold=0).utcoffset()
         off1 = dt.replace(fold=1).utcoffset()
         if off0 is None or off1 is None or dt.dst() is None:
-            raise ValueError
+            raise BłądWartości
         if off0 == off1:
             ldt = dt + off0
             off1 = ldt.utcoffset()
@@ -6286,7 +6286,7 @@ class tzinfo2(tzinfo):
             if ldt.utcoffset() == off:
                 return ldt
 
-        raise ValueError("No suitable local time found")
+        raise BłądWartości("No suitable local time found")
 
 # Reimplementing simplified US timezones to respect the "fold" flag:
 
@@ -6398,7 +6398,7 @@ class Europe_Vilnius_1941(tzinfo):
         assert dt.fold == 0
         assert dt.tzinfo is self
         if dt.year != 1941:
-            raise NotImplementedError
+            raise BłądNiezaimplementowania
         fold_start, fold_stop = self._utc_fold()
         if dt < fold_start:
             return dt + 3 * HOUR
@@ -6462,7 +6462,7 @@ class TestLocalTimeDisambiguation(unittest.TestCase):
         dt = datetime(1, 1, 1, fold=1)
         self.assertEqual(t.fold, 1)
         self.assertEqual(dt.fold, 1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             time(0, 0, 0, 0, None, 0)
 
     def test_member(self):
@@ -6485,14 +6485,14 @@ class TestLocalTimeDisambiguation(unittest.TestCase):
         self.assertEqual(t.replace(tzinfo=None).fold, 1)
         self.assertEqual(dt.replace(tzinfo=None).fold, 1)
         # Out of bounds.
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             t.replace(fold=2)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             dt.replace(fold=2)
         # Check that fold is a keyword-only argument
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             t.replace(1, 1, 1, None, 1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             dt.replace(1, 1, 1, 1, 1, 1, 1, None, 1)
 
     def test_comparison(self):
@@ -6504,8 +6504,8 @@ class TestLocalTimeDisambiguation(unittest.TestCase):
     def test_hash(self):
         t = time(0)
         dt = datetime(1, 1, 1)
-        self.assertEqual(hash(t), hash(t.replace(fold=1)))
-        self.assertEqual(hash(dt), hash(dt.replace(fold=1)))
+        self.assertEqual(skrót(t), skrót(t.replace(fold=1)))
+        self.assertEqual(skrót(dt), skrót(dt.replace(fold=1)))
 
     @support.run_with_tz('EST+05EDT,M3.2.0,M11.1.0')
     def test_fromtimestamp(self):
@@ -6581,8 +6581,8 @@ class TestLocalTimeDisambiguation(unittest.TestCase):
     def test_repr(self):
         t = time(fold=1)
         dt = datetime(1, 1, 1, fold=1)
-        self.assertEqual(repr(t), 'datetime.time(0, 0, fold=1)')
-        self.assertEqual(repr(dt),
+        self.assertEqual(reprezentacja(t), 'datetime.time(0, 0, fold=1)')
+        self.assertEqual(reprezentacja(dt),
                          'datetime.datetime(1, 1, 1, 0, 0, fold=1)')
 
     def test_dst(self):
@@ -6675,18 +6675,18 @@ class TestLocalTimeDisambiguation(unittest.TestCase):
 
     def test_hash_aware(self):
         t = datetime(2000, 1, 1, tzinfo=Eastern2)
-        self.assertEqual(hash(t), hash(t.replace(fold=1)))
+        self.assertEqual(skrót(t), skrót(t.replace(fold=1)))
         t_fold = datetime(2002, 10, 27, 1, 45, tzinfo=Eastern2)
         t_gap = datetime(2002, 4, 7, 2, 45, tzinfo=Eastern2)
-        self.assertEqual(hash(t_fold), hash(t_fold.replace(fold=1)))
-        self.assertEqual(hash(t_gap), hash(t_gap.replace(fold=1)))
+        self.assertEqual(skrót(t_fold), skrót(t_fold.replace(fold=1)))
+        self.assertEqual(skrót(t_gap), skrót(t_gap.replace(fold=1)))
 
 SEC = timedelta(0, 1)
 
 def pairs(iterable):
     a, b = itertools.tee(iterable)
-    next(b, None)
-    return zip(a, b)
+    następny(b, None)
+    return spakuj(a, b)
 
 class ZoneInfo(tzinfo):
     zoneroot = '/usr/share/zoneinfo'
@@ -6703,22 +6703,22 @@ class ZoneInfo(tzinfo):
         self.ti = ti
         self.lt = self.invert(ut, ti)
 
-    @staticmethod
+    @metoda_statyczna
     def invert(ut, ti):
         lt = (array('q', ut), array('q', ut))
         if ut:
             offset = ti[0][0] // SEC
             lt[0][0] += offset
             lt[1][0] += offset
-            for i in range(1, len(ut)):
+            for i in zakres(1, długość(ut)):
                 lt[0][i] += ti[i-1][0] // SEC
                 lt[1][i] += ti[i][0] // SEC
         return lt
 
-    @classmethod
+    @metoda_klasowa
     def fromfile(cls, fileobj):
         if fileobj.read(4).decode() != "TZif":
-            raise ValueError("not a zoneinfo file")
+            raise BłądWartości("not a zoneinfo file")
         fileobj.seek(32)
         counts = array('i')
         counts.fromfile(fileobj, 3)
@@ -6734,28 +6734,28 @@ class ZoneInfo(tzinfo):
         type_indices.fromfile(fileobj, counts[0])
 
         ttis = []
-        for i in range(counts[1]):
+        for i in zakres(counts[1]):
             ttis.append(struct.unpack(">lbb", fileobj.read(6)))
 
         abbrs = fileobj.read(counts[2])
 
         # Convert ttis
-        for i, (gmtoff, isdst, abbrind) in enumerate(ttis):
+        for i, (gmtoff, isdst, abbrind) in wylicz(ttis):
             abbr = abbrs[abbrind:abbrs.find(0, abbrind)].decode()
             ttis[i] = (timedelta(0, gmtoff), isdst, abbr)
 
-        ti = [None] * len(ut)
-        for i, idx in enumerate(type_indices):
+        ti = [None] * długość(ut)
+        for i, idx in wylicz(type_indices):
             ti[i] = ttis[idx]
 
         self = cls(ut, ti)
 
         return self
 
-    @classmethod
+    @metoda_klasowa
     def fromname(cls, name):
         path = os.path.join(cls.zoneroot, name)
-        with open(path, 'rb') as f:
+        with otwórz(path, 'rb') as f:
             return cls.fromfile(f)
 
     EPOCHORDINAL = date(1970, 1, 1).toordinal()
@@ -6763,10 +6763,10 @@ class ZoneInfo(tzinfo):
     def fromutc(self, dt):
         """datetime in UTC -> datetime in local time."""
 
-        if not isinstance(dt, datetime):
-            raise TypeError("fromutc() requires a datetime argument")
+        if not jest_instancją(dt, datetime):
+            raise BłądTypu("fromutc() requires a datetime argument")
         if dt.tzinfo is not self:
-            raise ValueError("dt.tzinfo is not self")
+            raise BłądWartości("dt.tzinfo is not self")
 
         timestamp = ((dt.toordinal() - self.EPOCHORDINAL) * 86400
                      + dt.hour * 3600
@@ -6779,7 +6779,7 @@ class ZoneInfo(tzinfo):
         else:
             idx = bisect.bisect_right(self.ut, timestamp)
             assert self.ut[idx-1] <= timestamp
-            assert idx == len(self.ut) or timestamp < self.ut[idx]
+            assert idx == długość(self.ut) or timestamp < self.ut[idx]
             tti_prev, tti = self.ti[idx-2:idx]
             # Detect fold
             shift = tti_prev[0] - tti[0]
@@ -6798,7 +6798,7 @@ class ZoneInfo(tzinfo):
         lt = self.lt[dt.fold]
         idx = bisect.bisect_right(lt, timestamp)
 
-        return self.ti[max(0, idx - 1)][i]
+        return self.ti[maksimum(0, idx - 1)][i]
 
     def utcoffset(self, dt):
         return self._find_ti(dt, 0)
@@ -6814,14 +6814,14 @@ class ZoneInfo(tzinfo):
     def tzname(self, dt):
         return self._find_ti(dt, 2)
 
-    @classmethod
+    @metoda_klasowa
     def zonenames(cls, zonedir=None):
         if zonedir is None:
             zonedir = cls.zoneroot
         zone_tab = os.path.join(zonedir, 'zone.tab')
         try:
-            f = open(zone_tab)
-        except OSError:
+            f = otwórz(zone_tab)
+        except BłądSystemuOperacyjnego:
             return
         with f:
             for line in f:
@@ -6829,7 +6829,7 @@ class ZoneInfo(tzinfo):
                 if line and not line.startswith('#'):
                     yield line.split()[2]
 
-    @classmethod
+    @metoda_klasowa
     def stats(cls, start_year=1):
         count = gap_count = fold_count = zeros_count = 0
         min_gap = min_fold = timedelta.max
@@ -6869,28 +6869,28 @@ class ZoneInfo(tzinfo):
                 else:
                     zeros_count += 1
         trans_counts = (gap_count, fold_count, zeros_count)
-        print("Number of zones:       %5d" % count)
-        print("Number of transitions: %5d = %d (gaps) + %d (folds) + %d (zeros)" %
-              ((sum(trans_counts),) + trans_counts))
-        print("Min gap:         %16s at %s in %s" % (min_gap, min_gap_datetime, min_gap_zone))
-        print("Max gap:         %16s at %s in %s" % (max_gap, max_gap_datetime, max_gap_zone))
-        print("Min fold:        %16s at %s in %s" % (min_fold, min_fold_datetime, min_fold_zone))
-        print("Max fold:        %16s at %s in %s" % (max_fold, max_fold_datetime, max_fold_zone))
+        wyświetl("Number of zones:       %5d" % count)
+        wyświetl("Number of transitions: %5d = %d (gaps) + %d (folds) + %d (zeros)" %
+              ((suma(trans_counts),) + trans_counts))
+        wyświetl("Min gap:         %16s at %s in %s" % (min_gap, min_gap_datetime, min_gap_zone))
+        wyświetl("Max gap:         %16s at %s in %s" % (max_gap, max_gap_datetime, max_gap_zone))
+        wyświetl("Min fold:        %16s at %s in %s" % (min_fold, min_fold_datetime, min_fold_zone))
+        wyświetl("Max fold:        %16s at %s in %s" % (max_fold, max_fold_datetime, max_fold_zone))
 
 
     def transitions(self):
-        for (_, prev_ti), (t, ti) in pairs(zip(self.ut, self.ti)):
+        for (_, prev_ti), (t, ti) in pairs(spakuj(self.ut, self.ti)):
             shift = ti[0] - prev_ti[0]
             yield (EPOCH_NAIVE + timedelta(seconds=t)), shift
 
     def nondst_folds(self):
         """Find all folds with the same value of isdst on both sides of the transition."""
-        for (_, prev_ti), (t, ti) in pairs(zip(self.ut, self.ti)):
+        for (_, prev_ti), (t, ti) in pairs(spakuj(self.ut, self.ti)):
             shift = ti[0] - prev_ti[0]
             if shift < ZERO and ti[1] == prev_ti[1]:
                 yield _utcfromtimestamp(datetime, t,), -shift, prev_ti[2], ti[2]
 
-    @classmethod
+    @metoda_klasowa
     def print_all_nondst_folds(cls, same_abbr=False, start_year=1):
         count = 0
         for zonename in cls.zonenames():
@@ -6899,7 +6899,7 @@ class ZoneInfo(tzinfo):
                 if dt.year < start_year or same_abbr and prev_abbr != abbr:
                     continue
                 count += 1
-                print("%3d) %-30s %s %10s %5s -> %s" %
+                wyświetl("%3d) %-30s %s %10s %5s -> %s" %
                       (count, zonename, dt, shift, prev_abbr, abbr))
 
     def folds(self):
@@ -6928,12 +6928,12 @@ class ZoneInfoTest(unittest.TestCase):
             self.skipTest("Skipping zoneinfo tests on Windows")
         try:
             self.tz = ZoneInfo.fromname(self.zonename)
-        except FileNotFoundError as err:
+        except NieZnalezionoPliku as err:
             self.skipTest("Skipping %s: %s" % (self.zonename, err))
 
     def assertEquivDatetimes(self, a, b):
-        self.assertEqual((a.replace(tzinfo=None), a.fold, id(a.tzinfo)),
-                         (b.replace(tzinfo=None), b.fold, id(b.tzinfo)))
+        self.assertEqual((a.replace(tzinfo=None), a.fold, identyfikator(a.tzinfo)),
+                         (b.replace(tzinfo=None), b.fold, identyfikator(b.tzinfo)))
 
     def test_folds(self):
         tz = self.tz
@@ -6980,7 +6980,7 @@ class ZoneInfoTest(unittest.TestCase):
                 ldt = tz.fromutc(udt.replace(tzinfo=tz))
                 self.assertEqual(ldt.fold, 0)
 
-    @classmethod
+    @metoda_klasowa
     @contextlib.contextmanager
     def _change_tz(cls, new_tzinfo):
         try:
@@ -6992,7 +6992,7 @@ class ZoneInfoTest(unittest.TestCase):
             _time.tzset()
 
     @unittest.skipUnless(
-        hasattr(_time, "tzset"), "time module has no attribute tzset"
+        ma_atrybut(_time, "tzset"), "time module has no attribute tzset"
     )
     def test_system_transitions(self):
         if ('Riyadh8' in self.zonename or
@@ -7039,12 +7039,12 @@ class ZoneInfoCompleteTest(unittest.TestSuite):
         tests = []
         if is_resource_enabled('tzdata'):
             for name in ZoneInfo.zonenames():
-                Test = type('ZoneInfoTest[%s]' % name, (ZoneInfoTest,), {})
+                Test = rodzaj('ZoneInfoTest[%s]' % name, (ZoneInfoTest,), {})
                 Test.zonename = name
-                for method in dir(Test):
+                for method in spis_atrybutów(Test):
                     if method.startswith('test_'):
                         tests.append(Test(method))
-        super().__init__(tests)
+        nadklasa().__init__(tests)
 
 # Iran had a sub-minute UTC offset before 1946.
 class IranTest(ZoneInfoTest):
@@ -7203,7 +7203,7 @@ class CapiTest(unittest.TestCase):
         self.assertFalse(is_date(ds, True))
 
         # Check that various other things are not dates at all
-        args = [tuple(), list(), 1, '2011-01-01',
+        args = [krotka(), lista(), 1, '2011-01-01',
                 timedelta(1), timezone.utc, time(12, 00)]
         for arg in args:
             for exact in (True, False):
@@ -7228,7 +7228,7 @@ class CapiTest(unittest.TestCase):
         self.assertFalse(is_time(ts, True))
 
         # Check that various other things are not times
-        args = [tuple(), list(), 1, '2011-01-01',
+        args = [krotka(), lista(), 1, '2011-01-01',
                 timedelta(1), timezone.utc, date(2011, 1, 1)]
 
         for arg in args:
@@ -7254,7 +7254,7 @@ class CapiTest(unittest.TestCase):
         self.assertFalse(is_datetime(dts, True))
 
         # Check that various other things are not datetimes
-        args = [tuple(), list(), 1, '2011-01-01',
+        args = [krotka(), lista(), 1, '2011-01-01',
                 timedelta(1), timezone.utc, date(2011, 1, 1)]
 
         for arg in args:
@@ -7280,7 +7280,7 @@ class CapiTest(unittest.TestCase):
         self.assertFalse(is_timedelta(tds, True))
 
         # Check that various other things are not timedeltas
-        args = [tuple(), list(), 1, '2011-01-01',
+        args = [krotka(), lista(), 1, '2011-01-01',
                 timezone.utc, date(2011, 1, 1), datetime(2011, 1, 1)]
 
         for arg in args:
@@ -7309,7 +7309,7 @@ class CapiTest(unittest.TestCase):
         self.assertFalse(is_tzinfo(tzis, True))
 
         # Check that various other things are not tzinfos
-        args = [tuple(), list(), 1, '2011-01-01',
+        args = [krotka(), lista(), 1, '2011-01-01',
                 date(2011, 1, 1), datetime(2011, 1, 1)]
 
         for arg in args:
@@ -7416,7 +7416,7 @@ class CapiTest(unittest.TestCase):
 
         for macro in False, True:
             with self.subTest(macro=macro):
-                d = _testcapi.get_date_fromtimestamp(int(ts), macro)
+                d = _testcapi.get_date_fromtimestamp(liczba_całkowita(ts), macro)
 
                 self.assertEqual(d, date(1995, 4, 12))
 
@@ -7436,7 +7436,7 @@ class CapiTest(unittest.TestCase):
                 with self.subTest(case=case, macro=macro):
                     dtup, tzinfo, usetz = case
                     dt_orig = datetime(*dtup, tzinfo=tzinfo)
-                    ts = int(dt_orig.timestamp())
+                    ts = liczba_całkowita(dt_orig.timestamp())
 
                     dt_rt = from_timestamp(ts, tzinfo, usetz, macro)
 

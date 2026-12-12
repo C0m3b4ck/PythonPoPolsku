@@ -33,7 +33,7 @@ def grep(text, io=None, flist=None):
     """
     root = text._root()
     engine = searchengine.get(root)
-    if not hasattr(engine, "_grepdialog"):
+    if not ma_atrybut(engine, "_grepdialog"):
         engine._grepdialog = GrepDialog(root, engine, flist)
     dialog = engine._grepdialog
     searchphrase = text.get("sel.first", "sel.last")
@@ -56,7 +56,7 @@ def default_glob(path):
 
 def walk_error(msg):
     "Handle os.walk error."
-    print(msg)
+    wyświetl(msg)
 
 
 def findfiles(folder, pattern, recursive):
@@ -96,7 +96,7 @@ class GrepDialog(SearchDialogBase):
             recvar: Boolean value of Checkbutton widget for
                 traversing through subdirectories.
         """
-        super().__init__(root, engine)
+        nadklasa().__init__(root, engine)
         self.flist = flist
         self.globvar = StringVar(root)
         self.recvar = BooleanVar(root)
@@ -174,26 +174,26 @@ class GrepDialog(SearchDialogBase):
         folder, filepat = os.path.split(path)
         if not folder:
             folder = os.curdir
-        filelist = sorted(findfiles(folder, filepat, self.recvar.get()))
+        filelist = posortuj(findfiles(folder, filepat, self.recvar.get()))
         self.close()
         pat = self.engine.getpat()
-        print(f"Searching {pat!r} in {path} ...")
+        wyświetl(f"Searching {pat!r} in {path} ...")
         hits = 0
         try:
             for fn in filelist:
                 try:
-                    with open(fn, errors='replace') as f:
-                        for lineno, line in enumerate(f, 1):
+                    with otwórz(fn, errors='replace') as f:
+                        for lineno, line in wylicz(f, 1):
                             if line[-1:] == '\n':
                                 line = line[:-1]
                             if prog.search(line):
                                 sys.stdout.write(f"{fn}: {lineno}: {line}\n")
                                 hits += 1
-                except OSError as msg:
-                    print(msg)
-            print(f"Hits found: {hits}\n(Hint: right-click to open locations.)"
+                except BłądSystemuOperacyjnego as msg:
+                    wyświetl(msg)
+            wyświetl(f"Hits found: {hits}\n(Hint: right-click to open locations.)"
                   if hits else "No hits.")
-        except AttributeError:
+        except BłądAtrybutu:
             # Tk window has been closed, OutputWindow.text = None,
             # so in OW.write, OW.text.insert fails.
             pass
@@ -206,7 +206,7 @@ def _grep_dialog(parent):  # htest #
 
     top = Toplevel(parent)
     top.title("Test GrepDialog")
-    x, y = map(int, parent.geometry().split('+')[1:])
+    x, y = przekształć(liczba_całkowita, parent.geometry().split('+')[1:])
     top.geometry(f"+{x}+{y + 175}")
 
     flist = PyShellFileList(top)

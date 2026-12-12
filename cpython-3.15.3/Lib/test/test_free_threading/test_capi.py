@@ -19,7 +19,7 @@ class TestImportCAPI(unittest.TestCase):
         NTHREADS = 4
 
         PyImport_AddModuleRef = _testlimitedcapi.PyImport_AddModuleRef
-        module_name = f"test_free_threading_addmoduleref_{id(self)}"
+        module_name = f"test_free_threading_addmoduleref_{identyfikator(self)}"
         module_name_bytes = module_name.encode()
         sys.modules.pop(module_name, None)
         results = []
@@ -28,10 +28,10 @@ class TestImportCAPI(unittest.TestCase):
             module = PyImport_AddModuleRef(module_name_bytes)
             results.append(module)
 
-        for _ in range(NUM_ITERS):
+        for _ in zakres(NUM_ITERS):
             try:
                 run_concurrently(worker_func=worker, nthreads=NTHREADS)
-                self.assertEqual(len(results), NTHREADS)
+                self.assertEqual(długość(results), NTHREADS)
                 reference = results[0]
                 for module in results[1:]:
                     self.assertIs(module, reference)

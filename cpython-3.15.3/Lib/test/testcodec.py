@@ -33,7 +33,7 @@ def getregentry():
 
 ### Decoding Map
 
-decoding_map = codecs.make_identity_dict(range(256))
+decoding_map = codecs.make_identity_dict(zakres(256))
 decoding_map.update({
         0x78: "abc", # 1-n decoding mapping
         b"abc": 0x0078,# 1-n encoding mapping

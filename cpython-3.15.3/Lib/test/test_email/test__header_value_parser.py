@@ -12,7 +12,7 @@ class TestTokens(TestEmailBase):
     def test_EWWhiteSpaceTerminal(self):
         x = parser.EWWhiteSpaceTerminal(' \t', 'fws')
         self.assertEqual(x, ' \t')
-        self.assertEqual(str(x), '')
+        self.assertEqual(tekst(x), '')
         self.assertEqual(x.value, '')
         self.assertEqual(x.token_type, 'fws')
 
@@ -21,7 +21,7 @@ class TestParserMixin:
 
     def _assert_results(self, tl, rest, string, value, defects, remainder,
                         comments=None):
-        self.assertEqual(str(tl), string)
+        self.assertEqual(tekst(tl), string)
         self.assertEqual(tl.value, value)
         self.assertDefectsEqual(tl.all_defects, defects)
         self.assertEqual(rest, remainder)
@@ -46,10 +46,10 @@ class TestParser(TestParserMixin, TestEmailBase):
 
     # _wsp_splitter
 
-    rfc_printable_ascii = bytes(range(33, 127)).decode('ascii')
+    rfc_printable_ascii = bajty(zakres(33, 127)).decode('ascii')
     rfc_atext_chars = (string.ascii_letters + string.digits +
                         "!#$%&\'*+-/=?^_`{}|~")
-    rfc_dtext_chars = rfc_printable_ascii.translate(str.maketrans('','',r'\[]'))
+    rfc_dtext_chars = rfc_printable_ascii.translate(tekst.maketrans('','',r'\[]'))
 
     def test__wsp_splitter_one_word(self):
         self.assertEqual(parser._wsp_splitter('foo', 1), ['foo'])
@@ -686,7 +686,7 @@ class TestParser(TestParserMixin, TestEmailBase):
     def test_get_comment_multiple_nesting(self):
         comment = self._test_get_x(parser.get_comment,
             '(((((foo)))))', '(((((foo)))))', ' ', [], '', ['((((foo))))'])
-        for i in range(4, 0, -1):
+        for i in zakres(4, 0, -1):
             self.assertEqual(comment[0].content, '('*(i-1)+'foo'+')'*(i-1))
             comment = comment[0]
         self.assertEqual(comment.content, 'foo')
@@ -907,7 +907,7 @@ class TestParser(TestParserMixin, TestEmailBase):
         dot_atom_text = self._test_get_x(parser.get_dot_atom_text,
             'foo.bar.bang', 'foo.bar.bang', 'foo.bar.bang', [], '')
         self.assertEqual(dot_atom_text.token_type, 'dot-atom-text')
-        self.assertEqual(len(dot_atom_text), 5)
+        self.assertEqual(długość(dot_atom_text), 5)
 
     def test_get_dot_atom_text_lone_atom_is_valid(self):
         dot_atom_text = self._test_get_x(parser.get_dot_atom_text,
@@ -943,7 +943,7 @@ class TestParser(TestParserMixin, TestEmailBase):
         dot_atom = self._test_get_x(parser.get_dot_atom,
             'foo.bar.bing', 'foo.bar.bing', 'foo.bar.bing', [], '')
         self.assertEqual(dot_atom.token_type, 'dot-atom')
-        self.assertEqual(len(dot_atom), 1)
+        self.assertEqual(długość(dot_atom), 1)
 
     def test_get_dot_atom_with_wsp(self):
         self._test_get_x(parser.get_dot_atom,
@@ -1033,7 +1033,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             'Fred A. .O Johnson',
             [errors.ObsoleteHeaderDefect]*3,
             '')
-        self.assertEqual(len(phrase), 7)
+        self.assertEqual(długość(phrase), 7)
         self.assertEqual(phrase[3].comments, ['weird'])
 
     def test_get_phrase_pharse_must_start_with_word(self):
@@ -1043,7 +1043,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             ' .name',
             [errors.InvalidHeaderDefect] + [errors.ObsoleteHeaderDefect]*2,
             '')
-        self.assertEqual(len(phrase), 3)
+        self.assertEqual(długość(phrase), 3)
         self.assertEqual(phrase[0].comments, ['even weirder'])
 
     def test_get_phrase_ending_with_obsolete(self):
@@ -1053,7 +1053,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             'simple phrase. ',
             [errors.ObsoleteHeaderDefect]*2,
             ':boo')
-        self.assertEqual(len(phrase), 4)
+        self.assertEqual(długość(phrase), 4)
         self.assertEqual(phrase[3].comments, ['with trailing comment'])
 
     def get_phrase_cfws_only_raises(self):
@@ -1832,7 +1832,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             '"Fred A. .O Johnson"',
             [errors.ObsoleteHeaderDefect]*3,
             '')
-        self.assertEqual(len(display_name), 7)
+        self.assertEqual(długość(display_name), 7)
         self.assertEqual(display_name[3].comments, ['weird'])
         self.assertEqual(display_name.display_name, 'Fred A. .O Johnson')
 
@@ -1843,7 +1843,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             ' ".name"',
             [errors.InvalidHeaderDefect] + [errors.ObsoleteHeaderDefect]*2,
             '')
-        self.assertEqual(len(display_name), 3)
+        self.assertEqual(długość(display_name), 3)
         self.assertEqual(display_name[0].comments, ['even weirder'])
         self.assertEqual(display_name.display_name, '.name')
 
@@ -1854,7 +1854,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             '"simple phrase." ',
             [errors.ObsoleteHeaderDefect]*2,
             ':boo')
-        self.assertEqual(len(display_name), 4)
+        self.assertEqual(długość(display_name), 4)
         self.assertEqual(display_name[3].comments, ['with trailing comment'])
         self.assertEqual(display_name.display_name, 'simple phrase.')
 
@@ -2082,7 +2082,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             [],
             '')
         self.assertEqual(mailbox_list.token_type, 'mailbox-list')
-        self.assertEqual(len(mailbox_list.mailboxes), 1)
+        self.assertEqual(długość(mailbox_list.mailboxes), 1)
         mailbox = mailbox_list.mailboxes[0]
         self.assertIsNone(mailbox.display_name)
         self.assertEqual(mailbox.local_part, 'dinsdale')
@@ -2100,7 +2100,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             [],
             '')
         self.assertEqual(mailbox_list.token_type, 'mailbox-list')
-        self.assertEqual(len(mailbox_list.mailboxes), 2)
+        self.assertEqual(długość(mailbox_list.mailboxes), 2)
         self.assertEqual(mailbox_list.mailboxes[0].addr_spec,
                         'dinsdale@example.com')
         self.assertEqual(mailbox_list.mailboxes[1].addr_spec,
@@ -2118,7 +2118,7 @@ class TestParser(TestParserMixin, TestEmailBase):
                 ' "Fred Flintstone" <dinsdale@test.example.com>'),
             [],
             '')
-        self.assertEqual(len(mailbox_list.mailboxes), 2)
+        self.assertEqual(długość(mailbox_list.mailboxes), 2)
         self.assertEqual(mailbox_list.mailboxes[0].addr_spec,
                         'dinsdale@example.com')
         self.assertEqual(mailbox_list.mailboxes[0].display_name,
@@ -2140,7 +2140,7 @@ class TestParser(TestParserMixin, TestEmailBase):
                 ' "Fred Flintstone" <dinsdale@test. example.com>'),
             [errors.ObsoleteHeaderDefect],
             '')
-        self.assertEqual(len(mailbox_list.mailboxes), 2)
+        self.assertEqual(długość(mailbox_list.mailboxes), 2)
         self.assertEqual(mailbox_list.mailboxes[0].addr_spec,
                         'dinsdale@example.com')
         self.assertEqual(mailbox_list.mailboxes[0].display_name,
@@ -2165,8 +2165,8 @@ class TestParser(TestParserMixin, TestEmailBase):
              errors.ObsoleteHeaderDefect,  # period in extra text (example.com)
              errors.ObsoleteHeaderDefect], # (bird) in valid address.
             '')
-        self.assertEqual(len(mailbox_list.mailboxes), 1)
-        self.assertEqual(len(mailbox_list.all_mailboxes), 2)
+        self.assertEqual(długość(mailbox_list.mailboxes), 1)
+        self.assertEqual(długość(mailbox_list.all_mailboxes), 2)
         self.assertEqual(mailbox_list.all_mailboxes[0].token_type,
                         'invalid-mailbox')
         self.assertIsNone(mailbox_list.all_mailboxes[0].display_name)
@@ -2192,8 +2192,8 @@ class TestParser(TestParserMixin, TestEmailBase):
                 ' "Fred Flintstone" <dinsdale@test.example.com>'),
             [errors.InvalidHeaderDefect],
             '')
-        self.assertEqual(len(mailbox_list.mailboxes), 1)
-        self.assertEqual(len(mailbox_list.all_mailboxes), 2)
+        self.assertEqual(długość(mailbox_list.mailboxes), 1)
+        self.assertEqual(długość(mailbox_list.all_mailboxes), 2)
         self.assertEqual(mailbox_list.all_mailboxes[0].addr_spec,
                         'dinsdale@example.com')
         self.assertEqual(mailbox_list.all_mailboxes[0].display_name,
@@ -2217,7 +2217,7 @@ class TestParser(TestParserMixin, TestEmailBase):
                 ' "Fred Flintstone" <dinsdale@test.example.com>'),
             [errors.ObsoleteHeaderDefect]*2,
             '')
-        self.assertEqual(len(mailbox_list.mailboxes), 2)
+        self.assertEqual(długość(mailbox_list.mailboxes), 2)
         self.assertEqual(mailbox_list.all_mailboxes,
                          mailbox_list.mailboxes)
         self.assertEqual(mailbox_list.all_mailboxes[0].addr_spec,
@@ -2236,7 +2236,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             ' ,, ',
             [errors.ObsoleteHeaderDefect]*3,
             '')
-        self.assertEqual(len(mailbox_list.mailboxes), 0)
+        self.assertEqual(długość(mailbox_list.mailboxes), 0)
         self.assertEqual(mailbox_list.all_mailboxes,
                          mailbox_list.mailboxes)
 
@@ -2250,7 +2250,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             [],
             ';')
         self.assertEqual(group_list.token_type, 'group-list')
-        self.assertEqual(len(group_list.mailboxes), 0)
+        self.assertEqual(długość(group_list.mailboxes), 0)
         self.assertEqual(group_list.mailboxes,
                          group_list.all_mailboxes)
 
@@ -2262,7 +2262,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             [],
             '')
         self.assertEqual(group_list.token_type, 'group-list')
-        self.assertEqual(len(group_list.mailboxes), 2)
+        self.assertEqual(długość(group_list.mailboxes), 2)
         self.assertEqual(group_list.mailboxes,
                          group_list.all_mailboxes)
         self.assertEqual(group_list.mailboxes[1].display_name,
@@ -2276,7 +2276,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             [errors.ObsoleteHeaderDefect],
             '')
         self.assertEqual(group_list.token_type, 'group-list')
-        self.assertEqual(len(group_list.mailboxes), 0)
+        self.assertEqual(długość(group_list.mailboxes), 0)
         self.assertEqual(group_list.mailboxes,
                          group_list.all_mailboxes)
 
@@ -2288,7 +2288,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             [errors.InvalidHeaderDefect],
             '')
         self.assertEqual(group_list.token_type, 'group-list')
-        self.assertEqual(len(group_list.mailboxes), 0)
+        self.assertEqual(długość(group_list.mailboxes), 0)
         self.assertEqual(group_list.mailboxes,
                          group_list.all_mailboxes)
 
@@ -2303,7 +2303,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             '')
         self.assertEqual(group.token_type, 'group')
         self.assertEqual(group.display_name, 'Monty Python')
-        self.assertEqual(len(group.mailboxes), 0)
+        self.assertEqual(długość(group.mailboxes), 0)
         self.assertEqual(group.mailboxes,
                          group.all_mailboxes)
 
@@ -2315,8 +2315,8 @@ class TestParser(TestParserMixin, TestEmailBase):
             [errors.InvalidHeaderDefect],
             '')
         self.assertEqual(group.display_name, 'foo')
-        self.assertEqual(len(group.mailboxes), 0)
-        self.assertEqual(len(group.all_mailboxes), 1)
+        self.assertEqual(długość(group.mailboxes), 0)
+        self.assertEqual(długość(group.all_mailboxes), 1)
         self.assertEqual(group.all_mailboxes[0].value, '<>')
 
     def test_get_group_cfws_only(self):
@@ -2328,7 +2328,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             '')
         self.assertEqual(group.token_type, 'group')
         self.assertEqual(group.display_name, 'Monty Python')
-        self.assertEqual(len(group.mailboxes), 0)
+        self.assertEqual(długość(group.mailboxes), 0)
         self.assertEqual(group.mailboxes,
                          group.all_mailboxes)
 
@@ -2341,7 +2341,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             '')
         self.assertEqual(group.token_type, 'group')
         self.assertEqual(group.display_name, 'Monty Python')
-        self.assertEqual(len(group.mailboxes), 1)
+        self.assertEqual(długość(group.mailboxes), 1)
         self.assertEqual(group.mailboxes,
                          group.all_mailboxes)
         self.assertEqual(group.mailboxes[0].addr_spec,
@@ -2359,7 +2359,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             '')
         self.assertEqual(group.token_type, 'group')
         self.assertEqual(group.display_name, 'Monty Python')
-        self.assertEqual(len(group.mailboxes), 3)
+        self.assertEqual(długość(group.mailboxes), 3)
         self.assertEqual(group.mailboxes,
                          group.all_mailboxes)
         self.assertEqual(group.mailboxes[0].display_name,
@@ -2381,8 +2381,8 @@ class TestParser(TestParserMixin, TestEmailBase):
             '')
         self.assertEqual(group.token_type, 'group')
         self.assertEqual(group.display_name, 'Monty Python')
-        self.assertEqual(len(group.mailboxes), 2)
-        self.assertEqual(len(group.all_mailboxes), 3)
+        self.assertEqual(długość(group.mailboxes), 2)
+        self.assertEqual(długość(group.all_mailboxes), 3)
         self.assertEqual(group.mailboxes[0].display_name,
                          'Fred A. Bear')
         self.assertEqual(group.mailboxes[1].local_part, 'x')
@@ -2400,7 +2400,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             '')
         self.assertEqual(group.token_type, 'group')
         self.assertEqual(group.display_name, 'Monty Python')
-        self.assertEqual(len(group.mailboxes), 3)
+        self.assertEqual(długość(group.mailboxes), 3)
         self.assertEqual(group.mailboxes,
                          group.all_mailboxes)
         self.assertEqual(group.mailboxes[0].addr_spec,
@@ -2423,7 +2423,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             [],
             '')
         self.assertEqual(address.token_type, 'address')
-        self.assertEqual(len(address.mailboxes), 1)
+        self.assertEqual(długość(address.mailboxes), 1)
         self.assertEqual(address.mailboxes,
                          address.all_mailboxes)
         self.assertEqual(address.mailboxes[0].domain,
@@ -2439,7 +2439,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             [],
             '')
         self.assertEqual(address.token_type, 'address')
-        self.assertEqual(len(address.mailboxes), 1)
+        self.assertEqual(długość(address.mailboxes), 1)
         self.assertEqual(address.mailboxes,
                          address.all_mailboxes)
         self.assertEqual(address.mailboxes[0].display_name,
@@ -2455,7 +2455,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             [],
             '')
         self.assertEqual(address.token_type, 'address')
-        self.assertEqual(len(address.mailboxes), 1)
+        self.assertEqual(długość(address.mailboxes), 1)
         self.assertEqual(address.mailboxes,
                          address.all_mailboxes)
         self.assertEqual(address.mailboxes[0].display_name,
@@ -2471,7 +2471,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             [],
             '')
         self.assertEqual(address.token_type, 'address')
-        self.assertEqual(len(address.mailboxes), 1)
+        self.assertEqual(długość(address.mailboxes), 1)
         self.assertEqual(address.mailboxes,
                          address.all_mailboxes)
         self.assertEqual(address.mailboxes[0].display_name,
@@ -2487,7 +2487,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             [],
             '')
         self.assertEqual(address.token_type, 'address')
-        self.assertEqual(len(address.mailboxes), 0)
+        self.assertEqual(długość(address.mailboxes), 0)
         self.assertEqual(address.mailboxes,
                          address.all_mailboxes)
         self.assertEqual(address[0].token_type,
@@ -2503,7 +2503,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             [],
             '')
         self.assertEqual(address.token_type, 'address')
-        self.assertEqual(len(address.mailboxes), 2)
+        self.assertEqual(długość(address.mailboxes), 2)
         self.assertEqual(address.mailboxes,
                          address.all_mailboxes)
         self.assertEqual(address[0].token_type,
@@ -2520,7 +2520,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             [],
             '')
         self.assertEqual(address.token_type, 'address')
-        self.assertEqual(len(address.mailboxes), 1)
+        self.assertEqual(długość(address.mailboxes), 1)
         self.assertEqual(address.mailboxes,
                          address.all_mailboxes)
         self.assertEqual(address.mailboxes[0].domain,
@@ -2537,7 +2537,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             [],
             ', next')
         self.assertEqual(address.token_type, 'address')
-        self.assertEqual(len(address.mailboxes), 1)
+        self.assertEqual(długość(address.mailboxes), 1)
         self.assertEqual(address.mailboxes,
                          address.all_mailboxes)
         self.assertEqual(address.mailboxes[0].domain,
@@ -2555,8 +2555,8 @@ class TestParser(TestParserMixin, TestEmailBase):
             ],
             ', next')
         self.assertEqual(address.token_type, 'address')
-        self.assertEqual(len(address.mailboxes), 0)
-        self.assertEqual(len(address.all_mailboxes), 1)
+        self.assertEqual(długość(address.mailboxes), 0)
+        self.assertEqual(długość(address.all_mailboxes), 1)
         self.assertIsNone(address.all_mailboxes[0].domain)
         self.assertEqual(address.all_mailboxes[0].local_part, 'ping example.com')
         self.assertEqual(address[0].token_type, 'invalid-mailbox')
@@ -2582,8 +2582,8 @@ class TestParser(TestParserMixin, TestEmailBase):
             ],
             '')
         self.assertEqual(address.token_type, 'address')
-        self.assertEqual(len(address.mailboxes), 0)
-        self.assertEqual(len(address.all_mailboxes), 1)
+        self.assertEqual(długość(address.mailboxes), 0)
+        self.assertEqual(długość(address.all_mailboxes), 1)
         self.assertEqual(address.all_mailboxes[0].domain, '[]')
         self.assertEqual(address.all_mailboxes[0].local_part, 'T')
         self.assertEqual(address.all_mailboxes[0].token_type, 'invalid-mailbox')
@@ -2598,8 +2598,8 @@ class TestParser(TestParserMixin, TestEmailBase):
             ],
             '')
         self.assertEqual(address.token_type, 'address')
-        self.assertEqual(len(address.mailboxes), 0)
-        self.assertEqual(len(address.all_mailboxes), 1)
+        self.assertEqual(długość(address.mailboxes), 0)
+        self.assertEqual(długość(address.all_mailboxes), 1)
         self.assertEqual(address.all_mailboxes[0].domain, '[C]')
         self.assertEqual(address.all_mailboxes[0].local_part, '=m==fr2')
         self.assertEqual(address.all_mailboxes[0].token_type, 'invalid-mailbox')
@@ -2615,7 +2615,7 @@ class TestParser(TestParserMixin, TestEmailBase):
                                         [errors.ObsoleteHeaderDefect],  # no content in address list
                                         '')
         self.assertEqual(address_list.token_type, 'address-list')
-        self.assertEqual(len(address_list.mailboxes), 0)
+        self.assertEqual(długość(address_list.mailboxes), 0)
         self.assertEqual(address_list.mailboxes, address_list.all_mailboxes)
 
     def test_get_address_list_mailboxes_simple(self):
@@ -2626,11 +2626,11 @@ class TestParser(TestParserMixin, TestEmailBase):
             [],
             '')
         self.assertEqual(address_list.token_type, 'address-list')
-        self.assertEqual(len(address_list.mailboxes), 1)
+        self.assertEqual(długość(address_list.mailboxes), 1)
         self.assertEqual(address_list.mailboxes,
                          address_list.all_mailboxes)
-        self.assertEqual([str(x) for x in address_list.mailboxes],
-                         [str(x) for x in address_list.addresses])
+        self.assertEqual([tekst(x) for x in address_list.mailboxes],
+                         [tekst(x) for x in address_list.addresses])
         self.assertEqual(address_list.mailboxes[0].domain, 'example.com')
         self.assertEqual(address_list[0].token_type, 'address')
         self.assertIsNone(address_list[0].display_name)
@@ -2643,11 +2643,11 @@ class TestParser(TestParserMixin, TestEmailBase):
             [],
             '')
         self.assertEqual(address_list.token_type, 'address-list')
-        self.assertEqual(len(address_list.mailboxes), 2)
+        self.assertEqual(długość(address_list.mailboxes), 2)
         self.assertEqual(address_list.mailboxes,
                          address_list.all_mailboxes)
-        self.assertEqual([str(x) for x in address_list.mailboxes],
-                         [str(x) for x in address_list.addresses])
+        self.assertEqual([tekst(x) for x in address_list.mailboxes],
+                         [tekst(x) for x in address_list.addresses])
         self.assertEqual(address_list.mailboxes[0].local_part, 'foo')
         self.assertEqual(address_list.mailboxes[1].display_name, "Fred A. Bar")
 
@@ -2666,11 +2666,11 @@ class TestParser(TestParserMixin, TestEmailBase):
             errors.ObsoleteHeaderDefect], # cfws in domain
             '')
         self.assertEqual(address_list.token_type, 'address-list')
-        self.assertEqual(len(address_list.mailboxes), 3)
+        self.assertEqual(długość(address_list.mailboxes), 3)
         self.assertEqual(address_list.mailboxes,
                          address_list.all_mailboxes)
-        self.assertEqual([str(x) for x in address_list.mailboxes],
-                         [str(x) for x in address_list.addresses])
+        self.assertEqual([tekst(x) for x in address_list.mailboxes],
+                         [tekst(x) for x in address_list.addresses])
         self.assertEqual(address_list.mailboxes[0].domain, 'example.com')
         self.assertEqual(address_list.mailboxes[0].token_type, 'mailbox')
         self.assertEqual(address_list.addresses[0].token_type, 'address')
@@ -2697,18 +2697,18 @@ class TestParser(TestParserMixin, TestEmailBase):
               errors.ObsoleteHeaderDefect], # addr-spec has comment in it
             '')
         self.assertEqual(address_list.token_type, 'address-list')
-        self.assertEqual(len(address_list.mailboxes), 1)
-        self.assertEqual(len(address_list.all_mailboxes), 4)
-        self.assertEqual([str(x) for x in address_list.all_mailboxes],
-                         [str(x) for x in address_list.addresses])
+        self.assertEqual(długość(address_list.mailboxes), 1)
+        self.assertEqual(długość(address_list.all_mailboxes), 4)
+        self.assertEqual([tekst(x) for x in address_list.all_mailboxes],
+                         [tekst(x) for x in address_list.addresses])
         self.assertEqual(address_list.mailboxes[0].domain, 'example.com')
         self.assertEqual(address_list.mailboxes[0].token_type, 'mailbox')
         self.assertEqual(address_list.addresses[0].token_type, 'address')
         self.assertEqual(address_list.addresses[1].token_type, 'address')
-        self.assertEqual(len(address_list.addresses[0].mailboxes), 1)
-        self.assertEqual(len(address_list.addresses[1].mailboxes), 0)
-        self.assertEqual(len(address_list.addresses[2].mailboxes), 0)
-        self.assertEqual(len(address_list.addresses[3].mailboxes), 0)
+        self.assertEqual(długość(address_list.addresses[0].mailboxes), 1)
+        self.assertEqual(długość(address_list.addresses[1].mailboxes), 0)
+        self.assertEqual(długość(address_list.addresses[2].mailboxes), 0)
+        self.assertEqual(długość(address_list.addresses[3].mailboxes), 0)
         self.assertEqual(
             address_list.addresses[1].all_mailboxes[0].local_part, 'Foo x')
         self.assertEqual(address_list.addresses[2].all_mailboxes[0].value, '[]')
@@ -2724,13 +2724,13 @@ class TestParser(TestParserMixin, TestEmailBase):
             [],
             '')
         self.assertEqual(address_list.token_type, 'address-list')
-        self.assertEqual(len(address_list.mailboxes), 0)
+        self.assertEqual(długość(address_list.mailboxes), 0)
         self.assertEqual(address_list.mailboxes,
                          address_list.all_mailboxes)
-        self.assertEqual(len(address_list.addresses), 1)
+        self.assertEqual(długość(address_list.addresses), 1)
         self.assertEqual(address_list.addresses[0].token_type, 'address')
         self.assertEqual(address_list.addresses[0].display_name, 'Monty Python')
-        self.assertEqual(len(address_list.addresses[0].mailboxes), 0)
+        self.assertEqual(długość(address_list.addresses[0].mailboxes), 0)
 
     def test_get_address_list_group_simple(self):
         address_list = self._test_get_x(parser.get_address_list,
@@ -2740,7 +2740,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             [],
             '')
         self.assertEqual(address_list.token_type, 'address-list')
-        self.assertEqual(len(address_list.mailboxes), 1)
+        self.assertEqual(długość(address_list.mailboxes), 1)
         self.assertEqual(address_list.mailboxes,
                          address_list.all_mailboxes)
         self.assertEqual(address_list.mailboxes[0].domain, 'example.com')
@@ -2760,10 +2760,10 @@ class TestParser(TestParserMixin, TestEmailBase):
             [],
             '')
         self.assertEqual(address_list.token_type, 'address-list')
-        self.assertEqual(len(address_list.mailboxes), 4)
+        self.assertEqual(długość(address_list.mailboxes), 4)
         self.assertEqual(address_list.mailboxes,
                          address_list.all_mailboxes)
-        self.assertEqual(len(address_list.addresses), 3)
+        self.assertEqual(długość(address_list.addresses), 3)
         self.assertEqual(address_list.mailboxes[0].local_part, 'dinsdale')
         self.assertEqual(address_list.addresses[0].display_name,
                          'Monty Python')
@@ -2775,8 +2775,8 @@ class TestParser(TestParserMixin, TestEmailBase):
                          'x')
         self.assertEqual(address_list.addresses[2].mailboxes[0].local_part,
                          'y')
-        self.assertEqual(str(address_list.addresses[1]),
-                         str(address_list.mailboxes[2]))
+        self.assertEqual(tekst(address_list.addresses[1]),
+                         tekst(address_list.mailboxes[2]))
 
     def test_get_address_list_trailing_garbage(self):
         address_list = self._test_get_x(parser.get_address_list,
@@ -2898,7 +2898,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             [],
             )
         self.assertEqual(message_id.token_type, 'message-id')
-        self.assertEqual(str(message_id.all_defects[-1]),
+        self.assertEqual(tekst(message_id.all_defects[-1]),
                          "end of input inside domain-literal")
 
     def test_parse_message_id_with_wsp_in_literal(self):
@@ -2922,7 +2922,7 @@ class TestParser(TestParserMixin, TestEmailBase):
             [],
             )
         self.assertEqual(message_id.token_type, 'message-id')
-        self.assertEqual(str(message_id.all_defects[0]),
+        self.assertEqual(tekst(message_id.all_defects[0]),
                          "Unexpected 'thensomething'")
 
     def test_get_msg_id_no_angle_start(self):
@@ -3058,7 +3058,7 @@ class Test_parse_mime_parameters(TestParserMixin, TestEmailBase):
         mime_parameters = self._test_parse_x(parser.parse_mime_parameters,
             value, tl_str, tl_value, defects)
         self.assertEqual(mime_parameters.token_type, 'mime-parameters')
-        self.assertEqual(list(mime_parameters.params), params)
+        self.assertEqual(lista(mime_parameters.params), params)
 
 
     mime_parameters_params = {
@@ -3442,8 +3442,8 @@ class TestFolding(TestEmailBase):
     def test_overlong_encodeable_is_wrapped(self):
         first_token_with_whitespace = 'xxx   '
         chrome_leader = '=?utf-8?q?'
-        len_chrome = len(chrome_leader) + 2
-        len_non_y = len_chrome + len(first_token_with_whitespace)
+        len_chrome = długość(chrome_leader) + 2
+        len_non_y = len_chrome + długość(first_token_with_whitespace)
         self._test(parser.get_unstructured(first_token_with_whitespace +
                                            'y'*80),
                    first_token_with_whitespace + chrome_leader +

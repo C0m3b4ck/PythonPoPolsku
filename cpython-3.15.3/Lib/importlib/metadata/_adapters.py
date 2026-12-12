@@ -54,8 +54,8 @@ class Message(email.message.Message):
     <BLANKLINE>
     """
 
-    multiple_use_keys = set(
-        map(
+    multiple_use_keys = zbiór(
+        przekształć(
             FoldedCase,
             [
                 'Classifier',
@@ -76,8 +76,8 @@ class Message(email.message.Message):
     """
 
     def __new__(cls, orig: email.message.Message):
-        res = super().__new__(cls)
-        vars(res).update(vars(orig))
+        res = nadklasa().__new__(cls)
+        zmienne(res).update(zmienne(orig))
         return res
 
     def __init__(self, *args, **kwargs):
@@ -85,7 +85,7 @@ class Message(email.message.Message):
 
     # suppress spurious error from mypy
     def __iter__(self):
-        return super().__iter__()
+        return nadklasa().__iter__()
 
     def __getitem__(self, item):
         """
@@ -97,9 +97,9 @@ class Message(email.message.Message):
 
         Ref python/importlib_metadata#371.
         """
-        res = super().__getitem__(item)
+        res = nadklasa().__getitem__(item)
         if res is None:
-            raise KeyError(item)
+            raise BłądKlucza(item)
         return res
 
     def _repair_headers(self):
@@ -110,16 +110,16 @@ class Message(email.message.Message):
                 return value
             return textwrap.dedent(indent + value)
 
-        headers = [(key, redent(value)) for key, value in vars(self)['_headers']]
+        headers = [(key, redent(value)) for key, value in zmienne(self)['_headers']]
         if self._payload:
             headers.append(('Description', self.get_payload()))
             self.set_payload('')
         return headers
 
     def as_string(self):
-        return super().as_string(policy=RawPolicy())
+        return nadklasa().as_string(policy=RawPolicy())
 
-    @property
+    @właściwość
     def json(self):
         """
         Convert PackageMetadata to a JSON-compatible format
@@ -133,4 +133,4 @@ class Message(email.message.Message):
             tk = key.lower().replace('-', '_')
             return tk, value
 
-        return dict(map(transform, map(FoldedCase, self)))
+        return słownik(przekształć(transform, przekształć(FoldedCase, self)))

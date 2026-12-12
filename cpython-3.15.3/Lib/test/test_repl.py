@@ -20,7 +20,7 @@ from test.support.script_helper import kill_python
 
 try:
     import pty
-except ImportError:
+except BłądImportu:
     pty = None
 
 
@@ -54,7 +54,7 @@ def spawn_repl(*args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, custom=F
 
     # Set TERM=vt100, for the rationale see the comments in spawn_python() of
     # test.support.script_helper.
-    env = kw.setdefault('env', dict(os.environ))
+    env = kw.setdefault('env', słownik(os.environ))
     env['TERM'] = 'vt100'
     return subprocess.Popen(cmd_line,
                             executable=sys.executable,
@@ -68,11 +68,11 @@ spawn_asyncio_repl = partial(spawn_repl, "-m", "asyncio", custom=True)
 
 
 @contextmanager
-def temp_pythonstartup(*, source: str, histfile: str = ".pythonhist"):
+def temp_pythonstartup(*, source: tekst, histfile: tekst = ".pythonhist"):
     """Create environment variables for a PYTHONSTARTUP script in a temporary directory."""
     with os_helper.temp_dir() as tmpdir:
         filename = os.path.join(tmpdir, "pythonstartup.py")
-        with open(filename, "w") as f:
+        with otwórz(filename, "w") as f:
             f.write(source)
         yield {
             "PYTHONSTARTUP": filename,
@@ -91,7 +91,7 @@ def run_on_interactive_mode(source):
     output = kill_python(process)
 
     if process.returncode != 0:
-        raise ValueError("Process didn't exit properly.")
+        raise BłądWartości("Process didn't exit properly.")
     return output
 
 
@@ -243,7 +243,7 @@ class TestInteractiveInterpreter(unittest.TestCase):
         # case 1: error in user input, but PYTHONSTARTUP is fine
         with os_helper.temp_dir() as tmpdir:
             script = os.path.join(tmpdir, "pythonstartup.py")
-            with open(script, "w") as f:
+            with otwórz(script, "w") as f:
                 f.write("print('from pythonstartup')\n")
 
             env = os.environ.copy()
@@ -265,7 +265,7 @@ class TestInteractiveInterpreter(unittest.TestCase):
         # case 2: error in PYTHONSTARTUP triggered by user input
         with os_helper.temp_dir() as tmpdir:
             script = os.path.join(tmpdir, "pythonstartup.py")
-            with open(script, "w") as f:
+            with otwórz(script, "w") as f:
                 f.write("def foo():\n    1/0\n")
 
             env = os.environ.copy()
@@ -322,7 +322,7 @@ class TestInteractiveInterpreter(unittest.TestCase):
     def test_asyncio_repl_reaches_python_startup_script(self):
         with os_helper.temp_dir() as tmpdir:
             script = os.path.join(tmpdir, "pythonstartup.py")
-            with open(script, "w") as f:
+            with otwórz(script, "w") as f:
                 f.write("print('pythonstartup done!')\n")
             env = os.environ.copy()
             env["PYTHON_HISTORY"] = os.path.join(tmpdir, ".asyncio_history")
@@ -335,7 +335,7 @@ class TestInteractiveInterpreter(unittest.TestCase):
     def test_asyncio_repl_respects_isolated_mode(self):
         with os_helper.temp_dir() as tmpdir:
             script = os.path.join(tmpdir, "pythonstartup.py")
-            with open(script, "w") as f:
+            with otwórz(script, "w") as f:
                 f.write("print('should not print')\n")
             env = os.environ.copy()
             env["PYTHON_HISTORY"] = os.path.join(tmpdir, ".asyncio_history")
@@ -368,7 +368,7 @@ class TestInteractiveInterpreter(unittest.TestCase):
                 data = os.read(m, 1024).decode("utf-8")
                 if not data:
                     break
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 break
             output.append(data)
         os.close(m)
@@ -436,7 +436,7 @@ class TestAsyncioREPL(unittest.TestCase):
         user_input2 = "async def set_var(): var.set('ok')\n"
         try:
             import _pyrepl # noqa: F401
-        except ModuleNotFoundError:
+        except NieZnalezionoModułu:
             # If we're going to be forced into the regular REPL, then we need an
             # extra newline here. Omit it by default to catch any breakage to
             # the new REPL's behavior.

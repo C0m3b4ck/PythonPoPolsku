@@ -8,7 +8,7 @@ import unittest
 import weakref
 try:
     import _testcapi
-except ImportError:
+except BłądImportu:
     _testcapi = None
 
 from collections.abc import Mapping
@@ -29,7 +29,7 @@ class ClearTest(unittest.TestCase):
     def outer(self, **kwargs):
         try:
             self.inner(**kwargs)
-        except ZeroDivisionError as e:
+        except BłądDzieleniaPrzezZero as e:
             exc = e
         return exc
 
@@ -70,7 +70,7 @@ class ClearTest(unittest.TestCase):
 
         try:
             inner()
-        except ZeroDivisionError as exc:
+        except BłądDzieleniaPrzezZero as exc:
             support.gc_collect()
             self.assertIsNotNone(wr())
             exc.__traceback__.tb_next.tb_frame.clear()
@@ -100,11 +100,11 @@ class ClearTest(unittest.TestCase):
             finally:
                 endly = True
         gen = g()
-        next(gen)
+        następny(gen)
         self.assertFalse(endly)
 
         # Cannot clear a suspended frame
-        with self.assertRaisesRegex(RuntimeError, r'suspended frame'):
+        with self.assertRaisesRegex(BłądWykonania, r'suspended frame'):
             gen.gi_frame.clear()
         self.assertFalse(endly)
 
@@ -112,11 +112,11 @@ class ClearTest(unittest.TestCase):
         # Attempting to clear an executing frame is forbidden.
         try:
             1/0
-        except ZeroDivisionError as e:
+        except BłądDzieleniaPrzezZero as e:
             f = e.__traceback__.tb_frame
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             f.clear()
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             f.f_back.clear()
 
     def test_clear_executing_generator(self):
@@ -126,20 +126,20 @@ class ClearTest(unittest.TestCase):
             nonlocal endly
             try:
                 1/0
-            except ZeroDivisionError as e:
+            except BłądDzieleniaPrzezZero as e:
                 f = e.__traceback__.tb_frame
-                with self.assertRaises(RuntimeError):
+                with self.assertRaises(BłądWykonania):
                     f.clear()
-                with self.assertRaises(RuntimeError):
+                with self.assertRaises(BłądWykonania):
                     f.f_back.clear()
                 yield f
             finally:
                 endly = True
         gen = g()
-        f = next(gen)
+        f = następny(gen)
         self.assertFalse(endly)
         # Cannot clear a suspended frame
-        with self.assertRaisesRegex(RuntimeError, 'suspended frame'):
+        with self.assertRaisesRegex(BłądWykonania, 'suspended frame'):
             f.clear()
         self.assertFalse(endly)
 
@@ -191,7 +191,7 @@ class FrameAttrsTest(unittest.TestCase):
             return inner()
         try:
             outer()
-        except ZeroDivisionError as e:
+        except BłądDzieleniaPrzezZero as e:
             tb = e.__traceback__
             frames = []
             while tb:
@@ -219,7 +219,7 @@ class FrameAttrsTest(unittest.TestCase):
 
     def test_f_lineno_del_segfault(self):
         f, _, _ = self.make_frames()
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del f.f_lineno
 
     def test_f_trace(self):
@@ -238,15 +238,15 @@ class FrameAttrsTest(unittest.TestCase):
         for name in 'f_trace_lines', 'f_trace_opcodes':
             with self.subTest(name=name):
                 for value in False, True:
-                    setattr(f, name, value)
-                    self.assertEqual(getattr(f, name), value)
-                with self.assertRaisesRegex(TypeError,
+                    ustaw_atrybut(f, name, value)
+                    self.assertEqual(pobierz_atrybut(f, name), value)
+                with self.assertRaisesRegex(BłądTypu,
                                             'attribute value type must be bool'):
-                    setattr(f, name, 1)
-        with self.assertRaisesRegex(TypeError,
+                    ustaw_atrybut(f, name, 1)
+        with self.assertRaisesRegex(BłądTypu,
                                     "can't delete numeric/char attribute"):
             del f.f_trace_lines
-        with self.assertRaisesRegex(AttributeError, 'cannot be deleted'):
+        with self.assertRaisesRegex(BłądAtrybutu, 'cannot be deleted'):
             del f.f_trace_opcodes
 
     def test_f_generator(self):
@@ -262,7 +262,7 @@ class FrameAttrsTest(unittest.TestCase):
 
             g = gen()
             try:
-                return next(g)
+                return następny(g)
             finally:
                 g.close()
 
@@ -285,7 +285,7 @@ class FrameAttrsTest(unittest.TestCase):
         # For generators f_generator is equal to self
         g = t2()
         try:
-            frame_g = next(g)
+            frame_g = następny(g)
             self.assertIs(g, frame_g)
         finally:
             g.close()
@@ -294,10 +294,10 @@ class FrameAttrsTest(unittest.TestCase):
         c = t3()
         try:
             c.send(None)
-        except StopIteration as ex:
+        except ZatrzymanieIteracji as ex:
             self.assertIs(ex.value, c)
         else:
-            raise AssertionError('coroutine did not exit')
+            raise BłądWarunku('coroutine did not exit')
 
 
 class ReprTest(unittest.TestCase):
@@ -318,7 +318,7 @@ class ReprTest(unittest.TestCase):
         offset = outer.__code__.co_firstlineno
         try:
             outer()
-        except ZeroDivisionError as e:
+        except BłądDzieleniaPrzezZero as e:
             tb = e.__traceback__
             frames = []
             while tb:
@@ -328,14 +328,14 @@ class ReprTest(unittest.TestCase):
             self.fail("should have raised")
 
         f_this, f_outer, f_inner = frames
-        file_repr = re.escape(repr(__file__))
-        self.assertRegex(repr(f_this),
+        file_repr = re.escape(reprezentacja(__file__))
+        self.assertRegex(reprezentacja(f_this),
                          r"^<frame at 0x[0-9a-fA-F]+, file %s, line %d, code test_repr>$"
                          % (file_repr, offset + 23))
-        self.assertRegex(repr(f_outer),
+        self.assertRegex(reprezentacja(f_outer),
                          r"^<frame at 0x[0-9a-fA-F]+, file %s, line %d, code outer>$"
                          % (file_repr, offset + 7))
-        self.assertRegex(repr(f_inner),
+        self.assertRegex(reprezentacja(f_inner),
                          r"^<frame at 0x[0-9a-fA-F]+, file %s, line %d, code inner>$"
                          % (file_repr, offset + 5))
 
@@ -354,7 +354,7 @@ class TestFrameLocals(unittest.TestCase):
             sys._getframe().f_locals['x'] = 2
             sys._getframe().f_locals['y'] = 2
             self.assertEqual(x, 2)
-            self.assertEqual(locals()['y'], 2)
+            self.assertEqual(zmienne_lokalne()['y'], 2)
         f()
 
     def test_closure(self):
@@ -376,7 +376,7 @@ class TestFrameLocals(unittest.TestCase):
     def test_closure_with_inline_comprehension(self):
         lambda: k
         k = 1
-        lst = [locals() for k in [0]]
+        lst = [zmienne_lokalne() for k in [0]]
         self.assertEqual(lst[0]['k'], 0)
 
     def test_as_dict(self):
@@ -384,12 +384,12 @@ class TestFrameLocals(unittest.TestCase):
         y = 2
         d = sys._getframe().f_locals
         # self, x, y, d
-        self.assertEqual(len(d), 4)
+        self.assertEqual(długość(d), 4)
         self.assertIs(d['d'], d)
-        self.assertEqual(set(d.keys()), set(['x', 'y', 'd', 'self']))
-        self.assertEqual(len(d.values()), 4)
+        self.assertEqual(zbiór(d.keys()), zbiór(['x', 'y', 'd', 'self']))
+        self.assertEqual(długość(d.values()), 4)
         self.assertIn(1, d.values())
-        self.assertEqual(len(d.items()), 4)
+        self.assertEqual(długość(d.items()), 4)
         self.assertIn(('x', 1), d.items())
         self.assertEqual(d.__getitem__('x'), 1)
         d.__setitem__('x', 2)
@@ -397,24 +397,24 @@ class TestFrameLocals(unittest.TestCase):
         self.assertEqual(d.get('x'), 2)
         self.assertIs(d.get('non_exist', None), None)
         self.assertEqual(d.__len__(), 4)
-        self.assertEqual(set([key for key in d]), set(['x', 'y', 'd', 'self']))
+        self.assertEqual(zbiór([key for key in d]), zbiór(['x', 'y', 'd', 'self']))
         self.assertIn('x', d)
         self.assertTrue(d.__contains__('x'))
 
-        self.assertEqual(reversed(d), list(reversed(d.keys())))
+        self.assertEqual(odwróć(d), lista(odwróć(d.keys())))
 
         d.update({'x': 3, 'z': 4})
         self.assertEqual(d['x'], 3)
         self.assertEqual(d['z'], 4)
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             d.update([1, 2])
 
         self.assertEqual(d.setdefault('x', 5), 3)
         self.assertEqual(d.setdefault('new', 5), 5)
         self.assertEqual(d['new'], 5)
 
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             d['non_exist']
 
     def test_as_number(self):
@@ -426,9 +426,9 @@ class TestFrameLocals(unittest.TestCase):
         self.assertEqual(d['z'], 3)
         d |= {'y': 3}
         self.assertEqual(d['y'], 3)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             d |= 3
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _ = d | [3]
 
     def test_non_string_key(self):
@@ -448,7 +448,7 @@ class TestFrameLocals(unittest.TestCase):
         f()
 
     def test_local_objects(self):
-        o = object()
+        o = obiekt()
         k = '.'.join(['a', 'b', 'c'])
         f_locals = sys._getframe().f_locals
         f_locals['o'] = f_locals['k']
@@ -458,7 +458,7 @@ class TestFrameLocals(unittest.TestCase):
         x = 0
         d = sys._getframe().f_locals
         d_copy = d.copy()
-        self.assertIsInstance(d_copy, dict)
+        self.assertIsInstance(d_copy, słownik)
         self.assertEqual(d_copy['x'], 0)
         d_copy['x'] = 1
         self.assertEqual(x, 0)
@@ -475,36 +475,36 @@ class TestFrameLocals(unittest.TestCase):
         x = 1
         # Introduce a reference cycle
         frame = sys._getframe()
-        self.assertEqual(repr(frame.f_locals), repr(dict(frame.f_locals)))
+        self.assertEqual(reprezentacja(frame.f_locals), reprezentacja(słownik(frame.f_locals)))
 
     def test_delete(self):
         x = 1
         d = sys._getframe().f_locals
 
         # This needs to be tested before f_extra_locals is created
-        with self.assertRaisesRegex(KeyError, 'non_exist'):
+        with self.assertRaisesRegex(BłądKlucza, 'non_exist'):
             del d['non_exist']
 
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             d.pop('non_exist')
 
-        with self.assertRaisesRegex(ValueError, 'local variables'):
+        with self.assertRaisesRegex(BłądWartości, 'local variables'):
             del d['x']
 
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             d.clear()
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             d.pop('x')
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             d.pop('x', None)
 
         # 'm', 'n' is stored in f_extra_locals
         d['m'] = 1
         d['n'] = 1
 
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             d.pop('non_exist')
 
         del d['m']
@@ -523,10 +523,10 @@ class TestFrameLocals(unittest.TestCase):
     def test_unsupport(self):
         x = 1
         d = sys._getframe().f_locals
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             copy.copy(d)
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             copy.deepcopy(d)
 
     def test_is_mapping(self):
@@ -542,12 +542,12 @@ class TestFrameLocals(unittest.TestCase):
         self.assertEqual(kind, "mapping")
 
     def _x_stringlikes(self):
-        class StringSubclass(str):
+        class StringSubclass(tekst):
             pass
 
         class ImpostorX:
             def __hash__(self):
-                return hash('x')
+                return skrót('x')
 
             def __eq__(self, other):
                 return other == 'x'
@@ -560,13 +560,13 @@ class TestFrameLocals(unittest.TestCase):
             proxy = sys._getframe().f_locals
             proxy[obj] = 2
             return (
-                list(proxy.keys()),
-                dict(proxy),
+                lista(proxy.keys()),
+                słownik(proxy),
                 proxy
             )
 
         for obj in self._x_stringlikes():
-            with self.subTest(cls=type(obj).__name__):
+            with self.subTest(cls=rodzaj(obj).__name__):
 
                 keys_snapshot, proxy_snapshot, proxy = f(obj)
                 expected_keys = ['obj', 'x', 'proxy']
@@ -584,11 +584,11 @@ class TestFrameLocals(unittest.TestCase):
             x = 1
 
         for obj in self._x_stringlikes():
-            with self.subTest(cls=type(obj).__name__):
+            with self.subTest(cls=rodzaj(obj).__name__):
                 f(obj)
 
     def test_proxy_key_unhashables(self):
-        class StringSubclass(str):
+        class StringSubclass(tekst):
             __hash__ = None
 
         class ObjectSubclass:
@@ -597,15 +597,15 @@ class TestFrameLocals(unittest.TestCase):
         proxy = sys._getframe().f_locals
 
         for obj in StringSubclass('x'), ObjectSubclass():
-            with self.subTest(cls=type(obj).__name__):
-                with self.assertRaises(TypeError):
+            with self.subTest(cls=rodzaj(obj).__name__):
+                with self.assertRaises(BłądTypu):
                     proxy[obj]
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     proxy[obj] = 0
 
     def test_constructor(self):
-        FrameLocalsProxy = type([sys._getframe().f_locals
-                                 for x in range(1)][0])
+        FrameLocalsProxy = rodzaj([sys._getframe().f_locals
+                                 for x in zakres(1)][0])
         self.assertEqual(FrameLocalsProxy.__name__, 'FrameLocalsProxy')
 
         def make_frame():
@@ -617,11 +617,11 @@ class TestFrameLocals(unittest.TestCase):
         self.assertEqual(proxy, {'x': 1, 'y': 2})
 
         # constructor expects 1 frame argument
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             FrameLocalsProxy()     # no arguments
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             FrameLocalsProxy(123)  # wrong type
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             FrameLocalsProxy(frame=sys._getframe())  # no keyword arguments
 
     def test_overwrite_locals(self):
@@ -695,9 +695,9 @@ class FrameLocalsProxyMappingTests(mapping_tests.TestHashMappingProtocol):
         self.assertEqual(d.copy(), {1:1, 2:2, 3:3})
         d = self._empty_mapping()
         self.assertEqual(d.copy(), d)
-        self.assertRaises(TypeError, d.copy, None)
+        self.assertRaises(BłądTypu, d.copy, None)
 
-        self.assertIsInstance(d.copy(), dict)
+        self.assertIsInstance(d.copy(), słownik)
 
     @unittest.skipIf(True, 'Locals proxies for different frames never compare as equal')
     def test_eq(self):
@@ -711,7 +711,7 @@ class TestFrameCApi(unittest.TestCase):
         PyEval_GetFrameLocals = ctypes.pythonapi.PyEval_GetFrameLocals
         PyEval_GetFrameLocals.restype = ctypes.py_object
         frame_locals = PyEval_GetFrameLocals()
-        self.assertIs(type(frame_locals), dict)
+        self.assertIs(rodzaj(frame_locals), słownik)
         self.assertEqual(frame_locals['x'], 1)
         frame_locals['x'] = 2
         self.assertEqual(x, 1)
@@ -719,8 +719,8 @@ class TestFrameCApi(unittest.TestCase):
         PyEval_GetFrameGlobals = ctypes.pythonapi.PyEval_GetFrameGlobals
         PyEval_GetFrameGlobals.restype = ctypes.py_object
         frame_globals = PyEval_GetFrameGlobals()
-        self.assertIs(type(frame_globals), dict)
-        self.assertIs(frame_globals, globals())
+        self.assertIs(rodzaj(frame_globals), słownik)
+        self.assertIs(frame_globals, zmienne_globalne())
 
         PyEval_GetFrameBuiltins = ctypes.pythonapi.PyEval_GetFrameBuiltins
         PyEval_GetFrameBuiltins.restype = ctypes.py_object
@@ -813,13 +813,13 @@ class TestIncompleteFrameAreInvisible(unittest.TestCase):
             # using exec here because it tries to access the current frame's
             # globals and locals. If it's trying to get those from a shim frame,
             # we'll crash before raising:
-            return weakref.ref(ref, exec)
+            return weakref.ref(ref, wykonaj)
 
         with support.catch_unraisable_exception() as catcher:
             # Call from C, so there is a shim frame directly above f:
             weak = operator.call(f)  # BOOM!
             # Cool, we didn't crash. Check that the callback actually happened:
-            self.assertIs(catcher.unraisable.exc_type, TypeError)
+            self.assertIs(catcher.unraisable.exc_type, BłądTypu)
         self.assertIsNone(weak())
 
 

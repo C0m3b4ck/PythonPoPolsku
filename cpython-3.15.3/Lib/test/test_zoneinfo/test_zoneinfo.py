@@ -63,7 +63,7 @@ def tearDownModule():
     shutil.rmtree(TEMP_DIR)
 
 
-class CustomError(Exception):
+class CustomError(Wyjątek):
     pass
 
 
@@ -77,11 +77,11 @@ class TzPathUserMixin:
     is through.
     """
 
-    @property
+    @właściwość
     def tzpath(self):  # pragma: nocover
         return None
 
-    @property
+    @właściwość
     def block_tzdata(self):
         return True
 
@@ -96,7 +96,7 @@ class TzPathUserMixin:
             )
             self.addCleanup(stack.pop_all().close)
 
-        super().setUp()
+        nadklasa().setUp()
 
 
 class DatetimeSubclassMixin:
@@ -105,7 +105,7 @@ class DatetimeSubclassMixin:
     """
 
     class DatetimeSubclass(datetime):
-        @classmethod
+        @metoda_klasowa
         def from_datetime(cls, dt):
             return cls(
                 dt.year,
@@ -120,7 +120,7 @@ class DatetimeSubclassMixin:
             )
 
     def load_transition_examples(self, key):
-        transition_examples = super().load_transition_examples(key)
+        transition_examples = nadklasa().load_transition_examples(key)
         for zt in transition_examples:
             dt = zt.transition
             new_dt = self.DatetimeSubclass.from_datetime(dt)
@@ -133,17 +133,17 @@ class ZoneInfoTest(TzPathUserMixin, ZoneInfoTestBase):
     class_name = "ZoneInfo"
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
 
         # This is necessary because various subclasses pull from different
         # data sources (e.g. tzdata, V1 files, etc).
         self.klass.clear_cache()
 
-    @property
+    @właściwość
     def zoneinfo_data(self):
         return ZONEINFO_DATA
 
-    @property
+    @właściwość
     def tzpath(self):
         return [self.zoneinfo_data.tzpath]
 
@@ -165,46 +165,46 @@ class ZoneInfoTest(TzPathUserMixin, ZoneInfoTestBase):
             with self.subTest(key):
                 zi = self.zone_from_key(key)
 
-                self.assertEqual(str(zi), key)
+                self.assertEqual(tekst(zi), key)
 
         # Zones with no key constructed should have str(zone) == repr(zone)
         file_key = self.zoneinfo_data.keys[0]
         file_path = self.zoneinfo_data.path_from_key(file_key)
 
-        with open(file_path, "rb") as f:
+        with otwórz(file_path, "rb") as f:
             with self.subTest(test_name="Repr test", path=file_path):
                 zi_ff = self.klass.from_file(f)
-                self.assertEqual(str(zi_ff), repr(zi_ff))
+                self.assertEqual(tekst(zi_ff), reprezentacja(zi_ff))
 
     def test_repr(self):
         # The repr is not guaranteed, but I think we can insist that it at
         # least contain the name of the class.
-        key = next(iter(self.zones()))
+        key = następny(iterator(self.zones()))
 
         zi = self.klass(key)
         class_name = self.class_name
         with self.subTest(name="from key"):
-            self.assertRegex(repr(zi), class_name)
+            self.assertRegex(reprezentacja(zi), class_name)
 
         file_key = self.zoneinfo_data.keys[0]
         file_path = self.zoneinfo_data.path_from_key(file_key)
-        with open(file_path, "rb") as f:
+        with otwórz(file_path, "rb") as f:
             zi_ff = self.klass.from_file(f, key=file_key)
 
         with self.subTest(name="from file with key"):
-            self.assertRegex(repr(zi_ff), class_name)
+            self.assertRegex(reprezentacja(zi_ff), class_name)
 
-        with open(file_path, "rb") as f:
+        with otwórz(file_path, "rb") as f:
             zi_ff_nk = self.klass.from_file(f)
 
         with self.subTest(name="from file without key"):
-            self.assertRegex(repr(zi_ff_nk), class_name)
+            self.assertRegex(reprezentacja(zi_ff_nk), class_name)
 
     def test_key_attribute(self):
-        key = next(iter(self.zones()))
+        key = następny(iterator(self.zones()))
 
         def from_file_nokey(key):
-            with open(self.zoneinfo_data.path_from_key(key), "rb") as f:
+            with otwórz(self.zoneinfo_data.path_from_key(key), "rb") as f:
                 return self.klass.from_file(f)
 
         constructors = (
@@ -222,7 +222,7 @@ class ZoneInfoTest(TzPathUserMixin, ZoneInfoTestBase):
 
             # Ensure that the key attribute is read-only
             with self.subTest(f"{msg}: readonly"):
-                with self.assertRaises(AttributeError):
+                with self.assertRaises(BłądAtrybutu):
                     zi.key = "Some/Value"
 
     def test_bad_keys(self):
@@ -249,7 +249,7 @@ class ZoneInfoTest(TzPathUserMixin, ZoneInfoTestBase):
         ]
 
         for bad_key in bad_keys:
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 self.klass(bad_key)
 
     def test_bad_zones(self):
@@ -262,20 +262,20 @@ class ZoneInfoTest(TzPathUserMixin, ZoneInfoTestBase):
 
         for bad_zone in bad_zones:
             fobj = io.BytesIO(bad_zone)
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 self.klass.from_file(fobj)
 
     def test_fromutc_errors(self):
-        key = next(iter(self.zones()))
+        key = następny(iterator(self.zones()))
         zone = self.zone_from_key(key)
 
         bad_values = [
-            (datetime(2019, 1, 1, tzinfo=timezone.utc), ValueError),
-            (datetime(2019, 1, 1), ValueError),
-            (date(2019, 1, 1), TypeError),
-            (time(0), TypeError),
-            (0, TypeError),
-            ("2019-01-01", TypeError),
+            (datetime(2019, 1, 1, tzinfo=timezone.utc), BłądWartości),
+            (datetime(2019, 1, 1), BłądWartości),
+            (date(2019, 1, 1), BłądTypu),
+            (time(0), BłądTypu),
+            (0, BłądTypu),
+            ("2019-01-01", BłądTypu),
         ]
 
         for val, exc_type in bad_values:
@@ -428,12 +428,12 @@ class ZoneInfoTest(TzPathUserMixin, ZoneInfoTestBase):
                 self.assertEqual(t.dst(), offset.dst)
 
     def test_cache_exception(self):
-        class Incomparable(str):
+        class Incomparable(tekst):
             eq_called = False
             def __eq__(self, other):
                 self.eq_called = True
                 raise CustomError
-            __hash__ = str.__hash__
+            __hash__ = tekst.__hash__
 
         key = "America/Los_Angeles"
         tz1 = self.klass(key)
@@ -475,12 +475,12 @@ class CZoneInfoTest(ZoneInfoTest):
         """
 
         def to_subclass(dt):
-            class SameAddSubclass(type(dt)):
+            class SameAddSubclass(rodzaj(dt)):
                 def __add__(self, other):
                     if other == timedelta(0):
                         return self
 
-                    return super().__add__(other)  # pragma: nocover
+                    return nadklasa().__add__(other)  # pragma: nocover
 
             return SameAddSubclass(
                 dt.year,
@@ -525,9 +525,9 @@ class CZoneInfoDatetimeSubclassTest(DatetimeSubclassMixin, CZoneInfoTest):
 
 
 class ZoneInfoSubclassTest(ZoneInfoTest):
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
-        super().setUpClass()
+        nadklasa().setUpClass()
 
         class ZISubclass(cls.klass):
             pass
@@ -550,7 +550,7 @@ class CZoneInfoSubclassTest(ZoneInfoSubclassTest):
 
 
 class ZoneInfoV1Test(ZoneInfoTest):
-    @property
+    @właściwość
     def zoneinfo_data(self):
         return ZONEINFO_DATA_V1
 
@@ -583,11 +583,11 @@ class TZDataTests(ZoneInfoTest):
     in the event that the time zone policies in the relevant time zones change.
     """
 
-    @property
+    @właściwość
     def tzpath(self):
         return []
 
-    @property
+    @właściwość
     def block_tzdata(self):
         return False
 
@@ -697,7 +697,7 @@ class WeirdZoneTest(ZoneInfoTestBase):
         DST = ZoneOffset("DST", 2 * ONE_H, ONE_H)
 
         transitions = []
-        for year in range(1996, 2000):
+        for year in zakres(1996, 2000):
             transitions.append(
                 ZoneTransition(datetime(year, 3, 1, 2), STD, DST)
             )
@@ -774,7 +774,7 @@ class WeirdZoneTest(ZoneInfoTestBase):
     def test_empty_zone(self):
         zf = self.construct_zone([], "")
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.klass.from_file(zf)
 
     def test_invalid_transition_index(self):
@@ -786,36 +786,36 @@ class WeirdZoneTest(ZoneInfoTestBase):
             ZoneTransition(datetime(2026, 11, 1, 2), DST, STD),
         ], after="", version=1)
 
-        data = bytearray(zf.read())
+        data = tablica_bajtów(zf.read())
         timecnt = struct.unpack_from(">l", data, 32)[0]
         idx_offset = 44 + timecnt * 4
         data[idx_offset + 1] = 2  # typecnt is 2, so index 2 is OOB
-        f = io.BytesIO(bytes(data))
+        f = io.BytesIO(bajty(data))
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.klass.from_file(f)
 
     def test_invalid_charcnt(self):
         # 128 local time types whose abbreviations are the suffixes of a
         # single long abbreviation spanning the entire block: every index
         # would get its own copy of most of the block.
-        types = b"".join(struct.pack(">lbb", 3600, 0, i) for i in range(128))
+        types = b"".join(struct.pack(">lbb", 3600, 0, i) for i in zakres(128))
         chars = b"A" * 65535 + b"\x00"
 
         # With a negative charcnt the block would be the rest of the file
-        for charcnt in (len(chars), -1):
+        for charcnt in (długość(chars), -1):
             with self.subTest(charcnt=charcnt):
                 header = b"TZif" + b"\x00" * 16
                 header += struct.pack(">6l", 0, 0, 0, 0, 128, charcnt)
                 f = io.BytesIO(header + types + chars)
 
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     self.klass.from_file(f)
 
     def test_abbreviation_index_above_127(self):
         chars = b"X" * 129 + b"\x00" + b"ABC\x00"
         header = b"TZif" + b"\x00" * 16
-        header += struct.pack(">6l", 0, 0, 0, 0, 1, len(chars))
+        header += struct.pack(">6l", 0, 0, 0, 0, 1, długość(chars))
         types = struct.pack(">lbB", 3600, 0, 130)
         zi = self.klass.from_file(io.BytesIO(header + types + chars))
 
@@ -939,22 +939,22 @@ class WeirdZoneTest(ZoneInfoTestBase):
             # a ZoneTransition object — this is to allow the timestamp to be
             # values that are outside the valid range for datetimes but still
             # valid 64-bit timestamps.
-            if isinstance(zt, tuple):
+            if jest_instancją(zt, krotka):
                 return zt
 
             if zt.transition:
-                trans_time = int(zt.transition_utc.timestamp())
+                trans_time = liczba_całkowita(zt.transition_utc.timestamp())
             else:
                 trans_time = None
 
             return (trans_time, zt.offset_before, zt.offset_after)
 
-        transitions = sorted(map(zt_as_tuple, transitions), key=lambda x: x[0])
+        transitions = posortuj(przekształć(zt_as_tuple, transitions), key=lambda x: x[0])
 
         for zt in transitions:
             trans_time, offset_before, offset_after = zt
 
-            for v, (dt_min, dt_max) in enumerate(ranges):
+            for v, (dt_min, dt_max) in wylicz(ranges):
                 offsets = offset_lists[v]
                 trans_times = trans_times_lists[v]
                 trans_idx = trans_idx_lists[v]
@@ -974,35 +974,35 @@ class WeirdZoneTest(ZoneInfoTestBase):
                     trans_times.append(trans_time)
                     trans_idx.append(offsets.index(offset_after))
 
-        isutcnt = len(isutc)
-        isstdcnt = len(isstd)
-        leapcnt = len(leap_seconds)
+        isutcnt = długość(isutc)
+        isstdcnt = długość(isstd)
+        leapcnt = długość(leap_seconds)
 
         zonefile = io.BytesIO()
 
         time_types = ("l", "q")
-        for v in range(min((version, 2))):
+        for v in zakres(minimum((version, 2))):
             offsets = offset_lists[v]
             trans_times = trans_times_lists[v]
             trans_idx = trans_idx_lists[v]
             time_type = time_types[v]
 
             # Translate the offsets into something closer to the C values
-            abbrstr = bytearray()
+            abbrstr = tablica_bajtów()
             ttinfos = []
 
             for offset in offsets:
-                utcoff = int(offset.utcoffset.total_seconds())
-                isdst = bool(offset.dst)
-                abbrind = len(abbrstr)
+                utcoff = liczba_całkowita(offset.utcoffset.total_seconds())
+                isdst = logiczna(offset.dst)
+                abbrind = długość(abbrstr)
 
                 ttinfos.append((utcoff, isdst, abbrind))
                 abbrstr += offset.tzname.encode("ascii") + b"\x00"
-            abbrstr = bytes(abbrstr)
+            abbrstr = bajty(abbrstr)
 
-            typecnt = len(offsets)
-            timecnt = len(trans_times)
-            charcnt = len(abbrstr)
+            typecnt = długość(offsets)
+            timecnt = długość(trans_times)
+            charcnt = długość(abbrstr)
 
             # Write the header
             zonefile.write(b"TZif")
@@ -1021,7 +1021,7 @@ class WeirdZoneTest(ZoneInfoTestBase):
             for ttinfo in ttinfos:
                 zonefile.write(struct.pack(">lbb", *ttinfo))
 
-            zonefile.write(bytes(abbrstr))
+            zonefile.write(bajty(abbrstr))
 
             # Now the metadata and leap seconds
             zonefile.write(struct.pack(f"{isutcnt}b", *isutc))
@@ -1049,21 +1049,21 @@ class TZStrTest(ZoneInfoTestBase):
     FOLD = 1
     GAP = 2
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
-        super().setUpClass()
+        nadklasa().setUpClass()
 
         cls._populate_test_cases()
         cls.populate_tzstr_header()
 
-    @classmethod
+    @metoda_klasowa
     def populate_tzstr_header(cls):
-        out = bytearray()
+        out = tablica_bajtów()
         # The TZif format always starts with a Version 1 file followed by
         # the Version 2+ file. In this case, we have no transitions, just
         # the tzstr in the footer, so up to the footer, the files are
         # identical and we can just write the same file twice in a row.
-        for _ in range(2):
+        for _ in zakres(2):
             out += b"TZif"  # Magic value
             out += b"3"  # Version
             out += b" " * 15  # Reserved
@@ -1071,7 +1071,7 @@ class TZStrTest(ZoneInfoTestBase):
             # We will not write any of the manual transition parts
             out += struct.pack(">6l", 0, 0, 0, 0, 0, 0)
 
-        cls._tzif_header = bytes(out)
+        cls._tzif_header = bajty(out)
 
     def zone_from_tzstr(self, tzstr, encoding="ascii"):
         """Creates a zoneinfo file following a POSIX rule."""
@@ -1312,7 +1312,7 @@ class TZStrTest(ZoneInfoTestBase):
                 # Not necessarily a guaranteed property, but we should show
                 # the problematic TZ string if that's the cause of failure.
                 tzstr_regex = re.escape(invalid_tzstr)
-                with self.assertRaisesRegex(ValueError, tzstr_regex):
+                with self.assertRaisesRegex(BłądWartości, tzstr_regex):
                     self.zone_from_tzstr(invalid_tzstr)
 
     def test_invalid_tzstr_non_ascii_abbr(self):
@@ -1320,8 +1320,8 @@ class TZStrTest(ZoneInfoTestBase):
         if self.module is py_zoneinfo:
             expected = re.escape(tzstr)
         else:
-            expected = re.escape(repr(tzstr.encode("utf-8")))
-        with self.assertRaisesRegex(ValueError, expected):
+            expected = re.escape(reprezentacja(tzstr.encode("utf-8")))
+        with self.assertRaisesRegex(BłądWartości, expected):
             self.zone_from_tzstr(tzstr, encoding="utf-8")
 
     def test_invalid_tzstr_non_ascii_dst_date(self):
@@ -1329,11 +1329,11 @@ class TZStrTest(ZoneInfoTestBase):
         if self.module is py_zoneinfo:
             expected = re.escape(tzstr)
         else:
-            expected = re.escape(repr(tzstr.encode("utf-8")))
-        with self.assertRaisesRegex(ValueError, expected):
+            expected = re.escape(reprezentacja(tzstr.encode("utf-8")))
+        with self.assertRaisesRegex(BłądWartości, expected):
             self.zone_from_tzstr(tzstr, encoding="utf-8")
 
-    @classmethod
+    @metoda_klasowa
     def _populate_test_cases(cls):
         # This method uses a somewhat unusual style in that it populates the
         # test cases for each tzstr by using a decorator to automatically call
@@ -1353,9 +1353,9 @@ class TZStrTest(ZoneInfoTestBase):
             the `cases` dictionary. The decorator will also assert that
             something was added to the dictionary.
             """
-            prev_len = len(cases)
+            prev_len = długość(cases)
             f()
-            assert len(cases) > prev_len, "Function did not add a test case!"
+            assert długość(cases) > prev_len, "Function did not add a test case!"
 
         NORMAL = cls.NORMAL
         FOLD = cls.FOLD
@@ -1625,13 +1625,13 @@ class ZoneInfoCacheTest(TzPathUserMixin, ZoneInfoTestBase):
 
     def setUp(self):
         self.klass.clear_cache()
-        super().setUp()
+        nadklasa().setUp()
 
-    @property
+    @właściwość
     def zoneinfo_data(self):
         return ZONEINFO_DATA
 
-    @property
+    @właściwość
     def tzpath(self):
         return [self.zoneinfo_data.tzpath]
 
@@ -1704,13 +1704,13 @@ class ZoneInfoCacheTest(TzPathUserMixin, ZoneInfoTestBase):
         self.assertIs(tok0, tok1)
 
     def test_clear_cache_refleak(self):
-        class Stringy(str):
+        class Stringy(tekst):
             allow_comparisons = True
             def __eq__(self, other):
                 if not self.allow_comparisons:
                     raise CustomError
-                return super().__eq__(other)
-            __hash__ = str.__hash__
+                return nadklasa().__eq__(other)
+            __hash__ = tekst.__hash__
 
         key = Stringy("America/Los_Angeles")
         self.klass(key)
@@ -1743,11 +1743,11 @@ class ZoneInfoCacheTest(TzPathUserMixin, ZoneInfoTestBase):
 
         key = "America/Los_Angeles"
         zone1 = EvilZoneInfo(key)
-        self.assertEqual(str(zone1), key)
+        self.assertEqual(tekst(zone1), key)
 
         EvilZoneInfo.clear_cache()
         zone2 = EvilZoneInfo(key)
-        self.assertEqual(str(zone2), key)
+        self.assertEqual(tekst(zone2), key)
         self.assertIsNot(zone2, zone1)
 
 
@@ -1775,13 +1775,13 @@ class CZoneInfoCacheTest(ZoneInfoCacheTest):
         self.assertIsNot(self.klass(key), original)
 
     def test_strong_cache_str_subclass(self):
-        class Stringy(str):
+        class Stringy(tekst):
             def __eq__(self, other):
                 raise CustomError
 
-            __hash__ = str.__hash__
+            __hash__ = tekst.__hash__
 
-        for cached_type, lookup_type in ((str, Stringy), (Stringy, str),
+        for cached_type, lookup_type in ((tekst, Stringy), (Stringy, tekst),
                                          (Stringy, Stringy)):
             with self.subTest(cached_type=cached_type, lookup_type=lookup_type):
                 self.klass.clear_cache()
@@ -1799,16 +1799,16 @@ class CZoneInfoCacheTest(ZoneInfoCacheTest):
     def _test_strong_cache_reentrant_clear(self, operation):
         klass = self.klass
 
-        class Stringy(str):
+        class Stringy(tekst):
             cleared = False
 
             def __eq__(self, other):
                 if not self.cleared:
                     self.cleared = True
                     klass.clear_cache(only_keys=(self,))
-                return super().__eq__(other)
+                return nadklasa().__eq__(other)
 
-            __hash__ = str.__hash__
+            __hash__ = tekst.__hash__
 
         original = klass(Stringy("America/Los_Angeles"))
         key = Stringy("America/Los_Angeles")
@@ -1829,23 +1829,23 @@ class CZoneInfoCacheTest(ZoneInfoCacheTest):
         # to override zoneinfo.ZoneInfo.__init_subclass__.
         ZI._weak_cache = Cache()
 
-        with self.assertRaises(RuntimeError) as te:
+        with self.assertRaises(BłądWykonania) as te:
             ZI("America/Los_Angeles")
         self.assertEqual(
-            str(te.exception),
+            tekst(te.exception),
             "Unexpected instance of int in ZI weak cache for key 'America/Los_Angeles'"
         )
 
     def test_deleted_weak_cache(self):
         class ZI(self.klass):
             pass
-        delattr(ZI, '_weak_cache')
+        usuń_atrybut(ZI, '_weak_cache')
 
         # These should not segfault
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             ZI("UTC")
 
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             ZI.clear_cache()
 
     def test_inconsistent_weak_cache_setdefault(self):
@@ -1861,10 +1861,10 @@ class CZoneInfoCacheTest(ZoneInfoCacheTest):
         # to override zoneinfo.ZoneInfo.__init_subclass__.
         ZI._weak_cache = Cache()
 
-        with self.assertRaises(RuntimeError) as te:
+        with self.assertRaises(BłądWykonania) as te:
             ZI("America/Los_Angeles")
         self.assertEqual(
-            str(te.exception),
+            tekst(te.exception),
             "Unexpected instance of int in ZI weak cache for key 'America/Los_Angeles'"
         )
 
@@ -1879,18 +1879,18 @@ class ZoneInfoPickleTest(TzPathUserMixin, ZoneInfoTestBase):
             stack.enter_context(test_support.set_zoneinfo_module(self.module))
             self.addCleanup(stack.pop_all().close)
 
-        super().setUp()
+        nadklasa().setUp()
 
-    @property
+    @właściwość
     def zoneinfo_data(self):
         return ZONEINFO_DATA
 
-    @property
+    @właściwość
     def tzpath(self):
         return [self.zoneinfo_data.tzpath]
 
     def test_cache_hit(self):
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(proto=proto):
                 zi_in = self.klass("Europe/Dublin")
                 pkl = pickle.dumps(zi_in, protocol=proto)
@@ -1904,7 +1904,7 @@ class ZoneInfoPickleTest(TzPathUserMixin, ZoneInfoTestBase):
                     self.assertIs(zi_rt, zi_rt2)
 
     def test_cache_miss(self):
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(proto=proto):
                 zi_in = self.klass("Europe/Dublin")
                 pkl = pickle.dumps(zi_in, protocol=proto)
@@ -1917,7 +1917,7 @@ class ZoneInfoPickleTest(TzPathUserMixin, ZoneInfoTestBase):
                 self.assertIs(zi_rt, zi_rt2)
 
     def test_no_cache(self):
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(proto=proto):
                 zi_no_cache = self.klass.no_cache("Europe/Dublin")
 
@@ -1937,7 +1937,7 @@ class ZoneInfoPickleTest(TzPathUserMixin, ZoneInfoTestBase):
 
     def test_from_file(self):
         key = "Europe/Dublin"
-        with open(self.zoneinfo_data.path_from_key(key), "rb") as f:
+        with otwórz(self.zoneinfo_data.path_from_key(key), "rb") as f:
             zi_nokey = self.klass.from_file(f)
 
             f.seek(0)
@@ -1949,7 +1949,7 @@ class ZoneInfoPickleTest(TzPathUserMixin, ZoneInfoTestBase):
         ]
 
         for zi, test_name in test_cases:
-            for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+            for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
                 with self.subTest(test_name=test_name, proto=proto):
                     with self.assertRaises(pickle.PicklingError):
                         pickle.dumps(zi, protocol=proto)
@@ -1959,7 +1959,7 @@ class ZoneInfoPickleTest(TzPathUserMixin, ZoneInfoTestBase):
         # global state is maintained in order to handle the pickle cache and
         # from_file behavior, and that it is possible to interweave the
         # constructors of each of these and pickling/unpickling without issues.
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(proto=proto):
                 key = "Europe/Dublin"
                 zi = self.klass(key)
@@ -1968,7 +1968,7 @@ class ZoneInfoPickleTest(TzPathUserMixin, ZoneInfoTestBase):
                 zi_rt_0 = pickle.loads(pkl_0)
                 self.assertIs(zi, zi_rt_0)
 
-                with open(self.zoneinfo_data.path_from_key(key), "rb") as f:
+                with otwórz(self.zoneinfo_data.path_from_key(key), "rb") as f:
                     zi_ff = self.klass.from_file(f, key=key)
 
                 pkl_1 = pickle.dumps(zi, protocol=proto)
@@ -1992,17 +1992,17 @@ class CallingConventionTest(ZoneInfoTestBase):
 
     module = py_zoneinfo
 
-    @property
+    @właściwość
     def zoneinfo_data(self):
         return ZONEINFO_DATA
 
     def test_from_file(self):
-        with open(self.zoneinfo_data.path_from_key("UTC"), "rb") as f:
-            with self.assertRaises(TypeError):
+        with otwórz(self.zoneinfo_data.path_from_key("UTC"), "rb") as f:
+            with self.assertRaises(BłądTypu):
                 self.klass.from_file(fobj=f)
 
     def test_clear_cache(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.klass.clear_cache(["UTC"])
 
 
@@ -2013,7 +2013,7 @@ class CCallingConventionTest(CallingConventionTest):
 class TzPathTest(TzPathUserMixin, ZoneInfoTestBase):
     module = py_zoneinfo
 
-    @staticmethod
+    @metoda_statyczna
     @contextlib.contextmanager
     def python_tzpath_context(value):
         with EnvironmentVarGuard() as env:
@@ -2077,7 +2077,7 @@ class TzPathTest(TzPathUserMixin, ZoneInfoTestBase):
 
         with self.python_tzpath_context(path_var):
             with CleanImport("zoneinfo", "zoneinfo._tzpath"):
-                with self.assertWarns(RuntimeWarning) as w:
+                with self.assertWarns(OstrzeżenieWykonania) as w:
                     import zoneinfo
                 InvalidTZPathWarning = zoneinfo.InvalidTZPathWarning
             self.assertIsInstance(w.warnings[0].message, InvalidTZPathWarning)
@@ -2101,7 +2101,7 @@ class TzPathTest(TzPathUserMixin, ZoneInfoTestBase):
         ]
         for input_paths in bad_values:
             with self.subTest(input_paths=input_paths):
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     self.module.reset_tzpath(to=input_paths)
 
     def test_tzpath_type_error(self):
@@ -2116,7 +2116,7 @@ class TzPathTest(TzPathUserMixin, ZoneInfoTestBase):
 
         for bad_value in bad_values:
             with self.subTest(value=bad_value):
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     self.module.reset_tzpath(bad_value)
 
     def test_validate_key_windows_paths(self):
@@ -2148,7 +2148,7 @@ class TzPathTest(TzPathUserMixin, ZoneInfoTestBase):
 
             for key in bad_keys:
                 with self.subTest(key=key):
-                    with self.assertRaises(ValueError):
+                    with self.assertRaises(BłądWartości):
                         tzpath._validate_tzfile_path(key, _base=base)
 
     def test_tzpath_attribute(self):
@@ -2167,7 +2167,7 @@ class TzPathTest(TzPathUserMixin, ZoneInfoTestBase):
 
         self.assertSequenceEqual(tzpath_0, query_0)
         self.assertSequenceEqual(tzpath_1, query_1)
-        self.assertSequenceEqual(tuple([os.fspath(p) for p in tzpath_pathlike]), query_pathlike)
+        self.assertSequenceEqual(krotka([os.fspath(p) for p in tzpath_pathlike]), query_pathlike)
 
 
 class CTzPathTest(TzPathTest):
@@ -2177,14 +2177,14 @@ class CTzPathTest(TzPathTest):
 class TestModule(ZoneInfoTestBase):
     module = py_zoneinfo
 
-    @property
+    @właściwość
     def zoneinfo_data(self):
         return ZONEINFO_DATA
 
     @cached_property
     def _UTC_bytes(self):
         zone_file = self.zoneinfo_data.path_from_key("UTC")
-        with open(zone_file, "rb") as f:
+        with otwórz(zone_file, "rb") as f:
             return f.read()
 
     def touch_zone(self, key, tz_root):
@@ -2193,24 +2193,24 @@ class TestModule(ZoneInfoTestBase):
         tz_root must exist, but all folders below that will be created.
         """
         if not os.path.exists(tz_root):
-            raise FileNotFoundError(f"{tz_root} does not exist.")
+            raise NieZnalezionoPliku(f"{tz_root} does not exist.")
 
         root_dir, *tail = key.rsplit("/", 1)
         if tail:  # If there's no tail, then the first component isn't a dir
             os.makedirs(os.path.join(tz_root, root_dir), exist_ok=True)
 
         zonefile_path = os.path.join(tz_root, key)
-        with open(zonefile_path, "wb") as f:
+        with otwórz(zonefile_path, "wb") as f:
             f.write(self._UTC_bytes)
 
     def test_getattr_error(self):
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             self.module.NOATTRIBUTE
 
     def test_dir_contains_all(self):
         """dir(self.module) should at least contain everything in __all__."""
-        module_all_set = set(self.module.__all__)
-        module_dir_set = set(dir(self.module))
+        module_all_set = zbiór(self.module.__all__)
+        module_dir_set = zbiór(spis_atrybutów(self.module))
 
         difference = module_all_set - module_dir_set
 
@@ -2218,8 +2218,8 @@ class TestModule(ZoneInfoTestBase):
 
     def test_dir_unique(self):
         """Test that there are no duplicates in dir(self.module)"""
-        module_dir = dir(self.module)
-        module_unique = set(module_dir)
+        module_dir = spis_atrybutów(self.module)
+        module_unique = zbiór(module_dir)
 
         self.assertCountEqual(module_dir, module_unique)
 
@@ -2228,7 +2228,7 @@ class TestModule(ZoneInfoTestBase):
             self.assertTrue(self.zoneinfo_data.keys)  # Sanity check
 
             available_keys = self.module.available_timezones()
-            zoneinfo_keys = set(self.zoneinfo_data.keys)
+            zoneinfo_keys = zbiór(self.zoneinfo_data.keys)
 
             # If tzdata is not present, zoneinfo_keys == available_keys,
             # otherwise it should be a subset.
@@ -2256,7 +2256,7 @@ class TestModule(ZoneInfoTestBase):
             "Australia/Sydney",
         }
 
-        base_tree = list(expected)
+        base_tree = lista(expected)
         posix_tree = [f"posix/{x}" for x in base_tree]
         right_tree = [f"right/{x}" for x in base_tree]
 
@@ -2286,7 +2286,7 @@ class TestModule(ZoneInfoTestBase):
             "Europe/London",
         }
 
-        tree = list(expected) + ["posixrules"]
+        tree = lista(expected) + ["posixrules"]
 
         with tempfile.TemporaryDirectory() as td:
             for key in tree:
@@ -2302,7 +2302,7 @@ class TestModule(ZoneInfoTestBase):
             "Europe/London",
         }
 
-        tree = list(expected) + ["localtime"]
+        tree = lista(expected) + ["localtime"]
 
         with tempfile.TemporaryDirectory() as td:
             for key in tree:
@@ -2333,7 +2333,7 @@ class MiscTests(unittest.TestCase):
             tzinfo = zoneinfo.ZoneInfo('Europe/London')
             datetime.datetime(2025, 10, 26, 2, 0, tzinfo=tzinfo)
             ''',
-            PYTHONTZPATH=str(ZONEINFO_DATA.tzpath))
+            PYTHONTZPATH=tekst(ZONEINFO_DATA.tzpath))
 
 
 @unittest.skipIf(sys.modules.get("_zoneinfo") is None,
@@ -2362,7 +2362,7 @@ class ExtensionBuiltTest(unittest.TestCase):
 
 @dataclasses.dataclass(frozen=True)
 class ZoneOffset:
-    tzname: str
+    tzname: tekst
     utcoffset: timedelta
     dst: timedelta = ZERO
 
@@ -2373,34 +2373,34 @@ class ZoneTransition:
     offset_before: ZoneOffset
     offset_after: ZoneOffset
 
-    @property
+    @właściwość
     def transition_utc(self):
         return (self.transition - self.offset_before.utcoffset).replace(
             tzinfo=timezone.utc
         )
 
-    @property
+    @właściwość
     def fold(self):
         """Whether this introduces a fold"""
         return self.offset_before.utcoffset > self.offset_after.utcoffset
 
-    @property
+    @właściwość
     def gap(self):
         """Whether this introduces a gap"""
         return self.offset_before.utcoffset < self.offset_after.utcoffset
 
-    @property
+    @właściwość
     def delta(self):
         return self.offset_after.utcoffset - self.offset_before.utcoffset
 
-    @property
+    @właściwość
     def anomaly_start(self):
         if self.fold:
             return self.transition + self.delta
         else:
             return self.transition
 
-    @property
+    @właściwość
     def anomaly_end(self):
         if not self.fold:
             return self.transition + self.delta
@@ -2419,7 +2419,7 @@ class ZoneInfoData:
         return self.tzpath / key
 
     def _populate_tzpath(self, source_json):
-        with open(source_json, "rb") as f:
+        with otwórz(source_json, "rb") as f:
             zoneinfo_dict = json.load(f)
 
         zoneinfo_data = zoneinfo_dict["data"]
@@ -2435,18 +2435,18 @@ class ZoneInfoData:
 
             destination = self.path_from_key(key)
             destination.parent.mkdir(exist_ok=True, parents=True)
-            with open(destination, "wb") as f:
+            with otwórz(destination, "wb") as f:
                 f.write(data)
 
     def _decode_text(self, contents):
-        raw_data = b"".join(map(str.encode, contents))
+        raw_data = b"".join(przekształć(tekst.encode, contents))
         decoded = base64.b85decode(raw_data)
 
         return lzma.decompress(decoded)
 
     def _convert_to_v1(self, contents):
         assert contents[0:4] == b"TZif", "Invalid TZif data found!"
-        version = int(contents[4:5])
+        version = liczba_całkowita(contents[4:5])
 
         header_start = 4 + 16
         header_end = header_start + 24  # 6l == 24 bytes
@@ -2474,34 +2474,34 @@ class ZoneInfoData:
 
 
 class ZoneDumpData:
-    @classmethod
+    @metoda_klasowa
     def transition_keys(cls):
         return cls._get_zonedump().keys()
 
-    @classmethod
+    @metoda_klasowa
     def load_transition_examples(cls, key):
         return cls._get_zonedump()[key]
 
-    @classmethod
+    @metoda_klasowa
     def fixed_offset_zones(cls):
         if not cls._FIXED_OFFSET_ZONES:
             cls._populate_fixed_offsets()
 
         return cls._FIXED_OFFSET_ZONES.items()
 
-    @classmethod
+    @metoda_klasowa
     def _get_zonedump(cls):
         if not cls._ZONEDUMP_DATA:
             cls._populate_zonedump_data()
         return cls._ZONEDUMP_DATA
 
-    @classmethod
+    @metoda_klasowa
     def _populate_fixed_offsets(cls):
         cls._FIXED_OFFSET_ZONES = {
             "UTC": ZoneOffset("UTC", ZERO, ZERO),
         }
 
-    @classmethod
+    @metoda_klasowa
     def _populate_zonedump_data(cls):
         def _Africa_Abidjan():
             LMT = ZoneOffset("LMT", timedelta(seconds=-968))

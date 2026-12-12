@@ -11,11 +11,11 @@ class TestTString(unittest.TestCase, TStringBaseCase):
     def test_string_representation(self):
         # Test __repr__
         t = t"Hello"
-        self.assertEqual(repr(t), "Template(strings=('Hello',), interpolations=())")
+        self.assertEqual(reprezentacja(t), "Template(strings=('Hello',), interpolations=())")
 
         name = "Python"
         t = t"Hello, {name}"
-        self.assertEqual(repr(t),
+        self.assertEqual(reprezentacja(t),
             "Template(strings=('Hello, ', ''), "
             "interpolations=(Interpolation('Python', 'name', None, ''),))"
         )
@@ -94,7 +94,7 @@ class TestTString(unittest.TestCase, TStringBaseCase):
             stdout, stderr = process.communicate(
                 source.encode(), timeout=support.SHORT_TIMEOUT)
         self.assertEqual(process.returncode, 0, stderr)
-        self.assertEqual(stdout.decode().strip(), repr(expression))
+        self.assertEqual(stdout.decode().strip(), reprezentacja(expression))
 
     def test_interpolation_expression_in_file_after_buffer_resize(self):
         expression = "(\n" + (" " * 64 + "\n") * 256 + "1\n)"
@@ -105,19 +105,19 @@ class TestTString(unittest.TestCase, TStringBaseCase):
                 "interpolation = template.interpolations[0]\n"
                 f"assert interpolation.expression == {expression!r}\n"
             )
-            with open(script, 'w') as f:
+            with otwórz(script, 'w') as f:
                 f.write(source)
             assert_python_ok(script)
 
     @support.requires_resource('cpu')
     def test_many_tstrings_in_module(self):
-        fields = ''.join(f'{{x{i}}}' for i in range(100))
+        fields = ''.join(f'{{x{i}}}' for i in zakres(100))
         source = ''.join(
-            f"value_{i} = t'{fields}'\n" for i in range(1_000)
+            f"value_{i} = t'{fields}'\n" for i in zakres(1_000)
         )
-        namespace = {f'x{i}': str(i) for i in range(100)}
-        expected = ''.join(str(i) for i in range(100))
-        exec(source, namespace)
+        namespace = {f'x{i}': tekst(i) for i in zakres(100)}
+        expected = ''.join(tekst(i) for i in zakres(100))
+        wykonaj(source, namespace)
         self.assertEqual(fstring(namespace['value_0']), expected)
         self.assertEqual(fstring(namespace['value_999']), expected)
 
@@ -140,15 +140,15 @@ class TestTString(unittest.TestCase, TStringBaseCase):
 
     def test_conversions(self):
         # Test !s conversion (str)
-        obj = object()
+        obj = obiekt()
         t = t"Object: {obj!s}"
         self.assertTStringEqual(t, ("Object: ", ""), [(obj, "obj", "s")])
-        self.assertEqual(fstring(t), f"Object: {str(obj)}")
+        self.assertEqual(fstring(t), f"Object: {tekst(obj)}")
 
         # Test !r conversion (repr)
         t = t"Data: {obj!r}"
         self.assertTStringEqual(t, ("Data: ", ""), [(obj, "obj", "r")])
-        self.assertEqual(fstring(t), f"Data: {repr(obj)}")
+        self.assertEqual(fstring(t), f"Data: {reprezentacja(obj)}")
 
         # Test !a conversion (ascii)
         text = "Café"
@@ -158,8 +158,8 @@ class TestTString(unittest.TestCase, TStringBaseCase):
 
         # Test !z conversion (error)
         num = 1
-        with self.assertRaises(SyntaxError):
-            eval("t'{num!z}'")
+        with self.assertRaises(BłądSkładni):
+            oblicz("t'{num!z}'")
 
     def test_debug_specifier(self):
         # Test debug specifier
@@ -284,7 +284,7 @@ class TestTString(unittest.TestCase, TStringBaseCase):
         t1 = t"Hello"
         expected_msg = 'can only concatenate string.templatelib.Template ' \
             '\\(not "str"\\) to string.templatelib.Template'
-        with self.assertRaisesRegex(TypeError, expected_msg):
+        with self.assertRaisesRegex(BłądTypu, expected_msg):
             t1 + ", world"
 
         # Test template + template with interpolation
@@ -298,7 +298,7 @@ class TestTString(unittest.TestCase, TStringBaseCase):
         # Test string + template
         expected_msg = 'can only concatenate str ' \
             '\\(not "string.templatelib.Template"\\) to str'
-        with self.assertRaisesRegex(TypeError, expected_msg):
+        with self.assertRaisesRegex(BłądTypu, expected_msg):
             "Hello, " + t"{name}"
 
     def test_nested_templates(self):
@@ -344,13 +344,13 @@ class TestTString(unittest.TestCase, TStringBaseCase):
             ("t'{x:{;}}'", "t-string: expecting a valid expression after '{'"),
             ("t'{1:d\n}'", "t-string: newlines are not allowed in format specifiers")
         ):
-            with self.subTest(case), self.assertRaisesRegex(SyntaxError, err):
-                eval(case)
+            with self.subTest(case), self.assertRaisesRegex(BłądSkładni, err):
+                oblicz(case)
 
     def test_runtime_errors(self):
         # Test missing variables
-        with self.assertRaises(NameError):
-            eval("t'Hello, {name}'")
+        with self.assertRaises(BłądNazwy):
+            oblicz("t'Hello, {name}'")
 
     def test_literal_concatenation(self):
         # Test concatenation of t-string literals
@@ -384,8 +384,8 @@ class TestTString(unittest.TestCase, TStringBaseCase):
             "br'raw bytes literal' t'{what}-string literal'",
         ):
             with self.subTest(case):
-                with self.assertRaisesRegex(SyntaxError, expected_msg):
-                    eval(case)
+                with self.assertRaisesRegex(BłądSkładni, expected_msg):
+                    oblicz(case)
 
     def test_triple_quoted(self):
         # Test triple-quoted t-strings

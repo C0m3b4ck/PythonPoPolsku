@@ -10,10 +10,10 @@ asyncio = import_module("asyncio")
 
 requires_working_socket(module=True)
 
-_no_default = object()
+_no_default = obiekt()
 
 
-class AwaitException(Exception):
+class AwaitException(Wyjątek):
     pass
 
 
@@ -34,7 +34,7 @@ def run_until_complete(coro):
                 fut = coro.throw(AwaitException)
             else:
                 fut = coro.send(None)
-        except StopIteration as ex:
+        except ZatrzymanieIteracji as ex:
             return ex.args[0]
 
         if fut == ('throw',):
@@ -61,9 +61,9 @@ def py_anext(iterator, default=_no_default):
     """
 
     try:
-        __anext__ = type(iterator).__anext__
-    except AttributeError:
-        raise TypeError(f'{iterator!r} is not an async iterator')
+        __anext__ = rodzaj(iterator).__anext__
+    except BłądAtrybutu:
+        raise BłądTypu(f'{iterator!r} is not an async iterator')
 
     if default is _no_default:
         return __anext__(iterator)
@@ -76,7 +76,7 @@ def py_anext(iterator, default=_no_default):
             # exactly what we want -- crosstest pure-Python high-level
             # implementation and low-level C anext() iterators.
             return await __anext__(iterator)
-        except StopAsyncIteration:
+        except ZatrzymanieAsynchronicznejIteracji:
             return default
 
     return anext_impl()
@@ -90,16 +90,16 @@ class AsyncGenSyntaxTest(unittest.TestCase):
             yield from 123
         '''
 
-        with self.assertRaisesRegex(SyntaxError, 'yield from.*inside async'):
-            exec(code, {}, {})
+        with self.assertRaisesRegex(BłądSkładni, 'yield from.*inside async'):
+            wykonaj(code, {}, {})
 
     def test_async_gen_syntax_02(self):
         code = '''async def foo():
             yield from 123
         '''
 
-        with self.assertRaisesRegex(SyntaxError, 'yield from.*inside async'):
-            exec(code, {}, {})
+        with self.assertRaisesRegex(BłądSkładni, 'yield from.*inside async'):
+            wykonaj(code, {}, {})
 
     def test_async_gen_syntax_03(self):
         code = '''async def foo():
@@ -108,8 +108,8 @@ class AsyncGenSyntaxTest(unittest.TestCase):
             return 123
         '''
 
-        with self.assertRaisesRegex(SyntaxError, 'return.*value.*async gen'):
-            exec(code, {}, {})
+        with self.assertRaisesRegex(BłądSkładni, 'return.*value.*async gen'):
+            wykonaj(code, {}, {})
 
     def test_async_gen_syntax_04(self):
         code = '''async def foo():
@@ -117,8 +117,8 @@ class AsyncGenSyntaxTest(unittest.TestCase):
             return 123
         '''
 
-        with self.assertRaisesRegex(SyntaxError, 'return.*value.*async gen'):
-            exec(code, {}, {})
+        with self.assertRaisesRegex(BłądSkładni, 'return.*value.*async gen'):
+            wykonaj(code, {}, {})
 
     def test_async_gen_syntax_05(self):
         code = '''async def foo():
@@ -127,8 +127,8 @@ class AsyncGenSyntaxTest(unittest.TestCase):
             return 12
         '''
 
-        with self.assertRaisesRegex(SyntaxError, 'return.*value.*async gen'):
-            exec(code, {}, {})
+        with self.assertRaisesRegex(BłądSkładni, 'return.*value.*async gen'):
+            wykonaj(code, {}, {})
 
 
 class AsyncGenTest(unittest.TestCase):
@@ -139,11 +139,11 @@ class AsyncGenTest(unittest.TestCase):
             while True:
                 try:
                     res.append(g.__next__())
-                except StopIteration:
+                except ZatrzymanieIteracji:
                     res.append('STOP')
                     break
-                except Exception as ex:
-                    res.append(str(type(ex)))
+                except Wyjątek as ex:
+                    res.append(tekst(rodzaj(ex)))
             return res
 
         def async_iterate(g):
@@ -154,19 +154,19 @@ class AsyncGenTest(unittest.TestCase):
                     while True:
                         try:
                             an.__next__()
-                        except StopIteration as ex:
+                        except ZatrzymanieIteracji as ex:
                             if ex.args:
                                 res.append(ex.args[0])
                                 break
                             else:
                                 res.append('EMPTY StopIteration')
                                 break
-                        except StopAsyncIteration:
+                        except ZatrzymanieAsynchronicznejIteracji:
                             raise
-                        except Exception as ex:
-                            res.append(str(type(ex)))
+                        except Wyjątek as ex:
+                            res.append(tekst(rodzaj(ex)))
                             break
-                except StopAsyncIteration:
+                except ZatrzymanieAsynchronicznejIteracji:
                     res.append('STOP')
                     break
             return res
@@ -202,7 +202,7 @@ class AsyncGenTest(unittest.TestCase):
 
         try:
             an.__next__()
-        except StopIteration as ex:
+        except ZatrzymanieIteracji as ex:
             self.assertEqual(ex.args[0], 123)
         else:
             self.fail('StopIteration was not raised')
@@ -212,7 +212,7 @@ class AsyncGenTest(unittest.TestCase):
 
         try:
             an.__next__()
-        except StopAsyncIteration as ex:
+        except ZatrzymanieAsynchronicznejIteracji as ex:
             self.assertFalse(ex.args)
         else:
             self.fail('StopAsyncIteration was not raised')
@@ -240,29 +240,29 @@ class AsyncGenTest(unittest.TestCase):
 
         try:
             an.__next__()
-        except StopIteration as ex:
+        except ZatrzymanieIteracji as ex:
             self.assertEqual(ex.args[0], 123)
         else:
             self.fail('StopIteration was not raised')
 
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             ai.__anext__().__next__()
 
     def test_async_gen_exception_05(self):
         async def gen():
             yield 123
-            raise StopAsyncIteration
+            raise ZatrzymanieAsynchronicznejIteracji
 
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                                     'async generator.*StopAsyncIteration'):
             to_list(gen())
 
     def test_async_gen_exception_06(self):
         async def gen():
             yield 123
-            raise StopIteration
+            raise ZatrzymanieIteracji
 
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                                     'async generator.*StopIteration'):
             to_list(gen())
 
@@ -342,7 +342,7 @@ class AsyncGenTest(unittest.TestCase):
     def test_async_gen_exception_10(self):
         async def gen():
             yield 123
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                     "non-None value .* async generator"):
             gen().__anext__().send(100)
 
@@ -356,8 +356,8 @@ class AsyncGenTest(unittest.TestCase):
             sg = sync_gen()
             sg.send(None)
             try:
-                sg.throw(GeneratorExit())
-            except GeneratorExit:
+                sg.throw(WyjścieGeneratora())
+            except WyjścieGeneratora:
                 yield 2
             yield 3
 
@@ -370,8 +370,8 @@ class AsyncGenTest(unittest.TestCase):
             asg = async_gen()
             await asg.asend(None)
             try:
-                await asg.athrow(GeneratorExit())
-            except GeneratorExit:
+                await asg.athrow(WyjścieGeneratora())
+            except WyjścieGeneratora:
                 yield 2
             yield 3
 
@@ -379,21 +379,21 @@ class AsyncGenTest(unittest.TestCase):
 
     def test_async_gen_exception_12(self):
         async def gen():
-            with self.assertWarnsRegex(RuntimeWarning,
+            with self.assertWarnsRegex(OstrzeżenieWykonania,
                     f"coroutine method 'asend' of '{gen.__qualname__}' "
                     f"was never awaited"):
-                await anext(me)
+                await następny_asynchroniczny(me)
             yield 123
 
         me = gen()
         ai = me.__aiter__()
         an = ai.__anext__()
 
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                 r'anext\(\): asynchronous generator is already running'):
             an.__next__()
 
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                 r"cannot reuse already awaited __anext__\(\)/asend\(\)"):
             an.send(None)
 
@@ -404,7 +404,7 @@ class AsyncGenTest(unittest.TestCase):
         def _async_yield(v):
             return (yield v)
 
-        class MyExc(Exception):
+        class MyExc(Wyjątek):
             pass
 
         async def agenfn():
@@ -422,11 +422,11 @@ class AsyncGenTest(unittest.TestCase):
         gen.send(None)
         gen2 = agen.asend(None)
 
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                 r'anext\(\): asynchronous generator is already running'):
             gen2.throw(MyExc)
 
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                 r"cannot reuse already awaited __anext__\(\)/asend\(\)"):
             gen2.send(None)
 
@@ -437,7 +437,7 @@ class AsyncGenTest(unittest.TestCase):
         def _async_yield(v):
             return (yield v)
 
-        class MyExc(Exception):
+        class MyExc(Wyjątek):
             pass
 
         async def agenfn():
@@ -455,11 +455,11 @@ class AsyncGenTest(unittest.TestCase):
         gen.send(None)
         gen2 = agen.athrow(MyExc)
 
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                 r'athrow\(\): asynchronous generator is already running'):
             gen2.throw(MyExc)
 
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                 r"cannot reuse already awaited aclose\(\)/athrow\(\)"):
             gen2.send(None)
 
@@ -470,7 +470,7 @@ class AsyncGenTest(unittest.TestCase):
         def _async_yield(v):
             return (yield v)
 
-        class MyExc(Exception):
+        class MyExc(Wyjątek):
             pass
 
         async def agenfn():
@@ -486,18 +486,18 @@ class AsyncGenTest(unittest.TestCase):
 
 
         agen = agenfn()
-        with self.assertRaises(StopIteration):
+        with self.assertRaises(ZatrzymanieIteracji):
             agen.asend(None).send(None)
 
         gen = agen.athrow(MyExc)
         gen.throw(MyExc)
         gen2 = agen.asend(MyExc)
 
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                 r'anext\(\): asynchronous generator is already running'):
             gen2.throw(MyExc)
 
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                 r"cannot reuse already awaited __anext__\(\)/asend\(\)"):
             gen2.send(None)
 
@@ -508,7 +508,7 @@ class AsyncGenTest(unittest.TestCase):
         def _async_yield(v):
             return (yield v)
 
-        class MyExc(Exception):
+        class MyExc(Wyjątek):
             pass
 
         async def agenfn():
@@ -523,18 +523,18 @@ class AsyncGenTest(unittest.TestCase):
                     pass
 
         agen = agenfn()
-        with self.assertRaises(StopIteration):
+        with self.assertRaises(ZatrzymanieIteracji):
             agen.asend(None).send(None)
 
         gen = agen.athrow(MyExc)
         gen.throw(MyExc)
         gen2 = agen.athrow(None)
 
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                 r'athrow\(\): asynchronous generator is already running'):
             gen2.throw(MyExc)
 
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                 r"cannot reuse already awaited aclose\(\)/athrow\(\)"):
             gen2.send(None)
 
@@ -542,9 +542,9 @@ class AsyncGenTest(unittest.TestCase):
         async def gen():
             yield 123
 
-        with self.assertWarns(DeprecationWarning):
-            x = gen().athrow(GeneratorExit, GeneratorExit(), None)
-        with self.assertRaises(GeneratorExit):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
+            x = gen().athrow(WyjścieGeneratora, WyjścieGeneratora(), None)
+        with self.assertRaises(WyjścieGeneratora):
             x.send(None)
             del x
             gc_collect()
@@ -581,7 +581,7 @@ class AsyncGenTest(unittest.TestCase):
         async def agenfn():
             try:
                 await _async_yield(None)
-            except GeneratorExit:
+            except WyjścieGeneratora:
                 await _async_yield(None)
             return
             yield
@@ -589,7 +589,7 @@ class AsyncGenTest(unittest.TestCase):
         agen = agenfn()
         gen = agen.asend(None)
         gen.send(None)
-        with self.assertRaisesRegex(RuntimeError, "coroutine ignored GeneratorExit"):
+        with self.assertRaisesRegex(BłądWykonania, "coroutine ignored GeneratorExit"):
             gen.close()
 
     def test_async_gen_athrow_close_runtime_error(self):
@@ -599,7 +599,7 @@ class AsyncGenTest(unittest.TestCase):
         def _async_yield(v):
             return (yield v)
 
-        class MyExc(Exception):
+        class MyExc(Wyjątek):
             pass
 
         async def agenfn():
@@ -608,15 +608,15 @@ class AsyncGenTest(unittest.TestCase):
             except MyExc:
                 try:
                     await _async_yield(None)
-                except GeneratorExit:
+                except WyjścieGeneratora:
                     await _async_yield(None)
 
         agen = agenfn()
-        with self.assertRaises(StopIteration):
+        with self.assertRaises(ZatrzymanieIteracji):
             agen.asend(None).send(None)
         gen = agen.athrow(MyExc)
         gen.send(None)
-        with self.assertRaisesRegex(RuntimeError, "coroutine ignored GeneratorExit"):
+        with self.assertRaisesRegex(BłądWykonania, "coroutine ignored GeneratorExit"):
             gen.close()
 
 
@@ -635,7 +635,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
         with self.subTest(anext="pure-Python"):
             self._check_async_iterator_anext(ait_class, py_anext)
         with self.subTest(anext="builtin"):
-            self._check_async_iterator_anext(ait_class, anext)
+            self._check_async_iterator_anext(ait_class, następny_asynchroniczny)
 
     def _check_async_iterator_anext(self, ait_class, anext):
         g = ait_class()
@@ -647,16 +647,16 @@ class AsyncGenAsyncioTest(unittest.TestCase):
             return results
         res = self.loop.run_until_complete(consume())
         self.assertEqual(res, [1, 2, 'buckle my shoe'])
-        with self.assertRaises(StopAsyncIteration):
+        with self.assertRaises(ZatrzymanieAsynchronicznejIteracji):
             self.loop.run_until_complete(consume())
 
         async def test_2():
             g1 = ait_class()
             self.assertEqual(await anext(g1), 1)
             self.assertEqual(await anext(g1), 2)
-            with self.assertRaises(StopAsyncIteration):
+            with self.assertRaises(ZatrzymanieAsynchronicznejIteracji):
                 await anext(g1)
-            with self.assertRaises(StopAsyncIteration):
+            with self.assertRaises(ZatrzymanieAsynchronicznejIteracji):
                 await anext(g1)
 
             g2 = ait_class()
@@ -673,7 +673,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
         def test_send():
             p = ait_class()
             obj = anext(p, "completed")
-            with self.assertRaises(StopIteration):
+            with self.assertRaises(ZatrzymanieIteracji):
                 with contextlib.closing(obj.__await__()) as g:
                     g.send(None)
 
@@ -682,7 +682,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
         async def test_throw():
             p = ait_class()
             obj = anext(p, "completed")
-            self.assertRaises(SyntaxError, obj.throw, SyntaxError)
+            self.assertRaises(BłądSkładni, obj.throw, BłądSkładni)
             return "completed"
 
         result = self.loop.run_until_complete(test_throw())
@@ -703,7 +703,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
                 return self
             async def __anext__(self):
                 if self.yielded >= 2:
-                    raise StopAsyncIteration()
+                    raise ZatrzymanieAsynchronicznejIteracji()
                 else:
                     self.yielded += 1
                     return self.yielded
@@ -722,7 +722,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
                 if False:
                     yield "this is a generator-based coroutine"
                 if self.yielded >= 2:
-                    raise StopAsyncIteration()
+                    raise ZatrzymanieAsynchronicznejIteracji()
                 else:
                     self.yielded += 1
                     return self.yielded
@@ -734,7 +734,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
             yield 2
         g = gen()
         async def consume():
-            return [i async for i in aiter(g)]
+            return [i async for i in asynchroniczny_iterator(g)]
         res = self.loop.run_until_complete(consume())
         self.assertEqual(res, [1, 2])
 
@@ -746,11 +746,11 @@ class AsyncGenAsyncioTest(unittest.TestCase):
                 yield 2
         g = Gen()
         async def consume():
-            ait = aiter(g)
+            ait = asynchroniczny_iterator(g)
             while True:
                 try:
-                    results.append(await anext(ait))
-                except StopAsyncIteration:
+                    results.append(await następny_asynchroniczny(ait))
+                except ZatrzymanieAsynchronicznejIteracji:
                     break
         self.loop.run_until_complete(consume())
         self.assertEqual(results, [1, 2])
@@ -758,28 +758,28 @@ class AsyncGenAsyncioTest(unittest.TestCase):
     def test_aiter_idempotent(self):
         async def gen():
             yield 1
-        applied_once = aiter(gen())
-        applied_twice = aiter(applied_once)
+        applied_once = asynchroniczny_iterator(gen())
+        applied_twice = asynchroniczny_iterator(applied_once)
         self.assertIs(applied_once, applied_twice)
 
     def test_anext_bad_args(self):
         async def gen():
             yield 1
         async def call_with_too_few_args():
-            await anext()
+            await następny_asynchroniczny()
         async def call_with_too_many_args():
-            await anext(gen(), 1, 3)
+            await następny_asynchroniczny(gen(), 1, 3)
         async def call_with_wrong_type_args():
-            await anext(1, gen())
+            await następny_asynchroniczny(1, gen())
         async def call_with_kwarg():
-            await anext(aiterator=gen())
-        with self.assertRaises(TypeError):
+            await następny_asynchroniczny(aiterator=gen())
+        with self.assertRaises(BłądTypu):
             self.loop.run_until_complete(call_with_too_few_args())
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.loop.run_until_complete(call_with_too_many_args())
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.loop.run_until_complete(call_with_wrong_type_args())
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.loop.run_until_complete(call_with_kwarg())
 
     def test_anext_bad_await(self):
@@ -793,22 +793,22 @@ class AsyncGenAsyncioTest(unittest.TestCase):
                 def __anext__(self):
                     return BadAwaitable()
             regex = r"__await__.*iterator"
-            awaitable = anext(MyAsyncIter(), "default")
-            with self.assertRaisesRegex(TypeError, regex):
+            awaitable = następny_asynchroniczny(MyAsyncIter(), "default")
+            with self.assertRaisesRegex(BłądTypu, regex):
                 await awaitable
-            awaitable = anext(MyAsyncIter())
-            with self.assertRaisesRegex(TypeError, regex):
+            awaitable = następny_asynchroniczny(MyAsyncIter())
+            with self.assertRaisesRegex(BłądTypu, regex):
                 await awaitable
             return "completed"
         result = self.loop.run_until_complete(bad_awaitable())
         self.assertEqual(result, "completed")
 
     async def check_anext_returning_iterator(self, aiter_class):
-        awaitable = anext(aiter_class(), "default")
-        with self.assertRaises(TypeError):
+        awaitable = następny_asynchroniczny(aiter_class(), "default")
+        with self.assertRaises(BłądTypu):
             await awaitable
-        awaitable = anext(aiter_class())
-        with self.assertRaises(TypeError):
+        awaitable = następny_asynchroniczny(aiter_class())
+        with self.assertRaises(BłądTypu):
             await awaitable
         return "completed"
 
@@ -817,7 +817,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
             def __aiter__(self):
                 return self
             def __anext__(self):
-                return iter("abc")
+                return iterator("abc")
         result = self.loop.run_until_complete(self.check_anext_returning_iterator(WithIterAnext))
         self.assertEqual(result, "completed")
 
@@ -833,7 +833,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
     def test_anext_await_raises(self):
         class RaisingAwaitable:
             def __await__(self):
-                raise ZeroDivisionError()
+                raise BłądDzieleniaPrzezZero()
                 yield
         class WithRaisingAwaitableAnext:
             def __aiter__(self):
@@ -841,11 +841,11 @@ class AsyncGenAsyncioTest(unittest.TestCase):
             def __anext__(self):
                 return RaisingAwaitable()
         async def do_test():
-            awaitable = anext(WithRaisingAwaitableAnext())
-            with self.assertRaises(ZeroDivisionError):
+            awaitable = następny_asynchroniczny(WithRaisingAwaitableAnext())
+            with self.assertRaises(BłądDzieleniaPrzezZero):
                 await awaitable
-            awaitable = anext(WithRaisingAwaitableAnext(), "default")
-            with self.assertRaises(ZeroDivisionError):
+            awaitable = następny_asynchroniczny(WithRaisingAwaitableAnext(), "default")
+            with self.assertRaises(BłądDzieleniaPrzezZero):
                 await awaitable
             return "completed"
         result = self.loop.run_until_complete(do_test())
@@ -856,7 +856,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
         def _async_yield(v):
             return (yield v)
 
-        class MyError(Exception):
+        class MyError(Wyjątek):
             pass
 
         async def agenfn():
@@ -874,7 +874,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
                 self.assertEqual(g.throw(MyError()), 2)
                 try:
                     g.send(None)
-                except StopIteration as e:
+                except ZatrzymanieIteracji as e:
                     err = e
                 else:
                     self.fail('StopIteration was not raised')
@@ -893,7 +893,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
             with contextlib.closing(anext(agen, "default").__await__()) as g:
                 self.assertEqual(g.send(None), 1)
                 g.close()
-                with self.assertRaisesRegex(RuntimeError, 'cannot reuse'):
+                with self.assertRaisesRegex(BłądWykonania, 'cannot reuse'):
                     self.assertEqual(g.send(None), 1)
 
         def test4(anext):
@@ -933,7 +933,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
             agen = agenfn()
             with contextlib.closing(anext(agen, "default").__await__()) as g:
                 self.assertEqual(g.send(None), 10)
-                with self.assertRaisesRegex(StopIteration, 'default'):
+                with self.assertRaisesRegex(ZatrzymanieIteracji, 'default'):
                     g.throw(MyError())
 
         def test6(anext):
@@ -955,7 +955,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
             with self.subTest('pure-Python anext()'):
                 test(py_anext)
             with self.subTest('builtin anext()'):
-                test(anext)
+                test(następny_asynchroniczny)
 
         run_test(test1)
         run_test(test2)
@@ -968,16 +968,16 @@ class AsyncGenAsyncioTest(unittest.TestCase):
         async def gen():
             yield 1
         async def call_with_too_few_args():
-            await aiter()
+            await asynchroniczny_iterator()
         async def call_with_too_many_args():
-            await aiter(gen(), 1)
+            await asynchroniczny_iterator(gen(), 1)
         async def call_with_wrong_type_arg():
-            await aiter(1)
-        with self.assertRaises(TypeError):
+            await asynchroniczny_iterator(1)
+        with self.assertRaises(BłądTypu):
             self.loop.run_until_complete(call_with_too_few_args())
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.loop.run_until_complete(call_with_too_many_args())
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.loop.run_until_complete(call_with_wrong_type_arg())
 
     async def to_list(self, gen):
@@ -1006,7 +1006,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
             1 / 0
             yield 3
 
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             self.loop.run_until_complete(self.to_list(gen()))
 
     def test_async_gen_asyncio_03(self):
@@ -1028,7 +1028,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
             try:
                 yield 2
                 yield 3
-            except ZeroDivisionError:
+            except BłądDzieleniaPrzezZero:
                 yield 1000
             await asyncio.sleep(0.01)
             yield 4
@@ -1040,9 +1040,9 @@ class AsyncGenAsyncioTest(unittest.TestCase):
             self.assertEqual(await it.__anext__(), 2)
             self.assertEqual(await it.__anext__(), 3)
             self.assertEqual(await it.__anext__(), 4)
-            with self.assertRaises(StopAsyncIteration):
+            with self.assertRaises(ZatrzymanieAsynchronicznejIteracji):
                 await it.__anext__()
-            with self.assertRaises(StopAsyncIteration):
+            with self.assertRaises(ZatrzymanieAsynchronicznejIteracji):
                 await it.__anext__()
 
         async def run2():
@@ -1051,13 +1051,13 @@ class AsyncGenAsyncioTest(unittest.TestCase):
             self.assertEqual(await it.__anext__(), 1)
             self.assertEqual(await it.__anext__(), 2)
             try:
-                it.__anext__().throw(ZeroDivisionError)
-            except StopIteration as ex:
+                it.__anext__().throw(BłądDzieleniaPrzezZero)
+            except ZatrzymanieIteracji as ex:
                 self.assertEqual(ex.args[0], 1000)
             else:
                 self.fail('StopIteration was not raised')
             self.assertEqual(await it.__anext__(), 4)
-            with self.assertRaises(StopAsyncIteration):
+            with self.assertRaises(ZatrzymanieAsynchronicznejIteracji):
                 await it.__anext__()
 
         self.loop.run_until_complete(run1())
@@ -1074,26 +1074,26 @@ class AsyncGenAsyncioTest(unittest.TestCase):
 
             try:
                 it.__anext__().send(None)
-            except StopIteration as ex:
+            except ZatrzymanieIteracji as ex:
                 self.assertEqual(ex.args[0], 1)
             else:
                 self.fail('StopIteration was not raised')
 
             try:
                 it.__anext__().send(10)
-            except StopIteration as ex:
+            except ZatrzymanieIteracji as ex:
                 self.assertEqual(ex.args[0], 10)
             else:
                 self.fail('StopIteration was not raised')
 
             try:
                 it.__anext__().send(12)
-            except StopIteration as ex:
+            except ZatrzymanieIteracji as ex:
                 self.assertEqual(ex.args[0], 1200)
             else:
                 self.fail('StopIteration was not raised')
 
-            with self.assertRaises(StopAsyncIteration):
+            with self.assertRaises(ZatrzymanieAsynchronicznejIteracji):
                 await it.__anext__()
 
         self.loop.run_until_complete(run())
@@ -1109,7 +1109,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
                 pass
         g = foo()
         g.send(None)
-        with self.assertRaises(StopIteration):
+        with self.assertRaises(ZatrzymanieIteracji):
             g.send(None)
 
         # now with asynchronous generators
@@ -1126,7 +1126,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
             nonlocal DONE
             g = gen()
             await g.asend(None)
-            with self.assertRaises(StopAsyncIteration):
+            with self.assertRaises(ZatrzymanieAsynchronicznejIteracji):
                 await g.asend(None)
             DONE += 10
 
@@ -1137,17 +1137,17 @@ class AsyncGenAsyncioTest(unittest.TestCase):
         async def foo():
             try:
                 yield (1,)
-            except ZeroDivisionError:
+            except BłądDzieleniaPrzezZero:
                 yield (2,)
 
         async def run():
             it = foo().__aiter__()
 
             self.assertEqual(await it.__anext__(), (1,))
-            with self.assertRaises(StopIteration) as cm:
-                it.__anext__().throw(ZeroDivisionError)
+            with self.assertRaises(ZatrzymanieIteracji) as cm:
+                it.__anext__().throw(BłądDzieleniaPrzezZero)
             self.assertEqual(cm.exception.args[0], (2,))
-            with self.assertRaises(StopAsyncIteration):
+            with self.assertRaises(ZatrzymanieAsynchronicznejIteracji):
                 await it.__anext__()
 
         self.loop.run_until_complete(run())
@@ -1162,9 +1162,9 @@ class AsyncGenAsyncioTest(unittest.TestCase):
 
         async def run():
             it = foo().__aiter__()
-            with self.assertRaises(StopAsyncIteration):
+            with self.assertRaises(ZatrzymanieAsynchronicznejIteracji):
                 await it.__anext__()
-            res = await anext(it, ('a', 'b'))
+            res = await następny_asynchroniczny(it, ('a', 'b'))
             self.assertTupleEqual(res, ('a', 'b'))
 
         self.loop.run_until_complete(run())
@@ -1173,10 +1173,10 @@ class AsyncGenAsyncioTest(unittest.TestCase):
         # See: https://github.com/python/cpython/issues/131670
         msg = 'custom'
         for exc_type in [
-            StopAsyncIteration,
-            StopIteration,
-            ValueError,
-            Exception,
+            ZatrzymanieAsynchronicznejIteracji,
+            ZatrzymanieIteracji,
+            BłądWartości,
+            Wyjątek,
         ]:
             exc = exc_type(msg)
             with self.subTest(exc=exc):
@@ -1185,29 +1185,29 @@ class AsyncGenAsyncioTest(unittest.TestCase):
                         raise exc
 
                 with self.assertRaisesRegex(exc_type, msg):
-                    anext(A())
+                    następny_asynchroniczny(A())
                 with self.assertRaisesRegex(exc_type, msg):
-                    anext(A(), 1)
+                    następny_asynchroniczny(A(), 1)
 
     def test_async_gen_asyncio_anext_stopiteration(self):
         async def foo():
             try:
-                yield StopIteration(1)
-            except ZeroDivisionError:
-                yield StopIteration(3)
+                yield ZatrzymanieIteracji(1)
+            except BłądDzieleniaPrzezZero:
+                yield ZatrzymanieIteracji(3)
 
         async def run():
             it = foo().__aiter__()
 
             v = await it.__anext__()
-            self.assertIsInstance(v, StopIteration)
+            self.assertIsInstance(v, ZatrzymanieIteracji)
             self.assertEqual(v.value, 1)
-            with self.assertRaises(StopIteration) as cm:
-                it.__anext__().throw(ZeroDivisionError)
+            with self.assertRaises(ZatrzymanieIteracji) as cm:
+                it.__anext__().throw(BłądDzieleniaPrzezZero)
             v = cm.exception.args[0]
-            self.assertIsInstance(v, StopIteration)
+            self.assertIsInstance(v, ZatrzymanieIteracji)
             self.assertEqual(v.value, 3)
-            with self.assertRaises(StopAsyncIteration):
+            with self.assertRaises(ZatrzymanieAsynchronicznejIteracji):
                 await it.__anext__()
 
         self.loop.run_until_complete(run())
@@ -1228,7 +1228,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
             await gen.aclose()
 
         with self.assertRaisesRegex(
-                RuntimeError,
+                BłądWykonania,
                 "async generator ignored GeneratorExit"):
             self.loop.run_until_complete(run())
 
@@ -1358,7 +1358,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
             yield
         g = foo()
         g.send(None)
-        with self.assertRaisesRegex(RuntimeError, 'ignored GeneratorExit'):
+        with self.assertRaisesRegex(BłądWykonania, 'ignored GeneratorExit'):
             g.close()
 
         # now with asynchronous generators
@@ -1376,7 +1376,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
             nonlocal DONE
             g = gen()
             await g.asend(None)
-            with self.assertRaisesRegex(RuntimeError, 'ignored GeneratorExit'):
+            with self.assertRaisesRegex(BłądWykonania, 'ignored GeneratorExit'):
                 await g.aclose()
             DONE += 10
 
@@ -1398,7 +1398,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
             finally:
                 try:
                     await task
-                except ZeroDivisionError:
+                except BłądDzieleniaPrzezZero:
                     DONE = 1
 
         async def run():
@@ -1446,7 +1446,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
             v = await g.asend(100)
             self.assertEqual(v, 200)
 
-            with self.assertRaises(StopAsyncIteration):
+            with self.assertRaises(ZatrzymanieAsynchronicznejIteracji):
                 await g.asend(None)
 
         self.loop.run_until_complete(run())
@@ -1480,7 +1480,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
 
             await g.asend(100)
 
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             self.loop.run_until_complete(run())
         self.assertEqual(DONE, 1)
 
@@ -1521,7 +1521,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
     def test_async_gen_asyncio_athrow_01(self):
         DONE = 0
 
-        class FooEr(Exception):
+        class FooEr(Wyjątek):
             pass
 
         # Sanity check:
@@ -1536,7 +1536,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
         self.assertEqual(v, 1)
         v = sg.throw(FooEr)
         self.assertEqual(v, 2000)
-        with self.assertRaises(StopIteration):
+        with self.assertRaises(ZatrzymanieIteracji):
             sg.send(None)
 
         async def gen():
@@ -1565,7 +1565,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
             v = await g.athrow(FooEr)
             self.assertEqual(v, 2000)
 
-            with self.assertRaises(StopAsyncIteration):
+            with self.assertRaises(ZatrzymanieAsynchronicznejIteracji):
                 await g.asend(None)
 
         self.loop.run_until_complete(run())
@@ -1574,7 +1574,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
     def test_async_gen_asyncio_athrow_02(self):
         DONE = 0
 
-        class FooEr(Exception):
+        class FooEr(Wyjątek):
             pass
 
         async def sleep_n_crash(delay):
@@ -1628,8 +1628,8 @@ class AsyncGenAsyncioTest(unittest.TestCase):
                 pass
         g = foo()
         g.send(None)
-        with self.assertRaises(StopIteration):
-            g.throw(ValueError)
+        with self.assertRaises(ZatrzymanieIteracji):
+            g.throw(BłądWartości)
 
         # now with asynchronous generators
 
@@ -1645,8 +1645,8 @@ class AsyncGenAsyncioTest(unittest.TestCase):
             nonlocal DONE
             g = gen()
             await g.asend(None)
-            with self.assertRaises(StopAsyncIteration):
-                await g.athrow(ValueError)
+            with self.assertRaises(ZatrzymanieAsynchronicznejIteracji):
+                await g.athrow(BłądWartości)
             DONE += 10
 
         self.loop.run_until_complete(run())
@@ -1656,16 +1656,16 @@ class AsyncGenAsyncioTest(unittest.TestCase):
         async def gen():
             try:
                 yield 1
-            except ZeroDivisionError:
+            except BłądDzieleniaPrzezZero:
                 yield (2,)
 
         async def run():
             g = gen()
             v = await g.asend(None)
             self.assertEqual(v, 1)
-            v = await g.athrow(ZeroDivisionError)
+            v = await g.athrow(BłądDzieleniaPrzezZero)
             self.assertEqual(v, (2,))
-            with self.assertRaises(StopAsyncIteration):
+            with self.assertRaises(ZatrzymanieAsynchronicznejIteracji):
                 await g.asend(None)
 
         self.loop.run_until_complete(run())
@@ -1674,17 +1674,17 @@ class AsyncGenAsyncioTest(unittest.TestCase):
         async def gen():
             try:
                 yield 1
-            except ZeroDivisionError:
-                yield StopIteration(2)
+            except BłądDzieleniaPrzezZero:
+                yield ZatrzymanieIteracji(2)
 
         async def run():
             g = gen()
             v = await g.asend(None)
             self.assertEqual(v, 1)
-            v = await g.athrow(ZeroDivisionError)
-            self.assertIsInstance(v, StopIteration)
+            v = await g.athrow(BłądDzieleniaPrzezZero)
+            self.assertIsInstance(v, ZatrzymanieIteracji)
             self.assertEqual(v.value, 2)
-            with self.assertRaises(StopAsyncIteration):
+            with self.assertRaises(ZatrzymanieAsynchronicznejIteracji):
                 await g.asend(None)
 
         self.loop.run_until_complete(run())
@@ -1770,7 +1770,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
 
         message, = messages
         self.assertEqual(message['asyncgen'], it)
-        self.assertIsInstance(message['exception'], ZeroDivisionError)
+        self.assertIsInstance(message['exception'], BłądDzieleniaPrzezZero)
         self.assertIn('an error occurred during closing of asynchronous generator',
                       message['message'])
 
@@ -1798,7 +1798,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
         asyncio.run(main())
 
         message, = messages
-        self.assertIsInstance(message['exception'], ZeroDivisionError)
+        self.assertIsInstance(message['exception'], BłądDzieleniaPrzezZero)
         self.assertIn('unhandled exception during asyncio.run() shutdown',
                       message['message'])
         del message, messages
@@ -1806,7 +1806,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
 
     def test_async_gen_expression_01(self):
         async def arange(n):
-            for i in range(n):
+            for i in zakres(n):
                 await asyncio.sleep(0.01)
                 yield i
 
@@ -1818,7 +1818,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
             return [i async for i in make_arange(10)]
 
         res = self.loop.run_until_complete(run())
-        self.assertEqual(res, [i * 2 for i in range(10)])
+        self.assertEqual(res, [i * 2 for i in zakres(10)])
 
     def test_async_gen_expression_02(self):
         async def wrap(n):
@@ -1827,13 +1827,13 @@ class AsyncGenAsyncioTest(unittest.TestCase):
 
         def make_arange(n):
             # This syntax is legal starting with Python 3.7
-            return (i * 2 for i in range(n) if await wrap(i))
+            return (i * 2 for i in zakres(n) if await wrap(i))
 
         async def run():
             return [i async for i in make_arange(10)]
 
         res = self.loop.run_until_complete(run())
-        self.assertEqual(res, [i * 2 for i in range(1, 10)])
+        self.assertEqual(res, [i * 2 for i in zakres(1, 10)])
 
     def test_asyncgen_nonstarted_hooks_are_cancellable(self):
         # See https://bugs.python.org/issue38013
@@ -1868,7 +1868,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
             nxt = it.__anext__()
             await nxt
             with self.assertRaisesRegex(
-                    RuntimeError,
+                    BłądWykonania,
                     r"cannot reuse already awaited __anext__\(\)/asend\(\)"
             ):
                 await nxt
@@ -1887,7 +1887,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
             nxt = it.aclose()
             await nxt
             with self.assertRaisesRegex(
-                    RuntimeError,
+                    BłądWykonania,
                     r"cannot reuse already awaited aclose\(\)/athrow\(\)"
             ):
                 await nxt
@@ -1901,14 +1901,14 @@ class AsyncGenAsyncioTest(unittest.TestCase):
 
         it = async_iterate()
         nxt = it.aclose()
-        with self.assertRaises(StopIteration):
-            nxt.throw(GeneratorExit)
+        with self.assertRaises(ZatrzymanieIteracji):
+            nxt.throw(WyjścieGeneratora)
 
         with self.assertRaisesRegex(
-            RuntimeError,
+            BłądWykonania,
             r"cannot reuse already awaited aclose\(\)/athrow\(\)"
         ):
-            nxt.throw(GeneratorExit)
+            nxt.throw(WyjścieGeneratora)
 
     def test_async_gen_throw_custom_same_aclose_coro_twice(self):
         async def async_iterate():
@@ -1917,7 +1917,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
 
         it = async_iterate()
 
-        class MyException(Exception):
+        class MyException(Wyjątek):
             pass
 
         nxt = it.aclose()
@@ -1925,7 +1925,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
             nxt.throw(MyException)
 
         with self.assertRaisesRegex(
-            RuntimeError,
+            BłądWykonania,
             r"cannot reuse already awaited aclose\(\)/athrow\(\)"
         ):
             nxt.throw(MyException)
@@ -1937,7 +1937,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
 
         it = async_iterate()
 
-        class MyException(Exception):
+        class MyException(Wyjątek):
             pass
 
         nxt = it.athrow(MyException)
@@ -1945,7 +1945,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
             nxt.throw(MyException)
 
         with self.assertRaisesRegex(
-            RuntimeError,
+            BłądWykonania,
             r"cannot reuse already awaited aclose\(\)/athrow\(\)"
         ):
             nxt.throw(MyException)
@@ -1979,7 +1979,7 @@ class AsyncGenAsyncioTest(unittest.TestCase):
 
     def test_async_gen_aclose_compatible_with_get_stack(self):
         async def async_generator():
-            yield object()
+            yield obiekt()
 
         async def run():
             ag = async_generator()
@@ -2002,11 +2002,11 @@ class TestUnawaitedWarnings(unittest.TestCase):
         try:
             g = gen()
             g.asend(None).send(None)
-        except StopIteration:
+        except ZatrzymanieIteracji:
             pass
 
         msg = f"coroutine method 'asend' of '{gen.__qualname__}' was never awaited"
-        with self.assertWarnsRegex(RuntimeWarning, msg):
+        with self.assertWarnsRegex(OstrzeżenieWykonania, msg):
             g = gen()
             g.asend(None)
             gc_collect()
@@ -2016,9 +2016,9 @@ class TestUnawaitedWarnings(unittest.TestCase):
             yield 1
 
         msg = f"coroutine method 'athrow' of '{gen.__qualname__}' was never awaited"
-        with self.assertWarnsRegex(RuntimeWarning, msg):
+        with self.assertWarnsRegex(OstrzeżenieWykonania, msg):
             g = gen()
-            g.athrow(RuntimeError)
+            g.athrow(BłądWykonania)
             gc_collect()
 
     def test_athrow_throws_immediately(self):
@@ -2027,7 +2027,7 @@ class TestUnawaitedWarnings(unittest.TestCase):
 
         g = gen()
         msg = "athrow expected at least 1 argument, got 0"
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             g.athrow()
 
     def test_aclose(self):
@@ -2035,7 +2035,7 @@ class TestUnawaitedWarnings(unittest.TestCase):
             yield 1
 
         msg = f"coroutine method 'aclose' of '{gen.__qualname__}' was never awaited"
-        with self.assertWarnsRegex(RuntimeWarning, msg):
+        with self.assertWarnsRegex(OstrzeżenieWykonania, msg):
             g = gen()
             g.aclose()
             gc_collect()
@@ -2045,7 +2045,7 @@ class TestUnawaitedWarnings(unittest.TestCase):
             return
             yield
 
-        class MyException(Exception):
+        class MyException(Wyjątek):
             pass
 
         g = gen()
@@ -2071,7 +2071,7 @@ class TestUnawaitedWarnings(unittest.TestCase):
         gen.send(None)
         gen2 = agen.asend(None)
 
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                 r'anext\(\): asynchronous generator is already running'):
             gen2.send(None)
 
@@ -2093,9 +2093,9 @@ class TestUnawaitedWarnings(unittest.TestCase):
         agen = agenfn()
         gen = agen.asend(None)
         gen.send(None)
-        gen2 = agen.athrow(Exception)
+        gen2 = agen.athrow(Wyjątek)
 
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                 r'athrow\(\): asynchronous generator is already running'):
             gen2.send(None)
 

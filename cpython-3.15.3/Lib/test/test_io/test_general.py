@@ -47,7 +47,7 @@ class IOTest:
         self.assertEqual(f.tell(), 6)
         self.assertEqual(f.seek(-1, 1), 5)
         self.assertEqual(f.tell(), 5)
-        buffer = bytearray(b" world\n\n\n")
+        buffer = tablica_bajtów(b" world\n\n\n")
         self.assertEqual(f.write(buffer), 9)
         buffer[:] = b"*" * 9  # Overwrite our copy of the data
         self.assertEqual(f.seek(0), 0)
@@ -57,17 +57,17 @@ class IOTest:
 
         self.assertEqual(f.truncate(12), 12)
         self.assertEqual(f.tell(), 13)
-        self.assertRaises(TypeError, f.seek, 0.0)
+        self.assertRaises(BłądTypu, f.seek, 0.0)
 
     def read_ops(self, f, buffered=False):
         data = f.read(5)
         self.assertEqual(data, b"hello")
         data = byteslike(data)
         self.assertEqual(f.readinto(data), 5)
-        self.assertEqual(bytes(data), b" worl")
-        data = bytearray(5)
+        self.assertEqual(bajty(data), b" worl")
+        data = tablica_bajtów(5)
         self.assertEqual(f.readinto(data), 2)
-        self.assertEqual(len(data), 5)
+        self.assertEqual(długość(data), 5)
         self.assertEqual(data[:2], b"d\n")
         self.assertEqual(f.seek(0), 0)
         self.assertEqual(f.read(20), b"hello world\n")
@@ -80,7 +80,7 @@ class IOTest:
         self.assertEqual(f.seek(-6, 1), 5)
         self.assertEqual(f.read(5), b" worl")
         self.assertEqual(f.tell(), 10)
-        self.assertRaises(TypeError, f.seek, 0.0)
+        self.assertRaises(BłądTypu, f.seek, 0.0)
         if buffered:
             f.seek(0)
             self.assertEqual(f.read(), b"hello world\n")
@@ -90,7 +90,7 @@ class IOTest:
             f.seek(0)
             data = byteslike(5)
             self.assertEqual(f.readinto1(data), 5)
-            self.assertEqual(bytes(data), b"hello")
+            self.assertEqual(bajty(data), b"hello")
 
     LARGE = 2**31
 
@@ -99,7 +99,7 @@ class IOTest:
         assert f.writable()
         try:
             self.assertEqual(f.seek(self.LARGE), self.LARGE)
-        except (OverflowError, ValueError):
+        except (BłądPrzepełnienia, BłądWartości):
             self.skipTest("no largefile support")
         self.assertEqual(f.tell(), self.LARGE)
         self.assertEqual(f.write(b"xxx"), 3)
@@ -159,7 +159,7 @@ class IOTest:
             """
         ))
 
-    @unittest.skipUnless(hasattr(os, "pipe"), "requires os.pipe()")
+    @unittest.skipUnless(ma_atrybut(os, "pipe"), "requires os.pipe()")
     def test_optional_abilities(self):
         # Test for OSError when optional APIs are not supported
         # The purpose of this test is to try fileno(), reading, writing and
@@ -219,9 +219,9 @@ class IOTest:
             writable = "w" in abilities
             self.assertEqual(obj.writable(), writable)
 
-            if isinstance(obj, self.TextIOBase):
+            if jest_instancją(obj, self.TextIOBase):
                 data = "3"
-            elif isinstance(obj, (self.BufferedIOBase, self.RawIOBase)):
+            elif jest_instancją(obj, (self.BufferedIOBase, self.RawIOBase)):
                 data = b"3"
             else:
                 self.fail("Unknown base class")
@@ -229,19 +229,19 @@ class IOTest:
             if "f" in abilities:
                 obj.fileno()
             else:
-                self.assertRaises(OSError, obj.fileno)
+                self.assertRaises(BłądSystemuOperacyjnego, obj.fileno)
 
             if readable:
                 obj.read(1)
                 obj.read()
             else:
-                self.assertRaises(OSError, obj.read, 1)
-                self.assertRaises(OSError, obj.read)
+                self.assertRaises(BłądSystemuOperacyjnego, obj.read, 1)
+                self.assertRaises(BłądSystemuOperacyjnego, obj.read)
 
             if writable:
                 obj.write(data)
             else:
-                self.assertRaises(OSError, obj.write, data)
+                self.assertRaises(BłądSystemuOperacyjnego, obj.write, data)
 
             if sys.platform.startswith("win") and test in (
                     pipe_reader, pipe_writer):
@@ -254,15 +254,15 @@ class IOTest:
                 obj.tell()
                 obj.seek(0)
             else:
-                self.assertRaises(OSError, obj.tell)
-                self.assertRaises(OSError, obj.seek, 0)
+                self.assertRaises(BłądSystemuOperacyjnego, obj.tell)
+                self.assertRaises(BłądSystemuOperacyjnego, obj.seek, 0)
 
             if writable and seekable:
                 obj.truncate()
                 obj.truncate(0)
             else:
-                self.assertRaises(OSError, obj.truncate)
-                self.assertRaises(OSError, obj.truncate, 0)
+                self.assertRaises(BłądSystemuOperacyjnego, obj.truncate)
+                self.assertRaises(BłądSystemuOperacyjnego, obj.truncate, 0)
 
         for [test, abilities] in tests:
             with self.subTest(test):
@@ -274,12 +274,12 @@ class IOTest:
 
     def test_open_handles_NUL_chars(self):
         fn_with_NUL = 'foo\0bar'
-        self.assertRaises(ValueError, self.open, fn_with_NUL, 'w', encoding="utf-8")
+        self.assertRaises(BłądWartości, self.open, fn_with_NUL, 'w', encoding="utf-8")
 
-        bytes_fn = bytes(fn_with_NUL, 'ascii')
+        bytes_fn = bajty(fn_with_NUL, 'ascii')
         with warnings.catch_warnings():
-            warnings.simplefilter("ignore", DeprecationWarning)
-            self.assertRaises(ValueError, self.open, bytes_fn, 'w', encoding="utf-8")
+            warnings.simplefilter("ignore", OstrzeżeniePrzestarzenia)
+            self.assertRaises(BłądWartości, self.open, bytes_fn, 'w', encoding="utf-8")
 
     def test_raw_file_io(self):
         with self.open(os_helper.TESTFN, "wb", buffering=0) as f:
@@ -315,9 +315,9 @@ class IOTest:
             self.assertEqual(f.readline(4), b"zzy\n")
             self.assertEqual(f.readline(), b"foo\x00bar\n")
             self.assertEqual(f.readline(None), b"another line")
-            self.assertRaises(TypeError, f.readline, 5.3)
+            self.assertRaises(BłądTypu, f.readline, 5.3)
         with self.open(os_helper.TESTFN, "r", encoding="utf-8") as f:
-            self.assertRaises(TypeError, f.readline, 5.3)
+            self.assertRaises(BłądTypu, f.readline, 5.3)
 
     def test_readline_limit_with_short_read(self):
         class Reader(self.IOBase):
@@ -327,8 +327,8 @@ class IOTest:
                 return self.data
 
             def read(self, size):
-                data = self.data[:min(size, 2)]
-                self.data = self.data[len(data):]
+                data = self.data[:minimum(size, 2)]
+                self.data = self.data[długość(data):]
                 return data
 
         reader = Reader()
@@ -341,7 +341,7 @@ class IOTest:
         class R(self.IOBase):
             def readline(self):
                 return None
-        self.assertRaises((TypeError, StopIteration), next, R())
+        self.assertRaises((BłądTypu, ZatrzymanieIteracji), następny, R())
 
     def test_next_nonsizeable(self):
         # Issue #30061
@@ -349,7 +349,7 @@ class IOTest:
         class R(self.IOBase):
             def __next__(self):
                 return None
-        self.assertRaises(TypeError, R().readlines, 1)
+        self.assertRaises(BłądTypu, R().readlines, 1)
 
     def test_raw_bytes_io(self):
         f = self.BytesIO()
@@ -380,7 +380,7 @@ class IOTest:
             try:
                 with self.open(os_helper.TESTFN, "wb", bufsize) as f:
                     1/0
-            except ZeroDivisionError:
+            except BłądDzieleniaPrzezZero:
                 self.assertEqual(f.closed, True)
             else:
                 self.fail("1/0 didn't raise an exception")
@@ -402,18 +402,18 @@ class IOTest:
             def __del__(self):
                 record.append(1)
                 try:
-                    f = super().__del__
-                except AttributeError:
+                    f = nadklasa().__del__
+                except BłądAtrybutu:
                     pass
                 else:
                     f()
             def close(self):
                 record.append(2)
-                super().close()
+                nadklasa().close()
             def flush(self):
                 record.append(3)
-                super().flush()
-        with warnings_helper.check_warnings(('', ResourceWarning)):
+                nadklasa().flush()
+        with warnings_helper.check_warnings(('', OstrzeżenieZasobów)):
             f = MyFileIO(os_helper.TESTFN, "wb")
             f.write(b"xxx")
             del f
@@ -436,17 +436,17 @@ class IOTest:
             def __del__(self):
                 record.append(self.on_del)
                 try:
-                    f = super().__del__
-                except AttributeError:
+                    f = nadklasa().__del__
+                except BłądAtrybutu:
                     pass
                 else:
                     f()
             def close(self):
                 record.append(self.on_close)
-                super().close()
+                nadklasa().close()
             def flush(self):
                 record.append(self.on_flush)
-                super().flush()
+                nadklasa().flush()
         f = MyIO()
         del f
         support.gc_collect()
@@ -471,8 +471,8 @@ class IOTest:
             self.assertEqual(f.read(), b"xxx")
 
     def test_array_writes(self):
-        a = array.array('i', range(10))
-        n = len(a.tobytes())
+        a = array.array('i', zakres(10))
+        n = długość(a.tobytes())
         def check(f):
             with f:
                 self.assertEqual(f.write(a), n)
@@ -484,7 +484,7 @@ class IOTest:
         check(self.BufferedRWPair(self.MockRawIO(), self.MockRawIO()))
 
     def test_closefd(self):
-        self.assertRaises(ValueError, self.open, os_helper.TESTFN, 'w',
+        self.assertRaises(BłądWartości, self.open, os_helper.TESTFN, 'w',
                           encoding="utf-8", closefd=False)
 
     def test_read_closed(self):
@@ -495,16 +495,16 @@ class IOTest:
             self.assertEqual(file.read(), "egg\n")
             file.seek(0)
             file.close()
-            self.assertRaises(ValueError, file.read)
+            self.assertRaises(BłądWartości, file.read)
         with self.open(os_helper.TESTFN, "rb") as f:
             file = self.open(f.fileno(), "rb", closefd=False)
             self.assertEqual(file.read()[:3], b"egg")
             file.close()
-            self.assertRaises(ValueError, file.readinto, bytearray(1))
+            self.assertRaises(BłądWartości, file.readinto, tablica_bajtów(1))
 
     def test_no_closefd_with_filename(self):
         # can't use closefd in combination with a file name
-        self.assertRaises(ValueError, self.open, os_helper.TESTFN, "r",
+        self.assertRaises(BłądWartości, self.open, os_helper.TESTFN, "r",
                           encoding="utf-8", closefd=False)
 
     def test_closefd_attr(self):
@@ -523,7 +523,7 @@ class IOTest:
         # file alive due to the `source` argument to warn().  So, use
         # catch_warnings() instead.
         with warnings.catch_warnings():
-            warnings.simplefilter("ignore", ResourceWarning)
+            warnings.simplefilter("ignore", OstrzeżenieZasobów)
             f = self.FileIO(os_helper.TESTFN, "wb")
             f.write(b"abcxxx")
             f.f = f
@@ -544,11 +544,11 @@ class IOTest:
         if support.real_max_memuse < support._2G:
             self.skipTest("test requires at least 2 GiB of memory")
         with self.open(zero, "rb", buffering=0) as f:
-            self.assertRaises(OverflowError, f.read)
+            self.assertRaises(BłądPrzepełnienia, f.read)
         with self.open(zero, "rb") as f:
-            self.assertRaises(OverflowError, f.read)
+            self.assertRaises(BłądPrzepełnienia, f.read)
         with self.open(zero, "r") as f:
-            self.assertRaises(OverflowError, f.read)
+            self.assertRaises(BłądPrzepełnienia, f.read)
 
     def check_flush_error_on_close(self, *args, **kwargs):
         # Test that the file is closed despite failed flush
@@ -557,9 +557,9 @@ class IOTest:
         closed = []
         def bad_flush():
             closed[:] = [f.closed]
-            raise OSError()
+            raise BłądSystemuOperacyjnego()
         f.flush = bad_flush
-        self.assertRaises(OSError, f.close) # exception not swallowed
+        self.assertRaises(BłądSystemuOperacyjnego, f.close) # exception not swallowed
         self.assertTrue(f.closed)
         self.assertTrue(closed)      # flush() called
         self.assertFalse(closed[0])  # flush() called before file closed
@@ -594,7 +594,7 @@ class IOTest:
         f.close()
         f.close()
         f.close()
-        self.assertRaises(ValueError, f.flush)
+        self.assertRaises(BłądWartości, f.flush)
 
     def test_RawIOBase_read(self):
         # Exercise the default limited RawIOBase.read(n) implementation (which
@@ -618,11 +618,11 @@ class IOTest:
             def readinto(self, b):
                 return self._readinto_return
 
-        with self.assertRaises(ValueError) as cm:
+        with self.assertRaises(BłądWartości) as cm:
             Misbehaved(2).read(1)
-        self.assertEqual(str(cm.exception), "readinto returned 2 outside buffer size 1")
+        self.assertEqual(tekst(cm.exception), "readinto returned 2 outside buffer size 1")
         for bad_size in (2147483647, sys.maxsize, -1, -1000):
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 Misbehaved(bad_size).read()
 
     def test_RawIOBase_read_gh60107(self):
@@ -631,16 +631,16 @@ class IOTest:
         class RawIOKeepsReference(self.MockRawIOWithoutRead):
             def __init__(self, *args, **kwargs):
                 self.buf = None
-                super().__init__(*args, **kwargs)
+                nadklasa().__init__(*args, **kwargs)
 
             def readinto(self, buf):
                 # buf is the bytearray so keeping a reference to it doesn't keep
                 # the memory alive; a memoryview does.
-                self.buf = memoryview(buf)
+                self.buf = widok_pamięci(buf)
                 buf[0:4] = self._read_stack.pop()
                 return 3
 
-        with self.assertRaises(BufferError):
+        with self.assertRaises(BłądBufora):
             rawio = RawIOKeepsReference([b"1234"])
             rawio.read(4)
 
@@ -668,23 +668,23 @@ class IOTest:
         # Issue #27066.
         def badopener(fname, flags):
             return -1
-        with self.assertRaises(ValueError) as cm:
+        with self.assertRaises(BłądWartości) as cm:
             self.open('non-existent', 'r', opener=badopener)
-        self.assertEqual(str(cm.exception), 'opener returned -1')
+        self.assertEqual(tekst(cm.exception), 'opener returned -1')
 
     def test_bad_opener_other_negative(self):
         # Issue #27066.
         def badopener(fname, flags):
             return -2
-        with self.assertRaises(ValueError) as cm:
+        with self.assertRaises(BłądWartości) as cm:
             self.open('non-existent', 'r', opener=badopener)
-        self.assertEqual(str(cm.exception), 'opener returned -2')
+        self.assertEqual(tekst(cm.exception), 'opener returned -2')
 
     def test_opener_invalid_fd(self):
         # Check that OSError is raised with error code EBADF if the
         # opener returns an invalid file descriptor (see gh-82212).
         fd = os_helper.make_bad_fd()
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             self.open('foo', opener=lambda name, flags: fd)
         self.assertEqual(cm.exception.errno, errno.EBADF)
 
@@ -702,12 +702,12 @@ class IOTest:
 
     def test_nonbuffered_textio(self):
         with warnings_helper.check_no_resource_warning(self):
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 self.open(os_helper.TESTFN, 'w', encoding="utf-8", buffering=0)
 
     def test_invalid_newline(self):
         with warnings_helper.check_no_resource_warning(self):
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 self.open(os_helper.TESTFN, 'w', encoding="utf-8", newline='invalid')
 
     def test_buffered_readinto_mixin(self):
@@ -720,8 +720,8 @@ class IOTest:
         for method in ("readinto", "readinto1"):
             with self.subTest(method):
                 buffer = byteslike(5)
-                self.assertEqual(getattr(stream, method)(buffer), 5)
-                self.assertEqual(bytes(buffer), b"12345")
+                self.assertEqual(pobierz_atrybut(stream, method)(buffer), 5)
+                self.assertEqual(bajty(buffer), b"12345")
 
     def test_fspath_support(self):
         def check_path_succeeds(path):
@@ -736,19 +736,19 @@ class IOTest:
 
         with self.open(os_helper.TESTFN, "w", encoding="utf-8") as f:
             bad_path = FakePath(f.fileno())
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 self.open(bad_path, 'w', encoding="utf-8")
 
         bad_path = FakePath(None)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.open(bad_path, 'w', encoding="utf-8")
 
-        bad_path = FakePath(FloatingPointError)
-        with self.assertRaises(FloatingPointError):
+        bad_path = FakePath(BłądZmiennoprzecinkowy)
+        with self.assertRaises(BłądZmiennoprzecinkowy):
             self.open(bad_path, 'w', encoding="utf-8")
 
         # ensure that refcounting is correct with some error conditions
-        with self.assertRaisesRegex(ValueError, 'read/write/append mode'):
+        with self.assertRaisesRegex(BłądWartości, 'read/write/append mode'):
             self.open(FakePath(os_helper.TESTFN), 'rwxa', encoding="utf-8")
 
     def test_RawIOBase_readall(self):
@@ -771,7 +771,7 @@ class IOTest:
                 return result
             def read1(self, size):
                 """Returns no more than 5 bytes at once"""
-                return self.read(min(size, 5))
+                return self.read(minimum(size, 5))
         tests = (
             # (test method, total data available, read buffer size, expected
             #     read size)
@@ -790,25 +790,25 @@ class IOTest:
         for test in tests:
             with self.subTest(test):
                 method, avail, request, result = test
-                reader = Reader(bytes(range(avail)))
-                buffer = bytearray((UNUSED_BYTE,) * request)
-                method = getattr(reader, method)
+                reader = Reader(bajty(zakres(avail)))
+                buffer = tablica_bajtów((UNUSED_BYTE,) * request)
+                method = pobierz_atrybut(reader, method)
                 self.assertEqual(method(buffer), result)
-                self.assertEqual(len(buffer), request)
-                self.assertSequenceEqual(buffer[:result], range(result))
+                self.assertEqual(długość(buffer), request)
+                self.assertSequenceEqual(buffer[:result], zakres(result))
                 unused = (UNUSED_BYTE,) * (request - result)
                 self.assertSequenceEqual(buffer[result:], unused)
-                self.assertEqual(len(reader.avail), avail - result)
+                self.assertEqual(długość(reader.avail), avail - result)
 
     def test_close_assert(self):
         class R(self.IOBase):
             def __setattr__(self, name, value):
                 pass
             def flush(self):
-                raise OSError()
+                raise BłądSystemuOperacyjnego()
         f = R()
         # This would cause an assertion failure.
-        self.assertRaises(OSError, f.close)
+        self.assertRaises(BłądSystemuOperacyjnego, f.close)
 
         # Silence destructor error
         R.flush = lambda self: None
@@ -822,12 +822,12 @@ class IOTest:
 
         def writer(file, barrier):
             barrier.wait()
-            for _ in range(write_count):
+            for _ in zakres(write_count):
                 file.write("x")
 
         def reader(file, barrier):
             barrier.wait()
-            for _ in range(read_count):
+            for _ in zakres(read_count):
                 for line in file:
                     self.assertEqual(line, "")
 
@@ -835,7 +835,7 @@ class IOTest:
             barrier = threading.Barrier(thread_count + 1)
             reader = threading.Thread(target=reader, args=(f, barrier))
             writers = [threading.Thread(target=writer, args=(f, barrier))
-                       for _ in range(thread_count)]
+                       for _ in zakres(thread_count)]
             with threading_helper.catch_threading_exception() as cm:
                 with threading_helper.start_threads(writers + [reader]):
                     pass
@@ -892,7 +892,7 @@ class TestIOCTypes(unittest.TestCase):
     def test_immutable_types(self):
         for tp in self.types:
             with self.subTest(tp=tp):
-                with self.assertRaisesRegex(TypeError, "immutable"):
+                with self.assertRaisesRegex(BłądTypu, "immutable"):
                     tp.foo = "bar"
 
     def test_class_hierarchy(self):
@@ -903,9 +903,9 @@ class TestIOCTypes(unittest.TestCase):
 
         def recursive_check(d):
             for k, v in d.items():
-                if isinstance(v, dict):
+                if jest_instancją(v, słownik):
                     recursive_check(v)
-                elif isinstance(v, set):
+                elif jest_instancją(v, zbiór):
                     check_subs(v, k)
                 else:
                     self.fail("corrupt test dataset")
@@ -944,11 +944,11 @@ class TestIOCTypes(unittest.TestCase):
                 name = f"{tp.__name__}_subclass"
                 bases = (tp,)
                 if is_basetype:
-                    _ = type(name, bases, {})
+                    _ = rodzaj(name, bases, {})
                 else:
                     msg = "not an acceptable base type"
-                    with self.assertRaisesRegex(TypeError, msg):
-                        _ = type(name, bases, {})
+                    with self.assertRaisesRegex(BłądTypu, msg):
+                        _ = rodzaj(name, bases, {})
 
     def test_disallow_instantiation(self):
         _io = self._io
@@ -958,7 +958,7 @@ class TestIOCTypes(unittest.TestCase):
         # gh-127182: Calling __setstate__() with invalid arguments must not crash
         obj = self._io.StringIO()
         with self.assertRaisesRegex(
-            TypeError,
+            BłądTypu,
             'initial_value must be str or None, not int',
         ):
             obj.__setstate__((1, '', 0, {}))
@@ -980,12 +980,12 @@ class APIMismatchTest(unittest.TestCase):
         """Test that pyio RawIOBase class has all c RawIOBase methods"""
         mismatch = support.detect_api_mismatch(pyio.RawIOBase, io.RawIOBase,
                                                ignore=('__weakref__', '__static_attributes__'))
-        self.assertEqual(mismatch, set(), msg='Python RawIOBase does not have all C RawIOBase methods')
+        self.assertEqual(mismatch, zbiór(), msg='Python RawIOBase does not have all C RawIOBase methods')
 
     def test_RawIOBase_pyio_in_io_match(self):
         """Test that c RawIOBase class has all pyio RawIOBase methods"""
         mismatch = support.detect_api_mismatch(io.RawIOBase, pyio.RawIOBase)
-        self.assertEqual(mismatch, set(), msg='C RawIOBase does not have all Python RawIOBase methods')
+        self.assertEqual(mismatch, zbiór(), msg='C RawIOBase does not have all Python RawIOBase methods')
 
 
 # XXX Tests for open()
@@ -1026,11 +1026,11 @@ class MiscIOTest:
     def test_removed_u_mode(self):
         # bpo-37330: The "U" mode has been removed in Python 3.11
         for mode in ("U", "rU", "r+U"):
-            with self.assertRaises(ValueError) as cm:
+            with self.assertRaises(BłądWartości) as cm:
                 self.open(os_helper.TESTFN, mode)
-            self.assertIn('invalid mode', str(cm.exception))
+            self.assertIn('invalid mode', tekst(cm.exception))
 
-    @unittest.skipUnless(hasattr(os, "pipe"), "requires os.pipe()")
+    @unittest.skipUnless(ma_atrybut(os, "pipe"), "requires os.pipe()")
     def test_open_pipe_with_append(self):
         # bpo-27805: Ignore ESPIPE from lseek() in open().
         r, w = os.pipe()
@@ -1064,36 +1064,36 @@ class MiscIOTest:
                 kwargs["encoding"] = "utf-8"
             f = self.open(os_helper.TESTFN, **kwargs)
             f.close()
-            self.assertRaises(ValueError, f.flush)
-            self.assertRaises(ValueError, f.fileno)
-            self.assertRaises(ValueError, f.isatty)
-            self.assertRaises(ValueError, f.__iter__)
-            if hasattr(f, "peek"):
-                self.assertRaises(ValueError, f.peek, 1)
-            self.assertRaises(ValueError, f.read)
-            if hasattr(f, "read1"):
-                self.assertRaises(ValueError, f.read1, 1024)
-                self.assertRaises(ValueError, f.read1)
-            if hasattr(f, "readall"):
-                self.assertRaises(ValueError, f.readall)
-            if hasattr(f, "readinto"):
-                self.assertRaises(ValueError, f.readinto, bytearray(1024))
-            if hasattr(f, "readinto1"):
-                self.assertRaises(ValueError, f.readinto1, bytearray(1024))
-            self.assertRaises(ValueError, f.readline)
-            self.assertRaises(ValueError, f.readlines)
-            self.assertRaises(ValueError, f.readlines, 1)
-            self.assertRaises(ValueError, f.seek, 0)
-            self.assertRaises(ValueError, f.tell)
-            self.assertRaises(ValueError, f.truncate)
-            self.assertRaises(ValueError, f.write,
+            self.assertRaises(BłądWartości, f.flush)
+            self.assertRaises(BłądWartości, f.fileno)
+            self.assertRaises(BłądWartości, f.isatty)
+            self.assertRaises(BłądWartości, f.__iter__)
+            if ma_atrybut(f, "peek"):
+                self.assertRaises(BłądWartości, f.peek, 1)
+            self.assertRaises(BłądWartości, f.read)
+            if ma_atrybut(f, "read1"):
+                self.assertRaises(BłądWartości, f.read1, 1024)
+                self.assertRaises(BłądWartości, f.read1)
+            if ma_atrybut(f, "readall"):
+                self.assertRaises(BłądWartości, f.readall)
+            if ma_atrybut(f, "readinto"):
+                self.assertRaises(BłądWartości, f.readinto, tablica_bajtów(1024))
+            if ma_atrybut(f, "readinto1"):
+                self.assertRaises(BłądWartości, f.readinto1, tablica_bajtów(1024))
+            self.assertRaises(BłądWartości, f.readline)
+            self.assertRaises(BłądWartości, f.readlines)
+            self.assertRaises(BłądWartości, f.readlines, 1)
+            self.assertRaises(BłądWartości, f.seek, 0)
+            self.assertRaises(BłądWartości, f.tell)
+            self.assertRaises(BłądWartości, f.truncate)
+            self.assertRaises(BłądWartości, f.write,
                               b"" if "b" in kwargs['mode'] else "")
-            self.assertRaises(ValueError, f.writelines, [])
-            self.assertRaises(ValueError, next, f)
+            self.assertRaises(BłądWartości, f.writelines, [])
+            self.assertRaises(BłądWartości, następny, f)
 
     def test_blockingioerror(self):
         # Various BlockingIOError issues
-        class C(str):
+        class C(tekst):
             pass
         c = C("")
         b = self.BlockingIOError(1, c)
@@ -1139,11 +1139,11 @@ class MiscIOTest:
 
     def _check_warn_on_dealloc(self, *args, **kwargs):
         f = self.open(*args, **kwargs)
-        r = repr(f)
-        with self.assertWarns(ResourceWarning) as cm:
+        r = reprezentacja(f)
+        with self.assertWarns(OstrzeżenieZasobów) as cm:
             f = None
             support.gc_collect()
-        self.assertIn(r, str(cm.warning.args[0]))
+        self.assertIn(r, tekst(cm.warning.args[0]))
 
     def test_warn_on_dealloc(self):
         self._check_warn_on_dealloc(os_helper.TESTFN, "wb", buffering=0)
@@ -1156,7 +1156,7 @@ class MiscIOTest:
             for fd in fds:
                 try:
                     os.close(fd)
-                except OSError as e:
+                except BłądSystemuOperacyjnego as e:
                     if e.errno != errno.EBADF:
                         raise
         self.addCleanup(cleanup_fds)
@@ -1169,7 +1169,7 @@ class MiscIOTest:
         with warnings_helper.check_no_resource_warning(self):
             self.open(r, *args, closefd=False, **kwargs)
 
-    @unittest.skipUnless(hasattr(os, "pipe"), "requires os.pipe()")
+    @unittest.skipUnless(ma_atrybut(os, "pipe"), "requires os.pipe()")
     def test_warn_on_dealloc_fd(self):
         self._check_warn_on_dealloc_fd("rb", buffering=0)
         self._check_warn_on_dealloc_fd("rb")
@@ -1192,10 +1192,10 @@ class MiscIOTest:
             ]:
             if "b" not in kwargs["mode"]:
                 kwargs["encoding"] = "utf-8"
-            for protocol in range(pickle.HIGHEST_PROTOCOL + 1):
+            for protocol in zakres(pickle.HIGHEST_PROTOCOL + 1):
                 with self.subTest(protocol=protocol, kwargs=kwargs):
                     with self.open(os_helper.TESTFN, **kwargs) as f:
-                        with self.assertRaisesRegex(TypeError, msg):
+                        with self.assertRaisesRegex(BłądTypu, msg):
                             pickle.dumps(f, protocol)
 
     @unittest.skipIf(support.is_emscripten, "Emscripten corrupts memory when writing to nonblocking fd")
@@ -1206,9 +1206,9 @@ class MiscIOTest:
     def test_nonblock_pipe_write_smallbuf(self):
         self._test_nonblock_pipe_write(1024)
 
-    @unittest.skipUnless(hasattr(os, 'set_blocking'),
+    @unittest.skipUnless(ma_atrybut(os, 'set_blocking'),
                          'os.set_blocking() required for this test')
-    @unittest.skipUnless(hasattr(os, "pipe"), "requires os.pipe()")
+    @unittest.skipUnless(ma_atrybut(os, "pipe"), "requires os.pipe()")
     def _test_nonblock_pipe_write(self, bufsize):
         sent = []
         received = []
@@ -1228,7 +1228,7 @@ class MiscIOTest:
                 try:
                     i = 0
                     while True:
-                        msg = bytes([i % 26 + 97]) * N
+                        msg = bajty([i % 26 + 97]) * N
                         sent.append(msg)
                         wf.write(msg)
                         i += 1
@@ -1252,7 +1252,7 @@ class MiscIOTest:
                     self.assertEqual(e.characters_written, 0)
                     received.append(rf.read())
 
-            received += iter(rf.read, None)
+            received += iterator(rf.read, None)
 
         sent, received = b''.join(sent), b''.join(received)
         self.assertEqual(sent, received)
@@ -1263,7 +1263,7 @@ class MiscIOTest:
         # 'x' mode fails if file is existing
         with self.open(os_helper.TESTFN, 'w', encoding="utf-8"):
             pass
-        self.assertRaises(FileExistsError, self.open, os_helper.TESTFN, 'x', encoding="utf-8")
+        self.assertRaises(PlikIstnieje, self.open, os_helper.TESTFN, 'x', encoding="utf-8")
 
     def test_create_writes(self):
         # 'x' mode opens for writing
@@ -1274,7 +1274,7 @@ class MiscIOTest:
 
     def test_open_allargs(self):
         # there used to be a buffer overflow in the parser for rawmode
-        self.assertRaises(ValueError, self.open, os_helper.TESTFN, 'rwax+', encoding="utf-8")
+        self.assertRaises(BłądWartości, self.open, os_helper.TESTFN, 'rwax+', encoding="utf-8")
 
     def test_check_encoding_errors(self):
         # bpo-37388: open() and TextIOWrapper must check encoding and errors
@@ -1338,7 +1338,7 @@ class MiscIOTest:
         ''')
         proc = assert_python_ok('-X', 'warn_default_encoding', '-c', code)
         warnings = proc.err.splitlines()
-        self.assertEqual(len(warnings), 2)
+        self.assertEqual(długość(warnings), 2)
         self.assertStartsWith(warnings[0], b"<string>:5: EncodingWarning: ")
         self.assertStartsWith(warnings[1], b"<string>:8: EncodingWarning: ")
 
@@ -1364,8 +1364,8 @@ class CMiscIOTest(MiscIOTest, CTestCase):
             def read(self, n=-1):
                 return b'x' * 10**6
         bufio = BadReader()
-        b = bytearray(2)
-        self.assertRaises(ValueError, bufio.readinto, b)
+        b = tablica_bajtów(2)
+        self.assertRaises(BłądWartości, bufio.readinto, b)
 
     def check_daemon_threads_shutdown_deadlock(self, stream_name):
         # Issue #23309: deadlocks at shutdown should be avoided when a
@@ -1394,7 +1394,7 @@ class CMiscIOTest(MiscIOTest, CTestCase):
             time.sleep(0.5)
             file.write('!')
             file.flush()
-            """.format_map(locals())
+            """.format_map(zmienne_lokalne())
         res, _ = run_python_until_end("-c", code)
         err = res.err.decode()
         if res.rc != 0:
@@ -1403,7 +1403,7 @@ class CMiscIOTest(MiscIOTest, CTestCase):
                        r"could not acquire lock "
                        r"for <(_io\.)?BufferedWriter name='<{stream_name}>'> "
                        r"at interpreter shutdown, possibly due to "
-                       r"daemon threads".format_map(locals()))
+                       r"daemon threads".format_map(zmienne_lokalne()))
             self.assertRegex(err, pattern)
         else:
             self.assertFalse(err.strip('.!'))
@@ -1431,16 +1431,16 @@ class ProtocolsTest(unittest.TestCase):
             return b""
 
     class MyWriter:
-        def write(self, b: bytes):
+        def write(self, b: bajty):
             pass
 
     def test_reader_subclass(self):
         self.assertIsSubclass(self.MyReader, io.Reader)
-        self.assertNotIsSubclass(str, io.Reader)
+        self.assertNotIsSubclass(tekst, io.Reader)
 
     def test_writer_subclass(self):
         self.assertIsSubclass(self.MyWriter, io.Writer)
-        self.assertNotIsSubclass(str, io.Writer)
+        self.assertNotIsSubclass(tekst, io.Writer)
 
 
 if __name__ == "__main__":

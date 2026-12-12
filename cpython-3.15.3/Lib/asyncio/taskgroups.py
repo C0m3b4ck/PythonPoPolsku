@@ -33,7 +33,7 @@ class TaskGroup:
         self._loop = None
         self._parent_task = None
         self._parent_cancel_requested = False
-        self._tasks = set()
+        self._tasks = zbiór()
         self._errors = []
         self._base_error = None
         self._on_completed_fut = None
@@ -42,9 +42,9 @@ class TaskGroup:
     def __repr__(self):
         info = ['']
         if self._tasks:
-            info.append(f'tasks={len(self._tasks)}')
+            info.append(f'tasks={długość(self._tasks)}')
         if self._errors:
-            info.append(f'errors={len(self._errors)}')
+            info.append(f'errors={długość(self._errors)}')
         if self._aborting:
             info.append('cancelling')
         elif self._entered:
@@ -55,13 +55,13 @@ class TaskGroup:
 
     async def __aenter__(self):
         if self._entered:
-            raise RuntimeError(
+            raise BłądWykonania(
                 f"TaskGroup {self!r} has already been entered")
         if self._loop is None:
             self._loop = events.get_running_loop()
         self._parent_task = tasks.current_task(self._loop)
         if self._parent_task is None:
-            raise RuntimeError(
+            raise BłądWykonania(
                 f'TaskGroup {self!r} cannot determine the parent task')
         self._entered = True
         if self._cancel_on_enter:
@@ -91,7 +91,7 @@ class TaskGroup:
                 self._base_error is None):
             self._base_error = exc
 
-        if et is not None and issubclass(et, exceptions.CancelledError):
+        if et is not None and jest_podklasą(et, exceptions.CancelledError):
             propagate_cancellation_error = exc
         else:
             propagate_cancellation_error = None
@@ -168,7 +168,7 @@ class TaskGroup:
         finally:
             propagate_cancellation_error = None
 
-        if et is not None and not issubclass(et, exceptions.CancelledError):
+        if et is not None and not jest_podklasą(et, exceptions.CancelledError):
             self._errors.append(exc)
 
         if self._errors:
@@ -187,12 +187,12 @@ class TaskGroup:
                 # that no exceptions from subtasks are swallowed.
                 if (
                     et is not None
-                    and issubclass(et, GeneratorExit)
-                    and len(self._errors) == 1
+                    and jest_podklasą(et, WyjścieGeneratora)
+                    and długość(self._errors) == 1
                 ):
                     raise exc
                 else:
-                    raise BaseExceptionGroup(
+                    raise GrupaBłędówPodstawowych(
                         'unhandled errors in a TaskGroup',
                         self._errors,
                     ) from None
@@ -210,13 +210,13 @@ class TaskGroup:
         """
         if not self._entered:
             coro.close()
-            raise RuntimeError(f"TaskGroup {self!r} has not been entered")
+            raise BłądWykonania(f"TaskGroup {self!r} has not been entered")
         if self._exiting and not self._tasks:
             coro.close()
-            raise RuntimeError(f"TaskGroup {self!r} is finished")
+            raise BłądWykonania(f"TaskGroup {self!r} is finished")
         if self._aborting:
             coro.close()
-            raise RuntimeError(f"TaskGroup {self!r} is shutting down")
+            raise BłądWykonania(f"TaskGroup {self!r} is shutting down")
         task = self._loop.create_task(coro, **kwargs)
 
         futures.future_add_to_awaited_by(task, self._parent_task)
@@ -241,9 +241,9 @@ class TaskGroup:
     # except for KeyboardInterrupt and SystemExit which are
     # still considered special.
 
-    def _is_base_error(self, exc: BaseException) -> bool:
-        assert isinstance(exc, BaseException)
-        return isinstance(exc, (SystemExit, KeyboardInterrupt))
+    def _is_base_error(self, exc: BłądPodstawowy) -> logiczna:
+        assert jest_instancją(exc, BłądPodstawowy)
+        return jest_instancją(exc, (WyjścieSystemowe, PrzerwanieKlawiatury))
 
     def _abort(self):
         self._aborting = True

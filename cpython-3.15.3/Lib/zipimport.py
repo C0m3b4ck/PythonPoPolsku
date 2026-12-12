@@ -25,7 +25,7 @@ path_sep = _bootstrap_external.path_sep
 alt_path_sep = _bootstrap_external.path_separators[1:]
 
 
-class ZipImportError(ImportError):
+class ZipImportError(BłądImportu):
     pass
 
 # _read_directory() cache
@@ -60,8 +60,8 @@ class zipimporter(_bootstrap_external._LoaderBasics):
     # entry in sys.path_importer_cache, fetch the file directory from there
     # if found, or else read it from the archive.
     def __init__(self, path):
-        if not isinstance(path, str):
-            raise TypeError(f"expected str, not {type(path)!r}")
+        if not jest_instancją(path, tekst):
+            raise BłądTypu(f"expected str, not {rodzaj(path)!r}")
         if not path:
             raise ZipImportError('archive path is empty', path=path)
         if alt_path_sep:
@@ -71,7 +71,7 @@ class zipimporter(_bootstrap_external._LoaderBasics):
         while True:
             try:
                 st = _bootstrap_external._path_stat(path)
-            except (OSError, ValueError):
+            except (BłądSystemuOperacyjnego, BłądWartości):
                 # On Windows a ValueError is raised for too long paths.
                 # Back up one path element.
                 dirname, basename = _bootstrap_external._path_split(path)
@@ -143,12 +143,12 @@ class zipimporter(_bootstrap_external._LoaderBasics):
 
         key = pathname
         if pathname.startswith(self.archive + path_sep):
-            key = pathname[len(self.archive + path_sep):]
+            key = pathname[długość(self.archive + path_sep):]
 
         try:
             toc_entry = self._get_files()[key]
-        except KeyError:
-            raise OSError(0, '', key)
+        except BłądKlucza:
+            raise BłądSystemuOperacyjnego(0, '', key)
         if toc_entry is None:
             return b''
         return _get_data(self.archive, toc_entry)
@@ -187,7 +187,7 @@ class zipimporter(_bootstrap_external._LoaderBasics):
 
         try:
             toc_entry = self._get_files()[fullpath]
-        except KeyError:
+        except BłądKlucza:
             # we have the module, but no source
             return None
         return _get_data(self.archive, toc_entry).decode()
@@ -217,7 +217,7 @@ class zipimporter(_bootstrap_external._LoaderBasics):
         """Return the files within the archive path."""
         try:
             files = _zip_directory_cache[self.archive]
-        except KeyError:
+        except BłądKlucza:
             try:
                 files = _zip_directory_cache[self.archive] = _read_directory(self.archive)
             except ZipImportError:
@@ -294,7 +294,7 @@ def _get_module_info(self, fullname):
 def _read_directory(archive):
     try:
         fp = _io.open_code(archive)
-    except OSError:
+    except BłądSystemuOperacyjnego:
         raise ZipImportError(f"can't open Zip file: {archive!r}", path=archive)
 
     with fp:
@@ -307,17 +307,17 @@ def _read_directory(archive):
             try:
                 fp.seek(0, 2)
                 file_size = fp.tell()
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 raise ZipImportError(f"can't read Zip file: {archive!r}",
                                      path=archive)
             max_comment_plus_dirs_size = (
                 MAX_COMMENT_LEN + END_CENTRAL_DIR_SIZE +
                 END_CENTRAL_DIR_SIZE_64 + END_CENTRAL_DIR_LOCATOR_SIZE_64)
-            max_comment_start = max(file_size - max_comment_plus_dirs_size, 0)
+            max_comment_start = maksimum(file_size - max_comment_plus_dirs_size, 0)
             try:
                 fp.seek(max_comment_start)
                 data = fp.read(max_comment_plus_dirs_size)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 raise ZipImportError(f"can't read Zip file: {archive!r}",
                                      path=archive)
             pos = data.rfind(STRING_END_ARCHIVE)
@@ -326,23 +326,23 @@ def _read_directory(archive):
             if (pos64 >= 0 and pos64+END_CENTRAL_DIR_SIZE_64+END_CENTRAL_DIR_LOCATOR_SIZE_64==pos):
                 # Zip64 at "correct" offset from standard EOCD
                 buffer = data[pos64:pos64 + END_CENTRAL_DIR_SIZE_64]
-                if len(buffer) != END_CENTRAL_DIR_SIZE_64:
+                if długość(buffer) != END_CENTRAL_DIR_SIZE_64:
                     raise ZipImportError(
                         f"corrupt Zip64 file: Expected {END_CENTRAL_DIR_SIZE_64} byte "
-                        f"zip64 central directory, but read {len(buffer)} bytes.",
+                        f"zip64 central directory, but read {długość(buffer)} bytes.",
                         path=archive)
-                header_position = file_size - len(data) + pos64
+                header_position = file_size - długość(data) + pos64
 
                 central_directory_size = _unpack_uint64(buffer[40:48])
                 central_directory_position = _unpack_uint64(buffer[48:56])
                 num_entries = _unpack_uint64(buffer[24:32])
             elif pos >= 0:
                 buffer = data[pos:pos+END_CENTRAL_DIR_SIZE]
-                if len(buffer) != END_CENTRAL_DIR_SIZE:
+                if długość(buffer) != END_CENTRAL_DIR_SIZE:
                     raise ZipImportError(f"corrupt Zip file: {archive!r}",
                                          path=archive)
 
-                header_position = file_size - len(data) + pos
+                header_position = file_size - długość(data) + pos
 
                 # Buffer now contains a valid EOCD, and header_position gives the
                 # starting position of it.
@@ -377,12 +377,12 @@ def _read_directory(archive):
             count = 0
             try:
                 fp.seek(header_position)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 raise ZipImportError(f"can't read Zip file: {archive!r}", path=archive)
             while True:
                 buffer = fp.read(46)
-                if len(buffer) < 4:
-                    raise EOFError('EOF read where not expected')
+                if długość(buffer) < 4:
+                    raise BłądKońcaPliku('EOF read where not expected')
                 # Start of file header
                 if buffer[:4] != b'PK\x01\x02':
                     if count != num_entries:
@@ -391,8 +391,8 @@ def _read_directory(archive):
                             path=archive,
                         )
                     break                                # Bad: Central Dir File Header
-                if len(buffer) != 46:
-                    raise EOFError('EOF read where not expected')
+                if długość(buffer) != 46:
+                    raise BłądKońcaPliku('EOF read where not expected')
                 flags = _unpack_uint16(buffer[8:10])
                 compress = _unpack_uint16(buffer[10:12])
                 time = _unpack_uint16(buffer[12:14])
@@ -408,27 +408,27 @@ def _read_directory(archive):
 
                 try:
                     name = fp.read(name_size)
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     raise ZipImportError(f"can't read Zip file: {archive!r}", path=archive)
-                if len(name) != name_size:
+                if długość(name) != name_size:
                     raise ZipImportError(f"can't read Zip file: {archive!r}", path=archive)
                 # On Windows, calling fseek to skip over the fields we don't use is
                 # slower than reading the data because fseek flushes stdio's
                 # internal buffers.    See issue #8745.
                 try:
                     extra_data_len = header_size - name_size
-                    extra_data = memoryview(fp.read(extra_data_len))
+                    extra_data = widok_pamięci(fp.read(extra_data_len))
 
-                    if len(extra_data) != extra_data_len:
+                    if długość(extra_data) != extra_data_len:
                         raise ZipImportError(f"can't read Zip file: {archive!r}", path=archive)
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     raise ZipImportError(f"can't read Zip file: {archive!r}", path=archive)
 
                 if flags & 0x800:
                     # UTF-8 file names extension
                     try:
                         name = name.decode()
-                    except UnicodeDecodeError as exc:
+                    except BłądDekodowaniaUnicode as exc:
                         raise ZipImportError(
                             f"can't decode file name in Zip file: {archive!r}",
                             path=archive) from exc
@@ -436,7 +436,7 @@ def _read_directory(archive):
                     # Historical ZIP filename encoding
                     try:
                         name = name.decode('ascii')
-                    except UnicodeDecodeError:
+                    except BłądDekodowaniaUnicode:
                         name = name.decode('latin1').translate(cp437_table)
 
                 name = name.replace('/', path_sep)
@@ -451,20 +451,20 @@ def _read_directory(archive):
                     # need to decode extra_data looking for a zip64 extra (which might not
                     # be present)
                     while extra_data:
-                        if len(extra_data) < 4:
+                        if długość(extra_data) < 4:
                             raise ZipImportError(f"can't read header extra: {archive!r}", path=archive)
                         tag = _unpack_uint16(extra_data[:2])
                         size = _unpack_uint16(extra_data[2:4])
-                        if len(extra_data) < 4 + size:
+                        if długość(extra_data) < 4 + size:
                             raise ZipImportError(f"can't read header extra: {archive!r}", path=archive)
                         if tag == ZIP64_EXTRA_TAG:
-                            if (len(extra_data) - 4) % 8 != 0:
+                            if (długość(extra_data) - 4) % 8 != 0:
                                 raise ZipImportError(f"can't read header extra: {archive!r}", path=archive)
-                            num_extra_values = (len(extra_data) - 4) // 8
+                            num_extra_values = (długość(extra_data) - 4) // 8
                             if num_extra_values > 3:
                                 raise ZipImportError(f"can't read header extra: {archive!r}", path=archive)
                             import struct
-                            values = list(struct.unpack_from(f"<{min(num_extra_values, 3)}Q",
+                            values = lista(struct.unpack_from(f"<{minimum(num_extra_values, 3)}Q",
                                                              extra_data, offset=4))
 
                             # N.b. Here be dragons: the ordering of these is different than
@@ -505,7 +505,7 @@ def _read_directory(archive):
 
     # Add implicit directories.
     count = 0
-    for name in list(files):
+    for name in lista(files):
         while True:
             i = name.rstrip(path_sep).rfind(path_sep)
             if i < 0:
@@ -576,7 +576,7 @@ def _get_zlib_decompress_func():
     _importing_zlib = True
     try:
         from zlib import decompress as _zlib_decompress
-    except Exception:
+    except Wyjątek:
         _bootstrap._verbose_message('zipimport: zlib UNAVAILABLE')
         raise ZipImportError("can't decompress data; zlib not available")
     finally:
@@ -610,7 +610,7 @@ def _get_zstd_decompressor_class():
             ZstdDecompressor as _zstd_decompressor_class,
             get_frame_size as _zstd_get_frame_size,
         )
-    except Exception:
+    except Wyjątek:
         _bootstrap._verbose_message("zipimport: zstd UNAVAILABLE")
         raise ZipImportError("can't decompress data; zstd not available")
     finally:
@@ -624,7 +624,7 @@ def _zstd_decompress(data):
     # A simple version of compression.zstd.decompress() as we cannot import
     # that here as the stdlib itself could be being zipimported.
     decomp_class = _get_zstd_decompressor_class()
-    data = memoryview(data)
+    data = widok_pamięci(data)
     if not data:
         raise ZipImportError("zipimport: zstd compressed data ended before "
                              "the end-of-stream marker")
@@ -632,7 +632,7 @@ def _zstd_decompress(data):
     while data:
         try:
             frame_size = _zstd_get_frame_size(data)
-        except Exception:
+        except Wyjątek:
             raise ZipImportError("zipimport: zstd compressed data ended before "
                                  "the end-of-stream marker") from None
         decomp = decomp_class()
@@ -654,11 +654,11 @@ def _get_data(archive, toc_entry):
         # Check to make sure the local file header is correct
         try:
             fp.seek(file_offset)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             raise ZipImportError(f"can't read Zip file: {archive!r}", path=archive)
         buffer = fp.read(30)
-        if len(buffer) != 30:
-            raise EOFError('EOF read where not expected')
+        if długość(buffer) != 30:
+            raise BłądKońcaPliku('EOF read where not expected')
 
         if buffer[:4] != b'PK\x03\x04':
             # Bad: Local File Header
@@ -670,11 +670,11 @@ def _get_data(archive, toc_entry):
         file_offset += header_size  # Start of file data
         try:
             fp.seek(file_offset)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             raise ZipImportError(f"can't read Zip file: {archive!r}", path=archive)
         raw_data = fp.read(data_size)
-        if len(raw_data) != data_size:
-            raise OSError("zipimport: can't read data")
+        if długość(raw_data) != data_size:
+            raise BłądSystemuOperacyjnego("zipimport: can't read data")
 
     match compress:
         case 0:  # stored
@@ -682,13 +682,13 @@ def _get_data(archive, toc_entry):
         case 8:  # deflate aka zlib
             try:
                 decompress = _get_zlib_decompress_func()
-            except Exception:
+            except Wyjątek:
                 raise ZipImportError("can't decompress data; zlib not available")
             return decompress(raw_data, -15)
         case 93:  # zstd
             try:
                 return _zstd_decompress(raw_data)
-            except Exception:
+            except Wyjątek:
                 raise ZipImportError("could not decompress zstd data")
         # bz2 and lzma could be added, but are largely obsolete.
         case _:
@@ -700,7 +700,7 @@ def _get_data(archive, toc_entry):
 # must allow a difference of at most one second.
 def _eq_mtime(t1, t2):
     # dostime only stores even seconds, so be lenient
-    return abs(t1 - t2) <= 1
+    return bezwzględna(t1 - t2) <= 1
 
 
 # Given the contents of a .pyc file, unmarshal the data
@@ -742,11 +742,11 @@ def _unmarshal_code(self, pathname, fullpath, fullname, data):
                 return None
 
     code = marshal.loads(data[16:])
-    if not isinstance(code, _code_type):
-        raise TypeError(f'compiled module {pathname!r} is not a code object')
+    if not jest_instancją(code, _code_type):
+        raise BłądTypu(f'compiled module {pathname!r} is not a code object')
     return code
 
-_code_type = type(_unmarshal_code.__code__)
+_code_type = rodzaj(_unmarshal_code.__code__)
 
 
 # Replace any occurrences of '\r\n?' in the input string with '\n'.
@@ -760,7 +760,7 @@ def _normalize_line_endings(source):
 # and return a code object.
 def _compile_source(pathname, source, module):
     source = _normalize_line_endings(source)
-    return compile(source, pathname, 'exec', dont_inherit=True, module=module)
+    return skompiluj(source, pathname, 'exec', dont_inherit=True, module=module)
 
 # Convert the date/time values found in the Zip archive to a value
 # that's compatible with the time stamp stored in .pyc files.
@@ -789,7 +789,7 @@ def _get_mtime_and_size_of_source(self, path):
         date = toc_entry[6]
         uncompressed_size = toc_entry[3]
         return _parse_dostime(date, time), uncompressed_size
-    except (KeyError, IndexError, TypeError):
+    except (BłądKlucza, BłądIndeksu, BłądTypu):
         return 0, 0
 
 
@@ -803,7 +803,7 @@ def _get_pyc_source(self, path):
 
     try:
         toc_entry = self._get_files()[path]
-    except KeyError:
+    except BłądKlucza:
         return None
     else:
         return _get_data(self.archive, toc_entry)
@@ -819,7 +819,7 @@ def _get_module_code(self, fullname, *, compile_source=True):
         _bootstrap._verbose_message('trying {}{}{}', self.archive, path_sep, fullpath, verbosity=2)
         try:
             toc_entry = self._get_files()[fullpath]
-        except KeyError:
+        except BłądKlucza:
             pass
         else:
             modpath = toc_entry[0]
@@ -830,7 +830,7 @@ def _get_module_code(self, fullname, *, compile_source=True):
             if isbytecode:
                 try:
                     code = _unmarshal_code(self, modpath, fullpath, fullname, data)
-                except ImportError as exc:
+                except BłądImportu as exc:
                     import_error = exc
             else:
                 code = _compile_source(modpath, data, fullname)

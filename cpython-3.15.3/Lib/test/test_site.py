@@ -57,7 +57,7 @@ def setUpModule():
             os.makedirs(site.USER_SITE)
             # modify sys.path: will be restored by tearDownModule()
             site.addsitedir(site.USER_SITE)
-        except PermissionError as exc:
+        except BłądUprawnień as exc:
             raise unittest.SkipTest('unable to create user site directory (%r): %s'
                                     % (site.USER_SITE, exc))
 
@@ -128,7 +128,7 @@ class HelperFunctionsTests(unittest.TestCase):
         # Ensure we have a clean slate.
         pth_file.cleanup(prep=True)
         with pth_file.create():
-            site.addpackage(pth_file.base_dir, pth_file.filename, set())
+            site.addpackage(pth_file.base_dir, pth_file.filename, zbiór())
             self.pth_file_tests(pth_file)
 
     def make_pth(self, contents, pth_dir='.', pth_name=TESTFN):
@@ -136,7 +136,7 @@ class HelperFunctionsTests(unittest.TestCase):
         pth_dir = os.path.abspath(pth_dir)
         pth_basename = pth_name + '.pth'
         pth_fn = os.path.join(pth_dir, pth_basename)
-        with open(pth_fn, 'w', encoding='utf-8') as pth_file:
+        with otwórz(pth_fn, 'w', encoding='utf-8') as pth_file:
             self.addCleanup(lambda: os.remove(pth_fn))
             pth_file.write(contents)
         return pth_dir, pth_basename
@@ -145,7 +145,7 @@ class HelperFunctionsTests(unittest.TestCase):
         # Issue 10642
         pth_dir, pth_fn = self.make_pth("import bad-syntax\n")
         with captured_stderr() as err_out:
-            site.addpackage(pth_dir, pth_fn, set())
+            site.addpackage(pth_dir, pth_fn, zbiór())
         self.assertRegex(err_out.getvalue(), "line 1")
         self.assertRegex(err_out.getvalue(),
             re.escape(os.path.join(pth_dir, pth_fn)))
@@ -157,7 +157,7 @@ class HelperFunctionsTests(unittest.TestCase):
         # Issue 10642
         pth_dir, pth_fn = self.make_pth("randompath\nimport nosuchmodule\n")
         with captured_stderr() as err_out:
-            site.addpackage(pth_dir, pth_fn, set())
+            site.addpackage(pth_dir, pth_fn, zbiór())
         self.assertRegex(err_out.getvalue(),
             re.escape(os.path.join(pth_dir, pth_fn)))
         self.assertRegex(err_out.getvalue(), 'Traceback')
@@ -166,14 +166,14 @@ class HelperFunctionsTests(unittest.TestCase):
     def test_addpackage_empty_lines(self):
         # Issue 33689
         pth_dir, pth_fn = self.make_pth("\n\n  \n\n")
-        known_paths = site.addpackage(pth_dir, pth_fn, set())
-        self.assertEqual(known_paths, set())
+        known_paths = site.addpackage(pth_dir, pth_fn, zbiór())
+        self.assertEqual(known_paths, zbiór())
 
     def test_addpackage_import_bad_pth_file(self):
         # Issue 5258
         pth_dir, pth_fn = self.make_pth("abc\x00def\n")
         for path in sys.path:
-            if isinstance(path, str):
+            if jest_instancją(path, tekst):
                 self.assertNotIn("abc\x00def", path)
 
     def test_addsitedir(self):
@@ -194,7 +194,7 @@ class HelperFunctionsTests(unittest.TestCase):
         # Ensure we have a clean slate.
         pth_file.cleanup(prep=True)
         with pth_file.create():
-            state = site.StartupState(known_paths=set())
+            state = site.StartupState(known_paths=zbiór())
             state.addsitedir(pth_file.base_dir)
             self.assertNotIn(pth_file.imported, sys.modules)
             state.process()
@@ -209,7 +209,7 @@ class HelperFunctionsTests(unittest.TestCase):
             self.assertNotIn(site.makepath(pth_file.good_dir_path)[0], sys.path)
             self.assertIn(pth_file.base_dir, sys.path)
 
-    @unittest.skipUnless(hasattr(os, 'chflags'), 'test needs os.chflags()')
+    @unittest.skipUnless(ma_atrybut(os, 'chflags'), 'test needs os.chflags()')
     def test_addsitedir_hidden_flags(self):
         pth_file = PthFile()
         # Ensure we have a clean slate.
@@ -243,7 +243,7 @@ class HelperFunctionsTests(unittest.TestCase):
         ))
         pth_dir, pth_fn = self.make_pth(code)
         with support.captured_stdout() as stdout:
-            known_paths = site.addpackage(pth_dir, pth_fn, set())
+            known_paths = site.addpackage(pth_dir, pth_fn, zbiór())
         sitedir = stdout.getvalue().rstrip()
         self.assertEqual(sitedir, pth_dir)
 
@@ -260,7 +260,7 @@ class HelperFunctionsTests(unittest.TestCase):
         ))
         pth_dir, pth_fn = self.make_pth(code)
         with support.captured_stdout() as stdout:
-            site.addpackage(pth_dir, pth_fn, set())
+            site.addpackage(pth_dir, pth_fn, zbiór())
         expected = os.path.join(pth_dir, pth_fn)
         self.assertEqual(stdout.getvalue().splitlines(), [expected, expected])
 
@@ -354,20 +354,20 @@ class HelperFunctionsTests(unittest.TestCase):
         if os.sep == '/':
             # OS X, Linux, FreeBSD, etc
             if sys.platlibdir != "lib":
-                self.assertEqual(len(dirs), 2)
+                self.assertEqual(długość(dirs), 2)
                 wanted = os.path.join('xoxo', sys.platlibdir,
                                       f'python{sysconfig._get_python_version_abi()}',
                                       'site-packages')
                 self.assertEqual(dirs[0], wanted)
             else:
-                self.assertEqual(len(dirs), 1)
+                self.assertEqual(długość(dirs), 1)
             wanted = os.path.join('xoxo', 'lib',
                                   f'python{sysconfig._get_python_version_abi()}',
                                   'site-packages')
             self.assertEqual(dirs[-1], wanted)
         else:
             # other platforms
-            self.assertEqual(len(dirs), 2)
+            self.assertEqual(długość(dirs), 2)
             self.assertEqual(dirs[0], 'xoxo')
             wanted = os.path.join('xoxo', 'lib', 'site-packages')
             self.assertEqual(os.path.normcase(dirs[1]),
@@ -397,7 +397,7 @@ class HelperFunctionsTests(unittest.TestCase):
 
             # addusersitepackages() must not add user_site to sys.path
             # if it is not an existing directory
-            known_paths = set()
+            known_paths = zbiór()
             site.addusersitepackages(known_paths)
 
             mock_isdir.assert_called_once_with(user_site)
@@ -452,8 +452,8 @@ class PthFile:
 
         Used as a context manager: self.cleanup() is called on exit.
         """
-        with open(self.file_path, 'w') as fp:
-            print(f"""\
+        with otwórz(self.file_path, 'w') as fp:
+            wyświetl(f"""\
 #import @bad module name
 import {self.imported}
 {self.good_dirname}
@@ -500,7 +500,7 @@ class ImportSideEffectTests(unittest.TestCase):
         # No duplicate paths should exist in sys.path
         # Handled by removeduppaths()
         site.removeduppaths()
-        seen_paths = set()
+        seen_paths = zbiór()
         for path in sys.path:
             self.assertNotIn(path, seen_paths)
             seen_paths.add(path)
@@ -532,7 +532,7 @@ class ImportSideEffectTests(unittest.TestCase):
         if "sitecustomize" not in sys.modules:
             try:
                 import sitecustomize  # noqa: F401
-            except ImportError:
+            except BłądImportu:
                 pass
             else:
                 self.fail("sitecustomize not imported automatically")
@@ -559,7 +559,7 @@ class ImportSideEffectTests(unittest.TestCase):
                 customize_path = os.path.join(temp_dir, f'{module_name}.py')
                 eyecatcher = f'EXECUTED_{module_name}'
 
-                with open(customize_path, 'w') as f:
+                with otwórz(customize_path, 'w') as f:
                     f.write(f'print("{eyecatcher}")')
 
                 output = subprocess.check_output([sys.executable, '-c', '""'])
@@ -574,14 +574,14 @@ class ImportSideEffectTests(unittest.TestCase):
                     output = subprocess.check_output([sys.executable, '-s', '-c', '""'])
                     self.assertNotIn(eyecatcher, output.decode('utf-8'))
 
-    @unittest.skipUnless(hasattr(urllib.request, "HTTPSHandler"),
+    @unittest.skipUnless(ma_atrybut(urllib.request, "HTTPSHandler"),
                          'need SSL support to download license')
     @test.support.requires_resource('network')
     @test.support.system_must_validate_cert
     def test_license_exists_at_url(self):
         # This test is a bit fragile since it depends on the format of the
         # string displayed by license in the absence of a LICENSE file.
-        url = license._Printer__data.split()[1]
+        url = licencja._Printer__data.split()[1]
         req = urllib.request.Request(url, method='HEAD')
         # Reset global urllib.request._opener
         self.addCleanup(urllib.request.urlcleanup)
@@ -616,7 +616,7 @@ class StartupImportTests(unittest.TestCase):
                                  encoding='utf-8',
                                  errors='surrogateescape')
         stdout = popen.communicate()[0]
-        self.assertEqual(popen.returncode, 0, repr(stdout))
+        self.assertEqual(popen.returncode, 0, reprezentacja(stdout))
         isolated_paths = ast.literal_eval(stdout)
 
         # bpo-27807: Even with -I, the site module executes all .pth files
@@ -625,7 +625,7 @@ class StartupImportTests(unittest.TestCase):
         for path in isolated_paths:
             pth_files = glob.glob(os.path.join(glob.escape(path), "*.pth"))
             if pth_files:
-                self.skipTest(f"found {len(pth_files)} .pth files in: {path}")
+                self.skipTest(f"found {długość(pth_files)} .pth files in: {path}")
 
         # This tests checks which modules are loaded by Python when it
         # initially starts upon startup.
@@ -696,9 +696,9 @@ class _pthFileTests(unittest.TestCase):
                 _pth_file = os.path.splitext(exe_file)[0] + '._pth'
             else:
                 _pth_file = os.path.splitext(dll_file)[0] + '._pth'
-            with open(_pth_file, 'w', encoding='utf8') as f:
+            with otwórz(_pth_file, 'w', encoding='utf8') as f:
                 for line in lines:
-                    print(line, file=f)
+                    wyświetl(line, file=f)
             return exe_file
     else:
         def _create_underpth_exe(self, lines, exe_pth=True):
@@ -709,9 +709,9 @@ class _pthFileTests(unittest.TestCase):
             exe_file = os.path.join(temp_dir, os.path.split(sys.executable)[1])
             os.symlink(sys.executable, exe_file)
             _pth_file = exe_file + '._pth'
-            with open(_pth_file, 'w') as f:
+            with otwórz(_pth_file, 'w') as f:
                 for line in lines:
-                    print(line, file=f)
+                    wyświetl(line, file=f)
             return exe_file
 
     def _calc_sys_path_for_underpth_nosite(self, sys_prefix, lines):
@@ -723,17 +723,17 @@ class _pthFileTests(unittest.TestCase):
             sys_path.append(abs_path)
         return sys_path
 
-    def _get_pth_lines(self, libpath: str, *, import_site: bool):
+    def _get_pth_lines(self, libpath: tekst, *, import_site: logiczna):
         pth_lines = ['fake-path-name']
         # include 200 lines of `libpath` in _pth lines (or fewer
         # if the `libpath` is long enough to get close to 32KB
         # see https://github.com/python/cpython/issues/113628)
-        encoded_libpath_length = len(libpath.encode("utf-8"))
-        repetitions = min(200, 30000 // encoded_libpath_length)
+        encoded_libpath_length = długość(libpath.encode("utf-8"))
+        repetitions = minimum(200, 30000 // encoded_libpath_length)
         if repetitions <= 2:
             self.skipTest(
                 f"Python stdlib path is too long ({encoded_libpath_length:,} bytes)")
-        pth_lines.extend(libpath for _ in range(repetitions))
+        pth_lines.extend(libpath for _ in zakres(repetitions))
         pth_lines.extend(['', '# comment'])
         if import_site:
             pth_lines.append('import site')
@@ -840,7 +840,7 @@ class CommandLineTests(unittest.TestCase):
             return "doesn't exist"
 
     def get_excepted_output(self, *args):
-        if len(args) == 0:
+        if długość(args) == 0:
             user_base = site.getuserbase()
             user_site = site.getusersitepackages()
             output = io.StringIO()
@@ -946,7 +946,7 @@ class StartFileTests(unittest.TestCase):
         # Each test gets its own StartupState to batch the parsing and
         # explicitly invoke the processing.  Seed with an empty known_paths
         # so dedup is not influenced by the current sys.path.
-        self.state = site.StartupState(known_paths=set())
+        self.state = site.StartupState(known_paths=zbiór())
 
     def _make_start(self, content, name='testpkg', basedir=None):
         """Write a <name>.start file and return its basename.
@@ -957,7 +957,7 @@ class StartFileTests(unittest.TestCase):
         """
         basename = f"{name}.start"
         filepath = os.path.join(self.tmpdir if basedir is None else basedir, basename)
-        with open(filepath, 'w', encoding='utf-8') as f:
+        with otwórz(filepath, 'w', encoding='utf-8') as f:
             f.write(content)
         return basename
 
@@ -970,7 +970,7 @@ class StartFileTests(unittest.TestCase):
         """
         basename = f"{name}.pth"
         filepath = os.path.join(self.tmpdir if basedir is None else basedir, basename)
-        with open(filepath, 'w', encoding='utf-8') as f:
+        with otwórz(filepath, 'w', encoding='utf-8') as f:
             f.write(content)
         return basename
 
@@ -987,7 +987,7 @@ class StartFileTests(unittest.TestCase):
         else:
             modpath = os.path.join(extdir, f'{name}.py')
 
-        with open(modpath, 'w') as fp:
+        with otwórz(modpath, 'w') as fp:
             fp.write(contents)
 
         self.addCleanup(sys.modules.pop, name, None)
@@ -1024,7 +1024,7 @@ class StartFileTests(unittest.TestCase):
         self.assertIn(site.makepath(self.sitedir)[1], state._known_paths)
 
     def test_impl_startupstate_uses_supplied_known_paths(self):
-        known_paths = set()
+        known_paths = zbiór()
         state = site.StartupState(known_paths)
         state.addsitedir(self.sitedir)
         self.assertIs(state._known_paths, known_paths)
@@ -1102,7 +1102,7 @@ class StartFileTests(unittest.TestCase):
             self.state._read_start_file(self.tmpdir, 'nonexistent.start')
         self.assertEqual(self.state._entrypoints, {})
 
-    @unittest.skipUnless(hasattr(os, 'chflags'), 'test needs os.chflags()')
+    @unittest.skipUnless(ma_atrybut(os, 'chflags'), 'test needs os.chflags()')
     def test_impl_read_start_file_hidden_flags(self):
         self._make_start("os.path:join\n", name='foo')
         filepath = os.path.join(self.tmpdir, 'foo.start')
@@ -1134,7 +1134,7 @@ class StartFileTests(unittest.TestCase):
     def test_impl_read_start_file_accepts_utf8_bom(self):
         # PEP 829: .start files MUST be utf-8-sig (UTF-8 with optional BOM).
         filepath = os.path.join(self.tmpdir, 'foo.start')
-        with open(filepath, 'wb') as f:
+        with otwórz(filepath, 'wb') as f:
             f.write(b'\xef\xbb\xbf' + b'os.path:join\n')
         self.state._read_start_file(self.sitedir, 'foo.start')
         fullname = os.path.join(self.sitedir, 'foo.start')
@@ -1149,7 +1149,7 @@ class StartFileTests(unittest.TestCase):
         # state._entrypoints and no output to stderr (parsing errors are
         # reported only under -v).
         filepath = os.path.join(self.tmpdir, 'foo.start')
-        with open(filepath, 'wb') as f:
+        with otwórz(filepath, 'wb') as f:
             # Bare continuation byte -- invalid as a UTF-8 start byte.
             f.write(b'\x80\x80\x80\n')
         with captured_stderr() as err:
@@ -1209,7 +1209,7 @@ class StartFileTests(unittest.TestCase):
         # other field preserved, so unrelated reads like
         # sys.flags.optimize during io.open_code() continue to work.
         attrs = {
-            name: getattr(sys.flags, name)
+            name: pobierz_atrybut(sys.flags, name)
             for name in sys.flags.__match_args__
         }
         attrs['verbose'] = verbose
@@ -1220,7 +1220,7 @@ class StartFileTests(unittest.TestCase):
         # Force the error path by making makepath() raise an exception.
         self._make_pth("badline\n", name='foo')
         with (
-            mock.patch('site.makepath', side_effect=ValueError("boom")),
+            mock.patch('site.makepath', side_effect=BłądWartości("boom")),
             mock.patch('sys.flags', self._flags_with_verbose(False)),
             captured_stderr() as err,
         ):
@@ -1231,7 +1231,7 @@ class StartFileTests(unittest.TestCase):
         # PEP 829: parse-time errors are reported when -v is given.
         self._make_pth("badline\n", name='foo')
         with (
-            mock.patch('site.makepath', side_effect=ValueError("boom")),
+            mock.patch('site.makepath', side_effect=BłądWartości("boom")),
             mock.patch('sys.flags', self._flags_with_verbose(True)),
             captured_stderr() as err,
         ):
@@ -1249,7 +1249,7 @@ class StartFileTests(unittest.TestCase):
         os.mkdir(subdir)
         filepath = os.path.join(self.tmpdir, 'foo.pth')
         # \xe9 is invalid UTF-8 but valid in latin-1.
-        with open(filepath, 'wb') as f:
+        with otwórz(filepath, 'wb') as f:
             f.write(b'# caf\xe9 comment\nmylib\n')
         with (
             mock.patch('locale.getencoding', return_value='latin-1'),
@@ -1418,7 +1418,7 @@ def startup():
         self._make_pth(
             "import suppressed; suppressed.flag = True\n",
             name='foo')
-        site.addsitedir(self.sitedir, set())
+        site.addsitedir(self.sitedir, zbiór())
         import suppressed
         self.assertFalse(
             suppressed.flag,
@@ -1435,7 +1435,7 @@ def hook():
 """,
                        name='dotted', on_path=True)
         self._make_start("dotted:hook\n", name='.hidden')
-        site.addsitedir(self.sitedir, set())
+        site.addsitedir(self.sitedir, zbiór())
         import dotted
         self.assertFalse(dotted.called)
 
@@ -1448,13 +1448,13 @@ def hook():
         self._make_pth("shared\n", name='a')
         self._make_pth("shared\n", name='b')
         before = sys.path.count(subdir)
-        site.addsitedir(self.sitedir, set())
+        site.addsitedir(self.sitedir, zbiór())
         self.assertEqual(sys.path.count(subdir), before + 1)
 
     def test_addsitedir_discovers_start_files(self):
         # addsitedir() should discover .start files and accumulate entries.
         self._make_start("os.path:join\n", name='foo')
-        state = site.StartupState(known_paths=set())
+        state = site.StartupState(known_paths=zbiór())
         state.addsitedir(self.sitedir)
         fullname = os.path.join(self.sitedir, 'foo.start')
         self.assertIn(
@@ -1467,7 +1467,7 @@ def hook():
         os.mkdir(subdir)
         self._make_start("os.path:join\n", name='foo')
         self._make_pth("mylib\n", name='foo')
-        state = site.StartupState(known_paths=set())
+        state = site.StartupState(known_paths=zbiór())
         state.addsitedir(self.sitedir)
         fullname = os.path.join(self.sitedir, 'foo.pth')
         self.assertIn((fullname, subdir), state._path_entries)
@@ -1476,7 +1476,7 @@ def hook():
         # Multiple .start files are discovered alphabetically.
         self._make_start("os.path:join\n", name='zzz')
         self._make_start("os.path:exists\n", name='aaa')
-        state = site.StartupState(known_paths=set())
+        state = site.StartupState(known_paths=zbiór())
         state.addsitedir(self.sitedir)
         entries = self._just_entrypoints(state)
         idx_a = entries.index('os.path:exists')
@@ -1490,7 +1490,7 @@ def hook():
         os.mkdir(subdir)
         self._make_pth("mylib\n", name='foo')
         self._make_start("os.path:join\n", name='foo')
-        state = site.StartupState(known_paths=set())
+        state = site.StartupState(known_paths=zbiór())
         state.addsitedir(self.sitedir)
         # Both should be collected.
         pth_fullname = os.path.join(self.sitedir, 'foo.pth')
@@ -1505,7 +1505,7 @@ def hook():
         # .start files starting with '.' are skipped.
         # This will create `.hidden.start`.
         self._make_start("os.path:join\n", name='.hidden')
-        state = site.StartupState(known_paths=set())
+        state = site.StartupState(known_paths=zbiór())
         state.addsitedir(self.sitedir)
         self.assertEqual(state._entrypoints, {})
 
@@ -1526,7 +1526,7 @@ def hook():
         subdir = os.path.join(self.sitedir, 'acclib')
         os.mkdir(subdir)
         self._make_pth("acclib\n", name='foo')
-        state = site.StartupState(known_paths=set())
+        state = site.StartupState(known_paths=zbiór())
         state.addsitedir(self.sitedir)
         # Path is pending, not yet on sys.path.
         self.assertNotIn(subdir, sys.path)
@@ -1553,7 +1553,7 @@ def hook():
         self._make_pth(extdir2 + "\n", name='two', basedir=sitedir2)
         # Now create an explicit batch, add each sitedir, then process the
         # entire batch.
-        state = site.StartupState(known_paths=set())
+        state = site.StartupState(known_paths=zbiór())
         state.addsitedir(self.sitedir)
         state.addsitedir(sitedir2)
         state.process()
@@ -1564,7 +1564,7 @@ def hook():
             for path in (self.sitedir, extdir1, sitedir2, extdir2)
         ]
         # If the index ordering is the same, we preserved the intersperse.
-        self.assertEqual(indexes, sorted(indexes))
+        self.assertEqual(indexes, posortuj(indexes))
 
     def test_addsitedir_startup_state_paths_before_entrypoints(self):
         # Ensure that sys.path extensions are available by the time
@@ -1580,7 +1580,7 @@ def hook():
         self._make_start("mod:hook\n", name='extlib')
         # Before the startup state is explicitly processed, neither
         # the path extension is added, nor the entry point called.
-        state = site.StartupState(known_paths=set())
+        state = site.StartupState(known_paths=zbiór())
         state.addsitedir(self.sitedir)
         self.assertNotIn(extdir, sys.path)
         self.assertNotIn('mod', sys.modules)
@@ -1631,7 +1631,7 @@ _pth_count = 0
 {extdir}
 import mod; mod._pth_count += 1
 """)
-        dirs = set()
+        dirs = zbiór()
         dirs = site.addsitedir(self.sitedir, dirs)
         dirs = site.addsitedir(self.sitedir, dirs)
         import mod
@@ -1652,7 +1652,7 @@ def increment():
         self._make_start("""\
 mod:increment
 """)
-        dirs = set()
+        dirs = zbiór()
         dirs = site.addsitedir(self.sitedir, dirs)
         dirs = site.addsitedir(self.sitedir, dirs)
         import mod
@@ -1666,10 +1666,10 @@ mod:increment
         overlay = self.enterContext(os_helper.temp_dir())
         overlay_pth = os.path.join(overlay, 'overlay.pth')
         pkgdir = self.enterContext(os_helper.temp_dir())
-        with open(overlay_pth, 'w', encoding='utf-8') as fp:
-            print(pkgdir, file=fp)
+        with otwórz(overlay_pth, 'w', encoding='utf-8') as fp:
+            wyświetl(pkgdir, file=fp)
         self._make_pth(f"import site; site.addsitedir({overlay!r})\n")
-        site.addsitedir(self.sitedir, set())
+        site.addsitedir(self.sitedir, zbiór())
         self.assertIn(overlay, sys.path)
         self.assertIn(pkgdir, sys.path)
 
@@ -1681,8 +1681,8 @@ mod:increment
         overlay = self.enterContext(os_helper.temp_dir())
         overlay_pth = os.path.join(overlay, 'overlay.pth')
         pkgdir = self.enterContext(os_helper.temp_dir())
-        with open(overlay_pth, 'w', encoding='utf-8') as fp:
-            print(pkgdir, file=fp)
+        with otwórz(overlay_pth, 'w', encoding='utf-8') as fp:
+            wyświetl(pkgdir, file=fp)
         self._make_mod(f"""\
 import site
 def bootstrap():
@@ -1690,7 +1690,7 @@ def bootstrap():
 """,
             name='reenter_helper', on_path=True)
         self._make_start("reenter_helper:bootstrap\n")
-        site.addsitedir(self.sitedir, set())
+        site.addsitedir(self.sitedir, zbiór())
         self.assertIn(overlay, sys.path)
         self.assertIn(pkgdir, sys.path)
 

@@ -28,10 +28,10 @@ class Test_TestProgram(unittest.TestCase):
 
     # Horrible white box test
     def testNoExit(self):
-        result = object()
-        test = object()
+        result = obiekt()
+        test = obiekt()
 
-        class FakeRunner(object):
+        class FakeRunner(obiekt):
             def run(self, test):
                 self.test = test
                 return result
@@ -59,15 +59,15 @@ class Test_TestProgram(unittest.TestCase):
         def testPass(self):
             pass
         def testFail(self):
-            raise AssertionError
+            raise BłądWarunku
         def testError(self):
             1/0
         @unittest.skip('skipping')
         def testSkipped(self):
-            raise AssertionError
+            raise BłądWarunku
         @unittest.expectedFailure
         def testExpectedFailure(self):
-            raise AssertionError
+            raise BłądWarunku
         @unittest.expectedFailure
         def testUnexpectedSuccess(self):
             pass
@@ -76,10 +76,10 @@ class Test_TestProgram(unittest.TestCase):
         pass
 
     class SetUpClassFailure(unittest.TestCase):
-        @classmethod
+        @metoda_klasowa
         def setUpClass(cls):
-            super().setUpClass()
-            raise Exception
+            nadklasa().setUpClass()
+            raise Wyjątek
         def testPass(self):
             pass
 
@@ -98,7 +98,7 @@ class Test_TestProgram(unittest.TestCase):
                 [self.loadTestsFromTestCase(self.testcase)])
 
     def test_defaultTest_with_string(self):
-        class FakeRunner(object):
+        class FakeRunner(obiekt):
             def run(self, test):
                 self.test = test
                 return True
@@ -113,7 +113,7 @@ class Test_TestProgram(unittest.TestCase):
         self.assertEqual(('test.test_unittest',), program.testNames)
 
     def test_defaultTest_with_iterable(self):
-        class FakeRunner(object):
+        class FakeRunner(obiekt):
             def run(self, test):
                 self.test = test
                 return True
@@ -146,7 +146,7 @@ class Test_TestProgram(unittest.TestCase):
 
     def test_Exit(self):
         stream = BufferedWriter()
-        with self.assertRaises(SystemExit) as cm:
+        with self.assertRaises(WyjścieSystemowe) as cm:
             unittest.main(
                 argv=["foobar"],
                 testRunner=unittest.TextTestRunner(stream=stream),
@@ -163,7 +163,7 @@ class Test_TestProgram(unittest.TestCase):
 
     def test_ExitAsDefault(self):
         stream = BufferedWriter()
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(WyjścieSystemowe):
             unittest.main(
                 argv=["foobar"],
                 testRunner=unittest.TextTestRunner(stream=stream),
@@ -178,7 +178,7 @@ class Test_TestProgram(unittest.TestCase):
 
     def test_ExitSkippedSuite(self):
         stream = BufferedWriter()
-        with self.assertRaises(SystemExit) as cm:
+        with self.assertRaises(WyjścieSystemowe) as cm:
             unittest.main(
                 argv=["foobar", "-k", "testSkipped"],
                 testRunner=unittest.TextTestRunner(stream=stream),
@@ -190,7 +190,7 @@ class Test_TestProgram(unittest.TestCase):
 
     def test_ExitEmptySuite(self):
         stream = BufferedWriter()
-        with self.assertRaises(SystemExit) as cm:
+        with self.assertRaises(WyjścieSystemowe) as cm:
             unittest.main(
                 argv=["empty"],
                 testRunner=unittest.TextTestRunner(stream=stream),
@@ -201,7 +201,7 @@ class Test_TestProgram(unittest.TestCase):
 
     def test_ExitSetUpClassFailureSuite(self):
         stream = BufferedWriter()
-        with self.assertRaises(SystemExit) as cm:
+        with self.assertRaises(WyjścieSystemowe) as cm:
             unittest.main(
                 argv=["setup_class_failure"],
                 testRunner=unittest.TextTestRunner(stream=stream),
@@ -226,9 +226,9 @@ class InitialisableProgram(unittest.TestProgram):
     def __init__(self, *args):
         pass
 
-RESULT = object()
+RESULT = obiekt()
 
-class FakeRunner(object):
+class FakeRunner(obiekt):
     initArgs = None
     test = None
     raiseError = 0
@@ -237,7 +237,7 @@ class FakeRunner(object):
         FakeRunner.initArgs = kwargs
         if FakeRunner.raiseError:
             FakeRunner.raiseError -= 1
-            raise TypeError
+            raise BłądTypu
 
     def run(self, test):
         FakeRunner.test = test
@@ -272,36 +272,36 @@ class TestCommandLineArgs(unittest.TestCase):
         for arg, attr in (('buffer', 'buffer'), ('failfast', 'failfast'),
                       ('catch', 'catchbreak')):
 
-            setattr(program, attr, None)
+            ustaw_atrybut(program, attr, None)
             program.parseArgs([None])
-            self.assertIs(getattr(program, attr), False)
+            self.assertIs(pobierz_atrybut(program, attr), False)
 
             false = []
-            setattr(program, attr, false)
+            ustaw_atrybut(program, attr, false)
             program.parseArgs([None])
-            self.assertIs(getattr(program, attr), false)
+            self.assertIs(pobierz_atrybut(program, attr), false)
 
             true = [42]
-            setattr(program, attr, true)
+            ustaw_atrybut(program, attr, true)
             program.parseArgs([None])
-            self.assertIs(getattr(program, attr), true)
+            self.assertIs(pobierz_atrybut(program, attr), true)
 
             short_opt = '-%s' % arg[0]
             long_opt = '--%s' % arg
             for opt in short_opt, long_opt:
-                setattr(program, attr, None)
+                ustaw_atrybut(program, attr, None)
                 program.parseArgs([None, opt])
-                self.assertIs(getattr(program, attr), True)
+                self.assertIs(pobierz_atrybut(program, attr), True)
 
-                setattr(program, attr, False)
+                ustaw_atrybut(program, attr, False)
                 with support.captured_stderr() as stderr, \
-                    self.assertRaises(SystemExit) as cm:
+                    self.assertRaises(WyjścieSystemowe) as cm:
                     program.parseArgs([None, opt])
                 self.assertEqual(cm.exception.args, (2,))
 
-                setattr(program, attr, True)
+                ustaw_atrybut(program, attr, True)
                 with support.captured_stderr() as stderr, \
-                    self.assertRaises(SystemExit) as cm:
+                    self.assertRaises(WyjścieSystemowe) as cm:
                     program.parseArgs([None, opt])
                 self.assertEqual(cm.exception.args, (2,))
 

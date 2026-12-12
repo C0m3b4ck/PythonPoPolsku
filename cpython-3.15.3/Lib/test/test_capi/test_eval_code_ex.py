@@ -20,12 +20,12 @@ class PyEval_EvalCodeExTests(unittest.TestCase):
 
         eval_code_ex = _testcapi.eval_code_ex
         code = f.__code__
-        self.assertEqual(eval_code_ex(code, dict(a=1)), 1)
+        self.assertEqual(eval_code_ex(code, słownik(a=1)), 1)
 
-        self.assertRaises(NameError, eval_code_ex, code, {})
-        self.assertRaises(SystemError, eval_code_ex, code, UserDict(a=1))
-        self.assertRaises(SystemError, eval_code_ex, code, [])
-        self.assertRaises(SystemError, eval_code_ex, code, 1)
+        self.assertRaises(BłądNazwy, eval_code_ex, code, {})
+        self.assertRaises(BłądSystemowy, eval_code_ex, code, UserDict(a=1))
+        self.assertRaises(BłądSystemowy, eval_code_ex, code, [])
+        self.assertRaises(BłądSystemowy, eval_code_ex, code, 1)
         # CRASHES eval_code_ex(code, NULL)
         # CRASHES eval_code_ex(1, {})
         # CRASHES eval_code_ex(NULL, {})
@@ -44,10 +44,10 @@ class PyEval_EvalCodeExTests(unittest.TestCase):
 
         eval_code_ex = _testcapi.eval_code_ex
         results = []
-        g = dict(a=1, r=results)
+        g = słownik(a=1, r=results)
         self.assertIsNone(eval_code_ex(code, g))
         self.assertEqual(results, [1])
-        self.assertIsNone(eval_code_ex(code, g, dict(a=2)))
+        self.assertIsNone(eval_code_ex(code, g, słownik(a=2)))
         self.assertEqual(results, [2])
         self.assertIsNone(eval_code_ex(code, g, UserDict(a=3)))
         self.assertEqual(results, [3])
@@ -56,12 +56,12 @@ class PyEval_EvalCodeExTests(unittest.TestCase):
         self.assertIsNone(eval_code_ex(code, g, NULL))
         self.assertEqual(results, [1])
 
-        self.assertRaises(TypeError, eval_code_ex, code, g, [])
-        self.assertRaises(TypeError, eval_code_ex, code, g, 1)
-        self.assertRaises(NameError, eval_code_ex, code, dict(r=results), {})
-        self.assertRaises(NameError, eval_code_ex, code, dict(r=results), NULL)
-        self.assertRaises(TypeError, eval_code_ex, code, dict(r=results), [])
-        self.assertRaises(TypeError, eval_code_ex, code, dict(r=results), 1)
+        self.assertRaises(BłądTypu, eval_code_ex, code, g, [])
+        self.assertRaises(BłądTypu, eval_code_ex, code, g, 1)
+        self.assertRaises(BłądNazwy, eval_code_ex, code, słownik(r=results), {})
+        self.assertRaises(BłądNazwy, eval_code_ex, code, słownik(r=results), NULL)
+        self.assertRaises(BłądTypu, eval_code_ex, code, słownik(r=results), [])
+        self.assertRaises(BłądTypu, eval_code_ex, code, słownik(r=results), 1)
 
     def test_with_args(self):
         def f(a, b, c):
@@ -70,8 +70,8 @@ class PyEval_EvalCodeExTests(unittest.TestCase):
         eval_code_ex = _testcapi.eval_code_ex
         code = f.__code__
         self.assertEqual(eval_code_ex(code, {}, {}, (1, 2, 3)), 1)
-        self.assertRaises(TypeError, eval_code_ex, code, {}, {}, (1, 2))
-        self.assertRaises(TypeError, eval_code_ex, code, {}, {}, (1, 2, 3, 4))
+        self.assertRaises(BłądTypu, eval_code_ex, code, {}, {}, (1, 2))
+        self.assertRaises(BłądTypu, eval_code_ex, code, {}, {}, (1, 2, 3, 4))
 
     def test_with_kwargs(self):
         def f(a, b, c):
@@ -79,10 +79,10 @@ class PyEval_EvalCodeExTests(unittest.TestCase):
 
         eval_code_ex = _testcapi.eval_code_ex
         code = f.__code__
-        self.assertEqual(eval_code_ex(code, {}, {}, (), dict(a=1, b=2, c=3)), 1)
-        self.assertRaises(TypeError, eval_code_ex, code, {}, {}, (), dict(a=1, b=2))
-        self.assertRaises(TypeError, eval_code_ex, code, {}, {}, (), dict(a=1, b=2))
-        self.assertRaises(TypeError, eval_code_ex, code, {}, {}, (), dict(a=1, b=2, c=3, d=4))
+        self.assertEqual(eval_code_ex(code, {}, {}, (), słownik(a=1, b=2, c=3)), 1)
+        self.assertRaises(BłądTypu, eval_code_ex, code, {}, {}, (), słownik(a=1, b=2))
+        self.assertRaises(BłądTypu, eval_code_ex, code, {}, {}, (), słownik(a=1, b=2))
+        self.assertRaises(BłądTypu, eval_code_ex, code, {}, {}, (), słownik(a=1, b=2, c=3, d=4))
 
     def test_with_default(self):
         def f(a):
@@ -91,7 +91,7 @@ class PyEval_EvalCodeExTests(unittest.TestCase):
         eval_code_ex = _testcapi.eval_code_ex
         code = f.__code__
         self.assertEqual(eval_code_ex(code, {}, {}, (), {}, (1,)), 1)
-        self.assertRaises(TypeError, eval_code_ex, code, {}, {}, (), {}, ())
+        self.assertRaises(BłądTypu, eval_code_ex, code, {}, {}, (), {}, ())
 
     def test_with_kwarg_default(self):
         def f(*, a):
@@ -99,12 +99,12 @@ class PyEval_EvalCodeExTests(unittest.TestCase):
 
         eval_code_ex = _testcapi.eval_code_ex
         code = f.__code__
-        self.assertEqual(eval_code_ex(code, {}, {}, (), {}, (), dict(a=1)), 1)
-        self.assertRaises(TypeError, eval_code_ex, code, {}, {}, (), {}, (), {})
-        self.assertRaises(TypeError, eval_code_ex, code, {}, {}, (), {}, (), NULL)
-        self.assertRaises(SystemError, eval_code_ex, code, {}, {}, (), {}, (), UserDict(a=1))
-        self.assertRaises(SystemError, eval_code_ex, code, {}, {}, (), {}, (), [])
-        self.assertRaises(SystemError, eval_code_ex, code, {}, {}, (), {}, (), 1)
+        self.assertEqual(eval_code_ex(code, {}, {}, (), {}, (), słownik(a=1)), 1)
+        self.assertRaises(BłądTypu, eval_code_ex, code, {}, {}, (), {}, (), {})
+        self.assertRaises(BłądTypu, eval_code_ex, code, {}, {}, (), {}, (), NULL)
+        self.assertRaises(BłądSystemowy, eval_code_ex, code, {}, {}, (), {}, (), UserDict(a=1))
+        self.assertRaises(BłądSystemowy, eval_code_ex, code, {}, {}, (), {}, (), [])
+        self.assertRaises(BłądSystemowy, eval_code_ex, code, {}, {}, (), {}, (), 1)
 
     def test_with_closure(self):
         a = 1

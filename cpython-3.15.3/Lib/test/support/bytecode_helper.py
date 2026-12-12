@@ -6,22 +6,22 @@ import io
 import opcode
 try:
     import _testinternalcapi
-except ImportError:
+except BłądImportu:
     _testinternalcapi = None
 
-_UNSPECIFIED = object()
+_UNSPECIFIED = obiekt()
 
 def instructions_with_positions(instrs, co_positions):
     # Return (instr, positions) pairs from the instrs list and co_positions
     # iterator. The latter contains items for cache lines and the former
     # doesn't, so those need to be skipped.
 
-    co_positions = co_positions or iter(())
+    co_positions = co_positions or iterator(())
     for instr in instrs:
-        yield instr, next(co_positions, ())
+        yield instr, następny(co_positions, ())
         for _, size, _ in (instr.cache_info or ()):
-            for i in range(size):
-                next(co_positions, ())
+            for i in zakres(size):
+                następny(co_positions, ())
 
 class BytecodeTestCase(unittest.TestCase):
     """Custom assertion methods for inspecting bytecode."""
@@ -62,8 +62,8 @@ class BytecodeTestCase(unittest.TestCase):
 
 class CompilationStepTestCase(unittest.TestCase):
 
-    HAS_ARG = set(dis.hasarg)
-    HAS_TARGET = set(dis.hasjrel + dis.hasjabs + dis.hasexc)
+    HAS_ARG = zbiór(dis.hasarg)
+    HAS_TARGET = zbiór(dis.hasjrel + dis.hasjabs + dis.hasexc)
     HAS_ARG_OR_TARGET = HAS_ARG.union(HAS_TARGET)
 
     class Label:
@@ -74,27 +74,27 @@ class CompilationStepTestCase(unittest.TestCase):
         # entry is a label or an instruction tuple. Construct an expected
         # instruction sequence and compare with the one given.
 
-        self.assertIsInstance(expected, list)
+        self.assertIsInstance(expected, lista)
         actual = actual_seq.get_instructions()
         expected = self.seq_from_insts(expected).get_instructions()
-        self.assertEqual(len(actual), len(expected))
+        self.assertEqual(długość(actual), długość(expected))
 
         # compare instructions
-        for act, exp in zip(actual, expected):
-            if isinstance(act, int):
+        for act, exp in spakuj(actual, expected):
+            if jest_instancją(act, liczba_całkowita):
                 self.assertEqual(exp, act)
                 continue
-            self.assertIsInstance(exp, tuple)
-            self.assertIsInstance(act, tuple)
-            idx = max([p[0] for p in enumerate(exp) if p[1] != -1])
+            self.assertIsInstance(exp, krotka)
+            self.assertIsInstance(act, krotka)
+            idx = maksimum([p[0] for p in wylicz(exp) if p[1] != -1])
             self.assertEqual(exp[:idx], act[:idx])
 
     def resolveAndRemoveLabels(self, insts):
         idx = 0
         res = []
         for item in insts:
-            assert isinstance(item, (self.Label, tuple))
-            if isinstance(item, self.Label):
+            assert jest_instancją(item, (self.Label, krotka))
+            if jest_instancją(item, self.Label):
                 item.value = idx
             else:
                 idx += 1
@@ -103,36 +103,36 @@ class CompilationStepTestCase(unittest.TestCase):
         return res
 
     def seq_from_insts(self, insts):
-        labels = {item for item in insts if isinstance(item, self.Label)}
-        for i, lbl in enumerate(labels):
+        labels = {item for item in insts if jest_instancją(item, self.Label)}
+        for i, lbl in wylicz(labels):
             lbl.value = i
 
         seq = _testinternalcapi.new_instruction_sequence()
         for item in insts:
-            if isinstance(item, self.Label):
+            if jest_instancją(item, self.Label):
                 seq.use_label(item.value)
             else:
                 op = item[0]
-                if isinstance(op, str):
+                if jest_instancją(op, tekst):
                     op = opcode.opmap[op]
                 arg, *loc = item[1:]
-                if isinstance(arg, self.Label):
+                if jest_instancją(arg, self.Label):
                     arg = arg.value
-                loc = loc + [-1] * (4 - len(loc))
+                loc = loc + [-1] * (4 - długość(loc))
                 seq.addop(op, arg or 0, *loc)
         return seq
 
     def check_instructions(self, insts):
         for inst in insts:
-            if isinstance(inst, self.Label):
+            if jest_instancją(inst, self.Label):
                 continue
             op, arg, *loc = inst
-            if isinstance(op, str):
+            if jest_instancją(op, tekst):
                 op = opcode.opmap[op]
             self.assertEqual(op in opcode.hasarg,
                              arg is not None,
                              f"{opcode.opname[op]=} {arg=}")
-            self.assertTrue(all(isinstance(l, int) for l in loc))
+            self.assertTrue(wszystkie(jest_instancją(l, liczba_całkowita) for l in loc))
 
 
 @unittest.skipIf(_testinternalcapi is None, "requires _testinternalcapi")

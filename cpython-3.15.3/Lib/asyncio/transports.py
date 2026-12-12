@@ -22,7 +22,7 @@ class BaseTransport:
 
     def is_closing(self):
         """Return True if the transport is closing or closed."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def close(self):
         """Close the transport.
@@ -32,15 +32,15 @@ class BaseTransport:
         protocol's connection_lost() method will (eventually) be
         called with None as its argument.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def set_protocol(self, protocol):
         """Set a new protocol."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def get_protocol(self):
         """Return the current protocol."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
 
 class ReadTransport(BaseTransport):
@@ -50,7 +50,7 @@ class ReadTransport(BaseTransport):
 
     def is_reading(self):
         """Return True if the transport is receiving."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def pause_reading(self):
         """Pause the receiving end.
@@ -58,7 +58,7 @@ class ReadTransport(BaseTransport):
         No data will be passed to the protocol's data_received()
         method until resume_reading() is called.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def resume_reading(self):
         """Resume the receiving end.
@@ -66,7 +66,7 @@ class ReadTransport(BaseTransport):
         Data received will once again be passed to the protocol's
         data_received() method.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
 
 class WriteTransport(BaseTransport):
@@ -93,17 +93,17 @@ class WriteTransport(BaseTransport):
         reduces opportunities for doing I/O and computation
         concurrently.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def get_write_buffer_size(self):
         """Return the current size of the write buffer."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def get_write_buffer_limits(self):
         """Get the high and low watermarks for write flow control.
         Return a tuple (low, high) where low and high are
         positive number of bytes."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def write(self, data):
         """Write some data bytes to the transport.
@@ -111,7 +111,7 @@ class WriteTransport(BaseTransport):
         This does not block; it buffers the data and arranges for it
         to be sent out asynchronously.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def writelines(self, list_of_data):
         """Write a list (or any iterable) of data bytes to the transport.
@@ -129,11 +129,11 @@ class WriteTransport(BaseTransport):
 
         Data may still be received.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def can_write_eof(self):
         """Return True if this transport supports write_eof(), False if not."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def abort(self):
         """Close the transport immediately.
@@ -142,7 +142,7 @@ class WriteTransport(BaseTransport):
         The protocol's connection_lost() method will (eventually) be
         called with None as its argument.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
 
 class Transport(ReadTransport, WriteTransport):
@@ -184,7 +184,7 @@ class DatagramTransport(BaseTransport):
         If data is an empty bytes object a zero-length datagram will be
         sent.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def abort(self):
         """Close the transport immediately.
@@ -193,7 +193,7 @@ class DatagramTransport(BaseTransport):
         The protocol's connection_lost() method will (eventually) be
         called with None as its argument.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
 
 class SubprocessTransport(BaseTransport):
@@ -202,7 +202,7 @@ class SubprocessTransport(BaseTransport):
 
     def get_pid(self):
         """Get subprocess id."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def get_returncode(self):
         """Get subprocess returncode.
@@ -210,11 +210,11 @@ class SubprocessTransport(BaseTransport):
         See also
         http://docs.python.org/3/library/subprocess#subprocess.Popen.returncode
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def get_pipe_transport(self, fd):
         """Get transport for pipe with number fd."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def send_signal(self, signal):
         """Send signal to subprocess.
@@ -222,7 +222,7 @@ class SubprocessTransport(BaseTransport):
         See also:
         docs.python.org/3/library/subprocess#subprocess.Popen.send_signal
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def terminate(self):
         """Stop the subprocess.
@@ -236,7 +236,7 @@ class SubprocessTransport(BaseTransport):
         See also:
         http://docs.python.org/3/library/subprocess#subprocess.Popen.terminate
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def kill(self):
         """Kill the subprocess.
@@ -247,7 +247,7 @@ class SubprocessTransport(BaseTransport):
         See also:
         http://docs.python.org/3/library/subprocess#subprocess.Popen.kill
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
 
 class _FlowControlMixin(Transport):
@@ -270,7 +270,7 @@ class _FlowControlMixin(Transport):
     __slots__ = ('_loop', '_protocol_paused', '_high_water', '_low_water')
 
     def __init__(self, extra=None, loop=None):
-        super().__init__(extra)
+        nadklasa().__init__(extra)
         assert loop is not None
         self._loop = loop
         self._protocol_paused = False
@@ -284,9 +284,9 @@ class _FlowControlMixin(Transport):
             self._protocol_paused = True
             try:
                 self._protocol.pause_writing()
-            except (SystemExit, KeyboardInterrupt):
+            except (WyjścieSystemowe, PrzerwanieKlawiatury):
                 raise
-            except BaseException as exc:
+            except BłądPodstawowy as exc:
                 self._loop.call_exception_handler({
                     'message': 'protocol.pause_writing() failed',
                     'exception': exc,
@@ -300,9 +300,9 @@ class _FlowControlMixin(Transport):
             self._protocol_paused = False
             try:
                 self._protocol.resume_writing()
-            except (SystemExit, KeyboardInterrupt):
+            except (WyjścieSystemowe, PrzerwanieKlawiatury):
                 raise
-            except BaseException as exc:
+            except BłądPodstawowy as exc:
                 self._loop.call_exception_handler({
                     'message': 'protocol.resume_writing() failed',
                     'exception': exc,
@@ -323,7 +323,7 @@ class _FlowControlMixin(Transport):
             low = high // 4
 
         if not high >= low >= 0:
-            raise ValueError(
+            raise BłądWartości(
                 f'high ({high!r}) must be >= low ({low!r}) must be >= 0')
 
         self._high_water = high
@@ -334,4 +334,4 @@ class _FlowControlMixin(Transport):
         self._maybe_pause_protocol()
 
     def get_write_buffer_size(self):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania

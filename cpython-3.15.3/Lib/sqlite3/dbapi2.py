@@ -46,9 +46,9 @@ def TimestampFromTicks(ticks):
     return Timestamp(*time.localtime(ticks)[:6])
 
 
-sqlite_version_info = tuple([int(x) for x in sqlite_version.split(".")])
+sqlite_version_info = krotka([liczba_całkowita(x) for x in sqlite_version.split(".")])
 
-Binary = memoryview
+Binary = widok_pamięci
 collections.abc.Sequence.register(Row)
 
 def register_adapters_and_converters():
@@ -58,25 +58,25 @@ def register_adapters_and_converters():
            "see the sqlite3 documentation for suggested replacement recipes")
 
     def adapt_date(val):
-        warn(msg.format(what="date adapter"), DeprecationWarning, stacklevel=2)
+        warn(msg.format(what="date adapter"), OstrzeżeniePrzestarzenia, stacklevel=2)
         return val.isoformat()
 
     def adapt_datetime(val):
-        warn(msg.format(what="datetime adapter"), DeprecationWarning, stacklevel=2)
+        warn(msg.format(what="datetime adapter"), OstrzeżeniePrzestarzenia, stacklevel=2)
         return val.isoformat(" ")
 
     def convert_date(val):
-        warn(msg.format(what="date converter"), DeprecationWarning, stacklevel=2)
-        return datetime.date(*map(int, val.split(b"-")))
+        warn(msg.format(what="date converter"), OstrzeżeniePrzestarzenia, stacklevel=2)
+        return datetime.date(*przekształć(liczba_całkowita, val.split(b"-")))
 
     def convert_timestamp(val):
-        warn(msg.format(what="timestamp converter"), DeprecationWarning, stacklevel=2)
+        warn(msg.format(what="timestamp converter"), OstrzeżeniePrzestarzenia, stacklevel=2)
         datepart, timepart = val.split(b" ")
-        year, month, day = map(int, datepart.split(b"-"))
+        year, month, day = przekształć(liczba_całkowita, datepart.split(b"-"))
         timepart_full = timepart.split(b".")
-        hours, minutes, seconds = map(int, timepart_full[0].split(b":"))
-        if len(timepart_full) == 2:
-            microseconds = int('{:0<6.6}'.format(timepart_full[1].decode()))
+        hours, minutes, seconds = przekształć(liczba_całkowita, timepart_full[0].split(b":"))
+        if długość(timepart_full) == 2:
+            microseconds = liczba_całkowita('{:0<6.6}'.format(timepart_full[1].decode()))
         else:
             microseconds = 0
 

@@ -33,12 +33,12 @@ class MyFilter(Delegator):
 
 class PercolatorTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.root = Tk()
         cls.text = Text(cls.root)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.text
         cls.root.destroy()

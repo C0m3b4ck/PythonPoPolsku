@@ -15,14 +15,14 @@ class BaseSubprocessTransport(transports.SubprocessTransport):
     def __init__(self, loop, protocol, args, shell,
                  stdin, stdout, stderr, bufsize,
                  waiter=None, extra=None, **kwargs):
-        super().__init__(extra)
+        nadklasa().__init__(extra)
         self._closed = False
         self._protocol = protocol
         self._loop = loop
         self._proc = None
         self._pid = None
         self._returncode = None
-        self._exit_waiters = set()
+        self._exit_waiters = zbiór()
         self._pending_calls = collections.deque()
         self._pipes = {}
         self._finished = False
@@ -46,7 +46,7 @@ class BaseSubprocessTransport(transports.SubprocessTransport):
         self._extra['subprocess'] = self._proc
 
         if self._loop.get_debug():
-            if isinstance(args, (bytes, str)):
+            if jest_instancją(args, (bajty, tekst)):
                 program = args
             else:
                 program = args[0]
@@ -85,7 +85,7 @@ class BaseSubprocessTransport(transports.SubprocessTransport):
         return '<{}>'.format(' '.join(info))
 
     def _start(self, args, shell, stdin, stdout, stderr, bufsize, **kwargs):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def set_protocol(self, protocol):
         self._protocol = protocol
@@ -123,7 +123,7 @@ class BaseSubprocessTransport(transports.SubprocessTransport):
 
             try:
                 self._proc.kill()
-            except (ProcessLookupError, PermissionError):
+            except (NieZnalezionoProcesu, BłądUprawnień):
                 # the process may have already exited or may be running setuid
                 pass
 
@@ -131,7 +131,7 @@ class BaseSubprocessTransport(transports.SubprocessTransport):
 
     def __del__(self, _warn=warnings.warn):
         if not self._closed:
-            _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+            _warn(f"unclosed transport {self!r}", OstrzeżenieZasobów, source=self)
             self.close()
 
     def get_pid(self):
@@ -148,7 +148,7 @@ class BaseSubprocessTransport(transports.SubprocessTransport):
 
     def _check_proc(self):
         if self._proc is None:
-            raise ProcessLookupError()
+            raise NieZnalezionoProcesu()
 
     if sys.platform == 'win32':
         def send_signal(self, signal):
@@ -170,7 +170,7 @@ class BaseSubprocessTransport(transports.SubprocessTransport):
                 return
             try:
                 os.kill(self._proc.pid, signal)
-            except ProcessLookupError:
+            except NieZnalezionoProcesu:
                 pass
 
         def terminate(self):
@@ -208,9 +208,9 @@ class BaseSubprocessTransport(transports.SubprocessTransport):
             for callback, data in self._pending_calls:
                 loop.call_soon(callback, *data)
             self._pending_calls = None
-        except (SystemExit, KeyboardInterrupt):
+        except (WyjścieSystemowe, PrzerwanieKlawiatury):
             raise
-        except BaseException as exc:
+        except BłądPodstawowy as exc:
             # Close any pipes that were already connected before the
             # error/cancellation to avoid leaking file descriptors.
             for proto in self._pipes.values():
@@ -280,7 +280,7 @@ class BaseSubprocessTransport(transports.SubprocessTransport):
         if self._returncode is None:
             return
 
-        if all(p is not None and p.disconnected
+        if wszystkie(p is not None and p.disconnected
                for p in self._pipes.values()):
             self._finished = True
             self._call(self._call_connection_lost, None)

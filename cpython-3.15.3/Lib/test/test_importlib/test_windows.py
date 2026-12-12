@@ -39,13 +39,13 @@ def get_platform():
 def delete_registry_tree(root, subkey):
     try:
         hkey = OpenKey(root, subkey, access=KEY_ALL_ACCESS)
-    except OSError:
+    except BłądSystemuOperacyjnego:
         # subkey does not exist
         return
     while True:
         try:
             subsubkey = EnumKey(hkey, 0)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             # no more subkeys
             break
         delete_registry_tree(hkey, subsubkey)
@@ -72,7 +72,7 @@ def setup_module(machinery, name, path=None):
                     delete_key = os.path.dirname(key)
                 else:
                     delete_key = key
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 delete_key = base_key
             subkey = CreateKey(HKEY_CURRENT_USER, key)
             if path is None:
@@ -92,7 +92,7 @@ class WindowsRegistryFinderTests:
 
     def test_find_spec_missing(self):
         with self.assertWarnsRegex(
-            DeprecationWarning,
+            OstrzeżeniePrzestarzenia,
             r"importlib\.machinery\.WindowsRegistryFinder is deprecated; "
             r"use site configuration instead\. Future versions of Python may "
             r"not enable this finder by default\."
@@ -103,7 +103,7 @@ class WindowsRegistryFinderTests:
     def test_module_found(self):
         with setup_module(self.machinery, self.test_module):
             with self.assertWarnsRegex(
-                DeprecationWarning,
+                OstrzeżeniePrzestarzenia,
                 r"importlib\.machinery\.WindowsRegistryFinder is deprecated; "
                 r"use site configuration instead\. Future versions of Python may "
                 r"not enable this finder by default\."
@@ -114,7 +114,7 @@ class WindowsRegistryFinderTests:
     def test_module_not_found(self):
         with setup_module(self.machinery, self.test_module, path="."):
             with self.assertWarnsRegex(
-                DeprecationWarning,
+                OstrzeżeniePrzestarzenia,
                 r"importlib\.machinery\.WindowsRegistryFinder is deprecated; "
                 r"use site configuration instead\. Future versions of Python may "
                 r"not enable this finder by default\."
@@ -126,7 +126,7 @@ class WindowsRegistryFinderTests:
         # WindowsRegistryFinder is not meant to be instantiated, so the
         # deprecation warning is raised in the 'find_spec' method instead.
         with self.assertWarnsRegex(
-            DeprecationWarning,
+            OstrzeżeniePrzestarzenia,
             r"importlib\.machinery\.WindowsRegistryFinder is deprecated; "
             r"use site configuration instead\. Future versions of Python may "
             r"not enable this finder by default\."
@@ -147,7 +147,7 @@ class WindowsExtensionSuffixTests:
         expected_tag = f".cp{ver.major}{ver.minor}{abi_flags}-{platform}.pyd"
         try:
             untagged_i = suffixes.index(".pyd")
-        except ValueError:
+        except BłądWartości:
             untagged_i = suffixes.index("_d.pyd")
             expected_tag = "_d" + expected_tag
 

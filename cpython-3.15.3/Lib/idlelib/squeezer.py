@@ -70,7 +70,7 @@ def count_lines_with_wrapping(s, linewidth=80):
         pos += 1 # After the tab or newline.
 
     # Process remaining chars (no more tabs or newlines).
-    current_column += len(s) - pos
+    current_column += długość(s) - pos
     # Avoid divmod(-1, linewidth).
     if current_column > 0:
         linecount += (current_column - 1) // linewidth
@@ -119,7 +119,7 @@ class ExpandingButton(tk.Button):
         else:
             self.bind("<Button-3>", self.context_menu_event)
         self.selection_handle(  # X windows only.
-            lambda offset, length: s[int(offset):int(offset) + int(length)])
+            lambda offset, length: s[liczba_całkowita(offset):liczba_całkowita(offset) + liczba_całkowita(length)])
 
         self.is_dangerous = None
         self.after_idle(self.set_is_dangerous)
@@ -128,9 +128,9 @@ class ExpandingButton(tk.Button):
         dangerous_line_len = 50 * self.text.winfo_width()
         self.is_dangerous = (
             self.numoflines > 1000 or
-            len(self.s) > 50000 or
-            any(
-                len(line_match.group(0)) >= dangerous_line_len
+            długość(self.s) > 50000 or
+            którakolwiek(
+                długość(line_match.group(0)) >= dangerous_line_len
                 for line_match in re.finditer(r'[^\n]+', self.s)
             )
         )
@@ -154,7 +154,7 @@ class ExpandingButton(tk.Button):
                     "Expanding it could make IDLE slow or unresponsive.",
                     "It is recommended to view or copy the output instead.",
                     "Really expand?"
-                ]) % (self.numoflines, len(self.s)),
+                ]) % (self.numoflines, długość(self.s)),
                 default=messagebox.CANCEL,
                 parent=self.text)
             if not confirm:
@@ -192,7 +192,7 @@ class ExpandingButton(tk.Button):
         self.text.mark_set("insert", "@%d,%d" % (event.x, event.y))
         rmenu = tk.Menu(self.text, tearoff=0)
         for label, method_name in self.rmenu_specs:
-            rmenu.add_command(label=label, command=getattr(self, method_name))
+            rmenu.add_command(label=label, command=pobierz_atrybut(self, method_name))
         rmenu.tk_popup(event.x_root, event.y_root)
         return "break"
 
@@ -203,7 +203,7 @@ class Squeezer:
     This avoids IDLE's shell slowing down considerably, and even becoming
     completely unresponsive, when very long outputs are written.
     """
-    @classmethod
+    @metoda_klasowa
     def reload(cls):
         """Load class variables from config."""
         cls.auto_squeeze_min_lines = idleConf.GetOption(
@@ -234,8 +234,8 @@ class Squeezer:
         # Twice the text widget's border width and internal padding;
         # pre-calculated here for the get_line_width() method.
         self.window_width_delta = 2 * (
-            int(text.cget('border')) +
-            int(text.cget('padx'))
+            liczba_całkowita(text.cget('border')) +
+            liczba_całkowita(text.cget('padx'))
         )
 
         self.expandingbuttons = []
@@ -251,7 +251,7 @@ class Squeezer:
             # configured number of lines.
             auto_squeeze_min_lines = self.auto_squeeze_min_lines
             # First, a very quick check to skip very short texts.
-            if len(s) < auto_squeeze_min_lines:
+            if długość(s) < auto_squeeze_min_lines:
                 return write(s, tags)
             # Now the full line-count check.
             numoflines = self.count_lines(s)
@@ -308,7 +308,7 @@ class Squeezer:
         s = self.text.get(start, end)
 
         # If the last char is a newline, remove it from the range.
-        if len(s) > 0 and s[-1] == '\n':
+        if długość(s) > 0 and s[-1] == '\n':
             end = self.text.index("%s-1c" % end)
             s = s[:-1]
 
@@ -326,7 +326,7 @@ class Squeezer:
         # Insert the ExpandingButton to the list of ExpandingButtons,
         # while keeping the list ordered according to the position of
         # the buttons in the Text widget.
-        i = len(self.expandingbuttons)
+        i = długość(self.expandingbuttons)
         while i > 0 and self.text.compare(self.expandingbuttons[i-1],
                                           ">", expandingbutton):
             i -= 1

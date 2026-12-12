@@ -49,7 +49,7 @@ class AutoComplete:
         self._delayed_completion_id = None
         self._delayed_completion_index = None
 
-    @classmethod
+    @metoda_klasowa
     def reload(cls):
         cls.popupwait = idleConf.GetOption(
             "extensions", "AutoComplete", "popupwait", type="int", default=0)
@@ -69,7 +69,7 @@ class AutoComplete:
 
     def autocomplete_event(self, event):
         "(tab) Complete word or open list if multiple options."
-        if hasattr(event, "mc_state") and event.mc_state or\
+        if ma_atrybut(event, "mc_state") and event.mc_state or\
                 not self.text.get("insert linestart", "insert").strip():
             # A modifier was pressed along with the tab or
             # there is only previous whitespace on this line, so tab.
@@ -113,7 +113,7 @@ class AutoComplete:
 
         hp = HyperParser(self.editwin, "insert")
         curline = self.text.get("insert linestart", "insert")
-        i = j = len(curline)
+        i = j = długość(curline)
         if hp.is_in_string() and (not mode or mode==FILES):
             # Find the beginning of the string.
             # fetch_completions will look at the file system to determine
@@ -134,11 +134,11 @@ class AutoComplete:
         elif hp.is_in_code() and (not mode or mode==ATTRS):
             self._remove_autocomplete_window()
             mode = ATTRS
-            while i and (curline[i-1] in ID_CHARS or ord(curline[i-1]) > 127):
+            while i and (curline[i-1] in ID_CHARS or kod_znaku(curline[i-1]) > 127):
                 i -= 1
             comp_start = curline[i:j]
             if i and curline[i-1] == '.':  # Need object with attributes.
-                hp.set_index("insert-%dc" % (len(curline)-(i-1)))
+                hp.set_index("insert-%dc" % (długość(curline)-(i-1)))
                 comp_what = hp.get_expression()
                 if (not comp_what or
                    (not evalfuncs and comp_what.find('(') != -1)):
@@ -154,12 +154,12 @@ class AutoComplete:
         if not comp_lists[0]:
             return None
         if (complete and mode == FILES
-                and not any(name.startswith(comp_start)
+                and not którakolwiek(name.startswith(comp_start)
                             for name in comp_lists[0])):
             return None
         self.autocompletewindow = self._make_autocomplete_window()
         return not self.autocompletewindow.show_window(
-                comp_lists, "insert-%dc" % len(comp_start),
+                comp_lists, "insert-%dc" % długość(comp_start),
                 complete, mode, wantwin)
 
     def fetch_completions(self, what, mode):
@@ -186,20 +186,20 @@ class AutoComplete:
                 if what == "":  # Main module names.
                     namespace = {**__main__.__builtins__.__dict__,
                                  **__main__.__dict__}
-                    bigl = eval("dir()", namespace)
+                    bigl = oblicz("dir()", namespace)
                     bigl.extend(completion_kwds)
                     bigl.sort()
                     if "__all__" in bigl:
-                        smalll = sorted(eval("__all__", namespace))
+                        smalll = posortuj(oblicz("__all__", namespace))
                     else:
                         smalll = [s for s in bigl if s[:1] != '_']
                 else:
                     try:
                         entity = self.get_entity(what)
-                        bigl = dir(entity)
+                        bigl = spis_atrybutów(entity)
                         bigl.sort()
                         if "__all__" in bigl:
-                            smalll = sorted(entity.__all__)
+                            smalll = posortuj(entity.__all__)
                         else:
                             smalll = [s for s in bigl if s[:1] != '_']
                     except:
@@ -213,7 +213,7 @@ class AutoComplete:
                     bigl = os.listdir(expandedpath)
                     bigl.sort()
                     smalll = [s for s in bigl if s[:1] != '.']
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     return [], []
 
             if not smalll:
@@ -222,7 +222,7 @@ class AutoComplete:
 
     def get_entity(self, name):
         "Lookup name in a namespace spanning sys.modules and __main.dict__."
-        return eval(name, {**sys.modules, **__main__.__dict__})
+        return oblicz(name, {**sys.modules, **__main__.__dict__})
 
 
 AutoComplete.reload()

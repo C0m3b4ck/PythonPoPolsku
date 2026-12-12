@@ -9,21 +9,21 @@ from test.test_string._support import TStringBaseCase, fstring
 class TestTemplate(unittest.TestCase, TStringBaseCase):
 
     def test_common(self):
-        self.assertEqual(type(t'').__name__, 'Template')
-        self.assertEqual(type(t'').__qualname__, 'Template')
-        self.assertEqual(type(t'').__module__, 'string.templatelib')
+        self.assertEqual(rodzaj(t'').__name__, 'Template')
+        self.assertEqual(rodzaj(t'').__qualname__, 'Template')
+        self.assertEqual(rodzaj(t'').__module__, 'string.templatelib')
 
         a = 'a'
         i = t'{a}'.interpolations[0]
-        self.assertEqual(type(i).__name__, 'Interpolation')
-        self.assertEqual(type(i).__qualname__, 'Interpolation')
-        self.assertEqual(type(i).__module__, 'string.templatelib')
+        self.assertEqual(rodzaj(i).__name__, 'Interpolation')
+        self.assertEqual(rodzaj(i).__qualname__, 'Interpolation')
+        self.assertEqual(rodzaj(i).__module__, 'string.templatelib')
 
     def test_final_types(self):
-        with self.assertRaisesRegex(TypeError, 'is not an acceptable base type'):
+        with self.assertRaisesRegex(BłądTypu, 'is not an acceptable base type'):
             class Sub(Template): ...
 
-        with self.assertRaisesRegex(TypeError, 'is not an acceptable base type'):
+        with self.assertRaisesRegex(BłądTypu, 'is not an acceptable base type'):
             class Sub(Interpolation): ...
 
     def test_basic_creation(self):
@@ -42,7 +42,7 @@ class TestTemplate(unittest.TestCase, TStringBaseCase):
         t = t"""Hello,
 world"""
         self.assertEqual(t.strings, ('Hello,\nworld',))
-        self.assertEqual(len(t.interpolations), 0)
+        self.assertEqual(długość(t.interpolations), 0)
         self.assertEqual(fstring(t), 'Hello,\nworld')
 
     def test_interpolation_creation(self):
@@ -114,7 +114,7 @@ world"""
             Template(Interpolation('Nikita', 'name', None, '')),
             Template('a', Interpolation('Nikita', 'name', 'r', '')),
         ):
-            for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+            for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
                 with self.subTest(proto=proto, template=template):
                     pickled = pickle.dumps(template, protocol=proto)
                     unpickled = pickle.loads(pickled)
@@ -128,7 +128,7 @@ world"""
             Interpolation('Nikita', 'name', 'r', ''),
             Interpolation(1/3, 'x', None, '.2f'),
         ):
-            for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+            for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
                 with self.subTest(proto=proto, interpolation=interpolation):
                     pickled = pickle.dumps(interpolation, protocol=proto)
                     unpickled = pickle.loads(pickled)
@@ -141,17 +141,17 @@ world"""
 
 class TemplateIterTests(unittest.TestCase):
     def test_abc(self):
-        self.assertIsInstance(iter(t''), Iterable)
-        self.assertIsInstance(iter(t''), Iterator)
+        self.assertIsInstance(iterator(t''), Iterable)
+        self.assertIsInstance(iterator(t''), Iterator)
 
     def test_final(self):
-        TemplateIter = type(iter(t''))
-        with self.assertRaisesRegex(TypeError, 'is not an acceptable base type'):
+        TemplateIter = rodzaj(iterator(t''))
+        with self.assertRaisesRegex(BłądTypu, 'is not an acceptable base type'):
             class Sub(TemplateIter): ...
 
     def test_iter(self):
         x = 1
-        res = list(iter(t'abc {x} yz'))
+        res = lista(iterator(t'abc {x} yz'))
 
         self.assertEqual(res[0], 'abc ')
         self.assertIsInstance(res[1], Interpolation)
@@ -163,10 +163,10 @@ class TemplateIterTests(unittest.TestCase):
 
     def test_exhausted(self):
         # See https://github.com/python/cpython/issues/134119.
-        template_iter = iter(t"{1}")
-        self.assertIsInstance(next(template_iter), Interpolation)
-        self.assertRaises(StopIteration, next, template_iter)
-        self.assertRaises(StopIteration, next, template_iter)
+        template_iter = iterator(t"{1}")
+        self.assertIsInstance(następny(template_iter), Interpolation)
+        self.assertRaises(ZatrzymanieIteracji, następny, template_iter)
+        self.assertRaises(ZatrzymanieIteracji, następny, template_iter)
 
 
 class TestFunctions(unittest.TestCase):
@@ -176,17 +176,17 @@ class TestFunctions(unittest.TestCase):
         for obj in ('Café', None, 3.14, Fraction(1, 2)):
             with self.subTest(f'{obj=}'):
                 self.assertEqual(convert(obj, None), obj)
-                self.assertEqual(convert(obj, 's'), str(obj))
-                self.assertEqual(convert(obj, 'r'), repr(obj))
+                self.assertEqual(convert(obj, 's'), tekst(obj))
+                self.assertEqual(convert(obj, 'r'), reprezentacja(obj))
                 self.assertEqual(convert(obj, 'a'), ascii(obj))
 
                 # Invalid conversion specifier
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     convert(obj, 'z')
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     convert(obj, 1)
-                with self.assertRaises(ValueError):
-                    convert(obj, object())
+                with self.assertRaises(BłądWartości):
+                    convert(obj, obiekt())
 
 
 if __name__ == '__main__':

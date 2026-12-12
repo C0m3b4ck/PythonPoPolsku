@@ -23,10 +23,10 @@ class AsyncClass:
     async def async_method(self): pass
     def normal_method(self): pass
 
-    @classmethod
+    @metoda_klasowa
     async def async_class_method(cls): pass
 
-    @staticmethod
+    @metoda_statyczna
     async def async_static_method(): pass
 
 
@@ -39,7 +39,7 @@ async def async_func_args(a, b, *, c): pass
 
 def normal_func(): pass
 
-class NormalClass(object):
+class NormalClass(obiekt):
     def a(self): pass
 
 
@@ -49,7 +49,7 @@ normal_foo_name = f'{__name__}.NormalClass'
 
 @contextmanager
 def assertNeverAwaited(test):
-    with test.assertWarnsRegex(RuntimeWarning, "was never awaited$"):
+    with test.assertWarnsRegex(OstrzeżenieWykonania, "was never awaited$"):
         yield
         # In non-CPython implementations of Python, this is needed because timely
         # deallocation is not guaranteed by the garbage collector.
@@ -182,7 +182,7 @@ class AsyncMockTest(unittest.TestCase):
         m = mock()
         self.assertTrue(inspect.isawaitable(m))
         run(m)
-        self.assertIn('assert_awaited', dir(mock))
+        self.assertIn('assert_awaited', spis_atrybutów(mock))
 
     def test_iscoroutinefunction_normal_function(self):
         def foo(): pass
@@ -213,7 +213,7 @@ class AsyncAutospecTest(unittest.TestCase):
         test_normal_method()
 
     def test_create_autospec_instance(self):
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             create_autospec(async_func, instance=True)
 
     def test_create_autospec(self):
@@ -240,7 +240,7 @@ class AsyncAutospecTest(unittest.TestCase):
         spec.assert_awaited_with(1, 2, c=3)
         spec.assert_awaited()
 
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             spec.assert_any_await(e=1)
 
     def test_autospec_checks_signature(self):
@@ -253,7 +253,7 @@ class AsyncAutospecTest(unittest.TestCase):
             await awaitable
 
         # but it is checked when awaited
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             run(main())
 
         # _checksig_ raises before running or awaiting the mock
@@ -318,9 +318,9 @@ class AsyncSpecTest(unittest.TestCase):
     def test_spec_normal_methods_on_class_with_mock_seal(self):
         mock = Mock(AsyncClass)
         seal(mock)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             mock.normal_method
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             mock.async_method
 
     def test_spec_async_attributes_instance(self):
@@ -455,7 +455,7 @@ class AsyncArguments(IsolatedAsyncioTestCase):
         self.assertEqual(output, 10)
 
     async def test_add_side_effect_exception(self):
-        class CustomError(Exception): pass
+        class CustomError(Wyjątek): pass
         async def addition(var): pass
         mock = AsyncMock(addition, side_effect=CustomError('side-effect'))
         with self.assertRaisesRegex(CustomError, 'side-effect'):
@@ -481,11 +481,11 @@ class AsyncArguments(IsolatedAsyncioTestCase):
         for item in vals:
             self.assertEqual(await mock(), item)
 
-        with self.assertRaises(StopAsyncIteration) as e:
+        with self.assertRaises(ZatrzymanieAsynchronicznejIteracji) as e:
             await mock()
 
     async def test_add_side_effect_exception_iterable(self):
-        class SampleException(Exception):
+        class SampleException(Wyjątek):
             pass
 
         vals = [1, SampleException("foo")]
@@ -516,7 +516,7 @@ class AsyncArguments(IsolatedAsyncioTestCase):
         result = await mock()
         self.assertIsInstance(result, asyncio.Future)
 
-        with self.assertRaises(StopAsyncIteration):
+        with self.assertRaises(ZatrzymanieAsynchronicznejIteracji):
             await mock()
 
     async def test_side_effect_is_AsyncMock(self):
@@ -673,7 +673,7 @@ class AsyncContextManagerTest(unittest.TestCase):
         instance = self.WithAsyncContextManager()
         mock_instance = MagicMock(instance)
 
-        expected_result = object()
+        expected_result = obiekt()
         mock_instance.__aenter__.return_value = expected_result
 
         async def use_context_manager():
@@ -711,16 +711,16 @@ class AsyncContextManagerTest(unittest.TestCase):
     def test_context_manager_raise_exception_by_default(self):
         async def raise_in(context_manager):
             async with context_manager:
-                raise TypeError()
+                raise BłądTypu()
 
         instance = self.WithAsyncContextManager()
         mock_instance = MagicMock(instance)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             run(raise_in(mock_instance))
 
 
 class AsyncIteratorTest(unittest.TestCase):
-    class WithAsyncIterator(object):
+    class WithAsyncIterator(obiekt):
         def __init__(self):
             self.items = ["foo", "NormalFoo", "baz"]
 
@@ -774,7 +774,7 @@ class AsyncIteratorTest(unittest.TestCase):
 
         def test_set_return_value_iter(mock_type):
             mock_instance = mock_type(self.WithAsyncIterator())
-            mock_instance.__aiter__.return_value = iter(expected[:])
+            mock_instance.__aiter__.return_value = iterator(expected[:])
             self.assertEqual(run(iterate(mock_instance)), expected)
 
         for mock_type in [AsyncMock, MagicMock]:
@@ -806,9 +806,9 @@ class AsyncMockAssert(unittest.TestCase):
         mock.async_method.assert_called()
         mock.async_method.assert_called_once()
         mock.async_method.assert_called_once_with()
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             mock.assert_awaited()
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             mock.async_method.assert_awaited()
 
     def test_assert_called_then_awaited(self):
@@ -817,7 +817,7 @@ class AsyncMockAssert(unittest.TestCase):
         mock.async_method.assert_called()
         mock.async_method.assert_called_once()
         mock.async_method.assert_called_once_with()
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             mock.async_method.assert_awaited()
 
         run(self._await_coroutine(mock_coroutine))
@@ -828,10 +828,10 @@ class AsyncMockAssert(unittest.TestCase):
         mock.async_method.assert_awaited_once_with()
 
     def test_assert_called_and_awaited_at_same_time(self):
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.mock.assert_awaited()
 
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.mock.assert_called()
 
         run(self._runnable_test())
@@ -845,7 +845,7 @@ class AsyncMockAssert(unittest.TestCase):
         # But this call will never get awaited, so it will warn here
         with assertNeverAwaited(self):
             mock.async_method()
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             mock.async_method.assert_awaited()
         mock.async_method.assert_called()
         run(self._await_coroutine(coroutine))
@@ -857,23 +857,23 @@ class AsyncMockAssert(unittest.TestCase):
         coroutine = mock.async_method()
         mock.async_method.assert_called_once()
         run(self._await_coroutine(coroutine))
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             # Cannot reuse already awaited coroutine
             run(self._await_coroutine(coroutine))
         mock.async_method.assert_awaited()
 
     def test_assert_awaited_but_not_called(self):
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.mock.assert_awaited()
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.mock.assert_called()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             # You cannot await an AsyncMock, it must be a coroutine
             run(self._await_coroutine(self.mock))
 
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.mock.assert_awaited()
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.mock.assert_called()
 
     def test_assert_has_calls_not_awaits(self):
@@ -881,7 +881,7 @@ class AsyncMockAssert(unittest.TestCase):
         with assertNeverAwaited(self):
             self.mock('foo')
         self.mock.assert_has_calls(kalls)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.mock.assert_has_awaits(kalls)
 
     def test_assert_has_mock_calls_on_async_mock_no_spec(self):
@@ -931,9 +931,9 @@ class AsyncMockAssert(unittest.TestCase):
         def assert_attrs(mock):
             names = ('call_args_list', 'method_calls', 'mock_calls')
             for name in names:
-                attr = getattr(mock, name)
+                attr = pobierz_atrybut(mock, name)
                 self.assertIsInstance(attr, _CallList)
-                self.assertIsInstance(attr, list)
+                self.assertIsInstance(attr, lista)
                 self.assertEqual(attr, [])
 
         assert_attrs(self.mock)
@@ -957,57 +957,57 @@ class AsyncMockAssert(unittest.TestCase):
         assert_attrs(a_mock)
 
     def test_assert_awaited(self):
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.mock.assert_awaited()
 
         run(self._runnable_test())
         self.mock.assert_awaited()
 
     def test_assert_awaited_once(self):
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.mock.assert_awaited_once()
 
         run(self._runnable_test())
         self.mock.assert_awaited_once()
 
         run(self._runnable_test())
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.mock.assert_awaited_once()
 
     def test_assert_awaited_with(self):
         msg = 'Not awaited'
-        with self.assertRaisesRegex(AssertionError, msg):
+        with self.assertRaisesRegex(BłądWarunku, msg):
             self.mock.assert_awaited_with('foo')
 
         run(self._runnable_test())
         msg = 'expected await not found'
-        with self.assertRaisesRegex(AssertionError, msg):
+        with self.assertRaisesRegex(BłądWarunku, msg):
             self.mock.assert_awaited_with('foo')
 
         run(self._runnable_test('foo'))
         self.mock.assert_awaited_with('foo')
 
         run(self._runnable_test('SomethingElse'))
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.mock.assert_awaited_with('foo')
 
     def test_assert_awaited_once_with(self):
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.mock.assert_awaited_once_with('foo')
 
         run(self._runnable_test('foo'))
         self.mock.assert_awaited_once_with('foo')
 
         run(self._runnable_test('foo'))
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.mock.assert_awaited_once_with('foo')
 
     def test_assert_any_wait(self):
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.mock.assert_any_await('foo')
 
         run(self._runnable_test('baz'))
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.mock.assert_any_await('foo')
 
         run(self._runnable_test('foo'))
@@ -1019,16 +1019,16 @@ class AsyncMockAssert(unittest.TestCase):
     def test_assert_has_awaits_no_order(self):
         calls = [call('foo'), call('baz')]
 
-        with self.assertRaises(AssertionError) as cm:
+        with self.assertRaises(BłądWarunku) as cm:
             self.mock.assert_has_awaits(calls)
-        self.assertEqual(len(cm.exception.args), 1)
+        self.assertEqual(długość(cm.exception.args), 1)
 
         run(self._runnable_test('foo'))
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.mock.assert_has_awaits(calls)
 
         run(self._runnable_test('foo'))
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.mock.assert_has_awaits(calls)
 
         run(self._runnable_test('baz'))
@@ -1063,15 +1063,15 @@ class AsyncMockAssert(unittest.TestCase):
 
     def test_assert_has_awaits_ordered(self):
         calls = [call('foo'), call('baz')]
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.mock.assert_has_awaits(calls, any_order=True)
 
         run(self._runnable_test('baz'))
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.mock.assert_has_awaits(calls, any_order=True)
 
         run(self._runnable_test('bamf'))
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.mock.assert_has_awaits(calls, any_order=True)
 
         run(self._runnable_test('foo'))
@@ -1084,7 +1084,7 @@ class AsyncMockAssert(unittest.TestCase):
         self.mock.assert_not_awaited()
 
         run(self._runnable_test())
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.mock.assert_not_awaited()
 
     def test_assert_has_awaits_not_matching_spec_error(self):
@@ -1094,7 +1094,7 @@ class AsyncMockAssert(unittest.TestCase):
         run(self._runnable_test(1))
 
         with self.assertRaisesRegex(
-                AssertionError,
+                BłądWarunku,
                 '^{}$'.format(
                     re.escape('Awaits not found.\n'
                               'Expected: [call()]\n'
@@ -1103,7 +1103,7 @@ class AsyncMockAssert(unittest.TestCase):
         self.assertIsNone(cm.exception.__cause__)
 
         with self.assertRaisesRegex(
-                AssertionError,
+                BłądWarunku,
                 '^{}$'.format(
                     re.escape(
                         'Error processing expected awaits.\n'
@@ -1112,7 +1112,7 @@ class AsyncMockAssert(unittest.TestCase):
                         'Expected: [call(), call(1, 2)]\n'
                         'Actual: [call(1)]'))) as cm:
             self.mock.assert_has_awaits([call(), call(1, 2)])
-        self.assertIsInstance(cm.exception.__cause__, TypeError)
+        self.assertIsInstance(cm.exception.__cause__, BłądTypu)
 
 
 if __name__ == '__main__':

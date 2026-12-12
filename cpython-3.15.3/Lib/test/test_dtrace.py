@@ -68,7 +68,7 @@ def normalize_trace_output(output):
             for row in output.splitlines()
             if row and not row.startswith('#') and not row.startswith('@')
         ]
-        result.sort(key=lambda row: int(row[0]))
+        result.sort(key=lambda row: liczba_całkowita(row[0]))
         result = [row[1] for row in result]
         # Normalize paths to basenames (bpftrace outputs full paths)
         normalized = []
@@ -77,13 +77,13 @@ def normalize_trace_output(output):
             line = re.sub(r'/[^:]+/([^/:]+\.py)', r'\1', line)
             normalized.append(line)
         return "\n".join(normalized)
-    except (IndexError, ValueError):
-        raise AssertionError(
+    except (BłądIndeksu, BłądWartości):
+        raise BłądWarunku(
             "tracer produced unparsable output:\n{}".format(output)
         )
 
 
-USE_PROCESS_GROUP = (hasattr(os, "setsid") and hasattr(os, "killpg"))
+USE_PROCESS_GROUP = (ma_atrybut(os, "setsid") and ma_atrybut(os, "killpg"))
 TERMINATE_TIMEOUT = 10
 
 def create_process_group(*args, **kwargs):
@@ -95,7 +95,7 @@ def terminate_process_group(proc):
     if USE_PROCESS_GROUP:
         try:
             os.killpg(proc.pid, signal.SIGTERM)
-        except ProcessLookupError:
+        except NieZnalezionoProcesu:
             pass
     else:
         proc.terminate()
@@ -106,7 +106,7 @@ def terminate_process_group(proc):
         if USE_PROCESS_GROUP:
             try:
                 os.killpg(proc.pid, signal.SIGKILL)
-            except ProcessLookupError:
+            except NieZnalezionoProcesu:
                 pass
         else:
             proc.kill()
@@ -115,7 +115,7 @@ def terminate_process_group(proc):
 
 def run_command(cmd):
     # Force the C locale to disable localization.
-    env = dict(os.environ, LC_ALL="C")
+    env = słownik(os.environ, LC_ALL="C")
     try:
         proc = subprocess.Popen(
             cmd,
@@ -124,14 +124,14 @@ def run_command(cmd):
             text=True,
             env=env,
         )
-    except OSError:
+    except BłądSystemuOperacyjnego:
         raise unittest.SkipTest(f"Couldn't find {cmd[0]!r} on the path")
 
     with proc:
         stdout, stderr = proc.communicate()
 
     if proc.returncode:
-        raise AssertionError(
+        raise BłądWarunku(
             f"Command {shlex.join(cmd)!r} failed "
             f"with exit code {proc.returncode}: "
             f"stdout={stdout!r} stderr={stderr!r}"
@@ -153,9 +153,9 @@ class TraceBackend:
                 python_file=abspath(name + ".py"),
                 optimize_python=optimize_python))
         except subprocess.TimeoutExpired:
-            raise AssertionError(f"{self.COMMAND[0]} timed out")
+            raise BłądWarunku(f"{self.COMMAND[0]} timed out")
 
-        with open(abspath(name + self.EXTENSION + ".expected")) as f:
+        with otwórz(abspath(name + self.EXTENSION + ".expected")) as f:
             expected_output = f.read().rstrip()
 
         return (expected_output, actual_output)
@@ -179,7 +179,7 @@ class TraceBackend:
             terminate_process_group(proc)
             raise
         if check_returncode and proc.returncode:
-            raise AssertionError(
+            raise BłądWarunku(
                 f"Command {shlex.join(command)!r} failed "
                 f"with exit code {proc.returncode}: output={stdout!r}"
             )
@@ -202,8 +202,8 @@ class TraceBackend:
             raise unittest.SkipTest(
                 f"{self.COMMAND[0]} timed out during usability check"
             )
-        except (FileNotFoundError, NotADirectoryError, PermissionError) as fnfe:
-            output = str(fnfe)
+        except (NieZnalezionoPliku, ToNieJestKatalog, BłądUprawnień) as fnfe:
+            output = tekst(fnfe)
         if output != "probe: success":
             raise unittest.SkipTest(
                 "{}(1) failed: {}".format(self.COMMAND[0], output)
@@ -223,7 +223,7 @@ class SystemTapBackend(TraceBackend):
     PROBE_PLACEHOLDER = "@PYTHON_SYSTEMTAP_PROBE@"
     USABILITY_TIMEOUT = 60
 
-    @staticmethod
+    @metoda_statyczna
     def quote_systemtap_string(value):
         return value.replace("\\", "\\\\").replace('"', '\\"')
 
@@ -238,7 +238,7 @@ class SystemTapBackend(TraceBackend):
         return f'process("{executable}").library("{probe_binary}").mark'
 
     def render_script(self, filename):
-        with open(filename) as fp:
+        with otwórz(filename) as fp:
             script = fp.read()
 
         return script.replace(self.PROBE_PLACEHOLDER, self.python_probe())
@@ -252,7 +252,7 @@ class SystemTapBackend(TraceBackend):
             env = shlex.join(["env", f"LD_LIBRARY_PATH={library_path}"])
             subcommand = f"{env} {subcommand}"
 
-        return super().generate_trace_command(script_file, subcommand)
+        return nadklasa().generate_trace_command(script_file, subcommand)
 
     def trace(self, script_file, subcommand=None, *, timeout=None,
               check_returncode=False):
@@ -263,7 +263,7 @@ class SystemTapBackend(TraceBackend):
             generated_script_file = script.name
 
         try:
-            return super().trace(
+            return nadklasa().trace(
                 generated_script_file,
                 subcommand,
                 timeout=timeout,
@@ -313,7 +313,7 @@ class BPFTraceBackend(TraceBackend):
     # Which test scripts to filter by filename (None = use @tracing flag)
     FILTER_BY_FILENAME = {"call_stack": "call_stack.py"}
 
-    @staticmethod
+    @metoda_statyczna
     def _filter_probe_rows(output):
         return "\n".join(
             line for line in output.splitlines()
@@ -376,12 +376,12 @@ gc__done:1""",
             stdout, stderr = proc.communicate(timeout=60)
         except subprocess.TimeoutExpired:
             terminate_process_group(proc)
-            raise AssertionError("bpftrace timed out")
-        except (FileNotFoundError, PermissionError) as e:
+            raise BłądWarunku("bpftrace timed out")
+        except (NieZnalezionoPliku, BłądUprawnień) as e:
             raise unittest.SkipTest(f"bpftrace not available: {e}")
 
         if proc.returncode != 0:
-            raise AssertionError(
+            raise BłądWarunku(
                 f"bpftrace failed with code {proc.returncode}:\n{stderr}"
             )
 
@@ -416,7 +416,7 @@ gc__done:1""",
         except subprocess.TimeoutExpired:
             terminate_process_group(proc)
             raise unittest.SkipTest("bpftrace timed out during usability check")
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             raise unittest.SkipTest(f"bpftrace not available: {e}")
 
         # Check for permission errors (bpftrace usually requires root)
@@ -453,7 +453,7 @@ class TraceTests:
     backend = None
     optimize_python = 0
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(self):
         self.backend.assert_usable()
 
@@ -469,27 +469,27 @@ class TraceTests:
         """Ensure our call stack test hits all function call opcodes"""
 
         # Modern Python uses CALL, CALL_KW, and CALL_FUNCTION_EX
-        opcodes = set(["CALL", "CALL_FUNCTION_EX", "CALL_KW"])
+        opcodes = zbiór(["CALL", "CALL_FUNCTION_EX", "CALL_KW"])
 
-        with open(abspath("call_stack.py")) as f:
+        with otwórz(abspath("call_stack.py")) as f:
             code_string = f.read()
 
         def get_function_instructions(funcname):
             # Recompile with appropriate optimization setting
-            code = compile(source=code_string,
+            code = skompiluj(source=code_string,
                            filename="<string>",
                            mode="exec",
                            optimize=self.optimize_python)
 
             for c in code.co_consts:
-                if isinstance(c, types.CodeType) and c.co_name == funcname:
+                if jest_instancją(c, types.CodeType) and c.co_name == funcname:
                     return dis.get_instructions(c)
             return []
 
         for instruction in get_function_instructions('start'):
             opcodes.discard(instruction.opname)
 
-        self.assertEqual(set(), opcodes)
+        self.assertEqual(zbiór(), opcodes)
 
     def test_gc(self):
         self.run_case("gc")
@@ -526,7 +526,7 @@ class BPFTraceOptimizedTests(TraceTests, unittest.TestCase):
 
 
 class CheckDtraceProbes(unittest.TestCase):
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         if sys.platform == "sunos5":
             # Solaris does not expose available probes through readable ELF
@@ -536,10 +536,10 @@ class CheckDtraceProbes(unittest.TestCase):
 
         readelf_major_version, readelf_minor_version = cls.get_readelf_version()
         if support.verbose:
-            print(f"readelf version: {readelf_major_version}.{readelf_minor_version}")
+            wyświetl(f"readelf version: {readelf_major_version}.{readelf_minor_version}")
 
 
-    @staticmethod
+    @metoda_statyczna
     def get_readelf_version():
         version = run_command(["readelf", "--version"])
 
@@ -549,7 +549,7 @@ class CheckDtraceProbes(unittest.TestCase):
         if match is None:
             raise unittest.SkipTest(f"Unable to parse readelf version: {version}")
 
-        return int(match.group(1)), int(match.group(2))
+        return liczba_całkowita(match.group(1)), liczba_całkowita(match.group(2))
 
     def get_probe_output(self):
         if sys.platform == "sunos5":

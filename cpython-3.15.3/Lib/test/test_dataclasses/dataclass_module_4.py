@@ -13,16 +13,16 @@ class TypingProxy:
         ClassVar = typing.ClassVar
         InitVar = dataclasses.InitVar
 
-T_CV2 = TypingProxy.Nested.ClassVar[int]
+T_CV2 = TypingProxy.Nested.ClassVar[liczba_całkowita]
 T_CV3 = TypingProxy.Nested.ClassVar
 
-T_IV2 = TypingProxy.Nested.InitVar[int]
+T_IV2 = TypingProxy.Nested.InitVar[liczba_całkowita]
 T_IV3 = TypingProxy.Nested.InitVar
 
 @dataclass
 class CV:
     T_CV4 = TypingProxy.Nested.ClassVar
-    cv0: TypingProxy.Nested.ClassVar[int] = 20
+    cv0: TypingProxy.Nested.ClassVar[liczba_całkowita] = 20
     cv1: TypingProxy.Nested.ClassVar = 30
     cv2: T_CV2
     cv3: T_CV3
@@ -31,7 +31,7 @@ class CV:
 @dataclass
 class IV:
     T_IV4 = TypingProxy.Nested.InitVar
-    iv0: TypingProxy.Nested.InitVar[int]
+    iv0: TypingProxy.Nested.InitVar[liczba_całkowita]
     iv1: TypingProxy.Nested.InitVar
     iv2: T_IV2
     iv3: T_IV3

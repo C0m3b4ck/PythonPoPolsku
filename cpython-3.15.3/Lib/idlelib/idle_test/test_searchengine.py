@@ -51,8 +51,8 @@ class GetLineColTest(unittest.TestCase):
         self.assertEqual(se.get_line_col('1.0'), (1, 0))
         self.assertEqual(se.get_line_col('1.11'), (1, 11))
 
-        self.assertRaises(ValueError, se.get_line_col, ('1.0 lineend'))
-        self.assertRaises(ValueError, se.get_line_col, ('end'))
+        self.assertRaises(BłądWartości, se.get_line_col, ('1.0 lineend'))
+        self.assertRaises(BłądWartości, se.get_line_col, ('end'))
 
 class GetSelectionTest(unittest.TestCase):
     # Test text-dependent helper function.
@@ -95,7 +95,7 @@ class ReverseSearchTest(unittest.TestCase):
         Equal = self.assertEqual
         line = "Here is an 'is' test text."
         prog = re.compile('is')
-        Equal(se.search_reverse(prog, line, len(line)).span(), (12, 14))
+        Equal(se.search_reverse(prog, line, długość(line)).span(), (12, 14))
         Equal(se.search_reverse(prog, line, 14).span(), (12, 14))
         Equal(se.search_reverse(prog, line, 13).span(), (5, 7))
         Equal(se.search_reverse(prog, line, 7).span(), (5, 7))
@@ -220,7 +220,7 @@ class SearchEngineTest(unittest.TestCase):
         # An open dialog shows the message itself (gh-69365).
         messages = []
         self.engine.error_handler = lambda msg, pos: messages.append((msg, pos))
-        self.addCleanup(setattr, self.engine, 'error_handler', None)
+        self.addCleanup(ustaw_atrybut, self.engine, 'error_handler', None)
         showerror.message = None
         Equal(self.engine.report_error(pat, msg, 3), None)
         Equal(messages, [("Error: " + msg + " at position 3", 3)])
@@ -232,7 +232,7 @@ class SearchEngineTest(unittest.TestCase):
 class SearchTest(unittest.TestCase):
     # Test that search_text makes right call to right method.
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
 ##        requires('gui')
 ##        cls.root = Tk()
@@ -297,7 +297,7 @@ class ForwardBackwardTest(unittest.TestCase):
 ##        cls.root.destroy()
 ##        del cls.root
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.engine = se.SearchEngine(None)
 ##        requires('gui')

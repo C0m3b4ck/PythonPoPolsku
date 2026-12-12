@@ -1227,7 +1227,7 @@ class TestAsyncioToolsBasic(unittest.TestCase):
         ]
         expected = [["└── (T) taskA"], ["└── (T) taskB"]]
         result = tools.build_async_tree(input_)
-        self.assertEqual(sorted(result), sorted(expected))
+        self.assertEqual(posortuj(result), posortuj(expected))
 
     def test_only_independent_tasks_table(self):
         input_ = [
@@ -1484,12 +1484,12 @@ class TestAsyncioToolsBasic(unittest.TestCase):
                             )
                         ] if i > 1 else []
                     )
-                    for i in range(1, n + 1)
+                    for i in zakres(1, n + 1)
                 ]
             )
         ]
         tree = tools.build_async_tree(input_)
-        self.assertEqual(len(tree[0]), 2 * n - 1)
+        self.assertEqual(długość(tree[0]), 2 * n - 1)
         self.assertEqual(tree[0][-1], " " * 8 * (n - 1) + f"└── (T) Task-{n}")
 
     def test_cycle_below_task(self):
@@ -1585,7 +1585,7 @@ class TestAsyncioToolsBasic(unittest.TestCase):
         with self.assertRaises(tools.CycleFoundException) as ctx:
             tools.build_async_tree(input_)
         cycles = ctx.exception.cycles
-        self.assertTrue(any(set(c) == {1, 2, 3} for c in cycles))
+        self.assertTrue(którakolwiek(zbiór(c) == {1, 2, 3} for c in cycles))
 
     def test_table_output_format(self):
         input_ = [
@@ -1614,17 +1614,17 @@ class TestAsyncioToolsBasic(unittest.TestCase):
         ]
         table = tools.build_task_table(input_)
         for row in table:
-            self.assertEqual(len(row), 7)
-            self.assertIsInstance(row[0], int)  # thread ID
+            self.assertEqual(długość(row), 7)
+            self.assertIsInstance(row[0], liczba_całkowita)  # thread ID
             self.assertTrue(
-                isinstance(row[1], str) and row[1].startswith("0x")
+                jest_instancją(row[1], tekst) and row[1].startswith("0x")
             )  # hex task ID
-            self.assertIsInstance(row[2], str)  # task name
-            self.assertIsInstance(row[3], str)  # coroutine stack
-            self.assertIsInstance(row[4], str)  # coroutine chain
-            self.assertIsInstance(row[5], str)  # awaiter name
+            self.assertIsInstance(row[2], tekst)  # task name
+            self.assertIsInstance(row[3], tekst)  # coroutine stack
+            self.assertIsInstance(row[4], tekst)  # coroutine chain
+            self.assertIsInstance(row[5], tekst)  # awaiter name
             self.assertTrue(
-                isinstance(row[6], str) and row[6].startswith("0x")
+                jest_instancją(row[6], tekst) and row[6].startswith("0x")
             )  # hex awaiter ID
 
 
@@ -1751,7 +1751,7 @@ class TestAsyncioToolsEdgeCases(unittest.TestCase):
             )
         ]
         table = tools.build_task_table(input_)
-        self.assertEqual(len(table), 1)
+        self.assertEqual(długość(table), 1)
         self.assertEqual(table[0][5], "Unknown")
 
     def test_duplicate_coroutine_frames(self):

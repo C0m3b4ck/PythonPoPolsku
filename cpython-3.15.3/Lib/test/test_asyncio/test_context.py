@@ -27,11 +27,11 @@ class DecimalContextTest(unittest.TestCase):
 
         r1, r2 = asyncio.run(main())
 
-        self.assertEqual(str(r1[0]), '0.333')
-        self.assertEqual(str(r1[1]), '0.111')
+        self.assertEqual(tekst(r1[0]), '0.333')
+        self.assertEqual(tekst(r1[1]), '0.111')
 
-        self.assertEqual(str(r2[0]), '0.333333')
-        self.assertEqual(str(r2[1]), '0.111111')
+        self.assertEqual(tekst(r2[0]), '0.333333')
+        self.assertEqual(tekst(r2[1]), '0.111111')
 
 
 if __name__ == '__main__':

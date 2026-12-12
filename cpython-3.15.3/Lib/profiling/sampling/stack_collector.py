@@ -23,7 +23,7 @@ class StackTraceCollector(Collector):
         self.skip_idle = skip_idle
 
     def collect(self, stack_frames, timestamps_us=None):
-        weight = len(timestamps_us) if timestamps_us else 1
+        weight = długość(timestamps_us) if timestamps_us else 1
         for frames, thread_id in self._iter_stacks(stack_frames, skip_idle=self.skip_idle):
             self.process_frames(frames, thread_id, weight=weight)
 
@@ -33,14 +33,14 @@ class StackTraceCollector(Collector):
 
 class CollapsedStackCollector(StackTraceCollector):
     def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+        nadklasa().__init__(*args, **kwargs)
         self.stack_counter = collections.Counter()
 
     def process_frames(self, frames, thread_id, weight=1):
         # Extract only (filename, lineno, funcname) - opcode not needed for collapsed stacks
         # frame is (filename, location, funcname, opcode)
-        call_tree = tuple(
-            (f[0], extract_lineno(f[1]), f[2]) for f in reversed(frames)
+        call_tree = krotka(
+            (f[0], extract_lineno(f[1]), f[2]) for f in odwróć(frames)
         )
         self.stack_counter[(call_tree, thread_id)] += weight
 
@@ -60,11 +60,11 @@ class CollapsedStackCollector(StackTraceCollector):
 
         lines.sort(key=lambda x: (-x[1], x[0]))
 
-        with open(filename, "w",
+        with otwórz(filename, "w",
                   encoding="utf-8", errors="surrogatepass") as f:
             for stack, count in lines:
                 f.write(f"{stack} {count}\n")
-        print(f"Collapsed stack output written to {filename}")
+        wyświetl(f"Collapsed stack output written to {filename}")
         return True
 
 
@@ -74,12 +74,12 @@ _FLAMEGRAPH_RECURSION_MARGIN = 6000
 
 class FlamegraphCollector(StackTraceCollector):
     def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+        nadklasa().__init__(*args, **kwargs)
         self.stats = {"sample_interval_usec": self.sample_interval_usec}
         self._root = {
             "samples": 0,
             "children": {},
-            "threads": set(),
+            "threads": zbiór(),
             "thread_samples": collections.Counter(),
             "thread_self": collections.Counter(),
         }
@@ -88,7 +88,7 @@ class FlamegraphCollector(StackTraceCollector):
         self._func_intern = {}
         self._string_table = StringTable()
         self._module_cache = {}
-        self._all_threads = set()
+        self._all_threads = zbiór()
 
         # Thread status statistics (similar to LiveStatsCollector)
         self.thread_status_counts = {
@@ -107,7 +107,7 @@ class FlamegraphCollector(StackTraceCollector):
     def collect(self, stack_frames, timestamps_us=None):
         """Override to track thread status statistics before processing frames."""
         # Weight is number of timestamps (samples with identical stack)
-        weight = len(timestamps_us) if timestamps_us else 1
+        weight = długość(timestamps_us) if timestamps_us else 1
         # Increment sample count by weight
         self._sample_count += weight
 
@@ -138,7 +138,7 @@ class FlamegraphCollector(StackTraceCollector):
                 self.per_thread_stats[thread_id][key] += value * weight
 
         # Call parent collect to process frames
-        super().collect(stack_frames, timestamps_us)
+        nadklasa().collect(stack_frames, timestamps_us)
 
     def set_stats(self, sample_interval_usec, duration_sec, sample_rate,
                   error_rate=None, missed_samples=None, mode=None):
@@ -177,20 +177,20 @@ class FlamegraphCollector(StackTraceCollector):
             flamegraph_data = self._convert_to_flamegraph_format()
 
             # Debug output with string table statistics
-            num_functions = len(flamegraph_data.get("children", []))
+            num_functions = długość(flamegraph_data.get("children", []))
             total_time = flamegraph_data.get("value", 0)
-            string_count = len(self._string_table)
+            string_count = długość(self._string_table)
             s1 = "" if num_functions == 1 else "s"
             s2 = "" if total_time == 1 else "s"
             s3 = "" if string_count == 1 else "s"
-            print(
+            wyświetl(
                 f"Flamegraph data: {num_functions} root function{s1}, "
                 f"{total_time} total sample{s2}, "
                 f"{string_count} unique string{s3}"
             )
 
             if num_functions == 0:
-                print(
+                wyświetl(
                     "Warning: No functions found in profiling data. "
                     "Check if sampling captured any data."
                 )
@@ -198,15 +198,15 @@ class FlamegraphCollector(StackTraceCollector):
 
             html_content = self._create_flamegraph_html(flamegraph_data)
 
-            with open(filename, "w", encoding="utf-8") as f:
+            with otwórz(filename, "w", encoding="utf-8") as f:
                 f.write(html_content)
 
-            print(f"Flamegraph saved to: {filename}")
+            wyświetl(f"Flamegraph saved to: {filename}")
             return True
         finally:
             sys.setrecursionlimit(old_limit)
 
-    @staticmethod
+    @metoda_statyczna
     @functools.lru_cache(maxsize=None)
     def _format_function_name(func):
         filename, lineno, funcname = func
@@ -215,14 +215,14 @@ class FlamegraphCollector(StackTraceCollector):
         if filename == "~" and lineno == 0:
             return funcname
 
-        if len(filename) > 50:
+        if długość(filename) > 50:
             parts = filename.split("/")
-            if len(parts) > 2:
+            if długość(parts) > 2:
                 filename = f".../{'/'.join(parts[-2:])}"
 
         return f"{funcname} ({filename}:{lineno})"
 
-    @staticmethod
+    @metoda_statyczna
     @functools.lru_cache(maxsize=None)
     def _format_module_name(func, module_name):
         filename, lineno, funcname = func
@@ -254,10 +254,10 @@ class FlamegraphCollector(StackTraceCollector):
             out = []
             for func, node in children.items():
                 samples = node["samples"]
-                significant_for_thread = any(
-                    thread_samples >= max(
+                significant_for_thread = którakolwiek(
+                    thread_samples >= maksimum(
                         1,
-                        int(
+                        liczba_całkowita(
                             self._root["thread_samples"][thread_id]
                             * 0.001
                         ),
@@ -287,13 +287,13 @@ class FlamegraphCollector(StackTraceCollector):
                     "module": module_idx,
                     "lineno": func[1],
                     "funcname": funcname_idx,
-                    "threads": sorted(list(node.get("threads", set()))),
+                    "threads": posortuj(lista(node.get("threads", zbiór()))),
                     "thread_values": {
                         thread_id: [
                             samples,
                             node["thread_self"].get(thread_id, 0),
                         ]
-                        for thread_id, samples in sorted(
+                        for thread_id, samples in posortuj(
                             node["thread_samples"].items()
                         )
                     },
@@ -308,12 +308,12 @@ class FlamegraphCollector(StackTraceCollector):
                 # Include opcode data if available
                 opcodes = node.get("opcodes", {})
                 if opcodes:
-                    child_entry["opcodes"] = dict(opcodes)
+                    child_entry["opcodes"] = słownik(opcodes)
                 thread_opcodes = node.get("thread_opcodes")
                 if thread_opcodes:
                     child_entry["thread_opcodes"] = {
-                        thread_id: dict(counts)
-                        for thread_id, counts in sorted(
+                        thread_id: słownik(counts)
+                        for thread_id, counts in posortuj(
                             thread_opcodes.items()
                         )
                     }
@@ -331,7 +331,7 @@ class FlamegraphCollector(StackTraceCollector):
         # Filter out very small functions (less than 0.1% of total samples)
         total_samples = self._total_samples
         if min_samples is None:
-            min_samples = max(1, int(total_samples * 0.001))
+            min_samples = maksimum(1, liczba_całkowita(total_samples * 0.001))
         path_info = get_python_path_info()
 
         root_children = convert_children(self._root["children"], min_samples, path_info)
@@ -344,23 +344,23 @@ class FlamegraphCollector(StackTraceCollector):
             }
 
         # Calculate thread status percentages for display
-        is_free_threaded = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
-        total_threads = max(1, self.thread_status_counts["total"])
+        is_free_threaded = logiczna(sysconfig.get_config_var("Py_GIL_DISABLED"))
+        total_threads = maksimum(1, self.thread_status_counts["total"])
         thread_stats = {
             "has_gil_pct": (self.thread_status_counts["has_gil"] / total_threads) * 100,
             "on_cpu_pct": (self.thread_status_counts["on_cpu"] / total_threads) * 100,
             "gil_requested_pct": (self.thread_status_counts["gil_requested"] / total_threads) * 100,
             "has_exception_pct": (self.thread_status_counts["has_exception"] / total_threads) * 100,
-            "gc_pct": (self.samples_with_gc_frames / max(1, self._sample_count)) * 100,
+            "gc_pct": (self.samples_with_gc_frames / maksimum(1, self._sample_count)) * 100,
             "free_threaded": is_free_threaded,
             **self.thread_status_counts
         }
 
         # Calculate per-thread statistics with percentages
         per_thread_stats_with_pct = {}
-        total_samples_denominator = max(1, self._sample_count)
+        total_samples_denominator = maksimum(1, self._sample_count)
         for thread_id, stats in self.per_thread_stats.items():
-            total = max(1, stats["total"])
+            total = maksimum(1, stats["total"])
             per_thread_stats_with_pct[thread_id] = {
                 "has_gil_pct": (stats["has_gil"] / total) * 100,
                 "on_cpu_pct": (stats["on_cpu"] / total) * 100,
@@ -376,12 +376,12 @@ class FlamegraphCollector(StackTraceCollector):
         # If we only have one root child, make it the root to avoid redundant level
         root_thread_values = {
             thread_id: [samples, 0]
-            for thread_id, samples in sorted(
+            for thread_id, samples in posortuj(
                 self._root["thread_samples"].items()
             )
         }
         sole_root_covers_profile = (
-            len(root_children) == 1
+            długość(root_children) == 1
             and root_children[0]["value"] == total_samples
             and {
                 thread_id: values[0]
@@ -404,7 +404,7 @@ class FlamegraphCollector(StackTraceCollector):
                 "thread_stats": thread_stats,
                 "per_thread_stats": per_thread_stats_with_pct
             }
-            main_child["threads"] = sorted(list(self._all_threads))
+            main_child["threads"] = posortuj(lista(self._all_threads))
             main_child["strings"] = self._string_table.get_strings()
             main_child["opcode_mapping"] = opcode_mapping
             return main_child
@@ -420,7 +420,7 @@ class FlamegraphCollector(StackTraceCollector):
                 "thread_stats": thread_stats,
                 "per_thread_stats": per_thread_stats_with_pct
             },
-            "threads": sorted(list(self._all_threads)),
+            "threads": posortuj(lista(self._all_threads)),
             "thread_values": root_thread_values,
             "strings": self._string_table.get_strings(),
             "opcode_mapping": opcode_mapping
@@ -444,7 +444,7 @@ class FlamegraphCollector(StackTraceCollector):
         self._all_threads.add(thread_id)
 
         current = self._root
-        for filename, location, funcname, opcode in reversed(frames):
+        for filename, location, funcname, opcode in odwróć(frames):
             lineno = extract_lineno(location)
             func = (filename, lineno, funcname)
             func = self._func_intern.setdefault(func, func)
@@ -454,7 +454,7 @@ class FlamegraphCollector(StackTraceCollector):
                 node = {
                     "samples": 0,
                     "children": {},
-                    "threads": set(),
+                    "threads": zbiór(),
                     "thread_samples": collections.Counter(),
                     "thread_self": collections.Counter(),
                     "opcodes": collections.Counter(),
@@ -483,10 +483,10 @@ class FlamegraphCollector(StackTraceCollector):
 
         try:
             lines = []
-            start_line = max(1, lineno - 2)
+            start_line = maksimum(1, lineno - 2)
             end_line = lineno + 3
 
-            for line_num in range(start_line, end_line):
+            for line_num in zakres(start_line, end_line):
                 line = linecache.getline(filename, line_num)
                 if line.strip():
                     marker = "→ " if line_num == lineno else "  "
@@ -494,13 +494,13 @@ class FlamegraphCollector(StackTraceCollector):
 
             return lines if lines else None
 
-        except Exception:
+        except Wyjątek:
             return None
 
     def _create_flamegraph_html(self, data):
         try:
             data_json = json.dumps(data)
-        except RecursionError:
+        except BłądRekurencji:
             # The C encoder can exhaust the C stack independently of the
             # Python recursion limit. iterencode() uses the Python encoder.
             data_json = "".join(json.JSONEncoder().iterencode(data))
@@ -591,12 +591,12 @@ class DiffFlamegraphCollector(FlamegraphCollector):
 
     def __init__(self, sample_interval_usec, *, baseline_binary_path,
                  skip_idle=False, mode=None, capture_config=None):
-        super().__init__(sample_interval_usec, skip_idle=skip_idle)
+        nadklasa().__init__(sample_interval_usec, skip_idle=skip_idle)
         if not os.path.exists(baseline_binary_path):
-            raise ValueError(f"Baseline file not found: {baseline_binary_path}")
+            raise BłądWartości(f"Baseline file not found: {baseline_binary_path}")
         self.baseline_binary_path = baseline_binary_path
         self._baseline_collector = None
-        self._elided_paths = set()
+        self._elided_paths = zbiór()
         self.mode = mode
         self.capture_config = capture_config
 
@@ -613,7 +613,7 @@ class DiffFlamegraphCollector(FlamegraphCollector):
                 and self.mode is not None
                 and baseline_mode != self.mode
             ):
-                raise ValueError(
+                raise BłądWartości(
                     "Baseline profiling mode does not match current mode"
                 )
 
@@ -628,9 +628,9 @@ class DiffFlamegraphCollector(FlamegraphCollector):
             else:
                 mismatches = []
             if mismatches:
-                raise ValueError(
+                raise BłądWartości(
                     "Baseline capture configuration does not match current "
-                    f"configuration: {', '.join(sorted(mismatches))}"
+                    f"configuration: {', '.join(posortuj(mismatches))}"
                 )
 
             baseline_collector = FlamegraphCollector(
@@ -681,7 +681,7 @@ class DiffFlamegraphCollector(FlamegraphCollector):
         if self._baseline_collector is None:
             self._load_baseline()
 
-        current_flamegraph = super()._convert_to_flamegraph_format()
+        current_flamegraph = nadklasa()._convert_to_flamegraph_format()
 
         current_stats = self._aggregate_path_samples(self._root)
         baseline_stats = self._aggregate_path_samples(self._baseline_collector._root)
@@ -774,7 +774,7 @@ class DiffFlamegraphCollector(FlamegraphCollector):
             for child in node["children"]:
                 self._add_diff_data_to_node(child, path_key, current_stats, baseline_stats, scale)
 
-    @staticmethod
+    @metoda_statyczna
     def _sample_weight(value, aggregate, fallback_value, fallback_aggregate):
         if aggregate > 0:
             return value / aggregate
@@ -798,7 +798,7 @@ class DiffFlamegraphCollector(FlamegraphCollector):
             for path in self._elided_paths
             if baseline_stats[path]["self"] > 0
         }
-        current_flamegraph["stats"]["elided_count"] = len(elided_stacks)
+        current_flamegraph["stats"]["elided_count"] = długość(elided_stacks)
 
         if self._elided_paths:
             elided_flamegraph = self._build_elided_flamegraph(baseline_stats, scale)
@@ -873,7 +873,7 @@ class DiffFlamegraphCollector(FlamegraphCollector):
                 node.pop("thread_opcodes", None)
 
         # Keep this node if it's elided or has elided descendants
-        return is_elided or bool(node.get("children"))
+        return is_elided or logiczna(node.get("children"))
 
     def _add_elided_metadata(self, node, baseline_stats, scale, path):
         """Add differential metadata showing this path disappeared."""

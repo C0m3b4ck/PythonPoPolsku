@@ -37,7 +37,7 @@ def read_environ():
     esc = 'surrogateescape'
     try:
         ''.encode('utf-8', esc)
-    except LookupError:
+    except BłądWyszukiwania:
         esc = 'replace'
     environ = {}
 
@@ -137,7 +137,7 @@ class BaseHandler:
             self.setup_environ()
             self.result = application(self.environ, self.start_response)
             self.finish_response()
-        except (ConnectionAbortedError, BrokenPipeError, ConnectionResetError):
+        except (BłądPrzerwanegoPołączenia, BłądPrzerwanegoPotoku, BłądZerwanegoPołączenia):
             # We expect the client to close the connection abruptly from time
             # to time.
             return
@@ -187,7 +187,7 @@ class BaseHandler:
         except:
             # Call close() on the iterable returned by the WSGI application
             # in case of an exception.
-            if hasattr(self.result, 'close'):
+            if ma_atrybut(self.result, 'close'):
                 self.result.close()
             raise
         else:
@@ -205,12 +205,12 @@ class BaseHandler:
     def set_content_length(self):
         """Compute Content-Length or switch to chunked encoding if possible"""
         try:
-            blocks = len(self.result)
-        except (TypeError,AttributeError,NotImplementedError):
+            blocks = długość(self.result)
+        except (BłądTypu,BłądAtrybutu,BłądNiezaimplementowania):
             pass
         else:
             if blocks==1:
-                self.headers['Content-Length'] = str(self.bytes_sent)
+                self.headers['Content-Length'] = tekst(self.bytes_sent)
                 return
         # XXX Try for chunked encoding if origin server and client is 1.1
 
@@ -233,7 +233,7 @@ class BaseHandler:
             finally:
                 exc_info = None        # avoid dangling circular ref
         elif self.headers is not None:
-            raise AssertionError("Headers already set!")
+            raise BłądWarunku("Headers already set!")
 
         self.status = status
         self.headers = self.headers_class(headers)
@@ -251,20 +251,20 @@ class BaseHandler:
 
     def _validate_status(self, status):
         if _name_disallowed_re.search(status):
-            raise ValueError("Control characters are not allowed in status")
-        if len(status) < 4:
-            raise AssertionError("Status must be at least 4 characters")
+            raise BłądWartości("Control characters are not allowed in status")
+        if długość(status) < 4:
+            raise BłądWarunku("Status must be at least 4 characters")
         if not status[:3].isdigit():
-            raise AssertionError("Status message must begin w/3-digit code")
+            raise BłądWarunku("Status message must begin w/3-digit code")
         if status[3] != " ":
-            raise AssertionError("Status message must have a space after code")
+            raise BłądWarunku("Status message must have a space after code")
 
     def _convert_string_type(self, value, title):
         """Convert/check value type."""
-        if type(value) is str:
+        if rodzaj(value) is tekst:
             return value
-        raise AssertionError(
-            "{0} must be of type str (got {1})".format(title, repr(value))
+        raise BłądWarunku(
+            "{0} must be of type str (got {1})".format(title, reprezentacja(value))
         )
 
     def send_preamble(self):
@@ -284,18 +284,18 @@ class BaseHandler:
     def write(self, data):
         """'write()' callable as specified by PEP 3333"""
 
-        assert type(data) is bytes, \
+        assert rodzaj(data) is bajty, \
             "write() argument must be a bytes instance"
 
         if not self.status:
-            raise AssertionError("write() before start_response()")
+            raise BłądWarunku("write() before start_response()")
 
         elif not self.headers_sent:
             # Before the first output, send the stored headers
-            self.bytes_sent = len(data)    # make sure we know content-length
+            self.bytes_sent = długość(data)    # make sure we know content-length
             self.send_headers()
         else:
-            self.bytes_sent += len(data)
+            self.bytes_sent += długość(data)
 
         # XXX check Content-Length and truncate if too many bytes written?
         self._write(data)
@@ -339,7 +339,7 @@ class BaseHandler:
         Subclasses may want to also drop the client connection.
         """
         try:
-            if hasattr(self.result,'close'):
+            if ma_atrybut(self.result,'close'):
                 self.result.close()
         finally:
             self.result = self.headers = self.status = self.environ = None
@@ -352,13 +352,13 @@ class BaseHandler:
         self.headers_sent = True
         if not self.origin_server or self.client_is_modern():
             self.send_preamble()
-            self._write(bytes(self.headers))
+            self._write(bajty(self.headers))
 
 
     def result_is_file(self):
         """True if 'self.result' is an instance of 'self.wsgi_file_wrapper'"""
         wrapper = self.wsgi_file_wrapper
-        return wrapper is not None and isinstance(self.result,wrapper)
+        return wrapper is not None and jest_instancją(self.result,wrapper)
 
 
     def client_is_modern(self):
@@ -416,7 +416,7 @@ class BaseHandler:
         just separates write and flush operations for greater efficiency
         when the underlying system actually has such a distinction.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def _flush(self):
         """Override in subclass to force sending of recent '_write()' calls
@@ -424,19 +424,19 @@ class BaseHandler:
         It's okay if this method is a no-op (i.e., if '_write()' actually
         sends the data.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def get_stdin(self):
         """Override in subclass to return suitable 'wsgi.input'"""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def get_stderr(self):
         """Override in subclass to return suitable 'wsgi.errors'"""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def add_cgi_vars(self):
         """Override in subclass to insert CGI variables in 'self.environ'"""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
 
 class SimpleHandler(BaseHandler):
@@ -473,11 +473,11 @@ class SimpleHandler(BaseHandler):
 
     def _write(self,data):
         result = self.stdout.write(data)
-        if result is None or result == len(data):
+        if result is None or result == długość(data):
             return
         from warnings import warn
         warn("SimpleHandler.stdout.write() should not do partial writes",
-            DeprecationWarning)
+            OstrzeżeniePrzestarzenia)
         while data := data[result:]:
             result = self.stdout.write(data)
 
@@ -569,7 +569,7 @@ class IISCGIHandler(BaseCGIHandler):
         path = environ.get('PATH_INFO', '')
         script = environ.get('SCRIPT_NAME', '')
         if (path+'/').startswith(script+'/'):
-            environ['PATH_INFO'] = path[len(script):]
+            environ['PATH_INFO'] = path[długość(script):]
         BaseCGIHandler.__init__(
             self, sys.stdin.buffer, sys.stdout.buffer, sys.stderr,
             environ, multithread=False, multiprocess=True

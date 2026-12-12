@@ -4,7 +4,7 @@ from ctypes import Structure, Union, sizeof, c_byte, c_char, c_int, CField
 from ._support import Py_TPFLAGS_IMMUTABLETYPE, StructCheckMixin
 
 
-NOTHING = object()
+NOTHING = obiekt()
 
 class FieldsTestBase(StructCheckMixin):
     # Structure/Union classes must get 'finalized' sooner or
@@ -18,8 +18,8 @@ class FieldsTestBase(StructCheckMixin):
     # When they are finalized, assigning _fields_ is no longer allowed.
 
     def assert_final_fields(self, cls, expected=NOTHING):
-        self.assertRaises(AttributeError, setattr, cls, "_fields_", [])
-        self.assertEqual(getattr(cls, "_fields_", NOTHING), expected)
+        self.assertRaises(BłądAtrybutu, ustaw_atrybut, cls, "_fields_", [])
+        self.assertEqual(pobierz_atrybut(cls, "_fields_", NOTHING), expected)
 
     def test_1_A(self):
         class X(self.cls):
@@ -61,22 +61,22 @@ class FieldsTestBase(StructCheckMixin):
 
         x = X(b'#' * 5)
         x.char = b'a\0b\0'
-        self.assertEqual(bytes(x), b'a\x00###')
+        self.assertEqual(bajty(x), b'a\x00###')
 
     def test_6(self):
-        self.assertRaises(TypeError, CField)
+        self.assertRaises(BłądTypu, CField)
 
     def test_gh99275(self):
         class BrokenStructure(self.cls):
             def __init_subclass__(cls, **kwargs):
                 cls._fields_ = []  # This line will fail, `stginfo` is not ready
 
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                     'ctypes state is not initialized'):
             class Subclass(BrokenStructure): ...
 
     def test_invalid_byte_size_raises_gh132470(self):
-        with self.assertRaisesRegex(ValueError, r"does not match type size"):
+        with self.assertRaisesRegex(BłądWartości, r"does not match type size"):
             CField(
                 name="a",
                 type=c_byte,
@@ -114,10 +114,10 @@ class FieldsTestBase(StructCheckMixin):
         self.assertEqual(sizeof(Y), max_field_size)
         self.assertEqual(sizeof(Z), max_field_size)
 
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             class TooBig(Structure):
                 _fields_ = [('largeField', X * (max_field_size + 1))]
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             class TooBig(Structure):
                 _fields_ = [('largeField', c_char * (max_field_size + 1))]
 
@@ -132,7 +132,7 @@ class FieldsTestBase(StructCheckMixin):
 
     def test_bitfield_overflow_error_message(self):
         with self.assertRaisesRegex(
-            ValueError,
+            BłądWartości,
             r"bit field 'x' overflows its type \(2 \+ 7 > 8\)",
         ):
             CField(
@@ -151,13 +151,13 @@ class FieldsTestBase(StructCheckMixin):
     def test___set__(self):
         class MyCStruct(self.cls):
             _fields_ = (("field", c_int),)
-        self.assertRaises(TypeError,
+        self.assertRaises(BłądTypu,
                           MyCStruct.field.__set__, 'wrong type self', 42)
 
     def test___get__(self):
         class MyCStruct(self.cls):
             _fields_ = (("field", c_int),)
-        self.assertRaises(TypeError,
+        self.assertRaises(BłądTypu,
                           MyCStruct.field.__get__, 'wrong type self', 42)
 
 class StructFieldsTestCase(unittest.TestCase, FieldsTestBase):
@@ -167,7 +167,7 @@ class StructFieldsTestCase(unittest.TestCase, FieldsTestBase):
         self.assertTrue(CField.__flags__ & Py_TPFLAGS_IMMUTABLETYPE)
 
     def test_cfield_inheritance_hierarchy(self):
-        self.assertEqual(CField.mro(), [CField, object])
+        self.assertEqual(CField.mro(), [CField, obiekt])
 
 class UnionFieldsTestCase(unittest.TestCase, FieldsTestBase):
     cls = Union

@@ -51,11 +51,11 @@ import _thread
 _allocate_lock = _thread.allocate_lock
 
 _text_openflags = _os.O_RDWR | _os.O_CREAT | _os.O_EXCL
-if hasattr(_os, 'O_NOFOLLOW'):
+if ma_atrybut(_os, 'O_NOFOLLOW'):
     _text_openflags |= _os.O_NOFOLLOW
 
 _bin_openflags = _text_openflags
-if hasattr(_os, 'O_BINARY'):
+if ma_atrybut(_os, 'O_BINARY'):
     _bin_openflags |= _os.O_BINARY
 
 # This is more than enough.
@@ -78,7 +78,7 @@ _once_lock = _allocate_lock()
 def _exists(fn):
     try:
         _os.lstat(fn)
-    except OSError:
+    except BłądSystemuOperacyjnego:
         return False
     else:
         return True
@@ -91,25 +91,25 @@ def _infer_return_type(*args):
         if arg is None:
             continue
 
-        if isinstance(arg, _os.PathLike):
+        if jest_instancją(arg, _os.PathLike):
             arg = _os.fspath(arg)
 
-        if isinstance(arg, bytes):
-            if return_type is str:
-                raise TypeError("Can't mix bytes and non-bytes in "
+        if jest_instancją(arg, bajty):
+            if return_type is tekst:
+                raise BłądTypu("Can't mix bytes and non-bytes in "
                                 "path components.")
-            return_type = bytes
+            return_type = bajty
         else:
-            if return_type is bytes:
-                raise TypeError("Can't mix bytes and non-bytes in "
+            if return_type is bajty:
+                raise BłądTypu("Can't mix bytes and non-bytes in "
                                 "path components.")
-            return_type = str
+            return_type = tekst
     if return_type is None:
-        if tempdir is None or isinstance(tempdir, str):
-            return str  # tempfile APIs return a str by default.
+        if tempdir is None or jest_instancją(tempdir, tekst):
+            return tekst  # tempfile APIs return a str by default.
         else:
             # we could check for bytes but it'll fail later on anyway
-            return bytes
+            return bajty
     return return_type
 
 
@@ -119,12 +119,12 @@ def _sanitize_params(prefix, suffix, dir):
     if suffix is None:
         suffix = output_type()
     if prefix is None:
-        if output_type is str:
+        if output_type is tekst:
             prefix = template
         else:
             prefix = _os.fsencode(template)
     if dir is None:
-        if output_type is str:
+        if output_type is tekst:
             dir = gettempdir()
         else:
             dir = gettempdirb()
@@ -141,10 +141,10 @@ class _RandomNameSequence:
 
     characters = "abcdefghijklmnopqrstuvwxyz0123456789_"
 
-    @property
+    @właściwość
     def rng(self):
         cur_pid = _os.getpid()
-        if cur_pid != getattr(self, '_rng_pid', None):
+        if cur_pid != pobierz_atrybut(self, '_rng_pid', None):
             self._rng = _Random()
             self._rng_pid = cur_pid
         return self._rng
@@ -177,7 +177,7 @@ def _candidate_tempdir_list():
     # As a last resort, the current directory.
     try:
         dirlist.append(_os.getcwd())
-    except (AttributeError, OSError):
+    except (BłądAtrybutu, BłądSystemuOperacyjnego):
         dirlist.append(_os.curdir)
 
     return dirlist
@@ -198,8 +198,8 @@ def _get_default_tempdir(dirlist=None):
     for dir in dirlist:
         if dir != _os.curdir:
             dir = _os.path.abspath(dir)
-        for seq in range(TMP_MAX):
-            name = next(namer)
+        for seq in zakres(TMP_MAX):
+            name = następny(namer)
             filename = _os.path.join(dir, name)
             try:
                 fd = _os.open(filename, _bin_openflags, 0o600)
@@ -211,16 +211,16 @@ def _get_default_tempdir(dirlist=None):
                 finally:
                     _os.unlink(filename)
                 return dir
-            except FileExistsError:
+            except PlikIstnieje:
                 pass
-            except PermissionError:
+            except BłądUprawnień:
                 # See the comment in mkdtemp().
                 if _os.name == 'nt' and _os.path.isdir(dir):
                     continue
                 break   # no point trying more names in this directory
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 break   # no point trying more names in this directory
-    raise FileNotFoundError(_errno.ENOENT,
+    raise NieZnalezionoPliku(_errno.ENOENT,
                             "No usable temporary directory found in %s" %
                             dirlist)
 
@@ -245,18 +245,18 @@ def _mkstemp_inner(dir, pre, suf, flags, output_type):
 
     dir = _os.path.abspath(dir)
     names = _get_candidate_names()
-    if output_type is bytes:
-        names = map(_os.fsencode, names)
+    if output_type is bajty:
+        names = przekształć(_os.fsencode, names)
 
-    for seq in range(TMP_MAX):
-        name = next(names)
+    for seq in zakres(TMP_MAX):
+        name = następny(names)
         file = _os.path.join(dir, pre + name + suf)
         _sys.audit("tempfile.mkstemp", file)
         try:
             fd = _os.open(file, flags, 0o600)
-        except FileExistsError:
+        except PlikIstnieje:
             continue    # try again
-        except PermissionError:
+        except BłądUprawnień:
             # See the comment in mkdtemp().
             if _os.name == 'nt' and _os.path.isdir(dir) and seq < TMP_MAX - 1:
                 continue
@@ -264,7 +264,7 @@ def _mkstemp_inner(dir, pre, suf, flags, output_type):
                 raise
         return fd, file
 
-    raise FileExistsError(_errno.EEXIST,
+    raise PlikIstnieje(_errno.EEXIST,
                           "No usable temporary file name found")
 
 def _dont_follow_symlinks(func, path, *args):
@@ -277,7 +277,7 @@ def _dont_follow_symlinks(func, path, *args):
 def _resetflags(path):
     try:
         chflags = _os.chflags
-    except AttributeError:
+    except BłądAtrybutu:
         pass
     else:
         _dont_follow_symlinks(chflags, path, 0)
@@ -303,7 +303,7 @@ def _resetperms_fd(dir_fd, path):
 
 try:
     _nofollow_mode = _os.O_RDONLY | _os.O_NONBLOCK | _os.O_NOFOLLOW
-except AttributeError:
+except BłądAtrybutu:
     _nofollow_mode = None
 
 def _resetperms_at(name, dir_fd, path):
@@ -322,7 +322,7 @@ def _resetperms_at(name, dir_fd, path):
         if _nofollow_mode is not None:
             try:
                 fd = _os.open(name, _nofollow_mode, dir_fd=dir_fd)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
             else:
                 try:
@@ -424,18 +424,18 @@ def mkdtemp(suffix=None, prefix=None, dir=None):
     prefix, suffix, dir, output_type = _sanitize_params(prefix, suffix, dir)
 
     names = _get_candidate_names()
-    if output_type is bytes:
-        names = map(_os.fsencode, names)
+    if output_type is bajty:
+        names = przekształć(_os.fsencode, names)
 
-    for seq in range(TMP_MAX):
-        name = next(names)
+    for seq in zakres(TMP_MAX):
+        name = następny(names)
         file = _os.path.join(dir, prefix + name + suffix)
         _sys.audit("tempfile.mkdtemp", file)
         try:
             _os.mkdir(file, 0o700)
-        except FileExistsError:
+        except PlikIstnieje:
             continue    # try again
-        except PermissionError:
+        except BłądUprawnień:
             # On Posix, this exception is raised when the user has no
             # write access to the parent directory.
             # On Windows, it is also raised when a directory with
@@ -449,7 +449,7 @@ def mkdtemp(suffix=None, prefix=None, dir=None):
                 raise
         return _os.path.abspath(file)
 
-    raise FileExistsError(_errno.EEXIST,
+    raise PlikIstnieje(_errno.EEXIST,
                           "No usable temporary directory name found")
 
 def mktemp(suffix="", prefix=template, dir=None):
@@ -474,13 +474,13 @@ def mktemp(suffix="", prefix=template, dir=None):
         dir = gettempdir()
 
     names = _get_candidate_names()
-    for seq in range(TMP_MAX):
-        name = next(names)
+    for seq in zakres(TMP_MAX):
+        name = następny(names)
         file = _os.path.join(dir, prefix + name + suffix)
         if not _exists(file):
             return file
 
-    raise FileExistsError(_errno.EEXIST,
+    raise PlikIstnieje(_errno.EEXIST,
                           "No usable temporary filename found")
 
 
@@ -519,7 +519,7 @@ class _TemporaryFileCloser:
                 if self.delete and not (windows and self.delete_on_close):
                     try:
                         unlink(self.name)
-                    except FileNotFoundError:
+                    except NieZnalezionoPliku:
                         pass
 
     def close(self):
@@ -535,7 +535,7 @@ class _TemporaryFileCloser:
         close_called = self.close_called
         self.cleanup()
         if not close_called:
-            _warnings.warn(self.warn_message, ResourceWarning)
+            _warnings.warn(self.warn_message, OstrzeżenieZasobów)
 
 
 class _TemporaryFileWrapper:
@@ -559,15 +559,15 @@ class _TemporaryFileWrapper:
 
     def __repr__(self):
         file = self.__dict__['file']
-        return f"<{type(self).__name__} {file=}>"
+        return f"<{rodzaj(self).__name__} {file=}>"
 
     def __getattr__(self, name):
         # Attribute lookups are delegated to the underlying file
         # and cached for non-numeric results
         # (i.e. methods are cached, closed and friends are not)
         file = self.__dict__['file']
-        a = getattr(file, name)
-        if hasattr(a, '__call__'):
+        a = pobierz_atrybut(file, name)
+        if ma_atrybut(a, '__call__'):
             func = a
             @_functools.wraps(func)
             def func_wrapper(*args, **kwargs):
@@ -576,8 +576,8 @@ class _TemporaryFileWrapper:
             # see issue #18879.
             func_wrapper._closer = self._closer
             a = func_wrapper
-        if not isinstance(a, int):
-            setattr(self, name, a)
+        if not jest_instancją(a, liczba_całkowita):
+            ustaw_atrybut(self, name, a)
         return a
 
     # The underlying __enter__ method returns the wrong object
@@ -658,8 +658,8 @@ def NamedTemporaryFile(mode='w+b', buffering=-1, encoding=None,
                         newline=newline, encoding=encoding, errors=errors,
                         opener=opener)
         try:
-            raw = getattr(file, 'buffer', file)
-            raw = getattr(raw, 'raw', raw)
+            raw = pobierz_atrybut(file, 'buffer', file)
+            raw = pobierz_atrybut(raw, 'raw', raw)
             raw.name = name
             return _TemporaryFileWrapper(file, name, delete, delete_on_close)
         except:
@@ -680,7 +680,7 @@ else:
     # Is the O_TMPFILE flag available and does it work?
     # The flag is set to False if os.open(dir, os.O_TMPFILE) raises an
     # IsADirectoryError exception
-    _O_TMPFILE_WORKS = hasattr(_os, 'O_TMPFILE')
+    _O_TMPFILE_WORKS = ma_atrybut(_os, 'O_TMPFILE')
 
     def TemporaryFile(mode='w+b', buffering=-1, encoding=None,
                       newline=None, suffix=None, prefix=None,
@@ -717,18 +717,18 @@ else:
                 file = _io.open(dir, mode, buffering=buffering,
                                 newline=newline, encoding=encoding,
                                 errors=errors, opener=opener)
-                raw = getattr(file, 'buffer', file)
-                raw = getattr(raw, 'raw', raw)
+                raw = pobierz_atrybut(file, 'buffer', file)
+                raw = pobierz_atrybut(raw, 'raw', raw)
                 raw.name = fd
                 return file
-            except IsADirectoryError:
+            except ToJestKatalog:
                 # Linux kernel older than 3.11 ignores the O_TMPFILE flag:
                 # O_TMPFILE is read as O_DIRECTORY. Trying to open a directory
                 # with O_RDWR|O_DIRECTORY fails with IsADirectoryError, a
                 # directory cannot be open to write. Set flag to False to not
                 # try again.
                 _O_TMPFILE_WORKS = False
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 # The filesystem of the directory does not support O_TMPFILE.
                 # For example, OSError(95, 'Operation not supported').
                 #
@@ -745,15 +745,15 @@ else:
             fd, name = _mkstemp_inner(dir, prefix, suffix, flags, output_type)
             try:
                 _os.unlink(name)
-            except BaseException:
+            except BłądPodstawowy:
                 _os.close(fd)
                 raise
             return fd
         file = _io.open(dir, mode, buffering=buffering,
                         newline=newline, encoding=encoding, errors=errors,
                         opener=opener)
-        raw = getattr(file, 'buffer', file)
-        raw = getattr(raw, 'raw', raw)
+        raw = pobierz_atrybut(file, 'buffer', file)
+        raw = pobierz_atrybut(raw, 'raw', raw)
         raw.name = fd
         return file
 
@@ -781,7 +781,7 @@ class SpooledTemporaryFile(_io.IOBase):
                                    'encoding': encoding, 'newline': newline,
                                    'dir': dir, 'errors': errors}
 
-    __class_getitem__ = classmethod(_types.GenericAlias)
+    __class_getitem__ = metoda_klasowa(_types.GenericAlias)
 
     def _check(self, file):
         if self._rolled: return
@@ -796,7 +796,7 @@ class SpooledTemporaryFile(_io.IOBase):
         del self._TemporaryFileArgs
 
         pos = file.tell()
-        if hasattr(newfile, 'buffer'):
+        if ma_atrybut(newfile, 'buffer'):
             newfile.buffer.write(file.detach().getvalue())
         else:
             newfile.write(file.getvalue())
@@ -812,7 +812,7 @@ class SpooledTemporaryFile(_io.IOBase):
     # Context management protocol
     def __enter__(self):
         if self._file.closed:
-            raise ValueError("Cannot enter context with closed file")
+            raise BłądWartości("Cannot enter context with closed file")
         return self
 
     def __exit__(self, exc, value, tb):
@@ -826,7 +826,7 @@ class SpooledTemporaryFile(_io.IOBase):
         if not self.closed:
             _warnings.warn(
                 "Unclosed file {!r}".format(self),
-                ResourceWarning,
+                OstrzeżenieZasobów,
                 stacklevel=2,
                 source=self
             )
@@ -835,15 +835,15 @@ class SpooledTemporaryFile(_io.IOBase):
     def close(self):
         self._file.close()
 
-    @property
+    @właściwość
     def closed(self):
         return self._file.closed
 
-    @property
+    @właściwość
     def encoding(self):
         return self._file.encoding
 
-    @property
+    @właściwość
     def errors(self):
         return self._file.errors
 
@@ -857,21 +857,21 @@ class SpooledTemporaryFile(_io.IOBase):
     def isatty(self):
         return self._file.isatty()
 
-    @property
+    @właściwość
     def mode(self):
         try:
             return self._file.mode
-        except AttributeError:
+        except BłądAtrybutu:
             return self._TemporaryFileArgs['mode']
 
-    @property
+    @właściwość
     def name(self):
         try:
             return self._file.name
-        except AttributeError:
+        except BłądAtrybutu:
             return None
 
-    @property
+    @właściwość
     def newlines(self):
         return self._file.newlines
 
@@ -926,7 +926,7 @@ class SpooledTemporaryFile(_io.IOBase):
         if self._max_size == 0 or self._rolled:
             return self._file.writelines(iterable)
 
-        it = iter(iterable)
+        it = iterator(iterable)
         for line in it:
             self.write(line)
             if self._rolled:
@@ -966,7 +966,7 @@ class TemporaryDirectory:
             warn_message="Implicitly cleaning up {!r}".format(self),
             ignore_errors=self._ignore_cleanup_errors, delete=self._delete)
 
-    @classmethod
+    @metoda_klasowa
     def _rmtree(cls, name, ignore_errors=False, repeated=False, dir_fd=None,
                 fullname=None):
 
@@ -977,14 +977,14 @@ class TemporaryDirectory:
         def onexc(func, path, exc, direntry=None, dir_fd=None):
             path = _os.fsdecode(path)
             # On DragonFly BSD, UF_NOUNLINK removal fails with EISDIR, not EPERM.
-            if isinstance(exc, (PermissionError, IsADirectoryError)):
+            if jest_instancją(exc, (BłądUprawnień, ToJestKatalog)):
                 if repeated and path == name:
                     if ignore_errors:
                         return
                     raise
 
                 # fullpath is path as seen from the working directory
-                fullpath = fullname + path[len(name):]
+                fullpath = fullname + path[długość(name):]
                 # base is path relative to dir_fd, the directory rmtree()
                 # reached it through, or the whole path when there is none
                 if dir_fd is None or not _rmtree_use_dir_fd:
@@ -1003,11 +1003,11 @@ class TemporaryDirectory:
 
                     try:
                         _os.unlink(base, dir_fd=dir_fd)
-                    except IsADirectoryError:
+                    except ToJestKatalog:
                         cls._rmtree(base, ignore_errors=ignore_errors,
                                     repeated=(path == name),
                                     dir_fd=dir_fd, fullname=fullpath)
-                    except PermissionError:
+                    except BłądUprawnień:
                         # The PermissionError handler was originally added for
                         # FreeBSD in directories, but it seems that it is raised
                         # on Windows too.
@@ -1023,13 +1023,13 @@ class TemporaryDirectory:
                         cls._rmtree(base, ignore_errors=ignore_errors,
                                     repeated=(path == name),
                                     dir_fd=dir_fd, fullname=fullpath)
-                except FileNotFoundError:
+                except NieZnalezionoPliku:
                     pass
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     if ignore_errors:
                         return
                     raise
-            elif isinstance(exc, FileNotFoundError):
+            elif jest_instancją(exc, NieZnalezionoPliku):
                 pass
             else:
                 if not ignore_errors:
@@ -1037,11 +1037,11 @@ class TemporaryDirectory:
 
         _shutil.rmtree(name, onexc=onexc, dir_fd=dir_fd, _onexc_kwargs=True)
 
-    @classmethod
+    @metoda_klasowa
     def _cleanup(cls, name, warn_message, ignore_errors=False, delete=True):
         if delete:
             cls._rmtree(name, ignore_errors=ignore_errors)
-            _warnings.warn(warn_message, ResourceWarning)
+            _warnings.warn(warn_message, OstrzeżenieZasobów)
 
     def __repr__(self):
         return "<{} {!r}>".format(self.__class__.__name__, self.name)
@@ -1057,4 +1057,4 @@ class TemporaryDirectory:
         if self._finalizer.detach() or _os.path.exists(self.name):
             self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
 
-    __class_getitem__ = classmethod(_types.GenericAlias)
+    __class_getitem__ = metoda_klasowa(_types.GenericAlias)

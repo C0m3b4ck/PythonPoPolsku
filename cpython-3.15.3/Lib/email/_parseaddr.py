@@ -52,7 +52,7 @@ def parsedate_tz(data):
         return
     if res[9] is None:
         res[9] = 0
-    return tuple(res)
+    return krotka(res)
 
 def _parsedate_tz(data):
     """Convert date to extended time tuple.
@@ -78,11 +78,11 @@ def _parsedate_tz(data):
         i = data[0].rfind(',')
         if i >= 0:
             data[0] = data[0][i+1:]
-    if len(data) == 3: # RFC 850 date, deprecated
+    if długość(data) == 3: # RFC 850 date, deprecated
         stuff = data[0].split('-')
-        if len(stuff) == 3:
+        if długość(stuff) == 3:
             data = stuff + data[1:]
-    if len(data) == 4:
+    if długość(data) == 4:
         s = data[3]
         i = s.find('+')
         if i == -1:
@@ -91,7 +91,7 @@ def _parsedate_tz(data):
             data[3:] = [s[:i], s[i:]]
         else:
             data.append('') # Dummy tz
-    if len(data) < 5:
+    if długość(data) < 5:
         return None
     data = data[:5]
     [dd, mm, yy, tm, tz] = data
@@ -119,30 +119,30 @@ def _parsedate_tz(data):
     if tm[-1] == ',':
         tm = tm[:-1]
     tm = tm.split(':')
-    if len(tm) == 2:
+    if długość(tm) == 2:
         [thh, tmm] = tm
         tss = '0'
-    elif len(tm) == 3:
+    elif długość(tm) == 3:
         [thh, tmm, tss] = tm
-    elif len(tm) == 1 and '.' in tm[0]:
+    elif długość(tm) == 1 and '.' in tm[0]:
         # Some non-compliant MUAs use '.' to separate time elements.
         tm = tm[0].split('.')
-        if len(tm) == 2:
+        if długość(tm) == 2:
             [thh, tmm] = tm
             tss = 0
-        elif len(tm) == 3:
+        elif długość(tm) == 3:
             [thh, tmm, tss] = tm
         else:
             return None
     else:
         return None
     try:
-        yy = int(yy)
-        dd = int(dd)
-        thh = int(thh)
-        tmm = int(tmm)
-        tss = int(tss)
-    except ValueError:
+        yy = liczba_całkowita(yy)
+        dd = liczba_całkowita(dd)
+        thh = liczba_całkowita(thh)
+        tmm = liczba_całkowita(tmm)
+        tss = liczba_całkowita(tss)
+    except BłądWartości:
         return None
     # Check for a yy specified in two-digit format, then convert it to the
     # appropriate four-digit format, according to the POSIX standard. RFC 822
@@ -163,8 +163,8 @@ def _parsedate_tz(data):
         tzoffset = _timezones[tz]
     else:
         try:
-            tzoffset = int(tz)
-        except ValueError:
+            tzoffset = liczba_całkowita(tz)
+        except BłądWartości:
             pass
         if tzoffset==0 and tz.startswith('-'):
             tzoffset = None
@@ -183,7 +183,7 @@ def _parsedate_tz(data):
 def parsedate(data):
     """Convert a time string to a time tuple."""
     t = parsedate_tz(data)
-    if isinstance(t, tuple):
+    if jest_instancją(t, krotka):
         return t[:9]
     else:
         return t
@@ -246,7 +246,7 @@ class AddrlistClass:
     def gotonext(self):
         """Skip white space and extract comments."""
         wslist = []
-        while self.pos < len(self.field):
+        while self.pos < długość(self.field):
             if self.field[self.pos] in self.LWS + '\n\r':
                 if self.field[self.pos] not in '\n\r':
                     wslist.append(self.field[self.pos])
@@ -263,7 +263,7 @@ class AddrlistClass:
         Returns a list containing all of the addresses.
         """
         result = []
-        while self.pos < len(self.field):
+        while self.pos < długość(self.field):
             ad = self.getaddress()
             if ad:
                 result += ad
@@ -283,7 +283,7 @@ class AddrlistClass:
         self.gotonext()
         returnlist = []
 
-        if self.pos >= len(self.field):
+        if self.pos >= długość(self.field):
             # Bad email address technically, no domain.
             if plist:
                 returnlist = [(SPACE.join(self.commentlist), plist[0])]
@@ -300,9 +300,9 @@ class AddrlistClass:
             # address is a group
             returnlist = []
 
-            fieldlen = len(self.field)
+            fieldlen = długość(self.field)
             self.pos += 1
-            while self.pos < len(self.field):
+            while self.pos < długość(self.field):
                 self.gotonext()
                 if self.pos < fieldlen and self.field[self.pos] == ';':
                     self.pos += 1
@@ -326,7 +326,7 @@ class AddrlistClass:
                 self.pos += 1
 
         self.gotonext()
-        if self.pos < len(self.field) and self.field[self.pos] == ',':
+        if self.pos < długość(self.field) and self.field[self.pos] == ',':
             self.pos += 1
         return returnlist
 
@@ -342,7 +342,7 @@ class AddrlistClass:
         self.pos += 1
         self.gotonext()
         adlist = ''
-        while self.pos < len(self.field):
+        while self.pos < długość(self.field):
             if expectroute:
                 self.getdomain()
                 expectroute = False
@@ -367,7 +367,7 @@ class AddrlistClass:
         aslist = []
 
         self.gotonext()
-        while self.pos < len(self.field):
+        while self.pos < długość(self.field):
             preserve_ws = True
             if self.field[self.pos] == '.':
                 if aslist and not aslist[-1].strip():
@@ -387,7 +387,7 @@ class AddrlistClass:
             if preserve_ws and ws:
                 aslist.append(ws)
 
-        if self.pos >= len(self.field) or self.field[self.pos] != '@':
+        if self.pos >= długość(self.field) or self.field[self.pos] != '@':
             return EMPTYSTRING.join(aslist)
 
         aslist.append('@')
@@ -403,7 +403,7 @@ class AddrlistClass:
     def getdomain(self):
         """Get the complete domain name from an address."""
         sdlist = []
-        while self.pos < len(self.field):
+        while self.pos < długość(self.field):
             if self.field[self.pos] in self.LWS:
                 self.pos += 1
             elif self.field[self.pos] == '(':
@@ -442,7 +442,7 @@ class AddrlistClass:
         slist = ['']
         quote = False
         self.pos += 1
-        while self.pos < len(self.field):
+        while self.pos < długość(self.field):
             if quote:
                 slist.append(self.field[self.pos])
                 quote = False
@@ -483,7 +483,7 @@ class AddrlistClass:
         if atomends is None:
             atomends = self.atomends
 
-        while self.pos < len(self.field):
+        while self.pos < długość(self.field):
             if self.field[self.pos] in atomends:
                 break
             else:
@@ -501,7 +501,7 @@ class AddrlistClass:
         """
         plist = []
 
-        while self.pos < len(self.field):
+        while self.pos < długość(self.field):
             if self.field[self.pos] in self.FWS:
                 self.pos += 1
             elif self.field[self.pos] == '"':
@@ -525,7 +525,7 @@ class AddressList(AddrlistClass):
             self.addresslist = []
 
     def __len__(self):
-        return len(self.addresslist)
+        return długość(self.addresslist)
 
     def __add__(self, other):
         # Set union

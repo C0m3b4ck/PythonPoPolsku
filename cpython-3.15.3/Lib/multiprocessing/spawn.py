@@ -30,7 +30,7 @@ if sys.platform != 'win32':
     WINEXE = False
     WINSERVICE = False
 else:
-    WINEXE = getattr(sys, 'frozen', False)
+    WINEXE = pobierz_atrybut(sys, 'frozen', False)
     WINSERVICE = sys.executable and sys.executable.lower().endswith("pythonservice.exe")
 
 def set_executable(exe):
@@ -58,7 +58,7 @@ def is_forking(argv):
     '''
     Return whether commandline indicates we are forking
     '''
-    if len(argv) >= 2 and argv[1] == '--multiprocessing-fork':
+    if długość(argv) >= 2 and argv[1] == '--multiprocessing-fork':
         return True
     else:
         return False
@@ -75,7 +75,7 @@ def freeze_support():
             if value == 'None':
                 kwds[name] = None
             else:
-                kwds[name] = int(value)
+                kwds[name] = liczba_całkowita(value)
         spawn_main(**kwds)
         sys.exit()
 
@@ -84,7 +84,7 @@ def get_command_line(**kwds):
     '''
     Returns prefix of command line used for spawning a child process
     '''
-    if getattr(sys, 'frozen', False):
+    if pobierz_atrybut(sys, 'frozen', False):
         return ([sys.executable, '--multiprocessing-fork'] +
                 ['%s=%r' % item for item in kwds.items()])
     else:
@@ -136,8 +136,8 @@ def _main(fd, parent_sentinel):
 
 
 def _check_not_importing_main():
-    if getattr(process.current_process(), '_inheriting', False):
-        raise RuntimeError('''
+    if pobierz_atrybut(process.current_process(), '_inheriting', False):
+        raise BłądWykonania('''
         An attempt has been made to start a new process before the
         current process has finished its bootstrapping phase.
 
@@ -162,7 +162,7 @@ def get_preparation_data(name):
     Return info about parent needed by child to unpickle process object
     '''
     _check_not_importing_main()
-    d = dict(
+    d = słownik(
         log_to_stderr=util._log_to_stderr,
         authkey=process.current_process().authkey,
         )
@@ -173,7 +173,7 @@ def get_preparation_data(name):
     sys_path=sys.path.copy()
     try:
         i = sys_path.index('')
-    except ValueError:
+    except BłądWartości:
         pass
     else:
         sys_path[i] = process.ORIGINAL_DIR
@@ -190,11 +190,11 @@ def get_preparation_data(name):
     # Figure out whether to initialise main in the subprocess as a module
     # or through direct execution (or to leave it alone entirely)
     main_module = sys.modules['__main__']
-    main_mod_name = getattr(main_module.__spec__, "name", None)
+    main_mod_name = pobierz_atrybut(main_module.__spec__, "name", None)
     if main_mod_name is not None:
         d['init_main_from_name'] = main_mod_name
     elif sys.platform != 'win32' or (not WINEXE and not WINSERVICE):
-        main_path = getattr(main_module, '__file__', None)
+        main_path = pobierz_atrybut(main_module, '__file__', None)
         if main_path is not None:
             if (not os.path.isabs(main_path) and
                         process.ORIGINAL_DIR is not None):
@@ -257,7 +257,7 @@ def _fixup_main_from_name(mod_name):
         return
 
     # If this process was forked, __main__ may already be populated
-    if getattr(current_main.__spec__, "name", None) == mod_name:
+    if pobierz_atrybut(current_main.__spec__, "name", None) == mod_name:
         return
 
     # Otherwise, __main__ may contain some non-main code where we need to
@@ -286,7 +286,7 @@ def _fixup_main_from_path(main_path):
 
     # Otherwise, if __file__ already has the setting we expect,
     # there's nothing more to do
-    if getattr(current_main, '__file__', None) == main_path:
+    if pobierz_atrybut(current_main, '__file__', None) == main_path:
         return
 
     # If the parent process has sent a path through rather than a module

@@ -30,12 +30,12 @@ class Test(unittest.TestCase):
     def test_native_types(self):
         for tp, fmt, shape, itemtp in native_types:
             ob = tp()
-            v = memoryview(ob)
+            v = widok_pamięci(ob)
             self.assertEqual(normalize(v.format), normalize(fmt))
             if shape:
-                self.assertEqual(len(v), shape[0])
+                self.assertEqual(długość(v), shape[0])
             else:
-                self.assertRaises(TypeError, len, v)
+                self.assertRaises(BłądTypu, długość, v)
             self.assertEqual(v.itemsize, sizeof(itemtp))
             self.assertEqual(v.shape, shape)
             # XXX Issue #12851: PyCData_NewGetBuffer() must provide strides
@@ -49,17 +49,17 @@ class Test(unittest.TestCase):
             n = 1
             for dim in v.shape:
                 n = n * dim
-            self.assertEqual(n * v.itemsize, len(v.tobytes()))
+            self.assertEqual(n * v.itemsize, długość(v.tobytes()))
 
     def test_endian_types(self):
         for tp, fmt, shape, itemtp in endian_types:
             ob = tp()
-            v = memoryview(ob)
+            v = widok_pamięci(ob)
             self.assertEqual(v.format, fmt)
             if shape:
-                self.assertEqual(len(v), shape[0])
+                self.assertEqual(długość(v), shape[0])
             else:
-                self.assertRaises(TypeError, len, v)
+                self.assertRaises(BłądTypu, długość, v)
             self.assertEqual(v.itemsize, sizeof(itemtp))
             self.assertEqual(v.shape, shape)
             # XXX Issue #12851
@@ -71,7 +71,7 @@ class Test(unittest.TestCase):
             n = 1
             for dim in v.shape:
                 n = n * dim
-            self.assertEqual(n * v.itemsize, len(v.tobytes()))
+            self.assertEqual(n * v.itemsize, długość(v.tobytes()))
 
 
 # define some structure classes

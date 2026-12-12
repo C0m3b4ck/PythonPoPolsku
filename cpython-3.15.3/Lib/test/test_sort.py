@@ -11,7 +11,7 @@ def check(tag, expected, raw, compare=None):
     global nerrors
 
     if verbose:
-        print("    checking", tag)
+        wyświetl("    checking", tag)
 
     orig = raw[:]   # save input in case of error
     if compare:
@@ -19,23 +19,23 @@ def check(tag, expected, raw, compare=None):
     else:
         raw.sort()
 
-    if len(expected) != len(raw):
-        print("error in", tag)
-        print("length mismatch;", len(expected), len(raw))
-        print(expected)
-        print(orig)
-        print(raw)
+    if długość(expected) != długość(raw):
+        wyświetl("error in", tag)
+        wyświetl("length mismatch;", długość(expected), długość(raw))
+        wyświetl(expected)
+        wyświetl(orig)
+        wyświetl(raw)
         nerrors += 1
         return
 
-    for i, good in enumerate(expected):
+    for i, good in wylicz(expected):
         maybe = raw[i]
         if good is not maybe:
-            print("error in", tag)
-            print("out of order at index", i, good, maybe)
-            print(expected)
-            print(orig)
-            print(raw)
+            wyświetl("error in", tag)
+            wyświetl("out of order at index", i, good, maybe)
+            wyświetl(expected)
+            wyświetl(orig)
+            wyświetl(raw)
             nerrors += 1
             return
 
@@ -43,12 +43,12 @@ class TestBase(unittest.TestCase):
     def testStressfully(self):
         # Try a variety of sizes at and around powers of 2, and at powers of 10.
         sizes = [0]
-        for power in range(1, 10):
+        for power in zakres(1, 10):
             n = 2 ** power
-            sizes.extend(range(n-1, n+2))
+            sizes.extend(zakres(n-1, n+2))
         sizes.extend([10, 100, 1000])
 
-        class Complains(object):
+        class Complains(obiekt):
             maybe_complain = True
 
             def __init__(self, i):
@@ -57,14 +57,14 @@ class TestBase(unittest.TestCase):
             def __lt__(self, other):
                 if Complains.maybe_complain and random.random() < 0.001:
                     if verbose:
-                        print("        complaining at", self, other)
-                    raise RuntimeError
+                        wyświetl("        complaining at", self, other)
+                    raise BłądWykonania
                 return self.i < other.i
 
             def __repr__(self):
                 return "Complains(%d)" % self.i
 
-        class Stable(object):
+        class Stable(obiekt):
             def __init__(self, key, i):
                 self.key = key
                 self.index = i
@@ -76,9 +76,9 @@ class TestBase(unittest.TestCase):
                 return "Stable(%d, %d)" % (self.key, self.index)
 
         for n in sizes:
-            x = list(range(n))
+            x = lista(zakres(n))
             if verbose:
-                print("Testing size", n)
+                wyświetl("Testing size", n)
 
             s = x[:]
             check("identity", x, s)
@@ -97,17 +97,17 @@ class TestBase(unittest.TestCase):
             check("reversed via function", y, s, lambda a, b: (b>a)-(b<a))
 
             if verbose:
-                print("    Checking against an insane comparison function.")
-                print("        If the implementation isn't careful, this may segfault.")
+                wyświetl("    Checking against an insane comparison function.")
+                wyświetl("        If the implementation isn't careful, this may segfault.")
             s = x[:]
-            s.sort(key=cmp_to_key(lambda a, b:  int(random.random() * 3) - 1))
+            s.sort(key=cmp_to_key(lambda a, b:  liczba_całkowita(random.random() * 3) - 1))
             check("an insane function left some permutation", x, s)
 
-            if len(x) >= 2:
+            if długość(x) >= 2:
                 def bad_key(x):
-                    raise RuntimeError
+                    raise BłądWykonania
                 s = x[:]
-                self.assertRaises(RuntimeError, s.sort, key=bad_key)
+                self.assertRaises(BłądWykonania, s.sort, key=bad_key)
 
             x = [Complains(i) for i in x]
             s = x[:]
@@ -116,13 +116,13 @@ class TestBase(unittest.TestCase):
             it_complained = False
             try:
                 s.sort()
-            except RuntimeError:
+            except BłądWykonania:
                 it_complained = True
             if it_complained:
                 Complains.maybe_complain = False
                 check("exception during sort left some permutation", x, s)
 
-            s = [Stable(random.randrange(10), i) for i in range(n)]
+            s = [Stable(random.randrange(10), i) for i in zakres(n)]
             augmented = [(e, e.index) for e in s]
             augmented.sort()    # forced stable because ties broken by index
             x = [e for e, i in augmented] # a stable sort of s
@@ -140,14 +140,14 @@ class TestBase(unittest.TestCase):
         MAXSIZE = 9
 
         pick0 = itemgetter(0)
-        for length in range(MAXSIZE + 1):
+        for length in zakres(MAXSIZE + 1):
             # There are NELTS ** length distinct lists.
-            for t in product(range(NELTS), repeat=length):
-                xs = list(zip(t, range(length)))
+            for t in product(zakres(NELTS), repeat=length):
+                xs = lista(spakuj(t, zakres(length)))
                 # Stability forced by index in each element.
-                forced = sorted(xs)
+                forced = posortuj(xs)
                 # Use key= to hide the index from compares.
-                native = sorted(xs, key=pick0)
+                native = posortuj(xs, key=pick0)
                 self.assertEqual(forced, native)
 #==============================================================================
 
@@ -166,24 +166,24 @@ class TestBugs(unittest.TestCase):
                     L.append(3)
                 return random.random() < 0.5
 
-        L = [C() for i in range(50)]
-        self.assertRaises(ValueError, L.sort)
+        L = [C() for i in zakres(50)]
+        self.assertRaises(BłądWartości, L.sort)
 
     def test_undetected_mutation(self):
         # Python 2.4a1 did not always detect mutation
         memorywaster = []
-        for i in range(20):
+        for i in zakres(20):
             def mutating_cmp(x, y):
                 L.append(3)
                 L.pop()
                 return (x > y) - (x < y)
             L = [1,2]
-            self.assertRaises(ValueError, L.sort, key=cmp_to_key(mutating_cmp))
+            self.assertRaises(BłądWartości, L.sort, key=cmp_to_key(mutating_cmp))
             def mutating_cmp(x, y):
                 L.append(3)
                 del L[:]
                 return (x > y) - (x < y)
-            self.assertRaises(ValueError, L.sort, key=cmp_to_key(mutating_cmp))
+            self.assertRaises(BłądWartości, L.sort, key=cmp_to_key(mutating_cmp))
             memorywaster = [memorywaster]
 
 #==============================================================================
@@ -194,7 +194,7 @@ class TestDecorateSortUndecorate(unittest.TestCase):
         data = 'The quick Brown fox Jumped over The lazy Dog'.split()
         copy = data[:]
         random.shuffle(data)
-        data.sort(key=str.lower)
+        data.sort(key=tekst.lower)
         def my_cmp(x, y):
             xlower, ylower = x.lower(), y.lower()
             return (xlower > ylower) - (xlower < ylower)
@@ -202,10 +202,10 @@ class TestDecorateSortUndecorate(unittest.TestCase):
 
     def test_baddecorator(self):
         data = 'The quick Brown fox Jumped over The lazy Dog'.split()
-        self.assertRaises(TypeError, data.sort, key=lambda x,y: 0)
+        self.assertRaises(BłądTypu, data.sort, key=lambda x,y: 0)
 
     def test_stability(self):
-        data = [(random.randrange(100), i) for i in range(200)]
+        data = [(random.randrange(100), i) for i in zakres(200)]
         copy = data[:]
         data.sort(key=lambda t: t[0])   # sort on the random first field
         copy.sort()                     # sort using both fields
@@ -213,42 +213,42 @@ class TestDecorateSortUndecorate(unittest.TestCase):
 
     def test_key_with_exception(self):
         # Verify that the wrapper has been removed
-        data = list(range(-2, 2))
+        data = lista(zakres(-2, 2))
         dup = data[:]
-        self.assertRaises(ZeroDivisionError, data.sort, key=lambda x: 1/x)
+        self.assertRaises(BłądDzieleniaPrzezZero, data.sort, key=lambda x: 1/x)
         self.assertEqual(data, dup)
 
     def test_key_with_mutation(self):
-        data = list(range(10))
+        data = lista(zakres(10))
         def k(x):
             del data[:]
-            data[:] = range(20)
+            data[:] = zakres(20)
             return x
-        self.assertRaises(ValueError, data.sort, key=k)
+        self.assertRaises(BłądWartości, data.sort, key=k)
 
     def test_key_with_mutating_del(self):
-        data = list(range(10))
-        class SortKiller(object):
+        data = lista(zakres(10))
+        class SortKiller(obiekt):
             def __init__(self, x):
                 pass
             def __del__(self):
                 del data[:]
-                data[:] = range(20)
+                data[:] = zakres(20)
             def __lt__(self, other):
-                return id(self) < id(other)
-        self.assertRaises(ValueError, data.sort, key=SortKiller)
+                return identyfikator(self) < identyfikator(other)
+        self.assertRaises(BłądWartości, data.sort, key=SortKiller)
 
     def test_key_with_mutating_del_and_exception(self):
-        data = list(range(10))
+        data = lista(zakres(10))
         ## dup = data[:]
-        class SortKiller(object):
+        class SortKiller(obiekt):
             def __init__(self, x):
                 if x > 2:
-                    raise RuntimeError
+                    raise BłądWykonania
             def __del__(self):
                 del data[:]
-                data[:] = list(range(20))
-        self.assertRaises(RuntimeError, data.sort, key=SortKiller)
+                data[:] = lista(zakres(20))
+        self.assertRaises(BłądWykonania, data.sort, key=SortKiller)
         ## major honking subtlety: we *can't* do:
         ##
         ## self.assertEqual(data, dup)
@@ -259,13 +259,13 @@ class TestDecorateSortUndecorate(unittest.TestCase):
         ## date (this cost some brain cells to figure out...).
 
     def test_reverse(self):
-        data = list(range(100))
+        data = lista(zakres(100))
         random.shuffle(data)
         data.sort(reverse=True)
-        self.assertEqual(data, list(range(99,-1,-1)))
+        self.assertEqual(data, lista(zakres(99,-1,-1)))
 
     def test_reverse_stability(self):
-        data = [(random.randrange(100), i) for i in range(200)]
+        data = [(random.randrange(100), i) for i in zakres(200)]
         copy1 = data[:]
         copy2 = data[:]
         def my_cmp(x, y):
@@ -303,9 +303,9 @@ def check_against_PyObject_RichCompareBool(self, L):
     L_2 = [(x,) for x in L]
     L_3 = [((x,),) for x in L]
     for L in [L_1, L_2, L_3]:
-        optimized = sorted(L)
-        reference = [y[1] for y in sorted([(0,x) for x in L])]
-        for (opt, ref) in zip(optimized, reference):
+        optimized = posortuj(L)
+        reference = [y[1] for y in posortuj([(0,x) for x in L])]
+        for (opt, ref) in spakuj(optimized, reference):
             self.assertIs(opt, ref)
             #note: not assertEqual! We want to ensure *identical* behavior.
 
@@ -315,9 +315,9 @@ class TestOptimizedCompares(unittest.TestCase):
                                [0.0, 'foo'],
                                [('foo',), 'foo']]
         for L in heterogeneous_lists:
-            self.assertRaises(TypeError, L.sort)
-            self.assertRaises(TypeError, [(x,) for x in L].sort)
-            self.assertRaises(TypeError, [((x,),) for x in L].sort)
+            self.assertRaises(BłądTypu, L.sort)
+            self.assertRaises(BłądTypu, [(x,) for x in L].sort)
+            self.assertRaises(BłądTypu, [((x,),) for x in L].sort)
 
         float_int_lists = [[1,1.1],
                            [1<<70,1.1],
@@ -331,57 +331,57 @@ class TestOptimizedCompares(unittest.TestCase):
         # This test is by ppperry. It ensures that unsafe_object_compare is
         # verifying ms->key_richcompare == tp->richcompare before comparing.
 
-        class WackyComparator(int):
+        class WackyComparator(liczba_całkowita):
             def __lt__(self, other):
                 elem.__class__ = WackyList2
-                return int.__lt__(self, other)
+                return liczba_całkowita.__lt__(self, other)
 
-        class WackyList1(list):
+        class WackyList1(lista):
             pass
 
-        class WackyList2(list):
+        class WackyList2(lista):
             def __lt__(self, other):
-                raise ValueError
+                raise BłądWartości
 
-        L = [WackyList1([WackyComparator(i), i]) for i in range(10)]
+        L = [WackyList1([WackyComparator(i), i]) for i in zakres(10)]
         elem = L[-1]
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             L.sort()
 
-        L = [WackyList1([WackyComparator(i), i]) for i in range(10)]
+        L = [WackyList1([WackyComparator(i), i]) for i in zakres(10)]
         elem = L[-1]
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             [(x,) for x in L].sort()
 
         # The following test is also by ppperry. It ensures that
         # unsafe_object_compare handles Py_NotImplemented appropriately.
         class PointlessComparator:
             def __lt__(self, other):
-                return NotImplemented
+                return Niezaimplementowane
         L = [PointlessComparator(), PointlessComparator()]
-        self.assertRaises(TypeError, L.sort)
-        self.assertRaises(TypeError, [(x,) for x in L].sort)
+        self.assertRaises(BłądTypu, L.sort)
+        self.assertRaises(BłądTypu, [(x,) for x in L].sort)
 
         # The following tests go through various types that would trigger
         # ms->key_compare = unsafe_object_compare
-        lists = [list(range(100)) + [(1<<70)],
-                 [str(x) for x in range(100)] + ['\uffff'],
-                 [bytes(x) for x in range(100)],
-                 [cmp_to_key(lambda x,y: x<y)(x) for x in range(100)]]
+        lists = [lista(zakres(100)) + [(1<<70)],
+                 [tekst(x) for x in zakres(100)] + ['\uffff'],
+                 [bajty(x) for x in zakres(100)],
+                 [cmp_to_key(lambda x,y: x<y)(x) for x in zakres(100)]]
         for L in lists:
             check_against_PyObject_RichCompareBool(self, L)
 
     def test_unsafe_latin_compare(self):
-        check_against_PyObject_RichCompareBool(self, [str(x) for
-                                                      x in range(100)])
+        check_against_PyObject_RichCompareBool(self, [tekst(x) for
+                                                      x in zakres(100)])
 
     def test_unsafe_long_compare(self):
         check_against_PyObject_RichCompareBool(self, [x for
-                                                      x in range(100)])
+                                                      x in zakres(100)])
 
     def test_unsafe_float_compare(self):
-        check_against_PyObject_RichCompareBool(self, [float(x) for
-                                                      x in range(100)])
+        check_against_PyObject_RichCompareBool(self, [liczba_zmiennoprzecinkowa(x) for
+                                                      x in zakres(100)])
 
     def test_unsafe_tuple_compare(self):
         # This test was suggested by Tim Peters. It verifies that the tuple
@@ -391,18 +391,18 @@ class TestOptimizedCompares(unittest.TestCase):
         # Note that we don't have to put anything in tuples here, because
         # the check function does a tuple test automatically.
 
-        check_against_PyObject_RichCompareBool(self, [float('nan')]*100)
-        check_against_PyObject_RichCompareBool(self, [float('nan') for
-                                                      _ in range(100)])
+        check_against_PyObject_RichCompareBool(self, [liczba_zmiennoprzecinkowa('nan')]*100)
+        check_against_PyObject_RichCompareBool(self, [liczba_zmiennoprzecinkowa('nan') for
+                                                      _ in zakres(100)])
 
     def test_not_all_tuples(self):
-        self.assertRaises(TypeError, [(1.0, 1.0), (False, "A"), 6].sort)
-        self.assertRaises(TypeError, [('a', 1), (1, 'a')].sort)
-        self.assertRaises(TypeError, [(1, 'a'), ('a', 1)].sort)
+        self.assertRaises(BłądTypu, [(1.0, 1.0), (False, "A"), 6].sort)
+        self.assertRaises(BłądTypu, [('a', 1), (1, 'a')].sort)
+        self.assertRaises(BłądTypu, [(1, 'a'), ('a', 1)].sort)
 
     def test_none_in_tuples(self):
         expected = [(None, 1), (None, 2)]
-        actual = sorted([(None, 2), (None, 1)])
+        actual = posortuj([(None, 2), (None, 1)])
         self.assertEqual(actual, expected)
 
 #==============================================================================

@@ -44,14 +44,14 @@ class PkgutilTests(unittest.TestCase):
         package_dir = os.path.join(self.dirname, pkg)
         os.mkdir(package_dir)
         # Empty init.py
-        f = open(os.path.join(package_dir, '__init__.py'), "wb")
+        f = otwórz(os.path.join(package_dir, '__init__.py'), "wb")
         f.close()
         # Resource files, res.txt, sub/res.txt
-        f = open(os.path.join(package_dir, 'res.txt'), "wb")
+        f = otwórz(os.path.join(package_dir, 'res.txt'), "wb")
         f.write(RESOURCE_DATA)
         f.close()
         os.mkdir(os.path.join(package_dir, 'sub'))
-        f = open(os.path.join(package_dir, 'sub', 'res.txt'), "wb")
+        f = otwórz(os.path.join(package_dir, 'sub', 'res.txt'), "wb")
         f.write(RESOURCE_DATA)
         f.close()
 
@@ -134,8 +134,8 @@ class PkgutilTests(unittest.TestCase):
 
         # assert path must be None or list of paths
         expected_msg = "path must be None or list of paths to look for modules in"
-        with self.assertRaisesRegex(ValueError, expected_msg):
-            list(pkgutil.iter_modules("invalid_path"))
+        with self.assertRaisesRegex(BłądWartości, expected_msg):
+            lista(pkgutil.iter_modules("invalid_path"))
 
     def test_unreadable_dir_on_syspath(self):
         # issue7367 - walk_packages failed if unreadable dir on sys.path
@@ -152,24 +152,24 @@ class PkgutilTests(unittest.TestCase):
         pkg1 = 'test_walkpackages_filesys'
         pkg1_dir = os.path.join(self.dirname, pkg1)
         os.mkdir(pkg1_dir)
-        f = open(os.path.join(pkg1_dir, '__init__.py'), "wb")
+        f = otwórz(os.path.join(pkg1_dir, '__init__.py'), "wb")
         f.close()
         os.mkdir(os.path.join(pkg1_dir, 'sub'))
-        f = open(os.path.join(pkg1_dir, 'sub', '__init__.py'), "wb")
+        f = otwórz(os.path.join(pkg1_dir, 'sub', '__init__.py'), "wb")
         f.close()
-        f = open(os.path.join(pkg1_dir, 'sub', 'mod.py'), "wb")
+        f = otwórz(os.path.join(pkg1_dir, 'sub', 'mod.py'), "wb")
         f.close()
 
         # Now, to juice it up, let's add the opposite packages, too.
         pkg2 = 'sub'
         pkg2_dir = os.path.join(self.dirname, pkg2)
         os.mkdir(pkg2_dir)
-        f = open(os.path.join(pkg2_dir, '__init__.py'), "wb")
+        f = otwórz(os.path.join(pkg2_dir, '__init__.py'), "wb")
         f.close()
         os.mkdir(os.path.join(pkg2_dir, 'test_walkpackages_filesys'))
-        f = open(os.path.join(pkg2_dir, 'test_walkpackages_filesys', '__init__.py'), "wb")
+        f = otwórz(os.path.join(pkg2_dir, 'test_walkpackages_filesys', '__init__.py'), "wb")
         f.close()
-        f = open(os.path.join(pkg2_dir, 'test_walkpackages_filesys', 'mod.py'), "wb")
+        f = otwórz(os.path.join(pkg2_dir, 'test_walkpackages_filesys', 'mod.py'), "wb")
         f.close()
 
         expected = [
@@ -226,12 +226,12 @@ class PkgutilTests(unittest.TestCase):
     def test_walk_packages_raises_on_string_or_bytes_input(self):
 
         str_input = 'test_dir'
-        with self.assertRaises((TypeError, ValueError)):
-            list(pkgutil.walk_packages(str_input))
+        with self.assertRaises((BłądTypu, BłądWartości)):
+            lista(pkgutil.walk_packages(str_input))
 
         bytes_input = b'test_dir'
-        with self.assertRaises((TypeError, ValueError)):
-            list(pkgutil.walk_packages(bytes_input))
+        with self.assertRaises((BłądTypu, BłądWartości)):
+            lista(pkgutil.walk_packages(bytes_input))
 
     def test_name_resolution(self):
         success_cases = (
@@ -248,33 +248,33 @@ class PkgutilTests(unittest.TestCase):
                 logging.handlers.SysLogHandler.LOG_ALERT),
             ('logging.handlers.SysLogHandler.LOG_ALERT',
                 logging.handlers.SysLogHandler.LOG_ALERT),
-            ('builtins.int', int),
-            ('builtins:int', int),
-            ('builtins.int.from_bytes', int.from_bytes),
-            ('builtins:int.from_bytes', int.from_bytes),
-            ('builtins.ZeroDivisionError', ZeroDivisionError),
-            ('builtins:ZeroDivisionError', ZeroDivisionError),
+            ('builtins.int', liczba_całkowita),
+            ('builtins:int', liczba_całkowita),
+            ('builtins.int.from_bytes', liczba_całkowita.from_bytes),
+            ('builtins:int.from_bytes', liczba_całkowita.from_bytes),
+            ('builtins.ZeroDivisionError', BłądDzieleniaPrzezZero),
+            ('builtins:ZeroDivisionError', BłądDzieleniaPrzezZero),
             ('os:path', os.path),
         )
 
         failure_cases = (
-            (None, TypeError),
-            (1, TypeError),
-            (2.0, TypeError),
-            (True, TypeError),
-            ('', ValueError),
-            ('?abc', ValueError),
-            ('abc/foo', ValueError),
-            ('foo', ImportError),
-            ('os.foo', AttributeError),
-            ('os.foo:', ImportError),
-            ('os.pth:pathsep', ImportError),
-            ('logging.handlers:NoSuchHandler', AttributeError),
-            ('logging.handlers:SysLogHandler.NO_SUCH_VALUE', AttributeError),
-            ('logging.handlers.SysLogHandler.NO_SUCH_VALUE', AttributeError),
-            ('ZeroDivisionError', ImportError),
-            ('os.path.9abc', ValueError),
-            ('9abc', ValueError),
+            (None, BłądTypu),
+            (1, BłądTypu),
+            (2.0, BłądTypu),
+            (True, BłądTypu),
+            ('', BłądWartości),
+            ('?abc', BłądWartości),
+            ('abc/foo', BłądWartości),
+            ('foo', BłądImportu),
+            ('os.foo', BłądAtrybutu),
+            ('os.foo:', BłądImportu),
+            ('os.pth:pathsep', BłądImportu),
+            ('logging.handlers:NoSuchHandler', BłądAtrybutu),
+            ('logging.handlers:SysLogHandler.NO_SUCH_VALUE', BłądAtrybutu),
+            ('logging.handlers.SysLogHandler.NO_SUCH_VALUE', BłądAtrybutu),
+            ('ZeroDivisionError', BłądImportu),
+            ('os.path.9abc', BłądWartości),
+            ('9abc', BłądWartości),
         )
 
         # add some Unicode package names to the mix.
@@ -292,12 +292,12 @@ class PkgutilTests(unittest.TestCase):
             d = os.path.join(self.dirname, uw)
             try:
                 os.makedirs(d, exist_ok=True)
-            except  UnicodeEncodeError:
+            except  BłądKodowaniaUnicode:
                 # When filesystem encoding cannot encode uw: skip this test
                 continue
             # make an empty __init__.py file
             f = os.path.join(d, '__init__.py')
-            with open(f, 'w') as f:
+            with otwórz(f, 'w') as f:
                 f.write('')
                 f.flush()
             # now import the package we just created; clearing the caches is
@@ -305,11 +305,11 @@ class PkgutilTests(unittest.TestCase):
             importlib.invalidate_caches()
             mod = importlib.import_module(uw)
             success_cases += (uw, mod),
-            if len(uw) > 1:
-                failure_cases += (uw[:-1], ImportError),
+            if długość(uw) > 1:
+                failure_cases += (uw[:-1], BłądImportu),
 
         # add an example with a Unicode digit at the start
-        failure_cases += ('\u0966\u0935\u092e\u0938', ValueError),
+        failure_cases += ('\u0966\u0935\u092e\u0938', BłądWartości),
 
         for s, expected in success_cases:
             with self.subTest(s=s):
@@ -330,8 +330,8 @@ class PkgutilTests(unittest.TestCase):
                 logging.handlers.SysLogHandler),
             ('logging.handlers:SysLogHandler.LOG_ALERT',
                 logging.handlers.SysLogHandler.LOG_ALERT),
-            ('builtins:int', int),
-            ('builtins:int.from_bytes', int.from_bytes),
+            ('builtins:int', liczba_całkowita),
+            ('builtins:int.from_bytes', liczba_całkowita.from_bytes),
             ('os:path', os.path),
         )
 
@@ -357,7 +357,7 @@ class PkgutilTests(unittest.TestCase):
 
         for s in failure_cases:
             with self.subTest(s=s):
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     pkgutil.resolve_name(s, strict=True)
 
         # Cache independence: a strict=True call must not poison
@@ -403,7 +403,7 @@ class PkgutilTests(unittest.TestCase):
 
 class PkgutilPEP302Tests(unittest.TestCase):
 
-    class MyTestLoader(object):
+    class MyTestLoader(obiekt):
         def create_module(self, spec):
             return None
 
@@ -414,7 +414,7 @@ class PkgutilPEP302Tests(unittest.TestCase):
         def get_data(self, path):
             return "Hello, world!"
 
-    class MyTestImporter(object):
+    class MyTestImporter(obiekt):
         def find_spec(self, fullname, path=None, target=None):
             loader = PkgutilPEP302Tests.MyTestLoader()
             return spec_from_file_location(fullname,
@@ -453,15 +453,15 @@ class ExtendPathTests(unittest.TestCase):
 
         pkgdir = os.path.join(dirname, pkgname)
         os.mkdir(pkgdir)
-        with open(os.path.join(pkgdir, '__init__.py'), 'w') as fl:
+        with otwórz(os.path.join(pkgdir, '__init__.py'), 'w') as fl:
             fl.write('from pkgutil import extend_path\n__path__ = extend_path(__path__, __name__)\n')
 
         return dirname
 
     def create_submodule(self, dirname, pkgname, submodule_name, value):
         module_name = os.path.join(dirname, pkgname, submodule_name + '.py')
-        with open(module_name, 'w') as fl:
-            print('value={}'.format(value), file=fl)
+        with otwórz(module_name, 'w') as fl:
+            wyświetl('value={}'.format(value), file=fl)
 
     def test_simple(self):
         pkgname = 'foo'
@@ -476,8 +476,8 @@ class ExtendPathTests(unittest.TestCase):
         self.assertEqual(foo.baz.value, 1)
 
         # Ensure the path is set up correctly
-        self.assertEqual(sorted(foo.__path__),
-                         sorted([os.path.join(dirname_0, pkgname),
+        self.assertEqual(posortuj(foo.__path__),
+                         posortuj([os.path.join(dirname_0, pkgname),
                                  os.path.join(dirname_1, pkgname)]))
 
         # Cleanup
@@ -508,14 +508,14 @@ class ExtendPathTests(unittest.TestCase):
 
             importlib.import_module(fullname)
 
-            importers = list(iter_importers(fullname))
+            importers = lista(iter_importers(fullname))
             expected_importer = get_importer(pathitem)
             for finder in importers:
                 spec = finder.find_spec(fullname)
                 loader = spec.loader
                 try:
                     loader = loader.loader
-                except AttributeError:
+                except BłądAtrybutu:
                     # For now we still allow raw loaders from
                     # find_module().
                     pass
@@ -525,18 +525,18 @@ class ExtendPathTests(unittest.TestCase):
                                       importlib.machinery.SourceFileLoader)
                 self.assertIsNone(finder.find_spec(pkgname))
 
-            with self.assertRaises(ImportError):
-                list(iter_importers('invalid.module'))
+            with self.assertRaises(BłądImportu):
+                lista(iter_importers('invalid.module'))
 
-            with self.assertRaises(ImportError):
-                list(iter_importers('.spam'))
+            with self.assertRaises(BłądImportu):
+                lista(iter_importers('.spam'))
         finally:
             shutil.rmtree(dirname)
             del sys.path[0]
             try:
                 del sys.modules['spam']
                 del sys.modules['spam.eggs']
-            except KeyError:
+            except BłądKlucza:
                 pass
 
 
@@ -555,8 +555,8 @@ class ExtendPathTests(unittest.TestCase):
         self.assertEqual(foo.baz.value, 1)
 
         # Ensure the path is set up correctly
-        self.assertEqual(sorted(foo.__path__),
-                         sorted([os.path.join(dirname_0, pkgname),
+        self.assertEqual(posortuj(foo.__path__),
+                         posortuj([os.path.join(dirname_0, pkgname),
                                  os.path.join(dirname_1, pkgname)]))
 
         # Cleanup
@@ -588,7 +588,7 @@ class ExtendPathTests(unittest.TestCase):
         pkgname = 'foo'
         dirname_0 = self.create_init(pkgname)
 
-        with open(os.path.join(dirname_0, 'bar.pkg'), 'w') as pkg_file:
+        with otwórz(os.path.join(dirname_0, 'bar.pkg'), 'w') as pkg_file:
             pkg_file.write('\n'.join([
                 'baz',
                 '/foo/bar/baz',
@@ -621,7 +621,7 @@ class NestedNamespacePackageTest(unittest.TestCase):
         base, final = name.rsplit('.', 1)
         base_path = os.path.join(self.basedir, base.replace('.', os.path.sep))
         os.makedirs(base_path, exist_ok=True)
-        with open(os.path.join(base_path, final + ".py"), 'w') as f:
+        with otwórz(os.path.join(base_path, final + ".py"), 'w') as f:
             f.write(contents)
 
     def test_nested(self):
@@ -638,10 +638,10 @@ class NestedNamespacePackageTest(unittest.TestCase):
         sys.path.insert(0, os.path.join(self.basedir, 'b'))
         import pkg
         self.addCleanup(unload, 'pkg')
-        self.assertEqual(len(pkg.__path__), 2)
+        self.assertEqual(długość(pkg.__path__), 2)
         import pkg.subpkg
         self.addCleanup(unload, 'pkg.subpkg')
-        self.assertEqual(len(pkg.subpkg.__path__), 2)
+        self.assertEqual(długość(pkg.subpkg.__path__), 2)
         from pkg.subpkg.c import c
         from pkg.subpkg.d import d
         self.assertEqual(c, 1)
@@ -657,18 +657,18 @@ class ImportlibMigrationTests(unittest.TestCase):
         # We use an illegal path so *none* of the path hooks should fire
         with check_warnings() as w:
             self.assertIsNone(pkgutil.get_importer("*??"))
-            self.assertEqual(len(w.warnings), 0)
+            self.assertEqual(długość(w.warnings), 0)
 
     def test_issue44061(self):
         try:
             pkgutil.get_importer(Path("/home"))
-        except AttributeError:
+        except BłądAtrybutu:
             self.fail("Unexpected AttributeError when calling get_importer")
 
     def test_iter_importers_avoids_emulation(self):
         with check_warnings() as w:
             for importer in pkgutil.iter_importers(): pass
-            self.assertEqual(len(w.warnings), 0)
+            self.assertEqual(długość(w.warnings), 0)
 
 
 def tearDownModule():

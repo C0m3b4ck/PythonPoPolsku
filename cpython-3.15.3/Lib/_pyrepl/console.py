@@ -42,17 +42,17 @@ if TYPE_CHECKING:
 
 @dataclass
 class Event:
-    evt: str
-    data: str
-    raw: bytes = b""
+    evt: tekst
+    data: tekst
+    raw: bajty = b""
 
 
 @dataclass
 class Console(ABC):
     posxy: CursorXY = (0, 0)
-    height: int = 25
-    width: int = 80
-    _redraw_debug_palette: tuple[str, ...] = (
+    height: liczba_całkowita = 25
+    width: liczba_całkowita = 80
+    _redraw_debug_palette: krotka[tekst, ...] = (
         "\x1b[41m",
         "\x1b[42m",
         "\x1b[43m",
@@ -63,19 +63,19 @@ class Console(ABC):
 
     def __init__(
         self,
-        f_in: IO[bytes] | int = 0,
-        f_out: IO[bytes] | int = 1,
-        term: str = "",
-        encoding: str = "",
+        f_in: IO[bajty] | liczba_całkowita = 0,
+        f_out: IO[bajty] | liczba_całkowita = 1,
+        term: tekst = "",
+        encoding: tekst = "",
     ):
         self.encoding = encoding or sys.getdefaultencoding()
 
-        if isinstance(f_in, int):
+        if jest_instancją(f_in, liczba_całkowita):
             self.input_fd = f_in
         else:
             self.input_fd = f_in.fileno()
 
-        if isinstance(f_out, int):
+        if jest_instancją(f_out, liczba_całkowita):
             self.output_fd = f_out
         else:
             self.output_fd = f_out.fileno()
@@ -86,9 +86,9 @@ class Console(ABC):
         self._rendered_screen = RenderedScreen.empty()
         self._redraw_visual_cycle = 0
 
-    @property
-    def screen(self) -> list[str]:
-        return list(self._rendered_screen.screen_lines)
+    @właściwość
+    def screen(self) -> lista[tekst]:
+        return lista(self._rendered_screen.screen_lines)
 
     def sync_rendered_screen(
         self,
@@ -101,7 +101,7 @@ class Console(ABC):
         self._rendered_screen = rendered_screen
         trace(
             "console.sync_rendered_screen lines={lines} cursor={cursor}",
-            lines=len(rendered_screen.composed_lines),
+            lines=długość(rendered_screen.composed_lines),
             cursor=posxy,
         )
 
@@ -109,13 +109,13 @@ class Console(ABC):
         self._rendered_screen = RenderedScreen.empty()
         trace("console.invalidate_render_state")
 
-    def begin_redraw_visualization(self) -> str | None:
+    def begin_redraw_visualization(self) -> tekst | None:
         if "PYREPL_VISUALIZE_REDRAWS" not in os.environ:
             return None
 
         palette = self._redraw_debug_palette
         cycle = self._redraw_visual_cycle
-        style = palette[cycle % len(palette)]
+        style = palette[cycle % długość(palette)]
         self._redraw_visual_cycle = cycle + 1
         trace(
             "console.begin_redraw_visualization cycle={cycle} style={style!r}",
@@ -134,26 +134,26 @@ class Console(ABC):
     def restore(self) -> None: ...
 
     @abstractmethod
-    def move_cursor(self, x: int, y: int) -> None: ...
+    def move_cursor(self, x: liczba_całkowita, y: liczba_całkowita) -> None: ...
 
     @abstractmethod
-    def set_cursor_vis(self, visible: bool) -> None: ...
+    def set_cursor_vis(self, visible: logiczna) -> None: ...
 
     @abstractmethod
-    def getheightwidth(self) -> tuple[int, int]:
+    def getheightwidth(self) -> krotka[liczba_całkowita, liczba_całkowita]:
         """Return (height, width) where height and width are the height
         and width of the terminal window in characters."""
         ...
 
     @abstractmethod
-    def get_event(self, block: bool = True) -> Event | None:
+    def get_event(self, block: logiczna = True) -> Event | None:
         """Return an Event instance.  Returns None if |block| is false
         and there is no event pending, otherwise waits for the
         completion of an event."""
         ...
 
     @abstractmethod
-    def push_char(self, char: int | bytes) -> None:
+    def push_char(self, char: liczba_całkowita | bajty) -> None:
         """
         Push a character to the console event queue.
         """
@@ -191,14 +191,14 @@ class Console(ABC):
         ...
 
     @abstractmethod
-    def wait(self, timeout: float | None) -> bool:
+    def wait(self, timeout: liczba_zmiennoprzecinkowa | None) -> logiczna:
         """Wait for an event. The return value is True if an event is
         available, False if the timeout has been reached. If timeout is
         None, wait forever. The timeout is in milliseconds."""
         ...
 
-    @property
-    def input_hook(self) -> Callable[[], int] | None:
+    @właściwość
+    def input_hook(self) -> Callable[[], liczba_całkowita] | None:
         """Returns the current input hook."""
         ...
 
@@ -207,20 +207,20 @@ class Console(ABC):
 
 
 class InteractiveColoredConsole(code.InteractiveConsole):
-    STATEMENT_FAILED = object()
+    STATEMENT_FAILED = obiekt()
 
     def __init__(
         self,
-        locals: dict[str, object] | None = None,
-        filename: str = "<console>",
+        locals: słownik[tekst, obiekt] | None = None,
+        filename: tekst = "<console>",
         *,
-        local_exit: bool = False,
+        local_exit: logiczna = False,
     ) -> None:
-        super().__init__(locals=locals, filename=filename, local_exit=local_exit)
+        nadklasa().__init__(locals=locals, filename=filename, local_exit=local_exit)
         self.can_colorize = _colorize.can_colorize()
 
     def showsyntaxerror(self, filename=None, **kwargs):
-        super().showsyntaxerror(filename=filename, **kwargs)
+        nadklasa().showsyntaxerror(filename=filename, **kwargs)
 
     def _excepthook(self, typ, value, tb):
         import traceback
@@ -232,10 +232,10 @@ class InteractiveColoredConsole(code.InteractiveConsole):
 
     def runcode(self, code):
         try:
-            exec(code, self.locals)
-        except SystemExit:
+            wykonaj(code, self.locals)
+        except WyjścieSystemowe:
             raise
-        except BaseException:
+        except BłądPodstawowy:
             self.showtraceback()
             return self.STATEMENT_FAILED
         return None
@@ -249,7 +249,7 @@ class InteractiveColoredConsole(code.InteractiveConsole):
                 ast.PyCF_ONLY_AST,
                 incomplete_input=False,
             )
-        except SyntaxError as e:
+        except BłądSkładni as e:
             # If it looks like pip install was entered (a common beginner
             # mistake), provide a hint to use the system command prompt.
             if re.match(r"^\s*(pip3?|py(thon3?)? -m pip) install.*", source):
@@ -261,7 +261,7 @@ class InteractiveColoredConsole(code.InteractiveConsole):
                 )
             self.showsyntaxerror(filename, source=source)
             return False
-        except Exception:
+        except Wyjątek:
             self.showsyntaxerror(filename, source=source)
             return False
         if tree.body:
@@ -273,7 +273,7 @@ class InteractiveColoredConsole(code.InteractiveConsole):
             try:
                 code = self.compile.compiler(item, filename, the_symbol)
                 linecache._register_code(code, source, filename)
-            except SyntaxError as e:
+            except BłądSkładni as e:
                 if e.args[0] == "'await' outside function":
                     python = os.path.basename(sys.executable)
                     e.add_note(
@@ -282,7 +282,7 @@ class InteractiveColoredConsole(code.InteractiveConsole):
                     )
                 self.showsyntaxerror(filename, source=source)
                 return False
-            except Exception:
+            except Wyjątek:
                 self.showsyntaxerror(filename, source=source)
                 return False
 

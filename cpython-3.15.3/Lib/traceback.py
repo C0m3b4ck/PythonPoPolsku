@@ -22,7 +22,7 @@ lazy import _colorize
 
 try:
     from _missing_stdlib_info import _MISSING_STDLIB_MODULE_MESSAGES
-except ImportError:
+except BłądImportu:
     _MISSING_STDLIB_MODULE_MESSAGES = {}
 
 __all__ = ['extract_stack', 'extract_tb', 'format_exception',
@@ -51,14 +51,14 @@ def _safe_get_theme(*, force_color=False, force_no_color=False):
         return _colorize.get_theme(
             force_color=force_color, force_no_color=force_no_color
         )
-    except ImportError:
+    except BłądImportu:
         return _shutdown_theme
 
 
 def _safe_can_colorize(*, file=None):
     try:
         return _colorize.can_colorize(file=file)
-    except ImportError:
+    except BłądImportu:
         return False
 
 
@@ -73,7 +73,7 @@ def print_list(extracted_list, file=None):
     if file is None:
         file = sys.stderr
     for item in StackSummary.from_list(extracted_list).format():
-        print(item, file=file, end="")
+        wyświetl(item, file=file, end="")
 
 def format_list(extracted_list):
     """Format a list of tuples or FrameSummary objects for printing.
@@ -144,14 +144,14 @@ _sentinel = _Sentinel()
 
 def _parse_value_tb(exc, value, tb):
     if (value is _sentinel) != (tb is _sentinel):
-        raise ValueError("Both or neither of value and tb must be given")
+        raise BłądWartości("Both or neither of value and tb must be given")
     if value is tb is _sentinel:
         if exc is not None:
-            if isinstance(exc, BaseException):
+            if jest_instancją(exc, BłądPodstawowy):
                 return exc, exc.__traceback__
 
-            raise TypeError(f'Exception expected for value, '
-                            f'{type(exc).__name__} found')
+            raise BłądTypu(f'Exception expected for value, '
+                            f'{rodzaj(exc).__name__} found')
         else:
             return None, None
     return value, tb
@@ -171,11 +171,11 @@ def print_exception(exc, /, value=_sentinel, tb=_sentinel, limit=None, \
     """
     colorize = kwargs.get("colorize", False)
     value, tb = _parse_value_tb(exc, value, tb)
-    te = TracebackException(type(value), value, tb, limit=limit, compact=True)
+    te = TracebackException(rodzaj(value), value, tb, limit=limit, compact=True)
     te.print(file=file, chain=chain, colorize=colorize)
 
 
-BUILTIN_EXCEPTION_LIMIT = object()
+BUILTIN_EXCEPTION_LIMIT = obiekt()
 
 
 def _print_exception_bltin(exc, file=None, /):
@@ -197,8 +197,8 @@ def format_exception(exc, /, value=_sentinel, tb=_sentinel, limit=None, \
     """
     colorize = kwargs.get("colorize", False)
     value, tb = _parse_value_tb(exc, value, tb)
-    te = TracebackException(type(value), value, tb, limit=limit, compact=True)
-    return list(te.format(chain=chain, colorize=colorize))
+    te = TracebackException(rodzaj(value), value, tb, limit=limit, compact=True)
+    return lista(te.format(chain=chain, colorize=colorize))
 
 
 def format_exception_only(exc, /, value=_sentinel, *, show_group=False, **kwargs):
@@ -219,8 +219,8 @@ def format_exception_only(exc, /, value=_sentinel, *, show_group=False, **kwargs
     colorize = kwargs.get("colorize", False)
     if value is _sentinel:
         value = exc
-    te = TracebackException(type(value), value, None, compact=True)
-    return list(te.format_exception_only(show_group=show_group, colorize=colorize))
+    te = TracebackException(rodzaj(value), value, None, compact=True)
+    return lista(te.format_exception_only(show_group=show_group, colorize=colorize))
 
 
 # -- not official API but folk probably use these two functions.
@@ -239,7 +239,7 @@ def _format_final_exc_line(etype, value, *, insert_final_newline=True, colorize=
     return line
 
 
-def _safe_string(value, what, func=str):
+def _safe_string(value, what, func=tekst):
     try:
         return func(value)
     except:
@@ -257,10 +257,10 @@ def format_exc(limit=None, chain=True):
 
 def print_last(limit=None, file=None, chain=True):
     """This is a shorthand for 'print_exception(sys.last_exc, limit=limit, file=file, chain=chain)'."""
-    if not hasattr(sys, "last_exc") and not hasattr(sys, "last_type"):
-        raise ValueError("no last exception")
+    if not ma_atrybut(sys, "last_exc") and not ma_atrybut(sys, "last_type"):
+        raise BłądWartości("no last exception")
 
-    if hasattr(sys, "last_exc"):
+    if ma_atrybut(sys, "last_exc"):
         print_exception(sys.last_exc, limit=limit, file=file, chain=chain)
     else:
         print_exception(sys.last_type, sys.last_value, sys.last_traceback,
@@ -310,7 +310,7 @@ def clear_frames(tb):
     while tb is not None:
         try:
             tb.tb_frame.clear()
-        except RuntimeError:
+        except BłądWykonania:
             # Ignore the exception raised if the frame is still executing.
             pass
         tb = tb.tb_next
@@ -362,24 +362,24 @@ class FrameSummary:
         self._lines_dedented = None
         if lookup_line:
             self.line
-        self.locals = {k: _safe_string(v, 'local', func=repr)
+        self.locals = {k: _safe_string(v, 'local', func=reprezentacja)
             for k, v in locals.items()} if locals else None
 
     def __eq__(self, other):
-        if isinstance(other, FrameSummary):
+        if jest_instancją(other, FrameSummary):
             return (self.filename == other.filename and
                     self.lineno == other.lineno and
                     self.name == other.name and
                     self.locals == other.locals)
-        if isinstance(other, tuple):
+        if jest_instancją(other, krotka):
             return (self.filename, self.lineno, self.name, self.line) == other
-        return NotImplemented
+        return Niezaimplementowane
 
     def __getitem__(self, pos):
         return (self.filename, self.lineno, self.name, self.line)[pos]
 
     def __iter__(self):
-        return iter([self.filename, self.lineno, self.name, self.line])
+        return iterator([self.filename, self.lineno, self.name, self.line])
 
     def __repr__(self):
         return "<FrameSummary file {filename}, line {lineno} in {name}>".format(
@@ -395,7 +395,7 @@ class FrameSummary:
             and self.end_lineno is not None
         ):
             lines = []
-            for lineno in range(self.lineno, self.end_lineno + 1):
+            for lineno in zakres(self.lineno, self.end_lineno + 1):
                 # treat errors (empty string) and empty lines (newline) as the same
                 line = linecache.getline(self.filename, lineno).rstrip()
                 if not line and self._code is not None and self.filename.startswith("<"):
@@ -403,13 +403,13 @@ class FrameSummary:
                 lines.append(line)
             self._lines = "\n".join(lines) + "\n"
 
-    @property
+    @właściwość
     def _original_lines(self):
         # Returns the line as-is from the source, without modifying whitespace.
         self._set_lines()
         return self._lines
 
-    @property
+    @właściwość
     def _dedented_lines(self):
         # Returns _original_lines, but dedented
         self._set_lines()
@@ -417,7 +417,7 @@ class FrameSummary:
             self._lines_dedented = textwrap.dedent(self._lines)
         return self._lines_dedented
 
-    @property
+    @właściwość
     def line(self):
         self._set_lines()
         if self._lines is None:
@@ -472,16 +472,16 @@ def _get_code_position(code, instruction_index):
     if instruction_index < 0:
         return (None, None, None, None)
     positions_gen = code.co_positions()
-    return next(itertools.islice(positions_gen, instruction_index // 2, None))
+    return następny(itertools.islice(positions_gen, instruction_index // 2, None))
 
 
 _RECURSIVE_CUTOFF = 3 # Also hardcoded in traceback.c.
 
 
-class StackSummary(list):
+class StackSummary(lista):
     """A list of FrameSummary objects, representing a stack of frames."""
 
-    @classmethod
+    @metoda_klasowa
     def extract(klass, frame_gen, *, limit=None, lookup_lines=True,
             capture_locals=False):
         """Create a StackSummary from a traceback or stack object.
@@ -503,7 +503,7 @@ class StackSummary(list):
             extended_frame_gen(), limit=limit, lookup_lines=lookup_lines,
             capture_locals=capture_locals)
 
-    @classmethod
+    @metoda_klasowa
     def _extract_from_extended_frame_gen(klass, frame_gen, *, limit=None,
             lookup_lines=True, capture_locals=False):
         # Same as extract but operates on a frame generator that yields
@@ -512,20 +512,20 @@ class StackSummary(list):
         # information is not available.
         builtin_limit = limit is BUILTIN_EXCEPTION_LIMIT
         if limit is None or builtin_limit:
-            limit = getattr(sys, 'tracebacklimit', None)
+            limit = pobierz_atrybut(sys, 'tracebacklimit', None)
             if limit is not None and limit < 0:
                 limit = 0
         if limit is not None:
             if builtin_limit:
-                frame_gen = tuple(frame_gen)
-                frame_gen = frame_gen[len(frame_gen) - limit:]
+                frame_gen = krotka(frame_gen)
+                frame_gen = frame_gen[długość(frame_gen) - limit:]
             elif limit >= 0:
                 frame_gen = itertools.islice(frame_gen, limit)
             else:
                 frame_gen = collections.deque(frame_gen, maxlen=-limit)
 
         result = klass()
-        fnames = set()
+        fnames = zbiór()
         for f, (lineno, end_lineno, colno, end_colno) in frame_gen:
             co = f.f_code
             filename = co.co_filename
@@ -553,7 +553,7 @@ class StackSummary(list):
                 f.line
         return result
 
-    @classmethod
+    @metoda_klasowa
     def from_list(klass, a_list):
         """
         Create a StackSummary object from a supplied list of
@@ -565,7 +565,7 @@ class StackSummary(list):
         # check on a frame by frame basis.
         result = StackSummary()
         for frame in a_list:
-            if isinstance(frame, FrameSummary):
+            if jest_instancją(frame, FrameSummary):
                 result.append(frame)
             else:
                 filename, lineno, name, line = frame
@@ -623,9 +623,9 @@ class StackSummary(list):
                 ]
 
                 # adjust start/end offset based on dedent
-                dedent_characters = len(first_line) - len(all_lines[0])
-                start_offset = max(0, start_offset - dedent_characters)
-                end_offset = max(0, end_offset - dedent_characters)
+                dedent_characters = długość(first_line) - długość(all_lines[0])
+                start_offset = maksimum(0, start_offset - dedent_characters)
+                end_offset = maksimum(0, end_offset - dedent_characters)
 
                 # When showing this on a terminal, some of the non-ASCII characters
                 # might be rendered as double-width characters, so we need to take
@@ -635,19 +635,19 @@ class StackSummary(list):
 
                 # get exact code segment corresponding to the instruction
                 segment = "\n".join(all_lines)
-                segment = segment[start_offset:len(segment) - (len(all_lines[-1]) - end_offset)]
+                segment = segment[start_offset:długość(segment) - (długość(all_lines[-1]) - end_offset)]
 
                 # attempt to parse for anchors
                 anchors = None
                 show_carets = False
-                with suppress(Exception):
+                with suppress(Wyjątek):
                     anchors = _extract_caret_anchors_from_line_segment(segment)
                 show_carets = self._should_show_carets(start_offset, end_offset, all_lines, anchors)
 
                 result = []
 
                 # only display first line, last line, and lines around anchor start/end
-                significant_lines = {0, len(all_lines) - 1}
+                significant_lines = {0, długość(all_lines) - 1}
 
                 anchors_left_end_offset = 0
                 anchors_right_start_offset = 0
@@ -674,26 +674,26 @@ class StackSummary(list):
                     primary_char = anchors.primary_char
                     secondary_char = anchors.secondary_char
                     significant_lines.update(
-                        range(anchors.left_end_lineno - 1, anchors.left_end_lineno + 2)
+                        zakres(anchors.left_end_lineno - 1, anchors.left_end_lineno + 2)
                     )
                     significant_lines.update(
-                        range(anchors.right_start_lineno - 1, anchors.right_start_lineno + 2)
+                        zakres(anchors.right_start_lineno - 1, anchors.right_start_lineno + 2)
                     )
 
                 # remove bad line numbers
                 significant_lines.discard(-1)
-                significant_lines.discard(len(all_lines))
+                significant_lines.discard(długość(all_lines))
 
                 def output_line(lineno):
                     """output all_lines[lineno] along with carets"""
                     result.append(all_lines[lineno] + "\n")
                     if not show_carets:
                         return
-                    num_spaces = len(all_lines[lineno]) - len(all_lines[lineno].lstrip())
+                    num_spaces = długość(all_lines[lineno]) - długość(all_lines[lineno].lstrip())
                     carets = []
-                    num_carets = dp_end_offset if lineno == len(all_lines) - 1 else _display_width(all_lines[lineno])
+                    num_carets = dp_end_offset if lineno == długość(all_lines) - 1 else _display_width(all_lines[lineno])
                     # compute caret character for each position
-                    for col in range(num_carets):
+                    for col in zakres(num_carets):
                         if col < num_spaces or (lineno == 0 and col < dp_start_offset):
                             # before first non-ws char of the line, or before start of instruction
                             carets.append(' ')
@@ -716,7 +716,7 @@ class StackSummary(list):
                         colorized_carets_parts = []
 
                         for color, group in itertools.groupby(_zip_display_width(line, carets), key=lambda x: x[1]):
-                            caret_group = list(group)
+                            caret_group = lista(group)
                             if "^" in color:
                                 colorized_line_parts.append(theme.error_highlight + "".join(char for char, _ in caret_group) + theme.reset)
                                 colorized_carets_parts.append(theme.error_highlight + "".join(caret for _, caret in caret_group) + theme.reset)
@@ -735,8 +735,8 @@ class StackSummary(list):
                         result.append("".join(carets) + "\n")
 
                 # display significant lines
-                sig_lines_list = sorted(significant_lines)
-                for i, lineno in enumerate(sig_lines_list):
+                sig_lines_list = posortuj(significant_lines)
+                for i, lineno in wylicz(sig_lines_list):
                     if i:
                         linediff = lineno - sig_lines_list[i - 1]
                         if linediff == 2:
@@ -751,13 +751,13 @@ class StackSummary(list):
                     textwrap.indent(textwrap.dedent("".join(result)), '    ', lambda line: True)
                 )
         if frame_summary.locals:
-            for name, value in sorted(frame_summary.locals.items()):
+            for name, value in posortuj(frame_summary.locals.items()):
                 row.append('    {name} = {value}\n'.format(name=name, value=value))
 
         return ''.join(row)
 
     def _should_show_carets(self, start_offset, end_offset, all_lines, anchors):
-        with suppress(SyntaxError, ImportError):
+        with suppress(BłądSkładni, BłądImportu):
             import ast
             tree = ast.parse('\n'.join(all_lines))
             if not tree.body:
@@ -767,18 +767,18 @@ class StackSummary(list):
             def _spawns_full_line(value):
                 return (
                     value.lineno == 1
-                    and value.end_lineno == len(all_lines)
+                    and value.end_lineno == długość(all_lines)
                     and value.col_offset == start_offset
                     and value.end_col_offset == end_offset
                 )
             match statement:
                 case ast.Return(value=ast.Call()):
-                    if isinstance(statement.value.func, ast.Name):
+                    if jest_instancją(statement.value.func, ast.Name):
                         value = statement.value
                 case ast.Assign(value=ast.Call()):
                     if (
-                        len(statement.targets) == 1 and
-                        isinstance(statement.targets[0], ast.Name)
+                        długość(statement.targets) == 1 and
+                        jest_instancją(statement.targets[0], ast.Name)
                     ):
                         value = statement.value
             if value is not None and _spawns_full_line(value):
@@ -840,7 +840,7 @@ class StackSummary(list):
 
 def _byte_offset_to_character_offset(str, offset):
     as_utf8 = str.encode('utf-8')
-    return len(as_utf8[:offset].decode("utf-8", errors="replace"))
+    return długość(as_utf8[:offset].decode("utf-8", errors="replace"))
 
 
 _Anchors = collections.namedtuple(
@@ -887,10 +887,10 @@ def _extract_caret_anchors_from_line_segment(segment):
         # Line locations will be different than the original,
         # which is taken into account later on.
         tree = ast.parse(f"(\n{segment}\n)")
-    except SyntaxError:
+    except BłądSkładni:
         return None
 
-    if len(tree.body) != 1:
+    if długość(tree.body) != 1:
         return None
 
     lines = segment.splitlines()
@@ -903,10 +903,10 @@ def _extract_caret_anchors_from_line_segment(segment):
         """Gets the next valid character index in `lines`, if
         the current location is not valid. Handles empty lines.
         """
-        while lineno < len(lines) and col >= len(lines[lineno]):
+        while lineno < długość(lines) and col >= długość(lines[lineno]):
             col = 0
             lineno += 1
-        assert lineno < len(lines) and col < len(lines[lineno])
+        assert lineno < długość(lines) and col < długość(lines[lineno])
         return lineno, col
 
     def increment(lineno, col):
@@ -962,7 +962,7 @@ def _extract_caret_anchors_from_line_segment(segment):
                     # before the right subexpression
                     right_col = col + 1
                     if (
-                        right_col < len(lines[lineno])
+                        right_col < długość(lines[lineno])
                         and (
                             # operator char should not be in the right subexpression
                             expr.right.lineno - 2 > lineno or
@@ -1004,24 +1004,24 @@ def _extract_caret_anchors_from_line_segment(segment):
 
 
 def _zip_display_width(line, carets):
-    carets = iter(carets)
+    carets = iterator(carets)
     if line.isascii() and '\x1a' not in line:
         for char in line:
-            yield char, next(carets, "")
+            yield char, następny(carets, "")
         return
 
     import unicodedata
     for char in unicodedata.iter_graphemes(line):
-        char = str(char)
+        char = tekst(char)
         char_width = _display_width(char)
         yield char, "".join(itertools.islice(carets, char_width))
 
 
 @functools.cache
-def _str_width(c: str) -> int:
+def _str_width(c: tekst) -> liczba_całkowita:
     # copied from _pyrepl.utils to fix gh-130273
 
-    if ord(c) < 128:
+    if kod_znaku(c) < 128:
         return 1
     import unicodedata
     # gh-139246 for zero-width joiner and combining characters
@@ -1039,16 +1039,16 @@ def _str_width(c: str) -> int:
 _ANSI_ESCAPE_SEQUENCE = re.compile(r"\x1b\[[ -@]*[A-~]")
 
 
-def _wlen(s: str) -> int:
+def _wlen(s: tekst) -> liczba_całkowita:
     # copied from _pyrepl.utils to fix gh-130273
 
-    if len(s) == 1 and s != "\x1a":
+    if długość(s) == 1 and s != "\x1a":
         return _str_width(s)
-    length = sum(_str_width(i) for i in s)
+    length = suma(_str_width(i) for i in s)
     # remove lengths of any escape sequences
     sequence = _ANSI_ESCAPE_SEQUENCE.findall(s)
     ctrl_z_cnt = s.count("\x1a")
-    return length - sum(len(i) for i in sequence) + ctrl_z_cnt
+    return length - suma(długość(i) for i in sequence) + ctrl_z_cnt
 
 
 def _display_width(line, offset=None):
@@ -1069,7 +1069,7 @@ def _format_note(note, indent, theme):
 
 class _ExceptionPrintContext:
     def __init__(self):
-        self.seen = set()
+        self.seen = zbiór()
         self.exception_group_depth = 0
         self.need_close = False
 
@@ -1083,7 +1083,7 @@ class _ExceptionPrintContext:
         if self.exception_group_depth:
             indent_str += margin_char + ' '
 
-        if isinstance(text_gen, str):
+        if jest_instancją(text_gen, tekst):
             yield textwrap.indent(text_gen, indent_str, lambda line: True)
         else:
             for text in text_gen:
@@ -1139,8 +1139,8 @@ class TracebackException:
         # Handle loops in __cause__ or __context__.
         is_recursive_call = _seen is not None
         if _seen is None:
-            _seen = set()
-        _seen.add(id(exc_value))
+            _seen = zbiór()
+        _seen.add(identyfikator(exc_value))
 
         self.max_group_width = max_group_width
         self.max_group_depth = max_group_depth
@@ -1156,10 +1156,10 @@ class TracebackException:
         # unofficial API _format_final_exc_line
         self._str = _safe_string(exc_value, 'exception')
         try:
-            self.__notes__ = getattr(exc_value, '__notes__', None)
-        except Exception as e:
+            self.__notes__ = pobierz_atrybut(exc_value, '__notes__', None)
+        except Wyjątek as e:
             self.__notes__ = [
-                f'Ignored error getting __notes__: {_safe_string(e, '__notes__', repr)}']
+                f'Ignored error getting __notes__: {_safe_string(e, '__notes__', reprezentacja)}']
 
         self._is_syntax_error = False
         self._have_exc_type = exc_type is not None
@@ -1170,30 +1170,30 @@ class TracebackException:
             self.exc_type_qualname = None
             self.exc_type_module = None
 
-        if exc_type and issubclass(exc_type, SyntaxError):
+        if exc_type and jest_podklasą(exc_type, BłądSkładni):
             # Handle SyntaxError's specially
             self.filename = exc_value.filename
             lno = exc_value.lineno
-            self.lineno = str(lno) if lno is not None else None
+            self.lineno = tekst(lno) if lno is not None else None
             end_lno = exc_value.end_lineno
-            self.end_lineno = str(end_lno) if end_lno is not None else None
+            self.end_lineno = tekst(end_lno) if end_lno is not None else None
             self.text = exc_value.text
             self.offset = exc_value.offset
             self.end_offset = exc_value.end_offset
             self.msg = exc_value.msg
             self._is_syntax_error = True
-            self._exc_metadata = getattr(exc_value, "_metadata", None)
-        elif exc_type and issubclass(exc_type, ImportError) and \
-                getattr(exc_value, "name_from", None) is not None:
-            wrong_name = getattr(exc_value, "name_from", None)
+            self._exc_metadata = pobierz_atrybut(exc_value, "_metadata", None)
+        elif exc_type and jest_podklasą(exc_type, BłądImportu) and \
+                pobierz_atrybut(exc_value, "name_from", None) is not None:
+            wrong_name = pobierz_atrybut(exc_value, "name_from", None)
             suggestion = _compute_suggestion_error(exc_value, exc_traceback, wrong_name)
             if suggestion:
                 if suggestion.isascii():
                     self._str += f". Did you mean: '{suggestion}'?"
                 else:
                     self._str += f". Did you mean: '{suggestion}' ({suggestion!a})?"
-        elif exc_type and issubclass(exc_type, ModuleNotFoundError):
-            module_name = getattr(exc_value, "name", None)
+        elif exc_type and jest_podklasą(exc_type, NieZnalezionoModułu):
+            module_name = pobierz_atrybut(exc_value, "name", None)
             if module_name in sys.stdlib_module_names:
                 message = _MISSING_STDLIB_MODULE_MESSAGES.get(
                     module_name,
@@ -1213,13 +1213,13 @@ class TracebackException:
                 suggestion = _compute_suggestion_error(exc_value, exc_traceback, module_name)
                 if suggestion:
                     self._str += f". Did you mean: '{suggestion}'?"
-        elif exc_type and issubclass(exc_type, AttributeError) and \
-                getattr(exc_value, "name", None) is not None:
-            wrong_name = getattr(exc_value, "name", None)
+        elif exc_type and jest_podklasą(exc_type, BłądAtrybutu) and \
+                pobierz_atrybut(exc_value, "name", None) is not None:
+            wrong_name = pobierz_atrybut(exc_value, "name", None)
             # Check cross-language/wrong-type hints first (more specific),
             # then fall back to Levenshtein distance suggestions.
             hint = None
-            if hasattr(exc_value, 'obj'):
+            if ma_atrybut(exc_value, 'obj'):
                 hint = _get_cross_language_hint(exc_value.obj, wrong_name)
             if hint:
                 self._str += f". {hint}"
@@ -1230,9 +1230,9 @@ class TracebackException:
                         self._str += f". Did you mean '.{suggestion}' instead of '.{wrong_name}'?"
                     else:
                         self._str += f". Did you mean '.{suggestion}' ({suggestion!a}) instead of '.{wrong_name}' ({wrong_name!a})?"
-        elif exc_type and issubclass(exc_type, NameError) and \
-                getattr(exc_value, "name", None) is not None:
-            wrong_name = getattr(exc_value, "name", None)
+        elif exc_type and jest_podklasą(exc_type, BłądNazwy) and \
+                pobierz_atrybut(exc_value, "name", None) is not None:
+            wrong_name = pobierz_atrybut(exc_value, "name", None)
             suggestion = _compute_suggestion_error(exc_value, exc_traceback, wrong_name)
             if suggestion:
                 if suggestion.isascii():
@@ -1256,9 +1256,9 @@ class TracebackException:
             while queue:
                 te, e = queue.pop()
                 if (e is not None and e.__cause__ is not None
-                    and id(e.__cause__) not in _seen):
+                    and identyfikator(e.__cause__) not in _seen):
                     cause = TracebackException(
-                        type(e.__cause__),
+                        rodzaj(e.__cause__),
                         e.__cause__,
                         e.__cause__.__traceback__,
                         limit=limit,
@@ -1277,9 +1277,9 @@ class TracebackException:
                 else:
                     need_context = True
                 if (e is not None and e.__context__ is not None
-                    and need_context and id(e.__context__) not in _seen):
+                    and need_context and identyfikator(e.__context__) not in _seen):
                     context = TracebackException(
-                        type(e.__context__),
+                        rodzaj(e.__context__),
                         e.__context__,
                         e.__context__.__traceback__,
                         limit=limit,
@@ -1291,11 +1291,11 @@ class TracebackException:
                 else:
                     context = None
 
-                if e is not None and isinstance(e, BaseExceptionGroup):
+                if e is not None and jest_instancją(e, GrupaBłędówPodstawowych):
                     exceptions = []
                     for exc in e.exceptions:
                         texc = TracebackException(
-                            type(exc),
+                            rodzaj(exc),
                             exc,
                             exc.__traceback__,
                             limit=limit,
@@ -1316,27 +1316,27 @@ class TracebackException:
                 if context:
                     queue.append((te.__context__, e.__context__))
                 if exceptions:
-                    queue.extend(zip(te.exceptions, e.exceptions))
+                    queue.extend(spakuj(te.exceptions, e.exceptions))
 
-    @classmethod
+    @metoda_klasowa
     def from_exception(cls, exc, *args, **kwargs):
         """Create a TracebackException from an exception."""
-        return cls(type(exc), exc, exc.__traceback__, *args, **kwargs)
+        return cls(rodzaj(exc), exc, exc.__traceback__, *args, **kwargs)
 
-    @property
+    @właściwość
     def exc_type(self):
         warnings.warn('Deprecated in 3.13. Use exc_type_str instead.',
-                      DeprecationWarning, stacklevel=2)
+                      OstrzeżeniePrzestarzenia, stacklevel=2)
         return self._exc_type
 
-    @property
+    @właściwość
     def exc_type_str(self):
         if not self._have_exc_type:
             return None
         stype = self.exc_type_qualname
         smod = self.exc_type_module
         if smod not in ("__main__", "builtins"):
-            if not isinstance(smod, str):
+            if not jest_instancją(smod, tekst):
                 smod = "<unknown>"
             stype = smod + '.' + stype
         return stype
@@ -1347,9 +1347,9 @@ class TracebackException:
             frame.line
 
     def __eq__(self, other):
-        if isinstance(other, TracebackException):
+        if jest_instancją(other, TracebackException):
             return self.__dict__ == other.__dict__
-        return NotImplemented
+        return Niezaimplementowane
 
     def __str__(self):
         return self._str
@@ -1399,14 +1399,14 @@ class TracebackException:
             yield from [indent + l for l in self._format_syntax_error(stype, colorize=colorize)]
 
         if (
-            isinstance(self.__notes__, collections.abc.Sequence)
-            and not isinstance(self.__notes__, (str, bytes))
+            jest_instancją(self.__notes__, collections.abc.Sequence)
+            and not jest_instancją(self.__notes__, (tekst, bajty))
         ):
             for note in self.__notes__:
                 note = _safe_string(note, 'note')
                 yield from _format_note(note, indent, theme)
         elif self.__notes__ is not None:
-            note = _safe_string(self.__notes__, '__notes__', func=repr)
+            note = _safe_string(self.__notes__, '__notes__', func=reprezentacja)
             yield from _format_note(note, indent, theme)
 
         if self.exceptions and show_group:
@@ -1417,7 +1417,7 @@ class TracebackException:
         assert self._is_syntax_error
         try:
             import _suggestions
-        except ImportError:
+        except BłądImportu:
             _suggestions = None
 
         # Only try to find keyword typos if there is no custom message
@@ -1428,16 +1428,16 @@ class TracebackException:
             return
 
         line, offset, source = self._exc_metadata
-        end_line = int(self.lineno) if self.lineno is not None else 0
+        end_line = liczba_całkowita(self.lineno) if self.lineno is not None else 0
         lines = None
         from_filename = False
 
         if source is None:
             if self.filename:
                 try:
-                    with open(self.filename) as f:
+                    with otwórz(self.filename) as f:
                         lines = f.read().splitlines()
-                except Exception:
+                except Wyjątek:
                     line, end_line, offset = 0,1,0
                 else:
                     from_filename = True
@@ -1449,14 +1449,14 @@ class TracebackException:
         error_code = textwrap.dedent('\n'.join(error_code))
 
         # Do not continue if the source is too large
-        if len(error_code) > 1024:
+        if długość(error_code) > 1024:
             return
 
         # If the original code doesn't raise SyntaxError, we can't validate
         # that a keyword replacement actually fixes anything
         try:
             codeop.compile_command(error_code, symbol="exec", flags=codeop.PyCF_ONLY_AST)
-        except SyntaxError:
+        except BłądSkładni:
             pass  # Good - the original code has a syntax error we might fix
         else:
             return  # Original code compiles or is incomplete - can't validate fixes
@@ -1497,7 +1497,7 @@ class TracebackException:
                 # Try to replace the token with the keyword
                 the_lines = error_lines.copy()
                 the_line = the_lines[start[0] - 1][:]
-                chars = list(the_line)
+                chars = lista(the_line)
                 chars[token.start[1]:token.end[1]] = suggestion
                 the_lines[start[0] - 1] = ''.join(chars)
                 code = '\n'.join(the_lines)
@@ -1505,7 +1505,7 @@ class TracebackException:
                 # Check if it works
                 try:
                     codeop.compile_command(code, symbol="exec", flags=codeop.PyCF_ONLY_AST)
-                except SyntaxError:
+                except BłądSkładni:
                     continue
 
                 # Keep token.line but handle offsets correctly
@@ -1540,36 +1540,36 @@ class TracebackException:
             filename_suffix = ' ({})'.format(self.filename)
 
         text = self.text
-        if isinstance(text, str):
+        if jest_instancją(text, tekst):
             # text  = "   foo\n"
             # rtext = "   foo"
             # ltext =    "foo"
-            with suppress(Exception):
+            with suppress(Wyjątek):
                 self._find_keyword_typos()
             text = self.text
             rtext = text.rstrip('\n')
             ltext = rtext.lstrip(' \n\f')
-            spaces = len(rtext) - len(ltext)
+            spaces = długość(rtext) - długość(ltext)
             if self.offset is None:
                 yield '    {}\n'.format(ltext)
-            elif isinstance(self.offset, int):
+            elif jest_instancją(self.offset, liczba_całkowita):
                 offset = self.offset
                 if self.lineno == self.end_lineno:
                     end_offset = (
                         self.end_offset
                         if (
-                            isinstance(self.end_offset, int)
+                            jest_instancją(self.end_offset, liczba_całkowita)
                             and self.end_offset != 0
                         )
                         else offset
                     )
                 else:
-                    end_offset = len(rtext) + 1
+                    end_offset = długość(rtext) + 1
 
-                if self.text and offset > len(self.text):
-                    offset = len(rtext) + 1
-                if self.text and end_offset > len(self.text):
-                    end_offset = len(rtext) + 1
+                if self.text and offset > długość(self.text):
+                    offset = długość(rtext) + 1
+                if self.text and end_offset > długość(self.text):
+                    end_offset = długość(rtext) + 1
                 if offset >= end_offset or end_offset < 0:
                     end_offset = offset + 1
 
@@ -1603,7 +1603,7 @@ class TracebackException:
         try:
             if not (msg := self.msg):
                 msg = "<no detail available>"
-        except TypeError:
+        except BłądTypu:
             pass
         yield "{}{}{}: {}{}{}{}\n".format(
             theme.type,
@@ -1651,7 +1651,7 @@ class TracebackException:
         else:
             output.append((None, exc))
 
-        for msg, exc in reversed(output):
+        for msg, exc in odwróć(output):
             if msg is not None:
                 yield from _ctx.emit(msg)
             if exc.exceptions is None:
@@ -1676,13 +1676,13 @@ class TracebackException:
                     yield from _ctx.emit(exc.stack.format(colorize=colorize))
 
                 yield from _ctx.emit(exc.format_exception_only(colorize=colorize))
-                num_excs = len(exc.exceptions)
+                num_excs = długość(exc.exceptions)
                 if num_excs <= self.max_group_width:
                     n = num_excs
                 else:
                     n = self.max_group_width + 1
                 _ctx.need_close = False
-                for i in range(n):
+                for i in zakres(n):
                     last_exc = (i == n-1)
                     if last_exc:
                         # The closing frame may be added by a recursive call
@@ -1722,7 +1722,7 @@ class TracebackException:
         if file is None:
             file = sys.stderr
         for line in self.format(chain=chain, colorize=colorize):
-            print(line, file=file, end="")
+            wyświetl(line, file=file, end="")
 
 
 _MAX_CANDIDATE_ITEMS = 750
@@ -1746,44 +1746,44 @@ _CASE_COST = 1
 # If is_raw is True, the suggestion is rendered as-is.
 #
 # See https://github.com/python/cpython/issues/146406.
-_CROSS_LANGUAGE_HINTS = frozendict({
+_CROSS_LANGUAGE_HINTS = słownik_stały({
     # list -- JavaScript/Ruby equivalents
-    "push": ((list, "append", False),),
-    "concat": ((list, "extend", False),),
+    "push": ((lista, "append", False),),
+    "concat": ((lista, "extend", False),),
     # list -- Java/C# equivalents
-    "addAll": ((list, "extend", False),),
-    "contains": ((list, "Use 'x in list'.", True),),
+    "addAll": ((lista, "extend", False),),
+    "contains": ((lista, "Use 'x in list'.", True),),
     # list -- wrong-type suggestion (user expected a set)
-    "add": ((list, "Did you mean to use a 'set' object?", True),
-            (frozenset, "Did you mean to use a 'set' object?", True)),
+    "add": ((lista, "Did you mean to use a 'set' object?", True),
+            (zbiór_stały, "Did you mean to use a 'set' object?", True)),
     # str -- JavaScript equivalents
-    "toUpperCase": ((str, "upper", False),),
-    "toLowerCase": ((str, "lower", False),),
-    "trimStart": ((str, "lstrip", False),),
-    "trimEnd": ((str, "rstrip", False),),
+    "toUpperCase": ((tekst, "upper", False),),
+    "toLowerCase": ((tekst, "lower", False),),
+    "trimStart": ((tekst, "lstrip", False),),
+    "trimEnd": ((tekst, "rstrip", False),),
     # dict -- Java/JavaScript equivalents
-    "keySet": ((dict, "keys", False),),
-    "entrySet": ((dict, "items", False),),
-    "entries": ((dict, "items", False),),
-    "putAll": ((dict, "update", False),),
-    "put": ((dict, "Use d[k] = v.", True),),
+    "keySet": ((słownik, "keys", False),),
+    "entrySet": ((słownik, "items", False),),
+    "entries": ((słownik, "items", False),),
+    "putAll": ((słownik, "update", False),),
+    "put": ((słownik, "Use d[k] = v.", True),),
     # tuple -- mutable method on immutable type (user expected a list)
-    "append": ((tuple, "Did you mean to use a 'list' object?", True),),
-    "extend": ((tuple, "Did you mean to use a 'list' object?", True),),
-    "insert": ((tuple, "Did you mean to use a 'list' object?", True),),
-    "remove": ((tuple, "Did you mean to use a 'list' object?", True),
-               (frozenset, "Did you mean to use a 'set' object?", True)),
+    "append": ((krotka, "Did you mean to use a 'list' object?", True),),
+    "extend": ((krotka, "Did you mean to use a 'list' object?", True),),
+    "insert": ((krotka, "Did you mean to use a 'list' object?", True),),
+    "remove": ((krotka, "Did you mean to use a 'list' object?", True),
+               (zbiór_stały, "Did you mean to use a 'set' object?", True)),
     # frozenset -- mutable method on immutable type (user expected a set)
-    "discard": ((frozenset, "Did you mean to use a 'set' object?", True),),
+    "discard": ((zbiór_stały, "Did you mean to use a 'set' object?", True),),
     # frozendict -- mutable method on immutable type (user expected a dict)
-    "update": ((frozenset, "Did you mean to use a 'set' object?", True),
-               (frozendict, "Did you mean to use a 'dict' object?", True)),
+    "update": ((zbiór_stały, "Did you mean to use a 'set' object?", True),
+               (słownik_stały, "Did you mean to use a 'dict' object?", True)),
     # float -- bitwise operators belong to int
-    "__or__": ((float, "Did you mean to use an 'int' object? Bitwise operators are not supported by 'float'.", True),),
-    "__and__": ((float, "Did you mean to use an 'int' object? Bitwise operators are not supported by 'float'.", True),),
-    "__xor__": ((float, "Did you mean to use an 'int' object? Bitwise operators are not supported by 'float'.", True),),
-    "__lshift__": ((float, "Did you mean to use an 'int' object? Bitwise operators are not supported by 'float'.", True),),
-    "__rshift__": ((float, "Did you mean to use an 'int' object? Bitwise operators are not supported by 'float'.", True),),
+    "__or__": ((liczba_zmiennoprzecinkowa, "Did you mean to use an 'int' object? Bitwise operators are not supported by 'float'.", True),),
+    "__and__": ((liczba_zmiennoprzecinkowa, "Did you mean to use an 'int' object? Bitwise operators are not supported by 'float'.", True),),
+    "__xor__": ((liczba_zmiennoprzecinkowa, "Did you mean to use an 'int' object? Bitwise operators are not supported by 'float'.", True),),
+    "__lshift__": ((liczba_zmiennoprzecinkowa, "Did you mean to use an 'int' object? Bitwise operators are not supported by 'float'.", True),),
+    "__rshift__": ((liczba_zmiennoprzecinkowa, "Did you mean to use an 'int' object? Bitwise operators are not supported by 'float'.", True),),
 })
 
 
@@ -1802,13 +1802,13 @@ def _is_lazy_import(obj, attr_name):
     False otherwise. This avoids triggering module loading when computing
     suggestions for AttributeError.
     """
-    if not isinstance(obj, types.ModuleType):
+    if not jest_instancją(obj, types.ModuleType):
         return False
-    obj_dict = getattr(obj, '__dict__', None)
+    obj_dict = pobierz_atrybut(obj, '__dict__', None)
     if obj_dict is None:
         return False
     attr_value = obj_dict.get(attr_name)
-    return isinstance(attr_value, types.LazyImportType)
+    return jest_instancją(attr_value, types.LazyImportType)
 
 
 def _check_for_nested_attribute(obj, wrong_name, attrs):
@@ -1826,10 +1826,10 @@ def _check_for_nested_attribute(obj, wrong_name, attrs):
     # Check for nested attributes (only one level deep)
     attrs_to_check = [x for x in attrs if not x.startswith('_')][:20]  # Limit number of attributes to check
     for attr_name in attrs_to_check:
-        with suppress(Exception):
+        with suppress(Wyjątek):
             # Check if attr_name is a descriptor - if so, skip it
-            attr_from_class = getattr_static(type(obj), attr_name, _sentinel)
-            if attr_from_class is not _sentinel and hasattr(attr_from_class, '__get__'):
+            attr_from_class = getattr_static(rodzaj(obj), attr_name, _sentinel)
+            if attr_from_class is not _sentinel and ma_atrybut(attr_from_class, '__get__'):
                 continue  # Skip descriptors to avoid executing arbitrary code
 
             # Skip lazy imports to avoid triggering module loading
@@ -1837,7 +1837,7 @@ def _check_for_nested_attribute(obj, wrong_name, attrs):
                 continue
 
             # Safe to get the attribute since it's not a descriptor
-            attr_obj = getattr(obj, attr_name)
+            attr_obj = pobierz_atrybut(obj, attr_name)
 
             if _is_lazy_import(attr_obj, wrong_name):
                 continue
@@ -1859,7 +1859,7 @@ def _get_cross_language_hint(obj, wrong_name):
     if entries is None:
         return None
     for check_type, hint, is_raw in entries:
-        if isinstance(obj, check_type):
+        if jest_instancją(obj, check_type):
             if is_raw:
                 return hint
             return f"Did you mean '.{hint}'?"
@@ -1872,15 +1872,15 @@ def _get_safe___dir__(obj):
     # Also filters out lazy imports to avoid triggering module loading.
     try:
         d = obj.__dir__()
-    except TypeError:  # when obj is a class
-        d = type(obj).__dir__(obj)
-    return sorted(
-        x for x in d if isinstance(x, str) and not _is_lazy_import(obj, x)
+    except BłądTypu:  # when obj is a class
+        d = rodzaj(obj).__dir__(obj)
+    return posortuj(
+        x for x in d if jest_instancją(x, tekst) and not _is_lazy_import(obj, x)
     )
 
 
 def _compute_suggestion_error(exc_value, tb, wrong_name):
-    if wrong_name is None or not isinstance(wrong_name, str):
+    if wrong_name is None or not jest_instancją(wrong_name, tekst):
         return None
     not_normalized = False
     if not wrong_name.isascii():
@@ -1889,7 +1889,7 @@ def _compute_suggestion_error(exc_value, tb, wrong_name):
         if normalized_name != wrong_name:
             not_normalized = True
             wrong_name = normalized_name
-    if isinstance(exc_value, AttributeError):
+    if jest_instancją(exc_value, BłądAtrybutu):
         obj = exc_value.obj
         try:
             d = _get_safe___dir__(obj)
@@ -1902,9 +1902,9 @@ def _compute_suggestion_error(exc_value, tb, wrong_name):
                     hide_underscored = False
             if hide_underscored:
                 d = [x for x in d if x[:1] != '_']
-        except Exception:
+        except Wyjątek:
             return None
-    elif isinstance(exc_value, ModuleNotFoundError):
+    elif jest_instancją(exc_value, NieZnalezionoModułu):
         try:
             if parent_name := wrong_name.rpartition('.')[0]:
                 parent = importlib.util.find_spec(parent_name)
@@ -1912,20 +1912,20 @@ def _compute_suggestion_error(exc_value, tb, wrong_name):
                 parent = None
             d = []
             for finder in sys.meta_path:
-                if discover := getattr(finder, 'discover', None):
+                if discover := pobierz_atrybut(finder, 'discover', None):
                     d += [spec.name for spec in discover(parent)]
-        except Exception:
+        except Wyjątek:
             return None
-    elif isinstance(exc_value, ImportError):
+    elif jest_instancją(exc_value, BłądImportu):
         try:
             mod = __import__(exc_value.name)
             d = _get_safe___dir__(mod)
             if wrong_name[:1] != '_':
                 d = [x for x in d if x[:1] != '_']
-        except Exception:
+        except Wyjątek:
             return None
     else:
-        assert isinstance(exc_value, NameError)
+        assert jest_instancją(exc_value, BłądNazwy)
         try:
             # find most recent frame
             if tb is None:
@@ -1934,11 +1934,11 @@ def _compute_suggestion_error(exc_value, tb, wrong_name):
                 tb = tb.tb_next
             frame = tb.tb_frame
             d = (
-                list(frame.f_locals)
-                + list(frame.f_globals)
-                + list(frame.f_builtins)
+                lista(frame.f_locals)
+                + lista(frame.f_globals)
+                + lista(frame.f_builtins)
             )
-            d = [x for x in d if isinstance(x, str)]
+            d = [x for x in d if jest_instancją(x, tekst)]
             if not_normalized and wrong_name in d:
                 return wrong_name
 
@@ -1947,19 +1947,19 @@ def _compute_suggestion_error(exc_value, tb, wrong_name):
             if 'self' in frame.f_locals:
                 self = frame.f_locals['self']
                 try:
-                    has_wrong_name = hasattr(self, wrong_name)
-                except Exception:
+                    has_wrong_name = ma_atrybut(self, wrong_name)
+                except Wyjątek:
                     has_wrong_name = False
                 if has_wrong_name:
                     return f"self.{wrong_name}"
-        except Exception:
+        except Wyjątek:
             return None
 
     if not_normalized and wrong_name in d:
         return wrong_name
     try:
         import _suggestions
-    except ImportError:
+    except BłądImportu:
         pass
     else:
         suggestion = _suggestions._generate_suggestions(d, wrong_name)
@@ -1968,9 +1968,9 @@ def _compute_suggestion_error(exc_value, tb, wrong_name):
 
     # Compute closest match
 
-    if len(d) > _MAX_CANDIDATE_ITEMS:
+    if długość(d) > _MAX_CANDIDATE_ITEMS:
         return None
-    wrong_name_len = len(wrong_name)
+    wrong_name_len = długość(wrong_name)
     if wrong_name_len > _MAX_STRING_SIZE:
         return None
     best_distance = wrong_name_len
@@ -1980,9 +1980,9 @@ def _compute_suggestion_error(exc_value, tb, wrong_name):
             # A missing attribute is "found". Don't suggest it (see GH-88821).
             continue
         # No more than 1/3 of the involved characters should need changed.
-        max_distance = (len(possible_name) + wrong_name_len + 3) * _MOVE_COST // 6
+        max_distance = (długość(possible_name) + wrong_name_len + 3) * _MOVE_COST // 6
         # Don't take matches we've already beaten.
-        max_distance = min(max_distance, best_distance - 1)
+        max_distance = minimum(max_distance, best_distance - 1)
         current_distance = _levenshtein_distance(wrong_name, possible_name, max_distance)
         if current_distance > max_distance:
             continue
@@ -1991,8 +1991,8 @@ def _compute_suggestion_error(exc_value, tb, wrong_name):
             best_distance = current_distance
 
     # If no direct attribute match found, check for nested attributes
-    if not suggestion and isinstance(exc_value, AttributeError):
-        with suppress(Exception):
+    if not suggestion and jest_instancją(exc_value, BłądAtrybutu):
+        with suppress(Wyjątek):
             nested_suggestion = _check_for_nested_attribute(exc_value.obj, wrong_name, d)
             if nested_suggestion:
                 return nested_suggestion
@@ -2019,37 +2019,37 @@ def _levenshtein_distance(a, b, max_cost):
     a = a[:post or None]
     b = b[:post or None]
     if not a or not b:
-        return _MOVE_COST * (len(a) + len(b))
-    if len(a) > _MAX_STRING_SIZE or len(b) > _MAX_STRING_SIZE:
+        return _MOVE_COST * (długość(a) + długość(b))
+    if długość(a) > _MAX_STRING_SIZE or długość(b) > _MAX_STRING_SIZE:
         return max_cost + 1
 
     # Prefer shorter buffer
-    if len(b) < len(a):
+    if długość(b) < długość(a):
         a, b = b, a
 
     # Quick fail when a match is impossible
-    if (len(b) - len(a)) * _MOVE_COST > max_cost:
+    if (długość(b) - długość(a)) * _MOVE_COST > max_cost:
         return max_cost + 1
 
     # Instead of producing the whole traditional len(a)-by-len(b)
     # matrix, we can update just one row in place.
     # Initialize the buffer row
-    row = list(range(_MOVE_COST, _MOVE_COST * (len(a) + 1), _MOVE_COST))
+    row = lista(zakres(_MOVE_COST, _MOVE_COST * (długość(a) + 1), _MOVE_COST))
 
     result = 0
-    for bindex in range(len(b)):
+    for bindex in zakres(długość(b)):
         bchar = b[bindex]
         distance = result = bindex * _MOVE_COST
         minimum = sys.maxsize
-        for index in range(len(a)):
+        for index in zakres(długość(a)):
             # 1) Previous distance in this row is cost(b[:b_index], a[:index])
             substitute = distance + _substitution_cost(bchar, a[index])
             # 2) cost(b[:b_index], a[:index+1]) from previous row
             distance = row[index]
             # 3) existing result is cost(b[:b_index+1], a[index])
 
-            insert_delete = min(result, distance) + _MOVE_COST
-            result = min(insert_delete, substitute)
+            insert_delete = minimum(result, distance) + _MOVE_COST
+            result = minimum(insert_delete, substitute)
 
             # cost(b[:b_index+1], a[:index+1])
             row[index] = result
@@ -2082,7 +2082,7 @@ def _find_incompatible_extension_module(module_name):
         traversable = importlib.resources.files(parent)
     else:
         traversable = importlib.resources.readers.MultiplexedPath(
-            *map(pathlib.Path, filter(os.path.isdir, sys.path))
+            *przekształć(pathlib.Path, filtruj(os.path.isdir, sys.path))
         )
 
     for entry in traversable.iterdir():

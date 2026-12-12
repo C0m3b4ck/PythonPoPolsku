@@ -36,7 +36,7 @@ class TestCase(unittest.TestCase):
         for str in error_strings:
             with self.subTest(str=str):
                 with self.assertRaisesRegex(exception_type, regex):
-                    eval(str)
+                    oblicz(str)
 
     def test__format__lookup(self):
         # Make sure __format__ is looked up on the type, not the instance.
@@ -51,9 +51,9 @@ class TestCase(unittest.TestCase):
         y = X()
         y.__format__ = types.MethodType(lambda self, spec: 'instance', y)
 
-        self.assertEqual(f'{y}', format(y))
+        self.assertEqual(f'{y}', formatuj(y))
         self.assertEqual(f'{y}', 'class')
-        self.assertEqual(format(x), format(y))
+        self.assertEqual(formatuj(x), formatuj(y))
 
         # __format__ is not called this way, but still make sure it
         #  returns what we expect (so we can make sure we're bypassing
@@ -62,8 +62,8 @@ class TestCase(unittest.TestCase):
         self.assertEqual(y.__format__(''), 'instance')
 
         # This is how __format__ is actually called.
-        self.assertEqual(type(x).__format__(x, ''), 'class')
-        self.assertEqual(type(y).__format__(y, ''), 'class')
+        self.assertEqual(rodzaj(x).__format__(x, ''), 'class')
+        self.assertEqual(rodzaj(y).__format__(y, ''), 'class')
 
     def test_ast(self):
         # Inspired by http://bugs.python.org/issue24975
@@ -78,13 +78,13 @@ class TestCase(unittest.TestCase):
 a = 10
 f'{a * x()}'"""
         t = ast.parse(expr)
-        c = compile(t, '', 'exec')
+        c = skompiluj(t, '', 'exec')
 
         # Make sure x was not called.
         self.assertFalse(x.called)
 
         # Actually run the code.
-        exec(c)
+        wykonaj(c)
 
         # Make sure x was called.
         self.assertTrue(x.called)
@@ -94,25 +94,25 @@ f'{a * x()}'"""
 a = 10
 f'{a * x()}'"""
         t = ast.parse(expr)
-        self.assertEqual(type(t), ast.Module)
-        self.assertEqual(len(t.body), 2)
+        self.assertEqual(rodzaj(t), ast.Module)
+        self.assertEqual(długość(t.body), 2)
         # check `a = 10`
-        self.assertEqual(type(t.body[0]), ast.Assign)
+        self.assertEqual(rodzaj(t.body[0]), ast.Assign)
         self.assertEqual(t.body[0].lineno, 2)
         # check `f'...'`
-        self.assertEqual(type(t.body[1]), ast.Expr)
-        self.assertEqual(type(t.body[1].value), ast.JoinedStr)
-        self.assertEqual(len(t.body[1].value.values), 1)
-        self.assertEqual(type(t.body[1].value.values[0]), ast.FormattedValue)
+        self.assertEqual(rodzaj(t.body[1]), ast.Expr)
+        self.assertEqual(rodzaj(t.body[1].value), ast.JoinedStr)
+        self.assertEqual(długość(t.body[1].value.values), 1)
+        self.assertEqual(rodzaj(t.body[1].value.values[0]), ast.FormattedValue)
         self.assertEqual(t.body[1].lineno, 3)
         self.assertEqual(t.body[1].value.lineno, 3)
         self.assertEqual(t.body[1].value.values[0].lineno, 3)
         # check the binop location
         binop = t.body[1].value.values[0].value
-        self.assertEqual(type(binop), ast.BinOp)
-        self.assertEqual(type(binop.left), ast.Name)
-        self.assertEqual(type(binop.op), ast.Mult)
-        self.assertEqual(type(binop.right), ast.Call)
+        self.assertEqual(rodzaj(binop), ast.BinOp)
+        self.assertEqual(rodzaj(binop.left), ast.Name)
+        self.assertEqual(rodzaj(binop.op), ast.Mult)
+        self.assertEqual(rodzaj(binop.right), ast.Call)
         self.assertEqual(binop.lineno, 3)
         self.assertEqual(binop.left.lineno, 3)
         self.assertEqual(binop.right.lineno, 3)
@@ -125,22 +125,22 @@ f'{a * x()}'"""
 f'no formatted values'
 f'eggs {a * x()} spam {b + y()}'"""
         t = ast.parse(expr)
-        self.assertEqual(type(t), ast.Module)
-        self.assertEqual(len(t.body), 2)
+        self.assertEqual(rodzaj(t), ast.Module)
+        self.assertEqual(długość(t.body), 2)
         # check `f'no formatted value'`
-        self.assertEqual(type(t.body[0]), ast.Expr)
-        self.assertEqual(type(t.body[0].value), ast.JoinedStr)
+        self.assertEqual(rodzaj(t.body[0]), ast.Expr)
+        self.assertEqual(rodzaj(t.body[0].value), ast.JoinedStr)
         self.assertEqual(t.body[0].lineno, 2)
         # check `f'...'`
-        self.assertEqual(type(t.body[1]), ast.Expr)
-        self.assertEqual(type(t.body[1].value), ast.JoinedStr)
-        self.assertEqual(len(t.body[1].value.values), 4)
-        self.assertEqual(type(t.body[1].value.values[0]), ast.Constant)
-        self.assertEqual(type(t.body[1].value.values[0].value), str)
-        self.assertEqual(type(t.body[1].value.values[1]), ast.FormattedValue)
-        self.assertEqual(type(t.body[1].value.values[2]), ast.Constant)
-        self.assertEqual(type(t.body[1].value.values[2].value), str)
-        self.assertEqual(type(t.body[1].value.values[3]), ast.FormattedValue)
+        self.assertEqual(rodzaj(t.body[1]), ast.Expr)
+        self.assertEqual(rodzaj(t.body[1].value), ast.JoinedStr)
+        self.assertEqual(długość(t.body[1].value.values), 4)
+        self.assertEqual(rodzaj(t.body[1].value.values[0]), ast.Constant)
+        self.assertEqual(rodzaj(t.body[1].value.values[0].value), tekst)
+        self.assertEqual(rodzaj(t.body[1].value.values[1]), ast.FormattedValue)
+        self.assertEqual(rodzaj(t.body[1].value.values[2]), ast.Constant)
+        self.assertEqual(rodzaj(t.body[1].value.values[2].value), tekst)
+        self.assertEqual(rodzaj(t.body[1].value.values[3]), ast.FormattedValue)
         self.assertEqual(t.body[1].lineno, 3)
         self.assertEqual(t.body[1].value.lineno, 3)
         self.assertEqual(t.body[1].value.values[0].lineno, 3)
@@ -149,10 +149,10 @@ f'eggs {a * x()} spam {b + y()}'"""
         self.assertEqual(t.body[1].value.values[3].lineno, 3)
         # check the first binop location
         binop1 = t.body[1].value.values[1].value
-        self.assertEqual(type(binop1), ast.BinOp)
-        self.assertEqual(type(binop1.left), ast.Name)
-        self.assertEqual(type(binop1.op), ast.Mult)
-        self.assertEqual(type(binop1.right), ast.Call)
+        self.assertEqual(rodzaj(binop1), ast.BinOp)
+        self.assertEqual(rodzaj(binop1.left), ast.Name)
+        self.assertEqual(rodzaj(binop1.op), ast.Mult)
+        self.assertEqual(rodzaj(binop1.right), ast.Call)
         self.assertEqual(binop1.lineno, 3)
         self.assertEqual(binop1.left.lineno, 3)
         self.assertEqual(binop1.right.lineno, 3)
@@ -161,10 +161,10 @@ f'eggs {a * x()} spam {b + y()}'"""
         self.assertEqual(binop1.right.col_offset, 12)
         # check the second binop location
         binop2 = t.body[1].value.values[3].value
-        self.assertEqual(type(binop2), ast.BinOp)
-        self.assertEqual(type(binop2.left), ast.Name)
-        self.assertEqual(type(binop2.op), ast.Add)
-        self.assertEqual(type(binop2.right), ast.Call)
+        self.assertEqual(rodzaj(binop2), ast.BinOp)
+        self.assertEqual(rodzaj(binop2.left), ast.Name)
+        self.assertEqual(rodzaj(binop2.op), ast.Add)
+        self.assertEqual(rodzaj(binop2.right), ast.Call)
         self.assertEqual(binop2.lineno, 3)
         self.assertEqual(binop2.left.lineno, 3)
         self.assertEqual(binop2.right.lineno, 3)
@@ -177,25 +177,25 @@ f'eggs {a * x()} spam {b + y()}'"""
 a = 10
 f'{a * f"-{x()}-"}'"""
         t = ast.parse(expr)
-        self.assertEqual(type(t), ast.Module)
-        self.assertEqual(len(t.body), 2)
+        self.assertEqual(rodzaj(t), ast.Module)
+        self.assertEqual(długość(t.body), 2)
         # check `a = 10`
-        self.assertEqual(type(t.body[0]), ast.Assign)
+        self.assertEqual(rodzaj(t.body[0]), ast.Assign)
         self.assertEqual(t.body[0].lineno, 2)
         # check `f'...'`
-        self.assertEqual(type(t.body[1]), ast.Expr)
-        self.assertEqual(type(t.body[1].value), ast.JoinedStr)
-        self.assertEqual(len(t.body[1].value.values), 1)
-        self.assertEqual(type(t.body[1].value.values[0]), ast.FormattedValue)
+        self.assertEqual(rodzaj(t.body[1]), ast.Expr)
+        self.assertEqual(rodzaj(t.body[1].value), ast.JoinedStr)
+        self.assertEqual(długość(t.body[1].value.values), 1)
+        self.assertEqual(rodzaj(t.body[1].value.values[0]), ast.FormattedValue)
         self.assertEqual(t.body[1].lineno, 3)
         self.assertEqual(t.body[1].value.lineno, 3)
         self.assertEqual(t.body[1].value.values[0].lineno, 3)
         # check the binop location
         binop = t.body[1].value.values[0].value
-        self.assertEqual(type(binop), ast.BinOp)
-        self.assertEqual(type(binop.left), ast.Name)
-        self.assertEqual(type(binop.op), ast.Mult)
-        self.assertEqual(type(binop.right), ast.JoinedStr)
+        self.assertEqual(rodzaj(binop), ast.BinOp)
+        self.assertEqual(rodzaj(binop.left), ast.Name)
+        self.assertEqual(rodzaj(binop.op), ast.Mult)
+        self.assertEqual(rodzaj(binop.right), ast.JoinedStr)
         self.assertEqual(binop.lineno, 3)
         self.assertEqual(binop.left.lineno, 3)
         self.assertEqual(binop.right.lineno, 3)
@@ -203,17 +203,17 @@ f'{a * f"-{x()}-"}'"""
         self.assertEqual(binop.left.col_offset, 3)
         self.assertEqual(binop.right.col_offset, 7)
         # check the nested call location
-        self.assertEqual(len(binop.right.values), 3)
-        self.assertEqual(type(binop.right.values[0]), ast.Constant)
-        self.assertEqual(type(binop.right.values[0].value), str)
-        self.assertEqual(type(binop.right.values[1]), ast.FormattedValue)
-        self.assertEqual(type(binop.right.values[2]), ast.Constant)
-        self.assertEqual(type(binop.right.values[2].value), str)
+        self.assertEqual(długość(binop.right.values), 3)
+        self.assertEqual(rodzaj(binop.right.values[0]), ast.Constant)
+        self.assertEqual(rodzaj(binop.right.values[0].value), tekst)
+        self.assertEqual(rodzaj(binop.right.values[1]), ast.FormattedValue)
+        self.assertEqual(rodzaj(binop.right.values[2]), ast.Constant)
+        self.assertEqual(rodzaj(binop.right.values[2].value), tekst)
         self.assertEqual(binop.right.values[0].lineno, 3)
         self.assertEqual(binop.right.values[1].lineno, 3)
         self.assertEqual(binop.right.values[2].lineno, 3)
         call = binop.right.values[1].value
-        self.assertEqual(type(call), ast.Call)
+        self.assertEqual(rodzaj(call), ast.Call)
         self.assertEqual(call.lineno, 3)
         self.assertEqual(call.col_offset, 11)
 
@@ -223,22 +223,22 @@ a = 10
 f'{a * x()} {a * x()} {a * x()}'
 """
         t = ast.parse(expr)
-        self.assertEqual(type(t), ast.Module)
-        self.assertEqual(len(t.body), 2)
+        self.assertEqual(rodzaj(t), ast.Module)
+        self.assertEqual(długość(t.body), 2)
         # check `a = 10`
-        self.assertEqual(type(t.body[0]), ast.Assign)
+        self.assertEqual(rodzaj(t.body[0]), ast.Assign)
         self.assertEqual(t.body[0].lineno, 2)
         # check `f'...'`
-        self.assertEqual(type(t.body[1]), ast.Expr)
-        self.assertEqual(type(t.body[1].value), ast.JoinedStr)
-        self.assertEqual(len(t.body[1].value.values), 5)
-        self.assertEqual(type(t.body[1].value.values[0]), ast.FormattedValue)
-        self.assertEqual(type(t.body[1].value.values[1]), ast.Constant)
-        self.assertEqual(type(t.body[1].value.values[1].value), str)
-        self.assertEqual(type(t.body[1].value.values[2]), ast.FormattedValue)
-        self.assertEqual(type(t.body[1].value.values[3]), ast.Constant)
-        self.assertEqual(type(t.body[1].value.values[3].value), str)
-        self.assertEqual(type(t.body[1].value.values[4]), ast.FormattedValue)
+        self.assertEqual(rodzaj(t.body[1]), ast.Expr)
+        self.assertEqual(rodzaj(t.body[1].value), ast.JoinedStr)
+        self.assertEqual(długość(t.body[1].value.values), 5)
+        self.assertEqual(rodzaj(t.body[1].value.values[0]), ast.FormattedValue)
+        self.assertEqual(rodzaj(t.body[1].value.values[1]), ast.Constant)
+        self.assertEqual(rodzaj(t.body[1].value.values[1].value), tekst)
+        self.assertEqual(rodzaj(t.body[1].value.values[2]), ast.FormattedValue)
+        self.assertEqual(rodzaj(t.body[1].value.values[3]), ast.Constant)
+        self.assertEqual(rodzaj(t.body[1].value.values[3].value), tekst)
+        self.assertEqual(rodzaj(t.body[1].value.values[4]), ast.FormattedValue)
         self.assertEqual(t.body[1].lineno, 3)
         self.assertEqual(t.body[1].value.lineno, 3)
         self.assertEqual(t.body[1].value.values[0].lineno, 3)
@@ -248,10 +248,10 @@ f'{a * x()} {a * x()} {a * x()}'
         self.assertEqual(t.body[1].value.values[4].lineno, 3)
         # check the first binop location
         binop = t.body[1].value.values[0].value
-        self.assertEqual(type(binop), ast.BinOp)
-        self.assertEqual(type(binop.left), ast.Name)
-        self.assertEqual(type(binop.op), ast.Mult)
-        self.assertEqual(type(binop.right), ast.Call)
+        self.assertEqual(rodzaj(binop), ast.BinOp)
+        self.assertEqual(rodzaj(binop.left), ast.Name)
+        self.assertEqual(rodzaj(binop.op), ast.Mult)
+        self.assertEqual(rodzaj(binop.right), ast.Call)
         self.assertEqual(binop.lineno, 3)
         self.assertEqual(binop.left.lineno, 3)
         self.assertEqual(binop.right.lineno, 3)
@@ -260,10 +260,10 @@ f'{a * x()} {a * x()} {a * x()}'
         self.assertEqual(binop.right.col_offset, 7)
         # check the second binop location
         binop = t.body[1].value.values[2].value
-        self.assertEqual(type(binop), ast.BinOp)
-        self.assertEqual(type(binop.left), ast.Name)
-        self.assertEqual(type(binop.op), ast.Mult)
-        self.assertEqual(type(binop.right), ast.Call)
+        self.assertEqual(rodzaj(binop), ast.BinOp)
+        self.assertEqual(rodzaj(binop.left), ast.Name)
+        self.assertEqual(rodzaj(binop.op), ast.Mult)
+        self.assertEqual(rodzaj(binop.right), ast.Call)
         self.assertEqual(binop.lineno, 3)
         self.assertEqual(binop.left.lineno, 3)
         self.assertEqual(binop.right.lineno, 3)
@@ -272,10 +272,10 @@ f'{a * x()} {a * x()} {a * x()}'
         self.assertEqual(binop.right.col_offset, 17)
         # check the third binop location
         binop = t.body[1].value.values[4].value
-        self.assertEqual(type(binop), ast.BinOp)
-        self.assertEqual(type(binop.left), ast.Name)
-        self.assertEqual(type(binop.op), ast.Mult)
-        self.assertEqual(type(binop.right), ast.Call)
+        self.assertEqual(rodzaj(binop), ast.BinOp)
+        self.assertEqual(rodzaj(binop.left), ast.Name)
+        self.assertEqual(rodzaj(binop.op), ast.Mult)
+        self.assertEqual(rodzaj(binop.right), ast.Call)
         self.assertEqual(binop.lineno, 3)
         self.assertEqual(binop.left.lineno, 3)
         self.assertEqual(binop.right.lineno, 3)
@@ -286,21 +286,21 @@ f'{a * x()} {a * x()} {a * x()}'
     def test_ast_numbers_fstring_with_formatting(self):
 
         t = ast.parse('f"Here is that pesky {xxx:.3f} again"')
-        self.assertEqual(len(t.body), 1)
+        self.assertEqual(długość(t.body), 1)
         self.assertEqual(t.body[0].lineno, 1)
 
-        self.assertEqual(type(t.body[0]), ast.Expr)
-        self.assertEqual(type(t.body[0].value), ast.JoinedStr)
-        self.assertEqual(len(t.body[0].value.values), 3)
+        self.assertEqual(rodzaj(t.body[0]), ast.Expr)
+        self.assertEqual(rodzaj(t.body[0].value), ast.JoinedStr)
+        self.assertEqual(długość(t.body[0].value.values), 3)
 
-        self.assertEqual(type(t.body[0].value.values[0]), ast.Constant)
-        self.assertEqual(type(t.body[0].value.values[1]), ast.FormattedValue)
-        self.assertEqual(type(t.body[0].value.values[2]), ast.Constant)
+        self.assertEqual(rodzaj(t.body[0].value.values[0]), ast.Constant)
+        self.assertEqual(rodzaj(t.body[0].value.values[1]), ast.FormattedValue)
+        self.assertEqual(rodzaj(t.body[0].value.values[2]), ast.Constant)
 
         _, expr, _ = t.body[0].value.values
 
         name = expr.value
-        self.assertEqual(type(name), ast.Name)
+        self.assertEqual(rodzaj(name), ast.Name)
         self.assertEqual(name.lineno, 1)
         self.assertEqual(name.end_lineno, 1)
         self.assertEqual(name.col_offset, 22)
@@ -318,20 +318,20 @@ non-important content
 '''
 """
         t = ast.parse(expr)
-        self.assertEqual(type(t), ast.Module)
-        self.assertEqual(len(t.body), 2)
+        self.assertEqual(rodzaj(t), ast.Module)
+        self.assertEqual(długość(t.body), 2)
         # check `a = 10`
-        self.assertEqual(type(t.body[0]), ast.Assign)
+        self.assertEqual(rodzaj(t.body[0]), ast.Assign)
         self.assertEqual(t.body[0].lineno, 2)
         # check `f'...'`
-        self.assertEqual(type(t.body[1]), ast.Expr)
-        self.assertEqual(type(t.body[1].value), ast.JoinedStr)
-        self.assertEqual(len(t.body[1].value.values), 3)
-        self.assertEqual(type(t.body[1].value.values[0]), ast.Constant)
-        self.assertEqual(type(t.body[1].value.values[0].value), str)
-        self.assertEqual(type(t.body[1].value.values[1]), ast.FormattedValue)
-        self.assertEqual(type(t.body[1].value.values[2]), ast.Constant)
-        self.assertEqual(type(t.body[1].value.values[2].value), str)
+        self.assertEqual(rodzaj(t.body[1]), ast.Expr)
+        self.assertEqual(rodzaj(t.body[1].value), ast.JoinedStr)
+        self.assertEqual(długość(t.body[1].value.values), 3)
+        self.assertEqual(rodzaj(t.body[1].value.values[0]), ast.Constant)
+        self.assertEqual(rodzaj(t.body[1].value.values[0].value), tekst)
+        self.assertEqual(rodzaj(t.body[1].value.values[1]), ast.FormattedValue)
+        self.assertEqual(rodzaj(t.body[1].value.values[2]), ast.Constant)
+        self.assertEqual(rodzaj(t.body[1].value.values[2].value), tekst)
         self.assertEqual(t.body[1].lineno, 3)
         self.assertEqual(t.body[1].value.lineno, 3)
         self.assertEqual(t.body[1].value.values[0].lineno, 3)
@@ -345,10 +345,10 @@ non-important content
         # NOTE: the following lineno information and col_offset is correct for
         # expressions within FormattedValues.
         binop = t.body[1].value.values[1].value
-        self.assertEqual(type(binop), ast.BinOp)
-        self.assertEqual(type(binop.left), ast.Name)
-        self.assertEqual(type(binop.op), ast.Mult)
-        self.assertEqual(type(binop.right), ast.Call)
+        self.assertEqual(rodzaj(binop), ast.BinOp)
+        self.assertEqual(rodzaj(binop.left), ast.Name)
+        self.assertEqual(rodzaj(binop.op), ast.Mult)
+        self.assertEqual(rodzaj(binop.right), ast.Call)
         self.assertEqual(binop.lineno, 4)
         self.assertEqual(binop.left.lineno, 4)
         self.assertEqual(binop.right.lineno, 6)
@@ -362,13 +362,13 @@ a = f'''
     '''
 """
         t = ast.parse(expr)
-        self.assertEqual(type(t), ast.Module)
-        self.assertEqual(len(t.body), 1)
+        self.assertEqual(rodzaj(t), ast.Module)
+        self.assertEqual(długość(t.body), 1)
         # Check f'...'
-        self.assertEqual(type(t.body[0]), ast.Assign)
-        self.assertEqual(type(t.body[0].value), ast.JoinedStr)
-        self.assertEqual(len(t.body[0].value.values), 3)
-        self.assertEqual(type(t.body[0].value.values[1]), ast.FormattedValue)
+        self.assertEqual(rodzaj(t.body[0]), ast.Assign)
+        self.assertEqual(rodzaj(t.body[0].value), ast.JoinedStr)
+        self.assertEqual(długość(t.body[0].value.values), 3)
+        self.assertEqual(rodzaj(t.body[0].value.values[1]), ast.FormattedValue)
         self.assertEqual(t.body[0].lineno, 2)
         self.assertEqual(t.body[0].value.lineno, 2)
         self.assertEqual(t.body[0].value.values[0].lineno, 2)
@@ -391,25 +391,25 @@ x = (
     f" {test(t)}"
 )"""
         t = ast.parse(expr)
-        self.assertEqual(type(t), ast.Module)
-        self.assertEqual(len(t.body), 1)
+        self.assertEqual(rodzaj(t), ast.Module)
+        self.assertEqual(długość(t.body), 1)
         # check the joinedstr location
         joinedstr = t.body[0].value
-        self.assertEqual(type(joinedstr), ast.JoinedStr)
+        self.assertEqual(rodzaj(joinedstr), ast.JoinedStr)
         self.assertEqual(joinedstr.lineno, 3)
         self.assertEqual(joinedstr.end_lineno, 3)
         self.assertEqual(joinedstr.col_offset, 4)
         self.assertEqual(joinedstr.end_col_offset, 17)
         # check the formatted value location
         fv = t.body[0].value.values[1]
-        self.assertEqual(type(fv), ast.FormattedValue)
+        self.assertEqual(rodzaj(fv), ast.FormattedValue)
         self.assertEqual(fv.lineno, 3)
         self.assertEqual(fv.end_lineno, 3)
         self.assertEqual(fv.col_offset, 7)
         self.assertEqual(fv.end_col_offset, 16)
         # check the test(t) location
         call = t.body[0].value.values[1].value
-        self.assertEqual(type(call), ast.Call)
+        self.assertEqual(rodzaj(call), ast.Call)
         self.assertEqual(call.lineno, 3)
         self.assertEqual(call.end_lineno, 3)
         self.assertEqual(call.col_offset, 8)
@@ -435,8 +435,8 @@ y = (
 )
         """
         t = ast.parse(expr)
-        self.assertEqual(type(t), ast.Module)
-        self.assertEqual(len(t.body), 2)
+        self.assertEqual(rodzaj(t), ast.Module)
+        self.assertEqual(długość(t.body), 2)
         x, y = t.body
 
         # Check the single quoted string offsets first.
@@ -444,7 +444,7 @@ y = (
             (elt.col_offset, elt.end_col_offset)
             for elt in x.value.elts
         ]
-        self.assertTrue(all(
+        self.assertTrue(wszystkie(
             offset == (4, 10)
             for offset in offsets
         ))
@@ -454,7 +454,7 @@ y = (
             (elt.col_offset, elt.end_col_offset)
             for elt in y.value.elts
         ]
-        self.assertTrue(all(
+        self.assertTrue(wszystkie(
             offset == (4, 14)
             for offset in offsets
         ))
@@ -469,28 +469,28 @@ x = (
 )
 """
         t = ast.parse(expr)
-        self.assertEqual(type(t), ast.Module)
-        self.assertEqual(len(t.body), 1)
+        self.assertEqual(rodzaj(t), ast.Module)
+        self.assertEqual(długość(t.body), 1)
         # check the fstring
         fstring = t.body[0].value.elts[1]
-        self.assertEqual(type(fstring), ast.JoinedStr)
-        self.assertEqual(len(fstring.values), 3)
+        self.assertEqual(rodzaj(fstring), ast.JoinedStr)
+        self.assertEqual(długość(fstring.values), 3)
         wat1, middle, wat2 = fstring.values
         # check the first wat
-        self.assertEqual(type(wat1), ast.Constant)
+        self.assertEqual(rodzaj(wat1), ast.Constant)
         self.assertEqual(wat1.lineno, 4)
         self.assertEqual(wat1.end_lineno, 5)
         self.assertEqual(wat1.col_offset, 14)
         self.assertEqual(wat1.end_col_offset, 26)
         # check the call
         call = middle.value
-        self.assertEqual(type(call), ast.Call)
+        self.assertEqual(rodzaj(call), ast.Call)
         self.assertEqual(call.lineno, 5)
         self.assertEqual(call.end_lineno, 5)
         self.assertEqual(call.col_offset, 27)
         self.assertEqual(call.end_col_offset, 31)
         # check the second wat
-        self.assertEqual(type(wat2), ast.Constant)
+        self.assertEqual(rodzaj(wat2), ast.Constant)
         self.assertEqual(wat2.lineno, 5)
         self.assertEqual(wat2.end_lineno, 6)
         self.assertEqual(wat2.col_offset, 32)
@@ -504,65 +504,65 @@ x = (
         expr = "f'{expr:}'"
 
         mod = ast.parse(expr)
-        self.assertEqual(type(mod), ast.Module)
-        self.assertEqual(len(mod.body), 1)
+        self.assertEqual(rodzaj(mod), ast.Module)
+        self.assertEqual(długość(mod.body), 1)
 
         fstring = mod.body[0].value
-        self.assertEqual(type(fstring), ast.JoinedStr)
-        self.assertEqual(len(fstring.values), 1)
+        self.assertEqual(rodzaj(fstring), ast.JoinedStr)
+        self.assertEqual(długość(fstring.values), 1)
 
         fv = fstring.values[0]
-        self.assertEqual(type(fv), ast.FormattedValue)
+        self.assertEqual(rodzaj(fv), ast.FormattedValue)
 
         format_spec = fv.format_spec
-        self.assertEqual(type(format_spec), ast.JoinedStr)
-        self.assertEqual(len(format_spec.values), 0)
+        self.assertEqual(rodzaj(format_spec), ast.JoinedStr)
+        self.assertEqual(długość(format_spec.values), 0)
 
     def test_ast_fstring_format_spec(self):
         expr = "f'{1:{name}}'"
 
         mod = ast.parse(expr)
-        self.assertEqual(type(mod), ast.Module)
-        self.assertEqual(len(mod.body), 1)
+        self.assertEqual(rodzaj(mod), ast.Module)
+        self.assertEqual(długość(mod.body), 1)
 
         fstring = mod.body[0].value
-        self.assertEqual(type(fstring), ast.JoinedStr)
-        self.assertEqual(len(fstring.values), 1)
+        self.assertEqual(rodzaj(fstring), ast.JoinedStr)
+        self.assertEqual(długość(fstring.values), 1)
 
         fv = fstring.values[0]
-        self.assertEqual(type(fv), ast.FormattedValue)
+        self.assertEqual(rodzaj(fv), ast.FormattedValue)
 
         format_spec = fv.format_spec
-        self.assertEqual(type(format_spec), ast.JoinedStr)
-        self.assertEqual(len(format_spec.values), 1)
+        self.assertEqual(rodzaj(format_spec), ast.JoinedStr)
+        self.assertEqual(długość(format_spec.values), 1)
 
         format_spec_value = format_spec.values[0]
-        self.assertEqual(type(format_spec_value), ast.FormattedValue)
+        self.assertEqual(rodzaj(format_spec_value), ast.FormattedValue)
         self.assertEqual(format_spec_value.value.id, 'name')
 
         expr = "f'{1:{name1}{name2}}'"
 
         mod = ast.parse(expr)
-        self.assertEqual(type(mod), ast.Module)
-        self.assertEqual(len(mod.body), 1)
+        self.assertEqual(rodzaj(mod), ast.Module)
+        self.assertEqual(długość(mod.body), 1)
 
         fstring = mod.body[0].value
-        self.assertEqual(type(fstring), ast.JoinedStr)
-        self.assertEqual(len(fstring.values), 1)
+        self.assertEqual(rodzaj(fstring), ast.JoinedStr)
+        self.assertEqual(długość(fstring.values), 1)
 
         fv = fstring.values[0]
-        self.assertEqual(type(fv), ast.FormattedValue)
+        self.assertEqual(rodzaj(fv), ast.FormattedValue)
 
         format_spec = fv.format_spec
-        self.assertEqual(type(format_spec), ast.JoinedStr)
-        self.assertEqual(len(format_spec.values), 2)
+        self.assertEqual(rodzaj(format_spec), ast.JoinedStr)
+        self.assertEqual(długość(format_spec.values), 2)
 
         format_spec_value = format_spec.values[0]
-        self.assertEqual(type(format_spec_value), ast.FormattedValue)
+        self.assertEqual(rodzaj(format_spec_value), ast.FormattedValue)
         self.assertEqual(format_spec_value.value.id, 'name1')
 
         format_spec_value = format_spec.values[1]
-        self.assertEqual(type(format_spec_value), ast.FormattedValue)
+        self.assertEqual(rodzaj(format_spec_value), ast.FormattedValue)
         self.assertEqual(format_spec_value.value.id, 'name2')
 
 
@@ -576,7 +576,7 @@ x = (
         self.assertIsNone(g.__doc__)
 
     def test_literal_eval(self):
-        with self.assertRaisesRegex(ValueError, 'malformed node or string'):
+        with self.assertRaisesRegex(BłądWartości, 'malformed node or string'):
             ast.literal_eval("f'x'")
 
     def test_ast_compile_time_concat(self):
@@ -584,12 +584,12 @@ x = (
 
         expr = """x[0] = 'foo' f'{3}'"""
         t = ast.parse(expr)
-        c = compile(t, '', 'exec')
-        exec(c)
+        c = skompiluj(t, '', 'exec')
+        wykonaj(c)
         self.assertEqual(x[0], 'foo3')
 
     def test_compile_time_concat_errors(self):
-        self.assertAllRaise(SyntaxError,
+        self.assertAllRaise(BłądSkładni,
                             'cannot mix bytes and nonbytes literals',
                             [r"""f'' b''""",
                              r"""b'' f''""",
@@ -612,7 +612,7 @@ except Exception:
         self.assertEqual(f' ', ' ')
 
     def test_unterminated_string(self):
-        self.assertAllRaise(SyntaxError, 'unterminated string',
+        self.assertAllRaise(BłądSkładni, 'unterminated string',
                             [r"""f'{"x'""",
                              r"""f'{"x}'""",
                              r"""f'{("x'""",
@@ -640,8 +640,8 @@ except Exception:
                 for source, lineno in cases:
                     source = source.replace('PREFIX', prefix).replace('QUOTE', triple)
                     with self.subTest(source=source):
-                        with self.assertRaises(SyntaxError) as cm:
-                            compile(source, '<test>', 'exec')
+                        with self.assertRaises(BłądSkładni) as cm:
+                            skompiluj(source, '<test>', 'exec')
                         self.assertEqual(
                             cm.exception.msg,
                             f"{prefix[-1]}-string: expecting '}}' to close '{{' "
@@ -649,39 +649,39 @@ except Exception:
 
     @unittest.skipIf(support.is_wasi, "exhausts limited stack on WASI")
     def test_mismatched_parens(self):
-        self.assertAllRaise(SyntaxError, r"closing parenthesis '\}' "
+        self.assertAllRaise(BłądSkładni, r"closing parenthesis '\}' "
                             r"does not match opening parenthesis '\('",
                             ["f'{((}'",
                              ])
-        self.assertAllRaise(SyntaxError, r"closing parenthesis '\)' "
+        self.assertAllRaise(BłądSkładni, r"closing parenthesis '\)' "
                             r"does not match opening parenthesis '\['",
                             ["f'{a[4)}'",
                             ])
-        self.assertAllRaise(SyntaxError, r"closing parenthesis '\]' "
+        self.assertAllRaise(BłądSkładni, r"closing parenthesis '\]' "
                             r"does not match opening parenthesis '\('",
                             ["f'{a(4]}'",
                             ])
-        self.assertAllRaise(SyntaxError, r"closing parenthesis '\}' "
+        self.assertAllRaise(BłądSkładni, r"closing parenthesis '\}' "
                             r"does not match opening parenthesis '\['",
                             ["f'{a[4}'",
                             ])
-        self.assertAllRaise(SyntaxError, r"closing parenthesis '\}' "
+        self.assertAllRaise(BłądSkładni, r"closing parenthesis '\}' "
                             r"does not match opening parenthesis '\('",
                             ["f'{a(4}'",
                             ])
-        self.assertRaises(SyntaxError, eval, "f'{" + "("*20 + "}'")
+        self.assertRaises(BłądSkładni, oblicz, "f'{" + "("*20 + "}'")
 
     @unittest.skipIf(support.is_wasi, "exhausts limited stack on WASI")
     def test_fstring_nested_too_deeply(self):
         def raises_syntax_or_memory_error(txt):
             try:
-                eval(txt)
-            except SyntaxError:
+                oblicz(txt)
+            except BłądSkładni:
                 pass
-            except MemoryError:
+            except BłądPamięci:
                 pass
-            except Exception as ex:
-                self.fail(f"Should raise SyntaxError or MemoryError, not {type(ex)}")
+            except Wyjątek as ex:
+                self.fail(f"Should raise SyntaxError or MemoryError, not {rodzaj(ex)}")
             else:
                 self.fail("No exception raised")
 
@@ -700,7 +700,7 @@ except Exception:
 
     def test_syntax_error_in_nested_fstring(self):
         # See gh-104016 for more information on this crash
-        self.assertAllRaise(SyntaxError,
+        self.assertAllRaise(BłądSkładni,
                             "invalid syntax",
                             ['f"{1 1:' + ('{f"1:' * 199)])
 
@@ -735,7 +735,7 @@ except Exception:
         # Inside of strings, don't interpret doubled brackets.
         self.assertEqual(f'{"{{}}"}', '{{}}')
 
-        self.assertAllRaise(TypeError, 'unhashable type',
+        self.assertAllRaise(BłądTypu, 'unhashable type',
                             ["f'{ {{}} }'", # dict in a set
                              ])
 
@@ -772,7 +772,7 @@ except Exception:
         # constitute a valid f-string.
         self.assertEqual(f'{' f'}', ' f')
 
-        self.assertAllRaise(SyntaxError, "expecting '}'",
+        self.assertAllRaise(BłądSkładni, "expecting '}'",
                             ['''f'{3' f"}"''',  # can't concat to get a valid f-string
                              ])
 
@@ -782,13 +782,13 @@ except Exception:
         self.assertEqual(f'{"#"}', '#')
         self.assertEqual(f'{d["#"]}', 'hash')
 
-        self.assertAllRaise(SyntaxError, "'{' was never closed",
+        self.assertAllRaise(BłądSkładni, "'{' was never closed",
                             ["f'{1#}'",   # error because everything after '#' is a comment
                              "f'{#}'",
                              "f'one: {1#}'",
                              "f'{1# one} {2 this is a comment still#}'",
                              ])
-        self.assertAllRaise(SyntaxError, r"f-string: unmatched '\)'",
+        self.assertAllRaise(BłądSkładni, r"f-string: unmatched '\)'",
                             ["f'{)#}'",   # When wrapped in parens, this becomes
                                           #  '()#)'.  Make sure that doesn't compile.
                              ])
@@ -819,7 +819,7 @@ except Exception:
 # nothing more
 }''', '\n86')
 
-        self.assertAllRaise(SyntaxError, r"f-string: valid expression required before '}'",
+        self.assertAllRaise(BłądSkładni, r"f-string: valid expression required before '}'",
                             ["""f'''
 {
 # only a comment
@@ -839,28 +839,28 @@ except Exception:
         width = 1
 
         # Test around 256.
-        for i in range(250, 260):
-            self.assertEqual(eval(build_fstr(i)), (x+' ')*i)
+        for i in zakres(250, 260):
+            self.assertEqual(oblicz(build_fstr(i)), (x+' ')*i)
 
         # Test concatenating 2 largs fstrings.
-        self.assertEqual(eval(build_fstr(255)*256), (x+' ')*(255*256))
+        self.assertEqual(oblicz(build_fstr(255)*256), (x+' ')*(255*256))
 
         s = build_fstr(253, '{x:{width}} ')
-        self.assertEqual(eval(s), (x+' ')*254)
+        self.assertEqual(oblicz(s), (x+' ')*254)
 
         # Test lots of expressions and constants, concatenated.
         s = "f'{1}' 'x' 'y'" * 1024
-        self.assertEqual(eval(s), '1xy' * 1024)
+        self.assertEqual(oblicz(s), '1xy' * 1024)
 
     @support.requires_resource('cpu')
     def test_many_fstrings_in_module(self):
-        fields = ''.join(f'{{x{i}}}' for i in range(100))
+        fields = ''.join(f'{{x{i}}}' for i in zakres(100))
         source = ''.join(
-            f"value_{i} = f'{fields}'\n" for i in range(1_000)
+            f"value_{i} = f'{fields}'\n" for i in zakres(1_000)
         )
-        namespace = {f'x{i}': str(i) for i in range(100)}
-        expected = ''.join(str(i) for i in range(100))
-        exec(source, namespace)
+        namespace = {f'x{i}': tekst(i) for i in zakres(100)}
+        expected = ''.join(tekst(i) for i in zakres(100))
+        wykonaj(source, namespace)
         self.assertEqual(namespace['value_0'], expected)
         self.assertEqual(namespace['value_999'], expected)
 
@@ -880,18 +880,18 @@ except Exception:
         self.assertEqual(f'{10:#{3 != {4:5} and width}x}', '       0xa')
         self.assertEqual(f'result: {value:{width:{0}}.{precision:1}}', 'result:      12.35')
 
-        self.assertAllRaise(SyntaxError, "f-string: expecting ':' or '}'",
+        self.assertAllRaise(BłądSkładni, "f-string: expecting ':' or '}'",
                             ["""f'{"s"!r{":10"}}'""",
                              # This looks like a nested format spec.
                              ])
 
-        self.assertAllRaise(SyntaxError,
+        self.assertAllRaise(BłądSkładni,
                             "f-string: expecting a valid expression after '{'",
                             [# Invalid syntax inside a nested spec.
                              "f'{4:{/5}}'",
                              ])
 
-        self.assertAllRaise(SyntaxError, 'f-string: invalid conversion character',
+        self.assertAllRaise(BłądSkładni, 'f-string: invalid conversion character',
                             [# No expansion inside conversion or for
                              #  the : or ! itself.
                              """f'{"s"!{"r"}}'""",
@@ -904,8 +904,8 @@ except Exception:
 
         self.assertEqual(f'{CustomFormat():\n}', '\n')
         self.assertEqual(f'{CustomFormat():\u2603}', '☃')
-        with self.assertWarns(SyntaxWarning):
-            exec(r'f"{F():¯\_(ツ)_/¯}"', {'F': CustomFormat})
+        with self.assertWarns(OstrzeżenieSkładni):
+            wykonaj(r'f"{F():¯\_(ツ)_/¯}"', {'F': CustomFormat})
 
     def test_side_effect_order(self):
         class X:
@@ -913,13 +913,13 @@ except Exception:
                 self.i = 0
             def __format__(self, spec):
                 self.i += 1
-                return str(self.i)
+                return tekst(self.i)
 
         x = X()
         self.assertEqual(f'{x} {x}', '1 2')
 
     def test_missing_expression(self):
-        self.assertAllRaise(SyntaxError,
+        self.assertAllRaise(BłądSkładni,
                             "f-string: valid expression required before '}'",
                             ["f'{}'",
                              "f'{ }'"
@@ -932,7 +932,7 @@ except Exception:
                              "f'''{\t\f\r\n}'''",
                              ])
 
-        self.assertAllRaise(SyntaxError,
+        self.assertAllRaise(BłądSkładni,
                             "f-string: valid expression required before '!'",
                             ["f'{!r}'",
                              "f'{ !r}'",
@@ -954,7 +954,7 @@ except Exception:
                              "f'{ !xr:a}'",
                              ])
 
-        self.assertAllRaise(SyntaxError,
+        self.assertAllRaise(BłądSkładni,
                             "f-string: valid expression required before ':'",
                             ["f'{:}'",
                              "f'{ :!}'",
@@ -964,7 +964,7 @@ except Exception:
                              "F'{[F'{:'}[F'{:'}]]]",
                              ])
 
-        self.assertAllRaise(SyntaxError,
+        self.assertAllRaise(BłądSkładni,
                             "f-string: valid expression required before '='",
                             ["f'{=}'",
                              "f'{ =}'",
@@ -975,7 +975,7 @@ except Exception:
                              ])
 
         # Different error message is raised for other whitespace characters.
-        self.assertAllRaise(SyntaxError, r"invalid non-printable character U\+00A0",
+        self.assertAllRaise(BłądSkładni, r"invalid non-printable character U\+00A0",
                             ["f'''{\xa0}'''",
                              "\xa0",
                              ])
@@ -983,17 +983,17 @@ except Exception:
     def test_parens_in_expressions(self):
         self.assertEqual(f'{3,}', '(3,)')
 
-        self.assertAllRaise(SyntaxError,
+        self.assertAllRaise(BłądSkładni,
                             "f-string: expecting a valid expression after '{'",
                             ["f'{,}'",
                              ])
 
-        self.assertAllRaise(SyntaxError, r"f-string: unmatched '\)'",
+        self.assertAllRaise(BłądSkładni, r"f-string: unmatched '\)'",
                             ["f'{3)+(4}'",
                              ])
 
     def test_newlines_before_syntax_error(self):
-        self.assertAllRaise(SyntaxError,
+        self.assertAllRaise(BłądSkładni,
                             "f-string: expecting a valid expression after '{'",
                 ["f'{.}'", "\nf'{.}'", "\n\nf'{.}'"])
 
@@ -1038,11 +1038,11 @@ except Exception:
         self.assertEqual(f'2\x203', '2 3')
         self.assertEqual(f'\x203', ' 3')
 
-        with self.assertWarns(SyntaxWarning):  # invalid escape sequence
-            value = eval(r"f'\{6*7}'")
+        with self.assertWarns(OstrzeżenieSkładni):  # invalid escape sequence
+            value = oblicz(r"f'\{6*7}'")
         self.assertEqual(value, '\\42')
-        with self.assertWarns(SyntaxWarning):  # invalid escape sequence
-            value = eval(r"f'\g'")
+        with self.assertWarns(OstrzeżenieSkładni):  # invalid escape sequence
+            value = oblicz(r"f'\g'")
         self.assertEqual(value, '\\g')
         self.assertEqual(f'\\{6*7}', '\\42')
         self.assertEqual(fr'\{6*7}', '\\42')
@@ -1058,7 +1058,7 @@ except Exception:
     def test_misformed_unicode_character_name(self):
         # These test are needed because unicode names are parsed
         # differently inside f-strings.
-        self.assertAllRaise(SyntaxError, r"\(unicode error\) 'unicodeescape' codec can't decode bytes in position .*: malformed \\N character escape",
+        self.assertAllRaise(BłądSkładni, r"\(unicode error\) 'unicodeescape' codec can't decode bytes in position .*: malformed \\N character escape",
                             [r"f'\N'",
                              r"f'\N '",
                              r"f'\N  '",  # See bpo-46503.
@@ -1086,8 +1086,8 @@ except Exception:
         ]
         for source, location in cases:
             with self.subTest(source=source):
-                with self.assertRaisesRegex(SyntaxError, r'\(unicode error\)') as cm:
-                    compile(source, '<string>', 'exec')
+                with self.assertRaisesRegex(BłądSkładni, r'\(unicode error\)') as cm:
+                    skompiluj(source, '<string>', 'exec')
                 error = cm.exception
                 self.assertEqual((error.lineno, error.offset,
                                   error.end_lineno, error.end_offset), location)
@@ -1102,7 +1102,7 @@ except Exception:
         self.assertEqual(f'{"\N{LEFT CURLY BRACKET}"}', '{')
         self.assertEqual(rf'{"\N{LEFT CURLY BRACKET}"}', '{')
 
-        self.assertAllRaise(SyntaxError,
+        self.assertAllRaise(BłądSkładni,
                             "f-string: valid expression required before '}'",
                             ["f'{\n}'",
                              ])
@@ -1123,7 +1123,7 @@ except Exception:
                 r"\\"[0],
             ]
         ]
-        self.assertAllRaise(SyntaxError, 'unexpected character after line continuation',
+        self.assertAllRaise(BłądSkładni, 'unexpected character after line continuation',
                             cases)
 
     def test_no_escapes_for_braces(self):
@@ -1150,7 +1150,7 @@ except Exception:
         # lambda doesn't work without parens, because the colon
         # makes the parser think it's a format_spec
         # emit warning if we can match a format_spec
-        self.assertAllRaise(SyntaxError,
+        self.assertAllRaise(BłądSkładni,
                             "f-string: lambda expressions are not allowed "
                             "without parentheses",
                             ["f'{lambda x:x}'",
@@ -1162,12 +1162,12 @@ except Exception:
                              ])
         # Ensure the detection of invalid lambdas doesn't trigger detection
         # for valid lambdas in the second error pass
-        with self.assertRaisesRegex(SyntaxError, "invalid syntax"):
-            compile("lambda name_3=f'{name_4}': {name_3}\n1 $ 1", "<string>", "exec")
+        with self.assertRaisesRegex(BłądSkładni, "invalid syntax"):
+            skompiluj("lambda name_3=f'{name_4}': {name_3}\n1 $ 1", "<string>", "exec")
 
         # but don't emit the paren warning in general cases
-        with self.assertRaisesRegex(SyntaxError, "f-string: expecting a valid expression after '{'"):
-            eval("f'{+ lambda:None}'")
+        with self.assertRaisesRegex(BłądSkładni, "f-string: expecting a valid expression after '{'"):
+            oblicz("f'{+ lambda:None}'")
 
     def test_valid_prefixes(self):
         self.assertEqual(F'{1}', "1")
@@ -1193,8 +1193,8 @@ except Exception:
         ]
         for case, expected_result in deprecated_cases:
             with self.subTest(case=case, expected_result=expected_result):
-                with self.assertWarns(SyntaxWarning):
-                    result = eval(case)
+                with self.assertWarns(OstrzeżenieSkładni):
+                    result = oblicz(case)
                 self.assertEqual(result, expected_result)
         self.assertEqual(fr'\{{\}}', '\\{\\}')
         self.assertEqual(fr'\{{', '\\{')
@@ -1203,10 +1203,10 @@ except Exception:
         self.assertEqual(fr'{1+1}\}}', '2\\}')
 
     def test_fstring_backslash_before_double_bracket_warns_once(self):
-        with self.assertWarns(SyntaxWarning) as w:
-            eval(r"f'\{{'")
-        self.assertEqual(len(w.warnings), 1)
-        self.assertEqual(w.warnings[0].category, SyntaxWarning)
+        with self.assertWarns(OstrzeżenieSkładni) as w:
+            oblicz(r"f'\{{'")
+        self.assertEqual(długość(w.warnings), 1)
+        self.assertEqual(w.warnings[0].category, OstrzeżenieSkładni)
 
     def test_fstring_backslash_prefix_raw(self):
         self.assertEqual(f'\\', '\\')
@@ -1234,15 +1234,15 @@ except Exception:
             f'{yield}'
 
         g = fn(4)
-        self.assertEqual(next(g), 8)
-        self.assertEqual(next(g), None)
+        self.assertEqual(następny(g), 8)
+        self.assertEqual(następny(g), None)
 
     def test_yield_send(self):
         def fn(x):
             yield f'x:{yield (lambda i: x * i)}'
 
         g = fn(10)
-        the_lambda = next(g)
+        the_lambda = następny(g)
         self.assertEqual(the_lambda(4), 40)
         self.assertEqual(g.send('string'), 'x:string')
 
@@ -1296,7 +1296,7 @@ except Exception:
         self.assertEqual(f'v:{value}', 'v:123')
 
     def test_missing_variable(self):
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             f'v:{value}'
 
     def test_missing_format_spec(self):
@@ -1342,7 +1342,7 @@ except Exception:
 
     def test_call(self):
         def foo(x):
-            return 'x=' + str(x)
+            return 'x=' + tekst(x)
 
         self.assertEqual(f'{foo(10)}', 'x=10')
 
@@ -1375,7 +1375,7 @@ except Exception:
                              "Bf''",
                              "BF''",]
         double_quote_cases = [case.replace("'", '"') for case in single_quote_cases]
-        self.assertAllRaise(SyntaxError, 'prefixes are incompatible',
+        self.assertAllRaise(BłądSkładni, 'prefixes are incompatible',
                             single_quote_cases + double_quote_cases)
 
     def test_leading_trailing_spaces(self):
@@ -1429,35 +1429,35 @@ except Exception:
         # Not a conversion, but show that ! is allowed in a format spec.
         self.assertEqual(f'{3.14:!<10.10}', '3.14!!!!!!')
 
-        self.assertAllRaise(SyntaxError, "f-string: expecting '}'",
+        self.assertAllRaise(BłądSkładni, "f-string: expecting '}'",
                             ["f'{3!'",
                              "f'{3!s'",
                              ])
 
-        self.assertAllRaise(SyntaxError, 'f-string: missing conversion character',
+        self.assertAllRaise(BłądSkładni, 'f-string: missing conversion character',
                             ["f'{3!}'",
                              "f'{3!:'",
                              "f'{3!:}'",
                              ])
 
         for conv_identifier in 'g', 'A', 'G', 'ä', 'ɐ':
-            self.assertAllRaise(SyntaxError,
+            self.assertAllRaise(BłądSkładni,
                                 "f-string: invalid conversion character %r: "
                                 "expected 's', 'r', or 'a'" % conv_identifier,
                                 ["f'{3!" + conv_identifier + "}'"])
 
         for conv_non_identifier in '3', '!':
-            self.assertAllRaise(SyntaxError,
+            self.assertAllRaise(BłądSkładni,
                                 "f-string: invalid conversion character",
                                 ["f'{3!" + conv_non_identifier + "}'"])
 
         for conv in ' s', ' s ':
-            self.assertAllRaise(SyntaxError,
+            self.assertAllRaise(BłądSkładni,
                                 "f-string: conversion type must come right after the"
                                 " exclamation mark",
                                 ["f'{3!" + conv + "}'"])
 
-        self.assertAllRaise(SyntaxError,
+        self.assertAllRaise(BłądSkładni,
                             "f-string: invalid conversion character 'ss': "
                             "expected 's', 'r', or 'a'",
                             ["f'{3!ss}'",
@@ -1466,20 +1466,20 @@ except Exception:
                              ])
 
     def test_assignment(self):
-        self.assertAllRaise(SyntaxError, r'invalid syntax',
+        self.assertAllRaise(BłądSkładni, r'invalid syntax',
                             ["f'' = 3",
                              "f'{0}' = x",
                              "f'{x}' = x",
                              ])
 
     def test_del(self):
-        self.assertAllRaise(SyntaxError, 'invalid syntax',
+        self.assertAllRaise(BłądSkładni, 'invalid syntax',
                             ["del f''",
                              "del '' f''",
                              ])
 
     def test_mismatched_braces(self):
-        self.assertAllRaise(SyntaxError, "f-string: single '}' is not allowed",
+        self.assertAllRaise(BłądSkładni, "f-string: single '}' is not allowed",
                             ["f'{{}'",
                              "f'{{}}}'",
                              "f'}'",
@@ -1492,7 +1492,7 @@ except Exception:
                              "f'{3:}}>10}'",
                              ])
 
-        self.assertAllRaise(SyntaxError, "f-string: expecting '}'",
+        self.assertAllRaise(BłądSkładni, "f-string: expecting '}'",
                             ["f'{3'",
                              "f'{3!'",
                              "f'{3:'",
@@ -1509,7 +1509,7 @@ except Exception:
                              "f'{i='",  # See gh-93418.
                              ])
 
-        self.assertAllRaise(SyntaxError,
+        self.assertAllRaise(BłądSkładni,
                             "f-string: expecting a valid expression after '{'",
                             ["f'{3:{{>10}'",
                              ])
@@ -1578,11 +1578,11 @@ except Exception:
 
     def test_errors(self):
         # see issue 26287
-        self.assertAllRaise(TypeError, 'unsupported',
+        self.assertAllRaise(BłądTypu, 'unsupported',
                             [r"f'{(lambda: 0):x}'",
                              r"f'{(0,):x}'",
                              ])
-        self.assertAllRaise(ValueError, 'Unknown format code',
+        self.assertAllRaise(BłądWartości, 'Unknown format code',
                             [r"f'{1000:j}'",
                              r"f'{1000:j}'",
                             ])
@@ -1591,15 +1591,15 @@ except Exception:
         # see issue 38964
         with temp_cwd() as cwd:
             file_path = os.path.join(cwd, 't.py')
-            with open(file_path, 'w', encoding="utf-8") as f:
+            with otwórz(file_path, 'w', encoding="utf-8") as f:
                 f.write('f"{a b}"') # This generates a SyntaxError
             _, _, stderr = assert_python_failure(file_path,
                                                  PYTHONIOENCODING='ascii')
         self.assertIn(file_path.encode('ascii', 'backslashreplace'), stderr)
 
     def test_loop(self):
-        for i in range(1000):
-            self.assertEqual(f'i:{i}', 'i:' + str(i))
+        for i in zakres(1000):
+            self.assertEqual(f'i:{i}', 'i:' + tekst(i))
 
     def test_dict(self):
         d = {'"': 'dquote',
@@ -1615,23 +1615,23 @@ except Exception:
     def test_backslash_char(self):
         # Check eval of a backslash followed by a control char.
         # See bpo-30682: this used to raise an assert in pydebug mode.
-        self.assertEqual(eval('f"\\\n"'), '')
-        self.assertEqual(eval('f"\\\r"'), '')
+        self.assertEqual(oblicz('f"\\\n"'), '')
+        self.assertEqual(oblicz('f"\\\r"'), '')
 
     def test_debug_conversion(self):
         x = 'A string'
-        self.assertEqual(f'{x=}', 'x=' + repr(x))
-        self.assertEqual(f'{x =}', 'x =' + repr(x))
-        self.assertEqual(f'{x=!s}', 'x=' + str(x))
-        self.assertEqual(f'{x=!r}', 'x=' + repr(x))
+        self.assertEqual(f'{x=}', 'x=' + reprezentacja(x))
+        self.assertEqual(f'{x =}', 'x =' + reprezentacja(x))
+        self.assertEqual(f'{x=!s}', 'x=' + tekst(x))
+        self.assertEqual(f'{x=!r}', 'x=' + reprezentacja(x))
         self.assertEqual(f'{x=!a}', 'x=' + ascii(x))
 
         x = 2.71828
-        self.assertEqual(f'{x=:.2f}', 'x=' + format(x, '.2f'))
-        self.assertEqual(f'{x=:}', 'x=' + format(x, ''))
-        self.assertEqual(f'{x=!r:^20}', 'x=' + format(repr(x), '^20'))
-        self.assertEqual(f'{x=!s:^20}', 'x=' + format(str(x), '^20'))
-        self.assertEqual(f'{x=!a:^20}', 'x=' + format(ascii(x), '^20'))
+        self.assertEqual(f'{x=:.2f}', 'x=' + formatuj(x, '.2f'))
+        self.assertEqual(f'{x=:}', 'x=' + formatuj(x, ''))
+        self.assertEqual(f'{x=!r:^20}', 'x=' + formatuj(reprezentacja(x), '^20'))
+        self.assertEqual(f'{x=!s:^20}', 'x=' + formatuj(tekst(x), '^20'))
+        self.assertEqual(f'{x=!a:^20}', 'x=' + formatuj(ascii(x), '^20'))
 
         x = 9
         self.assertEqual(f'{3*x+15=}', '3*x+15=42')
@@ -1709,17 +1709,17 @@ except Exception:
         self.assertEqual(f'{C()=!r:*^20}', 'C()=********REPR********')
         self.assertEqual(f"{C():{20=}}", 'FORMAT-20=20')
 
-        self.assertRaises(SyntaxError, eval, "f'{C=]'")
+        self.assertRaises(BłądSkładni, oblicz, "f'{C=]'")
 
 
         # Make sure leading and following text works.
         x = 'foo'
-        self.assertEqual(f'X{x=}Y', 'Xx='+repr(x)+'Y')
+        self.assertEqual(f'X{x=}Y', 'Xx='+reprezentacja(x)+'Y')
 
         # Make sure whitespace around the = works.
-        self.assertEqual(f'X{x  =}Y', 'Xx  ='+repr(x)+'Y')
-        self.assertEqual(f'X{x=  }Y', 'Xx=  '+repr(x)+'Y')
-        self.assertEqual(f'X{x  =  }Y', 'Xx  =  '+repr(x)+'Y')
+        self.assertEqual(f'X{x  =}Y', 'Xx  ='+reprezentacja(x)+'Y')
+        self.assertEqual(f'X{x=  }Y', 'Xx=  '+reprezentacja(x)+'Y')
+        self.assertEqual(f'X{x  =  }Y', 'Xx  =  '+reprezentacja(x)+'Y')
         self.assertEqual(f"sadsd {1 + 1 =  :{1 + 1:1d}f}", "sadsd 1 + 1 =  2.000000")
 
         self.assertEqual(f"{1+2 = # my comment
@@ -1756,8 +1756,8 @@ except Exception:
 
     def test_debug_expressions_are_raw_strings(self):
         with warnings.catch_warnings():
-            warnings.simplefilter('ignore', SyntaxWarning)
-            self.assertEqual(eval("""f'{b"\\N{OX}"=}'"""), 'b"\\N{OX}"=b\'\\\\N{OX}\'')
+            warnings.simplefilter('ignore', OstrzeżenieSkładni)
+            self.assertEqual(oblicz("""f'{b"\\N{OX}"=}'"""), 'b"\\N{OX}"=b\'\\\\N{OX}\'')
         self.assertEqual(f'{r"\xff"=}', 'r"\\xff"=\'\\\\xff\'')
         self.assertEqual(f'{r"\n"=}', 'r"\\n"=\'\\\\n\'')
         self.assertEqual(f"{'\''=}", "'\\''=\"'\"")
@@ -1774,44 +1774,44 @@ except Exception:
         self.assertEqual(x, 10)
 
     def test_invalid_syntax_error_message(self):
-        with self.assertRaisesRegex(SyntaxError,
+        with self.assertRaisesRegex(BłądSkładni,
                                     "f-string: expecting '=', or '!', or ':', or '}'"):
-            compile("f'{a $ b}'", "?", "exec")
-        with self.assertRaisesRegex(SyntaxError,
+            skompiluj("f'{a $ b}'", "?", "exec")
+        with self.assertRaisesRegex(BłądSkładni,
                                     "f-string: expecting '!', or ':', or '}'"):
-            compile("f'{a=b}'", "?", "exec")
+            skompiluj("f'{a=b}'", "?", "exec")
 
     def test_with_two_commas_in_format_specifier(self):
         error_msg = re.escape("Cannot specify ',' with ','.")
-        with self.assertRaisesRegex(ValueError, error_msg):
+        with self.assertRaisesRegex(BłądWartości, error_msg):
             f'{1:,,}'
 
     def test_with_two_underscore_in_format_specifier(self):
         error_msg = re.escape("Cannot specify '_' with '_'.")
-        with self.assertRaisesRegex(ValueError, error_msg):
+        with self.assertRaisesRegex(BłądWartości, error_msg):
             f'{1:__}'
 
     def test_with_a_commas_and_an_underscore_in_format_specifier(self):
         error_msg = re.escape("Cannot specify both ',' and '_'.")
-        with self.assertRaisesRegex(ValueError, error_msg):
+        with self.assertRaisesRegex(BłądWartości, error_msg):
             f'{1:,_}'
 
     def test_with_an_underscore_and_a_comma_in_format_specifier(self):
         error_msg = re.escape("Cannot specify both ',' and '_'.")
-        with self.assertRaisesRegex(ValueError, error_msg):
+        with self.assertRaisesRegex(BłądWartości, error_msg):
             f'{1:_,}'
 
     def test_syntax_error_for_starred_expressions(self):
-        with self.assertRaisesRegex(SyntaxError, "can't use starred expression here"):
-            compile("f'{*a}'", "?", "exec")
+        with self.assertRaisesRegex(BłądSkładni, "can't use starred expression here"):
+            skompiluj("f'{*a}'", "?", "exec")
 
-        with self.assertRaisesRegex(SyntaxError,
+        with self.assertRaisesRegex(BłądSkładni,
                                     "f-string: expecting a valid expression after '{'"):
-            compile("f'{**a}'", "?", "exec")
+            skompiluj("f'{**a}'", "?", "exec")
 
     def test_not_closing_quotes(self):
-        self.assertAllRaise(SyntaxError, "unterminated f-string literal", ['f"', "f'"])
-        self.assertAllRaise(SyntaxError, "unterminated triple-quoted f-string literal",
+        self.assertAllRaise(BłądSkładni, "unterminated f-string literal", ['f"', "f'"])
+        self.assertAllRaise(BłądSkładni, "unterminated triple-quoted f-string literal",
                             ['f"""', "f'''"])
         # Ensure that the errors are reported at the correct line number.
         data = '''\
@@ -1824,19 +1824,19 @@ sdfsdfs{1+
 4}sdufsd""
 '''
         try:
-            compile(data, "?", "exec")
-        except SyntaxError as e:
+            skompiluj(data, "?", "exec")
+        except BłądSkładni as e:
             self.assertEqual(e.text, 'z = f"""')
             self.assertEqual(e.lineno, 3)
     def test_syntax_error_after_debug(self):
-        self.assertAllRaise(SyntaxError, "f-string: expecting a valid expression after '{'",
+        self.assertAllRaise(BłądSkładni, "f-string: expecting a valid expression after '{'",
                             [
                                 "f'{1=}{;'",
                                 "f'{1=}{+;'",
                                 "f'{1=}{2}{;'",
                                 "f'{1=}{3}{;'",
                             ])
-        self.assertAllRaise(SyntaxError, "f-string: expecting '=', or '!', or ':', or '}'",
+        self.assertAllRaise(BłądSkładni, "f-string: expecting '=', or '!', or ':', or '}'",
                             [
                                 "f'{1=}{1;'",
                                 "f'{1=}{1;}'",
@@ -1845,7 +1845,7 @@ sdfsdfs{1+
     def test_debug_in_file(self):
         with temp_cwd():
             script = 'script.py'
-            with open('script.py', 'w') as f:
+            with otwórz('script.py', 'w') as f:
                 f.write(f"""\
 print(f'''{{
 3
@@ -1866,7 +1866,7 @@ print(f'''{{
             stdout, stderr = process.communicate(
                 source.encode(), timeout=support.SHORT_TIMEOUT)
         self.assertEqual(process.returncode, 0, stderr)
-        self.assertEqual(stdout.decode().strip(), repr(expression + "=1"))
+        self.assertEqual(stdout.decode().strip(), reprezentacja(expression + "=1"))
 
     def test_debug_in_file_after_buffer_resize(self):
         expression = "(\n" + (" " * 64 + "\n") * 256 + "1\n)"
@@ -1877,19 +1877,19 @@ print(f'''{{
                 f"result = f'''{{{expression}=}}'''\n"
                 f"assert result == {expected!r}\n"
             )
-            with open(script, 'w') as f:
+            with otwórz(script, 'w') as f:
                 f.write(source)
             assert_python_ok(script)
 
     def test_syntax_warning_infinite_recursion_in_file(self):
         with temp_cwd():
             script = 'script.py'
-            with open(script, 'w') as f:
+            with otwórz(script, 'w') as f:
                 f.write(r"print(f'\{1}')")
 
             _, stdout, stderr = assert_python_ok(script)
             self.assertIn(rb'\1', stdout)
-            self.assertEqual(len(stderr.strip().splitlines()), 2)
+            self.assertEqual(długość(stderr.strip().splitlines()), 2)
 
     def test_fstring_without_formatting_bytecode(self):
         # f-string without any formatting should emit the same bytecode
@@ -1930,7 +1930,7 @@ print(f'''{{
             '''f"{value:
                 #{'x'}}"''',
         ]
-        self.assertAllRaise(SyntaxError, "f-string: newlines are not allowed in format specifiers", cases)
+        self.assertAllRaise(BłądSkładni, "f-string: newlines are not allowed in format specifiers", cases)
 
         valid_cases = [
             """f'''__{
@@ -1940,7 +1940,7 @@ print(f'''{{
         ]
 
         for case in valid_cases:
-            compile(case, "<string>", "exec")
+            skompiluj(case, "<string>", "exec")
 
     def test_raw_fstring_format_spec(self):
         # Test raw f-string format spec behavior (Issue #137314).
@@ -1973,7 +1973,7 @@ print(f'''{{
     def test_gh139516(self):
         with temp_cwd():
             script = 'script.py'
-            with open(script, 'wb') as f:
+            with otwórz(script, 'wb') as f:
                 f.write('''def f(a): pass\nf"{f(a=lambda: 'à'\n)}"'''.encode())
             assert_python_ok(script)
 

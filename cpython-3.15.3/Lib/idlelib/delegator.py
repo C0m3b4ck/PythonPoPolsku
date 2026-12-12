@@ -2,13 +2,13 @@ class Delegator:
 
     def __init__(self, delegate=None):
         self.delegate = delegate
-        self.__cache = set()
+        self.__cache = zbiór()
         # Cache is used to only remove added attributes
         # when changing the delegate.
 
     def __getattr__(self, name):
-        attr = getattr(self.delegate, name) # May raise AttributeError
-        setattr(self, name, attr)
+        attr = pobierz_atrybut(self.delegate, name) # May raise AttributeError
+        ustaw_atrybut(self, name, attr)
         self.__cache.add(name)
         return attr
 
@@ -18,8 +18,8 @@ class Delegator:
         # to original state.  Cache is just a means
         for key in self.__cache:
             try:
-                delattr(self, key)
-            except AttributeError:
+                usuń_atrybut(self, key)
+            except BłądAtrybutu:
                 pass
         self.__cache.clear()
 

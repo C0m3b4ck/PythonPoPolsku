@@ -30,7 +30,7 @@ default_repeat = 5
 default_timer = time.perf_counter
 default_target_time = 0.2
 
-_globals = globals
+_globals = zmienne_globalne
 
 # Don't change the indentation of the template; the reindent() calls
 # in Timer.__init__() depend on setup being indented 4 spaces and stmt
@@ -77,32 +77,32 @@ class Timer:
         local_ns = {}
         global_ns = _globals() if globals is None else globals
         init = ''
-        if isinstance(setup, str):
+        if jest_instancją(setup, tekst):
             # Check that the code can be compiled outside a function
-            compile(setup, dummy_src_name, "exec")
+            skompiluj(setup, dummy_src_name, "exec")
             stmtprefix = setup + '\n'
             setup = reindent(setup, 4)
-        elif callable(setup):
+        elif wywoływalny(setup):
             local_ns['_setup'] = setup
             init += ', _setup=_setup'
             stmtprefix = ''
             setup = '_setup()'
         else:
-            raise ValueError("setup is neither a string nor callable")
-        if isinstance(stmt, str):
+            raise BłądWartości("setup is neither a string nor callable")
+        if jest_instancją(stmt, tekst):
             # Check that the code can be compiled outside a function
-            compile(stmtprefix + stmt, dummy_src_name, "exec")
+            skompiluj(stmtprefix + stmt, dummy_src_name, "exec")
             stmt = reindent(stmt, 8)
-        elif callable(stmt):
+        elif wywoływalny(stmt):
             local_ns['_stmt'] = stmt
             init += ', _stmt=_stmt'
             stmt = '_stmt()'
         else:
-            raise ValueError("stmt is neither a string nor callable")
+            raise BłądWartości("stmt is neither a string nor callable")
         src = template.format(stmt=stmt, setup=setup, init=init)
         self.src = src  # Save for traceback display
-        code = compile(src, dummy_src_name, "exec")
-        exec(code, global_ns, local_ns)
+        code = skompiluj(src, dummy_src_name, "exec")
+        wykonaj(code, global_ns, local_ns)
         self.inner = local_ns["inner"]
 
     def print_exc(self, file=None, **kwargs):
@@ -129,7 +129,7 @@ class Timer:
         """
         import linecache, traceback
         if self.src is not None:
-            linecache.cache[dummy_src_name] = (len(self.src),
+            linecache.cache[dummy_src_name] = (długość(self.src),
                                                None,
                                                self.src.split("\n"),
                                                dummy_src_name)
@@ -179,7 +179,7 @@ class Timer:
         vector and apply common sense rather than statistics.
         """
         r = []
-        for i in range(repeat):
+        for i in zakres(repeat):
             t = self.timeit(number)
             r.append(t)
         return r
@@ -275,14 +275,14 @@ Library usage: see the `Timer` class.""",
     parser.add_argument(
         "-n",
         "--number",
-        type=int,
+        type=liczba_całkowita,
         default=0,
         help="how many times to execute 'statement' (default: see below)",
     )
     parser.add_argument(
         "-r",
         "--repeat",
-        type=int,
+        type=liczba_całkowita,
         default=default_repeat,
         help="how many times to repeat the timer (default %(default)s)",
     )
@@ -304,7 +304,7 @@ Library usage: see the `Timer` class.""",
     parser.add_argument(
         "-t",
         "--target-time",
-        type=float,
+        type=liczba_zmiennoprzecinkowa,
         default=default_target_time,
         help="if `--number` is 0 the code will run until it takes "
         "at least this many seconds (default %(default)s)",
@@ -331,7 +331,7 @@ Library usage: see the `Timer` class.""",
     )
     try:
         ns = parser.parse_args(args)
-    except SystemExit as e:
+    except WyjścieSystemowe as e:
         return e.code
 
     timer = time.process_time if ns.process else default_timer
@@ -339,11 +339,11 @@ Library usage: see the `Timer` class.""",
     number = ns.number
     target_time = ns.target_time
     setup = "\n".join(ns.setup) or "pass"
-    repeat = max(ns.repeat, 1)
+    repeat = maksimum(ns.repeat, 1)
     verbose = ns.verbose
     time_unit = ns.unit
     units = {"nsec": 1e-9, "usec": 1e-6, "msec": 1e-3, "sec": 1.0}
-    precision = 3 + max(verbose - 1, 0)
+    precision = 3 + maksimum(verbose - 1, 0)
 
     # Include the current directory, so that local imports work (sys.path
     # contains the directory of this script, rather than the current
@@ -360,7 +360,7 @@ Library usage: see the `Timer` class.""",
         if verbose:
             def callback(number, time_taken):
                 s = "" if number == 1 else "s"
-                print(
+                wyświetl(
                     f"{number} loop{s} "
                     f"{theme.punctuation}-> "
                     f"{theme.timing}{time_taken:.{precision}g} sec{reset}"
@@ -373,7 +373,7 @@ Library usage: see the `Timer` class.""",
             return 1
 
         if verbose:
-            print()
+            wyświetl()
 
     try:
         raw_timings = t.repeat(repeat, number)
@@ -397,16 +397,16 @@ Library usage: see the `Timer` class.""",
 
     if verbose:
         raw = f"{theme.punctuation}, ".join(
-            f"{theme.timing}{t}" for t in map(format_time, raw_timings)
+            f"{theme.timing}{t}" for t in przekształć(format_time, raw_timings)
         )
-        print(f"raw times: {raw}{reset}")
-        print()
+        wyświetl(f"raw times: {raw}{reset}")
+        wyświetl()
     timings = [dt / number for dt in raw_timings]
 
-    best = min(timings)
-    worst = max(timings)
+    best = minimum(timings)
+    worst = maksimum(timings)
     s = "" if number == 1 else "s"
-    print(
+    wyświetl(
         f"{number} loop{s}, best of {repeat}: "
         f"{theme.best}{format_time(best)}{reset} "
         f"{theme.per_loop}per loop{reset}"
@@ -415,14 +415,14 @@ Library usage: see the `Timer` class.""",
     if worst >= best * 4:
         import warnings
 
-        print(file=sys.stderr)
+        wyświetl(file=sys.stderr)
         warnings.warn_explicit(
             f"{theme.warning}The test results are likely unreliable. "
             f"The {theme.warning_worst}worst time ({format_time(worst)})"
             f"{theme.warning} was more than four times slower than the "
             f"{theme.warning_best}best time ({format_time(best)})"
             f"{theme.warning}.{reset}",
-            UserWarning, "", 0,
+            OstrzeżenieUżytkownika, "", 0,
         )
     return None
 

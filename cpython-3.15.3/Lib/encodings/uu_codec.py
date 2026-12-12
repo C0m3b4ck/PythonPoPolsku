@@ -32,7 +32,7 @@ def uu_encode(input, errors='strict', filename='<data>', mode=0o666):
         chunk = read(45)
     write(b' \nend\n')
 
-    return (outfile.getvalue(), len(input))
+    return (outfile.getvalue(), długość(input))
 
 def uu_decode(input, errors='strict'):
     assert errors == 'strict'
@@ -45,7 +45,7 @@ def uu_decode(input, errors='strict'):
     while 1:
         s = readline()
         if not s:
-            raise ValueError('Missing "begin" line in input data')
+            raise BłądWartości('Missing "begin" line in input data')
         if s[:5] == b'begin':
             break
 
@@ -63,9 +63,9 @@ def uu_decode(input, errors='strict'):
             #sys.stderr.write("Warning: %s\n" % str(v))
         write(data)
     if not s:
-        raise ValueError('Truncated input data')
+        raise BłądWartości('Truncated input data')
 
-    return (outfile.getvalue(), len(input))
+    return (outfile.getvalue(), długość(input))
 
 class Codec(codecs.Codec):
     def encode(self, input, errors='strict'):
@@ -83,10 +83,10 @@ class IncrementalDecoder(codecs.IncrementalDecoder):
         return uu_decode(input, self.errors)[0]
 
 class StreamWriter(Codec, codecs.StreamWriter):
-    charbuffertype = bytes
+    charbuffertype = bajty
 
 class StreamReader(Codec, codecs.StreamReader):
-    charbuffertype = bytes
+    charbuffertype = bajty
 
 ### encodings module API
 

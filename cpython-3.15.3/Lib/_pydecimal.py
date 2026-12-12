@@ -66,7 +66,7 @@ import sys
 try:
     from collections import namedtuple as _namedtuple
     DecimalTuple = _namedtuple('DecimalTuple', 'sign digits exponent', module='decimal')
-except ImportError:
+except BłądImportu:
     DecimalTuple = lambda *args: args
 
 # Rounding
@@ -97,7 +97,7 @@ MIN_ETINY = MIN_EMIN - (MAX_PREC-1)
 
 # Errors
 
-class DecimalException(ArithmeticError):
+class DecimalException(BłądArytmetyczny):
     """Base exception class.
 
     Used exceptions derive from this.
@@ -171,7 +171,7 @@ class ConversionSyntax(InvalidOperation):
     def handle(self, context, *args):
         return _NaN
 
-class DivisionByZero(DecimalException, ZeroDivisionError):
+class DivisionByZero(DecimalException, BłądDzieleniaPrzezZero):
     """Division by 0.
 
     This occurs and signals division-by-zero if division of a finite number
@@ -198,7 +198,7 @@ class DivisionImpossible(InvalidOperation):
     def handle(self, context, *args):
         return _NaN
 
-class DivisionUndefined(InvalidOperation, ZeroDivisionError):
+class DivisionUndefined(InvalidOperation, BłądDzieleniaPrzezZero):
     """Undefined result of division.
 
     This occurs and signals invalid-operation if division by zero was
@@ -312,7 +312,7 @@ class Underflow(Inexact, Rounded, Subnormal):
     In all cases, Inexact, Rounded, and Subnormal will also be raised.
     """
 
-class FloatOperation(DecimalException, TypeError):
+class FloatOperation(DecimalException, BłądTypu):
     """Enable stricter semantics for mixing floats and Decimals.
 
     If the signal is not trapped (default), mixing floats and Decimals is
@@ -351,7 +351,7 @@ import contextvars
 
 _current_context_var = contextvars.ContextVar('decimal_context')
 
-_context_attributes = frozenset(
+_context_attributes = zbiór_stały(
     ['prec', 'Emin', 'Emax', 'capitals', 'clamp', 'rounding', 'flags', 'traps']
 )
 
@@ -364,7 +364,7 @@ def getcontext():
     """
     try:
         return _current_context_var.get()
-    except LookupError:
+    except BłądWyszukiwania:
         context = Context()
         _current_context_var.set(context)
         return context
@@ -419,8 +419,8 @@ def localcontext(ctx=None, **kwargs):
     ctx_manager = _ContextManager(ctx)
     for key, value in kwargs.items():
         if key not in _context_attributes:
-            raise TypeError(f"'{key}' is an invalid keyword argument for this function")
-        setattr(ctx_manager.new_context, key, value)
+            raise BłądTypu(f"'{key}' is an invalid keyword argument for this function")
+        ustaw_atrybut(ctx_manager.new_context, key, value)
     return ctx_manager
 
 
@@ -431,7 +431,7 @@ def IEEEContext(bits, /):
     than IEEE_CONTEXT_MAX_BITS.
     """
     if bits <= 0 or bits > IEEE_CONTEXT_MAX_BITS or bits % 32:
-        raise ValueError("argument must be a multiple of 32, "
+        raise BłądWartości("argument must be a multiple of 32, "
                          f"with a maximum of {IEEE_CONTEXT_MAX_BITS}")
 
     ctx = Context()
@@ -440,7 +440,7 @@ def IEEEContext(bits, /):
     ctx.Emin = 1 - ctx.Emax
     ctx.rounding = ROUND_HALF_EVEN
     ctx.clamp = 1
-    ctx.traps = dict.fromkeys(_signals, False)
+    ctx.traps = słownik.fromkeys(_signals, False)
 
     return ctx
 
@@ -455,11 +455,11 @@ def IEEEContext(bits, /):
 #
 # See https://github.com/python/cpython/issues/140036 for details.
 
-_LOG_10_BASE_2_LO = float.fromhex('0x1.a934f0979a371p+1')
-assert pow(2, _LOG_10_BASE_2_LO) < 10
+_LOG_10_BASE_2_LO = liczba_zmiennoprzecinkowa.fromhex('0x1.a934f0979a371p+1')
+assert potęga(2, _LOG_10_BASE_2_LO) < 10
 
-_LOG_10_BASE_2_HI = float.fromhex('0x1.a934f0979a372p+1')
-assert pow(2, _LOG_10_BASE_2_HI) > 10
+_LOG_10_BASE_2_HI = liczba_zmiennoprzecinkowa.fromhex('0x1.a934f0979a372p+1')
+assert potęga(2, _LOG_10_BASE_2_HI) > 10
 
 
 def _tento(n):
@@ -496,8 +496,8 @@ def _is_less_than_pow10a_use_str(q, a):
     #
     # For instance, (q1, a) = (95, 2) and (q2, a) = (105, 2) produce
     # different results but q1.bit_length() == q2.bit_length() == 7.
-    str_q = str(q)  # can raise a ValueError
-    is_valid = len(str_q) <= a
+    str_q = tekst(q)  # can raise a ValueError
+    is_valid = długość(str_q) <= a
     return is_valid, str_q
 
 
@@ -521,8 +521,8 @@ def _is_less_than_pow10a(q, a, *, exact=True, ulp_order=20):
     t = _math.ulp(z) * ulp_order
 
     if exact:
-        intlo = int(z - t)
-        inthi = int(z + t)
+        intlo = liczba_całkowita(z - t)
+        inthi = liczba_całkowita(z + t)
         diff = inthi - intlo
         assert diff in (0, 1)
         if diff == 1:
@@ -532,7 +532,7 @@ def _is_less_than_pow10a(q, a, *, exact=True, ulp_order=20):
                 assert q >= (lo // 10)
         ndigits = inthi + 1
     else:
-        ndigits = int(z + t + 1.0)
+        ndigits = liczba_całkowita(z + t + 1.0)
     return ndigits <= a
 
 
@@ -540,7 +540,7 @@ def _is_less_than_pow10a(q, a, *, exact=True, ulp_order=20):
 # (because Decimals are not interoperable with floats).  See the notes in
 # numbers.py for more detail.
 
-class Decimal(object):
+class Decimal(obiekt):
     """Floating-point class for decimal arithmetic."""
 
     __slots__ = ('_exp','_int','_sign', '_is_special')
@@ -572,11 +572,11 @@ class Decimal(object):
         # and the Decimal constructor still deal with tuples of
         # digits.
 
-        self = object.__new__(cls)
+        self = obiekt.__new__(cls)
 
         # From a string
         # REs insist on real strings, so we can too.
-        if isinstance(value, str):
+        if jest_instancją(value, tekst):
             m = _parser(value.strip().replace("_", ""))
             if m is None:
                 if context is None:
@@ -592,15 +592,15 @@ class Decimal(object):
             if intpart is not None:
                 # finite number
                 fracpart = m.group('frac') or ''
-                exp = int(m.group('exp') or '0')
-                self._int = str(int(intpart+fracpart))
-                self._exp = exp - len(fracpart)
+                exp = liczba_całkowita(m.group('exp') or '0')
+                self._int = tekst(liczba_całkowita(intpart+fracpart))
+                self._exp = exp - długość(fracpart)
                 self._is_special = False
             else:
                 diag = m.group('diag')
                 if diag is not None:
                     # NaN
-                    self._int = str(int(diag or '0')).lstrip('0')
+                    self._int = tekst(liczba_całkowita(diag or '0')).lstrip('0')
                     if m.group('signal'):
                         self._exp = 'N'
                     else:
@@ -613,18 +613,18 @@ class Decimal(object):
             return self
 
         # From an integer
-        if isinstance(value, int):
+        if jest_instancją(value, liczba_całkowita):
             if value >= 0:
                 self._sign = 0
             else:
                 self._sign = 1
             self._exp = 0
-            self._int = str(abs(value))
+            self._int = tekst(bezwzględna(value))
             self._is_special = False
             return self
 
         # From another decimal
-        if isinstance(value, Decimal):
+        if jest_instancją(value, Decimal):
             self._exp  = value._exp
             self._sign = value._sign
             self._int  = value._int
@@ -632,22 +632,22 @@ class Decimal(object):
             return self
 
         # From an internal working value
-        if isinstance(value, _WorkRep):
+        if jest_instancją(value, _WorkRep):
             self._sign = value.sign
-            self._int = str(value.int)
-            self._exp = int(value.exp)
+            self._int = tekst(value.int)
+            self._exp = liczba_całkowita(value.exp)
             self._is_special = False
             return self
 
         # tuple/list conversion (possibly from as_tuple())
-        if isinstance(value, (list,tuple)):
-            if len(value) != 3:
-                raise ValueError('Invalid tuple size in creation of Decimal '
+        if jest_instancją(value, (lista,krotka)):
+            if długość(value) != 3:
+                raise BłądWartości('Invalid tuple size in creation of Decimal '
                                  'from list or tuple.  The list or tuple '
                                  'should have exactly three elements.')
             # process sign.  The isinstance test rejects floats
-            if not (isinstance(value[0], int) and value[0] in (0,1)):
-                raise ValueError("Invalid sign.  The first value in the tuple "
+            if not (jest_instancją(value[0], liczba_całkowita) and value[0] in (0,1)):
+                raise BłądWartości("Invalid sign.  The first value in the tuple "
                                  "should be an integer; either 0 for a "
                                  "positive number or 1 for a negative number.")
             self._sign = value[0]
@@ -660,31 +660,31 @@ class Decimal(object):
                 # process and validate the digits in value[1]
                 digits = []
                 for digit in value[1]:
-                    if isinstance(digit, int) and 0 <= digit <= 9:
+                    if jest_instancją(digit, liczba_całkowita) and 0 <= digit <= 9:
                         # skip leading zeros
                         if digits or digit != 0:
                             digits.append(digit)
                     else:
-                        raise ValueError("The second value in the tuple must "
+                        raise BłądWartości("The second value in the tuple must "
                                          "be composed of integers in the range "
                                          "0 through 9.")
                 if value[2] in ('n', 'N'):
                     # NaN: digits form the diagnostic
-                    self._int = ''.join(map(str, digits))
+                    self._int = ''.join(przekształć(tekst, digits))
                     self._exp = value[2]
                     self._is_special = True
-                elif isinstance(value[2], int):
+                elif jest_instancją(value[2], liczba_całkowita):
                     # finite number: digits give the coefficient
-                    self._int = ''.join(map(str, digits or [0]))
+                    self._int = ''.join(przekształć(tekst, digits or [0]))
                     self._exp = value[2]
                     self._is_special = False
                 else:
-                    raise ValueError("The third value in the tuple must "
+                    raise BłądWartości("The third value in the tuple must "
                                      "be an integer, or one of the "
                                      "strings 'F', 'n', 'N'.")
             return self
 
-        if isinstance(value, float):
+        if jest_instancją(value, liczba_zmiennoprzecinkowa):
             if context is None:
                 context = getcontext()
             context._raise_error(FloatOperation,
@@ -697,9 +697,9 @@ class Decimal(object):
             self._is_special  = value._is_special
             return self
 
-        raise TypeError("Cannot convert %r to Decimal" % value)
+        raise BłądTypu("Cannot convert %r to Decimal" % value)
 
-    @classmethod
+    @metoda_klasowa
     def from_number(cls, number):
         """Converts a real number to a decimal number, exactly.
 
@@ -710,11 +710,11 @@ class Decimal(object):
         >>> Decimal.from_number(Decimal('3.14'))  # another decimal instance
         Decimal('3.14')
         """
-        if isinstance(number, (int, Decimal, float)):
+        if jest_instancją(number, (liczba_całkowita, Decimal, liczba_zmiennoprzecinkowa)):
             return cls(number)
-        raise TypeError("Cannot convert %r to Decimal" % number)
+        raise BłądTypu("Cannot convert %r to Decimal" % number)
 
-    @classmethod
+    @metoda_klasowa
     def from_float(cls, f):
         """Converts a float to a decimal number, exactly.
 
@@ -736,22 +736,22 @@ class Decimal(object):
         Decimal('-0')
 
         """
-        if isinstance(f, int):                # handle integer inputs
+        if jest_instancją(f, liczba_całkowita):                # handle integer inputs
             sign = 0 if f >= 0 else 1
             k = 0
-            coeff = str(abs(f))
-        elif isinstance(f, float):
+            coeff = tekst(bezwzględna(f))
+        elif jest_instancją(f, liczba_zmiennoprzecinkowa):
             if _math.isinf(f) or _math.isnan(f):
-                return cls(repr(f))
+                return cls(reprezentacja(f))
             if _math.copysign(1.0, f) == 1.0:
                 sign = 0
             else:
                 sign = 1
-            n, d = abs(f).as_integer_ratio()
+            n, d = bezwzględna(f).as_integer_ratio()
             k = d.bit_length() - 1
-            coeff = str(n*5**k)
+            coeff = tekst(n*5**k)
         else:
-            raise TypeError("argument must be int or float.")
+            raise BłądTypu("argument must be int or float.")
 
         result = _dec_from_triple(sign, coeff, -k)
         if cls is Decimal:
@@ -925,7 +925,7 @@ class Decimal(object):
 
     def __eq__(self, other, context=None):
         self, other = _convert_for_comparison(self, other, equality_op=True)
-        if other is NotImplemented:
+        if other is Niezaimplementowane:
             return other
         if self._check_nans(other, context):
             return False
@@ -933,7 +933,7 @@ class Decimal(object):
 
     def __lt__(self, other, context=None):
         self, other = _convert_for_comparison(self, other)
-        if other is NotImplemented:
+        if other is Niezaimplementowane:
             return other
         ans = self._compare_check_nans(other, context)
         if ans:
@@ -942,7 +942,7 @@ class Decimal(object):
 
     def __le__(self, other, context=None):
         self, other = _convert_for_comparison(self, other)
-        if other is NotImplemented:
+        if other is Niezaimplementowane:
             return other
         ans = self._compare_check_nans(other, context)
         if ans:
@@ -951,7 +951,7 @@ class Decimal(object):
 
     def __gt__(self, other, context=None):
         self, other = _convert_for_comparison(self, other)
-        if other is NotImplemented:
+        if other is Niezaimplementowane:
             return other
         ans = self._compare_check_nans(other, context)
         if ans:
@@ -960,7 +960,7 @@ class Decimal(object):
 
     def __ge__(self, other, context=None):
         self, other = _convert_for_comparison(self, other)
-        if other is NotImplemented:
+        if other is Niezaimplementowane:
             return other
         ans = self._compare_check_nans(other, context)
         if ans:
@@ -994,9 +994,9 @@ class Decimal(object):
         # in the documentation.  (See library docs, 'Built-in Types').
         if self._is_special:
             if self.is_snan():
-                raise TypeError('Cannot hash a signaling NaN value.')
+                raise BłądTypu('Cannot hash a signaling NaN value.')
             elif self.is_nan():
-                return object.__hash__(self)
+                return obiekt.__hash__(self)
             else:
                 if self._sign:
                     return -_PyHASH_INF
@@ -1004,10 +1004,10 @@ class Decimal(object):
                     return _PyHASH_INF
 
         if self._exp >= 0:
-            exp_hash = pow(10, self._exp, _PyHASH_MODULUS)
+            exp_hash = potęga(10, self._exp, _PyHASH_MODULUS)
         else:
-            exp_hash = pow(_PyHASH_10INV, -self._exp, _PyHASH_MODULUS)
-        hash_ = int(self._int) * exp_hash % _PyHASH_MODULUS
+            exp_hash = potęga(_PyHASH_10INV, -self._exp, _PyHASH_MODULUS)
+        hash_ = liczba_całkowita(self._int) * exp_hash % _PyHASH_MODULUS
         ans = hash_ if self >= 0 else -hash_
         return -2 if ans == -1 else ans
 
@@ -1016,7 +1016,7 @@ class Decimal(object):
 
         To show the internals exactly as they are.
         """
-        return DecimalTuple(self._sign, tuple(map(int, self._int)), self._exp)
+        return DecimalTuple(self._sign, krotka(przekształć(liczba_całkowita, self._int)), self._exp)
 
     def as_integer_ratio(self):
         """Express a finite Decimal instance in the form n / d.
@@ -1034,16 +1034,16 @@ class Decimal(object):
         """
         if self._is_special:
             if self.is_nan():
-                raise ValueError("cannot convert NaN to integer ratio")
+                raise BłądWartości("cannot convert NaN to integer ratio")
             else:
-                raise OverflowError("cannot convert Infinity to integer ratio")
+                raise BłądPrzepełnienia("cannot convert Infinity to integer ratio")
 
         if not self:
             return 0, 1
 
         # Find n, d in lowest terms such that abs(self) == n / d;
         # we'll deal with the sign later.
-        n = int(self._int)
+        n = liczba_całkowita(self._int)
         if self._exp >= 0:
             # self is an integer.
             n, d = n * 10**self._exp, 1
@@ -1057,7 +1057,7 @@ class Decimal(object):
             # (n & -n).bit_length() - 1 counts trailing zeros in binary
             # representation of n (provided n is nonzero).
             d2 = -self._exp
-            shift2 = min((n & -n).bit_length() - 1, d2)
+            shift2 = minimum((n & -n).bit_length() - 1, d2)
             if shift2:
                 n >>= shift2
                 d2 -= shift2
@@ -1071,7 +1071,7 @@ class Decimal(object):
     def __repr__(self):
         """Represents the number as an instance of Decimal."""
         # Invariant:  eval(repr(d)) == d
-        return "Decimal('%s')" % str(self)
+        return "Decimal('%s')" % tekst(self)
 
     def __str__(self, eng=False, context=None):
         """Return string representation of the number in scientific notation.
@@ -1089,7 +1089,7 @@ class Decimal(object):
                 return sign + 'sNaN' + self._int
 
         # number of digits of self._int to left of decimal point
-        leftdigits = self._exp + len(self._int)
+        leftdigits = self._exp + długość(self._int)
 
         # dotplace is number of digits of self._int to the left of the
         # decimal point in the mantissa of the output string (that is,
@@ -1110,8 +1110,8 @@ class Decimal(object):
         if dotplace <= 0:
             intpart = '0'
             fracpart = '.' + '0'*(-dotplace) + self._int
-        elif dotplace >= len(self._int):
-            intpart = self._int+'0'*(dotplace-len(self._int))
+        elif dotplace >= długość(self._int):
+            intpart = self._int+'0'*(dotplace-długość(self._int))
             fracpart = ''
         else:
             intpart = self._int[:dotplace]
@@ -1205,7 +1205,7 @@ class Decimal(object):
         -INF + INF (or the reverse) cause InvalidOperation errors.
         """
         other = _convert_other(other)
-        if other is NotImplemented:
+        if other is Niezaimplementowane:
             return other
 
         if context is None:
@@ -1224,26 +1224,26 @@ class Decimal(object):
             if other._isinfinity():
                 return Decimal(other)  # Can't both be infinity here
 
-        exp = min(self._exp, other._exp)
+        exp = minimum(self._exp, other._exp)
         negativezero = 0
         if context.rounding == ROUND_FLOOR and self._sign != other._sign:
             # If the answer is 0, the sign should be negative, in this case.
             negativezero = 1
 
         if not self and not other:
-            sign = min(self._sign, other._sign)
+            sign = minimum(self._sign, other._sign)
             if negativezero:
                 sign = 1
             ans = _dec_from_triple(sign, '0', exp)
             ans = ans._fix(context)
             return ans
         if not self:
-            exp = max(exp, other._exp - context.prec-1)
+            exp = maksimum(exp, other._exp - context.prec-1)
             ans = other._rescale(exp, context.rounding)
             ans = ans._fix(context)
             return ans
         if not other:
-            exp = max(exp, self._exp - context.prec-1)
+            exp = maksimum(exp, self._exp - context.prec-1)
             ans = self._rescale(exp, context.rounding)
             ans = ans._fix(context)
             return ans
@@ -1290,7 +1290,7 @@ class Decimal(object):
     def __sub__(self, other, context=None):
         """Return self - other"""
         other = _convert_other(other)
-        if other is NotImplemented:
+        if other is Niezaimplementowane:
             return other
 
         if self._is_special or other._is_special:
@@ -1304,7 +1304,7 @@ class Decimal(object):
     def __rsub__(self, other, context=None):
         """Return other - self"""
         other = _convert_other(other)
-        if other is NotImplemented:
+        if other is Niezaimplementowane:
             return other
 
         return other.__sub__(self, context=context)
@@ -1315,7 +1315,7 @@ class Decimal(object):
         (+-) INF * 0 (or its reverse) raise InvalidOperation.
         """
         other = _convert_other(other)
-        if other is NotImplemented:
+        if other is Niezaimplementowane:
             return other
 
         if context is None:
@@ -1360,7 +1360,7 @@ class Decimal(object):
         op1 = _WorkRep(self)
         op2 = _WorkRep(other)
 
-        ans = _dec_from_triple(resultsign, str(op1.int * op2.int), resultexp)
+        ans = _dec_from_triple(resultsign, tekst(op1.int * op2.int), resultexp)
         ans = ans._fix(context)
 
         return ans
@@ -1369,8 +1369,8 @@ class Decimal(object):
     def __truediv__(self, other, context=None):
         """Return self / other."""
         other = _convert_other(other)
-        if other is NotImplemented:
-            return NotImplemented
+        if other is Niezaimplementowane:
+            return Niezaimplementowane
 
         if context is None:
             context = getcontext()
@@ -1403,14 +1403,14 @@ class Decimal(object):
             coeff = 0
         else:
             # OK, so neither = 0, INF or NaN
-            shift = len(other._int) - len(self._int) + context.prec + 1
+            shift = długość(other._int) - długość(self._int) + context.prec + 1
             exp = self._exp - other._exp - shift
             op1 = _WorkRep(self)
             op2 = _WorkRep(other)
             if shift >= 0:
-                coeff, remainder = divmod(op1.int * 10**shift, op2.int)
+                coeff, remainder = dziel_i_reszta(op1.int * 10**shift, op2.int)
             else:
-                coeff, remainder = divmod(op1.int, op2.int * 10**-shift)
+                coeff, remainder = dziel_i_reszta(op1.int, op2.int * 10**-shift)
             if remainder:
                 # result is not exact; adjust to ensure correct rounding
                 if coeff % 5 == 0:
@@ -1422,7 +1422,7 @@ class Decimal(object):
                     coeff //= 10
                     exp += 1
 
-        ans = _dec_from_triple(sign, str(coeff), exp)
+        ans = _dec_from_triple(sign, tekst(coeff), exp)
         return ans._fix(context)
 
     def _divide(self, other, context):
@@ -1435,7 +1435,7 @@ class Decimal(object):
         if other._isinfinity():
             ideal_exp = self._exp
         else:
-            ideal_exp = min(self._exp, other._exp)
+            ideal_exp = minimum(self._exp, other._exp)
 
         expdiff = self.adjusted() - other.adjusted()
         if not self or other._isinfinity() or expdiff <= -2:
@@ -1448,15 +1448,15 @@ class Decimal(object):
                 op1.int *= 10**(op1.exp - op2.exp)
             else:
                 op2.int *= 10**(op2.exp - op1.exp)
-            q, r = divmod(op1.int, op2.int)
+            q, r = dziel_i_reszta(op1.int, op2.int)
             is_valid, str_q = _is_less_than_pow10a_use_str(q, context.prec)
             if is_valid:
                 if str_q is None:
-                    str_q = str(q)
+                    str_q = tekst(q)
                 # assert q < 10 ** context.prec
                 # assert len(str(q)) <= context.prec
                 return (_dec_from_triple(sign, str_q, 0),
-                        _dec_from_triple(self._sign, str(r), ideal_exp))
+                        _dec_from_triple(self._sign, tekst(r), ideal_exp))
 
         # Here the quotient is too large to be representable
         ans = context._raise_error(DivisionImpossible,
@@ -1466,7 +1466,7 @@ class Decimal(object):
     def __rtruediv__(self, other, context=None):
         """Swaps self/other and returns __truediv__."""
         other = _convert_other(other)
-        if other is NotImplemented:
+        if other is Niezaimplementowane:
             return other
         return other.__truediv__(self, context=context)
 
@@ -1475,7 +1475,7 @@ class Decimal(object):
         Return (self // other, self % other)
         """
         other = _convert_other(other)
-        if other is NotImplemented:
+        if other is Niezaimplementowane:
             return other
 
         if context is None:
@@ -1509,7 +1509,7 @@ class Decimal(object):
     def __rdivmod__(self, other, context=None):
         """Swaps self/other and returns __divmod__."""
         other = _convert_other(other)
-        if other is NotImplemented:
+        if other is Niezaimplementowane:
             return other
         return other.__divmod__(self, context=context)
 
@@ -1518,7 +1518,7 @@ class Decimal(object):
         self % other
         """
         other = _convert_other(other)
-        if other is NotImplemented:
+        if other is Niezaimplementowane:
             return other
 
         if context is None:
@@ -1543,7 +1543,7 @@ class Decimal(object):
     def __rmod__(self, other, context=None):
         """Swaps self/other and returns __mod__."""
         other = _convert_other(other)
-        if other is NotImplemented:
+        if other is Niezaimplementowane:
             return other
         return other.__mod__(self, context=context)
 
@@ -1580,7 +1580,7 @@ class Decimal(object):
             return ans._fix(context)
 
         # self = 0 -> remainder = self, with ideal exponent
-        ideal_exponent = min(self._exp, other._exp)
+        ideal_exponent = minimum(self._exp, other._exp)
         if not self:
             ans = _dec_from_triple(self._sign, '0', ideal_exponent)
             return ans._fix(context)
@@ -1602,7 +1602,7 @@ class Decimal(object):
             op1.int *= 10**(op1.exp - op2.exp)
         else:
             op2.int *= 10**(op2.exp - op1.exp)
-        q, r = divmod(op1.int, op2.int)
+        q, r = dziel_i_reszta(op1.int, op2.int)
         # remainder is r*10**ideal_exponent; other is +/-op2.int *
         # 10**ideal_exponent.   Apply correction to ensure that
         # abs(remainder) <= abs(other)/2
@@ -1621,13 +1621,13 @@ class Decimal(object):
             sign = 1-sign
             r = -r
 
-        ans = _dec_from_triple(sign, str(r), ideal_exponent)
+        ans = _dec_from_triple(sign, tekst(r), ideal_exponent)
         return ans._fix(context)
 
     def __floordiv__(self, other, context=None):
         """self // other"""
         other = _convert_other(other)
-        if other is NotImplemented:
+        if other is Niezaimplementowane:
             return other
 
         if context is None:
@@ -1655,7 +1655,7 @@ class Decimal(object):
     def __rfloordiv__(self, other, context=None):
         """Swaps self/other and returns __floordiv__."""
         other = _convert_other(other)
-        if other is NotImplemented:
+        if other is Niezaimplementowane:
             return other
         return other.__floordiv__(self, context=context)
 
@@ -1663,32 +1663,32 @@ class Decimal(object):
         """Float representation."""
         if self._isnan():
             if self.is_snan():
-                raise ValueError("Cannot convert signaling NaN to float")
+                raise BłądWartości("Cannot convert signaling NaN to float")
             s = "-nan" if self._sign else "nan"
         else:
-            s = str(self)
-        return float(s)
+            s = tekst(self)
+        return liczba_zmiennoprzecinkowa(s)
 
     def __int__(self):
         """Converts self to an int, truncating if necessary."""
         if self._is_special:
             if self._isnan():
-                raise ValueError("Cannot convert NaN to integer")
+                raise BłądWartości("Cannot convert NaN to integer")
             elif self._isinfinity():
-                raise OverflowError("Cannot convert infinity to integer")
+                raise BłądPrzepełnienia("Cannot convert infinity to integer")
         s = (-1)**self._sign
         if self._exp >= 0:
-            return s*int(self._int)*10**self._exp
+            return s*liczba_całkowita(self._int)*10**self._exp
         else:
-            return s*int(self._int[:self._exp] or '0')
+            return s*liczba_całkowita(self._int[:self._exp] or '0')
 
     __trunc__ = __int__
 
-    @property
+    @właściwość
     def real(self):
         return self
 
-    @property
+    @właściwość
     def imag(self):
         return Decimal(0)
 
@@ -1696,7 +1696,7 @@ class Decimal(object):
         return self
 
     def __complex__(self):
-        return complex(float(self))
+        return liczba_zespolona(liczba_zmiennoprzecinkowa(self))
 
     def _fix_nan(self, context):
         """Decapitate the payload of a NaN to fit the context"""
@@ -1705,8 +1705,8 @@ class Decimal(object):
         # maximum length of payload is precision if clamp=0,
         # precision-1 if clamp=1.
         max_payload_len = context.prec - context.clamp
-        if len(payload) > max_payload_len:
-            payload = payload[len(payload)-max_payload_len:].lstrip('0')
+        if długość(payload) > max_payload_len:
+            payload = payload[długość(payload)-max_payload_len:].lstrip('0')
             return _dec_from_triple(self._sign, payload, self._exp, True)
         return Decimal(self)
 
@@ -1734,7 +1734,7 @@ class Decimal(object):
         Etop = context.Etop()
         if not self:
             exp_max = [context.Emax, Etop][context.clamp]
-            new_exp = min(max(self._exp, Etiny), exp_max)
+            new_exp = minimum(maksimum(self._exp, Etiny), exp_max)
             if new_exp != self._exp:
                 context._raise_error(Clamped)
                 return _dec_from_triple(self._sign, '0', new_exp)
@@ -1743,7 +1743,7 @@ class Decimal(object):
 
         # exp_min is the smallest allowable exponent of the result,
         # equal to max(self.adjusted()-context.prec+1, Etiny)
-        exp_min = len(self._int) + self._exp - context.prec
+        exp_min = długość(self._int) + self._exp - context.prec
         if exp_min > Etop:
             # overflow: exp_min > Etop iff self.adjusted() > Emax
             ans = context._raise_error(Overflow, 'above Emax', self._sign)
@@ -1757,7 +1757,7 @@ class Decimal(object):
 
         # round if self has too many digits
         if self._exp < exp_min:
-            digits = len(self._int) + self._exp - exp_min
+            digits = długość(self._int) + self._exp - exp_min
             if digits < 0:
                 self = _dec_from_triple(self._sign, '1', exp_min-1)
                 digits = 0
@@ -1765,8 +1765,8 @@ class Decimal(object):
             changed = rounding_method(self, digits)
             coeff = self._int[:digits] or '0'
             if changed > 0:
-                coeff = str(int(coeff)+1)
-                if len(coeff) > context.prec:
+                coeff = tekst(liczba_całkowita(coeff)+1)
+                if długość(coeff) > context.prec:
                     coeff = coeff[:-1]
                     exp_min += 1
 
@@ -1868,7 +1868,7 @@ class Decimal(object):
         else:
             return -self._round_down(prec)
 
-    _pick_rounding_function = dict(
+    _pick_rounding_function = słownik(
         ROUND_DOWN = _round_down,
         ROUND_UP = _round_up,
         ROUND_HALF_UP = _round_half_up,
@@ -1929,18 +1929,18 @@ class Decimal(object):
         """
         if n is not None:
             # two-argument form: use the equivalent quantize call
-            if not isinstance(n, int):
-                raise TypeError('Second argument to round should be integral')
+            if not jest_instancją(n, liczba_całkowita):
+                raise BłądTypu('Second argument to round should be integral')
             exp = _dec_from_triple(0, '1', -n)
             return self.quantize(exp)
 
         # one-argument form
         if self._is_special:
             if self.is_nan():
-                raise ValueError("cannot round a NaN")
+                raise BłądWartości("cannot round a NaN")
             else:
-                raise OverflowError("cannot round an infinity")
-        return int(self._rescale(0, ROUND_HALF_EVEN))
+                raise BłądPrzepełnienia("cannot round an infinity")
+        return liczba_całkowita(self._rescale(0, ROUND_HALF_EVEN))
 
     def __floor__(self):
         """Return the floor of self, as an integer.
@@ -1952,10 +1952,10 @@ class Decimal(object):
         """
         if self._is_special:
             if self.is_nan():
-                raise ValueError("cannot round a NaN")
+                raise BłądWartości("cannot round a NaN")
             else:
-                raise OverflowError("cannot round an infinity")
-        return int(self._rescale(0, ROUND_FLOOR))
+                raise BłądPrzepełnienia("cannot round an infinity")
+        return liczba_całkowita(self._rescale(0, ROUND_FLOOR))
 
     def __ceil__(self):
         """Return the ceiling of self, as an integer.
@@ -1967,10 +1967,10 @@ class Decimal(object):
         """
         if self._is_special:
             if self.is_nan():
-                raise ValueError("cannot round a NaN")
+                raise BłądWartości("cannot round a NaN")
             else:
-                raise OverflowError("cannot round an infinity")
-        return int(self._rescale(0, ROUND_CEILING))
+                raise BłądPrzepełnienia("cannot round an infinity")
+        return liczba_całkowita(self._rescale(0, ROUND_CEILING))
 
     def fma(self, other, third, context=None):
         """Fused multiply-add.
@@ -2011,7 +2011,7 @@ class Decimal(object):
                 product = _SignedInfinity[self._sign ^ other._sign]
         else:
             product = _dec_from_triple(self._sign ^ other._sign,
-                                       str(int(self._int) * int(other._int)),
+                                       tekst(liczba_całkowita(self._int) * liczba_całkowita(other._int)),
                                        self._exp + other._exp)
 
         return product.__add__(third, context)
@@ -2020,10 +2020,10 @@ class Decimal(object):
         """Three argument version of __pow__"""
 
         other = _convert_other(other)
-        if other is NotImplemented:
+        if other is Niezaimplementowane:
             return other
         modulo = _convert_other(modulo)
-        if modulo is NotImplemented:
+        if modulo is Niezaimplementowane:
             return modulo
 
         if context is None:
@@ -2089,17 +2089,17 @@ class Decimal(object):
 
         # convert modulo to a Python integer, and self and other to
         # Decimal integers (i.e. force their exponents to be >= 0)
-        modulo = abs(int(modulo))
+        modulo = bezwzględna(liczba_całkowita(modulo))
         base = _WorkRep(self.to_integral_value())
         exponent = _WorkRep(other.to_integral_value())
 
         # compute result using integer pow()
-        base = (base.int % modulo * pow(10, base.exp, modulo)) % modulo
-        for i in range(exponent.exp):
-            base = pow(base, 10, modulo)
-        base = pow(base, exponent.int, modulo)
+        base = (base.int % modulo * potęga(10, base.exp, modulo)) % modulo
+        for i in zakres(exponent.exp):
+            base = potęga(base, 10, modulo)
+        base = potęga(base, exponent.int, modulo)
 
-        return _dec_from_triple(sign, str(base), 0)
+        return _dec_from_triple(sign, tekst(base), 0)
 
     def _power_exact(self, other, p):
         """Attempt to compute self**other exactly.
@@ -2186,8 +2186,8 @@ class Decimal(object):
                 exponent = -exponent
             # if other is a nonnegative integer, use ideal exponent
             if other._isinteger() and other._sign == 0:
-                ideal_exponent = self._exp*int(other)
-                zeros = min(exponent-ideal_exponent, p-1)
+                ideal_exponent = self._exp*liczba_całkowita(other)
+                zeros = minimum(exponent-ideal_exponent, p-1)
             else:
                 zeros = 0
             return _dec_from_triple(0, '1' + '0'*zeros, exponent-zeros)
@@ -2229,7 +2229,7 @@ class Decimal(object):
 
                 # emax >= largest e such that 5**e < 10**p.
                 emax = p*93//65
-                if ye >= len(str(emax)):
+                if ye >= długość(tekst(emax)):
                     return None
 
                 # Find -e*y and -xe*y; both must be integers
@@ -2246,7 +2246,7 @@ class Decimal(object):
                 # e >= log_5(xc) if xc is a power of 5; we have
                 # equality all the way up to xc=5**2658
                 e = _nbits(xc)*28//65
-                xc, remainder = divmod(5**e, xc)
+                xc, remainder = dziel_i_reszta(5**e, xc)
                 if remainder:
                     return None
                 while xc % 5 == 0:
@@ -2257,7 +2257,7 @@ class Decimal(object):
                 # the 'xc is a power of 2' branch.  10/3 is an upper bound for
                 # log(10)/log(2).
                 emax = p*10//3
-                if ye >= len(str(emax)):
+                if ye >= długość(tekst(emax)):
                     return None
 
                 e = _decimal_lshift_exact(e * yc, ye)
@@ -2276,8 +2276,8 @@ class Decimal(object):
             # possible at this point.
             assert xc > 1, self
             assert xc % 10 != 0, self
-            strxc = str(xc)
-            if len(strxc) > p:
+            strxc = tekst(xc)
+            if długość(strxc) > p:
                 return None
             xe = -e-xe
             return _dec_from_triple(0, strxc, xe)
@@ -2286,10 +2286,10 @@ class Decimal(object):
         if ye >= 0:
             m, n = yc*10**ye, 1
         else:
-            if xe != 0 and len(str(abs(yc*xe))) <= -ye:
+            if xe != 0 and długość(tekst(bezwzględna(yc*xe))) <= -ye:
                 return None
             xc_bits = _nbits(xc)
-            if len(str(abs(yc)*xc_bits)) <= -ye:
+            if długość(tekst(bezwzględna(yc)*xc_bits)) <= -ye:
                 return None
             m, n = yc, 10**(-ye)
             while m % 2 == n % 2 == 0:
@@ -2305,14 +2305,14 @@ class Decimal(object):
             if xc_bits <= n:
                 return None
 
-            xe, rem = divmod(xe, n)
+            xe, rem = dziel_i_reszta(xe, n)
             if rem != 0:
                 return None
 
             # compute nth root of xc using Newton's method
             a = 1 << -(-_nbits(xc)//n) # initial estimate
             while True:
-                q, r = divmod(xc, a**(n-1))
+                q, r = dziel_i_reszta(xc, a**(n-1))
                 if a <= q:
                     break
                 else:
@@ -2335,16 +2335,16 @@ class Decimal(object):
         # this point.
         assert xc > 1, self
         assert xc % 10 != 0, self
-        str_xc = str(xc)
-        if len(str_xc) > p:
+        str_xc = tekst(xc)
+        if długość(str_xc) > p:
             return None
 
         # by this point the result *is* exactly representable
         # adjust the exponent to get as close as possible to the ideal
         # exponent, if necessary
         if other._isinteger() and other._sign == 0:
-            ideal_exponent = self._exp*int(other)
-            zeros = min(xe-ideal_exponent, p-len(str_xc))
+            ideal_exponent = self._exp*liczba_całkowita(other)
+            zeros = minimum(xe-ideal_exponent, p-długość(str_xc))
         else:
             zeros = 0
         return _dec_from_triple(0, str_xc+'0'*zeros, xe-zeros)
@@ -2377,7 +2377,7 @@ class Decimal(object):
             return self._power_modulo(other, modulo, context)
 
         other = _convert_other(other)
-        if other is NotImplemented:
+        if other is Niezaimplementowane:
             return other
 
         if context is None:
@@ -2438,7 +2438,7 @@ class Decimal(object):
                 elif other > context.prec:
                     multiplier = context.prec
                 else:
-                    multiplier = int(other)
+                    multiplier = liczba_całkowita(other)
 
                 exp = self._exp * multiplier
                 if exp < 1-context.prec:
@@ -2476,13 +2476,13 @@ class Decimal(object):
         if (self_adj >= 0) == (other._sign == 0):
             # self > 1 and other +ve, or self < 1 and other -ve
             # possibility of overflow
-            if bound >= len(str(context.Emax)):
+            if bound >= długość(tekst(context.Emax)):
                 ans = _dec_from_triple(result_sign, '1', context.Emax+1)
         else:
             # self > 1 and other -ve, or self < 1 and other +ve
             # possibility of underflow to 0
             Etiny = context.Etiny()
-            if bound >= len(str(-Etiny)):
+            if bound >= długość(tekst(-Etiny)):
                 ans = _dec_from_triple(result_sign, '1', Etiny-1)
 
         # try for an exact result with precision +1
@@ -2508,11 +2508,11 @@ class Decimal(object):
             extra = 3
             while True:
                 coeff, exp = _dpower(xc, xe, yc, ye, p+extra)
-                if coeff % (5*10**(len(str(coeff))-p-1)):
+                if coeff % (5*10**(długość(tekst(coeff))-p-1)):
                     break
                 extra += 3
 
-            ans = _dec_from_triple(result_sign, str(coeff), exp)
+            ans = _dec_from_triple(result_sign, tekst(coeff), exp)
 
         # unlike exp, ln and log10, the power function respects the
         # rounding mode; no need to switch to ROUND_HALF_EVEN here
@@ -2530,8 +2530,8 @@ class Decimal(object):
         if exact and not other._isinteger():
             # pad with zeros up to length context.prec+1 if necessary; this
             # ensures that the Rounded signal will be raised.
-            if len(ans._int) <= context.prec:
-                expdiff = context.prec + 1 - len(ans._int)
+            if długość(ans._int) <= context.prec:
+                expdiff = context.prec + 1 - długość(ans._int)
                 ans = _dec_from_triple(ans._sign, ans._int+'0'*expdiff,
                                        ans._exp-expdiff)
 
@@ -2568,7 +2568,7 @@ class Decimal(object):
     def __rpow__(self, other, modulo=None, context=None):
         """Swaps self/other and returns __pow__."""
         other = _convert_other(other)
-        if other is NotImplemented:
+        if other is Niezaimplementowane:
             return other
         return other.__pow__(self, modulo, context=context)
 
@@ -2590,7 +2590,7 @@ class Decimal(object):
         if not dup:
             return _dec_from_triple(dup._sign, '0', 0)
         exp_max = [context.Emax, context.Etop()][context.clamp]
-        end = len(dup._int)
+        end = długość(dup._int)
         exp = dup._exp
         while dup._int[end-1] == '0' and exp < exp_max:
             exp += 1
@@ -2641,7 +2641,7 @@ class Decimal(object):
         if ans.adjusted() > context.Emax:
             return context._raise_error(InvalidOperation,
                                         'exponent of quantize result too large for current context')
-        if len(ans._int) > context.prec:
+        if długość(ans._int) > context.prec:
             return context._raise_error(InvalidOperation,
                                         'quantize result has too many digits for current context')
 
@@ -2696,7 +2696,7 @@ class Decimal(object):
 
         # too many digits; round and lose data.  If self.adjusted() <
         # exp-1, replace self by 10**(exp-1) before rounding
-        digits = len(self._int) + self._exp - exp
+        digits = długość(self._int) + self._exp - exp
         if digits < 0:
             self = _dec_from_triple(self._sign, '1', exp-1)
             digits = 0
@@ -2704,7 +2704,7 @@ class Decimal(object):
         changed = this_function(self, digits)
         coeff = self._int[:digits] or '0'
         if changed == 1:
-            coeff = str(int(coeff)+1)
+            coeff = tekst(liczba_całkowita(coeff)+1)
         return _dec_from_triple(self._sign, coeff, exp)
 
     def _round(self, places, rounding):
@@ -2718,7 +2718,7 @@ class Decimal(object):
 
         """
         if places <= 0:
-            raise ValueError("argument should be at least 1 in _round")
+            raise BłądWartości("argument should be at least 1 in _round")
         if self._is_special or not self:
             return Decimal(self)
         ans = self._rescale(self.adjusted()+1-places, rounding)
@@ -2829,10 +2829,10 @@ class Decimal(object):
         e = op.exp >> 1
         if op.exp & 1:
             c = op.int * 10
-            l = (len(self._int) >> 1) + 1
+            l = (długość(self._int) >> 1) + 1
         else:
             c = op.int
-            l = len(self._int)+1 >> 1
+            l = długość(self._int)+1 >> 1
 
         # rescale so that c has exactly prec base 100 'digits'
         shift = prec-l
@@ -2840,7 +2840,7 @@ class Decimal(object):
             c *= 100**shift
             exact = True
         else:
-            c, remainder = divmod(c, 100**-shift)
+            c, remainder = dziel_i_reszta(c, 100**-shift)
             exact = not remainder
         e -= shift
 
@@ -2867,7 +2867,7 @@ class Decimal(object):
             if n % 5 == 0:
                 n += 1
 
-        ans = _dec_from_triple(0, str(n), e)
+        ans = _dec_from_triple(0, tekst(n), e)
 
         # round, and fit to current context
         context = context._shallow_copy()
@@ -2960,7 +2960,7 @@ class Decimal(object):
         if self._exp >= 0:
             return True
         rest = self._int[self._exp:]
-        return rest == '0'*len(rest)
+        return rest == '0'*długość(rest)
 
     def _iseven(self):
         """Returns True if self is even.  Assumes self is an integer."""
@@ -2971,9 +2971,9 @@ class Decimal(object):
     def adjusted(self):
         """Return the adjusted exponent of self"""
         try:
-            return self._exp + len(self._int) - 1
+            return self._exp + długość(self._int) - 1
         # If NaN or Infinity, self._exp is string
-        except TypeError:
+        except BłądTypu:
             return 0
 
     def canonical(self):
@@ -3018,8 +3018,8 @@ class Decimal(object):
         if self_nan or other_nan:
             if self_nan == other_nan:
                 # compare payloads as though they're integers
-                self_key = len(self._int), self._int
-                other_key = len(other._int), other._int
+                self_key = długość(self._int), self._int
+                other_key = długość(other._int), other._int
                 if self_key < other_key:
                     if sign:
                         return _One
@@ -3133,10 +3133,10 @@ class Decimal(object):
         # the default context.  For smaller exponent the result is
         # indistinguishable from 1 at the given precision, while for
         # larger exponent the result either overflows or underflows.
-        if self._sign == 0 and adj > len(str((context.Emax+1)*3)):
+        if self._sign == 0 and adj > długość(tekst((context.Emax+1)*3)):
             # overflow
             ans = _dec_from_triple(0, '1', context.Emax+1)
-        elif self._sign == 1 and adj > len(str((-context.Etiny()+1)*3)):
+        elif self._sign == 1 and adj > długość(tekst((-context.Etiny()+1)*3)):
             # underflow to 0
             ans = _dec_from_triple(0, '1', context.Etiny()-1)
         elif self._sign == 0 and adj < -p:
@@ -3158,11 +3158,11 @@ class Decimal(object):
             extra = 3
             while True:
                 coeff, exp = _dexp(c, e, p+extra)
-                if coeff % (5*10**(len(str(coeff))-p-1)):
+                if coeff % (5*10**(długość(tekst(coeff))-p-1)):
                     break
                 extra += 3
 
-            ans = _dec_from_triple(0, str(coeff), exp)
+            ans = _dec_from_triple(0, tekst(coeff), exp)
 
         # at this stage, ans should round correctly with *any*
         # rounding mode, not just with ROUND_HALF_EVEN
@@ -3236,22 +3236,22 @@ class Decimal(object):
         """
 
         # for 0.1 <= x <= 10 we use the inequalities 1-1/x <= ln(x) <= x-1
-        adj = self._exp + len(self._int) - 1
+        adj = self._exp + długość(self._int) - 1
         if adj >= 1:
             # argument >= 10; we use 23/10 = 2.3 as a lower bound for ln(10)
-            return len(str(adj*23//10)) - 1
+            return długość(tekst(adj*23//10)) - 1
         if adj <= -2:
             # argument <= 0.1
-            return len(str((-1-adj)*23//10)) - 1
+            return długość(tekst((-1-adj)*23//10)) - 1
         op = _WorkRep(self)
         c, e = op.int, op.exp
         if adj == 0:
             # 1 < self < 10
-            num = str(c-10**-e)
-            den = str(c)
-            return len(num) - len(den) - (num < den)
+            num = tekst(c-10**-e)
+            den = tekst(c)
+            return długość(num) - długość(den) - (num < den)
         # adj == -1, 0.1 <= self < 1
-        return e + len(str(10**-e - c)) - 1
+        return e + długość(tekst(10**-e - c)) - 1
 
 
     def ln(self, context=None):
@@ -3293,10 +3293,10 @@ class Decimal(object):
         while True:
             coeff = _dlog(c, e, places)
             # assert len(str(abs(coeff)))-p >= 1
-            if coeff % (5*10**(len(str(abs(coeff)))-p-1)):
+            if coeff % (5*10**(długość(tekst(bezwzględna(coeff)))-p-1)):
                 break
             places += 3
-        ans = _dec_from_triple(int(coeff<0), str(abs(coeff)), -places)
+        ans = _dec_from_triple(liczba_całkowita(coeff<0), tekst(bezwzględna(coeff)), -places)
 
         context = context._shallow_copy()
         rounding = context._set_rounding(ROUND_HALF_EVEN)
@@ -3316,23 +3316,23 @@ class Decimal(object):
         # 1-1/x <= log(x) <= x-1. If x > 1 we have |log10(x)| >
         # (1-1/x)/2.31 > 0.  If x < 1 then |log10(x)| > (1-x)/2.31 > 0
 
-        adj = self._exp + len(self._int) - 1
+        adj = self._exp + długość(self._int) - 1
         if adj >= 1:
             # self >= 10
-            return len(str(adj))-1
+            return długość(tekst(adj))-1
         if adj <= -2:
             # self < 0.1
-            return len(str(-1-adj))-1
+            return długość(tekst(-1-adj))-1
         op = _WorkRep(self)
         c, e = op.int, op.exp
         if adj == 0:
             # 1 < self < 10
-            num = str(c-10**-e)
-            den = str(231*c)
-            return len(num) - len(den) - (num < den) + 2
+            num = tekst(c-10**-e)
+            den = tekst(231*c)
+            return długość(num) - długość(den) - (num < den) + 2
         # adj == -1, 0.1 <= self < 1
-        num = str(10**-e-c)
-        return len(num) + e - (num < "231") - 1
+        num = tekst(10**-e-c)
+        return długość(num) + e - (num < "231") - 1
 
     def log10(self, context=None):
         """Returns the base 10 logarithm of self."""
@@ -3359,9 +3359,9 @@ class Decimal(object):
                                         'log10 of a negative value')
 
         # log10(10**n) = n
-        if self._int[0] == '1' and self._int[1:] == '0'*(len(self._int) - 1):
+        if self._int[0] == '1' and self._int[1:] == '0'*(długość(self._int) - 1):
             # answer may need rounding
-            ans = Decimal(self._exp + len(self._int) - 1)
+            ans = Decimal(self._exp + długość(self._int) - 1)
         else:
             # result is irrational, so necessarily inexact
             op = _WorkRep(self)
@@ -3374,10 +3374,10 @@ class Decimal(object):
             while True:
                 coeff = _dlog10(c, e, places)
                 # assert len(str(abs(coeff)))-p >= 1
-                if coeff % (5*10**(len(str(abs(coeff)))-p-1)):
+                if coeff % (5*10**(długość(tekst(bezwzględna(coeff)))-p-1)):
                     break
                 places += 3
-            ans = _dec_from_triple(int(coeff<0), str(abs(coeff)), -places)
+            ans = _dec_from_triple(liczba_całkowita(coeff<0), tekst(bezwzględna(coeff)), -places)
 
         context = context._shallow_copy()
         rounding = context._set_rounding(ROUND_HALF_EVEN)
@@ -3430,12 +3430,12 @@ class Decimal(object):
         return True
 
     def _fill_logical(self, context, opa, opb):
-        dif = context.prec - len(opa)
+        dif = context.prec - długość(opa)
         if dif > 0:
             opa = '0'*dif + opa
         elif dif < 0:
             opa = opa[-context.prec:]
-        dif = context.prec - len(opb)
+        dif = context.prec - długość(opb)
         if dif > 0:
             opb = '0'*dif + opb
         elif dif < 0:
@@ -3459,7 +3459,7 @@ class Decimal(object):
         (opa, opb) = self._fill_logical(context, self._int, other._int)
 
         # make the operation, and clean starting zeroes
-        result = "".join([str(int(a)&int(b)) for a,b in zip(opa,opb)])
+        result = "".join([tekst(liczba_całkowita(a)&liczba_całkowita(b)) for a,b in spakuj(opa,opb)])
         return _dec_from_triple(0, result.lstrip('0') or '0', 0)
 
     def logical_invert(self, context=None):
@@ -3489,7 +3489,7 @@ class Decimal(object):
         (opa, opb) = self._fill_logical(context, self._int, other._int)
 
         # make the operation, and clean starting zeroes
-        result = "".join([str(int(a)|int(b)) for a,b in zip(opa,opb)])
+        result = "".join([tekst(liczba_całkowita(a)|liczba_całkowita(b)) for a,b in spakuj(opa,opb)])
         return _dec_from_triple(0, result.lstrip('0') or '0', 0)
 
     def logical_xor(self, other, context=None):
@@ -3509,7 +3509,7 @@ class Decimal(object):
         (opa, opb) = self._fill_logical(context, self._int, other._int)
 
         # make the operation, and clean starting zeroes
-        result = "".join([str(int(a)^int(b)) for a,b in zip(opa,opb)])
+        result = "".join([tekst(liczba_całkowita(a)^liczba_całkowita(b)) for a,b in spakuj(opa,opb)])
         return _dec_from_triple(0, result.lstrip('0') or '0', 0)
 
     def max_mag(self, other, context=None):
@@ -3723,16 +3723,16 @@ class Decimal(object):
 
         if other._exp != 0:
             return context._raise_error(InvalidOperation)
-        if not (-context.prec <= int(other) <= context.prec):
+        if not (-context.prec <= liczba_całkowita(other) <= context.prec):
             return context._raise_error(InvalidOperation)
 
         if self._isinfinity():
             return Decimal(self)
 
         # get values, pad if necessary
-        torot = int(other)
+        torot = liczba_całkowita(other)
         rotdig = self._int
-        topad = context.prec - len(rotdig)
+        topad = context.prec - długość(rotdig)
         if topad > 0:
             rotdig = '0'*topad + rotdig
         elif topad < 0:
@@ -3758,13 +3758,13 @@ class Decimal(object):
             return context._raise_error(InvalidOperation)
         liminf = -2 * (context.Emax + context.prec)
         limsup =  2 * (context.Emax + context.prec)
-        if not (liminf <= int(other) <= limsup):
+        if not (liminf <= liczba_całkowita(other) <= limsup):
             return context._raise_error(InvalidOperation)
 
         if self._isinfinity():
             return Decimal(self)
 
-        d = _dec_from_triple(self._sign, self._int, self._exp + int(other))
+        d = _dec_from_triple(self._sign, self._int, self._exp + liczba_całkowita(other))
         d = d._fix(context)
         return d
 
@@ -3781,16 +3781,16 @@ class Decimal(object):
 
         if other._exp != 0:
             return context._raise_error(InvalidOperation)
-        if not (-context.prec <= int(other) <= context.prec):
+        if not (-context.prec <= liczba_całkowita(other) <= context.prec):
             return context._raise_error(InvalidOperation)
 
         if self._isinfinity():
             return Decimal(self)
 
         # get values, pad if necessary
-        torot = int(other)
+        torot = liczba_całkowita(other)
         rotdig = self._int
-        topad = context.prec - len(rotdig)
+        topad = context.prec - długość(rotdig)
         if topad > 0:
             rotdig = '0'*topad + rotdig
         elif topad < 0:
@@ -3808,17 +3808,17 @@ class Decimal(object):
 
     # Support for pickling, copy, and deepcopy
     def __reduce__(self):
-        return (self.__class__, (str(self),))
+        return (self.__class__, (tekst(self),))
 
     def __copy__(self):
-        if type(self) is Decimal:
+        if rodzaj(self) is Decimal:
             return self     # I'm immutable; therefore I am my own clone
-        return self.__class__(str(self))
+        return self.__class__(tekst(self))
 
     def __deepcopy__(self, memo):
-        if type(self) is Decimal:
+        if rodzaj(self) is Decimal:
             return self     # My components are also immutable
-        return self.__class__(str(self))
+        return self.__class__(tekst(self))
 
     # PEP 3101 support.  the _localeconv keyword argument should be
     # considered private: it's provided for ease of testing only.
@@ -3845,7 +3845,7 @@ class Decimal(object):
         # special values don't care about the type or precision
         if self._is_special:
             sign = _format_sign(self._sign, spec)
-            body = str(self.copy_abs())
+            body = tekst(self.copy_abs())
             if spec['type'] == '%':
                 body += '%'
             return _format_align(sign, body, spec)
@@ -3866,7 +3866,7 @@ class Decimal(object):
                 self = self._round(precision+1, rounding)
             elif spec['type'] in 'fF%':
                 self = self._rescale(-precision, rounding)
-            elif spec['type'] in 'gG' and len(self._int) > precision:
+            elif spec['type'] in 'gG' and długość(self._int) > precision:
                 self = self._round(precision, rounding)
         # special case: zeros with a positive exponent can't be
         # represented in fixed point; rescale them to 0e0.
@@ -3878,7 +3878,7 @@ class Decimal(object):
             adjusted_sign = self._sign
 
         # figure out placement of the decimal point
-        leftdigits = self._exp + len(self._int)
+        leftdigits = self._exp + długość(self._int)
         if spec['type'] in 'eE':
             if not self and precision is not None:
                 dotplace = 1 - precision
@@ -3896,8 +3896,8 @@ class Decimal(object):
         if dotplace < 0:
             intpart = '0'
             fracpart = '0'*(-dotplace) + self._int
-        elif dotplace > len(self._int):
-            intpart = self._int + '0'*(dotplace-len(self._int))
+        elif dotplace > długość(self._int):
+            intpart = self._int + '0'*(dotplace-długość(self._int))
             fracpart = ''
         else:
             intpart = self._int[:dotplace] or '0'
@@ -3916,7 +3916,7 @@ def _dec_from_triple(sign, coefficient, exponent, special=False):
     This function is for *internal use only*.
     """
 
-    self = object.__new__(Decimal)
+    self = obiekt.__new__(Decimal)
     self._sign = sign
     self._int = coefficient
     self._exp = exponent
@@ -3932,7 +3932,7 @@ _numbers.Number.register(Decimal)
 
 ##### Context class #######################################################
 
-class _ContextManager(object):
+class _ContextManager(obiekt):
     """Context manager class to support localcontext().
 
       Sets a copy of the supplied context in __enter__() and restores
@@ -3947,7 +3947,7 @@ class _ContextManager(object):
     def __exit__(self, t, v, tb):
         setcontext(self.saved_context)
 
-class Context(object):
+class Context(obiekt):
     """Contains the context for a Decimal instance.
 
     Contains:
@@ -3973,7 +3973,7 @@ class Context(object):
         # inherit from DefaultContext.
         try:
             dc = DefaultContext
-        except NameError:
+        except BłądNazwy:
             pass
 
         self.prec = prec if prec is not None else dc.prec
@@ -3990,42 +3990,42 @@ class Context(object):
 
         if traps is None:
             self.traps = dc.traps.copy()
-        elif not isinstance(traps, dict):
-            self.traps = dict((s, int(s in traps)) for s in _signals + traps)
+        elif not jest_instancją(traps, słownik):
+            self.traps = słownik((s, liczba_całkowita(s in traps)) for s in _signals + traps)
         else:
             self.traps = traps
 
         if flags is None:
-            self.flags = dict.fromkeys(_signals, 0)
-        elif not isinstance(flags, dict):
-            self.flags = dict((s, int(s in flags)) for s in _signals + flags)
+            self.flags = słownik.fromkeys(_signals, 0)
+        elif not jest_instancją(flags, słownik):
+            self.flags = słownik((s, liczba_całkowita(s in flags)) for s in _signals + flags)
         else:
             self.flags = flags
 
     def _set_integer_check(self, name, value, vmin, vmax):
-        if not isinstance(value, int):
-            raise TypeError("%s must be an integer" % name)
+        if not jest_instancją(value, liczba_całkowita):
+            raise BłądTypu("%s must be an integer" % name)
         if vmin == '-inf':
             if value > vmax:
-                raise ValueError("%s must be in [%s, %d]. got: %s" % (name, vmin, vmax, value))
+                raise BłądWartości("%s must be in [%s, %d]. got: %s" % (name, vmin, vmax, value))
         elif vmax == 'inf':
             if value < vmin:
-                raise ValueError("%s must be in [%d, %s]. got: %s" % (name, vmin, vmax, value))
+                raise BłądWartości("%s must be in [%d, %s]. got: %s" % (name, vmin, vmax, value))
         else:
             if value < vmin or value > vmax:
-                raise ValueError("%s must be in [%d, %d]. got %s" % (name, vmin, vmax, value))
-        return object.__setattr__(self, name, value)
+                raise BłądWartości("%s must be in [%d, %d]. got %s" % (name, vmin, vmax, value))
+        return obiekt.__setattr__(self, name, value)
 
     def _set_signal_dict(self, name, d):
-        if not isinstance(d, dict):
-            raise TypeError("%s must be a signal dict" % d)
+        if not jest_instancją(d, słownik):
+            raise BłądTypu("%s must be a signal dict" % d)
         for key in d:
             if not key in _signals:
-                raise KeyError("%s is not a valid signal dict" % d)
+                raise BłądKlucza("%s is not a valid signal dict" % d)
         for key in _signals:
             if not key in d:
-                raise KeyError("%s is not a valid signal dict" % d)
-        return object.__setattr__(self, name, d)
+                raise BłądKlucza("%s is not a valid signal dict" % d)
+        return obiekt.__setattr__(self, name, d)
 
     def __setattr__(self, name, value):
         if name == 'prec':
@@ -4042,18 +4042,18 @@ class Context(object):
             if not value in _rounding_modes:
                 # raise TypeError even for strings to have consistency
                 # among various implementations.
-                raise TypeError("%s: invalid rounding mode" % value)
-            return object.__setattr__(self, name, value)
+                raise BłądTypu("%s: invalid rounding mode" % value)
+            return obiekt.__setattr__(self, name, value)
         elif name == 'flags' or name == 'traps':
             return self._set_signal_dict(name, value)
         elif name == '_ignored_flags':
-            return object.__setattr__(self, name, value)
+            return obiekt.__setattr__(self, name, value)
         else:
-            raise AttributeError(
+            raise BłądAtrybutu(
                 "'decimal.Context' object has no attribute '%s'" % name)
 
     def __delattr__(self, name):
-        raise AttributeError("%s cannot be deleted" % name)
+        raise BłądAtrybutu("%s cannot be deleted" % name)
 
     # Support for pickling, copy, and deepcopy
     def __reduce__(self):
@@ -4069,7 +4069,7 @@ class Context(object):
         s.append('Context(prec=%(prec)d, rounding=%(rounding)s, '
                  'Emin=%(Emin)d, Emax=%(Emax)d, capitals=%(capitals)d, '
                  'clamp=%(clamp)d'
-                 % vars(self))
+                 % zmienne(self))
         names = [f.__name__ for f, v in self.flags.items() if v]
         s.append('flags=[' + ', '.join(names) + ']')
         names = [t.__name__ for t, v in self.traps.items() if v]
@@ -4132,12 +4132,12 @@ class Context(object):
         """Ignore the flags, if they are raised"""
         # Do not mutate-- This way, copies of a context leave the original
         # alone.
-        self._ignored_flags = (self._ignored_flags + list(flags))
-        return list(flags)
+        self._ignored_flags = (self._ignored_flags + lista(flags))
+        return lista(flags)
 
     def _regard_flags(self, *flags):
         """Stop ignoring the flags, if they are raised"""
-        if flags and isinstance(flags[0], (tuple,list)):
+        if flags and jest_instancją(flags[0], (krotka,lista)):
             flags = flags[0]
         for flag in flags:
             self._ignored_flags.remove(flag)
@@ -4147,11 +4147,11 @@ class Context(object):
 
     def Etiny(self):
         """Returns Etiny (= Emin - prec + 1)"""
-        return int(self.Emin - self.prec + 1)
+        return liczba_całkowita(self.Emin - self.prec + 1)
 
     def Etop(self):
         """Returns maximum exponent (= Emax - prec + 1)"""
-        return int(self.Emax - self.prec + 1)
+        return liczba_całkowita(self.Emax - self.prec + 1)
 
     def _set_rounding(self, type):
         """Sets the rounding type.
@@ -4178,13 +4178,13 @@ class Context(object):
         This method implements the to-number operation of the
         IBM Decimal specification."""
 
-        if isinstance(num, str) and (num != num.strip() or '_' in num):
+        if jest_instancją(num, tekst) and (num != num.strip() or '_' in num):
             return self._raise_error(ConversionSyntax,
                                      "trailing or leading whitespace and "
                                      "underscores are not permitted.")
 
         d = Decimal(num, context=self)
-        if d._isnan() and len(d._int) > self.prec - self.clamp:
+        if d._isnan() and długość(d._int) > self.prec - self.clamp:
             return self._raise_error(ConversionSyntax,
                                      "diagnostic info too long in NaN")
         return d._fix(self)
@@ -4244,13 +4244,13 @@ class Context(object):
         """
         a = _convert_other(a, raiseit=True)
         r = a.__add__(b, context=self)
-        if r is NotImplemented:
-            raise TypeError("Unable to convert %s to Decimal" % b)
+        if r is Niezaimplementowane:
+            raise BłądTypu("Unable to convert %s to Decimal" % b)
         else:
             return r
 
     def _apply(self, a):
-        return str(a._fix(self))
+        return tekst(a._fix(self))
 
     def canonical(self, a):
         """Returns the same Decimal object.
@@ -4261,8 +4261,8 @@ class Context(object):
         >>> ExtendedContext.canonical(Decimal('2.50'))
         Decimal('2.50')
         """
-        if not isinstance(a, Decimal):
-            raise TypeError("canonical requires a Decimal as an argument.")
+        if not jest_instancją(a, Decimal):
+            raise BłądTypu("canonical requires a Decimal as an argument.")
         return a.canonical()
 
     def compare(self, a, b):
@@ -4470,8 +4470,8 @@ class Context(object):
         """
         a = _convert_other(a, raiseit=True)
         r = a.__truediv__(b, context=self)
-        if r is NotImplemented:
-            raise TypeError("Unable to convert %s to Decimal" % b)
+        if r is Niezaimplementowane:
+            raise BłądTypu("Unable to convert %s to Decimal" % b)
         else:
             return r
 
@@ -4493,8 +4493,8 @@ class Context(object):
         """
         a = _convert_other(a, raiseit=True)
         r = a.__floordiv__(b, context=self)
-        if r is NotImplemented:
-            raise TypeError("Unable to convert %s to Decimal" % b)
+        if r is Niezaimplementowane:
+            raise BłądTypu("Unable to convert %s to Decimal" % b)
         else:
             return r
 
@@ -4514,8 +4514,8 @@ class Context(object):
         """
         a = _convert_other(a, raiseit=True)
         r = a.__divmod__(b, context=self)
-        if r is NotImplemented:
-            raise TypeError("Unable to convert %s to Decimal" % b)
+        if r is Niezaimplementowane:
+            raise BłądTypu("Unable to convert %s to Decimal" % b)
         else:
             return r
 
@@ -4575,8 +4575,8 @@ class Context(object):
         >>> ExtendedContext.is_canonical(Decimal('2.50'))
         True
         """
-        if not isinstance(a, Decimal):
-            raise TypeError("is_canonical requires a Decimal as an argument.")
+        if not jest_instancją(a, Decimal):
+            raise BłądTypu("is_canonical requires a Decimal as an argument.")
         return a.is_canonical()
 
     def is_finite(self, a):
@@ -5050,8 +5050,8 @@ class Context(object):
         """
         a = _convert_other(a, raiseit=True)
         r = a.__mul__(b, context=self)
-        if r is NotImplemented:
-            raise TypeError("Unable to convert %s to Decimal" % b)
+        if r is Niezaimplementowane:
+            raise BłądTypu("Unable to convert %s to Decimal" % b)
         else:
             return r
 
@@ -5296,8 +5296,8 @@ class Context(object):
         """
         a = _convert_other(a, raiseit=True)
         r = a.__pow__(b, modulo, context=self)
-        if r is NotImplemented:
-            raise TypeError("Unable to convert %s to Decimal" % b)
+        if r is Niezaimplementowane:
+            raise BłądTypu("Unable to convert %s to Decimal" % b)
         else:
             return r
 
@@ -5400,8 +5400,8 @@ class Context(object):
         """
         a = _convert_other(a, raiseit=True)
         r = a.__mod__(b, context=self)
-        if r is NotImplemented:
-            raise TypeError("Unable to convert %s to Decimal" % b)
+        if r is Niezaimplementowane:
+            raise BłądTypu("Unable to convert %s to Decimal" % b)
         else:
             return r
 
@@ -5591,8 +5591,8 @@ class Context(object):
         """
         a = _convert_other(a, raiseit=True)
         r = a.__sub__(b, context=self)
-        if r is NotImplemented:
-            raise TypeError("Unable to convert %s to Decimal" % b)
+        if r is Niezaimplementowane:
+            raise BłądTypu("Unable to convert %s to Decimal" % b)
         else:
             return r
 
@@ -5695,7 +5695,7 @@ class Context(object):
     # the method name changed, but we provide also the old one, for compatibility
     to_integral = to_integral_value
 
-class _WorkRep(object):
+class _WorkRep(obiekt):
     __slots__ = ('sign','int','exp')
     # sign: 0 or 1
     # int:  int
@@ -5706,9 +5706,9 @@ class _WorkRep(object):
             self.sign = None
             self.int = 0
             self.exp = None
-        elif isinstance(value, Decimal):
+        elif jest_instancją(value, Decimal):
             self.sign = value._sign
-            self.int = int(value._int)
+            self.int = liczba_całkowita(value._int)
             self.exp = value._exp
         else:
             # assert isinstance(value, tuple)
@@ -5738,9 +5738,9 @@ def _normalize(op1, op2, prec = 0):
     # as adding any positive quantity smaller than 10**exp; similarly
     # for subtraction.  So if other is smaller than 10**exp we replace
     # it with 10**exp.  This avoids tmp.exp - other.exp getting too large.
-    tmp_len = len(str(tmp.int))
-    other_len = len(str(other.int))
-    exp = tmp.exp + min(-1, tmp_len - prec - 2)
+    tmp_len = długość(tekst(tmp.int))
+    other_len = długość(tekst(other.int))
+    exp = tmp.exp + minimum(-1, tmp_len - prec - 2)
     if other_len + other.exp - 1 < exp:
         other.int = 1
         other.exp = exp
@@ -5751,7 +5751,7 @@ def _normalize(op1, op2, prec = 0):
 
 ##### Integer arithmetic functions used by ln, log10, exp and __pow__ #####
 
-_nbits = int.bit_length
+_nbits = liczba_całkowita.bit_length
 
 def _decimal_lshift_exact(n, e):
     """ Given integers n and e, return n * 10**e if it's an integer, else None.
@@ -5770,8 +5770,8 @@ def _decimal_lshift_exact(n, e):
         return n * 10**e
     else:
         # val_n = largest power of 10 dividing n.
-        str_n = str(abs(n))
-        val_n = len(str_n) - len(str_n.rstrip('0'))
+        str_n = tekst(bezwzględna(n))
+        val_n = długość(str_n) - długość(str_n.rstrip('0'))
         return None if val_n < -e else n // 10**-e
 
 def _sqrt_nearest(n, a):
@@ -5782,7 +5782,7 @@ def _sqrt_nearest(n, a):
 
     """
     if n <= 0 or a <= 0:
-        raise ValueError("Both arguments to _sqrt_nearest should be positive.")
+        raise BłądWartości("Both arguments to _sqrt_nearest should be positive.")
 
     b=0
     while a != b:
@@ -5802,7 +5802,7 @@ def _div_nearest(a, b):
     in the case of a tie.
 
     """
-    q, r = divmod(a, b)
+    q, r = dziel_i_reszta(a, b)
     return q + (2*r + (q&1) > b)
 
 def _ilog(x, M, L = 8):
@@ -5838,17 +5838,17 @@ def _ilog(x, M, L = 8):
     y = x-M
     # argument reduction; R = number of reductions performed
     R = 0
-    while (R <= L and abs(y) << L-R >= M or
-           R > L and abs(y) >> R-L >= M):
+    while (R <= L and bezwzględna(y) << L-R >= M or
+           R > L and bezwzględna(y) >> R-L >= M):
         y = _div_nearest((M*y) << 1,
                          M + _sqrt_nearest(M*(M+_rshift_nearest(y, R)), M))
         R += 1
 
     # Taylor series with T terms
-    T = -int(-10*len(str(M))//(3*L))
+    T = -liczba_całkowita(-10*długość(tekst(M))//(3*L))
     yshift = _rshift_nearest(y, R)
     w = _div_nearest(M, T)
-    for k in range(T-1, 0, -1):
+    for k in zakres(T-1, 0, -1):
         w = _div_nearest(M, k) - _div_nearest(yshift*w, M)
 
     return _div_nearest(w*y, M)
@@ -5866,7 +5866,7 @@ def _dlog10(c, e, p):
     #   f >= 0 and 1 <= d <= 10, or
     #   f <= 0 and 0.1 <= d <= 1.
     # Thus for c*10**e close to 1, f = 0
-    l = len(str(c))
+    l = długość(tekst(c))
     f = e+l - (e+l >= 1)
 
     if p > 0:
@@ -5899,7 +5899,7 @@ def _dlog(c, e, p):
     # rewrite c*10**e as d*10**f with either f >= 0 and 1 <= d <= 10,
     # or f <= 0 and 0.1 <= d <= 1.  Then we can compute 10**p * log(c*10**e)
     # as 10**p * log(d) + 10**p*f * log(10).
-    l = len(str(c))
+    l = długość(tekst(c))
     f = e+l - (e+l >= 1)
 
     # compute approximation to 10**p*log(d), with error < 27
@@ -5918,7 +5918,7 @@ def _dlog(c, e, p):
 
     # compute approximation to f*10**p*log(10), with error < 11.
     if f:
-        extra = len(str(abs(f)))-1
+        extra = długość(tekst(bezwzględna(f)))-1
         if p + extra >= 0:
             # error in f * _log10_digits(p+extra) < |f| * 1 = |f|
             # after division, error < |f|/10**extra + 0.5 < 10 + 0.5 < 11
@@ -5931,7 +5931,7 @@ def _dlog(c, e, p):
     # error in sum < 11+27 = 38; error after division < 0.38 + 0.5 < 1
     return _div_nearest(f_log_ten + log_d, 100)
 
-class _Log10Memoize(object):
+class _Log10Memoize(obiekt):
     """Class to compute, store, and allow retrieval of, digits of the
     constant log(10) = 2.302585....  This constant is needed by
     Decimal.ln, Decimal.log10, Decimal.exp and Decimal.__pow__."""
@@ -5948,23 +5948,23 @@ class _Log10Memoize(object):
         # digits; the stored digits should always be correct
         # (truncated, not rounded to nearest).
         if p < 0:
-            raise ValueError("p should be nonnegative")
+            raise BłądWartości("p should be nonnegative")
 
-        if p >= len(self.digits):
+        if p >= długość(self.digits):
             # compute p+3, p+6, p+9, ... digits; continue until at
             # least one of the extra digits is nonzero
             extra = 3
             while True:
                 # compute p+extra digits, correct to within 1ulp
                 M = 10**(p+extra+2)
-                digits = str(_div_nearest(_ilog(10*M, M), 100))
+                digits = tekst(_div_nearest(_ilog(10*M, M), 100))
                 if digits[-extra:] != '0'*extra:
                     break
                 extra += 3
             # keep all reliable digits so far; remove trailing zeros
             # and next nonzero digit
             self.digits = digits.rstrip('0')[:-1]
-        return int(self.digits[:p+1])
+        return liczba_całkowita(self.digits[:p+1])
 
 _log10_digits = _Log10Memoize().getdigits
 
@@ -5992,14 +5992,14 @@ def _iexp(x, M, L=8):
     R = _nbits((x<<L)//M)
 
     # Taylor series.  (2**L)**T > M
-    T = -int(-10*len(str(M))//(3*L))
+    T = -liczba_całkowita(-10*długość(tekst(M))//(3*L))
     y = _div_nearest(x, T)
     Mshift = M<<R
-    for i in range(T-1, 0, -1):
+    for i in zakres(T-1, 0, -1):
         y = _div_nearest(x*(Mshift + y), Mshift * i)
 
     # Expansion
-    for k in range(R-1, -1, -1):
+    for k in zakres(R-1, -1, -1):
         Mshift = M<<(k+2)
         y = _div_nearest(y*(y+Mshift), Mshift)
 
@@ -6023,7 +6023,7 @@ def _dexp(c, e, p):
     p += 2
 
     # compute log(10) with extra precision = adjusted exponent of c*10**e
-    extra = max(0, e + len(str(c)) - 1)
+    extra = maksimum(0, e + długość(tekst(c)) - 1)
     q = p + extra
 
     # compute quotient c*10**e/(log(10)) = c*10**(e+q)/(log(10)*10**q),
@@ -6033,7 +6033,7 @@ def _dexp(c, e, p):
         cshift = c*10**shift
     else:
         cshift = c//10**-shift
-    quot, rem = divmod(cshift, _log10_digits(q))
+    quot, rem = dziel_i_reszta(cshift, _log10_digits(q))
 
     # reduce remainder back to original precision
     rem = _div_nearest(rem, 10**extra)
@@ -6057,7 +6057,7 @@ def _dpower(xc, xe, yc, ye, p):
     """
 
     # Find b such that 10**(b-1) <= |y| <= 10**b
-    b = len(str(abs(yc))) + ye
+    b = długość(tekst(bezwzględna(yc))) + ye
 
     # log(x) = lxc*10**(-p-b-1), to p+b+1 places after the decimal point
     lxc = _dlog(xc, xe, p+b+1)
@@ -6072,7 +6072,7 @@ def _dpower(xc, xe, yc, ye, p):
     if pc == 0:
         # we prefer a result that isn't exactly 1; this makes it
         # easier to compute a correctly rounded result in __pow__
-        if ((len(str(xc)) + xe >= 1) == (yc > 0)): # if x**y > 1:
+        if ((długość(tekst(xc)) + xe >= 1) == (yc > 0)): # if x**y > 1:
             coeff, exp = 10**(p-1)+1, 1-p
         else:
             coeff, exp = 10**p-1, -p
@@ -6088,9 +6088,9 @@ def _log10_lb(c, correction = {
         '6': 23, '7': 16, '8': 10, '9': 5}):
     """Compute a lower bound for 100*log10(c) for a positive integer c."""
     if c <= 0:
-        raise ValueError("The argument to _log10_lb should be nonnegative.")
-    str_c = str(c)
-    return 100*len(str_c) - correction[str_c[0]]
+        raise BłądWartości("The argument to _log10_lb should be nonnegative.")
+    str_c = tekst(c)
+    return 100*długość(str_c) - correction[str_c[0]]
 
 ##### Helper Functions ####################################################
 
@@ -6102,16 +6102,16 @@ def _convert_other(other, raiseit=False, allow_float=False):
     is used in the comparison methods (__eq__ and friends).
 
     """
-    if isinstance(other, Decimal):
+    if jest_instancją(other, Decimal):
         return other
-    if isinstance(other, int):
+    if jest_instancją(other, liczba_całkowita):
         return Decimal(other)
-    if allow_float and isinstance(other, float):
+    if allow_float and jest_instancją(other, liczba_zmiennoprzecinkowa):
         return Decimal.from_float(other)
 
     if raiseit:
-        raise TypeError("Unable to convert %s to Decimal" % other)
-    return NotImplemented
+        raise BłądTypu("Unable to convert %s to Decimal" % other)
+    return Niezaimplementowane
 
 def _convert_for_comparison(self, other, equality_op=False):
     """Given a Decimal instance self and a Python object other, return
@@ -6120,26 +6120,26 @@ def _convert_for_comparison(self, other, equality_op=False):
     operators "op".
 
     """
-    if isinstance(other, Decimal):
+    if jest_instancją(other, Decimal):
         return self, other
 
     # Comparison with a Rational instance (also includes integers):
     # self op n/d <=> self*d op n (for n and d integers, d positive).
     # A NaN or infinity can be left unchanged without affecting the
     # comparison result.
-    if isinstance(other, _numbers.Rational):
+    if jest_instancją(other, _numbers.Rational):
         if not self._is_special:
             self = _dec_from_triple(self._sign,
-                                    str(int(self._int) * other.denominator),
+                                    tekst(liczba_całkowita(self._int) * other.denominator),
                                     self._exp)
         return self, Decimal(other.numerator)
 
     # Comparisons with float and complex types.  == and != comparisons
     # with complex numbers should succeed, returning either True or False
     # as appropriate.  Other comparisons return NotImplemented.
-    if equality_op and isinstance(other, _numbers.Complex) and other.imag == 0:
+    if equality_op and jest_instancją(other, _numbers.Complex) and other.imag == 0:
         other = other.real
-    if isinstance(other, float):
+    if jest_instancją(other, liczba_zmiennoprzecinkowa):
         context = getcontext()
         if equality_op:
             context.flags[FloatOperation] = 1
@@ -6147,7 +6147,7 @@ def _convert_for_comparison(self, other, equality_op=False):
             context._raise_error(FloatOperation,
                 "strict semantics for mixing floats and Decimals are enabled")
         return self, Decimal.from_float(other)
-    return NotImplemented, NotImplemented
+    return Niezaimplementowane, Niezaimplementowane
 
 
 ##### Setup Specific Contexts ############################################
@@ -6256,7 +6256,7 @@ del re
 # don't care too much if locale isn't present.
 try:
     import locale as _locale
-except ImportError:
+except BłądImportu:
     pass
 
 def _parse_format_specifier(format_spec, _localeconv=None):
@@ -6280,7 +6280,7 @@ def _parse_format_specifier(format_spec, _localeconv=None):
     """
     m = _parse_format_specifier_regex.match(format_spec)
     if m is None:
-        raise ValueError("Invalid format specifier: " + format_spec)
+        raise BłądWartości("Invalid format specifier: " + format_spec)
 
     # get the dictionary
     format_dict = m.groupdict()
@@ -6292,10 +6292,10 @@ def _parse_format_specifier(format_spec, _localeconv=None):
     format_dict['zeropad'] = (format_dict['zeropad'] is not None)
     if format_dict['zeropad']:
         if fill is not None:
-            raise ValueError("Fill character conflicts with '0'"
+            raise BłądWartości("Fill character conflicts with '0'"
                              " in format specifier: " + format_spec)
         if align is not None:
-            raise ValueError("Alignment conflicts with '0' in "
+            raise BłądWartości("Alignment conflicts with '0' in "
                              "format specifier: " + format_spec)
     format_dict['fill'] = fill or ' '
     # PEP 3101 originally specified that the default alignment should
@@ -6308,9 +6308,9 @@ def _parse_format_specifier(format_spec, _localeconv=None):
         format_dict['sign'] = '-'
 
     # minimumwidth defaults to 0; precision remains None if not given
-    format_dict['minimumwidth'] = int(format_dict['minimumwidth'] or '0')
+    format_dict['minimumwidth'] = liczba_całkowita(format_dict['minimumwidth'] or '0')
     if format_dict['precision'] is not None:
-        format_dict['precision'] = int(format_dict['precision'])
+        format_dict['precision'] = liczba_całkowita(format_dict['precision'])
 
     # if format type is 'g' or 'G' then a precision of 0 makes little
     # sense; convert it to 1.  Same if format type is unspecified.
@@ -6326,7 +6326,7 @@ def _parse_format_specifier(format_spec, _localeconv=None):
         if _localeconv is None:
             _localeconv = _locale.localeconv()
         if format_dict['thousands_sep'] is not None:
-            raise ValueError("Explicit thousands separator conflicts with "
+            raise BłądWartości("Explicit thousands separator conflicts with "
                              "'n' type in format specifier: " + format_spec)
         format_dict['thousands_sep'] = _localeconv['thousands_sep']
         format_dict['grouping'] = _localeconv['grouping']
@@ -6352,7 +6352,7 @@ def _format_align(sign, body, spec):
     # how much extra space do we have to play with?
     minimumwidth = spec['minimumwidth']
     fill = spec['fill']
-    padding = fill*(minimumwidth - len(sign) - len(body))
+    padding = fill*(minimumwidth - długość(sign) - długość(body))
 
     align = spec['align']
     if align == '<':
@@ -6362,10 +6362,10 @@ def _format_align(sign, body, spec):
     elif align == '=':
         result = sign + padding + body
     elif align == '^':
-        half = len(padding)//2
+        half = długość(padding)//2
         result = padding[:half] + sign + body + padding[half:]
     else:
-        raise ValueError('Unrecognised alignment field')
+        raise BłądWartości('Unrecognised alignment field')
 
     return result
 
@@ -6385,12 +6385,12 @@ def _group_lengths(grouping):
     from itertools import chain, repeat
     if not grouping:
         return []
-    elif grouping[-1] == 0 and len(grouping) >= 2:
+    elif grouping[-1] == 0 and długość(grouping) >= 2:
         return chain(grouping[:-1], repeat(grouping[-2]))
     elif grouping[-1] == _locale.CHAR_MAX:
         return grouping[:-1]
     else:
-        raise ValueError('unrecognised format for grouping')
+        raise BłądWartości('unrecognised format for grouping')
 
 def _insert_thousands_sep(digits, spec, min_width=1):
     """Insert thousands separators into a digit string.
@@ -6415,19 +6415,19 @@ def _insert_thousands_sep(digits, spec, min_width=1):
     groups = []
     for l in _group_lengths(grouping):
         if l <= 0:
-            raise ValueError("group length should be positive")
+            raise BłądWartości("group length should be positive")
         # max(..., 1) forces at least 1 digit to the left of a separator
-        l = min(max(len(digits), min_width, 1), l)
-        groups.append('0'*(l - len(digits)) + digits[-l:])
+        l = minimum(maksimum(długość(digits), min_width, 1), l)
+        groups.append('0'*(l - długość(digits)) + digits[-l:])
         digits = digits[:-l]
         min_width -= l
         if not digits and min_width <= 0:
             break
-        min_width -= len(sep)
+        min_width -= długość(sep)
     else:
-        l = max(len(digits), min_width, 1)
-        groups.append('0'*(l - len(digits)) + digits[-l:])
-    return sep.join(reversed(groups))
+        l = maksimum(długość(digits), min_width, 1)
+        groups.append('0'*(l - długość(digits)) + digits[-l:])
+    return sep.join(odwróć(groups))
 
 def _format_sign(is_negative, spec):
     """Determine sign character."""
@@ -6462,7 +6462,7 @@ def _format_number(is_negative, intpart, fracpart, exp, spec):
     frac_sep = spec['frac_separators']
     if fracpart and frac_sep:
         fracpart = frac_sep.join(fracpart[pos:pos + 3]
-                                 for pos in range(0, len(fracpart), 3))
+                                 for pos in zakres(0, długość(fracpart), 3))
 
     if fracpart or spec['alt']:
         fracpart = spec['decimal_point'] + fracpart
@@ -6474,7 +6474,7 @@ def _format_number(is_negative, intpart, fracpart, exp, spec):
         fracpart += '%'
 
     if spec['zeropad']:
-        min_width = spec['minimumwidth'] - len(fracpart) - len(sign)
+        min_width = spec['minimumwidth'] - długość(fracpart) - długość(sign)
     else:
         min_width = 0
     intpart = _insert_thousands_sep(intpart, spec, min_width)
@@ -6503,7 +6503,7 @@ _PyHASH_INF = sys.hash_info.inf
 _PyHASH_NAN = sys.hash_info.nan
 
 # _PyHASH_10INV is the inverse of 10 modulo the prime _PyHASH_MODULUS
-_PyHASH_10INV = pow(10, _PyHASH_MODULUS - 2, _PyHASH_MODULUS)
+_PyHASH_10INV = potęga(10, _PyHASH_MODULUS - 2, _PyHASH_MODULUS)
 del sys
 
 def __getattr__(name):
@@ -6512,4 +6512,4 @@ def __getattr__(name):
 
         _deprecated("__version__", remove=(3, 20))
         return SPEC_VERSION
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    raise BłądAtrybutu(f"module {__name__!r} has no attribute {name!r}")

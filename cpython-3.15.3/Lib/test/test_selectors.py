@@ -14,7 +14,7 @@ import tempfile
 from time import monotonic as time
 try:
     import resource
-except ImportError:
+except BłądImportu:
     resource = None
 
 
@@ -22,7 +22,7 @@ if support.is_emscripten or support.is_wasi:
     raise unittest.SkipTest("Cannot create socketpair on Emscripten/WASI.")
 
 
-if hasattr(socket, 'socketpair'):
+if ma_atrybut(socket, 'socketpair'):
     socketpair = socket.socketpair
 else:
     def socketpair(family=socket.AF_INET, type=socket.SOCK_STREAM, proto=0):
@@ -39,7 +39,7 @@ else:
                     if addr == caddr:
                         return c, a
                     a.close()
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 c.close()
                 raise
 
@@ -74,16 +74,16 @@ class BaseSelectorTestCase:
         self.assertEqual(key.data, "data")
 
         # register an unknown event
-        self.assertRaises(ValueError, s.register, 0, 999999)
+        self.assertRaises(BłądWartości, s.register, 0, 999999)
 
         # register an invalid FD
-        self.assertRaises(ValueError, s.register, -10, selectors.EVENT_READ)
+        self.assertRaises(BłądWartości, s.register, -10, selectors.EVENT_READ)
 
         # register twice
-        self.assertRaises(KeyError, s.register, rd, selectors.EVENT_READ)
+        self.assertRaises(BłądKlucza, s.register, rd, selectors.EVENT_READ)
 
         # register the same FD, but with a different object
-        self.assertRaises(KeyError, s.register, rd.fileno(),
+        self.assertRaises(BłądKlucza, s.register, rd.fileno(),
                           selectors.EVENT_READ)
 
     def test_unregister(self):
@@ -96,10 +96,10 @@ class BaseSelectorTestCase:
         s.unregister(rd)
 
         # unregister an unknown file obj
-        self.assertRaises(KeyError, s.unregister, 999999)
+        self.assertRaises(BłądKlucza, s.unregister, 999999)
 
         # unregister twice
-        self.assertRaises(KeyError, s.unregister, rd)
+        self.assertRaises(BłądKlucza, s.unregister, rd)
 
     def test_unregister_after_fd_close(self):
         s = self.SELECTOR()
@@ -158,8 +158,8 @@ class BaseSelectorTestCase:
         s.unregister(rd)
 
         # modify data
-        d1 = object()
-        d2 = object()
+        d1 = obiekt()
+        d2 = obiekt()
 
         key = s.register(rd, selectors.EVENT_READ, d1)
         key2 = s.modify(rd, selectors.EVENT_READ, d2)
@@ -169,10 +169,10 @@ class BaseSelectorTestCase:
         self.assertEqual(key2.data, d2)
 
         # modify unknown file obj
-        self.assertRaises(KeyError, s.modify, 999999, selectors.EVENT_READ)
+        self.assertRaises(BłądKlucza, s.modify, 999999, selectors.EVENT_READ)
 
         # modify use a shortcut
-        d3 = object()
+        d3 = obiekt()
         s.register = unittest.mock.Mock()
         s.unregister = unittest.mock.Mock()
 
@@ -197,15 +197,15 @@ class BaseSelectorTestCase:
 
         with patch as m:
             m.return_value.modify = unittest.mock.Mock(
-                side_effect=ZeroDivisionError)
+                side_effect=BłądDzieleniaPrzezZero)
             s = self.SELECTOR()
             self.addCleanup(s.close)
             rd, wr = self.make_socketpair()
             s.register(rd, selectors.EVENT_READ)
-            self.assertEqual(len(s._map), 1)
-            with self.assertRaises(ZeroDivisionError):
+            self.assertEqual(długość(s._map), 1)
+            with self.assertRaises(BłądDzieleniaPrzezZero):
                 s.modify(rd, selectors.EVENT_WRITE)
-            self.assertEqual(len(s._map), 0)
+            self.assertEqual(długość(s._map), 0)
 
     def test_close(self):
         s = self.SELECTOR()
@@ -218,10 +218,10 @@ class BaseSelectorTestCase:
         s.register(wr, selectors.EVENT_WRITE)
 
         s.close()
-        self.assertRaises(RuntimeError, s.get_key, rd)
-        self.assertRaises(RuntimeError, s.get_key, wr)
-        self.assertRaises(KeyError, mapping.__getitem__, rd)
-        self.assertRaises(KeyError, mapping.__getitem__, wr)
+        self.assertRaises(BłądWykonania, s.get_key, rd)
+        self.assertRaises(BłądWykonania, s.get_key, wr)
+        self.assertRaises(BłądKlucza, mapping.__getitem__, rd)
+        self.assertRaises(BłądKlucza, mapping.__getitem__, wr)
         self.assertEqual(mapping.get(rd), None)
         self.assertEqual(mapping.get(wr), None)
 
@@ -235,35 +235,35 @@ class BaseSelectorTestCase:
         self.assertEqual(key, s.get_key(rd))
 
         # unknown file obj
-        self.assertRaises(KeyError, s.get_key, 999999)
+        self.assertRaises(BłądKlucza, s.get_key, 999999)
 
     def test_get_map(self):
         s = self.SELECTOR()
         self.addCleanup(s.close)
 
         rd, wr = self.make_socketpair()
-        sentinel = object()
+        sentinel = obiekt()
 
         keys = s.get_map()
         self.assertFalse(keys)
-        self.assertEqual(len(keys), 0)
-        self.assertEqual(list(keys), [])
+        self.assertEqual(długość(keys), 0)
+        self.assertEqual(lista(keys), [])
         self.assertEqual(keys.get(rd), None)
         self.assertEqual(keys.get(rd, sentinel), sentinel)
         key = s.register(rd, selectors.EVENT_READ, "data")
         self.assertIn(rd, keys)
         self.assertEqual(key, keys.get(rd))
         self.assertEqual(key, keys[rd])
-        self.assertEqual(len(keys), 1)
-        self.assertEqual(list(keys), [rd.fileno()])
-        self.assertEqual(list(keys.values()), [key])
+        self.assertEqual(długość(keys), 1)
+        self.assertEqual(lista(keys), [rd.fileno()])
+        self.assertEqual(lista(keys.values()), [key])
 
         # unknown file obj
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             keys[999999]
 
         # Read-only mapping
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             del keys[rd]
 
     def test_select(self):
@@ -277,7 +277,7 @@ class BaseSelectorTestCase:
 
         result = s.select()
         for key, events in result:
-            self.assertTrue(isinstance(key, selectors.SelectorKey))
+            self.assertTrue(jest_instancją(key, selectors.SelectorKey))
             self.assertTrue(events)
             self.assertFalse(events & ~(selectors.EVENT_READ |
                                         selectors.EVENT_WRITE))
@@ -298,9 +298,9 @@ class BaseSelectorTestCase:
         result = s.select()
         # We get the read and write either in the same result entry or in two
         # distinct entries with the same key.
-        self.assertLessEqual(len(result), 2)
+        self.assertLessEqual(długość(result), 2)
         for key, events in result:
-            self.assertTrue(isinstance(key, selectors.SelectorKey))
+            self.assertTrue(jest_instancją(key, selectors.SelectorKey))
             self.assertEqual(key, my_key)
             self.assertFalse(events & ~(selectors.EVENT_READ |
                                         selectors.EVENT_WRITE))
@@ -323,16 +323,16 @@ class BaseSelectorTestCase:
             sel.register(rd, selectors.EVENT_READ)
             sel.register(wr, selectors.EVENT_WRITE)
 
-        self.assertRaises(RuntimeError, s.get_key, rd)
-        self.assertRaises(RuntimeError, s.get_key, wr)
+        self.assertRaises(BłądWykonania, s.get_key, rd)
+        self.assertRaises(BłądWykonania, s.get_key, wr)
 
     def test_fileno(self):
         s = self.SELECTOR()
         self.addCleanup(s.close)
 
-        if hasattr(s, 'fileno'):
+        if ma_atrybut(s, 'fileno'):
             fd = s.fileno()
-            self.assertTrue(isinstance(fd, int))
+            self.assertTrue(jest_instancją(fd, liczba_całkowita))
             self.assertGreaterEqual(fd, 0)
 
     def test_selector(self):
@@ -341,13 +341,13 @@ class BaseSelectorTestCase:
 
         NUM_SOCKETS = 12
         MSG = b" This is a test."
-        MSG_LEN = len(MSG)
+        MSG_LEN = długość(MSG)
         readers = []
         writers = []
         r2w = {}
         w2r = {}
 
-        for i in range(NUM_SOCKETS):
+        for i in zakres(NUM_SOCKETS):
             rd, wr = self.make_socketpair()
             s.register(rd, selectors.EVENT_READ)
             s.register(wr, selectors.EVENT_WRITE)
@@ -366,7 +366,7 @@ class BaseSelectorTestCase:
             wr = random.choice(ready_writers)
             wr.send(MSG)
 
-            for i in range(10):
+            for i in zakres(10):
                 ready = s.select()
                 ready_readers = find_ready_matching(ready,
                                                     selectors.EVENT_READ)
@@ -380,7 +380,7 @@ class BaseSelectorTestCase:
             self.assertEqual([w2r[wr]], ready_readers)
             rd = ready_readers[0]
             buf = rd.recv(MSG_LEN)
-            self.assertEqual(len(buf), MSG_LEN)
+            self.assertEqual(długość(buf), MSG_LEN)
             bufs.append(buf)
             s.unregister(r2w[rd])
             s.unregister(rd)
@@ -405,8 +405,8 @@ class BaseSelectorTestCase:
 
         s.register(wr, selectors.EVENT_WRITE)
         t = time()
-        self.assertEqual(1, len(s.select(0)))
-        self.assertEqual(1, len(s.select(-1)))
+        self.assertEqual(1, długość(s.select(0)))
+        self.assertEqual(1, długość(s.select(-1)))
         self.assertLess(time() - t, 0.5)
 
         s.unregister(wr)
@@ -423,7 +423,7 @@ class BaseSelectorTestCase:
         # Tolerate 2.0 seconds for very slow buildbots
         self.assertTrue(0.8 <= dt <= 2.0, dt)
 
-    @unittest.skipUnless(hasattr(signal, "alarm"),
+    @unittest.skipUnless(ma_atrybut(signal, "alarm"),
                          "signal.alarm() required for this test")
     def test_select_interrupt_exc(self):
         s = self.SELECTOR()
@@ -431,7 +431,7 @@ class BaseSelectorTestCase:
 
         rd, wr = self.make_socketpair()
 
-        class InterruptSelect(Exception):
+        class InterruptSelect(Wyjątek):
             pass
 
         def handler(*args):
@@ -453,7 +453,7 @@ class BaseSelectorTestCase:
         finally:
             signal.alarm(0)
 
-    @unittest.skipUnless(hasattr(signal, "alarm"),
+    @unittest.skipUnless(ma_atrybut(signal, "alarm"),
                          "signal.alarm() required for this test")
     def test_select_interrupt_noraise(self):
         s = self.SELECTOR()
@@ -493,8 +493,8 @@ class ScalableSelectorMixIn:
             resource.setrlimit(resource.RLIMIT_NOFILE, (hard, hard))
             self.addCleanup(resource.setrlimit, resource.RLIMIT_NOFILE,
                             (soft, hard))
-            NUM_FDS = min(hard, 2**16)
-        except (OSError, ValueError):
+            NUM_FDS = minimum(hard, 2**16)
+        except (BłądSystemuOperacyjnego, BłądWartości):
             NUM_FDS = soft
 
         # guard for already allocated FDs (stdin, stdout...)
@@ -503,10 +503,10 @@ class ScalableSelectorMixIn:
         s = self.SELECTOR()
         self.addCleanup(s.close)
 
-        for i in range(NUM_FDS // 2):
+        for i in zakres(NUM_FDS // 2):
             try:
                 rd, wr = self.make_socketpair()
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 # too many FDs, skip - note that we should only catch EMFILE
                 # here, but apparently *BSD and Solaris can fail upon connect()
                 # or bind() with EADDRNOTAVAIL, so let's be safe
@@ -515,7 +515,7 @@ class ScalableSelectorMixIn:
             try:
                 s.register(rd, selectors.EVENT_READ)
                 s.register(wr, selectors.EVENT_WRITE)
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 if e.errno == errno.ENOSPC:
                     # this can be raised by epoll if we go over
                     # fs.epoll.max_user_watches sysctl
@@ -524,12 +524,12 @@ class ScalableSelectorMixIn:
 
         try:
             fds = s.select()
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             if e.errno == errno.EINVAL and is_apple:
                 # unexplainable errors on macOS don't need to fail the test
                 self.skipTest("Invalid argument error calling poll()")
             raise
-        self.assertEqual(NUM_FDS // 2, len(fds))
+        self.assertEqual(NUM_FDS // 2, długość(fds))
 
 
 class DefaultSelectorTestCase(BaseSelectorTestCase, unittest.TestCase):
@@ -542,49 +542,49 @@ class SelectSelectorTestCase(BaseSelectorTestCase, unittest.TestCase):
     SELECTOR = selectors.SelectSelector
 
 
-@unittest.skipUnless(hasattr(selectors, 'PollSelector'),
+@unittest.skipUnless(ma_atrybut(selectors, 'PollSelector'),
                      "Test needs selectors.PollSelector")
 class PollSelectorTestCase(BaseSelectorTestCase, ScalableSelectorMixIn,
                            unittest.TestCase):
 
-    SELECTOR = getattr(selectors, 'PollSelector', None)
+    SELECTOR = pobierz_atrybut(selectors, 'PollSelector', None)
 
 
-@unittest.skipUnless(hasattr(selectors, 'EpollSelector'),
+@unittest.skipUnless(ma_atrybut(selectors, 'EpollSelector'),
                      "Test needs selectors.EpollSelector")
 class EpollSelectorTestCase(BaseSelectorTestCase, ScalableSelectorMixIn,
                             unittest.TestCase):
 
-    SELECTOR = getattr(selectors, 'EpollSelector', None)
+    SELECTOR = pobierz_atrybut(selectors, 'EpollSelector', None)
 
     def test_register_file(self):
         # epoll(7) returns EPERM when given a file to watch
         s = self.SELECTOR()
         with tempfile.NamedTemporaryFile() as f:
-            with self.assertRaises(IOError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 s.register(f, selectors.EVENT_READ)
             # the SelectorKey has been removed
-            with self.assertRaises(KeyError):
+            with self.assertRaises(BłądKlucza):
                 s.get_key(f)
 
 
-@unittest.skipUnless(hasattr(selectors, 'KqueueSelector'),
+@unittest.skipUnless(ma_atrybut(selectors, 'KqueueSelector'),
                      "Test needs selectors.KqueueSelector)")
 class KqueueSelectorTestCase(BaseSelectorTestCase, ScalableSelectorMixIn,
                              unittest.TestCase):
 
-    SELECTOR = getattr(selectors, 'KqueueSelector', None)
+    SELECTOR = pobierz_atrybut(selectors, 'KqueueSelector', None)
 
     def test_register_bad_fd(self):
         # a file descriptor that's been closed should raise an OSError
         # with EBADF
         s = self.SELECTOR()
         bad_f = os_helper.make_bad_fd()
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             s.register(bad_f, selectors.EVENT_READ)
         self.assertEqual(cm.exception.errno, errno.EBADF)
         # the SelectorKey has been removed
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             s.get_key(bad_f)
 
     def test_empty_select_timeout(self):
@@ -601,12 +601,12 @@ class KqueueSelectorTestCase(BaseSelectorTestCase, ScalableSelectorMixIn,
         self.assertTrue(0.8 <= dt <= 2.0, dt)
 
 
-@unittest.skipUnless(hasattr(selectors, 'DevpollSelector'),
+@unittest.skipUnless(ma_atrybut(selectors, 'DevpollSelector'),
                      "Test needs selectors.DevpollSelector")
 class DevpollSelectorTestCase(BaseSelectorTestCase, ScalableSelectorMixIn,
                               unittest.TestCase):
 
-    SELECTOR = getattr(selectors, 'DevpollSelector', None)
+    SELECTOR = pobierz_atrybut(selectors, 'DevpollSelector', None)
 
 
 def tearDownModule():

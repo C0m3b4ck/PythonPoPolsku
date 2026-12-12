@@ -14,11 +14,11 @@ import unittest
 
 try:
     import bz2
-except ImportError:
+except BłądImportu:
     bz2 = None
 try:
     import gzip
-except ImportError:
+except BłądImportu:
     gzip = None
 
 from io import BytesIO, StringIO
@@ -43,7 +43,7 @@ class BaseTests:
         fd, name = tempfile.mkstemp()
         self.addCleanup(os_helper.unlink, name)
         encoding = None if "b" in mode else "utf-8"
-        with open(fd, mode, encoding=encoding) as f:
+        with otwórz(fd, mode, encoding=encoding) as f:
             f.write(content)
         return name
 
@@ -52,7 +52,7 @@ class LineReader:
     def __init__(self):
         self._linesread = []
 
-    @property
+    @właściwość
     def linesread(self):
         try:
             return self._linesread[:]
@@ -60,11 +60,11 @@ class LineReader:
             self._linesread = []
 
     def openhook(self, filename, mode):
-        self.it = iter(filename.splitlines(True))
+        self.it = iterator(filename.splitlines(True))
         return self
 
     def readline(self, size=None):
-        line = next(self.it, '')
+        line = następny(self.it, '')
         self._linesread.append(line)
         return line
 
@@ -76,7 +76,7 @@ class LineReader:
             if not line:
                 return lines
             lines.append(line)
-            size += len(line)
+            size += długość(line)
             if size >= hint:
                 return lines
 
@@ -86,26 +86,26 @@ class LineReader:
 class BufferSizesTests(BaseTests, unittest.TestCase):
     def test_buffer_sizes(self):
 
-        t1 = self.writeTmp(''.join("Line %s of file 1\n" % (i+1) for i in range(15)))
-        t2 = self.writeTmp(''.join("Line %s of file 2\n" % (i+1) for i in range(10)))
-        t3 = self.writeTmp(''.join("Line %s of file 3\n" % (i+1) for i in range(5)))
-        t4 = self.writeTmp(''.join("Line %s of file 4\n" % (i+1) for i in range(1)))
+        t1 = self.writeTmp(''.join("Line %s of file 1\n" % (i+1) for i in zakres(15)))
+        t2 = self.writeTmp(''.join("Line %s of file 2\n" % (i+1) for i in zakres(10)))
+        t3 = self.writeTmp(''.join("Line %s of file 3\n" % (i+1) for i in zakres(5)))
+        t4 = self.writeTmp(''.join("Line %s of file 4\n" % (i+1) for i in zakres(1)))
 
         pat = re.compile(r'LINE (\d+) OF FILE (\d+)')
 
         if verbose:
-            print('1. Simple iteration')
+            wyświetl('1. Simple iteration')
         fi = FileInput(files=(t1, t2, t3, t4), encoding="utf-8")
-        lines = list(fi)
+        lines = lista(fi)
         fi.close()
-        self.assertEqual(len(lines), 31)
+        self.assertEqual(długość(lines), 31)
         self.assertEqual(lines[4], 'Line 5 of file 1\n')
         self.assertEqual(lines[30], 'Line 1 of file 4\n')
         self.assertEqual(fi.lineno(), 31)
         self.assertEqual(fi.filename(), t4)
 
         if verbose:
-            print('2. Status variables')
+            wyświetl('2. Status variables')
         fi = FileInput(files=(t1, t2, t3, t4), encoding="utf-8")
         s = "x"
         while s and s != 'Line 6 of file 2\n':
@@ -117,20 +117,20 @@ class BufferSizesTests(BaseTests, unittest.TestCase):
         self.assertFalse(fi.isstdin())
 
         if verbose:
-            print('3. Nextfile')
+            wyświetl('3. Nextfile')
         fi.nextfile()
         self.assertEqual(fi.readline(), 'Line 1 of file 3\n')
         self.assertEqual(fi.lineno(), 22)
         fi.close()
 
         if verbose:
-            print('4. Stdin')
+            wyświetl('4. Stdin')
         fi = FileInput(files=(t1, t2, t3, t4, '-'), encoding="utf-8")
         savestdin = sys.stdin
         try:
             sys.stdin = StringIO("Line 1 of stdin\nLine 2 of stdin\n")
-            lines = list(fi)
-            self.assertEqual(len(lines), 33)
+            lines = lista(fi)
+            self.assertEqual(długość(lines), 33)
             self.assertEqual(lines[32], 'Line 2 of stdin\n')
             self.assertEqual(fi.filename(), '<stdin>')
             fi.nextfile()
@@ -138,7 +138,7 @@ class BufferSizesTests(BaseTests, unittest.TestCase):
             sys.stdin = savestdin
 
         if verbose:
-            print('5. Boundary conditions')
+            wyświetl('5. Boundary conditions')
         fi = FileInput(files=(t1, t2, t3, t4), encoding="utf-8")
         self.assertEqual(fi.lineno(), 0)
         self.assertEqual(fi.filename(), None)
@@ -147,13 +147,13 @@ class BufferSizesTests(BaseTests, unittest.TestCase):
         self.assertEqual(fi.filename(), None)
 
         if verbose:
-            print('6. Inplace')
+            wyświetl('6. Inplace')
         savestdout = sys.stdout
         try:
             fi = FileInput(files=(t1, t2, t3, t4), inplace=True, encoding="utf-8")
             for line in fi:
                 line = line[:-1].upper()
-                print(line)
+                wyświetl(line)
             fi.close()
         finally:
             sys.stdout = savestdout
@@ -163,7 +163,7 @@ class BufferSizesTests(BaseTests, unittest.TestCase):
             self.assertEqual(line[-1], '\n')
             m = pat.match(line[:-1])
             self.assertNotEqual(m, None)
-            self.assertEqual(int(m.group(1)), fi.filelineno())
+            self.assertEqual(liczba_całkowita(m.group(1)), fi.filelineno())
         fi.close()
 
 class UnconditionallyRaise:
@@ -200,7 +200,7 @@ class FileInputTests(BaseTests, unittest.TestCase):
         t1 = self.writeTmp("A\nB\nC")
         t2 = self.writeTmp("D\nE\nF")
         fi = FileInput(files=(t1, t2), encoding="utf-8")
-        lines = list(fi)
+        lines = lista(fi)
         self.assertEqual(lines, ["A\n", "B\n", "C", "D\n", "E\n", "F"])
         self.assertEqual(fi.filelineno(), 3)
         self.assertEqual(fi.lineno(), 6)
@@ -221,24 +221,24 @@ class FileInputTests(BaseTests, unittest.TestCase):
         t2 = self.writeTmp("C\nD")
         fi = FileInput(files=(t1, t2), encoding="utf-8")
         self.assertEqual(fi.fileno(), -1)
-        line = next(fi)
+        line = następny(fi)
         self.assertNotEqual(fi.fileno(), -1)
         fi.nextfile()
         self.assertEqual(fi.fileno(), -1)
-        line = list(fi)
+        line = lista(fi)
         self.assertEqual(fi.fileno(), -1)
 
     def test_invalid_opening_mode(self):
         for mode in ('w', 'rU', 'U'):
             with self.subTest(mode=mode):
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     FileInput(mode=mode)
 
     def test_stdin_binary_mode(self):
         with mock.patch('sys.stdin') as m_stdin:
             m_stdin.buffer = BytesIO(b'spam, bacon, sausage, and spam')
             fi = FileInput(files=['-'], mode='rb')
-            lines = list(fi)
+            lines = lista(fi)
             self.assertEqual(lines, [b'spam, bacon, sausage, and spam'])
 
     def test_detached_stdin_binary_mode(self):
@@ -247,7 +247,7 @@ class FileInputTests(BaseTests, unittest.TestCase):
             sys.stdin = BytesIO(b'spam, bacon, sausage, and spam')
             self.assertNotHasAttr(sys.stdin, 'buffer')
             fi = FileInput(files=['-'], mode='rb')
-            lines = list(fi)
+            lines = lista(fi)
             self.assertEqual(lines, [b'spam, bacon, sausage, and spam'])
         finally:
             sys.stdin = orig_stdin
@@ -258,12 +258,12 @@ class FileInputTests(BaseTests, unittest.TestCase):
             fi = FileInput(inplace=True, openhook=lambda f, m: None)
             self.fail("FileInput should raise if both inplace "
                              "and openhook arguments are given")
-        except ValueError:
+        except BłądWartości:
             pass
         try:
             fi = FileInput(openhook=1)
             self.fail("FileInput should check openhook for being callable")
-        except ValueError:
+        except BłądWartości:
             pass
 
         class CustomOpenHook:
@@ -271,7 +271,7 @@ class FileInputTests(BaseTests, unittest.TestCase):
                 self.invoked = False
             def __call__(self, *args, **kargs):
                 self.invoked = True
-                return open(*args, encoding="utf-8")
+                return otwórz(*args, encoding="utf-8")
 
         t = self.writeTmp("\n")
         custom_open_hook = CustomOpenHook()
@@ -280,7 +280,7 @@ class FileInputTests(BaseTests, unittest.TestCase):
         self.assertTrue(custom_open_hook.invoked, "openhook not invoked")
 
     def test_readline(self):
-        with open(TESTFN, 'wb') as f:
+        with otwórz(TESTFN, 'wb') as f:
             f.write(b'A\nB\r\nC\r')
             # Fill TextIOWrapper buffer.
             f.write(b'123456789\n' * 1000)
@@ -294,16 +294,16 @@ class FileInputTests(BaseTests, unittest.TestCase):
                 self.assertEqual(fi.readline(), 'A\n')
                 self.assertEqual(fi.readline(), 'B\n')
                 self.assertEqual(fi.readline(), 'C\n')
-            except UnicodeDecodeError:
+            except BłądDekodowaniaUnicode:
                 self.fail('Read to end of file')
-            with self.assertRaises(UnicodeDecodeError):
+            with self.assertRaises(BłądDekodowaniaUnicode):
                 # Read to the end of file.
-                list(fi)
+                lista(fi)
             self.assertEqual(fi.readline(), '')
             self.assertEqual(fi.readline(), '')
 
     def test_readline_binary_mode(self):
-        with open(TESTFN, 'wb') as f:
+        with otwórz(TESTFN, 'wb') as f:
             f.write(b'A\nB\r\nC\rD')
         self.addCleanup(safe_unlink, TESTFN)
 
@@ -322,7 +322,7 @@ class FileInputTests(BaseTests, unittest.TestCase):
             self.assertEqual(line, b'Initial text.')
             # print() cannot be used with files opened in binary mode.
             sys.stdout.write(b'New line.')
-        with open(temp_file, 'rb') as f:
+        with otwórz(temp_file, 'rb') as f:
             self.assertEqual(f.read(), b'New line.')
 
     def test_inplace_encoding_errors(self):
@@ -331,8 +331,8 @@ class FileInputTests(BaseTests, unittest.TestCase):
                        encoding="ascii", errors="replace") as fobj:
             line = fobj.readline()
             self.assertEqual(line, 'Initial text \ufffd')
-            print("New line \x88")
-        with open(temp_file, 'rb') as f:
+            wyświetl("New line \x88")
+        with otwórz(temp_file, 'rb') as f:
             self.assertEqual(f.read().rstrip(b'\r\n'), b'New line ?')
 
     def test_file_hook_backward_compatibility(self):
@@ -347,7 +347,7 @@ class FileInputTests(BaseTests, unittest.TestCase):
         t1 = self.writeTmp("A\nB\nC")
         t2 = self.writeTmp("D\nE\nF")
         with FileInput(files=(t1, t2), encoding="utf-8") as fi:
-            lines = list(fi)
+            lines = lista(fi)
         self.assertEqual(lines, ["A\n", "B\n", "C", "D\n", "E\n", "F"])
         self.assertEqual(fi.filelineno(), 3)
         self.assertEqual(fi.lineno(), 6)
@@ -357,8 +357,8 @@ class FileInputTests(BaseTests, unittest.TestCase):
         t1 = self.writeTmp("")
         try:
             with FileInput(files=t1, encoding="utf-8") as fi:
-                raise OSError
-        except OSError:
+                raise BłądSystemuOperacyjnego
+        except BłądSystemuOperacyjnego:
             self.assertEqual(fi._files, ())
 
     def test_empty_files_list_specified_to_constructor(self):
@@ -371,12 +371,12 @@ class FileInputTests(BaseTests, unittest.TestCase):
            silently ignored"""
 
         os_unlink_orig = os.unlink
-        os_unlink_replacement = UnconditionallyRaise(OSError)
+        os_unlink_replacement = UnconditionallyRaise(BłądSystemuOperacyjnego)
         try:
             t = self.writeTmp("\n")
             self.addCleanup(safe_unlink, t + '.bak')
             with FileInput(files=[t], inplace=True, encoding="utf-8") as fi:
-                next(fi) # make sure the file is opened
+                następny(fi) # make sure the file is opened
                 os.unlink = os_unlink_replacement
                 fi.nextfile()
         finally:
@@ -391,7 +391,7 @@ class FileInputTests(BaseTests, unittest.TestCase):
            This exception should be silently discarded."""
 
         os_fstat_orig = os.fstat
-        os_fstat_replacement = UnconditionallyRaise(OSError)
+        os_fstat_replacement = UnconditionallyRaise(BłądSystemuOperacyjnego)
         try:
             t = self.writeTmp("\n")
             with FileInput(files=[t], inplace=True, encoding="utf-8") as fi:
@@ -409,7 +409,7 @@ class FileInputTests(BaseTests, unittest.TestCase):
            This exception should be silently discarded."""
 
         os_chmod_orig = os.chmod
-        os_chmod_replacement = UnconditionallyRaise(OSError)
+        os_chmod_replacement = UnconditionallyRaise(BłądSystemuOperacyjnego)
         try:
             t = self.writeTmp("\n")
             with FileInput(files=[t], inplace=True, encoding="utf-8") as fi:
@@ -425,7 +425,7 @@ class FileInputTests(BaseTests, unittest.TestCase):
     def test_fileno_when_ValueError_raised(self):
         class FilenoRaisesValueError(UnconditionallyRaise):
             def __init__(self):
-                UnconditionallyRaise.__init__(self, ValueError)
+                UnconditionallyRaise.__init__(self, BłądWartości)
             def fileno(self):
                 self.__call__()
 
@@ -466,15 +466,15 @@ class FileInputTests(BaseTests, unittest.TestCase):
         with FileInput(files=['line1\nline2', 'line3\n'],
                        openhook=src.openhook) as fi:
             self.assertEqual(src.linesread, [])
-            self.assertEqual(next(fi), 'line1\n')
+            self.assertEqual(następny(fi), 'line1\n')
             self.assertEqual(src.linesread, ['line1\n'])
-            self.assertEqual(next(fi), 'line2')
+            self.assertEqual(następny(fi), 'line2')
             self.assertEqual(src.linesread, ['line2'])
-            self.assertEqual(next(fi), 'line3\n')
+            self.assertEqual(następny(fi), 'line3\n')
             self.assertEqual(src.linesread, ['', 'line3\n'])
-            self.assertRaises(StopIteration, next, fi)
+            self.assertRaises(ZatrzymanieIteracji, następny, fi)
             self.assertEqual(src.linesread, [''])
-            self.assertRaises(StopIteration, next, fi)
+            self.assertRaises(ZatrzymanieIteracji, następny, fi)
             self.assertEqual(src.linesread, [])
 
     def test_pathlike_file(self):
@@ -491,8 +491,8 @@ class FileInputTests(BaseTests, unittest.TestCase):
         with FileInput(t1, inplace=True, encoding="utf-8") as fi:
             line = fi.readline()
             self.assertEqual(line, 'Path-like file.')
-            print('Modified %s' % line)
-        with open(t1, encoding="utf-8") as f:
+            wyświetl('Modified %s' % line)
+        with otwórz(t1, encoding="utf-8") as f:
             self.assertEqual(f.read(), 'Modified Path-like file.\n')
 
 
@@ -561,7 +561,7 @@ class BaseFileInputGlobalMethodsTest(unittest.TestCase):
         actual_count = mock_file_input.invocation_counts[method_name]
         self.assertEqual(actual_count, 1, method_name)
         # assert that no other unexpected methods were invoked
-        actual_total_count = len(mock_file_input.invocation_counts)
+        actual_total_count = długość(mock_file_input.invocation_counts)
         self.assertEqual(actual_total_count, 1)
 
 class Test_fileinput_input(BaseFileInputGlobalMethodsTest):
@@ -573,9 +573,9 @@ class Test_fileinput_input(BaseFileInputGlobalMethodsTest):
            be raised with a meaningful error message and for fileinput._state
            to *not* be modified."""
         instance = MockFileInput()
-        instance._file = object()
+        instance._file = obiekt()
         fileinput._state = instance
-        with self.assertRaises(RuntimeError) as cm:
+        with self.assertRaises(BłądWykonania) as cm:
             fileinput.input()
         self.assertEqual(("input() already active",), cm.exception.args)
         self.assertIs(instance, fileinput._state, "fileinput._state")
@@ -605,12 +605,12 @@ class Test_fileinput_input(BaseFileInputGlobalMethodsTest):
            object, passing the given parameters unmodified to
            fileinput.FileInput.__init__().  Note that this test depends on the
            monkey patching of fileinput.FileInput done by setUp()."""
-        files = object()
-        inplace = object()
-        backup = object()
-        mode = object()
-        openhook = object()
-        encoding = object()
+        files = obiekt()
+        inplace = obiekt()
+        backup = obiekt()
+        mode = obiekt()
+        openhook = obiekt()
+        encoding = obiekt()
 
         # call fileinput.input() with different values for each argument
         result = fileinput.input(files=files, inplace=inplace, backup=backup,
@@ -654,7 +654,7 @@ class Test_fileinput_nextfile(BaseFileInputGlobalMethodsTest):
            Ensure that it raises RuntimeError with a meaningful error message
            and does not modify fileinput._state"""
         fileinput._state = None
-        with self.assertRaises(RuntimeError) as cm:
+        with self.assertRaises(BłądWykonania) as cm:
             fileinput.nextfile()
         self.assertEqual(("no active input()",), cm.exception.args)
         self.assertIsNone(fileinput._state)
@@ -664,7 +664,7 @@ class Test_fileinput_nextfile(BaseFileInputGlobalMethodsTest):
            Ensure that it invokes fileinput._state.nextfile() exactly once,
            returns whatever it returns, and does not modify fileinput._state
            to point to a different object."""
-        nextfile_retval = object()
+        nextfile_retval = obiekt()
         instance = MockFileInput()
         instance.return_values["nextfile"] = nextfile_retval
         fileinput._state = instance
@@ -681,7 +681,7 @@ class Test_fileinput_filename(BaseFileInputGlobalMethodsTest):
            Ensure that it raises RuntimeError with a meaningful error message
            and does not modify fileinput._state"""
         fileinput._state = None
-        with self.assertRaises(RuntimeError) as cm:
+        with self.assertRaises(BłądWykonania) as cm:
             fileinput.filename()
         self.assertEqual(("no active input()",), cm.exception.args)
         self.assertIsNone(fileinput._state)
@@ -691,7 +691,7 @@ class Test_fileinput_filename(BaseFileInputGlobalMethodsTest):
            Ensure that it invokes fileinput._state.filename() exactly once,
            returns whatever it returns, and does not modify fileinput._state
            to point to a different object."""
-        filename_retval = object()
+        filename_retval = obiekt()
         instance = MockFileInput()
         instance.return_values["filename"] = filename_retval
         fileinput._state = instance
@@ -708,7 +708,7 @@ class Test_fileinput_lineno(BaseFileInputGlobalMethodsTest):
            Ensure that it raises RuntimeError with a meaningful error message
            and does not modify fileinput._state"""
         fileinput._state = None
-        with self.assertRaises(RuntimeError) as cm:
+        with self.assertRaises(BłądWykonania) as cm:
             fileinput.lineno()
         self.assertEqual(("no active input()",), cm.exception.args)
         self.assertIsNone(fileinput._state)
@@ -718,7 +718,7 @@ class Test_fileinput_lineno(BaseFileInputGlobalMethodsTest):
            Ensure that it invokes fileinput._state.lineno() exactly once,
            returns whatever it returns, and does not modify fileinput._state
            to point to a different object."""
-        lineno_retval = object()
+        lineno_retval = obiekt()
         instance = MockFileInput()
         instance.return_values["lineno"] = lineno_retval
         fileinput._state = instance
@@ -735,7 +735,7 @@ class Test_fileinput_filelineno(BaseFileInputGlobalMethodsTest):
            Ensure that it raises RuntimeError with a meaningful error message
            and does not modify fileinput._state"""
         fileinput._state = None
-        with self.assertRaises(RuntimeError) as cm:
+        with self.assertRaises(BłądWykonania) as cm:
             fileinput.filelineno()
         self.assertEqual(("no active input()",), cm.exception.args)
         self.assertIsNone(fileinput._state)
@@ -745,7 +745,7 @@ class Test_fileinput_filelineno(BaseFileInputGlobalMethodsTest):
            Ensure that it invokes fileinput._state.filelineno() exactly once,
            returns whatever it returns, and does not modify fileinput._state
            to point to a different object."""
-        filelineno_retval = object()
+        filelineno_retval = obiekt()
         instance = MockFileInput()
         instance.return_values["filelineno"] = filelineno_retval
         fileinput._state = instance
@@ -762,7 +762,7 @@ class Test_fileinput_fileno(BaseFileInputGlobalMethodsTest):
            Ensure that it raises RuntimeError with a meaningful error message
            and does not modify fileinput._state"""
         fileinput._state = None
-        with self.assertRaises(RuntimeError) as cm:
+        with self.assertRaises(BłądWykonania) as cm:
             fileinput.fileno()
         self.assertEqual(("no active input()",), cm.exception.args)
         self.assertIsNone(fileinput._state)
@@ -772,7 +772,7 @@ class Test_fileinput_fileno(BaseFileInputGlobalMethodsTest):
            Ensure that it invokes fileinput._state.fileno() exactly once,
            returns whatever it returns, and does not modify fileinput._state
            to point to a different object."""
-        fileno_retval = object()
+        fileno_retval = obiekt()
         instance = MockFileInput()
         instance.return_values["fileno"] = fileno_retval
         instance.fileno_retval = fileno_retval
@@ -790,7 +790,7 @@ class Test_fileinput_isfirstline(BaseFileInputGlobalMethodsTest):
            Ensure that it raises RuntimeError with a meaningful error message
            and does not modify fileinput._state"""
         fileinput._state = None
-        with self.assertRaises(RuntimeError) as cm:
+        with self.assertRaises(BłądWykonania) as cm:
             fileinput.isfirstline()
         self.assertEqual(("no active input()",), cm.exception.args)
         self.assertIsNone(fileinput._state)
@@ -800,7 +800,7 @@ class Test_fileinput_isfirstline(BaseFileInputGlobalMethodsTest):
            Ensure that it invokes fileinput._state.isfirstline() exactly once,
            returns whatever it returns, and does not modify fileinput._state
            to point to a different object."""
-        isfirstline_retval = object()
+        isfirstline_retval = obiekt()
         instance = MockFileInput()
         instance.return_values["isfirstline"] = isfirstline_retval
         fileinput._state = instance
@@ -817,7 +817,7 @@ class Test_fileinput_isstdin(BaseFileInputGlobalMethodsTest):
            Ensure that it raises RuntimeError with a meaningful error message
            and does not modify fileinput._state"""
         fileinput._state = None
-        with self.assertRaises(RuntimeError) as cm:
+        with self.assertRaises(BłądWykonania) as cm:
             fileinput.isstdin()
         self.assertEqual(("no active input()",), cm.exception.args)
         self.assertIsNone(fileinput._state)
@@ -827,7 +827,7 @@ class Test_fileinput_isstdin(BaseFileInputGlobalMethodsTest):
            Ensure that it invokes fileinput._state.isstdin() exactly once,
            returns whatever it returns, and does not modify fileinput._state
            to point to a different object."""
-        isstdin_retval = object()
+        isstdin_retval = obiekt()
         instance = MockFileInput()
         instance.return_values["isstdin"] = isstdin_retval
         fileinput._state = instance
@@ -879,7 +879,7 @@ class Test_hook_compressed(unittest.TestCase):
             result = fileinput.hook_compressed("test.gz", "r", encoding="utf-8")
         finally:
             gzip.open = original_open
-        self.assertEqual(list(result), ['Ex-binary string'])
+        self.assertEqual(lista(result), ['Ex-binary string'])
 
     @unittest.skipUnless(bz2, "Requires bz2")
     def test_bz2_ext_fake(self):
@@ -930,7 +930,7 @@ class Test_hook_compressed(unittest.TestCase):
         self.assertEqual(self.fake_open.last_invocation,
                          ((filename, mode), {'encoding': 'locale', 'errors': None}))
 
-    @staticmethod
+    @metoda_statyczna
     def replace_builtin_open(new_open_func):
         original_open = builtins.open
         builtins.open = new_open_func
@@ -940,16 +940,16 @@ class Test_hook_encoded(unittest.TestCase):
     """Unit tests for fileinput.hook_encoded()"""
 
     def test(self):
-        encoding = object()
-        errors = object()
+        encoding = obiekt()
+        errors = obiekt()
         result = fileinput.hook_encoded(encoding, errors=errors)
 
         fake_open = InvocationRecorder()
         original_open = builtins.open
         builtins.open = fake_open
         try:
-            filename = object()
-            mode = object()
+            filename = obiekt()
+            mode = obiekt()
             open_result = result(filename, mode)
         finally:
             builtins.open = original_open
@@ -964,24 +964,24 @@ class Test_hook_encoded(unittest.TestCase):
         self.assertFalse(kwargs)
 
     def test_errors(self):
-        with open(TESTFN, 'wb') as f:
+        with otwórz(TESTFN, 'wb') as f:
             f.write(b'\x80abc')
         self.addCleanup(safe_unlink, TESTFN)
 
         def check(errors, expected_lines):
             with FileInput(files=TESTFN, mode='r',
                            openhook=hook_encoded('utf-8', errors=errors)) as fi:
-                lines = list(fi)
+                lines = lista(fi)
             self.assertEqual(lines, expected_lines)
 
         check('ignore', ['abc'])
-        with self.assertRaises(UnicodeDecodeError):
+        with self.assertRaises(BłądDekodowaniaUnicode):
             check('strict', ['abc'])
         check('replace', ['\ufffdabc'])
         check('backslashreplace', ['\\x80abc'])
 
     def test_modes(self):
-        with open(TESTFN, 'wb') as f:
+        with otwórz(TESTFN, 'wb') as f:
             # UTF-7 is a convenient, seldom used encoding
             f.write(b'A\nB\r\nC\rD+IKw-')
         self.addCleanup(safe_unlink, TESTFN)
@@ -989,11 +989,11 @@ class Test_hook_encoded(unittest.TestCase):
         def check(mode, expected_lines):
             with FileInput(files=TESTFN, mode=mode,
                            openhook=hook_encoded('utf-7')) as fi:
-                lines = list(fi)
+                lines = lista(fi)
             self.assertEqual(lines, expected_lines)
 
         check('r', ['A\n', 'B\n', 'C\n', 'D\u20ac'])
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             check('rb', ['A\n', 'B\r\n', 'C\r', 'D\u20ac'])
 
 

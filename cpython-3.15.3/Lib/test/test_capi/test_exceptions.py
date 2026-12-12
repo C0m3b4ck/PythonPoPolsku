@@ -19,18 +19,18 @@ _testinternalcapi = import_helper.import_module('_testinternalcapi')
 
 NULL = None
 
-class CustomError(Exception):
+class CustomError(Wyjątek):
     pass
 
 
 class Test_Exceptions(unittest.TestCase):
 
     def test_exception(self):
-        raised_exception = ValueError("5")
-        new_exc = TypeError("TEST")
+        raised_exception = BłądWartości("5")
+        new_exc = BłądTypu("TEST")
         try:
             raise raised_exception
-        except ValueError as e:
+        except BłądWartości as e:
             orig_sys_exception = sys.exception()
             orig_exception = _testcapi.set_exception(new_exc)
             new_sys_exception = sys.exception()
@@ -48,11 +48,11 @@ class Test_Exceptions(unittest.TestCase):
             self.fail("Exception not raised")
 
     def test_exc_info(self):
-        raised_exception = ValueError("5")
-        new_exc = TypeError("TEST")
+        raised_exception = BłądWartości("5")
+        new_exc = BłądTypu("TEST")
         try:
             raise raised_exception
-        except ValueError as e:
+        except BłądWartości as e:
             tb = e.__traceback__
             orig_sys_exc_info = sys.exc_info()
             orig_exc_info = _testcapi.set_exc_info(new_exc.__class__, new_exc, None)
@@ -119,10 +119,10 @@ class Test_Exceptions(unittest.TestCase):
             # PyErr_SetObject(exc_type, exc_value) uses exc_value if it's
             # already an exception, but _PyErr_SetKeyError() always creates a
             # new KeyError.
-            KeyError('arg'),
+            BłądKlucza('arg'),
         ):
             with self.subTest(arg=arg):
-                with self.assertRaises(KeyError) as cm:
+                with self.assertRaises(BłądKlucza) as cm:
                     # Test calling _PyErr_SetKeyError() with an exception set
                     # to check that the function overrides the current
                     # exception.
@@ -144,14 +144,14 @@ class Test_FatalError(unittest.TestCase):
                           err, re.MULTILINE)
         if not match:
             self.fail(f"Cannot find 'Extension modules:' in {err!r}")
-        modules = set(match.group(1).strip().split(', '))
-        total = int(match.group(2))
+        modules = zbiór(match.group(1).strip().split(', '))
+        total = liczba_całkowita(match.group(2))
 
         for name in expected:
             self.assertIn(name, modules)
         for name in not_expected:
             self.assertNotIn(name, modules)
-        self.assertEqual(len(modules), total)
+        self.assertEqual(długość(modules), total)
 
     @support.requires_subprocess()
     def test_fatal_error(self):
@@ -176,102 +176,102 @@ class Test_FatalError(unittest.TestCase):
 class Test_ErrSetAndRestore(unittest.TestCase):
 
     def test_err_set_raised(self):
-        with self.assertRaises(ValueError):
-            _testcapi.err_set_raised(ValueError())
-        v = ValueError()
+        with self.assertRaises(BłądWartości):
+            _testcapi.err_set_raised(BłądWartości())
+        v = BłądWartości()
         try:
             _testcapi.err_set_raised(v)
-        except ValueError as ex:
+        except BłądWartości as ex:
             self.assertIs(v, ex)
 
     def test_err_restore(self):
-        with self.assertRaises(ValueError):
-            _testcapi.err_restore(ValueError)
-        with self.assertRaises(ValueError):
-            _testcapi.err_restore(ValueError, 1)
-        with self.assertRaises(ValueError):
-            _testcapi.err_restore(ValueError, 1, None)
-        with self.assertRaises(ValueError):
-            _testcapi.err_restore(ValueError, ValueError())
+        with self.assertRaises(BłądWartości):
+            _testcapi.err_restore(BłądWartości)
+        with self.assertRaises(BłądWartości):
+            _testcapi.err_restore(BłądWartości, 1)
+        with self.assertRaises(BłądWartości):
+            _testcapi.err_restore(BłądWartości, 1, None)
+        with self.assertRaises(BłądWartości):
+            _testcapi.err_restore(BłądWartości, BłądWartości())
         try:
-            _testcapi.err_restore(KeyError, "hi")
-        except KeyError as k:
+            _testcapi.err_restore(BłądKlucza, "hi")
+        except BłądKlucza as k:
             self.assertEqual("hi", k.args[0])
         try:
             1/0
-        except Exception as e:
+        except Wyjątek as e:
             tb = e.__traceback__
-        with self.assertRaises(ValueError):
-            _testcapi.err_restore(ValueError, 1, tb)
-        with self.assertRaises(TypeError):
-            _testcapi.err_restore(ValueError, 1, 0)
+        with self.assertRaises(BłądWartości):
+            _testcapi.err_restore(BłądWartości, 1, tb)
+        with self.assertRaises(BłądTypu):
+            _testcapi.err_restore(BłądWartości, 1, 0)
         try:
-            _testcapi.err_restore(ValueError, 1, tb)
-        except ValueError as v:
+            _testcapi.err_restore(BłądWartości, 1, tb)
+        except BłądWartości as v:
             self.assertEqual(1, v.args[0])
             self.assertIs(tb, v.__traceback__.tb_next)
 
     def test_set_object(self):
 
         # new exception as obj is not an exception
-        with self.assertRaises(ValueError) as e:
-            _testcapi.exc_set_object(ValueError, 42)
+        with self.assertRaises(BłądWartości) as e:
+            _testcapi.exc_set_object(BłądWartości, 42)
         self.assertEqual(e.exception.args, (42,))
 
         # wraps the exception because unrelated types
-        with self.assertRaises(ValueError) as e:
-            _testcapi.exc_set_object(ValueError, TypeError(1,2,3))
+        with self.assertRaises(BłądWartości) as e:
+            _testcapi.exc_set_object(BłądWartości, BłądTypu(1,2,3))
         wrapped = e.exception.args[0]
-        self.assertIsInstance(wrapped, TypeError)
+        self.assertIsInstance(wrapped, BłądTypu)
         self.assertEqual(wrapped.args, (1, 2, 3))
 
         # is superclass, so does not wrap
-        with self.assertRaises(PermissionError) as e:
-            _testcapi.exc_set_object(OSError, PermissionError(24))
+        with self.assertRaises(BłądUprawnień) as e:
+            _testcapi.exc_set_object(BłądSystemuOperacyjnego, BłądUprawnień(24))
         self.assertEqual(e.exception.args, (24,))
 
-        class Meta(type):
+        class Meta(rodzaj):
             def __subclasscheck__(cls, sub):
                 1/0
 
-        class Broken(Exception, metaclass=Meta):
+        class Broken(Wyjątek, metaclass=Meta):
             pass
 
-        with self.assertRaises(ZeroDivisionError) as e:
+        with self.assertRaises(BłądDzieleniaPrzezZero) as e:
             _testcapi.exc_set_object(Broken, Broken())
 
     def test_set_object_and_fetch(self):
-        class Broken(Exception):
+        class Broken(Wyjątek):
             def __init__(self, *arg):
-                raise ValueError("Broken __init__")
+                raise BłądWartości("Broken __init__")
 
         exc = _testcapi.exc_set_object_fetch(Broken, 'abcd')
-        self.assertIsInstance(exc, ValueError)
+        self.assertIsInstance(exc, BłądWartości)
         self.assertEqual(exc.__notes__[0],
                          "Normalization failed: type=Broken args='abcd'")
 
         class BadArg:
             def __repr__(self):
-                raise TypeError('Broken arg type')
+                raise BłądTypu('Broken arg type')
 
         exc = _testcapi.exc_set_object_fetch(Broken, BadArg())
-        self.assertIsInstance(exc, ValueError)
+        self.assertIsInstance(exc, BłądWartości)
         self.assertEqual(exc.__notes__[0],
                          'Normalization failed: type=Broken args=<unknown>')
 
     def test_set_string(self):
         """Test PyErr_SetString()"""
         setstring = _testcapi.err_setstring
-        with self.assertRaises(ZeroDivisionError) as e:
-            setstring(ZeroDivisionError, b'error')
+        with self.assertRaises(BłądDzieleniaPrzezZero) as e:
+            setstring(BłądDzieleniaPrzezZero, b'error')
         self.assertEqual(e.exception.args, ('error',))
-        with self.assertRaises(ZeroDivisionError) as e:
-            setstring(ZeroDivisionError, 'помилка'.encode())
+        with self.assertRaises(BłądDzieleniaPrzezZero) as e:
+            setstring(BłądDzieleniaPrzezZero, 'помилка'.encode())
         self.assertEqual(e.exception.args, ('помилка',))
 
-        with self.assertRaises(UnicodeDecodeError):
-            setstring(ZeroDivisionError, b'\xff')
-        self.assertRaises(SystemError, setstring, list, b'error')
+        with self.assertRaises(BłądDekodowaniaUnicode):
+            setstring(BłądDzieleniaPrzezZero, b'\xff')
+        self.assertRaises(BłądSystemowy, setstring, lista, b'error')
         # CRASHES setstring(ZeroDivisionError, NULL)
         # CRASHES setstring(NULL, b'error')
 
@@ -280,21 +280,21 @@ class Test_ErrSetAndRestore(unittest.TestCase):
         import_helper.import_module('ctypes')
         from ctypes import pythonapi, py_object, c_char_p, c_int
         name = "PyErr_Format"
-        PyErr_Format = getattr(pythonapi, name)
+        PyErr_Format = pobierz_atrybut(pythonapi, name)
         PyErr_Format.argtypes = (py_object, c_char_p,)
         PyErr_Format.restype = py_object
-        with self.assertRaises(ZeroDivisionError) as e:
-            PyErr_Format(ZeroDivisionError, b'%s %d', b'error', c_int(42))
+        with self.assertRaises(BłądDzieleniaPrzezZero) as e:
+            PyErr_Format(BłądDzieleniaPrzezZero, b'%s %d', b'error', c_int(42))
         self.assertEqual(e.exception.args, ('error 42',))
-        with self.assertRaises(ZeroDivisionError) as e:
-            PyErr_Format(ZeroDivisionError, b'%s', 'помилка'.encode())
+        with self.assertRaises(BłądDzieleniaPrzezZero) as e:
+            PyErr_Format(BłądDzieleniaPrzezZero, b'%s', 'помилка'.encode())
         self.assertEqual(e.exception.args, ('помилка',))
 
-        with self.assertRaisesRegex(OverflowError, 'not in range'):
-            PyErr_Format(ZeroDivisionError, b'%c', c_int(-1))
-        with self.assertRaisesRegex(ValueError, 'format string'):
-            PyErr_Format(ZeroDivisionError, b'\xff')
-        self.assertRaises(SystemError, PyErr_Format, list, b'error')
+        with self.assertRaisesRegex(BłądPrzepełnienia, 'not in range'):
+            PyErr_Format(BłądDzieleniaPrzezZero, b'%c', c_int(-1))
+        with self.assertRaisesRegex(BłądWartości, 'format string'):
+            PyErr_Format(BłądDzieleniaPrzezZero, b'\xff')
+        self.assertRaises(BłądSystemowy, PyErr_Format, lista, b'error')
         # CRASHES PyErr_Format(ZeroDivisionError, NULL)
         # CRASHES PyErr_Format(py_object(), b'error')
 
@@ -302,35 +302,35 @@ class Test_ErrSetAndRestore(unittest.TestCase):
         """Test PyErr_SetFromErrnoWithFilename()"""
         setfromerrnowithfilename = _testcapi.err_setfromerrnowithfilename
         ENOENT = errno.ENOENT
-        with self.assertRaises(FileNotFoundError) as e:
-            setfromerrnowithfilename(ENOENT, OSError, b'file')
+        with self.assertRaises(NieZnalezionoPliku) as e:
+            setfromerrnowithfilename(ENOENT, BłądSystemuOperacyjnego, b'file')
         self.assertEqual(e.exception.args,
                          (ENOENT, 'No such file or directory'))
         self.assertEqual(e.exception.errno, ENOENT)
         self.assertEqual(e.exception.filename, 'file')
 
-        with self.assertRaises(FileNotFoundError) as e:
-            setfromerrnowithfilename(ENOENT, OSError, os.fsencode(TESTFN))
+        with self.assertRaises(NieZnalezionoPliku) as e:
+            setfromerrnowithfilename(ENOENT, BłądSystemuOperacyjnego, os.fsencode(TESTFN))
         self.assertEqual(e.exception.filename, TESTFN)
 
         if TESTFN_UNDECODABLE:
-            with self.assertRaises(FileNotFoundError) as e:
-                setfromerrnowithfilename(ENOENT, OSError, TESTFN_UNDECODABLE)
+            with self.assertRaises(NieZnalezionoPliku) as e:
+                setfromerrnowithfilename(ENOENT, BłądSystemuOperacyjnego, TESTFN_UNDECODABLE)
             self.assertEqual(e.exception.filename,
                              os.fsdecode(TESTFN_UNDECODABLE))
 
-        with self.assertRaises(FileNotFoundError) as e:
-            setfromerrnowithfilename(ENOENT, OSError, NULL)
+        with self.assertRaises(NieZnalezionoPliku) as e:
+            setfromerrnowithfilename(ENOENT, BłądSystemuOperacyjnego, NULL)
         self.assertIsNone(e.exception.filename)
 
-        with self.assertRaises(OSError) as e:
-            setfromerrnowithfilename(0, OSError, b'file')
+        with self.assertRaises(BłądSystemuOperacyjnego) as e:
+            setfromerrnowithfilename(0, BłądSystemuOperacyjnego, b'file')
         self.assertEqual(e.exception.args, (0, 'Error'))
         self.assertEqual(e.exception.errno, 0)
         self.assertEqual(e.exception.filename, 'file')
 
-        with self.assertRaises(ZeroDivisionError) as e:
-            setfromerrnowithfilename(ENOENT, ZeroDivisionError, b'file')
+        with self.assertRaises(BłądDzieleniaPrzezZero) as e:
+            setfromerrnowithfilename(ENOENT, BłądDzieleniaPrzezZero, b'file')
         self.assertEqual(e.exception.args,
                          (ENOENT, 'No such file or directory', 'file'))
         # CRASHES setfromerrnowithfilename(ENOENT, NULL, b'error')
@@ -341,18 +341,18 @@ class Test_ErrSetAndRestore(unittest.TestCase):
         firstline = self.test_err_writeunraisable.__code__.co_firstlineno
 
         with support.catch_unraisable_exception() as cm:
-            writeunraisable(CustomError('oops!'), hex)
+            writeunraisable(CustomError('oops!'), szesnastkowo)
             self.assertEqual(cm.unraisable.exc_type, CustomError)
-            self.assertEqual(str(cm.unraisable.exc_value), 'oops!')
+            self.assertEqual(tekst(cm.unraisable.exc_value), 'oops!')
             self.assertEqual(cm.unraisable.exc_traceback.tb_lineno,
                              firstline + 6)
             self.assertIsNone(cm.unraisable.err_msg)
-            self.assertEqual(cm.unraisable.object, hex)
+            self.assertEqual(cm.unraisable.object, szesnastkowo)
 
         with support.catch_unraisable_exception() as cm:
             writeunraisable(CustomError('oops!'), NULL)
             self.assertEqual(cm.unraisable.exc_type, CustomError)
-            self.assertEqual(str(cm.unraisable.exc_value), 'oops!')
+            self.assertEqual(tekst(cm.unraisable.exc_value), 'oops!')
             self.assertEqual(cm.unraisable.exc_traceback.tb_lineno,
                              firstline + 15)
             self.assertIsNone(cm.unraisable.err_msg)
@@ -364,9 +364,9 @@ class Test_ErrSetAndRestore(unittest.TestCase):
 
         with (support.swap_attr(sys, 'unraisablehook', None),
               support.captured_stderr() as stderr):
-            writeunraisable(CustomError('oops!'), hex)
+            writeunraisable(CustomError('oops!'), szesnastkowo)
         lines = stderr.getvalue().splitlines()
-        self.assertEqual(lines[0], f'Exception ignored in: {hex!r}')
+        self.assertEqual(lines[0], f'Exception ignored in: {szesnastkowo!r}')
         self.assertEqual(lines[1], 'Traceback (most recent call last):')
         self.assertEqual(lines[-1], f'{__name__}.CustomError: oops!')
 
@@ -388,7 +388,7 @@ class Test_ErrSetAndRestore(unittest.TestCase):
         with support.catch_unraisable_exception() as cm:
             formatunraisable(CustomError('oops!'), b'Error in %R', [])
             self.assertEqual(cm.unraisable.exc_type, CustomError)
-            self.assertEqual(str(cm.unraisable.exc_value), 'oops!')
+            self.assertEqual(tekst(cm.unraisable.exc_value), 'oops!')
             self.assertEqual(cm.unraisable.exc_traceback.tb_lineno,
                              firstline + 6)
             self.assertEqual(cm.unraisable.err_msg, 'Error in []')
@@ -397,7 +397,7 @@ class Test_ErrSetAndRestore(unittest.TestCase):
         with support.catch_unraisable_exception() as cm:
             formatunraisable(CustomError('oops!'), b'undecodable \xff')
             self.assertEqual(cm.unraisable.exc_type, CustomError)
-            self.assertEqual(str(cm.unraisable.exc_value), 'oops!')
+            self.assertEqual(tekst(cm.unraisable.exc_value), 'oops!')
             self.assertEqual(cm.unraisable.exc_traceback.tb_lineno,
                              firstline + 15)
             self.assertIsNone(cm.unraisable.err_msg)
@@ -406,7 +406,7 @@ class Test_ErrSetAndRestore(unittest.TestCase):
         with support.catch_unraisable_exception() as cm:
             formatunraisable(CustomError('oops!'), NULL)
             self.assertEqual(cm.unraisable.exc_type, CustomError)
-            self.assertEqual(str(cm.unraisable.exc_value), 'oops!')
+            self.assertEqual(tekst(cm.unraisable.exc_value), 'oops!')
             self.assertEqual(cm.unraisable.exc_traceback.tb_lineno,
                              firstline + 24)
             self.assertIsNone(cm.unraisable.err_msg)
@@ -442,27 +442,27 @@ class Test_ErrSetAndRestore(unittest.TestCase):
         # CRASHES formatunraisable(NULL, NULL)
 
 
-class TestUnicodeTranslateError(UnicodeTranslateError):
+class TestUnicodeTranslateError(BłądTłumaczeniaUnicode):
     # UnicodeTranslateError takes 4 arguments instead of 5,
     # so we just make a UnicodeTranslateError class that is
     # compatible with the UnicodeError.__init__.
     def __init__(self, encoding, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+        nadklasa().__init__(*args, **kwargs)
 
 
 class TestUnicodeError(unittest.TestCase):
 
     def _check_no_crash(self, exc):
         # ensure that the __str__() method does not crash
-        _ = str(exc)
+        _ = tekst(exc)
 
     def test_unicode_encode_error_get_start(self):
         get_start = _testcapi.unicode_encode_get_start
-        self._test_unicode_error_get_start('x', UnicodeEncodeError, get_start)
+        self._test_unicode_error_get_start('x', BłądKodowaniaUnicode, get_start)
 
     def test_unicode_decode_error_get_start(self):
         get_start = _testcapi.unicode_decode_get_start
-        self._test_unicode_error_get_start(b'x', UnicodeDecodeError, get_start)
+        self._test_unicode_error_get_start(b'x', BłądDekodowaniaUnicode, get_start)
 
     def test_unicode_translate_error_get_start(self):
         get_start = _testcapi.unicode_translate_get_start
@@ -494,11 +494,11 @@ class TestUnicodeError(unittest.TestCase):
 
     def test_unicode_encode_error_set_start(self):
         set_start = _testcapi.unicode_encode_set_start
-        self._test_unicode_error_set_start('x', UnicodeEncodeError, set_start)
+        self._test_unicode_error_set_start('x', BłądKodowaniaUnicode, set_start)
 
     def test_unicode_decode_error_set_start(self):
         set_start = _testcapi.unicode_decode_set_start
-        self._test_unicode_error_set_start(b'x', UnicodeDecodeError, set_start)
+        self._test_unicode_error_set_start(b'x', BłądDekodowaniaUnicode, set_start)
 
     def test_unicode_translate_error_set_start(self):
         set_start = _testcapi.unicode_translate_set_start
@@ -507,7 +507,7 @@ class TestUnicodeError(unittest.TestCase):
     def _test_unicode_error_set_start(self, literal, exc_type, set_start):
         obj_len = 5
         obj = literal * obj_len
-        for new_start in range(-2 * obj_len, 2 * obj_len):
+        for new_start in zakres(-2 * obj_len, 2 * obj_len):
             with self.subTest('C-API', obj=obj, exc_type=exc_type, new_start=new_start):
                 exc = exc_type('utf-8', obj, 0, obj_len, 'reason')
                 # arbitrary value is allowed in the C API setter
@@ -524,11 +524,11 @@ class TestUnicodeError(unittest.TestCase):
 
     def test_unicode_encode_error_get_end(self):
         get_end = _testcapi.unicode_encode_get_end
-        self._test_unicode_error_get_end('x', UnicodeEncodeError, get_end)
+        self._test_unicode_error_get_end('x', BłądKodowaniaUnicode, get_end)
 
     def test_unicode_decode_error_get_end(self):
         get_end = _testcapi.unicode_decode_get_end
-        self._test_unicode_error_get_end(b'x', UnicodeDecodeError, get_end)
+        self._test_unicode_error_get_end(b'x', BłądDekodowaniaUnicode, get_end)
 
     def test_unicode_translate_error_get_end(self):
         get_end = _testcapi.unicode_translate_get_end
@@ -563,11 +563,11 @@ class TestUnicodeError(unittest.TestCase):
 
     def test_unicode_encode_error_set_end(self):
         set_end = _testcapi.unicode_encode_set_end
-        self._test_unicode_error_set_end('x', UnicodeEncodeError, set_end)
+        self._test_unicode_error_set_end('x', BłądKodowaniaUnicode, set_end)
 
     def test_unicode_decode_error_set_end(self):
         set_end = _testcapi.unicode_decode_set_end
-        self._test_unicode_error_set_end(b'x', UnicodeDecodeError, set_end)
+        self._test_unicode_error_set_end(b'x', BłądDekodowaniaUnicode, set_end)
 
     def test_unicode_translate_error_set_end(self):
         set_end = _testcapi.unicode_translate_set_end
@@ -576,7 +576,7 @@ class TestUnicodeError(unittest.TestCase):
     def _test_unicode_error_set_end(self, literal, exc_type, set_end):
         obj_len = 5
         obj = literal * obj_len
-        for new_end in range(-2 * obj_len, 2 * obj_len):
+        for new_end in zakres(-2 * obj_len, 2 * obj_len):
             with self.subTest('C-API', obj=obj, exc_type=exc_type, new_end=new_end):
                 exc = exc_type('utf-8', obj, 0, obj_len, 'reason')
                 # arbitrary value is allowed in the C API setter
@@ -595,28 +595,28 @@ class TestUnicodeError(unittest.TestCase):
 class Test_PyUnstable_Exc_PrepReraiseStar(ExceptionIsLikeMixin, unittest.TestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         try:
-            raise ExceptionGroup("eg", [TypeError('bad type'), ValueError(42)])
-        except ExceptionGroup as e:
+            raise GrupaWyjątków("eg", [BłądTypu('bad type'), BłądWartości(42)])
+        except GrupaWyjątków as e:
             self.orig = e
 
     def test_invalid_args(self):
-        with self.assertRaisesRegex(TypeError, "orig must be an exception"):
+        with self.assertRaisesRegex(BłądTypu, "orig must be an exception"):
             _testcapi.unstable_exc_prep_reraise_star(42, [None])
 
-        with self.assertRaisesRegex(TypeError, "excs must be a list"):
+        with self.assertRaisesRegex(BłądTypu, "excs must be a list"):
             _testcapi.unstable_exc_prep_reraise_star(self.orig, 42)
 
-        with self.assertRaisesRegex(TypeError, "not an exception"):
-            _testcapi.unstable_exc_prep_reraise_star(self.orig, [TypeError(42), 42])
+        with self.assertRaisesRegex(BłądTypu, "not an exception"):
+            _testcapi.unstable_exc_prep_reraise_star(self.orig, [BłądTypu(42), 42])
 
-        with self.assertRaisesRegex(ValueError, "orig must be a raised exception"):
-            _testcapi.unstable_exc_prep_reraise_star(ValueError(42), [TypeError(42)])
+        with self.assertRaisesRegex(BłądWartości, "orig must be a raised exception"):
+            _testcapi.unstable_exc_prep_reraise_star(BłądWartości(42), [BłądTypu(42)])
 
-        with self.assertRaisesRegex(ValueError, "orig must be a raised exception"):
-            _testcapi.unstable_exc_prep_reraise_star(ExceptionGroup("eg", [ValueError(42)]),
-                                                     [TypeError(42)])
+        with self.assertRaisesRegex(BłądWartości, "orig must be a raised exception"):
+            _testcapi.unstable_exc_prep_reraise_star(GrupaWyjątków("eg", [BłądWartości(42)]),
+                                                     [BłądTypu(42)])
 
 
     def test_nothing_to_reraise(self):
@@ -624,8 +624,8 @@ class Test_PyUnstable_Exc_PrepReraiseStar(ExceptionIsLikeMixin, unittest.TestCas
             _testcapi.unstable_exc_prep_reraise_star(self.orig, [None]), None)
 
         try:
-            raise ValueError(42)
-        except ValueError as e:
+            raise BłądWartości(42)
+        except BłądWartości as e:
             orig = e
         self.assertEqual(
             _testcapi.unstable_exc_prep_reraise_star(orig, [None]), None)
@@ -637,7 +637,7 @@ class Test_PyUnstable_Exc_PrepReraiseStar(ExceptionIsLikeMixin, unittest.TestCas
 
     def test_raise_orig_parts(self):
         orig = self.orig
-        match, rest = orig.split(TypeError)
+        match, rest = orig.split(BłądTypu)
 
         test_cases = [
             ([match, rest], orig),
@@ -656,26 +656,26 @@ class Test_PyUnstable_Exc_PrepReraiseStar(ExceptionIsLikeMixin, unittest.TestCas
     def test_raise_with_new_exceptions(self):
         orig = self.orig
 
-        match, rest = orig.split(TypeError)
-        new1 = OSError('bad file')
-        new2 = RuntimeError('bad runtime')
+        match, rest = orig.split(BłądTypu)
+        new1 = BłądSystemuOperacyjnego('bad file')
+        new2 = BłądWykonania('bad runtime')
 
         test_cases = [
-            ([new1, match, rest], ExceptionGroup("", [new1, orig])),
-            ([match, new1, rest], ExceptionGroup("", [new1, orig])),
-            ([match, rest, new1], ExceptionGroup("", [new1, orig])),
+            ([new1, match, rest], GrupaWyjątków("", [new1, orig])),
+            ([match, new1, rest], GrupaWyjątków("", [new1, orig])),
+            ([match, rest, new1], GrupaWyjątków("", [new1, orig])),
 
-            ([new1, new2, match, rest], ExceptionGroup("", [new1, new2, orig])),
-            ([new1, match, new2, rest], ExceptionGroup("", [new1, new2, orig])),
-            ([new2, rest, match, new1], ExceptionGroup("", [new2, new1, orig])),
-            ([rest, new2, match, new1], ExceptionGroup("", [new2, new1, orig])),
+            ([new1, new2, match, rest], GrupaWyjątków("", [new1, new2, orig])),
+            ([new1, match, new2, rest], GrupaWyjątków("", [new1, new2, orig])),
+            ([new2, rest, match, new1], GrupaWyjątków("", [new2, new1, orig])),
+            ([rest, new2, match, new1], GrupaWyjątków("", [new2, new1, orig])),
 
 
-            ([new1, new2, rest], ExceptionGroup("", [new1, new2, rest])),
-            ([new1, match, new2], ExceptionGroup("", [new1, new2, match])),
-            ([rest, new2, new1], ExceptionGroup("", [new2, new1, rest])),
-            ([new1, new2], ExceptionGroup("", [new1, new2])),
-            ([new2, new1], ExceptionGroup("", [new2, new1])),
+            ([new1, new2, rest], GrupaWyjątków("", [new1, new2, rest])),
+            ([new1, match, new2], GrupaWyjątków("", [new1, new2, match])),
+            ([rest, new2, new1], GrupaWyjątków("", [new2, new1, rest])),
+            ([new1, new2], GrupaWyjątków("", [new1, new2])),
+            ([new2, new1], GrupaWyjątków("", [new2, new1])),
         ]
 
         for (input, expected) in test_cases:

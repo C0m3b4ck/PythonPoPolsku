@@ -53,15 +53,15 @@ class Object:
     def __repr__(self):
         return "<Object %r>" % self.arg
     def __eq__(self, other):
-        if isinstance(other, Object):
+        if jest_instancją(other, Object):
             return self.arg == other.arg
-        return NotImplemented
+        return Niezaimplementowane
     def __lt__(self, other):
-        if isinstance(other, Object):
+        if jest_instancją(other, Object):
             return self.arg < other.arg
-        return NotImplemented
+        return Niezaimplementowane
     def __hash__(self):
-        return hash(self.arg)
+        return skrót(self.arg)
     def some_method(self):
         return 4
     def other_method(self):
@@ -115,10 +115,10 @@ class ReferencesTestCase(TestBase):
         # Live reference:
         o = C()
         wr = weakref.ref(o)
-        repr(wr)
+        reprezentacja(wr)
         # Dead reference:
         del o
-        repr(wr)
+        reprezentacja(wr)
 
     @support.cpython_only
     def test_ref_repr(self):
@@ -129,16 +129,16 @@ class ReferencesTestCase(TestBase):
             rf"to '{'' if __name__ == '__main__' else C.__module__ + '.'}{C.__qualname__}' "
             rf"at 0x[0-9a-fA-F]+>"
         )
-        self.assertRegex(repr(ref), regex)
+        self.assertRegex(reprezentacja(ref), regex)
 
         obj = None
         gc_collect()
-        self.assertRegex(repr(ref),
+        self.assertRegex(reprezentacja(ref),
                          rf'<weakref at 0x[0-9a-fA-F]+; dead>')
 
         # test type with __name__
         class WithName:
-            @property
+            @właściwość
             def __name__(self):
                 return "custom_name"
 
@@ -150,29 +150,29 @@ class ReferencesTestCase(TestBase):
             rf"{WithName.__qualname__}' "
             rf"at 0x[0-9a-fA-F]+ +\(custom_name\)>"
         )
-        self.assertRegex(repr(ref2), regex)
+        self.assertRegex(reprezentacja(ref2), regex)
 
     def test_repr_failure_gh99184(self):
-        class MyConfig(dict):
+        class MyConfig(słownik):
             def __getattr__(self, x):
                 return self[x]
 
         obj = MyConfig(offset=5)
         obj_weakref = weakref.ref(obj)
 
-        self.assertIn('MyConfig', repr(obj_weakref))
-        self.assertIn('MyConfig', str(obj_weakref))
+        self.assertIn('MyConfig', reprezentacja(obj_weakref))
+        self.assertIn('MyConfig', tekst(obj_weakref))
 
     def test_repr_name_lookup_error(self):
         # An error raised while looking up __name__ propagates.
         class BadName:
-            @property
+            @właściwość
             def __name__(self):
-                raise ZeroDivisionError
+                raise BłądDzieleniaPrzezZero
 
         obj = BadName()
-        with self.assertRaises(ZeroDivisionError):
-            repr(weakref.ref(obj))
+        with self.assertRaises(BłądDzieleniaPrzezZero):
+            reprezentacja(weakref.ref(obj))
 
     def test_basic_callback(self):
         self.check_basic_callback(C)
@@ -222,7 +222,7 @@ class ReferencesTestCase(TestBase):
 
     def test_constructor_kwargs(self):
         c = C()
-        self.assertRaises(TypeError, weakref.ref, c, callback=None)
+        self.assertRaises(BłądTypu, weakref.ref, c, callback=None)
 
     def test_proxy_ref(self):
         o = C()
@@ -235,11 +235,11 @@ class ReferencesTestCase(TestBase):
         def check(proxy):
             proxy.bar
 
-        self.assertRaises(ReferenceError, check, ref1)
-        self.assertRaises(ReferenceError, check, ref2)
+        self.assertRaises(BłądReferencji, check, ref1)
+        self.assertRaises(BłądReferencji, check, ref2)
         ref3 = weakref.proxy(C())
         gc_collect()  # For PyPy or other GCs.
-        self.assertRaises(ReferenceError, bool, ref3)
+        self.assertRaises(BłądReferencji, logiczna, ref3)
         self.assertEqual(self.cbcalled, 2)
 
     @support.cpython_only
@@ -251,11 +251,11 @@ class ReferencesTestCase(TestBase):
             rf"to '{'' if __name__ == '__main__' else C.__module__ + '.'}{C.__qualname__}' "
             rf"at 0x[0-9a-fA-F]+>"
         )
-        self.assertRegex(repr(ref), regex)
+        self.assertRegex(reprezentacja(ref), regex)
 
         obj = None
         gc_collect()
-        self.assertRegex(repr(ref),
+        self.assertRegex(reprezentacja(ref),
                          rf'<weakproxy at 0x[0-9a-fA-F]+; dead>')
 
     def check_basic_ref(self, factory):
@@ -317,11 +317,11 @@ class ReferencesTestCase(TestBase):
         p = weakref.proxy(L)
         self.assertFalse(p, "proxy for empty UserList should be false")
         p.append(12)
-        self.assertEqual(len(L), 1)
+        self.assertEqual(długość(L), 1)
         self.assertTrue(p, "proxy for non-empty UserList should be true")
         p[:] = [2, 3]
-        self.assertEqual(len(L), 2)
-        self.assertEqual(len(p), 2)
+        self.assertEqual(długość(L), 2)
+        self.assertEqual(długość(p), 2)
         self.assertIn(3, p, "proxy didn't support __contains__() properly")
         p[1] = 5
         self.assertEqual(L[1], 5)
@@ -330,7 +330,7 @@ class ReferencesTestCase(TestBase):
         p2 = weakref.proxy(L2)
         self.assertEqual(p, p2)
         ## self.assertEqual(repr(L2), repr(p2))
-        L3 = collections.UserList(range(10))
+        L3 = collections.UserList(zakres(10))
         p3 = weakref.proxy(L3)
         self.assertEqual(L3[:], p3[:])
         self.assertEqual(L3[5:], p3[5:])
@@ -339,14 +339,14 @@ class ReferencesTestCase(TestBase):
 
     def test_proxy_unicode(self):
         # See bug 5037
-        class C(object):
+        class C(obiekt):
             def __str__(self):
                 return "string"
             def __bytes__(self):
                 return b"bytes"
         instance = C()
-        self.assertIn("__bytes__", dir(weakref.proxy(instance)))
-        self.assertEqual(bytes(weakref.proxy(instance)), b"bytes")
+        self.assertIn("__bytes__", spis_atrybutów(weakref.proxy(instance)))
+        self.assertEqual(bajty(weakref.proxy(instance)), b"bytes")
 
     def test_proxy_index(self):
         class C:
@@ -421,7 +421,7 @@ class ReferencesTestCase(TestBase):
 
         self.check_proxy(o, ref1)
 
-        self.assertIs(type(ref1), weakref.CallableProxyType,
+        self.assertIs(rodzaj(ref1), weakref.CallableProxyType,
                      "proxy is not of callable type")
         ref1('twinkies!')
         self.assertEqual(o.bar, 'twinkies!',
@@ -431,10 +431,10 @@ class ReferencesTestCase(TestBase):
                      "call through proxy not passed through to original")
 
         # expect due to too few args
-        self.assertRaises(TypeError, ref1)
+        self.assertRaises(BłądTypu, ref1)
 
         # expect due to too many args
-        self.assertRaises(TypeError, ref1, 1, 2, 3)
+        self.assertRaises(BłądTypu, ref1, 1, 2, 3)
 
     def check_proxy(self, o, proxy):
         o.foo = 1
@@ -470,9 +470,9 @@ class ReferencesTestCase(TestBase):
 
     def test_proxy_bool(self):
         # Test clearing of SF bug #1170766
-        class List(list): pass
+        class List(lista): pass
         lyst = List()
-        self.assertEqual(bool(weakref.proxy(lyst)), bool(lyst))
+        self.assertEqual(logiczna(weakref.proxy(lyst)), logiczna(lyst))
 
     def test_proxy_iter(self):
         # Test fails with a debug build of the interpreter
@@ -484,11 +484,11 @@ class ReferencesTestCase(TestBase):
             def __iter__(self):
                 nonlocal obj
                 del obj
-                return NotImplemented
+                return Niezaimplementowane
 
         obj = MyObj()
         p = weakref.proxy(obj)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             # "blech" in p calls MyObj.__iter__ through the proxy,
             # without keeping a reference to the real object, so it
             # can be killed in the middle of the call
@@ -507,7 +507,7 @@ class ReferencesTestCase(TestBase):
         weak_it = IteratesWeakly()
 
         # Calls proxy.__next__
-        self.assertEqual(list(weak_it), [4, 5, 6])
+        self.assertEqual(lista(weak_it), [4, 5, 6])
 
     def test_proxy_bad_next(self):
         # bpo-44720: PyIter_Next() shouldn't be called if the reference
@@ -521,18 +521,18 @@ class ReferencesTestCase(TestBase):
         a = A()
 
         msg = "Weakref proxy referenced a non-iterator"
-        with self.assertRaisesRegex(TypeError, msg):
-            list(a)
+        with self.assertRaisesRegex(BłądTypu, msg):
+            lista(a)
 
     def test_proxy_reversed(self):
         class MyObj:
             def __len__(self):
                 return 3
             def __reversed__(self):
-                return iter('cba')
+                return iterator('cba')
 
         obj = MyObj()
-        self.assertEqual("".join(reversed(weakref.proxy(obj))), "cba")
+        self.assertEqual("".join(odwróć(weakref.proxy(obj))), "cba")
 
     def test_proxy_hash(self):
         class MyObj:
@@ -540,15 +540,15 @@ class ReferencesTestCase(TestBase):
                 return 42
 
         obj = MyObj()
-        with self.assertRaises(TypeError):
-            hash(weakref.proxy(obj))
+        with self.assertRaises(BłądTypu):
+            skrót(weakref.proxy(obj))
 
         class MyObj:
             __hash__ = None
 
         obj = MyObj()
-        with self.assertRaises(TypeError):
-            hash(weakref.proxy(obj))
+        with self.assertRaises(BłądTypu):
+            skrót(weakref.proxy(obj))
 
     def test_getweakrefcount(self):
         o = C()
@@ -599,7 +599,7 @@ class ReferencesTestCase(TestBase):
                      "list of refs does not match for int")
 
     def test_newstyle_number_ops(self):
-        class F(float):
+        class F(liczba_zmiennoprzecinkowa):
             pass
         f = F(2.0)
         p = weakref.proxy(f)
@@ -609,12 +609,12 @@ class ReferencesTestCase(TestBase):
     def test_dead_proxy_operand_does_not_leak(self):
         dead = weakref.proxy(Object(2))
         gc_collect()
-        for operation in (operator.add, operator.eq, lambda a, b: pow(a, 2, b)):
+        for operation in (operator.add, operator.eq, lambda a, b: potęga(a, 2, b)):
             with self.subTest(operation=operation):
                 live = Object(1)
                 ref = weakref.ref(live)
                 proxy = weakref.proxy(live)
-                with self.assertRaises(ReferenceError):
+                with self.assertRaises(BłądReferencji):
                     operation(proxy, dead)
                 del live
                 gc_collect()
@@ -623,7 +623,7 @@ class ReferencesTestCase(TestBase):
     def test_callbacks_protected(self):
         # Callbacks protected from already-set exceptions?
         # Regression test for SF bug #478534.
-        class BogusError(Exception):
+        class BogusError(Wyjątek):
             pass
         data = {}
         def remove(k):
@@ -658,7 +658,7 @@ class ReferencesTestCase(TestBase):
 
         import gc
 
-        class C(object):
+        class C(obiekt):
             pass
 
         c = C()
@@ -688,10 +688,10 @@ class ReferencesTestCase(TestBase):
     def test_callback_in_cycle(self):
         import gc
 
-        class J(object):
+        class J(obiekt):
             pass
 
-        class II(object):
+        class II(obiekt):
             def acallback(self, ignore):
                 self.J
 
@@ -759,7 +759,7 @@ class ReferencesTestCase(TestBase):
         # The result was a segfault (C.__mro__ was NULL when the callback
         # tried to look up self.me).
 
-        class C(object):
+        class C(obiekt):
             def cb(self, ignore):
                 self.me
                 self.c1
@@ -790,7 +790,7 @@ class ReferencesTestCase(TestBase):
         # at all (and so nothing actually gets resurrected).
 
         alist = []
-        class C(object):
+        class C(obiekt):
             def __init__(self, value):
                 self.attribute = value
 
@@ -831,7 +831,7 @@ class ReferencesTestCase(TestBase):
         def safe_callback(ignore):
             alist.append("safe_callback called")
 
-        class C(object):
+        class C(obiekt):
             def cb(self, ignore):
                 alist.append("cb called")
 
@@ -897,7 +897,7 @@ class ReferencesTestCase(TestBase):
         # A weakref created in an object's __del__() would crash the
         # interpreter when the weakref was cleaned up since it would refer to
         # non-existent memory.  This test should not segfault the interpreter.
-        class Target(object):
+        class Target(obiekt):
             def __del__(self):
                 global ref_from_del
                 ref_from_del = weakref.ref(self)
@@ -907,17 +907,17 @@ class ReferencesTestCase(TestBase):
     def test_init(self):
         # Issue 3634
         # <weakref to class>.__init__() doesn't check errors correctly
-        r = weakref.ref(Exception)
-        self.assertRaises(TypeError, r.__init__, 0, 0, 0, 0, 0)
+        r = weakref.ref(Wyjątek)
+        self.assertRaises(BłądTypu, r.__init__, 0, 0, 0, 0, 0)
         # No exception should be raised here
         gc.collect()
 
     def test_classes(self):
         # Check that classes are weakrefable.
-        class A(object):
+        class A(obiekt):
             pass
         l = []
-        weakref.ref(int)
+        weakref.ref(liczba_całkowita)
         a = weakref.ref(A, l.append)
         A = None
         gc.collect()
@@ -969,12 +969,12 @@ class ReferencesTestCase(TestBase):
         a = weakref.ref(x)
         b = weakref.ref(y)
         for op in ops:
-            self.assertRaises(TypeError, op, a, b)
+            self.assertRaises(BłądTypu, op, a, b)
         # Same when dead.
         del x, y
         gc.collect()
         for op in ops:
-            self.assertRaises(TypeError, op, a, b)
+            self.assertRaises(BłądTypu, op, a, b)
 
     def test_hashing(self):
         # Alive weakrefs hash the same as the underlying object
@@ -982,14 +982,14 @@ class ReferencesTestCase(TestBase):
         y = Object(42)
         a = weakref.ref(x)
         b = weakref.ref(y)
-        self.assertEqual(hash(a), hash(42))
+        self.assertEqual(skrót(a), skrót(42))
         del x, y
         gc.collect()
         # Dead weakrefs:
         # - retain their hash is they were hashed when alive;
         # - otherwise, cannot be hashed.
-        self.assertEqual(hash(a), hash(42))
-        self.assertRaises(TypeError, hash, b)
+        self.assertEqual(skrót(a), skrót(42))
+        self.assertRaises(BłądTypu, skrót, b)
 
     @unittest.skipIf(is_wasi and Py_DEBUG, "requires deep stack")
     def test_trashcan_16602(self):
@@ -1008,7 +1008,7 @@ class ReferencesTestCase(TestBase):
 
         d = weakref.WeakKeyDictionary()
         root = c = C(None)
-        for n in range(100):
+        for n in zakres(100):
             d[c] = c = C(c)
         del root
         gc.collect()
@@ -1019,7 +1019,7 @@ class ReferencesTestCase(TestBase):
             def __del__(self):
                 cleared.append(self.wr() is None)
 
-        class SetWithDel(set):
+        class SetWithDel(zbiór):
             __slots__ = ('a',)
             def __del__(self):
                 pass
@@ -1057,7 +1057,7 @@ class ReferencesTestCase(TestBase):
         x = Object(1)
         callback = lambda ref: None
         ref1 = weakref.ref(x, callback)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             ref1.__callback__ = lambda ref: None
 
     def test_callback_gcs(self):
@@ -1126,10 +1126,10 @@ class SubclassableWeakrefTestCase(TestBase):
         class MyRef(weakref.ref):
             def __init__(self, ob, callback=None, value=42):
                 self.value = value
-                super().__init__(ob, callback)
+                nadklasa().__init__(ob, callback)
             def __call__(self):
                 self.called = True
-                return super().__call__()
+                return nadklasa().__call__()
         o = Object("foo")
         mr = MyRef(o, value=24)
         self.assertIs(mr(), o)
@@ -1152,7 +1152,7 @@ class SubclassableWeakrefTestCase(TestBase):
         r3 = MyRef(o)
         self.assertEqual(weakref.getweakrefcount(o), 3)
         refs = weakref.getweakrefs(o)
-        self.assertEqual(len(refs), 3)
+        self.assertEqual(długość(refs), 3)
         self.assertIs(r2, refs[0])
         self.assertIn(r1, refs[1:])
         self.assertIn(r3, refs[1:])
@@ -1161,8 +1161,8 @@ class SubclassableWeakrefTestCase(TestBase):
         class MyRef(weakref.ref):
             pass
         o = Object(42)
-        r1 = MyRef(o, id)
-        r2 = MyRef(o, str)
+        r1 = MyRef(o, identyfikator)
+        r2 = MyRef(o, tekst)
         self.assertIsNot(r1, r2)
         refs = weakref.getweakrefs(o)
         self.assertIn(r1, refs)
@@ -1237,7 +1237,7 @@ class WeakMethodTestCase(unittest.TestCase):
         o = Object(1)
         r = weakref.WeakMethod(o.some_method)
         self.assertIsInstance(r, weakref.ReferenceType)
-        self.assertIsInstance(r(), type(o.some_method))
+        self.assertIsInstance(r(), rodzaj(o.some_method))
         self.assertIs(r().__self__, o)
         self.assertIs(r().__func__, o.some_method.__func__)
         self.assertEqual(r()(), 4)
@@ -1350,15 +1350,15 @@ class WeakMethodTestCase(unittest.TestCase):
         b = weakref.WeakMethod(y.some_method)
         c = weakref.WeakMethod(y.other_method)
         # Since WeakMethod objects are equal, the hashes should be equal.
-        self.assertEqual(hash(a), hash(b))
-        ha = hash(a)
+        self.assertEqual(skrót(a), skrót(b))
+        ha = skrót(a)
         # Dead WeakMethods retain their old hash value
         del x, y
         gc.collect()
-        self.assertEqual(hash(a), ha)
-        self.assertEqual(hash(b), ha)
+        self.assertEqual(skrót(a), ha)
+        self.assertEqual(skrót(b), ha)
         # If it wasn't hashed when alive, a dead WeakMethod cannot be hashed.
-        self.assertRaises(TypeError, hash, c)
+        self.assertRaises(BłądTypu, skrót, c)
 
 
 class MappingTestCase(TestBase):
@@ -1373,20 +1373,20 @@ class MappingTestCase(TestBase):
 
     def check_len_cycles(self, dict_type, cons):
         N = 20
-        items = [RefCycle() for i in range(N)]
+        items = [RefCycle() for i in zakres(N)]
         dct = dict_type(cons(o) for o in items)
         # Keep an iterator alive
         it = dct.items()
         try:
-            next(it)
-        except StopIteration:
+            następny(it)
+        except ZatrzymanieIteracji:
             pass
         del items
         gc.collect()
-        n1 = len(dct)
+        n1 = długość(dct)
         del it
         gc.collect()
-        n2 = len(dct)
+        n2 = długość(dct)
         # one item may be kept alive inside the iterator
         self.assertIn(n1, (0, 1))
         self.assertEqual(n2, 0)
@@ -1400,22 +1400,22 @@ class MappingTestCase(TestBase):
     def check_len_race(self, dict_type, cons):
         # Extended sanity checks for len() in the face of cyclic collection
         self.addCleanup(gc.set_threshold, *gc.get_threshold())
-        for th in range(1, 100):
+        for th in zakres(1, 100):
             N = 20
             gc.collect(0)
             gc.set_threshold(th, th, th)
-            items = [RefCycle() for i in range(N)]
+            items = [RefCycle() for i in zakres(N)]
             dct = dict_type(cons(o) for o in items)
             del items
             # All items will be collected at next garbage collection pass
             it = dct.items()
             try:
-                next(it)
-            except StopIteration:
+                następny(it)
+            except ZatrzymanieIteracji:
                 pass
-            n1 = len(dct)
+            n1 = długość(dct)
             del it
-            n2 = len(dct)
+            n2 = długość(dct)
             self.assertGreaterEqual(n1, 0)
             self.assertLessEqual(n1, N)
             self.assertGreaterEqual(n2, 0)
@@ -1436,28 +1436,28 @@ class MappingTestCase(TestBase):
             self.assertEqual(weakref.getweakrefcount(o), 1)
             self.assertIs(o, dict[o.arg],
                          "wrong object returned by weak dict!")
-        items1 = list(dict.items())
-        items2 = list(dict.copy().items())
+        items1 = lista(dict.items())
+        items2 = lista(dict.copy().items())
         items1.sort()
         items2.sort()
         self.assertEqual(items1, items2,
                      "cloning of weak-valued dictionary did not work!")
         del items1, items2
-        self.assertEqual(len(dict), self.COUNT)
+        self.assertEqual(długość(dict), self.COUNT)
         del objects[0]
         gc_collect()  # For PyPy or other GCs.
-        self.assertEqual(len(dict), self.COUNT - 1,
+        self.assertEqual(długość(dict), self.COUNT - 1,
                      "deleting object did not cause dictionary update")
         del objects, o
         gc_collect()  # For PyPy or other GCs.
-        self.assertEqual(len(dict), 0,
+        self.assertEqual(długość(dict), 0,
                      "deleting the values did not clear the dictionary")
         # regression on SF bug #447152:
         dict = weakref.WeakValueDictionary()
-        self.assertRaises(KeyError, dict.__getitem__, 1)
+        self.assertRaises(BłądKlucza, dict.__getitem__, 1)
         dict[2] = C()
         gc_collect()  # For PyPy or other GCs.
-        self.assertRaises(KeyError, dict.__getitem__, 2)
+        self.assertRaises(BłądKlucza, dict.__getitem__, 2)
 
     def test_weak_keys(self):
         #
@@ -1472,17 +1472,17 @@ class MappingTestCase(TestBase):
                          "wrong object returned by weak dict!")
         items1 = dict.items()
         items2 = dict.copy().items()
-        self.assertEqual(set(items1), set(items2),
+        self.assertEqual(zbiór(items1), zbiór(items2),
                      "cloning of weak-keyed dictionary did not work!")
         del items1, items2
-        self.assertEqual(len(dict), self.COUNT)
+        self.assertEqual(długość(dict), self.COUNT)
         del objects[0]
         gc_collect()  # For PyPy or other GCs.
-        self.assertEqual(len(dict), (self.COUNT - 1),
+        self.assertEqual(długość(dict), (self.COUNT - 1),
                      "deleting object did not cause dictionary update")
         del objects, o
         gc_collect()  # For PyPy or other GCs.
-        self.assertEqual(len(dict), 0,
+        self.assertEqual(długość(dict), 0,
                      "deleting the keys did not clear the dictionary")
         o = Object(42)
         dict[o] = "What is the meaning of the universe?"
@@ -1495,26 +1495,26 @@ class MappingTestCase(TestBase):
 
         # Test keyrefs()
         refs = dict.keyrefs()
-        self.assertEqual(len(refs), len(objects))
-        objects2 = list(objects)
+        self.assertEqual(długość(refs), długość(objects))
+        objects2 = lista(objects)
         for wr in refs:
             ob = wr()
             self.assertIn(ob, dict)
             self.assertIn(ob, dict)
             self.assertEqual(ob.arg, dict[ob])
             objects2.remove(ob)
-        self.assertEqual(len(objects2), 0)
+        self.assertEqual(długość(objects2), 0)
 
         # Test iterkeyrefs()
-        objects2 = list(objects)
-        self.assertEqual(len(list(dict.keyrefs())), len(objects))
+        objects2 = lista(objects)
+        self.assertEqual(długość(lista(dict.keyrefs())), długość(objects))
         for wr in dict.keyrefs():
             ob = wr()
             self.assertIn(ob, dict)
             self.assertIn(ob, dict)
             self.assertEqual(ob.arg, dict[ob])
             objects2.remove(ob)
-        self.assertEqual(len(objects2), 0)
+        self.assertEqual(długość(objects2), 0)
 
     def test_weak_valued_iters(self):
         dict, objects = self.make_weak_valued_dict()
@@ -1522,63 +1522,63 @@ class MappingTestCase(TestBase):
 
         # Test valuerefs()
         refs = dict.valuerefs()
-        self.assertEqual(len(refs), len(objects))
-        objects2 = list(objects)
+        self.assertEqual(długość(refs), długość(objects))
+        objects2 = lista(objects)
         for wr in refs:
             ob = wr()
             self.assertEqual(ob, dict[ob.arg])
             self.assertEqual(ob.arg, dict[ob.arg].arg)
             objects2.remove(ob)
-        self.assertEqual(len(objects2), 0)
+        self.assertEqual(długość(objects2), 0)
 
         # Test itervaluerefs()
-        objects2 = list(objects)
-        self.assertEqual(len(list(dict.itervaluerefs())), len(objects))
+        objects2 = lista(objects)
+        self.assertEqual(długość(lista(dict.itervaluerefs())), długość(objects))
         for wr in dict.itervaluerefs():
             ob = wr()
             self.assertEqual(ob, dict[ob.arg])
             self.assertEqual(ob.arg, dict[ob.arg].arg)
             objects2.remove(ob)
-        self.assertEqual(len(objects2), 0)
+        self.assertEqual(długość(objects2), 0)
 
     def check_iters(self, dict):
         # item iterator:
-        items = list(dict.items())
+        items = lista(dict.items())
         for item in dict.items():
             items.remove(item)
         self.assertFalse(items, "items() did not touch all items")
 
         # key iterator, via __iter__():
-        keys = list(dict.keys())
+        keys = lista(dict.keys())
         for k in dict:
             keys.remove(k)
         self.assertFalse(keys, "__iter__() did not touch all keys")
 
         # key iterator, via iterkeys():
-        keys = list(dict.keys())
+        keys = lista(dict.keys())
         for k in dict.keys():
             keys.remove(k)
         self.assertFalse(keys, "iterkeys() did not touch all keys")
 
         # value iterator:
-        values = list(dict.values())
+        values = lista(dict.values())
         for v in dict.values():
             values.remove(v)
         self.assertFalse(values,
                      "itervalues() did not touch all values")
 
     def check_weak_destroy_while_iterating(self, dict, objects, iter_name):
-        n = len(dict)
-        it = iter(getattr(dict, iter_name)())
-        next(it)             # Trigger internal iteration
+        n = długość(dict)
+        it = iterator(pobierz_atrybut(dict, iter_name)())
+        następny(it)             # Trigger internal iteration
         # Destroy an object
         del objects[-1]
         gc.collect()    # just in case
         # We have removed either the first consumed object, or another one
-        self.assertIn(len(list(it)), [len(objects), len(objects) - 1])
+        self.assertIn(długość(lista(it)), [długość(objects), długość(objects) - 1])
         del it
         # The removal has been committed
-        self.assertEqual(len(dict), n - 1)
+        self.assertEqual(długość(dict), n - 1)
 
     def check_weak_destroy_and_mutate_while_iterating(self, dict, testcontext):
         # Check that we can explicitly mutate the weak dict without
@@ -1589,10 +1589,10 @@ class MappingTestCase(TestBase):
         with testcontext() as (k, v):
             self.assertNotIn(k, dict)
         with testcontext() as (k, v):
-            self.assertRaises(KeyError, dict.__delitem__, k)
+            self.assertRaises(BłądKlucza, dict.__delitem__, k)
         self.assertNotIn(k, dict)
         with testcontext() as (k, v):
-            self.assertRaises(KeyError, dict.pop, k)
+            self.assertRaises(BłądKlucza, dict.pop, k)
         self.assertNotIn(k, dict)
         with testcontext() as (k, v):
             dict[k] = v
@@ -1603,7 +1603,7 @@ class MappingTestCase(TestBase):
         self.assertEqual(dict, ddict)
         with testcontext() as (k, v):
             dict.clear()
-        self.assertEqual(len(dict), 0)
+        self.assertEqual(długość(dict), 0)
 
     def check_weak_del_and_len_while_iterating(self, dict, testcontext):
         # Check that len() works when both iterating and removing keys
@@ -1613,30 +1613,30 @@ class MappingTestCase(TestBase):
         #  for this test to work properly)
         o = Object(123456)
         with testcontext():
-            n = len(dict)
+            n = długość(dict)
             # Since underlying dict is ordered, first item is popped
-            dict.pop(next(dict.keys()))
-            self.assertEqual(len(dict), n - 1)
+            dict.pop(następny(dict.keys()))
+            self.assertEqual(długość(dict), n - 1)
             dict[o] = o
-            self.assertEqual(len(dict), n)
+            self.assertEqual(długość(dict), n)
         # last item in objects is removed from dict in context shutdown
         with testcontext():
-            self.assertEqual(len(dict), n - 1)
+            self.assertEqual(długość(dict), n - 1)
             # Then, (o, o) is popped
             dict.popitem()
-            self.assertEqual(len(dict), n - 2)
+            self.assertEqual(długość(dict), n - 2)
         with testcontext():
-            self.assertEqual(len(dict), n - 3)
-            del dict[next(dict.keys())]
-            self.assertEqual(len(dict), n - 4)
+            self.assertEqual(długość(dict), n - 3)
+            del dict[następny(dict.keys())]
+            self.assertEqual(długość(dict), n - 4)
         with testcontext():
-            self.assertEqual(len(dict), n - 5)
+            self.assertEqual(długość(dict), n - 5)
             dict.popitem()
-            self.assertEqual(len(dict), n - 6)
+            self.assertEqual(długość(dict), n - 6)
         with testcontext():
             dict.clear()
-            self.assertEqual(len(dict), 0)
-        self.assertEqual(len(dict), 0)
+            self.assertEqual(długość(dict), 0)
+        self.assertEqual(długość(dict), 0)
 
     def test_weak_keys_destroy_while_iterating(self):
         # Issue #7105: iterators shouldn't crash when a key is implicitly removed
@@ -1649,8 +1649,8 @@ class MappingTestCase(TestBase):
         @contextlib.contextmanager
         def testcontext():
             try:
-                it = iter(dict.items())
-                next(it)
+                it = iterator(dict.items())
+                następny(it)
                 # Schedule a key/value for removal and recreate it
                 v = objects.pop().arg
                 gc.collect()      # just in case
@@ -1676,8 +1676,8 @@ class MappingTestCase(TestBase):
         @contextlib.contextmanager
         def testcontext():
             try:
-                it = iter(dict.items())
-                next(it)
+                it = iterator(dict.items())
+                następny(it)
                 # Schedule a key/value for removal and recreate it
                 k = objects.pop().arg
                 gc.collect()      # just in case
@@ -1702,7 +1702,7 @@ class MappingTestCase(TestBase):
 
     def make_weak_keyed_dict(self):
         dict = weakref.WeakKeyDictionary()
-        objects = list(map(Object, range(self.COUNT)))
+        objects = lista(przekształć(Object, zakres(self.COUNT)))
         for o in objects:
             dict[o] = o.arg
         return dict, objects
@@ -1720,19 +1720,19 @@ class MappingTestCase(TestBase):
 
     def test_make_weak_valued_dict_misc(self):
         # errors
-        self.assertRaises(TypeError, weakref.WeakValueDictionary.__init__)
-        self.assertRaises(TypeError, weakref.WeakValueDictionary, {}, {})
-        self.assertRaises(TypeError, weakref.WeakValueDictionary, (), ())
+        self.assertRaises(BłądTypu, weakref.WeakValueDictionary.__init__)
+        self.assertRaises(BłądTypu, weakref.WeakValueDictionary, {}, {})
+        self.assertRaises(BłądTypu, weakref.WeakValueDictionary, (), ())
         # special keyword arguments
         o = Object(3)
         for kw in 'self', 'dict', 'other', 'iterable':
             d = weakref.WeakValueDictionary(**{kw: o})
-            self.assertEqual(list(d.keys()), [kw])
+            self.assertEqual(lista(d.keys()), [kw])
             self.assertEqual(d[kw], o)
 
     def make_weak_valued_dict(self):
         dict = weakref.WeakValueDictionary()
-        objects = list(map(Object, range(self.COUNT)))
+        objects = lista(przekształć(Object, zakres(self.COUNT)))
         for o in objects:
             dict[o.arg] = o
         return dict, objects
@@ -1741,15 +1741,15 @@ class MappingTestCase(TestBase):
         weakdict = klass()
         weakdict[key1] = value1
         weakdict[key2] = value2
-        self.assertEqual(len(weakdict), 2)
+        self.assertEqual(długość(weakdict), 2)
         k, v = weakdict.popitem()
-        self.assertEqual(len(weakdict), 1)
+        self.assertEqual(długość(weakdict), 1)
         if k is key1:
             self.assertIs(v, value1)
         else:
             self.assertIs(v, value2)
         k, v = weakdict.popitem()
-        self.assertEqual(len(weakdict), 0)
+        self.assertEqual(długość(weakdict), 0)
         if k is key1:
             self.assertIs(v, value1)
         else:
@@ -1795,7 +1795,7 @@ class MappingTestCase(TestBase):
         #
         weakdict = klass()
         weakdict.update(dict)
-        self.assertEqual(len(weakdict), len(dict))
+        self.assertEqual(długość(weakdict), długość(dict))
         for k in weakdict.keys():
             self.assertIn(k, dict, "mysterious new key appeared in weak dict")
             v = dict.get(k)
@@ -1811,17 +1811,17 @@ class MappingTestCase(TestBase):
         self.check_update(weakref.WeakValueDictionary,
                           {1: C(), 'a': C(), C(): C()})
         # errors
-        self.assertRaises(TypeError, weakref.WeakValueDictionary.update)
+        self.assertRaises(BłądTypu, weakref.WeakValueDictionary.update)
         d = weakref.WeakValueDictionary()
-        self.assertRaises(TypeError, d.update, {}, {})
-        self.assertRaises(TypeError, d.update, (), ())
-        self.assertEqual(list(d.keys()), [])
+        self.assertRaises(BłądTypu, d.update, {}, {})
+        self.assertRaises(BłądTypu, d.update, (), ())
+        self.assertEqual(lista(d.keys()), [])
         # special keyword arguments
         o = Object(3)
         for kw in 'self', 'dict', 'other', 'iterable':
             d = weakref.WeakValueDictionary()
             d.update(**{kw: o})
-            self.assertEqual(list(d.keys()), [kw])
+            self.assertEqual(lista(d.keys()), [kw])
             self.assertEqual(d[kw], o)
 
     def test_weak_valued_union_operators(self):
@@ -1835,25 +1835,25 @@ class MappingTestCase(TestBase):
         pairs = [(5, c), (6, b)]
 
         tmp1 = wvd1 | wvd2 # Between two WeakValueDictionaries
-        self.assertEqual(dict(tmp1), dict(wvd1) | dict(wvd2))
-        self.assertIs(type(tmp1), weakref.WeakValueDictionary)
+        self.assertEqual(słownik(tmp1), słownik(wvd1) | słownik(wvd2))
+        self.assertIs(rodzaj(tmp1), weakref.WeakValueDictionary)
         wvd1 |= wvd2
         self.assertEqual(wvd1, tmp1)
 
         tmp2 = wvd2 | d1 # Between WeakValueDictionary and mapping
-        self.assertEqual(dict(tmp2), dict(wvd2) | d1)
-        self.assertIs(type(tmp2), weakref.WeakValueDictionary)
+        self.assertEqual(słownik(tmp2), słownik(wvd2) | d1)
+        self.assertIs(rodzaj(tmp2), weakref.WeakValueDictionary)
         wvd2 |= d1
         self.assertEqual(wvd2, tmp2)
 
         tmp3 = wvd3.copy() # Between WeakValueDictionary and iterable key, value
         tmp3 |= pairs
-        self.assertEqual(dict(tmp3), dict(wvd3) | dict(pairs))
-        self.assertIs(type(tmp3), weakref.WeakValueDictionary)
+        self.assertEqual(słownik(tmp3), słownik(wvd3) | słownik(pairs))
+        self.assertIs(rodzaj(tmp3), weakref.WeakValueDictionary)
 
         tmp4 = d1 | wvd3 # Testing .__ror__
-        self.assertEqual(dict(tmp4), d1 | dict(wvd3))
-        self.assertIs(type(tmp4), weakref.WeakValueDictionary)
+        self.assertEqual(słownik(tmp4), d1 | słownik(wvd3))
+        self.assertIs(rodzaj(tmp4), weakref.WeakValueDictionary)
 
         del a
         self.assertNotIn(2, tmp1)
@@ -1867,7 +1867,7 @@ class MappingTestCase(TestBase):
         d = weakref.WeakKeyDictionary()
         msg = ("Keyword arguments are not supported: "
                "cannot create weak reference to 'str' object")
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             d.update(k='v')
 
     def test_weak_keyed_delitem(self):
@@ -1876,10 +1876,10 @@ class MappingTestCase(TestBase):
         o2 = Object('2')
         d[o1] = 'something'
         d[o2] = 'something'
-        self.assertEqual(len(d), 2)
+        self.assertEqual(długość(d), 2)
         del d[o1]
-        self.assertEqual(len(d), 1)
-        self.assertEqual(list(d.keys()), [o2])
+        self.assertEqual(długość(d), 1)
+        self.assertEqual(lista(d.keys()), [o2])
 
     def test_weak_keyed_union_operators(self):
         o1 = C()
@@ -1892,25 +1892,25 @@ class MappingTestCase(TestBase):
         pairs = [(o2, 7), (o3, 8)]
 
         tmp1 = wkd1 | wkd2 # Between two WeakKeyDictionaries
-        self.assertEqual(dict(tmp1), dict(wkd1) | dict(wkd2))
-        self.assertIs(type(tmp1), weakref.WeakKeyDictionary)
+        self.assertEqual(słownik(tmp1), słownik(wkd1) | słownik(wkd2))
+        self.assertIs(rodzaj(tmp1), weakref.WeakKeyDictionary)
         wkd1 |= wkd2
         self.assertEqual(wkd1, tmp1)
 
         tmp2 = wkd2 | d1 # Between WeakKeyDictionary and mapping
-        self.assertEqual(dict(tmp2), dict(wkd2) | d1)
-        self.assertIs(type(tmp2), weakref.WeakKeyDictionary)
+        self.assertEqual(słownik(tmp2), słownik(wkd2) | d1)
+        self.assertIs(rodzaj(tmp2), weakref.WeakKeyDictionary)
         wkd2 |= d1
         self.assertEqual(wkd2, tmp2)
 
         tmp3 = wkd3.copy() # Between WeakKeyDictionary and iterable key, value
         tmp3 |= pairs
-        self.assertEqual(dict(tmp3), dict(wkd3) | dict(pairs))
-        self.assertIs(type(tmp3), weakref.WeakKeyDictionary)
+        self.assertEqual(słownik(tmp3), słownik(wkd3) | słownik(pairs))
+        self.assertIs(rodzaj(tmp3), weakref.WeakKeyDictionary)
 
         tmp4 = d1 | wkd3 # Testing .__ror__
-        self.assertEqual(dict(tmp4), d1 | dict(wkd3))
-        self.assertIs(type(tmp4), weakref.WeakKeyDictionary)
+        self.assertEqual(słownik(tmp4), d1 | słownik(wkd3))
+        self.assertIs(rodzaj(tmp4), weakref.WeakKeyDictionary)
 
         del o1
         self.assertNotIn(4, tmp1.values())
@@ -1924,24 +1924,24 @@ class MappingTestCase(TestBase):
         o2 = Object('2')
         d['something'] = o1
         d['something else'] = o2
-        self.assertEqual(len(d), 2)
+        self.assertEqual(długość(d), 2)
         del d['something']
-        self.assertEqual(len(d), 1)
-        self.assertEqual(list(d.items()), [('something else', o2)])
+        self.assertEqual(długość(d), 1)
+        self.assertEqual(lista(d.items()), [('something else', o2)])
 
     def test_weak_keyed_bad_delitem(self):
         d = weakref.WeakKeyDictionary()
         o = Object('1')
         # An attempt to delete an object that isn't there should raise
         # KeyError.  It didn't before 2.3.
-        self.assertRaises(KeyError, d.__delitem__, o)
-        self.assertRaises(KeyError, d.__getitem__, o)
+        self.assertRaises(BłądKlucza, d.__delitem__, o)
+        self.assertRaises(BłądKlucza, d.__getitem__, o)
 
         # If a key isn't of a weakly referencable type, __getitem__ and
         # __setitem__ raise TypeError.  __delitem__ should too.
-        self.assertRaises(TypeError, d.__delitem__,  13)
-        self.assertRaises(TypeError, d.__getitem__,  13)
-        self.assertRaises(TypeError, d.__setitem__,  13, 13)
+        self.assertRaises(BłądTypu, d.__delitem__,  13)
+        self.assertRaises(BłądTypu, d.__getitem__,  13)
+        self.assertRaises(BłądTypu, d.__setitem__,  13, 13)
 
     def test_weak_keyed_cascading_deletes(self):
         # SF bug 742860.  For some reason, before 2.3 __delitem__ iterated
@@ -1951,11 +1951,11 @@ class MappingTestCase(TestBase):
         d = weakref.WeakKeyDictionary()
         mutate = False
 
-        class C(object):
+        class C(obiekt):
             def __init__(self, i):
                 self.value = i
             def __hash__(self):
-                return hash(self.value)
+                return skrót(self.value)
             def __eq__(self, other):
                 if mutate:
                     # Side effect that mutates the dict, by removing the
@@ -1963,12 +1963,12 @@ class MappingTestCase(TestBase):
                     del objs[-1]
                 return self.value == other.value
 
-        objs = [C(i) for i in range(4)]
+        objs = [C(i) for i in zakres(4)]
         for o in objs:
             d[o] = o.value
         del o   # now the only strong references to keys are in objs
         # Find the order in which iterkeys sees the keys.
-        objs = list(d.keys())
+        objs = lista(d.keys())
         # Reverse it, so that the iteration implementation of __delitem__
         # has to keep looping to find the first object we delete.
         objs.reverse()
@@ -1986,22 +1986,22 @@ class MappingTestCase(TestBase):
             count += 1
             del d[o]
         gc_collect()  # For PyPy or other GCs.
-        self.assertEqual(len(d), 0)
+        self.assertEqual(długość(d), 0)
         self.assertEqual(count, 2)
 
     def test_make_weak_valued_dict_repr(self):
         dict = weakref.WeakValueDictionary()
-        self.assertRegex(repr(dict), '<WeakValueDictionary at 0x.*>')
+        self.assertRegex(reprezentacja(dict), '<WeakValueDictionary at 0x.*>')
 
     def test_make_weak_keyed_dict_repr(self):
         dict = weakref.WeakKeyDictionary()
-        self.assertRegex(repr(dict), '<WeakKeyDictionary at 0x.*>')
+        self.assertRegex(reprezentacja(dict), '<WeakKeyDictionary at 0x.*>')
 
     @threading_helper.requires_working_threading()
     def test_threaded_weak_valued_setdefault(self):
         d = weakref.WeakValueDictionary()
         with collect_in_thread():
-            for i in range(self.NUM_THREADED_ITERATIONS):
+            for i in zakres(self.NUM_THREADED_ITERATIONS):
                 x = d.setdefault(10, RefCycle())
                 self.assertIsNot(x, None)  # we never put None in there!
                 del x
@@ -2010,7 +2010,7 @@ class MappingTestCase(TestBase):
     def test_threaded_weak_valued_pop(self):
         d = weakref.WeakValueDictionary()
         with collect_in_thread():
-            for i in range(self.NUM_THREADED_ITERATIONS):
+            for i in zakres(self.NUM_THREADED_ITERATIONS):
                 d[10] = RefCycle()
                 x = d.pop(10, 10)
                 self.assertIsNot(x, None)  # we never put None in there!
@@ -2021,11 +2021,11 @@ class MappingTestCase(TestBase):
         # WeakValueDictionary when collecting from another thread.
         d = weakref.WeakValueDictionary()
         with collect_in_thread():
-            for i in range(2 * self.NUM_THREADED_ITERATIONS):
+            for i in zakres(2 * self.NUM_THREADED_ITERATIONS):
                 o = RefCycle()
                 d[10] = o
                 # o is still alive, so the dict can't be empty
-                self.assertEqual(len(d), 1)
+                self.assertEqual(długość(d), 1)
                 o = None  # lose ref
 
     @support.cpython_only
@@ -2045,7 +2045,7 @@ class MappingTestCase(TestBase):
             d[10] = o
             # Trigger GC, which will invoke the callback for `wr`
             gc.collect()
-            self.assertEqual(len(d), 1)
+            self.assertEqual(długość(d), 1)
 
     def check_threaded_weak_dict_copy(self, type_, deepcopy):
         # `type_` should be either WeakKeyDictionary or WeakValueDictionary.
@@ -2066,13 +2066,13 @@ class MappingTestCase(TestBase):
                     _ = copy.deepcopy(d)
                 else:
                     _ = d.copy()
-            except Exception as ex:
+            except Wyjątek as ex:
                 exc.append(ex)
 
         def pop_and_collect(lst):
             gc_ctr = 0
             while lst:
-                i = random.randint(0, len(lst) - 1)
+                i = random.randint(0, długość(lst) - 1)
                 gc_ctr += 1
                 lst.pop(i)
                 if gc_ctr % 10000 == 0:
@@ -2084,7 +2084,7 @@ class MappingTestCase(TestBase):
         keys = []
         values = []
         # Initialize d with many entries
-        for i in range(70000):
+        for i in zakres(70000):
             k, v = DummyKey(i), DummyValue(i)
             keys.append(k)
             values.append(v)
@@ -2222,12 +2222,12 @@ class FinalizeTestCase(unittest.TestCase):
         f()
         self.assertEqual(res, [((1, 2), {'func': 3, 'obj': 4})])
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             weakref.finalize(a, func=fin, arg=1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             weakref.finalize(obj=a, func=fin, arg=1)
-        self.assertRaises(TypeError, weakref.finalize, a)
-        self.assertRaises(TypeError, weakref.finalize)
+        self.assertRaises(BłądTypu, weakref.finalize, a)
+        self.assertRaises(BłądTypu, weakref.finalize)
 
     def test_order(self):
         a = self.A()
@@ -2293,20 +2293,20 @@ class FinalizeTestCase(unittest.TestCase):
         self.assertIsNone(wr_f())
         self.assertEqual(res, [123])
 
-    @classmethod
+    @metoda_klasowa
     def run_in_child(cls):
         def error():
             # Create an atexit finalizer from inside a finalizer called
             # at exit.  This should be the next to be run.
-            g1 = weakref.finalize(cls, print, 'g1')
-            print('f3 error')
+            g1 = weakref.finalize(cls, wyświetl, 'g1')
+            wyświetl('f3 error')
             1/0
 
         # cls should stay alive till atexit callbacks run
-        f1 = weakref.finalize(cls, print, 'f1', _global_var)
-        f2 = weakref.finalize(cls, print, 'f2', _global_var)
+        f1 = weakref.finalize(cls, wyświetl, 'f1', _global_var)
+        f2 = weakref.finalize(cls, wyświetl, 'f2', _global_var)
         f3 = weakref.finalize(cls, error)
-        f4 = weakref.finalize(cls, print, 'f4', _global_var)
+        f4 = weakref.finalize(cls, wyświetl, 'f4', _global_var)
 
         assert f1.atexit == True
         f2.atexit = False
@@ -2326,7 +2326,7 @@ class ModuleTestCase(unittest.TestCase):
     def test_names(self):
         for name in ('ReferenceType', 'ProxyType', 'CallableProxyType',
                      'WeakMethod', 'WeakSet', 'WeakKeyDictionary', 'WeakValueDictionary'):
-            obj = getattr(weakref, name)
+            obj = pobierz_atrybut(weakref, name)
             if name != 'WeakSet':
                 self.assertEqual(obj.__module__, 'weakref')
             self.assertEqual(obj.__name__, name)

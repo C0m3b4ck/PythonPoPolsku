@@ -10,7 +10,7 @@ from tkinter import ttk
 class MockTkApp:
 
     def splitlist(self, arg):
-        if isinstance(arg, tuple):
+        if jest_instancją(arg, krotka):
             return arg
         return arg.split(':')
 
@@ -18,17 +18,17 @@ class MockTkApp:
         return True
 
 
-class MockTclObj(object):
+class MockTclObj(obiekt):
     typename = 'test'
 
     def __init__(self, val):
         self.val = val
 
     def __str__(self):
-        return str(self.val)
+        return tekst(self.val)
 
 
-class MockStateSpec(object):
+class MockStateSpec(obiekt):
     typename = 'StateSpec'
 
     def __init__(self, *args):
@@ -42,7 +42,7 @@ class InternalFunctionsTest(unittest.TestCase):
 
     def test_format_optdict(self):
         def check_against(fmt_opts, result):
-            for i in range(0, len(fmt_opts), 2):
+            for i in zakres(0, długość(fmt_opts), 2):
                 self.assertEqual(result.pop(fmt_opts[i]), fmt_opts[i + 1])
             if result:
                 self.fail("result still got elements: %s" % result)
@@ -117,21 +117,21 @@ class InternalFunctionsTest(unittest.TestCase):
             {'-option': r'\{one\} two'})
 
         # ignore an option
-        amount_opts = len(ttk._format_optdict(opts, ignore=('á'))) / 2
-        self.assertEqual(amount_opts, len(opts) - 1)
+        amount_opts = długość(ttk._format_optdict(opts, ignore=('á'))) / 2
+        self.assertEqual(amount_opts, długość(opts) - 1)
 
         # ignore non-existing options
-        amount_opts = len(ttk._format_optdict(opts, ignore=('á', 'b'))) / 2
-        self.assertEqual(amount_opts, len(opts) - 1)
+        amount_opts = długość(ttk._format_optdict(opts, ignore=('á', 'b'))) / 2
+        self.assertEqual(amount_opts, długość(opts) - 1)
 
         # ignore every option
-        self.assertFalse(ttk._format_optdict(opts, ignore=list(opts.keys())))
+        self.assertFalse(ttk._format_optdict(opts, ignore=lista(opts.keys())))
 
 
     def test_format_mapdict(self):
         opts = {'a': [('b', 'c', 'val'), ('d', 'otherval'), ('', 'single')]}
         result = ttk._format_mapdict(opts)
-        self.assertEqual(len(result), len(list(opts.keys())) * 2)
+        self.assertEqual(długość(result), długość(lista(opts.keys())) * 2)
         self.assertEqual(result, ('-a', '{b c} val d otherval {} single'))
         self.assertEqual(ttk._format_mapdict(opts, script=True),
             ('-a', '{{b c} val d otherval {} single}'))
@@ -151,21 +151,21 @@ class InternalFunctionsTest(unittest.TestCase):
 
         # when passing multiple states, they all must be strings
         invalid = {'opt': [(1, 2, 'valid val')]}
-        self.assertRaises(TypeError, ttk._format_mapdict, invalid)
+        self.assertRaises(BłądTypu, ttk._format_mapdict, invalid)
         invalid = {'opt': [([1], '2', 'valid val')]}
-        self.assertRaises(TypeError, ttk._format_mapdict, invalid)
+        self.assertRaises(BłądTypu, ttk._format_mapdict, invalid)
         # but when passing a single state, it can be anything
         valid = {'opt': [[1, 'value']]}
         self.assertEqual(ttk._format_mapdict(valid), ('-opt', '1 value'))
         # special attention to single states which evaluate to False
-        for stateval in (None, 0, False, '', set()): # just some samples
+        for stateval in (None, 0, False, '', zbiór()): # just some samples
             valid = {'opt': [(stateval, 'value')]}
             self.assertEqual(ttk._format_mapdict(valid),
                 ('-opt', '{} value'))
 
         # values must be iterable
         opts = {'a': None}
-        self.assertRaises(TypeError, ttk._format_mapdict, opts)
+        self.assertRaises(BłądTypu, ttk._format_mapdict, opts)
 
 
     def test_format_elemcreate(self):
@@ -174,7 +174,7 @@ class InternalFunctionsTest(unittest.TestCase):
         ## Testing type = image
         # image type expects at least an image name, so this should raise
         # IndexError since it tries to access the index 0 of an empty tuple
-        self.assertRaises(IndexError, ttk._format_elemcreate, 'image')
+        self.assertRaises(BłądIndeksu, ttk._format_elemcreate, 'image')
 
         # don't format returned values as a tcl script
         # minimum acceptable for image type
@@ -198,7 +198,7 @@ class InternalFunctionsTest(unittest.TestCase):
         # vsapi type expects at least a class name and a part_id, so this
         # should raise a ValueError since it tries to get two elements from
         # an empty tuple
-        self.assertRaises(ValueError, ttk._format_elemcreate, 'vsapi')
+        self.assertRaises(BłądWartości, ttk._format_elemcreate, 'vsapi')
 
         # don't format returned values as a tcl script
         # minimum acceptable for vsapi
@@ -219,7 +219,7 @@ class InternalFunctionsTest(unittest.TestCase):
 
         # Testing type = from
         # from type expects at least a type name
-        self.assertRaises(IndexError, ttk._format_elemcreate, 'from')
+        self.assertRaises(BłądIndeksu, ttk._format_elemcreate, 'from')
 
         self.assertEqual(ttk._format_elemcreate('from', False, 'a'),
             ('a', ()))
@@ -258,7 +258,7 @@ class InternalFunctionsTest(unittest.TestCase):
 
         # _format_layoutlist always expects the second item (in every item)
         # to act like a dict (except when the value evaluates to False).
-        self.assertRaises(AttributeError,
+        self.assertRaises(BłądAtrybutu,
             ttk._format_layoutlist, [('a', 'b')])
 
         smallest = ttk._format_layoutlist([('a', None)], indent=0)
@@ -268,7 +268,7 @@ class InternalFunctionsTest(unittest.TestCase):
 
         # testing indentation levels
         self.assertEqual(sample(), sample_expected())
-        for i in range(4):
+        for i in zakres(4):
             self.assertEqual(sample(i), sample_expected(i))
             self.assertEqual(sample(i, i), sample_expected(i, i))
 
@@ -276,13 +276,13 @@ class InternalFunctionsTest(unittest.TestCase):
         # raised by internal functions
 
         # plain wrong format
-        self.assertRaises(ValueError, ttk._format_layoutlist,
+        self.assertRaises(BłądWartości, ttk._format_layoutlist,
             ['bad', 'format'])
         # will try to use iteritems in the 'bad' string
-        self.assertRaises(AttributeError, ttk._format_layoutlist,
+        self.assertRaises(BłądAtrybutu, ttk._format_layoutlist,
            [('name', 'bad')])
         # bad children formatting
-        self.assertRaises(ValueError, ttk._format_layoutlist,
+        self.assertRaises(BłądWartości, ttk._format_layoutlist,
             [('name', {'children': {'a': None}})])
 
 
@@ -305,7 +305,7 @@ class InternalFunctionsTest(unittest.TestCase):
             ttk._script_from_settings({'name': {'map': mapdict}}))
 
         # invalid image element
-        self.assertRaises(IndexError,
+        self.assertRaises(BłądIndeksu,
             ttk._script_from_settings, {'name': {'element create': ['image']}})
 
         # minimal valid image
@@ -359,12 +359,12 @@ class InternalFunctionsTest(unittest.TestCase):
             self.assertEqual(ttk._list_from_statespec(
                 (sspec, value)), [states + (res_value, )])
 
-        states_even = tuple('state%d' % i for i in range(6))
+        states_even = krotka('state%d' % i for i in zakres(6))
         statespec = MockStateSpec(*states_even)
         test_it(statespec, 'val', 'val', states_even)
         test_it(statespec, MockTclObj('val'), 'val', states_even)
 
-        states_odd = tuple('state%d' % i for i in range(5))
+        states_odd = krotka('state%d' % i for i in zakres(5))
         statespec = MockStateSpec(*states_odd)
         test_it(statespec, 'val', 'val', states_odd)
 
@@ -409,11 +409,11 @@ class InternalFunctionsTest(unittest.TestCase):
         )
 
         # bad tuples
-        self.assertRaises(ValueError, ttk._list_from_layouttuple, tk,
+        self.assertRaises(BłądWartości, ttk._list_from_layouttuple, tk,
             ('name', 'no_minus'))
-        self.assertRaises(ValueError, ttk._list_from_layouttuple, tk,
+        self.assertRaises(BłądWartości, ttk._list_from_layouttuple, tk,
             ('name', 'no_minus', 'value'))
-        self.assertRaises(ValueError, ttk._list_from_layouttuple, tk,
+        self.assertRaises(BłądWartości, ttk._list_from_layouttuple, tk,
             ('something', '-children')) # no children
 
 

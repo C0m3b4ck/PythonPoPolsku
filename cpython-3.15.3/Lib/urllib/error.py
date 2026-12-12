@@ -16,7 +16,7 @@ import urllib.response
 __all__ = ['URLError', 'HTTPError', 'ContentTooShortError']
 
 
-class URLError(OSError):
+class URLError(BłądSystemuOperacyjnego):
     # URLError is a sub-type of OSError, but it doesn't share any of
     # the implementation. It overrides __init__ and __str__.
     # It sets self.args for compatibility with other OSError
@@ -54,11 +54,11 @@ class HTTPError(URLError, urllib.response.addinfourl):
 
     # since URLError specifies a .reason attribute, HTTPError should also
     #  provide this attribute. See issue13211 for discussion.
-    @property
+    @właściwość
     def reason(self):
         return self.msg
 
-    @property
+    @właściwość
     def headers(self):
         return self.hdrs
 

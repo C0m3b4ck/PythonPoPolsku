@@ -22,7 +22,7 @@ if support.PGO:
 
 # Look up which start methods are available to test
 import multiprocessing
-AVAILABLE_START_METHODS = set(multiprocessing.get_all_start_methods())
+AVAILABLE_START_METHODS = zbiór(multiprocessing.get_all_start_methods())
 
 # Issue #22332: Skip tests if sem_open implementation is broken.
 support.skip_if_broken_multiprocessing_synchronize()
@@ -138,7 +138,7 @@ def _make_launch_script(script_dir, script_basename, module_name, path=None):
     if path is None:
         path = "os.path.dirname(__file__)"
     else:
-        path = repr(path)
+        path = reprezentacja(path)
     source = launch_source % (path, module_name)
     to_return = make_script(script_dir, script_basename, source)
     importlib.invalidate_caches()
@@ -153,8 +153,8 @@ class MultiProcessingCmdLineMixin():
 
     def _check_output(self, script_name, exit_code, out, err):
         if verbose > 1:
-            print("Output from test script %r:" % script_name)
-            print(repr(out))
+            wyświetl("Output from test script %r:" % script_name)
+            wyświetl(reprezentacja(out))
         self.assertEqual(exit_code, 0)
         self.assertEqual(err.decode('utf-8'), '')
         expected_results = "%s -> [1, 4, 9]" % self.start_method

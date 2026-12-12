@@ -153,9 +153,9 @@ def xor(a, b):
 
 def concat(a, b):
     "Same as a + b, for a and b sequences."
-    if not hasattr(a, '__getitem__'):
-        msg = "'%s' object can't be concatenated" % type(a).__name__
-        raise TypeError(msg)
+    if not ma_atrybut(a, '__getitem__'):
+        msg = "'%s' object can't be concatenated" % rodzaj(a).__name__
+        raise BłądTypu(msg)
     return a + b
 
 def contains(a, b):
@@ -180,11 +180,11 @@ def getitem(a, b):
 
 def indexOf(a, b):
     "Return the first index of b in a."
-    for i, j in enumerate(a):
+    for i, j in wylicz(a):
         if j is b or j == b:
             return i
     else:
-        raise ValueError('sequence.index(x): x not in sequence')
+        raise BłądWartości('sequence.index(x): x not in sequence')
 
 def setitem(a, b, c):
     "Same as a[b] = c."
@@ -199,34 +199,34 @@ def length_hint(obj, default=0):
     over- or under-estimate by an arbitrary amount. The result will be an
     integer >= 0.
     """
-    if not isinstance(default, int):
+    if not jest_instancją(default, liczba_całkowita):
         msg = ("'%s' object cannot be interpreted as an integer" %
-               type(default).__name__)
-        raise TypeError(msg)
+               rodzaj(default).__name__)
+        raise BłądTypu(msg)
 
     try:
-        return len(obj)
-    except TypeError:
+        return długość(obj)
+    except BłądTypu:
         pass
 
     try:
-        hint = type(obj).__length_hint__
-    except AttributeError:
+        hint = rodzaj(obj).__length_hint__
+    except BłądAtrybutu:
         return default
 
     try:
         val = hint(obj)
-    except TypeError:
+    except BłądTypu:
         return default
-    if val is NotImplemented:
+    if val is Niezaimplementowane:
         return default
-    if not isinstance(val, int):
+    if not jest_instancją(val, liczba_całkowita):
         msg = ('__length_hint__ must be integer, not %s' %
-               type(val).__name__)
-        raise TypeError(msg)
+               rodzaj(val).__name__)
+        raise BłądTypu(msg)
     if val < 0:
         msg = '__length_hint__() should return >= 0'
-        raise ValueError(msg)
+        raise BłądWartości(msg)
     return val
 
 # Other Operations ************************************************************#
@@ -249,20 +249,20 @@ class attrgetter:
 
     def __init__(self, attr, /, *attrs):
         if not attrs:
-            if not isinstance(attr, str):
-                raise TypeError('attribute name must be a string')
+            if not jest_instancją(attr, tekst):
+                raise BłądTypu('attribute name must be a string')
             self._attrs = (attr,)
             names = attr.split('.')
             def func(obj):
                 for name in names:
-                    obj = getattr(obj, name)
+                    obj = pobierz_atrybut(obj, name)
                 return obj
             self._call = func
         else:
             self._attrs = (attr,) + attrs
-            getters = tuple(map(attrgetter, self._attrs))
+            getters = krotka(przekształć(attrgetter, self._attrs))
             def func(obj):
-                return tuple(getter(obj) for getter in getters)
+                return krotka(getter(obj) for getter in getters)
             self._call = func
 
     def __call__(self, obj, /):
@@ -271,7 +271,7 @@ class attrgetter:
     def __repr__(self):
         return '%s.%s(%s)' % (self.__class__.__module__,
                               self.__class__.__qualname__,
-                              ', '.join(map(repr, self._attrs)))
+                              ', '.join(przekształć(reprezentacja, self._attrs)))
 
     def __reduce__(self):
         return self.__class__, self._attrs
@@ -293,7 +293,7 @@ class itemgetter:
         else:
             self._items = items = (item,) + items
             def func(obj):
-                return tuple(obj[i] for i in items)
+                return krotka(obj[i] for i in items)
             self._call = func
 
     def __call__(self, obj, /):
@@ -302,7 +302,7 @@ class itemgetter:
     def __repr__(self):
         return '%s.%s(%s)' % (self.__class__.__module__,
                               self.__class__.__name__,
-                              ', '.join(map(repr, self._items)))
+                              ', '.join(przekształć(reprezentacja, self._items)))
 
     def __reduce__(self):
         return self.__class__, self._items
@@ -318,17 +318,17 @@ class methodcaller:
 
     def __init__(self, name, /, *args, **kwargs):
         self._name = name
-        if not isinstance(self._name, str):
-            raise TypeError('method name must be a string')
+        if not jest_instancją(self._name, tekst):
+            raise BłądTypu('method name must be a string')
         self._args = args
         self._kwargs = kwargs
 
     def __call__(self, obj, /):
-        return getattr(obj, self._name)(*self._args, **self._kwargs)
+        return pobierz_atrybut(obj, self._name)(*self._args, **self._kwargs)
 
     def __repr__(self):
-        args = [repr(self._name)]
-        args.extend(map(repr, self._args))
+        args = [reprezentacja(self._name)]
+        args.extend(przekształć(reprezentacja, self._args))
         args.extend('%s=%r' % (k, v) for k, v in self._kwargs.items())
         return '%s.%s(%s)' % (self.__class__.__module__,
                               self.__class__.__name__,
@@ -356,9 +356,9 @@ def iand(a, b):
 
 def iconcat(a, b):
     "Same as a += b, for a and b sequences."
-    if not hasattr(a, '__getitem__'):
-        msg = "'%s' object can't be concatenated" % type(a).__name__
-        raise TypeError(msg)
+    if not ma_atrybut(a, '__getitem__'):
+        msg = "'%s' object can't be concatenated" % rodzaj(a).__name__
+        raise BłądTypu(msg)
     a += b
     return a
 
@@ -420,7 +420,7 @@ def ixor(a, b):
 
 try:
     from _operator import *
-except ImportError:
+except BłądImportu:
     pass
 else:
     from _operator import __doc__  # noqa: F401

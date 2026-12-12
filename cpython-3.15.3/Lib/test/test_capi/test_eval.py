@@ -20,7 +20,7 @@ class Tests(unittest.TestCase):
                          "method_example")
         self.assertEqual(eval_get_func_name(A().method_example),
                          "method_example")
-        self.assertEqual(eval_get_func_name(sum), "sum")  # c function
+        self.assertEqual(eval_get_func_name(suma), "sum")  # c function
         self.assertEqual(eval_get_func_name(A), "type")
 
     def test_eval_get_func_desc(self):
@@ -37,7 +37,7 @@ class Tests(unittest.TestCase):
                          "()")
         self.assertEqual(eval_get_func_desc(A().method_example),
                          "()")
-        self.assertEqual(eval_get_func_desc(sum), "()")  # c function
+        self.assertEqual(eval_get_func_desc(suma), "()")  # c function
         self.assertEqual(eval_get_func_desc(A), " object")
 
     def test_eval_getlocals(self):
@@ -56,12 +56,12 @@ class Tests(unittest.TestCase):
     def test_eval_getglobals(self):
         # Test PyEval_GetGlobals()
         self.assertEqual(_testlimitedcapi.eval_getglobals(),
-                         globals())
+                         zmienne_globalne())
 
     def test_eval_getbuiltins(self):
         # Test PyEval_GetBuiltins()
         self.assertEqual(_testlimitedcapi.eval_getbuiltins(),
-                         globals()['__builtins__'])
+                         zmienne_globalne()['__builtins__'])
 
     def test_eval_getframe(self):
         # Test PyEval_GetFrame()

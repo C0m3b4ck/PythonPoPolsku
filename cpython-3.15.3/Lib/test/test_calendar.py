@@ -111,7 +111,7 @@ Mo Tu We Th Fr Sa Su      Mo Tu We Th Fr Sa Su      Mo Tu We Th Fr Sa Su
 """
 
 
-default_format = dict(year="year", month="month", encoding="ascii")
+default_format = słownik(year="year", month="month", encoding="ascii")
 
 result_2004_css = """<style>
 :root { color-scheme: light dark; }
@@ -412,7 +412,7 @@ class OutputTestCase(unittest.TestCase):
         lines = []
         for line in s.splitlines(keepends=False):
             # Drop texts, as they are locale dependent
-            if line and not filter(neitherspacenordigit, line):
+            if line and not filtruj(neitherspacenordigit, line):
                 lines.append(line)
         return lines
 
@@ -460,7 +460,7 @@ class OutputTestCase(unittest.TestCase):
     def test_yeardatescalendar(self):
         def shrink(cal):
             return [[[' '.join('{:02d}/{:02d}/{}'.format(
-                                d.month, d.day, str(d.year)[-2:]) for d in z)
+                                d.month, d.day, tekst(d.year)[-2:]) for d in z)
                             for z in y] for y in x] for x in cal]
         self.assertEqual(
             shrink(calendar.Calendar().yeardatescalendar(2004)),
@@ -503,8 +503,8 @@ class OutputTestCase(unittest.TestCase):
             calendar.TextCalendar().formatmonth(2017, -1)
 
     def test_illegal_month_error_bases(self):
-        self.assertIsSubclass(calendar.IllegalMonthError, ValueError)
-        self.assertIsSubclass(calendar.IllegalMonthError, IndexError)
+        self.assertIsSubclass(calendar.IllegalMonthError, BłądWartości)
+        self.assertIsSubclass(calendar.IllegalMonthError, BłądIndeksu)
 
     def test_formatmonthname_with_year(self):
         self.assertEqual(
@@ -549,19 +549,19 @@ class OutputTestCase(unittest.TestCase):
         # gh-140212: formatmonthpage must not accept a 'width' argument.
         cal = calendar.HTMLCalendar()
         self.assertIn(b'class="month">June 2009', cal.formatmonthpage(2009, 6))
-        self.assertRaises(TypeError, cal.formatmonthpage, 2009, 6, width=3)
+        self.assertRaises(BłądTypu, cal.formatmonthpage, 2009, 6, width=3)
 
 
 class CalendarTestCase(unittest.TestCase):
 
     def test_deprecation_warning(self):
         with self.assertWarnsRegex(
-            DeprecationWarning,
+            OstrzeżeniePrzestarzenia,
             "The 'January' attribute is deprecated, use 'JANUARY' instead"
         ):
             calendar.January
         with self.assertWarnsRegex(
-            DeprecationWarning,
+            OstrzeżeniePrzestarzenia,
             "The 'February' attribute is deprecated, use 'FEBRUARY' instead"
         ):
             calendar.February
@@ -577,9 +577,9 @@ class CalendarTestCase(unittest.TestCase):
         self.assertEqual(calendar.isleap(2003), 0)
 
     def test_setfirstweekday(self):
-        self.assertRaises(TypeError, calendar.setfirstweekday, 'flabber')
-        self.assertRaises(ValueError, calendar.setfirstweekday, -1)
-        self.assertRaises(ValueError, calendar.setfirstweekday, 200)
+        self.assertRaises(BłądTypu, calendar.setfirstweekday, 'flabber')
+        self.assertRaises(BłądWartości, calendar.setfirstweekday, -1)
+        self.assertRaises(BłądWartości, calendar.setfirstweekday, 200)
         orig = calendar.firstweekday()
         calendar.setfirstweekday(calendar.SUNDAY)
         self.assertEqual(calendar.firstweekday(), calendar.SUNDAY)
@@ -592,31 +592,31 @@ class CalendarTestCase(unittest.TestCase):
             calendar.setfirstweekday(123)
 
     def test_enumerate_weekdays(self):
-        self.assertRaises(IndexError, calendar.day_abbr.__getitem__, -10)
-        self.assertRaises(IndexError, calendar.day_name.__getitem__, 10)
-        self.assertEqual(len([d for d in calendar.day_abbr]), 7)
+        self.assertRaises(BłądIndeksu, calendar.day_abbr.__getitem__, -10)
+        self.assertRaises(BłądIndeksu, calendar.day_name.__getitem__, 10)
+        self.assertEqual(długość([d for d in calendar.day_abbr]), 7)
 
     def test_days(self):
         for attr in "day_name", "day_abbr":
-            value = getattr(calendar, attr)
-            self.assertEqual(len(value), 7)
-            self.assertEqual(len(value[:]), 7)
+            value = pobierz_atrybut(calendar, attr)
+            self.assertEqual(długość(value), 7)
+            self.assertEqual(długość(value[:]), 7)
             # ensure they're all unique
-            self.assertEqual(len(set(value)), 7)
+            self.assertEqual(długość(zbiór(value)), 7)
             # verify it "acts like a sequence" in two forms of iteration
-            self.assertEqual(value[::-1], list(reversed(value)))
+            self.assertEqual(value[::-1], lista(odwróć(value)))
 
     def test_months(self):
         for attr in ("month_name", "month_abbr", "standalone_month_name",
                      "standalone_month_abbr"):
-            value = getattr(calendar, attr)
-            self.assertEqual(len(value), 13)
-            self.assertEqual(len(value[:]), 13)
+            value = pobierz_atrybut(calendar, attr)
+            self.assertEqual(długość(value), 13)
+            self.assertEqual(długość(value[:]), 13)
             self.assertEqual(value[0], "")
             # ensure they're all unique
-            self.assertEqual(len(set(value)), 13)
+            self.assertEqual(długość(zbiór(value)), 13)
             # verify it "acts like a sequence" in two forms of iteration
-            self.assertEqual(value[::-1], list(reversed(value)))
+            self.assertEqual(value[::-1], lista(odwróć(value)))
 
     @support.run_with_locale('LC_ALL', 'pl_PL')
     @unittest.skipUnless(sys.platform == 'darwin' or platform.libc_ver()[0] == 'glibc',
@@ -632,11 +632,11 @@ class CalendarTestCase(unittest.TestCase):
             "lip", "sie", "wrz", "paź", "lis", "gru"
         ]
         self.assertEqual(
-            list(calendar.standalone_month_name),
+            lista(calendar.standalone_month_name),
             expected_standalone_month_names
         )
         self.assertEqual(
-            list(calendar.standalone_month_abbr),
+            lista(calendar.standalone_month_abbr),
             expected_standalone_month_abbr
         )
 
@@ -645,10 +645,10 @@ class CalendarTestCase(unittest.TestCase):
         # equal to the regular month names and abbreviations for
         # the "C" locale.
         with calendar.different_locale("C"):
-            self.assertListEqual(list(calendar.month_name),
-                                 list(calendar.standalone_month_name))
-            self.assertListEqual(list(calendar.month_abbr),
-                                 list(calendar.standalone_month_abbr))
+            self.assertListEqual(lista(calendar.month_name),
+                                 lista(calendar.standalone_month_name))
+            self.assertListEqual(lista(calendar.month_abbr),
+                                 lista(calendar.standalone_month_abbr))
 
     def test_locale_text_calendar(self):
         try:
@@ -659,34 +659,34 @@ class CalendarTestCase(unittest.TestCase):
         except locale.Error:
             # cannot set the system default locale -- skip rest of test
             raise unittest.SkipTest('cannot set the system default locale')
-        self.assertIsInstance(local_weekday, str)
-        self.assertIsInstance(local_weekday_abbr, str)
-        self.assertIsInstance(local_month, str)
-        self.assertEqual(len(local_weekday), 10)
-        self.assertEqual(len(local_weekday_abbr), 3)
-        self.assertGreaterEqual(len(local_month), 10)
+        self.assertIsInstance(local_weekday, tekst)
+        self.assertIsInstance(local_weekday_abbr, tekst)
+        self.assertIsInstance(local_month, tekst)
+        self.assertEqual(długość(local_weekday), 10)
+        self.assertEqual(długość(local_weekday_abbr), 3)
+        self.assertGreaterEqual(długość(local_month), 10)
 
         cal = calendar.LocaleTextCalendar(locale=None)
         local_weekday = cal.formatweekday(1, 10)
         local_weekday_abbr = cal.formatweekday(1, 3)
         local_month = cal.formatmonthname(2010, 10, 10)
-        self.assertIsInstance(local_weekday, str)
-        self.assertIsInstance(local_weekday_abbr, str)
-        self.assertIsInstance(local_month, str)
-        self.assertEqual(len(local_weekday), 10)
-        self.assertEqual(len(local_weekday_abbr), 3)
-        self.assertGreaterEqual(len(local_month), 10)
+        self.assertIsInstance(local_weekday, tekst)
+        self.assertIsInstance(local_weekday_abbr, tekst)
+        self.assertIsInstance(local_month, tekst)
+        self.assertEqual(długość(local_weekday), 10)
+        self.assertEqual(długość(local_weekday_abbr), 3)
+        self.assertGreaterEqual(długość(local_month), 10)
 
         cal = calendar.LocaleTextCalendar(locale='C')
         local_weekday = cal.formatweekday(1, 10)
         local_weekday_abbr = cal.formatweekday(1, 3)
         local_month = cal.formatmonthname(2010, 10, 10)
-        self.assertIsInstance(local_weekday, str)
-        self.assertIsInstance(local_weekday_abbr, str)
-        self.assertIsInstance(local_month, str)
-        self.assertEqual(len(local_weekday), 10)
-        self.assertEqual(len(local_weekday_abbr), 3)
-        self.assertGreaterEqual(len(local_month), 10)
+        self.assertIsInstance(local_weekday, tekst)
+        self.assertIsInstance(local_weekday_abbr, tekst)
+        self.assertIsInstance(local_month, tekst)
+        self.assertEqual(długość(local_weekday), 10)
+        self.assertEqual(długość(local_weekday_abbr), 3)
+        self.assertGreaterEqual(długość(local_month), 10)
 
     def test_locale_html_calendar(self):
         try:
@@ -696,20 +696,20 @@ class CalendarTestCase(unittest.TestCase):
         except locale.Error:
             # cannot set the system default locale -- skip rest of test
             raise unittest.SkipTest('cannot set the system default locale')
-        self.assertIsInstance(local_weekday, str)
-        self.assertIsInstance(local_month, str)
+        self.assertIsInstance(local_weekday, tekst)
+        self.assertIsInstance(local_month, tekst)
 
         cal = calendar.LocaleHTMLCalendar(locale=None)
         local_weekday = cal.formatweekday(1)
         local_month = cal.formatmonthname(2010, 10)
-        self.assertIsInstance(local_weekday, str)
-        self.assertIsInstance(local_month, str)
+        self.assertIsInstance(local_weekday, tekst)
+        self.assertIsInstance(local_month, tekst)
 
         cal = calendar.LocaleHTMLCalendar(locale='C')
         local_weekday = cal.formatweekday(1)
         local_month = cal.formatmonthname(2010, 10)
-        self.assertIsInstance(local_weekday, str)
-        self.assertIsInstance(local_month, str)
+        self.assertIsInstance(local_weekday, tekst)
+        self.assertIsInstance(local_month, tekst)
 
     def test_locale_calendars_reset_locale_properly(self):
         # ensure that Locale{Text,HTML}Calendar resets the locale properly
@@ -723,18 +723,18 @@ class CalendarTestCase(unittest.TestCase):
         except locale.Error:
             # cannot set the system default locale -- skip rest of test
             raise unittest.SkipTest('cannot set the system default locale')
-        self.assertIsInstance(local_weekday, str)
-        self.assertIsInstance(local_weekday_abbr, str)
-        self.assertIsInstance(local_month, str)
-        self.assertEqual(len(local_weekday), 10)
-        self.assertEqual(len(local_weekday_abbr), 3)
-        self.assertGreaterEqual(len(local_month), 10)
+        self.assertIsInstance(local_weekday, tekst)
+        self.assertIsInstance(local_weekday_abbr, tekst)
+        self.assertIsInstance(local_month, tekst)
+        self.assertEqual(długość(local_weekday), 10)
+        self.assertEqual(długość(local_weekday_abbr), 3)
+        self.assertGreaterEqual(długość(local_month), 10)
 
         cal = calendar.LocaleHTMLCalendar(locale='')
         local_weekday = cal.formatweekday(1)
         local_month = cal.formatmonthname(2010, 10)
-        self.assertIsInstance(local_weekday, str)
-        self.assertIsInstance(local_month, str)
+        self.assertIsInstance(local_weekday, tekst)
+        self.assertIsInstance(local_month, tekst)
 
         new_october = calendar.TextCalendar().formatmonthname(2010, 10, 10)
         self.assertEqual(old_october, new_october)
@@ -765,8 +765,8 @@ class CalendarTestCase(unittest.TestCase):
             'Malay', 'ms_MY.UTF8'
     )
     def test_locale_calendar_short_weekday_names(self):
-        names = (datetime.date(2001, 1, i+1).strftime('%A') for i in range(7))
-        max_length = max(map(len, names))
+        names = (datetime.date(2001, 1, i+1).strftime('%A') for i in zakres(7))
+        max_length = maksimum(przekształć(długość, names))
         if max_length >= 9:
             self.skipTest('weekday names are too long')
 
@@ -793,10 +793,10 @@ class CalendarTestCase(unittest.TestCase):
             'Russian', 'ru_RU.UTF-8',
     )
     def test_locale_calendar_long_weekday_names(self):
-        names = (datetime.date(2001, 1, i+1).strftime('%A') for i in range(7))
-        max_length = max(map(len, names))
-        abbrev_names = (datetime.date(2001, 1, i+1).strftime('%a') for i in range(7))
-        abbrev_max_length = max(map(len, abbrev_names))
+        names = (datetime.date(2001, 1, i+1).strftime('%A') for i in zakres(7))
+        max_length = maksimum(przekształć(długość, names))
+        abbrev_names = (datetime.date(2001, 1, i+1).strftime('%a') for i in zakres(7))
+        abbrev_max_length = maksimum(przekształć(długość, abbrev_names))
 
         if max_length <= 9:
             self.skipTest('weekday names are too short')
@@ -848,40 +848,40 @@ class CalendarTestCase(unittest.TestCase):
 
     def test_itermonthdays3(self):
         # ensure itermonthdays3 doesn't overflow after datetime.MAXYEAR
-        list(calendar.Calendar().itermonthdays3(datetime.MAXYEAR, 12))
+        lista(calendar.Calendar().itermonthdays3(datetime.MAXYEAR, 12))
 
     def test_itermonthdays4(self):
         cal = calendar.Calendar(firstweekday=3)
-        days = list(cal.itermonthdays4(2001, 2))
+        days = lista(cal.itermonthdays4(2001, 2))
         self.assertEqual(days[0], (2001, 2, 1, 3))
         self.assertEqual(days[-1], (2001, 2, 28, 2))
 
     def test_itermonthdays(self):
-        for firstweekday in range(7):
+        for firstweekday in zakres(7):
             cal = calendar.Calendar(firstweekday)
             # Test the extremes, see #28253 and #26650
             for y, m in [(1, 1), (9999, 12)]:
-                days = list(cal.itermonthdays(y, m))
-                self.assertIn(len(days), (35, 42))
+                days = lista(cal.itermonthdays(y, m))
+                self.assertIn(długość(days), (35, 42))
         # Test a short month
         cal = calendar.Calendar(firstweekday=3)
-        days = list(cal.itermonthdays(2001, 2))
-        self.assertEqual(days, list(range(1, 29)))
+        days = lista(cal.itermonthdays(2001, 2))
+        self.assertEqual(days, lista(zakres(1, 29)))
 
     def test_itermonthdays2(self):
-        for firstweekday in range(7):
+        for firstweekday in zakres(7):
             cal = calendar.Calendar(firstweekday)
             # Test the extremes, see #28253 and #26650
             for y, m in [(1, 1), (9999, 12)]:
-                days = list(cal.itermonthdays2(y, m))
+                days = lista(cal.itermonthdays2(y, m))
                 self.assertEqual(days[0][1], firstweekday)
                 self.assertEqual(days[-1][1], (firstweekday - 1) % 7)
 
     def test_iterweekdays(self):
-        week0 = list(range(7))
-        for firstweekday in range(7):
+        week0 = lista(zakres(7))
+        for firstweekday in zakres(7):
             cal = calendar.Calendar(firstweekday)
-            week = list(cal.iterweekdays())
+            week = lista(cal.iterweekdays())
             expected = week0[firstweekday:] + week0[:firstweekday]
             self.assertEqual(week, expected)
 
@@ -896,9 +896,9 @@ class MonthCalendarTestCase(unittest.TestCase):
 
     def check_weeks(self, year, month, weeks):
         cal = calendar.monthcalendar(year, month)
-        self.assertEqual(len(cal), len(weeks))
-        for i in range(len(weeks)):
-            self.assertEqual(weeks[i], sum(day != 0 for day in cal[i]))
+        self.assertEqual(długość(cal), długość(weeks))
+        for i in zakres(długość(weeks)):
+            self.assertEqual(weeks[i], suma(day != 0 for day in cal[i]))
 
 
 class MondayTestCase(MonthCalendarTestCase):
@@ -1118,7 +1118,7 @@ class CommandLineTestCase(unittest.TestCase):
 
     def assertCLIFails(self, *args):
         with self.captured_stderr_with_buffer() as stderr:
-            self.assertRaises(SystemExit, calendar.main, args)
+            self.assertRaises(WyjścieSystemowe, calendar.main, args)
         stderr = stderr.buffer.read()
         self.assertIn(b'usage:', stderr)
         return stderr
@@ -1141,7 +1141,7 @@ class CommandLineTestCase(unittest.TestCase):
 
         # special case: stdout but sys.exit()
         with self.captured_stdout_with_buffer() as output:
-            self.assertRaises(SystemExit, calendar.main, ['-h'])
+            self.assertRaises(WyjścieSystemowe, calendar.main, ['-h'])
         output = output.buffer.read()
         self.assertIn(b'usage:', output)
         self.assertIn(b'--help', output)
@@ -1193,7 +1193,7 @@ class CommandLineTestCase(unittest.TestCase):
                 locale.setlocale(locale.LC_TIME, (lang, enc))
             finally:
                 locale.setlocale(locale.LC_TIME, oldlocale)
-        except (locale.Error, ValueError):
+        except (locale.Error, BłądWartości):
             self.skipTest('cannot set the system default locale')
         for run in self.runners:
             for type in ('text', 'html'):

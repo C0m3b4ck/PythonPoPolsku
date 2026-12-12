@@ -29,7 +29,7 @@ class PullDOM(xml.sax.ContentHandler):
         self.push = self.elementStack.append
         try:
             self.pop = self.elementStack.pop
-        except AttributeError:
+        except BłądAtrybutu:
             # use class' pop instead
             pass
         self._ns_contexts = [{XML_NAMESPACE:'xml'}] # contains uri -> prefix dicts
@@ -45,7 +45,7 @@ class PullDOM(xml.sax.ContentHandler):
         self._locator = locator
 
     def startPrefixMapping(self, prefix, uri):
-        if not hasattr(self, '_xmlns_attrs'):
+        if not ma_atrybut(self, '_xmlns_attrs'):
             self._xmlns_attrs = []
         self._xmlns_attrs.append((prefix or 'xmlns', uri))
         self._ns_contexts.append(self._current_context.copy())
@@ -57,7 +57,7 @@ class PullDOM(xml.sax.ContentHandler):
     def startElementNS(self, name, tagName , attrs):
         # Retrieve xml namespace declaration attributes.
         xmlns_uri = 'http://www.w3.org/2000/xmlns/'
-        xmlns_attrs = getattr(self, '_xmlns_attrs', None)
+        xmlns_attrs = pobierz_atrybut(self, '_xmlns_attrs', None)
         if xmlns_attrs is not None:
             for aname, value in xmlns_attrs:
                 attrs._attrs[(xmlns_uri, aname)] = value
@@ -185,7 +185,7 @@ class PullDOM(xml.sax.ContentHandler):
                 n = self.document.createComment(e[0][1])
                 e[0] = (COMMENT, n)
             else:
-                raise AssertionError("Unknown pending event ",e[0][0])
+                raise BłądWarunku("Unknown pending event ",e[0][0])
             self.lastEvent[1] = e
             self.lastEvent = e
         self.pending_events = None
@@ -201,7 +201,7 @@ class PullDOM(xml.sax.ContentHandler):
 
 class ErrorHandler:
     def warning(self, exception):
-        print(exception)
+        wyświetl(exception)
     def error(self, exception):
         raise exception
     def fatalError(self, exception):
@@ -214,7 +214,7 @@ class DOMEventStream:
         self.stream = stream
         self.parser = parser
         self.bufsize = bufsize
-        if not hasattr(self.parser, 'feed'):
+        if not ma_atrybut(self.parser, 'feed'):
             self.getEvent = self._slurp
         self.reset()
 
@@ -229,7 +229,7 @@ class DOMEventStream:
         rc = self.getEvent()
         if rc:
             return rc
-        raise StopIteration
+        raise ZatrzymanieIteracji
 
     def __iter__(self):
         return self
@@ -331,8 +331,8 @@ def parse(stream_or_string, parser=None, bufsize=None):
     """Return a DOMEventStream for the given file name or file object."""
     if bufsize is None:
         bufsize = default_bufsize
-    if isinstance(stream_or_string, str):
-        stream = open(stream_or_string, 'rb')
+    if jest_instancją(stream_or_string, tekst):
+        stream = otwórz(stream_or_string, 'rb')
     else:
         stream = stream_or_string
     if not parser:
@@ -343,7 +343,7 @@ def parseString(string, parser=None):
     """Return a DOMEventStream for the given string."""
     from io import StringIO
 
-    bufsize = len(string)
+    bufsize = długość(string)
     buf = StringIO(string)
     if not parser:
         parser = xml.sax.make_parser()

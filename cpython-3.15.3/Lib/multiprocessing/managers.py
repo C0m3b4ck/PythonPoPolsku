@@ -35,7 +35,7 @@ from . import util
 from . import get_context
 try:
     from . import shared_memory
-except ImportError:
+except BłądImportu:
     HAS_SHMEM = False
 else:
     HAS_SHMEM = True
@@ -49,9 +49,9 @@ def reduce_array(a):
     return array.array, (a.typecode, a.tobytes())
 reduction.register(array.array, reduce_array)
 
-view_types = [type(getattr({}, name)()) for name in ('items','keys','values')]
+view_types = [rodzaj(pobierz_atrybut({}, name)()) for name in ('items','keys','values')]
 def rebuild_as_list(obj):
-    return list, (list(obj),)
+    return lista, (lista(obj),)
 for view_type in view_types:
     reduction.register(view_type, rebuild_as_list)
 del view_type, view_types
@@ -60,7 +60,7 @@ del view_type, view_types
 # Type for identifying shared objects
 #
 
-class Token(object):
+class Token(obiekt):
     '''
     Type to uniquely identify a shared object
     '''
@@ -100,20 +100,20 @@ def convert_to_error(kind, result):
     if kind == '#ERROR':
         return result
     elif kind in ('#TRACEBACK', '#UNSERIALIZABLE'):
-        if not isinstance(result, str):
-            raise TypeError(
+        if not jest_instancją(result, tekst):
+            raise BłądTypu(
                 "Result {0!r} (kind '{1}') type is {2}, not str".format(
-                    result, kind, type(result)))
+                    result, kind, rodzaj(result)))
         if kind == '#UNSERIALIZABLE':
             return RemoteError('Unserializable message: %s\n' % result)
         else:
             return RemoteError(result)
     else:
-        return ValueError('Unrecognized message type {!r}'.format(kind))
+        return BłądWartości('Unrecognized message type {!r}'.format(kind))
 
-class RemoteError(Exception):
+class RemoteError(Wyjątek):
     def __str__(self):
-        return ('\n' + '-'*75 + '\n' + str(self.args[0]) + '-'*75)
+        return ('\n' + '-'*75 + '\n' + tekst(self.args[0]) + '-'*75)
 
 #
 # Functions for finding the method names of an object
@@ -124,9 +124,9 @@ def all_methods(obj):
     Return a list of names of methods of `obj`
     '''
     temp = []
-    for name in dir(obj):
-        func = getattr(obj, name)
-        if callable(func):
+    for name in spis_atrybutów(obj):
+        func = pobierz_atrybut(obj, name)
+        if wywoływalny(func):
             temp.append(name)
     return temp
 
@@ -140,7 +140,7 @@ def public_methods(obj):
 # Server which is run in a process controlled by a manager
 #
 
-class Server(object):
+class Server(obiekt):
     '''
     Server class which runs in a process controlled by a manager object
     '''
@@ -148,10 +148,10 @@ class Server(object):
               'debug_info', 'number_of_objects', 'dummy', 'incref', 'decref']
 
     def __init__(self, registry, address, authkey, serializer):
-        if not isinstance(authkey, bytes):
-            raise TypeError(
+        if not jest_instancją(authkey, bajty):
+            raise BłądTypu(
                 "Authkey {0!r} is type {1!s}, not bytes".format(
-                    authkey, type(authkey)))
+                    authkey, rodzaj(authkey)))
         self.registry = registry
         self.authkey = process.AuthenticationString(authkey)
         Listener, Client = listener_client[serializer]
@@ -178,7 +178,7 @@ class Server(object):
             try:
                 while not self.stop_event.is_set():
                     self.stop_event.wait(1)
-            except (KeyboardInterrupt, SystemExit):
+            except (PrzerwanieKlawiatury, WyjścieSystemowe):
                 pass
         finally:
             if sys.stdout != sys.__stdout__: # what about stderr?
@@ -191,7 +191,7 @@ class Server(object):
         while True:
             try:
                 c = self.listener.accept()
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 continue
             t = threading.Thread(target=self.handle_request, args=(c,))
             t.daemon = True
@@ -205,23 +205,23 @@ class Server(object):
             request = c.recv()
             ignore, funcname, args, kwds = request
             assert funcname in self.public, '%r unrecognized' % funcname
-            func = getattr(self, funcname)
-        except Exception:
+            func = pobierz_atrybut(self, funcname)
+        except Wyjątek:
             msg = ('#TRACEBACK', format_exc())
         else:
             try:
                 result = func(c, *args, **kwds)
-            except Exception:
+            except Wyjątek:
                 msg = ('#TRACEBACK', format_exc())
             else:
                 msg = ('#RETURN', result)
 
         try:
             c.send(msg)
-        except Exception as e:
+        except Wyjątek as e:
             try:
                 c.send(('#TRACEBACK', format_exc()))
-            except Exception:
+            except Wyjątek:
                 pass
             util.info('Failure to send message: %r', msg)
             util.info(' ... request was %r', request)
@@ -233,7 +233,7 @@ class Server(object):
         '''
         try:
             self._handle_request(conn)
-        except SystemExit:
+        except WyjścieSystemowe:
             # Server.serve_client() calls sys.exit(0) on EOF
             pass
         finally:
@@ -258,24 +258,24 @@ class Server(object):
                 ident, methodname, args, kwds = request
                 try:
                     obj, exposed, gettypeid = id_to_obj[ident]
-                except KeyError as ke:
+                except BłądKlucza as ke:
                     try:
                         obj, exposed, gettypeid = \
                             self.id_to_local_proxy_obj[ident]
-                    except KeyError:
+                    except BłądKlucza:
                         raise ke
 
                 if methodname not in exposed:
-                    raise AttributeError(
+                    raise BłądAtrybutu(
                         'method %r of %r object is not in exposed=%r' %
-                        (methodname, type(obj), exposed)
+                        (methodname, rodzaj(obj), exposed)
                         )
 
-                function = getattr(obj, methodname)
+                function = pobierz_atrybut(obj, methodname)
 
                 try:
                     res = function(*args, **kwds)
-                except Exception as e:
+                except Wyjątek as e:
                     msg = ('#ERROR', e)
                 else:
                     typeid = gettypeid and gettypeid.get(methodname, None)
@@ -286,7 +286,7 @@ class Server(object):
                     else:
                         msg = ('#RETURN', res)
 
-            except AttributeError:
+            except BłądAtrybutu:
                 if methodname is None:
                     msg = ('#TRACEBACK', format_exc())
                 else:
@@ -296,23 +296,23 @@ class Server(object):
                             self, conn, ident, obj, *args, **kwds
                             )
                         msg = ('#RETURN', result)
-                    except Exception:
+                    except Wyjątek:
                         msg = ('#TRACEBACK', format_exc())
 
-            except EOFError:
+            except BłądKońcaPliku:
                 util.debug('got EOF -- exiting thread serving %r',
                            threading.current_thread().name)
                 sys.exit(0)
 
-            except Exception:
+            except Wyjątek:
                 msg = ('#TRACEBACK', format_exc())
 
             try:
                 try:
                     send(msg)
-                except Exception:
+                except Wyjątek:
                     send(('#UNSERIALIZABLE', format_exc()))
-            except Exception as e:
+            except Wyjątek as e:
                 util.info('exception in thread serving %r',
                         threading.current_thread().name)
                 util.info(' ... message was %r', msg)
@@ -324,10 +324,10 @@ class Server(object):
         return obj
 
     def fallback_str(self, conn, ident, obj):
-        return str(obj)
+        return tekst(obj)
 
     def fallback_repr(self, conn, ident, obj):
-        return repr(obj)
+        return reprezentacja(obj)
 
     fallback_mapping = {
         '__str__':fallback_str,
@@ -345,13 +345,13 @@ class Server(object):
         # Perhaps include debug info about 'c'?
         with self.mutex:
             result = []
-            keys = list(self.id_to_refcount.keys())
+            keys = lista(self.id_to_refcount.keys())
             keys.sort()
             for ident in keys:
                 if ident != '0':
                     result.append('  %s:       refcount=%s\n    %s' %
                                   (ident, self.id_to_refcount[ident],
-                                   str(self.id_to_obj[ident][0])[:75]))
+                                   tekst(self.id_to_obj[ident][0])[:75]))
             return '\n'.join(result)
 
     def number_of_objects(self, c):
@@ -359,7 +359,7 @@ class Server(object):
         Number of shared objects
         '''
         # Doesn't use (len(self.id_to_obj) - 1) as we shouldn't count ident='0'
-        return len(self.id_to_refcount)
+        return długość(self.id_to_refcount)
 
     def shutdown(self, c):
         '''
@@ -383,8 +383,8 @@ class Server(object):
                       self.registry[typeid]
 
             if callable is None:
-                if kwds or (len(args) != 1):
-                    raise ValueError(
+                if kwds or (długość(args) != 1):
+                    raise BłądWartości(
                         "Without callable, must have one non-keyword argument")
                 obj = args[0]
             else:
@@ -393,28 +393,28 @@ class Server(object):
             if exposed is None:
                 exposed = public_methods(obj)
             if method_to_typeid is not None:
-                if not isinstance(method_to_typeid, dict):
-                    raise TypeError(
+                if not jest_instancją(method_to_typeid, słownik):
+                    raise BłądTypu(
                         "Method_to_typeid {0!r}: type {1!s}, not dict".format(
-                            method_to_typeid, type(method_to_typeid)))
-                exposed = list(exposed) + list(method_to_typeid)
+                            method_to_typeid, rodzaj(method_to_typeid)))
+                exposed = lista(exposed) + lista(method_to_typeid)
 
-            ident = '%x' % id(obj)  # convert to string because xmlrpclib
+            ident = '%x' % identyfikator(obj)  # convert to string because xmlrpclib
                                     # only has 32 bit signed integers
             util.debug('%r callable returned object with id %r', typeid, ident)
 
-            self.id_to_obj[ident] = (obj, set(exposed), method_to_typeid)
+            self.id_to_obj[ident] = (obj, zbiór(exposed), method_to_typeid)
             if ident not in self.id_to_refcount:
                 self.id_to_refcount[ident] = 0
 
         self.incref(c, ident)
-        return ident, tuple(exposed)
+        return ident, krotka(exposed)
 
     def get_methods(self, c, token):
         '''
         Return the methods of the shared object indicated by token
         '''
-        return tuple(self.id_to_obj[token.id][1])
+        return krotka(self.id_to_obj[token.id][1])
 
     def accept_connection(self, c, name):
         '''
@@ -428,7 +428,7 @@ class Server(object):
         with self.mutex:
             try:
                 self.id_to_refcount[ident] += 1
-            except KeyError as ke:
+            except BłądKlucza as ke:
                 # If no external references exist but an internal (to the
                 # manager) still does and a new external reference is created
                 # from it, restore the manager's tracking of it from the
@@ -449,7 +449,7 @@ class Server(object):
 
         with self.mutex:
             if self.id_to_refcount[ident] <= 0:
-                raise AssertionError(
+                raise BłądWarunku(
                     "Id {0!s} ({1!r}) has refcount {2:n}, not 1+".format(
                         ident, self.id_to_obj[ident],
                         self.id_to_refcount[ident]))
@@ -473,7 +473,7 @@ class Server(object):
 # Class to represent state of a manager
 #
 
-class State(object):
+class State(obiekt):
     __slots__ = ['value']
     INITIAL = 0
     STARTED = 1
@@ -492,7 +492,7 @@ listener_client = {
 # Definition of BaseManager
 #
 
-class BaseManager(object):
+class BaseManager(obiekt):
     '''
     Base class for managers
     '''
@@ -549,20 +549,20 @@ class BaseManager(object):
                 raise ProcessError(
                     "Unknown state {!r}".format(self._state.value))
 
-        if initializer is not None and not callable(initializer):
-            raise TypeError('initializer must be a callable')
+        if initializer is not None and not wywoływalny(initializer):
+            raise BłądTypu('initializer must be a callable')
 
         # pipe over which we will retrieve address of server
         reader, writer = connection.Pipe(duplex=False)
 
         # spawn process which runs a server
         self._process = self._ctx.Process(
-            target=type(self)._run_server,
+            target=rodzaj(self)._run_server,
             args=(self._registry, self._address, self._authkey,
                   self._serializer, writer, initializer, initargs),
             )
-        ident = ':'.join(str(i) for i in self._process._identity)
-        self._process.name = type(self).__name__  + '-' + ident
+        ident = ':'.join(tekst(i) for i in self._process._identity)
+        self._process.name = rodzaj(self).__name__  + '-' + ident
         self._process.start()
 
         # get address of server
@@ -573,13 +573,13 @@ class BaseManager(object):
         # register a finalizer
         self._state.value = State.STARTED
         self.shutdown = util.Finalize(
-            self, type(self)._finalize_manager,
+            self, rodzaj(self)._finalize_manager,
             args=(self._process, self._address, self._authkey, self._state,
                   self._Client, self._shutdown_timeout),
             exitpriority=0
             )
 
-    @classmethod
+    @metoda_klasowa
     def _run_server(cls, registry, address, authkey, serializer, writer,
                     initializer=None, initargs=()):
         '''
@@ -659,7 +659,7 @@ class BaseManager(object):
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.shutdown()
 
-    @staticmethod
+    @metoda_statyczna
     def _finalize_manager(process, address, authkey, state, _Client,
                           shutdown_timeout):
         '''
@@ -673,13 +673,13 @@ class BaseManager(object):
                     dispatch(conn, None, 'shutdown')
                 finally:
                     conn.close()
-            except Exception:
+            except Wyjątek:
                 pass
 
             process.join(timeout=shutdown_timeout)
             if process.is_alive():
                 util.info('manager still alive')
-                if hasattr(process, 'terminate'):
+                if ma_atrybut(process, 'terminate'):
                     util.info('trying to `terminate()` manager process')
                     process.terminate()
                     process.join(timeout=shutdown_timeout)
@@ -691,14 +691,14 @@ class BaseManager(object):
         state.value = State.SHUTDOWN
         try:
             del BaseProxy._address_to_local[address]
-        except KeyError:
+        except BłądKlucza:
             pass
 
-    @property
+    @właściwość
     def address(self):
         return self._address
 
-    @classmethod
+    @metoda_klasowa
     def register(cls, typeid, callable=None, proxytype=None, exposed=None,
                  method_to_typeid=None, create_method=True):
         '''
@@ -710,15 +710,15 @@ class BaseManager(object):
         if proxytype is None:
             proxytype = AutoProxy
 
-        exposed = exposed or getattr(proxytype, '_exposed_', None)
+        exposed = exposed or pobierz_atrybut(proxytype, '_exposed_', None)
 
         method_to_typeid = method_to_typeid or \
-                           getattr(proxytype, '_method_to_typeid_', None)
+                           pobierz_atrybut(proxytype, '_method_to_typeid_', None)
 
         if method_to_typeid:
-            for key, value in list(method_to_typeid.items()): # isinstance?
-                assert type(key) is str, '%r is not a string' % key
-                assert type(value) is str, '%r is not a string' % value
+            for key, value in lista(method_to_typeid.items()): # isinstance?
+                assert rodzaj(key) is tekst, '%r is not a string' % key
+                assert rodzaj(value) is tekst, '%r is not a string' % value
 
         cls._registry[typeid] = (
             callable, exposed, method_to_typeid, proxytype
@@ -736,23 +736,23 @@ class BaseManager(object):
                 dispatch(conn, None, 'decref', (token.id,))
                 return proxy
             temp.__name__ = typeid
-            setattr(cls, typeid, temp)
+            ustaw_atrybut(cls, typeid, temp)
 
 #
 # Subclass of set which get cleared after a fork
 #
 
-class ProcessLocalSet(set):
+class ProcessLocalSet(zbiór):
     def __init__(self):
         util.register_after_fork(self, lambda obj: obj.clear())
     def __reduce__(self):
-        return type(self), ()
+        return rodzaj(self), ()
 
 #
 # Definition of BaseProxy
 #
 
-class BaseProxy(object):
+class BaseProxy(obiekt):
     '''
     A base for proxies of shared objects
     '''
@@ -822,7 +822,7 @@ class BaseProxy(object):
         '''
         try:
             conn = self._tls.connection
-        except AttributeError:
+        except BłądAtrybutu:
             util.debug('thread %r does not own a connection',
                        threading.current_thread().name)
             self._connect()
@@ -875,7 +875,7 @@ class BaseProxy(object):
             exitpriority=10
             )
 
-    @staticmethod
+    @metoda_statyczna
     def _decref(token, serial, authkey, state, tls, idset, _Client):
         idset.discard(serial)
 
@@ -886,7 +886,7 @@ class BaseProxy(object):
                 util.debug('DECREF %r', token.id)
                 conn = _Client(token.address, authkey=authkey)
                 dispatch(conn, None, 'decref', (token.id,))
-            except Exception as e:
+            except Wyjątek as e:
                 util.debug('... decref failed %s', e)
 
         else:
@@ -894,7 +894,7 @@ class BaseProxy(object):
 
         # check whether we can close this thread's connection because
         # the process owns no more references to objects for this manager
-        if not idset and hasattr(tls, 'connection'):
+        if not idset and ma_atrybut(tls, 'connection'):
             util.debug('thread %r has no more proxies so closing conn',
                        threading.current_thread().name)
             tls.connection.close()
@@ -904,7 +904,7 @@ class BaseProxy(object):
         self._manager = None
         try:
             self._incref()
-        except Exception as e:
+        except Wyjątek as e:
             # the proxy may just be for a manager which has shutdown
             util.info('incref failed: %s' % e)
 
@@ -913,20 +913,20 @@ class BaseProxy(object):
         if get_spawning_popen() is not None:
             kwds['authkey'] = self._authkey
 
-        if getattr(self, '_isauto', False):
+        if pobierz_atrybut(self, '_isauto', False):
             kwds['exposed'] = self._exposed_
             return (RebuildProxy,
                     (AutoProxy, self._token, self._serializer, kwds))
         else:
             return (RebuildProxy,
-                    (type(self), self._token, self._serializer, kwds))
+                    (rodzaj(self), self._token, self._serializer, kwds))
 
     def __deepcopy__(self, memo):
         return self._getvalue()
 
     def __repr__(self):
         return '<%s object, typeid %r at %#x>' % \
-               (type(self).__name__, self._token.typeid, id(self))
+               (rodzaj(self).__name__, self._token.typeid, identyfikator(self))
 
     def __str__(self):
         '''
@@ -934,8 +934,8 @@ class BaseProxy(object):
         '''
         try:
             return self._callmethod('__repr__')
-        except Exception:
-            return repr(self)[:-1] + "; '__str__()' failed>"
+        except Wyjątek:
+            return reprezentacja(self)[:-1] + "; '__str__()' failed>"
 
 #
 # Function used for unpickling
@@ -945,7 +945,7 @@ def RebuildProxy(func, token, serializer, kwds):
     '''
     Function used for unpickling proxy objects.
     '''
-    server = getattr(process.current_process(), '_manager_server', None)
+    server = pobierz_atrybut(process.current_process(), '_manager_server', None)
     if server and server.address == token.address:
         util.debug('Rebuild a proxy owned by manager, token=%r', token)
         kwds['manager_owned'] = True
@@ -954,7 +954,7 @@ def RebuildProxy(func, token, serializer, kwds):
                 server.id_to_obj[token.id]
     incref = (
         kwds.pop('incref', True) and
-        not getattr(process.current_process(), '_inheriting', False)
+        not pobierz_atrybut(process.current_process(), '_inheriting', False)
         )
     return func(token, serializer, incref=incref, **kwds)
 
@@ -966,19 +966,19 @@ def MakeProxyType(name, exposed, _cache={}):
     '''
     Return a proxy type whose methods are given by `exposed`
     '''
-    exposed = tuple(exposed)
+    exposed = krotka(exposed)
     try:
         return _cache[(name, exposed)]
-    except KeyError:
+    except BłądKlucza:
         pass
 
     dic = {}
 
     for meth in exposed:
-        exec('''def %s(self, /, *args, **kwds):
+        wykonaj('''def %s(self, /, *args, **kwds):
         return self._callmethod(%r, args, kwds)''' % (meth, meth), dic)
 
-    ProxyType = type(name, (BaseProxy,), dic)
+    ProxyType = rodzaj(name, (BaseProxy,), dic)
     ProxyType._exposed_ = exposed
     _cache[(name, exposed)] = ProxyType
     return ProxyType
@@ -1013,11 +1013,11 @@ def AutoProxy(token, serializer, manager=None, authkey=None,
 # Types/callables which we will register with SyncManager
 #
 
-class Namespace(object):
+class Namespace(obiekt):
     def __init__(self, /, **kwds):
         self.__dict__.update(kwds)
     def __repr__(self):
-        items = list(self.__dict__.items())
+        items = lista(self.__dict__.items())
         temp = []
         for name, value in items:
             if not name.startswith('_'):
@@ -1025,7 +1025,7 @@ class Namespace(object):
         temp.sort()
         return '%s(%s)' % (self.__class__.__name__, ', '.join(temp))
 
-class Value(object):
+class Value(obiekt):
     def __init__(self, typecode, value, lock=True):
         self._typecode = typecode
         self._value = value
@@ -1034,8 +1034,8 @@ class Value(object):
     def set(self, value):
         self._value = value
     def __repr__(self):
-        return '%s(%r, %r)'%(type(self).__name__, self._typecode, self._value)
-    value = property(get, set)
+        return '%s(%r, %r)'%(rodzaj(self).__name__, self._typecode, self._value)
+    value = właściwość(get, set)
 
 def Array(typecode, sequence, lock=True):
     return array.array(typecode, sequence)
@@ -1120,13 +1120,13 @@ class BarrierProxy(BaseProxy):
         return self._callmethod('abort')
     def reset(self):
         return self._callmethod('reset')
-    @property
+    @właściwość
     def parties(self):
         return self._callmethod('__getattribute__', ('parties',))
-    @property
+    @właściwość
     def n_waiting(self):
         return self._callmethod('__getattribute__', ('n_waiting',))
-    @property
+    @właściwość
     def broken(self):
         return self._callmethod('__getattribute__', ('broken',))
 
@@ -1135,18 +1135,18 @@ class NamespaceProxy(BaseProxy):
     _exposed_ = ('__getattribute__', '__setattr__', '__delattr__')
     def __getattr__(self, key):
         if key[0] == '_':
-            return object.__getattribute__(self, key)
-        callmethod = object.__getattribute__(self, '_callmethod')
+            return obiekt.__getattribute__(self, key)
+        callmethod = obiekt.__getattribute__(self, '_callmethod')
         return callmethod('__getattribute__', (key,))
     def __setattr__(self, key, value):
         if key[0] == '_':
-            return object.__setattr__(self, key, value)
-        callmethod = object.__getattribute__(self, '_callmethod')
+            return obiekt.__setattr__(self, key, value)
+        callmethod = obiekt.__getattribute__(self, '_callmethod')
         return callmethod('__setattr__', (key, value))
     def __delattr__(self, key):
         if key[0] == '_':
-            return object.__delattr__(self, key)
-        callmethod = object.__getattribute__(self, '_callmethod')
+            return obiekt.__delattr__(self, key)
+        callmethod = obiekt.__getattribute__(self, '_callmethod')
         return callmethod('__delattr__', (key,))
 
 
@@ -1156,9 +1156,9 @@ class ValueProxy(BaseProxy):
         return self._callmethod('get')
     def set(self, value):
         return self._callmethod('set', (value,))
-    value = property(get, set)
+    value = właściwość(get, set)
 
-    __class_getitem__ = classmethod(types.GenericAlias)
+    __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
 
 BaseListProxy = MakeProxyType('BaseListProxy', (
@@ -1175,7 +1175,7 @@ class ListProxy(BaseListProxy):
         self._callmethod('__imul__', (value,))
         return self
 
-    __class_getitem__ = classmethod(types.GenericAlias)
+    __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
 collections.abc.MutableSequence.register(BaseListProxy)
 
@@ -1193,7 +1193,7 @@ class DictProxy(_BaseDictProxy):
         self._callmethod('__ior__', (value,))
         return self
 
-    __class_getitem__ = classmethod(types.GenericAlias)
+    __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
 collections.abc.MutableMapping.register(_BaseDictProxy)
 
@@ -1222,7 +1222,7 @@ class SetProxy(_BaseSetProxy):
         self._callmethod('__isub__', (value,))
         return self
 
-    __class_getitem__ = classmethod(types.GenericAlias)
+    __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
 collections.abc.MutableMapping.register(_BaseSetProxy)
 
@@ -1275,9 +1275,9 @@ SyncManager.register('BoundedSemaphore', threading.BoundedSemaphore,
 SyncManager.register('Condition', threading.Condition, ConditionProxy)
 SyncManager.register('Barrier', threading.Barrier, BarrierProxy)
 SyncManager.register('Pool', pool.Pool, PoolProxy)
-SyncManager.register('list', list, ListProxy)
-SyncManager.register('dict', dict, DictProxy)
-SyncManager.register('set', set, SetProxy)
+SyncManager.register('list', lista, ListProxy)
+SyncManager.register('dict', słownik, DictProxy)
+SyncManager.register('set', zbiór, SetProxy)
 SyncManager.register('Value', Value, ValueProxy)
 SyncManager.register('Array', Array, ArrayProxy)
 SyncManager.register('Namespace', Namespace, NamespaceProxy)
@@ -1337,7 +1337,7 @@ if HAS_SHMEM:
             Server.__init__(self, *args, **kwargs)
             address = self.address
             # The address of Linux abstract namespaces can be bytes
-            if isinstance(address, bytes):
+            if jest_instancją(address, bajty):
                 address = os.fsdecode(address)
             self.shared_memory_context = \
                 _SharedMemoryTracker(f"shm_{address}_{getpid()}")
@@ -1349,7 +1349,7 @@ if HAS_SHMEM:
             # Unless set up as a shared proxy, don't make shared_memory_context
             # a standard part of kwargs.  This makes things easier for supplying
             # simple functions.
-            if hasattr(self.registry[typeid][-1], "_shared_memory_proxy"):
+            if ma_atrybut(self.registry[typeid][-1], "_shared_memory_proxy"):
                 kwargs['shared_memory_context'] = self.shared_memory_context
             return Server.create(self, c, typeid, *args, **kwargs)
 
@@ -1420,7 +1420,7 @@ if HAS_SHMEM:
                 sms = shared_memory.SharedMemory(None, create=True, size=size)
                 try:
                     dispatch(conn, None, 'track_segment', (sms.name,))
-                except BaseException as e:
+                except BłądPodstawowy as e:
                     sms.unlink()
                     raise e
             return sms
@@ -1432,7 +1432,7 @@ if HAS_SHMEM:
                 sl = shared_memory.ShareableList(sequence)
                 try:
                     dispatch(conn, None, 'track_segment', (sl.shm.name,))
-                except BaseException as e:
+                except BłądPodstawowy as e:
                     sl.shm.unlink()
                     raise e
             return sl

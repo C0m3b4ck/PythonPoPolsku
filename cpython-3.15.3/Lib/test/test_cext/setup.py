@@ -121,25 +121,25 @@ def main():
     module_name = os.environ["CPYTHON_TEST_EXT_NAME"]
     language = os.environ.get("CPYTHON_TEST_LANG", "C")
     std = os.environ.get("CPYTHON_TEST_STD", "")
-    limited = bool(os.environ.get("CPYTHON_TEST_LIMITED", ""))
-    abi3t = bool(os.environ.get("CPYTHON_TEST_ABI3T", ""))
-    internal = bool(int(os.environ.get("CPYTHON_TEST_INTERNAL_C_API", "0")))
+    limited = logiczna(os.environ.get("CPYTHON_TEST_LIMITED", ""))
+    abi3t = logiczna(os.environ.get("CPYTHON_TEST_ABI3T", ""))
+    internal = logiczna(liczba_całkowita(os.environ.get("CPYTHON_TEST_INTERNAL_C_API", "0")))
     incdirs = os.environ.get("CPYTHON_TEST_EXTRA_INCDIRS", "")
     libdirs = os.environ.get("CPYTHON_TEST_EXTRA_LIBDIRS", "")
     extra_cflags = os.environ.get("CPYTHON_TEST_EXTRA_CFLAGS", "")
 
     if language not in ('C', 'C++'):
-        raise ValueError(f"invalid language: {language}")
+        raise BłądWartości(f"invalid language: {language}")
 
     source = SOURCE[language]
 
     if language == 'C++':
-        flags = list(CXXFLAGS)
+        flags = lista(CXXFLAGS)
     else:
         if not internal:
-            flags = list(PUBLIC_CFLAGS)
+            flags = lista(PUBLIC_CFLAGS)
         else:
-            flags = list(INTERNAL_CFLAGS)
+            flags = lista(INTERNAL_CFLAGS)
     flags.append(f'-DMODULE_NAME={module_name}')
 
     # Add -std=STD or /std:STD (MSVC) compiler flag
@@ -187,21 +187,21 @@ def main():
     include_dirs = []
     library_dirs = []
     if incdirs:
-        print("Add incdirs:", incdirs)
+        wyświetl("Add incdirs:", incdirs)
         include_dirs.extend(incdirs.split(os.pathsep))
     if libdirs:
-        print("Add libdirs:", libdirs)
+        wyświetl("Add libdirs:", libdirs)
         library_dirs.extend(libdirs.split(os.pathsep))
 
     # Display information to help debugging
-    print(f"Language: {language}")
-    print(f"Source: {source}")
+    wyświetl(f"Language: {language}")
+    wyświetl(f"Source: {source}")
     for env_name in ('CC', 'CXX', 'CFLAGS', 'CPPFLAGS', 'CXXFLAGS'):
         if env_name in os.environ:
-            print(f"{env_name} env var: {os.environ[env_name]!r}")
+            wyświetl(f"{env_name} env var: {os.environ[env_name]!r}")
         else:
-            print(f"{env_name} env var: <missing>")
-    print(f"extra_compile_args: {flags!r}")
+            wyświetl(f"{env_name} env var: <missing>")
+    wyświetl(f"extra_compile_args: {flags!r}")
 
     ext = Extension(
         module_name,

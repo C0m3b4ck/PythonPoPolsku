@@ -44,7 +44,7 @@ class SimpleTest:
         self.assertEqual(path, loader.get_filename(name))
         self.assertEqual(path, loader.get_filename())
         self.assertEqual(path, loader.get_filename(None))
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             loader.get_filename(name + 'XXX')
 
     def test_equality(self):
@@ -65,7 +65,7 @@ class SimpleTest:
         with util.create_modules('_temp') as mapping:
             source = mapping['_temp']
             pyc = self.util.cache_from_source(source)
-            with open(source, 'wb') as fp:
+            with otwórz(source, 'wb') as fp:
                 fp.write(b'state = "old"')
             os.utime(source, (50, 50))
             py_compile.compile(
@@ -78,14 +78,14 @@ class SimpleTest:
             loader.exec_module(mod)
             self.assertEqual(mod.state, 'old')
             # Write a new source with the same mtime and size as before.
-            with open(source, 'wb') as fp:
+            with otwórz(source, 'wb') as fp:
                 fp.write(b'state = "new"')
             os.utime(source, (50, 50))
             loader.exec_module(mod)
             self.assertEqual(mod.state, 'new')
-            with open(pyc, 'rb') as fp:
+            with otwórz(pyc, 'rb') as fp:
                 data = fp.read()
-            self.assertEqual(int.from_bytes(data[4:8], 'little'), 0b11)
+            self.assertEqual(liczba_całkowita.from_bytes(data[4:8], 'little'), 0b11)
             self.assertEqual(
                 self.util.source_hash(b'state = "new"'),
                 data[8:16],
@@ -97,7 +97,7 @@ class SimpleTest:
              unittest.mock.patch('_imp.check_hash_based_pycs', 'never'):
             source = mapping['_temp']
             pyc = self.util.cache_from_source(source)
-            with open(source, 'wb') as fp:
+            with otwórz(source, 'wb') as fp:
                 fp.write(b'state = "old"')
             os.utime(source, (50, 50))
             py_compile.compile(
@@ -110,7 +110,7 @@ class SimpleTest:
             loader.exec_module(mod)
             self.assertEqual(mod.state, 'old')
             # Write a new source with the same mtime and size as before.
-            with open(source, 'wb') as fp:
+            with otwórz(source, 'wb') as fp:
                 fp.write(b'state = "new"')
             os.utime(source, (50, 50))
             loader.exec_module(mod)
@@ -121,7 +121,7 @@ class SimpleTest:
         with util.create_modules('_temp') as mapping:
             source = mapping['_temp']
             pyc = self.util.cache_from_source(source)
-            with open(source, 'wb') as fp:
+            with otwórz(source, 'wb') as fp:
                 fp.write(b'state = "old"')
             os.utime(source, (50, 50))
             py_compile.compile(
@@ -134,13 +134,13 @@ class SimpleTest:
             loader.exec_module(mod)
             self.assertEqual(mod.state, 'old')
             # Update the source file, which should be ignored.
-            with open(source, 'wb') as fp:
+            with otwórz(source, 'wb') as fp:
                 fp.write(b'state = "new"')
             loader.exec_module(mod)
             self.assertEqual(mod.state, 'old')
-            with open(pyc, 'rb') as fp:
+            with otwórz(pyc, 'rb') as fp:
                 data = fp.read()
-            self.assertEqual(int.from_bytes(data[4:8], 'little'), 0b1)
+            self.assertEqual(liczba_całkowita.from_bytes(data[4:8], 'little'), 0b1)
             self.assertEqual(
                 self.util.source_hash(b'state = "old"'),
                 data[8:16],
@@ -152,7 +152,7 @@ class SimpleTest:
              unittest.mock.patch('_imp.check_hash_based_pycs', 'always'):
             source = mapping['_temp']
             pyc = self.util.cache_from_source(source)
-            with open(source, 'wb') as fp:
+            with otwórz(source, 'wb') as fp:
                 fp.write(b'state = "old"')
             os.utime(source, (50, 50))
             py_compile.compile(
@@ -165,13 +165,13 @@ class SimpleTest:
             loader.exec_module(mod)
             self.assertEqual(mod.state, 'old')
             # Update the source file, which should be ignored.
-            with open(source, 'wb') as fp:
+            with otwórz(source, 'wb') as fp:
                 fp.write(b'state = "new"')
             loader.exec_module(mod)
             self.assertEqual(mod.state, 'new')
-            with open(pyc, 'rb') as fp:
+            with otwórz(pyc, 'rb') as fp:
                 data = fp.read()
-            self.assertEqual(int.from_bytes(data[4:8], 'little'), 0b1)
+            self.assertEqual(liczba_całkowita.from_bytes(data[4:8], 'little'), 0b1)
             self.assertEqual(
                 self.util.source_hash(b'state = "new"'),
                 data[8:16],
@@ -185,7 +185,7 @@ class SimpleTest:
 
 
 class SourceDateEpochTestMeta(SourceDateEpochTestMeta,
-                              type(Source_SimpleTest)):
+                              rodzaj(Source_SimpleTest)):
     pass
 
 
@@ -198,7 +198,7 @@ class SourceDateEpoch_SimpleTest(Source_SimpleTest,
 class BadBytecodeTest:
 
     def import_(self, file, module_name):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def manipulate_bytecode(self,
                             name, mapping, manipulator, *,
@@ -208,7 +208,7 @@ class BadBytecodeTest:
         that returns what to use as the new bytecode."""
         try:
             del sys.modules['_temp']
-        except KeyError:
+        except BłądKlucza:
             pass
         if sys.implementation.cache_tag is None:
             if del_source:
@@ -226,10 +226,10 @@ class BadBytecodeTest:
                 os.unlink(mapping[name])
                 bytecode_path = make_legacy_pyc(mapping[name])
         if manipulator:
-            with open(bytecode_path, 'rb') as file:
+            with otwórz(bytecode_path, 'rb') as file:
                 bc = file.read()
                 new_bc = manipulator(bc)
-            with open(bytecode_path, 'wb') as file:
+            with otwórz(bytecode_path, 'wb') as file:
                 if new_bc is not None:
                     file.write(new_bc)
         return bytecode_path
@@ -305,7 +305,7 @@ class BadBytecodeTest:
                                                 lambda bc: bc[:16],
                                                 del_source=del_source)
             file_path = mapping['_temp'] if not del_source else bc_path
-            with self.assertRaises(EOFError):
+            with self.assertRaises(BłądKońcaPliku):
                 self.import_(file_path, '_temp')
 
     def _test_non_code_marshal(self, *, del_source=False):
@@ -314,7 +314,7 @@ class BadBytecodeTest:
                                     lambda bc: bc[:16] + marshal.dumps(b'abcd'),
                                     del_source=del_source)
             file_path = mapping['_temp'] if not del_source else bytecode_path
-            with self.assertRaises(ImportError) as cm:
+            with self.assertRaises(BłądImportu) as cm:
                 self.import_(file_path, '_temp')
             self.assertEqual(cm.exception.name, '_temp')
             self.assertEqual(cm.exception.path, bytecode_path)
@@ -325,7 +325,7 @@ class BadBytecodeTest:
                                                 lambda bc: bc[:16] + b'<test>',
                                                 del_source=del_source)
             file_path = mapping['_temp'] if not del_source else bytecode_path
-            with self.assertRaises(EOFError):
+            with self.assertRaises(BłądKońcaPliku):
                 self.import_(file_path, '_temp')
 
     def _test_bad_magic(self, test, *, del_source=False):
@@ -346,7 +346,7 @@ class BadBytecodeTestPEP451(BadBytecodeTest):
 
 class SourceLoaderBadBytecodeTest:
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.loader = cls.machinery.SourceFileLoader
 
@@ -356,16 +356,16 @@ class SourceLoaderBadBytecodeTest:
         # ImportError.
         def test(name, mapping, bytecode_path):
             self.import_(mapping[name], name)
-            with open(bytecode_path, 'rb') as file:
-                self.assertGreater(len(file.read()), 16)
+            with otwórz(bytecode_path, 'rb') as file:
+                self.assertGreater(długość(file.read()), 16)
 
         self._test_empty_file(test)
 
     def test_partial_magic(self):
         def test(name, mapping, bytecode_path):
             self.import_(mapping[name], name)
-            with open(bytecode_path, 'rb') as file:
-                self.assertGreater(len(file.read()), 16)
+            with otwórz(bytecode_path, 'rb') as file:
+                self.assertGreater(długość(file.read()), 16)
 
         self._test_partial_magic(test)
 
@@ -375,8 +375,8 @@ class SourceLoaderBadBytecodeTest:
         # else raise EOFError.
         def test(name, mapping, bytecode_path):
             self.import_(mapping[name], name)
-            with open(bytecode_path, 'rb') as file:
-                self.assertGreater(len(file.read()), 16)
+            with otwórz(bytecode_path, 'rb') as file:
+                self.assertGreater(długość(file.read()), 16)
 
         self._test_magic_only(test)
 
@@ -386,7 +386,7 @@ class SourceLoaderBadBytecodeTest:
         # regenerated.
         def test(name, mapping, bytecode_path):
             self.import_(mapping[name], name)
-            with open(bytecode_path, 'rb') as bytecode_file:
+            with otwórz(bytecode_path, 'rb') as bytecode_file:
                 self.assertEqual(bytecode_file.read(4),
                                  self.util.MAGIC_NUMBER)
 
@@ -398,8 +398,8 @@ class SourceLoaderBadBytecodeTest:
         # raise EOFError.
         def test(name, mapping, bc_path):
             self.import_(mapping[name], name)
-            with open(bc_path, 'rb') as file:
-                self.assertGreater(len(file.read()), 16)
+            with otwórz(bc_path, 'rb') as file:
+                self.assertGreater(długość(file.read()), 16)
 
         self._test_partial_timestamp(test)
 
@@ -408,8 +408,8 @@ class SourceLoaderBadBytecodeTest:
         # When the flags is partial, regenerate the .pyc, else raise EOFError.
         def test(name, mapping, bc_path):
             self.import_(mapping[name], name)
-            with open(bc_path, 'rb') as file:
-                self.assertGreater(len(file.read()), 16)
+            with otwórz(bc_path, 'rb') as file:
+                self.assertGreater(długość(file.read()), 16)
 
         self._test_partial_flags(test)
 
@@ -418,8 +418,8 @@ class SourceLoaderBadBytecodeTest:
         # When the hash is partial, regenerate the .pyc, else raise EOFError.
         def test(name, mapping, bc_path):
             self.import_(mapping[name], name)
-            with open(bc_path, 'rb') as file:
-                self.assertGreater(len(file.read()), 16)
+            with otwórz(bc_path, 'rb') as file:
+                self.assertGreater(długość(file.read()), 16)
 
         self._test_partial_hash(test)
 
@@ -429,8 +429,8 @@ class SourceLoaderBadBytecodeTest:
         # raise EOFError.
         def test(name, mapping, bc_path):
             self.import_(mapping[name], name)
-            with open(bc_path, 'rb') as file:
-                self.assertGreater(len(file.read()), 16)
+            with otwórz(bc_path, 'rb') as file:
+                self.assertGreater(długość(file.read()), 16)
 
         self._test_partial_size(test)
 
@@ -460,13 +460,13 @@ class SourceLoaderBadBytecodeTest:
         with util.create_modules('_temp') as mapping:
             py_compile.compile(mapping['_temp'])
             bytecode_path = self.util.cache_from_source(mapping['_temp'])
-            with open(bytecode_path, 'r+b') as bytecode_file:
+            with otwórz(bytecode_path, 'r+b') as bytecode_file:
                 bytecode_file.seek(8)
                 bytecode_file.write(zeros)
             self.import_(mapping['_temp'], '_temp')
             source_mtime = os.path.getmtime(mapping['_temp'])
             source_timestamp = self.importlib._pack_uint32(source_mtime)
-            with open(bytecode_path, 'rb') as bytecode_file:
+            with otwórz(bytecode_path, 'rb') as bytecode_file:
                 bytecode_file.seek(8)
                 self.assertEqual(bytecode_file.read(4), source_timestamp)
 
@@ -478,7 +478,7 @@ class SourceLoaderBadBytecodeTest:
             # Create bytecode that will need to be re-created.
             py_compile.compile(mapping['_temp'])
             bytecode_path = self.util.cache_from_source(mapping['_temp'])
-            with open(bytecode_path, 'r+b') as bytecode_file:
+            with otwórz(bytecode_path, 'r+b') as bytecode_file:
                 bytecode_file.seek(0)
                 bytecode_file.write(b'\x00\x00\x00\x00')
             # Make the bytecode read-only.
@@ -506,13 +506,13 @@ class SourceLoaderBadBytecodeTestPEP451(
 
 class SourcelessLoaderBadBytecodeTest:
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.loader = cls.machinery.SourcelessFileLoader
 
     def test_empty_file(self):
         def test(name, mapping, bytecode_path):
-            with self.assertRaises(ImportError) as cm:
+            with self.assertRaises(BłądImportu) as cm:
                 self.import_(bytecode_path, name)
             self.assertEqual(cm.exception.name, name)
             self.assertEqual(cm.exception.path, bytecode_path)
@@ -521,7 +521,7 @@ class SourcelessLoaderBadBytecodeTest:
 
     def test_partial_magic(self):
         def test(name, mapping, bytecode_path):
-            with self.assertRaises(ImportError) as cm:
+            with self.assertRaises(BłądImportu) as cm:
                 self.import_(bytecode_path, name)
             self.assertEqual(cm.exception.name, name)
             self.assertEqual(cm.exception.path, bytecode_path)
@@ -529,14 +529,14 @@ class SourcelessLoaderBadBytecodeTest:
 
     def test_magic_only(self):
         def test(name, mapping, bytecode_path):
-            with self.assertRaises(EOFError):
+            with self.assertRaises(BłądKońcaPliku):
                 self.import_(bytecode_path, name)
 
         self._test_magic_only(test, del_source=True)
 
     def test_bad_magic(self):
         def test(name, mapping, bytecode_path):
-            with self.assertRaises(ImportError) as cm:
+            with self.assertRaises(BłądImportu) as cm:
                 self.import_(bytecode_path, name)
             self.assertEqual(cm.exception.name, name)
             self.assertEqual(cm.exception.path, bytecode_path)
@@ -545,28 +545,28 @@ class SourcelessLoaderBadBytecodeTest:
 
     def test_partial_timestamp(self):
         def test(name, mapping, bytecode_path):
-            with self.assertRaises(EOFError):
+            with self.assertRaises(BłądKońcaPliku):
                 self.import_(bytecode_path, name)
 
         self._test_partial_timestamp(test, del_source=True)
 
     def test_partial_flags(self):
         def test(name, mapping, bytecode_path):
-            with self.assertRaises(EOFError):
+            with self.assertRaises(BłądKońcaPliku):
                 self.import_(bytecode_path, name)
 
         self._test_partial_flags(test, del_source=True)
 
     def test_partial_hash(self):
         def test(name, mapping, bytecode_path):
-            with self.assertRaises(EOFError):
+            with self.assertRaises(BłądKońcaPliku):
                 self.import_(bytecode_path, name)
 
         self._test_partial_hash(test, del_source=True)
 
     def test_partial_size(self):
         def test(name, mapping, bytecode_path):
-            with self.assertRaises(EOFError):
+            with self.assertRaises(BłądKońcaPliku):
                 self.import_(bytecode_path, name)
 
         self._test_partial_size(test, del_source=True)

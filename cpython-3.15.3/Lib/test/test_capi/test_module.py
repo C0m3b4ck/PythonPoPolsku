@@ -26,7 +26,7 @@ def def_and_token(mod):
 
 class TestModFromSlotsAndSpec(unittest.TestCase):
     def test_empty(self):
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             _testcapi.module_from_slots_empty(FakeSpec())
 
     @requires_gil_enabled("minimal slots re-enable GIL")
@@ -39,14 +39,14 @@ class TestModFromSlotsAndSpec(unittest.TestCase):
         self.assertEqual(size, 0)
 
     def test_null_slots(self):
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             _testcapi.module_from_slots_null(FakeSpec())
 
     def test_none_spec(self):
         # The spec currently must contain a name
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             _testcapi.module_from_slots_empty(None)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             _testcapi.module_from_slots_name(None)
 
     def test_name(self):
@@ -118,11 +118,11 @@ class TestModFromSlotsAndSpec(unittest.TestCase):
         spec = FakeSpec()
         spec._gimme_this = "not a module object"
         mod = _testcapi.module_from_slots_create(spec)
-        self.assertIsInstance(mod, str)
+        self.assertIsInstance(mod, tekst)
         self.assertEqual(mod, "not a module object")
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _testcapi.pymodule_get_def(mod),
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _testcapi.pymodule_get_token(mod)
 
     def test_def_slot(self):
@@ -130,11 +130,11 @@ class TestModFromSlotsAndSpec(unittest.TestCase):
         for name in DEF_SLOTS:
             with self.subTest(name):
                 spec = FakeSpec()
-                spec._test_slot_id = getattr(_testcapi, name)
-                with self.assertRaises(SystemError) as cm:
+                spec._test_slot_id = pobierz_atrybut(_testcapi, name)
+                with self.assertRaises(BłądSystemowy) as cm:
                     _testcapi.module_from_def_slot(spec)
-                self.assertIn(name, str(cm.exception))
-                self.assertIn("PyModuleDef", str(cm.exception))
+                self.assertIn(name, tekst(cm.exception))
+                self.assertIn("PyModuleDef", tekst(cm.exception))
 
     def test_def_slot_parrot(self):
         """Slots with same value as PyModuleDef fields are allowed"""
@@ -146,12 +146,12 @@ class TestModFromSlotsAndSpec(unittest.TestCase):
         for name in (*DEF_SLOTS, 'Py_mod_exec'):
             with self.subTest(name):
                 spec = FakeSpec()
-                spec._test_slot_id = getattr(_testcapi, name)
-                with self.assertRaises(SystemError) as cm:
+                spec._test_slot_id = pobierz_atrybut(_testcapi, name)
+                with self.assertRaises(BłądSystemowy) as cm:
                     _testcapi.module_from_slots_repeat_slot(spec)
-                self.assertIn(name, str(cm.exception))
+                self.assertIn(name, tekst(cm.exception))
                 self.assertRegex(
-                    str(cm.exception),
+                    tekst(cm.exception),
                     rf"^module( [_\w]+)? has multiple {name}( \(\d+\))? slots$")
 
     def test_null_def_slot(self):
@@ -159,15 +159,15 @@ class TestModFromSlotsAndSpec(unittest.TestCase):
         for name in {*DEF_SLOTS, 'Py_mod_exec'} - {'Py_mod_state_size'}:
             with self.subTest(name):
                 spec = FakeSpec()
-                spec._test_slot_id = getattr(_testcapi, name)
-                with self.assertRaises(SystemError) as cm:
+                spec._test_slot_id = pobierz_atrybut(_testcapi, name)
+                with self.assertRaises(BłądSystemowy) as cm:
                     _testcapi.module_from_slots_null_slot(spec)
-                self.assertIn(name, str(cm.exception))
-                self.assertIn("NULL", str(cm.exception))
+                self.assertIn(name, tekst(cm.exception))
+                self.assertIn("NULL", tekst(cm.exception))
 
     def test_bad_abiinfo(self):
         """Slots that incompatible ABI is rejected"""
-        with self.assertRaises(ImportError) as cm:
+        with self.assertRaises(BłądImportu) as cm:
             _testcapi.module_from_bad_abiinfo(FakeSpec())
 
     def test_multiple_abiinfo(self):
@@ -178,7 +178,7 @@ class TestModFromSlotsAndSpec(unittest.TestCase):
     def test_def_multiple_exec(self):
         """PyModule_Exec runs all exec slots of PyModuleDef-defined module"""
         mod = _testcapi.module_from_def_multiple_exec(FakeSpec())
-        self.assertFalse(hasattr(mod, 'a_number'))
+        self.assertFalse(ma_atrybut(mod, 'a_number'))
         _testcapi.pymodule_exec(mod)
         self.assertEqual(mod.a_number, 456)
         self.assertEqual(mod.another_number, 789)

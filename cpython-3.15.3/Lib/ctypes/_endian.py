@@ -1,7 +1,7 @@
 import sys
 from ctypes import Array, Structure, Union
 
-_array_type = type(Array)
+_array_type = rodzaj(Array)
 
 def _other_endian(typ):
     """Return the type with the 'other' byte order.  Simple types like
@@ -10,15 +10,15 @@ def _other_endian(typ):
     arrays and structures are supported.
     """
     # check _OTHER_ENDIAN attribute (present if typ is primitive type)
-    if hasattr(typ, _OTHER_ENDIAN):
-        return getattr(typ, _OTHER_ENDIAN)
+    if ma_atrybut(typ, _OTHER_ENDIAN):
+        return pobierz_atrybut(typ, _OTHER_ENDIAN)
     # if typ is array
-    if isinstance(typ, _array_type):
+    if jest_instancją(typ, _array_type):
         return _other_endian(typ._type_) * typ._length_
     # if typ is structure or union
-    if issubclass(typ, (Structure, Union)):
+    if jest_podklasą(typ, (Structure, Union)):
         return typ
-    raise TypeError("This type does not support other endian: %s" % typ)
+    raise BłądTypu("This type does not support other endian: %s" % typ)
 
 class _swapped_meta:
     def __setattr__(self, attrname, value):
@@ -30,9 +30,9 @@ class _swapped_meta:
                 rest = desc[2:]
                 fields.append((name, _other_endian(typ)) + rest)
             value = fields
-        super().__setattr__(attrname, value)
-class _swapped_struct_meta(_swapped_meta, type(Structure)): pass
-class _swapped_union_meta(_swapped_meta, type(Union)): pass
+        nadklasa().__setattr__(attrname, value)
+class _swapped_struct_meta(_swapped_meta, rodzaj(Structure)): pass
+class _swapped_union_meta(_swapped_meta, rodzaj(Union)): pass
 
 ################################################################
 
@@ -75,4 +75,4 @@ elif sys.byteorder == "big":
         _swappedbytes_ = None
 
 else:
-    raise RuntimeError("Invalid byteorder")
+    raise BłądWykonania("Invalid byteorder")

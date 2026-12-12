@@ -34,7 +34,7 @@ class FunctionalTestCaseMixin:
             self.loop.close()
 
             if self.__unhandled_exceptions:
-                print('Unexpected calls to loop.call_exception_handler():')
+                wyświetl('Unexpected calls to loop.call_exception_handler():')
                 pprint.pprint(self.__unhandled_exceptions)
                 self.fail('unexpected calls to loop.call_exception_handler()')
 
@@ -50,7 +50,7 @@ class FunctionalTestCaseMixin:
                    max_clients=10):
 
         if addr is None:
-            if hasattr(socket, 'AF_UNIX') and family == socket.AF_UNIX:
+            if ma_atrybut(socket, 'AF_UNIX') and family == socket.AF_UNIX:
                 with tempfile.NamedTemporaryFile() as tmp:
                     addr = tmp.name
             else:
@@ -58,9 +58,9 @@ class FunctionalTestCaseMixin:
 
         sock = socket.create_server(addr, family=family, backlog=backlog)
         if timeout is None:
-            raise RuntimeError('timeout is required')
+            raise BłądWykonania('timeout is required')
         if timeout <= 0:
-            raise RuntimeError('only blocking sockets are supported')
+            raise BłądWykonania('only blocking sockets are supported')
         sock.settimeout(timeout)
 
         return TestThreadedServer(
@@ -73,22 +73,22 @@ class FunctionalTestCaseMixin:
         sock = socket.socket(family, socket.SOCK_STREAM)
 
         if timeout is None:
-            raise RuntimeError('timeout is required')
+            raise BłądWykonania('timeout is required')
         if timeout <= 0:
-            raise RuntimeError('only blocking sockets are supported')
+            raise BłądWykonania('only blocking sockets are supported')
         sock.settimeout(timeout)
 
         return TestThreadedClient(
             self, sock, client_prog, timeout)
 
     def unix_server(self, *args, **kwargs):
-        if not hasattr(socket, 'AF_UNIX'):
-            raise NotImplementedError
+        if not ma_atrybut(socket, 'AF_UNIX'):
+            raise BłądNiezaimplementowania
         return self.tcp_server(*args, family=socket.AF_UNIX, **kwargs)
 
     def unix_client(self, *args, **kwargs):
-        if not hasattr(socket, 'AF_UNIX'):
-            raise NotImplementedError
+        if not ma_atrybut(socket, 'AF_UNIX'):
+            raise BłądNiezaimplementowania
         return self.tcp_client(*args, family=socket.AF_UNIX, **kwargs)
 
     @contextlib.contextmanager
@@ -100,7 +100,7 @@ class FunctionalTestCaseMixin:
             finally:
                 try:
                     os.unlink(fn)
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     pass
 
     def _abort_socket_test(self, ex):
@@ -122,10 +122,10 @@ class TestSocketWrapper:
 
     def recv_all(self, n):
         buf = b''
-        while len(buf) < n:
-            data = self.recv(n - len(buf))
+        while długość(buf) < n:
+            data = self.recv(n - długość(buf))
             if data == b'':
-                raise ConnectionAbortedError
+                raise BłądPrzerwanegoPołączenia
             buf += data
         return buf
 
@@ -149,10 +149,10 @@ class TestSocketWrapper:
         self.__sock = ssl_sock
 
     def __getattr__(self, name):
-        return getattr(self.__sock, name)
+        return pobierz_atrybut(self.__sock, name)
 
     def __repr__(self):
-        return '<{} {!r}>'.format(type(self).__name__, self.__sock)
+        return '<{} {!r}>'.format(rodzaj(self).__name__, self.__sock)
 
 
 class SocketThread(threading.Thread):
@@ -184,7 +184,7 @@ class TestThreadedClient(SocketThread):
     def run(self):
         try:
             self._prog(TestSocketWrapper(self._sock))
-        except Exception as ex:
+        except Wyjątek as ex:
             self._test._abort_socket_test(ex)
 
 
@@ -213,10 +213,10 @@ class TestThreadedServer(SocketThread):
             if self._s2 and self._s2.fileno() != -1:
                 try:
                     self._s2.send(b'stop')
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     pass
         finally:
-            super().stop()
+            nadklasa().stop()
             self._sock.close()
             self._s1.close()
             self._s2.close()
@@ -240,9 +240,9 @@ class TestThreadedServer(SocketThread):
             if self._sock in r:
                 try:
                     conn, addr = self._sock.accept()
-                except BlockingIOError:
+                except BłądBlokującegoWejściaWyjścia:
                     continue
-                except TimeoutError:
+                except PrzekroczonoCzas:
                     if not self._active:
                         return
                     else:
@@ -253,7 +253,7 @@ class TestThreadedServer(SocketThread):
                     try:
                         with conn:
                             self._handle_client(conn)
-                    except Exception as ex:
+                    except Wyjątek as ex:
                         self._active = False
                         try:
                             raise
@@ -263,6 +263,6 @@ class TestThreadedServer(SocketThread):
     def _handle_client(self, sock):
         self._prog(TestSocketWrapper(sock))
 
-    @property
+    @właściwość
     def addr(self):
         return self._sock.getsockname()

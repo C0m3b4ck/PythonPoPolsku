@@ -19,16 +19,16 @@ class FreezableDefaultDict(collections.defaultdict):
     """
 
     def __missing__(self, key):
-        return getattr(self, '_frozen', super().__missing__)(key)
+        return pobierz_atrybut(self, '_frozen', nadklasa().__missing__)(key)
 
     def freeze(self):
         self._frozen = lambda key: self.default_factory()
 
 
 class Pair(typing.NamedTuple):
-    name: str
-    value: str
+    name: tekst
+    value: tekst
 
-    @classmethod
+    @metoda_klasowa
     def parse(cls, text):
-        return cls(*map(str.strip, text.split("=", 1)))
+        return cls(*przekształć(tekst.strip, text.split("=", 1)))

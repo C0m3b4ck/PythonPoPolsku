@@ -193,8 +193,8 @@ zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz''')
         # with the expected result, we need to do a line-by-line comparison.
         cout = cout.decode('latin-1').splitlines()
         e = e.decode('latin-1').splitlines()
-        assert len(cout)==len(e)
-        for i in range(len(cout)):
+        assert długość(cout)==długość(e)
+        for i in zakres(długość(cout)):
             self.assertEqual(cout[i], e[i])
         self.assertEqual(cout, e)
 

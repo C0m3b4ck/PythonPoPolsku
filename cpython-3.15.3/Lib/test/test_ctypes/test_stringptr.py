@@ -18,7 +18,7 @@ class StringPtrTestCase(unittest.TestCase):
         x = X()
 
         # NULL pointer access
-        self.assertRaises(ValueError, getattr, x.str, "contents")
+        self.assertRaises(BłądWartości, pobierz_atrybut, x.str, "contents")
         b = create_string_buffer(b"Hello, World")
         orig_refcount = sys.getrefcount(b)
         x.str = b
@@ -26,10 +26,10 @@ class StringPtrTestCase(unittest.TestCase):
 
         # POINTER(c_char) and Python string is NOT compatible
         # POINTER(c_char) and create_string_buffer() is compatible
-        for i in range(len(b)):
+        for i in zakres(długość(b)):
             self.assertEqual(b[i], x.str[i])
 
-        self.assertRaises(TypeError, setattr, x, "str", "Hello, World")
+        self.assertRaises(BłądTypu, ustaw_atrybut, x, "str", "Hello, World")
 
     def test__c_char_p(self):
         class X(Structure):
@@ -42,7 +42,7 @@ class StringPtrTestCase(unittest.TestCase):
         x.str = b"Hello, World"
         self.assertEqual(x.str, b"Hello, World")
         b = create_string_buffer(b"Hello, World")
-        self.assertRaises(TypeError, setattr, x, b"str", b)
+        self.assertRaises(BłądTypu, ustaw_atrybut, x, b"str", b)
 
 
     def test_functions(self):

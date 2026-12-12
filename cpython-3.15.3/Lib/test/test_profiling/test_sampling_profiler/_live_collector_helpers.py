@@ -27,7 +27,7 @@ class MockFrameInfo:
         self.location = LocationInfo(lineno, lineno, -1, -1)
 
     def __iter__(self):
-        return iter((self.filename, self.location, self.funcname, self.opcode))
+        return iterator((self.filename, self.location, self.funcname, self.opcode))
 
     def __getitem__(self, index):
         return (self.filename, self.location, self.funcname, self.opcode)[index]

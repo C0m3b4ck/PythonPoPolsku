@@ -10,7 +10,7 @@ from . import burntsushi, tomllib
 
 DATA_DIR = Path(__file__).parent / "data"
 
-VALID_FILES = tuple((DATA_DIR / "valid").glob("**/*.toml"))
+VALID_FILES = krotka((DATA_DIR / "valid").glob("**/*.toml"))
 assert VALID_FILES, "Valid TOML test files not found"
 
 _expected_files = []
@@ -18,9 +18,9 @@ for p in VALID_FILES:
     json_path = p.with_suffix(".json")
     text = json.loads(json_path.read_bytes().decode())
     _expected_files.append(text)
-VALID_FILES_EXPECTED = tuple(_expected_files)
+VALID_FILES_EXPECTED = krotka(_expected_files)
 
-INVALID_FILES = tuple((DATA_DIR / "invalid").glob("**/*.toml"))
+INVALID_FILES = krotka((DATA_DIR / "invalid").glob("**/*.toml"))
 assert INVALID_FILES, "Invalid TOML test files not found"
 
 
@@ -31,14 +31,14 @@ class TestData(unittest.TestCase):
                 toml_bytes = invalid.read_bytes()
                 try:
                     toml_str = toml_bytes.decode()
-                except UnicodeDecodeError:
+                except BłądDekodowaniaUnicode:
                     # Some BurntSushi tests are not valid UTF-8. Skip those.
                     continue
                 with self.assertRaises(tomllib.TOMLDecodeError):
                     tomllib.loads(toml_str)
 
     def test_valid(self):
-        for valid, expected in zip(VALID_FILES, VALID_FILES_EXPECTED):
+        for valid, expected in spakuj(VALID_FILES, VALID_FILES_EXPECTED):
             with self.subTest(msg=valid.stem):
                 toml_str = valid.read_bytes().decode()
                 actual = tomllib.loads(toml_str)

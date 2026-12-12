@@ -47,7 +47,7 @@ class TypesTests(unittest.TestCase):
 
         for name in c_types.__all__:
             if name not in c_only_names | ignored:
-                self.assertIs(getattr(c_types, name), getattr(py_types, name))
+                self.assertIs(pobierz_atrybut(c_types, name), pobierz_atrybut(py_types, name))
 
         all_names = ignored | {
             'AsyncGeneratorType', 'BuiltinFunctionType', 'BuiltinMethodType',
@@ -61,8 +61,8 @@ class TypesTests(unittest.TestCase):
             'NotImplementedType', 'SimpleNamespace', 'TracebackType',
             'UnionType', 'WrapperDescriptorType',
         }
-        self.assertEqual(all_names, set(c_types.__all__))
-        self.assertEqual(all_names - c_only_names, set(py_types.__all__))
+        self.assertEqual(all_names, zbiór(c_types.__all__))
+        self.assertEqual(all_names - c_only_names, zbiór(py_types.__all__))
 
     def test_truth_values(self):
         if None: self.fail('None is true instead of false')
@@ -98,44 +98,44 @@ class TypesTests(unittest.TestCase):
         else: self.fail('identity test failed')
 
     def test_float_constructor(self):
-        self.assertRaises(ValueError, float, '')
-        self.assertRaises(ValueError, float, '5\0')
-        self.assertRaises(ValueError, float, '5_5\0')
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, '')
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, '5\0')
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, '5_5\0')
 
     def test_zero_division(self):
         try: 5.0 / 0.0
-        except ZeroDivisionError: pass
+        except BłądDzieleniaPrzezZero: pass
         else: self.fail("5.0 / 0.0 didn't raise ZeroDivisionError")
 
         try: 5.0 // 0.0
-        except ZeroDivisionError: pass
+        except BłądDzieleniaPrzezZero: pass
         else: self.fail("5.0 // 0.0 didn't raise ZeroDivisionError")
 
         try: 5.0 % 0.0
-        except ZeroDivisionError: pass
+        except BłądDzieleniaPrzezZero: pass
         else: self.fail("5.0 % 0.0 didn't raise ZeroDivisionError")
 
         try: 5 / 0
-        except ZeroDivisionError: pass
+        except BłądDzieleniaPrzezZero: pass
         else: self.fail("5 / 0 didn't raise ZeroDivisionError")
 
         try: 5 // 0
-        except ZeroDivisionError: pass
+        except BłądDzieleniaPrzezZero: pass
         else: self.fail("5 // 0 didn't raise ZeroDivisionError")
 
         try: 5 % 0
-        except ZeroDivisionError: pass
+        except BłądDzieleniaPrzezZero: pass
         else: self.fail("5 % 0 didn't raise ZeroDivisionError")
 
     def test_numeric_types(self):
         if 0 != 0.0 or 1 != 1.0 or -1 != -1.0:
             self.fail('int/float value not equal')
         # calling built-in types without argument must return 0
-        if int() != 0: self.fail('int() does not return 0')
-        if float() != 0.0: self.fail('float() does not return 0.0')
-        if int(1.9) == 1 == int(1.1) and int(-1.1) == -1 == int(-1.9): pass
+        if liczba_całkowita() != 0: self.fail('int() does not return 0')
+        if liczba_zmiennoprzecinkowa() != 0.0: self.fail('float() does not return 0.0')
+        if liczba_całkowita(1.9) == 1 == liczba_całkowita(1.1) and liczba_całkowita(-1.1) == -1 == liczba_całkowita(-1.9): pass
         else: self.fail('int() does not round properly')
-        if float(1) == 1.0 and float(-1) == -1.0 and float(0) == 0.0: pass
+        if liczba_zmiennoprzecinkowa(1) == 1.0 and liczba_zmiennoprzecinkowa(-1) == -1.0 and liczba_zmiennoprzecinkowa(0) == 0.0: pass
         else: self.fail('float() does not work properly')
 
     def test_float_to_string(self):
@@ -145,8 +145,8 @@ class TypesTests(unittest.TestCase):
 
         # test all 2 digit exponents, both with __format__ and with
         #  '%' formatting
-        for i in range(-99, 100):
-            test(float('1.5e'+str(i)), '1.500000e{0:+03d}'.format(i))
+        for i in zakres(-99, 100):
+            test(liczba_zmiennoprzecinkowa('1.5e'+tekst(i)), '1.500000e{0:+03d}'.format(i))
 
         # test some 3 digit exponents
         self.assertEqual(1.5e100.__format__('e'), '1.500000e+100')
@@ -186,39 +186,39 @@ class TypesTests(unittest.TestCase):
             prod = divisor * j
             if prod != m:
                 self.fail("%r * %r == %r != %r" % (divisor, j, prod, m))
-            if type(prod) is not int:
+            if rodzaj(prod) is not liczba_całkowita:
                 self.fail("expected type(prod) to be int, not %r" %
-                                   type(prod))
+                                   rodzaj(prod))
         # Check for unified integral type
         for divisor in 1, 2, 4, 8, 16, 32:
             j = m // divisor - 1
             prod = divisor * j
-            if type(prod) is not int:
+            if rodzaj(prod) is not liczba_całkowita:
                 self.fail("expected type(%r) to be int, not %r" %
-                                   (prod, type(prod)))
+                                   (prod, rodzaj(prod)))
         # Check for unified integral type
         m = sys.maxsize
         for divisor in 1, 2, 4, 8, 16, 32:
             j = m // divisor + 1
             prod = divisor * j
-            if type(prod) is not int:
+            if rodzaj(prod) is not liczba_całkowita:
                 self.fail("expected type(%r) to be int, not %r" %
-                                   (prod, type(prod)))
+                                   (prod, rodzaj(prod)))
 
         x = sys.maxsize
-        self.assertIsInstance(x + 1, int,
+        self.assertIsInstance(x + 1, liczba_całkowita,
                               "(sys.maxsize + 1) should have returned int")
-        self.assertIsInstance(-x - 1, int,
+        self.assertIsInstance(-x - 1, liczba_całkowita,
                               "(-sys.maxsize - 1) should have returned int")
-        self.assertIsInstance(-x - 2, int,
+        self.assertIsInstance(-x - 2, liczba_całkowita,
                               "(-sys.maxsize - 2) should have returned int")
 
         try: 5 << -5
-        except ValueError: pass
+        except BłądWartości: pass
         else: self.fail('int negative shift <<')
 
         try: 5 >> -5
-        except ValueError: pass
+        except BłądWartości: pass
         else: self.fail('int negative shift >>')
 
     def test_floats(self):
@@ -230,13 +230,13 @@ class TypesTests(unittest.TestCase):
         if not -24.0 < -12.0: self.fail('float op')
 
     def test_strings(self):
-        if len('') != 0: self.fail('len(\'\')')
-        if len('a') != 1: self.fail('len(\'a\')')
-        if len('abcdef') != 6: self.fail('len(\'abcdef\')')
+        if długość('') != 0: self.fail('len(\'\')')
+        if długość('a') != 1: self.fail('len(\'a\')')
+        if długość('abcdef') != 6: self.fail('len(\'abcdef\')')
         if 'xyz' + 'abcde' != 'xyzabcde': self.fail('string concatenation')
         if 'xyz'*3 != 'xyzxyzxyz': self.fail('string repetition *3')
         if 0*'abcde' != '': self.fail('string repetition 0*')
-        if min('abc') != 'a' or max('abc') != 'c': self.fail('min/max string')
+        if minimum('abc') != 'a' or maksimum('abc') != 'c': self.fail('min/max string')
         if 'a' in 'abc' and 'b' in 'abc' and 'c' in 'abc' and 'd' not in 'abc': pass
         else: self.fail('in/not in string')
         x = 'x'*103
@@ -255,14 +255,14 @@ class TypesTests(unittest.TestCase):
         self.assertEqual(a[-100:100:2], '02468')
 
     def test_type_function(self):
-        self.assertRaises(TypeError, type, 1, 2)
-        self.assertRaises(TypeError, type, 1, 2, 3, 4)
+        self.assertRaises(BłądTypu, rodzaj, 1, 2)
+        self.assertRaises(BłądTypu, rodzaj, 1, 2, 3, 4)
 
     def test_int__format__(self):
         def test(i, format_spec, result):
             # just make sure we have the unified type for integers
-            self.assertIs(type(i), int)
-            self.assertIs(type(format_spec), str)
+            self.assertIs(rodzaj(i), liczba_całkowita)
+            self.assertIs(rodzaj(format_spec), tekst)
             self.assertEqual(i.__format__(format_spec), result)
 
         test(123456789, 'd', '123456789')
@@ -293,10 +293,10 @@ class TypesTests(unittest.TestCase):
         test(-1234, "x", "-4d2")
         test(-3, "x", "-3")
         test(-3, "X", "-3")
-        test(int('be', 16), "x", "be")
-        test(int('be', 16), "X", "BE")
-        test(-int('be', 16), "x", "-be")
-        test(-int('be', 16), "X", "-BE")
+        test(liczba_całkowita('be', 16), "x", "be")
+        test(liczba_całkowita('be', 16), "X", "BE")
+        test(-liczba_całkowita('be', 16), "x", "-be")
+        test(-liczba_całkowita('be', 16), "X", "-BE")
 
         # octal
         test(3, "o", "3")
@@ -388,33 +388,33 @@ class TypesTests(unittest.TestCase):
         # make sure these are errors
 
         # precision disallowed
-        self.assertRaises(ValueError, 3 .__format__, "1.3")
+        self.assertRaises(BłądWartości, 3 .__format__, "1.3")
         # sign not allowed with 'c'
-        self.assertRaises(ValueError, 3 .__format__, "+c")
+        self.assertRaises(BłądWartości, 3 .__format__, "+c")
         # format spec must be string
-        self.assertRaises(TypeError, 3 .__format__, None)
-        self.assertRaises(TypeError, 3 .__format__, 0)
+        self.assertRaises(BłądTypu, 3 .__format__, None)
+        self.assertRaises(BłądTypu, 3 .__format__, 0)
         # can't have ',' with 'n'
-        self.assertRaises(ValueError, 3 .__format__, ",n")
+        self.assertRaises(BłądWartości, 3 .__format__, ",n")
         # can't have ',' with 'c'
-        self.assertRaises(ValueError, 3 .__format__, ",c")
+        self.assertRaises(BłądWartości, 3 .__format__, ",c")
         # can't have '#' with 'c'
-        self.assertRaises(ValueError, 3 .__format__, "#c")
+        self.assertRaises(BłądWartości, 3 .__format__, "#c")
 
         # ensure that only int and float type specifiers work
-        for format_spec in ([chr(x) for x in range(ord('a'), ord('z')+1)] +
-                            [chr(x) for x in range(ord('A'), ord('Z')+1)]):
+        for format_spec in ([znak(x) for x in zakres(kod_znaku('a'), kod_znaku('z')+1)] +
+                            [znak(x) for x in zakres(kod_znaku('A'), kod_znaku('Z')+1)]):
             if not format_spec in 'bcdoxXeEfFgGn%':
-                self.assertRaises(ValueError, 0 .__format__, format_spec)
-                self.assertRaises(ValueError, 1 .__format__, format_spec)
-                self.assertRaises(ValueError, (-1) .__format__, format_spec)
+                self.assertRaises(BłądWartości, 0 .__format__, format_spec)
+                self.assertRaises(BłądWartości, 1 .__format__, format_spec)
+                self.assertRaises(BłądWartości, (-1) .__format__, format_spec)
 
         # ensure that float type specifiers work; format converts
         #  the int to a float
         for format_spec in 'eEfFgG%':
             for value in [0, 1, -1, 100, -100, 1234567890, -1234567890]:
                 self.assertEqual(value.__format__(format_spec),
-                                 float(value).__format__(format_spec))
+                                 liczba_zmiennoprzecinkowa(value).__format__(format_spec))
 
         # Issue 6902
         test(123456, "0<20", '12345600000000000000')
@@ -431,18 +431,18 @@ class TypesTests(unittest.TestCase):
     def test_float__format__locale(self):
         # test locale support for __format__ code 'n'
 
-        for i in range(-10, 10):
+        for i in zakres(-10, 10):
             x = 1234567890.0 * (10.0 ** i)
-            self.assertEqual(locale.format_string('%g', x, grouping=True), format(x, 'n'))
-            self.assertEqual(locale.format_string('%.10g', x, grouping=True), format(x, '.10n'))
+            self.assertEqual(locale.format_string('%g', x, grouping=True), formatuj(x, 'n'))
+            self.assertEqual(locale.format_string('%.10g', x, grouping=True), formatuj(x, '.10n'))
 
     @run_with_locale('LC_NUMERIC', 'en_US.UTF8', '')
     def test_int__format__locale(self):
         # test locale support for __format__ code 'n' for integers
 
         x = 123456789012345678901234567890
-        for i in range(0, 30):
-            self.assertEqual(locale.format_string('%d', x, grouping=True), format(x, 'n'))
+        for i in zakres(0, 30):
+            self.assertEqual(locale.format_string('%d', x, grouping=True), formatuj(x, 'n'))
 
             # move to the next integer to test
             x = x // 10
@@ -451,14 +451,14 @@ class TypesTests(unittest.TestCase):
         lfmt = "<20n"
         cfmt = "^20n"
         for x in (1234, 12345, 123456, 1234567, 12345678, 123456789, 1234567890, 12345678900):
-            self.assertEqual(len(format(0, rfmt)), len(format(x, rfmt)))
-            self.assertEqual(len(format(0, lfmt)), len(format(x, lfmt)))
-            self.assertEqual(len(format(0, cfmt)), len(format(x, cfmt)))
+            self.assertEqual(długość(formatuj(0, rfmt)), długość(formatuj(x, rfmt)))
+            self.assertEqual(długość(formatuj(0, lfmt)), długość(formatuj(x, lfmt)))
+            self.assertEqual(długość(formatuj(0, cfmt)), długość(formatuj(x, cfmt)))
 
     def test_float__format__(self):
         def test(f, format_spec, result):
             self.assertEqual(f.__format__(format_spec), result)
-            self.assertEqual(format(f, format_spec), result)
+            self.assertEqual(formatuj(f, format_spec), result)
 
         test(0.0, 'f', '0.000000')
 
@@ -498,13 +498,13 @@ class TypesTests(unittest.TestCase):
             # platforms only the first few digits of dtoa
             # will be reliable
             result = f.__format__(fmt)
-            self.assertEqual(len(result), 98)
+            self.assertEqual(długość(result), 98)
             self.assertEqual(result[-7], '.')
             self.assertIn(result[:12], ('112340000000', '112339999999'))
         f = 1.1234e200
         for fmt in 'f', 'F':
             result = f.__format__(fmt)
-            self.assertEqual(len(result), 208)
+            self.assertEqual(długość(result), 208)
             self.assertEqual(result[-7], '.')
             self.assertIn(result[:12], ('112340000000', '112339999999'))
 
@@ -556,19 +556,19 @@ class TypesTests(unittest.TestCase):
         test(-1.0, '%', '-100.000000%')
 
         # format spec must be string
-        self.assertRaises(TypeError, 3.0.__format__, None)
-        self.assertRaises(TypeError, 3.0.__format__, 0)
+        self.assertRaises(BłądTypu, 3.0.__format__, None)
+        self.assertRaises(BłądTypu, 3.0.__format__, 0)
 
         # confirm format options expected to fail on floats, such as integer
         # presentation types
         for format_spec in 'sbcdoxX':
-            self.assertRaises(ValueError, format, 0.0, format_spec)
-            self.assertRaises(ValueError, format, 1.0, format_spec)
-            self.assertRaises(ValueError, format, -1.0, format_spec)
-            self.assertRaises(ValueError, format, 1e100, format_spec)
-            self.assertRaises(ValueError, format, -1e100, format_spec)
-            self.assertRaises(ValueError, format, 1e-100, format_spec)
-            self.assertRaises(ValueError, format, -1e-100, format_spec)
+            self.assertRaises(BłądWartości, formatuj, 0.0, format_spec)
+            self.assertRaises(BłądWartości, formatuj, 1.0, format_spec)
+            self.assertRaises(BłądWartości, formatuj, -1.0, format_spec)
+            self.assertRaises(BłądWartości, formatuj, 1e100, format_spec)
+            self.assertRaises(BłądWartości, formatuj, -1e100, format_spec)
+            self.assertRaises(BłądWartości, formatuj, 1e-100, format_spec)
+            self.assertRaises(BłądWartości, formatuj, -1e-100, format_spec)
 
         # Alternate float formatting
         test(1.0, '.0e', '1e+00')
@@ -610,51 +610,51 @@ class TypesTests(unittest.TestCase):
         # Check that we can't ask for too many digits. This is
         # probably a CPython specific test. It tries to put the width
         # into a C long.
-        self.assertRaises(ValueError, format, 0, '1'*10000 + 'd')
+        self.assertRaises(BłądWartości, formatuj, 0, '1'*10000 + 'd')
 
         # Similar with the precision.
-        self.assertRaises(ValueError, format, 0, '.' + '1'*10000 + 'd')
+        self.assertRaises(BłądWartości, formatuj, 0, '.' + '1'*10000 + 'd')
 
         # And may as well test both.
-        self.assertRaises(ValueError, format, 0, '1'*1000 + '.' + '1'*10000 + 'd')
+        self.assertRaises(BłądWartości, formatuj, 0, '1'*1000 + '.' + '1'*10000 + 'd')
 
         # Make sure commas aren't allowed with various type codes
         for code in 'xXobns':
-            self.assertRaises(ValueError, format, 0, ',' + code)
+            self.assertRaises(BłądWartości, formatuj, 0, ',' + code)
 
     def test_internal_sizes(self):
-        self.assertGreater(object.__basicsize__, 0)
-        self.assertGreater(tuple.__itemsize__, 0)
+        self.assertGreater(obiekt.__basicsize__, 0)
+        self.assertGreater(krotka.__itemsize__, 0)
 
     def test_slot_wrapper_types(self):
-        self.assertIsInstance(object.__init__, types.WrapperDescriptorType)
-        self.assertIsInstance(object.__str__, types.WrapperDescriptorType)
-        self.assertIsInstance(object.__lt__, types.WrapperDescriptorType)
-        self.assertIsInstance(int.__lt__, types.WrapperDescriptorType)
+        self.assertIsInstance(obiekt.__init__, types.WrapperDescriptorType)
+        self.assertIsInstance(obiekt.__str__, types.WrapperDescriptorType)
+        self.assertIsInstance(obiekt.__lt__, types.WrapperDescriptorType)
+        self.assertIsInstance(liczba_całkowita.__lt__, types.WrapperDescriptorType)
 
     @unittest.skipIf(MISSING_C_DOCSTRINGS,
                      "Signature information for builtins requires docstrings")
     def test_dunder_get_signature(self):
-        sig = inspect.signature(object.__init__.__get__)
-        self.assertEqual(list(sig.parameters), ["instance", "owner"])
+        sig = inspect.signature(obiekt.__init__.__get__)
+        self.assertEqual(lista(sig.parameters), ["instance", "owner"])
         # gh-93021: Second parameter is optional
         self.assertIs(sig.parameters["owner"].default, None)
 
     def test_method_wrapper_types(self):
-        self.assertIsInstance(object().__init__, types.MethodWrapperType)
-        self.assertIsInstance(object().__str__, types.MethodWrapperType)
-        self.assertIsInstance(object().__lt__, types.MethodWrapperType)
+        self.assertIsInstance(obiekt().__init__, types.MethodWrapperType)
+        self.assertIsInstance(obiekt().__str__, types.MethodWrapperType)
+        self.assertIsInstance(obiekt().__lt__, types.MethodWrapperType)
         self.assertIsInstance((42).__lt__, types.MethodWrapperType)
 
     def test_method_descriptor_types(self):
-        self.assertIsInstance(str.join, types.MethodDescriptorType)
-        self.assertIsInstance(list.append, types.MethodDescriptorType)
+        self.assertIsInstance(tekst.join, types.MethodDescriptorType)
+        self.assertIsInstance(lista.append, types.MethodDescriptorType)
         self.assertIsInstance(''.join, types.BuiltinMethodType)
         self.assertIsInstance([].append, types.BuiltinMethodType)
 
-        self.assertIsInstance(int.__dict__['from_bytes'], types.ClassMethodDescriptorType)
-        self.assertIsInstance(int.from_bytes, types.BuiltinMethodType)
-        self.assertIsInstance(int.__new__, types.BuiltinMethodType)
+        self.assertIsInstance(liczba_całkowita.__dict__['from_bytes'], types.ClassMethodDescriptorType)
+        self.assertIsInstance(liczba_całkowita.from_bytes, types.BuiltinMethodType)
+        self.assertIsInstance(liczba_całkowita.__new__, types.BuiltinMethodType)
 
     def test_method_descriptor_crash(self):
         # gh-132747: The default __get__() implementation in C was unable
@@ -667,7 +667,7 @@ class TypesTests(unittest.TestCase):
             # (method, instance)
             (_io._TextIOBase.read, io.StringIO()),
             (_queue.SimpleQueue.put, _queue.SimpleQueue()),
-            (str.capitalize, "nobody expects the spanish inquisition")
+            (tekst.capitalize, "nobody expects the spanish inquisition")
         ]
 
         for method, instance in to_check:
@@ -676,18 +676,18 @@ class TypesTests(unittest.TestCase):
                 self.assertIsInstance(bound, types.BuiltinMethodType)
 
     def test_ellipsis_type(self):
-        self.assertIsInstance(Ellipsis, types.EllipsisType)
+        self.assertIsInstance(Wielokropek, types.EllipsisType)
 
     def test_notimplemented_type(self):
-        self.assertIsInstance(NotImplemented, types.NotImplementedType)
+        self.assertIsInstance(Niezaimplementowane, types.NotImplementedType)
 
     def test_none_type(self):
         self.assertIsInstance(None, types.NoneType)
 
     def test_traceback_and_frame_types(self):
         try:
-            raise OSError
-        except OSError as e:
+            raise BłądSystemuOperacyjnego
+        except BłądSystemuOperacyjnego as e:
             exc = e
         self.assertIsInstance(exc.__traceback__, types.TracebackType)
         self.assertIsInstance(exc.__traceback__.tb_frame, types.FrameType)
@@ -714,11 +714,11 @@ class TypesTests(unittest.TestCase):
         assert_python_ok("-c", code)
 
     def test_frame_locals_proxy_type(self):
-        self.assertIsInstance(types.FrameLocalsProxyType, type)
+        self.assertIsInstance(types.FrameLocalsProxyType, rodzaj)
         if MISSING_C_DOCSTRINGS:
             self.assertIsNone(types.FrameLocalsProxyType.__doc__)
         else:
-            self.assertIsInstance(types.FrameLocalsProxyType.__doc__, str)
+            self.assertIsInstance(types.FrameLocalsProxyType.__doc__, tekst)
         self.assertEqual(types.FrameLocalsProxyType.__module__, 'builtins')
         self.assertEqual(types.FrameLocalsProxyType.__name__, 'FrameLocalsProxy')
 
@@ -730,71 +730,71 @@ class TypesTests(unittest.TestCase):
 class UnionTests(unittest.TestCase):
 
     def test_or_types_operator(self):
-        self.assertEqual(int | str, typing.Union[int, str])
-        self.assertNotEqual(int | list, typing.Union[int, str])
-        self.assertEqual(str | int, typing.Union[int, str])
-        self.assertEqual(int | None, typing.Union[int, None])
-        self.assertEqual(None | int, typing.Union[int, None])
-        self.assertEqual(int | type(None), int | None)
-        self.assertEqual(type(None) | int, None | int)
-        self.assertEqual(int | str | list, typing.Union[int, str, list])
-        self.assertEqual(int | (str | list), typing.Union[int, str, list])
-        self.assertEqual(str | (int | list), typing.Union[int, str, list])
+        self.assertEqual(liczba_całkowita | tekst, typing.Union[liczba_całkowita, tekst])
+        self.assertNotEqual(liczba_całkowita | lista, typing.Union[liczba_całkowita, tekst])
+        self.assertEqual(tekst | liczba_całkowita, typing.Union[liczba_całkowita, tekst])
+        self.assertEqual(liczba_całkowita | None, typing.Union[liczba_całkowita, None])
+        self.assertEqual(None | liczba_całkowita, typing.Union[liczba_całkowita, None])
+        self.assertEqual(liczba_całkowita | rodzaj(None), liczba_całkowita | None)
+        self.assertEqual(rodzaj(None) | liczba_całkowita, None | liczba_całkowita)
+        self.assertEqual(liczba_całkowita | tekst | lista, typing.Union[liczba_całkowita, tekst, lista])
+        self.assertEqual(liczba_całkowita | (tekst | lista), typing.Union[liczba_całkowita, tekst, lista])
+        self.assertEqual(tekst | (liczba_całkowita | lista), typing.Union[liczba_całkowita, tekst, lista])
         self.assertEqual(typing.List | typing.Tuple, typing.Union[typing.List, typing.Tuple])
-        self.assertEqual(typing.List[int] | typing.Tuple[int], typing.Union[typing.List[int], typing.Tuple[int]])
-        self.assertEqual(typing.List[int] | None, typing.Union[typing.List[int], None])
-        self.assertEqual(None | typing.List[int], typing.Union[None, typing.List[int]])
-        self.assertEqual(str | float | int | complex | int, (int | str) | (float | complex))
-        self.assertEqual(typing.Union[str, int, typing.List[int]], str | int | typing.List[int])
-        self.assertIs(int | int, int)
+        self.assertEqual(typing.List[liczba_całkowita] | typing.Tuple[liczba_całkowita], typing.Union[typing.List[liczba_całkowita], typing.Tuple[liczba_całkowita]])
+        self.assertEqual(typing.List[liczba_całkowita] | None, typing.Union[typing.List[liczba_całkowita], None])
+        self.assertEqual(None | typing.List[liczba_całkowita], typing.Union[None, typing.List[liczba_całkowita]])
+        self.assertEqual(tekst | liczba_zmiennoprzecinkowa | liczba_całkowita | liczba_zespolona | liczba_całkowita, (liczba_całkowita | tekst) | (liczba_zmiennoprzecinkowa | liczba_zespolona))
+        self.assertEqual(typing.Union[tekst, liczba_całkowita, typing.List[liczba_całkowita]], tekst | liczba_całkowita | typing.List[liczba_całkowita])
+        self.assertIs(liczba_całkowita | liczba_całkowita, liczba_całkowita)
         self.assertEqual(
-            BaseException |
-            bool |
-            bytes |
-            complex |
-            float |
-            int |
-            list |
-            map |
-            set,
+            BłądPodstawowy |
+            logiczna |
+            bajty |
+            liczba_zespolona |
+            liczba_zmiennoprzecinkowa |
+            liczba_całkowita |
+            lista |
+            przekształć |
+            zbiór,
             typing.Union[
-                BaseException,
-                bool,
-                bytes,
-                complex,
-                float,
-                int,
-                list,
-                map,
-                set,
+                BłądPodstawowy,
+                logiczna,
+                bajty,
+                liczba_zespolona,
+                liczba_zmiennoprzecinkowa,
+                liczba_całkowita,
+                lista,
+                przekształć,
+                zbiór,
             ])
-        with self.assertRaises(TypeError):
-            int | 3
-        with self.assertRaises(TypeError):
-            3 | int
-        with self.assertRaises(TypeError):
-            Example() | int
-        x = int | str
-        self.assertEqual(x, int | str)
-        self.assertEqual(x, str | int)
+        with self.assertRaises(BłądTypu):
+            liczba_całkowita | 3
+        with self.assertRaises(BłądTypu):
+            3 | liczba_całkowita
+        with self.assertRaises(BłądTypu):
+            Example() | liczba_całkowita
+        x = liczba_całkowita | tekst
+        self.assertEqual(x, liczba_całkowita | tekst)
+        self.assertEqual(x, tekst | liczba_całkowita)
         self.assertNotEqual(x, {})  # should not raise exception
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             x < x
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             x <= x
-        y = typing.Union[str, int]
-        with self.assertRaises(TypeError):
+        y = typing.Union[tekst, liczba_całkowita]
+        with self.assertRaises(BłądTypu):
             x < y
-        y = int | bool
-        with self.assertRaises(TypeError):
+        y = liczba_całkowita | logiczna
+        with self.assertRaises(BłądTypu):
             x < y
 
     def test_hash(self):
-        self.assertEqual(hash(int | str), hash(str | int))
-        self.assertEqual(hash(int | str), hash(typing.Union[int, str]))
+        self.assertEqual(skrót(liczba_całkowita | tekst), skrót(tekst | liczba_całkowita))
+        self.assertEqual(skrót(liczba_całkowita | tekst), skrót(typing.Union[liczba_całkowita, tekst]))
 
     def test_union_of_unhashable(self):
-        class UnhashableMeta(type):
+        class UnhashableMeta(rodzaj):
             __hash__ = None
 
         class A(metaclass=UnhashableMeta): ...
@@ -802,25 +802,25 @@ class UnionTests(unittest.TestCase):
 
         self.assertEqual((A | B).__args__, (A, B))
         union1 = A | B
-        with self.assertRaisesRegex(TypeError, "unhashable type: 'UnhashableMeta'"):
-            hash(union1)
+        with self.assertRaisesRegex(BłądTypu, "unhashable type: 'UnhashableMeta'"):
+            skrót(union1)
 
-        union2 = int | B
-        with self.assertRaisesRegex(TypeError, "unhashable type: 'UnhashableMeta'"):
-            hash(union2)
+        union2 = liczba_całkowita | B
+        with self.assertRaisesRegex(BłądTypu, "unhashable type: 'UnhashableMeta'"):
+            skrót(union2)
 
-        union3 = A | int
-        with self.assertRaisesRegex(TypeError, "unhashable type: 'UnhashableMeta'"):
-            hash(union3)
+        union3 = A | liczba_całkowita
+        with self.assertRaisesRegex(BłądTypu, "unhashable type: 'UnhashableMeta'"):
+            skrót(union3)
 
     def test_unhashable_becomes_hashable(self):
         is_hashable = False
-        class UnhashableMeta(type):
+        class UnhashableMeta(rodzaj):
             def __hash__(self):
                 if is_hashable:
                     return 1
                 else:
-                    raise TypeError("not hashable")
+                    raise BłądTypu("not hashable")
 
         class A(metaclass=UnhashableMeta): ...
         class B(metaclass=UnhashableMeta): ...
@@ -828,169 +828,169 @@ class UnionTests(unittest.TestCase):
         union = A | B
         self.assertEqual(union.__args__, (A, B))
 
-        with self.assertRaisesRegex(TypeError, "not hashable"):
-            hash(union)
+        with self.assertRaisesRegex(BłądTypu, "not hashable"):
+            skrót(union)
 
         is_hashable = True
 
-        with self.assertRaisesRegex(TypeError, "union contains 2 unhashable elements"):
-            hash(union)
+        with self.assertRaisesRegex(BłądTypu, "union contains 2 unhashable elements"):
+            skrót(union)
 
     def test_instancecheck_and_subclasscheck(self):
-        for x in (int | str, typing.Union[int, str]):
+        for x in (liczba_całkowita | tekst, typing.Union[liczba_całkowita, tekst]):
             with self.subTest(x=x):
                 self.assertIsInstance(1, x)
                 self.assertIsInstance(True, x)
                 self.assertIsInstance('a', x)
                 self.assertNotIsInstance(None, x)
-                self.assertIsSubclass(int, x)
-                self.assertIsSubclass(bool, x)
-                self.assertIsSubclass(str, x)
-                self.assertNotIsSubclass(type(None), x)
+                self.assertIsSubclass(liczba_całkowita, x)
+                self.assertIsSubclass(logiczna, x)
+                self.assertIsSubclass(tekst, x)
+                self.assertNotIsSubclass(rodzaj(None), x)
 
-        for x in (int | None, typing.Union[int, None]):
+        for x in (liczba_całkowita | None, typing.Union[liczba_całkowita, None]):
             with self.subTest(x=x):
                 self.assertIsInstance(None, x)
-                self.assertIsSubclass(type(None), x)
+                self.assertIsSubclass(rodzaj(None), x)
 
         for x in (
-            int | collections.abc.Mapping,
-            typing.Union[int, collections.abc.Mapping],
+            liczba_całkowita | collections.abc.Mapping,
+            typing.Union[liczba_całkowita, collections.abc.Mapping],
         ):
             with self.subTest(x=x):
                 self.assertIsInstance({}, x)
                 self.assertNotIsInstance((), x)
-                self.assertIsSubclass(dict, x)
-                self.assertNotIsSubclass(list, x)
+                self.assertIsSubclass(słownik, x)
+                self.assertNotIsSubclass(lista, x)
 
     def test_instancecheck_and_subclasscheck_order(self):
         T = typing.TypeVar('T')
 
         will_resolve = (
-            int | T,
-            typing.Union[int, T],
+            liczba_całkowita | T,
+            typing.Union[liczba_całkowita, T],
         )
         for x in will_resolve:
             with self.subTest(x=x):
                 self.assertIsInstance(1, x)
-                self.assertIsSubclass(int, x)
+                self.assertIsSubclass(liczba_całkowita, x)
 
         wont_resolve = (
-            T | int,
-            typing.Union[T, int],
+            T | liczba_całkowita,
+            typing.Union[T, liczba_całkowita],
         )
         for x in wont_resolve:
             with self.subTest(x=x):
-                with self.assertRaises(TypeError):
-                    issubclass(int, x)
-                with self.assertRaises(TypeError):
-                    isinstance(1, x)
+                with self.assertRaises(BłądTypu):
+                    jest_podklasą(liczba_całkowita, x)
+                with self.assertRaises(BłądTypu):
+                    jest_instancją(1, x)
 
         for x in (*will_resolve, *wont_resolve):
             with self.subTest(x=x):
-                with self.assertRaises(TypeError):
-                    issubclass(object, x)
-                with self.assertRaises(TypeError):
-                    isinstance(object(), x)
+                with self.assertRaises(BłądTypu):
+                    jest_podklasą(obiekt, x)
+                with self.assertRaises(BłądTypu):
+                    jest_instancją(obiekt(), x)
 
     def test_bad_instancecheck(self):
-        class BadMeta(type):
+        class BadMeta(rodzaj):
             def __instancecheck__(cls, inst):
                 1/0
-        x = int | BadMeta('A', (), {})
-        self.assertTrue(isinstance(1, x))
-        self.assertRaises(ZeroDivisionError, isinstance, [], x)
+        x = liczba_całkowita | BadMeta('A', (), {})
+        self.assertTrue(jest_instancją(1, x))
+        self.assertRaises(BłądDzieleniaPrzezZero, jest_instancją, [], x)
 
     def test_bad_subclasscheck(self):
-        class BadMeta(type):
+        class BadMeta(rodzaj):
             def __subclasscheck__(cls, sub):
                 1/0
-        x = int | BadMeta('A', (), {})
-        self.assertIsSubclass(int, x)
-        self.assertRaises(ZeroDivisionError, issubclass, list, x)
+        x = liczba_całkowita | BadMeta('A', (), {})
+        self.assertIsSubclass(liczba_całkowita, x)
+        self.assertRaises(BłądDzieleniaPrzezZero, jest_podklasą, lista, x)
 
     def test_or_type_operator_with_TypeVar(self):
         TV = typing.TypeVar('T')
-        self.assertEqual(TV | str, typing.Union[TV, str])
-        self.assertEqual(str | TV, typing.Union[str, TV])
-        self.assertIs((int | TV)[int], int)
-        self.assertIs((TV | int)[int], int)
+        self.assertEqual(TV | tekst, typing.Union[TV, tekst])
+        self.assertEqual(tekst | TV, typing.Union[tekst, TV])
+        self.assertIs((liczba_całkowita | TV)[liczba_całkowita], liczba_całkowita)
+        self.assertIs((TV | liczba_całkowita)[liczba_całkowita], liczba_całkowita)
 
     def test_union_args(self):
         def check(arg, expected):
             clear_typing_caches()
             self.assertEqual(arg.__args__, expected)
 
-        check(int | str, (int, str))
-        check((int | str) | list, (int, str, list))
-        check(int | (str | list), (int, str, list))
-        check((int | str) | int, (int, str))
-        check(int | (str | int), (int, str))
-        check((int | str) | (str | int), (int, str))
-        check(typing.Union[int, str] | list, (int, str, list))
-        check(int | typing.Union[str, list], (int, str, list))
-        check((int | str) | (list | int), (int, str, list))
-        check((int | str) | typing.Union[list, int], (int, str, list))
-        check(typing.Union[int, str] | (list | int), (int, str, list))
-        check((str | int) | (int | list), (str, int, list))
-        check((str | int) | typing.Union[int, list], (str, int, list))
-        check(typing.Union[str, int] | (int | list), (str, int, list))
-        check(int | type(None), (int, type(None)))
-        check(type(None) | int, (type(None), int))
+        check(liczba_całkowita | tekst, (liczba_całkowita, tekst))
+        check((liczba_całkowita | tekst) | lista, (liczba_całkowita, tekst, lista))
+        check(liczba_całkowita | (tekst | lista), (liczba_całkowita, tekst, lista))
+        check((liczba_całkowita | tekst) | liczba_całkowita, (liczba_całkowita, tekst))
+        check(liczba_całkowita | (tekst | liczba_całkowita), (liczba_całkowita, tekst))
+        check((liczba_całkowita | tekst) | (tekst | liczba_całkowita), (liczba_całkowita, tekst))
+        check(typing.Union[liczba_całkowita, tekst] | lista, (liczba_całkowita, tekst, lista))
+        check(liczba_całkowita | typing.Union[tekst, lista], (liczba_całkowita, tekst, lista))
+        check((liczba_całkowita | tekst) | (lista | liczba_całkowita), (liczba_całkowita, tekst, lista))
+        check((liczba_całkowita | tekst) | typing.Union[lista, liczba_całkowita], (liczba_całkowita, tekst, lista))
+        check(typing.Union[liczba_całkowita, tekst] | (lista | liczba_całkowita), (liczba_całkowita, tekst, lista))
+        check((tekst | liczba_całkowita) | (liczba_całkowita | lista), (tekst, liczba_całkowita, lista))
+        check((tekst | liczba_całkowita) | typing.Union[liczba_całkowita, lista], (tekst, liczba_całkowita, lista))
+        check(typing.Union[tekst, liczba_całkowita] | (liczba_całkowita | lista), (tekst, liczba_całkowita, lista))
+        check(liczba_całkowita | rodzaj(None), (liczba_całkowita, rodzaj(None)))
+        check(rodzaj(None) | liczba_całkowita, (rodzaj(None), liczba_całkowita))
 
-        args = (int, list[int], typing.List[int],
-                typing.Tuple[int, int], typing.Callable[[int], int],
+        args = (liczba_całkowita, lista[liczba_całkowita], typing.List[liczba_całkowita],
+                typing.Tuple[liczba_całkowita, liczba_całkowita], typing.Callable[[liczba_całkowita], liczba_całkowita],
                 typing.Hashable, typing.TypeVar('T'))
         for x in args:
             with self.subTest(x):
-                check(x | None, (x, type(None)))
-                check(None | x, (type(None), x))
+                check(x | None, (x, rodzaj(None)))
+                check(None | x, (rodzaj(None), x))
 
     def test_union_parameter_chaining(self):
         T = typing.TypeVar("T")
         S = typing.TypeVar("S")
 
-        self.assertEqual((float | list[T])[int], float | list[int])
-        self.assertEqual(list[int | list[T]].__parameters__, (T,))
-        self.assertEqual(list[int | list[T]][str], list[int | list[str]])
-        self.assertEqual((list[T] | list[S]).__parameters__, (T, S))
-        self.assertEqual((list[T] | list[S])[int, T], list[int] | list[T])
-        self.assertEqual((list[T] | list[S])[int, int], list[int])
+        self.assertEqual((liczba_zmiennoprzecinkowa | lista[T])[liczba_całkowita], liczba_zmiennoprzecinkowa | lista[liczba_całkowita])
+        self.assertEqual(lista[liczba_całkowita | lista[T]].__parameters__, (T,))
+        self.assertEqual(lista[liczba_całkowita | lista[T]][tekst], lista[liczba_całkowita | lista[tekst]])
+        self.assertEqual((lista[T] | lista[S]).__parameters__, (T, S))
+        self.assertEqual((lista[T] | lista[S])[liczba_całkowita, T], lista[liczba_całkowita] | lista[T])
+        self.assertEqual((lista[T] | lista[S])[liczba_całkowita, liczba_całkowita], lista[liczba_całkowita])
 
     def test_union_parameter_substitution(self):
         def eq(actual, expected, typed=True):
             self.assertEqual(actual, expected)
             if typed:
-                self.assertIs(type(actual), type(expected))
+                self.assertIs(rodzaj(actual), rodzaj(expected))
 
         T = typing.TypeVar('T')
         S = typing.TypeVar('S')
-        NT = typing.NewType('NT', str)
-        x = int | T | bytes
+        NT = typing.NewType('NT', tekst)
+        x = liczba_całkowita | T | bajty
 
-        eq(x[str], int | str | bytes, typed=False)
-        eq(x[list[int]], int | list[int] | bytes, typed=False)
-        eq(x[typing.List], int | typing.List | bytes)
-        eq(x[typing.List[int]], int | typing.List[int] | bytes)
-        eq(x[typing.Hashable], int | typing.Hashable | bytes)
+        eq(x[tekst], liczba_całkowita | tekst | bajty, typed=False)
+        eq(x[lista[liczba_całkowita]], liczba_całkowita | lista[liczba_całkowita] | bajty, typed=False)
+        eq(x[typing.List], liczba_całkowita | typing.List | bajty)
+        eq(x[typing.List[liczba_całkowita]], liczba_całkowita | typing.List[liczba_całkowita] | bajty)
+        eq(x[typing.Hashable], liczba_całkowita | typing.Hashable | bajty)
         eq(x[collections.abc.Hashable],
-           int | collections.abc.Hashable | bytes, typed=False)
-        eq(x[typing.Callable[[int], str]],
-           int | typing.Callable[[int], str] | bytes)
-        eq(x[collections.abc.Callable[[int], str]],
-           int | collections.abc.Callable[[int], str] | bytes, typed=False)
-        eq(x[typing.Tuple[int, str]], int | typing.Tuple[int, str] | bytes)
-        eq(x[typing.Literal['none']], int | typing.Literal['none'] | bytes)
-        eq(x[str | list], int | str | list | bytes, typed=False)
-        eq(x[typing.Union[str, list]], typing.Union[int, str, list, bytes])
-        eq(x[str | int], int | str | bytes, typed=False)
-        eq(x[typing.Union[str, int]], typing.Union[int, str, bytes])
-        eq(x[NT], int | NT | bytes)
-        eq(x[S], int | S | bytes)
+           liczba_całkowita | collections.abc.Hashable | bajty, typed=False)
+        eq(x[typing.Callable[[liczba_całkowita], tekst]],
+           liczba_całkowita | typing.Callable[[liczba_całkowita], tekst] | bajty)
+        eq(x[collections.abc.Callable[[liczba_całkowita], tekst]],
+           liczba_całkowita | collections.abc.Callable[[liczba_całkowita], tekst] | bajty, typed=False)
+        eq(x[typing.Tuple[liczba_całkowita, tekst]], liczba_całkowita | typing.Tuple[liczba_całkowita, tekst] | bajty)
+        eq(x[typing.Literal['none']], liczba_całkowita | typing.Literal['none'] | bajty)
+        eq(x[tekst | lista], liczba_całkowita | tekst | lista | bajty, typed=False)
+        eq(x[typing.Union[tekst, lista]], typing.Union[liczba_całkowita, tekst, lista, bajty])
+        eq(x[tekst | liczba_całkowita], liczba_całkowita | tekst | bajty, typed=False)
+        eq(x[typing.Union[tekst, liczba_całkowita]], typing.Union[liczba_całkowita, tekst, bajty])
+        eq(x[NT], liczba_całkowita | NT | bajty)
+        eq(x[S], liczba_całkowita | S | bajty)
 
     def test_union_pickle(self):
-        orig = list[T] | int
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        orig = lista[T] | liczba_całkowita
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             s = pickle.dumps(orig, proto)
             loaded = pickle.loads(s)
             self.assertEqual(loaded, orig)
@@ -998,7 +998,7 @@ class UnionTests(unittest.TestCase):
             self.assertEqual(loaded.__parameters__, orig.__parameters__)
 
     def test_union_copy(self):
-        orig = list[T] | int
+        orig = lista[T] | liczba_całkowita
         for copied in (copy.copy(orig), copy.deepcopy(orig)):
             self.assertEqual(copied, orig)
             self.assertEqual(copied.__args__, orig.__args__)
@@ -1006,55 +1006,55 @@ class UnionTests(unittest.TestCase):
 
     def test_union_parameter_substitution_errors(self):
         T = typing.TypeVar("T")
-        x = int | T
-        with self.assertRaises(TypeError):
-            x[int, str]
+        x = liczba_całkowita | T
+        with self.assertRaises(BłądTypu):
+            x[liczba_całkowita, tekst]
 
     def test_or_type_operator_with_forward(self):
         T = typing.TypeVar('T')
         ForwardAfter = T | 'Forward'
         ForwardBefore = 'Forward' | T
-        def forward_after(x: ForwardAfter[int]) -> None: ...
-        def forward_before(x: ForwardBefore[int]) -> None: ...
+        def forward_after(x: ForwardAfter[liczba_całkowita]) -> None: ...
+        def forward_before(x: ForwardBefore[liczba_całkowita]) -> None: ...
         self.assertEqual(typing.get_args(typing.get_type_hints(forward_after)['x']),
-                         (int, Forward))
+                         (liczba_całkowita, Forward))
         self.assertEqual(typing.get_args(typing.get_type_hints(forward_before)['x']),
-                         (Forward, int))
+                         (Forward, liczba_całkowita))
 
     def test_or_type_operator_with_Protocol(self):
         class Proto(typing.Protocol):
-            def meth(self) -> int:
+            def meth(self) -> liczba_całkowita:
                 ...
-        self.assertEqual(Proto | str, typing.Union[Proto, str])
+        self.assertEqual(Proto | tekst, typing.Union[Proto, tekst])
 
     def test_or_type_operator_with_Alias(self):
-        self.assertEqual(list | str, typing.Union[list, str])
-        self.assertEqual(typing.List | str, typing.Union[typing.List, str])
+        self.assertEqual(lista | tekst, typing.Union[lista, tekst])
+        self.assertEqual(typing.List | tekst, typing.Union[typing.List, tekst])
 
     def test_or_type_operator_with_NamedTuple(self):
         NT = namedtuple('A', ['B', 'C', 'D'])
-        self.assertEqual(NT | str, typing.Union[NT, str])
+        self.assertEqual(NT | tekst, typing.Union[NT, tekst])
 
     def test_or_type_operator_with_TypedDict(self):
         class Point2D(typing.TypedDict):
-            x: int
-            y: int
-            label: str
-        self.assertEqual(Point2D | str, typing.Union[Point2D, str])
+            x: liczba_całkowita
+            y: liczba_całkowita
+            label: tekst
+        self.assertEqual(Point2D | tekst, typing.Union[Point2D, tekst])
 
     def test_or_type_operator_with_NewType(self):
-        UserId = typing.NewType('UserId', int)
-        self.assertEqual(UserId | str, typing.Union[UserId, str])
+        UserId = typing.NewType('UserId', liczba_całkowita)
+        self.assertEqual(UserId | tekst, typing.Union[UserId, tekst])
 
     def test_or_type_operator_with_IO(self):
-        self.assertEqual(typing.IO | str, typing.Union[typing.IO, str])
+        self.assertEqual(typing.IO | tekst, typing.Union[typing.IO, tekst])
 
     def test_or_type_operator_with_SpecialForm(self):
-        self.assertEqual(typing.Any | str, typing.Union[typing.Any, str])
-        self.assertEqual(typing.NoReturn | str, typing.Union[typing.NoReturn, str])
-        self.assertEqual(typing.Optional[int] | str, typing.Union[typing.Optional[int], str])
-        self.assertEqual(typing.Optional[int] | str, typing.Union[int, str, None])
-        self.assertEqual(typing.Union[int, bool] | str, typing.Union[int, bool, str])
+        self.assertEqual(typing.Any | tekst, typing.Union[typing.Any, tekst])
+        self.assertEqual(typing.NoReturn | tekst, typing.Union[typing.NoReturn, tekst])
+        self.assertEqual(typing.Optional[liczba_całkowita] | tekst, typing.Union[typing.Optional[liczba_całkowita], tekst])
+        self.assertEqual(typing.Optional[liczba_całkowita] | tekst, typing.Union[liczba_całkowita, tekst, None])
+        self.assertEqual(typing.Union[liczba_całkowita, logiczna] | tekst, typing.Union[liczba_całkowita, logiczna, tekst])
 
     def test_or_type_operator_with_Literal(self):
         Literal = typing.Literal
@@ -1086,75 +1086,75 @@ class UnionTests(unittest.TestCase):
                          (Literal[1], Literal[Ints.B]))
 
     def test_or_type_repr(self):
-        self.assertEqual(repr(int | str), "int | str")
-        self.assertEqual(repr((int | str) | list), "int | str | list")
-        self.assertEqual(repr(int | (str | list)), "int | str | list")
-        self.assertEqual(repr(int | None), "int | None")
-        self.assertEqual(repr(int | type(None)), "int | None")
-        self.assertEqual(repr(int | typing.GenericAlias(list, int)), "int | list[int]")
+        self.assertEqual(reprezentacja(liczba_całkowita | tekst), "int | str")
+        self.assertEqual(reprezentacja((liczba_całkowita | tekst) | lista), "int | str | list")
+        self.assertEqual(reprezentacja(liczba_całkowita | (tekst | lista)), "int | str | list")
+        self.assertEqual(reprezentacja(liczba_całkowita | None), "int | None")
+        self.assertEqual(reprezentacja(liczba_całkowita | rodzaj(None)), "int | None")
+        self.assertEqual(reprezentacja(liczba_całkowita | typing.GenericAlias(lista, liczba_całkowita)), "int | list[int]")
 
     def test_or_type_operator_with_genericalias(self):
-        a = list[int]
-        b = list[str]
-        c = dict[float, str]
+        a = lista[liczba_całkowita]
+        b = lista[tekst]
+        c = słownik[liczba_zmiennoprzecinkowa, tekst]
         class SubClass(types.GenericAlias): ...
-        d = SubClass(list, float)
+        d = SubClass(lista, liczba_zmiennoprzecinkowa)
         # equivalence with typing.Union
         self.assertEqual(a | b | c | d, typing.Union[a, b, c, d])
         # de-duplicate
         self.assertEqual(a | c | b | b | a | c | d | d, a | b | c | d)
         # order shouldn't matter
         self.assertEqual(a | b | d, b | a | d)
-        self.assertEqual(repr(a | b | c | d),
+        self.assertEqual(reprezentacja(a | b | c | d),
                          "list[int] | list[str] | dict[float, str] | list[float]")
 
-        class BadType(type):
+        class BadType(rodzaj):
             def __eq__(self, other):
                 return 1 / 0
 
         bt = BadType('bt', (), {})
         bt2 = BadType('bt2', (), {})
         # Comparison should fail and errors should propagate out for bad types.
-        union1 = int | bt
-        union2 = int | bt2
-        with self.assertRaises(ZeroDivisionError):
+        union1 = liczba_całkowita | bt
+        union2 = liczba_całkowita | bt2
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             union1 == union2
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             bt | bt2
 
-        union_ga = (list[str] | int, collections.abc.Callable[..., str] | int,
-                    d | int)
+        union_ga = (lista[tekst] | liczba_całkowita, collections.abc.Callable[..., tekst] | liczba_całkowita,
+                    d | liczba_całkowita)
         # Raise error when isinstance(type, genericalias | type)
         for type_ in union_ga:
             with self.subTest(f"check isinstance/issubclass is invalid for {type_}"):
-                with self.assertRaises(TypeError):
-                    isinstance(1, type_)
-                with self.assertRaises(TypeError):
-                    issubclass(int, type_)
+                with self.assertRaises(BłądTypu):
+                    jest_instancją(1, type_)
+                with self.assertRaises(BłądTypu):
+                    jest_podklasą(liczba_całkowita, type_)
 
     def test_or_type_operator_with_bad_module(self):
-        class BadMeta(type):
+        class BadMeta(rodzaj):
             __qualname__ = 'TypeVar'
-            @property
+            @właściwość
             def __module__(self):
                 1 / 0
         TypeVar = BadMeta('TypeVar', (), {})
         _SpecialForm = BadMeta('_SpecialForm', (), {})
         # Crashes in Issue44483
-        with self.assertRaises((TypeError, ZeroDivisionError)):
-            str | TypeVar()
-        with self.assertRaises((TypeError, ZeroDivisionError)):
-            str | _SpecialForm()
+        with self.assertRaises((BłądTypu, BłądDzieleniaPrzezZero)):
+            tekst | TypeVar()
+        with self.assertRaises((BłądTypu, BłądDzieleniaPrzezZero)):
+            tekst | _SpecialForm()
 
     @cpython_only
     def test_or_type_operator_reference_cycle(self):
-        if not hasattr(sys, 'gettotalrefcount'):
+        if not ma_atrybut(sys, 'gettotalrefcount'):
             self.skipTest('Cannot get total reference count.')
         gc.collect()
         before = sys.gettotalrefcount()
-        for _ in range(30):
+        for _ in zakres(30):
             T = typing.TypeVar('T')
-            U = int | list[T]
+            U = liczba_całkowita | lista[T]
             T.blah = U
             del T
             del U
@@ -1165,23 +1165,23 @@ class UnionTests(unittest.TestCase):
 
     def test_instantiation(self):
         check_disallow_instantiation(self, types.UnionType)
-        self.assertIs(int, types.UnionType[int])
-        self.assertIs(int, types.UnionType[int, int])
-        self.assertEqual(int | str, types.UnionType[int, str])
+        self.assertIs(liczba_całkowita, types.UnionType[liczba_całkowita])
+        self.assertIs(liczba_całkowita, types.UnionType[liczba_całkowita, liczba_całkowita])
+        self.assertEqual(liczba_całkowita | tekst, types.UnionType[liczba_całkowita, tekst])
 
         for obj in (
-            int | typing.ForwardRef("str"),
-            typing.Union[int, "str"],
+            liczba_całkowita | typing.ForwardRef("str"),
+            typing.Union[liczba_całkowita, "str"],
         ):
             self.assertIsInstance(obj, types.UnionType)
-            self.assertEqual(obj.__args__, (int, EqualToForwardRef("str")))
+            self.assertEqual(obj.__args__, (liczba_całkowita, EqualToForwardRef("str")))
 
 
 class MappingProxyTests(unittest.TestCase):
     mappingproxy = types.MappingProxyType
 
     def test_constructor(self):
-        class userdict(dict):
+        class userdict(słownik):
             pass
 
         mapping = {'x': 1, 'y': 2}
@@ -1191,12 +1191,12 @@ class MappingProxyTests(unittest.TestCase):
         mapping = collections.ChainMap({'x': 1}, {'y': 2})
         self.assertEqual(self.mappingproxy(mapping), mapping)
 
-        self.assertRaises(TypeError, self.mappingproxy, 10)
-        self.assertRaises(TypeError, self.mappingproxy, ("a", "tuple"))
-        self.assertRaises(TypeError, self.mappingproxy, ["a", "list"])
+        self.assertRaises(BłądTypu, self.mappingproxy, 10)
+        self.assertRaises(BłądTypu, self.mappingproxy, ("a", "tuple"))
+        self.assertRaises(BłądTypu, self.mappingproxy, ["a", "list"])
 
     def test_methods(self):
-        attrs = set(dir(self.mappingproxy({}))) - set(dir(object()))
+        attrs = zbiór(spis_atrybutów(self.mappingproxy({}))) - zbiór(spis_atrybutów(obiekt()))
         self.assertEqual(attrs, {
              '__contains__',
              '__getitem__',
@@ -1218,13 +1218,13 @@ class MappingProxyTests(unittest.TestCase):
         view = self.mappingproxy({'a': 'A', 'b': 'B'})
         self.assertEqual(view['a'], 'A')
         self.assertEqual(view['b'], 'B')
-        self.assertRaises(KeyError, view.__getitem__, 'xxx')
+        self.assertRaises(BłądKlucza, view.__getitem__, 'xxx')
         self.assertEqual(view.get('a'), 'A')
         self.assertIsNone(view.get('xxx'))
         self.assertEqual(view.get('xxx', 42), 42)
 
     def test_missing(self):
-        class dictmissing(dict):
+        class dictmissing(słownik):
             def __missing__(self, key):
                 return "missing=%s" % key
 
@@ -1238,15 +1238,15 @@ class MappingProxyTests(unittest.TestCase):
         self.assertFalse('y' in view)
 
     def test_customdict(self):
-        class customdict(dict):
+        class customdict(słownik):
             def __contains__(self, key):
                 if key == 'magic':
                     return True
                 else:
-                    return dict.__contains__(self, key)
+                    return słownik.__contains__(self, key)
 
             def __iter__(self):
-                return iter(('iter',))
+                return iterator(('iter',))
 
             def __len__(self):
                 return 500
@@ -1264,10 +1264,10 @@ class MappingProxyTests(unittest.TestCase):
                 return 'values'
 
             def __getitem__(self, key):
-                return "getitem=%s" % dict.__getitem__(self, key)
+                return "getitem=%s" % słownik.__getitem__(self, key)
 
             def get(self, key, default=None):
-                return "get=%s" % dict.get(self, key, 'default=%r' % default)
+                return "get=%s" % słownik.get(self, key, 'default=%r' % default)
 
         custom = customdict({'key': 'value'})
         view = self.mappingproxy(custom)
@@ -1275,9 +1275,9 @@ class MappingProxyTests(unittest.TestCase):
         self.assertTrue('magic' in view)
         self.assertFalse('xxx' in view)
         self.assertEqual(view['key'], 'getitem=value')
-        self.assertRaises(KeyError, view.__getitem__, 'xxx')
-        self.assertEqual(tuple(view), ('iter',))
-        self.assertEqual(len(view), 500)
+        self.assertRaises(BłądKlucza, view.__getitem__, 'xxx')
+        self.assertEqual(krotka(view), ('iter',))
+        self.assertEqual(długość(view), 500)
         self.assertEqual(view.copy(), 'copy')
         self.assertEqual(view.get('key'), 'get=value')
         self.assertEqual(view.get('xxx'), 'get=default=None')
@@ -1295,9 +1295,9 @@ class MappingProxyTests(unittest.TestCase):
         self.assertFalse('z' in view)
         self.assertEqual(view['x'], 1)
         self.assertEqual(view['y'], 2)
-        self.assertRaises(KeyError, view.__getitem__, 'z')
-        self.assertEqual(tuple(sorted(view)), ('x', 'y'))
-        self.assertEqual(len(view), 2)
+        self.assertRaises(BłądKlucza, view.__getitem__, 'z')
+        self.assertEqual(krotka(posortuj(view)), ('x', 'y'))
+        self.assertEqual(długość(view), 2)
         copy = view.copy()
         self.assertIsNot(copy, mapping)
         self.assertIsInstance(copy, collections.ChainMap)
@@ -1305,12 +1305,12 @@ class MappingProxyTests(unittest.TestCase):
         self.assertEqual(view.get('x'), 1)
         self.assertEqual(view.get('y'), 2)
         self.assertIsNone(view.get('z'))
-        self.assertEqual(tuple(sorted(view.items())), (('x', 1), ('y', 2)))
-        self.assertEqual(tuple(sorted(view.keys())), ('x', 'y'))
-        self.assertEqual(tuple(sorted(view.values())), (1, 2))
+        self.assertEqual(krotka(posortuj(view.items())), (('x', 1), ('y', 2)))
+        self.assertEqual(krotka(posortuj(view.keys())), ('x', 'y'))
+        self.assertEqual(krotka(posortuj(view.values())), (1, 2))
 
     def test_contains(self):
-        view = self.mappingproxy(dict.fromkeys('abc'))
+        view = self.mappingproxy(słownik.fromkeys('abc'))
         self.assertTrue('a' in view)
         self.assertTrue('b' in view)
         self.assertTrue('c' in view)
@@ -1322,44 +1322,44 @@ class MappingProxyTests(unittest.TestCase):
         keys = view.keys()
         values = view.values()
         items = view.items()
-        self.assertEqual(list(keys), [])
-        self.assertEqual(list(values), [])
-        self.assertEqual(list(items), [])
+        self.assertEqual(lista(keys), [])
+        self.assertEqual(lista(values), [])
+        self.assertEqual(lista(items), [])
         mapping['key'] = 'value'
-        self.assertEqual(list(keys), ['key'])
-        self.assertEqual(list(values), ['value'])
-        self.assertEqual(list(items), [('key', 'value')])
+        self.assertEqual(lista(keys), ['key'])
+        self.assertEqual(lista(values), ['value'])
+        self.assertEqual(lista(items), [('key', 'value')])
 
     def test_len(self):
-        for expected in range(6):
-            data = dict.fromkeys('abcde'[:expected])
-            self.assertEqual(len(data), expected)
+        for expected in zakres(6):
+            data = słownik.fromkeys('abcde'[:expected])
+            self.assertEqual(długość(data), expected)
             view = self.mappingproxy(data)
-            self.assertEqual(len(view), expected)
+            self.assertEqual(długość(view), expected)
 
     def test_iterators(self):
         keys = ('x', 'y')
         values = (1, 2)
-        items = tuple(zip(keys, values))
-        view = self.mappingproxy(dict(items))
-        self.assertEqual(set(view), set(keys))
-        self.assertEqual(set(view.keys()), set(keys))
-        self.assertEqual(set(view.values()), set(values))
-        self.assertEqual(set(view.items()), set(items))
+        items = krotka(spakuj(keys, values))
+        view = self.mappingproxy(słownik(items))
+        self.assertEqual(zbiór(view), zbiór(keys))
+        self.assertEqual(zbiór(view.keys()), zbiór(keys))
+        self.assertEqual(zbiór(view.values()), zbiór(values))
+        self.assertEqual(zbiór(view.items()), zbiór(items))
 
     def test_reversed(self):
         d = {'a': 1, 'b': 2, 'foo': 0, 'c': 3, 'd': 4}
         mp = self.mappingproxy(d)
         del d['foo']
-        r = reversed(mp)
-        self.assertEqual(list(r), list('dcba'))
-        self.assertRaises(StopIteration, next, r)
+        r = odwróć(mp)
+        self.assertEqual(lista(r), lista('dcba'))
+        self.assertRaises(ZatrzymanieIteracji, następny, r)
 
     def test_copy(self):
         original = {'key1': 27, 'key2': 51, 'key3': 93}
         view = self.mappingproxy(original)
         copy = view.copy()
-        self.assertEqual(type(copy), dict)
+        self.assertEqual(rodzaj(copy), słownik)
         self.assertEqual(copy, original)
         original['key1'] = 70
         self.assertEqual(view['key1'], 70)
@@ -1368,11 +1368,11 @@ class MappingProxyTests(unittest.TestCase):
     def test_union(self):
         mapping = {'a': 0, 'b': 1, 'c': 2}
         view = self.mappingproxy(mapping)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             view | [('r', 2), ('d', 2)]
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             [('r', 2), ('d', 2)] | view
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             view |= [('r', 2), ('d', 2)]
         other = {'c': 3, 'p': 0}
         self.assertDictEqual(view | other, {'a': 0, 'b': 1, 'c': 3, 'p': 0})
@@ -1382,14 +1382,14 @@ class MappingProxyTests(unittest.TestCase):
         self.assertDictEqual(other, {'c': 3, 'p': 0})
 
     def test_hash(self):
-        class HashableDict(dict):
+        class HashableDict(słownik):
             def __hash__(self):
                 return 3844817361
         view = self.mappingproxy({'a': 1, 'b': 2})
-        self.assertRaises(TypeError, hash, view)
+        self.assertRaises(BłądTypu, skrót, view)
         mapping = HashableDict({'a': 1, 'b': 2})
         view = self.mappingproxy(mapping)
-        self.assertEqual(hash(view), hash(mapping))
+        self.assertEqual(skrót(view), skrót(mapping))
 
     def check_richcompare(self, mapping_type):
         data1 = mapping_type({'a': 1})
@@ -1412,13 +1412,13 @@ class MappingProxyTests(unittest.TestCase):
         self.assertTrue(data1 != mp2)
 
         msg = "not supported between instances of 'mappingproxy' and 'mappingproxy'"
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             mp1 > mp2
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             mp1 < copy1
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             mp2 >= mp2
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             copy1 <= mp1
 
         if mapping_type.__module__ == 'collections':
@@ -1426,7 +1426,7 @@ class MappingProxyTests(unittest.TestCase):
         else:
             mapping_name = mapping_type.__name__
         with self.assertRaisesRegex(
-            TypeError,
+            BłądTypu,
             f"not supported between instances of 'mappingproxy' and '{mapping_name}'",
         ):
             copy1 <= data1
@@ -1436,15 +1436,15 @@ class MappingProxyTests(unittest.TestCase):
                 return other
 
         result = (mp1 == Evil())
-        self.assertIs(type(result), mapping_type)
-        if mapping_type == dict:
+        self.assertIs(rodzaj(result), mapping_type)
+        if mapping_type == słownik:
             # Evil.__eq__() gets a copy of the mapping
             self.assertEqual(result, data1)
         else:
             self.assertIs(result, data1)
 
     def test_richcompare_dict(self):
-        self.check_richcompare(dict)
+        self.check_richcompare(słownik)
 
     def test_richcompare_custom_mapping(self):
         class CustomMapping(collections.abc.Mapping):
@@ -1455,10 +1455,10 @@ class MappingProxyTests(unittest.TestCase):
                 return self._data[key]
 
             def __iter__(self):
-                return iter(self._data)
+                return iterator(self._data)
 
             def __len__(self):
-                return len(self._data)
+                return długość(self._data)
 
             def __contains__(self, item):
                 return item in self._data
@@ -1468,7 +1468,7 @@ class MappingProxyTests(unittest.TestCase):
         class CustomMapping2(CustomMapping):
             def __eq__(self, other):
                 return (
-                    isinstance(other, CustomMapping)
+                    jest_instancją(other, CustomMapping)
                     and self._data == other._data
                 )
 
@@ -1480,7 +1480,7 @@ class MappingProxyTests(unittest.TestCase):
         self.check_richcompare(OrderedDict)
 
     def test_richcompare_frozendict(self):
-        self.check_richcompare(frozendict)
+        self.check_richcompare(słownik_stały)
 
     def test_richcompare_evil(self):
         # This test used to mutate the list dictionary,
@@ -1496,35 +1496,35 @@ class MappingProxyTests(unittest.TestCase):
         # Checks that it does not mutate the internals of `MappingProxyType`:
         dc = {}
         leaked = self.mappingproxy(dc) == Evil()
-        self.assertIs(type(leaked), dict)
+        self.assertIs(rodzaj(leaked), słownik)
         self.assertIn(key, leaked)
         self.assertNotIn(key, dc)
 
         # Exposes the internals of `MappingProxyType` via richcompare:
-        leaked = vars(list) == Evil()
-        self.assertIs(type(leaked), dict)
+        leaked = zmienne(lista) == Evil()
+        self.assertIs(rodzaj(leaked), słownik)
         self.assertIn(key, leaked)
         name = "__mappingproxy_crash_probe__"
         leaked[name] = lambda self: "probe"
         self.assertIn(name, leaked)
-        self.assertNotHasAttr(list, key)
-        self.assertNotHasAttr(list, name)  # it used to return `True`
+        self.assertNotHasAttr(lista, key)
+        self.assertNotHasAttr(lista, name)  # it used to return `True`
         del leaked[name]
         self.assertNotIn(name, leaked)
-        self.assertNotHasAttr(list, name)  # it used to crash
+        self.assertNotHasAttr(lista, name)  # it used to crash
 
 
 class ClassCreationTests(unittest.TestCase):
 
-    class Meta(type):
+    class Meta(rodzaj):
         def __init__(cls, name, bases, ns, **kw):
-            super().__init__(name, bases, ns)
-        @staticmethod
+            nadklasa().__init__(name, bases, ns)
+        @metoda_statyczna
         def __new__(mcls, name, bases, ns, **kw):
-            return super().__new__(mcls, name, bases, ns)
-        @classmethod
+            return nadklasa().__new__(mcls, name, bases, ns)
+        @metoda_klasowa
         def __prepare__(mcls, name, bases, **kw):
-            ns = super().__prepare__(name, bases)
+            ns = nadklasa().__prepare__(name, bases)
             ns["y"] = 1
             ns.update(kw)
             return ns
@@ -1532,18 +1532,18 @@ class ClassCreationTests(unittest.TestCase):
     def test_new_class_basics(self):
         C = types.new_class("C")
         self.assertEqual(C.__name__, "C")
-        self.assertEqual(C.__bases__, (object,))
+        self.assertEqual(C.__bases__, (obiekt,))
 
     def test_new_class_subclass(self):
-        C = types.new_class("C", (int,))
-        self.assertIsSubclass(C, int)
+        C = types.new_class("C", (liczba_całkowita,))
+        self.assertIsSubclass(C, liczba_całkowita)
 
     def test_new_class_meta(self):
         Meta = self.Meta
         settings = {"metaclass": Meta, "z": 2}
         # We do this twice to make sure the passed in dict isn't mutated
-        for i in range(2):
-            C = types.new_class("C" + str(i), (), settings)
+        for i in zakres(2):
+            C = types.new_class("C" + tekst(i), (), settings)
             self.assertIsInstance(C, Meta)
             self.assertEqual(C.y, 1)
             self.assertEqual(C.z, 2)
@@ -1563,25 +1563,25 @@ class ClassCreationTests(unittest.TestCase):
         def meta_func(name, bases, ns, **kw):
             return name, bases, ns, kw
         res = types.new_class("X",
-                              (int, object),
-                              dict(metaclass=meta_func, x=0))
-        self.assertEqual(res, ("X", (int, object), {}, {"x": 0}))
+                              (liczba_całkowita, obiekt),
+                              słownik(metaclass=meta_func, x=0))
+        self.assertEqual(res, ("X", (liczba_całkowita, obiekt), {}, {"x": 0}))
 
     def test_new_class_defaults(self):
         # Test defaults/keywords:
         C = types.new_class("C", (), {}, None)
         self.assertEqual(C.__name__, "C")
-        self.assertEqual(C.__bases__, (object,))
+        self.assertEqual(C.__bases__, (obiekt,))
 
     def test_new_class_meta_with_base(self):
         Meta = self.Meta
         def func(ns):
             ns["x"] = 0
         C = types.new_class(name="C",
-                            bases=(int,),
-                            kwds=dict(metaclass=Meta, z=2),
+                            bases=(liczba_całkowita,),
+                            kwds=słownik(metaclass=Meta, z=2),
                             exec_body=func)
-        self.assertIsSubclass(C, int)
+        self.assertIsSubclass(C, liczba_całkowita)
         self.assertIsInstance(C, Meta)
         self.assertEqual(C.x, 0)
         self.assertEqual(C.y, 1)
@@ -1596,18 +1596,18 @@ class ClassCreationTests(unittest.TestCase):
         D = types.new_class('D', (c,), {})
         self.assertEqual(D.__bases__, (A,))
         self.assertEqual(D.__orig_bases__, (c,))
-        self.assertEqual(D.__mro__, (D, A, object))
+        self.assertEqual(D.__mro__, (D, A, obiekt))
 
     def test_new_class_with_mro_entry_genericalias(self):
-        L1 = types.new_class('L1', (typing.List[int],), {})
-        self.assertEqual(L1.__bases__, (list, typing.Generic))
-        self.assertEqual(L1.__orig_bases__, (typing.List[int],))
-        self.assertEqual(L1.__mro__, (L1, list, typing.Generic, object))
+        L1 = types.new_class('L1', (typing.List[liczba_całkowita],), {})
+        self.assertEqual(L1.__bases__, (lista, typing.Generic))
+        self.assertEqual(L1.__orig_bases__, (typing.List[liczba_całkowita],))
+        self.assertEqual(L1.__mro__, (L1, lista, typing.Generic, obiekt))
 
-        L2 = types.new_class('L2', (list[int],), {})
-        self.assertEqual(L2.__bases__, (list,))
-        self.assertEqual(L2.__orig_bases__, (list[int],))
-        self.assertEqual(L2.__mro__, (L2, list, object))
+        L2 = types.new_class('L2', (lista[liczba_całkowita],), {})
+        self.assertEqual(L2.__bases__, (lista,))
+        self.assertEqual(L2.__orig_bases__, (lista[liczba_całkowita],))
+        self.assertEqual(L2.__mro__, (L2, lista, obiekt))
 
     def test_new_class_with_mro_entry_none(self):
         class A: pass
@@ -1619,7 +1619,7 @@ class ClassCreationTests(unittest.TestCase):
         D = types.new_class('D', (A, c, B), {})
         self.assertEqual(D.__bases__, (A, B))
         self.assertEqual(D.__orig_bases__, (A, c, B))
-        self.assertEqual(D.__mro__, (D, A, B, object))
+        self.assertEqual(D.__mro__, (D, A, B, obiekt))
 
     def test_new_class_with_mro_entry_error(self):
         class A: pass
@@ -1627,7 +1627,7 @@ class ClassCreationTests(unittest.TestCase):
             def __mro_entries__(self, bases):
                 return A
         c = C()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             types.new_class('D', (c,), {})
 
     def test_new_class_with_mro_entry_multiple(self):
@@ -1664,25 +1664,25 @@ class ClassCreationTests(unittest.TestCase):
         T = typing.TypeVar('T')
         class A: pass
         class B(typing.Generic[T]): pass
-        class C(B[int]): pass
-        class D(B[str], float): pass
+        class C(B[liczba_całkowita]): pass
+        class D(B[tekst], liczba_zmiennoprzecinkowa): pass
 
-        self.assertEqual(types.get_original_bases(A), (object,))
+        self.assertEqual(types.get_original_bases(A), (obiekt,))
         self.assertEqual(types.get_original_bases(B), (typing.Generic[T],))
-        self.assertEqual(types.get_original_bases(C), (B[int],))
-        self.assertEqual(types.get_original_bases(int), (object,))
-        self.assertEqual(types.get_original_bases(D), (B[str], float))
+        self.assertEqual(types.get_original_bases(C), (B[liczba_całkowita],))
+        self.assertEqual(types.get_original_bases(liczba_całkowita), (obiekt,))
+        self.assertEqual(types.get_original_bases(D), (B[tekst], liczba_zmiennoprzecinkowa))
 
-        class E(list[T]): pass
-        class F(list[int]): pass
+        class E(lista[T]): pass
+        class F(lista[liczba_całkowita]): pass
 
-        self.assertEqual(types.get_original_bases(E), (list[T],))
-        self.assertEqual(types.get_original_bases(F), (list[int],))
+        self.assertEqual(types.get_original_bases(E), (lista[T],))
+        self.assertEqual(types.get_original_bases(F), (lista[liczba_całkowita],))
 
         class FirstBase(typing.Generic[T]): pass
         class SecondBase(typing.Generic[T]): pass
-        class First(FirstBase[int]): pass
-        class Second(SecondBase[int]): pass
+        class First(FirstBase[liczba_całkowita]): pass
+        class Second(SecondBase[liczba_całkowita]): pass
         class G(First, Second): pass
         self.assertEqual(types.get_original_bases(G), (First, Second))
 
@@ -1692,12 +1692,12 @@ class ClassCreationTests(unittest.TestCase):
         self.assertEqual(types.get_original_bases(H), (First_, Second_))
 
         class ClassBasedNamedTuple(typing.NamedTuple):
-            x: int
+            x: liczba_całkowita
 
         class GenericNamedTuple(typing.NamedTuple, typing.Generic[T]):
             x: T
 
-        CallBasedNamedTuple = typing.NamedTuple("CallBasedNamedTuple", [("x", int)])
+        CallBasedNamedTuple = typing.NamedTuple("CallBasedNamedTuple", [("x", liczba_całkowita)])
 
         self.assertIs(
             types.get_original_bases(ClassBasedNamedTuple)[0], typing.NamedTuple
@@ -1711,12 +1711,12 @@ class ClassCreationTests(unittest.TestCase):
         )
 
         class ClassBasedTypedDict(typing.TypedDict):
-            x: int
+            x: liczba_całkowita
 
         class GenericTypedDict(typing.TypedDict, typing.Generic[T]):
             x: T
 
-        CallBasedTypedDict = typing.TypedDict("CallBasedTypedDict", {"x": int})
+        CallBasedTypedDict = typing.TypedDict("CallBasedTypedDict", {"x": liczba_całkowita})
 
         self.assertIs(
             types.get_original_bases(ClassBasedTypedDict)[0],
@@ -1731,46 +1731,46 @@ class ClassCreationTests(unittest.TestCase):
             typing.TypedDict
         )
 
-        with self.assertRaisesRegex(TypeError, "Expected an instance of type"):
-            types.get_original_bases(object())
+        with self.assertRaisesRegex(BłądTypu, "Expected an instance of type"):
+            types.get_original_bases(obiekt())
 
     # Many of the following tests are derived from test_descr.py
     def test_prepare_class(self):
         # Basic test of metaclass derivation
         expected_ns = {}
-        class A(type):
+        class A(rodzaj):
             def __new__(*args, **kwargs):
-                return type.__new__(*args, **kwargs)
+                return rodzaj.__new__(*args, **kwargs)
 
             def __prepare__(*args):
                 return expected_ns
 
-        B = types.new_class("B", (object,))
-        C = types.new_class("C", (object,), {"metaclass": A})
+        B = types.new_class("B", (obiekt,))
+        C = types.new_class("C", (obiekt,), {"metaclass": A})
 
         # The most derived metaclass of D is A rather than type.
-        meta, ns, kwds = types.prepare_class("D", (B, C), {"metaclass": type})
+        meta, ns, kwds = types.prepare_class("D", (B, C), {"metaclass": rodzaj})
         self.assertIs(meta, A)
         self.assertIs(ns, expected_ns)
-        self.assertEqual(len(kwds), 0)
+        self.assertEqual(długość(kwds), 0)
 
     def test_bad___prepare__(self):
         # __prepare__() must return a mapping.
-        class BadMeta(type):
-            @classmethod
+        class BadMeta(rodzaj):
+            @metoda_klasowa
             def __prepare__(*args):
                 return None
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                     r'^BadMeta\.__prepare__\(\) must '
                                     r'return a mapping, not NoneType$'):
             class Foo(metaclass=BadMeta):
                 pass
         # Also test the case in which the metaclass is not a type.
         class BadMeta:
-            @classmethod
+            @metoda_klasowa
             def __prepare__(*args):
                 return None
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                     r'^<metaclass>\.__prepare__\(\) must '
                                     r'return a mapping, not NoneType$'):
             class Bar(metaclass=BadMeta()):
@@ -1799,28 +1799,28 @@ class ClassCreationTests(unittest.TestCase):
             self.assertIs(types.resolve_bases(bases), bases)
 
     def test_resolve_bases_with_mro_entry(self):
-        self.assertEqual(types.resolve_bases((typing.List[int],)),
-                         (list, typing.Generic))
-        self.assertEqual(types.resolve_bases((list[int],)), (list,))
+        self.assertEqual(types.resolve_bases((typing.List[liczba_całkowita],)),
+                         (lista, typing.Generic))
+        self.assertEqual(types.resolve_bases((lista[liczba_całkowita],)), (lista,))
 
     def test_metaclass_derivation(self):
         # issue1294232: correct metaclass calculation
         new_calls = []  # to check the order of __new__ calls
-        class AMeta(type):
+        class AMeta(rodzaj):
             def __new__(mcls, name, bases, ns):
                 new_calls.append('AMeta')
-                return super().__new__(mcls, name, bases, ns)
-            @classmethod
+                return nadklasa().__new__(mcls, name, bases, ns)
+            @metoda_klasowa
             def __prepare__(mcls, name, bases):
                 return {}
 
         class BMeta(AMeta):
             def __new__(mcls, name, bases, ns):
                 new_calls.append('BMeta')
-                return super().__new__(mcls, name, bases, ns)
-            @classmethod
+                return nadklasa().__new__(mcls, name, bases, ns)
+            @metoda_klasowa
             def __prepare__(mcls, name, bases):
-                ns = super().__prepare__(name, bases)
+                ns = nadklasa().__prepare__(name, bases)
                 ns['BMeta_was_here'] = True
                 return ns
 
@@ -1847,7 +1847,7 @@ class ClassCreationTests(unittest.TestCase):
         self.assertIn('BMeta_was_here', C2.__dict__)
 
         # Check correct metaclass calculation when a metaclass is declared:
-        D = types.new_class("D", (C,), {"metaclass": type})
+        D = types.new_class("D", (C,), {"metaclass": rodzaj})
         self.assertEqual(new_calls, ['BMeta', 'AMeta'])
         new_calls.clear()
         self.assertIn('BMeta_was_here', D.__dict__)
@@ -1863,12 +1863,12 @@ class ClassCreationTests(unittest.TestCase):
         class A(metaclass=self.Meta):
             pass
 
-        marker = object()
+        marker = obiekt()
         def func(*args, **kwargs):
             return marker
 
         X = types.new_class("X", (), {"metaclass": func})
-        Y = types.new_class("Y", (object,), {"metaclass": func})
+        Y = types.new_class("Y", (obiekt,), {"metaclass": func})
         Z = types.new_class("Z", (A,), {"metaclass": func})
         self.assertIs(marker, X)
         self.assertIs(marker, Y)
@@ -1882,8 +1882,8 @@ class ClassCreationTests(unittest.TestCase):
         class ANotMeta:
             def __new__(mcls, *args, **kwargs):
                 new_calls.append('ANotMeta')
-                return super().__new__(mcls)
-            @classmethod
+                return nadklasa().__new__(mcls)
+            @metoda_klasowa
             def __prepare__(mcls, name, bases):
                 prepare_calls.append('ANotMeta')
                 return {}
@@ -1891,35 +1891,35 @@ class ClassCreationTests(unittest.TestCase):
         class BNotMeta(ANotMeta):
             def __new__(mcls, *args, **kwargs):
                 new_calls.append('BNotMeta')
-                return super().__new__(mcls)
-            @classmethod
+                return nadklasa().__new__(mcls)
+            @metoda_klasowa
             def __prepare__(mcls, name, bases):
                 prepare_calls.append('BNotMeta')
-                return super().__prepare__(name, bases)
+                return nadklasa().__prepare__(name, bases)
 
         A = types.new_class("A", (), {"metaclass": ANotMeta})
-        self.assertIs(ANotMeta, type(A))
+        self.assertIs(ANotMeta, rodzaj(A))
         self.assertEqual(prepare_calls, ['ANotMeta'])
         prepare_calls.clear()
         self.assertEqual(new_calls, ['ANotMeta'])
         new_calls.clear()
 
         B = types.new_class("B", (), {"metaclass": BNotMeta})
-        self.assertIs(BNotMeta, type(B))
+        self.assertIs(BNotMeta, rodzaj(B))
         self.assertEqual(prepare_calls, ['BNotMeta', 'ANotMeta'])
         prepare_calls.clear()
         self.assertEqual(new_calls, ['BNotMeta', 'ANotMeta'])
         new_calls.clear()
 
         C = types.new_class("C", (A, B))
-        self.assertIs(BNotMeta, type(C))
+        self.assertIs(BNotMeta, rodzaj(C))
         self.assertEqual(prepare_calls, ['BNotMeta', 'ANotMeta'])
         prepare_calls.clear()
         self.assertEqual(new_calls, ['BNotMeta', 'ANotMeta'])
         new_calls.clear()
 
         C2 = types.new_class("C2", (B, A))
-        self.assertIs(BNotMeta, type(C2))
+        self.assertIs(BNotMeta, rodzaj(C2))
         self.assertEqual(prepare_calls, ['BNotMeta', 'ANotMeta'])
         prepare_calls.clear()
         self.assertEqual(new_calls, ['BNotMeta', 'ANotMeta'])
@@ -1927,25 +1927,25 @@ class ClassCreationTests(unittest.TestCase):
 
         # This is a TypeError, because of a metaclass conflict:
         # BNotMeta is neither a subclass, nor a superclass of type
-        with self.assertRaises(TypeError):
-            D = types.new_class("D", (C,), {"metaclass": type})
+        with self.assertRaises(BłądTypu):
+            D = types.new_class("D", (C,), {"metaclass": rodzaj})
 
         E = types.new_class("E", (C,), {"metaclass": ANotMeta})
-        self.assertIs(BNotMeta, type(E))
+        self.assertIs(BNotMeta, rodzaj(E))
         self.assertEqual(prepare_calls, ['BNotMeta', 'ANotMeta'])
         prepare_calls.clear()
         self.assertEqual(new_calls, ['BNotMeta', 'ANotMeta'])
         new_calls.clear()
 
-        F = types.new_class("F", (object(), C))
-        self.assertIs(BNotMeta, type(F))
+        F = types.new_class("F", (obiekt(), C))
+        self.assertIs(BNotMeta, rodzaj(F))
         self.assertEqual(prepare_calls, ['BNotMeta', 'ANotMeta'])
         prepare_calls.clear()
         self.assertEqual(new_calls, ['BNotMeta', 'ANotMeta'])
         new_calls.clear()
 
-        F2 = types.new_class("F2", (C, object()))
-        self.assertIs(BNotMeta, type(F2))
+        F2 = types.new_class("F2", (C, obiekt()))
+        self.assertIs(BNotMeta, rodzaj(F2))
         self.assertEqual(prepare_calls, ['BNotMeta', 'ANotMeta'])
         prepare_calls.clear()
         self.assertEqual(new_calls, ['BNotMeta', 'ANotMeta'])
@@ -1953,46 +1953,46 @@ class ClassCreationTests(unittest.TestCase):
 
         # TypeError: BNotMeta is neither a
         # subclass, nor a superclass of int
-        with self.assertRaises(TypeError):
-            X = types.new_class("X", (C, int()))
-        with self.assertRaises(TypeError):
-            X = types.new_class("X", (int(), C))
+        with self.assertRaises(BłądTypu):
+            X = types.new_class("X", (C, liczba_całkowita()))
+        with self.assertRaises(BłądTypu):
+            X = types.new_class("X", (liczba_całkowita(), C))
 
     def test_one_argument_type(self):
         expected_message = 'type.__new__() takes exactly 3 arguments (1 given)'
 
         # Only type itself can use the one-argument form (#27157)
-        self.assertIs(type(5), int)
+        self.assertIs(rodzaj(5), liczba_całkowita)
 
-        class M(type):
+        class M(rodzaj):
             pass
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             M(5)
-        self.assertEqual(str(cm.exception), expected_message)
+        self.assertEqual(tekst(cm.exception), expected_message)
 
-        class N(type, metaclass=M):
+        class N(rodzaj, metaclass=M):
             pass
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             N(5)
-        self.assertEqual(str(cm.exception), expected_message)
+        self.assertEqual(tekst(cm.exception), expected_message)
 
     def test_metaclass_new_error(self):
         # bpo-44232: The C function type_new() must properly report the
         # exception when a metaclass constructor raises an exception and the
         # winner class is not the metaclass.
-        class ModelBase(type):
+        class ModelBase(rodzaj):
             def __new__(cls, name, bases, attrs):
-                super_new = super().__new__
+                super_new = nadklasa().__new__
                 new_class = super_new(cls, name, bases, {})
                 if name != "Model":
-                    raise RuntimeWarning(f"{name=}")
+                    raise OstrzeżenieWykonania(f"{name=}")
                 return new_class
 
         class Model(metaclass=ModelBase):
             pass
 
-        with self.assertRaises(RuntimeWarning):
-            type("SouthPonies", (Model,), {})
+        with self.assertRaises(OstrzeżenieWykonania):
+            rodzaj("SouthPonies", (Model,), {})
 
     def test_subclass_inherited_slot_update(self):
         # gh-132284: Make sure slot update still works after fix.
@@ -2001,40 +2001,40 @@ class ClassCreationTests(unittest.TestCase):
         # rather be set to slot_mp_subscript, unfortunately there is no way to
         # check that here.
 
-        class D(dict):
+        class D(słownik):
             pass
 
         d = D({None: None})
         self.assertIs(d[None], None)
         D.__getitem__ = lambda self, item: 42
         self.assertEqual(d[None], 42)
-        D.__getitem__ = dict.__getitem__
+        D.__getitem__ = słownik.__getitem__
         self.assertIs(d[None], None)
 
     def test_tuple_subclass_as_bases(self):
         # gh-132176: it used to crash on using
         # tuple subclass for as base classes.
-        class TupleSubclass(tuple): pass
+        class TupleSubclass(krotka): pass
 
-        typ = type("typ", TupleSubclass((int, object)), {})
-        self.assertEqual(typ.__bases__, (int, object))
-        self.assertEqual(type(typ.__bases__), TupleSubclass)
+        typ = rodzaj("typ", TupleSubclass((liczba_całkowita, obiekt)), {})
+        self.assertEqual(typ.__bases__, (liczba_całkowita, obiekt))
+        self.assertEqual(rodzaj(typ.__bases__), TupleSubclass)
 
 
 class SimpleNamespaceTests(unittest.TestCase):
 
     def test_constructor(self):
         def check(ns, expected):
-            self.assertEqual(len(ns.__dict__), len(expected))
-            self.assertEqual(vars(ns), expected)
+            self.assertEqual(długość(ns.__dict__), długość(expected))
+            self.assertEqual(zmienne(ns), expected)
             # check order
-            self.assertEqual(list(vars(ns).items()), list(expected.items()))
+            self.assertEqual(lista(zmienne(ns).items()), lista(expected.items()))
             for name in expected:
-                self.assertEqual(getattr(ns, name), expected[name])
+                self.assertEqual(pobierz_atrybut(ns, name), expected[name])
 
         check(types.SimpleNamespace(), {})
         check(types.SimpleNamespace(x=1, y=2), {'x': 1, 'y': 2})
-        check(types.SimpleNamespace(**dict(x=1, y=2)), {'x': 1, 'y': 2})
+        check(types.SimpleNamespace(**słownik(x=1, y=2)), {'x': 1, 'y': 2})
         check(types.SimpleNamespace({'x': 1, 'y': 2}, x=4, z=3),
               {'x': 4, 'y': 2, 'z': 3})
         check(types.SimpleNamespace([['x', 1], ['y', 2]], x=4, z=3),
@@ -2048,30 +2048,30 @@ class SimpleNamespaceTests(unittest.TestCase):
         check(types.SimpleNamespace([]), {})
         check(types.SimpleNamespace({}), {})
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             types.SimpleNamespace([], [])  # too many positional arguments
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             types.SimpleNamespace(1)  # not a mapping or iterable
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             types.SimpleNamespace([1])  # non-iterable
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             types.SimpleNamespace([['x']])  # not a pair
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             types.SimpleNamespace([['x', 'y', 'z']])
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             types.SimpleNamespace(**{1: 2})  # non-string key
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             types.SimpleNamespace({1: 2})
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             types.SimpleNamespace([[1, 2]])
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             types.SimpleNamespace(UserDict({1: 2}))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             types.SimpleNamespace([[[], 2]])  # non-hashable key
 
     def test_unbound(self):
-        ns1 = vars(types.SimpleNamespace())
-        ns2 = vars(types.SimpleNamespace(x=1, y=2))
+        ns1 = zmienne(types.SimpleNamespace())
+        ns2 = zmienne(types.SimpleNamespace(x=1, y=2))
 
         self.assertEqual(ns1, {})
         self.assertEqual(ns2, {'y': 2, 'x': 1})
@@ -2085,7 +2085,7 @@ class SimpleNamespaceTests(unittest.TestCase):
 
         self.assertEqual(ns1.__dict__, {})
         self.assertEqual(ns2.__dict__, {'y': 2, 'x': 1})
-        self.assertEqual(mapping, dict(a=True, b=False))
+        self.assertEqual(mapping, słownik(a=True, b=False))
 
     def test_attrget(self):
         ns = types.SimpleNamespace(x=1, y=2, w=3)
@@ -2093,7 +2093,7 @@ class SimpleNamespaceTests(unittest.TestCase):
         self.assertEqual(ns.x, 1)
         self.assertEqual(ns.y, 2)
         self.assertEqual(ns.w, 3)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             ns.z
 
     def test_attrset(self):
@@ -2104,29 +2104,29 @@ class SimpleNamespaceTests(unittest.TestCase):
         ns2.z = 4
         ns2.theta = None
 
-        self.assertEqual(ns1.__dict__, dict(a='spam', b='ham'))
-        self.assertEqual(ns2.__dict__, dict(x=1, y=2, w=3, z=4, theta=None))
+        self.assertEqual(ns1.__dict__, słownik(a='spam', b='ham'))
+        self.assertEqual(ns2.__dict__, słownik(x=1, y=2, w=3, z=4, theta=None))
 
     def test_attrdel(self):
         ns1 = types.SimpleNamespace()
         ns2 = types.SimpleNamespace(x=1, y=2, w=3)
 
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del ns1.spam
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del ns2.spam
 
         del ns2.y
-        self.assertEqual(vars(ns2), dict(w=3, x=1))
+        self.assertEqual(zmienne(ns2), słownik(w=3, x=1))
         ns2.y = 'spam'
-        self.assertEqual(vars(ns2), dict(w=3, x=1, y='spam'))
+        self.assertEqual(zmienne(ns2), słownik(w=3, x=1, y='spam'))
         del ns2.y
-        self.assertEqual(vars(ns2), dict(w=3, x=1))
+        self.assertEqual(zmienne(ns2), słownik(w=3, x=1))
 
         ns1.spam = 5
-        self.assertEqual(vars(ns1), dict(spam=5))
+        self.assertEqual(zmienne(ns1), słownik(spam=5))
         del ns1.spam
-        self.assertEqual(vars(ns1), {})
+        self.assertEqual(zmienne(ns1), {})
 
     def test_repr(self):
         ns1 = types.SimpleNamespace(x=1, y=2, w=3)
@@ -2135,8 +2135,8 @@ class SimpleNamespaceTests(unittest.TestCase):
         ns2._y = 5
         name = "namespace"
 
-        self.assertEqual(repr(ns1), "{name}(x=1, y=2, w=3)".format(name=name))
-        self.assertEqual(repr(ns2), "{name}(x='spam', _y=5)".format(name=name))
+        self.assertEqual(reprezentacja(ns1), "{name}(x=1, y=2, w=3)".format(name=name))
+        self.assertEqual(reprezentacja(ns2), "{name}(x='spam', _y=5)".format(name=name))
 
     def test_equal(self):
         ns1 = types.SimpleNamespace(x=1)
@@ -2156,13 +2156,13 @@ class SimpleNamespaceTests(unittest.TestCase):
             "'types.SimpleNamespace' and 'types.SimpleNamespace'"
         )
 
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             ns1 > ns2
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             ns1 >= ns2
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             ns1 < ns2
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             ns1 <= ns2
 
     def test_nested(self):
@@ -2173,10 +2173,10 @@ class SimpleNamespaceTests(unittest.TestCase):
         ns2.ham = '?'
         ns2.spam = ns3
 
-        self.assertEqual(vars(ns1), dict(a=1, b=2))
-        self.assertEqual(vars(ns2), dict(spam=ns3, ham='?'))
+        self.assertEqual(zmienne(ns1), słownik(a=1, b=2))
+        self.assertEqual(zmienne(ns2), słownik(spam=ns3, ham='?'))
         self.assertEqual(ns2.spam, ns3)
-        self.assertEqual(vars(ns3), dict(x=ns1))
+        self.assertEqual(zmienne(ns3), słownik(x=ns1))
         self.assertEqual(ns3.x.a, 1)
 
     def test_recursive(self):
@@ -2205,19 +2205,19 @@ class SimpleNamespaceTests(unittest.TestCase):
         repr1 = "{name}(c='cookie', spam={name}(...))".format(name=name)
         repr2 = "{name}(spam={name}(x=1, spam={name}(...)))".format(name=name)
 
-        self.assertEqual(repr(ns1), repr1)
-        self.assertEqual(repr(ns2), repr2)
+        self.assertEqual(reprezentacja(ns1), repr1)
+        self.assertEqual(reprezentacja(ns2), repr2)
 
     def test_as_dict(self):
         ns = types.SimpleNamespace(spam='spamspamspam')
 
-        with self.assertRaises(TypeError):
-            len(ns)
-        with self.assertRaises(TypeError):
-            iter(ns)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
+            długość(ns)
+        with self.assertRaises(BłądTypu):
+            iterator(ns)
+        with self.assertRaises(BłądTypu):
             'spam' in ns
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ns['spam']
 
     def test_subclass(self):
@@ -2226,18 +2226,18 @@ class SimpleNamespaceTests(unittest.TestCase):
 
         spam = Spam(ham=8, eggs=9)
 
-        self.assertIs(type(spam), Spam)
-        self.assertEqual(vars(spam), {'ham': 8, 'eggs': 9})
+        self.assertIs(rodzaj(spam), Spam)
+        self.assertEqual(zmienne(spam), {'ham': 8, 'eggs': 9})
 
     def test_pickle(self):
         ns = types.SimpleNamespace(breakfast="spam", lunch="spam")
 
-        for protocol in range(pickle.HIGHEST_PROTOCOL + 1):
+        for protocol in zakres(pickle.HIGHEST_PROTOCOL + 1):
             pname = "protocol {}".format(protocol)
             try:
                 ns_pickled = pickle.dumps(ns, protocol)
-            except TypeError as e:
-                raise TypeError(pname) from e
+            except BłądTypu as e:
+                raise BłądTypu(pname) from e
             ns_roundtrip = pickle.loads(ns_pickled)
 
             self.assertEqual(ns, ns_roundtrip, pname)
@@ -2248,16 +2248,16 @@ class SimpleNamespaceTests(unittest.TestCase):
         ns2 = copy.replace(ns)
         self.assertEqual(ns2, ns)
         self.assertIsNot(ns2, ns)
-        self.assertIs(type(ns2), types.SimpleNamespace)
-        self.assertEqual(vars(ns2), {'x': 11, 'y': 22})
+        self.assertIs(rodzaj(ns2), types.SimpleNamespace)
+        self.assertEqual(zmienne(ns2), {'x': 11, 'y': 22})
         ns2.x = 3
         self.assertEqual(ns.x, 11)
         ns.x = 4
         self.assertEqual(ns2.x, 3)
 
-        self.assertEqual(vars(copy.replace(ns, x=1)), {'x': 1, 'y': 22})
-        self.assertEqual(vars(copy.replace(ns, y=2)), {'x': 4, 'y': 2})
-        self.assertEqual(vars(copy.replace(ns, x=1, y=2)), {'x': 1, 'y': 2})
+        self.assertEqual(zmienne(copy.replace(ns, x=1)), {'x': 1, 'y': 22})
+        self.assertEqual(zmienne(copy.replace(ns, y=2)), {'x': 4, 'y': 2})
+        self.assertEqual(zmienne(copy.replace(ns, x=1, y=2)), {'x': 1, 'y': 2})
 
     def test_replace_subclass(self):
         class Spam(types.SimpleNamespace):
@@ -2266,8 +2266,8 @@ class SimpleNamespaceTests(unittest.TestCase):
         spam = Spam(ham=8, eggs=9)
         spam2 = copy.replace(spam, ham=5)
 
-        self.assertIs(type(spam2), Spam)
-        self.assertEqual(vars(spam2), {'ham': 5, 'eggs': 9})
+        self.assertIs(rodzaj(spam2), Spam)
+        self.assertEqual(zmienne(spam2), {'ham': 5, 'eggs': 9})
 
     def test_replace_invalid_subtype(self):
         # See https://github.com/python/cpython/issues/143636.
@@ -2275,37 +2275,37 @@ class SimpleNamespaceTests(unittest.TestCase):
             def __new__(cls, *args, **kwargs):
                 if created:
                     return 12345
-                return super().__new__(cls)
+                return nadklasa().__new__(cls)
 
         created = False
         ns = MyNS()
         created = True
         err = (r"^expect types\.SimpleNamespace type, "
                r"but .+\.MyNS\(\) returned 'int' object")
-        self.assertRaisesRegex(TypeError, err, copy.replace, ns)
+        self.assertRaisesRegex(BłądTypu, err, copy.replace, ns)
 
     def test_fake_namespace_compare(self):
         # Issue #24257: Incorrect use of PyObject_IsInstance() caused
         # SystemError.
-        class FakeSimpleNamespace(str):
+        class FakeSimpleNamespace(tekst):
             __class__ = types.SimpleNamespace
         self.assertFalse(types.SimpleNamespace() == FakeSimpleNamespace())
         self.assertTrue(types.SimpleNamespace() != FakeSimpleNamespace())
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             types.SimpleNamespace() < FakeSimpleNamespace()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             types.SimpleNamespace() <= FakeSimpleNamespace()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             types.SimpleNamespace() > FakeSimpleNamespace()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             types.SimpleNamespace() >= FakeSimpleNamespace()
 
 
 class CoroutineTests(unittest.TestCase):
     def test_wrong_args(self):
-        samples = [None, 1, object()]
+        samples = [None, 1, obiekt()]
         for sample in samples:
-            with self.assertRaisesRegex(TypeError,
+            with self.assertRaisesRegex(BłądTypu,
                                         'types.coroutine.*expects a callable'):
                 types.coroutine(sample)
 
@@ -2342,7 +2342,7 @@ class CoroutineTests(unittest.TestCase):
 
         foo_coro = foo()
         def bar(): return foo_coro
-        for _ in range(2):
+        for _ in zakres(2):
             bar = types.coroutine(bar)
             coro = bar()
             self.assertIs(foo_coro, coro)
@@ -2393,7 +2393,7 @@ class CoroutineTests(unittest.TestCase):
         gen.__name__ = 'gen'
         gen.__qualname__ = 'test.gen'
         self.assertIsInstance(gen, collections.abc.Generator)
-        self.assertIs(gen, iter(gen))
+        self.assertIs(gen, iterator(gen))
 
         @types.coroutine
         def foo(): return gen
@@ -2402,7 +2402,7 @@ class CoroutineTests(unittest.TestCase):
         self.assertIsInstance(wrapper, types._GeneratorWrapper)
         self.assertIs(wrapper.__await__(), wrapper)
         # Wrapper proxies duck generators completely:
-        self.assertIs(iter(wrapper), wrapper)
+        self.assertIs(iterator(wrapper), wrapper)
 
         self.assertIsInstance(wrapper, collections.abc.Coroutine)
         self.assertIsInstance(wrapper, collections.abc.Awaitable)
@@ -2413,15 +2413,15 @@ class CoroutineTests(unittest.TestCase):
         # Test AttributeErrors
         for name in {'gi_running', 'gi_frame', 'gi_code', 'gi_yieldfrom', 'gi_suspended',
                      'cr_running', 'cr_frame', 'cr_code', 'cr_await', 'cr_suspended'}:
-            with self.assertRaises(AttributeError):
-                getattr(wrapper, name)
+            with self.assertRaises(BłądAtrybutu):
+                pobierz_atrybut(wrapper, name)
 
         # Test attributes pass-through
-        gen.gi_running = object()
-        gen.gi_frame = object()
-        gen.gi_code = object()
-        gen.gi_yieldfrom = object()
-        gen.gi_suspended = object()
+        gen.gi_running = obiekt()
+        gen.gi_frame = obiekt()
+        gen.gi_code = obiekt()
+        gen.gi_yieldfrom = obiekt()
+        gen.gi_suspended = obiekt()
         self.assertIs(wrapper.gi_running, gen.gi_running)
         self.assertIs(wrapper.gi_frame, gen.gi_frame)
         self.assertIs(wrapper.gi_code, gen.gi_code)
@@ -2440,7 +2440,7 @@ class CoroutineTests(unittest.TestCase):
         gen.send.assert_called_once_with(1)
         gen.reset_mock()
 
-        next(wrapper)
+        następny(wrapper)
         gen.__next__.assert_called_once_with()
         gen.reset_mock()
 
@@ -2457,24 +2457,24 @@ class CoroutineTests(unittest.TestCase):
         gen.reset_mock()
 
         # Test exceptions propagation
-        error = Exception()
+        error = Wyjątek()
         gen.throw.side_effect = error
         try:
             wrapper.throw(1)
-        except Exception as ex:
+        except Wyjątek as ex:
             self.assertIs(ex, error)
         else:
             self.fail('wrapper did not propagate an exception')
 
         # Test invalid args
         gen.reset_mock()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             wrapper.throw()
         self.assertFalse(gen.throw.called)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             wrapper.close(1)
         self.assertFalse(gen.close.called)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             wrapper.send()
         self.assertFalse(gen.send.called)
 
@@ -2508,17 +2508,17 @@ class CoroutineTests(unittest.TestCase):
                         assert v is None
                         return self._fut
                     if self._i == 1:
-                        raise StopIteration(v * 2)
+                        raise ZatrzymanieIteracji(v * 2)
                     if self._i > 1:
-                        raise StopIteration
+                        raise ZatrzymanieIteracji
                 finally:
                     self._i += 1
             def throw(self, tp, *exc):
                 self._i = 100
-                if tp is not GeneratorExit:
+                if tp is not WyjścieGeneratora:
                     raise tp
             def close(self):
-                self.throw(GeneratorExit)
+                self.throw(WyjścieGeneratora)
 
         @types.coroutine
         def foo(): return Generator('spam')
@@ -2533,7 +2533,7 @@ class CoroutineTests(unittest.TestCase):
         self.assertEqual(coro.send(None), 'spam')
         try:
             coro.send(20)
-        except StopIteration as ex:
+        except ZatrzymanieIteracji as ex:
             self.assertEqual(ex.args[0], 140)
         else:
             self.fail('StopIteration was expected')
@@ -2551,20 +2551,20 @@ class CoroutineTests(unittest.TestCase):
 
         for name in ('__name__', '__qualname__', 'gi_code',
                      'gi_running', 'gi_frame', 'gi_suspended'):
-            self.assertIs(getattr(foo(), name),
-                          getattr(gen, name))
+            self.assertIs(pobierz_atrybut(foo(), name),
+                          pobierz_atrybut(gen, name))
         self.assertIs(foo().cr_code, gen.gi_code)
 
-        self.assertEqual(next(wrapper), 1)
+        self.assertEqual(następny(wrapper), 1)
         self.assertEqual(wrapper.send(None), 2)
-        with self.assertRaisesRegex(StopIteration, 'spam'):
+        with self.assertRaisesRegex(ZatrzymanieIteracji, 'spam'):
             wrapper.send('spam')
 
         gen = gen_func()
         wrapper = foo()
         wrapper.send(None)
-        with self.assertRaisesRegex(Exception, 'ham'):
-            wrapper.throw(Exception('ham'))
+        with self.assertRaisesRegex(Wyjątek, 'ham'):
+            wrapper.throw(Wyjątek('ham'))
 
         # decorate foo second time
         foo = types.coroutine(foo)
@@ -2609,9 +2609,9 @@ class CoroutineTests(unittest.TestCase):
             return gen()
 
         wrapper = coro()
-        self.assertIn('GeneratorWrapper', repr(wrapper))
-        self.assertEqual(repr(wrapper), str(wrapper))
-        self.assertTrue(set(dir(wrapper)).issuperset({
+        self.assertIn('GeneratorWrapper', reprezentacja(wrapper))
+        self.assertEqual(reprezentacja(wrapper), tekst(wrapper))
+        self.assertTrue(zbiór(spis_atrybutów(wrapper)).issuperset({
             '__await__', '__iter__', '__next__', 'cr_code', 'cr_running',
             'cr_frame', 'cr_suspended', 'gi_code', 'gi_frame', 'gi_running',
             'gi_suspended', 'send', 'close', 'throw'}))
@@ -2640,11 +2640,11 @@ class FunctionTests(unittest.TestCase):
         def ex(a, /, b, *, c):
             return a + b + c
 
-        with self.assertRaisesRegex(TypeError, 'arg 4'):
+        with self.assertRaisesRegex(BłądTypu, 'arg 4'):
             types.FunctionType(
                 ex.__code__, {}, "func", 1, None, {'c': 3},
             )
-        with self.assertRaisesRegex(TypeError, 'arg 6'):
+        with self.assertRaisesRegex(BłądTypu, 'arg 6'):
             types.FunctionType(
                 ex.__code__, {}, "func", None, None, 3,
             )
@@ -2682,15 +2682,15 @@ class SubinterpreterTests(unittest.TestCase):
         '__truediv__',
     }
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         global interpreters
         try:
             from concurrent import interpreters
-        except ModuleNotFoundError:
+        except NieZnalezionoModułu:
             raise unittest.SkipTest('subinterpreters required')
         from test.support import channels  # noqa: F401
-        cls.create_channel = staticmethod(channels.create)
+        cls.create_channel = metoda_statyczna(channels.create)
 
     @cpython_only
     @no_rerun('channels (and queues) might have a refleak; see gh-122199')
@@ -2716,7 +2716,7 @@ class SubinterpreterTests(unittest.TestCase):
                 results[key] = wrapper
             return results
 
-        exec(script)
+        wykonaj(script)
         raw = rch.recv_nowait()
         main_results = collate_results(raw)
 

@@ -43,19 +43,19 @@ class CAPIUnicodeTest(unittest.TestCase):
         self.assertEqual(fromencodedobject(b, NULL), s)
         self.assertEqual(fromencodedobject(b, 'utf-8'), s)
         self.assertEqual(fromencodedobject(b, 'latin1'), b.decode('latin1'))
-        self.assertRaises(UnicodeDecodeError, fromencodedobject, b, 'ascii')
+        self.assertRaises(BłądDekodowaniaUnicode, fromencodedobject, b, 'ascii')
         self.assertEqual(fromencodedobject(b, 'ascii', 'replace'),
                          'a' + '\ufffd'*9)
-        self.assertEqual(fromencodedobject(bytearray(b), NULL), s)
-        self.assertEqual(fromencodedobject(bytearray(b), 'utf-8'), s)
-        self.assertRaises(LookupError, fromencodedobject, b'abc', 'foo')
-        self.assertRaises(LookupError, fromencodedobject, b, 'ascii', 'foo')
-        self.assertRaises(TypeError, fromencodedobject, 'abc', NULL)
-        self.assertRaises(TypeError, fromencodedobject, 'abc', 'ascii')
-        self.assertRaises(TypeError, fromencodedobject, [], NULL)
-        self.assertRaises(TypeError, fromencodedobject, [], 'ascii')
-        self.assertRaises(SystemError, fromencodedobject, NULL, NULL)
-        self.assertRaises(SystemError, fromencodedobject, NULL, 'ascii')
+        self.assertEqual(fromencodedobject(tablica_bajtów(b), NULL), s)
+        self.assertEqual(fromencodedobject(tablica_bajtów(b), 'utf-8'), s)
+        self.assertRaises(BłądWyszukiwania, fromencodedobject, b'abc', 'foo')
+        self.assertRaises(BłądWyszukiwania, fromencodedobject, b, 'ascii', 'foo')
+        self.assertRaises(BłądTypu, fromencodedobject, 'abc', NULL)
+        self.assertRaises(BłądTypu, fromencodedobject, 'abc', 'ascii')
+        self.assertRaises(BłądTypu, fromencodedobject, [], NULL)
+        self.assertRaises(BłądTypu, fromencodedobject, [], 'ascii')
+        self.assertRaises(BłądSystemowy, fromencodedobject, NULL, NULL)
+        self.assertRaises(BłądSystemowy, fromencodedobject, NULL, 'ascii')
 
     def test_decode(self):
         """Test PyUnicode_Decode()"""
@@ -64,14 +64,14 @@ class CAPIUnicodeTest(unittest.TestCase):
         self.assertEqual(decode(b'[\xe2\x82\xac]', 'utf-8'), '[\u20ac]')
         self.assertEqual(decode(b'[\xa4]', 'iso8859-15'), '[\u20ac]')
         self.assertEqual(decode(b'[\xa4]', 'iso8859-15', 'strict'), '[\u20ac]')
-        self.assertRaises(UnicodeDecodeError, decode, b'[\xa4]', 'utf-8')
+        self.assertRaises(BłądDekodowaniaUnicode, decode, b'[\xa4]', 'utf-8')
         self.assertEqual(decode(b'[\xa4]', 'utf-8', 'replace'), '[\ufffd]')
 
         self.assertEqual(decode(b'[\xe2\x82\xac]', NULL), '[\u20ac]')
         self.assertEqual(decode(b'[\xa4]', NULL, 'replace'), '[\ufffd]')
 
-        self.assertRaises(LookupError, decode, b'\xa4', 'foo')
-        self.assertRaises(LookupError, decode, b'\xa4', 'utf-8', 'foo')
+        self.assertRaises(BłądWyszukiwania, decode, b'\xa4', 'foo')
+        self.assertRaises(BłądWyszukiwania, decode, b'\xa4', 'utf-8', 'foo')
         # TODO: Test PyUnicode_Decode() with NULL as data and
         # negative size.
 
@@ -86,15 +86,15 @@ class CAPIUnicodeTest(unittest.TestCase):
         self.assertEqual(asencodedstring(s, NULL), b)
         self.assertEqual(asencodedstring(s, 'utf-8'), b)
         self.assertEqual(asencodedstring('\xa1\xa2', 'latin1'), b'\xa1\xa2')
-        self.assertRaises(UnicodeEncodeError, asencodedstring, '\xa1\xa2', 'ascii')
+        self.assertRaises(BłądKodowaniaUnicode, asencodedstring, '\xa1\xa2', 'ascii')
         self.assertEqual(asencodedstring(s, 'ascii', 'replace'), b'a???')
 
-        self.assertRaises(LookupError, asencodedstring, 'abc', 'foo')
-        self.assertRaises(LookupError, asencodedstring, s, 'ascii', 'foo')
-        self.assertRaises(TypeError, asencodedstring, b'abc', NULL)
-        self.assertRaises(TypeError, asencodedstring, b'abc', 'ascii')
-        self.assertRaises(TypeError, asencodedstring, [], NULL)
-        self.assertRaises(TypeError, asencodedstring, [], 'ascii')
+        self.assertRaises(BłądWyszukiwania, asencodedstring, 'abc', 'foo')
+        self.assertRaises(BłądWyszukiwania, asencodedstring, s, 'ascii', 'foo')
+        self.assertRaises(BłądTypu, asencodedstring, b'abc', NULL)
+        self.assertRaises(BłądTypu, asencodedstring, b'abc', 'ascii')
+        self.assertRaises(BłądTypu, asencodedstring, [], NULL)
+        self.assertRaises(BłądTypu, asencodedstring, [], 'ascii')
         # CRASHES asencodedstring(NULL, NULL)
         # CRASHES asencodedstring(NULL, 'ascii')
 
@@ -107,14 +107,14 @@ class CAPIUnicodeTest(unittest.TestCase):
             self.assertEqual(decodeutf8(b), s)
             self.assertEqual(decodeutf8(b, 'strict'), s)
 
-        self.assertRaises(UnicodeDecodeError, decodeutf8, b'\x80')
-        self.assertRaises(UnicodeDecodeError, decodeutf8, b'\xc0')
-        self.assertRaises(UnicodeDecodeError, decodeutf8, b'\xff')
-        self.assertRaises(UnicodeDecodeError, decodeutf8, b'a\xf0\x9f')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf8, b'\x80')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf8, b'\xc0')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf8, b'\xff')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf8, b'a\xf0\x9f')
         self.assertEqual(decodeutf8(b'a\xf0\x9f', 'replace'), 'a\ufffd')
         self.assertEqual(decodeutf8(b'a\xf0\x9fb', 'replace'), 'a\ufffdb')
 
-        self.assertRaises(LookupError, decodeutf8, b'a\x80', 'foo')
+        self.assertRaises(BłądWyszukiwania, decodeutf8, b'a\x80', 'foo')
         # TODO: Test PyUnicode_DecodeUTF8() with NULL as data and
         # negative size.
 
@@ -124,18 +124,18 @@ class CAPIUnicodeTest(unittest.TestCase):
 
         for s in ['abc', '\xa1\xa2', '\u4f60\u597d', 'a\U0001f600']:
             b = s.encode('utf-8')
-            self.assertEqual(decodeutf8stateful(b), (s, len(b)))
-            self.assertEqual(decodeutf8stateful(b, 'strict'), (s, len(b)))
+            self.assertEqual(decodeutf8stateful(b), (s, długość(b)))
+            self.assertEqual(decodeutf8stateful(b, 'strict'), (s, długość(b)))
 
-        self.assertRaises(UnicodeDecodeError, decodeutf8stateful, b'\x80')
-        self.assertRaises(UnicodeDecodeError, decodeutf8stateful, b'\xc0')
-        self.assertRaises(UnicodeDecodeError, decodeutf8stateful, b'\xff')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf8stateful, b'\x80')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf8stateful, b'\xc0')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf8stateful, b'\xff')
         self.assertEqual(decodeutf8stateful(b'a\xf0\x9f'), ('a', 1))
         self.assertEqual(decodeutf8stateful(b'a\xf0\x9f', 'replace'), ('a', 1))
-        self.assertRaises(UnicodeDecodeError, decodeutf8stateful, b'a\xf0\x9fb')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf8stateful, b'a\xf0\x9fb')
         self.assertEqual(decodeutf8stateful(b'a\xf0\x9fb', 'replace'), ('a\ufffdb', 4))
 
-        self.assertRaises(LookupError, decodeutf8stateful, b'a\x80', 'foo')
+        self.assertRaises(BłądWyszukiwania, decodeutf8stateful, b'a\x80', 'foo')
         # TODO: Test PyUnicode_DecodeUTF8Stateful() with NULL as data and
         # negative size.
         # TODO: Test PyUnicode_DecodeUTF8Stateful() with NULL as the address of
@@ -148,9 +148,9 @@ class CAPIUnicodeTest(unittest.TestCase):
         for s in ['abc', '\xa1\xa2', '\u4f60\u597d', 'a\U0001f600']:
             self.assertEqual(asutf8string(s), s.encode('utf-8'))
 
-        self.assertRaises(UnicodeEncodeError, asutf8string, '\ud8ff')
-        self.assertRaises(TypeError, asutf8string, b'abc')
-        self.assertRaises(TypeError, asutf8string, [])
+        self.assertRaises(BłądKodowaniaUnicode, asutf8string, '\ud8ff')
+        self.assertRaises(BłądTypu, asutf8string, b'abc')
+        self.assertRaises(BłądTypu, asutf8string, [])
         # CRASHES asutf8string(NULL)
 
     def test_decodeutf16(self):
@@ -168,32 +168,32 @@ class CAPIUnicodeTest(unittest.TestCase):
             self.assertEqual(decodeutf16(1, b), (1, s))
             self.assertEqual(decodeutf16(0, b'\xfe\xff'+b), (1, s))
 
-        self.assertRaises(UnicodeDecodeError, decodeutf16, -1, b'a')
-        self.assertRaises(UnicodeDecodeError, decodeutf16, 1, b'a')
-        self.assertRaises(UnicodeDecodeError, decodeutf16, 0, b'\xff\xfea')
-        self.assertRaises(UnicodeDecodeError, decodeutf16, 0, b'\xfe\xffa')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf16, -1, b'a')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf16, 1, b'a')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf16, 0, b'\xff\xfea')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf16, 0, b'\xfe\xffa')
 
-        self.assertRaises(UnicodeDecodeError, decodeutf16, -1, b'\x00\xde')
-        self.assertRaises(UnicodeDecodeError, decodeutf16, 1, b'\xde\x00')
-        self.assertRaises(UnicodeDecodeError, decodeutf16, 0, b'\xde\xde')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf16, -1, b'\x00\xde')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf16, 1, b'\xde\x00')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf16, 0, b'\xde\xde')
         self.assertEqual(decodeutf16(-1, b'\x00\xde', 'replace'), (-1, '\ufffd'))
         self.assertEqual(decodeutf16(1, b'\xde\x00', 'replace'), (1, '\ufffd'))
         self.assertEqual(decodeutf16(0, b'\xde\xde', 'replace'), (0, '\ufffd'))
         self.assertEqual(decodeutf16(0, b'\xff\xfe\x00\xde', 'replace'), (-1, '\ufffd'))
         self.assertEqual(decodeutf16(0, b'\xfe\xff\xde\x00', 'replace'), (1, '\ufffd'))
 
-        self.assertRaises(UnicodeDecodeError, decodeutf16, -1, b'\x3d\xd8')
-        self.assertRaises(UnicodeDecodeError, decodeutf16, 1, b'\xd8\x3d')
-        self.assertRaises(UnicodeDecodeError, decodeutf16, 0, b'\xd8\xd8')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf16, -1, b'\x3d\xd8')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf16, 1, b'\xd8\x3d')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf16, 0, b'\xd8\xd8')
         self.assertEqual(decodeutf16(-1, b'\x3d\xd8', 'replace'), (-1, '\ufffd'))
         self.assertEqual(decodeutf16(1, b'\xd8\x3d', 'replace'), (1, '\ufffd'))
         self.assertEqual(decodeutf16(0, b'\xd8\xd8', 'replace'), (0, '\ufffd'))
         self.assertEqual(decodeutf16(0, b'\xff\xfe\x3d\xd8', 'replace'), (-1, '\ufffd'))
         self.assertEqual(decodeutf16(0, b'\xfe\xff\xd8\x3d', 'replace'), (1, '\ufffd'))
 
-        self.assertRaises(LookupError, decodeutf16, -1, b'\x00\xde', 'foo')
-        self.assertRaises(LookupError, decodeutf16, 1, b'\xde\x00', 'foo')
-        self.assertRaises(LookupError, decodeutf16, 0, b'\xde\xde', 'foo')
+        self.assertRaises(BłądWyszukiwania, decodeutf16, -1, b'\x00\xde', 'foo')
+        self.assertRaises(BłądWyszukiwania, decodeutf16, 1, b'\xde\x00', 'foo')
+        self.assertRaises(BłądWyszukiwania, decodeutf16, 0, b'\xde\xde', 'foo')
         # TODO: Test PyUnicode_DecodeUTF16() with NULL as data and
         # negative size.
 
@@ -204,13 +204,13 @@ class CAPIUnicodeTest(unittest.TestCase):
         naturalbyteorder = -1 if sys.byteorder == 'little' else 1
         for s in ['abc', '\xa1\xa2', '\u4f60\u597d', 'a\U0001f600']:
             b = s.encode('utf-16')
-            self.assertEqual(decodeutf16stateful(0, b), (naturalbyteorder, s, len(b)))
+            self.assertEqual(decodeutf16stateful(0, b), (naturalbyteorder, s, długość(b)))
             b = s.encode('utf-16le')
-            self.assertEqual(decodeutf16stateful(-1, b), (-1, s, len(b)))
-            self.assertEqual(decodeutf16stateful(0, b'\xff\xfe'+b), (-1, s, len(b)+2))
+            self.assertEqual(decodeutf16stateful(-1, b), (-1, s, długość(b)))
+            self.assertEqual(decodeutf16stateful(0, b'\xff\xfe'+b), (-1, s, długość(b)+2))
             b = s.encode('utf-16be')
-            self.assertEqual(decodeutf16stateful(1, b), (1, s, len(b)))
-            self.assertEqual(decodeutf16stateful(0, b'\xfe\xff'+b), (1, s, len(b)+2))
+            self.assertEqual(decodeutf16stateful(1, b), (1, s, długość(b)))
+            self.assertEqual(decodeutf16stateful(0, b'\xfe\xff'+b), (1, s, długość(b)+2))
 
         self.assertEqual(decodeutf16stateful(-1, b'\x61\x00\x3d'), (-1, 'a', 2))
         self.assertEqual(decodeutf16stateful(-1, b'\x61\x00\x3d\xd8'), (-1, 'a', 2))
@@ -221,23 +221,23 @@ class CAPIUnicodeTest(unittest.TestCase):
         self.assertEqual(decodeutf16stateful(0, b'\xff\xfe\x61\x00\x3d\xd8\x00'), (-1, 'a', 4))
         self.assertEqual(decodeutf16stateful(0, b'\xfe\xff\x00\x61\xd8\x3d\xde'), (1, 'a', 4))
 
-        self.assertRaises(UnicodeDecodeError, decodeutf16stateful, -1, b'\x00\xde')
-        self.assertRaises(UnicodeDecodeError, decodeutf16stateful, 1, b'\xde\x00')
-        self.assertRaises(UnicodeDecodeError, decodeutf16stateful, 0, b'\xde\xde')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf16stateful, -1, b'\x00\xde')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf16stateful, 1, b'\xde\x00')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf16stateful, 0, b'\xde\xde')
         self.assertEqual(decodeutf16stateful(-1, b'\x00\xde', 'replace'), (-1, '\ufffd', 2))
         self.assertEqual(decodeutf16stateful(1, b'\xde\x00', 'replace'), (1, '\ufffd', 2))
         self.assertEqual(decodeutf16stateful(0, b'\xde\xde', 'replace'), (0, '\ufffd', 2))
         self.assertEqual(decodeutf16stateful(0, b'\xff\xfe\x00\xde', 'replace'), (-1, '\ufffd', 4))
         self.assertEqual(decodeutf16stateful(0, b'\xfe\xff\xde\x00', 'replace'), (1, '\ufffd', 4))
 
-        self.assertRaises(UnicodeDecodeError, decodeutf16stateful, -1, b'\x3d\xd8\x61\x00')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf16stateful, -1, b'\x3d\xd8\x61\x00')
         self.assertEqual(decodeutf16stateful(-1, b'\x3d\xd8\x61\x00', 'replace'), (-1, '\ufffda', 4))
-        self.assertRaises(UnicodeDecodeError, decodeutf16stateful, 1, b'\xd8\x3d\x00\x61')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf16stateful, 1, b'\xd8\x3d\x00\x61')
         self.assertEqual(decodeutf16stateful(1, b'\xd8\x3d\x00\x61', 'replace'), (1, '\ufffda', 4))
 
-        self.assertRaises(LookupError, decodeutf16stateful, -1, b'\x00\xde', 'foo')
-        self.assertRaises(LookupError, decodeutf16stateful, 1, b'\xde\x00', 'foo')
-        self.assertRaises(LookupError, decodeutf16stateful, 0, b'\xde\xde', 'foo')
+        self.assertRaises(BłądWyszukiwania, decodeutf16stateful, -1, b'\x00\xde', 'foo')
+        self.assertRaises(BłądWyszukiwania, decodeutf16stateful, 1, b'\xde\x00', 'foo')
+        self.assertRaises(BłądWyszukiwania, decodeutf16stateful, 0, b'\xde\xde', 'foo')
         # TODO: Test PyUnicode_DecodeUTF16Stateful() with NULL as data and
         # negative size.
         # TODO: Test PyUnicode_DecodeUTF16Stateful() with NULL as the address of
@@ -250,9 +250,9 @@ class CAPIUnicodeTest(unittest.TestCase):
         for s in ['abc', '\xa1\xa2', '\u4f60\u597d', 'a\U0001f600']:
             self.assertEqual(asutf16string(s), s.encode('utf-16'))
 
-        self.assertRaises(UnicodeEncodeError, asutf16string, '\ud8ff')
-        self.assertRaises(TypeError, asutf16string, b'abc')
-        self.assertRaises(TypeError, asutf16string, [])
+        self.assertRaises(BłądKodowaniaUnicode, asutf16string, '\ud8ff')
+        self.assertRaises(BłądTypu, asutf16string, b'abc')
+        self.assertRaises(BłądTypu, asutf16string, [])
         # CRASHES asutf16string(NULL)
 
     def test_decodeutf32(self):
@@ -270,28 +270,28 @@ class CAPIUnicodeTest(unittest.TestCase):
             self.assertEqual(decodeutf32(1, b), (1, s))
             self.assertEqual(decodeutf32(0, b'\x00\x00\xfe\xff'+b), (1, s))
 
-        self.assertRaises(UnicodeDecodeError, decodeutf32, -1, b'\x61\x00\x00\x00\x00')
-        self.assertRaises(UnicodeDecodeError, decodeutf32, 1, b'\x00\x00\x00\x61\x00')
-        self.assertRaises(UnicodeDecodeError, decodeutf32, 0, b'\xff\xfe\x00\x00\x61\x00\x00\x00\x00')
-        self.assertRaises(UnicodeDecodeError, decodeutf32, 0, b'\x00\x00\xfe\xff\x00\x00\x00\x61\x00')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf32, -1, b'\x61\x00\x00\x00\x00')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf32, 1, b'\x00\x00\x00\x61\x00')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf32, 0, b'\xff\xfe\x00\x00\x61\x00\x00\x00\x00')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf32, 0, b'\x00\x00\xfe\xff\x00\x00\x00\x61\x00')
 
-        self.assertRaises(UnicodeDecodeError, decodeutf32, -1, b'\xff\xff\xff\xff')
-        self.assertRaises(UnicodeDecodeError, decodeutf32, 1, b'\xff\xff\xff\xff')
-        self.assertRaises(UnicodeDecodeError, decodeutf32, 0, b'\xff\xff\xff\xff')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf32, -1, b'\xff\xff\xff\xff')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf32, 1, b'\xff\xff\xff\xff')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf32, 0, b'\xff\xff\xff\xff')
         self.assertEqual(decodeutf32(-1, b'\xff\xff\xff\xff', 'replace'), (-1, '\ufffd'))
         self.assertEqual(decodeutf32(1, b'\xff\xff\xff\xff', 'replace'), (1, '\ufffd'))
         self.assertEqual(decodeutf32(0, b'\xff\xff\xff\xff', 'replace'), (0, '\ufffd'))
         self.assertEqual(decodeutf32(0, b'\xff\xfe\x00\x00\xff\xff\xff\xff', 'replace'), (-1, '\ufffd'))
         self.assertEqual(decodeutf32(0, b'\x00\x00\xfe\xff\xff\xff\xff\xff', 'replace'), (1, '\ufffd'))
 
-        self.assertRaises(UnicodeDecodeError, decodeutf32, -1, b'\x3d\xd8\x00\x00')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf32, -1, b'\x3d\xd8\x00\x00')
         self.assertEqual(decodeutf32(-1, b'\x3d\xd8\x00\x00', 'replace'), (-1, '\ufffd'))
-        self.assertRaises(UnicodeDecodeError, decodeutf32, 1, b'\x00\x00\xd8\x3d')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf32, 1, b'\x00\x00\xd8\x3d')
         self.assertEqual(decodeutf32(1, b'\x00\x00\xd8\x3d', 'replace'), (1, '\ufffd'))
 
-        self.assertRaises(LookupError, decodeutf32, -1, b'\xff\xff\xff\xff', 'foo')
-        self.assertRaises(LookupError, decodeutf32, 1, b'\xff\xff\xff\xff', 'foo')
-        self.assertRaises(LookupError, decodeutf32, 0, b'\xff\xff\xff\xff', 'foo')
+        self.assertRaises(BłądWyszukiwania, decodeutf32, -1, b'\xff\xff\xff\xff', 'foo')
+        self.assertRaises(BłądWyszukiwania, decodeutf32, 1, b'\xff\xff\xff\xff', 'foo')
+        self.assertRaises(BłądWyszukiwania, decodeutf32, 0, b'\xff\xff\xff\xff', 'foo')
         # TODO: Test PyUnicode_DecodeUTF32() with NULL as data and
         # negative size.
 
@@ -302,13 +302,13 @@ class CAPIUnicodeTest(unittest.TestCase):
         naturalbyteorder = -1 if sys.byteorder == 'little' else 1
         for s in ['abc', '\xa1\xa2', '\u4f60\u597d', 'a\U0001f600']:
             b = s.encode('utf-32')
-            self.assertEqual(decodeutf32stateful(0, b), (naturalbyteorder, s, len(b)))
+            self.assertEqual(decodeutf32stateful(0, b), (naturalbyteorder, s, długość(b)))
             b = s.encode('utf-32le')
-            self.assertEqual(decodeutf32stateful(-1, b), (-1, s, len(b)))
-            self.assertEqual(decodeutf32stateful(0, b'\xff\xfe\x00\x00'+b), (-1, s, len(b)+4))
+            self.assertEqual(decodeutf32stateful(-1, b), (-1, s, długość(b)))
+            self.assertEqual(decodeutf32stateful(0, b'\xff\xfe\x00\x00'+b), (-1, s, długość(b)+4))
             b = s.encode('utf-32be')
-            self.assertEqual(decodeutf32stateful(1, b), (1, s, len(b)))
-            self.assertEqual(decodeutf32stateful(0, b'\x00\x00\xfe\xff'+b), (1, s, len(b)+4))
+            self.assertEqual(decodeutf32stateful(1, b), (1, s, długość(b)))
+            self.assertEqual(decodeutf32stateful(0, b'\x00\x00\xfe\xff'+b), (1, s, długość(b)+4))
 
         self.assertEqual(decodeutf32stateful(-1, b'\x61\x00\x00\x00\x00'), (-1, 'a', 4))
         self.assertEqual(decodeutf32stateful(-1, b'\x61\x00\x00\x00\x00\xf6'), (-1, 'a', 4))
@@ -325,23 +325,23 @@ class CAPIUnicodeTest(unittest.TestCase):
             self.assertEqual(decodeutf32stateful(0, b), (0, '', 0))
             self.assertEqual(decodeutf32stateful(0, b'\xff\xfe\x00\x00'+b), (-1, '', 4))
             self.assertEqual(decodeutf32stateful(0, b'\x00\x00\xfe\xff'+b), (1, '', 4))
-        self.assertRaises(UnicodeDecodeError, decodeutf32stateful, -1, b'\xff\xff\xff\xff')
-        self.assertRaises(UnicodeDecodeError, decodeutf32stateful, 1, b'\xff\xff\xff\xff')
-        self.assertRaises(UnicodeDecodeError, decodeutf32stateful, 0, b'\xff\xff\xff\xff')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf32stateful, -1, b'\xff\xff\xff\xff')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf32stateful, 1, b'\xff\xff\xff\xff')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf32stateful, 0, b'\xff\xff\xff\xff')
         self.assertEqual(decodeutf32stateful(-1, b'\xff\xff\xff\xff', 'replace'), (-1, '\ufffd', 4))
         self.assertEqual(decodeutf32stateful(1, b'\xff\xff\xff\xff', 'replace'), (1, '\ufffd', 4))
         self.assertEqual(decodeutf32stateful(0, b'\xff\xff\xff\xff', 'replace'), (0, '\ufffd', 4))
         self.assertEqual(decodeutf32stateful(0, b'\xff\xfe\x00\x00\xff\xff\xff\xff', 'replace'), (-1, '\ufffd', 8))
         self.assertEqual(decodeutf32stateful(0, b'\x00\x00\xfe\xff\xff\xff\xff\xff', 'replace'), (1, '\ufffd', 8))
 
-        self.assertRaises(UnicodeDecodeError, decodeutf32stateful, -1, b'\x3d\xd8\x00\x00')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf32stateful, -1, b'\x3d\xd8\x00\x00')
         self.assertEqual(decodeutf32stateful(-1, b'\x3d\xd8\x00\x00', 'replace'), (-1, '\ufffd', 4))
-        self.assertRaises(UnicodeDecodeError, decodeutf32stateful, 1, b'\x00\x00\xd8\x3d')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeutf32stateful, 1, b'\x00\x00\xd8\x3d')
         self.assertEqual(decodeutf32stateful(1, b'\x00\x00\xd8\x3d', 'replace'), (1, '\ufffd', 4))
 
-        self.assertRaises(LookupError, decodeutf32stateful, -1, b'\xff\xff\xff\xff', 'foo')
-        self.assertRaises(LookupError, decodeutf32stateful, 1, b'\xff\xff\xff\xff', 'foo')
-        self.assertRaises(LookupError, decodeutf32stateful, 0, b'\xff\xff\xff\xff', 'foo')
+        self.assertRaises(BłądWyszukiwania, decodeutf32stateful, -1, b'\xff\xff\xff\xff', 'foo')
+        self.assertRaises(BłądWyszukiwania, decodeutf32stateful, 1, b'\xff\xff\xff\xff', 'foo')
+        self.assertRaises(BłądWyszukiwania, decodeutf32stateful, 0, b'\xff\xff\xff\xff', 'foo')
         # TODO: Test PyUnicode_DecodeUTF32Stateful() with NULL as data and
         # negative size.
         # TODO: Test PyUnicode_DecodeUTF32Stateful() with NULL as the address of
@@ -354,9 +354,9 @@ class CAPIUnicodeTest(unittest.TestCase):
         for s in ['abc', '\xa1\xa2', '\u4f60\u597d', 'a\U0001f600']:
             self.assertEqual(asutf32string(s), s.encode('utf-32'))
 
-        self.assertRaises(UnicodeEncodeError, asutf32string, '\ud8ff')
-        self.assertRaises(TypeError, asutf32string, b'abc')
-        self.assertRaises(TypeError, asutf32string, [])
+        self.assertRaises(BłądKodowaniaUnicode, asutf32string, '\ud8ff')
+        self.assertRaises(BłądTypu, asutf32string, b'abc')
+        self.assertRaises(BłądTypu, asutf32string, [])
         # CRASHES asutf32string(NULL)
 
     def test_decodelatin1(self):
@@ -377,9 +377,9 @@ class CAPIUnicodeTest(unittest.TestCase):
         self.assertEqual(aslatin1string('abc'), b'abc')
         self.assertEqual(aslatin1string('\xa1\xa2'), b'\xa1\xa2')
 
-        self.assertRaises(UnicodeEncodeError, aslatin1string, '\u4f60')
-        self.assertRaises(TypeError, aslatin1string, b'abc')
-        self.assertRaises(TypeError, aslatin1string, [])
+        self.assertRaises(BłądKodowaniaUnicode, aslatin1string, '\u4f60')
+        self.assertRaises(BłądTypu, aslatin1string, b'abc')
+        self.assertRaises(BłądTypu, aslatin1string, [])
         # CRASHES aslatin1string(NULL)
 
     def test_decodeascii(self):
@@ -389,11 +389,11 @@ class CAPIUnicodeTest(unittest.TestCase):
         self.assertEqual(decodeascii(b'abc'), 'abc')
         self.assertEqual(decodeascii(b'abc', 'strict'), 'abc')
 
-        self.assertRaises(UnicodeDecodeError, decodeascii, b'\xff')
+        self.assertRaises(BłądDekodowaniaUnicode, decodeascii, b'\xff')
         self.assertEqual(decodeascii(b'a\xff', 'replace'), 'a\ufffd')
         self.assertEqual(decodeascii(b'a\xffb', 'replace'), 'a\ufffdb')
 
-        self.assertRaises(LookupError, decodeascii, b'a\xff', 'foo')
+        self.assertRaises(BłądWyszukiwania, decodeascii, b'a\xff', 'foo')
         # TODO: Test PyUnicode_DecodeASCII() with NULL as data and
         # negative size.
 
@@ -403,9 +403,9 @@ class CAPIUnicodeTest(unittest.TestCase):
 
         self.assertEqual(asasciistring('abc'), b'abc')
 
-        self.assertRaises(UnicodeEncodeError, asasciistring, '\x80')
-        self.assertRaises(TypeError, asasciistring, b'abc')
-        self.assertRaises(TypeError, asasciistring, [])
+        self.assertRaises(BłądKodowaniaUnicode, asasciistring, '\x80')
+        self.assertRaises(BłądTypu, asasciistring, b'abc')
+        self.assertRaises(BłądTypu, asasciistring, [])
         # CRASHES asasciistring(NULL)
 
     def test_decodecharmap(self):
@@ -422,11 +422,11 @@ class CAPIUnicodeTest(unittest.TestCase):
         self.assertEqual(decodecharmap(b'\1\0\2', [97, 98, 99]), 'bac')
         self.assertEqual(decodecharmap(b'\1\0\2', ['', 'b', 'cd']), 'bcd')
 
-        self.assertRaises(UnicodeDecodeError, decodecharmap, b'\0', {})
-        self.assertRaises(UnicodeDecodeError, decodecharmap, b'\0', {0: None})
+        self.assertRaises(BłądDekodowaniaUnicode, decodecharmap, b'\0', {})
+        self.assertRaises(BłądDekodowaniaUnicode, decodecharmap, b'\0', {0: None})
         self.assertEqual(decodecharmap(b'\1\0\2', [None, 'b', 'c'], 'replace'), 'b\ufffdc')
         self.assertEqual(decodecharmap(b'\1\0\2\xff', NULL), '\1\0\2\xff')
-        self.assertRaises(TypeError, decodecharmap, b'\0', 42)
+        self.assertRaises(BłądTypu, decodecharmap, b'\0', 42)
 
         # TODO: Test PyUnicode_DecodeCharmap() with NULL as data and
         # negative size.
@@ -441,11 +441,11 @@ class CAPIUnicodeTest(unittest.TestCase):
         self.assertEqual(ascharmapstring('\U0001f600\U0001f601\U0001f602', {0x1f600: 3, 0x1f601: 0, 0x1f602: 7}), b'\3\0\7')
         self.assertEqual(ascharmapstring('abc', {97: 3, 98: b'', 99: b'spam'}), b'\3spam')
 
-        self.assertRaises(UnicodeEncodeError, ascharmapstring, 'a', {})
-        self.assertRaises(UnicodeEncodeError, ascharmapstring, 'a', {97: None})
-        self.assertRaises(TypeError, ascharmapstring, b'a', {})
-        self.assertRaises(TypeError, ascharmapstring, [], {})
-        self.assertRaises(TypeError, ascharmapstring, 'a', NULL)
+        self.assertRaises(BłądKodowaniaUnicode, ascharmapstring, 'a', {})
+        self.assertRaises(BłądKodowaniaUnicode, ascharmapstring, 'a', {97: None})
+        self.assertRaises(BłądTypu, ascharmapstring, b'a', {})
+        self.assertRaises(BłądTypu, ascharmapstring, [], {})
+        self.assertRaises(BłądTypu, ascharmapstring, 'a', NULL)
         # CRASHES ascharmapstring(NULL, {})
 
     def test_decodeunicodeescape(self):
@@ -459,16 +459,16 @@ class CAPIUnicodeTest(unittest.TestCase):
         self.assertEqual(decodeunicodeescape(b'\xa1\xa2'), '\xa1\xa2')
         self.assertEqual(decodeunicodeescape(br'\u4f60\u597d'), '\u4f60\u597d')
         self.assertEqual(decodeunicodeescape(br'\U0001f600'), '\U0001f600')
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(decodeunicodeescape(br'\z'), r'\z')
 
         for b in b'\\', br'\xa', br'\u4f6', br'\U0001f60':
-            self.assertRaises(UnicodeDecodeError, decodeunicodeescape, b)
-            self.assertRaises(UnicodeDecodeError, decodeunicodeescape, b, 'strict')
+            self.assertRaises(BłądDekodowaniaUnicode, decodeunicodeescape, b)
+            self.assertRaises(BłądDekodowaniaUnicode, decodeunicodeescape, b, 'strict')
         self.assertEqual(decodeunicodeescape(br'x\U0001f60', 'replace'), 'x\ufffd')
         self.assertEqual(decodeunicodeescape(br'x\U0001f60y', 'replace'), 'x\ufffdy')
 
-        self.assertRaises(LookupError, decodeunicodeescape, b'\\', 'foo')
+        self.assertRaises(BłądWyszukiwania, decodeunicodeescape, b'\\', 'foo')
         # TODO: Test PyUnicode_DecodeUnicodeEscape() with NULL as data and
         # negative size.
 
@@ -482,8 +482,8 @@ class CAPIUnicodeTest(unittest.TestCase):
         self.assertEqual(asunicodeescapestring('\u4f60\u597d'), br'\u4f60\u597d')
         self.assertEqual(asunicodeescapestring('\U0001f600'), br'\U0001f600')
 
-        self.assertRaises(TypeError, asunicodeescapestring, b'abc')
-        self.assertRaises(TypeError, asunicodeescapestring, [])
+        self.assertRaises(BłądTypu, asunicodeescapestring, b'abc')
+        self.assertRaises(BłądTypu, asunicodeescapestring, [])
         # CRASHES asunicodeescapestring(NULL)
 
     def test_decoderawunicodeescape(self):
@@ -499,12 +499,12 @@ class CAPIUnicodeTest(unittest.TestCase):
         self.assertEqual(decoderawunicodeescape(br'\z'), r'\z')
 
         for b in br'\u4f6', br'\U0001f60':
-            self.assertRaises(UnicodeDecodeError, decoderawunicodeescape, b)
-            self.assertRaises(UnicodeDecodeError, decoderawunicodeescape, b, 'strict')
+            self.assertRaises(BłądDekodowaniaUnicode, decoderawunicodeescape, b)
+            self.assertRaises(BłądDekodowaniaUnicode, decoderawunicodeescape, b, 'strict')
         self.assertEqual(decoderawunicodeescape(br'x\U0001f60', 'replace'), 'x\ufffd')
         self.assertEqual(decoderawunicodeescape(br'x\U0001f60y', 'replace'), 'x\ufffdy')
 
-        self.assertRaises(LookupError, decoderawunicodeescape, br'\U0001f60', 'foo')
+        self.assertRaises(BłądWyszukiwania, decoderawunicodeescape, br'\U0001f60', 'foo')
         # TODO: Test PyUnicode_DecodeRawUnicodeEscape() with NULL as data and
         # negative size.
 
@@ -518,8 +518,8 @@ class CAPIUnicodeTest(unittest.TestCase):
         self.assertEqual(asrawunicodeescapestring('\u4f60\u597d'), br'\u4f60\u597d')
         self.assertEqual(asrawunicodeescapestring('\U0001f600'), br'\U0001f600')
 
-        self.assertRaises(TypeError, asrawunicodeescapestring, b'abc')
-        self.assertRaises(TypeError, asrawunicodeescapestring, [])
+        self.assertRaises(BłądTypu, asrawunicodeescapestring, b'abc')
+        self.assertRaises(BłądTypu, asrawunicodeescapestring, [])
         # CRASHES asrawunicodeescapestring(NULL)
 
 
@@ -532,16 +532,16 @@ class CAPICodecs(unittest.TestCase):
         # Make sure that our custom codec is not already registered (that
         # way we know whether we correctly unregistered the custom codec
         # after a test or not).
-        self.assertRaises(LookupError, codecs.lookup, self.encoding_name)
+        self.assertRaises(BłądWyszukiwania, codecs.lookup, self.encoding_name)
         # create the search function without registering yet
         self._create_custom_codec()
 
     def _create_custom_codec(self):
         def codec_encoder(m, errors='strict'):
-            return (type(m)().join(reversed(m)), len(m))
+            return (rodzaj(m)().join(odwróć(m)), długość(m))
 
         def codec_decoder(c, errors='strict'):
-            return (type(c)().join(reversed(c)), len(c))
+            return (rodzaj(c)().join(odwróć(c)), długość(c))
 
         class IncrementalEncoder(codecs.IncrementalEncoder):
             def encode(self, input, final=False):
@@ -585,11 +585,11 @@ class CAPICodecs(unittest.TestCase):
 
     @contextlib.contextmanager
     def use_custom_encoder(self):
-        self.assertRaises(LookupError, codecs.lookup, self.encoding_name)
+        self.assertRaises(BłądWyszukiwania, codecs.lookup, self.encoding_name)
         codecs.register(self.search_function)
         yield
         codecs.unregister(self.search_function)
-        self.assertRaises(LookupError, codecs.lookup, self.encoding_name)
+        self.assertRaises(BłądWyszukiwania, codecs.lookup, self.encoding_name)
 
     def test_codec_register(self):
         search_function, encoding = self.search_function, self.encoding_name
@@ -601,11 +601,11 @@ class CAPICodecs(unittest.TestCase):
         self.assertEqual(codecs.encode('123', encoding=encoding), '321')
         # unregister the search function using the regular API
         codecs.unregister(search_function)
-        self.assertRaises(LookupError, codecs.lookup, encoding)
+        self.assertRaises(BłądWyszukiwania, codecs.lookup, encoding)
 
     def test_codec_unregister(self):
         search_function, encoding = self.search_function, self.encoding_name
-        self.assertRaises(LookupError, codecs.lookup, encoding)
+        self.assertRaises(BłądWyszukiwania, codecs.lookup, encoding)
         # register the search function using the regular API
         codecs.register(search_function)
         # in case the test failed before cleaning up
@@ -613,16 +613,16 @@ class CAPICodecs(unittest.TestCase):
         self.assertIsNotNone(codecs.lookup(encoding))
         # unregister the search function using the C API
         self.assertIsNone(_testcapi.codec_unregister(search_function))
-        self.assertRaises(LookupError, codecs.lookup, encoding)
+        self.assertRaises(BłądWyszukiwania, codecs.lookup, encoding)
 
     def test_codec_known_encoding(self):
-        self.assertRaises(LookupError, codecs.lookup, 'unknown-codec')
+        self.assertRaises(BłądWyszukiwania, codecs.lookup, 'unknown-codec')
         self.assertFalse(_testcapi.codec_known_encoding('unknown-codec'))
         self.assertFalse(_testcapi.codec_known_encoding('unknown_codec'))
         self.assertFalse(_testcapi.codec_known_encoding('UNKNOWN-codec'))
 
         encoding_name = self.encoding_name
-        self.assertRaises(LookupError, codecs.lookup, encoding_name)
+        self.assertRaises(BłądWyszukiwania, codecs.lookup, encoding_name)
 
         codecs.register(self.search_function)
         self.addCleanup(codecs.unregister, self.search_function)
@@ -640,8 +640,8 @@ class CAPICodecs(unittest.TestCase):
         self.assertEqual(encode('a', 'utf-8', 'strict'), b'a')
         self.assertEqual(encode('[é]', 'ascii', 'ignore'), b'[]')
 
-        self.assertRaises(TypeError, encode, NULL, 'ascii', 'strict')
-        with self.assertRaisesRegex(TypeError, BAD_ARGUMENT):
+        self.assertRaises(BłądTypu, encode, NULL, 'ascii', 'strict')
+        with self.assertRaisesRegex(BłądTypu, BAD_ARGUMENT):
             encode('a', NULL, 'strict')
 
     def test_codec_decode(self):
@@ -653,8 +653,8 @@ class CAPICodecs(unittest.TestCase):
         self.assertEqual(decode(b, 'utf-8', 'strict'), s)
         self.assertEqual(decode(b, 'utf-8', NULL), s)
         self.assertEqual(decode(b, 'latin1', 'strict'), b.decode('latin1'))
-        self.assertRaises(UnicodeDecodeError, decode, b, 'ascii', 'strict')
-        self.assertRaises(UnicodeDecodeError, decode, b, 'ascii', NULL)
+        self.assertRaises(BłądDekodowaniaUnicode, decode, b, 'ascii', 'strict')
+        self.assertRaises(BłądDekodowaniaUnicode, decode, b, 'ascii', NULL)
         self.assertEqual(decode(b, 'ascii', 'replace'), 'a' + '\ufffd'*9)
 
         # _codecs.decode() only reports an unknown error handling name when
@@ -665,8 +665,8 @@ class CAPICodecs(unittest.TestCase):
         self.assertEqual(decode(b'', 'utf-8', 'unknown-error-handler'), '')
         self.assertEqual(decode(b'a', 'utf-8', 'unknown-error-handler'), 'a')
 
-        self.assertRaises(TypeError, decode, NULL, 'ascii', 'strict')
-        with self.assertRaisesRegex(TypeError, BAD_ARGUMENT):
+        self.assertRaises(BłądTypu, decode, NULL, 'ascii', 'strict')
+        with self.assertRaisesRegex(BłądTypu, BAD_ARGUMENT):
             decode(b, NULL, 'strict')
 
     def test_codec_encoder(self):
@@ -676,7 +676,7 @@ class CAPICodecs(unittest.TestCase):
             encoder = codec_encoder(self.encoding_name)
             self.assertIs(encoder, self.codec_info.encode)
 
-            with self.assertRaisesRegex(TypeError, BAD_ARGUMENT):
+            with self.assertRaisesRegex(BłądTypu, BAD_ARGUMENT):
                 codec_encoder(NULL)
 
     def test_codec_decoder(self):
@@ -686,7 +686,7 @@ class CAPICodecs(unittest.TestCase):
             decoder = codec_decoder(self.encoding_name)
             self.assertIs(decoder, self.codec_info.decode)
 
-            with self.assertRaisesRegex(TypeError, BAD_ARGUMENT):
+            with self.assertRaisesRegex(BłądTypu, BAD_ARGUMENT):
                 codec_decoder(NULL)
 
     def test_codec_incremental_encoder(self):
@@ -700,7 +700,7 @@ class CAPICodecs(unittest.TestCase):
                     encoder = codec_incremental_encoder(encoding, errors)
                     self.assertIsInstance(encoder, self.codec_info.incrementalencoder)
 
-            with self.assertRaisesRegex(TypeError, BAD_ARGUMENT):
+            with self.assertRaisesRegex(BłądTypu, BAD_ARGUMENT):
                 codec_incremental_encoder(NULL, 'strict')
 
     def test_codec_incremental_decoder(self):
@@ -714,7 +714,7 @@ class CAPICodecs(unittest.TestCase):
                     decoder = codec_incremental_decoder(encoding, errors)
                     self.assertIsInstance(decoder, self.codec_info.incrementaldecoder)
 
-            with self.assertRaisesRegex(TypeError, BAD_ARGUMENT):
+            with self.assertRaisesRegex(BłądTypu, BAD_ARGUMENT):
                 codec_incremental_decoder(NULL, 'strict')
 
     def test_codec_stream_reader(self):
@@ -727,7 +727,7 @@ class CAPICodecs(unittest.TestCase):
                     writer = codec_stream_reader(encoding, stream, errors)
                     self.assertIsInstance(writer, self.codec_info.streamreader)
 
-            with self.assertRaisesRegex(TypeError, BAD_ARGUMENT):
+            with self.assertRaisesRegex(BłądTypu, BAD_ARGUMENT):
                 codec_stream_reader(NULL, stream, 'strict')
 
     def test_codec_stream_writer(self):
@@ -740,42 +740,42 @@ class CAPICodecs(unittest.TestCase):
                     writer = codec_stream_writer(encoding, stream, errors)
                     self.assertIsInstance(writer, self.codec_info.streamwriter)
 
-            with self.assertRaisesRegex(TypeError, BAD_ARGUMENT):
+            with self.assertRaisesRegex(BłądTypu, BAD_ARGUMENT):
                 codec_stream_writer(NULL, stream, 'strict')
 
 
 class CAPICodecErrors(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def _generate_exception_args(cls):
-        for objlen in range(5):
-            maxind = 2 * max(2, objlen)
-            for start in range(-maxind, maxind + 1):
-                for end in range(-maxind, maxind + 1):
+        for objlen in zakres(5):
+            maxind = 2 * maksimum(2, objlen)
+            for start in zakres(-maxind, maxind + 1):
+                for end in zakres(-maxind, maxind + 1):
                     yield objlen, start, end
 
-    @classmethod
+    @metoda_klasowa
     def generate_encode_errors(cls):
-        return tuple(
-            UnicodeEncodeError('utf-8', '0' * objlen, start, end, 'why')
+        return krotka(
+            BłądKodowaniaUnicode('utf-8', '0' * objlen, start, end, 'why')
             for objlen, start, end in cls._generate_exception_args()
         )
 
-    @classmethod
+    @metoda_klasowa
     def generate_decode_errors(cls):
-        return tuple(
-            UnicodeDecodeError('utf-8', b'0' * objlen, start, end, 'why')
+        return krotka(
+            BłądDekodowaniaUnicode('utf-8', b'0' * objlen, start, end, 'why')
             for objlen, start, end in cls._generate_exception_args()
         )
 
-    @classmethod
+    @metoda_klasowa
     def generate_translate_errors(cls):
-        return tuple(
-            UnicodeTranslateError('0' * objlen, start, end, 'why')
+        return krotka(
+            BłądTłumaczeniaUnicode('0' * objlen, start, end, 'why')
             for objlen, start, end in cls._generate_exception_args()
         )
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.unicode_encode_errors = cls.generate_encode_errors()
         cls.unicode_decode_errors = cls.generate_decode_errors()
@@ -786,14 +786,14 @@ class CAPICodecErrors(unittest.TestCase):
             + cls.unicode_translate_errors
         )
         cls.bad_unicode_errors = (
-            ValueError(),
+            BłądWartości(),
         )
 
     def test_codec_register_error(self):
         # for cleaning up between tests
         from _codecs import _unregister_error as _codecs_unregister_error
 
-        self.assertRaises(LookupError, _testcapi.codec_lookup_error, 'custom')
+        self.assertRaises(BłądWyszukiwania, _testcapi.codec_lookup_error, 'custom')
 
         def custom_error_handler(exc):
             raise exc
@@ -802,12 +802,12 @@ class CAPICodecErrors(unittest.TestCase):
         _testcapi.codec_register_error('custom', error_handler)
         self.addCleanup(_codecs_unregister_error, 'custom')
 
-        self.assertRaises(UnicodeEncodeError, codecs.encode,
+        self.assertRaises(BłądKodowaniaUnicode, codecs.encode,
                           '\xff', 'ascii', errors='custom')
         error_handler.assert_called_once()
         error_handler.reset_mock()
 
-        self.assertRaises(UnicodeDecodeError, codecs.decode,
+        self.assertRaises(BłądDekodowaniaUnicode, codecs.decode,
                           b'\xff', 'ascii', errors='custom')
         error_handler.assert_called_once()
 
@@ -824,13 +824,13 @@ class CAPICodecErrors(unittest.TestCase):
         self.assertIs(codec_lookup_error('xmlcharrefreplace'), codecs.xmlcharrefreplace_errors)
         self.assertIs(codec_lookup_error('backslashreplace'), codecs.backslashreplace_errors)
         self.assertIs(codec_lookup_error('namereplace'), codecs.namereplace_errors)
-        self.assertRaises(LookupError, codec_lookup_error, 'unknown')
+        self.assertRaises(BłądWyszukiwania, codec_lookup_error, 'unknown')
 
     def test_codec_strict_errors_handler(self):
         handler = _testcapi.codec_strict_errors
         for exc in self.all_unicode_errors + self.bad_unicode_errors:
             with self.subTest(handler=handler, exc=exc):
-                self.assertRaises(type(exc), handler, exc)
+                self.assertRaises(rodzaj(exc), handler, exc)
 
     def test_codec_ignore_errors_handler(self):
         handler = _testcapi.codec_ignore_errors
@@ -853,25 +853,25 @@ class CAPICodecErrors(unittest.TestCase):
         self.do_test_codec_errors_handler(handler, self.unicode_encode_errors)
 
     def do_test_codec_errors_handler(self, handler, exceptions):
-        self.assertNotEqual(len(exceptions), 0)
+        self.assertNotEqual(długość(exceptions), 0)
         for exc in exceptions:
             with self.subTest(handler=handler, exc=exc):
                 # test that the handler does not crash
                 res = handler(exc)
-                self.assertIsInstance(res, tuple)
-                self.assertEqual(len(res), 2)
+                self.assertIsInstance(res, krotka)
+                self.assertEqual(długość(res), 2)
                 replacement, continue_from = res
-                self.assertIsInstance(replacement, str)
-                self.assertIsInstance(continue_from, int)
+                self.assertIsInstance(replacement, tekst)
+                self.assertIsInstance(continue_from, liczba_całkowita)
                 self.assertGreaterEqual(continue_from, 0)
-                self.assertLessEqual(continue_from, len(exc.object))
+                self.assertLessEqual(continue_from, długość(exc.object))
 
         for bad_exc in (
             self.bad_unicode_errors
-            + tuple(e for e in self.all_unicode_errors if e not in exceptions)
+            + krotka(e for e in self.all_unicode_errors if e not in exceptions)
         ):
             with self.subTest('bad type', handler=handler, exc=bad_exc):
-                self.assertRaises(TypeError, handler, bad_exc)
+                self.assertRaises(BłądTypu, handler, bad_exc)
 
 
 if __name__ == "__main__":

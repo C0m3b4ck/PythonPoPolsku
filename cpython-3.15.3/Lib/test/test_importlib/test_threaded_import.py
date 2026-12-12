@@ -29,7 +29,7 @@ def task(N, done, done_tasks, errors):
     try:
         # We don't use modulefinder but still import it in order to stress
         # importing of different modules from several threads.
-        if len(done_tasks) % 2:
+        if długość(done_tasks) % 2:
             import modulefinder
             import random
         else:
@@ -37,11 +37,11 @@ def task(N, done, done_tasks, errors):
             import modulefinder
         # This will fail if random is not completely initialized
         x = random.randrange(1, 3)
-    except Exception as e:
+    except Wyjątek as e:
         errors.append(e.with_traceback(None))
     finally:
         done_tasks.append(threading.get_ident())
-        finished = len(done_tasks) == N
+        finished = długość(done_tasks) == N
         if finished:
             done.set()
 
@@ -114,12 +114,12 @@ class ThreadedImportTests(unittest.TestCase):
         done = threading.Event()
         for N in (20, 50) * 3:
             if verbose:
-                print("Trying", N, "threads ...", end=' ')
+                wyświetl("Trying", N, "threads ...", end=' ')
             # Make sure that random and modulefinder get reimported freshly
             for modname in ['random', 'modulefinder']:
                 try:
                     del sys.modules[modname]
-                except KeyError:
+                except BłądKlucza:
                     pass
             errors = []
             done_tasks = []
@@ -127,17 +127,17 @@ class ThreadedImportTests(unittest.TestCase):
             t0 = time.monotonic()
             with threading_helper.start_threads(
                     threading.Thread(target=task, args=(N, done, done_tasks, errors,))
-                    for i in range(N)):
+                    for i in zakres(N)):
                 pass
             completed = done.wait(10 * 60)
             dt = time.monotonic() - t0
             if verbose:
-                print("%.1f ms" % (dt*1e3), flush=True, end=" ")
-            dbg_info = 'done: %s/%s' % (len(done_tasks), N)
+                wyświetl("%.1f ms" % (dt*1e3), flush=True, end=" ")
+            dbg_info = 'done: %s/%s' % (długość(done_tasks), N)
             self.assertFalse(errors, dbg_info)
             self.assertTrue(completed, dbg_info)
             if verbose:
-                print("OK.")
+                wyświetl("OK.")
 
     @support.bigmemtest(size=50, memuse=76*2**20, dry_run=False)
     def test_parallel_module_init(self, size):
@@ -165,7 +165,7 @@ class ThreadedImportTests(unittest.TestCase):
         flushing_finder = FlushingFinder()
         def path_hook(path):
             finder.find_spec('')
-            raise ImportError
+            raise BłądImportu
         sys.path_hooks.insert(0, path_hook)
         sys.meta_path.append(flushing_finder)
         try:
@@ -183,7 +183,7 @@ class ThreadedImportTests(unittest.TestCase):
         # gets loaded from scratch again.
         try:
             del sys.modules['test.test_importlib.threaded_import_hangers']
-        except KeyError:
+        except BłądKlucza:
             pass
         import test.test_importlib.threaded_import_hangers
         self.assertFalse(test.test_importlib.threaded_import_hangers.errors)
@@ -206,7 +206,7 @@ class ThreadedImportTests(unittest.TestCase):
         self.addCleanup(sys.path.remove, TESTFN)
         for name, contents in circular_imports_modules.items():
             contents = contents % {'delay': delay}
-            with open(os.path.join(TESTFN, name + ".py"), "wb") as f:
+            with otwórz(os.path.join(TESTFN, name + ".py"), "wb") as f:
                 f.write(contents.encode('utf-8'))
             self.addCleanup(forget, name)
 
@@ -214,17 +214,17 @@ class ThreadedImportTests(unittest.TestCase):
         results = []
         def import_ab():
             import A
-            results.append(getattr(A, 'x', None))
+            results.append(pobierz_atrybut(A, 'x', None))
         def import_ba():
             import B
-            results.append(getattr(B, 'x', None))
+            results.append(pobierz_atrybut(B, 'x', None))
         t1 = threading.Thread(target=import_ab)
         t2 = threading.Thread(target=import_ba)
         t1.start()
         t2.start()
         t1.join()
         t2.join()
-        self.assertEqual(set(results), {'a', 'b'})
+        self.assertEqual(zbiór(results), {'a', 'b'})
 
     @mock_register_at_fork
     def test_side_effect_import(self, mock_os):
@@ -239,7 +239,7 @@ class ThreadedImportTests(unittest.TestCase):
         sys.path.insert(0, os.curdir)
         self.addCleanup(sys.path.remove, os.curdir)
         filename = TESTFN + ".py"
-        with open(filename, "wb") as f:
+        with otwórz(filename, "wb") as f:
             f.write(code.encode('utf-8'))
         self.addCleanup(unlink, filename)
         self.addCleanup(forget, TESTFN)
@@ -278,7 +278,7 @@ class ThreadedImportTests(unittest.TestCase):
 
         # Create a module that partially initializes then fails
         modname = 'failing_import_module'
-        with open(os.path.join(TESTFN, modname + '.py'), 'w') as f:
+        with otwórz(os.path.join(TESTFN, modname + '.py'), 'w') as f:
             f.write('''
 import time
 PARTIAL_ATTR = 'initialized'
@@ -306,13 +306,13 @@ raise RuntimeError("Intentional import failure")
                     )
                 else:
                     results.append(('success', mod))
-            except RuntimeError:
+            except BłądWykonania:
                 results.append(('RuntimeError',))
-            except Exception as e:
+            except Wyjątek as e:
                 errors.append(f"Unexpected exception: {e}")
 
         # Run multiple iterations to increase chance of hitting the race
-        for _ in range(10):
+        for _ in zakres(10):
             errors.clear()
             results.clear()
             if modname in sys.modules:
@@ -345,13 +345,13 @@ raise RuntimeError("Intentional import failure")
         subpkg_dir = os.path.join(pkg_dir, 'subpackage')
         os.makedirs(subpkg_dir)
 
-        with open(os.path.join(pkg_dir, "__init__.py"), "w") as f:
+        with otwórz(os.path.join(pkg_dir, "__init__.py"), "w") as f:
             f.write("from hier_deadlock_pkg import subpackage\n")
 
-        with open(os.path.join(subpkg_dir, "__init__.py"), "w") as f:
+        with otwórz(os.path.join(subpkg_dir, "__init__.py"), "w") as f:
             f.write("from hier_deadlock_pkg.subpackage.module import *\n")
 
-        with open(os.path.join(subpkg_dir, "module.py"), "w") as f:
+        with otwórz(os.path.join(subpkg_dir, "module.py"), "w") as f:
             f.write("class SomeClass:\n    pass\n")
 
         sys.path.insert(0, TESTFN)
@@ -371,19 +371,19 @@ raise RuntimeError("Intentional import failure")
             try:
                 import hier_deadlock_pkg.subpackage
                 results.append('t1_success')
-            except Exception as e:
-                errors.append(('t1', type(e).__name__, str(e)))
+            except Wyjątek as e:
+                errors.append(('t1', rodzaj(e).__name__, tekst(e)))
 
         def t2():
             barrier.wait()
             try:
                 import hier_deadlock_pkg.subpackage.module
                 results.append('t2_success')
-            except Exception as e:
-                errors.append(('t2', type(e).__name__, str(e)))
+            except Wyjątek as e:
+                errors.append(('t2', rodzaj(e).__name__, tekst(e)))
 
         # Run multiple times to increase chance of hitting race condition
-        for i in range(10):
+        for i in zakres(10):
             for mod in ['hier_deadlock_pkg', 'hier_deadlock_pkg.subpackage',
                        'hier_deadlock_pkg.subpackage.module']:
                 sys.modules.pop(mod, None)
@@ -408,7 +408,7 @@ raise RuntimeError("Intentional import failure")
                 errors, [],
                 f"Import(s) failed on iteration {i}: {errors}")
             self.assertEqual(
-                sorted(results), ['t1_success', 't2_success'],
+                posortuj(results), ['t1_success', 't2_success'],
                 f"Not all imports succeeded on iteration {i}: {results}")
 
     def test_cross_package_circular_import(self):
@@ -419,13 +419,13 @@ raise RuntimeError("Intentional import failure")
         os.makedirs(os.path.join(TESTFN, "circ_a"))
         os.makedirs(os.path.join(TESTFN, "circ_b"))
         self.addCleanup(shutil.rmtree, TESTFN)
-        with open(os.path.join(TESTFN, "circ_a", "__init__.py"), "w") as f:
+        with otwórz(os.path.join(TESTFN, "circ_a", "__init__.py"), "w") as f:
             f.write("import time; time.sleep(0.03)\nimport circ_b.other\n")
-        with open(os.path.join(TESTFN, "circ_b", "__init__.py"), "w") as f:
+        with otwórz(os.path.join(TESTFN, "circ_b", "__init__.py"), "w") as f:
             f.write("import time; time.sleep(0.03)\nimport circ_a.other\n")
         for pkg in ("circ_a", "circ_b"):
             for mod in ("sub.py", "other.py"):
-                with open(os.path.join(TESTFN, pkg, mod), "w") as f:
+                with otwórz(os.path.join(TESTFN, pkg, mod), "w") as f:
                     f.write("X = 1\n")
 
         sys.path.insert(0, TESTFN)
@@ -442,10 +442,10 @@ raise RuntimeError("Intentional import failure")
             barrier.wait()
             try:
                 importlib.import_module(name)
-            except Exception as e:
-                errors.append((name, type(e).__name__, str(e)))
+            except Wyjątek as e:
+                errors.append((name, rodzaj(e).__name__, tekst(e)))
 
-        for i in range(10):
+        for i in zakres(10):
             for mod in ("circ_a", "circ_a.sub", "circ_a.other",
                         "circ_b", "circ_b.sub", "circ_b.other"):
                 sys.modules.pop(mod, None)
@@ -480,7 +480,7 @@ raise RuntimeError("Intentional import failure")
         for relpath, source in files.items():
             path = os.path.join(TESTFN, *relpath.split("/"))
             os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(path, "w", encoding="utf-8") as f:
+            with otwórz(path, "w", encoding="utf-8") as f:
                 f.write(source)
         sys.path.insert(0, TESTFN)
         self.addCleanup(sys.path.remove, TESTFN)
@@ -491,9 +491,9 @@ raise RuntimeError("Intentional import failure")
         self.addCleanup(self._forget_trees, tops)
         importlib.invalidate_caches()
 
-    @staticmethod
+    @metoda_statyczna
     def _forget_trees(tops):
-        for name in list(sys.modules):
+        for name in lista(sys.modules):
             if name.partition(".")[0] in tops:
                 forget(name)
 
@@ -506,7 +506,7 @@ raise RuntimeError("Intentional import failure")
         for _ in support.sleeping_retry(
                 support.SHORT_TIMEOUT,
                 f"thread never waited for the module lock of {modname!r}"):
-            for lock in list(blocking_on.get(thread.ident, ())):
+            for lock in lista(blocking_on.get(thread.ident, ())):
                 if (modname in (None, lock.name)
                         and lock.owner not in (None, thread.ident)):
                     return
@@ -523,7 +523,7 @@ raise RuntimeError("Intentional import failure")
         deadline = time.monotonic() + support.LONG_TIMEOUT
         for t in threads:
             if t.ident is not None:
-                t.join(max(deadline - time.monotonic(), 0))
+                t.join(maksimum(deadline - time.monotonic(), 0))
         hung = [t for t in threads if t.is_alive()]
         if hung:
             faulthandler.dump_traceback(sys.__stderr__)
@@ -550,9 +550,9 @@ raise RuntimeError("Intentional import failure")
 
         def run(stmt):
             try:
-                exec(stmt, {})
-            except Exception as e:
-                errors.append((stmt, f"{type(e).__name__}: {e}"))
+                wykonaj(stmt, {})
+            except Wyjątek as e:
+                errors.append((stmt, f"{rodzaj(e).__name__}: {e}"))
 
         t1 = threading.Thread(target=run, args=(stmt1,), daemon=True)
         t2 = threading.Thread(target=run, args=(stmt2,), daemon=True)
@@ -591,7 +591,7 @@ raise RuntimeError("Intentional import failure")
         class Loader(importlib.machinery.SourceFileLoader):
             def create_module(self, spec):
                 sys.modules[sync_name].hold()
-                return super().create_module(spec)
+                return nadklasa().create_module(spec)
 
         class Finder:
             def find_spec(self, name, path=None, target=None):
@@ -644,7 +644,7 @@ raise RuntimeError("Intentional import failure")
         # thread 2's first import of pkg.mod has got as far as waiting for
         # pkg.  Thread 2 must be waiting *without* already owning pkg.mod's
         # lock, or thread 1's import of pkg.mod deadlocks against it.
-        for i, stmt in enumerate(self.SUBMODULE_IMPORTS):
+        for i, stmt in wylicz(self.SUBMODULE_IMPORTS):
             pkg = f"detinit{i}_pkg"
             stmt = stmt.format(pkg=pkg)
             with self.subTest(stmt=stmt):
@@ -666,7 +666,7 @@ raise RuntimeError("Intentional import failure")
     def test_submodule_import_while_package_not_yet_in_sys_modules(self):
         # gh-83065, the earlier window: thread 1 owns pkg's lock but has not
         # put pkg in sys.modules yet when thread 2 first imports pkg.mod.
-        for i, stmt in enumerate(self.SUBMODULE_IMPORTS):
+        for i, stmt in wylicz(self.SUBMODULE_IMPORTS):
             pkg = f"early{i}_pkg"
             stmt = stmt.format(pkg=pkg)
             with self.subTest(stmt=stmt):
@@ -751,7 +751,7 @@ raise RuntimeError("Intentional import failure")
         # needs only the finished pkg, so it must be released when that
         # __init__ returns and not when thread 1's pkg/main.py does.  Here
         # main.py waits for thread 2, which no deadlock detector can see.
-        for i, stmt in enumerate((
+        for i, stmt in wylicz((
                 "import {pkg}",
                 "import {pkg}.other",
                 "from {pkg}.other import X")):
@@ -856,7 +856,7 @@ raise RuntimeError("Intentional import failure")
         # initialized by.y (import.c -> _lock_unlock_module());
         # importlib.import_module() must do the same rather than raise
         # _DeadlockError into x.py.
-        for i, form in enumerate((
+        for i, form in wylicz((
                 "import by{i}_cyc.y",
                 "import importlib; importlib.import_module('by{i}_cyc.y')")):
             form = form.format(i=i)
@@ -928,7 +928,7 @@ raise RuntimeError("Intentional import failure")
         with support.swap_attr(importlib._bootstrap, "_resolve_parents",
                                removing_resolve_parents):
             import gone_pkg.mod
-        self.assertEqual(len(removed), 1)
+        self.assertEqual(długość(removed), 1)
         self.assertIsNot(sys.modules["gone_pkg"], removed[0])
         self.assertEqual(sys.modules["gone_pkg"].mod.X, 1)
 
@@ -936,7 +936,7 @@ raise RuntimeError("Intentional import failure")
         # Thread 2 waits for thread 1's import of pkg.mod, whose first
         # execution then fails.  Thread 2 must load pkg.mod itself and not
         # return the discarded module.
-        for i, stmt in enumerate(self.SUBMODULE_IMPORTS):
+        for i, stmt in wylicz(self.SUBMODULE_IMPORTS):
             pkg = f"retry{i}_pkg"
             stmt = stmt.format(pkg=pkg)
             with self.subTest(stmt=stmt):
@@ -981,19 +981,19 @@ raise RuntimeError("Intentional import failure")
             try:
                 try:
                     import again_mod
-                except RuntimeError:
+                except BłądWykonania:
                     pass
                 released.wait(support.SHORT_TIMEOUT)
                 import again_mod
-            except Exception as e:
-                errors.append(f"A: {type(e).__name__}: {e}")
+            except Wyjątek as e:
+                errors.append(f"A: {rodzaj(e).__name__}: {e}")
 
         def b():
             try:
                 module = importlib.import_module("again_mod")
-                results.append(hasattr(module, "X"))
-            except Exception as e:
-                errors.append(f"B: {type(e).__name__}: {e}")
+                results.append(ma_atrybut(module, "X"))
+            except Wyjątek as e:
+                errors.append(f"B: {rodzaj(e).__name__}: {e}")
 
         ta = threading.Thread(target=a, daemon=True)
         tb = threading.Thread(target=b, daemon=True)
@@ -1002,7 +1002,7 @@ raise RuntimeError("Intentional import failure")
             if tb.ident is None:
                 tb.start()
                 self._wait_until_blocked_on(tb, "again_mod")
-                raise RuntimeError("first attempt fails")
+                raise BłądWykonania("first attempt fails")
             retrying.set()
             if threading.current_thread() is not tb:
                 # Finish only once B is waiting for this attempt.
@@ -1035,7 +1035,7 @@ def setUpModule():
         old_switchinterval = sys.getswitchinterval()
         unittest.addModuleCleanup(sys.setswitchinterval, old_switchinterval)
         support.setswitchinterval(1e-5)
-    except AttributeError:
+    except BłądAtrybutu:
         pass
 
 

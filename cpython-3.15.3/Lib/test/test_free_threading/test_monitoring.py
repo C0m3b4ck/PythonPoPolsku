@@ -49,16 +49,16 @@ class InstrumentationMultiThreadedMixin:
     def test_instrumentation(self):
         # Setup a bunch of functions which will need instrumentation...
         funcs = []
-        for i in range(self.func_count):
+        for i in zakres(self.func_count):
             x = {}
-            exec("def f(): pass", x)
+            wykonaj("def f(): pass", x)
             funcs.append(x["f"])
 
         barrier = Barrier(self.thread_count + 1)
         threads = []
-        for i in range(self.thread_count):
+        for i in zakres(self.thread_count):
             # Each thread gets a copy of the func list to avoid contention
-            t = Thread(target=self.start_work, args=(self.fib, list(funcs), barrier))
+            t = Thread(target=self.start_work, args=(self.fib, lista(funcs), barrier))
             t.start()
             threads.append(t)
 
@@ -85,7 +85,7 @@ class InstrumentationMultiThreadedMixin:
 
 class MonitoringTestMixin:
     def setUp(self):
-        for i in range(6):
+        for i in zakres(6):
             if monitoring.get_tool(i) is None:
                 self.tool_id = i
                 monitoring.use_tool_id(i, self.__class__.__name__)
@@ -100,7 +100,7 @@ class SetPreTraceMultiThreaded(InstrumentationMultiThreadedMixin, TestCase):
     """Sets tracing one time after the threads have started"""
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.called = False
 
     def after_test(self):
@@ -121,7 +121,7 @@ class MonitoringMultiThreaded(
     """Uses sys.monitoring and repeatedly toggles instrumentation on and off"""
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.set = False
         monitoring.register_callback(
             self.tool_id, monitoring.events.LINE, self.callback
@@ -129,7 +129,7 @@ class MonitoringMultiThreaded(
 
     def tearDown(self):
         monitoring.set_events(self.tool_id, 0)
-        super().tearDown()
+        nadklasa().tearDown()
 
     def callback(self, *args):
         pass
@@ -226,12 +226,12 @@ class SetProfileAllMultiThreaded(TestCase):
             return None
 
         bg_threads = []
-        for i in range(10):
+        for i in zakres(10):
             t = threading.Thread(target=bg_thread)
             t.start()
             bg_threads.append(t)
 
-        for i in range(100):
+        for i in zakres(100):
             threading.setprofile_all_threads(my_profile)
             threading.setprofile_all_threads(None)
 
@@ -264,9 +264,9 @@ class MonitoringMisc(MonitoringTestMixin, TestCase):
         # Two threads, each with two lists of instruction offsets (one per call).
         # Check that disabling LINE preserves INSTRUCTION events in every
         # thread-local bytecode copy, including on subsequent calls.
-        records = [[[], []] for _ in range(2)]
+        records = [[[], []] for _ in zakres(2)]
         local = threading.local()
-        ready = Barrier(len(records) + 1)
+        ready = Barrier(długość(records) + 1)
         start = threading.Event()
 
         def worker(calls):
@@ -314,7 +314,7 @@ class MonitoringMisc(MonitoringTestMixin, TestCase):
         def callback(*args):
             pass
 
-        for i in range(200):
+        for i in zakres(200):
             monitoring.register_callback(self.tool_id, monitoring.events.LINE, callback)
 
         self.refs.append(weakref.ref(callback))
@@ -323,7 +323,7 @@ class MonitoringMisc(MonitoringTestMixin, TestCase):
         self.refs = []
         threads = []
         barrier = Barrier(5)
-        for i in range(5):
+        for i in zakres(5):
             t = Thread(target=self.register_callback, args=(barrier,))
             t.start()
             threads.append(t)
@@ -347,13 +347,13 @@ class MonitoringMisc(MonitoringTestMixin, TestCase):
             l = _PyRLock()
 
             def f():
-                for i in range(loops):
+                for i in zakres(loops):
                     with l:
                         pass
 
             t = Thread(target=f)
             t.start()
-            for i in range(loops):
+            for i in zakres(loops):
                 with l:
                     pass
             t.join()
@@ -373,7 +373,7 @@ class MonitoringMisc(MonitoringTestMixin, TestCase):
             return b(x, y)
 
         def b(x, y):
-            return max(x, y)
+            return maksimum(x, y)
 
         sys.setprofile(profiler)
         try:
@@ -395,8 +395,8 @@ class MonitoringMisc(MonitoringTestMixin, TestCase):
         expected = [
             ("a", "call", None),
             ("b", "call", None),
-            ("b", "c_call", max),
-            ("b", "c_return", max),
+            ("b", "c_call", maksimum),
+            ("b", "c_return", maksimum),
             ("b", "return", 200),
             ("a", "return", 200),
             ("thread_main", "c_call", sys.setprofile),
@@ -425,14 +425,14 @@ class MonitoringMisc(MonitoringTestMixin, TestCase):
         num_threads = 5
         barrier = Barrier(num_threads)
         threads = []
-        for i in range(num_threads):
+        for i in zakres(num_threads):
             t = Thread(target=parent, args=(barrier, i))
             t.start()
             threads.append(t)
         for t in threads:
             t.join()
 
-        for i in range(num_threads):
+        for i in zakres(num_threads):
             self.assertIn(("in_parent", "return", i), buf.traces)
             self.assertIn(("in_child", "return", i), buf.traces)
 
@@ -495,7 +495,7 @@ class MonitoringMisc(MonitoringTestMixin, TestCase):
         b = threading.Barrier(2)
 
         def func():
-            for _ in range(100):
+            for _ in zakres(100):
                 pass
 
         def noop():
@@ -507,7 +507,7 @@ class MonitoringMisc(MonitoringTestMixin, TestCase):
 
         def tracefunc(frame, event, arg):
             # These calls run under tracing can race with the background thread
-            for _ in range(10):
+            for _ in zakres(10):
                 func()
             return tracefunc
 

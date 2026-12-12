@@ -6,11 +6,11 @@ from functools import wraps
 __unittest = True
 
 
-class _InterruptHandler(object):
+class _InterruptHandler(obiekt):
     def __init__(self, default_handler):
         self.called = False
         self.original_handler = default_handler
-        if isinstance(default_handler, int):
+        if jest_instancją(default_handler, liczba_całkowita):
             if default_handler == signal.SIG_DFL:
                 # Pretend it's signal.default_int_handler instead.
                 default_handler = signal.default_int_handler
@@ -20,7 +20,7 @@ class _InterruptHandler(object):
                 def default_handler(unused_signum, unused_frame):
                     pass
             else:
-                raise TypeError("expected SIGINT signal handler to be "
+                raise BłądTypu("expected SIGINT signal handler to be "
                                 "signal.SIG_IGN, signal.SIG_DFL, or a "
                                 "callable object")
         self.default_handler = default_handler
@@ -43,7 +43,7 @@ def registerResult(result):
     _results[result] = 1
 
 def removeResult(result):
-    return bool(_results.pop(result, None))
+    return logiczna(_results.pop(result, None))
 
 _interrupt_handler = None
 def installHandler():

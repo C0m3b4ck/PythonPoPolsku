@@ -16,7 +16,7 @@ class UnicodeTestCase(unittest.TestCase):
 
     def test_buffers(self):
         buf = ctypes.create_unicode_buffer("abc")
-        self.assertEqual(len(buf), 3+1)
+        self.assertEqual(długość(buf), 3+1)
 
         buf = ctypes.create_unicode_buffer("ab\xe4\xf6\xfc")
         self.assertEqual(buf[:], "ab\xe4\xf6\xfc\0")
@@ -49,7 +49,7 @@ class StringTestCase(UnicodeTestCase):
 
     def test_buffers(self):
         buf = ctypes.create_string_buffer(b"abc")
-        self.assertEqual(len(buf), 3+1)
+        self.assertEqual(długość(buf), 3+1)
 
         buf = ctypes.create_string_buffer(b"ab\xe4\xf6\xfc")
         self.assertEqual(buf[:], b"ab\xe4\xf6\xfc\0")

@@ -9,7 +9,7 @@ from _colorize import ANSIColors
 from .types import CursorXY
 from .utils import ANSI_ESCAPE_SEQUENCE, THEME, StyleRef, str_width
 
-type RenderStyle = StyleRef | str | None
+type RenderStyle = StyleRef | tekst | None
 type LineUpdateKind = Literal[
     "insert_char",
     "replace_char",
@@ -21,7 +21,7 @@ type LineUpdateKind = Literal[
 
 class _ThemeSyntax(Protocol):
     """Protocol for theme objects that map tag names to SGR escape strings."""
-    def __getitem__(self, key: str, /) -> str: ...
+    def __getitem__(self, key: tekst, /) -> tekst: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,21 +34,21 @@ class RenderCell:
        ╰─╯╰─╯╰─╯╰─╯╰─╯╰─╯╰─╯
     """
 
-    text: str
-    width: int
+    text: tekst
+    width: liczba_całkowita
     style: StyleRef = field(default_factory=StyleRef)
-    controls: tuple[str, ...] = ()
+    controls: krotka[tekst, ...] = ()
 
-    @property
-    def terminal_text(self) -> str:
+    @właściwość
+    def terminal_text(self) -> tekst:
         return render_cells((self,))
 
 
-def _theme_style(theme: _ThemeSyntax, tag: str) -> str:
+def _theme_style(theme: _ThemeSyntax, tag: tekst) -> tekst:
     return theme[tag]
 
 
-def _style_escape(style: StyleRef) -> str:
+def _style_escape(style: StyleRef) -> tekst:
     if style.sgr:
         return style.sgr
     if style.tag is None:
@@ -56,27 +56,27 @@ def _style_escape(style: StyleRef) -> str:
     return _theme_style(THEME(), style.tag)
 
 
-def _update_terminal_state(state: str, escape: str) -> str:
+def _update_terminal_state(state: tekst, escape: tekst) -> tekst:
     if escape in {ANSIColors.RESET, "\x1b[m"}:
         return ""
     return state + escape
 
 
-def _cells_from_rendered_text(text: str) -> tuple[RenderCell, ...]:
+def _cells_from_rendered_text(text: tekst) -> krotka[RenderCell, ...]:
     if not text:
         return ()
 
-    cells: list[RenderCell] = []
-    pending_controls: list[str] = []
+    cells: lista[RenderCell] = []
+    pending_controls: lista[tekst] = []
     active_sgr = ""
     index = 0
 
-    def append_plain_text(segment: str) -> None:
+    def append_plain_text(segment: tekst) -> None:
         nonlocal pending_controls
         if not segment:
             return
         if pending_controls:
-            cells.append(RenderCell("", 0, controls=tuple(pending_controls)))
+            cells.append(RenderCell("", 0, controls=krotka(pending_controls)))
             pending_controls = []
         for char in segment:
             cells.append(
@@ -98,9 +98,9 @@ def _cells_from_rendered_text(text: str) -> tuple[RenderCell, ...]:
 
     append_plain_text(text[index:])
     if pending_controls:
-        cells.append(RenderCell("", 0, controls=tuple(pending_controls)))
+        cells.append(RenderCell("", 0, controls=krotka(pending_controls)))
 
-    return tuple(cells)
+    return krotka(cells)
 
 
 @dataclass(frozen=True, slots=True)
@@ -111,35 +111,35 @@ class RenderLine:
     ``width`` is the total visible column count.
     """
 
-    cells: tuple[RenderCell, ...]
-    text: str
-    width: int
+    cells: krotka[RenderCell, ...]
+    text: tekst
+    width: liczba_całkowita
 
-    @classmethod
+    @metoda_klasowa
     def from_cells(cls, cells: Iterable[RenderCell]) -> Self:
-        cell_tuple = tuple(cells)
+        cell_tuple = krotka(cells)
         return cls(
             cells=cell_tuple,
             text=render_cells(cell_tuple),
-            width=sum(cell.width for cell in cell_tuple),
+            width=suma(cell.width for cell in cell_tuple),
         )
 
-    @classmethod
+    @metoda_klasowa
     def from_parts(
         cls,
-        parts: Sequence[str],
-        widths: Sequence[int],
+        parts: Sequence[tekst],
+        widths: Sequence[liczba_całkowita],
         styles: Sequence[RenderStyle] | None = None,
     ) -> Self:
         if styles is None:
             return cls.from_cells(
                 RenderCell(text, width)
-                for text, width in zip(parts, widths)
+                for text, width in spakuj(parts, widths)
             )
 
-        cells: list[RenderCell] = []
-        for text, width, style in zip(parts, widths, styles):
-            if isinstance(style, StyleRef):
+        cells: lista[RenderCell] = []
+        for text, width, style in spakuj(parts, widths, styles):
+            if jest_instancją(style, StyleRef):
                 cells.append(RenderCell(text, width, style=style))
             elif style is None:
                 cells.append(RenderCell(text, width))
@@ -147,8 +147,8 @@ class RenderLine:
                 cells.append(RenderCell(text, width, style=StyleRef.from_tag(style)))
         return cls.from_cells(cells)
 
-    @classmethod
-    def from_rendered_text(cls, text: str) -> Self:
+    @metoda_klasowa
+    def from_rendered_text(cls, text: tekst) -> Self:
         return cls.from_cells(_cells_from_rendered_text(text))
 
 
@@ -167,9 +167,9 @@ class ScreenOverlay:
                     junction    ←   (pushes remaining lines down)
         ...                     ← line 1 (shifted down by 2)
     """
-    y: int
-    lines: tuple[RenderLine, ...]
-    insert: bool = False
+    y: liczba_całkowita
+    lines: krotka[RenderLine, ...]
+    insert: logiczna = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -187,20 +187,20 @@ class RenderedScreen:
                                    └──────────────────┘
     """
 
-    lines: tuple[RenderLine, ...]
+    lines: krotka[RenderLine, ...]
     cursor: CursorXY
-    overlays: tuple[ScreenOverlay, ...] = ()
-    composed_lines: tuple[RenderLine, ...] = field(init=False, default=())
+    overlays: krotka[ScreenOverlay, ...] = ()
+    composed_lines: krotka[RenderLine, ...] = field(init=False, default=())
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "composed_lines", self._compose())
+        obiekt.__setattr__(self, "composed_lines", self._compose())
 
-    def _compose(self) -> tuple[RenderLine, ...]:
+    def _compose(self) -> krotka[RenderLine, ...]:
         """Apply overlays in tuple order; inserts shift subsequent positions."""
         if not self.overlays:
             return self.lines
 
-        lines = list(self.lines)
+        lines = lista(self.lines)
         y_offset = 0
         for overlay in self.overlays:
             adjusted_y = overlay.y + y_offset
@@ -211,46 +211,46 @@ class RenderedScreen:
             if overlay.insert:
                 # Splice overlay lines in, pushing existing content down.
                 lines[adjusted_y:adjusted_y] = overlay.lines
-                y_offset += len(overlay.lines)
+                y_offset += długość(overlay.lines)
             else:
                 # Replace existing lines at the overlay position.
-                target_len = adjusted_y + len(overlay.lines)
-                if len(lines) < target_len:
-                    lines.extend([EMPTY_RENDER_LINE] * (target_len - len(lines)))
-                for index, line in enumerate(overlay.lines):
+                target_len = adjusted_y + długość(overlay.lines)
+                if długość(lines) < target_len:
+                    lines.extend([EMPTY_RENDER_LINE] * (target_len - długość(lines)))
+                for index, line in wylicz(overlay.lines):
                     lines[adjusted_y + index] = line
-        return tuple(lines)
+        return krotka(lines)
 
-    @classmethod
+    @metoda_klasowa
     def empty(cls) -> Self:
         return cls((), (0, 0), ())
 
-    @classmethod
+    @metoda_klasowa
     def from_screen_lines(
         cls,
-        screen: Sequence[str],
+        screen: Sequence[tekst],
         cursor: CursorXY,
     ) -> Self:
         return cls(
-            tuple(RenderLine.from_rendered_text(line) for line in screen),
+            krotka(RenderLine.from_rendered_text(line) for line in screen),
             cursor,
             (),
         )
 
     def with_overlay(
         self,
-        y: int,
+        y: liczba_całkowita,
         lines: Iterable[RenderLine],
     ) -> Self:
-        return type(self)(
+        return rodzaj(self)(
             self.lines,
             self.cursor,
-            self.overlays + (ScreenOverlay(y, tuple(lines)),),
+            self.overlays + (ScreenOverlay(y, krotka(lines)),),
         )
 
-    @property
-    def screen_lines(self) -> tuple[str, ...]:
-        return tuple(line.text for line in self.composed_lines)
+    @właściwość
+    def screen_lines(self) -> krotka[tekst, ...]:
+        return krotka(line.text for line in self.composed_lines)
 
 
 @dataclass(frozen=True, slots=True)
@@ -266,28 +266,28 @@ class LineDiff:
                   start_cell=7, new_cells=("m","e"), old_cells=("m",)
     """
 
-    start_cell: int
-    start_x: int
-    old_cells: tuple[RenderCell, ...]
-    new_cells: tuple[RenderCell, ...]
-    old_width: int
-    new_width: int
+    start_cell: liczba_całkowita
+    start_x: liczba_całkowita
+    old_cells: krotka[RenderCell, ...]
+    new_cells: krotka[RenderCell, ...]
+    old_width: liczba_całkowita
+    new_width: liczba_całkowita
 
-    @property
-    def old_text(self) -> str:
+    @właściwość
+    def old_text(self) -> tekst:
         return render_cells(self.old_cells)
 
-    @property
-    def new_text(self) -> str:
+    @właściwość
+    def new_text(self) -> tekst:
         return render_cells(self.new_cells)
 
-    @property
-    def old_changed_width(self) -> int:
-        return sum(cell.width for cell in self.old_cells)
+    @właściwość
+    def old_changed_width(self) -> liczba_całkowita:
+        return suma(cell.width for cell in self.old_cells)
 
-    @property
-    def new_changed_width(self) -> int:
-        return sum(cell.width for cell in self.new_cells)
+    @właściwość
+    def new_changed_width(self) -> liczba_całkowita:
+        return suma(cell.width for cell in self.new_cells)
 
 
 EMPTY_RENDER_LINE = RenderLine(cells=(), text="", width=0)
@@ -296,35 +296,35 @@ EMPTY_RENDER_LINE = RenderLine(cells=(), text="", width=0)
 @dataclass(frozen=True, slots=True)
 class LineUpdate:
     kind: LineUpdateKind
-    y: int
-    start_cell: int
-    start_x: int
+    y: liczba_całkowita
+    start_cell: liczba_całkowita
+    start_x: liczba_całkowita
     """Screen x-coordinate where the update begins. Used for cursor positioning."""
-    cells: tuple[RenderCell, ...]
-    char_width: int = 0
-    clear_eol: bool = False
-    reset_to_margin: bool = False
+    cells: krotka[RenderCell, ...]
+    char_width: liczba_całkowita = 0
+    clear_eol: logiczna = False
+    reset_to_margin: logiczna = False
     """If True, the console must resync the cursor position after writing
     (needed when cells contain non-SGR escape sequences that may move the cursor)."""
-    text: str = field(init=False, default="")
+    text: tekst = field(init=False, default="")
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "text", render_cells(self.cells))
+        obiekt.__setattr__(self, "text", render_cells(self.cells))
 
 
-def _controls_require_cursor_resync(controls: Sequence[str]) -> bool:
+def _controls_require_cursor_resync(controls: Sequence[tekst]) -> logiczna:
     # Anything beyond SGR means the cursor may no longer be where we left it.
-    return any(not control.endswith("m") for control in controls)
+    return którakolwiek(not control.endswith("m") for control in controls)
 
 
-def requires_cursor_resync(cells: Sequence[RenderCell]) -> bool:
-    return any(_controls_require_cursor_resync(cell.controls) for cell in cells)
+def requires_cursor_resync(cells: Sequence[RenderCell]) -> logiczna:
+    return którakolwiek(_controls_require_cursor_resync(cell.controls) for cell in cells)
 
 
 def render_cells(
     cells: Sequence[RenderCell],
-    visual_style: str | None = None,
-) -> str:
+    visual_style: tekst | None = None,
+) -> tekst:
     """Render a sequence of cells into a terminal string with SGR escapes.
 
     Tracks the active SGR state to emit resets only when the style
@@ -333,7 +333,7 @@ def render_cells(
     If *visual_style* is given (used by redraw visualization), it is appended
     to every cell's style.
     """
-    rendered: list[str] = []
+    rendered: lista[tekst] = []
     active_escape = ""
     for cell in cells:
         if cell.controls:
@@ -363,7 +363,7 @@ def diff_render_lines(old: RenderLine, new: RenderLine) -> LineDiff | None:
 
     prefix = 0
     start_x = 0
-    max_prefix = min(len(old.cells), len(new.cells))
+    max_prefix = minimum(długość(old.cells), długość(new.cells))
     while prefix < max_prefix and old.cells[prefix] == new.cells[prefix]:
         # Stop at any cell with non-SGR controls, since those might affect
         # cursor position and must be re-emitted.
@@ -372,8 +372,8 @@ def diff_render_lines(old: RenderLine, new: RenderLine) -> LineDiff | None:
         start_x += old.cells[prefix].width
         prefix += 1
 
-    old_suffix = len(old.cells)
-    new_suffix = len(new.cells)
+    old_suffix = długość(old.cells)
+    new_suffix = długość(new.cells)
     while old_suffix > prefix and new_suffix > prefix:
         old_cell = old.cells[old_suffix - 1]
         new_cell = new.cells[new_suffix - 1]
@@ -384,9 +384,9 @@ def diff_render_lines(old: RenderLine, new: RenderLine) -> LineDiff | None:
 
     # Extend diff range to include trailing zero-width combining characters,
     # so we never render a combining char without its base character.
-    while old_suffix < len(old.cells) and old.cells[old_suffix].width == 0:
+    while old_suffix < długość(old.cells) and old.cells[old_suffix].width == 0:
         old_suffix += 1
-    while new_suffix < len(new.cells) and new.cells[new_suffix].width == 0:
+    while new_suffix < długość(new.cells) and new.cells[new_suffix].width == 0:
         new_suffix += 1
 
     return LineDiff(

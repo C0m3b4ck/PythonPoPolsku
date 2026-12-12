@@ -19,7 +19,7 @@ from unittest import mock
 from datetime import datetime, timezone, timedelta
 try:
     import ssl
-except ImportError:
+except BłądImportu:
     ssl = None
 
 support.requires_working_socket(module=True)
@@ -34,7 +34,7 @@ def splitargs(line):
     # Split a command line into IMAP arguments: quoted strings, balanced
     # (possibly nested) parenthesized lists, and bare atoms.
     args = []
-    i, n = 0, len(line)
+    i, n = 0, długość(line)
     while i < n:
         if line[i] == ' ':
             i += 1
@@ -58,7 +58,7 @@ def splitargs(line):
 def parse_seq_number(s, maxmsg):
     if s == '*':
         return maxmsg
-    return int(s)
+    return liczba_całkowita(s)
 
 
 def parse_sequence_set(arg, maxmsg):
@@ -67,7 +67,7 @@ def parse_sequence_set(arg, maxmsg):
             lo, hi = s.split(':')
             lo = parse_seq_number(lo, maxmsg)
             hi = parse_seq_number(hi, maxmsg)
-            yield from range(min(lo, hi), max(lo, hi) + 1)
+            yield from zakres(minimum(lo, hi), maksimum(lo, hi) + 1)
         else:
             yield parse_seq_number(s, maxmsg)
 
@@ -84,7 +84,7 @@ def make_simple_handler(command, untagged_response=(),
     class Handler(SimpleIMAPHandler):
         pass
     Handler.__name__ = command.title() + 'Handler'
-    setattr(Handler, cmd.__name__, cmd)
+    ustaw_atrybut(Handler, cmd.__name__, cmd)
     Handler.__qualname__ = Handler.__name__
     cmd.__qualname__ = Handler.__qualname__ + '.' + cmd.__name__
     return Handler
@@ -93,10 +93,10 @@ def make_simple_handler(command, untagged_response=(),
 def _read_literal(handler, marker):
     # Read one literal, a raw octet sequence, by its count from the marker
     # ('{N}', or '(~{N}' in UTF8 mode).
-    size = int(re.search(r'\{(\d+)\}', marker).group(1))
+    size = liczba_całkowita(re.search(r'\{(\d+)\}', marker).group(1))
     # The client must wait for the continuation, so nothing should be readable.
     if select.select([handler.connection], [], [], 0)[0]:
-        raise AssertionError('client sent the literal before the '
+        raise BłądWarunku('client sent the literal before the '
                              'continuation request')
     handler._send_textline('+')
     return handler.rfile.read(size)
@@ -171,7 +171,7 @@ class TestImaplib(unittest.TestCase):
 
         # This is the exception that should be raised.
         expected_errnos = socket_helper.get_socket_conn_refused_errs()
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             imaplib.IMAP4()
         self.assertIn(cm.exception.errno, expected_errnos)
 
@@ -244,8 +244,8 @@ class TestImaplib(unittest.TestCase):
             client = imaplib.IMAP4('localhost')
         self.addCleanup(client.shutdown)
 
-        tag = client.tagpre + str(client.tagnum).encode('ascii')
-        next_tag = client.tagpre + str(client.tagnum + 1).encode('ascii')
+        tag = client.tagpre + tekst(client.tagnum).encode('ascii')
+        next_tag = client.tagpre + tekst(client.tagnum + 1).encode('ascii')
         # Return the STARTTLS response and injected plaintext in one recv(),
         # so the test does not depend on how TCP packets are split.
         sock.recv.side_effect = [
@@ -287,13 +287,13 @@ class SimpleIMAPHandler(socketserver.StreamRequestHandler):
     capabilities = ''
 
     def setup(self):
-        super().setup()
+        nadklasa().setup()
         self.server.is_selected = None
         self.server.logged = None
 
     def _send(self, message):
         if verbose:
-            print("SENT: %r" % message.strip())
+            wyświetl("SENT: %r" % message.strip())
         self.wfile.write(message)
 
     def _send_line(self, message):
@@ -322,18 +322,18 @@ class SimpleIMAPHandler(socketserver.StreamRequestHandler):
                         # Naked sockets return empty strings..
                         return
                     line += part
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     # ..but SSLSockets raise exceptions.
                     return
                 if line.endswith(b'\r\n'):
                     break
 
             if verbose:
-                print('GOT: %r' % line.strip())
+                wyświetl('GOT: %r' % line.strip())
             if self.continuation:
                 try:
                     self.continuation.send(line)
-                except StopIteration:
+                except ZatrzymanieIteracji:
                     self.continuation = None
                 continue
             splitline = splitargs(line.decode().removesuffix('\r\n'))
@@ -342,11 +342,11 @@ class SimpleIMAPHandler(socketserver.StreamRequestHandler):
             args = splitline[2:]
             self.server.args = args
 
-            if hasattr(self, 'cmd_' + cmd):
-                continuation = getattr(self, 'cmd_' + cmd)(tag, args)
+            if ma_atrybut(self, 'cmd_' + cmd):
+                continuation = pobierz_atrybut(self, 'cmd_' + cmd)(tag, args)
                 if continuation:
                     self.continuation = continuation
-                    next(continuation)
+                    następny(continuation)
             else:
                 self._send_tagged(tag, 'BAD', cmd + ' unknown')
 
@@ -756,7 +756,7 @@ class NewIMAPTestsMixin:
             self.assertEqual(client.sock.timeout, None)
         with self.imap_class(*server.server_address, timeout=support.LOOPBACK_TIMEOUT) as client:
             self.assertEqual(client.sock.timeout, support.LOOPBACK_TIMEOUT)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.imap_class(*server.server_address, timeout=0)
 
     def test_imaplib_timeout_functionality_test(self):
@@ -766,7 +766,7 @@ class NewIMAPTestsMixin:
                 SimpleIMAPHandler.handle(self)
 
         _, server = self._setup(TimeoutHandler)
-        with self.assertRaises(TimeoutError):
+        with self.assertRaises(PrzekroczonoCzas):
             client = self.imap_class(*server.server_address, timeout=0.001)
 
     def test_with_statement(self):
@@ -807,21 +807,21 @@ class NewIMAPTestsMixin:
         client.login('user', 'pass')
         with client.idle() as idler:
             # iteration should include response between 'IDLE' & '+ idling'
-            response = next(idler)
+            response = następny(idler)
             self.assertEqual(response, ('EXISTS', [b'0']))
             # iteration should produce responses
-            response = next(idler)
+            response = następny(idler)
             self.assertEqual(response, ('EXISTS', [b'2']))
             # fragmented response (with literal string) should arrive whole
             expected_fetch_data = [
                 (b'1 (BODY[HEADER.FIELDS (DATE)] {41}',
                     b'Date: Fri, 06 Dec 2024 06:00:00 +0000\r\n\r\n'),
                 b')']
-            typ, data = next(idler)
+            typ, data = następny(idler)
             self.assertEqual(typ, 'FETCH')
             self.assertEqual(data, expected_fetch_data)
             # response after a fragmented one should arrive separately
-            response = next(idler)
+            response = następny(idler)
             self.assertEqual(response, ('EXISTS', [b'3']))
         # iteration should have consumed untagged responses
         _, data = client.response('EXISTS')
@@ -837,8 +837,8 @@ class NewIMAPTestsMixin:
         client.login('user', 'pass')
         # burst() should yield immediately available responses
         with client.idle() as idler:
-            batch = list(idler.burst())
-            self.assertEqual(len(batch), 4)
+            batch = lista(idler.burst())
+            self.assertEqual(długość(batch), 4)
         # burst() should not have consumed later responses
         _, data = client.response('RECENT')
         self.assertEqual(data, [b'1', b'9'])
@@ -851,7 +851,7 @@ class NewIMAPTestsMixin:
         # can be corrupted, leaving the protocol stream in a bad state.
         try:
             with client.idle(0.5) as idler:
-                self.assertRaises(StopIteration, next, idler)
+                self.assertRaises(ZatrzymanieIteracji, następny, idler)
         except client.abort as err:
             self.fail('multi-packet response was corrupted by idle timeout')
 
@@ -949,11 +949,11 @@ class NewIMAPTestsMixin:
             welcome = '* OK [CAPABILITY IMAP4rev1 ENABLE] Server ready'
             def cmd_CAPABILITY(self, tag, args):
                 self.server.capability_queried = True
-                super().cmd_CAPABILITY(tag, args)
+                nadklasa().cmd_CAPABILITY(tag, args)
 
         client, server = self._setup(GreetingHandler)
         self.assertEqual(client.capabilities, ('IMAP4REV1', 'ENABLE'))
-        self.assertFalse(getattr(server, 'capability_queried', False))
+        self.assertFalse(pobierz_atrybut(server, 'capability_queried', False))
         # The greeting is not a response to a command, so it is consumed.
         self.assertEqual(client.response('CAPABILITY'), ('CAPABILITY', [None]))
 
@@ -1054,7 +1054,7 @@ class NewIMAPTestsMixin:
             def cmd_LIST(self, tag, args):
                 for name in names:
                     self._send(b'* LIST (\\HasNoChildren) "/" {%d}\r\n'
-                               % len(name))
+                               % długość(name))
                     self._send(name)
                     self._send(b'\r\n')             # ends the response, no blank
                 self._send_tagged(tag, 'OK', 'LIST completed')
@@ -1076,7 +1076,7 @@ class NewIMAPTestsMixin:
             def cmd_LIST(self, tag, args):
                 for name in names:
                     self._send(b'* LIST (\\HasNoChildren) "/" {%d}\r\n'
-                               % len(name))
+                               % długość(name))
                     self._send(name)
                     self._send(b'\r\n\r\n')     # ends the response, then a blank
                 self._send_tagged(tag, 'OK', 'LIST completed')
@@ -1834,14 +1834,14 @@ class NewIMAPTestsMixin:
         self.assertEqual(client.SELECT, client.select)
         typ, data = client.CAPABILITY()
         self.assertEqual(typ, 'OK')
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             client.NONEXISTENT
 
     def test_control_characters(self):
         client, server = self._setup(SimpleIMAPHandler)
         client.login('user', 'pass')
         for c in '\0\r\n':
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 client.select(f'a{c}b')
         # Other control characters are valid in a quoted string and can
         # occur in mailbox names returned by the server, so the client
@@ -1857,29 +1857,29 @@ class NewIMAPTestsMixin:
 
     def test_file_property_getter(self):
         client, _ = self._setup(SimpleIMAPHandler)
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertIsInstance(client.file.raw, socket.SocketIO)
 
     def test_file_property_setter(self):
         client, _ = self._setup(SimpleIMAPHandler)
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             # ensure that the caller closes the existing file
             client.file.close()
         for new_file in [mock.Mock(), None]:
-            with self.assertWarns(DeprecationWarning):
+            with self.assertWarns(OstrzeżeniePrzestarzenia):
                 client.file = new_file
-            with self.assertWarns(DeprecationWarning):
+            with self.assertWarns(OstrzeżeniePrzestarzenia):
                 self.assertIs(client.file, new_file)
 
     def test_file_property_setter_should_not_close_previous_file(self):
         client, _ = self._setup(SimpleIMAPHandler)
         with mock.patch.object(client, "_imaplib_file", mock.Mock()) as f:
             f.close.assert_not_called()
-            with self.assertWarns(DeprecationWarning):
+            with self.assertWarns(OstrzeżeniePrzestarzenia):
                 self.assertIs(client.file, f)
-            with self.assertWarns(DeprecationWarning):
+            with self.assertWarns(OstrzeżeniePrzestarzenia):
                 client.file = None
-            with self.assertWarns(DeprecationWarning):
+            with self.assertWarns(OstrzeżeniePrzestarzenia):
                 self.assertIsNone(client.file)
             f.close.assert_not_called()
 
@@ -1901,7 +1901,7 @@ class StartTLSHandler(SimpleIMAPHandler):
 
     def finish(self):
         try:
-            super().finish()
+            nadklasa().finish()
         finally:
             self.connection.close()
 
@@ -1931,7 +1931,7 @@ class NewIMAPTests(NewIMAPTestsMixin, unittest.TestCase):
             def cmd_STARTTLS(self, tag, args):
                 self._send_textline('* 3 EXISTS')
                 self._send_textline(r'* FLAGS (\Injected)')
-                super().cmd_STARTTLS(tag, args)
+                nadklasa().cmd_STARTTLS(tag, args)
 
         _, server = self._setup(InjectingStartTLSHandler, connect=False)
         self.client = client = self.imap_class(
@@ -1992,15 +1992,15 @@ class ThreadedNetworkedTests(unittest.TestCase):
                 raise
 
         if verbose:
-            print("creating server")
+            wyświetl("creating server")
         server = MyServer(addr, hdlr)
         self.assertEqual(server.server_address, server.socket.getsockname())
 
         if verbose:
-            print("server created")
-            print("ADDR =", addr)
-            print("CLASS =", self.server_class)
-            print("HDLR =", server.RequestHandlerClass)
+            wyświetl("server created")
+            wyświetl("ADDR =", addr)
+            wyświetl("CLASS =", self.server_class)
+            wyświetl("HDLR =", server.RequestHandlerClass)
 
         t = threading.Thread(
             name='%s serving' % self.server_class,
@@ -2012,17 +2012,17 @@ class ThreadedNetworkedTests(unittest.TestCase):
         t.daemon = True  # In case this function raises.
         t.start()
         if verbose:
-            print("server running")
+            wyświetl("server running")
         return server, t
 
     def reap_server(self, server, thread):
         if verbose:
-            print("waiting for server")
+            wyświetl("waiting for server")
         server.shutdown()
         server.server_close()
         thread.join()
         if verbose:
-            print("done")
+            wyświetl("done")
 
     @contextmanager
     def reaped_server(self, hdlr):
@@ -2060,7 +2060,7 @@ class ThreadedNetworkedTests(unittest.TestCase):
 
             def handle(self):
                 self.flags = ['Answered', 'Flagged', 'Deleted', 'Seen', 'Draft']
-                super().handle()
+                nadklasa().handle()
 
             def cmd_AUTHENTICATE(self, tag, args):
                 self._send_textline('+')
@@ -2315,7 +2315,7 @@ class ThreadedNetworkedTests(unittest.TestCase):
                 self._send_textline('* OK {%d}' % size)
                 self._send_textline('IMAP4rev1')
 
-        for exponent in range(15, 64):
+        for exponent in zakres(15, 64):
             size = 1 << exponent
             with self.subTest(f"size=2e{size}"):
                 with self.reaped_server(BadHandler) as server:
@@ -2395,10 +2395,10 @@ class ThreadedNetworkedTestsSSL(ThreadedNetworkedTests):
 class TestModule(unittest.TestCase):
     def test_deprecated__version__(self):
         with self.assertWarnsRegex(
-            DeprecationWarning,
+            OstrzeżeniePrzestarzenia,
             "'__version__' is deprecated and slated for removal in Python 3.20",
         ) as cm:
-            getattr(imaplib, "__version__")
+            pobierz_atrybut(imaplib, "__version__")
         self.assertEqual(cm.filename, __file__)
 
 

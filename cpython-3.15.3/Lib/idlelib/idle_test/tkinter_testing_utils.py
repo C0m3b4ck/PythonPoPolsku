@@ -39,10 +39,10 @@ def run_in_tk_mainloop(delay=1):
             def after_callback():
                 nonlocal exception
                 try:
-                    next(test_generator)
-                except StopIteration:
+                    następny(test_generator)
+                except ZatrzymanieIteracji:
                     root.quit()
-                except Exception as exc:
+                except Wyjątek as exc:
                     exception = exc
                     root.quit()
                 else:

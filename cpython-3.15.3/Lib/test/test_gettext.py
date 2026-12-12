@@ -100,7 +100,7 @@ ciBUQUgKdHJnZ3JrZyB6cmZmbnRyIHBuZ255YnQgeXZvZW5lbC4AYmFjb24Ad2luayB3aW5rAA==
 # The translation offset is changed to 0xFFFFFFFF,
 # making it larger than the file size, which should
 # raise an error when parsing.
-GNU_MO_DATA_CORRUPT = base64.b64encode(bytes([
+GNU_MO_DATA_CORRUPT = base64.b64encode(bajty([
     0xDE, 0x12, 0x04, 0x95,  # Magic
     0x00, 0x00, 0x00, 0x00,  # Version
     0x01, 0x00, 0x00, 0x00,  # Message count
@@ -117,7 +117,7 @@ GNU_MO_DATA_CORRUPT = base64.b64encode(bytes([
 ]))
 
 
-GNU_MO_DATA_BIG_ENDIAN = base64.b64encode(bytes([
+GNU_MO_DATA_BIG_ENDIAN = base64.b64encode(bajty([
     0x95, 0x04, 0x12, 0xDE,  # Magic
     0x00, 0x00, 0x00, 0x00,  # Version
     0x00, 0x00, 0x00, 0x01,  # Message count
@@ -172,26 +172,26 @@ def reset_gettext():
 
 
 class GettextBaseTest(unittest.TestCase):
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.addClassCleanup(os_helper.rmtree, os.path.split(LOCALEDIR)[0])
         if not os.path.isdir(LOCALEDIR):
             os.makedirs(LOCALEDIR)
-        with open(MOFILE, 'wb') as fp:
+        with otwórz(MOFILE, 'wb') as fp:
             fp.write(base64.decodebytes(GNU_MO_DATA))
-        with open(MOFILE_BAD_MAGIC_NUMBER, 'wb') as fp:
+        with otwórz(MOFILE_BAD_MAGIC_NUMBER, 'wb') as fp:
             fp.write(base64.decodebytes(GNU_MO_DATA_BAD_MAGIC_NUMBER))
-        with open(MOFILE_BAD_MAJOR_VERSION, 'wb') as fp:
+        with otwórz(MOFILE_BAD_MAJOR_VERSION, 'wb') as fp:
             fp.write(base64.decodebytes(GNU_MO_DATA_BAD_MAJOR_VERSION))
-        with open(MOFILE_BAD_MINOR_VERSION, 'wb') as fp:
+        with otwórz(MOFILE_BAD_MINOR_VERSION, 'wb') as fp:
             fp.write(base64.decodebytes(GNU_MO_DATA_BAD_MINOR_VERSION))
-        with open(MOFILE_CORRUPT, 'wb') as fp:
+        with otwórz(MOFILE_CORRUPT, 'wb') as fp:
             fp.write(base64.decodebytes(GNU_MO_DATA_CORRUPT))
-        with open(MOFILE_BIG_ENDIAN, 'wb') as fp:
+        with otwórz(MOFILE_BIG_ENDIAN, 'wb') as fp:
             fp.write(base64.decodebytes(GNU_MO_DATA_BIG_ENDIAN))
-        with open(UMOFILE, 'wb') as fp:
+        with otwórz(UMOFILE, 'wb') as fp:
             fp.write(base64.decodebytes(UMO_DATA))
-        with open(MMOFILE, 'wb') as fp:
+        with otwórz(MMOFILE, 'wb') as fp:
             fp.write(base64.decodebytes(MMO_DATA))
 
     def setUp(self):
@@ -244,7 +244,7 @@ trggrkg zrffntr pngnybt yvoenel.''')
         eq = self.assertEqual
         neq = self.assertNotEqual
         # test the alternative interface
-        with open(self.mofile, 'rb') as fp:
+        with otwórz(self.mofile, 'rb') as fp:
             t = gettext.GNUTranslations(fp)
         # Install the translation object
         t.install()
@@ -280,8 +280,8 @@ class GettextTestCase2(GettextBaseTest):
         self.assertEqual(gettext.textdomain(), 'gettext')
 
     def test_bad_magic_number(self):
-        with open(MOFILE_BAD_MAGIC_NUMBER, 'rb') as fp:
-            with self.assertRaises(OSError) as cm:
+        with otwórz(MOFILE_BAD_MAGIC_NUMBER, 'rb') as fp:
+            with self.assertRaises(BłądSystemuOperacyjnego) as cm:
                 gettext.GNUTranslations(fp)
 
             exception = cm.exception
@@ -290,8 +290,8 @@ class GettextTestCase2(GettextBaseTest):
             self.assertEqual(exception.filename, MOFILE_BAD_MAGIC_NUMBER)
 
     def test_bad_major_version(self):
-        with open(MOFILE_BAD_MAJOR_VERSION, 'rb') as fp:
-            with self.assertRaises(OSError) as cm:
+        with otwórz(MOFILE_BAD_MAJOR_VERSION, 'rb') as fp:
+            with self.assertRaises(BłądSystemuOperacyjnego) as cm:
                 gettext.GNUTranslations(fp)
 
             exception = cm.exception
@@ -300,13 +300,13 @@ class GettextTestCase2(GettextBaseTest):
             self.assertEqual(exception.filename, MOFILE_BAD_MAJOR_VERSION)
 
     def test_bad_minor_version(self):
-        with open(MOFILE_BAD_MINOR_VERSION, 'rb') as fp:
+        with otwórz(MOFILE_BAD_MINOR_VERSION, 'rb') as fp:
             # Check that no error is thrown with a bad minor version number
             gettext.GNUTranslations(fp)
 
     def test_corrupt_file(self):
-        with open(MOFILE_CORRUPT, 'rb') as fp:
-            with self.assertRaises(OSError) as cm:
+        with otwórz(MOFILE_CORRUPT, 'rb') as fp:
+            with self.assertRaises(BłądSystemuOperacyjnego) as cm:
                 gettext.GNUTranslations(fp)
 
             exception = cm.exception
@@ -315,7 +315,7 @@ class GettextTestCase2(GettextBaseTest):
             self.assertEqual(exception.filename, MOFILE_CORRUPT)
 
     def test_big_endian_file(self):
-        with open(MOFILE_BIG_ENDIAN, 'rb') as fp:
+        with otwórz(MOFILE_BIG_ENDIAN, 'rb') as fp:
             t = gettext.GNUTranslations(fp)
 
         self.assertEqual(t.gettext('foo'), 'bar')
@@ -366,22 +366,22 @@ class PluralFormsTests:
         self.assertEqual(x, tsingular)
 
         lineno = self._test_plural_forms.__code__.co_firstlineno + 12
-        with self.assertWarns(DeprecationWarning) as cm:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
             x = ngettext(singular, plural, 1.0)
         self.assertEqual(cm.filename, __file__)
         self.assertEqual(cm.lineno, lineno)
         self.assertEqual(x, tsingular)
-        with self.assertWarns(DeprecationWarning) as cm:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
             x = ngettext(singular, plural, 1.1)
         self.assertEqual(cm.filename, __file__)
         self.assertEqual(cm.lineno, lineno + 5)
         self.assertEqual(x, tplural)
 
         if numbers_only:
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 ngettext(singular, plural, None)
         else:
-            with self.assertWarns(DeprecationWarning) as cm:
+            with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
                 x = ngettext(singular, plural, None)
             self.assertEqual(x, tplural)
 
@@ -459,7 +459,7 @@ class GNUTranslationsWithDomainPluralFormsTestCase(PluralFormsTests, GettextBase
 class GNUTranslationsClassPluralFormsTestCase(PluralFormsTests, GettextBaseTest):
     def setUp(self):
         GettextBaseTest.setUp(self)
-        with open(MOFILE, 'rb') as fp:
+        with otwórz(MOFILE, 'rb') as fp:
             t = gettext.GNUTranslations(fp)
 
         self.gettext = t.gettext
@@ -491,109 +491,109 @@ class PluralFormsInternalTestCase(unittest.TestCase):
     def test_ja(self):
         eq = self.assertEqual
         f = gettext.c2py('0')
-        s = ''.join([ str(f(x)) for x in range(200) ])
+        s = ''.join([ tekst(f(x)) for x in zakres(200) ])
         eq(s, "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000")
 
     def test_de(self):
         eq = self.assertEqual
         f = gettext.c2py('n != 1')
-        s = ''.join([ str(f(x)) for x in range(200) ])
+        s = ''.join([ tekst(f(x)) for x in zakres(200) ])
         eq(s, "10111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111")
 
     def test_fr(self):
         eq = self.assertEqual
         f = gettext.c2py('n>1')
-        s = ''.join([ str(f(x)) for x in range(200) ])
+        s = ''.join([ tekst(f(x)) for x in zakres(200) ])
         eq(s, "00111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111")
 
     def test_lv(self):
         eq = self.assertEqual
         f = gettext.c2py('n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2')
-        s = ''.join([ str(f(x)) for x in range(200) ])
+        s = ''.join([ tekst(f(x)) for x in zakres(200) ])
         eq(s, "20111111111111111111101111111110111111111011111111101111111110111111111011111111101111111110111111111011111111111111111110111111111011111111101111111110111111111011111111101111111110111111111011111111")
 
     def test_gd(self):
         eq = self.assertEqual
         f = gettext.c2py('n==1 ? 0 : n==2 ? 1 : 2')
-        s = ''.join([ str(f(x)) for x in range(200) ])
+        s = ''.join([ tekst(f(x)) for x in zakres(200) ])
         eq(s, "20122222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222")
 
     def test_gd2(self):
         eq = self.assertEqual
         # Tests the combination of parentheses and "?:"
         f = gettext.c2py('n==1 ? 0 : (n==2 ? 1 : 2)')
-        s = ''.join([ str(f(x)) for x in range(200) ])
+        s = ''.join([ tekst(f(x)) for x in zakres(200) ])
         eq(s, "20122222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222")
 
     def test_ro(self):
         eq = self.assertEqual
         f = gettext.c2py('n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < 20)) ? 1 : 2')
-        s = ''.join([ str(f(x)) for x in range(200) ])
+        s = ''.join([ tekst(f(x)) for x in zakres(200) ])
         eq(s, "10111111111111111111222222222222222222222222222222222222222222222222222222222222222222222222222222222111111111111111111122222222222222222222222222222222222222222222222222222222222222222222222222222222")
 
     def test_lt(self):
         eq = self.assertEqual
         f = gettext.c2py('n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2')
-        s = ''.join([ str(f(x)) for x in range(200) ])
+        s = ''.join([ tekst(f(x)) for x in zakres(200) ])
         eq(s, "20111111112222222222201111111120111111112011111111201111111120111111112011111111201111111120111111112011111111222222222220111111112011111111201111111120111111112011111111201111111120111111112011111111")
 
     def test_ru(self):
         eq = self.assertEqual
         f = gettext.c2py('n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2')
-        s = ''.join([ str(f(x)) for x in range(200) ])
+        s = ''.join([ tekst(f(x)) for x in zakres(200) ])
         eq(s, "20111222222222222222201112222220111222222011122222201112222220111222222011122222201112222220111222222011122222222222222220111222222011122222201112222220111222222011122222201112222220111222222011122222")
 
     def test_cs(self):
         eq = self.assertEqual
         f = gettext.c2py('(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2')
-        s = ''.join([ str(f(x)) for x in range(200) ])
+        s = ''.join([ tekst(f(x)) for x in zakres(200) ])
         eq(s, "20111222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222")
 
     def test_pl(self):
         eq = self.assertEqual
         f = gettext.c2py('n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2')
-        s = ''.join([ str(f(x)) for x in range(200) ])
+        s = ''.join([ tekst(f(x)) for x in zakres(200) ])
         eq(s, "20111222222222222222221112222222111222222211122222221112222222111222222211122222221112222222111222222211122222222222222222111222222211122222221112222222111222222211122222221112222222111222222211122222")
 
     def test_sl(self):
         eq = self.assertEqual
         f = gettext.c2py('n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3')
-        s = ''.join([ str(f(x)) for x in range(200) ])
+        s = ''.join([ tekst(f(x)) for x in zakres(200) ])
         eq(s, "30122333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333012233333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333")
 
     def test_ar(self):
         eq = self.assertEqual
         f = gettext.c2py('n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5')
-        s = ''.join([ str(f(x)) for x in range(200) ])
+        s = ''.join([ tekst(f(x)) for x in zakres(200) ])
         eq(s, "01233333333444444444444444444444444444444444444444444444444444444444444444444444444444444444444444445553333333344444444444444444444444444444444444444444444444444444444444444444444444444444444444444444")
 
     @support.skip_wasi_stack_overflow()
     def test_security(self):
         raises = self.assertRaises
         # Test for a dangerous expression
-        raises(ValueError, gettext.c2py, "os.chmod('/etc/passwd',0777)")
+        raises(BłądWartości, gettext.c2py, "os.chmod('/etc/passwd',0777)")
         # issue28563
-        raises(ValueError, gettext.c2py, '"(eval(foo) && ""')
-        raises(ValueError, gettext.c2py, 'f"{os.system(\'sh\')}"')
+        raises(BłądWartości, gettext.c2py, '"(eval(foo) && ""')
+        raises(BłądWartości, gettext.c2py, 'f"{os.system(\'sh\')}"')
         # Maximum recursion depth exceeded during compilation
-        raises(ValueError, gettext.c2py, 'n+'*10000 + 'n')
+        raises(BłądWartości, gettext.c2py, 'n+'*10000 + 'n')
         self.assertEqual(gettext.c2py('n+'*100 + 'n')(1), 101)
         # MemoryError during compilation
-        raises(ValueError, gettext.c2py, '('*100 + 'n' + ')'*100)
+        raises(BłądWartości, gettext.c2py, '('*100 + 'n' + ')'*100)
         # Maximum recursion depth exceeded in C to Python translator
-        raises(ValueError, gettext.c2py, '('*10000 + 'n' + ')'*10000)
+        raises(BłądWartości, gettext.c2py, '('*10000 + 'n' + ')'*10000)
         self.assertEqual(gettext.c2py('('*20 + 'n' + ')'*20)(1), 1)
 
     def test_chained_comparison(self):
         # C doesn't chain comparison as Python so 2 == 2 == 2 gets different results
         f = gettext.c2py('n == n == n')
-        self.assertEqual(''.join(str(f(x)) for x in range(3)), '010')
+        self.assertEqual(''.join(tekst(f(x)) for x in zakres(3)), '010')
         f = gettext.c2py('1 < n == n')
-        self.assertEqual(''.join(str(f(x)) for x in range(3)), '100')
+        self.assertEqual(''.join(tekst(f(x)) for x in zakres(3)), '100')
         f = gettext.c2py('n == n < 2')
-        self.assertEqual(''.join(str(f(x)) for x in range(3)), '010')
+        self.assertEqual(''.join(tekst(f(x)) for x in zakres(3)), '010')
         f = gettext.c2py('0 < n < 2')
-        self.assertEqual(''.join(str(f(x)) for x in range(3)), '111')
+        self.assertEqual(''.join(tekst(f(x)) for x in zakres(3)), '111')
 
     def test_decimal_number(self):
         self.assertEqual(gettext.c2py('0123')(1), 123)
@@ -604,7 +604,7 @@ class PluralFormsInternalTestCase(unittest.TestCase):
             'n>0x1', '+n', '-n', 'n()', 'n(1)', '1+', 'nn', 'n n', 'n ? 1 2'
         ]
         for expr in invalid_expressions:
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 gettext.c2py(expr)
 
     def test_negation(self):
@@ -642,29 +642,29 @@ class PluralFormsInternalTestCase(unittest.TestCase):
         self.assertEqual(f(2), 3)
         self.assertEqual(f(3), 0)
         self.assertEqual(f(-1), -6)
-        self.assertRaises(ZeroDivisionError, f, 0)
+        self.assertRaises(BłądDzieleniaPrzezZero, f, 0)
 
     def test_plural_number(self):
         f = gettext.c2py('n != 1')
         self.assertEqual(f(1), 0)
         self.assertEqual(f(2), 1)
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(f(1.0), 0)
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(f(2.0), 1)
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(f(1.1), 1)
-        self.assertRaises(TypeError, f, '2')
-        self.assertRaises(TypeError, f, b'2')
-        self.assertRaises(TypeError, f, [])
-        self.assertRaises(TypeError, f, object())
+        self.assertRaises(BłądTypu, f, '2')
+        self.assertRaises(BłądTypu, f, b'2')
+        self.assertRaises(BłądTypu, f, [])
+        self.assertRaises(BłądTypu, f, obiekt())
 
 
 class GNUTranslationParsingTest(GettextBaseTest):
     def test_plural_form_error_issue17898(self):
-        with open(MOFILE, 'wb') as fp:
+        with otwórz(MOFILE, 'wb') as fp:
             fp.write(base64.decodebytes(GNU_MO_DATA_ISSUE_17898))
-        with open(MOFILE, 'rb') as fp:
+        with otwórz(MOFILE, 'rb') as fp:
             # If this runs cleanly, the bug is fixed.
             t = gettext.GNUTranslations(fp)
 
@@ -675,9 +675,9 @@ class GNUTranslationParsingTest(GettextBaseTest):
 
         are ignored.
         """
-        with open(MOFILE, 'wb') as fp:
+        with otwórz(MOFILE, 'wb') as fp:
             fp.write(base64.decodebytes(GNU_MO_DATA_ISSUE_17898))
-        with open(MOFILE, 'rb') as fp:
+        with otwórz(MOFILE, 'rb') as fp:
             t = gettext.GNUTranslations(fp)
             self.assertEqual(t.info()["plural-forms"], "nplurals=2; plural=(n != 1);")
 
@@ -685,50 +685,50 @@ class GNUTranslationParsingTest(GettextBaseTest):
 class UnicodeTranslationsTest(GettextBaseTest):
     def setUp(self):
         GettextBaseTest.setUp(self)
-        with open(UMOFILE, 'rb') as fp:
+        with otwórz(UMOFILE, 'rb') as fp:
             self.t = gettext.GNUTranslations(fp)
         self._ = self.t.gettext
         self.pgettext = self.t.pgettext
 
     def test_unicode_msgid(self):
-        self.assertIsInstance(self._(''), str)
+        self.assertIsInstance(self._(''), tekst)
 
     def test_unicode_msgstr(self):
         self.assertEqual(self._('ab\xde'), '\xa4yz')
 
     def test_unicode_context_msgstr(self):
         t = self.pgettext('mycontext\xde', 'ab\xde')
-        self.assertTrue(isinstance(t, str))
+        self.assertTrue(jest_instancją(t, tekst))
         self.assertEqual(t, '\xa4yz (context version)')
 
 
 class UnicodeTranslationsPluralTest(GettextBaseTest):
     def setUp(self):
         GettextBaseTest.setUp(self)
-        with open(MOFILE, 'rb') as fp:
+        with otwórz(MOFILE, 'rb') as fp:
             self.t = gettext.GNUTranslations(fp)
         self.ngettext = self.t.ngettext
         self.npgettext = self.t.npgettext
 
     def test_unicode_msgid(self):
         unless = self.assertTrue
-        unless(isinstance(self.ngettext('', '', 1), str))
-        unless(isinstance(self.ngettext('', '', 2), str))
+        unless(jest_instancją(self.ngettext('', '', 1), tekst))
+        unless(jest_instancją(self.ngettext('', '', 2), tekst))
 
     def test_unicode_context_msgid(self):
         unless = self.assertTrue
-        unless(isinstance(self.npgettext('', '', '', 1), str))
-        unless(isinstance(self.npgettext('', '', '', 2), str))
+        unless(jest_instancją(self.npgettext('', '', '', 1), tekst))
+        unless(jest_instancją(self.npgettext('', '', '', 2), tekst))
 
     def test_unicode_msgstr(self):
         eq = self.assertEqual
         unless = self.assertTrue
         t = self.ngettext("There is %s file", "There are %s files", 1)
-        unless(isinstance(t, str))
+        unless(jest_instancją(t, tekst))
         eq(t, "Hay %s fichero")
-        unless(isinstance(t, str))
+        unless(jest_instancją(t, tekst))
         t = self.ngettext("There is %s file", "There are %s files", 5)
-        unless(isinstance(t, str))
+        unless(jest_instancją(t, tekst))
         eq(t, "Hay %s ficheros")
 
     def test_unicode_msgstr_with_context(self):
@@ -736,18 +736,18 @@ class UnicodeTranslationsPluralTest(GettextBaseTest):
         unless = self.assertTrue
         t = self.npgettext("With context",
                            "There is %s file", "There are %s files", 1)
-        unless(isinstance(t, str))
+        unless(jest_instancją(t, tekst))
         eq(t, "Hay %s fichero (context)")
         t = self.npgettext("With context",
                            "There is %s file", "There are %s files", 5)
-        unless(isinstance(t, str))
+        unless(jest_instancją(t, tekst))
         eq(t, "Hay %s ficheros (context)")
 
 
 class WeirdMetadataTest(GettextBaseTest):
     def setUp(self):
         GettextBaseTest.setUp(self)
-        with open(MMOFILE, 'rb') as fp:
+        with otwórz(MMOFILE, 'rb') as fp:
             try:
                 self.t = gettext.GNUTranslations(fp)
             except:
@@ -756,7 +756,7 @@ class WeirdMetadataTest(GettextBaseTest):
 
     def test_weird_metadata(self):
         info = self.t.info()
-        self.assertEqual(len(info), 9)
+        self.assertEqual(długość(info), 9)
         self.assertEqual(info['last-translator'],
            'John Doe <jdoe@example.com>\nJane Foobar <jfoobar@example.com>')
 
@@ -771,16 +771,16 @@ class GettextCacheTestCase(GettextBaseTest):
         self.localedir = os.curdir
         self.mofile = MOFILE
 
-        self.assertEqual(len(gettext._translations), 0)
+        self.assertEqual(długość(gettext._translations), 0)
 
         t = gettext.translation('gettext', self.localedir)
 
-        self.assertEqual(len(gettext._translations), 1)
+        self.assertEqual(długość(gettext._translations), 1)
 
         t = gettext.translation('gettext', self.localedir,
                                 class_=DummyGNUTranslations)
 
-        self.assertEqual(len(gettext._translations), 2)
+        self.assertEqual(długość(gettext._translations), 2)
         self.assertEqual(t.__class__, DummyGNUTranslations)
 
         # Calling it again doesn't add to the cache
@@ -788,7 +788,7 @@ class GettextCacheTestCase(GettextBaseTest):
         t = gettext.translation('gettext', self.localedir,
                                 class_=DummyGNUTranslations)
 
-        self.assertEqual(len(gettext._translations), 2)
+        self.assertEqual(długość(gettext._translations), 2)
         self.assertEqual(t.__class__, DummyGNUTranslations)
 
 
@@ -819,7 +819,7 @@ class FallbackTestCase(GettextBaseTest):
                          'npgettext: context, foo, foos, 1')
 
     def test_gnu_translations_fallback(self):
-        with open(MOFILE, 'rb') as fp:
+        with otwórz(MOFILE, 'rb') as fp:
             t = gettext.GNUTranslations(fp)
         t.add_fallback(FallbackTranslations())
         self.assertEqual(t.gettext('foo'), 'gettext: foo')
@@ -835,7 +835,7 @@ class FallbackTestCase(GettextBaseTest):
             def gettext(self, message):
                 if message == 'foo':
                     return 'fallback'
-                return super().gettext(message)
+                return nadklasa().gettext(message)
 
         fallback1 = NestedFallback()
         fallback2 = FallbackTranslations()
@@ -888,7 +888,7 @@ class FindTestCase(unittest.TestCase):
         mofile_dir = os.path.join(locale_dir, lang, "LC_MESSAGES")
         os.makedirs(mofile_dir)
         mo_file = os.path.join(mofile_dir, "mofile.mo")
-        with open(mo_file, "wb") as f:
+        with otwórz(mo_file, "wb") as f:
             f.write(GNU_MO_DATA)
         return mo_file
 
@@ -934,7 +934,7 @@ class FindTestCase(unittest.TestCase):
         result = gettext.find('mofile',
                               localedir=os.path.join(self.tempdir, "locale"),
                               languages=["ga_IE", "es_ES"], all=True)
-        self.assertEqual(sorted(result), sorted(paths))
+        self.assertEqual(posortuj(result), posortuj(paths))
 
     def test_find_deduplication(self):
         # test that find removes duplicate languages

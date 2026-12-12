@@ -89,7 +89,7 @@ class JoinTestBase:
 
     def test_invalid_vspath(self):
         msg = "expected JoinablePath object, not NoneType"
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             vfspath(None)
 
     def test_parts(self):
@@ -127,7 +127,7 @@ class JoinTestBase:
         P = self.cls
         p = P('z:a/b')
         par = p.parents
-        self.assertEqual(len(par), 2)
+        self.assertEqual(długość(par), 2)
         self.assertEqual(par[0], P('z:a'))
         self.assertEqual(par[1], P('z:'))
         self.assertEqual(par[0:1], (P('z:a'),))
@@ -136,12 +136,12 @@ class JoinTestBase:
         self.assertEqual(par[1:], (P('z:'),))
         self.assertEqual(par[::2], (P('z:a'),))
         self.assertEqual(par[::-1], (P('z:'), P('z:a')))
-        self.assertEqual(list(par), [P('z:a'), P('z:')])
-        with self.assertRaises(IndexError):
+        self.assertEqual(lista(par), [P('z:a'), P('z:')])
+        with self.assertRaises(BłądIndeksu):
             par[2]
         p = P('z:/a/b')
         par = p.parents
-        self.assertEqual(len(par), 2)
+        self.assertEqual(długość(par), 2)
         self.assertEqual(par[0], P('z:/a'))
         self.assertEqual(par[1], P('z:/'))
         self.assertEqual(par[0:1], (P('z:/a'),))
@@ -150,12 +150,12 @@ class JoinTestBase:
         self.assertEqual(par[1:], (P('z:/'),))
         self.assertEqual(par[::2], (P('z:/a'),))
         self.assertEqual(par[::-1], (P('z:/'), P('z:/a'),))
-        self.assertEqual(list(par), [P('z:/a'), P('z:/')])
-        with self.assertRaises(IndexError):
+        self.assertEqual(lista(par), [P('z:/a'), P('z:/')])
+        with self.assertRaises(BłądIndeksu):
             par[2]
         p = P('//a/b/c/d')
         par = p.parents
-        self.assertEqual(len(par), 2)
+        self.assertEqual(długość(par), 2)
         self.assertEqual(par[0], P('//a/b/c'))
         self.assertEqual(par[1], P('//a/b/'))
         self.assertEqual(par[0:1], (P('//a/b/c'),))
@@ -164,8 +164,8 @@ class JoinTestBase:
         self.assertEqual(par[1:], (P('//a/b/'),))
         self.assertEqual(par[::2], (P('//a/b/c'),))
         self.assertEqual(par[::-1], (P('//a/b/'), P('//a/b/c')))
-        self.assertEqual(list(par), [P('//a/b/c'), P('//a/b/')])
-        with self.assertRaises(IndexError):
+        self.assertEqual(lista(par), [P('//a/b/c'), P('//a/b/')])
+        with self.assertRaises(BłądIndeksu):
             par[2]
 
     def test_anchor(self):
@@ -244,8 +244,8 @@ class JoinTestBase:
         self.assertEqual(P(r'c:\a\b').with_name('d.xml'), P(r'c:\a\d.xml'))
         self.assertEqual(P(r'c:a\Dot ending.').with_name('d.xml'), P(r'c:a\d.xml'))
         self.assertEqual(P(r'c:\a\Dot ending.').with_name('d.xml'), P(r'c:\a\d.xml'))
-        self.assertRaises(ValueError, P(r'c:a\b').with_name, r'd:\e')
-        self.assertRaises(ValueError, P(r'c:a\b').with_name, r'\\My\Share')
+        self.assertRaises(BłądWartości, P(r'c:a\b').with_name, r'd:\e')
+        self.assertRaises(BłądWartości, P(r'c:a\b').with_name, r'\\My\Share')
 
     def test_with_stem(self):
         P = self.cls
@@ -253,8 +253,8 @@ class JoinTestBase:
         self.assertEqual(P('c:/a/b').with_stem('d'), P('c:/a/d'))
         self.assertEqual(P('c:a/Dot ending.').with_stem('d'), P('c:a/d.'))
         self.assertEqual(P('c:/a/Dot ending.').with_stem('d'), P('c:/a/d.'))
-        self.assertRaises(ValueError, P('c:a/b').with_stem, 'd:/e')
-        self.assertRaises(ValueError, P('c:a/b').with_stem, '//My/Share')
+        self.assertRaises(BłądWartości, P('c:a/b').with_stem, 'd:/e')
+        self.assertRaises(BłądWartości, P('c:a/b').with_stem, '//My/Share')
 
     def test_with_suffix(self):
         P = self.cls
@@ -263,22 +263,22 @@ class JoinTestBase:
         self.assertEqual(P('c:a/b.py').with_suffix('.gz'), P('c:a/b.gz'))
         self.assertEqual(P('c:/a/b.py').with_suffix('.gz'), P('c:/a/b.gz'))
         # Path doesn't have a "filename" component.
-        self.assertRaises(ValueError, P('').with_suffix, '.gz')
-        self.assertRaises(ValueError, P('/').with_suffix, '.gz')
-        self.assertRaises(ValueError, P('//My/Share').with_suffix, '.gz')
+        self.assertRaises(BłądWartości, P('').with_suffix, '.gz')
+        self.assertRaises(BłądWartości, P('/').with_suffix, '.gz')
+        self.assertRaises(BłądWartości, P('//My/Share').with_suffix, '.gz')
         # Invalid suffix.
-        self.assertRaises(ValueError, P('c:a/b').with_suffix, 'gz')
-        self.assertRaises(ValueError, P('c:a/b').with_suffix, '/')
-        self.assertRaises(ValueError, P('c:a/b').with_suffix, '\\')
-        self.assertRaises(ValueError, P('c:a/b').with_suffix, 'c:')
-        self.assertRaises(ValueError, P('c:a/b').with_suffix, '/.gz')
-        self.assertRaises(ValueError, P('c:a/b').with_suffix, '\\.gz')
-        self.assertRaises(ValueError, P('c:a/b').with_suffix, 'c:.gz')
-        self.assertRaises(ValueError, P('c:a/b').with_suffix, 'c/d')
-        self.assertRaises(ValueError, P('c:a/b').with_suffix, 'c\\d')
-        self.assertRaises(ValueError, P('c:a/b').with_suffix, '.c/d')
-        self.assertRaises(ValueError, P('c:a/b').with_suffix, '.c\\d')
-        self.assertRaises(TypeError, P('c:a/b').with_suffix, None)
+        self.assertRaises(BłądWartości, P('c:a/b').with_suffix, 'gz')
+        self.assertRaises(BłądWartości, P('c:a/b').with_suffix, '/')
+        self.assertRaises(BłądWartości, P('c:a/b').with_suffix, '\\')
+        self.assertRaises(BłądWartości, P('c:a/b').with_suffix, 'c:')
+        self.assertRaises(BłądWartości, P('c:a/b').with_suffix, '/.gz')
+        self.assertRaises(BłądWartości, P('c:a/b').with_suffix, '\\.gz')
+        self.assertRaises(BłądWartości, P('c:a/b').with_suffix, 'c:.gz')
+        self.assertRaises(BłądWartości, P('c:a/b').with_suffix, 'c/d')
+        self.assertRaises(BłądWartości, P('c:a/b').with_suffix, 'c\\d')
+        self.assertRaises(BłądWartości, P('c:a/b').with_suffix, '.c/d')
+        self.assertRaises(BłądWartości, P('c:a/b').with_suffix, '.c\\d')
+        self.assertRaises(BłądTypu, P('c:a/b').with_suffix, None)
 
 
 class LexicalWindowsPathJoinTest(JoinTestBase, unittest.TestCase):

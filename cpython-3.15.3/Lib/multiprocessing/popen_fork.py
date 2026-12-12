@@ -10,7 +10,7 @@ __all__ = ['Popen']
 # Start child process using fork
 #
 
-class Popen(object):
+class Popen(obiekt):
     method = 'fork'
 
     def __init__(self, process_obj):
@@ -26,7 +26,7 @@ class Popen(object):
         if self.returncode is None:
             try:
                 pid, sts = os.waitpid(self.pid, flag)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 # Child process not yet created. See #1731717
                 # e.errno == errno.ECHILD == 10
                 return None
@@ -48,9 +48,9 @@ class Popen(object):
         if self.returncode is None:
             try:
                 os.kill(self.pid, sig)
-            except ProcessLookupError:
+            except NieZnalezionoProcesu:
                 pass
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 if self.wait(timeout=0.1) is None:
                     raise
 

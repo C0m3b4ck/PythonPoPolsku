@@ -7,11 +7,11 @@ from test import support
 
 try:
     import termios
-except ImportError:
+except BłądImportu:
     termios = None
 try:
     import pwd
-except ImportError:
+except BłądImportu:
     pwd = None
 
 @mock.patch('os.environ')
@@ -26,9 +26,9 @@ class GetpassGetuserTest(unittest.TestCase):
         environ.get.return_value = None
         try:
             getpass.getuser()
-        except OSError:  # in case there's no pwd module
+        except BłądSystemuOperacyjnego:  # in case there's no pwd module
             pass
-        except KeyError:
+        except BłądKlucza:
             # current user has no pwd entry
             pass
         self.assertEqual(
@@ -47,7 +47,7 @@ class GetpassGetuserTest(unittest.TestCase):
                                  getpass.getuser())
                 getpw.assert_called_once_with(42)
         else:
-            self.assertRaises(OSError, getpass.getuser)
+            self.assertRaises(BłądSystemuOperacyjnego, getpass.getuser)
 
 
 class GetpassRawinputTest(unittest.TestCase):
@@ -82,7 +82,7 @@ class GetpassRawinputTest(unittest.TestCase):
 
     def test_raises_on_empty_input(self):
         input = StringIO('')
-        self.assertRaises(EOFError, getpass._raw_input, input=input)
+        self.assertRaises(BłądKońcaPliku, getpass._raw_input, input=input)
 
     def test_trims_trailing_newline(self):
         input = StringIO('test\n')
@@ -193,7 +193,7 @@ class GetpassRawinputTest(unittest.TestCase):
 
     def test_ctrl_c_interrupt_with_echo_char(self):
         # Ctrl+C should raise KeyboardInterrupt
-        with self.assertRaises(KeyboardInterrupt):
+        with self.assertRaises(PrzerwanieKlawiatury):
             self.check_raw_input('test\x03more', '')
 
     def test_ctrl_d_eof_with_echo_char(self):
@@ -260,7 +260,7 @@ class UnixGetpassTest(unittest.TestCase):
                 mock.patch('termios.tcsetattr') as tcsetattr:
             open.return_value = 3
             fake_attrs = [255, 255, 255, 255, 255]
-            tcgetattr.return_value = list(fake_attrs)
+            tcgetattr.return_value = lista(fake_attrs)
             getpass.unix_getpass()
             tcsetattr.assert_called_with(3, mock.ANY, fake_attrs)
 
@@ -293,8 +293,8 @@ class UnixGetpassTest(unittest.TestCase):
     def test_falls_back_to_stdin(self):
         with mock.patch('os.open') as os_open, \
                 mock.patch('sys.stdin', spec=StringIO) as stdin:
-            os_open.side_effect = IOError
-            stdin.fileno.side_effect = AttributeError
+            os_open.side_effect = BłądSystemuOperacyjnego
+            stdin.fileno.side_effect = BłądAtrybutu
             with support.captured_stderr() as stderr:
                 with self.assertWarns(getpass.GetPassWarning):
                     getpass.unix_getpass()
@@ -329,30 +329,30 @@ class GetpassEchoCharTest(unittest.TestCase):
         getpass._check_echo_char(echo_char)
 
     def test_reject_empty_string(self):
-        self.assertRaises(ValueError, getpass.getpass, echo_char="")
+        self.assertRaises(BłądWartości, getpass.getpass, echo_char="")
 
     @support.subTests('echo_char', ["***", "AA", "aA*!"])
     def test_reject_multi_character_strings(self, echo_char):
-        self.assertRaises(ValueError, getpass.getpass, echo_char=echo_char)
+        self.assertRaises(BłądWartości, getpass.getpass, echo_char=echo_char)
 
     @support.subTests('echo_char', [
         '\N{LATIN CAPITAL LETTER AE}',  # non-ASCII single character
         '\N{HEAVY BLACK HEART}',        # non-ASCII multibyte character
     ])
     def test_reject_non_ascii(self, echo_char):
-        self.assertRaises(ValueError, getpass.getpass, echo_char=echo_char)
+        self.assertRaises(BłądWartości, getpass.getpass, echo_char=echo_char)
 
     @support.subTests('echo_char', [
-        ch for ch in map(chr, range(0, 128))
+        ch for ch in przekształć(znak, zakres(0, 128))
         if not ch.isprintable()
     ])
     def test_reject_non_printable_characters(self, echo_char):
-        self.assertRaises(ValueError, getpass.getpass, echo_char=echo_char)
+        self.assertRaises(BłądWartości, getpass.getpass, echo_char=echo_char)
 
     # TypeError Rejection
     @support.subTests('echo_char', [b"*", 0, 0.0, [], {}])
     def test_reject_non_string(self, echo_char):
-        self.assertRaises(TypeError, getpass.getpass, echo_char=echo_char)
+        self.assertRaises(BłądTypu, getpass.getpass, echo_char=echo_char)
 
 
 if __name__ == "__main__":

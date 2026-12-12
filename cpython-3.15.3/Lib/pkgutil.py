@@ -77,16 +77,16 @@ def walk_packages(path=None, prefix='', onerror=None):
         if info.ispkg:
             try:
                 __import__(info.name)
-            except ImportError:
+            except BłądImportu:
                 if onerror is not None:
                     onerror(info.name)
-            except Exception:
+            except Wyjątek:
                 if onerror is not None:
                     onerror(info.name)
                 else:
                     raise
             else:
-                path = getattr(sys.modules[info.name], '__path__', None) or []
+                path = pobierz_atrybut(sys.modules[info.name], '__path__', None) or []
 
                 # don't traverse path items we've seen before
                 path = [p for p in path if not seen(p)]
@@ -106,11 +106,11 @@ def iter_modules(path=None, prefix=''):
     """
     if path is None:
         importers = iter_importers()
-    elif isinstance(path, str):
-        raise ValueError("path must be None or list of paths to look for "
+    elif jest_instancją(path, tekst):
+        raise BłądWartości("path must be None or list of paths to look for "
                         "modules in")
     else:
-        importers = map(get_importer, path)
+        importers = przekształć(get_importer, path)
 
     yielded = {}
     for i in importers:
@@ -122,7 +122,7 @@ def iter_modules(path=None, prefix=''):
 
 @simplegeneric
 def iter_importer_modules(importer, prefix=''):
-    if not hasattr(importer, 'iter_modules'):
+    if not ma_atrybut(importer, 'iter_modules'):
         return []
     return importer.iter_modules(prefix)
 
@@ -136,7 +136,7 @@ def _iter_file_finder_modules(importer, prefix=''):
     import inspect
     try:
         filenames = os.listdir(importer.path)
-    except OSError:
+    except BłądSystemuOperacyjnego:
         # ignore unreadable directories like import does
         filenames = []
     filenames.sort()  # handle packages before same-named modules
@@ -153,7 +153,7 @@ def _iter_file_finder_modules(importer, prefix=''):
             modname = fn
             try:
                 dircontents = os.listdir(path)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 # ignore unreadable directories like import does
                 dircontents = []
             for fn in dircontents:
@@ -177,9 +177,9 @@ try:
     from zipimport import zipimporter
 
     def iter_zipimport_modules(importer, prefix=''):
-        dirlist = sorted(zipimport._zip_directory_cache[importer.archive])
+        dirlist = posortuj(zipimport._zip_directory_cache[importer.archive])
         _prefix = importer.prefix
-        plen = len(_prefix)
+        plen = długość(_prefix)
         yielded = {}
         import inspect
         for fn in dirlist:
@@ -188,12 +188,12 @@ try:
 
             fn = fn[plen:].split(os.sep)
 
-            if len(fn)==2 and fn[1].startswith('__init__.py'):
+            if długość(fn)==2 and fn[1].startswith('__init__.py'):
                 if fn[0] not in yielded:
                     yielded[fn[0]] = 1
                     yield prefix + fn[0], True
 
-            if len(fn)!=1:
+            if długość(fn)!=1:
                 continue
 
             modname = inspect.getmodulename(fn[0])
@@ -206,7 +206,7 @@ try:
 
     iter_importer_modules.register(zipimporter, iter_zipimport_modules)
 
-except ImportError:
+except BłądImportu:
     pass
 
 
@@ -222,13 +222,13 @@ def get_importer(path_item):
     path_item = os.fsdecode(path_item)
     try:
         importer = sys.path_importer_cache[path_item]
-    except KeyError:
+    except BłądKlucza:
         for path_hook in sys.path_hooks:
             try:
                 importer = path_hook(path_item)
                 sys.path_importer_cache.setdefault(path_item, importer)
                 break
-            except ImportError:
+            except BłądImportu:
                 pass
         else:
             importer = None
@@ -249,12 +249,12 @@ def iter_importers(fullname=""):
     """
     if fullname.startswith('.'):
         msg = "Relative module name {!r} not supported".format(fullname)
-        raise ImportError(msg)
+        raise BłądImportu(msg)
     if '.' in fullname:
         # Get the containing package's __path__
         pkg_name = fullname.rpartition(".")[0]
         pkg = importlib.import_module(pkg_name)
-        path = getattr(pkg, '__path__', None)
+        path = pobierz_atrybut(pkg, '__path__', None)
         if path is None:
             return
     else:
@@ -297,7 +297,7 @@ def extend_path(path, name):
     exception (in line with os.path.isdir() behavior).
     """
 
-    if not isinstance(path, list):
+    if not jest_instancją(path, lista):
         # This could happen e.g. when this is called from inside a
         # frozen package.  Return the path unchanged in that case.
         return path
@@ -310,7 +310,7 @@ def extend_path(path, name):
     if parent_package:
         try:
             search_path = sys.modules[parent_package].__path__
-        except (KeyError, AttributeError):
+        except (BłądKlucza, BłądAtrybutu):
             # We can't do anything: find_loader() returns None when
             # passed a dotted name.
             return path
@@ -318,18 +318,18 @@ def extend_path(path, name):
         search_path = sys.path
 
     for dir in search_path:
-        if not isinstance(dir, str):
+        if not jest_instancją(dir, tekst):
             continue
 
         finder = get_importer(dir)
         if finder is not None:
             portions = []
-            if hasattr(finder, 'find_spec'):
+            if ma_atrybut(finder, 'find_spec'):
                 spec = finder.find_spec(final_name)
                 if spec is not None:
                     portions = spec.submodule_search_locations or []
             # Is this finder PEP 420 compliant?
-            elif hasattr(finder, 'find_loader'):
+            elif ma_atrybut(finder, 'find_loader'):
                 _, portions = finder.find_loader(final_name)
 
             for portion in portions:
@@ -343,8 +343,8 @@ def extend_path(path, name):
         pkgfile = os.path.join(dir, sname_pkg)
         if os.path.isfile(pkgfile):
             try:
-                f = open(pkgfile)
-            except OSError as msg:
+                f = otwórz(pkgfile)
+            except BłądSystemuOperacyjnego as msg:
                 sys.stderr.write("Can't open %s: %s\n" %
                                  (pkgfile, msg))
             else:
@@ -384,12 +384,12 @@ def get_data(package, resource):
     if spec is None:
         return None
     loader = spec.loader
-    if loader is None or not hasattr(loader, 'get_data'):
+    if loader is None or not ma_atrybut(loader, 'get_data'):
         return None
     # XXX needs test
     mod = (sys.modules.get(package) or
            importlib._bootstrap._load(spec))
-    if mod is None or not hasattr(mod, '__file__'):
+    if mod is None or not ma_atrybut(mod, '__file__'):
         return None
 
     # Modify the resource name to be compatible with the loader.get_data
@@ -460,7 +460,7 @@ def resolve_name(name, *, strict=False):
         pattern = _LENIENT_PATTERN
 
     if (m := pattern.match(name)) is None:
-        raise ValueError(f'invalid format: {name!r}')
+        raise BłądWartości(f'invalid format: {name!r}')
 
     gd = m.groupdict()
     if gd.get('cln'):
@@ -481,12 +481,12 @@ def resolve_name(name, *, strict=False):
                 mod = importlib.import_module(s)
                 parts.pop(0)
                 modname = s
-            except ImportError:
+            except BłądImportu:
                 break
     # if we reach this point, mod is the module, already imported, and
     # parts is the list of parts in the object hierarchy to be traversed, or
     # an empty list if just the module is wanted.
     result = mod
     for p in parts:
-        result = getattr(result, p)
+        result = pobierz_atrybut(result, p)
     return result

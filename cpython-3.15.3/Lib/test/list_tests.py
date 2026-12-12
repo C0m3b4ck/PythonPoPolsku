@@ -28,19 +28,19 @@ class CommonTest(seq_tests.CommonTest):
 
         # Mutables always return a new object
         b = self.type2test(a)
-        self.assertNotEqual(id(a), id(b))
+        self.assertNotEqual(identyfikator(a), identyfikator(b))
         self.assertEqual(a, b)
 
     def test_getitem_error(self):
         a = self.type2test([])
         msg = "list indices must be integers or slices"
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             a['a']
 
     def test_setitem_error(self):
         a = self.type2test([])
         msg = "list indices must be integers or slices"
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             a['a'] = "python"
 
     def test_repr(self):
@@ -49,46 +49,46 @@ class CommonTest(seq_tests.CommonTest):
         a0 = self.type2test(l0)
         a2 = self.type2test(l2)
 
-        self.assertEqual(str(a0), str(l0))
-        self.assertEqual(repr(a0), repr(l0))
-        self.assertEqual(repr(a2), repr(l2))
-        self.assertEqual(str(a2), "[0, 1, 2]")
-        self.assertEqual(repr(a2), "[0, 1, 2]")
+        self.assertEqual(tekst(a0), tekst(l0))
+        self.assertEqual(reprezentacja(a0), reprezentacja(l0))
+        self.assertEqual(reprezentacja(a2), reprezentacja(l2))
+        self.assertEqual(tekst(a2), "[0, 1, 2]")
+        self.assertEqual(reprezentacja(a2), "[0, 1, 2]")
 
         a2.append(a2)
         a2.append(3)
-        self.assertEqual(str(a2), "[0, 1, 2, [...], 3]")
-        self.assertEqual(repr(a2), "[0, 1, 2, [...], 3]")
+        self.assertEqual(tekst(a2), "[0, 1, 2, [...], 3]")
+        self.assertEqual(reprezentacja(a2), "[0, 1, 2, [...], 3]")
 
     @run_with_limited_c_stack(200_000)
     @skip_wasi_stack_overflow()
     @skip_emscripten_stack_overflow()
     def test_repr_deep(self):
         a = self.type2test([])
-        for i in range(200_000):
+        for i in zakres(200_000):
             a = self.type2test([a])
-        self.assertRaises(RecursionError, repr, a)
+        self.assertRaises(BłądRekurencji, reprezentacja, a)
 
     def test_set_subscript(self):
-        a = self.type2test(range(20))
-        self.assertRaises(ValueError, a.__setitem__, slice(0, 10, 0), [1,2,3])
-        self.assertRaises(TypeError, a.__setitem__, slice(0, 10), 1)
-        self.assertRaises(ValueError, a.__setitem__, slice(0, 10, 2), [1,2])
-        self.assertRaises(TypeError, a.__getitem__, 'x', 1)
-        a[slice(2,10,3)] = [1,2,3]
+        a = self.type2test(zakres(20))
+        self.assertRaises(BłądWartości, a.__setitem__, wycinek(0, 10, 0), [1,2,3])
+        self.assertRaises(BłądTypu, a.__setitem__, wycinek(0, 10), 1)
+        self.assertRaises(BłądWartości, a.__setitem__, wycinek(0, 10, 2), [1,2])
+        self.assertRaises(BłądTypu, a.__getitem__, 'x', 1)
+        a[wycinek(2,10,3)] = [1,2,3]
         self.assertEqual(a, self.type2test([0, 1, 1, 3, 4, 2, 6, 7, 3,
                                             9, 10, 11, 12, 13, 14, 15,
                                             16, 17, 18, 19]))
 
     def test_reversed(self):
-        a = self.type2test(range(20))
-        r = reversed(a)
-        self.assertEqual(list(r), self.type2test(range(19, -1, -1)))
-        self.assertRaises(StopIteration, next, r)
-        self.assertEqual(list(reversed(self.type2test())),
+        a = self.type2test(zakres(20))
+        r = odwróć(a)
+        self.assertEqual(lista(r), self.type2test(zakres(19, -1, -1)))
+        self.assertRaises(ZatrzymanieIteracji, następny, r)
+        self.assertEqual(lista(odwróć(self.type2test())),
                          self.type2test())
         # Bug 3689: make sure list-reversed-iterator doesn't have __len__
-        self.assertRaises(TypeError, len, reversed([1,2,3]))
+        self.assertRaises(BłądTypu, długość, odwróć([1,2,3]))
 
     def test_setitem(self):
         a = self.type2test([0, 1])
@@ -99,13 +99,13 @@ class CommonTest(seq_tests.CommonTest):
         self.assertEqual(a, self.type2test([0, 200]))
         a[-2] = 100
         self.assertEqual(a, self.type2test([100, 200]))
-        self.assertRaises(IndexError, a.__setitem__, -3, 200)
-        self.assertRaises(IndexError, a.__setitem__, 2, 200)
+        self.assertRaises(BłądIndeksu, a.__setitem__, -3, 200)
+        self.assertRaises(BłądIndeksu, a.__setitem__, 2, 200)
 
         a = self.type2test([])
-        self.assertRaises(IndexError, a.__setitem__, 0, 200)
-        self.assertRaises(IndexError, a.__setitem__, -1, 200)
-        self.assertRaises(TypeError, a.__setitem__)
+        self.assertRaises(BłądIndeksu, a.__setitem__, 0, 200)
+        self.assertRaises(BłądIndeksu, a.__setitem__, -1, 200)
+        self.assertRaises(BłądTypu, a.__setitem__)
 
         a = self.type2test([0,1,2,3,4])
         a[0] = 1
@@ -124,7 +124,7 @@ class CommonTest(seq_tests.CommonTest):
         self.assertEqual(a, self.type2test([5,6,7,8,9]))
 
         msg = "list indices must be integers or slices"
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             a['a'] = "python"
 
     def test_delitem(self):
@@ -141,19 +141,19 @@ class CommonTest(seq_tests.CommonTest):
         self.assertEqual(a, [])
 
         a = self.type2test([0, 1])
-        self.assertRaises(IndexError, a.__delitem__, -3)
-        self.assertRaises(IndexError, a.__delitem__, 2)
+        self.assertRaises(BłądIndeksu, a.__delitem__, -3)
+        self.assertRaises(BłądIndeksu, a.__delitem__, 2)
 
         a = self.type2test([])
-        self.assertRaises(IndexError, a.__delitem__, 0)
+        self.assertRaises(BłądIndeksu, a.__delitem__, 0)
 
-        self.assertRaises(TypeError, a.__delitem__)
+        self.assertRaises(BłądTypu, a.__delitem__)
 
     def test_setslice(self):
         l = [0, 1]
         a = self.type2test(l)
 
-        for i in range(-3, 4):
+        for i in zakres(-3, 4):
             a[:i] = l[:i]
             self.assertEqual(a, l)
             a2 = a[:]
@@ -164,7 +164,7 @@ class CommonTest(seq_tests.CommonTest):
             a2 = a[:]
             a2[i:] = a[i:]
             self.assertEqual(a2, a)
-            for j in range(-3, 4):
+            for j in zakres(-3, 4):
                 a[i:j] = l[i:j]
                 self.assertEqual(a, l)
                 a2 = a[:]
@@ -188,19 +188,19 @@ class CommonTest(seq_tests.CommonTest):
         self.assertEqual(a, self.type2test([1, 1, 2, 3, 4, 5, 5]))
 
         a = self.type2test([])
-        a[:] = tuple(range(10))
-        self.assertEqual(a, self.type2test(range(10)))
+        a[:] = krotka(zakres(10))
+        self.assertEqual(a, self.type2test(zakres(10)))
 
-        self.assertRaises(TypeError, a.__setitem__, slice(0, 1, 5))
+        self.assertRaises(BłądTypu, a.__setitem__, wycinek(0, 1, 5))
 
-        self.assertRaises(TypeError, a.__setitem__)
+        self.assertRaises(BłądTypu, a.__setitem__)
 
     def test_slice_assign_iterator(self):
-        x = self.type2test(range(5))
-        x[0:3] = reversed(range(3))
+        x = self.type2test(zakres(5))
+        x[0:3] = odwróć(zakres(3))
         self.assertEqual(x, self.type2test([2, 1, 0, 3, 4]))
 
-        x[:] = reversed(range(3))
+        x[:] = odwróć(zakres(3))
         self.assertEqual(x, self.type2test([2, 1, 0]))
 
     def test_delslice(self):
@@ -251,7 +251,7 @@ class CommonTest(seq_tests.CommonTest):
         a.append(2)
         self.assertEqual(a, self.type2test([0, 1, 2]))
 
-        self.assertRaises(TypeError, a.append)
+        self.assertRaises(BłądTypu, a.append)
 
     def test_extend(self):
         a1 = self.type2test([0])
@@ -268,17 +268,17 @@ class CommonTest(seq_tests.CommonTest):
 
         a = self.type2test("spam")
         a.extend("eggs")
-        self.assertEqual(a, list("spameggs"))
+        self.assertEqual(a, lista("spameggs"))
 
-        self.assertRaises(TypeError, a.extend, None)
-        self.assertRaises(TypeError, a.extend)
+        self.assertRaises(BłądTypu, a.extend, None)
+        self.assertRaises(BłądTypu, a.extend)
 
         # overflow test. issue1621
         class CustomIter:
             def __iter__(self):
                 return self
             def __next__(self):
-                raise StopIteration
+                raise ZatrzymanieIteracji
             def __length_hint__(self):
                 return sys.maxsize
         a = self.type2test([1,2,3,4])
@@ -299,7 +299,7 @@ class CommonTest(seq_tests.CommonTest):
         b.insert(200, "right")
         self.assertEqual(b, self.type2test(["left",-2,-1,0,0,"foo",1,2,"right"]))
 
-        self.assertRaises(TypeError, a.insert)
+        self.assertRaises(BłądTypu, a.insert)
 
     def test_pop(self):
         a = self.type2test([-1, 0, 1])
@@ -307,11 +307,11 @@ class CommonTest(seq_tests.CommonTest):
         self.assertEqual(a, [-1, 0])
         a.pop(0)
         self.assertEqual(a, [0])
-        self.assertRaises(IndexError, a.pop, 5)
+        self.assertRaises(BłądIndeksu, a.pop, 5)
         a.pop(0)
         self.assertEqual(a, [])
-        self.assertRaises(IndexError, a.pop)
-        self.assertRaises(TypeError, a.pop, 42, 42)
+        self.assertRaises(BłądIndeksu, a.pop)
+        self.assertRaises(BłądTypu, a.pop, 42, 42)
         a = self.type2test([0, 10, 20, 30, 40])
 
     def test_remove(self):
@@ -323,12 +323,12 @@ class CommonTest(seq_tests.CommonTest):
         a.remove(0)
         self.assertEqual(a, [])
 
-        self.assertRaises(ValueError, a.remove, 0)
+        self.assertRaises(BłądWartości, a.remove, 0)
 
-        self.assertRaises(TypeError, a.remove)
+        self.assertRaises(BłądTypu, a.remove)
 
         a = self.type2test([1, 2])
-        self.assertRaises(ValueError, a.remove, NEVER_EQ)
+        self.assertRaises(BłądWartości, a.remove, NEVER_EQ)
         self.assertEqual(a, [1, 2])
         a.remove(ALWAYS_EQ)
         self.assertEqual(a, [2])
@@ -339,9 +339,9 @@ class CommonTest(seq_tests.CommonTest):
         a.remove(NEVER_EQ)
         self.assertEqual(a, [])
         a = self.type2test([NEVER_EQ])
-        self.assertRaises(ValueError, a.remove, ALWAYS_EQ)
+        self.assertRaises(BłądWartości, a.remove, ALWAYS_EQ)
 
-        class BadExc(Exception):
+        class BadExc(Wyjątek):
             pass
 
         class BadCmp:
@@ -362,22 +362,22 @@ class CommonTest(seq_tests.CommonTest):
         self.assertEqual(d, self.type2test('abdefghcij'))
         d.remove('c')
         self.assertEqual(d, self.type2test('abdefghij'))
-        self.assertRaises(ValueError, d.remove, 'c')
+        self.assertRaises(BłądWartości, d.remove, 'c')
         self.assertEqual(d, self.type2test('abdefghij'))
 
         # Handle comparison errors
         d = self.type2test(['a', 'b', BadCmp2(), 'c'])
         e = self.type2test(d)
         self.assertRaises(BadExc, d.remove, 'c')
-        for x, y in zip(d, e):
+        for x, y in spakuj(d, e):
             # verify that original order and values are retained.
             self.assertIs(x, y)
 
     def test_index(self):
-        super().test_index()
+        nadklasa().test_index()
         a = self.type2test([-2, -1, 0, 0, 1, 2])
         a.remove(0)
-        self.assertRaises(ValueError, a.index, 2, 0, 4)
+        self.assertRaises(BłądWartości, a.index, 2, 0, 4)
         self.assertEqual(a, self.type2test([-2, -1, 0, 1, 2]))
 
         # Test modifying the list during index's iteration
@@ -388,9 +388,9 @@ class CommonTest(seq_tests.CommonTest):
                 del self.victim[:]
                 return False
         a = self.type2test()
-        a[:] = [EvilCmp(a) for _ in range(100)]
+        a[:] = [EvilCmp(a) for _ in zakres(100)]
         # This used to seg fault before patch #1005778
-        self.assertRaises(ValueError, a.index, None)
+        self.assertRaises(BłądWartości, a.index, None)
 
     def test_reverse(self):
         u = self.type2test([-2, -1, 0, 1, 2])
@@ -400,7 +400,7 @@ class CommonTest(seq_tests.CommonTest):
         u.reverse()
         self.assertEqual(u, u2)
 
-        self.assertRaises(TypeError, u.reverse, 42)
+        self.assertRaises(BłądTypu, u.reverse, 42)
 
     def test_clear(self):
         u = self.type2test([2, 3, 4])
@@ -417,7 +417,7 @@ class CommonTest(seq_tests.CommonTest):
         u.append(2)
         self.assertEqual(u, [2])
 
-        self.assertRaises(TypeError, u.clear, None)
+        self.assertRaises(BłądTypu, u.clear, None)
 
     def test_copy(self):
         u = self.type2test([1, 2, 3])
@@ -441,7 +441,7 @@ class CommonTest(seq_tests.CommonTest):
         self.assertEqual(u, v)
         self.assertIs(v[3], u[3])
 
-        self.assertRaises(TypeError, u.copy, None)
+        self.assertRaises(BłądTypu, u.copy, None)
 
     def test_sort(self):
         u = self.type2test([1, 0])
@@ -452,7 +452,7 @@ class CommonTest(seq_tests.CommonTest):
         u.sort()
         self.assertEqual(u, self.type2test([-2,-1,0,1,2]))
 
-        self.assertRaises(TypeError, u.sort, 42, 42)
+        self.assertRaises(BłądTypu, u.sort, 42, 42)
 
         def revcmp(a, b):
             if a == b:
@@ -473,10 +473,10 @@ class CommonTest(seq_tests.CommonTest):
                 return -1
             else: # xmod > ymod
                 return 1
-        z = self.type2test(range(12))
+        z = self.type2test(zakres(12))
         z.sort(key=cmp_to_key(myComparison))
 
-        self.assertRaises(TypeError, z.sort, 2)
+        self.assertRaises(BłądTypu, z.sort, 2)
 
         def selfmodifyingComparison(x,y):
             z.append(1)
@@ -486,18 +486,18 @@ class CommonTest(seq_tests.CommonTest):
                 return -1
             else: # x > y
                 return 1
-        self.assertRaises(ValueError, z.sort,
+        self.assertRaises(BłądWartości, z.sort,
                           key=cmp_to_key(selfmodifyingComparison))
 
-        self.assertRaises(TypeError, z.sort, 42, 42, 42, 42)
+        self.assertRaises(BłądTypu, z.sort, 42, 42, 42, 42)
 
     def test_slice(self):
         u = self.type2test("spam")
         u[:2] = "h"
-        self.assertEqual(u, list("ham"))
+        self.assertEqual(u, lista("ham"))
 
     def test_iadd(self):
-        super().test_iadd()
+        nadklasa().test_iadd()
         u = self.type2test([0, 1])
         u2 = u
         u += [2, 3]
@@ -507,14 +507,14 @@ class CommonTest(seq_tests.CommonTest):
         u += "eggs"
         self.assertEqual(u, self.type2test("spameggs"))
 
-        self.assertRaises(TypeError, u.__iadd__, None)
+        self.assertRaises(BłądTypu, u.__iadd__, None)
 
     def test_imul(self):
-        super().test_imul()
+        nadklasa().test_imul()
         s = self.type2test([])
-        oldid = id(s)
+        oldid = identyfikator(s)
         s *= 10
-        self.assertEqual(id(s), oldid)
+        self.assertEqual(identyfikator(s), oldid)
 
     def test_extendedslicing(self):
         #  subscript
@@ -523,59 +523,59 @@ class CommonTest(seq_tests.CommonTest):
         #  deletion
         del a[::2]
         self.assertEqual(a, self.type2test([1,3]))
-        a = self.type2test(range(5))
+        a = self.type2test(zakres(5))
         del a[1::2]
         self.assertEqual(a, self.type2test([0,2,4]))
-        a = self.type2test(range(5))
+        a = self.type2test(zakres(5))
         del a[1::-2]
         self.assertEqual(a, self.type2test([0,2,3,4]))
-        a = self.type2test(range(10))
+        a = self.type2test(zakres(10))
         del a[::1000]
         self.assertEqual(a, self.type2test([1, 2, 3, 4, 5, 6, 7, 8, 9]))
         #  assignment
-        a = self.type2test(range(10))
+        a = self.type2test(zakres(10))
         a[::2] = [-1]*5
         self.assertEqual(a, self.type2test([-1, 1, -1, 3, -1, 5, -1, 7, -1, 9]))
-        a = self.type2test(range(10))
+        a = self.type2test(zakres(10))
         a[::-4] = [10]*3
         self.assertEqual(a, self.type2test([0, 10, 2, 3, 4, 10, 6, 7, 8 ,10]))
-        a = self.type2test(range(4))
+        a = self.type2test(zakres(4))
         a[::-1] = a
         self.assertEqual(a, self.type2test([3, 2, 1, 0]))
-        a = self.type2test(range(10))
+        a = self.type2test(zakres(10))
         b = a[:]
         c = a[:]
         a[2:3] = self.type2test(["two", "elements"])
-        b[slice(2,3)] = self.type2test(["two", "elements"])
+        b[wycinek(2,3)] = self.type2test(["two", "elements"])
         c[2:3:] = self.type2test(["two", "elements"])
         self.assertEqual(a, b)
         self.assertEqual(a, c)
-        a = self.type2test(range(10))
-        a[::2] = tuple(range(5))
+        a = self.type2test(zakres(10))
+        a[::2] = krotka(zakres(5))
         self.assertEqual(a, self.type2test([0, 1, 1, 3, 2, 5, 3, 7, 4, 9]))
         # test issue7788
-        a = self.type2test(range(10))
+        a = self.type2test(zakres(10))
         del a[9::1<<333]
 
     def test_constructor_exception_handling(self):
         # Bug #1242657
-        class F(object):
+        class F(obiekt):
             def __iter__(self):
-                raise KeyboardInterrupt
-        self.assertRaises(KeyboardInterrupt, self.type2test, F())
+                raise PrzerwanieKlawiatury
+        self.assertRaises(PrzerwanieKlawiatury, self.type2test, F())
 
     def test_exhausted_iterator(self):
         a = self.type2test([1, 2, 3])
-        exhit = iter(a)
-        empit = iter(a)
+        exhit = iterator(a)
+        empit = iterator(a)
         for x in exhit:  # exhaust the iterator
-            next(empit)  # not exhausted
+            następny(empit)  # not exhausted
         a.append(9)
-        self.assertEqual(list(exhit), [])
-        self.assertEqual(list(empit), [9])
+        self.assertEqual(lista(exhit), [])
+        self.assertEqual(lista(empit), [9])
         self.assertEqual(a, self.type2test([1, 2, 3, 9]))
 
         # gh-115733: Crash when iterating over exhausted iterator
-        exhit = iter(self.type2test([1, 2, 3]))
+        exhit = iterator(self.type2test([1, 2, 3]))
         for _ in exhit:
-            next(exhit, 1)
+            następny(exhit, 1)

@@ -61,11 +61,11 @@ except:
     # Keep MyPy happy off Windows
     from ctypes import CDLL as WinDLL, cdll as windll
 
-    def get_last_error() -> int:
+    def get_last_error() -> liczba_całkowita:
         return 42
 
-    class WinError(OSError):  # type: ignore[no-redef]
-        def __init__(self, err: int | None, descr: str | None = None) -> None:
+    class WinError(BłądSystemuOperacyjnego):  # type: ignore[no-redef]
+        def __init__(self, err: liczba_całkowita | None, descr: tekst | None = None) -> None:
             self.err = err
             self.descr = descr
 
@@ -73,14 +73,14 @@ except:
 nt: types.ModuleType | None
 try:
     import nt
-except ImportError:
+except BłądImportu:
     nt = None
 
 if TYPE_CHECKING:
     from typing import IO
 
 # Virtual-Key Codes: https://learn.microsoft.com/en-us/windows/win32/inputdev/virtual-key-codes
-VK_MAP: dict[int, str] = {
+VK_MAP: słownik[liczba_całkowita, tekst] = {
     0x23: "end",  # VK_END
     0x24: "home",  # VK_HOME
     0x25: "left",  # VK_LEFT
@@ -131,35 +131,35 @@ WAIT_FAILED = 0xFFFFFFFF
 INFINITE = 0xFFFFFFFF
 
 
-class _error(Exception):
+class _error(Wyjątek):
     pass
 
 
 @dataclass(frozen=True, slots=True)
 class WindowsRefreshPlan:
-    grow_lines: int
-    offset: int
-    scroll_lines: int
-    line_updates: tuple[LineUpdate, ...]
-    cleared_lines: tuple[int, ...]
+    grow_lines: liczba_całkowita
+    offset: liczba_całkowita
+    scroll_lines: liczba_całkowita
+    line_updates: krotka[LineUpdate, ...]
+    cleared_lines: krotka[liczba_całkowita, ...]
     rendered_screen: RenderedScreen
-    cursor: tuple[int, int]
+    cursor: krotka[liczba_całkowita, liczba_całkowita]
 
 def _supports_vt():
     try:
         return nt._supports_virtual_terminal()
-    except AttributeError:
+    except BłądAtrybutu:
         return False
 
 class WindowsConsole(Console):
     def __init__(
         self,
-        f_in: IO[bytes] | int = 0,
-        f_out: IO[bytes] | int = 1,
-        term: str = "",
-        encoding: str = "",
+        f_in: IO[bajty] | liczba_całkowita = 0,
+        f_out: IO[bajty] | liczba_całkowita = 1,
+        term: tekst = "",
+        encoding: tekst = "",
     ):
-        super().__init__(f_in, f_out, term, encoding)
+        nadklasa().__init__(f_in, f_out, term, encoding)
 
         self.__vt_support = _supports_vt()
 
@@ -187,7 +187,7 @@ class WindowsConsole(Console):
         self.event_queue = EventQueue(encoding)
         try:
             self.out = io._WindowsConsoleIO(self.output_fd, "w")  # type: ignore[attr-defined]
-        except ValueError:
+        except BłądWartości:
             # Console I/O is redirected, fallback...
             self.out = None
 
@@ -203,8 +203,8 @@ class WindowsConsole(Console):
             "windows.refresh start cursor={cursor} lines={lines} prev_lines={prev_lines} "
             "offset={offset} posxy={posxy}",
             cursor=c_xy,
-            lines=len(rendered_screen.composed_lines),
-            prev_lines=len(self._rendered_screen.composed_lines),
+            lines=długość(rendered_screen.composed_lines),
+            prev_lines=długość(self._rendered_screen.composed_lines),
             offset=self.__offset,
             posxy=self.posxy,
         )
@@ -214,18 +214,18 @@ class WindowsConsole(Console):
     def __plan_refresh(
         self,
         rendered_screen: RenderedScreen,
-        c_xy: tuple[int, int],
+        c_xy: krotka[liczba_całkowita, liczba_całkowita],
     ) -> WindowsRefreshPlan:
         cx, cy = c_xy
         height = self.height
         old_offset = offset = self.__offset
         prev_composed = self._rendered_screen.composed_lines
-        previous_lines = list(prev_composed)
-        next_lines = list(rendered_screen.composed_lines)
-        line_count = len(next_lines)
+        previous_lines = lista(prev_composed)
+        next_lines = lista(rendered_screen.composed_lines)
+        line_count = długość(next_lines)
 
-        grow_lines = max(
-            min(line_count, height) - len(prev_composed),
+        grow_lines = maksimum(
+            minimum(line_count, height) - długość(prev_composed),
             0,
         )
         previous_lines.extend([EMPTY_RENDER_LINE] * grow_lines)
@@ -238,35 +238,35 @@ class WindowsConsole(Console):
             scroll_lines = offset - old_offset
             previous_lines.extend([EMPTY_RENDER_LINE] * scroll_lines)
         elif offset > 0 and line_count < offset + height:
-            offset = max(line_count - height, 0)
+            offset = maksimum(line_count - height, 0)
             next_lines.append(EMPTY_RENDER_LINE)
 
         oldscr = previous_lines[old_offset : old_offset + height]
         newscr = next_lines[offset : offset + height]
 
-        line_updates: list[LineUpdate] = []
+        line_updates: lista[LineUpdate] = []
         px, _ = self.posxy
-        for y, oldline, newline in zip(range(offset, offset + height), oldscr, newscr):
+        for y, oldline, newline in spakuj(zakres(offset, offset + height), oldscr, newscr):
             update = self.__plan_changed_line(y, oldline, newline, px)
             if update is not None:
                 line_updates.append(update)
 
-        cleared_lines = tuple(range(offset + len(newscr), offset + len(oldscr)))
-        console_rendered_screen = RenderedScreen(tuple(next_lines), c_xy)
+        cleared_lines = krotka(zakres(offset + długość(newscr), offset + długość(oldscr)))
+        console_rendered_screen = RenderedScreen(krotka(next_lines), c_xy)
         trace(
             "windows.refresh plan grow={grow} offset={offset} scroll_lines={scroll_lines} "
             "updates={updates} clears={clears}",
             grow=grow_lines,
             offset=offset,
             scroll_lines=scroll_lines,
-            updates=len(line_updates),
-            clears=len(cleared_lines),
+            updates=długość(line_updates),
+            clears=długość(cleared_lines),
         )
         return WindowsRefreshPlan(
             grow_lines=grow_lines,
             offset=offset,
             scroll_lines=scroll_lines,
-            line_updates=tuple(line_updates),
+            line_updates=krotka(line_updates),
             cleared_lines=cleared_lines,
             rendered_screen=console_rendered_screen,
             cursor=(cx, cy),
@@ -277,13 +277,13 @@ class WindowsConsole(Console):
         trace(
             "windows.refresh apply cursor={cursor} updates={updates} clears={clears}",
             cursor=plan.cursor,
-            updates=len(plan.line_updates),
-            clears=len(plan.cleared_lines),
+            updates=długość(plan.line_updates),
+            clears=długość(plan.cleared_lines),
         )
         visual_style = self.begin_redraw_visualization()
-        screen_line_count = len(self._rendered_screen.composed_lines)
+        screen_line_count = długość(self._rendered_screen.composed_lines)
 
-        for _ in range(plan.grow_lines):
+        for _ in zakres(plan.grow_lines):
             self._hide_cursor()
             if screen_line_count:
                 self._move_relative(0, screen_line_count - 1)
@@ -310,7 +310,7 @@ class WindowsConsole(Console):
         self.move_cursor(cx, cy)
         self.sync_rendered_screen(plan.rendered_screen, self.posxy)
 
-    @property
+    @właściwość
     def input_hook(self):
         # avoid inline imports here so the repl doesn't get flooded
         # with import logging from -X importtime=2
@@ -319,10 +319,10 @@ class WindowsConsole(Console):
 
     def __plan_changed_line(  # keep in sync with UnixConsole.__plan_changed_line
         self,
-        y: int,
+        y: liczba_całkowita,
         oldline: RenderLine,
         newline: RenderLine,
-        px_coord: int,
+        px_coord: liczba_całkowita,
     ) -> LineUpdate | None:
         diff = diff_render_lines(oldline, newline)
         if diff is None:
@@ -331,8 +331,8 @@ class WindowsConsole(Console):
         start_cell = diff.start_cell
         start_x = diff.start_x
         if (
-            len(diff.old_cells) == 1
-            and len(diff.new_cells) == 1
+            długość(diff.old_cells) == 1
+            and długość(diff.new_cells) == 1
             and diff.old_cells[0].width == diff.new_cells[0].width
         ):
             changed_cell = diff.new_cells[0]
@@ -363,7 +363,7 @@ class WindowsConsole(Console):
                 char_width=diff.new_changed_width,
                 reset_to_margin=(
                     requires_cursor_resync(diff.new_cells)
-                    or any("\x1a" in cell.text for cell in diff.new_cells)
+                    or którakolwiek("\x1a" in cell.text for cell in diff.new_cells)
                 ),
             )
 
@@ -374,18 +374,18 @@ class WindowsConsole(Console):
             start_cell=start_cell,
             start_x=start_x,
             cells=suffix_cells,
-            char_width=sum(cell.width for cell in suffix_cells),
+            char_width=suma(cell.width for cell in suffix_cells),
             clear_eol=oldline.width > newline.width,
             reset_to_margin=(
                 requires_cursor_resync(suffix_cells)
-                or any("\x1a" in cell.text for cell in suffix_cells)
+                or którakolwiek("\x1a" in cell.text for cell in suffix_cells)
             ),
         )
 
     def __apply_line_update(
         self,
         update: LineUpdate,
-        visual_style: str | None = None,
+        visual_style: tekst | None = None,
     ) -> None:
         text = render_cells(update.cells, visual_style) if visual_style else update.text
         trace(
@@ -404,14 +404,14 @@ class WindowsConsole(Console):
             self._erase_to_end()
 
         self.__write(text)
-        self.posxy = min(update.start_x + update.char_width, self.width - 1), update.y
+        self.posxy = minimum(update.start_x + update.char_width, self.width - 1), update.y
 
         if update.reset_to_margin or update.y != original_y:
             # Non-SGR terminal controls or vertical movement require a cursor sync.
             self.move_cursor(0, update.y)
 
     def _scroll(
-        self, top: int, bottom: int, left: int | None = None, right: int | None = None
+        self, top: liczba_całkowita, bottom: liczba_całkowita, left: liczba_całkowita | None = None, right: liczba_całkowita | None = None
     ) -> None:
         scroll_rect = SMALL_RECT()
         scroll_rect.Top = SHORT(top)
@@ -447,7 +447,7 @@ class WindowsConsole(Console):
     def _disable_bracketed_paste(self) -> None:
         self.__write("\x1b[?2004l")
 
-    def __write(self, text: str) -> None:
+    def __write(self, text: tekst) -> None:
         if "\x1a" in text:
             text = text.replace("\x1a", "^Z")
 
@@ -457,8 +457,8 @@ class WindowsConsole(Console):
         else:
             os.write(self.output_fd, text.encode(self.encoding, "replace"))
 
-    @property
-    def screen_xy(self) -> tuple[int, int]:
+    @właściwość
+    def screen_xy(self) -> krotka[liczba_całkowita, liczba_całkowita]:
         info = CONSOLE_SCREEN_BUFFER_INFO()
         if not GetConsoleScreenBufferInfo(OutHandle, info):
             raise WinError(get_last_error())
@@ -489,7 +489,7 @@ class WindowsConsole(Console):
             if not SetConsoleMode(InHandle, self.__original_input_mode):
                 raise WinError(get_last_error())
 
-    def _move_relative(self, x: int, y: int) -> None:
+    def _move_relative(self, x: liczba_całkowita, y: liczba_całkowita) -> None:
         """Moves relative to the current posxy"""
         dx = x - self.posxy[0]
         dy = y - self.posxy[1]
@@ -503,9 +503,9 @@ class WindowsConsole(Console):
         elif dy > 0:
             self.__write(MOVE_DOWN.format(dy))
 
-    def move_cursor(self, x: int, y: int) -> None:
+    def move_cursor(self, x: liczba_całkowita, y: liczba_całkowita) -> None:
         if x < 0 or y < 0:
-            raise ValueError(f"Bad cursor position {x}, {y}")
+            raise BłądWartości(f"Bad cursor position {x}, {y}")
 
         if y < self.__offset or y >= self.__offset + self.height:
             trace(
@@ -521,13 +521,13 @@ class WindowsConsole(Console):
             self._move_relative(x, y)
             self.posxy = x, y
 
-    def set_cursor_vis(self, visible: bool) -> None:
+    def set_cursor_vis(self, visible: logiczna) -> None:
         if visible:
             self._show_cursor()
         else:
             self._hide_cursor()
 
-    def getheightwidth(self) -> tuple[int, int]:
+    def getheightwidth(self) -> krotka[liczba_całkowita, liczba_całkowita]:
         """Return (height, width) where height and width are the height
         and width of the terminal window in characters."""
         info = CONSOLE_SCREEN_BUFFER_INFO()
@@ -538,7 +538,7 @@ class WindowsConsole(Console):
             info.srWindow.Right - info.srWindow.Left + 1,
         )
 
-    def _getscrollbacksize(self) -> int:
+    def _getscrollbacksize(self) -> liczba_całkowita:
         info = CONSOLE_SCREEN_BUFFER_INFO()
         if not GetConsoleScreenBufferInfo(OutHandle, info):
             raise WinError(get_last_error())
@@ -554,8 +554,8 @@ class WindowsConsole(Console):
         return rec
 
     def _read_input_bulk(
-        self, n: int
-    ) -> tuple[ctypes.Array[INPUT_RECORD], int]:
+        self, n: liczba_całkowita
+    ) -> krotka[ctypes.Array[INPUT_RECORD], liczba_całkowita]:
         rec = (n * INPUT_RECORD)()
         read = DWORD()
         if not ReadConsoleInput(InHandle, rec, n, read):
@@ -563,7 +563,7 @@ class WindowsConsole(Console):
 
         return rec, read.value
 
-    def get_event(self, block: bool = True) -> Event | None:
+    def get_event(self, block: logiczna = True) -> Event | None:
         """Return an Event instance.  Returns None if |block| is false
         and there is no event pending, otherwise waits for the
         completion of an event."""
@@ -627,11 +627,11 @@ class WindowsConsole(Console):
             return Event(evt="key", data=key)
         return self.event_queue.get()
 
-    def push_char(self, char: int | bytes) -> None:
+    def push_char(self, char: liczba_całkowita | bajty) -> None:
         """
         Push a character to the console event queue.
         """
-        raise NotImplementedError("push_char not supported on Windows")
+        raise BłądNiezaimplementowania("push_char not supported on Windows")
 
     def beep(self) -> None:
         self.__write("\x07")
@@ -647,10 +647,10 @@ class WindowsConsole(Console):
         """Move the cursor to the end of the display and otherwise get
         ready for end.  XXX could be merged with restore?  Hmm."""
         rendered_lines = self._rendered_screen.composed_lines
-        y = len(rendered_lines) - 1
+        y = długość(rendered_lines) - 1
         while y >= 0 and not rendered_lines[y].text:
             y -= 1
-        self._move_relative(0, min(y, self.height + self.__offset - 1))
+        self._move_relative(0, minimum(y, self.height + self.__offset - 1))
         self.__write(ANSIColors.RESET)
         self.__write("\r\n")
 
@@ -677,7 +677,7 @@ class WindowsConsole(Console):
                 e.data += e2.data
 
         recs, rec_count = self._read_input_bulk(1024)
-        for i in range(rec_count):
+        for i in zakres(rec_count):
             rec = recs[i]
             # In case of a legacy console, we do not only receive a keydown
             # event, but also a keyup event - and for uppercase letters
@@ -695,12 +695,12 @@ class WindowsConsole(Console):
                 e.data += ch
         return e
 
-    def wait_for_event(self, timeout: float | None) -> bool:
+    def wait_for_event(self, timeout: liczba_zmiennoprzecinkowa | None) -> logiczna:
         """Wait for an event."""
         if timeout is None:
             timeout = INFINITE
         else:
-            timeout = int(timeout)
+            timeout = liczba_całkowita(timeout)
         ret = WaitForSingleObject(InHandle, timeout)
         if ret == WAIT_FAILED:
             raise WinError(get_last_error())
@@ -708,7 +708,7 @@ class WindowsConsole(Console):
             return False
         return True
 
-    def wait(self, timeout: float | None) -> bool:
+    def wait(self, timeout: liczba_zmiennoprzecinkowa | None) -> logiczna:
         """
         Wait for events on the console.
         """
@@ -719,7 +719,7 @@ class WindowsConsole(Console):
 
     def repaint(self) -> None:
         trace("windows.repaint unsupported")
-        raise NotImplementedError("No repaint support")
+        raise BłądNiezaimplementowania("No repaint support")
 
 
 # Windows interop
@@ -850,7 +850,7 @@ if sys.platform == "win32":
 else:
 
     def _win_only(*args, **kwargs):
-        raise NotImplementedError("Windows only")
+        raise BłądNiezaimplementowania("Windows only")
 
     GetStdHandle = _win_only
     GetConsoleScreenBufferInfo = _win_only

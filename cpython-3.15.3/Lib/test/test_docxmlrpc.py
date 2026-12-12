@@ -34,7 +34,7 @@ def make_server():
             "can be used by POSTing to /RPC2. Try self.add, too.")
 
         # Create and register classes and functions
-        class TestClass(object):
+        class TestClass(obiekt):
             def test_method(self, arg):
                 """Test method's docs. This method truly does very little."""
                 self.arg = arg
@@ -50,12 +50,12 @@ def make_server():
             """
             return x + y
 
-        def annotation(x: int):
+        def annotation(x: liczba_całkowita):
             """ Use function annotations. """
             return x
 
         class ClassWithAnnotation:
-            def method_annotation(self, x: bytes):
+            def method_annotation(self, x: bajty):
                 return x.decode()
 
         serv.register_function(add)

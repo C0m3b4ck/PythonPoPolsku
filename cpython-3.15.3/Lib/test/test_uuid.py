@@ -23,7 +23,7 @@ def importable(name):
     try:
         __import__(name)
         return True
-    except ModuleNotFoundError:
+    except NieZnalezionoModułu:
         return False
 
 
@@ -44,7 +44,7 @@ class BaseTestUUID:
         self.assertEqual(nil_uuid, self.uuid.UUID(s))
         self.assertEqual(nil_uuid, self.uuid.UUID(int=i))
         self.assertEqual(nil_uuid.int, i)
-        self.assertEqual(str(nil_uuid), s)
+        self.assertEqual(tekst(nil_uuid), s)
         # The Nil UUID falls within the range of the Apollo NCS variant as per
         # RFC 9562.
         # See https://www.rfc-editor.org/rfc/rfc9562.html#section-5.9-4
@@ -64,7 +64,7 @@ class BaseTestUUID:
         self.assertEqual(max_uuid, self.uuid.UUID(s))
         self.assertEqual(max_uuid, self.uuid.UUID(int=i))
         self.assertEqual(max_uuid.int, i)
-        self.assertEqual(str(max_uuid), s)
+        self.assertEqual(tekst(max_uuid), s)
         # The Max UUID falls within the range of the "yet-to-be defined" future
         # UUID variant as per RFC 9562.
         # See https://www.rfc-editor.org/rfc/rfc9562.html#section-5.10-4
@@ -223,8 +223,8 @@ class BaseTestUUID:
                       self.uuid.UUID(fields=fields), self.uuid.UUID(int=integer),
                       self.uuid.UUID(urn)]:
                 # Test all conversions and properties of the UUID object.
-                equal(str(u), string)
-                equal(int(u), integer)
+                equal(tekst(u), string)
+                equal(liczba_całkowita(u), integer)
                 equal(u.bytes, bytes)
                 equal(u.bytes_le, bytes_le)
                 equal(u.fields, fields)
@@ -249,14 +249,14 @@ class BaseTestUUID:
                     equal(u, v)
 
             # Bug 7380: "bytes" and "bytes_le" should give the same type.
-            equal(type(u.bytes), builtins.bytes)
-            equal(type(u.bytes_le), builtins.bytes)
+            equal(rodzaj(u.bytes), builtins.bytes)
+            equal(rodzaj(u.bytes_le), builtins.bytes)
 
             ascending.append(u)
 
         # Test comparison of UUIDs.
-        for i in range(len(ascending)):
-            for j in range(len(ascending)):
+        for i in zakres(długość(ascending)):
+            for j in zakres(długość(ascending)):
                 equal(i < j, ascending[i] < ascending[j])
                 equal(i <= j, ascending[i] <= ascending[j])
                 equal(i == j, ascending[i] == ascending[j])
@@ -271,8 +271,8 @@ class BaseTestUUID:
         equal(ascending, resorted)
 
     def test_exceptions(self):
-        badvalue = lambda f: self.assertRaises(ValueError, f)
-        badtype = lambda f: self.assertRaises(TypeError, f)
+        badvalue = lambda f: self.assertRaises(BłądWartości, f)
+        badtype = lambda f: self.assertRaises(BłądTypu, f)
 
         # Badly formed hex strings.
         badvalue(lambda: self.uuid.UUID(''))
@@ -340,30 +340,30 @@ class BaseTestUUID:
                 for bble in [[], [('bytes_le', b)]]:
                     for ii in [[], [('int', i)]]:
                         for ff in [[], [('fields', f)]]:
-                            args = dict(hh + bb + bble + ii + ff)
-                            if len(args) != 0:
+                            args = słownik(hh + bb + bble + ii + ff)
+                            if długość(args) != 0:
                                 badtype(lambda: self.uuid.UUID(h, **args))
-                            if len(args) != 1:
+                            if długość(args) != 1:
                                 badtype(lambda: self.uuid.UUID(**args))
 
         # Immutability.
         u = self.uuid.UUID(h)
-        badtype(lambda: setattr(u, 'hex', h))
-        badtype(lambda: setattr(u, 'bytes', b))
-        badtype(lambda: setattr(u, 'bytes_le', b))
-        badtype(lambda: setattr(u, 'fields', f))
-        badtype(lambda: setattr(u, 'int', i))
-        badtype(lambda: setattr(u, 'time_low', 0))
-        badtype(lambda: setattr(u, 'time_mid', 0))
-        badtype(lambda: setattr(u, 'time_hi_version', 0))
-        badtype(lambda: setattr(u, 'time_hi_version', 0))
-        badtype(lambda: setattr(u, 'clock_seq_hi_variant', 0))
-        badtype(lambda: setattr(u, 'clock_seq_low', 0))
-        badtype(lambda: setattr(u, 'node', 0))
+        badtype(lambda: ustaw_atrybut(u, 'hex', h))
+        badtype(lambda: ustaw_atrybut(u, 'bytes', b))
+        badtype(lambda: ustaw_atrybut(u, 'bytes_le', b))
+        badtype(lambda: ustaw_atrybut(u, 'fields', f))
+        badtype(lambda: ustaw_atrybut(u, 'int', i))
+        badtype(lambda: ustaw_atrybut(u, 'time_low', 0))
+        badtype(lambda: ustaw_atrybut(u, 'time_mid', 0))
+        badtype(lambda: ustaw_atrybut(u, 'time_hi_version', 0))
+        badtype(lambda: ustaw_atrybut(u, 'time_hi_version', 0))
+        badtype(lambda: ustaw_atrybut(u, 'clock_seq_hi_variant', 0))
+        badtype(lambda: ustaw_atrybut(u, 'clock_seq_low', 0))
+        badtype(lambda: ustaw_atrybut(u, 'node', 0))
 
         # Comparison with a non-UUID object
-        badtype(lambda: u < object())
-        badtype(lambda: u > object())
+        badtype(lambda: u < obiekt())
+        badtype(lambda: u > obiekt())
 
     def test_getnode(self):
         node1 = self.uuid.getnode()
@@ -384,7 +384,7 @@ class BaseTestUUID:
                                    is_safe=is_safe)
                 check(copy.copy(u), u)
                 check(copy.deepcopy(u), u)
-                for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+                for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
                     with self.subTest(protocol=proto):
                         check(pickle.loads(pickle.dumps(u, proto)), u)
 
@@ -529,14 +529,14 @@ class BaseTestUUID:
         # the value from too_large_getter above.
         try:
             self.uuid.uuid1(node=node)
-        except ValueError:
+        except BłądWartości:
             self.fail('uuid1 was given an invalid node ID')
 
     def test_uuid1(self):
         equal = self.assertEqual
 
         # Make sure uuid1() generates UUIDs that are actually version 1.
-        for u in [self.uuid.uuid1() for i in range(10)]:
+        for u in [self.uuid.uuid1() for i in zakres(10)]:
             equal(u.variant, self.uuid.RFC_4122)
             equal(u.version, 1)
             self.assertIn(u.is_safe, {self.uuid.SafeUUID.safe,
@@ -545,9 +545,9 @@ class BaseTestUUID:
 
         # Make sure the generated UUIDs are actually unique.
         uuids = {}
-        for u in [self.uuid.uuid1() for i in range(1000)]:
+        for u in [self.uuid.uuid1() for i in zakres(1000)]:
             uuids[u] = 1
-        equal(len(uuids.keys()), 1000)
+        equal(długość(uuids.keys()), 1000)
 
         # Make sure the supplied node ID appears in the UUID.
         u = self.uuid.uuid1(0)
@@ -577,7 +577,7 @@ class BaseTestUUID:
     def test_uuid1_safe(self):
         try:
             import _uuid
-        except ImportError:
+        except BłądImportu:
             has_uuid_generate_time_safe = False
         else:
             has_uuid_generate_time_safe = _uuid.has_uuid_generate_time_safe
@@ -667,7 +667,7 @@ class BaseTestUUID:
             equal(u.variant, self.uuid.RFC_4122)
             equal(u.version, 3)
             equal(u, self.uuid.UUID(v))
-            equal(str(u), v)
+            equal(tekst(u), v)
 
         # Test some known version-3 UUIDs with name passed as a string
         for u, v in [(self.uuid.uuid3(self.uuid.NAMESPACE_DNS, 'python.org'),
@@ -682,21 +682,21 @@ class BaseTestUUID:
             equal(u.variant, self.uuid.RFC_4122)
             equal(u.version, 3)
             equal(u, self.uuid.UUID(v))
-            equal(str(u), v)
+            equal(tekst(u), v)
 
     def test_uuid4(self):
         equal = self.assertEqual
 
         # Make sure uuid4() generates UUIDs that are actually version 4.
-        for u in [self.uuid.uuid4() for i in range(10)]:
+        for u in [self.uuid.uuid4() for i in zakres(10)]:
             equal(u.variant, self.uuid.RFC_4122)
             equal(u.version, 4)
 
         # Make sure the generated UUIDs are actually unique.
         uuids = {}
-        for u in [self.uuid.uuid4() for i in range(1000)]:
+        for u in [self.uuid.uuid4() for i in zakres(1000)]:
             uuids[u] = 1
-        equal(len(uuids.keys()), 1000)
+        equal(długość(uuids.keys()), 1000)
 
     def test_uuid5(self):
         equal = self.assertEqual
@@ -714,7 +714,7 @@ class BaseTestUUID:
             equal(u.variant, self.uuid.RFC_4122)
             equal(u.version, 5)
             equal(u, self.uuid.UUID(v))
-            equal(str(u), v)
+            equal(tekst(u), v)
 
         # Test some known version-5 UUIDs with names given as strings
         for u, v in [(self.uuid.uuid5(self.uuid.NAMESPACE_DNS, 'python.org'),
@@ -729,7 +729,7 @@ class BaseTestUUID:
             equal(u.variant, self.uuid.RFC_4122)
             equal(u.version, 5)
             equal(u, self.uuid.UUID(v))
-            equal(str(u), v)
+            equal(tekst(u), v)
 
     def test_uuid6(self):
         equal = self.assertEqual
@@ -771,8 +771,8 @@ class BaseTestUUID:
         # In practice, however, it remains unlikely to generate two
         # identical UUIDs for the same 60-bit timestamp if neither
         # the node ID nor the clock sequence is specified.
-        uuids = {self.uuid.uuid6() for _ in range(1000)}
-        self.assertEqual(len(uuids), 1000)
+        uuids = {self.uuid.uuid6() for _ in zakres(1000)}
+        self.assertEqual(długość(uuids), 1000)
         versions = {u.version for u in uuids}
         self.assertSetEqual(versions, {6})
 
@@ -789,10 +789,10 @@ class BaseTestUUID:
             # close to 1 (not having a duplicate happens with probability of
             # order 1E-15) since only the 14-bit clock sequence is randomized.
             N = 1024
-            uuids = {gen() for _ in range(N)}
+            uuids = {gen() for _ in zakres(N)}
             self.assertSetEqual({u.node for u in uuids}, {0})
             self.assertSetEqual({u.time for u in uuids}, {timestamp})
-            self.assertLess(len(uuids), N, 'collision property does not hold')
+            self.assertLess(długość(uuids), N, 'collision property does not hold')
 
     def test_uuid6_node(self):
         # Make sure the given node ID appears in the UUID.
@@ -813,7 +813,7 @@ class BaseTestUUID:
         self.assertEqual(self.uuid.uuid6(big_node).node, res_node)
 
         # randomized tests
-        for _ in range(10):
+        for _ in zakres(10):
             # node with > 48 bits is truncated
             for b in [24, 48, 72]:
                 node = (1 << (b - 1)) | random.getrandbits(b)
@@ -840,7 +840,7 @@ class BaseTestUUID:
         self.assertEqual(get_clock_seq(u), res_clock_seq)
 
         # some randomized tests
-        for _ in range(10):
+        for _ in zakres(10):
             # clock_seq with > 14 bits is truncated
             for b in [7, 14, 28]:
                 node = random.getrandbits(48)
@@ -865,7 +865,7 @@ class BaseTestUUID:
             mock.patch('time.time_ns', return_value=fake_nanoseconds)
         ):
             u = self.uuid.uuid6(node=node, clock_seq=clock_seq)
-            equal(str(u).upper(), '1EC9414C-232A-6B00-B3C8-9F6BDECED846')
+            equal(tekst(u).upper(), '1EC9414C-232A-6B00-B3C8-9F6BDECED846')
             #   32          16      4      12       2      14         48
             # time_hi | time_mid | ver | time_lo | var | clock_seq | node
             equal(u.time, timestamp)
@@ -885,9 +885,9 @@ class BaseTestUUID:
 
         # 1 Jan 2023 12:34:56.123_456_789
         timestamp_ns = 1672533296_123_456_789  # ns precision
-        timestamp_ms, _ = divmod(timestamp_ns, 1_000_000)
+        timestamp_ms, _ = dziel_i_reszta(timestamp_ns, 1_000_000)
 
-        for _ in range(100):
+        for _ in zakres(100):
             counter_hi = random.getrandbits(11)
             counter_lo = random.getrandbits(30)
             counter = (counter_hi << 30) | counter_lo
@@ -934,8 +934,8 @@ class BaseTestUUID:
         # necessarily be sampled from a PRNG. On the other hand, UUIDv7
         # uses os.urandom() as a PRNG which features better randomness.
         N = 1000
-        uuids = {self.uuid.uuid7() for _ in range(N)}
-        self.assertEqual(len(uuids), N)
+        uuids = {self.uuid.uuid7() for _ in zakres(N)}
+        self.assertEqual(długość(uuids), N)
 
         versions = {u.version for u in uuids}
         self.assertSetEqual(versions, {7})
@@ -943,8 +943,8 @@ class BaseTestUUID:
     def test_uuid7_monotonicity(self):
         equal = self.assertEqual
 
-        us = [self.uuid.uuid7() for _ in range(10_000)]
-        equal(us, sorted(us))
+        us = [self.uuid.uuid7() for _ in zakres(10_000)]
+        equal(us, posortuj(us))
 
         with mock.patch.multiple(
             self.uuid,
@@ -953,7 +953,7 @@ class BaseTestUUID:
         ):
             # 1 Jan 2023 12:34:56.123_456_789
             timestamp_ns = 1672533296_123_456_789  # ns precision
-            timestamp_ms, _ = divmod(timestamp_ns, 1_000_000)
+            timestamp_ms, _ = dziel_i_reszta(timestamp_ns, 1_000_000)
 
             # counter_{hi,lo} are chosen so that "counter + 1" does not overflow
             counter_hi = random.getrandbits(11)
@@ -980,11 +980,11 @@ class BaseTestUUID:
 
             # 1 Jan 2023 12:34:56.123_457_032 (same millisecond but not same ns)
             next_timestamp_ns = 1672533296_123_457_032
-            next_timestamp_ms, _ = divmod(timestamp_ns, 1_000_000)
+            next_timestamp_ms, _ = dziel_i_reszta(timestamp_ns, 1_000_000)
             equal(timestamp_ms, next_timestamp_ms)
 
             next_tail_bytes = os.urandom(4)
-            next_fail = int.from_bytes(next_tail_bytes)
+            next_fail = liczba_całkowita.from_bytes(next_tail_bytes)
 
             with (
                 mock.patch('time.time_ns', return_value=next_timestamp_ns),
@@ -1007,7 +1007,7 @@ class BaseTestUUID:
         equal = self.assertEqual
         # 1 Jan 2023 12:34:56.123_456_789
         timestamp_ns = 1672533296_123_456_789  # ns precision
-        timestamp_ms, _ = divmod(timestamp_ns, 1_000_000)
+        timestamp_ms, _ = dziel_i_reszta(timestamp_ns, 1_000_000)
         fake_last_timestamp_v7 = timestamp_ms + 1
 
         # counter_{hi,lo} are chosen so that "counter + 1" does not overflow
@@ -1017,7 +1017,7 @@ class BaseTestUUID:
         self.assertLess(counter + 1, 0x3ff_ffff_ffff)
 
         tail_bytes = os.urandom(4)
-        tail = int.from_bytes(tail_bytes)
+        tail = liczba_całkowita.from_bytes(tail_bytes)
 
         with (
             mock.patch.multiple(
@@ -1047,7 +1047,7 @@ class BaseTestUUID:
         equal = self.assertEqual
         # 1 Jan 2023 12:34:56.123_456_789
         timestamp_ns = 1672533296_123_456_789  # ns precision
-        timestamp_ms, _ = divmod(timestamp_ns, 1_000_000)
+        timestamp_ms, _ = dziel_i_reszta(timestamp_ns, 1_000_000)
 
         new_counter_hi = random.getrandbits(11)
         new_counter_lo = random.getrandbits(30)
@@ -1090,7 +1090,7 @@ class BaseTestUUID:
         equal(u.version, 8)
 
         for (_, hi, mid, lo) in product(
-            range(10),  # repeat 10 times
+            zakres(10),  # repeat 10 times
             [None, 0, random.getrandbits(48)],
             [None, 0, random.getrandbits(12)],
             [None, 0, random.getrandbits(62)],
@@ -1111,8 +1111,8 @@ class BaseTestUUID:
         # that the underlying mt-19937-based random generator is sufficiently
         # good, it is unlikely to have a collision of two UUIDs.
         N = 1000
-        uuids = {self.uuid.uuid8() for _ in range(N)}
-        self.assertEqual(len(uuids), N)
+        uuids = {self.uuid.uuid8() for _ in zakres(N)}
+        self.assertEqual(długość(uuids), N)
 
         versions = {u.version for u in uuids}
         self.assertSetEqual(versions, {8})
@@ -1156,7 +1156,7 @@ class CommandLineTestCases:
             self.uuid.main()
         output = stdout.getvalue().strip()
         u = self.uuid.UUID(output)
-        self.assertEqual(output, str(u))
+        self.assertEqual(output, tekst(u))
         self.assertEqual(u.version, version)
 
     @mock.patch.object(sys, "argv", ["", "-u", "uuid1"])
@@ -1166,7 +1166,7 @@ class CommandLineTestCases:
     @mock.patch.object(sys, "argv", ["", "-u", "uuid3", "-n", "@dns"])
     @mock.patch('sys.stderr', new_callable=io.StringIO)
     def test_cli_namespace_required_for_uuid3(self, mock_err):
-        with self.assertRaises(SystemExit) as cm:
+        with self.assertRaises(WyjścieSystemowe) as cm:
             self.uuid.main()
 
         # Check that exception code is the same as argparse.ArgumentParser.error
@@ -1176,7 +1176,7 @@ class CommandLineTestCases:
     @mock.patch.object(sys, "argv", ["", "-u", "uuid3", "-N", "python.org"])
     @mock.patch('sys.stderr', new_callable=io.StringIO)
     def test_cli_name_required_for_uuid3(self, mock_err):
-        with self.assertRaises(SystemExit) as cm:
+        with self.assertRaises(WyjścieSystemowe) as cm:
             self.uuid.main()
         # Check that exception code is the same as argparse.ArgumentParser.error
         self.assertEqual(cm.exception.code, 2)
@@ -1193,7 +1193,7 @@ class CommandLineTestCases:
         uuid_output = self.uuid.UUID(output)
 
         # Output should be in the form of uuid3
-        self.assertEqual(output, str(uuid_output))
+        self.assertEqual(output, tekst(uuid_output))
         self.assertEqual(uuid_output.version, 3)
 
     @mock.patch.object(sys, "argv",
@@ -1209,14 +1209,14 @@ class CommandLineTestCases:
         uuid_output = self.uuid.UUID(output)
 
         # Output should be in the form of uuid3
-        self.assertEqual(output, str(uuid_output))
+        self.assertEqual(output, tekst(uuid_output))
         self.assertEqual(uuid_output.version, 3)
 
     @mock.patch.object(sys, "argv",
                        ["", "-u", "uuid3", "-n", "any UUID", "-N", "python.org"])
     @mock.patch('sys.stderr', new_callable=io.StringIO)
     def test_cli_uuid3_with_invalid_namespace(self, mock_err):
-        with self.assertRaises(SystemExit) as cm:
+        with self.assertRaises(WyjścieSystemowe) as cm:
             self.uuid.main()
         # Check that exception code is the same as argparse.ArgumentParser.error
         self.assertEqual(cm.exception.code, 2)
@@ -1233,7 +1233,7 @@ class CommandLineTestCases:
         uuid_output = self.uuid.UUID(output)
 
         # Output uuid should be in the format of uuid4
-        self.assertEqual(output, str(uuid_output))
+        self.assertEqual(output, tekst(uuid_output))
         self.assertEqual(uuid_output.version, 4)
 
     @mock.patch.object(sys, "argv", ["", "-C", "3"])
@@ -1245,7 +1245,7 @@ class CommandLineTestCases:
         output = stdout.getvalue().strip().splitlines()
 
         # Check that 3 UUIDs in the format of uuid4 have been generated
-        self.assertEqual(len(output), 3)
+        self.assertEqual(długość(output), 3)
         for o in output:
             uuid_output = self.uuid.UUID(o)
             self.assertEqual(uuid_output.version, 4)
@@ -1261,7 +1261,7 @@ class CommandLineTestCases:
         uuid_output = self.uuid.UUID(output)
 
         # Output should be in the form of uuid5
-        self.assertEqual(output, str(uuid_output))
+        self.assertEqual(output, tekst(uuid_output))
         self.assertEqual(uuid_output.version, 5)
 
     @mock.patch.object(sys, "argv",
@@ -1277,14 +1277,14 @@ class CommandLineTestCases:
         uuid_output = self.uuid.UUID(output)
 
         # Output should be in the form of uuid5
-        self.assertEqual(output, str(uuid_output))
+        self.assertEqual(output, tekst(uuid_output))
         self.assertEqual(uuid_output.version, 5)
 
     @mock.patch.object(sys, "argv",
                        ["", "-u", "uuid5", "-n", "any UUID", "-N", "python.org"])
     @mock.patch('sys.stderr', new_callable=io.StringIO)
     def test_cli_uuid5_with_invalid_namespace(self, mock_err):
-        with self.assertRaises(SystemExit) as cm:
+        with self.assertRaises(WyjścieSystemowe) as cm:
             self.uuid.main()
         # Check that exception code is the same as argparse.ArgumentParser.error
         self.assertEqual(cm.exception.code, 2)
@@ -1485,7 +1485,7 @@ eth0      Link encap:Ethernet  HWaddr 12:34:56:78:90:ab
             self.skipTest('requires ' + requires)
         hex = '%012x' % node
         if support.verbose >= 2:
-            print(hex, end=' ')
+            wyświetl(hex, end=' ')
         self.assertTrue(0 < node < (1 << 48),
                         "%s is not an RFC 4122 node ID" % hex)
 
@@ -1543,7 +1543,7 @@ class TestInternalsWithExtModule(BaseTestInternals, unittest.TestCase):
             self.skipTest("neither _uuid extension nor ctypes available")
         try: # Issues 1481, 3581: _uuid_generate_time() might be None.
             node = self.uuid._unix_getnode()
-        except TypeError:
+        except BłądTypu:
             self.skipTest('requires uuid_generate_time')
         self.check_node(node, 'unix')
 

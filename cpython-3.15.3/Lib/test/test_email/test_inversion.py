@@ -16,10 +16,10 @@ from test.test_email import TestEmailBase, parameterize
 def dedent(bstr):
     lines = bstr.splitlines()
     if not lines[0].strip():
-        raise ValueError("First line must contain text")
-    stripamt = len(lines[0]) - len(lines[0].lstrip())
+        raise BłądWartości("First line must contain text")
+    stripamt = długość(lines[0]) - długość(lines[0].lstrip())
     return b'\r\n'.join(
-        [x[stripamt:] if len(x)>=stripamt else b''
+        [x[stripamt:] if długość(x)>=stripamt else b''
             for x in lines])
 
 
@@ -57,9 +57,9 @@ class TestInversion(TestEmailBase):
             }
 
     payload_params = {
-        'plain_text': dict(payload='This is a test\n'*20),
-        'base64_text': dict(payload=(('xy a'*40+'\n')*5), cte='base64'),
-        'qp_text': dict(payload=(('xy a'*40+'\n')*5), cte='quoted-printable'),
+        'plain_text': słownik(payload='This is a test\n'*20),
+        'base64_text': słownik(payload=(('xy a'*40+'\n')*5), cte='base64'),
+        'qp_text': słownik(payload=(('xy a'*40+'\n')*5), cte='quoted-printable'),
         }
 
     def payload_as_body(self, payload, **kw):
@@ -68,9 +68,9 @@ class TestInversion(TestEmailBase):
         msg['To'] = 'bar'
         msg['Subject'] = 'payload round trip test'
         msg.set_content(payload, **kw)
-        b = bytes(msg)
+        b = bajty(msg)
         msg2 = message_from_bytes(b, policy=self.policy)
-        self.assertEqual(bytes(msg2), b)
+        self.assertEqual(bajty(msg2), b)
         self.assertEqual(msg2.get_content(), payload)
 
 

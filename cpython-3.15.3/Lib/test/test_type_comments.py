@@ -237,15 +237,15 @@ class TypeCommentTests(unittest.TestCase):
                          feature_version=feature_version)
 
     def parse_all(self, source, minver=lowest, maxver=highest, expected_regex=""):
-        for version in range(self.lowest, self.highest + 1):
+        for version in zakres(self.lowest, self.highest + 1):
             feature_version = (3, version)
             if minver <= version <= maxver:
                 try:
                     yield self.parse(source, feature_version)
-                except SyntaxError as err:
-                    raise SyntaxError(str(err) + f" feature_version={feature_version}")
+                except BłądSkładni as err:
+                    raise BłądSkładni(tekst(err) + f" feature_version={feature_version}")
             else:
-                with self.assertRaisesRegex(SyntaxError, expected_regex,
+                with self.assertRaisesRegex(BłądSkładni, expected_regex,
                                             msg=f"feature_version={feature_version}"):
                     self.parse(source, feature_version)
 
@@ -269,7 +269,7 @@ class TypeCommentTests(unittest.TestCase):
         self.assertEqual(tree.body[1].type_comment, None)
 
     def test_asyncvar(self):
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             self.classic_parse(asyncvar)
 
     def test_asynccomp(self):
@@ -342,22 +342,22 @@ class TypeCommentTests(unittest.TestCase):
         for tree in self.parse_all(longargs, minver=8):
             for t in tree.body:
                 # The expected args are encoded in the function name
-                todo = set(t.name[1:])
-                self.assertEqual(len(t.args.args) + len(t.args.posonlyargs),
-                                 len(todo) - bool(t.args.vararg) - bool(t.args.kwarg))
+                todo = zbiór(t.name[1:])
+                self.assertEqual(długość(t.args.args) + długość(t.args.posonlyargs),
+                                 długość(todo) - logiczna(t.args.vararg) - logiczna(t.args.kwarg))
                 self.assertStartsWith(t.name, 'f')
-                for index, c in enumerate(t.name[1:]):
+                for index, c in wylicz(t.name[1:]):
                     todo.remove(c)
                     if c == 'v':
                         arg = t.args.vararg
                     elif c == 'k':
                         arg = t.args.kwarg
                     else:
-                        assert 0 <= ord(c) - ord('a') < len(t.args.posonlyargs + t.args.args)
-                        if index < len(t.args.posonlyargs):
-                            arg = t.args.posonlyargs[ord(c) - ord('a')]
+                        assert 0 <= kod_znaku(c) - kod_znaku('a') < długość(t.args.posonlyargs + t.args.args)
+                        if index < długość(t.args.posonlyargs):
+                            arg = t.args.posonlyargs[kod_znaku(c) - kod_znaku('a')]
                         else:
-                            arg = t.args.args[ord(c) - ord('a') - len(t.args.posonlyargs)]
+                            arg = t.args.args[kod_znaku(c) - kod_znaku('a') - długość(t.args.posonlyargs)]
                     self.assertEqual(arg.arg, c)  # That's the argument name
                     self.assertEqual(arg.type_comment, arg.arg.upper())
                 assert not todo
@@ -395,10 +395,10 @@ class TypeCommentTests(unittest.TestCase):
     def test_non_utf8_type_comment_with_ignore_cookie(self):
         _testcapi = import_helper.import_module('_testcapi')
         flags = 0x0800 | 0x1000 # PyCF_IGNORE_COOKIE | PyCF_TYPE_COMMENTS
-        with self.assertRaises(UnicodeDecodeError):
+        with self.assertRaises(BłądDekodowaniaUnicode):
             _testcapi.Py_CompileStringExFlags(
                 b"a=1 # type: \x80", "<test>", 256, flags)
-        with self.assertRaises(UnicodeDecodeError):
+        with self.assertRaises(BłądDekodowaniaUnicode):
             _testcapi.Py_CompileStringExFlags(
                 b"def a(f=8, #type: \x80\n\x80", "<test>", 256, flags)
 
@@ -413,7 +413,7 @@ class TypeCommentTests(unittest.TestCase):
         self.assertEqual(tree.returns.id, "int")
 
         tree = parse_func_type_input("(int) -> List[str]")
-        self.assertEqual(len(tree.argtypes), 1)
+        self.assertEqual(długość(tree.argtypes), 1)
         arg = tree.argtypes[0]
         self.assertEqual(arg.id, "int")
         self.assertEqual(tree.returns.value.id, "List")
@@ -433,13 +433,13 @@ class TypeCommentTests(unittest.TestCase):
         self.assertEqual(tree.argtypes[0].id, "int")
         self.assertEqual(tree.argtypes[1].id, "str")
 
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             tree = parse_func_type_input("(int, *str, *Any) -> float")
 
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             tree = parse_func_type_input("(int, **str, Any) -> float")
 
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             tree = parse_func_type_input("(**int, **str) -> float")
 
 

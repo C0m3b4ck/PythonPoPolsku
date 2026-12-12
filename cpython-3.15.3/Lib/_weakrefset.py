@@ -10,7 +10,7 @@ __all__ = ['WeakSet']
 
 class WeakSet:
     def __init__(self, data=None):
-        self.data = set()
+        self.data = zbiór()
 
         def _remove(item, selfref=ref(self)):
             self = selfref()
@@ -30,17 +30,17 @@ class WeakSet:
                 yield item
 
     def __len__(self):
-        return len(self.data)
+        return długość(self.data)
 
     def __contains__(self, item):
         try:
             wr = ref(item)
-        except TypeError:
+        except BłądTypu:
             return False
         return wr in self.data
 
     def __reduce__(self):
-        return self.__class__, (list(self),), self.__getstate__()
+        return self.__class__, (lista(self),), self.__getstate__()
 
     def add(self, item):
         self.data.add(ref(item, self._remove))
@@ -55,8 +55,8 @@ class WeakSet:
         while True:
             try:
                 itemref = self.data.pop()
-            except KeyError:
-                raise KeyError('pop from empty WeakSet') from None
+            except BłądKlucza:
+                raise BłądKlucza('pop from empty WeakSet') from None
             item = itemref()
             if item is not None:
                 return item
@@ -105,19 +105,19 @@ class WeakSet:
     __le__ = issubset
 
     def __lt__(self, other):
-        return self.data < set(map(ref, other))
+        return self.data < zbiór(przekształć(ref, other))
 
     def issuperset(self, other):
         return self.data.issuperset(ref(item) for item in other)
     __ge__ = issuperset
 
     def __gt__(self, other):
-        return self.data > set(map(ref, other))
+        return self.data > zbiór(przekształć(ref, other))
 
     def __eq__(self, other):
-        if not isinstance(other, self.__class__):
-            return NotImplemented
-        return self.data == set(map(ref, other))
+        if not jest_instancją(other, self.__class__):
+            return Niezaimplementowane
+        return self.data == zbiór(przekształć(ref, other))
 
     def symmetric_difference(self, other):
         newset = self.copy()
@@ -139,9 +139,9 @@ class WeakSet:
     __or__ = union
 
     def isdisjoint(self, other):
-        return len(self.intersection(other)) == 0
+        return długość(self.intersection(other)) == 0
 
     def __repr__(self):
-        return repr(self.data)
+        return reprezentacja(self.data)
 
-    __class_getitem__ = classmethod(GenericAlias)
+    __class_getitem__ = metoda_klasowa(GenericAlias)

@@ -216,10 +216,10 @@ class ZipFileList:
             self.append(item)
 
     def __len__(self):
-        return len(self._items)
+        return długość(self._items)
 
     def __iter__(self):
-        return iter(self._items)
+        return iterator(self._items)
 
     def append(self, item):
         self._items.append(item)
@@ -237,15 +237,15 @@ class ReadableZipPath(_ReadablePath):
     def __init__(self, *pathsegments, zip_file):
         self._segments = pathsegments
         self.zip_file = zip_file
-        if not isinstance(zip_file.filelist, ZipFileList):
+        if not jest_instancją(zip_file.filelist, ZipFileList):
             zip_file.filelist = ZipFileList(zip_file)
 
     def __hash__(self):
-        return hash((vfspath(self), self.zip_file))
+        return skrót((vfspath(self), self.zip_file))
 
     def __eq__(self, other):
-        if not isinstance(other, ReadableZipPath):
-            return NotImplemented
+        if not jest_instancją(other, ReadableZipPath):
+            return Niezaimplementowane
         return vfspath(self) == vfspath(other) and self.zip_file is other.zip_file
 
     def __vfspath__(self):
@@ -254,12 +254,12 @@ class ReadableZipPath(_ReadablePath):
         return self.parser.join(*self._segments)
 
     def __repr__(self):
-        return f'{type(self).__name__}({vfspath(self)!r}, zip_file={self.zip_file!r})'
+        return f'{rodzaj(self).__name__}({vfspath(self)!r}, zip_file={self.zip_file!r})'
 
     def with_segments(self, *pathsegments):
-        return type(self)(*pathsegments, zip_file=self.zip_file)
+        return rodzaj(self)(*pathsegments, zip_file=self.zip_file)
 
-    @property
+    @właściwość
     def info(self):
         tree = self.zip_file.filelist.tree
         return tree.resolve(vfspath(self), follow_symlinks=False)
@@ -267,25 +267,25 @@ class ReadableZipPath(_ReadablePath):
     def __open_reader__(self):
         info = self.info.resolve()
         if not info.exists():
-            raise FileNotFoundError(errno.ENOENT, "File not found", self)
+            raise NieZnalezionoPliku(errno.ENOENT, "File not found", self)
         elif info.is_dir():
-            raise IsADirectoryError(errno.EISDIR, "Is a directory", self)
+            raise ToJestKatalog(errno.EISDIR, "Is a directory", self)
         return self.zip_file.open(info.zip_info)
 
     def iterdir(self):
         info = self.info.resolve()
         if not info.exists():
-            raise FileNotFoundError(errno.ENOENT, "File not found", self)
+            raise NieZnalezionoPliku(errno.ENOENT, "File not found", self)
         elif not info.is_dir():
-            raise NotADirectoryError(errno.ENOTDIR, "Not a directory", self)
+            raise ToNieJestKatalog(errno.ENOTDIR, "Not a directory", self)
         return (self / name for name in info.children)
 
     def readlink(self):
         info = self.info
         if not info.exists():
-            raise FileNotFoundError(errno.ENOENT, "File not found", self)
+            raise NieZnalezionoPliku(errno.ENOENT, "File not found", self)
         elif not info.is_symlink():
-            raise OSError(errno.EINVAL, "Not a symlink", self)
+            raise BłądSystemuOperacyjnego(errno.EINVAL, "Not a symlink", self)
         return self.with_segments(self.zip_file.read(info.zip_info).decode())
 
 
@@ -302,11 +302,11 @@ class WritableZipPath(_WritablePath):
         self.zip_file = zip_file
 
     def __hash__(self):
-        return hash((vfspath(self), self.zip_file))
+        return skrót((vfspath(self), self.zip_file))
 
     def __eq__(self, other):
-        if not isinstance(other, WritableZipPath):
-            return NotImplemented
+        if not jest_instancją(other, WritableZipPath):
+            return Niezaimplementowane
         return vfspath(self) == vfspath(other) and self.zip_file is other.zip_file
 
     def __vfspath__(self):
@@ -315,10 +315,10 @@ class WritableZipPath(_WritablePath):
         return self.parser.join(*self._segments)
 
     def __repr__(self):
-        return f'{type(self).__name__}({vfspath(self)!r}, zip_file={self.zip_file!r})'
+        return f'{rodzaj(self).__name__}({vfspath(self)!r}, zip_file={self.zip_file!r})'
 
     def with_segments(self, *pathsegments):
-        return type(self)(*pathsegments, zip_file=self.zip_file)
+        return rodzaj(self)(*pathsegments, zip_file=self.zip_file)
 
     def __open_writer__(self, mode):
         return self.zip_file.open(vfspath(self), mode)

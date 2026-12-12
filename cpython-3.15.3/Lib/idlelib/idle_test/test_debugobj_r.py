@@ -7,8 +7,8 @@ import unittest
 class WrappedObjectTreeItemTest(unittest.TestCase):
 
     def test_getattr(self):
-        ti = debugobj_r.WrappedObjectTreeItem(list)
-        self.assertEqual(ti.append, list.append)
+        ti = debugobj_r.WrappedObjectTreeItem(lista)
+        self.assertEqual(ti.append, lista.append)
 
 class StubObjectTreeItemTest(unittest.TestCase):
 

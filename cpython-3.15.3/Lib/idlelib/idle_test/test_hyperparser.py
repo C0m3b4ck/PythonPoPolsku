@@ -34,7 +34,7 @@ class HyperParserTest(unittest.TestCase):
             'cliché = "this is a string with unicode, what a cliché"'
             )
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
@@ -42,7 +42,7 @@ class HyperParserTest(unittest.TestCase):
         cls.text = Text(cls.root)
         cls.editwin = DummyEditwin(cls.text)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.text, cls.editwin
         cls.root.destroy()
@@ -65,10 +65,10 @@ class HyperParserTest(unittest.TestCase):
         """
         test corner cases in the init method
         """
-        with self.assertRaises(ValueError) as ve:
+        with self.assertRaises(BłądWartości) as ve:
             self.text.tag_add('console', '1.0', '1.end')
             p = self.get_parser('1.5')
-        self.assertIn('precedes', str(ve.exception))
+        self.assertIn('precedes', tekst(ve.exception))
 
         # test an editor
         self.editwin.is_shell = False
@@ -155,9 +155,9 @@ class HyperParserTest(unittest.TestCase):
         self.assertEqual(p.get_expression(), 'y ')
 
         p = get('4.7')
-        with self.assertRaises(ValueError) as ve:
+        with self.assertRaises(BłądWartości) as ve:
             p.get_expression()
-        self.assertIn('is inside a code', str(ve.exception))
+        self.assertIn('is inside a code', tekst(ve.exception))
 
         p = get('5.25')
         self.assertEqual(p.get_expression(), 'range(10)')
@@ -178,9 +178,9 @@ class HyperParserTest(unittest.TestCase):
         self.assertEqual(p.get_expression(), "r'asdf'")
 
         p = get('9.17')
-        with self.assertRaises(ValueError) as ve:
+        with self.assertRaises(BłądWartości) as ve:
             p.get_expression()
-        self.assertIn('is inside a code', str(ve.exception))
+        self.assertIn('is inside a code', tekst(ve.exception))
 
         p = get('10.0')
         self.assertEqual(p.get_expression(), '')
@@ -202,16 +202,16 @@ class HyperParserTest(unittest.TestCase):
 
     def test_eat_identifier(self):
         def is_valid_id(candidate):
-            result = HyperParser._eat_identifier(candidate, 0, len(candidate))
-            if result == len(candidate):
+            result = HyperParser._eat_identifier(candidate, 0, długość(candidate))
+            if result == długość(candidate):
                 return True
             elif result == 0:
                 return False
             else:
                 err_msg = "Unexpected result: {} (expected 0 or {}".format(
-                    result, len(candidate)
+                    result, długość(candidate)
                 )
-                raise Exception(err_msg)
+                raise Wyjątek(err_msg)
 
         # invalid first character which is valid elsewhere in an identifier
         self.assertFalse(is_valid_id('2notid'))
@@ -243,9 +243,9 @@ class HyperParserTest(unittest.TestCase):
         self.assertFalse(is_valid_id('a²'))
 
         # valid identifier after "punctuation"
-        self.assertEqual(HyperParser._eat_identifier('+ var', 0, 5), len('var'))
-        self.assertEqual(HyperParser._eat_identifier('+var', 0, 4), len('var'))
-        self.assertEqual(HyperParser._eat_identifier('.var', 0, 4), len('var'))
+        self.assertEqual(HyperParser._eat_identifier('+ var', 0, 5), długość('var'))
+        self.assertEqual(HyperParser._eat_identifier('+var', 0, 4), długość('var'))
+        self.assertEqual(HyperParser._eat_identifier('.var', 0, 4), długość('var'))
 
         # invalid identifiers
         self.assertFalse(is_valid_id('+'))
@@ -260,7 +260,7 @@ class HyperParserTest(unittest.TestCase):
     def test_eat_identifier_various_lengths(self):
         eat_id = HyperParser._eat_identifier
 
-        for length in range(1, 21):
+        for length in zakres(1, 21):
             self.assertEqual(eat_id('a' * length, 0, length), length)
             self.assertEqual(eat_id('é' * length, 0, length), length)
             self.assertEqual(eat_id('a' + '2' * (length - 1), 0, length), length)

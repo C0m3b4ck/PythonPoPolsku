@@ -3,7 +3,7 @@
 import re
 try:
     from _json import make_scanner as c_make_scanner
-except ImportError:
+except BłądImportu:
     c_make_scanner = None
 
 __all__ = ['make_scanner']
@@ -29,8 +29,8 @@ def py_make_scanner(context):
     def _scan_once(string, idx):
         try:
             nextchar = string[idx]
-        except IndexError:
-            raise StopIteration(idx) from None
+        except BłądIndeksu:
+            raise ZatrzymanieIteracji(idx) from None
 
         if nextchar == '"':
             return parse_string(string, idx + 1, strict)
@@ -61,7 +61,7 @@ def py_make_scanner(context):
         elif nextchar == '-' and string[idx:idx + 9] == '-Infinity':
             return parse_constant('-Infinity'), idx + 9
         else:
-            raise StopIteration(idx)
+            raise ZatrzymanieIteracji(idx)
 
     def scan_once(string, idx):
         try:

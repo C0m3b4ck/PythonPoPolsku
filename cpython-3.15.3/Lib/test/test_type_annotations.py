@@ -14,8 +14,8 @@ class TypeAnnotationTests(unittest.TestCase):
         # type objects lazy create their __annotations__ dict on demand.
         # the annotations dict is stored in type.__dict__ (as __annotations_cache__).
         # a freshly created type shouldn't have an annotations dict yet.
-        foo = type("Foo", (), {})
-        for i in range(3):
+        foo = rodzaj("Foo", (), {})
+        for i in zakres(3):
             self.assertFalse("__annotations_cache__" in foo.__dict__)
             d = foo.__annotations__
             self.assertTrue("__annotations_cache__" in foo.__dict__)
@@ -24,10 +24,10 @@ class TypeAnnotationTests(unittest.TestCase):
             del foo.__annotations__
 
     def test_setting_annotations(self):
-        foo = type("Foo", (), {})
-        for i in range(3):
+        foo = rodzaj("Foo", (), {})
+        for i in zakres(3):
             self.assertFalse("__annotations_cache__" in foo.__dict__)
-            d = {'a': int}
+            d = {'a': liczba_całkowita}
             foo.__annotations__ = d
             self.assertTrue("__annotations_cache__" in foo.__dict__)
             self.assertEqual(foo.__annotations__, d)
@@ -36,25 +36,25 @@ class TypeAnnotationTests(unittest.TestCase):
 
     def test_annotations_getset_raises(self):
         # builtin types don't have __annotations__ (yet!)
-        with self.assertRaises(AttributeError):
-            print(float.__annotations__)
-        with self.assertRaises(TypeError):
-            float.__annotations__ = {}
-        with self.assertRaises(TypeError):
-            del float.__annotations__
+        with self.assertRaises(BłądAtrybutu):
+            wyświetl(liczba_zmiennoprzecinkowa.__annotations__)
+        with self.assertRaises(BłądTypu):
+            liczba_zmiennoprzecinkowa.__annotations__ = {}
+        with self.assertRaises(BłądTypu):
+            del liczba_zmiennoprzecinkowa.__annotations__
 
         # double delete
-        foo = type("Foo", (), {})
+        foo = rodzaj("Foo", (), {})
         foo.__annotations__ = {}
         del foo.__annotations__
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del foo.__annotations__
 
     def test_annotations_are_created_correctly(self):
         class C:
-            a:int=3
-            b:str=4
-        self.assertEqual(C.__annotations__, {"a": int, "b": str})
+            a:liczba_całkowita=3
+            b:tekst=4
+        self.assertEqual(C.__annotations__, {"a": liczba_całkowita, "b": tekst})
         self.assertTrue("__annotations_cache__" in C.__dict__)
         del C.__annotations__
         self.assertFalse("__annotations_cache__" in C.__dict__)
@@ -70,15 +70,15 @@ class TypeAnnotationTests(unittest.TestCase):
 
     def test_explicitly_set_annotations(self):
         class C:
-            __annotations__ = {"what": int}
-        self.assertEqual(C.__annotations__, {"what": int})
+            __annotations__ = {"what": liczba_całkowita}
+        self.assertEqual(C.__annotations__, {"what": liczba_całkowita})
 
     def test_explicitly_set_annotate(self):
         class C:
-            __annotate__ = lambda format: {"what": int}
-        self.assertEqual(C.__annotations__, {"what": int})
+            __annotate__ = lambda format: {"what": liczba_całkowita}
+        self.assertEqual(C.__annotations__, {"what": liczba_całkowita})
         self.assertIsInstance(C.__annotate__, types.FunctionType)
-        self.assertEqual(C.__annotate__(annotationlib.Format.VALUE), {"what": int})
+        self.assertEqual(C.__annotate__(annotationlib.Format.VALUE), {"what": liczba_całkowita})
 
     def test_del_annotations_and_annotate(self):
         # gh-132285
@@ -87,9 +87,9 @@ class TypeAnnotationTests(unittest.TestCase):
             def __annotate__(format):
                 nonlocal called
                 called = True
-                return {'a': int}
+                return {'a': liczba_całkowita}
 
-        self.assertEqual(A.__annotations__, {'a': int})
+        self.assertEqual(A.__annotations__, {'a': liczba_całkowita})
         self.assertTrue(called)
         self.assertTrue(A.__annotate__)
 
@@ -105,24 +105,24 @@ class TypeAnnotationTests(unittest.TestCase):
             def __init__(self, name=None, bases=None, d=None):
                 self.my_annotations = None
 
-            @property
+            @właściwość
             def __annotations__(self):
-                if not hasattr(self, 'my_annotations'):
+                if not ma_atrybut(self, 'my_annotations'):
                     self.my_annotations = {}
-                if not isinstance(self.my_annotations, dict):
+                if not jest_instancją(self.my_annotations, słownik):
                     self.my_annotations = {}
                 return self.my_annotations
 
             @__annotations__.setter
             def __annotations__(self, value):
-                if not isinstance(value, dict):
-                    raise ValueError("can only set __annotations__ to a dict")
+                if not jest_instancją(value, słownik):
+                    raise BłądWartości("can only set __annotations__ to a dict")
                 self.my_annotations = value
 
             @__annotations__.deleter
             def __annotations__(self):
-                if getattr(self, 'my_annotations', False) is None:
-                    raise AttributeError('__annotations__')
+                if pobierz_atrybut(self, 'my_annotations', False) is None:
+                    raise BłądAtrybutu('__annotations__')
                 self.my_annotations = None
 
         c = C()
@@ -130,10 +130,10 @@ class TypeAnnotationTests(unittest.TestCase):
         d = {'a':'int'}
         c.__annotations__ = d
         self.assertEqual(c.__annotations__, d)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             c.__annotations__ = 123
         del c.__annotations__
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del c.__annotations__
         self.assertEqual(c.__annotations__, {})
 
@@ -145,10 +145,10 @@ class TypeAnnotationTests(unittest.TestCase):
         d = {'a':'int'}
         D.__annotations__ = d
         self.assertEqual(D.__annotations__, d)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             D.__annotations__ = 123
         del D.__annotations__
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del D.__annotations__
         self.assertEqual(D.__annotations__, {})
 
@@ -160,9 +160,9 @@ class TypeAnnotationTests(unittest.TestCase):
         )
         self.assertEqual(
             partialexe.a.__annotations__,
-            {"v1": int, "v2": int},
+            {"v1": liczba_całkowita, "v2": liczba_całkowita},
         )
-        self.assertEqual(partialexe.b.annos, {"v1": int})
+        self.assertEqual(partialexe.b.annos, {"v1": liczba_całkowita})
 
     @cpython_only
     def test_no_cell(self):
@@ -175,7 +175,7 @@ class TypeAnnotationTests(unittest.TestCase):
         self.assertEqual(f.__code__.co_cellvars, ())
 
 
-def build_module(code: str, name: str = "top") -> types.ModuleType:
+def build_module(code: tekst, name: tekst = "top") -> types.ModuleType:
     ns = run_code(code)
     mod = types.ModuleType(name)
     mod.__dict__.update(ns)
@@ -183,7 +183,7 @@ def build_module(code: str, name: str = "top") -> types.ModuleType:
 
 
 class TestSetupAnnotations(unittest.TestCase):
-    def check(self, code: str):
+    def check(self, code: tekst):
         code = textwrap.dedent(code)
         for scope in ("module", "class"):
             with self.subTest(scope=scope):
@@ -193,7 +193,7 @@ class TestSetupAnnotations(unittest.TestCase):
                     annotations = ns["C"].__annotations__
                 else:
                     annotations = build_module(code).__annotations__
-                self.assertEqual(annotations, {"x": int})
+                self.assertEqual(annotations, {"x": liczba_całkowita})
 
     def test_top_level(self):
         self.check("x: int = 1")
@@ -307,15 +307,15 @@ class AnnotateTests(unittest.TestCase):
         self.assertEqual(f.__annotations__, {})
         self.assertIs(f.__annotate__, None)
 
-        with self.assertRaisesRegex(TypeError, "__annotate__ must be callable or None"):
+        with self.assertRaisesRegex(BłądTypu, "__annotate__ must be callable or None"):
             f.__annotate__ = 42
         f.__annotate__ = lambda: 42
-        with self.assertRaisesRegex(TypeError, r"takes 0 positional arguments but 1 was given"):
-            print(f.__annotations__)
+        with self.assertRaisesRegex(BłądTypu, r"takes 0 positional arguments but 1 was given"):
+            wyświetl(f.__annotations__)
 
         f.__annotate__ = lambda x: 42
-        with self.assertRaisesRegex(TypeError, r"__annotate__\(\) must return a dict, not int"):
-            print(f.__annotations__)
+        with self.assertRaisesRegex(BłądTypu, r"__annotate__\(\) must return a dict, not int"):
+            wyświetl(f.__annotations__)
 
         f.__annotate__ = lambda x: {"x": x}
         self.assertEqual(f.__annotations__, {"x": 1})
@@ -338,20 +338,20 @@ class AnnotateTests(unittest.TestCase):
         def f():
             pass
         def annotate(format):
-            f.__annotations__ = {"x": int}
-            return {"y": str}
+            f.__annotations__ = {"x": liczba_całkowita}
+            return {"y": tekst}
         f.__annotate__ = annotate
-        self.assertEqual(f.__annotations__, {"x": int})
+        self.assertEqual(f.__annotations__, {"x": liczba_całkowita})
         self.assertIs(f.__annotate__, None)
 
     def test_user_defined_annotate(self):
         class X:
-            a: int
+            a: liczba_całkowita
 
             def __annotate__(format):
-                return {"a": str}
-        self.assertEqual(X.__annotate__(annotationlib.Format.VALUE), {"a": str})
-        self.assertEqual(annotationlib.get_annotations(X), {"a": str})
+                return {"a": tekst}
+        self.assertEqual(X.__annotate__(annotationlib.Format.VALUE), {"a": tekst})
+        self.assertEqual(annotationlib.get_annotations(X), {"a": tekst})
 
         mod = build_module(
             """
@@ -360,8 +360,8 @@ class AnnotateTests(unittest.TestCase):
                 return {"a": str}
             """
         )
-        self.assertEqual(mod.__annotate__(annotationlib.Format.VALUE), {"a": str})
-        self.assertEqual(annotationlib.get_annotations(mod), {"a": str})
+        self.assertEqual(mod.__annotate__(annotationlib.Format.VALUE), {"a": tekst})
+        self.assertEqual(annotationlib.get_annotations(mod), {"a": tekst})
 
 
 class DeferredEvaluationTests(unittest.TestCase):
@@ -369,7 +369,7 @@ class DeferredEvaluationTests(unittest.TestCase):
         def func(x: undefined, /, y: undefined, *args: undefined, z: undefined, **kwargs: undefined) -> undefined:
             pass
 
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             func.__annotations__
 
         undefined = 1
@@ -386,7 +386,7 @@ class DeferredEvaluationTests(unittest.TestCase):
         async def func(x: undefined, /, y: undefined, *args: undefined, z: undefined, **kwargs: undefined) -> undefined:
             pass
 
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             func.__annotations__
 
         undefined = 1
@@ -403,7 +403,7 @@ class DeferredEvaluationTests(unittest.TestCase):
         class X:
             a: undefined
 
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             X.__annotations__
 
         undefined = 1
@@ -412,10 +412,10 @@ class DeferredEvaluationTests(unittest.TestCase):
     def test_module(self):
         ns = run_code("x: undefined = 1")
         anno = ns["__annotate__"]
-        with self.assertRaises(NotImplementedError):
+        with self.assertRaises(BłądNiezaimplementowania):
             anno(3)
 
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             anno(1)
 
         ns["undefined"] = 1
@@ -474,23 +474,23 @@ class DeferredEvaluationTests(unittest.TestCase):
         self.assertEqual(ns["X"].__annotations__, {})
 
     def test_generated_annotate(self):
-        def func(x: int):
+        def func(x: liczba_całkowita):
             pass
         class X:
-            x: int
+            x: liczba_całkowita
         mod = build_module("x: int")
         for obj in (func, X, mod):
             with self.subTest(obj=obj):
                 annotate = obj.__annotate__
                 self.assertIsInstance(annotate, types.FunctionType)
                 self.assertEqual(annotate.__name__, "__annotate__")
-                with self.assertRaises(NotImplementedError):
+                with self.assertRaises(BłądNiezaimplementowania):
                     annotate(annotationlib.Format.FORWARDREF)
-                with self.assertRaises(NotImplementedError):
+                with self.assertRaises(BłądNiezaimplementowania):
                     annotate(annotationlib.Format.STRING)
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     annotate(None)
-                self.assertEqual(annotate(annotationlib.Format.VALUE), {"x": int})
+                self.assertEqual(annotate(annotationlib.Format.VALUE), {"x": liczba_całkowita})
 
                 sig = inspect.signature(annotate)
                 self.assertEqual(sig, inspect.Signature([
@@ -500,14 +500,14 @@ class DeferredEvaluationTests(unittest.TestCase):
     def test_comprehension_in_annotation(self):
         # This crashed in an earlier version of the code
         ns = run_code("x: [y for y in range(10)]")
-        self.assertEqual(ns["__annotate__"](1), {"x": list(range(10))})
+        self.assertEqual(ns["__annotate__"](1), {"x": lista(zakres(10))})
 
     def test_class_annotation_dunder_classdict(self):
         ns = run_code("""
             class C:
                 __classdict__: int
         """)
-        self.assertEqual(ns["C"].__annotations__, {"__classdict__": int})
+        self.assertEqual(ns["C"].__annotations__, {"__classdict__": liczba_całkowita})
 
     def test_class_binds_dunder_classdict(self):
         # The class body binding __classdict__ must not hide the cell that
@@ -529,11 +529,11 @@ class DeferredEvaluationTests(unittest.TestCase):
                         type A[T: y] = y
                 """)
                 C = ns["C"]
-                self.assertEqual(C.f.__annotations__, {"x": int})
-                self.assertIs(C.D.__type_params__[0].__bound__, int)
+                self.assertEqual(C.f.__annotations__, {"x": liczba_całkowita})
+                self.assertIs(C.D.__type_params__[0].__bound__, liczba_całkowita)
                 self.assertEqual(C.E.__type_params__[0].__name__, "T")
-                self.assertIs(C.A.__type_params__[0].__bound__, int)
-                self.assertIs(C.A.__value__, int)
+                self.assertIs(C.A.__type_params__[0].__bound__, liczba_całkowita)
+                self.assertIs(C.A.__value__, liczba_całkowita)
 
     def test_future_annotations(self):
         code = """
@@ -564,11 +564,11 @@ class DeferredEvaluationTests(unittest.TestCase):
                         code = "from __future__ import annotations\n" + code
                     ns = run_code(code)
                     f = ns["f"]
-                    anno = "int" if future else int
+                    anno = "int" if future else liczba_całkowita
                     self.assertEqual(f.__annotations__, {"x": anno})
 
-                    f.__annotations__ = {"x": str}
-                    self.assertEqual(f.__annotations__, {"x": str})
+                    f.__annotations__ = {"x": tekst}
+                    self.assertEqual(f.__annotations__, {"x": tekst})
 
     def test_name_clash_with_format(self):
         # this test would fail if __annotate__'s parameter was called "format"
@@ -606,7 +606,7 @@ class DeferredEvaluationTests(unittest.TestCase):
         """
         ns = run_code(code)
         # picks up the format() builtin
-        self.assertEqual(ns["f"].__annotations__, {"x": format})
+        self.assertEqual(ns["f"].__annotations__, {"x": formatuj})
 
         code = """
         def outer():
@@ -619,7 +619,7 @@ class DeferredEvaluationTests(unittest.TestCase):
         """
         ns = run_code(code)
         with self.assertRaisesRegex(
-            NameError,
+            BłądNazwy,
             "cannot access free variable 'format' where it is not associated with a value in enclosing scope",
         ):
             ns["f"].__annotations__
@@ -660,7 +660,7 @@ class ConditionalAnnotationTests(unittest.TestCase):
                     raise Exception
                 in_with: "with"
         """
-        self.check_scopes(code, {"about_to_raise": int}, {"in_with": "with"})
+        self.check_scopes(code, {"about_to_raise": liczba_całkowita}, {"in_with": "with"})
 
     def test_simple_if(self):
         code = """
@@ -865,7 +865,7 @@ class RegressionTests(unittest.TestCase):
         ]
         for case in cases:
             case = textwrap.dedent(case)
-            compile(case, "<test>", "exec")
+            skompiluj(case, "<test>", "exec")
 
     def test_complex_comprehension_inlining_exec(self):
         code = """
@@ -883,7 +883,7 @@ class RegressionTests(unittest.TestCase):
         self.assertEqual(annos.keys(), {"unique_name_7", "unique_name_2"})
         self.assertEqual(annos["unique_name_7"], {True})
         genexp = annos["unique_name_2"][0]
-        lamb = list(genexp)[0]
+        lamb = lista(genexp)[0]
         self.assertEqual(lamb(), 42)
 
     def test_annotate_qualname(self):
@@ -952,5 +952,5 @@ class RegressionTests(unittest.TestCase):
                     {left} = {value}
                     x: int
                 """
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     run_code(code)

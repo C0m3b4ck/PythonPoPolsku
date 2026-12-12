@@ -10,33 +10,33 @@ class TestGenericAlias(unittest.TestCase):
         # gh-153298
 
         T = TypeVar('T')
-        slot = [list[T]]
+        slot = [lista[T]]
 
         def access():
-            for _ in range(2000):
+            for _ in zakres(2000):
                 try:
                     _ = slot[0].__parameters__
-                except Exception:
+                except Wyjątek:
                     pass
 
         def refresh():
-            for _ in range(2000):
-                slot[0] = list[T]
+            for _ in zakres(2000):
+                slot[0] = lista[T]
 
         threading_helper.run_concurrently([
-            *[access for _ in range(6)],
-            *[refresh for _ in range(2)],
+            *[access for _ in zakres(6)],
+            *[refresh for _ in zakres(2)],
         ])
 
     def test_getitem_parameters_race(self):
         # gh-153298: ga_getitem() lazily initializes __parameters__;
         # racing subscriptions must not race on the write or leak.
         T = TypeVar('T')
-        for _ in range(100):
-            alias = list[T]
+        for _ in zakres(100):
+            alias = lista[T]
 
             def subscribe():
-                self.assertEqual(alias[int], list[int])
+                self.assertEqual(alias[liczba_całkowita], lista[liczba_całkowita])
 
             threading_helper.run_concurrently(subscribe, nthreads=8)
 
@@ -47,13 +47,13 @@ class TestGenericAlias(unittest.TestCase):
         def use(it):
             it.__reduce__()
             try:
-                next(it)
-            except StopIteration:
+                następny(it)
+            except ZatrzymanieIteracji:
                 pass
             it.__reduce__()
 
-        for _ in range(100):
-            it = iter(list[int])
+        for _ in zakres(100):
+            it = iterator(lista[liczba_całkowita])
             threading_helper.run_concurrently(use, nthreads=8, args=(it,))
 
 

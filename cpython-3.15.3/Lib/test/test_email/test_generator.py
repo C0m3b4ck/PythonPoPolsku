@@ -392,10 +392,10 @@ class TestGeneratorBase:
 
 class TestGenerator(TestGeneratorBase, TestEmailBase):
 
-    msgfunc = staticmethod(message_from_string)
+    msgfunc = metoda_statyczna(message_from_string)
     genclass = Generator
     ioclass = io.StringIO
-    typ = str
+    typ = tekst
 
     def test_flatten_unicode_linesep(self):
         source = 'Subject: one\x85 two\u2028 three\u2029 four\r\n\r\ntest body\r\n'
@@ -415,7 +415,7 @@ class TestGenerator(TestGeneratorBase, TestEmailBase):
 
     def test_verify_generated_headers(self):
         # gh-121650: by default the generator prevents header injection
-        class LiteralHeader(str):
+        class LiteralHeader(tekst):
             name = 'Header'
             def fold(self, **kwargs):
                 return self
@@ -441,7 +441,7 @@ class TestGenerator(TestGeneratorBase, TestEmailBase):
 
 class TestBytesGenerator(TestGeneratorBase, TestEmailBase):
 
-    msgfunc = staticmethod(message_from_bytes)
+    msgfunc = metoda_statyczna(message_from_bytes)
     genclass = BytesGenerator
     ioclass = io.BytesIO
     typ = lambda self, x: x.encode('ascii')
@@ -515,7 +515,7 @@ class TestBytesGenerator(TestGeneratorBase, TestEmailBase):
         self.assertEqual(s.getvalue(), expected)
 
     def test_ew_folding_round_trip_1(self):
-        print()
+        wyświetl()
         source = "aaaaaaaaa фффффффф "
         msg = EmailMessage()
         msg['Subject'] = source
@@ -527,7 +527,7 @@ class TestBytesGenerator(TestGeneratorBase, TestEmailBase):
         self.assertMultiLineEqual(reparsed, source)
 
     def test_ew_folding_round_trip_2(self):
-        print()
+        wyświetl()
         source = "aaa aaaaaaa   aaa ффф фффф  "
         msg = EmailMessage()
         msg['Subject'] = source

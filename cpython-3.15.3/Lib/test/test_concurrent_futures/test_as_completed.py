@@ -25,12 +25,12 @@ class AsCompletedTests:
         future1 = self.executor.submit(mul, 2, 21)
         future2 = self.executor.submit(mul, 7, 6)
 
-        completed = set(futures.as_completed(
+        completed = zbiór(futures.as_completed(
                 [CANCELLED_AND_NOTIFIED_FUTURE,
                  EXCEPTION_FUTURE,
                  SUCCESSFUL_FUTURE,
                  future1, future2]))
-        self.assertEqual(set(
+        self.assertEqual(zbiór(
                 [CANCELLED_AND_NOTIFIED_FUTURE,
                  EXCEPTION_FUTURE,
                  SUCCESSFUL_FUTURE,
@@ -50,7 +50,7 @@ class AsCompletedTests:
         for timeout in (0, short_timeout):
             with self.subTest(timeout):
 
-                completed_futures = set()
+                completed_futures = zbiór()
                 future = self.executor.submit(time.sleep, short_timeout * 10)
 
                 try:
@@ -74,12 +74,12 @@ class AsCompletedTests:
         completed = [
             f for f in futures.as_completed(itertools.repeat(future1, 3))
         ]
-        self.assertEqual(len(completed), 1)
+        self.assertEqual(długość(completed), 1)
 
     def test_free_reference_yielded_future(self):
         # Issue #14406: Generator should not keep references
         # to finished futures.
-        futures_list = [Future() for _ in range(8)]
+        futures_list = [Future() for _ in zakres(8)]
         futures_list.append(create_future(state=CANCELLED_AND_NOTIFIED))
         futures_list.append(create_future(state=FINISHED, result=42))
 
@@ -106,12 +106,12 @@ class AsCompletedTests:
                         RUNNING_FUTURE, SUCCESSFUL_FUTURE]
 
         with self.assertRaises(futures.TimeoutError) as cm:
-            list(futures.as_completed(futures_list, timeout=0))
+            lista(futures.as_completed(futures_list, timeout=0))
 
-        self.assertEqual(str(cm.exception), '2 (of 4) futures unfinished')
+        self.assertEqual(tekst(cm.exception), '2 (of 4) futures unfinished')
 
 
-create_executor_tests(globals(), AsCompletedTests)
+create_executor_tests(zmienne_globalne(), AsCompletedTests)
 
 
 def setUpModule():

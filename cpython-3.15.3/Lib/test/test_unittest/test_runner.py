@@ -25,7 +25,7 @@ def getRunner():
                                    stream=io.StringIO())
 
 
-class CustomError(Exception):
+class CustomError(Wyjątek):
     pass
 
 # For test output compat:
@@ -101,11 +101,11 @@ class TestCleanUp(unittest.TestCase):
         test.addCleanup(cleanup2)
 
         self.assertEqual(test._cleanups,
-                         [(cleanup1, (1, 2, 3), dict(four='hello', five='goodbye')),
+                         [(cleanup1, (1, 2, 3), słownik(four='hello', five='goodbye')),
                           (cleanup2, (), {})])
 
         self.assertTrue(test.doCleanups())
-        self.assertEqual(cleanups, [(2, (), {}), (1, (1, 2, 3), dict(four='hello', five='goodbye'))])
+        self.assertEqual(cleanups, [(2, (), {}), (1, (1, 2, 3), słownik(four='hello', five='goodbye'))])
 
     @support.force_not_colorized
     def testCleanUpWithErrors(self):
@@ -241,11 +241,11 @@ class TestCleanUp(unittest.TestCase):
 
         test = TestableTest('testNothing')
 
-        with self.assertRaisesRegex(TypeError, 'the context manager'):
+        with self.assertRaisesRegex(BłądTypu, 'the context manager'):
             test.enterContext(LacksEnterAndExit())
-        with self.assertRaisesRegex(TypeError, 'the context manager'):
+        with self.assertRaisesRegex(BłądTypu, 'the context manager'):
             test.enterContext(LacksEnter())
-        with self.assertRaisesRegex(TypeError, 'the context manager'):
+        with self.assertRaisesRegex(BłądTypu, 'the context manager'):
             test.enterContext(LacksExit())
 
         self.assertEqual(test._cleanups, [])
@@ -273,19 +273,19 @@ class TestClassCleanup(unittest.TestCase):
 
         self.assertEqual(test._class_cleanups,
                          [(class_cleanup1, (1, 2, 3),
-                           dict(four='hello', five='goodbye')),
+                           słownik(four='hello', five='goodbye')),
                           (class_cleanup2, (), {})])
 
         TestableTest.doClassCleanups()
         self.assertEqual(class_cleanups, [(4, (), {}), (3, (1, 2, 3),
-                                          dict(four='hello', five='goodbye'))])
+                                          słownik(four='hello', five='goodbye'))])
 
     def test_run_class_cleanUp(self):
         ordering = []
         blowUp = True
 
         class TestableTest(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 ordering.append('setUpClass')
                 cls.addClassCleanup(cleanup, ordering)
@@ -293,7 +293,7 @@ class TestClassCleanup(unittest.TestCase):
                     raise CustomError()
             def testNothing(self):
                 ordering.append('test')
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 ordering.append('tearDownClass')
 
@@ -311,7 +311,7 @@ class TestClassCleanup(unittest.TestCase):
         blowUp = True
 
         class TestableTest(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 ordering.append('setUpClass')
                 cls.addClassCleanup(cleanup, ordering)
@@ -319,10 +319,10 @@ class TestClassCleanup(unittest.TestCase):
                     raise CustomError()
             def testNothing(self):
                 ordering.append('test')
-            @classmethod
-            @property
+            @metoda_klasowa
+            @właściwość
             def tearDownClass(cls):
-                raise AttributeError
+                raise BłądAtrybutu
 
         runTests(TestableTest)
         self.assertEqual(ordering, ['setUpClass', 'cleanup_good'])
@@ -338,13 +338,13 @@ class TestClassCleanup(unittest.TestCase):
         blowUp = False
 
         class TestableTest(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 ordering.append('setUpClass')
                 cls.addClassCleanup(cleanup, ordering, blowUp=blowUp)
             def testNothing(self):
                 ordering.append('test')
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 ordering.append('tearDownClass')
 
@@ -358,7 +358,7 @@ class TestClassCleanup(unittest.TestCase):
         suite = unittest.defaultTestLoader.loadTestsFromTestCase(TestableTest)
         with self.assertRaises(CustomError) as cm:
             suite.debug()
-        self.assertEqual(str(cm.exception), 'CleanUpExc')
+        self.assertEqual(tekst(cm.exception), 'CleanUpExc')
         self.assertEqual(ordering,
                          ['setUpClass', 'test', 'tearDownClass', 'cleanup_exc'])
 
@@ -367,13 +367,13 @@ class TestClassCleanup(unittest.TestCase):
         blowUp = False
 
         class TestableTest(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 ordering.append('setUpClass')
                 cls.addClassCleanup(cleanup, ordering, blowUp=blowUp)
             def testNothing(self):
                 ordering.append('test')
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 ordering.append('tearDownClass')
                 raise CustomError('TearDownClassExc')
@@ -381,7 +381,7 @@ class TestClassCleanup(unittest.TestCase):
         suite = unittest.defaultTestLoader.loadTestsFromTestCase(TestableTest)
         with self.assertRaises(CustomError) as cm:
             suite.debug()
-        self.assertEqual(str(cm.exception), 'TearDownClassExc')
+        self.assertEqual(tekst(cm.exception), 'TearDownClassExc')
         self.assertEqual(ordering, ['setUpClass', 'test', 'tearDownClass'])
         self.assertTrue(TestableTest._class_cleanups)
         TestableTest._class_cleanups.clear()
@@ -391,7 +391,7 @@ class TestClassCleanup(unittest.TestCase):
         suite = unittest.defaultTestLoader.loadTestsFromTestCase(TestableTest)
         with self.assertRaises(CustomError) as cm:
             suite.debug()
-        self.assertEqual(str(cm.exception), 'TearDownClassExc')
+        self.assertEqual(tekst(cm.exception), 'TearDownClassExc')
         self.assertEqual(ordering, ['setUpClass', 'test', 'tearDownClass'])
         self.assertTrue(TestableTest._class_cleanups)
         TestableTest._class_cleanups.clear()
@@ -411,18 +411,18 @@ class TestClassCleanup(unittest.TestCase):
         TestableTest.addClassCleanup(cleanup2)
         TestableTest.doClassCleanups()
 
-        self.assertEqual(len(TestableTest.tearDown_exceptions), 2)
+        self.assertEqual(długość(TestableTest.tearDown_exceptions), 2)
 
         e1, e2 = TestableTest.tearDown_exceptions
         self.assertIsInstance(e1[1], CustomError)
-        self.assertEqual(str(e1[1]), 'cleanup2')
+        self.assertEqual(tekst(e1[1]), 'cleanup2')
         self.assertIsInstance(e2[1], CustomError)
-        self.assertEqual(str(e2[1]), 'cleanup1')
+        self.assertEqual(tekst(e2[1]), 'cleanup1')
 
     def test_with_errors_addCleanUp(self):
         ordering = []
         class TestableTest(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 ordering.append('setUpClass')
                 cls.addClassCleanup(cleanup, ordering)
@@ -431,7 +431,7 @@ class TestClassCleanup(unittest.TestCase):
                 self.addCleanup(cleanup, ordering, blowUp=True)
             def testNothing(self):
                 pass
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 ordering.append('tearDownClass')
 
@@ -445,7 +445,7 @@ class TestClassCleanup(unittest.TestCase):
     def test_run_with_errors_addClassCleanUp(self):
         ordering = []
         class TestableTest(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 ordering.append('setUpClass')
                 cls.addClassCleanup(cleanup, ordering, blowUp=True)
@@ -454,7 +454,7 @@ class TestClassCleanup(unittest.TestCase):
                 self.addCleanup(cleanup, ordering)
             def testNothing(self):
                 ordering.append('test')
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 ordering.append('tearDownClass')
 
@@ -471,7 +471,7 @@ class TestClassCleanup(unittest.TestCase):
         method_blow_up = False
 
         class TestableTest(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 ordering.append('setUpClass')
                 cls.addClassCleanup(cleanup, ordering, blowUp=True)
@@ -483,7 +483,7 @@ class TestClassCleanup(unittest.TestCase):
                     raise CustomError('MethodExc')
             def testNothing(self):
                 ordering.append('test')
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 ordering.append('tearDownClass')
 
@@ -520,13 +520,13 @@ class TestClassCleanup(unittest.TestCase):
     def test_with_errors_in_tearDownClass(self):
         ordering = []
         class TestableTest(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 ordering.append('setUpClass')
                 cls.addClassCleanup(cleanup, ordering)
             def testNothing(self):
                 ordering.append('test')
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 ordering.append('tearDownClass')
                 raise CustomError('TearDownExc')
@@ -557,11 +557,11 @@ class TestClassCleanup(unittest.TestCase):
             def testNothing(self):
                 pass
 
-        with self.assertRaisesRegex(TypeError, 'the context manager'):
+        with self.assertRaisesRegex(BłądTypu, 'the context manager'):
             TestableTest.enterClassContext(LacksEnterAndExit())
-        with self.assertRaisesRegex(TypeError, 'the context manager'):
+        with self.assertRaisesRegex(BłądTypu, 'the context manager'):
             TestableTest.enterClassContext(LacksEnter())
-        with self.assertRaisesRegex(TypeError, 'the context manager'):
+        with self.assertRaisesRegex(BłądTypu, 'the context manager'):
             TestableTest.enterClassContext(LacksExit())
 
         self.assertEqual(TestableTest._class_cleanups, [])
@@ -570,7 +570,7 @@ class TestClassCleanup(unittest.TestCase):
         ordering = []
 
         class InnerTest(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 ordering.append('inner setup')
                 cls.addClassCleanup(ordering.append, 'inner cleanup')
@@ -578,7 +578,7 @@ class TestClassCleanup(unittest.TestCase):
                 ordering.append('inner test')
 
         class OuterTest(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 ordering.append('outer setup')
                 cls.addClassCleanup(ordering.append, 'outer cleanup')
@@ -615,19 +615,19 @@ class TestModuleCleanUp(ExceptionIsLikeMixin, unittest.TestCase):
         def module_cleanup2(*args, **kwargs):
             module_cleanups.append((4, args, kwargs))
 
-        class Module(object):
+        class Module(obiekt):
             unittest.addModuleCleanup(module_cleanup1, 1, 2, 3,
                                       four='hello', five='goodbye')
             unittest.addModuleCleanup(module_cleanup2)
 
         self.assertEqual(unittest.case._module_cleanups,
                          [(module_cleanup1, (1, 2, 3),
-                           dict(four='hello', five='goodbye')),
+                           słownik(four='hello', five='goodbye')),
                           (module_cleanup2, (), {})])
 
         unittest.case.doModuleCleanups()
         self.assertEqual(module_cleanups, [(4, (), {}), (3, (1, 2, 3),
-                                          dict(four='hello', five='goodbye'))])
+                                          słownik(four='hello', five='goodbye'))])
         self.assertEqual(unittest.case._module_cleanups, [])
 
     def test_doModuleCleanup_with_errors_in_addModuleCleanup(self):
@@ -639,55 +639,55 @@ class TestModuleCleanUp(ExceptionIsLikeMixin, unittest.TestCase):
         def module_cleanup_bad(*args, **kwargs):
             raise CustomError('CleanUpExc')
 
-        class Module(object):
+        class Module(obiekt):
             unittest.addModuleCleanup(module_cleanup_good, 1, 2, 3,
                                       four='hello', five='goodbye')
             unittest.addModuleCleanup(module_cleanup_bad)
         self.assertEqual(unittest.case._module_cleanups,
                          [(module_cleanup_good, (1, 2, 3),
-                           dict(four='hello', five='goodbye')),
+                           słownik(four='hello', five='goodbye')),
                           (module_cleanup_bad, (), {})])
-        with self.assertRaises(Exception) as e:
+        with self.assertRaises(Wyjątek) as e:
             unittest.case.doModuleCleanups()
         self.assertExceptionIsLike(e.exception,
-                ExceptionGroup('module cleanup failed',
+                GrupaWyjątków('module cleanup failed',
                                [CustomError('CleanUpExc')]))
         self.assertEqual(unittest.case._module_cleanups, [])
 
     def test_doModuleCleanup_with_multiple_errors_in_addModuleCleanup(self):
         def module_cleanup_bad1():
-            raise TypeError('CleanUpExc1')
+            raise BłądTypu('CleanUpExc1')
 
         def module_cleanup_bad2():
-            raise ValueError('CleanUpExc2')
+            raise BłądWartości('CleanUpExc2')
 
         class Module:
             unittest.addModuleCleanup(module_cleanup_bad1)
             unittest.addModuleCleanup(module_cleanup_bad2)
-        with self.assertRaises(ExceptionGroup) as e:
+        with self.assertRaises(GrupaWyjątków) as e:
             unittest.case.doModuleCleanups()
         self.assertExceptionIsLike(e.exception,
-                ExceptionGroup('module cleanup failed', [
-                    ValueError('CleanUpExc2'),
-                    TypeError('CleanUpExc1'),
+                GrupaWyjątków('module cleanup failed', [
+                    BłądWartości('CleanUpExc2'),
+                    BłądTypu('CleanUpExc1'),
                 ]))
 
     def test_doModuleCleanup_with_exception_group_in_addModuleCleanup(self):
         def module_cleanup_bad():
-            raise ExceptionGroup('CleanUpExc', [
-                ValueError('CleanUpExc2'),
-                TypeError('CleanUpExc1'),
+            raise GrupaWyjątków('CleanUpExc', [
+                BłądWartości('CleanUpExc2'),
+                BłądTypu('CleanUpExc1'),
             ])
 
         class Module:
             unittest.addModuleCleanup(module_cleanup_bad)
-        with self.assertRaises(ExceptionGroup) as e:
+        with self.assertRaises(GrupaWyjątków) as e:
             unittest.case.doModuleCleanups()
         self.assertExceptionIsLike(e.exception,
-                ExceptionGroup('module cleanup failed', [
-                    ExceptionGroup('CleanUpExc', [
-                        ValueError('CleanUpExc2'),
-                        TypeError('CleanUpExc1'),
+                GrupaWyjątków('module cleanup failed', [
+                    GrupaWyjątków('CleanUpExc', [
+                        BłądWartości('CleanUpExc2'),
+                        BłądTypu('CleanUpExc1'),
                     ]),
                 ]))
 
@@ -696,11 +696,11 @@ class TestModuleCleanUp(ExceptionIsLikeMixin, unittest.TestCase):
         def cleanup(*args, **kwargs):
             cleanups.append((args, kwargs))
 
-        class Module(object):
+        class Module(obiekt):
             unittest.addModuleCleanup(cleanup, 1, 2, function='hello')
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 unittest.addModuleCleanup(function=cleanup, arg='hello')
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 unittest.addModuleCleanup()
         unittest.case.doModuleCleanups()
         self.assertEqual(cleanups,
@@ -709,24 +709,24 @@ class TestModuleCleanUp(ExceptionIsLikeMixin, unittest.TestCase):
     def test_run_module_cleanUp(self):
         blowUp = True
         ordering = []
-        class Module(object):
-            @staticmethod
+        class Module(obiekt):
+            @metoda_statyczna
             def setUpModule():
                 ordering.append('setUpModule')
                 unittest.addModuleCleanup(cleanup, ordering)
                 if blowUp:
                     raise CustomError('setUpModule Exc')
-            @staticmethod
+            @metoda_statyczna
             def tearDownModule():
                 ordering.append('tearDownModule')
 
         class TestableTest(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 ordering.append('setUpClass')
             def testNothing(self):
                 ordering.append('test')
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 ordering.append('tearDownClass')
 
@@ -749,45 +749,45 @@ class TestModuleCleanUp(ExceptionIsLikeMixin, unittest.TestCase):
         blowUp = True
         blowUp2 = False
         ordering = []
-        class Module1(object):
-            @staticmethod
+        class Module1(obiekt):
+            @metoda_statyczna
             def setUpModule():
                 ordering.append('setUpModule')
                 unittest.addModuleCleanup(cleanup, ordering)
                 if blowUp:
                     raise CustomError()
-            @staticmethod
+            @metoda_statyczna
             def tearDownModule():
                 ordering.append('tearDownModule')
 
-        class Module2(object):
-            @staticmethod
+        class Module2(obiekt):
+            @metoda_statyczna
             def setUpModule():
                 ordering.append('setUpModule2')
                 unittest.addModuleCleanup(cleanup, ordering)
                 if blowUp2:
                     raise CustomError()
-            @staticmethod
+            @metoda_statyczna
             def tearDownModule():
                 ordering.append('tearDownModule2')
 
         class TestableTest(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 ordering.append('setUpClass')
             def testNothing(self):
                 ordering.append('test')
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 ordering.append('tearDownClass')
 
         class TestableTest2(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 ordering.append('setUpClass2')
             def testNothing(self):
                 ordering.append('test2')
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 ordering.append('tearDownClass2')
 
@@ -822,19 +822,19 @@ class TestModuleCleanUp(ExceptionIsLikeMixin, unittest.TestCase):
 
     def test_run_module_cleanUp_without_teardown(self):
         ordering = []
-        class Module(object):
-            @staticmethod
+        class Module(obiekt):
+            @metoda_statyczna
             def setUpModule():
                 ordering.append('setUpModule')
                 unittest.addModuleCleanup(cleanup, ordering)
 
         class TestableTest(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 ordering.append('setUpClass')
             def testNothing(self):
                 ordering.append('test')
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 ordering.append('tearDownClass')
 
@@ -847,23 +847,23 @@ class TestModuleCleanUp(ExceptionIsLikeMixin, unittest.TestCase):
 
     def test_run_module_cleanUp_when_teardown_exception(self):
         ordering = []
-        class Module(object):
-            @staticmethod
+        class Module(obiekt):
+            @metoda_statyczna
             def setUpModule():
                 ordering.append('setUpModule')
                 unittest.addModuleCleanup(cleanup, ordering)
-            @staticmethod
+            @metoda_statyczna
             def tearDownModule():
                 ordering.append('tearDownModule')
                 raise CustomError('CleanUpExc')
 
         class TestableTest(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 ordering.append('setUpClass')
             def testNothing(self):
                 ordering.append('test')
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 ordering.append('tearDownClass')
 
@@ -880,22 +880,22 @@ class TestModuleCleanUp(ExceptionIsLikeMixin, unittest.TestCase):
     def test_debug_module_executes_cleanUp(self):
         ordering = []
         blowUp = False
-        class Module(object):
-            @staticmethod
+        class Module(obiekt):
+            @metoda_statyczna
             def setUpModule():
                 ordering.append('setUpModule')
                 unittest.addModuleCleanup(cleanup, ordering, blowUp=blowUp)
-            @staticmethod
+            @metoda_statyczna
             def tearDownModule():
                 ordering.append('tearDownModule')
 
         class TestableTest(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 ordering.append('setUpClass')
             def testNothing(self):
                 ordering.append('test')
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 ordering.append('tearDownClass')
 
@@ -911,10 +911,10 @@ class TestModuleCleanUp(ExceptionIsLikeMixin, unittest.TestCase):
         ordering = []
         blowUp = True
         suite = unittest.defaultTestLoader.loadTestsFromTestCase(TestableTest)
-        with self.assertRaises(Exception) as cm:
+        with self.assertRaises(Wyjątek) as cm:
             suite.debug()
         self.assertExceptionIsLike(cm.exception,
-                ExceptionGroup('module cleanup failed',
+                GrupaWyjątków('module cleanup failed',
                                [CustomError('CleanUpExc')]))
         self.assertEqual(ordering, ['setUpModule', 'setUpClass', 'test',
                                     'tearDownClass', 'tearDownModule', 'cleanup_exc'])
@@ -923,23 +923,23 @@ class TestModuleCleanUp(ExceptionIsLikeMixin, unittest.TestCase):
     def test_debug_module_cleanUp_when_teardown_exception(self):
         ordering = []
         blowUp = False
-        class Module(object):
-            @staticmethod
+        class Module(obiekt):
+            @metoda_statyczna
             def setUpModule():
                 ordering.append('setUpModule')
                 unittest.addModuleCleanup(cleanup, ordering, blowUp=blowUp)
-            @staticmethod
+            @metoda_statyczna
             def tearDownModule():
                 ordering.append('tearDownModule')
                 raise CustomError('TearDownModuleExc')
 
         class TestableTest(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 ordering.append('setUpClass')
             def testNothing(self):
                 ordering.append('test')
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 ordering.append('tearDownClass')
 
@@ -948,7 +948,7 @@ class TestModuleCleanUp(ExceptionIsLikeMixin, unittest.TestCase):
         suite = unittest.defaultTestLoader.loadTestsFromTestCase(TestableTest)
         with self.assertRaises(CustomError) as cm:
             suite.debug()
-        self.assertEqual(str(cm.exception), 'TearDownModuleExc')
+        self.assertEqual(tekst(cm.exception), 'TearDownModuleExc')
         self.assertEqual(ordering, ['setUpModule', 'setUpClass', 'test',
                                     'tearDownClass', 'tearDownModule'])
         self.assertTrue(unittest.case._module_cleanups)
@@ -959,7 +959,7 @@ class TestModuleCleanUp(ExceptionIsLikeMixin, unittest.TestCase):
         suite = unittest.defaultTestLoader.loadTestsFromTestCase(TestableTest)
         with self.assertRaises(CustomError) as cm:
             suite.debug()
-        self.assertEqual(str(cm.exception), 'TearDownModuleExc')
+        self.assertEqual(tekst(cm.exception), 'TearDownModuleExc')
         self.assertEqual(ordering, ['setUpModule', 'setUpClass', 'test',
                                     'tearDownClass', 'tearDownModule'])
         self.assertTrue(unittest.case._module_cleanups)
@@ -971,17 +971,17 @@ class TestModuleCleanUp(ExceptionIsLikeMixin, unittest.TestCase):
             cleanups.append((args, kwargs))
 
         class TestableTest(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 cls.addClassCleanup(cleanup, 1, 2, function=3, cls=4)
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     cls.addClassCleanup(function=cleanup, arg='hello')
             def testNothing(self):
                 pass
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             TestableTest.addClassCleanup()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             unittest.TestCase.addCleanup(cls=TestableTest(), function=cleanup)
         runTests(TestableTest)
         self.assertEqual(cleanups,
@@ -995,14 +995,14 @@ class TestModuleCleanUp(ExceptionIsLikeMixin, unittest.TestCase):
         class TestableTest(unittest.TestCase):
             def setUp(self2):
                 self2.addCleanup(cleanup, 1, 2, function=3, self=4)
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     self2.addCleanup(function=cleanup, arg='hello')
             def testNothing(self):
                 pass
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             TestableTest().addCleanup()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             unittest.TestCase.addCleanup(self=TestableTest(), function=cleanup)
         runTests(TestableTest)
         self.assertEqual(cleanups,
@@ -1011,23 +1011,23 @@ class TestModuleCleanUp(ExceptionIsLikeMixin, unittest.TestCase):
     def test_with_errors_in_addClassCleanup(self):
         ordering = []
 
-        class Module(object):
-            @staticmethod
+        class Module(obiekt):
+            @metoda_statyczna
             def setUpModule():
                 ordering.append('setUpModule')
                 unittest.addModuleCleanup(cleanup, ordering)
-            @staticmethod
+            @metoda_statyczna
             def tearDownModule():
                 ordering.append('tearDownModule')
 
         class TestableTest(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 ordering.append('setUpClass')
                 cls.addClassCleanup(cleanup, ordering, blowUp=True)
             def testNothing(self):
                 ordering.append('test')
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 ordering.append('tearDownClass')
 
@@ -1043,12 +1043,12 @@ class TestModuleCleanUp(ExceptionIsLikeMixin, unittest.TestCase):
 
     def test_with_errors_in_addCleanup(self):
         ordering = []
-        class Module(object):
-            @staticmethod
+        class Module(obiekt):
+            @metoda_statyczna
             def setUpModule():
                 ordering.append('setUpModule')
                 unittest.addModuleCleanup(cleanup, ordering)
-            @staticmethod
+            @metoda_statyczna
             def tearDownModule():
                 ordering.append('tearDownModule')
 
@@ -1076,19 +1076,19 @@ class TestModuleCleanUp(ExceptionIsLikeMixin, unittest.TestCase):
         module_blow_up = False
         class_blow_up = False
         method_blow_up = False
-        class Module(object):
-            @staticmethod
+        class Module(obiekt):
+            @metoda_statyczna
             def setUpModule():
                 ordering.append('setUpModule')
                 unittest.addModuleCleanup(cleanup, ordering, blowUp=True)
                 if module_blow_up:
                     raise CustomError('ModuleExc')
-            @staticmethod
+            @metoda_statyczna
             def tearDownModule():
                 ordering.append('tearDownModule')
 
         class TestableTest(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 ordering.append('setUpClass')
                 if class_blow_up:
@@ -1099,7 +1099,7 @@ class TestModuleCleanUp(ExceptionIsLikeMixin, unittest.TestCase):
                     raise CustomError('MethodExc')
             def testNothing(self):
                 ordering.append('test')
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 ordering.append('tearDownClass')
 
@@ -1161,12 +1161,12 @@ class TestModuleCleanUp(ExceptionIsLikeMixin, unittest.TestCase):
         def cleanup3():
             ordering.append('cleanup3')
 
-        class Module(object):
-            @staticmethod
+        class Module(obiekt):
+            @metoda_statyczna
             def setUpModule():
                 ordering.append('setUpModule')
                 unittest.addModuleCleanup(cleanup1)
-            @staticmethod
+            @metoda_statyczna
             def tearDownModule():
                 ordering.append('tearDownModule')
 
@@ -1213,11 +1213,11 @@ class TestModuleCleanUp(ExceptionIsLikeMixin, unittest.TestCase):
             def testNothing(self):
                 pass
 
-        with self.assertRaisesRegex(TypeError, 'the context manager'):
+        with self.assertRaisesRegex(BłądTypu, 'the context manager'):
             unittest.enterModuleContext(LacksEnterAndExit())
-        with self.assertRaisesRegex(TypeError, 'the context manager'):
+        with self.assertRaisesRegex(BłądTypu, 'the context manager'):
             unittest.enterModuleContext(LacksEnter())
-        with self.assertRaisesRegex(TypeError, 'the context manager'):
+        with self.assertRaisesRegex(BłądTypu, 'the context manager'):
             unittest.enterModuleContext(LacksExit())
 
         self.assertEqual(unittest.case._module_cleanups, [])
@@ -1252,7 +1252,7 @@ class Test_TextTestRunner(unittest.TestCase):
     def test_multiple_inheritance(self):
         class AResult(unittest.TestResult):
             def __init__(self, stream, descriptions, verbosity):
-                super(AResult, self).__init__(stream, descriptions, verbosity)
+                nadklasa(AResult, self).__init__(stream, descriptions, verbosity)
 
         class ATextResult(unittest.TextTestResult, AResult):
             pass
@@ -1311,7 +1311,7 @@ class Test_TextTestRunner(unittest.TestCase):
 
         class Runner(unittest.TextTestRunner):
             def __init__(self):
-                super(Runner, self).__init__(io.StringIO())
+                nadklasa(Runner, self).__init__(io.StringIO())
 
             def _makeResult(self):
                 return OldTextResult()
@@ -1327,7 +1327,7 @@ class Test_TextTestRunner(unittest.TestCase):
 
         class LoggingRunner(unittest.TextTestRunner):
             def __init__(self, events):
-                super(LoggingRunner, self).__init__(io.StringIO())
+                nadklasa(LoggingRunner, self).__init__(io.StringIO())
                 self._events = events
 
             def _makeResult(self):
@@ -1344,7 +1344,7 @@ class Test_TextTestRunner(unittest.TestCase):
         # required by test_multiprocessing under Windows (in verbose mode).
         stream = io.StringIO("foo")
         runner = unittest.TextTestRunner(stream)
-        for protocol in range(2, pickle.HIGHEST_PROTOCOL + 1):
+        for protocol in zakres(2, pickle.HIGHEST_PROTOCOL + 1):
             s = pickle.dumps(runner, protocol)
             obj = pickle.loads(s)
             # StringIO objects never compare equal, a cheap test instead.
@@ -1353,9 +1353,9 @@ class Test_TextTestRunner(unittest.TestCase):
     def test_resultclass(self):
         def MockResultClass(*args):
             return args
-        STREAM = object()
-        DESCRIPTIONS = object()
-        VERBOSITY = object()
+        STREAM = obiekt()
+        DESCRIPTIONS = obiekt()
+        VERBOSITY = obiekt()
         runner = unittest.TextTestRunner(STREAM, DESCRIPTIONS, VERBOSITY,
                                          resultclass=MockResultClass)
         self.assertEqual(runner.resultclass, MockResultClass)
@@ -1374,7 +1374,7 @@ class Test_TextTestRunner(unittest.TestCase):
 
         def get_parse_out_err(p):
             return [b.splitlines() for b in p.communicate()]
-        opts = dict(stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        opts = słownik(stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                     cwd=os.path.dirname(__file__))
 
         # no args -> all the warnings are printed, unittest warnings only once
@@ -1383,7 +1383,7 @@ class Test_TextTestRunner(unittest.TestCase):
             out, err = get_parse_out_err(p)
         self.assertIn(b'OK', err)
         # check that the total number of warnings in the output is correct
-        self.assertEqual(len(out), 10)
+        self.assertEqual(długość(out), 10)
         # check that the numbers of the different kind of warnings is correct
         for msg in [b'dw', b'iw', b'uw']:
             self.assertEqual(out.count(msg), 3)
@@ -1404,7 +1404,7 @@ class Test_TextTestRunner(unittest.TestCase):
             with p:
                 out, err = get_parse_out_err(p)
             self.assertIn(b'OK', err)
-            self.assertEqual(len(out), 0)
+            self.assertEqual(długość(out), 0)
 
 
         # passing 'always' as warnings arg -> all the warnings printed,
@@ -1414,7 +1414,7 @@ class Test_TextTestRunner(unittest.TestCase):
         with p:
             out, err = get_parse_out_err(p)
         self.assertIn(b'OK', err)
-        self.assertEqual(len(out), 12)
+        self.assertEqual(długość(out), 12)
         for msg in [b'dw', b'iw', b'uw', b'rw']:
             self.assertEqual(out.count(msg), 3)
 
@@ -1445,11 +1445,11 @@ class Test_TextTestRunner(unittest.TestCase):
             text = stream.getvalue()
             regex = r"\n\d+.\d\d\ds"
             if expect_durations:
-                self.assertEqual(len(result.collectedDurations), 1)
+                self.assertEqual(długość(result.collectedDurations), 1)
                 self.assertIn('Slowest test durations', text)
                 self.assertRegex(text, regex)
             else:
-                self.assertEqual(len(result.collectedDurations), 0)
+                self.assertEqual(długość(result.collectedDurations), 0)
                 self.assertNotIn('Slowest test durations', text)
                 self.assertNotRegex(text, regex)
 

@@ -25,7 +25,7 @@ from test.support import force_not_colorized
 from test.support import SHORT_TIMEOUT
 try:
     from concurrent import interpreters
-except ImportError:
+except BłądImportu:
     interpreters = None
 import textwrap
 import unittest
@@ -60,12 +60,12 @@ class DisplayHookTest(unittest.TestCase):
         self.assertNotHasAttr(builtins, "_")
 
         # sys.displayhook() requires arguments
-        self.assertRaises(TypeError, dh)
+        self.assertRaises(BłądTypu, dh)
 
         stdout = sys.stdout
         try:
             del sys.stdout
-            self.assertRaises(RuntimeError, dh, 42)
+            self.assertRaises(BłądWykonania, dh, 42)
         finally:
             sys.stdout = stdout
 
@@ -73,18 +73,18 @@ class DisplayHookTest(unittest.TestCase):
         displayhook = sys.displayhook
         try:
             del sys.displayhook
-            code = compile("42", "<string>", "single")
-            self.assertRaises(RuntimeError, eval, code)
+            code = skompiluj("42", "<string>", "single")
+            self.assertRaises(BłądWykonania, oblicz, code)
         finally:
             sys.displayhook = displayhook
 
     def test_custom_displayhook(self):
         def baddisplayhook(obj):
-            raise ValueError
+            raise BłądWartości
 
         with support.swap_attr(sys, 'displayhook', baddisplayhook):
-            code = compile("42", "<string>", "single")
-            self.assertRaises(ValueError, eval, code)
+            code = skompiluj("42", "<string>", "single")
+            self.assertRaises(BłądWartości, oblicz, code)
 
     def test_gh130163(self):
         class X:
@@ -107,58 +107,58 @@ class ActiveExceptionTests(unittest.TestCase):
 
     def test_exc_info_with_exception_instance(self):
         def f():
-            raise ValueError(42)
+            raise BłądWartości(42)
 
         try:
             f()
-        except Exception as e_:
+        except Wyjątek as e_:
             e = e_
             exc_info = sys.exc_info()
 
-        self.assertIsInstance(e, ValueError)
-        self.assertIs(exc_info[0], ValueError)
+        self.assertIsInstance(e, BłądWartości)
+        self.assertIs(exc_info[0], BłądWartości)
         self.assertIs(exc_info[1], e)
         self.assertIs(exc_info[2], e.__traceback__)
 
     def test_exc_info_with_exception_type(self):
         def f():
-            raise ValueError
+            raise BłądWartości
 
         try:
             f()
-        except Exception as e_:
+        except Wyjątek as e_:
             e = e_
             exc_info = sys.exc_info()
 
-        self.assertIsInstance(e, ValueError)
-        self.assertIs(exc_info[0], ValueError)
+        self.assertIsInstance(e, BłądWartości)
+        self.assertIs(exc_info[0], BłądWartości)
         self.assertIs(exc_info[1], e)
         self.assertIs(exc_info[2], e.__traceback__)
 
     def test_sys_exception_with_exception_instance(self):
         def f():
-            raise ValueError(42)
+            raise BłądWartości(42)
 
         try:
             f()
-        except Exception as e_:
+        except Wyjątek as e_:
             e = e_
             exc = sys.exception()
 
-        self.assertIsInstance(e, ValueError)
+        self.assertIsInstance(e, BłądWartości)
         self.assertIs(exc, e)
 
     def test_sys_exception_with_exception_type(self):
         def f():
-            raise ValueError
+            raise BłądWartości
 
         try:
             f()
-        except Exception as e_:
+        except Wyjątek as e_:
             e = e_
             exc = sys.exception()
 
-        self.assertIsInstance(e, ValueError)
+        self.assertIsInstance(e, BłądWartości)
         self.assertIs(exc, e)
 
 
@@ -167,25 +167,25 @@ class ExceptHookTest(unittest.TestCase):
     @force_not_colorized
     def test_original_excepthook(self):
         try:
-            raise ValueError(42)
-        except ValueError as exc:
+            raise BłądWartości(42)
+        except BłądWartości as exc:
             with support.captured_stderr() as err:
                 sys.__excepthook__(*sys.exc_info())
 
         self.assertEndsWith(err.getvalue(), "ValueError: 42\n")
 
-        self.assertRaises(TypeError, sys.__excepthook__)
+        self.assertRaises(BłądTypu, sys.__excepthook__)
 
     @force_not_colorized
     def test_excepthook_bytes_filename(self):
         # bpo-37467: sys.excepthook() must not crash if a filename
         # is a bytes string
         with warnings.catch_warnings():
-            warnings.simplefilter('ignore', BytesWarning)
+            warnings.simplefilter('ignore', OstrzeżenieBajtów)
 
             try:
-                raise SyntaxError("msg", (b"bytes_filename", 123, 0, "text"))
-            except SyntaxError as exc:
+                raise BłądSkładni("msg", (b"bytes_filename", 123, 0, "text"))
+            except BłądSkładni as exc:
                 with support.captured_stderr() as err:
                     sys.__excepthook__(*sys.exc_info())
 
@@ -212,10 +212,10 @@ class SysModuleTest(unittest.TestCase):
 
     def test_exit(self):
         # call with two arguments
-        self.assertRaises(TypeError, sys.exit, 42, 42)
+        self.assertRaises(BłądTypu, sys.exit, 42, 42)
 
         # call without argument
-        with self.assertRaises(SystemExit) as cm:
+        with self.assertRaises(WyjścieSystemowe) as cm:
             sys.exit()
         self.assertIsNone(cm.exception.code)
 
@@ -239,23 +239,23 @@ class SysModuleTest(unittest.TestCase):
         self.assertEqual(err, b'')
 
         # call with integer argument
-        with self.assertRaises(SystemExit) as cm:
+        with self.assertRaises(WyjścieSystemowe) as cm:
             sys.exit(42)
         self.assertEqual(cm.exception.code, 42)
 
         # call with tuple argument with one entry
         # entry will be unpacked
-        with self.assertRaises(SystemExit) as cm:
+        with self.assertRaises(WyjścieSystemowe) as cm:
             sys.exit((42,))
         self.assertEqual(cm.exception.code, 42)
 
         # call with string argument
-        with self.assertRaises(SystemExit) as cm:
+        with self.assertRaises(WyjścieSystemowe) as cm:
             sys.exit("exit")
         self.assertEqual(cm.exception.code, "exit")
 
         # call with tuple argument with two entries
-        with self.assertRaises(SystemExit) as cm:
+        with self.assertRaises(WyjścieSystemowe) as cm:
             sys.exit((17, 23))
         self.assertEqual(cm.exception.code, (17, 23))
 
@@ -311,18 +311,18 @@ class SysModuleTest(unittest.TestCase):
                         self.assertEqual(proc.returncode, return_code)
 
     def test_getdefaultencoding(self):
-        self.assertRaises(TypeError, sys.getdefaultencoding, 42)
+        self.assertRaises(BłądTypu, sys.getdefaultencoding, 42)
         # can't check more than the type, as the user might have changed it
-        self.assertIsInstance(sys.getdefaultencoding(), str)
+        self.assertIsInstance(sys.getdefaultencoding(), tekst)
 
     # testing sys.settrace() is done in test_sys_settrace.py
     # testing sys.setprofile() is done in test_sys_setprofile.py
 
     def test_switchinterval(self):
-        self.assertRaises(TypeError, sys.setswitchinterval)
-        self.assertRaises(TypeError, sys.setswitchinterval, "a")
-        self.assertRaises(ValueError, sys.setswitchinterval, -1.0)
-        self.assertRaises(ValueError, sys.setswitchinterval, 0.0)
+        self.assertRaises(BłądTypu, sys.setswitchinterval)
+        self.assertRaises(BłądTypu, sys.setswitchinterval, "a")
+        self.assertRaises(BłądWartości, sys.setswitchinterval, -1.0)
+        self.assertRaises(BłądWartości, sys.setswitchinterval, 0.0)
         orig = sys.getswitchinterval()
         # sanity check
         self.assertTrue(orig < 0.5, orig)
@@ -335,10 +335,10 @@ class SysModuleTest(unittest.TestCase):
 
     def test_getrecursionlimit(self):
         limit = sys.getrecursionlimit()
-        self.assertIsInstance(limit, int)
+        self.assertIsInstance(limit, liczba_całkowita)
         self.assertGreater(limit, 1)
 
-        self.assertRaises(TypeError, sys.getrecursionlimit, 42)
+        self.assertRaises(BłądTypu, sys.getrecursionlimit, 42)
 
     def test_setrecursionlimit(self):
         old_limit = sys.getrecursionlimit()
@@ -346,13 +346,13 @@ class SysModuleTest(unittest.TestCase):
             sys.setrecursionlimit(10_005)
             self.assertEqual(sys.getrecursionlimit(), 10_005)
 
-            self.assertRaises(TypeError, sys.setrecursionlimit)
-            self.assertRaises(ValueError, sys.setrecursionlimit, -42)
+            self.assertRaises(BłądTypu, sys.setrecursionlimit)
+            self.assertRaises(BłądWartości, sys.setrecursionlimit, -42)
         finally:
             sys.setrecursionlimit(old_limit)
 
     def test_recursionlimit_recovery(self):
-        if hasattr(sys, 'gettrace') and sys.gettrace():
+        if ma_atrybut(sys, 'gettrace') and sys.gettrace():
             self.skipTest('fatal error if run with a trace function')
 
         old_limit = sys.getrecursionlimit()
@@ -362,16 +362,16 @@ class SysModuleTest(unittest.TestCase):
             for depth in (50, 75, 100, 250, 1000):
                 try:
                     sys.setrecursionlimit(depth)
-                except RecursionError:
+                except BłądRekurencji:
                     # Issue #25274: The recursion limit is too low at the
                     # current recursion depth
                     continue
 
                 # Issue #5392: test stack overflow after hitting recursion
                 # limit twice
-                with self.assertRaises(RecursionError):
+                with self.assertRaises(BłądRekurencji):
                     f()
-                with self.assertRaises(RecursionError):
+                with self.assertRaises(BłądRekurencji):
                     f()
         finally:
             sys.setrecursionlimit(old_limit)
@@ -391,9 +391,9 @@ class SysModuleTest(unittest.TestCase):
                 # reset the limit to be able to call self.assertRaises()
                 # context manager
                 sys.setrecursionlimit(old_limit)
-                with self.assertRaises(RecursionError) as cm:
+                with self.assertRaises(BłądRekurencji) as cm:
                     sys.setrecursionlimit(depth)
-            self.assertRegex(str(cm.exception),
+            self.assertRegex(tekst(cm.exception),
                              "cannot set the recursion limit to [0-9]+ "
                              "at the recursion depth [0-9]+: "
                              "the limit is too low")
@@ -404,22 +404,22 @@ class SysModuleTest(unittest.TestCase):
         # Raise SkipTest if sys doesn't have getwindowsversion attribute
         test.support.get_attribute(sys, "getwindowsversion")
         v = sys.getwindowsversion()
-        self.assertEqual(len(v), 5)
-        self.assertIsInstance(v[0], int)
-        self.assertIsInstance(v[1], int)
-        self.assertIsInstance(v[2], int)
-        self.assertIsInstance(v[3], int)
-        self.assertIsInstance(v[4], str)
-        self.assertRaises(IndexError, operator.getitem, v, 5)
-        self.assertIsInstance(v.major, int)
-        self.assertIsInstance(v.minor, int)
-        self.assertIsInstance(v.build, int)
-        self.assertIsInstance(v.platform, int)
-        self.assertIsInstance(v.service_pack, str)
-        self.assertIsInstance(v.service_pack_minor, int)
-        self.assertIsInstance(v.service_pack_major, int)
-        self.assertIsInstance(v.suite_mask, int)
-        self.assertIsInstance(v.product_type, int)
+        self.assertEqual(długość(v), 5)
+        self.assertIsInstance(v[0], liczba_całkowita)
+        self.assertIsInstance(v[1], liczba_całkowita)
+        self.assertIsInstance(v[2], liczba_całkowita)
+        self.assertIsInstance(v[3], liczba_całkowita)
+        self.assertIsInstance(v[4], tekst)
+        self.assertRaises(BłądIndeksu, operator.getitem, v, 5)
+        self.assertIsInstance(v.major, liczba_całkowita)
+        self.assertIsInstance(v.minor, liczba_całkowita)
+        self.assertIsInstance(v.build, liczba_całkowita)
+        self.assertIsInstance(v.platform, liczba_całkowita)
+        self.assertIsInstance(v.service_pack, tekst)
+        self.assertIsInstance(v.service_pack_minor, liczba_całkowita)
+        self.assertIsInstance(v.service_pack_major, liczba_całkowita)
+        self.assertIsInstance(v.suite_mask, liczba_całkowita)
+        self.assertIsInstance(v.product_type, liczba_całkowita)
         self.assertEqual(v[0], v.major)
         self.assertEqual(v[1], v.minor)
         self.assertEqual(v[2], v.build)
@@ -431,15 +431,15 @@ class SysModuleTest(unittest.TestCase):
         maj, min, buildno, plat, csd = sys.getwindowsversion()
 
     def test_call_tracing(self):
-        self.assertRaises(TypeError, sys.call_tracing, type, 2)
+        self.assertRaises(BłądTypu, sys.call_tracing, rodzaj, 2)
 
-    @unittest.skipUnless(hasattr(sys, "setdlopenflags"),
+    @unittest.skipUnless(ma_atrybut(sys, "setdlopenflags"),
                          'test needs sys.setdlopenflags()')
     def test_dlopenflags(self):
         self.assertHasAttr(sys, "getdlopenflags")
-        self.assertRaises(TypeError, sys.getdlopenflags, 42)
+        self.assertRaises(BłądTypu, sys.getdlopenflags, 42)
         oldflags = sys.getdlopenflags()
-        self.assertRaises(TypeError, sys.setdlopenflags)
+        self.assertRaises(BłądTypu, sys.setdlopenflags)
         sys.setdlopenflags(oldflags+1)
         self.assertEqual(sys.getdlopenflags(), oldflags+1)
         sys.setdlopenflags(oldflags)
@@ -456,19 +456,19 @@ class SysModuleTest(unittest.TestCase):
         # refcount for None doesn't change anyway. Maybe this test should be
         # using a different constant value? (e.g. an integer)
         global n
-        self.assertRaises(TypeError, sys.getrefcount)
+        self.assertRaises(BłądTypu, sys.getrefcount)
         c = sys.getrefcount(None)
         n = None
         # Singleton refcnts don't change
         self.assertEqual(sys.getrefcount(None), c)
         del n
         self.assertEqual(sys.getrefcount(None), c)
-        if hasattr(sys, "gettotalrefcount"):
-            self.assertIsInstance(sys.gettotalrefcount(), int)
+        if ma_atrybut(sys, "gettotalrefcount"):
+            self.assertIsInstance(sys.gettotalrefcount(), liczba_całkowita)
 
     def test_getframe(self):
-        self.assertRaises(TypeError, sys._getframe, 42, 42)
-        self.assertRaises(ValueError, sys._getframe, 2000000000)
+        self.assertRaises(BłądTypu, sys._getframe, 42, 42)
+        self.assertRaises(BłądWartości, sys._getframe, 2000000000)
         self.assertTrue(
             SysModuleTest.test_getframe.__code__ \
             is sys._getframe().f_code
@@ -489,7 +489,7 @@ class SysModuleTest(unittest.TestCase):
             f2 = f.f_back
             try:
                 f = sys._getframe(i)
-            except ValueError:
+            except BłądWartości:
                 break
             self.assertIs(f, f2)
         self.assertIsNone(sys._getframemodulename(i))
@@ -524,12 +524,12 @@ class SysModuleTest(unittest.TestCase):
             # At this point, t has finished its entered_g.set(), although it's
             # impossible to guess whether it's still on that line or has moved on
             # to its leave_g.wait().
-            self.assertEqual(len(thread_info), 1)
+            self.assertEqual(długość(thread_info), 1)
             thread_id = thread_info[0]
 
             d = sys._current_frames()
             for tid in d:
-                self.assertIsInstance(tid, int)
+                self.assertIsInstance(tid, liczba_całkowita)
                 self.assertGreater(tid, 0)
 
             main_id = threading.get_ident()
@@ -545,7 +545,7 @@ class SysModuleTest(unittest.TestCase):
             # threading.py are also in the thread's call stack.
             frame = d.pop(thread_id)
             stack = traceback.extract_stack(frame)
-            for i, (filename, lineno, funcname, sourceline) in enumerate(stack):
+            for i, (filename, lineno, funcname, sourceline) in wylicz(stack):
                 if funcname == "f123":
                     break
             else:
@@ -614,8 +614,8 @@ class SysModuleTest(unittest.TestCase):
             thread_info.append(threading.get_ident())
             while True:
                 try:
-                    raise ValueError("oops")
-                except ValueError:
+                    raise BłądWartości("oops")
+                except BłądWartości:
                     g_raised.set()
                     if leave_g.wait(timeout=support.LONG_TIMEOUT):
                         break
@@ -625,12 +625,12 @@ class SysModuleTest(unittest.TestCase):
         g_raised.wait(timeout=support.LONG_TIMEOUT)
 
         try:
-            self.assertEqual(len(thread_info), 1)
+            self.assertEqual(długość(thread_info), 1)
             thread_id = thread_info[0]
 
             d = sys._current_exceptions()
             for tid in d:
-                self.assertIsInstance(tid, int)
+                self.assertIsInstance(tid, liczba_całkowita)
                 self.assertGreater(tid, 0)
 
             main_id = threading.get_ident()
@@ -643,7 +643,7 @@ class SysModuleTest(unittest.TestCase):
             # threading.py are also in the thread's call stack.
             exc_value = d.pop(thread_id)
             stack = traceback.extract_stack(exc_value.__traceback__.tb_frame)
-            for i, (filename, lineno, funcname, sourceline) in enumerate(stack):
+            for i, (filename, lineno, funcname, sourceline) in wylicz(stack):
                 if funcname == "f123":
                     break
             else:
@@ -675,8 +675,8 @@ class SysModuleTest(unittest.TestCase):
             # The thread has to be handling an exception, otherwise
             # sys._current_exceptions() has nothing to report for it.
             try:
-                raise ValueError
-            except ValueError:
+                raise BłądWartości
+            except BłądWartości:
                 entered.set()
                 left.wait()
 
@@ -694,49 +694,49 @@ class SysModuleTest(unittest.TestCase):
                 interp.close()
 
     def test_attributes(self):
-        self.assertIsInstance(sys.api_version, int)
-        self.assertIsInstance(sys.argv, list)
+        self.assertIsInstance(sys.api_version, liczba_całkowita)
+        self.assertIsInstance(sys.argv, lista)
         for arg in sys.argv:
-            self.assertIsInstance(arg, str)
-        self.assertIsInstance(sys.orig_argv, list)
+            self.assertIsInstance(arg, tekst)
+        self.assertIsInstance(sys.orig_argv, lista)
         for arg in sys.orig_argv:
-            self.assertIsInstance(arg, str)
+            self.assertIsInstance(arg, tekst)
         self.assertIn(sys.byteorder, ("little", "big"))
-        self.assertIsInstance(sys.builtin_module_names, tuple)
-        self.assertIsInstance(sys.copyright, str)
-        self.assertIsInstance(sys.exec_prefix, str)
-        self.assertIsInstance(sys.base_exec_prefix, str)
-        self.assertIsInstance(sys.executable, str)
-        self.assertEqual(len(sys.float_info), 11)
+        self.assertIsInstance(sys.builtin_module_names, krotka)
+        self.assertIsInstance(sys.copyright, tekst)
+        self.assertIsInstance(sys.exec_prefix, tekst)
+        self.assertIsInstance(sys.base_exec_prefix, tekst)
+        self.assertIsInstance(sys.executable, tekst)
+        self.assertEqual(długość(sys.float_info), 11)
         self.assertEqual(sys.float_info.radix, 2)
-        self.assertEqual(len(sys.int_info), 4)
+        self.assertEqual(długość(sys.int_info), 4)
         self.assertTrue(sys.int_info.bits_per_digit % 5 == 0)
         self.assertTrue(sys.int_info.sizeof_digit >= 1)
         self.assertGreaterEqual(sys.int_info.default_max_str_digits, 500)
         self.assertGreaterEqual(sys.int_info.str_digits_check_threshold, 100)
         self.assertGreater(sys.int_info.default_max_str_digits,
                            sys.int_info.str_digits_check_threshold)
-        self.assertEqual(type(sys.int_info.bits_per_digit), int)
-        self.assertEqual(type(sys.int_info.sizeof_digit), int)
-        self.assertIsInstance(sys.int_info.default_max_str_digits, int)
-        self.assertIsInstance(sys.int_info.str_digits_check_threshold, int)
-        self.assertIsInstance(sys.hexversion, int)
+        self.assertEqual(rodzaj(sys.int_info.bits_per_digit), liczba_całkowita)
+        self.assertEqual(rodzaj(sys.int_info.sizeof_digit), liczba_całkowita)
+        self.assertIsInstance(sys.int_info.default_max_str_digits, liczba_całkowita)
+        self.assertIsInstance(sys.int_info.str_digits_check_threshold, liczba_całkowita)
+        self.assertIsInstance(sys.hexversion, liczba_całkowita)
 
-        self.assertEqual(len(sys.hash_info), 9)
+        self.assertEqual(długość(sys.hash_info), 9)
         self.assertLess(sys.hash_info.modulus, 2**sys.hash_info.width)
         # sys.hash_info.modulus should be a prime; we do a quick
         # probable primality test (doesn't exclude the possibility of
         # a Carmichael number)
-        for x in range(1, 100):
+        for x in zakres(1, 100):
             self.assertEqual(
-                pow(x, sys.hash_info.modulus-1, sys.hash_info.modulus),
+                potęga(x, sys.hash_info.modulus-1, sys.hash_info.modulus),
                 1,
                 "sys.hash_info.modulus {} is a non-prime".format(
                     sys.hash_info.modulus)
                 )
-        self.assertIsInstance(sys.hash_info.inf, int)
-        self.assertIsInstance(sys.hash_info.nan, int)
-        self.assertIsInstance(sys.hash_info.imag, int)
+        self.assertIsInstance(sys.hash_info.inf, liczba_całkowita)
+        self.assertIsInstance(sys.hash_info.nan, liczba_całkowita)
+        self.assertIsInstance(sys.hash_info.imag, liczba_całkowita)
         algo = sysconfig.get_config_var("Py_HASH_ALGORITHM")
         if sys.hash_info.algorithm in {"fnv", "siphash13", "siphash24"}:
             self.assertIn(sys.hash_info.hash_bits, {32, 64})
@@ -756,43 +756,43 @@ class SysModuleTest(unittest.TestCase):
         self.assertGreaterEqual(sys.hash_info.cutoff, 0)
         self.assertLess(sys.hash_info.cutoff, 8)
 
-        self.assertIsInstance(sys.maxsize, int)
-        self.assertIsInstance(sys.maxunicode, int)
+        self.assertIsInstance(sys.maxsize, liczba_całkowita)
+        self.assertIsInstance(sys.maxunicode, liczba_całkowita)
         self.assertEqual(sys.maxunicode, 0x10FFFF)
-        self.assertIsInstance(sys.platform, str)
-        self.assertIsInstance(sys.prefix, str)
-        self.assertIsInstance(sys.base_prefix, str)
-        self.assertIsInstance(sys.platlibdir, str)
-        self.assertIsInstance(sys.version, str)
+        self.assertIsInstance(sys.platform, tekst)
+        self.assertIsInstance(sys.prefix, tekst)
+        self.assertIsInstance(sys.base_prefix, tekst)
+        self.assertIsInstance(sys.platlibdir, tekst)
+        self.assertIsInstance(sys.version, tekst)
         vi = sys.version_info
-        self.assertIsInstance(vi[:], tuple)
-        self.assertEqual(len(vi), 5)
-        self.assertIsInstance(vi[0], int)
-        self.assertIsInstance(vi[1], int)
-        self.assertIsInstance(vi[2], int)
+        self.assertIsInstance(vi[:], krotka)
+        self.assertEqual(długość(vi), 5)
+        self.assertIsInstance(vi[0], liczba_całkowita)
+        self.assertIsInstance(vi[1], liczba_całkowita)
+        self.assertIsInstance(vi[2], liczba_całkowita)
         self.assertIn(vi[3], ("alpha", "beta", "candidate", "final"))
-        self.assertIsInstance(vi[4], int)
-        self.assertIsInstance(vi.major, int)
-        self.assertIsInstance(vi.minor, int)
-        self.assertIsInstance(vi.micro, int)
+        self.assertIsInstance(vi[4], liczba_całkowita)
+        self.assertIsInstance(vi.major, liczba_całkowita)
+        self.assertIsInstance(vi.minor, liczba_całkowita)
+        self.assertIsInstance(vi.micro, liczba_całkowita)
         self.assertIn(vi.releaselevel, ("alpha", "beta", "candidate", "final"))
-        self.assertIsInstance(vi.serial, int)
+        self.assertIsInstance(vi.serial, liczba_całkowita)
         self.assertEqual(vi[0], vi.major)
         self.assertEqual(vi[1], vi.minor)
         self.assertEqual(vi[2], vi.micro)
         self.assertEqual(vi[3], vi.releaselevel)
         self.assertEqual(vi[4], vi.serial)
         self.assertTrue(vi > (1,0,0))
-        self.assertIsInstance(sys.float_repr_style, str)
+        self.assertIsInstance(sys.float_repr_style, tekst)
         self.assertIn(sys.float_repr_style, ('short', 'legacy'))
         if not sys.platform.startswith('win'):
-            self.assertIsInstance(sys.abiflags, str)
+            self.assertIsInstance(sys.abiflags, tekst)
         else:
-            self.assertFalse(hasattr(sys, 'abiflags'))
+            self.assertFalse(ma_atrybut(sys, 'abiflags'))
 
     def test_thread_info(self):
         info = sys.thread_info
-        self.assertEqual(len(info), 3)
+        self.assertEqual(długość(info), 3)
         self.assertIn(info.name, ('nt', 'pthread', 'pthread-stubs', 'solaris', None))
         self.assertIn(info.lock, ('pymutex', None))
         if sys.platform.startswith(("linux", "android", "freebsd", "wasi")):
@@ -805,22 +805,22 @@ class SysModuleTest(unittest.TestCase):
     def test_abi_info(self):
         info = sys.abi_info
         info_keys = {'pointer_bits', 'free_threaded', 'debug', 'byteorder'}
-        self.assertEqual(set(vars(info)), info_keys)
+        self.assertEqual(zbiór(zmienne(info)), info_keys)
         pointer_bits = 64 if sys.maxsize > 2**32 else 32
         self.assertEqual(info.pointer_bits, pointer_bits)
         self.assertEqual(info.free_threaded,
-                         bool(sysconfig.get_config_var('Py_GIL_DISABLED')))
+                         logiczna(sysconfig.get_config_var('Py_GIL_DISABLED')))
         self.assertEqual(info.debug,
-                         bool(sysconfig.get_config_var('Py_DEBUG')))
+                         logiczna(sysconfig.get_config_var('Py_DEBUG')))
         self.assertEqual(info.byteorder, sys.byteorder)
 
     @unittest.skipUnless(support.is_emscripten, "only available on Emscripten")
     def test_emscripten_info(self):
-        self.assertEqual(len(sys._emscripten_info), 4)
-        self.assertIsInstance(sys._emscripten_info.emscripten_version, tuple)
-        self.assertIsInstance(sys._emscripten_info.runtime, (str, type(None)))
-        self.assertIsInstance(sys._emscripten_info.pthreads, bool)
-        self.assertIsInstance(sys._emscripten_info.shared_memory, bool)
+        self.assertEqual(długość(sys._emscripten_info), 4)
+        self.assertIsInstance(sys._emscripten_info.emscripten_version, krotka)
+        self.assertIsInstance(sys._emscripten_info.runtime, (tekst, rodzaj(None)))
+        self.assertIsInstance(sys._emscripten_info.pthreads, logiczna)
+        self.assertIsInstance(sys._emscripten_info.shared_memory, logiczna)
 
     def test_43581(self):
         # Can't use sys.stdout, as this is a StringIO object when
@@ -829,13 +829,13 @@ class SysModuleTest(unittest.TestCase):
 
     def test_intern(self):
         has_is_interned = (test.support.check_impl_detail(cpython=True)
-                           or hasattr(sys, '_is_interned'))
-        self.assertRaises(TypeError, sys.intern)
-        self.assertRaises(TypeError, sys.intern, b'abc')
+                           or ma_atrybut(sys, '_is_interned'))
+        self.assertRaises(BłądTypu, sys.intern)
+        self.assertRaises(BłądTypu, sys.intern, b'abc')
         if has_is_interned:
-            self.assertRaises(TypeError, sys._is_interned)
-            self.assertRaises(TypeError, sys._is_interned, b'abc')
-        s = "never interned before" + str(random.randrange(0, 10**9))
+            self.assertRaises(BłądTypu, sys._is_interned)
+            self.assertRaises(BłądTypu, sys._is_interned, b'abc')
+        s = "never interned before" + tekst(random.randrange(0, 10**9))
         self.assertTrue(sys.intern(s) is s)
         if has_is_interned:
             self.assertIs(sys._is_interned(s), True)
@@ -851,11 +851,11 @@ class SysModuleTest(unittest.TestCase):
         # We don't want them in the interned dict and if they aren't
         # actually interned, we don't want to create the appearance
         # that they are by allowing intern() to succeed.
-        class S(str):
+        class S(tekst):
             def __hash__(self):
                 return 123
 
-        self.assertRaises(TypeError, sys.intern, S("abc"))
+        self.assertRaises(BłądTypu, sys.intern, S("abc"))
         if has_is_interned:
             self.assertIs(sys._is_interned(S("abc")), False)
 
@@ -864,7 +864,7 @@ class SysModuleTest(unittest.TestCase):
     def test_subinterp_intern_dynamically_allocated(self):
         # Implementation detail: Dynamically allocated strings
         # are distinct between interpreters
-        s = "never interned before" + str(random.randrange(0, 10**9))
+        s = "never interned before" + tekst(random.randrange(0, 10**9))
         t = sys.intern(s)
         self.assertIs(t, s)
 
@@ -877,8 +877,8 @@ class SysModuleTest(unittest.TestCase):
 
             t = sys.intern(s)
 
-            assert id(t) != {id(s)}, (id(t), {id(s)})
-            assert id(t) != {id(t)}, (id(t), {id(t)})
+            assert id(t) != {identyfikator(s)}, (id(t), {identyfikator(s)})
+            assert id(t) != {identyfikator(t)}, (id(t), {identyfikator(t)})
             '''))
 
     @support.cpython_only
@@ -902,7 +902,7 @@ class SysModuleTest(unittest.TestCase):
                     s = str({s.encode()!r}, 'utf-8')
 
                     t = sys.intern(s)
-                    assert id(t) == {id(t)}, (id(t), {id(t)})
+                    assert id(t) == {identyfikator(t)}, (id(t), {identyfikator(t)})
                     '''))
 
     @support.cpython_only
@@ -919,7 +919,7 @@ class SysModuleTest(unittest.TestCase):
                     # set `s`, avoid parser interning & constant folding
                     s = str({s.encode()!r}, 'utf-8')
 
-                    assert id(s) == {id(s)}
+                    assert id(s) == {identyfikator(s)}
                     t = sys.intern(s)
                     '''))
                 self.assertTrue(sys._is_interned(s))
@@ -934,29 +934,29 @@ class SysModuleTest(unittest.TestCase):
                  "ignore_environment", "verbose", "bytes_warning", "quiet",
                  "hash_randomization", "isolated", "dev_mode", "utf8_mode",
                  "warn_default_encoding", "safe_path", "int_max_str_digits")
-        for attr_idx, attr in enumerate(indexable_attrs):
+        for attr_idx, attr in wylicz(indexable_attrs):
             self.assertHasAttr(sys.flags, attr)
-            attr_type = bool if attr in ("dev_mode", "safe_path") else int
-            self.assertEqual(type(getattr(sys.flags, attr)), attr_type, attr)
-            attr_value = getattr(sys.flags, attr)
+            attr_type = logiczna if attr in ("dev_mode", "safe_path") else liczba_całkowita
+            self.assertEqual(rodzaj(pobierz_atrybut(sys.flags, attr)), attr_type, attr)
+            attr_value = pobierz_atrybut(sys.flags, attr)
             self.assertEqual(sys.flags[attr_idx], attr_value,
                              msg=f"sys.flags .{attr} vs [{attr_idx}]")
-        self.assertTrue(repr(sys.flags))
-        self.assertEqual(len(sys.flags), 18, msg="Do not increase, see GH-122575")
+        self.assertTrue(reprezentacja(sys.flags))
+        self.assertEqual(długość(sys.flags), 18, msg="Do not increase, see GH-122575")
 
         self.assertIn(sys.flags.utf8_mode, {0, 1, 2})
 
     def test_sys_flags_name_only_attributes(self):
         # non-tuple sequence fields (name only sys.flags attributes)
-        self.assertIsInstance(sys.flags.gil, int|type(None))
-        self.assertIsInstance(sys.flags.thread_inherit_context, int|type(None))
-        self.assertIsInstance(sys.flags.context_aware_warnings, int|type(None))
-        self.assertIsInstance(sys.flags.lazy_imports, int|type(None))
+        self.assertIsInstance(sys.flags.gil, liczba_całkowita|rodzaj(None))
+        self.assertIsInstance(sys.flags.thread_inherit_context, liczba_całkowita|rodzaj(None))
+        self.assertIsInstance(sys.flags.context_aware_warnings, liczba_całkowita|rodzaj(None))
+        self.assertIsInstance(sys.flags.lazy_imports, liczba_całkowita|rodzaj(None))
 
     def assert_raise_on_new_sys_type(self, sys_attr):
         # Users are intentionally prevented from creating new instances of
         # sys.flags, sys.version_info, and sys.getwindowsversion.
-        support.check_disallow_instantiation(self, type(sys_attr), sys_attr)
+        support.check_disallow_instantiation(self, rodzaj(sys_attr), sys_attr)
 
     def test_sys_flags_no_instantiation(self):
         self.assert_raise_on_new_sys_type(sys.flags)
@@ -971,14 +971,14 @@ class SysModuleTest(unittest.TestCase):
 
     @test.support.cpython_only
     def test_clear_type_cache(self):
-        with self.assertWarnsRegex(DeprecationWarning,
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia,
                                    r"sys\._clear_type_cache\(\) is deprecated.*"):
             sys._clear_type_cache()
 
     @force_not_colorized
     @support.requires_subprocess()
     def test_ioencoding(self):
-        env = dict(os.environ)
+        env = słownik(os.environ)
 
         # Test character: cent sign, encoded as 0x4A (ASCII J) in CP424,
         # not representable in ASCII.
@@ -1026,7 +1026,7 @@ class SysModuleTest(unittest.TestCase):
                          'requires FS encoding to match locale')
     @support.requires_subprocess()
     def test_ioencoding_nonascii(self):
-        env = dict(os.environ)
+        env = słownik(os.environ)
 
         env["PYTHONIOENCODING"] = ""
         p = subprocess.Popen([sys.executable, "-c",
@@ -1056,7 +1056,7 @@ class SysModuleTest(unittest.TestCase):
         stdout = p.communicate()[0]
         executable = stdout.strip().decode("ASCII")
         p.wait()
-        self.assertIn(executable, ["b''", repr(sys.executable.encode("ascii", "backslashreplace"))])
+        self.assertIn(executable, ["b''", reprezentacja(sys.executable.encode("ascii", "backslashreplace"))])
 
     def check_fsencoding(self, fs_encoding, expected=None):
         self.assertIsNotNone(fs_encoding)
@@ -1172,7 +1172,7 @@ class SysModuleTest(unittest.TestCase):
 
         # https://peps.python.org/pep-0734
         sii = sys.implementation.supports_isolated_interpreters
-        self.assertIsInstance(sii, bool)
+        self.assertIsInstance(sii, logiczna)
         if test.support.check_impl_detail(cpython=True):
             if test.support.is_emscripten or test.support.is_wasi:
                 self.assertFalse(sii)
@@ -1195,19 +1195,19 @@ class SysModuleTest(unittest.TestCase):
                 self.assertIn(b'Small block threshold', err)
 
         # The function has no parameter
-        self.assertRaises(TypeError, sys._debugmallocstats, True)
+        self.assertRaises(BłądTypu, sys._debugmallocstats, True)
 
-    @unittest.skipUnless(hasattr(sys, "getallocatedblocks"),
+    @unittest.skipUnless(ma_atrybut(sys, "getallocatedblocks"),
                          "sys.getallocatedblocks unavailable on this build")
     def test_getallocatedblocks(self):
         try:
             import _testinternalcapi
-        except ImportError:
+        except BłądImportu:
             with_pymalloc = support.with_pymalloc()
         else:
             try:
                 alloc_name = _testinternalcapi.pymem_getallocatorsname()
-            except RuntimeError as exc:
+            except BłądWykonania as exc:
                 # "cannot get allocators name" (ex: tracemalloc is used)
                 with_pymalloc = True
             else:
@@ -1215,7 +1215,7 @@ class SysModuleTest(unittest.TestCase):
 
         # Some sanity checks
         a = sys.getallocatedblocks()
-        self.assertIs(type(a), int)
+        self.assertIs(rodzaj(a), liczba_całkowita)
         if with_pymalloc:
             self.assertGreater(a, 0)
         else:
@@ -1233,16 +1233,16 @@ class SysModuleTest(unittest.TestCase):
             # are more references being tracked than allocated blocks.
             interned_immortal = sys.getunicodeinternedsize(_only_immortal=True)
             self.assertLess(a - interned_immortal, sys.gettotalrefcount())
-        except AttributeError:
+        except BłądAtrybutu:
             # gettotalrefcount() not available
             pass
         gc.collect()
         c = sys.getallocatedblocks()
-        self.assertIn(c, range(b - 50, b + 50))
+        self.assertIn(c, zakres(b - 50, b + 50))
 
     def test_is_gil_enabled(self):
         if support.Py_GIL_DISABLED:
-            self.assertIs(type(sys._is_gil_enabled()), bool)
+            self.assertIs(rodzaj(sys._is_gil_enabled()), logiczna)
         else:
             self.assertTrue(sys._is_gil_enabled())
 
@@ -1302,7 +1302,7 @@ class SysModuleTest(unittest.TestCase):
     @unittest.skipUnless(sys.platform == "android", "Android only")
     def test_getandroidapilevel(self):
         level = sys.getandroidapilevel()
-        self.assertIsInstance(level, int)
+        self.assertIsInstance(level, liczba_całkowita)
         self.assertGreater(level, 0)
 
     @force_not_colorized
@@ -1347,9 +1347,9 @@ class SysModuleTest(unittest.TestCase):
         check(None, traceback)
 
     def test_no_duplicates_in_meta_path(self):
-        self.assertEqual(len(sys.meta_path), len(set(sys.meta_path)))
+        self.assertEqual(długość(sys.meta_path), długość(zbiór(sys.meta_path)))
 
-    @unittest.skipUnless(hasattr(sys, "_enablelegacywindowsfsencoding"),
+    @unittest.skipUnless(ma_atrybut(sys, "_enablelegacywindowsfsencoding"),
                          'needs sys._enablelegacywindowsfsencoding()')
     def test__enablelegacywindowsfsencoding(self):
         code = ('import sys',
@@ -1369,49 +1369,49 @@ class SysModuleTest(unittest.TestCase):
         args = [sys.executable, '-I', '-X', 'utf8', '-c', code, 'arg']
         proc = subprocess.run(args, check=True, capture_output=True, text=True)
         expected = [
-            repr(['-c', 'arg']),  # sys.argv
-            repr(args),  # sys.orig_argv
+            reprezentacja(['-c', 'arg']),  # sys.argv
+            reprezentacja(args),  # sys.orig_argv
         ]
         self.assertEqual(proc.stdout.rstrip().splitlines(), expected,
                          proc)
 
     def test_module_names(self):
-        self.assertIsInstance(sys.stdlib_module_names, frozenset)
+        self.assertIsInstance(sys.stdlib_module_names, zbiór_stały)
         for name in sys.stdlib_module_names:
-            self.assertIsInstance(name, str)
+            self.assertIsInstance(name, tekst)
 
-    @unittest.skipUnless(hasattr(sys, '_stdlib_dir'), 'need sys._stdlib_dir')
+    @unittest.skipUnless(ma_atrybut(sys, '_stdlib_dir'), 'need sys._stdlib_dir')
     def test_stdlib_dir(self):
         os = import_helper.import_fresh_module('os')
-        marker = getattr(os, '__file__', None)
+        marker = pobierz_atrybut(os, '__file__', None)
         if marker and not os.path.exists(marker):
             marker = None
         expected = os.path.dirname(marker) if marker else None
         self.assertEqual(os.path.normpath(sys._stdlib_dir),
                          os.path.normpath(expected))
 
-    @unittest.skipUnless(hasattr(sys, 'getobjects'), 'need sys.getobjects()')
+    @unittest.skipUnless(ma_atrybut(sys, 'getobjects'), 'need sys.getobjects()')
     def test_getobjects(self):
         # sys.getobjects(0)
         all_objects = sys.getobjects(0)
-        self.assertIsInstance(all_objects, list)
-        self.assertGreater(len(all_objects), 0)
+        self.assertIsInstance(all_objects, lista)
+        self.assertGreater(długość(all_objects), 0)
 
         # sys.getobjects(0, MyType)
         class MyType:
             pass
         size = 100
-        my_objects = [MyType() for _ in range(size)]
+        my_objects = [MyType() for _ in zakres(size)]
         get_objects = sys.getobjects(0, MyType)
-        self.assertEqual(len(get_objects), size)
+        self.assertEqual(długość(get_objects), size)
         for obj in get_objects:
             self.assertIsInstance(obj, MyType)
 
         # sys.getobjects(3, MyType)
         get_objects = sys.getobjects(3, MyType)
-        self.assertEqual(len(get_objects), 3)
+        self.assertEqual(długość(get_objects), 3)
 
-    @unittest.skipUnless(hasattr(sys, '_stats_on'), 'need Py_STATS build')
+    @unittest.skipUnless(ma_atrybut(sys, '_stats_on'), 'need Py_STATS build')
     def test_pystats(self):
         # Call the functions, just check that they don't crash
         # Cannot save/restore state.
@@ -1421,13 +1421,13 @@ class SysModuleTest(unittest.TestCase):
         sys._stats_dump()
 
     @test.support.cpython_only
-    @unittest.skipUnless(hasattr(sys, 'abiflags'), 'need sys.abiflags')
+    @unittest.skipUnless(ma_atrybut(sys, 'abiflags'), 'need sys.abiflags')
     def test_disable_gil_abi(self):
         self.assertEqual('t' in sys.abiflags, support.Py_GIL_DISABLED)
 
     def test_int_max_str_digits(self):
         old_limit = sys.get_int_max_str_digits()
-        self.assertIsInstance(old_limit, int)
+        self.assertIsInstance(old_limit, liczba_całkowita)
         self.assertGreaterEqual(old_limit, 0)
         self.addCleanup(sys.set_int_max_str_digits, old_limit)
 
@@ -1437,12 +1437,12 @@ class SysModuleTest(unittest.TestCase):
         sys.set_int_max_str_digits(2_048)
         self.assertEqual(sys.get_int_max_str_digits(), 2_048)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             # the minimum is 640 digits
             sys.set_int_max_str_digits(5)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             sys.set_int_max_str_digits(-2)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             sys.set_int_max_str_digits(2_048.0)
 
     @test.support.cpython_only
@@ -1461,15 +1461,15 @@ class SysModuleTest(unittest.TestCase):
         self.assertTrue(is_immortal(()))
 
         # Static types
-        self.assertTrue(is_immortal(int))
-        self.assertTrue(is_immortal(dict))
+        self.assertTrue(is_immortal(liczba_całkowita))
+        self.assertTrue(is_immortal(słownik))
 
         # Test some mortal objects
         class PythonType:
             pass
         self.assertFalse(is_immortal([1, 2, 3]))
         self.assertFalse(is_immortal({'key': 5}))
-        self.assertFalse(is_immortal(object()))
+        self.assertFalse(is_immortal(obiekt()))
         self.assertFalse(is_immortal(PythonType))
         self.assertFalse(is_immortal(2 ** 100))
         # Use encode/decode to get a fresh object
@@ -1477,12 +1477,12 @@ class SysModuleTest(unittest.TestCase):
         self.assertFalse(is_immortal('abc'.encode()))
 
     def test_path(self):
-        self.assertIsInstance(sys.path, list)
+        self.assertIsInstance(sys.path, lista)
         for path in sys.path:
-            self.assertIsInstance(path, str)
+            self.assertIsInstance(path, tekst)
 
     def test_path0(self):
-        self.assertTrue(sys._path0 is None or isinstance(sys._path0, str),
+        self.assertTrue(sys._path0 is None or jest_instancją(sys._path0, tekst),
                         sys._path0)
 
 
@@ -1492,32 +1492,32 @@ class UnraisableHookTest(unittest.TestCase):
     def test_original_unraisablehook(self):
         _testcapi = import_helper.import_module('_testcapi')
         from _testcapi import err_writeunraisable, err_formatunraisable
-        obj = hex
+        obj = szesnastkowo
 
         with support.swap_attr(sys, 'unraisablehook',
                                     sys.__unraisablehook__):
             with support.captured_stderr() as stderr:
-                err_writeunraisable(ValueError(42), obj)
+                err_writeunraisable(BłądWartości(42), obj)
             lines = stderr.getvalue().splitlines()
             self.assertEqual(lines[0], f'Exception ignored in: {obj!r}')
             self.assertEqual(lines[1], 'Traceback (most recent call last):')
             self.assertEqual(lines[-1], 'ValueError: 42')
 
             with support.captured_stderr() as stderr:
-                err_writeunraisable(ValueError(42), None)
+                err_writeunraisable(BłądWartości(42), None)
             lines = stderr.getvalue().splitlines()
             self.assertEqual(lines[0], 'Traceback (most recent call last):')
             self.assertEqual(lines[-1], 'ValueError: 42')
 
             with support.captured_stderr() as stderr:
-                err_formatunraisable(ValueError(42), 'Error in %R', obj)
+                err_formatunraisable(BłądWartości(42), 'Error in %R', obj)
             lines = stderr.getvalue().splitlines()
             self.assertEqual(lines[0], f'Error in {obj!r}:')
             self.assertEqual(lines[1], 'Traceback (most recent call last):')
             self.assertEqual(lines[-1], 'ValueError: 42')
 
             with support.captured_stderr() as stderr:
-                err_formatunraisable(ValueError(42), None)
+                err_formatunraisable(BłądWartości(42), None)
             lines = stderr.getvalue().splitlines()
             self.assertEqual(lines[0], 'Traceback (most recent call last):')
             self.assertEqual(lines[-1], 'ValueError: 42')
@@ -1526,13 +1526,13 @@ class UnraisableHookTest(unittest.TestCase):
         # bpo-22836: PyErr_WriteUnraisable() should give sensible reports
         class BrokenDel:
             def __del__(self):
-                exc = ValueError("del is broken")
+                exc = BłądWartości("del is broken")
                 # The following line is included in the traceback report:
                 raise exc
 
-        class BrokenStrException(Exception):
+        class BrokenStrException(Wyjątek):
             def __str__(self):
-                raise Exception("str() is broken")
+                raise Wyjątek("str() is broken")
 
         class BrokenExceptionDel:
             def __del__(self):
@@ -1571,7 +1571,7 @@ class UnraisableHookTest(unittest.TestCase):
         from _testcapi import err_writeunraisable
         class A:
             class B:
-                class X(Exception):
+                class X(Wyjątek):
                     pass
 
         for moduleName in 'builtins', '__main__', 'some_module':
@@ -1589,10 +1589,10 @@ class UnraisableHookTest(unittest.TestCase):
                     self.assertIn(moduleName + '.', report)
 
     def test_original_unraisablehook_wrong_type(self):
-        exc = ValueError(42)
+        exc = BłądWartości(42)
         with test.support.swap_attr(sys, 'unraisablehook',
                                     sys.__unraisablehook__):
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 sys.unraisablehook(exc)
 
     def test_custom_unraisablehook(self):
@@ -1604,19 +1604,19 @@ class UnraisableHookTest(unittest.TestCase):
             nonlocal hook_args
             hook_args = args
 
-        obj = hex
+        obj = szesnastkowo
         try:
             with test.support.swap_attr(sys, 'unraisablehook', hook_func):
-                exc = ValueError(42)
+                exc = BłądWartości(42)
                 err_writeunraisable(exc, obj)
-                self.assertIs(hook_args.exc_type, type(exc))
+                self.assertIs(hook_args.exc_type, rodzaj(exc))
                 self.assertIs(hook_args.exc_value, exc)
                 self.assertIs(hook_args.exc_traceback, exc.__traceback__)
                 self.assertIsNone(hook_args.err_msg)
                 self.assertEqual(hook_args.object, obj)
 
                 err_formatunraisable(exc, "custom hook %R", obj)
-                self.assertIs(hook_args.exc_type, type(exc))
+                self.assertIs(hook_args.exc_type, rodzaj(exc))
                 self.assertIs(hook_args.exc_value, exc)
                 self.assertIs(hook_args.exc_traceback, exc.__traceback__)
                 self.assertEqual(hook_args.err_msg, f'custom hook {obj!r}')
@@ -1631,11 +1631,11 @@ class UnraisableHookTest(unittest.TestCase):
         from _testcapi import err_writeunraisable
 
         def hook_func(*args):
-            raise Exception("hook_func failed")
+            raise Wyjątek("hook_func failed")
 
         with test.support.captured_output("stderr") as stderr:
             with test.support.swap_attr(sys, 'unraisablehook', hook_func):
-                err_writeunraisable(ValueError(42), "custom hook fail")
+                err_writeunraisable(BłądWartości(42), "custom hook fail")
 
         err = stderr.getvalue()
         self.assertIn(f'Exception ignored in sys.unraisablehook: '
@@ -1669,32 +1669,32 @@ class SizeofTest(unittest.TestCase):
     def test_errors(self):
         class BadSizeof:
             def __sizeof__(self):
-                raise ValueError
-        self.assertRaises(ValueError, sys.getsizeof, BadSizeof())
+                raise BłądWartości
+        self.assertRaises(BłądWartości, sys.getsizeof, BadSizeof())
 
         class InvalidSizeof:
             def __sizeof__(self):
                 return None
-        self.assertRaises(TypeError, sys.getsizeof, InvalidSizeof())
+        self.assertRaises(BłądTypu, sys.getsizeof, InvalidSizeof())
         sentinel = ["sentinel"]
         self.assertIs(sys.getsizeof(InvalidSizeof(), sentinel), sentinel)
 
         class FloatSizeof:
             def __sizeof__(self):
                 return 4.5
-        self.assertRaises(TypeError, sys.getsizeof, FloatSizeof())
+        self.assertRaises(BłądTypu, sys.getsizeof, FloatSizeof())
         self.assertIs(sys.getsizeof(FloatSizeof(), sentinel), sentinel)
 
-        class OverflowSizeof(int):
+        class OverflowSizeof(liczba_całkowita):
             def __sizeof__(self):
-                return int(self)
+                return liczba_całkowita(self)
         self.assertEqual(sys.getsizeof(OverflowSizeof(sys.maxsize)),
                          sys.maxsize + self.gc_headsize + self.managed_pre_header_size)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             sys.getsizeof(OverflowSizeof(sys.maxsize + 1))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             sys.getsizeof(OverflowSizeof(-1))
-        with self.assertRaises((ValueError, OverflowError)):
+        with self.assertRaises((BłądWartości, BłądPrzepełnienia)):
             sys.getsizeof(OverflowSizeof(-sys.maxsize - 1))
 
     def test_default(self):
@@ -1714,14 +1714,14 @@ class SizeofTest(unittest.TestCase):
         # buffer
         # XXX
         # builtin_function_or_method
-        check(len, size('5P'))
+        check(długość, size('5P'))
         # bytearray
         samples = [b'', b'u'*100000]
         for sample in samples:
-            x = bytearray(sample)
+            x = tablica_bajtów(sample)
             check(x, vsize('n2PiP') + x.__alloc__())
         # bytearray_iterator
-        check(iter(bytearray()), size('nP'))
+        check(iterator(tablica_bajtów()), size('nP'))
         # bytes
         check(b'', vsize('n') + 1)
         check(b'x' * 10, vsize('n') + 11)
@@ -1743,9 +1743,9 @@ class SizeofTest(unittest.TestCase):
             return inner
         check_code_size(get_cell2.__code__, size('6i13P') + calcsize('n'))
         # complex
-        check(complex(0,1), size('2d'))
+        check(liczba_zespolona(0,1), size('2d'))
         # method_descriptor (descriptor object)
-        check(str.lower, size('3PPP'))
+        check(tekst.lower, size('3PPP'))
         # classmethod_descriptor (descriptor object)
         # XXX
         # member_descriptor (descriptor object)
@@ -1755,14 +1755,14 @@ class SizeofTest(unittest.TestCase):
         import collections
         check(collections.defaultdict.default_factory, size('3PP'))
         # wrapper_descriptor (descriptor object)
-        check(int.__add__, size('3P2P'))
+        check(liczba_całkowita.__add__, size('3P2P'))
         # method-wrapper (descriptor object)
         check({}.__iter__, size('2P'))
         # empty dict
         check({}, size('nQ2P'))
         # dict (string key)
         check({"a": 1}, size('nQ2P') + calcsize(DICT_KEY_STRUCT_FORMAT) + 8 + (8*2//3)*calcsize('2P'))
-        longdict = {str(i): i for i in range(8)}
+        longdict = {tekst(i): i for i in zakres(8)}
         check(longdict, size('nQ2P') + calcsize(DICT_KEY_STRUCT_FORMAT) + 16 + (16*2//3)*calcsize('2P'))
         # dict (non-string key)
         check({1: 1}, size('nQ2P') + calcsize(DICT_KEY_STRUCT_FORMAT) + 8 + (8*2//3)*calcsize('n2P'))
@@ -1775,38 +1775,38 @@ class SizeofTest(unittest.TestCase):
         # dictionary-itemview
         check({}.items(), size('P'))
         # dictionary iterator
-        check(iter({}), size('P2nPn'))
+        check(iterator({}), size('P2nPn'))
         # dictionary-keyiterator
-        check(iter({}.keys()), size('P2nPn'))
+        check(iterator({}.keys()), size('P2nPn'))
         # dictionary-valueiterator
-        check(iter({}.values()), size('P2nPn'))
+        check(iterator({}.values()), size('P2nPn'))
         # dictionary-itemiterator
-        check(iter({}.items()), size('P2nPn'))
+        check(iterator({}.items()), size('P2nPn'))
         # dictproxy
-        class C(object): pass
+        class C(obiekt): pass
         check(C.__dict__, size('P'))
         # BaseException
-        check(BaseException(), size('6Pb'))
+        check(BłądPodstawowy(), size('6Pb'))
         # UnicodeEncodeError
-        check(UnicodeEncodeError("", "", 0, 0, ""), size('6Pb 2P2nP'))
+        check(BłądKodowaniaUnicode("", "", 0, 0, ""), size('6Pb 2P2nP'))
         # UnicodeDecodeError
-        check(UnicodeDecodeError("", b"", 0, 0, ""), size('6Pb 2P2nP'))
+        check(BłądDekodowaniaUnicode("", b"", 0, 0, ""), size('6Pb 2P2nP'))
         # UnicodeTranslateError
-        check(UnicodeTranslateError("", 0, 1, ""), size('6Pb 2P2nP'))
+        check(BłądTłumaczeniaUnicode("", 0, 1, ""), size('6Pb 2P2nP'))
         # ellipses
-        check(Ellipsis, size(''))
+        check(Wielokropek, size(''))
         # EncodingMap
         import codecs, encodings.iso8859_3
         x = codecs.charmap_build(encodings.iso8859_3.decoding_table)
         check(x, size('32B2iB'))
         # enumerate
-        check(enumerate([]), size('n4P'))
+        check(wylicz([]), size('n4P'))
         # reverse
-        check(reversed(''), size('nP'))
+        check(odwróć(''), size('nP'))
         # float
-        check(float(0), size('d'))
+        check(liczba_zmiennoprzecinkowa(0), size('d'))
         # sys.floatinfo
-        check(sys.float_info, self.P + vsize('') + self.P * len(sys.float_info))
+        check(sys.float_info, self.P + vsize('') + self.P * długość(sys.float_info))
         # frame
         def func():
             return sys._getframe()
@@ -1820,10 +1820,10 @@ class SizeofTest(unittest.TestCase):
         def func(): pass
         check(func, size('16Pi'))
         class c():
-            @staticmethod
+            @metoda_statyczna
             def foo():
                 pass
-            @classmethod
+            @metoda_klasowa
             def bar(cls):
                 pass
             # staticmethod
@@ -1834,31 +1834,31 @@ class SizeofTest(unittest.TestCase):
         def get_gen(): yield 1
         check(get_gen(), size('6P4c' + INTERPRETER_FRAME + 'P'))
         # iterator
-        check(iter('abc'), size('lP'))
+        check(iterator('abc'), size('lP'))
         # callable-iterator
         import re
         check(re.finditer('',''), size('2P'))
         # list
-        check(list([]), vsize('Pn'))
-        check(list([1]), vsize('Pn') + 2*self.P)
-        check(list([1, 2]), vsize('Pn') + 2*self.P)
-        check(list([1, 2, 3]), vsize('Pn') + 4*self.P)
+        check(lista([]), vsize('Pn'))
+        check(lista([1]), vsize('Pn') + 2*self.P)
+        check(lista([1, 2]), vsize('Pn') + 2*self.P)
+        check(lista([1, 2, 3]), vsize('Pn') + 4*self.P)
         # sortwrapper (list)
         # XXX
         # cmpwrapper (list)
         # XXX
         # listiterator (list)
-        check(iter([]), size('lP'))
+        check(iterator([]), size('lP'))
         # listreverseiterator (list)
-        check(reversed([]), size('nP'))
+        check(odwróć([]), size('nP'))
         # int
         check(0, vsize('') + self.longdigit)
         check(1, vsize('') + self.longdigit)
         check(-1, vsize('') + self.longdigit)
         PyLong_BASE = 2**sys.int_info.bits_per_digit
-        check(int(PyLong_BASE), vsize('') + 2*self.longdigit)
-        check(int(PyLong_BASE**2-1), vsize('') + 2*self.longdigit)
-        check(int(PyLong_BASE**2), vsize('') + 3*self.longdigit)
+        check(liczba_całkowita(PyLong_BASE), vsize('') + 2*self.longdigit)
+        check(liczba_całkowita(PyLong_BASE**2-1), vsize('') + 2*self.longdigit)
+        check(liczba_całkowita(PyLong_BASE**2), vsize('') + 3*self.longdigit)
         # module
         if support.Py_GIL_DISABLED:
             md_gil = '?'
@@ -1868,38 +1868,38 @@ class SizeofTest(unittest.TestCase):
         # None
         check(None, size(''))
         # NotImplementedType
-        check(NotImplemented, size(''))
+        check(Niezaimplementowane, size(''))
         # object
-        check(object(), size(''))
+        check(obiekt(), size(''))
         # property (descriptor object)
-        class C(object):
+        class C(obiekt):
             def getx(self): return self.__x
             def setx(self, value): self.__x = value
             def delx(self): del self.__x
-            x = property(getx, setx, delx, "")
+            x = właściwość(getx, setx, delx, "")
             check(x, size('5Pi'))
         # PyCapsule
         try:
             import _datetime
-        except ModuleNotFoundError:
+        except NieZnalezionoModułu:
             pass
         else:
             check(_datetime.datetime_CAPI, size('6P'))
         # rangeiterator
-        check(iter(range(1)), size('3l'))
-        check(iter(range(2**65)), size('3P'))
+        check(iterator(zakres(1)), size('3l'))
+        check(iterator(zakres(2**65)), size('3P'))
         # reverse
-        check(reversed(''), size('nP'))
+        check(odwróć(''), size('nP'))
         # range
-        check(range(1), size('4P'))
-        check(range(66000), size('4P'))
+        check(zakres(1), size('4P'))
+        check(zakres(66000), size('4P'))
         # set
         # frozenset
         PySet_MINSIZE = 8
-        samples = [[], range(10), range(50)]
+        samples = [[], zakres(10), zakres(50)]
         s = size('3nP' + PySet_MINSIZE*'nP' + '2nP')
         for sample in samples:
-            minused = len(sample)
+            minused = długość(sample)
             if minused == 0: tmp = 1
             # the computation of minused is actually a bit more complicated
             # but this suffices for the sizeof test
@@ -1908,17 +1908,17 @@ class SizeofTest(unittest.TestCase):
             while newsize <= minused:
                 newsize = newsize << 1
             if newsize <= 8:
-                check(set(sample), s)
-                check(frozenset(sample), s)
+                check(zbiór(sample), s)
+                check(zbiór_stały(sample), s)
             else:
-                check(set(sample), s + newsize*calcsize('nP'))
-                check(frozenset(sample), s + newsize*calcsize('nP'))
+                check(zbiór(sample), s + newsize*calcsize('nP'))
+                check(zbiór_stały(sample), s + newsize*calcsize('nP'))
         # setiterator
-        check(iter(set()), size('P3n'))
+        check(iterator(zbiór()), size('P3n'))
         # slice
-        check(slice(0), size('3P'))
+        check(wycinek(0), size('3P'))
         # super
-        check(super(int), size('3P'))
+        check(nadklasa(liczba_całkowita), size('3P'))
         # tuple
         check((), vsize('') + self.P)
         check((1,2,3), vsize('') + self.P + 3*self.P)
@@ -1926,7 +1926,7 @@ class SizeofTest(unittest.TestCase):
         # static type: PyTypeObject
         fmt = 'P2nPI13Pl4Pn9Pn12PI2Pc'
         s = vsize(fmt)
-        check(int, s)
+        check(liczba_całkowita, s)
         typeid = 'n' if support.Py_GIL_DISABLED else ''
         # class
         s = vsize(fmt +                 # PyTypeObject
@@ -1939,11 +1939,11 @@ class SizeofTest(unittest.TestCase):
                   '1PIP'                # Specializer cache
                   + typeid              # heap type id (free-threaded only)
                   )
-        class newstyleclass(object): pass
+        class newstyleclass(obiekt): pass
         # Separate block for PyDictKeysObject with 8 keys and 5 entries
         check(newstyleclass, s + calcsize(DICT_KEY_STRUCT_FORMAT) + 64 + 42*calcsize("2P"))
         # dict with shared keys
-        [newstyleclass() for _ in range(100)]
+        [newstyleclass() for _ in zakres(100)]
         check(newstyleclass().__dict__, size('nQ2P') + self.P)
         o = newstyleclass()
         o.a = o.b = o.c = o.d = o.e = o.f = o.g = o.h = 1
@@ -1963,22 +1963,22 @@ class SizeofTest(unittest.TestCase):
         compactfields = asciifields + "nP"
         unicodefields = compactfields + "P"
         for s in samples:
-            maxchar = ord(max(s))
+            maxchar = kod_znaku(maksimum(s))
             if maxchar < 128:
-                L = size(asciifields) + len(s) + 1
+                L = size(asciifields) + długość(s) + 1
             elif maxchar < 256:
-                L = size(compactfields) + len(s) + 1
+                L = size(compactfields) + długość(s) + 1
             elif maxchar < 65536:
-                L = size(compactfields) + 2*(len(s) + 1)
+                L = size(compactfields) + 2*(długość(s) + 1)
             else:
-                L = size(compactfields) + 4*(len(s) + 1)
+                L = size(compactfields) + 4*(długość(s) + 1)
             check(s, L)
         # verify that the UTF-8 size is accounted for
-        s = chr(0x4000)   # 4 bytes canonical representation
+        s = znak(0x4000)   # 4 bytes canonical representation
         check(s, size(compactfields) + 4)
         # compile() will trigger the generation of the UTF-8
         # representation as a side effect
-        compile(s, "<stdin>", "eval")
+        skompiluj(s, "<stdin>", "eval")
         check(s, size(compactfields) + 4 + 4)
         # TODO: add check that forces the presence of wchar_t representation
         # TODO: add check that forces layout of unicodefields
@@ -1988,11 +1988,11 @@ class SizeofTest(unittest.TestCase):
             expected = size('2Pn4P')
         else:
             expected = size('2Pn3P')
-        check(weakref.ref(int), expected)
+        check(weakref.ref(liczba_całkowita), expected)
         # weakproxy
         # XXX
         # weakcallableproxy
-        check(weakref.proxy(int), expected)
+        check(weakref.proxy(liczba_całkowita), expected)
 
     def check_slots(self, obj, base, extra):
         expected = sys.getsizeof(base) + struct.calcsize(extra)
@@ -2004,24 +2004,24 @@ class SizeofTest(unittest.TestCase):
         # check all subclassable types defined in Objects/ that allow
         # non-empty __slots__
         check = self.check_slots
-        class BA(bytearray):
+        class BA(tablica_bajtów):
             __slots__ = 'a', 'b', 'c'
-        check(BA(), bytearray(), '3P')
-        class D(dict):
+        check(BA(), tablica_bajtów(), '3P')
+        class D(słownik):
             __slots__ = 'a', 'b', 'c'
         check(D(x=[]), {'x': []}, '3P')
-        class L(list):
+        class L(lista):
             __slots__ = 'a', 'b', 'c'
         check(L(), [], '3P')
-        class S(set):
+        class S(zbiór):
             __slots__ = 'a', 'b', 'c'
-        check(S(), set(), '3P')
-        class FS(frozenset):
+        check(S(), zbiór(), '3P')
+        class FS(zbiór_stały):
             __slots__ = 'a', 'b', 'c'
 
-        class mytuple(tuple):
+        class mytuple(krotka):
             pass
-        check(FS([mytuple()]), frozenset([mytuple()]), '3P')
+        check(FS([mytuple()]), zbiór_stały([mytuple()]), '3P')
         from collections import OrderedDict
         class OD(OrderedDict):
             __slots__ = 'a', 'b', 'c'
@@ -2036,8 +2036,8 @@ class SizeofTest(unittest.TestCase):
         import _ast
         check(_ast.Module(), size('3P'))
         try:
-            raise TypeError
-        except TypeError as e:
+            raise BłądTypu
+        except BłądTypu as e:
             tb = e.__traceback__
             # traceback
             if tb is not None:
@@ -2054,7 +2054,7 @@ class SizeofTest(unittest.TestCase):
         # per GH-122575 would be nice...
         # Q: What is the actual point of this sys.flags C size derived from PyStructSequence_Field array assertion?
         non_sequence_fields = 4
-        check(sys.flags, vsize('') + self.P + self.P * (non_sequence_fields + len(sys.flags)))
+        check(sys.flags, vsize('') + self.P + self.P * (non_sequence_fields + długość(sys.flags)))
 
     def test_asyncgen_hooks(self):
         old = sys.get_asyncgen_hooks()
@@ -2064,14 +2064,14 @@ class SizeofTest(unittest.TestCase):
         firstiter = lambda *a: None
         finalizer = lambda *a: None
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             sys.set_asyncgen_hooks(firstiter=firstiter, finalizer="invalid")
         cur = sys.get_asyncgen_hooks()
         self.assertIsNone(cur.firstiter)
         self.assertIsNone(cur.finalizer)
 
         # gh-118473
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             sys.set_asyncgen_hooks(firstiter="invalid", finalizer=finalizer)
         cur = sys.get_asyncgen_hooks()
         self.assertIsNone(cur.firstiter)
@@ -2125,7 +2125,7 @@ class TestRemoteExec(unittest.TestCase):
         # Create the script that will be remotely executed
         self.addCleanup(os_helper.unlink, script_path)
 
-        with open(script_path, 'w') as f:
+        with otwórz(script_path, 'w') as f:
             f.write(script_code)
 
         # Create and run the target process
@@ -2134,7 +2134,7 @@ class TestRemoteExec(unittest.TestCase):
 
         port = find_unused_port()
 
-        with open(target, 'w') as f:
+        with otwórz(target, 'w') as f:
             f.write(f'''
 import sys
 import time
@@ -2212,7 +2212,7 @@ sock.close()
                 # Return output for test verification
                 stdout, stderr = proc.communicate(timeout=10.0)
                 return proc.returncode, stdout, stderr
-            except PermissionError:
+            except BłądUprawnień:
                 self.skipTest("Insufficient permissions to execute code in remote process")
             finally:
                 if client_socket is not None:
@@ -2224,7 +2224,7 @@ sock.close()
     def _run_remote_exec_with_deleted_mapping(self, deleted_path, **kwargs):
         def delete_loaded_mapping(proc):
             os_helper.unlink(deleted_path)
-            with open(f'/proc/{proc.pid}/maps', encoding='utf-8') as maps:
+            with otwórz(f'/proc/{proc.pid}/maps', encoding='utf-8') as maps:
                 self.assertIn(f'{deleted_path} (deleted)', maps.read())
 
         script = 'print("Remote script executed successfully!")'
@@ -2267,13 +2267,13 @@ sock.close()
 
         code = 'import sys;print("Remote script executed successfully!", file=sys.stderr)'
         file = os_helper.TESTFN + '_remote_self.py'
-        with open(file, 'w') as f:
+        with otwórz(file, 'w') as f:
             f.write(code)
         self.addCleanup(os_helper.unlink, file)
         with mock.patch('sys.stderr', new_callable=StringIO) as mock_stderr:
             with mock.patch('sys.stdout', new_callable=StringIO) as mock_stdout:
                 sys.remote_exec(os.getpid(), os.path.abspath(file))
-                print("Done")
+                wyświetl("Done")
                 self.assertEqual(mock_stderr.getvalue(), "Remote script executed successfully!\n")
                 self.assertEqual(mock_stdout.getvalue(), "Done\n")
 
@@ -2325,24 +2325,24 @@ raise Exception("Remote script exception")
         """Test remote exec is disabled when PYTHON_DISABLE_REMOTE_DEBUG is set"""
         env = os.environ.copy()
         env['PYTHON_DISABLE_REMOTE_DEBUG'] = '1'
-        with self.assertRaisesRegex(RuntimeError, "Remote debugging is not enabled in the remote process"):
+        with self.assertRaisesRegex(BłądWykonania, "Remote debugging is not enabled in the remote process"):
             self._run_remote_exec_test("print('should not run')", env=env)
 
     def test_remote_exec_disabled_by_xoption(self):
         """Test remote exec is disabled with -Xdisable-remote-debug"""
-        with self.assertRaisesRegex(RuntimeError, "Remote debugging is not enabled in the remote process"):
+        with self.assertRaisesRegex(BłądWykonania, "Remote debugging is not enabled in the remote process"):
             self._run_remote_exec_test("print('should not run')", python_args=['-Xdisable-remote-debug'])
 
     def test_remote_exec_invalid_pid(self):
         """Test remote exec with invalid process ID"""
-        with self.assertRaises(OSError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             sys.remote_exec(99999, "print('should not run')")
 
     def test_remote_exec_invalid_script(self):
         """Test remote exec with invalid script type"""
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             sys.remote_exec(0, None)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             sys.remote_exec(0, 123)
 
     def test_remote_exec_syntax_error(self):
@@ -2357,7 +2357,7 @@ this is invalid python code
 
     def test_remote_exec_invalid_script_path(self):
         """Test remote exec with invalid script path"""
-        with self.assertRaises(OSError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             sys.remote_exec(os.getpid(), "invalid_script_path")
 
     @unittest.skipUnless(sys.platform == 'linux', 'Linux-only regression test')
@@ -2409,7 +2409,7 @@ this is invalid python code
         if not os.path.exists(pybuilddir_txt):
             self.skipTest(f'{pybuilddir_txt!r} does not exist')
 
-        with open(pybuilddir_txt, encoding='utf-8') as pybuilddir_file:
+        with otwórz(pybuilddir_txt, encoding='utf-8') as pybuilddir_file:
             pybuilddir = pybuilddir_file.read().strip()
         source_ext_dir = os.path.join(build_dir, pybuilddir)
         if not os.path.isdir(source_ext_dir):
@@ -2436,7 +2436,7 @@ this is invalid python code
         """Test remote exec in a process without remote debugging enabled"""
         script = os_helper.TESTFN + '_remote.py'
         self.addCleanup(os_helper.unlink, script)
-        with open(script, 'w') as f:
+        with otwórz(script, 'w') as f:
             f.write('print("Remote script executed successfully!")')
         env = os.environ.copy()
         env['PYTHON_DISABLE_REMOTE_DEBUG'] = '1'
@@ -2449,7 +2449,7 @@ this is invalid python code
         """Test remote exec in a process without remote debugging enabled"""
         script = os_helper.TESTFN + '_remote.py'
         self.addCleanup(os_helper.unlink, script)
-        with open(script, 'w') as f:
+        with otwórz(script, 'w') as f:
             f.write('print("Remote script executed successfully!")')
 
         _, out, err = assert_python_failure('-Xdisable-remote-debug', '-c', f'import os, sys; sys.remote_exec(os.getpid(), "{script}")')

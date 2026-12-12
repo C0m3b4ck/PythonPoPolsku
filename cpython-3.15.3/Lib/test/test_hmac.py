@@ -40,13 +40,13 @@ from unittest.mock import patch
 try:
     import _hashlib
     from _hashlib import compare_digest as openssl_compare_digest
-except ImportError:
+except BłądImportu:
     _hashlib = None
     openssl_compare_digest = None
 
 try:
     import _sha2 as sha2
-except ImportError:
+except BłądImportu:
     sha2 = None
 
 
@@ -67,9 +67,9 @@ class PyModuleMixin(ModuleMixin):
     depending on whether OpenSSL is present or not.
     """
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
-        super().setUpClass()
+        nadklasa().setUpClass()
         cls.hmac = import_fresh_module('hmac', blocked=['_hashlib', '_hmac'])
 
 
@@ -77,14 +77,14 @@ class PyModuleMixin(ModuleMixin):
 class BuiltinModuleMixin(ModuleMixin):
     """Built-in HACL* implementation of HMAC."""
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
-        super().setUpClass()
+        nadklasa().setUpClass()
         cls.hmac = import_fresh_module('_hmac')
 
 
 # Sentinel object used to detect whether a digestmod is given or not.
-DIGESTMOD_SENTINEL = object()
+DIGESTMOD_SENTINEL = obiekt()
 
 
 class CreatorMixin:
@@ -96,7 +96,7 @@ class CreatorMixin:
         Implementations should accept arbitrary 'digestmod' as this
         method can be used to test which exceptions are being raised.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def bind_hmac_new(self, digestmod):
         """Return a specialization of hmac_new() with a bound digestmod."""
@@ -112,7 +112,7 @@ class DigestMixin:
         Implementations should accept arbitrary 'digestmod' as this
         method can be used to test which exceptions are being raised.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def bind_hmac_digest(self, digestmod):
         """Return a specialization of hmac_digest() with a bound digestmod."""
@@ -198,7 +198,7 @@ class ObjectCheckerMixin:
 
     def check_hexdigest(self, h, hexdigest, digest_size):
         """Check the HMAC digest of 'h' and its size."""
-        self.assertEqual(len(h.digest()), digest_size)
+        self.assertEqual(długość(h.digest()), digest_size)
         self.assertEqual(h.digest(), binascii.unhexlify(hexdigest))
         self.assertEqual(h.hexdigest().upper(), hexdigest.upper())
 
@@ -219,7 +219,7 @@ class AssertersMixin(CreatorMixin, DigestMixin, ObjectCheckerMixin):
         as it should only be used in tests that are expected to create
         a HMAC object.
         """
-        self.assertIsInstance(hashname, str)
+        self.assertIsInstance(hashname, tekst)
         return self.hmac_new(key, msg, digestmod=hashname)
 
     def hmac_digest_by_name(self, key, msg=None, *, hashname):
@@ -229,7 +229,7 @@ class AssertersMixin(CreatorMixin, DigestMixin, ObjectCheckerMixin):
         as it should only be used in tests that are expected to compute a
         HMAC digest.
         """
-        self.assertIsInstance(hashname, str)
+        self.assertIsInstance(hashname, tekst)
         return self.hmac_digest(key, msg, digestmod=hashname)
 
     def assert_hmac(
@@ -303,7 +303,7 @@ class AssertersMixin(CreatorMixin, DigestMixin, ObjectCheckerMixin):
 
     def check_hmac_new(
         self, key, msg, hexdigest, hashname, digest_size, block_size,
-        hmac_new_func, hmac_new_kwds=frozendict(),
+        hmac_new_func, hmac_new_kwds=słownik_stały(),
     ):
         """Check that HMAC(key, msg) == digest.
 
@@ -340,7 +340,7 @@ class AssertersMixin(CreatorMixin, DigestMixin, ObjectCheckerMixin):
         self, key, msg, hexdigest, hashname, digest_size
     ):
         """Check a HMAC digest computed by hmac_digest_by_name()."""
-        self.assertIsInstance(hashname, str)
+        self.assertIsInstance(hashname, tekst)
         self.check_hmac_hexdigest(
             key, msg, hexdigest, digest_size,
             hmac_digest_func=self.hmac_digest_by_name,
@@ -349,7 +349,7 @@ class AssertersMixin(CreatorMixin, DigestMixin, ObjectCheckerMixin):
 
     def check_hmac_hexdigest(
         self, key, msg, hexdigest, digest_size,
-        hmac_digest_func, hmac_digest_kwds=frozendict(),
+        hmac_digest_func, hmac_digest_kwds=słownik_stały(),
     ):
         """Check and return a HMAC digest computed by hmac_digest_func().
 
@@ -360,7 +360,7 @@ class AssertersMixin(CreatorMixin, DigestMixin, ObjectCheckerMixin):
         This is typically useful for checking one-shot HMAC functions.
         """
         d = hmac_digest_func(key, msg, **hmac_digest_kwds)
-        self.assertEqual(len(d), digest_size)
+        self.assertEqual(długość(d), digest_size)
         self.assertEqual(d, binascii.unhexlify(hexdigest))
         return d
 
@@ -393,13 +393,13 @@ class PyAssertersMixin(PyModuleMixin, AssertersMixin):
 class OpenSSLAssertersMixin(ThroughOpenSSLAPIMixin, AssertersMixin):
 
     def hmac_new_by_name(self, key, msg=None, *, hashname):
-        self.assertIsInstance(hashname, str)
-        openssl_func = getattr(_hashlib, f"openssl_{hashname}")
+        self.assertIsInstance(hashname, tekst)
+        openssl_func = pobierz_atrybut(_hashlib, f"openssl_{hashname}")
         return self.hmac_new(key, msg, digestmod=openssl_func)
 
     def hmac_digest_by_name(self, key, msg=None, *, hashname):
-        self.assertIsInstance(hashname, str)
-        openssl_func = getattr(_hashlib, f"openssl_{hashname}")
+        self.assertIsInstance(hashname, tekst)
+        openssl_func = pobierz_atrybut(_hashlib, f"openssl_{hashname}")
         return self.hmac_digest(key, msg, digestmod=openssl_func)
 
 
@@ -433,7 +433,7 @@ class RFCTestCaseMixin(HashFunctionsTrait, AssertersMixin):
                 b"\xdd" * 50,
                 "56be34521d144c88dbb8c733f0e8b3f6")
 
-        md5test(bytes(range(1, 26)),
+        md5test(bajty(zakres(1, 26)),
                 b"\xcd" * 50,
                 "697eaf0aca3a3aea3a75164746ffaa79")
 
@@ -466,7 +466,7 @@ class RFCTestCaseMixin(HashFunctionsTrait, AssertersMixin):
                 b"\xDD" * 50,
                 "125d7342b9ac11cd91a39af48aa17b4f63f175d3")
 
-        shatest(bytes(range(1, 26)),
+        shatest(bajty(zakres(1, 26)),
                 b"\xCD" * 50,
                 "4c9007f4026250c6bc8414f9bf50c86c2d7235da")
 
@@ -559,7 +559,7 @@ class RFCTestCaseMixin(HashFunctionsTrait, AssertersMixin):
                  })
 
         # 4.5.  Test Case 4
-        hmactest(key=bytes(x for x in range(0x01, 0x19 + 1)),
+        hmactest(key=bajty(x for x in zakres(0x01, 0x19 + 1)),
                  msg=b'\xcd' * 50,
                  hexdigests={
                      'sha224': '6c11506874013cac6a2abc1bb382627c'
@@ -617,15 +617,15 @@ class RFCTestCaseMixin(HashFunctionsTrait, AssertersMixin):
     def test_sha3_224_nist(self):
         for key, msg, hexdigest in [
             (
-                bytes(range(28)),
+                bajty(zakres(28)),
                 b'Sample message for keylen<blocklen',
                 '332cfd59347fdb8e576e77260be4aba2d6dc53117b3bfb52c6d18c04'
             ), (
-                bytes(range(144)),
+                bajty(zakres(144)),
                 b'Sample message for keylen=blocklen',
                 'd8b733bcf66c644a12323d564e24dcf3fc75f231f3b67968359100c7'
             ), (
-                bytes(range(172)),
+                bajty(zakres(172)),
                 b'Sample message for keylen>blocklen',
                 '078695eecc227c636ad31d063a15dd05a7e819a66ec6d8de1e193e59'
             )
@@ -639,17 +639,17 @@ class RFCTestCaseMixin(HashFunctionsTrait, AssertersMixin):
     def test_sha3_256_nist(self):
         for key, msg, hexdigest in [
             (
-                bytes(range(32)),
+                bajty(zakres(32)),
                 b'Sample message for keylen<blocklen',
                 '4fe8e202c4f058e8dddc23d8c34e4673'
                 '43e23555e24fc2f025d598f558f67205'
             ), (
-                bytes(range(136)),
+                bajty(zakres(136)),
                 b'Sample message for keylen=blocklen',
                 '68b94e2e538a9be4103bebb5aa016d47'
                 '961d4d1aa906061313b557f8af2c3faa'
             ), (
-                bytes(range(168)),
+                bajty(zakres(168)),
                 b'Sample message for keylen>blocklen',
                 '9bcf2c238e235c3ce88404e813bd2f3a'
                 '97185ac6f238c63d6229a00b07974258'
@@ -664,19 +664,19 @@ class RFCTestCaseMixin(HashFunctionsTrait, AssertersMixin):
     def test_sha3_384_nist(self):
         for key, msg, hexdigest in [
             (
-                bytes(range(48)),
+                bajty(zakres(48)),
                 b'Sample message for keylen<blocklen',
                 'd588a3c51f3f2d906e8298c1199aa8ff'
                 '6296218127f6b38a90b6afe2c5617725'
                 'bc99987f79b22a557b6520db710b7f42'
             ), (
-                bytes(range(104)),
+                bajty(zakres(104)),
                 b'Sample message for keylen=blocklen',
                 'a27d24b592e8c8cbf6d4ce6fc5bf62d8'
                 'fc98bf2d486640d9eb8099e24047837f'
                 '5f3bffbe92dcce90b4ed5b1e7e44fa90'
             ), (
-                bytes(range(152)),
+                bajty(zakres(152)),
                 b'Sample message for keylen>blocklen',
                 'e5ae4c739f455279368ebf36d4f5354c'
                 '95aa184c899d3870e460ebc288ef1f94'
@@ -692,21 +692,21 @@ class RFCTestCaseMixin(HashFunctionsTrait, AssertersMixin):
     def test_sha3_512_nist(self):
         for key, msg, hexdigest in [
             (
-                bytes(range(64)),
+                bajty(zakres(64)),
                 b'Sample message for keylen<blocklen',
                 '4efd629d6c71bf86162658f29943b1c3'
                 '08ce27cdfa6db0d9c3ce81763f9cbce5'
                 'f7ebe9868031db1a8f8eb7b6b95e5c5e'
                 '3f657a8996c86a2f6527e307f0213196'
             ), (
-                bytes(range(72)),
+                bajty(zakres(72)),
                 b'Sample message for keylen=blocklen',
                 '544e257ea2a3e5ea19a590e6a24b724c'
                 'e6327757723fe2751b75bf007d80f6b3'
                 '60744bf1b7a88ea585f9765b47911976'
                 'd3191cf83c039f5ffab0d29cc9d9b6da'
             ), (
-                bytes(range(136)),
+                bajty(zakres(136)),
                 b'Sample message for keylen>blocklen',
                 '5f464f5e5b7848e3885e49b2c385f069'
                 '4985d0e38966242dc4a5fe3fea4b37d4'
@@ -723,15 +723,15 @@ class RFCTestCaseMixin(HashFunctionsTrait, AssertersMixin):
 
 class PurePythonInitHMAC(PyModuleMixin, HashFunctionsTrait):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
-        super().setUpClass()
+        nadklasa().setUpClass()
         for meth in ['_init_openssl_hmac', '_init_builtin_hmac']:
-            fn = getattr(cls.hmac.HMAC, meth)
+            fn = pobierz_atrybut(cls.hmac.HMAC, meth)
             cm = patch.object(cls.hmac.HMAC, meth, autospec=True, wraps=fn)
             cls.enterClassContext(cm)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.hmac.HMAC._init_openssl_hmac.assert_not_called()
         cls.hmac.HMAC._init_builtin_hmac.assert_not_called()
@@ -740,7 +740,7 @@ class PurePythonInitHMAC(PyModuleMixin, HashFunctionsTrait):
         # executed or not. On regular builds, it will be called but if a
         # hash function is not available, it's hard to detect for which
         # test we should checj HMAC._init_old() or not.
-        super().tearDownClass()
+        nadklasa().tearDownClass()
 
 
 class PyRFCOpenSSLTestCase(ThroughObjectMixin,
@@ -819,8 +819,8 @@ class BuiltinRFCTestCase(BuiltinAssertersMixin,
     ):
         # assert one-shot HMAC at the same time
         with self.subTest(key=key, msg=msg, hashname=hashname):
-            func = getattr(self.hmac, f'compute_{hashname}')
-            self.assertTrue(callable(func))
+            func = pobierz_atrybut(self.hmac, f'compute_{hashname}')
+            self.assertTrue(wywoływalny(func))
             self.check_hmac_hexdigest(key, msg, hexdigest, digest_size, func)
 
 
@@ -829,12 +829,12 @@ class DigestModTestCaseMixin(CreatorMixin, DigestMixin):
 
     def assert_raises_missing_digestmod(self):
         """A context manager catching errors when a digestmod is missing."""
-        return self.assertRaisesRegex(TypeError,
+        return self.assertRaisesRegex(BłądTypu,
                                       "[M|m]issing.*required.*digestmod")
 
     def assert_raises_unknown_digestmod(self):
         """A context manager catching errors when a digestmod is unknown."""
-        return self.assertRaisesRegex(ValueError, "[Uu]nsupported.*")
+        return self.assertRaisesRegex(BłądWartości, "[Uu]nsupported.*")
 
     def test_constructor_missing_digestmod(self):
         catcher = self.assert_raises_missing_digestmod
@@ -855,7 +855,7 @@ class DigestModTestCaseMixin(CreatorMixin, DigestMixin):
                 func(*args, **kwds)
 
     def cases_missing_digestmod_in_constructor(self):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def make_missing_digestmod_cases(self, func, missing_like=()):
         """Generate cases for missing digestmod tests.
@@ -868,7 +868,7 @@ class DigestModTestCaseMixin(CreatorMixin, DigestMixin):
         return self._invalid_digestmod_cases(func, key, msg, choices)
 
     def cases_unknown_digestmod_in_constructor(self):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def make_unknown_digestmod_cases(self, func, bad_digestmods):
         """Generate cases for unknown digestmod tests."""
@@ -897,15 +897,15 @@ class ConstructorTestCaseMixin(CreatorMixin, DigestMixin, ObjectCheckerMixin):
         self.do_test_constructor_supported_types(hmac_on_key_and_msg)
 
     def do_test_constructor_invalid_types(self, hmac_on_key_and_msg):
-        self.assertRaises(TypeError, hmac_on_key_and_msg, 1)
-        self.assertRaises(TypeError, hmac_on_key_and_msg, "key")
+        self.assertRaises(BłądTypu, hmac_on_key_and_msg, 1)
+        self.assertRaises(BłądTypu, hmac_on_key_and_msg, "key")
 
-        self.assertRaises(TypeError, hmac_on_key_and_msg, b"key", 1)
-        self.assertRaises(TypeError, hmac_on_key_and_msg, b"key", "msg")
+        self.assertRaises(BłądTypu, hmac_on_key_and_msg, b"key", 1)
+        self.assertRaises(BłądTypu, hmac_on_key_and_msg, b"key", "msg")
 
     def do_test_constructor_supported_types(self, hmac_on_key_and_msg):
-        for tp_key in [bytes, bytearray]:
-            for tp_msg in [bytes, bytearray, memoryview]:
+        for tp_key in [bajty, tablica_bajtów]:
+            for tp_msg in [bajty, tablica_bajtów, widok_pamięci]:
                 with self.subTest(tp_key=tp_key, tp_msg=tp_msg):
                     h = hmac_on_key_and_msg(tp_key(self.key), tp_msg(self.msg))
                     self.assertEqual(h.name, "hmac-sha256")
@@ -960,41 +960,41 @@ class PyModuleConstructorTestCase(ThroughModuleAPIMixin, PyConstructorBaseMixin,
         func = self.hmac_digest
 
         def raiser():
-            raise RuntimeError("custom exception")
+            raise BłądWykonania("custom exception")
 
-        with self.assertRaisesRegex(RuntimeError, "custom exception"):
+        with self.assertRaisesRegex(BłądWykonania, "custom exception"):
             func(b'key', b'msg', raiser)
 
-        with self.assertRaisesRegex(ValueError, 'unsupported hash algorithm'):
+        with self.assertRaisesRegex(BłądWartości, 'unsupported hash algorithm'):
             func(b'key', b'msg', 'unknown')
 
-        with self.assertRaisesRegex(AttributeError, 'new'):
+        with self.assertRaisesRegex(BłądAtrybutu, 'new'):
             func(b'key', b'msg', 1234)
-        with self.assertRaisesRegex(AttributeError, 'new'):
+        with self.assertRaisesRegex(BłądAtrybutu, 'new'):
             func(b'key', b'msg', None)
 
 
 class ExtensionConstructorTestCaseMixin(DigestModTestCaseMixin,
                                         ConstructorTestCaseMixin):
 
-    @property
+    @właściwość
     def obj_type(self):
         """The underlying (non-instantiable) C class."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
-    @property
+    @właściwość
     def exc_type(self):
         """The exact exception class raised upon invalid 'digestmod' values."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def test_internal_types(self):
         # internal C types are immutable and cannot be instantiated
         check_disallow_instantiation(self, self.obj_type)
-        with self.assertRaisesRegex(TypeError, "immutable type"):
+        with self.assertRaisesRegex(BłądTypu, "immutable type"):
             self.obj_type.value = None
 
     def assert_raises_unknown_digestmod(self):
-        self.assertIsSubclass(self.exc_type, ValueError)
+        self.assertIsSubclass(self.exc_type, BłądWartości)
         return self.assertRaises(self.exc_type)
 
     def cases_missing_digestmod_in_constructor(self):
@@ -1009,16 +1009,16 @@ class OpenSSLConstructorTestCase(ThroughOpenSSLAPIMixin,
                                  ExtensionConstructorTestCaseMixin,
                                  unittest.TestCase):
 
-    @property
+    @właściwość
     def obj_type(self):
         return _hashlib.HMAC
 
-    @property
+    @właściwość
     def exc_type(self):
         return _hashlib.UnsupportedDigestmodError
 
     def test_hmac_digest_digestmod_parameter(self):
-        for value in [object, 'unknown', 1234, None]:
+        for value in [obiekt, 'unknown', 1234, None]:
             with (
                 self.subTest(value=value),
                 self.assert_raises_unknown_digestmod(),
@@ -1037,16 +1037,16 @@ class BuiltinConstructorTestCase(ThroughBuiltinAPIMixin,
                                  ExtensionConstructorTestCaseMixin,
                                  unittest.TestCase):
 
-    @property
+    @właściwość
     def obj_type(self):
         return self.hmac.HMAC
 
-    @property
+    @właściwość
     def exc_type(self):
         return self.hmac.UnknownHashError
 
     def test_hmac_digest_digestmod_parameter(self):
-        for value in [object, 'unknown', 1234, None]:
+        for value in [obiekt, 'unknown', 1234, None]:
             with (
                 self.subTest(value=value),
                 self.assert_raises_unknown_digestmod(),
@@ -1062,19 +1062,19 @@ class SanityTestCaseMixin(CreatorMixin):
     """
 
     # The underlying HMAC class to test. May be in C or in Python.
-    hmac_class: type
+    hmac_class: rodzaj
     # The underlying hash function name (should be accepted by the HMAC class).
-    digestname: str
+    digestname: tekst
     # The expected digest and block sizes (must be hardcoded).
-    digest_size: int
-    block_size: int
+    digest_size: liczba_całkowita
+    block_size: liczba_całkowita
 
     def test_methods(self):
         h = self.hmac_new(b"my secret key", digestmod=self.digestname)
         self.assertIsInstance(h, self.hmac_class)
         self.assertIsNone(h.update(b"compute the hash of this text!"))
-        self.assertIsInstance(h.digest(), bytes)
-        self.assertIsInstance(h.hexdigest(), str)
+        self.assertIsInstance(h.digest(), bajty)
+        self.assertIsInstance(h.hexdigest(), tekst)
         self.assertIsInstance(h.copy(), self.hmac_class)
 
     def test_properties(self):
@@ -1094,16 +1094,16 @@ class SanityTestCaseMixin(CreatorMixin):
 
     def test_repr(self):
         # HMAC object representation may differ across implementations
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
 
 @hashlib_helper.requires_hashdigest('sha256')
 class PySanityTestCase(ThroughObjectMixin, PyModuleMixin, SanityTestCaseMixin,
                        unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
-        super().setUpClass()
+        nadklasa().setUpClass()
         cls.hmac_class = cls.hmac.HMAC
         cls.digestname = 'sha256'
         cls.digest_size = 32
@@ -1111,16 +1111,16 @@ class PySanityTestCase(ThroughObjectMixin, PyModuleMixin, SanityTestCaseMixin,
 
     def test_repr(self):
         h = self.hmac_new(b"my secret key", digestmod=self.digestname)
-        self.assertStartsWith(repr(h), "<hmac.HMAC object at")
+        self.assertStartsWith(reprezentacja(h), "<hmac.HMAC object at")
 
 
 @hashlib_helper.requires_openssl_hashdigest('sha256')
 class OpenSSLSanityTestCase(ThroughOpenSSLAPIMixin, SanityTestCaseMixin,
                             unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
-        super().setUpClass()
+        nadklasa().setUpClass()
         cls.hmac_class = _hashlib.HMAC
         cls.digestname = 'sha256'
         cls.digest_size = 32
@@ -1128,15 +1128,15 @@ class OpenSSLSanityTestCase(ThroughOpenSSLAPIMixin, SanityTestCaseMixin,
 
     def test_repr(self):
         h = self.hmac_new(b"my secret key", digestmod=self.digestname)
-        self.assertStartsWith(repr(h), f"<{self.digestname} HMAC object @")
+        self.assertStartsWith(reprezentacja(h), f"<{self.digestname} HMAC object @")
 
 
 class BuiltinSanityTestCase(ThroughBuiltinAPIMixin, SanityTestCaseMixin,
                             unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
-        super().setUpClass()
+        nadklasa().setUpClass()
         cls.hmac_class = cls.hmac.HMAC
         cls.digestname = 'sha256'
         cls.digest_size = 32
@@ -1144,7 +1144,7 @@ class BuiltinSanityTestCase(ThroughBuiltinAPIMixin, SanityTestCaseMixin,
 
     def test_repr(self):
         h = self.hmac_new(b"my secret key", digestmod=self.digestname)
-        self.assertStartsWith(repr(h), f"<{self.digestname} HMAC object @")
+        self.assertStartsWith(reprezentacja(h), f"<{self.digestname} HMAC object @")
 
 
 class UpdateTestCaseMixin:
@@ -1152,15 +1152,15 @@ class UpdateTestCaseMixin:
 
     def HMAC(self, key, msg=None):
         """Create a HMAC object."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
-    @property
+    @właściwość
     def gil_minsize(self):
         """Get the maximal input length for the GIL to be held."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def check_update(self, key, chunks):
-        chunks = list(chunks)
+        chunks = lista(chunks)
         msg = b''.join(chunks)
         h1 = self.HMAC(key, msg)
 
@@ -1187,7 +1187,7 @@ class UpdateTestCaseMixin:
         h = self.HMAC(b"key")
         for msg in ['invalid msg', 123, (), []]:
             with self.subTest(msg=msg):
-                self.assertRaises(TypeError, h.update, msg)
+                self.assertRaises(BłądTypu, h.update, msg)
 
 
 @requires_builtin_sha2()
@@ -1196,7 +1196,7 @@ class PyUpdateTestCase(PyModuleMixin, UpdateTestCaseMixin, unittest.TestCase):
     def HMAC(self, key, msg=None):
         return self.hmac.HMAC(key, msg, digestmod='sha256')
 
-    @property
+    @właściwość
     def gil_minsize(self):
         return sha2._GIL_MINSIZE
 
@@ -1207,7 +1207,7 @@ class OpenSSLUpdateTestCase(UpdateTestCaseMixin, unittest.TestCase):
     def HMAC(self, key, msg=None):
         return _hashlib.hmac_new(key, msg, digestmod='sha256')
 
-    @property
+    @właściwość
     def gil_minsize(self):
         return _hashlib._GIL_MINSIZE
 
@@ -1220,7 +1220,7 @@ class BuiltinUpdateTestCase(BuiltinModuleMixin,
         # are still built, making it possible to use SHA-2 hashes.
         return self.hmac.new(key, msg, digestmod='sha256')
 
-    @property
+    @właściwość
     def gil_minsize(self):
         return self.hmac._GIL_MINSIZE
 
@@ -1228,10 +1228,10 @@ class BuiltinUpdateTestCase(BuiltinModuleMixin,
 class CopyBaseTestCase:
 
     def test_attributes(self):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def test_realcopy(self):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
 
 @hashlib_helper.requires_hashdigest('sha256')
@@ -1249,8 +1249,8 @@ class PythonCopyTestCase(CopyBaseTestCase, unittest.TestCase):
         self.assertIsNone(h2._hmac)
         self.assertIsNotNone(h2._inner)
         self.assertIsNotNone(h2._outer)
-        self.assertEqual(type(h1._inner), type(h2._inner))
-        self.assertEqual(type(h1._outer), type(h2._outer))
+        self.assertEqual(rodzaj(h1._inner), rodzaj(h2._inner))
+        self.assertEqual(rodzaj(h1._outer), rodzaj(h2._outer))
 
     def test_realcopy(self):
         # Testing if the copy method created a real copy.
@@ -1258,9 +1258,9 @@ class PythonCopyTestCase(CopyBaseTestCase, unittest.TestCase):
         h1._init_old(b"key", b"msg", digestmod="sha256")
         h2 = h1.copy()
         # Using id() in case somebody has overridden __eq__/__ne__.
-        self.assertNotEqual(id(h1), id(h2))
-        self.assertNotEqual(id(h1._inner), id(h2._inner))
-        self.assertNotEqual(id(h1._outer), id(h2._outer))
+        self.assertNotEqual(identyfikator(h1), identyfikator(h2))
+        self.assertNotEqual(identyfikator(h1._inner), identyfikator(h2._inner))
+        self.assertNotEqual(identyfikator(h1._outer), identyfikator(h2._outer))
 
     def test_equality(self):
         # Testing if the copy has the same digests.
@@ -1276,7 +1276,7 @@ class PythonCopyTestCase(CopyBaseTestCase, unittest.TestCase):
         h1.update(b"some random text")
         h2 = h1.copy()
         # Using id() in case somebody has overridden __eq__/__ne__.
-        self.assertNotEqual(id(h1), id(h2))
+        self.assertNotEqual(identyfikator(h1), identyfikator(h2))
         self.assertEqual(h1.digest(), h2.digest())
         self.assertEqual(h1.hexdigest(), h2.hexdigest())
 
@@ -1285,7 +1285,7 @@ class ExtensionCopyTestCase(CopyBaseTestCase):
 
     def init(self, h):
         """Call the dedicate init() method to test."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def test_attributes(self):
         # Testing if attributes are of same type.
@@ -1306,7 +1306,7 @@ class ExtensionCopyTestCase(CopyBaseTestCase):
         self.init(h1)
         h2 = h1.copy()
         # Using id() in case somebody has overridden __eq__/__ne__.
-        self.assertNotEqual(id(h1._hmac), id(h2._hmac))
+        self.assertNotEqual(identyfikator(h1._hmac), identyfikator(h2._hmac))
 
 
 @hashlib_helper.requires_openssl_hashdigest('sha256')
@@ -1327,10 +1327,10 @@ class BuiltinCopyTestCase(ExtensionCopyTestCase, unittest.TestCase):
 
 class CompareDigestMixin:
 
-    @staticmethod
+    @metoda_statyczna
     def compare_digest(a, b):
         """Implementation of 'a == b' to test."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def assert_digest_equal(self, a, b):
         with self.subTest(a=a, b=b):
@@ -1351,8 +1351,8 @@ class CompareDigestMixin:
             # non-ASCII strings
             ("fooä", "fooä")
         ]:
-            self.assertRaises(TypeError, self.compare_digest, a, b)
-            self.assertRaises(TypeError, self.compare_digest, b, a)
+            self.assertRaises(BłądTypu, self.compare_digest, a, b)
+            self.assertRaises(BłądTypu, self.compare_digest, b, a)
 
     def test_bytes(self):
         # Testing bytes of different lengths
@@ -1375,28 +1375,28 @@ class CompareDigestMixin:
 
     def test_bytearray(self):
         # Testing bytearrays of same lengths, same values
-        a, b = bytearray(b"foobar"), bytearray(b"foobar")
+        a, b = tablica_bajtów(b"foobar"), tablica_bajtów(b"foobar")
         self.assert_digest_equal(a, b)
 
         # Testing bytearrays of different lengths
-        a, b = bytearray(b"foobar"), bytearray(b"foo")
+        a, b = tablica_bajtów(b"foobar"), tablica_bajtów(b"foo")
         self.assert_digest_not_equal(a, b)
 
         # Testing bytearrays of same lengths, different values
-        a, b = bytearray(b"foobar"), bytearray(b"foobaz")
+        a, b = tablica_bajtów(b"foobar"), tablica_bajtów(b"foobaz")
         self.assert_digest_not_equal(a, b)
 
     def test_mixed_types(self):
         # Testing byte and bytearray of same lengths, same values
-        a, b = bytearray(b"foobar"), b"foobar"
+        a, b = tablica_bajtów(b"foobar"), b"foobar"
         self.assert_digest_equal(a, b)
 
         # Testing byte bytearray of different lengths
-        a, b = bytearray(b"foobar"), b"foo"
+        a, b = tablica_bajtów(b"foobar"), b"foo"
         self.assert_digest_not_equal(a, b)
 
         # Testing byte and bytearray of same lengths, different values
-        a, b = bytearray(b"foobar"), b"foobaz"
+        a, b = tablica_bajtów(b"foobar"), b"foobaz"
         self.assert_digest_not_equal(a, b)
 
     def test_string(self):
@@ -1413,9 +1413,9 @@ class CompareDigestMixin:
         self.assert_digest_not_equal(a, b)
 
     def test_string_subclass(self):
-        class S(str):
+        class S(tekst):
             def __eq__(self, other):
-                raise ValueError("should not be called")
+                raise BłądWartości("should not be called")
 
         a, b = S("foobar"), S("foobar")
         self.assert_digest_equal(a, b)
@@ -1425,9 +1425,9 @@ class CompareDigestMixin:
         self.assert_digest_not_equal(a, b)
 
     def test_bytes_subclass(self):
-        class B(bytes):
+        class B(bajty):
             def __eq__(self, other):
-                raise ValueError("should not be called")
+                raise BłądWartości("should not be called")
 
         a, b = B(b"foobar"), B(b"foobar")
         self.assert_digest_equal(a, b)
@@ -1459,14 +1459,14 @@ class OperatorCompareDigestTestCase(CompareDigestMixin, unittest.TestCase):
 class PyMiscellaneousTests(unittest.TestCase):
     """Miscellaneous tests for the pure Python HMAC module."""
 
-    @staticmethod
+    @metoda_statyczna
     def mock__compute_digest_fallback(hmac):
-        fn = getattr(hmac, meth := "_compute_digest_fallback")
+        fn = pobierz_atrybut(hmac, meth := "_compute_digest_fallback")
         return patch.object(hmac, meth, wraps=fn)
 
-    @staticmethod
+    @metoda_statyczna
     def mock_HMAC_method(hmac, method):
-        fn = getattr(hmac.HMAC, method)
+        fn = pobierz_atrybut(hmac.HMAC, method)
         return patch.object(hmac.HMAC, method, autospec=True, wraps=fn)
 
     @hashlib_helper.requires_builtin_hmac()
@@ -1492,7 +1492,7 @@ class PyMiscellaneousTests(unittest.TestCase):
 
     @hashlib_helper.requires_hashdigest('sha256')
     def test_legacy_block_size_warnings(self):
-        class MockCrazyHash(object):
+        class MockCrazyHash(obiekt):
             """Ain't no block_size attribute here."""
             def __init__(self, *args):
                 self._x = hashlib.sha256(*args)
@@ -1507,19 +1507,19 @@ class PyMiscellaneousTests(unittest.TestCase):
                 return h
 
         with warnings.catch_warnings():
-            warnings.simplefilter('error', RuntimeWarning)
-            with self.assertRaises(RuntimeWarning):
+            warnings.simplefilter('error', OstrzeżenieWykonania)
+            with self.assertRaises(OstrzeżenieWykonania):
                 hmac.HMAC(b'a', b'b', digestmod=MockCrazyHash)
                 self.fail('Expected warning about missing block_size')
-            with self.assertRaises(RuntimeWarning):
+            with self.assertRaises(OstrzeżenieWykonania):
                 hmac.digest(b'a', b'b', MockCrazyHash)
                 self.fail('Expected warning about missing block_size')
 
             MockCrazyHash.block_size = 1
-            with self.assertRaises(RuntimeWarning):
+            with self.assertRaises(OstrzeżenieWykonania):
                 hmac.HMAC(b'a', b'b', digestmod=MockCrazyHash)
                 self.fail('Expected warning about small block_size')
-            with self.assertRaises(RuntimeWarning):
+            with self.assertRaises(OstrzeżenieWykonania):
                 hmac.digest(b'a', b'b', MockCrazyHash)
                 self.fail('Expected warning about small block_size')
 
@@ -1527,14 +1527,14 @@ class PyMiscellaneousTests(unittest.TestCase):
         # fall back to the default block size (64 for SHA-256).
         expect = hmac.digest(b'a', b'b', 'sha256')
         with warnings.catch_warnings():
-            warnings.simplefilter('ignore', RuntimeWarning)
+            warnings.simplefilter('ignore', OstrzeżenieWykonania)
             h = hmac.HMAC(b'a', b'b', digestmod=MockCrazyHash)
             self.assertEqual(h.digest(), expect)
             self.assertEqual(hmac.digest(b'a', b'b', MockCrazyHash), expect)
 
     @hashlib_helper.requires_hashdigest('sha256')
     def test_with_fallback(self):
-        cache = getattr(hashlib, '__builtin_constructor_cache')
+        cache = pobierz_atrybut(hashlib, '__builtin_constructor_cache')
         try:
             cache['foo'] = hashlib.sha256
             hexdigest = hmac.digest(b'key', b'message', 'foo').hex()
@@ -1547,8 +1547,8 @@ class PyMiscellaneousTests(unittest.TestCase):
     @hashlib_helper.requires_hashdigest("md5")
     def test_hmac_digest_reject_memoryview_for_key(self):
         hmac = import_fresh_module("hmac", blocked=["_hashlib", "_hmac"])
-        with self.assertRaises(TypeError):
-            hmac.digest(memoryview(b"small"), b"world", "md5")
+        with self.assertRaises(BłądTypu):
+            hmac.digest(widok_pamięci(b"small"), b"world", "md5")
 
     @hashlib_helper.requires_openssl_hashdigest("md5")
     @bigmemtest(size=_4G + 5, memuse=2, dry_run=False)
@@ -1587,7 +1587,7 @@ class PyMiscellaneousTests(unittest.TestCase):
         hmac = import_fresh_module("hmac", blocked=["_hashlib", "_hmac"])
 
         for key, msg in [(b'K' * size, b'm'), (b'k', b'M' * size)]:
-            with self.subTest(keysize=len(key), msgsize=len(msg)):
+            with self.subTest(keysize=długość(key), msgsize=długość(msg)):
                 with self.mock__compute_digest_fallback(hmac) as slow:
                     hmac.digest(key, msg, "md5")
                     slow.assert_called_once()
@@ -1601,15 +1601,15 @@ class BuiltinMiscellaneousTests(BuiltinModuleMixin, unittest.TestCase):
     checking against the pure Python implementation output.
     """
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
-        super().setUpClass()
+        nadklasa().setUpClass()
         cls.blake2 = import_helper.import_module("_blake2")
         cls.blake2b = cls.blake2.blake2b
         cls.blake2s = cls.blake2.blake2s
 
     def assert_hmac_blake_correctness(self, digest, key, msg, hashfunc):
-        self.assertIsInstance(digest, bytes)
+        self.assertIsInstance(digest, bajty)
         expect = hmac._compute_digest_fallback(key, msg, hashfunc)
         self.assertEqual(digest, expect)
 

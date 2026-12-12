@@ -3,13 +3,13 @@ from . import _bootstrap_external
 from . import machinery
 try:
     import _frozen_importlib
-except ImportError as exc:
+except BłądImportu as exc:
     if exc.name != '_frozen_importlib':
         raise
     _frozen_importlib = None
 try:
     import _frozen_importlib_external
-except ImportError:
+except BłądImportu:
     _frozen_importlib_external = _bootstrap_external
 from ._abc import Loader
 import abc
@@ -27,9 +27,9 @@ def _register(abstract_cls, *classes):
         abstract_cls.register(cls)
         if _frozen_importlib is not None:
             try:
-                frozen_cls = getattr(_frozen_importlib, cls.__name__)
-            except AttributeError:
-                frozen_cls = getattr(_frozen_importlib_external, cls.__name__)
+                frozen_cls = pobierz_atrybut(_frozen_importlib, cls.__name__)
+            except BłądAtrybutu:
+                frozen_cls = pobierz_atrybut(_frozen_importlib_external, cls.__name__)
             abstract_cls.register(frozen_cls)
 
 
@@ -96,7 +96,7 @@ class ResourceLoader(Loader):
     def get_data(self, path):
         """Abstract method which when implemented should return the bytes for
         the specified path.  The path must be a str."""
-        raise OSError
+        raise BłądSystemuOperacyjnego
 
 
 class InspectLoader(Loader):
@@ -114,7 +114,7 @@ class InspectLoader(Loader):
 
         Raises ImportError if the module cannot be found.
         """
-        raise ImportError
+        raise BłądImportu
 
     def get_code(self, fullname):
         """Method which returns the code object for the module.
@@ -136,15 +136,15 @@ class InspectLoader(Loader):
 
         Raises ImportError if the module cannot be found.
         """
-        raise ImportError
+        raise BłądImportu
 
-    @staticmethod
+    @metoda_statyczna
     def source_to_code(data, path='<string>', fullname=None):
         """Compile 'data' into a code object.
 
         The 'data' argument can be anything that compile() can handle. The'path'
         argument should be where the data was retrieved (when applicable)."""
-        return compile(data, path, 'exec', dont_inherit=True, module=fullname)
+        return skompiluj(data, path, 'exec', dont_inherit=True, module=fullname)
 
     exec_module = _bootstrap_external._LoaderBasics.exec_module
 
@@ -167,7 +167,7 @@ class ExecutionLoader(InspectLoader):
 
         Raises ImportError if the module cannot be found.
         """
-        raise ImportError
+        raise BłądImportu
 
     def get_code(self, fullname):
         """Method to return the code object for fullname.
@@ -180,7 +180,7 @@ class ExecutionLoader(InspectLoader):
             return None
         try:
             path = self.get_filename(fullname)
-        except ImportError:
+        except BłądImportu:
             path = '<string>'
         return self.source_to_code(source, path, fullname)
 
@@ -222,10 +222,10 @@ class SourceLoader(_bootstrap_external.SourceLoader, ResourceLoader, ExecutionLo
         import warnings
         warnings.warn('SourceLoader.path_mtime is deprecated in favour of '
                       'SourceLoader.path_stats().',
-                      DeprecationWarning, stacklevel=2)
+                      OstrzeżeniePrzestarzenia, stacklevel=2)
         if self.path_stats.__func__ is SourceLoader.path_stats:
-            raise OSError
-        return int(self.path_stats(path)['mtime'])
+            raise BłądSystemuOperacyjnego
+        return liczba_całkowita(self.path_stats(path)['mtime'])
 
     def path_stats(self, path):
         """Return a metadata dict for the source pointed to by the path (str).
@@ -235,7 +235,7 @@ class SourceLoader(_bootstrap_external.SourceLoader, ResourceLoader, ExecutionLo
         - 'size' (optional) is the size in bytes of the source code.
         """
         if self.path_mtime.__func__ is SourceLoader.path_mtime:
-            raise OSError
+            raise BłądSystemuOperacyjnego
         return {'mtime': self.path_mtime(path)}
 
     def set_data(self, path, data):

@@ -20,16 +20,16 @@ class TestReversed(unittest.TestCase):
             while True:
                 try:
                      l = r.__length_hint__()
-                     next(r)
-                except StopIteration:
+                     następny(r)
+                except ZatrzymanieIteracji:
                     break
                 assert 0 <= l <= size
-        x = tuple(range(size))
+        x = krotka(zakres(size))
 
-        for _ in range(number_of_iterations):
-            r = reversed(x)
+        for _ in zakres(number_of_iterations):
+            r = odwróć(x)
             worker_threads = []
-            for _ in range(number_of_threads):
+            for _ in zakres(number_of_threads):
                 worker_threads.append(Thread(target=work, args=[r]))
             with threading_helper.start_threads(worker_threads):
                 pass

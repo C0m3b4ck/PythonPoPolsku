@@ -55,13 +55,13 @@ class TestPEP380Operation(unittest.TestCase):
         def g2():
             try:
                 trace.append("Starting g2")
-                raise ValueError("spanish inquisition occurred")
+                raise BłądWartości("spanish inquisition occurred")
             finally:
                 trace.append("Finishing g2")
         try:
             for x in g1():
                 trace.append("Yielded %s" % (x,))
-        except ValueError as e:
+        except BłądWartości as e:
             self.assertEqual(e.args[0], "spanish inquisition occurred")
         else:
             self.fail("subgenerator failed to raise ValueError")
@@ -118,14 +118,14 @@ class TestPEP380Operation(unittest.TestCase):
             try:
                 trace.append("Starting g2")
                 yield "g2 spam"
-                raise ValueError("hovercraft is full of eels")
+                raise BłądWartości("hovercraft is full of eels")
                 yield "g2 more spam"
             finally:
                 trace.append("Finishing g2")
         try:
             for x in g1():
                 trace.append("Yielded %s" % (x,))
-        except ValueError as e:
+        except BłądWartości as e:
             self.assertEqual(e.args[0], "hovercraft is full of eels")
         else:
             self.fail("subgenerator failed to raise ValueError")
@@ -159,14 +159,14 @@ class TestPEP380Operation(unittest.TestCase):
             trace.append("g2 received %s" % (x,))
             trace.append("Finishing g2")
         g = g1()
-        y = next(g)
+        y = następny(g)
         x = 1
         try:
             while 1:
                 y = g.send(x)
                 trace.append("Yielded %s" % (y,))
                 x += 1
-        except StopIteration:
+        except ZatrzymanieIteracji:
             pass
         self.assertEqual(trace,[
             "Starting g1",
@@ -199,22 +199,22 @@ class TestPEP380Operation(unittest.TestCase):
             trace.append("Starting g2")
             x = yield "g2 spam"
             trace.append("g2 received %s" % (x,))
-            raise ValueError("hovercraft is full of eels")
+            raise BłądWartości("hovercraft is full of eels")
             x = yield "g2 more spam"
             trace.append("g2 received %s" % (x,))
             trace.append("Finishing g2")
         def run():
             g = g1()
-            y = next(g)
+            y = następny(g)
             x = 1
             try:
                 while 1:
                     y = g.send(x)
                     trace.append("Yielded %s" % (y,))
                     x += 1
-            except StopIteration:
+            except ZatrzymanieIteracji:
                 trace.append("StopIteration")
-        self.assertRaises(ValueError,run)
+        self.assertRaises(BłądWartości,run)
         self.assertEqual(trace,[
             "Starting g1",
             "g1 received 1",
@@ -244,8 +244,8 @@ class TestPEP380Operation(unittest.TestCase):
             finally:
                 trace.append("Finishing g2")
         g = g1()
-        for i in range(2):
-            x = next(g)
+        for i in zakres(2):
+            x = następny(g)
             trace.append("Yielded %s" % (x,))
         g.close()
         self.assertEqual(trace,[
@@ -277,16 +277,16 @@ class TestPEP380Operation(unittest.TestCase):
                 yield "g2 more spam"
             finally:
                 trace.append("Finishing g2")
-                raise ValueError("nybbles have exploded with delight")
+                raise BłądWartości("nybbles have exploded with delight")
         try:
             g = g1()
-            for i in range(2):
-                x = next(g)
+            for i in zakres(2):
+                x = następny(g)
                 trace.append("Yielded %s" % (x,))
             g.close()
-        except ValueError as e:
+        except BłądWartości as e:
             self.assertEqual(e.args[0], "nybbles have exploded with delight")
-            self.assertIsInstance(e.__context__, GeneratorExit)
+            self.assertIsInstance(e.__context__, WyjścieGeneratora)
         else:
             self.fail("subgenerator failed to raise ValueError")
         self.assertEqual(trace,[
@@ -320,12 +320,12 @@ class TestPEP380Operation(unittest.TestCase):
                 trace.append("Finishing g2")
         try:
             g = g1()
-            for i in range(2):
-                x = next(g)
+            for i in zakres(2):
+                x = następny(g)
                 trace.append("Yielded %s" % (x,))
-            e = ValueError("tomato ejected")
+            e = BłądWartości("tomato ejected")
             g.throw(e)
-        except ValueError as e:
+        except BłądWartości as e:
             self.assertEqual(e.args[0], "tomato ejected")
         else:
             self.fail("subgenerator failed to raise ValueError")
@@ -346,9 +346,9 @@ class TestPEP380Operation(unittest.TestCase):
         def pex(e):
             trace.append("%s: %s" % (e.__class__.__name__, e))
             trace.append("value = %s" % (e.value,))
-        e = StopIteration()
+        e = ZatrzymanieIteracji()
         pex(e)
-        e = StopIteration("spam")
+        e = ZatrzymanieIteracji("spam")
         pex(e)
         e.value = "eggs"
         pex(e)
@@ -370,7 +370,7 @@ class TestPEP380Operation(unittest.TestCase):
         def g2():
             yield "g2"
             return [42]
-        self.assertEqual(list(g1()), ["g2"])
+        self.assertEqual(lista(g1()), ["g2"])
 
 
     def test_generator_return_value(self):
@@ -383,7 +383,7 @@ class TestPEP380Operation(unittest.TestCase):
             yield "g1 ham"
             ret = yield from g2()
             trace.append("g2 returned %r" % (ret,))
-            for v in 1, (2,), StopIteration(3):
+            for v in 1, (2,), ZatrzymanieIteracji(3):
                 ret = yield from g2(v)
                 trace.append("g2 returned %r" % (ret,))
             yield "g1 eggs"
@@ -430,7 +430,7 @@ class TestPEP380Operation(unittest.TestCase):
         """
         trace = []
         def g():
-            yield from range(3)
+            yield from zakres(3)
         for x in g():
             trace.append("Yielded %s" % (x,))
         self.assertEqual(trace,[
@@ -446,9 +446,9 @@ class TestPEP380Operation(unittest.TestCase):
         """
         trace = []
         def g():
-            yield from range(3)
+            yield from zakres(3)
         gi = g()
-        for x in range(3):
+        for x in zakres(3):
             y = gi.send(None)
             trace.append("Yielded: %s" % (y,))
         self.assertEqual(trace,[
@@ -465,12 +465,12 @@ class TestPEP380Operation(unittest.TestCase):
         def g():
             try:
                 trace.append("starting g")
-                yield from range(3)
+                yield from zakres(3)
                 trace.append("g should not be here")
             finally:
                 trace.append("finishing g")
         gi = g()
-        next(gi)
+        następny(gi)
         with captured_stderr() as output:
             gi.close()
         self.assertEqual(output.getvalue(), '')
@@ -487,17 +487,17 @@ class TestPEP380Operation(unittest.TestCase):
         def g():
             try:
                 trace.append("Starting g")
-                yield from range(10)
+                yield from zakres(10)
             finally:
                 trace.append("Finishing g")
         try:
             gi = g()
-            for i in range(5):
-                x = next(gi)
+            for i in zakres(5):
+                x = następny(gi)
                 trace.append("Yielded %s" % (x,))
-            e = ValueError("tomato ejected")
+            e = BłądWartości("tomato ejected")
             gi.throw(e)
-        except ValueError as e:
+        except BłądWartości as e:
             self.assertEqual(e.args[0],"tomato ejected")
         else:
             self.fail("subgenerator failed to raise ValueError")
@@ -519,17 +519,17 @@ class TestPEP380Operation(unittest.TestCase):
         def g():
             try:
                 trace.append("starting g")
-                yield from range(3)
+                yield from zakres(3)
                 trace.append("g should not be here")
             finally:
                 trace.append("finishing g")
         try:
             gi = g()
-            next(gi)
-            for x in range(3):
+            następny(gi)
+            for x in zakres(3):
                 y = gi.send(42)
                 trace.append("Should not have yielded: %s" % (y,))
-        except AttributeError as e:
+        except BłądAtrybutu as e:
             self.assertIn("send", e.args[0])
         else:
             self.fail("was able to send into non-generator")
@@ -553,22 +553,22 @@ class TestPEP380Operation(unittest.TestCase):
         def g():
             yield from Broken()
 
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             gi = g()
-            self.assertEqual(next(gi), 1)
+            self.assertEqual(następny(gi), 1)
             gi.send(1)
 
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             gi = g()
-            self.assertEqual(next(gi), 1)
-            gi.throw(AttributeError)
+            self.assertEqual(następny(gi), 1)
+            gi.throw(BłądAtrybutu)
 
         with support.catch_unraisable_exception() as cm:
             gi = g()
-            self.assertEqual(next(gi), 1)
+            self.assertEqual(następny(gi), 1)
             gi.close()
 
-            self.assertEqual(ZeroDivisionError, cm.unraisable.exc_type)
+            self.assertEqual(BłądDzieleniaPrzezZero, cm.unraisable.exc_type)
 
     def test_exception_in_initial_next_call(self):
         """
@@ -583,8 +583,8 @@ class TestPEP380Operation(unittest.TestCase):
             yield 1/0
         def run():
             gi = g1()
-            next(gi)
-        self.assertRaises(ZeroDivisionError,run)
+            następny(gi)
+        self.assertRaises(BłądDzieleniaPrzezZero,run)
         self.assertEqual(trace,[
             "g1 about to yield from g2"
         ])
@@ -611,7 +611,7 @@ class TestPEP380Operation(unittest.TestCase):
             gi = g1()
             for y in gi:
                 trace.append("Yielded: %s" % (y,))
-        except ValueError as e:
+        except BłądWartości as e:
             self.assertEqual(e.args[0],"generator already executing")
         else:
             self.fail("subgenerator didn't raise ValueError")
@@ -646,11 +646,11 @@ class TestPEP380Operation(unittest.TestCase):
                 trace.append("Caught LunchError in g2")
                 yield "g2 lunch saved"
                 yield "g2 yet more spam"
-        class LunchError(Exception):
+        class LunchError(Wyjątek):
             pass
         g = g1()
-        for i in range(2):
-            x = next(g)
+        for i in zakres(2):
+            x = następny(g)
             trace.append("Yielded %s" % (x,))
         e = LunchError("tomato ejected")
         g.throw(e)
@@ -674,12 +674,12 @@ class TestPEP380Operation(unittest.TestCase):
         trace = []
         def f(r):
             gi = g(r)
-            next(gi)
+            następny(gi)
             try:
                 trace.append("f resuming g")
-                next(gi)
+                następny(gi)
                 trace.append("f SHOULD NOT BE HERE")
-            except StopIteration as e:
+            except ZatrzymanieIteracji as e:
                 trace.append("f caught %r" % (e,))
         def g(r):
             trace.append("g starting")
@@ -689,7 +689,7 @@ class TestPEP380Operation(unittest.TestCase):
         f(None)
         f(1)
         f((2,))
-        f(StopIteration(3))
+        f(ZatrzymanieIteracji(3))
         self.assertEqual(trace,[
             "g starting",
             "f resuming g",
@@ -716,12 +716,12 @@ class TestPEP380Operation(unittest.TestCase):
         trace = []
         def f(r):
             gi = g(r)
-            next(gi)
+            następny(gi)
             try:
                 trace.append("f sending spam to g")
                 gi.send("spam")
                 trace.append("f SHOULD NOT BE HERE")
-            except StopIteration as e:
+            except ZatrzymanieIteracji as e:
                 trace.append("f caught %r" % (e,))
         def g(r):
             trace.append("g starting")
@@ -732,7 +732,7 @@ class TestPEP380Operation(unittest.TestCase):
         f(None)
         f(1)
         f((2,))
-        f(StopIteration(3))
+        f(ZatrzymanieIteracji(3))
         self.assertEqual(trace, [
             "g starting",
             "f sending spam to g",
@@ -764,7 +764,7 @@ class TestPEP380Operation(unittest.TestCase):
         def inner():
             try:
                 yield 1
-            except ValueError:
+            except BłądWartości:
                 trace.append("inner caught ValueError")
             return value
 
@@ -773,16 +773,16 @@ class TestPEP380Operation(unittest.TestCase):
             trace.append("inner returned %r to outer" % (v,))
             yield v
 
-        for value in 2, (2,), StopIteration(2):
+        for value in 2, (2,), ZatrzymanieIteracji(2):
             trace = []
             g = outer()
-            trace.append(next(g))
-            trace.append(repr(g.throw(ValueError)))
+            trace.append(następny(g))
+            trace.append(reprezentacja(g.throw(BłądWartości)))
             self.assertEqual(trace, [
                 1,
                 "inner caught ValueError",
                 "inner returned %r to outer" % (value,),
-                repr(value),
+                reprezentacja(value),
             ])
 
     def test_throwing_GeneratorExit_into_subgen_that_returns(self):
@@ -796,7 +796,7 @@ class TestPEP380Operation(unittest.TestCase):
                 trace.append("Enter f")
                 yield
                 trace.append("Exit f")
-            except GeneratorExit:
+            except WyjścieGeneratora:
                 return
         def g():
             trace.append("Enter g")
@@ -804,9 +804,9 @@ class TestPEP380Operation(unittest.TestCase):
             trace.append("Exit g")
         try:
             gi = g()
-            next(gi)
-            gi.throw(GeneratorExit)
-        except GeneratorExit:
+            następny(gi)
+            gi.throw(WyjścieGeneratora)
+        except WyjścieGeneratora:
             pass
         else:
             self.fail("subgenerator failed to raise GeneratorExit")
@@ -826,7 +826,7 @@ class TestPEP380Operation(unittest.TestCase):
                 trace.append("Enter f")
                 yield
                 trace.append("Exit f")
-            except GeneratorExit:
+            except WyjścieGeneratora:
                 yield
         def g():
             trace.append("Enter g")
@@ -834,9 +834,9 @@ class TestPEP380Operation(unittest.TestCase):
             trace.append("Exit g")
         try:
             gi = g()
-            next(gi)
-            gi.throw(GeneratorExit)
-        except RuntimeError as e:
+            następny(gi)
+            gi.throw(WyjścieGeneratora)
+        except BłądWykonania as e:
             self.assertEqual(e.args[0], "generator ignored GeneratorExit")
         else:
             self.fail("subgenerator failed to raise GeneratorExit")
@@ -856,19 +856,19 @@ class TestPEP380Operation(unittest.TestCase):
                 trace.append("Enter f")
                 yield
                 trace.append("Exit f")
-            except GeneratorExit:
-                raise ValueError("Vorpal bunny encountered")
+            except WyjścieGeneratora:
+                raise BłądWartości("Vorpal bunny encountered")
         def g():
             trace.append("Enter g")
             yield from f()
             trace.append("Exit g")
         try:
             gi = g()
-            next(gi)
-            gi.throw(GeneratorExit)
-        except ValueError as e:
+            następny(gi)
+            gi.throw(WyjścieGeneratora)
+        except BłądWartości as e:
             self.assertEqual(e.args[0], "Vorpal bunny encountered")
-            self.assertIsInstance(e.__context__, GeneratorExit)
+            self.assertIsInstance(e.__context__, WyjścieGeneratora)
         else:
             self.fail("subgenerator failed to raise ValueError")
         self.assertEqual(trace,[
@@ -879,7 +879,7 @@ class TestPEP380Operation(unittest.TestCase):
     def test_yield_from_empty(self):
         def g():
             yield from ()
-        self.assertRaises(StopIteration, next, g())
+        self.assertRaises(ZatrzymanieIteracji, następny, g())
 
     def test_delegating_generators_claim_to_be_running(self):
         # Check with basic iteration
@@ -891,25 +891,25 @@ class TestPEP380Operation(unittest.TestCase):
             yield 1
             try:
                 yield from g1
-            except ValueError:
+            except BłądWartości:
                 pass
             yield 2
         g1 = one()
-        self.assertEqual(list(g1), [0, 1, 2, 3])
+        self.assertEqual(lista(g1), [0, 1, 2, 3])
 
         # Check with send
         g1 = one()
-        res = [next(g1)]
+        res = [następny(g1)]
         try:
             while True:
                 res.append(g1.send(42))
-        except StopIteration:
+        except ZatrzymanieIteracji:
             pass
         self.assertEqual(res, [0, 1, 2, 3])
 
     def test_delegating_generators_claim_to_be_running_with_throw(self):
         # Check with throw
-        class MyErr(Exception):
+        class MyErr(Wyjątek):
             pass
         def one():
             try:
@@ -928,18 +928,18 @@ class TestPEP380Operation(unittest.TestCase):
                 pass
             try:
                 yield from g1
-            except ValueError:
+            except BłądWartości:
                 pass
             try:
                 yield 2
             except MyErr:
                 pass
         g1 = one()
-        res = [next(g1)]
+        res = [następny(g1)]
         try:
             while True:
                 res.append(g1.throw(MyErr))
-        except StopIteration:
+        except ZatrzymanieIteracji:
             pass
         except:
             self.assertEqual(res, [0, 1, 2, 3])
@@ -954,11 +954,11 @@ class TestPEP380Operation(unittest.TestCase):
                 return 42
             def close(self_):
                 self.assertTrue(g1.gi_running)
-                self.assertRaises(ValueError, next, g1)
+                self.assertRaises(BłądWartości, następny, g1)
         def one():
             yield from MyIt()
         g1 = one()
-        next(g1)
+        następny(g1)
         g1.close()
 
     def test_delegator_is_visible_to_debugger(self):
@@ -988,12 +988,12 @@ class TestPEP380Operation(unittest.TestCase):
             def __iter__(self):
                 return self
             def __next__(self):
-                raise StopIteration(42)
+                raise ZatrzymanieIteracji(42)
         def gen():
             nonlocal ret
             ret = yield from MyIter()
         ret = None
-        list(gen())
+        lista(gen())
         self.assertEqual(ret, 42)
 
     def test_close_with_cleared_frame(self):
@@ -1049,7 +1049,7 @@ class TestPEP380Operation(unittest.TestCase):
         def outer():
             v = yield from MyGen()
         g = outer()
-        next(g)
+        następny(g)
         v = None
         g.send((1, 2, 3, 4))
         self.assertEqual(v, (1, 2, 3, 4))
@@ -1057,22 +1057,22 @@ class TestPEP380Operation(unittest.TestCase):
 class TestInterestingEdgeCases(unittest.TestCase):
 
     def assert_stop_iteration(self, iterator):
-        with self.assertRaises(StopIteration) as caught:
-            next(iterator)
+        with self.assertRaises(ZatrzymanieIteracji) as caught:
+            następny(iterator)
         self.assertIsNone(caught.exception.value)
         self.assertIsNone(caught.exception.__context__)
 
     def assert_generator_raised_stop_iteration(self):
-        return self.assertRaisesRegex(RuntimeError, r"^generator raised StopIteration$")
+        return self.assertRaisesRegex(BłądWykonania, r"^generator raised StopIteration$")
 
     def assert_generator_ignored_generator_exit(self):
-        return self.assertRaisesRegex(RuntimeError, r"^generator ignored GeneratorExit$")
+        return self.assertRaisesRegex(BłądWykonania, r"^generator ignored GeneratorExit$")
 
     def test_close_and_throw_work(self):
 
-        yielded_first = object()
-        yielded_second = object()
-        returned = object()
+        yielded_first = obiekt()
+        yielded_second = obiekt()
+        returned = obiekt()
 
         def inner():
             yield yielded_first
@@ -1084,15 +1084,15 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
         with self.subTest("close"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
+            self.assertIs(następny(g), yielded_first)
             g.close()
             self.assert_stop_iteration(g)
 
         with self.subTest("throw GeneratorExit"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            thrown = GeneratorExit()
-            with self.assertRaises(GeneratorExit) as caught:
+            self.assertIs(następny(g), yielded_first)
+            thrown = WyjścieGeneratora()
+            with self.assertRaises(WyjścieGeneratora) as caught:
                 g.throw(thrown)
             self.assertIs(caught.exception, thrown)
             self.assertIsNone(caught.exception.__context__)
@@ -1100,8 +1100,8 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
         with self.subTest("throw StopIteration"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            thrown = StopIteration()
+            self.assertIs(następny(g), yielded_first)
+            thrown = ZatrzymanieIteracji()
             # PEP 479:
             with self.assert_generator_raised_stop_iteration() as caught:
                 g.throw(thrown)
@@ -1111,9 +1111,9 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
         with self.subTest("throw BaseException"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            thrown = BaseException()
-            with self.assertRaises(BaseException) as caught:
+            self.assertIs(następny(g), yielded_first)
+            thrown = BłądPodstawowy()
+            with self.assertRaises(BłądPodstawowy) as caught:
                 g.throw(thrown)
             self.assertIs(caught.exception, thrown)
             self.assertIsNone(caught.exception.__context__)
@@ -1121,9 +1121,9 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
         with self.subTest("throw Exception"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            thrown = Exception()
-            with self.assertRaises(Exception) as caught:
+            self.assertIs(następny(g), yielded_first)
+            thrown = Wyjątek()
+            with self.assertRaises(Wyjątek) as caught:
                 g.throw(thrown)
             self.assertIs(caught.exception, thrown)
             self.assertIsNone(caught.exception.__context__)
@@ -1131,9 +1131,9 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
     def test_close_and_throw_raise_generator_exit(self):
 
-        yielded_first = object()
-        yielded_second = object()
-        returned = object()
+        yielded_first = obiekt()
+        yielded_second = obiekt()
+        returned = obiekt()
 
         def inner():
             try:
@@ -1148,8 +1148,8 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
         with self.subTest("close"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            raised = GeneratorExit()
+            self.assertIs(następny(g), yielded_first)
+            raised = WyjścieGeneratora()
             # GeneratorExit is suppressed. This is consistent with PEP 342:
             # https://peps.python.org/pep-0342/#new-generator-method-close
             g.close()
@@ -1157,10 +1157,10 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
         with self.subTest("throw GeneratorExit"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            raised = GeneratorExit()
-            thrown = GeneratorExit()
-            with self.assertRaises(GeneratorExit) as caught:
+            self.assertIs(następny(g), yielded_first)
+            raised = WyjścieGeneratora()
+            thrown = WyjścieGeneratora()
+            with self.assertRaises(WyjścieGeneratora) as caught:
                 g.throw(thrown)
             # The raised GeneratorExit is suppressed, but the thrown one
             # propagates. This is consistent with PEP 380:
@@ -1171,10 +1171,10 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
         with self.subTest("throw StopIteration"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            raised = GeneratorExit()
-            thrown = StopIteration()
-            with self.assertRaises(GeneratorExit) as caught:
+            self.assertIs(następny(g), yielded_first)
+            raised = WyjścieGeneratora()
+            thrown = ZatrzymanieIteracji()
+            with self.assertRaises(WyjścieGeneratora) as caught:
                 g.throw(thrown)
             self.assertIs(caught.exception, raised)
             self.assertIs(caught.exception.__context__, thrown)
@@ -1183,10 +1183,10 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
         with self.subTest("throw BaseException"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            raised = GeneratorExit()
-            thrown = BaseException()
-            with self.assertRaises(GeneratorExit) as caught:
+            self.assertIs(następny(g), yielded_first)
+            raised = WyjścieGeneratora()
+            thrown = BłądPodstawowy()
+            with self.assertRaises(WyjścieGeneratora) as caught:
                 g.throw(thrown)
             self.assertIs(caught.exception, raised)
             self.assertIs(caught.exception.__context__, thrown)
@@ -1195,10 +1195,10 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
         with self.subTest("throw Exception"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            raised = GeneratorExit()
-            thrown = Exception()
-            with self.assertRaises(GeneratorExit) as caught:
+            self.assertIs(następny(g), yielded_first)
+            raised = WyjścieGeneratora()
+            thrown = Wyjątek()
+            with self.assertRaises(WyjścieGeneratora) as caught:
                 g.throw(thrown)
             self.assertIs(caught.exception, raised)
             self.assertIs(caught.exception.__context__, thrown)
@@ -1207,9 +1207,9 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
     def test_close_and_throw_raise_stop_iteration(self):
 
-        yielded_first = object()
-        yielded_second = object()
-        returned = object()
+        yielded_first = obiekt()
+        yielded_second = obiekt()
+        returned = obiekt()
 
         def inner():
             try:
@@ -1224,36 +1224,36 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
         with self.subTest("close"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            raised = StopIteration()
+            self.assertIs(następny(g), yielded_first)
+            raised = ZatrzymanieIteracji()
             # PEP 479:
             with self.assert_generator_raised_stop_iteration() as caught:
                 g.close()
             self.assertIs(caught.exception.__context__, raised)
-            self.assertIsInstance(caught.exception.__context__.__context__, GeneratorExit)
+            self.assertIsInstance(caught.exception.__context__.__context__, WyjścieGeneratora)
             self.assertIsNone(caught.exception.__context__.__context__.__context__)
             self.assert_stop_iteration(g)
 
         with self.subTest("throw GeneratorExit"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            raised = StopIteration()
-            thrown = GeneratorExit()
+            self.assertIs(następny(g), yielded_first)
+            raised = ZatrzymanieIteracji()
+            thrown = WyjścieGeneratora()
             # PEP 479:
             with self.assert_generator_raised_stop_iteration() as caught:
                 g.throw(thrown)
             self.assertIs(caught.exception.__context__, raised)
             # This isn't the same GeneratorExit as thrown! It's the one created
             # by calling inner.close():
-            self.assertIsInstance(caught.exception.__context__.__context__, GeneratorExit)
+            self.assertIsInstance(caught.exception.__context__.__context__, WyjścieGeneratora)
             self.assertIsNone(caught.exception.__context__.__context__.__context__)
             self.assert_stop_iteration(g)
 
         with self.subTest("throw StopIteration"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            raised = StopIteration()
-            thrown = StopIteration()
+            self.assertIs(następny(g), yielded_first)
+            raised = ZatrzymanieIteracji()
+            thrown = ZatrzymanieIteracji()
             # PEP 479:
             with self.assert_generator_raised_stop_iteration() as caught:
                 g.throw(thrown)
@@ -1264,9 +1264,9 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
         with self.subTest("throw BaseException"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            raised = StopIteration()
-            thrown = BaseException()
+            self.assertIs(następny(g), yielded_first)
+            raised = ZatrzymanieIteracji()
+            thrown = BłądPodstawowy()
             # PEP 479:
             with self.assert_generator_raised_stop_iteration() as caught:
                 g.throw(thrown)
@@ -1277,9 +1277,9 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
         with self.subTest("throw Exception"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            raised = StopIteration()
-            thrown = Exception()
+            self.assertIs(następny(g), yielded_first)
+            raised = ZatrzymanieIteracji()
+            thrown = Wyjątek()
             # PEP 479:
             with self.assert_generator_raised_stop_iteration() as caught:
                 g.throw(thrown)
@@ -1290,9 +1290,9 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
     def test_close_and_throw_raise_base_exception(self):
 
-        yielded_first = object()
-        yielded_second = object()
-        returned = object()
+        yielded_first = obiekt()
+        yielded_second = obiekt()
+        returned = obiekt()
 
         def inner():
             try:
@@ -1307,35 +1307,35 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
         with self.subTest("close"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            raised = BaseException()
-            with self.assertRaises(BaseException) as caught:
+            self.assertIs(następny(g), yielded_first)
+            raised = BłądPodstawowy()
+            with self.assertRaises(BłądPodstawowy) as caught:
                 g.close()
             self.assertIs(caught.exception, raised)
-            self.assertIsInstance(caught.exception.__context__, GeneratorExit)
+            self.assertIsInstance(caught.exception.__context__, WyjścieGeneratora)
             self.assertIsNone(caught.exception.__context__.__context__)
             self.assert_stop_iteration(g)
 
         with self.subTest("throw GeneratorExit"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            raised = BaseException()
-            thrown = GeneratorExit()
-            with self.assertRaises(BaseException) as caught:
+            self.assertIs(następny(g), yielded_first)
+            raised = BłądPodstawowy()
+            thrown = WyjścieGeneratora()
+            with self.assertRaises(BłądPodstawowy) as caught:
                 g.throw(thrown)
             self.assertIs(caught.exception, raised)
             # This isn't the same GeneratorExit as thrown! It's the one created
             # by calling inner.close():
-            self.assertIsInstance(caught.exception.__context__, GeneratorExit)
+            self.assertIsInstance(caught.exception.__context__, WyjścieGeneratora)
             self.assertIsNone(caught.exception.__context__.__context__)
             self.assert_stop_iteration(g)
 
         with self.subTest("throw StopIteration"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            raised = BaseException()
-            thrown = StopIteration()
-            with self.assertRaises(BaseException) as caught:
+            self.assertIs(następny(g), yielded_first)
+            raised = BłądPodstawowy()
+            thrown = ZatrzymanieIteracji()
+            with self.assertRaises(BłądPodstawowy) as caught:
                 g.throw(thrown)
             self.assertIs(caught.exception, raised)
             self.assertIs(caught.exception.__context__, thrown)
@@ -1344,10 +1344,10 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
         with self.subTest("throw BaseException"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            raised = BaseException()
-            thrown = BaseException()
-            with self.assertRaises(BaseException) as caught:
+            self.assertIs(następny(g), yielded_first)
+            raised = BłądPodstawowy()
+            thrown = BłądPodstawowy()
+            with self.assertRaises(BłądPodstawowy) as caught:
                 g.throw(thrown)
             self.assertIs(caught.exception, raised)
             self.assertIs(caught.exception.__context__, thrown)
@@ -1356,10 +1356,10 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
         with self.subTest("throw Exception"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            raised = BaseException()
-            thrown = Exception()
-            with self.assertRaises(BaseException) as caught:
+            self.assertIs(następny(g), yielded_first)
+            raised = BłądPodstawowy()
+            thrown = Wyjątek()
+            with self.assertRaises(BłądPodstawowy) as caught:
                 g.throw(thrown)
             self.assertIs(caught.exception, raised)
             self.assertIs(caught.exception.__context__, thrown)
@@ -1368,9 +1368,9 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
     def test_close_and_throw_raise_exception(self):
 
-        yielded_first = object()
-        yielded_second = object()
-        returned = object()
+        yielded_first = obiekt()
+        yielded_second = obiekt()
+        returned = obiekt()
 
         def inner():
             try:
@@ -1385,35 +1385,35 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
         with self.subTest("close"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            raised = Exception()
-            with self.assertRaises(Exception) as caught:
+            self.assertIs(następny(g), yielded_first)
+            raised = Wyjątek()
+            with self.assertRaises(Wyjątek) as caught:
                 g.close()
             self.assertIs(caught.exception, raised)
-            self.assertIsInstance(caught.exception.__context__, GeneratorExit)
+            self.assertIsInstance(caught.exception.__context__, WyjścieGeneratora)
             self.assertIsNone(caught.exception.__context__.__context__)
             self.assert_stop_iteration(g)
 
         with self.subTest("throw GeneratorExit"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            raised = Exception()
-            thrown = GeneratorExit()
-            with self.assertRaises(Exception) as caught:
+            self.assertIs(następny(g), yielded_first)
+            raised = Wyjątek()
+            thrown = WyjścieGeneratora()
+            with self.assertRaises(Wyjątek) as caught:
                 g.throw(thrown)
             self.assertIs(caught.exception, raised)
             # This isn't the same GeneratorExit as thrown! It's the one created
             # by calling inner.close():
-            self.assertIsInstance(caught.exception.__context__, GeneratorExit)
+            self.assertIsInstance(caught.exception.__context__, WyjścieGeneratora)
             self.assertIsNone(caught.exception.__context__.__context__)
             self.assert_stop_iteration(g)
 
         with self.subTest("throw StopIteration"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            raised = Exception()
-            thrown = StopIteration()
-            with self.assertRaises(Exception) as caught:
+            self.assertIs(następny(g), yielded_first)
+            raised = Wyjątek()
+            thrown = ZatrzymanieIteracji()
+            with self.assertRaises(Wyjątek) as caught:
                 g.throw(thrown)
             self.assertIs(caught.exception, raised)
             self.assertIs(caught.exception.__context__, thrown)
@@ -1422,10 +1422,10 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
         with self.subTest("throw BaseException"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            raised = Exception()
-            thrown = BaseException()
-            with self.assertRaises(Exception) as caught:
+            self.assertIs(następny(g), yielded_first)
+            raised = Wyjątek()
+            thrown = BłądPodstawowy()
+            with self.assertRaises(Wyjątek) as caught:
                 g.throw(thrown)
             self.assertIs(caught.exception, raised)
             self.assertIs(caught.exception.__context__, thrown)
@@ -1434,10 +1434,10 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
         with self.subTest("throw Exception"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            raised = Exception()
-            thrown = Exception()
-            with self.assertRaises(Exception) as caught:
+            self.assertIs(następny(g), yielded_first)
+            raised = Wyjątek()
+            thrown = Wyjątek()
+            with self.assertRaises(Wyjątek) as caught:
                 g.throw(thrown)
             self.assertIs(caught.exception, raised)
             self.assertIs(caught.exception.__context__, thrown)
@@ -1446,9 +1446,9 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
     def test_close_and_throw_yield(self):
 
-        yielded_first = object()
-        yielded_second = object()
-        returned = object()
+        yielded_first = obiekt()
+        yielded_second = obiekt()
+        returned = obiekt()
 
         def inner():
             try:
@@ -1462,7 +1462,7 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
         with self.subTest("close"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
+            self.assertIs(następny(g), yielded_first)
             # No chaining happens. This is consistent with PEP 342:
             # https://peps.python.org/pep-0342/#new-generator-method-close
             with self.assert_generator_ignored_generator_exit() as caught:
@@ -1472,8 +1472,8 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
         with self.subTest("throw GeneratorExit"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            thrown = GeneratorExit()
+            self.assertIs(następny(g), yielded_first)
+            thrown = WyjścieGeneratora()
             # No chaining happens. This is consistent with PEP 342:
             # https://peps.python.org/pep-0342/#new-generator-method-close
             with self.assert_generator_ignored_generator_exit() as caught:
@@ -1483,43 +1483,43 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
         with self.subTest("throw StopIteration"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            thrown = StopIteration()
+            self.assertIs(następny(g), yielded_first)
+            thrown = ZatrzymanieIteracji()
             self.assertEqual(g.throw(thrown), yielded_second)
             # PEP 479:
             with self.assert_generator_raised_stop_iteration() as caught:
-                next(g)
+                następny(g)
             self.assertIs(caught.exception.__context__, thrown)
             self.assertIsNone(caught.exception.__context__.__context__)
             self.assert_stop_iteration(g)
 
         with self.subTest("throw BaseException"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            thrown = BaseException()
+            self.assertIs(następny(g), yielded_first)
+            thrown = BłądPodstawowy()
             self.assertEqual(g.throw(thrown), yielded_second)
-            with self.assertRaises(BaseException) as caught:
-                next(g)
+            with self.assertRaises(BłądPodstawowy) as caught:
+                następny(g)
             self.assertIs(caught.exception, thrown)
             self.assertIsNone(caught.exception.__context__)
             self.assert_stop_iteration(g)
 
         with self.subTest("throw Exception"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            thrown = Exception()
+            self.assertIs(następny(g), yielded_first)
+            thrown = Wyjątek()
             self.assertEqual(g.throw(thrown), yielded_second)
-            with self.assertRaises(Exception) as caught:
-                next(g)
+            with self.assertRaises(Wyjątek) as caught:
+                następny(g)
             self.assertIs(caught.exception, thrown)
             self.assertIsNone(caught.exception.__context__)
             self.assert_stop_iteration(g)
 
     def test_close_and_throw_return(self):
 
-        yielded_first = object()
-        yielded_second = object()
-        returned = object()
+        yielded_first = obiekt()
+        yielded_second = obiekt()
+        returned = obiekt()
 
         def inner():
             try:
@@ -1534,7 +1534,7 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
         with self.subTest("close"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
+            self.assertIs(następny(g), yielded_first)
             # StopIteration is suppressed. This is consistent with PEP 342:
             # https://peps.python.org/pep-0342/#new-generator-method-close
             g.close()
@@ -1542,11 +1542,11 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
         with self.subTest("throw GeneratorExit"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            thrown = GeneratorExit()
+            self.assertIs(następny(g), yielded_first)
+            thrown = WyjścieGeneratora()
             # StopIteration is suppressed. This is consistent with PEP 342:
             # https://peps.python.org/pep-0342/#new-generator-method-close
-            with self.assertRaises(GeneratorExit) as caught:
+            with self.assertRaises(WyjścieGeneratora) as caught:
                 g.throw(thrown)
             self.assertIs(caught.exception, thrown)
             self.assertIsNone(caught.exception.__context__)
@@ -1554,9 +1554,9 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
         with self.subTest("throw StopIteration"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            thrown = StopIteration()
-            with self.assertRaises(StopIteration) as caught:
+            self.assertIs(następny(g), yielded_first)
+            thrown = ZatrzymanieIteracji()
+            with self.assertRaises(ZatrzymanieIteracji) as caught:
                 g.throw(thrown)
             self.assertIs(caught.exception.value, returned)
             self.assertIsNone(caught.exception.__context__)
@@ -1564,9 +1564,9 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
         with self.subTest("throw BaseException"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            thrown = BaseException()
-            with self.assertRaises(StopIteration) as caught:
+            self.assertIs(następny(g), yielded_first)
+            thrown = BłądPodstawowy()
+            with self.assertRaises(ZatrzymanieIteracji) as caught:
                 g.throw(thrown)
             self.assertIs(caught.exception.value, returned)
             self.assertIsNone(caught.exception.__context__)
@@ -1574,9 +1574,9 @@ class TestInterestingEdgeCases(unittest.TestCase):
 
         with self.subTest("throw Exception"):
             g = outer()
-            self.assertIs(next(g), yielded_first)
-            thrown = Exception()
-            with self.assertRaises(StopIteration) as caught:
+            self.assertIs(następny(g), yielded_first)
+            thrown = Wyjątek()
+            with self.assertRaises(ZatrzymanieIteracji) as caught:
                 g.throw(thrown)
             self.assertIs(caught.exception.value, returned)
             self.assertIsNone(caught.exception.__context__)
@@ -1587,13 +1587,13 @@ class TestInterestingEdgeCases(unittest.TestCase):
         # threw an exception.
         class Silly:
             def __iter__(self):
-                raise RuntimeError("nobody expects the spanish inquisition")
+                raise BłądWykonania("nobody expects the spanish inquisition")
 
         def my_generator():
             yield from Silly()
 
-        with self.assertRaisesRegex(RuntimeError, "nobody expects the spanish inquisition"):
-            next(iter(my_generator()))
+        with self.assertRaisesRegex(BłądWykonania, "nobody expects the spanish inquisition"):
+            następny(iterator(my_generator()))
 
 
 if __name__ == '__main__':

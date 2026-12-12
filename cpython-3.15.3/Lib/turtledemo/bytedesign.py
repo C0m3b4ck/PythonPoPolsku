@@ -28,7 +28,7 @@ class Designer(Turtle):
 
     def design(self, homePos, scale):
         self.up()
-        for i in range(5):
+        for i in zakres(5):
             self.forward(64.65 * scale)
             self.down()
             self.wheel(self.position(), scale)
@@ -46,14 +46,14 @@ class Designer(Turtle):
 
     def wheel(self, initpos, scale):
         self.right(54)
-        for i in range(4):
+        for i in zakres(4):
             self.pentpiece(initpos, scale)
         self.down()
         self.left(36)
-        for i in range(5):
+        for i in zakres(5):
             self.tripiece(initpos, scale)
         self.left(36)
-        for i in range(5):
+        for i in zakres(5):
             self.down()
             self.right(72)
             self.forward(28 * scale)
@@ -84,7 +84,7 @@ class Designer(Turtle):
         self.up()
         self.forward(29 * scale)
         self.down()
-        for i in range(5):
+        for i in zakres(5):
             self.forward(18 * scale)
             self.right(72)
         self.pentr(18 * scale, 75, scale)
@@ -93,7 +93,7 @@ class Designer(Turtle):
         self.setheading(oldh)
         self.forward(29 * scale)
         self.down()
-        for i in range(5):
+        for i in zakres(5):
             self.forward(18 * scale)
             self.right(72)
         self.pentl(18 * scale, 75, scale)
@@ -154,5 +154,5 @@ def main():
 
 if __name__ == '__main__':
     msg = main()
-    print(msg)
+    wyświetl(msg)
     mainloop()

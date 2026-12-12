@@ -12,8 +12,8 @@ from email.message import Message
 # We're compatible with Python 2.3, but it doesn't have the built-in Asian
 # codecs, so we have to skip all these tests.
 try:
-    str(b'foo', 'euc-jp')
-except LookupError:
+    tekst(b'foo', 'euc-jp')
+except BłądWyszukiwania:
     raise unittest.SkipTest
 
 
@@ -26,9 +26,9 @@ class TestEmailAsianCodecs(TestEmailBase):
         j = Charset(jcode)
         g = Charset(gcode)
         h = Header("Hello World!")
-        jhello = str(b'\xa5\xcf\xa5\xed\xa1\xbc\xa5\xef\xa1\xbc'
+        jhello = tekst(b'\xa5\xcf\xa5\xed\xa1\xbc\xa5\xef\xa1\xbc'
                      b'\xa5\xeb\xa5\xc9\xa1\xaa', jcode)
-        ghello = str(b'Gr\xfc\xdf Gott!', gcode)
+        ghello = tekst(b'Gr\xfc\xdf Gott!', gcode)
         h.append(jhello, j)
         h.append(ghello, g)
         # BAW: This used to -- and maybe should -- fold the two iso-8859-1
@@ -47,7 +47,7 @@ Hello World! =?iso-2022-jp?b?GyRCJU8lbSE8JW8hPCVrJUkhKhsoQg==?=
             b'\xa4\xec\xa4\xbf\xa5\xe1\xa1\xbc\xa5\xeb\xa4\xcf\xbb\xca\xb2'
             b'\xf1\xbc\xd4\xa4\xce\xbe\xb5\xc7\xa7\xa4\xf2\xc2\xd4\xa4\xc3'
             b'\xa4\xc6\xa4\xa4\xa4\xde\xa4\xb9')
-        subject = str(subject_bytes, jcode)
+        subject = tekst(subject_bytes, jcode)
         h = Header(subject, j, header_name="Subject")
         # test a very long header
         enc = h.encode()
@@ -56,7 +56,7 @@ Hello World! =?iso-2022-jp?b?GyRCJU8lbSE8JW8hPCVrJUkhKhsoQg==?=
 =?iso-2022-jp?b?dGVzdC1qYSAbJEIkWEVqOUYkNSRsJD8lYSE8JWskTztKGyhC?=
  =?iso-2022-jp?b?GyRCMnE8VCROPjVHJyRyQlQkQyRGJCQkXiQ5GyhC?=""")
         # TK: full decode comparison
-        eq(str(h).encode(jcode), subject_bytes)
+        eq(tekst(h).encode(jcode), subject_bytes)
 
         h = Header("Japanese")
         s = '\u65e5\u672c\u8a9e' # 日本語
@@ -115,7 +115,7 @@ Korean =?euc-kr?b?x9Gxub7u?= =?ks_c_5601-1987?b?x9Gxub7uIMfRsbm+7g==?=
            ])
 
     def test_payload_encoding_utf8(self):
-        jhello = str(b'\xa5\xcf\xa5\xed\xa1\xbc\xa5\xef\xa1\xbc'
+        jhello = tekst(b'\xa5\xcf\xa5\xed\xa1\xbc\xa5\xef\xa1\xbc'
                      b'\xa5\xeb\xa5\xc9\xa1\xaa', 'euc-jp')
         msg = Message()
         msg.set_payload(jhello, 'utf-8')
@@ -124,7 +124,7 @@ Korean =?euc-kr?b?x9Gxub7u?= =?ks_c_5601-1987?b?x9Gxub7uIMfRsbm+7g==?=
 
     def test_payload_encoding(self):
         jcode  = 'euc-jp'
-        jhello = str(b'\xa5\xcf\xa5\xed\xa1\xbc\xa5\xef\xa1\xbc'
+        jhello = tekst(b'\xa5\xcf\xa5\xed\xa1\xbc\xa5\xef\xa1\xbc'
                      b'\xa5\xeb\xa5\xc9\xa1\xaa', jcode)
         msg = Message()
         msg.set_payload(jhello, jcode)

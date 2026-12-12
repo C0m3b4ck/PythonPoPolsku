@@ -12,7 +12,7 @@ import signal
 import socket
 try:
     import ssl
-except ImportError:
+except BłądImportu:
     ssl = None
 import subprocess
 import sys
@@ -49,7 +49,7 @@ def broken_unix_getsockname():
     elif sys.platform != 'darwin':
         return False
     version = platform.mac_ver()[0]
-    version = tuple(map(int, version.split('.')))
+    version = krotka(przekształć(liczba_całkowita, version.split('.')))
     return version < (10, 5)
 
 
@@ -90,7 +90,7 @@ class MyBaseProto(asyncio.Protocol):
 
     def _assert_state(self, *expected):
         if self.state not in expected:
-            raise AssertionError(f'state: {self.state!r}, expected: {expected!r}')
+            raise BłądWarunku(f'state: {self.state!r}, expected: {expected!r}')
 
     def connection_made(self, transport):
         self.transport = transport
@@ -101,7 +101,7 @@ class MyBaseProto(asyncio.Protocol):
 
     def data_received(self, data):
         self._assert_state('CONNECTED')
-        self.nbytes += len(data)
+        self.nbytes += długość(data)
 
     def eof_received(self):
         self._assert_state('CONNECTED')
@@ -116,7 +116,7 @@ class MyBaseProto(asyncio.Protocol):
 
 class MyProto(MyBaseProto):
     def connection_made(self, transport):
-        super().connection_made(transport)
+        nadklasa().connection_made(transport)
         transport.write(b'GET / HTTP/1.0\r\nHost: example.com\r\n\r\n')
 
 
@@ -131,7 +131,7 @@ class MyDatagramProto(asyncio.DatagramProtocol):
 
     def _assert_state(self, expected):
         if self.state != expected:
-            raise AssertionError(f'state: {self.state!r}, expected: {expected!r}')
+            raise BłądWarunku(f'state: {self.state!r}, expected: {expected!r}')
 
     def connection_made(self, transport):
         self.transport = transport
@@ -140,7 +140,7 @@ class MyDatagramProto(asyncio.DatagramProtocol):
 
     def datagram_received(self, data, addr):
         self._assert_state('INITIALIZED')
-        self.nbytes += len(data)
+        self.nbytes += długość(data)
 
     def error_received(self, exc):
         self._assert_state('INITIALIZED')
@@ -164,7 +164,7 @@ class MyReadPipeProto(asyncio.Protocol):
 
     def _assert_state(self, expected):
         if self.state != expected:
-            raise AssertionError(f'state: {self.state!r}, expected: {expected!r}')
+            raise BłądWarunku(f'state: {self.state!r}, expected: {expected!r}')
 
     def connection_made(self, transport):
         self.transport = transport
@@ -173,7 +173,7 @@ class MyReadPipeProto(asyncio.Protocol):
 
     def data_received(self, data):
         self._assert_state(['INITIAL', 'CONNECTED'])
-        self.nbytes += len(data)
+        self.nbytes += długość(data)
 
     def eof_received(self):
         self._assert_state(['INITIAL', 'CONNECTED'])
@@ -199,7 +199,7 @@ class MyWritePipeProto(asyncio.BaseProtocol):
 
     def _assert_state(self, expected):
         if self.state != expected:
-            raise AssertionError(f'state: {self.state!r}, expected: {expected!r}')
+            raise BłądWarunku(f'state: {self.state!r}, expected: {expected!r}')
 
     def connection_made(self, transport):
         self.transport = transport
@@ -220,7 +220,7 @@ class MySubprocessProtocol(asyncio.SubprocessProtocol):
         self.transport = None
         self.connected = loop.create_future()
         self.completed = loop.create_future()
-        self.disconnects = {fd: loop.create_future() for fd in range(3)}
+        self.disconnects = {fd: loop.create_future() for fd in zakres(3)}
         self.data = {1: b'', 2: b''}
         self.returncode = None
         self.got_data = {1: asyncio.Event(),
@@ -228,7 +228,7 @@ class MySubprocessProtocol(asyncio.SubprocessProtocol):
 
     def _assert_state(self, expected):
         if self.state != expected:
-            raise AssertionError(f'state: {self.state!r}, expected: {expected!r}')
+            raise BłądWarunku(f'state: {self.state!r}, expected: {expected!r}')
 
     def connection_made(self, transport):
         self.transport = transport
@@ -261,7 +261,7 @@ class MySubprocessProtocol(asyncio.SubprocessProtocol):
 class EventLoopTestsMixin:
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = self.create_event_loop()
         self.set_event_loop(self.loop)
 
@@ -272,7 +272,7 @@ class EventLoopTestsMixin:
 
         self.doCleanups()
         support.gc_collect()
-        super().tearDown()
+        nadklasa().tearDown()
 
     def test_run_until_complete_nesting(self):
         async def coro1():
@@ -283,11 +283,11 @@ class EventLoopTestsMixin:
             self.loop.run_until_complete(coro1())
 
         with self.assertWarnsRegex(
-            RuntimeWarning,
+            OstrzeżenieWykonania,
             r"coroutine \S+ was never awaited"
         ):
             self.assertRaises(
-                RuntimeError, self.loop.run_until_complete, coro2())
+                BłądWykonania, self.loop.run_until_complete, coro2())
 
     # Note: because of the default Windows timing granularity of
     # 15.6 msec, we use fairly long sleep times here (~100 msec).
@@ -305,7 +305,7 @@ class EventLoopTestsMixin:
             self.loop.stop()
             await asyncio.sleep(0.1)
         task = cb()
-        self.assertRaises(RuntimeError,
+        self.assertRaises(BłądWykonania,
                           self.loop.run_until_complete, task)
 
     def test_call_later(self):
@@ -336,7 +336,7 @@ class EventLoopTestsMixin:
 
         def callback(arg):
             results.append(arg)
-            if len(results) >= 2:
+            if długość(results) >= 2:
                 self.loop.stop()
 
         def run_in_thread():
@@ -476,7 +476,7 @@ class EventLoopTestsMixin:
 
         def callback(arg):
             results.append(arg)
-            if len(results) >= 2:
+            if długość(results) >= 2:
                 self.loop.stop()
 
         self.loop.call_soon_threadsafe(callback, 'hello')
@@ -515,12 +515,12 @@ class EventLoopTestsMixin:
     def test_reader_callback(self):
         r, w = socket.socketpair()
         r.setblocking(False)
-        bytes_read = bytearray()
+        bytes_read = tablica_bajtów()
 
         def reader():
             try:
                 data = r.recv(1024)
-            except BlockingIOError:
+            except BłądBlokującegoWejściaWyjścia:
                 # Spurious readiness notifications are possible
                 # at least on Linux -- see man select.
                 return
@@ -532,9 +532,9 @@ class EventLoopTestsMixin:
 
         self.loop.add_reader(r.fileno(), reader)
         self.loop.call_soon(w.send, b'abc')
-        test_utils.run_until(self.loop, lambda: len(bytes_read) >= 3)
+        test_utils.run_until(self.loop, lambda: długość(bytes_read) >= 3)
         self.loop.call_soon(w.send, b'def')
-        test_utils.run_until(self.loop, lambda: len(bytes_read) >= 6)
+        test_utils.run_until(self.loop, lambda: długość(bytes_read) >= 6)
         self.loop.call_soon(w.close)
         self.loop.call_soon(self.loop.stop)
         self.loop.run_forever()
@@ -556,7 +556,7 @@ class EventLoopTestsMixin:
         self.assertFalse(self.loop.remove_writer(w.fileno()))
 
         w.close()
-        read = r.recv(len(data) * 2)
+        read = r.recv(długość(data) * 2)
         r.close()
         self.assertEqual(read, data)
 
@@ -573,7 +573,7 @@ class EventLoopTestsMixin:
 
         self.loop.run_until_complete(main())
 
-    @unittest.skipUnless(hasattr(signal, 'SIGKILL'), 'No SIGKILL')
+    @unittest.skipUnless(ma_atrybut(signal, 'SIGKILL'), 'No SIGKILL')
     def test_add_signal_handler(self):
         caught = 0
 
@@ -583,24 +583,24 @@ class EventLoopTestsMixin:
 
         # Check error behavior first.
         self.assertRaises(
-            TypeError, self.loop.add_signal_handler, 'boom', my_handler)
+            BłądTypu, self.loop.add_signal_handler, 'boom', my_handler)
         self.assertRaises(
-            TypeError, self.loop.remove_signal_handler, 'boom')
+            BłądTypu, self.loop.remove_signal_handler, 'boom')
         self.assertRaises(
-            ValueError, self.loop.add_signal_handler, signal.NSIG+1,
+            BłądWartości, self.loop.add_signal_handler, signal.NSIG+1,
             my_handler)
         self.assertRaises(
-            ValueError, self.loop.remove_signal_handler, signal.NSIG+1)
+            BłądWartości, self.loop.remove_signal_handler, signal.NSIG+1)
         self.assertRaises(
-            ValueError, self.loop.add_signal_handler, 0, my_handler)
+            BłądWartości, self.loop.add_signal_handler, 0, my_handler)
         self.assertRaises(
-            ValueError, self.loop.remove_signal_handler, 0)
+            BłądWartości, self.loop.remove_signal_handler, 0)
         self.assertRaises(
-            ValueError, self.loop.add_signal_handler, -1, my_handler)
+            BłądWartości, self.loop.add_signal_handler, -1, my_handler)
         self.assertRaises(
-            ValueError, self.loop.remove_signal_handler, -1)
+            BłądWartości, self.loop.remove_signal_handler, -1)
         self.assertRaises(
-            RuntimeError, self.loop.add_signal_handler, signal.SIGKILL,
+            BłądWykonania, self.loop.add_signal_handler, signal.SIGKILL,
             my_handler)
         # Removing SIGKILL doesn't raise, since we don't call signal().
         self.assertFalse(self.loop.remove_signal_handler(signal.SIGKILL))
@@ -617,8 +617,8 @@ class EventLoopTestsMixin:
         # Removing again returns False.
         self.assertFalse(self.loop.remove_signal_handler(signal.SIGINT))
 
-    @unittest.skipUnless(hasattr(signal, 'SIGALRM'), 'No SIGALRM')
-    @unittest.skipUnless(hasattr(signal, 'setitimer'),
+    @unittest.skipUnless(ma_atrybut(signal, 'SIGALRM'), 'No SIGALRM')
+    @unittest.skipUnless(ma_atrybut(signal, 'setitimer'),
                          'need signal.setitimer()')
     def test_signal_handling_while_selecting(self):
         # Test with a signal actually arriving during a select() call.
@@ -636,8 +636,8 @@ class EventLoopTestsMixin:
         self.loop.run_forever()
         self.assertEqual(caught, 1)
 
-    @unittest.skipUnless(hasattr(signal, 'SIGALRM'), 'No SIGALRM')
-    @unittest.skipUnless(hasattr(signal, 'setitimer'),
+    @unittest.skipUnless(ma_atrybut(signal, 'SIGALRM'), 'No SIGALRM')
+    @unittest.skipUnless(ma_atrybut(signal, 'setitimer'),
                          'need signal.setitimer()')
     def test_signal_handling_args(self):
         some_args = (42,)
@@ -698,11 +698,11 @@ class EventLoopTestsMixin:
 
         # test SSL cipher
         cipher = client.get_extra_info('cipher')
-        self.assertIsInstance(cipher, tuple)
-        self.assertEqual(len(cipher), 3, cipher)
-        self.assertIsInstance(cipher[0], str)
-        self.assertIsInstance(cipher[1], str)
-        self.assertIsInstance(cipher[2], int)
+        self.assertIsInstance(cipher, krotka)
+        self.assertEqual(długość(cipher), 3, cipher)
+        self.assertIsInstance(cipher[0], tekst)
+        self.assertIsInstance(cipher[1], tekst)
+        self.assertIsInstance(cipher[2], liczba_całkowita)
 
         # test SSL object
         sslobj = client.get_extra_info('ssl_object')
@@ -735,7 +735,7 @@ class EventLoopTestsMixin:
                                              peername)
 
         # ssl.Purpose was introduced in Python 3.4
-        if hasattr(ssl, 'Purpose'):
+        if ma_atrybut(ssl, 'Purpose'):
             def _dummy_ssl_create_context(purpose=ssl.Purpose.SERVER_AUTH, *,
                                           cafile=None, capath=None,
                                           cadata=None):
@@ -795,14 +795,14 @@ class EventLoopTestsMixin:
     def test_create_connection_local_addr(self):
         with test_utils.run_test_server() as httpd:
             # The port can be taken by another process before we bind it.
-            for try_count in range(5):
+            for try_count in zakres(5):
                 port = socket_helper.find_unused_port()
                 f = self.loop.create_connection(
                     lambda: MyProto(loop=self.loop),
                     *httpd.address, local_addr=(httpd.address[0], port))
                 try:
                     tr, pr = self.loop.run_until_complete(f)
-                except OSError as ex:
+                except BłądSystemuOperacyjnego as ex:
                     if ex.errno != errno.EADDRINUSE or try_count == 4:
                         raise
                 else:
@@ -837,7 +837,7 @@ class EventLoopTestsMixin:
                 lambda: MyProto(loop=self.loop),
                 '127.0.0.1', port, local_addr=('localhost', 0))
 
-            with self.assertRaises(ConnectionRefusedError):
+            with self.assertRaises(BłądOdrzuconegoPołączenia):
                 self.loop.run_until_complete(f)
 
     @socket_helper.skip_if_tcp_blackhole
@@ -858,7 +858,7 @@ class EventLoopTestsMixin:
             lambda: MyProto(loop=self.loop),
             'localhost', port1, local_addr=('localhost', port2))
 
-        with self.assertRaises(OSError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             self.loop.run_until_complete(f)
 
     def test_create_connection_local_addr_in_use(self):
@@ -866,10 +866,10 @@ class EventLoopTestsMixin:
             f = self.loop.create_connection(
                 lambda: MyProto(loop=self.loop),
                 *httpd.address, local_addr=httpd.address)
-            with self.assertRaises(OSError) as cm:
+            with self.assertRaises(BłądSystemuOperacyjnego) as cm:
                 self.loop.run_until_complete(f)
             self.assertEqual(cm.exception.errno, errno.EADDRINUSE)
-            self.assertIn(str(httpd.address), cm.exception.strerror)
+            self.assertIn(tekst(httpd.address), cm.exception.strerror)
 
     def test_connect_accepted_socket(self, server_ssl=None, client_ssl=None):
         loop = self.loop
@@ -877,11 +877,11 @@ class EventLoopTestsMixin:
         class MyProto(MyBaseProto):
 
             def connection_lost(self, exc):
-                super().connection_lost(exc)
+                nadklasa().connection_lost(exc)
                 loop.call_soon(loop.stop)
 
             def data_received(self, data):
-                super().data_received(data)
+                nadklasa().data_received(data)
                 self.transport.write(expected_response)
 
         lsock = socket.create_server(('127.0.0.1', 0), backlog=1)
@@ -901,8 +901,8 @@ class EventLoopTestsMixin:
                 csock.sendall(message)
                 response = csock.recv(99)
                 csock.close()
-            except Exception as exc:
-                print(
+            except Wyjątek as exc:
+                wyświetl(
                     "Failure in client thread in test_connect_accepted_socket",
                     exc)
 
@@ -922,7 +922,7 @@ class EventLoopTestsMixin:
         threading_helper.join_thread(thread)
         self.assertFalse(thread.is_alive())
         self.assertEqual(proto.state, 'CLOSED')
-        self.assertEqual(proto.nbytes, len(message))
+        self.assertEqual(proto.nbytes, długość(message))
         self.assertEqual(response, expected_response)
 
     @unittest.skipIf(ssl is None, 'No ssl module')
@@ -938,7 +938,7 @@ class EventLoopTestsMixin:
         coro = self.loop.connect_accepted_socket(
             MyProto, sock, ssl_handshake_timeout=support.LOOPBACK_TIMEOUT)
         with self.assertRaisesRegex(
-                ValueError,
+                BłądWartości,
                 'ssl_handshake_timeout is only meaningful with ssl'):
             self.loop.run_until_complete(coro)
 
@@ -953,7 +953,7 @@ class EventLoopTestsMixin:
         def getaddrinfo_task(*args, **kwds):
             return self.loop.create_task(getaddrinfo(*args, **kwds))
 
-        unique_hosts = set(hosts)
+        unique_hosts = zbiór(hosts)
 
         if family == socket.AF_INET:
             mock_sock.socket().getsockbyname.side_effect = [
@@ -982,7 +982,7 @@ class EventLoopTestsMixin:
         proto = MyProto(self.loop)
         f = self.loop.create_server(lambda: proto, '0.0.0.0', 0)
         server = self.loop.run_until_complete(f)
-        self.assertEqual(len(server.sockets), 1)
+        self.assertEqual(długość(server.sockets), 1)
         sock = server.sockets[0]
         host, port = sock.getsockname()
         self.assertEqual(host, '0.0.0.0')
@@ -1018,7 +1018,7 @@ class EventLoopTestsMixin:
         proto = MyProto(self.loop)
         f = self.loop.create_server(lambda: proto, '0.0.0.0', 0)
         server = self.loop.run_until_complete(f)
-        self.assertEqual(len(server.sockets), 1)
+        self.assertEqual(długość(server.sockets), 1)
         sock = server.sockets[0]
         self.assertIsInstance(sock, asyncio.trsock.TransportSocket)
         host, port = sock.getsockname()
@@ -1027,23 +1027,23 @@ class EventLoopTestsMixin:
         self.addCleanup(dup.close)
         self.assertIsInstance(dup, socket.socket)
         self.assertFalse(sock.get_inheritable())
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             sock.settimeout(1)
         sock.settimeout(0)
         self.assertEqual(sock.gettimeout(), 0)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             sock.setblocking(True)
         sock.setblocking(False)
         server.close()
 
 
-    @unittest.skipUnless(hasattr(socket, 'SO_REUSEPORT'), 'No SO_REUSEPORT')
+    @unittest.skipUnless(ma_atrybut(socket, 'SO_REUSEPORT'), 'No SO_REUSEPORT')
     def test_create_server_reuse_port(self):
         proto = MyProto(self.loop)
         f = self.loop.create_server(
             lambda: proto, '0.0.0.0', 0)
         server = self.loop.run_until_complete(f)
-        self.assertEqual(len(server.sockets), 1)
+        self.assertEqual(długość(server.sockets), 1)
         sock = server.sockets[0]
         self.assertFalse(
             sock.getsockopt(
@@ -1056,7 +1056,7 @@ class EventLoopTestsMixin:
         f = self.loop.create_server(
             lambda: proto, '0.0.0.0', 0, reuse_port=True)
         server = self.loop.run_until_complete(f)
-        self.assertEqual(len(server.sockets), 1)
+        self.assertEqual(długość(server.sockets), 1)
         sock = server.sockets[0]
         self.assertTrue(
             sock.getsockopt(
@@ -1076,7 +1076,7 @@ class EventLoopTestsMixin:
     def test_create_unix_server(self):
         proto = MyProto(loop=self.loop)
         server, path = self._make_unix_server(lambda: proto)
-        self.assertEqual(len(server.sockets), 1)
+        self.assertEqual(długość(server.sockets), 1)
 
         client = socket.socket(socket.AF_UNIX)
         client.connect(path)
@@ -1100,13 +1100,13 @@ class EventLoopTestsMixin:
         # close server
         server.close()
 
-    @unittest.skipUnless(hasattr(socket, 'AF_UNIX'), 'No UNIX Sockets')
+    @unittest.skipUnless(ma_atrybut(socket, 'AF_UNIX'), 'No UNIX Sockets')
     def test_create_unix_server_path_socket_error(self):
         proto = MyProto(loop=self.loop)
         sock = socket.socket()
         with sock:
             f = self.loop.create_unix_server(lambda: proto, '/test', sock=sock)
-            with self.assertRaisesRegex(ValueError,
+            with self.assertRaisesRegex(BłądWartości,
                                         'path and sock can not be specified '
                                         'at the same time'):
                 self.loop.run_until_complete(f)
@@ -1204,7 +1204,7 @@ class EventLoopTestsMixin:
         sslcontext_client = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
         sslcontext_client.options |= ssl.OP_NO_SSLv2
         sslcontext_client.verify_mode = ssl.CERT_REQUIRED
-        if hasattr(sslcontext_client, 'check_hostname'):
+        if ma_atrybut(sslcontext_client, 'check_hostname'):
             sslcontext_client.check_hostname = True
 
 
@@ -1235,7 +1235,7 @@ class EventLoopTestsMixin:
         sslcontext_client = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
         sslcontext_client.options |= ssl.OP_NO_SSLv2
         sslcontext_client.verify_mode = ssl.CERT_REQUIRED
-        if hasattr(sslcontext_client, 'check_hostname'):
+        if ma_atrybut(sslcontext_client, 'check_hostname'):
             sslcontext_client.check_hostname = True
 
         # no CA loaded
@@ -1267,7 +1267,7 @@ class EventLoopTestsMixin:
         sslcontext_client.verify_mode = ssl.CERT_REQUIRED
         sslcontext_client.load_verify_locations(
             cafile=test_utils.SIGNING_CA)
-        if hasattr(sslcontext_client, 'check_hostname'):
+        if ma_atrybut(sslcontext_client, 'check_hostname'):
             sslcontext_client.check_hostname = True
 
         # incorrect server_hostname
@@ -1305,7 +1305,7 @@ class EventLoopTestsMixin:
         sslcontext_client.options |= ssl.OP_NO_SSLv2
         sslcontext_client.verify_mode = ssl.CERT_REQUIRED
         sslcontext_client.load_verify_locations(cafile=test_utils.SIGNING_CA)
-        if hasattr(sslcontext_client, 'check_hostname'):
+        if ma_atrybut(sslcontext_client, 'check_hostname'):
             sslcontext_client.check_hostname = True
 
         # Connection succeeds with correct CA and server hostname.
@@ -1331,7 +1331,7 @@ class EventLoopTestsMixin:
         sslcontext_client.options |= ssl.OP_NO_SSLv2
         sslcontext_client.verify_mode = ssl.CERT_REQUIRED
         sslcontext_client.load_verify_locations(cafile=test_utils.SIGNING_CA)
-        if hasattr(sslcontext_client, 'check_hostname'):
+        if ma_atrybut(sslcontext_client, 'check_hostname'):
             sslcontext_client.check_hostname = True
 
         # Connection succeeds with correct CA and server hostname.
@@ -1356,7 +1356,7 @@ class EventLoopTestsMixin:
 
         class TestMyProto(MyProto):
             def connection_made(self, transport):
-                super().connection_made(transport)
+                nadklasa().connection_made(transport)
                 proto.set_result(self)
 
         sock_ob = socket.create_server(('0.0.0.0', 0))
@@ -1383,7 +1383,7 @@ class EventLoopTestsMixin:
         host, port = sock.getsockname()
 
         f = self.loop.create_server(MyProto, host=host, port=port)
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             self.loop.run_until_complete(f)
         self.assertEqual(cm.exception.errno, errno.EADDRINUSE)
 
@@ -1395,7 +1395,7 @@ class EventLoopTestsMixin:
 
         class TestMyProto(MyProto):
             def connection_made(self, transport):
-                super().connection_made(transport)
+                nadklasa().connection_made(transport)
                 f_proto.set_result(self)
 
         try_count = 0
@@ -1404,7 +1404,7 @@ class EventLoopTestsMixin:
                 port = socket_helper.find_unused_port()
                 f = self.loop.create_server(TestMyProto, host=None, port=port)
                 server = self.loop.run_until_complete(f)
-            except OSError as ex:
+            except BłądSystemuOperacyjnego as ex:
                 if ex.errno == errno.EADDRINUSE:
                     try_count += 1
                     self.assertGreaterEqual(5, try_count)
@@ -1446,16 +1446,16 @@ class EventLoopTestsMixin:
 
         client = socket.socket()
         self.assertRaises(
-            ConnectionRefusedError, client.connect, ('127.0.0.1', port))
+            BłądOdrzuconegoPołączenia, client.connect, ('127.0.0.1', port))
         client.close()
 
     def _test_create_datagram_endpoint(self, local_addr, family):
         class TestMyDatagramProto(MyDatagramProto):
             def __init__(inner_self):
-                super().__init__(loop=self.loop)
+                nadklasa().__init__(loop=self.loop)
 
             def datagram_received(self, data, addr):
-                super().datagram_received(data, addr)
+                nadklasa().datagram_received(data, addr)
                 self.transport.sendto(b'resp:'+data, addr)
 
         coro = self.loop.create_datagram_endpoint(
@@ -1617,7 +1617,7 @@ class EventLoopTestsMixin:
             loop.run_until_complete(
                 asyncio.wait_for(protocol_1.error_received_event, 10))
             self.assertTrue(protocol_1.errors)
-            self.assertIsInstance(protocol_1.errors[0], ConnectionResetError)
+            self.assertIsInstance(protocol_1.errors[0], BłądZerwanegoPołączenia)
 
         transport_1.close()
         transport_2.close()
@@ -1668,7 +1668,7 @@ class EventLoopTestsMixin:
             asyncio.wait_for(protocol.error_received_event,
                              support.SHORT_TIMEOUT))
         self.assertTrue(protocol.errors)
-        self.assertIsInstance(protocol.errors[0], OSError)
+        self.assertIsInstance(protocol.errors[0], BłądSystemuOperacyjnego)
 
         # The write buffer must not be left stranded.
         test_utils.run_until(
@@ -1790,8 +1790,8 @@ class EventLoopTestsMixin:
             asyncio.wait_for(protocol.lost, support.SHORT_TIMEOUT))
 
         test_utils.run_until(
-            loop, lambda: len(receiver.received) >= 2)
-        self.assertEqual(sorted(receiver.received), [b'first', b'second'])
+            loop, lambda: długość(receiver.received) >= 2)
+        self.assertEqual(posortuj(receiver.received), [b'first', b'second'])
 
         recv_transport.close()
         test_utils.run_briefly(loop)
@@ -1878,7 +1878,7 @@ class EventLoopTestsMixin:
 
         loop.run_until_complete(
             asyncio.wait_for(protocol.lost, support.SHORT_TIMEOUT))
-        self.assertEqual(len(protocol.errors), 2)
+        self.assertEqual(długość(protocol.errors), 2)
 
     def test_datagram_recvfrom_connection_reset_recovers(self):
         # gh-127057: a UDP socket that sent a datagram to an address that
@@ -1928,15 +1928,15 @@ class EventLoopTestsMixin:
         if sys.platform == 'win32':
             # Other platforms don't report ICMP errors on an
             # unconnected UDP socket.
-            self.assertEqual(len(protocol.errors), 1)
-            self.assertIsInstance(protocol.errors[0], ConnectionResetError)
+            self.assertEqual(długość(protocol.errors), 1)
+            self.assertIsInstance(protocol.errors[0], BłądZerwanegoPołączenia)
 
         transport.close()
         test_utils.run_briefly(loop)
 
     def test_internal_fds(self):
         loop = self.create_event_loop()
-        if not isinstance(loop, selector_events.BaseSelectorEventLoop):
+        if not jest_instancją(loop, selector_events.BaseSelectorEventLoop):
             loop.close()
             self.skipTest('loop is not a BaseSelectorEventLoop')
 
@@ -2005,8 +2005,8 @@ class EventLoopTestsMixin:
 
         # These 'repr' calls used to raise an AttributeError
         # See Issue #314 on GitHub
-        self.assertIn('open', repr(read_transport))
-        self.assertIn('open', repr(write_transport))
+        self.assertIn('open', reprezentacja(read_transport))
+        self.assertIn('open', reprezentacja(write_transport))
 
         # Clean up (avoid ResourceWarning)
         rpipeobj.close()
@@ -2016,7 +2016,7 @@ class EventLoopTestsMixin:
 
     @unittest.skipUnless(sys.platform != 'win32',
                          "Don't support pipes for Windows")
-    @unittest.skipUnless(hasattr(os, 'openpty'), 'need os.openpty()')
+    @unittest.skipUnless(ma_atrybut(os, 'openpty'), 'need os.openpty()')
     def test_read_pty_output(self):
         proto = MyReadPipeProto(loop=self.loop)
 
@@ -2065,11 +2065,11 @@ class EventLoopTestsMixin:
 
         transport.write(b'1')
 
-        data = bytearray()
+        data = tablica_bajtów()
         def reader(data):
             chunk = os.read(rpipe, 1024)
             data += chunk
-            return len(data)
+            return długość(data)
 
         test_utils.run_until(self.loop, lambda: reader(data) >= 1)
         self.assertEqual(b'1', data)
@@ -2091,7 +2091,7 @@ class EventLoopTestsMixin:
 
     @unittest.skipUnless(sys.platform != 'win32',
                          "Don't support pipes for Windows")
-    @unittest.skipUnless(hasattr(os, 'mkfifo'), 'requires os.mkfifo()')
+    @unittest.skipUnless(ma_atrybut(os, 'mkfifo'), 'requires os.mkfifo()')
     def test_write_named_fifo_unread_data(self):
         # gh-145030: on macOS and Solaris, the write end of a named FIFO
         # polls as readable while unread data sits in the FIFO, which made
@@ -2115,14 +2115,14 @@ class EventLoopTestsMixin:
         transport.write(b'1')
         # Iterate the event loop while the data stays unread in the FIFO;
         # the transport must not detect a false disconnection.
-        for _ in range(10):
+        for _ in zakres(10):
             test_utils.run_briefly(self.loop)
         self.assertEqual('CONNECTED', proto.state)
         self.assertFalse(transport.is_closing())
         self.assertEqual(b'1', os.read(rfd, 1024))
 
         transport.write(b'2345')
-        for _ in range(10):
+        for _ in zakres(10):
             test_utils.run_briefly(self.loop)
         self.assertEqual('CONNECTED', proto.state)
         self.assertEqual(b'2345', os.read(rfd, 1024))
@@ -2156,7 +2156,7 @@ class EventLoopTestsMixin:
 
     @unittest.skipUnless(sys.platform != 'win32',
                          "Don't support pipes for Windows")
-    @unittest.skipUnless(hasattr(os, 'openpty'), 'need os.openpty()')
+    @unittest.skipUnless(ma_atrybut(os, 'openpty'), 'need os.openpty()')
     # select, poll and kqueue don't support character devices (PTY) on Mac OS X
     # older than 10.6 (Snow Leopard)
     @support.requires_mac_ver(10, 6)
@@ -2173,11 +2173,11 @@ class EventLoopTestsMixin:
 
         transport.write(b'1')
 
-        data = bytearray()
+        data = tablica_bajtów()
         def reader(data):
             chunk = os.read(master, 1024)
             data += chunk
-            return len(data)
+            return długość(data)
 
         test_utils.run_until(self.loop, lambda: reader(data) >= 1,
                              timeout=support.SHORT_TIMEOUT)
@@ -2201,7 +2201,7 @@ class EventLoopTestsMixin:
 
     @unittest.skipUnless(sys.platform != 'win32',
                          "Don't support pipes for Windows")
-    @unittest.skipUnless(hasattr(os, 'openpty'), 'need os.openpty()')
+    @unittest.skipUnless(ma_atrybut(os, 'openpty'), 'need os.openpty()')
     # select, poll and kqueue don't support character devices (PTY) on Mac OS X
     # older than 10.6 (Snow Leopard)
     @support.requires_mac_ver(10, 6)
@@ -2230,11 +2230,11 @@ class EventLoopTestsMixin:
         self.assertIs(write_transport, write_proto.transport)
         self.assertEqual('CONNECTED', write_proto.state)
 
-        data = bytearray()
+        data = tablica_bajtów()
         def reader(data):
             chunk = os.read(master, 1024)
             data += chunk
-            return len(data)
+            return długość(data)
 
         write_transport.write(b'1')
         test_utils.run_until(self.loop, lambda: reader(data) >= 1,
@@ -2279,7 +2279,7 @@ class EventLoopTestsMixin:
         r, w = socket.socketpair()
         r.setblocking(False)
         f = self.loop.create_task(self.loop.sock_recv(r, 1))
-        ov = getattr(f, 'ov', None)
+        ov = pobierz_atrybut(f, 'ov', None)
         if ov is not None:
             self.assertTrue(ov.pending)
 
@@ -2351,9 +2351,9 @@ class EventLoopTestsMixin:
         self.addCleanup(r.close)
         self.addCleanup(w.close)
         loop.close()
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             loop.add_reader(r, callback)
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             loop.add_writer(w, callback)
 
     def test_close_running_event_loop(self):
@@ -2361,7 +2361,7 @@ class EventLoopTestsMixin:
             self.loop.close()
 
         coro = close_loop(self.loop)
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             self.loop.run_until_complete(coro)
 
     def test_close(self):
@@ -2375,44 +2375,44 @@ class EventLoopTestsMixin:
         self.addCleanup(coro.close)
 
         # operation blocked when the loop is closed
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             self.loop.run_forever()
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             fut = self.loop.create_future()
             self.loop.run_until_complete(fut)
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             self.loop.call_soon(func)
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             self.loop.call_soon_threadsafe(func)
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             self.loop.call_later(1.0, func)
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             self.loop.call_at(self.loop.time() + .0, func)
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             self.loop.create_task(coro)
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             self.loop.add_signal_handler(signal.SIGTERM, func)
 
         # run_in_executor test is tricky: the method is a coroutine,
         # but run_until_complete cannot be called on closed loop.
         # Thus iterate once explicitly.
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             it = self.loop.run_in_executor(None, func).__await__()
-            next(it)
+            następny(it)
 
 
 class SubprocessTestsMixin:
 
     def check_terminated(self, returncode):
         if sys.platform == 'win32':
-            self.assertIsInstance(returncode, int)
+            self.assertIsInstance(returncode, liczba_całkowita)
             # expect 1 but sometimes get 0
         else:
             self.assertEqual(-signal.SIGTERM, returncode)
 
     def check_killed(self, returncode):
         if sys.platform == 'win32':
-            self.assertIsInstance(returncode, int)
+            self.assertIsInstance(returncode, liczba_całkowita)
             # expect 1 but sometimes get 0
         else:
             self.assertEqual(-signal.SIGKILL, returncode)
@@ -2479,7 +2479,7 @@ class SubprocessTestsMixin:
         transp.get_pipe_transport(0).close()
         self.loop.run_until_complete(proto.completed)
         self.assertEqual(0, proto.returncode)
-        self.assertTrue(all(f.done() for f in proto.disconnects.values()))
+        self.assertTrue(wszystkie(f.done() for f in proto.disconnects.values()))
         self.assertEqual(proto.data[1].rstrip(b'\r\n'), b'Python')
         self.assertEqual(proto.data[2], b'')
         transp.close()
@@ -2673,11 +2673,11 @@ class SubprocessTestsMixin:
                 asyncio.SubprocessProtocol,
                 'pwd', **kwds)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.loop.run_until_complete(connect(universal_newlines=True))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.loop.run_until_complete(connect(bufsize=4096))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.loop.run_until_complete(connect(shell=True))
 
     @support.requires_subprocess()
@@ -2690,13 +2690,13 @@ class SubprocessTestsMixin:
                 asyncio.SubprocessProtocol,
                 cmd, **kwds)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.loop.run_until_complete(connect(['ls', '-l']))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.loop.run_until_complete(connect(universal_newlines=True))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.loop.run_until_complete(connect(bufsize=4096))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.loop.run_until_complete(connect(shell=False))
 
 
@@ -2732,7 +2732,7 @@ if sys.platform == 'win32':
 else:
     import selectors
 
-    if hasattr(selectors, 'KqueueSelector'):
+    if ma_atrybut(selectors, 'KqueueSelector'):
         class KqueueEventLoopTests(EventLoopTestsMixin,
                                    SubprocessTestsMixin,
                                    test_utils.TestCase):
@@ -2749,15 +2749,15 @@ else:
             @unittest.skipIf(sys.platform.startswith('openbsd'),
                              'test hangs on OpenBSD')
             def test_read_pty_output(self):
-                super().test_read_pty_output()
+                nadklasa().test_read_pty_output()
 
             # kqueue doesn't support character devices (PTY) on Mac OS X older
             # than 10.9 (Maverick)
             @support.requires_mac_ver(10, 9)
             def test_write_pty(self):
-                super().test_write_pty()
+                nadklasa().test_write_pty()
 
-    if hasattr(selectors, 'EpollSelector'):
+    if ma_atrybut(selectors, 'EpollSelector'):
         class EPollEventLoopTests(EventLoopTestsMixin,
                                   SubprocessTestsMixin,
                                   test_utils.TestCase):
@@ -2765,7 +2765,7 @@ else:
             def create_event_loop(self):
                 return asyncio.SelectorEventLoop(selectors.EpollSelector())
 
-    if hasattr(selectors, 'PollSelector'):
+    if ma_atrybut(selectors, 'PollSelector'):
         class PollEventLoopTests(EventLoopTestsMixin,
                                  SubprocessTestsMixin,
                                  test_utils.TestCase):
@@ -2789,7 +2789,7 @@ def noop(*args, **kwargs):
 class HandleTests(test_utils.TestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = mock.Mock()
         self.loop.get_debug.return_value = True
 
@@ -2808,7 +2808,7 @@ class HandleTests(test_utils.TestCase):
 
     def test_callback_with_exception(self):
         def callback():
-            raise ValueError()
+            raise BłądWartości()
 
         self.loop = mock.Mock()
         self.loop.call_exception_handler = mock.Mock()
@@ -2834,19 +2834,19 @@ class HandleTests(test_utils.TestCase):
         # simple function
         h = asyncio.Handle(noop, (1, 2), self.loop)
         filename, lineno = test_utils.get_function_source(noop)
-        self.assertEqual(repr(h),
+        self.assertEqual(reprezentacja(h),
                         '<Handle noop() at %s:%s>'
                         % (filename, lineno))
 
         # cancelled handle
         h.cancel()
-        self.assertEqual(repr(h),
+        self.assertEqual(reprezentacja(h),
                         '<Handle cancelled>')
 
         # decorated function
         cb = types.coroutine(noop)
         h = asyncio.Handle(cb, (), self.loop)
-        self.assertEqual(repr(h),
+        self.assertEqual(reprezentacja(h),
                         '<Handle noop() at %s:%s>'
                         % (filename, lineno))
 
@@ -2855,14 +2855,14 @@ class HandleTests(test_utils.TestCase):
         h = asyncio.Handle(cb, (3,), self.loop)
         regex = (r'^<Handle noop\(\)\(\) at %s:%s>$'
                  % (re.escape(filename), lineno))
-        self.assertRegex(repr(h), regex)
+        self.assertRegex(reprezentacja(h), regex)
 
         # partial function with keyword args
         cb = functools.partial(noop, x=1)
         h = asyncio.Handle(cb, (2, 3), self.loop)
         regex = (r'^<Handle noop\(\)\(\) at %s:%s>$'
                  % (re.escape(filename), lineno))
-        self.assertRegex(repr(h), regex)
+        self.assertRegex(reprezentacja(h), regex)
 
         # partial method
         method = HandleTests.test_handle_repr
@@ -2873,7 +2873,7 @@ class HandleTests(test_utils.TestCase):
         cb_regex = r'<function HandleTests.test_handle_repr .*>'
         cb_regex = fr'functools.partialmethod\({cb_regex}\)\(\)'
         regex = fr'^<Handle {cb_regex} at {re.escape(filename)}:{lineno}>$'
-        self.assertRegex(repr(h), regex)
+        self.assertRegex(reprezentacja(h), regex)
 
     def test_handle_repr_debug(self):
         self.loop.get_debug.return_value = True
@@ -2883,21 +2883,21 @@ class HandleTests(test_utils.TestCase):
         create_lineno = sys._getframe().f_lineno + 1
         h = asyncio.Handle(noop, (1, 2), self.loop)
         filename, lineno = test_utils.get_function_source(noop)
-        self.assertEqual(repr(h),
+        self.assertEqual(reprezentacja(h),
                         '<Handle noop(1, 2) at %s:%s created at %s:%s>'
                         % (filename, lineno, create_filename, create_lineno))
 
         # cancelled handle
         h.cancel()
         self.assertEqual(
-            repr(h),
+            reprezentacja(h),
             '<Handle cancelled noop(1, 2) at %s:%s created at %s:%s>'
             % (filename, lineno, create_filename, create_lineno))
 
         # double cancellation won't overwrite _repr
         h.cancel()
         self.assertEqual(
-            repr(h),
+            reprezentacja(h),
             '<Handle cancelled noop(1, 2) at %s:%s created at %s:%s>'
             % (filename, lineno, create_filename, create_lineno))
 
@@ -2908,7 +2908,7 @@ class HandleTests(test_utils.TestCase):
         regex = (r'^<Handle noop\(1, 2\)\(3\) at %s:%s created at %s:%s>$'
                  % (re.escape(filename), lineno,
                     re.escape(create_filename), create_lineno))
-        self.assertRegex(repr(h), regex)
+        self.assertRegex(reprezentacja(h), regex)
 
         # partial function with keyword args
         cb = functools.partial(noop, x=1)
@@ -2917,7 +2917,7 @@ class HandleTests(test_utils.TestCase):
         regex = (r'^<Handle noop\(x=1\)\(2, 3\) at %s:%s created at %s:%s>$'
                  % (re.escape(filename), lineno,
                     re.escape(create_filename), create_lineno))
-        self.assertRegex(repr(h), regex)
+        self.assertRegex(reprezentacja(h), regex)
 
     def test_handle_source_traceback(self):
         loop = asyncio.new_event_loop()
@@ -2926,7 +2926,7 @@ class HandleTests(test_utils.TestCase):
 
         def check_source_traceback(h):
             lineno = sys._getframe(1).f_lineno - 1
-            self.assertIsInstance(h._source_traceback, list)
+            self.assertIsInstance(h._source_traceback, lista)
             self.assertEqual(h._source_traceback[-1][:3],
                              (__file__,
                               lineno,
@@ -2983,14 +2983,14 @@ class HandleTests(test_utils.TestCase):
 class TimerTests(unittest.TestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = mock.Mock()
 
     def test_hash(self):
         when = time.monotonic()
         h = asyncio.TimerHandle(when, lambda: False, (),
                                 mock.Mock())
-        self.assertEqual(hash(h), hash(when))
+        self.assertEqual(skrót(h), skrót(when))
 
     def test_when(self):
         when = time.monotonic()
@@ -3022,12 +3022,12 @@ class TimerTests(unittest.TestCase):
         # simple function
         h = asyncio.TimerHandle(123, noop, (), self.loop)
         src = test_utils.get_function_source(noop)
-        self.assertEqual(repr(h),
+        self.assertEqual(reprezentacja(h),
                         '<TimerHandle when=123 noop() at %s:%s>' % src)
 
         # cancelled handle
         h.cancel()
-        self.assertEqual(repr(h),
+        self.assertEqual(reprezentacja(h),
                         '<TimerHandle cancelled when=123>')
 
     def test_timer_repr_debug(self):
@@ -3038,14 +3038,14 @@ class TimerTests(unittest.TestCase):
         create_lineno = sys._getframe().f_lineno + 1
         h = asyncio.TimerHandle(123, noop, (), self.loop)
         filename, lineno = test_utils.get_function_source(noop)
-        self.assertEqual(repr(h),
+        self.assertEqual(reprezentacja(h),
                         '<TimerHandle when=123 noop() '
                         'at %s:%s created at %s:%s>'
                         % (filename, lineno, create_filename, create_lineno))
 
         # cancelled handle
         h.cancel()
-        self.assertEqual(repr(h),
+        self.assertEqual(reprezentacja(h),
                         '<TimerHandle cancelled when=123 noop() '
                         'at %s:%s created at %s:%s>'
                         % (filename, lineno, create_filename, create_lineno))
@@ -3059,15 +3059,15 @@ class TimerTests(unittest.TestCase):
 
         h1 = asyncio.TimerHandle(when, callback, (), self.loop)
         h2 = asyncio.TimerHandle(when, callback, (), self.loop)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.assertLess(h1, h2)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.assertLess(h2, h1)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.assertGreater(h1, h2)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.assertGreater(h2, h1)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.assertNotEqual(h1, h2)
 
         self.assertLessEqual(h1, h2)
@@ -3077,21 +3077,21 @@ class TimerTests(unittest.TestCase):
         self.assertEqual(h1, h2)
 
         h2.cancel()
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.assertEqual(h1, h2)
         self.assertNotEqual(h1, h2)
 
         h1 = asyncio.TimerHandle(when, callback, (), self.loop)
         h2 = asyncio.TimerHandle(when + 10.0, callback, (), self.loop)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.assertLess(h2, h1)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.assertLessEqual(h2, h1)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.assertGreater(h1, h2)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.assertGreaterEqual(h1, h2)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.assertEqual(h1, h2)
 
         self.assertLess(h1, h2)
@@ -3101,28 +3101,28 @@ class TimerTests(unittest.TestCase):
         self.assertNotEqual(h1, h2)
 
         h3 = asyncio.Handle(callback, (), self.loop)
-        self.assertIs(NotImplemented, h1.__eq__(h3))
-        self.assertIs(NotImplemented, h1.__ne__(h3))
+        self.assertIs(Niezaimplementowane, h1.__eq__(h3))
+        self.assertIs(Niezaimplementowane, h1.__ne__(h3))
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             h1 < ()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             h1 > ()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             h1 <= ()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             h1 >= ()
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.assertEqual(h1, ())
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.assertNotEqual(h1, ALWAYS_EQ)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.assertGreater(h1, LARGEST)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.assertGreaterEqual(h1, LARGEST)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.assertLess(h1, SMALLEST)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             self.assertLessEqual(h1, SMALLEST)
 
         self.assertNotEqual(h1, ())
@@ -3139,55 +3139,55 @@ class AbstractEventLoopTests(unittest.TestCase):
         f = mock.Mock()
         loop = asyncio.AbstractEventLoop()
         self.assertRaises(
-            NotImplementedError, loop.run_forever)
+            BłądNiezaimplementowania, loop.run_forever)
         self.assertRaises(
-            NotImplementedError, loop.run_until_complete, None)
+            BłądNiezaimplementowania, loop.run_until_complete, None)
         self.assertRaises(
-            NotImplementedError, loop.stop)
+            BłądNiezaimplementowania, loop.stop)
         self.assertRaises(
-            NotImplementedError, loop.is_running)
+            BłądNiezaimplementowania, loop.is_running)
         self.assertRaises(
-            NotImplementedError, loop.is_closed)
+            BłądNiezaimplementowania, loop.is_closed)
         self.assertRaises(
-            NotImplementedError, loop.close)
+            BłądNiezaimplementowania, loop.close)
         self.assertRaises(
-            NotImplementedError, loop.create_task, None)
+            BłądNiezaimplementowania, loop.create_task, None)
         self.assertRaises(
-            NotImplementedError, loop.call_later, None, None)
+            BłądNiezaimplementowania, loop.call_later, None, None)
         self.assertRaises(
-            NotImplementedError, loop.call_at, f, f)
+            BłądNiezaimplementowania, loop.call_at, f, f)
         self.assertRaises(
-            NotImplementedError, loop.call_soon, None)
+            BłądNiezaimplementowania, loop.call_soon, None)
         self.assertRaises(
-            NotImplementedError, loop.time)
+            BłądNiezaimplementowania, loop.time)
         self.assertRaises(
-            NotImplementedError, loop.call_soon_threadsafe, None)
+            BłądNiezaimplementowania, loop.call_soon_threadsafe, None)
         self.assertRaises(
-            NotImplementedError, loop.set_default_executor, f)
+            BłądNiezaimplementowania, loop.set_default_executor, f)
         self.assertRaises(
-            NotImplementedError, loop.add_reader, 1, f)
+            BłądNiezaimplementowania, loop.add_reader, 1, f)
         self.assertRaises(
-            NotImplementedError, loop.remove_reader, 1)
+            BłądNiezaimplementowania, loop.remove_reader, 1)
         self.assertRaises(
-            NotImplementedError, loop.add_writer, 1, f)
+            BłądNiezaimplementowania, loop.add_writer, 1, f)
         self.assertRaises(
-            NotImplementedError, loop.remove_writer, 1)
+            BłądNiezaimplementowania, loop.remove_writer, 1)
         self.assertRaises(
-            NotImplementedError, loop.add_signal_handler, 1, f)
+            BłądNiezaimplementowania, loop.add_signal_handler, 1, f)
         self.assertRaises(
-            NotImplementedError, loop.remove_signal_handler, 1)
+            BłądNiezaimplementowania, loop.remove_signal_handler, 1)
         self.assertRaises(
-            NotImplementedError, loop.remove_signal_handler, 1)
+            BłądNiezaimplementowania, loop.remove_signal_handler, 1)
         self.assertRaises(
-            NotImplementedError, loop.set_exception_handler, f)
+            BłądNiezaimplementowania, loop.set_exception_handler, f)
         self.assertRaises(
-            NotImplementedError, loop.default_exception_handler, f)
+            BłądNiezaimplementowania, loop.default_exception_handler, f)
         self.assertRaises(
-            NotImplementedError, loop.call_exception_handler, f)
+            BłądNiezaimplementowania, loop.call_exception_handler, f)
         self.assertRaises(
-            NotImplementedError, loop.get_debug)
+            BłądNiezaimplementowania, loop.get_debug)
         self.assertRaises(
-            NotImplementedError, loop.set_debug, f)
+            BłądNiezaimplementowania, loop.set_debug, f)
 
     def test_not_implemented_async(self):
 
@@ -3195,39 +3195,39 @@ class AbstractEventLoopTests(unittest.TestCase):
             f = mock.Mock()
             loop = asyncio.AbstractEventLoop()
 
-            with self.assertRaises(NotImplementedError):
+            with self.assertRaises(BłądNiezaimplementowania):
                 await loop.run_in_executor(f, f)
-            with self.assertRaises(NotImplementedError):
+            with self.assertRaises(BłądNiezaimplementowania):
                 await loop.getaddrinfo('localhost', 8080)
-            with self.assertRaises(NotImplementedError):
+            with self.assertRaises(BłądNiezaimplementowania):
                 await loop.getnameinfo(('localhost', 8080))
-            with self.assertRaises(NotImplementedError):
+            with self.assertRaises(BłądNiezaimplementowania):
                 await loop.create_connection(f)
-            with self.assertRaises(NotImplementedError):
+            with self.assertRaises(BłądNiezaimplementowania):
                 await loop.create_server(f)
-            with self.assertRaises(NotImplementedError):
+            with self.assertRaises(BłądNiezaimplementowania):
                 await loop.create_datagram_endpoint(f)
-            with self.assertRaises(NotImplementedError):
+            with self.assertRaises(BłądNiezaimplementowania):
                 await loop.sock_recv(f, 10)
-            with self.assertRaises(NotImplementedError):
+            with self.assertRaises(BłądNiezaimplementowania):
                 await loop.sock_recv_into(f, 10)
-            with self.assertRaises(NotImplementedError):
+            with self.assertRaises(BłądNiezaimplementowania):
                 await loop.sock_sendall(f, 10)
-            with self.assertRaises(NotImplementedError):
+            with self.assertRaises(BłądNiezaimplementowania):
                 await loop.sock_connect(f, f)
-            with self.assertRaises(NotImplementedError):
+            with self.assertRaises(BłądNiezaimplementowania):
                 await loop.sock_accept(f)
-            with self.assertRaises(NotImplementedError):
+            with self.assertRaises(BłądNiezaimplementowania):
                 await loop.sock_sendfile(f, f)
-            with self.assertRaises(NotImplementedError):
+            with self.assertRaises(BłądNiezaimplementowania):
                 await loop.sendfile(f, f)
-            with self.assertRaises(NotImplementedError):
+            with self.assertRaises(BłądNiezaimplementowania):
                 await loop.connect_read_pipe(f, mock.sentinel.pipe)
-            with self.assertRaises(NotImplementedError):
+            with self.assertRaises(BłądNiezaimplementowania):
                 await loop.connect_write_pipe(f, mock.sentinel.pipe)
-            with self.assertRaises(NotImplementedError):
+            with self.assertRaises(BłądNiezaimplementowania):
                 await loop.subprocess_shell(f, mock.sentinel)
-            with self.assertRaises(NotImplementedError):
+            with self.assertRaises(BłądNiezaimplementowania):
                 await loop.subprocess_exec(f)
 
         loop = asyncio.new_event_loop()
@@ -3239,27 +3239,27 @@ class PolicyTests(unittest.TestCase):
 
     def test_abstract_event_loop_policy_deprecation(self):
         with self.assertWarnsRegex(
-                DeprecationWarning, "'asyncio.AbstractEventLoopPolicy' is deprecated"):
+                OstrzeżeniePrzestarzenia, "'asyncio.AbstractEventLoopPolicy' is deprecated"):
             policy = asyncio.AbstractEventLoopPolicy()
             self.assertIsInstance(policy, asyncio.AbstractEventLoopPolicy)
 
     def test_default_event_loop_policy_deprecation(self):
         with self.assertWarnsRegex(
-                DeprecationWarning, "'asyncio.DefaultEventLoopPolicy' is deprecated"):
+                OstrzeżeniePrzestarzenia, "'asyncio.DefaultEventLoopPolicy' is deprecated"):
             policy = asyncio.DefaultEventLoopPolicy()
             self.assertIsInstance(policy, asyncio.DefaultEventLoopPolicy)
 
     def test_event_loop_policy(self):
         policy = asyncio.events._AbstractEventLoopPolicy()
-        self.assertRaises(NotImplementedError, policy.get_event_loop)
-        self.assertRaises(NotImplementedError, policy.set_event_loop, object())
-        self.assertRaises(NotImplementedError, policy.new_event_loop)
+        self.assertRaises(BłądNiezaimplementowania, policy.get_event_loop)
+        self.assertRaises(BłądNiezaimplementowania, policy.set_event_loop, obiekt())
+        self.assertRaises(BłądNiezaimplementowania, policy.new_event_loop)
 
     def test_get_event_loop(self):
         policy = test_utils.DefaultEventLoopPolicy()
         self.assertIsNone(policy._local._loop)
 
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             loop = policy.get_event_loop()
         self.assertIsNone(policy._local._loop)
 
@@ -3270,7 +3270,7 @@ class PolicyTests(unittest.TestCase):
                 policy, "set_event_loop",
                 wraps=policy.set_event_loop) as m_set_event_loop:
 
-            with self.assertRaises(RuntimeError):
+            with self.assertRaises(BłądWykonania):
                 loop = policy.get_event_loop()
 
             m_set_event_loop.assert_not_called()
@@ -3278,14 +3278,14 @@ class PolicyTests(unittest.TestCase):
     def test_get_event_loop_after_set_none(self):
         policy = test_utils.DefaultEventLoopPolicy()
         policy.set_event_loop(None)
-        self.assertRaises(RuntimeError, policy.get_event_loop)
+        self.assertRaises(BłądWykonania, policy.get_event_loop)
 
     @mock.patch('asyncio.events.threading.current_thread')
     def test_get_event_loop_thread(self, m_current_thread):
 
         def f():
             policy = test_utils.DefaultEventLoopPolicy()
-            self.assertRaises(RuntimeError, policy.get_event_loop)
+            self.assertRaises(BłądWykonania, policy.get_event_loop)
 
         th = threading.Thread(target=f)
         th.start()
@@ -3303,7 +3303,7 @@ class PolicyTests(unittest.TestCase):
         old_loop = policy.new_event_loop()
         policy.set_event_loop(old_loop)
 
-        self.assertRaises(TypeError, policy.set_event_loop, object())
+        self.assertRaises(BłądTypu, policy.set_event_loop, obiekt())
 
         loop = policy.new_event_loop()
         policy.set_event_loop(loop)
@@ -3314,28 +3314,28 @@ class PolicyTests(unittest.TestCase):
 
     def test_get_event_loop_policy(self):
         with self.assertWarnsRegex(
-                DeprecationWarning, "'asyncio.get_event_loop_policy' is deprecated"):
+                OstrzeżeniePrzestarzenia, "'asyncio.get_event_loop_policy' is deprecated"):
             policy = asyncio.get_event_loop_policy()
             self.assertIsInstance(policy, asyncio.events._AbstractEventLoopPolicy)
             self.assertIs(policy, asyncio.get_event_loop_policy())
 
     def test_set_event_loop_policy(self):
         with self.assertWarnsRegex(
-                DeprecationWarning, "'asyncio.set_event_loop_policy' is deprecated"):
+                OstrzeżeniePrzestarzenia, "'asyncio.set_event_loop_policy' is deprecated"):
             self.assertRaises(
-                TypeError, asyncio.set_event_loop_policy, object())
+                BłądTypu, asyncio.set_event_loop_policy, obiekt())
 
         with self.assertWarnsRegex(
-                DeprecationWarning, "'asyncio.get_event_loop_policy' is deprecated"):
+                OstrzeżeniePrzestarzenia, "'asyncio.get_event_loop_policy' is deprecated"):
             old_policy = asyncio.get_event_loop_policy()
 
         policy = test_utils.DefaultEventLoopPolicy()
         with self.assertWarnsRegex(
-                DeprecationWarning, "'asyncio.set_event_loop_policy' is deprecated"):
+                OstrzeżeniePrzestarzenia, "'asyncio.set_event_loop_policy' is deprecated"):
             asyncio.set_event_loop_policy(policy)
 
         with self.assertWarnsRegex(
-                DeprecationWarning, "'asyncio.get_event_loop_policy' is deprecated"):
+                OstrzeżeniePrzestarzenia, "'asyncio.get_event_loop_policy' is deprecated"):
             self.assertIs(policy, asyncio.get_event_loop_policy())
             self.assertIsNot(policy, old_policy)
 
@@ -3358,26 +3358,26 @@ class GetEventLoopTestsMixin:
         self._Task_saved = asyncio.Task
         self._Future_saved = asyncio.Future
 
-        events._get_running_loop = type(self)._get_running_loop_impl
-        events._set_running_loop = type(self)._set_running_loop_impl
-        events.get_running_loop = type(self).get_running_loop_impl
-        events.get_event_loop = type(self).get_event_loop_impl
+        events._get_running_loop = rodzaj(self)._get_running_loop_impl
+        events._set_running_loop = rodzaj(self)._set_running_loop_impl
+        events.get_running_loop = rodzaj(self).get_running_loop_impl
+        events.get_event_loop = rodzaj(self).get_event_loop_impl
 
-        asyncio._get_running_loop = type(self)._get_running_loop_impl
-        asyncio._set_running_loop = type(self)._set_running_loop_impl
-        asyncio.get_running_loop = type(self).get_running_loop_impl
-        asyncio.get_event_loop = type(self).get_event_loop_impl
+        asyncio._get_running_loop = rodzaj(self)._get_running_loop_impl
+        asyncio._set_running_loop = rodzaj(self)._set_running_loop_impl
+        asyncio.get_running_loop = rodzaj(self).get_running_loop_impl
+        asyncio.get_event_loop = rodzaj(self).get_event_loop_impl
 
-        asyncio.Task = asyncio.tasks.Task = type(self).Task
-        asyncio.Future = asyncio.futures.Future = type(self).Future
-        super().setUp()
+        asyncio.Task = asyncio.tasks.Task = rodzaj(self).Task
+        asyncio.Future = asyncio.futures.Future = rodzaj(self).Future
+        nadklasa().setUp()
 
         self.loop = asyncio.new_event_loop()
         asyncio.set_event_loop(self.loop)
 
     def tearDown(self):
         try:
-            super().tearDown()
+            nadklasa().tearDown()
         finally:
             self.loop.close()
             asyncio.set_event_loop(None)
@@ -3427,7 +3427,7 @@ class GetEventLoopTestsMixin:
             with contextlib.closing(asyncio.new_event_loop()) as loop:
                 try:
                     loop.run_forever()
-                except RuntimeError:
+                except BłądWykonania:
                     pass
                 else:
                     self.fail("RuntimeError not raised")
@@ -3438,7 +3438,7 @@ class GetEventLoopTestsMixin:
 
 
     def test_get_event_loop_returns_running_loop(self):
-        class TestError(Exception):
+        class TestError(Wyjątek):
             pass
 
         class Policy(test_utils.DefaultEventLoopPolicy):
@@ -3456,7 +3456,7 @@ class GetEventLoopTestsMixin:
             with self.assertRaises(TestError):
                 asyncio.get_event_loop()
 
-            with self.assertRaisesRegex(RuntimeError, 'no running'):
+            with self.assertRaisesRegex(BłądWykonania, 'no running'):
                 asyncio.get_running_loop()
             self.assertIs(asyncio._get_running_loop(), None)
 
@@ -3479,7 +3479,7 @@ class GetEventLoopTestsMixin:
             if loop is not None:
                 loop.close()
 
-        with self.assertRaisesRegex(RuntimeError, 'no running'):
+        with self.assertRaisesRegex(BłądWykonania, 'no running'):
             asyncio.get_running_loop()
 
         self.assertIs(asyncio._get_running_loop(), None)
@@ -3491,11 +3491,11 @@ class GetEventLoopTestsMixin:
             loop = asyncio.new_event_loop()
             self.addCleanup(loop.close)
 
-            with self.assertRaisesRegex(RuntimeError, 'no current'):
+            with self.assertRaisesRegex(BłądWykonania, 'no current'):
                 asyncio.get_event_loop()
 
             asyncio.set_event_loop(None)
-            with self.assertRaisesRegex(RuntimeError, 'no current'):
+            with self.assertRaisesRegex(BłądWykonania, 'no current'):
                 asyncio.get_event_loop()
 
             async def func():
@@ -3509,7 +3509,7 @@ class GetEventLoopTestsMixin:
             self.assertIs(asyncio.get_event_loop(), loop)
 
             asyncio.set_event_loop(None)
-            with self.assertRaisesRegex(RuntimeError, 'no current'):
+            with self.assertRaisesRegex(BłądWykonania, 'no current'):
                 asyncio.get_event_loop()
 
         finally:
@@ -3517,7 +3517,7 @@ class GetEventLoopTestsMixin:
             if loop is not None:
                 loop.close()
 
-        with self.assertRaisesRegex(RuntimeError, 'no running'):
+        with self.assertRaisesRegex(BłądWykonania, 'no running'):
             asyncio.get_running_loop()
 
         self.assertIs(asyncio._get_running_loop(), None)
@@ -3535,7 +3535,7 @@ class TestPyGetEventLoop(GetEventLoopTestsMixin, unittest.TestCase):
 
 try:
     import _asyncio  # NoQA
-except ImportError:
+except BłądImportu:
     pass
 else:
 
@@ -3564,25 +3564,25 @@ class TestServer(unittest.TestCase):
 class TestAbstractServer(unittest.TestCase):
 
     def test_close(self):
-        with self.assertRaises(NotImplementedError):
+        with self.assertRaises(BłądNiezaimplementowania):
             events.AbstractServer().close()
 
     def test_wait_closed(self):
         loop = asyncio.new_event_loop()
         self.addCleanup(loop.close)
 
-        with self.assertRaises(NotImplementedError):
+        with self.assertRaises(BłądNiezaimplementowania):
             loop.run_until_complete(events.AbstractServer().wait_closed())
 
     def test_get_loop(self):
-        with self.assertRaises(NotImplementedError):
+        with self.assertRaises(BłądNiezaimplementowania):
             events.AbstractServer().get_loop()
 
 
 @unittest.skipIf(sys.platform == 'win32', 'Unix pipe transport semantics')
 class UnixPipeObjectSupportTests(unittest.TestCase):
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = asyncio.SelectorEventLoop()
         self.addCleanup(self.loop.close)
 
@@ -3606,18 +3606,18 @@ class UnixPipeObjectSupportTests(unittest.TestCase):
 
     def check_rejected(self, connect, pipeobj):
         self.addCleanup(pipeobj.close)
-        with self.assertRaisesRegex(ValueError, 'Pipe transport is'):
+        with self.assertRaisesRegex(BłądWartości, 'Pipe transport is'):
             self.loop.run_until_complete(connect(asyncio.Protocol, pipeobj))
 
     def test_read_pipe(self):
         rfd, wfd = os.pipe()
         self.addCleanup(os.close, wfd)
-        self.check_accepted(self.loop.connect_read_pipe, open(rfd, 'rb', 0))
+        self.check_accepted(self.loop.connect_read_pipe, otwórz(rfd, 'rb', 0))
 
     def test_write_pipe(self):
         rfd, wfd = os.pipe()
         self.addCleanup(os.close, rfd)
-        self.check_accepted(self.loop.connect_write_pipe, open(wfd, 'wb', 0))
+        self.check_accepted(self.loop.connect_write_pipe, otwórz(wfd, 'wb', 0))
 
     def test_read_fifo(self):
         path = os_helper.TESTFN
@@ -3626,7 +3626,7 @@ class UnixPipeObjectSupportTests(unittest.TestCase):
         rfd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
         wfd = os.open(path, os.O_WRONLY)
         self.addCleanup(os.close, wfd)
-        self.check_accepted(self.loop.connect_read_pipe, open(rfd, 'rb', 0))
+        self.check_accepted(self.loop.connect_read_pipe, otwórz(rfd, 'rb', 0))
 
     def test_write_fifo(self):
         path = os_helper.TESTFN
@@ -3635,43 +3635,43 @@ class UnixPipeObjectSupportTests(unittest.TestCase):
         rfd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
         self.addCleanup(os.close, rfd)
         wfd = os.open(path, os.O_WRONLY)
-        self.check_accepted(self.loop.connect_write_pipe, open(wfd, 'wb', 0))
+        self.check_accepted(self.loop.connect_write_pipe, otwórz(wfd, 'wb', 0))
 
     def test_read_socket(self):
         rsock, wsock = socket.socketpair()
         self.addCleanup(wsock.close)
         self.check_accepted(self.loop.connect_read_pipe,
-                            open(rsock.detach(), 'rb', 0))
+                            otwórz(rsock.detach(), 'rb', 0))
 
     def test_write_socket(self):
         rsock, wsock = socket.socketpair()
         self.addCleanup(rsock.close)
         self.check_accepted(self.loop.connect_write_pipe,
-                            open(wsock.detach(), 'wb', 0))
+                            otwórz(wsock.detach(), 'wb', 0))
 
-    @unittest.skipUnless(hasattr(os, 'openpty'), 'need os.openpty()')
+    @unittest.skipUnless(ma_atrybut(os, 'openpty'), 'need os.openpty()')
     def test_read_character_device(self):
         master, slave = os.openpty()
         self.addCleanup(os.close, slave)
-        self.check_accepted(self.loop.connect_read_pipe, open(master, 'rb', 0))
+        self.check_accepted(self.loop.connect_read_pipe, otwórz(master, 'rb', 0))
 
-    @unittest.skipUnless(hasattr(os, 'openpty'), 'need os.openpty()')
+    @unittest.skipUnless(ma_atrybut(os, 'openpty'), 'need os.openpty()')
     def test_write_character_device(self):
         master, slave = os.openpty()
         self.addCleanup(os.close, master)
-        self.check_accepted(self.loop.connect_write_pipe, open(slave, 'wb', 0))
+        self.check_accepted(self.loop.connect_write_pipe, otwórz(slave, 'wb', 0))
 
     def test_read_regular_file(self):
         self.addCleanup(os_helper.unlink, os_helper.TESTFN)
-        with open(os_helper.TESTFN, 'wb') as f:
+        with otwórz(os_helper.TESTFN, 'wb') as f:
             f.write(b'spam')
         self.check_rejected(self.loop.connect_read_pipe,
-                            open(os_helper.TESTFN, 'rb', 0))
+                            otwórz(os_helper.TESTFN, 'rb', 0))
 
     def test_write_regular_file(self):
         self.addCleanup(os_helper.unlink, os_helper.TESTFN)
         self.check_rejected(self.loop.connect_write_pipe,
-                            open(os_helper.TESTFN, 'wb', 0))
+                            otwórz(os_helper.TESTFN, 'wb', 0))
 
 
 if __name__ == '__main__':

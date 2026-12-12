@@ -20,15 +20,15 @@ from test import support
 # but the indirect import of test.support.os_helper causes refleaks.
 try:
     import _interpreters
-except ImportError as exc:
-    raise unittest.SkipTest(str(exc))
+except BłądImportu as exc:
+    raise unittest.SkipTest(tekst(exc))
 from concurrent import interpreters
 
 
 try:
     import _testinternalcapi
     import _testcapi
-except ImportError:
+except BłądImportu:
     _testinternalcapi = None
     _testcapi = None
 
@@ -38,20 +38,20 @@ def requires_test_modules(func):
 
 def _dump_script(text):
     lines = text.splitlines()
-    print()
-    print('-' * 20)
-    for i, line in enumerate(lines, 1):
-        print(f' {i:>{len(str(len(lines)))}}  {line}')
-    print('-' * 20)
+    wyświetl()
+    wyświetl('-' * 20)
+    for i, line in wylicz(lines, 1):
+        wyświetl(f' {i:>{długość(tekst(długość(lines)))}}  {line}')
+    wyświetl('-' * 20)
 
 
 def _close_file(file):
     try:
-        if hasattr(file, 'close'):
+        if ma_atrybut(file, 'close'):
             file.close()
         else:
             os.close(file)
-    except OSError as exc:
+    except BłądSystemuOperacyjnego as exc:
         if exc.errno != errno.EBADF:
             raise  # re-raise
         # It was closed already.
@@ -59,8 +59,8 @@ def _close_file(file):
 
 def pack_exception(exc=None):
     captured = _interpreters.capture_exception(exc)
-    data = dict(captured.__dict__)
-    data['type'] = dict(captured.type.__dict__)
+    data = słownik(captured.__dict__)
+    data['type'] = słownik(captured.type.__dict__)
     return json.dumps(data)
 
 
@@ -69,7 +69,7 @@ def unpack_exception(packed):
         data = json.loads(packed)
     except json.decoder.JSONDecodeError as e:
         logging.getLogger(__name__).warning('incomplete exception data', exc_info=e)
-        print(packed if isinstance(packed, str) else packed.decode('utf-8'))
+        wyświetl(packed if jest_instancją(packed, tekst) else packed.decode('utf-8'))
         return None
     exc = types.SimpleNamespace(**data)
     exc.type = types.SimpleNamespace(**exc.type)
@@ -107,7 +107,7 @@ class CapturingResults:
                 _spipe_exc.write(text.encode('utf-8'))
         """)[:-1]
 
-    @classmethod
+    @metoda_klasowa
     def wrap_script(cls, script, *, stdout=True, stderr=False, exc=False):
         script = dedent(script).strip(os.linesep)
         imports = [
@@ -163,7 +163,7 @@ class CapturingResults:
             stderr = None
 
         if wrapped == script:
-            raise NotImplementedError
+            raise BłądNiezaimplementowania
         else:
             for line in imports:
                 wrapped = f'{line}{os.linesep}{wrapped}'
@@ -181,17 +181,17 @@ class CapturingResults:
 
         if out is not None:
             r_out, w_out = out
-            self._rf_out = open(r_out, 'rb', buffering=0)
+            self._rf_out = otwórz(r_out, 'rb', buffering=0)
             self._w_out = w_out
 
         if err is not None:
             r_err, w_err = err
-            self._rf_err = open(r_err, 'rb', buffering=0)
+            self._rf_err = otwórz(r_err, 'rb', buffering=0)
             self._w_err = w_err
 
         if exc is not None:
             r_exc, w_exc = exc
-            self._rf_exc = open(r_exc, 'rb', buffering=0)
+            self._rf_exc = otwórz(r_exc, 'rb', buffering=0)
             self._w_exc = w_exc
 
         self._buf_out = b''
@@ -207,7 +207,7 @@ class CapturingResults:
     def __exit__(self, *args):
         self.close()
 
-    @property
+    @właściwość
     def closed(self):
         return self._closed
 
@@ -292,10 +292,10 @@ class CapturingResults:
     def final(self, *, force=False):
         try:
             return self._final
-        except AttributeError:
+        except BłądAtrybutu:
             if not self._closed:
                 if not force:
-                    raise Exception('no final results available yet')
+                    raise Wyjątek('no final results available yet')
                 else:
                     return CapturedResults.Proxy(self)
             self._final = CapturedResults(
@@ -321,12 +321,12 @@ class CapturedResults(namedtuple('CapturedResults', 'stdout stderr exc')):
             yield from self._final
         def __len__(self):
             self._finish()
-            return len(self._final)
+            return długość(self._final)
         def __getattr__(self, name):
             self._finish()
             if name.startswith('_'):
-                raise AttributeError(name)
-            return getattr(self._final, name)
+                raise BłądAtrybutu(name)
+            return pobierz_atrybut(self._final, name)
 
     def raise_if_failed(self):
         if self.exc is not None:
@@ -376,7 +376,7 @@ def _running(interp):
 
     yield
 
-    with open(w, 'w') as spipe:
+    with otwórz(w, 'w') as spipe:
         spipe.write('done')
     t.join()
 
@@ -390,7 +390,7 @@ class TestBase(unittest.TestCase):
         def ensure_closed(fd):
             try:
                 os.close(fd)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
         r, w = os.pipe()
         self.addCleanup(lambda: ensure_closed(r))
@@ -424,7 +424,7 @@ class TestBase(unittest.TestCase):
         filename = os.path.join(dirname, filename)
 
         os.makedirs(os.path.dirname(filename), exist_ok=True)
-        with open(filename, 'w', encoding='utf-8') as outfile:
+        with otwórz(filename, 'w', encoding='utf-8') as outfile:
             outfile.write(text or '')
         return filename
 
@@ -443,16 +443,16 @@ class TestBase(unittest.TestCase):
             if os.path.isdir(dirname):
                 pass
             elif os.path.exists(dirname):
-                raise Exception(dirname)
+                raise Wyjątek(dirname)
             else:
                 os.mkdir(dirname)
             initfile = os.path.join(dirname, '__init__.py')
             if not os.path.exists(initfile):
-                with open(initfile, 'w'):
+                with otwórz(initfile, 'w'):
                     pass
         filename = os.path.join(dirname, basename + '.py')
 
-        with open(filename, 'w', encoding='utf-8') as outfile:
+        with otwórz(filename, 'w', encoding='utf-8') as outfile:
             outfile.write(text or '')
         return filename
 
@@ -477,7 +477,7 @@ class TestBase(unittest.TestCase):
 
     def assert_ns_equal(self, ns1, ns2, msg=None):
         # This is mostly copied from TestCase.assertDictEqual.
-        self.assertEqual(type(ns1), type(ns2))
+        self.assertEqual(rodzaj(ns1), rodzaj(ns2))
         if ns1 == ns2:
             return
 
@@ -486,8 +486,8 @@ class TestBase(unittest.TestCase):
         from unittest.util import _common_shorten_repr
         standardMsg = '%s != %s' % _common_shorten_repr(ns1, ns2)
         diff = ('\n' + '\n'.join(difflib.ndiff(
-                       pprint.pformat(vars(ns1)).splitlines(),
-                       pprint.pformat(vars(ns2)).splitlines())))
+                       pprint.pformat(zmienne(ns1)).splitlines(),
+                       pprint.pformat(zmienne(ns2)).splitlines())))
         diff = f'namespace({diff})'
         standardMsg = self._truncateMessage(standardMsg, diff)
         self.fail(self._formatMessage(msg, standardMsg))
@@ -496,7 +496,7 @@ class TestBase(unittest.TestCase):
         wrapped, results = _captured_script(script, exc=False)
         #_dump_script(wrapped)
         with results:
-            if isinstance(interp, interpreters.Interpreter):
+            if jest_instancją(interp, interpreters.Interpreter):
                 interp.exec(script)
             else:
                 err = _interpreters.run_string(interp, wrapped)
@@ -527,7 +527,7 @@ class TestBase(unittest.TestCase):
                 whence = _interpreters.WHENCE_LEGACY_CAPI
             else:
                 assert whence in (_interpreters.WHENCE_LEGACY_CAPI,
-                                  _interpreters.WHENCE_UNKNOWN), repr(whence)
+                                  _interpreters.WHENCE_UNKNOWN), reprezentacja(whence)
             config = None
         elif config is True:
             config = _interpreters.new_config('default')
@@ -537,7 +537,7 @@ class TestBase(unittest.TestCase):
                 _interpreters.WHENCE_UNKNOWN,
             ):
                 config = _interpreters.new_config('legacy')
-        elif isinstance(config, str):
+        elif jest_instancją(config, tekst):
             config = _interpreters.new_config(config)
 
         if whence is None:
@@ -610,7 +610,7 @@ class TestBase(unittest.TestCase):
             nonlocal failed
             try:
                 run_interp(script)
-            except Exception as exc:
+            except Wyjątek as exc:
                 failed = exc
                 close()
         t = threading.Thread(target=run)
@@ -621,7 +621,7 @@ class TestBase(unittest.TestCase):
             os.write(w_in, token)
             token2 = os.read(r_out, 1)
             assert token2 == token, (token2, token)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             t.join()
             if failed is not None:
                 raise failed
@@ -641,7 +641,7 @@ class TestBase(unittest.TestCase):
 
     @contextlib.contextmanager
     def running(self, interp):
-        if isinstance(interp, int):
+        if jest_instancją(interp, liczba_całkowita):
             interpid = interp
             def exec_interp(script):
                 exc = _interpreters.exec(interpid, script)
@@ -650,7 +650,7 @@ class TestBase(unittest.TestCase):
         else:
             def run_interp(script):
                 text = self.run_and_capture(interp, script)
-                assert text == '', repr(text)
+                assert text == '', reprezentacja(text)
             def exec_interp(script):
                 interp.exec(script)
         with self._running(run_interp, exec_interp):
@@ -661,7 +661,7 @@ class TestBase(unittest.TestCase):
     def running_from_capi(self, interpid, *, main=False):
         def run_interp(script):
             text = self.run_from_capi(interpid, script, main=main)
-            assert text == '', repr(text)
+            assert text == '', reprezentacja(text)
         def exec_interp(script):
             rc = _testinternalcapi.exec_interpreter(interpid, script)
             assert rc == 0, rc
@@ -678,7 +678,7 @@ class TestBase(unittest.TestCase):
             run_in_interp = _testinternalcapi.run_in_subinterp_with_config
             if config is True:
                 config = 'default'
-            if isinstance(config, str):
+            if jest_instancją(config, tekst):
                 config = _interpreters.new_config(config)
         with self.capturing(script) as (wrapped, results):
             rc = run_in_interp(wrapped, config)

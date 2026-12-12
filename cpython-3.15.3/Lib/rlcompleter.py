@@ -56,8 +56,8 @@ class Completer:
         readline.set_completer(Completer(my_namespace).complete)
         """
 
-        if namespace and not isinstance(namespace, dict):
-            raise TypeError('namespace must be a dictionary')
+        if namespace and not jest_instancją(namespace, słownik):
+            raise BłądTypu('namespace must be a dictionary')
 
         # Don't bind to namespace quite yet, but flag whether the user wants a
         # specific namespace or to use __main__.__dict__. This will allow us
@@ -97,16 +97,16 @@ class Completer:
                     self.matches = self.global_matches(text)
         try:
             return self.matches[state]
-        except IndexError:
+        except BłądIndeksu:
             return None
 
     def _callable_postfix(self, val, word):
-        if callable(val):
+        if wywoływalny(val):
             word += "("
             try:
                 if not inspect.signature(val).parameters:
                     word += ")"
-            except ValueError:
+            except BłądWartości:
                 pass
 
         return word
@@ -120,7 +120,7 @@ class Completer:
         """
         matches = []
         seen = {"__builtins__"}
-        n = len(text)
+        n = długość(text)
         for word in keyword.kwlist + keyword.softkwlist:
             if word[:n] == text:
                 seen.add(word)
@@ -155,19 +155,19 @@ class Completer:
             return []
         expr, attr = m.group(1, 3)
         try:
-            thisobject = eval(expr, self.namespace)
-        except Exception:
+            thisobject = oblicz(expr, self.namespace)
+        except Wyjątek:
             return []
 
         # get the content of the object, except __builtins__
-        words = set(dir(thisobject))
+        words = zbiór(spis_atrybutów(thisobject))
         words.discard("__builtins__")
 
-        if hasattr(thisobject, '__class__'):
+        if ma_atrybut(thisobject, '__class__'):
             words.add('__class__')
             words.update(get_class_members(thisobject.__class__))
         matches = []
-        n = len(attr)
+        n = długość(attr)
         if attr == '':
             noprefix = '_'
         elif attr == '_':
@@ -180,24 +180,24 @@ class Completer:
                     not (noprefix and word[:n+1] == noprefix)):
                     match = "%s.%s" % (expr, word)
 
-                    class_attr = getattr(type(thisobject), word, None)
-                    if isinstance(
+                    class_attr = pobierz_atrybut(rodzaj(thisobject), word, None)
+                    if jest_instancją(
                         class_attr,
-                        (property, types.GetSetDescriptorType, types.MemberDescriptorType)
-                    ) or (hasattr(class_attr, '__get__') and not callable(class_attr)):
+                        (właściwość, types.GetSetDescriptorType, types.MemberDescriptorType)
+                    ) or (ma_atrybut(class_attr, '__get__') and not wywoływalny(class_attr)):
                         # Avoid evaluating descriptors, which could run
                         # arbitrary code or raise exceptions.
                         matches.append(match)
                         continue
 
-                    if (isinstance(thisobject, types.ModuleType)
+                    if (jest_instancją(thisobject, types.ModuleType)
                         and
-                        isinstance(thisobject.__dict__.get(word),
+                        jest_instancją(thisobject.__dict__.get(word),
                                    types.LazyImportType)
                     ):
                         value = thisobject.__dict__.get(word)
                     else:
-                        value = getattr(thisobject, word, None)
+                        value = pobierz_atrybut(thisobject, word, None)
 
                     if value is not None:
                         matches.append(self._callable_postfix(value, match))
@@ -213,15 +213,15 @@ class Completer:
         return matches
 
 def get_class_members(klass):
-    ret = dir(klass)
-    if hasattr(klass,'__bases__'):
+    ret = spis_atrybutów(klass)
+    if ma_atrybut(klass,'__bases__'):
         for base in klass.__bases__:
             ret = ret + get_class_members(base)
     return ret
 
 try:
     import readline
-except ImportError:
+except BłądImportu:
     _readline_available = False
 else:
     readline.set_completer(Completer().complete)

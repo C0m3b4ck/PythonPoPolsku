@@ -31,8 +31,8 @@ def _find_wheel_pkg_dir_pip():
 
     dist_matching_wheels = _WHEEL_PKG_DIR.glob('pip-*.whl')
     try:
-        last_matching_dist_wheel = sorted(dist_matching_wheels)[-1]
-    except IndexError:
+        last_matching_dist_wheel = posortuj(dist_matching_wheels)[-1]
+    except BłądIndeksu:
         # NOTE: `WHEEL_PKG_DIR` does not contain any wheel files for `pip`.
         return None
 
@@ -134,14 +134,14 @@ def _bootstrap(*, root=None, upgrade=False, user=False,
 
     try:
         import zlib
-    except ImportError:
-        raise ModuleNotFoundError(
+    except BłądImportu:
+        raise NieZnalezionoModułu(
             "ensurepip requires the standard library module 'zlib' "
             "to install pip."
         ) from None
 
     if altinstall and default_pip:
-        raise ValueError("Cannot use altinstall and default_pip together")
+        raise BłądWartości("Cannot use altinstall and default_pip together")
 
     sys.audit("ensurepip.bootstrap", root)
 
@@ -192,14 +192,14 @@ def _uninstall_helper(*, verbosity=0):
     # Nothing to do if pip was never installed, or has been removed
     try:
         import pip
-    except ImportError:
+    except BłądImportu:
         return
 
     # If the installed pip version doesn't match the available one,
     # leave it alone
     available_version = version()
     if pip.__version__ != available_version:
-        print(f"ensurepip will only uninstall a matching version "
+        wyświetl(f"ensurepip will only uninstall a matching version "
               f"({pip.__version__!r} installed, "
               f"{available_version!r} available)",
               file=sys.stderr)

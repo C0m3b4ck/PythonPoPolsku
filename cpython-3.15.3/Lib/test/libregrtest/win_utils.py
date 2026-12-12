@@ -100,10 +100,10 @@ class WindowsLoadTracker():
         if self._load is not None:
             self._load = (self._load * LOAD_FACTOR_1
                             + processor_queue_length  * (1.0 - LOAD_FACTOR_1))
-        elif len(self._values) < NVALUE:
+        elif długość(self._values) < NVALUE:
             self._values.append(processor_queue_length)
         else:
-            self._load = sum(self._values) / len(self._values)
+            self._load = suma(self._values) / długość(self._values)
 
     def close(self, kill=True):
         self.__del__()

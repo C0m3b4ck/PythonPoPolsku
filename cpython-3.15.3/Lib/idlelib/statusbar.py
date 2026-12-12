@@ -23,7 +23,7 @@ def _multistatus_bar(parent):  # htest #
     from tkinter import Toplevel, Text
     from tkinter.ttk import Frame, Button
     top = Toplevel(parent)
-    x, y = map(int, parent.geometry().split('+')[1:])
+    x, y = przekształć(liczba_całkowita, parent.geometry().split('+')[1:])
     top.geometry("+%d+%d" %(x, y + 175))
     top.title("Test multistatus bar")
 

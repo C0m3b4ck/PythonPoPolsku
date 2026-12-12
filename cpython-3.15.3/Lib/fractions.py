@@ -29,8 +29,8 @@ def _hash_algorithm(numerator, denominator):
     # documentation.  (See library docs, 'Built-in Types').
 
     try:
-        dinv = pow(denominator, -1, _PyHASH_MODULUS)
-    except ValueError:
+        dinv = potęga(denominator, -1, _PyHASH_MODULUS)
+    except BłądWartości:
         # ValueError means there is no modular inverse.
         hash_ = _PyHASH_INF
     else:
@@ -49,7 +49,7 @@ def _hash_algorithm(numerator, denominator):
         # so this nested hash() call wastes a bit of time making a
         # redundant copy when |N| < P, but can save an arbitrarily large
         # amount of computation for large |N|.
-        hash_ = hash(hash(abs(numerator)) * dinv)
+        hash_ = skrót(skrót(bezwzględna(numerator)) * dinv)
     result = hash_ if numerator >= 0 else -hash_
     return -2 if result == -1 else result
 
@@ -91,12 +91,12 @@ def _round_to_exponent(n, d, exponent, no_neg_zero=False):
 
     # The divmod quotient is correct for round-ties-towards-positive-infinity;
     # In the case of a tie, we zero out the least significant bit of q.
-    q, r = divmod(n + (d >> 1), d)
+    q, r = dziel_i_reszta(n + (d >> 1), d)
     if r == 0 and d & 1 == 0:
         q &= -2
 
     sign = q < 0 if no_neg_zero else n < 0
-    return sign, abs(q)
+    return sign, bezwzględna(q)
 
 
 def _round_to_figures(n, d, figures):
@@ -121,8 +121,8 @@ def _round_to_figures(n, d, figures):
 
     # Find integer m satisfying 10**(m - 1) <= abs(n)/d <= 10**m. (If abs(n)/d
     # is a power of 10, either of the two possible values for m is fine.)
-    str_n, str_d = str(abs(n)), str(d)
-    m = len(str_n) - len(str_d) + (str_d <= str_n)
+    str_n, str_d = tekst(bezwzględna(n)), tekst(d)
+    m = długość(str_n) - długość(str_d) + (str_d <= str_n)
 
     # Round to a multiple of 10**(m - figures). The significand we get
     # satisfies 10**(figures - 1) <= significand <= 10**figures.
@@ -131,7 +131,7 @@ def _round_to_figures(n, d, figures):
 
     # Adjust in the case where significand == 10**figures, to ensure that
     # 10**(figures - 1) <= significand < 10**figures.
-    if len(str(significand)) == figures + 1:
+    if długość(tekst(significand)) == figures + 1:
         significand //= 10
         exponent += 1
 
@@ -234,42 +234,42 @@ class Fraction(numbers.Rational):
         Fraction(147, 100)
 
         """
-        self = super(Fraction, cls).__new__(cls)
+        self = nadklasa(Fraction, cls).__new__(cls)
 
         if denominator is None:
-            if type(numerator) is int:
+            if rodzaj(numerator) is liczba_całkowita:
                 self._numerator = numerator
                 self._denominator = 1
                 return self
 
-            elif (isinstance(numerator, float) or
-                  (not isinstance(numerator, type) and
-                   hasattr(numerator, 'as_integer_ratio'))):
+            elif (jest_instancją(numerator, liczba_zmiennoprzecinkowa) or
+                  (not jest_instancją(numerator, rodzaj) and
+                   ma_atrybut(numerator, 'as_integer_ratio'))):
                 # Exact conversion
                 self._numerator, self._denominator = numerator.as_integer_ratio()
                 return self
 
-            elif isinstance(numerator, str):
+            elif jest_instancją(numerator, tekst):
                 # Handle construction from strings.
                 m = _RATIONAL_FORMAT.match(numerator)
                 if m is None:
-                    raise ValueError('Invalid literal for Fraction: %r' %
+                    raise BłądWartości('Invalid literal for Fraction: %r' %
                                      numerator)
-                numerator = int(m.group('num') or '0')
+                numerator = liczba_całkowita(m.group('num') or '0')
                 denom = m.group('denom')
                 if denom:
-                    denominator = int(denom)
+                    denominator = liczba_całkowita(denom)
                 else:
                     denominator = 1
                     decimal = m.group('decimal')
                     if decimal:
                         decimal = decimal.replace('_', '')
-                        scale = 10**len(decimal)
-                        numerator = numerator * scale + int(decimal)
+                        scale = 10**długość(decimal)
+                        numerator = numerator * scale + liczba_całkowita(decimal)
                         denominator *= scale
                     exp = m.group('exp')
                     if exp:
-                        exp = int(exp)
+                        exp = liczba_całkowita(exp)
                         if exp >= 0:
                             numerator *= 10**exp
                         else:
@@ -277,30 +277,30 @@ class Fraction(numbers.Rational):
                 if m.group('sign') == '-':
                     numerator = -numerator
 
-            elif isinstance(numerator, numbers.Rational):
+            elif jest_instancją(numerator, numbers.Rational):
                 self._numerator = numerator.numerator
                 self._denominator = numerator.denominator
                 return self
 
             else:
-                raise TypeError("argument should be a string or a Rational "
+                raise BłądTypu("argument should be a string or a Rational "
                                 "instance or have the as_integer_ratio() method")
 
-        elif type(numerator) is int is type(denominator):
+        elif rodzaj(numerator) is liczba_całkowita is rodzaj(denominator):
             pass # *very* normal case
 
-        elif (isinstance(numerator, numbers.Rational) and
-            isinstance(denominator, numbers.Rational)):
+        elif (jest_instancją(numerator, numbers.Rational) and
+            jest_instancją(denominator, numbers.Rational)):
             numerator, denominator = (
                 numerator.numerator * denominator.denominator,
                 denominator.numerator * numerator.denominator
                 )
         else:
-            raise TypeError("both arguments should be "
+            raise BłądTypu("both arguments should be "
                             "Rational instances")
 
         if denominator == 0:
-            raise ZeroDivisionError('Fraction(%s, 0)' % numerator)
+            raise BłądDzieleniaPrzezZero('Fraction(%s, 0)' % numerator)
         g = math.gcd(numerator, denominator)
         if denominator < 0:
             g = -g
@@ -310,62 +310,62 @@ class Fraction(numbers.Rational):
         self._denominator = denominator
         return self
 
-    @classmethod
+    @metoda_klasowa
     def from_number(cls, number):
         """Converts a finite real number to a rational number, exactly.
 
         Beware that Fraction.from_number(0.3) != Fraction(3, 10).
 
         """
-        if type(number) is int:
+        if rodzaj(number) is liczba_całkowita:
             return cls._from_coprime_ints(number, 1)
 
-        elif isinstance(number, numbers.Rational):
+        elif jest_instancją(number, numbers.Rational):
             return cls._from_coprime_ints(number.numerator, number.denominator)
 
-        elif (isinstance(number, float) or
-              (not isinstance(number, type) and
-               hasattr(number, 'as_integer_ratio'))):
+        elif (jest_instancją(number, liczba_zmiennoprzecinkowa) or
+              (not jest_instancją(number, rodzaj) and
+               ma_atrybut(number, 'as_integer_ratio'))):
             return cls._from_coprime_ints(*number.as_integer_ratio())
 
         else:
-            raise TypeError("argument should be a Rational instance or "
+            raise BłądTypu("argument should be a Rational instance or "
                             "have the as_integer_ratio() method")
 
-    @classmethod
+    @metoda_klasowa
     def from_float(cls, f):
         """Converts a finite float to a rational number, exactly.
 
         Beware that Fraction.from_float(0.3) != Fraction(3, 10).
 
         """
-        if isinstance(f, numbers.Integral):
+        if jest_instancją(f, numbers.Integral):
             return cls(f)
-        elif not isinstance(f, float):
-            raise TypeError("%s.from_float() only takes floats, not %r (%s)" %
-                            (cls.__name__, f, type(f).__name__))
+        elif not jest_instancją(f, liczba_zmiennoprzecinkowa):
+            raise BłądTypu("%s.from_float() only takes floats, not %r (%s)" %
+                            (cls.__name__, f, rodzaj(f).__name__))
         return cls._from_coprime_ints(*f.as_integer_ratio())
 
-    @classmethod
+    @metoda_klasowa
     def from_decimal(cls, dec):
         """Converts a finite Decimal instance to a rational number, exactly."""
         from decimal import Decimal
-        if isinstance(dec, numbers.Integral):
-            dec = Decimal(int(dec))
-        elif not isinstance(dec, Decimal):
-            raise TypeError(
+        if jest_instancją(dec, numbers.Integral):
+            dec = Decimal(liczba_całkowita(dec))
+        elif not jest_instancją(dec, Decimal):
+            raise BłądTypu(
                 "%s.from_decimal() only takes Decimals, not %r (%s)" %
-                (cls.__name__, dec, type(dec).__name__))
+                (cls.__name__, dec, rodzaj(dec).__name__))
         return cls._from_coprime_ints(*dec.as_integer_ratio())
 
-    @classmethod
+    @metoda_klasowa
     def _from_coprime_ints(cls, numerator, denominator, /):
         """Convert a pair of ints to a rational number, for internal use.
 
         The ratio of integers should be in lowest terms and the denominator
         should be positive.
         """
-        obj = super(Fraction, cls).__new__(cls)
+        obj = nadklasa(Fraction, cls).__new__(cls)
         obj._numerator = numerator
         obj._denominator = denominator
         return obj
@@ -414,7 +414,7 @@ class Fraction(numbers.Rational):
         # taken.
 
         if max_denominator < 1:
-            raise ValueError("max_denominator should be at least 1")
+            raise BłądWartości("max_denominator should be at least 1")
         if self._denominator <= max_denominator:
             return Fraction(self)
 
@@ -438,11 +438,11 @@ class Fraction(numbers.Rational):
         else:
             return Fraction._from_coprime_ints(p0+k*p1, q0+k*q1)
 
-    @property
+    @właściwość
     def numerator(a):
         return a._numerator
 
-    @property
+    @właściwość
     def denominator(a):
         return a._denominator
 
@@ -454,7 +454,7 @@ class Fraction(numbers.Rational):
     def __str__(self):
         """str(self)"""
         if self._denominator == 1:
-            return str(self._numerator)
+            return tekst(self._numerator)
         else:
             return '%s/%s' % (self._numerator, self._denominator)
 
@@ -468,26 +468,26 @@ class Fraction(numbers.Rational):
         fill = match["fill"] or " "
         align = match["align"] or ">"
         pos_sign = "" if match["sign"] == "-" else match["sign"]
-        alternate_form = bool(match["alt"])
-        minimumwidth = int(match["minimumwidth"] or "0")
+        alternate_form = logiczna(match["alt"])
+        minimumwidth = liczba_całkowita(match["minimumwidth"] or "0")
         thousands_sep = match["thousands_sep"] or ''
 
         # Determine the body and sign representation.
         n, d = self._numerator, self._denominator
         if d > 1 or alternate_form:
-            body = f"{abs(n):{thousands_sep}}/{d:{thousands_sep}}"
+            body = f"{bezwzględna(n):{thousands_sep}}/{d:{thousands_sep}}"
         else:
-            body = f"{abs(n):{thousands_sep}}"
+            body = f"{bezwzględna(n):{thousands_sep}}"
         sign = '-' if n < 0 else pos_sign
 
         # Pad with fill character if necessary and return.
-        padding = fill * (minimumwidth - len(sign) - len(body))
+        padding = fill * (minimumwidth - długość(sign) - długość(body))
         if align == ">":
             return padding + sign + body
         elif align == "<":
             return sign + body + padding
         elif align == "^":
-            half = len(padding) // 2
+            half = długość(padding) // 2
             return padding[:half] + sign + body + padding[half:]
         else:  # align == "="
             return sign + padding + body
@@ -497,12 +497,12 @@ class Fraction(numbers.Rational):
         fill = match["fill"] or " "
         align = match["align"] or ">"
         pos_sign = "" if match["sign"] == "-" else match["sign"]
-        no_neg_zero = bool(match["no_neg_zero"])
-        alternate_form = bool(match["alt"])
-        zeropad = bool(match["zeropad"])
-        minimumwidth = int(match["minimumwidth"] or "0")
+        no_neg_zero = logiczna(match["no_neg_zero"])
+        alternate_form = logiczna(match["alt"])
+        zeropad = logiczna(match["zeropad"])
+        minimumwidth = liczba_całkowita(match["minimumwidth"] or "0")
         thousands_sep = match["thousands_sep"]
-        precision = int(match["precision"] or "6")
+        precision = liczba_całkowita(match["precision"] or "6")
         frac_sep = match["frac_separators"] or ""
         presentation_type = match["presentation_type"]
         trim_zeros = presentation_type in "gG" and not alternate_form
@@ -526,7 +526,7 @@ class Fraction(numbers.Rational):
             point_pos = precision
         else:  # presentation_type in "eEgG"
             figures = (
-                max(precision, 1)
+                maksimum(precision, 1)
                 if presentation_type in "gG"
                 else precision + 1
             )
@@ -555,19 +555,19 @@ class Fraction(numbers.Rational):
         # where `leading` includes thousands separators if necessary and
         # `trailing` includes the decimal separator where appropriate.
         sign = "-" if negative else pos_sign
-        leading = digits[: len(digits) - point_pos]
-        frac_part = digits[len(digits) - point_pos :]
+        leading = digits[: długość(digits) - point_pos]
+        frac_part = digits[długość(digits) - point_pos :]
         if trim_zeros:
             frac_part = frac_part.rstrip("0")
         separator = "" if trim_point and not frac_part else "."
         if frac_sep:
             frac_part = frac_sep.join(frac_part[pos:pos + 3]
-                                      for pos in range(0, len(frac_part), 3))
+                                      for pos in zakres(0, długość(frac_part), 3))
         trailing = separator + frac_part + suffix
 
         # Do zero padding if required.
         if zeropad:
-            min_leading = minimumwidth - len(sign) - len(trailing)
+            min_leading = minimumwidth - długość(sign) - długość(trailing)
             # When adding thousands separators, they'll be added to the
             # zero-padded portion too, so we need to compensate.
             leading = leading.zfill(
@@ -576,22 +576,22 @@ class Fraction(numbers.Rational):
 
         # Insert thousands separators if required.
         if thousands_sep:
-            first_pos = 1 + (len(leading) - 1) % 3
+            first_pos = 1 + (długość(leading) - 1) % 3
             leading = leading[:first_pos] + "".join(
                 thousands_sep + leading[pos : pos + 3]
-                for pos in range(first_pos, len(leading), 3)
+                for pos in zakres(first_pos, długość(leading), 3)
             )
 
         # We now have a sign and a body. Pad with fill character if necessary
         # and return.
         body = leading + trailing
-        padding = fill * (minimumwidth - len(sign) - len(body))
+        padding = fill * (minimumwidth - długość(sign) - długość(body))
         if align == ">":
             return padding + sign + body
         elif align == "<":
             return sign + body + padding
         elif align == "^":
-            half = len(padding) // 2
+            half = długość(padding) // 2
             return padding[:half] + sign + body + padding[half:]
         else:  # align == "="
             return sign + padding + body
@@ -608,9 +608,9 @@ class Fraction(numbers.Rational):
             if match["align"] is None or match["zeropad"] is None:
                 return self._format_float_style(match)
 
-        raise ValueError(
+        raise BłądWartości(
             f"Invalid format specifier {format_spec!r} "
-            f"for object of type {type(self).__name__!r}"
+            f"for object of type {rodzaj(self).__name__!r}"
         )
 
     def _operator_fallbacks(monomorphic_operator, fallback_operator,
@@ -695,29 +695,29 @@ class Fraction(numbers.Rational):
 
         """
         def forward(a, b):
-            if isinstance(b, Fraction):
+            if jest_instancją(b, Fraction):
                 return monomorphic_operator(a, b)
-            elif isinstance(b, int):
+            elif jest_instancją(b, liczba_całkowita):
                 return monomorphic_operator(a, Fraction(b))
-            elif isinstance(b, float):
-                return fallback_operator(float(a), b)
-            elif handle_complex and isinstance(b, complex):
-                return fallback_operator(float(a), b)
+            elif jest_instancją(b, liczba_zmiennoprzecinkowa):
+                return fallback_operator(liczba_zmiennoprzecinkowa(a), b)
+            elif handle_complex and jest_instancją(b, liczba_zespolona):
+                return fallback_operator(liczba_zmiennoprzecinkowa(a), b)
             else:
-                return NotImplemented
+                return Niezaimplementowane
         forward.__name__ = '__' + fallback_operator.__name__ + '__'
         forward.__doc__ = monomorphic_operator.__doc__
 
         def reverse(b, a):
-            if isinstance(a, numbers.Rational):
+            if jest_instancją(a, numbers.Rational):
                 # Includes ints.
                 return monomorphic_operator(Fraction(a), b)
-            elif isinstance(a, numbers.Real):
-                return fallback_operator(float(a), float(b))
-            elif handle_complex and isinstance(a, numbers.Complex):
-                return fallback_operator(complex(a), float(b))
+            elif jest_instancją(a, numbers.Real):
+                return fallback_operator(liczba_zmiennoprzecinkowa(a), liczba_zmiennoprzecinkowa(b))
+            elif handle_complex and jest_instancją(a, numbers.Complex):
+                return fallback_operator(liczba_zespolona(a), liczba_zmiennoprzecinkowa(b))
             else:
-                return NotImplemented
+                return Niezaimplementowane
         reverse.__name__ = '__r' + fallback_operator.__name__ + '__'
         reverse.__doc__ = monomorphic_operator.__doc__
 
@@ -844,7 +844,7 @@ class Fraction(numbers.Rational):
         # Same as _mul(), with inversed b.
         nb, db = b._numerator, b._denominator
         if nb == 0:
-            raise ZeroDivisionError('Fraction(%s, 0)' % db)
+            raise BłądDzieleniaPrzezZero('Fraction(%s, 0)' % db)
         na, da = a._numerator, a._denominator
         g1 = math.gcd(na, nb)
         if g1 > 1:
@@ -870,10 +870,10 @@ class Fraction(numbers.Rational):
     def _divmod(a, b):
         """(a // b, a % b)"""
         da, db = a.denominator, b.denominator
-        div, n_mod = divmod(a.numerator * db, da * b.numerator)
+        div, n_mod = dziel_i_reszta(a.numerator * db, da * b.numerator)
         return div, Fraction(n_mod, da * db)
 
-    __divmod__, __rdivmod__ = _operator_fallbacks(_divmod, divmod, False)
+    __divmod__, __rdivmod__ = _operator_fallbacks(_divmod, dziel_i_reszta, False)
 
     def _mod(a, b):
         """a % b"""
@@ -891,8 +891,8 @@ class Fraction(numbers.Rational):
 
         """
         if modulo is not None:
-            return NotImplemented
-        if isinstance(b, numbers.Rational):
+            return Niezaimplementowane
+        if jest_instancją(b, numbers.Rational):
             if b.denominator == 1:
                 power = b.numerator
                 if power >= 0:
@@ -902,7 +902,7 @@ class Fraction(numbers.Rational):
                     return Fraction._from_coprime_ints(a._denominator ** -power,
                                                        a._numerator ** -power)
                 elif a._numerator == 0:
-                    raise ZeroDivisionError('Fraction(%s, 0)' %
+                    raise BłądDzieleniaPrzezZero('Fraction(%s, 0)' %
                                             a._denominator ** -power)
                 else:
                     return Fraction._from_coprime_ints((-a._denominator) ** -power,
@@ -910,27 +910,27 @@ class Fraction(numbers.Rational):
             else:
                 # A fractional power will generally produce an
                 # irrational number.
-                return float(a) ** float(b)
-        elif isinstance(b, (float, complex)):
-            return float(a) ** b
+                return liczba_zmiennoprzecinkowa(a) ** liczba_zmiennoprzecinkowa(b)
+        elif jest_instancją(b, (liczba_zmiennoprzecinkowa, liczba_zespolona)):
+            return liczba_zmiennoprzecinkowa(a) ** b
         else:
-            return NotImplemented
+            return Niezaimplementowane
 
     def __rpow__(b, a, modulo=None):
         """a ** b"""
         if modulo is not None:
-            return NotImplemented
+            return Niezaimplementowane
         if b._denominator == 1 and b._numerator >= 0:
             # If a is an int, keep it that way if possible.
             return a ** b._numerator
 
-        if isinstance(a, numbers.Rational):
+        if jest_instancją(a, numbers.Rational):
             return Fraction(a.numerator, a.denominator) ** b
 
         if b._denominator == 1:
             return a ** b._numerator
 
-        return a ** float(b)
+        return a ** liczba_zmiennoprzecinkowa(b)
 
     def __pos__(a):
         """+a: Coerces a subclass instance to Fraction"""
@@ -942,7 +942,7 @@ class Fraction(numbers.Rational):
 
     def __abs__(a):
         """abs(a)"""
-        return Fraction._from_coprime_ints(abs(a._numerator), a._denominator)
+        return Fraction._from_coprime_ints(bezwzględna(a._numerator), a._denominator)
 
     def __int__(a, _index=operator.index):
         """int(a)"""
@@ -974,7 +974,7 @@ class Fraction(numbers.Rational):
         """
         if ndigits is None:
             d = self._denominator
-            floor, remainder = divmod(self._numerator, d)
+            floor, remainder = dziel_i_reszta(self._numerator, d)
             if remainder * 2 < d:
                 return floor
             elif remainder * 2 > d:
@@ -984,14 +984,14 @@ class Fraction(numbers.Rational):
                 return floor
             else:
                 return floor + 1
-        shift = 10**abs(ndigits)
+        shift = 10**bezwzględna(ndigits)
         # See _operator_fallbacks.forward to check that the results of
         # these operations will always be Fraction and therefore have
         # round().
         if ndigits > 0:
-            return Fraction(round(self * shift), shift)
+            return Fraction(zaokrąglij(self * shift), shift)
         else:
-            return Fraction(round(self / shift) * shift)
+            return Fraction(zaokrąglij(self / shift) * shift)
 
     def __hash__(self):
         """hash(self)"""
@@ -999,14 +999,14 @@ class Fraction(numbers.Rational):
 
     def __eq__(a, b):
         """a == b"""
-        if type(b) is int:
+        if rodzaj(b) is liczba_całkowita:
             return a._numerator == b and a._denominator == 1
-        if isinstance(b, numbers.Rational):
+        if jest_instancją(b, numbers.Rational):
             return (a._numerator == b.numerator and
                     a._denominator == b.denominator)
-        if isinstance(b, numbers.Complex) and b.imag == 0:
+        if jest_instancją(b, numbers.Complex) and b.imag == 0:
             b = b.real
-        if isinstance(b, float):
+        if jest_instancją(b, liczba_zmiennoprzecinkowa):
             if math.isnan(b) or math.isinf(b):
                 # comparisons with an infinity or nan should behave in
                 # the same way for any finite a, so treat a as zero.
@@ -1016,7 +1016,7 @@ class Fraction(numbers.Rational):
         else:
             # Since a doesn't know how to compare with b, let's give b
             # a chance to compare itself with a.
-            return NotImplemented
+            return Niezaimplementowane
 
     def _richcmp(self, other, op):
         """Helper for comparison operators, for internal use only.
@@ -1029,16 +1029,16 @@ class Fraction(numbers.Rational):
 
         """
         # convert other to a Rational instance where reasonable.
-        if isinstance(other, numbers.Rational):
+        if jest_instancją(other, numbers.Rational):
             return op(self._numerator * other.denominator,
                       self._denominator * other.numerator)
-        if isinstance(other, float):
+        if jest_instancją(other, liczba_zmiennoprzecinkowa):
             if math.isnan(other) or math.isinf(other):
                 return op(0.0, other)
             else:
                 return op(self, self.from_float(other))
         else:
-            return NotImplemented
+            return Niezaimplementowane
 
     def __lt__(a, b):
         """a < b"""
@@ -1060,7 +1060,7 @@ class Fraction(numbers.Rational):
         """a != 0"""
         # bpo-39274: Use bool() because (a._numerator != 0) can return an
         # object which is not a bool.
-        return bool(a._numerator)
+        return logiczna(a._numerator)
 
     # support for pickling, copy, and deepcopy
 
@@ -1068,11 +1068,11 @@ class Fraction(numbers.Rational):
         return (self.__class__, (self._numerator, self._denominator))
 
     def __copy__(self):
-        if type(self) == Fraction:
+        if rodzaj(self) == Fraction:
             return self     # I'm immutable; therefore I am my own clone
         return self.__class__(self._numerator, self._denominator)
 
     def __deepcopy__(self, memo):
-        if type(self) == Fraction:
+        if rodzaj(self) == Fraction:
             return self     # My components are also immutable
         return self.__class__(self._numerator, self._denominator)

@@ -19,7 +19,7 @@ class TestZlib(unittest.TestCase):
 
         # First compress() outputs zlib header
         header = comp.compress(HAMLET_SCENE)
-        self.assertGreater(len(header), 0)
+        self.assertGreater(długość(header), 0)
 
         def worker():
             # it should return empty bytes as it buffers data internally
@@ -37,7 +37,7 @@ class TestZlib(unittest.TestCase):
         compressed = zlib.compress(input_data)
 
         decomp = zlib.decompressobj()
-        decomp_size_per_loop = len(input_data) // 1000
+        decomp_size_per_loop = długość(input_data) // 1000
         decompressed_parts = []
 
         def decomp_worker():
@@ -54,7 +54,7 @@ class TestZlib(unittest.TestCase):
 
         def decomp_attr_reader():
             # Read attributes concurrently while another thread decompresses
-            for _ in range(1000):
+            for _ in zakres(1000):
                 _ = decomp.unused_data
                 _ = decomp.unconsumed_tail
                 _ = decomp.eof
@@ -63,7 +63,7 @@ class TestZlib(unittest.TestCase):
 
         def worker():
             # First thread decompresses, others read attributes
-            if next(counter) == 0:
+            if następny(counter) == 0:
                 decomp_worker()
             else:
                 decomp_attr_reader()

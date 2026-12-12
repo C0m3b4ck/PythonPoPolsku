@@ -27,7 +27,7 @@ class TestPolicy(asyncio.events._AbstractEventLoopPolicy):
 
     def get_event_loop(self):
         # shouldn't ever be called by asyncio.run()
-        raise RuntimeError
+        raise BłądWykonania
 
     def new_event_loop(self):
         return self.loop_factory()
@@ -58,7 +58,7 @@ class BaseTest(unittest.TestCase):
         return loop
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
 
         policy = TestPolicy(self.new_loop)
         asyncio.events._set_event_loop_policy(policy)
@@ -70,7 +70,7 @@ class BaseTest(unittest.TestCase):
             self.assertTrue(policy.loop.shutdown_ag_run)
 
         asyncio.events._set_event_loop_policy(None)
-        super().tearDown()
+        nadklasa().tearDown()
 
 
 class RunTests(BaseTest):
@@ -85,15 +85,15 @@ class RunTests(BaseTest):
     def test_asyncio_run_raises(self):
         async def main():
             await asyncio.sleep(0)
-            raise ValueError('spam')
+            raise BłądWartości('spam')
 
-        with self.assertRaisesRegex(ValueError, 'spam'):
+        with self.assertRaisesRegex(BłądWartości, 'spam'):
             asyncio.run(main())
 
     def test_asyncio_run_only_coro(self):
         for o in {1, lambda: None}:
             with self.subTest(obj=o), \
-                    self.assertRaisesRegex(TypeError,
+                    self.assertRaisesRegex(BłądTypu,
                                            'an awaitable is required'):
                 asyncio.run(o)
 
@@ -119,7 +119,7 @@ class RunTests(BaseTest):
             finally:
                 coro.close()  # Suppress ResourceWarning
 
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                                     'cannot be called from a running'):
             asyncio.run(main())
 
@@ -161,14 +161,14 @@ class RunTests(BaseTest):
         call_exc_handler_mock.assert_called_with({
             'message': test_utils.MockPattern(r'asyncio.run.*shutdown'),
             'task': lo_task,
-            'exception': test_utils.MockInstanceOf(ZeroDivisionError)
+            'exception': test_utils.MockInstanceOf(BłądDzieleniaPrzezZero)
         })
 
     def test_asyncio_run_closes_gens_after_hanging_tasks_errors(self):
         spinner = None
         lazyboy = None
 
-        class FancyExit(Exception):
+        class FancyExit(Wyjątek):
             pass
 
         async def fidget():
@@ -228,7 +228,7 @@ class RunTests(BaseTest):
             def remove_done_callback(self, *args, **kwargs):
                 return self._task.remove_done_callback(*args, **kwargs)
 
-            @property
+            @właściwość
             def _asyncio_future_blocking(self):
                 return self._task._asyncio_future_blocking
 
@@ -309,7 +309,7 @@ class RunnerTests(BaseTest):
             loop = runner.get_loop()
 
         with self.assertRaisesRegex(
-            RuntimeError,
+            BłądWykonania,
             "Runner is closed"
         ):
             runner.get_loop()
@@ -319,7 +319,7 @@ class RunnerTests(BaseTest):
     def test_run_non_coro(self):
         with asyncio.Runner() as runner:
             with self.assertRaisesRegex(
-                TypeError,
+                BłądTypu,
                 "an awaitable is required"
             ):
                 runner.run(123)
@@ -335,7 +335,7 @@ class RunnerTests(BaseTest):
             def __await__(self):
                 return self.run().__await__()
 
-            @staticmethod
+            @metoda_statyczna
             async def run():
                 return 'done'
 
@@ -347,7 +347,7 @@ class RunnerTests(BaseTest):
         loop = runner.get_loop()
         runner.close()
         with self.assertRaisesRegex(
-                RuntimeError,
+                BłądWykonania,
                 "Runner is closed"
         ):
             runner.get_loop()
@@ -376,7 +376,7 @@ class RunnerTests(BaseTest):
             runner.run(f(1))
 
         with self.assertRaisesRegex(
-            RuntimeError,
+            BłądWykonania,
             "Runner is closed"
         ):
             with runner:
@@ -411,11 +411,11 @@ class RunnerTests(BaseTest):
 
         with asyncio.Runner() as runner:
             with self.assertWarnsRegex(
-                RuntimeWarning,
+                OstrzeżenieWykonania,
                 "coroutine .+ was never awaited",
             ):
                 with self.assertRaisesRegex(
-                    RuntimeError,
+                    BłądWykonania,
                     re.escape(
                         "Runner.run() cannot be called from a running event loop"
                     ),
@@ -435,7 +435,7 @@ class RunnerTests(BaseTest):
 
         with asyncio.Runner() as runner:
             runner.get_loop().call_later(0.1, interrupt_self)
-            with self.assertRaises(KeyboardInterrupt):
+            with self.assertRaises(PrzerwanieKlawiatury):
                 runner.run(coro())
 
     def test_interrupt_wait(self):
@@ -451,7 +451,7 @@ class RunnerTests(BaseTest):
             fut = runner.get_loop().create_future()
             runner.get_loop().call_later(0.1, interrupt_self)
 
-            with self.assertRaises(KeyboardInterrupt):
+            with self.assertRaises(PrzerwanieKlawiatury):
                 runner.run(coro(fut))
 
             self.assertTrue(fut.cancelled())
@@ -484,7 +484,7 @@ class RunnerTests(BaseTest):
             with patch.object(
                 signal,
                 "signal",
-                side_effect=ValueError(
+                side_effect=BłądWartości(
                     "signal only works in main thread of the main interpreter"
                 )
             ):
@@ -511,7 +511,7 @@ class RunnerTests(BaseTest):
                 self.repr_count = 0
             def __repr__(self):
                 self.repr_count += 1
-                return super().__repr__()
+                return nadklasa().__repr__()
 
         async def coro():
             return MyResult()

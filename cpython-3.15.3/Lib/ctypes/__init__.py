@@ -26,7 +26,7 @@ if _os.name == "posix" and _sys.platform == "darwin":
     # libraries.  OS X 10.3 is Darwin 7, so we check for
     # that.
 
-    if int(_os.uname().release.split('.')[0]) < 8:
+    if liczba_całkowita(_os.uname().release.split('.')[0]) < 8:
         DEFAULT_MODE = RTLD_GLOBAL
 
 from _ctypes import FUNCFLAG_CDECL as _FUNCFLAG_CDECL, \
@@ -49,20 +49,20 @@ def create_string_buffer(init, size=None):
     create_string_buffer(anInteger) -> character array
     create_string_buffer(aBytes, anInteger) -> character array
     """
-    if isinstance(init, bytes):
+    if jest_instancją(init, bajty):
         if size is None:
-            size = len(init)+1
+            size = długość(init)+1
         _sys.audit("ctypes.create_string_buffer", init, size)
         buftype = c_char * size
         buf = buftype()
         buf.value = init
         return buf
-    elif isinstance(init, int):
+    elif jest_instancją(init, liczba_całkowita):
         _sys.audit("ctypes.create_string_buffer", None, init)
         buftype = c_char * init
         buf = buftype()
         return buf
-    raise TypeError(init)
+    raise BłądTypu(init)
 
 # Alias to create_string_buffer() for backward compatibility
 c_buffer = create_string_buffer
@@ -90,11 +90,11 @@ def CFUNCTYPE(restype, *argtypes, **kw):
     if kw.pop("use_last_error", False):
         flags |= _FUNCFLAG_USE_LASTERROR
     if kw:
-        raise ValueError("unexpected keyword argument(s) %s" % kw.keys())
+        raise BłądWartości("unexpected keyword argument(s) %s" % kw.keys())
 
     try:
         return _c_functype_cache[(restype, argtypes, flags)]
-    except KeyError:
+    except BłądKlucza:
         pass
 
     class CFunctionType(_CFuncPtr):
@@ -117,11 +117,11 @@ if _os.name == "nt":
         if kw.pop("use_last_error", False):
             flags |= _FUNCFLAG_USE_LASTERROR
         if kw:
-            raise ValueError("unexpected keyword argument(s) %s" % kw.keys())
+            raise BłądWartości("unexpected keyword argument(s) %s" % kw.keys())
 
         try:
             return _win_functype_cache[(restype, argtypes, flags)]
-        except KeyError:
+        except BłądKlucza:
             pass
 
         class WinFunctionType(_CFuncPtr):
@@ -149,17 +149,17 @@ def _check_size(typ, typecode=None):
         typecode = typ._type_
     actual, required = sizeof(typ), calcsize(typecode)
     if actual != required:
-        raise SystemError("sizeof(%s) wrong: %d instead of %d" % \
+        raise BłądSystemowy("sizeof(%s) wrong: %d instead of %d" % \
                           (typ, actual, required))
 
 class py_object(_SimpleCData):
     _type_ = "O"
     def __repr__(self):
         try:
-            return super().__repr__()
-        except ValueError:
-            return "%s(<NULL>)" % type(self).__name__
-    __class_getitem__ = classmethod(_types.GenericAlias)
+            return nadklasa().__repr__()
+        except BłądWartości:
+            return "%s(<NULL>)" % rodzaj(self).__name__
+    __class_getitem__ = metoda_klasowa(_types.GenericAlias)
 _check_size(py_object, "P")
 
 class c_short(_SimpleCData):
@@ -213,7 +213,7 @@ try:
     _check_size(c_float_complex)
     class c_longdouble_complex(_SimpleCData):
         _type_ = "Zg"
-except AttributeError:
+except BłądAtrybutu:
     pass
 
 if _calcsize("l") == _calcsize("q"):
@@ -273,21 +273,21 @@ def POINTER(cls):
         return c_void_p
     try:
         return cls.__pointer_type__
-    except AttributeError:
+    except BłądAtrybutu:
         pass
-    if isinstance(cls, str):
+    if jest_instancją(cls, tekst):
         # handle old-style incomplete types (see test_ctypes.test_incomplete)
         import warnings
         warnings._deprecated("ctypes.POINTER with string", remove=(3, 19))
         try:
             return _pointer_type_cache_fallback[cls]
-        except KeyError:
-            result = type(f'LP_{cls}', (_Pointer,), {})
+        except BłądKlucza:
+            result = rodzaj(f'LP_{cls}', (_Pointer,), {})
             _pointer_type_cache_fallback[cls] = result
             return result
 
     # create pointer type and set __pointer_type__ for cls
-    return type(f'LP_{cls.__name__}', (_Pointer,), {'_type_': cls})
+    return rodzaj(f'LP_{cls.__name__}', (_Pointer,), {'_type_': cls})
 
 def pointer(obj):
     """Create a new pointer instance, pointing to 'obj'.
@@ -296,7 +296,7 @@ def pointer(obj):
     just want to pass a pointer to an object to a foreign function call, you
     should use byref(obj) which is much faster.
     """
-    typ = POINTER(type(obj))
+    typ = POINTER(rodzaj(obj))
     return typ(obj)
 
 class _PointerTypeCache:
@@ -305,7 +305,7 @@ class _PointerTypeCache:
         warnings._deprecated("ctypes._pointer_type_cache", remove=(3, 19))
         try:
             cls.__pointer_type__ = pointer_type
-        except AttributeError:
+        except BłądAtrybutu:
             _pointer_type_cache_fallback[cls] = pointer_type
 
     def __getitem__(self, cls):
@@ -313,7 +313,7 @@ class _PointerTypeCache:
         warnings._deprecated("ctypes._pointer_type_cache", remove=(3, 19))
         try:
             return cls.__pointer_type__
-        except AttributeError:
+        except BłądAtrybutu:
             return _pointer_type_cache_fallback[cls]
 
     def get(self, cls, default=None):
@@ -321,11 +321,11 @@ class _PointerTypeCache:
         warnings._deprecated("ctypes._pointer_type_cache", remove=(3, 19))
         try:
             return cls.__pointer_type__
-        except AttributeError:
+        except BłądAtrybutu:
             return _pointer_type_cache_fallback.get(cls, default)
 
     def __contains__(self, cls):
-        return hasattr(cls, '__pointer_type__')
+        return ma_atrybut(cls, '__pointer_type__')
 
 _pointer_type_cache_fallback = {}
 _pointer_type_cache = _PointerTypeCache()
@@ -353,28 +353,28 @@ def create_unicode_buffer(init, size=None):
     create_unicode_buffer(anInteger) -> character array
     create_unicode_buffer(aString, anInteger) -> character array
     """
-    if isinstance(init, str):
+    if jest_instancją(init, tekst):
         if size is None:
             if sizeof(c_wchar) == 2:
                 # UTF-16 requires a surrogate pair (2 wchar_t) for non-BMP
                 # characters (outside [U+0000; U+FFFF] range). +1 for trailing
                 # NUL character.
-                size = sum(2 if ord(c) > 0xFFFF else 1 for c in init) + 1
+                size = suma(2 if kod_znaku(c) > 0xFFFF else 1 for c in init) + 1
             else:
                 # 32-bit wchar_t (1 wchar_t per Unicode character). +1 for
                 # trailing NUL character.
-                size = len(init) + 1
+                size = długość(init) + 1
         _sys.audit("ctypes.create_unicode_buffer", init, size)
         buftype = c_wchar * size
         buf = buftype()
         buf.value = init
         return buf
-    elif isinstance(init, int):
+    elif jest_instancją(init, liczba_całkowita):
         _sys.audit("ctypes.create_unicode_buffer", None, init)
         buftype = c_wchar * init
         buf = buftype()
         return buf
-    raise TypeError(init)
+    raise BłądTypu(init)
 
 def ARRAY(typ, len):
     return typ * len
@@ -382,7 +382,7 @@ def ARRAY(typ, len):
 ################################################################
 
 
-class CDLL(object):
+class CDLL(obiekt):
     """An instance of this class represents a loaded dll/shared
     library, exporting functions using the standard C calling
     convention (named 'cdecl' on Windows).
@@ -445,7 +445,7 @@ class CDLL(object):
             # .fwork file, dereference the location to the true origin of the
             # binary.
             if name and name.endswith(".fwork"):
-                with open(name) as f:
+                with otwórz(name) as f:
                     name = _os.path.join(
                         _os.path.dirname(_sys.executable),
                         f.read().strip()
@@ -467,18 +467,18 @@ class CDLL(object):
         return "<%s '%s', handle %x at %#x>" % \
                (self.__class__.__name__, self._name,
                 (self._handle & (_sys.maxsize*2 + 1)),
-                id(self) & (_sys.maxsize*2 + 1))
+                identyfikator(self) & (_sys.maxsize*2 + 1))
 
     def __getattr__(self, name):
         if name.startswith('__') and name.endswith('__'):
-            raise AttributeError(name)
+            raise BłądAtrybutu(name)
         func = self.__getitem__(name)
-        setattr(self, name, func)
+        ustaw_atrybut(self, name, func)
         return func
 
     def __getitem__(self, name_or_ordinal):
         func = self._FuncPtr((name_or_ordinal, self))
-        if not isinstance(name_or_ordinal, int):
+        if not jest_instancją(name_or_ordinal, liczba_całkowita):
             func.__name__ = name_or_ordinal
         return func
 
@@ -522,27 +522,27 @@ if _os.name == "nt":
         _func_flags_ = _FUNCFLAG_STDCALL
         _func_restype_ = HRESULT
 
-class LibraryLoader(object):
+class LibraryLoader(obiekt):
     def __init__(self, dlltype):
         self._dlltype = dlltype
 
     def __getattr__(self, name):
         if name[0] == '_':
-            raise AttributeError(name)
+            raise BłądAtrybutu(name)
         try:
             dll = self._dlltype(name)
-        except OSError:
-            raise AttributeError(name)
-        setattr(self, name, dll)
+        except BłądSystemuOperacyjnego:
+            raise BłądAtrybutu(name)
+        ustaw_atrybut(self, name, dll)
         return dll
 
     def __getitem__(self, name):
-        return getattr(self, name)
+        return pobierz_atrybut(self, name)
 
     def LoadLibrary(self, name):
         return self._dlltype(name)
 
-    __class_getitem__ = classmethod(_types.GenericAlias)
+    __class_getitem__ = metoda_klasowa(_types.GenericAlias)
 
 cdll = LibraryLoader(CDLL)
 pydll = LibraryLoader(PyDLL)
@@ -555,7 +555,7 @@ elif _sys.platform in ["android", "cygwin"]:
 else:
     try:
         pythonapi = PyDLL(None)
-    except OSError:
+    except BłądSystemuOperacyjnego:
         pythonapi = None
 
 
@@ -571,7 +571,7 @@ if _os.name == "nt":
             code = GetLastError()
         if descr is None:
             descr = FormatError(code).strip()
-        return OSError(None, descr, None, code)
+        return BłądSystemuOperacyjnego(None, descr, None, code)
 
 if sizeof(c_uint) == sizeof(c_void_p):
     c_size_t = c_uint
@@ -618,11 +618,11 @@ def memoryview_at(ptr, size, readonly=False):
     """memoryview_at(ptr, size[, readonly]) -> memoryview
 
     Return a memoryview representing the memory at void *ptr."""
-    return _memoryview_at(ptr, size, bool(readonly))
+    return _memoryview_at(ptr, size, logiczna(readonly))
 
 try:
     from _ctypes import _wstring_at_addr
-except ImportError:
+except BłądImportu:
     pass
 else:
     _wstring_at = PYFUNCTYPE(py_object, c_void_p, c_int)(_wstring_at_addr)
@@ -636,16 +636,16 @@ else:
 if _os.name == "nt": # COM stuff
     def DllGetClassObject(rclsid, riid, ppv):
         try:
-            ccom = __import__("comtypes.server.inprocserver", globals(), locals(), ['*'])
-        except ImportError:
+            ccom = __import__("comtypes.server.inprocserver", zmienne_globalne(), zmienne_lokalne(), ['*'])
+        except BłądImportu:
             return -2147221231 # CLASS_E_CLASSNOTAVAILABLE
         else:
             return ccom.DllGetClassObject(rclsid, riid, ppv)
 
     def DllCanUnloadNow():
         try:
-            ccom = __import__("comtypes.server.inprocserver", globals(), locals(), ['*'])
-        except ImportError:
+            ccom = __import__("comtypes.server.inprocserver", zmienne_globalne(), zmienne_lokalne(), ['*'])
+        except BłądImportu:
             return 0 # S_OK
         return ccom.DllCanUnloadNow()
 
@@ -670,7 +670,7 @@ if SIZEOF_TIME_T == 8:
 elif SIZEOF_TIME_T == 4:
     c_time_t = c_int32
 else:
-    raise SystemError(f"Unexpected sizeof(time_t): {SIZEOF_TIME_T=}")
+    raise BłądSystemowy(f"Unexpected sizeof(time_t): {SIZEOF_TIME_T=}")
 
 _reset_cache()
 
@@ -681,4 +681,4 @@ def __getattr__(name):
 
         _deprecated("__version__", remove=(3, 20))
         return "1.1.0"  # Do not change
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    raise BłądAtrybutu(f"module {__name__!r} has no attribute {name!r}")

@@ -160,14 +160,14 @@ def addLevelName(level, levelName):
         _levelToName[level] = levelName
         _nameToLevel[levelName] = level
 
-if hasattr(sys, "_getframe"):
+if ma_atrybut(sys, "_getframe"):
     currentframe = lambda: sys._getframe(1)
 else: #pragma: no cover
     def currentframe():
         """Return the frame object for the caller's stack frame."""
         try:
-            raise Exception
-        except Exception as exc:
+            raise Wyjątek
+        except Wyjątek as exc:
             return exc.__traceback__.tb_frame.f_back
 
 #
@@ -200,14 +200,14 @@ def _is_internal_frame(frame):
 
 
 def _checkLevel(level):
-    if isinstance(level, int):
+    if jest_instancją(level, liczba_całkowita):
         rv = level
-    elif str(level) == level:
+    elif tekst(level) == level:
         if level not in _nameToLevel:
-            raise ValueError("Unknown level: %r" % level)
+            raise BłądWartości("Unknown level: %r" % level)
         rv = _nameToLevel[level]
     else:
-        raise TypeError("Level not an integer or a valid string: %r"
+        raise BłądTypu("Level not an integer or a valid string: %r"
                         % (level,))
     return rv
 
@@ -235,7 +235,7 @@ def _prepareFork():
     # abandoned in the event of an asynchronous exception. See gh-106238.
     try:
         _lock.acquire()
-    except BaseException:
+    except BłądPodstawowy:
         _lock.release()
         raise
 
@@ -250,7 +250,7 @@ def _afterFork():
 
 # Prevent a held logging lock from blocking a child from logging.
 
-if not hasattr(os, 'register_at_fork'):  # Windows and friends.
+if not ma_atrybut(os, 'register_at_fork'):  # Windows and friends.
     def _register_at_fork_reinit_lock(instance):
         pass  # no-op when os.register_at_fork does not exist.
 else:
@@ -280,7 +280,7 @@ else:
 #   The logging record
 #---------------------------------------------------------------------------
 
-class LogRecord(object):
+class LogRecord(obiekt):
     """
     A LogRecord instance represents an event being logged.
 
@@ -318,7 +318,7 @@ class LogRecord(object):
         # formatting still seem to suggest a mapping object is required.
         # Thus, while not removing the isinstance check, it does now look
         # for collections.abc.Mapping rather than, as before, dict.
-        if (args and len(args) == 1 and isinstance(args[0], collections.abc.Mapping)
+        if (args and długość(args) == 1 and jest_instancją(args[0], collections.abc.Mapping)
             and args[0]):
             args = args[0]
         self.args = args
@@ -328,7 +328,7 @@ class LogRecord(object):
         try:
             self.filename = os.path.basename(pathname)
             self.module = os.path.splitext(self.filename)[0]
-        except (TypeError, ValueError, AttributeError):
+        except (BłądTypu, BłądWartości, BłądAtrybutu):
             self.filename = pathname
             self.module = "Unknown module"
         self.exc_info = exc_info
@@ -341,7 +341,7 @@ class LogRecord(object):
         # Eg: 1_677_903_920_999_998_503 ns --> 999_998_503 ns--> 999 ms
         # Convert to float by adding 0.0 for historical reasons. See gh-89047
         self.msecs = (ct % 1_000_000_000) // 1_000_000 + 0.0
-        if self.msecs == 999.0 and int(self.created) != ct // 1_000_000_000:
+        if self.msecs == 999.0 and liczba_całkowita(self.created) != ct // 1_000_000_000:
             # ns -> sec conversion can round up, e.g:
             # 1_677_903_920_999_999_900 ns --> 1_677_903_921.0 sec
             self.msecs = 0.0
@@ -365,9 +365,9 @@ class LogRecord(object):
                 # for an example
                 try:
                     self.processName = mp.current_process().name
-                except Exception: #pragma: no cover
+                except Wyjątek: #pragma: no cover
                     pass
-        if logProcesses and hasattr(os, 'getpid'):
+        if logProcesses and ma_atrybut(os, 'getpid'):
             self.process = os.getpid()
         else:
             self.process = None
@@ -378,7 +378,7 @@ class LogRecord(object):
             if asyncio:
                 try:
                     self.taskName = asyncio.current_task().get_name()
-                except Exception:
+                except Wyjątek:
                     pass
 
     def __repr__(self):
@@ -392,7 +392,7 @@ class LogRecord(object):
         Return the message for this LogRecord after merging any user-supplied
         arguments with the message.
         """
-        msg = str(self.msg)
+        msg = tekst(self.msg)
         if self.args:
             msg = msg % self.args
         return msg
@@ -438,7 +438,7 @@ _str_formatter = StrFormatter()
 del StrFormatter
 
 
-class PercentStyle(object):
+class PercentStyle(obiekt):
 
     default_format = '%(message)s'
     asctime_format = '%(asctime)s'
@@ -455,7 +455,7 @@ class PercentStyle(object):
     def validate(self):
         """Validate the input format, ensure it matches the correct style"""
         if not self.validation_pattern.search(self._fmt):
-            raise ValueError("Invalid format '%s' for '%s' style" % (self._fmt, self.default_format[0]))
+            raise BłądWartości("Invalid format '%s' for '%s' style" % (self._fmt, self.default_format[0]))
 
     def _format(self, record):
         if defaults := self._defaults:
@@ -467,8 +467,8 @@ class PercentStyle(object):
     def format(self, record):
         try:
             return self._format(record)
-        except KeyError as e:
-            raise ValueError('Formatting field not found in record: %s' % e)
+        except BłądKlucza as e:
+            raise BłądWartości('Formatting field not found in record: %s' % e)
 
 
 class StrFormatStyle(PercentStyle):
@@ -488,21 +488,21 @@ class StrFormatStyle(PercentStyle):
 
     def validate(self):
         """Validate the input format, ensure it is the correct string formatting style"""
-        fields = set()
+        fields = zbiór()
         try:
             for _, fieldname, spec, conversion in _str_formatter.parse(self._fmt):
                 if fieldname:
                     if not self.field_spec.match(fieldname):
-                        raise ValueError('invalid field name/expression: %r' % fieldname)
+                        raise BłądWartości('invalid field name/expression: %r' % fieldname)
                     fields.add(fieldname)
                 if conversion and conversion not in 'rsa':
-                    raise ValueError('invalid conversion: %r' % conversion)
+                    raise BłądWartości('invalid conversion: %r' % conversion)
                 if spec and not self.fmt_spec.match(spec):
-                    raise ValueError('bad specifier: %r' % spec)
-        except ValueError as e:
-            raise ValueError('invalid format: %s' % e)
+                    raise BłądWartości('bad specifier: %r' % spec)
+        except BłądWartości as e:
+            raise BłądWartości('invalid format: %s' % e)
         if not fields:
-            raise ValueError('invalid format: no fields')
+            raise BłądWartości('invalid format: no fields')
 
 
 class StringTemplateStyle(PercentStyle):
@@ -511,7 +511,7 @@ class StringTemplateStyle(PercentStyle):
     asctime_search = '${asctime}'
 
     def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+        nadklasa().__init__(*args, **kwargs)
         self._tpl = Template(self._fmt)
 
     def usesTime(self):
@@ -520,7 +520,7 @@ class StringTemplateStyle(PercentStyle):
 
     def validate(self):
         pattern = Template.pattern
-        fields = set()
+        fields = zbiór()
         for m in pattern.finditer(self._fmt):
             d = m.groupdict()
             if d['named']:
@@ -528,9 +528,9 @@ class StringTemplateStyle(PercentStyle):
             elif d['braced']:
                 fields.add(d['braced'])
             elif m.group(0) == '$':
-                raise ValueError('invalid format: bare \'$\' not allowed')
+                raise BłądWartości('invalid format: bare \'$\' not allowed')
         if not fields:
-            raise ValueError('invalid format: no fields')
+            raise BłądWartości('invalid format: no fields')
 
     def _format(self, record):
         if defaults := self._defaults:
@@ -548,7 +548,7 @@ _STYLES = {
     '$': (StringTemplateStyle, '${levelname}:${name}:${message}'),
 }
 
-class Formatter(object):
+class Formatter(obiekt):
     """
     Formatter instances are used to convert a LogRecord to text.
 
@@ -613,7 +613,7 @@ class Formatter(object):
            Added the ``style`` parameter.
         """
         if style not in _STYLES:
-            raise ValueError('Style must be one of: %s' % ','.join(
+            raise BłądWartości('Style must be one of: %s' % ','.join(
                              _STYLES.keys()))
         self._style = _STYLES[style][0](fmt, defaults=defaults)
         if validate:
@@ -733,7 +733,7 @@ class Formatter(object):
 #
 _defaultFormatter = Formatter()
 
-class BufferingFormatter(object):
+class BufferingFormatter(obiekt):
     """
     A formatter suitable for formatting a number of records.
     """
@@ -764,7 +764,7 @@ class BufferingFormatter(object):
         Format the specified records and return the result as a string.
         """
         rv = ""
-        if len(records) > 0:
+        if długość(records) > 0:
             rv = rv + self.formatHeader(records)
             for record in records:
                 rv = rv + self.linefmt.format(record)
@@ -775,7 +775,7 @@ class BufferingFormatter(object):
 #   Filter classes and functions
 #---------------------------------------------------------------------------
 
-class Filter(object):
+class Filter(obiekt):
     """
     Filter instances are used to perform arbitrary filtering of LogRecords.
 
@@ -795,7 +795,7 @@ class Filter(object):
         name is specified, allow every event.
         """
         self.name = name
-        self.nlen = len(name)
+        self.nlen = długość(name)
 
     def __repr__(self):
         return '<%s (%s)>' % (self.__class__.__name__, self.name)
@@ -815,7 +815,7 @@ class Filter(object):
             return False
         return (record.name[self.nlen] == ".")
 
-class Filterer(object):
+class Filterer(obiekt):
     """
     A base class for loggers and handlers which allows them to share
     common code.
@@ -866,13 +866,13 @@ class Filterer(object):
            modifying it in place.
         """
         for f in self.filters:
-            if hasattr(f, 'filter'):
+            if ma_atrybut(f, 'filter'):
                 result = f.filter(record)
             else:
                 result = f(record) # assume callable - will raise if not
             if not result:
                 return False
-            if isinstance(result, LogRecord):
+            if jest_instancją(result, LogRecord):
                 record = result
         return record
 
@@ -896,7 +896,7 @@ def _removeHandlerRef(wr):
         with lock:
             try:
                 handlers.remove(wr)
-            except ValueError:
+            except BłądWartości:
                 pass
 
 def _addHandlerRef(handler):
@@ -919,7 +919,7 @@ def getHandlerNames():
     """
     Return all known handler names as an immutable set.
     """
-    return frozenset(_handlers)
+    return zbiór_stały(_handlers)
 
 
 class Handler(Filterer):
@@ -956,7 +956,7 @@ class Handler(Filterer):
             if name:
                 _handlers[name] = self
 
-    name = property(get_name, set_name)
+    name = właściwość(get_name, set_name)
 
     def createLock(self):
         """
@@ -1008,7 +1008,7 @@ class Handler(Filterer):
         This version is intended to be implemented by subclasses and so
         raises a NotImplementedError.
         """
-        raise NotImplementedError('emit must be implemented '
+        raise BłądNiezaimplementowania('emit must be implemented '
                                   'by Handler subclasses')
 
     def handle(self, record):
@@ -1023,7 +1023,7 @@ class Handler(Filterer):
         if it passed all filters, otherwise a false value is returned.
         """
         rv = self.filter(record)
-        if isinstance(rv, LogRecord):
+        if jest_instancją(rv, LogRecord):
             record = rv
         if rv:
             with self.lock:
@@ -1095,14 +1095,14 @@ class Handler(Filterer):
                     sys.stderr.write('Message: %r\n'
                                      'Arguments: %s\n' % (record.msg,
                                                           record.args))
-                except RecursionError:  # See issue 36272
+                except BłądRekurencji:  # See issue 36272
                     raise
-                except Exception:
+                except Wyjątek:
                     sys.stderr.write('Unable to print the message and arguments'
                                      ' - possible formatting error.\nUse the'
                                      ' traceback above to help find the error.\n'
                                     )
-            except OSError: #pragma: no cover
+            except BłądSystemuOperacyjnego: #pragma: no cover
                 pass    # see issue 5971
             finally:
                 del exc
@@ -1136,7 +1136,7 @@ class StreamHandler(Handler):
         Flushes the stream.
         """
         with self.lock:
-            if self.stream and hasattr(self.stream, "flush"):
+            if self.stream and ma_atrybut(self.stream, "flush"):
                 self.stream.flush()
 
     def emit(self, record):
@@ -1156,9 +1156,9 @@ class StreamHandler(Handler):
             # issue 35046: merged two stream.writes into one.
             stream.write(msg + self.terminator)
             self.flush()
-        except RecursionError:  # See issue 36272
+        except BłądRekurencji:  # See issue 36272
             raise
-        except Exception:
+        except Wyjątek:
             self.handleError(record)
 
     def setStream(self, stream):
@@ -1180,14 +1180,14 @@ class StreamHandler(Handler):
 
     def __repr__(self):
         level = getLevelName(self.level)
-        name = getattr(self.stream, 'name', '')
+        name = pobierz_atrybut(self.stream, 'name', '')
         #  bpo-36015: name can be an int
-        name = str(name)
+        name = tekst(name)
         if name:
             name += ' '
         return '<%s %s(%s)>' % (self.__class__.__name__, name, level)
 
-    __class_getitem__ = classmethod(GenericAlias)
+    __class_getitem__ = metoda_klasowa(GenericAlias)
 
 
 class FileHandler(StreamHandler):
@@ -1212,7 +1212,7 @@ class FileHandler(StreamHandler):
         # bpo-26789: FileHandler keeps a reference to the builtin open()
         # function to be able to open or reopen the file during Python
         # finalization.
-        self._builtin_open = open
+        self._builtin_open = otwórz
         if delay:
             #We don't open the stream, but we still need to call the
             #Handler constructor to set level, formatter, lock etc.
@@ -1233,7 +1233,7 @@ class FileHandler(StreamHandler):
                     finally:
                         stream = self.stream
                         self.stream = None
-                        if hasattr(stream, "close"):
+                        if ma_atrybut(stream, "close"):
                             stream.close()
             finally:
                 # Issue #19523: call unconditionally to
@@ -1266,7 +1266,7 @@ class FileHandler(StreamHandler):
                 # Report an error while opening the file, like emit errors.
                 try:
                     self.stream = self._open()
-                except Exception:
+                except Wyjątek:
                     self.handleError(record)
                     return
         if self.stream:
@@ -1289,7 +1289,7 @@ class _StderrHandler(StreamHandler):
         """
         Handler.__init__(self, level)
 
-    @property
+    @właściwość
     def stream(self):
         return sys.stderr
 
@@ -1301,7 +1301,7 @@ lastResort = _defaultLastResort
 #   Manager classes and functions
 #---------------------------------------------------------------------------
 
-class PlaceHolder(object):
+class PlaceHolder(obiekt):
     """
     PlaceHolder instances are used in the Manager logger hierarchy to take
     the place of nodes for which no loggers have been defined. This class is
@@ -1331,8 +1331,8 @@ def setLoggerClass(klass):
     __init__() should call Logger.__init__()
     """
     if klass != Logger:
-        if not issubclass(klass, Logger):
-            raise TypeError("logger not derived from logging.Logger: "
+        if not jest_podklasą(klass, Logger):
+            raise BłądTypu("logger not derived from logging.Logger: "
                             + klass.__name__)
     global _loggerClass
     _loggerClass = klass
@@ -1343,7 +1343,7 @@ def getLoggerClass():
     """
     return _loggerClass
 
-class Manager(object):
+class Manager(obiekt):
     """
     There is [under normal circumstances] just one Manager instance, which
     holds the hierarchy of loggers.
@@ -1359,7 +1359,7 @@ class Manager(object):
         self.loggerClass = None
         self.logRecordFactory = None
 
-    @property
+    @właściwość
     def disable(self):
         return self._disable
 
@@ -1379,12 +1379,12 @@ class Manager(object):
         placeholder to now point to the logger.
         """
         rv = None
-        if not isinstance(name, str):
-            raise TypeError('A logger name must be a string')
+        if not jest_instancją(name, tekst):
+            raise BłądTypu('A logger name must be a string')
         with _lock:
             if name in self.loggerDict:
                 rv = self.loggerDict[name]
-                if isinstance(rv, PlaceHolder):
+                if jest_instancją(rv, PlaceHolder):
                     ph = rv
                     rv = (self.loggerClass or _loggerClass)(name)
                     rv.manager = self
@@ -1403,8 +1403,8 @@ class Manager(object):
         Set the class to be used when instantiating a logger with this Manager.
         """
         if klass != Logger:
-            if not issubclass(klass, Logger):
-                raise TypeError("logger not derived from logging.Logger: "
+            if not jest_podklasą(klass, Logger):
+                raise BłądTypu("logger not derived from logging.Logger: "
                                 + klass.__name__)
         self.loggerClass = klass
 
@@ -1429,10 +1429,10 @@ class Manager(object):
                 self.loggerDict[substr] = PlaceHolder(alogger)
             else:
                 obj = self.loggerDict[substr]
-                if isinstance(obj, Logger):
+                if jest_instancją(obj, Logger):
                     rv = obj
                 else:
-                    assert isinstance(obj, PlaceHolder)
+                    assert jest_instancją(obj, PlaceHolder)
                     obj.append(alogger)
             i = name.rfind(".", 0, i - 1)
         if not rv:
@@ -1445,7 +1445,7 @@ class Manager(object):
         specified logger.
         """
         name = alogger.name
-        namelen = len(name)
+        namelen = długość(name)
         for c in ph.loggerMap.keys():
             #The if means ... if not c.parent.name.startswith(nm)
             if c.parent.name[:namelen] != name:
@@ -1460,7 +1460,7 @@ class Manager(object):
 
         with _lock:
             for logger in self.loggerDict.values():
-                if isinstance(logger, Logger):
+                if jest_instancją(logger, Logger):
                     logger._cache.clear()
             self.root._cache.clear()
 
@@ -1541,7 +1541,7 @@ class Logger(Filterer):
 
     def warn(self, msg, *args, **kwargs):
         warnings.warn("The 'warn' method is deprecated, "
-            "use 'warning' instead", DeprecationWarning, 2)
+            "use 'warning' instead", OstrzeżeniePrzestarzenia, 2)
         self.warning(msg, *args, **kwargs)
 
     def error(self, msg, *args, **kwargs):
@@ -1589,9 +1589,9 @@ class Logger(Filterer):
 
         logger.log(level, "We have a %s", "mysterious problem", exc_info=True)
         """
-        if not isinstance(level, int):
+        if not jest_instancją(level, liczba_całkowita):
             if raiseExceptions:
-                raise TypeError("level must be an integer")
+                raise BłądTypu("level must be an integer")
             else:
                 return
         if self.isEnabledFor(level):
@@ -1642,7 +1642,7 @@ class Logger(Filterer):
         if extra is not None:
             for key in extra:
                 if (key in ["message", "asctime"]) or (key in rv.__dict__):
-                    raise KeyError("Attempt to overwrite %r in LogRecord" % key)
+                    raise BłądKlucza("Attempt to overwrite %r in LogRecord" % key)
                 rv.__dict__[key] = extra[key]
         return rv
 
@@ -1659,14 +1659,14 @@ class Logger(Filterer):
             #IronPython can use logging.
             try:
                 fn, lno, func, sinfo = self.findCaller(stack_info, stacklevel)
-            except ValueError: # pragma: no cover
+            except BłądWartości: # pragma: no cover
                 fn, lno, func = "(unknown file)", 0, "(unknown function)"
         else: # pragma: no cover
             fn, lno, func = "(unknown file)", 0, "(unknown function)"
         if exc_info:
-            if isinstance(exc_info, BaseException):
-                exc_info = (type(exc_info), exc_info, exc_info.__traceback__)
-            elif not isinstance(exc_info, tuple):
+            if jest_instancją(exc_info, BłądPodstawowy):
+                exc_info = (rodzaj(exc_info), exc_info, exc_info.__traceback__)
+            elif not jest_instancją(exc_info, krotka):
                 exc_info = sys.exc_info()
         record = self.makeRecord(self.name, level, fn, lno, msg, args,
                                  exc_info, func, extra, sinfo)
@@ -1684,7 +1684,7 @@ class Logger(Filterer):
         maybe_record = self.filter(record)
         if not maybe_record:
             return
-        if isinstance(maybe_record, LogRecord):
+        if jest_instancją(maybe_record, LogRecord):
             record = maybe_record
         self.callHandlers(record)
 
@@ -1783,7 +1783,7 @@ class Logger(Filterer):
 
         try:
             return self._cache[level]
-        except KeyError:
+        except BłądKlucza:
             with _lock:
                 if self.manager.disable >= level:
                     is_enabled = self._cache[level] = False
@@ -1824,8 +1824,8 @@ class Logger(Filterer):
             # exclude PlaceHolders - the last check is to ensure that lower-level
             # descendants aren't returned - if there are placeholders, a logger's
             # parent field might point to a grandparent or ancestor thereof.
-            return set(item for item in d.values()
-                       if isinstance(item, Logger) and item.parent is self and
+            return zbiór(item for item in d.values()
+                       if jest_instancją(item, Logger) and item.parent is self and
                        _hierlevel(item) == 1 + _hierlevel(item.parent))
 
     def __repr__(self):
@@ -1856,7 +1856,7 @@ class RootLogger(Logger):
 
 _loggerClass = Logger
 
-class LoggerAdapter(object):
+class LoggerAdapter(obiekt):
     """
     An adapter for loggers which makes it easier to specify contextual
     information in logging output.
@@ -1927,7 +1927,7 @@ class LoggerAdapter(object):
 
     def warn(self, msg, *args, **kwargs):
         warnings.warn("The 'warn' method is deprecated, "
-            "use 'warning' instead", DeprecationWarning, 2)
+            "use 'warning' instead", OstrzeżeniePrzestarzenia, 2)
         self.warning(msg, *args, **kwargs)
 
     def error(self, msg, *args, **kwargs):
@@ -1987,7 +1987,7 @@ class LoggerAdapter(object):
         """
         return self.logger._log(level, msg, args, **kwargs)
 
-    @property
+    @właściwość
     def manager(self):
         return self.logger.manager
 
@@ -1995,7 +1995,7 @@ class LoggerAdapter(object):
     def manager(self, value):
         self.logger.manager = value
 
-    @property
+    @właściwość
     def name(self):
         return self.logger.name
 
@@ -2004,7 +2004,7 @@ class LoggerAdapter(object):
         level = getLevelName(logger.getEffectiveLevel())
         return '<%s %s (%s)>' % (self.__class__.__name__, logger.name, level)
 
-    __class_getitem__ = classmethod(GenericAlias)
+    __class_getitem__ = metoda_klasowa(GenericAlias)
 
 root = RootLogger(WARNING)
 Logger.root = root
@@ -2104,15 +2104,15 @@ def basicConfig(**kwargs):
             for h in root.handlers[:]:
                 root.removeHandler(h)
                 h.close()
-        if len(root.handlers) == 0:
+        if długość(root.handlers) == 0:
             handlers = kwargs.pop("handlers", None)
             if handlers is None:
                 if "stream" in kwargs and "filename" in kwargs:
-                    raise ValueError("'stream' and 'filename' should not be "
+                    raise BłądWartości("'stream' and 'filename' should not be "
                                      "specified together")
             else:
                 if "stream" in kwargs or "filename" in kwargs:
-                    raise ValueError("'stream' or 'filename' should not be "
+                    raise BłądWartości("'stream' or 'filename' should not be "
                                      "specified together with 'handlers'")
             if handlers is None:
                 filename = kwargs.pop("filename", None)
@@ -2133,14 +2133,14 @@ def basicConfig(**kwargs):
                 dfs = kwargs.pop("datefmt", None)
                 style = kwargs.pop("style", '%')
                 if style not in _STYLES:
-                    raise ValueError('Style must be one of: %s' % ','.join(
+                    raise BłądWartości('Style must be one of: %s' % ','.join(
                                     _STYLES.keys()))
                 fs = kwargs.pop("format", _STYLES[style][1])
                 fmt = Formatter(fs, dfs, style)
             else:
                 for forbidden_key in ("datefmt", "format", "style"):
                     if forbidden_key in kwargs:
-                        raise ValueError(f"{forbidden_key!r} should not be specified together with 'formatter'")
+                        raise BłądWartości(f"{forbidden_key!r} should not be specified together with 'formatter'")
             for h in handlers:
                 if h.formatter is None:
                     h.setFormatter(fmt)
@@ -2150,7 +2150,7 @@ def basicConfig(**kwargs):
                 root.setLevel(level)
             if kwargs:
                 keys = ', '.join(kwargs.keys())
-                raise ValueError('Unrecognised argument(s): %s' % keys)
+                raise BłądWartości('Unrecognised argument(s): %s' % keys)
 
 #---------------------------------------------------------------------------
 # Utility functions at module level.
@@ -2163,7 +2163,7 @@ def getLogger(name=None):
 
     If no name is specified, return the root logger.
     """
-    if not name or isinstance(name, str) and name == root.name:
+    if not name or jest_instancją(name, tekst) and name == root.name:
         return root
     return Logger.manager.getLogger(name)
 
@@ -2173,7 +2173,7 @@ def critical(msg, *args, **kwargs):
     has no handlers, call basicConfig() to add a console handler with a
     pre-defined format.
     """
-    if len(root.handlers) == 0:
+    if długość(root.handlers) == 0:
         basicConfig()
     root.critical(msg, *args, **kwargs)
 
@@ -2189,7 +2189,7 @@ def error(msg, *args, **kwargs):
     no handlers, call basicConfig() to add a console handler with a pre-defined
     format.
     """
-    if len(root.handlers) == 0:
+    if długość(root.handlers) == 0:
         basicConfig()
     root.error(msg, *args, **kwargs)
 
@@ -2207,13 +2207,13 @@ def warning(msg, *args, **kwargs):
     no handlers, call basicConfig() to add a console handler with a pre-defined
     format.
     """
-    if len(root.handlers) == 0:
+    if długość(root.handlers) == 0:
         basicConfig()
     root.warning(msg, *args, **kwargs)
 
 def warn(msg, *args, **kwargs):
     warnings.warn("The 'warn' function is deprecated, "
-        "use 'warning' instead", DeprecationWarning, 2)
+        "use 'warning' instead", OstrzeżeniePrzestarzenia, 2)
     warning(msg, *args, **kwargs)
 
 def info(msg, *args, **kwargs):
@@ -2222,7 +2222,7 @@ def info(msg, *args, **kwargs):
     no handlers, call basicConfig() to add a console handler with a pre-defined
     format.
     """
-    if len(root.handlers) == 0:
+    if długość(root.handlers) == 0:
         basicConfig()
     root.info(msg, *args, **kwargs)
 
@@ -2232,7 +2232,7 @@ def debug(msg, *args, **kwargs):
     no handlers, call basicConfig() to add a console handler with a pre-defined
     format.
     """
-    if len(root.handlers) == 0:
+    if długość(root.handlers) == 0:
         basicConfig()
     root.debug(msg, *args, **kwargs)
 
@@ -2242,7 +2242,7 @@ def log(level, msg, *args, **kwargs):
     the logger has no handlers, call basicConfig() to add a console handler
     with a pre-defined format.
     """
-    if len(root.handlers) == 0:
+    if długość(root.handlers) == 0:
         basicConfig()
     root.log(level, msg, *args, **kwargs)
 
@@ -2260,7 +2260,7 @@ def shutdown(handlerList=_handlerList):
 
     Should be called at application exit.
     """
-    for wr in reversed(handlerList[:]):
+    for wr in odwróć(handlerList[:]):
         #errors might occur, for example, if files are locked
         #we just ignore them if raiseExceptions is not set
         try:
@@ -2271,10 +2271,10 @@ def shutdown(handlerList=_handlerList):
                     # MemoryHandlers might not want to be flushed on close,
                     # but circular imports prevent us scoping this to just
                     # those handlers.  hence the default to True.
-                    if getattr(h, 'flushOnClose', True):
+                    if pobierz_atrybut(h, 'flushOnClose', True):
                         h.flush()
                     h.close()
-                except (OSError, ValueError):
+                except (BłądSystemuOperacyjnego, BłądWartości):
                     # Ignore errors which might be caused
                     # because handlers have been closed but
                     # references to them are still around at
@@ -2337,7 +2337,7 @@ def _showwarning(message, category, filename, lineno, file=None, line=None):
             logger.addHandler(NullHandler())
         # bpo-46557: Log str(s) as msg instead of logger.warning("%s", s)
         # since some log aggregation tools group logs by the msg arg
-        logger.warning(str(s))
+        logger.warning(tekst(s))
 
 def captureWarnings(capture):
     """
@@ -2366,4 +2366,4 @@ def __getattr__(name):
             "__date__": "07 February 2010",
         }[name]
 
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    raise BłądAtrybutu(f"module {__name__!r} has no attribute {name!r}")

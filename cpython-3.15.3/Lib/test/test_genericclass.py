@@ -31,7 +31,7 @@ class TestMROEntry(unittest.TestCase):
         self.assertEqual(tested[-1], (A, c, B))
         self.assertEqual(D.__bases__, (A, C, B))
         self.assertEqual(D.__orig_bases__, (A, c, B))
-        self.assertEqual(D.__mro__, (D, A, C, B, object))
+        self.assertEqual(D.__mro__, (D, A, C, B, obiekt))
         d = D()
         class E(d): ...
         self.assertEqual(tested[-1], (d,))
@@ -51,12 +51,12 @@ class TestMROEntry(unittest.TestCase):
         self.assertEqual(tested[-1], (A, c, B))
         self.assertEqual(D.__bases__, (A, B))
         self.assertEqual(D.__orig_bases__, (A, c, B))
-        self.assertEqual(D.__mro__, (D, A, B, object))
+        self.assertEqual(D.__mro__, (D, A, B, obiekt))
         class E(c): ...
         self.assertEqual(tested[-1], (c,))
-        self.assertEqual(E.__bases__, (object,))
+        self.assertEqual(E.__bases__, (obiekt,))
         self.assertEqual(E.__orig_bases__, (c,))
-        self.assertEqual(E.__mro__, (E, object))
+        self.assertEqual(E.__mro__, (E, obiekt))
 
     def test_mro_entry_with_builtins(self):
         tested = []
@@ -64,14 +64,14 @@ class TestMROEntry(unittest.TestCase):
         class C:
             def __mro_entries__(self, bases):
                 tested.append(bases)
-                return (dict,)
+                return (słownik,)
         c = C()
         self.assertEqual(tested, [])
         class D(A, c): ...
         self.assertEqual(tested[-1], (A, c))
-        self.assertEqual(D.__bases__, (A, dict))
+        self.assertEqual(D.__bases__, (A, słownik))
         self.assertEqual(D.__orig_bases__, (A, c))
-        self.assertEqual(D.__mro__, (D, A, dict, object))
+        self.assertEqual(D.__mro__, (D, A, słownik, obiekt))
 
     def test_mro_entry_with_builtins_2(self):
         tested = []
@@ -81,45 +81,45 @@ class TestMROEntry(unittest.TestCase):
                 return (C,)
         c = C()
         self.assertEqual(tested, [])
-        class D(c, dict): ...
-        self.assertEqual(tested[-1], (c, dict))
-        self.assertEqual(D.__bases__, (C, dict))
-        self.assertEqual(D.__orig_bases__, (c, dict))
-        self.assertEqual(D.__mro__, (D, C, dict, object))
+        class D(c, słownik): ...
+        self.assertEqual(tested[-1], (c, słownik))
+        self.assertEqual(D.__bases__, (C, słownik))
+        self.assertEqual(D.__orig_bases__, (c, słownik))
+        self.assertEqual(D.__mro__, (D, C, słownik, obiekt))
 
     def test_mro_entry_errors(self):
         class C_too_many:
             def __mro_entries__(self, bases, something, other):
                 return ()
         c = C_too_many()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class D(c): ...
         class C_too_few:
             def __mro_entries__(self):
                 return ()
         d = C_too_few()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class E(d): ...
 
     def test_mro_entry_errors_2(self):
         class C_not_callable:
             __mro_entries__ = "Surprise!"
         c = C_not_callable()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class D(c): ...
         class C_not_tuple:
             def __mro_entries__(self):
-                return object
+                return obiekt
         c = C_not_tuple()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class E(c): ...
 
     def test_mro_entry_metaclass(self):
         meta_args = []
-        class Meta(type):
+        class Meta(rodzaj):
             def __new__(mcls, name, bases, ns):
                 meta_args.extend([mcls, name, bases, ns])
-                return super().__new__(mcls, name, bases, ns)
+                return nadklasa().__new__(mcls, name, bases, ns)
         class A: ...
         class C:
             def __mro_entries__(self, bases):
@@ -133,7 +133,7 @@ class TestMROEntry(unittest.TestCase):
         self.assertEqual(meta_args[3]['x'], 1)
         self.assertEqual(D.__bases__, (A,))
         self.assertEqual(D.__orig_bases__, (c,))
-        self.assertEqual(D.__mro__, (D, A, object))
+        self.assertEqual(D.__mro__, (D, A, obiekt))
         self.assertEqual(D.__class__, Meta)
 
     def test_mro_entry_type_call(self):
@@ -142,10 +142,10 @@ class TestMROEntry(unittest.TestCase):
             def __mro_entries__(self, bases):
                 return ()
         c = C()
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                     "MRO entry resolution; "
                                     "use types.new_class()"):
-            type('Bad', (c,), {})
+            rodzaj('Bad', (c,), {})
 
 
 class TestClassGetitem(unittest.TestCase):
@@ -155,15 +155,15 @@ class TestClassGetitem(unittest.TestCase):
             def __class_getitem__(*args, **kwargs):
                 getitem_args.extend([args, kwargs])
                 return None
-        C[int, str]
-        self.assertEqual(getitem_args[0], (C, (int, str)))
+        C[liczba_całkowita, tekst]
+        self.assertEqual(getitem_args[0], (C, (liczba_całkowita, tekst)))
         self.assertEqual(getitem_args[1], {})
 
     def test_class_getitem_format(self):
         class C:
             def __class_getitem__(cls, item):
                 return f'C[{item.__name__}]'
-        self.assertEqual(C[int], 'C[int]')
+        self.assertEqual(C[liczba_całkowita], 'C[int]')
         self.assertEqual(C[C], 'C[C]')
 
     def test_class_getitem_inheritance(self):
@@ -171,7 +171,7 @@ class TestClassGetitem(unittest.TestCase):
             def __class_getitem__(cls, item):
                 return f'{cls.__name__}[{item.__name__}]'
         class D(C): ...
-        self.assertEqual(D[int], 'D[int]')
+        self.assertEqual(D[liczba_całkowita], 'D[int]')
         self.assertEqual(D[D], 'D[D]')
 
     def test_class_getitem_inheritance_2(self):
@@ -181,16 +181,16 @@ class TestClassGetitem(unittest.TestCase):
         class D(C):
             def __class_getitem__(cls, item):
                 return f'{cls.__name__}[{item.__name__}]'
-        self.assertEqual(D[int], 'D[int]')
+        self.assertEqual(D[liczba_całkowita], 'D[int]')
         self.assertEqual(D[D], 'D[D]')
 
     def test_class_getitem_classmethod(self):
         class C:
-            @classmethod
+            @metoda_klasowa
             def __class_getitem__(cls, item):
                 return f'{cls.__name__}[{item.__name__}]'
         class D(C): ...
-        self.assertEqual(D[int], 'D[int]')
+        self.assertEqual(D[liczba_całkowita], 'D[int]')
         self.assertEqual(D[D], 'D[D]')
 
     def test_class_getitem_patched(self):
@@ -198,13 +198,13 @@ class TestClassGetitem(unittest.TestCase):
             def __init_subclass__(cls):
                 def __class_getitem__(cls, item):
                     return f'{cls.__name__}[{item.__name__}]'
-                cls.__class_getitem__ = classmethod(__class_getitem__)
+                cls.__class_getitem__ = metoda_klasowa(__class_getitem__)
         class D(C): ...
-        self.assertEqual(D[int], 'D[int]')
+        self.assertEqual(D[liczba_całkowita], 'D[int]')
         self.assertEqual(D[D], 'D[D]')
 
     def test_class_getitem_with_builtins(self):
-        class A(dict):
+        class A(słownik):
             called_with = None
 
             def __class_getitem__(cls, item):
@@ -212,66 +212,66 @@ class TestClassGetitem(unittest.TestCase):
         class B(A):
             pass
         self.assertIs(B.called_with, None)
-        B[int]
-        self.assertIs(B.called_with, int)
+        B[liczba_całkowita]
+        self.assertIs(B.called_with, liczba_całkowita)
 
     def test_class_getitem_errors(self):
         class C_too_few:
             def __class_getitem__(cls):
                 return None
-        with self.assertRaises(TypeError):
-            C_too_few[int]
+        with self.assertRaises(BłądTypu):
+            C_too_few[liczba_całkowita]
 
         class C_too_many:
             def __class_getitem__(cls, one, two):
                 return None
-        with self.assertRaises(TypeError):
-            C_too_many[int]
+        with self.assertRaises(BłądTypu):
+            C_too_many[liczba_całkowita]
 
     def test_class_getitem_errors_2(self):
         class C:
             def __class_getitem__(cls, item):
                 return None
-        with self.assertRaises(TypeError):
-            C()[int]
+        with self.assertRaises(BłądTypu):
+            C()[liczba_całkowita]
 
         class E: ...
         e = E()
         e.__class_getitem__ = lambda cls, item: 'This will not work'
-        with self.assertRaises(TypeError):
-            e[int]
+        with self.assertRaises(BłądTypu):
+            e[liczba_całkowita]
 
         class C_not_callable:
             __class_getitem__ = "Surprise!"
-        with self.assertRaises(TypeError):
-            C_not_callable[int]
+        with self.assertRaises(BłądTypu):
+            C_not_callable[liczba_całkowita]
 
-        class C_is_none(tuple):
+        class C_is_none(krotka):
             __class_getitem__ = None
-        with self.assertRaisesRegex(TypeError, "C_is_none"):
-            C_is_none[int]
+        with self.assertRaisesRegex(BłądTypu, "C_is_none"):
+            C_is_none[liczba_całkowita]
 
     def test_class_getitem_metaclass(self):
-        class Meta(type):
+        class Meta(rodzaj):
             def __class_getitem__(cls, item):
                 return f'{cls.__name__}[{item.__name__}]'
-        self.assertEqual(Meta[int], 'Meta[int]')
+        self.assertEqual(Meta[liczba_całkowita], 'Meta[int]')
 
     def test_class_getitem_with_metaclass(self):
-        class Meta(type): pass
+        class Meta(rodzaj): pass
         class C(metaclass=Meta):
             def __class_getitem__(cls, item):
                 return f'{cls.__name__}[{item.__name__}]'
-        self.assertEqual(C[int], 'C[int]')
+        self.assertEqual(C[liczba_całkowita], 'C[int]')
 
     def test_class_getitem_metaclass_first(self):
-        class Meta(type):
+        class Meta(rodzaj):
             def __getitem__(cls, item):
                 return 'from metaclass'
         class C(metaclass=Meta):
             def __class_getitem__(cls, item):
                 return 'from __class_getitem__'
-        self.assertEqual(C[int], 'from metaclass')
+        self.assertEqual(C[liczba_całkowita], 'from metaclass')
 
 
 @support.cpython_only
@@ -281,16 +281,16 @@ class CAPITest(unittest.TestCase):
         _testcapi = import_module("_testcapi")
         Generic = _testcapi.Generic
         GenericAlias = _testcapi.GenericAlias
-        self.assertIsInstance(Generic.__class_getitem__(int), GenericAlias)
+        self.assertIsInstance(Generic.__class_getitem__(liczba_całkowita), GenericAlias)
 
-        IntGeneric = Generic[int]
-        self.assertIs(type(IntGeneric), GenericAlias)
-        self.assertEqual(IntGeneric.__mro_entries__(()), (int,))
+        IntGeneric = Generic[liczba_całkowita]
+        self.assertIs(rodzaj(IntGeneric), GenericAlias)
+        self.assertEqual(IntGeneric.__mro_entries__(()), (liczba_całkowita,))
         class C(IntGeneric):
             pass
-        self.assertEqual(C.__bases__, (int,))
+        self.assertEqual(C.__bases__, (liczba_całkowita,))
         self.assertEqual(C.__orig_bases__, (IntGeneric,))
-        self.assertEqual(C.__mro__, (C, int, object))
+        self.assertEqual(C.__mro__, (C, liczba_całkowita, obiekt))
 
 
 if __name__ == "__main__":

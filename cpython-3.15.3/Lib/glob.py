@@ -40,7 +40,7 @@ def glob(pathname, *, root_dir=None, dir_fd=None, recursive=False,
     If `recursive` is true, the pattern '**' will match any files and
     zero or more directories and subdirectories.
     """
-    return list(iglob(pathname, root_dir=root_dir, dir_fd=dir_fd, recursive=recursive,
+    return lista(iglob(pathname, root_dir=root_dir, dir_fd=dir_fd, recursive=recursive,
                       include_hidden=include_hidden))
 
 def iglob(pathname, *, root_dir=None, dir_fd=None, recursive=False,
@@ -80,10 +80,10 @@ def iglob(pathname, *, root_dir=None, dir_fd=None, recursive=False,
                 include_hidden=include_hidden)
     if not pathname or recursive and _isrecursive(pathname[:2]):
         try:
-            s = next(it)  # skip empty string
+            s = następny(it)  # skip empty string
             if s:
                 it = itertools.chain((s,), it)
-        except StopIteration:
+        except ZatrzymanieIteracji:
             pass
     return it
 
@@ -170,12 +170,12 @@ def _iterdir(dirname, dir_fd, dironly):
                 fd = arg = os.open(dirname, _dir_open_flags, dir_fd=dir_fd)
             else:
                 arg = dir_fd
-            if isinstance(dirname, bytes):
+            if jest_instancją(dirname, bajty):
                 fsencode = os.fsencode
         elif dirname:
             arg = dirname
-        elif isinstance(dirname, bytes):
-            arg = bytes(os.curdir, 'ASCII')
+        elif jest_instancją(dirname, bajty):
+            arg = bajty(os.curdir, 'ASCII')
         else:
             arg = os.curdir
         try:
@@ -187,17 +187,17 @@ def _iterdir(dirname, dir_fd, dironly):
                                 yield fsencode(entry.name)
                             else:
                                 yield entry.name
-                    except OSError:
+                    except BłądSystemuOperacyjnego:
                         pass
         finally:
             if fd is not None:
                 os.close(fd)
-    except OSError:
+    except BłądSystemuOperacyjnego:
         return
 
 def _listdir(dirname, dir_fd, dironly):
     with contextlib.closing(_iterdir(dirname, dir_fd, dironly)) as it:
-        return list(it)
+        return lista(it)
 
 # Recursively yields relative pathnames inside a literal directory.
 def _rlistdir(dirname, dir_fd, dironly, include_hidden=False):
@@ -217,7 +217,7 @@ def _lexists(pathname, dir_fd):
         return os.path.lexists(pathname)
     try:
         os.lstat(pathname, dir_fd=dir_fd)
-    except (OSError, ValueError):
+    except (BłądSystemuOperacyjnego, BłądWartości):
         return False
     else:
         return True
@@ -228,7 +228,7 @@ def _isdir(pathname, dir_fd):
         return os.path.isdir(pathname)
     try:
         st = os.stat(pathname, dir_fd=dir_fd)
-    except (OSError, ValueError):
+    except (BłądSystemuOperacyjnego, BłądWartości):
         return False
     else:
         return stat.S_ISDIR(st.st_mode)
@@ -243,7 +243,7 @@ magic_check = re.compile('([*?[])')
 magic_check_bytes = re.compile(b'([*?[])')
 
 def has_magic(s):
-    if isinstance(s, bytes):
+    if jest_instancją(s, bajty):
         match = magic_check_bytes.search(s)
     else:
         match = magic_check.search(s)
@@ -253,7 +253,7 @@ def _ishidden(path):
     return path[0] in ('.', b'.'[0])
 
 def _isrecursive(pattern):
-    if isinstance(pattern, bytes):
+    if jest_instancją(pattern, bajty):
         return pattern == b'**'
     else:
         return pattern == '**'
@@ -264,7 +264,7 @@ def escape(pathname):
     # Escaping is done by wrapping any of "*?[" between square brackets.
     # Metacharacters do not work in the drive part and shouldn't be escaped.
     drive, pathname = os.path.splitdrive(pathname)
-    if isinstance(pathname, bytes):
+    if jest_instancją(pathname, bajty):
         pathname = magic_check_bytes.sub(br'[\1]', pathname)
     else:
         pathname = magic_check.sub(r'[\1]', pathname)
@@ -272,8 +272,8 @@ def escape(pathname):
 
 
 _special_parts = ('', '.', '..')
-_dir_open_flags = os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0)
-_no_recurse_symlinks = object()
+_dir_open_flags = os.O_RDONLY | pobierz_atrybut(os, 'O_DIRECTORY', 0)
+_no_recurse_symlinks = obiekt()
 
 
 def translate(pat, *, recursive=False, include_hidden=False, seps=None):
@@ -294,8 +294,8 @@ def translate(pat, *, recursive=False, include_hidden=False, seps=None):
             seps = (os.path.sep, os.path.altsep)
         else:
             seps = os.path.sep
-    escaped_seps = ''.join(map(re.escape, seps))
-    any_sep = f'[{escaped_seps}]' if len(seps) > 1 else escaped_seps
+    escaped_seps = ''.join(przekształć(re.escape, seps))
+    any_sep = f'[{escaped_seps}]' if długość(seps) > 1 else escaped_seps
     not_sep = f'[^{escaped_seps}]'
     if include_hidden:
         one_last_segment = f'{not_sep}+'
@@ -310,8 +310,8 @@ def translate(pat, *, recursive=False, include_hidden=False, seps=None):
 
     results = []
     parts = re.split(any_sep, pat)
-    last_part_idx = len(parts) - 1
-    for idx, part in enumerate(parts):
+    last_part_idx = długość(parts) - 1
+    for idx, part in wylicz(parts):
         if part == '*':
             results.append(one_segment if idx < last_part_idx else one_last_segment)
         elif recursive and part == '**':
@@ -352,29 +352,29 @@ class _GlobberBase:
 
     # Abstract methods
 
-    @staticmethod
+    @metoda_statyczna
     def lexists(path):
         """Implements os.path.lexists().
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
-    @staticmethod
+    @metoda_statyczna
     def scandir(path):
         """Like os.scandir(), but generates (entry, name, path) tuples.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
-    @staticmethod
+    @metoda_statyczna
     def concat_path(path, text):
         """Implements path concatenation.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
-    @staticmethod
+    @metoda_statyczna
     def stringify_path(path):
         """Converts the path to a string object
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     # High-level methods
 
@@ -436,14 +436,14 @@ class _GlobberBase:
         """
 
         match = None if part == '*' else self.compile(part)
-        dir_only = bool(parts)
+        dir_only = logiczna(parts)
         if dir_only:
             select_next = self.selector(parts)
 
         def select_wildcard(path, exists=False):
             try:
                 entries = self.scandir(path)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
             else:
                 for entry, entry_name, entry_path in entries:
@@ -452,7 +452,7 @@ class _GlobberBase:
                             try:
                                 if not entry.is_dir():
                                     continue
-                            except OSError:
+                            except BłądSystemuOperacyjnego:
                                 continue
                             entry_path = self.concat_path(entry_path, self.sep)
                             yield from select_next(entry_path, exists=True)
@@ -480,12 +480,12 @@ class _GlobberBase:
                 part += self.sep + parts.pop()
 
         match = None if part == '**' else self.compile(part)
-        dir_only = bool(parts)
+        dir_only = logiczna(parts)
         select_next = self.selector(parts)
 
         def select_recursive(path, exists=False):
             path_str = self.stringify_path(path)
-            match_pos = len(path_str)
+            match_pos = długość(path_str)
             if match is None or match(path_str, match_pos):
                 yield from select_next(path, exists)
             stack = [path]
@@ -496,7 +496,7 @@ class _GlobberBase:
             path = stack.pop()
             try:
                 entries = self.scandir(path)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
             else:
                 for entry, _entry_name, entry_path in entries:
@@ -504,7 +504,7 @@ class _GlobberBase:
                     try:
                         if entry.is_dir(follow_symlinks=follow_symlinks):
                             is_dir = True
-                    except OSError:
+                    except BłądSystemuOperacyjnego:
                         pass
 
                     if is_dir or not dir_only:
@@ -537,17 +537,17 @@ class _GlobberBase:
 class _StringGlobber(_GlobberBase):
     """Provides shell-style pattern matching and globbing for string paths.
     """
-    lexists = staticmethod(os.path.lexists)
+    lexists = metoda_statyczna(os.path.lexists)
     concat_path = operator.add
 
-    @staticmethod
+    @metoda_statyczna
     def scandir(path):
         # We must close the scandir() object before proceeding to
         # avoid exhausting file descriptors when globbing deep trees.
         with os.scandir(path) as scandir_it:
-            entries = list(scandir_it)
+            entries = lista(scandir_it)
         return ((entry, entry.name, entry.path) for entry in entries)
 
-    @staticmethod
+    @metoda_statyczna
     def stringify_path(path):
         return path  # Already a string.

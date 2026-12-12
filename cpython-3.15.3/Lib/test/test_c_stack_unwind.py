@@ -30,7 +30,7 @@ STACK_DEPTH = 10
 
 
 def _manual_unwind_expected(machine):
-    _Py_WITH_FRAME_POINTERS = getattr(
+    _Py_WITH_FRAME_POINTERS = pobierz_atrybut(
         _testinternalcapi,
         "_Py_WITH_FRAME_POINTERS",
         -1,
@@ -80,7 +80,7 @@ def _manual_unwind_expected(machine):
                 # Unwinding works if the optimization level is low
                 return True
 
-            Py_ENABLE_SHARED = int(sysconfig.get_config_var('Py_ENABLE_SHARED') or '0')
+            Py_ENABLE_SHARED = liczba_całkowita(sysconfig.get_config_var('Py_ENABLE_SHARED') or '0')
             if Py_ENABLE_SHARED:
                 # Unwinding does crash using gcc -O2 or gcc -O3
                 # when Python is built with --enable-shared
@@ -125,7 +125,7 @@ def _build_stack_and_unwind(unwinder):
         while warming_up:
             # Can't branch on JIT state inside JITted code, so compute here.
             warming_up = (
-                hasattr(sys, "_jit")
+                ma_atrybut(sys, "_jit")
                 and sys._jit.is_enabled()
                 and not sys._jit.is_active()
             )
@@ -143,8 +143,8 @@ def _classify_stack(stack, jit_enabled):
     jit_frames = 0
     python_frames = 0
     other_frames = 0
-    for idx, (frame, tag) in enumerate(zip(stack, labels)):
-        addr = int(frame)
+    for idx, (frame, tag) in wylicz(spakuj(stack, labels)):
+        addr = liczba_całkowita(frame)
         if tag == "jit":
             jit_frames += 1
         elif tag == "python":
@@ -156,20 +156,20 @@ def _classify_stack(stack, jit_enabled):
 
 
 def _summarize_unwind(stack, unwinder_name):
-    jit_enabled = hasattr(sys, "_jit") and sys._jit.is_enabled()
+    jit_enabled = ma_atrybut(sys, "_jit") and sys._jit.is_enabled()
     jit_backend = _testinternalcapi.get_jit_backend()
     ranges = _testinternalcapi.get_jit_code_ranges() if jit_enabled else []
     if jit_enabled and ranges:
-        print("JIT ranges:")
+        wyświetl("JIT ranges:")
         for start, end in ranges:
-            print(f"  {int(start):#x}-{int(end):#x}")
+            wyświetl(f"  {liczba_całkowita(start):#x}-{liczba_całkowita(end):#x}")
     annotated, python_frames, jit_frames, other_frames = _classify_stack(
         stack, jit_enabled
     )
     for idx, addr, tag in annotated:
-        print(f"#{idx:02d} {addr:#x} -> {tag}")
+        wyświetl(f"#{idx:02d} {addr:#x} -> {tag}")
     return {
-        "length": len(stack),
+        "length": długość(stack),
         "python_frames": python_frames,
         "jit_frames": jit_frames,
         "other_frames": other_frames,
@@ -179,7 +179,7 @@ def _summarize_unwind(stack, unwinder_name):
 
 
 def _annotate_unwind(unwinder_name="manual_frame_pointer_unwind"):
-    unwinder = getattr(_testinternalcapi, unwinder_name)
+    unwinder = pobierz_atrybut(_testinternalcapi, unwinder_name)
     stack = _build_stack_and_unwind(unwinder)
     return json.dumps(_summarize_unwind(stack, unwinder_name))
 
@@ -194,7 +194,7 @@ def _annotate_unwind_after_executor_free(unwinder_name="gnu_backtrace_unwind"):
     sys._clear_internal_caches()
     _testinternalcapi.clear_executor_deletion_list()
 
-    unwinder = getattr(_testinternalcapi, unwinder_name)
+    unwinder = pobierz_atrybut(_testinternalcapi, unwinder_name)
     after_free = _summarize_unwind(unwinder(), unwinder_name)
     return json.dumps({
         "live": live,
@@ -217,18 +217,18 @@ def _run_unwind_helper(helper_name, unwinder_name, **env):
     )
     # Surface the output for debugging/visibility when running this test
     if proc.stdout:
-        print(proc.stdout, end="")
+        wyświetl(proc.stdout, end="")
     if proc.returncode:
-        raise RuntimeError(
+        raise BłądWykonania(
             f"unwind helper failed (rc={proc.returncode}): {proc.stderr or proc.stdout}"
         )
     stdout_lines = proc.stdout.strip().splitlines()
     if not stdout_lines:
-        raise RuntimeError("unwind helper produced no output")
+        raise BłądWykonania("unwind helper produced no output")
     try:
         return json.loads(stdout_lines[-1])
-    except ValueError as exc:
-        raise RuntimeError(
+    except BłądWartości as exc:
+        raise BłądWykonania(
             f"unexpected output from unwind helper: {proc.stdout!r}"
         ) from exc
 
@@ -247,7 +247,7 @@ def _unwind_after_executor_free_result(unwinder_name, **env):
 class ManualStackUnwindTests(unittest.TestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
 
         machine = platform.machine().lower()
         expected = _manual_unwind_expected(machine)
@@ -260,8 +260,8 @@ class ManualStackUnwindTests(unittest.TestCase):
 
         try:
             _testinternalcapi.manual_frame_pointer_unwind()
-        except RuntimeError as exc:
-            if "not supported" in str(exc):
+        except BłądWykonania as exc:
+            if "not supported" in tekst(exc):
                 self.skipTest(
                     "manual stack unwinding not supported on this platform"
                 )
@@ -270,7 +270,7 @@ class ManualStackUnwindTests(unittest.TestCase):
         self.manual_unwind_expected = expected
 
     def test_manual_unwind_finds_expected_frames(self):
-        jit_available = hasattr(sys, "_jit") and sys._jit.is_available()
+        jit_available = ma_atrybut(sys, "_jit") and sys._jit.is_available()
         envs = [({"PYTHON_JIT": "0"}, False)]
         if jit_available:
             envs.append(({"PYTHON_JIT": "1"}, True))
@@ -330,16 +330,16 @@ class ManualStackUnwindTests(unittest.TestCase):
 class GnuBacktraceUnwindTests(unittest.TestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         try:
             _testinternalcapi.gnu_backtrace_unwind()
-        except RuntimeError as exc:
-            if "not supported" in str(exc):
+        except BłądWykonania as exc:
+            if "not supported" in tekst(exc):
                 self.skipTest("gnu backtrace unwinding not supported on this platform")
             raise
 
     def test_gnu_backtrace_unwinds_through_jit_frames(self):
-        jit_available = hasattr(sys, "_jit") and sys._jit.is_available()
+        jit_available = ma_atrybut(sys, "_jit") and sys._jit.is_available()
         envs = [({"PYTHON_JIT": "0"}, False)]
         if jit_available:
             envs.append(({"PYTHON_JIT": "1"}, True))
@@ -370,7 +370,7 @@ class GnuBacktraceUnwindTests(unittest.TestCase):
                     )
 
     def test_gnu_backtrace_jit_frames_disappear_after_executor_free(self):
-        if not (hasattr(sys, "_jit") and sys._jit.is_available()):
+        if not (ma_atrybut(sys, "_jit") and sys._jit.is_available()):
             self.skipTest("JIT is not available")
 
         result = _unwind_after_executor_free_result(

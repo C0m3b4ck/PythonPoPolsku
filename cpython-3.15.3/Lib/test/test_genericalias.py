@@ -20,7 +20,7 @@ from logging import LoggerAdapter, StreamHandler
 from mailbox import Mailbox
 try:
     import ctypes
-except ImportError:
+except BłądImportu:
     ctypes = None
 from difflib import SequenceMatcher
 from filecmp import dircmp
@@ -33,7 +33,7 @@ try:
     from multiprocessing.queues import SimpleQueue as MPSimpleQueue
     from multiprocessing.queues import Queue as MPQueue
     from multiprocessing.queues import JoinableQueue as MPJoinableQueue
-except ImportError:
+except BłądImportu:
     # _multiprocessing module is optional
     ValueProxy = None
     DictProxy = None
@@ -44,7 +44,7 @@ except ImportError:
     MPJoinableQueue = None
 try:
     from multiprocessing.shared_memory import ShareableList
-except ImportError:
+except BłądImportu:
     # multiprocessing.shared_memory is not available on e.g. Android
     ShareableList = None
 from os import DirEntry
@@ -57,7 +57,7 @@ from queue import Queue, SimpleQueue
 from weakref import WeakSet, ReferenceType, ref
 try:
     from tkinter import Event
-except ImportError:
+except BłądImportu:
     Event = None
 from string.templatelib import Template, Interpolation
 
@@ -69,40 +69,40 @@ V = TypeVar('V')
 
 _UNPACKED_TUPLES = [
     # Unpacked tuple using `*`
-    (*tuple[int],)[0],
-    (*tuple[T],)[0],
-    (*tuple[int, str],)[0],
-    (*tuple[int, ...],)[0],
-    (*tuple[T, ...],)[0],
-    tuple[*tuple[int, ...]],
-    tuple[*tuple[T, ...]],
-    tuple[str, *tuple[int, ...]],
-    tuple[*tuple[int, ...], str],
-    tuple[float, *tuple[int, ...], str],
-    tuple[*tuple[*tuple[int, ...]]],
+    (*krotka[liczba_całkowita],)[0],
+    (*krotka[T],)[0],
+    (*krotka[liczba_całkowita, tekst],)[0],
+    (*krotka[liczba_całkowita, ...],)[0],
+    (*krotka[T, ...],)[0],
+    krotka[*krotka[liczba_całkowita, ...]],
+    krotka[*krotka[T, ...]],
+    krotka[tekst, *krotka[liczba_całkowita, ...]],
+    krotka[*krotka[liczba_całkowita, ...], tekst],
+    krotka[liczba_zmiennoprzecinkowa, *krotka[liczba_całkowita, ...], tekst],
+    krotka[*krotka[*krotka[liczba_całkowita, ...]]],
     # Unpacked tuple using `Unpack`
-    Unpack[tuple[int]],
-    Unpack[tuple[T]],
-    Unpack[tuple[int, str]],
-    Unpack[tuple[int, ...]],
-    Unpack[tuple[T, ...]],
-    tuple[Unpack[tuple[int, ...]]],
-    tuple[Unpack[tuple[T, ...]]],
-    tuple[str, Unpack[tuple[int, ...]]],
-    tuple[Unpack[tuple[int, ...]], str],
-    tuple[float, Unpack[tuple[int, ...]], str],
-    tuple[Unpack[tuple[Unpack[tuple[int, ...]]]]],
+    Unpack[krotka[liczba_całkowita]],
+    Unpack[krotka[T]],
+    Unpack[krotka[liczba_całkowita, tekst]],
+    Unpack[krotka[liczba_całkowita, ...]],
+    Unpack[krotka[T, ...]],
+    krotka[Unpack[krotka[liczba_całkowita, ...]]],
+    krotka[Unpack[krotka[T, ...]]],
+    krotka[tekst, Unpack[krotka[liczba_całkowita, ...]]],
+    krotka[Unpack[krotka[liczba_całkowita, ...]], tekst],
+    krotka[liczba_zmiennoprzecinkowa, Unpack[krotka[liczba_całkowita, ...]], tekst],
+    krotka[Unpack[krotka[Unpack[krotka[liczba_całkowita, ...]]]]],
     # Unpacked tuple using `*` AND `Unpack`
-    tuple[Unpack[tuple[*tuple[int, ...]]]],
-    tuple[*tuple[Unpack[tuple[int, ...]]]],
+    krotka[Unpack[krotka[*krotka[liczba_całkowita, ...]]]],
+    krotka[*krotka[Unpack[krotka[liczba_całkowita, ...]]]],
 ]
 
 
 class BaseTest(unittest.TestCase):
     """Test basics."""
-    generic_types = [type, tuple, list, dict, frozendict,
-                     set, frozenset, enumerate, memoryview,
-                     slice,
+    generic_types = [rodzaj, krotka, lista, słownik, słownik_stały,
+                     zbiór, zbiór_stały, wylicz, widok_pamięci,
+                     wycinek,
                      defaultdict, deque,
                      SequenceMatcher,
                      dircmp,
@@ -140,8 +140,8 @@ class BaseTest(unittest.TestCase):
                      Morsel,
                      DictReader, DictWriter,
                      array,
-                     staticmethod,
-                     classmethod,
+                     metoda_statyczna,
+                     metoda_klasowa,
                      Template,
                      Interpolation,
                     ]
@@ -159,27 +159,27 @@ class BaseTest(unittest.TestCase):
                 continue
             tname = t.__name__
             with self.subTest(f"Testing {tname}"):
-                alias = t[int]
+                alias = t[liczba_całkowita]
                 self.assertIs(alias.__origin__, t)
-                self.assertEqual(alias.__args__, (int,))
+                self.assertEqual(alias.__args__, (liczba_całkowita,))
                 self.assertEqual(alias.__parameters__, ())
 
     def test_unsubscriptable(self):
-        for t in int, str, float, Sized, Hashable:
+        for t in liczba_całkowita, tekst, liczba_zmiennoprzecinkowa, Sized, Hashable:
             tname = t.__name__
             with self.subTest(f"Testing {tname}"):
-                with self.assertRaisesRegex(TypeError, tname):
-                    t[int]
+                with self.assertRaisesRegex(BłądTypu, tname):
+                    t[liczba_całkowita]
 
     def test_instantiate(self):
-        for t in tuple, list, dict, set, frozenset, defaultdict, deque:
+        for t in krotka, lista, słownik, zbiór, zbiór_stały, defaultdict, deque:
             tname = t.__name__
             with self.subTest(f"Testing {tname}"):
-                alias = t[int]
+                alias = t[liczba_całkowita]
                 self.assertEqual(alias(), t())
-                if t is dict:
-                    self.assertEqual(alias(iter([('a', 1), ('b', 2)])), dict(a=1, b=2))
-                    self.assertEqual(alias(a=1, b=2), dict(a=1, b=2))
+                if t is słownik:
+                    self.assertEqual(alias(iterator([('a', 1), ('b', 2)])), słownik(a=1, b=2))
+                    self.assertEqual(alias(a=1, b=2), słownik(a=1, b=2))
                 elif t is defaultdict:
                     def default():
                         return 'value'
@@ -187,10 +187,10 @@ class BaseTest(unittest.TestCase):
                     d = defaultdict(default)
                     self.assertEqual(a['test'], d['test'])
                 else:
-                    self.assertEqual(alias(iter((1, 2, 3))), t((1, 2, 3)))
+                    self.assertEqual(alias(iterator((1, 2, 3))), t((1, 2, 3)))
 
     def test_unbound_methods(self):
-        t = list[int]
+        t = lista[liczba_całkowita]
         a = t()
         t.append(a, 'foo')
         self.assertEqual(a, ['foo'])
@@ -199,51 +199,51 @@ class BaseTest(unittest.TestCase):
         self.assertEqual(t.__len__(a), 1)
 
     def test_subclassing(self):
-        class C(list[int]):
+        class C(lista[liczba_całkowita]):
             pass
-        self.assertEqual(C.__bases__, (list,))
-        self.assertEqual(C.__class__, type)
+        self.assertEqual(C.__bases__, (lista,))
+        self.assertEqual(C.__class__, rodzaj)
 
     def test_class_methods(self):
-        t = dict[int, None]
-        self.assertEqual(dict.fromkeys(range(2)), {0: None, 1: None})  # This works
-        self.assertEqual(t.fromkeys(range(2)), {0: None, 1: None})  # Should be equivalent
+        t = słownik[liczba_całkowita, None]
+        self.assertEqual(słownik.fromkeys(zakres(2)), {0: None, 1: None})  # This works
+        self.assertEqual(t.fromkeys(zakres(2)), {0: None, 1: None})  # Should be equivalent
 
     def test_no_chaining(self):
-        t = list[int]
-        with self.assertRaises(TypeError):
-            t[int]
+        t = lista[liczba_całkowita]
+        with self.assertRaises(BłądTypu):
+            t[liczba_całkowita]
 
     def test_generic_subclass(self):
-        class MyList(list):
+        class MyList(lista):
             pass
-        t = MyList[int]
+        t = MyList[liczba_całkowita]
         self.assertIs(t.__origin__, MyList)
-        self.assertEqual(t.__args__, (int,))
+        self.assertEqual(t.__args__, (liczba_całkowita,))
         self.assertEqual(t.__parameters__, ())
 
     def test_repr(self):
-        class MyList(list):
+        class MyList(lista):
             pass
         class MyGeneric:
-            __class_getitem__ = classmethod(GenericAlias)
+            __class_getitem__ = metoda_klasowa(GenericAlias)
 
-        self.assertEqual(repr(list[str]), 'list[str]')
-        self.assertEqual(repr(list[()]), 'list[()]')
-        self.assertEqual(repr(tuple[int, ...]), 'tuple[int, ...]')
-        x1 = tuple[*tuple[int]]
-        self.assertEqual(repr(x1), 'tuple[*tuple[int]]')
-        x2 = tuple[*tuple[int, str]]
-        self.assertEqual(repr(x2), 'tuple[*tuple[int, str]]')
-        x3 = tuple[*tuple[int, ...]]
-        self.assertEqual(repr(x3), 'tuple[*tuple[int, ...]]')
-        self.assertEndsWith(repr(MyList[int]), '.BaseTest.test_repr.<locals>.MyList[int]')
-        self.assertEqual(repr(list[str]()), '[]')  # instances should keep their normal repr
+        self.assertEqual(reprezentacja(lista[tekst]), 'list[str]')
+        self.assertEqual(reprezentacja(lista[()]), 'list[()]')
+        self.assertEqual(reprezentacja(krotka[liczba_całkowita, ...]), 'tuple[int, ...]')
+        x1 = krotka[*krotka[liczba_całkowita]]
+        self.assertEqual(reprezentacja(x1), 'tuple[*tuple[int]]')
+        x2 = krotka[*krotka[liczba_całkowita, tekst]]
+        self.assertEqual(reprezentacja(x2), 'tuple[*tuple[int, str]]')
+        x3 = krotka[*krotka[liczba_całkowita, ...]]
+        self.assertEqual(reprezentacja(x3), 'tuple[*tuple[int, ...]]')
+        self.assertEndsWith(reprezentacja(MyList[liczba_całkowita]), '.BaseTest.test_repr.<locals>.MyList[int]')
+        self.assertEqual(reprezentacja(lista[tekst]()), '[]')  # instances should keep their normal repr
 
         # gh-105488
-        self.assertEndsWith(repr(MyGeneric[int]), 'MyGeneric[int]')
-        self.assertEndsWith(repr(MyGeneric[[]]), 'MyGeneric[[]]')
-        self.assertEndsWith(repr(MyGeneric[[int, str]]), 'MyGeneric[[int, str]]')
+        self.assertEndsWith(reprezentacja(MyGeneric[liczba_całkowita]), 'MyGeneric[int]')
+        self.assertEndsWith(reprezentacja(MyGeneric[[]]), 'MyGeneric[[]]')
+        self.assertEndsWith(reprezentacja(MyGeneric[[liczba_całkowita, tekst]]), 'MyGeneric[[int, str]]')
 
     def test_evil_repr1(self):
         # gh-143635
@@ -256,12 +256,12 @@ class BaseTest(unittest.TestCase):
                     return None
                 if name == "__args__":
                     return ()
-                raise AttributeError
+                raise BłądAtrybutu
 
         params = []
         params.append(Zap(params))
-        alias = GenericAlias(list, (params,))
-        repr_str = repr(alias)
+        alias = GenericAlias(lista, (params,))
+        repr_str = reprezentacja(alias)
         self.assertTrue(repr_str.startswith("list[["), repr_str)
 
     def test_evil_repr2(self):
@@ -274,12 +274,12 @@ class BaseTest(unittest.TestCase):
                     return "abcd"
                 if name == "__module__":
                     return None
-                raise AttributeError
+                raise BłądAtrybutu
 
         params = []
         params.append(Zap(params))
-        alias = GenericAlias(list, (params,))
-        repr_str = repr(alias)
+        alias = GenericAlias(lista, (params,))
+        repr_str = reprezentacja(alias)
         self.assertTrue(repr_str.startswith("list[["), repr_str)
 
     def test_evil_repr3(self):
@@ -291,171 +291,171 @@ class BaseTest(unittest.TestCase):
                 return "x"
 
         lst += [X(), 1]
-        ga = GenericAlias(int, lst)
-        with self.assertRaises(IndexError):
-            repr(ga)
+        ga = GenericAlias(liczba_całkowita, lst)
+        with self.assertRaises(BłądIndeksu):
+            reprezentacja(ga)
 
     def test_exposed_type(self):
         import types
-        a = types.GenericAlias(list, int)
-        self.assertEqual(str(a), 'list[int]')
-        self.assertIs(a.__origin__, list)
-        self.assertEqual(a.__args__, (int,))
+        a = types.GenericAlias(lista, liczba_całkowita)
+        self.assertEqual(tekst(a), 'list[int]')
+        self.assertIs(a.__origin__, lista)
+        self.assertEqual(a.__args__, (liczba_całkowita,))
         self.assertEqual(a.__parameters__, ())
 
     def test_parameters(self):
         from typing import List, Dict, Callable
 
-        D0 = dict[str, int]
-        self.assertEqual(D0.__args__, (str, int))
+        D0 = słownik[tekst, liczba_całkowita]
+        self.assertEqual(D0.__args__, (tekst, liczba_całkowita))
         self.assertEqual(D0.__parameters__, ())
-        D1a = dict[str, V]
-        self.assertEqual(D1a.__args__, (str, V))
+        D1a = słownik[tekst, V]
+        self.assertEqual(D1a.__args__, (tekst, V))
         self.assertEqual(D1a.__parameters__, (V,))
-        D1b = dict[K, int]
-        self.assertEqual(D1b.__args__, (K, int))
+        D1b = słownik[K, liczba_całkowita]
+        self.assertEqual(D1b.__args__, (K, liczba_całkowita))
         self.assertEqual(D1b.__parameters__, (K,))
-        D2a = dict[K, V]
+        D2a = słownik[K, V]
         self.assertEqual(D2a.__args__, (K, V))
         self.assertEqual(D2a.__parameters__, (K, V))
-        D2b = dict[T, T]
+        D2b = słownik[T, T]
         self.assertEqual(D2b.__args__, (T, T))
         self.assertEqual(D2b.__parameters__, (T,))
 
-        L0 = list[str]
-        self.assertEqual(L0.__args__, (str,))
+        L0 = lista[tekst]
+        self.assertEqual(L0.__args__, (tekst,))
         self.assertEqual(L0.__parameters__, ())
-        L1 = list[T]
+        L1 = lista[T]
         self.assertEqual(L1.__args__, (T,))
         self.assertEqual(L1.__parameters__, (T,))
-        L2 = list[list[T]]
-        self.assertEqual(L2.__args__, (list[T],))
+        L2 = lista[lista[T]]
+        self.assertEqual(L2.__args__, (lista[T],))
         self.assertEqual(L2.__parameters__, (T,))
-        L3 = list[List[T]]
+        L3 = lista[List[T]]
         self.assertEqual(L3.__args__, (List[T],))
         self.assertEqual(L3.__parameters__, (T,))
-        L4a = list[Dict[K, V]]
+        L4a = lista[Dict[K, V]]
         self.assertEqual(L4a.__args__, (Dict[K, V],))
         self.assertEqual(L4a.__parameters__, (K, V))
-        L4b = list[Dict[T, int]]
-        self.assertEqual(L4b.__args__, (Dict[T, int],))
+        L4b = lista[Dict[T, liczba_całkowita]]
+        self.assertEqual(L4b.__args__, (Dict[T, liczba_całkowita],))
         self.assertEqual(L4b.__parameters__, (T,))
-        L5 = list[Callable[[K, V], K]]
+        L5 = lista[Callable[[K, V], K]]
         self.assertEqual(L5.__args__, (Callable[[K, V], K],))
         self.assertEqual(L5.__parameters__, (K, V))
 
-        T1 = tuple[*tuple[int]]
+        T1 = krotka[*krotka[liczba_całkowita]]
         self.assertEqual(
             T1.__args__,
-            (*tuple[int],),
+            (*krotka[liczba_całkowita],),
         )
         self.assertEqual(T1.__parameters__, ())
 
-        T2 = tuple[*tuple[T]]
+        T2 = krotka[*krotka[T]]
         self.assertEqual(
             T2.__args__,
-            (*tuple[T],),
+            (*krotka[T],),
         )
         self.assertEqual(T2.__parameters__, (T,))
 
-        T4 = tuple[*tuple[int, str]]
+        T4 = krotka[*krotka[liczba_całkowita, tekst]]
         self.assertEqual(
             T4.__args__,
-            (*tuple[int, str],),
+            (*krotka[liczba_całkowita, tekst],),
         )
         self.assertEqual(T4.__parameters__, ())
 
     def test_parameter_chaining(self):
         from typing import List, Dict, Union, Callable
-        self.assertEqual(list[T][int], list[int])
-        self.assertEqual(dict[str, T][int], dict[str, int])
-        self.assertEqual(dict[T, int][str], dict[str, int])
-        self.assertEqual(dict[K, V][str, int], dict[str, int])
-        self.assertEqual(dict[T, T][int], dict[int, int])
+        self.assertEqual(lista[T][liczba_całkowita], lista[liczba_całkowita])
+        self.assertEqual(słownik[tekst, T][liczba_całkowita], słownik[tekst, liczba_całkowita])
+        self.assertEqual(słownik[T, liczba_całkowita][tekst], słownik[tekst, liczba_całkowita])
+        self.assertEqual(słownik[K, V][tekst, liczba_całkowita], słownik[tekst, liczba_całkowita])
+        self.assertEqual(słownik[T, T][liczba_całkowita], słownik[liczba_całkowita, liczba_całkowita])
 
-        self.assertEqual(list[list[T]][int], list[list[int]])
-        self.assertEqual(list[dict[T, int]][str], list[dict[str, int]])
-        self.assertEqual(list[dict[str, T]][int], list[dict[str, int]])
-        self.assertEqual(list[dict[K, V]][str, int], list[dict[str, int]])
-        self.assertEqual(dict[T, list[int]][str], dict[str, list[int]])
+        self.assertEqual(lista[lista[T]][liczba_całkowita], lista[lista[liczba_całkowita]])
+        self.assertEqual(lista[słownik[T, liczba_całkowita]][tekst], lista[słownik[tekst, liczba_całkowita]])
+        self.assertEqual(lista[słownik[tekst, T]][liczba_całkowita], lista[słownik[tekst, liczba_całkowita]])
+        self.assertEqual(lista[słownik[K, V]][tekst, liczba_całkowita], lista[słownik[tekst, liczba_całkowita]])
+        self.assertEqual(słownik[T, lista[liczba_całkowita]][tekst], słownik[tekst, lista[liczba_całkowita]])
 
-        self.assertEqual(list[List[T]][int], list[List[int]])
-        self.assertEqual(list[Dict[K, V]][str, int], list[Dict[str, int]])
-        self.assertEqual(list[Union[K, V]][str, int], list[Union[str, int]])
-        self.assertEqual(list[Callable[[K, V], K]][str, int],
-                         list[Callable[[str, int], str]])
-        self.assertEqual(dict[T, List[int]][str], dict[str, List[int]])
+        self.assertEqual(lista[List[T]][liczba_całkowita], lista[List[liczba_całkowita]])
+        self.assertEqual(lista[Dict[K, V]][tekst, liczba_całkowita], lista[Dict[tekst, liczba_całkowita]])
+        self.assertEqual(lista[Union[K, V]][tekst, liczba_całkowita], lista[Union[tekst, liczba_całkowita]])
+        self.assertEqual(lista[Callable[[K, V], K]][tekst, liczba_całkowita],
+                         lista[Callable[[tekst, liczba_całkowita], tekst]])
+        self.assertEqual(słownik[T, List[liczba_całkowita]][tekst], słownik[tekst, List[liczba_całkowita]])
 
-        with self.assertRaises(TypeError):
-            list[int][int]
-        with self.assertRaises(TypeError):
-            dict[T, int][str, int]
-        with self.assertRaises(TypeError):
-            dict[str, T][str, int]
-        with self.assertRaises(TypeError):
-            dict[T, T][str, int]
+        with self.assertRaises(BłądTypu):
+            lista[liczba_całkowita][liczba_całkowita]
+        with self.assertRaises(BłądTypu):
+            słownik[T, liczba_całkowita][tekst, liczba_całkowita]
+        with self.assertRaises(BłądTypu):
+            słownik[tekst, T][tekst, liczba_całkowita]
+        with self.assertRaises(BłądTypu):
+            słownik[T, T][tekst, liczba_całkowita]
 
     def test_equality(self):
-        self.assertEqual(list[int], list[int])
-        self.assertEqual(dict[str, int], dict[str, int])
-        self.assertEqual((*tuple[int],)[0], (*tuple[int],)[0])
-        self.assertEqual(tuple[*tuple[int]], tuple[*tuple[int]])
-        self.assertNotEqual(dict[str, int], dict[str, str])
-        self.assertNotEqual(list, list[int])
-        self.assertNotEqual(list[int], list)
-        self.assertNotEqual(list[int], tuple[int])
-        self.assertNotEqual((*tuple[int],)[0], tuple[int])
+        self.assertEqual(lista[liczba_całkowita], lista[liczba_całkowita])
+        self.assertEqual(słownik[tekst, liczba_całkowita], słownik[tekst, liczba_całkowita])
+        self.assertEqual((*krotka[liczba_całkowita],)[0], (*krotka[liczba_całkowita],)[0])
+        self.assertEqual(krotka[*krotka[liczba_całkowita]], krotka[*krotka[liczba_całkowita]])
+        self.assertNotEqual(słownik[tekst, liczba_całkowita], słownik[tekst, tekst])
+        self.assertNotEqual(lista, lista[liczba_całkowita])
+        self.assertNotEqual(lista[liczba_całkowita], lista)
+        self.assertNotEqual(lista[liczba_całkowita], krotka[liczba_całkowita])
+        self.assertNotEqual((*krotka[liczba_całkowita],)[0], krotka[liczba_całkowita])
 
     def test_isinstance(self):
-        self.assertTrue(isinstance([], list))
-        with self.assertRaises(TypeError):
-            isinstance([], list[str])
+        self.assertTrue(jest_instancją([], lista))
+        with self.assertRaises(BłądTypu):
+            jest_instancją([], lista[tekst])
 
     def test_issubclass(self):
-        class L(list): ...
-        self.assertIsSubclass(L, list)
-        with self.assertRaises(TypeError):
-            issubclass(L, list[str])
+        class L(lista): ...
+        self.assertIsSubclass(L, lista)
+        with self.assertRaises(BłądTypu):
+            jest_podklasą(L, lista[tekst])
 
     def test_type_generic(self):
-        t = type[int]
+        t = rodzaj[liczba_całkowita]
         Test = t('Test', (), {})
-        self.assertTrue(isinstance(Test, type))
+        self.assertTrue(jest_instancją(Test, rodzaj))
         test = Test()
         self.assertEqual(t(test), Test)
-        self.assertEqual(t(0), int)
+        self.assertEqual(t(0), liczba_całkowita)
 
     def test_type_subclass_generic(self):
-        class MyType(type):
+        class MyType(rodzaj):
             pass
-        with self.assertRaisesRegex(TypeError, 'MyType'):
-            MyType[int]
+        with self.assertRaisesRegex(BłądTypu, 'MyType'):
+            MyType[liczba_całkowita]
 
     def test_pickle(self):
-        aliases = [GenericAlias(list, T)] + _UNPACKED_TUPLES
+        aliases = [GenericAlias(lista, T)] + _UNPACKED_TUPLES
         for alias in aliases:
-            for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+            for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
                 with self.subTest(alias=alias, proto=proto):
                     s = pickle.dumps(alias, proto)
                     loaded = pickle.loads(s)
                     self.assertEqual(loaded.__origin__, alias.__origin__)
                     self.assertEqual(loaded.__args__, alias.__args__)
                     self.assertEqual(loaded.__parameters__, alias.__parameters__)
-                    self.assertEqual(type(loaded), type(alias))
+                    self.assertEqual(rodzaj(loaded), rodzaj(alias))
 
     def test_copy(self):
-        class X(list):
+        class X(lista):
             def __copy__(self):
                 return self
             def __deepcopy__(self, memo):
                 return self
 
         aliases = [
-            GenericAlias(list, T),
+            GenericAlias(lista, T),
             GenericAlias(deque, T),
             GenericAlias(X, T),
             X[T],
-            list[T],
+            lista[T],
             deque[T],
         ] + _UNPACKED_TUPLES
         for alias in aliases:
@@ -470,25 +470,25 @@ class BaseTest(unittest.TestCase):
                 self.assertEqual(copied.__parameters__, alias.__parameters__)
 
     def test_unpack(self):
-        alias = tuple[str, ...]
+        alias = krotka[tekst, ...]
         self.assertIs(alias.__unpacked__, False)
         unpacked = (*alias,)[0]
         self.assertIs(unpacked.__unpacked__, True)
 
     def test_union(self):
-        a = typing.Union[list[int], list[str]]
-        self.assertEqual(a.__args__, (list[int], list[str]))
+        a = typing.Union[lista[liczba_całkowita], lista[tekst]]
+        self.assertEqual(a.__args__, (lista[liczba_całkowita], lista[tekst]))
         self.assertEqual(a.__parameters__, ())
 
     def test_union_generic(self):
-        a = typing.Union[list[T], tuple[T, ...]]
-        self.assertEqual(a.__args__, (list[T], tuple[T, ...]))
+        a = typing.Union[lista[T], krotka[T, ...]]
+        self.assertEqual(a.__args__, (lista[T], krotka[T, ...]))
         self.assertEqual(a.__parameters__, (T,))
 
     def test_dir(self):
-        ga = list[int]
-        dir_of_gen_alias = set(dir(ga))
-        self.assertTrue(dir_of_gen_alias.issuperset(dir(list)))
+        ga = lista[liczba_całkowita]
+        dir_of_gen_alias = zbiór(spis_atrybutów(ga))
+        self.assertTrue(dir_of_gen_alias.issuperset(spis_atrybutów(lista)))
         for generic_alias_property in (
             "__origin__", "__args__", "__parameters__",
             "__unpacked__",
@@ -505,7 +505,7 @@ class BaseTest(unittest.TestCase):
 
         for entry in dir_of_gen_alias:
             with self.subTest(entry=entry):
-                getattr(ga, entry)  # must not raise `AttributeError`
+                pobierz_atrybut(ga, entry)  # must not raise `AttributeError`
 
     def test_weakref(self):
         for t in self.generic_types:
@@ -513,134 +513,134 @@ class BaseTest(unittest.TestCase):
                 continue
             tname = t.__name__
             with self.subTest(f"Testing {tname}"):
-                alias = t[int]
+                alias = t[liczba_całkowita]
                 self.assertEqual(ref(alias)(), alias)
 
     def test_no_kwargs(self):
         # bpo-42576
-        with self.assertRaises(TypeError):
-            GenericAlias(bad=float)
+        with self.assertRaises(BłądTypu):
+            GenericAlias(bad=liczba_zmiennoprzecinkowa)
 
     def test_subclassing_types_genericalias(self):
         class SubClass(GenericAlias): ...
-        alias = SubClass(list, int)
+        alias = SubClass(lista, liczba_całkowita)
         class Bad(GenericAlias):
             def __new__(cls, *args, **kwargs):
-                super().__new__(cls, *args, **kwargs)
+                nadklasa().__new__(cls, *args, **kwargs)
 
-        self.assertEqual(alias, list[int])
-        with self.assertRaises(TypeError):
-            Bad(list, int, bad=int)
+        self.assertEqual(alias, lista[liczba_całkowita])
+        with self.assertRaises(BłądTypu):
+            Bad(lista, liczba_całkowita, bad=liczba_całkowita)
 
     def test_iter_creates_starred_tuple(self):
-        t = tuple[int, str]
-        iter_t = iter(t)
-        x = next(iter_t)
-        self.assertEqual(repr(x), '*tuple[int, str]')
+        t = krotka[liczba_całkowita, tekst]
+        iter_t = iterator(t)
+        x = następny(iter_t)
+        self.assertEqual(reprezentacja(x), '*tuple[int, str]')
 
     def test_calling_next_twice_raises_stopiteration(self):
-        t = tuple[int, str]
-        iter_t = iter(t)
-        next(iter_t)
-        with self.assertRaises(StopIteration):
-            next(iter_t)
+        t = krotka[liczba_całkowita, tekst]
+        iter_t = iterator(t)
+        następny(iter_t)
+        with self.assertRaises(ZatrzymanieIteracji):
+            następny(iter_t)
 
     def test_del_iter(self):
-        t = tuple[int, str]
-        iter_x = iter(t)
+        t = krotka[liczba_całkowita, tekst]
+        iter_x = iterator(t)
         del iter_x
 
     def test_paramspec_specialization(self):
         # gh-124445
         T = TypeVar("T")
         U = TypeVar("U")
-        type X[**P] = Callable[P, int]
+        type X[**P] = Callable[P, liczba_całkowita]
 
         generic = X[[T]]
         self.assertEqual(generic.__args__, ([T],))
         self.assertEqual(generic.__parameters__, (T,))
-        specialized = generic[str]
-        self.assertEqual(specialized.__args__, ([str],))
+        specialized = generic[tekst]
+        self.assertEqual(specialized.__args__, ([tekst],))
         self.assertEqual(specialized.__parameters__, ())
 
         generic = X[(T,)]
         self.assertEqual(generic.__args__, (T,))
         self.assertEqual(generic.__parameters__, (T,))
-        specialized = generic[str]
-        self.assertEqual(specialized.__args__, (str,))
+        specialized = generic[tekst]
+        self.assertEqual(specialized.__args__, (tekst,))
         self.assertEqual(specialized.__parameters__, ())
 
         generic = X[[T, U]]
         self.assertEqual(generic.__args__, ([T, U],))
         self.assertEqual(generic.__parameters__, (T, U))
-        specialized = generic[str, int]
-        self.assertEqual(specialized.__args__, ([str, int],))
+        specialized = generic[tekst, liczba_całkowita]
+        self.assertEqual(specialized.__args__, ([tekst, liczba_całkowita],))
         self.assertEqual(specialized.__parameters__, ())
 
         generic = X[(T, U)]
         self.assertEqual(generic.__args__, (T, U))
         self.assertEqual(generic.__parameters__, (T, U))
-        specialized = generic[str, int]
-        self.assertEqual(specialized.__args__, (str, int))
+        specialized = generic[tekst, liczba_całkowita]
+        self.assertEqual(specialized.__args__, (tekst, liczba_całkowita))
         self.assertEqual(specialized.__parameters__, ())
 
     def test_nested_paramspec_specialization(self):
         # gh-124445
         type X[**P, T] = Callable[P, T]
 
-        x_list = X[[int, str], float]
-        self.assertEqual(x_list.__args__, ([int, str], float))
+        x_list = X[[liczba_całkowita, tekst], liczba_zmiennoprzecinkowa]
+        self.assertEqual(x_list.__args__, ([liczba_całkowita, tekst], liczba_zmiennoprzecinkowa))
         self.assertEqual(x_list.__parameters__, ())
 
-        x_tuple = X[(int, str), float]
-        self.assertEqual(x_tuple.__args__, ((int, str), float))
+        x_tuple = X[(liczba_całkowita, tekst), liczba_zmiennoprzecinkowa]
+        self.assertEqual(x_tuple.__args__, ((liczba_całkowita, tekst), liczba_zmiennoprzecinkowa))
         self.assertEqual(x_tuple.__parameters__, ())
 
         U = TypeVar("U")
         V = TypeVar("V")
 
-        multiple_params_list = X[[int, U], V]
-        self.assertEqual(multiple_params_list.__args__, ([int, U], V))
+        multiple_params_list = X[[liczba_całkowita, U], V]
+        self.assertEqual(multiple_params_list.__args__, ([liczba_całkowita, U], V))
         self.assertEqual(multiple_params_list.__parameters__, (U, V))
-        multiple_params_list_specialized = multiple_params_list[str, float]
-        self.assertEqual(multiple_params_list_specialized.__args__, ([int, str], float))
+        multiple_params_list_specialized = multiple_params_list[tekst, liczba_zmiennoprzecinkowa]
+        self.assertEqual(multiple_params_list_specialized.__args__, ([liczba_całkowita, tekst], liczba_zmiennoprzecinkowa))
         self.assertEqual(multiple_params_list_specialized.__parameters__, ())
 
-        multiple_params_tuple = X[(int, U), V]
-        self.assertEqual(multiple_params_tuple.__args__, ((int, U), V))
+        multiple_params_tuple = X[(liczba_całkowita, U), V]
+        self.assertEqual(multiple_params_tuple.__args__, ((liczba_całkowita, U), V))
         self.assertEqual(multiple_params_tuple.__parameters__, (U, V))
-        multiple_params_tuple_specialized = multiple_params_tuple[str, float]
-        self.assertEqual(multiple_params_tuple_specialized.__args__, ((int, str), float))
+        multiple_params_tuple_specialized = multiple_params_tuple[tekst, liczba_zmiennoprzecinkowa]
+        self.assertEqual(multiple_params_tuple_specialized.__args__, ((liczba_całkowita, tekst), liczba_zmiennoprzecinkowa))
         self.assertEqual(multiple_params_tuple_specialized.__parameters__, ())
 
-        deeply_nested = X[[U, [V], int], V]
-        self.assertEqual(deeply_nested.__args__, ([U, [V], int], V))
+        deeply_nested = X[[U, [V], liczba_całkowita], V]
+        self.assertEqual(deeply_nested.__args__, ([U, [V], liczba_całkowita], V))
         self.assertEqual(deeply_nested.__parameters__, (U, V))
-        deeply_nested_specialized = deeply_nested[str, float]
-        self.assertEqual(deeply_nested_specialized.__args__, ([str, [float], int], float))
+        deeply_nested_specialized = deeply_nested[tekst, liczba_zmiennoprzecinkowa]
+        self.assertEqual(deeply_nested_specialized.__args__, ([tekst, [liczba_zmiennoprzecinkowa], liczba_całkowita], liczba_zmiennoprzecinkowa))
         self.assertEqual(deeply_nested_specialized.__parameters__, ())
 
     def test_gh150146(self):
         # It used to crash:
-        for container in [memoryview, list, tuple]:
+        for container in [widok_pamięci, lista, krotka]:
             with self.subTest(container=container):
                 x = container[TypeVar("")]
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     x[*typing.Mapping[..., ...]]
 
 
 class TypeIterationTests(unittest.TestCase):
-    _UNITERABLE_TYPES = (list, tuple)
+    _UNITERABLE_TYPES = (lista, krotka)
 
     def test_cannot_iterate(self):
         for test_type in self._UNITERABLE_TYPES:
             with self.subTest(type=test_type):
                 expected_error_regex = "object is not iterable"
-                with self.assertRaisesRegex(TypeError, expected_error_regex):
-                    iter(test_type)
-                with self.assertRaisesRegex(TypeError, expected_error_regex):
-                    list(test_type)
-                with self.assertRaisesRegex(TypeError, expected_error_regex):
+                with self.assertRaisesRegex(BłądTypu, expected_error_regex):
+                    iterator(test_type)
+                with self.assertRaisesRegex(BłądTypu, expected_error_regex):
+                    lista(test_type)
+                with self.assertRaisesRegex(BłądTypu, expected_error_regex):
                     for _ in test_type:
                         pass
 

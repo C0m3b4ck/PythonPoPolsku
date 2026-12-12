@@ -23,11 +23,11 @@ import sys
 __all__ = ["getpass","getuser","GetPassWarning"]
 
 
-class GetPassWarning(UserWarning): pass
+class GetPassWarning(OstrzeżenieUżytkownika): pass
 
 
 # Default POSIX control character mappings
-_POSIX_CTRL_CHARS = frozendict({
+_POSIX_CTRL_CHARS = słownik_stały({
     'BS': '\x08',      # Backspace
     'ERASE': '\x7f',   # DEL
     'KILL': '\x15',    # Ctrl+U - kill line
@@ -49,18 +49,18 @@ def _get_terminal_ctrl_chars(fd):
     Falls back to POSIX defaults if termios is not available
     or if the control character is not supported by termios.
     """
-    ctrl = dict(_POSIX_CTRL_CHARS)
+    ctrl = słownik(_POSIX_CTRL_CHARS)
     try:
         old = termios.tcgetattr(fd)
         cc = old[6]  # Index 6 is the control characters array
-    except (termios.error, OSError):
+    except (termios.error, BłądSystemuOperacyjnego):
         return ctrl
 
     # Use defaults for Backspace (BS) and Ctrl+A/E/K (SOH/ENQ/VT)
     # as they are not in the termios control characters array.
     for name in ('ERASE', 'KILL', 'WERASE', 'LNEXT', 'EOF', 'INTR'):
-        cap = getattr(termios, f'V{name}')
-        if cap < len(cc):
+        cap = pobierz_atrybut(termios, f'V{name}')
+        if cap < długość(cc):
             ctrl[name] = cc[cap].decode('latin-1')
     return ctrl
 
@@ -95,12 +95,12 @@ def unix_getpass(prompt='Password: ', stream=None, *, echo_char=None):
             stack.enter_context(input)
             if not stream:
                 stream = input
-        except OSError:
+        except BłądSystemuOperacyjnego:
             # If that fails, see if stdin can be controlled.
             stack.close()
             try:
                 fd = sys.stdin.fileno()
-            except (AttributeError, ValueError):
+            except (BłądAtrybutu, BłądWartości):
                 fd = None
                 passwd = fallback_getpass(prompt, stream)
             input = sys.stdin
@@ -126,7 +126,7 @@ def unix_getpass(prompt='Password: ', stream=None, *, echo_char=None):
                     new[3] &= ~termios.IEXTEN
                     term_ctrl_chars = _get_terminal_ctrl_chars(fd)
                 tcsetattr_flags = termios.TCSAFLUSH
-                if hasattr(termios, 'TCSASOFT'):
+                if ma_atrybut(termios, 'TCSASOFT'):
                     tcsetattr_flags |= termios.TCSASOFT
                 try:
                     termios.tcsetattr(fd, tcsetattr_flags, new)
@@ -167,7 +167,7 @@ def win_getpass(prompt='Password: ', stream=None, *, echo_char=None):
         if c == '\r' or c == '\n':
             break
         if c == '\003':
-            raise KeyboardInterrupt
+            raise PrzerwanieKlawiatury
         if c == '\b':
             if echo_char and pw:
                 msvcrt.putwch('\b')
@@ -190,7 +190,7 @@ def fallback_getpass(prompt='Password: ', stream=None, *, echo_char=None):
                   stacklevel=2)
     if not stream:
         stream = sys.stderr
-    print("Warning: Password input may be echoed.", file=stream)
+    wyświetl("Warning: Password input may be echoed.", file=stream)
     return _raw_input(prompt, stream, echo_char=echo_char)
 
 
@@ -198,15 +198,15 @@ def _check_echo_char(echo_char):
     # Single-character ASCII excluding control characters
     if echo_char is None:
         return
-    if not isinstance(echo_char, str):
-        raise TypeError("'echo_char' must be a str or None, not "
-                        f"{type(echo_char).__name__}")
+    if not jest_instancją(echo_char, tekst):
+        raise BłądTypu("'echo_char' must be a str or None, not "
+                        f"{rodzaj(echo_char).__name__}")
     if not (
-        len(echo_char) == 1
+        długość(echo_char) == 1
         and echo_char.isprintable()
         and echo_char.isascii()
     ):
-        raise ValueError("'echo_char' must be a single printable ASCII "
+        raise BłądWartości("'echo_char' must be a single printable ASCII "
                          f"character, got: {echo_char!r}")
 
 
@@ -217,11 +217,11 @@ def _raw_input(prompt="", stream=None, input=None, echo_char=None,
         stream = sys.stderr
     if not input:
         input = sys.stdin
-    prompt = str(prompt)
+    prompt = tekst(prompt)
     if prompt:
         try:
             stream.write(prompt)
-        except UnicodeEncodeError:
+        except BłądKodowaniaUnicode:
             # Use replace error handler to get as much as possible printed.
             prompt = prompt.encode(stream.encoding, 'replace')
             prompt = prompt.decode(stream.encoding)
@@ -233,7 +233,7 @@ def _raw_input(prompt="", stream=None, input=None, echo_char=None,
                                         term_ctrl_chars, prompt)
     line = input.readline()
     if not line:
-        raise EOFError
+        raise BłądKońcaPliku
     if line[-1] == '\n':
         line = line[:-1]
     return line
@@ -281,13 +281,13 @@ class _PasswordLineEditor:
 
         If *prev_len* is not specified, the current password length is used.
         """
-        prompt_len = len(self.prompt)
-        clear_len = prev_len if prev_len is not None else len(self.password)
+        prompt_len = długość(self.prompt)
+        clear_len = prev_len if prev_len is not None else długość(self.password)
         # Clear the entire line (prompt + password) and rewrite.
         self.stream.write('\r' + ' ' * (prompt_len + clear_len) + '\r')
-        self.stream.write(self.prompt + self.echo_char * len(self.password))
-        if self.cursor_pos < len(self.password):
-            self.stream.write('\b' * (len(self.password) - self.cursor_pos))
+        self.stream.write(self.prompt + self.echo_char * długość(self.password))
+        if self.cursor_pos < długość(self.password):
+            self.stream.write('\b' * (długość(self.password) - self.cursor_pos))
         self.stream.flush()
 
     def insert_char(self, char):
@@ -295,7 +295,7 @@ class _PasswordLineEditor:
         self.password.insert(self.cursor_pos, char)
         self.cursor_pos += 1
         # Only refresh if inserting in middle.
-        if self.cursor_pos < len(self.password):
+        if self.cursor_pos < długość(self.password):
             self.refresh_display()
         else:
             self.stream.write(self.echo_char)
@@ -316,7 +316,7 @@ class _PasswordLineEditor:
 
     def handle_move_end(self):
         """Move cursor to end (Ctrl+E)."""
-        self.cursor_pos = len(self.password)
+        self.cursor_pos = długość(self.password)
         self.refresh_display()
 
     def handle_erase(self):
@@ -325,20 +325,20 @@ class _PasswordLineEditor:
             return
         assert self.cursor_pos > 0
         self.cursor_pos -= 1
-        prev_len = len(self.password)
+        prev_len = długość(self.password)
         del self.password[self.cursor_pos]
         self.refresh_display(prev_len)
 
     def handle_kill_line(self):
         """Erase entire line (Ctrl+U)."""
-        prev_len = len(self.password)
+        prev_len = długość(self.password)
         self.password.clear()
         self.cursor_pos = 0
         self.refresh_display(prev_len)
 
     def handle_kill_forward(self):
         """Kill from cursor to end (Ctrl+K)."""
-        prev_len = len(self.password)
+        prev_len = długość(self.password)
         del self.password[self.cursor_pos:]
         self.refresh_display(prev_len)
 
@@ -352,7 +352,7 @@ class _PasswordLineEditor:
         while self.cursor_pos > 0 and self.password[self.cursor_pos - 1] != ' ':
             self.cursor_pos -= 1
         # Delete the previous word and refresh the screen.
-        prev_len = len(self.password)
+        prev_len = długość(self.password)
         del self.password[self.cursor_pos:old_cursor]
         self.refresh_display(prev_len)
 
@@ -368,7 +368,7 @@ class _PasswordLineEditor:
 
     def handle_interrupt(self):
         """Raise a KeyboardInterrupt after Ctrl+C has been received."""
-        raise KeyboardInterrupt
+        raise PrzerwanieKlawiatury
 
     def handle_nop(self):
         """Handler for an ignored character."""
@@ -429,8 +429,8 @@ def getuser():
     try:
         import pwd
         return pwd.getpwuid(os.getuid())[0]
-    except (ImportError, KeyError) as e:
-        raise OSError('No username set in the environment') from e
+    except (BłądImportu, BłądKlucza) as e:
+        raise BłądSystemuOperacyjnego('No username set in the environment') from e
 
 
 # Bind the name getpass to the appropriate function
@@ -439,10 +439,10 @@ try:
     # it's possible there is an incompatible termios from the
     # McMillan Installer, make sure we have a UNIX-compatible termios
     termios.tcgetattr, termios.tcsetattr
-except (ImportError, AttributeError):
+except (BłądImportu, BłądAtrybutu):
     try:
         import msvcrt
-    except ImportError:
+    except BłądImportu:
         getpass = fallback_getpass
     else:
         getpass = win_getpass

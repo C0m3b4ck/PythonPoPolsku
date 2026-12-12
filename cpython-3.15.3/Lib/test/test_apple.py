@@ -28,8 +28,8 @@ class TestAppleSystemLogOutput(unittest.TestCase):
         self.log = SystemLog(self.log_write, self.log_level, errors="replace")
 
     def test_repr(self):
-        self.assertEqual(repr(self.log), "<SystemLog (level 42)>")
-        self.assertEqual(repr(self.log.buffer), "<LogStream (level 42)>")
+        self.assertEqual(reprezentacja(self.log), "<SystemLog (level 42)>")
+        self.assertEqual(reprezentacja(self.log.buffer), "<LogStream (level 42)>")
 
     def test_log_config(self):
         self.assertIs(self.log.writable(), True)
@@ -107,15 +107,15 @@ class TestAppleSystemLogOutput(unittest.TestCase):
     def test_nonstandard_str(self):
         # String subclasses are accepted, but they should be converted
         # to a standard str without calling any of their methods.
-        class CustomStr(str):
+        class CustomStr(tekst):
             def splitlines(self, *args, **kwargs):
-                raise AssertionError()
+                raise BłądWarunku()
 
             def __len__(self):
-                raise AssertionError()
+                raise BłądWarunku()
 
             def __str__(self):
-                raise AssertionError()
+                raise BłądWarunku()
 
         self.log.write(CustomStr("custom\n"))
         self.assert_writes([b"custom\n"])
@@ -125,15 +125,15 @@ class TestAppleSystemLogOutput(unittest.TestCase):
         for obj in [b"", b"hello", None, 42]:
             with self.subTest(obj=obj):
                 with self.assertRaisesRegex(
-                    TypeError,
+                    BłądTypu,
                     fr"write\(\) argument must be str, not "
-                    fr"{type(obj).__name__}"
+                    fr"{rodzaj(obj).__name__}"
                 ):
                     self.log.write(obj)
 
     def test_byteslike_in_buffer(self):
         # The underlying buffer *can* accept bytes-like objects
-        self.log.buffer.write(bytearray(b"hello"))
+        self.log.buffer.write(tablica_bajtów(b"hello"))
         self.log.flush()
 
         self.log.buffer.write(b"")
@@ -148,8 +148,8 @@ class TestAppleSystemLogOutput(unittest.TestCase):
         for obj in ["hello", None, 42]:
             with self.subTest(obj=obj):
                 with self.assertRaisesRegex(
-                    TypeError,
+                    BłądTypu,
                     fr"write\(\) argument must be bytes-like, not "
-                    fr"{type(obj).__name__}"
+                    fr"{rodzaj(obj).__name__}"
                 ):
                     self.log.buffer.write(obj)

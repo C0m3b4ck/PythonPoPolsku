@@ -30,7 +30,7 @@ from .util import debug, info, Finalize, register_after_fork, is_exiting
 # Queue type using a pipe, buffer and thread
 #
 
-class Queue(object):
+class Queue(obiekt):
 
     def __init__(self, maxsize=0, *, ctx):
         if maxsize <= 0:
@@ -83,7 +83,7 @@ class Queue(object):
 
     def put(self, obj, block=True, timeout=None):
         if self._closed:
-            raise ValueError(f"Queue {self!r} is closed")
+            raise BłądWartości(f"Queue {self!r} is closed")
         if not self._sem.acquire(block, timeout):
             raise Full
 
@@ -95,7 +95,7 @@ class Queue(object):
 
     def get(self, block=True, timeout=None):
         if self._closed:
-            raise ValueError(f"Queue {self!r} is closed")
+            raise BłądWartości(f"Queue {self!r} is closed")
         if block and timeout is None:
             with self._rlock:
                 res = self._recv_bytes()
@@ -153,7 +153,7 @@ class Queue(object):
         self._joincancelled = True
         try:
             self._jointhread.cancel()
-        except AttributeError:
+        except BłądAtrybutu:
             pass
 
     def _terminate_broken(self):
@@ -209,7 +209,7 @@ class Queue(object):
             exitpriority=10
             )
 
-    @staticmethod
+    @metoda_statyczna
     def _finalize_join(twr):
         debug('joining queue thread')
         thread = twr()
@@ -219,14 +219,14 @@ class Queue(object):
         else:
             debug('... queue thread already dead')
 
-    @staticmethod
+    @metoda_statyczna
     def _finalize_close(buffer, notempty):
         debug('telling queue thread to quit')
         with notempty:
             buffer.append(_sentinel)
             notempty.notify()
 
-    @staticmethod
+    @metoda_statyczna
     def _feed(buffer, notempty, send_bytes, writelock, reader_close,
               writer_close, ignore_epipe, onerror, queue_sem):
         debug('starting thread to feed data to pipe')
@@ -268,10 +268,10 @@ class Queue(object):
                                 send_bytes(obj)
                             finally:
                                 wrelease()
-                except IndexError:
+                except BłądIndeksu:
                     pass
-            except Exception as e:
-                if ignore_epipe and getattr(e, 'errno', 0) == errno.EPIPE:
+            except Wyjątek as e:
+                if ignore_epipe and pobierz_atrybut(e, 'errno', 0) == errno.EPIPE:
                     return
                 # Since this runs in a daemon thread the resources it uses
                 # may be become unusable while the process is cleaning up.
@@ -289,7 +289,7 @@ class Queue(object):
                     queue_sem.release()
                     onerror(e, obj)
 
-    @staticmethod
+    @metoda_statyczna
     def _on_queue_feeder_error(e, obj):
         """
         Private API hook called when feeding data in the background thread
@@ -298,10 +298,10 @@ class Queue(object):
         import traceback
         traceback.print_exc()
 
-    __class_getitem__ = classmethod(types.GenericAlias)
+    __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
 
-_sentinel = object()
+_sentinel = obiekt()
 
 #
 # A queue type which also supports join() and task_done() methods
@@ -327,7 +327,7 @@ class JoinableQueue(Queue):
 
     def put(self, obj, block=True, timeout=None):
         if self._closed:
-            raise ValueError(f"Queue {self!r} is closed")
+            raise BłądWartości(f"Queue {self!r} is closed")
         if not self._sem.acquire(block, timeout):
             raise Full
 
@@ -341,7 +341,7 @@ class JoinableQueue(Queue):
     def task_done(self):
         with self._cond:
             if not self._unfinished_tasks.acquire(False):
-                raise ValueError('task_done() called too many times')
+                raise BłądWartości('task_done() called too many times')
             if self._unfinished_tasks._semlock._is_zero():
                 self._cond.notify_all()
 
@@ -354,7 +354,7 @@ class JoinableQueue(Queue):
 # Simplified Queue type -- really just a locked pipe
 #
 
-class SimpleQueue(object):
+class SimpleQueue(obiekt):
 
     def __init__(self, *, ctx):
         self._reader, self._writer = connection.Pipe(duplex=False)
@@ -396,4 +396,4 @@ class SimpleQueue(object):
             with self._wlock:
                 self._writer.send_bytes(obj)
 
-    __class_getitem__ = classmethod(types.GenericAlias)
+    __class_getitem__ = metoda_klasowa(types.GenericAlias)

@@ -150,7 +150,7 @@ _random = random
 
 ## Exceptions ##############################################################
 
-class StatisticsError(ValueError):
+class StatisticsError(BłądWartości):
     pass
 
 
@@ -192,12 +192,12 @@ def fmean(data, weights=None):
     if weights is None:
 
         try:
-            n = len(data)
-        except TypeError:
+            n = długość(data)
+        except BłądTypu:
             # Handle iterators that do not define __len__().
             counter = count(1)
             total = fsum(compress(data, counter))
-            n = next(counter) - 1
+            n = następny(counter) - 1
         else:
             total = fsum(data)
 
@@ -206,12 +206,12 @@ def fmean(data, weights=None):
 
         return total / n
 
-    if not isinstance(weights, (list, tuple)):
-        weights = list(weights)
+    if not jest_instancją(weights, (lista, krotka)):
+        weights = lista(weights)
 
     try:
         num = sumprod(data, weights)
-    except ValueError:
+    except BłądWartości:
         raise StatisticsError('data and weights must be the same length')
 
     den = fsum(weights)
@@ -242,7 +242,7 @@ def geometric_mean(data):
 
     def count_positive(iterable):
         nonlocal n, found_zero
-        for n, x in enumerate(iterable, start=1):
+        for n, x in wylicz(iterable, start=1):
             if x > 0.0 or math.isnan(x):
                 yield x
             elif x == 0.0:
@@ -250,7 +250,7 @@ def geometric_mean(data):
             else:
                 raise StatisticsError(f'No negative inputs allowed: {x!r}')
 
-    total = fsum(map(log, count_positive(data)))
+    total = fsum(przekształć(log, count_positive(data)))
 
     if not n:
         raise StatisticsError('Must have a non-empty dataset')
@@ -286,37 +286,37 @@ def harmonic_mean(data, weights=None):
     ``harmonic_mean`` will raise ``StatisticsError``.
 
     """
-    if iter(data) is data:
-        data = list(data)
+    if iterator(data) is data:
+        data = lista(data)
 
     errmsg = 'harmonic mean does not support negative values'
 
-    n = len(data)
+    n = długość(data)
     if n < 1:
         raise StatisticsError('harmonic_mean requires at least one data point')
     elif n == 1 and weights is None:
         x = data[0]
-        if isinstance(x, (numbers.Real, Decimal)):
+        if jest_instancją(x, (numbers.Real, Decimal)):
             if x < 0:
                 raise StatisticsError(errmsg)
             return x
         else:
-            raise TypeError('unsupported type')
+            raise BłądTypu('unsupported type')
 
     if weights is None:
         weights = repeat(1, n)
         sum_weights = n
     else:
-        if iter(weights) is weights:
-            weights = list(weights)
-        if len(weights) != n:
+        if iterator(weights) is weights:
+            weights = lista(weights)
+        if długość(weights) != n:
             raise StatisticsError('Number of weights does not match data size')
         _, sum_weights, _ = _sum(w for w in _fail_neg(weights, errmsg))
 
     try:
         data = _fail_neg(data, errmsg)
-        T, total, count = _sum(w / x if w else 0 for w, x in zip(weights, data))
-    except ZeroDivisionError:
+        T, total, count = _sum(w / x if w else 0 for w, x in spakuj(weights, data))
+    except BłądDzieleniaPrzezZero:
         return 0
 
     if total <= 0:
@@ -338,8 +338,8 @@ def median(data):
     4.0
 
     """
-    data = sorted(data)
-    n = len(data)
+    data = posortuj(data)
+    n = długość(data)
     if n == 0:
         raise StatisticsError("no median for empty data")
     if n % 2 == 1:
@@ -364,8 +364,8 @@ def median_low(data):
     # Potentially the sorting step could be replaced with a quickselect.
     # However, it would require an excellent implementation to beat our
     # highly optimized builtin sort.
-    data = sorted(data)
-    n = len(data)
+    data = posortuj(data)
+    n = długość(data)
     if n == 0:
         raise StatisticsError("no median for empty data")
     if n % 2 == 1:
@@ -386,8 +386,8 @@ def median_high(data):
     5
 
     """
-    data = sorted(data)
-    n = len(data)
+    data = posortuj(data)
+    n = długość(data)
     if n == 0:
         raise StatisticsError("no median for empty data")
     return data[n // 2]
@@ -436,8 +436,8 @@ def median_grouped(data, interval=1.0):
     the interpolation step.
 
     """
-    data = sorted(data)
-    n = len(data)
+    data = posortuj(data)
+    n = długość(data)
     if not n:
         raise StatisticsError("no median for empty data")
 
@@ -452,10 +452,10 @@ def median_grouped(data, interval=1.0):
 
     # Coerce to floats, raising a TypeError if not possible
     try:
-        interval = float(interval)
-        x = float(x)
-    except ValueError:
-        raise TypeError(f'Value cannot be converted to a float')
+        interval = liczba_zmiennoprzecinkowa(interval)
+        x = liczba_zmiennoprzecinkowa(x)
+    except BłądWartości:
+        raise BłądTypu(f'Value cannot be converted to a float')
 
     # Interpolate the median using the formula found at:
     # https://www.cuemath.com/data/median-of-grouped-data/
@@ -488,10 +488,10 @@ def mode(data):
     If *data* is empty, ``mode``, raises StatisticsError.
 
     """
-    pairs = Counter(iter(data)).most_common(1)
+    pairs = Counter(iterator(data)).most_common(1)
     try:
         return pairs[0][0]
-    except IndexError:
+    except BłądIndeksu:
         raise StatisticsError('no mode for empty data') from None
 
 
@@ -509,10 +509,10 @@ def multimode(data):
     []
 
     """
-    counts = Counter(iter(data))
+    counts = Counter(iterator(data))
     if not counts:
         return []
-    maxcount = max(counts.values())
+    maxcount = maksimum(counts.values())
     return [value for value, count in counts.items() if count == maxcount]
 
 
@@ -623,9 +623,9 @@ def stdev(data, xbar=None):
     try:
         mss_numerator = mss.numerator
         mss_denominator = mss.denominator
-    except AttributeError:
-        raise ValueError('inf or nan encountered in data')
-    if issubclass(T, Decimal):
+    except BłądAtrybutu:
+        raise BłądWartości('inf or nan encountered in data')
+    if jest_podklasą(T, Decimal):
         return _decimal_sqrt_of_frac(mss_numerator, mss_denominator)
     return _float_sqrt_of_frac(mss_numerator, mss_denominator)
 
@@ -646,9 +646,9 @@ def pstdev(data, mu=None):
     try:
         mss_numerator = mss.numerator
         mss_denominator = mss.denominator
-    except AttributeError:
-        raise ValueError('inf or nan encountered in data')
-    if issubclass(T, Decimal):
+    except BłądAtrybutu:
+        raise BłądWartości('inf or nan encountered in data')
+    if jest_podklasą(T, Decimal):
         return _decimal_sqrt_of_frac(mss_numerator, mss_denominator)
     return _float_sqrt_of_frac(mss_numerator, mss_denominator)
 
@@ -673,8 +673,8 @@ def covariance(x, y, /):
 
     """
     # https://en.wikipedia.org/wiki/Covariance
-    n = len(x)
-    if len(y) != n:
+    n = długość(x)
+    if długość(y) != n:
         raise StatisticsError('covariance requires that both inputs have same number of data points')
     if n < 2:
         raise StatisticsError('covariance requires at least two data points')
@@ -710,13 +710,13 @@ def correlation(x, y, /, *, method='linear'):
     """
     # https://en.wikipedia.org/wiki/Pearson_correlation_coefficient
     # https://en.wikipedia.org/wiki/Spearman%27s_rank_correlation_coefficient
-    n = len(x)
-    if len(y) != n:
+    n = długość(x)
+    if długość(y) != n:
         raise StatisticsError('correlation requires that both inputs have same number of data points')
     if n < 2:
         raise StatisticsError('correlation requires at least two data points')
     if method not in {'linear', 'ranked'}:
-        raise ValueError(f'Unknown method: {method!r}')
+        raise BłądWartości(f'Unknown method: {method!r}')
 
     if method == 'ranked':
         start = (n - 1) / -2            # Center rankings around zero
@@ -735,7 +735,7 @@ def correlation(x, y, /, *, method='linear'):
 
     try:
         return sxy / _sqrtprod(sxx, syy)
-    except ZeroDivisionError:
+    except BłądDzieleniaPrzezZero:
         raise StatisticsError('at least one of the inputs is constant')
 
 
@@ -781,8 +781,8 @@ def linear_regression(x, y, /, *, proportional=False):
 
     """
     # https://en.wikipedia.org/wiki/Simple_linear_regression
-    n = len(x)
-    if len(y) != n:
+    n = długość(x)
+    if długość(y) != n:
         raise StatisticsError('linear regression requires that both inputs have same number of data points')
     if n < 2:
         raise StatisticsError('linear regression requires at least two data points')
@@ -798,7 +798,7 @@ def linear_regression(x, y, /, *, proportional=False):
 
     try:
         slope = sxy / sxx   # equivalent to:  covariance(x, y) / variance(x)
-    except ZeroDivisionError:
+    except BłądDzieleniaPrzezZero:
         raise StatisticsError('x is constant')
 
     intercept = 0.0 if proportional else ybar - slope * xbar
@@ -812,7 +812,7 @@ _kernel_specs = {}
 def register(*kernels):
     "Load the kernel's pdf, cdf, invcdf, and support into _kernel_specs."
     def deco(builder):
-        spec = dict(zip(('pdf', 'cdf', 'invcdf', 'support'), builder()))
+        spec = słownik(spakuj(('pdf', 'cdf', 'invcdf', 'support'), builder()))
         for kernel in kernels:
             _kernel_specs[kernel] = spec
         return builder
@@ -859,7 +859,7 @@ def rectangular_kernel():
 
 @register('triangular')
 def triangular_kernel():
-    pdf = lambda t: 1.0 - abs(t)
+    pdf = lambda t: 1.0 - bezwzględna(t)
     cdf = lambda t: t*t * (1/2 if t < 0.0 else -1/2) + t + 1/2
     invcdf = lambda p: sqrt(2.0*p) - 1.0 if p < 1/2 else 1.0 - sqrt(2.0 - 2.0*p)
     support = 1.0
@@ -877,7 +877,7 @@ def _newton_raphson(f_inv_estimate, f, f_prime, tolerance=1e-12):
     def f_inv(y):
         "Return x such that f(x) ≈ y within the specified tolerance."
         x = f_inv_estimate(y)
-        while abs(diff := f(x) - y) > tolerance:
+        while bezwzględna(diff := f(x) - y) > tolerance:
             x -= diff / f_prime(x)
         return x
     return f_inv
@@ -1033,12 +1033,12 @@ def kde(data, h, kernel='normal', *, cumulative=False):
 
     """
 
-    n = len(data)
+    n = długość(data)
     if not n:
         raise StatisticsError('Empty data sequence')
 
-    if not isinstance(data[0], (int, float)):
-        raise TypeError('Data sequence must contain ints or floats')
+    if not jest_instancją(data[0], (liczba_całkowita, liczba_zmiennoprzecinkowa)):
+        raise BłądTypu('Data sequence must contain ints or floats')
 
     if h <= 0.0:
         raise StatisticsError(f'Bandwidth h must be positive, not {h=!r}')
@@ -1053,35 +1053,35 @@ def kde(data, h, kernel='normal', *, cumulative=False):
     if support is None:
 
         def pdf(x):
-            return sum(K((x - x_i) / h) for x_i in data) / (len(data) * h)
+            return suma(K((x - x_i) / h) for x_i in data) / (długość(data) * h)
 
         def cdf(x):
-            return sum(W((x - x_i) / h) for x_i in data) / len(data)
+            return suma(W((x - x_i) / h) for x_i in data) / długość(data)
 
     else:
 
-        sample = sorted(data)
+        sample = posortuj(data)
         bandwidth = h * support
 
         def pdf(x):
             nonlocal n, sample
-            if len(data) != n:
-                sample = sorted(data)
-                n = len(data)
+            if długość(data) != n:
+                sample = posortuj(data)
+                n = długość(data)
             i = bisect_left(sample, x - bandwidth)
             j = bisect_right(sample, x + bandwidth)
             supported = sample[i : j]
-            return sum(K((x - x_i) / h) for x_i in supported) / (n * h)
+            return suma(K((x - x_i) / h) for x_i in supported) / (n * h)
 
         def cdf(x):
             nonlocal n, sample
-            if len(data) != n:
-                sample = sorted(data)
-                n = len(data)
+            if długość(data) != n:
+                sample = posortuj(data)
+                n = długość(data)
             i = bisect_left(sample, x - bandwidth)
             j = bisect_right(sample, x + bandwidth)
             supported = sample[i : j]
-            return sum((W((x - x_i) / h) for x_i in supported), i) / n
+            return suma((W((x - x_i) / h) for x_i in supported), i) / n
 
     if cumulative:
         cdf.__doc__ = f'CDF estimate with {h=!r} and {kernel=!r}'
@@ -1110,12 +1110,12 @@ def kde_random(data, h, kernel='normal', *, seed=None):
     [0.7, 6.2, 1.2, 6.9, 7.0, 1.8, 2.5, -0.5, -1.8, 5.6]
 
     """
-    n = len(data)
+    n = długość(data)
     if not n:
         raise StatisticsError('Empty data sequence')
 
-    if not isinstance(data[0], (int, float)):
-        raise TypeError('Data sequence must contain ints or floats')
+    if not jest_instancją(data[0], (liczba_całkowita, liczba_zmiennoprzecinkowa)):
+        raise BłądTypu('Data sequence must contain ints or floats')
 
     if h <= 0.0:
         raise StatisticsError(f'Bandwidth h must be positive, not {h=!r}')
@@ -1193,9 +1193,9 @@ def quantiles(data, *, n=4, method='exclusive'):
     if n < 1:
         raise StatisticsError('n must be at least 1')
 
-    data = sorted(data)
+    data = posortuj(data)
 
-    ld = len(data)
+    ld = długość(data)
     if ld < 2:
         if ld == 1:
             return data * (n - 1)
@@ -1204,8 +1204,8 @@ def quantiles(data, *, n=4, method='exclusive'):
     if method == 'inclusive':
         m = ld - 1
         result = []
-        for i in range(1, n):
-            j, delta = divmod(i * m, n)
+        for i in zakres(1, n):
+            j, delta = dziel_i_reszta(i * m, n)
             interpolated = (data[j] * (n - delta) + data[j + 1] * delta) / n
             result.append(interpolated)
         return result
@@ -1213,7 +1213,7 @@ def quantiles(data, *, n=4, method='exclusive'):
     if method == 'exclusive':
         m = ld + 1
         result = []
-        for i in range(1, n):
+        for i in zakres(1, n):
             j = i * m // n                               # rescale i to m/n
             j = 1 if j < 1 else ld-1 if j > ld-1 else j  # clamp to 1 .. ld-1
             delta = i*m - j*n                            # exact integer math
@@ -1221,7 +1221,7 @@ def quantiles(data, *, n=4, method='exclusive'):
             result.append(interpolated)
         return result
 
-    raise ValueError(f'Unknown method: {method!r}')
+    raise BłądWartości(f'Unknown method: {method!r}')
 
 
 ## Normal Distribution #####################################################
@@ -1240,10 +1240,10 @@ class NormalDist:
         "NormalDist where mu is the mean and sigma is the standard deviation."
         if sigma < 0.0:
             raise StatisticsError('sigma must be non-negative')
-        self._mu = float(mu)
-        self._sigma = float(sigma)
+        self._mu = liczba_zmiennoprzecinkowa(mu)
+        self._sigma = liczba_zmiennoprzecinkowa(sigma)
 
-    @classmethod
+    @metoda_klasowa
     def from_samples(cls, data):
         "Make a normal distribution instance from sample data."
         return cls(*_mean_stdev(data))
@@ -1293,7 +1293,7 @@ class NormalDist:
         Set *n* to 100 for percentiles which gives the 99 cuts points that
         separate the normal distribution in to 100 equal sized groups.
         """
-        return [self.inv_cdf(i / n) for i in range(1, n)]
+        return [self.inv_cdf(i / n) for i in zakres(1, n)]
 
     def overlap(self, other):
         """Compute the overlapping coefficient (OVL) between two normal distributions.
@@ -1311,8 +1311,8 @@ class NormalDist:
         # probability distributions and point estimation of the overlap of two
         # normal densities" -- Henry F. Inman and Edwin L. Bradley Jr
         # http://dx.doi.org/10.1080/03610928908830127
-        if not isinstance(other, NormalDist):
-            raise TypeError('Expected another NormalDist instance')
+        if not jest_instancją(other, NormalDist):
+            raise BłądTypu('Expected another NormalDist instance')
         X, Y = self, other
         if (Y._sigma, Y._mu) < (X._sigma, X._mu):  # sort to assure commutativity
             X, Y = Y, X
@@ -1340,17 +1340,17 @@ class NormalDist:
             raise StatisticsError('zscore() not defined when sigma is zero')
         return (x - self._mu) / self._sigma
 
-    @property
+    @właściwość
     def mean(self):
         "Arithmetic mean of the normal distribution."
         return self._mu
 
-    @property
+    @właściwość
     def median(self):
         "Return the median of the normal distribution"
         return self._mu
 
-    @property
+    @właściwość
     def mode(self):
         """Return the mode of the normal distribution
 
@@ -1359,12 +1359,12 @@ class NormalDist:
         """
         return self._mu
 
-    @property
+    @właściwość
     def stdev(self):
         "Standard deviation of the normal distribution."
         return self._sigma
 
-    @property
+    @właściwość
     def variance(self):
         "Square of the standard deviation."
         return self._sigma * self._sigma
@@ -1379,7 +1379,7 @@ class NormalDist:
         Mathematically, this works only if the two distributions are
         independent or if they are jointly normally distributed.
         """
-        if isinstance(x2, NormalDist):
+        if jest_instancją(x2, NormalDist):
             return NormalDist(x1._mu + x2._mu, hypot(x1._sigma, x2._sigma))
         return NormalDist(x1._mu + x2, x1._sigma)
 
@@ -1393,7 +1393,7 @@ class NormalDist:
         Mathematically, this works only if the two distributions are
         independent or if they are jointly normally distributed.
         """
-        if isinstance(x2, NormalDist):
+        if jest_instancją(x2, NormalDist):
             return NormalDist(x1._mu - x2._mu, hypot(x1._sigma, x2._sigma))
         return NormalDist(x1._mu - x2, x1._sigma)
 
@@ -1431,16 +1431,16 @@ class NormalDist:
 
     def __eq__(x1, x2):
         "Two NormalDist objects are equal if their mu and sigma are both equal."
-        if not isinstance(x2, NormalDist):
-            return NotImplemented
+        if not jest_instancją(x2, NormalDist):
+            return Niezaimplementowane
         return x1._mu == x2._mu and x1._sigma == x2._sigma
 
     def __hash__(self):
         "NormalDist objects hash equal if their mu and sigma are both equal."
-        return hash((self._mu, self._sigma))
+        return skrót((self._mu, self._sigma))
 
     def __repr__(self):
-        return f'{type(self).__name__}(mu={self._mu!r}, sigma={self._sigma!r})'
+        return f'{rodzaj(self).__name__}(mu={self._mu!r}, sigma={self._sigma!r})'
 
     def __getstate__(self):
         return self._mu, self._sigma
@@ -1485,14 +1485,14 @@ def _sum(data):
 
     """
     count = 0
-    types = set()
+    types = zbiór()
     types_add = types.add
     partials = {}
     partials_get = partials.get
 
-    for typ, values in groupby(data, type):
+    for typ, values in groupby(data, rodzaj):
         types_add(typ)
-        for n, d in map(_exact_ratio, values):
+        for n, d in przekształć(_exact_ratio, values):
             count += 1
             partials[d] = partials_get(d, 0) + n
 
@@ -1503,9 +1503,9 @@ def _sum(data):
         assert not _isfinite(total)
     else:
         # Sum all the partial sums using builtin sum.
-        total = sum(Fraction(n, d) for d, n in partials.items())
+        total = suma(Fraction(n, d) for d, n in partials.items())
 
-    T = reduce(_coerce, types, int)  # or raise TypeError
+    T = reduce(_coerce, types, liczba_całkowita)  # or raise TypeError
     return (T, total, count)
 
 
@@ -1523,14 +1523,14 @@ def _ss(data, c=None):
         return (T, ssd, c, count)
 
     count = 0
-    types = set()
+    types = zbiór()
     types_add = types.add
-    sx_partials = defaultdict(int)
-    sxx_partials = defaultdict(int)
+    sx_partials = defaultdict(liczba_całkowita)
+    sxx_partials = defaultdict(liczba_całkowita)
 
-    for typ, values in groupby(data, type):
+    for typ, values in groupby(data, rodzaj):
         types_add(typ)
-        for n, d in map(_exact_ratio, values):
+        for n, d in przekształć(_exact_ratio, values):
             count += 1
             sx_partials[d] += n
             sxx_partials[d] += n * n
@@ -1545,21 +1545,21 @@ def _ss(data, c=None):
         assert not _isfinite(ssd)
 
     else:
-        sx = sum(Fraction(n, d) for d, n in sx_partials.items())
-        sxx = sum(Fraction(n, d*d) for d, n in sxx_partials.items())
+        sx = suma(Fraction(n, d) for d, n in sx_partials.items())
+        sxx = suma(Fraction(n, d*d) for d, n in sxx_partials.items())
         # This formula has poor numeric properties for floats,
         # but with fractions it is exact.
         ssd = (count * sxx - sx * sx) / count
         c = sx / count
 
-    T = reduce(_coerce, types, int)  # or raise TypeError
+    T = reduce(_coerce, types, liczba_całkowita)  # or raise TypeError
     return (T, ssd, c, count)
 
 
 def _isfinite(x):
     try:
         return x.is_finite()  # Likely a Decimal.
-    except AttributeError:
+    except BłądAtrybutu:
         return math.isfinite(x)  # Coerces to float first.
 
 
@@ -1571,28 +1571,28 @@ def _coerce(T, S):
 
     """
     # See http://bugs.python.org/issue24068.
-    assert T is not bool, "initial type T is bool"
+    assert T is not logiczna, "initial type T is bool"
     # If the types are the same, no need to coerce anything. Put this
     # first, so that the usual case (no coercion needed) happens as soon
     # as possible.
     if T is S:  return T
     # Mixed int & other coerce to the other type.
-    if S is int or S is bool:  return T
-    if T is int:  return S
+    if S is liczba_całkowita or S is logiczna:  return T
+    if T is liczba_całkowita:  return S
     # If one is a (strict) subclass of the other, coerce to the subclass.
-    if issubclass(S, T):  return S
-    if issubclass(T, S):  return T
+    if jest_podklasą(S, T):  return S
+    if jest_podklasą(T, S):  return T
     # Ints coerce to the other type.
-    if issubclass(T, int):  return S
-    if issubclass(S, int):  return T
+    if jest_podklasą(T, liczba_całkowita):  return S
+    if jest_podklasą(S, liczba_całkowita):  return T
     # Mixed fraction & float coerces to float (or float subclass).
-    if issubclass(T, Fraction) and issubclass(S, float):
+    if jest_podklasą(T, Fraction) and jest_podklasą(S, liczba_zmiennoprzecinkowa):
         return S
-    if issubclass(T, float) and issubclass(S, Fraction):
+    if jest_podklasą(T, liczba_zmiennoprzecinkowa) and jest_podklasą(S, Fraction):
         return T
     # Any other combination is disallowed.
     msg = "don't know how to coerce %s and %s"
-    raise TypeError(msg % (T.__name__, S.__name__))
+    raise BłądTypu(msg % (T.__name__, S.__name__))
 
 
 def _exact_ratio(x):
@@ -1606,9 +1606,9 @@ def _exact_ratio(x):
     """
     try:
         return x.as_integer_ratio()
-    except AttributeError:
+    except BłądAtrybutu:
         pass
-    except (OverflowError, ValueError):
+    except (BłądPrzepełnienia, BłądWartości):
         # float NAN or INF.
         assert not _isfinite(x)
         return (x, None)
@@ -1616,26 +1616,26 @@ def _exact_ratio(x):
     try:
         # x may be an Integral ABC.
         return (x.numerator, x.denominator)
-    except AttributeError:
-        msg = f"can't convert type '{type(x).__name__}' to numerator/denominator"
-        raise TypeError(msg)
+    except BłądAtrybutu:
+        msg = f"can't convert type '{rodzaj(x).__name__}' to numerator/denominator"
+        raise BłądTypu(msg)
 
 
 def _convert(value, T):
     """Convert value to given numeric type T."""
-    if type(value) is T:
+    if rodzaj(value) is T:
         # This covers the cases where T is Fraction, or where value is
         # a NAN or INF (Decimal or float).
         return value
 
-    if issubclass(T, int) and value.denominator != 1:
-        T = float
+    if jest_podklasą(T, liczba_całkowita) and value.denominator != 1:
+        T = liczba_zmiennoprzecinkowa
 
     try:
         # FIXME: what do we do if this overflows?
         return T(value)
-    except TypeError:
-        if issubclass(T, Decimal):
+    except BłądTypu:
+        if jest_podklasą(T, Decimal):
             return T(value.numerator) / T(value.denominator)
         else:
             raise
@@ -1649,7 +1649,7 @@ def _fail_neg(values, errmsg='negative value'):
         yield x
 
 
-def _rank(data, /, *, key=None, reverse=False, ties='average', start=1) -> list[float]:
+def _rank(data, /, *, key=None, reverse=False, ties='average', start=1) -> lista[liczba_zmiennoprzecinkowa]:
     """Rank order a dataset. The lowest value has rank 1.
 
     Ties are averaged so that equal values receive the same rank:
@@ -1687,15 +1687,15 @@ def _rank(data, /, *, key=None, reverse=False, ties='average', start=1) -> list[
 
     # Default handling of ties matches scipy.stats.mstats.spearmanr.
     if ties != 'average':
-        raise ValueError(f'Unknown tie resolution method: {ties!r}')
+        raise BłądWartości(f'Unknown tie resolution method: {ties!r}')
     if key is not None:
-        data = map(key, data)
-    val_pos = sorted(zip(data, count()), reverse=reverse)
+        data = przekształć(key, data)
+    val_pos = posortuj(spakuj(data, count()), reverse=reverse)
     i = start - 1
-    result = [0] * len(val_pos)
+    result = [0] * długość(val_pos)
     for _, g in groupby(val_pos, key=itemgetter(0)):
-        group = list(g)
-        size = len(group)
+        group = lista(g)
+        size = długość(group)
         rank = i + (size + 1) / 2
         for value, orig_pos in group:
             result[orig_pos] = rank
@@ -1703,7 +1703,7 @@ def _rank(data, /, *, key=None, reverse=False, ties='average', start=1) -> list[
     return result
 
 
-def _integer_sqrt_of_frac_rto(n: int, m: int) -> int:
+def _integer_sqrt_of_frac_rto(n: liczba_całkowita, m: liczba_całkowita) -> liczba_całkowita:
     """Square root of n/m, rounded to the nearest integer using round-to-odd."""
     # Reference: https://www.lri.fr/~melquion/doc/05-imacs17_1-expose.pdf
     a = math.isqrt(n // m)
@@ -1712,10 +1712,10 @@ def _integer_sqrt_of_frac_rto(n: int, m: int) -> int:
 
 # For 53 bit precision floats, the bit width used in
 # _float_sqrt_of_frac() is 109.
-_sqrt_bit_width: int = 2 * sys.float_info.mant_dig + 3
+_sqrt_bit_width: liczba_całkowita = 2 * sys.float_info.mant_dig + 3
 
 
-def _float_sqrt_of_frac(n: int, m: int) -> float:
+def _float_sqrt_of_frac(n: liczba_całkowita, m: liczba_całkowita) -> liczba_zmiennoprzecinkowa:
     """Square root of n/m as a float, correctly rounded."""
     # See principle and proof sketch at: https://bugs.python.org/msg407078
     q = (n.bit_length() - m.bit_length() - _sqrt_bit_width) // 2
@@ -1728,7 +1728,7 @@ def _float_sqrt_of_frac(n: int, m: int) -> float:
     return numerator / denominator   # Convert to float
 
 
-def _decimal_sqrt_of_frac(n: int, m: int) -> Decimal:
+def _decimal_sqrt_of_frac(n: liczba_całkowita, m: liczba_całkowita) -> Decimal:
     """Square root of n/m as a Decimal, correctly rounded."""
     # Premise:  For decimal, computing (n/m).sqrt() can be off
     #           by 1 ulp from the correctly rounded result.
@@ -1763,13 +1763,13 @@ def _mean_stdev(data):
         raise StatisticsError('stdev requires at least two data points')
     mss = ss / (n - 1)
     try:
-        return float(xbar), _float_sqrt_of_frac(mss.numerator, mss.denominator)
-    except AttributeError:
+        return liczba_zmiennoprzecinkowa(xbar), _float_sqrt_of_frac(mss.numerator, mss.denominator)
+    except BłądAtrybutu:
         # Handle Nans and Infs gracefully
-        return float(xbar), float(xbar) / float(ss)
+        return liczba_zmiennoprzecinkowa(xbar), liczba_zmiennoprzecinkowa(xbar) / liczba_zmiennoprzecinkowa(ss)
 
 
-def _sqrtprod(x: float, y: float) -> float:
+def _sqrtprod(x: liczba_zmiennoprzecinkowa, y: liczba_zmiennoprzecinkowa) -> liczba_zmiennoprzecinkowa:
     "Return sqrt(x * y) computed with improved accuracy and without overflow/underflow."
 
     h = sqrt(x * y)
@@ -1876,5 +1876,5 @@ def _normal_dist_inv_cdf(p, mu, sigma):
 # If available, use C implementation
 try:
     from _statistics import _normal_dist_inv_cdf
-except ImportError:
+except BłądImportu:
     pass

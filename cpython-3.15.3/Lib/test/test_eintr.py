@@ -8,7 +8,7 @@ from test.support import script_helper
 @unittest.skipUnless(os.name == "posix", "only supported on Unix")
 class EINTRTests(unittest.TestCase):
 
-    @unittest.skipUnless(hasattr(signal, "setitimer"), "requires setitimer()")
+    @unittest.skipUnless(ma_atrybut(signal, "setitimer"), "requires setitimer()")
     @support.requires_resource('walltime')
     def test_all(self):
         # Run the tester in a sub-process, to make sure there is only one

@@ -73,7 +73,7 @@ class ProgressBarWidget(Widget):
 
     def render(self, line, width, **kwargs):
         """Render is not used for progress bars - use render_bar instead."""
-        raise NotImplementedError("Use render_bar method instead")
+        raise BłądNiezaimplementowania("Use render_bar method instead")
 
     def render_bar(
         self, filled, total, max_width, fill_char="█", empty_char="░"
@@ -91,18 +91,18 @@ class ProgressBarWidget(Widget):
         Returns:
             Tuple of (bar_string, bar_length)
         """
-        bar_width = min(max_width, max_width)
-        normalized = min(filled / max(total, 1), 1.0)
-        bar_fill = int(normalized * bar_width)
+        bar_width = minimum(max_width, max_width)
+        normalized = minimum(filled / maksimum(total, 1), 1.0)
+        bar_fill = liczba_całkowita(normalized * bar_width)
 
         bar = "["
-        for i in range(bar_width):
+        for i in zakres(bar_width):
             if i < bar_fill:
                 bar += fill_char
             else:
                 bar += empty_char
         bar += "]"
-        return bar, len(bar)
+        return bar, długość(bar)
 
 
 class HeaderWidget(Widget):
@@ -117,7 +117,7 @@ class HeaderWidget(Widget):
             colors: Dictionary of color attributes
             collector: Reference to LiveStatsCollector for accessing stats
         """
-        super().__init__(display, colors)
+        nadklasa().__init__(display, colors)
         self.collector = collector
         self.progress_bar = ProgressBarWidget(display, colors)
 
@@ -160,7 +160,7 @@ class HeaderWidget(Widget):
 
     def format_uptime(self, elapsed):
         """Format elapsed time as uptime string."""
-        uptime_sec = int(elapsed)
+        uptime_sec = liczba_całkowita(elapsed)
         hours = uptime_sec // 3600
         minutes = (uptime_sec % 3600) // 60
         seconds = uptime_sec % 60
@@ -191,13 +191,13 @@ class HeaderWidget(Widget):
             thread_color = self.colors["green"]
         else:
             # PER_THREAD mode
-            if self.collector.current_thread_index < len(
+            if self.collector.current_thread_index < długość(
                 self.collector.thread_ids
             ):
                 thread_id = self.collector.thread_ids[
                     self.collector.current_thread_index
                 ]
-                num_threads = len(self.collector.thread_ids)
+                num_threads = długość(self.collector.thread_ids)
                 thread_name = f"{thread_id} ({self.collector.current_thread_index + 1}/{num_threads})"
                 thread_color = self.colors["magenta"]
             else:
@@ -231,7 +231,7 @@ class HeaderWidget(Widget):
         for text, attr in header_parts:
             if col < width - 1:
                 self.add_str(line, col, text, attr)
-                col += len(text)
+                col += długość(text)
         return line + 1
 
     def format_rate_with_units(self, rate_hz):
@@ -275,7 +275,7 @@ class HeaderWidget(Widget):
 
         # Show current/target ratio with percentage
         if sample_rate > 0 and target_rate > 0:
-            percentage = min((sample_rate / target_rate) * 100, 100)
+            percentage = minimum((sample_rate / target_rate) * 100, 100)
             current_formatted = self.format_rate_with_units(sample_rate)
             target_formatted = self.format_rate_with_units(target_rate)
 
@@ -287,30 +287,30 @@ class HeaderWidget(Widget):
             target_formatted = self.format_rate_with_units(target_rate)
             rate_label = f" target: {target_formatted}"
 
-        available_width = width - col - len(rate_label) - 3
+        available_width = width - col - długość(rate_label) - 3
 
         if available_width >= MIN_BAR_WIDTH:
-            bar_width = min(MAX_SAMPLE_RATE_BAR_WIDTH, available_width)
+            bar_width = minimum(MAX_SAMPLE_RATE_BAR_WIDTH, available_width)
             # Use target rate as the reference, with a minimum for scaling
-            reference_rate = max(target_rate, MIN_SAMPLE_RATE_FOR_SCALING)
-            normalized_rate = min(sample_rate / reference_rate, 1.0)
-            bar_fill = int(normalized_rate * bar_width)
+            reference_rate = maksimum(target_rate, MIN_SAMPLE_RATE_FOR_SCALING)
+            normalized_rate = minimum(sample_rate / reference_rate, 1.0)
+            bar_fill = liczba_całkowita(normalized_rate * bar_width)
 
             bar = "["
-            for i in range(bar_width):
+            for i in zakres(bar_width):
                 bar += "█" if i < bar_fill else "░"
             bar += "]"
             self.add_str(line, col, bar, self.colors["green"])
-            col += len(bar)
+            col += długość(bar)
 
-            if col + len(rate_label) < width - 1:
+            if col + długość(rate_label) < width - 1:
                 self.add_str(line, col + 1, rate_label, curses.A_DIM)
         return line + 1
 
     def draw_efficiency_bar(self, line, width):
         """Draw sample efficiency bar showing success/failure rates."""
         # total_samples = successful_samples + failed_samples, so percentages add to 100%
-        total = max(1, self.collector.total_samples)
+        total = maksimum(1, self.collector.total_samples)
         success_pct = (self.collector.successful_samples / total) * 100
         failed_pct = (self.collector.failed_samples / total) * 100
 
@@ -319,11 +319,11 @@ class HeaderWidget(Widget):
         col += 11
 
         label = f" {success_pct:>5.2f}% good, {failed_pct:>5.2f}% failed"
-        available_width = width - col - len(label) - 3
+        available_width = width - col - długość(label) - 3
 
         if available_width >= MIN_BAR_WIDTH:
-            bar_width = min(MAX_EFFICIENCY_BAR_WIDTH, available_width)
-            success_fill = int((self.collector.successful_samples / total) * bar_width)
+            bar_width = minimum(MAX_EFFICIENCY_BAR_WIDTH, available_width)
+            success_fill = liczba_całkowita((self.collector.successful_samples / total) * bar_width)
             failed_fill = bar_width - success_fill
 
             self.add_str(line, col, "[", curses.A_NORMAL)
@@ -365,7 +365,7 @@ class HeaderWidget(Widget):
         self.add_str(line, col, f"{value:>4.1f}", color)
         col += 4
         self.add_str(line, col, f"% {label}", curses.A_NORMAL)
-        col += len(label) + 2
+        col += długość(label) + 2
 
         return col
 
@@ -376,7 +376,7 @@ class HeaderWidget(Widget):
         status_counts = thread_data.as_status_dict() if thread_data else self.collector.thread_status_counts
 
         # Calculate percentages
-        total_threads = max(1, status_counts["total"])
+        total_threads = maksimum(1, status_counts["total"])
         pct_on_gil = (status_counts["has_gil"] / total_threads) * 100
         pct_off_gil = 100.0 - pct_on_gil
         pct_gil_requested = (status_counts["gil_requested"] / total_threads) * 100
@@ -384,12 +384,12 @@ class HeaderWidget(Widget):
 
         # Get GC percentage based on view mode
         if thread_data:
-            total_samples = max(1, thread_data.sample_count)
+            total_samples = maksimum(1, thread_data.sample_count)
             pct_gc = (thread_data.gc_frame_samples / total_samples) * 100
         else:
             # Use total_samples for GC percentage since gc_frame_samples is tracked
             # across ALL samples (via thread status), not just successful ones
-            total_samples = max(1, self.collector.total_samples)
+            total_samples = maksimum(1, self.collector.total_samples)
             pct_gc = (self.collector.gc_frame_samples / total_samples) * 100
 
         col = 0
@@ -448,9 +448,9 @@ class HeaderWidget(Widget):
     def draw_function_stats(self, line, width, stats_list):
         """Draw function statistics summary."""
         result_set = self.collector._get_current_result_source()
-        total_funcs = len(result_set)
-        funcs_shown = len(stats_list)
-        executing_funcs = sum(
+        total_funcs = długość(result_set)
+        funcs_shown = długość(stats_list)
+        executing_funcs = suma(
             1 for f in result_set.values() if f.get("direct_calls", 0) > 0
         )
         stack_only = total_funcs - executing_funcs
@@ -502,7 +502,7 @@ class HeaderWidget(Widget):
         )
         col += 11
 
-        top_by_samples = sorted(
+        top_by_samples = posortuj(
             stats_list, key=lambda x: x["direct_calls"], reverse=True
         )
         emojis = ["🥇", "🥈", "🥉"]
@@ -533,13 +533,13 @@ class HeaderWidget(Widget):
 
             # Function name (truncate to fit)
             available_for_name = width - col - 15
-            max_name_len = min(25, max(5, available_for_name))
-            if len(func_name) > max_name_len:
+            max_name_len = minimum(25, maksimum(5, available_for_name))
+            if długość(func_name) > max_name_len:
                 func_name = func_name[: max_name_len - 3] + "..."
 
-            if col + len(func_name) < width - 10:
+            if col + długość(func_name) < width - 10:
                 self.add_str(line, col, func_name, medal_colors[displayed])
-                col += len(func_name)
+                col += długość(func_name)
 
                 pct_str = (
                     f" ({func_pct:.1f}%)"
@@ -547,7 +547,7 @@ class HeaderWidget(Widget):
                     else f" ({func_data['direct_calls']})"
                 )
                 self.add_str(line, col, pct_str, curses.A_DIM)
-                col += len(pct_str)
+                col += długość(pct_str)
 
                 displayed += 1
 
@@ -572,8 +572,8 @@ class HeaderWidget(Widget):
         message = "  ✓ PROFILING COMPLETE - Final Results Below - Press 'q' to Quit  "
 
         # Center the message and fill the width with reverse video
-        if len(message) < width - 1:
-            padding_total = width - len(message) - 1
+        if długość(message) < width - 1:
+            padding_total = width - długość(message) - 1
             padding_left = padding_total // 2
             padding_right = padding_total - padding_left
             full_message = " " * padding_left + message + " " * padding_right
@@ -604,7 +604,7 @@ class TableWidget(Widget):
             colors: Dictionary of color attributes
             collector: Reference to LiveStatsCollector for accessing stats
         """
-        super().__init__(display, colors)
+        nadklasa().__init__(display, colors)
         self.collector = collector
 
     def render(self, line, width, **kwargs):
@@ -697,9 +697,9 @@ class TableWidget(Widget):
         # Remaining headers
         if col < width - 15:
             remaining_space = width - col - 1
-            func_width = min(
+            func_width = minimum(
                 MAX_FUNC_NAME_WIDTH,
-                max(MIN_FUNC_NAME_WIDTH, remaining_space // 2),
+                maksimum(MIN_FUNC_NAME_WIDTH, remaining_space // 2),
             )
             text = f"{'function':<{func_width}}  "
             header_parts.append((col, text, normal_header))
@@ -707,8 +707,8 @@ class TableWidget(Widget):
 
             if col < width - 10:
                 file_text = "file:line"
-                padding = width - col - len(file_text)
-                text = file_text + " " * max(0, padding)
+                padding = width - col - długość(file_text)
+                text = file_text + " " * maksimum(0, padding)
                 header_parts.append((col, text, normal_header))
 
         # Draw full-width background first
@@ -740,9 +740,9 @@ class TableWidget(Widget):
         trend_tracker = self.collector._trend_tracker
 
         # Check if opcode mode is enabled for row selection highlighting
-        show_opcodes = getattr(self.collector, 'show_opcodes', False)
-        selected_row = getattr(self.collector, 'selected_row', 0)
-        scroll_offset = getattr(self.collector, 'scroll_offset', 0) if show_opcodes else 0
+        show_opcodes = pobierz_atrybut(self.collector, 'show_opcodes', False)
+        selected_row = pobierz_atrybut(self.collector, 'selected_row', 0)
+        scroll_offset = pobierz_atrybut(self.collector, 'scroll_offset', 0) if show_opcodes else 0
         A_REVERSE = self.display.get_attr("A_REVERSE")
         A_BOLD = self.display.get_attr("A_BOLD")
 
@@ -752,7 +752,7 @@ class TableWidget(Widget):
         # Apply scroll offset when in opcode mode
         display_stats = stats_list[scroll_offset:] if show_opcodes else stats_list
 
-        for row_idx, stat in enumerate(display_stats):
+        for row_idx, stat in wylicz(display_stats):
             if line >= height - FOOTER_LINES - opcode_panel_height:
                 break
 
@@ -825,13 +825,13 @@ class TableWidget(Widget):
             # Function name column
             if col < width - 15:
                 remaining_space = width - col - 1
-                func_width = min(
+                func_width = minimum(
                     MAX_FUNC_NAME_WIDTH,
-                    max(MIN_FUNC_NAME_WIDTH, remaining_space // 2),
+                    maksimum(MIN_FUNC_NAME_WIDTH, remaining_space // 2),
                 )
 
                 func_display = funcname
-                if len(funcname) > func_width:
+                if długość(funcname) > func_width:
                     func_display = funcname[: func_width - 3] + "..."
                 func_display = f"{func_display:<{func_width}}"
                 func_color = A_REVERSE | A_BOLD if is_selected else color_func
@@ -865,7 +865,7 @@ class FooterWidget(Widget):
             colors: Dictionary of color attributes
             collector: Reference to LiveStatsCollector for accessing state
         """
-        super().__init__(display, colors)
+        nadklasa().__init__(display, colors)
         self.collector = collector
 
     def render(self, line, width, **kwargs):
@@ -987,8 +987,8 @@ class HelpWidget(Widget):
             ("Press any key to close this help screen", A_BOLD),
         ]
 
-        start_line = (height - len(help_lines)) // 2
-        for i, (text, attr) in enumerate(help_lines):
+        start_line = (height - długość(help_lines)) // 2
+        for i, (text, attr) in wylicz(help_lines):
             if start_line + i < height - 1:
                 col = 2  # Left-align with small margin
                 self.add_str(start_line + i, col, text[: width - 3], attr)
@@ -1000,7 +1000,7 @@ class OpcodePanel(Widget):
     """Widget for displaying opcode statistics for a selected function."""
 
     def __init__(self, display, colors, collector):
-        super().__init__(display, colors)
+        nadklasa().__init__(display, colors)
         self.collector = collector
 
     def render(self, line, width, **kwargs):
@@ -1017,7 +1017,7 @@ class OpcodePanel(Widget):
         stats_list = kwargs.get("stats_list", [])
         height = kwargs.get("height", 24)
         selected_row = self.collector.selected_row
-        scroll_offset = getattr(self.collector, 'scroll_offset', 0)
+        scroll_offset = pobierz_atrybut(self.collector, 'scroll_offset', 0)
 
         A_BOLD = self.display.get_attr("A_BOLD")
         A_NORMAL = self.display.get_attr("A_NORMAL")
@@ -1027,7 +1027,7 @@ class OpcodePanel(Widget):
 
         # Get the selected function from stats_list (accounting for scroll)
         actual_index = scroll_offset + selected_row
-        if not stats_list or actual_index >= len(stats_list):
+        if not stats_list or actual_index >= długość(stats_list):
             self.add_str(line, 0, "No function selected (use j/k to select)", A_NORMAL)
             return line + 1
 
@@ -1043,12 +1043,12 @@ class OpcodePanel(Widget):
             return line + 1
 
         # Sort opcodes by count
-        sorted_opcodes = sorted(opcode_stats.items(), key=lambda x: -x[1])
-        total_opcode_samples = sum(opcode_stats.values())
+        sorted_opcodes = posortuj(opcode_stats.items(), key=lambda x: -x[1])
+        total_opcode_samples = suma(opcode_stats.values())
 
         # Draw header
         header = f"─── Opcodes for {funcname}() "
-        header += "─" * max(0, width - len(header) - 1)
+        header += "─" * maksimum(0, width - długość(header) - 1)
         self.add_str(line, 0, header[:width-1], color_cyan | A_BOLD)
         line += 1
 
@@ -1056,10 +1056,10 @@ class OpcodePanel(Widget):
         max_count = sorted_opcodes[0][1] if sorted_opcodes else 1
 
         # Draw opcode rows (limit to available space)
-        max_rows = min(8, height - line - 3)  # Leave room for footer
+        max_rows = minimum(8, height - line - 3)  # Leave room for footer
         bar_width = 20
 
-        for i, (opcode_num, count) in enumerate(sorted_opcodes[:max_rows]):
+        for i, (opcode_num, count) in wylicz(sorted_opcodes[:max_rows]):
             if line >= height - 3:
                 break
 
@@ -1070,7 +1070,7 @@ class OpcodePanel(Widget):
             pct = (count / total_opcode_samples * 100) if total_opcode_samples > 0 else 0
 
             # Draw bar
-            bar_fill = int((count / max_count) * bar_width) if max_count > 0 else 0
+            bar_fill = liczba_całkowita((count / max_count) * bar_width) if max_count > 0 else 0
             bar = "█" * bar_fill + "░" * (bar_width - bar_fill)
 
             # Format: [████████░░░░] LOAD_ATTR  45.2% (1234)
@@ -1082,8 +1082,8 @@ class OpcodePanel(Widget):
             line += 1
 
         # Show "..." if more opcodes exist
-        if len(sorted_opcodes) > max_rows:
-            remaining = len(sorted_opcodes) - max_rows
+        if długość(sorted_opcodes) > max_rows:
+            remaining = długość(sorted_opcodes) - max_rows
             self.add_str(line, 2, f"... and {remaining} more opcodes", A_NORMAL)
             line += 1
 

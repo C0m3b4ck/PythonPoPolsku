@@ -4,11 +4,11 @@ import unittest
 from test import support
 
 
-class IntSubclass(int):
+class IntSubclass(liczba_całkowita):
     pass
 
 # Class providing an __index__ method.
-class MyIndexable(object):
+class MyIndexable(obiekt):
     def __init__(self, value):
         self.value = value
 
@@ -17,7 +17,7 @@ class MyIndexable(object):
 
 # int subclass with broken arithmetic operators; implementations must
 # convert their arguments to exact ints instead of using these.
-class BadIntSubclass(int):
+class BadIntSubclass(liczba_całkowita):
     def _binop(self, other='ignored', mod=None):
         return 42
     __add__ = __radd__ = __sub__ = __rsub__ = _binop
@@ -73,7 +73,7 @@ def py_factorial(n):
 
     """
     inner = outer = 1
-    for i in reversed(range(n.bit_length())):
+    for i in odwróć(zakres(n.bit_length())):
         inner *= partial_product((n >> i + 1) + 1 | 1, (n >> i) + 1 | 1)
         outer *= inner
     return outer << (n - count_set_bits(n))
@@ -84,37 +84,37 @@ class IntMathTests(unittest.TestCase):
 
     def assertIntEqual(self, actual, expected):
         self.assertEqual(actual, expected)
-        self.assertIs(type(actual), int)
+        self.assertIs(rodzaj(actual), liczba_całkowita)
 
     def test_factorial(self):
         factorial = self.module.factorial
         self.assertEqual(factorial(0), 1)
         total = 1
-        for i in range(1, 1000):
+        for i in zakres(1, 1000):
             total *= i
             self.assertEqual(factorial(i), total)
             self.assertEqual(factorial(i), py_factorial(i))
 
         self.assertIntEqual(factorial(False), 1)
         self.assertIntEqual(factorial(True), 1)
-        for i in range(3):
+        for i in zakres(3):
             expected = factorial(i)
             self.assertIntEqual(factorial(IntSubclass(i)), expected)
             self.assertIntEqual(factorial(MyIndexable(i)), expected)
 
-        self.assertRaises(ValueError, factorial, -1)
-        self.assertRaises(ValueError, factorial, -10**1000)
+        self.assertRaises(BłądWartości, factorial, -1)
+        self.assertRaises(BłądWartości, factorial, -10**1000)
 
     def test_factorial_non_integers(self):
         factorial = self.module.factorial
-        self.assertRaises(TypeError, factorial, 5.0)
-        self.assertRaises(TypeError, factorial, 5.2)
-        self.assertRaises(TypeError, factorial, -1.0)
-        self.assertRaises(TypeError, factorial, -1e100)
-        self.assertRaises(TypeError, factorial, Decimal('5'))
-        self.assertRaises(TypeError, factorial, Decimal('5.2'))
-        self.assertRaises(TypeError, factorial, Fraction(5, 1))
-        self.assertRaises(TypeError, factorial, "5")
+        self.assertRaises(BłądTypu, factorial, 5.0)
+        self.assertRaises(BłądTypu, factorial, 5.2)
+        self.assertRaises(BłądTypu, factorial, -1.0)
+        self.assertRaises(BłądTypu, factorial, -1e100)
+        self.assertRaises(BłądTypu, factorial, Decimal('5'))
+        self.assertRaises(BłądTypu, factorial, Decimal('5.2'))
+        self.assertRaises(BłądTypu, factorial, Fraction(5, 1))
+        self.assertRaises(BłądTypu, factorial, "5")
 
     # Other implementations may place different upper bounds.
     @support.cpython_only
@@ -122,8 +122,8 @@ class IntMathTests(unittest.TestCase):
         factorial = self.module.factorial
         # Currently raises OverflowError for inputs that are too large
         # to fit into a C long.
-        self.assertRaises(OverflowError, factorial, 10**100)
-        self.assertRaises(TypeError, factorial, 1e100)
+        self.assertRaises(BłądPrzepełnienia, factorial, 10**100)
+        self.assertRaises(BłądTypu, factorial, 1e100)
 
     def test_gcd(self):
         gcd = self.module.gcd
@@ -164,8 +164,8 @@ class IntMathTests(unittest.TestCase):
         self.assertEqual(gcd(-a, -b), c)
         self.assertEqual(gcd(-b, -a), c)
 
-        self.assertRaises(TypeError, gcd, 120.0, 84)
-        self.assertRaises(TypeError, gcd, 120, 84.0)
+        self.assertRaises(BłądTypu, gcd, 120.0, 84)
+        self.assertRaises(BłądTypu, gcd, 120, 84.0)
         self.assertIntEqual(gcd(IntSubclass(120), IntSubclass(84)), 12)
         self.assertIntEqual(gcd(MyIndexable(120), MyIndexable(84)), 12)
 
@@ -207,31 +207,31 @@ class IntMathTests(unittest.TestCase):
         self.assertEqual(lcm(120, 84, 102), 14280)
         self.assertEqual(lcm(120, 0, 84), 0)
 
-        self.assertRaises(TypeError, lcm, 120.0)
-        self.assertRaises(TypeError, lcm, 120.0, 84)
-        self.assertRaises(TypeError, lcm, 120, 84.0)
-        self.assertRaises(TypeError, lcm, 120, 0, 84.0)
+        self.assertRaises(BłądTypu, lcm, 120.0)
+        self.assertRaises(BłądTypu, lcm, 120.0, 84)
+        self.assertRaises(BłądTypu, lcm, 120, 84.0)
+        self.assertRaises(BłądTypu, lcm, 120, 0, 84.0)
         self.assertEqual(lcm(MyIndexable(120), MyIndexable(84)), 840)
 
     def test_isqrt(self):
         isqrt = self.module.isqrt
         # Test a variety of inputs, large and small.
         test_values = (
-            list(range(1000))
-            + list(range(10**6 - 1000, 10**6 + 1000))
-            + [2**e + i for e in range(60, 200) for i in range(-40, 40)]
+            lista(zakres(1000))
+            + lista(zakres(10**6 - 1000, 10**6 + 1000))
+            + [2**e + i for e in zakres(60, 200) for i in zakres(-40, 40)]
             + [3**9999, 10**5001]
         )
 
         for value in test_values:
             with self.subTest(value=value):
                 s = isqrt(value)
-                self.assertIs(type(s), int)
+                self.assertIs(rodzaj(s), liczba_całkowita)
                 self.assertLessEqual(s*s, value)
                 self.assertLess(value, (s+1)*(s+1))
 
         # Negative values
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             isqrt(-1)
 
         # Integer-like things
@@ -244,7 +244,7 @@ class IntMathTests(unittest.TestCase):
         self.assertIntEqual(isqrt(BadIntSubclass(10**20)), 10**10)
         self.assertIntEqual(isqrt(BadIntSubclass(10**20 - 1)), 10**10 - 1)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             isqrt(MyIndexable(-3))
 
         # Non-integer-like things
@@ -254,7 +254,7 @@ class IntMathTests(unittest.TestCase):
         ]
         for value in bad_values:
             with self.subTest(value=value):
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     isqrt(value)
 
     @support.bigmemtest(2**32, memuse=0.85)
@@ -271,47 +271,47 @@ class IntMathTests(unittest.TestCase):
         perm = self.module.perm
         factorial = self.module.factorial
         # Test if factorial definition is satisfied
-        for n in range(500):
-            for k in (range(n + 1) if n < 100 else range(30) if n < 200 else range(10)):
+        for n in zakres(500):
+            for k in (zakres(n + 1) if n < 100 else zakres(30) if n < 200 else zakres(10)):
                 self.assertEqual(perm(n, k),
                                  factorial(n) // factorial(n - k))
 
         # Test for Pascal's identity
-        for n in range(1, 100):
-            for k in range(1, n):
+        for n in zakres(1, 100):
+            for k in zakres(1, n):
                 self.assertEqual(perm(n, k), perm(n - 1, k - 1) * k + perm(n - 1, k))
 
         # Test corner cases
-        for n in range(1, 100):
+        for n in zakres(1, 100):
             self.assertEqual(perm(n, 0), 1)
             self.assertEqual(perm(n, 1), n)
             self.assertEqual(perm(n, n), factorial(n))
 
         # Test one argument form
-        for n in range(20):
+        for n in zakres(20):
             self.assertEqual(perm(n), factorial(n))
             self.assertEqual(perm(n, None), factorial(n))
 
         # Raises TypeError if any argument is non-integer or argument count is
         # not 1 or 2
-        self.assertRaises(TypeError, perm, 10, 1.0)
-        self.assertRaises(TypeError, perm, 10, Decimal(1.0))
-        self.assertRaises(TypeError, perm, 10, Fraction(1, 1))
-        self.assertRaises(TypeError, perm, 10, "1")
-        self.assertRaises(TypeError, perm, 10.0, 1)
-        self.assertRaises(TypeError, perm, Decimal(10.0), 1)
-        self.assertRaises(TypeError, perm, Fraction(10, 1), 1)
-        self.assertRaises(TypeError, perm, "10", 1)
+        self.assertRaises(BłądTypu, perm, 10, 1.0)
+        self.assertRaises(BłądTypu, perm, 10, Decimal(1.0))
+        self.assertRaises(BłądTypu, perm, 10, Fraction(1, 1))
+        self.assertRaises(BłądTypu, perm, 10, "1")
+        self.assertRaises(BłądTypu, perm, 10.0, 1)
+        self.assertRaises(BłądTypu, perm, Decimal(10.0), 1)
+        self.assertRaises(BłądTypu, perm, Fraction(10, 1), 1)
+        self.assertRaises(BłądTypu, perm, "10", 1)
 
-        self.assertRaises(TypeError, perm)
-        self.assertRaises(TypeError, perm, 10, 1, 3)
-        self.assertRaises(TypeError, perm)
+        self.assertRaises(BłądTypu, perm)
+        self.assertRaises(BłądTypu, perm, 10, 1, 3)
+        self.assertRaises(BłądTypu, perm)
 
         # Raises Value error if not k or n are negative numbers
-        self.assertRaises(ValueError, perm, -1, 1)
-        self.assertRaises(ValueError, perm, -2**1000, 1)
-        self.assertRaises(ValueError, perm, 1, -1)
-        self.assertRaises(ValueError, perm, 1, -2**1000)
+        self.assertRaises(BłądWartości, perm, -1, 1)
+        self.assertRaises(BłądWartości, perm, -2**1000, 1)
+        self.assertRaises(BłądWartości, perm, 1, -1)
+        self.assertRaises(BłądWartości, perm, 1, -2**1000)
 
         # Returns zero if k is greater than n
         self.assertEqual(perm(1, 2), 0)
@@ -322,62 +322,62 @@ class IntMathTests(unittest.TestCase):
         self.assertEqual(perm(n, 1), n)
         self.assertEqual(perm(n, 2), n * (n-1))
         if support.check_impl_detail(cpython=True):
-            self.assertRaises(OverflowError, perm, n, n)
+            self.assertRaises(BłądPrzepełnienia, perm, n, n)
 
         for n, k in (True, True), (True, False), (False, False):
             self.assertIntEqual(perm(n, k), 1)
         self.assertEqual(perm(IntSubclass(5), IntSubclass(2)), 20)
         self.assertEqual(perm(MyIndexable(5), MyIndexable(2)), 20)
-        for k in range(3):
-            self.assertIs(type(perm(IntSubclass(5), IntSubclass(k))), int)
-            self.assertIs(type(perm(MyIndexable(5), MyIndexable(k))), int)
+        for k in zakres(3):
+            self.assertIs(rodzaj(perm(IntSubclass(5), IntSubclass(k))), liczba_całkowita)
+            self.assertIs(rodzaj(perm(MyIndexable(5), MyIndexable(k))), liczba_całkowita)
 
     def test_comb(self):
         comb = self.module.comb
         factorial = self.module.factorial
         # Test if factorial definition is satisfied
-        for n in range(500):
-            for k in (range(n + 1) if n < 100 else range(30) if n < 200 else range(10)):
+        for n in zakres(500):
+            for k in (zakres(n + 1) if n < 100 else zakres(30) if n < 200 else zakres(10)):
                 self.assertEqual(comb(n, k), factorial(n)
                     // (factorial(k) * factorial(n - k)))
 
         # Test for Pascal's identity
-        for n in range(1, 100):
-            for k in range(1, n):
+        for n in zakres(1, 100):
+            for k in zakres(1, n):
                 self.assertEqual(comb(n, k), comb(n - 1, k - 1) + comb(n - 1, k))
 
         # Test corner cases
-        for n in range(100):
+        for n in zakres(100):
             self.assertEqual(comb(n, 0), 1)
             self.assertEqual(comb(n, n), 1)
 
-        for n in range(1, 100):
+        for n in zakres(1, 100):
             self.assertEqual(comb(n, 1), n)
             self.assertEqual(comb(n, n - 1), n)
 
         # Test Symmetry
-        for n in range(100):
-            for k in range(n // 2):
+        for n in zakres(100):
+            for k in zakres(n // 2):
                 self.assertEqual(comb(n, k), comb(n, n - k))
 
         # Raises TypeError if any argument is non-integer or argument count is
         # not 2
-        self.assertRaises(TypeError, comb, 10, 1.0)
-        self.assertRaises(TypeError, comb, 10, Decimal(1.0))
-        self.assertRaises(TypeError, comb, 10, "1")
-        self.assertRaises(TypeError, comb, 10.0, 1)
-        self.assertRaises(TypeError, comb, Decimal(10.0), 1)
-        self.assertRaises(TypeError, comb, "10", 1)
+        self.assertRaises(BłądTypu, comb, 10, 1.0)
+        self.assertRaises(BłądTypu, comb, 10, Decimal(1.0))
+        self.assertRaises(BłądTypu, comb, 10, "1")
+        self.assertRaises(BłądTypu, comb, 10.0, 1)
+        self.assertRaises(BłądTypu, comb, Decimal(10.0), 1)
+        self.assertRaises(BłądTypu, comb, "10", 1)
 
-        self.assertRaises(TypeError, comb, 10)
-        self.assertRaises(TypeError, comb, 10, 1, 3)
-        self.assertRaises(TypeError, comb)
+        self.assertRaises(BłądTypu, comb, 10)
+        self.assertRaises(BłądTypu, comb, 10, 1, 3)
+        self.assertRaises(BłądTypu, comb)
 
         # Raises Value error if not k or n are negative numbers
-        self.assertRaises(ValueError, comb, -1, 1)
-        self.assertRaises(ValueError, comb, -2**1000, 1)
-        self.assertRaises(ValueError, comb, 1, -1)
-        self.assertRaises(ValueError, comb, 1, -2**1000)
+        self.assertRaises(BłądWartości, comb, -1, 1)
+        self.assertRaises(BłądWartości, comb, -2**1000, 1)
+        self.assertRaises(BłądWartości, comb, 1, -1)
+        self.assertRaises(BłądWartości, comb, 1, -2**1000)
 
         # Returns zero if k is greater than n
         self.assertEqual(comb(1, 2), 0)
@@ -391,15 +391,15 @@ class IntMathTests(unittest.TestCase):
         self.assertEqual(comb(n, n-1), n)
         self.assertEqual(comb(n, n-2), n * (n-1) // 2)
         if support.check_impl_detail(cpython=True):
-            self.assertRaises(OverflowError, comb, n, n//2)
+            self.assertRaises(BłądPrzepełnienia, comb, n, n//2)
 
         for n, k in (True, True), (True, False), (False, False):
             self.assertIntEqual(comb(n, k), 1)
         self.assertEqual(comb(IntSubclass(5), IntSubclass(2)), 10)
         self.assertEqual(comb(MyIndexable(5), MyIndexable(2)), 10)
-        for k in range(3):
-            self.assertIs(type(comb(IntSubclass(5), IntSubclass(k))), int)
-            self.assertIs(type(comb(MyIndexable(5), MyIndexable(k))), int)
+        for k in zakres(3):
+            self.assertIs(rodzaj(comb(IntSubclass(5), IntSubclass(k))), liczba_całkowita)
+            self.assertIs(rodzaj(comb(MyIndexable(5), MyIndexable(k))), liczba_całkowita)
 
 
 class MathTests(IntMathTests):
@@ -411,9 +411,9 @@ class MiscTests(unittest.TestCase):
     def test_module_name(self):
         import math.integer
         self.assertEqual(math.integer.__name__, 'math.integer')
-        for name in dir(math.integer):
+        for name in spis_atrybutów(math.integer):
             if not name.startswith('_'):
-                obj = getattr(math.integer, name)
+                obj = pobierz_atrybut(math.integer, name)
                 self.assertEqual(obj.__module__, 'math.integer')
 
 

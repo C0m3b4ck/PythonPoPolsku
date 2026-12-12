@@ -76,12 +76,12 @@ class FinderTests:
         with util.import_state(path_importer_cache={}, path_hooks=[],
                                path=[path_entry]):
             with warnings.catch_warnings(record=True) as w:
-                warnings.simplefilter('always', ImportWarning)
-                warnings.simplefilter('ignore', DeprecationWarning)
+                warnings.simplefilter('always', OstrzeżenieImportu)
+                warnings.simplefilter('ignore', OstrzeżeniePrzestarzenia)
                 self.assertIsNone(self.find('os'))
                 self.assertIsNone(sys.path_importer_cache[path_entry])
-                self.assertEqual(len(w), 1)
-                self.assertIsSubclass(w[-1].category, ImportWarning)
+                self.assertEqual(długość(w), 1)
+                self.assertIsSubclass(w[-1].category, OstrzeżenieImportu)
 
     def test_path_importer_cache_empty_string(self):
         # The empty string should create a finder using the cwd.
@@ -104,7 +104,7 @@ class FinderTests:
         new_path_hooks = [zipimport.zipimporter,
                           self.machinery.FileFinder.path_hook(
                               *self.importlib._bootstrap_external._get_supported_file_loaders())]
-        missing = object()
+        missing = obiekt()
         email = sys.modules.pop('email', missing)
         try:
             with util.import_state(meta_path=sys.meta_path[:],
@@ -141,7 +141,7 @@ class FinderTests:
             os.chdir(new_dir)
             try:
                 os.rmdir(new_dir)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 # EINVAL on Solaris, EBUSY on AIX, ENOTEMPTY on Windows
                 self.skipTest("platform does not allow "
                               "the deletion of the cwd")
@@ -160,7 +160,7 @@ class FinderTests:
         # particular during early stages of interpreter startup.
 
         def noop_hook(*args):
-            raise ImportError
+            raise BłądImportu
 
         with (
             os_helper.temp_dir() as new_dir,
@@ -173,7 +173,7 @@ class FinderTests:
             # https://github.com/python/cpython/pull/116131#discussion_r1739649390
             try:
                 os.chmod(new_dir, 0o000)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 self.skipTest("platform does not allow "
                               "changing mode of the cwd")
 
@@ -190,7 +190,7 @@ class FinderTests:
                 self.called = True
 
         key = os.path.abspath('finder_to_invalidate')
-        cache = {'leave_alone': object(), key: FakeFinder()}
+        cache = {'leave_alone': obiekt(), key: FakeFinder()}
         with util.import_state(path_importer_cache=cache):
             self.machinery.PathFinder.invalidate_caches()
         self.assertTrue(cache[key].called)
@@ -200,7 +200,7 @@ class FinderTests:
         cache = {'clear_out': None}
         with util.import_state(path_importer_cache=cache):
             self.machinery.PathFinder.invalidate_caches()
-        self.assertEqual(len(cache), 0)
+        self.assertEqual(długość(cache), 0)
 
     def test_invalidate_caches_clear_out_relative_path(self):
         class FakeFinder:
@@ -246,9 +246,9 @@ class PathEntryFinderTests:
             path_location = 'test_finder_with_find_spec'
             def __init__(self, path):
                 if path != self.path_location:
-                    raise ImportError
+                    raise BłądImportu
 
-            @staticmethod
+            @metoda_statyczna
             def find_spec(fullname, target=None):
                 return None
 
@@ -256,7 +256,7 @@ class PathEntryFinderTests:
         with util.import_state(path=[Finder.path_location]+sys.path[:],
                                path_hooks=[Finder]):
             with warnings.catch_warnings():
-                warnings.simplefilter("ignore", ImportWarning)
+                warnings.simplefilter("ignore", OstrzeżenieImportu)
                 self.machinery.PathFinder.find_spec('importlib')
 
 

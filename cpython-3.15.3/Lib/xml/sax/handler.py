@@ -37,7 +37,7 @@ class ErrorHandler:
 
     def warning(self, exception):
         "Handle a warning."
-        print(exception)
+        wyświetl(exception)
 
 
 # ===== CONTENTHANDLER =====
@@ -391,4 +391,4 @@ def __getattr__(name):
 
         _deprecated("version", remove=(3, 20))
         return "2.0beta"  # Do not change
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    raise BłądAtrybutu(f"module {__name__!r} has no attribute {name!r}")

@@ -19,15 +19,15 @@ from test.support import (
 from test.support.script_helper import assert_python_ok, spawn_python
 try:
     import _testcapi
-except ImportError:
+except BłądImportu:
     _testcapi = None
 
 
 class GenericTests(unittest.TestCase):
 
     def test_enums(self):
-        for name in dir(signal):
-            sig = getattr(signal, name)
+        for name in spis_atrybutów(signal):
+            sig = pobierz_atrybut(signal, name)
             if name in {'SIG_DFL', 'SIG_IGN'}:
                 self.assertIsInstance(sig, signal.Handlers)
             elif name in {'SIG_BLOCK', 'SIG_UNBLOCK', 'SIG_SETMASK'}:
@@ -55,7 +55,7 @@ class GenericTests(unittest.TestCase):
                 )
         enum._test_simple_enum(CheckedHandlers, signal.Handlers)
 
-        Sigmasks = getattr(signal, 'Sigmasks', None)
+        Sigmasks = pobierz_atrybut(signal, 'Sigmasks', None)
         if Sigmasks is not None:
             CheckedSigmasks = enum._old_convert_(
                     enum.IntEnum, 'Sigmasks', 'signal',
@@ -67,8 +67,8 @@ class GenericTests(unittest.TestCase):
     def test_functions_module_attr(self):
         # Issue #27718: If __all__ is not defined all non-builtin functions
         # should have correct __module__ to be displayed by pydoc.
-        for name in dir(signal):
-            value = getattr(signal, name)
+        for name in spis_atrybutów(signal):
+            value = pobierz_atrybut(signal, name)
             if inspect.isroutine(value) and not inspect.isbuiltin(value):
                 self.assertEqual(value.__module__, 'signal')
 
@@ -82,15 +82,15 @@ class PosixTests(unittest.TestCase):
         return functools.partial(self.trivial_signal_handler, argument)
 
     def test_out_of_range_signal_number_raises_error(self):
-        self.assertRaises(ValueError, signal.getsignal, 4242)
+        self.assertRaises(BłądWartości, signal.getsignal, 4242)
 
-        self.assertRaises(ValueError, signal.signal, 4242,
+        self.assertRaises(BłądWartości, signal.signal, 4242,
                           self.trivial_signal_handler)
 
-        self.assertRaises(ValueError, signal.strsignal, 4242)
+        self.assertRaises(BłądWartości, signal.strsignal, 4242)
 
     def test_setting_signal_handler_to_none_raises_error(self):
-        self.assertRaises(TypeError, signal.signal,
+        self.assertRaises(BłądTypu, signal.signal,
                           signal.SIGUSR1, None)
 
     def test_getsignal(self):
@@ -110,7 +110,7 @@ class PosixTests(unittest.TestCase):
 
             def __repr__(self):
                 self.repr_count += 1
-                return super().__repr__()
+                return nadklasa().__repr__()
 
         argument = MyArgument()
         self.assertEqual(0, argument.repr_count)
@@ -137,28 +137,28 @@ class PosixTests(unittest.TestCase):
         assert_python_ok(script)
 
     @unittest.skipUnless(
-        hasattr(signal, "valid_signals"),
+        ma_atrybut(signal, "valid_signals"),
         "requires signal.valid_signals"
     )
     def test_valid_signals(self):
         s = signal.valid_signals()
-        self.assertIsInstance(s, set)
+        self.assertIsInstance(s, zbiór)
         self.assertIn(signal.Signals.SIGINT, s)
         self.assertIn(signal.Signals.SIGALRM, s)
         self.assertNotIn(0, s)
         self.assertNotIn(signal.NSIG, s)
-        self.assertLess(len(s), signal.NSIG)
+        self.assertLess(długość(s), signal.NSIG)
 
         # gh-91145: Make sure that all SIGxxx constants exposed by the Python
         # signal module have a number in the [0; signal.NSIG-1] range.
-        for name in dir(signal):
+        for name in spis_atrybutów(signal):
             if not name.startswith("SIG"):
                 continue
             if name in {"SIG_IGN", "SIG_DFL"}:
                 # SIG_IGN and SIG_DFL are pointers
                 continue
             with self.subTest(name=name):
-                signum = getattr(signal, name)
+                signum = pobierz_atrybut(signal, name)
                 self.assertGreaterEqual(signum, 0)
                 self.assertLess(signum, signal.NSIG)
 
@@ -185,17 +185,17 @@ class WindowsSignalTests(unittest.TestCase):
 
     def test_valid_signals(self):
         s = signal.valid_signals()
-        self.assertIsInstance(s, set)
-        self.assertGreaterEqual(len(s), 6)
+        self.assertIsInstance(s, zbiór)
+        self.assertGreaterEqual(długość(s), 6)
         self.assertIn(signal.Signals.SIGINT, s)
         self.assertNotIn(0, s)
         self.assertNotIn(signal.NSIG, s)
-        self.assertLess(len(s), signal.NSIG)
+        self.assertLess(długość(s), signal.NSIG)
 
     def test_issue9324(self):
         # Updated for issue #10003, adding SIGBREAK
         handler = lambda x, y: None
-        checked = set()
+        checked = zbiór()
         for sig in (signal.SIGABRT, signal.SIGBREAK, signal.SIGFPE,
                     signal.SIGILL, signal.SIGINT, signal.SIGSEGV,
                     signal.SIGTERM):
@@ -207,10 +207,10 @@ class WindowsSignalTests(unittest.TestCase):
         # Issue #18396: Ensure the above loop at least tested *something*
         self.assertTrue(checked)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             signal.signal(-1, handler)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             signal.signal(7, handler)
 
     @unittest.skipUnless(sys.executable, "sys.executable required.")
@@ -233,16 +233,16 @@ class WakeupFDTests(unittest.TestCase):
 
     def test_invalid_call(self):
         # First parameter is positional-only
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             signal.set_wakeup_fd(signum=signal.SIGINT)
 
         # warn_on_full_buffer is a keyword-only parameter
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             signal.set_wakeup_fd(signal.SIGINT, False)
 
     def test_invalid_fd(self):
         fd = os_helper.make_bad_fd()
-        self.assertRaises((ValueError, OSError),
+        self.assertRaises((BłądWartości, BłądSystemuOperacyjnego),
                           signal.set_wakeup_fd, fd)
 
     @unittest.skipUnless(support.has_socket_support, "needs working sockets.")
@@ -250,10 +250,10 @@ class WakeupFDTests(unittest.TestCase):
         sock = socket.socket()
         fd = sock.fileno()
         sock.close()
-        self.assertRaises((ValueError, OSError),
+        self.assertRaises((BłądWartości, BłądSystemuOperacyjnego),
                           signal.set_wakeup_fd, fd)
 
-    @unittest.skipUnless(hasattr(os, "pipe"), "requires os.pipe()")
+    @unittest.skipUnless(ma_atrybut(os, "pipe"), "requires os.pipe()")
     def test_set_wakeup_fd_result(self):
         r1, w1 = os.pipe()
         self.addCleanup(os.close, r1)
@@ -262,7 +262,7 @@ class WakeupFDTests(unittest.TestCase):
         self.addCleanup(os.close, r2)
         self.addCleanup(os.close, w2)
 
-        if hasattr(os, 'set_blocking'):
+        if ma_atrybut(os, 'set_blocking'):
             os.set_blocking(w1, False)
             os.set_blocking(w2, False)
 
@@ -291,7 +291,7 @@ class WakeupFDTests(unittest.TestCase):
     # On Windows, files are always blocking and Windows does not provide a
     # function to test if a socket is in non-blocking mode.
     @unittest.skipIf(sys.platform == "win32", "tests specific to POSIX")
-    @unittest.skipUnless(hasattr(os, "pipe"), "requires os.pipe()")
+    @unittest.skipUnless(ma_atrybut(os, "pipe"), "requires os.pipe()")
     def test_set_wakeup_fd_blocking(self):
         rfd, wfd = os.pipe()
         self.addCleanup(os.close, rfd)
@@ -299,9 +299,9 @@ class WakeupFDTests(unittest.TestCase):
 
         # fd must be non-blocking
         os.set_blocking(wfd, True)
-        with self.assertRaises(ValueError) as cm:
+        with self.assertRaises(BłądWartości) as cm:
             signal.set_wakeup_fd(wfd)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          "the fd %s must be in non-blocking mode" % wfd)
 
         # non-blocking is ok
@@ -347,12 +347,12 @@ class WakeupSignalTests(unittest.TestCase):
 
         os.close(read)
         os.close(write)
-        """.format(tuple(map(int, signals)), ordered, test_body)
+        """.format(krotka(przekształć(liczba_całkowita, signals)), ordered, test_body)
 
         assert_python_ok('-c', code)
 
     @unittest.skipIf(_testcapi is None, 'need _testcapi')
-    @unittest.skipUnless(hasattr(os, "pipe"), "requires os.pipe()")
+    @unittest.skipUnless(ma_atrybut(os, "pipe"), "requires os.pipe()")
     @force_not_colorized
     def test_wakeup_write_error(self):
         # Issue #16105: write() errors in the C signal handler should not
@@ -395,7 +395,7 @@ class WakeupSignalTests(unittest.TestCase):
         r, w = os.pipe()
         try:
             os.write(r, b'x')
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
         else:
             self.skipTest("OS doesn't report write() error on the read end of a pipe")
@@ -476,7 +476,7 @@ class WakeupSignalTests(unittest.TestCase):
             signal.raise_signal(signal.SIGALRM)
         """, signal.SIGUSR1, signal.SIGALRM)
 
-    @unittest.skipUnless(hasattr(signal, 'pthread_sigmask'),
+    @unittest.skipUnless(ma_atrybut(signal, 'pthread_sigmask'),
                          'need signal.pthread_sigmask()')
     def test_pending(self):
         self.check_wakeup("""def test():
@@ -494,7 +494,7 @@ class WakeupSignalTests(unittest.TestCase):
         """,  signal.SIGUSR1, signal.SIGUSR2, ordered=False)
 
 
-@unittest.skipUnless(hasattr(socket, 'socketpair'), 'need socket.socketpair')
+@unittest.skipUnless(ma_atrybut(socket, 'socketpair'), 'need socket.socketpair')
 class WakeupSocketSignalTests(unittest.TestCase):
 
     @unittest.skipIf(_testcapi is None, 'need _testcapi')
@@ -691,9 +691,9 @@ class WakeupSocketSignalTests(unittest.TestCase):
 
 
 @unittest.skipIf(sys.platform == "win32", "Not valid on Windows")
-@unittest.skipUnless(hasattr(signal, 'siginterrupt'), "needs signal.siginterrupt()")
+@unittest.skipUnless(ma_atrybut(signal, 'siginterrupt'), "needs signal.siginterrupt()")
 @support.requires_subprocess()
-@unittest.skipUnless(hasattr(os, "pipe"), "requires os.pipe()")
+@unittest.skipUnless(ma_atrybut(os, "pipe"), "requires os.pipe()")
 class SiginterruptTest(unittest.TestCase):
 
     def readpipe_interrupted(self, interrupt, timeout=support.SHORT_TIMEOUT):
@@ -752,7 +752,7 @@ class SiginterruptTest(unittest.TestCase):
                 stdout = first_line + stdout
                 exitcode = process.wait()
                 if exitcode not in (2, 3):
-                    raise Exception("Child error (exit code %s): %r"
+                    raise Wyjątek("Child error (exit code %s): %r"
                                     % (exitcode, stdout))
                 return (exitcode == 3)
 
@@ -780,7 +780,7 @@ class SiginterruptTest(unittest.TestCase):
 
 
 @unittest.skipIf(sys.platform == "win32", "Not valid on Windows")
-@unittest.skipUnless(hasattr(signal, 'getitimer') and hasattr(signal, 'setitimer'),
+@unittest.skipUnless(ma_atrybut(signal, 'getitimer') and ma_atrybut(signal, 'setitimer'),
                          "needs signal.getitimer() and signal.setitimer()")
 class ItimerTest(unittest.TestCase):
     def setUp(self):
@@ -840,7 +840,7 @@ class ItimerTest(unittest.TestCase):
 
         for _ in support.busy_retry(support.LONG_TIMEOUT):
             # use up some virtual time by doing real work
-            _ = sum(i * i for i in range(10**5))
+            _ = suma(i * i for i in zakres(10**5))
             if signal.getitimer(self.itimer) == (0.0, 0.0):
                 # sig_vtalrm handler stopped this itimer
                 break
@@ -857,7 +857,7 @@ class ItimerTest(unittest.TestCase):
 
         for _ in support.busy_retry(support.LONG_TIMEOUT):
             # do some work
-            _ = sum(i * i for i in range(10**5))
+            _ = suma(i * i for i in zakres(10**5))
             if signal.getitimer(self.itimer) == (0.0, 0.0):
                 # sig_prof handler stopped this itimer
                 break
@@ -882,14 +882,14 @@ class PendingSignalsTests(unittest.TestCase):
     Test pthread_sigmask(), pthread_kill(), sigpending() and sigwait()
     functions.
     """
-    @unittest.skipUnless(hasattr(signal, 'sigpending'),
+    @unittest.skipUnless(ma_atrybut(signal, 'sigpending'),
                          'need signal.sigpending()')
     def test_sigpending_empty(self):
-        self.assertEqual(signal.sigpending(), set())
+        self.assertEqual(signal.sigpending(), zbiór())
 
-    @unittest.skipUnless(hasattr(signal, 'pthread_sigmask'),
+    @unittest.skipUnless(ma_atrybut(signal, 'pthread_sigmask'),
                          'need signal.pthread_sigmask()')
-    @unittest.skipUnless(hasattr(signal, 'sigpending'),
+    @unittest.skipUnless(ma_atrybut(signal, 'sigpending'),
                          'need signal.sigpending()')
     def test_sigpending(self):
         code = """if 1:
@@ -918,7 +918,7 @@ class PendingSignalsTests(unittest.TestCase):
         """
         assert_python_ok('-c', code)
 
-    @unittest.skipUnless(hasattr(signal, 'pthread_kill'),
+    @unittest.skipUnless(ma_atrybut(signal, 'pthread_kill'),
                          'need signal.pthread_kill()')
     @threading_helper.requires_working_threading()
     def test_pthread_kill(self):
@@ -944,7 +944,7 @@ class PendingSignalsTests(unittest.TestCase):
         """
         assert_python_ok('-c', code)
 
-    @unittest.skipUnless(hasattr(signal, 'pthread_sigmask'),
+    @unittest.skipUnless(ma_atrybut(signal, 'pthread_sigmask'),
                          'need signal.pthread_sigmask()')
     def wait_helper(self, blocked, test):
         """
@@ -990,7 +990,7 @@ class PendingSignalsTests(unittest.TestCase):
         # a single thread.
         assert_python_ok('-c', code)
 
-    @unittest.skipUnless(hasattr(signal, 'sigwait'),
+    @unittest.skipUnless(ma_atrybut(signal, 'sigwait'),
                          'need signal.sigwait()')
     def test_sigwait(self):
         self.wait_helper(signal.SIGALRM, '''
@@ -1002,7 +1002,7 @@ class PendingSignalsTests(unittest.TestCase):
                 raise Exception('received %s, not %s' % (received, signum))
         ''')
 
-    @unittest.skipUnless(hasattr(signal, 'sigwaitinfo'),
+    @unittest.skipUnless(ma_atrybut(signal, 'sigwaitinfo'),
                          'need signal.sigwaitinfo()')
     def test_sigwaitinfo(self):
         self.wait_helper(signal.SIGALRM, '''
@@ -1013,7 +1013,7 @@ class PendingSignalsTests(unittest.TestCase):
                 raise Exception("info.si_signo != %s" % signum)
         ''')
 
-    @unittest.skipUnless(hasattr(signal, 'sigtimedwait'),
+    @unittest.skipUnless(ma_atrybut(signal, 'sigtimedwait'),
                          'need signal.sigtimedwait()')
     def test_sigtimedwait(self):
         self.wait_helper(signal.SIGALRM, '''
@@ -1024,7 +1024,7 @@ class PendingSignalsTests(unittest.TestCase):
                 raise Exception('info.si_signo != %s' % signum)
         ''')
 
-    @unittest.skipUnless(hasattr(signal, 'sigtimedwait'),
+    @unittest.skipUnless(ma_atrybut(signal, 'sigtimedwait'),
                          'need signal.sigtimedwait()')
     def test_sigtimedwait_poll(self):
         # check that polling with sigtimedwait works
@@ -1037,7 +1037,7 @@ class PendingSignalsTests(unittest.TestCase):
                 raise Exception('info.si_signo != %s' % signum)
         ''')
 
-    @unittest.skipUnless(hasattr(signal, 'sigtimedwait'),
+    @unittest.skipUnless(ma_atrybut(signal, 'sigtimedwait'),
                          'need signal.sigtimedwait()')
     def test_sigtimedwait_timeout(self):
         self.wait_helper(signal.SIGALRM, '''
@@ -1047,15 +1047,15 @@ class PendingSignalsTests(unittest.TestCase):
                 raise Exception("received=%r" % (received,))
         ''')
 
-    @unittest.skipUnless(hasattr(signal, 'sigtimedwait'),
+    @unittest.skipUnless(ma_atrybut(signal, 'sigtimedwait'),
                          'need signal.sigtimedwait()')
     def test_sigtimedwait_negative_timeout(self):
         signum = signal.SIGALRM
-        self.assertRaises(ValueError, signal.sigtimedwait, [signum], -1.0)
+        self.assertRaises(BłądWartości, signal.sigtimedwait, [signum], -1.0)
 
-    @unittest.skipUnless(hasattr(signal, 'sigwait'),
+    @unittest.skipUnless(ma_atrybut(signal, 'sigwait'),
                          'need signal.sigwait()')
-    @unittest.skipUnless(hasattr(signal, 'pthread_sigmask'),
+    @unittest.skipUnless(ma_atrybut(signal, 'pthread_sigmask'),
                          'need signal.pthread_sigmask()')
     @threading_helper.requires_working_threading()
     def test_sigwait_thread(self):
@@ -1088,21 +1088,21 @@ class PendingSignalsTests(unittest.TestCase):
             signal.pthread_sigmask(signal.SIG_UNBLOCK, [signum])
         """)
 
-    @unittest.skipUnless(hasattr(signal, 'pthread_sigmask'),
+    @unittest.skipUnless(ma_atrybut(signal, 'pthread_sigmask'),
                          'need signal.pthread_sigmask()')
     def test_pthread_sigmask_arguments(self):
-        self.assertRaises(TypeError, signal.pthread_sigmask)
-        self.assertRaises(TypeError, signal.pthread_sigmask, 1)
-        self.assertRaises(TypeError, signal.pthread_sigmask, 1, 2, 3)
-        self.assertRaises(OSError, signal.pthread_sigmask, 1700, [])
-        with self.assertRaises(ValueError):
+        self.assertRaises(BłądTypu, signal.pthread_sigmask)
+        self.assertRaises(BłądTypu, signal.pthread_sigmask, 1)
+        self.assertRaises(BłądTypu, signal.pthread_sigmask, 1, 2, 3)
+        self.assertRaises(BłądSystemuOperacyjnego, signal.pthread_sigmask, 1700, [])
+        with self.assertRaises(BłądWartości):
             signal.pthread_sigmask(signal.SIG_BLOCK, [signal.NSIG])
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             signal.pthread_sigmask(signal.SIG_BLOCK, [0])
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             signal.pthread_sigmask(signal.SIG_BLOCK, [1<<1000])
 
-    @unittest.skipUnless(hasattr(signal, 'pthread_sigmask'),
+    @unittest.skipUnless(ma_atrybut(signal, 'pthread_sigmask'),
                          'need signal.pthread_sigmask()')
     def test_pthread_sigmask_valid_signals(self):
         s = signal.pthread_sigmask(signal.SIG_BLOCK, signal.valid_signals())
@@ -1111,7 +1111,7 @@ class PendingSignalsTests(unittest.TestCase):
         s = signal.pthread_sigmask(signal.SIG_UNBLOCK, signal.valid_signals())
         self.assertLessEqual(s, signal.valid_signals())
 
-    @unittest.skipUnless(hasattr(signal, 'pthread_sigmask'),
+    @unittest.skipUnless(ma_atrybut(signal, 'pthread_sigmask'),
                          'need signal.pthread_sigmask()')
     @threading_helper.requires_working_threading()
     def test_pthread_sigmask(self):
@@ -1189,7 +1189,7 @@ class PendingSignalsTests(unittest.TestCase):
         """
         assert_python_ok('-c', code)
 
-    @unittest.skipUnless(hasattr(signal, 'pthread_kill'),
+    @unittest.skipUnless(ma_atrybut(signal, 'pthread_kill'),
                          'need signal.pthread_kill()')
     @threading_helper.requires_working_threading()
     def test_pthread_kill_main_thread(self):
@@ -1212,7 +1212,7 @@ class PendingSignalsTests(unittest.TestCase):
             stdout, stderr = process.communicate()
             exitcode = process.wait()
             if exitcode != 3:
-                raise Exception("Child error (exit code %s): %s" %
+                raise Wyjątek("Child error (exit code %s): %s" %
                                 (exitcode, stdout))
 
 
@@ -1235,7 +1235,7 @@ class StressTest(unittest.TestCase):
         # sleep rather than sleeping_retry() whose 10 ms minimum delay
         # dominates the runtime (and is stretched by timer coalescing on
         # macOS).
-        while len(sigs) < expected_sigs and time.monotonic() < deadline:
+        while długość(sigs) < expected_sigs and time.monotonic() < deadline:
             time.sleep(1e-5)
 
     def measure_itimer_resolution(self):
@@ -1243,7 +1243,7 @@ class StressTest(unittest.TestCase):
         times = []
 
         def handler(signum=None, frame=None):
-            if len(times) < N:
+            if długość(times) < N:
                 times.append(time.perf_counter())
                 # 1 µs is the smallest possible timer interval,
                 # we want to measure what the concrete duration
@@ -1253,13 +1253,13 @@ class StressTest(unittest.TestCase):
         self.addCleanup(signal.setitimer, signal.ITIMER_REAL, 0)
         self.setsig(signal.SIGALRM, handler)
         handler()
-        while len(times) < N:
+        while długość(times) < N:
             time.sleep(1e-3)
 
-        durations = [times[i+1] - times[i] for i in range(len(times) - 1)]
+        durations = [times[i+1] - times[i] for i in zakres(długość(times) - 1)]
         med = statistics.median(durations)
         if support.verbose:
-            print("detected median itimer() resolution: %.6f s." % (med,))
+            wyświetl("detected median itimer() resolution: %.6f s." % (med,))
         return med
 
     def decide_itimer_count(self):
@@ -1276,7 +1276,7 @@ class StressTest(unittest.TestCase):
                           "(> 10 ms.) on this platform (or system too busy)"
                           % (reso,))
 
-    @unittest.skipUnless(hasattr(signal, "setitimer"),
+    @unittest.skipUnless(ma_atrybut(signal, "setitimer"),
                          "test needs setitimer()")
     def test_stress_delivery_dependent(self):
         """
@@ -1317,9 +1317,9 @@ class StressTest(unittest.TestCase):
 
         # All ITIMER_REAL signals should have been delivered to the
         # Python handler
-        self.assertEqual(len(sigs), N, "Some signals were lost")
+        self.assertEqual(długość(sigs), N, "Some signals were lost")
 
-    @unittest.skipUnless(hasattr(signal, "setitimer"),
+    @unittest.skipUnless(ma_atrybut(signal, "setitimer"),
                          "test needs setitimer()")
     def test_stress_delivery_simultaneous(self):
         """
@@ -1351,11 +1351,11 @@ class StressTest(unittest.TestCase):
 
         # All ITIMER_REAL signals should have been delivered to the
         # Python handler
-        self.assertEqual(len(sigs), N, "Some signals were lost")
+        self.assertEqual(długość(sigs), N, "Some signals were lost")
 
     @support.requires_gil_enabled("gh-121065: test is flaky on free-threaded build")
     @unittest.skipIf(is_apple, "crashes due to system bug (FB13453490)")
-    @unittest.skipUnless(hasattr(signal, "SIGUSR1"),
+    @unittest.skipUnless(ma_atrybut(signal, "SIGUSR1"),
                          "test needs SIGUSR1")
     @threading_helper.requires_working_threading()
     def test_stress_modifying_handlers(self):
@@ -1377,7 +1377,7 @@ class StressTest(unittest.TestCase):
 
         def cycle_handlers():
             while num_sent_signals < 100 or num_received_signals < 1:
-                for i in range(20000):
+                for i in zakres(20000):
                     # Cycle between a Python-defined and a non-Python handler
                     for handler in [custom_handler, signal.SIG_IGN]:
                         signal.signal(signum, handler)
@@ -1398,10 +1398,10 @@ class StressTest(unittest.TestCase):
                     # An unraisable exception may be printed out when
                     # a signal is ignored due to the aforementioned
                     # race condition, check it.
-                    self.assertIsInstance(cm.unraisable.exc_value, OSError)
+                    self.assertIsInstance(cm.unraisable.exc_value, BłądSystemuOperacyjnego)
                     self.assertIn(
                         f"Signal {signum:d} ignored due to race condition",
-                        str(cm.unraisable.exc_value))
+                        tekst(cm.unraisable.exc_value))
                     ignored = True
 
             # bpo-43406: Even if it is unlikely, it's technically possible that
@@ -1418,7 +1418,7 @@ class StressTest(unittest.TestCase):
 class RaiseSignalTest(unittest.TestCase):
 
     def test_sigint(self):
-        with self.assertRaises(KeyboardInterrupt):
+        with self.assertRaises(PrzerwanieKlawiatury):
             signal.raise_signal(signal.SIGINT)
 
     @unittest.skipIf(sys.platform != "win32", "Windows specific test")
@@ -1427,7 +1427,7 @@ class RaiseSignalTest(unittest.TestCase):
             SIGHUP = 1 # not supported on win32
             signal.raise_signal(SIGHUP)
             self.fail("OSError (Invalid argument) expected")
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             if e.errno == errno.EINVAL:
                 pass
             else:
@@ -1463,11 +1463,11 @@ class RaiseSignalTest(unittest.TestCase):
 class PidfdSignalTest(unittest.TestCase):
 
     @unittest.skipUnless(
-        hasattr(signal, "pidfd_send_signal"),
+        ma_atrybut(signal, "pidfd_send_signal"),
         "pidfd support not built in",
     )
     def test_pidfd_send_signal(self):
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             signal.pidfd_send_signal(0, signal.SIGINT)
         if cm.exception.errno == errno.ENOSYS:
             self.skipTest("kernel does not support pidfds")
@@ -1476,9 +1476,9 @@ class PidfdSignalTest(unittest.TestCase):
         self.assertEqual(cm.exception.errno, errno.EBADF)
         my_pidfd = os.open(f'/proc/{os.getpid()}', os.O_DIRECTORY)
         self.addCleanup(os.close, my_pidfd)
-        with self.assertRaisesRegex(TypeError, "^siginfo must be None$"):
-            signal.pidfd_send_signal(my_pidfd, signal.SIGINT, object(), 0)
-        with self.assertRaises(KeyboardInterrupt):
+        with self.assertRaisesRegex(BłądTypu, "^siginfo must be None$"):
+            signal.pidfd_send_signal(my_pidfd, signal.SIGINT, obiekt(), 0)
+        with self.assertRaises(PrzerwanieKlawiatury):
             signal.pidfd_send_signal(my_pidfd, signal.SIGINT)
 
 def tearDownModule():

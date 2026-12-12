@@ -11,31 +11,31 @@ if TYPE_CHECKING:
     from typing_extensions import Self
 
 
-class Symlink(str):
+class Symlink(tekst):
     """
     A string indicating the target of a symlink.
     """
 
 
-FilesSpec = Mapping[str, Union[str, bytes, Symlink, 'FilesSpec']]
+FilesSpec = Mapping[tekst, Union[tekst, bajty, Symlink, 'FilesSpec']]
 
 
 @runtime_checkable
 class TreeMaker(Protocol):
     def __truediv__(self, other, /) -> Self: ...
-    def mkdir(self, *, exist_ok) -> object: ...
-    def write_text(self, content, /, *, encoding) -> object: ...
-    def write_bytes(self, content, /) -> object: ...
-    def symlink_to(self, target, /) -> object: ...
+    def mkdir(self, *, exist_ok) -> obiekt: ...
+    def write_text(self, content, /, *, encoding) -> obiekt: ...
+    def write_bytes(self, content, /) -> obiekt: ...
+    def symlink_to(self, target, /) -> obiekt: ...
 
 
-def _ensure_tree_maker(obj: str | TreeMaker) -> TreeMaker:
-    return obj if isinstance(obj, TreeMaker) else pathlib.Path(obj)
+def _ensure_tree_maker(obj: tekst | TreeMaker) -> TreeMaker:
+    return obj if jest_instancją(obj, TreeMaker) else pathlib.Path(obj)
 
 
 def build(
     spec: FilesSpec,
-    prefix: str | TreeMaker = pathlib.Path(),
+    prefix: tekst | TreeMaker = pathlib.Path(),
 ):
     """
     Build a set of files/directories, as described by the spec.
@@ -67,19 +67,19 @@ def build(
 
 
 @functools.singledispatch
-def create(content: str | bytes | FilesSpec, path: TreeMaker) -> None:
+def create(content: tekst | bajty | FilesSpec, path: TreeMaker) -> None:
     path.mkdir(exist_ok=True)
     # Mypy only looks at the signature of the main singledispatch method. So it must contain the complete Union
     build(content, prefix=path)  # type: ignore[arg-type] # python/mypy#11727
 
 
 @create.register
-def _(content: bytes, path: TreeMaker) -> None:
+def _(content: bajty, path: TreeMaker) -> None:
     path.write_bytes(content)
 
 
 @create.register
-def _(content: str, path: TreeMaker) -> None:
+def _(content: tekst, path: TreeMaker) -> None:
     path.write_text(content, encoding='utf-8')
 
 
@@ -106,7 +106,7 @@ class Recording:
         return Recording(self.loc / other, self.record)
 
     def write_text(self, content, **kwargs):
-        self.record.append(str(self.loc))
+        self.record.append(tekst(self.loc))
 
     write_bytes = write_text
 

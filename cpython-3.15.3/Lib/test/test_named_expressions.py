@@ -7,112 +7,112 @@ class NamedExpressionInvalidTest(unittest.TestCase):
     def test_named_expression_invalid_01(self):
         code = """x := 0"""
 
-        with self.assertRaisesRegex(SyntaxError, "invalid syntax"):
-            exec(code, {}, {})
+        with self.assertRaisesRegex(BłądSkładni, "invalid syntax"):
+            wykonaj(code, {}, {})
 
     def test_named_expression_invalid_02(self):
         code = """x = y := 0"""
 
-        with self.assertRaisesRegex(SyntaxError, "invalid syntax"):
-            exec(code, {}, {})
+        with self.assertRaisesRegex(BłądSkładni, "invalid syntax"):
+            wykonaj(code, {}, {})
 
     def test_named_expression_invalid_03(self):
         code = """y := f(x)"""
 
-        with self.assertRaisesRegex(SyntaxError, "invalid syntax"):
-            exec(code, {}, {})
+        with self.assertRaisesRegex(BłądSkładni, "invalid syntax"):
+            wykonaj(code, {}, {})
 
     def test_named_expression_invalid_04(self):
         code = """y0 = y1 := f(x)"""
 
-        with self.assertRaisesRegex(SyntaxError, "invalid syntax"):
-            exec(code, {}, {})
+        with self.assertRaisesRegex(BłądSkładni, "invalid syntax"):
+            wykonaj(code, {}, {})
 
     def test_named_expression_invalid_06(self):
         code = """((a, b) := (1, 2))"""
 
-        with self.assertRaisesRegex(SyntaxError, "cannot use assignment expressions with tuple"):
-            exec(code, {}, {})
+        with self.assertRaisesRegex(BłądSkładni, "cannot use assignment expressions with tuple"):
+            wykonaj(code, {}, {})
 
     def test_named_expression_invalid_07(self):
         code = """def spam(a = b := 42): pass"""
 
-        with self.assertRaisesRegex(SyntaxError, "invalid syntax"):
-            exec(code, {}, {})
+        with self.assertRaisesRegex(BłądSkładni, "invalid syntax"):
+            wykonaj(code, {}, {})
 
     def test_named_expression_invalid_08(self):
         code = """def spam(a: b := 42 = 5): pass"""
 
-        with self.assertRaisesRegex(SyntaxError, "invalid syntax"):
-            exec(code, {}, {})
+        with self.assertRaisesRegex(BłądSkładni, "invalid syntax"):
+            wykonaj(code, {}, {})
 
     def test_named_expression_invalid_09(self):
         code = """spam(a=b := 'c')"""
 
-        with self.assertRaisesRegex(SyntaxError, "invalid syntax"):
-            exec(code, {}, {})
+        with self.assertRaisesRegex(BłądSkładni, "invalid syntax"):
+            wykonaj(code, {}, {})
 
     def test_named_expression_invalid_10(self):
         code = """spam(x = y := f(x))"""
 
-        with self.assertRaisesRegex(SyntaxError, "invalid syntax"):
-            exec(code, {}, {})
+        with self.assertRaisesRegex(BłądSkładni, "invalid syntax"):
+            wykonaj(code, {}, {})
 
     def test_named_expression_invalid_11(self):
         code = """spam(a=1, b := 2)"""
 
-        with self.assertRaisesRegex(SyntaxError,
+        with self.assertRaisesRegex(BłądSkładni,
             "positional argument follows keyword argument"):
-            exec(code, {}, {})
+            wykonaj(code, {}, {})
 
     def test_named_expression_invalid_12(self):
         code = """spam(a=1, (b := 2))"""
 
-        with self.assertRaisesRegex(SyntaxError,
+        with self.assertRaisesRegex(BłądSkładni,
             "positional argument follows keyword argument"):
-            exec(code, {}, {})
+            wykonaj(code, {}, {})
 
     def test_named_expression_invalid_13(self):
         code = """spam(a=1, (b := 2))"""
 
-        with self.assertRaisesRegex(SyntaxError,
+        with self.assertRaisesRegex(BłądSkładni,
             "positional argument follows keyword argument"):
-            exec(code, {}, {})
+            wykonaj(code, {}, {})
 
     def test_named_expression_invalid_14(self):
         code = """(x := lambda: y := 1)"""
 
-        with self.assertRaisesRegex(SyntaxError, "invalid syntax"):
-            exec(code, {}, {})
+        with self.assertRaisesRegex(BłądSkładni, "invalid syntax"):
+            wykonaj(code, {}, {})
 
     def test_named_expression_invalid_15(self):
         code = """(lambda: x := 1)"""
 
-        with self.assertRaisesRegex(SyntaxError,
+        with self.assertRaisesRegex(BłądSkładni,
             "cannot use assignment expressions with lambda"):
-            exec(code, {}, {})
+            wykonaj(code, {}, {})
 
     def test_named_expression_invalid_16(self):
         code = "[i + 1 for i in i := [1,2]]"
 
-        with self.assertRaisesRegex(SyntaxError, "invalid syntax"):
-            exec(code, {}, {})
+        with self.assertRaisesRegex(BłądSkładni, "invalid syntax"):
+            wykonaj(code, {}, {})
 
     def test_named_expression_invalid_17(self):
         code = "[i := 0, j := 1 for i, j in [(1, 2), (3, 4)]]"
 
-        with self.assertRaisesRegex(SyntaxError,
+        with self.assertRaisesRegex(BłądSkładni,
                 "did you forget parentheses around the comprehension target?"):
-            exec(code, {}, {})
+            wykonaj(code, {}, {})
 
     def test_named_expression_invalid_in_class_body(self):
         code = """class Foo():
             [(42, 1 + ((( j := i )))) for i in range(5)]
         """
 
-        with self.assertRaisesRegex(SyntaxError,
+        with self.assertRaisesRegex(BłądSkładni,
             "assignment expression within a comprehension cannot be used in a class body"):
-            exec(code, {}, {})
+            wykonaj(code, {}, {})
 
     def test_named_expression_valid_rebinding_iteration_variable(self):
         # This test covers that we can reassign variables
@@ -145,11 +145,11 @@ class NamedExpressionInvalidTest(unittest.TestCase):
                     # but we are fine with it: just must not be a SyntaxError.
                     # Names used in snippets are not defined,
                     # but we are fine with it: just must not be a SyntaxError.
-                    with self.assertRaises(NameError):
-                        exec(code, {}) # Module scope
-                    with self.assertRaises(NameError):
-                        exec(code, {}, {}) # Class scope
-                    exec(f"lambda: {code}", {}) # Function scope
+                    with self.assertRaises(BłądNazwy):
+                        wykonaj(code, {}) # Module scope
+                    with self.assertRaises(BłądNazwy):
+                        wykonaj(code, {}, {}) # Class scope
+                    wykonaj(f"lambda: {code}", {}) # Function scope
 
     def test_named_expression_invalid_rebinding_iteration_variable(self):
         # This test covers that we cannot reassign variables
@@ -170,12 +170,12 @@ class NamedExpressionInvalidTest(unittest.TestCase):
                     # but we are fine with it: just must not be a SyntaxError.
                     # Names used in snippets are not defined,
                     # but we are fine with it: just must not be a SyntaxError.
-                    with self.assertRaisesRegex(SyntaxError, msg):
-                        exec(code, {}) # Module scope
-                    with self.assertRaisesRegex(SyntaxError, msg):
-                        exec(code, {}, {}) # Class scope
-                    with self.assertRaisesRegex(SyntaxError, msg):
-                        exec(f"lambda: {code}", {}) # Function scope
+                    with self.assertRaisesRegex(BłądSkładni, msg):
+                        wykonaj(code, {}) # Module scope
+                    with self.assertRaisesRegex(BłądSkładni, msg):
+                        wykonaj(code, {}, {}) # Class scope
+                    with self.assertRaisesRegex(BłądSkładni, msg):
+                        wykonaj(f"lambda: {code}", {}) # Function scope
 
     def test_named_expression_invalid_rebinding_list_comprehension_iteration_variable(self):
         cases = [
@@ -191,12 +191,12 @@ class NamedExpressionInvalidTest(unittest.TestCase):
         for case, target, code in cases:
             msg = f"assignment expression cannot rebind comprehension iteration variable '{target}'"
             with self.subTest(case=case):
-                with self.assertRaisesRegex(SyntaxError, msg):
-                    exec(code, {}) # Module scope
-                with self.assertRaisesRegex(SyntaxError, msg):
-                    exec(code, {}, {}) # Class scope
-                with self.assertRaisesRegex(SyntaxError, msg):
-                    exec(f"lambda: {code}", {}) # Function scope
+                with self.assertRaisesRegex(BłądSkładni, msg):
+                    wykonaj(code, {}) # Module scope
+                with self.assertRaisesRegex(BłądSkładni, msg):
+                    wykonaj(code, {}, {}) # Class scope
+                with self.assertRaisesRegex(BłądSkładni, msg):
+                    wykonaj(f"lambda: {code}", {}) # Function scope
 
     def test_named_expression_invalid_rebinding_list_comprehension_inner_loop(self):
         cases = [
@@ -206,12 +206,12 @@ class NamedExpressionInvalidTest(unittest.TestCase):
         for case, target, code in cases:
             msg = f"comprehension inner loop cannot rebind assignment expression target '{target}'"
             with self.subTest(case=case):
-                with self.assertRaisesRegex(SyntaxError, msg):
-                    exec(code, {}) # Module scope
-                with self.assertRaisesRegex(SyntaxError, msg):
-                    exec(code, {}, {}) # Class scope
-                with self.assertRaisesRegex(SyntaxError, msg):
-                    exec(f"lambda: {code}", {}) # Function scope
+                with self.assertRaisesRegex(BłądSkładni, msg):
+                    wykonaj(code, {}) # Module scope
+                with self.assertRaisesRegex(BłądSkładni, msg):
+                    wykonaj(code, {}, {}) # Class scope
+                with self.assertRaisesRegex(BłądSkładni, msg):
+                    wykonaj(f"lambda: {code}", {}) # Function scope
 
     def test_named_expression_invalid_list_comprehension_iterable_expression(self):
         cases = [
@@ -228,12 +228,12 @@ class NamedExpressionInvalidTest(unittest.TestCase):
         msg = "assignment expression cannot be used in a comprehension iterable expression"
         for case, code in cases:
             with self.subTest(case=case):
-                with self.assertRaisesRegex(SyntaxError, msg):
-                    exec(code, {}) # Module scope
-                with self.assertRaisesRegex(SyntaxError, msg):
-                    exec(code, {}, {}) # Class scope
-                with self.assertRaisesRegex(SyntaxError, msg):
-                    exec(f"lambda: {code}", {}) # Function scope
+                with self.assertRaisesRegex(BłądSkładni, msg):
+                    wykonaj(code, {}) # Module scope
+                with self.assertRaisesRegex(BłądSkładni, msg):
+                    wykonaj(code, {}, {}) # Class scope
+                with self.assertRaisesRegex(BłądSkładni, msg):
+                    wykonaj(f"lambda: {code}", {}) # Function scope
 
     def test_named_expression_invalid_rebinding_set_comprehension_iteration_variable(self):
         cases = [
@@ -254,12 +254,12 @@ class NamedExpressionInvalidTest(unittest.TestCase):
         for case, target, code in cases:
             msg = f"assignment expression cannot rebind comprehension iteration variable '{target}'"
             with self.subTest(case=case):
-                with self.assertRaisesRegex(SyntaxError, msg):
-                    exec(code, {}) # Module scope
-                with self.assertRaisesRegex(SyntaxError, msg):
-                    exec(code, {}, {}) # Class scope
-                with self.assertRaisesRegex(SyntaxError, msg):
-                    exec(f"lambda: {code}", {}) # Function scope
+                with self.assertRaisesRegex(BłądSkładni, msg):
+                    wykonaj(code, {}) # Module scope
+                with self.assertRaisesRegex(BłądSkładni, msg):
+                    wykonaj(code, {}, {}) # Class scope
+                with self.assertRaisesRegex(BłądSkładni, msg):
+                    wykonaj(f"lambda: {code}", {}) # Function scope
 
     def test_named_expression_invalid_rebinding_set_comprehension_inner_loop(self):
         cases = [
@@ -269,12 +269,12 @@ class NamedExpressionInvalidTest(unittest.TestCase):
         for case, target, code in cases:
             msg = f"comprehension inner loop cannot rebind assignment expression target '{target}'"
             with self.subTest(case=case):
-                with self.assertRaisesRegex(SyntaxError, msg):
-                    exec(code, {}) # Module scope
-                with self.assertRaisesRegex(SyntaxError, msg):
-                    exec(code, {}, {}) # Class scope
-                with self.assertRaisesRegex(SyntaxError, msg):
-                    exec(f"lambda: {code}", {}) # Function scope
+                with self.assertRaisesRegex(BłądSkładni, msg):
+                    wykonaj(code, {}) # Module scope
+                with self.assertRaisesRegex(BłądSkładni, msg):
+                    wykonaj(code, {}, {}) # Class scope
+                with self.assertRaisesRegex(BłądSkładni, msg):
+                    wykonaj(f"lambda: {code}", {}) # Function scope
 
     def test_named_expression_invalid_set_comprehension_iterable_expression(self):
         cases = [
@@ -291,12 +291,12 @@ class NamedExpressionInvalidTest(unittest.TestCase):
         msg = "assignment expression cannot be used in a comprehension iterable expression"
         for case, code in cases:
             with self.subTest(case=case):
-                with self.assertRaisesRegex(SyntaxError, msg):
-                    exec(code, {}) # Module scope
-                with self.assertRaisesRegex(SyntaxError, msg):
-                    exec(code, {}, {}) # Class scope
-                with self.assertRaisesRegex(SyntaxError, msg):
-                    exec(f"lambda: {code}", {}) # Function scope
+                with self.assertRaisesRegex(BłądSkładni, msg):
+                    wykonaj(code, {}) # Module scope
+                with self.assertRaisesRegex(BłądSkładni, msg):
+                    wykonaj(code, {}, {}) # Class scope
+                with self.assertRaisesRegex(BłądSkładni, msg):
+                    wykonaj(f"lambda: {code}", {}) # Function scope
 
     def test_named_expression_invalid_rebinding_dict_comprehension_iteration_variable(self):
         cases = [
@@ -320,12 +320,12 @@ class NamedExpressionInvalidTest(unittest.TestCase):
         for case, target, code in cases:
             msg = f"assignment expression cannot rebind comprehension iteration variable '{target}'"
             with self.subTest(case=case):
-                with self.assertRaisesRegex(SyntaxError, msg):
-                    exec(code, {}) # Module scope
-                with self.assertRaisesRegex(SyntaxError, msg):
-                    exec(code, {}, {}) # Class scope
-                with self.assertRaisesRegex(SyntaxError, msg):
-                    exec(f"lambda: {code}", {}) # Function scope
+                with self.assertRaisesRegex(BłądSkładni, msg):
+                    wykonaj(code, {}) # Module scope
+                with self.assertRaisesRegex(BłądSkładni, msg):
+                    wykonaj(code, {}, {}) # Class scope
+                with self.assertRaisesRegex(BłądSkładni, msg):
+                    wykonaj(f"lambda: {code}", {}) # Function scope
 
     def test_named_expression_invalid_rebinding_dict_comprehension_inner_loop(self):
         cases = [
@@ -335,12 +335,12 @@ class NamedExpressionInvalidTest(unittest.TestCase):
         for case, target, code in cases:
             msg = f"comprehension inner loop cannot rebind assignment expression target '{target}'"
             with self.subTest(case=case):
-                with self.assertRaisesRegex(SyntaxError, msg):
-                    exec(code, {}) # Module scope
-                with self.assertRaisesRegex(SyntaxError, msg):
-                    exec(code, {}, {}) # Class scope
-                with self.assertRaisesRegex(SyntaxError, msg):
-                    exec(f"lambda: {code}", {}) # Function scope
+                with self.assertRaisesRegex(BłądSkładni, msg):
+                    wykonaj(code, {}) # Module scope
+                with self.assertRaisesRegex(BłądSkładni, msg):
+                    wykonaj(code, {}, {}) # Class scope
+                with self.assertRaisesRegex(BłądSkładni, msg):
+                    wykonaj(f"lambda: {code}", {}) # Function scope
 
     def test_named_expression_invalid_dict_comprehension_iterable_expression(self):
         cases = [
@@ -357,12 +357,12 @@ class NamedExpressionInvalidTest(unittest.TestCase):
         msg = "assignment expression cannot be used in a comprehension iterable expression"
         for case, code in cases:
             with self.subTest(case=case):
-                with self.assertRaisesRegex(SyntaxError, msg):
-                    exec(code, {}) # Module scope
-                with self.assertRaisesRegex(SyntaxError, msg):
-                    exec(code, {}, {}) # Class scope
-                with self.assertRaisesRegex(SyntaxError, msg):
-                    exec(f"lambda: {code}", {}) # Function scope
+                with self.assertRaisesRegex(BłądSkładni, msg):
+                    wykonaj(code, {}) # Module scope
+                with self.assertRaisesRegex(BłądSkładni, msg):
+                    wykonaj(code, {}, {}) # Class scope
+                with self.assertRaisesRegex(BłądSkładni, msg):
+                    wykonaj(f"lambda: {code}", {}) # Function scope
 
     def test_named_expression_invalid_mangled_class_variables(self):
         code = """class Foo:
@@ -370,9 +370,9 @@ class NamedExpressionInvalidTest(unittest.TestCase):
                 [[(__x:=2) for _ in range(2)] for __x in range(2)]
         """
 
-        with self.assertRaisesRegex(SyntaxError,
+        with self.assertRaisesRegex(BłądSkładni,
             "assignment expression cannot rebind comprehension iteration variable '__x'"):
-            exec(code, {}, {})
+            wykonaj(code, {}, {})
 
 
 class NamedExpressionAssignmentTest(unittest.TestCase):
@@ -441,12 +441,12 @@ class NamedExpressionAssignmentTest(unittest.TestCase):
     def test_named_expression_assignment_12(self):
         def spam(a):
             return a
-        res = [[y := spam(x), x/y] for x in range(1, 5)]
+        res = [[y := spam(x), x/y] for x in zakres(1, 5)]
 
         self.assertEqual(res, [[1, 1.0], [2, 1.0], [3, 1.0], [4, 1.0]])
 
     def test_named_expression_assignment_13(self):
-        length = len(lines := [1, 2])
+        length = długość(lines := [1, 2])
 
         self.assertEqual(length, 2)
         self.assertEqual(lines, [1,2])
@@ -475,7 +475,7 @@ class NamedExpressionAssignmentTest(unittest.TestCase):
 
     def test_named_expression_assignment_16(self):
         a, b = 1, 2
-        fib = {(c := a): (a := b) + (b := a + c) - b for __ in range(6)}
+        fib = {(c := a): (a := b) + (b := a + c) - b for __ in zakres(6)}
         self.assertEqual(fib, {1: 2, 2: 3, 3: 5, 5: 8, 8: 13, 13: 21})
 
     def test_named_expression_assignment_17(self):
@@ -507,18 +507,18 @@ class NamedExpressionScopeTest(unittest.TestCase):
     (a := 5)
 print(a)"""
 
-        with self.assertRaisesRegex(NameError, "name 'a' is not defined"):
-            exec(code, {}, {})
+        with self.assertRaisesRegex(BłądNazwy, "name 'a' is not defined"):
+            wykonaj(code, {}, {})
 
     def test_named_expression_scope_02(self):
         total = 0
-        partial_sums = [total := total + v for v in range(5)]
+        partial_sums = [total := total + v for v in zakres(5)]
 
         self.assertEqual(partial_sums, [0, 1, 3, 6, 10])
         self.assertEqual(total, 10)
 
     def test_named_expression_scope_03(self):
-        containsOne = any((lastNum := num) == 1 for num in [1, 2, 3])
+        containsOne = którakolwiek((lastNum := num) == 1 for num in [1, 2, 3])
 
         self.assertTrue(containsOne)
         self.assertEqual(lastNum, 1)
@@ -526,7 +526,7 @@ print(a)"""
     def test_named_expression_scope_04(self):
         def spam(a):
             return a
-        res = [[y := spam(x), x/y] for x in range(1, 5)]
+        res = [[y := spam(x), x/y] for x in zakres(1, 5)]
 
         self.assertEqual(y, 4)
 
@@ -540,13 +540,13 @@ print(a)"""
         self.assertEqual(y, 3)
 
     def test_named_expression_scope_06(self):
-        res = [[spam := i for i in range(3)] for j in range(2)]
+        res = [[spam := i for i in zakres(3)] for j in zakres(2)]
 
         self.assertEqual(res, [[0, 1, 2], [0, 1, 2]])
         self.assertEqual(spam, 2)
 
     def test_named_expression_scope_07(self):
-        len(lines := [1, 2])
+        długość(lines := [1, 2])
 
         self.assertEqual(lines, [1, 2])
 
@@ -557,7 +557,7 @@ print(a)"""
         def eggs(b):
             return b * 2
 
-        res = [spam(a := eggs(b := h)) for h in range(2)]
+        res = [spam(a := eggs(b := h)) for h in zakres(2)]
 
         self.assertEqual(res, [0, 2])
         self.assertEqual(a, 2)
@@ -570,27 +570,27 @@ print(a)"""
         def eggs(b):
             return b * 2
 
-        res = [spam(a := eggs(a := h)) for h in range(2)]
+        res = [spam(a := eggs(a := h)) for h in zakres(2)]
 
         self.assertEqual(res, [0, 2])
         self.assertEqual(a, 2)
 
     def test_named_expression_scope_10(self):
-        res = [b := [a := 1 for i in range(2)] for j in range(2)]
+        res = [b := [a := 1 for i in zakres(2)] for j in zakres(2)]
 
         self.assertEqual(res, [[1, 1], [1, 1]])
         self.assertEqual(a, 1)
         self.assertEqual(b, [1, 1])
 
     def test_named_expression_scope_11(self):
-        res = [j := i for i in range(5)]
+        res = [j := i for i in zakres(5)]
 
         self.assertEqual(res, [0, 1, 2, 3, 4])
         self.assertEqual(j, 4)
 
     def test_named_expression_scope_17(self):
         b = 0
-        res = [b := i + b for i in range(5)]
+        res = [b := i + b for i in zakres(5)]
 
         self.assertEqual(res, [0, 1, 3, 6, 10])
         self.assertEqual(b, 10)
@@ -666,7 +666,7 @@ def spam():
     (a := 20)
 spam()"""
 
-        exec(code, ns, {})
+        wykonaj(code, ns, {})
 
         self.assertEqual(ns["a"], 20)
 
@@ -694,16 +694,16 @@ spam()"""
         for case, code in cases:
             with self.subTest(case=case):
                 ns = {}
-                exec(code, ns)
+                wykonaj(code, ns)
                 self.assertEqual(ns["x"], 2)
                 self.assertEqual(ns["result"], [0, 1, 2])
 
     def test_named_expression_global_scope(self):
-        sentinel = object()
+        sentinel = obiekt()
         global GLOBAL_VAR
         def f():
             global GLOBAL_VAR
-            [GLOBAL_VAR := sentinel for _ in range(1)]
+            [GLOBAL_VAR := sentinel for _ in zakres(1)]
             self.assertEqual(GLOBAL_VAR, sentinel)
         try:
             f()
@@ -712,31 +712,31 @@ spam()"""
             GLOBAL_VAR = None
 
     def test_named_expression_global_scope_no_global_keyword(self):
-        sentinel = object()
+        sentinel = obiekt()
         def f():
             GLOBAL_VAR = None
-            [GLOBAL_VAR := sentinel for _ in range(1)]
+            [GLOBAL_VAR := sentinel for _ in zakres(1)]
             self.assertEqual(GLOBAL_VAR, sentinel)
         f()
         self.assertEqual(GLOBAL_VAR, None)
 
     def test_named_expression_nonlocal_scope(self):
-        sentinel = object()
+        sentinel = obiekt()
         def f():
             nonlocal_var = None
             def g():
                 nonlocal nonlocal_var
-                [nonlocal_var := sentinel for _ in range(1)]
+                [nonlocal_var := sentinel for _ in zakres(1)]
             g()
             self.assertEqual(nonlocal_var, sentinel)
         f()
 
     def test_named_expression_nonlocal_scope_no_nonlocal_keyword(self):
-        sentinel = object()
+        sentinel = obiekt()
         def f():
             nonlocal_var = None
             def g():
-                [nonlocal_var := sentinel for _ in range(1)]
+                [nonlocal_var := sentinel for _ in zakres(1)]
             g()
             self.assertEqual(nonlocal_var, None)
         f()
@@ -746,8 +746,8 @@ spam()"""
         b = [1, 2, 3, 4]
         genexp = (c := i + a for i in b)
 
-        self.assertNotIn("c", locals())
-        for idx, elem in enumerate(genexp):
+        self.assertNotIn("c", zmienne_lokalne())
+        for idx, elem in wylicz(genexp):
             self.assertEqual(elem, b[idx] + a)
 
     def test_named_expression_scope_mangled_names(self):

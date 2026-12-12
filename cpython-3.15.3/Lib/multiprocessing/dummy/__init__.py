@@ -42,15 +42,15 @@ class DummyProcess(threading.Thread):
 
     def start(self):
         if self._parent is not current_process():
-            raise RuntimeError(
+            raise BłądWykonania(
                 "Parent is {0!r} but current_process is {1!r}".format(
                     self._parent, current_process()))
         self._start_called = True
-        if hasattr(self._parent, '_children'):
+        if ma_atrybut(self._parent, '_children'):
             self._parent._children[self] = None
         threading.Thread.start(self)
 
-    @property
+    @właściwość
     def exitcode(self):
         if self._start_called and not self.is_alive():
             return 0
@@ -79,7 +79,7 @@ def freeze_support():
 #
 #
 
-class Namespace(object):
+class Namespace(obiekt):
     def __init__(self, /, **kwds):
         self.__dict__.update(kwds)
     def __repr__(self):
@@ -97,12 +97,12 @@ list = list
 def Array(typecode, sequence, lock=True):
     return array.array(typecode, sequence)
 
-class Value(object):
+class Value(obiekt):
     def __init__(self, typecode, value, lock=True):
         self._typecode = typecode
         self._value = value
 
-    @property
+    @właściwość
     def value(self):
         return self._value
 
@@ -111,7 +111,7 @@ class Value(object):
         self._value = value
 
     def __repr__(self):
-        return '<%s(%r, %r)>'%(type(self).__name__,self._typecode,self._value)
+        return '<%s(%r, %r)>'%(rodzaj(self).__name__,self._typecode,self._value)
 
 def Manager():
     return sys.modules[__name__]

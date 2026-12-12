@@ -23,18 +23,18 @@ import_module('curses.ascii')
 import_module('curses.textpad')
 try:
     import curses.panel
-except ImportError:
+except BłądImportu:
     pass
 
 def requires_curses_func(name):
-    return unittest.skipUnless(hasattr(curses, name),
+    return unittest.skipUnless(ma_atrybut(curses, name),
                                'requires curses.%s' % name)
 
 def requires_curses_window_meth(name):
     def deco(test):
         @functools.wraps(test)
         def wrapped(self, *args, **kwargs):
-            if not hasattr(self.stdscr, name):
+            if not ma_atrybut(self.stdscr, name):
                 raise unittest.SkipTest('requires curses.window.%s' % name)
             test(self, *args, **kwargs)
         return wrapped
@@ -60,10 +60,10 @@ SHORT_MAX = 0x7fff
                  "cygwin's curses mostly just hangs")
 class TestCurses(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         if verbose:
-            print(f'TERM={term}', file=sys.stderr, flush=True)
+            wyświetl(f'TERM={term}', file=sys.stderr, flush=True)
         # testing setupterm() inside initscr/endwin
         # causes terminal breakage
         stdout_fd = sys.__stdout__.fileno()
@@ -90,8 +90,8 @@ class TestCurses(unittest.TestCase):
             else:
                 try:
                     # Try to open the terminal device.
-                    tmp = open('/dev/tty', 'wb', buffering=0)
-                except OSError:
+                    tmp = otwórz('/dev/tty', 'wb', buffering=0)
+                except BłądSystemuOperacyjnego:
                     # As a fallback, use regular file to write control codes.
                     # Some functions (like savetty) will not work, but at
                     # least the garbage control sequences will not be mixed
@@ -109,7 +109,7 @@ class TestCurses(unittest.TestCase):
             # just to make the test output a little more readable
             sys.stderr.flush()
             sys.stdout.flush()
-            print(file=self.output, flush=True)
+            wyświetl(file=self.output, flush=True)
         self.stdscr = curses.initscr()
         if self.isatty:
             curses.savetty()
@@ -131,7 +131,7 @@ class TestCurses(unittest.TestCase):
         curses.use_env(True)
 
     def test_error(self):
-        self.assertIsSubclass(curses.error, Exception)
+        self.assertIsSubclass(curses.error, Wyjątek)
 
     def test_create_windows(self):
         win = curses.newwin(5, 10)
@@ -243,7 +243,7 @@ class TestCurses(unittest.TestCase):
         self.assertIs(win2.is_wintouched(), True)
 
         # syncok()
-        if hasattr(stdscr, 'syncok') and not sys.platform.startswith("sunos"):
+        if ma_atrybut(stdscr, 'syncok') and not sys.platform.startswith("sunos"):
             win.untouchwin()
             stdscr.untouchwin()
             for syncok in [False, True]:
@@ -264,7 +264,7 @@ class TestCurses(unittest.TestCase):
         # Wide characters are only supported in a locale that can encode them.
         try:
             s.encode(self.stdscr.encoding)
-        except UnicodeEncodeError:
+        except BłądKodowaniaUnicode:
             return False
         return True
 
@@ -275,8 +275,8 @@ class TestCurses(unittest.TestCase):
         # anything outside Latin-1.  in_wch() reads the wide cell directly;
         # without it, instr() re-encodes the cell to the window encoding.
         stdscr = self.stdscr
-        if hasattr(stdscr, 'in_wch'):
-            return str(stdscr.in_wch(y, x))
+        if ma_atrybut(stdscr, 'in_wch'):
+            return tekst(stdscr.in_wch(y, x))
         return stdscr.instr(y, x, 1).decode(stdscr.encoding)
 
     def test_output_character(self):
@@ -294,11 +294,11 @@ class TestCurses(unittest.TestCase):
         for c in ('A', '\u00e9', '\u00a4', '\u20ac', '\u0454'):
             try:
                 stdscr.addch(c)
-            except UnicodeEncodeError:
-                self.assertRaises(UnicodeEncodeError, c.encode, encoding)
-            except OverflowError:
+            except BłądKodowaniaUnicode:
+                self.assertRaises(BłądKodowaniaUnicode, c.encode, encoding)
+            except BłądPrzepełnienia:
                 encoded = c.encode(encoding)
-                self.assertNotEqual(len(encoded), 1, repr(encoded))
+                self.assertNotEqual(długość(encoded), 1, reprezentacja(encoded))
         stdscr.addch('A', curses.A_BOLD)
         stdscr.addch(1, 2, 'A')
         stdscr.addch(2, 3, 'A', curses.A_BOLD)
@@ -311,13 +311,13 @@ class TestCurses(unittest.TestCase):
         for c in ('é', '¤', '€', 'є'):
             try:
                 b = c.encode(encoding)
-            except UnicodeEncodeError:
+            except BłądKodowaniaUnicode:
                 continue
-            if len(b) != 1:
+            if długość(b) != 1:
                 continue
             # A wide build stores a character outside Latin-1 as a wide cell,
             # not as its encoded byte, so it cannot round-trip here.
-            if ord(c) > 0xff and hasattr(stdscr, 'get_wch'):
+            if kod_znaku(c) > 0xff and ma_atrybut(stdscr, 'get_wch'):
                 continue
             v = b[0]
             with self.subTest(c=c):
@@ -338,15 +338,15 @@ class TestCurses(unittest.TestCase):
         # str is stored as a wide-character cell on a wide build, so every
         # encodable character round-trips, insch() included.  A multibyte
         # character does not fit a cell on a narrow build and is skipped.
-        wide = hasattr(stdscr, 'in_wch')
+        wide = ma_atrybut(stdscr, 'in_wch')
         for c in ('é', '¤', '€', 'є'):
             if not self._encodable(c):
                 continue
-            if not wide and len(c.encode(encoding)) != 1:
+            if not wide and długość(c.encode(encoding)) != 1:
                 continue
             # A wide build stores a character outside Latin-1 as a wide cell,
             # not as its encoded byte, so it cannot round-trip here.
-            if ord(c) > 0xff and hasattr(stdscr, 'get_wch'):
+            if kod_znaku(c) > 0xff and ma_atrybut(stdscr, 'get_wch'):
                 continue
             with self.subTest(c=c):
                 stdscr.addch(0, 0, c)
@@ -370,13 +370,13 @@ class TestCurses(unittest.TestCase):
         for c in ('A', '\u00e9', '\u00a4', '\u20ac', '\u0454'):
             try:
                 stdscr.echochar(c)
-            except UnicodeEncodeError:
+            except BłądKodowaniaUnicode:
                 # The character is not encodable with the current encoding.
-                self.assertRaises(UnicodeEncodeError, c.encode, encoding)
-            except OverflowError:
+                self.assertRaises(BłądKodowaniaUnicode, c.encode, encoding)
+            except BłądPrzepełnienia:
                 # The character is encoded to a multibyte sequence.
                 encoded = c.encode(encoding)
-                self.assertNotEqual(len(encoded), 1, repr(encoded))
+                self.assertNotEqual(długość(encoded), 1, reprezentacja(encoded))
         stdscr.echochar('A', curses.A_BOLD)
         self.assertIs(stdscr.is_wintouched(), False)
 
@@ -395,8 +395,8 @@ class TestCurses(unittest.TestCase):
                     stdscr.move(0, 0)
                     try:
                         func(s)
-                    except UnicodeEncodeError:
-                        self.assertRaises(UnicodeEncodeError, s.encode, encoding)
+                    except BłądKodowaniaUnicode:
+                        self.assertRaises(BłądKodowaniaUnicode, s.encode, encoding)
                 stdscr.move(0, 0)
                 func('abcd', curses.A_BOLD)
                 func(1, 2, 'abcd')
@@ -413,8 +413,8 @@ class TestCurses(unittest.TestCase):
                     stdscr.move(0, 0)
                     try:
                         func(s, 3)
-                    except UnicodeEncodeError:
-                        self.assertRaises(UnicodeEncodeError, s.encode, encoding)
+                    except BłądKodowaniaUnicode:
+                        self.assertRaises(BłądKodowaniaUnicode, s.encode, encoding)
                 stdscr.move(0, 0)
                 func('1234', 5)
                 func('1234', 3, curses.A_BOLD)
@@ -426,10 +426,10 @@ class TestCurses(unittest.TestCase):
         stdscr = self.stdscr
         for arg in ['a\0', b'a\0']:
             with self.subTest(arg=arg):
-                self.assertRaises(ValueError, stdscr.addstr, arg)
-                self.assertRaises(ValueError, stdscr.addnstr, arg, 1)
-                self.assertRaises(ValueError, stdscr.insstr, arg)
-                self.assertRaises(ValueError, stdscr.insnstr, arg, 1)
+                self.assertRaises(BłądWartości, stdscr.addstr, arg)
+                self.assertRaises(BłądWartości, stdscr.addnstr, arg, 1)
+                self.assertRaises(BłądWartości, stdscr.insstr, arg)
+                self.assertRaises(BłądWartości, stdscr.insnstr, arg, 1)
 
     def test_output_string_attr_restored(self):
         # A write with an attr restores the window rendition afterwards,
@@ -484,7 +484,7 @@ class TestCurses(unittest.TestCase):
         win = curses.newwin(2, 10, 0, 0)
         win.addstr(0, 0, 'abc')
         win.move(0, 1)
-        win.insch(ord('X'))
+        win.insch(kod_znaku('X'))
         self.assertEqual(win.instr(0, 0), b'aXbc      ')
         win.insch(1, 0, 'Y', curses.A_BOLD)
         self.assertEqual(win.inch(1, 0), b'Y'[0] | curses.A_BOLD)
@@ -506,9 +506,9 @@ class TestCurses(unittest.TestCase):
         pad.refresh(0, 0, 0, 0, 4, 10)
         pad.noutrefresh(0, 0, 0, 0, 4, 10)
         curses.doupdate()
-        self.assertRaises(TypeError, pad.refresh)
+        self.assertRaises(BłądTypu, pad.refresh)
         win = curses.newwin(5, 5, 0, 0)
-        self.assertRaises(TypeError, win.refresh, 0, 0, 0, 0, 4, 4)
+        self.assertRaises(BłądTypu, win.refresh, 0, 0, 0, 0, 4, 4)
 
     def test_read_from_window(self):
         stdscr = self.stdscr
@@ -523,8 +523,8 @@ class TestCurses(unittest.TestCase):
         self.assertEqual(stdscr.instr(3)[:6], b' AB')
         self.assertEqual(stdscr.instr(0, 2)[:4], b'BCD ')
         self.assertEqual(stdscr.instr(0, 2, 4), b'BCD ')
-        self.assertRaises(ValueError, stdscr.instr, -2)
-        self.assertRaises(ValueError, stdscr.instr, 0, 2, -2)
+        self.assertRaises(BłądWartości, stdscr.instr, -2)
+        self.assertRaises(BłądWartości, stdscr.instr, 0, 2, -2)
         # A non-ASCII character of an 8-bit locale reads back as its encoded
         # byte (see _encodable for the set).  Both instr() and inch() return the
         # locale byte for any character that fits the locale's single-byte
@@ -533,9 +533,9 @@ class TestCurses(unittest.TestCase):
         for ch in ('A', 'é', '¤', '€', 'є'):
             try:
                 b = ch.encode(encoding)
-            except UnicodeEncodeError:
+            except BłądKodowaniaUnicode:
                 continue
-            if len(b) != 1:
+            if długość(b) != 1:
                 continue
             with self.subTest(ch=ch):
                 stdscr.addstr(2, 0, ch)
@@ -547,21 +547,21 @@ class TestCurses(unittest.TestCase):
         win = curses.newwin(5, 10, 0, 0)
         self.assertRaises(curses.error, win.move, 100, 100)
         self.assertRaises(curses.error, win.move, -1, -1)
-        self.assertRaises(curses.error, win.addch, 100, 100, ord('x'))
+        self.assertRaises(curses.error, win.addch, 100, 100, kod_znaku('x'))
         self.assertRaises(curses.error, win.inch, 100, 100)
-        if hasattr(win, 'chgat'):       # chgat() requires wchgat()
+        if ma_atrybut(win, 'chgat'):       # chgat() requires wchgat()
             self.assertRaises(curses.error, win.chgat, 100, 0, curses.A_BOLD)
 
     def test_argument_errors(self):
         win = curses.newwin(5, 10, 0, 0)
         # A character argument must be an int, a byte or a one-element string.
-        self.assertRaises(TypeError, win.addch, [])
-        self.assertRaises(OverflowError, win.addch, 2**64)
+        self.assertRaises(BłądTypu, win.addch, [])
+        self.assertRaises(BłądPrzepełnienia, win.addch, 2**64)
         # A string method rejects a non-string, non-bytes argument.
-        self.assertRaises(TypeError, win.addstr, 5)
-        self.assertRaises(TypeError, win.addstr)
+        self.assertRaises(BłądTypu, win.addstr, 5)
+        self.assertRaises(BłądTypu, win.addstr)
         # Wrong number of positional arguments.
-        self.assertRaises(TypeError, win.instr, 0, 0, 0, 0)
+        self.assertRaises(BłądTypu, win.instr, 0, 0, 0, 0)
 
     def test_getch(self):
         win = curses.newwin(5, 12, 5, 2)
@@ -587,8 +587,8 @@ class TestCurses(unittest.TestCase):
         curses.echo()
         self.addCleanup(curses.noecho)
 
-        self.assertRaises(ValueError, win.getstr, -400)
-        self.assertRaises(ValueError, win.getstr, 2, 3, -400)
+        self.assertRaises(BłądWartości, win.getstr, -400)
+        self.assertRaises(BłądWartości, win.getstr, 2, 3, -400)
 
         # TODO: Test with real input by writing to master fd.
         for c in 'Lorem\nipsum\ndolor\nsit\namet\n'[::-1]:
@@ -761,18 +761,18 @@ class TestCurses(unittest.TestCase):
         for ch in ('é', '¤', '€', 'є'):
             try:
                 b = ch.encode(encoding)
-            except UnicodeEncodeError:
+            except BłądKodowaniaUnicode:
                 continue
-            if len(b) != 1:
+            if długość(b) != 1:
                 continue
             # A wide build stores a character outside Latin-1 as a wide cell,
             # not as its encoded byte, so it cannot round-trip here.
-            if ord(ch) > 0xff and hasattr(win, 'get_wch'):
+            if kod_znaku(ch) > 0xff and ma_atrybut(win, 'get_wch'):
                 continue
             with self.subTest(ch=ch):
                 win.bkgd(ch)
                 self.assertEqual(win.getbkgd(), b[0])
-                if ord(ch) < 0x100:
+                if kod_znaku(ch) < 0x100:
                     # The same byte given as an int.  A wide build stores it
                     # through the locale, so only a Latin-1 byte round-trips.
                     win.bkgd(' ')
@@ -785,7 +785,7 @@ class TestCurses(unittest.TestCase):
         srcwin = curses.newwin(5, 18, 3, 4)
         lorem_ipsum(srcwin)
         dstwin = curses.newwin(7, 17, 5, 7)
-        for i in range(6):
+        for i in zakres(6):
             dstwin.addstr(i, 0, '_'*17)
 
         srcwin.overlay(dstwin)
@@ -859,11 +859,11 @@ class TestCurses(unittest.TestCase):
                    b'+', b'\\', b'#', b'/')
         win.border(65, 66, 67, 68,
                    69, 70, 71, 72)
-        self.assertRaises(TypeError, win.border,
+        self.assertRaises(BłądTypu, win.border,
                           65, 66, 67, 68, 69, [], 71, 72)
-        self.assertRaises(TypeError, win.border,
+        self.assertRaises(BłądTypu, win.border,
                           65, 66, 67, 68, 69, 70, 71, 72, 73)
-        self.assertRaises(TypeError, win.border,
+        self.assertRaises(BłądTypu, win.border,
                           65, 66, 67, 68, 69, 70, 71, 72, 73)
         win.border(65, 66, 67, 68, 69, 70, 71)
         win.border(65, 66, 67, 68, 69, 70)
@@ -890,8 +890,8 @@ class TestCurses(unittest.TestCase):
         self.assertEqual(win.instr(4, 1, 8), b'~~~~~~~~')
         win.box(b':', b'~')
         win.box(65, 67)
-        self.assertRaises(TypeError, win.box, 65, 66, 67)
-        self.assertRaises(TypeError, win.box, 65)
+        self.assertRaises(BłądTypu, win.box, 65, 66, 67)
+        self.assertRaises(BłądTypu, win.box, 65)
         win.box()
         # With no arguments, box() likewise draws ACS corners and lines.
         self.assertEqual(win.inch(0, 0) & chartext, curses.ACS_ULCORNER & chartext)
@@ -925,13 +925,13 @@ class TestCurses(unittest.TestCase):
         for ch in ('é', '¤', '€', 'є'):
             try:
                 b = ch.encode(encoding)
-            except UnicodeEncodeError:
+            except BłądKodowaniaUnicode:
                 continue
-            if len(b) != 1:
+            if długość(b) != 1:
                 continue
             # A wide build stores a character outside Latin-1 as a wide cell,
             # not as its encoded byte, so it cannot round-trip here.
-            if ord(ch) > 0xff and hasattr(win, 'get_wch'):
+            if kod_znaku(ch) > 0xff and ma_atrybut(win, 'get_wch'):
                 continue
             with self.subTest(ch=ch):
                 win.erase()
@@ -942,7 +942,7 @@ class TestCurses(unittest.TestCase):
                 self.assertEqual(win.instr(1, 0, 1), b)
                 win.border(ch, ch, ch, ch, ch, ch, ch, ch)
                 self.assertEqual(win.instr(0, 0), b * maxx)
-                if ord(ch) < 0x100:
+                if kod_znaku(ch) < 0x100:
                     # The same byte given as an int.  A wide build stores it
                     # through the locale, so only a Latin-1 byte round-trips.
                     v = b[0]
@@ -970,18 +970,18 @@ class TestCurses(unittest.TestCase):
         for ch in ('é', '¤', '€', 'є'):
             try:
                 b = ch.encode(encoding)
-            except UnicodeEncodeError:
+            except BłądKodowaniaUnicode:
                 continue
-            if len(b) != 1:
+            if długość(b) != 1:
                 continue
             with self.subTest(ch=ch):
                 self.assertEqual(curses.unctrl(ch), b)
                 self.assertEqual(curses.unctrl(b[0]), b)   # the byte as an int
-        self.assertRaises(TypeError, curses.unctrl, b'')
-        self.assertRaises(TypeError, curses.unctrl, b'AB')
-        self.assertRaises(TypeError, curses.unctrl, '')
-        self.assertRaises(TypeError, curses.unctrl, 'AB')
-        self.assertRaises(OverflowError, curses.unctrl, 2**64)
+        self.assertRaises(BłądTypu, curses.unctrl, b'')
+        self.assertRaises(BłądTypu, curses.unctrl, b'AB')
+        self.assertRaises(BłądTypu, curses.unctrl, '')
+        self.assertRaises(BłądTypu, curses.unctrl, 'AB')
+        self.assertRaises(BłądPrzepełnienia, curses.unctrl, 2**64)
 
     def test_endwin(self):
         if not self.isatty:
@@ -993,32 +993,32 @@ class TestCurses(unittest.TestCase):
         self.assertIs(curses.isendwin(), False)
 
     def test_terminfo(self):
-        self.assertIsInstance(curses.tigetflag('hc'), int)
+        self.assertIsInstance(curses.tigetflag('hc'), liczba_całkowita)
         self.assertEqual(curses.tigetflag('cols'), -1)
         self.assertEqual(curses.tigetflag('cr'), -1)
 
-        self.assertIsInstance(curses.tigetnum('cols'), int)
+        self.assertIsInstance(curses.tigetnum('cols'), liczba_całkowita)
         self.assertEqual(curses.tigetnum('hc'), -2)
         self.assertEqual(curses.tigetnum('cr'), -2)
 
-        self.assertIsInstance(curses.tigetstr('cr'), (bytes, type(None)))
+        self.assertIsInstance(curses.tigetstr('cr'), (bajty, rodzaj(None)))
         self.assertIsNone(curses.tigetstr('hc'))
         self.assertIsNone(curses.tigetstr('cols'))
 
         cud = curses.tigetstr('cud')
         if cud is not None:
             # See issue10570.
-            self.assertIsInstance(cud, bytes)
+            self.assertIsInstance(cud, bajty)
             curses.tparm(cud, 2)
             cud_2 = curses.tparm(cud, 2)
-            self.assertIsInstance(cud_2, bytes)
+            self.assertIsInstance(cud_2, bajty)
             curses.putp(cud_2)
 
         # String parameters are not supported.  An omitted one is empty.
         ms = curses.tigetstr('Ms')
         if ms is not None and b'%p2%s' in ms:
-            self.assertRaises(TypeError, curses.tparm, ms, 1, 2)
-            self.assertRaises(TypeError, curses.tparm, ms, 0, 2)
+            self.assertRaises(BłądTypu, curses.tparm, ms, 1, 2)
+            self.assertRaises(BłądTypu, curses.tparm, ms, 0, 2)
             self.assertNotIn(b'%', curses.tparm(ms))
 
         curses.putp(b'abc\n')
@@ -1036,19 +1036,19 @@ class TestCurses(unittest.TestCase):
 
     def test_env_queries(self):
         # TODO: term_attrs(), erasewchar(), killwchar()
-        self.assertIsInstance(curses.termname(), bytes)
-        self.assertIsInstance(curses.longname(), bytes)
-        self.assertIsInstance(curses.baudrate(), int)
-        self.assertIsInstance(curses.has_ic(), bool)
-        self.assertIsInstance(curses.has_il(), bool)
-        self.assertIsInstance(curses.termattrs(), int)
+        self.assertIsInstance(curses.termname(), bajty)
+        self.assertIsInstance(curses.longname(), bajty)
+        self.assertIsInstance(curses.baudrate(), liczba_całkowita)
+        self.assertIsInstance(curses.has_ic(), logiczna)
+        self.assertIsInstance(curses.has_il(), logiczna)
+        self.assertIsInstance(curses.termattrs(), liczba_całkowita)
 
         c = curses.killchar()
-        self.assertIsInstance(c, bytes)
-        self.assertEqual(len(c), 1)
+        self.assertIsInstance(c, bajty)
+        self.assertEqual(długość(c), 1)
         c = curses.erasechar()
-        self.assertIsInstance(c, bytes)
-        self.assertEqual(len(c), 1)
+        self.assertIsInstance(c, bajty)
+        self.assertEqual(długość(c), 1)
 
     def test_termattrs_is_not_negative(self):
         # A_ITALIC is the topmost bit of a 32-bit attribute mask, so termattrs()
@@ -1056,7 +1056,7 @@ class TestCurses(unittest.TestCase):
         # advertises it.  3.15 lacks the newterm()/pty harness used on main, so
         # exercise the current screen: skip when the top bit is not advertised.
         attrs = curses.termattrs()
-        italic = getattr(curses, 'A_ITALIC', 0)
+        italic = pobierz_atrybut(curses, 'A_ITALIC', 0)
         if not italic or not attrs & italic:
             self.skipTest('the terminal advertises no attribute in the top bit')
         self.assertGreaterEqual(attrs, 0)
@@ -1076,7 +1076,7 @@ class TestCurses(unittest.TestCase):
         stdscr.idlok(False)
         stdscr.idlok(True)
 
-        if hasattr(stdscr, 'immedok'):
+        if ma_atrybut(stdscr, 'immedok'):
             stdscr.immedok(True)
             stdscr.immedok(False)
 
@@ -1187,7 +1187,7 @@ class TestCurses(unittest.TestCase):
     @requires_curses_func('get_escdelay')
     def test_escdelay(self):
         escdelay = curses.get_escdelay()
-        self.assertIsInstance(escdelay, int)
+        self.assertIsInstance(escdelay, liczba_całkowita)
         curses.set_escdelay(25)
         self.assertEqual(curses.get_escdelay(), 25)
         curses.set_escdelay(escdelay)
@@ -1195,7 +1195,7 @@ class TestCurses(unittest.TestCase):
     @requires_curses_func('get_tabsize')
     def test_tabsize(self):
         tabsize = curses.get_tabsize()
-        self.assertIsInstance(tabsize, int)
+        self.assertIsInstance(tabsize, liczba_całkowita)
         curses.set_tabsize(4)
         self.assertEqual(curses.get_tabsize(), 4)
         curses.set_tabsize(tabsize)
@@ -1203,8 +1203,8 @@ class TestCurses(unittest.TestCase):
     @requires_curses_func('getsyx')
     def test_getsyx(self):
         y, x = curses.getsyx()
-        self.assertIsInstance(y, int)
-        self.assertIsInstance(x, int)
+        self.assertIsInstance(y, liczba_całkowita)
+        self.assertIsInstance(x, liczba_całkowita)
         curses.setsyx(4, 5)
         self.assertEqual(curses.getsyx(), (4, 5))
 
@@ -1218,16 +1218,16 @@ class TestCurses(unittest.TestCase):
         return (-1, -2**31 - 1, 2**31, -2**63 - 1, 2**63, 2**64)
 
     def test_has_colors(self):
-        self.assertIsInstance(curses.has_colors(), bool)
-        self.assertIsInstance(curses.can_change_color(), bool)
+        self.assertIsInstance(curses.has_colors(), logiczna)
+        self.assertIsInstance(curses.can_change_color(), logiczna)
 
     def test_start_color(self):
         if not curses.has_colors():
             self.skipTest('requires colors support')
         curses.start_color()
         if verbose:
-            print(f'COLORS = {curses.COLORS}', file=sys.stderr)
-            print(f'COLOR_PAIRS = {curses.COLOR_PAIRS}', file=sys.stderr)
+            wyświetl(f'COLORS = {curses.COLORS}', file=sys.stderr)
+            wyświetl(f'COLOR_PAIRS = {curses.COLOR_PAIRS}', file=sys.stderr)
 
     @requires_colors
     def test_color_content(self):
@@ -1237,7 +1237,7 @@ class TestCurses(unittest.TestCase):
         curses.color_content(maxcolor)
 
         for color in self.bad_colors():
-            self.assertRaises(ValueError, curses.color_content, color)
+            self.assertRaises(BłądWartości, curses.color_content, color)
 
     @requires_colors
     def test_init_color(self):
@@ -1263,26 +1263,26 @@ class TestCurses(unittest.TestCase):
         self.assertEqual(curses.color_content(maxcolor), (0, 500, 1000))
 
         for color in self.bad_colors():
-            self.assertRaises(ValueError, curses.init_color, color, 0, 0, 0)
+            self.assertRaises(BłądWartości, curses.init_color, color, 0, 0, 0)
         for comp in (-1, 1001):
-            self.assertRaises(ValueError, curses.init_color, 0, comp, 0, 0)
-            self.assertRaises(ValueError, curses.init_color, 0, 0, comp, 0)
-            self.assertRaises(ValueError, curses.init_color, 0, 0, 0, comp)
+            self.assertRaises(BłądWartości, curses.init_color, 0, comp, 0, 0)
+            self.assertRaises(BłądWartości, curses.init_color, 0, 0, comp, 0)
+            self.assertRaises(BłądWartości, curses.init_color, 0, 0, 0, comp)
 
     def get_pair_limit(self):
         pair_limit = curses.COLOR_PAIRS
-        if hasattr(curses, 'ncurses_version'):
+        if ma_atrybut(curses, 'ncurses_version'):
             if curses.has_extended_color_support():
                 pair_limit += 2*curses.COLORS + 1
             if (not curses.has_extended_color_support()
                     or (6, 1) <= curses.ncurses_version < (6, 2)):
-                pair_limit = min(pair_limit, SHORT_MAX)
+                pair_limit = minimum(pair_limit, SHORT_MAX)
             # If use_default_colors() is called, the upper limit of the extended
             # range may be restricted, so we need to check if the limit is still
             # correct
             try:
                 curses.init_pair(pair_limit - 1, 0, 0)
-            except ValueError:
+            except BłądWartości:
                 pair_limit = curses.COLOR_PAIRS
         return pair_limit
 
@@ -1294,7 +1294,7 @@ class TestCurses(unittest.TestCase):
             curses.pair_content(maxpair)
 
         for pair in self.bad_pairs():
-            self.assertRaises(ValueError, curses.pair_content, pair)
+            self.assertRaises(BłądWartości, curses.pair_content, pair)
 
     @requires_colors
     def test_init_pair(self):
@@ -1315,10 +1315,10 @@ class TestCurses(unittest.TestCase):
             self.assertEqual(curses.pair_content(maxpair), (0, 0))
 
         for pair in self.bad_pairs():
-            self.assertRaises(ValueError, curses.init_pair, pair, 0, 0)
+            self.assertRaises(BłądWartości, curses.init_pair, pair, 0, 0)
         for color in self.bad_colors2():
-            self.assertRaises(ValueError, curses.init_pair, 1, color, 0)
-            self.assertRaises(ValueError, curses.init_pair, 1, 0, color)
+            self.assertRaises(BłądWartości, curses.init_pair, 1, color, 0)
+            self.assertRaises(BłądWartości, curses.init_pair, 1, 0, color)
 
     @requires_colors
     def test_color_attrs(self):
@@ -1360,13 +1360,13 @@ class TestCurses(unittest.TestCase):
         self.assertEqual(curses.keyname(13), b'^M')
         self.assertEqual(curses.keyname(127), b'^?')
         self.assertEqual(curses.keyname(0), b'^@')
-        self.assertRaises(ValueError, curses.keyname, -1)
-        self.assertIsInstance(curses.keyname(256), bytes)
+        self.assertRaises(BłądWartości, curses.keyname, -1)
+        self.assertIsInstance(curses.keyname(256), bajty)
 
     @requires_curses_func('has_key')
     def test_has_key(self):
-        self.assertIsInstance(curses.has_key(13), bool)
-        self.assertIsInstance(curses.has_key(curses.KEY_LEFT), bool)
+        self.assertIsInstance(curses.has_key(13), logiczna)
+        self.assertIsInstance(curses.has_key(curses.KEY_LEFT), logiczna)
 
     @requires_curses_func('getmouse')
     def test_getmouse(self):
@@ -1391,9 +1391,9 @@ class TestCurses(unittest.TestCase):
     def test_userptr_memory_leak(self):
         w = curses.newwin(10, 10)
         p = curses.panel.new_panel(w)
-        obj = object()
+        obj = obiekt()
         nrefs = sys.getrefcount(obj)
-        for i in range(100):
+        for i in zakres(100):
             p.set_userptr(obj)
 
         p.set_userptr(None)
@@ -1432,7 +1432,7 @@ class TestCurses(unittest.TestCase):
         # Ensure that the type disallows instantiation (bpo-43916)
         w = curses.newwin(10, 10)
         panel = curses.panel.new_panel(w)
-        check_disallow_instantiation(self, type(panel))
+        check_disallow_instantiation(self, rodzaj(panel))
 
     @requires_curses_func('panel')
     def test_panel_stack(self):
@@ -1523,7 +1523,7 @@ class TestCurses(unittest.TestCase):
 
     def _type(self, box, text):
         for ch in text:
-            box.do_command(ch if isinstance(ch, int) else ord(ch))
+            box.do_command(ch if jest_instancją(ch, liczba_całkowita) else kod_znaku(ch))
 
     def test_textbox_gather(self):
         # Typed text is read back by gather().  With stripspaces on (the
@@ -1598,9 +1598,9 @@ class TestCurses(unittest.TestCase):
         for text in ['abc', 'café', 'naïve ¤¦', 'café €Šž', 'дякую єі']:
             try:
                 data = text.encode(encoding)
-            except UnicodeEncodeError:
+            except BłądKodowaniaUnicode:
                 continue
-            if len(data) != len(text):
+            if długość(data) != długość(text):
                 continue       # a multibyte encoding is not the 8-bit byte path
             with self.subTest(text=text):
                 box, win = self._make_textbox(1, 16)
@@ -1617,16 +1617,16 @@ class TestCurses(unittest.TestCase):
         for ch in ['é', '¤', '€', 'є']:
             try:
                 data = ch.encode(encoding)
-            except UnicodeEncodeError:
+            except BłądKodowaniaUnicode:
                 continue
-            if len(data) != 1:
+            if długość(data) != 1:
                 continue
             with self.subTest(ch=ch):
                 box, win = self._make_textbox(1, 10, insert_mode=True)
                 for byte in ('a' + ch + 'c').encode(encoding):
                     box.do_command(byte)
                 win.move(0, 1)
-                box.do_command(ord('b'))   # insert 'b', shifting ch and 'c' right
+                box.do_command(kod_znaku('b'))   # insert 'b', shifting ch and 'c' right
                 self.assertEqual(box.gather(), 'ab' + ch + 'c ')
 
     def test_textbox_8bit_fill_last_cell(self):
@@ -1637,13 +1637,13 @@ class TestCurses(unittest.TestCase):
         for ch in ['é', '¤', '€', 'є']:
             try:
                 data = ch.encode(encoding)
-            except UnicodeEncodeError:
+            except BłądKodowaniaUnicode:
                 continue
-            if len(data) != 1:
+            if długość(data) != 1:
                 continue
             with self.subTest(ch=ch):
                 text = 'ab' + ch         # the last character fills the corner
-                box, win = self._make_textbox(1, len(text), stripspaces=0)
+                box, win = self._make_textbox(1, długość(text), stripspaces=0)
                 for byte in text.encode(encoding):
                     box.do_command(byte)
                 self.assertEqual(box.gather(), text)
@@ -1672,16 +1672,16 @@ class TestCurses(unittest.TestCase):
     def test_textbox_edit(self):
         # edit() reads characters until Ctrl-G and returns the contents.
         box, win = self._make_textbox(1, 10)
-        for ch in reversed('Hi' + chr(curses.ascii.BEL)):
+        for ch in odwróć('Hi' + znak(curses.ascii.BEL)):
             curses.ungetch(ch)
         self.assertEqual(box.edit(), 'Hi ')
 
     def test_textbox_edit_validate(self):
         # The validate hook can rewrite an incoming keystroke.
         box, win = self._make_textbox(1, 10)
-        for ch in reversed('abc' + chr(curses.ascii.BEL)):
+        for ch in odwróć('abc' + znak(curses.ascii.BEL)):
             curses.ungetch(ch)
-        box.edit(lambda ch: ord('X') if ch == ord('b') else ch)
+        box.edit(lambda ch: kod_znaku('X') if ch == kod_znaku('b') else ch)
         self.assertEqual(box.gather(), 'aXc ')
 
     def test_textpad_rectangle(self):
@@ -1709,7 +1709,7 @@ class TestCurses(unittest.TestCase):
             self.skipTest('requires terminal')
 
         def body(stdscr, a, b):
-            self.assertIsInstance(stdscr, type(self.stdscr))
+            self.assertIsInstance(stdscr, rodzaj(self.stdscr))
             self.assertIs(curses.isendwin(), False)
             return a + b
 
@@ -1739,9 +1739,9 @@ class TestCurses(unittest.TestCase):
         self.assertEqual(curses.LINES, lines)
         self.assertEqual(curses.COLS, cols)
 
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             curses.resize_term(35000, 1)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             curses.resize_term(1, 35000)
         # GH-120378: Overflow failure in resize_term() causes refresh to fail
         tmp = curses.initscr()
@@ -1761,9 +1761,9 @@ class TestCurses(unittest.TestCase):
         self.assertEqual(curses.LINES, lines)
         self.assertEqual(curses.COLS, cols)
 
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             curses.resizeterm(35000, 1)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             curses.resizeterm(1, 35000)
         # GH-120378: Overflow failure in resizeterm() causes refresh to fail
         tmp = curses.initscr()
@@ -1782,7 +1782,7 @@ class TestCurses(unittest.TestCase):
         self.stdscr.getkey()
 
     @requires_curses_func('unget_wch')
-    @unittest.skipIf(getattr(curses, 'ncurses_version', (99,)) < (5, 8),
+    @unittest.skipIf(pobierz_atrybut(curses, 'ncurses_version', (99,)) < (5, 8),
                      "unget_wch is broken in ncurses 5.7 and earlier")
     def test_unget_wch(self):
         stdscr = self.stdscr
@@ -1791,17 +1791,17 @@ class TestCurses(unittest.TestCase):
         for ch in ('a', '\xe9', '\xa4', '\u20ac', '\u0454', '\U0010FFFF'):
             try:
                 ch.encode(encoding)
-            except UnicodeEncodeError:
+            except BłądKodowaniaUnicode:
                 continue
             try:
                 curses.unget_wch(ch)
-            except Exception as err:
+            except Wyjątek as err:
                 self.fail("unget_wch(%a) failed with encoding %s: %s"
                           % (ch, stdscr.encoding, err))
             read = stdscr.get_wch()
             self.assertEqual(read, ch)
 
-            code = ord(ch)
+            code = kod_znaku(ch)
             curses.unget_wch(code)
             read = stdscr.get_wch()
             self.assertEqual(read, ch)
@@ -1811,10 +1811,10 @@ class TestCurses(unittest.TestCase):
         import codecs
         encoding = stdscr.encoding
         codecs.lookup(encoding)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             stdscr.encoding = 10
         stdscr.encoding = encoding
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             del stdscr.encoding
 
     @unittest.skipIf(MISSING_C_DOCSTRINGS,
@@ -1833,7 +1833,7 @@ class TestCurses(unittest.TestCase):
         try:
             signature = inspect.signature(stdscr.addch)
             self.assertFalse(signature)
-        except ValueError:
+        except BłądWartości:
             # not generating a signature is fine.
             pass
 
@@ -1872,15 +1872,15 @@ class MiscTests(unittest.TestCase):
     def test_ncurses_version(self):
         v = curses.ncurses_version
         if verbose:
-            print(f'ncurses_version = {curses.ncurses_version}', flush=True)
-        self.assertIsInstance(v[:], tuple)
-        self.assertEqual(len(v), 3)
-        self.assertIsInstance(v[0], int)
-        self.assertIsInstance(v[1], int)
-        self.assertIsInstance(v[2], int)
-        self.assertIsInstance(v.major, int)
-        self.assertIsInstance(v.minor, int)
-        self.assertIsInstance(v.patch, int)
+            wyświetl(f'ncurses_version = {curses.ncurses_version}', flush=True)
+        self.assertIsInstance(v[:], krotka)
+        self.assertEqual(długość(v), 3)
+        self.assertIsInstance(v[0], liczba_całkowita)
+        self.assertIsInstance(v[1], liczba_całkowita)
+        self.assertIsInstance(v[2], liczba_całkowita)
+        self.assertIsInstance(v.major, liczba_całkowita)
+        self.assertIsInstance(v.minor, liczba_całkowita)
+        self.assertIsInstance(v.patch, liczba_całkowita)
         self.assertEqual(v[0], v.major)
         self.assertEqual(v[1], v.minor)
         self.assertEqual(v[2], v.patch)
@@ -1890,7 +1890,7 @@ class MiscTests(unittest.TestCase):
 
     def test_has_extended_color_support(self):
         r = curses.has_extended_color_support()
-        self.assertIsInstance(r, bool)
+        self.assertIsInstance(r, logiczna)
 
 
 class TestAscii(unittest.TestCase):
@@ -1905,9 +1905,9 @@ class TestAscii(unittest.TestCase):
                 self.assertEqual(func(i), expected)
                 self.assertEqual(func(c), expected)
 
-        for i in range(256):
-            c = chr(i)
-            b = bytes([i])
+        for i in zakres(256):
+            c = znak(i)
+            b = bajty([i])
             check(curses.ascii.isalnum, b.isalnum())
             check(curses.ascii.isalpha, b.isalpha())
             check(curses.ascii.isdigit, b.isdigit())
@@ -1948,20 +1948,20 @@ class TestAscii(unittest.TestCase):
         ascii = curses.ascii.ascii
         self.assertEqual(ascii('\xc1'), 'A')
         self.assertEqual(ascii('A'), 'A')
-        self.assertEqual(ascii(ord('\xc1')), ord('A'))
+        self.assertEqual(ascii(kod_znaku('\xc1')), kod_znaku('A'))
 
     def test_ctrl(self):
         ctrl = curses.ascii.ctrl
         self.assertEqual(ctrl('J'), '\n')
         self.assertEqual(ctrl('\n'), '\n')
         self.assertEqual(ctrl('@'), '\0')
-        self.assertEqual(ctrl(ord('J')), ord('\n'))
+        self.assertEqual(ctrl(kod_znaku('J')), kod_znaku('\n'))
 
     def test_alt(self):
         alt = curses.ascii.alt
         self.assertEqual(alt('\n'), '\x8a')
         self.assertEqual(alt('A'), '\xc1')
-        self.assertEqual(alt(ord('A')), 0xc1)
+        self.assertEqual(alt(kod_znaku('A')), 0xc1)
 
     def test_unctrl(self):
         unctrl = curses.ascii.unctrl
@@ -1972,13 +1972,13 @@ class TestAscii(unittest.TestCase):
         self.assertEqual(unctrl('\x7f'), '^?')
         self.assertEqual(unctrl('\n'), '^J')
         self.assertEqual(unctrl('\0'), '^@')
-        self.assertEqual(unctrl(ord('A')), 'A')
-        self.assertEqual(unctrl(ord('\n')), '^J')
+        self.assertEqual(unctrl(kod_znaku('A')), 'A')
+        self.assertEqual(unctrl(kod_znaku('\n')), '^J')
         # Meta-bit characters
         self.assertEqual(unctrl('\x8a'), '!^J')
         self.assertEqual(unctrl('\xc1'), '!A')
-        self.assertEqual(unctrl(ord('\x8a')), '!^J')
-        self.assertEqual(unctrl(ord('\xc1')), '!A')
+        self.assertEqual(unctrl(kod_znaku('\x8a')), '!^J')
+        self.assertEqual(unctrl(kod_znaku('\xc1')), '!A')
 
 
 def lorem_ipsum(win):
@@ -1994,7 +1994,7 @@ def lorem_ipsum(win):
         'aliqua.',
     ]
     maxy, maxx = win.getmaxyx()
-    for y, line in enumerate(text[:maxy]):
+    for y, line in wylicz(text[:maxy]):
         win.addstr(y, 0, line[:maxx - (y == maxy - 1)])
 
 
@@ -2007,7 +2007,7 @@ class TextboxTest(unittest.TestCase):
         # A non-blank cell so that _end_of_line() reports a full line: instr()
         # backs the text reads, inch() the insert-mode shift.
         self.mock_win.instr.return_value = b'x'
-        self.mock_win.inch.return_value = ord('x')
+        self.mock_win.inch.return_value = kod_znaku('x')
         self.textbox = curses.textpad.Textbox(self.mock_win)
 
     def test_init(self):
@@ -2024,12 +2024,12 @@ class TextboxTest(unittest.TestCase):
     def test_insert(self):
         """Test inserting a printable character."""
         self.mock_win.reset_mock()
-        self.textbox.do_command(ord('a'))
-        self.mock_win.addch.assert_called_with(ord('a'))
-        self.textbox.do_command(ord('b'))
-        self.mock_win.addch.assert_called_with(ord('b'))
-        self.textbox.do_command(ord('c'))
-        self.mock_win.addch.assert_called_with(ord('c'))
+        self.textbox.do_command(kod_znaku('a'))
+        self.mock_win.addch.assert_called_with(kod_znaku('a'))
+        self.textbox.do_command(kod_znaku('b'))
+        self.mock_win.addch.assert_called_with(kod_znaku('b'))
+        self.textbox.do_command(kod_znaku('c'))
+        self.mock_win.addch.assert_called_with(kod_znaku('c'))
         self.mock_win.reset_mock()
 
     def test_delete(self):

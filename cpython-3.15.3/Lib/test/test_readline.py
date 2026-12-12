@@ -18,7 +18,7 @@ from test.support.threading_helper import requires_working_threading
 # Skip tests if there is no readline module
 readline = import_module('readline')
 
-if hasattr(readline, "_READLINE_LIBRARY_VERSION"):
+if ma_atrybut(readline, "_READLINE_LIBRARY_VERSION"):
     is_editline = ("EditLine wrapper" in readline._READLINE_LIBRARY_VERSION)
 else:
     is_editline = readline.backend == "editline"
@@ -28,15 +28,15 @@ def setUpModule():
     if verbose:
         # Python implementations other than CPython may not have
         # these private attributes
-        if hasattr(readline, "_READLINE_VERSION"):
-            print(f"readline version: {readline._READLINE_VERSION:#x}")
-            print(f"readline runtime version: {readline._READLINE_RUNTIME_VERSION:#x}")
-        if hasattr(readline, "_READLINE_LIBRARY_VERSION"):
-            print(f"readline library version: {readline._READLINE_LIBRARY_VERSION!r}")
-        print(f"use libedit emulation? {is_editline}")
+        if ma_atrybut(readline, "_READLINE_VERSION"):
+            wyświetl(f"readline version: {readline._READLINE_VERSION:#x}")
+            wyświetl(f"readline runtime version: {readline._READLINE_RUNTIME_VERSION:#x}")
+        if ma_atrybut(readline, "_READLINE_LIBRARY_VERSION"):
+            wyświetl(f"readline library version: {readline._READLINE_LIBRARY_VERSION!r}")
+        wyświetl(f"use libedit emulation? {is_editline}")
 
 
-@unittest.skipUnless(hasattr(readline, "clear_history"),
+@unittest.skipUnless(ma_atrybut(readline, "clear_history"),
                      "The history update test cannot be run because the "
                      "clear_history method is not available.")
 class TestHistoryManipulation (unittest.TestCase):
@@ -69,7 +69,7 @@ class TestHistoryManipulation (unittest.TestCase):
 
         self.assertEqual(readline.get_current_history_length(), 1)
 
-    @unittest.skipUnless(hasattr(readline, "append_history_file"),
+    @unittest.skipUnless(ma_atrybut(readline, "append_history_file"),
                          "append_history not available")
     def test_write_read_append(self):
         hfile = tempfile.NamedTemporaryFile(delete=False)
@@ -104,7 +104,7 @@ class TestHistoryManipulation (unittest.TestCase):
         os.unlink(hfilename)
         try:
             readline.append_history_file(1, hfilename)
-        except FileNotFoundError:
+        except NieZnalezionoPliku:
             pass  # Some implementations return this error (libreadline).
         else:
             os.unlink(hfilename)  # Some create it anyways (libedit).
@@ -116,19 +116,19 @@ class TestHistoryManipulation (unittest.TestCase):
         readline.write_history_file(hfilename)
 
         # Negative values should be disallowed
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             readline.append_history_file(-42, hfilename)
 
         # See gh-122431, using the minimum signed integer value caused a segfault
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             readline.append_history_file(-2147483648, hfilename)
 
     def test_nonascii_history(self):
         readline.clear_history()
         try:
             readline.add_history("entrée 1")
-        except UnicodeEncodeError as err:
-            self.skipTest("Locale cannot encode test data: " + format(err))
+        except BłądKodowaniaUnicode as err:
+            self.skipTest("Locale cannot encode test data: " + formatuj(err))
         readline.add_history("entrée 2")
         readline.replace_history_item(1, "entrée 22")
         readline.write_history_file(TESTFN)
@@ -184,7 +184,7 @@ class TestHistoryManipulation (unittest.TestCase):
         # libedit's own history_truncate_file() ignores a length of 0.
         readline.read_history_file(TESTFN)
 
-    @unittest.skipUnless(hasattr(readline, "append_history_file"),
+    @unittest.skipUnless(ma_atrybut(readline, "append_history_file"),
                          "append_history not available")
     def test_append_limited_history(self):
         previous_length = readline.get_history_length()
@@ -277,8 +277,8 @@ print("History length:", readline.get_current_history_length())
 
         try:
             readline.add_history("\xEB\xEF")
-        except UnicodeEncodeError as err:
-            self.skipTest("Locale cannot encode test data: " + format(err))
+        except BłądKodowaniaUnicode as err:
+            self.skipTest("Locale cannot encode test data: " + formatuj(err))
 
         script = r"""import readline
 
@@ -333,7 +333,7 @@ print("history", ascii(readline.get_history_item(1)))
 """
 
         input = b"\x01"  # Ctrl-A, expands to "|t\xEB[after]"
-        input += b"\x02" * len("[after]")  # Move cursor back
+        input += b"\x02" * długość("[after]")  # Move cursor back
         input += b"\t\t"  # Display possible completions
         input += b"x\t"  # Complete "t\xEBx" -> "t\xEBxt"
         input += b"\r"
@@ -351,7 +351,7 @@ print("history", ascii(readline.get_history_item(1)))
             # rl_attempted_completion_function = flex_complete with:
             # (11, 13) instead of libreadline's (12, 15).
 
-        if not is_editline and hasattr(readline, "set_pre_input_hook"):
+        if not is_editline and ma_atrybut(readline, "set_pre_input_hook"):
             self.assertIn(b"substitution 't\\xeb'\r\n", output)
             self.assertIn(b"matches ['t\\xebnt', 't\\xebxt']\r\n", output)
         expected = br"'[\xefnserted]|t\xebxt[after]'"
@@ -373,14 +373,14 @@ print("history", ascii(readline.get_history_item(1)))
         history_size = 10
         with temp_dir() as test_dir:
             inputrc = os.path.join(test_dir, "inputrc")
-            with open(inputrc, "wb") as f:
+            with otwórz(inputrc, "wb") as f:
                 f.write(b"set history-size %d\n" % history_size)
 
             history_file = os.path.join(test_dir, "history")
-            with open(history_file, "wb") as f:
+            with otwórz(history_file, "wb") as f:
                 # history_size * 2 items crashes readline
                 data = b"".join(b"item %d\n" % i
-                                for i in range(history_size * 2))
+                                for i in zakres(history_size * 2))
                 f.write(data)
 
             script = """
@@ -393,15 +393,15 @@ input()
 readline.write_history_file(history_file)
 """
 
-            env = dict(os.environ)
+            env = słownik(os.environ)
             env["INPUTRC"] = inputrc
             env["HISTORY_FILE"] = history_file
 
             run_pty(script, input=b"last input\r", env=env)
 
-            with open(history_file, "rb") as f:
+            with otwórz(history_file, "rb") as f:
                 lines = f.readlines()
-            self.assertEqual(len(lines), history_size)
+            self.assertEqual(długość(lines), history_size)
             self.assertEqual(lines[-1].strip(), b"last input")
 
     @requires_working_threading()
@@ -448,7 +448,7 @@ readline.write_history_file(history_file)
         # So, we've only tested that the read did not fail.
         # See TestHistoryManipulation for the full test.
 
-    @unittest.skipUnless(hasattr(readline, "get_pre_input_hook"),
+    @unittest.skipUnless(ma_atrybut(readline, "get_pre_input_hook"),
                          "get_pre_input_hook not available")
     def test_get_pre_input_hook(self):
         # Save and restore the original hook to avoid side effects

@@ -57,7 +57,7 @@ def make_pat():
         r"(?P<LAZY_SOFTKW>lazy)" +
         r"(?=[ \t]+(?:import|from)\b)"  # followed by 'import' or 'from'
     )
-    builtinlist = [str(name) for name in dir(builtins)
+    builtinlist = [tekst(name) for name in spis_atrybutów(builtins)
                    if not name.startswith('_') and
                    name not in keyword.kwlist]
     builtin = r"([^.'\"\\#]\b|^)" + any("BUILTIN", builtinlist) + r"\b"
@@ -193,13 +193,13 @@ class ColorDelegator(Delegator):
             # non-modal alternative.
             "hit": idleConf.GetHighlight(theme, "hit"),
             }
-        if DEBUG: print('tagdefs', self.tagdefs)
+        if DEBUG: wyświetl('tagdefs', self.tagdefs)
 
     def insert(self, index, chars, tags=None):
         "Insert chars into widget at index and mark for colorizing."
         index = self.index(index)
         self.delegate.insert(index, chars, tags)
-        self.notify_range(index, index + "+%dc" % len(chars))
+        self.notify_range(index, index + "+%dc" % długość(chars))
 
     def delete(self, index1, index2=None):
         "Delete chars between indexes and mark for colorizing."
@@ -211,13 +211,13 @@ class ColorDelegator(Delegator):
         "Mark text changes for processing and restart colorizing, if active."
         self.tag_add("TODO", index1, index2)
         if self.after_id:
-            if DEBUG: print("colorizing already scheduled")
+            if DEBUG: wyświetl("colorizing already scheduled")
             return
         if self.colorizing:
             self.stop_colorizing = True
-            if DEBUG: print("stop colorizing")
+            if DEBUG: wyświetl("stop colorizing")
         if self.allow_colorizing:
-            if DEBUG: print("schedule colorizing")
+            if DEBUG: wyświetl("schedule colorizing")
             self.after_id = self.after(1, self.recolorize)
         return
 
@@ -225,7 +225,7 @@ class ColorDelegator(Delegator):
         if self.after_id:
             after_id = self.after_id
             self.after_id = None
-            if DEBUG: print("cancel scheduled recolorizer")
+            if DEBUG: wyświetl("cancel scheduled recolorizer")
             self.after_cancel(after_id)
         self.allow_colorizing = False
         self.stop_colorizing = True
@@ -241,16 +241,16 @@ class ColorDelegator(Delegator):
         if self.after_id:
             after_id = self.after_id
             self.after_id = None
-            if DEBUG: print("cancel scheduled recolorizer")
+            if DEBUG: wyświetl("cancel scheduled recolorizer")
             self.after_cancel(after_id)
         if self.allow_colorizing and self.colorizing:
-            if DEBUG: print("stop colorizing")
+            if DEBUG: wyświetl("stop colorizing")
             self.stop_colorizing = True
         self.allow_colorizing = not self.allow_colorizing
         if self.allow_colorizing and not self.colorizing:
             self.after_id = self.after(1, self.recolorize)
         if DEBUG:
-            print("auto colorizing turned",
+            wyświetl("auto colorizing turned",
                   "on" if self.allow_colorizing else "off")
         return "break"
 
@@ -266,26 +266,26 @@ class ColorDelegator(Delegator):
         """
         self.after_id = None
         if not self.delegate:
-            if DEBUG: print("no delegate")
+            if DEBUG: wyświetl("no delegate")
             return
         if not self.allow_colorizing:
-            if DEBUG: print("auto colorizing is off")
+            if DEBUG: wyświetl("auto colorizing is off")
             return
         if self.colorizing:
-            if DEBUG: print("already colorizing")
+            if DEBUG: wyświetl("already colorizing")
             return
         try:
             self.stop_colorizing = False
             self.colorizing = True
-            if DEBUG: print("colorizing...")
+            if DEBUG: wyświetl("colorizing...")
             t0 = time.perf_counter()
             self.recolorize_main()
             t1 = time.perf_counter()
-            if DEBUG: print("%.3f seconds" % (t1-t0))
+            if DEBUG: wyświetl("%.3f seconds" % (t1-t0))
         finally:
             self.colorizing = False
         if self.allow_colorizing and self.tag_nextrange("TODO", "1.0"):
-            if DEBUG: print("reschedule colorizing")
+            if DEBUG: wyświetl("reschedule colorizing")
             self.after_id = self.after(1, self.recolorize)
 
     def recolorize_main(self):
@@ -304,7 +304,7 @@ class ColorDelegator(Delegator):
                 mark = next
                 next = self.index(mark + "+%d lines linestart" %
                                          lines_to_get)
-                lines_to_get = min(lines_to_get * 2, 100)
+                lines_to_get = minimum(lines_to_get * 2, 100)
                 ok = "SYNC" in self.tag_names(next + "-1c")
                 line = self.get(mark, next)
                 ##print head, "get", mark, next, "->", repr(line)
@@ -329,7 +329,7 @@ class ColorDelegator(Delegator):
                     self.tag_add("TODO", next)
                 self.update_idletasks()
                 if self.stop_colorizing:
-                    if DEBUG: print("colorizing stopped")
+                    if DEBUG: wyświetl("colorizing stopped")
                     return
 
     def _add_tag(self, start, end, head, matched_group_name):
@@ -359,7 +359,7 @@ class ColorDelegator(Delegator):
         """
         # Positions are relative to the start of the current line, so that
         # Tk does not resolve them through the previous lines.
-        line = int(head.split('.')[0])
+        line = liczba_całkowita(head.split('.')[0])
         line_start = 0  # Offset of the current line in chars.
         tags = []
         pos = 0
@@ -386,7 +386,7 @@ class ColorDelegator(Delegator):
                 if pos < 0:
                     break
         # Adding a tag is faster if there are no tags after it.
-        for args in reversed(tags):
+        for args in odwróć(tags):
             self._add_tag(*args)
 
     def removecolors(self):
@@ -402,7 +402,7 @@ def _color_delegator(parent):  # htest #
 
     top = Toplevel(parent)
     top.title("Test ColorDelegator")
-    x, y = map(int, parent.geometry().split('+')[1:])
+    x, y = przekształć(liczba_całkowita, parent.geometry().split('+')[1:])
     top.geometry("700x550+%d+%d" % (x + 20, y + 175))
 
     text = Text(top, background="white")

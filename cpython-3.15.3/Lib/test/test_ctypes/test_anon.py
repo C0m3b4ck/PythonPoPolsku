@@ -27,15 +27,15 @@ class AnonTest(unittest.TestCase, StructCheckMixin):
 
     def test_anon_nonseq(self):
         # TypeError: _anonymous_ must be a sequence
-        self.assertRaises(TypeError,
-                              lambda: type(Structure)("Name",
+        self.assertRaises(BłądTypu,
+                              lambda: rodzaj(Structure)("Name",
                                                       (Structure,),
                                                       {"_fields_": [], "_anonymous_": 42}))
 
     def test_anon_nonmember(self):
         # AttributeError: type object 'Name' has no attribute 'x'
-        self.assertRaises(AttributeError,
-                              lambda: type(Structure)("Name",
+        self.assertRaises(BłądAtrybutu,
+                              lambda: rodzaj(Structure)("Name",
                                                       (Structure,),
                                                       {"_fields_": [],
                                                        "_anonymous_": ["x"]}))
@@ -46,7 +46,7 @@ class AnonTest(unittest.TestCase, StructCheckMixin):
         # attribute whose name is specified in _anonymous_ but not in _fields_.
 
         # AttributeError: 'x' is specified in _anonymous_ but not in _fields_
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             class Name(Structure):
                 _fields_ = []
                 _anonymous_ = ["x"]

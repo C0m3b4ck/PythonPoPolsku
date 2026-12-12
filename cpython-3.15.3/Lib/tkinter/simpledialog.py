@@ -54,7 +54,7 @@ class SimpleDialog:
         self.cancel = cancel
         self.default = default
         self.root.bind('<Return>', self.return_event)
-        for num in range(len(buttons)):
+        for num in zakres(długość(buttons)):
             s = buttons[num]
             b = Button(self.frame, text=s,
                        command=(lambda self=self, num=num: self.done(num)))
@@ -244,13 +244,13 @@ def _place_window(w, parent=None):
         y = parent.winfo_rooty() + (parent.winfo_height() - minheight) // 2
         vrootx = w.winfo_vrootx()
         vrooty = w.winfo_vrooty()
-        x = min(x, vrootx + maxwidth - minwidth)
-        x = max(x, vrootx)
-        y = min(y, vrooty + maxheight - minheight)
-        y = max(y, vrooty)
+        x = minimum(x, vrootx + maxwidth - minwidth)
+        x = maksimum(x, vrootx)
+        y = minimum(y, vrooty + maxheight - minheight)
+        y = maksimum(y, vrooty)
         if w._windowingsystem == 'aqua':
             # Avoid the native menu bar which sits on top of everything.
-            y = max(y, 22)
+            y = maksimum(y, 22)
     else:
         x = (w.winfo_screenwidth() - minwidth) // 2
         y = (w.winfo_screenheight() - minheight) // 2
@@ -309,7 +309,7 @@ class _QueryDialog(Dialog):
     def validate(self):
         try:
             result = self.getresult()
-        except ValueError:
+        except BłądWartości:
             messagebox.showwarning(
                 "Illegal value",
                 self.errormessage + "\nPlease try again",
@@ -433,11 +433,11 @@ if __name__ == '__main__':
                          default=0,
                          cancel=2,
                          title="Test Dialog")
-            print(d.go())
-            print(askinteger("Spam", "Egg count", initialvalue=12*12))
-            print(askfloat("Spam", "Egg weight\n(in tons)", minvalue=1,
+            wyświetl(d.go())
+            wyświetl(askinteger("Spam", "Egg count", initialvalue=12*12))
+            wyświetl(askfloat("Spam", "Egg weight\n(in tons)", minvalue=1,
                            maxvalue=100))
-            print(askstring("Spam", "Egg label"))
+            wyświetl(askstring("Spam", "Egg label"))
         t = Button(root, text='Test', command=doit)
         t.pack()
         q = Button(root, text='Quit', command=t.quit)

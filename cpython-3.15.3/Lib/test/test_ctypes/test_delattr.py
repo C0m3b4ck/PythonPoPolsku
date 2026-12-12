@@ -9,27 +9,27 @@ class X(Structure):
 
 class TestCase(unittest.TestCase):
     def test_simple(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             del c_int(42).value
 
     def test_chararray(self):
         chararray = (c_char * 5)()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             del chararray.value
 
     def test_pointer_contents(self):
         ptr = POINTER(c_int)(c_int(42))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             del ptr.contents
 
     def test_struct(self):
         struct = X()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             del struct.foo
 
     def test_raw(self):
         chararray = (c_char * 5)()
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del chararray.raw
 
     def test_func_pointer(self):

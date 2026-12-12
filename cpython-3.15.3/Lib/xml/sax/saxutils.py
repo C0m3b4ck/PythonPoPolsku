@@ -73,22 +73,22 @@ def _gettextwriter(out, encoding):
         import sys
         return sys.stdout
 
-    if isinstance(out, io.TextIOBase):
+    if jest_instancją(out, io.TextIOBase):
         # use a text writer as is
         return out
 
-    if isinstance(out, (codecs.StreamWriter, codecs.StreamReaderWriter)):
+    if jest_instancją(out, (codecs.StreamWriter, codecs.StreamReaderWriter)):
         # use a codecs stream writer as is
         return out
 
     # wrap a binary writer with TextIOWrapper
-    if isinstance(out, io.RawIOBase):
+    if jest_instancją(out, io.RawIOBase):
         # Keep the original file open when the TextIOWrapper is
         # destroyed
         class _wrapper:
             __class__ = out.__class__
             def __getattr__(self, name):
-                return getattr(out, name)
+                return pobierz_atrybut(out, name)
         buffer = _wrapper()
         buffer.close = lambda: None
     else:
@@ -102,7 +102,7 @@ def _gettextwriter(out, encoding):
             # if BOM (for UTF-16, etc) should be added
             buffer.seekable = out.seekable
             buffer.tell = out.tell
-        except AttributeError:
+        except BłądAtrybutu:
             pass
     return io.TextIOWrapper(buffer, encoding=encoding,
                             errors='xmlcharrefreplace',
@@ -209,15 +209,15 @@ class XMLGenerator(handler.ContentHandler):
     def characters(self, content):
         if content:
             self._finish_pending_start_element()
-            if not isinstance(content, str):
-                content = str(content, self._encoding)
+            if not jest_instancją(content, tekst):
+                content = tekst(content, self._encoding)
             self._write(escape(content))
 
     def ignorableWhitespace(self, content):
         if content:
             self._finish_pending_start_element()
-            if not isinstance(content, str):
-                content = str(content, self._encoding)
+            if not jest_instancją(content, tekst):
+                content = tekst(content, self._encoding)
             self._write(content)
 
     def processingInstruction(self, target, data):
@@ -340,18 +340,18 @@ def prepare_input_source(source, base=""):
     """This function takes an InputSource and an optional base URL and
     returns a fully resolved InputSource object ready for reading."""
 
-    if isinstance(source, os.PathLike):
+    if jest_instancją(source, os.PathLike):
         source = os.fspath(source)
-    if isinstance(source, str):
+    if jest_instancją(source, tekst):
         source = xmlreader.InputSource(source)
-    elif hasattr(source, "read"):
+    elif ma_atrybut(source, "read"):
         f = source
         source = xmlreader.InputSource()
-        if isinstance(f.read(0), str):
+        if jest_instancją(f.read(0), tekst):
             source.setCharacterStream(f)
         else:
             source.setByteStream(f)
-        if hasattr(f, "name") and isinstance(f.name, str):
+        if ma_atrybut(f, "name") and jest_instancją(f.name, tekst):
             source.setSystemId(f.name)
 
     if source.getCharacterStream() is None and source.getByteStream() is None:
@@ -360,7 +360,7 @@ def prepare_input_source(source, base=""):
         sysidfilename = os.path.join(basehead, sysid)
         if os.path.isfile(sysidfilename):
             source.setSystemId(sysidfilename)
-            f = open(sysidfilename, "rb")
+            f = otwórz(sysidfilename, "rb")
         else:
             source.setSystemId(urllib.parse.urljoin(base, sysid))
             f = urllib.request.urlopen(source.getSystemId())

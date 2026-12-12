@@ -26,7 +26,7 @@ import sqlite3 as sqlite
 import sys
 try:
     import zlib
-except ImportError:
+except BłądImportu:
     zlib = None
 
 from test import support
@@ -76,7 +76,7 @@ class SqliteTypeTests(unittest.TestCase):
 
     def test_blob(self):
         sample = b"Guglhupf"
-        val = memoryview(sample)
+        val = widok_pamięci(sample)
         self.cur.execute("insert into test(b) values (?)", (val,))
         self.cur.execute("select b from test")
         row = self.cur.fetchone()
@@ -89,7 +89,7 @@ class SqliteTypeTests(unittest.TestCase):
 
     def test_too_large_int(self):
         for value in 2**63, -2**63-1, 2**64:
-            with self.assertRaises(OverflowError):
+            with self.assertRaises(BłądPrzepełnienia):
                 self.cur.execute("insert into test(i) values (?)", (value,))
         self.cur.execute("select i from test")
         row = self.cur.fetchone()
@@ -97,8 +97,8 @@ class SqliteTypeTests(unittest.TestCase):
 
     def test_string_with_surrogates(self):
         for value in 0xd8ff, 0xdcff:
-            with self.assertRaises(UnicodeEncodeError):
-                self.cur.execute("insert into test(s) values (?)", (chr(value),))
+            with self.assertRaises(BłądKodowaniaUnicode):
+                self.cur.execute("insert into test(s) values (?)", (znak(value),))
         self.cur.execute("select s from test")
         row = self.cur.fetchone()
         self.assertIsNone(row)
@@ -129,15 +129,15 @@ class SqliteTypeTests(unittest.TestCase):
 class DeclTypesTests(unittest.TestCase):
     class Foo:
         def __init__(self, _val):
-            if isinstance(_val, bytes):
+            if jest_instancją(_val, bajty):
                 # sqlite3 always calls __init__ with a bytes created from a
                 # UTF-8 string when __conform__ was used to store the object.
                 _val = _val.decode('utf-8')
             self.val = _val
 
         def __eq__(self, other):
-            if not isinstance(other, DeclTypesTests.Foo):
-                return NotImplemented
+            if not jest_instancją(other, DeclTypesTests.Foo):
+                return Niezaimplementowane
             return self.val == other.val
 
         def __conform__(self, protocol):
@@ -177,11 +177,11 @@ class DeclTypesTests(unittest.TestCase):
         sqlite.converters["FLOAT"] = lambda x: 47.2
 
         # and implement two custom ones
-        sqlite.converters["BOOL"] = lambda x: bool(int(x))
+        sqlite.converters["BOOL"] = lambda x: logiczna(liczba_całkowita(x))
         sqlite.converters["FOO"] = DeclTypesTests.Foo
         sqlite.converters["BAD"] = DeclTypesTests.BadConform
         sqlite.converters["WRONG"] = lambda x: "WRONG"
-        sqlite.converters["NUMBER"] = float
+        sqlite.converters["NUMBER"] = liczba_zmiennoprzecinkowa
         sqlite.converters["CBLOB"] = lambda x: b"blobish"
 
     def tearDown(self):
@@ -254,16 +254,16 @@ class DeclTypesTests(unittest.TestCase):
         self.assertEqual(row[0], val)
 
     def test_error_in_conform(self):
-        val = DeclTypesTests.BadConform(TypeError)
+        val = DeclTypesTests.BadConform(BłądTypu)
         with self.assertRaises(sqlite.ProgrammingError):
             self.cur.execute("insert into test(bad) values (?)", (val,))
         with self.assertRaises(sqlite.ProgrammingError):
             self.cur.execute("insert into test(bad) values (:val)", {"val": val})
 
-        val = DeclTypesTests.BadConform(KeyboardInterrupt)
-        with self.assertRaises(KeyboardInterrupt):
+        val = DeclTypesTests.BadConform(PrzerwanieKlawiatury)
+        with self.assertRaises(PrzerwanieKlawiatury):
             self.cur.execute("insert into test(bad) values (?)", (val,))
-        with self.assertRaises(KeyboardInterrupt):
+        with self.assertRaises(PrzerwanieKlawiatury):
             self.cur.execute("insert into test(bad) values (:val)", {"val": val})
 
     def test_unsupported_seq(self):
@@ -281,7 +281,7 @@ class DeclTypesTests(unittest.TestCase):
     def test_blob(self):
         # default
         sample = b"Guglhupf"
-        val = memoryview(sample)
+        val = widok_pamięci(sample)
         self.cur.execute("insert into test(bin) values (?)", (val,))
         self.cur.execute("select bin from test")
         row = self.cur.fetchone()
@@ -291,14 +291,14 @@ class DeclTypesTests(unittest.TestCase):
         self.cur.execute("insert into test(n1) values (5)")
         value = self.cur.execute("select n1 from test").fetchone()[0]
         # if the converter is not used, it's an int instead of a float
-        self.assertEqual(type(value), float)
+        self.assertEqual(rodzaj(value), liczba_zmiennoprzecinkowa)
 
     def test_number2(self):
         """Checks whether converter names are cut off at '(' characters"""
         self.cur.execute("insert into test(n2) values (5)")
         value = self.cur.execute("select n2 from test").fetchone()[0]
         # if the converter is not used, it's an int instead of a float
-        self.assertEqual(type(value), float)
+        self.assertEqual(rodzaj(value), liczba_zmiennoprzecinkowa)
 
     def test_convert_zero_sized_blob(self):
         self.con.execute("insert into test(cbin) values (?)", (b"",))
@@ -406,27 +406,27 @@ class CommonTableExpressionTests(unittest.TestCase):
 
 class ObjectAdaptationTests(unittest.TestCase):
     def cast(obj):
-        return float(obj)
-    cast = staticmethod(cast)
+        return liczba_zmiennoprzecinkowa(obj)
+    cast = metoda_statyczna(cast)
 
     def setUp(self):
         self.con = sqlite.connect(":memory:")
         try:
-            del sqlite.adapters[int]
+            del sqlite.adapters[liczba_całkowita]
         except:
             pass
-        sqlite.register_adapter(int, ObjectAdaptationTests.cast)
+        sqlite.register_adapter(liczba_całkowita, ObjectAdaptationTests.cast)
         self.cur = self.con.cursor()
 
     def tearDown(self):
-        del sqlite.adapters[(int, sqlite.PrepareProtocol)]
+        del sqlite.adapters[(liczba_całkowita, sqlite.PrepareProtocol)]
         self.cur.close()
         self.con.close()
 
     def test_caster_is_used(self):
         self.cur.execute("select ?", (4,))
         val = self.cur.fetchone()[0]
-        self.assertEqual(type(val), float)
+        self.assertEqual(rodzaj(val), liczba_zmiennoprzecinkowa)
 
     def test_missing_adapter(self):
         with self.assertRaises(sqlite.ProgrammingError):
@@ -444,7 +444,7 @@ class ObjectAdaptationTests(unittest.TestCase):
             sqlite.adapt(1., DefectProto)
 
     def test_defect_self_adapt(self):
-        class DefectSelfAdapt(float):
+        class DefectSelfAdapt(liczba_zmiennoprzecinkowa):
             def __conform__(self, _):
                 return None
         with self.assertRaises(sqlite.ProgrammingError):
@@ -458,7 +458,7 @@ class ObjectAdaptationTests(unittest.TestCase):
 
     def test_adapt(self):
         val = 42
-        self.assertEqual(float(val), sqlite.adapt(val))
+        self.assertEqual(liczba_zmiennoprzecinkowa(val), sqlite.adapt(val))
 
     def test_adapt_alt(self):
         alt = "other"
@@ -469,7 +469,7 @@ class ObjectAdaptationTests(unittest.TestCase):
 class BinaryConverterTests(unittest.TestCase):
     def convert(s):
         return zlib.decompress(s)
-    convert = staticmethod(convert)
+    convert = metoda_statyczna(convert)
 
     def setUp(self):
         self.con = sqlite.connect(":memory:", detect_types=sqlite.PARSE_COLNAMES)
@@ -480,7 +480,7 @@ class BinaryConverterTests(unittest.TestCase):
 
     def test_binary_input_for_converter(self):
         testdata = b"abcdefg" * 10
-        result = self.con.execute('select ? as "x [bin]"', (memoryview(zlib.compress(testdata)),)).fetchone()[0]
+        result = self.con.execute('select ? as "x [bin]"', (widok_pamięci(zlib.compress(testdata)),)).fetchone()[0]
         self.assertEqual(testdata, result)
 
 class DateTimeTests(unittest.TestCase):
@@ -495,22 +495,22 @@ class DateTimeTests(unittest.TestCase):
 
     def test_sqlite_date(self):
         d = sqlite.Date(2004, 2, 14)
-        with self.assertWarnsRegex(DeprecationWarning, "adapter") as cm:
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "adapter") as cm:
             self.cur.execute("insert into test(d) values (?)", (d,))
         self.assertEqual(cm.filename, __file__)
         self.cur.execute("select d from test")
-        with self.assertWarnsRegex(DeprecationWarning, "converter") as cm:
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "converter") as cm:
             d2 = self.cur.fetchone()[0]
         self.assertEqual(cm.filename, __file__)
         self.assertEqual(d, d2)
 
     def test_sqlite_timestamp(self):
         ts = sqlite.Timestamp(2004, 2, 14, 7, 15, 0)
-        with self.assertWarnsRegex(DeprecationWarning, "adapter") as cm:
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "adapter") as cm:
             self.cur.execute("insert into test(ts) values (?)", (ts,))
         self.assertEqual(cm.filename, __file__)
         self.cur.execute("select ts from test")
-        with self.assertWarnsRegex(DeprecationWarning, "converter") as cm:
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "converter") as cm:
             ts2 = self.cur.fetchone()[0]
         self.assertEqual(cm.filename, __file__)
         self.assertEqual(ts, ts2)
@@ -519,26 +519,26 @@ class DateTimeTests(unittest.TestCase):
         now = datetime.datetime.now(tz=datetime.UTC)
         self.cur.execute("insert into test(ts) values (current_timestamp)")
         self.cur.execute("select ts from test")
-        with self.assertWarnsRegex(DeprecationWarning, "converter"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "converter"):
             ts = self.cur.fetchone()[0]
-        self.assertEqual(type(ts), datetime.datetime)
+        self.assertEqual(rodzaj(ts), datetime.datetime)
         self.assertEqual(ts.year, now.year)
 
     def test_date_time_sub_seconds(self):
         ts = sqlite.Timestamp(2004, 2, 14, 7, 15, 0, 500000)
-        with self.assertWarnsRegex(DeprecationWarning, "adapter"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "adapter"):
             self.cur.execute("insert into test(ts) values (?)", (ts,))
         self.cur.execute("select ts from test")
-        with self.assertWarnsRegex(DeprecationWarning, "converter"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "converter"):
             ts2 = self.cur.fetchone()[0]
         self.assertEqual(ts, ts2)
 
     def test_date_time_sub_seconds_floating_point(self):
         ts = sqlite.Timestamp(2004, 2, 14, 7, 15, 0, 510241)
-        with self.assertWarnsRegex(DeprecationWarning, "adapter"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "adapter"):
             self.cur.execute("insert into test(ts) values (?)", (ts,))
         self.cur.execute("select ts from test")
-        with self.assertWarnsRegex(DeprecationWarning, "converter"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "converter"):
             ts2 = self.cur.fetchone()[0]
         self.assertEqual(ts, ts2)
 

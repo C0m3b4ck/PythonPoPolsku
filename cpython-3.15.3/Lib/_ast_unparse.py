@@ -8,7 +8,7 @@ from enum import IntEnum, auto, _simple_enum
 
 # Large float and imaginary literals get turned into infinities in the AST.
 # We unparse those infinities to INFSTR.
-_INFSTR = "1e" + repr(sys.float_info.max_10_exp + 1)
+_INFSTR = "1e" + reprezentacja(sys.float_info.max_10_exp + 1)
 
 @_simple_enum(IntEnum)
 class _Precedence:
@@ -38,7 +38,7 @@ class _Precedence:
     def next(self):
         try:
             return self.__class__(self + 1)
-        except ValueError:
+        except BłądWartości:
             return self
 
 
@@ -61,10 +61,10 @@ class Unparser(NodeVisitor):
 
     def interleave(self, inter, f, seq):
         """Call f on each item in seq, calling inter() in between."""
-        seq = iter(seq)
+        seq = iterator(seq)
         try:
-            f(next(seq))
-        except StopIteration:
+            f(następny(seq))
+        except ZatrzymanieIteracji:
             pass
         else:
             for x in seq:
@@ -75,7 +75,7 @@ class Unparser(NodeVisitor):
         """Traverse and separate the given *items* with a comma and append it to
         the buffer. If *items* is a single item sequence, a trailing comma
         will be added."""
-        if len(items) == 1:
+        if długość(items) == 1:
             traverser(items[0])
             self.write(",")
         else:
@@ -160,15 +160,15 @@ class Unparser(NodeVisitor):
         return that docstring node, None otherwise.
 
         Logic mirrored from ``_PyAST_GetDocString``."""
-        if not isinstance(
+        if not jest_instancją(
             node, (AsyncFunctionDef, FunctionDef, ClassDef, Module)
-        ) or len(node.body) < 1:
+        ) or długość(node.body) < 1:
             return None
         node = node.body[0]
-        if not isinstance(node, Expr):
+        if not jest_instancją(node, Expr):
             return None
         node = node.value
-        if isinstance(node, Constant) and isinstance(node.value, str):
+        if jest_instancją(node, Constant) and jest_instancją(node.value, tekst):
             return node
 
     def get_type_comment(self, node):
@@ -177,11 +177,11 @@ class Unparser(NodeVisitor):
             return f" # type: {comment}"
 
     def traverse(self, node):
-        if isinstance(node, list):
+        if jest_instancją(node, lista):
             for item in node:
                 self.traverse(item)
         else:
-            super().visit(node)
+            nadklasa().visit(node)
 
     # Note: as visit() resets the output text, do NOT rely on
     # NodeVisitor.generic_visit to handle any nodes (as it calls back in to
@@ -268,7 +268,7 @@ class Unparser(NodeVisitor):
 
     def visit_AnnAssign(self, node):
         self.fill()
-        with self.delimit_if("(", ")", not node.simple and isinstance(node.target, Name)):
+        with self.delimit_if("(", ")", not node.simple and jest_instancją(node.target, Name)):
             self.traverse(node.target)
         self.write(": ")
         self.traverse(node.annotation)
@@ -330,7 +330,7 @@ class Unparser(NodeVisitor):
         with self.require_parens(_Precedence.YIELD, node):
             self.write("yield from ")
             if not node.value:
-                raise ValueError("Node can't be used without a value attribute.")
+                raise BłądWartości("Node can't be used without a value attribute.")
             self.set_precedence(_Precedence.ATOM, node.value)
             self.traverse(node.value)
 
@@ -338,7 +338,7 @@ class Unparser(NodeVisitor):
         self.fill("raise")
         if not node.exc:
             if node.cause:
-                raise ValueError(f"Node can't use cause without an exception.")
+                raise BłądWartości(f"Node can't use cause without an exception.")
             return
         self.write(" ")
         self.traverse(node.exc)
@@ -394,7 +394,7 @@ class Unparser(NodeVisitor):
             self.fill("@", allow_semicolon=False)
             self.traverse(deco)
         self.fill("class " + node.name, allow_semicolon=False)
-        if hasattr(node, "type_params"):
+        if ma_atrybut(node, "type_params"):
             self._type_params_helper(node.type_params)
         with self.delimit_if("(", ")", condition = node.bases or node.keywords):
             comma = False
@@ -427,7 +427,7 @@ class Unparser(NodeVisitor):
             self.traverse(deco)
         def_str = fill_suffix + " " + node.name
         self.fill(def_str, allow_semicolon=False)
-        if hasattr(node, "type_params"):
+        if ma_atrybut(node, "type_params"):
             self._type_params_helper(node.type_params)
         with self.delimit("(", ")"):
             self.traverse(node.args)
@@ -438,7 +438,7 @@ class Unparser(NodeVisitor):
             self._write_docstring_and_traverse_body(node)
 
     def _type_params_helper(self, type_params):
-        if type_params is not None and len(type_params) > 0:
+        if type_params is not None and długość(type_params) > 0:
             with self.delimit("[", "]"):
                 self.interleave(lambda: self.write(", "), self.traverse, type_params)
 
@@ -495,7 +495,7 @@ class Unparser(NodeVisitor):
         with self.block():
             self.traverse(node.body)
         # collapse nested ifs into equivalent elifs.
-        while node.orelse and len(node.orelse) == 1 and isinstance(node.orelse[0], If):
+        while node.orelse and długość(node.orelse) == 1 and jest_instancją(node.orelse[0], If):
             node = node.orelse[0]
             self.fill("elif ", allow_semicolon=False)
             self.traverse(node.test)
@@ -545,7 +545,7 @@ class Unparser(NodeVisitor):
                 return c.encode("unicode_escape").decode("ascii")
             return c
 
-        escaped_string = "".join(map(escape_char, string))
+        escaped_string = "".join(przekształć(escape_char, string))
         possible_quotes = quote_types
         if "\n" in escaped_string:
             possible_quotes = [q for q in possible_quotes if q in _MULTI_QUOTES]
@@ -554,8 +554,8 @@ class Unparser(NodeVisitor):
             # If there aren't any possible_quotes, fallback to using repr
             # on the original string. Try to use a quote from quote_types,
             # e.g., so that we use triple quotes for docstrings.
-            string = repr(string)
-            quote = next((q for q in quote_types if string[0] in q), string[0])
+            string = reprezentacja(string)
+            quote = następny((q for q in quote_types if string[0] in q), string[0])
             return string[1:-1], [quote]
         if escaped_string:
             # Sort so that we prefer '''"''' over """\""""
@@ -563,7 +563,7 @@ class Unparser(NodeVisitor):
             # If we're using triple quotes and we'd need to escape a final
             # quote, escape it
             if possible_quotes[0][0] == escaped_string[-1]:
-                assert len(possible_quotes[0]) == 3
+                assert długość(possible_quotes[0]) == 3
                 escaped_string = escaped_string[:-1] + "\\" + escaped_string[-1]
         return escaped_string, possible_quotes
 
@@ -575,7 +575,7 @@ class Unparser(NodeVisitor):
 
     def _ftstring_helper(self, parts):
         new_parts = []
-        quote_types = list(_ALL_QUOTES)
+        quote_types = lista(_ALL_QUOTES)
         fallback_to_repr = False
         for value, is_constant in parts:
             if is_constant:
@@ -584,7 +584,7 @@ class Unparser(NodeVisitor):
                     quote_types=quote_types,
                     escape_special_whitespace=True,
                 )
-                if set(new_quote_types).isdisjoint(quote_types):
+                if zbiór(new_quote_types).isdisjoint(quote_types):
                     fallback_to_repr = True
                     break
                 quote_types = new_quote_types
@@ -605,10 +605,10 @@ class Unparser(NodeVisitor):
             new_parts.clear()
             for value, is_constant in parts:
                 if is_constant:
-                    value = repr('"' + value)  # force repr to use single quotes
+                    value = reprezentacja('"' + value)  # force repr to use single quotes
                     expected_prefix = "'\""
-                    assert value.startswith(expected_prefix), repr(value)
-                    value = value[len(expected_prefix):-1]
+                    assert value.startswith(expected_prefix), reprezentacja(value)
+                    value = value[długość(expected_prefix):-1]
                 new_parts.append(value)
 
         value = "".join(new_parts)
@@ -622,7 +622,7 @@ class Unparser(NodeVisitor):
             with self.buffered() as buffer:
                 self._write_ftstring_inner(value)
             fstring_parts.append(
-                ("".join(buffer), isinstance(value, Constant))
+                ("".join(buffer), jest_instancją(value, Constant))
             )
         self._ftstring_helper(fstring_parts)
 
@@ -633,11 +633,11 @@ class Unparser(NodeVisitor):
         self._write_ftstring(node.values, "t")
 
     def _write_ftstring_inner(self, node, is_format_spec=False):
-        if isinstance(node, JoinedStr):
+        if jest_instancją(node, JoinedStr):
             # for both the f-string itself, and format_spec
             for value in node.values:
                 self._write_ftstring_inner(value, is_format_spec=is_format_spec)
-        elif isinstance(node, Constant) and isinstance(node.value, str):
+        elif jest_instancją(node, Constant) and jest_instancją(node.value, tekst):
             value = node.value
             if is_format_spec:
                 value = value.replace("\\", "\\\\")
@@ -648,15 +648,15 @@ class Unparser(NodeVisitor):
             else:
                 value = value.replace("{", "{{").replace("}", "}}")
             self.write(value)
-        elif isinstance(node, FormattedValue):
+        elif jest_instancją(node, FormattedValue):
             self.visit_FormattedValue(node)
-        elif isinstance(node, Interpolation):
+        elif jest_instancją(node, Interpolation):
             self.visit_Interpolation(node)
         else:
-            raise ValueError(f"Unexpected node inside JoinedStr, {node!r}")
+            raise BłądWartości(f"Unexpected node inside JoinedStr, {node!r}")
 
     def _unparse_interpolation_value(self, inner):
-        unparser = type(self)()
+        unparser = rodzaj(self)()
         unparser.set_precedence(_Precedence.TEST.next(), inner)
         return unparser.visit(inner)
 
@@ -671,7 +671,7 @@ class Unparser(NodeVisitor):
                 self.write(" ")
             self.write(expr)
             if node.conversion != -1:
-                self.write(f"!{chr(node.conversion)}")
+                self.write(f"!{znak(node.conversion)}")
             if node.format_spec:
                 self.write(":")
                 self._write_ftstring_inner(node.format_spec, is_format_spec=True)
@@ -693,20 +693,20 @@ class Unparser(NodeVisitor):
         self._write_str_avoiding_backslashes(node.value, quote_types=_MULTI_QUOTES)
 
     def _write_constant(self, value):
-        if isinstance(value, (float, complex)):
+        if jest_instancją(value, (liczba_zmiennoprzecinkowa, liczba_zespolona)):
             # Substitute overflowing decimal literal for AST infinities,
             # and inf - inf for NaNs.
             self.write(
-                repr(value)
+                reprezentacja(value)
                 .replace("inf", _INFSTR)
                 .replace("nan", f"({_INFSTR}-{_INFSTR})")
             )
         else:
-            self.write(repr(value))
+            self.write(reprezentacja(value))
 
     def visit_Constant(self, node):
         value = node.value
-        if isinstance(value, tuple):
+        if jest_instancją(value, krotka):
             with self.delimit("(", ")"):
                 self.items_view(self._write_constant, value)
         elif value is ...:
@@ -802,14 +802,14 @@ class Unparser(NodeVisitor):
 
         with self.delimit("{", "}"):
             self.interleave(
-                lambda: self.write(", "), write_item, zip(node.keys, node.values)
+                lambda: self.write(", "), write_item, spakuj(node.keys, node.values)
             )
 
     def visit_Tuple(self, node):
         with self.delimit_if(
             "(",
             ")",
-            len(node.elts) == 0 or self.get_precedence(node) > _Precedence.TUPLE
+            długość(node.elts) == 0 or self.get_precedence(node) > _Precedence.TUPLE
         ):
             self.items_view(self.traverse, node.elts)
 
@@ -865,7 +865,7 @@ class Unparser(NodeVisitor):
         "**": _Precedence.POWER,
     }
 
-    binop_rassoc = frozenset(("**",))
+    binop_rassoc = zbiór_stały(("**",))
     def visit_BinOp(self, node):
         operator = self.binop[node.op.__class__.__name__]
         operator_precedence = self.binop_precedence[operator]
@@ -900,7 +900,7 @@ class Unparser(NodeVisitor):
         with self.require_parens(_Precedence.CMP, node):
             self.set_precedence(_Precedence.CMP.next(), node.left, *node.comparators)
             self.traverse(node.left)
-            for o, e in zip(node.ops, node.comparators):
+            for o, e in spakuj(node.ops, node.comparators):
                 self.write(" " + self.cmpops[o.__class__.__name__] + " ")
                 self.traverse(e)
 
@@ -927,7 +927,7 @@ class Unparser(NodeVisitor):
         # Special case: 3.__abs__() is a syntax error, so if node.value
         # is an integer literal then we need to either parenthesize
         # it or add an extra space to get 3 .__abs__().
-        if isinstance(node.value, Constant) and isinstance(node.value.value, int):
+        if jest_instancją(node.value, Constant) and jest_instancją(node.value.value, liczba_całkowita):
             self.write(" ")
         self.write(".")
         self.write(node.attr)
@@ -953,7 +953,7 @@ class Unparser(NodeVisitor):
     def visit_Subscript(self, node):
         def is_non_empty_tuple(slice_value):
             return (
-                isinstance(slice_value, Tuple)
+                jest_instancją(slice_value, Tuple)
                 and slice_value.elts
             )
 
@@ -1001,8 +1001,8 @@ class Unparser(NodeVisitor):
         first = True
         # normal arguments
         all_args = node.posonlyargs + node.args
-        defaults = [None] * (len(all_args) - len(node.defaults)) + node.defaults
-        for index, elements in enumerate(zip(all_args, defaults), 1):
+        defaults = [None] * (długość(all_args) - długość(node.defaults)) + node.defaults
+        for index, elements in wylicz(spakuj(all_args, defaults), 1):
             a, d = elements
             if first:
                 first = False
@@ -1012,7 +1012,7 @@ class Unparser(NodeVisitor):
             if d:
                 self.write("=")
                 self.traverse(d)
-            if index == len(node.posonlyargs):
+            if index == długość(node.posonlyargs):
                 self.write(", /")
 
         # varargs, or bare '*' if no varargs but keyword-only arguments present
@@ -1030,7 +1030,7 @@ class Unparser(NodeVisitor):
 
         # keyword-only arguments
         if node.kwonlyargs:
-            for a, d in zip(node.kwonlyargs, node.kw_defaults):
+            for a, d in spakuj(node.kwonlyargs, node.kw_defaults):
                 self.write(", ")
                 self.traverse(a)
                 if d:
@@ -1117,7 +1117,7 @@ class Unparser(NodeVisitor):
             self.interleave(
                 lambda: self.write(", "),
                 write_key_pattern_pair,
-                zip(keys, node.patterns, strict=True),
+                spakuj(keys, node.patterns, strict=True),
             )
             rest = node.rest
             if rest is not None:
@@ -1145,7 +1145,7 @@ class Unparser(NodeVisitor):
                 self.interleave(
                     lambda: self.write(", "),
                     write_attr_pattern,
-                    zip(attrs, node.kwd_patterns, strict=True),
+                    spakuj(attrs, node.kwd_patterns, strict=True),
                 )
 
     def visit_MatchAs(self, node):

@@ -18,8 +18,8 @@ threading_helper.requires_working_threading(module=True)
 def work_iterator(it):
     while True:
         try:
-            next(it)
-        except StopIteration:
+            następny(it)
+        except ZatrzymanieIteracji:
             break
 
 
@@ -27,8 +27,8 @@ class ItertoolsThreading(unittest.TestCase):
     @threading_helper.reap_threads
     def test_accumulate(self):
         number_of_iterations = 10
-        for _ in range(number_of_iterations):
-            it = accumulate(tuple(range(40)))
+        for _ in zakres(number_of_iterations):
+            it = accumulate(krotka(zakres(40)))
             threading_helper.run_concurrently(
                 work_iterator, nthreads=10, args=[it]
             )
@@ -36,8 +36,8 @@ class ItertoolsThreading(unittest.TestCase):
     @threading_helper.reap_threads
     def test_batched(self):
         number_of_iterations = 10
-        for _ in range(number_of_iterations):
-            it = batched(tuple(range(1000)), 2)
+        for _ in zakres(number_of_iterations):
+            it = batched(krotka(zakres(1000)), 2)
             threading_helper.run_concurrently(
                 work_iterator, nthreads=10, args=[it]
             )
@@ -45,18 +45,18 @@ class ItertoolsThreading(unittest.TestCase):
     @threading_helper.reap_threads
     def test_cycle(self):
         def work(it):
-            for _ in range(400):
-                next(it)
+            for _ in zakres(400):
+                następny(it)
 
         number_of_iterations = 6
-        for _ in range(number_of_iterations):
+        for _ in zakres(number_of_iterations):
             it = cycle((1, 2, 3, 4))
             threading_helper.run_concurrently(work, nthreads=6, args=[it])
 
     @threading_helper.reap_threads
     def test_chain(self):
         number_of_iterations = 10
-        for _ in range(number_of_iterations):
+        for _ in zakres(number_of_iterations):
             it = chain(*[(1,)] * 200)
             threading_helper.run_concurrently(
                 work_iterator, nthreads=6, args=[it]
@@ -65,8 +65,8 @@ class ItertoolsThreading(unittest.TestCase):
     @threading_helper.reap_threads
     def test_combinations_with_replacement(self):
         number_of_iterations = 6
-        for _ in range(number_of_iterations):
-            it = combinations_with_replacement(tuple(range(2)), 2)
+        for _ in zakres(number_of_iterations):
+            it = combinations_with_replacement(krotka(zakres(2)), 2)
             threading_helper.run_concurrently(
                 work_iterator, nthreads=6, args=[it]
             )
@@ -74,8 +74,8 @@ class ItertoolsThreading(unittest.TestCase):
     @threading_helper.reap_threads
     def test_permutations(self):
         number_of_iterations = 6
-        for _ in range(number_of_iterations):
-            it = permutations(tuple(range(4)), 2)
+        for _ in zakres(number_of_iterations):
+            it = permutations(krotka(zakres(4)), 2)
             threading_helper.run_concurrently(
                 work_iterator, nthreads=6, args=[it]
             )
@@ -83,8 +83,8 @@ class ItertoolsThreading(unittest.TestCase):
     @threading_helper.reap_threads
     def test_zip_longest(self):
         number_of_iterations = 10
-        for _ in range(number_of_iterations):
-            it = zip_longest(list(range(4)), list(range(8)), fillvalue=0)
+        for _ in zakres(number_of_iterations):
+            it = zip_longest(lista(zakres(4)), lista(zakres(8)), fillvalue=0)
             threading_helper.run_concurrently(
                 work_iterator, nthreads=10, args=[it]
             )
@@ -106,13 +106,13 @@ class TestTeeConcurrent(unittest.TestCase):
             try:
                 for _ in it:
                     pass
-            except RuntimeError:
+            except BłądWykonania:
                 pass
-            except Exception as e:
+            except Wyjątek as e:
                 errors.append(e)
 
-        for _ in range(100):
-            a, _ = tee(iter(range(2000)), 2)
+        for _ in zakres(100):
+            a, _ = tee(iterator(zakres(2000)), 2)
             threading_helper.run_concurrently(consume, nthreads=8, args=(a,))
 
         self.assertEqual(errors, [], msg=f"unexpected errors: {errors}")
@@ -126,15 +126,15 @@ class TestTeeConcurrent(unittest.TestCase):
                 try:
                     for _ in it:
                         pass
-                except RuntimeError:
+                except BłądWykonania:
                     pass
-                except Exception as e:
+                except Wyjątek as e:
                     errors.append(e)
 
             return consume
 
-        for _ in range(100):
-            branches = tee(iter(range(4000)), 8)
+        for _ in zakres(100):
+            branches = tee(iterator(zakres(4000)), 8)
             threading_helper.run_concurrently(
                 [make_worker(it) for it in branches]
             )

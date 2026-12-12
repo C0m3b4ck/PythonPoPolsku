@@ -21,7 +21,7 @@ startfile = support.get_attribute(os, 'startfile')
 @unittest.skipIf(platform.win32_is_iot(), "starting files is not supported on Windows IoT Core or nanoserver")
 class TestCase(unittest.TestCase):
     def test_nonexisting(self):
-        self.assertRaises(OSError, startfile, "nonexisting.vbs")
+        self.assertRaises(BłądSystemuOperacyjnego, startfile, "nonexisting.vbs")
 
     def test_empty(self):
         # We need to make sure the child process starts in a directory

@@ -31,7 +31,7 @@ from unittest.mock import patch, Mock
 
 try:
     import ctypes
-except ImportError:
+except BłądImportu:
     ctypes = None
 
 # Platforms that set sys._base_executable can create venvs from within
@@ -53,7 +53,7 @@ def check_output(cmd, encoding=None):
     out, err = p.communicate()
     if p.returncode:
         if verbose and err:
-            print(err.decode(encoding or 'utf-8', 'backslashreplace'))
+            wyświetl(err.decode(encoding or 'utf-8', 'backslashreplace'))
         raise subprocess.CalledProcessError(
             p.returncode, cmd, out, err)
     if encoding:
@@ -106,7 +106,7 @@ class BaseTest(unittest.TestCase):
         return os.path.join(self.env_dir, *args)
 
     def get_text_file_contents(self, *args, encoding='utf-8'):
-        with open(self.get_env_file(*args), 'r', encoding=encoding) as f:
+        with otwórz(self.get_env_file(*args), 'r', encoding=encoding) as f:
             result = f.read()
         return result
 
@@ -153,8 +153,8 @@ class BasicTest(BaseTest):
         fn = self.get_env_file(self.bindir, self.exe)
         if not os.path.exists(fn):  # diagnostics for Windows buildbot failures
             bd = self.get_env_file(self.bindir)
-            print('Contents of %r:' % bd)
-            print('    %r' % os.listdir(bd))
+            wyświetl('Contents of %r:' % bd)
+            wyświetl('    %r' % os.listdir(bd))
         self.assertTrue(os.path.exists(fn), 'File %r should exist.' % fn)
 
     def test_config_file_command_key(self):
@@ -167,7 +167,7 @@ class BasicTest(BaseTest):
             ('--upgrade', 'upgrade', True),
             ('--upgrade-deps', 'upgrade_deps', True),
             ('--prompt="foobar"', 'prompt', 'foobar'),
-            ('--without-scm-ignore-files', 'scm_ignore_files', frozenset()),
+            ('--without-scm-ignore-files', 'scm_ignore_files', zbiór_stały()),
         ]
         for opt, attr, value in options:
             with self.subTest(opt=opt, attr=attr, value=value):
@@ -312,11 +312,11 @@ class BasicTest(BaseTest):
             ('get_preferred_scheme("prefix")', 'venv'),
             ('get_default_scheme()', 'venv'),
             # build environment
-            ('is_python_build()', str(sysconfig.is_python_build())),
+            ('is_python_build()', tekst(sysconfig.is_python_build())),
             ('get_makefile_filename()', sysconfig.get_makefile_filename()),
             ('get_config_h_filename()', sysconfig.get_config_h_filename()),
             ('get_config_var("Py_GIL_DISABLED")',
-             str(sysconfig.get_config_var("Py_GIL_DISABLED")))):
+             tekst(sysconfig.get_config_var("Py_GIL_DISABLED")))):
             with self.subTest(call):
                 cmd[2] = 'import sysconfig; print(sysconfig.%s)' % call
                 out, err = check_output(cmd, encoding='utf-8')
@@ -346,11 +346,11 @@ class BasicTest(BaseTest):
             ('get_preferred_scheme("prefix")', 'venv'),
             ('get_default_scheme()', 'venv'),
             # build environment
-            ('is_python_build()', str(sysconfig.is_python_build())),
+            ('is_python_build()', tekst(sysconfig.is_python_build())),
             ('get_makefile_filename()', sysconfig.get_makefile_filename()),
             ('get_config_h_filename()', sysconfig.get_config_h_filename()),
             ('get_config_var("Py_GIL_DISABLED")',
-             str(sysconfig.get_config_var("Py_GIL_DISABLED")))):
+             tekst(sysconfig.get_config_var("Py_GIL_DISABLED")))):
             with self.subTest(call):
                 cmd[2] = 'import sysconfig; print(sysconfig.%s)' % call
                 out, err = check_output(cmd, encoding='utf-8')
@@ -392,10 +392,10 @@ class BasicTest(BaseTest):
             d = os.path.join(self.env_dir, *subdirs)
             os.mkdir(d)
             fn = os.path.join(d, filename)
-            with open(fn, 'wb') as f:
+            with otwórz(fn, 'wb') as f:
                 f.write(b'Still here?')
 
-    @unittest.skipUnless(hasattr(os, 'listxattr'), 'test requires os.listxattr')
+    @unittest.skipUnless(ma_atrybut(os, 'listxattr'), 'test requires os.listxattr')
     def test_install_scripts_selinux(self):
         """
         gh-145417: Test that install_scripts does not copy SELinux context
@@ -417,7 +417,7 @@ class BasicTest(BaseTest):
             venv.create(self.env_dir, with_pip=False)
             bindir = os.path.join(self.env_dir, self.bindir)
             control = os.path.join(bindir, 'control')
-            with open(control, 'w'):
+            with otwórz(control, 'w'):
                 pass
             expected = os.stat(control).st_mode & 0o777
             for name in ('activate', 'activate.csh', 'activate.fish'):
@@ -435,7 +435,7 @@ class BasicTest(BaseTest):
         for subdirs in self.ENV_SUBDIRS:
             fn = os.path.join(self.env_dir, *(subdirs + ('foo',)))
             self.assertTrue(os.path.exists(fn))
-            with open(fn, 'rb') as f:
+            with otwórz(fn, 'rb') as f:
                 self.assertEqual(f.read(), b'Still here?')
 
         builder = venv.EnvBuilder(clear=True)
@@ -456,9 +456,9 @@ class BasicTest(BaseTest):
         #create a file clashing with directories in the env dir
         for paths in self.ENV_SUBDIRS[:3]:
             fn = os.path.join(self.env_dir, *paths)
-            with open(fn, 'wb') as f:
+            with otwórz(fn, 'wb') as f:
                 f.write(b'')
-            self.assertRaises((ValueError, OSError), venv.create, self.env_dir)
+            self.assertRaises((BłądWartości, BłądSystemuOperacyjnego), venv.create, self.env_dir)
             self.clear_directory(self.env_dir)
 
     def test_upgrade(self):
@@ -478,8 +478,8 @@ class BasicTest(BaseTest):
             if not os.path.exists(fn):
                 # diagnostics for Windows buildbot failures
                 bd = self.get_env_file(self.bindir)
-                print('Contents of %r:' % bd)
-                print('    %r' % os.listdir(bd))
+                wyświetl('Contents of %r:' % bd)
+                wyświetl('    %r' % os.listdir(bd))
             self.assertTrue(os.path.exists(fn), 'File %r should exist.' % fn)
 
     def test_isolation(self):
@@ -557,7 +557,7 @@ class BasicTest(BaseTest):
         builder.create(env_dir)
         activate = os.path.join(env_dir, self.bindir, 'activate')
         test_script = os.path.join(self.env_dir, 'test_special_chars.sh')
-        with open(test_script, "w") as f:
+        with otwórz(test_script, "w") as f:
             f.write(f'source {shlex.quote(activate)}\n'
                     'python -c \'import sys; print(sys.executable)\'\n'
                     'python -c \'import os; print(os.environ["VIRTUAL_ENV"])\'\n'
@@ -585,7 +585,7 @@ class BasicTest(BaseTest):
         builder.create(env_dir)
         activate = os.path.join(env_dir, self.bindir, 'activate.csh')
         test_script = os.path.join(self.env_dir, 'test_special_chars.csh')
-        with open(test_script, "w") as f:
+        with otwórz(test_script, "w") as f:
             f.write(f'source {shlex.quote(activate)}\n'
                     'python -c \'import sys; print(sys.executable)\'\n'
                     'python -c \'import os; print(os.environ["VIRTUAL_ENV"])\'\n'
@@ -608,7 +608,7 @@ class BasicTest(BaseTest):
         builder.create(env_dir)
         activate = os.path.join(env_dir, self.bindir, 'activate.bat')
         test_batch = os.path.join(self.env_dir, 'test_special_chars.bat')
-        with open(test_batch, "w") as f:
+        with otwórz(test_batch, "w") as f:
             f.write('@echo off\n'
                     f'"{activate}" & '
                     f'{self.exe} -c "import sys; print(sys.executable)" & '
@@ -643,7 +643,7 @@ class BasicTest(BaseTest):
         builder.create(env_dir)
         activate = os.path.join(env_dir, self.bindir, 'activate.bat')
         test_batch = os.path.join(self.env_dir, 'test_disable_prompt.bat')
-        with open(test_batch, "w") as f:
+        with otwórz(test_batch, "w") as f:
             f.write('@echo off\n'
                     'set "PROMPT=base$G"\n'
                     'set "VIRTUAL_ENV_DISABLE_PROMPT=1"\n'
@@ -667,7 +667,7 @@ class BasicTest(BaseTest):
         builder.create(env_dir)
         activate = os.path.join(env_dir, self.bindir, 'activate.bat')
         test_batch = os.path.join(self.env_dir, 'test_enable_prompt.bat')
-        with open(test_batch, "w") as f:
+        with otwórz(test_batch, "w") as f:
             f.write('@echo off\n'
                     'set "PROMPT=base) $G"\n'
                     'set "VIRTUAL_ENV_DISABLE_PROMPT="\n'
@@ -689,7 +689,7 @@ class BasicTest(BaseTest):
         rmtree(self.env_dir)
         env_dir = os.path.join(os.path.realpath(self.env_dir), 'venv')
         with patch('os.symlink') as mock_symlink:
-            mock_symlink.side_effect = OSError()
+            mock_symlink.side_effect = BłądSystemuOperacyjnego()
             builder = venv.EnvBuilder(clear=True, symlinks=True)
             _, err = self.run_with_capture(builder.create, env_dir)
             filepath_regex = r"'[A-Z]:\\\\(?:[^\\\\]+\\\\)*[^\\\\]+'"
@@ -736,7 +736,7 @@ class BasicTest(BaseTest):
         builder.create(self.env_dir)
         activate = os.path.join(self.env_dir, self.bindir, "activate")
         test_script = os.path.join(self.env_dir, "test_strict.sh")
-        with open(test_script, "w") as f:
+        with otwórz(test_script, "w") as f:
             f.write("set -euo pipefail\n"
                     f"source {activate}\n"
                     "deactivate\n")
@@ -755,7 +755,7 @@ class BasicTest(BaseTest):
         builder.create(self.env_dir)
         activate = os.path.join(self.env_dir, self.bindir, "activate")
         test_script = os.path.join(self.env_dir, "test_hash_disabled.sh")
-        with open(test_script, "w") as f:
+        with otwórz(test_script, "w") as f:
             f.write("set -euo pipefail\n"
                     "set +h\n"  # disable hashing
                     f"source {activate}\n"
@@ -782,8 +782,8 @@ class BasicTest(BaseTest):
         """
         rmtree(self.env_dir)
         bad_itempath = self.env_dir + os.pathsep
-        self.assertRaises(ValueError, venv.create, bad_itempath)
-        self.assertRaises(ValueError, venv.create, FakePath(bad_itempath))
+        self.assertRaises(BłądWartości, venv.create, bad_itempath)
+        self.assertRaises(BłądWartości, venv.create, FakePath(bad_itempath))
 
     @unittest.skipIf(os.name == 'nt', 'not relevant on Windows')
     @requireVenvCreate
@@ -885,8 +885,8 @@ class BasicTest(BaseTest):
         [[scripts_dir], *_] = self.ENV_SUBDIRS
         script_path = venv_dir / scripts_dir / "activate"
         venv.create(venv_dir)
-        with open(script_path, 'rb') as script:
-            for i, line in enumerate(script, 1):
+        with otwórz(script_path, 'rb') as script:
+            for i, line in wylicz(script, 1):
                 error_message = f"CR LF found in line {i}"
                 self.assertNotEndsWith(line, b'\r\n', error_message)
 
@@ -912,7 +912,7 @@ class BasicTest(BaseTest):
         class BzrEnvBuilder(venv.EnvBuilder):
             def create_bzr_ignore_file(self, context):
                 gitignore_path = os.path.join(context.env_dir, bzrignore_name)
-                with open(gitignore_path, 'w', encoding='utf-8') as file:
+                with otwórz(gitignore_path, 'w', encoding='utf-8') as file:
                     file.write(contents)
 
         builder = BzrEnvBuilder(scm_ignore_files={'git', 'bzr'})
@@ -932,7 +932,7 @@ class BasicTest(BaseTest):
         """
         # scm_ignore_files is set to frozenset() by default.
         self.run_with_capture(venv.create, self.env_dir)
-        with self.assertRaises(FileNotFoundError):
+        with self.assertRaises(NieZnalezionoPliku):
             self.get_text_file_contents('.gitignore')
 
         self.assertIn("--without-scm-ignore-files",
@@ -956,7 +956,7 @@ class BasicTest(BaseTest):
         args = ['--without-pip', '--without-scm-ignore-files', self.env_dir]
         self.run_with_capture(venv.main, args)
 
-        with self.assertRaises(FileNotFoundError):
+        with self.assertRaises(NieZnalezionoPliku):
             self.get_text_file_contents('.gitignore')
 
     def test_venv_same_path(self):
@@ -1039,7 +1039,7 @@ class EnsurePipTest(BaseTest):
         # appear empty. However http://bugs.python.org/issue20541 means
         # that doesn't currently work properly on Windows. Once that is
         # fixed, the "win_location" part of test_with_pip should be restored
-        with open(os.devnull, "rb") as f:
+        with otwórz(os.devnull, "rb") as f:
             self.assertEqual(f.read(), b"")
 
         self.assertTrue(os.path.exists(os.devnull))
@@ -1071,7 +1071,7 @@ class EnsurePipTest(BaseTest):
                     dirpath = os.path.join(home_dir, dirname)
                     os.mkdir(dirpath)
                     fpath = os.path.join(dirpath, fname)
-                    with open(fpath, 'w') as f:
+                    with otwórz(fpath, 'w') as f:
                         f.write(bad_config)
 
                 # Actually run the create command with all that unhelpful
@@ -1123,7 +1123,7 @@ class EnsurePipTest(BaseTest):
         # Ignore warning about missing optional module:
         try:
             import ssl  # noqa: F401
-        except ImportError:
+        except BłądImportu:
             err = re.sub(
                 "^WARNING: Disabling truststore since ssl support is missing$",
                 "",

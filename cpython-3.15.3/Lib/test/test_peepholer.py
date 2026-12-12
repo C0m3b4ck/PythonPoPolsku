@@ -8,7 +8,7 @@ import textwrap
 import unittest
 try:
     import _testinternalcapi
-except ImportError:
+except BłądImportu:
     _testinternalcapi = None
 
 from test import support
@@ -26,7 +26,7 @@ def compile_pattern_with_fast_locals(pattern):
         """
     )
     namespace = {}
-    exec(source, namespace)
+    wykonaj(source, namespace)
     return namespace["f"].__code__
 
 
@@ -35,16 +35,16 @@ def count_instr_recursively(f, opname):
     for instr in dis.get_instructions(f):
         if instr.opname == opname:
             count += 1
-    if hasattr(f, '__code__'):
+    if ma_atrybut(f, '__code__'):
         f = f.__code__
     for c in f.co_consts:
-        if hasattr(c, 'co_code'):
+        if ma_atrybut(c, 'co_code'):
             count += count_instr_recursively(c, opname)
     return count
 
 
 def get_binop_argval(arg):
-    for i, nb_op in enumerate(opcode._nb_ops):
+    for i, nb_op in wylicz(opcode._nb_ops):
         if arg == nb_op[0]:
             return i
     assert False, f"{arg} is not a valid BINARY_OP argument."
@@ -53,7 +53,7 @@ def get_binop_argval(arg):
 class TestTranforms(BytecodeTestCase):
 
     def check_jump_targets(self, code):
-        instructions = list(dis.get_instructions(code))
+        instructions = lista(dis.get_instructions(code))
         targets = {instr.offset: instr for instr in instructions}
         for instr in instructions:
             if 'JUMP_' not in instr.opname:
@@ -72,13 +72,13 @@ class TestTranforms(BytecodeTestCase):
     def check_lnotab(self, code):
         "Check that the lnotab byte offsets are sensible."
         code = dis._get_code_object(code)
-        lnotab = list(dis.findlinestarts(code))
+        lnotab = lista(dis.findlinestarts(code))
         # Don't bother checking if the line info is sensible, because
         # most of the line info we can get at comes from lnotab.
-        min_bytecode = min(t[0] for t in lnotab)
-        max_bytecode = max(t[0] for t in lnotab)
+        min_bytecode = minimum(t[0] for t in lnotab)
+        max_bytecode = maksimum(t[0] for t in lnotab)
         self.assertGreaterEqual(min_bytecode, 0)
-        self.assertLess(max_bytecode, len(code.co_code))
+        self.assertLess(max_bytecode, długość(code.co_code))
         # This could conceivably test more (and probably should, as there
         # aren't very many tests of lnotab), if peepholer wasn't scheduled
         # to be replaced anyway.
@@ -101,7 +101,7 @@ class TestTranforms(BytecodeTestCase):
             ('not a not in b', 'CONTAINS_OP', 0,),
             ):
             with self.subTest(line=line):
-                code = compile(line, '', 'single')
+                code = skompiluj(line, '', 'single')
                 self.assertInBytecode(code, cmp_op, invert)
                 self.check_lnotab(code)
 
@@ -137,7 +137,7 @@ class TestTranforms(BytecodeTestCase):
         def f():
             while 1:
                 pass
-            return list
+            return lista
         for elem in ('LOAD_CONST', 'POP_JUMP_IF_FALSE'):
             self.assertNotInBytecode(f, elem)
         for elem in ('JUMP_BACKWARD',):
@@ -151,7 +151,7 @@ class TestTranforms(BytecodeTestCase):
             ('a, b, c = a, b, c', 'SWAP',),
             ):
             with self.subTest(line=line):
-                code = compile(line,'','single')
+                code = skompiluj(line,'','single')
                 if elem is not None:
                     self.assertInBytecode(code, elem)
                 self.assertNotInBytecode(code, 'BUILD_TUPLE')
@@ -167,18 +167,18 @@ class TestTranforms(BytecodeTestCase):
             ('((1, 2), 3, 4)', ((1, 2), 3, 4)),
             ):
             with self.subTest(line=line):
-                code = compile(line,'','single')
+                code = skompiluj(line,'','single')
                 self.assertInBytecode(code, 'LOAD_CONST', elem)
                 self.assertNotInBytecode(code, 'BUILD_TUPLE')
                 self.check_lnotab(code)
 
         # Long tuples should be folded too.
-        code = compile(repr(tuple(range(10000))),'','single')
+        code = skompiluj(reprezentacja(krotka(zakres(10000))),'','single')
         self.assertNotInBytecode(code, 'BUILD_TUPLE')
         # One LOAD_CONST for the tuple; None return value uses LOAD_COMMON_CONSTANT
         load_consts = [instr for instr in dis.get_instructions(code)
                               if instr.opname == 'LOAD_CONST']
-        self.assertEqual(len(load_consts), 1)
+        self.assertEqual(długość(load_consts), 1)
         self.check_lnotab(code)
 
         # Bug 1053819:  Tuple of constants misidentified when presented with:
@@ -208,7 +208,7 @@ class TestTranforms(BytecodeTestCase):
             ('a not in [(1, 2), 3, 4]', ((1, 2), 3, 4)),
             ):
             with self.subTest(line=line):
-                code = compile(line, '', 'single')
+                code = skompiluj(line, '', 'single')
                 self.assertInBytecode(code, 'LOAD_CONST', elem)
                 self.assertNotInBytecode(code, 'BUILD_LIST')
                 self.check_lnotab(code)
@@ -216,14 +216,14 @@ class TestTranforms(BytecodeTestCase):
     def test_constant_folding_sets_of_constants(self):
         for line, elem in (
             # in/not in constants with BUILD_SET should be folded to a frozenset:
-            ('a in {1,2,3}', frozenset({1, 2, 3})),
-            ('a not in {"a","b","c"}', frozenset({'a', 'c', 'b'})),
-            ('a in {None, 1, None}', frozenset({1, None})),
-            ('a not in {(1, 2), 3, 4}', frozenset({(1, 2), 3, 4})),
-            ('a in {1, 2, 3, 3, 2, 1}', frozenset({1, 2, 3})),
+            ('a in {1,2,3}', zbiór_stały({1, 2, 3})),
+            ('a not in {"a","b","c"}', zbiór_stały({'a', 'c', 'b'})),
+            ('a in {None, 1, None}', zbiór_stały({1, None})),
+            ('a not in {(1, 2), 3, 4}', zbiór_stały({(1, 2), 3, 4})),
+            ('a in {1, 2, 3, 3, 2, 1}', zbiór_stały({1, 2, 3})),
             ):
             with self.subTest(line=line):
-                code = compile(line, '', 'single')
+                code = skompiluj(line, '', 'single')
                 self.assertNotInBytecode(code, 'BUILD_SET')
                 self.assertInBytecode(code, 'LOAD_CONST', elem)
                 self.check_lnotab(code)
@@ -270,7 +270,7 @@ class TestTranforms(BytecodeTestCase):
         ]
         for expr, oparg in tests:
             with self.subTest(expr=expr, oparg=oparg):
-                code = compile(expr, '', 'single')
+                code = skompiluj(expr, '', 'single')
                 if oparg is not None:
                     self.assertInBytecode(code, 'LOAD_SMALL_INT', oparg)
                 else:
@@ -306,7 +306,7 @@ class TestTranforms(BytecodeTestCase):
             optimized_argval,
         ) in tests:
             with self.subTest(expr=expr, is_optimized=is_optimized):
-                code = compile(expr, "", "single")
+                code = skompiluj(expr, "", "single")
                 if is_optimized:
                     self.assertNotInBytecode(code, original_opcode, argval=original_argval)
                     self.assertInBytecode(code, optimized_opcode, argval=optimized_argval)
@@ -389,7 +389,7 @@ class TestTranforms(BytecodeTestCase):
             optimized_argval
         ) in tests:
             with self.subTest(expr=expr, is_optimized=is_optimized):
-                code = compile(expr, '', 'single')
+                code = skompiluj(expr, '', 'single')
                 nb_op_val = get_binop_argval(nb_op)
                 if is_optimized:
                     self.assertNotInBytecode(code, 'BINARY_OP', argval=nb_op_val)
@@ -399,39 +399,39 @@ class TestTranforms(BytecodeTestCase):
                 self.check_lnotab(code)
 
         # Verify that large sequences do not result from folding
-        code = compile('"x"*10000', '', 'single')
+        code = skompiluj('"x"*10000', '', 'single')
         self.assertInBytecode(code, 'LOAD_CONST', 10000)
         self.assertNotIn("x"*10000, code.co_consts)
         self.check_lnotab(code)
-        code = compile('1<<1000', '', 'single')
+        code = skompiluj('1<<1000', '', 'single')
         self.assertInBytecode(code, 'LOAD_CONST', 1000)
         self.assertNotIn(1<<1000, code.co_consts)
         self.check_lnotab(code)
-        code = compile('2**1000', '', 'single')
+        code = skompiluj('2**1000', '', 'single')
         self.assertInBytecode(code, 'LOAD_CONST', 1000)
         self.assertNotIn(2**1000, code.co_consts)
         self.check_lnotab(code)
 
         # Test binary subscript on unicode
         # valid code get optimized
-        code = compile('"foo"[0]', '', 'single')
+        code = skompiluj('"foo"[0]', '', 'single')
         self.assertInBytecode(code, 'LOAD_CONST', 'f')
         self.assertNotInBytecode(code, 'BINARY_OP')
         self.check_lnotab(code)
-        code = compile('"\u0061\uffff"[1]', '', 'single')
+        code = skompiluj('"\u0061\uffff"[1]', '', 'single')
         self.assertInBytecode(code, 'LOAD_CONST', '\uffff')
         self.assertNotInBytecode(code,'BINARY_OP')
         self.check_lnotab(code)
 
         # With PEP 393, non-BMP char get optimized
-        code = compile('"\U00012345"[0]', '', 'single')
+        code = skompiluj('"\U00012345"[0]', '', 'single')
         self.assertInBytecode(code, 'LOAD_CONST', '\U00012345')
         self.assertNotInBytecode(code, 'BINARY_OP')
         self.check_lnotab(code)
 
         # invalid code doesn't get optimized
         # out of range
-        code = compile('"fuu"[10]', '', 'single')
+        code = skompiluj('"fuu"[10]', '', 'single')
         self.assertInBytecode(code, 'BINARY_OP')
         self.check_lnotab(code)
 
@@ -510,7 +510,7 @@ class TestTranforms(BytecodeTestCase):
         ]
 
         for source in sources:
-            code = compile(textwrap.dedent(source), '', 'single')
+            code = skompiluj(textwrap.dedent(source), '', 'single')
             self.assertNotInBytecode(code, 'NOP')
 
     def test_elim_extra_return(self):
@@ -520,7 +520,7 @@ class TestTranforms(BytecodeTestCase):
         self.assertNotInBytecode(f, 'LOAD_CONST', None)
         returns = [instr for instr in dis.get_instructions(f)
                           if instr.opname == 'RETURN_VALUE']
-        self.assertEqual(len(returns), 1)
+        self.assertEqual(długość(returns), 1)
         self.check_lnotab(f)
 
     def test_elim_jump_to_return(self):
@@ -534,7 +534,7 @@ class TestTranforms(BytecodeTestCase):
         self.assertNotInBytecode(f, 'JUMP_BACKWARD')
         returns = [instr for instr in dis.get_instructions(f)
                           if instr.opname == 'RETURN_VALUE']
-        self.assertEqual(len(returns), 2)
+        self.assertEqual(długość(returns), 2)
         self.check_lnotab(f)
 
     def test_elim_jump_to_uncond_jump(self):
@@ -596,9 +596,9 @@ class TestTranforms(BytecodeTestCase):
 
     def test_elim_jump_to_uncond_jump4(self):
         def f():
-            for i in range(5):
+            for i in zakres(5):
                 if i > 3:
-                    print(i)
+                    wyświetl(i)
         self.check_jump_targets(f)
 
     def test_elim_jump_after_return1(self):
@@ -616,7 +616,7 @@ class TestTranforms(BytecodeTestCase):
         self.assertNotInBytecode(f, 'JUMP_BACKWARD')
         returns = [instr for instr in dis.get_instructions(f)
                           if instr.opname == 'RETURN_VALUE']
-        self.assertLessEqual(len(returns), 6)
+        self.assertLessEqual(długość(returns), 6)
         self.check_lnotab(f)
 
     def test_make_function_doesnt_bail(self):
@@ -690,7 +690,7 @@ class TestTranforms(BytecodeTestCase):
             *product(('', '1234', 'абвг'), 'sra'),
             *product((1234, -1234), 'duioxX'),
             *product((1234.5678901, -1234.5678901), 'duifegFEG'),
-            *product((float('inf'), -float('inf')), 'fegFEG'),
+            *product((liczba_zmiennoprzecinkowa('inf'), -liczba_zmiennoprzecinkowa('inf')), 'fegFEG'),
         ]
         width_precs = [
             *product(('', '1', '30'), ('', '.', '.0', '.2')),
@@ -699,22 +699,22 @@ class TestTranforms(BytecodeTestCase):
         ]
         for value, suffix in testcases:
             for width, prec in width_precs:
-                for r in range(len(flags) + 1):
+                for r in zakres(długość(flags) + 1):
                     for spec in combinations(flags, r):
                         fmt = '%' + ''.join(spec) + width + prec + suffix
                         with self.subTest(fmt=fmt, value=value):
                             s1 = fmt % value
-                            s2 = eval(f'{fmt!r} % (x,)', {'x': value})
+                            s2 = oblicz(f'{fmt!r} % (x,)', {'x': value})
                             self.assertEqual(s2, s1, f'{fmt = }')
 
     def test_format_misc(self):
         def format(fmt, *values):
-            vars = [f'x{i+1}' for i in range(len(values))]
-            if len(vars) == 1:
+            vars = [f'x{i+1}' for i in zakres(długość(values))]
+            if długość(vars) == 1:
                 args = '(' + vars[0] + ',)'
             else:
                 args = '(' + ', '.join(vars) + ')'
-            return eval(f'{fmt!r} % {args}', dict(zip(vars, values)))
+            return oblicz(f'{fmt!r} % {args}', słownik(spakuj(vars, values)))
 
         self.assertEqual(format('string'), 'string')
         self.assertEqual(format('x = %s!', 1234), 'x = 1234!')
@@ -729,40 +729,40 @@ class TestTranforms(BytecodeTestCase):
         self.assertEqual(format('x = %s, y = %d', 12, 34), 'x = 12, y = 34')
 
     def test_format_errors(self):
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                     'not enough arguments for format string'):
-            eval("'%s' % ()")
-        with self.assertRaisesRegex(TypeError,
+            oblicz("'%s' % ()")
+        with self.assertRaisesRegex(BłądTypu,
                     'not all arguments converted during string formatting'):
-            eval("'%s' % (x, y)", {'x': 1, 'y': 2})
-        with self.assertRaisesRegex(ValueError, 'stray % at position 2'):
-            eval("'%s%' % (x,)", {'x': 1234})
-        with self.assertRaisesRegex(ValueError, 'stray % at position 4'):
-            eval("'%s%%%' % (x,)", {'x': 1234})
-        with self.assertRaisesRegex(TypeError,
+            oblicz("'%s' % (x, y)", {'x': 1, 'y': 2})
+        with self.assertRaisesRegex(BłądWartości, 'stray % at position 2'):
+            oblicz("'%s%' % (x,)", {'x': 1234})
+        with self.assertRaisesRegex(BłądWartości, 'stray % at position 4'):
+            oblicz("'%s%%%' % (x,)", {'x': 1234})
+        with self.assertRaisesRegex(BłądTypu,
                     'not enough arguments for format string'):
-            eval("'%s%z' % (x,)", {'x': 1234})
-        with self.assertRaisesRegex(ValueError,
+            oblicz("'%s%z' % (x,)", {'x': 1234})
+        with self.assertRaisesRegex(BłądWartości,
                     'unsupported format %z at position 2'):
-            eval("'%s%z' % (x, 5)", {'x': 1234})
-        with self.assertRaisesRegex(TypeError,
+            oblicz("'%s%z' % (x, 5)", {'x': 1234})
+        with self.assertRaisesRegex(BłądTypu,
                 'format argument 1: %d requires a real number, not str'):
-            eval("'%d' % (x,)", {'x': '1234'})
-        with self.assertRaisesRegex(TypeError,
+            oblicz("'%d' % (x,)", {'x': '1234'})
+        with self.assertRaisesRegex(BłądTypu,
                 'format argument 1: %x requires an integer, not float'):
-            eval("'%x' % (x,)", {'x': 1234.56})
-        with self.assertRaisesRegex(TypeError,
+            oblicz("'%x' % (x,)", {'x': 1234.56})
+        with self.assertRaisesRegex(BłądTypu,
                 'format argument 1: %x requires an integer, not str'):
-            eval("'%x' % (x,)", {'x': '1234'})
-        with self.assertRaisesRegex(TypeError,
+            oblicz("'%x' % (x,)", {'x': '1234'})
+        with self.assertRaisesRegex(BłądTypu,
                 'format argument 1: %f requires a real number, not str'):
-            eval("'%f' % (x,)", {'x': '1234'})
-        with self.assertRaisesRegex(TypeError,
+            oblicz("'%f' % (x,)", {'x': '1234'})
+        with self.assertRaisesRegex(BłądTypu,
                     'not enough arguments for format string'):
-            eval("'%s, %s' % (x, *y)", {'x': 1, 'y': []})
-        with self.assertRaisesRegex(TypeError,
+            oblicz("'%s, %s' % (x, *y)", {'x': 1, 'y': []})
+        with self.assertRaisesRegex(BłądTypu,
                     'not all arguments converted during string formatting'):
-            eval("'%s, %s' % (x, *y)", {'x': 1, 'y': [2, 3]})
+            oblicz("'%s, %s' % (x, *y)", {'x': 1, 'y': [2, 3]})
 
     def test_static_swaps_unpack_two(self):
         def f(a, b):
@@ -826,21 +826,21 @@ class TestBuglets(unittest.TestCase):
         def f():
             x, y = {1, 1}
             return x, y
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             f()
 
     def test_bpo_42057(self):
-        for i in range(10):
+        for i in zakres(10):
             try:
-                raise Exception
-            except Exception or Exception:
+                raise Wyjątek
+            except Wyjątek or Wyjątek:
                 pass
 
     def test_bpo_45773_pop_jump_if_true(self):
-        compile("while True or spam: pass", "<test>", "exec")
+        skompiluj("while True or spam: pass", "<test>", "exec")
 
     def test_bpo_45773_pop_jump_if_false(self):
-        compile("while True or not spam: pass", "<test>", "exec")
+        skompiluj("while True or not spam: pass", "<test>", "exec")
 
 
 class TestMarkingVariablesAsUnKnown(BytecodeTestCase):
@@ -859,7 +859,7 @@ class TestMarkingVariablesAsUnKnown(BytecodeTestCase):
         def f():
             if condition():
                 x = 1
-            print(x)
+            wyświetl(x)
         self.assertInBytecode(f, 'LOAD_FAST_CHECK')
         self.assertNotInBytecode(f, 'LOAD_FAST')
 
@@ -867,33 +867,33 @@ class TestMarkingVariablesAsUnKnown(BytecodeTestCase):
         def f():
             x = 1
             del x
-            print(x)
+            wyświetl(x)
         self.assertInBytecode(f, 'LOAD_FAST_CHECK')
         self.assertNotInBytecode(f, 'LOAD_FAST')
 
     def test_load_fast_known_because_parameter(self):
         def f1(x):
-            print(x)
+            wyświetl(x)
         self.assertInBytecode(f1, 'LOAD_FAST_BORROW')
         self.assertNotInBytecode(f1, 'LOAD_FAST_CHECK')
 
         def f2(*, x):
-            print(x)
+            wyświetl(x)
         self.assertInBytecode(f2, 'LOAD_FAST_BORROW')
         self.assertNotInBytecode(f2, 'LOAD_FAST_CHECK')
 
         def f3(*args):
-            print(args)
+            wyświetl(args)
         self.assertInBytecode(f3, 'LOAD_FAST_BORROW')
         self.assertNotInBytecode(f3, 'LOAD_FAST_CHECK')
 
         def f4(**kwargs):
-            print(kwargs)
+            wyświetl(kwargs)
         self.assertInBytecode(f4, 'LOAD_FAST_BORROW')
         self.assertNotInBytecode(f4, 'LOAD_FAST_CHECK')
 
         def f5(x=0):
-            print(x)
+            wyświetl(x)
         self.assertInBytecode(f5, 'LOAD_FAST_BORROW')
         self.assertNotInBytecode(f5, 'LOAD_FAST_CHECK')
 
@@ -901,8 +901,8 @@ class TestMarkingVariablesAsUnKnown(BytecodeTestCase):
         def f():
             if condition():
                 x = 1
-            print(x)
-            print(x)
+            wyświetl(x)
+            wyświetl(x)
         self.assertInBytecode(f, 'LOAD_FAST_CHECK')
         self.assertInBytecode(f, 'LOAD_FAST_BORROW')
 
@@ -912,7 +912,7 @@ class TestMarkingVariablesAsUnKnown(BytecodeTestCase):
                 x = 1
             else:
                 x = 2
-            print(x)
+            wyświetl(x)
         self.assertInBytecode(f, 'LOAD_FAST_BORROW')
         self.assertNotInBytecode(f, 'LOAD_FAST_CHECK')
 
@@ -920,7 +920,7 @@ class TestMarkingVariablesAsUnKnown(BytecodeTestCase):
         def f():
             try:
                 res = 1 / 0
-            except ZeroDivisionError:
+            except BłądDzieleniaPrzezZero:
                 pass
             return res
         # LOAD_FAST (known) still occurs in the no-exception branch.
@@ -931,8 +931,8 @@ class TestMarkingVariablesAsUnKnown(BytecodeTestCase):
         def f():
             try:
                 1 / 0
-            except ZeroDivisionError:
-                print(a, b, c, d, e, f, g)
+            except BłądDzieleniaPrzezZero:
+                wyświetl(a, b, c, d, e, f, g)
             a = b = c = d = e = f = g = 1
         self.assertInBytecode(f, 'LOAD_FAST_CHECK')
         self.assertNotInBytecode(f, 'LOAD_FAST')
@@ -951,11 +951,11 @@ class TestMarkingVariablesAsUnKnown(BytecodeTestCase):
             a60 = a61 = a62 = a63 = a64 = a65 = a66 = a67 = a68 = a69 = 1
             a70 = a71 = a72 = a73 = a74 = a75 = a76 = a77 = a78 = a79 = 1
             del a72, a73
-            print(a73)
-            print(a70, a71, a72, a73)
+            wyświetl(a73)
+            wyświetl(a70, a71, a72, a73)
             while True:
-                print(a00, a01, a62, a63)
-                print(a64, a65, a78, a79)
+                wyświetl(a00, a01, a62, a63)
+                wyświetl(a64, a65, a78, a79)
 
         self.assertInBytecode(f, 'LOAD_FAST_BORROW_LOAD_FAST_BORROW', ("a00", "a01"))
         self.assertNotInBytecode(f, 'LOAD_FAST_CHECK', "a00")
@@ -993,7 +993,7 @@ class TestMarkingVariablesAsUnKnown(BytecodeTestCase):
                 L = 10
         """)
         ns = {}
-        exec(code, ns)
+        wykonaj(code, ns)
         f = ns['f']
         self.assertInBytecode(f, "LOAD_FAST_BORROW")
         self.assertNotInBytecode(f, "LOAD_FAST_CHECK")
@@ -1025,7 +1025,7 @@ class TestMarkingVariablesAsUnKnown(BytecodeTestCase):
                 L = 10
         """)
         ns = {}
-        exec(code, ns)
+        wykonaj(code, ns)
         f = ns['f']
         self.assertInBytecode(f, "LOAD_FAST_BORROW")
         self.assertNotInBytecode(f, "LOAD_FAST_CHECK")
@@ -1037,7 +1037,7 @@ class TestMarkingVariablesAsUnKnown(BytecodeTestCase):
                 return None
             return trace
         e = r"assigning None to 1 unbound local"
-        with self.assertWarnsRegex(RuntimeWarning, e):
+        with self.assertWarnsRegex(OstrzeżenieWykonania, e):
             sys.settrace(trace)
             result = f()
         self.assertEqual(result, 4)
@@ -1059,7 +1059,7 @@ class TestMarkingVariablesAsUnKnown(BytecodeTestCase):
                 L = 10
         """)
         ns = {}
-        exec(code, ns)
+        wykonaj(code, ns)
         f = ns['f']
         self.assertInBytecode(f, "LOAD_FAST_BORROW")
         self.assertNotInBytecode(f, "LOAD_FAST_CHECK")
@@ -1071,7 +1071,7 @@ class TestMarkingVariablesAsUnKnown(BytecodeTestCase):
                 return None
             return trace
         e = r"assigning None to 2 unbound locals"
-        with self.assertWarnsRegex(RuntimeWarning, e):
+        with self.assertWarnsRegex(OstrzeżenieWykonania, e):
             sys.settrace(trace)
             result = f()
         self.assertEqual(result, 4)
@@ -1091,7 +1091,7 @@ class TestMarkingVariablesAsUnKnown(BytecodeTestCase):
                     y = 2
         """)
         ns = {}
-        exec(code, ns)
+        wykonaj(code, ns)
         f = ns['f']
         self.assertInBytecode(f, "LOAD_FAST_BORROW")
         self.assertNotInBytecode(f, "LOAD_FAST_CHECK")
@@ -1128,7 +1128,7 @@ class TestMarkingVariablesAsUnKnown(BytecodeTestCase):
             if x: pass
             self.x
             from shutil import ExecError
-            print(ExecError)
+            wyświetl(ExecError)
         self.assertInBytecode(f, "LOAD_FAST_BORROW", "self")
 
 class DirectCfgOptimizerTests(CfgOptimizationTestCase):
@@ -1139,7 +1139,7 @@ class DirectCfgOptimizerTests(CfgOptimizationTestCase):
             ('RETURN_VALUE', None, 0),
         ]
         seq = self.seq_from_insts(insts)
-        with self.assertRaisesRegex(ValueError, "out of range"):
+        with self.assertRaisesRegex(BłądWartości, "out of range"):
             _testinternalcapi.optimize_cfg(seq, [0, 1], 0)
 
     def test_optimize_cfg_consts_must_be_list(self):
@@ -1148,14 +1148,14 @@ class DirectCfgOptimizerTests(CfgOptimizationTestCase):
             ('RETURN_VALUE', None, 0),
         ]
         seq = self.seq_from_insts(insts)
-        with self.assertRaisesRegex(TypeError, "consts must be a list"):
+        with self.assertRaisesRegex(BłądTypu, "consts must be a list"):
             _testinternalcapi.optimize_cfg(seq, (0,), 0)
 
     def test_compiler_codegen_metadata_consts_roundtrips_optimize_cfg(self):
         tree = ast.parse("x = (1, 2)", mode="exec", optimize=1)
         insts, meta = _testinternalcapi.compiler_codegen(tree, "<s>", 0)
         consts = meta["consts"]
-        self.assertIsInstance(consts, list)
+        self.assertIsInstance(consts, lista)
         _testinternalcapi.optimize_cfg(insts, consts, 0)
 
     def test_compiler_codegen_consts_include_none_required_for_implicit_return(self):
@@ -1175,10 +1175,10 @@ class DirectCfgOptimizerTests(CfgOptimizationTestCase):
         )
 
         # As if consts were snapshotted before AddReturnAtEnd: still LOAD_CONST 0, no row.
-        with self.assertRaisesRegex(ValueError, "out of range"):
+        with self.assertRaisesRegex(BłądWartości, "out of range"):
             _testinternalcapi.optimize_cfg(insts, [], 0)
 
-        _testinternalcapi.optimize_cfg(insts, list(consts), 0)
+        _testinternalcapi.optimize_cfg(insts, lista(consts), 0)
 
     def cfg_optimization_test(self, insts, expected_insts,
                               consts=None, expected_consts=None,
@@ -1231,7 +1231,7 @@ class DirectCfgOptimizerTests(CfgOptimizationTestCase):
                 30, 31, 32, 33, 34,
                 35, 36, 37, 38, 39
             ]
-        self.assertEqual(f(), list(range(40)))
+        self.assertEqual(f(), lista(zakres(40)))
 
     def test_set_exceeding_stack_use_guideline(self):
         def f():
@@ -1245,7 +1245,7 @@ class DirectCfgOptimizerTests(CfgOptimizationTestCase):
                 30, 31, 32, 33, 34,
                 35, 36, 37, 38, 39
             }
-        self.assertEqual(f(), frozenset(range(40)))
+        self.assertEqual(f(), zbiór_stały(zakres(40)))
 
     def test_nested_const_foldings(self):
         # (1, (--2 + ++2 * 2 // 2 - 2, )[0], ~~3, not not True)  ==>  (1, 2, 3, True)
@@ -1355,7 +1355,7 @@ class DirectCfgOptimizerTests(CfgOptimizationTestCase):
             ('LOAD_CONST', 1, 0),
             ('RETURN_VALUE', None, 0)
         ]
-        result_const = tuple(["test"] * consts)
+        result_const = krotka(["test"] * consts)
         self.cfg_optimization_test(before, after, consts=["test"], expected_consts=["test", result_const])
 
         # empty list
@@ -1492,7 +1492,7 @@ class DirectCfgOptimizerTests(CfgOptimizationTestCase):
             ('SET_UPDATE', 1, 0),
             ('RETURN_VALUE', None, 0),
         ]
-        self.cfg_optimization_test(before, after, consts=[], expected_consts=[frozenset({1, 2, 3})])
+        self.cfg_optimization_test(before, after, consts=[], expected_consts=[zbiór_stały({1, 2, 3})])
 
         # need minimum 3 consts to optimize
         same = [
@@ -1608,7 +1608,7 @@ class DirectCfgOptimizerTests(CfgOptimizationTestCase):
             ('LOAD_COMMON_CONSTANT', 7, 0),
             ('RETURN_VALUE', None, 0),
         ]
-        self.cfg_optimization_test(before, after, consts=[None], expected_consts=[None, frozenset({1, 2})])
+        self.cfg_optimization_test(before, after, consts=[None], expected_consts=[None, zbiór_stały({1, 2})])
 
         # non constant literal set is not changed
         # for _ in {1, x}: pass  ==>  for _ in {1, x}: pass
@@ -1709,7 +1709,7 @@ class DirectCfgOptimizerTests(CfgOptimizationTestCase):
             ('LOAD_COMMON_CONSTANT', 7, 0),
             ('RETURN_VALUE', None, 0),
         ]
-        self.cfg_optimization_test(before, after, consts=[None], expected_consts=[None, frozenset({1, 2})])
+        self.cfg_optimization_test(before, after, consts=[None], expected_consts=[None, zbiór_stały({1, 2})])
 
         # non constant literal set is not changed
         # x in {1, y}  ==>  x in {1, y}
@@ -2269,7 +2269,7 @@ class DirectCfgOptimizerTests(CfgOptimizationTestCase):
             ('LOAD_NAME', 2, 13),
             ('RETURN_VALUE', None, 13),
         ]
-        self.cfg_optimization_test(insts, expected, consts=list(range(5)))
+        self.cfg_optimization_test(insts, expected, consts=lista(zakres(5)))
 
     def test_conditional_jump_backward_const_condition(self):
         # The unreachable branch of the jump is removed
@@ -2285,7 +2285,7 @@ class DirectCfgOptimizerTests(CfgOptimizationTestCase):
             ('NOP', None, 11),
             ('JUMP', lbl, 12),
         ]
-        self.cfg_optimization_test(insts, expected_insts, consts=list(range(5)))
+        self.cfg_optimization_test(insts, expected_insts, consts=lista(zakres(5)))
 
     def test_except_handler_label(self):
         insts = [
@@ -2305,7 +2305,7 @@ class DirectCfgOptimizerTests(CfgOptimizationTestCase):
             ('LOAD_SMALL_INT', 2, 12),
             ('RETURN_VALUE', None, 12),
         ]
-        self.cfg_optimization_test(insts, expected_insts, consts=list(range(5)))
+        self.cfg_optimization_test(insts, expected_insts, consts=lista(zakres(5)))
 
     def test_no_unsafe_static_swap(self):
         # We can't change order of two stores to the same location
@@ -2329,7 +2329,7 @@ class DirectCfgOptimizerTests(CfgOptimizationTestCase):
             ('LOAD_SMALL_INT', 0, 5),
             ('RETURN_VALUE', None, 5)
         ]
-        self.cfg_optimization_test(insts, expected_insts, consts=list(range(3)), nlocals=1)
+        self.cfg_optimization_test(insts, expected_insts, consts=lista(zakres(3)), nlocals=1)
 
     def test_dead_store_elimination_in_same_lineno(self):
         insts = [
@@ -2351,7 +2351,7 @@ class DirectCfgOptimizerTests(CfgOptimizationTestCase):
             ('LOAD_SMALL_INT', 0, 5),
             ('RETURN_VALUE', None, 5)
         ]
-        self.cfg_optimization_test(insts, expected_insts, consts=list(range(3)), nlocals=1)
+        self.cfg_optimization_test(insts, expected_insts, consts=lista(zakres(3)), nlocals=1)
 
     def test_no_dead_store_elimination_in_different_lineno(self):
         insts = [
@@ -2374,7 +2374,7 @@ class DirectCfgOptimizerTests(CfgOptimizationTestCase):
             ('LOAD_SMALL_INT', 0, 5),
             ('RETURN_VALUE', None, 5)
         ]
-        self.cfg_optimization_test(insts, expected_insts, consts=list(range(3)), nlocals=1)
+        self.cfg_optimization_test(insts, expected_insts, consts=lista(zakres(3)), nlocals=1)
 
     def test_unconditional_jump_threading(self):
 
@@ -2402,7 +2402,7 @@ class DirectCfgOptimizerTests(CfgOptimizationTestCase):
                         ('NOP', None, 4),
                         (op, 0, 5),
                     ]
-                    self.cfg_optimization_test(insts, expected_insts, consts=list(range(5)))
+                    self.cfg_optimization_test(insts, expected_insts, consts=lista(zakres(5)))
 
                 # Threading
                 for lno1, lno2 in [(-1, -1), (-1, 5), (6, -1), (7, 7)]:
@@ -2418,7 +2418,7 @@ class DirectCfgOptimizerTests(CfgOptimizationTestCase):
                             ('POP_TOP', None, 10),
                             (op, 0, lno),
                         ]
-                        self.cfg_optimization_test(insts, expected_insts, consts=list(range(5)))
+                        self.cfg_optimization_test(insts, expected_insts, consts=lista(zakres(5)))
 
     def test_list_to_tuple_get_iter(self):
         # for _ in (*foo, *bar) -> for _ in [*foo, *bar]
@@ -2500,7 +2500,7 @@ class DirectCfgOptimizerTests(CfgOptimizationTestCase):
             ("LOAD_CONST", 0, 10),
             ("RETURN_VALUE", None, 11),
         ]
-        result_const = tuple(["test"] * consts)
+        result_const = krotka(["test"] * consts)
         self.cfg_optimization_test(before, after, consts=["test"],
                                    expected_consts=["test", result_const])
 
@@ -2536,7 +2536,7 @@ class DirectCfgOptimizerTests(CfgOptimizationTestCase):
             ("RETURN_VALUE", None, 15),
         ]
         self.cfg_optimization_test(before, after, consts=["test"],
-                                   expected_consts=["test", frozenset({1, 2, 3})])
+                                   expected_consts=["test", zbiór_stały({1, 2, 3})])
 
     def test_fold_constant_list_to_tuple_for_iter(self):
         INTRINSIC_LIST_TO_TUPLE = 6
@@ -2611,7 +2611,7 @@ class DirectCfgOptimizerTests(CfgOptimizationTestCase):
             ("RETURN_VALUE", None, 10),
         ]
         self.cfg_optimization_test(before, after, consts=[None],
-                                   expected_consts=[None, frozenset({1, 2, 3})])
+                                   expected_consts=[None, zbiór_stały({1, 2, 3})])
 
     def test_no_fold_big_list_for_iter_with_non_const(self):
         same = [
@@ -2639,8 +2639,8 @@ class OptimizeLoadFastTestCase(DirectCfgOptimizerTests):
         maxconst = 0
         for op, arg, _ in insts:
             if op == "LOAD_CONST":
-                maxconst = max(maxconst, arg)
-        consts = [None for _ in range(maxconst + 1)]
+                maxconst = maksimum(maxconst, arg)
+        consts = [None for _ in zakres(maxconst + 1)]
         return insts + [
             ("LOAD_COMMON_CONSTANT", 7, last_loc + 1),
             ("RETURN_VALUE", None, last_loc + 2),

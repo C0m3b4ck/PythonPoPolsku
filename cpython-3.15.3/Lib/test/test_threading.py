@@ -29,7 +29,7 @@ from test import support
 
 try:
     from concurrent import interpreters
-except ImportError:
+except BłądImportu:
     interpreters = None
 
 threading_helper.requires_working_threading(module=True)
@@ -60,12 +60,12 @@ def requires_subinterpreters(meth):
 
 
 def restore_default_excepthook(testcase):
-    testcase.addCleanup(setattr, threading, 'excepthook', threading.excepthook)
+    testcase.addCleanup(ustaw_atrybut, threading, 'excepthook', threading.excepthook)
     threading.excepthook = threading.__excepthook__
 
 
 # A trivial mutable counter.
-class Counter(object):
+class Counter(obiekt):
     def __init__(self):
         self.value = 0
     def inc(self):
@@ -86,25 +86,25 @@ class TestThread(threading.Thread):
     def run(self):
         delay = random.random() / 10000.0
         if verbose:
-            print('task %s will run for %.1f usec' %
+            wyświetl('task %s will run for %.1f usec' %
                   (self.name, delay * 1e6))
 
         with self.sema:
             with self.mutex:
                 self.nrunning.inc()
                 if verbose:
-                    print(self.nrunning.get(), 'tasks are running')
+                    wyświetl(self.nrunning.get(), 'tasks are running')
                 self.testcase.assertLessEqual(self.nrunning.get(), 3)
 
             time.sleep(delay)
             if verbose:
-                print('task', self.name, 'done')
+                wyświetl('task', self.name, 'done')
 
             with self.mutex:
                 self.nrunning.dec()
                 self.testcase.assertGreaterEqual(self.nrunning.get(), 0)
                 if verbose:
-                    print('%s is finished. %d tasks are running' %
+                    wyświetl('%s is finished. %d tasks are running' %
                           (self.name, self.nrunning.get()))
 
 
@@ -180,14 +180,14 @@ class ThreadTests(BaseTestCase):
 
     def test_lock_no_args(self):
         threading.Lock()  # works
-        self.assertRaises(TypeError, threading.Lock, 1)
-        self.assertRaises(TypeError, threading.Lock, a=1)
-        self.assertRaises(TypeError, threading.Lock, 1, 2, a=1, b=2)
+        self.assertRaises(BłądTypu, threading.Lock, 1)
+        self.assertRaises(BłądTypu, threading.Lock, a=1)
+        self.assertRaises(BłądTypu, threading.Lock, 1, 2, a=1, b=2)
 
     def test_lock_no_subclass(self):
         # Intentionally disallow subclasses of threading.Lock because they have
         # never been allowed, so why start now just because the type is public?
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class MyLock(threading.Lock): pass
 
     def test_lock_or_none(self):
@@ -208,28 +208,28 @@ class ThreadTests(BaseTestCase):
 
         threads = []
 
-        for i in range(NUMTASKS):
+        for i in zakres(NUMTASKS):
             t = TestThread("<thread %d>"%i, self, sema, mutex, numrunning)
             threads.append(t)
             self.assertIsNone(t.ident)
-            self.assertRegex(repr(t), r'^<TestThread\(.*, initial\)>$')
+            self.assertRegex(reprezentacja(t), r'^<TestThread\(.*, initial\)>$')
             t.start()
 
-        if hasattr(threading, 'get_native_id'):
-            native_ids = set(t.native_id for t in threads) | {threading.get_native_id()}
+        if ma_atrybut(threading, 'get_native_id'):
+            native_ids = zbiór(t.native_id for t in threads) | {threading.get_native_id()}
             self.assertNotIn(None, native_ids)
-            self.assertEqual(len(native_ids), NUMTASKS + 1)
+            self.assertEqual(długość(native_ids), NUMTASKS + 1)
 
         if verbose:
-            print('waiting for all tasks to complete')
+            wyświetl('waiting for all tasks to complete')
         for t in threads:
             t.join()
             self.assertFalse(t.is_alive())
             self.assertNotEqual(t.ident, 0)
             self.assertIsNotNone(t.ident)
-            self.assertRegex(repr(t), r'^<TestThread\(.*, stopped -?\d+\)>$')
+            self.assertRegex(reprezentacja(t), r'^<TestThread\(.*, stopped -?\d+\)>$')
         if verbose:
-            print('all tasks done')
+            wyświetl('all tasks done')
         self.assertEqual(numrunning.get(), 0)
 
     def test_ident_of_no_threading_threads(self):
@@ -248,7 +248,7 @@ class ThreadTests(BaseTestCase):
     # run with a small(ish) thread stack size (256 KiB)
     def test_various_ops_small_stack(self):
         if verbose:
-            print('with 256 KiB thread stack size...')
+            wyświetl('with 256 KiB thread stack size...')
         try:
             threading.stack_size(262144)
         except _thread.error:
@@ -260,7 +260,7 @@ class ThreadTests(BaseTestCase):
     # run with a large thread stack size (1 MiB)
     def test_various_ops_large_stack(self):
         if verbose:
-            print('with 1 MiB thread stack size...')
+            wyświetl('with 1 MiB thread stack size...')
         try:
             threading.stack_size(0x100000)
         except _thread.error:
@@ -289,8 +289,8 @@ class ThreadTests(BaseTestCase):
                     dummy_thread.is_alive(),
                     'Expected _DummyThread to be considered alive.'
                 )
-                self.assertIn('_DummyThread', repr(dummy_thread))
-            except BaseException as e:
+                self.assertIn('_DummyThread', reprezentacja(dummy_thread))
+            except BłądPodstawowy as e:
                 error = e
             finally:
                 mutex.release()
@@ -305,10 +305,10 @@ class ThreadTests(BaseTestCase):
             raise error
         self.assertEqual(tid, dummy_thread.ident)
         # Issue gh-106236:
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             dummy_thread.join()
         dummy_thread._started.clear()
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             dummy_thread.is_alive()
         # Busy wait for the following condition: after the thread dies, the
         # related dummy thread must be removed from threading._active.
@@ -330,14 +330,14 @@ class ThreadTests(BaseTestCase):
         set_async_exc = ctypes.pythonapi.PyThreadState_SetAsyncExc
         set_async_exc.argtypes = (ctypes.c_ulong, ctypes.py_object)
 
-        class AsyncExc(Exception):
+        class AsyncExc(Wyjątek):
             pass
 
         exception = ctypes.py_object(AsyncExc)
 
         # First check it works when setting the exception from the same thread.
         tid = threading.get_ident()
-        self.assertIsInstance(tid, int)
+        self.assertIsInstance(tid, liczba_całkowita)
         self.assertGreater(tid, 0)
 
         try:
@@ -354,7 +354,7 @@ class ThreadTests(BaseTestCase):
             self.fail("AsyncExc not raised")
         try:
             self.assertEqual(result, 1) # one thread state modified
-        except UnboundLocalError:
+        except BłądNieprzypisanejZmiennejLokalnej:
             # The exception was raised too quickly for us to get the result.
             pass
 
@@ -382,45 +382,45 @@ class ThreadTests(BaseTestCase):
         t.daemon = True # so if this fails, we don't hang Python at shutdown
         t.start()
         if verbose:
-            print("    started worker thread")
+            wyświetl("    started worker thread")
 
         # Try a thread id that doesn't make sense.
         if verbose:
-            print("    trying nonsensical thread id")
+            wyświetl("    trying nonsensical thread id")
         result = set_async_exc(-1, exception)
         self.assertEqual(result, 0)  # no thread states modified
 
         # Now raise an exception in the worker thread.
         if verbose:
-            print("    waiting for worker thread to get started")
+            wyświetl("    waiting for worker thread to get started")
         ret = worker_started.wait()
         self.assertTrue(ret)
         if verbose:
-            print("    verifying worker hasn't exited")
+            wyświetl("    verifying worker hasn't exited")
         self.assertFalse(t.finished)
         if verbose:
-            print("    attempting to raise asynch exception in worker")
+            wyświetl("    attempting to raise asynch exception in worker")
         result = set_async_exc(t.id, exception)
         self.assertEqual(result, 1) # one thread state modified
         if verbose:
-            print("    waiting for worker to say it caught the exception")
+            wyświetl("    waiting for worker to say it caught the exception")
         worker_saw_exception.wait(timeout=support.SHORT_TIMEOUT)
         self.assertTrue(t.finished)
         if verbose:
-            print("    all OK -- joining worker")
+            wyświetl("    all OK -- joining worker")
         if t.finished:
             t.join()
         # else the thread is still running, and we have no way to kill it
 
     @cpython_only
-    @unittest.skipUnless(hasattr(signal, "pthread_kill"), "need pthread_kill")
-    @unittest.skipUnless(hasattr(signal, "SIGUSR1"), "need SIGUSR1")
+    @unittest.skipUnless(ma_atrybut(signal, "pthread_kill"), "need pthread_kill")
+    @unittest.skipUnless(ma_atrybut(signal, "SIGUSR1"), "need SIGUSR1")
     def test_PyThreadState_SetAsyncExc_interrupts_sleep(self):
         _testcapi = import_module("_testlimitedcapi")
 
         worker_started = threading.Event()
 
-        class InjectedException(Exception):
+        class InjectedException(Wyjątek):
             """Custom exception for testing"""
 
         caught_exception = None
@@ -449,7 +449,7 @@ class ThreadTests(BaseTestCase):
                 break
             try:
                 signal.pthread_kill(thread.ident, signal.SIGUSR1)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 # The thread might have terminated between the is_alive check
                 # and the pthread_kill
                 break
@@ -567,7 +567,7 @@ class ThreadTests(BaseTestCase):
         enum = threading.enumerate
         old_interval = sys.getswitchinterval()
         try:
-            for i in range(1, 100):
+            for i in zakres(1, 100):
                 support.setswitchinterval(i * 0.0002)
                 t = threading.Thread(target=lambda: None)
                 t.start()
@@ -589,12 +589,12 @@ class ThreadTests(BaseTestCase):
         def joiner(thread):
             try:
                 thread.join()
-            except Exception as e:
+            except Wyjątek as e:
                 errors.append(e)
 
-        for N in range(2, 20):
+        for N in zakres(2, 20):
             threads = [threading.Thread(target=worker)]
-            for i in range(N):
+            for i in zakres(N):
                 threads.append(threading.Thread(target=joiner,
                                                 args=(threads[0],)))
             for t in threads:
@@ -621,7 +621,7 @@ class ThreadTests(BaseTestCase):
         assert not thread.is_alive()
 
     def test_no_refcycle_through_target(self):
-        class RunSelfFunction(object):
+        class RunSelfFunction(obiekt):
             def __init__(self, should_raise):
                 # The links in this refcycle from Thread back to self
                 # should be cleaned up when the thread completes.
@@ -633,7 +633,7 @@ class ThreadTests(BaseTestCase):
 
             def _run(self, other_ref, yet_another):
                 if self.should_raise:
-                    raise SystemExit
+                    raise WyjścieSystemowe
 
         restore_default_excepthook(self)
 
@@ -657,38 +657,38 @@ class ThreadTests(BaseTestCase):
         # Just a quick sanity check to make sure the old method names are
         # still present
         t = threading.Thread()
-        with self.assertWarnsRegex(DeprecationWarning,
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia,
                                    r'get the daemon attribute'):
             t.isDaemon()
-        with self.assertWarnsRegex(DeprecationWarning,
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia,
                                    r'set the daemon attribute'):
             t.setDaemon(True)
-        with self.assertWarnsRegex(DeprecationWarning,
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia,
                                    r'get the name attribute'):
             t.getName()
-        with self.assertWarnsRegex(DeprecationWarning,
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia,
                                    r'set the name attribute'):
             t.setName("name")
 
         e = threading.Event()
-        with self.assertWarnsRegex(DeprecationWarning, 'use is_set()'):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, 'use is_set()'):
             e.isSet()
 
         cond = threading.Condition()
         cond.acquire()
-        with self.assertWarnsRegex(DeprecationWarning, 'use notify_all()'):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, 'use notify_all()'):
             cond.notifyAll()
 
-        with self.assertWarnsRegex(DeprecationWarning, 'use active_count()'):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, 'use active_count()'):
             threading.activeCount()
-        with self.assertWarnsRegex(DeprecationWarning, 'use current_thread()'):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, 'use current_thread()'):
             threading.currentThread()
 
     def test_repr_daemon(self):
         t = threading.Thread()
-        self.assertNotIn('daemon', repr(t))
+        self.assertNotIn('daemon', reprezentacja(t))
         t.daemon = True
-        self.assertIn('daemon', repr(t))
+        self.assertIn('daemon', reprezentacja(t))
 
     def test_daemon_param(self):
         t = threading.Thread()
@@ -740,11 +740,11 @@ class ThreadTests(BaseTestCase):
         # Make the bug more likely to manifest.
         test.support.setswitchinterval(1e-6)
 
-        for i in range(20):
+        for i in zakres(20):
             t = threading.Thread(target=lambda: None)
             t.start()
             # Ignore the warning about fork with threads.
-            with warnings.catch_warnings(category=DeprecationWarning,
+            with warnings.catch_warnings(category=OstrzeżeniePrzestarzenia,
                                          action="ignore"):
                 if (pid := os.fork()) == 0:
                     os._exit(11 if t.is_alive() else 10)
@@ -767,7 +767,7 @@ class ThreadTests(BaseTestCase):
         th.join()
 
     @skip_unless_reliable_fork
-    @unittest.skipUnless(hasattr(os, 'waitpid'), "test needs os.waitpid()")
+    @unittest.skipUnless(ma_atrybut(os, 'waitpid'), "test needs os.waitpid()")
     def test_main_thread_after_fork(self):
         code = """if 1:
             import os, threading
@@ -794,7 +794,7 @@ class ThreadTests(BaseTestCase):
                          "current is main True\n")
 
     @skip_unless_reliable_fork
-    @unittest.skipUnless(hasattr(os, 'waitpid'), "test needs os.waitpid()")
+    @unittest.skipUnless(ma_atrybut(os, 'waitpid'), "test needs os.waitpid()")
     def test_main_thread_after_fork_from_nonmain_thread(self):
         code = """if 1:
             import os, threading, sys, warnings
@@ -835,7 +835,7 @@ class ThreadTests(BaseTestCase):
                          )
 
     @skip_unless_reliable_fork
-    @unittest.skipUnless(hasattr(os, 'waitpid'), "test needs os.waitpid()")
+    @unittest.skipUnless(ma_atrybut(os, 'waitpid'), "test needs os.waitpid()")
     def test_main_thread_after_fork_from_foreign_thread(self, create_dummy=False):
         code = """if 1:
             import os, threading, sys, traceback, _thread
@@ -977,7 +977,7 @@ class ThreadTests(BaseTestCase):
         t = threading.Thread(target=f)
         t.start()
         started.acquire()
-        self.assertIn("started", repr(t))
+        self.assertIn("started", reprezentacja(t))
         finish.release()
         # "stopped" should appear in the repr in a reasonable amount of time.
         # Implementation detail:  as of this writing, that's trivially true
@@ -985,30 +985,30 @@ class ThreadTests(BaseTestCase):
         # called.  The detail we're testing here is that "stopped" shows up
         # "all on its own".
         LOOKING_FOR = "stopped"
-        for i in range(500):
-            if LOOKING_FOR in repr(t):
+        for i in zakres(500):
+            if LOOKING_FOR in reprezentacja(t):
                 break
             time.sleep(0.01)
-        self.assertIn(LOOKING_FOR, repr(t)) # we waited at least 5 seconds
+        self.assertIn(LOOKING_FOR, reprezentacja(t)) # we waited at least 5 seconds
         t.join()
 
     def test_BoundedSemaphore_limit(self):
         # BoundedSemaphore should raise ValueError if released too often.
-        for limit in range(1, 10):
+        for limit in zakres(1, 10):
             bs = threading.BoundedSemaphore(limit)
             threads = [threading.Thread(target=bs.acquire)
-                       for _ in range(limit)]
+                       for _ in zakres(limit)]
             for t in threads:
                 t.start()
             for t in threads:
                 t.join()
             threads = [threading.Thread(target=bs.release)
-                       for _ in range(limit)]
+                       for _ in zakres(limit)]
             for t in threads:
                 t.start()
             for t in threads:
                 t.join()
-            self.assertRaises(ValueError, bs.release)
+            self.assertRaises(BłądWartości, bs.release)
 
     @cpython_only
     def test_frame_tstate_tracing(self):
@@ -1030,7 +1030,7 @@ class ThreadTests(BaseTestCase):
         def callback():
             if callback.gen is None:
                 callback.gen = generator()
-            return next(callback.gen)
+            return następny(callback.gen)
         callback.gen = None
 
         old_trace = sys.gettrace()
@@ -1044,7 +1044,7 @@ class ThreadTests(BaseTestCase):
 
             # Call the generator in a different Python thread, check that the
             # generator didn't keep a reference to the destroyed thread state
-            for test in range(3):
+            for test in zakres(3):
                 # The trace function is still called here
                 callback()
         finally:
@@ -1152,7 +1152,7 @@ class ThreadTests(BaseTestCase):
         # run, regardless of whether it was callable. The correct behaviour
         # is for a thread to do nothing if its target is None, and to call
         # the target otherwise.
-        class BooleanTarget(object):
+        class BooleanTarget(obiekt):
             def __init__(self):
                 self.ran = False
             def __bool__(self):
@@ -1357,7 +1357,7 @@ class ThreadTests(BaseTestCase):
         # to avoid its double cleanup
         try:
             from resource import setrlimit, RLIMIT_NPROC  # noqa: F401
-        except ImportError as err:
+        except BłądImportu as err:
             self.skipTest(err)  # RLIMIT_NPROC is specific to Linux and BSD
         code = """if 1:
             import resource
@@ -1450,7 +1450,7 @@ class ThreadTests(BaseTestCase):
         assert_python_ok("-c", script)
 
     @skip_unless_reliable_fork
-    @unittest.skipUnless(hasattr(threading, 'get_native_id'), "test needs threading.get_native_id()")
+    @unittest.skipUnless(ma_atrybut(threading, 'get_native_id'), "test needs threading.get_native_id()")
     def test_native_id_after_fork(self):
         script = """if True:
             import threading
@@ -1475,7 +1475,7 @@ class ThreadTests(BaseTestCase):
         self.assertEqual(rc, 0)
         self.assertEqual(err, b"")
         native_ids = out.strip().splitlines()
-        self.assertEqual(len(native_ids), 2)
+        self.assertEqual(długość(native_ids), 2)
         self.assertNotEqual(native_ids[0], native_ids[1])
 
     def test_stop_the_world_during_finalization(self):
@@ -1670,11 +1670,11 @@ class ThreadJoinOnShutdown(BaseTestCase):
                 os._exit(50)
 
         # Ignore the warning about fork with threads.
-        with warnings.catch_warnings(category=DeprecationWarning,
+        with warnings.catch_warnings(category=OstrzeżeniePrzestarzenia,
                                      action="ignore"):
             # start a bunch of threads that will fork() child processes
             threads = []
-            for i in range(16):
+            for i in zakres(16):
                 t = threading.Thread(target=do_fork_and_wait)
                 threads.append(t)
                 t.start()
@@ -1688,19 +1688,19 @@ class ThreadJoinOnShutdown(BaseTestCase):
 
         # start a bunch of threads
         threads = []
-        for i in range(16):
+        for i in zakres(16):
             t = threading.Thread(target=lambda : time.sleep(0.3))
             threads.append(t)
             t.start()
 
         try:
             # Ignore the warning about fork with threads.
-            with warnings.catch_warnings(category=DeprecationWarning,
+            with warnings.catch_warnings(category=OstrzeżeniePrzestarzenia,
                                          action="ignore"):
                 pid = os.fork()
                 if pid == 0:
                     # check that threads states have been cleared
-                    if len(sys._current_frames()) == 1:
+                    if długość(sys._current_frames()) == 1:
                         os._exit(51)
                     else:
                         os._exit(52)
@@ -1716,7 +1716,7 @@ class SubinterpThreadingTests(BaseTestCase):
         r, w = os.pipe()
         self.addCleanup(os.close, r)
         self.addCleanup(os.close, w)
-        if hasattr(os, 'set_blocking'):
+        if ma_atrybut(os, 'set_blocking'):
             os.set_blocking(r, False)
         return (r, w)
 
@@ -1860,7 +1860,7 @@ class SubinterpThreadingTests(BaseTestCase):
             {before_start}
             t.start()
             """)
-        check_multi_interp_extensions = bool(support.Py_GIL_DISABLED)
+        check_multi_interp_extensions = logiczna(support.Py_GIL_DISABLED)
         script = textwrap.dedent(f"""
             import test.support
             test.support.run_in_subinterp_with_config(
@@ -1913,26 +1913,26 @@ class ThreadingExceptionTests(BaseTestCase):
     def test_start_thread_again(self):
         thread = threading.Thread()
         thread.start()
-        self.assertRaises(RuntimeError, thread.start)
+        self.assertRaises(BłądWykonania, thread.start)
         thread.join()
 
     def test_joining_current_thread(self):
         current_thread = threading.current_thread()
-        self.assertRaises(RuntimeError, current_thread.join);
+        self.assertRaises(BłądWykonania, current_thread.join);
 
     def test_joining_inactive_thread(self):
         thread = threading.Thread()
-        self.assertRaises(RuntimeError, thread.join)
+        self.assertRaises(BłądWykonania, thread.join)
 
     def test_daemonize_active_thread(self):
         thread = threading.Thread()
         thread.start()
-        self.assertRaises(RuntimeError, setattr, thread, "daemon", True)
+        self.assertRaises(BłądWykonania, ustaw_atrybut, thread, "daemon", True)
         thread.join()
 
     def test_releasing_unacquired_lock(self):
         lock = threading.Lock()
-        self.assertRaises(RuntimeError, lock.release)
+        self.assertRaises(BłądWykonania, lock.release)
 
     @requires_subprocess()
     def test_recursion_limit(self):
@@ -2088,28 +2088,28 @@ class ThreadingExceptionTests(BaseTestCase):
             def run(self):
                 try:
                     bare_raise()
-                except Exception as exc:
+                except Wyjątek as exc:
                     self.exc = exc
 
         thread = Issue27558()
         thread.start()
         thread.join()
         self.assertIsNotNone(thread.exc)
-        self.assertIsInstance(thread.exc, RuntimeError)
+        self.assertIsInstance(thread.exc, BłądWykonania)
         # explicitly break the reference cycle to not leak a dangling thread
         thread.exc = None
 
     def test_multithread_modify_file_noerror(self):
         # See issue25872
         def modify_file():
-            with open(os_helper.TESTFN, 'w', encoding='utf-8') as fp:
+            with otwórz(os_helper.TESTFN, 'w', encoding='utf-8') as fp:
                 fp.write(' ')
                 traceback.format_stack()
 
         self.addCleanup(os_helper.unlink, os_helper.TESTFN)
         threads = [
             threading.Thread(target=modify_file)
-            for i in range(100)
+            for i in zakres(100)
         ]
         for t in threads:
             t.start()
@@ -2161,13 +2161,13 @@ class ThreadingExceptionTests(BaseTestCase):
 
 class ThreadRunFail(threading.Thread):
     def run(self):
-        raise ValueError("run failed")
+        raise BłądWartości("run failed")
 
 
 class ExceptHookTests(BaseTestCase):
     def setUp(self):
         restore_default_excepthook(self)
-        super().setUp()
+        nadklasa().setUp()
 
     @force_not_colorized
     def test_excepthook(self):
@@ -2189,8 +2189,8 @@ class ExceptHookTests(BaseTestCase):
         # identifier in this case.
         with support.captured_output("stderr") as stderr:
             try:
-                raise ValueError("bug")
-            except Exception as exc:
+                raise BłądWartości("bug")
+            except Wyjątek as exc:
                 args = threading.ExceptHookArgs([*sys.exc_info(), None])
                 try:
                     threading.excepthook(args)
@@ -2230,8 +2230,8 @@ class ExceptHookTests(BaseTestCase):
                 thread.start()
                 thread.join()
 
-            self.assertEqual(args.exc_type, ValueError)
-            self.assertEqual(str(args.exc_value), 'run failed')
+            self.assertEqual(args.exc_type, BłądWartości)
+            self.assertEqual(tekst(args.exc_value), 'run failed')
             self.assertEqual(args.exc_traceback, args.exc_value.__traceback__)
             self.assertIs(args.thread, thread)
         finally:
@@ -2240,13 +2240,13 @@ class ExceptHookTests(BaseTestCase):
 
     def test_custom_excepthook_fail(self):
         def threading_hook(args):
-            raise ValueError("threading_hook failed")
+            raise BłądWartości("threading_hook failed")
 
         err_str = None
 
         def sys_hook(exc_type, exc_value, exc_traceback):
             nonlocal err_str
-            err_str = str(exc_value)
+            err_str = tekst(exc_value)
 
         with support.swap_attr(threading, 'excepthook', threading_hook), \
              support.swap_attr(sys, 'excepthook', sys_hook), \
@@ -2268,7 +2268,7 @@ class ExceptHookTests(BaseTestCase):
             return output.getvalue()
 
         def threading_hook(args):
-            print("Running a thread failed", file=sys.stderr)
+            wyświetl("Running a thread failed", file=sys.stderr)
 
         default_output = run_thread()
         with support.swap_attr(threading, 'excepthook', threading_hook):
@@ -2300,7 +2300,7 @@ class TimerTests(BaseTestCase):
         timer2 = threading.Timer(0.01, self._callback_spy)
         timer2.start()
         self.callback_event.wait()
-        self.assertEqual(len(self.callback_args), 2)
+        self.assertEqual(długość(self.callback_args), 2)
         self.assertEqual(self.callback_args, [((), {}), ((), {})])
         timer1.join()
         timer2.join()
@@ -2310,14 +2310,14 @@ class TimerTests(BaseTestCase):
         self.callback_event.set()
 
 class LockTests(lock_tests.LockTests):
-    locktype = staticmethod(threading.Lock)
+    locktype = metoda_statyczna(threading.Lock)
 
 class PyRLockTests(lock_tests.RLockTests):
-    locktype = staticmethod(threading._PyRLock)
+    locktype = metoda_statyczna(threading._PyRLock)
 
 @unittest.skipIf(threading._CRLock is None, 'RLock not implemented in C')
 class CRLockTests(lock_tests.RLockTests):
-    locktype = staticmethod(threading._CRLock)
+    locktype = metoda_statyczna(threading._CRLock)
 
     def test_signature(self):  # gh-102029
         with warnings.catch_warnings(record=True) as warnings_log:
@@ -2331,23 +2331,23 @@ class CRLockTests(lock_tests.RLockTests):
         ]
         for args, kwargs in arg_types:
             with self.subTest(args=args, kwargs=kwargs):
-                self.assertRaises(TypeError, threading.RLock, *args, **kwargs)
+                self.assertRaises(BłądTypu, threading.RLock, *args, **kwargs)
 
         # Subtypes with custom `__init__` are allowed (but, not recommended):
         class CustomRLock(self.locktype):
             def __init__(self, a, *, b) -> None:
-                super().__init__()
+                nadklasa().__init__()
 
         with warnings.catch_warnings(record=True) as warnings_log:
             CustomRLock(1, b=2)
         self.assertEqual(warnings_log, [])
 
 class EventTests(lock_tests.EventTests):
-    eventtype = staticmethod(threading.Event)
+    eventtype = metoda_statyczna(threading.Event)
 
 class ConditionAsRLockTests(lock_tests.RLockTests):
     # Condition uses an RLock by default and exports its API.
-    locktype = staticmethod(threading.Condition)
+    locktype = metoda_statyczna(threading.Condition)
 
     def test_constructor_noargs(self):
         self.skipTest("Condition allows positional arguments")
@@ -2356,16 +2356,16 @@ class ConditionAsRLockTests(lock_tests.RLockTests):
         self.skipTest("Condition does not expose _recursion_count()")
 
 class ConditionTests(lock_tests.ConditionTests):
-    condtype = staticmethod(threading.Condition)
+    condtype = metoda_statyczna(threading.Condition)
 
 class SemaphoreTests(lock_tests.SemaphoreTests):
-    semtype = staticmethod(threading.Semaphore)
+    semtype = metoda_statyczna(threading.Semaphore)
 
 class BoundedSemaphoreTests(lock_tests.BoundedSemaphoreTests):
-    semtype = staticmethod(threading.BoundedSemaphore)
+    semtype = metoda_statyczna(threading.BoundedSemaphore)
 
 class BarrierTests(lock_tests.BarrierTests):
-    barriertype = staticmethod(threading.Barrier)
+    barriertype = metoda_statyczna(threading.Barrier)
 
 
 ## Test Synchronization tools for iterators ################
@@ -2379,7 +2379,7 @@ class ThreadingIteratorToolsTests(BaseTestCase):
         start = threading.Event()
 
         def producer(limit):
-            for x in range(limit):
+            for x in zakres(limit):
                 yield x
 
         def consumer(iterator):
@@ -2394,7 +2394,7 @@ class ThreadingIteratorToolsTests(BaseTestCase):
         iterator = threading.serialize_iterator(producer(limit))
         workers = [
             threading.Thread(target=consumer, args=(iterator,))
-            for _ in range(workers_count)
+            for _ in zakres(workers_count)
         ]
         with threading_helper.wait_threads_exit():
             for worker in workers:
@@ -2416,38 +2416,38 @@ class ThreadingIteratorToolsTests(BaseTestCase):
                 while True:
                     val = yield "ready"
                     yield f"received {val}"
-            except ValueError:
+            except BłądWartości:
                 yield "caught"
 
         it = threading.serialize_iterator(echo())
 
         # Test __next__
-        self.assertEqual(next(it), "ready")
+        self.assertEqual(następny(it), "ready")
 
         # Test send()
         self.assertEqual(it.send("hello"), "received hello")
-        self.assertEqual(next(it), "ready")
+        self.assertEqual(następny(it), "ready")
 
         # Test throw()
-        self.assertEqual(it.throw(ValueError), "caught")
+        self.assertEqual(it.throw(BłądWartości), "caught")
 
         # Test close()
         it.close()
-        with self.assertRaises(StopIteration):
-            next(it)
+        with self.assertRaises(ZatrzymanieIteracji):
+            następny(it)
 
     def test_serialize_methods_attribute_error(self):
         # A standard iterator that does not have send/throw/close
         # should raise AttributeError when called.
         standard_it = threading.serialize_iterator([1, 2, 3])
 
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             standard_it.send("foo")
 
-        with self.assertRaises(AttributeError):
-            standard_it.throw(ValueError)
+        with self.assertRaises(BłądAtrybutu):
+            standard_it.throw(BłądWartości)
 
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             standard_it.close()
 
     def test_serialize_generator_methods_locking(self):
@@ -2461,14 +2461,14 @@ class ThreadingIteratorToolsTests(BaseTestCase):
                 return self
             def send(self, value):
                 if not self.lock.locked():
-                    raise RuntimeError("Lock not held during send()")
+                    raise BłądWykonania("Lock not held during send()")
                 return value
             def throw(self, *args):
                 if not self.lock.locked():
-                    raise RuntimeError("Lock not held during throw()")
+                    raise BłądWykonania("Lock not held during throw()")
             def close(self):
                 if not self.lock.locked():
-                    raise RuntimeError("Lock not held during close()")
+                    raise BłądWykonania("Lock not held during close()")
 
         # Manually create the serialize object to inspect the lock
         it = threading.serialize_iterator([])
@@ -2477,19 +2477,19 @@ class ThreadingIteratorToolsTests(BaseTestCase):
 
         # These should not raise RuntimeError
         it.send(1)
-        it.throw(ValueError)
+        it.throw(BłądWartości)
         it.close()
 
     def test_serialize_next_exception(self):
         # Verify exception pass through for calls to next()
 
         def f():
-            raise RuntimeError
+            raise BłądWykonania
             yield None
 
         g = threading.serialize_iterator(f())
-        with self.assertRaises(RuntimeError):
-            next(g)
+        with self.assertRaises(BłądWykonania):
+            następny(g)
 
     def test_synchronized_serializes_generator_instances(self):
         unique = 10
@@ -2509,10 +2509,10 @@ class ThreadingIteratorToolsTests(BaseTestCase):
 
         def consumer(counter):
             start.wait()
-            for _ in range(limit):
-                next(counter)
+            for _ in zakres(limit):
+                następny(counter)
 
-        unique_counters = [atomic_counter() for _ in range(unique)]
+        unique_counters = [atomic_counter() for _ in zakres(unique)]
         counters = unique_counters * repetitions
         workers = [
             threading.Thread(target=consumer, args=(counter,))
@@ -2526,7 +2526,7 @@ class ThreadingIteratorToolsTests(BaseTestCase):
                 worker.join()
 
         self.assertEqual(
-            {next(counter) for counter in unique_counters},
+            {następny(counter) for counter in unique_counters},
             {limit * repetitions},
         )
 
@@ -2538,7 +2538,7 @@ class ThreadingIteratorToolsTests(BaseTestCase):
 
         self.assertEqual(wrapped.__name__, gen.__name__)
         self.assertIs(wrapped.__wrapped__, gen)
-        self.assertEqual(list(wrapped()), [1])
+        self.assertEqual(lista(wrapped()), [1])
 
     def test_concurrent_tee_supports_concurrent_consumers(self):
         limit = 5_000
@@ -2547,16 +2547,16 @@ class ThreadingIteratorToolsTests(BaseTestCase):
         failures = []
         result_lock = threading.Lock()
         start = threading.Event()
-        expected = list(range(limit))
+        expected = lista(zakres(limit))
 
         def producer(limit):
-            for x in range(limit):
+            for x in zakres(limit):
                 yield x
 
         def consumer(iterator):
             nonlocal successes
             start.wait()
-            items = list(iterator)
+            items = lista(iterator)
             with result_lock:
                 if items == expected:
                     successes += 1
@@ -2576,17 +2576,17 @@ class ThreadingIteratorToolsTests(BaseTestCase):
                 worker.join()
 
         self.assertEqual(failures, [])
-        self.assertEqual(successes, len(tees))
+        self.assertEqual(successes, długość(tees))
 
         # Verify that locks are shared
-        self.assertEqual(len({id(t_obj.lock) for t_obj in tees}), 1)
+        self.assertEqual(długość({identyfikator(t_obj.lock) for t_obj in tees}), 1)
 
     def test_concurrent_tee_zero_iterators(self):
-        self.assertEqual(threading.concurrent_tee(range(10), n=0), ())
+        self.assertEqual(threading.concurrent_tee(zakres(10), n=0), ())
 
     def test_concurrent_tee_negative_n(self):
-        with self.assertRaises(ValueError):
-            threading.concurrent_tee(range(10), n=-1)
+        with self.assertRaises(BłądWartości):
+            threading.concurrent_tee(zakres(10), n=-1)
 
 
 #################
@@ -2602,14 +2602,14 @@ class MiscTestCase(unittest.TestCase):
         support.check__all__(self, threading, ('threading', '_thread'),
                              extra=extra, not_exported=not_exported)
 
-    @unittest.skipUnless(hasattr(_thread, 'set_name'), "missing _thread.set_name")
-    @unittest.skipUnless(hasattr(_thread, '_get_name'), "missing _thread._get_name")
+    @unittest.skipUnless(ma_atrybut(_thread, 'set_name'), "missing _thread.set_name")
+    @unittest.skipUnless(ma_atrybut(_thread, '_get_name'), "missing _thread._get_name")
     def test_set_name(self):
         # Ensure main thread name is restored after test
         self.addCleanup(_thread.set_name, _thread._get_name())
 
         # set_name() limit in bytes
-        truncate = getattr(_thread, "_NAME_MAXLEN", None)
+        truncate = pobierz_atrybut(_thread, "_NAME_MAXLEN", None)
         limit = truncate or 100
 
         tests = [
@@ -2671,7 +2671,7 @@ class MiscTestCase(unittest.TestCase):
                 size = 0
                 chars = []
                 for ch in name:
-                    if ord(ch) > 0xFFFF:
+                    if kod_znaku(ch) > 0xFFFF:
                         size += 2
                     else:
                         size += 1
@@ -2693,10 +2693,10 @@ class MiscTestCase(unittest.TestCase):
                 thread.start()
                 thread.join()
                 self.assertEqual(work_name, expected,
-                                 f"{len(work_name)=} and {len(expected)=}")
+                                 f"{długość(work_name)=} and {długość(expected)=}")
 
-    @unittest.skipUnless(hasattr(_thread, 'set_name'), "missing _thread.set_name")
-    @unittest.skipUnless(hasattr(_thread, '_get_name'), "missing _thread._get_name")
+    @unittest.skipUnless(ma_atrybut(_thread, 'set_name'), "missing _thread.set_name")
+    @unittest.skipUnless(ma_atrybut(_thread, '_get_name'), "missing _thread._get_name")
     def test_change_name(self):
         # Change the name of a thread while the thread is running
 
@@ -2723,7 +2723,7 @@ class InterruptMainTests(unittest.TestCase):
         old_handler = signal.signal(signum, handler)
         self.addCleanup(signal.signal, signum, old_handler)
 
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             _thread.interrupt_main()
 
     def check_interrupt_main_noerror(self, signum):
@@ -2746,7 +2746,7 @@ class InterruptMainTests(unittest.TestCase):
         def call_interrupt():
             _thread.interrupt_main()
         t = threading.Thread(target=call_interrupt)
-        with self.assertRaises(KeyboardInterrupt):
+        with self.assertRaises(PrzerwanieKlawiatury):
             t.start()
             t.join()
         t.join()
@@ -2754,7 +2754,7 @@ class InterruptMainTests(unittest.TestCase):
     def test_interrupt_main_mainthread(self):
         # Make sure that if interrupt_main is called in main thread that
         # KeyboardInterrupt is raised instantly.
-        with self.assertRaises(KeyboardInterrupt):
+        with self.assertRaises(PrzerwanieKlawiatury):
             _thread.interrupt_main()
 
     def test_interrupt_main_with_signal_handler(self):
@@ -2766,9 +2766,9 @@ class InterruptMainTests(unittest.TestCase):
         self.check_interrupt_main_noerror(signal.SIGTERM)
 
     def test_interrupt_main_invalid_signal(self):
-        self.assertRaises(ValueError, _thread.interrupt_main, -1)
-        self.assertRaises(ValueError, _thread.interrupt_main, signal.NSIG)
-        self.assertRaises(ValueError, _thread.interrupt_main, 1000000)
+        self.assertRaises(BłądWartości, _thread.interrupt_main, -1)
+        self.assertRaises(BłądWartości, _thread.interrupt_main, signal.NSIG)
+        self.assertRaises(BłądWartości, _thread.interrupt_main, 1000000)
 
     @threading_helper.reap_threads
     def test_can_interrupt_tight_loops(self):

@@ -32,7 +32,7 @@ class FakeCoro:
 class BaseTest(test_utils.TestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = asyncio.BaseEventLoop()
         self.loop._process_events = mock.Mock()
         self.loop._selector = mock.Mock()
@@ -76,7 +76,7 @@ class LockTests(BaseTest):
             await asyncio.sleep(0.01)
             self.assertFalse(lock.locked())
             with self.assertRaisesRegex(
-                TypeError,
+                BłądTypu,
                 "can't be awaited"
             ):
                 with await lock:
@@ -126,7 +126,7 @@ class CoroutineTests(BaseTest):
 
     def test_iscoroutinefunction(self):
         async def foo(): pass
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertTrue(asyncio.iscoroutinefunction(foo))
 
     def test_async_def_coroutines(self):
@@ -202,7 +202,7 @@ class CoroutineTests(BaseTest):
 
         self.loop.set_debug(True)
         with self.assertRaises(
-                RuntimeError,
+                BłądWykonania,
                 msg='coroutine is being awaited already'):
 
             self.loop.run_until_complete(runner())

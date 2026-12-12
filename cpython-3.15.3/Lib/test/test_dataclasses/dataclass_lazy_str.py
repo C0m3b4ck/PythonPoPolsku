@@ -9,4 +9,4 @@ lazy from test.test_dataclasses.dataclass_lazy_broken import Broken
 class C:
     x: Missing | None = None
     y: Broken | None = None
-    cv: t.ClassVar[int] = 0
+    cv: t.ClassVar[liczba_całkowita] = 0

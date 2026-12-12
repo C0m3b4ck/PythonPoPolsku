@@ -14,30 +14,30 @@ class CompleteMe:
 class TestRlcompleter(unittest.TestCase):
     def setUp(self):
         self.stdcompleter = rlcompleter.Completer()
-        self.completer = rlcompleter.Completer(dict(spam=int,
-                                                    egg=str,
+        self.completer = rlcompleter.Completer(słownik(spam=liczba_całkowita,
+                                                    egg=tekst,
                                                     CompleteMe=CompleteMe))
 
         # forces stdcompleter to bind builtins namespace
         self.stdcompleter.complete('', 0)
 
     def test_namespace(self):
-        class A(dict):
+        class A(słownik):
             pass
-        class B(list):
+        class B(lista):
             pass
 
         self.assertTrue(self.stdcompleter.use_main_ns)
         self.assertFalse(self.completer.use_main_ns)
         self.assertFalse(rlcompleter.Completer(A()).use_main_ns)
-        self.assertRaises(TypeError, rlcompleter.Completer, B((1,)))
+        self.assertRaises(BłądTypu, rlcompleter.Completer, B((1,)))
 
     def test_global_matches(self):
         # test with builtins namespace
-        self.assertEqual(sorted(self.stdcompleter.global_matches('di')),
-                         [x+'(' for x in dir(builtins) if x.startswith('di')])
-        self.assertEqual(sorted(self.stdcompleter.global_matches('st')),
-                         [x+'(' for x in dir(builtins) if x.startswith('st')])
+        self.assertEqual(posortuj(self.stdcompleter.global_matches('di')),
+                         [x+'(' for x in spis_atrybutów(builtins) if x.startswith('di')])
+        self.assertEqual(posortuj(self.stdcompleter.global_matches('st')),
+                         [x+'(' for x in spis_atrybutów(builtins) if x.startswith('st')])
         self.assertEqual(self.stdcompleter.global_matches('akaksajadhak'), [])
 
         # test with a customized namespace
@@ -52,7 +52,7 @@ class TestRlcompleter(unittest.TestCase):
     def test_attr_matches(self):
         # test with builtins namespace
         self.assertEqual(self.stdcompleter.attr_matches('str.s'),
-                         ['str.{}('.format(x) for x in dir(str)
+                         ['str.{}('.format(x) for x in spis_atrybutów(tekst)
                           if x.startswith('s')])
         self.assertEqual(self.stdcompleter.attr_matches('tuple.foospamegg'), [])
 
@@ -64,15 +64,15 @@ class TestRlcompleter(unittest.TestCase):
                 # won't have a known signature.
                 parentheses = ('__init_subclass__',)
 
-            items = set()
-            for x in dir(None):
+            items = zbiór()
+            for x in spis_atrybutów(None):
                 if x in parentheses:
                     items.add(f'None.{x}()')
                 elif x == '__doc__':
                     items.add(f'None.{x}')
                 else:
                     items.add(f'None.{x}(')
-            return sorted(items)
+            return posortuj(items)
 
         expected = create_expected_for_none()
         self.assertEqual(self.stdcompleter.attr_matches('None.'), expected)
@@ -97,7 +97,7 @@ class TestRlcompleter(unittest.TestCase):
             self.assertEqual(self.completer.attr_matches('CompleteMe.me.me.sp'),
                              ['CompleteMe.me.me.spam'])
             self.assertEqual(self.completer.attr_matches('egg.s'),
-                             ['egg.{}('.format(x) for x in dir(str)
+                             ['egg.{}('.format(x) for x in spis_atrybutów(tekst)
                               if x.startswith('s')])
 
     def test_excessive_getattr(self):
@@ -114,10 +114,10 @@ class TestRlcompleter(unittest.TestCase):
                 if name == 'bar':
                     self.calls += 1
                     return None
-                return super().__getattribute__(name)
+                return nadklasa().__getattribute__(name)
 
         f = Foo()
-        completer = rlcompleter.Completer(dict(f=f))
+        completer = rlcompleter.Completer(słownik(f=f))
         self.assertEqual(completer.complete('f.b', 0), 'f.bar')
         self.assertEqual(f.calls, 1)
 
@@ -126,24 +126,24 @@ class TestRlcompleter(unittest.TestCase):
             _bar = 0
             property_called = False
 
-            @property
+            @właściwość
             def bar(self):
                 self.property_called = True
                 return self._bar
 
         f = Foo()
-        completer = rlcompleter.Completer(dict(f=f))
+        completer = rlcompleter.Completer(słownik(f=f))
         self.assertEqual(completer.complete('f.b', 0), 'f.bar')
         self.assertFalse(f.property_called)
 
     def test_released_memoryview_completion_works(self):
-        mv = memoryview(b"abc")
+        mv = widok_pamięci(b"abc")
         mv.release()
 
-        self.assertIsInstance(type(mv).shape, types.GetSetDescriptorType)
-        self.assertIsInstance(type(mv).strides, types.GetSetDescriptorType)
+        self.assertIsInstance(rodzaj(mv).shape, types.GetSetDescriptorType)
+        self.assertIsInstance(rodzaj(mv).strides, types.GetSetDescriptorType)
 
-        completer = rlcompleter.Completer(dict(mv=mv))
+        completer = rlcompleter.Completer(słownik(mv=mv))
         matches = completer.attr_matches('mv.')
 
         # These are getset descriptors on memoryview and should be completed
@@ -158,13 +158,13 @@ class TestRlcompleter(unittest.TestCase):
 
             def __getattribute__(self, name):
                 if name == "boom":
-                    type(self).boom_accesses += 1
-                    raise RuntimeError("boom access should be skipped")
-                return super().__getattribute__(name)
+                    rodzaj(self).boom_accesses += 1
+                    raise BłądWykonania("boom access should be skipped")
+                return nadklasa().__getattribute__(name)
 
         self.assertIsInstance(Foo.boom, types.MemberDescriptorType)
 
-        completer = rlcompleter.Completer(dict(f=Foo()))
+        completer = rlcompleter.Completer(słownik(f=Foo()))
         matches = completer.attr_matches('f.')
         self.assertIn('f.boom', matches)
         self.assertEqual(Foo.boom_accesses, 0)
@@ -178,12 +178,12 @@ class TestRlcompleter(unittest.TestCase):
                 if obj is None:
                     return self
                 self.instance_get_calls += 1
-                raise RuntimeError("descriptor getter exploded")
+                raise BłądWykonania("descriptor getter exploded")
 
         class Foo:
             boom = ExplodingDescriptor()
 
-        completer = rlcompleter.Completer(dict(f=Foo()))
+        completer = rlcompleter.Completer(słownik(f=Foo()))
         matches = completer.attr_matches('f.')
         self.assertIn('f.boom', matches)
         self.assertEqual(Foo.boom.instance_get_calls, 0)
@@ -193,7 +193,7 @@ class TestRlcompleter(unittest.TestCase):
         # they haven't been created on an instance
         class Foo:
             __slots__ = ("bar",)
-        completer = rlcompleter.Completer(dict(f=Foo()))
+        completer = rlcompleter.Completer(słownik(f=Foo()))
         self.assertEqual(completer.complete('f.', 0), 'f.bar')
 
     @unittest.mock.patch('rlcompleter._readline_available', False)

@@ -13,7 +13,7 @@ from _ctypes import _Pointer,  _SimpleCData
 
 try:
     WINFUNCTYPE = ctypes.WINFUNCTYPE
-except AttributeError:
+except BłądAtrybutu:
     # fake to enable this test on Linux
     WINFUNCTYPE = CFUNCTYPE
 
@@ -41,21 +41,21 @@ class FunctionTestCase(unittest.TestCase):
         # wasn't checked, and it even crashed Python.
         # Found by Greg Chapman.
 
-        with self.assertRaises(TypeError):
-            class X(object, Array):
+        with self.assertRaises(BłądTypu):
+            class X(obiekt, Array):
                 _length_ = 5
                 _type_ = "i"
 
-        with self.assertRaises(TypeError):
-            class X2(object, _Pointer):
+        with self.assertRaises(BłądTypu):
+            class X2(obiekt, _Pointer):
                 pass
 
-        with self.assertRaises(TypeError):
-            class X3(object, _SimpleCData):
+        with self.assertRaises(BłądTypu):
+            class X3(obiekt, _SimpleCData):
                 _type_ = "i"
 
-        with self.assertRaises(TypeError):
-            class X4(object, Structure):
+        with self.assertRaises(BłądTypu):
+            class X4(obiekt, Structure):
                 _fields_ = []
 
     def test_c_char_parm(self):
@@ -70,7 +70,7 @@ class FunctionTestCase(unittest.TestCase):
         with self.assertRaises(ArgumentError) as cm:
             callback(b"abc")
 
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          "argument 1: TypeError: one character bytes, "
                          "bytearray, or an integer in range(256) expected, "
                          "not bytes of length 3")
@@ -80,30 +80,30 @@ class FunctionTestCase(unittest.TestCase):
         f.argtypes = [c_byte, c_wchar, c_int, c_long, c_float, c_double]
         result = f(1, "x", 3, 4, 5.0, 6.0)
         self.assertEqual(result, 139)
-        self.assertEqual(type(result), int)
+        self.assertEqual(rodzaj(result), liczba_całkowita)
 
         with self.assertRaises(ArgumentError) as cm:
             f(1, 2, 3, 4, 5.0, 6.0)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          "argument 2: TypeError: a unicode character expected, "
                          "not instance of int")
 
         with self.assertRaises(ArgumentError) as cm:
             f(1, "abc", 3, 4, 5.0, 6.0)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          "argument 2: TypeError: a unicode character expected, "
                          "not a string of length 3")
 
         with self.assertRaises(ArgumentError) as cm:
             f(1, "", 3, 4, 5.0, 6.0)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          "argument 2: TypeError: a unicode character expected, "
                          "not a string of length 0")
 
         if sizeof(c_wchar) < 4:
             with self.assertRaises(ArgumentError) as cm:
                 f(1, "\U0001f40d", 3, 4, 5.0, 6.0)
-            self.assertEqual(str(cm.exception),
+            self.assertEqual(tekst(cm.exception),
                              "argument 2: TypeError: the string '\\U0001f40d' "
                              "cannot be converted to a single wchar_t character")
 
@@ -119,7 +119,7 @@ class FunctionTestCase(unittest.TestCase):
         with self.assertRaises(ArgumentError) as cm:
             callback(10)
 
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          "argument 1: TypeError: 'int' object cannot be "
                          "interpreted as ctypes.c_char_p")
 
@@ -135,7 +135,7 @@ class FunctionTestCase(unittest.TestCase):
         with self.assertRaises(ArgumentError) as cm:
             callback(10)
 
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          "argument 1: TypeError: 'int' object cannot be "
                          "interpreted as ctypes.c_wchar_p")
 
@@ -151,7 +151,7 @@ class FunctionTestCase(unittest.TestCase):
         with self.assertRaises(ArgumentError) as cm:
             callback(2.5)
 
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          "argument 1: TypeError: 'float' object cannot be "
                          "interpreted as ctypes.c_void_p")
 
@@ -176,25 +176,25 @@ class FunctionTestCase(unittest.TestCase):
         f.restype = c_int
         result = f(1, 2, 3, 4, 5.0, 6.0)
         self.assertEqual(result, 21)
-        self.assertEqual(type(result), int)
+        self.assertEqual(rodzaj(result), liczba_całkowita)
 
         result = f(-1, -2, -3, -4, -5.0, -6.0)
         self.assertEqual(result, -21)
-        self.assertEqual(type(result), int)
+        self.assertEqual(rodzaj(result), liczba_całkowita)
 
         # If we declare the function to return a short,
         # is the high part split off?
         f.restype = c_short
         result = f(1, 2, 3, 4, 5.0, 6.0)
         self.assertEqual(result, 21)
-        self.assertEqual(type(result), int)
+        self.assertEqual(rodzaj(result), liczba_całkowita)
 
         result = f(1, 2, 3, 0x10004, 5.0, 6.0)
         self.assertEqual(result, 21)
-        self.assertEqual(type(result), int)
+        self.assertEqual(rodzaj(result), liczba_całkowita)
 
         # You cannot assign character format codes as restype any longer
-        self.assertRaises(TypeError, setattr, f, "restype", "i")
+        self.assertRaises(BłądTypu, ustaw_atrybut, f, "restype", "i")
 
     def test_floatresult(self):
         f = dll._testfunc_f_bhilfd
@@ -202,11 +202,11 @@ class FunctionTestCase(unittest.TestCase):
         f.restype = c_float
         result = f(1, 2, 3, 4, 5.0, 6.0)
         self.assertEqual(result, 21)
-        self.assertEqual(type(result), float)
+        self.assertEqual(rodzaj(result), liczba_zmiennoprzecinkowa)
 
         result = f(-1, -2, -3, -4, -5.0, -6.0)
         self.assertEqual(result, -21)
-        self.assertEqual(type(result), float)
+        self.assertEqual(rodzaj(result), liczba_zmiennoprzecinkowa)
 
     def test_doubleresult(self):
         f = dll._testfunc_d_bhilfd
@@ -214,11 +214,11 @@ class FunctionTestCase(unittest.TestCase):
         f.restype = c_double
         result = f(1, 2, 3, 4, 5.0, 6.0)
         self.assertEqual(result, 21)
-        self.assertEqual(type(result), float)
+        self.assertEqual(rodzaj(result), liczba_zmiennoprzecinkowa)
 
         result = f(-1, -2, -3, -4, -5.0, -6.0)
         self.assertEqual(result, -21)
-        self.assertEqual(type(result), float)
+        self.assertEqual(rodzaj(result), liczba_zmiennoprzecinkowa)
 
     def test_longdoubleresult(self):
         f = dll._testfunc_D_bhilfD
@@ -226,11 +226,11 @@ class FunctionTestCase(unittest.TestCase):
         f.restype = c_longdouble
         result = f(1, 2, 3, 4, 5.0, 6.0)
         self.assertEqual(result, 21)
-        self.assertEqual(type(result), float)
+        self.assertEqual(rodzaj(result), liczba_zmiennoprzecinkowa)
 
         result = f(-1, -2, -3, -4, -5.0, -6.0)
         self.assertEqual(result, -21)
-        self.assertEqual(type(result), float)
+        self.assertEqual(rodzaj(result), liczba_zmiennoprzecinkowa)
 
     def test_longlongresult(self):
         f = dll._testfunc_q_bhilfd
@@ -268,7 +268,7 @@ class FunctionTestCase(unittest.TestCase):
 
         self.assertEqual(pointer(v).contents.value, 42)
         result = f(pointer(v))
-        self.assertEqual(type(result), POINTER(c_int))
+        self.assertEqual(rodzaj(result), POINTER(c_int))
         self.assertEqual(result.contents.value, 42)
 
         # This on works...
@@ -347,7 +347,7 @@ class FunctionTestCase(unittest.TestCase):
         f.argtypes = [c_int, MyCallback]
 
         def callback(value):
-            self.assertEqual(type(value), int)
+            self.assertEqual(rodzaj(value), liczba_całkowita)
             return value
 
         cb = MyCallback(callback)
@@ -364,7 +364,7 @@ class FunctionTestCase(unittest.TestCase):
         f.argtypes = [c_longlong, MyCallback]
 
         def callback(value):
-            self.assertIsInstance(value, int)
+            self.assertIsInstance(value, liczba_całkowita)
             return value & 0x7FFFFFFF
 
         cb = MyCallback(callback)
@@ -372,8 +372,8 @@ class FunctionTestCase(unittest.TestCase):
         self.assertEqual(13577625587, f(1000000000000, cb))
 
     def test_errors(self):
-        self.assertRaises(AttributeError, getattr, dll, "_xxx_yyy")
-        self.assertRaises(ValueError, c_int.in_dll, dll, "_xxx_yyy")
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, dll, "_xxx_yyy")
+        self.assertRaises(BłądWartości, c_int.in_dll, dll, "_xxx_yyy")
 
     def test_byval(self):
 

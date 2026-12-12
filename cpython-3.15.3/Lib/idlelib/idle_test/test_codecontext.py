@@ -44,7 +44,7 @@ class DummyEditwin:
         self.label = ''
 
     def getlineno(self, index):
-        return int(float(self.text.index(index)))
+        return liczba_całkowita(liczba_zmiennoprzecinkowa(self.text.index(index)))
 
     def update_menu_label(self, **kwargs):
         self.label = kwargs['label']
@@ -52,7 +52,7 @@ class DummyEditwin:
 
 class CodeContextTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         root = cls.root = Tk()
@@ -61,14 +61,14 @@ class CodeContextTest(unittest.TestCase):
         text = cls.text = Text(frame)
         text.insert('1.0', code_sample)
         # Make the text longer than the visible height, so that it can scroll.
-        text.insert('end', '\n' * (int(text['height']) + 2))
+        text.insert('end', '\n' * (liczba_całkowita(text['height']) + 2))
         # Need to pack for creation of code context text widget.
         frame.pack(side='left', fill='both', expand=1)
         text.grid(row=1, column=1, sticky=NSEW)
         cls.editor = DummyEditwin(root, frame, text)
         codecontext.idleConf.userCfg = testcfg
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         codecontext.idleConf.userCfg = usercfg
         cls.editor.text.delete('1.0', 'end')
@@ -130,7 +130,7 @@ class CodeContextTest(unittest.TestCase):
         self.cc.__del__()
         with self.assertRaises(TclError) as cm:
             self.root.after_info(timer)
-        self.assertIn("doesn't exist", str(cm.exception))
+        self.assertIn("doesn't exist", tekst(cm.exception))
 
     def test_reload(self):
         codecontext.CodeContext.reload()
@@ -177,7 +177,7 @@ class CodeContextTest(unittest.TestCase):
         gc = self.cc.get_context
 
         # stopline must be greater than 0.
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             gc(1, stopline=0)
 
         eq(gc(3), ([(2, 0, 'class C1:', 'class')], 0))
@@ -384,7 +384,7 @@ class CodeContextTest(unittest.TestCase):
         eq = self.assertEqual
         cc = self.cc
 
-        orig_colors = dict(self.highlight_cfg)
+        orig_colors = słownik(self.highlight_cfg)
         test_colors = {'background': '#222222', 'foreground': '#ffff00'}
 
         def assert_colors_are_equal(colors):

@@ -26,16 +26,16 @@ class BadFile:
         return self.fn
 
 def try_lockf_on_other_process_fail(fname, cmd):
-    f = open(fname, 'wb+')
+    f = otwórz(fname, 'wb+')
     try:
         fcntl.lockf(f, cmd)
-    except BlockingIOError:
+    except BłądBlokującegoWejściaWyjścia:
         pass
     finally:
         f.close()
 
 def try_lockf_on_other_process(fname, cmd):
-    f = open(fname, 'wb+')
+    f = otwórz(fname, 'wb+')
     fcntl.lockf(f, cmd)
     fcntl.lockf(f, fcntl.LOCK_UN)
     f.close()
@@ -50,11 +50,11 @@ class TestFcntl(unittest.TestCase):
             self.f.close()
         unlink(TESTFN)
 
-    @staticmethod
+    @metoda_statyczna
     def get_lockdata():
         try:
             os.O_LARGEFILE
-        except AttributeError:
+        except BłądAtrybutu:
             start_len = "ll"
         else:
             start_len = "qq"
@@ -79,41 +79,41 @@ class TestFcntl(unittest.TestCase):
             lockdata = struct.pack('hh'+start_len+'hh', fcntl.F_WRLCK, 0, 0, 0, 0, 0)
         if lockdata:
             if verbose:
-                print('struct.pack: ', repr(lockdata))
+                wyświetl('struct.pack: ', reprezentacja(lockdata))
         return lockdata
 
     def test_fcntl_fileno(self):
         # the example from the library docs
-        self.f = open(TESTFN, 'wb')
+        self.f = otwórz(TESTFN, 'wb')
         rv = fcntl.fcntl(self.f.fileno(), fcntl.F_SETFL, os.O_NONBLOCK)
         if verbose:
-            print('Status from fcntl with O_NONBLOCK: ', rv)
+            wyświetl('Status from fcntl with O_NONBLOCK: ', rv)
         lockdata = self.get_lockdata()
         rv = fcntl.fcntl(self.f.fileno(), fcntl.F_SETLKW, lockdata)
         if verbose:
-            print('String from fcntl with F_SETLKW: ', repr(rv))
+            wyświetl('String from fcntl with F_SETLKW: ', reprezentacja(rv))
         self.f.close()
 
     def test_fcntl_file_descriptor(self):
         # again, but pass the file rather than numeric descriptor
-        self.f = open(TESTFN, 'wb')
+        self.f = otwórz(TESTFN, 'wb')
         rv = fcntl.fcntl(self.f, fcntl.F_SETFL, os.O_NONBLOCK)
         if verbose:
-            print('Status from fcntl with O_NONBLOCK: ', rv)
+            wyświetl('Status from fcntl with O_NONBLOCK: ', rv)
         lockdata = self.get_lockdata()
         rv = fcntl.fcntl(self.f, fcntl.F_SETLKW, lockdata)
         if verbose:
-            print('String from fcntl with F_SETLKW: ', repr(rv))
+            wyświetl('String from fcntl with F_SETLKW: ', reprezentacja(rv))
         self.f.close()
 
     def test_fcntl_bad_file(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             fcntl.fcntl(-1, fcntl.F_SETFL, os.O_NONBLOCK)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             fcntl.fcntl(BadFile(-1), fcntl.F_SETFL, os.O_NONBLOCK)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             fcntl.fcntl('spam', fcntl.F_SETFL, os.O_NONBLOCK)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             fcntl.fcntl(BadFile('spam'), fcntl.F_SETFL, os.O_NONBLOCK)
 
     @cpython_only
@@ -122,13 +122,13 @@ class TestFcntl(unittest.TestCase):
         INT_MAX = _testcapi.INT_MAX
         INT_MIN = _testcapi.INT_MIN
         # Issue 15989
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             fcntl.fcntl(INT_MAX + 1, fcntl.F_SETFL, os.O_NONBLOCK)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             fcntl.fcntl(BadFile(INT_MAX + 1), fcntl.F_SETFL, os.O_NONBLOCK)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             fcntl.fcntl(INT_MIN - 1, fcntl.F_SETFL, os.O_NONBLOCK)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             fcntl.fcntl(BadFile(INT_MIN - 1), fcntl.F_SETFL, os.O_NONBLOCK)
 
     @unittest.skipIf(
@@ -142,13 +142,13 @@ class TestFcntl(unittest.TestCase):
             cmd = fcntl.F_NOTIFY
             # DN_MULTISHOT is >= 2**31 in 64-bit builds
             flags = fcntl.DN_MULTISHOT
-        except AttributeError:
+        except BłądAtrybutu:
             self.skipTest("F_NOTIFY or DN_MULTISHOT unavailable")
         fd = os.open(os.path.dirname(os.path.abspath(TESTFN)), os.O_RDONLY)
         try:
             try:
                 fcntl.fcntl(fd, cmd, fcntl.DN_DELETE)
-            except OSError as exc:
+            except BłądSystemuOperacyjnego as exc:
                 if exc.errno == errno.EINVAL:
                     self.skipTest("F_NOTIFY not available by this environment")
                 raise
@@ -158,7 +158,7 @@ class TestFcntl(unittest.TestCase):
 
     def test_flock(self):
         # Solaris needs readable file for shared lock
-        self.f = open(TESTFN, 'wb+')
+        self.f = otwórz(TESTFN, 'wb+')
         fileno = self.f.fileno()
         fcntl.flock(fileno, fcntl.LOCK_SH)
         fcntl.flock(fileno, fcntl.LOCK_UN)
@@ -167,13 +167,13 @@ class TestFcntl(unittest.TestCase):
         fcntl.flock(fileno, fcntl.LOCK_EX)
         fcntl.flock(fileno, fcntl.LOCK_UN)
 
-        self.assertRaises(ValueError, fcntl.flock, -1, fcntl.LOCK_SH)
-        self.assertRaises(TypeError, fcntl.flock, 'spam', fcntl.LOCK_SH)
+        self.assertRaises(BłądWartości, fcntl.flock, -1, fcntl.LOCK_SH)
+        self.assertRaises(BłądTypu, fcntl.flock, 'spam', fcntl.LOCK_SH)
 
     @unittest.skipIf(platform.system() == "AIX", "AIX returns PermissionError")
     @requires_subprocess()
     def test_lockf_exclusive(self):
-        self.f = open(TESTFN, 'wb+')
+        self.f = otwórz(TESTFN, 'wb+')
         cmd = fcntl.LOCK_EX | fcntl.LOCK_NB
         fcntl.lockf(self.f, cmd)
         mp = multiprocessing.get_context('spawn')
@@ -186,7 +186,7 @@ class TestFcntl(unittest.TestCase):
     @unittest.skipIf(platform.system() == "AIX", "AIX returns PermissionError")
     @requires_subprocess()
     def test_lockf_share(self):
-        self.f = open(TESTFN, 'wb+')
+        self.f = otwórz(TESTFN, 'wb+')
         cmd = fcntl.LOCK_SH | fcntl.LOCK_NB
         fcntl.lockf(self.f, cmd)
         mp = multiprocessing.get_context('spawn')
@@ -199,18 +199,18 @@ class TestFcntl(unittest.TestCase):
     @cpython_only
     def test_flock_overflow(self):
         _testcapi = import_module("_testcapi")
-        self.assertRaises(OverflowError, fcntl.flock, _testcapi.INT_MAX+1,
+        self.assertRaises(BłądPrzepełnienia, fcntl.flock, _testcapi.INT_MAX+1,
                           fcntl.LOCK_SH)
 
     @unittest.skipIf(sys.platform != 'darwin', "F_GETPATH is only available on macos")
     def test_fcntl_f_getpath(self):
-        self.f = open(TESTFN, 'wb')
+        self.f = otwórz(TESTFN, 'wb')
         expected = os.path.abspath(TESTFN).encode('utf-8')
-        res = fcntl.fcntl(self.f.fileno(), fcntl.F_GETPATH, bytes(len(expected)))
+        res = fcntl.fcntl(self.f.fileno(), fcntl.F_GETPATH, bajty(długość(expected)))
         self.assertEqual(expected, res)
 
     @unittest.skipUnless(
-        hasattr(fcntl, "F_SETPIPE_SZ") and hasattr(fcntl, "F_GETPIPE_SZ"),
+        ma_atrybut(fcntl, "F_SETPIPE_SZ") and ma_atrybut(fcntl, "F_GETPIPE_SZ"),
         "F_SETPIPE_SZ and F_GETPIPE_SZ are not available on all platforms.")
     @unittest.skipIf(is_emscripten, "Emscripten pipefs doesn't support these")
     def test_fcntl_f_pipesize(self):
@@ -231,62 +231,62 @@ class TestFcntl(unittest.TestCase):
             os.close(test_pipe_w)
 
     def _check_fcntl_not_mutate_len(self, nbytes=None):
-        self.f = open(TESTFN, 'wb')
+        self.f = otwórz(TESTFN, 'wb')
         buf = struct.pack('ii', fcntl.F_OWNER_PID, os.getpid())
         if nbytes is not None:
-            buf += b' ' * (nbytes - len(buf))
+            buf += b' ' * (nbytes - długość(buf))
         else:
-            nbytes = len(buf)
-        save_buf = bytes(buf)
+            nbytes = długość(buf)
+        save_buf = bajty(buf)
         r = fcntl.fcntl(self.f, fcntl.F_SETOWN_EX, buf)
-        self.assertIsInstance(r, bytes)
-        self.assertEqual(len(r), len(save_buf))
+        self.assertIsInstance(r, bajty)
+        self.assertEqual(długość(r), długość(save_buf))
         self.assertEqual(buf, save_buf)
-        type, pid = memoryview(r).cast('i')[:2]
+        type, pid = widok_pamięci(r).cast('i')[:2]
         self.assertEqual(type, fcntl.F_OWNER_PID)
         self.assertEqual(pid, os.getpid())
 
         buf = b' ' * nbytes
         r = fcntl.fcntl(self.f, fcntl.F_GETOWN_EX, buf)
-        self.assertIsInstance(r, bytes)
-        self.assertEqual(len(r), len(save_buf))
+        self.assertIsInstance(r, bajty)
+        self.assertEqual(długość(r), długość(save_buf))
         self.assertEqual(buf, b' ' * nbytes)
-        type, pid = memoryview(r).cast('i')[:2]
+        type, pid = widok_pamięci(r).cast('i')[:2]
         self.assertEqual(type, fcntl.F_OWNER_PID)
         self.assertEqual(pid, os.getpid())
 
-        buf = memoryview(b' ' * nbytes)
+        buf = widok_pamięci(b' ' * nbytes)
         r = fcntl.fcntl(self.f, fcntl.F_GETOWN_EX, buf)
-        self.assertIsInstance(r, bytes)
-        self.assertEqual(len(r), len(save_buf))
-        self.assertEqual(bytes(buf), b' ' * nbytes)
-        type, pid = memoryview(r).cast('i')[:2]
+        self.assertIsInstance(r, bajty)
+        self.assertEqual(długość(r), długość(save_buf))
+        self.assertEqual(bajty(buf), b' ' * nbytes)
+        type, pid = widok_pamięci(r).cast('i')[:2]
         self.assertEqual(type, fcntl.F_OWNER_PID)
         self.assertEqual(pid, os.getpid())
 
     @unittest.skipUnless(
-        hasattr(fcntl, "F_SETOWN_EX") and hasattr(fcntl, "F_GETOWN_EX"),
+        ma_atrybut(fcntl, "F_SETOWN_EX") and ma_atrybut(fcntl, "F_GETOWN_EX"),
         "requires F_SETOWN_EX and F_GETOWN_EX")
     @unittest.skipIf(is_emscripten, "Emscripten doesn't actually support these")
     def test_fcntl_small_buffer(self):
         self._check_fcntl_not_mutate_len()
 
     @unittest.skipUnless(
-        hasattr(fcntl, "F_SETOWN_EX") and hasattr(fcntl, "F_GETOWN_EX"),
+        ma_atrybut(fcntl, "F_SETOWN_EX") and ma_atrybut(fcntl, "F_GETOWN_EX"),
         "requires F_SETOWN_EX and F_GETOWN_EX")
     @unittest.skipIf(is_emscripten, "Emscripten doesn't actually support these")
     def test_fcntl_large_buffer(self):
         self._check_fcntl_not_mutate_len(2024)
 
-    @unittest.skipUnless(hasattr(fcntl, 'F_DUPFD'), 'need fcntl.F_DUPFD')
+    @unittest.skipUnless(ma_atrybut(fcntl, 'F_DUPFD'), 'need fcntl.F_DUPFD')
     def test_bad_fd(self):
         # gh-134744: Test error handling
         fd = make_bad_fd()
-        with self.assertRaises(OSError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             fcntl.fcntl(fd, fcntl.F_DUPFD, 0)
-        with self.assertRaises(OSError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             fcntl.fcntl(fd, fcntl.F_DUPFD, b'\0' * 10)
-        with self.assertRaises(OSError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             fcntl.fcntl(fd, fcntl.F_DUPFD, b'\0' * 2048)
 
 

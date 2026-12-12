@@ -711,7 +711,7 @@ class ClinicWholeFileTest(TestCase):
         """)
         self.clinic.parse(raw)
         funcs = self.clinic.functions
-        self.assertEqual(len(funcs), 2)
+        self.assertEqual(długość(funcs), 2)
         self.assertEqual(funcs[1].name, "foo")
         self.assertEqual(funcs[1].c_basename, "foo1")
 
@@ -749,7 +749,7 @@ class ClinicWholeFileTest(TestCase):
         self.clinic.parse(block)
         self.addCleanup(rmtree, "clinic")
         funcs = self.clinic.functions
-        self.assertEqual(len(funcs), 2)
+        self.assertEqual(długość(funcs), 2)
 
         src_docstring_lines = funcs[0].docstring.split("\n")
         dst_docstring_lines = funcs[1].docstring.split("\n")
@@ -971,7 +971,7 @@ class ClinicGroupPermuterTest(TestCase):
     def test_have_left_options_but_required_is_empty(self):
         def fn():
             permute_optional_groups(['a'], [], [])
-        self.assertRaises(ValueError, fn)
+        self.assertRaises(BłądWartości, fn)
 
 
 class ClinicLinearFormatTest(TestCase):
@@ -1058,12 +1058,12 @@ class ClinicBlockParserTest(TestCase):
     def _test(self, input, output):
         language = CLanguage(None)
 
-        blocks = list(BlockParser(input, language))
+        blocks = lista(BlockParser(input, language))
         writer = BlockPrinter(language)
         for block in blocks:
             writer.print_block(block)
         output = writer.f.getvalue()
-        assert output == input, "output != input!\n\noutput " + repr(output) + "\n\n input " + repr(input)
+        assert output == input, "output != input!\n\noutput " + reprezentacja(output) + "\n\n input " + reprezentacja(input)
 
     def round_trip(self, input):
         return self._test(input, input)
@@ -1127,9 +1127,9 @@ class ClinicParserTest(TestCase):
     def parse_function(self, text, signatures_in_block=2, function_index=1):
         block = self.parse(text)
         s = block.signatures
-        self.assertEqual(len(s), signatures_in_block)
-        assert isinstance(s[0], Module)
-        assert isinstance(s[function_index], Function)
+        self.assertEqual(długość(s), signatures_in_block)
+        assert jest_instancją(s[0], Module)
+        assert jest_instancją(s[function_index], Function)
         return s[function_index]
 
     def expect_failure(self, block, err, *,
@@ -1138,7 +1138,7 @@ class ClinicParserTest(TestCase):
                                filename=filename, lineno=lineno, strip=strip)
 
     def checkDocstring(self, fn, expected):
-        self.assertTrue(hasattr(fn, "docstring"))
+        self.assertTrue(ma_atrybut(fn, "docstring"))
         self.assertEqual(dedent(expected).strip(),
                          fn.docstring.strip())
 
@@ -1170,7 +1170,7 @@ class ClinicParserTest(TestCase):
                 path: int
         """)
         self.assertEqual("access", function.name)
-        self.assertEqual(2, len(function.parameters))
+        self.assertEqual(2, długość(function.parameters))
         p = function.parameters['path']
         self.assertEqual('path', p.name)
         self.assertIsInstance(p.converter, int_converter)
@@ -1422,7 +1422,7 @@ class ClinicParserTest(TestCase):
         """
         err = "'unspecified' is not a legal default value!"
         exc = self.expect_failure(block, err, lineno=2)
-        self.assertNotIn('Malformed expression given as default value', str(exc))
+        self.assertNotIn('Malformed expression given as default value', tekst(exc))
 
     def test_malformed_expression_as_default_value(self):
         block = """
@@ -1451,7 +1451,7 @@ class ClinicParserTest(TestCase):
                 follow_symlinks: bool = True
                 something_else: str = ''
         """)
-        self.assertEqual(3, len(function.parameters))
+        self.assertEqual(3, długość(function.parameters))
         conv = function.parameters['something_else'].converter
         self.assertIsInstance(conv, str_converter)
 
@@ -1964,7 +1964,7 @@ class ClinicParserTest(TestCase):
 
         """)
         self.assertEqual("bar($module, /)\n--\n\nDocstring", function.docstring)
-        self.assertEqual(1, len(function.parameters)) # self!
+        self.assertEqual(1, długość(function.parameters)) # self!
 
     def test_init_with_no_parameters(self):
         function = self.parse_function("""
@@ -1979,7 +1979,7 @@ class ClinicParserTest(TestCase):
         # self is not in the signature
         self.assertEqual("Bar()\n--\n\nDocstring", function.docstring)
         # but it *is* a parameter
-        self.assertEqual(1, len(function.parameters))
+        self.assertEqual(1, długość(function.parameters))
 
     def test_illegal_module_line(self):
         block = """
@@ -2566,7 +2566,7 @@ class ClinicParserTest(TestCase):
     def test_directive(self):
         parser = DSLParser(_make_clinic())
         parser.flag = False
-        parser.directives['setflag'] = lambda : setattr(parser, 'flag', True)
+        parser.directives['setflag'] = lambda : ustaw_atrybut(parser, 'flag', True)
         block = Block("setflag")
         parser.parse(block)
         self.assertTrue(parser.flag)
@@ -2666,7 +2666,7 @@ class ClinicParserTest(TestCase):
                 a: object
         """
         err = "Slot methods cannot access their defining class."
-        with self.assertRaisesRegex(ValueError, err):
+        with self.assertRaisesRegex(BłądWartości, err):
             self.parse_function(block)
 
     def test_new_must_be_a_class_method(self):
@@ -2874,8 +2874,8 @@ class ClinicParserTest(TestCase):
 
     def test_scaffolding(self):
         # test repr on special values
-        self.assertEqual(repr(unspecified), '<Unspecified>')
-        self.assertEqual(repr(NULL), '<Null>')
+        self.assertEqual(reprezentacja(unspecified), '<Unspecified>')
+        self.assertEqual(reprezentacja(NULL), '<Null>')
 
         # test that fail fails
         with support.captured_stdout() as stdout:
@@ -3094,7 +3094,7 @@ class ClinicParserTest(TestCase):
                     m.func
                         a: {converter}(allow_negative=True)
                 """
-                with self.assertRaisesRegex((AssertionError, TypeError), errmsg):
+                with self.assertRaisesRegex((BłądWarunku, BłądTypu), errmsg):
                     self.parse_function(block)
 
 @force_not_colorized_test_class
@@ -3108,7 +3108,7 @@ class ClinicExternalTest(TestCase):
         with (
             support.captured_stdout() as out,
             support.captured_stderr() as err,
-            self.assertRaises(SystemExit) as cm
+            self.assertRaises(WyjścieSystemowe) as cm
         ):
             clinic.main(args)
         return out.getvalue(), err.getvalue(), cm.exception.code
@@ -3128,7 +3128,7 @@ class ClinicExternalTest(TestCase):
     def test_external(self):
         CLINIC_TEST = 'clinic.test.c'
         source = support.findfile(CLINIC_TEST)
-        with open(source, encoding='utf-8') as f:
+        with otwórz(source, encoding='utf-8') as f:
             orig_contents = f.read()
 
         # Run clinic CLI and verify that it does not complain.
@@ -3136,7 +3136,7 @@ class ClinicExternalTest(TestCase):
         out = self.expect_success("-f", "-o", TESTFN, source)
         self.assertEqual(out, "")
 
-        with open(TESTFN, encoding='utf-8') as f:
+        with otwórz(TESTFN, encoding='utf-8') as f:
             new_contents = f.read()
 
         self.assertEqual(new_contents, orig_contents)
@@ -3152,7 +3152,7 @@ class ClinicExternalTest(TestCase):
         """)
         with os_helper.temp_dir() as tmp_dir:
             fn = os.path.join(tmp_dir, "test.c")
-            with open(fn, "w", encoding="utf-8") as f:
+            with otwórz(fn, "w", encoding="utf-8") as f:
                 f.write(code)
             pre_mtime = os.stat(fn).st_mtime_ns
             self.expect_success(fn)
@@ -3180,7 +3180,7 @@ class ClinicExternalTest(TestCase):
         )
         with os_helper.temp_dir() as tmp_dir:
             fn = os.path.join(tmp_dir, "test.c")
-            with open(fn, "w", encoding="utf-8") as f:
+            with otwórz(fn, "w", encoding="utf-8") as f:
                 f.write(invalid_input)
             # First, run the CLI without -f and expect failure.
             # Note, we cannot check the entire fail msg, because the path to
@@ -3195,7 +3195,7 @@ class ClinicExternalTest(TestCase):
                 "/*[clinic end generated code: "
                 "output=a2957bc4d43a3c2f input=9543a8d2da235301]*/\n"
             )
-            with open(fn, encoding='utf-8') as f:
+            with otwórz(fn, encoding='utf-8') as f:
                 generated = f.read()
             self.assertEndsWith(generated, checksum)
 
@@ -3211,11 +3211,11 @@ class ClinicExternalTest(TestCase):
 
     def make_dry_run_file(self, tmp_dir):
         fn = os.path.join(tmp_dir, "test.c")
-        with open(fn, "w", encoding="utf-8") as f:
+        with otwórz(fn, "w", encoding="utf-8") as f:
             f.write(self.DRY_RUN_CODE)
         return fn
 
-    @staticmethod
+    @metoda_statyczna
     def dest_file(fn):
         # The default destination for the generated code.  Its path is
         # built from the "{dirname}/clinic/{basename}.h" template, so it
@@ -3226,7 +3226,7 @@ class ClinicExternalTest(TestCase):
     def check_unchanged(self, tmp_dir, fn, pre_mtime):
         # Neither the source file nor the destination file
         # nor its directory is created or modified.
-        with open(fn, encoding="utf-8") as f:
+        with otwórz(fn, encoding="utf-8") as f:
             self.assertEqual(f.read(), self.DRY_RUN_CODE)
         self.assertEqual(os.stat(fn).st_mtime_ns, pre_mtime)
         self.assertEqual(os.listdir(tmp_dir), ["test.c"])
@@ -3252,7 +3252,7 @@ class ClinicExternalTest(TestCase):
     def test_cli_dry_run_no_clinic_block(self):
         with os_helper.temp_dir() as tmp_dir:
             fn = os.path.join(tmp_dir, "test.c")
-            with open(fn, "w", encoding="utf-8") as f:
+            with otwórz(fn, "w", encoding="utf-8") as f:
                 f.write("int x;\n")
             self.assertEqual(self.expect_success("--dry-run", fn), "")
 
@@ -3298,7 +3298,7 @@ class ClinicExternalTest(TestCase):
         """)
         with os_helper.temp_dir() as tmp_dir:
             fn = os.path.join(tmp_dir, "test.c")
-            with open(fn, "w", encoding="utf-8") as f:
+            with otwórz(fn, "w", encoding="utf-8") as f:
                 f.write(invalid_input)
             pre_mtime = os.stat(fn).st_mtime_ns
             # The dry run does not disable the checksum verification.
@@ -3307,7 +3307,7 @@ class ClinicExternalTest(TestCase):
             # With -f the change is reported, but still not written.
             out = self.expect_success("--dry-run", "-f", fn)
             self.assertIn(f"would update {fn}", out)
-            with open(fn, encoding="utf-8") as f:
+            with otwórz(fn, encoding="utf-8") as f:
                 self.assertEqual(f.read(), invalid_input)
             self.assertEqual(os.stat(fn).st_mtime_ns, pre_mtime)
 
@@ -3326,7 +3326,7 @@ class ClinicExternalTest(TestCase):
 
             # The patch is what clinic would have written.
             self.expect_success(fn)
-            with open(fn, encoding="utf-8") as f:
+            with otwórz(fn, encoding="utf-8") as f:
                 new_contents = f.read()
             expected = "".join(difflib.unified_diff(
                 self.DRY_RUN_CODE.splitlines(keepends=True),
@@ -3353,7 +3353,7 @@ class ClinicExternalTest(TestCase):
         def create_files(files, srcdir, code):
             for fn in files:
                 path = os.path.join(srcdir, fn)
-                with open(path, "w", encoding="utf-8") as f:
+                with otwórz(path, "w", encoding="utf-8") as f:
                     f.write(code)
 
         with os_helper.temp_dir() as tmp_dir:
@@ -3393,7 +3393,7 @@ class ClinicExternalTest(TestCase):
             # add some folders, some C files and a Python file
             for fn in "file1.c", "file2.c", "file3.c", "file4.c":
                 path = os.path.join(tmp_dir, fn)
-                with open(path, "w", encoding="utf-8") as f:
+                with otwórz(path, "w", encoding="utf-8") as f:
                     f.write(code)
 
             # Run clinic in verbose mode with --make on tmpdir.
@@ -3416,7 +3416,7 @@ class ClinicExternalTest(TestCase):
     def test_cli_verbose(self):
         with os_helper.temp_dir() as tmp_dir:
             fn = os.path.join(tmp_dir, "test.c")
-            with open(fn, "w", encoding="utf-8") as f:
+            with otwórz(fn, "w", encoding="utf-8") as f:
                 f.write("")
             out = self.expect_success("-v", fn)
             self.assertEqual(out.strip(), fn)
@@ -3497,7 +3497,7 @@ class ClinicExternalTest(TestCase):
         out = out.removeprefix(prelude)
         out = out.removesuffix(finale)
         lines = out.split("\n")
-        for converter, line in zip(expected_converters, lines):
+        for converter, line in spakuj(expected_converters, lines):
             line = line.lstrip()
             with self.subTest(converter=converter):
                 self.assertStartsWith(line, converter)
@@ -3564,9 +3564,9 @@ class ClinicExternalTest(TestCase):
         with os_helper.temp_dir() as tmp_dir:
             in_fn = os.path.join(tmp_dir, "test.c")
             out_fn = os.path.join(tmp_dir, "test.c.h")
-            with open(in_fn, "w", encoding="utf-8") as f:
+            with otwórz(in_fn, "w", encoding="utf-8") as f:
                 f.write(block)
-            with open(out_fn, "w", encoding="utf-8") as f:
+            with otwórz(out_fn, "w", encoding="utf-8") as f:
                 f.write("")  # Write an empty output file!
             # Clinic should complain about the empty output file.
             _, err = self.expect_failure(in_fn)
@@ -3576,26 +3576,26 @@ class ClinicExternalTest(TestCase):
             # Run clinic again, this time with the -f option.
             _ = self.expect_success("-f", in_fn)
             # Read back the generated output.
-            with open(in_fn, encoding="utf-8") as f:
+            with otwórz(in_fn, encoding="utf-8") as f:
                 data = f.read()
                 expected_block = f"{block}{expected_checksum_line}"
                 self.assertEqual(data, expected_block)
-            with open(out_fn, encoding="utf-8") as f:
+            with otwórz(out_fn, encoding="utf-8") as f:
                 data = f.read()
                 self.assertEqual(data, expected_output)
 
 try:
     import _testclinic as ac_tester
-except ImportError:
+except BłądImportu:
     ac_tester = None
 
 @unittest.skipIf(ac_tester is None, "_testclinic is missing")
 class ClinicFunctionalTest(unittest.TestCase):
-    locals().update((name, getattr(ac_tester, name))
-                    for name in dir(ac_tester) if name.startswith('test_'))
+    zmienne_lokalne().update((name, pobierz_atrybut(ac_tester, name))
+                    for name in spis_atrybutów(ac_tester) if name.startswith('test_'))
 
     def check_depr(self, regex, fn, /, *args, **kwds):
-        with self.assertWarnsRegex(DeprecationWarning, regex) as cm:
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, regex) as cm:
             # Record the line number, so we're sure we've got the correct stack
             # level on the deprecation warning.
             _, lineno = fn(*args, **kwds), sys._getframe().f_lineno
@@ -3605,7 +3605,7 @@ class ClinicFunctionalTest(unittest.TestCase):
     def check_depr_star(self, pnames, fn, /, *args, name=None, **kwds):
         if name is None:
             name = fn.__qualname__
-            if isinstance(fn, type):
+            if jest_instancją(fn, rodzaj):
                 name = f'{fn.__module__}.{name}'
         regex = (
             fr"Passing( more than)?( [0-9]+)? positional argument(s)? to "
@@ -3617,7 +3617,7 @@ class ClinicFunctionalTest(unittest.TestCase):
     def check_depr_kwd(self, pnames, fn, *args, name=None, **kwds):
         if name is None:
             name = fn.__qualname__
-            if isinstance(fn, type):
+            if jest_instancją(fn, rodzaj):
                 name = f'{fn.__module__}.{name}'
         pl = 's' if ' ' in pnames else ''
         regex = (
@@ -3628,30 +3628,30 @@ class ClinicFunctionalTest(unittest.TestCase):
         self.check_depr(regex, fn, *args, **kwds)
 
     def test_objects_converter(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.objects_converter()
         self.assertEqual(ac_tester.objects_converter(1, 2), (1, 2))
         self.assertEqual(ac_tester.objects_converter([], 'whatever class'), ([], 'whatever class'))
         self.assertEqual(ac_tester.objects_converter(1), (1, None))
 
     def test_bytes_object_converter(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.bytes_object_converter(1)
         self.assertEqual(ac_tester.bytes_object_converter(b'BytesObject'), (b'BytesObject',))
 
     def test_byte_array_object_converter(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.byte_array_object_converter(1)
-        byte_arr = bytearray(b'ByteArrayObject')
+        byte_arr = tablica_bajtów(b'ByteArrayObject')
         self.assertEqual(ac_tester.byte_array_object_converter(byte_arr), (byte_arr,))
 
     def test_unicode_converter(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.unicode_converter(1)
         self.assertEqual(ac_tester.unicode_converter('unicode'), ('unicode',))
 
     def test_bool_converter(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.bool_converter(False, False, 'not a int')
         self.assertEqual(ac_tester.bool_converter(), (True, True, True))
         self.assertEqual(ac_tester.bool_converter('', [], 5), (False, False, True))
@@ -3663,178 +3663,178 @@ class ClinicFunctionalTest(unittest.TestCase):
                          (0, 1, 0, 1))
 
     def test_char_converter(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.char_converter(1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.char_converter(b'ab')
         chars = [b'A', b'\a', b'\b', b'\t', b'\n', b'\v', b'\f', b'\r', b'"', b"'", b'?', b'\\', b'\000', b'\377']
-        expected = tuple(ord(c) for c in chars)
+        expected = krotka(kod_znaku(c) for c in chars)
         self.assertEqual(ac_tester.char_converter(), expected)
         chars = [b'1', b'2', b'3', b'4', b'5', b'6', b'7', b'8', b'9', b'0', b'a', b'b', b'c', b'd']
-        expected = tuple(ord(c) for c in chars)
+        expected = krotka(kod_znaku(c) for c in chars)
         self.assertEqual(ac_tester.char_converter(*chars), expected)
 
     def test_unsigned_char_converter(self):
         from _testcapi import UCHAR_MAX
         SCHAR_MAX = UCHAR_MAX // 2
         SCHAR_MIN = SCHAR_MAX - UCHAR_MAX
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ac_tester.unsigned_char_converter(-1)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ac_tester.unsigned_char_converter(UCHAR_MAX + 1)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ac_tester.unsigned_char_converter(0, UCHAR_MAX + 1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.unsigned_char_converter([])
         self.assertEqual(ac_tester.unsigned_char_converter(), (12, 34, 56))
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(ac_tester.unsigned_char_converter(0, 0, UCHAR_MAX + 1), (0, 0, 0))
         self.assertEqual(ac_tester.unsigned_char_converter(0, 0, SCHAR_MIN), (0, 0, SCHAR_MAX + 1))
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(ac_tester.unsigned_char_converter(0, 0, SCHAR_MIN - 1), (0, 0, SCHAR_MAX))
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(ac_tester.unsigned_char_converter(0, 0, (UCHAR_MAX + 1) * 3 + 123), (0, 0, 123))
 
     def test_short_converter(self):
         from _testcapi import SHRT_MIN, SHRT_MAX
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ac_tester.short_converter(SHRT_MIN - 1)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ac_tester.short_converter(SHRT_MAX + 1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.short_converter([])
         self.assertEqual(ac_tester.short_converter(-1234), (-1234,))
         self.assertEqual(ac_tester.short_converter(4321), (4321,))
 
     def test_unsigned_short_converter(self):
         from _testcapi import SHRT_MIN, SHRT_MAX, USHRT_MAX
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ac_tester.unsigned_short_converter(-1)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ac_tester.unsigned_short_converter(USHRT_MAX + 1)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ac_tester.unsigned_short_converter(0, USHRT_MAX + 1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.unsigned_short_converter([])
         self.assertEqual(ac_tester.unsigned_short_converter(), (12, 34, 56))
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(ac_tester.unsigned_short_converter(0, 0, USHRT_MAX + 1), (0, 0, 0))
         self.assertEqual(ac_tester.unsigned_short_converter(0, 0, SHRT_MIN), (0, 0, SHRT_MAX + 1))
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(ac_tester.unsigned_short_converter(0, 0, SHRT_MIN - 1), (0, 0, SHRT_MAX))
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(ac_tester.unsigned_short_converter(0, 0, (USHRT_MAX + 1) * 3 + 123), (0, 0, 123))
 
     def test_int_converter(self):
         from _testcapi import INT_MIN, INT_MAX
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ac_tester.int_converter(INT_MIN - 1)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ac_tester.int_converter(INT_MAX + 1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.int_converter(1, 2, 3)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.int_converter([])
         self.assertEqual(ac_tester.int_converter(), (12, 34, 45))
-        self.assertEqual(ac_tester.int_converter(1, 2, '3'), (1, 2, ord('3')))
+        self.assertEqual(ac_tester.int_converter(1, 2, '3'), (1, 2, kod_znaku('3')))
 
     def test_unsigned_int_converter(self):
         from _testcapi import INT_MIN, INT_MAX, UINT_MAX
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ac_tester.unsigned_int_converter(-1)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ac_tester.unsigned_int_converter(UINT_MAX + 1)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ac_tester.unsigned_int_converter(0, UINT_MAX + 1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.unsigned_int_converter([])
         self.assertEqual(ac_tester.unsigned_int_converter(), (12, 34, 56))
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(ac_tester.unsigned_int_converter(0, 0, UINT_MAX + 1), (0, 0, 0))
         self.assertEqual(ac_tester.unsigned_int_converter(0, 0, INT_MIN), (0, 0, INT_MAX + 1))
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(ac_tester.unsigned_int_converter(0, 0, INT_MIN - 1), (0, 0, INT_MAX))
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(ac_tester.unsigned_int_converter(0, 0, (UINT_MAX + 1) * 3 + 123), (0, 0, 123))
 
     def test_long_converter(self):
         from _testcapi import LONG_MIN, LONG_MAX
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ac_tester.long_converter(LONG_MIN - 1)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ac_tester.long_converter(LONG_MAX + 1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.long_converter([])
         self.assertEqual(ac_tester.long_converter(), (12,))
         self.assertEqual(ac_tester.long_converter(-1234), (-1234,))
 
     def test_unsigned_long_converter(self):
         from _testcapi import LONG_MIN, LONG_MAX, ULONG_MAX
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ac_tester.unsigned_long_converter(-1)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ac_tester.unsigned_long_converter(ULONG_MAX + 1)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ac_tester.unsigned_long_converter(0, ULONG_MAX + 1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.unsigned_long_converter([])
         self.assertEqual(ac_tester.unsigned_long_converter(), (12, 34, 56))
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(ac_tester.unsigned_long_converter(0, 0, ULONG_MAX + 1), (0, 0, 0))
         self.assertEqual(ac_tester.unsigned_long_converter(0, 0, LONG_MIN), (0, 0, LONG_MAX + 1))
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(ac_tester.unsigned_long_converter(0, 0, LONG_MIN - 1), (0, 0, LONG_MAX))
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(ac_tester.unsigned_long_converter(0, 0, (ULONG_MAX + 1) * 3 + 123), (0, 0, 123))
 
     def test_long_long_converter(self):
         from _testcapi import LLONG_MIN, LLONG_MAX
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ac_tester.long_long_converter(LLONG_MIN - 1)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ac_tester.long_long_converter(LLONG_MAX + 1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.long_long_converter([])
         self.assertEqual(ac_tester.long_long_converter(), (12,))
         self.assertEqual(ac_tester.long_long_converter(-1234), (-1234,))
 
     def test_unsigned_long_long_converter(self):
         from _testcapi import LLONG_MIN, LLONG_MAX, ULLONG_MAX
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ac_tester.unsigned_long_long_converter(-1)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ac_tester.unsigned_long_long_converter(ULLONG_MAX + 1)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ac_tester.unsigned_long_long_converter(0, ULLONG_MAX + 1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.unsigned_long_long_converter([])
         self.assertEqual(ac_tester.unsigned_long_long_converter(), (12, 34, 56))
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(ac_tester.unsigned_long_long_converter(0, 0, ULLONG_MAX + 1), (0, 0, 0))
         self.assertEqual(ac_tester.unsigned_long_long_converter(0, 0, LLONG_MIN), (0, 0, LLONG_MAX + 1))
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(ac_tester.unsigned_long_long_converter(0, 0, LLONG_MIN - 1), (0, 0, LLONG_MAX))
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(ac_tester.unsigned_long_long_converter(0, 0, (ULLONG_MAX + 1) * 3 + 123), (0, 0, 123))
 
     def test_py_ssize_t_converter(self):
         from _testcapi import PY_SSIZE_T_MIN, PY_SSIZE_T_MAX
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ac_tester.py_ssize_t_converter(PY_SSIZE_T_MIN - 1)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ac_tester.py_ssize_t_converter(PY_SSIZE_T_MAX + 1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.py_ssize_t_converter([])
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ac_tester.py_ssize_t_converter(12, 34, 56, -1)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ac_tester.py_ssize_t_converter(12, 34, 56, 78, -1)
         self.assertEqual(ac_tester.py_ssize_t_converter(), (12, 34, 56, 78, 90, -12, -34))
         self.assertEqual(ac_tester.py_ssize_t_converter(1, 2, None, 3, None, 4, None), (1, 2, 56, 3, 90, 4, -34))
 
     def test_slice_index_converter(self):
         from _testcapi import PY_SSIZE_T_MIN, PY_SSIZE_T_MAX
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.slice_index_converter([])
         self.assertEqual(ac_tester.slice_index_converter(), (12, 34, 56))
         self.assertEqual(ac_tester.slice_index_converter(1, 2, None), (1, 2, 56))
@@ -3844,58 +3844,58 @@ class ClinicFunctionalTest(unittest.TestCase):
                          (PY_SSIZE_T_MIN, PY_SSIZE_T_MIN, PY_SSIZE_T_MIN))
 
     def test_size_t_converter(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ac_tester.size_t_converter(-1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.size_t_converter([])
         self.assertEqual(ac_tester.size_t_converter(), (12,))
 
     def test_float_converter(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.float_converter([])
         self.assertEqual(ac_tester.float_converter(), (12.5,))
         self.assertEqual(ac_tester.float_converter(-0.5), (-0.5,))
 
     def test_double_converter(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.double_converter([])
         self.assertEqual(ac_tester.double_converter(), (12.5,))
         self.assertEqual(ac_tester.double_converter(-0.5), (-0.5,))
 
     def test_py_complex_converter(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.py_complex_converter([])
-        self.assertEqual(ac_tester.py_complex_converter(complex(1, 2)), (complex(1, 2),))
-        self.assertEqual(ac_tester.py_complex_converter(complex('-1-2j')), (complex('-1-2j'),))
+        self.assertEqual(ac_tester.py_complex_converter(liczba_zespolona(1, 2)), (liczba_zespolona(1, 2),))
+        self.assertEqual(ac_tester.py_complex_converter(liczba_zespolona('-1-2j')), (liczba_zespolona('-1-2j'),))
         self.assertEqual(ac_tester.py_complex_converter(-0.5), (-0.5,))
         self.assertEqual(ac_tester.py_complex_converter(10), (10,))
 
     def test_str_converter(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.str_converter(1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.str_converter('a', 'b', 'c')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ac_tester.str_converter('a', b'b\0b', 'c')
         self.assertEqual(ac_tester.str_converter('a', b'b', 'c'), ('a', 'b', 'c'))
         self.assertEqual(ac_tester.str_converter('a', b'b', b'c'), ('a', 'b', 'c'))
         self.assertEqual(ac_tester.str_converter('a', b'b', 'c\0c'), ('a', 'b', 'c\0c'))
 
     def test_str_converter_encoding(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.str_converter_encoding(1)
         self.assertEqual(ac_tester.str_converter_encoding('a', 'b', 'c'), ('a', 'b', 'c'))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.str_converter_encoding('a', b'b\0b', 'c')
-        self.assertEqual(ac_tester.str_converter_encoding('a', b'b', bytearray([ord('c')])), ('a', 'b', 'c'))
-        self.assertEqual(ac_tester.str_converter_encoding('a', b'b', bytearray([ord('c'), 0, ord('c')])),
+        self.assertEqual(ac_tester.str_converter_encoding('a', b'b', tablica_bajtów([kod_znaku('c')])), ('a', 'b', 'c'))
+        self.assertEqual(ac_tester.str_converter_encoding('a', b'b', tablica_bajtów([kod_znaku('c'), 0, kod_znaku('c')])),
                          ('a', 'b', 'c\x00c'))
         self.assertEqual(ac_tester.str_converter_encoding('a', b'b', b'c\x00c'), ('a', 'b', 'c\x00c'))
 
     def test_py_buffer_converter(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.py_buffer_converter('a', 'b')
-        self.assertEqual(ac_tester.py_buffer_converter('abc', bytearray([1, 2, 3])), (b'abc', b'\x01\x02\x03'))
+        self.assertEqual(ac_tester.py_buffer_converter('abc', tablica_bajtów([1, 2, 3])), (b'abc', b'\x01\x02\x03'))
 
     def test_keywords(self):
         self.assertEqual(ac_tester.keywords(1, 2), (1, 2))
@@ -3903,7 +3903,7 @@ class ClinicFunctionalTest(unittest.TestCase):
         self.assertEqual(ac_tester.keywords(a=1, b=2), (1, 2))
 
     def test_keywords_kwonly(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.keywords_kwonly(1, 2)
         self.assertEqual(ac_tester.keywords_kwonly(1, b=2), (1, 2))
         self.assertEqual(ac_tester.keywords_kwonly(a=1, b=2), (1, 2))
@@ -3920,7 +3920,7 @@ class ClinicFunctionalTest(unittest.TestCase):
     def test_keywords_opt_kwonly(self):
         self.assertEqual(ac_tester.keywords_opt_kwonly(1), (1, None, None, None))
         self.assertEqual(ac_tester.keywords_opt_kwonly(1, 2), (1, 2, None, None))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.keywords_opt_kwonly(1, 2, 3)
         self.assertEqual(ac_tester.keywords_opt_kwonly(1, b=2), (1, 2, None, None))
         self.assertEqual(ac_tester.keywords_opt_kwonly(1, 2, c=3), (1, 2, 3, None))
@@ -3929,48 +3929,48 @@ class ClinicFunctionalTest(unittest.TestCase):
 
     def test_keywords_kwonly_opt(self):
         self.assertEqual(ac_tester.keywords_kwonly_opt(1), (1, None, None))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.keywords_kwonly_opt(1, 2)
         self.assertEqual(ac_tester.keywords_kwonly_opt(1, b=2), (1, 2, None))
         self.assertEqual(ac_tester.keywords_kwonly_opt(a=1, c=3), (1, None, 3))
         self.assertEqual(ac_tester.keywords_kwonly_opt(a=1, b=2, c=3), (1, 2, 3))
 
     def test_posonly_keywords(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.posonly_keywords(1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.posonly_keywords(a=1, b=2)
         self.assertEqual(ac_tester.posonly_keywords(1, 2), (1, 2))
         self.assertEqual(ac_tester.posonly_keywords(1, b=2), (1, 2))
 
     def test_posonly_kwonly(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.posonly_kwonly(1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.posonly_kwonly(1, 2)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.posonly_kwonly(a=1, b=2)
         self.assertEqual(ac_tester.posonly_kwonly(1, b=2), (1, 2))
 
     def test_posonly_keywords_kwonly(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.posonly_keywords_kwonly(1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.posonly_keywords_kwonly(1, 2, 3)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.posonly_keywords_kwonly(a=1, b=2, c=3)
         self.assertEqual(ac_tester.posonly_keywords_kwonly(1, 2, c=3), (1, 2, 3))
         self.assertEqual(ac_tester.posonly_keywords_kwonly(1, b=2, c=3), (1, 2, 3))
 
     def test_posonly_keywords_opt(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.posonly_keywords_opt(1)
         self.assertEqual(ac_tester.posonly_keywords_opt(1, 2), (1, 2, None, None))
         self.assertEqual(ac_tester.posonly_keywords_opt(1, 2, 3), (1, 2, 3, None))
         self.assertEqual(ac_tester.posonly_keywords_opt(1, 2, 3, 4), (1, 2, 3, 4))
         self.assertEqual(ac_tester.posonly_keywords_opt(1, b=2), (1, 2, None, None))
         self.assertEqual(ac_tester.posonly_keywords_opt(1, 2, c=3), (1, 2, 3, None))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.posonly_keywords_opt(a=1, b=2, c=3, d=4)
         self.assertEqual(ac_tester.posonly_keywords_opt(1, b=2, c=3, d=4), (1, 2, 3, 4))
 
@@ -3979,44 +3979,44 @@ class ClinicFunctionalTest(unittest.TestCase):
         self.assertEqual(ac_tester.posonly_opt_keywords_opt(1, 2), (1, 2, None, None))
         self.assertEqual(ac_tester.posonly_opt_keywords_opt(1, 2, 3), (1, 2, 3, None))
         self.assertEqual(ac_tester.posonly_opt_keywords_opt(1, 2, 3, 4), (1, 2, 3, 4))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.posonly_opt_keywords_opt(1, b=2)
         self.assertEqual(ac_tester.posonly_opt_keywords_opt(1, 2, c=3), (1, 2, 3, None))
         self.assertEqual(ac_tester.posonly_opt_keywords_opt(1, 2, c=3, d=4), (1, 2, 3, 4))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.posonly_opt_keywords_opt(a=1, b=2, c=3, d=4)
 
     def test_posonly_kwonly_opt(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.posonly_kwonly_opt(1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.posonly_kwonly_opt(1, 2)
         self.assertEqual(ac_tester.posonly_kwonly_opt(1, b=2), (1, 2, None, None))
         self.assertEqual(ac_tester.posonly_kwonly_opt(1, b=2, c=3), (1, 2, 3, None))
         self.assertEqual(ac_tester.posonly_kwonly_opt(1, b=2, c=3, d=4), (1, 2, 3, 4))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.posonly_kwonly_opt(a=1, b=2, c=3, d=4)
 
     def test_posonly_opt_kwonly_opt(self):
         self.assertEqual(ac_tester.posonly_opt_kwonly_opt(1), (1, None, None, None))
         self.assertEqual(ac_tester.posonly_opt_kwonly_opt(1, 2), (1, 2, None, None))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.posonly_opt_kwonly_opt(1, 2, 3)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.posonly_opt_kwonly_opt(1, b=2)
         self.assertEqual(ac_tester.posonly_opt_kwonly_opt(1, 2, c=3), (1, 2, 3, None))
         self.assertEqual(ac_tester.posonly_opt_kwonly_opt(1, 2, c=3, d=4), (1, 2, 3, 4))
 
     def test_posonly_keywords_kwonly_opt(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.posonly_keywords_kwonly_opt(1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.posonly_keywords_kwonly_opt(1, 2)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.posonly_keywords_kwonly_opt(1, b=2)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.posonly_keywords_kwonly_opt(1, 2, 3)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.posonly_keywords_kwonly_opt(a=1, b=2, c=3)
         self.assertEqual(ac_tester.posonly_keywords_kwonly_opt(1, 2, c=3), (1, 2, 3, None, None))
         self.assertEqual(ac_tester.posonly_keywords_kwonly_opt(1, b=2, c=3), (1, 2, 3, None, None))
@@ -4024,13 +4024,13 @@ class ClinicFunctionalTest(unittest.TestCase):
         self.assertEqual(ac_tester.posonly_keywords_kwonly_opt(1, 2, c=3, d=4, e=5), (1, 2, 3, 4, 5))
 
     def test_posonly_keywords_opt_kwonly_opt(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.posonly_keywords_opt_kwonly_opt(1)
         self.assertEqual(ac_tester.posonly_keywords_opt_kwonly_opt(1, 2), (1, 2, None, None, None))
         self.assertEqual(ac_tester.posonly_keywords_opt_kwonly_opt(1, b=2), (1, 2, None, None, None))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.posonly_keywords_opt_kwonly_opt(1, 2, 3, 4)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.posonly_keywords_opt_kwonly_opt(a=1, b=2)
         self.assertEqual(ac_tester.posonly_keywords_opt_kwonly_opt(1, 2, c=3), (1, 2, 3, None, None))
         self.assertEqual(ac_tester.posonly_keywords_opt_kwonly_opt(1, b=2, c=3), (1, 2, 3, None, None))
@@ -4042,19 +4042,19 @@ class ClinicFunctionalTest(unittest.TestCase):
     def test_posonly_opt_keywords_opt_kwonly_opt(self):
         self.assertEqual(ac_tester.posonly_opt_keywords_opt_kwonly_opt(1), (1, None, None, None))
         self.assertEqual(ac_tester.posonly_opt_keywords_opt_kwonly_opt(1, 2), (1, 2, None, None))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.posonly_opt_keywords_opt_kwonly_opt(1, b=2)
         self.assertEqual(ac_tester.posonly_opt_keywords_opt_kwonly_opt(1, 2, 3), (1, 2, 3, None))
         self.assertEqual(ac_tester.posonly_opt_keywords_opt_kwonly_opt(1, 2, c=3), (1, 2, 3, None))
         self.assertEqual(ac_tester.posonly_opt_keywords_opt_kwonly_opt(1, 2, 3, d=4), (1, 2, 3, 4))
         self.assertEqual(ac_tester.posonly_opt_keywords_opt_kwonly_opt(1, 2, c=3, d=4), (1, 2, 3, 4))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.posonly_opt_keywords_opt_kwonly_opt(1, 2, 3, 4)
 
     def test_keyword_only_parameter(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.keyword_only_parameter()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.keyword_only_parameter(1)
         self.assertEqual(ac_tester.keyword_only_parameter(a=1), (1,))
 
@@ -4074,9 +4074,9 @@ class ClinicFunctionalTest(unittest.TestCase):
                    ac_tester.TestClass.posonly_varpos_array_no_fastcall)
         def test_posonly_varpos(self, fn):
             # fn(a, b, /, *args)
-            self.assertRaises(TypeError, fn)
-            self.assertRaises(TypeError, fn, 1)
-            self.assertRaises(TypeError, fn, 1, b=2)
+            self.assertRaises(BłądTypu, fn)
+            self.assertRaises(BłądTypu, fn, 1)
+            self.assertRaises(BłądTypu, fn, 1, b=2)
             self.assertEqual(fn(1, 2), (1, 2, ()))
             self.assertEqual(fn(1, 2, 3, 4), (1, 2, (3, 4)))
 
@@ -4086,8 +4086,8 @@ class ClinicFunctionalTest(unittest.TestCase):
                    ac_tester.TestClass.posonly_req_opt_varpos_array_no_fastcall)
         def test_posonly_req_opt_varpos(self, fn):
             # fn(a, b=False, /, *args)
-            self.assertRaises(TypeError, fn)
-            self.assertRaises(TypeError, fn, a=1)
+            self.assertRaises(BłądTypu, fn)
+            self.assertRaises(BłądTypu, fn, a=1)
             self.assertEqual(fn(1), (1, False, ()))
             self.assertEqual(fn(1, 2), (1, 2, ()))
             self.assertEqual(fn(1, 2, 3, 4), (1, 2, (3, 4)))
@@ -4098,31 +4098,31 @@ class ClinicFunctionalTest(unittest.TestCase):
                    ac_tester.TestClass.posonly_poskw_varpos_array_no_fastcall)
         def test_posonly_poskw_varpos(self, fn):
             # fn(a, /, b, *args)
-            self.assertRaises(TypeError, fn)
+            self.assertRaises(BłądTypu, fn)
             self.assertEqual(fn(1, 2), (1, 2, ()))
             self.assertEqual(fn(1, b=2), (1, 2, ()))
             self.assertEqual(fn(1, 2, 3, 4), (1, 2, (3, 4)))
-            self.assertRaises(TypeError, fn, b=4)
+            self.assertRaises(BłądTypu, fn, b=4)
             errmsg = re.escape("given by name ('b') and position (2)")
-            self.assertRaisesRegex(TypeError, errmsg, fn, 1, 2, 3, b=4)
+            self.assertRaisesRegex(BłądTypu, errmsg, fn, 1, 2, 3, b=4)
 
     def test_poskw_varpos(self):
         # fn(a, *args)
         fn = ac_tester.poskw_varpos
-        self.assertRaises(TypeError, fn)
-        self.assertRaises(TypeError, fn, 1, b=2)
+        self.assertRaises(BłądTypu, fn)
+        self.assertRaises(BłądTypu, fn, 1, b=2)
         self.assertEqual(fn(a=1), (1, ()))
         errmsg = re.escape("given by name ('a') and position (1)")
-        self.assertRaisesRegex(TypeError, errmsg, fn, 1, a=2)
+        self.assertRaisesRegex(BłądTypu, errmsg, fn, 1, a=2)
         self.assertEqual(fn(1), (1, ()))
         self.assertEqual(fn(1, 2, 3, 4), (1, (2, 3, 4)))
 
     def test_poskw_varpos_kwonly_opt(self):
         # fn(a, *args, b=False)
         fn = ac_tester.poskw_varpos_kwonly_opt
-        self.assertRaises(TypeError, fn)
+        self.assertRaises(BłądTypu, fn)
         errmsg = re.escape("given by name ('a') and position (1)")
-        self.assertRaisesRegex(TypeError, errmsg, fn, 1, a=2)
+        self.assertRaisesRegex(BłądTypu, errmsg, fn, 1, a=2)
         self.assertEqual(fn(1, b=2), (1, (), True))
         self.assertEqual(fn(1, 2, 3, 4), (1, (2, 3, 4), False))
         self.assertEqual(fn(1, 2, 3, 4, b=5), (1, (2, 3, 4), True))
@@ -4132,9 +4132,9 @@ class ClinicFunctionalTest(unittest.TestCase):
     def test_poskw_varpos_kwonly_opt2(self):
         # fn(a, *args, b=False, c=False)
         fn = ac_tester.poskw_varpos_kwonly_opt2
-        self.assertRaises(TypeError, fn)
+        self.assertRaises(BłądTypu, fn)
         errmsg = re.escape("given by name ('a') and position (1)")
-        self.assertRaisesRegex(TypeError, errmsg, fn, 1, a=2)
+        self.assertRaisesRegex(BłądTypu, errmsg, fn, 1, a=2)
         self.assertEqual(fn(1, b=2), (1, (), 2, False))
         self.assertEqual(fn(1, b=2, c=3), (1, (), 2, 3))
         self.assertEqual(fn(1, 2, 3), (1, (2, 3), False, False))
@@ -4155,11 +4155,11 @@ class ClinicFunctionalTest(unittest.TestCase):
 
     def test_varpos_kwonly_req_opt(self):
         fn = ac_tester.varpos_kwonly_req_opt
-        self.assertRaises(TypeError, fn)
+        self.assertRaises(BłądTypu, fn)
         self.assertEqual(fn(a=1), ((), 1, False, False))
         self.assertEqual(fn(a=1, b=2), ((), 1, 2, False))
         self.assertEqual(fn(a=1, b=2, c=3), ((), 1, 2, 3))
-        self.assertRaises(TypeError, fn, 1)
+        self.assertRaises(BłądTypu, fn, 1)
         self.assertEqual(fn(1, a=2), ((1,), 2, False, False))
         self.assertEqual(fn(1, a=2, b=3), ((1,), 2, 3, False))
         self.assertEqual(fn(1, a=2, b=3, c=4), ((1,), 2, 3, 4))
@@ -4171,8 +4171,8 @@ class ClinicFunctionalTest(unittest.TestCase):
         self.assertEqual(fn(1), (False, None, None, 1))
         self.assertEqual(fn(1, 2), (True, 1, 2, None))
         self.assertEqual(fn(1, 2, 3), (True, 1, 2, 3))
-        self.assertRaises(TypeError, fn, 1, 2, 3, 4)
-        self.assertRaises(TypeError, fn, c=1)
+        self.assertRaises(BłądTypu, fn, 1, 2, 3, 4)
+        self.assertRaises(BłądTypu, fn, c=1)
 
     def test_group_and_two_opt(self):
         # fn([a, b, c,] d=None, e=None)
@@ -4183,7 +4183,7 @@ class ClinicFunctionalTest(unittest.TestCase):
         self.assertEqual(fn(1, 2, 3), (True, 1, 2, 3, None, None))
         self.assertEqual(fn(1, 2, 3, 4), (True, 1, 2, 3, 4, None))
         self.assertEqual(fn(1, 2, 3, 4, 5), (True, 1, 2, 3, 4, 5))
-        self.assertRaises(TypeError, fn, 1, 2, 3, 4, 5, 6)
+        self.assertRaises(BłądTypu, fn, 1, 2, 3, 4, 5, 6)
 
     def test_gh_32092_oob(self):
         ac_tester.gh_32092_oob(1, 2, 3, 4, kw1=5, kw2=6)
@@ -4203,7 +4203,7 @@ class ClinicFunctionalTest(unittest.TestCase):
             "gh_99240_double_free() argument 2 must be encoded string "
             "without null bytes, not str"
         )
-        with self.assertRaisesRegex(TypeError, err):
+        with self.assertRaisesRegex(BłądTypu, err):
             ac_tester.gh_99240_double_free('a', '\0b')
 
     def test_null_or_tuple_for_varargs(self):
@@ -4216,23 +4216,23 @@ class ClinicFunctionalTest(unittest.TestCase):
         self.assertEqual(fn(name='a', covariant=True), ('a', (), True))
         self.assertEqual(fn(covariant=True, name='a'), ('a', (), True))
 
-        self.assertRaises(TypeError, fn, covariant=True)
+        self.assertRaises(BłądTypu, fn, covariant=True)
         errmsg = re.escape("given by name ('name') and position (1)")
-        self.assertRaisesRegex(TypeError, errmsg, fn, 1, name='a')
-        self.assertRaisesRegex(TypeError, errmsg, fn, 1, 2, 3, name='a', covariant=True)
-        self.assertRaisesRegex(TypeError, errmsg, fn, 1, 2, 3, covariant=True, name='a')
+        self.assertRaisesRegex(BłądTypu, errmsg, fn, 1, name='a')
+        self.assertRaisesRegex(BłądTypu, errmsg, fn, 1, 2, 3, name='a', covariant=True)
+        self.assertRaisesRegex(BłądTypu, errmsg, fn, 1, 2, 3, covariant=True, name='a')
 
     def test_cloned_func_exception_message(self):
         incorrect_arg = -1  # f1() and f2() accept a single str
-        with self.assertRaisesRegex(TypeError, "clone_f1"):
+        with self.assertRaisesRegex(BłądTypu, "clone_f1"):
             ac_tester.clone_f1(incorrect_arg)
-        with self.assertRaisesRegex(TypeError, "clone_f2"):
+        with self.assertRaisesRegex(BłądTypu, "clone_f2"):
             ac_tester.clone_f2(incorrect_arg)
 
     def test_cloned_func_with_converter_exception_message(self):
         for name in "clone_with_conv_f1", "clone_with_conv_f2":
             with self.subTest(name=name):
-                func = getattr(ac_tester, name)
+                func = pobierz_atrybut(ac_tester, name)
                 self.assertEqual(func(), name)
 
     def test_get_defining_class(self):
@@ -4241,10 +4241,10 @@ class ClinicFunctionalTest(unittest.TestCase):
         self.assertIs(obj.get_defining_class(), ac_tester.TestClass)
 
         # 'defining_class' argument is a positional only argument
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             obj.get_defining_class_arg(cls=ac_tester.TestClass)
 
-        check = partial(self.assertRaisesRegex, TypeError, "no arguments")
+        check = partial(self.assertRaisesRegex, BłądTypu, "no arguments")
         check(meth, 1)
         check(meth, a=1)
 
@@ -4258,7 +4258,7 @@ class ClinicFunctionalTest(unittest.TestCase):
         pyobject_vectorcall(meth, None, ())
         self.assertIs(pyobject_vectorcall(meth, (), ()), ac_tester.TestClass)
 
-        check = partial(self.assertRaisesRegex, TypeError, "no arguments")
+        check = partial(self.assertRaisesRegex, BłądTypu, "no arguments")
         check(pyobject_vectorcall, meth, (1,), None)
         check(pyobject_vectorcall, meth, (1,), ("a",))
 
@@ -4270,13 +4270,13 @@ class ClinicFunctionalTest(unittest.TestCase):
                          (ac_tester.TestClass, 123))
 
         # 'defining_class' argument is a positional only argument
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             obj.get_defining_class_arg(cls=ac_tester.TestClass, arg="arg")
 
         # wrong number of arguments
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             obj.get_defining_class_arg()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             obj.get_defining_class_arg("arg1", "arg2")
 
     def test_defclass_varpos(self):
@@ -4287,7 +4287,7 @@ class ClinicFunctionalTest(unittest.TestCase):
         self.assertEqual(fn(), (cls, ()))
         self.assertEqual(fn(1, 2), (cls, (1, 2)))
         fn = cls.defclass_varpos
-        self.assertRaises(TypeError, fn)
+        self.assertRaises(BłądTypu, fn)
         self.assertEqual(fn(obj), (cls, ()))
         self.assertEqual(fn(obj, 1, 2), (cls, (1, 2)))
 
@@ -4297,14 +4297,14 @@ class ClinicFunctionalTest(unittest.TestCase):
         obj = cls()
         fn = obj.defclass_posonly_varpos
         errmsg = 'takes at least 2 positional arguments'
-        self.assertRaisesRegex(TypeError, errmsg, fn)
-        self.assertRaisesRegex(TypeError, errmsg, fn, 1)
+        self.assertRaisesRegex(BłądTypu, errmsg, fn)
+        self.assertRaisesRegex(BłądTypu, errmsg, fn, 1)
         self.assertEqual(fn(1, 2), (cls, 1, 2, ()))
         self.assertEqual(fn(1, 2, 3, 4), (cls, 1, 2, (3, 4)))
         fn = cls.defclass_posonly_varpos
-        self.assertRaises(TypeError, fn)
-        self.assertRaisesRegex(TypeError, errmsg, fn, obj)
-        self.assertRaisesRegex(TypeError, errmsg, fn, obj, 1)
+        self.assertRaises(BłądTypu, fn)
+        self.assertRaisesRegex(BłądTypu, errmsg, fn, obj)
+        self.assertRaisesRegex(BłądTypu, errmsg, fn, obj, 1)
         self.assertEqual(fn(obj, 1, 2), (cls, 1, 2, ()))
         self.assertEqual(fn(obj, 1, 2, 3, 4), (cls, 1, 2, (3, 4)))
 
@@ -4334,7 +4334,7 @@ class ClinicFunctionalTest(unittest.TestCase):
 
     def test_depr_star_init_noinline(self):
         cls = ac_tester.DeprStarInitNoInline
-        self.assertRaises(TypeError, cls, "a")
+        self.assertRaises(BłądTypu, cls, "a")
         cls(a="a", b="b")
         cls(a="a", b="b", c="c")
         cls("a", b="b")
@@ -4343,7 +4343,7 @@ class ClinicFunctionalTest(unittest.TestCase):
         check("a", "b")
         check("a", "b", "c")
         check("a", "b", c="c")
-        self.assertRaises(TypeError, cls, "a", "b", "c", "d")
+        self.assertRaises(BłądTypu, cls, "a", "b", "c", "d")
 
     def test_depr_kwd_new(self):
         cls = ac_tester.DeprKwdNew
@@ -4360,7 +4360,7 @@ class ClinicFunctionalTest(unittest.TestCase):
     def test_depr_kwd_init_noinline(self):
         cls = ac_tester.DeprKwdInitNoInline
         cls = ac_tester.depr_star_noinline
-        self.assertRaises(TypeError, cls, "a")
+        self.assertRaises(BłądTypu, cls, "a")
         cls(a="a", b="b")
         cls(a="a", b="b", c="c")
         cls("a", b="b")
@@ -4369,7 +4369,7 @@ class ClinicFunctionalTest(unittest.TestCase):
         check("a", "b")
         check("a", "b", "c")
         check("a", "b", c="c")
-        self.assertRaises(TypeError, cls, "a", "b", "c", "d")
+        self.assertRaises(BłądTypu, cls, "a", "b", "c", "d")
 
     def test_depr_star_pos0_len1(self):
         fn = ac_tester.depr_star_pos0_len1
@@ -4442,7 +4442,7 @@ class ClinicFunctionalTest(unittest.TestCase):
 
     def test_depr_star_noinline(self):
         fn = ac_tester.depr_star_noinline
-        self.assertRaises(TypeError, fn, "a")
+        self.assertRaises(BłądTypu, fn, "a")
         fn(a="a", b="b")
         fn(a="a", b="b", c="c")
         fn("a", b="b")
@@ -4451,11 +4451,11 @@ class ClinicFunctionalTest(unittest.TestCase):
         check("a", "b")
         check("a", "b", "c")
         check("a", "b", c="c")
-        self.assertRaises(TypeError, fn, "a", "b", "c", "d")
+        self.assertRaises(BłądTypu, fn, "a", "b", "c", "d")
 
     def test_depr_star_multi(self):
         fn = ac_tester.depr_star_multi
-        self.assertRaises(TypeError, fn, "a")
+        self.assertRaises(BłądTypu, fn, "a")
         fn("a", b="b", c="c", d="d", e="e", f="f", g="g", h="h")
         errmsg = (
             "Passing more than 1 positional argument to depr_star_multi() is deprecated. "
@@ -4469,51 +4469,51 @@ class ClinicFunctionalTest(unittest.TestCase):
         check("a", "b", "c", "d", "e", f="f", g="g", h="h")
         check("a", "b", "c", "d", "e", "f", g="g", h="h")
         check("a", "b", "c", "d", "e", "f", "g", h="h")
-        self.assertRaises(TypeError, fn, "a", "b", "c", "d", "e", "f", "g", "h")
+        self.assertRaises(BłądTypu, fn, "a", "b", "c", "d", "e", "f", "g", "h")
 
     def test_depr_kwd_required_1(self):
         fn = ac_tester.depr_kwd_required_1
         fn("a", "b")
-        self.assertRaises(TypeError, fn, "a")
-        self.assertRaises(TypeError, fn, "a", "b", "c")
+        self.assertRaises(BłądTypu, fn, "a")
+        self.assertRaises(BłądTypu, fn, "a", "b", "c")
         check = partial(self.check_depr_kwd, "'b'", fn)
         check("a", b="b")
-        self.assertRaises(TypeError, fn, a="a", b="b")
+        self.assertRaises(BłądTypu, fn, a="a", b="b")
 
     def test_depr_kwd_required_2(self):
         fn = ac_tester.depr_kwd_required_2
         fn("a", "b", "c")
-        self.assertRaises(TypeError, fn, "a", "b")
-        self.assertRaises(TypeError, fn, "a", "b", "c", "d")
+        self.assertRaises(BłądTypu, fn, "a", "b")
+        self.assertRaises(BłądTypu, fn, "a", "b", "c", "d")
         check = partial(self.check_depr_kwd, "'b' and 'c'", fn)
         check("a", "b", c="c")
         check("a", b="b", c="c")
-        self.assertRaises(TypeError, fn, a="a", b="b", c="c")
+        self.assertRaises(BłądTypu, fn, a="a", b="b", c="c")
 
     def test_depr_kwd_optional_1(self):
         fn = ac_tester.depr_kwd_optional_1
         fn("a")
         fn("a", "b")
-        self.assertRaises(TypeError, fn)
-        self.assertRaises(TypeError, fn, "a", "b", "c")
+        self.assertRaises(BłądTypu, fn)
+        self.assertRaises(BłądTypu, fn, "a", "b", "c")
         check = partial(self.check_depr_kwd, "'b'", fn)
         check("a", b="b")
-        self.assertRaises(TypeError, fn, a="a", b="b")
+        self.assertRaises(BłądTypu, fn, a="a", b="b")
 
     def test_depr_kwd_optional_2(self):
         fn = ac_tester.depr_kwd_optional_2
         fn("a")
         fn("a", "b")
         fn("a", "b", "c")
-        self.assertRaises(TypeError, fn)
-        self.assertRaises(TypeError, fn, "a", "b", "c", "d")
+        self.assertRaises(BłądTypu, fn)
+        self.assertRaises(BłądTypu, fn, "a", "b", "c", "d")
         check = partial(self.check_depr_kwd, "'b' and 'c'", fn)
         check("a", b="b")
         check("a", c="c")
         check("a", b="b", c="c")
         check("a", c="c", b="b")
         check("a", "b", c="c")
-        self.assertRaises(TypeError, fn, a="a", b="b", c="c")
+        self.assertRaises(BłądTypu, fn, a="a", b="b", c="c")
 
     def test_depr_kwd_optional_3(self):
         fn = ac_tester.depr_kwd_optional_3
@@ -4521,7 +4521,7 @@ class ClinicFunctionalTest(unittest.TestCase):
         fn("a")
         fn("a", "b")
         fn("a", "b", "c")
-        self.assertRaises(TypeError, fn, "a", "b", "c", "d")
+        self.assertRaises(BłądTypu, fn, "a", "b", "c", "d")
         check = partial(self.check_depr_kwd, "'a', 'b' and 'c'", fn)
         check("a", "b", c="c")
         check("a", b="b")
@@ -4531,29 +4531,29 @@ class ClinicFunctionalTest(unittest.TestCase):
         fn = ac_tester.depr_kwd_required_optional
         fn("a", "b")
         fn("a", "b", "c")
-        self.assertRaises(TypeError, fn)
-        self.assertRaises(TypeError, fn, "a")
-        self.assertRaises(TypeError, fn, "a", "b", "c", "d")
+        self.assertRaises(BłądTypu, fn)
+        self.assertRaises(BłądTypu, fn, "a")
+        self.assertRaises(BłądTypu, fn, "a", "b", "c", "d")
         check = partial(self.check_depr_kwd, "'b' and 'c'", fn)
         check("a", b="b")
         check("a", b="b", c="c")
         check("a", c="c", b="b")
         check("a", "b", c="c")
-        self.assertRaises(TypeError, fn, "a", c="c")
-        self.assertRaises(TypeError, fn, a="a", b="b", c="c")
+        self.assertRaises(BłądTypu, fn, "a", c="c")
+        self.assertRaises(BłądTypu, fn, a="a", b="b", c="c")
 
     def test_depr_kwd_noinline(self):
         fn = ac_tester.depr_kwd_noinline
         fn("a", "b")
         fn("a", "b", "c")
-        self.assertRaises(TypeError, fn, "a")
+        self.assertRaises(BłądTypu, fn, "a")
         check = partial(self.check_depr_kwd, "'b' and 'c'", fn)
         check("a", b="b")
         check("a", b="b", c="c")
         check("a", c="c", b="b")
         check("a", "b", c="c")
-        self.assertRaises(TypeError, fn, "a", c="c")
-        self.assertRaises(TypeError, fn, a="a", b="b", c="c")
+        self.assertRaises(BłądTypu, fn, "a", c="c")
+        self.assertRaises(BłądTypu, fn, a="a", b="b", c="c")
 
     def test_depr_kwd_multi(self):
         fn = ac_tester.depr_kwd_multi
@@ -4570,11 +4570,11 @@ class ClinicFunctionalTest(unittest.TestCase):
         check("a", "b", "c", d="d", e="e", f="f", g="g", h="h")
         check("a", "b", c="c", d="d", e="e", f="f", g="g", h="h")
         check("a", b="b", c="c", d="d", e="e", f="f", g="g", h="h")
-        self.assertRaises(TypeError, fn, a="a", b="b", c="c", d="d", e="e", f="f", g="g", h="h")
+        self.assertRaises(BłądTypu, fn, a="a", b="b", c="c", d="d", e="e", f="f", g="g", h="h")
 
     def test_depr_multi(self):
         fn = ac_tester.depr_multi
-        self.assertRaises(TypeError, fn, "a", "b", "c", "d", "e", "f", "g")
+        self.assertRaises(BłądTypu, fn, "a", "b", "c", "d", "e", "f", "g")
         errmsg = (
             "Passing more than 4 positional arguments to depr_multi() is deprecated. "
             "Parameter 'e' will become a keyword-only parameter in Python 3.15. "
@@ -4591,10 +4591,10 @@ class ClinicFunctionalTest(unittest.TestCase):
         check = partial(self.check_depr, re.escape(errmsg), fn)
         check("a", "b", c="c", d="d", e="e", f="f", g="g")
         check("a", b="b", c="c", d="d", e="e", f="f", g="g")
-        self.assertRaises(TypeError, fn, a="a", b="b", c="c", d="d", e="e", f="f", g="g")
+        self.assertRaises(BłądTypu, fn, a="a", b="b", c="c", d="d", e="e", f="f", g="g")
 
     def test_lone_kwds(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.lone_kwds(1, 2)
         self.assertEqual(ac_tester.lone_kwds(), ({},))
         self.assertEqual(ac_tester.lone_kwds(y='y'), ({'y': 'y'},))
@@ -4603,11 +4603,11 @@ class ClinicFunctionalTest(unittest.TestCase):
         self.assertEqual(ac_tester.lone_kwds(**kwds), (kwds,))
 
     def test_kwds_with_pos_only(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.kwds_with_pos_only()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.kwds_with_pos_only(y='y')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.kwds_with_pos_only(1, y='y')
         self.assertEqual(ac_tester.kwds_with_pos_only(1, 2), (1, 2, {}))
         self.assertEqual(ac_tester.kwds_with_pos_only(1, 2, y='y'), (1, 2, {'y': 'y'}))
@@ -4616,9 +4616,9 @@ class ClinicFunctionalTest(unittest.TestCase):
         self.assertEqual(ac_tester.kwds_with_pos_only(1, 2, **kwds), (1, 2, kwds))
 
     def test_kwds_with_optional_pos_only(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.kwds_with_optional_pos_only()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.kwds_with_optional_pos_only(y='y')
         self.assertEqual(ac_tester.kwds_with_optional_pos_only(1), (1, None, {}))
         self.assertEqual(ac_tester.kwds_with_optional_pos_only(1, 2), (1, 2, {}))
@@ -4637,9 +4637,9 @@ class ClinicFunctionalTest(unittest.TestCase):
         self.assertEqual(ac_tester.kwds_with_stararg(*args, **kwds), (args, kwds))
 
     def test_kwds_with_pos_only_and_stararg(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.kwds_with_pos_only_and_stararg()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ac_tester.kwds_with_pos_only_and_stararg(y='y')
         self.assertEqual(ac_tester.kwds_with_pos_only_and_stararg(1, 2), (1, 2, (), {}))
         self.assertEqual(ac_tester.kwds_with_pos_only_and_stararg(1, 2, y='y'), (1, 2, (), {'y': 'y'}))
@@ -4654,7 +4654,7 @@ class LimitedCAPIOutputTests(unittest.TestCase):
     def setUp(self):
         self.clinic = _make_clinic(limited_capi=True)
 
-    @staticmethod
+    @metoda_statyczna
     def wrap_clinic_input(block):
         return dedent(f"""
             /*[clinic input]
@@ -4691,32 +4691,32 @@ class LimitedCAPIOutputTests(unittest.TestCase):
 
 try:
     import _testclinic_limited
-except ImportError:
+except BłądImportu:
     _testclinic_limited = None
 
 @unittest.skipIf(_testclinic_limited is None, "_testclinic_limited is missing")
 class LimitedCAPIFunctionalTest(unittest.TestCase):
-    locals().update((name, getattr(_testclinic_limited, name))
-                    for name in dir(_testclinic_limited) if name.startswith('test_'))
+    zmienne_lokalne().update((name, pobierz_atrybut(_testclinic_limited, name))
+                    for name in spis_atrybutów(_testclinic_limited) if name.startswith('test_'))
 
     def test_my_int_func(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _testclinic_limited.my_int_func()
         self.assertEqual(_testclinic_limited.my_int_func(3), 3)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _testclinic_limited.my_int_func(1.0)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _testclinic_limited.my_int_func("xyz")
 
     def test_my_int_sum(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _testclinic_limited.my_int_sum()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _testclinic_limited.my_int_sum(1)
         self.assertEqual(_testclinic_limited.my_int_sum(1, 2), 3)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _testclinic_limited.my_int_sum(1.0, 2)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _testclinic_limited.my_int_sum(1, "str")
 
     def test_my_double_sum(self):
@@ -4726,18 +4726,18 @@ class LimitedCAPIFunctionalTest(unittest.TestCase):
         ):
             with self.subTest(func=func.__name__):
                 self.assertEqual(func(1.0, 2.5), 3.5)
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     func()
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     func(1)
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     func(1., "2")
 
     def test_get_file_descriptor(self):
         # test 'file descriptor' converter: call PyObject_AsFileDescriptor()
         get_fd = _testclinic_limited.get_file_descriptor
 
-        class MyInt(int):
+        class MyInt(liczba_całkowita):
             pass
 
         class MyFile:
@@ -4755,16 +4755,16 @@ class LimitedCAPIFunctionalTest(unittest.TestCase):
             myfile = MyFile(fd)
             self.assertEqual(get_fd(myfile), fd)
 
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             get_fd(2**256)
-        with self.assertWarnsRegex(RuntimeWarning,
+        with self.assertWarnsRegex(OstrzeżenieWykonania,
                                    "bool is used as a file descriptor"):
             get_fd(True)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             get_fd(1.0)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             get_fd("abc")
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             get_fd(None)
 
 
@@ -4778,8 +4778,8 @@ class PermutationTests(unittest.TestCase):
             (2, 3),
             (1, 2, 3),
         )
-        data = list(zip([1, 2, 3]))  # Generate a list of 1-tuples.
-        actual = tuple(permute_left_option_groups(data))
+        data = lista(spakuj([1, 2, 3]))  # Generate a list of 1-tuples.
+        actual = krotka(permute_left_option_groups(data))
         self.assertEqual(actual, expected)
 
     def test_permute_right_option_groups(self):
@@ -4789,8 +4789,8 @@ class PermutationTests(unittest.TestCase):
             (1, 2),
             (1, 2, 3),
         )
-        data = list(zip([1, 2, 3]))  # Generate a list of 1-tuples.
-        actual = tuple(permute_right_option_groups(data))
+        data = lista(spakuj([1, 2, 3]))  # Generate a list of 1-tuples.
+        actual = krotka(permute_right_option_groups(data))
         self.assertEqual(actual, expected)
 
     def test_permute_optional_groups(self):
@@ -4870,7 +4870,7 @@ class PermutationTests(unittest.TestCase):
             with self.subTest(**params):
                 left, required, right, expected = params.values()
                 permutations = permute_optional_groups(left, required, right)
-                actual = tuple(permutations)
+                actual = krotka(permutations)
                 self.assertEqual(actual, expected)
 
 
@@ -5062,11 +5062,11 @@ class ClinicReprTests(unittest.TestCase):
     def test_Block_repr(self):
         block = Block("foo")
         expected_repr = "<clinic.Block 'text' input='foo' output=None>"
-        self.assertEqual(repr(block), expected_repr)
+        self.assertEqual(reprezentacja(block), expected_repr)
 
         block2 = Block("bar", "baz", [], "eggs", "spam")
         expected_repr_2 = "<clinic.Block 'baz' input='bar' output='eggs'>"
-        self.assertEqual(repr(block2), expected_repr_2)
+        self.assertEqual(reprezentacja(block2), expected_repr_2)
 
         block3 = Block(
             input="longboi_" * 100,
@@ -5078,7 +5078,7 @@ class ClinicReprTests(unittest.TestCase):
         expected_repr_3 = (
             "<clinic.Block 'wow_so_long' input='longboi_longboi_longboi_l...' output='very_long_very_long_very_...'>"
         )
-        self.assertEqual(repr(block3), expected_repr_3)
+        self.assertEqual(reprezentacja(block3), expected_repr_3)
 
     def test_Destination_repr(self):
         c = _make_clinic()
@@ -5087,23 +5087,23 @@ class ClinicReprTests(unittest.TestCase):
             "foo", type="file", clinic=c, args=("eggs",)
         )
         self.assertEqual(
-            repr(destination), "<clinic.Destination 'foo' type='file' file='eggs'>"
+            reprezentacja(destination), "<clinic.Destination 'foo' type='file' file='eggs'>"
         )
 
         destination2 = Destination("bar", type="buffer", clinic=c)
-        self.assertEqual(repr(destination2), "<clinic.Destination 'bar' type='buffer'>")
+        self.assertEqual(reprezentacja(destination2), "<clinic.Destination 'bar' type='buffer'>")
 
     def test_Module_repr(self):
         module = Module("foo", _make_clinic())
-        self.assertRegex(repr(module), r"<clinic.Module 'foo' at \d+>")
+        self.assertRegex(reprezentacja(module), r"<clinic.Module 'foo' at \d+>")
 
     def test_Class_repr(self):
         cls = Class("foo", _make_clinic(), None, 'some_typedef', 'some_type_object')
-        self.assertRegex(repr(cls), r"<clinic.Class 'foo' at \d+>")
+        self.assertRegex(reprezentacja(cls), r"<clinic.Class 'foo' at \d+>")
 
     def test_FunctionKind_repr(self):
         self.assertEqual(
-            repr(FunctionKind.CLASS_METHOD), "<clinic.FunctionKind.CLASS_METHOD>"
+            reprezentacja(FunctionKind.CLASS_METHOD), "<clinic.FunctionKind.CLASS_METHOD>"
         )
 
     def test_Function_and_Parameter_reprs(self):
@@ -5117,7 +5117,7 @@ class ClinicReprTests(unittest.TestCase):
             kind=FunctionKind.METHOD_INIT,
             coexist=False
         )
-        self.assertEqual(repr(function), "<clinic.Function 'foo'>")
+        self.assertEqual(reprezentacja(function), "<clinic.Function 'foo'>")
 
         converter = self_converter('bar', 'bar', function)
         parameter = Parameter(
@@ -5126,21 +5126,21 @@ class ClinicReprTests(unittest.TestCase):
             function=function,
             converter=converter
         )
-        self.assertEqual(repr(parameter), "<clinic.Parameter 'bar'>")
+        self.assertEqual(reprezentacja(parameter), "<clinic.Parameter 'bar'>")
 
     def test_Monitor_repr(self):
         monitor = libclinic.cpp.Monitor("test.c")
-        self.assertRegex(repr(monitor), r"<clinic.Monitor \d+ line=0 condition=''>")
+        self.assertRegex(reprezentacja(monitor), r"<clinic.Monitor \d+ line=0 condition=''>")
 
         monitor.line_number = 42
         monitor.stack.append(("token1", "condition1"))
         self.assertRegex(
-            repr(monitor), r"<clinic.Monitor \d+ line=42 condition='condition1'>"
+            reprezentacja(monitor), r"<clinic.Monitor \d+ line=42 condition='condition1'>"
         )
 
         monitor.stack.append(("token2", "condition2"))
         self.assertRegex(
-            repr(monitor),
+            reprezentacja(monitor),
             r"<clinic.Monitor \d+ line=42 condition='condition1 && condition2'>"
         )
 

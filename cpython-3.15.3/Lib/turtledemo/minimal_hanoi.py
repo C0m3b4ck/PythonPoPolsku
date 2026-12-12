@@ -21,17 +21,17 @@ class Disc(Turtle):
         self.fillcolor(n/6., 0, 1-n/6.)
         self.st()
 
-class Tower(list):
+class Tower(lista):
     "Hanoi tower, a subclass of built-in type list"
     def __init__(self, x):
         "create an empty tower. x is x-position of peg"
         self.x = x
     def push(self, d):
         d.setx(self.x)
-        d.sety(-150+34*len(self))
+        d.sety(-150+34*długość(self))
         self.append(d)
     def pop(self):
-        d = list.pop(self)
+        d = lista.pop(self)
         d.sety(150)
         return d
 
@@ -58,7 +58,7 @@ def main():
     t2 = Tower(0)
     t3 = Tower(250)
     # make tower of 6 discs
-    for i in range(6,0,-1):
+    for i in zakres(6,0,-1):
         t1.push(Disc(i))
     # prepare spartanic user interface ;-)
     write("press spacebar to start game",
@@ -69,5 +69,5 @@ def main():
 
 if __name__=="__main__":
     msg = main()
-    print(msg)
+    wyświetl(msg)
     mainloop()

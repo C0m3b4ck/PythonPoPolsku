@@ -17,7 +17,7 @@ __all__ = ['Popen']
 
 # Exit code used by Popen.terminate()
 TERMINATE = 0x10000
-WINEXE = (sys.platform == 'win32' and getattr(sys, 'frozen', False))
+WINEXE = (sys.platform == 'win32' and pobierz_atrybut(sys, 'frozen', False))
 WINSERVICE = sys.executable.lower().endswith("pythonservice.exe")
 
 
@@ -37,7 +37,7 @@ def _close_handles(*handles):
 # whose constructor takes a process object as its argument.
 #
 
-class Popen(object):
+class Popen(obiekt):
     '''
     Start a subprocess to run the code of a process object
     '''
@@ -70,7 +70,7 @@ class Popen(object):
 
         cmd = ' '.join('"%s"' % x for x in cmd)
 
-        with open(wfd, 'wb', closefd=True) as to_child:
+        with otwórz(wfd, 'wb', closefd=True) as to_child:
             # start process
             try:
                 hp, ht, pid, tid = _winapi.CreateProcess(
@@ -86,9 +86,9 @@ class Popen(object):
             self.pid = pid
             self.returncode = None
             self._handle = hp
-            self.sentinel = int(hp)
+            self.sentinel = liczba_całkowita(hp)
             self.finalizer = util.Finalize(self, _close_handles,
-                                           (self.sentinel, int(rhandle)))
+                                           (self.sentinel, liczba_całkowita(rhandle)))
 
             # send information to child
             set_spawning_popen(self)
@@ -109,9 +109,9 @@ class Popen(object):
         if timeout is None:
             msecs = _winapi.INFINITE
         else:
-            msecs = max(0, int(timeout * 1000 + 0.5))
+            msecs = maksimum(0, liczba_całkowita(timeout * 1000 + 0.5))
 
-        res = _winapi.WaitForSingleObject(int(self._handle), msecs)
+        res = _winapi.WaitForSingleObject(liczba_całkowita(self._handle), msecs)
         if res == _winapi.WAIT_OBJECT_0:
             code = _winapi.GetExitCodeProcess(self._handle)
             if code == TERMINATE:
@@ -128,11 +128,11 @@ class Popen(object):
             return
 
         try:
-            _winapi.TerminateProcess(int(self._handle), TERMINATE)
-        except PermissionError:
+            _winapi.TerminateProcess(liczba_całkowita(self._handle), TERMINATE)
+        except BłądUprawnień:
             # ERROR_ACCESS_DENIED (winerror 5) is received when the
             # process already died.
-            code = _winapi.GetExitCodeProcess(int(self._handle))
+            code = _winapi.GetExitCodeProcess(liczba_całkowita(self._handle))
             if code == _winapi.STILL_ACTIVE:
                 raise
 

@@ -13,7 +13,7 @@ from datetime import datetime
 from functools import partial
 from typing import ClassVar
 
-class SomeClass(object):
+class SomeClass(obiekt):
     def one(self, a, b): pass
     def two(self): pass
     def three(self, a=None): pass
@@ -23,7 +23,7 @@ class SomeClass(object):
 class AnyTest(unittest.TestCase):
 
     def test_any(self):
-        self.assertEqual(ANY, object())
+        self.assertEqual(ANY, obiekt())
 
         mock = Mock()
         mock(ANY)
@@ -34,8 +34,8 @@ class AnyTest(unittest.TestCase):
         mock.assert_called_with(foo=ANY)
 
     def test_repr(self):
-        self.assertEqual(repr(ANY), '<ANY>')
-        self.assertEqual(str(ANY), '<ANY>')
+        self.assertEqual(reprezentacja(ANY), '<ANY>')
+        self.assertEqual(tekst(ANY), '<ANY>')
 
 
     def test_any_and_datetime(self):
@@ -47,7 +47,7 @@ class AnyTest(unittest.TestCase):
 
     def test_any_mock_calls_comparison_order(self):
         mock = Mock()
-        class Foo(object):
+        class Foo(obiekt):
             def __eq__(self, other): pass
             def __ne__(self, other): pass
 
@@ -180,26 +180,26 @@ class CallTest(unittest.TestCase):
 
 
     def test_call_with_kwargs(self):
-        args = _Call(((), dict(a=3, b=4)))
+        args = _Call(((), słownik(a=3, b=4)))
 
-        self.assertEqual(args, (dict(a=3, b=4),))
-        self.assertEqual(args, ('foo', dict(a=3, b=4)))
-        self.assertEqual(args, ('foo', (), dict(a=3, b=4)))
-        self.assertEqual(args, ((), dict(a=3, b=4)))
+        self.assertEqual(args, (słownik(a=3, b=4),))
+        self.assertEqual(args, ('foo', słownik(a=3, b=4)))
+        self.assertEqual(args, ('foo', (), słownik(a=3, b=4)))
+        self.assertEqual(args, ((), słownik(a=3, b=4)))
         self.assertEqual(args.args, ())
-        self.assertEqual(args.kwargs, dict(a=3, b=4))
+        self.assertEqual(args.kwargs, słownik(a=3, b=4))
 
 
     def test_named_call_with_kwargs(self):
-        args = _Call(('foo', (), dict(a=3, b=4)))
+        args = _Call(('foo', (), słownik(a=3, b=4)))
 
-        self.assertEqual(args, ('foo', dict(a=3, b=4)))
-        self.assertEqual(args, ('foo', (), dict(a=3, b=4)))
+        self.assertEqual(args, ('foo', słownik(a=3, b=4)))
+        self.assertEqual(args, ('foo', (), słownik(a=3, b=4)))
         self.assertEqual(args.args, ())
-        self.assertEqual(args.kwargs, dict(a=3, b=4))
+        self.assertEqual(args.kwargs, słownik(a=3, b=4))
 
-        self.assertNotEqual(args, (dict(a=3, b=4),))
-        self.assertNotEqual(args, ((), dict(a=3, b=4)))
+        self.assertNotEqual(args, (słownik(a=3, b=4),))
+        self.assertNotEqual(args, ((), słownik(a=3, b=4)))
 
 
     def test_call_with_args_call_empty_name(self):
@@ -218,38 +218,38 @@ class CallTest(unittest.TestCase):
 
     def test_call_non_tuples(self):
         kall = _Call(((1, 2, 3),))
-        for value in 1, None, self, int:
+        for value in 1, None, self, liczba_całkowita:
             self.assertNotEqual(kall, value)
             self.assertFalse(kall == value)
 
 
     def test_repr(self):
-        self.assertEqual(repr(_Call()), 'call()')
-        self.assertEqual(repr(_Call(('foo',))), 'call.foo()')
+        self.assertEqual(reprezentacja(_Call()), 'call()')
+        self.assertEqual(reprezentacja(_Call(('foo',))), 'call.foo()')
 
-        self.assertEqual(repr(_Call(((1, 2, 3), {'a': 'b'}))),
+        self.assertEqual(reprezentacja(_Call(((1, 2, 3), {'a': 'b'}))),
                          "call(1, 2, 3, a='b')")
-        self.assertEqual(repr(_Call(('bar', (1, 2, 3), {'a': 'b'}))),
+        self.assertEqual(reprezentacja(_Call(('bar', (1, 2, 3), {'a': 'b'}))),
                          "call.bar(1, 2, 3, a='b')")
 
-        self.assertEqual(repr(call), 'call')
-        self.assertEqual(str(call), 'call')
+        self.assertEqual(reprezentacja(call), 'call')
+        self.assertEqual(tekst(call), 'call')
 
-        self.assertEqual(repr(call()), 'call()')
-        self.assertEqual(repr(call(1)), 'call(1)')
-        self.assertEqual(repr(call(zz='thing')), "call(zz='thing')")
+        self.assertEqual(reprezentacja(call()), 'call()')
+        self.assertEqual(reprezentacja(call(1)), 'call(1)')
+        self.assertEqual(reprezentacja(call(zz='thing')), "call(zz='thing')")
 
-        self.assertEqual(repr(call().foo), 'call().foo')
-        self.assertEqual(repr(call(1).foo.bar(a=3).bing),
+        self.assertEqual(reprezentacja(call().foo), 'call().foo')
+        self.assertEqual(reprezentacja(call(1).foo.bar(a=3).bing),
                          'call().foo.bar().bing')
         self.assertEqual(
-            repr(call().foo(1, 2, a=3)),
+            reprezentacja(call().foo(1, 2, a=3)),
             "call().foo(1, 2, a=3)"
         )
-        self.assertEqual(repr(call()()), "call()()")
-        self.assertEqual(repr(call(1)(2)), "call()(2)")
+        self.assertEqual(reprezentacja(call()()), "call()()")
+        self.assertEqual(reprezentacja(call(1)(2)), "call()(2)")
         self.assertEqual(
-            repr(call()().bar().baz.beep(1)),
+            reprezentacja(call()().bar().baz.beep(1)),
             "call()().bar().baz.beep(1)"
         )
 
@@ -279,7 +279,7 @@ class CallTest(unittest.TestCase):
 
     def test_extended_call(self):
         result = call(1).foo(2).bar(3, a=4)
-        self.assertEqual(result, ('().foo().bar', (3,), dict(a=4)))
+        self.assertEqual(result, ('().foo().bar', (3,), słownik(a=4)))
 
         mock = MagicMock()
         mock(1, 2, a=3, b=4)
@@ -329,7 +329,7 @@ class CallTest(unittest.TestCase):
                          mock.mock_calls)
 
         mock = MagicMock()
-        int(mock(1).method(2)(3).foo.bar.baz(4)(5))
+        liczba_całkowita(mock(1).method(2)(3).foo.bar.baz(4)(5))
         kall = call(1).method(2)(3).foo.bar.baz(4)(5).__int__()
         self.assertEqual(kall.call_list(), mock.mock_calls)
 
@@ -338,14 +338,14 @@ class CallTest(unittest.TestCase):
         self.assertEqual(call, ANY)
 
         m = MagicMock()
-        int(m)
+        liczba_całkowita(m)
         self.assertEqual(m.mock_calls, [ANY])
         self.assertEqual([ANY], m.mock_calls)
 
 
     def test_two_args_call(self):
         args = _Call(((1, 2), {'a': 3}), two=True)
-        self.assertEqual(len(args), 2)
+        self.assertEqual(długość(args), 2)
         self.assertEqual(args[0], (1, 2))
         self.assertEqual(args[1], {'a': 3})
 
@@ -371,7 +371,7 @@ class CallTest(unittest.TestCase):
             [call(), call().foo(), call().foo().__setitem__('bar', 1)]
         )
         m = MagicMock()
-        iter(m().foo())
+        iterator(m().foo())
         self.assertEqual(
             m.mock_calls,
             [call(), call().foo(), call().foo().__iter__()]
@@ -381,24 +381,24 @@ class CallTest(unittest.TestCase):
 class SpecSignatureTest(unittest.TestCase):
 
     def _check_someclass_mock(self, mock):
-        self.assertRaises(AttributeError, getattr, mock, 'foo')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, mock, 'foo')
         mock.one(1, 2)
         mock.one.assert_called_with(1, 2)
-        self.assertRaises(AssertionError,
+        self.assertRaises(BłądWarunku,
                           mock.one.assert_called_with, 3, 4)
-        self.assertRaises(TypeError, mock.one, 1)
+        self.assertRaises(BłądTypu, mock.one, 1)
 
         mock.two()
         mock.two.assert_called_with()
-        self.assertRaises(AssertionError,
+        self.assertRaises(BłądWarunku,
                           mock.two.assert_called_with, 3)
-        self.assertRaises(TypeError, mock.two, 1)
+        self.assertRaises(BłądTypu, mock.two, 1)
 
         mock.three()
         mock.three.assert_called_with()
-        self.assertRaises(AssertionError,
+        self.assertRaises(BłądWarunku,
                           mock.three.assert_called_with, 3)
-        self.assertRaises(TypeError, mock.three, 3, 2)
+        self.assertRaises(BłądTypu, mock.three, 3, 2)
 
         mock.three(1)
         mock.three.assert_called_with(1)
@@ -419,7 +419,7 @@ class SpecSignatureTest(unittest.TestCase):
         mock = create_autospec(f, return_value='foo')
         self.assertEqual(mock(), 'foo')
 
-        class Foo(object):
+        class Foo(obiekt):
             pass
 
         mock = create_autospec(Foo, return_value='foo')
@@ -427,14 +427,14 @@ class SpecSignatureTest(unittest.TestCase):
 
 
     def test_autospec_reset_mock(self):
-        m = create_autospec(int)
-        int(m)
+        m = create_autospec(liczba_całkowita)
+        liczba_całkowita(m)
         m.reset_mock()
         self.assertEqual(m.__int__.call_count, 0)
 
 
     def test_mocking_unbound_methods(self):
-        class Foo(object):
+        class Foo(obiekt):
             def foo(self, foo): pass
         p = patch.object(Foo, 'foo')
         mock_foo = p.start()
@@ -444,7 +444,7 @@ class SpecSignatureTest(unittest.TestCase):
 
 
     def test_create_autospec_keyword_arguments(self):
-        class Foo(object):
+        class Foo(obiekt):
             a = 3
         m = create_autospec(Foo, a='3')
         self.assertEqual(m.a, '3')
@@ -456,7 +456,7 @@ class SpecSignatureTest(unittest.TestCase):
         m = create_autospec(foo)
         m(1)
         m.assert_called_with(1)
-        self.assertRaises(TypeError, m, 1, 2)
+        self.assertRaises(BłądTypu, m, 1, 2)
 
         m(2, b=3)
         m.assert_called_with(2, b=3)
@@ -479,15 +479,15 @@ class SpecSignatureTest(unittest.TestCase):
         mock.append('foo')
         mock.append.assert_called_with('foo')
 
-        self.assertRaises(AttributeError, getattr, mock, 'foo')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, mock, 'foo')
 
-        class Foo(object):
+        class Foo(obiekt):
             foo = []
 
         mock = create_autospec(Foo)
         mock.foo.append(3)
         mock.foo.append.assert_called_with(3)
-        self.assertRaises(AttributeError, getattr, mock.foo, 'foo')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, mock.foo, 'foo')
 
 
     def test_attributes(self):
@@ -502,46 +502,46 @@ class SpecSignatureTest(unittest.TestCase):
 
     def test_spec_has_descriptor_returning_function(self):
 
-        class CrazyDescriptor(object):
+        class CrazyDescriptor(obiekt):
 
             def __get__(self, obj, type_):
                 if obj is None:
                     return lambda x: None
 
-        class MyClass(object):
+        class MyClass(obiekt):
 
             some_attr = CrazyDescriptor()
 
         mock = create_autospec(MyClass)
         mock.some_attr(1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             mock.some_attr()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             mock.some_attr(1, 2)
 
 
     def test_spec_has_function_not_in_bases(self):
 
-        class CrazyClass(object):
+        class CrazyClass(obiekt):
 
             def __dir__(self):
-                return super(CrazyClass, self).__dir__()+['crazy']
+                return nadklasa(CrazyClass, self).__dir__()+['crazy']
 
             def __getattr__(self, item):
                 if item == 'crazy':
                     return lambda x: x
-                raise AttributeError(item)
+                raise BłądAtrybutu(item)
 
         inst = CrazyClass()
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             inst.other
         self.assertEqual(inst.crazy(42), 42)
 
         mock = create_autospec(inst)
         mock.crazy(42)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             mock.crazy()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             mock.crazy(1, 2)
 
 
@@ -549,7 +549,7 @@ class SpecSignatureTest(unittest.TestCase):
         # we could replace builtin functions / methods with a function
         # with *args / **kwargs signature. Using the builtin method type
         # as a spec seems to work fairly well though.
-        class BuiltinSubclass(list):
+        class BuiltinSubclass(lista):
             def bar(self, arg): pass
             sorted = sorted
             attr = {}
@@ -557,20 +557,20 @@ class SpecSignatureTest(unittest.TestCase):
         mock = create_autospec(BuiltinSubclass)
         mock.append(3)
         mock.append.assert_called_with(3)
-        self.assertRaises(AttributeError, getattr, mock.append, 'foo')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, mock.append, 'foo')
 
         mock.bar('foo')
         mock.bar.assert_called_with('foo')
-        self.assertRaises(TypeError, mock.bar, 'foo', 'bar')
-        self.assertRaises(AttributeError, getattr, mock.bar, 'foo')
+        self.assertRaises(BłądTypu, mock.bar, 'foo', 'bar')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, mock.bar, 'foo')
 
         mock.sorted([1, 2])
         mock.sorted.assert_called_with([1, 2])
-        self.assertRaises(AttributeError, getattr, mock.sorted, 'foo')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, mock.sorted, 'foo')
 
         mock.attr.pop(3)
         mock.attr.pop.assert_called_with(3)
-        self.assertRaises(AttributeError, getattr, mock.attr, 'foo')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, mock.attr, 'foo')
 
 
     def test_method_calls(self):
@@ -596,14 +596,14 @@ class SpecSignatureTest(unittest.TestCase):
 
 
     def test_magic_methods(self):
-        class BuiltinSubclass(list):
+        class BuiltinSubclass(lista):
             attr = {}
 
         mock = create_autospec(BuiltinSubclass)
-        self.assertEqual(list(mock), [])
-        self.assertRaises(TypeError, int, mock)
-        self.assertRaises(TypeError, int, mock.attr)
-        self.assertEqual(list(mock), [])
+        self.assertEqual(lista(mock), [])
+        self.assertRaises(BłądTypu, liczba_całkowita, mock)
+        self.assertRaises(BłądTypu, liczba_całkowita, mock.attr)
+        self.assertEqual(lista(mock), [])
 
         self.assertIsInstance(mock['foo'], MagicMock)
         self.assertIsInstance(mock.attr['foo'], MagicMock)
@@ -617,15 +617,15 @@ class SpecSignatureTest(unittest.TestCase):
             mock = create_autospec(spec, spec_set=True)
             self._check_someclass_mock(mock)
 
-            self.assertRaises(AttributeError, setattr, mock, 'foo', 'bar')
-            self.assertRaises(AttributeError, setattr, mock.attr, 'foo', 'bar')
+            self.assertRaises(BłądAtrybutu, ustaw_atrybut, mock, 'foo', 'bar')
+            self.assertRaises(BłądAtrybutu, ustaw_atrybut, mock.attr, 'foo', 'bar')
 
 
     def test_descriptors(self):
-        class Foo(object):
-            @classmethod
+        class Foo(obiekt):
+            @metoda_klasowa
             def f(cls, a, b): pass
-            @staticmethod
+            @metoda_statyczna
             def g(a, b): pass
 
         class Bar(Foo): pass
@@ -642,7 +642,7 @@ class SpecSignatureTest(unittest.TestCase):
 
 
     def test_recursive(self):
-        class A(object):
+        class A(obiekt):
             def a(self): pass
             foo = 'foo bar baz'
             bar = foo
@@ -660,13 +660,13 @@ class SpecSignatureTest(unittest.TestCase):
         self.assertIs(A.foo, A.bar)
         self.assertIsNot(mock.foo, mock.bar)
         mock.foo.lower()
-        self.assertRaises(AssertionError, mock.bar.lower.assert_called_with)
+        self.assertRaises(BłądWarunku, mock.bar.lower.assert_called_with)
 
 
     def test_spec_inheritance_for_classes(self):
-        class Foo(object):
+        class Foo(obiekt):
             def a(self, x): pass
-            class Bar(object):
+            class Bar(obiekt):
                 def f(self, y): pass
 
         class_mock = create_autospec(Foo)
@@ -677,32 +677,32 @@ class SpecSignatureTest(unittest.TestCase):
             this_mock.a(x=5)
             this_mock.a.assert_called_with(x=5)
             this_mock.a.assert_called_with(5)
-            self.assertRaises(TypeError, this_mock.a, 'foo', 'bar')
-            self.assertRaises(AttributeError, getattr, this_mock, 'b')
+            self.assertRaises(BłądTypu, this_mock.a, 'foo', 'bar')
+            self.assertRaises(BłądAtrybutu, pobierz_atrybut, this_mock, 'b')
 
         instance_mock = create_autospec(Foo())
         instance_mock.a(5)
         instance_mock.a.assert_called_with(5)
         instance_mock.a.assert_called_with(x=5)
-        self.assertRaises(TypeError, instance_mock.a, 'foo', 'bar')
-        self.assertRaises(AttributeError, getattr, instance_mock, 'b')
+        self.assertRaises(BłądTypu, instance_mock.a, 'foo', 'bar')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, instance_mock, 'b')
 
         # The return value isn't isn't callable
-        self.assertRaises(TypeError, instance_mock)
+        self.assertRaises(BłądTypu, instance_mock)
 
         instance_mock.Bar.f(6)
         instance_mock.Bar.f.assert_called_with(6)
         instance_mock.Bar.f.assert_called_with(y=6)
-        self.assertRaises(AttributeError, getattr, instance_mock.Bar, 'g')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, instance_mock.Bar, 'g')
 
         instance_mock.Bar().f(6)
         instance_mock.Bar().f.assert_called_with(6)
         instance_mock.Bar().f.assert_called_with(y=6)
-        self.assertRaises(AttributeError, getattr, instance_mock.Bar(), 'g')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, instance_mock.Bar(), 'g')
 
 
     def test_inherit(self):
-        class Foo(object):
+        class Foo(obiekt):
             a = 3
 
         Foo.Foo = Foo
@@ -710,38 +710,38 @@ class SpecSignatureTest(unittest.TestCase):
         # class
         mock = create_autospec(Foo)
         instance = mock()
-        self.assertRaises(AttributeError, getattr, instance, 'b')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, instance, 'b')
 
         attr_instance = mock.Foo()
-        self.assertRaises(AttributeError, getattr, attr_instance, 'b')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, attr_instance, 'b')
 
         # instance
         mock = create_autospec(Foo())
-        self.assertRaises(AttributeError, getattr, mock, 'b')
-        self.assertRaises(TypeError, mock)
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, mock, 'b')
+        self.assertRaises(BłądTypu, mock)
 
         # attribute instance
         call_result = mock.Foo()
-        self.assertRaises(AttributeError, getattr, call_result, 'b')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, call_result, 'b')
 
 
     def test_builtins(self):
         # used to fail with infinite recursion
         create_autospec(1)
 
-        create_autospec(int)
+        create_autospec(liczba_całkowita)
         create_autospec('foo')
-        create_autospec(str)
+        create_autospec(tekst)
         create_autospec({})
-        create_autospec(dict)
+        create_autospec(słownik)
         create_autospec([])
-        create_autospec(list)
-        create_autospec(set())
-        create_autospec(set)
+        create_autospec(lista)
+        create_autospec(zbiór())
+        create_autospec(zbiór)
         create_autospec(1.0)
-        create_autospec(float)
+        create_autospec(liczba_zmiennoprzecinkowa)
         create_autospec(1j)
-        create_autospec(complex)
+        create_autospec(liczba_zespolona)
         create_autospec(False)
         create_autospec(True)
 
@@ -750,7 +750,7 @@ class SpecSignatureTest(unittest.TestCase):
         def f(a, b): pass
 
         mock = create_autospec(f)
-        self.assertRaises(TypeError, mock)
+        self.assertRaises(BłądTypu, mock)
         mock(1, 2)
         mock.assert_called_with(1, 2)
         mock.assert_called_with(1, b=2)
@@ -758,30 +758,30 @@ class SpecSignatureTest(unittest.TestCase):
 
         f.f = f
         mock = create_autospec(f)
-        self.assertRaises(TypeError, mock.f)
+        self.assertRaises(BłądTypu, mock.f)
         mock.f(3, 4)
         mock.f.assert_called_with(3, 4)
         mock.f.assert_called_with(a=3, b=4)
 
 
     def test_skip_attributeerrors(self):
-        class Raiser(object):
+        class Raiser(obiekt):
             def __get__(self, obj, type=None):
                 if obj is None:
-                    raise AttributeError('Can only be accessed via an instance')
+                    raise BłądAtrybutu('Can only be accessed via an instance')
 
-        class RaiserClass(object):
+        class RaiserClass(obiekt):
             raiser = Raiser()
 
-            @staticmethod
+            @metoda_statyczna
             def existing(a, b):
                 return a + b
 
         self.assertEqual(RaiserClass.existing(1, 2), 3)
         s = create_autospec(RaiserClass)
-        self.assertRaises(TypeError, lambda x: s.existing(1, 2, 3))
+        self.assertRaises(BłądTypu, lambda x: s.existing(1, 2, 3))
         self.assertEqual(s.existing(1, 2), s.existing.return_value)
-        self.assertRaises(AttributeError, lambda: s.nonexisting)
+        self.assertRaises(BłądAtrybutu, lambda: s.nonexisting)
 
         # check we can fetch the raiser attribute and it has no spec
         obj = s.raiser
@@ -789,33 +789,33 @@ class SpecSignatureTest(unittest.TestCase):
 
 
     def test_signature_class(self):
-        class Foo(object):
+        class Foo(obiekt):
             def __init__(self, a, b=3): pass
 
         mock = create_autospec(Foo)
 
-        self.assertRaises(TypeError, mock)
+        self.assertRaises(BłądTypu, mock)
         mock(1)
         mock.assert_called_once_with(1)
         mock.assert_called_once_with(a=1)
-        self.assertRaises(AssertionError, mock.assert_called_once_with, 2)
+        self.assertRaises(BłądWarunku, mock.assert_called_once_with, 2)
 
         mock(4, 5)
         mock.assert_called_with(4, 5)
         mock.assert_called_with(a=4, b=5)
-        self.assertRaises(AssertionError, mock.assert_called_with, a=5, b=4)
+        self.assertRaises(BłądWarunku, mock.assert_called_with, a=5, b=4)
 
 
     def test_class_with_no_init(self):
         # this used to raise an exception
         # due to trying to get a signature from object.__init__
-        class Foo(object):
+        class Foo(obiekt):
             pass
         create_autospec(Foo)
 
 
     def test_signature_callable(self):
-        class Callable(object):
+        class Callable(obiekt):
             def __init__(self, x, y): pass
             def __call__(self, a): pass
 
@@ -823,10 +823,10 @@ class SpecSignatureTest(unittest.TestCase):
         mock(1, 2)
         mock.assert_called_once_with(1, 2)
         mock.assert_called_once_with(x=1, y=2)
-        self.assertRaises(TypeError, mock, 'a')
+        self.assertRaises(BłądTypu, mock, 'a')
 
         instance = mock(1, 2)
-        self.assertRaises(TypeError, instance)
+        self.assertRaises(BłądTypu, instance)
         instance(a='a')
         instance.assert_called_once_with('a')
         instance.assert_called_once_with(a='a')
@@ -837,42 +837,42 @@ class SpecSignatureTest(unittest.TestCase):
         mock = create_autospec(Callable(1, 2))
         mock(a='a')
         mock.assert_called_once_with(a='a')
-        self.assertRaises(TypeError, mock)
+        self.assertRaises(BłądTypu, mock)
         mock('a')
         mock.assert_called_with('a')
 
 
     def test_signature_noncallable(self):
-        class NonCallable(object):
+        class NonCallable(obiekt):
             def __init__(self):
                 pass
 
         mock = create_autospec(NonCallable)
         instance = mock()
         mock.assert_called_once_with()
-        self.assertRaises(TypeError, mock, 'a')
-        self.assertRaises(TypeError, instance)
-        self.assertRaises(TypeError, instance, 'a')
+        self.assertRaises(BłądTypu, mock, 'a')
+        self.assertRaises(BłądTypu, instance)
+        self.assertRaises(BłądTypu, instance, 'a')
 
         mock = create_autospec(NonCallable())
-        self.assertRaises(TypeError, mock)
-        self.assertRaises(TypeError, mock, 'a')
+        self.assertRaises(BłądTypu, mock)
+        self.assertRaises(BłądTypu, mock, 'a')
 
 
     def test_create_autospec_none(self):
-        class Foo(object):
+        class Foo(obiekt):
             bar = None
 
         mock = create_autospec(Foo)
         none = mock.bar
-        self.assertNotIsInstance(none, type(None))
+        self.assertNotIsInstance(none, rodzaj(None))
 
         none.foo()
         none.foo.assert_called_once_with()
 
 
     def test_autospec_functions_with_self_in_odd_place(self):
-        class Foo(object):
+        class Foo(obiekt):
             def f(a, self): pass
 
         a = create_autospec(Foo)
@@ -885,7 +885,7 @@ class SpecSignatureTest(unittest.TestCase):
 
 
     def test_autospec_data_descriptor(self):
-        class Descriptor(object):
+        class Descriptor(obiekt):
             def __init__(self, value):
                 self.value = value
 
@@ -894,13 +894,13 @@ class SpecSignatureTest(unittest.TestCase):
 
             def __set__(self, obj, value): pass
 
-        class MyProperty(property):
+        class MyProperty(właściwość):
             pass
 
-        class Foo(object):
+        class Foo(obiekt):
             __slots__ = ['slot']
 
-            @property
+            @właściwość
             def prop(self): pass
 
             @MyProperty
@@ -930,7 +930,7 @@ class SpecSignatureTest(unittest.TestCase):
 
     def test_autospec_on_bound_builtin_function(self):
         meth = types.MethodType(time.ctime, time.time())
-        self.assertIsInstance(meth(), str)
+        self.assertIsInstance(meth(), tekst)
         mocked = create_autospec(meth)
 
         # no signature, so no spec to check against
@@ -956,7 +956,7 @@ class SpecSignatureTest(unittest.TestCase):
 
     def test_autospec_signature_staticmethod(self):
         class Foo:
-            @staticmethod
+            @metoda_statyczna
             def static_method(a, b=10, *, c): pass
 
         mock = create_autospec(Foo.__dict__['static_method'])
@@ -965,7 +965,7 @@ class SpecSignatureTest(unittest.TestCase):
 
     def test_autospec_signature_classmethod(self):
         class Foo:
-            @classmethod
+            @metoda_klasowa
             def class_method(cls, a, b=10, *, c): pass
 
         mock = create_autospec(Foo.__dict__['class_method'])
@@ -982,12 +982,12 @@ class SpecSignatureTest(unittest.TestCase):
 
         self.assertEqual(inspect.signature(mock), inspect.signature(myfunc))
         self.assertEqual(mock.mock_calls, [call(1, 2), call(x=1, y=2)])
-        self.assertRaises(TypeError, mock, 1)
+        self.assertRaises(BłądTypu, mock, 1)
 
 
     def test_spec_inspect_signature_annotations(self):
 
-        def foo(a: int, b: int=10, *, c:int) -> int:
+        def foo(a: liczba_całkowita, b: liczba_całkowita=10, *, c:liczba_całkowita) -> liczba_całkowita:
             return a + b + c
 
         self.assertEqual(foo(1, 2 , c=3), 6)
@@ -997,8 +997,8 @@ class SpecSignatureTest(unittest.TestCase):
 
         self.assertEqual(inspect.signature(mock), inspect.signature(foo))
         self.assertEqual(mock.mock_calls, [call(1, 2, c=3), call(1, c=3)])
-        self.assertRaises(TypeError, mock, 1)
-        self.assertRaises(TypeError, mock, 1, 2, 3, c=4)
+        self.assertRaises(BłądTypu, mock, 1)
+        self.assertRaises(BłądTypu, mock, 1, 2, 3, c=4)
 
 
     def test_spec_function_no_name(self):
@@ -1012,7 +1012,7 @@ class SpecSignatureTest(unittest.TestCase):
         mock = create_autospec(f)
         mock(1)
         mock.assert_has_calls([call(1)])
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             mock.assert_has_calls([call(2)])
 
 
@@ -1021,7 +1021,7 @@ class SpecSignatureTest(unittest.TestCase):
         mock = create_autospec(f)
         mock(1)
         mock.assert_any_call(1)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             mock.assert_any_call(2)
 
 
@@ -1039,8 +1039,8 @@ class SpecSignatureTest(unittest.TestCase):
     def test_dataclass_post_init(self):
         @dataclass
         class WithPostInit:
-            a: int = field(init=False)
-            b: int = field(init=False)
+            a: liczba_całkowita = field(init=False)
+            b: liczba_całkowita = field(init=False)
             def __post_init__(self):
                 self.a = 1
                 self.b = 2
@@ -1051,22 +1051,22 @@ class SpecSignatureTest(unittest.TestCase):
         ]:
             with self.subTest(mock=mock):
                 self.assertIsInstance(mock, WithPostInit)
-                self.assertIsInstance(mock.a, int)
-                self.assertIsInstance(mock.b, int)
+                self.assertIsInstance(mock.a, liczba_całkowita)
+                self.assertIsInstance(mock.b, liczba_całkowita)
 
         # Classes do not have these fields:
         mock = create_autospec(WithPostInit)
         msg = "Mock object has no attribute"
-        with self.assertRaisesRegex(AttributeError, msg):
+        with self.assertRaisesRegex(BłądAtrybutu, msg):
             mock.a
-        with self.assertRaisesRegex(AttributeError, msg):
+        with self.assertRaisesRegex(BłądAtrybutu, msg):
             mock.b
 
     def test_dataclass_default(self):
         @dataclass
         class WithDefault:
-            a: int
-            b: int = 0
+            a: liczba_całkowita
+            b: liczba_całkowita = 0
 
         for mock in [
             create_autospec(WithDefault, instance=True),
@@ -1074,14 +1074,14 @@ class SpecSignatureTest(unittest.TestCase):
         ]:
             with self.subTest(mock=mock):
                 self.assertIsInstance(mock, WithDefault)
-                self.assertIsInstance(mock.a, int)
-                self.assertIsInstance(mock.b, int)
+                self.assertIsInstance(mock.a, liczba_całkowita)
+                self.assertIsInstance(mock.b, liczba_całkowita)
 
     def test_dataclass_with_method(self):
         @dataclass
         class WithMethod:
-            a: int
-            def b(self) -> int:
+            a: liczba_całkowita
+            def b(self) -> liczba_całkowita:
                 return 1  # pragma: no cover
 
         for mock in [
@@ -1090,14 +1090,14 @@ class SpecSignatureTest(unittest.TestCase):
         ]:
             with self.subTest(mock=mock):
                 self.assertIsInstance(mock, WithMethod)
-                self.assertIsInstance(mock.a, int)
+                self.assertIsInstance(mock.a, liczba_całkowita)
                 mock.b.assert_not_called()
 
     def test_dataclass_with_non_fields(self):
         @dataclass
         class WithNonFields:
-            a: ClassVar[int]
-            b: InitVar[int]
+            a: ClassVar[liczba_całkowita]
+            b: InitVar[liczba_całkowita]
 
         msg = "Mock object has no attribute"
         for mock in [
@@ -1106,15 +1106,15 @@ class SpecSignatureTest(unittest.TestCase):
         ]:
             with self.subTest(mock=mock):
                 self.assertIsInstance(mock, WithNonFields)
-                with self.assertRaisesRegex(AttributeError, msg):
+                with self.assertRaisesRegex(BłądAtrybutu, msg):
                     mock.a
-                with self.assertRaisesRegex(AttributeError, msg):
+                with self.assertRaisesRegex(BłądAtrybutu, msg):
                     mock.b
 
     def test_dataclass_special_attrs(self):
         @dataclass
         class Description:
-            name: str
+            name: tekst
 
         for mock in [
             create_autospec(Description, instance=True),
@@ -1167,7 +1167,7 @@ class TestCallList(unittest.TestCase):
             " call.foo.bar(),\n"
             " call.foo.bar().baz('fish', cat='dog')]"
         )
-        self.assertEqual(str(mock.mock_calls), expected)
+        self.assertEqual(tekst(mock.mock_calls), expected)
 
 
     def test_propertymock(self):
@@ -1191,7 +1191,7 @@ class TestCallList(unittest.TestCase):
     def test_propertymock_bare(self):
         m = MagicMock()
         p = PropertyMock()
-        type(m).foo = p
+        rodzaj(m).foo = p
 
         returned = m.foo
         p.assert_called_once_with()
@@ -1202,7 +1202,7 @@ class TestCallList(unittest.TestCase):
     def test_propertymock_returnvalue(self):
         m = MagicMock()
         p = PropertyMock(return_value=42)
-        type(m).foo = p
+        rodzaj(m).foo = p
 
         returned = m.foo
         p.assert_called_once_with()
@@ -1212,10 +1212,10 @@ class TestCallList(unittest.TestCase):
 
     def test_propertymock_side_effect(self):
         m = MagicMock()
-        p = PropertyMock(side_effect=ValueError)
-        type(m).foo = p
+        p = PropertyMock(side_effect=BłądWartości)
+        rodzaj(m).foo = p
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             m.foo
         p.assert_called_once_with()
 
@@ -1223,7 +1223,7 @@ class TestCallList(unittest.TestCase):
     def test_propertymock_attach(self):
         m = Mock()
         p = PropertyMock()
-        type(m).foo = p
+        rodzaj(m).foo = p
         m.attach_mock(p, 'foo')
         self.assertEqual(m.mock_calls, [])
 
@@ -1231,7 +1231,7 @@ class TestCallList(unittest.TestCase):
 class TestCallablePredicate(unittest.TestCase):
 
     def test_type(self):
-        for obj in [str, bytes, int, list, tuple, SomeClass]:
+        for obj in [tekst, bajty, liczba_całkowita, lista, krotka, SomeClass]:
             self.assertTrue(_callable(obj))
 
     def test_call_magic_method(self):
@@ -1242,24 +1242,24 @@ class TestCallablePredicate(unittest.TestCase):
 
     def test_staticmethod(self):
         class WithStaticMethod:
-            @staticmethod
+            @metoda_statyczna
             def staticfunc(): pass
         self.assertTrue(_callable(WithStaticMethod.staticfunc))
 
     def test_non_callable_staticmethod(self):
         class BadStaticMethod:
-            not_callable = staticmethod(None)
+            not_callable = metoda_statyczna(None)
         self.assertFalse(_callable(BadStaticMethod.not_callable))
 
     def test_classmethod(self):
         class WithClassMethod:
-            @classmethod
+            @metoda_klasowa
             def classfunc(cls): pass
         self.assertTrue(_callable(WithClassMethod.classfunc))
 
     def test_non_callable_classmethod(self):
         class BadClassMethod:
-            not_callable = classmethod(None)
+            not_callable = metoda_klasowa(None)
         self.assertFalse(_callable(BadClassMethod.not_callable))
 
 

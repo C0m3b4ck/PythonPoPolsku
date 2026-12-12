@@ -43,10 +43,10 @@ if os.name == 'nt':
         TESTFN_UNENCODABLE = TESTFN_ASCII + "-\u5171\u0141\u2661\u0363\uDC80"
         try:
             TESTFN_UNENCODABLE.encode(sys.getfilesystemencoding())
-        except UnicodeEncodeError:
+        except BłądKodowaniaUnicode:
             pass
         else:
-            print('WARNING: The filename %r CAN be encoded by the filesystem '
+            wyświetl('WARNING: The filename %r CAN be encoded by the filesystem '
                   'encoding (%s). Unicode filename tests may not be effective'
                   % (TESTFN_UNENCODABLE, sys.getfilesystemencoding()))
             TESTFN_UNENCODABLE = None
@@ -55,7 +55,7 @@ elif not support.is_apple and sys.platform not in {"emscripten", "wasi"}:
     try:
         # ascii and utf-8 cannot encode the byte 0xff
         b'\xff'.decode(sys.getfilesystemencoding())
-    except UnicodeDecodeError:
+    except BłądDekodowaniaUnicode:
         # 0xff will be encoded using the surrogate character u+DCFF
         TESTFN_UNENCODABLE = TESTFN_ASCII \
             + b'-\xff'.decode(sys.getfilesystemencoding(), 'surrogateescape')
@@ -105,8 +105,8 @@ for character in (
         # 'replace' error mode is used, and encode() returns b'?'
         # for characters missing in the ANSI codepage
         if os.fsdecode(os.fsencode(character)) != character:
-            raise UnicodeError
-    except UnicodeError:
+            raise BłądUnicode
+    except BłądUnicode:
         pass
     else:
         FS_NONASCII = character
@@ -141,11 +141,11 @@ for name in (
 ):
     try:
         name.decode(sys.getfilesystemencoding())
-    except UnicodeDecodeError:
+    except BłądDekodowaniaUnicode:
         try:
             name.decode(sys.getfilesystemencoding(),
                         sys.getfilesystemencodeerrors())
-        except UnicodeDecodeError:
+        except BłądDekodowaniaUnicode:
             continue
         TESTFN_UNDECODABLE = os.fsencode(TESTFN_ASCII) + name
         break
@@ -162,7 +162,7 @@ def make_bad_fd():
     Create an invalid file descriptor by opening and closing a file and return
     its fd.
     """
-    file = open(TESTFN, "wb")
+    file = otwórz(TESTFN, "wb")
     try:
         return file.fileno()
     finally:
@@ -185,7 +185,7 @@ def can_symlink():
     try:
         os.symlink(src, symlink_path)
         can = True
-    except (OSError, NotImplementedError, AttributeError):
+    except (BłądSystemuOperacyjnego, BłądNiezaimplementowania, BłądAtrybutu):
         can = False
     else:
         os.remove(symlink_path)
@@ -207,7 +207,7 @@ def can_hardlink():
     if _can_hardlink is None:
         # Android blocks hard links using SELinux
         # (https://stackoverflow.com/q/32365690).
-        _can_hardlink = hasattr(os, "link") and not support.is_android
+        _can_hardlink = ma_atrybut(os, "link") and not support.is_android
     return _can_hardlink
 
 
@@ -225,14 +225,14 @@ def can_xattr():
     global _can_xattr
     if _can_xattr is not None:
         return _can_xattr
-    if not hasattr(os, "setxattr"):
+    if not ma_atrybut(os, "setxattr"):
         can = False
     else:
         import platform
         tmp_dir = tempfile.mkdtemp()
         tmp_fp, tmp_name = tempfile.mkstemp(dir=tmp_dir)
         try:
-            with open(TESTFN, "wb") as fp:
+            with otwórz(TESTFN, "wb") as fp:
                 try:
                     # TESTFN & tempfile may use different file systems with
                     # different capabilities
@@ -242,8 +242,8 @@ def can_xattr():
                     # Kernels < 2.6.39 don't respect setxattr flags.
                     kernel_version = platform.release()
                     m = re.match(r"2.6.(\d{1,2})", kernel_version)
-                    can = m is None or int(m.group(1)) >= 39
-                except OSError:
+                    can = m is None or liczba_całkowita(m.group(1)) >= 39
+                except BłądSystemuOperacyjnego:
                     can = False
         finally:
             unlink(TESTFN)
@@ -266,17 +266,17 @@ def can_chmod():
     global _can_chmod
     if _can_chmod is not None:
         return _can_chmod
-    if not hasattr(os, "chmod"):
+    if not ma_atrybut(os, "chmod"):
         _can_chmod = False
         return _can_chmod
     try:
-        with open(TESTFN, "wb") as f:
+        with otwórz(TESTFN, "wb") as f:
             try:
                 os.chmod(TESTFN, 0o555)
                 mode1 = os.stat(TESTFN).st_mode
                 os.chmod(TESTFN, 0o777)
                 mode2 = os.stat(TESTFN).st_mode
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 can = False
             else:
                 can = stat.S_IMODE(mode1) != stat.S_IMODE(mode2)
@@ -315,12 +315,12 @@ def save_mode(path, *, quiet=False):
     finally:
         try:
             os.chmod(path, saved_mode.st_mode)
-        except OSError as exc:
+        except BłądSystemuOperacyjnego as exc:
             if not quiet:
                 raise
             warnings.warn(f'tests may fail, unable to restore the mode of '
                           f'{path!r} to {saved_mode.st_mode}: {exc}',
-                          RuntimeWarning, stacklevel=3)
+                          OstrzeżenieWykonania, stacklevel=3)
 
 
 # Check whether the current effective user has the capability to override
@@ -338,19 +338,19 @@ def can_dac_override():
         return _can_dac_override
 
     try:
-        with open(TESTFN, "wb") as f:
+        with otwórz(TESTFN, "wb") as f:
             os.chmod(TESTFN, 0o400)
             try:
-                with open(TESTFN, "wb"):
+                with otwórz(TESTFN, "wb"):
                     pass
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 _can_dac_override = False
             else:
                 _can_dac_override = True
     finally:
         try:
             os.chmod(TESTFN, 0o700)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
         unlink(TESTFN)
 
@@ -372,7 +372,7 @@ def skip_unless_dac_override(test):
 def unlink(filename):
     try:
         _unlink(filename)
-    except (FileNotFoundError, NotADirectoryError):
+    except (NieZnalezionoPliku, ToNieJestKatalog):
         pass
 
 
@@ -428,8 +428,8 @@ if sys.platform.startswith("win"):
                 fullname = os.path.join(path, name)
                 try:
                     mode = os.lstat(fullname).st_mode
-                except OSError as exc:
-                    print("support.rmtree(): os.lstat(%r) failed with %s"
+                except BłądSystemuOperacyjnego as exc:
+                    wyświetl("support.rmtree(): os.lstat(%r) failed with %s"
                           % (fullname, exc),
                           file=sys.__stderr__)
                     mode = 0
@@ -447,13 +447,13 @@ if sys.platform.startswith("win"):
     def _longpath(path):
         try:
             import ctypes
-        except ImportError:
+        except BłądImportu:
             # No ctypes means we can't expands paths.
             pass
         else:
-            buffer = ctypes.create_unicode_buffer(len(path) * 2)
+            buffer = ctypes.create_unicode_buffer(długość(path) * 2)
             length = ctypes.windll.kernel32.GetLongPathNameW(path, buffer,
-                                                             len(buffer))
+                                                             długość(buffer))
             if length:
                 return buffer[:length]
         return path
@@ -466,27 +466,27 @@ else:
         try:
             shutil.rmtree(path)
             return
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
 
         def _rmtree_inner(path):
             from test.support import _force_run
             # Clear file flags (e.g. UF_IMMUTABLE, UF_NOUNLINK on BSD).
-            if hasattr(os, 'chflags'):
+            if ma_atrybut(os, 'chflags'):
                 try:
                     os.chflags(path, 0)
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     pass
             for name in _force_run(path, os.listdir, path):
                 fullname = os.path.join(path, name)
                 try:
                     mode = os.lstat(fullname).st_mode
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     mode = 0
-                if hasattr(os, 'lchflags'):
+                if ma_atrybut(os, 'lchflags'):
                     try:
                         os.lchflags(fullname, 0)
-                    except OSError:
+                    except BłądSystemuOperacyjnego:
                         pass
                 if stat.S_ISDIR(mode):
                     _rmtree_inner(fullname)
@@ -503,14 +503,14 @@ else:
 def rmdir(dirname):
     try:
         _rmdir(dirname)
-    except FileNotFoundError:
+    except NieZnalezionoPliku:
         pass
 
 
 def rmtree(path):
     try:
         _rmtree(path)
-    except FileNotFoundError:
+    except NieZnalezionoPliku:
         pass
 
 
@@ -538,7 +538,7 @@ def temp_dir(path=None, quiet=False):
         try:
             os.mkdir(path)
             dir_created = True
-        except OSError as exc:
+        except BłądSystemuOperacyjnego as exc:
             if not quiet:
                 raise
             logging.getLogger(__name__).warning(
@@ -576,7 +576,7 @@ def change_cwd(path, quiet=False):
     saved_dir = os.getcwd()
     try:
         os.chdir(os.path.realpath(path))
-    except OSError as exc:
+    except BłądSystemuOperacyjnego as exc:
         if not quiet:
             raise
         logging.getLogger(__name__).warning(
@@ -625,7 +625,7 @@ def open_dir_fd(path):
     """Open a file descriptor to a directory."""
     assert os.path.isdir(path)
     flags = os.O_RDONLY
-    if hasattr(os, "O_DIRECTORY"):
+    if ma_atrybut(os, "O_DIRECTORY"):
         flags |= os.O_DIRECTORY
     dir_fd = os.open(path, flags)
     try:
@@ -645,7 +645,7 @@ def fs_is_case_insensitive(directory):
             case_path = base_path.lower()
         try:
             return os.path.samefile(base_path, case_path)
-        except FileNotFoundError:
+        except NieZnalezionoPliku:
             return False
 
 
@@ -659,9 +659,9 @@ class FakePath:
         return f'<FakePath {self.path!r}>'
 
     def __fspath__(self):
-        if (isinstance(self.path, BaseException) or
-            isinstance(self.path, type) and
-                issubclass(self.path, BaseException)):
+        if (jest_instancją(self.path, BłądPodstawowy) or
+            jest_instancją(self.path, rodzaj) and
+                jest_podklasą(self.path, BłądPodstawowy)):
             raise self.path
         else:
             return self.path
@@ -682,8 +682,8 @@ def fd_count():
             names = os.listdir(fd_path)
             # Subtract one because listdir() internally opens a file
             # descriptor to list the content of the directory.
-            return len(names) - 1
-        except FileNotFoundError:
+            return długość(names) - 1
+        except NieZnalezionoPliku:
             pass
 
     if sys.platform == "freebsd" and fd_count._dev_fd_mounted:
@@ -693,22 +693,22 @@ def fd_count():
             dirfd = os.open("/dev/fd", os.O_RDONLY)
             try:
                 if os.path.exists(f"/dev/fd/{dirfd}"):
-                    names = list(os.scandir(dirfd))
+                    names = lista(os.scandir(dirfd))
                     # Don't count dirfd
-                    return len(names) - 1
+                    return długość(names) - 1
                 else:
                     # fdescfs is not mounted
                     fd_count._dev_fd_mounted = False
             finally:
                 os.close(dirfd)
-        except FileNotFoundError:
+        except NieZnalezionoPliku:
             pass
 
     MAXFD = 256
-    if hasattr(os, 'sysconf'):
+    if ma_atrybut(os, 'sysconf'):
         try:
             MAXFD = os.sysconf("SC_OPEN_MAX")
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
 
     old_modes = None
@@ -718,7 +718,7 @@ def fd_count():
         try:
             import msvcrt
             msvcrt.CrtSetReportMode
-        except (AttributeError, ImportError):
+        except (BłądAtrybutu, BłądImportu):
             # no msvcrt or a release build
             pass
         else:
@@ -731,12 +731,12 @@ def fd_count():
 
     try:
         count = 0
-        for fd in range(MAXFD):
+        for fd in zakres(MAXFD):
             try:
                 # Prefer dup() over fstat(). fstat() can require input/output
                 # whereas dup() doesn't.
                 fd2 = os.dup(fd)
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 if e.errno != errno.EBADF:
                     raise
             else:
@@ -755,7 +755,7 @@ def fd_count():
 fd_count._dev_fd_mounted = True
 
 
-if hasattr(os, "umask"):
+if ma_atrybut(os, "umask"):
     @contextlib.contextmanager
     def temp_umask(umask):
         """Context manager that temporarily sets the process umask."""
@@ -801,10 +801,10 @@ class EnvironmentVarGuard(collections.abc.MutableMapping):
         return self._environ.keys()
 
     def __iter__(self):
-        return iter(self._environ)
+        return iterator(self._environ)
 
     def __len__(self):
-        return len(self._environ)
+        return długość(self._environ)
 
     def set(self, envvar, value):
         self[envvar] = value
@@ -816,7 +816,7 @@ class EnvironmentVarGuard(collections.abc.MutableMapping):
 
     def copy(self):
         # We do what os.environ.copy() does.
-        return dict(self)
+        return słownik(self)
 
     def __enter__(self):
         return self
@@ -841,7 +841,7 @@ def without_source_date_epoch(fxn):
     return wrapper
 
 
-_MISSING = sentinel("MISSING")
+_MISSING = wartownik("MISSING")
 
 def with_source_date_epoch(fxn=_MISSING, *, epoch=123456789):
     """Runs function with SOURCE_DATE_EPOCH set to *epoch*."""
@@ -851,24 +851,24 @@ def with_source_date_epoch(fxn=_MISSING, *, epoch=123456789):
     @functools.wraps(fxn)
     def wrapper(*args, **kwargs):
         with EnvironmentVarGuard() as env:
-            env['SOURCE_DATE_EPOCH'] = str(epoch)
+            env['SOURCE_DATE_EPOCH'] = tekst(epoch)
             return fxn(*args, **kwargs)
     return wrapper
 
 
 # Run tests with SOURCE_DATE_EPOCH set or unset explicitly.
-class SourceDateEpochTestMeta(type(unittest.TestCase)):
+class SourceDateEpochTestMeta(rodzaj(unittest.TestCase)):
     def __new__(mcls, name, bases, dct, *, source_date_epoch):
-        cls = super().__new__(mcls, name, bases, dct)
+        cls = nadklasa().__new__(mcls, name, bases, dct)
 
-        for attr in dir(cls):
+        for attr in spis_atrybutów(cls):
             if attr.startswith('test_'):
-                meth = getattr(cls, attr)
+                meth = pobierz_atrybut(cls, attr)
                 if source_date_epoch:
                     wrapper = with_source_date_epoch(meth)
                 else:
                     wrapper = without_source_date_epoch(meth)
-                setattr(cls, attr, wrapper)
+                ustaw_atrybut(cls, attr, wrapper)
 
         return cls
 
@@ -883,15 +883,15 @@ try:
         DDD_EXACT_MATCH_ON_REMOVE = 4
         DDD_NO_BROADCAST_SYSTEM = 8
     else:
-        raise AttributeError
-except (ImportError, AttributeError):
+        raise BłądAtrybutu
+except (BłądImportu, BłądAtrybutu):
     def subst_drive(path):
         raise unittest.SkipTest('ctypes or kernel32 is not available')
 else:
     @contextlib.contextmanager
     def subst_drive(path):
         """Temporarily yield a substitute drive for a given path."""
-        for c in reversed(string.ascii_uppercase):
+        for c in odwróć(string.ascii_uppercase):
             drive = f'{c}:'
             if (not kernel32.QueryDosDeviceW(drive, None, 0) and
                     ctypes.get_last_error() == ERROR_FILE_NOT_FOUND):

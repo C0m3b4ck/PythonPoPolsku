@@ -15,7 +15,7 @@ import os
 import socket
 try:
     import ssl
-except ImportError:
+except BłądImportu:
     ssl = None
 import sys
 import tempfile
@@ -29,8 +29,8 @@ if not socket_helper.has_gethostname:
 
 def hexescape(char):
     """Escape char as RFC 2396 specifies"""
-    hex_repr = hex(ord(char))[2:].upper()
-    if len(hex_repr) == 1:
+    hex_repr = szesnastkowo(kod_znaku(char))[2:].upper()
+    if długość(hex_repr) == 1:
         hex_repr = "0%s" % hex_repr
     return "%" + hex_repr
 
@@ -68,7 +68,7 @@ def fakehttp(fakedata, mock_close=False):
 
         def connect(self):
             self.sock = FakeSocket(self.fakedata)
-            type(self).fakesock = self.sock
+            rodzaj(self).fakesock = self.sock
 
         if mock_close:
             # bpo-36918: HTTPConnection destructor calls close() which calls
@@ -82,7 +82,7 @@ def fakehttp(fakedata, mock_close=False):
     return FakeHTTPConnection
 
 
-class FakeHTTPMixin(object):
+class FakeHTTPMixin(obiekt):
     def fakehttp(self, fakedata, mock_close=False):
         fake_http_class = fakehttp(fakedata, mock_close=mock_close)
         self._connection_class = http.client.HTTPConnection
@@ -102,9 +102,9 @@ class urlopen_FileTests(unittest.TestCase):
 
     def setUp(self):
         # Create a temp file to use for testing
-        self.text = bytes("test_urllib: %s\n" % self.__class__.__name__,
+        self.text = bajty("test_urllib: %s\n" % self.__class__.__name__,
                           "ascii")
-        f = open(os_helper.TESTFN, 'wb')
+        f = otwórz(os_helper.TESTFN, 'wb')
         try:
             f.write(self.text)
         finally:
@@ -135,15 +135,15 @@ class urlopen_FileTests(unittest.TestCase):
 
     def test_readlines(self):
         lines_list = self.returned_obj.readlines()
-        self.assertEqual(len(lines_list), 1,
+        self.assertEqual(długość(lines_list), 1,
                          "readlines() returned the wrong number of lines")
         self.assertEqual(lines_list[0], self.text,
                          "readlines() returned improper text")
 
     def test_fileno(self):
         file_num = self.returned_obj.fileno()
-        self.assertIsInstance(file_num, int, "fileno() did not return an int")
-        self.assertEqual(os.read(file_num, len(self.text)), self.text,
+        self.assertIsInstance(file_num, liczba_całkowita, "fileno() did not return an int")
+        self.assertEqual(os.read(file_num, długość(self.text)), self.text,
                          "Reading on the file descriptor returned by fileno() "
                          "did not return the expected text")
 
@@ -180,7 +180,7 @@ class urlopen_FileTests(unittest.TestCase):
             self.assertEqual(line, self.text)
 
     def test_relativelocalfile(self):
-        self.assertRaises(ValueError,urllib.request.urlopen,'./' + self.pathname)
+        self.assertRaises(BłądWartości,urllib.request.urlopen,'./' + self.pathname)
 
     def test_remote_authority(self):
         # Test for GH-90812.
@@ -199,7 +199,7 @@ class ProxyTests(unittest.TestCase):
         # Records changes to env vars
         self.env = self.enterContext(os_helper.EnvironmentVarGuard())
         # Delete all proxy related env vars
-        for k in list(os.environ):
+        for k in lista(os.environ):
             if 'proxy' in k.lower():
                 self.env.unset(k)
 
@@ -334,8 +334,8 @@ class urlopen_HttpTests(unittest.TestCase, FakeHTTPMixin):
 
     @unittest.skipUnless(ssl, "ssl module required")
     def test_url_path_with_control_char_rejected(self):
-        for char_no in list(range(0, 0x21)) + [0x7f]:
-            char = chr(char_no)
+        for char_no in lista(zakres(0, 0x21)) + [0x7f]:
+            char = znak(char_no)
             schemeless_url = f"//localhost:7777/test{char}/"
             self.fakehttp(b"HTTP/1.1 200 OK\r\n\r\nHello.")
             try:
@@ -345,7 +345,7 @@ class urlopen_HttpTests(unittest.TestCase, FakeHTTPMixin):
                 # urlopen uses FancyURLOpener which goes via a codepath that
                 # calls urllib.parse.quote() on the URL which makes all of the
                 # above attempts at injection within the url _path_ safe.
-                escaped_char_repr = repr(char).replace('\\', r'\\')
+                escaped_char_repr = reprezentacja(char).replace('\\', r'\\')
                 InvalidURL = http.client.InvalidURL
                 with self.assertRaisesRegex(
                     InvalidURL, f"contain control.*{escaped_char_repr}"):
@@ -379,12 +379,12 @@ class urlopen_HttpTests(unittest.TestCase, FakeHTTPMixin):
 
     @unittest.skipUnless(ssl, "ssl module required")
     def test_url_host_with_control_char_rejected(self):
-        for char_no in list(range(0, 0x21)) + [0x7f]:
-            char = chr(char_no)
+        for char_no in lista(zakres(0, 0x21)) + [0x7f]:
+            char = znak(char_no)
             schemeless_url = f"//localhost{char}/test/"
             self.fakehttp(b"HTTP/1.1 200 OK\r\n\r\nHello.")
             try:
-                escaped_char_repr = repr(char).replace('\\', r'\\')
+                escaped_char_repr = reprezentacja(char).replace('\\', r'\\')
                 InvalidURL = http.client.InvalidURL
                 with self.assertRaisesRegex(
                     InvalidURL, f"contain control.*{escaped_char_repr}"):
@@ -455,7 +455,7 @@ Content-Type: text/html; charset=iso-8859-1
     def test_redirect_limit_independent(self):
         # Ticket #12923: make sure independent requests each use their
         # own retry limit.
-        for i in range(urllib.request.HTTPRedirectHandler.max_redirections):
+        for i in zakres(urllib.request.HTTPRedirectHandler.max_redirections):
             self.fakehttp(b'''HTTP/1.1 302 Found
 Location: file://guidocomputer.athome.com:/python/license
 Connection: close
@@ -491,7 +491,7 @@ Connection: close
         # data. (#1680230)
         self.fakehttp(b'')
         try:
-            self.assertRaises(OSError, urllib.request.urlopen, "http://something")
+            self.assertRaises(BłądSystemuOperacyjnego, urllib.request.urlopen, "http://something")
         finally:
             self.unfakehttp()
 
@@ -535,7 +535,7 @@ Connection: close
     def test_url_error_stringified(self):
         reason = 'sixseven'
         err = urllib.error.URLError(reason)
-        self.assertEqual(str(err), f'<urlopen error {reason}>')
+        self.assertEqual(tekst(err), f'<urlopen error {reason}>')
 
 
 class urlopen_DataTests(unittest.TestCase):
@@ -584,7 +584,7 @@ class urlopen_DataTests(unittest.TestCase):
         self.assertEqual(self.text_url_base64_resp.info().get_params(),
             [('text/plain', ''), ('charset', 'ISO-8859-1')])
         self.assertEqual(self.image_url_resp.info()['content-length'],
-            str(len(self.image)))
+            tekst(długość(self.image)))
         r = urllib.request.urlopen("data:,")
         self.assertEqual(r.info().get_params(),
             [('text/plain', ''), ('charset', 'US-ASCII')])
@@ -598,29 +598,29 @@ class urlopen_DataTests(unittest.TestCase):
 
     def test_read_text(self):
         self.assertEqual(self.text_url_resp.read().decode(
-            dict(self.text_url_resp.info().get_params())['charset']), self.text)
+            słownik(self.text_url_resp.info().get_params())['charset']), self.text)
 
     def test_read_text_base64(self):
         self.assertEqual(self.text_url_base64_resp.read().decode(
-            dict(self.text_url_base64_resp.info().get_params())['charset']),
+            słownik(self.text_url_base64_resp.info().get_params())['charset']),
             self.text)
 
     def test_read_image(self):
         self.assertEqual(self.image_url_resp.read(), self.image)
 
     def test_missing_comma(self):
-        self.assertRaises(ValueError,urllib.request.urlopen,'data:text/plain')
+        self.assertRaises(BłądWartości,urllib.request.urlopen,'data:text/plain')
 
     def test_invalid_base64_data(self):
         # missing padding character
-        self.assertRaises(ValueError,urllib.request.urlopen,'data:;base64,Cg=')
+        self.assertRaises(BłądWartości,urllib.request.urlopen,'data:;base64,Cg=')
 
     def test_invalid_mediatype(self):
         for c0 in control_characters_c0():
-            self.assertRaises(ValueError,urllib.request.urlopen,
+            self.assertRaises(BłądWartości,urllib.request.urlopen,
                               f'data:text/html;{c0},data')
         for c0 in control_characters_c0():
-            self.assertRaises(ValueError,urllib.request.urlopen,
+            self.assertRaises(BłądWartości,urllib.request.urlopen,
                               f'data:text/html{c0};base64,ZGF0YQ==')
 
 class urlretrieve_FileTests(unittest.TestCase):
@@ -643,7 +643,7 @@ class urlretrieve_FileTests(unittest.TestCase):
         self.registerFileForCleanUp(os_helper.TESTFN)
         self.text = b'testing urllib.urlretrieve'
         try:
-            FILE = open(os_helper.TESTFN, 'wb')
+            FILE = otwórz(os_helper.TESTFN, 'wb')
             FILE.write(self.text)
             FILE.close()
         finally:
@@ -697,7 +697,7 @@ class urlretrieve_FileTests(unittest.TestCase):
         self.assertEqual(second_temp, result[0])
         self.assertTrue(os.path.exists(second_temp), "copy of the file was not "
                                                   "made")
-        FILE = open(second_temp, 'rb')
+        FILE = otwórz(second_temp, 'rb')
         try:
             text = FILE.read()
             FILE.close()
@@ -709,9 +709,9 @@ class urlretrieve_FileTests(unittest.TestCase):
     def test_reporthook(self):
         # Make sure that the reporthook works.
         def hooktester(block_count, block_read_size, file_size, count_holder=[0]):
-            self.assertIsInstance(block_count, int)
-            self.assertIsInstance(block_read_size, int)
-            self.assertIsInstance(file_size, int)
+            self.assertIsInstance(block_count, liczba_całkowita)
+            self.assertIsInstance(block_read_size, liczba_całkowita)
+            self.assertIsInstance(file_size, liczba_całkowita)
             self.assertEqual(block_count, count_holder[0])
             count_holder[0] = count_holder[0] + 1
         second_temp = "%s.2" % os_helper.TESTFN
@@ -728,7 +728,7 @@ class urlretrieve_FileTests(unittest.TestCase):
         srcFileName = self.createNewTempFile()
         urllib.request.urlretrieve(self.constructLocalFileUrl(srcFileName),
             os_helper.TESTFN, hooktester)
-        self.assertEqual(len(report), 1)
+        self.assertEqual(długość(report), 1)
         self.assertEqual(report[0][2], 0)
 
     def test_reporthook_5_bytes(self):
@@ -741,7 +741,7 @@ class urlretrieve_FileTests(unittest.TestCase):
         srcFileName = self.createNewTempFile(b"x" * 5)
         urllib.request.urlretrieve(self.constructLocalFileUrl(srcFileName),
             os_helper.TESTFN, hooktester)
-        self.assertEqual(len(report), 2)
+        self.assertEqual(długość(report), 2)
         self.assertEqual(report[0][2], 5)
         self.assertEqual(report[1][2], 5)
 
@@ -755,7 +755,7 @@ class urlretrieve_FileTests(unittest.TestCase):
         srcFileName = self.createNewTempFile(b"x" * 8193)
         urllib.request.urlretrieve(self.constructLocalFileUrl(srcFileName),
             os_helper.TESTFN, hooktester)
-        self.assertEqual(len(report), 3)
+        self.assertEqual(długość(report), 3)
         self.assertEqual(report[0][2], 8193)
         self.assertEqual(report[0][1], 8192)
         self.assertEqual(report[1][1], 8192)
@@ -937,9 +937,9 @@ class QuotingTests(unittest.TestCase):
     def test_default_quoting(self):
         # Make sure all characters that should be quoted are by default sans
         # space (separate test for that).
-        should_quote = [chr(num) for num in range(32)] # For 0x00 - 0x1F
+        should_quote = [znak(num) for num in zakres(32)] # For 0x00 - 0x1F
         should_quote.append(r'<>#%"{}|\^[]`')
-        should_quote.append(chr(127)) # For 0x7F
+        should_quote.append(znak(127)) # For 0x7F
         should_quote = ''.join(should_quote)
         for char in should_quote:
             result = urllib.parse.quote(char)
@@ -1001,7 +1001,7 @@ class QuotingTests(unittest.TestCase):
         self.assertEqual(expect, result,
                          "using quote(): %r != %r" % (expect, result))
         # Encoding argument should raise type error on bytes input
-        self.assertRaises(TypeError, urllib.parse.quote, given,
+        self.assertRaises(BłądTypu, urllib.parse.quote, given,
                             encoding="latin-1")
         # quote_from_bytes should work the same
         result = urllib.parse.quote_from_bytes(given)
@@ -1034,7 +1034,7 @@ class QuotingTests(unittest.TestCase):
                          "using quote(): %r != %r" % (expect, result))
         # Characters in BMP, encoded with Latin-1
         given = "\u6f22\u5b57"
-        self.assertRaises(UnicodeEncodeError, urllib.parse.quote, given,
+        self.assertRaises(BłądKodowaniaUnicode, urllib.parse.quote, given,
                                     encoding="latin-1")
         # Characters in BMP, encoded with Latin-1, with replace error handling
         given = "\u6f22\u5b57"
@@ -1077,9 +1077,9 @@ class UnquotingTests(unittest.TestCase):
     def test_unquoting(self):
         # Make sure unquoting of all ASCII values works
         escape_list = []
-        for num in range(128):
-            given = hexescape(chr(num))
-            expect = chr(num)
+        for num in zakres(128):
+            given = hexescape(znak(num))
+            expect = znak(num)
             result = urllib.parse.unquote(given)
             self.assertEqual(expect, result,
                              "using unquote(): %r != %r" % (expect, result))
@@ -1096,8 +1096,8 @@ class UnquotingTests(unittest.TestCase):
                          "%s" % result)
 
     def test_unquote_rejects_none_and_tuple(self):
-        self.assertRaises((TypeError, AttributeError), urllib.parse.unquote, None)
-        self.assertRaises((TypeError, AttributeError), urllib.parse.unquote, ())
+        self.assertRaises((BłądTypu, BłądAtrybutu), urllib.parse.unquote, None)
+        self.assertRaises((BłądTypu, BłądAtrybutu), urllib.parse.unquote, ())
 
     def test_unquoting_badpercent(self):
         # Test unquoting on bad percent-escapes
@@ -1118,22 +1118,22 @@ class UnquotingTests(unittest.TestCase):
                          % (expect, result))
         # unquote_to_bytes
         given = '%xab'
-        expect = bytes(given, 'ascii')
+        expect = bajty(given, 'ascii')
         result = urllib.parse.unquote_to_bytes(given)
         self.assertEqual(expect, result, "using unquote_to_bytes(): %r != %r"
                          % (expect, result))
         given = '%x'
-        expect = bytes(given, 'ascii')
+        expect = bajty(given, 'ascii')
         result = urllib.parse.unquote_to_bytes(given)
         self.assertEqual(expect, result, "using unquote_to_bytes(): %r != %r"
                          % (expect, result))
         given = '%'
-        expect = bytes(given, 'ascii')
+        expect = bajty(given, 'ascii')
         result = urllib.parse.unquote_to_bytes(given)
         self.assertEqual(expect, result, "using unquote_to_bytes(): %r != %r"
                          % (expect, result))
-        self.assertRaises((TypeError, AttributeError), urllib.parse.unquote_to_bytes, None)
-        self.assertRaises((TypeError, AttributeError), urllib.parse.unquote_to_bytes, ())
+        self.assertRaises((BłądTypu, BłądAtrybutu), urllib.parse.unquote_to_bytes, None)
+        self.assertRaises((BłądTypu, BłądAtrybutu), urllib.parse.unquote_to_bytes, ())
 
     def test_unquoting_mixed_case(self):
         # Test unquoting on mixed-case hex digits in the percent-escapes
@@ -1310,10 +1310,10 @@ class urlencode_Tests(unittest.TestCase):
         self.assertTrue(on_amp_left.isdigit() and on_amp_right.isdigit(),
                      "testing %s: '&' not located in proper place in %s" %
                      (test_type, result))
-        self.assertEqual(len(result), (5 * 3) + 2, #5 chars per thing and amps
+        self.assertEqual(długość(result), (5 * 3) + 2, #5 chars per thing and amps
                          "testing %s: "
                          "unexpected number of characters: %s != %s" %
-                         (test_type, len(result), (5 * 3) + 2))
+                         (test_type, długość(result), (5 * 3) + 2))
 
     def test_using_mapping(self):
         # Test passing in a mapping object as an argument.
@@ -1339,7 +1339,7 @@ class urlencode_Tests(unittest.TestCase):
     def test_doseq(self):
         # Test that passing True for 'doseq' parameter works correctly
         given = {'sequence':['1', '2', '3']}
-        expect = "sequence=%s" % urllib.parse.quote_plus(str(['1', '2', '3']))
+        expect = "sequence=%s" % urllib.parse.quote_plus(tekst(['1', '2', '3']))
         result = urllib.parse.urlencode(given)
         self.assertEqual(expect, result)
         result = urllib.parse.urlencode(given, True)
@@ -1747,7 +1747,7 @@ class Utility_Tests(unittest.TestCase):
 
     def test_thishost(self):
         """Test the urllib.request.thishost utility function returns a tuple"""
-        self.assertIsInstance(urllib.request.thishost(), tuple)
+        self.assertIsInstance(urllib.request.thishost(), krotka)
 
 
 class RequestTests(unittest.TestCase):

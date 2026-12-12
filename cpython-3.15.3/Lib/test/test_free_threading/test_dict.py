@@ -10,7 +10,7 @@ from unittest import TestCase
 
 try:
     import _testcapi
-except ImportError:
+except BłądImportu:
     _testcapi = None
 
 from test.support import threading_helper
@@ -21,7 +21,7 @@ class TestDict(TestCase):
     def test_racing_creation_shared_keys(self):
         """Verify that creating dictionaries is thread safe when we
         have a type with shared keys"""
-        class C(int):
+        class C(liczba_całkowita):
             pass
 
         self.racing_creation(C)
@@ -59,7 +59,7 @@ class TestDict(TestCase):
 
         self.racing_creation(make_obj, set)
 
-    def racing_creation(self, cls, set=setattr):
+    def racing_creation(self, cls, set=ustaw_atrybut):
         objects = []
         processed = []
 
@@ -67,7 +67,7 @@ class TestDict(TestCase):
         THREAD_COUNT = 10
         CUR = 0
 
-        for i in range(OBJECT_COUNT):
+        for i in zakres(OBJECT_COUNT):
             objects.append(cls())
 
         def writer_func(name):
@@ -85,14 +85,14 @@ class TestDict(TestCase):
                 processed.append(name)
 
         writers = []
-        for x in range(THREAD_COUNT):
+        for x in zakres(THREAD_COUNT):
             writer = Thread(target=partial(writer_func, f"a{x:02}"))
             writers.append(writer)
             writer.start()
 
-        for i in range(OBJECT_COUNT):
+        for i in zakres(OBJECT_COUNT):
             CUR = i
-            while len(processed) != THREAD_COUNT:
+            while długość(processed) != THREAD_COUNT:
                 time.sleep(0.001)
             processed.clear()
 
@@ -101,11 +101,11 @@ class TestDict(TestCase):
         for writer in writers:
             writer.join()
 
-        for obj_idx, obj in enumerate(objects):
+        for obj_idx, obj in wylicz(objects):
             assert (
-                len(obj.__dict__) == THREAD_COUNT
-            ), f"{len(obj.__dict__)} {obj.__dict__!r} {obj_idx}"
-            for i in range(THREAD_COUNT):
+                długość(obj.__dict__) == THREAD_COUNT
+            ), f"{długość(obj.__dict__)} {obj.__dict__!r} {obj_idx}"
+            for i in zakres(THREAD_COUNT):
                 assert f"a{i:02}" in obj.__dict__, f"a{i:02} missing at {obj_idx}"
 
     def test_racing_set_dict(self):
@@ -114,17 +114,17 @@ class TestDict(TestCase):
         def f(): pass
         l = []
         THREAD_COUNT = 10
-        class MyDict(dict): pass
+        class MyDict(słownik): pass
 
         def writer_func(l):
-            for i in range(1000):
+            for i in zakres(1000):
                 d = MyDict()
                 l.append(weakref.ref(d))
                 f.__dict__ = d
 
         lists = []
         writers = []
-        for x in range(THREAD_COUNT):
+        for x in zakres(THREAD_COUNT):
             thread_list = []
             lists.append(thread_list)
             writer = Thread(target=partial(writer_func, thread_list))
@@ -149,14 +149,14 @@ class TestDict(TestCase):
         barrier = Barrier(THREAD_COUNT)
         def work(d):
             barrier.wait()
-            for _ in range(1000):
+            for _ in zakres(1000):
                 d[10] = 0
                 d.get(10, None)
                 _ = d[10]
 
         d = {}
         worker_threads = []
-        for ii in range(THREAD_COUNT):
+        for ii in zakres(THREAD_COUNT):
             worker_threads.append(Thread(target=work, args=[d]))
         for t in worker_threads:
             t.start()
@@ -167,14 +167,14 @@ class TestDict(TestCase):
     def test_racing_set_object_dict(self):
         """Races assigning to __dict__ should be thread safe"""
         class C: pass
-        class MyDict(dict): pass
+        class MyDict(słownik): pass
         for cyclic in (False, True):
             f = C()
             f.__dict__ = {"foo": 42}
             THREAD_COUNT = 10
 
             def writer_func(l):
-                for i in range(1000):
+                for i in zakres(1000):
                     if cyclic:
                         other_d = {}
                     d = MyDict({"foo": 100})
@@ -185,19 +185,19 @@ class TestDict(TestCase):
                     f.__dict__ = d
 
             def reader_func():
-                for i in range(1000):
+                for i in zakres(1000):
                     f.foo
 
             lists = []
             readers = []
             writers = []
-            for x in range(THREAD_COUNT):
+            for x in zakres(THREAD_COUNT):
                 thread_list = []
                 lists.append(thread_list)
                 writer = Thread(target=partial(writer_func, thread_list))
                 writers.append(writer)
 
-            for x in range(THREAD_COUNT):
+            for x in zakres(THREAD_COUNT):
                 reader = Thread(target=partial(reader_func))
                 readers.append(reader)
 
@@ -217,13 +217,13 @@ class TestDict(TestCase):
             gc.collect()
 
             count = 0
-            ids = set()
+            ids = zbiór()
             for thread_list in lists:
-                for i, ref in enumerate(thread_list):
+                for i, ref in wylicz(thread_list):
                     if ref() is None:
                         continue
                     count += 1
-                    ids.add(id(ref()))
+                    ids.add(identyfikator(ref()))
                     count += 1
 
             self.assertEqual(count, 0)
@@ -234,7 +234,7 @@ class TestDict(TestCase):
         class C:
             pass
 
-        objects = [C() for _ in range(1000)]
+        objects = [C() for _ in zakres(1000)]
         for obj in objects:
             obj.x = [0]
 
@@ -252,7 +252,7 @@ class TestDict(TestCase):
         def reader():
             for obj in objects:
                 barrier.wait()
-                observed.append(getattr(obj, "x", None))
+                observed.append(pobierz_atrybut(obj, "x", None))
                 barrier.wait()
 
         threading_helper.run_concurrently([writer, reader])
@@ -262,14 +262,14 @@ class TestDict(TestCase):
             self.assertEqual(obj.x, [1])
 
     def test_racing_object_get_set_dict(self):
-        e = Exception()
+        e = Wyjątek()
 
         def writer():
-            for i in range(10000):
+            for i in zakres(10000):
                 e.__dict__ = {1:2}
 
         def reader():
-            for i in range(10000):
+            for i in zakres(10000):
                 e.__dict__
 
         t1 = Thread(target=writer)
@@ -288,12 +288,12 @@ class TestDict(TestCase):
             ITERS = 1000
 
             def writer():
-                for i in range(ITERS):
+                for i in zakres(ITERS):
                     d[i] = i
                     del d[i]
 
             def watcher():
-                for _ in range(ITERS):
+                for _ in zakres(ITERS):
                     _testcapi.watch_dict(wid, d)
                     _testcapi.unwatch_dict(wid, d)
 
@@ -305,12 +305,12 @@ class TestDict(TestCase):
         class C:
             pass
 
-        keys = [f"a{i}" for i in range(16)]
+        keys = [f"a{i}" for i in zakres(16)]
 
         def make_split_nonembedded():
             inst = C()
             for key in keys:
-                setattr(inst, key, keys.index(key))
+                ustaw_atrybut(inst, key, keys.index(key))
             # dict.copy() of a split instance dict yields a split table
             # with non-embedded values
             return inst.__dict__.copy()
@@ -318,12 +318,12 @@ class TestDict(TestCase):
         d = make_split_nonembedded()
 
         def clearer():
-            for _ in range(1000):
+            for _ in zakres(1000):
                 d.clear()
                 d.update(make_split_nonembedded())
 
         def reader():
-            for _ in range(1000):
+            for _ in zakres(1000):
                 for k in keys:
                     d.get(k)
 
@@ -335,14 +335,14 @@ class TestDict(TestCase):
 
         obj = C()
         def writer():
-            for _ in range(1000):
+            for _ in zakres(1000):
                 obj.x = 1
                 obj.y = 2
                 obj.z = 3
                 obj.__dict__.clear()
 
         def reader():
-            for _ in range(1000):
+            for _ in zakres(1000):
                 obj.__dict__.get('x')
 
         threading_helper.run_concurrently([writer, reader, reader])
@@ -353,36 +353,36 @@ class TestDict(TestCase):
         class C:
             pass
 
-        names = [f"a{i}" for i in range(8)]
+        names = [f"a{i}" for i in zakres(8)]
         obj = C()
-        for i, name in enumerate(names):
-            setattr(obj, name, [i])
+        for i, name in wylicz(names):
+            ustaw_atrybut(obj, name, [i])
         d = obj.__dict__
 
         def delattr_writer():
-            for _ in range(50):
-                for i, name in enumerate(names):
-                    delattr(obj, name)
-                    setattr(obj, name, [i])
+            for _ in zakres(50):
+                for i, name in wylicz(names):
+                    usuń_atrybut(obj, name)
+                    ustaw_atrybut(obj, name, [i])
 
         def delitem_writer():
-            for _ in range(50):
-                for i, name in enumerate(names):
+            for _ in zakres(50):
+                for i, name in wylicz(names):
                     del d[name]
                     d[name] = [i]
 
         def clear_writer():
-            for _ in range(50):
+            for _ in zakres(50):
                 d.clear()
-                for i, name in enumerate(names):
-                    setattr(obj, name, [i])
+                for i, name in wylicz(names):
+                    ustaw_atrybut(obj, name, [i])
 
         def reader(view):
-            for _ in range(200):
+            for _ in zakres(200):
                 try:
                     for _ in view():
                         pass
-                except RuntimeError:
+                except BłądWykonania:
                     pass
 
         for writer in (delattr_writer, delitem_writer, clear_writer):
@@ -390,31 +390,31 @@ class TestDict(TestCase):
                 with self.subTest(writer=writer.__name__, view=view.__name__):
                     threading_helper.run_concurrently(
                         [writer, partial(reader, view), partial(reader, view)])
-                    self.assertEqual(d, {name: [i] for i, name in enumerate(names)})
+                    self.assertEqual(d, {name: [i] for i, name in wylicz(names)})
 
     def test_racing_nonembedded_split_dict_iteration_and_delete(self):
         class C:
             pass
 
-        names = [f"a{i}" for i in range(8)]
+        names = [f"a{i}" for i in zakres(8)]
         # Populate shared keys without populating the copied dict's order
         # array, so the writer also initializes previously unused order bytes.
         template = C()
-        for i, name in enumerate(names):
-            setattr(template, name, [i])
+        for i, name in wylicz(names):
+            ustaw_atrybut(template, name, [i])
 
         def writer():
-            for _ in range(50):
-                for i, name in enumerate(names):
+            for _ in zakres(50):
+                for i, name in wylicz(names):
                     d.pop(name, None)
                     d[name] = [i]
 
         def reader(view):
-            for _ in range(200):
+            for _ in zakres(200):
                 try:
                     for _ in view():
                         pass
-                except RuntimeError:
+                except BłądWykonania:
                     pass
 
         for view_name in ("values", "items", "keys"):
@@ -423,10 +423,10 @@ class TestDict(TestCase):
                 obj.a0 = [0]
                 # Copying a split dict gives it heap-backed values.
                 d = obj.__dict__.copy()
-                view = getattr(d, view_name)
+                view = pobierz_atrybut(d, view_name)
                 threading_helper.run_concurrently(
                     [writer, partial(reader, view), partial(reader, view)])
-                self.assertEqual(d, {name: [i] for i, name in enumerate(names)})
+                self.assertEqual(d, {name: [i] for i, name in wylicz(names)})
 
     def test_racing_dict_update_and_method_lookup(self):
         # gh-144295: test race between dict modifications and method lookups.
@@ -436,12 +436,12 @@ class TestDict(TestCase):
         obj = io.BytesIO()
 
         def writer():
-            for _ in range(10000):
+            for _ in zakres(10000):
                 obj.x = 1
                 del obj.x
 
         def reader():
-            for _ in range(10000):
+            for _ in zakres(10000):
                 obj.getvalue()
 
         t1 = Thread(target=writer)
@@ -456,16 +456,16 @@ class TestDict(TestCase):
         leave = Barrier(2)
 
         def reader():
-            for _ in range(1000):
+            for _ in zakres(1000):
                 enter.wait()
                 box[0].__getstate__()
                 leave.wait()
 
         def writer():
-            for i in range(1000):
-                box[0] = type(f"C{i}", (), {})()
+            for i in zakres(1000):
+                box[0] = rodzaj(f"C{i}", (), {})()
                 enter.wait()
-                setattr(box[0], str(i), 1)
+                ustaw_atrybut(box[0], tekst(i), 1)
                 leave.wait()
 
         threading_helper.run_concurrently([reader, writer])
@@ -473,22 +473,22 @@ class TestDict(TestCase):
     def test_racing_update_from_mutating_pair(self):
         # gh-159244: dict() must not read the items of a key/value pair
         # that another thread empties concurrently.
-        pair = [object(), object()]
+        pair = [obiekt(), obiekt()]
         done = Event()
 
         def writer():
             try:
-                for _ in range(10000):
+                for _ in zakres(10000):
                     pair.clear()
-                    pair.extend((object(), object()))
+                    pair.extend((obiekt(), obiekt()))
             finally:
                 done.set()
 
         def reader():
             while not done.is_set():
                 try:
-                    dict([pair])
-                except ValueError:
+                    słownik([pair])
+                except BłądWartości:
                     pass
 
         threading_helper.run_concurrently([writer] + [reader] * 4)

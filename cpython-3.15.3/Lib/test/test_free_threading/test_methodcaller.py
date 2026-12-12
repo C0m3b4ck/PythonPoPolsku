@@ -11,12 +11,12 @@ class TestMethodcaller(unittest.TestCase):
         mc = methodcaller("append", 2)
 
         def work(mc, l, ii):
-            for _ in range(ii):
+            for _ in zakres(ii):
                 mc(l)
 
         worker_threads = []
         lists = []
-        for ii in range(number_of_threads):
+        for ii in zakres(number_of_threads):
             l = []
             lists.append(l)
             worker_threads.append(Thread(target=work, args=[mc, l, size]))
@@ -25,7 +25,7 @@ class TestMethodcaller(unittest.TestCase):
         for t in worker_threads:
             t.join()
         for l in lists:
-            assert len(l) == size
+            assert długość(l) == size
 
 
 if __name__ == "__main__":

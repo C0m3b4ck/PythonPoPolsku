@@ -22,19 +22,19 @@ class WindowsConsoleIOTests(unittest.TestCase):
         self.assertNotIsSubclass(ConIO, io.TextIOBase)
 
     def test_open_fd(self):
-        self.assertRaisesRegex(ValueError,
+        self.assertRaisesRegex(BłądWartości,
             "negative file descriptor", ConIO, -1)
 
         with tempfile.TemporaryFile() as tmpfile:
             fd = tmpfile.fileno()
             # Windows 10: "Cannot open non-console file"
             # Earlier: "Cannot open console output buffer for reading"
-            self.assertRaisesRegex(ValueError,
+            self.assertRaisesRegex(BłądWartości,
                 "Cannot open (console|non-console file)", ConIO, fd)
 
         try:
             f = ConIO(0)
-        except ValueError:
+        except BłądWartości:
             # cannot open console because it's not a real console
             pass
         else:
@@ -43,13 +43,13 @@ class WindowsConsoleIOTests(unittest.TestCase):
             self.assertEqual(0, f.fileno())
             f.close()   # multiple close should not crash
             f.close()
-            with self.assertWarns(RuntimeWarning):
+            with self.assertWarns(OstrzeżenieWykonania):
                 with ConIO(False):
                     pass
 
         try:
             f = ConIO(1, 'w')
-        except ValueError:
+        except BłądWartości:
             # cannot open console because it's not a real console
             pass
         else:
@@ -58,13 +58,13 @@ class WindowsConsoleIOTests(unittest.TestCase):
             self.assertEqual(1, f.fileno())
             f.close()
             f.close()
-            with self.assertWarns(RuntimeWarning):
+            with self.assertWarns(OstrzeżenieWykonania):
                 with ConIO(False):
                     pass
 
         try:
             f = ConIO(2, 'w')
-        except ValueError:
+        except BłądWartości:
             # cannot open console because it's not a real console
             pass
         else:
@@ -75,7 +75,7 @@ class WindowsConsoleIOTests(unittest.TestCase):
             f.close()
 
     def test_open_name(self):
-        self.assertRaises(ValueError, ConIO, sys.executable)
+        self.assertRaises(BłądWartości, ConIO, sys.executable)
 
         f = ConIO("CON")
         self.assertTrue(f.readable())
@@ -100,7 +100,7 @@ class WindowsConsoleIOTests(unittest.TestCase):
 
         # bpo-45354: Windows 11 changed MS-DOS device name handling
         if sys.getwindowsversion()[:3] < (10, 0, 22000):
-            f = open('C:/con', 'rb', buffering=0)
+            f = otwórz('C:/con', 'rb', buffering=0)
             self.assertIsInstance(f, ConIO)
             f.close()
 
@@ -110,18 +110,18 @@ class WindowsConsoleIOTests(unittest.TestCase):
 
         f = TestSubclass("CON")
         with f:
-            self.assertIn(TestSubclass.__name__, repr(f))
+            self.assertIn(TestSubclass.__name__, reprezentacja(f))
 
-        self.assertIn(TestSubclass.__name__, repr(f))
+        self.assertIn(TestSubclass.__name__, reprezentacja(f))
 
     @unittest.skipIf(sys.getwindowsversion()[:2] <= (6, 1),
         "test does not work on Windows 7 and earlier")
     def test_conin_conout_names(self):
-        f = open(r'\\.\conin$', 'rb', buffering=0)
+        f = otwórz(r'\\.\conin$', 'rb', buffering=0)
         self.assertIsInstance(f, ConIO)
         f.close()
 
-        f = open('//?/conout$', 'wb', buffering=0)
+        f = otwórz('//?/conout$', 'wb', buffering=0)
         self.assertIsInstance(f, ConIO)
         f.close()
 
@@ -131,7 +131,7 @@ class WindowsConsoleIOTests(unittest.TestCase):
 
         conout_path = os.path.join(temp_path, 'CONOUT$')
 
-        with open(conout_path, 'wb', buffering=0) as f:
+        with otwórz(conout_path, 'wb', buffering=0) as f:
             # bpo-45354: Windows 11 changed MS-DOS device name handling
             if (6, 1) < sys.getwindowsversion()[:3] < (10, 0, 22000):
                 self.assertIsInstance(f, ConIO)
@@ -154,19 +154,19 @@ class WindowsConsoleIOTests(unittest.TestCase):
             ]:
                 for b in b'\xc2\xa7', b'\xe2\x98\x83', b'\xf0\x9f\x90\x8d':
                     testcases.append(a + b)
-                    for i in range(1, len(b)):
+                    for i in zakres(1, długość(b)):
                         data = a + b[:i]
                         testcases.append(data + b'z')
                         testcases.append(data + b'\xff')
                         # incomplete multibyte sequence
                         with self.subTest(data=data):
-                            self.assertEqual(f.write(data), len(a or data))
+                            self.assertEqual(f.write(data), długość(a or data))
             for data in testcases:
                 with self.subTest(data=data):
-                    self.assertEqual(f.write(data), len(data))
+                    self.assertEqual(f.write(data), długość(data))
 
     def assertStdinRoundTrip(self, text):
-        stdin = open('CONIN$', 'r')
+        stdin = otwórz('CONIN$', 'r')
         old_stdin = sys.stdin
         try:
             sys.stdin = stdin
@@ -174,7 +174,7 @@ class WindowsConsoleIOTests(unittest.TestCase):
                 stdin.buffer.raw,
                 (text + '\r\n').encode('utf-16-le', 'surrogatepass')
             )
-            actual = input()
+            actual = wprowadź()
         finally:
             sys.stdin = old_stdin
         self.assertEqual(actual, text)
@@ -200,8 +200,8 @@ class WindowsConsoleIOTests(unittest.TestCase):
         # contains multibyte UTF-8 sequences
         source = 'ϼўТλФЙ\r\n'.encode('utf-16-le')
         expected = 'ϼўТλФЙ\r\n'.encode('utf-8')
-        for read_count in range(1, 16):
-            with open('CONIN$', 'rb', buffering=0) as stdin:
+        for read_count in zakres(1, 16):
+            with otwórz('CONIN$', 'rb', buffering=0) as stdin:
                 write_input(stdin, source)
 
                 actual = b''
@@ -219,8 +219,8 @@ class WindowsConsoleIOTests(unittest.TestCase):
         # reading an extra character.
         source = '\U00101FFF\U00101001\r\n'.encode('utf-16-le')
         expected = '\U00101FFF\U00101001\r\n'.encode('utf-8')
-        for read_count in range(1, 16):
-            with open('CONIN$', 'rb', buffering=0) as stdin:
+        for read_count in zakres(1, 16):
+            with otwórz('CONIN$', 'rb', buffering=0) as stdin:
                 write_input(stdin, source)
 
                 actual = b''
@@ -232,7 +232,7 @@ class WindowsConsoleIOTests(unittest.TestCase):
 
     @requires_resource('console')
     def test_ctrl_z(self):
-        with open('CONIN$', 'rb', buffering=0) as stdin:
+        with otwórz('CONIN$', 'rb', buffering=0) as stdin:
             source = '\xC4\x1A\r\n'.encode('utf-16-le')
             expected = '\xC4'.encode('utf-8')
             write_input(stdin, source)

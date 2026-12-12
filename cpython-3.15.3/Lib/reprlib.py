@@ -10,10 +10,10 @@ def recursive_repr(fillvalue='...'):
     'Decorator to make a repr function return fillvalue for a recursive call'
 
     def decorating_function(user_function):
-        repr_running = set()
+        repr_running = zbiór()
 
         def wrapper(self):
-            key = id(self), get_ident()
+            key = identyfikator(self), get_ident()
             if key in repr_running:
                 return fillvalue
             repr_running.add(key)
@@ -24,12 +24,12 @@ def recursive_repr(fillvalue='...'):
             return result
 
         # Can't use functools.wraps() here because of bootstrap issues
-        wrapper.__module__ = getattr(user_function, '__module__')
-        wrapper.__doc__ = getattr(user_function, '__doc__')
-        wrapper.__name__ = getattr(user_function, '__name__')
-        wrapper.__qualname__ = getattr(user_function, '__qualname__')
-        wrapper.__annotate__ = getattr(user_function, '__annotate__', None)
-        wrapper.__type_params__ = getattr(user_function, '__type_params__', ())
+        wrapper.__module__ = pobierz_atrybut(user_function, '__module__')
+        wrapper.__doc__ = pobierz_atrybut(user_function, '__doc__')
+        wrapper.__name__ = pobierz_atrybut(user_function, '__name__')
+        wrapper.__qualname__ = pobierz_atrybut(user_function, '__qualname__')
+        wrapper.__annotate__ = pobierz_atrybut(user_function, '__annotate__', None)
+        wrapper.__type_params__ = pobierz_atrybut(user_function, '__type_params__', ())
         wrapper.__wrapped__ = user_function
         return wrapper
 
@@ -71,19 +71,19 @@ class Repr:
         return self.repr1(x, self.maxlevel)
 
     def repr1(self, x, level):
-        cls = type(x)
+        cls = rodzaj(x)
         typename = cls.__name__
 
         if ' ' in typename:
             parts = typename.split()
             typename = '_'.join(parts)
 
-        method = getattr(self, 'repr_' + typename, None)
+        method = pobierz_atrybut(self, 'repr_' + typename, None)
         if method:
             # not defined in this class
             if typename not in self._lookup:
                 return method(x, level)
-            module = getattr(cls, '__module__', None)
+            module = pobierz_atrybut(cls, '__module__', None)
             # defined in this class and is the module intended
             if module == self._lookup[typename]:
                 return method(x, level)
@@ -96,22 +96,22 @@ class Repr:
         if not pieces:
             return ''
         indent = self.indent
-        if isinstance(indent, int):
+        if jest_instancją(indent, liczba_całkowita):
             if indent < 0:
-                raise ValueError(
+                raise BłądWartości(
                     f'Repr.indent cannot be negative int (was {indent!r})'
                 )
             indent *= ' '
         try:
             sep = ',\n' + (self.maxlevel - level + 1) * indent
-        except TypeError as error:
-            raise TypeError(
-                f'Repr.indent must be a str, int or None, not {type(indent)}'
+        except BłądTypu as error:
+            raise BłądTypu(
+                f'Repr.indent must be a str, int or None, not {rodzaj(indent)}'
             ) from error
-        return sep.join(('', *pieces, ''))[1:-len(indent) or None]
+        return sep.join(('', *pieces, ''))[1:-długość(indent) or None]
 
     def _repr_iterable(self, x, level, left, right, maxiter, trail=''):
-        n = len(x)
+        n = długość(x)
         if level <= 0 and n:
             s = self.fillvalue
         else:
@@ -154,7 +154,7 @@ class Repr:
         return self._repr_iterable(x, level, 'deque([', '])', self.maxdeque)
 
     def repr_dict(self, x, level):
-        n = len(x)
+        n = długość(x)
         if n == 0:
             return '{}'
         if level <= 0:
@@ -173,34 +173,34 @@ class Repr:
 
     def repr_str(self, x, level):
         s = builtins.repr(x[:self.maxstring])
-        if len(s) > self.maxstring:
-            i = max(0, (self.maxstring-3)//2)
-            j = max(0, self.maxstring-3-i)
-            s = builtins.repr(x[:i] + x[len(x)-j:])
-            s = s[:i] + self.fillvalue + s[len(s)-j:]
+        if długość(s) > self.maxstring:
+            i = maksimum(0, (self.maxstring-3)//2)
+            j = maksimum(0, self.maxstring-3-i)
+            s = builtins.repr(x[:i] + x[długość(x)-j:])
+            s = s[:i] + self.fillvalue + s[długość(s)-j:]
         return s
 
     def repr_int(self, x, level):
         try:
             s = builtins.repr(x)
-        except ValueError as exc:
-            assert 'sys.set_int_max_str_digits()' in str(exc)
+        except BłądWartości as exc:
+            assert 'sys.set_int_max_str_digits()' in tekst(exc)
             # Those imports must be deferred due to Python's build system
             # where the reprlib module is imported before the math module.
             import math, sys
             # Integers with more than sys.get_int_max_str_digits() digits
             # are rendered differently as their repr() raises a ValueError.
             # See https://github.com/python/cpython/issues/135487.
-            k = 1 + int(math.log10(abs(x)))
+            k = 1 + liczba_całkowita(math.log10(bezwzględna(x)))
             # Note: math.log10(abs(x)) may be overestimated or underestimated,
             # but for simplicity, we do not compute the exact number of digits.
             max_digits = sys.get_int_max_str_digits()
             return (f'<{x.__class__.__name__} instance with roughly {k} '
-                    f'digits (limit at {max_digits}) at 0x{id(x):x}>')
-        if len(s) > self.maxlong:
-            i = max(0, (self.maxlong-3)//2)
-            j = max(0, self.maxlong-3-i)
-            s = s[:i] + self.fillvalue + s[len(s)-j:]
+                    f'digits (limit at {max_digits}) at 0x{identyfikator(x):x}>')
+        if długość(s) > self.maxlong:
+            i = maksimum(0, (self.maxlong-3)//2)
+            j = maksimum(0, self.maxlong-3-i)
+            s = s[:i] + self.fillvalue + s[długość(s)-j:]
         return s
 
     def repr_instance(self, x, level):
@@ -208,12 +208,12 @@ class Repr:
             s = builtins.repr(x)
             # Bugs in x.__repr__() can cause arbitrary
             # exceptions -- then make up something
-        except Exception:
-            return '<%s instance at %#x>' % (x.__class__.__name__, id(x))
-        if len(s) > self.maxother:
-            i = max(0, (self.maxother-3)//2)
-            j = max(0, self.maxother-3-i)
-            s = s[:i] + self.fillvalue + s[len(s)-j:]
+        except Wyjątek:
+            return '<%s instance at %#x>' % (x.__class__.__name__, identyfikator(x))
+        if długość(s) > self.maxother:
+            i = maksimum(0, (self.maxother-3)//2)
+            j = maksimum(0, self.maxother-3-i)
+            s = s[:i] + self.fillvalue + s[długość(s)-j:]
         return s
 
 
@@ -222,9 +222,9 @@ def _possibly_sorted(x):
     # functions may raise arbitrary exceptions, return an unsorted
     # sequence in that case.
     try:
-        return sorted(x)
-    except Exception:
-        return list(x)
+        return posortuj(x)
+    except Wyjątek:
+        return lista(x)
 
 aRepr = Repr()
 repr = aRepr.repr

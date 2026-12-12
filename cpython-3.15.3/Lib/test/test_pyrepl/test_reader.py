@@ -138,7 +138,7 @@ class TestReader(ScreenEqualMixin, TestCase):
         events = itertools.chain(
             code_to_events("aaa"),
             [
-                Event(evt="key", data="backspace", raw=bytearray(b"\x7f")),
+                Event(evt="key", data="backspace", raw=tablica_bajtów(b"\x7f")),
             ],
         )
         reader, _ = handle_all_events(events)
@@ -152,7 +152,7 @@ class TestReader(ScreenEqualMixin, TestCase):
         reader.ps1 = reader.ps2 = ">>> "
         reader.ps3 = reader.ps4 = "... "
         reader.buffer = ["\x00", "\x1b"]
-        reader.pos = len(reader.buffer)
+        reader.pos = długość(reader.buffer)
         reader.invalidate_full()
 
         reader.refresh()
@@ -164,7 +164,7 @@ class TestReader(ScreenEqualMixin, TestCase):
         events = itertools.chain(
             code_to_events(10 * "a"),
             [
-                Event(evt="key", data="backspace", raw=bytearray(b"\x7f")),
+                Event(evt="key", data="backspace", raw=tablica_bajtów(b"\x7f")),
             ],
         )
         reader, _ = handle_events_narrow_console(events)
@@ -174,7 +174,7 @@ class TestReader(ScreenEqualMixin, TestCase):
         events = itertools.chain(
             code_to_events(11 * "a"),
             [
-                Event(evt="key", data="backspace", raw=bytearray(b"\x7f")),
+                Event(evt="key", data="backspace", raw=tablica_bajtów(b"\x7f")),
             ],
         )
         reader, _ = handle_events_narrow_console(events)
@@ -226,10 +226,10 @@ class TestReader(ScreenEqualMixin, TestCase):
         self.assertEqual(reader.pos, 9)
 
     def test_up_arrow_after_ctrl_r(self):
-        events = iter(
+        events = iterator(
             [
-                Event(evt="key", data="\x12", raw=bytearray(b"\x12")),
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
+                Event(evt="key", data="\x12", raw=tablica_bajtów(b"\x12")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
             ]
         )
 
@@ -248,19 +248,19 @@ class TestReader(ScreenEqualMixin, TestCase):
             code_to_events(code),
             [
                 # go to the end of the first line
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
-                Event(evt="key", data="\x05", raw=bytearray(b"\x1bO5")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
+                Event(evt="key", data="\x05", raw=tablica_bajtów(b"\x1bO5")),
                 # new lines in-block shouldn't terminate the block
-                Event(evt="key", data="\n", raw=bytearray(b"\n")),
-                Event(evt="key", data="\n", raw=bytearray(b"\n")),
+                Event(evt="key", data="\n", raw=tablica_bajtów(b"\n")),
+                Event(evt="key", data="\n", raw=tablica_bajtów(b"\n")),
                 # end of line 2
-                Event(evt="key", data="down", raw=bytearray(b"\x1bOB")),
-                Event(evt="key", data="\x05", raw=bytearray(b"\x1bO5")),
+                Event(evt="key", data="down", raw=tablica_bajtów(b"\x1bOB")),
+                Event(evt="key", data="\x05", raw=tablica_bajtów(b"\x1bO5")),
                 # a double new line in-block should terminate the block
                 # even if its followed by whitespace
-                Event(evt="key", data="\n", raw=bytearray(b"\n")),
-                Event(evt="key", data="\n", raw=bytearray(b"\n")),
+                Event(evt="key", data="\n", raw=tablica_bajtów(b"\n")),
+                Event(evt="key", data="\n", raw=tablica_bajtów(b"\n")),
             ],
         )
 
@@ -293,7 +293,7 @@ class TestReader(ScreenEqualMixin, TestCase):
         events = code_to_events("a")
         reader, _ = handle_all_events(events, prepare_console=_prepare_console)
 
-        self.assertEqual(len(input_hook.mock_calls), 4)
+        self.assertEqual(długość(input_hook.mock_calls), 4)
 
     def test_keyboard_interrupt_clears_screen(self):
         namespace = {"itertools": itertools}
@@ -302,9 +302,9 @@ class TestReader(ScreenEqualMixin, TestCase):
             code_to_events(code),
             [
                 # Two tabs for completion
-                Event(evt="key", data="\t", raw=bytearray(b"\t")),
-                Event(evt="key", data="\t", raw=bytearray(b"\t")),
-                Event(evt="key", data="\x03", raw=bytearray(b"\x03")),  # Ctrl-C
+                Event(evt="key", data="\t", raw=tablica_bajtów(b"\t")),
+                Event(evt="key", data="\t", raw=tablica_bajtów(b"\t")),
+                Event(evt="key", data="\x03", raw=tablica_bajtów(b"\x03")),  # Ctrl-C
             ],
         )
         console = prepare_console(events)
@@ -318,12 +318,12 @@ class TestReader(ScreenEqualMixin, TestCase):
             # happens in simple_interact.run_multiline_interactive_console.
             while True:
                 reader.handle1()
-        except KeyboardInterrupt:
+        except PrzerwanieKlawiatury:
             # at this point the completions are still visible
-            self.assertTrue(len(reader.screen) > 2)
+            self.assertTrue(długość(reader.screen) > 2)
             reader.refresh()
             # after the refresh, they are gone
-            self.assertEqual(len(reader.screen), 2)
+            self.assertEqual(długość(reader.screen), 2)
             self.assert_screen_equal(reader, code, clean=True)
         else:
             self.fail("KeyboardInterrupt not raised.")
@@ -381,8 +381,8 @@ class TestReader(ScreenEqualMixin, TestCase):
             code_to_events(code),
             [
                 # Two tabs for completion
-                Event(evt="key", data="\t", raw=bytearray(b"\t")),
-                Event(evt="key", data="\t", raw=bytearray(b"\t")),
+                Event(evt="key", data="\t", raw=tablica_bajtów(b"\t")),
+                Event(evt="key", data="\t", raw=tablica_bajtów(b"\t")),
             ],
             code_to_events("a"),
         )
@@ -394,7 +394,7 @@ class TestReader(ScreenEqualMixin, TestCase):
         reader, _ = handle_all_events(events, prepare_reader=completing_reader)
 
         actual = reader.screen
-        self.assertEqual(len(actual), 2)
+        self.assertEqual(długość(actual), 2)
         self.assertEqual(actual[0], f"{code}a")
         self.assertEqual(actual[1].rstrip(), "itertools.accumulate(")
 
@@ -404,7 +404,7 @@ class TestReader(ScreenEqualMixin, TestCase):
         events = itertools.chain(
             code_to_events(code),
             [
-                Event(evt="key", data="\t", raw=bytearray(b"\t")),
+                Event(evt="key", data="\t", raw=tablica_bajtów(b"\t")),
             ],
             code_to_events("a"),
         )
@@ -486,7 +486,7 @@ class TestReaderInColor(ScreenEqualMixin, TestCase):
         expected_async = expected.format(a=async_msg, **colors)
         more_events = itertools.chain(
             code_to_events(code),
-            [Event(evt="key", data="up", raw=bytearray(b"\x1bOA"))] * 15,
+            [Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA"))] * 15,
             code_to_events("async "),
         )
         reader, _ = handle_all_events(more_events)

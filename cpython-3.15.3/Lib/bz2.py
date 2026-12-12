@@ -60,7 +60,7 @@ class BZ2File(_streams.BaseStream):
         self._mode = None
 
         if not (1 <= compresslevel <= 9):
-            raise ValueError("compresslevel must be between 1 and 9")
+            raise BłądWartości("compresslevel must be between 1 and 9")
 
         if mode in ("", "r", "rb"):
             mode = "rb"
@@ -78,21 +78,21 @@ class BZ2File(_streams.BaseStream):
             mode_code = _MODE_WRITE
             self._compressor = BZ2Compressor(compresslevel)
         else:
-            raise ValueError("Invalid mode: %r" % (mode,))
+            raise BłądWartości("Invalid mode: %r" % (mode,))
 
-        if isinstance(filename, (str, bytes, os.PathLike)):
+        if jest_instancją(filename, (tekst, bajty, os.PathLike)):
             self._fp = _builtin_open(filename, mode)
             self._closefp = True
             self._mode = mode_code
-        elif hasattr(filename, "read") or hasattr(filename, "write"):
+        elif ma_atrybut(filename, "read") or ma_atrybut(filename, "write"):
             self._fp = filename
             self._mode = mode_code
         else:
-            raise TypeError("filename must be a str, bytes, file or PathLike object")
+            raise BłądTypu("filename must be a str, bytes, file or PathLike object")
 
         if self._mode == _MODE_READ:
             raw = _streams.DecompressReader(self._fp,
-                BZ2Decompressor, trailing_error=OSError,
+                BZ2Decompressor, trailing_error=BłądSystemuOperacyjnego,
                 stream_magic=_STREAM_MAGIC)
             self._buffer = io.BufferedReader(raw)
         else:
@@ -121,17 +121,17 @@ class BZ2File(_streams.BaseStream):
                 self._closefp = False
                 self._buffer = None
 
-    @property
+    @właściwość
     def closed(self):
         """True if this file is closed."""
         return self._fp is None
 
-    @property
+    @właściwość
     def name(self):
         self._check_not_closed()
         return self._fp.name
 
-    @property
+    @właściwość
     def mode(self):
         return 'wb' if self._mode == _MODE_WRITE else 'rb'
 
@@ -202,9 +202,9 @@ class BZ2File(_streams.BaseStream):
         non-negative, no more than size bytes will be read (in which
         case the line may be incomplete). Returns b'' if already at EOF.
         """
-        if not isinstance(size, int):
-            if not hasattr(size, "__index__"):
-                raise TypeError("Integer argument expected")
+        if not jest_instancją(size, liczba_całkowita):
+            if not ma_atrybut(size, "__index__"):
+                raise BłądTypu("Integer argument expected")
             size = size.__index__()
         self._check_can_read()
         return self._buffer.readline(size)
@@ -216,9 +216,9 @@ class BZ2File(_streams.BaseStream):
         further lines will be read once the total size of the lines read
         so far equals or exceeds size.
         """
-        if not isinstance(size, int):
-            if not hasattr(size, "__index__"):
-                raise TypeError("Integer argument expected")
+        if not jest_instancją(size, liczba_całkowita):
+            if not ma_atrybut(size, "__index__"):
+                raise BłądTypu("Integer argument expected")
             size = size.__index__()
         self._check_can_read()
         return self._buffer.readlines(size)
@@ -232,11 +232,11 @@ class BZ2File(_streams.BaseStream):
         is called.
         """
         self._check_can_write()
-        if isinstance(data, (bytes, bytearray)):
-            length = len(data)
+        if jest_instancją(data, (bajty, tablica_bajtów)):
+            length = długość(data)
         else:
             # accept any data that supports the buffer protocol
-            data = memoryview(data)
+            data = widok_pamięci(data)
             length = data.nbytes
 
         compressed = self._compressor.compress(data)
@@ -303,14 +303,14 @@ def open(filename, mode="rb", compresslevel=9,
     """
     if "t" in mode:
         if "b" in mode:
-            raise ValueError("Invalid mode: %r" % (mode,))
+            raise BłądWartości("Invalid mode: %r" % (mode,))
     else:
         if encoding is not None:
-            raise ValueError("Argument 'encoding' not supported in binary mode")
+            raise BłądWartości("Argument 'encoding' not supported in binary mode")
         if errors is not None:
-            raise ValueError("Argument 'errors' not supported in binary mode")
+            raise BłądWartości("Argument 'errors' not supported in binary mode")
         if newline is not None:
-            raise ValueError("Argument 'newline' not supported in binary mode")
+            raise BłądWartości("Argument 'newline' not supported in binary mode")
 
     bz_mode = mode.replace("t", "")
     binary_file = BZ2File(filename, bz_mode, compresslevel=compresslevel)
@@ -340,6 +340,6 @@ def decompress(data):
     """
     if not data:
         return b""
-    return _streams._decompress_all(data, BZ2Decompressor, OSError,
+    return _streams._decompress_all(data, BZ2Decompressor, BłądSystemuOperacyjnego,
                                     stream_magic=_STREAM_MAGIC,
-                                    truncated_error=ValueError)
+                                    truncated_error=BłądWartości)

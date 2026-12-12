@@ -1,11 +1,11 @@
 import sys
 try:
     from ctypes import cdll, c_void_p, c_char_p, util
-except ImportError:
+except BłądImportu:
     # ctypes is an optional module. If it's not present, we're limited in what
     # we can tell about the system, but we don't want to prevent the module
     # from working.
-    print("ctypes isn't available; iOS system calls will not be available", file=sys.stderr)
+    wyświetl("ctypes isn't available; iOS system calls will not be available", file=sys.stderr)
     objc = None
 else:
     # ctypes is available. Load the ObjC library, and wrap the objc_getClass,
@@ -17,8 +17,8 @@ else:
 
     try:
         objc = cdll.LoadLibrary(lib)
-    except OSError:
-        raise ImportError("ObjC runtime library couldn't be loaded")
+    except BłądSystemuOperacyjnego:
+        raise BłądImportu("ObjC runtime library couldn't be loaded")
     objc.objc_getClass.restype = c_void_p
     objc.objc_getClass.argtypes = [c_char_p]
     objc.sel_registerName.restype = c_void_p

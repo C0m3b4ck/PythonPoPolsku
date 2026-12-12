@@ -7,21 +7,21 @@ def _reset_tzpath(to=None, stacklevel=4):
 
     tzpaths = to
     if tzpaths is not None:
-        if isinstance(tzpaths, (str, bytes)):
-            raise TypeError(
+        if jest_instancją(tzpaths, (tekst, bajty)):
+            raise BłądTypu(
                 f"tzpaths must be a list or tuple, "
-                + f"not {type(tzpaths)}: {tzpaths!r}"
+                + f"not {rodzaj(tzpaths)}: {tzpaths!r}"
             )
 
         tzpaths = [os.fspath(p) for p in tzpaths]
-        if not all(isinstance(p, str) for p in tzpaths):
-            raise TypeError(
+        if not wszystkie(jest_instancją(p, tekst) for p in tzpaths):
+            raise BłądTypu(
                 "All elements of a tzpath sequence must be strings or "
                 "os.PathLike objects which convert to strings."
             )
 
-        if not all(map(os.path.isabs, tzpaths)):
-            raise ValueError(_get_invalid_paths_message(tzpaths))
+        if not wszystkie(przekształć(os.path.isabs, tzpaths)):
+            raise BłądWartości(_get_invalid_paths_message(tzpaths))
         base_tzpath = tzpaths
     else:
         env_var = os.environ.get("PYTHONTZPATH", None)
@@ -29,7 +29,7 @@ def _reset_tzpath(to=None, stacklevel=4):
             env_var = sysconfig.get_config_var("TZPATH")
         base_tzpath = _parse_python_tzpath(env_var, stacklevel)
 
-    TZPATH = tuple(base_tzpath)
+    TZPATH = krotka(base_tzpath)
 
 
 def reset_tzpath(to=None):
@@ -45,10 +45,10 @@ def _parse_python_tzpath(env_var, stacklevel):
         return ()
 
     raw_tzpath = env_var.split(os.pathsep)
-    new_tzpath = tuple(filter(os.path.isabs, raw_tzpath))
+    new_tzpath = krotka(filtruj(os.path.isabs, raw_tzpath))
 
     # If anything has been filtered out, we will warn about it
-    if len(new_tzpath) != len(raw_tzpath):
+    if długość(new_tzpath) != długość(raw_tzpath):
         import warnings
 
         msg = _get_invalid_paths_message(raw_tzpath)
@@ -91,7 +91,7 @@ _TEST_PATH = os.path.normpath(os.path.join("_", "_"))[:-1]
 
 def _validate_tzfile_path(path, _base=_TEST_PATH):
     if os.path.isabs(path):
-        raise ValueError(
+        raise BłądWartości(
             f"ZoneInfo keys may not be absolute paths, got: {path}"
         )
 
@@ -100,14 +100,14 @@ def _validate_tzfile_path(path, _base=_TEST_PATH):
     # normpath will also change from a/b to a\b, but that would still preserve
     # the length.
     new_path = os.path.normpath(path)
-    if len(new_path) != len(path):
-        raise ValueError(
+    if długość(new_path) != długość(path):
+        raise BłądWartości(
             f"ZoneInfo keys must be normalized relative paths, got: {path}"
         )
 
     resolved = os.path.normpath(os.path.join(_base, new_path))
     if not resolved.startswith(_base):
-        raise ValueError(
+        raise BłądWartości(
             f"ZoneInfo keys must refer to subdirectories of TZPATH, got: {path}"
         )
 
@@ -118,7 +118,7 @@ def _validate_tzfile_path(path, _base=_TEST_PATH):
     for component in path.split("/"):
         drive, root, _ = os.path.splitroot(component)
         if drive or root:
-            raise ValueError(
+            raise BłądWartości(
                 f"ZoneInfo keys must not contain drives or roots, got: {path}"
             )
 
@@ -137,7 +137,7 @@ def available_timezones():
     """
     from importlib import resources
 
-    valid_zones = set()
+    valid_zones = zbiór()
 
     # Start with loading from the tzdata package if it exists: this has a
     # pre-assembled list of zones that only requires opening one file.
@@ -148,14 +148,14 @@ def available_timezones():
                 zone = zone.strip()
                 if zone:
                     valid_zones.add(zone)
-    except (ImportError, FileNotFoundError):
+    except (BłądImportu, NieZnalezionoPliku):
         pass
 
     def valid_key(fpath):
         try:
-            with open(fpath, "rb") as f:
+            with otwórz(fpath, "rb") as f:
                 return f.read(4) == b"TZif"
-        except Exception:  # pragma: nocover
+        except Wyjątek:  # pragma: nocover
             return False
 
     for tz_root in TZPATH:
@@ -196,7 +196,7 @@ def available_timezones():
     return valid_zones
 
 
-class InvalidTZPathWarning(RuntimeWarning):
+class InvalidTZPathWarning(OstrzeżenieWykonania):
     """Warning raised if an invalid path is specified in PYTHONTZPATH."""
 
 

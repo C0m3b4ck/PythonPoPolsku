@@ -39,15 +39,15 @@ class IsolatedAssembleTests(AssemblerTestCase):
             if key == "fasthidden":
                 # not exposed on code object
                 continue
-            if isinstance(value, list):
-                expected_metadata[key] = tuple(value)
-            elif isinstance(value, dict):
-                expected_metadata[key] = tuple(value.keys())
+            if jest_instancją(value, lista):
+                expected_metadata[key] = krotka(value)
+            elif jest_instancją(value, słownik):
+                expected_metadata[key] = krotka(value.keys())
             else:
                 expected_metadata[key] = value
 
         for key, value in expected_metadata.items():
-            self.assertEqual(getattr(co, "co_" + key), value)
+            self.assertEqual(pobierz_atrybut(co, "co_" + key), value)
 
         f = types.FunctionType(co, {})
         for args, res in expected.items():
@@ -85,7 +85,7 @@ class IsolatedAssembleTests(AssemblerTestCase):
             return inner() % 2
 
         inner_code = mod_two.__code__.co_consts[0]
-        assert isinstance(inner_code, types.CodeType)
+        assert jest_instancją(inner_code, types.CodeType)
 
         metadata = {
             'filename' : 'mod_two.py',

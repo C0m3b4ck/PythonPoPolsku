@@ -4,12 +4,12 @@ from . import Distribution
 
 
 def inspect(path):
-    print("Inspecting", path)
-    dists = list(Distribution.discover(path=[path]))
+    wyświetl("Inspecting", path)
+    dists = lista(Distribution.discover(path=[path]))
     if not dists:
         return
-    print("Found", len(dists), "packages:", end=' ')
-    print(', '.join(dist.name for dist in dists))
+    wyświetl("Found", długość(dists), "packages:", end=' ')
+    wyświetl(', '.join(dist.name for dist in dists))
 
 
 def run():

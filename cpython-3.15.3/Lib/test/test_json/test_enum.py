@@ -17,61 +17,61 @@ E = 2.718281
 PI = 3.141593
 TAU = 2 * PI
 
-class FloatNum(float, Enum):
+class FloatNum(liczba_zmiennoprzecinkowa, Enum):
     e = E
     pi = PI
     tau = TAU
 
-INF = float('inf')
-NEG_INF = float('-inf')
-NAN = float('nan')
+INF = liczba_zmiennoprzecinkowa('inf')
+NEG_INF = liczba_zmiennoprzecinkowa('-inf')
+NAN = liczba_zmiennoprzecinkowa('nan')
 
-class WeirdNum(float, Enum):
+class WeirdNum(liczba_zmiennoprzecinkowa, Enum):
     inf = INF
     neg_inf = NEG_INF
     nan = NAN
 
-class StringEnum(str, Enum):
+class StringEnum(tekst, Enum):
     COLOR = "color"
 
 class TestEnum:
 
     def test_floats(self):
         for enum in FloatNum:
-            self.assertEqual(self.dumps(enum), repr(enum.value))
-            self.assertEqual(float(self.dumps(enum)), enum)
+            self.assertEqual(self.dumps(enum), reprezentacja(enum.value))
+            self.assertEqual(liczba_zmiennoprzecinkowa(self.dumps(enum)), enum)
             self.assertEqual(self.loads(self.dumps(enum)), enum)
 
     def test_weird_floats(self):
-        for enum, expected in zip(WeirdNum, ('Infinity', '-Infinity', 'NaN')):
+        for enum, expected in spakuj(WeirdNum, ('Infinity', '-Infinity', 'NaN')):
             self.assertEqual(self.dumps(enum), expected)
             if not isnan(enum):
-                self.assertEqual(float(self.dumps(enum)), enum)
+                self.assertEqual(liczba_zmiennoprzecinkowa(self.dumps(enum)), enum)
                 self.assertEqual(self.loads(self.dumps(enum)), enum)
             else:
-                self.assertTrue(isnan(float(self.dumps(enum))))
+                self.assertTrue(isnan(liczba_zmiennoprzecinkowa(self.dumps(enum))))
                 self.assertTrue(isnan(self.loads(self.dumps(enum))))
 
     def test_ints(self):
         for enum in BigNum:
-            self.assertEqual(self.dumps(enum), str(enum.value))
-            self.assertEqual(int(self.dumps(enum)), enum)
+            self.assertEqual(self.dumps(enum), tekst(enum.value))
+            self.assertEqual(liczba_całkowita(self.dumps(enum)), enum)
             self.assertEqual(self.loads(self.dumps(enum)), enum)
 
     def test_list(self):
-        self.assertEqual(self.dumps(list(BigNum)),
-                         str([SMALL, BIG, HUGE, REALLY_HUGE]))
-        self.assertEqual(self.loads(self.dumps(list(BigNum))),
-                         list(BigNum))
-        self.assertEqual(self.dumps(list(FloatNum)),
-                         str([E, PI, TAU]))
-        self.assertEqual(self.loads(self.dumps(list(FloatNum))),
-                         list(FloatNum))
-        self.assertEqual(self.dumps(list(WeirdNum)),
+        self.assertEqual(self.dumps(lista(BigNum)),
+                         tekst([SMALL, BIG, HUGE, REALLY_HUGE]))
+        self.assertEqual(self.loads(self.dumps(lista(BigNum))),
+                         lista(BigNum))
+        self.assertEqual(self.dumps(lista(FloatNum)),
+                         tekst([E, PI, TAU]))
+        self.assertEqual(self.loads(self.dumps(lista(FloatNum))),
+                         lista(FloatNum))
+        self.assertEqual(self.dumps(lista(WeirdNum)),
                         '[Infinity, -Infinity, NaN]')
-        self.assertEqual(self.loads(self.dumps(list(WeirdNum)))[:2],
-                         list(WeirdNum)[:2])
-        self.assertTrue(isnan(self.loads(self.dumps(list(WeirdNum)))[2]))
+        self.assertEqual(self.loads(self.dumps(lista(WeirdNum)))[:2],
+                         lista(WeirdNum)[:2])
+        self.assertTrue(isnan(self.loads(self.dumps(lista(WeirdNum)))[2]))
 
     def test_dict_keys(self):
         s, b, h, r = BigNum
@@ -83,19 +83,19 @@ class TestEnum:
             i:'Infinity', j:'-Infinity', n:'NaN',
             }
         nd = self.loads(self.dumps(d))
-        self.assertEqual(nd[str(SMALL)], 'tiny')
-        self.assertEqual(nd[str(BIG)], 'large')
-        self.assertEqual(nd[str(HUGE)], 'larger')
-        self.assertEqual(nd[str(REALLY_HUGE)], 'largest')
-        self.assertEqual(nd[repr(E)], "Euler's number")
-        self.assertEqual(nd[repr(PI)], 'pi')
-        self.assertEqual(nd[repr(TAU)], 'tau')
+        self.assertEqual(nd[tekst(SMALL)], 'tiny')
+        self.assertEqual(nd[tekst(BIG)], 'large')
+        self.assertEqual(nd[tekst(HUGE)], 'larger')
+        self.assertEqual(nd[tekst(REALLY_HUGE)], 'largest')
+        self.assertEqual(nd[reprezentacja(E)], "Euler's number")
+        self.assertEqual(nd[reprezentacja(PI)], 'pi')
+        self.assertEqual(nd[reprezentacja(TAU)], 'tau')
         self.assertEqual(nd['Infinity'], 'Infinity')
         self.assertEqual(nd['-Infinity'], '-Infinity')
         self.assertEqual(nd['NaN'], 'NaN')
 
     def test_dict_values(self):
-        d = dict(
+        d = słownik(
                 tiny=BigNum.small,
                 large=BigNum.big,
                 larger=BigNum.huge,

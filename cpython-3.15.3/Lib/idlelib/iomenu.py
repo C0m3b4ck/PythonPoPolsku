@@ -94,7 +94,7 @@ class IOBinding:
                 # in the current window (if the file is not already open)
                 # instead of a new window.
                 if (self.editwin and
-                        not getattr(self.editwin, 'interp', None) and
+                        not pobierz_atrybut(self.editwin, 'interp', None) and
                         not self.filename and
                         self.get_saved()):
                     flist.open(filename, self.loadfile)
@@ -132,7 +132,7 @@ class IOBinding:
                     eol_convention = f.newlines
                     file_timestamp = self.getmtime(filename)
                     converted = False
-            except (UnicodeDecodeError, SyntaxError):
+            except (BłądDekodowaniaUnicode, BłądSkładni):
                 # Wait for the editor window to appear
                 self.editwin.text.update()
                 enc = askstring(
@@ -142,22 +142,22 @@ class IOBinding:
                     "What is the current encoding of the file?",
                     initialvalue='utf-8',
                     parent=self.editwin.text)
-                with open(filename, encoding=enc) as f:
+                with otwórz(filename, encoding=enc) as f:
                     chars = f.read()
                     fileencoding = f.encoding
                     eol_convention = f.newlines
                     file_timestamp = self.getmtime(filename)
                     converted = True
-        except OSError as err:
-            messagebox.showerror("I/O Error", str(err), parent=self.text)
+        except BłądSystemuOperacyjnego as err:
+            messagebox.showerror("I/O Error", tekst(err), parent=self.text)
             return False
-        except UnicodeDecodeError:
+        except BłądDekodowaniaUnicode:
             messagebox.showerror("Decoding Error",
                                    "File %s\nFailed to Decode" % filename,
                                    parent=self.text)
             return False
 
-        if not isinstance(eol_convention, str):
+        if not jest_instancją(eol_convention, tekst):
             # If the file does not contain line separators, it is None.
             # If the file contains mixed line separators, it is a tuple.
             if eol_convention is not None:
@@ -216,7 +216,7 @@ class IOBinding:
             # user doesn't accidentally overwrite a newer version of the file.
             try:
                 file_timestamp = self.getmtime(self.filename)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
             else:
                 if self.file_timestamp != file_timestamp:
@@ -235,7 +235,7 @@ class IOBinding:
                 self.set_saved(True)
                 try:
                     self.editwin.store_file_breaks()
-                except AttributeError:  # may be a PyShell
+                except BłądAtrybutu:  # may be a PyShell
                     pass
         self.text.focus_set()
         return "break"
@@ -249,7 +249,7 @@ class IOBinding:
                 self.set_saved(1)
                 try:
                     self.editwin.store_file_breaks()
-                except AttributeError:
+                except BłądAtrybutu:
                     pass
         self.text.focus_set()
         self.updaterecentfileslist(filename)
@@ -267,13 +267,13 @@ class IOBinding:
         text = self.fixnewlines()
         chars = self.encode(text)
         try:
-            with open(filename, "wb") as f:
+            with otwórz(filename, "wb") as f:
                 f.write(chars)
                 f.flush()
                 os.fsync(f.fileno())
             return True
-        except OSError as msg:
-            messagebox.showerror("I/O Error", str(msg),
+        except BłądSystemuOperacyjnego as msg:
+            messagebox.showerror("I/O Error", tekst(msg),
                                    parent=self.text)
             return False
 
@@ -286,7 +286,7 @@ class IOBinding:
         Add prompts if shell else final \n if missing.
         """
 
-        if hasattr(self.editwin, "interp"):  # Saving shell.
+        if ma_atrybut(self.editwin, "interp"):  # Saving shell.
             text = self.editwin.get_prompt_text('1.0', self.text.index('end-1c'))
         else:
             if self.text.get("end-2c") != '\n':
@@ -297,7 +297,7 @@ class IOBinding:
         return text
 
     def encode(self, chars):
-        if isinstance(chars, bytes):
+        if jest_instancją(chars, bajty):
             # This is either plain ASCII, or Tk was returning mixed-encoding
             # text to us. Don't try to guess further.
             return chars
@@ -308,16 +308,16 @@ class IOBinding:
         # If not, no need to figure out the encoding.
         try:
             return chars.encode('ascii')
-        except UnicodeEncodeError:
+        except BłądKodowaniaUnicode:
             pass
         # Check if there is an encoding declared
         try:
             encoded = chars.encode('ascii', 'replace')
             enc, _ = tokenize.detect_encoding(io.BytesIO(encoded).readline)
             return chars.encode(enc)
-        except SyntaxError as err:
-            failed = str(err)
-        except UnicodeEncodeError:
+        except BłądSkładni as err:
+            failed = tekst(err)
+        except BłądKodowaniaUnicode:
             failed = "Invalid encoding '%s'" % enc
         messagebox.showerror(
             "I/O Error",
@@ -368,7 +368,7 @@ class IOBinding:
                 output = "Printing failed (exit status 0x%x)\n" % \
                          status + output
             if output:
-                output = "Printing command: %s\n" % repr(command) + output
+                output = "Printing command: %s\n" % reprezentacja(command) + output
                 messagebox.showerror("Print status", output, parent=self.text)
         else:  #no printing for this platform
             message = "Printing is not enabled for this platform: %s" % platform
@@ -420,7 +420,7 @@ class IOBinding:
         else:
             try:
                 pwd = os.getcwd()
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pwd = ""
             return pwd, ""
 
@@ -445,7 +445,7 @@ def _io_binding(parent):  # htest #
 
     top = Toplevel(parent)
     top.title("Test IOBinding")
-    x, y = map(int, parent.geometry().split('+')[1:])
+    x, y = przekształć(liczba_całkowita, parent.geometry().split('+')[1:])
     top.geometry("+%d+%d" % (x, y + 175))
 
     class MyEditWin:

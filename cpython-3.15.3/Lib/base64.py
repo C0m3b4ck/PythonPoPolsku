@@ -27,20 +27,20 @@ __all__ = [
 
 _NOT_SPECIFIED = ['NOT SPECIFIED']
 
-bytes_types = (bytes, bytearray)  # Types acceptable as binary data
+bytes_types = (bajty, tablica_bajtów)  # Types acceptable as binary data
 
 def _bytes_from_decode_data(s):
-    if isinstance(s, str):
+    if jest_instancją(s, tekst):
         try:
             return s.encode('ascii')
-        except UnicodeEncodeError:
-            raise ValueError('string argument should contain only ASCII characters')
-    if isinstance(s, bytes_types):
+        except BłądKodowaniaUnicode:
+            raise BłądWartości('string argument should contain only ASCII characters')
+    if jest_instancją(s, bytes_types):
         return s
     try:
-        return memoryview(s).tobytes()
-    except TypeError:
-        raise TypeError("argument should be a bytes-like object or ASCII "
+        return widok_pamięci(s).tobytes()
+    except BłądTypu:
+        raise BłądTypu("argument should be a bytes-like object or ASCII "
                         "string, not %r" % s.__class__.__name__) from None
 
 
@@ -59,8 +59,8 @@ def b64encode(s, altchars=None, *, padded=True, wrapcol=0):
     every wrapcol characters.
     """
     if altchars is not None:
-        if len(altchars) != 2:
-            raise ValueError(f'invalid altchars: {altchars!r}')
+        if długość(altchars) != 2:
+            raise BłądWartości(f'invalid altchars: {altchars!r}')
         alphabet = binascii.BASE64_ALPHABET[:-2] + altchars
         return binascii.b2a_base64(s, padded=padded, wrapcol=wrapcol, newline=False,
                                    alphabet=alphabet)
@@ -98,14 +98,14 @@ def b64decode(s, altchars=None, validate=_NOT_SPECIFIED,
     badchar = None
     if altchars is not None:
         altchars = _bytes_from_decode_data(altchars)
-        if len(altchars) != 2:
-            raise ValueError(f'invalid altchars: {altchars!r}')
+        if długość(altchars) != 2:
+            raise BłądWartości(f'invalid altchars: {altchars!r}')
         if ignorechars is _NOT_SPECIFIED:
             for b in b'+/':
                 if b not in altchars and b in s:
                     badchar = b
                     break
-            s = s.translate(bytes.maketrans(altchars, b'+/'))
+            s = s.translate(bajty.maketrans(altchars, b'+/'))
         else:
             alphabet = binascii.BASE64_ALPHABET[:-2] + altchars
             return binascii.a2b_base64(s, strict_mode=validate,
@@ -120,15 +120,15 @@ def b64decode(s, altchars=None, validate=_NOT_SPECIFIED,
     if badchar is not None:
         import warnings
         if validate:
-            warnings.warn(f'invalid character {chr(badchar)!a} in Base64 data '
+            warnings.warn(f'invalid character {znak(badchar)!a} in Base64 data '
                           f'with altchars={altchars!r} and validate=True '
                           f'will be an error in future Python versions',
-                          DeprecationWarning, stacklevel=2)
+                          OstrzeżeniePrzestarzenia, stacklevel=2)
         else:
-            warnings.warn(f'invalid character {chr(badchar)!a} in Base64 data '
+            warnings.warn(f'invalid character {znak(badchar)!a} in Base64 data '
                           f'with altchars={altchars!r} and validate=False '
                           f'will be discarded in future Python versions',
-                          FutureWarning, stacklevel=2)
+                          OstrzeżenieOPrzyszłości, stacklevel=2)
     return result
 
 
@@ -150,7 +150,7 @@ def standard_b64decode(s):
     return b64decode(s)
 
 
-_urlsafe_decode_translation = bytes.maketrans(b'-_', b'+/')
+_urlsafe_decode_translation = bajty.maketrans(b'-_', b'+/')
 
 def urlsafe_b64encode(s, *, padded=True):
     """Encode bytes using the URL- and filesystem-safe Base64 alphabet.
@@ -187,9 +187,9 @@ def urlsafe_b64decode(s, *, padded=False):
     result = binascii.a2b_base64(s, strict_mode=False, padded=padded)
     if badchar is not None:
         import warnings
-        warnings.warn(f'invalid character {chr(badchar)!a} in URL-safe Base64 data '
+        warnings.warn(f'invalid character {znak(badchar)!a} in URL-safe Base64 data '
                       f'will be discarded in future Python versions',
-                      FutureWarning, stacklevel=2)
+                      OstrzeżenieOPrzyszłości, stacklevel=2)
     return result
 
 
@@ -240,7 +240,7 @@ def b32decode(s, casefold=False, map01=None, *, padded=True, ignorechars=b'',
     # either L (el) or I (eye).
     if map01 is not None:
         map01 = _bytes_from_decode_data(map01)
-        s = s.translate(bytes.maketrans(b'01', b'O' + map01))
+        s = s.translate(bajty.maketrans(b'01', b'O' + map01))
     if casefold:
         s = s.upper()
     return binascii.a2b_base32(s, padded=padded, ignorechars=ignorechars,
@@ -278,7 +278,7 @@ def b16encode(s, *, wrapcol=0):
     if not wrapcol:
         return binascii.hexlify(s).upper()
     if wrapcol < 0:
-        raise ValueError('Negative wrapcol')
+        raise BłądWartości('Negative wrapcol')
     if wrapcol < 2:
         wrapcol = 2
     return binascii.hexlify(s, bytes_per_sep=-(wrapcol//2), sep=b'\n').upper()
@@ -299,8 +299,8 @@ def b16decode(s, casefold=False, *, ignorechars=b''):
     """
     if not casefold:
         s = _bytes_from_decode_data(s)
-        if not isinstance(ignorechars, bytes):
-            ignorechars = bytes(memoryview(ignorechars))
+        if not jest_instancją(ignorechars, bajty):
+            ignorechars = bajty(widok_pamięci(ignorechars))
         for b in b'abcdef':
             if b in s and b not in ignorechars:
                 raise binascii.Error('Non-base16 digit found')
@@ -415,7 +415,7 @@ MAXBINSIZE = (MAXLINESIZE//4)*3
 def encode(input, output):
     """Encode a file; input and output are binary files."""
     while s := input.read(MAXBINSIZE):
-        while len(s) < MAXBINSIZE and (ns := input.read(MAXBINSIZE-len(s))):
+        while długość(s) < MAXBINSIZE and (ns := input.read(MAXBINSIZE-długość(s))):
             s += ns
         line = binascii.b2a_base64(s)
         output.write(line)
@@ -429,18 +429,18 @@ def decode(input, output):
 
 def _input_type_check(s):
     try:
-        m = memoryview(s)
-    except TypeError as err:
+        m = widok_pamięci(s)
+    except BłądTypu as err:
         msg = "expected bytes-like object, not %s" % s.__class__.__name__
-        raise TypeError(msg) from err
+        raise BłądTypu(msg) from err
     if m.format not in ('c', 'b', 'B'):
         msg = ("expected single byte elements, not %r from %s" %
                                           (m.format, s.__class__.__name__))
-        raise TypeError(msg)
+        raise BłądTypu(msg)
     if m.ndim != 1:
         msg = ("expected 1-D data, not %d-D data from %s" %
                                           (m.ndim, s.__class__.__name__))
-        raise TypeError(msg)
+        raise BłądTypu(msg)
 
 
 def encodebytes(s):
@@ -471,17 +471,17 @@ def main():
         opts, args = getopt.getopt(sys.argv[1:], 'hdeu')
     except getopt.error as msg:
         sys.stdout = sys.stderr
-        print(msg)
-        print(usage)
+        wyświetl(msg)
+        wyświetl(usage)
         sys.exit(2)
     func = encode
     for o, a in opts:
         if o == '-e': func = encode
         if o == '-d': func = decode
         if o == '-u': func = decode
-        if o == '-h': print(usage); return
+        if o == '-h': wyświetl(usage); return
     if args and args[0] != '-':
-        with open(args[0], 'rb') as f:
+        with otwórz(args[0], 'rb') as f:
             func(f, sys.stdout.buffer)
     else:
         if sys.stdin.isatty():

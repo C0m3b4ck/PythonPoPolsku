@@ -23,11 +23,11 @@ class LexicalPath(_JoinablePath):
         self._segments = pathsegments
 
     def __hash__(self):
-        return hash(vfspath(self))
+        return skrót(vfspath(self))
 
     def __eq__(self, other):
-        if not isinstance(other, LexicalPath):
-            return NotImplemented
+        if not jest_instancją(other, LexicalPath):
+            return Niezaimplementowane
         return vfspath(self) == vfspath(other)
 
     def __vfspath__(self):
@@ -36,10 +36,10 @@ class LexicalPath(_JoinablePath):
         return self.parser.join(*self._segments)
 
     def __repr__(self):
-        return f'{type(self).__name__}({vfspath(self)!r})'
+        return f'{rodzaj(self).__name__}({vfspath(self)!r})'
 
     def with_segments(self, *pathsegments):
-        return type(self)(*pathsegments)
+        return rodzaj(self)(*pathsegments)
 
 
 class LexicalPosixPath(LexicalPath):

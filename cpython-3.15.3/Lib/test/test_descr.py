@@ -20,12 +20,12 @@ from test.support.script_helper import assert_python_ok
 
 try:
     import _testcapi
-except ImportError:
+except BłądImportu:
     _testcapi = None
 
 try:
     import xxsubtype
-except ImportError:
+except BłądImportu:
     xxsubtype = None
 
 
@@ -56,7 +56,7 @@ class OperatorsTest(unittest.TestCase):
             'ge': '>=',
         }
 
-        for name, expr in list(self.binops.items()):
+        for name, expr in lista(self.binops.items()):
             if expr.islower():
                 expr = expr + "(a, b)"
             else:
@@ -72,7 +72,7 @@ class OperatorsTest(unittest.TestCase):
             'float': 'float',
         }
 
-        for name, expr in list(self.unops.items()):
+        for name, expr in lista(self.unops.items()):
             if expr.islower():
                 expr = expr + "(a)"
             else:
@@ -81,104 +81,104 @@ class OperatorsTest(unittest.TestCase):
 
     def unop_test(self, a, res, expr="len(a)", meth="__len__"):
         d = {'a': a}
-        self.assertEqual(eval(expr, d), res)
-        t = type(a)
-        m = getattr(t, meth)
+        self.assertEqual(oblicz(expr, d), res)
+        t = rodzaj(a)
+        m = pobierz_atrybut(t, meth)
 
         # Find method in parent class
         while meth not in t.__dict__:
             t = t.__bases__[0]
         # in some implementations (e.g. PyPy), 'm' can be a regular unbound
         # method object; the getattr() below obtains its underlying function.
-        self.assertEqual(getattr(m, 'im_func', m), t.__dict__[meth])
+        self.assertEqual(pobierz_atrybut(m, 'im_func', m), t.__dict__[meth])
         self.assertEqual(m(a), res)
-        bm = getattr(a, meth)
+        bm = pobierz_atrybut(a, meth)
         self.assertEqual(bm(), res)
 
     def binop_test(self, a, b, res, expr="a+b", meth="__add__"):
         d = {'a': a, 'b': b}
 
-        self.assertEqual(eval(expr, d), res)
-        t = type(a)
-        m = getattr(t, meth)
+        self.assertEqual(oblicz(expr, d), res)
+        t = rodzaj(a)
+        m = pobierz_atrybut(t, meth)
         while meth not in t.__dict__:
             t = t.__bases__[0]
         # in some implementations (e.g. PyPy), 'm' can be a regular unbound
         # method object; the getattr() below obtains its underlying function.
-        self.assertEqual(getattr(m, 'im_func', m), t.__dict__[meth])
+        self.assertEqual(pobierz_atrybut(m, 'im_func', m), t.__dict__[meth])
         self.assertEqual(m(a, b), res)
-        bm = getattr(a, meth)
+        bm = pobierz_atrybut(a, meth)
         self.assertEqual(bm(b), res)
 
     def sliceop_test(self, a, b, c, res, expr="a[b:c]", meth="__getitem__"):
         d = {'a': a, 'b': b, 'c': c}
-        self.assertEqual(eval(expr, d), res)
-        t = type(a)
-        m = getattr(t, meth)
+        self.assertEqual(oblicz(expr, d), res)
+        t = rodzaj(a)
+        m = pobierz_atrybut(t, meth)
         while meth not in t.__dict__:
             t = t.__bases__[0]
         # in some implementations (e.g. PyPy), 'm' can be a regular unbound
         # method object; the getattr() below obtains its underlying function.
-        self.assertEqual(getattr(m, 'im_func', m), t.__dict__[meth])
-        self.assertEqual(m(a, slice(b, c)), res)
-        bm = getattr(a, meth)
-        self.assertEqual(bm(slice(b, c)), res)
+        self.assertEqual(pobierz_atrybut(m, 'im_func', m), t.__dict__[meth])
+        self.assertEqual(m(a, wycinek(b, c)), res)
+        bm = pobierz_atrybut(a, meth)
+        self.assertEqual(bm(wycinek(b, c)), res)
 
     def setop_test(self, a, b, res, stmt="a+=b", meth="__iadd__"):
         d = {'a': deepcopy(a), 'b': b}
-        exec(stmt, d)
+        wykonaj(stmt, d)
         self.assertEqual(d['a'], res)
-        t = type(a)
-        m = getattr(t, meth)
+        t = rodzaj(a)
+        m = pobierz_atrybut(t, meth)
         while meth not in t.__dict__:
             t = t.__bases__[0]
         # in some implementations (e.g. PyPy), 'm' can be a regular unbound
         # method object; the getattr() below obtains its underlying function.
-        self.assertEqual(getattr(m, 'im_func', m), t.__dict__[meth])
+        self.assertEqual(pobierz_atrybut(m, 'im_func', m), t.__dict__[meth])
         d['a'] = deepcopy(a)
         m(d['a'], b)
         self.assertEqual(d['a'], res)
         d['a'] = deepcopy(a)
-        bm = getattr(d['a'], meth)
+        bm = pobierz_atrybut(d['a'], meth)
         bm(b)
         self.assertEqual(d['a'], res)
 
     def set2op_test(self, a, b, c, res, stmt="a[b]=c", meth="__setitem__"):
         d = {'a': deepcopy(a), 'b': b, 'c': c}
-        exec(stmt, d)
+        wykonaj(stmt, d)
         self.assertEqual(d['a'], res)
-        t = type(a)
-        m = getattr(t, meth)
+        t = rodzaj(a)
+        m = pobierz_atrybut(t, meth)
         while meth not in t.__dict__:
             t = t.__bases__[0]
         # in some implementations (e.g. PyPy), 'm' can be a regular unbound
         # method object; the getattr() below obtains its underlying function.
-        self.assertEqual(getattr(m, 'im_func', m), t.__dict__[meth])
+        self.assertEqual(pobierz_atrybut(m, 'im_func', m), t.__dict__[meth])
         d['a'] = deepcopy(a)
         m(d['a'], b, c)
         self.assertEqual(d['a'], res)
         d['a'] = deepcopy(a)
-        bm = getattr(d['a'], meth)
+        bm = pobierz_atrybut(d['a'], meth)
         bm(b, c)
         self.assertEqual(d['a'], res)
 
     def setsliceop_test(self, a, b, c, d, res, stmt="a[b:c]=d", meth="__setitem__"):
         dictionary = {'a': deepcopy(a), 'b': b, 'c': c, 'd': d}
-        exec(stmt, dictionary)
+        wykonaj(stmt, dictionary)
         self.assertEqual(dictionary['a'], res)
-        t = type(a)
+        t = rodzaj(a)
         while meth not in t.__dict__:
             t = t.__bases__[0]
-        m = getattr(t, meth)
+        m = pobierz_atrybut(t, meth)
         # in some implementations (e.g. PyPy), 'm' can be a regular unbound
         # method object; the getattr() below obtains its underlying function.
-        self.assertEqual(getattr(m, 'im_func', m), t.__dict__[meth])
+        self.assertEqual(pobierz_atrybut(m, 'im_func', m), t.__dict__[meth])
         dictionary['a'] = deepcopy(a)
-        m(dictionary['a'], slice(b, c), d)
+        m(dictionary['a'], wycinek(b, c), d)
         self.assertEqual(dictionary['a'], res)
         dictionary['a'] = deepcopy(a)
-        bm = getattr(dictionary['a'], meth)
-        bm(slice(b, c), d)
+        bm = pobierz_atrybut(dictionary['a'], meth)
+        bm(wycinek(b, c), d)
         self.assertEqual(dictionary['a'], res)
 
     def test_lists(self):
@@ -206,10 +206,10 @@ class OperatorsTest(unittest.TestCase):
 
         d = {1:2, 3:4}
         l1 = []
-        for i in list(d.keys()):
+        for i in lista(d.keys()):
             l1.append(i)
         l = []
-        for i in iter(d):
+        for i in iterator(d):
             l.append(i)
         self.assertEqual(l, l1)
         l = []
@@ -217,13 +217,13 @@ class OperatorsTest(unittest.TestCase):
             l.append(i)
         self.assertEqual(l, l1)
         l = []
-        for i in dict.__iter__(d):
+        for i in słownik.__iter__(d):
             l.append(i)
         self.assertEqual(l, l1)
         d = {1:2, 3:4}
         self.unop_test(d, 2, "len(a)", "__len__")
-        self.assertEqual(eval(repr(d), {}), d)
-        self.assertEqual(eval(d.__repr__(), {}), d)
+        self.assertEqual(oblicz(reprezentacja(d), {}), d)
+        self.assertEqual(oblicz(d.__repr__(), {}), d)
         self.set2op_test({1:2,3:4}, 2, 3, {1:2,2:3,3:4}, "a[b]=c",
                         "__setitem__")
 
@@ -234,15 +234,15 @@ class OperatorsTest(unittest.TestCase):
         for name, expr in self.binops.items():
             if name not in skip:
                 name = "__%s__" % name
-                if hasattr(a, name):
-                    res = eval(expr, dict)
+                if ma_atrybut(a, name):
+                    res = oblicz(expr, dict)
                     self.binop_test(a, b, res, expr, name)
 
-        for name, expr in list(self.unops.items()):
+        for name, expr in lista(self.unops.items()):
             if name not in skip:
                 name = "__%s__" % name
-                if hasattr(a, name):
-                    res = eval(expr, dict)
+                if ma_atrybut(a, name):
+                    res = oblicz(expr, dict)
                     self.unop_test(a, res, expr, name)
 
     def test_ints(self):
@@ -252,13 +252,13 @@ class OperatorsTest(unittest.TestCase):
         self.assertEqual((1).__bool__(), 1)
         self.assertEqual((0).__bool__(), 0)
         # This returns 'NotImplemented' in Python 2.2
-        class C(int):
+        class C(liczba_całkowita):
             def __add__(self, other):
-                return NotImplemented
+                return Niezaimplementowane
         self.assertEqual(C(5), 5)
         try:
             C() + ""
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("NotImplemented should have caused TypeError")
@@ -273,10 +273,10 @@ class OperatorsTest(unittest.TestCase):
                                                   'int', 'float',
                                                   'floordiv', 'divmod', 'mod'])
 
-        class Number(complex):
+        class Number(liczba_zespolona):
             __slots__ = ['prec']
             def __new__(cls, *args, **kwds):
-                result = complex.__new__(cls, *args)
+                result = liczba_zespolona.__new__(cls, *args)
                 result.prec = kwds.get('prec', 12)
                 return result
             def __repr__(self):
@@ -289,21 +289,21 @@ class OperatorsTest(unittest.TestCase):
             __str__ = __repr__
 
         a = Number(3.14, prec=6)
-        self.assertEqual(repr(a), "3.14")
+        self.assertEqual(reprezentacja(a), "3.14")
         self.assertEqual(a.prec, 6)
 
         a = Number(a, prec=2)
-        self.assertEqual(repr(a), "3.1")
+        self.assertEqual(reprezentacja(a), "3.1")
         self.assertEqual(a.prec, 2)
 
         a = Number(234.5)
-        self.assertEqual(repr(a), "234.5")
+        self.assertEqual(reprezentacja(a), "234.5")
         self.assertEqual(a.prec, 12)
 
     def test_explicit_reverse_methods(self):
         # see issue 9930
-        self.assertEqual(complex.__radd__(3j, 4.0), complex(4.0, 3.0))
-        self.assertEqual(float.__rsub__(3.0, 1), -2.0)
+        self.assertEqual(liczba_zespolona.__radd__(3j, 4.0), liczba_zespolona(4.0, 3.0))
+        self.assertEqual(liczba_zmiennoprzecinkowa.__rsub__(3.0, 1), -2.0)
 
     @support.impl_detail("the module 'xxsubtype' is internal")
     @unittest.skipIf(xxsubtype is None, "requires xxsubtype module")
@@ -358,7 +358,7 @@ class OperatorsTest(unittest.TestCase):
         def spamdict(d, memo=None):
             import xxsubtype as spam
             sd = spam.spamdict()
-            for k, v in list(d.items()):
+            for k, v in lista(d.items()):
                 sd[k] = v
             return sd
         # This is an ugly hack:
@@ -369,10 +369,10 @@ class OperatorsTest(unittest.TestCase):
         self.binop_test(spamdict({1:2,3:4}), 1, 2, "a[b]", "__getitem__")
         d = spamdict({1:2,3:4})
         l1 = []
-        for i in list(d.keys()):
+        for i in lista(d.keys()):
             l1.append(i)
         l = []
-        for i in iter(d):
+        for i in iterator(d):
             l.append(i)
         self.assertEqual(l, l1)
         l = []
@@ -380,60 +380,60 @@ class OperatorsTest(unittest.TestCase):
             l.append(i)
         self.assertEqual(l, l1)
         l = []
-        for i in type(spamdict({})).__iter__(d):
+        for i in rodzaj(spamdict({})).__iter__(d):
             l.append(i)
         self.assertEqual(l, l1)
         straightd = {1:2, 3:4}
         spamd = spamdict(straightd)
         self.unop_test(spamd, 2, "len(a)", "__len__")
-        self.unop_test(spamd, repr(straightd), "repr(a)", "__repr__")
+        self.unop_test(spamd, reprezentacja(straightd), "repr(a)", "__repr__")
         self.set2op_test(spamdict({1:2,3:4}), 2, 3, spamdict({1:2,2:3,3:4}),
                    "a[b]=c", "__setitem__")
         # Test subclassing
         class C(spam.spamdict):
             def foo(self): return 1
         a = C()
-        self.assertEqual(list(a.items()), [])
+        self.assertEqual(lista(a.items()), [])
         self.assertEqual(a.foo(), 1)
         a['foo'] = 'bar'
-        self.assertEqual(list(a.items()), [('foo', 'bar')])
+        self.assertEqual(lista(a.items()), [('foo', 'bar')])
         self.assertEqual(a.getstate(), 0)
         a.setstate(100)
         self.assertEqual(a.getstate(), 100)
 
     def test_wrap_lenfunc_bad_cast(self):
-        self.assertEqual(range(sys.maxsize).__len__(), sys.maxsize)
+        self.assertEqual(zakres(sys.maxsize).__len__(), sys.maxsize)
 
 
 class ClassPropertiesAndMethods(unittest.TestCase):
 
     def test_python_dicts(self):
         # Testing Python subclass of dict...
-        self.assertIsSubclass(dict, dict)
-        self.assertIsInstance({}, dict)
-        d = dict()
+        self.assertIsSubclass(słownik, słownik)
+        self.assertIsInstance({}, słownik)
+        d = słownik()
         self.assertEqual(d, {})
-        self.assertIs(d.__class__, dict)
-        self.assertIsInstance(d, dict)
-        class C(dict):
+        self.assertIs(d.__class__, słownik)
+        self.assertIsInstance(d, słownik)
+        class C(słownik):
             state = -1
             def __init__(self_local, *a, **kw):
                 if a:
-                    self.assertEqual(len(a), 1)
+                    self.assertEqual(długość(a), 1)
                     self_local.state = a[0]
                 if kw:
-                    for k, v in list(kw.items()):
+                    for k, v in lista(kw.items()):
                         self_local[v] = k
             def __getitem__(self, key):
                 return self.get(key, 0)
             def __setitem__(self_local, key, value):
-                self.assertIsInstance(key, int)
-                dict.__setitem__(self_local, key, value)
+                self.assertIsInstance(key, liczba_całkowita)
+                słownik.__setitem__(self_local, key, value)
             def setstate(self, state):
                 self.state = state
             def getstate(self):
                 return self.state
-        self.assertIsSubclass(C, dict)
+        self.assertIsSubclass(C, słownik)
         a1 = C(12)
         self.assertEqual(a1.state, 12)
         a2 = C(foo=1, bar=2)
@@ -451,21 +451,21 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         a[42] = 24
         self.assertEqual(a[42], 24)
         N = 50
-        for i in range(N):
+        for i in zakres(N):
             a[i] = C()
-            for j in range(N):
+            for j in zakres(N):
                 a[i][j] = i*j
-        for i in range(N):
-            for j in range(N):
+        for i in zakres(N):
+            for j in zakres(N):
                 self.assertEqual(a[i][j], i*j)
 
     def test_python_lists(self):
         # Testing Python subclass of list...
-        class C(list):
+        class C(lista):
             def __getitem__(self, i):
-                if isinstance(i, slice):
+                if jest_instancją(i, wycinek):
                     return i.start, i.stop
-                return list.__getitem__(self, i) + 100
+                return lista.__getitem__(self, i) + 100
         a = C()
         a.extend([0,1,2])
         self.assertEqual(a[0], 100)
@@ -475,7 +475,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
     def test_metaclass(self):
         # Testing metaclasses...
-        class C(metaclass=type):
+        class C(metaclass=rodzaj):
             def __init__(self):
                 self.__state = 0
             def getstate(self):
@@ -486,29 +486,29 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertEqual(a.getstate(), 0)
         a.setstate(10)
         self.assertEqual(a.getstate(), 10)
-        class _metaclass(type):
+        class _metaclass(rodzaj):
             def myself(cls): return cls
         class D(metaclass=_metaclass):
             pass
         self.assertEqual(D.myself(), D)
         d = D()
         self.assertEqual(d.__class__, D)
-        class M1(type):
+        class M1(rodzaj):
             def __new__(cls, name, bases, dict):
                 dict['__spam__'] = 1
-                return type.__new__(cls, name, bases, dict)
+                return rodzaj.__new__(cls, name, bases, dict)
         class C(metaclass=M1):
             pass
         self.assertEqual(C.__spam__, 1)
         c = C()
         self.assertEqual(c.__spam__, 1)
 
-        class _instance(object):
+        class _instance(obiekt):
             pass
-        class M2(object):
-            @staticmethod
+        class M2(obiekt):
+            @metoda_statyczna
             def __new__(cls, name, bases, dict):
-                self = object.__new__(cls)
+                self = obiekt.__new__(cls)
                 self.name = name
                 self.bases = bases
                 self.dict = dict
@@ -519,7 +519,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
                 for key in self.dict:
                     if key.startswith("__"):
                         continue
-                    setattr(it, key, self.dict[key].__get__(it, self))
+                    ustaw_atrybut(it, key, self.dict[key].__get__(it, self))
                 return it
         class C(metaclass=M2):
             def spam(self):
@@ -532,11 +532,11 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
         # More metaclass examples
 
-        class autosuper(type):
+        class autosuper(rodzaj):
             # Automatically add __super to the class
             # This trick only works for dynamic classes
             def __new__(metaclass, name, bases, dict):
-                cls = super(autosuper, metaclass).__new__(metaclass,
+                cls = nadklasa(autosuper, metaclass).__new__(metaclass,
                                                           name, bases, dict)
                 # Name mangling for __super removes leading underscores
                 while name[:1] == "_":
@@ -545,7 +545,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
                     name = "_%s__super" % name
                 else:
                     name = "__super"
-                setattr(cls, name, super(cls))
+                ustaw_atrybut(cls, name, nadklasa(cls))
                 return cls
         class A(metaclass=autosuper):
             def meth(self):
@@ -565,7 +565,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
                 return "E" + self.__super.meth()
         self.assertEqual(E().meth(), "EBCA")
 
-        class autoproperty(type):
+        class autoproperty(rodzaj):
             # Automatically create property attributes when methods
             # named _get_x and/or _set_x are found
             def __new__(metaclass, name, bases, dict):
@@ -582,8 +582,8 @@ class ClassPropertiesAndMethods(unittest.TestCase):
                         set = val
                         hits[key] = get, set
                 for key, (get, set) in hits.items():
-                    dict[key] = property(get, set)
-                return super(autoproperty, metaclass).__new__(metaclass,
+                    dict[key] = właściwość(get, set)
+                return nadklasa(autoproperty, metaclass).__new__(metaclass,
                                                             name, bases, dict)
         class A(metaclass=autoproperty):
             def _get_x(self):
@@ -614,7 +614,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertEqual(D().x, "DCBA")
 
         # Make sure type(x) doesn't call x.__class__.__init__
-        class T(type):
+        class T(rodzaj):
             counter = 0
             def __init__(self, *args):
                 T.counter += 1
@@ -622,51 +622,51 @@ class ClassPropertiesAndMethods(unittest.TestCase):
             pass
         self.assertEqual(T.counter, 1)
         a = C()
-        self.assertEqual(type(a), C)
+        self.assertEqual(rodzaj(a), C)
         self.assertEqual(T.counter, 1)
 
-        class C(object): pass
+        class C(obiekt): pass
         c = C()
         try: c()
-        except TypeError: pass
+        except BłądTypu: pass
         else: self.fail("calling object w/o call method should raise "
                         "TypeError")
 
         # Testing code to find most derived baseclass
-        class A(type):
+        class A(rodzaj):
             def __new__(*args, **kwargs):
-                return type.__new__(*args, **kwargs)
+                return rodzaj.__new__(*args, **kwargs)
 
-        class B(object):
+        class B(obiekt):
             pass
 
-        class C(object, metaclass=A):
+        class C(obiekt, metaclass=A):
             pass
 
         # The most derived metaclass of D is A rather than type.
         class D(B, C):
             pass
-        self.assertIs(A, type(D))
+        self.assertIs(A, rodzaj(D))
 
         # issue1294232: correct metaclass calculation
         new_calls = []  # to check the order of __new__ calls
-        class AMeta(type):
-            @staticmethod
+        class AMeta(rodzaj):
+            @metoda_statyczna
             def __new__(mcls, name, bases, ns):
                 new_calls.append('AMeta')
-                return super().__new__(mcls, name, bases, ns)
-            @classmethod
+                return nadklasa().__new__(mcls, name, bases, ns)
+            @metoda_klasowa
             def __prepare__(mcls, name, bases):
                 return {}
 
         class BMeta(AMeta):
-            @staticmethod
+            @metoda_statyczna
             def __new__(mcls, name, bases, ns):
                 new_calls.append('BMeta')
-                return super().__new__(mcls, name, bases, ns)
-            @classmethod
+                return nadklasa().__new__(mcls, name, bases, ns)
+            @metoda_klasowa
             def __prepare__(mcls, name, bases):
-                ns = super().__prepare__(name, bases)
+                ns = nadklasa().__prepare__(name, bases)
                 ns['BMeta_was_here'] = True
                 return ns
 
@@ -697,7 +697,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertIn('BMeta_was_here', C2.__dict__)
 
         # Check correct metaclass calculation when a metaclass is declared:
-        class D(C, metaclass=type):
+        class D(C, metaclass=rodzaj):
             pass
         self.assertEqual(['BMeta', 'AMeta'], new_calls)
         new_calls.clear()
@@ -711,12 +711,12 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
         # Special case: the given metaclass isn't a class,
         # so there is no metaclass calculation.
-        marker = object()
+        marker = obiekt()
         def func(*args, **kwargs):
             return marker
         class X(metaclass=func):
             pass
-        class Y(object, metaclass=func):
+        class Y(obiekt, metaclass=func):
             pass
         class Z(D, metaclass=func):
             pass
@@ -730,23 +730,23 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         class ANotMeta:
             def __new__(mcls, *args, **kwargs):
                 new_calls.append('ANotMeta')
-                return super().__new__(mcls)
-            @classmethod
+                return nadklasa().__new__(mcls)
+            @metoda_klasowa
             def __prepare__(mcls, name, bases):
                 prepare_calls.append('ANotMeta')
                 return {}
         class BNotMeta(ANotMeta):
             def __new__(mcls, *args, **kwargs):
                 new_calls.append('BNotMeta')
-                return super().__new__(mcls)
-            @classmethod
+                return nadklasa().__new__(mcls)
+            @metoda_klasowa
             def __prepare__(mcls, name, bases):
                 prepare_calls.append('BNotMeta')
-                return super().__prepare__(name, bases)
+                return nadklasa().__prepare__(name, bases)
 
         class A(metaclass=ANotMeta):
             pass
-        self.assertIs(ANotMeta, type(A))
+        self.assertIs(ANotMeta, rodzaj(A))
         self.assertEqual(['ANotMeta'], prepare_calls)
         prepare_calls.clear()
         self.assertEqual(['ANotMeta'], new_calls)
@@ -754,7 +754,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
         class B(metaclass=BNotMeta):
             pass
-        self.assertIs(BNotMeta, type(B))
+        self.assertIs(BNotMeta, rodzaj(B))
         self.assertEqual(['BNotMeta', 'ANotMeta'], prepare_calls)
         prepare_calls.clear()
         self.assertEqual(['BNotMeta', 'ANotMeta'], new_calls)
@@ -762,7 +762,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
         class C(A, B):
             pass
-        self.assertIs(BNotMeta, type(C))
+        self.assertIs(BNotMeta, rodzaj(C))
         self.assertEqual(['BNotMeta', 'ANotMeta'], new_calls)
         new_calls.clear()
         self.assertEqual(['BNotMeta', 'ANotMeta'], prepare_calls)
@@ -770,7 +770,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
         class C2(B, A):
             pass
-        self.assertIs(BNotMeta, type(C2))
+        self.assertIs(BNotMeta, rodzaj(C2))
         self.assertEqual(['BNotMeta', 'ANotMeta'], new_calls)
         new_calls.clear()
         self.assertEqual(['BNotMeta', 'ANotMeta'], prepare_calls)
@@ -778,29 +778,29 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
         # This is a TypeError, because of a metaclass conflict:
         # BNotMeta is neither a subclass, nor a superclass of type
-        with self.assertRaises(TypeError):
-            class D(C, metaclass=type):
+        with self.assertRaises(BłądTypu):
+            class D(C, metaclass=rodzaj):
                 pass
 
         class E(C, metaclass=ANotMeta):
             pass
-        self.assertIs(BNotMeta, type(E))
+        self.assertIs(BNotMeta, rodzaj(E))
         self.assertEqual(['BNotMeta', 'ANotMeta'], new_calls)
         new_calls.clear()
         self.assertEqual(['BNotMeta', 'ANotMeta'], prepare_calls)
         prepare_calls.clear()
 
-        class F(object(), C):
+        class F(obiekt(), C):
             pass
-        self.assertIs(BNotMeta, type(F))
+        self.assertIs(BNotMeta, rodzaj(F))
         self.assertEqual(['BNotMeta', 'ANotMeta'], new_calls)
         new_calls.clear()
         self.assertEqual(['BNotMeta', 'ANotMeta'], prepare_calls)
         prepare_calls.clear()
 
-        class F2(C, object()):
+        class F2(C, obiekt()):
             pass
-        self.assertIs(BNotMeta, type(F2))
+        self.assertIs(BNotMeta, rodzaj(F2))
         self.assertEqual(['BNotMeta', 'ANotMeta'], new_calls)
         new_calls.clear()
         self.assertEqual(['BNotMeta', 'ANotMeta'], prepare_calls)
@@ -808,11 +808,11 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
         # TypeError: BNotMeta is neither a
         # subclass, nor a superclass of int
-        with self.assertRaises(TypeError):
-            class X(C, int()):
+        with self.assertRaises(BłądTypu):
+            class X(C, liczba_całkowita()):
                 pass
-        with self.assertRaises(TypeError):
-            class X(int(), C):
+        with self.assertRaises(BłądTypu):
+            class X(liczba_całkowita(), C):
                 pass
 
     @unittest.skipIf(_testcapi is None, 'need the _testcapi module')
@@ -821,13 +821,13 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         base = _testcapi.pytype_fromspec_meta(metaclass)
 
         # Exercise type_new's metaclass selection path, not a direct call.
-        with self.assertRaisesRegex(TypeError, r"cannot create '.*' instances"):
-            type("Derived", (base,), {})
+        with self.assertRaisesRegex(BłądTypu, r"cannot create '.*' instances"):
+            rodzaj("Derived", (base,), {})
 
     def test_module_subclasses(self):
         # Testing Python subclass of module...
         log = []
-        MT = type(sys)
+        MT = rodzaj(sys)
         class MM(MT):
             def __init__(self, name):
                 MT.__init__(self, name)
@@ -850,9 +850,9 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
         # https://bugs.python.org/issue1174712
         try:
-            class Module(types.ModuleType, str):
+            class Module(types.ModuleType, tekst):
                 pass
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("inheriting from ModuleType and str at the same time "
@@ -863,12 +863,12 @@ class ClassPropertiesAndMethods(unittest.TestCase):
             return ''.join(random.choices(string.ascii_letters, k=10))
         class A:
             pass
-        subclasses = [type(random_name(), (A,), {}) for i in range(100)]
+        subclasses = [rodzaj(random_name(), (A,), {}) for i in zakres(100)]
         self.assertEqual(A.__subclasses__(), subclasses)
 
     def test_multiple_inheritance(self):
         # Testing multiple inheritance...
-        class C(object):
+        class C(obiekt):
             def __init__(self):
                 self.__state = 0
             def getstate(self):
@@ -879,37 +879,37 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertEqual(a.getstate(), 0)
         a.setstate(10)
         self.assertEqual(a.getstate(), 10)
-        class D(dict, C):
+        class D(słownik, C):
             def __init__(self):
-                dict.__init__(self)
+                słownik.__init__(self)
                 C.__init__(self)
         d = D()
-        self.assertEqual(list(d.keys()), [])
+        self.assertEqual(lista(d.keys()), [])
         d["hello"] = "world"
-        self.assertEqual(list(d.items()), [("hello", "world")])
+        self.assertEqual(lista(d.items()), [("hello", "world")])
         self.assertEqual(d["hello"], "world")
         self.assertEqual(d.getstate(), 0)
         d.setstate(10)
         self.assertEqual(d.getstate(), 10)
-        self.assertEqual(D.__mro__, (D, dict, C, object))
+        self.assertEqual(D.__mro__, (D, słownik, C, obiekt))
 
         # SF bug #442833
-        class Node(object):
+        class Node(obiekt):
             def __int__(self):
-                return int(self.foo())
+                return liczba_całkowita(self.foo())
             def foo(self):
                 return "23"
-        class Frag(Node, list):
+        class Frag(Node, lista):
             def foo(self):
                 return "42"
         self.assertEqual(Node().__int__(), 23)
-        self.assertEqual(int(Node()), 23)
+        self.assertEqual(liczba_całkowita(Node()), 23)
         self.assertEqual(Frag().__int__(), 42)
-        self.assertEqual(int(Frag()), 42)
+        self.assertEqual(liczba_całkowita(Frag()), 42)
 
     def test_diamond_inheritance(self):
         # Testing multiple inheritance special cases...
-        class A(object):
+        class A(obiekt):
             def spam(self): return "A"
         self.assertEqual(A().spam(), "A")
         class B(A):
@@ -924,21 +924,21 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         class D(B, C): pass
         self.assertEqual(D().spam(), "B")
         self.assertEqual(D().boo(), "B")
-        self.assertEqual(D.__mro__, (D, B, C, A, object))
+        self.assertEqual(D.__mro__, (D, B, C, A, obiekt))
         class E(C, B): pass
         self.assertEqual(E().spam(), "B")
         self.assertEqual(E().boo(), "C")
-        self.assertEqual(E.__mro__, (E, C, B, A, object))
+        self.assertEqual(E.__mro__, (E, C, B, A, obiekt))
         # MRO order disagreement
         try:
             class F(D, E): pass
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("expected MRO order disagreement (F)")
         try:
             class G(E, D): pass
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("expected MRO order disagreement (G)")
@@ -946,19 +946,19 @@ class ClassPropertiesAndMethods(unittest.TestCase):
     # see thread python-dev/2002-October/029035.html
     def test_ex5_from_c3_switch(self):
         # Testing ex5 from C3 switch discussion...
-        class A(object): pass
-        class B(object): pass
-        class C(object): pass
+        class A(obiekt): pass
+        class B(obiekt): pass
+        class C(obiekt): pass
         class X(A): pass
         class Y(A): pass
         class Z(X,B,Y,C): pass
-        self.assertEqual(Z.__mro__, (Z, X, B, Y, A, C, object))
+        self.assertEqual(Z.__mro__, (Z, X, B, Y, A, C, obiekt))
 
     # see "A Monotonic Superclass Linearization for Dylan",
     # by Kim Barrett et al. (OOPSLA 1996)
     def test_monotonicity(self):
         # Testing MRO monotonicity...
-        class Boat(object): pass
+        class Boat(obiekt): pass
         class DayBoat(Boat): pass
         class WheelBoat(Boat): pass
         class EngineLess(DayBoat): pass
@@ -968,27 +968,27 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         class Pedalo(PedalWheelBoat,SmallCatamaran): pass
 
         self.assertEqual(PedalWheelBoat.__mro__,
-              (PedalWheelBoat, EngineLess, DayBoat, WheelBoat, Boat, object))
+              (PedalWheelBoat, EngineLess, DayBoat, WheelBoat, Boat, obiekt))
         self.assertEqual(SmallCatamaran.__mro__,
-              (SmallCatamaran, SmallMultihull, DayBoat, Boat, object))
+              (SmallCatamaran, SmallMultihull, DayBoat, Boat, obiekt))
         self.assertEqual(Pedalo.__mro__,
               (Pedalo, PedalWheelBoat, EngineLess, SmallCatamaran,
-               SmallMultihull, DayBoat, WheelBoat, Boat, object))
+               SmallMultihull, DayBoat, WheelBoat, Boat, obiekt))
 
     # see "A Monotonic Superclass Linearization for Dylan",
     # by Kim Barrett et al. (OOPSLA 1996)
     def test_consistency_with_epg(self):
         # Testing consistency with EPG...
-        class Pane(object): pass
-        class ScrollingMixin(object): pass
-        class EditingMixin(object): pass
+        class Pane(obiekt): pass
+        class ScrollingMixin(obiekt): pass
+        class EditingMixin(obiekt): pass
         class ScrollablePane(Pane,ScrollingMixin): pass
         class EditablePane(Pane,EditingMixin): pass
         class EditableScrollablePane(ScrollablePane,EditablePane): pass
 
         self.assertEqual(EditableScrollablePane.__mro__,
               (EditableScrollablePane, ScrollablePane, EditablePane, Pane,
-                ScrollingMixin, EditingMixin, object))
+                ScrollingMixin, EditingMixin, obiekt))
 
     def test_mro_disagreement(self):
         # Testing error messages for MRO disagreement...
@@ -1001,49 +1001,49 @@ class ClassPropertiesAndMethods(unittest.TestCase):
             except exc as msg:
                 # the exact msg is generally considered an impl detail
                 if support.check_impl_detail():
-                    if not str(msg).startswith(expected):
+                    if not tekst(msg).startswith(expected):
                         self.fail("Message %r, expected %r" %
-                                  (str(msg), expected))
+                                  (tekst(msg), expected))
             else:
                 self.fail("Expected %s" % exc)
 
-        class A(object): pass
+        class A(obiekt): pass
         class B(A): pass
-        class C(object): pass
+        class C(obiekt): pass
 
         # Test some very simple errors
-        raises(TypeError, "duplicate base class A",
-               type, "X", (A, A), {})
-        raises(TypeError, mro_err_msg,
-               type, "X", (A, B), {})
-        raises(TypeError, mro_err_msg,
-               type, "X", (A, C, B), {})
+        raises(BłądTypu, "duplicate base class A",
+               rodzaj, "X", (A, A), {})
+        raises(BłądTypu, mro_err_msg,
+               rodzaj, "X", (A, B), {})
+        raises(BłądTypu, mro_err_msg,
+               rodzaj, "X", (A, C, B), {})
         # Test a slightly more complex error
-        class GridLayout(object): pass
+        class GridLayout(obiekt): pass
         class HorizontalGrid(GridLayout): pass
         class VerticalGrid(GridLayout): pass
         class HVGrid(HorizontalGrid, VerticalGrid): pass
         class VHGrid(VerticalGrid, HorizontalGrid): pass
-        raises(TypeError, mro_err_msg,
-               type, "ConfusedGrid", (HVGrid, VHGrid), {})
+        raises(BłądTypu, mro_err_msg,
+               rodzaj, "ConfusedGrid", (HVGrid, VHGrid), {})
 
     def test_object_class(self):
         # Testing object class...
-        a = object()
-        self.assertEqual(a.__class__, object)
-        self.assertEqual(type(a), object)
-        b = object()
+        a = obiekt()
+        self.assertEqual(a.__class__, obiekt)
+        self.assertEqual(rodzaj(a), obiekt)
+        b = obiekt()
         self.assertNotEqual(a, b)
         self.assertNotHasAttr(a, "foo")
         try:
             a.foo = 12
-        except (AttributeError, TypeError):
+        except (BłądAtrybutu, BłądTypu):
             pass
         else:
             self.fail("object() should not allow setting a foo attribute")
-        self.assertNotHasAttr(object(), "__dict__")
+        self.assertNotHasAttr(obiekt(), "__dict__")
 
-        class Cdict(object):
+        class Cdict(obiekt):
             pass
         x = Cdict()
         self.assertEqual(x.__dict__, {})
@@ -1077,51 +1077,51 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         # subclassable and thus don't need to be checked:
         #   NoneType, bool
 
-        class MyInt(int):
+        class MyInt(liczba_całkowita):
             __slots__ = ()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             (1).__class__ = MyInt
 
-        class MyFloat(float):
+        class MyFloat(liczba_zmiennoprzecinkowa):
             __slots__ = ()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             (1.0).__class__ = MyFloat
 
-        class MyComplex(complex):
+        class MyComplex(liczba_zespolona):
             __slots__ = ()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             (1 + 2j).__class__ = MyComplex
 
-        class MyStr(str):
+        class MyStr(tekst):
             __slots__ = ()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             "a".__class__ = MyStr
 
-        class MyBytes(bytes):
+        class MyBytes(bajty):
             __slots__ = ()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             b"a".__class__ = MyBytes
 
-        class MyTuple(tuple):
+        class MyTuple(krotka):
             __slots__ = ()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ().__class__ = MyTuple
 
-        class MyFrozenSet(frozenset):
+        class MyFrozenSet(zbiór_stały):
             __slots__ = ()
-        with self.assertRaises(TypeError):
-            frozenset().__class__ = MyFrozenSet
+        with self.assertRaises(BłądTypu):
+            zbiór_stały().__class__ = MyFrozenSet
 
     @support.thread_unsafe
     def test_slots(self):
         # Testing __slots__...
-        class C0(object):
+        class C0(obiekt):
             __slots__ = []
         x = C0()
         self.assertNotHasAttr(x, "__dict__")
         self.assertNotHasAttr(x, "foo")
 
-        class C1(object):
+        class C1(obiekt):
             __slots__ = ['a']
         x = C1()
         self.assertNotHasAttr(x, "__dict__")
@@ -1133,7 +1133,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         del x.a
         self.assertNotHasAttr(x, "a")
 
-        class C3(object):
+        class C3(obiekt):
             __slots__ = ['a', 'b', 'c']
         x = C3()
         self.assertNotHasAttr(x, "__dict__")
@@ -1147,7 +1147,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertEqual(x.b, 2)
         self.assertEqual(x.c, 3)
 
-        class C4(object):
+        class C4(obiekt):
             """Validate name mangling"""
             __slots__ = ['__a']
             def __init__(self, value):
@@ -1160,53 +1160,53 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertEqual(x.get(), 5)
         try:
             x.__a = 6
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         else:
             self.fail("Double underscored names not mangled")
 
         # Make sure slot names are proper identifiers
         try:
-            class C(object):
+            class C(obiekt):
                 __slots__ = [None]
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("[None] slots not caught")
         try:
-            class C(object):
+            class C(obiekt):
                 __slots__ = ["foo bar"]
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("['foo bar'] slots not caught")
         try:
-            class C(object):
+            class C(obiekt):
                 __slots__ = ["foo\0bar"]
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("['foo\\0bar'] slots not caught")
         try:
-            class C(object):
+            class C(obiekt):
                 __slots__ = ["1"]
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("['1'] slots not caught")
         try:
-            class C(object):
+            class C(obiekt):
                 __slots__ = [""]
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("[''] slots not caught")
 
-        class WithValidIdentifiers(object):
+        class WithValidIdentifiers(obiekt):
             __slots__ = ["a", "a_b", "_a", "A0123456789Z"]
 
         # Test a single string is not expanded as a sequence.
-        class C(object):
+        class C(obiekt):
             __slots__ = "abc"
         c = C()
         c.abc = 5
@@ -1214,7 +1214,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
         # Test unicode slot names
         # Test a single unicode string is not expanded as a sequence.
-        class C(object):
+        class C(obiekt):
             __slots__ = "abc"
         c = C()
         c.abc = 5
@@ -1222,29 +1222,29 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
         # _unicode_to_string used to modify slots in certain circumstances
         slots = ("foo", "bar")
-        class C(object):
+        class C(obiekt):
             __slots__ = slots
         x = C()
         x.foo = 5
         self.assertEqual(x.foo, 5)
-        self.assertIs(type(slots[0]), str)
+        self.assertIs(rodzaj(slots[0]), tekst)
         # this used to leak references
         try:
-            class C(object):
-                __slots__ = [chr(128)]
-        except (TypeError, UnicodeEncodeError):
+            class C(obiekt):
+                __slots__ = [znak(128)]
+        except (BłądTypu, BłądKodowaniaUnicode):
             pass
         else:
             self.fail("[chr(128)] slots not caught")
 
         # Test leaks
-        class Counted(object):
+        class Counted(obiekt):
             counter = 0    # counts the number of instances alive
             def __init__(self):
                 Counted.counter += 1
             def __del__(self):
                 Counted.counter -= 1
-        class C(object):
+        class C(obiekt):
             __slots__ = ['a', 'b', 'c']
         x = C()
         x.a = Counted()
@@ -1275,7 +1275,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertEqual(Counted.counter, 0)
 
         # Test cyclical leaks [SF bug 519621]
-        class F(object):
+        class F(obiekt):
             __slots__ = ['a', 'b']
         s = F()
         s.a = [Counted(), s]
@@ -1285,18 +1285,18 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertEqual(Counted.counter, 0)
 
         # Test lookup leaks [SF bug 572567]
-        if hasattr(gc, 'get_objects'):
-            class G(object):
+        if ma_atrybut(gc, 'get_objects'):
+            class G(obiekt):
                 def __eq__(self, other):
                     return False
             g = G()
-            orig_objects = len(gc.get_objects())
-            for i in range(10):
+            orig_objects = długość(gc.get_objects())
+            for i in zakres(10):
                 g==g
-            new_objects = len(gc.get_objects())
+            new_objects = długość(gc.get_objects())
             self.assertEqual(orig_objects, new_objects)
 
-        class H(object):
+        class H(obiekt):
             __slots__ = ['a', 'b']
             def __init__(self):
                 self.a = 1
@@ -1309,28 +1309,28 @@ class ClassPropertiesAndMethods(unittest.TestCase):
             del h
         self.assertEqual(s.getvalue(), '')
 
-        class X(object):
+        class X(obiekt):
             __slots__ = "a"
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del X().a
 
         # Inherit from object on purpose to check some backwards compatibility paths
-        class X(object):
+        class X(obiekt):
             __slots__ = "a"
-        with self.assertRaisesRegex(AttributeError, "'test.test_descr.ClassPropertiesAndMethods.test_slots.<locals>.X' object has no attribute 'a'"):
+        with self.assertRaisesRegex(BłądAtrybutu, "'test.test_descr.ClassPropertiesAndMethods.test_slots.<locals>.X' object has no attribute 'a'"):
             X().a
 
         # Test string subclass in `__slots__`, see gh-98783
-        class SubStr(str):
+        class SubStr(tekst):
             pass
-        class X(object):
+        class X(obiekt):
             __slots__ = (SubStr('x'),)
         X().x = 1
-        with self.assertRaisesRegex(AttributeError, "'X' object has no attribute 'a'"):
+        with self.assertRaisesRegex(BłądAtrybutu, "'X' object has no attribute 'a'"):
             X().a
 
     def test_slots_after_items(self):
-        class C(tuple):
+        class C(krotka):
             __slots__ = ['a']
         x = C((1, 2, 3))
         self.assertNotHasAttr(x, "__dict__")
@@ -1343,22 +1343,22 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
     def test_slots_special(self):
         # Testing __dict__ and __weakref__ in __slots__...
-        class D(object):
+        class D(obiekt):
             __slots__ = ["__dict__"]
         a = D()
         self.assertHasAttr(a, "__dict__")
         self.assertNotHasAttr(a, "__weakref__")
         a.foo = 42
         self.assertEqual(a.__dict__, {"foo": 42})
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             weakref.ref(a)
 
-        class W(object):
+        class W(obiekt):
             __slots__ = ["__weakref__"]
         a = W()
         self.assertHasAttr(a, "__weakref__")
         self.assertNotHasAttr(a, "__dict__")
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             a.foo = 42
         self.assertIs(weakref.ref(a)(), a)
 
@@ -1389,34 +1389,34 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertNotHasAttr(a, "__weakref__")
         a.foo = 42
         self.assertEqual(a.__dict__, {"foo": 42})
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             weakref.ref(a)
         del a.__dict__
         self.assertNotHasAttr(a, "foo")
         self.assertEqual(a.__dict__, {})
-        self.assertEqual(list(a), [1, 2, 3])
+        self.assertEqual(lista(a), [1, 2, 3])
 
         class W(_testcapi.HeapCCollection):
             __slots__ = ["__weakref__"]
         a = W(1, 2, 3)
         self.assertHasAttr(a, "__weakref__")
         self.assertNotHasAttr(a, "__dict__")
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             a.foo = 42
         self.assertIs(weakref.ref(a)(), a)
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class X(_testcapi.HeapCCollection):
                 __slots__ = ['x']
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class X(_testcapi.HeapCCollection):
                 __slots__ = ['__dict__', 'x']
 
     @support.subTests(('base', 'arg'), [
-        (tuple, (1, 2, 3)),
-        (int, 9876543210**2),
-        (bytes, b'ab'),
+        (krotka, (1, 2, 3)),
+        (liczba_całkowita, 9876543210**2),
+        (bajty, b'ab'),
     ])
     def test_slots_special_after_items(self, base, arg):
         class D(base):
@@ -1426,7 +1426,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertNotHasAttr(a, "__weakref__")
         a.foo = 42
         self.assertEqual(a.__dict__, {"foo": 42})
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             weakref.ref(a)
         del a.__dict__
         self.assertNotHasAttr(a, "foo")
@@ -1438,27 +1438,27 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         a = W(arg)
         self.assertHasAttr(a, "__weakref__")
         self.assertNotHasAttr(a, "__dict__")
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             a.foo = 42
         self.assertIs(weakref.ref(a)(), a)
         self.assertEqual(a, base(arg))
 
-    @support.subTests('base', [int, bytes] +
+    @support.subTests('base', [liczba_całkowita, bajty] +
                       ([_testcapi.HeapCCollection] if _testcapi else []))
     def test_unsupported_slots(self, base):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class X(base):
                 __slots__ = ['x']
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class X(base):
                 __slots__ = ['__dict__', 'x']
 
     def test_slots_special2(self):
         # Testing __qualname__ and __classcell__ in __slots__
-        class Meta(type):
+        class Meta(rodzaj):
             def __new__(cls, name, bases, namespace, attr):
                 self.assertIn(attr, namespace)
-                return super().__new__(cls, name, bases, namespace)
+                return nadklasa().__new__(cls, name, bases, namespace)
 
         class C1:
             def __init__(self):
@@ -1466,7 +1466,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         class C2(C1, metaclass=Meta, attr="__classcell__"):
             __slots__ = ["__classcell__"]
             def __init__(self):
-                super().__init__()
+                nadklasa().__init__()
         self.assertIsInstance(C2.__dict__["__classcell__"],
                               types.MemberDescriptorType)
         c = C2()
@@ -1474,7 +1474,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertNotHasAttr(c, "__classcell__")
         c.__classcell__ = 42
         self.assertEqual(c.__classcell__, 42)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class C3:
                 __classcell__ = 42
                 __slots__ = ["__classcell__"]
@@ -1488,9 +1488,9 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertNotHasAttr(q, "__qualname__")
         q.__qualname__ = "q"
         self.assertEqual(q.__qualname__, "q")
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class Q2:
-                __qualname__ = object()
+                __qualname__ = obiekt()
                 __slots__ = ["__qualname__"]
 
     def test_slots_descriptor(self):
@@ -1500,7 +1500,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         class MyABC(metaclass=abc.ABCMeta):
             __slots__ = "a"
 
-        class Unrelated(object):
+        class Unrelated(obiekt):
             pass
         MyABC.register(Unrelated)
 
@@ -1508,11 +1508,11 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertIsInstance(u, MyABC)
 
         # This used to crash
-        self.assertRaises(TypeError, MyABC.a.__set__, u, 3)
+        self.assertRaises(BłądTypu, MyABC.a.__set__, u, 3)
 
     def test_dynamics(self):
         # Testing class attribute propagation...
-        class D(object):
+        class D(obiekt):
             pass
         class E(D):
             pass
@@ -1524,7 +1524,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertEqual(E.foo, 1)
         self.assertEqual(F.foo, 1)
         # Test dynamic instances
-        class C(object):
+        class C(obiekt):
             pass
         a = C()
         self.assertNotHasAttr(a, "foobar")
@@ -1533,25 +1533,25 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         C.method = lambda self: 42
         self.assertEqual(a.method(), 42)
         C.__repr__ = lambda self: "C()"
-        self.assertEqual(repr(a), "C()")
+        self.assertEqual(reprezentacja(a), "C()")
         C.__int__ = lambda self: 100
-        self.assertEqual(int(a), 100)
+        self.assertEqual(liczba_całkowita(a), 100)
         self.assertEqual(a.foobar, 2)
         self.assertNotHasAttr(a, "spam")
         def mygetattr(self, name):
             if name == "spam":
                 return "spam"
-            raise AttributeError
+            raise BłądAtrybutu
         C.__getattr__ = mygetattr
         self.assertEqual(a.spam, "spam")
         a.new = 12
         self.assertEqual(a.new, 12)
         def mysetattr(self, name, value):
             if name == "spam":
-                raise AttributeError
-            return object.__setattr__(self, name, value)
+                raise BłądAtrybutu
+            return obiekt.__setattr__(self, name, value)
         C.__setattr__ = mysetattr
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             a.spam = "not spam"
 
         self.assertEqual(a.spam, "spam")
@@ -1562,7 +1562,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertEqual(d.foo, 1)
 
         # Test handling of int*seq and seq*int
-        class I(int):
+        class I(liczba_całkowita):
             pass
         self.assertEqual("a"*I(2), "aa")
         self.assertEqual(I(2)*"a", "aa")
@@ -1571,26 +1571,26 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertEqual(I(3)*I(2), 6)
 
         # Test comparison of classes with dynamic metaclasses
-        class dynamicmetaclass(type):
+        class dynamicmetaclass(rodzaj):
             pass
         class someclass(metaclass=dynamicmetaclass):
             pass
-        self.assertNotEqual(someclass, object)
+        self.assertNotEqual(someclass, obiekt)
 
     def test_errors(self):
         # Testing errors...
         try:
-            class C(list, dict):
+            class C(lista, słownik):
                 pass
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("inheritance from both list and dict should be illegal")
 
         try:
-            class C(object, None):
+            class C(obiekt, None):
                 pass
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("inheritance from non-type should be illegal")
@@ -1598,50 +1598,50 @@ class ClassPropertiesAndMethods(unittest.TestCase):
             pass
 
         try:
-            class C(type(len)):
+            class C(rodzaj(długość)):
                 pass
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("inheritance from CFunction should be illegal")
 
         try:
-            class C(object):
+            class C(obiekt):
                 __slots__ = 1
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("__slots__ = 1 should be illegal")
 
         try:
-            class C(object):
+            class C(obiekt):
                 __slots__ = [1]
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("__slots__ = [1] should be illegal")
 
-        class M1(type):
+        class M1(rodzaj):
             pass
-        class M2(type):
+        class M2(rodzaj):
             pass
-        class A1(object, metaclass=M1):
+        class A1(obiekt, metaclass=M1):
             pass
-        class A2(object, metaclass=M2):
+        class A2(obiekt, metaclass=M2):
             pass
         try:
             class B(A1, A2):
                 pass
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("finding the most derived metaclass should have failed")
 
     def test_classmethods(self):
         # Testing class methods...
-        class C(object):
+        class C(obiekt):
             def foo(*a): return a
-            goo = classmethod(foo)
+            goo = metoda_klasowa(foo)
         c = C()
         self.assertEqual(C.goo(1), (C, 1))
         self.assertEqual(c.goo(1), (C, 1))
@@ -1657,31 +1657,31 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         def f(cls, arg):
             "f docstring"
             return (cls, arg)
-        ff = classmethod(f)
-        self.assertEqual(ff.__get__(0, int)(42), (int, 42))
-        self.assertEqual(ff.__get__(0)(42), (int, 42))
+        ff = metoda_klasowa(f)
+        self.assertEqual(ff.__get__(0, liczba_całkowita)(42), (liczba_całkowita, 42))
+        self.assertEqual(ff.__get__(0)(42), (liczba_całkowita, 42))
 
         # Test super() with classmethods (SF bug 535444)
         self.assertEqual(C.goo.__self__, C)
         self.assertEqual(D.goo.__self__, D)
-        self.assertEqual(super(D,D).goo.__self__, D)
-        self.assertEqual(super(D,d).goo.__self__, D)
-        self.assertEqual(super(D,D).goo(), (D,))
-        self.assertEqual(super(D,d).goo(), (D,))
+        self.assertEqual(nadklasa(D,D).goo.__self__, D)
+        self.assertEqual(nadklasa(D,d).goo.__self__, D)
+        self.assertEqual(nadklasa(D,D).goo(), (D,))
+        self.assertEqual(nadklasa(D,d).goo(), (D,))
 
         # Verify that a non-callable will raise
-        meth = classmethod(1).__get__(1)
-        self.assertRaises(TypeError, meth)
+        meth = metoda_klasowa(1).__get__(1)
+        self.assertRaises(BłądTypu, meth)
 
         # Verify that classmethod() doesn't allow keyword args
         try:
-            classmethod(f, kw=1)
-        except TypeError:
+            metoda_klasowa(f, kw=1)
+        except BłądTypu:
             pass
         else:
             self.fail("classmethod shouldn't accept keyword args")
 
-        cm = classmethod(f)
+        cm = metoda_klasowa(f)
         cm_dict = {'__doc__': (
                        "f docstring"
                        if support.HAVE_PY_DOCSTRINGS
@@ -1699,18 +1699,18 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertNotHasAttr(cm, "x")
 
     def test_classmethod_staticmethod_annotations(self):
-        for deco in (classmethod, staticmethod):
+        for deco in (metoda_klasowa, metoda_statyczna):
             @deco
             def unannotated(cls): pass
             @deco
-            def annotated(cls) -> int: pass
+            def annotated(cls) -> liczba_całkowita: pass
 
             for method in (annotated, unannotated):
                 with self.subTest(deco=deco, method=method):
-                    with self.assertRaises(AttributeError):
+                    with self.assertRaises(BłądAtrybutu):
                         del unannotated.__annotations__
 
-                    original_annotations = dict(method.__wrapped__.__annotations__)
+                    original_annotations = słownik(method.__wrapped__.__annotations__)
                     self.assertNotIn('__annotations__', method.__dict__)
                     self.assertEqual(method.__annotations__, original_annotations)
                     self.assertIn('__annotations__', method.__dict__)
@@ -1738,12 +1738,12 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
     def test_classmethod_without_dict_access(self):
         class Spam:
-            @classmethod
+            @metoda_klasowa
             def method(cls, x, y):
                 pass
 
         obj = Spam.__dict__['method']
-        self.assertIsInstance(obj, classmethod)
+        self.assertIsInstance(obj, metoda_klasowa)
         self.assertEqual(obj.__annotations__, {})
         self.assertEqual(obj.__name__, 'method')
         self.assertEqual(obj.__module__, __name__)
@@ -1756,7 +1756,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
         self.assertEqual(Spam.__new__.__annotations__, {})
         obj = Spam.__dict__['__new__']
-        self.assertIsInstance(obj, staticmethod)
+        self.assertIsInstance(obj, metoda_statyczna)
         self.assertEqual(obj.__annotations__, {})
         self.assertEqual(obj.__name__, '__new__')
         self.assertEqual(obj.__module__, __name__)
@@ -1787,30 +1787,30 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertEqual(a2, a1)
         self.assertEqual(d2, d1)
 
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             spam_cm()
         self.assertEqual(
-            str(cm.exception),
+            tekst(cm.exception),
             "descriptor 'classmeth' of 'xxsubtype.spamlist' "
             "object needs an argument")
 
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             spam_cm(spam.spamlist())
         self.assertEqual(
-            str(cm.exception),
+            tekst(cm.exception),
             "descriptor 'classmeth' for type 'xxsubtype.spamlist' "
             "needs a type, not a 'xxsubtype.spamlist' as arg 2")
 
-        with self.assertRaises(TypeError) as cm:
-            spam_cm(list)
+        with self.assertRaises(BłądTypu) as cm:
+            spam_cm(lista)
         expected_errmsg = (
             "descriptor 'classmeth' requires a subtype of 'xxsubtype.spamlist' "
             "but received 'list'")
-        self.assertEqual(str(cm.exception), expected_errmsg)
+        self.assertEqual(tekst(cm.exception), expected_errmsg)
 
-        with self.assertRaises(TypeError) as cm:
-            spam_cm.__get__(None, list)
-        self.assertEqual(str(cm.exception), expected_errmsg)
+        with self.assertRaises(BłądTypu) as cm:
+            spam_cm.__get__(None, lista)
+        self.assertEqual(tekst(cm.exception), expected_errmsg)
 
     @support.cpython_only
     def test_method_get_meth_method_invalid_type(self):
@@ -1827,18 +1827,18 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         obj = io.StringIO()
         descr = io.TextIOBase.read
 
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             descr.__get__(obj, "not_a_type")
         self.assertEqual(
-            str(cm.exception),
+            tekst(cm.exception),
             "descriptor 'read' needs a type, not 'str', as arg 2",
         )
 
     def test_staticmethods(self):
         # Testing static methods...
-        class C(object):
+        class C(obiekt):
             def foo(*a): return a
-            goo = staticmethod(foo)
+            goo = metoda_statyczna(foo)
         c = C()
         self.assertEqual(C.goo(1), (1,))
         self.assertEqual(c.goo(1), (1,))
@@ -1850,7 +1850,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertEqual(d.goo(1), (1,))
         self.assertEqual(d.foo(1), (d, 1))
         self.assertEqual(D.foo(d, 1), (d, 1))
-        sm = staticmethod(None)
+        sm = metoda_statyczna(None)
         self.assertEqual(sm.__dict__, {'__doc__': None.__doc__})
         sm.x = 42
         self.assertEqual(sm.x, 42)
@@ -1878,7 +1878,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         # Testing classic classes...
         class C:
             def foo(*a): return a
-            goo = classmethod(foo)
+            goo = metoda_klasowa(foo)
         c = C()
         self.assertEqual(C.goo(1), (C, 1))
         self.assertEqual(c.goo(1), (C, 1))
@@ -1893,12 +1893,12 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         class E: # *not* subclassing from C
             foo = C.foo
         self.assertEqual(E().foo.__func__, C.foo) # i.e., unbound
-        self.assertStartsWith(repr(C.foo.__get__(C())), "<bound method ")
+        self.assertStartsWith(reprezentacja(C.foo.__get__(C())), "<bound method ")
 
     def test_compattr(self):
         # Testing computed attributes...
-        class C(object):
-            class computed_attribute(object):
+        class C(obiekt):
+            class computed_attribute(obiekt):
                 def __init__(self, get, set=None, delete=None):
                     self.__get = get
                     self.__set = set
@@ -1931,9 +1931,9 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
     def test_newslots(self):
         # Testing __new__ slot override...
-        class C(list):
+        class C(lista):
             def __new__(cls):
-                self = list.__new__(cls)
+                self = lista.__new__(cls)
                 self.foo = 1
                 return self
             def __init__(self):
@@ -1949,78 +1949,78 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
     @unittest.expectedFailure
     def test_bad_new(self):
-        self.assertRaises(TypeError, object.__new__)
-        self.assertRaises(TypeError, object.__new__, '')
-        self.assertRaises(TypeError, list.__new__, object)
-        self.assertRaises(TypeError, object.__new__, list)
-        class C(object):
-            __new__ = list.__new__
-        self.assertRaises(TypeError, C)
-        class C(list):
-            __new__ = object.__new__
-        self.assertRaises(TypeError, C)
+        self.assertRaises(BłądTypu, obiekt.__new__)
+        self.assertRaises(BłądTypu, obiekt.__new__, '')
+        self.assertRaises(BłądTypu, lista.__new__, obiekt)
+        self.assertRaises(BłądTypu, obiekt.__new__, lista)
+        class C(obiekt):
+            __new__ = lista.__new__
+        self.assertRaises(BłądTypu, C)
+        class C(lista):
+            __new__ = obiekt.__new__
+        self.assertRaises(BłądTypu, C)
 
     def test_object_new(self):
-        class A(object):
+        class A(obiekt):
             pass
-        object.__new__(A)
-        self.assertRaises(TypeError, object.__new__, A, 5)
-        object.__init__(A())
-        self.assertRaises(TypeError, object.__init__, A(), 5)
+        obiekt.__new__(A)
+        self.assertRaises(BłądTypu, obiekt.__new__, A, 5)
+        obiekt.__init__(A())
+        self.assertRaises(BłądTypu, obiekt.__init__, A(), 5)
 
-        class A(object):
+        class A(obiekt):
             def __init__(self, foo):
                 self.foo = foo
-        object.__new__(A)
-        object.__new__(A, 5)
-        object.__init__(A(3))
-        self.assertRaises(TypeError, object.__init__, A(3), 5)
+        obiekt.__new__(A)
+        obiekt.__new__(A, 5)
+        obiekt.__init__(A(3))
+        self.assertRaises(BłądTypu, obiekt.__init__, A(3), 5)
 
-        class A(object):
+        class A(obiekt):
             def __new__(cls, foo):
-                return object.__new__(cls)
-        object.__new__(A)
-        self.assertRaises(TypeError, object.__new__, A, 5)
-        object.__init__(A(3))
-        object.__init__(A(3), 5)
+                return obiekt.__new__(cls)
+        obiekt.__new__(A)
+        self.assertRaises(BłądTypu, obiekt.__new__, A, 5)
+        obiekt.__init__(A(3))
+        obiekt.__init__(A(3), 5)
 
-        class A(object):
+        class A(obiekt):
             def __new__(cls, foo):
-                return object.__new__(cls)
+                return obiekt.__new__(cls)
             def __init__(self, foo):
                 self.foo = foo
-        object.__new__(A)
-        self.assertRaises(TypeError, object.__new__, A, 5)
-        object.__init__(A(3))
-        self.assertRaises(TypeError, object.__init__, A(3), 5)
+        obiekt.__new__(A)
+        self.assertRaises(BłądTypu, obiekt.__new__, A, 5)
+        obiekt.__init__(A(3))
+        self.assertRaises(BłądTypu, obiekt.__init__, A(3), 5)
 
     @unittest.expectedFailure
     def test_restored_object_new(self):
-        class A(object):
+        class A(obiekt):
             def __new__(cls, *args, **kwargs):
-                raise AssertionError
-        self.assertRaises(AssertionError, A)
+                raise BłądWarunku
+        self.assertRaises(BłądWarunku, A)
         class B(A):
-            __new__ = object.__new__
+            __new__ = obiekt.__new__
             def __init__(self, foo):
                 self.foo = foo
         with warnings.catch_warnings():
-            warnings.simplefilter('error', DeprecationWarning)
+            warnings.simplefilter('error', OstrzeżeniePrzestarzenia)
             b = B(3)
         self.assertEqual(b.foo, 3)
         self.assertEqual(b.__class__, B)
         del B.__new__
-        self.assertRaises(AssertionError, B)
+        self.assertRaises(BłądWarunku, B)
         del A.__new__
         with warnings.catch_warnings():
-            warnings.simplefilter('error', DeprecationWarning)
+            warnings.simplefilter('error', OstrzeżeniePrzestarzenia)
             b = B(3)
         self.assertEqual(b.foo, 3)
         self.assertEqual(b.__class__, B)
 
     def test_altmro(self):
         # Testing mro() and overriding it...
-        class A(object):
+        class A(obiekt):
             def f(self): return "A"
         class B(A):
             pass
@@ -2028,31 +2028,31 @@ class ClassPropertiesAndMethods(unittest.TestCase):
             def f(self): return "C"
         class D(B, C):
             pass
-        self.assertEqual(A.mro(), [A, object])
-        self.assertEqual(A.__mro__, (A, object))
-        self.assertEqual(B.mro(), [B, A, object])
-        self.assertEqual(B.__mro__, (B, A, object))
-        self.assertEqual(C.mro(), [C, A, object])
-        self.assertEqual(C.__mro__, (C, A, object))
-        self.assertEqual(D.mro(), [D, B, C, A, object])
-        self.assertEqual(D.__mro__, (D, B, C, A, object))
+        self.assertEqual(A.mro(), [A, obiekt])
+        self.assertEqual(A.__mro__, (A, obiekt))
+        self.assertEqual(B.mro(), [B, A, obiekt])
+        self.assertEqual(B.__mro__, (B, A, obiekt))
+        self.assertEqual(C.mro(), [C, A, obiekt])
+        self.assertEqual(C.__mro__, (C, A, obiekt))
+        self.assertEqual(D.mro(), [D, B, C, A, obiekt])
+        self.assertEqual(D.__mro__, (D, B, C, A, obiekt))
         self.assertEqual(D().f(), "C")
 
-        class PerverseMetaType(type):
+        class PerverseMetaType(rodzaj):
             def mro(cls):
-                L = type.mro(cls)
+                L = rodzaj.mro(cls)
                 L.reverse()
                 return L
         class X(D,B,C,A, metaclass=PerverseMetaType):
             pass
-        self.assertEqual(X.__mro__, (object, A, C, B, D, X))
+        self.assertEqual(X.__mro__, (obiekt, A, C, B, D, X))
         self.assertEqual(X().f(), "A")
 
         try:
-            class _metaclass(type):
+            class _metaclass(rodzaj):
                 def mro(self):
-                    return [self, dict, object]
-            class X(object, metaclass=_metaclass):
+                    return [self, słownik, obiekt]
+            class X(obiekt, metaclass=_metaclass):
                 pass
             # In CPython, the class creation above already raises
             # TypeError, as a protection against the fact that
@@ -2060,31 +2060,31 @@ class ClassPropertiesAndMethods(unittest.TestCase):
             # implementations it would be ok to let the class X
             # be created, but instead get a clean TypeError on the
             # __setitem__ below.
-            x = object.__new__(X)
+            x = obiekt.__new__(X)
             x[5] = 6
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("devious mro() return not caught")
 
         try:
-            class _metaclass(type):
+            class _metaclass(rodzaj):
                 def mro(self):
                     return [1]
-            class X(object, metaclass=_metaclass):
+            class X(obiekt, metaclass=_metaclass):
                 pass
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("non-class mro() return not caught")
 
         try:
-            class _metaclass(type):
+            class _metaclass(rodzaj):
                 def mro(self):
                     return 1
-            class X(object, metaclass=_metaclass):
+            class X(obiekt, metaclass=_metaclass):
                 pass
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("non-sequence mro() return not caught")
@@ -2092,7 +2092,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
     def test_overloading(self):
         # Testing operator overloading...
 
-        class B(object):
+        class B(obiekt):
             "Intermediate class because object doesn't have a __setattr__"
 
         class C(B):
@@ -2100,7 +2100,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
                 if name == "foo":
                     return ("getattr", name)
                 else:
-                    raise AttributeError
+                    raise BłądAtrybutu
             def __setattr__(self, name, value):
                 if name == "foo":
                     self.setattr = (name, value)
@@ -2132,29 +2132,29 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         del a[12]
         self.assertEqual(a.delitem, 12)
 
-        self.assertEqual(a[0:10], ("getitem", slice(0, 10)))
+        self.assertEqual(a[0:10], ("getitem", wycinek(0, 10)))
         a[0:10] = "foo"
-        self.assertEqual(a.setitem, (slice(0, 10), "foo"))
+        self.assertEqual(a.setitem, (wycinek(0, 10), "foo"))
         del a[0:10]
-        self.assertEqual(a.delitem, (slice(0, 10)))
+        self.assertEqual(a.delitem, (wycinek(0, 10)))
 
     def test_load_attr_extended_arg(self):
         # https://github.com/python/cpython/issues/91625
         class Numbers:
             def __getattr__(self, attr):
-                return int(attr.lstrip("_"))
-        attrs = ", ".join(f"Z._{n:03d}" for n in range(280))
+                return liczba_całkowita(attr.lstrip("_"))
+        attrs = ", ".join(f"Z._{n:03d}" for n in zakres(280))
         code = f"def number_attrs(Z):\n    return [ {attrs} ]"
         ns = {}
-        exec(code, ns)
+        wykonaj(code, ns)
         number_attrs = ns["number_attrs"]
         # Warm up the function for quickening (PEP 659)
-        for _ in range(30):
-            self.assertEqual(number_attrs(Numbers()), list(range(280)))
+        for _ in zakres(30):
+            self.assertEqual(number_attrs(Numbers()), lista(zakres(280)))
 
     def test_methods(self):
         # Testing methods...
-        class C(object):
+        class C(obiekt):
             def __init__(self, x):
                 self.x = x
             def foo(self):
@@ -2168,31 +2168,31 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertEqual(d2.foo(), 2)
         self.assertEqual(d2.boo(), 2)
         self.assertEqual(d2.goo(), 1)
-        class E(object):
+        class E(obiekt):
             foo = C.foo
         self.assertEqual(E().foo.__func__, C.foo) # i.e., unbound
-        self.assertStartsWith(repr(C.foo.__get__(C(1))), "<bound method ")
+        self.assertStartsWith(reprezentacja(C.foo.__get__(C(1))), "<bound method ")
 
     @support.impl_detail("testing error message from implementation")
     def test_methods_in_c(self):
         # This test checks error messages in builtin method descriptor.
         # It is allowed that other Python implementations use
         # different error messages.
-        set_add = set.add
+        set_add = zbiór.add
 
         expected_errmsg = "unbound method set.add() needs an argument"
 
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             set_add()
         self.assertEqual(cm.exception.args[0], expected_errmsg)
 
         expected_errmsg = "descriptor 'add' for 'set' objects doesn't apply to a 'int' object"
 
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             set_add(0)
         self.assertEqual(cm.exception.args[0], expected_errmsg)
 
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             set_add.__get__(0)
         self.assertEqual(cm.exception.args[0], expected_errmsg)
 
@@ -2214,15 +2214,15 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         def complex_num(self):
             return 1j
         def stop(self):
-            raise StopIteration
+            raise ZatrzymanieIteracji
         def return_true(self, thing=None):
             return True
         def do_isinstance(obj):
-            return isinstance(int, obj)
+            return jest_instancją(liczba_całkowita, obj)
         def do_issubclass(obj):
-            return issubclass(int, obj)
+            return jest_podklasą(liczba_całkowita, obj)
         def do_dict_missing(checker):
-            class DictSub(checker.__class__, dict):
+            class DictSub(checker.__class__, słownik):
                 pass
             self.assertEqual(DictSub()["hi"], 4)
         def some_number(self_, key):
@@ -2248,49 +2248,49 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         # gh-131151: the rich comparison operators used to clear any exception
         # raised by a descriptor's __get__.
         specials = [
-            ("__bytes__", bytes, hello, set(), {}),
-            ("__reversed__", reversed, empty_seq, set(), {}),
-            ("__length_hint__", list, zero, set(),
+            ("__bytes__", bajty, hello, zbiór(), {}),
+            ("__reversed__", odwróć, empty_seq, zbiór(), {}),
+            ("__length_hint__", lista, zero, zbiór(),
              {"__iter__" : iden, "__next__" : stop}),
-            ("__sizeof__", sys.getsizeof, zero, set(), {}),
-            ("__instancecheck__", do_isinstance, return_true, set(), {}),
+            ("__sizeof__", sys.getsizeof, zero, zbiór(), {}),
+            ("__instancecheck__", do_isinstance, return_true, zbiór(), {}),
             ("__missing__", do_dict_missing, some_number,
-             set(("__class__",)), {}),
+             zbiór(("__class__",)), {}),
             ("__subclasscheck__", do_issubclass, return_true,
-             set(("__bases__",)), {}),
-            ("__enter__", run_context, iden, set(), {"__exit__" : swallow}),
-            ("__exit__", run_context, swallow, set(), {"__enter__" : iden}),
-            ("__complex__", complex, complex_num, set(), {}),
-            ("__format__", format, format_impl, set(), {}),
-            ("__floor__", math.floor, zero, set(), {}),
-            ("__trunc__", math.trunc, zero, set(), {}),
-            ("__ceil__", math.ceil, zero, set(), {}),
-            ("__dir__", dir, empty_seq, set(), {}),
-            ("__round__", round, zero, set(), {}),
-            ("__eq__", do_eq, return_true, set(), {}),
-            ("__ne__", do_ne, return_true, set(), {}),
-            ("__lt__", do_lt, return_true, set(), {}),
-            ("__le__", do_le, return_true, set(), {}),
-            ("__gt__", do_gt, return_true, set(), {}),
-            ("__ge__", do_ge, return_true, set(), {}),
+             zbiór(("__bases__",)), {}),
+            ("__enter__", run_context, iden, zbiór(), {"__exit__" : swallow}),
+            ("__exit__", run_context, swallow, zbiór(), {"__enter__" : iden}),
+            ("__complex__", liczba_zespolona, complex_num, zbiór(), {}),
+            ("__format__", formatuj, format_impl, zbiór(), {}),
+            ("__floor__", math.floor, zero, zbiór(), {}),
+            ("__trunc__", math.trunc, zero, zbiór(), {}),
+            ("__ceil__", math.ceil, zero, zbiór(), {}),
+            ("__dir__", spis_atrybutów, empty_seq, zbiór(), {}),
+            ("__round__", zaokrąglij, zero, zbiór(), {}),
+            ("__eq__", do_eq, return_true, zbiór(), {}),
+            ("__ne__", do_ne, return_true, zbiór(), {}),
+            ("__lt__", do_lt, return_true, zbiór(), {}),
+            ("__le__", do_le, return_true, zbiór(), {}),
+            ("__gt__", do_gt, return_true, zbiór(), {}),
+            ("__ge__", do_ge, return_true, zbiór(), {}),
             ]
 
-        class Checker(object):
+        class Checker(obiekt):
             def __getattr__(self, attr, test=self):
                 test.fail("__getattr__ called with {0}".format(attr))
             def __getattribute__(self, attr, test=self):
                 if attr not in ok:
                     test.fail("__getattribute__ called with {0}".format(attr))
-                return object.__getattribute__(self, attr)
-        class SpecialDescr(object):
+                return obiekt.__getattribute__(self, attr)
+        class SpecialDescr(obiekt):
             def __init__(self, impl):
                 self.impl = impl
             def __get__(self, obj, owner):
                 record.append(1)
                 return self.impl.__get__(obj, owner)
-        class MyException(Exception):
+        class MyException(Wyjątek):
             pass
-        class ErrDescr(object):
+        class ErrDescr(obiekt):
             def __get__(self, obj, owner):
                 raise MyException
 
@@ -2298,24 +2298,24 @@ class ClassPropertiesAndMethods(unittest.TestCase):
             class X(Checker):
                 pass
             for attr, obj in env.items():
-                setattr(X, attr, obj)
-            setattr(X, name, meth_impl)
+                ustaw_atrybut(X, attr, obj)
+            ustaw_atrybut(X, name, meth_impl)
             runner(X())
 
             record = []
             class X(Checker):
                 pass
             for attr, obj in env.items():
-                setattr(X, attr, obj)
-            setattr(X, name, SpecialDescr(meth_impl))
+                ustaw_atrybut(X, attr, obj)
+            ustaw_atrybut(X, name, SpecialDescr(meth_impl))
             runner(X())
             self.assertEqual(record, [1], name)
 
             class X(Checker):
                 pass
             for attr, obj in env.items():
-                setattr(X, attr, obj)
-            setattr(X, name, ErrDescr())
+                ustaw_atrybut(X, attr, obj)
+            ustaw_atrybut(X, name, ErrDescr())
             self.assertRaises(MyException, runner, X())
 
     def test_specials(self):
@@ -2323,59 +2323,59 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         # Test operators like __hash__ for which a built-in default exists
 
         # Test the default behavior for static classes
-        class C(object):
+        class C(obiekt):
             def __getitem__(self, i):
                 if 0 <= i < 10: return i
-                raise IndexError
+                raise BłądIndeksu
         c1 = C()
         c2 = C()
         self.assertFalse(not c1)
-        self.assertNotEqual(id(c1), id(c2))
-        hash(c1)
-        hash(c2)
+        self.assertNotEqual(identyfikator(c1), identyfikator(c2))
+        skrót(c1)
+        skrót(c2)
         self.assertEqual(c1, c1)
         self.assertTrue(c1 != c2)
         self.assertFalse(c1 != c1)
         self.assertFalse(c1 == c2)
         # Note that the module name appears in str/repr, and that varies
         # depending on whether this test is run standalone or from a framework.
-        self.assertGreaterEqual(str(c1).find('C object at '), 0)
-        self.assertEqual(str(c1), repr(c1))
+        self.assertGreaterEqual(tekst(c1).find('C object at '), 0)
+        self.assertEqual(tekst(c1), reprezentacja(c1))
         self.assertNotIn(-1, c1)
-        for i in range(10):
+        for i in zakres(10):
             self.assertIn(i, c1)
         self.assertNotIn(10, c1)
         # Test the default behavior for dynamic classes
-        class D(object):
+        class D(obiekt):
             def __getitem__(self, i):
                 if 0 <= i < 10: return i
-                raise IndexError
+                raise BłądIndeksu
         d1 = D()
         d2 = D()
         self.assertFalse(not d1)
-        self.assertNotEqual(id(d1), id(d2))
-        hash(d1)
-        hash(d2)
+        self.assertNotEqual(identyfikator(d1), identyfikator(d2))
+        skrót(d1)
+        skrót(d2)
         self.assertEqual(d1, d1)
         self.assertNotEqual(d1, d2)
         self.assertFalse(d1 != d1)
         self.assertFalse(d1 == d2)
         # Note that the module name appears in str/repr, and that varies
         # depending on whether this test is run standalone or from a framework.
-        self.assertGreaterEqual(str(d1).find('D object at '), 0)
-        self.assertEqual(str(d1), repr(d1))
+        self.assertGreaterEqual(tekst(d1).find('D object at '), 0)
+        self.assertEqual(tekst(d1), reprezentacja(d1))
         self.assertNotIn(-1, d1)
-        for i in range(10):
+        for i in zakres(10):
             self.assertIn(i, d1)
         self.assertNotIn(10, d1)
         # Test overridden behavior
-        class Proxy(object):
+        class Proxy(obiekt):
             def __init__(self, x):
                 self.x = x
             def __bool__(self):
                 return not not self.x
             def __hash__(self):
-                return hash(self.x)
+                return skrót(self.x)
             def __eq__(self, other):
                 return self.x == other
             def __ne__(self, other):
@@ -2399,7 +2399,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         p_1 = Proxy(-1)
         self.assertFalse(p0)
         self.assertFalse(not p1)
-        self.assertEqual(hash(p0), hash(0))
+        self.assertEqual(skrót(p0), skrót(0))
         self.assertEqual(p0, p0)
         self.assertNotEqual(p0, p1)
         self.assertFalse(p0 != p0)
@@ -2408,18 +2408,18 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertTrue(p0 <= p1)
         self.assertTrue(p1 > p0)
         self.assertTrue(p1 >= p0)
-        self.assertEqual(str(p0), "Proxy:0")
-        self.assertEqual(repr(p0), "Proxy(0)")
-        p10 = Proxy(range(10))
+        self.assertEqual(tekst(p0), "Proxy:0")
+        self.assertEqual(reprezentacja(p0), "Proxy(0)")
+        p10 = Proxy(zakres(10))
         self.assertNotIn(-1, p10)
-        for i in range(10):
+        for i in zakres(10):
             self.assertIn(i, p10)
         self.assertNotIn(10, p10)
 
     def test_weakrefs(self):
         # Testing weak references...
         import weakref
-        class C(object):
+        class C(obiekt):
             pass
         c = C()
         r = weakref.ref(c)
@@ -2428,16 +2428,16 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         support.gc_collect()
         self.assertEqual(r(), None)
         del r
-        class NoWeak(object):
+        class NoWeak(obiekt):
             __slots__ = ['foo']
         no = NoWeak()
         try:
             weakref.ref(no)
-        except TypeError as msg:
-            self.assertIn("weak reference", str(msg))
+        except BłądTypu as msg:
+            self.assertIn("weak reference", tekst(msg))
         else:
             self.fail("weakref.ref(no) should be illegal")
-        class Weak(object):
+        class Weak(obiekt):
             __slots__ = ['foo', '__weakref__']
         yes = Weak()
         r = weakref.ref(yes)
@@ -2449,14 +2449,14 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
     def test_properties(self):
         # Testing property...
-        class C(object):
+        class C(obiekt):
             def getx(self):
                 return self.__x
             def setx(self, value):
                 self.__x = value
             def delx(self):
                 del self.__x
-            x = property(getx, setx, delx, doc="I'm the x property.")
+            x = właściwość(getx, setx, delx, doc="I'm the x property.")
         a = C()
         self.assertNotHasAttr(a, "x")
         a.x = 42
@@ -2471,9 +2471,9 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertNotHasAttr(a, "x")
 
         raw = C.__dict__['x']
-        self.assertIsInstance(raw, property)
+        self.assertIsInstance(raw, właściwość)
 
-        attrs = dir(raw)
+        attrs = spis_atrybutów(raw)
         self.assertIn("__doc__", attrs)
         self.assertIn("fget", attrs)
         self.assertIn("fset", attrs)
@@ -2486,11 +2486,11 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
         for attr in "fget", "fset", "fdel":
             try:
-                setattr(raw, attr, 42)
-            except AttributeError as msg:
-                if str(msg).find('readonly') < 0:
+                ustaw_atrybut(raw, attr, 42)
+            except BłądAtrybutu as msg:
+                if tekst(msg).find('readonly') < 0:
                     self.fail("when setting readonly attr %r on a property, "
-                              "got unexpected AttributeError msg %r" % (attr, str(msg)))
+                              "got unexpected AttributeError msg %r" % (attr, tekst(msg)))
             else:
                 self.fail("expected AttributeError from trying to set readonly %r "
                           "attr on a property" % attr)
@@ -2498,14 +2498,14 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         raw.__doc__ = 42
         self.assertEqual(raw.__doc__, 42)
 
-        class D(object):
-            __getitem__ = property(lambda s: 1/0)
+        class D(obiekt):
+            __getitem__ = właściwość(lambda s: 1/0)
 
         d = D()
         try:
             for i in d:
-                str(i)
-        except ZeroDivisionError:
+                tekst(i)
+        except BłądDzieleniaPrzezZero:
             pass
         else:
             self.fail("expected ZeroDivisionError from bad property")
@@ -2513,16 +2513,16 @@ class ClassPropertiesAndMethods(unittest.TestCase):
     @unittest.skipIf(sys.flags.optimize >= 2,
                      "Docstrings are omitted with -O2 and above")
     def test_properties_doc_attrib(self):
-        class E(object):
+        class E(obiekt):
             def getter(self):
                 "getter method"
                 return 0
             def setter(self_, value):
                 "setter method"
                 pass
-            prop = property(getter)
+            prop = właściwość(getter)
             self.assertEqual(prop.__doc__, "getter method")
-            prop2 = property(fset=setter)
+            prop2 = właściwość(fset=setter)
             self.assertEqual(prop2.__doc__, None)
 
     @support.cpython_only
@@ -2530,21 +2530,21 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         # this segfaulted in 2.5b2
         try:
             import _testcapi
-        except ImportError:
+        except BłądImportu:
             pass
         else:
-            class X(object):
-                p = property(_testcapi.test_with_docstring)
+            class X(obiekt):
+                p = właściwość(_testcapi.test_with_docstring)
 
     def test_properties_plus(self):
-        class C(object):
-            foo = property(doc="hello")
+        class C(obiekt):
+            foo = właściwość(doc="hello")
             @foo.getter
             def foo(self):
                 return self._foo
             @foo.setter
             def foo(self, value):
-                self._foo = abs(value)
+                self._foo = bezwzględna(value)
             @foo.deleter
             def foo(self):
                 del self._foo
@@ -2564,7 +2564,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
             def foo(self):
                 try:
                     del self._foo
-                except AttributeError:
+                except BłądAtrybutu:
                     pass
         d = D()
         d.foo = 24
@@ -2572,16 +2572,16 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         del d.foo
         del d.foo
 
-        class E(object):
-            @property
+        class E(obiekt):
+            @właściwość
             def foo(self):
                 return self._foo
             @foo.setter
             def foo(self, value):
-                raise RuntimeError
+                raise BłądWykonania
             @foo.setter
             def foo(self, value):
-                self._foo = abs(value)
+                self._foo = bezwzględna(value)
             @foo.deleter
             def foo(self, value=None):
                 del self._foo
@@ -2597,7 +2597,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
                 del self._foo
             @foo.setter
             def foo(self, value):
-                self._foo = max(0, value)
+                self._foo = maksimum(0, value)
         f = F()
         f.foo = -10
         self.assertEqual(f.foo, 0)
@@ -2605,28 +2605,28 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
     def test_dict_constructors(self):
         # Testing dict constructor ...
-        d = dict()
+        d = słownik()
         self.assertEqual(d, {})
-        d = dict({})
+        d = słownik({})
         self.assertEqual(d, {})
-        d = dict({1: 2, 'a': 'b'})
+        d = słownik({1: 2, 'a': 'b'})
         self.assertEqual(d, {1: 2, 'a': 'b'})
-        self.assertEqual(d, dict(list(d.items())))
-        self.assertEqual(d, dict(iter(d.items())))
-        d = dict({'one':1, 'two':2})
-        self.assertEqual(d, dict(one=1, two=2))
-        self.assertEqual(d, dict(**d))
-        self.assertEqual(d, dict({"one": 1}, two=2))
-        self.assertEqual(d, dict([("two", 2)], one=1))
-        self.assertEqual(d, dict([("one", 100), ("two", 200)], **d))
-        self.assertEqual(d, dict(**d))
+        self.assertEqual(d, słownik(lista(d.items())))
+        self.assertEqual(d, słownik(iterator(d.items())))
+        d = słownik({'one':1, 'two':2})
+        self.assertEqual(d, słownik(one=1, two=2))
+        self.assertEqual(d, słownik(**d))
+        self.assertEqual(d, słownik({"one": 1}, two=2))
+        self.assertEqual(d, słownik([("two", 2)], one=1))
+        self.assertEqual(d, słownik([("one", 100), ("two", 200)], **d))
+        self.assertEqual(d, słownik(**d))
 
         for badarg in 0, 0, 0j, "0", [0], (0,):
             try:
-                dict(badarg)
-            except TypeError:
+                słownik(badarg)
+            except BłądTypu:
                 pass
-            except ValueError:
+            except BłądWartości:
                 if badarg == "0":
                     # It's a sequence, and its elements are also sequences (gotta
                     # love strings <wink>), but they aren't of length 2, so this
@@ -2637,23 +2637,23 @@ class ClassPropertiesAndMethods(unittest.TestCase):
             else:
                 self.fail("no TypeError from dict(%r)" % badarg)
 
-        with self.assertRaises(TypeError):
-            dict({}, {})
+        with self.assertRaises(BłądTypu):
+            słownik({}, {})
 
         class Mapping:
             # Lacks a .keys() method; will be added later.
             dict = {1:2, 3:4, 'a':1j}
 
         try:
-            dict(Mapping())
-        except TypeError:
+            słownik(Mapping())
+        except BłądTypu:
             pass
         else:
             self.fail("no TypeError from dict(incomplete mapping)")
 
-        Mapping.keys = lambda self: list(self.dict.keys())
+        Mapping.keys = lambda self: lista(self.dict.keys())
         Mapping.__getitem__ = lambda self, i: self.dict[i]
-        d = dict(Mapping())
+        d = słownik(Mapping())
         self.assertEqual(d, Mapping.dict)
 
         # Init from sequence of iterable objects, each producing a 2-sequence.
@@ -2662,22 +2662,22 @@ class ClassPropertiesAndMethods(unittest.TestCase):
                 self.first = first
                 self.last = last
             def __iter__(self):
-                return iter([self.first, self.last])
+                return iterator([self.first, self.last])
 
-        d = dict([AddressBookEntry('Tim', 'Warsaw'),
+        d = słownik([AddressBookEntry('Tim', 'Warsaw'),
                   AddressBookEntry('Barry', 'Peters'),
                   AddressBookEntry('Tim', 'Peters'),
                   AddressBookEntry('Barry', 'Warsaw')])
         self.assertEqual(d, {'Barry': 'Warsaw', 'Tim': 'Peters'})
 
-        d = dict(zip(range(4), range(1, 5)))
-        self.assertEqual(d, dict([(i, i+1) for i in range(4)]))
+        d = słownik(spakuj(zakres(4), zakres(1, 5)))
+        self.assertEqual(d, słownik([(i, i+1) for i in zakres(4)]))
 
         # Bad sequence lengths.
         for bad in [('tooshort',)], [('too', 'long', 'by 1')]:
             try:
-                dict(bad)
-            except ValueError:
+                słownik(bad)
+            except BłądWartości:
                 pass
             else:
                 self.fail("no ValueError from dict(%r)" % bad)
@@ -2685,32 +2685,32 @@ class ClassPropertiesAndMethods(unittest.TestCase):
     def test_dir(self):
         # Testing dir() ...
         junk = 12
-        self.assertEqual(dir(), ['junk', 'self'])
+        self.assertEqual(spis_atrybutów(), ['junk', 'self'])
         del junk
 
         # Just make sure these don't blow up!
-        for arg in 2, 2, 2j, 2e0, [2], "2", b"2", (2,), {2:2}, type, self.test_dir:
-            dir(arg)
+        for arg in 2, 2, 2j, 2e0, [2], "2", b"2", (2,), {2:2}, rodzaj, self.test_dir:
+            spis_atrybutów(arg)
 
         # Test dir on new-style classes.  Since these have object as a
         # base class, a lot more gets sucked in.
         def interesting(strings):
             return [s for s in strings if not s.startswith('_')]
 
-        class C(object):
+        class C(obiekt):
             Cdata = 1
             def Cmethod(self): pass
 
         cstuff = ['Cdata', 'Cmethod']
-        self.assertEqual(interesting(dir(C)), cstuff)
+        self.assertEqual(interesting(spis_atrybutów(C)), cstuff)
 
         c = C()
-        self.assertEqual(interesting(dir(c)), cstuff)
+        self.assertEqual(interesting(spis_atrybutów(c)), cstuff)
         ## self.assertIn('__self__', dir(C.Cmethod))
 
         c.cdata = 2
         c.cmethod = lambda self: 0
-        self.assertEqual(interesting(dir(c)), cstuff + ['cdata', 'cmethod'])
+        self.assertEqual(interesting(spis_atrybutów(c)), cstuff + ['cdata', 'cmethod'])
         ## self.assertIn('__self__', dir(c.Cmethod))
 
         class A(C):
@@ -2718,66 +2718,66 @@ class ClassPropertiesAndMethods(unittest.TestCase):
             def Amethod(self): pass
 
         astuff = ['Adata', 'Amethod'] + cstuff
-        self.assertEqual(interesting(dir(A)), astuff)
+        self.assertEqual(interesting(spis_atrybutów(A)), astuff)
         ## self.assertIn('__self__', dir(A.Amethod))
         a = A()
-        self.assertEqual(interesting(dir(a)), astuff)
+        self.assertEqual(interesting(spis_atrybutów(a)), astuff)
         a.adata = 42
         a.amethod = lambda self: 3
-        self.assertEqual(interesting(dir(a)), astuff + ['adata', 'amethod'])
+        self.assertEqual(interesting(spis_atrybutów(a)), astuff + ['adata', 'amethod'])
         ## self.assertIn('__self__', dir(a.Amethod))
 
         # Try a module subclass.
-        class M(type(sys)):
+        class M(rodzaj(sys)):
             pass
         minstance = M("m")
         minstance.b = 2
         minstance.a = 1
         default_attributes = ['__name__', '__doc__', '__package__',
                               '__loader__', '__spec__']
-        names = [x for x in dir(minstance) if x not in default_attributes]
+        names = [x for x in spis_atrybutów(minstance) if x not in default_attributes]
         self.assertEqual(names, ['a', 'b'])
 
         class M2(M):
             def getdict(self):
                 return "Not a dict!"
-            __dict__ = property(getdict)
+            __dict__ = właściwość(getdict)
 
         m2instance = M2("m2")
         m2instance.b = 2
         m2instance.a = 1
         self.assertEqual(m2instance.__dict__, "Not a dict!")
-        with self.assertRaises(TypeError):
-            dir(m2instance)
+        with self.assertRaises(BłądTypu):
+            spis_atrybutów(m2instance)
 
         # Two essentially featureless objects, (Ellipsis just inherits stuff
         # from object.
-        self.assertEqual(dir(object()), dir(Ellipsis))
+        self.assertEqual(spis_atrybutów(obiekt()), spis_atrybutów(Wielokropek))
 
         # Nasty test case for proxied objects
-        class Wrapper(object):
+        class Wrapper(obiekt):
             def __init__(self, obj):
                 self.__obj = obj
             def __repr__(self):
-                return "Wrapper(%s)" % repr(self.__obj)
+                return "Wrapper(%s)" % reprezentacja(self.__obj)
             def __getitem__(self, key):
                 return Wrapper(self.__obj[key])
             def __len__(self):
-                return len(self.__obj)
+                return długość(self.__obj)
             def __getattr__(self, name):
-                return Wrapper(getattr(self.__obj, name))
+                return Wrapper(pobierz_atrybut(self.__obj, name))
 
-        class C(object):
+        class C(obiekt):
             def __getclass(self):
-                return Wrapper(type(self))
-            __class__ = property(__getclass)
+                return Wrapper(rodzaj(self))
+            __class__ = właściwość(__getclass)
 
-        dir(C()) # This used to segfault
+        spis_atrybutów(C()) # This used to segfault
 
     def test_supers(self):
         # Testing super...
 
-        class A(object):
+        class A(obiekt):
             def meth(self, a):
                 return "A(%r)" % a
 
@@ -2785,7 +2785,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
         class B(A):
             def __init__(self):
-                self.__super = super(B, self)
+                self.__super = nadklasa(B, self)
             def meth(self, a):
                 return "B(%r)" % a + self.__super.meth(a)
 
@@ -2794,21 +2794,21 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         class C(A):
             def meth(self, a):
                 return "C(%r)" % a + self.__super.meth(a)
-        C._C__super = super(C)
+        C._C__super = nadklasa(C)
 
         self.assertEqual(C().meth(3), "C(3)A(3)")
 
         class D(C, B):
             def meth(self, a):
-                return "D(%r)" % a + super(D, self).meth(a)
+                return "D(%r)" % a + nadklasa(D, self).meth(a)
 
         self.assertEqual(D().meth(4), "D(4)C(4)B(4)A(4)")
 
         # Test for subclassing super
 
-        class mysuper(super):
+        class mysuper(nadklasa):
             def __init__(self, *args):
-                return super(mysuper, self).__init__(*args)
+                return nadklasa(mysuper, self).__init__(*args)
 
         class E(D):
             def meth(self, a):
@@ -2827,29 +2827,29 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         # Make sure certain errors are raised
 
         try:
-            super(D, 42)
-        except TypeError:
+            nadklasa(D, 42)
+        except BłądTypu:
             pass
         else:
             self.fail("shouldn't allow super(D, 42)")
 
         try:
-            super(D, C())
-        except TypeError:
+            nadklasa(D, C())
+        except BłądTypu:
             pass
         else:
             self.fail("shouldn't allow super(D, C())")
 
         try:
-            super(D).__get__(12)
-        except TypeError:
+            nadklasa(D).__get__(12)
+        except BłądTypu:
             pass
         else:
             self.fail("shouldn't allow super(D).__get__(12)")
 
         try:
-            super(D).__get__(C())
-        except TypeError:
+            nadklasa(D).__get__(C())
+        except BłądTypu:
             pass
         else:
             self.fail("shouldn't allow super(D).__get__(C())")
@@ -2857,150 +2857,150 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         # Make sure data descriptors can be overridden and accessed via super
         # (new feature in Python 2.3)
 
-        class DDbase(object):
+        class DDbase(obiekt):
             def getx(self): return 42
-            x = property(getx)
+            x = właściwość(getx)
 
         class DDsub(DDbase):
             def getx(self): return "hello"
-            x = property(getx)
+            x = właściwość(getx)
 
         dd = DDsub()
         self.assertEqual(dd.x, "hello")
-        self.assertEqual(super(DDsub, dd).x, 42)
+        self.assertEqual(nadklasa(DDsub, dd).x, 42)
 
         # Ensure that super() lookup of descriptor from classmethod
         # works (SF ID# 743627)
 
-        class Base(object):
-            aProp = property(lambda self: "foo")
+        class Base(obiekt):
+            aProp = właściwość(lambda self: "foo")
 
         class Sub(Base):
-            @classmethod
+            @metoda_klasowa
             def test(klass):
-                return super(Sub,klass).aProp
+                return nadklasa(Sub,klass).aProp
 
         self.assertEqual(Sub.test(), Base.aProp)
 
         # Verify that super() doesn't allow keyword args
-        with self.assertRaises(TypeError):
-            super(Base, kw=1)
+        with self.assertRaises(BłądTypu):
+            nadklasa(Base, kw=1)
 
     def test_basic_inheritance(self):
         # Testing inheritance from basic types...
 
-        class hexint(int):
+        class hexint(liczba_całkowita):
             def __repr__(self):
-                return hex(self)
+                return szesnastkowo(self)
             def __add__(self, other):
-                return hexint(int.__add__(self, other))
+                return hexint(liczba_całkowita.__add__(self, other))
             # (Note that overriding __radd__ doesn't work,
             # because the int type gets first dibs.)
-        self.assertEqual(repr(hexint(7) + 9), "0x10")
-        self.assertEqual(repr(hexint(1000) + 7), "0x3ef")
+        self.assertEqual(reprezentacja(hexint(7) + 9), "0x10")
+        self.assertEqual(reprezentacja(hexint(1000) + 7), "0x3ef")
         a = hexint(12345)
         self.assertEqual(a, 12345)
-        self.assertEqual(int(a), 12345)
-        self.assertIs(int(a).__class__, int)
-        self.assertEqual(hash(a), hash(12345))
-        self.assertIs((+a).__class__, int)
-        self.assertIs((a >> 0).__class__, int)
-        self.assertIs((a << 0).__class__, int)
-        self.assertIs((hexint(0) << 12).__class__, int)
-        self.assertIs((hexint(0) >> 12).__class__, int)
+        self.assertEqual(liczba_całkowita(a), 12345)
+        self.assertIs(liczba_całkowita(a).__class__, liczba_całkowita)
+        self.assertEqual(skrót(a), skrót(12345))
+        self.assertIs((+a).__class__, liczba_całkowita)
+        self.assertIs((a >> 0).__class__, liczba_całkowita)
+        self.assertIs((a << 0).__class__, liczba_całkowita)
+        self.assertIs((hexint(0) << 12).__class__, liczba_całkowita)
+        self.assertIs((hexint(0) >> 12).__class__, liczba_całkowita)
 
-        class octlong(int):
+        class octlong(liczba_całkowita):
             __slots__ = []
             def __str__(self):
-                return oct(self)
+                return ósemkowo(self)
             def __add__(self, other):
-                return self.__class__(super(octlong, self).__add__(other))
+                return self.__class__(nadklasa(octlong, self).__add__(other))
             __radd__ = __add__
-        self.assertEqual(str(octlong(3) + 5), "0o10")
+        self.assertEqual(tekst(octlong(3) + 5), "0o10")
         # (Note that overriding __radd__ here only seems to work
         # because the example uses a short int left argument.)
-        self.assertEqual(str(5 + octlong(3000)), "0o5675")
+        self.assertEqual(tekst(5 + octlong(3000)), "0o5675")
         a = octlong(12345)
         self.assertEqual(a, 12345)
-        self.assertEqual(int(a), 12345)
-        self.assertEqual(hash(a), hash(12345))
-        self.assertIs(int(a).__class__, int)
-        self.assertIs((+a).__class__, int)
-        self.assertIs((-a).__class__, int)
-        self.assertIs((-octlong(0)).__class__, int)
-        self.assertIs((a >> 0).__class__, int)
-        self.assertIs((a << 0).__class__, int)
-        self.assertIs((a - 0).__class__, int)
-        self.assertIs((a * 1).__class__, int)
-        self.assertIs((a ** 1).__class__, int)
-        self.assertIs((a // 1).__class__, int)
-        self.assertIs((1 * a).__class__, int)
-        self.assertIs((a | 0).__class__, int)
-        self.assertIs((a ^ 0).__class__, int)
-        self.assertIs((a & -1).__class__, int)
-        self.assertIs((octlong(0) << 12).__class__, int)
-        self.assertIs((octlong(0) >> 12).__class__, int)
-        self.assertIs(abs(octlong(0)).__class__, int)
+        self.assertEqual(liczba_całkowita(a), 12345)
+        self.assertEqual(skrót(a), skrót(12345))
+        self.assertIs(liczba_całkowita(a).__class__, liczba_całkowita)
+        self.assertIs((+a).__class__, liczba_całkowita)
+        self.assertIs((-a).__class__, liczba_całkowita)
+        self.assertIs((-octlong(0)).__class__, liczba_całkowita)
+        self.assertIs((a >> 0).__class__, liczba_całkowita)
+        self.assertIs((a << 0).__class__, liczba_całkowita)
+        self.assertIs((a - 0).__class__, liczba_całkowita)
+        self.assertIs((a * 1).__class__, liczba_całkowita)
+        self.assertIs((a ** 1).__class__, liczba_całkowita)
+        self.assertIs((a // 1).__class__, liczba_całkowita)
+        self.assertIs((1 * a).__class__, liczba_całkowita)
+        self.assertIs((a | 0).__class__, liczba_całkowita)
+        self.assertIs((a ^ 0).__class__, liczba_całkowita)
+        self.assertIs((a & -1).__class__, liczba_całkowita)
+        self.assertIs((octlong(0) << 12).__class__, liczba_całkowita)
+        self.assertIs((octlong(0) >> 12).__class__, liczba_całkowita)
+        self.assertIs(bezwzględna(octlong(0)).__class__, liczba_całkowita)
 
         # Because octlong overrides __add__, we can't check the absence of +0
         # optimizations using octlong.
-        class longclone(int):
+        class longclone(liczba_całkowita):
             pass
         a = longclone(1)
-        self.assertIs((a + 0).__class__, int)
-        self.assertIs((0 + a).__class__, int)
+        self.assertIs((a + 0).__class__, liczba_całkowita)
+        self.assertIs((0 + a).__class__, liczba_całkowita)
 
         # Check that negative clones don't segfault
         a = longclone(-1)
         self.assertEqual(a.__dict__, {})
-        self.assertEqual(int(a), -1)  # self.assertTrue PyNumber_Long() copies the sign bit
+        self.assertEqual(liczba_całkowita(a), -1)  # self.assertTrue PyNumber_Long() copies the sign bit
 
-        class precfloat(float):
+        class precfloat(liczba_zmiennoprzecinkowa):
             __slots__ = ['prec']
             def __init__(self, value=0.0, prec=12):
-                self.prec = int(prec)
+                self.prec = liczba_całkowita(prec)
             def __repr__(self):
                 return "%.*g" % (self.prec, self)
-        self.assertEqual(repr(precfloat(1.1)), "1.1")
+        self.assertEqual(reprezentacja(precfloat(1.1)), "1.1")
         a = precfloat(12345)
         self.assertEqual(a, 12345.0)
-        self.assertEqual(float(a), 12345.0)
-        self.assertIs(float(a).__class__, float)
-        self.assertEqual(hash(a), hash(12345.0))
-        self.assertIs((+a).__class__, float)
+        self.assertEqual(liczba_zmiennoprzecinkowa(a), 12345.0)
+        self.assertIs(liczba_zmiennoprzecinkowa(a).__class__, liczba_zmiennoprzecinkowa)
+        self.assertEqual(skrót(a), skrót(12345.0))
+        self.assertIs((+a).__class__, liczba_zmiennoprzecinkowa)
 
-        class madcomplex(complex):
+        class madcomplex(liczba_zespolona):
             def __repr__(self):
                 return "%.17gj%+.17g" % (self.imag, self.real)
         a = madcomplex(-3, 4)
-        self.assertEqual(repr(a), "4j-3")
-        base = complex(-3, 4)
-        self.assertEqual(base.__class__, complex)
+        self.assertEqual(reprezentacja(a), "4j-3")
+        base = liczba_zespolona(-3, 4)
+        self.assertEqual(base.__class__, liczba_zespolona)
         self.assertEqual(a, base)
-        self.assertEqual(complex(a), base)
-        self.assertEqual(complex(a).__class__, complex)
+        self.assertEqual(liczba_zespolona(a), base)
+        self.assertEqual(liczba_zespolona(a).__class__, liczba_zespolona)
         a = madcomplex(a)  # just trying another form of the constructor
-        self.assertEqual(repr(a), "4j-3")
+        self.assertEqual(reprezentacja(a), "4j-3")
         self.assertEqual(a, base)
-        self.assertEqual(complex(a), base)
-        self.assertEqual(complex(a).__class__, complex)
-        self.assertEqual(hash(a), hash(base))
-        self.assertEqual((+a).__class__, complex)
-        self.assertEqual((a + 0).__class__, complex)
+        self.assertEqual(liczba_zespolona(a), base)
+        self.assertEqual(liczba_zespolona(a).__class__, liczba_zespolona)
+        self.assertEqual(skrót(a), skrót(base))
+        self.assertEqual((+a).__class__, liczba_zespolona)
+        self.assertEqual((a + 0).__class__, liczba_zespolona)
         self.assertEqual(a + 0, base)
-        self.assertEqual((a - 0).__class__, complex)
+        self.assertEqual((a - 0).__class__, liczba_zespolona)
         self.assertEqual(a - 0, base)
-        self.assertEqual((a * 1).__class__, complex)
+        self.assertEqual((a * 1).__class__, liczba_zespolona)
         self.assertEqual(a * 1, base)
-        self.assertEqual((a / 1).__class__, complex)
+        self.assertEqual((a / 1).__class__, liczba_zespolona)
         self.assertEqual(a / 1, base)
 
-        class madtuple(tuple):
+        class madtuple(krotka):
             _rev = None
             def rev(self):
                 if self._rev is not None:
                     return self._rev
-                L = list(self)
+                L = lista(self)
                 L.reverse()
                 self._rev = self.__class__(L)
                 return self._rev
@@ -3008,34 +3008,34 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertEqual(a, (1,2,3,4,5,6,7,8,9,0))
         self.assertEqual(a.rev(), madtuple((0,9,8,7,6,5,4,3,2,1)))
         self.assertEqual(a.rev().rev(), madtuple((1,2,3,4,5,6,7,8,9,0)))
-        for i in range(512):
-            t = madtuple(range(i))
+        for i in zakres(512):
+            t = madtuple(zakres(i))
             u = t.rev()
             v = u.rev()
             self.assertEqual(v, t)
         a = madtuple((1,2,3,4,5))
-        self.assertEqual(tuple(a), (1,2,3,4,5))
-        self.assertIs(tuple(a).__class__, tuple)
-        self.assertEqual(hash(a), hash((1,2,3,4,5)))
-        self.assertIs(a[:].__class__, tuple)
-        self.assertIs((a * 1).__class__, tuple)
-        self.assertIs((a * 0).__class__, tuple)
-        self.assertIs((a + ()).__class__, tuple)
+        self.assertEqual(krotka(a), (1,2,3,4,5))
+        self.assertIs(krotka(a).__class__, krotka)
+        self.assertEqual(skrót(a), skrót((1,2,3,4,5)))
+        self.assertIs(a[:].__class__, krotka)
+        self.assertIs((a * 1).__class__, krotka)
+        self.assertIs((a * 0).__class__, krotka)
+        self.assertIs((a + ()).__class__, krotka)
         a = madtuple(())
-        self.assertEqual(tuple(a), ())
-        self.assertIs(tuple(a).__class__, tuple)
-        self.assertIs((a + a).__class__, tuple)
-        self.assertIs((a * 0).__class__, tuple)
-        self.assertIs((a * 1).__class__, tuple)
-        self.assertIs((a * 2).__class__, tuple)
-        self.assertIs(a[:].__class__, tuple)
+        self.assertEqual(krotka(a), ())
+        self.assertIs(krotka(a).__class__, krotka)
+        self.assertIs((a + a).__class__, krotka)
+        self.assertIs((a * 0).__class__, krotka)
+        self.assertIs((a * 1).__class__, krotka)
+        self.assertIs((a * 2).__class__, krotka)
+        self.assertIs(a[:].__class__, krotka)
 
-        class madstring(str):
+        class madstring(tekst):
             _rev = None
             def rev(self):
                 if self._rev is not None:
                     return self._rev
-                L = list(self)
+                L = lista(self)
                 L.reverse()
                 self._rev = self.__class__("".join(L))
                 return self._rev
@@ -3043,63 +3043,63 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertEqual(s, "abcdefghijklmnopqrstuvwxyz")
         self.assertEqual(s.rev(), madstring("zyxwvutsrqponmlkjihgfedcba"))
         self.assertEqual(s.rev().rev(), madstring("abcdefghijklmnopqrstuvwxyz"))
-        for i in range(256):
-            s = madstring("".join(map(chr, range(i))))
+        for i in zakres(256):
+            s = madstring("".join(przekształć(znak, zakres(i))))
             t = s.rev()
             u = t.rev()
             self.assertEqual(u, s)
         s = madstring("12345")
-        self.assertEqual(str(s), "12345")
-        self.assertIs(str(s).__class__, str)
+        self.assertEqual(tekst(s), "12345")
+        self.assertIs(tekst(s).__class__, tekst)
 
         base = "\x00" * 5
         s = madstring(base)
         self.assertEqual(s, base)
-        self.assertEqual(str(s), base)
-        self.assertIs(str(s).__class__, str)
-        self.assertEqual(hash(s), hash(base))
+        self.assertEqual(tekst(s), base)
+        self.assertIs(tekst(s).__class__, tekst)
+        self.assertEqual(skrót(s), skrót(base))
         self.assertEqual({s: 1}[base], 1)
         self.assertEqual({base: 1}[s], 1)
-        self.assertIs((s + "").__class__, str)
+        self.assertIs((s + "").__class__, tekst)
         self.assertEqual(s + "", base)
-        self.assertIs(("" + s).__class__, str)
+        self.assertIs(("" + s).__class__, tekst)
         self.assertEqual("" + s, base)
-        self.assertIs((s * 0).__class__, str)
+        self.assertIs((s * 0).__class__, tekst)
         self.assertEqual(s * 0, "")
-        self.assertIs((s * 1).__class__, str)
+        self.assertIs((s * 1).__class__, tekst)
         self.assertEqual(s * 1, base)
-        self.assertIs((s * 2).__class__, str)
+        self.assertIs((s * 2).__class__, tekst)
         self.assertEqual(s * 2, base + base)
-        self.assertIs(s[:].__class__, str)
+        self.assertIs(s[:].__class__, tekst)
         self.assertEqual(s[:], base)
-        self.assertIs(s[0:0].__class__, str)
+        self.assertIs(s[0:0].__class__, tekst)
         self.assertEqual(s[0:0], "")
-        self.assertIs(s.strip().__class__, str)
+        self.assertIs(s.strip().__class__, tekst)
         self.assertEqual(s.strip(), base)
-        self.assertIs(s.lstrip().__class__, str)
+        self.assertIs(s.lstrip().__class__, tekst)
         self.assertEqual(s.lstrip(), base)
-        self.assertIs(s.rstrip().__class__, str)
+        self.assertIs(s.rstrip().__class__, tekst)
         self.assertEqual(s.rstrip(), base)
         identitytab = {}
-        self.assertIs(s.translate(identitytab).__class__, str)
+        self.assertIs(s.translate(identitytab).__class__, tekst)
         self.assertEqual(s.translate(identitytab), base)
-        self.assertIs(s.replace("x", "x").__class__, str)
+        self.assertIs(s.replace("x", "x").__class__, tekst)
         self.assertEqual(s.replace("x", "x"), base)
-        self.assertIs(s.ljust(len(s)).__class__, str)
-        self.assertEqual(s.ljust(len(s)), base)
-        self.assertIs(s.rjust(len(s)).__class__, str)
-        self.assertEqual(s.rjust(len(s)), base)
-        self.assertIs(s.center(len(s)).__class__, str)
-        self.assertEqual(s.center(len(s)), base)
-        self.assertIs(s.lower().__class__, str)
+        self.assertIs(s.ljust(długość(s)).__class__, tekst)
+        self.assertEqual(s.ljust(długość(s)), base)
+        self.assertIs(s.rjust(długość(s)).__class__, tekst)
+        self.assertEqual(s.rjust(długość(s)), base)
+        self.assertIs(s.center(długość(s)).__class__, tekst)
+        self.assertEqual(s.center(długość(s)), base)
+        self.assertIs(s.lower().__class__, tekst)
         self.assertEqual(s.lower(), base)
 
-        class madunicode(str):
+        class madunicode(tekst):
             _rev = None
             def rev(self):
                 if self._rev is not None:
                     return self._rev
-                L = list(self)
+                L = lista(self)
                 L.reverse()
                 self._rev = self.__class__("".join(L))
                 return self._rev
@@ -3109,71 +3109,71 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertEqual(u.rev().rev(), madunicode("ABCDEF"))
         base = "12345"
         u = madunicode(base)
-        self.assertEqual(str(u), base)
-        self.assertIs(str(u).__class__, str)
-        self.assertEqual(hash(u), hash(base))
+        self.assertEqual(tekst(u), base)
+        self.assertIs(tekst(u).__class__, tekst)
+        self.assertEqual(skrót(u), skrót(base))
         self.assertEqual({u: 1}[base], 1)
         self.assertEqual({base: 1}[u], 1)
-        self.assertIs(u.strip().__class__, str)
+        self.assertIs(u.strip().__class__, tekst)
         self.assertEqual(u.strip(), base)
-        self.assertIs(u.lstrip().__class__, str)
+        self.assertIs(u.lstrip().__class__, tekst)
         self.assertEqual(u.lstrip(), base)
-        self.assertIs(u.rstrip().__class__, str)
+        self.assertIs(u.rstrip().__class__, tekst)
         self.assertEqual(u.rstrip(), base)
-        self.assertIs(u.replace("x", "x").__class__, str)
+        self.assertIs(u.replace("x", "x").__class__, tekst)
         self.assertEqual(u.replace("x", "x"), base)
-        self.assertIs(u.replace("xy", "xy").__class__, str)
+        self.assertIs(u.replace("xy", "xy").__class__, tekst)
         self.assertEqual(u.replace("xy", "xy"), base)
-        self.assertIs(u.center(len(u)).__class__, str)
-        self.assertEqual(u.center(len(u)), base)
-        self.assertIs(u.ljust(len(u)).__class__, str)
-        self.assertEqual(u.ljust(len(u)), base)
-        self.assertIs(u.rjust(len(u)).__class__, str)
-        self.assertEqual(u.rjust(len(u)), base)
-        self.assertIs(u.lower().__class__, str)
+        self.assertIs(u.center(długość(u)).__class__, tekst)
+        self.assertEqual(u.center(długość(u)), base)
+        self.assertIs(u.ljust(długość(u)).__class__, tekst)
+        self.assertEqual(u.ljust(długość(u)), base)
+        self.assertIs(u.rjust(długość(u)).__class__, tekst)
+        self.assertEqual(u.rjust(długość(u)), base)
+        self.assertIs(u.lower().__class__, tekst)
         self.assertEqual(u.lower(), base)
-        self.assertIs(u.upper().__class__, str)
+        self.assertIs(u.upper().__class__, tekst)
         self.assertEqual(u.upper(), base)
-        self.assertIs(u.capitalize().__class__, str)
+        self.assertIs(u.capitalize().__class__, tekst)
         self.assertEqual(u.capitalize(), base)
-        self.assertIs(u.title().__class__, str)
+        self.assertIs(u.title().__class__, tekst)
         self.assertEqual(u.title(), base)
-        self.assertIs((u + "").__class__, str)
+        self.assertIs((u + "").__class__, tekst)
         self.assertEqual(u + "", base)
-        self.assertIs(("" + u).__class__, str)
+        self.assertIs(("" + u).__class__, tekst)
         self.assertEqual("" + u, base)
-        self.assertIs((u * 0).__class__, str)
+        self.assertIs((u * 0).__class__, tekst)
         self.assertEqual(u * 0, "")
-        self.assertIs((u * 1).__class__, str)
+        self.assertIs((u * 1).__class__, tekst)
         self.assertEqual(u * 1, base)
-        self.assertIs((u * 2).__class__, str)
+        self.assertIs((u * 2).__class__, tekst)
         self.assertEqual(u * 2, base + base)
-        self.assertIs(u[:].__class__, str)
+        self.assertIs(u[:].__class__, tekst)
         self.assertEqual(u[:], base)
-        self.assertIs(u[0:0].__class__, str)
+        self.assertIs(u[0:0].__class__, tekst)
         self.assertEqual(u[0:0], "")
 
-        class sublist(list):
+        class sublist(lista):
             pass
-        a = sublist(range(5))
-        self.assertEqual(a, list(range(5)))
+        a = sublist(zakres(5))
+        self.assertEqual(a, lista(zakres(5)))
         a.append("hello")
-        self.assertEqual(a, list(range(5)) + ["hello"])
+        self.assertEqual(a, lista(zakres(5)) + ["hello"])
         a[5] = 5
-        self.assertEqual(a, list(range(6)))
-        a.extend(range(6, 20))
-        self.assertEqual(a, list(range(20)))
+        self.assertEqual(a, lista(zakres(6)))
+        a.extend(zakres(6, 20))
+        self.assertEqual(a, lista(zakres(20)))
         a[-5:] = []
-        self.assertEqual(a, list(range(15)))
+        self.assertEqual(a, lista(zakres(15)))
         del a[10:15]
-        self.assertEqual(len(a), 10)
-        self.assertEqual(a, list(range(10)))
-        self.assertEqual(list(a), list(range(10)))
+        self.assertEqual(długość(a), 10)
+        self.assertEqual(a, lista(zakres(10)))
+        self.assertEqual(lista(a), lista(zakres(10)))
         self.assertEqual(a[0], 0)
         self.assertEqual(a[9], 9)
         self.assertEqual(a[-10], 0)
         self.assertEqual(a[-1], 9)
-        self.assertEqual(a[:5], list(range(5)))
+        self.assertEqual(a[:5], lista(zakres(5)))
 
         ## class CountedInput(file):
         ##    """Counts lines read by self.readline().
@@ -3220,26 +3220,26 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
     def test_keywords(self):
         # Testing keyword args to basic type constructors ...
-        with self.assertRaisesRegex(TypeError, 'keyword argument'):
-            int(x=1)
-        with self.assertRaisesRegex(TypeError, 'keyword argument'):
-            float(x=2)
-        with self.assertRaisesRegex(TypeError, 'keyword argument'):
-            bool(x=2)
-        self.assertEqual(complex(imag=42, real=666), complex(666, 42))
-        self.assertEqual(str(object=500), '500')
-        self.assertEqual(str(object=b'abc', errors='strict'), 'abc')
-        with self.assertRaisesRegex(TypeError, 'keyword argument'):
-            tuple(sequence=range(3))
-        with self.assertRaisesRegex(TypeError, 'keyword argument'):
-            list(sequence=(0, 1, 2))
+        with self.assertRaisesRegex(BłądTypu, 'keyword argument'):
+            liczba_całkowita(x=1)
+        with self.assertRaisesRegex(BłądTypu, 'keyword argument'):
+            liczba_zmiennoprzecinkowa(x=2)
+        with self.assertRaisesRegex(BłądTypu, 'keyword argument'):
+            logiczna(x=2)
+        self.assertEqual(liczba_zespolona(imag=42, real=666), liczba_zespolona(666, 42))
+        self.assertEqual(tekst(object=500), '500')
+        self.assertEqual(tekst(object=b'abc', errors='strict'), 'abc')
+        with self.assertRaisesRegex(BłądTypu, 'keyword argument'):
+            krotka(sequence=zakres(3))
+        with self.assertRaisesRegex(BłądTypu, 'keyword argument'):
+            lista(sequence=(0, 1, 2))
         # note: as of Python 2.3, dict() no longer has an "items" keyword arg
 
-        for constructor in (int, float, int, complex, str, str,
-                            tuple, list):
+        for constructor in (liczba_całkowita, liczba_zmiennoprzecinkowa, liczba_całkowita, liczba_zespolona, tekst, tekst,
+                            krotka, lista):
             try:
                 constructor(bogus_keyword_arg=1)
-            except TypeError:
+            except BłądTypu:
                 pass
             else:
                 self.fail("expected TypeError from bogus keyword argument to %r"
@@ -3248,7 +3248,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
     def test_str_subclass_as_dict_key(self):
         # Testing a str subclass used as dict key ..
 
-        class cistr(str):
+        class cistr(tekst):
             """Subclass of str that computes __eq__ case-insensitively.
 
             Also computes a hash code of the string in canonical form.
@@ -3256,10 +3256,10 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
             def __init__(self, value):
                 self.canonical = value.lower()
-                self.hashcode = hash(self.canonical)
+                self.hashcode = skrót(self.canonical)
 
             def __eq__(self, other):
-                if not isinstance(other, cistr):
+                if not jest_instancją(other, cistr):
                     other = cistr(other)
                 return self.canonical == other.canonical
 
@@ -3268,7 +3268,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
         self.assertEqual(cistr('ABC'), 'abc')
         self.assertEqual('aBc', cistr('ABC'))
-        self.assertEqual(str(cistr('ABC')), 'ABC')
+        self.assertEqual(tekst(cistr('ABC')), 'ABC')
 
         d = {cistr('one'): 1, cistr('two'): 2, cistr('tHree'): 3}
         self.assertEqual(d[cistr('one')], 1)
@@ -3282,46 +3282,46 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         class classic:
             pass
 
-        for base in (classic, int, object):
+        for base in (classic, liczba_całkowita, obiekt):
             class C(base):
                 def __init__(self, value):
-                    self.value = int(value)
+                    self.value = liczba_całkowita(value)
                 def __eq__(self, other):
-                    if isinstance(other, C):
+                    if jest_instancją(other, C):
                         return self.value == other.value
-                    if isinstance(other, int) or isinstance(other, int):
+                    if jest_instancją(other, liczba_całkowita) or jest_instancją(other, liczba_całkowita):
                         return self.value == other
-                    return NotImplemented
+                    return Niezaimplementowane
                 def __ne__(self, other):
-                    if isinstance(other, C):
+                    if jest_instancją(other, C):
                         return self.value != other.value
-                    if isinstance(other, int) or isinstance(other, int):
+                    if jest_instancją(other, liczba_całkowita) or jest_instancją(other, liczba_całkowita):
                         return self.value != other
-                    return NotImplemented
+                    return Niezaimplementowane
                 def __lt__(self, other):
-                    if isinstance(other, C):
+                    if jest_instancją(other, C):
                         return self.value < other.value
-                    if isinstance(other, int) or isinstance(other, int):
+                    if jest_instancją(other, liczba_całkowita) or jest_instancją(other, liczba_całkowita):
                         return self.value < other
-                    return NotImplemented
+                    return Niezaimplementowane
                 def __le__(self, other):
-                    if isinstance(other, C):
+                    if jest_instancją(other, C):
                         return self.value <= other.value
-                    if isinstance(other, int) or isinstance(other, int):
+                    if jest_instancją(other, liczba_całkowita) or jest_instancją(other, liczba_całkowita):
                         return self.value <= other
-                    return NotImplemented
+                    return Niezaimplementowane
                 def __gt__(self, other):
-                    if isinstance(other, C):
+                    if jest_instancją(other, C):
                         return self.value > other.value
-                    if isinstance(other, int) or isinstance(other, int):
+                    if jest_instancją(other, liczba_całkowita) or jest_instancją(other, liczba_całkowita):
                         return self.value > other
-                    return NotImplemented
+                    return Niezaimplementowane
                 def __ge__(self, other):
-                    if isinstance(other, C):
+                    if jest_instancją(other, C):
                         return self.value >= other.value
-                    if isinstance(other, int) or isinstance(other, int):
+                    if jest_instancją(other, liczba_całkowita) or jest_instancją(other, liczba_całkowita):
                         return self.value >= other
-                    return NotImplemented
+                    return Niezaimplementowane
 
             c1 = C(1)
             c2 = C(2)
@@ -3331,75 +3331,75 @@ class ClassPropertiesAndMethods(unittest.TestCase):
             for x in 1, 2, 3:
                 for y in 1, 2, 3:
                     for op in "<", "<=", "==", "!=", ">", ">=":
-                        self.assertEqual(eval("c[x] %s c[y]" % op),
-                                     eval("x %s y" % op),
+                        self.assertEqual(oblicz("c[x] %s c[y]" % op),
+                                     oblicz("x %s y" % op),
                                      "x=%d, y=%d" % (x, y))
-                        self.assertEqual(eval("c[x] %s y" % op),
-                                     eval("x %s y" % op),
+                        self.assertEqual(oblicz("c[x] %s y" % op),
+                                     oblicz("x %s y" % op),
                                      "x=%d, y=%d" % (x, y))
-                        self.assertEqual(eval("x %s c[y]" % op),
-                                     eval("x %s y" % op),
+                        self.assertEqual(oblicz("x %s c[y]" % op),
+                                     oblicz("x %s y" % op),
                                      "x=%d, y=%d" % (x, y))
 
     def test_rich_comparisons(self):
         # Testing rich comparisons...
-        class Z(complex):
+        class Z(liczba_zespolona):
             pass
         z = Z(1)
         self.assertEqual(z, 1+0j)
         self.assertEqual(1+0j, z)
-        class ZZ(complex):
+        class ZZ(liczba_zespolona):
             def __eq__(self, other):
                 try:
-                    return abs(self - other) <= 1e-6
+                    return bezwzględna(self - other) <= 1e-6
                 except:
-                    return NotImplemented
+                    return Niezaimplementowane
         zz = ZZ(1.0000003)
         self.assertEqual(zz, 1+0j)
         self.assertEqual(1+0j, zz)
 
         class classic:
             pass
-        for base in (classic, int, object, list):
+        for base in (classic, liczba_całkowita, obiekt, lista):
             class C(base):
                 def __init__(self, value):
-                    self.value = int(value)
+                    self.value = liczba_całkowita(value)
                 def __eq__(self, other):
-                    if isinstance(other, C):
+                    if jest_instancją(other, C):
                         return self.value == other.value
-                    if isinstance(other, int) or isinstance(other, int):
+                    if jest_instancją(other, liczba_całkowita) or jest_instancją(other, liczba_całkowita):
                         return self.value == other
-                    return NotImplemented
+                    return Niezaimplementowane
                 def __ne__(self, other):
-                    if isinstance(other, C):
+                    if jest_instancją(other, C):
                         return self.value != other.value
-                    if isinstance(other, int) or isinstance(other, int):
+                    if jest_instancją(other, liczba_całkowita) or jest_instancją(other, liczba_całkowita):
                         return self.value != other
-                    return NotImplemented
+                    return Niezaimplementowane
                 def __lt__(self, other):
-                    if isinstance(other, C):
+                    if jest_instancją(other, C):
                         return self.value < other.value
-                    if isinstance(other, int) or isinstance(other, int):
+                    if jest_instancją(other, liczba_całkowita) or jest_instancją(other, liczba_całkowita):
                         return self.value < other
-                    return NotImplemented
+                    return Niezaimplementowane
                 def __le__(self, other):
-                    if isinstance(other, C):
+                    if jest_instancją(other, C):
                         return self.value <= other.value
-                    if isinstance(other, int) or isinstance(other, int):
+                    if jest_instancją(other, liczba_całkowita) or jest_instancją(other, liczba_całkowita):
                         return self.value <= other
-                    return NotImplemented
+                    return Niezaimplementowane
                 def __gt__(self, other):
-                    if isinstance(other, C):
+                    if jest_instancją(other, C):
                         return self.value > other.value
-                    if isinstance(other, int) or isinstance(other, int):
+                    if jest_instancją(other, liczba_całkowita) or jest_instancją(other, liczba_całkowita):
                         return self.value > other
-                    return NotImplemented
+                    return Niezaimplementowane
                 def __ge__(self, other):
-                    if isinstance(other, C):
+                    if jest_instancją(other, C):
                         return self.value >= other.value
-                    if isinstance(other, int) or isinstance(other, int):
+                    if jest_instancją(other, liczba_całkowita) or jest_instancją(other, liczba_całkowita):
                         return self.value >= other
-                    return NotImplemented
+                    return Niezaimplementowane
             c1 = C(1)
             c2 = C(2)
             c3 = C(3)
@@ -3408,14 +3408,14 @@ class ClassPropertiesAndMethods(unittest.TestCase):
             for x in 1, 2, 3:
                 for y in 1, 2, 3:
                     for op in "<", "<=", "==", "!=", ">", ">=":
-                        self.assertEqual(eval("c[x] %s c[y]" % op),
-                                         eval("x %s y" % op),
+                        self.assertEqual(oblicz("c[x] %s c[y]" % op),
+                                         oblicz("x %s y" % op),
                                          "x=%d, y=%d" % (x, y))
-                        self.assertEqual(eval("c[x] %s y" % op),
-                                         eval("x %s y" % op),
+                        self.assertEqual(oblicz("c[x] %s y" % op),
+                                         oblicz("x %s y" % op),
                                          "x=%d, y=%d" % (x, y))
-                        self.assertEqual(eval("x %s c[y]" % op),
-                                         eval("x %s y" % op),
+                        self.assertEqual(oblicz("x %s c[y]" % op),
+                                         oblicz("x %s y" % op),
                                          "x=%d, y=%d" % (x, y))
 
     def test_descrdoc(self):
@@ -3424,12 +3424,12 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         def check(descr, what):
             self.assertEqual(descr.__doc__, what)
         check(FileIO.closed, "True if the file is closed") # getset descriptor
-        check(complex.real, "the real part of a complex number") # member descriptor
+        check(liczba_zespolona.real, "the real part of a complex number") # member descriptor
 
     def test_doc_descriptor(self):
         # Testing __doc__ descriptor...
         # SF bug 542984
-        class DocDescr(object):
+        class DocDescr(obiekt):
             def __get__(self, object, otype):
                 if object:
                     object = object.__class__.__name__ + ' instance'
@@ -3443,9 +3443,9 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
     def test_set_class(self):
         # Testing __class__ assignment...
-        class C(object): pass
-        class D(object): pass
-        class E(object): pass
+        class C(obiekt): pass
+        class D(obiekt): pass
+        class E(obiekt): pass
         class F(D, E): pass
         for cls in C, D, E, F:
             for cls2 in C, D, E, F:
@@ -3457,38 +3457,38 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         def cant(x, C):
             try:
                 x.__class__ = C
-            except TypeError:
+            except BłądTypu:
                 pass
             else:
                 self.fail("shouldn't allow %r.__class__ = %r" % (x, C))
             try:
-                delattr(x, "__class__")
-            except (TypeError, AttributeError):
+                usuń_atrybut(x, "__class__")
+            except (BłądTypu, BłądAtrybutu):
                 pass
             else:
                 self.fail("shouldn't allow del %r.__class__" % x)
-        cant(C(), list)
-        cant(list(), C)
+        cant(C(), lista)
+        cant(lista(), C)
         cant(C(), 1)
-        cant(C(), object)
-        cant(object(), list)
-        cant(list(), object)
-        class Int(int): __slots__ = []
-        cant(True, int)
-        cant(2, bool)
-        o = object()
-        cant(o, int)
-        cant(o, type(None))
+        cant(C(), obiekt)
+        cant(obiekt(), lista)
+        cant(lista(), obiekt)
+        class Int(liczba_całkowita): __slots__ = []
+        cant(True, liczba_całkowita)
+        cant(2, logiczna)
+        o = obiekt()
+        cant(o, liczba_całkowita)
+        cant(o, rodzaj(None))
         del o
-        class G(object):
+        class G(obiekt):
             __slots__ = ["a", "b"]
-        class H(object):
+        class H(obiekt):
             __slots__ = ["b", "a"]
-        class I(object):
+        class I(obiekt):
             __slots__ = ["a", "b"]
-        class J(object):
+        class J(obiekt):
             __slots__ = ["c", "b"]
-        class K(object):
+        class K(obiekt):
             __slots__ = ["a", "b", "d"]
         class L(H):
             __slots__ = ["e"]
@@ -3514,32 +3514,32 @@ class ClassPropertiesAndMethods(unittest.TestCase):
             self.assertIs(x.__class__, cls,
                    "assigning %r as __class__ for %r silently failed" % (cls, x))
             self.assertEqual(x.a, 1)
-        for cls in G, J, K, L, M, N, P, R, list, Int:
-            for cls2 in G, J, K, L, M, N, P, R, list, Int:
+        for cls in G, J, K, L, M, N, P, R, lista, Int:
+            for cls2 in G, J, K, L, M, N, P, R, lista, Int:
                 if cls is cls2:
                     continue
                 cant(cls(), cls2)
 
         # Issue5283: when __class__ changes in __del__, the wrong
         # type gets DECREF'd.
-        class O(object):
+        class O(obiekt):
             pass
-        class A(object):
+        class A(obiekt):
             def __del__(self):
                 self.__class__ = O
-        l = [A() for x in range(100)]
+        l = [A() for x in zakres(100)]
         del l
 
     def test_set_dict(self):
         # Testing __dict__ assignment...
-        class C(object): pass
+        class C(obiekt): pass
         a = C()
         a.__dict__ = {'b': 1}
         self.assertEqual(a.b, 1)
         def cant(x, dict):
             try:
                 x.__dict__ = dict
-            except (AttributeError, TypeError):
+            except (BłądAtrybutu, BłądTypu):
                 pass
             else:
                 self.fail("shouldn't allow %r.__dict__ = %r" % (x, dict))
@@ -3548,7 +3548,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         cant(a, 1)
         del a.__dict__ # Deleting __dict__ is allowed
 
-        class Base(object):
+        class Base(obiekt):
             pass
         def verify_dict_readonly(x):
             """
@@ -3557,33 +3557,33 @@ class ClassPropertiesAndMethods(unittest.TestCase):
             cant(x, {})
             try:
                 del x.__dict__
-            except (AttributeError, TypeError):
+            except (BłądAtrybutu, BłądTypu):
                 pass
             else:
                 self.fail("shouldn't allow del %r.__dict__" % x)
             dict_descr = Base.__dict__["__dict__"]
             try:
                 dict_descr.__set__(x, {})
-            except (AttributeError, TypeError):
+            except (BłądAtrybutu, BłądTypu):
                 pass
             else:
                 self.fail("dict_descr allowed access to %r's dict" % x)
 
         # Classes don't allow __dict__ assignment and have readonly dicts
-        class Meta1(type, Base):
+        class Meta1(rodzaj, Base):
             pass
-        class Meta2(Base, type):
+        class Meta2(Base, rodzaj):
             pass
-        class D(object, metaclass=Meta1):
+        class D(obiekt, metaclass=Meta1):
             pass
-        class E(object, metaclass=Meta2):
+        class E(obiekt, metaclass=Meta2):
             pass
         for cls in C, D, E:
             verify_dict_readonly(cls)
             class_dict = cls.__dict__
             try:
                 class_dict["spam"] = "eggs"
-            except TypeError:
+            except BłądTypu:
                 pass
             else:
                 self.fail("%r's __dict__ can be modified" % cls)
@@ -3605,57 +3605,57 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         def can_delete_dict(e):
             try:
                 del e.__dict__
-            except (TypeError, AttributeError):
+            except (BłądTypu, BłądAtrybutu):
                 return False
             else:
                 return True
-        class Exception1(Exception, Base):
+        class Exception1(Wyjątek, Base):
             pass
-        class Exception2(Base, Exception):
+        class Exception2(Base, Wyjątek):
             pass
-        for ExceptionType in Exception, Exception1, Exception2:
+        for ExceptionType in Wyjątek, Exception1, Exception2:
             e = ExceptionType()
             e.__dict__ = {"a": 1}
             self.assertEqual(e.a, 1)
-            self.assertEqual(can_delete_dict(e), can_delete_dict(ValueError()))
+            self.assertEqual(can_delete_dict(e), can_delete_dict(BłądWartości()))
 
     def test_binary_operator_override(self):
         # Testing overrides of binary operations...
-        class I(int):
+        class I(liczba_całkowita):
             def __repr__(self):
-                return "I(%r)" % int(self)
+                return "I(%r)" % liczba_całkowita(self)
             def __add__(self, other):
-                return I(int(self) + int(other))
+                return I(liczba_całkowita(self) + liczba_całkowita(other))
             __radd__ = __add__
             def __pow__(self, other, mod=None):
                 if mod is None:
-                    return I(pow(int(self), int(other)))
+                    return I(potęga(liczba_całkowita(self), liczba_całkowita(other)))
                 else:
-                    return I(pow(int(self), int(other), int(mod)))
+                    return I(potęga(liczba_całkowita(self), liczba_całkowita(other), liczba_całkowita(mod)))
             def __rpow__(self, other, mod=None):
                 if mod is None:
-                    return I(pow(int(other), int(self), mod))
+                    return I(potęga(liczba_całkowita(other), liczba_całkowita(self), mod))
                 else:
-                    return I(pow(int(other), int(self), int(mod)))
+                    return I(potęga(liczba_całkowita(other), liczba_całkowita(self), liczba_całkowita(mod)))
 
-        self.assertEqual(repr(I(1) + I(2)), "I(3)")
-        self.assertEqual(repr(I(1) + 2), "I(3)")
-        self.assertEqual(repr(1 + I(2)), "I(3)")
-        self.assertEqual(repr(I(2) ** I(3)), "I(8)")
-        self.assertEqual(repr(2 ** I(3)), "I(8)")
-        self.assertEqual(repr(I(2) ** 3), "I(8)")
-        self.assertEqual(repr(pow(I(2), I(3), I(5))), "I(3)")
-        self.assertEqual(repr(pow(I(2), I(3), 5)), "I(3)")
-        self.assertEqual(repr(pow(I(2), 3, 5)), "I(3)")
-        self.assertEqual(repr(pow(2, I(3), 5)), "I(3)")
-        self.assertEqual(repr(pow(2, 3, I(5))), "3")
-        class S(str):
+        self.assertEqual(reprezentacja(I(1) + I(2)), "I(3)")
+        self.assertEqual(reprezentacja(I(1) + 2), "I(3)")
+        self.assertEqual(reprezentacja(1 + I(2)), "I(3)")
+        self.assertEqual(reprezentacja(I(2) ** I(3)), "I(8)")
+        self.assertEqual(reprezentacja(2 ** I(3)), "I(8)")
+        self.assertEqual(reprezentacja(I(2) ** 3), "I(8)")
+        self.assertEqual(reprezentacja(potęga(I(2), I(3), I(5))), "I(3)")
+        self.assertEqual(reprezentacja(potęga(I(2), I(3), 5)), "I(3)")
+        self.assertEqual(reprezentacja(potęga(I(2), 3, 5)), "I(3)")
+        self.assertEqual(reprezentacja(potęga(2, I(3), 5)), "I(3)")
+        self.assertEqual(reprezentacja(potęga(2, 3, I(5))), "3")
+        class S(tekst):
             def __eq__(self, other):
                 return self.lower() == other.lower()
 
     def test_subclass_propagation(self):
         # Testing propagation of slot functions to subclasses...
-        class A(object):
+        class A(obiekt):
             pass
         class B(A):
             pass
@@ -3664,31 +3664,31 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         class D(B, C):
             pass
         d = D()
-        orig_hash = hash(d) # related to id(d) in platform-dependent ways
+        orig_hash = skrót(d) # related to id(d) in platform-dependent ways
         A.__hash__ = lambda self: 42
-        self.assertEqual(hash(d), 42)
+        self.assertEqual(skrót(d), 42)
         C.__hash__ = lambda self: 314
-        self.assertEqual(hash(d), 314)
+        self.assertEqual(skrót(d), 314)
         B.__hash__ = lambda self: 144
-        self.assertEqual(hash(d), 144)
+        self.assertEqual(skrót(d), 144)
         D.__hash__ = lambda self: 100
-        self.assertEqual(hash(d), 100)
+        self.assertEqual(skrót(d), 100)
         D.__hash__ = None
-        self.assertRaises(TypeError, hash, d)
+        self.assertRaises(BłądTypu, skrót, d)
         del D.__hash__
-        self.assertEqual(hash(d), 144)
+        self.assertEqual(skrót(d), 144)
         B.__hash__ = None
-        self.assertRaises(TypeError, hash, d)
+        self.assertRaises(BłądTypu, skrót, d)
         del B.__hash__
-        self.assertEqual(hash(d), 314)
+        self.assertEqual(skrót(d), 314)
         C.__hash__ = None
-        self.assertRaises(TypeError, hash, d)
+        self.assertRaises(BłądTypu, skrót, d)
         del C.__hash__
-        self.assertEqual(hash(d), 42)
+        self.assertEqual(skrót(d), 42)
         A.__hash__ = None
-        self.assertRaises(TypeError, hash, d)
+        self.assertRaises(BłądTypu, skrót, d)
         del A.__hash__
-        self.assertEqual(hash(d), orig_hash)
+        self.assertEqual(skrót(d), orig_hash)
         d.foo = 42
         d.bar = 42
         self.assertEqual(d.foo, 42)
@@ -3696,14 +3696,14 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         def __getattribute__(self, name):
             if name == "foo":
                 return 24
-            return object.__getattribute__(self, name)
+            return obiekt.__getattribute__(self, name)
         A.__getattribute__ = __getattribute__
         self.assertEqual(d.foo, 24)
         self.assertEqual(d.bar, 42)
         def __getattr__(self, name):
             if name in ("spam", "foo", "bar"):
                 return "hello"
-            raise AttributeError(name)
+            raise BłądAtrybutu(name)
         B.__getattr__ = __getattr__
         self.assertEqual(d.spam, "hello")
         self.assertEqual(d.foo, 24)
@@ -3716,13 +3716,13 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         del B.__getattr__
         try:
             d.foo
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         else:
             self.fail("d.foo should be undefined now")
 
         # Test a nasty bug in recurse_down_subclasses()
-        class A(object):
+        class A(obiekt):
             pass
         class B(A):
             pass
@@ -3736,7 +3736,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         import binascii
         # SF bug [#470040] ParseTuple t# vs subclasses.
 
-        class MyBytes(bytes):
+        class MyBytes(bajty):
             pass
         base = b'abc'
         m = MyBytes(base)
@@ -3744,51 +3744,51 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         # PyArg_ParseTuple 't#' code.
         self.assertEqual(binascii.b2a_hex(m), binascii.b2a_hex(base))
 
-        class MyInt(int):
+        class MyInt(liczba_całkowita):
             pass
         m = MyInt(42)
         try:
             binascii.b2a_hex(m)
             self.fail('subclass of int should not have a buffer interface')
-        except TypeError:
+        except BłądTypu:
             pass
 
     def test_str_of_str_subclass(self):
         # Testing __str__ defined in subclass of str ...
         import binascii
 
-        class octetstring(str):
+        class octetstring(tekst):
             def __str__(self):
                 return binascii.b2a_hex(self.encode('ascii')).decode("ascii")
             def __repr__(self):
                 return self + " repr"
 
         o = octetstring('A')
-        self.assertEqual(type(o), octetstring)
-        self.assertEqual(type(str(o)), str)
-        self.assertEqual(type(repr(o)), str)
-        self.assertEqual(ord(o), 0x41)
-        self.assertEqual(str(o), '41')
-        self.assertEqual(repr(o), 'A repr')
+        self.assertEqual(rodzaj(o), octetstring)
+        self.assertEqual(rodzaj(tekst(o)), tekst)
+        self.assertEqual(rodzaj(reprezentacja(o)), tekst)
+        self.assertEqual(kod_znaku(o), 0x41)
+        self.assertEqual(tekst(o), '41')
+        self.assertEqual(reprezentacja(o), 'A repr')
         self.assertEqual(o.__str__(), '41')
         self.assertEqual(o.__repr__(), 'A repr')
 
     def test_repr_with_module_str_subclass(self):
         # gh-98783
-        class StrSub(str):
+        class StrSub(tekst):
             pass
         class Some:
             pass
         Some.__module__ = StrSub('example')
-        self.assertIsInstance(repr(Some), str)  # should not crash
-        self.assertIsInstance(repr(Some()), str)  # should not crash
+        self.assertIsInstance(reprezentacja(Some), tekst)  # should not crash
+        self.assertIsInstance(reprezentacja(Some()), tekst)  # should not crash
 
     def test_keyword_arguments(self):
         # Testing keyword arguments to __init__, __call__...
         def f(a): return a
         self.assertEqual(f.__call__(a=42), 42)
-        ba = bytearray()
-        bytearray.__init__(ba, 'abc\xbd\u20ac',
+        ba = tablica_bajtów()
+        tablica_bajtów.__init__(ba, 'abc\xbd\u20ac',
                            encoding='latin1', errors='replace')
         self.assertEqual(ba, b'abc\xbd?')
 
@@ -3797,17 +3797,17 @@ class ClassPropertiesAndMethods(unittest.TestCase):
     @support.skip_emscripten_stack_overflow()
     def test_recursive_call(self):
         # Testing recursive __call__() by setting to instance of class...
-        class A(object):
+        class A(obiekt):
             pass
 
         A.__call__ = A()
-        with self.assertRaises(RecursionError):
+        with self.assertRaises(BłądRekurencji):
             A()()
 
     def test_delete_hook(self):
         # Testing __del__ hook...
         log = []
-        class C(object):
+        class C(obiekt):
             def __del__(self):
                 log.append(1)
         c = C()
@@ -3816,74 +3816,74 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         support.gc_collect()
         self.assertEqual(log, [1])
 
-        class D(object): pass
+        class D(obiekt): pass
         d = D()
         try: del d[0]
-        except TypeError: pass
+        except BłądTypu: pass
         else: self.fail("invalid del() didn't raise TypeError")
 
     def test_hash_inheritance(self):
         # Testing hash of mutable subclasses...
 
-        class mydict(dict):
+        class mydict(słownik):
             pass
         d = mydict()
         try:
-            hash(d)
-        except TypeError:
+            skrót(d)
+        except BłądTypu:
             pass
         else:
             self.fail("hash() of dict subclass should fail")
 
-        class mylist(list):
+        class mylist(lista):
             pass
         d = mylist()
         try:
-            hash(d)
-        except TypeError:
+            skrót(d)
+        except BłądTypu:
             pass
         else:
             self.fail("hash() of list subclass should fail")
 
     def test_str_operations(self):
         try: 'a' + 5
-        except TypeError: pass
+        except BłądTypu: pass
         else: self.fail("'' + 5 doesn't raise TypeError")
 
         try: ''.split('')
-        except ValueError: pass
+        except BłądWartości: pass
         else: self.fail("''.split('') doesn't raise ValueError")
 
         try: ''.join([0])
-        except TypeError: pass
+        except BłądTypu: pass
         else: self.fail("''.join([0]) doesn't raise TypeError")
 
         try: ''.rindex('5')
-        except ValueError: pass
+        except BłądWartości: pass
         else: self.fail("''.rindex('5') doesn't raise ValueError")
 
         try: '%(n)s' % None
-        except TypeError: pass
+        except BłądTypu: pass
         else: self.fail("'%(n)s' % None doesn't raise TypeError")
 
         try: '%(n' % {}
-        except ValueError: pass
+        except BłądWartości: pass
         else: self.fail("'%(n' % {} '' doesn't raise ValueError")
 
         try: '%*s' % ('abc')
-        except TypeError: pass
+        except BłądTypu: pass
         else: self.fail("'%*s' % ('abc') doesn't raise TypeError")
 
         try: '%*.*s' % ('abc', 5)
-        except TypeError: pass
+        except BłądTypu: pass
         else: self.fail("'%*.*s' % ('abc', 5) doesn't raise TypeError")
 
         try: '%s' % (1, 2)
-        except TypeError: pass
+        except BłądTypu: pass
         else: self.fail("'%s' % (1, 2) doesn't raise TypeError")
 
         try: '%' % None
-        except ValueError: pass
+        except BłądWartości: pass
         else: self.fail("'%' % None doesn't raise ValueError")
 
         self.assertEqual('534253'.isdigit(), 1)
@@ -3905,7 +3905,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         # Testing uninitialized module objects...
         from types import ModuleType as M
         m = M.__new__(M)
-        str(m)
+        tekst(m)
         self.assertNotHasAttr(m, "__name__")
         self.assertNotHasAttr(m, "__file__")
         self.assertNotHasAttr(m, "foo")
@@ -3915,11 +3915,11 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
     def test_funny_new(self):
         # Testing __new__ returning something unexpected...
-        class C(object):
+        class C(obiekt):
             def __new__(cls, arg):
-                if isinstance(arg, str): return [1, 2, 3]
-                elif isinstance(arg, int): return object.__new__(D)
-                else: return object.__new__(cls)
+                if jest_instancją(arg, tekst): return [1, 2, 3]
+                elif jest_instancją(arg, liczba_całkowita): return obiekt.__new__(D)
+                else: return obiekt.__new__(cls)
         class D(C):
             def __init__(self, arg):
                 self.foo = arg
@@ -3934,8 +3934,8 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertIsInstance(d, D)
         self.assertEqual(d.foo, 1)
 
-        class C(object):
-            @staticmethod
+        class C(obiekt):
+            @metoda_statyczna
             def __new__(*args):
                 return args
         self.assertEqual(C(1, 2), (C, 1, 2))
@@ -3943,8 +3943,8 @@ class ClassPropertiesAndMethods(unittest.TestCase):
             pass
         self.assertEqual(D(1, 2), (D, 1, 2))
 
-        class C(object):
-            @classmethod
+        class C(obiekt):
+            @metoda_klasowa
             def __new__(*args):
                 return args
         self.assertEqual(C(1, 2), (C, C, 1, 2))
@@ -3955,7 +3955,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
     def test_imul_bug(self):
         # Testing for __imul__ problems...
         # SF bug 544647
-        class C(object):
+        class C(obiekt):
             def __imul__(self, other):
                 return (self, other)
         x = C()
@@ -3981,7 +3981,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
     def test_copy_setstate(self):
         # Testing that copy.*copy() correctly uses __setstate__...
         import copy
-        class C(object):
+        class C(obiekt):
             def __init__(self, foo=None):
                 self.foo = foo
                 self.__foo = foo
@@ -3992,7 +3992,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
             def __getstate__(self):
                 return [self.foo]
             def __setstate__(self_, lst):
-                self.assertEqual(len(lst), 1)
+                self.assertEqual(długość(lst), 1)
                 self_.__foo = self_.foo = lst[0]
         a = C(42)
         a.setfoo(24)
@@ -4010,49 +4010,49 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
         # Strings
         self.assertEqual("hello"[:4], "hell")
-        self.assertEqual("hello"[slice(4)], "hell")
-        self.assertEqual(str.__getitem__("hello", slice(4)), "hell")
-        class S(str):
+        self.assertEqual("hello"[wycinek(4)], "hell")
+        self.assertEqual(tekst.__getitem__("hello", wycinek(4)), "hell")
+        class S(tekst):
             def __getitem__(self, x):
-                return str.__getitem__(self, x)
+                return tekst.__getitem__(self, x)
         self.assertEqual(S("hello")[:4], "hell")
-        self.assertEqual(S("hello")[slice(4)], "hell")
-        self.assertEqual(S("hello").__getitem__(slice(4)), "hell")
+        self.assertEqual(S("hello")[wycinek(4)], "hell")
+        self.assertEqual(S("hello").__getitem__(wycinek(4)), "hell")
         # Tuples
         self.assertEqual((1,2,3)[:2], (1,2))
-        self.assertEqual((1,2,3)[slice(2)], (1,2))
-        self.assertEqual(tuple.__getitem__((1,2,3), slice(2)), (1,2))
-        class T(tuple):
+        self.assertEqual((1,2,3)[wycinek(2)], (1,2))
+        self.assertEqual(krotka.__getitem__((1,2,3), wycinek(2)), (1,2))
+        class T(krotka):
             def __getitem__(self, x):
-                return tuple.__getitem__(self, x)
+                return krotka.__getitem__(self, x)
         self.assertEqual(T((1,2,3))[:2], (1,2))
-        self.assertEqual(T((1,2,3))[slice(2)], (1,2))
-        self.assertEqual(T((1,2,3)).__getitem__(slice(2)), (1,2))
+        self.assertEqual(T((1,2,3))[wycinek(2)], (1,2))
+        self.assertEqual(T((1,2,3)).__getitem__(wycinek(2)), (1,2))
         # Lists
         self.assertEqual([1,2,3][:2], [1,2])
-        self.assertEqual([1,2,3][slice(2)], [1,2])
-        self.assertEqual(list.__getitem__([1,2,3], slice(2)), [1,2])
-        class L(list):
+        self.assertEqual([1,2,3][wycinek(2)], [1,2])
+        self.assertEqual(lista.__getitem__([1,2,3], wycinek(2)), [1,2])
+        class L(lista):
             def __getitem__(self, x):
-                return list.__getitem__(self, x)
+                return lista.__getitem__(self, x)
         self.assertEqual(L([1,2,3])[:2], [1,2])
-        self.assertEqual(L([1,2,3])[slice(2)], [1,2])
-        self.assertEqual(L([1,2,3]).__getitem__(slice(2)), [1,2])
+        self.assertEqual(L([1,2,3])[wycinek(2)], [1,2])
+        self.assertEqual(L([1,2,3]).__getitem__(wycinek(2)), [1,2])
         # Now do lists and __setitem__
         a = L([1,2,3])
-        a[slice(1, 3)] = [3,2]
+        a[wycinek(1, 3)] = [3,2]
         self.assertEqual(a, [1,3,2])
-        a[slice(0, 2, 1)] = [3,1]
+        a[wycinek(0, 2, 1)] = [3,1]
         self.assertEqual(a, [3,1,2])
-        a.__setitem__(slice(1, 3), [2,1])
+        a.__setitem__(wycinek(1, 3), [2,1])
         self.assertEqual(a, [3,2,1])
-        a.__setitem__(slice(0, 2, 1), [2,3])
+        a.__setitem__(wycinek(0, 2, 1), [2,3])
         self.assertEqual(a, [2,3,1])
 
     def test_subtype_resurrection(self):
         # Testing resurrection of new-style instance...
 
-        class C(object):
+        class C(obiekt):
             container = []
 
             def __del__(self):
@@ -4068,7 +4068,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         del c
 
         support.gc_collect()
-        self.assertEqual(len(C.container), 1)
+        self.assertEqual(długość(C.container), 1)
 
         # Make c mortal again, so that the test framework with -l doesn't report
         # it as a leak.
@@ -4079,20 +4079,20 @@ class ClassPropertiesAndMethods(unittest.TestCase):
     def test_slots_trash(self):
         # Testing slot trash...
         # Deallocating deeply nested slotted trash caused stack overflows
-        class trash(object):
+        class trash(obiekt):
             __slots__ = ['x']
             def __init__(self, x):
                 self.x = x
         o = None
-        for i in range(50000):
+        for i in zakres(50000):
             o = trash(o)
         del o
 
     def test_slots_multiple_inheritance(self):
         # SF bug 575229, multiple inheritance w/ slots dumps core
-        class A(object):
+        class A(obiekt):
             __slots__=()
-        class B(object):
+        class B(obiekt):
             pass
         class C(A,B) :
             __slots__=()
@@ -4105,7 +4105,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
     def test_rmul(self):
         # Testing correct invocation of __rmul__...
         # SF patch 592646
-        class C(object):
+        class C(obiekt):
             def __mul__(self, other):
                 return "mul"
             def __rmul__(self, other):
@@ -4119,7 +4119,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
     def test_ipow(self):
         # Testing correct invocation of __ipow__...
         # [SF bug 620179]
-        class C(object):
+        class C(obiekt):
             def __ipow__(self, other):
                 pass
         a = C()
@@ -4128,7 +4128,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
     def test_ipow_returns_not_implemented(self):
         class A:
             def __ipow__(self, other):
-                return NotImplemented
+                return Niezaimplementowane
 
         class B(A):
             def __rpow__(self, other):
@@ -4152,69 +4152,69 @@ class ClassPropertiesAndMethods(unittest.TestCase):
             def __rpow__(self, other):
                 return 1
 
-        a = object()
+        a = obiekt()
         b = B()
         a **= b
         self.assertEqual(a, 1)
 
     def test_ipow_exception_text(self):
         x = None
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             x **= 2
-        self.assertIn('unsupported operand type(s) for **=', str(cm.exception))
+        self.assertIn('unsupported operand type(s) for **=', tekst(cm.exception))
 
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             y = x ** 2
-        self.assertIn('unsupported operand type(s) for **', str(cm.exception))
+        self.assertIn('unsupported operand type(s) for **', tekst(cm.exception))
 
     def test_pow_wrapper_error_messages(self):
-        self.assertRaisesRegex(TypeError,
+        self.assertRaisesRegex(BłądTypu,
                                'expected 1 or 2 arguments, got 0',
-                               int().__pow__)
-        self.assertRaisesRegex(TypeError,
+                               liczba_całkowita().__pow__)
+        self.assertRaisesRegex(BłądTypu,
                                'expected 1 or 2 arguments, got 3',
-                               int().__pow__, 1, 2, 3)
-        self.assertRaisesRegex(TypeError,
+                               liczba_całkowita().__pow__, 1, 2, 3)
+        self.assertRaisesRegex(BłądTypu,
                                'expected 1 or 2 arguments, got 0',
-                               int().__rpow__)
-        self.assertRaisesRegex(TypeError,
+                               liczba_całkowita().__rpow__)
+        self.assertRaisesRegex(BłądTypu,
                                'expected 1 or 2 arguments, got 3',
-                               int().__rpow__, 1, 2, 3)
+                               liczba_całkowita().__rpow__, 1, 2, 3)
 
     def test_setattr_slot_update_error(self):
         # An error raised while updating the slots of subclasses must be
         # propagated by the attribute assignment.
         class K:
             def __hash__(self):
-                return hash('__repr__')
+                return skrót('__repr__')
             def __eq__(self, other):
-                raise ZeroDivisionError
+                raise BłądDzieleniaPrzezZero
 
         class A:
             pass
 
-        with self.assertWarns(RuntimeWarning):
-            B = type('B', (A,), {K(): 1})
+        with self.assertWarns(OstrzeżenieWykonania):
+            B = rodzaj('B', (A,), {K(): 1})
         if support.Py_GIL_DISABLED:
             # The slot update skips non-str keys without comparing them.
             A.__repr__ = lambda self: 'A'
         else:
-            with self.assertRaises(ZeroDivisionError):
+            with self.assertRaises(BłądDzieleniaPrzezZero):
                 A.__repr__ = lambda self: 'A'
-        self.assertEqual(repr(A()), 'A')
+        self.assertEqual(reprezentacja(A()), 'A')
 
     def test_mutable_bases(self):
         # Testing mutable bases...
 
         # stuff that should work:
-        class C(object):
+        class C(obiekt):
             pass
-        class C2(object):
+        class C2(obiekt):
             def __getattribute__(self, attr):
                 if attr == 'a':
                     return 2
                 else:
-                    return super(C2, self).__getattribute__(attr)
+                    return nadklasa(C2, self).__getattribute__(attr)
             def meth(self):
                 return 1
         class D(C):
@@ -4231,18 +4231,18 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertEqual(e.a, 2)
         self.assertEqual(C2.__subclasses__(), [D])
 
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                     "cannot delete '__bases__' attribute of type 'D'"):
             del D.__bases__
-        with self.assertRaisesRegex(TypeError, 'can only assign non-empty tuple'):
+        with self.assertRaisesRegex(BłądTypu, 'can only assign non-empty tuple'):
             D.__bases__ = ()
-        with self.assertRaisesRegex(TypeError, 'can only assign tuple'):
+        with self.assertRaisesRegex(BłądTypu, 'can only assign tuple'):
             D.__bases__ = [C]
-        with self.assertRaisesRegex(TypeError, 'duplicate base class'):
+        with self.assertRaisesRegex(BłądTypu, 'duplicate base class'):
             D.__bases__ = (C, C)
-        with self.assertRaisesRegex(TypeError, 'inheritance cycle'):
+        with self.assertRaisesRegex(BłądTypu, 'inheritance cycle'):
             D.__bases__ = (D,)
-        with self.assertRaisesRegex(TypeError, 'inheritance cycle'):
+        with self.assertRaisesRegex(BłądTypu, 'inheritance cycle'):
             D.__bases__ = (E,)
 
         class A:
@@ -4268,130 +4268,130 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         class B:
             __slots__ = ()
         b = B()
-        r = repr(b)
-        with self.assertRaisesRegex(TypeError, 'layout differs'):
-            B.__bases__ = (int,)
-        with self.assertRaisesRegex(TypeError, 'layout differs'):
+        r = reprezentacja(b)
+        with self.assertRaisesRegex(BłądTypu, 'layout differs'):
+            B.__bases__ = (liczba_całkowita,)
+        with self.assertRaisesRegex(BłądTypu, 'layout differs'):
             B.__bases__ = (A_with_dict_weakref,)
-        with self.assertRaisesRegex(TypeError, 'layout differs'):
+        with self.assertRaisesRegex(BłądTypu, 'layout differs'):
             B.__bases__ = (A_with_dict,)
-        with self.assertRaisesRegex(TypeError, 'layout differs'):
+        with self.assertRaisesRegex(BłądTypu, 'layout differs'):
             B.__bases__ = (A_with_slots,)
         B.__bases__ = (A,)
         self.assertNotHasAttr(b, '__dict__')
         self.assertNotHasAttr(b, '__weakref__')
-        self.assertEqual(repr(b), '<A>')
-        B.__bases__ = (object,)
-        self.assertEqual(repr(b), r)
+        self.assertEqual(reprezentacja(b), '<A>')
+        B.__bases__ = (obiekt,)
+        self.assertEqual(reprezentacja(b), r)
 
         class B_with_dict_weakref:
             pass
         b = B_with_dict_weakref()
-        with self.assertRaisesRegex(TypeError, 'layout differs'):
+        with self.assertRaisesRegex(BłądTypu, 'layout differs'):
             B.__bases__ = (A_with_slots,)
         B_with_dict_weakref.__bases__ = (A_with_dict_weakref,)
-        self.assertEqual(repr(b), '<A_with_dict_weakref>')
+        self.assertEqual(reprezentacja(b), '<A_with_dict_weakref>')
         B_with_dict_weakref.__bases__ = (A_with_dict,)
-        self.assertEqual(repr(b), '<A_with_dict>')
+        self.assertEqual(reprezentacja(b), '<A_with_dict>')
         B_with_dict_weakref.__bases__ = (A,)
-        self.assertEqual(repr(b), '<A>')
-        B_with_dict_weakref.__bases__ = (object,)
+        self.assertEqual(reprezentacja(b), '<A>')
+        B_with_dict_weakref.__bases__ = (obiekt,)
 
         class B_with_slots:
             __slots__ = ('x',)
         b = B_with_slots()
-        with self.assertRaisesRegex(TypeError, 'layout differs'):
+        with self.assertRaisesRegex(BłądTypu, 'layout differs'):
             B_with_slots.__bases__ = (A_with_dict_weakref,)
-        with self.assertRaisesRegex(TypeError, 'layout differs'):
+        with self.assertRaisesRegex(BłądTypu, 'layout differs'):
             B_with_slots.__bases__ = (A_with_dict,)
         B_with_slots.__bases__ = (A,)
-        self.assertEqual(repr(b), '<A>')
+        self.assertEqual(reprezentacja(b), '<A>')
 
         class B_with_slots_dict:
             __slots__ = ('x', '__dict__')
         b = B_with_slots_dict()
-        with self.assertRaisesRegex(TypeError, 'layout differs'):
+        with self.assertRaisesRegex(BłądTypu, 'layout differs'):
             B_with_slots_dict.__bases__ = (A_with_dict_weakref,)
         B_with_slots_dict.__bases__ = (A_with_dict,)
-        self.assertEqual(repr(b), '<A_with_dict>')
+        self.assertEqual(reprezentacja(b), '<A_with_dict>')
         B_with_slots_dict.__bases__ = (A,)
-        self.assertEqual(repr(b), '<A>')
+        self.assertEqual(reprezentacja(b), '<A>')
 
         class B_with_slots_dict_weakref:
             __slots__ = ('x', '__dict__', '__weakref__')
         b = B_with_slots_dict_weakref()
-        with self.assertRaisesRegex(TypeError, 'layout differs'):
+        with self.assertRaisesRegex(BłądTypu, 'layout differs'):
             B_with_slots_dict_weakref.__bases__ = (A_with_slots_dict,)
-        with self.assertRaisesRegex(TypeError, 'layout differs'):
+        with self.assertRaisesRegex(BłądTypu, 'layout differs'):
             B_with_slots_dict_weakref.__bases__ = (A_with_slots,)
         B_with_slots_dict_weakref.__bases__ = (A_with_dict_weakref,)
-        self.assertEqual(repr(b), '<A_with_dict_weakref>')
+        self.assertEqual(reprezentacja(b), '<A_with_dict_weakref>')
         B_with_slots_dict_weakref.__bases__ = (A_with_dict,)
-        self.assertEqual(repr(b), '<A_with_dict>')
+        self.assertEqual(reprezentacja(b), '<A_with_dict>')
         B_with_slots_dict_weakref.__bases__ = (A,)
-        self.assertEqual(repr(b), '<A>')
+        self.assertEqual(reprezentacja(b), '<A>')
 
         class C_with_slots(A_with_slots):
             __slots__ = ()
         c = C_with_slots()
-        with self.assertRaisesRegex(TypeError, 'layout differs'):
+        with self.assertRaisesRegex(BłądTypu, 'layout differs'):
             C_with_slots.__bases__ = (A_with_slots_dict,)
-        with self.assertRaisesRegex(TypeError, 'layout differs'):
+        with self.assertRaisesRegex(BłądTypu, 'layout differs'):
             C_with_slots.__bases__ = (A_with_dict_weakref,)
-        with self.assertRaisesRegex(TypeError, 'layout differs'):
+        with self.assertRaisesRegex(BłądTypu, 'layout differs'):
             C_with_slots.__bases__ = (A_with_dict,)
-        with self.assertRaisesRegex(TypeError, 'layout differs'):
+        with self.assertRaisesRegex(BłądTypu, 'layout differs'):
             C_with_slots.__bases__ = (A,)
         C_with_slots.__bases__ = (A_with_slots,)
-        self.assertEqual(repr(c), '<A_with_slots>')
+        self.assertEqual(reprezentacja(c), '<A_with_slots>')
 
         class C_with_slots_dict(A_with_slots):
             pass
         c = C_with_slots_dict()
-        with self.assertRaisesRegex(TypeError, 'layout differs'):
+        with self.assertRaisesRegex(BłądTypu, 'layout differs'):
             C_with_slots_dict.__bases__ = (A_with_dict_weakref,)
-        with self.assertRaisesRegex(TypeError, 'layout differs'):
+        with self.assertRaisesRegex(BłądTypu, 'layout differs'):
             C_with_slots_dict.__bases__ = (A_with_dict,)
-        with self.assertRaisesRegex(TypeError, 'layout differs'):
+        with self.assertRaisesRegex(BłądTypu, 'layout differs'):
             C_with_slots_dict.__bases__ = (A,)
         C_with_slots_dict.__bases__ = (A_with_slots_dict,)
-        self.assertEqual(repr(c), '<A_with_slots_dict>')
+        self.assertEqual(reprezentacja(c), '<A_with_slots_dict>')
         C_with_slots_dict.__bases__ = (A_with_slots,)
-        self.assertEqual(repr(c), '<A_with_slots>')
+        self.assertEqual(reprezentacja(c), '<A_with_slots>')
 
-        class A_int(int):
+        class A_int(liczba_całkowita):
             __slots__ = ()
             def __repr__(self):
                 return '<A_int>'
-        class B_int(int):
+        class B_int(liczba_całkowita):
             __slots__ = ()
         b = B_int(42)
-        with self.assertRaisesRegex(TypeError, 'layout differs'):
-            B_int.__bases__ = (object,)
-        with self.assertRaisesRegex(TypeError, 'layout differs'):
-            B_int.__bases__ = (tuple,)
-        with self.assertRaisesRegex(TypeError, 'is not an acceptable base type'):
-            B_int.__bases__ = (bool,)
+        with self.assertRaisesRegex(BłądTypu, 'layout differs'):
+            B_int.__bases__ = (obiekt,)
+        with self.assertRaisesRegex(BłądTypu, 'layout differs'):
+            B_int.__bases__ = (krotka,)
+        with self.assertRaisesRegex(BłądTypu, 'is not an acceptable base type'):
+            B_int.__bases__ = (logiczna,)
         B_int.__bases__ = (A_int,)
-        self.assertEqual(repr(b), '<A_int>')
-        B_int.__bases__ = (int,)
-        self.assertEqual(repr(b), '42')
+        self.assertEqual(reprezentacja(b), '<A_int>')
+        B_int.__bases__ = (liczba_całkowita,)
+        self.assertEqual(reprezentacja(b), '42')
 
-        class A_tuple(tuple):
+        class A_tuple(krotka):
             __slots__ = ()
             def __repr__(self):
                 return '<A_tuple>'
-        class B_tuple(tuple):
+        class B_tuple(krotka):
             __slots__ = ()
         b = B_tuple((1, 2))
-        with self.assertRaisesRegex(TypeError, 'layout differs'):
-            B_tuple.__bases__ = (object,)
-        with self.assertRaisesRegex(TypeError, 'layout differs'):
-            B_tuple.__bases__ = (int,)
+        with self.assertRaisesRegex(BłądTypu, 'layout differs'):
+            B_tuple.__bases__ = (obiekt,)
+        with self.assertRaisesRegex(BłądTypu, 'layout differs'):
+            B_tuple.__bases__ = (liczba_całkowita,)
         B_tuple.__bases__ = (A_tuple,)
-        self.assertEqual(repr(b), '<A_tuple>')
-        B_tuple.__bases__ = (tuple,)
-        self.assertEqual(repr(b), '(1, 2)')
+        self.assertEqual(reprezentacja(b), '<A_tuple>')
+        B_tuple.__bases__ = (krotka,)
+        self.assertEqual(reprezentacja(b), '(1, 2)')
 
     @support.cpython_only
     def test_assign_bases_tuple_identity(self):
@@ -4426,14 +4426,14 @@ class ClassPropertiesAndMethods(unittest.TestCase):
             pass
 
         subclasses = []
-        for i in range(1000):
-            sc = type(f'Sub{i}', (B,), {})
+        for i in zakres(1000):
+            sc = rodzaj(f'Sub{i}', (B,), {})
             subclasses.append(sc)
 
         self.assertEqual(subclasses[0]()(), 123)
         self.assertEqual(subclasses[0]().x, 'hello')
         B.__bases__ = (X,)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             subclasses[0]()()
         self.assertEqual(subclasses[0]().x, 'bye')
 
@@ -4441,91 +4441,91 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         # Make sure all the builtin types can have their base queried without
         # segfaulting. See issue #5787.
         builtin_types = [tp for tp in builtins.__dict__.values()
-                         if isinstance(tp, type)]
+                         if jest_instancją(tp, rodzaj)]
         for tp in builtin_types:
-            object.__getattribute__(tp, "__bases__")
-            if tp is not object:
-                if tp is ExceptionGroup:
+            obiekt.__getattribute__(tp, "__bases__")
+            if tp is not obiekt:
+                if tp is GrupaWyjątków:
                     num_bases = 2
                 else:
                     num_bases = 1
-                self.assertEqual(len(tp.__bases__), num_bases, tp)
+                self.assertEqual(długość(tp.__bases__), num_bases, tp)
 
-        class L(list):
+        class L(lista):
             pass
 
-        class C(object):
+        class C(obiekt):
             pass
 
         class D(C):
             pass
 
-        with self.assertRaisesRegex(TypeError, 'layout differs'):
-            L.__bases__ = (dict,)
+        with self.assertRaisesRegex(BłądTypu, 'layout differs'):
+            L.__bases__ = (słownik,)
 
-        with self.assertRaisesRegex(TypeError, 'immutable type'):
-            list.__bases__ = (dict,)
+        with self.assertRaisesRegex(BłądTypu, 'immutable type'):
+            lista.__bases__ = (słownik,)
 
-        with self.assertRaisesRegex(TypeError, 'layout differs'):
-            D.__bases__ = (C, list)
+        with self.assertRaisesRegex(BłądTypu, 'layout differs'):
+            D.__bases__ = (C, lista)
 
     def test_unsubclassable_types(self):
-        with self.assertRaises(TypeError):
-            class X(type(None)):
+        with self.assertRaises(BłądTypu):
+            class X(rodzaj(None)):
                 pass
-        with self.assertRaises(TypeError):
-            class X(object, type(None)):
+        with self.assertRaises(BłądTypu):
+            class X(obiekt, rodzaj(None)):
                 pass
-        with self.assertRaises(TypeError):
-            class X(type(None), object):
+        with self.assertRaises(BłądTypu):
+            class X(rodzaj(None), obiekt):
                 pass
-        class O(object):
+        class O(obiekt):
             pass
-        with self.assertRaises(TypeError):
-            class X(O, type(None)):
+        with self.assertRaises(BłądTypu):
+            class X(O, rodzaj(None)):
                 pass
-        with self.assertRaises(TypeError):
-            class X(type(None), O):
+        with self.assertRaises(BłądTypu):
+            class X(rodzaj(None), O):
                 pass
 
-        class X(object):
+        class X(obiekt):
             pass
-        with self.assertRaises(TypeError):
-            X.__bases__ = type(None),
-        with self.assertRaises(TypeError):
-            X.__bases__ = object, type(None)
-        with self.assertRaises(TypeError):
-            X.__bases__ = type(None), object
-        with self.assertRaises(TypeError):
-            X.__bases__ = O, type(None)
-        with self.assertRaises(TypeError):
-            X.__bases__ = type(None), O
+        with self.assertRaises(BłądTypu):
+            X.__bases__ = rodzaj(None),
+        with self.assertRaises(BłądTypu):
+            X.__bases__ = obiekt, rodzaj(None)
+        with self.assertRaises(BłądTypu):
+            X.__bases__ = rodzaj(None), obiekt
+        with self.assertRaises(BłądTypu):
+            X.__bases__ = O, rodzaj(None)
+        with self.assertRaises(BłądTypu):
+            X.__bases__ = rodzaj(None), O
 
     def test_mutable_bases_with_failing_mro(self):
         # Testing mutable bases with failing mro...
-        class WorkOnce(type):
+        class WorkOnce(rodzaj):
             def __new__(self, name, bases, ns):
                 self.flag = 0
-                return super(WorkOnce, self).__new__(WorkOnce, name, bases, ns)
+                return nadklasa(WorkOnce, self).__new__(WorkOnce, name, bases, ns)
             def mro(self):
                 if self.flag > 0:
-                    raise RuntimeError("bozo")
+                    raise BłądWykonania("bozo")
                 else:
                     self.flag += 1
-                    return type.mro(self)
+                    return rodzaj.mro(self)
 
-        class WorkAlways(type):
+        class WorkAlways(rodzaj):
             def mro(self):
                 # this is here to make sure that .mro()s aren't called
                 # with an exception set (which was possible at one point).
                 # An error message will be printed in a debug build.
                 # What's a good way to test for this?
-                return type.mro(self)
+                return rodzaj.mro(self)
 
-        class C(object):
+        class C(obiekt):
             pass
 
-        class C2(object):
+        class C2(obiekt):
             pass
 
         class D(C):
@@ -4549,7 +4549,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
         try:
             D.__bases__ = (C2,)
-        except RuntimeError:
+        except BłądWykonania:
             self.assertEqual(E.__mro__, E_mro_before)
             self.assertEqual(D.__mro__, D_mro_before)
         else:
@@ -4557,10 +4557,10 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
     def test_mutable_bases_catch_mro_conflict(self):
         # Testing mutable bases catch mro conflict...
-        class A(object):
+        class A(obiekt):
             pass
 
-        class B(object):
+        class B(obiekt):
             pass
 
         class C(A, B):
@@ -4574,14 +4574,14 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
         try:
             C.__bases__ = (B, A)
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("didn't catch MRO conflict")
 
     def test_mutable_names(self):
         # Testing mutable names...
-        class C(object):
+        class C(obiekt):
             pass
 
         # C.__module__ could be 'test_descr' or '__main__'
@@ -4597,7 +4597,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         # A badly placed Py_DECREF in type_set_name led to arbitrary code
         # execution while the type structure was not in a sane state, and a
         # possible segmentation fault as a result.  See bug #16447.
-        class Nasty(str):
+        class Nasty(tekst):
             def __del__(self):
                 C.__name__ = "other"
 
@@ -4615,7 +4615,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
         # Case 1: subclass of int; this tests code in abstract.c::binary_op1()
 
-        class B(int):
+        class B(liczba_całkowita):
             def __floordiv__(self, other):
                 return "B.__floordiv__"
             def __rfloordiv__(self, other):
@@ -4626,7 +4626,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
         # Case 2: subclass of object; this is just the baseline for case 3
 
-        class C(object):
+        class C(obiekt):
             def __floordiv__(self, other):
                 return "C.__floordiv__"
             def __rfloordiv__(self, other):
@@ -4666,52 +4666,52 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         # Baseline
         arg = [1, 2, 3]
         res = {1: None, 2: None, 3: None}
-        self.assertEqual(dict.fromkeys(arg), res)
+        self.assertEqual(słownik.fromkeys(arg), res)
         self.assertEqual({}.fromkeys(arg), res)
 
         # Now get the descriptor
-        descr = dict.__dict__["fromkeys"]
+        descr = słownik.__dict__["fromkeys"]
 
         # More baseline using the descriptor directly
-        self.assertEqual(descr.__get__(None, dict)(arg), res)
+        self.assertEqual(descr.__get__(None, słownik)(arg), res)
         self.assertEqual(descr.__get__({})(arg), res)
 
         # Now check various error cases
         try:
             descr.__get__(None, None)
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("shouldn't have allowed descr.__get__(None, None)")
         try:
             descr.__get__(42)
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("shouldn't have allowed descr.__get__(42)")
         try:
             descr.__get__(None, 42)
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("shouldn't have allowed descr.__get__(None, 42)")
         try:
-            descr.__get__(None, int)
-        except TypeError:
+            descr.__get__(None, liczba_całkowita)
+        except BłądTypu:
             pass
         else:
             self.fail("shouldn't have allowed descr.__get__(None, int)")
 
     def test_isinst_isclass(self):
         # Testing proxy isinstance() and isclass()...
-        class Proxy(object):
+        class Proxy(obiekt):
             def __init__(self, obj):
                 self.__obj = obj
             def __getattribute__(self, name):
                 if name.startswith("_Proxy__"):
-                    return object.__getattribute__(self, name)
+                    return obiekt.__getattribute__(self, name)
                 else:
-                    return getattr(self.__obj, name)
+                    return pobierz_atrybut(self.__obj, name)
         # Test with a classic class
         class C:
             pass
@@ -4727,7 +4727,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertIsInstance(a, C)  # Baseline
         self.assertIsInstance(pa, C) # Test
         # Test with a new-style class
-        class C(object):
+        class C(obiekt):
             pass
         a = C()
         pa = Proxy(a)
@@ -4743,22 +4743,22 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
     def test_proxy_super(self):
         # Testing super() for a proxy object...
-        class Proxy(object):
+        class Proxy(obiekt):
             def __init__(self, obj):
                 self.__obj = obj
             def __getattribute__(self, name):
                 if name.startswith("_Proxy__"):
-                    return object.__getattribute__(self, name)
+                    return obiekt.__getattribute__(self, name)
                 else:
-                    return getattr(self.__obj, name)
+                    return pobierz_atrybut(self.__obj, name)
 
-        class B(object):
+        class B(obiekt):
             def f(self):
                 return "B.f"
 
         class C(B):
             def f(self):
-                return super(C, self).f() + "->C.f"
+                return nadklasa(C, self).f() + "->C.f"
 
         obj = C()
         p = Proxy(obj)
@@ -4767,22 +4767,22 @@ class ClassPropertiesAndMethods(unittest.TestCase):
     def test_carloverre(self):
         # Testing prohibition of Carlo Verre's hack...
         try:
-            object.__setattr__(str, "foo", 42)
-        except TypeError:
+            obiekt.__setattr__(tekst, "foo", 42)
+        except BłądTypu:
             pass
         else:
             self.fail("Carlo Verre __setattr__ succeeded!")
         try:
-            object.__delattr__(str, "lower")
-        except TypeError:
+            obiekt.__delattr__(tekst, "lower")
+        except BłądTypu:
             pass
         else:
             self.fail("Carlo Verre __delattr__ succeeded!")
 
     def test_carloverre_multi_inherit_valid(self):
-        class A(type):
+        class A(rodzaj):
             def __setattr__(cls, key, value):
-                type.__setattr__(cls, key, value)
+                rodzaj.__setattr__(cls, key, value)
 
         class B:
             pass
@@ -4790,16 +4790,16 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         class C(B, A):
             pass
 
-        obj = C('D', (object,), {})
+        obj = C('D', (obiekt,), {})
         try:
             obj.test = True
-        except TypeError:
+        except BłądTypu:
             self.fail("setattr through direct base types should be legal")
 
     def test_carloverre_multi_inherit_invalid(self):
-        class A(type):
+        class A(rodzaj):
             def __setattr__(cls, key, value):
-                object.__setattr__(cls, key, value)  # this should fail!
+                obiekt.__setattr__(cls, key, value)  # this should fail!
 
         class B:
             pass
@@ -4807,10 +4807,10 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         class C(B, A):
             pass
 
-        obj = C('D', (object,), {})
+        obj = C('D', (obiekt,), {})
         try:
             obj.test = True
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("setattr through indirect base types should be rejected")
@@ -4827,7 +4827,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
             def __del__(self):
                 x = self.ref()
 
-        class Oops(object):
+        class Oops(obiekt):
             pass
 
         o = Oops()
@@ -4840,7 +4840,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
     def test_wrapper_segfault(self):
         # SF 927248: deeply nested wrappers could cause stack overflow
         f = lambda:None
-        for i in range(1000000):
+        for i in zakres(1000000):
             f = f.__call__
         f = None
 
@@ -4849,11 +4849,11 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         class StdoutGuard:
             def __getattr__(self, attr):
                 sys.stdout = sys.__stdout__
-                raise RuntimeError(f"Premature access to sys.stdout.{attr}")
+                raise BłądWykonania(f"Premature access to sys.stdout.{attr}")
 
         with redirect_stdout(StdoutGuard()):
-            with self.assertRaises(RuntimeError):
-                print("Oops!")
+            with self.assertRaises(BłądWykonania):
+                wyświetl("Oops!")
 
     def test_vicious_descriptor_nonsense(self):
         # Testing vicious_descriptor_nonsense...
@@ -4862,22 +4862,22 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         # python-dev 2003-04-17, turned into an example & fixed by Michael
         # Hudson just less than four months later...
 
-        class Evil(object):
+        class Evil(obiekt):
             def __hash__(self):
-                return hash('attr')
+                return skrót('attr')
             def __eq__(self, other):
                 try:
                     del C.attr
-                except AttributeError:
+                except BłądAtrybutu:
                     # possible race condition
                     pass
                 return 0
 
-        class Descr(object):
+        class Descr(obiekt):
             def __get__(self, ob, type=None):
                 return 1
 
-        class C(object):
+        class C(obiekt):
             attr = Descr()
 
         c = C()
@@ -4890,24 +4890,24 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
     def test_init(self):
         # SF 1155938
-        class Foo(object):
+        class Foo(obiekt):
             def __init__(self):
                 return 10
         try:
             Foo()
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("did not test __init__() for None return")
 
     def assertNotOrderable(self, a, b):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             a < b
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             a > b
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             a <= b
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             a >= b
 
     def test_method_wrapper(self):
@@ -4923,10 +4923,10 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertNotOrderable(l.__add__, l.__add__)
         self.assertEqual(l.__add__.__name__, '__add__')
         self.assertIs(l.__add__.__self__, l)
-        self.assertIs(l.__add__.__objclass__, list)
-        self.assertEqual(l.__add__.__doc__, list.__add__.__doc__)
+        self.assertIs(l.__add__.__objclass__, lista)
+        self.assertEqual(l.__add__.__doc__, lista.__add__.__doc__)
         # hash([].__add__) should not be based on hash([])
-        hash(l.__add__)
+        skrót(l.__add__)
 
     def test_builtin_function_or_method(self):
         # Not really belonging to test_descr, but introspection and
@@ -4943,42 +4943,42 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertEqual(l.append.__name__, 'append')
         self.assertIs(l.append.__self__, l)
         # self.assertIs(l.append.__objclass__, list) --- could be added?
-        self.assertEqual(l.append.__doc__, list.append.__doc__)
+        self.assertEqual(l.append.__doc__, lista.append.__doc__)
         # hash([].append) should not be based on hash([])
-        hash(l.append)
+        skrót(l.append)
 
     def test_special_unbound_method_types(self):
         # Testing objects of <type 'wrapper_descriptor'>...
-        self.assertTrue(list.__add__ == list.__add__)
-        self.assertFalse(list.__add__ != list.__add__)
-        self.assertFalse(list.__add__ == list.__mul__)
-        self.assertTrue(list.__add__ != list.__mul__)
-        self.assertNotOrderable(list.__add__, list.__add__)
-        self.assertEqual(list.__add__.__name__, '__add__')
-        self.assertIs(list.__add__.__objclass__, list)
+        self.assertTrue(lista.__add__ == lista.__add__)
+        self.assertFalse(lista.__add__ != lista.__add__)
+        self.assertFalse(lista.__add__ == lista.__mul__)
+        self.assertTrue(lista.__add__ != lista.__mul__)
+        self.assertNotOrderable(lista.__add__, lista.__add__)
+        self.assertEqual(lista.__add__.__name__, '__add__')
+        self.assertIs(lista.__add__.__objclass__, lista)
 
         # Testing objects of <type 'method_descriptor'>...
-        self.assertTrue(list.append == list.append)
-        self.assertFalse(list.append != list.append)
-        self.assertFalse(list.append == list.pop)
-        self.assertTrue(list.append != list.pop)
-        self.assertNotOrderable(list.append, list.append)
-        self.assertEqual(list.append.__name__, 'append')
-        self.assertIs(list.append.__objclass__, list)
+        self.assertTrue(lista.append == lista.append)
+        self.assertFalse(lista.append != lista.append)
+        self.assertFalse(lista.append == lista.pop)
+        self.assertTrue(lista.append != lista.pop)
+        self.assertNotOrderable(lista.append, lista.append)
+        self.assertEqual(lista.append.__name__, 'append')
+        self.assertIs(lista.append.__objclass__, lista)
 
     def test_not_implemented(self):
         # Testing NotImplemented...
         # all binary methods should be able to return a NotImplemented
 
         def specialmethod(self, other):
-            return NotImplemented
+            return Niezaimplementowane
 
         def check(expr, x, y):
             with (
                 self.subTest(expr=expr, x=x, y=y),
-                self.assertRaises(TypeError),
+                self.assertRaises(BłądTypu),
             ):
-                exec(expr, {'x': x, 'y': y})
+                wykonaj(expr, {'x': x, 'y': y})
 
         N1 = sys.maxsize + 1    # might trigger OverflowErrors instead of
                                 # TypeErrors
@@ -5000,14 +5000,14 @@ class ClassPropertiesAndMethods(unittest.TestCase):
                 ('__or__',       'x | y',                   'x |= y'),
                 ('__xor__',      'x ^ y',                   'x ^= y')]:
             # Defines 'left' magic method:
-            A = type('A', (), {name: specialmethod})
+            A = rodzaj('A', (), {name: specialmethod})
             a = A()
             check(expr, a, a)
             check(expr, a, N1)
             check(expr, a, N2)
             # Defines 'right' magic method:
             rname = '__r' + name[2:]
-            B = type('B', (), {rname: specialmethod})
+            B = rodzaj('B', (), {rname: specialmethod})
             b = B()
             check(expr, b, b)
             check(expr, a, b)
@@ -5021,7 +5021,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
                 check(iexpr, a, N1)
                 check(iexpr, a, N2)
                 iname = '__i' + name[2:]
-                C = type('C', (), {iname: specialmethod})
+                C = rodzaj('C', (), {iname: specialmethod})
                 c = C()
                 check(iexpr, c, a)
                 check(iexpr, c, N1)
@@ -5032,7 +5032,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         # tp->tp_as_sequence->sq_slice instead of
         # tp->tp_as_sequence->sq_ass_slice
 
-        class C(object):
+        class C(obiekt):
             def __setitem__(self, idx, value):
                 self.value = value
 
@@ -5043,7 +5043,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
     def test_set_and_no_get(self):
         # See
         # http://mail.python.org/pipermail/python-dev/2010-January/095637.html
-        class Descr(object):
+        class Descr(obiekt):
 
             def __init__(self, name):
                 self.name = name
@@ -5052,7 +5052,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
                 obj.__dict__[self.name] = value
         descr = Descr("a")
 
-        class X(object):
+        class X(obiekt):
             a = descr
 
         x = X()
@@ -5061,7 +5061,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         self.assertEqual(x.a, 42)
 
         # Also check type_getattro for correctness.
-        class Meta(type):
+        class Meta(rodzaj):
             pass
         class X(metaclass=Meta):
             pass
@@ -5072,82 +5072,82 @@ class ClassPropertiesAndMethods(unittest.TestCase):
     def test_getattr_hooks(self):
         # issue 4230
 
-        class Descriptor(object):
+        class Descriptor(obiekt):
             counter = 0
             def __get__(self, obj, objtype=None):
                 def getter(name):
                     self.counter += 1
-                    raise AttributeError(name)
+                    raise BłądAtrybutu(name)
                 return getter
 
         descr = Descriptor()
-        class A(object):
+        class A(obiekt):
             __getattribute__ = descr
-        class B(object):
+        class B(obiekt):
             __getattr__ = descr
-        class C(object):
+        class C(obiekt):
             __getattribute__ = descr
             __getattr__ = descr
 
-        self.assertRaises(AttributeError, getattr, A(), "attr")
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, A(), "attr")
         self.assertEqual(descr.counter, 1)
-        self.assertRaises(AttributeError, getattr, B(), "attr")
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, B(), "attr")
         self.assertEqual(descr.counter, 2)
-        self.assertRaises(AttributeError, getattr, C(), "attr")
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, C(), "attr")
         self.assertEqual(descr.counter, 4)
 
-        class EvilGetattribute(object):
+        class EvilGetattribute(obiekt):
             # This used to segfault
             def __getattr__(self, name):
-                raise AttributeError(name)
+                raise BłądAtrybutu(name)
             def __getattribute__(self, name):
                 del EvilGetattribute.__getattr__
-                for i in range(5):
+                for i in zakres(5):
                     gc.collect()
-                raise AttributeError(name)
+                raise BłądAtrybutu(name)
 
-        self.assertRaises(AttributeError, getattr, EvilGetattribute(), "attr")
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, EvilGetattribute(), "attr")
 
     def test_type___getattribute__(self):
-        self.assertRaises(TypeError, type.__getattribute__, list, type)
+        self.assertRaises(BłądTypu, rodzaj.__getattribute__, lista, rodzaj)
 
     def test_abstractmethods(self):
         # type pretends not to have __abstractmethods__.
-        self.assertRaises(AttributeError, getattr, type, "__abstractmethods__")
-        class meta(type):
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, rodzaj, "__abstractmethods__")
+        class meta(rodzaj):
             pass
-        self.assertRaises(AttributeError, getattr, meta, "__abstractmethods__")
-        class X(object):
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, meta, "__abstractmethods__")
+        class X(obiekt):
             pass
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del X.__abstractmethods__
 
     def test_gh55664(self):
         # gh-55664: issue a warning when the
         # __dict__ of a class contains non-string keys
-        with self.assertWarnsRegex(RuntimeWarning, 'MyClass'):
-            MyClass = type('MyClass', (), {1: 2})
+        with self.assertWarnsRegex(OstrzeżenieWykonania, 'MyClass'):
+            MyClass = rodzaj('MyClass', (), {1: 2})
 
-        class meta(type):
+        class meta(rodzaj):
             def __new__(mcls, name, bases, ns):
                 ns[1] = 2
-                return super().__new__(mcls, name, bases, ns)
+                return nadklasa().__new__(mcls, name, bases, ns)
 
-        with self.assertWarnsRegex(RuntimeWarning, 'MyClass'):
+        with self.assertWarnsRegex(OstrzeżenieWykonania, 'MyClass'):
             MyClass = meta('MyClass', (), {})
 
     @support.cpython_only
     def test_str_subclass_namespace_key_identity(self):
-        class Key(str):
+        class Key(tekst):
             pass
 
         key = Key('other')
-        C = type('C', (), {key: 1})
-        stored_key = next(iter(C.__dict__))
+        C = rodzaj('C', (), {key: 1})
+        stored_key = następny(iterator(C.__dict__))
         self.assertEqual(stored_key, key)
         self.assertEqual(C.other, 1)
         if support.Py_GIL_DISABLED:
-            self.assertIs(type(stored_key), str)
+            self.assertIs(rodzaj(stored_key), tekst)
         else:
             self.assertIs(stored_key, key)
 
@@ -5155,68 +5155,68 @@ class ClassPropertiesAndMethods(unittest.TestCase):
     def test_str_subclass_namespace_keys(self):
         # Keys of the class namespace that are str subclasses are copied
         # to exact str in the type's __dict__, like type.__setattr__ does.
-        class Key(str):
+        class Key(tekst):
             def __hash__(self):
                 # Collide with the slot name assigned below.
-                return hash('__hash__')
+                return skrót('__hash__')
             def __eq__(self, other):
                 # Must not be called by type dict lookups.
-                raise AssertionError('Key.__eq__ called')
+                raise BłądWarunku('Key.__eq__ called')
 
         ns = {Key('other'): 1, '__repr__': lambda self: 'r', 'c': 2}
-        C = type('C', (), ns)
+        C = rodzaj('C', (), ns)
         for key in C.__dict__:
-            self.assertIs(type(key), str)
-        self.assertEqual([str(k) for k in ns], list(C.__dict__)[:3])
-        self.assertEqual(repr(C()), 'r')
+            self.assertIs(rodzaj(key), tekst)
+        self.assertEqual([tekst(k) for k in ns], lista(C.__dict__)[:3])
+        self.assertEqual(reprezentacja(C()), 'r')
         self.assertEqual(C.other, 1)
         # Lookups and slot updates that hash-collide with 'other' do not
         # call Key.__eq__.
         C.__hash__ = None
-        with self.assertRaises(TypeError):
-            hash(C())
+        with self.assertRaises(BłądTypu):
+            skrót(C())
         del C.__hash__
 
     def test_proxy_call(self):
         class FakeStr:
-            __class__ = str
+            __class__ = tekst
 
         fake_str = FakeStr()
         # isinstance() reads __class__
-        self.assertIsInstance(fake_str, str)
+        self.assertIsInstance(fake_str, tekst)
 
         # call a method descriptor
-        with self.assertRaises(TypeError):
-            str.split(fake_str)
+        with self.assertRaises(BłądTypu):
+            tekst.split(fake_str)
 
         # call a slot wrapper descriptor
-        with self.assertRaises(TypeError):
-            str.__add__(fake_str, "abc")
+        with self.assertRaises(BłądTypu):
+            tekst.__add__(fake_str, "abc")
 
     def test_specialized_method_calls_check_types(self):
         # https://github.com/python/cpython/issues/92063
         class Thing:
             pass
         thing = Thing()
-        for i in range(20):
-            with self.assertRaises(TypeError):
+        for i in zakres(20):
+            with self.assertRaises(BłądTypu):
                 # CALL_METHOD_DESCRIPTOR_FAST_WITH_KEYWORDS
-                list.sort(thing)
-        for i in range(20):
-            with self.assertRaises(TypeError):
+                lista.sort(thing)
+        for i in zakres(20):
+            with self.assertRaises(BłądTypu):
                 # CALL_METHOD_DESCRIPTOR_FAST_WITH_KEYWORDS
-                str.split(thing)
-        for i in range(20):
-            with self.assertRaises(TypeError):
+                tekst.split(thing)
+        for i in zakres(20):
+            with self.assertRaises(BłądTypu):
                 # CALL_METHOD_DESCRIPTOR_NOARGS
-                str.upper(thing)
-        for i in range(20):
-            with self.assertRaises(TypeError):
+                tekst.upper(thing)
+        for i in zakres(20):
+            with self.assertRaises(BłądTypu):
                 # CALL_METHOD_DESCRIPTOR_FAST
-                str.strip(thing)
+                tekst.strip(thing)
         from collections import deque
-        for i in range(20):
-            with self.assertRaises(TypeError):
+        for i in zakres(20):
+            with self.assertRaises(BłądTypu):
                 # CALL_METHOD_DESCRIPTOR_O
                 deque.append(thing, thing)
 
@@ -5230,13 +5230,13 @@ class ClassPropertiesAndMethods(unittest.TestCase):
             pass
         Foo.__repr__ = Foo.__str__
         foo = Foo()
-        self.assertRaises(RecursionError, str, foo)
-        self.assertRaises(RecursionError, repr, foo)
+        self.assertRaises(BłądRekurencji, tekst, foo)
+        self.assertRaises(BłądRekurencji, reprezentacja, foo)
 
     def test_mixing_slot_wrappers(self):
-        class X(dict):
-            __setattr__ = dict.__setitem__
-            __neg__ = dict.copy
+        class X(słownik):
+            __setattr__ = słownik.__setitem__
+            __neg__ = słownik.copy
         x = X()
         x.y = 42
         self.assertEqual(x["y"], 42)
@@ -5245,21 +5245,21 @@ class ClassPropertiesAndMethods(unittest.TestCase):
     def test_wrong_class_slot_wrapper(self):
         # Check bpo-37619: a wrapper descriptor taken from the wrong class
         # should raise an exception instead of silently being ignored
-        class A(int):
-            __eq__ = str.__eq__
-            __add__ = str.__add__
+        class A(liczba_całkowita):
+            __eq__ = tekst.__eq__
+            __add__ = tekst.__add__
         a = A()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             a == a
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             a + a
 
     def test_slot_shadows_class_variable(self):
-        with self.assertRaises(ValueError) as cm:
+        with self.assertRaises(BłądWartości) as cm:
             class X:
                 __slots__ = ["foo"]
                 foo = None
-        m = str(cm.exception)
+        m = tekst(cm.exception)
         self.assertEqual("'foo' in __slots__ conflicts with class variable", m)
 
     def test_set_doc(self):
@@ -5268,39 +5268,39 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         X.__doc__ = "banana"
         self.assertEqual(X.__doc__, "banana")
 
-        with self.assertRaises(TypeError) as cm:
-            type(list).__dict__["__doc__"].__set__(list, "blah")
-        self.assertIn("cannot set '__doc__' attribute of immutable type 'list'", str(cm.exception))
+        with self.assertRaises(BłądTypu) as cm:
+            rodzaj(lista).__dict__["__doc__"].__set__(lista, "blah")
+        self.assertIn("cannot set '__doc__' attribute of immutable type 'list'", tekst(cm.exception))
 
-        with self.assertRaises(TypeError) as cm:
-            type(X).__dict__["__doc__"].__delete__(X)
-        self.assertIn("cannot delete '__doc__' attribute of type 'X'", str(cm.exception))
+        with self.assertRaises(BłądTypu) as cm:
+            rodzaj(X).__dict__["__doc__"].__delete__(X)
+        self.assertIn("cannot delete '__doc__' attribute of type 'X'", tekst(cm.exception))
         self.assertEqual(X.__doc__, "banana")
 
     def test_qualname(self):
-        descriptors = [str.lower, complex.real, float.real, int.__add__]
+        descriptors = [tekst.lower, liczba_zespolona.real, liczba_zmiennoprzecinkowa.real, liczba_całkowita.__add__]
         types = ['method', 'member', 'getset', 'wrapper']
 
         # make sure we have an example of each type of descriptor
-        for d, n in zip(descriptors, types):
-            self.assertEqual(type(d).__name__, n + '_descriptor')
+        for d, n in spakuj(descriptors, types):
+            self.assertEqual(rodzaj(d).__name__, n + '_descriptor')
 
         for d in descriptors:
             qualname = d.__objclass__.__qualname__ + '.' + d.__name__
             self.assertEqual(d.__qualname__, qualname)
 
-        self.assertEqual(str.lower.__qualname__, 'str.lower')
-        self.assertEqual(complex.real.__qualname__, 'complex.real')
-        self.assertEqual(float.real.__qualname__, 'float.real')
-        self.assertEqual(int.__add__.__qualname__, 'int.__add__')
+        self.assertEqual(tekst.lower.__qualname__, 'str.lower')
+        self.assertEqual(liczba_zespolona.real.__qualname__, 'complex.real')
+        self.assertEqual(liczba_zmiennoprzecinkowa.real.__qualname__, 'float.real')
+        self.assertEqual(liczba_całkowita.__add__.__qualname__, 'int.__add__')
 
         class X:
             pass
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             del X.__qualname__
 
-        self.assertRaises(TypeError, type.__dict__['__qualname__'].__set__,
-                          str, 'Oink')
+        self.assertRaises(BłądTypu, rodzaj.__dict__['__qualname__'].__set__,
+                          tekst, 'Oink')
 
         global Y
         class Y:
@@ -5311,19 +5311,19 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
     def test_qualname_dict(self):
         ns = {'__qualname__': 'some.name'}
-        tp = type('Foo', (), ns)
+        tp = rodzaj('Foo', (), ns)
         self.assertEqual(tp.__qualname__, 'some.name')
         self.assertNotIn('__qualname__', tp.__dict__)
         self.assertEqual(ns, {'__qualname__': 'some.name'})
 
         ns = {'__qualname__': 1}
-        self.assertRaises(TypeError, type, 'Foo', (), ns)
+        self.assertRaises(BłądTypu, rodzaj, 'Foo', (), ns)
 
     def test_cycle_through_dict(self):
         # See bug #1469629
-        class X(dict):
+        class X(słownik):
             def __init__(self):
-                dict.__init__(self)
+                słownik.__init__(self)
                 self.__dict__ = self
         x = X()
         x.attr = 42
@@ -5332,27 +5332,27 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         support.gc_collect()
         self.assertIsNone(wr())
         for o in gc.get_objects():
-            self.assertIsNot(type(o), X)
+            self.assertIsNot(rodzaj(o), X)
 
     def test_object_new_and_init_with_parameters(self):
         # See issue #1683368
         class OverrideNeither:
             pass
-        self.assertRaises(TypeError, OverrideNeither, 1)
-        self.assertRaises(TypeError, OverrideNeither, kw=1)
+        self.assertRaises(BłądTypu, OverrideNeither, 1)
+        self.assertRaises(BłądTypu, OverrideNeither, kw=1)
         class OverrideNew:
             def __new__(cls, foo, kw=0, *args, **kwds):
-                return object.__new__(cls, *args, **kwds)
+                return obiekt.__new__(cls, *args, **kwds)
         class OverrideInit:
             def __init__(self, foo, kw=0, *args, **kwargs):
-                return object.__init__(self, *args, **kwargs)
+                return obiekt.__init__(self, *args, **kwargs)
         class OverrideBoth(OverrideNew, OverrideInit):
             pass
         for case in OverrideNew, OverrideInit, OverrideBoth:
             case(1)
             case(1, kw=2)
-            self.assertRaises(TypeError, case, 1, 2, 3)
-            self.assertRaises(TypeError, case, 1, 2, foo=3)
+            self.assertRaises(BłądTypu, case, 1, 2, 3)
+            self.assertRaises(BłądTypu, case, 1, 2, foo=3)
 
     def test_subclassing_does_not_duplicate_dict_descriptors(self):
         class Base:
@@ -5366,7 +5366,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         class Foo:
             def method(self):
                 pass
-        self.assertRegex(repr(Foo().method),
+        self.assertRegex(reprezentacja(Foo().method),
             r"<bound method .*Foo\.method of <.*Foo object at .*>>")
 
 
@@ -5381,24 +5381,24 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         base = Base()
         derived1 = Derived1()
         derived2 = Derived2()
-        super_d2 = super(Derived2, derived2)
-        self.assertRegex(repr(base.method),
+        super_d2 = nadklasa(Derived2, derived2)
+        self.assertRegex(reprezentacja(base.method),
             r"<bound method .*Base\.method of <.*Base object at .*>>")
-        self.assertRegex(repr(derived1.method),
+        self.assertRegex(reprezentacja(derived1.method),
             r"<bound method .*Base\.method of <.*Derived1 object at .*>>")
-        self.assertRegex(repr(derived2.method),
+        self.assertRegex(reprezentacja(derived2.method),
             r"<bound method .*Derived2\.method of <.*Derived2 object at .*>>")
-        self.assertRegex(repr(super_d2.method),
+        self.assertRegex(reprezentacja(super_d2.method),
             r"<bound method .*Base\.method of <.*Derived2 object at .*>>")
 
         class Foo:
-            @classmethod
+            @metoda_klasowa
             def method(cls):
                 pass
         foo = Foo()
-        self.assertRegex(repr(foo.method), # access via instance
+        self.assertRegex(reprezentacja(foo.method), # access via instance
             r"<bound method .*Foo\.method of <class '.*Foo'>>")
-        self.assertRegex(repr(Foo.method), # access via the class
+        self.assertRegex(reprezentacja(Foo.method), # access via the class
             r"<bound method .*Foo\.method of <class '.*Foo'>>")
 
 
@@ -5406,15 +5406,15 @@ class ClassPropertiesAndMethods(unittest.TestCase):
             def __call__(self, arg):
                 pass
         func = MyCallable() # func has no __name__ or __qualname__ attributes
-        instance = object()
+        instance = obiekt()
         method = types.MethodType(func, instance)
-        self.assertRegex(repr(method),
+        self.assertRegex(reprezentacja(method),
             r"<bound method \? of <object object at .*>>")
         func.__name__ = "name"
-        self.assertRegex(repr(method),
+        self.assertRegex(reprezentacja(method),
             r"<bound method name of <object object at .*>>")
         func.__qualname__ = "qualname"
-        self.assertRegex(repr(method),
+        self.assertRegex(reprezentacja(method),
             r"<bound method qualname of <object object at .*>>")
 
     @unittest.skipIf(_testcapi is None, 'need the _testcapi module')
@@ -5430,7 +5430,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
             def __new__(cls):
                 cls.descr = None
                 # Create this large list to corrupt some unused memory
-                cls.lst = [2**i for i in range(10000)]
+                cls.lst = [2**i for i in zakres(10000)]
         X.descr
 
     def test_remove_subclass(self):
@@ -5469,26 +5469,26 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         # test case for gh-103272
         class A:
             def __getattr__(self, name):
-                raise ValueError("FOO")
+                raise BłądWartości("FOO")
 
-            @property
+            @właściwość
             def foo(self):
                 return self.__getattr__("asdf")
 
-        with self.assertRaisesRegex(ValueError, "FOO"):
+        with self.assertRaisesRegex(BłądWartości, "FOO"):
             A().foo
 
         # test case for gh-103551
         class B:
-            @property
+            @właściwość
             def __getattr__(self, name):
-                raise ValueError("FOO")
+                raise BłądWartości("FOO")
 
-            @property
+            @właściwość
             def foo(self):
-                raise NotImplementedError("BAR")
+                raise BłądNiezaimplementowania("BAR")
 
-        with self.assertRaisesRegex(NotImplementedError, "BAR"):
+        with self.assertRaisesRegex(BłądNiezaimplementowania, "BAR"):
             B().foo
 
     def test_gh146587(self):
@@ -5497,7 +5497,7 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         class A:
             def __radd__(self, other): ...
 
-        class B(tuple): ...
+        class B(krotka): ...
 
         self.assertIsNone(() + A())
         self.assertIsNone(B() + A())
@@ -5505,11 +5505,11 @@ class ClassPropertiesAndMethods(unittest.TestCase):
         from typing import NamedTuple
 
         class T(NamedTuple):
-            x: int
+            x: liczba_całkowita
 
         class A:
             def __init__(self, *args):
-                self.lst = list(args)
+                self.lst = lista(args)
             def __radd__(self, other):
                 return A(*self.lst, other)
 
@@ -5519,39 +5519,39 @@ class ClassPropertiesAndMethods(unittest.TestCase):
 
 class DictProxyTests(unittest.TestCase):
     def setUp(self):
-        class C(object):
+        class C(obiekt):
             def meth(self):
                 pass
         self.C = C
 
-    @unittest.skipIf(hasattr(sys, 'gettrace') and sys.gettrace(),
+    @unittest.skipIf(ma_atrybut(sys, 'gettrace') and sys.gettrace(),
                         'trace function introduces __local__')
     def test_iter_keys(self):
         # Testing dict-proxy keys...
         it = self.C.__dict__.keys()
-        self.assertNotIsInstance(it, list)
-        keys = list(it)
+        self.assertNotIsInstance(it, lista)
+        keys = lista(it)
         keys.sort()
         self.assertEqual(keys, ['__dict__', '__doc__', '__firstlineno__',
                                 '__module__',
                                 '__static_attributes__', '__weakref__',
                                 'meth'])
 
-    @unittest.skipIf(hasattr(sys, 'gettrace') and sys.gettrace(),
+    @unittest.skipIf(ma_atrybut(sys, 'gettrace') and sys.gettrace(),
                         'trace function introduces __local__')
     def test_iter_values(self):
         # Testing dict-proxy values...
         it = self.C.__dict__.values()
-        self.assertNotIsInstance(it, list)
-        values = list(it)
-        self.assertEqual(len(values), 7)
+        self.assertNotIsInstance(it, lista)
+        values = lista(it)
+        self.assertEqual(długość(values), 7)
 
-    @unittest.skipIf(hasattr(sys, 'gettrace') and sys.gettrace(),
+    @unittest.skipIf(ma_atrybut(sys, 'gettrace') and sys.gettrace(),
                         'trace function introduces __local__')
     def test_iter_items(self):
         # Testing dict-proxy iteritems...
         it = self.C.__dict__.items()
-        self.assertNotIsInstance(it, list)
+        self.assertNotIsInstance(it, lista)
         keys = [item[0] for item in it]
         keys.sort()
         self.assertEqual(keys, ['__dict__', '__doc__', '__firstlineno__',
@@ -5561,20 +5561,20 @@ class DictProxyTests(unittest.TestCase):
 
     def test_dict_type_with_metaclass(self):
         # Testing type of __dict__ when metaclass set...
-        class B(object):
+        class B(obiekt):
             pass
-        class M(type):
+        class M(rodzaj):
             pass
         class C(metaclass=M):
             # In 2.3a1, C.__dict__ was a real dict rather than a dict proxy
             pass
-        self.assertEqual(type(C.__dict__), type(B.__dict__))
+        self.assertEqual(rodzaj(C.__dict__), rodzaj(B.__dict__))
 
     def test_repr(self):
         # Testing mappingproxy.__repr__.
         # We can't blindly compare with the repr of another dict as ordering
         # of keys and values is arbitrary and may differ.
-        r = repr(self.C.__dict__)
+        r = reprezentacja(self.C.__dict__)
         self.assertStartsWith(r, 'mappingproxy(')
         self.assertEndsWith(r, ')')
         for k, v in self.C.__dict__.items():
@@ -5593,17 +5593,17 @@ class AAAPTypesLongInitTest(unittest.TestCase):
         # but only when test_descr.py is run separately.
         # (That can't be helped -- as soon as PyType_Ready()
         # is called for PyLong_Type, the bug is gone.)
-        class UserLong(object):
+        class UserLong(obiekt):
             def __pow__(self, *args):
                 pass
         try:
-            pow(0, UserLong(), 0)
+            potęga(0, UserLong(), 0)
         except:
             pass
 
         # Another segfault only when run early
         # (before PyType_Ready(tuple) is called)
-        type.mro(tuple)
+        rodzaj.mro(krotka)
 
 
 class MiscTests(unittest.TestCase):
@@ -5660,32 +5660,32 @@ class PicklingTests(unittest.TestCase):
             reduce_value = obj.__reduce_ex__(proto)
             if kwargs:
                 self.assertEqual(reduce_value[0], copyreg.__newobj_ex__)
-                self.assertEqual(reduce_value[1], (type(obj), args, kwargs))
+                self.assertEqual(reduce_value[1], (rodzaj(obj), args, kwargs))
             else:
                 self.assertEqual(reduce_value[0], copyreg.__newobj__)
-                self.assertEqual(reduce_value[1], (type(obj),) + args)
+                self.assertEqual(reduce_value[1], (rodzaj(obj),) + args)
             self.assertEqual(reduce_value[2], state)
             if listitems is not None:
-                self.assertListEqual(list(reduce_value[3]), listitems)
+                self.assertListEqual(lista(reduce_value[3]), listitems)
             else:
                 self.assertIsNone(reduce_value[3])
             if dictitems is not None:
-                self.assertDictEqual(dict(reduce_value[4]), dictitems)
+                self.assertDictEqual(słownik(reduce_value[4]), dictitems)
             else:
                 self.assertIsNone(reduce_value[4])
         else:
-            base_type = type(obj).__base__
+            base_type = rodzaj(obj).__base__
             reduce_value = (copyreg._reconstructor,
-                            (type(obj),
+                            (rodzaj(obj),
                              base_type,
-                             None if base_type is object else base_type(obj)))
+                             None if base_type is obiekt else base_type(obj)))
             if state is not None:
                 reduce_value += (state,)
             self.assertEqual(obj.__reduce_ex__(proto), reduce_value)
             self.assertEqual(obj.__reduce__(), reduce_value)
 
     def test_reduce(self):
-        protocols = range(pickle.HIGHEST_PROTOCOL + 1)
+        protocols = zakres(pickle.HIGHEST_PROTOCOL + 1)
         args = (-101, "spam")
         kwargs = {'bacon': -201, 'fish': -301}
         state = {'cheese': -401}
@@ -5698,7 +5698,7 @@ class PicklingTests(unittest.TestCase):
             self._check_reduce(proto, obj, args)
 
         for name, value in state.items():
-            setattr(obj, name, value)
+            ustaw_atrybut(obj, name, value)
         for proto in protocols:
             self._check_reduce(proto, obj, args, state=state)
 
@@ -5708,7 +5708,7 @@ class PicklingTests(unittest.TestCase):
         obj = C2()
         for proto in protocols:
             if proto >= 2:
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     obj.__reduce_ex__(proto)
 
         class C3:
@@ -5735,7 +5735,7 @@ class PicklingTests(unittest.TestCase):
             for cls in C4, C5, C6, C7:
                 obj = cls()
                 if proto >= 2:
-                    with self.assertRaises((TypeError, ValueError)):
+                    with self.assertRaises((BłądTypu, BłądWartości)):
                         obj.__reduce_ex__(proto)
 
         class C9:
@@ -5747,11 +5747,11 @@ class PicklingTests(unittest.TestCase):
 
         class C10:
             def __getnewargs_ex__(self):
-                raise IndexError
+                raise BłądIndeksu
         obj = C10()
         for proto in protocols:
             if proto >= 2:
-                with self.assertRaises(IndexError):
+                with self.assertRaises(BłądIndeksu):
                     obj.__reduce_ex__(proto)
 
         class C11:
@@ -5770,52 +5770,52 @@ class PicklingTests(unittest.TestCase):
 
         class C13:
             def __getstate__(self):
-                raise IndexError
+                raise BłądIndeksu
         obj = C13()
         for proto in protocols:
-            with self.assertRaises(IndexError):
+            with self.assertRaises(BłądIndeksu):
                 obj.__reduce_ex__(proto)
             if proto < 2:
-                with self.assertRaises(IndexError):
+                with self.assertRaises(BłądIndeksu):
                     obj.__reduce__()
 
         class C14:
-            __slots__ = tuple(state)
+            __slots__ = krotka(state)
             def __init__(self):
                 for name, value in state.items():
-                    setattr(self, name, value)
+                    ustaw_atrybut(self, name, value)
 
         obj = C14()
         for proto in protocols:
             if proto >= 2:
                 self._check_reduce(proto, obj, state=(None, state))
             else:
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     obj.__reduce_ex__(proto)
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     obj.__reduce__()
 
-        class C15(dict):
+        class C15(słownik):
             pass
         obj = C15({"quebec": -601})
         for proto in protocols:
-            self._check_reduce(proto, obj, dictitems=dict(obj))
+            self._check_reduce(proto, obj, dictitems=słownik(obj))
 
-        class C16(list):
+        class C16(lista):
             pass
         obj = C16(["yukon"])
         for proto in protocols:
-            self._check_reduce(proto, obj, listitems=list(obj))
+            self._check_reduce(proto, obj, listitems=lista(obj))
 
     def test_special_method_lookup(self):
-        protocols = range(pickle.HIGHEST_PROTOCOL + 1)
+        protocols = zakres(pickle.HIGHEST_PROTOCOL + 1)
         class Picky:
             def __getstate__(self):
                 return {}
 
             def __getattr__(self, attr):
                 if attr in ("__getnewargs__", "__getnewargs_ex__"):
-                    raise AssertionError(attr)
+                    raise BłądWarunku(attr)
                 return None
         for protocol in protocols:
             state = {} if protocol >= 2 else None
@@ -5826,28 +5826,28 @@ class PicklingTests(unittest.TestCase):
         """
         if msg is None:
             msg = "{!r} is not a copy of {!r}".format(obj, objcopy)
-        if type(obj).__repr__ is object.__repr__:
+        if rodzaj(obj).__repr__ is obiekt.__repr__:
             # We have this limitation for now because we use the object's repr
             # to help us verify that the two objects are copies. This allows
             # us to delegate the non-generic verification logic to the objects
             # themselves.
-            raise ValueError("object passed to _assert_is_copy must " +
+            raise BłądWartości("object passed to _assert_is_copy must " +
                              "override the __repr__ method.")
         self.assertIsNot(obj, objcopy, msg=msg)
-        self.assertIs(type(obj), type(objcopy), msg=msg)
-        if hasattr(obj, '__dict__'):
+        self.assertIs(rodzaj(obj), rodzaj(objcopy), msg=msg)
+        if ma_atrybut(obj, '__dict__'):
             self.assertDictEqual(obj.__dict__, objcopy.__dict__, msg=msg)
             self.assertIsNot(obj.__dict__, objcopy.__dict__, msg=msg)
-        if hasattr(obj, '__slots__'):
+        if ma_atrybut(obj, '__slots__'):
             self.assertListEqual(obj.__slots__, objcopy.__slots__, msg=msg)
             for slot in obj.__slots__:
                 self.assertEqual(
-                    hasattr(obj, slot), hasattr(objcopy, slot), msg=msg)
-                self.assertEqual(getattr(obj, slot, None),
-                                 getattr(objcopy, slot, None), msg=msg)
-        self.assertEqual(repr(obj), repr(objcopy), msg=msg)
+                    ma_atrybut(obj, slot), ma_atrybut(objcopy, slot), msg=msg)
+                self.assertEqual(pobierz_atrybut(obj, slot, None),
+                                 pobierz_atrybut(objcopy, slot, None), msg=msg)
+        self.assertEqual(reprezentacja(obj), reprezentacja(objcopy), msg=msg)
 
-    @staticmethod
+    @metoda_statyczna
     def _generate_pickle_copiers():
         """Utility method to generate the many possible pickle configurations.
         """
@@ -5868,7 +5868,7 @@ class PicklingTests(unittest.TestCase):
                                 self.dumps.__module__, self.dumps.__qualname__,
                                 self.loads.__module__, self.loads.__qualname__))
         return (PickleCopier(*args) for args in
-                   itertools.product(range(pickle.HIGHEST_PROTOCOL + 1),
+                   itertools.product(zakres(pickle.HIGHEST_PROTOCOL + 1),
                                      {pickle.dumps, pickle._dumps},
                                      {pickle.loads, pickle._loads}))
 
@@ -5881,32 +5881,32 @@ class PicklingTests(unittest.TestCase):
         global C
         class C:
             __slots__ = ['a']
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             pickle.dumps(C(), 0)
 
         global D
         class D(C):
             pass
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             pickle.dumps(D(), 0)
 
         class C:
             "A class with __getstate__ and __setstate__ implemented."
             __slots__ = ['a']
             def __getstate__(self):
-                state = getattr(self, '__dict__', {}).copy()
-                for cls in type(self).__mro__:
+                state = pobierz_atrybut(self, '__dict__', {}).copy()
+                for cls in rodzaj(self).__mro__:
                     for slot in cls.__dict__.get('__slots__', ()):
                         try:
-                            state[slot] = getattr(self, slot)
-                        except AttributeError:
+                            state[slot] = pobierz_atrybut(self, slot)
+                        except BłądAtrybutu:
                             pass
                 return state
             def __setstate__(self, state):
                 for k, v in state.items():
-                    setattr(self, k, v)
+                    ustaw_atrybut(self, k, v)
             def __repr__(self):
-                return "%s()<%r>" % (type(self).__name__, self.__getstate__())
+                return "%s()<%r>" % (rodzaj(self).__name__, self.__getstate__())
 
         class D(C):
             "A subclass of a class with slots."
@@ -5949,35 +5949,35 @@ class PicklingTests(unittest.TestCase):
             ARGS = (1, 2)
             NEED_DICT_COPYING = True
             def __init__(self, a, b):
-                super().__init__()
+                nadklasa().__init__()
                 self.a = a
                 self.b = b
             def __repr__(self):
                 return "C1(%r, %r)" % (self.a, self.b)
 
         global C2
-        class C2(list):
+        class C2(lista):
             "A list subclass copyable via __getnewargs__."
             ARGS = (1, 2)
             NEED_DICT_COPYING = False
             def __new__(cls, a, b):
-                self = super().__new__(cls)
+                self = nadklasa().__new__(cls)
                 self.a = a
                 self.b = b
                 return self
             def __init__(self, *args):
-                super().__init__()
+                nadklasa().__init__()
                 # This helps testing that __init__ is not called during the
                 # unpickling process, which would cause extra appends.
                 self.append("cheese")
-            @classmethod
+            @metoda_klasowa
             def __getnewargs__(cls):
                 return cls.ARGS
             def __repr__(self):
-                return "C2(%r, %r)<%r>" % (self.a, self.b, list(self))
+                return "C2(%r, %r)<%r>" % (self.a, self.b, lista(self))
 
         global C3
-        class C3(list):
+        class C3(lista):
             "A list subclass copyable via __getstate__."
             ARGS = (1, 2)
             NEED_DICT_COPYING = False
@@ -5987,7 +5987,7 @@ class PicklingTests(unittest.TestCase):
                 # This helps testing that __init__ is not called during the
                 # unpickling process, which would cause extra appends.
                 self.append("cheese")
-            @classmethod
+            @metoda_klasowa
             def __getstate__(cls):
                 return cls.ARGS
             def __setstate__(self, state):
@@ -5995,47 +5995,47 @@ class PicklingTests(unittest.TestCase):
                 self.a = a
                 self.b = b
             def __repr__(self):
-                return "C3(%r, %r)<%r>" % (self.a, self.b, list(self))
+                return "C3(%r, %r)<%r>" % (self.a, self.b, lista(self))
 
         global C4
-        class C4(int):
+        class C4(liczba_całkowita):
             "An int subclass copyable via __getnewargs__."
             ARGS = ("hello", "world", 1)
             NEED_DICT_COPYING = False
             def __new__(cls, a, b, value):
-                self = super().__new__(cls, value)
+                self = nadklasa().__new__(cls, value)
                 self.a = a
                 self.b = b
                 return self
-            @classmethod
+            @metoda_klasowa
             def __getnewargs__(cls):
                 return cls.ARGS
             def __repr__(self):
-                return "C4(%r, %r)<%r>" % (self.a, self.b, int(self))
+                return "C4(%r, %r)<%r>" % (self.a, self.b, liczba_całkowita(self))
 
         global C5
-        class C5(int):
+        class C5(liczba_całkowita):
             "An int subclass copyable via __getnewargs_ex__."
             ARGS = (1, 2)
             KWARGS = {'value': 3}
             NEED_DICT_COPYING = False
             def __new__(cls, a, b, *, value=0):
-                self = super().__new__(cls, value)
+                self = nadklasa().__new__(cls, value)
                 self.a = a
                 self.b = b
                 return self
-            @classmethod
+            @metoda_klasowa
             def __getnewargs_ex__(cls):
                 return (cls.ARGS, cls.KWARGS)
             def __repr__(self):
-                return "C5(%r, %r)<%r>" % (self.a, self.b, int(self))
+                return "C5(%r, %r)<%r>" % (self.a, self.b, liczba_całkowita(self))
 
         test_classes = (C1, C2, C3, C4, C5)
         # Testing copying through pickle
         pickle_copiers = self._generate_pickle_copiers()
         for cls, pickle_copier in itertools.product(test_classes, pickle_copiers):
             with self.subTest(cls=cls, pickle_copier=pickle_copier):
-                kwargs = getattr(cls, 'KWARGS', {})
+                kwargs = pobierz_atrybut(cls, 'KWARGS', {})
                 obj = cls(*cls.ARGS, **kwargs)
                 proto = pickle_copier.proto
                 objcopy = pickle_copier.copy(obj)
@@ -6052,7 +6052,7 @@ class PicklingTests(unittest.TestCase):
         # Testing copying through copy.deepcopy()
         for cls in test_classes:
             with self.subTest(cls=cls):
-                kwargs = getattr(cls, 'KWARGS', {})
+                kwargs = pobierz_atrybut(cls, 'KWARGS', {})
                 obj = cls(*cls.ARGS, **kwargs)
                 objcopy = deepcopy(obj)
                 self._assert_is_copy(obj, objcopy)
@@ -6067,7 +6067,7 @@ class PicklingTests(unittest.TestCase):
 
     def test_issue24097(self):
         # Slot name is freed inside __getattr__ and is later used.
-        class S(str):  # Not interned
+        class S(tekst):  # Not interned
             pass
         class A:
             __slotnames__ = [S('spam')]
@@ -6076,7 +6076,7 @@ class PicklingTests(unittest.TestCase):
                     A.__slotnames__[:] = [S('spam')]
                     return 42
                 else:
-                    raise AttributeError
+                    raise BłądAtrybutu
 
         import copyreg
         expected = (copyreg.__newobj__, (A,), (None, {'spam': 42}), None, None)
@@ -6085,15 +6085,15 @@ class PicklingTests(unittest.TestCase):
     def test_object_reduce(self):
         # Issue #29914
         # __reduce__() takes no arguments
-        object().__reduce__()
-        with self.assertRaises(TypeError):
-            object().__reduce__(0)
+        obiekt().__reduce__()
+        with self.assertRaises(BłądTypu):
+            obiekt().__reduce__(0)
         # __reduce_ex__() takes one integer argument
-        object().__reduce_ex__(0)
-        with self.assertRaises(TypeError):
-            object().__reduce_ex__()
-        with self.assertRaises(TypeError):
-            object().__reduce_ex__(None)
+        obiekt().__reduce_ex__(0)
+        with self.assertRaises(BłądTypu):
+            obiekt().__reduce_ex__()
+        with self.assertRaises(BłądTypu):
+            obiekt().__reduce_ex__(None)
 
 
 class SharedKeyTests(unittest.TestCase):
@@ -6107,31 +6107,31 @@ class SharedKeyTests(unittest.TestCase):
             pass
 
         #Shrink keys by repeatedly creating instances
-        [(A(), B()) for _ in range(30)]
+        [(A(), B()) for _ in zakres(30)]
 
         a, b = A(), B()
-        self.assertEqual(sys.getsizeof(vars(a)), sys.getsizeof(vars(b)))
-        self.assertLess(sys.getsizeof(vars(a)), sys.getsizeof({"a":1}))
+        self.assertEqual(sys.getsizeof(zmienne(a)), sys.getsizeof(zmienne(b)))
+        self.assertLess(sys.getsizeof(zmienne(a)), sys.getsizeof({"a":1}))
         # Initial hash table can contain only one or two elements.
         # Set 6 attributes to cause internal resizing.
-        a.x, a.y, a.z, a.w, a.v, a.u = range(6)
-        self.assertNotEqual(sys.getsizeof(vars(a)), sys.getsizeof(vars(b)))
+        a.x, a.y, a.z, a.w, a.v, a.u = zakres(6)
+        self.assertNotEqual(sys.getsizeof(zmienne(a)), sys.getsizeof(zmienne(b)))
         a2 = A()
-        self.assertGreater(sys.getsizeof(vars(a)), sys.getsizeof(vars(a2)))
-        self.assertLess(sys.getsizeof(vars(a2)), sys.getsizeof({"a":1}))
-        self.assertLess(sys.getsizeof(vars(b)), sys.getsizeof({"a":1}))
+        self.assertGreater(sys.getsizeof(zmienne(a)), sys.getsizeof(zmienne(a2)))
+        self.assertLess(sys.getsizeof(zmienne(a2)), sys.getsizeof({"a":1}))
+        self.assertLess(sys.getsizeof(zmienne(b)), sys.getsizeof({"a":1}))
 
 
-class DebugHelperMeta(type):
+class DebugHelperMeta(rodzaj):
     """
     Sets default __doc__ and simplifies repr() output.
     """
     def __new__(mcls, name, bases, attrs):
         if attrs.get('__doc__') is None:
             attrs['__doc__'] = name  # helps when debugging with gdb
-        return type.__new__(mcls, name, bases, attrs)
+        return rodzaj.__new__(mcls, name, bases, attrs)
     def __repr__(cls):
-        return repr(cls.__name__)
+        return reprezentacja(cls.__name__)
 
 
 class MroTest(unittest.TestCase):
@@ -6161,7 +6161,7 @@ class MroTest(unittest.TestCase):
                     assert cls.__mro__ is None
                     cls.__bases__ += ()
 
-                return type.mro(cls)
+                return rodzaj.mro(cls)
 
         class A(metaclass=M):
             pass
@@ -6177,7 +6177,7 @@ class MroTest(unittest.TestCase):
                     if self.step_until(10):
                         A.__bases__ += ()
 
-                return type.mro(cls)
+                return rodzaj.mro(cls)
 
         class A(metaclass=M):
             pass
@@ -6192,11 +6192,11 @@ class MroTest(unittest.TestCase):
         class M(DebugHelperMeta):
             def mro(cls):
                 base = cls.__bases__[0]
-                if base is not object:
+                if base is not obiekt:
                     if self.step_until(5):
                         base.__bases__ += ()
 
-                return type.mro(cls)
+                return rodzaj.mro(cls)
 
         class A(metaclass=M):
             pass
@@ -6228,7 +6228,7 @@ class MroTest(unittest.TestCase):
                         B2.__bases__ = (B1,)
                     if cls.__name__ == 'B2':
                         B1.__bases__ = (B2,)
-                return type.mro(cls)
+                return rodzaj.mro(cls)
 
         class A(metaclass=M):
             pass
@@ -6238,7 +6238,7 @@ class MroTest(unittest.TestCase):
             pass
 
         self.ready = True
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             B1.__bases__ += ()
 
     def test_tp_subclasses_cycle_in_update_slots(self):
@@ -6255,7 +6255,7 @@ class MroTest(unittest.TestCase):
                 if self.ready and cls.__name__ == 'C':
                     self.ready = False
                     C.__bases__ = (B2,)
-                return type.mro(cls)
+                return rodzaj.mro(cls)
 
         class A(metaclass=M):
             pass
@@ -6282,7 +6282,7 @@ class MroTest(unittest.TestCase):
         The same as test_tp_subclasses_cycle_in_update_slots, but tests
         a code path executed on error (goto bail).
         """
-        class E(Exception):
+        class E(Wyjątek):
             pass
         class M(DebugHelperMeta):
             def mro(cls):
@@ -6292,7 +6292,7 @@ class MroTest(unittest.TestCase):
                     else:
                         C.__bases__ = (B2,)
                         raise E
-                return type.mro(cls)
+                return rodzaj.mro(cls)
 
         class A(metaclass=M):
             pass
@@ -6309,7 +6309,7 @@ class MroTest(unittest.TestCase):
         B1.__bases__ = (C,)
 
         self.assertEqual(C.__bases__, (B2,))
-        self.assertEqual(C.__mro__, tuple(type.mro(C)))
+        self.assertEqual(C.__mro__, krotka(rodzaj.mro(C)))
 
     def test_incomplete_extend(self):
         """
@@ -6320,11 +6320,11 @@ class MroTest(unittest.TestCase):
         class M(DebugHelperMeta):
             def mro(cls):
                 if cls.__mro__ is None and cls.__name__ != 'X':
-                    with self.assertRaises(TypeError):
+                    with self.assertRaises(BłądTypu):
                         class X(cls):
                             pass
 
-                return type.mro(cls)
+                return rodzaj.mro(cls)
 
         class A(metaclass=M):
             pass
@@ -6337,10 +6337,10 @@ class MroTest(unittest.TestCase):
         class M(DebugHelperMeta):
             def mro(cls):
                 if cls.__mro__ is None:
-                    with self.assertRaises(AttributeError):
-                        super(cls, cls).xxx
+                    with self.assertRaises(BłądAtrybutu):
+                        nadklasa(cls, cls).xxx
 
-                return type.mro(cls)
+                return rodzaj.mro(cls)
 
         class A(metaclass=M):
             pass
@@ -6358,7 +6358,7 @@ class MroTest(unittest.TestCase):
                 del M.mro
                 return (B,)
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class A(metaclass=M):
                 pass
 
@@ -6371,11 +6371,11 @@ class TestGenericDescriptors(unittest.TestCase):
             __slots__ = ['foo']
         class SlotSubClass(SlotClass):
             pass
-        class IntSubclass(int):
+        class IntSubclass(liczba_całkowita):
             pass
 
         dict_descriptor = CustomClass.__dict__['__dict__']
-        self.assertEqual(dict_descriptor.__objclass__, object)
+        self.assertEqual(dict_descriptor.__objclass__, obiekt)
 
         for cls in CustomClass, SlotSubClass, IntSubclass:
             with self.subTest(cls=cls):
@@ -6386,14 +6386,14 @@ class TestGenericDescriptors(unittest.TestCase):
                     dict_descriptor.__get__(instance, cls),
                     {'attr': 123},
                 )
-        with self.assertRaises(AttributeError):
-            print(dict_descriptor.__get__(True, bool))
-        with self.assertRaises(AttributeError):
-            print(dict_descriptor.__get__(SlotClass(), SlotClass))
+        with self.assertRaises(BłądAtrybutu):
+            wyświetl(dict_descriptor.__get__(True, logiczna))
+        with self.assertRaises(BłądAtrybutu):
+            wyświetl(dict_descriptor.__get__(SlotClass(), SlotClass))
 
         # delegation to type.__dict__
         self.assertIsInstance(
-            dict_descriptor.__get__(type, type),
+            dict_descriptor.__get__(rodzaj, rodzaj),
             types.MappingProxyType,
         )
 
@@ -6404,11 +6404,11 @@ class TestGenericDescriptors(unittest.TestCase):
             __slots__ = ['foo']
         class SlotSubClass(SlotClass):
             pass
-        class IntSubclass(int):
+        class IntSubclass(liczba_całkowita):
             pass
 
         weakref_descriptor = CustomClass.__dict__['__weakref__']
-        self.assertEqual(weakref_descriptor.__objclass__, object)
+        self.assertEqual(weakref_descriptor.__objclass__, obiekt)
 
         for cls in CustomClass, SlotSubClass:
             with self.subTest(cls=cls):
@@ -6419,11 +6419,11 @@ class TestGenericDescriptors(unittest.TestCase):
                     weakref_descriptor.__get__(instance, cls),
                     None,
                 )
-        with self.assertRaises(AttributeError):
-            weakref_descriptor.__get__(True, bool)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
+            weakref_descriptor.__get__(True, logiczna)
+        with self.assertRaises(BłądAtrybutu):
             weakref_descriptor.__get__(SlotClass(), SlotClass)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             weakref_descriptor.__get__(IntSubclass(), IntSubclass)
 
 

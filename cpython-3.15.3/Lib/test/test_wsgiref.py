@@ -68,9 +68,9 @@ def header_app(environ, start_response):
 
 def input_app(func_name, *args):
     def app(e,s):
-        req = getattr(e['wsgi.input'], func_name)(*args)
+        req = pobierz_atrybut(e['wsgi.input'], func_name)(*args)
         s("200 OK", [("Content-Type", "text/plain; charset=utf-8")])
-        if type(req) is list:
+        if rodzaj(req) is lista:
             resp = b";".join(req)
         else:
             resp = req
@@ -80,7 +80,7 @@ def input_app(func_name, *args):
 
 def errors_app(func_name, *args):
     def app(e,s):
-        getattr(e['wsgi.errors'], func_name)(*args)
+        pobierz_atrybut(e['wsgi.errors'], func_name)(*args)
         s("200 OK", [("Content-Type", "text/plain; charset=utf-8")])
         return [b"data"]
     return app
@@ -109,17 +109,17 @@ def compare_generic_iter(make_it, match):
     iterator to be tested (since this may test the iterator twice)."""
 
     it = make_it()
-    if not iter(it) is it:
-        raise AssertionError
+    if not iterator(it) is it:
+        raise BłądWarunku
     for item in match:
-        if not next(it) == item:
-            raise AssertionError
+        if not następny(it) == item:
+            raise BłądWarunku
     try:
-        next(it)
-    except StopIteration:
+        następny(it)
+    except ZatrzymanieIteracji:
         pass
     else:
-        raise AssertionError("Too many items from .__next__()", it)
+        raise BłądWarunku("Too many items from .__next__()", it)
 
 
 class IntegrationTests(TestCase):
@@ -383,10 +383,10 @@ class IntegrationTests(TestCase):
                 # an inconvenient moment.
                 while True:
                     pthread_kill(main_thread, signal.SIGUSR1)
-                    if interrupted.wait(timeout=float(1)):
+                    if interrupted.wait(timeout=liczba_zmiennoprzecinkowa(1)):
                         break
                 nonlocal received
-                received = len(response.read())
+                received = długość(response.read())
             http.close()
 
         background = threading.Thread(target=run_client)
@@ -410,9 +410,9 @@ class UtilityTests(TestCase):
         # Check defaulting when empty
         env = {}
         util.setup_testing_defaults(env)
-        if isinstance(value, StringIO):
+        if jest_instancją(value, StringIO):
             self.assertIsInstance(env[key], StringIO)
-        elif isinstance(value,BytesIO):
+        elif jest_instancją(value,BytesIO):
             self.assertIsInstance(env[key],BytesIO)
         else:
             self.assertEqual(env[key], value)
@@ -562,9 +562,9 @@ class HeaderTests(TestCase):
 
     def testMappingInterface(self):
         test = [('x','y')]
-        self.assertEqual(len(Headers()), 0)
-        self.assertEqual(len(Headers([])),0)
-        self.assertEqual(len(Headers(test[:])),1)
+        self.assertEqual(długość(Headers()), 0)
+        self.assertEqual(długość(Headers([])),0)
+        self.assertEqual(długość(Headers(test[:])),1)
         self.assertEqual(Headers(test[:]).keys(), ['x'])
         self.assertEqual(Headers(test[:]).values(), ['y'])
         self.assertEqual(Headers(test[:]).items(), test)
@@ -593,21 +593,21 @@ class HeaderTests(TestCase):
         self.assertEqual(h["zoo"],"whee")
 
     def testRequireList(self):
-        self.assertRaises(TypeError, Headers, "foo")
+        self.assertRaises(BłądTypu, Headers, "foo")
 
     def testExtras(self):
         h = Headers()
-        self.assertEqual(str(h),'\r\n')
+        self.assertEqual(tekst(h),'\r\n')
 
         h.add_header('foo','bar',baz="spam")
         self.assertEqual(h['foo'], 'bar; baz="spam"')
-        self.assertEqual(str(h),'foo: bar; baz="spam"\r\n\r\n')
+        self.assertEqual(tekst(h),'foo: bar; baz="spam"\r\n\r\n')
 
         h.add_header('Foo','bar',cheese=None)
         self.assertEqual(h.get_all('foo'),
             ['bar; baz="spam"', 'bar; cheese'])
 
-        self.assertEqual(str(h),
+        self.assertEqual(tekst(h),
             'foo: bar; baz="spam"\r\n'
             'Foo: bar; cheese\r\n'
             '\r\n'
@@ -617,17 +617,17 @@ class HeaderTests(TestCase):
         for c0 in control_characters_c0():
             with self.subTest(c0):
                 headers = Headers()
-                self.assertRaises(ValueError, headers.__setitem__, f"key{c0}", "val")
-                self.assertRaises(ValueError, headers.add_header, f"key{c0}", "val", param="param")
+                self.assertRaises(BłądWartości, headers.__setitem__, f"key{c0}", "val")
+                self.assertRaises(BłądWartości, headers.add_header, f"key{c0}", "val", param="param")
                 # HTAB (\x09) is allowed in values, not names.
                 if c0 == "\t":
                     headers["key"] = f"val{c0}"
                     headers.add_header("key", f"val{c0}")
                     headers.setdefault(f"key", f"val{c0}")
                 else:
-                    self.assertRaises(ValueError, headers.__setitem__, "key", f"val{c0}")
-                    self.assertRaises(ValueError, headers.add_header, "key", f"val{c0}", param="param")
-                    self.assertRaises(ValueError, headers.add_header, "key", "val", param=f"param{c0}")
+                    self.assertRaises(BłądWartości, headers.__setitem__, "key", f"val{c0}")
+                    self.assertRaises(BłądWartości, headers.add_header, "key", f"val{c0}", param="param")
+                    self.assertRaises(BłądWartości, headers.add_header, "key", "val", param=f"param{c0}")
 
 class ErrorHandler(BaseCGIHandler):
     """Simple handler subclass for testing BaseHandler"""
@@ -635,7 +635,7 @@ class ErrorHandler(BaseCGIHandler):
     # BaseHandler records the OS environment at import time, but envvars
     # might have been changed later by other tests, which trips up
     # HandlerTests.testEnviron().
-    os_environ = dict(os.environ.items())
+    os_environ = słownik(os.environ.items())
 
     def __init__(self,**kw):
         setup_testing_defaults(kw)
@@ -676,7 +676,7 @@ class HandlerTests(TestCase):
         # of handler.environ
         for attr in ('version', 'multithread', 'multiprocess', 'run_once',
                      'file_wrapper'):
-            self.assertEqual(getattr(handler, 'wsgi_' + attr),
+            self.assertEqual(pobierz_atrybut(handler, 'wsgi_' + attr),
                              handler.environ['wsgi.' + attr])
 
         # Test handler.environ as a dict
@@ -726,8 +726,8 @@ class HandlerTests(TestCase):
         for name in [
             '_flush','get_stdin','get_stderr','add_cgi_vars'
         ]:
-            self.assertRaises(NotImplementedError, getattr(h,name))
-        self.assertRaises(NotImplementedError, h._write, "test")
+            self.assertRaises(BłądNiezaimplementowania, pobierz_atrybut(h,name))
+        self.assertRaises(BłądNiezaimplementowania, h._write, "test")
 
     def testContentLength(self):
         # Demo one reason iteration is better than write()...  ;)
@@ -786,7 +786,7 @@ class HandlerTests(TestCase):
             return []
 
         def error_app(e,s):
-            raise AssertionError("This should be caught by handler")
+            raise BłądWarunku("This should be caught by handler")
 
         h = ErrorHandler()
         h.run(non_error_app)
@@ -802,7 +802,7 @@ class HandlerTests(TestCase):
             ("Status: %s\r\n"
             "Content-Type: text/plain\r\n"
             "Content-Length: %d\r\n"
-            "\r\n" % (h.error_status,len(h.error_body))).encode('iso-8859-1')
+            "\r\n" % (h.error_status,długość(h.error_body))).encode('iso-8859-1')
             + h.error_body)
 
         self.assertIn("AssertionError", h.stderr.getvalue())
@@ -811,7 +811,7 @@ class HandlerTests(TestCase):
         MSG = b"Some output has been sent"
         def error_app(e,s):
             s("200 OK",[])(MSG)
-            raise AssertionError("This should be caught by handler")
+            raise BłądWarunku("This should be caught by handler")
 
         h = ErrorHandler()
         h.run(error_app)
@@ -884,11 +884,11 @@ class HandlerTests(TestCase):
         MSG = b"Some output has been sent"
         def error_app(e,s):
             s("200 OK",[])(MSG)
-            class CrashyIterable(object):
+            class CrashyIterable(obiekt):
                 def __iter__(self):
                     while True:
                         yield b'blah'
-                        raise AssertionError("This should be caught by handler")
+                        raise BłądWarunku("This should be caught by handler")
                 def close(self):
                     side_effects['close_called'] = True
             return CrashyIterable()
@@ -898,13 +898,13 @@ class HandlerTests(TestCase):
         self.assertEqual(side_effects['close_called'], True)
 
     def testPartialWrite(self):
-        written = bytearray()
+        written = tablica_bajtów()
 
         class PartialWriter:
             def write(self, b):
                 partial = b[:7]
                 written.extend(partial)
-                return len(partial)
+                return długość(partial)
 
             def flush(self):
                 pass
@@ -912,7 +912,7 @@ class HandlerTests(TestCase):
         environ = {"SERVER_PROTOCOL": "HTTP/1.0"}
         h = SimpleHandler(BytesIO(), PartialWriter(), sys.stderr, environ)
         msg = "should not do partial writes"
-        with self.assertWarnsRegex(DeprecationWarning, msg):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, msg):
             h.run(hello_app)
         self.assertEqual(b"HTTP/1.0 200 OK\r\n"
             b"Content-Type: text/plain\r\n"
@@ -925,9 +925,9 @@ class HandlerTests(TestCase):
     def testClientConnectionTerminations(self):
         environ = {"SERVER_PROTOCOL": "HTTP/1.0"}
         for exception in (
-            ConnectionAbortedError,
-            BrokenPipeError,
-            ConnectionResetError,
+            BłądPrzerwanegoPołączenia,
+            BłądPrzerwanegoPotoku,
+            BłądZerwanegoPołączenia,
         ):
             with self.subTest(exception=exception):
                 class AbortingWriter:
@@ -941,7 +941,7 @@ class HandlerTests(TestCase):
                 self.assertFalse(stderr.getvalue())
 
     def testDontResetInternalStateOnException(self):
-        class CustomException(ValueError):
+        class CustomException(BłądWartości):
             pass
 
         # We are raising CustomException here to trigger an exception
@@ -969,17 +969,17 @@ class HandlerTests(TestCase):
         for c0 in control_characters_c0():
             with self.subTest(c0):
                 base = BaseHandler()
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     base.start_response(c0, [('x', 'y')])
 
                 base = BaseHandler()
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     base.start_response('200 OK', [(c0, 'y')])
 
                 # HTAB (\x09) is allowed in header values, but not in names.
                 base = BaseHandler()
                 if c0 != "\t":
-                    with self.assertRaises(ValueError):
+                    with self.assertRaises(BłądWartości):
                         base.start_response('200 OK', [('x', c0)])
                 else:
                     base.start_response('200 OK', [('x', c0)])
@@ -990,10 +990,10 @@ class TestModule(unittest.TestCase):
         from wsgiref import simple_server
 
         with self.assertWarnsRegex(
-            DeprecationWarning,
+            OstrzeżeniePrzestarzenia,
             "'__version__' is deprecated and slated for removal in Python 3.20",
         ) as cm:
-            getattr(simple_server, "__version__")
+            pobierz_atrybut(simple_server, "__version__")
         self.assertEqual(cm.filename, __file__)
 
 

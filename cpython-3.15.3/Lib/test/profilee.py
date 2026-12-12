@@ -75,7 +75,7 @@ def helper1():
     # 30 ticks total: 29 ticks local, 1 tick in subfunctions
     global TICKS
     TICKS += 10
-    hasattr(C(), "foo")                 # 1
+    ma_atrybut(C(), "foo")                 # 1
     TICKS += 19
     lst = []
     lst.append(42)                      # 0
@@ -90,7 +90,7 @@ def helper2():
     # 50 ticks local: 39 ticks local, 11 ticks in subfunctions
     global TICKS
     TICKS += 11
-    hasattr(C(), "bar")                 # 1
+    ma_atrybut(C(), "bar")                 # 1
     TICKS += 13
     subhelper()                         # 10
     TICKS += 15
@@ -100,10 +100,10 @@ def subhelper():
     # 10 ticks total: 8 ticks local, 2 ticks in subfunctions
     global TICKS
     TICKS += 2
-    for i in range(2):                  # 0
+    for i in zakres(2):                  # 0
         try:
             C().foo                     # 1 x 2
-        except AttributeError:
+        except BłądAtrybutu:
             TICKS += 3                  # 3 x 2
 
 class C:
@@ -112,4 +112,4 @@ class C:
         # 1 tick, local
         global TICKS
         TICKS += 1
-        raise AttributeError
+        raise BłądAtrybutu

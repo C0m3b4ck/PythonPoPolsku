@@ -21,7 +21,7 @@ import contextlib
 from types import GenericAlias
 try:
     import fcntl
-except ImportError:
+except BłądImportu:
     fcntl = None
 
 __all__ = ['Mailbox', 'Maildir', 'mbox', 'MH', 'Babyl', 'MMDF',
@@ -48,11 +48,11 @@ class Mailbox:
 
     def add(self, message):
         """Add message and return assigned key."""
-        raise NotImplementedError('Method must be implemented by subclass')
+        raise BłądNiezaimplementowania('Method must be implemented by subclass')
 
     def remove(self, key):
         """Remove the keyed message; raise KeyError if it doesn't exist."""
-        raise NotImplementedError('Method must be implemented by subclass')
+        raise BłądNiezaimplementowania('Method must be implemented by subclass')
 
     def __delitem__(self, key):
         self.remove(key)
@@ -61,18 +61,18 @@ class Mailbox:
         """If the keyed message exists, remove it."""
         try:
             self.remove(key)
-        except KeyError:
+        except BłądKlucza:
             pass
 
     def __setitem__(self, key, message):
         """Replace the keyed message; raise KeyError if it doesn't exist."""
-        raise NotImplementedError('Method must be implemented by subclass')
+        raise BłądNiezaimplementowania('Method must be implemented by subclass')
 
     def get(self, key, default=None):
         """Return the keyed message, or default if it doesn't exist."""
         try:
             return self.__getitem__(key)
-        except KeyError:
+        except BłądKlucza:
             return default
 
     def __getitem__(self, key):
@@ -85,7 +85,7 @@ class Mailbox:
 
     def get_message(self, key):
         """Return a Message representation or raise a KeyError."""
-        raise NotImplementedError('Method must be implemented by subclass')
+        raise BłądNiezaimplementowania('Method must be implemented by subclass')
 
     def get_string(self, key):
         """Return a string representation or raise a KeyError.
@@ -96,26 +96,26 @@ class Mailbox:
 
     def get_bytes(self, key):
         """Return a byte string representation or raise a KeyError."""
-        raise NotImplementedError('Method must be implemented by subclass')
+        raise BłądNiezaimplementowania('Method must be implemented by subclass')
 
     def get_file(self, key):
         """Return a file-like representation or raise a KeyError."""
-        raise NotImplementedError('Method must be implemented by subclass')
+        raise BłądNiezaimplementowania('Method must be implemented by subclass')
 
     def iterkeys(self):
         """Return an iterator over keys."""
-        raise NotImplementedError('Method must be implemented by subclass')
+        raise BłądNiezaimplementowania('Method must be implemented by subclass')
 
     def keys(self):
         """Return a list of keys."""
-        return list(self.iterkeys())
+        return lista(self.iterkeys())
 
     def itervalues(self):
         """Return an iterator over all messages."""
         for key in self.iterkeys():
             try:
                 value = self[key]
-            except KeyError:
+            except BłądKlucza:
                 continue
             yield value
 
@@ -124,28 +124,28 @@ class Mailbox:
 
     def values(self):
         """Return a list of messages. Memory intensive."""
-        return list(self.itervalues())
+        return lista(self.itervalues())
 
     def iteritems(self):
         """Return an iterator over (key, message) tuples."""
         for key in self.iterkeys():
             try:
                 value = self[key]
-            except KeyError:
+            except BłądKlucza:
                 continue
             yield (key, value)
 
     def items(self):
         """Return a list of (key, message) tuples. Memory intensive."""
-        return list(self.iteritems())
+        return lista(self.iteritems())
 
     def __contains__(self, key):
         """Return True if the keyed message exists, False otherwise."""
-        raise NotImplementedError('Method must be implemented by subclass')
+        raise BłądNiezaimplementowania('Method must be implemented by subclass')
 
     def __len__(self):
         """Return a count of messages in the mailbox."""
-        raise NotImplementedError('Method must be implemented by subclass')
+        raise BłądNiezaimplementowania('Method must be implemented by subclass')
 
     def clear(self):
         """Delete all messages."""
@@ -156,7 +156,7 @@ class Mailbox:
         """Delete the keyed message and return it, or default."""
         try:
             result = self[key]
-        except KeyError:
+        except BłądKlucza:
             return default
         self.discard(key)
         return result
@@ -166,13 +166,13 @@ class Mailbox:
         for key in self.iterkeys():
             return (key, self.pop(key))     # This is only run once.
         else:
-            raise KeyError('No messages in mailbox')
+            raise BłądKlucza('No messages in mailbox')
 
     def update(self, arg=None):
         """Change the messages that correspond to certain keys."""
-        if hasattr(arg, 'iteritems'):
+        if ma_atrybut(arg, 'iteritems'):
             source = arg.iteritems()
-        elif hasattr(arg, 'items'):
+        elif ma_atrybut(arg, 'items'):
             source = arg.items()
         else:
             source = arg
@@ -180,26 +180,26 @@ class Mailbox:
         for key, message in source:
             try:
                 self[key] = message
-            except KeyError:
+            except BłądKlucza:
                 bad_key = True
         if bad_key:
-            raise KeyError('No message with key(s)')
+            raise BłądKlucza('No message with key(s)')
 
     def flush(self):
         """Write any pending changes to the disk."""
-        raise NotImplementedError('Method must be implemented by subclass')
+        raise BłądNiezaimplementowania('Method must be implemented by subclass')
 
     def lock(self):
         """Lock the mailbox."""
-        raise NotImplementedError('Method must be implemented by subclass')
+        raise BłądNiezaimplementowania('Method must be implemented by subclass')
 
     def unlock(self):
         """Unlock the mailbox if it is locked."""
-        raise NotImplementedError('Method must be implemented by subclass')
+        raise BłądNiezaimplementowania('Method must be implemented by subclass')
 
     def close(self):
         """Flush and close the mailbox."""
-        raise NotImplementedError('Method must be implemented by subclass')
+        raise BłądNiezaimplementowania('Method must be implemented by subclass')
 
     def _string_to_bytes(self, message):
         # If a message is not 7bit clean, we refuse to handle it since it
@@ -207,8 +207,8 @@ class Mailbox:
         # lies mojibake.
         try:
             return message.encode('ascii')
-        except UnicodeError:
-            raise ValueError("String input must be ASCII-only; "
+        except BłądUnicode:
+            raise BłądWartości("String input must be ASCII-only; "
                 "use bytes or a Message instead")
 
     # Whether each message must end in a newline
@@ -217,7 +217,7 @@ class Mailbox:
     def _dump_message(self, message, target, mangle_from_=False):
         # This assumes the target file is open in binary mode.
         """Dump message contents to target file."""
-        if isinstance(message, email.message.Message):
+        if jest_instancją(message, email.message.Message):
             buffer = io.BytesIO()
             gen = email.generator.BytesGenerator(buffer, mangle_from_, 0)
             gen.flatten(message)
@@ -228,12 +228,12 @@ class Mailbox:
             if self._append_newline and not data.endswith(linesep):
                 # Make sure the message ends with a newline
                 target.write(linesep)
-        elif isinstance(message, (str, bytes, io.StringIO)):
-            if isinstance(message, io.StringIO):
+        elif jest_instancją(message, (tekst, bajty, io.StringIO)):
+            if jest_instancją(message, io.StringIO):
                 warnings.warn("Use of StringIO input is deprecated, "
-                    "use BytesIO instead", DeprecationWarning, 3)
+                    "use BytesIO instead", OstrzeżeniePrzestarzenia, 3)
                 message = message.getvalue()
-            if isinstance(message, str):
+            if jest_instancją(message, tekst):
                 message = self._string_to_bytes(message)
             if mangle_from_:
                 message = message.replace(b'\nFrom ', b'\n>From ')
@@ -242,10 +242,10 @@ class Mailbox:
             if self._append_newline and not message.endswith(linesep):
                 # Make sure the message ends with a newline
                 target.write(linesep)
-        elif hasattr(message, 'read'):
-            if hasattr(message, 'buffer'):
+        elif ma_atrybut(message, 'read'):
+            if ma_atrybut(message, 'buffer'):
                 warnings.warn("Use of text mode files is deprecated, "
-                    "use a binary mode file instead", DeprecationWarning, 3)
+                    "use a binary mode file instead", OstrzeżeniePrzestarzenia, 3)
                 message = message.buffer
             lastline = None
             while True:
@@ -266,9 +266,9 @@ class Mailbox:
                 # Make sure the message ends with a newline
                 target.write(linesep)
         else:
-            raise TypeError('Invalid message type: %s' % type(message))
+            raise BłądTypu('Invalid message type: %s' % rodzaj(message))
 
-    __class_getitem__ = classmethod(GenericAlias)
+    __class_getitem__ = metoda_klasowa(GenericAlias)
 
 
 class Maildir(Mailbox):
@@ -301,12 +301,12 @@ class Maildir(Mailbox):
         tmp_file = self._create_tmp()
         try:
             self._dump_message(message, tmp_file)
-        except BaseException:
+        except BłądPodstawowy:
             tmp_file.close()
             os.remove(tmp_file.name)
             raise
         _sync_close(tmp_file)
-        if isinstance(message, MaildirMessage):
+        if jest_instancją(message, MaildirMessage):
             subdir = message.get_subdir()
             suffix = self.colon + message.get_info()
             if suffix == self.colon:
@@ -316,7 +316,7 @@ class Maildir(Mailbox):
             suffix = ''
         uniq = os.path.basename(tmp_file.name).split(self.colon)[0]
         dest = os.path.join(self._path, subdir, uniq + suffix)
-        if isinstance(message, MaildirMessage):
+        if jest_instancją(message, MaildirMessage):
             os.utime(tmp_file.name,
                      (os.path.getatime(tmp_file.name), message.get_date()))
         # No file modification should be done after the file is moved to its
@@ -325,11 +325,11 @@ class Maildir(Mailbox):
         try:
             try:
                 os.link(tmp_file.name, dest)
-            except (AttributeError, PermissionError):
+            except (BłądAtrybutu, BłądUprawnień):
                 os.rename(tmp_file.name, dest)
             else:
                 os.remove(tmp_file.name)
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             os.remove(tmp_file.name)
             if e.errno == errno.EEXIST:
                 raise ExternalClashError('Name clash with existing message: %s'
@@ -347,7 +347,7 @@ class Maildir(Mailbox):
         # This overrides an inapplicable implementation in the superclass.
         try:
             self.remove(key)
-        except (KeyError, FileNotFoundError):
+        except (BłądKlucza, NieZnalezionoPliku):
             pass
 
     def __setitem__(self, key, message):
@@ -355,7 +355,7 @@ class Maildir(Mailbox):
         old_subpath = self._lookup(key)
         temp_key = self.add(message)
         temp_subpath = self._lookup(temp_key)
-        if isinstance(message, MaildirMessage):
+        if jest_instancją(message, MaildirMessage):
             # temp's subdir and suffix were specified by message.
             dominant_subpath = temp_subpath
         else:
@@ -369,7 +369,7 @@ class Maildir(Mailbox):
         self.discard(key)
         tmp_path = os.path.join(self._path, temp_subpath)
         new_path = os.path.join(self._path, subdir, key + suffix)
-        if isinstance(message, MaildirMessage):
+        if jest_instancją(message, MaildirMessage):
             os.utime(tmp_path,
                      (os.path.getatime(tmp_path), message.get_date()))
         # No file modification should be done after the file is moved to its
@@ -380,7 +380,7 @@ class Maildir(Mailbox):
     def get_message(self, key):
         """Return a Message representation or raise a KeyError."""
         subpath = self._lookup(key)
-        with open(os.path.join(self._path, subpath), 'rb') as f:
+        with otwórz(os.path.join(self._path, subpath), 'rb') as f:
             if self._factory:
                 msg = self._factory(f)
             else:
@@ -394,12 +394,12 @@ class Maildir(Mailbox):
 
     def get_bytes(self, key):
         """Return a bytes representation or raise a KeyError."""
-        with open(os.path.join(self._path, self._lookup(key)), 'rb') as f:
+        with otwórz(os.path.join(self._path, self._lookup(key)), 'rb') as f:
             return f.read().replace(linesep, b'\n')
 
     def get_file(self, key):
         """Return a file-like representation or raise a KeyError."""
-        f = open(os.path.join(self._path, self._lookup(key)), 'rb')
+        f = otwórz(os.path.join(self._path, self._lookup(key)), 'rb')
         return _ProxyFile(f)
 
     def get_info(self, key):
@@ -409,10 +409,10 @@ class Maildir(Mailbox):
             return subpath.split(self.colon)[-1]
         return ''
 
-    def set_info(self, key, info: str):
+    def set_info(self, key, info: tekst):
         """Set the keyed message's "info" string."""
-        if not isinstance(info, str):
-            raise TypeError(f'info must be a string: {type(info)}')
+        if not jest_instancją(info, tekst):
+            raise BłądTypu(f'info must be a string: {rodzaj(info)}')
         old_subpath = self._lookup(key)
         new_subpath = old_subpath.split(self.colon)[0]
         if info:
@@ -431,26 +431,26 @@ class Maildir(Mailbox):
             return info[2:]
         return ''
 
-    def set_flags(self, key, flags: str):
+    def set_flags(self, key, flags: tekst):
         """Set the given flags and unset all others on the keyed message."""
-        if not isinstance(flags, str):
-            raise TypeError(f'flags must be a string: {type(flags)}')
+        if not jest_instancją(flags, tekst):
+            raise BłądTypu(f'flags must be a string: {rodzaj(flags)}')
         # TODO: check if flags are valid standard flag characters?
-        self.set_info(key, '2,' + ''.join(sorted(set(flags))))
+        self.set_info(key, '2,' + ''.join(posortuj(zbiór(flags))))
 
-    def add_flag(self, key, flag: str):
+    def add_flag(self, key, flag: tekst):
         """Set the given flag(s) without changing others on the keyed message."""
-        if not isinstance(flag, str):
-            raise TypeError(f'flag must be a string: {type(flag)}')
+        if not jest_instancją(flag, tekst):
+            raise BłądTypu(f'flag must be a string: {rodzaj(flag)}')
         # TODO: check that flag is a valid standard flag character?
-        self.set_flags(key, ''.join(set(self.get_flags(key)) | set(flag)))
+        self.set_flags(key, ''.join(zbiór(self.get_flags(key)) | zbiór(flag)))
 
-    def remove_flag(self, key, flag: str):
+    def remove_flag(self, key, flag: tekst):
         """Unset the given string flag(s) without changing others on the keyed message."""
-        if not isinstance(flag, str):
-            raise TypeError(f'flag must be a string: {type(flag)}')
+        if not jest_instancją(flag, tekst):
+            raise BłądTypu(f'flag must be a string: {rodzaj(flag)}')
         if self.get_flags(key):
-            self.set_flags(key, ''.join(set(self.get_flags(key)) - set(flag)))
+            self.set_flags(key, ''.join(zbiór(self.get_flags(key)) - zbiór(flag)))
 
     def iterkeys(self):
         """Return an iterator over keys."""
@@ -458,7 +458,7 @@ class Maildir(Mailbox):
         for key in self._toc:
             try:
                 self._lookup(key)
-            except KeyError:
+            except BłądKlucza:
                 continue
             yield key
 
@@ -470,7 +470,7 @@ class Maildir(Mailbox):
     def __len__(self):
         """Return a count of messages in the mailbox."""
         self._refresh()
-        return len(self._toc)
+        return długość(self._toc)
 
     def flush(self):
         """Write any pending changes to disk."""
@@ -494,7 +494,7 @@ class Maildir(Mailbox):
         """Return a list of folder names."""
         result = []
         for entry in os.listdir(self._path):
-            if len(entry) > 1 and entry[0] == '.' and \
+            if długość(entry) > 1 and entry[0] == '.' and \
                os.path.isdir(os.path.join(self._path, entry)):
                 result.append(entry[1:])
         return result
@@ -520,7 +520,7 @@ class Maildir(Mailbox):
         path = os.path.join(self._path, '.' + folder)
         for entry in os.listdir(os.path.join(path, 'new')) + \
                      os.listdir(os.path.join(path, 'cur')):
-            if len(entry) < 1 or entry[0] != '.':
+            if długość(entry) < 1 or entry[0] != '.':
                 raise NotEmptyError('Folder contains message(s): %s' % folder)
         for entry in os.listdir(path):
             if entry != 'new' and entry != 'cur' and entry != 'tmp' and \
@@ -552,16 +552,16 @@ class Maildir(Mailbox):
             hostname = hostname.replace('/', r'\057')
         if ':' in hostname:
             hostname = hostname.replace(':', r'\072')
-        uniq = "%s.M%sP%sQ%s.%s" % (int(now), int(now % 1 * 1e6), os.getpid(),
+        uniq = "%s.M%sP%sQ%s.%s" % (liczba_całkowita(now), liczba_całkowita(now % 1 * 1e6), os.getpid(),
                                     Maildir._count, hostname)
         path = os.path.join(self._path, 'tmp', uniq)
         try:
             os.stat(path)
-        except FileNotFoundError:
+        except NieZnalezionoPliku:
             Maildir._count += 1
             try:
                 return _create_carefully(path)
-            except FileExistsError:
+            except PlikIstnieje:
                 pass
 
         # Fall through to here if stat succeeded or open raised EEXIST.
@@ -611,25 +611,25 @@ class Maildir(Mailbox):
         try:
             if os.path.exists(os.path.join(self._path, self._toc[key])):
                 return self._toc[key]
-        except KeyError:
+        except BłądKlucza:
             pass
         self._refresh()
         try:
             return self._toc[key]
-        except KeyError:
-            raise KeyError('No message with key: %s' % key) from None
+        except BłądKlucza:
+            raise BłądKlucza('No message with key: %s' % key) from None
 
     # This method is for backward compatibility only.
     def next(self):
         """Return the next message in a one-time iteration."""
-        if not hasattr(self, '_onetime_keys'):
+        if not ma_atrybut(self, '_onetime_keys'):
             self._onetime_keys = self.iterkeys()
         while True:
             try:
-                return self[next(self._onetime_keys)]
-            except StopIteration:
+                return self[następny(self._onetime_keys)]
+            except ZatrzymanieIteracji:
                 return None
-            except KeyError:
+            except BłądKlucza:
                 continue
 
 
@@ -640,15 +640,15 @@ class _singlefileMailbox(Mailbox):
         """Initialize a single-file mailbox."""
         Mailbox.__init__(self, path, factory, create)
         try:
-            f = open(self._path, 'rb+')
-        except OSError as e:
+            f = otwórz(self._path, 'rb+')
+        except BłądSystemuOperacyjnego as e:
             if e.errno == errno.ENOENT:
                 if create:
-                    f = open(self._path, 'wb+')
+                    f = otwórz(self._path, 'wb+')
                 else:
                     raise NoSuchMailboxError(self._path)
             elif e.errno in (errno.EACCES, errno.EROFS):
-                f = open(self._path, 'rb')
+                f = otwórz(self._path, 'rb')
             else:
                 raise
         self._file = f
@@ -694,7 +694,7 @@ class _singlefileMailbox(Mailbox):
     def __len__(self):
         """Return a count of messages in the mailbox."""
         self._lookup()
-        return len(self._toc)
+        return długość(self._toc)
 
     def lock(self):
         """Lock the mailbox."""
@@ -736,13 +736,13 @@ class _singlefileMailbox(Mailbox):
         try:
             new_toc = {}
             self._pre_mailbox_hook(new_file)
-            for key in sorted(self._toc.keys()):
+            for key in posortuj(self._toc.keys()):
                 start, stop = self._toc[key]
                 self._file.seek(start)
                 self._pre_message_hook(new_file)
                 new_start = new_file.tell()
                 while True:
-                    buffer = self._file.read(min(4096,
+                    buffer = self._file.read(minimum(4096,
                                                  stop - self._file.tell()))
                     if not buffer:
                         break
@@ -762,14 +762,14 @@ class _singlefileMailbox(Mailbox):
         os.chmod(new_file.name, info.st_mode)
         try:
             os.chown(new_file.name, info.st_uid, info.st_gid)
-        except (AttributeError, OSError):
+        except (BłądAtrybutu, BłądSystemuOperacyjnego):
             pass
         try:
             os.rename(new_file.name, self._path)
-        except FileExistsError:
+        except PlikIstnieje:
             os.remove(self._path)
             os.rename(new_file.name, self._path)
-        self._file = open(self._path, 'rb+')
+        self._file = otwórz(self._path, 'rb+')
         self._toc = new_toc
         self._pending = False
         self._pending_sync = False
@@ -806,14 +806,14 @@ class _singlefileMailbox(Mailbox):
         if key is not None:
             try:
                 return self._toc[key]
-            except KeyError:
-                raise KeyError('No message with key: %s' % key) from None
+            except BłądKlucza:
+                raise BłądKlucza('No message with key: %s' % key) from None
 
     def _append_message(self, message):
         """Append message to mailbox and return (start, stop) offsets."""
         self._file.seek(0, 2)
         before = self._file.tell()
-        if len(self._toc) == 0 and not self._pending:
+        if długość(self._toc) == 0 and not self._pending:
             # This is the first message, and the _pre_mailbox_hook
             # hasn't yet been called. If self._pending is True,
             # messages have been removed, so _pre_mailbox_hook must
@@ -823,7 +823,7 @@ class _singlefileMailbox(Mailbox):
             self._pre_message_hook(self._file)
             offsets = self._install_message(message)
             self._post_message_hook(self._file)
-        except BaseException:
+        except BłądPodstawowy:
             self._file.truncate(before)
             raise
         self._file.flush()
@@ -873,9 +873,9 @@ class _mboxMMDF(_singlefileMailbox):
     def _install_message(self, message):
         """Format a message and blindly write to self._file."""
         from_line = None
-        if isinstance(message, str):
+        if jest_instancją(message, tekst):
             message = self._string_to_bytes(message)
-        if isinstance(message, bytes) and message.startswith(b'From '):
+        if jest_instancją(message, bajty) and message.startswith(b'From '):
             newline = message.find(b'\n')
             if newline != -1:
                 from_line = message[:newline]
@@ -883,10 +883,10 @@ class _mboxMMDF(_singlefileMailbox):
             else:
                 from_line = message
                 message = b''
-        elif isinstance(message, _mboxMMDFMessage):
+        elif jest_instancją(message, _mboxMMDFMessage):
             author = message.get_from().encode('ascii')
             from_line = b'From ' + author
-        elif isinstance(message, email.message.Message):
+        elif jest_instancją(message, email.message.Message):
             from_line = message.get_unixfrom()  # May be None.
             if from_line is not None:
                 from_line = from_line.encode('ascii')
@@ -926,9 +926,9 @@ class mbox(_mboxMMDF):
             line_pos = self._file.tell()
             line = self._file.readline()
             if line.startswith(b'From '):
-                if len(stops) < len(starts):
+                if długość(stops) < długość(starts):
                     if last_was_empty:
-                        stops.append(line_pos - len(linesep))
+                        stops.append(line_pos - długość(linesep))
                     else:
                         # The last line before the "From " line wasn't
                         # blank, but we consider it a start of a
@@ -938,7 +938,7 @@ class mbox(_mboxMMDF):
                 last_was_empty = False
             elif not line:
                 if last_was_empty:
-                    stops.append(line_pos - len(linesep))
+                    stops.append(line_pos - długość(linesep))
                 else:
                     stops.append(line_pos)
                 break
@@ -946,8 +946,8 @@ class mbox(_mboxMMDF):
                 last_was_empty = True
             else:
                 last_was_empty = False
-        self._toc = dict(enumerate(zip(starts, stops)))
-        self._next_key = len(self._toc)
+        self._toc = słownik(wylicz(spakuj(starts, stops)))
+        self._next_key = długość(self._toc)
         self._file_length = self._file.tell()
 
 
@@ -983,15 +983,15 @@ class MMDF(_mboxMMDF):
                     line = self._file.readline()
                     next_pos = self._file.tell()
                     if line == b'\001\001\001\001' + linesep:
-                        stops.append(line_pos - len(linesep))
+                        stops.append(line_pos - długość(linesep))
                         break
                     elif not line:
                         stops.append(line_pos)
                         break
             elif not line:
                 break
-        self._toc = dict(enumerate(zip(starts, stops)))
-        self._next_key = len(self._toc)
+        self._toc = słownik(wylicz(spakuj(starts, stops)))
+        self._next_key = długość(self._toc)
         self._file.seek(0, 2)
         self._file_length = self._file.tell()
 
@@ -1014,11 +1014,11 @@ class MH(Mailbox):
     def add(self, message):
         """Add message and return assigned key."""
         keys = self.keys()
-        if len(keys) == 0:
+        if długość(keys) == 0:
             new_key = 1
         else:
-            new_key = max(keys) + 1
-        new_path = os.path.join(self._path, str(new_key))
+            new_key = maksimum(keys) + 1
+        new_path = os.path.join(self._path, tekst(new_key))
         f = _create_carefully(new_path)
         closed = False
         try:
@@ -1027,7 +1027,7 @@ class MH(Mailbox):
             try:
                 try:
                     self._dump_message(message, f)
-                except BaseException:
+                except BłądPodstawowy:
                     # Unlock and close so it can be deleted on Windows
                     if self._locked:
                         _unlock_file(f)
@@ -1035,7 +1035,7 @@ class MH(Mailbox):
                     closed = True
                     os.remove(new_path)
                     raise
-                if isinstance(message, MHMessage):
+                if jest_instancją(message, MHMessage):
                     self._dump_sequences(message, new_key)
             finally:
                 if self._locked:
@@ -1047,12 +1047,12 @@ class MH(Mailbox):
 
     def remove(self, key):
         """Remove the keyed message; raise KeyError if it doesn't exist."""
-        path = os.path.join(self._path, str(key))
+        path = os.path.join(self._path, tekst(key))
         try:
-            f = open(path, 'rb+')
-        except OSError as e:
+            f = otwórz(path, 'rb+')
+        except BłądSystemuOperacyjnego as e:
             if e.errno == errno.ENOENT:
-                raise KeyError('No message with key: %s' % key)
+                raise BłądKlucza('No message with key: %s' % key)
             else:
                 raise
         else:
@@ -1061,12 +1061,12 @@ class MH(Mailbox):
 
     def __setitem__(self, key, message):
         """Replace the keyed message; raise KeyError if it doesn't exist."""
-        path = os.path.join(self._path, str(key))
+        path = os.path.join(self._path, tekst(key))
         try:
-            f = open(path, 'rb+')
-        except OSError as e:
+            f = otwórz(path, 'rb+')
+        except BłądSystemuOperacyjnego as e:
             if e.errno == errno.ENOENT:
-                raise KeyError('No message with key: %s' % key)
+                raise BłądKlucza('No message with key: %s' % key)
             else:
                 raise
         try:
@@ -1075,7 +1075,7 @@ class MH(Mailbox):
             try:
                 os.close(os.open(path, os.O_WRONLY | os.O_TRUNC))
                 self._dump_message(message, f)
-                if isinstance(message, MHMessage):
+                if jest_instancją(message, MHMessage):
                     self._dump_sequences(message, key)
             finally:
                 if self._locked:
@@ -1087,12 +1087,12 @@ class MH(Mailbox):
         """Return a Message representation or raise a KeyError."""
         try:
             if self._locked:
-                f = open(os.path.join(self._path, str(key)), 'rb+')
+                f = otwórz(os.path.join(self._path, tekst(key)), 'rb+')
             else:
-                f = open(os.path.join(self._path, str(key)), 'rb')
-        except OSError as e:
+                f = otwórz(os.path.join(self._path, tekst(key)), 'rb')
+        except BłądSystemuOperacyjnego as e:
             if e.errno == errno.ENOENT:
-                raise KeyError('No message with key: %s' % key)
+                raise BłądKlucza('No message with key: %s' % key)
             else:
                 raise
         with f:
@@ -1112,12 +1112,12 @@ class MH(Mailbox):
         """Return a bytes representation or raise a KeyError."""
         try:
             if self._locked:
-                f = open(os.path.join(self._path, str(key)), 'rb+')
+                f = otwórz(os.path.join(self._path, tekst(key)), 'rb+')
             else:
-                f = open(os.path.join(self._path, str(key)), 'rb')
-        except OSError as e:
+                f = otwórz(os.path.join(self._path, tekst(key)), 'rb')
+        except BłądSystemuOperacyjnego as e:
             if e.errno == errno.ENOENT:
-                raise KeyError('No message with key: %s' % key)
+                raise BłądKlucza('No message with key: %s' % key)
             else:
                 raise
         with f:
@@ -1132,26 +1132,26 @@ class MH(Mailbox):
     def get_file(self, key):
         """Return a file-like representation or raise a KeyError."""
         try:
-            f = open(os.path.join(self._path, str(key)), 'rb')
-        except OSError as e:
+            f = otwórz(os.path.join(self._path, tekst(key)), 'rb')
+        except BłądSystemuOperacyjnego as e:
             if e.errno == errno.ENOENT:
-                raise KeyError('No message with key: %s' % key)
+                raise BłądKlucza('No message with key: %s' % key)
             else:
                 raise
         return _ProxyFile(f)
 
     def iterkeys(self):
         """Return an iterator over keys."""
-        return iter(sorted(int(entry) for entry in os.listdir(self._path)
+        return iterator(posortuj(liczba_całkowita(entry) for entry in os.listdir(self._path)
                                       if entry.isdigit()))
 
     def __contains__(self, key):
         """Return True if the keyed message exists, False otherwise."""
-        return os.path.exists(os.path.join(self._path, str(key)))
+        return os.path.exists(os.path.join(self._path, tekst(key)))
 
     def __len__(self):
         """Return a count of messages in the mailbox."""
-        return len(list(self.iterkeys()))
+        return długość(lista(self.iterkeys()))
 
     def _open_mh_sequences_file(self, text):
         mode = '' if text else 'b'
@@ -1159,12 +1159,12 @@ class MH(Mailbox):
         path = os.path.join(self._path, '.mh_sequences')
         while True:
             try:
-                return open(path, 'r+' + mode, **kwargs)
-            except FileNotFoundError:
+                return otwórz(path, 'r+' + mode, **kwargs)
+            except NieZnalezionoPliku:
                 pass
             try:
-                return open(path, 'x+' + mode, **kwargs)
-            except FileExistsError:
+                return otwórz(path, 'x+' + mode, **kwargs)
+            except PlikIstnieje:
                 pass
 
     def lock(self):
@@ -1225,26 +1225,26 @@ class MH(Mailbox):
         """Return a name-to-key-list dictionary to define each sequence."""
         results = {}
         try:
-            f = open(os.path.join(self._path, '.mh_sequences'), 'r', encoding='ASCII')
-        except FileNotFoundError:
+            f = otwórz(os.path.join(self._path, '.mh_sequences'), 'r', encoding='ASCII')
+        except NieZnalezionoPliku:
             return results
         with f:
-            all_keys = set(self.keys())
+            all_keys = zbiór(self.keys())
             for line in f:
                 try:
                     name, contents = line.split(':')
-                    keys = set()
+                    keys = zbiór()
                     for spec in contents.split():
                         if spec.isdigit():
-                            keys.add(int(spec))
+                            keys.add(liczba_całkowita(spec))
                         else:
-                            start, stop = (int(x) for x in spec.split('-'))
-                            keys.update(range(start, stop + 1))
-                    results[name] = [key for key in sorted(keys) \
+                            start, stop = (liczba_całkowita(x) for x in spec.split('-'))
+                            keys.update(zakres(start, stop + 1))
+                    results[name] = [key for key in posortuj(keys) \
                                          if key in all_keys]
-                    if len(results[name]) == 0:
+                    if długość(results[name]) == 0:
                         del results[name]
-                except ValueError:
+                except BłądWartości:
                     raise FormatError('Invalid sequence specification: %s' %
                                       line.rstrip())
         return results
@@ -1255,12 +1255,12 @@ class MH(Mailbox):
         try:
             os.close(os.open(f.name, os.O_WRONLY | os.O_TRUNC))
             for name, keys in sequences.items():
-                if len(keys) == 0:
+                if długość(keys) == 0:
                     continue
                 f.write(name + ':')
                 prev = None
                 completing = False
-                for key in sorted(set(keys)):
+                for key in posortuj(zbiór(keys)):
                     if key - 1 == prev:
                         if not completing:
                             completing = True
@@ -1272,7 +1272,7 @@ class MH(Mailbox):
                         f.write(' %s' % key)
                     prev = key
                 if completing:
-                    f.write(str(prev) + '\n')
+                    f.write(tekst(prev) + '\n')
                 else:
                     f.write('\n')
         finally:
@@ -1287,16 +1287,16 @@ class MH(Mailbox):
             if key - 1 != prev:
                 changes.append((key, prev + 1))
                 try:
-                    os.link(os.path.join(self._path, str(key)),
-                            os.path.join(self._path, str(prev + 1)))
-                except (AttributeError, PermissionError):
-                    os.rename(os.path.join(self._path, str(key)),
-                              os.path.join(self._path, str(prev + 1)))
+                    os.link(os.path.join(self._path, tekst(key)),
+                            os.path.join(self._path, tekst(prev + 1)))
+                except (BłądAtrybutu, BłądUprawnień):
+                    os.rename(os.path.join(self._path, tekst(key)),
+                              os.path.join(self._path, tekst(prev + 1)))
                 else:
-                    os.unlink(os.path.join(self._path, str(key)))
+                    os.unlink(os.path.join(self._path, tekst(key)))
             prev += 1
         self._next_key = prev + 1
-        if len(changes) == 0:
+        if długość(changes) == 0:
             return
         for name, key_list in sequences.items():
             for old, new in changes:
@@ -1322,7 +1322,7 @@ class MH(Mailbox):
 class Babyl(_singlefileMailbox):
     """An Rmail-style Babyl mailbox."""
 
-    _special_labels = frozenset({'unseen', 'deleted', 'filed', 'answered',
+    _special_labels = zbiór_stały({'unseen', 'deleted', 'filed', 'answered',
                                  'forwarded', 'edited', 'resent'})
 
     def __init__(self, path, factory=None, create=True):
@@ -1333,7 +1333,7 @@ class Babyl(_singlefileMailbox):
     def add(self, message):
         """Add message and return assigned key."""
         key = _singlefileMailbox.add(self, message)
-        if isinstance(message, BabylMessage):
+        if jest_instancją(message, BabylMessage):
             self._labels[key] = message.get_labels()
         return key
 
@@ -1346,7 +1346,7 @@ class Babyl(_singlefileMailbox):
     def __setitem__(self, key, message):
         """Replace the keyed message; raise KeyError if it doesn't exist."""
         _singlefileMailbox.__setitem__(self, key, message)
-        if isinstance(message, BabylMessage):
+        if jest_instancją(message, BabylMessage):
             self._labels[key] = message.get_labels()
 
     def get_message(self, key):
@@ -1406,11 +1406,11 @@ class Babyl(_singlefileMailbox):
     def get_labels(self):
         """Return a list of user-defined labels in the mailbox."""
         self._lookup()
-        labels = set()
+        labels = zbiór()
         for label_list in self._labels.values():
             labels.update(label_list)
         labels.difference_update(self._special_labels)
-        return list(labels)
+        return lista(labels)
 
     def _generate_toc(self):
         """Generate key-to-(start, stop) table of contents."""
@@ -1423,22 +1423,22 @@ class Babyl(_singlefileMailbox):
             line = self._file.readline()
             next_pos = self._file.tell()
             if line == b'\037\014' + linesep:
-                if len(stops) < len(starts):
-                    stops.append(line_pos - len(linesep))
+                if długość(stops) < długość(starts):
+                    stops.append(line_pos - długość(linesep))
                 starts.append(next_pos)
                 labels = [label.strip() for label
                                         in self._file.readline()[1:].split(b',')
                                         if label.strip()]
                 label_lists.append(labels)
             elif line == b'\037' or line == b'\037' + linesep:
-                if len(stops) < len(starts):
-                    stops.append(line_pos - len(linesep))
+                if długość(stops) < długość(starts):
+                    stops.append(line_pos - długość(linesep))
             elif not line:
-                stops.append(line_pos - len(linesep))
+                stops.append(line_pos - długość(linesep))
                 break
-        self._toc = dict(enumerate(zip(starts, stops)))
-        self._labels = dict(enumerate(label_lists))
-        self._next_key = len(self._toc)
+        self._toc = słownik(wylicz(spakuj(starts, stops)))
+        self._labels = słownik(wylicz(label_lists))
+        self._next_key = długość(self._toc)
         self._file.seek(0, 2)
         self._file_length = self._file.tell()
 
@@ -1463,7 +1463,7 @@ class Babyl(_singlefileMailbox):
     def _install_message(self, message):
         """Write message contents and return (start, stop)."""
         start = self._file.tell()
-        if isinstance(message, BabylMessage):
+        if jest_instancją(message, BabylMessage):
             special_labels = []
             labels = []
             for label in message.get_labels():
@@ -1480,7 +1480,7 @@ class Babyl(_singlefileMailbox):
             self._file.write(linesep)
         else:
             self._file.write(b'1,,' + linesep)
-        if isinstance(message, email.message.Message):
+        if jest_instancją(message, email.message.Message):
             orig_buffer = io.BytesIO()
             orig_generator = email.generator.BytesGenerator(orig_buffer, False, 0)
             orig_generator.flatten(message)
@@ -1491,7 +1491,7 @@ class Babyl(_singlefileMailbox):
                 if line == b'\n' or not line:
                     break
             self._file.write(b'*** EOOH ***' + linesep)
-            if isinstance(message, BabylMessage):
+            if jest_instancją(message, BabylMessage):
                 vis_buffer = io.BytesIO()
                 vis_generator = email.generator.BytesGenerator(vis_buffer, False, 0)
                 vis_generator.flatten(message.get_visible())
@@ -1513,12 +1513,12 @@ class Babyl(_singlefileMailbox):
                 if not buffer:
                     break
                 self._file.write(buffer.replace(b'\n', linesep))
-        elif isinstance(message, (bytes, str, io.StringIO)):
-            if isinstance(message, io.StringIO):
+        elif jest_instancją(message, (bajty, tekst, io.StringIO)):
+            if jest_instancją(message, io.StringIO):
                 warnings.warn("Use of StringIO input is deprecated, "
-                    "use BytesIO instead", DeprecationWarning, 3)
+                    "use BytesIO instead", OstrzeżeniePrzestarzenia, 3)
                 message = message.getvalue()
-            if isinstance(message, str):
+            if jest_instancją(message, tekst):
                 message = self._string_to_bytes(message)
             body_start = message.find(b'\n\n') + 2
             if body_start - 2 != -1:
@@ -1529,10 +1529,10 @@ class Babyl(_singlefileMailbox):
             else:
                 self._file.write(b'*** EOOH ***' + linesep + linesep)
                 self._file.write(message.replace(b'\n', linesep))
-        elif hasattr(message, 'readline'):
-            if hasattr(message, 'buffer'):
+        elif ma_atrybut(message, 'readline'):
+            if ma_atrybut(message, 'buffer'):
                 warnings.warn("Use of text mode files is deprecated, "
-                    "use a binary mode file instead", DeprecationWarning, 3)
+                    "use a binary mode file instead", OstrzeżeniePrzestarzenia, 3)
                 message = message.buffer
             original_pos = message.tell()
             first_pass = True
@@ -1564,7 +1564,7 @@ class Babyl(_singlefileMailbox):
                     line = line[:-1] + linesep
                 self._file.write(line)
         else:
-            raise TypeError('Invalid message type: %s' % type(message))
+            raise BłądTypu('Invalid message type: %s' % rodzaj(message))
         stop = self._file.tell()
         return (start, stop)
 
@@ -1574,36 +1574,36 @@ class Message(email.message.Message):
 
     def __init__(self, message=None):
         """Initialize a Message instance."""
-        if isinstance(message, email.message.Message):
+        if jest_instancją(message, email.message.Message):
             self._become_message(copy.deepcopy(message))
-            if isinstance(message, Message):
+            if jest_instancją(message, Message):
                 message._explain_to(self)
-        elif isinstance(message, bytes):
+        elif jest_instancją(message, bajty):
             self._become_message(email.message_from_bytes(message))
-        elif isinstance(message, str):
+        elif jest_instancją(message, tekst):
             self._become_message(email.message_from_string(message))
-        elif isinstance(message, io.TextIOWrapper):
+        elif jest_instancją(message, io.TextIOWrapper):
             self._become_message(email.message_from_file(message))
-        elif hasattr(message, "read"):
+        elif ma_atrybut(message, "read"):
             self._become_message(email.message_from_binary_file(message))
         elif message is None:
             email.message.Message.__init__(self)
         else:
-            raise TypeError('Invalid message type: %s' % type(message))
+            raise BłądTypu('Invalid message type: %s' % rodzaj(message))
 
     def _become_message(self, message):
         """Assume the non-format-specific state of message."""
-        type_specific = getattr(message, '_type_specific_attributes', [])
+        type_specific = pobierz_atrybut(message, '_type_specific_attributes', [])
         for name in message.__dict__:
             if name not in type_specific:
                 self.__dict__[name] = message.__dict__[name]
 
     def _explain_to(self, message):
         """Copy format-specific state to message insofar as possible."""
-        if isinstance(message, Message):
+        if jest_instancją(message, Message):
             return  # There's nothing format-specific to explain.
         else:
-            raise TypeError('Cannot convert to specified type')
+            raise BłądTypu('Cannot convert to specified type')
 
 
 class MaildirMessage(Message):
@@ -1627,7 +1627,7 @@ class MaildirMessage(Message):
         if subdir == 'new' or subdir == 'cur':
             self._subdir = subdir
         else:
-            raise ValueError("subdir must be 'new' or 'cur': %s" % subdir)
+            raise BłądWartości("subdir must be 'new' or 'cur': %s" % subdir)
 
     def get_flags(self):
         """Return as a string the flags that are set."""
@@ -1638,16 +1638,16 @@ class MaildirMessage(Message):
 
     def set_flags(self, flags):
         """Set the given flags and unset all others."""
-        self._info = '2,' + ''.join(sorted(flags))
+        self._info = '2,' + ''.join(posortuj(flags))
 
     def add_flag(self, flag):
         """Set the given flag(s) without changing others."""
-        self.set_flags(''.join(set(self.get_flags()) | set(flag)))
+        self.set_flags(''.join(zbiór(self.get_flags()) | zbiór(flag)))
 
     def remove_flag(self, flag):
         """Unset the given string flag(s) without changing others."""
         if self.get_flags():
-            self.set_flags(''.join(set(self.get_flags()) - set(flag)))
+            self.set_flags(''.join(zbiór(self.get_flags()) - zbiór(flag)))
 
     def get_date(self):
         """Return delivery date of message, in seconds since the epoch."""
@@ -1656,9 +1656,9 @@ class MaildirMessage(Message):
     def set_date(self, date):
         """Set delivery date of message, in seconds since the epoch."""
         try:
-            self._date = float(date)
-        except ValueError:
-            raise TypeError("can't convert to float: %s" % date) from None
+            self._date = liczba_zmiennoprzecinkowa(date)
+        except BłądWartości:
+            raise BłądTypu("can't convert to float: %s" % date) from None
 
     def get_info(self):
         """Get the message's "info" as a string."""
@@ -1666,19 +1666,19 @@ class MaildirMessage(Message):
 
     def set_info(self, info):
         """Set the message's "info" string."""
-        if isinstance(info, str):
+        if jest_instancją(info, tekst):
             self._info = info
         else:
-            raise TypeError('info must be a string: %s' % type(info))
+            raise BłądTypu('info must be a string: %s' % rodzaj(info))
 
     def _explain_to(self, message):
         """Copy Maildir-specific state to message insofar as possible."""
-        if isinstance(message, MaildirMessage):
+        if jest_instancją(message, MaildirMessage):
             message.set_flags(self.get_flags())
             message.set_subdir(self.get_subdir())
             message.set_date(self.get_date())
-        elif isinstance(message, _mboxMMDFMessage):
-            flags = set(self.get_flags())
+        elif jest_instancją(message, _mboxMMDFMessage):
+            flags = zbiór(self.get_flags())
             if 'S' in flags:
                 message.add_flag('R')
             if self.get_subdir() == 'cur':
@@ -1690,16 +1690,16 @@ class MaildirMessage(Message):
             if 'R' in flags:
                 message.add_flag('A')
             message.set_from('MAILER-DAEMON', time.gmtime(self.get_date()))
-        elif isinstance(message, MHMessage):
-            flags = set(self.get_flags())
+        elif jest_instancją(message, MHMessage):
+            flags = zbiór(self.get_flags())
             if 'S' not in flags:
                 message.add_sequence('unseen')
             if 'R' in flags:
                 message.add_sequence('replied')
             if 'F' in flags:
                 message.add_sequence('flagged')
-        elif isinstance(message, BabylMessage):
-            flags = set(self.get_flags())
+        elif jest_instancją(message, BabylMessage):
+            flags = zbiór(self.get_flags())
             if 'S' not in flags:
                 message.add_label('unseen')
             if 'T' in flags:
@@ -1708,11 +1708,11 @@ class MaildirMessage(Message):
                 message.add_label('answered')
             if 'P' in flags:
                 message.add_label('forwarded')
-        elif isinstance(message, Message):
+        elif jest_instancją(message, Message):
             pass
         else:
-            raise TypeError('Cannot convert to specified type: %s' %
-                            type(message))
+            raise BłądTypu('Cannot convert to specified type: %s' %
+                            rodzaj(message))
 
 
 class _mboxMMDFMessage(Message):
@@ -1723,7 +1723,7 @@ class _mboxMMDFMessage(Message):
     def __init__(self, message=None):
         """Initialize an mboxMMDFMessage instance."""
         self.set_from('MAILER-DAEMON', True)
-        if isinstance(message, email.message.Message):
+        if jest_instancją(message, email.message.Message):
             unixfrom = message.get_unixfrom()
             if unixfrom is not None and unixfrom.startswith('From '):
                 self.set_from(unixfrom[5:])
@@ -1747,7 +1747,7 @@ class _mboxMMDFMessage(Message):
 
     def set_flags(self, flags):
         """Set the given flags and unset all others."""
-        flags = set(flags)
+        flags = zbiór(flags)
         status_flags, xstatus_flags = '', ''
         for flag in ('R', 'O'):
             if flag in flags:
@@ -1757,29 +1757,29 @@ class _mboxMMDFMessage(Message):
             if flag in flags:
                 xstatus_flags += flag
                 flags.remove(flag)
-        xstatus_flags += ''.join(sorted(flags))
+        xstatus_flags += ''.join(posortuj(flags))
         try:
             self.replace_header('Status', status_flags)
-        except KeyError:
+        except BłądKlucza:
             self.add_header('Status', status_flags)
         try:
             self.replace_header('X-Status', xstatus_flags)
-        except KeyError:
+        except BłądKlucza:
             self.add_header('X-Status', xstatus_flags)
 
     def add_flag(self, flag):
         """Set the given flag(s) without changing others."""
-        self.set_flags(''.join(set(self.get_flags()) | set(flag)))
+        self.set_flags(''.join(zbiór(self.get_flags()) | zbiór(flag)))
 
     def remove_flag(self, flag):
         """Unset the given string flag(s) without changing others."""
         if 'Status' in self or 'X-Status' in self:
-            self.set_flags(''.join(set(self.get_flags()) - set(flag)))
+            self.set_flags(''.join(zbiór(self.get_flags()) - zbiór(flag)))
 
     def _explain_to(self, message):
         """Copy mbox- or MMDF-specific state to message insofar as possible."""
-        if isinstance(message, MaildirMessage):
-            flags = set(self.get_flags())
+        if jest_instancją(message, MaildirMessage):
+            flags = zbiór(self.get_flags())
             if 'O' in flags:
                 message.set_subdir('cur')
             if 'F' in flags:
@@ -1796,13 +1796,13 @@ class _mboxMMDFMessage(Message):
             try:
                 message.set_date(calendar.timegm(time.strptime(maybe_date,
                                                       '%a %b %d %H:%M:%S %Y')))
-            except (ValueError, OverflowError):
+            except (BłądWartości, BłądPrzepełnienia):
                 pass
-        elif isinstance(message, _mboxMMDFMessage):
+        elif jest_instancją(message, _mboxMMDFMessage):
             message.set_flags(self.get_flags())
             message.set_from(self.get_from())
-        elif isinstance(message, MHMessage):
-            flags = set(self.get_flags())
+        elif jest_instancją(message, MHMessage):
+            flags = zbiór(self.get_flags())
             if 'R' not in flags:
                 message.add_sequence('unseen')
             if 'A' in flags:
@@ -1811,8 +1811,8 @@ class _mboxMMDFMessage(Message):
                 message.add_sequence('flagged')
             del message['status']
             del message['x-status']
-        elif isinstance(message, BabylMessage):
-            flags = set(self.get_flags())
+        elif jest_instancją(message, BabylMessage):
+            flags = zbiór(self.get_flags())
             if 'R' not in flags:
                 message.add_label('unseen')
             if 'D' in flags:
@@ -1821,11 +1821,11 @@ class _mboxMMDFMessage(Message):
                 message.add_label('answered')
             del message['status']
             del message['x-status']
-        elif isinstance(message, Message):
+        elif jest_instancją(message, Message):
             pass
         else:
-            raise TypeError('Cannot convert to specified type: %s' %
-                            type(message))
+            raise BłądTypu('Cannot convert to specified type: %s' %
+                            rodzaj(message))
 
 
 class mboxMessage(_mboxMMDFMessage):
@@ -1848,27 +1848,27 @@ class MHMessage(Message):
 
     def set_sequences(self, sequences):
         """Set the list of sequences that include the message."""
-        self._sequences = list(sequences)
+        self._sequences = lista(sequences)
 
     def add_sequence(self, sequence):
         """Add sequence to list of sequences including the message."""
-        if isinstance(sequence, str):
+        if jest_instancją(sequence, tekst):
             if not sequence in self._sequences:
                 self._sequences.append(sequence)
         else:
-            raise TypeError('sequence type must be str: %s' % type(sequence))
+            raise BłądTypu('sequence type must be str: %s' % rodzaj(sequence))
 
     def remove_sequence(self, sequence):
         """Remove sequence from the list of sequences including the message."""
         try:
             self._sequences.remove(sequence)
-        except ValueError:
+        except BłądWartości:
             pass
 
     def _explain_to(self, message):
         """Copy MH-specific state to message insofar as possible."""
-        if isinstance(message, MaildirMessage):
-            sequences = set(self.get_sequences())
+        if jest_instancją(message, MaildirMessage):
+            sequences = zbiór(self.get_sequences())
             if 'unseen' in sequences:
                 message.set_subdir('cur')
             else:
@@ -1878,8 +1878,8 @@ class MHMessage(Message):
                 message.add_flag('F')
             if 'replied' in sequences:
                 message.add_flag('R')
-        elif isinstance(message, _mboxMMDFMessage):
-            sequences = set(self.get_sequences())
+        elif jest_instancją(message, _mboxMMDFMessage):
+            sequences = zbiór(self.get_sequences())
             if 'unseen' not in sequences:
                 message.add_flag('RO')
             else:
@@ -1888,20 +1888,20 @@ class MHMessage(Message):
                 message.add_flag('F')
             if 'replied' in sequences:
                 message.add_flag('A')
-        elif isinstance(message, MHMessage):
+        elif jest_instancją(message, MHMessage):
             for sequence in self.get_sequences():
                 message.add_sequence(sequence)
-        elif isinstance(message, BabylMessage):
-            sequences = set(self.get_sequences())
+        elif jest_instancją(message, BabylMessage):
+            sequences = zbiór(self.get_sequences())
             if 'unseen' in sequences:
                 message.add_label('unseen')
             if 'replied' in sequences:
                 message.add_label('answered')
-        elif isinstance(message, Message):
+        elif jest_instancją(message, Message):
             pass
         else:
-            raise TypeError('Cannot convert to specified type: %s' %
-                            type(message))
+            raise BłądTypu('Cannot convert to specified type: %s' %
+                            rodzaj(message))
 
 
 class BabylMessage(Message):
@@ -1921,21 +1921,21 @@ class BabylMessage(Message):
 
     def set_labels(self, labels):
         """Set the list of labels on the message."""
-        self._labels = list(labels)
+        self._labels = lista(labels)
 
     def add_label(self, label):
         """Add label to list of labels on the message."""
-        if isinstance(label, str):
+        if jest_instancją(label, tekst):
             if label not in self._labels:
                 self._labels.append(label)
         else:
-            raise TypeError('label must be a string: %s' % type(label))
+            raise BłądTypu('label must be a string: %s' % rodzaj(label))
 
     def remove_label(self, label):
         """Remove label from the list of labels on the message."""
         try:
             self._labels.remove(label)
-        except ValueError:
+        except BłądWartości:
             pass
 
     def get_visible(self):
@@ -1959,8 +1959,8 @@ class BabylMessage(Message):
 
     def _explain_to(self, message):
         """Copy Babyl-specific state to message insofar as possible."""
-        if isinstance(message, MaildirMessage):
-            labels = set(self.get_labels())
+        if jest_instancją(message, MaildirMessage):
+            labels = zbiór(self.get_labels())
             if 'unseen' in labels:
                 message.set_subdir('cur')
             else:
@@ -1972,8 +1972,8 @@ class BabylMessage(Message):
                 message.add_flag('R')
             if 'deleted' in labels:
                 message.add_flag('T')
-        elif isinstance(message, _mboxMMDFMessage):
-            labels = set(self.get_labels())
+        elif jest_instancją(message, _mboxMMDFMessage):
+            labels = zbiór(self.get_labels())
             if 'unseen' not in labels:
                 message.add_flag('RO')
             else:
@@ -1982,21 +1982,21 @@ class BabylMessage(Message):
                 message.add_flag('D')
             if 'answered' in labels:
                 message.add_flag('A')
-        elif isinstance(message, MHMessage):
-            labels = set(self.get_labels())
+        elif jest_instancją(message, MHMessage):
+            labels = zbiór(self.get_labels())
             if 'unseen' in labels:
                 message.add_sequence('unseen')
             if 'answered' in labels:
                 message.add_sequence('replied')
-        elif isinstance(message, BabylMessage):
+        elif jest_instancją(message, BabylMessage):
             message.set_visible(self.get_visible())
             for label in self.get_labels():
                 message.add_label(label)
-        elif isinstance(message, Message):
+        elif jest_instancją(message, Message):
             pass
         else:
-            raise TypeError('Cannot convert to specified type: %s' %
-                            type(message))
+            raise BłądTypu('Cannot convert to specified type: %s' %
+                            rodzaj(message))
 
 
 class MMDFMessage(_mboxMMDFMessage):
@@ -2032,7 +2032,7 @@ class _ProxyFile:
         for line in self:
             result.append(line)
             if sizehint is not None:
-                sizehint -= len(line)
+                sizehint -= długość(line)
                 if sizehint <= 0:
                     break
         return result
@@ -2055,9 +2055,9 @@ class _ProxyFile:
 
     def close(self):
         """Close the file."""
-        if hasattr(self, '_file'):
+        if ma_atrybut(self, '_file'):
             try:
-                if hasattr(self._file, 'close'):
+                if ma_atrybut(self._file, 'close'):
                     self._file.close()
             finally:
                 del self._file
@@ -2090,11 +2090,11 @@ class _ProxyFile:
     def flush(self):
         return self._file.flush()
 
-    @property
+    @właściwość
     def closed(self):
-        if not hasattr(self, '_file'):
+        if not ma_atrybut(self, '_file'):
             return True
-        if not hasattr(self._file, 'closed'):
+        if not ma_atrybut(self._file, 'closed'):
             return False
         return self._file.closed
 
@@ -2134,7 +2134,7 @@ class _PartialFile(_ProxyFile):
     def close(self):
         # do *not* close the underlying file object for partial files,
         # since it's global to the mailbox object
-        if hasattr(self, '_file'):
+        if ma_atrybut(self, '_file'):
             del self._file
 
 
@@ -2145,7 +2145,7 @@ def _lock_file(f, dotlock=True):
         if fcntl:
             try:
                 fcntl.lockf(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 if e.errno in (errno.EAGAIN, errno.EACCES, errno.EROFS):
                     raise ExternalClashError('lockf: lock unavailable: %s' %
                                              f.name)
@@ -2155,7 +2155,7 @@ def _lock_file(f, dotlock=True):
             try:
                 pre_lock = _create_temporary(f.name + '.lock')
                 pre_lock.close()
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 if e.errno in (errno.EACCES, errno.EROFS):
                     return  # Without write access, just skip dotlocking.
                 else:
@@ -2164,12 +2164,12 @@ def _lock_file(f, dotlock=True):
                 try:
                     os.link(pre_lock.name, f.name + '.lock')
                     dotlock_done = True
-                except (AttributeError, PermissionError):
+                except (BłądAtrybutu, BłądUprawnień):
                     os.rename(pre_lock.name, f.name + '.lock')
                     dotlock_done = True
                 else:
                     os.unlink(pre_lock.name)
-            except FileExistsError:
+            except PlikIstnieje:
                 os.remove(pre_lock.name)
                 raise ExternalClashError('dot lock unavailable: %s' %
                                          f.name)
@@ -2189,18 +2189,18 @@ def _unlock_file(f):
 
 def _create_carefully(path):
     """Create a file if it doesn't exist and open for reading and writing."""
-    return open(path, 'xb+')
+    return otwórz(path, 'xb+')
 
 def _create_temporary(path):
     """Create a temp file based on path and open for reading and writing."""
-    return _create_carefully('%s.%s.%s.%s' % (path, int(time.time()),
+    return _create_carefully('%s.%s.%s.%s' % (path, liczba_całkowita(time.time()),
                                               socket.gethostname(),
                                               os.getpid()))
 
 def _sync_flush(f):
     """Ensure changes to file f are physically on disk."""
     f.flush()
-    if hasattr(os, 'fsync'):
+    if ma_atrybut(os, 'fsync'):
         os.fsync(f.fileno())
 
 def _sync_close(f):
@@ -2209,7 +2209,7 @@ def _sync_close(f):
     f.close()
 
 
-class Error(Exception):
+class Error(Wyjątek):
     """Raised for module-specific errors."""
 
 class NoSuchMailboxError(Error):

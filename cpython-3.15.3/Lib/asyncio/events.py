@@ -82,7 +82,7 @@ class Handle:
                 # Keep a representation in debug mode to keep callback and
                 # parameters. For example, to log the warning
                 # "Executing <Handle...> took 2.5 second"
-                self._repr = repr(self)
+                self._repr = reprezentacja(self)
             self._callback = None
             self._args = None
 
@@ -92,9 +92,9 @@ class Handle:
     def _run(self):
         try:
             self._context.run(self._callback, *self._args)
-        except (SystemExit, KeyboardInterrupt):
+        except (WyjścieSystemowe, PrzerwanieKlawiatury):
             raise
-        except BaseException as exc:
+        except BłądPodstawowy as exc:
             cb = format_helpers._format_callback_source(
                 self._callback, self._args,
                 debug=self._loop.get_debug())
@@ -116,16 +116,16 @@ class _ThreadSafeHandle(Handle):
     __slots__ = ('_lock',)
 
     def __init__(self, callback, args, loop, context=None):
-        super().__init__(callback, args, loop, context)
+        nadklasa().__init__(callback, args, loop, context)
         self._lock = threading.RLock()
 
     def cancel(self):
         with self._lock:
-            return super().cancel()
+            return nadklasa().cancel()
 
     def cancelled(self):
         with self._lock:
-            return super().cancelled()
+            return nadklasa().cancelled()
 
     def _run(self):
         # The event loop checks for cancellation without holding the lock
@@ -135,7 +135,7 @@ class _ThreadSafeHandle(Handle):
         with self._lock:
             if self._cancelled:
                 return
-            return super()._run()
+            return nadklasa()._run()
 
 
 class TimerHandle(Handle):
@@ -144,53 +144,53 @@ class TimerHandle(Handle):
     __slots__ = ['_scheduled', '_when']
 
     def __init__(self, when, callback, args, loop, context=None):
-        super().__init__(callback, args, loop, context)
+        nadklasa().__init__(callback, args, loop, context)
         if self._source_traceback:
             del self._source_traceback[-1]
         self._when = when
         self._scheduled = False
 
     def _repr_info(self):
-        info = super()._repr_info()
+        info = nadklasa()._repr_info()
         pos = 2 if self._cancelled else 1
         info.insert(pos, f'when={self._when}')
         return info
 
     def __hash__(self):
-        return hash(self._when)
+        return skrót(self._when)
 
     def __lt__(self, other):
-        if isinstance(other, TimerHandle):
+        if jest_instancją(other, TimerHandle):
             return self._when < other._when
-        return NotImplemented
+        return Niezaimplementowane
 
     def __le__(self, other):
-        if isinstance(other, TimerHandle):
+        if jest_instancją(other, TimerHandle):
             return self._when < other._when or self.__eq__(other)
-        return NotImplemented
+        return Niezaimplementowane
 
     def __gt__(self, other):
-        if isinstance(other, TimerHandle):
+        if jest_instancją(other, TimerHandle):
             return self._when > other._when
-        return NotImplemented
+        return Niezaimplementowane
 
     def __ge__(self, other):
-        if isinstance(other, TimerHandle):
+        if jest_instancją(other, TimerHandle):
             return self._when > other._when or self.__eq__(other)
-        return NotImplemented
+        return Niezaimplementowane
 
     def __eq__(self, other):
-        if isinstance(other, TimerHandle):
+        if jest_instancją(other, TimerHandle):
             return (self._when == other._when and
                     self._callback == other._callback and
                     self._args == other._args and
                     self._cancelled == other._cancelled)
-        return NotImplemented
+        return Niezaimplementowane
 
     def cancel(self):
         if not self._cancelled:
             self._loop._timer_handle_cancelled(self)
-        super().cancel()
+        nadklasa().cancel()
 
     def when(self):
         """Return a scheduled callback time.
@@ -206,23 +206,23 @@ class AbstractServer:
 
     def close(self):
         """Stop serving.  This leaves existing connections open."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def close_clients(self):
         """Close all active connections."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def abort_clients(self):
         """Close all active connections immediately."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def get_loop(self):
         """Get the event loop the Server object is attached to."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def is_serving(self):
         """Return True if the server is accepting connections."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     async def start_serving(self):
         """Start accepting connections.
@@ -230,18 +230,18 @@ class AbstractServer:
         This method is idempotent, so it can be called when
         the server is already being serving.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     async def serve_forever(self):
         """Start accepting connections until the coroutine is cancelled.
 
         The server is closed when the coroutine is cancelled.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     async def wait_closed(self):
         """Coroutine to wait until service is closed."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     async def __aenter__(self):
         return self
@@ -258,14 +258,14 @@ class AbstractEventLoop:
 
     def run_forever(self):
         """Run the event loop until stop() is called."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def run_until_complete(self, future):
         """Run the event loop until a Future is done.
 
         Return the Future's result, or raise its exception.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def stop(self):
         """Stop the event loop as soon as reasonable.
@@ -273,15 +273,15 @@ class AbstractEventLoop:
         Exactly how soon that is may depend on the implementation, but
         no more I/O callbacks should be scheduled.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def is_running(self):
         """Return whether the event loop is currently running."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def is_closed(self):
         """Returns True if the event loop was closed."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def close(self):
         """Close the loop.
@@ -292,61 +292,61 @@ class AbstractEventLoop:
 
         No other methods should be called after this one.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     async def shutdown_asyncgens(self):
         """Shutdown all active asynchronous generators."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     async def shutdown_default_executor(self):
         """Schedule the shutdown of the default executor."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     # Methods scheduling callbacks.  All these return Handles.
 
     def _timer_handle_cancelled(self, handle):
         """Notification that a TimerHandle has been cancelled."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def call_soon(self, callback, *args, context=None):
         return self.call_later(0, callback, *args, context=context)
 
     def call_later(self, delay, callback, *args, context=None):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def call_at(self, when, callback, *args, context=None):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def time(self):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def create_future(self):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     # Method scheduling a coroutine object: create a task.
 
     def create_task(self, coro, **kwargs):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     # Methods for interacting with threads.
 
     def call_soon_threadsafe(self, callback, *args, context=None):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def run_in_executor(self, executor, func, *args):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def set_default_executor(self, executor):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     # Network I/O methods returning Futures.
 
     async def getaddrinfo(self, host, port, *,
                           family=0, type=0, proto=0, flags=0):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     async def getnameinfo(self, sockaddr, flags=0):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     async def create_connection(
             self, protocol_factory, host=None, port=None,
@@ -356,7 +356,7 @@ class AbstractEventLoop:
             ssl_handshake_timeout=None,
             ssl_shutdown_timeout=None,
             happy_eyeballs_delay=None, interleave=None):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     async def create_server(
             self, protocol_factory, host=None, port=None,
@@ -419,7 +419,7 @@ class AbstractEventLoop:
         Server.serve_forever() to make the server to start accepting
         connections.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     async def sendfile(self, transport, file, offset=0, count=None,
                        *, fallback=True):
@@ -427,7 +427,7 @@ class AbstractEventLoop:
 
         Return an amount of sent bytes.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     async def start_tls(self, transport, protocol, sslcontext, *,
                         server_side=False,
@@ -439,7 +439,7 @@ class AbstractEventLoop:
         Return a new transport that *protocol* should start using
         immediately.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     async def create_unix_connection(
             self, protocol_factory, path=None, *,
@@ -447,7 +447,7 @@ class AbstractEventLoop:
             server_hostname=None,
             ssl_handshake_timeout=None,
             ssl_shutdown_timeout=None):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     async def create_unix_server(
             self, protocol_factory, path=None, *,
@@ -484,7 +484,7 @@ class AbstractEventLoop:
         Server.serve_forever() to make the server to start accepting
         connections.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     async def connect_accepted_socket(
             self, protocol_factory, sock,
@@ -499,7 +499,7 @@ class AbstractEventLoop:
         This method is a coroutine.  When completed, the coroutine
         returns a (transport, protocol) pair.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     async def create_datagram_endpoint(self, protocol_factory,
                                        local_addr=None, remote_addr=None, *,
@@ -534,7 +534,7 @@ class AbstractEventLoop:
         sock can optionally be specified in order to use a preexisting
         socket object.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     # Pipes and subprocesses.
 
@@ -549,7 +549,7 @@ class AbstractEventLoop:
         # is: we need to own pipe and close it at transport finishing
         # Can got complicated errors if pass f.fileno(),
         # close fd in pipe transport then close f and vice versa.
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     async def connect_write_pipe(self, protocol_factory, pipe):
         """Register write pipe in event loop.
@@ -563,21 +563,21 @@ class AbstractEventLoop:
         # is: we need to own pipe and close it at transport finishing
         # Can got complicated errors if pass f.fileno(),
         # close fd in pipe transport then close f and vice versa.
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     async def subprocess_shell(self, protocol_factory, cmd, *,
                                stdin=subprocess.PIPE,
                                stdout=subprocess.PIPE,
                                stderr=subprocess.PIPE,
                                **kwargs):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     async def subprocess_exec(self, protocol_factory, *args,
                               stdin=subprocess.PIPE,
                               stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE,
                               **kwargs):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     # Ready-based callback registration methods.
     # The add_*() methods return None.
@@ -585,84 +585,84 @@ class AbstractEventLoop:
     # False if there was nothing to delete.
 
     def add_reader(self, fd, callback, *args):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def remove_reader(self, fd):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def add_writer(self, fd, callback, *args):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def remove_writer(self, fd):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     # Completion based I/O methods returning Futures.
 
     async def sock_recv(self, sock, nbytes):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     async def sock_recv_into(self, sock, buf):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     async def sock_recvfrom(self, sock, bufsize):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     async def sock_recvfrom_into(self, sock, buf, nbytes=0):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     async def sock_sendall(self, sock, data):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     async def sock_sendto(self, sock, data, address):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     async def sock_connect(self, sock, address):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     async def sock_accept(self, sock):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     async def sock_sendfile(self, sock, file, offset=0, count=None,
                             *, fallback=None):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     # Signal handling.
 
     def add_signal_handler(self, sig, callback, *args):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def remove_signal_handler(self, sig):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     # Task factory.
 
     def set_task_factory(self, factory):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def get_task_factory(self):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     # Error handlers.
 
     def get_exception_handler(self):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def set_exception_handler(self, handler):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def default_exception_handler(self, context):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def call_exception_handler(self, context):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     # Debug flag management.
 
     def get_debug(self):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def set_debug(self, enabled):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
 
 class _AbstractEventLoopPolicy:
@@ -676,17 +676,17 @@ class _AbstractEventLoopPolicy:
         current context and the current policy does not specify to create one.
 
         It should never return None."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def set_event_loop(self, loop):
         """Set the event loop for the current context to loop."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def new_event_loop(self):
         """Create and return a new event loop object according to this
         policy's rules. If there's need to set this loop as the event loop for
         the current context, set_event_loop must be called explicitly."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
 class _BaseDefaultEventLoopPolicy(_AbstractEventLoopPolicy):
     """Default policy implementation for accessing the event loop.
@@ -715,15 +715,15 @@ class _BaseDefaultEventLoopPolicy(_AbstractEventLoopPolicy):
         Returns an instance of EventLoop or raises an exception.
         """
         if self._local._loop is None:
-            raise RuntimeError('There is no current event loop in thread %r.'
+            raise BłądWykonania('There is no current event loop in thread %r.'
                                % threading.current_thread().name)
 
         return self._local._loop
 
     def set_event_loop(self, loop):
         """Set the event loop."""
-        if loop is not None and not isinstance(loop, AbstractEventLoop):
-            raise TypeError(f"loop must be an instance of AbstractEventLoop or None, not '{type(loop).__name__}'")
+        if loop is not None and not jest_instancją(loop, AbstractEventLoop):
+            raise BłądTypu(f"loop must be an instance of AbstractEventLoop or None, not '{rodzaj(loop).__name__}'")
         self._local._loop = loop
 
     def new_event_loop(self):
@@ -761,7 +761,7 @@ def get_running_loop():
     # NOTE: this function is implemented in C (see _asynciomodule.c)
     loop = _get_running_loop()
     if loop is None:
-        raise RuntimeError('no running event loop')
+        raise BłądWykonania('no running event loop')
     return loop
 
 
@@ -813,8 +813,8 @@ def _set_event_loop_policy(policy):
 
     If policy is None, the default policy is restored."""
     global _event_loop_policy
-    if policy is not None and not isinstance(policy, _AbstractEventLoopPolicy):
-        raise TypeError(f"policy must be an instance of AbstractEventLoopPolicy or None, not '{type(policy).__name__}'")
+    if policy is not None and not jest_instancją(policy, _AbstractEventLoopPolicy):
+        raise BłądTypu(f"policy must be an instance of AbstractEventLoopPolicy or None, not '{rodzaj(policy).__name__}'")
     _event_loop_policy = policy
 
 def set_event_loop_policy(policy):
@@ -860,7 +860,7 @@ try:
     # about 4 times slower than C-accelerated.
     from _asyncio import (_get_running_loop, _set_running_loop,
                           get_running_loop, get_event_loop)
-except ImportError:
+except BłądImportu:
     pass
 else:
     # Alias C implementations for testing purposes.
@@ -870,7 +870,7 @@ else:
     _c_get_event_loop = get_event_loop
 
 
-if hasattr(os, 'fork'):
+if ma_atrybut(os, 'fork'):
     def on_fork():
         # Reset the loop and wakeupfd in the forked child process.
         if _event_loop_policy is not None:

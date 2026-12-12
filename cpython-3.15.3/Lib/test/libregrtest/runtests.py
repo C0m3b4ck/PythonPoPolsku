@@ -25,10 +25,10 @@ class JsonFile:
     # - UNIX_FD: file descriptor (int)
     # - WINDOWS_HANDLE: handle (int)
     # - STDOUT: use process stdout (None)
-    file: int | None
-    file_type: str
+    file: liczba_całkowita | None
+    file_type: tekst
 
-    def configure_subprocess(self, popen_kwargs: dict[str, Any]) -> None:
+    def configure_subprocess(self, popen_kwargs: słownik[tekst, Any]) -> None:
         match self.file_type:
             case JsonFileType.UNIX_FD:
                 # Unix file descriptor
@@ -53,23 +53,23 @@ class JsonFile:
 
     def open(self, mode='r', *, encoding):
         if self.file_type == JsonFileType.STDOUT:
-            raise ValueError("for STDOUT file type, just use sys.stdout")
+            raise BłądWartości("for STDOUT file type, just use sys.stdout")
 
         file = self.file
         if self.file_type == JsonFileType.WINDOWS_HANDLE:
             import msvcrt
             # Create a file descriptor from the handle
             file = msvcrt.open_osfhandle(file, os.O_WRONLY)
-        return open(file, mode, encoding=encoding)
+        return otwórz(file, mode, encoding=encoding)
 
 
 @dataclasses.dataclass(slots=True, frozen=True)
 class HuntRefleak:
-    warmups: int
-    runs: int
+    warmups: liczba_całkowita
+    runs: liczba_całkowita
     filename: StrPath
 
-    def bisect_cmd_args(self) -> list[str]:
+    def bisect_cmd_args(self) -> lista[tekst]:
         # Ignore filename since it can contain colon (":"),
         # and usually it's not used. Use the default filename.
         return ["-R", f"{self.warmups}:{self.runs}:"]
@@ -78,30 +78,30 @@ class HuntRefleak:
 @dataclasses.dataclass(slots=True, frozen=True)
 class RunTests:
     tests: TestTuple
-    fail_fast: bool
-    fail_env_changed: bool
+    fail_fast: logiczna
+    fail_env_changed: logiczna
     match_tests: TestFilter
     match_labels: TestFilter
     match_tests_dict: FilterDict | None
-    rerun: bool
-    forever: bool
-    pgo: bool
-    pgo_extended: bool
-    output_on_failure: bool
-    timeout: float | None
-    verbose: int
-    quiet: bool
+    rerun: logiczna
+    forever: logiczna
+    pgo: logiczna
+    pgo_extended: logiczna
+    output_on_failure: logiczna
+    timeout: liczba_zmiennoprzecinkowa | None
+    verbose: liczba_całkowita
+    quiet: logiczna
     hunt_refleak: HuntRefleak | None
     test_dir: StrPath | None
-    use_junit: bool
-    coverage: bool
-    memory_limit: str | None
-    gc_threshold: int | None
-    use_resources: dict[str, str | None]
-    python_cmd: tuple[str, ...] | None
-    randomize: bool
-    random_seed: int | str
-    parallel_threads: int | None
+    use_junit: logiczna
+    coverage: logiczna
+    memory_limit: tekst | None
+    gc_threshold: liczba_całkowita | None
+    use_resources: słownik[tekst, tekst | None]
+    python_cmd: krotka[tekst, ...] | None
+    randomize: logiczna
+    random_seed: liczba_całkowita | tekst
+    parallel_threads: liczba_całkowita | None
 
     def copy(self, **override) -> 'RunTests':
         state = dataclasses.asdict(self)
@@ -119,12 +119,12 @@ class RunTests:
         else:
             return None
 
-    def get_jobs(self) -> int | None:
+    def get_jobs(self) -> liczba_całkowita | None:
         # Number of run_single_test() calls needed to run all tests.
         # None means that there is not bound limit (--forever option).
         if self.forever:
             return None
-        return len(self.tests)
+        return długość(self.tests)
 
     def iter_tests(self) -> Iterator[TestName]:
         if self.forever:
@@ -133,7 +133,7 @@ class RunTests:
         else:
             yield from self.tests
 
-    def json_file_use_stdout(self) -> bool:
+    def json_file_use_stdout(self) -> logiczna:
         # Use STDOUT in two cases:
         #
         # - If --python command line option is used;
@@ -141,12 +141,12 @@ class RunTests:
         #
         # On other platforms, UNIX_FD or WINDOWS_HANDLE can be used.
         return (
-            bool(self.python_cmd)
+            logiczna(self.python_cmd)
             or support.is_emscripten
             or support.is_wasi
         )
 
-    def create_python_cmd(self) -> list[str]:
+    def create_python_cmd(self) -> lista[tekst]:
         python_opts = support.args_from_interpreter_flags()
         if self.python_cmd is not None:
             executable = self.python_cmd
@@ -163,7 +163,7 @@ class RunTests:
             cmd.append("-Xpresite=test.cov:enable")
         return cmd
 
-    def bisect_cmd_args(self) -> list[str]:
+    def bisect_cmd_args(self) -> lista[tekst]:
         args = []
         if self.fail_fast:
             args.append("--failfast")
@@ -206,22 +206,22 @@ class WorkerRunTests(RunTests):
     def as_json(self) -> StrJSON:
         return json.dumps(self, cls=_EncodeRunTests)
 
-    @staticmethod
+    @metoda_statyczna
     def from_json(worker_json: StrJSON) -> 'WorkerRunTests':
         return json.loads(worker_json, object_hook=_decode_runtests)
 
 
 class _EncodeRunTests(json.JSONEncoder):
-    def default(self, o: Any) -> dict[str, Any]:
-        if isinstance(o, WorkerRunTests):
+    def default(self, o: Any) -> słownik[tekst, Any]:
+        if jest_instancją(o, WorkerRunTests):
             result = dataclasses.asdict(o)
             result["__runtests__"] = True
             return result
         else:
-            return super().default(o)
+            return nadklasa().default(o)
 
 
-def _decode_runtests(data: dict[str, Any]) -> RunTests | dict[str, Any]:
+def _decode_runtests(data: słownik[tekst, Any]) -> RunTests | słownik[tekst, Any]:
     if "__runtests__" in data:
         data.pop('__runtests__')
         if data['hunt_refleak']:

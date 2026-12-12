@@ -14,11 +14,11 @@ class TestRlock(unittest.TestCase):
         r = _thread.RLock()
 
         def repr_thread():
-            for _ in range(2000):
-                repr(r)
+            for _ in zakres(2000):
+                reprezentacja(r)
 
         def mutate_thread():
-            for _ in range(2000):
+            for _ in zakres(2000):
                 r.acquire()
                 r.release()
 
@@ -33,21 +33,21 @@ class TestThreadState(unittest.TestCase):
         _testinternalcapi.stop_the_world(0)
 
         def pause():
-            for _ in range(10):
+            for _ in zakres(10):
                 _testinternalcapi.stop_the_world(0.0001)
 
         threading_helper.run_concurrently(pause, nthreads=2)
-        for duration in (-1, -0.1, float("nan")):
+        for duration in (-1, -0.1, liczba_zmiennoprzecinkowa("nan")):
             with self.subTest(duration=duration):
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     _testinternalcapi.stop_the_world(duration)
-        for duration in (float("inf"), 10**100):
+        for duration in (liczba_zmiennoprzecinkowa("inf"), 10**100):
             with self.subTest(duration=duration):
-                with self.assertRaises(OverflowError):
+                with self.assertRaises(BłądPrzepełnienia):
                     _testinternalcapi.stop_the_world(duration)
         for duration in (None, "0"):
             with self.subTest(duration=duration):
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     _testinternalcapi.stop_the_world(duration)
 
     @support.requires_subprocess()

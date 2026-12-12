@@ -16,17 +16,17 @@ cjson.JSONDecodeError = cjson.decoder.JSONDecodeError = json.JSONDecodeError
 # create two base classes that will be used by the other tests
 class PyTest(unittest.TestCase):
     json = pyjson
-    loads = staticmethod(pyjson.loads)
-    dumps = staticmethod(pyjson.dumps)
-    JSONDecodeError = staticmethod(pyjson.JSONDecodeError)
+    loads = metoda_statyczna(pyjson.loads)
+    dumps = metoda_statyczna(pyjson.dumps)
+    JSONDecodeError = metoda_statyczna(pyjson.JSONDecodeError)
 
 @unittest.skipUnless(cjson, 'requires _json')
 class CTest(unittest.TestCase):
     if cjson is not None:
         json = cjson
-        loads = staticmethod(cjson.loads)
-        dumps = staticmethod(cjson.dumps)
-        JSONDecodeError = staticmethod(cjson.JSONDecodeError)
+        loads = metoda_statyczna(cjson.loads)
+        dumps = metoda_statyczna(cjson.dumps)
+        JSONDecodeError = metoda_statyczna(cjson.JSONDecodeError)
 
 # test PyTest and CTest checking if the functions come from the right module
 class TestPyTest(PyTest):
@@ -50,10 +50,10 @@ class TestCTest(CTest):
 class TestModule(unittest.TestCase):
     def test_deprecated__version__(self):
         with self.assertWarnsRegex(
-            DeprecationWarning,
+            OstrzeżeniePrzestarzenia,
             "'__version__' is deprecated and slated for removal in Python 3.20",
         ) as cm:
-            getattr(json, "__version__")
+            pobierz_atrybut(json, "__version__")
         self.assertEqual(cm.filename, __file__)
 
 

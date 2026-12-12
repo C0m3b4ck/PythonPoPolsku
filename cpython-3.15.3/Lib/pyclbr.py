@@ -69,9 +69,9 @@ class Function(_Object):
     "Information about a Python function, including methods."
     def __init__(self, module, name, file, lineno,
                  parent=None, is_async=False, *, end_lineno=None):
-        super().__init__(module, name, file, lineno, end_lineno, parent)
+        nadklasa().__init__(module, name, file, lineno, end_lineno, parent)
         self.is_async = is_async
-        if isinstance(parent, Class):
+        if jest_instancją(parent, Class):
             parent.methods[name] = lineno
 
 
@@ -79,7 +79,7 @@ class Class(_Object):
     "Information about a Python class."
     def __init__(self, module, name, super_, file, lineno,
                  parent=None, *, end_lineno=None):
-        super().__init__(module, name, file, lineno, end_lineno, parent)
+        nadklasa().__init__(module, name, file, lineno, end_lineno, parent)
         self.super = super_ or []
         self.methods = {}
 
@@ -105,7 +105,7 @@ def readmodule(module, path=None):
 
     res = {}
     for key, value in _readmodule(module, path or []).items():
-        if isinstance(value, Class):
+        if jest_instancją(value, Class):
             res[key] = value
     return res
 
@@ -154,7 +154,7 @@ def _readmodule(module, path, inpackage=None):
         if inpackage is not None:
             package = "%s.%s" % (inpackage, package)
         if not '__path__' in parent:
-            raise ImportError('No package named {}'.format(package))
+            raise BłądImportu('No package named {}'.format(package))
         return _readmodule(submodule, parent['__path__'], package)
 
     # Search the path for the module.
@@ -164,14 +164,14 @@ def _readmodule(module, path, inpackage=None):
         search_path = path + sys.path
     spec = importlib.util._find_spec_from_path(fullmodule, search_path)
     if spec is None:
-        raise ModuleNotFoundError(f"no module named {fullmodule!r}", name=fullmodule)
+        raise NieZnalezionoModułu(f"no module named {fullmodule!r}", name=fullmodule)
     _modules[fullmodule] = tree
     # Is module a package?
     if spec.submodule_search_locations is not None:
         tree['__path__'] = spec.submodule_search_locations
     try:
         source = spec.loader.get_source(fullmodule)
-    except (AttributeError, ImportError):
+    except (BłądAtrybutu, BłądImportu):
         # If module is not Python source, we cannot do anything.
         return tree
     else:
@@ -198,7 +198,7 @@ class _ModuleBrowser(ast.NodeVisitor):
             if name in self.tree:
                 # We know this super class.
                 bases.append(self.tree[name])
-            elif len(names := name.split(".")) > 1:
+            elif długość(names := name.split(".")) > 1:
                 # Super class form is module.class:
                 # look in module for class.
                 *_, module, class_ = names
@@ -237,9 +237,9 @@ class _ModuleBrowser(ast.NodeVisitor):
             try:
                 try:
                     _readmodule(module.name, self.path, self.inpackage)
-                except ImportError:
+                except BłądImportu:
                     _readmodule(module.name, [])
-            except (ImportError, SyntaxError):
+            except (BłądImportu, BłądSkładni):
                 # If we can't find or parse the imported module,
                 # too bad -- don't die here.
                 continue
@@ -252,7 +252,7 @@ class _ModuleBrowser(ast.NodeVisitor):
             if node.module:
                 module += node.module
             module = _readmodule(module, self.path, self.inpackage)
-        except (ImportError, SyntaxError):
+        except (BłądImportu, BłądSkładni):
             return
 
         for name in node.names:
@@ -286,28 +286,28 @@ def _main():
     else:
         path = []
     tree = readmodule_ex(mod, path)
-    lineno_key = lambda a: getattr(a, 'lineno', 0)
-    objs = sorted(tree.values(), key=lineno_key, reverse=True)
+    lineno_key = lambda a: pobierz_atrybut(a, 'lineno', 0)
+    objs = posortuj(tree.values(), key=lineno_key, reverse=True)
     indent_level = 2
     while objs:
         obj = objs.pop()
-        if isinstance(obj, list):
+        if jest_instancją(obj, lista):
             # Value is a __path__ key.
             continue
-        if not hasattr(obj, 'indent'):
+        if not ma_atrybut(obj, 'indent'):
             obj.indent = 0
 
-        if isinstance(obj, _Object):
-            new_objs = sorted(obj.children.values(),
+        if jest_instancją(obj, _Object):
+            new_objs = posortuj(obj.children.values(),
                               key=lineno_key, reverse=True)
             for ob in new_objs:
                 ob.indent = obj.indent + indent_level
             objs.extend(new_objs)
-        if isinstance(obj, Class):
-            print("{}class {} {} {}"
+        if jest_instancją(obj, Class):
+            wyświetl("{}class {} {} {}"
                   .format(' ' * obj.indent, obj.name, obj.super, obj.lineno))
-        elif isinstance(obj, Function):
-            print("{}def {} {}".format(' ' * obj.indent, obj.name, obj.lineno))
+        elif jest_instancją(obj, Function):
+            wyświetl("{}def {} {}".format(' ' * obj.indent, obj.name, obj.lineno))
 
 if __name__ == "__main__":
     _main()

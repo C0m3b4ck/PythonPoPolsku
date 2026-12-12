@@ -9,7 +9,7 @@ import idlelib.autocomplete_w as acw
 
 class AutoCompleteWindowTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
@@ -17,7 +17,7 @@ class AutoCompleteWindowTest(unittest.TestCase):
         cls.text = Text(cls.root)
         cls.acw = acw.AutoCompleteWindow(cls.text, tags=None)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.text, cls.acw
         cls.root.update_idletasks()

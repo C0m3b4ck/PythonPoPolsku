@@ -5,6 +5,6 @@ rc = 1
 try:
     main()
     rc = 0
-except Exception as e:
-    print('Error:', e, file=sys.stderr)
+except Wyjątek as e:
+    wyświetl('Error:', e, file=sys.stderr)
 sys.exit(rc)

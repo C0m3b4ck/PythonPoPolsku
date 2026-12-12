@@ -32,7 +32,7 @@ class TestBasicOps:
 
     def randomlist(self, n):
         """Helper function to make a list of random numbers"""
-        return [self.gen.random() for i in range(n)]
+        return [self.gen.random() for i in zakres(n)]
 
     def test_autoseed(self):
         self.gen.seed()
@@ -52,26 +52,26 @@ class TestBasicOps:
 
     def test_seedargs(self):
         # Seed value with a negative hash.
-        class MySeed(object):
+        class MySeed(obiekt):
             def __hash__(self):
                 return -1729
         for arg in [None, 0, 1, -1, 10**20, -(10**20),
                     False, True, 3.14, 'a']:
             self.gen.seed(arg)
 
-        for arg in [1+2j, tuple('abc'), MySeed()]:
-            with self.assertRaises(TypeError):
+        for arg in [1+2j, krotka('abc'), MySeed()]:
+            with self.assertRaises(BłądTypu):
                 self.gen.seed(arg)
 
-        for arg in [list(range(3)), dict(one=1)]:
-            self.assertRaises(TypeError, self.gen.seed, arg)
-        self.assertRaises(TypeError, self.gen.seed, 1, 2, 3, 4)
-        self.assertRaises(TypeError, type(self.gen), [])
+        for arg in [lista(zakres(3)), słownik(one=1)]:
+            self.assertRaises(BłądTypu, self.gen.seed, arg)
+        self.assertRaises(BłądTypu, self.gen.seed, 1, 2, 3, 4)
+        self.assertRaises(BłądTypu, rodzaj(self.gen), [])
 
     def test_seed_no_mutate_bug_44018(self):
-        a = bytearray(b'1234')
+        a = tablica_bajtów(b'1234')
         self.gen.seed(a)
-        self.assertEqual(a, bytearray(b'1234'))
+        self.assertEqual(a, tablica_bajtów(b'1234'))
 
     @unittest.mock.patch('random._urandom') # os.urandom
     def test_seed_when_randomness_source_not_found(self, urandom_mock):
@@ -80,7 +80,7 @@ class TestBasicOps:
         # exists, run the above test, test_seedargs(), again after mocking
         # os.urandom() so that it raises the exception expected when the
         # randomness source is not available.
-        urandom_mock.side_effect = NotImplementedError
+        urandom_mock.side_effect = BłądNiezaimplementowania
         self.test_seedargs()
 
     def test_shuffle(self):
@@ -91,13 +91,13 @@ class TestBasicOps:
         lst = [37]
         shuffle(lst)
         self.assertEqual(lst, [37])
-        seqs = [list(range(n)) for n in range(10)]
-        shuffled_seqs = [list(range(n)) for n in range(10)]
+        seqs = [lista(zakres(n)) for n in zakres(10)]
+        shuffled_seqs = [lista(zakres(n)) for n in zakres(10)]
         for shuffled_seq in shuffled_seqs:
             shuffle(shuffled_seq)
-        for (seq, shuffled_seq) in zip(seqs, shuffled_seqs):
-            self.assertEqual(len(seq), len(shuffled_seq))
-            self.assertEqual(set(seq), set(shuffled_seq))
+        for (seq, shuffled_seq) in spakuj(seqs, shuffled_seqs):
+            self.assertEqual(długość(seq), długość(shuffled_seq))
+            self.assertEqual(zbiór(seq), zbiór(shuffled_seq))
         # The above tests all would pass if the shuffle was a
         # no-op. The following non-deterministic test covers that.  It
         # asserts that the shuffled sequence of 1000 distinct elements
@@ -108,17 +108,17 @@ class TestBasicOps:
         # permutations of 1000 objects is 1000! (factorial of 1000),
         # which is considerably larger than the number of atoms in the
         # universe...
-        lst = list(range(1000))
-        shuffled_lst = list(range(1000))
+        lst = lista(zakres(1000))
+        shuffled_lst = lista(zakres(1000))
         shuffle(shuffled_lst)
         self.assertTrue(lst != shuffled_lst)
         shuffle(lst)
         self.assertTrue(lst != shuffled_lst)
-        self.assertRaises(TypeError, shuffle, (1, 2, 3))
+        self.assertRaises(BłądTypu, shuffle, (1, 2, 3))
 
     def test_choice(self):
         choice = self.gen.choice
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             choice([])
         self.assertEqual(choice([50]), 50)
         self.assertIn(choice([25, 75]), [25, 75])
@@ -128,12 +128,12 @@ class TestBasicOps:
         # See: https://github.com/python/cpython/issues/100805
         choice = self.gen.choice
 
-        class NA(list):
+        class NA(lista):
             "Simulate numpy.array() behavior"
             def __bool__(self):
-                raise RuntimeError
+                raise BłądWykonania
 
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             choice(NA([]))
         self.assertEqual(choice(NA([50])), 50)
         self.assertIn(choice(NA([25, 75])), [25, 75])
@@ -142,47 +142,47 @@ class TestBasicOps:
         # For the entire allowable range of 0 <= k <= N, validate that
         # the sample is of the correct length and contains only unique items
         N = 100
-        population = range(N)
-        for k in range(N+1):
+        population = zakres(N)
+        for k in zakres(N+1):
             s = self.gen.sample(population, k)
-            self.assertEqual(len(s), k)
-            uniq = set(s)
-            self.assertEqual(len(uniq), k)
-            self.assertTrue(uniq <= set(population))
+            self.assertEqual(długość(s), k)
+            uniq = zbiór(s)
+            self.assertEqual(długość(uniq), k)
+            self.assertTrue(uniq <= zbiór(population))
         self.assertEqual(self.gen.sample([], 0), [])  # test edge case N==k==0
         # Exception raised if size of sample exceeds that of population
-        self.assertRaises(ValueError, self.gen.sample, population, N+1)
-        self.assertRaises(ValueError, self.gen.sample, [], -1)
-        self.assertRaises(TypeError, self.gen.sample, population, 1.0)
+        self.assertRaises(BłądWartości, self.gen.sample, population, N+1)
+        self.assertRaises(BłądWartości, self.gen.sample, [], -1)
+        self.assertRaises(BłądTypu, self.gen.sample, population, 1.0)
 
     def test_sample_distribution(self):
         # For the entire allowable range of 0 <= k <= N, validate that
         # sample generates all possible permutations
         n = 5
-        pop = range(n)
+        pop = zakres(n)
         trials = 10000  # large num prevents false negatives without slowing normal case
-        for k in range(n):
+        for k in zakres(n):
             expected = factorial(n) // factorial(n-k)
             perms = {}
-            for i in range(trials):
-                perms[tuple(self.gen.sample(pop, k))] = None
-                if len(perms) == expected:
+            for i in zakres(trials):
+                perms[krotka(self.gen.sample(pop, k))] = None
+                if długość(perms) == expected:
                     break
             else:
                 self.fail()
 
     def test_sample_inputs(self):
         # SF bug #801342 -- population can be any iterable defining __len__()
-        self.gen.sample(range(20), 2)
-        self.gen.sample(range(20), 2)
-        self.gen.sample(str('abcdefghijklmnopqrst'), 2)
-        self.gen.sample(tuple('abcdefghijklmnopqrst'), 2)
+        self.gen.sample(zakres(20), 2)
+        self.gen.sample(zakres(20), 2)
+        self.gen.sample(tekst('abcdefghijklmnopqrst'), 2)
+        self.gen.sample(krotka('abcdefghijklmnopqrst'), 2)
 
     def test_sample_on_dicts(self):
-        self.assertRaises(TypeError, self.gen.sample, dict.fromkeys('abcdef'), 2)
+        self.assertRaises(BłądTypu, self.gen.sample, słownik.fromkeys('abcdef'), 2)
 
     def test_sample_on_sets(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             population = {10, 20, 30, 40, 50, 60, 70}
             self.gen.sample(population, k=5)
 
@@ -192,14 +192,14 @@ class TestBasicOps:
                 self._items = items
 
             def __len__(self):
-                return len(self._items)
+                return długość(self._items)
 
             def __getitem__(self, index):
                 return self._items[index]
 
         population = SeqSet([2, 4, 1, 3])
         with warnings.catch_warnings():
-            warnings.simplefilter("error", DeprecationWarning)
+            warnings.simplefilter("error", OstrzeżeniePrzestarzenia)
             self.gen.sample(population, k=2)
 
     def test_sample_with_counts(self):
@@ -210,16 +210,16 @@ class TestBasicOps:
         counts = [500,      200,     20,       10,       5,       0,       1 ]
         k = 700
         summary = Counter(sample(colors, counts=counts, k=k))
-        self.assertEqual(sum(summary.values()), k)
-        for color, weight in zip(colors, counts):
+        self.assertEqual(suma(summary.values()), k)
+        for color, weight in spakuj(colors, counts):
             self.assertLessEqual(summary[color], weight)
         self.assertNotIn('brown', summary)
 
         # Case that exhausts the population
-        k = sum(counts)
+        k = suma(counts)
         summary = Counter(sample(colors, counts=counts, k=k))
-        self.assertEqual(sum(summary.values()), k)
-        for color, weight in zip(colors, counts):
+        self.assertEqual(suma(summary.values()), k)
+        for color, weight in spakuj(colors, counts):
             self.assertLessEqual(summary[color], weight)
         self.assertNotIn('brown', summary)
 
@@ -228,20 +228,20 @@ class TestBasicOps:
         self.assertEqual(summary, Counter(x=8))
 
         # Case with all counts equal.
-        nc = len(colors)
+        nc = długość(colors)
         summary = Counter(sample(colors, counts=[10]*nc, k=10*nc))
         self.assertEqual(summary, Counter(10*colors))
 
         # Test error handling
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             sample(['red', 'green', 'blue'], counts=10, k=10)               # counts not iterable
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             sample(['red', 'green', 'blue'], counts=[-3, -7, -8], k=2)      # counts are negative
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             sample(['red', 'green'], counts=[10, 10], k=21)                 # population too small
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             sample(['red', 'green', 'blue'], counts=[1, 2], k=2)            # too few counts
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             sample(['red', 'green', 'blue'], counts=[1, 2, 3, 4], k=2)      # too many counts
 
         # Cases with zero counts match equivalents without counts (see gh-130285)
@@ -253,51 +253,51 @@ class TestBasicOps:
             sample([], 0, counts=[]),
             sample([], 0),
         )
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             sample([], 1, counts=[])
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             sample('x', 1, counts=[0])
 
     def test_choices(self):
         choices = self.gen.choices
         data = ['red', 'green', 'blue', 'yellow']
         str_data = 'abcd'
-        range_data = range(4)
-        set_data = set(range(4))
+        range_data = zakres(4)
+        set_data = zbiór(zakres(4))
 
         # basic functionality
         for sample in [
             choices(data, k=5),
-            choices(data, range(4), k=5),
-            choices(k=5, population=data, weights=range(4)),
-            choices(k=5, population=data, cum_weights=range(4)),
+            choices(data, zakres(4), k=5),
+            choices(k=5, population=data, weights=zakres(4)),
+            choices(k=5, population=data, cum_weights=zakres(4)),
             choices(data, k=MyIndex(5)),
         ]:
-            self.assertEqual(len(sample), 5)
-            self.assertEqual(type(sample), list)
-            self.assertTrue(set(sample) <= set(data))
+            self.assertEqual(długość(sample), 5)
+            self.assertEqual(rodzaj(sample), lista)
+            self.assertTrue(zbiór(sample) <= zbiór(data))
 
         # test argument handling
-        with self.assertRaises(TypeError):                               # missing arguments
+        with self.assertRaises(BłądTypu):                               # missing arguments
             choices(2)
 
         self.assertEqual(choices(data, k=0), [])                         # k == 0
         self.assertEqual(choices(data, k=-1), [])                        # negative k behaves like ``[0] * -1``
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             choices(data, k=2.5)                                         # k is a float
 
-        self.assertTrue(set(choices(str_data, k=5)) <= set(str_data))    # population is a string sequence
-        self.assertTrue(set(choices(range_data, k=5)) <= set(range_data))  # population is a range
-        with self.assertRaises(TypeError):
+        self.assertTrue(zbiór(choices(str_data, k=5)) <= zbiór(str_data))    # population is a string sequence
+        self.assertTrue(zbiór(choices(range_data, k=5)) <= zbiór(range_data))  # population is a range
+        with self.assertRaises(BłądTypu):
             choices(set_data, k=2)                                       # population is not a sequence
 
-        self.assertTrue(set(choices(data, None, k=5)) <= set(data))      # weights is None
-        self.assertTrue(set(choices(data, weights=None, k=5)) <= set(data))
-        with self.assertRaises(ValueError):
+        self.assertTrue(zbiór(choices(data, None, k=5)) <= zbiór(data))      # weights is None
+        self.assertTrue(zbiór(choices(data, weights=None, k=5)) <= zbiór(data))
+        with self.assertRaises(BłądWartości):
             choices(data, [1,2], k=5)                                    # len(weights) != len(population)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             choices(data, 10, k=5)                                       # non-iterable weights
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             choices(data, [None]*4, k=5)                                 # non-numeric weights
         for weights in [
                 [15, 10, 25, 30],                                                 # integer weights
@@ -305,22 +305,22 @@ class TestBasicOps:
                 [Fraction(1, 3), Fraction(2, 6), Fraction(3, 6), Fraction(4, 6)], # fractional weights
                 [True, False, True, False]                                        # booleans (include / exclude)
         ]:
-            self.assertTrue(set(choices(data, weights, k=5)) <= set(data))
+            self.assertTrue(zbiór(choices(data, weights, k=5)) <= zbiór(data))
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             choices(data, cum_weights=[1,2], k=5)                        # len(weights) != len(population)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             choices(data, cum_weights=10, k=5)                           # non-iterable cum_weights
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             choices(data, cum_weights=[None]*4, k=5)                     # non-numeric cum_weights
-        with self.assertRaises(TypeError):
-            choices(data, range(4), cum_weights=range(4), k=5)           # both weights and cum_weights
+        with self.assertRaises(BłądTypu):
+            choices(data, zakres(4), cum_weights=zakres(4), k=5)           # both weights and cum_weights
         for weights in [
                 [15, 10, 25, 30],                                                 # integer cum_weights
                 [15.1, 10.2, 25.2, 30.3],                                         # float cum_weights
                 [Fraction(1, 3), Fraction(2, 6), Fraction(3, 6), Fraction(4, 6)], # fractional cum_weights
         ]:
-            self.assertTrue(set(choices(data, cum_weights=weights, k=5)) <= set(data))
+            self.assertTrue(zbiór(choices(data, cum_weights=weights, k=5)) <= zbiór(data))
 
         # Test weight focused on a single element of the population
         self.assertEqual(choices('abcd', [1, 0, 0, 0]), ['a'])
@@ -329,11 +329,11 @@ class TestBasicOps:
         self.assertEqual(choices('abcd', [0, 0, 0, 1]), ['d'])
 
         # Test consistency with random.choice() for empty population
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             choices([], k=1)
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             choices([], weights=[], k=1)
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             choices([], cum_weights=[], k=5)
 
     def test_choices_subnormal(self):
@@ -346,24 +346,24 @@ class TestBasicOps:
 
     def test_choices_with_all_zero_weights(self):
         # See issue #38881
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.gen.choices('AB', [0.0, 0.0])
 
     def test_choices_negative_total(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.gen.choices('ABC', [3, -5, 1])
 
     def test_choices_infinite_total(self):
-        with self.assertRaises(ValueError):
-            self.gen.choices('A', [float('inf')])
-        with self.assertRaises(ValueError):
-            self.gen.choices('AB', [0.0, float('inf')])
-        with self.assertRaises(ValueError):
-            self.gen.choices('AB', [-float('inf'), 123])
-        with self.assertRaises(ValueError):
-            self.gen.choices('AB', [0.0, float('nan')])
-        with self.assertRaises(ValueError):
-            self.gen.choices('AB', [float('-inf'), float('inf')])
+        with self.assertRaises(BłądWartości):
+            self.gen.choices('A', [liczba_zmiennoprzecinkowa('inf')])
+        with self.assertRaises(BłądWartości):
+            self.gen.choices('AB', [0.0, liczba_zmiennoprzecinkowa('inf')])
+        with self.assertRaises(BłądWartości):
+            self.gen.choices('AB', [-liczba_zmiennoprzecinkowa('inf'), 123])
+        with self.assertRaises(BłądWartości):
+            self.gen.choices('AB', [0.0, liczba_zmiennoprzecinkowa('nan')])
+        with self.assertRaises(BłądWartości):
+            self.gen.choices('AB', [liczba_zmiennoprzecinkowa('-inf'), liczba_zmiennoprzecinkowa('inf')])
 
     def test_gauss(self):
         # Ensure that the seed() method initializes all the hidden state.  In
@@ -386,14 +386,14 @@ class TestBasicOps:
     def test_53_bits_per_float(self):
         span = 2 ** 53
         cum = 0
-        for i in range(100):
-            cum |= int(self.gen.random() * span)
+        for i in zakres(100):
+            cum |= liczba_całkowita(self.gen.random() * span)
         self.assertEqual(cum, span-1)
 
     def test_getrandbits(self):
         getrandbits = self.gen.getrandbits
         # Verify ranges
-        for k in range(1, 1000):
+        for k in zakres(1, 1000):
             self.assertTrue(0 <= getrandbits(k) < 2**k)
         self.assertEqual(getrandbits(0), 0)
 
@@ -402,7 +402,7 @@ class TestBasicOps:
             all_bits = 2**span-1
             cum = 0
             cpl_cum = 0
-            for i in range(100):
+            for i in zakres(100):
                 v = getrandbits(span)
                 cum |= v
                 cpl_cum |= all_bits ^ v
@@ -410,19 +410,19 @@ class TestBasicOps:
             self.assertEqual(cpl_cum, all_bits)
 
         # Verify argument checking
-        self.assertRaises(TypeError, getrandbits)
-        self.assertRaises(TypeError, getrandbits, 1, 2)
-        self.assertRaises(ValueError, getrandbits, -1)
-        self.assertRaises(OverflowError, getrandbits, 1<<1000)
-        self.assertRaises(ValueError, getrandbits, -1<<1000)
-        self.assertRaises(TypeError, getrandbits, 10.1)
+        self.assertRaises(BłądTypu, getrandbits)
+        self.assertRaises(BłądTypu, getrandbits, 1, 2)
+        self.assertRaises(BłądWartości, getrandbits, -1)
+        self.assertRaises(BłądPrzepełnienia, getrandbits, 1<<1000)
+        self.assertRaises(BłądWartości, getrandbits, -1<<1000)
+        self.assertRaises(BłądTypu, getrandbits, 10.1)
 
     def test_bigrand(self):
         # The randrange routine should build-up the required number of bits
         # in stages so that all bit positions are active.
         span = 2 ** 500
         cum = 0
-        for i in range(100):
+        for i in zakres(100):
             r = self.gen.randrange(span)
             self.assertTrue(0 <= r < span)
             cum |= r
@@ -438,8 +438,8 @@ class TestBasicOps:
 
     def test_rangelimits(self):
         for start, stop in [(-2,0), (-(2**60)-2,-(2**60)), (2**60,2**60+2)]:
-            self.assertEqual(set(range(start,stop)),
-                set([self.gen.randrange(start,stop) for i in range(100)]))
+            self.assertEqual(zbiór(zakres(start,stop)),
+                zbiór([self.gen.randrange(start,stop) for i in zakres(100)]))
 
     def test_randrange_nonunit_step(self):
         rint = self.gen.randrange(0, 10, 2)
@@ -448,8 +448,8 @@ class TestBasicOps:
         self.assertEqual(rint, 0)
 
     def test_randrange_errors(self):
-        raises_value_error = partial(self.assertRaises, ValueError, self.gen.randrange)
-        raises_type_error = partial(self.assertRaises, TypeError, self.gen.randrange)
+        raises_value_error = partial(self.assertRaises, BłądWartości, self.gen.randrange)
+        raises_type_error = partial(self.assertRaises, BłądTypu, self.gen.randrange)
 
         # Empty range
         raises_value_error(3, 3)
@@ -490,20 +490,20 @@ class TestBasicOps:
     def test_randrange_step(self):
         # bpo-42772: When stop is None, the step argument was being ignored.
         randrange = self.gen.randrange
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             randrange(1000, step=100)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             randrange(1000, None, step=100)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             randrange(1000, step=MyIndex(1))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             randrange(1000, None, step=MyIndex(1))
 
-    def test_randbelow_logic(self, _log=log, int=int):
+    def test_randbelow_logic(self, _log=log, int=liczba_całkowita):
         # check bitcount transition points:  2**i and 2**(i+1)-1
         # show that: k = int(1.001 + _log(n, 2))
         # is equal to or one greater than the number of bits in n
-        for i in range(1, 1000):
+        for i in zakres(1, 1000):
             n = 1 << i # check an exact power of two
             numbits = i+1
             k = int(1.00001 + _log(n, 2))
@@ -522,9 +522,9 @@ class TestBasicOps:
 
     def test_randrange_index(self):
         randrange = self.gen.randrange
-        self.assertIn(randrange(MyIndex(5)), range(5))
-        self.assertIn(randrange(MyIndex(2), MyIndex(7)), range(2, 7))
-        self.assertIn(randrange(MyIndex(5), MyIndex(15), MyIndex(2)), range(5, 15, 2))
+        self.assertIn(randrange(MyIndex(5)), zakres(5))
+        self.assertIn(randrange(MyIndex(2), MyIndex(7)), zakres(2, 7))
+        self.assertIn(randrange(MyIndex(5), MyIndex(15), MyIndex(2)), zakres(5, 15, 2))
 
     def test_randint(self):
         randint = self.gen.randint
@@ -533,19 +533,19 @@ class TestBasicOps:
         self.assertIn(randint(MyIndex(2), MyIndex(5)), (2, 3, 4, 5))
         self.assertEqual(randint(MyIndex(2), MyIndex(2)), 2)
 
-        self.assertRaises(ValueError, randint, 5, 2)
-        self.assertRaises(TypeError, randint)
-        self.assertRaises(TypeError, randint, 2)
-        self.assertRaises(TypeError, randint, 2, 5, 1)
-        self.assertRaises(TypeError, randint, 2.0, 5)
-        self.assertRaises(TypeError, randint, 2, 5.0)
+        self.assertRaises(BłądWartości, randint, 5, 2)
+        self.assertRaises(BłądTypu, randint)
+        self.assertRaises(BłądTypu, randint, 2)
+        self.assertRaises(BłądTypu, randint, 2, 5, 1)
+        self.assertRaises(BłądTypu, randint, 2.0, 5)
+        self.assertRaises(BłądTypu, randint, 2, 5.0)
 
     def test_pickling(self):
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             state = pickle.dumps(self.gen, proto)
-            origseq = [self.gen.random() for i in range(10)]
+            origseq = [self.gen.random() for i in zakres(10)]
             newgen = pickle.loads(state)
-            restoredseq = [newgen.random() for i in range(10)]
+            restoredseq = [newgen.random() for i in zakres(10)]
             self.assertEqual(origseq, restoredseq)
 
     def test_bug_1727780(self):
@@ -556,16 +556,16 @@ class TestBasicOps:
                  ("randv2_64.pck", 866),
                  ("randv3.pck", 343)]
         for file, value in files:
-            with open(support.findfile(file),"rb") as f:
+            with otwórz(support.findfile(file),"rb") as f:
                 r = pickle.load(f)
-            self.assertEqual(int(r.random()*1000), value)
+            self.assertEqual(liczba_całkowita(r.random()*1000), value)
 
     def test_bug_9025(self):
         # Had problem with an uneven distribution in int(n*random())
         # Verify the fix by checking that distributions fall within expectations.
         n = 100000
         randrange = self.gen.randrange
-        k = sum(randrange(6755399441055744) % 3 == 2 for i in range(n))
+        k = suma(randrange(6755399441055744) % 3 == 2 for i in zakres(n))
         self.assertTrue(0.30 < k/n < .37, (k/n))
 
     def test_randrange_bug_1590891(self):
@@ -578,29 +578,29 @@ class TestBasicOps:
 
     def test_randbytes(self):
         # Verify ranges
-        for n in range(1, 10):
+        for n in zakres(1, 10):
             data = self.gen.randbytes(n)
-            self.assertEqual(type(data), bytes)
-            self.assertEqual(len(data), n)
+            self.assertEqual(rodzaj(data), bajty)
+            self.assertEqual(długość(data), n)
 
         self.assertEqual(self.gen.randbytes(0), b'')
 
         # Verify argument checking
-        self.assertRaises(TypeError, self.gen.randbytes)
-        self.assertRaises(TypeError, self.gen.randbytes, 1, 2)
-        self.assertRaises(ValueError, self.gen.randbytes, -1)
-        self.assertRaises(OverflowError, self.gen.randbytes, 1<<1000)
-        self.assertRaises((ValueError, OverflowError), self.gen.randbytes, -1<<1000)
-        self.assertRaises(TypeError, self.gen.randbytes, 1.0)
+        self.assertRaises(BłądTypu, self.gen.randbytes)
+        self.assertRaises(BłądTypu, self.gen.randbytes, 1, 2)
+        self.assertRaises(BłądWartości, self.gen.randbytes, -1)
+        self.assertRaises(BłądPrzepełnienia, self.gen.randbytes, 1<<1000)
+        self.assertRaises((BłądWartości, BłądPrzepełnienia), self.gen.randbytes, -1<<1000)
+        self.assertRaises(BłądTypu, self.gen.randbytes, 1.0)
 
     def test_mu_sigma_default_args(self):
-        self.assertIsInstance(self.gen.normalvariate(), float)
-        self.assertIsInstance(self.gen.gauss(), float)
+        self.assertIsInstance(self.gen.normalvariate(), liczba_zmiennoprzecinkowa)
+        self.assertIsInstance(self.gen.gauss(), liczba_zmiennoprzecinkowa)
 
 
 try:
     random.SystemRandom().random()
-except NotImplementedError:
+except BłądNiezaimplementowania:
     SystemRandom_available = False
 else:
     SystemRandom_available = True
@@ -614,8 +614,8 @@ class SystemRandom_TestBasicOps(TestBasicOps, unittest.TestCase):
         self.gen.seed()
 
     def test_saverestore(self):
-        self.assertRaises(NotImplementedError, self.gen.getstate)
-        self.assertRaises(NotImplementedError, self.gen.setstate, None)
+        self.assertRaises(BłądNiezaimplementowania, self.gen.getstate)
+        self.assertRaises(BłądNiezaimplementowania, self.gen.setstate, None)
 
     def test_seedargs(self):
         # Doesn't need to do anything except not fail
@@ -627,8 +627,8 @@ class SystemRandom_TestBasicOps(TestBasicOps, unittest.TestCase):
         self.assertEqual(self.gen.gauss_next, None)
 
     def test_pickling(self):
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
-            self.assertRaises(NotImplementedError, pickle.dumps, self.gen, proto)
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
+            self.assertRaises(BłądNiezaimplementowania, pickle.dumps, self.gen, proto)
 
 
 class TestRawMersenneTwister(unittest.TestCase):
@@ -636,9 +636,9 @@ class TestRawMersenneTwister(unittest.TestCase):
     def test_bug_41052(self):
         # _random.Random should not be allowed to serialization
         import _random
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             r = _random.Random()
-            self.assertRaises(TypeError, pickle.dumps, r, proto)
+            self.assertRaises(BłądTypu, pickle.dumps, r, proto)
 
     @test.support.cpython_only
     def test_bug_42008(self):
@@ -656,11 +656,11 @@ class MersenneTwister_TestBasicOps(TestBasicOps, unittest.TestCase):
     def test_guaranteed_stable(self):
         # These sequences are guaranteed to stay the same across versions of python
         self.gen.seed(3456147, version=1)
-        self.assertEqual([self.gen.random().hex() for i in range(4)],
+        self.assertEqual([self.gen.random().hex() for i in zakres(4)],
             ['0x1.ac362300d90d2p-1', '0x1.9d16f74365005p-1',
              '0x1.1ebb4352e4c4dp-1', '0x1.1a7422abf9c11p-1'])
         self.gen.seed("the quick brown fox", version=2)
-        self.assertEqual([self.gen.random().hex() for i in range(4)],
+        self.assertEqual([self.gen.random().hex() for i in zakres(4)],
             ['0x1.1239ddfb11b7cp-3', '0x1.b3cbb5c51b120p-4',
              '0x1.8c4f55116b60fp-1', '0x1.63eb525174a27p-1'])
 
@@ -668,29 +668,29 @@ class MersenneTwister_TestBasicOps(TestBasicOps, unittest.TestCase):
         # Verify that version 1 seeds are unaffected by hash randomization
 
         self.gen.seed('nofar', version=1)   # hash('nofar') == 5990528763808513177
-        self.assertEqual([self.gen.random().hex() for i in range(4)],
+        self.assertEqual([self.gen.random().hex() for i in zakres(4)],
             ['0x1.8645314505ad7p-1', '0x1.afb1f82e40a40p-5',
              '0x1.2a59d2285e971p-1', '0x1.56977142a7880p-6'])
 
         self.gen.seed('rachel', version=1)  # hash('rachel') == -9091735575445484789
-        self.assertEqual([self.gen.random().hex() for i in range(4)],
+        self.assertEqual([self.gen.random().hex() for i in zakres(4)],
             ['0x1.0b294cc856fcdp-1', '0x1.2ad22d79e77b8p-3',
              '0x1.3052b9c072678p-2', '0x1.578f332106574p-3'])
 
         self.gen.seed('', version=1)        # hash('') == 0
-        self.assertEqual([self.gen.random().hex() for i in range(4)],
+        self.assertEqual([self.gen.random().hex() for i in zakres(4)],
             ['0x1.b0580f98a7dbep-1', '0x1.84129978f9c1ap-1',
              '0x1.aeaa51052e978p-2', '0x1.092178fb945a6p-2'])
 
     def test_bug_31478(self):
         # There shouldn't be an assertion failure in _random.Random.seed() in
         # case the argument has a bad __abs__() method.
-        class BadInt(int):
+        class BadInt(liczba_całkowita):
             def __abs__(self):
                 return None
         try:
             self.gen.seed(BadInt())
-        except TypeError:
+        except BłądTypu:
             pass
 
     def test_bug_31482(self):
@@ -700,43 +700,43 @@ class MersenneTwister_TestBasicOps(TestBasicOps, unittest.TestCase):
         # which were used for seeding.
 
         self.gen.seed(b'nofar', version=1)   # hash('nofar') == 5990528763808513177
-        self.assertEqual([self.gen.random().hex() for i in range(4)],
+        self.assertEqual([self.gen.random().hex() for i in zakres(4)],
             ['0x1.8645314505ad7p-1', '0x1.afb1f82e40a40p-5',
              '0x1.2a59d2285e971p-1', '0x1.56977142a7880p-6'])
 
         self.gen.seed(b'rachel', version=1)  # hash('rachel') == -9091735575445484789
-        self.assertEqual([self.gen.random().hex() for i in range(4)],
+        self.assertEqual([self.gen.random().hex() for i in zakres(4)],
             ['0x1.0b294cc856fcdp-1', '0x1.2ad22d79e77b8p-3',
              '0x1.3052b9c072678p-2', '0x1.578f332106574p-3'])
 
         self.gen.seed(b'', version=1)        # hash('') == 0
-        self.assertEqual([self.gen.random().hex() for i in range(4)],
+        self.assertEqual([self.gen.random().hex() for i in zakres(4)],
             ['0x1.b0580f98a7dbep-1', '0x1.84129978f9c1ap-1',
              '0x1.aeaa51052e978p-2', '0x1.092178fb945a6p-2'])
 
         b = b'\x00\x20\x40\x60\x80\xA0\xC0\xE0\xF0'
         self.gen.seed(b, version=1)         # hash(b) == 5015594239749365497
-        self.assertEqual([self.gen.random().hex() for i in range(4)],
+        self.assertEqual([self.gen.random().hex() for i in zakres(4)],
             ['0x1.52c2fde444d23p-1', '0x1.875174f0daea4p-2',
              '0x1.9e9b2c50e5cd2p-1', '0x1.fa57768bd321cp-2'])
 
     def test_setstate_first_arg(self):
-        self.assertRaises(ValueError, self.gen.setstate, (1, None, None))
+        self.assertRaises(BłądWartości, self.gen.setstate, (1, None, None))
 
     def test_setstate_middle_arg(self):
         start_state = self.gen.getstate()
         # Wrong type, s/b tuple
-        self.assertRaises(TypeError, self.gen.setstate, (2, None, None))
+        self.assertRaises(BłądTypu, self.gen.setstate, (2, None, None))
         # Wrong length, s/b 625
-        self.assertRaises(ValueError, self.gen.setstate, (2, (1,2,3), None))
+        self.assertRaises(BłądWartości, self.gen.setstate, (2, (1,2,3), None))
         # Wrong type, s/b tuple of 625 ints
-        self.assertRaises(TypeError, self.gen.setstate, (2, ('a',)*625, None))
+        self.assertRaises(BłądTypu, self.gen.setstate, (2, ('a',)*625, None))
         # Last element s/b an int also
-        self.assertRaises(TypeError, self.gen.setstate, (2, (0,)*624+('a',), None))
+        self.assertRaises(BłądTypu, self.gen.setstate, (2, (0,)*624+('a',), None))
         # Last element s/b between 0 and 624
-        with self.assertRaises((ValueError, OverflowError)):
+        with self.assertRaises((BłądWartości, BłądPrzepełnienia)):
             self.gen.setstate((2, (1,)*624+(625,), None))
-        with self.assertRaises((ValueError, OverflowError)):
+        with self.assertRaises((BłądWartości, BłądPrzepełnienia)):
             self.gen.setstate((2, (1,)*624+(-1,), None))
         # Failed calls to setstate() should not have changed the state.
         bits100 = self.gen.getrandbits(100)
@@ -748,10 +748,10 @@ class MersenneTwister_TestBasicOps(TestBasicOps, unittest.TestCase):
         # I am opting for using a generator as the middle argument of setstate
         # which attempts to cast a NaN to integer.
         state_values = self.gen.getstate()[1]
-        state_values = list(state_values)
-        state_values[-1] = float('nan')
-        state = (int(x) for x in state_values)
-        self.assertRaises(TypeError, self.gen.setstate, (2, state, None))
+        state_values = lista(state_values)
+        state_values[-1] = liczba_zmiennoprzecinkowa('nan')
+        state = (liczba_całkowita(x) for x in state_values)
+        self.assertRaises(BłądTypu, self.gen.setstate, (2, state, None))
 
     def test_referenceImplementation(self):
         # Compare the python implementation with results from the original
@@ -781,7 +781,7 @@ class MersenneTwister_TestBasicOps(TestBasicOps, unittest.TestCase):
 
         self.gen.seed(61731 + (24903<<32) + (614<<64) + (42143<<96))
         actual = self.randomlist(2000)[-10:]
-        for a, e in zip(actual, expected):
+        for a, e in spakuj(actual, expected):
             self.assertAlmostEqual(a,e,places=14)
 
     def test_strong_reference_implementation(self):
@@ -803,8 +803,8 @@ class MersenneTwister_TestBasicOps(TestBasicOps, unittest.TestCase):
                     0x191d96d4d334c6]
         self.gen.seed(61731 + (24903<<32) + (614<<64) + (42143<<96))
         actual = self.randomlist(2000)[-10:]
-        for a, e in zip(actual, expected):
-            self.assertEqual(int(ldexp(a, 53)), e)
+        for a, e in spakuj(actual, expected):
+            self.assertEqual(liczba_całkowita(ldexp(a, 53)), e)
 
     def test_long_seed(self):
         # This is most interesting to run in debug mode, just to make sure
@@ -816,7 +816,7 @@ class MersenneTwister_TestBasicOps(TestBasicOps, unittest.TestCase):
         self.gen.seed(seed)
 
     def test_getrandbits(self):
-        super().test_getrandbits()
+        nadklasa().test_getrandbits()
 
         # Verify cross-platform repeatability
         self.gen.seed(1234567)
@@ -857,7 +857,7 @@ class MersenneTwister_TestBasicOps(TestBasicOps, unittest.TestCase):
         # has been overridden but no new getrandbits() method was supplied.
         maxsize = 1<<random.BPF
         with warnings.catch_warnings():
-            warnings.simplefilter("ignore", UserWarning)
+            warnings.simplefilter("ignore", OstrzeżenieUżytkownika)
             # Population range too large (n >= maxsize)
             self.gen._randbelow_without_getrandbits(
                 maxsize+1, maxsize=maxsize
@@ -892,14 +892,14 @@ class MersenneTwister_TestBasicOps(TestBasicOps, unittest.TestCase):
         n = 104729
 
         self.gen.seed(8675309)
-        a = self.gen.choices(range(n), k=10000)
+        a = self.gen.choices(zakres(n), k=10000)
 
         self.gen.seed(8675309)
-        b = self.gen.choices(range(n), [1]*n, k=10000)
+        b = self.gen.choices(zakres(n), [1]*n, k=10000)
         self.assertEqual(a, b)
 
         self.gen.seed(8675309)
-        c = self.gen.choices(range(n), cum_weights=range(1, n+1), k=10000)
+        c = self.gen.choices(zakres(n), cum_weights=zakres(1, n+1), k=10000)
         self.assertEqual(a, c)
 
         # American Roulette
@@ -920,7 +920,7 @@ class MersenneTwister_TestBasicOps(TestBasicOps, unittest.TestCase):
         self.assertEqual(a, c)
 
     def test_randbytes(self):
-        super().test_randbytes()
+        nadklasa().test_randbytes()
 
         # Mersenne Twister randbytes() is deterministic
         # and does not depend on the endian and bitness.
@@ -937,26 +937,26 @@ class MersenneTwister_TestBasicOps(TestBasicOps, unittest.TestCase):
 
         # Four randbytes(4) calls give the same output than randbytes(16)
         self.gen.seed(seed)
-        self.assertEqual(b''.join([self.gen.randbytes(4) for _ in range(4)]),
+        self.assertEqual(b''.join([self.gen.randbytes(4) for _ in zakres(4)]),
                          expected)
 
         # Each randbytes(1), randbytes(2) or randbytes(3) call consumes
         # 4 bytes of entropy
         self.gen.seed(seed)
         expected1 = expected[3::4]
-        self.assertEqual(b''.join(self.gen.randbytes(1) for _ in range(4)),
+        self.assertEqual(b''.join(self.gen.randbytes(1) for _ in zakres(4)),
                          expected1)
 
         self.gen.seed(seed)
         expected2 = b''.join(expected[i + 2: i + 4]
-                             for i in range(0, len(expected), 4))
-        self.assertEqual(b''.join(self.gen.randbytes(2) for _ in range(4)),
+                             for i in zakres(0, długość(expected), 4))
+        self.assertEqual(b''.join(self.gen.randbytes(2) for _ in zakres(4)),
                          expected2)
 
         self.gen.seed(seed)
         expected3 = b''.join(expected[i + 1: i + 4]
-                             for i in range(0, len(expected), 4))
-        self.assertEqual(b''.join(self.gen.randbytes(3) for _ in range(4)),
+                             for i in zakres(0, długość(expected), 4))
+        self.assertEqual(b''.join(self.gen.randbytes(3) for _ in zakres(4)),
                          expected3)
 
     def test_randbytes_getrandbits(self):
@@ -965,7 +965,7 @@ class MersenneTwister_TestBasicOps(TestBasicOps, unittest.TestCase):
         gen2 = random.Random()
         self.gen.seed(seed)
         gen2.seed(seed)
-        for n in range(9):
+        for n in zakres(9):
             self.assertEqual(self.gen.randbytes(n),
                              gen2.getrandbits(n * 8).to_bytes(n, 'little'))
 
@@ -973,7 +973,7 @@ class MersenneTwister_TestBasicOps(TestBasicOps, unittest.TestCase):
     def test_randbytes_256M(self, size):
         self.gen.seed(2849427419)
         x = self.gen.randbytes(size)
-        self.assertEqual(len(x), size)
+        self.assertEqual(długość(x), size)
         self.assertEqual(x[:12].hex(), 'f6fd9ae63855ab91ea238b4f')
         self.assertEqual(x[-12:].hex(), '0e7af69a84ee99bf4a11becc')
 
@@ -990,8 +990,8 @@ class MersenneTwister_TestBasicOps(TestBasicOps, unittest.TestCase):
         seed(8675309)
         s1 = sample(colors, counts=counts, k=k)
         seed(8675309)
-        expanded = [color for (color, count) in zip(colors, counts) for i in range(count)]
-        self.assertEqual(len(expanded), sum(counts))
+        expanded = [color for (color, count) in spakuj(colors, counts) for i in zakres(count)]
+        self.assertEqual(długość(expanded), suma(counts))
         s2 = sample(expanded, k=k)
         self.assertEqual(s1, s2)
 
@@ -999,7 +999,7 @@ class MersenneTwister_TestBasicOps(TestBasicOps, unittest.TestCase):
         counts = [10, 9, 8, 7, 6, 5, 4, 3, 2]
         seed(8675309)
         s1 = ''.join(sample(pop, counts=counts, k=30))
-        expanded = ''.join([letter for (letter, count) in zip(pop, counts) for i in range(count)])
+        expanded = ''.join([letter for (letter, count) in spakuj(pop, counts) for i in zakres(count)])
         seed(8675309)
         s2 = ''.join(sample(expanded, k=30))
         self.assertEqual(s1, s2)
@@ -1027,7 +1027,7 @@ class TestDistributions(unittest.TestCase):
     def test_zeroinputs(self):
         # Verify that distributions can handle a series of zero inputs'
         g = random.Random()
-        x = [g.random() for i in range(50)] + [0.0]*5
+        x = [g.random() for i in zakres(50)] + [0.0]*5
         g.random = x[:].pop; g.uniform(1,10)
         g.random = x[:].pop; g.paretovariate(1.0)
         g.random = x[:].pop; g.expovariate(1.0)
@@ -1049,7 +1049,7 @@ class TestDistributions(unittest.TestCase):
         # Only works for distributions which do not consume variates in pairs
         g = random.Random()
         N = 5000
-        x = [i/float(N) for i in range(1,N)]
+        x = [i/liczba_zmiennoprzecinkowa(N) for i in zakres(1,N)]
         for variate, args, mu, sigmasqrd in [
                 (g.uniform, (1.0,10.0), (10.0+1.0)/2, (10.0-1.0)**2/12),
                 (g.triangular, (0.0, 1.0, 1.0/3.0), 4.0/9.0, 7.0/9.0/18.0),
@@ -1061,16 +1061,16 @@ class TestDistributions(unittest.TestCase):
                                   gamma(1+2/3.0)-gamma(1+1/3.0)**2) ]:
             g.random = x[:].pop
             y = []
-            for i in range(len(x)):
+            for i in zakres(długość(x)):
                 try:
                     y.append(variate(*args))
-                except IndexError:
+                except BłądIndeksu:
                     pass
             s1 = s2 = 0
             for e in y:
                 s1 += e
                 s2 += (e - mu) ** 2
-            N = len(y)
+            N = długość(y)
             self.assertAlmostEqual(s1/N, mu, places=2,
                                    msg='%s%r' % (variate.__name__, args))
             self.assertAlmostEqual(s2/(N-1), sigmasqrd, places=2,
@@ -1079,8 +1079,8 @@ class TestDistributions(unittest.TestCase):
         # gh-149222: Variety random() return 0.0 no input Error
         with unittest.mock.patch.object(random.Random, 'random', side_effect= [0.0] + [0.5] * 20):
             result = random.binomialvariate(10, 0.5)
-            self.assertIsInstance(result, int)
-            self.assertIn(result, range(11))
+            self.assertIsInstance(result, liczba_całkowita)
+            self.assertIn(result, zakres(11))
 
     def test_binomialvariate_btrs_random_zero(self):
         for p, expected in ((0.25, 25), (0.75, 75)):
@@ -1097,31 +1097,31 @@ class TestDistributions(unittest.TestCase):
                 (g.uniform, (10.0, 10.0), 10.0),
                 (g.triangular, (10.0, 10.0), 10.0),
                 (g.triangular, (10.0, 10.0, 10.0), 10.0),
-                (g.expovariate, (float('inf'),), 0.0),
-                (g.vonmisesvariate, (3.0, float('inf')), 3.0),
+                (g.expovariate, (liczba_zmiennoprzecinkowa('inf'),), 0.0),
+                (g.vonmisesvariate, (3.0, liczba_zmiennoprzecinkowa('inf')), 3.0),
                 (g.gauss, (10.0, 0.0), 10.0),
                 (g.lognormvariate, (0.0, 0.0), 1.0),
-                (g.lognormvariate, (-float('inf'), 0.0), 0.0),
+                (g.lognormvariate, (-liczba_zmiennoprzecinkowa('inf'), 0.0), 0.0),
                 (g.normalvariate, (10.0, 0.0), 10.0),
                 (g.binomialvariate, (0, 0.5), 0),
                 (g.binomialvariate, (10, 0.0), 0),
                 (g.binomialvariate, (10, 1.0), 10),
-                (g.paretovariate, (float('inf'),), 1.0),
-                (g.weibullvariate, (10.0, float('inf')), 10.0),
+                (g.paretovariate, (liczba_zmiennoprzecinkowa('inf'),), 1.0),
+                (g.weibullvariate, (10.0, liczba_zmiennoprzecinkowa('inf')), 10.0),
                 (g.weibullvariate, (0.0, 10.0), 0.0),
             ]:
-            for i in range(N):
+            for i in zakres(N):
                 self.assertEqual(variate(*args), expected)
 
     def test_binomialvariate(self):
         B = random.binomialvariate
 
         # Cover all the code paths
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             B(n=-1)                            # Negative n
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             B(n=1, p=-0.5)                     # Negative p
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             B(n=1, p=1.5)                      # p > 1.0
         self.assertEqual(B(0, 0.5), 0)         # n == 0
         self.assertEqual(B(10, 0.0), 0)        # p == 0.0
@@ -1135,34 +1135,34 @@ class TestDistributions(unittest.TestCase):
         self.assertEqual(B(5, 1e-18), 0)
 
         # BG method p <= 0.5 and n*p=1.25
-        self.assertTrue(B(5, 0.25) in set(range(6)))
+        self.assertTrue(B(5, 0.25) in zbiór(zakres(6)))
 
         # BG method p >= 0.5 and n*(1-p)=1.25
-        self.assertTrue(B(5, 0.75) in set(range(6)))
+        self.assertTrue(B(5, 0.75) in zbiór(zakres(6)))
 
         # BTRS method p <= 0.5 and n*p=25
-        self.assertTrue(B(100, 0.25) in set(range(101)))
+        self.assertTrue(B(100, 0.25) in zbiór(zakres(101)))
 
         # BTRS method p > 0.5 and n*(1-p)=25
-        self.assertTrue(B(100, 0.75) in set(range(101)))
+        self.assertTrue(B(100, 0.75) in zbiór(zakres(101)))
 
         # Statistical tests chosen such that they are
         # exceedingly unlikely to ever fail for correct code.
 
         # BG code path
         # Expected dist: [31641, 42188, 21094, 4688, 391]
-        c = Counter(B(4, 0.25) for i in range(100_000))
+        c = Counter(B(4, 0.25) for i in zakres(100_000))
         self.assertTrue(29_641 <= c[0] <= 33_641, c)
         self.assertTrue(40_188 <= c[1] <= 44_188)
         self.assertTrue(19_094 <= c[2] <= 23_094)
         self.assertTrue(2_688  <= c[3] <= 6_688)
-        self.assertEqual(set(c), {0, 1, 2, 3, 4})
+        self.assertEqual(zbiór(c), {0, 1, 2, 3, 4})
 
         # BTRS code path
         # Sum of c[20], c[21], c[22], c[23], c[24] expected to be 36,214
-        c = Counter(B(100, 0.25) for i in range(100_000))
+        c = Counter(B(100, 0.25) for i in zakres(100_000))
         self.assertTrue(34_214 <= c[20]+c[21]+c[22]+c[23]+c[24] <= 38_214)
-        self.assertTrue(set(c) <= set(range(101)))
+        self.assertTrue(zbiór(c) <= zbiór(zakres(101)))
         self.assertEqual(c.total(), 100_000)
 
         # Demonstrate the BTRS works for huge values of n
@@ -1177,7 +1177,7 @@ class TestDistributions(unittest.TestCase):
         N = 100
         for mu in 0.0, 0.1, 3.1, 6.2:
             for kappa in 0.0, 2.3, 500.0:
-                for _ in range(N):
+                for _ in zakres(N):
                     sample = g.vonmisesvariate(mu, kappa)
                     self.assertTrue(
                         0 <= sample <= random.TWOPI,
@@ -1191,10 +1191,10 @@ class TestDistributions(unittest.TestCase):
 
     def test_gammavariate_errors(self):
         # Both alpha and beta must be > 0.0
-        self.assertRaises(ValueError, random.gammavariate, -1, 3)
-        self.assertRaises(ValueError, random.gammavariate, 0, 2)
-        self.assertRaises(ValueError, random.gammavariate, 2, 0)
-        self.assertRaises(ValueError, random.gammavariate, 1, -3)
+        self.assertRaises(BłądWartości, random.gammavariate, -1, 3)
+        self.assertRaises(BłądWartości, random.gammavariate, 0, 2)
+        self.assertRaises(BłądWartości, random.gammavariate, 2, 0)
+        self.assertRaises(BłądWartości, random.gammavariate, 1, -3)
 
     # There are three different possibilities in the current implementation
     # of random.gammavariate(), depending on the value of 'alpha'. What we
@@ -1335,7 +1335,7 @@ class TestRandomSubclassing(unittest.TestCase):
             def getrandbits(self, n):
                 called.add('SubClass1.getrandbits')
                 return random.Random.getrandbits(self, n)
-        called = set()
+        called = zbiór()
         SubClass1().randrange(42)
         self.assertEqual(called, {'SubClass1.getrandbits'})
 
@@ -1344,7 +1344,7 @@ class TestRandomSubclassing(unittest.TestCase):
             def random(self):
                 called.add('SubClass2.random')
                 return random.Random.random(self)
-        called = set()
+        called = zbiór()
         SubClass2().randrange(42)
         self.assertEqual(called, {'SubClass2.random'})
 
@@ -1354,7 +1354,7 @@ class TestRandomSubclassing(unittest.TestCase):
             def getrandbits(self, n):
                 called.add('SubClass3.getrandbits')
                 return random.Random.getrandbits(self, n)
-        called = set()
+        called = zbiór()
         SubClass3().randrange(42)
         self.assertEqual(called, {'SubClass3.getrandbits'})
 
@@ -1364,7 +1364,7 @@ class TestRandomSubclassing(unittest.TestCase):
             def random(self):
                 called.add('SubClass4.random')
                 return random.Random.random(self)
-        called = set()
+        called = zbiór()
         SubClass4().randrange(42)
         self.assertEqual(called, {'SubClass4.random'})
 
@@ -1381,25 +1381,25 @@ class TestRandomSubclassing(unittest.TestCase):
 
         class SubClass5(Mixin1, random.Random):
             pass
-        called = set()
+        called = zbiór()
         SubClass5().randrange(42)
         self.assertEqual(called, {'Mixin1.random'})
 
         class SubClass6(Mixin2, random.Random):
             pass
-        called = set()
+        called = zbiór()
         SubClass6().randrange(42)
         self.assertEqual(called, {'Mixin2.getrandbits'})
 
         class SubClass7(Mixin1, Mixin2, random.Random):
             pass
-        called = set()
+        called = zbiór()
         SubClass7().randrange(42)
         self.assertEqual(called, {'Mixin1.random'})
 
         class SubClass8(Mixin2, Mixin1, random.Random):
             pass
-        called = set()
+        called = zbiór()
         SubClass8().randrange(42)
         self.assertEqual(called, {'Mixin2.getrandbits'})
 
@@ -1413,7 +1413,7 @@ class TestModule(unittest.TestCase):
 
     def test__all__(self):
         # tests validity but not completeness of the __all__ list
-        self.assertTrue(set(random.__all__) <= set(dir(random)))
+        self.assertTrue(zbiór(random.__all__) <= zbiór(spis_atrybutów(random)))
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     @test.support.requires_fork()
@@ -1425,16 +1425,16 @@ class TestModule(unittest.TestCase):
             # child process
             try:
                 val = random.getrandbits(128)
-                with open(w, "w") as f:
-                    f.write(str(val))
+                with otwórz(w, "w") as f:
+                    f.write(tekst(val))
             finally:
                 os._exit(0)
         else:
             # parent process
             os.close(w)
             val = random.getrandbits(128)
-            with open(r, "r") as f:
-                child_val = eval(f.read())
+            with otwórz(r, "r") as f:
+                child_val = oblicz(f.read())
             self.assertNotEqual(val, child_val)
 
             support.wait_process(pid, exitcode=0)
@@ -1485,7 +1485,7 @@ class CommandLineTest(unittest.TestCase):
             for args in [[value], ["--integer", value]]:
                 with self.subTest(args=args):
                     with (support.captured_stderr() as stderr,
-                          self.assertRaises(SystemExit) as cm):
+                          self.assertRaises(WyjścieSystemowe) as cm):
                         random.main(args)
                     self.assertEqual(cm.exception.code, 2)
                     self.assertEndsWith(stderr.getvalue(), err_msg)

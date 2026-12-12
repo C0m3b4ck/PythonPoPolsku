@@ -81,30 +81,30 @@ from email import utils
 #
 
 _WSP = ' \t'
-WSP = set(_WSP)
-CFWS_LEADER = WSP | set('(')
-SPECIALS = set(r'()<>@,:;.\"[]')
+WSP = zbiór(_WSP)
+CFWS_LEADER = WSP | zbiór('(')
+SPECIALS = zbiór(r'()<>@,:;.\"[]')
 ATOM_ENDS = SPECIALS | WSP
-DOT_ATOM_ENDS = ATOM_ENDS - set('.')
+DOT_ATOM_ENDS = ATOM_ENDS - zbiór('.')
 # '.', '"', and '(' do not end phrases in order to support obs-phrase
-PHRASE_ENDS = SPECIALS - set('."(')
-TSPECIALS = (SPECIALS | set('/?=')) - set('.')
+PHRASE_ENDS = SPECIALS - zbiór('."(')
+TSPECIALS = (SPECIALS | zbiór('/?=')) - zbiór('.')
 TOKEN_ENDS = TSPECIALS | WSP
-ASPECIALS = TSPECIALS | set("*'%")
+ASPECIALS = TSPECIALS | zbiór("*'%")
 ATTRIBUTE_ENDS = ASPECIALS | WSP
-EXTENDED_ATTRIBUTE_ENDS = ATTRIBUTE_ENDS - set('%')
+EXTENDED_ATTRIBUTE_ENDS = ATTRIBUTE_ENDS - zbiór('%')
 NLSET = {'\n', '\r'}
 SPECIALSNL = SPECIALS | NLSET
 
 
 def make_quoted_pairs(value):
     """Escape dquote and backslash for use within a quoted-string."""
-    return str(value).replace('\\', '\\\\').replace('"', '\\"')
+    return tekst(value).replace('\\', '\\\\').replace('"', '\\"')
 
 
 def make_parenthesis_pairs(value):
     """Escape parenthesis and backslash for use within a comment."""
-    return str(value).replace('\\', '\\\\') \
+    return tekst(value).replace('\\', '\\\\') \
         .replace('(', '\\(').replace(')', '\\)')
 
 
@@ -129,37 +129,37 @@ rfc2047_matcher = re.compile(r'''
 # TokenList and its subclasses
 #
 
-class TokenList(list):
+class TokenList(lista):
 
     token_type = None
     syntactic_break = True
     ew_combine_allowed = True
 
     def __init__(self, *args, **kw):
-        super().__init__(*args, **kw)
+        nadklasa().__init__(*args, **kw)
         self.defects = []
 
     def __str__(self):
-        return ''.join(str(x) for x in self)
+        return ''.join(tekst(x) for x in self)
 
     def __repr__(self):
         return '{}({})'.format(self.__class__.__name__,
-                             super().__repr__())
+                             nadklasa().__repr__())
 
-    @property
+    @właściwość
     def value(self):
         return ''.join(x.value for x in self if x.value)
 
-    @property
+    @właściwość
     def all_defects(self):
-        return sum((x.all_defects for x in self), self.defects)
+        return suma((x.all_defects for x in self), self.defects)
 
     def startswith_fws(self):
         return self[0].startswith_fws()
 
     as_ew_allowed = True
 
-    @property
+    @właściwość
     def comments(self):
         comments = []
         for token in self:
@@ -178,7 +178,7 @@ class TokenList(list):
         return _refold_parse_tree(self, policy=policy)
 
     def pprint(self, indent=''):
-        print(self.ppstr(indent=indent))
+        wyświetl(self.ppstr(indent=indent))
 
     def ppstr(self, indent=''):
         return '\n'.join(self._pp(indent=indent))
@@ -189,7 +189,7 @@ class TokenList(list):
             self.__class__.__name__,
             self.token_type)
         for token in self:
-            if not hasattr(token, '_pp'):
+            if not ma_atrybut(token, '_pp'):
                 yield (indent + '    !! invalid element in token '
                                         'list: {!r}'.format(token))
             else:
@@ -203,11 +203,11 @@ class TokenList(list):
 
 class WhiteSpaceTokenList(TokenList):
 
-    @property
+    @właściwość
     def value(self):
         return ' '
 
-    @property
+    @właściwość
     def comments(self):
         return [x.content for x in self if x.token_type=='comment']
 
@@ -247,23 +247,23 @@ class QuotedString(TokenList):
 
     token_type = 'quoted-string'
 
-    @property
+    @właściwość
     def content(self):
         for x in self:
             if x.token_type == 'bare-quoted-string':
                 return x.value
 
-    @property
+    @właściwość
     def quoted_value(self):
         res = []
         for x in self:
             if x.token_type == 'bare-quoted-string':
-                res.append(str(x))
+                res.append(tekst(x))
             else:
                 res.append(x.value)
         return ''.join(res)
 
-    @property
+    @właściwość
     def stripped_value(self):
         for token in self:
             if token.token_type == 'bare-quoted-string':
@@ -275,11 +275,11 @@ class BareQuotedString(QuotedString):
     token_type = 'bare-quoted-string'
 
     def __str__(self):
-        return quote_string(''.join(str(x) for x in self))
+        return quote_string(''.join(tekst(x) for x in self))
 
-    @property
+    @właściwość
     def value(self):
-        return ''.join(str(x) for x in self)
+        return ''.join(tekst(x) for x in self)
 
 
 class Comment(WhiteSpaceTokenList):
@@ -287,7 +287,7 @@ class Comment(WhiteSpaceTokenList):
     token_type = 'comment'
 
     def __str__(self):
-        return ''.join(sum([
+        return ''.join(suma([
                             ["("],
                             [self.quote(x) for x in self],
                             [")"],
@@ -295,16 +295,16 @@ class Comment(WhiteSpaceTokenList):
 
     def quote(self, value):
         if value.token_type == 'comment':
-            return str(value)
-        return str(value).replace('\\', '\\\\').replace(
+            return tekst(value)
+        return tekst(value).replace('\\', '\\\\').replace(
                                   '(', r'\(').replace(
                                   ')', r'\)')
 
-    @property
+    @właściwość
     def content(self):
-        return ''.join(str(x) for x in self)
+        return ''.join(tekst(x) for x in self)
 
-    @property
+    @właściwość
     def comments(self):
         return [self.content]
 
@@ -312,18 +312,18 @@ class AddressList(TokenList):
 
     token_type = 'address-list'
 
-    @property
+    @właściwość
     def addresses(self):
         return [x for x in self if x.token_type=='address']
 
-    @property
+    @właściwość
     def mailboxes(self):
-        return sum((x.mailboxes
+        return suma((x.mailboxes
                     for x in self if x.token_type=='address'), [])
 
-    @property
+    @właściwość
     def all_mailboxes(self):
-        return sum((x.all_mailboxes
+        return suma((x.all_mailboxes
                     for x in self if x.token_type=='address'), [])
 
 
@@ -331,12 +331,12 @@ class Address(TokenList):
 
     token_type = 'address'
 
-    @property
+    @właściwość
     def display_name(self):
         if self[0].token_type == 'group':
             return self[0].display_name
 
-    @property
+    @właściwość
     def mailboxes(self):
         if self[0].token_type == 'mailbox':
             return [self[0]]
@@ -344,7 +344,7 @@ class Address(TokenList):
             return []
         return self[0].mailboxes
 
-    @property
+    @właściwość
     def all_mailboxes(self):
         if self[0].token_type == 'mailbox':
             return [self[0]]
@@ -356,11 +356,11 @@ class MailboxList(TokenList):
 
     token_type = 'mailbox-list'
 
-    @property
+    @właściwość
     def mailboxes(self):
         return [x for x in self if x.token_type=='mailbox']
 
-    @property
+    @właściwość
     def all_mailboxes(self):
         return [x for x in self
             if x.token_type in ('mailbox', 'invalid-mailbox')]
@@ -370,13 +370,13 @@ class GroupList(TokenList):
 
     token_type = 'group-list'
 
-    @property
+    @właściwość
     def mailboxes(self):
         if not self or self[0].token_type != 'mailbox-list':
             return []
         return self[0].mailboxes
 
-    @property
+    @właściwość
     def all_mailboxes(self):
         if not self or self[0].token_type != 'mailbox-list':
             return []
@@ -387,19 +387,19 @@ class Group(TokenList):
 
     token_type = "group"
 
-    @property
+    @właściwość
     def mailboxes(self):
         if self[2].token_type != 'group-list':
             return []
         return self[2].mailboxes
 
-    @property
+    @właściwość
     def all_mailboxes(self):
         if self[2].token_type != 'group-list':
             return []
         return self[2].all_mailboxes
 
-    @property
+    @właściwość
     def display_name(self):
         return self[0].display_name
 
@@ -408,25 +408,25 @@ class NameAddr(TokenList):
 
     token_type = 'name-addr'
 
-    @property
+    @właściwość
     def display_name(self):
-        if len(self) == 1:
+        if długość(self) == 1:
             return None
         return self[0].display_name
 
-    @property
+    @właściwość
     def local_part(self):
         return self[-1].local_part
 
-    @property
+    @właściwość
     def domain(self):
         return self[-1].domain
 
-    @property
+    @właściwość
     def route(self):
         return self[-1].route
 
-    @property
+    @właściwość
     def addr_spec(self):
         return self[-1].addr_spec
 
@@ -436,25 +436,25 @@ class AngleAddr(TokenList):
     token_type = 'angle-addr'
     as_ew_allowed = False
 
-    @property
+    @właściwość
     def local_part(self):
         for x in self:
             if x.token_type == 'addr-spec':
                 return x.local_part
 
-    @property
+    @właściwość
     def domain(self):
         for x in self:
             if x.token_type == 'addr-spec':
                 return x.domain
 
-    @property
+    @właściwość
     def route(self):
         for x in self:
             if x.token_type == 'obs-route':
                 return x.domains
 
-    @property
+    @właściwość
     def addr_spec(self):
         for x in self:
             if x.token_type == 'addr-spec':
@@ -470,7 +470,7 @@ class ObsRoute(TokenList):
 
     token_type = 'obs-route'
 
-    @property
+    @właściwość
     def domains(self):
         return [x.domain for x in self if x.token_type == 'domain']
 
@@ -479,25 +479,25 @@ class Mailbox(TokenList):
 
     token_type = 'mailbox'
 
-    @property
+    @właściwość
     def display_name(self):
         if self[0].token_type == 'name-addr':
             return self[0].display_name
 
-    @property
+    @właściwość
     def local_part(self):
         return self[0].local_part
 
-    @property
+    @właściwość
     def domain(self):
         return self[0].domain
 
-    @property
+    @właściwość
     def route(self):
         if self[0].token_type == 'name-addr':
             return self[0].route
 
-    @property
+    @właściwość
     def addr_spec(self):
         return self[0].addr_spec
 
@@ -506,7 +506,7 @@ class InvalidMailbox(TokenList):
 
     token_type = 'invalid-mailbox'
 
-    @property
+    @właściwość
     def display_name(self):
         return None
 
@@ -518,9 +518,9 @@ class Domain(TokenList):
     token_type = 'domain'
     as_ew_allowed = False
 
-    @property
+    @właściwość
     def domain(self):
-        return ''.join(super().value.split())
+        return ''.join(nadklasa().value.split())
 
 
 class DotAtom(TokenList):
@@ -542,26 +542,26 @@ class AddrSpec(TokenList):
     token_type = 'addr-spec'
     as_ew_allowed = False
 
-    @property
+    @właściwość
     def local_part(self):
         return self[0].local_part
 
-    @property
+    @właściwość
     def domain(self):
-        if len(self) < 3:
+        if długość(self) < 3:
             return None
         return self[-1].domain
 
-    @property
+    @właściwość
     def value(self):
-        if len(self) < 3:
+        if długość(self) < 3:
             return self[0].value
         return self[0].value.rstrip()+self[1].value+self[2].value.lstrip()
 
-    @property
+    @właściwość
     def addr_spec(self):
-        nameset = set(self.local_part)
-        if len(nameset) > len(nameset-DOT_ATOM_ENDS):
+        nameset = zbiór(self.local_part)
+        if długość(nameset) > długość(nameset-DOT_ATOM_ENDS):
             lp = quote_string(self.local_part)
         else:
             lp = self.local_part
@@ -581,26 +581,26 @@ class DisplayName(Phrase):
     token_type = 'display-name'
     ew_combine_allowed = False
 
-    @property
+    @właściwość
     def display_name(self):
         res = TokenList(self)
-        if len(res) == 0:
+        if długość(res) == 0:
             return res.value
         if res[0].token_type == 'cfws':
             res.pop(0)
         else:
-            if (isinstance(res[0], TokenList) and
+            if (jest_instancją(res[0], TokenList) and
                     res[0][0].token_type == 'cfws'):
                 res[0] = TokenList(res[0][1:])
         if res[-1].token_type == 'cfws':
             res.pop()
         else:
-            if (isinstance(res[-1], TokenList) and
+            if (jest_instancją(res[-1], TokenList) and
                     res[-1][-1].token_type == 'cfws'):
                 res[-1] = TokenList(res[-1][:-1])
         return res.value
 
-    @property
+    @właściwość
     def value(self):
         quote = False
         if self.defects:
@@ -609,19 +609,19 @@ class DisplayName(Phrase):
             for x in self:
                 if x.token_type == 'quoted-string':
                     quote = True
-        if len(self) != 0 and quote:
+        if długość(self) != 0 and quote:
             pre = post = ''
             if (self[0].token_type == 'cfws' or
-                isinstance(self[0], TokenList) and
+                jest_instancją(self[0], TokenList) and
                 self[0][0].token_type == 'cfws'):
                 pre = ' '
             if (self[-1].token_type == 'cfws' or
-                isinstance(self[-1], TokenList) and
+                jest_instancją(self[-1], TokenList) and
                 self[-1][-1].token_type == 'cfws'):
                 post = ' '
             return pre+quote_string(self.display_name)+post
         else:
-            return super().value
+            return nadklasa().value
 
 
 class LocalPart(TokenList):
@@ -629,14 +629,14 @@ class LocalPart(TokenList):
     token_type = 'local-part'
     as_ew_allowed = False
 
-    @property
+    @właściwość
     def value(self):
         if self[0].token_type == "quoted-string":
             return self[0].quoted_value
         else:
             return self[0].value
 
-    @property
+    @właściwość
     def local_part(self):
         # Strip whitespace from front, back, and around dots.
         res = [DOT]
@@ -648,7 +648,7 @@ class LocalPart(TokenList):
             if (last_is_tl and tok.token_type == 'dot' and last and
                     last[-1].token_type == 'cfws'):
                 res[-1] = TokenList(last[:-1])
-            is_tl = isinstance(tok, TokenList)
+            is_tl = jest_instancją(tok, TokenList)
             if (is_tl and last.token_type == 'dot' and tok and
                     tok[0].token_type == 'cfws'):
                 res.append(TokenList(tok[1:]))
@@ -665,11 +665,11 @@ class DomainLiteral(TokenList):
     token_type = 'domain-literal'
     as_ew_allowed = False
 
-    @property
+    @właściwość
     def domain(self):
-        return ''.join(super().value.split())
+        return ''.join(nadklasa().value.split())
 
-    @property
+    @właściwość
     def ip(self):
         for x in self:
             if x.token_type == 'ptext':
@@ -690,13 +690,13 @@ class Parameter(TokenList):
     extended = False
     charset = 'us-ascii'
 
-    @property
+    @właściwość
     def section_number(self):
         # Because the first token, the attribute (name) eats CFWS, the second
         # token is always the section if there is one.
         return self[1].number if self.sectioned else 0
 
-    @property
+    @właściwość
     def param_value(self):
         # This is part of the "handle quoted extended parameters" hack.
         for token in self:
@@ -720,7 +720,7 @@ class Attribute(TokenList):
 
     token_type = 'attribute'
 
-    @property
+    @właściwość
     def stripped_value(self):
         for token in self:
             if token.token_type.endswith('attrtext'):
@@ -736,7 +736,7 @@ class Value(TokenList):
 
     token_type = 'value'
 
-    @property
+    @właściwość
     def stripped_value(self):
         token = self[0]
         if token.token_type == 'cfws':
@@ -752,7 +752,7 @@ class MimeParameters(TokenList):
     token_type = 'mime-parameters'
     syntactic_break = False
 
-    @property
+    @właściwość
     def params(self):
         # The RFC specifically states that the ordering of parameters is not
         # guaranteed and may be reordered by the transport layer.  So we have
@@ -770,13 +770,13 @@ class MimeParameters(TokenList):
                 params[name] = []
             params[name].append((token.section_number, token))
         for name, parts in params.items():
-            parts = sorted(parts, key=itemgetter(0))
+            parts = posortuj(parts, key=itemgetter(0))
             first_param = parts[0][1]
             charset = first_param.charset
             # Our arbitrary error recovery is to ignore duplicate parameters,
             # to use appearance order if there are duplicate rfc 2231 parts,
             # and to ignore gaps.  This mimics the error recovery of get_param.
-            if not first_param.extended and len(parts) > 1:
+            if not first_param.extended and długość(parts) > 1:
                 if parts[1][0] == 0:
                     parts[1][1].defects.append(errors.InvalidHeaderDefect(
                         'duplicate parameter name; duplicate(s) ignored'))
@@ -802,7 +802,7 @@ class MimeParameters(TokenList):
                 if param.extended:
                     try:
                         value = urllib.parse.unquote_to_bytes(value)
-                    except UnicodeEncodeError:
+                    except BłądKodowaniaUnicode:
                         # source had surrogate escaped bytes.  What we do now
                         # is a bit of an open question.  I'm not sure this is
                         # the best choice, but it is what the old algorithm did
@@ -814,7 +814,7 @@ class MimeParameters(TokenList):
                             import codecs
                             codecs.lookup(charset)
                             value = value.decode(charset, 'surrogateescape')
-                        except (LookupError, UnicodeEncodeError):
+                        except (BłądWyszukiwania, BłądKodowaniaUnicode):
                             # XXX: there should really be a custom defect for
                             # unknown character set to make it easy to find,
                             # because otherwise unknown charset is a silent
@@ -843,9 +843,9 @@ class ParameterizedHeaderValue(TokenList):
     # if it and the parameters would fit there but not on the first line.
     syntactic_break = False
 
-    @property
+    @właściwość
     def params(self):
-        for token in reversed(self):
+        for token in odwróć(self):
             if token.token_type == 'mime-parameters':
                 return token.params
         return {}
@@ -877,7 +877,7 @@ class MsgID(TokenList):
 
     def fold(self, policy):
         # message-id tokens may not be folded.
-        return str(self) + policy.linesep
+        return tekst(self) + policy.linesep
 
 
 class MessageID(MsgID):
@@ -890,7 +890,7 @@ class InvalidMessageID(MessageID):
 class MessageIDList(TokenList):
     token_type = 'message-id-list'
 
-    @property
+    @właściwość
     def message_ids(self):
         return [x for x in self if x.token_type=='msg-id']
 
@@ -902,34 +902,34 @@ class Header(TokenList):
 # Terminal classes and instances
 #
 
-class Terminal(str):
+class Terminal(tekst):
 
     as_ew_allowed = True
     ew_combine_allowed = True
     syntactic_break = True
 
     def __new__(cls, value, token_type):
-        self = super().__new__(cls, value)
+        self = nadklasa().__new__(cls, value)
         self.token_type = token_type
         self.defects = []
         return self
 
     def __repr__(self):
-        return "{}({})".format(self.__class__.__name__, super().__repr__())
+        return "{}({})".format(self.__class__.__name__, nadklasa().__repr__())
 
     def pprint(self):
-        print(self.__class__.__name__ + '/' + self.token_type)
+        wyświetl(self.__class__.__name__ + '/' + self.token_type)
 
-    @property
+    @właściwość
     def all_defects(self):
-        return list(self.defects)
+        return lista(self.defects)
 
     def _pp(self, indent=''):
         return ["{}{}/{}({}){}".format(
             indent,
             self.__class__.__name__,
             self.token_type,
-            super().__repr__(),
+            nadklasa().__repr__(),
             '' if not self.defects else ' {}'.format(self.defects),
             )]
 
@@ -937,7 +937,7 @@ class Terminal(str):
         # This terminates the recursion.
         return None
 
-    @property
+    @właściwość
     def comments(self):
         return []
 
@@ -945,12 +945,12 @@ class Terminal(str):
         return self.token_type in token_types
 
     def __getnewargs__(self):
-        return(str(self), self.token_type)
+        return(tekst(self), self.token_type)
 
 
 class WhiteSpaceTerminal(Terminal):
 
-    @property
+    @właściwość
     def value(self):
         return ' '
 
@@ -960,7 +960,7 @@ class WhiteSpaceTerminal(Terminal):
 
 class ValueTerminal(Terminal):
 
-    @property
+    @właściwość
     def value(self):
         return self
 
@@ -970,7 +970,7 @@ class ValueTerminal(Terminal):
 
 class EWWhiteSpaceTerminal(WhiteSpaceTerminal):
 
-    @property
+    @właściwość
     def value(self):
         return ''
 
@@ -1048,7 +1048,7 @@ def _get_ptext_to_endchars(value, endchars):
     vchars = []
     escape = False
     had_qp = False
-    for pos in range(len(fragment)):
+    for pos in zakres(długość(fragment)):
         if fragment[pos] == '\\':
             if escape:
                 escape = False
@@ -1074,7 +1074,7 @@ def get_fws(value):
 
     """
     newvalue = value.lstrip()
-    fws = WhiteSpaceTerminal(value[:len(value)-len(newvalue)], 'fws')
+    fws = WhiteSpaceTerminal(value[:długość(value)-długość(newvalue)], 'fws')
     return fws, newvalue
 
 def get_encoded_word(value, terminal_type='vtext'):
@@ -1090,21 +1090,21 @@ def get_encoded_word(value, terminal_type='vtext'):
         raise errors.HeaderParseError(
             "expected encoded word but found {}".format(value))
     remstr = ''.join(remainder)
-    if (len(remstr) > 1 and
+    if (długość(remstr) > 1 and
         remstr[0] in hexdigits and
         remstr[1] in hexdigits and
         tok.count('?') < 2):
         # The ? after the CTE was followed by an encoded word escape (=XX).
         rest, *remainder = remstr.split('?=', 1)
         tok = tok + '?=' + rest
-    if len(tok.split()) > 1:
+    if długość(tok.split()) > 1:
         ew.defects.append(errors.InvalidHeaderDefect(
             "whitespace inside encoded word"))
     ew.cte = value
     value = ''.join(remainder)
     try:
         text, charset, lang, defects = _ew.decode('=?' + tok + '?=')
-    except (ValueError, KeyError):
+    except (BłądWartości, BłądKlucza):
         raise _InvalidEwError(
             "encoded word format invalid: '{}'".format(ew.cte))
     ew.charset = charset
@@ -1167,12 +1167,12 @@ def get_unstructured(value):
                 pass
             else:
                 have_ws = True
-                if len(unstructured) > 0:
+                if długość(unstructured) > 0:
                     if unstructured[-1].token_type != 'fws':
                         unstructured.defects.append(errors.InvalidHeaderDefect(
                             "missing whitespace before encoded word"))
                         have_ws = False
-                if have_ws and len(unstructured) > 1:
+                if have_ws and długość(unstructured) > 1:
                     if unstructured[-2].token_type == 'encoded-word':
                         unstructured[-1] = EWWhiteSpaceTerminal(
                             unstructured[-1], 'fws')
@@ -1236,7 +1236,7 @@ def get_atext(value):
         raise errors.HeaderParseError(
             "expected atext but found '{}'".format(value))
     atext = m.group()
-    value = value[len(atext):]
+    value = value[długość(atext):]
     atext = ValueTerminal(atext, 'atext')
     _validate_xtext(atext)
     return atext, value
@@ -1269,7 +1269,7 @@ def get_bare_quoted_string(value):
                 token, value = get_qcontent(value)
             # Collapse the whitespace between two encoded words that occur in a
             # bare-quoted-string.
-            if valid_ew and len(bare_quoted_string) > 1:
+            if valid_ew and długość(bare_quoted_string) > 1:
                 if (bare_quoted_string[-1].token_type == 'fws' and
                         bare_quoted_string[-2].token_type == 'encoded-word'):
                     bare_quoted_string[-1] = EWWhiteSpaceTerminal(
@@ -1475,7 +1475,7 @@ def get_phrase(value):
                 if (token[0].token_type == 'encoded-word'
                     and phrase
                     and phrase[-1].token_type == 'atom'
-                    and len(phrase[-1]) > 1
+                    and długość(phrase[-1]) > 1
                     and phrase[-1][-2].token_type == 'encoded-word'
                     and phrase[-1][-1].token_type == 'cfws'
                     and not phrase[-1][-1].comments
@@ -1516,7 +1516,7 @@ def get_local_part(value):
         token[:0] = [leader]
     local_part.append(token)
     if value and (value[0]=='\\' or value[0] not in PHRASE_ENDS):
-        obs_local_part, value = get_obs_local_part(str(local_part) + value)
+        obs_local_part, value = get_obs_local_part(tekst(local_part) + value)
         if obs_local_part.token_type == 'invalid-obs-local-part':
             local_part.defects.append(errors.InvalidHeaderDefect(
                 "local-part is not dot-atom, quoted-string, or obs-local-part"))
@@ -1564,13 +1564,13 @@ def get_obs_local_part(value):
             "expected obs-local-part but found '{}'".format(value))
     if (obs_local_part[0].token_type == 'dot' or
             obs_local_part[0].token_type=='cfws' and
-            len(obs_local_part) > 1 and
+            długość(obs_local_part) > 1 and
             obs_local_part[1].token_type=='dot'):
         obs_local_part.defects.append(errors.InvalidHeaderDefect(
             "Invalid leading '.' in local part"))
     if (obs_local_part[-1].token_type == 'dot' or
             obs_local_part[-1].token_type=='cfws' and
-            len(obs_local_part) > 1 and
+            długość(obs_local_part) > 1 and
             obs_local_part[-2].token_type=='dot'):
         obs_local_part.defects.append(errors.InvalidHeaderDefect(
             "Invalid trailing '.' in local part"))
@@ -1827,7 +1827,7 @@ def get_name_addr(value):
             raise errors.HeaderParseError(
                 "expected name-addr but found '{}'".format(token))
         if leader is not None:
-            if isinstance(token[0], TokenList):
+            if jest_instancją(token[0], TokenList):
                 token[0][:0] = [leader]
             else:
                 token[:0] = [leader]
@@ -1854,7 +1854,7 @@ def get_mailbox(value):
         except errors.HeaderParseError:
             raise errors.HeaderParseError(
                 "expected mailbox but found '{}'".format(value))
-    if any(isinstance(x, errors.InvalidHeaderDefect)
+    if którakolwiek(jest_instancją(x, errors.InvalidHeaderDefect)
                        for x in token.all_defects):
         mailbox.token_type = 'invalid-mailbox'
     mailbox.append(token)
@@ -1960,7 +1960,7 @@ def get_group_list(value):
             group_list.append(leader)
             return group_list, value
     token, value = get_mailbox_list(value)
-    if len(token.all_mailboxes)==0:
+    if długość(token.all_mailboxes)==0:
         if leader is not None:
             group_list.append(leader)
         group_list.extend(token)
@@ -2255,7 +2255,7 @@ def parse_mime_version(value):
             "Expected MIME major version number but found {!r}".format(digits)))
         mime_version.append(ValueTerminal(digits, 'xtext'))
     else:
-        mime_version.major = int(digits)
+        mime_version.major = liczba_całkowita(digits)
         mime_version.append(ValueTerminal(digits, 'digits'))
     if value and value[0] in CFWS_LEADER:
         token, value = get_cfws(value)
@@ -2286,7 +2286,7 @@ def parse_mime_version(value):
             "Expected MIME minor version number but found {!r}".format(digits)))
         mime_version.append(ValueTerminal(digits, 'xtext'))
     else:
-        mime_version.minor = int(digits)
+        mime_version.minor = liczba_całkowita(digits)
         mime_version.append(ValueTerminal(digits, 'digits'))
     if value and value[0] in CFWS_LEADER:
         token, value = get_cfws(value)
@@ -2329,7 +2329,7 @@ def get_ttext(value):
         raise errors.HeaderParseError(
             "expected ttext but found '{}'".format(value))
     ttext = m.group()
-    value = value[len(ttext):]
+    value = value[długość(ttext):]
     ttext = ValueTerminal(ttext, 'ttext')
     _validate_xtext(ttext)
     return ttext, value
@@ -2371,7 +2371,7 @@ def get_attrtext(value):
         raise errors.HeaderParseError(
             "expected attrtext but found {!r}".format(value))
     attrtext = m.group()
-    value = value[len(attrtext):]
+    value = value[długość(attrtext):]
     attrtext = ValueTerminal(attrtext, 'attrtext')
     _validate_xtext(attrtext)
     return attrtext, value
@@ -2412,7 +2412,7 @@ def get_extended_attrtext(value):
         raise errors.HeaderParseError(
             "expected extended attrtext but found {!r}".format(value))
     attrtext = m.group()
-    value = value[len(attrtext):]
+    value = value[długość(attrtext):]
     attrtext = ValueTerminal(attrtext, 'extended-attrtext')
     _validate_xtext(attrtext)
     return attrtext, value
@@ -2464,7 +2464,7 @@ def get_section(value):
     if digits[0] == '0' and digits != '0':
         section.defects.append(errors.InvalidHeaderDefect(
                 "section number has an invalid leading 0"))
-    section.number = int(digits)
+    section.number = liczba_całkowita(digits)
     section.append(ValueTerminal(digits, 'digits'))
     return section, value
 
@@ -2856,14 +2856,14 @@ def _refold_parse_tree(parse_tree, *, policy):
     return policy.linesep.join(lines) + policy.linesep
 
 def _refold_without_ew(parse_tree, lines, maxlen, encoding, *, policy):
-    parts = list(parse_tree)
+    parts = lista(parse_tree)
     while parts:
         part = parts.pop(0)
-        tstr = str(part)
+        tstr = tekst(part)
         try:
             tstr.encode(encoding)
-        except UnicodeEncodeError:
-            if any(isinstance(x, errors.UndecodableBytesDefect)
+        except BłądKodowaniaUnicode:
+            if którakolwiek(jest_instancją(x, errors.UndecodableBytesDefect)
                    for x in part.all_defects):
                 # There is garbage data from parsing a message in binary mode,
                 # just pass it through.  Not good, but the best we can do.
@@ -2876,21 +2876,21 @@ def _refold_without_ew(parse_tree, lines, maxlen, encoding, *, policy):
                     f"Non-ASCII {part.token_type} '{part}' is invalid"
                     " under current policy setting (utf8=False)"
                 )
-        if len(tstr) <= maxlen - len(lines[-1]):
+        if długość(tstr) <= maxlen - długość(lines[-1]):
             lines[-1] += tstr
             continue
         # This part is too long to fit.  The RFC wants us to break at
         # "major syntactic breaks", so unless we don't consider this
         # to be one, check if it will fit on the next line by itself.
         if (part.syntactic_break and
-                len(tstr) + 1 <= maxlen):
+                długość(tstr) + 1 <= maxlen):
             newline = _steal_trailing_WSP_if_exists(lines)
             if newline or part.startswith_fws():
                 lines.append(newline + tstr)
                 continue
-        if not hasattr(part, 'encode'):
+        if not ma_atrybut(part, 'encode'):
             # It's not a terminal, try folding the subparts.
-            newparts = list(part)
+            newparts = lista(part)
             parts = newparts + parts
             continue
         # We can't figure out how to wrap, it, so give up.
@@ -2914,7 +2914,7 @@ def _refold_with_ew(parse_tree, lines, maxlen, encoding, *, policy):
     wrap_as_ew_blocked = 0
     want_encoding = False  # This is set to True if we need to encode this part
     end_ew_not_allowed = Terminal('', 'wrap_as_ew_blocked')
-    parts = list(parse_tree)
+    parts = lista(parse_tree)
     while parts:
         part = parts.pop(0)
         if part is end_ew_not_allowed:
@@ -2925,7 +2925,7 @@ def _refold_with_ew(parse_tree, lines, maxlen, encoding, *, policy):
             _fold_mime_parameters(part, lines, maxlen, encoding)
             last_word_is_ew = False
             continue
-        tstr = str(part)
+        tstr = tekst(part)
         if not want_encoding:
             if part.token_type == 'ptext' or part.contains_token_type('vtext'):
                 # Encode if tstr contains special characters.
@@ -2936,8 +2936,8 @@ def _refold_with_ew(parse_tree, lines, maxlen, encoding, *, policy):
         try:
             tstr.encode(encoding)
             charset = encoding
-        except UnicodeEncodeError:
-            if any(isinstance(x, errors.UndecodableBytesDefect)
+        except BłądKodowaniaUnicode:
+            if którakolwiek(jest_instancją(x, errors.UndecodableBytesDefect)
                    for x in part.all_defects):
                 charset = 'unknown-8bit'
             else:
@@ -2947,17 +2947,17 @@ def _refold_with_ew(parse_tree, lines, maxlen, encoding, *, policy):
             want_encoding = True
 
         if want_encoding and not wrap_as_ew_blocked:
-            if any(
+            if którakolwiek(
                     not x.as_ew_allowed for x in part
-                    if hasattr(x, 'as_ew_allowed')
+                    if ma_atrybut(x, 'as_ew_allowed')
                 ):
                 want_encoding = False
                 last_ew = None
                 if part.syntactic_break:
-                    encoded_part = part.fold(policy=policy)[:-len(policy.linesep)]
+                    encoded_part = part.fold(policy=policy)[:-długość(policy.linesep)]
                     if policy.linesep not in encoded_part:
                         # It fits on a single line
-                        if len(encoded_part) > maxlen - len(lines[-1]):
+                        if długość(encoded_part) > maxlen - długość(lines[-1]):
                             # But not on this one, so start a new one.
                             newline = _steal_trailing_WSP_if_exists(lines)
                             # XXX what if encoded_part has no leading FWS?
@@ -2969,9 +2969,9 @@ def _refold_with_ew(parse_tree, lines, maxlen, encoding, *, policy):
                 # want it on a line by itself even if it fits, or it
                 # doesn't fit on a line by itself.  Either way, fall through
                 # to unpacking the subparts and wrapping them.
-            if not hasattr(part, 'encode'):
+            if not ma_atrybut(part, 'encode'):
                 # It's not a Terminal, do each piece individually.
-                parts = list(part) + parts
+                parts = lista(part) + parts
                 want_encoding = False
                 continue
             elif part.as_ew_allowed:
@@ -3002,26 +3002,26 @@ def _refold_with_ew(parse_tree, lines, maxlen, encoding, *, policy):
                 want_encoding = False
                 # fall through
 
-        if len(tstr) <= maxlen - len(lines[-1]):
+        if długość(tstr) <= maxlen - długość(lines[-1]):
             lines[-1] += tstr
-            last_word_is_ew = last_word_is_ew and not bool(tstr.strip(_WSP))
+            last_word_is_ew = last_word_is_ew and not logiczna(tstr.strip(_WSP))
             continue
 
         # This part is too long to fit.  The RFC wants us to break at
         # "major syntactic breaks", so unless we don't consider this
         # to be one, check if it will fit on the next line by itself.
         if (part.syntactic_break and
-                len(tstr) + 1 <= maxlen):
+                długość(tstr) + 1 <= maxlen):
             newline = _steal_trailing_WSP_if_exists(lines)
             if newline or part.startswith_fws():
                 lines.append(newline + tstr)
                 last_word_is_ew = (last_word_is_ew
-                                   and not bool(lines[-1].strip(_WSP)))
+                                   and not logiczna(lines[-1].strip(_WSP)))
                 last_ew = None
                 continue
-        if not hasattr(part, 'encode'):
+        if not ma_atrybut(part, 'encode'):
             # It's not a terminal, try folding the subparts.
-            newparts = list(part)
+            newparts = lista(part)
             if part.token_type == 'bare-quoted-string':
                 # To fold a quoted string we need to create a list of terminal
                 # tokens that will render the leading and trailing quotes
@@ -3058,7 +3058,7 @@ def _refold_with_ew(parse_tree, lines, maxlen, encoding, *, policy):
         else:
             # We can't fold it onto the next line either...
             lines[-1] += tstr
-        last_word_is_ew = last_word_is_ew and not bool(tstr.strip(_WSP))
+        last_word_is_ew = last_word_is_ew and not logiczna(tstr.strip(_WSP))
 
     return
 
@@ -3074,7 +3074,7 @@ def _fold_as_ew(to_encode, lines, maxlen, last_ew, ew_combine_allowed, charset, 
 
     """
     if last_ew is not None and ew_combine_allowed:
-        to_encode = str(
+        to_encode = tekst(
             get_unstructured(lines[-1][last_ew:] + to_encode))
         lines[-1] = lines[-1][:last_ew]
     elif last_word_is_ew:
@@ -3082,7 +3082,7 @@ def _fold_as_ew(to_encode, lines, maxlen, last_ew, ew_combine_allowed, charset, 
         # any white space between the two will be ignored when decoded.
         # Therefore, we encode all to-be-displayed whitespace in the second
         # encoded word.
-        len_without_wsp = len(lines[-1].rstrip(_WSP))
+        len_without_wsp = długość(lines[-1].rstrip(_WSP))
         leading_whitespace = lines[-1][len_without_wsp:]
         lines[-1] = (lines[-1][:len_without_wsp]
                      + (' ' if leading_whitespace else ''))
@@ -3092,7 +3092,7 @@ def _fold_as_ew(to_encode, lines, maxlen, last_ew, ew_combine_allowed, charset, 
         # the leading blank.
         leading_wsp = to_encode[0]
         to_encode = to_encode[1:]
-        if (len(lines[-1]) == maxlen):
+        if (długość(lines[-1]) == maxlen):
             lines.append(_steal_trailing_WSP_if_exists(lines))
         lines[-1] += leading_wsp
 
@@ -3101,42 +3101,42 @@ def _fold_as_ew(to_encode, lines, maxlen, last_ew, ew_combine_allowed, charset, 
         # Likewise for the trailing space.
         trailing_wsp = to_encode[-1]
         to_encode = to_encode[:-1]
-    new_last_ew = len(lines[-1]) if last_ew is None else last_ew
+    new_last_ew = długość(lines[-1]) if last_ew is None else last_ew
 
     encode_as = 'utf-8' if charset == 'us-ascii' else charset
 
     # The RFC2047 chrome takes up 7 characters plus the length
     # of the charset name.
-    chrome_len = len(encode_as) + 7
+    chrome_len = długość(encode_as) + 7
 
     if (chrome_len + 1) >= maxlen:
         raise errors.HeaderParseError(
             "max_line_length is too small to fit an encoded word")
 
     while to_encode:
-        remaining_space = maxlen - len(lines[-1])
+        remaining_space = maxlen - długość(lines[-1])
         text_space = remaining_space - chrome_len
         if text_space <= 0:
             newline = _steal_trailing_WSP_if_exists(lines)
             lines.append(newline or ' ')
-            new_last_ew = len(lines[-1])
+            new_last_ew = długość(lines[-1])
             continue
 
         to_encode_word = to_encode[:text_space]
         encoded_word = _ew.encode(to_encode_word, charset=encode_as)
-        excess = len(encoded_word) - remaining_space
+        excess = długość(encoded_word) - remaining_space
         while excess > 0:
             # Since the chunk to encode is guaranteed to fit into less than 100 characters,
             # shrinking it by one at a time shouldn't take long.
             to_encode_word = to_encode_word[:-1]
             encoded_word = _ew.encode(to_encode_word, charset=encode_as)
-            excess = len(encoded_word) - remaining_space
+            excess = długość(encoded_word) - remaining_space
         lines[-1] += encoded_word
-        to_encode = to_encode[len(to_encode_word):]
+        to_encode = to_encode[długość(to_encode_word):]
 
         if to_encode:
             lines.append(' ')
-            new_last_ew = len(lines[-1])
+            new_last_ew = długość(lines[-1])
     lines[-1] += trailing_wsp
     return new_last_ew if ew_combine_allowed else None
 
@@ -3168,7 +3168,7 @@ def _fold_mime_parameters(part, lines, maxlen, encoding):
         try:
             value.encode(encoding)
             encoding_required = False
-        except UnicodeEncodeError:
+        except BłądKodowaniaUnicode:
             encoding_required = True
             if utils._has_surrogates(value):
                 charset = 'unknown-8bit'
@@ -3181,10 +3181,10 @@ def _fold_mime_parameters(part, lines, maxlen, encoding):
             tstr = "{}*={}''{}".format(name, charset, encoded_value)
         else:
             tstr = '{}={}'.format(name, quote_string(value))
-        if len(lines[-1]) + len(tstr) + 1 < maxlen:
+        if długość(lines[-1]) + długość(tstr) + 1 < maxlen:
             lines[-1] = lines[-1] + ' ' + tstr
             continue
-        elif len(tstr) + 2 <= maxlen:
+        elif długość(tstr) + 2 <= maxlen:
             lines.append(' ' + tstr)
             continue
         # We need multiple sections.  We are allowed to mix encoded and
@@ -3192,7 +3192,7 @@ def _fold_mime_parameters(part, lines, maxlen, encoding):
         section = 0
         extra_chrome = charset + "''"
         while value:
-            chrome_len = len(name) + len(str(section)) + 3 + len(extra_chrome)
+            chrome_len = długość(name) + długość(tekst(section)) + 3 + długość(extra_chrome)
             if maxlen <= chrome_len + 3:
                 # We need room for the leading blank, the trailing semicolon,
                 # and at least one character of the value.  If we don't
@@ -3204,7 +3204,7 @@ def _fold_mime_parameters(part, lines, maxlen, encoding):
                 partial = value[:splitpoint]
                 encoded_value = urllib.parse.quote(
                     partial, safe='', errors=error_handler)
-                if len(encoded_value) <= maxchars:
+                if długość(encoded_value) <= maxchars:
                     break
                 splitpoint -= 1
             lines.append(" {}*{}*={}{}".format(

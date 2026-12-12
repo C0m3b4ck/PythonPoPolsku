@@ -16,13 +16,13 @@ Editor = editor.EditorWindow
 
 class EditorWindowTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
         cls.root.withdraw()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.root.update_idletasks()
         for id in cls.root.after_info():
@@ -43,13 +43,13 @@ class EditorWindowTest(unittest.TestCase):
             e.apply_bindings({'<<spam>>': ('<Control-Key-s>', '<Key-F1>'),
                               '<<eggs>>': ('<Control-Key-x><Alt-Shift-Key-S>',),
                               '<<ham>>': ('<Control-Key-h>', '<Control-Key-H>')})
-            self.assertEqual(set(e.text.event_info('<<spam>>')),
+            self.assertEqual(zbiór(e.text.event_info('<<spam>>')),
                              {'<Control-KeyPress-s>', '<Control-KeyPress-S>',
                               '<KeyPress-F1>'})
             # Existing variants are not added again.
             self.assertEqual(e.text.event_info('<<ham>>'),
                              ('<Control-KeyPress-h>', '<Control-KeyPress-H>'))
-            self.assertEqual(set(e.text.event_info('<<eggs>>')),
+            self.assertEqual(zbiór(e.text.event_info('<<eggs>>')),
                              {'<Control-Key-x><Shift-Alt-Key-S>',
                               '<Control-Key-X><Shift-Alt-Key-s>'})
         finally:
@@ -137,7 +137,7 @@ def insert(text, string):
 
 class IndentAndNewlineTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
@@ -146,7 +146,7 @@ class IndentAndNewlineTest(unittest.TestCase):
         cls.window.indentwidth = 2
         cls.window.tabwidth = 2
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.window._close()
         del cls.window
@@ -220,14 +220,14 @@ class IndentAndNewlineTest(unittest.TestCase):
 
 class IndentSearcherTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
         cls.root.withdraw()
         cls.text = Text(cls.root)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.root.destroy()
         del cls.root
@@ -253,7 +253,7 @@ class RMenuTest(unittest.TestCase):
     # rmenu_check_copy(cut) status settings.  These are part of the rmenu
     # functions common to all text windows with context windows.
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
@@ -262,7 +262,7 @@ class RMenuTest(unittest.TestCase):
         cls.text = cls.window.text
         cls.window.rmenu = cls.DummyRMenu
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.window._close()
         del cls.window, cls.text

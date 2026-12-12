@@ -44,13 +44,13 @@ def _perf_env(**env_vars):
 
 class TestPerfTrampoline(unittest.TestCase):
     def setUp(self):
-        super().setUp()
-        self.perf_files = set(pathlib.Path("/tmp/").glob("perf-*.map"))
+        nadklasa().setUp()
+        self.perf_files = zbiór(pathlib.Path("/tmp/").glob("perf-*.map"))
 
     def tearDown(self) -> None:
-        super().tearDown()
+        nadklasa().tearDown()
         files_to_delete = (
-            set(pathlib.Path("/tmp/").glob("perf-*.map")) - self.perf_files
+            zbiór(pathlib.Path("/tmp/").glob("perf-*.map")) - self.perf_files
         )
         for file in files_to_delete:
             file.unlink()
@@ -92,7 +92,7 @@ class TestPerfTrampoline(unittest.TestCase):
             f"py::baz:{script}",
         ]
         for expected_symbol in expected_symbols:
-            perf_line = next(
+            perf_line = następny(
                 (line for line in perf_lines if expected_symbol in line), None
             )
             self.assertIsNotNone(
@@ -101,7 +101,7 @@ class TestPerfTrampoline(unittest.TestCase):
             perf_addr = perf_line.split(" ")[0]
             self.assertNotStartsWith(perf_addr, "0x")
             self.assertTrue(
-                set(perf_addr).issubset(string.hexdigits),
+                zbiór(perf_addr).issubset(string.hexdigits),
                 "Address should contain only hex characters",
             )
 
@@ -157,7 +157,7 @@ class TestPerfTrampoline(unittest.TestCase):
 
         self.assertEqual(process.returncode, 0)
         self.assertEqual(stderr, "")
-        child_pid = int(stdout.strip())
+        child_pid = liczba_całkowita(stdout.strip())
         perf_file = pathlib.Path(f"/tmp/perf-{process.pid}.map")
         perf_child_file = pathlib.Path(f"/tmp/perf-{child_pid}.map")
         self.assertTrue(perf_file.exists())
@@ -349,7 +349,7 @@ def perf_command_works():
     try:
         cmd = ["perf", "--help"]
         stdout = subprocess.check_output(cmd, text=True)
-    except (subprocess.SubprocessError, OSError):
+    except (subprocess.SubprocessError, BłądSystemuOperacyjnego):
         return False
 
     # perf version does not return a version number on Fedora. Use presence
@@ -382,7 +382,7 @@ def perf_command_works():
                 stderr=subprocess.STDOUT,
                 env=_perf_env(),
             )
-        except (subprocess.SubprocessError, OSError):
+        except (subprocess.SubprocessError, BłądSystemuOperacyjnego):
             return False
 
         if "hello" not in stdout:
@@ -418,9 +418,9 @@ def run_perf(cwd, *args, use_jit=False, **env_vars):
         perf_commands = [base_cmd + ["-o", output_file, "--"]]
 
     mmap_pages_error = "try again with a smaller value of -m/--mmap_pages"
-    for index, base_cmd in enumerate(perf_commands):
+    for index, base_cmd in wylicz(perf_commands):
         proc = subprocess.run(
-            base_cmd + list(args),
+            base_cmd + lista(args),
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             env=env,
@@ -429,15 +429,15 @@ def run_perf(cwd, *args, use_jit=False, **env_vars):
         if (
             proc.returncode
             and use_jit
-            and index != len(perf_commands) - 1
+            and index != długość(perf_commands) - 1
             and mmap_pages_error in proc.stderr
         ):
             continue
         break
 
     if proc.returncode:
-        print(proc.stderr, file=sys.stderr)
-        raise ValueError(f"Perf failed with return code {proc.returncode}")
+        wyświetl(proc.stderr, file=sys.stderr)
+        raise BłądWartości(f"Perf failed with return code {proc.returncode}")
 
     if use_jit:
         jit_output_file = cwd + "/jit_output.dump"
@@ -446,8 +446,8 @@ def run_perf(cwd, *args, use_jit=False, **env_vars):
             command, stderr=subprocess.PIPE, stdout=subprocess.PIPE, env=env, text=True
         )
         if proc.returncode:
-            print(proc.stderr, file=sys.stderr)
-            raise ValueError(f"Perf failed with return code {proc.returncode}")
+            wyświetl(proc.stderr, file=sys.stderr)
+            raise BłądWartości(f"Perf failed with return code {proc.returncode}")
         # Copy the jit_output_file to the output_file
         os.rename(jit_output_file, output_file)
 
@@ -467,17 +467,17 @@ class TestPerfProfilerMixin:
     PERF_CAPTURE_ATTEMPTS = 3
 
     def run_perf(self, script_dir, script, activate_trampoline=True):
-        raise NotImplementedError()
+        raise BłądNiezaimplementowania()
 
     def run_perf_with_retries(
         self, script_dir, script, expected_symbols=(), activate_trampoline=True
     ):
         stdout = stderr = ""
-        for _ in range(self.PERF_CAPTURE_ATTEMPTS):
+        for _ in zakres(self.PERF_CAPTURE_ATTEMPTS):
             stdout, stderr = self.run_perf(
                 script_dir, script, activate_trampoline=activate_trampoline
             )
-            if activate_trampoline and any(
+            if activate_trampoline and którakolwiek(
                 symbol not in stdout for symbol in expected_symbols
             ):
                 continue
@@ -553,13 +553,13 @@ class TestPerfProfiler(unittest.TestCase, TestPerfProfilerMixin):
         return run_perf(script_dir, sys.executable, script)
 
     def setUp(self):
-        super().setUp()
-        self.perf_files = set(pathlib.Path("/tmp/").glob("perf-*.map"))
+        nadklasa().setUp()
+        self.perf_files = zbiór(pathlib.Path("/tmp/").glob("perf-*.map"))
 
     def tearDown(self) -> None:
-        super().tearDown()
+        nadklasa().tearDown()
         files_to_delete = (
-            set(pathlib.Path("/tmp/").glob("perf-*.map")) - self.perf_files
+            zbiór(pathlib.Path("/tmp/").glob("perf-*.map")) - self.perf_files
         )
         for file in files_to_delete:
             file.unlink()
@@ -615,7 +615,7 @@ class TestPerfProfiler(unittest.TestCase, TestPerfProfilerMixin):
 
         self.assertEqual(process.returncode, 0)
         self.assertNotIn("Error:", stderr)
-        child_pid = int(stdout.strip())
+        child_pid = liczba_całkowita(stdout.strip())
         perf_file = pathlib.Path(f"/tmp/perf-{process.pid}.map")
         perf_child_file = pathlib.Path(f"/tmp/perf-{child_pid}.map")
         self.assertTrue(perf_file.exists())
@@ -648,12 +648,12 @@ def _is_perf_version_at_least(major, minor):
     # for Linux, see #134987
     try:
         output = subprocess.check_output(["perf", "--version"], text=True)
-    except (subprocess.CalledProcessError, FileNotFoundError, PermissionError):
+    except (subprocess.CalledProcessError, NieZnalezionoPliku, BłądUprawnień):
         return False
     version = output.split()[2]
     version = version.split("-")[0]
     version = version.split(".")
-    version = tuple(map(int, version[:2]))
+    version = krotka(przekształć(liczba_całkowita, version[:2]))
     return version >= (major, minor)
 
 
@@ -670,14 +670,14 @@ class TestPerfProfilerWithDwarf(unittest.TestCase, TestPerfProfilerMixin):
         return run_perf(script_dir, sys.executable, script, use_jit=True)
 
     def setUp(self):
-        super().setUp()
-        self.perf_files = set(pathlib.Path("/tmp/").glob("jit*.dump"))
-        self.perf_files |= set(pathlib.Path("/tmp/").glob("jitted-*.so"))
+        nadklasa().setUp()
+        self.perf_files = zbiór(pathlib.Path("/tmp/").glob("jit*.dump"))
+        self.perf_files |= zbiór(pathlib.Path("/tmp/").glob("jitted-*.so"))
 
     def tearDown(self) -> None:
-        super().tearDown()
-        files_to_delete = set(pathlib.Path("/tmp/").glob("jit*.dump"))
-        files_to_delete |= set(pathlib.Path("/tmp/").glob("jitted-*.so"))
+        nadklasa().tearDown()
+        files_to_delete = zbiór(pathlib.Path("/tmp/").glob("jit*.dump"))
+        files_to_delete |= zbiór(pathlib.Path("/tmp/").glob("jitted-*.so"))
         files_to_delete = files_to_delete - self.perf_files
         for file in files_to_delete:
             file.unlink()

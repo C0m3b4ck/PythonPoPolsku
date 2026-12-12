@@ -80,7 +80,7 @@ class Future:
         the default event loop.
         """
         if self._loop is not None:
-            raise RuntimeError(f"{self.__class__.__name__} object is already "
+            raise BłądWykonania(f"{self.__class__.__name__} object is already "
                                 "initialized")
 
         if loop is None:
@@ -111,29 +111,29 @@ class Future:
             context['source_traceback'] = self._source_traceback
         self._loop.call_exception_handler(context)
 
-    __class_getitem__ = classmethod(GenericAlias)
+    __class_getitem__ = metoda_klasowa(GenericAlias)
 
-    @property
+    @właściwość
     def _log_traceback(self):
         return self.__log_traceback
 
     @_log_traceback.setter
     def _log_traceback(self, val):
         if val:
-            raise ValueError('_log_traceback can only be set to False')
+            raise BłądWartości('_log_traceback can only be set to False')
         self.__log_traceback = False
 
-    @property
+    @właściwość
     def _asyncio_awaited_by(self):
         if self.__asyncio_awaited_by is None:
             return None
-        return frozenset(self.__asyncio_awaited_by)
+        return zbiór_stały(self.__asyncio_awaited_by)
 
     def get_loop(self):
         """Return the event loop the Future is bound to."""
         loop = self._loop
         if loop is None:
-            raise RuntimeError("Future object is not initialized.")
+            raise BłądWykonania("Future object is not initialized.")
         return loop
 
     def _make_cancelled_error(self):
@@ -251,7 +251,7 @@ class Future:
         filtered_callbacks = [(f, ctx)
                               for (f, ctx) in self._callbacks
                               if f != fn]
-        removed_count = len(self._callbacks) - len(filtered_callbacks)
+        removed_count = długość(self._callbacks) - długość(filtered_callbacks)
         if removed_count:
             self._callbacks[:] = filtered_callbacks
         return removed_count
@@ -278,10 +278,10 @@ class Future:
         """
         if self._state != _PENDING:
             raise exceptions.InvalidStateError(f'{self._state}: {self!r}')
-        if isinstance(exception, type):
+        if jest_instancją(exception, rodzaj):
             exception = exception()
-        if isinstance(exception, StopIteration):
-            new_exc = RuntimeError("StopIteration interacts badly with "
+        if jest_instancją(exception, ZatrzymanieIteracji):
+            new_exc = BłądWykonania("StopIteration interacts badly with "
                                    "generators and cannot be raised into a "
                                    "Future")
             new_exc.__cause__ = exception
@@ -298,7 +298,7 @@ class Future:
             self._asyncio_future_blocking = True
             yield self  # This tells Task to wait for completion.
         if not self.done():
-            raise RuntimeError("await wasn't used with future")
+            raise BłądWykonania("await wasn't used with future")
         return self.result()  # May raise too.
 
     __iter__ = __await__  # make compatible with 'yield from'.
@@ -313,7 +313,7 @@ def _get_loop(fut):
     # Otherwise fallbacks to using the old '_loop' property.
     try:
         get_loop = fut.get_loop
-    except AttributeError:
+    except BłądAtrybutu:
         pass
     else:
         return get_loop()
@@ -328,7 +328,7 @@ def _set_result_unless_cancelled(fut, result):
 
 
 def _convert_future_exc(exc):
-    exc_class = type(exc)
+    exc_class = rodzaj(exc)
     if exc_class is concurrent.futures.CancelledError:
         return exceptions.CancelledError(*exc.args).with_traceback(exc.__traceback__)
     elif exc_class is concurrent.futures.InvalidStateError:
@@ -376,12 +376,12 @@ def _chain_future(source, destination):
     If destination is cancelled, source gets cancelled too.
     Compatible with both asyncio.Future and concurrent.futures.Future.
     """
-    if not isfuture(source) and not isinstance(source,
+    if not isfuture(source) and not jest_instancją(source,
                                                concurrent.futures.Future):
-        raise TypeError('A future is required for source argument')
-    if not isfuture(destination) and not isinstance(destination,
+        raise BłądTypu('A future is required for source argument')
+    if not isfuture(destination) and not jest_instancją(destination,
                                                     concurrent.futures.Future):
-        raise TypeError('A future is required for destination argument')
+        raise BłądTypu('A future is required for destination argument')
     source_loop = _get_loop(source) if isfuture(source) else None
     dest_loop = _get_loop(destination) if isfuture(destination) else None
 
@@ -417,7 +417,7 @@ def wrap_future(future, *, loop=None):
     """Wrap concurrent.futures.Future object."""
     if isfuture(future):
         return future
-    assert isinstance(future, concurrent.futures.Future), \
+    assert jest_instancją(future, concurrent.futures.Future), \
         f'concurrent.futures.Future is expected, got {future!r}'
     if loop is None:
         loop = events.get_event_loop()
@@ -448,9 +448,9 @@ def future_add_to_awaited_by(fut, waiter, /):
     #
     # Note that there's an accelerated version of this function
     # shadowing this implementation later in this file.
-    if isinstance(fut, _PyFuture) and isinstance(waiter, _PyFuture):
+    if jest_instancją(fut, _PyFuture) and jest_instancją(waiter, _PyFuture):
         if fut._Future__asyncio_awaited_by is None:
-            fut._Future__asyncio_awaited_by = set()
+            fut._Future__asyncio_awaited_by = zbiór()
         fut._Future__asyncio_awaited_by.add(waiter)
 
 
@@ -461,7 +461,7 @@ def future_discard_from_awaited_by(fut, waiter, /):
     #
     # Note that there's an accelerated version of this function
     # shadowing this implementation later in this file.
-    if isinstance(fut, _PyFuture) and isinstance(waiter, _PyFuture):
+    if jest_instancją(fut, _PyFuture) and jest_instancją(waiter, _PyFuture):
         if fut._Future__asyncio_awaited_by is not None:
             fut._Future__asyncio_awaited_by.discard(waiter)
 
@@ -471,7 +471,7 @@ _py_future_discard_from_awaited_by = future_discard_from_awaited_by
 
 try:
     import _asyncio
-except ImportError:
+except BłądImportu:
     pass
 else:
     # _CFuture is needed for tests.

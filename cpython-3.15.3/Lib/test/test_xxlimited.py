@@ -34,16 +34,16 @@ class XXLimitedTests(unittest.TestCase):
     @test_with_xxlimited_modules()
     def test_xxo_attributes(self, module):
         xxo = module.Xxo()
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             xxo.foo
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del xxo.foo
 
         xxo.foo = 1234
         self.assertEqual(xxo.foo, 1234)
 
         del xxo.foo
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             xxo.foo
 
     @test_with_xxlimited_modules()
@@ -53,8 +53,8 @@ class XXLimitedTests(unittest.TestCase):
 
     @test_with_xxlimited_modules()
     def test_str(self, module):
-        self.assertIsSubclass(module.Str, str)
-        self.assertIsNot(module.Str, str)
+        self.assertIsSubclass(module.Str, tekst)
+        self.assertIsNot(module.Str, tekst)
 
         custom_string = module.Str("abcd")
         self.assertEqual(custom_string, "abcd")
@@ -71,9 +71,9 @@ class XXLimitedTests(unittest.TestCase):
         self.assertEqual(xxo.demo("abc"), "abc")
         self.assertEqual(xxo.demo(0), None)
         self.assertEqual(xxo.__module__, module.__name__)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             module.Xxo('arg')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             module.Xxo(kwarg='arg')
 
     @test_with_xxlimited_modules(since=(3, 13))
@@ -90,7 +90,7 @@ class XXLimitedTests(unittest.TestCase):
         sub = Sub()
         sub.a = 123
         self.assertEqual(sub.a, 123)
-        with self.assertRaisesRegex(AttributeError, "cannot set 'reserved'"):
+        with self.assertRaisesRegex(BłądAtrybutu, "cannot set 'reserved'"):
             sub.reserved = 123
 
     @test_with_xxlimited_modules(since=(3, 13))
@@ -102,9 +102,9 @@ class XXLimitedTests(unittest.TestCase):
     def test_buffer(self, module):
         xxo = module.Xxo()
         self.assertEqual(xxo.x_exports, 0)
-        b1 = memoryview(xxo)
+        b1 = widok_pamięci(xxo)
         self.assertEqual(xxo.x_exports, 1)
-        b2 = memoryview(xxo)
+        b2 = widok_pamięci(xxo)
         self.assertEqual(xxo.x_exports, 2)
         b1[0] = 1
         self.assertEqual(b1[0], 1)
@@ -113,7 +113,7 @@ class XXLimitedTests(unittest.TestCase):
     @test_with_xxlimited_modules(until=(3, 5))
     def test_roj(self):
         # the roj function always fails
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             self.module.roj(0)
 
     @test_with_xxlimited_modules(until=(3, 5))

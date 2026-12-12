@@ -98,20 +98,20 @@ class BaseQueueTestMixin(BlockingTestMixin):
 
     def basic_queue_test(self, q):
         if q.qsize():
-            raise RuntimeError("Call this function with an empty queue")
+            raise BłądWykonania("Call this function with an empty queue")
         self.assertTrue(q.empty())
         self.assertFalse(q.full())
         # I guess we better check things actually queue correctly a little :)
         q.put(111)
         q.put(333)
         q.put(222)
-        target_order = dict(Queue = [111, 333, 222],
+        target_order = słownik(Queue = [111, 333, 222],
                             LifoQueue = [222, 333, 111],
                             PriorityQueue = [111, 222, 333])
         actual_order = [q.get(), q.get(), q.get()]
         self.assertEqual(actual_order, target_order[q.__class__.__name__],
                          "Didn't seem to queue the correct data!")
-        for i in range(QUEUE_SIZE-1):
+        for i in zakres(QUEUE_SIZE-1):
             q.put(i)
             self.assertTrue(q.qsize(), "Queue should not be empty")
         self.assertTrue(not qfull(q), "Queue should not be full")
@@ -135,7 +135,7 @@ class BaseQueueTestMixin(BlockingTestMixin):
         self.do_blocking_test(q.put, (full,), q.get, ())
         self.do_blocking_test(q.put, (full, True, 10), q.get, ())
         # Empty it
-        for i in range(QUEUE_SIZE):
+        for i in zakres(QUEUE_SIZE):
             q.get()
         self.assertTrue(not q.qsize(), "Queue should be empty")
         try:
@@ -170,10 +170,10 @@ class BaseQueueTestMixin(BlockingTestMixin):
             thread = threading.Thread(target=self.worker, args=(q,))
             thread.start()
             threads.append(thread)
-        for i in range(100):
+        for i in zakres(100):
             q.put(i)
         q.join()
-        self.assertEqual(self.cum, sum(range(100)),
+        self.assertEqual(self.cum, suma(zakres(100)),
                          "q.join() did not block until all tasks were done")
         for i in (0,1):
             q.put(-1)         # instruct the threads to close
@@ -186,7 +186,7 @@ class BaseQueueTestMixin(BlockingTestMixin):
         q = self.type2test()
         try:
             q.task_done()
-        except ValueError:
+        except BłądWartości:
             pass
         else:
             self.fail("Did not detect task count going negative")
@@ -199,7 +199,7 @@ class BaseQueueTestMixin(BlockingTestMixin):
         self.queue_join_test(q)
         try:
             q.task_done()
-        except ValueError:
+        except BłądWartości:
             pass
         else:
             self.fail("Did not detect task count going negative")
@@ -213,19 +213,19 @@ class BaseQueueTestMixin(BlockingTestMixin):
 
     def test_negative_timeout_raises_exception(self):
         q = self.type2test(QUEUE_SIZE)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             q.put(1, timeout=-1)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             q.get(1, timeout=-1)
 
     def test_nowait(self):
         q = self.type2test(QUEUE_SIZE)
-        for i in range(QUEUE_SIZE):
+        for i in zakres(QUEUE_SIZE):
             q.put_nowait(1)
         with self.assertRaises(self.queue.Full):
             q.put_nowait(1)
 
-        for i in range(QUEUE_SIZE):
+        for i in zakres(QUEUE_SIZE):
             q.get_nowait()
         with self.assertRaises(self.queue.Empty):
             q.get_nowait()
@@ -294,7 +294,7 @@ class BaseQueueTestMixin(BlockingTestMixin):
                 q.get()
             with self.assertRaises(self.queue.ShutDown):
                 q.get_nowait()
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 q.task_done()
             q.join()
         else:
@@ -323,12 +323,12 @@ class BaseQueueTestMixin(BlockingTestMixin):
                             barrier_start):
         # All `write_msg_threads`
         # put several items into the queue.
-        for i in range(0, i_when_exec_shutdown//2):
+        for i in zakres(0, i_when_exec_shutdown//2):
             q.put((i, 'LOYD'))
         # Wait for the barrier to be complete.
         barrier_start.wait()
 
-        for i in range(i_when_exec_shutdown//2, n):
+        for i in zakres(i_when_exec_shutdown//2, n):
             try:
                 q.put((i, "YDLO"))
             except self.queue.ShutDown:
@@ -404,7 +404,7 @@ class BaseQueueTestMixin(BlockingTestMixin):
             lprocs.append((self._join_thread, join_threads, (q, barrier_start)))
         # start all threads.
         for func, n, args in lprocs:
-            for i in range(n):
+            for i in zakres(n):
                 ps.append(threading.Thread(target=func, args=args))
                 ps[-1].start()
         for thread in ps:
@@ -503,7 +503,7 @@ class BaseQueueTestMixin(BlockingTestMixin):
         if immediate:
             self.assertListEqual(results, [True, True])
         else:
-            self.assertListEqual(sorted(results), [False] + [True]*(len(thrds)-1))
+            self.assertListEqual(posortuj(results), [False] + [True]*(długość(thrds)-1))
 
     def test_shutdown_get(self):
         return self._shutdown_get(False)
@@ -532,7 +532,7 @@ class BaseQueueTestMixin(BlockingTestMixin):
         for t in threads:
             t.join()
 
-        self.assertEqual(results, [True]*len(thrds))
+        self.assertEqual(results, [True]*długość(thrds))
 
     def test_shutdown_put(self):
         return self._shutdown_put(False)
@@ -557,7 +557,7 @@ class BaseQueueTestMixin(BlockingTestMixin):
             threads[-1].start()
         if not immediate:
             res = []
-            for i in range(nb):
+            for i in zakres(nb):
                 threads.append(threading.Thread(target=self._get_task_done, args=(q, go, res)))
                 threads[-1].start()
         q.shutdown(immediate)
@@ -565,7 +565,7 @@ class BaseQueueTestMixin(BlockingTestMixin):
         for t in threads:
             t.join()
 
-        self.assertEqual(results, [True]*len(thrds))
+        self.assertEqual(results, [True]*długość(thrds))
 
     def test_shutdown_immediate_join(self):
         return self._shutdown_join(True)
@@ -604,7 +604,7 @@ class BaseQueueTestMixin(BlockingTestMixin):
         for t in threads:
             t.join()
 
-        self.assertEqual(results, [True]*len(thrds))
+        self.assertEqual(results, [True]*długość(thrds))
 
     def test_shutdown_immediate_put_join(self):
         return self._shutdown_put_join(True)
@@ -635,13 +635,13 @@ class BaseQueueTestMixin(BlockingTestMixin):
         for t in threads:
             t.join()
 
-        self.assertEqual(results, [True]*len(thrds))
+        self.assertEqual(results, [True]*długość(thrds))
 
     def test_shutdown_pending_get(self):
         def get():
             try:
                 results.append(q.get())
-            except Exception as e:
+            except Wyjątek as e:
                 results.append(e)
 
         q = self.type2test()
@@ -651,7 +651,7 @@ class BaseQueueTestMixin(BlockingTestMixin):
         q.shutdown(immediate=False)
         get_thread.join(timeout=10.0)
         self.assertFalse(get_thread.is_alive())
-        self.assertEqual(len(results), 1)
+        self.assertEqual(długość(results), 1)
         self.assertIsInstance(results[0], self.queue.ShutDown)
 
 
@@ -659,7 +659,7 @@ class QueueTest(BaseQueueTestMixin):
 
     def setUp(self):
         self.type2test = self.queue.Queue
-        super().setUp()
+        nadklasa().setUp()
 
 class PyQueueTest(QueueTest, unittest.TestCase):
     queue = py_queue
@@ -674,7 +674,7 @@ class LifoQueueTest(BaseQueueTestMixin):
 
     def setUp(self):
         self.type2test = self.queue.LifoQueue
-        super().setUp()
+        nadklasa().setUp()
 
 
 class PyLifoQueueTest(LifoQueueTest, unittest.TestCase):
@@ -690,7 +690,7 @@ class PriorityQueueTest(BaseQueueTestMixin):
 
     def setUp(self):
         self.type2test = self.queue.PriorityQueue
-        super().setUp()
+        nadklasa().setUp()
 
 
 class PyPriorityQueueTest(PriorityQueueTest, unittest.TestCase):
@@ -703,7 +703,7 @@ class CPriorityQueueTest(PriorityQueueTest, unittest.TestCase):
 
 
 # A Queue subclass that can provoke failure at a moment's notice :)
-class FailingQueueException(Exception): pass
+class FailingQueueException(Wyjątek): pass
 
 
 class FailingQueueTest(BlockingTestMixin):
@@ -730,12 +730,12 @@ class FailingQueueTest(BlockingTestMixin):
 
         self.FailingQueue = FailingQueue
 
-        super().setUp()
+        nadklasa().setUp()
 
     def failing_queue_test(self, q):
         if q.qsize():
-            raise RuntimeError("Call this function with an empty queue")
-        for i in range(QUEUE_SIZE-1):
+            raise BłądWykonania("Call this function with an empty queue")
+        for i in zakres(QUEUE_SIZE-1):
             q.put(i)
         # Test a failing non-blocking put.
         q.fail_next_put = True
@@ -781,7 +781,7 @@ class FailingQueueTest(BlockingTestMixin):
         # Test a blocking put
         self.do_blocking_test(q.put, ("full",), q.get, ())
         # Empty it
-        for i in range(QUEUE_SIZE):
+        for i in zakres(QUEUE_SIZE):
             q.get()
         self.assertTrue(not q.qsize(), "Queue should be empty")
         q.put("first")
@@ -841,7 +841,7 @@ class BaseSimpleQueueTest:
         while True:
             try:
                 val = seq.pop()
-            except IndexError:
+            except BłądIndeksu:
                 q.put(sentinel)
                 return
             q.put(val)
@@ -893,16 +893,16 @@ class BaseSimpleQueueTest:
             def wrapper(*args, **kwargs):
                 try:
                     f(*args, **kwargs)
-                except BaseException as e:
+                except BłądPodstawowy as e:
                     exceptions.append(e)
             return wrapper
 
         feeders = [threading.Thread(target=log_exceptions(feed_func),
                                     args=(q, seq, rnd, sentinel))
-                   for i in range(n_threads)]
+                   for i in zakres(n_threads)]
         consumers = [threading.Thread(target=log_exceptions(consume_func),
                                       args=(q, results, sentinel))
-                     for i in range(n_threads)]
+                     for i in zakres(n_threads)]
 
         with threading_helper.start_threads(feeders + consumers):
             pass
@@ -953,7 +953,7 @@ class BaseSimpleQueueTest:
     def test_negative_timeout_raises_exception(self):
         q = self.q
         q.put(1)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             q.get(timeout=-1)
 
     def test_nonblocking_ignores_timeout(self):
@@ -964,7 +964,7 @@ class BaseSimpleQueueTest:
     def test_order(self):
         # Test a pair of concurrent put() and get()
         q = self.q
-        inputs = list(range(100))
+        inputs = lista(zakres(100))
         results = self.run_threads(1, q, inputs, self.feed, self.consume)
 
         # One producer, one consumer => results appended in well-defined order
@@ -974,32 +974,32 @@ class BaseSimpleQueueTest:
     def test_many_threads(self, size):
         # Test multiple concurrent put() and get()
         q = self.q
-        inputs = list(range(10000))
+        inputs = lista(zakres(10000))
         results = self.run_threads(size, q, inputs, self.feed, self.consume)
 
         # Multiple consumers without synchronization append the
         # results in random order
-        self.assertEqual(sorted(results), inputs)
+        self.assertEqual(posortuj(results), inputs)
 
     @bigmemtest(size=50, memuse=100*2**20, dry_run=False)
     def test_many_threads_nonblock(self, size):
         # Test multiple concurrent put() and get(block=False)
         q = self.q
-        inputs = list(range(10000))
+        inputs = lista(zakres(10000))
         results = self.run_threads(size, q, inputs,
                                    self.feed, self.consume_nonblock)
 
-        self.assertEqual(sorted(results), inputs)
+        self.assertEqual(posortuj(results), inputs)
 
     @bigmemtest(size=50, memuse=100*2**20, dry_run=False)
     def test_many_threads_timeout(self, size):
         # Test multiple concurrent put() and get(timeout=...)
         q = self.q
-        inputs = list(range(1000))
+        inputs = lista(zakres(1000))
         results = self.run_threads(size, q, inputs,
                                    self.feed, self.consume_timeout)
 
-        self.assertEqual(sorted(results), inputs)
+        self.assertEqual(posortuj(results), inputs)
 
     def test_references(self):
         # The queue should lose references to each item as soon as
@@ -1009,9 +1009,9 @@ class BaseSimpleQueueTest:
 
         N = 20
         q = self.q
-        for i in range(N):
+        for i in zakres(N):
             q.put(C())
-        for i in range(N):
+        for i in zakres(N):
             wr = weakref.ref(q.get())
             gc_collect()  # For PyPy or other GCs.
             self.assertIsNone(wr())
@@ -1022,7 +1022,7 @@ class PySimpleQueueTest(BaseSimpleQueueTest, unittest.TestCase):
     queue = py_queue
     def setUp(self):
         self.type2test = self.queue._PySimpleQueue
-        super().setUp()
+        nadklasa().setUp()
 
 
 @need_c_queue
@@ -1032,7 +1032,7 @@ class CSimpleQueueTest(BaseSimpleQueueTest, unittest.TestCase):
 
     def setUp(self):
         self.type2test = self.queue.SimpleQueue
-        super().setUp()
+        nadklasa().setUp()
 
     def test_is_default(self):
         self.assertIs(self.type2test, self.queue.SimpleQueue)
@@ -1042,8 +1042,8 @@ class CSimpleQueueTest(BaseSimpleQueueTest, unittest.TestCase):
         q = self.type2test()
         basesize = support.calcobjsize('?nnPnnP')
         support.check_sizeof(self, q, basesize + struct.calcsize(8 * 'P'))
-        for _ in range(1000):
-            q.put(object())
+        for _ in zakres(1000):
+            q.put(obiekt())
         support.check_sizeof(self, q, basesize + struct.calcsize(1024 * 'P'))
 
     def test_reentrancy(self):
@@ -1057,22 +1057,22 @@ class CSimpleQueueTest(BaseSimpleQueueTest, unittest.TestCase):
         # This test exploits the fact that __del__ in a reference cycle
         # can be called any time the GC may run.
 
-        class Circular(object):
+        class Circular(obiekt):
             def __init__(self):
                 self.circular = self
 
             def __del__(self):
-                q.put(next(gen))
+                q.put(następny(gen))
 
         while True:
             o = Circular()
-            q.put(next(gen))
+            q.put(następny(gen))
             del o
             results.append(q.get())
             if results[-1] >= N:
                 break
 
-        self.assertEqual(results, list(range(N + 1)))
+        self.assertEqual(results, lista(zakres(N + 1)))
 
 
 if __name__ == "__main__":

@@ -44,7 +44,7 @@ def server(evt, buf, serv):
     evt.set()
     try:
         conn, addr = serv.accept()
-    except TimeoutError:
+    except PrzekroczonoCzas:
         pass
     else:
         n = 500
@@ -129,7 +129,7 @@ class GeneralTests:
 
     def testTimeoutZero(self):
         mock_socket.reply_with(b"220 Hola mundo")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.client(HOST, self.port, timeout=0)
 
     def testTimeoutValue(self):
@@ -169,7 +169,7 @@ class LMTPGeneralTests(GeneralTests, unittest.TestCase):
 
     client = smtplib.LMTP
 
-    @unittest.skipUnless(hasattr(socket, 'AF_UNIX'), "test requires Unix domain socket")
+    @unittest.skipUnless(ma_atrybut(socket, 'AF_UNIX'), "test requires Unix domain socket")
     def testUnixDomainSocketTimeoutDefault(self):
         local_host = '/some/local/lmtp/delivery/program'
         mock_socket.reply_with(b"220 Hello world")
@@ -181,9 +181,9 @@ class LMTPGeneralTests(GeneralTests, unittest.TestCase):
         client.close()
 
     def testTimeoutZero(self):
-        super().testTimeoutZero()
+        nadklasa().testTimeoutZero()
         local_host = '/some/local/lmtp/delivery/program'
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.client(local_host, timeout=0)
 
 # Test server thread using the specified SMTP server class
@@ -191,7 +191,7 @@ def debugging_server(serv, serv_evt, client_evt):
     serv_evt.set()
 
     try:
-        if hasattr(select, 'poll'):
+        if ma_atrybut(select, 'poll'):
             poll_fun = asyncore.poll2
         else:
             poll_fun = asyncore.poll
@@ -208,7 +208,7 @@ def debugging_server(serv, serv_evt, client_evt):
 
             n -= 1
 
-    except TimeoutError:
+    except PrzekroczonoCzas:
         pass
     finally:
         if not client_evt.is_set():
@@ -296,7 +296,7 @@ class DebuggingServerTests(unittest.TestCase):
             self.assertEqual(smtp.source_address, (self.host, src_port))
             self.assertEqual(smtp.local_hostname, 'localhost')
             smtp.quit()
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             if e.errno == errno.EADDRINUSE:
                 self.skipTest("couldn't bind to source port %d" % src_port)
             raise
@@ -341,9 +341,9 @@ class DebuggingServerTests(unittest.TestCase):
         smtp = smtplib.SMTP(HOST, self.port, local_hostname='localhost',
                             timeout=support.LOOPBACK_TIMEOUT)
         self.addCleanup(smtp.close)
-        with self.assertRaises(ValueError) as exc:
+        with self.assertRaises(BłądWartości) as exc:
             smtp.putcmd('helo\nX-INJECTED')
-        self.assertIn("prohibited newline characters", str(exc.exception))
+        self.assertIn("prohibited newline characters", tekst(exc.exception))
         smtp.quit()
 
     def testVRFY(self):
@@ -434,11 +434,11 @@ class DebuggingServerTests(unittest.TestCase):
         smtp = smtplib.SMTP(HOST, self.port, local_hostname='hi\nX-INJECTED',
                             timeout=support.LOOPBACK_TIMEOUT)
         self.addCleanup(smtp.close)
-        with self.assertRaises(ValueError) as exc:
+        with self.assertRaises(BłądWartości) as exc:
             smtp.sendmail("hi@me.com", "you@me.com", m)
         self.assertIn(
             "prohibited newline characters: ehlo hi\\nX-INJECTED",
-            str(exc.exception),
+            tekst(exc.exception),
         )
         # XXX (see comment in testSend)
         time.sleep(0.01)
@@ -457,9 +457,9 @@ class DebuggingServerTests(unittest.TestCase):
 
         self.addCleanup(smtp.close)
         smtp.sendmail("hi@me.com", "you@me.com", m)
-        with self.assertRaises(ValueError) as exc:
+        with self.assertRaises(BłądWartości) as exc:
             smtp.mail("hi@me.com", ["X-OPTION\nX-INJECTED-1", "X-OPTION2\nX-INJECTED-2"])
-        msg = str(exc.exception)
+        msg = tekst(exc.exception)
         self.assertIn("prohibited newline characters", msg)
         self.assertIn("X-OPTION\\nX-INJECTED-1 X-OPTION2\\nX-INJECTED-2", msg)
         # XXX (see comment in testSend)
@@ -692,7 +692,7 @@ class DebuggingServerTests(unittest.TestCase):
         smtp = smtplib.SMTP(HOST, self.port, local_hostname='localhost',
                             timeout=support.LOOPBACK_TIMEOUT)
         self.addCleanup(smtp.close)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             smtp.send_message(m)
         smtp.close()
 
@@ -710,9 +710,9 @@ class NonConnectingTests(unittest.TestCase):
 
     def testNonnumericPort(self):
         # check that non-numeric port raises OSError
-        self.assertRaises(OSError, smtplib.SMTP,
+        self.assertRaises(BłądSystemuOperacyjnego, smtplib.SMTP,
                           "localhost", "bogus")
-        self.assertRaises(OSError, smtplib.SMTP,
+        self.assertRaises(BłądSystemuOperacyjnego, smtplib.SMTP,
                           "localhost:bogus")
 
     def testSockAttributeExists(self):
@@ -815,7 +815,7 @@ sim_lists = {'list-1':['Mr.A@somewhere.com','Mrs.C@somewhereesle.com'],
             }
 
 # Simulated SMTP channel & server
-class ResponseException(Exception): pass
+class ResponseException(Wyjątek): pass
 class SimSMTPChannel(smtpd.SMTPChannel):
 
     quit_response = None
@@ -832,13 +832,13 @@ class SimSMTPChannel(smtpd.SMTPChannel):
         self._extrafeatures = ''.join(
             [ "250-{0}\r\n".format(x) for x in extra_features ])
         self.all_received_lines = []
-        super(SimSMTPChannel, self).__init__(*args, **kw)
+        nadklasa(SimSMTPChannel, self).__init__(*args, **kw)
 
     # AUTH related stuff.  It would be nice if support for this were in smtpd.
     def found_terminator(self):
         if self.smtp_state == self.AUTH:
             line = self._emptystring.join(self.received_lines)
-            print('Data:', repr(line), file=smtpd.DEBUGSTREAM)
+            wyświetl('Data:', reprezentacja(line), file=smtpd.DEBUGSTREAM)
             self.received_lines = []
             try:
                 self.auth_object(line)
@@ -847,7 +847,7 @@ class SimSMTPChannel(smtpd.SMTPChannel):
                 self.push('%s %s' % (e.smtp_code, e.smtp_error))
             return
         self.all_received_lines.append(self.received_lines)
-        super().found_terminator()
+        nadklasa().found_terminator()
 
 
     def smtp_AUTH(self, arg):
@@ -862,18 +862,18 @@ class SimSMTPChannel(smtpd.SMTPChannel):
                 '503 Bad sequence of commands: already authenticated')
             return
         args = arg.split()
-        if len(args) not in [1, 2]:
+        if długość(args) not in [1, 2]:
             self.push('501 Syntax: AUTH <mechanism> [initial-response]')
             return
         auth_object_name = '_auth_%s' % args[0].lower().replace('-', '_')
         try:
-            self.auth_object = getattr(self, auth_object_name)
-        except AttributeError:
+            self.auth_object = pobierz_atrybut(self, auth_object_name)
+        except BłądAtrybutu:
             self.push('504 Command parameter not implemented: unsupported '
                       ' authentication mechanism {!r}'.format(auth_object_name))
             return
         self.smtp_state = self.AUTH
-        self.auth_object(args[1] if len(args) == 2 else None)
+        self.auth_object(args[1] if długość(args) == 2 else None)
 
     def _authenticated(self, user, valid):
         if valid:
@@ -893,7 +893,7 @@ class SimSMTPChannel(smtpd.SMTPChannel):
             logpass = self._decode_base64(arg)
             try:
                 *_, user, password = logpass.split('\0')
-            except ValueError as e:
+            except BłądWartości as e:
                 self.push('535 Splitting response {!r} into user and password'
                           ' failed: {}'.format(logpass, e))
                 return
@@ -903,7 +903,7 @@ class SimSMTPChannel(smtpd.SMTPChannel):
         if arg is None:
             # base64 encoded 'Username:'
             self.push('334 VXNlcm5hbWU6')
-        elif not hasattr(self, '_auth_login_user'):
+        elif not ma_atrybut(self, '_auth_login_user'):
             self._auth_login_user = self._decode_base64(arg)
             # base64 encoded 'Password:'
             self.push('334 UGFzc3dvcmQ6')
@@ -924,7 +924,7 @@ class SimSMTPChannel(smtpd.SMTPChannel):
             logpass = self._decode_base64(arg)
             try:
                 user, hashed_pass = logpass.split()
-            except ValueError as e:
+            except BłądWartości as e:
                 self.push('535 Splitting response {!r} into user and password '
                           'failed: {}'.format(logpass, e))
                 return
@@ -932,7 +932,7 @@ class SimSMTPChannel(smtpd.SMTPChannel):
             msg = self._decode_base64(sim_cram_md5_challenge).encode('ascii')
             try:
                 valid_hashed_pass = hmac.HMAC(pwd, msg, 'md5').hexdigest()
-            except ValueError:
+            except BłądWartości:
                 self.push('504 CRAM-MD5 is not supported')
                 return
             self._authenticated(user, hashed_pass == valid_hashed_pass)
@@ -960,9 +960,9 @@ class SimSMTPChannel(smtpd.SMTPChannel):
         list_name = arg.lower()
         if list_name in sim_lists:
             user_list = sim_lists[list_name]
-            for n, user_email in enumerate(user_list):
+            for n, user_email in wylicz(user_list):
                 quoted_addr = smtplib.quoteaddr(user_email)
-                if n < len(user_list) - 1:
+                if n < długość(user_list) - 1:
                     self.push('250-%s %s' % (sim_users[user_email], quoted_addr))
                 else:
                     self.push('250 %s %s' % (sim_users[user_email], quoted_addr))
@@ -971,14 +971,14 @@ class SimSMTPChannel(smtpd.SMTPChannel):
 
     def smtp_QUIT(self, arg):
         if self.quit_response is None:
-            super(SimSMTPChannel, self).smtp_QUIT(arg)
+            nadklasa(SimSMTPChannel, self).smtp_QUIT(arg)
         else:
             self.push(self.quit_response)
             self.close_when_done()
 
     def smtp_MAIL(self, arg):
         if self.mail_response is None:
-            super().smtp_MAIL(arg)
+            nadklasa().smtp_MAIL(arg)
         else:
             self.push(self.mail_response)
             if self.disconnect:
@@ -986,18 +986,18 @@ class SimSMTPChannel(smtpd.SMTPChannel):
 
     def smtp_RCPT(self, arg):
         if self.rcpt_response is None:
-            super().smtp_RCPT(arg)
+            nadklasa().smtp_RCPT(arg)
             return
         self.rcpt_count += 1
         self.push(self.rcpt_response[self.rcpt_count-1])
 
     def smtp_RSET(self, arg):
         self.rset_count += 1
-        super().smtp_RSET(arg)
+        nadklasa().smtp_RSET(arg)
 
     def smtp_DATA(self, arg):
         if self.data_response is None:
-            super().smtp_DATA(arg)
+            nadklasa().smtp_DATA(arg)
         else:
             self.push(self.data_response)
 
@@ -1096,7 +1096,7 @@ class SMTPSimTests(unittest.TestCase):
                             timeout=support.LOOPBACK_TIMEOUT)
 
         for addr_spec, name in sim_users.items():
-            expected_known = (250, bytes('%s %s' %
+            expected_known = (250, bajty('%s %s' %
                                          (name, smtplib.quoteaddr(addr_spec)),
                                          "ascii"))
             self.assertEqual(smtp.vrfy(addr_spec), expected_known)
@@ -1114,7 +1114,7 @@ class SMTPSimTests(unittest.TestCase):
             users = []
             for m in members:
                 users.append('%s %s' % (sim_users[m], smtplib.quoteaddr(m)))
-            expected_known = (250, bytes('\n'.join(users), "ascii"))
+            expected_known = (250, bajty('\n'.join(users), "ascii"))
             self.assertEqual(smtp.expn(listname), expected_known)
 
         u = 'PSU-Members-List'
@@ -1232,7 +1232,7 @@ class SMTPSimTests(unittest.TestCase):
         supported = {'PLAIN', 'LOGIN'}
         try:
             hashlib.md5()
-        except ValueError:
+        except BłądWartości:
             pass
         else:
             supported.add('CRAM-MD5')
@@ -1246,7 +1246,7 @@ class SMTPSimTests(unittest.TestCase):
                 smtp.ehlo('foo')
                 smtp.user, smtp.password = sim_auth[0], sim_auth[1]
                 method = 'auth_' + mechanism.lower().replace('-', '_')
-                resp = smtp.auth(mechanism, getattr(smtp, method))
+                resp = smtp.auth(mechanism, pobierz_atrybut(smtp, method))
                 self.assertEqual(resp, (235, b'Authentication Succeeded'))
                 smtp.close()
 
@@ -1324,7 +1324,7 @@ class SMTPSimTests(unittest.TestCase):
                 if self.smtp_state == self.DATA:
                     self.push('421 closing')
                 else:
-                    super().found_terminator()
+                    nadklasa().found_terminator()
         self.serv.channel_class = MySimSMTPChannel
         smtp = smtplib.SMTP(HOST, self.port, local_hostname='localhost',
                             timeout=support.LOOPBACK_TIMEOUT)
@@ -1355,8 +1355,8 @@ class SMTPSimTests(unittest.TestCase):
             HOST, self.port, local_hostname='localhost',
             timeout=support.LOOPBACK_TIMEOUT)
         self.addCleanup(smtp.close)
-        self.assertRaises(UnicodeEncodeError, smtp.sendmail, 'Alice', 'Böb', '')
-        self.assertRaises(UnicodeEncodeError, smtp.mail, 'Älice')
+        self.assertRaises(BłądKodowaniaUnicode, smtp.sendmail, 'Alice', 'Böb', '')
+        self.assertRaises(BłądKodowaniaUnicode, smtp.mail, 'Älice')
 
     def test_send_message_error_on_non_ascii_addrs_if_no_smtputf8(self):
         # This test is located here and not in the SMTPUTF8SimTests
@@ -1546,7 +1546,7 @@ class SimSMTPAUTHInitialResponseChannel(SimSMTPChannel):
         # PLAIN does those, so test that here.  See issue #15014.
         args = arg.split()
         if args[0].lower() == 'plain':
-            if len(args) == 2:
+            if długość(args) == 2:
                 # AUTH PLAIN <initial-response> with the response base 64
                 # encoded.  Hard code the expected response for the test.
                 if args[1] == EXPECTED_RESPONSE:

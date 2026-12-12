@@ -29,7 +29,7 @@ class UserStringTest(
         result = self.fixtype(result)
         object = self.fixtype(object)
         # we don't fix the arguments, because UserString can't cope with it
-        realresult = getattr(object, methodname)(*args, **kwargs)
+        realresult = pobierz_atrybut(object, methodname)(*args, **kwargs)
         self.assertEqual(
             result,
             realresult
@@ -39,81 +39,81 @@ class UserStringTest(
         obj = self.fixtype(obj)
         # we don't fix the arguments, because UserString can't cope with it
         with self.assertRaises(exc) as cm:
-            getattr(obj, methodname)(*args)
-        self.assertNotEqual(str(cm.exception), '')
+            pobierz_atrybut(obj, methodname)(*args)
+        self.assertNotEqual(tekst(cm.exception), '')
         if expected_msg is not None:
-            self.assertEqual(str(cm.exception), expected_msg)
+            self.assertEqual(tekst(cm.exception), expected_msg)
 
     def checkcall(self, object, methodname, *args):
         object = self.fixtype(object)
         # we don't fix the arguments, because UserString can't cope with it
-        getattr(object, methodname)(*args)
+        pobierz_atrybut(object, methodname)(*args)
 
     def test_data(self):
         u = UserString("spam")
         self.assertEqual(u.data, "spam")
-        self.assertIs(type(u.data), str)
+        self.assertIs(rodzaj(u.data), tekst)
         u = UserString(u)
         self.assertEqual(u.data, "spam")
-        self.assertIs(type(u.data), str)
+        self.assertIs(rodzaj(u.data), tekst)
         u = UserString(42)
         self.assertEqual(u.data, "42")
-        self.assertIs(type(u.data), str)
+        self.assertIs(rodzaj(u.data), tekst)
 
     def test_mixed_add(self):
         u = UserString("spam") + "eggs"
         self.assertEqual(u, "spameggs")
-        self.assertIs(type(u), UserString)
+        self.assertIs(rodzaj(u), UserString)
 
         u = "spam" + UserString("eggs")
         self.assertEqual(u, "spameggs")
-        self.assertIs(type(u), UserString)
+        self.assertIs(rodzaj(u), UserString)
 
         u = UserString("spam") + UserStringSubclass("eggs")
         self.assertEqual(u, "spameggs")
-        self.assertIs(type(u), UserString)
+        self.assertIs(rodzaj(u), UserString)
 
         u = UserStringSubclass("spam") + UserString("eggs")
         self.assertEqual(u, "spameggs")
-        self.assertIs(type(u), UserStringSubclass)
+        self.assertIs(rodzaj(u), UserStringSubclass)
 
         u = UserStringSubclass("spam") + UserStringSubclass2("eggs")
         self.assertEqual(u, "spameggs")
-        self.assertIs(type(u), UserStringSubclass)
+        self.assertIs(rodzaj(u), UserStringSubclass)
 
         u2 = UserString("eggs").__radd__(UserString("spam"))
         self.assertEqual(u2, "spameggs")
-        self.assertIs(type(u), UserStringSubclass)
+        self.assertIs(rodzaj(u), UserStringSubclass)
 
         u2 = UserStringSubclass("eggs").__radd__(UserStringSubclass2("spam"))
         self.assertEqual(u2, "spameggs")
-        self.assertIs(type(u), UserStringSubclass)
+        self.assertIs(rodzaj(u), UserStringSubclass)
 
     def test_mixed_iadd(self):
         u = UserString("spam")
         u += "eggs"
         self.assertEqual(u, "spameggs")
-        self.assertIs(type(u), UserString)
+        self.assertIs(rodzaj(u), UserString)
 
         u = "spam"
         u += UserString("eggs")
         self.assertEqual(u, "spameggs")
-        self.assertIs(type(u), UserString)
+        self.assertIs(rodzaj(u), UserString)
 
         u = UserString("spam")
         u += UserStringSubclass("eggs")
         self.assertEqual(u, "spameggs")
-        self.assertIs(type(u), UserString)
+        self.assertIs(rodzaj(u), UserString)
 
         u = UserStringSubclass("spam")
         u += UserString("eggs")
         self.assertEqual(u, "spameggs")
-        self.assertIs(type(u), UserStringSubclass)
+        self.assertIs(rodzaj(u), UserStringSubclass)
 
         u = UserStringSubclass("spam")
         u += UserStringSubclass2("eggs")
         self.assertEqual(u, "spameggs")
-        self.assertIs(type(u), UserStringSubclass)
+        self.assertIs(rodzaj(u), UserStringSubclass)
 
     def test_mixed_cmp(self):
         a = self.fixtype('ab')
@@ -127,7 +127,7 @@ class UserStringTest(
 
         class ustr3(ustr2):
             def __rmod__(self, other):
-                return super().__rmod__(other)
+                return nadklasa().__rmod__(other)
 
         fmt2 = ustr2('value is %s')
         str3 = ustr3('TEST')
@@ -138,14 +138,14 @@ class UserStringTest(
         # Check that encoding defaults to utf-8
         self.checkequal(b'\xf0\xa3\x91\x96', '\U00023456', 'encode')
         # Check that errors defaults to 'strict'
-        self.checkraises(UnicodeError, '\ud800', 'encode')
+        self.checkraises(BłądUnicode, '\ud800', 'encode')
 
     def test_encode_explicit_none_args(self):
         self.checkequal(b'hello', 'hello', 'encode', None, None)
         # Check that encoding defaults to utf-8
         self.checkequal(b'\xf0\xa3\x91\x96', '\U00023456', 'encode', None, None)
         # Check that errors defaults to 'strict'
-        self.checkraises(UnicodeError, '\ud800', 'encode', None, None)
+        self.checkraises(BłądUnicode, '\ud800', 'encode', None, None)
 
     def test_implementation(self):
         s = UserString('ababahalamaha')

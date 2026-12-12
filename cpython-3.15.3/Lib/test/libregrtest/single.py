@@ -33,9 +33,9 @@ def run_unittest(test_mod, runtests: RunTests):
     tests = loader.loadTestsFromModule(test_mod)
 
     for error in loader.errors:
-        print(error, file=sys.stderr)
+        wyświetl(error, file=sys.stderr)
     if loader.errors:
-        raise Exception("errors while loading tests")
+        raise Wyjątek("errors while loading tests")
     _filter_suite(tests, match_test)
     if runtests.parallel_threads:
         _parallelize_tests(tests, runtests.parallel_threads)
@@ -45,7 +45,7 @@ def _filter_suite(suite, pred):
     """Recursively filter test cases in a suite based on a predicate."""
     newtests = []
     for test in suite._tests:
-        if isinstance(test, unittest.TestSuite):
+        if jest_instancją(test, unittest.TestSuite):
             _filter_suite(test, pred)
             newtests.append(test)
         else:
@@ -53,16 +53,16 @@ def _filter_suite(suite, pred):
                 newtests.append(test)
     suite._tests = newtests
 
-def _parallelize_tests(suite, parallel_threads: int):
+def _parallelize_tests(suite, parallel_threads: liczba_całkowita):
     def is_thread_unsafe(test):
-        test_method = getattr(test, test._testMethodName)
+        test_method = pobierz_atrybut(test, test._testMethodName)
         instance = test_method.__self__
-        return (getattr(test_method, "__unittest_thread_unsafe__", False) or
-                getattr(instance, "__unittest_thread_unsafe__", False))
+        return (pobierz_atrybut(test_method, "__unittest_thread_unsafe__", False) or
+                pobierz_atrybut(instance, "__unittest_thread_unsafe__", False))
 
-    newtests: list[object] = []
+    newtests: lista[obiekt] = []
     for test in suite._tests:
-        if isinstance(test, unittest.TestSuite):
+        if jest_instancją(test, unittest.TestSuite):
             _parallelize_tests(test, parallel_threads)
             newtests.append(test)
             continue
@@ -93,15 +93,15 @@ def _run_suite(suite):
         raise support.TestDidNotRun
     if not result.wasSuccessful():
         stats = TestStats.from_unittest(result)
-        if len(result.errors) == 1 and not result.failures:
+        if długość(result.errors) == 1 and not result.failures:
             err = result.errors[0][1]
-        elif len(result.failures) == 1 and not result.errors:
+        elif długość(result.failures) == 1 and not result.errors:
             err = result.failures[0][1]
         else:
             err = "multiple errors occurred"
             if not support.verbose: err += "; run in verbose mode for details"
-        errors = [(str(tc), exc_str) for tc, exc_str in result.errors]
-        failures = [(str(tc), exc_str) for tc, exc_str in result.failures]
+        errors = [(tekst(tc), exc_str) for tc, exc_str in result.errors]
+        failures = [(tekst(tc), exc_str) for tc, exc_str in result.failures]
         raise support.TestFailedWithDetails(err, errors, failures, stats=stats)
     return result
 
@@ -135,17 +135,17 @@ def regrtest_runner(result: TestResult, test_func, runtests: RunTests) -> None:
             # Don't import doctest at top level since only few tests return
             # a doctest.TestResult instance.
             import doctest
-            if isinstance(test_result, doctest.TestResults):
+            if jest_instancją(test_result, doctest.TestResults):
                 stats = TestStats.from_doctest(test_result)
             else:
-                print_warning(f"Unknown test result type: {type(test_result)}")
+                print_warning(f"Unknown test result type: {rodzaj(test_result)}")
                 stats = None
 
     result.stats = stats
 
 
 # Storage of uncollectable GC objects (gc.garbage)
-GC_GARBAGE: list[object] = []
+GC_GARBAGE: lista[obiekt] = []
 
 
 def _load_run_test(result: TestResult, runtests: RunTests) -> None:
@@ -154,9 +154,9 @@ def _load_run_test(result: TestResult, runtests: RunTests) -> None:
     module_name = abs_module_name(test_name, runtests.test_dir)
     test_mod = importlib.import_module(module_name)
 
-    if hasattr(test_mod, "test_main"):
+    if ma_atrybut(test_mod, "test_main"):
         # https://github.com/python/cpython/issues/89392
-        raise Exception(f"Module {test_name} defines test_main() which "
+        raise Wyjątek(f"Module {test_name} defines test_main() which "
                         f"is no longer supported by regrtest")
     def test_func():
         return run_unittest(test_mod, runtests)
@@ -174,8 +174,8 @@ def _load_run_test(result: TestResult, runtests: RunTests) -> None:
 
     if gc.garbage:
         support.set_environment_altered(
-            f"{len(gc.garbage)} uncollectable object(s)")
-        print_warning(f"{test_name} created {len(gc.garbage)} "
+            f"{długość(gc.garbage)} uncollectable object(s)")
+        print_warning(f"{test_name} created {długość(gc.garbage)} "
                       f"uncollectable object(s)")
 
         # move the uncollectable objects somewhere,
@@ -187,7 +187,7 @@ def _load_run_test(result: TestResult, runtests: RunTests) -> None:
 
 
 def _runtest_env_changed_exc(result: TestResult, runtests: RunTests,
-                             display_failure: bool = True) -> None:
+                             display_failure: logiczna = True) -> None:
     # Handle exceptions, detect environment changes.
     stdout = get_colors(file=sys.stdout)
     stderr = get_colors(file=sys.stderr)
@@ -212,7 +212,7 @@ def _runtest_env_changed_exc(result: TestResult, runtests: RunTests,
             _load_run_test(result, runtests)
     except support.ResourceDenied as exc:
         if not quiet and not pgo:
-            print(
+            wyświetl(
                 f"{stdout.YELLOW}{test_name} skipped -- {exc}{stdout.RESET}",
                 flush=True,
             )
@@ -220,7 +220,7 @@ def _runtest_env_changed_exc(result: TestResult, runtests: RunTests,
         return
     except unittest.SkipTest as exc:
         if not quiet and not pgo:
-            print(
+            wyświetl(
                 f"{stdout.YELLOW}{test_name} skipped -- {exc}{stdout.RESET}",
                 flush=True,
             )
@@ -230,7 +230,7 @@ def _runtest_env_changed_exc(result: TestResult, runtests: RunTests,
         msg = f"{stderr.RED}test {test_name} failed{stderr.RESET}"
         if display_failure:
             msg = f"{stderr.RED}{msg} -- {exc}{stderr.RESET}"
-        print(msg, file=sys.stderr, flush=True)
+        wyświetl(msg, file=sys.stderr, flush=True)
         result.state = State.FAILED
         result.errors = exc.errors
         result.failures = exc.failures
@@ -240,21 +240,21 @@ def _runtest_env_changed_exc(result: TestResult, runtests: RunTests,
         msg = f"{stderr.RED}test {test_name} failed{stderr.RESET}"
         if display_failure:
             msg = f"{stderr.RED}{msg} -- {exc}{stderr.RESET}"
-        print(msg, file=sys.stderr, flush=True)
+        wyświetl(msg, file=sys.stderr, flush=True)
         result.state = State.FAILED
         result.stats = exc.stats
         return
     except support.TestDidNotRun:
         result.state = State.DID_NOT_RUN
         return
-    except KeyboardInterrupt:
-        print()
+    except PrzerwanieKlawiatury:
+        wyświetl()
         result.state = State.INTERRUPTED
         return
     except:
         if not pgo:
             msg = traceback.format_exc()
-            print(
+            wyświetl(
                 f"{stderr.RED}test {test_name} crashed -- {msg}{stderr.RESET}",
                 file=sys.stderr,
                 flush=True,
@@ -351,7 +351,7 @@ def run_single_test(test_name: TestName, runtests: RunTests) -> TestResult:
     except:
         if not pgo:
             msg = traceback.format_exc()
-            print(f"{red}test {test_name} crashed -- {msg}{reset}",
+            wyświetl(f"{red}test {test_name} crashed -- {msg}{reset}",
                   file=sys.stderr, flush=True)
         result.state = State.UNCAUGHT_EXC
 

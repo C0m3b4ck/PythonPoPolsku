@@ -11,7 +11,7 @@ import unittest
 
 from test.support import warnings_helper
 
-if not hasattr(select, "kqueue"):
+if not ma_atrybut(select, "kqueue"):
     raise unittest.SkipTest("test works only on BSD")
 
 class TestKQueue(unittest.TestCase):
@@ -21,7 +21,7 @@ class TestKQueue(unittest.TestCase):
         self.assertTrue(not kq.closed)
         kq.close()
         self.assertTrue(kq.closed)
-        self.assertRaises(ValueError, kq.fileno)
+        self.assertRaises(BłądWartości, kq.fileno)
 
     def test_control_overflowing_timeout(self):
         # gh-154836: out-of-range timeouts must raise OverflowError,
@@ -29,12 +29,12 @@ class TestKQueue(unittest.TestCase):
         # epoll() do.
         kq = select.kqueue()
         self.addCleanup(kq.close)
-        for timeout in (1e300, float('inf'), 2**200):
+        for timeout in (1e300, liczba_zmiennoprzecinkowa('inf'), 2**200):
             with self.subTest(timeout=timeout):
-                with self.assertRaises(OverflowError):
+                with self.assertRaises(BłądPrzepełnienia):
                     kq.control(None, 0, timeout)
         # Non-numbers still raise TypeError.
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             kq.control(None, 0, "0.1")
 
     def test_create_event(self):
@@ -56,9 +56,9 @@ class TestKQueue(unittest.TestCase):
         self.assertTrue(ev < other)
         self.assertTrue(other >= ev)
         for op in lt, le, gt, ge:
-            self.assertRaises(TypeError, op, ev, None)
-            self.assertRaises(TypeError, op, ev, 1)
-            self.assertRaises(TypeError, op, ev, "ev")
+            self.assertRaises(BłądTypu, op, ev, None)
+            self.assertRaises(BłądTypu, op, ev, 1)
+            self.assertRaises(BłądTypu, op, ev, "ev")
 
         ev = select.kevent(fd, select.KQ_FILTER_WRITE)
         self.assertEqual(ev.ident, fd)
@@ -137,19 +137,19 @@ class TestKQueue(unittest.TestCase):
                             ('flags', select.KQ_EV_DELETE), ('fflags', 2),
                             ('data', 3), ('udata', 4)):
             with self.subTest(name=name):
-                setattr(ev, name, value)
-                self.assertEqual(getattr(ev, name), value)
-                with self.assertRaises(TypeError):
-                    setattr(ev, name, 'not a number')
-                with self.assertRaises(OverflowError):
-                    setattr(ev, name, 2**1000)
-                with self.assertRaises(OverflowError):
-                    setattr(ev, name, -2**1000)
+                ustaw_atrybut(ev, name, value)
+                self.assertEqual(pobierz_atrybut(ev, name), value)
+                with self.assertRaises(BłądTypu):
+                    ustaw_atrybut(ev, name, 'not a number')
+                with self.assertRaises(BłądPrzepełnienia):
+                    ustaw_atrybut(ev, name, 2**1000)
+                with self.assertRaises(BłądPrzepełnienia):
+                    ustaw_atrybut(ev, name, -2**1000)
                 with self.assertRaisesRegex(
-                        TypeError, "can't delete numeric/char attribute"):
-                    delattr(ev, name)
+                        BłądTypu, "can't delete numeric/char attribute"):
+                    usuń_atrybut(ev, name)
                 # a failed assignment does not change the value
-                self.assertEqual(getattr(ev, name), value)
+                self.assertEqual(pobierz_atrybut(ev, name), value)
 
     def test_queue_event(self):
         serverSocket = socket.create_server(('127.0.0.1', 0))
@@ -157,7 +157,7 @@ class TestKQueue(unittest.TestCase):
         client.setblocking(False)
         try:
             client.connect(('127.0.0.1', serverSocket.getsockname()[1]))
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             self.assertEqual(e.args[0], errno.EINPROGRESS)
         else:
             #raise AssertionError("Connect should have raised EINPROGRESS")
@@ -185,8 +185,8 @@ class TestKQueue(unittest.TestCase):
         kq2.control([ev], 0)
 
         events = kq.control(None, 4, 1)
-        events = set((e.ident, e.filter) for e in events)
-        self.assertEqual(events, set([
+        events = zbiór((e.ident, e.filter) for e in events)
+        self.assertEqual(events, zbiór([
             (client.fileno(), select.KQ_FILTER_WRITE),
             (server.fileno(), select.KQ_FILTER_WRITE)]))
 
@@ -194,16 +194,16 @@ class TestKQueue(unittest.TestCase):
         server.send(b"world!!!")
 
         # We may need to call it several times
-        for i in range(10):
+        for i in zakres(10):
             events = kq.control(None, 4, 1)
-            if len(events) == 4:
+            if długość(events) == 4:
                 break
             time.sleep(1.0)
         else:
             self.fail('timeout waiting for event notifications')
 
-        events = set((e.ident, e.filter) for e in events)
-        self.assertEqual(events, set([
+        events = zbiór((e.ident, e.filter) for e in events)
+        self.assertEqual(events, zbiór([
             (client.fileno(), select.KQ_FILTER_WRITE),
             (client.fileno(), select.KQ_FILTER_READ),
             (server.fileno(), select.KQ_FILTER_WRITE),
@@ -224,8 +224,8 @@ class TestKQueue(unittest.TestCase):
         kq.control([ev], 0, 0)
 
         events = kq.control([], 4, 0.99)
-        events = set((e.ident, e.filter) for e in events)
-        self.assertEqual(events, set([
+        events = zbiór((e.ident, e.filter) for e in events)
+        self.assertEqual(events, zbiór([
             (server.fileno(), select.KQ_FILTER_WRITE)]))
 
         client.close()
@@ -262,43 +262,43 @@ class TestKQueue(unittest.TestCase):
             def __len__(self):
                 return 0
             def __iter__(self):
-                for i in range(100):
+                for i in zakres(100):
                     yield ev
         kq.control(BadList(), 0)
         # doesn't have __len__
-        kq.control(iter([ev]), 0)
+        kq.control(iterator([ev]), 0)
 
         a.close()
         b.close()
         kq.close()
 
     def test_close(self):
-        open_file = open(__file__, "rb")
+        open_file = otwórz(__file__, "rb")
         self.addCleanup(open_file.close)
         fd = open_file.fileno()
         kqueue = select.kqueue()
 
         # test fileno() method and closed attribute
-        self.assertIsInstance(kqueue.fileno(), int)
+        self.assertIsInstance(kqueue.fileno(), liczba_całkowita)
         self.assertFalse(kqueue.closed)
 
         # test close()
         kqueue.close()
         self.assertTrue(kqueue.closed)
-        self.assertRaises(ValueError, kqueue.fileno)
+        self.assertRaises(BłądWartości, kqueue.fileno)
 
         # close() can be called more than once
         kqueue.close()
 
         # operations must fail with ValueError("I/O operation on closed ...")
-        self.assertRaises(ValueError, kqueue.control, None, 4)
+        self.assertRaises(BłądWartości, kqueue.control, None, 4)
 
     def test_close_error(self):
         # gh-146205: close() should raise OSError if underlying fd is invalid
         kqueue = select.kqueue()
         fd = kqueue.fileno()
         os.close(fd)
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             kqueue.close()
         self.assertEqual(cm.exception.errno, errno.EBADF)
 
@@ -315,7 +315,7 @@ class TestKQueue(unittest.TestCase):
         if (pid := os.fork()) == 0:
             try:
                 self.assertTrue(kqueue.closed)
-                with self.assertRaisesRegex(ValueError, "closed kqueue"):
+                with self.assertRaisesRegex(BłądWartości, "closed kqueue"):
                     kqueue.fileno()
             except:
                 os._exit(1)

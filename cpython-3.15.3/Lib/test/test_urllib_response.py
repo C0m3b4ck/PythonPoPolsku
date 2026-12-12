@@ -29,7 +29,7 @@ class TestResponse(unittest.TestCase):
         self.assertFalse(self.fp.closed)
         f()
         self.assertTrue(self.fp.closed)
-        self.assertRaises(ValueError, f)
+        self.assertRaises(BłądWartości, f)
 
     def test_addclosehook(self):
         closehook_called = False

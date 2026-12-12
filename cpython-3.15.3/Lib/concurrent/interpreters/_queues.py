@@ -84,7 +84,7 @@ def list_all():
     queues = []
     for qid, unboundop, _ in _queues.list_all():
         self = Queue(qid)
-        if not hasattr(self, '_unbound'):
+        if not ma_atrybut(self, '_unbound'):
             self._set_unbound(unboundop)
         else:
             assert self._unbound[0] == unboundop
@@ -99,14 +99,14 @@ class Queue:
 
     def __new__(cls, id, /):
         # There is only one instance for any given ID.
-        if isinstance(id, int):
-            id = int(id)
+        if jest_instancją(id, liczba_całkowita):
+            id = liczba_całkowita(id)
         else:
-            raise TypeError(f'id must be an int, got {id!r}')
+            raise BłądTypu(f'id must be an int, got {id!r}')
         try:
             self = _known_queues[id]
-        except KeyError:
-            self = super().__new__(cls)
+        except BłądKlucza:
+            self = nadklasa().__new__(cls)
             self._id = id
             _known_queues[id] = self
             _queues.bind(id)
@@ -119,45 +119,45 @@ class Queue:
             pass
         try:
             del _known_queues[self._id]
-        except KeyError:
+        except BłądKlucza:
             pass
 
     def __repr__(self):
-        return f'{type(self).__name__}({self.id})'
+        return f'{rodzaj(self).__name__}({self.id})'
 
     def __hash__(self):
-        return hash(self._id)
+        return skrót(self._id)
 
     # for pickling:
     def __reduce__(self):
-        return (type(self), (self._id,))
+        return (rodzaj(self), (self._id,))
 
     def _set_unbound(self, op, items=None):
-        assert not hasattr(self, '_unbound')
+        assert not ma_atrybut(self, '_unbound')
         if items is None:
             items = _resolve_unbound(op)
         unbound = (op, items)
         self._unbound = unbound
         return unbound
 
-    @property
+    @właściwość
     def id(self):
         return self._id
 
-    @property
+    @właściwość
     def unbounditems(self):
         try:
             _, items = self._unbound
-        except AttributeError:
+        except BłądAtrybutu:
             op, _ = _queues.get_queue_defaults(self._id)
             _, items = self._set_unbound(op)
         return items
 
-    @property
+    @właściwość
     def maxsize(self):
         try:
             return self._maxsize
-        except AttributeError:
+        except BłądAtrybutu:
             self._maxsize = _queues.get_maxsize(self._id)
             return self._maxsize
 
@@ -217,9 +217,9 @@ class Queue:
         else:
             unboundop, = _serialize_unbound(unbounditems)
         if timeout is not None:
-            timeout = int(timeout)
+            timeout = liczba_całkowita(timeout)
             if timeout < 0:
-                raise ValueError(f'timeout value must be non-negative')
+                raise BłądWartości(f'timeout value must be non-negative')
             end = time.monotonic() + timeout
         while True:
             try:
@@ -252,9 +252,9 @@ class Queue:
         if not block:
             return self.get_nowait()
         if timeout is not None:
-            timeout = int(timeout)
+            timeout = liczba_całkowita(timeout)
             if timeout < 0:
-                raise ValueError(f'timeout value must be non-negative')
+                raise BłądWartości(f'timeout value must be non-negative')
             end = time.monotonic() + timeout
         while True:
             try:
@@ -266,7 +266,7 @@ class Queue:
             else:
                 break
         if unboundop is not None:
-            assert obj is None, repr(obj)
+            assert obj is None, reprezentacja(obj)
             return _resolve_unbound(unboundop)
         return obj
 
@@ -281,7 +281,7 @@ class Queue:
         except QueueEmpty:
             raise  # re-raise
         if unboundop is not None:
-            assert obj is None, repr(obj)
+            assert obj is None, reprezentacja(obj)
             return _resolve_unbound(unboundop)
         return obj
 

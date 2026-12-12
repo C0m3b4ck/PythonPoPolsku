@@ -9,7 +9,7 @@ import warnings
 def import_deprecated(name):
     """Import *name* while suppressing DeprecationWarning."""
     with warnings.catch_warnings():
-        warnings.simplefilter('ignore', category=DeprecationWarning)
+        warnings.simplefilter('ignore', category=OstrzeżeniePrzestarzenia)
         return importlib.import_module(name)
 
 
@@ -18,14 +18,14 @@ def check_syntax_warning(testcase, statement, errtext='',
     # Test also that a warning is emitted only once.
     from test.support import check_syntax_error
     with warnings.catch_warnings(record=True) as warns:
-        warnings.simplefilter('always', SyntaxWarning)
-        compile(statement, '<testcase>', 'exec')
-    testcase.assertEqual(len(warns), 1, warns)
+        warnings.simplefilter('always', OstrzeżenieSkładni)
+        skompiluj(statement, '<testcase>', 'exec')
+    testcase.assertEqual(długość(warns), 1, warns)
 
     warn, = warns
-    testcase.assertIsSubclass(warn.category, SyntaxWarning)
+    testcase.assertIsSubclass(warn.category, OstrzeżenieSkładni)
     if errtext:
-        testcase.assertRegex(str(warn.message), errtext)
+        testcase.assertRegex(tekst(warn.message), errtext)
     testcase.assertEqual(warn.filename, '<testcase>')
     testcase.assertIsNotNone(warn.lineno)
     if lineno is not None:
@@ -35,7 +35,7 @@ def check_syntax_warning(testcase, statement, errtext='',
     # since the latter contains more information and provides better
     # error report.
     with warnings.catch_warnings(record=True) as warns:
-        warnings.simplefilter('error', SyntaxWarning)
+        warnings.simplefilter('error', OstrzeżenieSkładni)
         check_syntax_error(testcase, statement, errtext,
                            lineno=lineno, offset=offset)
     # No warnings are leaked when a SyntaxError is raised.
@@ -65,12 +65,12 @@ def ignore_fork_in_thread_deprecation_warnings():
     """
     with ignore_warnings(
         message=".*fork.*may lead to deadlocks in the child.*",
-        category=DeprecationWarning,
+        category=OstrzeżeniePrzestarzenia,
     ):
         yield
 
 
-class WarningsRecorder(object):
+class WarningsRecorder(obiekt):
     """Convenience wrapper for the warnings list returned on
        entry to the warnings.catch_warnings() context manager.
     """
@@ -79,18 +79,18 @@ class WarningsRecorder(object):
         self._last = 0
 
     def __getattr__(self, attr):
-        if len(self._warnings) > self._last:
-            return getattr(self._warnings[-1], attr)
+        if długość(self._warnings) > self._last:
+            return pobierz_atrybut(self._warnings[-1], attr)
         elif attr in warnings.WarningMessage._WARNING_DETAILS:
             return None
-        raise AttributeError("%r has no attribute %r" % (self, attr))
+        raise BłądAtrybutu("%r has no attribute %r" % (self, attr))
 
-    @property
+    @właściwość
     def warnings(self):
         return self._warnings[self._last:]
 
     def reset(self):
-        self._last = len(self._warnings)
+        self._last = długość(self._warnings)
 
 
 @contextlib.contextmanager
@@ -110,7 +110,7 @@ def check_warnings(*filters, **kwargs):
     """
     quiet = kwargs.get('quiet')
     if not filters:
-        filters = (("", Warning),)
+        filters = (("", Ostrzeżenie),)
         # Preserve backward compatibility
         if quiet is None:
             quiet = True
@@ -118,7 +118,7 @@ def check_warnings(*filters, **kwargs):
 
 
 @contextlib.contextmanager
-def check_no_warnings(testcase, message='', category=Warning, force_gc=False):
+def check_no_warnings(testcase, message='', category=Ostrzeżenie, force_gc=False):
     """Context manager to check that no warnings are emitted.
 
     This context manager enables a given warning within its scope
@@ -156,7 +156,7 @@ def check_no_resource_warning(testcase):
     You must remove the object which may emit ResourceWarning before
     the end of the context manager.
     """
-    with check_no_warnings(testcase, category=ResourceWarning, force_gc=True):
+    with check_no_warnings(testcase, category=OstrzeżenieZasobów, force_gc=True):
         yield
 
 
@@ -179,24 +179,24 @@ def _filterwarnings(filters, quiet=False):
         wmod.simplefilter("always")
         yield WarningsRecorder(w)
     # Filter the recorded warnings
-    reraise = list(w)
+    reraise = lista(w)
     missing = []
     for msg, cat in filters:
         seen = False
         for w in reraise[:]:
             warning = w.message
             # Filter out the matching messages
-            if (re.match(msg, str(warning), re.I) and
-                issubclass(warning.__class__, cat)):
+            if (re.match(msg, tekst(warning), re.I) and
+                jest_podklasą(warning.__class__, cat)):
                 seen = True
                 reraise.remove(w)
         if not seen and not quiet:
             # This filter caught nothing
             missing.append((msg, cat.__name__))
     if reraise:
-        raise AssertionError("unhandled warning %s" % reraise[0])
+        raise BłądWarunku("unhandled warning %s" % reraise[0])
     if missing:
-        raise AssertionError("filter (%r, %s) did not catch any warning" %
+        raise BłądWarunku("filter (%r, %s) did not catch any warning" %
                              missing[0])
 
 
@@ -214,6 +214,6 @@ def _warn_about_deprecation():
         "This is used in test_support test to ensure"
         " support.ignore_deprecations_from() works as expected."
         " You should not be seeing this.",
-        DeprecationWarning,
+        OstrzeżeniePrzestarzenia,
         stacklevel=0,
     )

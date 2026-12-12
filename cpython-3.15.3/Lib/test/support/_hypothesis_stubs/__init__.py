@@ -19,12 +19,12 @@ from . import strategies
 
 def given(*_args, **_kwargs):
     def decorator(f):
-        if examples := getattr(f, "_examples", []):
+        if examples := pobierz_atrybut(f, "_examples", []):
 
             @functools.wraps(f)
             def test_function(self):
                 for example_args, example_kwargs in examples:
-                    if len(example_args) < 2:
+                    if długość(example_args) < 2:
                         subtest_args = example_args
                     else:
                         # subTest takes up to one positional argument.
@@ -49,17 +49,17 @@ def given(*_args, **_kwargs):
 
 
 def example(*args, **kwargs):
-    if bool(args) == bool(kwargs):
-        raise ValueError("Must specify exactly one of *args or **kwargs")
+    if logiczna(args) == logiczna(kwargs):
+        raise BłądWartości("Must specify exactly one of *args or **kwargs")
 
     def decorator(f):
-        base_func = getattr(f, "__wrapped__", f)
-        if not hasattr(base_func, "_examples"):
+        base_func = pobierz_atrybut(f, "__wrapped__", f)
+        if not ma_atrybut(base_func, "_examples"):
             base_func._examples = []
 
         base_func._examples.append((args, kwargs))
 
-        if getattr(f, "_given", False):
+        if pobierz_atrybut(f, "_given", False):
             # If the given decorator is below all the example decorators,
             # it would be erroneously skipped, so we need to re-wrap the new
             # base function.
@@ -96,9 +96,9 @@ class HealthCheck(Enum):
     large_base_example = 7
     not_a_test_method = 8
 
-    @classmethod
+    @metoda_klasowa
     def all(cls):
-        return list(cls)
+        return lista(cls)
 
 
 class Verbosity(Enum):

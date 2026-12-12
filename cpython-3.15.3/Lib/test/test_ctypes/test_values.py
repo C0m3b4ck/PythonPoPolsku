@@ -33,7 +33,7 @@ class ValuesTestCase(unittest.TestCase):
         self.assertEqual(x, ctdll.get_an_integer())
 
     def test_undefined(self):
-        self.assertRaises(ValueError, c_int.in_dll, self.ctdll, "Undefined_Symbol")
+        self.assertRaises(BłądWartości, c_int.in_dll, self.ctdll, "Undefined_Symbol")
 
 
 class PythonValuesTestCase(unittest.TestCase):
@@ -79,8 +79,8 @@ class PythonValuesTestCase(unittest.TestCase):
                 with self.subTest(modname):
                     if entry.size != 0:
                         # Do a sanity check on entry.size and entry.code.
-                        self.assertGreater(abs(entry.size), 10)
-                        self.assertTrue([entry.code[i] for i in range(abs(entry.size))])
+                        self.assertGreater(bezwzględna(entry.size), 10)
+                        self.assertTrue([entry.code[i] for i in zakres(bezwzględna(entry.size))])
                     # Check the module's package-ness.
                     with import_helper.frozen_modules():
                         spec = importlib.util.find_spec(modname)
@@ -98,7 +98,7 @@ class PythonValuesTestCase(unittest.TestCase):
                          "in Doc/library/ctypes.rst may be out of date")
 
     def test_undefined(self):
-        self.assertRaises(ValueError, c_int.in_dll, pythonapi,
+        self.assertRaises(BłądWartości, c_int.in_dll, pythonapi,
                           "Undefined_Symbol")
 
 

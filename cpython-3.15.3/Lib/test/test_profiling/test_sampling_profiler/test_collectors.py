@@ -34,7 +34,7 @@ try:
         THREAD_STATUS_GIL_REQUESTED,
         THREAD_STATUS_MAIN_THREAD,
     )
-except ImportError:
+except BłądImportu:
     raise unittest.SkipTest(
         "Test only runs when _remote_debugging is available"
     )
@@ -57,9 +57,9 @@ from .helpers import close_and_unlink, jsonl_tables
 def resolve_name(node, strings):
     """Resolve a flamegraph node's name from the string table."""
     idx = node.get("name", 0)
-    if isinstance(idx, int) and 0 <= idx < len(strings):
+    if jest_instancją(idx, liczba_całkowita) and 0 <= idx < długość(strings):
         return strings[idx]
-    return str(idx)
+    return tekst(idx)
 
 
 def find_child_by_name(children, strings, substr):
@@ -80,7 +80,7 @@ def export_gecko_profile(testcase, collector):
         collector.export(gecko_out.name)
 
     testcase.assertGreater(os.path.getsize(gecko_out.name), 0)
-    with open(gecko_out.name, encoding="utf-8") as file:
+    with otwórz(gecko_out.name, encoding="utf-8") as file:
         return json.load(file)
 
 
@@ -88,7 +88,7 @@ def assert_gecko_column_lengths(testcase, table, columns):
     expected = table["length"]
     for column in columns:
         testcase.assertEqual(
-            len(table[column]), expected,
+            długość(table[column]), expected,
             f"{column!r} has wrong length",
         )
 
@@ -155,7 +155,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         # Test collecting empty frames list
         collector = PstatsCollector(sample_interval_usec=1000)
         collector.collect([])
-        self.assertEqual(len(collector.result), 0)
+        self.assertEqual(długość(collector.result), 0)
 
         # Test collecting frames with None thread id
         test_frames = [
@@ -166,7 +166,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         ]
         collector.collect(test_frames)
         # Should still process the frames
-        self.assertEqual(len(collector.result), 1)
+        self.assertEqual(długość(collector.result), 1)
 
         # Test collecting duplicate frames in same sample (recursive function)
         test_frames = [
@@ -208,7 +208,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         collector.collect(single_frame)
 
         # Should record the single frame with inline call
-        self.assertEqual(len(collector.result), 1)
+        self.assertEqual(długość(collector.result), 1)
         single_key = ("single.py", 10, "single_func")
         self.assertIn(single_key, collector.result)
         self.assertEqual(collector.result[single_key]["direct_calls"], 1)
@@ -220,7 +220,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
 
         # Should not add any new entries
         self.assertEqual(
-            len(collector.result), 1
+            długość(collector.result), 1
         )  # Still just the single frame
 
         # Test mixed single and multi-frame stacks
@@ -246,7 +246,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
 
         # Should have recorded all functions
         self.assertEqual(
-            len(collector.result), 4
+            długość(collector.result), 4
         )  # single + single2 + multi1 + multi2
 
         # Verify single frame handling
@@ -271,7 +271,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
 
         # Test with empty frames
         collector.collect([])
-        self.assertEqual(len(collector.stack_counter), 0)
+        self.assertEqual(długość(collector.stack_counter), 0)
 
         # Test with single frame stack
         test_frames = [
@@ -280,20 +280,20 @@ class TestSampleProfilerComponents(unittest.TestCase):
             )
         ]
         collector.collect(test_frames)
-        self.assertEqual(len(collector.stack_counter), 1)
+        self.assertEqual(długość(collector.stack_counter), 1)
         (((path, thread_id), count),) = collector.stack_counter.items()
         self.assertEqual(path, (("file.py", 10, "func"),))
         self.assertEqual(thread_id, 1)
         self.assertEqual(count, 1)
 
         # Test with very deep stack
-        deep_stack = [MockFrameInfo(f"file{i}.py", i, f"func{i}") for i in range(100)]
+        deep_stack = [MockFrameInfo(f"file{i}.py", i, f"func{i}") for i in zakres(100)]
         test_frames = [MockInterpreterInfo(0, [MockThreadInfo(1, deep_stack)])]
         collector = CollapsedStackCollector(1000)
         collector.collect(test_frames)
         # One aggregated path with 100 frames (reversed)
         (((path_tuple, thread_id),),) = (collector.stack_counter.keys(),)
-        self.assertEqual(len(path_tuple), 100)
+        self.assertEqual(długość(path_tuple), 100)
         self.assertEqual(path_tuple[0], ("file99.py", 99, "func99"))
         self.assertEqual(path_tuple[-1], ("file0.py", 0, "func0"))
         self.assertEqual(thread_id, 1)
@@ -303,8 +303,8 @@ class TestSampleProfilerComponents(unittest.TestCase):
         collector = PstatsCollector(sample_interval_usec=1000)
 
         # Test empty state
-        self.assertEqual(len(collector.result), 0)
-        self.assertEqual(len(collector.stats), 0)
+        self.assertEqual(długość(collector.result), 0)
+        self.assertEqual(długość(collector.stats), 0)
 
         # Test collecting sample data
         test_frames = [
@@ -324,7 +324,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         collector.collect(test_frames)
 
         # Should have recorded calls for both functions
-        self.assertEqual(len(collector.result), 2)
+        self.assertEqual(długość(collector.result), 2)
         self.assertIn(("file.py", 10, "func1"), collector.result)
         self.assertIn(("file.py", 20, "func2"), collector.result)
 
@@ -392,7 +392,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         collector = CollapsedStackCollector(1000)
 
         # Test empty state
-        self.assertEqual(len(collector.stack_counter), 0)
+        self.assertEqual(długość(collector.stack_counter), 0)
 
         # Test collecting sample data
         test_frames = [
@@ -408,7 +408,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         collector.collect(test_frames)
 
         # Should store one reversed path
-        self.assertEqual(len(collector.stack_counter), 1)
+        self.assertEqual(długość(collector.stack_counter), 1)
         (((path, thread_id), count),) = collector.stack_counter.items()
         expected_tree = (("file.py", 20, "func2"), ("file.py", 10, "func1"))
         self.assertEqual(path, expected_tree)
@@ -454,11 +454,11 @@ class TestSampleProfilerComponents(unittest.TestCase):
         with captured_stdout(), captured_stderr():
             collector.export(collapsed_out.name)
         # Check file contents
-        with open(collapsed_out.name, "r") as f:
+        with otwórz(collapsed_out.name, "r") as f:
             content = f.read()
 
         lines = content.strip().split("\n")
-        self.assertEqual(len(lines), 2)  # Two unique stacks
+        self.assertEqual(długość(lines), 2)  # Two unique stacks
 
         # Check collapsed format: tid:X;file:func:line;file:func:line count
         stack1_expected = "tid:1;file.py:func2:20;file.py:func1:10 2"
@@ -482,7 +482,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
                 ])
                 with captured_stdout():
                     collector.export(collapsed_out.name)
-                with open(collapsed_out.name, encoding="utf-8") as f:
+                with otwórz(collapsed_out.name, encoding="utf-8") as f:
                     self.assertEqual(f.read(), f"tid:1;app.py:main:10;{name} 1\n")
 
     def test_collapsed_stack_collector_export_non_ascii_names(self):
@@ -501,7 +501,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         with captured_stdout(), captured_stderr():
             collector.export(collapsed_out.name)
 
-        with open(collapsed_out.name, encoding="utf-8",
+        with otwórz(collapsed_out.name, encoding="utf-8",
                   errors="surrogatepass") as f:
             content = f.read()
         self.assertIn("计算", content)
@@ -541,7 +541,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         self.assertTrue(label.startswith("Program Root: "))
         self.assertEqual(data["self"], 0)  # non-leaf: no self time
         children = data.get("children", [])
-        self.assertEqual(len(children), 1)
+        self.assertEqual(długość(children), 1)
         child = children[0]
         self.assertIn("func1 (file.py:10)", resolve_name(child, strings))
         self.assertEqual(child["value"], 1)
@@ -598,7 +598,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         self.assertGreater(os.path.getsize(flamegraph_out.name), 0)
 
         # Check file contains HTML content
-        with open(flamegraph_out.name, "r", encoding="utf-8") as f:
+        with otwórz(flamegraph_out.name, "r", encoding="utf-8") as f:
             content = f.read()
 
         # Should be valid HTML
@@ -638,7 +638,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
             export_ok = collector.export(flamegraph_out.name)
         self.assertTrue(export_ok)
 
-        with open(flamegraph_out.name, "r", encoding="utf-8") as f:
+        with otwórz(flamegraph_out.name, "r", encoding="utf-8") as f:
             content = f.read()
 
         # The funcname's </script> must be escaped in the embedded data so it
@@ -679,7 +679,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
 
         collector = FlamegraphCollector(1000)
         # Deeper than the default recursion limit.
-        frames = [MockFrameInfo("f.py", i + 1, f"f{i}") for i in range(1536)]
+        frames = [MockFrameInfo("f.py", i + 1, f"f{i}") for i in zakres(1536)]
         collector.collect(
             [MockInterpreterInfo(0, [MockThreadInfo(1, frames)])])
 
@@ -699,7 +699,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
             collector.collect([
                 MockInterpreterInfo(0, [MockThreadInfo(1, [
                     frame, MockFrameInfo("f.py", 2, "caller")])])])
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 collector.export(None)
             self.assertEqual(sys.getrecursionlimit(), 500)
 
@@ -708,9 +708,9 @@ class TestSampleProfilerComponents(unittest.TestCase):
         collector = GeckoCollector(1000)
 
         # Test empty state
-        self.assertEqual(len(collector.threads), 0)
+        self.assertEqual(długość(collector.threads), 0)
         self.assertEqual(collector.sample_count, 0)
-        self.assertEqual(len(collector.global_strings), 1)  # "(root)"
+        self.assertEqual(długość(collector.global_strings), 1)  # "(root)"
 
         # Test collecting sample data
         test_frames = [
@@ -728,7 +728,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         collector.collect(test_frames)
 
         # Should have recorded one thread and one sample
-        self.assertEqual(len(collector.threads), 1)
+        self.assertEqual(długość(collector.threads), 1)
         self.assertEqual(collector.sample_count, 1)
         self.assertIn(1, collector.threads)
 
@@ -743,7 +743,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         shared = profile_data["shared"]
         self.assertIn("stringArray", shared)
         string_array = shared["stringArray"]
-        self.assertGreater(len(string_array), 0)
+        self.assertGreater(długość(string_array), 0)
 
         # Should contain our functions in the string array
         self.assertIn("func1", string_array)
@@ -751,7 +751,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
 
         # Check thread data structure
         threads = profile_data["threads"]
-        self.assertEqual(len(threads), 1)
+        self.assertEqual(długość(threads), 1)
         thread_data = threads[0]
         self.assertTrue(thread_data["isMainThread"])
 
@@ -780,8 +780,8 @@ class TestSampleProfilerComponents(unittest.TestCase):
         for idx in func_table["name"]:
             func_name = (
                 string_array[idx]
-                if isinstance(idx, int) and 0 <= idx < len(string_array)
-                else str(idx)
+                if jest_instancją(idx, liczba_całkowita) and 0 <= idx < długość(string_array)
+                else tekst(idx)
             )
             func_names.append(func_name)
 
@@ -793,12 +793,12 @@ class TestSampleProfilerComponents(unittest.TestCase):
         self.assertEqual(
             frame_table["length"], 2
         )  # Should have frames for both functions
-        self.assertEqual(len(frame_table["func"]), 2)
+        self.assertEqual(długość(frame_table["func"]), 2)
 
         # Verify stack structure
         stack_table = thread_data["stackTable"]
         self.assertGreater(stack_table["length"], 0)
-        self.assertGreater(len(stack_table["frame"]), 0)
+        self.assertGreater(długość(stack_table["frame"]), 0)
 
     def test_gecko_collector_preserves_source_file_paths(self):
         """Test that GeckoCollector preserves source file paths and distinguishes
@@ -835,7 +835,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
                 func_table["fileName"][i],
                 string_array[func_table["fileName"][i]],
             )
-            for i in range(func_table["length"])
+            for i in zakres(func_table["length"])
         }
 
         file_idx_a, resolved_file_a = funcs_by_name["func_a"]
@@ -876,7 +876,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         )
         profile_data = collector._build_profile()
 
-        self.assertEqual(len(profile_data["threads"]), 1)
+        self.assertEqual(długość(profile_data["threads"]), 1)
         thread_data = profile_data["threads"][0]
         self.assertEqual(thread_data["samples"]["length"], 2)
 
@@ -935,7 +935,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
 
         # Check shared string table
         self.assertIn("stringArray", profile_data["shared"])
-        self.assertGreater(len(profile_data["shared"]["stringArray"]), 0)
+        self.assertGreater(długość(profile_data["shared"]["stringArray"]), 0)
 
         # Should contain our functions
         string_array = profile_data["shared"]["stringArray"]
@@ -954,7 +954,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         old_buffer_bytes = gecko_collector.DEFAULT_SPILL_BUFFER_BYTES
         gecko_collector.DEFAULT_SPILL_BUFFER_BYTES = 1
         self.addCleanup(
-            setattr, gecko_collector, "DEFAULT_SPILL_BUFFER_BYTES",
+            ustaw_atrybut, gecko_collector, "DEFAULT_SPILL_BUFFER_BYTES",
             old_buffer_bytes
         )
 
@@ -998,7 +998,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         collector.collect(test_frames)
         export_gecko_profile(self, collector)
 
-        with self.assertRaisesRegex(RuntimeError, "after export"):
+        with self.assertRaisesRegex(BłądWykonania, "after export"):
             collector.collect(test_frames)
 
     @unittest.skipIf(is_emscripten, "threads not available")
@@ -1020,22 +1020,22 @@ class TestSampleProfilerComponents(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as temp_dir:
             filename = os.path.join(temp_dir, "profile.json")
-            with open(filename, "w", encoding="utf-8") as file:
+            with otwórz(filename, "w", encoding="utf-8") as file:
                 file.write("existing")
 
-            before = set(os.listdir(temp_dir))
+            before = zbiór(os.listdir(temp_dir))
 
             def fail(file):
-                raise OSError("boom")
+                raise BłądSystemuOperacyjnego("boom")
 
             collector._stream_profile = fail
             with captured_stdout(), captured_stderr():
-                with self.assertRaisesRegex(OSError, "boom"):
+                with self.assertRaisesRegex(BłądSystemuOperacyjnego, "boom"):
                     collector.export(filename)
 
-            with open(filename, encoding="utf-8") as file:
+            with otwórz(filename, encoding="utf-8") as file:
                 self.assertEqual(file.read(), "existing")
-            self.assertEqual(set(os.listdir(temp_dir)), before)
+            self.assertEqual(zbiór(os.listdir(temp_dir)), before)
 
     def test_gecko_collector_markers(self):
         """Test Gecko profile markers for GIL and CPU state tracking."""
@@ -1113,7 +1113,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
 
         # Verify we have threads with markers
         self.assertIn("threads", profile_data)
-        self.assertEqual(len(profile_data["threads"]), 1)
+        self.assertEqual(długość(profile_data["threads"]), 1)
         thread_data = profile_data["threads"][0]
 
         # Check markers exist
@@ -1129,7 +1129,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         )
 
         # Verify we have different marker types
-        marker_name_set = set(gecko_marker_names(profile_data, markers))
+        marker_name_set = zbiór(gecko_marker_names(profile_data, markers))
 
         # Should have "Has GIL" markers (when thread had GIL)
         self.assertIn(
@@ -1154,7 +1154,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         )
 
         # Verify marker structure
-        for i in range(markers["length"]):
+        for i in zakres(markers["length"]):
             # All markers should be interval markers (phase = 1)
             self.assertEqual(
                 markers["phase"][i], 1, f"Marker {i} should be interval marker"
@@ -1200,11 +1200,11 @@ class TestSampleProfilerComponents(unittest.TestCase):
         end_times = []
         for thread_data in profile_data["threads"]:
             markers = thread_data["markers"]
-            for start_time, end_time in zip(markers["startTime"],
+            for start_time, end_time in spakuj(markers["startTime"],
                                             markers["endTime"]):
                 self.assertLessEqual(start_time, end_time)
                 end_times.append(end_time)
-        self.assertEqual(max(end_times), 3.0)
+        self.assertEqual(maksimum(end_times), 3.0)
 
     def test_pstats_collector_export(self):
         collector = PstatsCollector(
@@ -1261,11 +1261,11 @@ class TestSampleProfilerComponents(unittest.TestCase):
         collector.export(pstats_out.name)
 
         # Check file can be loaded with marshal
-        with open(pstats_out.name, "rb") as f:
+        with otwórz(pstats_out.name, "rb") as f:
             stats_data = marshal.load(f)
 
         # Should be a dictionary with the sampled marker
-        self.assertIsInstance(stats_data, dict)
+        self.assertIsInstance(stats_data, słownik)
         self.assertIn(("__sampled__",), stats_data)
         self.assertTrue(stats_data[("__sampled__",)])
 
@@ -1273,7 +1273,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         function_entries = [
             k for k in stats_data.keys() if k != ("__sampled__",)
         ]
-        self.assertGreater(len(function_entries), 0)
+        self.assertGreater(długość(function_entries), 0)
 
         # Check specific function stats format: (cc, nc, tt, ct, callers)
         func1_key = ("file.py", 10, "func1")
@@ -1429,7 +1429,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         collector = FlamegraphCollector(sample_interval_usec=1000)
 
         # Create scenario: 60% GIL held, 40% not held
-        for i in range(6):
+        for i in zakres(6):
             stack_frames = [
                 MockInterpreterInfo(
                     0,
@@ -1440,7 +1440,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
             ]
             collector.collect(stack_frames)
 
-        for i in range(4):
+        for i in zakres(4):
             stack_frames = [
                 MockInterpreterInfo(
                     0,
@@ -1496,7 +1496,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         self.assertIn("name", data)
         self.assertEqual(data["value"], 0)
         self.assertIn("children", data)
-        self.assertEqual(len(data["children"]), 0)
+        self.assertEqual(długość(data["children"]), 0)
 
     def test_flamegraph_collector_json_structure_includes_stats(self):
         """Test that exported JSON includes thread_stats and per_thread_stats."""
@@ -1600,7 +1600,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
             thread_id=1,
             weight=2000,
         )
-        for line in range(2, 2002):
+        for line in zakres(2, 2002):
             collector.process_frames(
                 [MockFrameInfo("app.py", line, f"fragment_{line}")],
                 thread_id=2,
@@ -1610,7 +1610,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
 
         self.assertNotIn("filename", data)
         self.assertEqual(data["thread_values"], {1: [2000, 0], 2: [2000, 0]})
-        self.assertEqual(len(data["children"]), 1)
+        self.assertEqual(długość(data["children"]), 1)
         self.assertEqual(data["children"][0]["thread_values"], {1: [2000, 2000]})
 
     def test_flamegraph_nodes_include_per_thread_opcodes(self):
@@ -1643,7 +1643,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         # - Thread 2 appears in only 5 samples, has GC in 1 of them
 
         # First 5 samples: both threads, thread 1 has GC in 2
-        for i in range(5):
+        for i in zakres(5):
             has_gc = i < 2  # First 2 samples have GC for thread 1
             frames_1 = [MockFrameInfo("~", 0, "<GC>")] if has_gc else [MockFrameInfo("a.py", 1, "func_a")]
             stack_frames = [
@@ -1658,7 +1658,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
             collector.collect(stack_frames)
 
         # Next 5 samples: only thread 1, thread 2 appears in first of these with GC
-        for i in range(5):
+        for i in zakres(5):
             if i == 0:
                 # Thread 2 appears in this sample with GC
                 stack_frames = [
@@ -1717,7 +1717,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         ]
 
         diff = make_diff_collector_with_mock_baseline([test_frames] * 3)
-        for _ in range(3):
+        for _ in zakres(3):
             diff.collect(test_frames)
 
         data = diff._convert_to_flamegraph_format()
@@ -1729,7 +1729,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         self.assertAlmostEqual(data["stats"]["baseline_scale"], 1.0)
 
         children = data.get("children", [])
-        self.assertEqual(len(children), 1)
+        self.assertEqual(długość(children), 1)
         child = children[0]
         self.assertIn("func1", resolve_name(child, strings))
         self.assertEqual(child["self_time"], 3)
@@ -1766,12 +1766,12 @@ class TestSampleProfilerComponents(unittest.TestCase):
         strings = data.get("strings", [])
 
         children = data.get("children", [])
-        self.assertEqual(len(children), 1)
+        self.assertEqual(długość(children), 1)
         func1_node = children[0]
         self.assertIn("func1", resolve_name(func1_node, strings))
 
         func1_children = func1_node.get("children", [])
-        self.assertEqual(len(func1_children), 1)
+        self.assertEqual(długość(func1_children), 1)
         new_func_node = func1_children[0]
         self.assertIn("new_func", resolve_name(new_func_node, strings))
         self.assertEqual(new_func_node["baseline"], 0)
@@ -1803,7 +1803,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         diff = make_diff_collector_with_mock_baseline(
             [hot_leaf_sample, cold_leaf_sample]
         )
-        for _ in range(3):
+        for _ in zakres(3):
             diff.collect(hot_leaf_sample)
         diff.collect(cold_leaf_sample)
 
@@ -1848,7 +1848,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
             baseline_binary_path=bin_file.name,
             mode=PROFILING_MODE_WALL,
         )
-        with self.assertRaisesRegex(ValueError, "profiling mode"):
+        with self.assertRaisesRegex(BłądWartości, "profiling mode"):
             diff._convert_to_flamegraph_format()
 
     def test_diff_flamegraph_rejects_mismatched_capture_config(self):
@@ -1870,7 +1870,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
             baseline_binary_path=bin_file.name,
             capture_config={"all_threads": False},
         )
-        with self.assertRaisesRegex(ValueError, "all_threads"):
+        with self.assertRaisesRegex(BłądWartości, "all_threads"):
             diff._convert_to_flamegraph_format()
 
     def test_diff_flamegraph_does_not_normalize_duration(self):
@@ -1885,14 +1885,14 @@ class TestSampleProfilerComponents(unittest.TestCase):
         ]
 
         diff = make_diff_collector_with_mock_baseline([baseline_frames])
-        for _ in range(4):
+        for _ in zakres(4):
             diff.collect(baseline_frames)
 
         data = diff._convert_to_flamegraph_format()
         self.assertAlmostEqual(data["stats"]["baseline_scale"], 1.0)
 
         children = data.get("children", [])
-        self.assertEqual(len(children), 1)
+        self.assertEqual(długość(children), 1)
         func1_node = children[0]
         self.assertEqual(func1_node["self_time"], 4)
         self.assertAlmostEqual(func1_node["baseline"], 1.0)
@@ -1978,7 +1978,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         ]
 
         diff = make_diff_collector_with_mock_baseline([baseline_frames_1, baseline_frames_2])
-        for _ in range(2):
+        for _ in zakres(2):
             diff.collect(baseline_frames_1)
 
         data = diff._convert_to_flamegraph_format()
@@ -1991,7 +1991,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
 
         elided_strings = elided.get("strings", [])
         children = elided.get("children", [])
-        self.assertEqual(len(children), 1)
+        self.assertEqual(długość(children), 1)
         child = children[0]
         self.assertIn("old_func", resolve_name(child, elided_strings))
         self.assertEqual(child["self_time"], 0)
@@ -2054,7 +2054,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         diff = make_diff_collector_with_mock_baseline(
             [common_frames] * 1999 + [old_frames]
         )
-        for _ in range(1999):
+        for _ in zakres(1999):
             diff.collect(common_frames)
 
         data = diff._convert_to_flamegraph_format()
@@ -2097,7 +2097,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         elided_strings = elided.get("strings", [])
         children = elided.get("children", [])
 
-        self.assertEqual(len(children), 1)
+        self.assertEqual(długość(children), 1)
         self.assertIn("old_root", resolve_name(children[0], elided_strings))
 
     def test_diff_flamegraph_function_matched_despite_line_change(self):
@@ -2126,7 +2126,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         strings = data.get("strings", [])
 
         children = data.get("children", [])
-        self.assertEqual(len(children), 1)
+        self.assertEqual(długość(children), 1)
         child = children[0]
         self.assertIn("func1", resolve_name(child, strings))
         self.assertGreater(child["baseline"], 0)
@@ -2154,9 +2154,9 @@ class TestSampleProfilerComponents(unittest.TestCase):
 
         data = diff._convert_to_flamegraph_format()
         children = data["children"]
-        self.assertEqual(sum(node["self"] for node in children), 2)
-        self.assertEqual(sum(node["self_time"] for node in children), 2)
-        self.assertEqual(sum(node["baseline"] for node in children), 2)
+        self.assertEqual(suma(node["self"] for node in children), 2)
+        self.assertEqual(suma(node["self_time"] for node in children), 2)
+        self.assertEqual(suma(node["baseline"] for node in children), 2)
         for node in children:
             self.assertEqual(node["self"], 1)
             self.assertEqual(node["self_time"], 1)
@@ -2167,7 +2167,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         """A line's baseline self time cannot exceed its inclusive time."""
         def sample(*frames):
             return [
-                MockInterpreterInfo(0, [MockThreadInfo(1, list(frames))])
+                MockInterpreterInfo(0, [MockThreadInfo(1, lista(frames))])
             ]
 
         target_10 = MockFrameInfo("file.py", 10, "target")
@@ -2177,15 +2177,15 @@ class TestSampleProfilerComponents(unittest.TestCase):
         diff = make_diff_collector_with_mock_baseline(
             [sample(target_10)] * 100
         )
-        for _ in range(10):
+        for _ in zakres(10):
             diff.collect(sample(target_10))
-        for _ in range(90):
+        for _ in zakres(90):
             diff.collect(sample(child, target_20))
 
         data = diff._convert_to_flamegraph_format()
         nodes = data["children"]
-        self.assertEqual(sum(node["baseline"] for node in nodes), 100)
-        self.assertEqual(sum(node["baseline_total"] for node in nodes), 100)
+        self.assertEqual(suma(node["baseline"] for node in nodes), 100)
+        self.assertEqual(suma(node["baseline_total"] for node in nodes), 100)
         for node in nodes:
             self.assertGreaterEqual(node["baseline"], 0)
             self.assertLessEqual(node["baseline"], node["baseline_total"])
@@ -2211,8 +2211,8 @@ class TestSampleProfilerComponents(unittest.TestCase):
         elided = data["stats"]["elided_flamegraph"]
         children = elided["children"]
         scale = data["stats"]["baseline_scale"]
-        self.assertEqual(sum(node["self"] for node in children), 2)
-        self.assertEqual(sum(node["baseline"] for node in children), 2 * scale)
+        self.assertEqual(suma(node["self"] for node in children), 2)
+        self.assertEqual(suma(node["baseline"] for node in children), 2 * scale)
         for node in children:
             self.assertEqual(node["self"], 1)
             self.assertAlmostEqual(node["baseline"], scale)
@@ -2301,7 +2301,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         self.assertEqual(data["stats"]["elided_count"], 0)
 
         children = data.get("children", [])
-        self.assertEqual(len(children), 1)
+        self.assertEqual(długość(children), 1)
         child = children[0]
         self.assertIn("func1", resolve_name(child, strings))
         self.assertEqual(child["self_time"], 1)
@@ -2335,7 +2335,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         self.assertTrue(os.path.exists(flamegraph_out.name))
         self.assertGreater(os.path.getsize(flamegraph_out.name), 0)
 
-        with open(flamegraph_out.name, "r", encoding="utf-8") as f:
+        with otwórz(flamegraph_out.name, "r", encoding="utf-8") as f:
             content = f.read()
 
         self.assertIn("<!doctype html>", content.lower())
@@ -2363,12 +2363,12 @@ class TestSampleProfilerComponents(unittest.TestCase):
         self.assertTrue(data["stats"]["is_differential"])
 
         self.assertIn("threads", data)
-        self.assertEqual(len(data["threads"]), 2)
+        self.assertEqual(długość(data["threads"]), 2)
 
         children = data.get("children", [])
-        self.assertEqual(len(children), 2)
+        self.assertEqual(długość(children), 2)
 
-        opcodes_found = set()
+        opcodes_found = zbiór()
         for child in children:
             self.assertIn("diff", child)
             self.assertIn("diff_pct", child)
@@ -2407,7 +2407,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         ]
 
         diff = make_diff_collector_with_mock_baseline([baseline_frames_1, baseline_frames_2])
-        for _ in range(2):
+        for _ in zakres(2):
             diff.collect(baseline_frames_1)
 
         data = diff._convert_to_flamegraph_format()
@@ -2422,7 +2422,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
 
         elided_strings = elided.get("strings", [])
         children = elided.get("children", [])
-        self.assertEqual(len(children), 1)
+        self.assertEqual(długość(children), 1)
         old_func_node = children[0]
         if "opcodes" in old_func_node:
             self.assertIn(200, old_func_node["opcodes"])
@@ -2467,7 +2467,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
             MockFrameInfo("file.py", 30, "cold_leaf"),
             MockFrameInfo("file.py", 20, "caller"),
         ])])]
-        for _ in range(3):
+        for _ in zakres(3):
             diff.collect(hot_mock)
         diff.collect(cold_mock)
 
@@ -2547,7 +2547,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
 
         collector.export(jsonl_out.name)
 
-        with open(jsonl_out.name, "r", encoding="utf-8") as f:
+        with otwórz(jsonl_out.name, "r", encoding="utf-8") as f:
             content = f.read()
 
         self.assertEqual(
@@ -2580,10 +2580,10 @@ class TestSampleProfilerComponents(unittest.TestCase):
         )
         collector.export(jsonl_out.name)
 
-        with open(jsonl_out.name, "r", encoding="utf-8") as f:
+        with otwórz(jsonl_out.name, "r", encoding="utf-8") as f:
             records = [json.loads(line) for line in f]
 
-        meta_record = next(
+        meta_record = następny(
             record for record in records if record["type"] == "meta"
         )
         self.assertEqual(meta_record["mode"], "cpu")
@@ -2596,7 +2596,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         collector.run_id = "run-123"
         collector.export(jsonl_out.name)
 
-        with open(jsonl_out.name, "r", encoding="utf-8") as f:
+        with otwórz(jsonl_out.name, "r", encoding="utf-8") as f:
             records = [json.loads(line) for line in f]
 
         self.assertEqual(
@@ -2637,11 +2637,11 @@ class TestSampleProfilerComponents(unittest.TestCase):
         )
         collector.export(jsonl_out.name)
 
-        with open(jsonl_out.name, "r", encoding="utf-8") as f:
+        with otwórz(jsonl_out.name, "r", encoding="utf-8") as f:
             records = [json.loads(line) for line in f]
 
         _, _, frame_defs, agg_record, end_record = jsonl_tables(records)
-        self.assertEqual(len(frame_defs), 1)
+        self.assertEqual(długość(frame_defs), 1)
         self.assertEqual(
             agg_record["entries"],
             [
@@ -2688,7 +2688,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
             collector.collect(frames)
             collector.export(jsonl_out.name)
 
-            with open(jsonl_out.name, "r", encoding="utf-8") as f:
+            with otwórz(jsonl_out.name, "r", encoding="utf-8") as f:
                 records = [json.loads(line) for line in f]
 
             _, str_defs, frame_defs, agg_record, _ = jsonl_tables(records)
@@ -2712,7 +2712,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
 
         collector = JsonlCollector(1000)
 
-        for i in range(257):
+        for i in zakres(257):
             collector.collect(
                 [
                     MockInterpreterInfo(
@@ -2733,12 +2733,12 @@ class TestSampleProfilerComponents(unittest.TestCase):
 
         collector.export(jsonl_out.name)
 
-        with open(jsonl_out.name, "r", encoding="utf-8") as f:
+        with otwórz(jsonl_out.name, "r", encoding="utf-8") as f:
             records = [json.loads(line) for line in f]
 
         run_ids = {record["run_id"] for record in records}
-        self.assertEqual(len(run_ids), 1)
-        self.assertRegex(next(iter(run_ids)), r"^[0-9a-f]{32}$")
+        self.assertEqual(długość(run_ids), 1)
+        self.assertRegex(następny(iterator(run_ids)), r"^[0-9a-f]{32}$")
 
         _, str_defs, frame_defs, agg_record, end_record = jsonl_tables(
             records
@@ -2752,17 +2752,17 @@ class TestSampleProfilerComponents(unittest.TestCase):
         agg_chunks = [record for record in records if record["type"] == "agg"]
 
         self.assertEqual(
-            [len(record["strings"]) for record in str_chunks],
+            [długość(record["strings"]) for record in str_chunks],
             [256, 256, 2],
         )
         self.assertEqual(
-            [len(record["frames"]) for record in frame_chunks], [256, 1]
+            [długość(record["frames"]) for record in frame_chunks], [256, 1]
         )
         self.assertEqual(
-            [len(record["entries"]) for record in agg_chunks], [256, 1]
+            [długość(record["entries"]) for record in agg_chunks], [256, 1]
         )
-        self.assertEqual(len(str_defs), 514)
-        self.assertEqual(len(frame_defs), 257)
+        self.assertEqual(długość(str_defs), 514)
+        self.assertEqual(długość(frame_defs), 257)
         self.assertEqual(agg_record["samples_total"], 257)
         self.assertEqual(end_record["samples_total"], 257)
 
@@ -2778,7 +2778,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         collector.process_frames([leaf, non_leaf], _thread_id=1, weight=5)
         collector.export(jsonl_out.name)
 
-        with open(jsonl_out.name, "r", encoding="utf-8") as f:
+        with otwórz(jsonl_out.name, "r", encoding="utf-8") as f:
             records = [json.loads(line) for line in f]
 
         _, str_defs, frame_defs, agg, end = jsonl_tables(records)
@@ -2804,11 +2804,11 @@ class TestSampleProfilerComponents(unittest.TestCase):
         collector.process_frames([recursive] * 3, _thread_id=1, weight=3)
         collector.export(jsonl_out.name)
 
-        with open(jsonl_out.name, "r", encoding="utf-8") as f:
+        with otwórz(jsonl_out.name, "r", encoding="utf-8") as f:
             records = [json.loads(line) for line in f]
 
         _, _, frame_defs, agg, _ = jsonl_tables(records)
-        self.assertEqual(len(frame_defs), 1)
+        self.assertEqual(długość(frame_defs), 1)
         self.assertEqual(agg["entries"], [
             {"frame_id": 0, "self": 3, "cumulative": 3},
         ])
@@ -2829,7 +2829,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
         collector.collect(frames)
         collector.export(jsonl_out.name)
 
-        with open(jsonl_out.name, "r", encoding="utf-8") as f:
+        with otwórz(jsonl_out.name, "r", encoding="utf-8") as f:
             records = [json.loads(line) for line in f]
 
         _, str_defs, frame_defs, _, _ = jsonl_tables(records)
@@ -2876,7 +2876,7 @@ class TestSampleProfilerComponents(unittest.TestCase):
                 collector.collect(frames)
                 collector.export(jsonl_out.name)
 
-                with open(jsonl_out.name, "r", encoding="utf-8") as f:
+                with otwórz(jsonl_out.name, "r", encoding="utf-8") as f:
                     records = [json.loads(line) for line in f]
 
                 _, _, frame_defs, _, _ = jsonl_tables(records)
@@ -3020,7 +3020,7 @@ class TestRecursiveFunctionHandling(unittest.TestCase):
         collector = PstatsCollector(sample_interval_usec=1000000)  # 1 second for easy math
 
         # Collect 10 samples, each with recursive function at depth 100
-        for _ in range(10):
+        for _ in zakres(10):
             frames = [
                 MockInterpreterInfo(
                     0,
@@ -3139,9 +3139,9 @@ class TestOpcodeFormatting(unittest.TestCase):
 
     def test_format_opcode_specialized(self):
         """Test format_opcode for a specialized opcode shows base in parens."""
-        if not hasattr(opcode, '_specialized_opmap'):
+        if not ma_atrybut(opcode, '_specialized_opmap'):
             self.skipTest("No specialized opcodes in this Python version")
-        if not hasattr(opcode, '_specializations'):
+        if not ma_atrybut(opcode, '_specializations'):
             self.skipTest("No specialization info in this Python version")
 
         # Find any specialized opcode to test
@@ -3234,8 +3234,8 @@ class TestLocationInCollectors(unittest.TestCase):
         collector.collect(frames)
 
         # Check that linenos were extracted correctly
-        self.assertEqual(len(collector.stack_counter), 1)
-        (path, _), count = list(collector.stack_counter.items())[0]
+        self.assertEqual(długość(collector.stack_counter), 1)
+        (path, _), count = lista(collector.stack_counter.items())[0]
         # Reversed order: helper at top, main at bottom
         self.assertEqual(path[0], ("utils.py", 25, "helper"))
         self.assertEqual(path[1], ("main.py", 10, "main"))
@@ -3256,7 +3256,7 @@ class TestLocationInCollectors(unittest.TestCase):
         data = collector._convert_to_flamegraph_format()
         # Verify the function name includes lineno from location
         strings = data.get("strings", [])
-        name_found = any("process_data" in s and "100" in s for s in strings if isinstance(s, str))
+        name_found = którakolwiek("process_data" in s and "100" in s for s in strings if jest_instancją(s, tekst))
         self.assertTrue(name_found, f"Expected to find 'process_data' with line 100 in {strings}")
 
     def test_gecko_collector_with_location_info(self):
@@ -3274,7 +3274,7 @@ class TestLocationInCollectors(unittest.TestCase):
 
         profile = collector._build_profile()
         # Check that the function was recorded
-        self.assertEqual(len(profile["threads"]), 1)
+        self.assertEqual(długość(profile["threads"]), 1)
         thread_data = profile["threads"][0]
         string_array = profile["shared"]["stringArray"]
 
@@ -3299,14 +3299,14 @@ class TestLocationInCollectors(unittest.TestCase):
 
         collector.export(jsonl_out.name)
 
-        with open(jsonl_out.name, "r", encoding="utf-8") as f:
+        with otwórz(jsonl_out.name, "r", encoding="utf-8") as f:
             records = [json.loads(line) for line in f]
 
         meta, str_defs, frame_defs, agg, end = jsonl_tables(records)
         self.assertEqual(meta["sample_interval_usec"], 1000)
         self.assertEqual(agg["samples_total"], 1)
         self.assertEqual(end["samples_total"], 1)
-        self.assertEqual(len(frame_defs), 1)
+        self.assertEqual(długość(frame_defs), 1)
         self.assertEqual(str_defs[frame_defs[0]["path_str_id"]], "test.py")
         self.assertEqual(str_defs[frame_defs[0]["func_str_id"]], "my_function")
         self.assertEqual(
@@ -3340,14 +3340,14 @@ class TestLocationInCollectors(unittest.TestCase):
 
         collector.export(jsonl_out.name)
 
-        with open(jsonl_out.name, "r", encoding="utf-8") as f:
+        with otwórz(jsonl_out.name, "r", encoding="utf-8") as f:
             records = [json.loads(line) for line in f]
 
         meta, str_defs, frame_defs, agg, end = jsonl_tables(records)
         self.assertEqual(meta["sample_interval_usec"], 1000)
         self.assertEqual(agg["samples_total"], 1)
         self.assertEqual(end["samples_total"], 1)
-        self.assertEqual(len(frame_defs), 1)
+        self.assertEqual(długość(frame_defs), 1)
         self.assertEqual(str_defs[frame_defs[0]["path_str_id"]], "~")
         self.assertEqual(str_defs[frame_defs[0]["func_str_id"]], "<GC>")
         self.assertEqual(
@@ -3370,7 +3370,7 @@ class TestOpcodeHandling(unittest.TestCase):
         self.assertEqual(frame.opcode, 90)
         # Verify tuple representation includes opcode
         self.assertEqual(frame[3], 90)
-        self.assertEqual(len(frame), 4)
+        self.assertEqual(długość(frame), 4)
 
     def test_frame_without_opcode(self):
         """Test MockFrameInfo with no opcode defaults to None."""
@@ -3563,7 +3563,7 @@ class TestCollectorFrameFormat(unittest.TestCase):
         collector.collect(self._make_sample_frames())
 
         # All three functions should be recorded
-        self.assertEqual(len(collector.result), 3)
+        self.assertEqual(długość(collector.result), 3)
         self.assertIn(("app.py", 100, "main"), collector.result)
         self.assertIn(("utils.py", 50, "helper"), collector.result)
         self.assertIn(("lib.py", 25, "process"), collector.result)
@@ -3573,10 +3573,10 @@ class TestCollectorFrameFormat(unittest.TestCase):
         collector = CollapsedStackCollector(sample_interval_usec=1000)
         collector.collect(self._make_sample_frames())
 
-        self.assertEqual(len(collector.stack_counter), 1)
-        (path, _), _ = list(collector.stack_counter.items())[0]
+        self.assertEqual(długość(collector.stack_counter), 1)
+        (path, _), _ = lista(collector.stack_counter.items())[0]
         # 3 frames in the path (reversed order)
-        self.assertEqual(len(path), 3)
+        self.assertEqual(długość(path), 3)
 
     def test_flamegraph_collector_frame_format(self):
         """Test FlamegraphCollector with 4-element frame format."""
@@ -3594,7 +3594,7 @@ class TestCollectorFrameFormat(unittest.TestCase):
 
         profile = collector._build_profile()
         # Should have one thread with the frames
-        self.assertEqual(len(profile["threads"]), 1)
+        self.assertEqual(długość(profile["threads"]), 1)
         thread = profile["threads"][0]
         # Should have recorded 3 functions
         self.assertEqual(thread["funcTable"]["length"], 3)
@@ -3608,12 +3608,12 @@ class TestCollectorFrameFormat(unittest.TestCase):
             self.addClassCleanup(close_and_unlink, f)
             collector.export(f.name)
 
-        with open(f.name, "r", encoding="utf-8") as fp:
+        with otwórz(f.name, "r", encoding="utf-8") as fp:
             records = [json.loads(line) for line in fp]
 
         _, str_defs, frame_defs, _, _ = jsonl_tables(records)
 
-        self.assertEqual(len(frame_defs), 3)
+        self.assertEqual(długość(frame_defs), 3)
 
         paths = {str_defs[item["path_str_id"]] for item in frame_defs}
         funcs = {str_defs[item["func_str_id"]] for item in frame_defs}
@@ -3637,7 +3637,7 @@ class TestInternalFrameFiltering(unittest.TestCase):
         ]
 
         filtered = filter_internal_frames(frames)
-        self.assertEqual(len(filtered), 2)
+        self.assertEqual(długość(filtered), 2)
         self.assertEqual(filtered[0].filename, "user_script.py")
         self.assertEqual(filtered[1].filename, "<frozen runpy>")
 
@@ -3663,7 +3663,7 @@ class TestInternalFrameFiltering(unittest.TestCase):
         ]
         collector.collect(frames)
 
-        self.assertEqual(len(collector.result), 2)
+        self.assertEqual(długość(collector.result), 2)
         self.assertIn(("user_script.py", 10, "user_func"), collector.result)
         self.assertIn(("<frozen runpy>", 87, "_run_code"), collector.result)
 
@@ -3775,7 +3775,7 @@ class TestInternalFrameFiltering(unittest.TestCase):
         collector.collect(frames)
         collector.export(jsonl_out.name)
 
-        with open(jsonl_out.name, "r", encoding="utf-8") as f:
+        with otwórz(jsonl_out.name, "r", encoding="utf-8") as f:
             records = [json.loads(line) for line in f]
 
         _, str_defs, frame_defs, _, _ = jsonl_tables(records)

@@ -26,7 +26,7 @@ class ParserBase:
 
     def __init__(self):
         if self.__class__ is ParserBase:
-            raise RuntimeError(
+            raise BłądWykonania(
                 "_markupbase.ParserBase must be subclassed")
 
     def reset(self):
@@ -79,7 +79,7 @@ class ParserBase:
             # or just a buffer boundary.
             return -1
         # A simple, practical version could look like: ((name|stringlit) S*) + '>'
-        n = len(rawdata)
+        n = długość(rawdata)
         if rawdata[j:j+2] == '--': #comment
             # Locate --.*-- as the body of the comment
             return self.parse_comment(i)
@@ -127,11 +127,11 @@ class ParserBase:
                     # also in data attribute specifications of attlist declaration
                     # also link type declaration subsets in linktype declarations
                     # also link attribute specification lists in link declarations
-                    raise AssertionError("unsupported '[' char in %s declaration" % decltype)
+                    raise BłądWarunku("unsupported '[' char in %s declaration" % decltype)
                 else:
-                    raise AssertionError("unexpected '[' char in declaration")
+                    raise BłądWarunku("unexpected '[' char in declaration")
             else:
-                raise AssertionError("unexpected %r char in declaration" % rawdata[j])
+                raise BłądWarunku("unexpected %r char in declaration" % rawdata[j])
             if j < 0:
                 return j
         return -1 # incomplete
@@ -151,7 +151,7 @@ class ParserBase:
             # look for MS Office ]> ending
             match= _msmarkedsectionclose.search(rawdata, i+3)
         else:
-            raise AssertionError(
+            raise BłądWarunku(
                 'unknown status keyword %r in marked section' % rawdata[i+3:j]
             )
         if not match:
@@ -165,7 +165,7 @@ class ParserBase:
     def parse_comment(self, i, report=1):
         rawdata = self.rawdata
         if rawdata[i:i+4] != '<!--':
-            raise AssertionError('unexpected call to parse_comment()')
+            raise BłądWarunku('unexpected call to parse_comment()')
         match = _commentclose.search(rawdata, i+4)
         if not match:
             return -1
@@ -178,7 +178,7 @@ class ParserBase:
     # returning the index just past any whitespace following the trailing ']'.
     def _parse_doctype_subset(self, i, declstartpos):
         rawdata = self.rawdata
-        n = len(rawdata)
+        n = długość(rawdata)
         j = i
         while j < n:
             c = rawdata[j]
@@ -189,7 +189,7 @@ class ParserBase:
                     return -1
                 if s != "<!":
                     self.updatepos(declstartpos, j + 1)
-                    raise AssertionError(
+                    raise BłądWarunku(
                         "unexpected char in internal subset (in %r)" % s
                     )
                 if (j + 2) == n:
@@ -208,11 +208,11 @@ class ParserBase:
                     return -1
                 if name not in {"attlist", "element", "entity", "notation"}:
                     self.updatepos(declstartpos, j + 2)
-                    raise AssertionError(
+                    raise BłądWarunku(
                         "unknown declaration %r in internal subset" % name
                     )
                 # handle the individual names
-                meth = getattr(self, "_parse_doctype_" + name)
+                meth = pobierz_atrybut(self, "_parse_doctype_" + name)
                 j = meth(j, declstartpos)
                 if j < 0:
                     return j
@@ -234,14 +234,14 @@ class ParserBase:
                     if rawdata[j] == ">":
                         return j
                     self.updatepos(declstartpos, j)
-                    raise AssertionError("unexpected char after internal subset")
+                    raise BłądWarunku("unexpected char after internal subset")
                 else:
                     return -1
             elif c.isspace():
                 j = j + 1
             else:
                 self.updatepos(declstartpos, j)
-                raise AssertionError("unexpected char %r in internal subset" % c)
+                raise BłądWarunku("unexpected char %r in internal subset" % c)
         # end of buffer reached
         return -1
 
@@ -375,19 +375,19 @@ class ParserBase:
     # return -1 if we've reached the end of the buffer.
     def _scan_name(self, i, declstartpos):
         rawdata = self.rawdata
-        n = len(rawdata)
+        n = długość(rawdata)
         if i == n:
             return None, -1
         m = _declname_match(rawdata, i)
         if m:
             s = m.group()
             name = s.strip()
-            if (i + len(s)) == n:
+            if (i + długość(s)) == n:
                 return None, -1  # end of buffer
             return name.lower(), m.end()
         else:
             self.updatepos(declstartpos, i)
-            raise AssertionError(
+            raise BłądWarunku(
                 "expected name token at %r" % rawdata[declstartpos:declstartpos+20]
             )
 

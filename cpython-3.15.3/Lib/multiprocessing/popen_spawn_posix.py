@@ -13,7 +13,7 @@ __all__ = ['Popen']
 # Wrapper for an fd used while launching a process
 #
 
-class _DupFd(object):
+class _DupFd(obiekt):
     def __init__(self, fd):
         self.fd = fd
     def detach(self):
@@ -29,7 +29,7 @@ class Popen(popen_fork.Popen):
 
     def __init__(self, process_obj):
         self._fds = []
-        super().__init__(process_obj)
+        nadklasa().__init__(process_obj)
 
     def duplicate_for_child(self, fd):
         self._fds.append(fd)
@@ -62,7 +62,7 @@ class Popen(popen_fork.Popen):
             os.close(child_w)
             child_w = None
             self.sentinel = parent_r
-            with open(parent_w, 'wb', closefd=False) as f:
+            with otwórz(parent_w, 'wb', closefd=False) as f:
                 f.write(fp.getbuffer())
         finally:
             fds_to_close = []

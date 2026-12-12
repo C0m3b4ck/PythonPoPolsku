@@ -360,9 +360,9 @@ class FileCookieJarTests(unittest.TestCase):
         class A:
             pass
 
-        for type_ in (int, float, A):
+        for type_ in (liczba_całkowita, liczba_zmiennoprzecinkowa, A):
             with self.subTest(filename=type_):
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     instance = type_()
                     c = LWPCookieJar(filename=instance)
 
@@ -419,7 +419,7 @@ class FileCookieJarTests(unittest.TestCase):
             headers = ["Set-Cookie: pll_lang=en; Max-Age=31536000; path=/"]
             res = FakeResponse(headers, "http://www.acme.com/")
             c.extract_cookies(res, req)
-            self.assertEqual(len(c), 1)
+            self.assertEqual(długość(c), 1)
 
             try:
                 # Save the first version with contents:
@@ -432,7 +432,7 @@ class FileCookieJarTests(unittest.TestCase):
             finally:
                 os_helper.unlink(filename)
 
-            self.assertEqual(len(c), 0)
+            self.assertEqual(długość(c), 0)
 
     def test_bad_magic(self):
         # OSErrors (eg. file doesn't exist) are allowed to propagate
@@ -442,7 +442,7 @@ class FileCookieJarTests(unittest.TestCase):
             try:
                 c.load(filename="for this test to work, a file with this "
                                 "filename should not exist")
-            except OSError as exc:
+            except BłądSystemuOperacyjnego as exc:
                 # an OSError subclass (likely FileNotFoundError), but not
                 # LoadError
                 self.assertIsNot(exc.__class__, LoadError)
@@ -451,7 +451,7 @@ class FileCookieJarTests(unittest.TestCase):
         # Invalid contents of cookies file (eg. bad magic string)
         # causes a LoadError.
         try:
-            with open(filename, "w") as f:
+            with otwórz(filename, "w") as f:
                 f.write("oops\n")
                 for cookiejar_class in LWPCookieJar, MozillaCookieJar:
                     c = cookiejar_class()
@@ -467,7 +467,7 @@ class FileCookieJarTests(unittest.TestCase):
                       "# HTTP Cookie File",
                       "# http cookie file"):
             with self.subTest(magic=magic):
-                with open(filename, "w") as f:
+                with otwórz(filename, "w") as f:
                     f.write(magic + "\n")
                 MozillaCookieJar().load(filename)
 
@@ -479,7 +479,7 @@ class FileCookieJarTests(unittest.TestCase):
         for magic in ("# Netſcape HTTP Cookie File",
                       "# Netscape HTTP CooKie File"):
             with self.subTest(magic=magic):
-                with open(filename, "w", encoding="utf-8") as f:
+                with otwórz(filename, "w", encoding="utf-8") as f:
                     f.write(magic + "\n")
                 self.assertRaises(LoadError, MozillaCookieJar().load, filename)
 
@@ -580,7 +580,7 @@ class CookieTests(unittest.TestCase):
         self.assertEqual(lwp_cookie_str(cookie), (
             r'"spam"; path="/foo/"; domain=www.acme.com; '
             'path_spec; discard; version=0'))
-        old_str = repr(c)
+        old_str = reprezentacja(c)
         c.save(ignore_expires=True, ignore_discard=True)
         try:
             c = MozillaCookieJar(filename)
@@ -589,7 +589,7 @@ class CookieTests(unittest.TestCase):
             os_helper.unlink(c.filename)
         # cookies unchanged apart from lost info re. whether path was specified
         self.assertEqual(
-            repr(c),
+            reprezentacja(c),
             re.sub("path_specified=%s" % True, "path_specified=%s" % False,
                    old_str)
             )
@@ -616,7 +616,7 @@ class CookieTests(unittest.TestCase):
         interact_netscape(c, "http://www.example.com/", "ni=ni; Version=1")
         try:
             cookie = c._cookies["www.example.com"]["/"]["ni"]
-        except KeyError:
+        except BłądKlucza:
             self.assertIsNone(version)  # didn't expect a stored cookie
         else:
             self.assertEqual(cookie.version, version)
@@ -696,18 +696,18 @@ class CookieTests(unittest.TestCase):
             req = urllib.request.Request("http://www.coyote.com/")
             res = FakeResponse(headers, "http://www.coyote.com/")
             cookies = c.make_cookies(res, req)
-            self.assertEqual(len(cookies), 1)
+            self.assertEqual(długość(cookies), 1)
             self.assertEqual(time2netscape(cookies[0].expires), future)
 
         interact_netscape(c, "http://www.acme.com/", 'spam="bar"; expires=%s' %
                           future)
-        self.assertEqual(len(c), 1)
+        self.assertEqual(długość(c), 1)
         now = time2netscape(time.time()-1)
         # ... and if in past or present, discard it
         interact_netscape(c, "http://www.acme.com/", 'foo="eggs"; expires=%s' %
                           now)
         h = interact_netscape(c, "http://www.acme.com/")
-        self.assertEqual(len(c), 1)
+        self.assertEqual(długość(c), 1)
         self.assertIn('spam="bar"', h)
         self.assertNotIn("foo", h)
 
@@ -717,19 +717,19 @@ class CookieTests(unittest.TestCase):
                           future)
         interact_netscape(c, "http://www.acme.com/", 'bar="bar"; expires=%s' %
                           future)
-        self.assertEqual(len(c), 3)
+        self.assertEqual(długość(c), 3)
         interact_netscape(c, "http://www.acme.com/", 'eggs="bar"; '
                           'expires=%s; max-age=0' % future)
         interact_netscape(c, "http://www.acme.com/", 'bar="bar"; '
                           'max-age=0; expires=%s' % future)
         h = interact_netscape(c, "http://www.acme.com/")
-        self.assertEqual(len(c), 1)
+        self.assertEqual(długość(c), 1)
 
         # test expiry at end of session for cookies with no expires attribute
         interact_netscape(c, "http://www.rhubarb.net/", 'whum="fizz"')
-        self.assertEqual(len(c), 2)
+        self.assertEqual(długość(c), 2)
         c.clear_session_cookies()
-        self.assertEqual(len(c), 1)
+        self.assertEqual(długość(c), 1)
         self.assertIn('spam="bar"', h)
 
         # test if fractional expiry is accepted
@@ -756,41 +756,41 @@ class CookieTests(unittest.TestCase):
                 hdr = f'session=x; Domain={domain}; Path=/; {expires}'
                 with self.subTest(hdr=hdr):
                     interact_netscape(c, "http://www.attacker.test/", hdr)
-                    self.assertEqual(len(c), 1)
+                    self.assertEqual(długość(c), 1)
                     self.assertIn(
                         'session=secret',
                         interact_netscape(c, "http://www.victim.test/"))
 
         interact_netscape(c, "http://www.victim.test/",
                           'session=x; Domain=.victim.test; Path=/; Max-Age=0')
-        self.assertEqual(len(c), 0)
+        self.assertEqual(długość(c), 0)
 
     def test_expired_cookie_from_other_path_is_ignored(self):
         pol = DefaultCookiePolicy(strict_ns_set_path=True)
         c = CookieJar(pol)
         interact_netscape(c, "http://www.acme.com/a/",
                           'token=secret; Path=/a')
-        self.assertEqual(len(c), 1)
+        self.assertEqual(długość(c), 1)
         interact_netscape(c, "http://www.acme.com/b/",
                           'token=x; Path=/a; Max-Age=0')
-        self.assertEqual(len(c), 1)
+        self.assertEqual(długość(c), 1)
         interact_netscape(c, "http://www.acme.com/a/",
                           'token=x; Path=/a; Max-Age=0')
-        self.assertEqual(len(c), 0)
+        self.assertEqual(długość(c), 0)
 
     def test_expired_cookie_for_blocked_domain_is_ignored(self):
         c = CookieJar()
         interact_netscape(c, "http://www.victim.test/",
                           'session=secret; Domain=.victim.test; Path=/')
-        self.assertEqual(len(c), 1)
+        self.assertEqual(długość(c), 1)
         c.set_policy(DefaultCookiePolicy(blocked_domains=[".victim.test"]))
         interact_netscape(c, "http://www.victim.test/",
                           'session=x; Domain=.victim.test; Path=/; Max-Age=0')
-        self.assertEqual(len(c), 1)
+        self.assertEqual(długość(c), 1)
         c.set_policy(DefaultCookiePolicy())
         interact_netscape(c, "http://www.victim.test/",
                           'session=x; Domain=.victim.test; Path=/; Max-Age=0')
-        self.assertEqual(len(c), 0)
+        self.assertEqual(długość(c), 0)
 
     def test_default_path(self):
         # RFC 2965
@@ -994,7 +994,7 @@ class CookieTests(unittest.TestCase):
         c = CookieJar()
         interact_2965(c, "http://www.example.com/",
                       'foo=bar; domain=python.org; Version="1"')
-        self.assertEqual(len(c), 0)
+        self.assertEqual(długość(c), 0)
 
     def test_negative_version(self):
         # A negative version is neither Netscape (0) nor RFC 2965 (> 0), so
@@ -1005,9 +1005,9 @@ class CookieTests(unittest.TestCase):
                     c = CookieJar(DefaultCookiePolicy(rfc2965=rfc2965))
                     interact(c, "http://www.example.com/",
                              'foo=bar; domain=python.org; Version=-1')
-                    self.assertEqual(len(c), 0)
+                    self.assertEqual(długość(c), 0)
                     interact(c, "http://www.example.com/", 'foo=bar; Version=-1')
-                    self.assertEqual(len(c), 0)
+                    self.assertEqual(długość(c), 0)
 
         # Such a header is discarded before the policy is consulted.
         c = CookieJar()
@@ -1031,11 +1031,11 @@ class CookieTests(unittest.TestCase):
         interact_netscape(cj, "http://example.co.uk/", 'no=problemo')
         interact_netscape(cj, "http://example.co.uk/",
                           'okey=dokey; Domain=.example.co.uk')
-        self.assertEqual(len(cj), 2)
+        self.assertEqual(długość(cj), 2)
         for pseudo_tld in [".co.uk", ".org.za", ".tx.us", ".name.us"]:
             interact_netscape(cj, "http://example.%s/" % pseudo_tld,
                               'spam=eggs; Domain=.co.uk')
-            self.assertEqual(len(cj), 2)
+            self.assertEqual(długość(cj), 2)
 
     def test_two_component_domain_ns(self):
         # Netscape: .www.bar.com, www.bar.com, .bar.com, bar.com, no domain
@@ -1045,7 +1045,7 @@ class CookieTests(unittest.TestCase):
 
         # two-component V0 domain is OK
         interact_netscape(c, "http://foo.net/", 'ns=bar')
-        self.assertEqual(len(c), 1)
+        self.assertEqual(długość(c), 1)
         self.assertEqual(c._cookies["foo.net"]["/"]["ns"].value, "bar")
         self.assertEqual(interact_netscape(c, "http://foo.net/"), "ns=bar")
         # *will* be returned to any other domain (unlike RFC 2965)...
@@ -1064,7 +1064,7 @@ class CookieTests(unittest.TestCase):
         # even if starts with a dot -- in NS rules, .foo.net matches foo.net!
         interact_netscape(c, "http://foo.net/foo/bar/",
                           'spam2=eggs; domain=.foo.net')
-        self.assertEqual(len(c), 3)
+        self.assertEqual(długość(c), 3)
         self.assertEqual(c._cookies[".foo.net"]["/foo"]["spam1"].value,
                          "eggs")
         self.assertEqual(c._cookies[".foo.net"]["/foo/bar"]["spam2"].value,
@@ -1074,7 +1074,7 @@ class CookieTests(unittest.TestCase):
 
         # top-level domain is too general
         interact_netscape(c, "http://foo.net/", 'nini="ni"; domain=.net')
-        self.assertEqual(len(c), 3)
+        self.assertEqual(długość(c), 3)
 
 ##         # Netscape protocol doesn't allow non-special top level domains (such
 ##         # as co.uk) in the domain attribute unless there are at least three
@@ -1083,14 +1083,14 @@ class CookieTests(unittest.TestCase):
         # cookies (of course) rely on that behaviour.
         interact_netscape(c, "http://foo.co.uk", 'nasty=trick; domain=.co.uk')
 ##         self.assertEqual(len(c), 2)
-        self.assertEqual(len(c), 4)
+        self.assertEqual(długość(c), 4)
 
     def test_localhost_domain(self):
         c = CookieJar()
 
         interact_netscape(c, "http://localhost", "foo=bar; domain=localhost;")
 
-        self.assertEqual(len(c), 1)
+        self.assertEqual(długość(c), 1)
 
     def test_localhost_domain_contents(self):
         c = CookieJar()
@@ -1111,21 +1111,21 @@ class CookieTests(unittest.TestCase):
 
         interact_netscape(c, "http://evil.com", "foo=bar; domain=.localhost")
 
-        self.assertEqual(len(c), 0)
+        self.assertEqual(długość(c), 0)
 
     def test_evil_local_domain(self):
         c = CookieJar()
 
         interact_netscape(c, "http://localhost", "foo=bar; domain=.evil.com")
 
-        self.assertEqual(len(c), 0)
+        self.assertEqual(długość(c), 0)
 
     def test_evil_local_domain_2(self):
         c = CookieJar()
 
         interact_netscape(c, "http://localhost", "foo=bar; domain=.someother.local")
 
-        self.assertEqual(len(c), 0)
+        self.assertEqual(długość(c), 0)
 
     def test_two_component_domain_rfc2965(self):
         pol = DefaultCookiePolicy(rfc2965=True)
@@ -1133,7 +1133,7 @@ class CookieTests(unittest.TestCase):
 
         # two-component V1 domain is OK
         interact_2965(c, "http://foo.net/", 'foo=bar; Version="1"')
-        self.assertEqual(len(c), 1)
+        self.assertEqual(długość(c), 1)
         self.assertEqual(c._cookies["foo.net"]["/"]["foo"].value, "bar")
         self.assertEqual(interact_2965(c, "http://foo.net/"),
                          "$Version=1; foo=bar")
@@ -1145,7 +1145,7 @@ class CookieTests(unittest.TestCase):
         # not domain-match foo.net
         interact_2965(c, "http://foo.net/foo",
                       'spam=eggs; domain=foo.net; path=/foo; Version="1"')
-        self.assertEqual(len(c), 1)
+        self.assertEqual(długość(c), 1)
         self.assertEqual(interact_2965(c, "http://foo.net/foo"),
                          "$Version=1; foo=bar")
 
@@ -1155,7 +1155,7 @@ class CookieTests(unittest.TestCase):
                       'spam=eggs; domain=foo.net; Version="1"')
         self.assertEqual(c._cookies[".foo.net"]["/foo/"]["spam"].value,
                          "eggs")
-        self.assertEqual(len(c), 2)
+        self.assertEqual(długość(c), 2)
         self.assertEqual(interact_2965(c, "http://foo.net/foo/"),
                          "$Version=1; foo=bar")
         self.assertEqual(interact_2965(c, "http://www.foo.net/foo/"),
@@ -1164,12 +1164,12 @@ class CookieTests(unittest.TestCase):
         # top-level domain is too general
         interact_2965(c, "http://foo.net/",
                       'ni="ni"; domain=".net"; Version="1"')
-        self.assertEqual(len(c), 2)
+        self.assertEqual(długość(c), 2)
 
         # RFC 2965 doesn't require blocking this
         interact_2965(c, "http://foo.co.uk/",
                       'nasty=trick; domain=.co.uk; Version="1"')
-        self.assertEqual(len(c), 3)
+        self.assertEqual(długość(c), 3)
 
     def test_domain_allow(self):
         c = CookieJar(policy=DefaultCookiePolicy(
@@ -1180,24 +1180,24 @@ class CookieTests(unittest.TestCase):
         headers = ["Set-Cookie: CUSTOMER=WILE_E_COYOTE; path=/"]
         res = FakeResponse(headers, "http://acme.com/")
         c.extract_cookies(res, req)
-        self.assertEqual(len(c), 0)
+        self.assertEqual(długość(c), 0)
 
         req = urllib.request.Request("http://www.acme.com/")
         res = FakeResponse(headers, "http://www.acme.com/")
         c.extract_cookies(res, req)
-        self.assertEqual(len(c), 1)
+        self.assertEqual(długość(c), 1)
 
         req = urllib.request.Request("http://www.coyote.com/")
         res = FakeResponse(headers, "http://www.coyote.com/")
         c.extract_cookies(res, req)
-        self.assertEqual(len(c), 1)
+        self.assertEqual(długość(c), 1)
 
         # set a cookie with non-allowed domain...
         req = urllib.request.Request("http://www.coyote.com/")
         res = FakeResponse(headers, "http://www.coyote.com/")
         cookies = c.make_cookies(res, req)
         c.set_cookie(cookies[0])
-        self.assertEqual(len(c), 2)
+        self.assertEqual(długość(c), 2)
         # ... and check is doesn't get returned
         c.add_cookie_header(req)
         self.assertFalse(req.has_header("Cookie"))
@@ -1211,17 +1211,17 @@ class CookieTests(unittest.TestCase):
         req = urllib.request.Request("http://www.acme.com/")
         res = FakeResponse(headers, "http://www.acme.com/")
         c.extract_cookies(res, req)
-        self.assertEqual(len(c), 0)
+        self.assertEqual(długość(c), 0)
 
         p = pol.set_blocked_domains(["acme.com"])
         c.extract_cookies(res, req)
-        self.assertEqual(len(c), 1)
+        self.assertEqual(długość(c), 1)
 
         c.clear()
         req = urllib.request.Request("http://www.roadrunner.net/")
         res = FakeResponse(headers, "http://www.roadrunner.net/")
         c.extract_cookies(res, req)
-        self.assertEqual(len(c), 1)
+        self.assertEqual(długość(c), 1)
         req = urllib.request.Request("http://www.roadrunner.net/")
         c.add_cookie_header(req)
         self.assertTrue(req.has_header("Cookie"))
@@ -1230,14 +1230,14 @@ class CookieTests(unittest.TestCase):
         c.clear()
         pol.set_blocked_domains([".acme.com"])
         c.extract_cookies(res, req)
-        self.assertEqual(len(c), 1)
+        self.assertEqual(długość(c), 1)
 
         # set a cookie with blocked domain...
         req = urllib.request.Request("http://www.acme.com/")
         res = FakeResponse(headers, "http://www.acme.com/")
         cookies = c.make_cookies(res, req)
         c.set_cookie(cookies[0])
-        self.assertEqual(len(c), 2)
+        self.assertEqual(długość(c), 2)
         # ... and check is doesn't get returned
         c.add_cookie_header(req)
         self.assertFalse(req.has_header("Cookie"))
@@ -1249,7 +1249,7 @@ class CookieTests(unittest.TestCase):
         res = FakeResponse(headers, "http://acme.com/")
         cookies = c.make_cookies(res, req)
         c.extract_cookies(res, req)
-        self.assertEqual(len(c), 1)
+        self.assertEqual(długość(c), 1)
 
         req = urllib.request.Request("http://acme.com/")
         c.add_cookie_header(req)
@@ -1300,7 +1300,7 @@ class CookieTests(unittest.TestCase):
         req = urllib.request.Request("https://www.acme.com/")
         res = FakeResponse(headers, "https://www.acme.com/")
         c.extract_cookies(res, req)
-        self.assertEqual(len(c), 1)
+        self.assertEqual(długość(c), 1)
 
         req = urllib.request.Request("https://www.acme.com/")
         c.add_cookie_header(req)
@@ -1328,7 +1328,7 @@ class CookieTests(unittest.TestCase):
         req = urllib.request.Request("https://www.acme.com/")
         res = FakeResponse(headers, "https://www.acme.com/")
         c.extract_cookies(res, req)
-        self.assertEqual(len(c), 1)
+        self.assertEqual(długość(c), 1)
 
         # test https removed from secure protocol list
         req = urllib.request.Request("https://www.acme.com/")
@@ -1359,7 +1359,7 @@ class CookieTests(unittest.TestCase):
         c = CookieJar(DefaultCookiePolicy(rfc2965=True))
         interact_2965(c, url, "foo=bar; Version=1")
         req = urllib.request.Request(url)
-        self.assertEqual(len(c), 1)
+        self.assertEqual(długość(c), 1)
         c.add_cookie_header(req)
         self.assertTrue(req.has_header("Cookie"))
 
@@ -1464,7 +1464,7 @@ class CookieTests(unittest.TestCase):
                    "www.acme.com", ".sol.no"]
         paths = ["/", "/blah", "/blah/", "/", "/"]
 
-        for i in range(4):
+        for i in zakres(4):
             i = 0
             for c in cs:
                 self.assertIsInstance(c, Cookie)
@@ -1527,7 +1527,7 @@ class CookieTests(unittest.TestCase):
             ]:
             c = cookiejar_from_cookie_headers(headers)
             # these bad cookies shouldn't be set
-            self.assertEqual(len(c), 0)
+            self.assertEqual(długość(c), 0)
 
         # cookie with invalid expires is treated as session cookie
         headers = ["Set-Cookie: c=foo; expires=Foo Bar 12 33:22:11 2000"]
@@ -1862,40 +1862,40 @@ class LWPCookieTests(unittest.TestCase):
         # legal domain
         cookie = interact_2965(c, "http://www.acme.com",
                                'ping=pong; domain="acme.com"; version=1')
-        self.assertEqual(len(c), 1)
+        self.assertEqual(długość(c), 1)
 
         # illegal domain (host prefix "www.a" contains a dot)
         cookie = interact_2965(c, "http://www.a.acme.com",
                                'whiz=bang; domain="acme.com"; version=1')
-        self.assertEqual(len(c), 1)
+        self.assertEqual(długość(c), 1)
 
         # legal domain
         cookie = interact_2965(c, "http://www.a.acme.com",
                                'wow=flutter; domain=".a.acme.com"; version=1')
-        self.assertEqual(len(c), 2)
+        self.assertEqual(długość(c), 2)
 
         # can't partially match an IP-address
         cookie = interact_2965(c, "http://125.125.125.125",
                                'zzzz=ping; domain="125.125.125"; version=1')
-        self.assertEqual(len(c), 2)
+        self.assertEqual(długość(c), 2)
 
         # illegal path (must be prefix of request path)
         cookie = interact_2965(c, "http://www.sol.no",
                                'blah=rhubarb; domain=".sol.no"; path="/foo"; '
                                'version=1')
-        self.assertEqual(len(c), 2)
+        self.assertEqual(długość(c), 2)
 
         # legal path
         cookie = interact_2965(c, "http://www.sol.no/foo/bar",
                                'bing=bong; domain=".sol.no"; path="/foo"; '
                                'version=1')
-        self.assertEqual(len(c), 3)
+        self.assertEqual(długość(c), 3)
 
         # illegal port (request-port not in list)
         cookie = interact_2965(c, "http://www.sol.no",
                                'whiz=ffft; domain=".sol.no"; port="90,100"; '
                                'version=1')
-        self.assertEqual(len(c), 3)
+        self.assertEqual(długość(c), 3)
 
         # legal port
         cookie = interact_2965(
@@ -1903,13 +1903,13 @@ class LWPCookieTests(unittest.TestCase):
             r'bang=wallop; version=1; domain=".sol.no"; '
             r'port="90,100, 80,8080"; '
             r'max-age=100; Comment = "Just kidding! (\"|\\\\) "')
-        self.assertEqual(len(c), 4)
+        self.assertEqual(długość(c), 4)
 
         # port attribute without any value (current port)
         cookie = interact_2965(c, "http://www.sol.no",
                                'foo9=bar; version=1; domain=".sol.no"; port; '
                                'max-age=100;')
-        self.assertEqual(len(c), 5)
+        self.assertEqual(długość(c), 5)
 
         # encoded path
         # LWP has this test, but unescaping allowed path characters seems
@@ -1920,21 +1920,21 @@ class LWPCookieTests(unittest.TestCase):
         # character:
         cookie = interact_2965(c, "http://www.sol.no/<oo/",
                                r'foo8=bar; version=1; path="/%3coo"')
-        self.assertEqual(len(c), 6)
+        self.assertEqual(długość(c), 6)
 
         # save and restore
         filename = os_helper.TESTFN
 
         try:
             c.save(filename, ignore_discard=True)
-            old = repr(c)
+            old = reprezentacja(c)
 
             c = LWPCookieJar(policy=pol)
             c.load(filename, ignore_discard=True)
         finally:
             os_helper.unlink(filename)
 
-        self.assertEqual(old, repr(c))
+        self.assertEqual(old, reprezentacja(c))
 
     def test_url_encoding(self):
         # Try some URL encodings of the PATHs.
@@ -1995,13 +1995,13 @@ class LWPCookieTests(unittest.TestCase):
             return new_c
 
         new_c = save_and_restore(c, True)
-        self.assertEqual(len(new_c), 6)  # none discarded
-        self.assertIn("name='foo1', value='bar'", repr(new_c))
-        self.assertIn("rest={'HTTPOnly': ''}", repr(new_c))
+        self.assertEqual(długość(new_c), 6)  # none discarded
+        self.assertIn("name='foo1', value='bar'", reprezentacja(new_c))
+        self.assertIn("rest={'HTTPOnly': ''}", reprezentacja(new_c))
 
         new_c = save_and_restore(c, False)
-        self.assertEqual(len(new_c), 4)  # 2 of them discarded on save
-        self.assertIn("name='foo1', value='bar'", repr(new_c))
+        self.assertEqual(długość(new_c), 4)  # 2 of them discarded on save
+        self.assertIn("name='foo1', value='bar'", reprezentacja(new_c))
 
     def test_netscape_misc(self):
         # Some additional Netscape cookies tests.
@@ -2038,19 +2038,19 @@ class LWPCookieTests(unittest.TestCase):
         interact_2965(c, "http://example/", 'foo3=bar; Version=1')
         cookie = interact_2965(c, "http://example/")
         self.assertIn("foo2=bar", cookie)
-        self.assertEqual(len(c), 3)
+        self.assertEqual(długość(c), 3)
 
     def test_intranet_domains_ns(self):
         c = CookieJar(DefaultCookiePolicy(rfc2965 = False))
         interact_netscape(c, "http://example/", "foo1=bar")
         cookie = interact_netscape(c, "http://example/",
                                    'foo2=bar; domain=.local')
-        self.assertEqual(len(c), 2)
+        self.assertEqual(długość(c), 2)
         self.assertIn("foo1=bar", cookie)
 
         cookie = interact_netscape(c, "http://example/")
         self.assertIn("foo2=bar", cookie)
-        self.assertEqual(len(c), 2)
+        self.assertEqual(długość(c), 2)
 
     def test_empty_path(self):
         # Test for empty path
@@ -2130,8 +2130,8 @@ class LWPCookieTests(unittest.TestCase):
         # while we write an empty field.  Both should be read (gh-61366).
         filename = os_helper.TESTFN
         self.addCleanup(os_helper.unlink, filename)
-        expires = int(time.time() + 3600)
-        with open(filename, "w") as f:
+        expires = liczba_całkowita(time.time() + 3600)
+        with otwórz(filename, "w") as f:
             f.write(NETSCAPE_HEADER_TEXT)
             f.write("www.foo.com\tFALSE\t/\tFALSE\t%u\tperm\tbar\n" % expires)
             f.write("www.foo.com\tFALSE\t/\tFALSE\t0\tcurl_session\tbar\n")
@@ -2143,7 +2143,7 @@ class LWPCookieTests(unittest.TestCase):
 
         c = MozillaCookieJar()
         c.revert(filename, ignore_discard=True)
-        self.assertEqual(sorted(cookie.name for cookie in c),
+        self.assertEqual(posortuj(cookie.name for cookie in c),
                          ["curl_session", "our_session", "perm"])
         for cookie in c:
             if cookie.name == "perm":

@@ -152,10 +152,10 @@ class PyMemDebugTests(unittest.TestCase):
         """
         rc, out, err = assert_python_ok('-c', code)
         lines = out.splitlines()
-        for i, line in enumerate(lines, 1):
+        for i, line in wylicz(lines, 1):
             self.assertIn(b'MemoryError', out)
             *_, count = line.split(b' ')
-            count = int(count)
+            count = liczba_całkowita(count)
             self.assertLessEqual(count, i*10)
             self.assertGreaterEqual(count, i*10-4)
 

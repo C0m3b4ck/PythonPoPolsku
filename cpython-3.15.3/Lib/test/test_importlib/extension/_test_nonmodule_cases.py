@@ -15,7 +15,7 @@ class NonModuleExtensionTests:
         # Test returning a non-module object from create works.
         name = self.name + '_nonmodule'
         mod = self.load_module_by_name(name)
-        self.assertNotEqual(type(mod), type(unittest))
+        self.assertNotEqual(rodzaj(mod), rodzaj(unittest))
         self.assertEqual(mod.three, 3)
 
     # issue 27782
@@ -23,7 +23,7 @@ class NonModuleExtensionTests:
         # Test creating a non-module object with methods defined.
         name = self.name + '_nonmodule_with_methods'
         mod = self.load_module_by_name(name)
-        self.assertNotEqual(type(mod), type(unittest))
+        self.assertNotEqual(rodzaj(mod), rodzaj(unittest))
         self.assertEqual(mod.three, 3)
         self.assertEqual(mod.bar(10, 1), 9)
 

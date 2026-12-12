@@ -12,7 +12,7 @@ __unittest = True
 def failfast(method):
     @wraps(method)
     def inner(self, *args, **kw):
-        if getattr(self, 'failfast', False):
+        if pobierz_atrybut(self, 'failfast', False):
             self.stop()
         return method(self, *args, **kw)
     return inner
@@ -21,7 +21,7 @@ STDOUT_LINE = '\nStdout:\n%s'
 STDERR_LINE = '\nStderr:\n%s'
 
 
-class TestResult(object):
+class TestResult(obiekt):
     """Holder for test result information.
 
     Test results are automatically managed by the TestCase and TestSuite
@@ -131,9 +131,9 @@ class TestResult(object):
         # By default, we don't do anything with successful subtests, but
         # more sophisticated test results might want to record them.
         if err is not None:
-            if getattr(self, 'failfast', False):
+            if pobierz_atrybut(self, 'failfast', False):
                 self.stop()
-            if issubclass(err[0], test.failureException):
+            if jest_podklasą(err[0], test.failureException):
                 errors = self.failures
             else:
                 errors = self.errors
@@ -165,18 +165,18 @@ class TestResult(object):
         execution of cleanup functions.
         """
         # support for a TextTestRunner using an old TestResult class
-        if hasattr(self, "collectedDurations"):
+        if ma_atrybut(self, "collectedDurations"):
             # Pass test repr and not the test object itself to avoid resources leak
-            self.collectedDurations.append((str(test), elapsed))
+            self.collectedDurations.append((tekst(test), elapsed))
 
     def wasSuccessful(self):
         """Tells whether or not this result was a success."""
         # The hasattr check is for test_result's OldResult test.  That
         # way this method works on objects that lack the attribute.
         # (where would such result instances come from? old stored pickles?)
-        return ((len(self.failures) == len(self.errors) == 0) and
-                (not hasattr(self, 'unexpectedSuccesses') or
-                 len(self.unexpectedSuccesses) == 0))
+        return ((długość(self.failures) == długość(self.errors) == 0) and
+                (not ma_atrybut(self, 'unexpectedSuccesses') or
+                 długość(self.unexpectedSuccesses) == 0))
 
     def stop(self):
         """Indicates that the tests should be aborted."""
@@ -191,8 +191,8 @@ class TestResult(object):
             capture_locals=self.tb_locals, compact=True)
         from _colorize import can_colorize
 
-        colorize = hasattr(self, "stream") and can_colorize(file=self.stream)
-        msgLines = list(tb_e.format(colorize=colorize))
+        colorize = ma_atrybut(self, "stream") and can_colorize(file=self.stream)
+        msgLines = lista(tb_e.format(colorize=colorize))
 
         if self.buffer:
             output = sys.stdout.getvalue()
@@ -211,7 +211,7 @@ class TestResult(object):
         ret = None
         first = True
         excs = [(exctype, value, tb)]
-        seen = {id(value)}  # Detect loops in chained exceptions.
+        seen = {identyfikator(value)}  # Detect loops in chained exceptions.
         while excs:
             (exctype, value, tb) = excs.pop()
             # Skip test runner traceback levels
@@ -230,9 +230,9 @@ class TestResult(object):
 
             if value is not None:
                 for c in (value.__cause__, value.__context__):
-                    if c is not None and id(c) not in seen:
-                        excs.append((type(c), c, c.__traceback__))
-                        seen.add(id(c))
+                    if c is not None and identyfikator(c) not in seen:
+                        excs.append((rodzaj(c), c, c.__traceback__))
+                        seen.add(identyfikator(c))
         return ret
 
     def _is_relevant_tb_level(self, tb):
@@ -255,5 +255,5 @@ class TestResult(object):
 
     def __repr__(self):
         return ("<%s run=%i errors=%i failures=%i>" %
-               (util.strclass(self.__class__), self.testsRun, len(self.errors),
-                len(self.failures)))
+               (util.strclass(self.__class__), self.testsRun, długość(self.errors),
+                długość(self.failures)))

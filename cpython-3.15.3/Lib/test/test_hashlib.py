@@ -37,20 +37,20 @@ if builtin_hashes is None:
     builtin_hashes = default_builtin_hashes
 else:
     builtin_hash_names = builtin_hashes.strip('"').lower().split(",")
-    builtin_hashes = set(map(str.strip, builtin_hash_names))
+    builtin_hashes = zbiór(przekształć(tekst.strip, builtin_hash_names))
 
 # Public 'hashlib' module with OpenSSL backend for PBKDF2.
 openssl_hashlib = import_fresh_module('hashlib', fresh=['_hashlib'])
 
 try:
     import _hashlib
-except ImportError:
+except BłądImportu:
     _hashlib = None
 # The extension module may exist but only define some of these. gh-141907
-HASH = getattr(_hashlib, 'HASH', None)
-HASHXOF = getattr(_hashlib, 'HASHXOF', None)
-openssl_md_meth_names = getattr(_hashlib, 'openssl_md_meth_names', frozenset())
-get_fips_mode = getattr(_hashlib, 'get_fips_mode', None)
+HASH = pobierz_atrybut(_hashlib, 'HASH', None)
+HASHXOF = pobierz_atrybut(_hashlib, 'HASHXOF', None)
+openssl_md_meth_names = pobierz_atrybut(_hashlib, 'openssl_md_meth_names', zbiór_stały())
+get_fips_mode = pobierz_atrybut(_hashlib, 'get_fips_mode', None)
 if not get_fips_mode:
     def get_fips_mode():
         return 0
@@ -58,41 +58,41 @@ if not get_fips_mode:
 
 try:
     import _md5
-except ImportError:
+except BłądImportu:
     _md5 = None
 requires_md5 = unittest.skipUnless(_md5, 'requires _md5')
 
 
 try:
     import _blake2
-except ImportError:
+except BłądImportu:
     _blake2 = None
 requires_blake2 = unittest.skipUnless(_blake2, 'requires _blake2')
 
 
 try:
     import _sha1
-except ImportError:
+except BłądImportu:
     _sha1 = None
 requires_sha1 = unittest.skipUnless(_sha1, 'requires _sha1')
 
 
 try:
     import _sha2
-except ImportError:
+except BłądImportu:
     _sha2 = None
 requires_sha2 = unittest.skipUnless(_sha2, 'requires _sha2')
 
 
 try:
     import _sha3
-except ImportError:
+except BłądImportu:
     _sha3 = None
 requires_sha3 = unittest.skipUnless(_sha3, 'requires _sha3')
 
 
 def hexstr(s):
-    assert isinstance(s, bytes), repr(s)
+    assert jest_instancją(s, bajty), reprezentacja(s)
     h = "0123456789abcdef"
     r = ''
     for i in s:
@@ -106,7 +106,7 @@ def read_vectors(hash_name):
     url = URL.format(hash_name)
     try:
         testdata = support.open_urlresource(url, encoding="utf-8")
-    except (OSError, HTTPException):
+    except (BłądSystemuOperacyjnego, HTTPException):
         raise unittest.SkipTest("Could not retrieve {}".format(url))
     with testdata:
         for line in testdata:
@@ -114,7 +114,7 @@ def read_vectors(hash_name):
             if line.startswith('#') or not line:
                 continue
             parts = line.split(',')
-            parts[0] = bytes.fromhex(parts[0])
+            parts[0] = bajty.fromhex(parts[0])
             yield parts
 
 
@@ -130,11 +130,11 @@ def make_hash_objects(*digestmods, buf=b"", **kwargs):
     objects = []
     for digestmod in digestmods:
         try:
-            if callable(digestmod):
+            if wywoływalny(digestmod):
                 obj = digestmod(buf)
             else:
                 obj = hashlib.new(digestmod, buf, **kwargs)
-        except ValueError:
+        except BłądWartości:
             continue
         objects.append((digestmod, obj))
     return objects
@@ -147,7 +147,7 @@ class BytesIOProxy:
         self._buffer = io.BytesIO(data)
 
     def __getattr__(self, name):
-        return getattr(self._buffer, name)
+        return pobierz_atrybut(self._buffer, name)
 
 
 class HashLibTestCase(unittest.TestCase):
@@ -167,7 +167,7 @@ class HashLibTestCase(unittest.TestCase):
         """Import a module and return a reference to it or None on failure."""
         try:
             return importlib.import_module(module_name)
-        except ModuleNotFoundError as error:
+        except NieZnalezionoModułu as error:
             if self._warn_on_extension_import and module_name in builtin_hashes:
                 logging.getLogger(__name__).warning(
                     'Did a C extension fail to compile? %s',
@@ -177,7 +177,7 @@ class HashLibTestCase(unittest.TestCase):
         return None
 
     def __init__(self, *args, **kwargs):
-        algorithms = set()
+        algorithms = zbiór()
         for algorithm in self.supported_hash_names:
             algorithms.add(algorithm.lower())
 
@@ -190,12 +190,12 @@ class HashLibTestCase(unittest.TestCase):
 
         self.constructors_to_test = {}
         for algorithm in algorithms:
-            self.constructors_to_test[algorithm] = set()
+            self.constructors_to_test[algorithm] = zbiór()
 
         # For each algorithm, test the direct constructor and the use
         # of hashlib.new given the algorithm name.
         for algorithm, constructors in self.constructors_to_test.items():
-            constructors.add(getattr(hashlib, algorithm))
+            constructors.add(pobierz_atrybut(hashlib, algorithm))
             def c(*args, __algorithm_name=algorithm, **kwargs):
                 return hashlib.new(__algorithm_name, *args, **kwargs)
             c.__name__ = f'do_test_algorithm_via_hashlib_new_{algorithm}'
@@ -209,18 +209,18 @@ class HashLibTestCase(unittest.TestCase):
             self.assertHasAttr(_hashlib, 'openssl_md5')
             self.assertHasAttr(_hashlib, 'openssl_sha1')
             for algorithm, constructors in self.constructors_to_test.items():
-                constructor = getattr(_hashlib, 'openssl_'+algorithm, None)
+                constructor = pobierz_atrybut(_hashlib, 'openssl_'+algorithm, None)
                 if constructor:
                     try:
                         constructor()
-                    except ValueError:
+                    except BłądWartości:
                         # default constructor blocked by crypto policy
                         pass
                     else:
                         constructors.add(constructor)
 
         def add_builtin_constructor(name):
-            constructor = getattr(hashlib, "__get_builtin_constructor")(name)
+            constructor = pobierz_atrybut(hashlib, "__get_builtin_constructor")(name)
             self.constructors_to_test[name].add(constructor)
 
         _md5 = self._conditional_import_module('_md5')
@@ -247,24 +247,24 @@ class HashLibTestCase(unittest.TestCase):
             add_builtin_constructor('blake2s')
             add_builtin_constructor('blake2b')
 
-        super(HashLibTestCase, self).__init__(*args, **kwargs)
+        nadklasa(HashLibTestCase, self).__init__(*args, **kwargs)
 
-    @property
+    @właściwość
     def hash_constructors(self):
         constructors = self.constructors_to_test.values()
         return itertools.chain.from_iterable(constructors)
 
-    @property
+    @właściwość
     def shake_constructors(self):
         for shake_name in self.shakes:
             yield from self.constructors_to_test.get(shake_name, ())
 
-    @property
+    @właściwość
     def is_fips_mode(self):
         return get_fips_mode()
 
     def test_hash_array(self):
-        a = array.array("b", range(10))
+        a = array.array("b", zakres(10))
         for cons in self.hash_constructors:
             c = cons(a, usedforsecurity=False)
             if c.name in self.shakes:
@@ -274,11 +274,11 @@ class HashLibTestCase(unittest.TestCase):
 
     def test_algorithms_guaranteed(self):
         self.assertEqual(hashlib.algorithms_guaranteed,
-            set(_algo for _algo in self.supported_hash_names
+            zbiór(_algo for _algo in self.supported_hash_names
                   if _algo.islower()))
 
     def test_algorithms_available(self):
-        self.assertTrue(set(hashlib.algorithms_guaranteed).
+        self.assertTrue(zbiór(hashlib.algorithms_guaranteed).
                             issubset(hashlib.algorithms_available))
         # all available algorithms must be loadable, bpo-47101
         self.assertNotIn("undefined", hashlib.algorithms_available)
@@ -286,7 +286,7 @@ class HashLibTestCase(unittest.TestCase):
             with self.subTest(name):
                 try:
                     _ = hashlib.new(name, usedforsecurity=False)
-                except ValueError as exc:
+                except BłądWartości as exc:
                     self.skip_if_blake2_not_builtin(name, exc)
                     raise
 
@@ -320,7 +320,7 @@ class HashLibTestCase(unittest.TestCase):
             with self.subTest(constructor.__name__):
                 constructor(b'')
                 constructor(data=b'')
-                with self.assertWarnsRegex(DeprecationWarning,
+                with self.assertWarnsRegex(OstrzeżeniePrzestarzenia,
                                            DEPRECATED_STRING_PARAMETER):
                     constructor(string=b'')
 
@@ -328,7 +328,7 @@ class HashLibTestCase(unittest.TestCase):
             with self.subTest(digest_name):
                 hashlib.new(digest_name, b'')
                 hashlib.new(digest_name, data=b'')
-                with self.assertWarnsRegex(DeprecationWarning,
+                with self.assertWarnsRegex(OstrzeżeniePrzestarzenia,
                                            DEPRECATED_STRING_PARAMETER):
                     hashlib.new(digest_name, string=b'')
                 # Make sure that _hashlib contains the constructor
@@ -337,7 +337,7 @@ class HashLibTestCase(unittest.TestCase):
                 if self._hashlib and digest_name in self._hashlib._constructors:
                     self._hashlib.new(digest_name, b'')
                     self._hashlib.new(digest_name, data=b'')
-                    with self.assertWarnsRegex(DeprecationWarning,
+                    with self.assertWarnsRegex(OstrzeżeniePrzestarzenia,
                                                DEPRECATED_STRING_PARAMETER):
                         self._hashlib.new(digest_name, string=b'')
 
@@ -354,88 +354,88 @@ class HashLibTestCase(unittest.TestCase):
         unexpected_param = re.escape("got an unexpected keyword argument '_'")
         for args, kwds, errmsg in [
             # Reject duplicated arguments before unknown keyword arguments.
-            ((nomsg,), dict(data=nomsg, _=nomsg), duplicated_param),
-            ((mymsg,), dict(data=nomsg, _=nomsg), duplicated_param),
+            ((nomsg,), słownik(data=nomsg, _=nomsg), duplicated_param),
+            ((mymsg,), słownik(data=nomsg, _=nomsg), duplicated_param),
             # Reject duplicated arguments before conflicting ones.
             *itertools.product(
                 [[nomsg], [mymsg]],
-                [dict(data=nomsg), dict(data=nomsg, string=nomsg)],
+                [słownik(data=nomsg), słownik(data=nomsg, string=nomsg)],
                 [duplicated_param]
             ),
             # Reject unknown keyword arguments before conflicting ones.
             *itertools.product(
                 [()],
                 [
-                    dict(_=None),
-                    dict(data=nomsg, _=None),
-                    dict(string=nomsg, _=None),
-                    dict(string=nomsg, data=nomsg, _=None),
+                    słownik(_=None),
+                    słownik(data=nomsg, _=None),
+                    słownik(string=nomsg, _=None),
+                    słownik(string=nomsg, data=nomsg, _=None),
                 ],
                 [unexpected_param]
             ),
-            ((nomsg,), dict(_=None), unexpected_param),
-            ((mymsg,), dict(_=None), unexpected_param),
+            ((nomsg,), słownik(_=None), unexpected_param),
+            ((mymsg,), słownik(_=None), unexpected_param),
             # Reject conflicting arguments.
-            [(nomsg,), dict(string=nomsg), conflicting_call],
-            [(mymsg,), dict(string=nomsg), conflicting_call],
-            [(), dict(data=nomsg, string=nomsg), conflicting_call],
+            [(nomsg,), słownik(string=nomsg), conflicting_call],
+            [(mymsg,), słownik(string=nomsg), conflicting_call],
+            [(), słownik(data=nomsg, string=nomsg), conflicting_call],
         ]:
             for constructor in self.hash_constructors:
                 digest_name = constructor(b'').name
                 with self.subTest(constructor.__name__, args=args, kwds=kwds):
-                    with self.assertRaisesRegex(TypeError, errmsg):
+                    with self.assertRaisesRegex(BłądTypu, errmsg):
                         constructor(*args, **kwds)
                 with self.subTest(digest_name, args=args, kwds=kwds):
-                    with self.assertRaisesRegex(TypeError, errmsg):
+                    with self.assertRaisesRegex(BłądTypu, errmsg):
                         hashlib.new(digest_name, *args, **kwds)
                     if (self._hashlib and
                             digest_name in self._hashlib._constructors):
-                        with self.assertRaisesRegex(TypeError, errmsg):
+                        with self.assertRaisesRegex(BłądTypu, errmsg):
                             self._hashlib.new(digest_name, *args, **kwds)
 
     def test_unknown_hash(self):
-        self.assertRaises(ValueError, hashlib.new, 'spam spam spam spam spam')
+        self.assertRaises(BłądWartości, hashlib.new, 'spam spam spam spam spam')
         # ensure that the exception message remains consistent
         err = re.escape("new() argument 'name' must be str, not int")
-        self.assertRaisesRegex(TypeError, err, hashlib.new, 1)
+        self.assertRaisesRegex(BłądTypu, err, hashlib.new, 1)
 
     def test_new_upper_to_lower(self):
         self.assertEqual(hashlib.new("SHA256").name, "sha256")
 
     @support.thread_unsafe("modifies sys.modules")
     def test_get_builtin_constructor(self):
-        get_builtin_constructor = getattr(hashlib,
+        get_builtin_constructor = pobierz_atrybut(hashlib,
                                           '__get_builtin_constructor')
-        builtin_constructor_cache = getattr(hashlib,
+        builtin_constructor_cache = pobierz_atrybut(hashlib,
                                             '__builtin_constructor_cache')
-        self.assertRaises(ValueError, get_builtin_constructor, 'test')
+        self.assertRaises(BłądWartości, get_builtin_constructor, 'test')
         try:
             import _md5
-        except ImportError:
+        except BłądImportu:
             self.skipTest("_md5 module not available")
         # This forces an ImportError for "import _md5" statements
         sys.modules['_md5'] = None
         # clear the cache
         builtin_constructor_cache.clear()
         try:
-            self.assertRaises(ValueError, get_builtin_constructor, 'md5')
+            self.assertRaises(BłądWartości, get_builtin_constructor, 'md5')
         finally:
-            if '_md5' in locals():
+            if '_md5' in zmienne_lokalne():
                 sys.modules['_md5'] = _md5
             else:
                 del sys.modules['_md5']
         # ensure that the exception message remains consistent
         err = re.escape("new() argument 'name' must be str, not int")
-        self.assertRaises(TypeError, err, get_builtin_constructor, 3)
+        self.assertRaises(BłądTypu, err, get_builtin_constructor, 3)
         constructor = get_builtin_constructor('md5')
         self.assertIs(constructor, _md5.md5)
-        self.assertEqual(sorted(builtin_constructor_cache), ['MD5', 'md5'])
+        self.assertEqual(posortuj(builtin_constructor_cache), ['MD5', 'md5'])
 
     def test_copy(self):
         for cons in self.hash_constructors:
             h1 = cons(os.urandom(16), usedforsecurity=False)
             h2 = h1.copy()
-            self.assertIs(type(h1), type(h2))
+            self.assertIs(rodzaj(h1), rodzaj(h2))
             self.assertEqual(h1.name, h2.name)
             size = (16,) if h1.name in self.shakes else ()
             self.assertEqual(h1.digest(*size), h2.digest(*size))
@@ -445,10 +445,10 @@ class HashLibTestCase(unittest.TestCase):
         for cons in self.hash_constructors:
             h = cons(usedforsecurity=False)
             if h.name in self.shakes:
-                self.assertIsInstance(h.digest(16), bytes)
+                self.assertIsInstance(h.digest(16), bajty)
                 self.assertEqual(hexstr(h.digest(16)), h.hexdigest(16))
             else:
-                self.assertIsInstance(h.digest(), bytes)
+                self.assertIsInstance(h.digest(), bajty)
                 self.assertEqual(hexstr(h.digest()), h.hexdigest())
 
     def test_shakes_zero_digest_length(self):
@@ -468,13 +468,13 @@ class HashLibTestCase(unittest.TestCase):
                 # internally PyBytes_FromStringAndSize() and _Py_strhex()
                 # which both take a Py_ssize_t.
                 for negative_size in (-1, -10, -(1 << 31), -sys.maxsize):
-                    self.assertRaises(ValueError, h.digest, negative_size)
-                    self.assertRaises(ValueError, h.hexdigest, negative_size)
+                    self.assertRaises(BłądWartości, h.digest, negative_size)
+                    self.assertRaises(BłądWartości, h.hexdigest, negative_size)
 
     def test_shakes_overflow_digest_length(self):
         # See https://github.com/python/cpython/issues/135759.
 
-        exc_types = (OverflowError, ValueError)
+        exc_types = (BłądPrzepełnienia, BłądWartości)
         # HACL* accepts an 'uint32_t' while OpenSSL accepts a 'size_t'.
         openssl_overflown_sizes = (sys.maxsize + 1, 2 * sys.maxsize)
         # https://github.com/python/cpython/issues/79103 restricts
@@ -488,7 +488,7 @@ class HashLibTestCase(unittest.TestCase):
         for constructor in self.shake_constructors:
             with self.subTest(constructor=constructor):
                 h = constructor(usedforsecurity=False)
-                if HASH is not None and isinstance(h, HASH):
+                if HASH is not None and jest_instancją(h, HASH):
                     overflown_sizes = openssl_overflown_sizes
                 else:
                     overflown_sizes = builtin_overflown_sizes
@@ -499,7 +499,7 @@ class HashLibTestCase(unittest.TestCase):
     def test_name_attribute(self):
         for cons in self.hash_constructors:
             h = cons(usedforsecurity=False)
-            self.assertIsInstance(h.name, str)
+            self.assertIsInstance(h.name, tekst)
             if h.name in self.supported_hash_names:
                 self.assertIn(h.name, self.supported_hash_names)
             else:
@@ -545,7 +545,7 @@ class HashLibTestCase(unittest.TestCase):
     def test_sha256_update_over_4gb(self):
         zero_1mb = b"\0" * 1024 * 1024
         h = hashlib.sha256()
-        for i in range(0, 4096):
+        for i in zakres(0, 4096):
             h.update(zero_1mb)
         h.update(b"hello world")
         self.assertEqual(h.hexdigest(), "a5364f7a52ebe2e25f1838a4ca715a893b6fd7a23f2a0d9e9762120da8b1bf53")
@@ -554,7 +554,7 @@ class HashLibTestCase(unittest.TestCase):
     def test_sha3_256_update_over_4gb(self):
         zero_1mb = b"\0" * 1024 * 1024
         h = hashlib.sha3_256()
-        for i in range(0, 4096):
+        for i in zakres(0, 4096):
             h.update(zero_1mb)
         h.update(b"hello world")
         self.assertEqual(h.hexdigest(), "e2d4535e3b613135c14f2fe4e026d7ad8d569db44901740beffa30d430acb038")
@@ -566,18 +566,18 @@ class HashLibTestCase(unittest.TestCase):
         # common loop macro logic.
         zero_1mb = b"\0" * 1024 * 1024
         h = hashlib.blake2s()
-        for i in range(0, 4096):
+        for i in zakres(0, 4096):
             h.update(zero_1mb)
         h.update(b"hello world")
         self.assertEqual(h.hexdigest(), "8a268e83dd30528bc0907fa2008c91de8f090a0b6e0e60a5ff0d999d8485526f")
 
     def check(self, name, data, hexdigest, shake=False, **kwargs):
-        n = len(data)
-        length = len(hexdigest) // 2
+        n = długość(data)
+        length = długość(hexdigest) // 2
         hexdigest = hexdigest.lower()
         constructors = self.constructors_to_test[name]
         # 2 is for hashlib.name(...) and hashlib.new(name, ...)
-        self.assertGreaterEqual(len(constructors), 2)
+        self.assertGreaterEqual(długość(constructors), 2)
         for hash_object_constructor in constructors:
             m = hash_object_constructor(data, **kwargs)
             computed = m.hexdigest() if not shake else m.hexdigest(length)
@@ -588,10 +588,10 @@ class HashLibTestCase(unittest.TestCase):
                 % (name, hash_object_constructor, computed, n, hexdigest)
             )
             computed = m.digest() if not shake else m.digest(length)
-            digest = bytes.fromhex(hexdigest)
+            digest = bajty.fromhex(hexdigest)
             self.assertEqual(computed, digest)
             if not shake:
-                self.assertEqual(len(digest), m.digest_size)
+                self.assertEqual(długość(digest), m.digest_size)
 
         def generate_sub_hexdigest(pos=-1):
             if pos < 0:
@@ -600,13 +600,13 @@ class HashLibTestCase(unittest.TestCase):
             buf = data[pos:]
             objects = make_hash_objects(name, *constructors, buf=buf, **kwargs)
             hexdigests = {obj.hexdigest() for _, obj in objects}
-            self.assertEqual(len(hexdigests), 1, f"bad digests: {objects}")
+            self.assertEqual(długość(hexdigests), 1, f"bad digests: {objects}")
             return pos, hexdigests.pop()
 
         if not shake and kwargs.get("key") is None:
             # skip shake and blake2 extended parameter tests
             self.check_file_digest(name, data, hexdigest)
-            for pos in sorted({-1, 1, n - 1, n, n + 1}):
+            for pos in posortuj({-1, 1, n - 1, n, n + 1}):
                 with self.subTest(pos=pos):
                     pos, hexdigest2 = generate_sub_hexdigest(pos=pos)
                     self.check_file_digest(name, data, hexdigest2, pos)
@@ -629,7 +629,7 @@ class HashLibTestCase(unittest.TestCase):
         # Unicode objects are not allowed as input.
         constructors = self.constructors_to_test[algorithm_name]
         for hash_object_constructor in constructors:
-            self.assertRaises(TypeError, hash_object_constructor, 'spam')
+            self.assertRaises(BłądTypu, hash_object_constructor, 'spam')
 
     def test_no_unicode(self):
         self.check_no_unicode('md5')
@@ -661,16 +661,16 @@ class HashLibTestCase(unittest.TestCase):
             self.assertEqual(m.block_size, block_size)
             self.assertEqual(m.digest_size, digest_size)
             if digest_length:
-                self.assertEqual(len(m.digest(digest_length)),
+                self.assertEqual(długość(m.digest(digest_length)),
                                  digest_length)
-                self.assertEqual(len(m.hexdigest(digest_length)),
+                self.assertEqual(długość(m.hexdigest(digest_length)),
                                  2*digest_length)
             else:
-                self.assertEqual(len(m.digest()), digest_size)
-                self.assertEqual(len(m.hexdigest()), 2*digest_size)
+                self.assertEqual(długość(m.digest()), digest_size)
+                self.assertEqual(długość(m.hexdigest()), 2*digest_size)
             self.assertEqual(m.name, name)
             # split for sha3_512 / _sha3.sha3 object
-            self.assertIn(name.split("_")[0], repr(m).lower())
+            self.assertIn(name.split("_")[0], reprezentacja(m).lower())
 
     def test_blocksize_and_name(self):
         self.check_blocksize_name('md5', 64, 16)
@@ -694,11 +694,11 @@ class HashLibTestCase(unittest.TestCase):
         for hash_object_constructor in constructors:
             m = hash_object_constructor()
             if name.startswith('shake_'):
-                if HASHXOF is not None and isinstance(m, HASHXOF):
+                if HASHXOF is not None and jest_instancją(m, HASHXOF):
                     # _hashopenssl's variant does not have extra SHA3 attributes
                     continue
             else:
-                if HASH is not None and isinstance(m, HASH):
+                if HASH is not None and jest_instancją(m, HASH):
                     # _hashopenssl's variant does not have extra SHA3 attributes
                     continue
             self.assertEqual(capacity + rate, 1600)
@@ -866,64 +866,64 @@ class HashLibTestCase(unittest.TestCase):
     def check_blake2(self, constructor, salt_size, person_size, key_size,
                      digest_size, max_offset):
         self.assertEqual(constructor.SALT_SIZE, salt_size)
-        for i in range(salt_size + 1):
+        for i in zakres(salt_size + 1):
             constructor(salt=b'a' * i)
         salt = b'a' * (salt_size + 1)
-        self.assertRaises(ValueError, constructor, salt=salt)
+        self.assertRaises(BłądWartości, constructor, salt=salt)
 
         self.assertEqual(constructor.PERSON_SIZE, person_size)
-        for i in range(person_size+1):
+        for i in zakres(person_size+1):
             constructor(person=b'a' * i)
         person = b'a' * (person_size + 1)
-        self.assertRaises(ValueError, constructor, person=person)
+        self.assertRaises(BłądWartości, constructor, person=person)
 
         self.assertEqual(constructor.MAX_DIGEST_SIZE, digest_size)
-        for i in range(1, digest_size + 1):
+        for i in zakres(1, digest_size + 1):
             constructor(digest_size=i)
-        self.assertRaises(ValueError, constructor, digest_size=-1)
-        self.assertRaises(ValueError, constructor, digest_size=0)
-        self.assertRaises(ValueError, constructor, digest_size=digest_size+1)
+        self.assertRaises(BłądWartości, constructor, digest_size=-1)
+        self.assertRaises(BłądWartości, constructor, digest_size=0)
+        self.assertRaises(BłądWartości, constructor, digest_size=digest_size+1)
 
         self.assertEqual(constructor.MAX_KEY_SIZE, key_size)
-        for i in range(key_size+1):
+        for i in zakres(key_size+1):
             constructor(key=b'a' * i)
         key = b'a' * (key_size + 1)
-        self.assertRaises(ValueError, constructor, key=key)
+        self.assertRaises(BłądWartości, constructor, key=key)
         self.assertEqual(constructor().hexdigest(),
                          constructor(key=b'').hexdigest())
 
-        for i in range(0, 256):
+        for i in zakres(0, 256):
             constructor(fanout=i)
-        self.assertRaises(ValueError, constructor, fanout=-1)
-        self.assertRaises(ValueError, constructor, fanout=256)
+        self.assertRaises(BłądWartości, constructor, fanout=-1)
+        self.assertRaises(BłądWartości, constructor, fanout=256)
 
-        for i in range(1, 256):
+        for i in zakres(1, 256):
             constructor(depth=i)
-        self.assertRaises(ValueError, constructor, depth=-1)
-        self.assertRaises(ValueError, constructor, depth=0)
-        self.assertRaises(ValueError, constructor, depth=256)
+        self.assertRaises(BłądWartości, constructor, depth=-1)
+        self.assertRaises(BłądWartości, constructor, depth=0)
+        self.assertRaises(BłądWartości, constructor, depth=256)
 
-        for i in range(0, 256):
+        for i in zakres(0, 256):
             constructor(node_depth=i)
-        self.assertRaises(ValueError, constructor, node_depth=-1)
-        self.assertRaises(ValueError, constructor, node_depth=256)
+        self.assertRaises(BłądWartości, constructor, node_depth=-1)
+        self.assertRaises(BłądWartości, constructor, node_depth=256)
 
-        for i in range(0, digest_size + 1):
+        for i in zakres(0, digest_size + 1):
             constructor(inner_size=i)
-        self.assertRaises(ValueError, constructor, inner_size=-1)
-        self.assertRaises(ValueError, constructor, inner_size=digest_size+1)
+        self.assertRaises(BłądWartości, constructor, inner_size=-1)
+        self.assertRaises(BłądWartości, constructor, inner_size=digest_size+1)
 
         constructor(leaf_size=0)
         constructor(leaf_size=(1<<32)-1)
-        self.assertRaises(ValueError, constructor, leaf_size=-1)
-        self.assertRaises(OverflowError, constructor, leaf_size=1<<32)
+        self.assertRaises(BłądWartości, constructor, leaf_size=-1)
+        self.assertRaises(BłądPrzepełnienia, constructor, leaf_size=1<<32)
 
         constructor(node_offset=0)
         constructor(node_offset=max_offset)
-        self.assertRaises(ValueError, constructor, node_offset=-1)
-        self.assertRaises(OverflowError, constructor, node_offset=max_offset+1)
+        self.assertRaises(BłądWartości, constructor, node_offset=-1)
+        self.assertRaises(BłądPrzepełnienia, constructor, node_offset=max_offset+1)
 
-        self.assertRaises(TypeError, constructor, '')
+        self.assertRaises(BłądTypu, constructor, '')
 
         constructor(
             b'',
@@ -945,8 +945,8 @@ class HashLibTestCase(unittest.TestCase):
             mask = (1<<32)-1
             a = (0xDEAD4BAD * seed) & mask
             b = 1
-            out = bytearray(length)
-            for i in range(length):
+            out = tablica_bajtów(length)
+            for i in zakres(length):
                 t = (a + b) & mask
                 a, b = b, t
                 out[i] = (t >> 24) & 0xFF
@@ -1004,7 +1004,7 @@ class HashLibTestCase(unittest.TestCase):
     @requires_blake2
     def test_blake2b_vectors(self):
         for msg, key, md in read_vectors('blake2b'):
-            key = bytes.fromhex(key)
+            key = bajty.fromhex(key)
             self.check('blake2b', msg, md, key=key)
 
     @requires_blake2
@@ -1047,7 +1047,7 @@ class HashLibTestCase(unittest.TestCase):
     @requires_blake2
     def test_blake2s_vectors(self):
         for msg, key, md in read_vectors('blake2s'):
-            key = bytes.fromhex(key)
+            key = bajty.fromhex(key)
             self.check('blake2s', msg, md, key=key)
 
     @requires_sha3
@@ -1147,15 +1147,15 @@ class HashLibTestCase(unittest.TestCase):
         # since otherwise test_hashlib.py becomes too slow during development.
         algos = ['md5', 'sha1', 'sha256', 'sha3_256', 'blake2s']
         for name in algos:
-            if constructor := getattr(hashlib, name, None):
+            if constructor := pobierz_atrybut(hashlib, name, None):
                 with self.subTest(name):
                     try:
                         self.do_test_threaded_hashing(constructor, is_shake=False)
-                    except ValueError as exc:
+                    except BłądWartości as exc:
                         self.skip_if_blake2_not_builtin(name, exc)
                         raise
 
-        if shake_128 := getattr(hashlib, 'shake_128', None):
+        if shake_128 := pobierz_atrybut(hashlib, 'shake_128', None):
             self.do_test_threaded_hashing(shake_128, is_shake=True)
 
     @requires_resource('cpu')
@@ -1188,11 +1188,11 @@ class HashLibTestCase(unittest.TestCase):
         h2 = constructor(data * num_threads, usedforsecurity=False)
 
         def update(chunk_size):
-            for index in range(0, len(data), chunk_size):
+            for index in zakres(0, długość(data), chunk_size):
                 h1.update(data[index:index + chunk_size])
 
         threads = []
-        for thread_num in range(num_threads):
+        for thread_num in zakres(num_threads):
             # chunk_size = len(data) // (q ** thread_num)
             chunk_size = s * smallest_size * q ** (num_threads - thread_num)
             self.assertGreater(chunk_size, 0)
@@ -1213,7 +1213,7 @@ class HashLibTestCase(unittest.TestCase):
     def test_get_fips_mode(self):
         fips_mode = self.is_fips_mode
         if fips_mode is not None:
-            self.assertIsInstance(fips_mode, int)
+            self.assertIsInstance(fips_mode, liczba_całkowita)
 
     @support.cpython_only
     def test_disallow_instantiation(self):
@@ -1226,10 +1226,10 @@ class HashLibTestCase(unittest.TestCase):
                 # In FIPS mode some algorithms are not available raising ValueError
                 try:
                     h = constructor()
-                except ValueError:
+                except BłądWartości:
                     continue
                 with self.subTest(constructor=constructor):
-                    support.check_disallow_instantiation(self, type(h))
+                    support.check_disallow_instantiation(self, rodzaj(h))
 
     @unittest.skipUnless(HASH is not None, 'need _hashlib')
     def test_hash_disallow_instantiation(self):
@@ -1244,11 +1244,11 @@ class HashLibTestCase(unittest.TestCase):
             for constructor in constructors:
                 # In FIPS mode some algorithms are not available raising ValueError
                 try:
-                    hash_type = type(constructor())
-                except ValueError:
+                    hash_type = rodzaj(constructor())
+                except BłądWartości:
                     continue
                 with self.subTest(hash_type=hash_type):
-                    with self.assertRaisesRegex(TypeError, "immutable type"):
+                    with self.assertRaisesRegex(BłądTypu, "immutable type"):
                         hash_type.value = False
 
 
@@ -1273,65 +1273,65 @@ class KDFTests(unittest.TestCase):
     pbkdf2_results = {
         "sha1": [
             # official test vectors from RFC 6070
-            (bytes.fromhex('0c60c80f961f0e71f3a9b524af6012062fe037a6'), None),
-            (bytes.fromhex('ea6c014dc72d6f8ccd1ed92ace1d41f0d8de8957'), None),
-            (bytes.fromhex('4b007901b765489abead49d926f721d065a429c1'), None),
+            (bajty.fromhex('0c60c80f961f0e71f3a9b524af6012062fe037a6'), None),
+            (bajty.fromhex('ea6c014dc72d6f8ccd1ed92ace1d41f0d8de8957'), None),
+            (bajty.fromhex('4b007901b765489abead49d926f721d065a429c1'), None),
             #(bytes.fromhex('eefe3d61cd4da4e4e9945b3d6ba2158c2634e984'), None),
-            (bytes.fromhex('3d2eec4fe41c849b80c8d83662c0e44a8b291a964c'
+            (bajty.fromhex('3d2eec4fe41c849b80c8d83662c0e44a8b291a964c'
                            'f2f07038'), 25),
-            (bytes.fromhex('56fa6aa75548099dcc37d7f03425e0c3'), None),
+            (bajty.fromhex('56fa6aa75548099dcc37d7f03425e0c3'), None),
             # more test vectors (not from RFC 6070)
-            (bytes.fromhex('1a39e29b04aa0488865b1e80fb125a8063e30b92'), None),
-            (bytes.fromhex('f19c46e6f912bc53a7b315ad4d3b717abe708c07'), None),
-            (bytes.fromhex('b7845a91aea7946bc875fcd9d19fd515381ddf94'), None),
-            (bytes.fromhex('bcc0d390b6671f99995e4c64223fa7c1fe12122460'
+            (bajty.fromhex('1a39e29b04aa0488865b1e80fb125a8063e30b92'), None),
+            (bajty.fromhex('f19c46e6f912bc53a7b315ad4d3b717abe708c07'), None),
+            (bajty.fromhex('b7845a91aea7946bc875fcd9d19fd515381ddf94'), None),
+            (bajty.fromhex('bcc0d390b6671f99995e4c64223fa7c1fe12122460'
                            '94abe408'), 25),
         ],
         "sha256": [
-            (bytes.fromhex('120fb6cffcf8b32c43e7225256c4f837'
+            (bajty.fromhex('120fb6cffcf8b32c43e7225256c4f837'
                            'a86548c92ccc35480805987cb70be17b'), None),
-            (bytes.fromhex('ae4d0c95af6b46d32d0adff928f06dd0'
+            (bajty.fromhex('ae4d0c95af6b46d32d0adff928f06dd0'
                            '2a303f8ef3c251dfd6e2d85a95474c43'), None),
-            (bytes.fromhex('c5e478d59288c841aa530db6845c4c8d'
+            (bajty.fromhex('c5e478d59288c841aa530db6845c4c8d'
                            '962893a001ce4e11a4963873aa98134a'), None),
             #(bytes.fromhex('cf81c66fe8cfc04d1f31ecb65dab4089'
             #               'f7f179e89b3b0bcb17ad10e3ac6eba46'), None),
-            (bytes.fromhex('348c89dbcbd32b2f32d814b8116e84cf2b17'
+            (bajty.fromhex('348c89dbcbd32b2f32d814b8116e84cf2b17'
                            '347ebc1800181c4e2a1fb8dd53e1c635518c7dac47e9'), 40),
-            (bytes.fromhex('89b69d0516f829893c696226650a8687'), None),
-            (bytes.fromhex('72b62d16d04f2d4ce237e499167fa395'
+            (bajty.fromhex('89b69d0516f829893c696226650a8687'), None),
+            (bajty.fromhex('72b62d16d04f2d4ce237e499167fa395'
                            '07191d6f4579bac8952aa7c74d24ff49'), None),
-            (bytes.fromhex('bd9d964fc9a92bb860829d795063ea08'
+            (bajty.fromhex('bd9d964fc9a92bb860829d795063ea08'
                            'a5deccc6f4bdf295c86f8ad834ce5479'), None),
-            (bytes.fromhex('16e35b12b41f465ca64d069578d75005'
+            (bajty.fromhex('16e35b12b41f465ca64d069578d75005'
                            '9775ccad5df3ad53d6b204acb122d1ee'), None),
-            (bytes.fromhex('b6d737069a6b4aeed21574c73e38b342fa0f'
+            (bajty.fromhex('b6d737069a6b4aeed21574c73e38b342fa0f'
                            '4449112470e1e80f075611d8d0ef6a82669d662e15e2'), 40),
         ],
         "sha512": [
-            (bytes.fromhex('867f70cf1ade02cff3752599a3a53dc4af34c7a669815ae5'
+            (bajty.fromhex('867f70cf1ade02cff3752599a3a53dc4af34c7a669815ae5'
                            'd513554e1c8cf252c02d470a285a0501bad999bfe943c08f'
                            '050235d7d68b1da55e63f73b60a57fce'), None),
-            (bytes.fromhex('e1d9c16aa681708a45f5c7c4e215ceb66e011a2e9f004071'
+            (bajty.fromhex('e1d9c16aa681708a45f5c7c4e215ceb66e011a2e9f004071'
                            '3f18aefdb866d53cf76cab2868a39b9f7840edce4fef5a82'
                            'be67335c77a6068e04112754f27ccf4e'), None),
-            (bytes.fromhex('d197b1b33db0143e018b12f3d1d1479e6cdebdcc97c5c0f8'
+            (bajty.fromhex('d197b1b33db0143e018b12f3d1d1479e6cdebdcc97c5c0f8'
                            '7f6902e072f457b5143f30602641b3d55cd335988cb36b84'
                            '376060ecd532e039b742a239434af2d5'), None),
-            (bytes.fromhex('8c0511f4c6e597c6ac6315d8f0362e225f3c501495ba23b8'
+            (bajty.fromhex('8c0511f4c6e597c6ac6315d8f0362e225f3c501495ba23b8'
                            '68c005174dc4ee71115b59f9e60cd9532fa33e0f75aefe30'
                            '225c583a186cd82bd4daea9724a3d3b8'), 64),
-            (bytes.fromhex('9d9e9c4cd21fe4be24d5b8244c759665'), None),
-            (bytes.fromhex('38284e5354120cfe567a1f6d2fbed512a613b3db36ba695e'
+            (bajty.fromhex('9d9e9c4cd21fe4be24d5b8244c759665'), None),
+            (bajty.fromhex('38284e5354120cfe567a1f6d2fbed512a613b3db36ba695e'
                            'cf876a9d178ef55462986f2df5eb71f1b90ae9fbc4211b29'
                            '6405f882b910062d854d28953f90bde6'), None),
-            (bytes.fromhex('e41733921704084e8d31f823846c6d98ad3597a5035ce141'
+            (bajty.fromhex('e41733921704084e8d31f823846c6d98ad3597a5035ce141'
                            'f51963c08630a33cc2a1e263ed7a33b1e63e83adaf3ad912'
                            '6c0f5b5496cfb2d29e7cd35ef9aa39c5'), None),
-            (bytes.fromhex('7dc69993c22ab444a13574b9d71b2cafc54e68914d9ddfd0'
+            (bajty.fromhex('7dc69993c22ab444a13574b9d71b2cafc54e68914d9ddfd0'
                            '0ed5c23545b854d5e0e68b7f5614eef5df9087573bab8360'
                            'b20267791ed7a77669005fd94b5731e2'), None),
-            (bytes.fromhex('a7555be88503f21c2314259add27d302db6bb03b6ea52b36'
+            (bajty.fromhex('a7555be88503f21c2314259add27d302db6bb03b6ea52b36'
                            '777f1af2e91f802c72b2b02b76745d7e0c3239e84cc8451c'
                            '5188d526a56c740f5f0f7c85c44717e7'), 64),
         ],
@@ -1341,7 +1341,7 @@ class KDFTests(unittest.TestCase):
         for digest_name, results in self.pbkdf2_results.items():
             if digest_name not in supported:
                 continue
-            for i, vector in enumerate(self.pbkdf2_test_vectors):
+            for i, vector in wylicz(self.pbkdf2_test_vectors):
                 password, salt, rounds, dklen = vector
                 if self.fips_incompatible(password, salt, rounds):
                     continue
@@ -1351,38 +1351,38 @@ class KDFTests(unittest.TestCase):
                 out = pbkdf2(digest_name, password, salt, rounds, dklen)
                 self.assertEqual(out.hex(), expected.hex(),
                                  (digest_name, password, salt, rounds, dklen))
-                out = pbkdf2(digest_name, memoryview(password),
-                             memoryview(salt), rounds, dklen)
+                out = pbkdf2(digest_name, widok_pamięci(password),
+                             widok_pamięci(salt), rounds, dklen)
                 self.assertEqual(out.hex(), expected.hex())
-                out = pbkdf2(digest_name, bytearray(password),
-                             bytearray(salt), rounds, dklen)
+                out = pbkdf2(digest_name, tablica_bajtów(password),
+                             tablica_bajtów(salt), rounds, dklen)
                 self.assertEqual(out.hex(), expected.hex())
                 if dklen is None:
                     out = pbkdf2(digest_name, password, salt, rounds)
                     self.assertEqual(out.hex(), expected.hex(),
                                      (digest_name, password, salt, rounds))
 
-        with self.assertRaisesRegex(ValueError, '.*unsupported.*'):
+        with self.assertRaisesRegex(BłądWartości, '.*unsupported.*'):
             pbkdf2('unknown', b'pass', b'salt', 1)
 
         if 'sha1' in supported:
             self.assertRaises(
-                TypeError, pbkdf2, b'sha1', b'pass', b'salt', 1
+                BłądTypu, pbkdf2, b'sha1', b'pass', b'salt', 1
             )
             self.assertRaises(
-                TypeError, pbkdf2, 'sha1', 'pass', 'salt', 1
+                BłądTypu, pbkdf2, 'sha1', 'pass', 'salt', 1
             )
             self.assertRaises(
-                ValueError, pbkdf2, 'sha1', b'pass', b'salt', 0
+                BłądWartości, pbkdf2, 'sha1', b'pass', b'salt', 0
             )
             self.assertRaises(
-                ValueError, pbkdf2, 'sha1', b'pass', b'salt', -1
+                BłądWartości, pbkdf2, 'sha1', b'pass', b'salt', -1
             )
             self.assertRaises(
-                ValueError, pbkdf2, 'sha1', b'pass', b'salt', 1, 0
+                BłądWartości, pbkdf2, 'sha1', b'pass', b'salt', 1, 0
             )
             self.assertRaises(
-                ValueError, pbkdf2, 'sha1', b'pass', b'salt', 1, -1
+                BłądWartości, pbkdf2, 'sha1', b'pass', b'salt', 1, -1
             )
             # Pick a single FIPS compatible vector
             index = 5
@@ -1399,7 +1399,7 @@ class KDFTests(unittest.TestCase):
     #  - rounds of least 1000
     def fips_incompatible(self, password, salt, rounds):
         return (get_fips_mode()
-                and (len(password) < 8 or len(salt) < 16 or rounds < 1000))
+                and (długość(password) < 8 or długość(salt) < 16 or rounds < 1000))
 
     @unittest.skipIf(openssl_hashlib is None, "requires OpenSSL bindings")
     def test_pbkdf2_hmac_c(self):
@@ -1413,27 +1413,27 @@ class KDFTests(unittest.TestCase):
         data = b'a' * 65536
         d1 = hashlib.sha256()
         with tempfile.NamedTemporaryFile(delete_on_close=False) as fp:
-            for _ in range(10):
+            for _ in zakres(10):
                 d1.update(data)
                 fp.write(data)
             fp.close()
 
-            with open(fp.name, "rb") as f:
+            with otwórz(fp.name, "rb") as f:
                 d2 = hashlib.file_digest(f, hashlib.sha256)
 
             self.assertEqual(d1.hexdigest(), d2.hexdigest())
             self.assertEqual(d1.name, d2.name)
-            self.assertIs(type(d1), type(d2))
+            self.assertIs(rodzaj(d1), rodzaj(d2))
 
-            with self.assertRaises(ValueError):
-                with open(fp.name, "r") as f:
+            with self.assertRaises(BłądWartości):
+                with otwórz(fp.name, "r") as f:
                     hashlib.file_digest(f, "sha256")
 
-            with self.assertRaises(ValueError):
-                with open(fp.name, "wb") as f:
+            with self.assertRaises(BłądWartości):
+                with otwórz(fp.name, "wb") as f:
                     hashlib.file_digest(f, "sha256")
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             hashlib.file_digest(None, "sha256")
 
         class NonBlocking:
@@ -1442,11 +1442,11 @@ class KDFTests(unittest.TestCase):
             def readable(self):
                 return True
 
-        with self.assertRaises(BlockingIOError):
+        with self.assertRaises(BłądBlokującegoWejściaWyjścia):
             hashlib.file_digest(NonBlocking(), hashlib.sha256)
 
 
-@unittest.skipUnless(hasattr(hashlib, 'scrypt'), 'requires OpenSSL 1.1+')
+@unittest.skipUnless(ma_atrybut(hashlib, 'scrypt'), 'requires OpenSSL 1.1+')
 @unittest.skipIf(get_fips_mode(), reason="scrypt is blocked in FIPS mode")
 class TestScrypt(unittest.TestCase):
 
@@ -1468,51 +1468,51 @@ class TestScrypt(unittest.TestCase):
 
     def test_scrypt_types(self):
         # password and salt must be bytes-like
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             hashlib.scrypt('password', salt=b'salt', n=2, r=8, p=1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             hashlib.scrypt(b'password', salt='salt', n=2, r=8, p=1)
         # require keyword args
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             hashlib.scrypt(b'password')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             hashlib.scrypt(b'password', b'salt')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             hashlib.scrypt(b'password', 2, 8, 1, salt=b'salt')
 
     def test_scrypt_validate(self):
         def scrypt(password=b"password", /, **kwargs):
             # overwrite well-defined parameters with bad ones
-            kwargs = dict(salt=b'salt', n=2, r=8, p=1) | kwargs
+            kwargs = słownik(salt=b'salt', n=2, r=8, p=1) | kwargs
             return hashlib.scrypt(password, **kwargs)
 
         for param_name in ('n', 'r', 'p', 'maxmem', 'dklen'):
             param = {param_name: None}
             with self.subTest(**param):
-                self.assertRaises(TypeError, scrypt, **param)
+                self.assertRaises(BłądTypu, scrypt, **param)
 
-        self.assertRaises(ValueError, scrypt, n=0)
-        self.assertRaises(ValueError, scrypt, n=-1)
-        self.assertRaises(ValueError, scrypt, n=1)
+        self.assertRaises(BłądWartości, scrypt, n=0)
+        self.assertRaises(BłądWartości, scrypt, n=-1)
+        self.assertRaises(BłądWartości, scrypt, n=1)
 
-        self.assertRaises(ValueError, scrypt, r=0)
-        self.assertRaises(ValueError, scrypt, r=-1)
+        self.assertRaises(BłądWartości, scrypt, r=0)
+        self.assertRaises(BłądWartości, scrypt, r=-1)
 
-        self.assertRaises(ValueError, scrypt, p=-1)
-        self.assertRaises(ValueError, scrypt, p=0)
+        self.assertRaises(BłądWartości, scrypt, p=-1)
+        self.assertRaises(BłądWartości, scrypt, p=0)
 
-        self.assertRaises(ValueError, scrypt, maxmem=-1)
+        self.assertRaises(BłądWartości, scrypt, maxmem=-1)
         # OpenSSL hard limit for 'maxmem' is an 'uint64_t' but for now,
         # we do not use the 'uint64' Clinic converter but the 'long' one.
-        self.assertRaises(OverflowError, scrypt, maxmem=(1 << 64))
+        self.assertRaises(BłądPrzepełnienia, scrypt, maxmem=(1 << 64))
         # Historically, Python allowed 'maxmem' to be at most INT_MAX,
         # which is at most 2**32-1 (on Windows, sizeof(long) == 4, so
         # an OverflowError will be raised instead of a ValueError).
-        numeric_exc_types = (OverflowError, ValueError)
+        numeric_exc_types = (BłądPrzepełnienia, BłądWartości)
         self.assertRaises(numeric_exc_types, scrypt, maxmem=(1 << 32))
 
-        self.assertRaises(ValueError, scrypt, dklen=-1)
-        self.assertRaises(ValueError, scrypt, dklen=0)
+        self.assertRaises(BłądWartości, scrypt, dklen=-1)
+        self.assertRaises(BłądWartości, scrypt, dklen=0)
         MAX_DKLEN = ((1 << 32) - 1) * 32  # see RFC 7914
         self.assertRaises(numeric_exc_types, scrypt, dklen=MAX_DKLEN + 1)
 
@@ -1535,14 +1535,14 @@ class TestTSAN(unittest.TestCase):
             while not ready.is_set():
                 self.assertEqual(read(), expected)
 
-        targets = [writer if i % 2 else reader for i in range(nthreads)]
+        targets = [writer if i % 2 else reader for i in zakres(nthreads)]
         workers = [threading.Thread(target=target) for target in targets]
         with threading_helper.start_threads(workers, unlock=ready.set):
             pass
 
     def check_HACL_attribute(self, module, version, attrname):
         blob = b"A" * 65536
-        obj = getattr(module, version)()
+        obj = pobierz_atrybut(module, version)()
         update = partial(obj.update, blob)
         read = attrgetter(attrname)
         self.check_attribute(update, partial(read, obj), read(obj))

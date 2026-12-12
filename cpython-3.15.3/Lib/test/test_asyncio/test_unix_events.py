@@ -42,7 +42,7 @@ def EXITCODE(exitcode):
 
 def SIGNAL(signum):
     if not 1 <= signum <= 68:
-        raise AssertionError(f'invalid signum {signum}')
+        raise BłądWarunku(f'invalid signum {signum}')
     return 32768 - signum
 
 
@@ -59,15 +59,15 @@ def close_pipe_transport(transport):
 class SelectorEventLoopSignalTests(test_utils.TestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = asyncio.SelectorEventLoop()
         self.set_event_loop(self.loop)
 
     def test_check_signal(self):
         self.assertRaises(
-            TypeError, self.loop._check_signal, '1')
+            BłądTypu, self.loop._check_signal, '1')
         self.assertRaises(
-            ValueError, self.loop._check_signal, signal.NSIG + 1)
+            BłądWartości, self.loop._check_signal, signal.NSIG + 1)
 
     def test_handle_signal_no_handler(self):
         self.loop._handle_signal(signal.NSIG + 1)
@@ -85,10 +85,10 @@ class SelectorEventLoopSignalTests(test_utils.TestCase):
     def test_add_signal_handler_setup_error(self, m_signal):
         m_signal.NSIG = signal.NSIG
         m_signal.valid_signals = signal.valid_signals
-        m_signal.set_wakeup_fd.side_effect = ValueError
+        m_signal.set_wakeup_fd.side_effect = BłądWartości
 
         self.assertRaises(
-            RuntimeError,
+            BłądWykonania,
             self.loop.add_signal_handler,
             signal.SIGINT, lambda: True)
 
@@ -105,7 +105,7 @@ class SelectorEventLoopSignalTests(test_utils.TestCase):
         self.addCleanup(coro_obj.close)
         for func in (coro_func, coro_obj):
             self.assertRaisesRegex(
-                TypeError, 'coroutines cannot be used with add_signal_handler',
+                BłądTypu, 'coroutines cannot be used with add_signal_handler',
                 self.loop.add_signal_handler,
                 signal.SIGINT, func)
 
@@ -127,10 +127,10 @@ class SelectorEventLoopSignalTests(test_utils.TestCase):
 
         def set_wakeup_fd(fd):
             if fd == -1:
-                raise ValueError()
+                raise BłądWartości()
         m_signal.set_wakeup_fd = set_wakeup_fd
 
-        class Err(OSError):
+        class Err(BłądSystemuOperacyjnego):
             errno = errno.EFAULT
         m_signal.signal.side_effect = Err
 
@@ -145,13 +145,13 @@ class SelectorEventLoopSignalTests(test_utils.TestCase):
         m_signal.NSIG = signal.NSIG
         m_signal.valid_signals = signal.valid_signals
 
-        class Err(OSError):
+        class Err(BłądSystemuOperacyjnego):
             errno = errno.EINVAL
         m_signal.signal.side_effect = Err
 
         self.loop._signal_handlers[signal.SIGHUP] = lambda: True
         self.assertRaises(
-            RuntimeError,
+            BłądWykonania,
             self.loop.add_signal_handler,
             signal.SIGINT, lambda: True)
         self.assertFalse(m_logging.info.called)
@@ -160,14 +160,14 @@ class SelectorEventLoopSignalTests(test_utils.TestCase):
     @mock.patch('asyncio.unix_events.signal')
     @mock.patch('asyncio.base_events.logger')
     def test_add_signal_handler_install_error3(self, m_logging, m_signal):
-        class Err(OSError):
+        class Err(BłądSystemuOperacyjnego):
             errno = errno.EINVAL
         m_signal.signal.side_effect = Err
         m_signal.NSIG = signal.NSIG
         m_signal.valid_signals = signal.valid_signals
 
         self.assertRaises(
-            RuntimeError,
+            BłądWykonania,
             self.loop.add_signal_handler,
             signal.SIGINT, lambda: True)
         self.assertFalse(m_logging.info.called)
@@ -194,7 +194,7 @@ class SelectorEventLoopSignalTests(test_utils.TestCase):
         m_signal.valid_signals = signal.valid_signals
 
         self.loop.add_signal_handler(signal.SIGINT, lambda: True)
-        self.loop._signal_handlers[signal.SIGHUP] = object()
+        self.loop._signal_handlers[signal.SIGHUP] = obiekt()
         m_signal.set_wakeup_fd.reset_mock()
 
         self.assertTrue(
@@ -212,7 +212,7 @@ class SelectorEventLoopSignalTests(test_utils.TestCase):
         m_signal.valid_signals = signal.valid_signals
         self.loop.add_signal_handler(signal.SIGHUP, lambda: True)
 
-        m_signal.set_wakeup_fd.side_effect = ValueError
+        m_signal.set_wakeup_fd.side_effect = BłądWartości
 
         self.loop.remove_signal_handler(signal.SIGHUP)
         self.assertTrue(m_logging.info)
@@ -223,10 +223,10 @@ class SelectorEventLoopSignalTests(test_utils.TestCase):
         m_signal.valid_signals = signal.valid_signals
         self.loop.add_signal_handler(signal.SIGHUP, lambda: True)
 
-        m_signal.signal.side_effect = OSError
+        m_signal.signal.side_effect = BłądSystemuOperacyjnego
 
         self.assertRaises(
-            OSError, self.loop.remove_signal_handler, signal.SIGHUP)
+            BłądSystemuOperacyjnego, self.loop.remove_signal_handler, signal.SIGHUP)
 
     @mock.patch('asyncio.unix_events.signal')
     def test_remove_signal_handler_error2(self, m_signal):
@@ -234,12 +234,12 @@ class SelectorEventLoopSignalTests(test_utils.TestCase):
         m_signal.valid_signals = signal.valid_signals
         self.loop.add_signal_handler(signal.SIGHUP, lambda: True)
 
-        class Err(OSError):
+        class Err(BłądSystemuOperacyjnego):
             errno = errno.EINVAL
         m_signal.signal.side_effect = Err
 
         self.assertRaises(
-            RuntimeError, self.loop.remove_signal_handler, signal.SIGHUP)
+            BłądWykonania, self.loop.remove_signal_handler, signal.SIGHUP)
 
     @mock.patch('asyncio.unix_events.signal')
     def test_close(self, m_signal):
@@ -249,13 +249,13 @@ class SelectorEventLoopSignalTests(test_utils.TestCase):
         self.loop.add_signal_handler(signal.SIGHUP, lambda: True)
         self.loop.add_signal_handler(signal.SIGCHLD, lambda: True)
 
-        self.assertEqual(len(self.loop._signal_handlers), 2)
+        self.assertEqual(długość(self.loop._signal_handlers), 2)
 
         m_signal.set_wakeup_fd.reset_mock()
 
         self.loop.close()
 
-        self.assertEqual(len(self.loop._signal_handlers), 0)
+        self.assertEqual(długość(self.loop._signal_handlers), 0)
         m_signal.set_wakeup_fd.assert_called_once_with(-1)
 
     @mock.patch('asyncio.unix_events.sys')
@@ -265,24 +265,24 @@ class SelectorEventLoopSignalTests(test_utils.TestCase):
         m_signal.valid_signals = signal.valid_signals
         self.loop.add_signal_handler(signal.SIGHUP, lambda: True)
 
-        self.assertEqual(len(self.loop._signal_handlers), 1)
+        self.assertEqual(długość(self.loop._signal_handlers), 1)
         m_sys.is_finalizing.return_value = True
         m_signal.signal.reset_mock()
 
-        with self.assertWarnsRegex(ResourceWarning,
+        with self.assertWarnsRegex(OstrzeżenieZasobów,
                                    "skipping signal handlers removal"):
             self.loop.close()
 
-        self.assertEqual(len(self.loop._signal_handlers), 0)
+        self.assertEqual(długość(self.loop._signal_handlers), 0)
         self.assertFalse(m_signal.signal.called)
 
 
-@unittest.skipUnless(hasattr(socket, 'AF_UNIX'),
+@unittest.skipUnless(ma_atrybut(socket, 'AF_UNIX'),
                      'UNIX Sockets are not supported')
 class SelectorEventLoopUnixSocketTests(test_utils.TestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = asyncio.SelectorEventLoop()
         self.set_event_loop(self.loop)
 
@@ -312,7 +312,7 @@ class SelectorEventLoopUnixSocketTests(test_utils.TestCase):
         with test_utils.unix_socket_path() as path:
             path = os_helper.FakePath(path)
             coro = self.loop.create_unix_connection(lambda: None, path)
-            with self.assertRaises(FileNotFoundError):
+            with self.assertRaises(NieZnalezionoPliku):
                 # If path-like object weren't supported, the exception would be
                 # different.
                 self.loop.run_until_complete(coro)
@@ -321,23 +321,23 @@ class SelectorEventLoopUnixSocketTests(test_utils.TestCase):
         path = test_utils.gen_unix_socket_path()
         self.addCleanup(os_helper.unlink, path)
         # create the file
-        open(path, "wb").close()
+        otwórz(path, "wb").close()
 
         coro = self.loop.create_unix_server(lambda: None, path)
-        with self.assertRaisesRegex(OSError,
+        with self.assertRaisesRegex(BłądSystemuOperacyjnego,
                                     'Address.*is already in use'):
             self.loop.run_until_complete(coro)
 
     def test_create_unix_server_ssl_bool(self):
         coro = self.loop.create_unix_server(lambda: None, path='spam',
                                             ssl=True)
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                     'ssl argument must be an SSLContext'):
             self.loop.run_until_complete(coro)
 
     def test_create_unix_server_nopath_nosock(self):
         coro = self.loop.create_unix_server(lambda: None, path=None)
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     'path was not specified, and no sock'):
             self.loop.run_until_complete(coro)
 
@@ -346,7 +346,7 @@ class SelectorEventLoopUnixSocketTests(test_utils.TestCase):
         with sock:
             coro = self.loop.create_unix_server(lambda: None, path=None,
                                                 sock=sock)
-            with self.assertRaisesRegex(ValueError,
+            with self.assertRaisesRegex(BłądWartości,
                                         'A UNIX Domain Stream.*was expected'):
                 self.loop.run_until_complete(coro)
 
@@ -355,11 +355,11 @@ class SelectorEventLoopUnixSocketTests(test_utils.TestCase):
         with sock:
             coro = self.loop.create_unix_server(lambda: None, path=None,
                                                 sock=sock)
-            with self.assertRaisesRegex(ValueError,
+            with self.assertRaisesRegex(BłądWartości,
                                         'A UNIX Domain Stream.*was expected'):
                 self.loop.run_until_complete(coro)
 
-    @unittest.skipUnless(hasattr(socket, 'SOCK_NONBLOCK'),
+    @unittest.skipUnless(ma_atrybut(socket, 'SOCK_NONBLOCK'),
                          'no socket.SOCK_NONBLOCK (linux only)')
     @socket_helper.skip_unless_bind_unix_socket
     def test_create_unix_server_path_stream_bittype(self):
@@ -380,7 +380,7 @@ class SelectorEventLoopUnixSocketTests(test_utils.TestCase):
         coro = self.loop.create_unix_server(lambda: None, path='spam',
                                             ssl_handshake_timeout=1)
         with self.assertRaisesRegex(
-                ValueError,
+                BłądWartości,
                 'ssl_handshake_timeout is only meaningful with ssl'):
             self.loop.run_until_complete(coro)
 
@@ -389,7 +389,7 @@ class SelectorEventLoopUnixSocketTests(test_utils.TestCase):
         with sock:
             coro = self.loop.create_unix_connection(lambda: None,
                                                     sock=sock)
-            with self.assertRaisesRegex(ValueError,
+            with self.assertRaisesRegex(BłądWartości,
                                         'A UNIX Domain Stream.*was expected'):
                 self.loop.run_until_complete(coro)
 
@@ -399,35 +399,35 @@ class SelectorEventLoopUnixSocketTests(test_utils.TestCase):
         sock = mock.Mock()
         m_socket.socket.return_value = sock
 
-        sock.bind.side_effect = OSError
+        sock.bind.side_effect = BłądSystemuOperacyjnego
         coro = self.loop.create_unix_server(lambda: None, path="/test")
-        with self.assertRaises(OSError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             self.loop.run_until_complete(coro)
         self.assertTrue(sock.close.called)
 
-        sock.bind.side_effect = MemoryError
+        sock.bind.side_effect = BłądPamięci
         coro = self.loop.create_unix_server(lambda: None, path="/test")
-        with self.assertRaises(MemoryError):
+        with self.assertRaises(BłądPamięci):
             self.loop.run_until_complete(coro)
         self.assertTrue(sock.close.called)
 
     def test_create_unix_connection_path_sock(self):
         coro = self.loop.create_unix_connection(
-            lambda: None, os.devnull, sock=object())
-        with self.assertRaisesRegex(ValueError, 'path and sock can not be'):
+            lambda: None, os.devnull, sock=obiekt())
+        with self.assertRaisesRegex(BłądWartości, 'path and sock can not be'):
             self.loop.run_until_complete(coro)
 
     def test_create_unix_connection_nopath_nosock(self):
         coro = self.loop.create_unix_connection(
             lambda: None, None)
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     'no path and sock were specified'):
             self.loop.run_until_complete(coro)
 
     def test_create_unix_connection_nossl_serverhost(self):
         coro = self.loop.create_unix_connection(
             lambda: None, os.devnull, server_hostname='spam')
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     'server_hostname is only meaningful'):
             self.loop.run_until_complete(coro)
 
@@ -436,7 +436,7 @@ class SelectorEventLoopUnixSocketTests(test_utils.TestCase):
             lambda: None, os.devnull, ssl=True)
 
         with self.assertRaisesRegex(
-            ValueError, 'you have to pass server_hostname when using ssl'):
+            BłądWartości, 'you have to pass server_hostname when using ssl'):
 
             self.loop.run_until_complete(coro)
 
@@ -444,12 +444,12 @@ class SelectorEventLoopUnixSocketTests(test_utils.TestCase):
         coro = self.loop.create_unix_connection(lambda: None, path='spam',
                                             ssl_handshake_timeout=1)
         with self.assertRaisesRegex(
-                ValueError,
+                BłądWartości,
                 'ssl_handshake_timeout is only meaningful with ssl'):
             self.loop.run_until_complete(coro)
 
 
-@unittest.skipUnless(hasattr(os, 'sendfile'),
+@unittest.skipUnless(ma_atrybut(os, 'sendfile'),
                      'sendfile is not supported')
 class SelectorEventLoopUnixSockSendfileTests(test_utils.TestCase):
     DATA = b"12345abcde" * 16 * 1024  # 160 KiB
@@ -459,7 +459,7 @@ class SelectorEventLoopUnixSockSendfileTests(test_utils.TestCase):
         def __init__(self, loop):
             self.started = False
             self.closed = False
-            self.data = bytearray()
+            self.data = tablica_bajtów()
             self.fut = loop.create_future()
             self.transport = None
             self._ready = loop.create_future()
@@ -479,23 +479,23 @@ class SelectorEventLoopUnixSockSendfileTests(test_utils.TestCase):
         async def wait_closed(self):
             await self.fut
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
-        with open(os_helper.TESTFN, 'wb') as fp:
+        with otwórz(os_helper.TESTFN, 'wb') as fp:
             fp.write(cls.DATA)
-        super().setUpClass()
+        nadklasa().setUpClass()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         os_helper.unlink(os_helper.TESTFN)
-        super().tearDownClass()
+        nadklasa().tearDownClass()
 
     def setUp(self):
         self.loop = asyncio.new_event_loop()
         self.set_event_loop(self.loop)
-        self.file = open(os_helper.TESTFN, 'rb')
+        self.file = otwórz(os_helper.TESTFN, 'rb')
         self.addCleanup(self.file.close)
-        super().setUp()
+        nadklasa().setUp()
 
     def make_socket(self, cleanup=True):
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -542,7 +542,7 @@ class SelectorEventLoopUnixSockSendfileTests(test_utils.TestCase):
 
     def test_sock_sendfile_not_a_file(self):
         sock, proto = self.prepare()
-        f = object()
+        f = obiekt()
         with self.assertRaisesRegex(asyncio.SendfileNotAvailableError,
                                     "not a regular file"):
             self.run_loop(self.loop._sock_sendfile_native(sock, f,
@@ -574,11 +574,11 @@ class SelectorEventLoopUnixSockSendfileTests(test_utils.TestCase):
         fut = self.loop.create_future()
         fileno = self.file.fileno()
         self.loop._sock_sendfile_native_impl(fut, None, sock, fileno,
-                                             0, None, len(self.DATA), 0)
+                                             0, None, długość(self.DATA), 0)
         fut.cancel()
         with contextlib.suppress(asyncio.CancelledError):
             self.run_loop(fut)
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             self.loop._selector.get_key(sock)
 
     def test_sock_sendfile_cancel2(self):
@@ -587,11 +587,11 @@ class SelectorEventLoopUnixSockSendfileTests(test_utils.TestCase):
         fut = self.loop.create_future()
         fileno = self.file.fileno()
         self.loop._sock_sendfile_native_impl(fut, None, sock, fileno,
-                                             0, None, len(self.DATA), 0)
+                                             0, None, długość(self.DATA), 0)
         fut.cancel()
         self.loop._sock_sendfile_native_impl(fut, sock.fileno(), sock, fileno,
-                                             0, None, len(self.DATA), 0)
-        with self.assertRaises(KeyError):
+                                             0, None, długość(self.DATA), 0)
+        with self.assertRaises(BłądKlucza):
             self.loop._selector.get_key(sock)
 
     def test_sock_sendfile_blocking_error(self):
@@ -600,9 +600,9 @@ class SelectorEventLoopUnixSockSendfileTests(test_utils.TestCase):
         fileno = self.file.fileno()
         fut = mock.Mock()
         fut.cancelled.return_value = False
-        with mock.patch('os.sendfile', side_effect=BlockingIOError()):
+        with mock.patch('os.sendfile', side_effect=BłądBlokującegoWejściaWyjścia()):
             self.loop._sock_sendfile_native_impl(fut, None, sock, fileno,
-                                                 0, None, len(self.DATA), 0)
+                                                 0, None, długość(self.DATA), 0)
         key = self.loop._selector.get_key(sock)
         self.assertIsNotNone(key)
         fut.add_done_callback.assert_called_once_with(mock.ANY)
@@ -612,10 +612,10 @@ class SelectorEventLoopUnixSockSendfileTests(test_utils.TestCase):
 
         fileno = self.file.fileno()
         fut = self.loop.create_future()
-        with mock.patch('os.sendfile', side_effect=OSError()):
+        with mock.patch('os.sendfile', side_effect=BłądSystemuOperacyjnego()):
             self.loop._sock_sendfile_native_impl(fut, None, sock, fileno,
-                                                 0, None, len(self.DATA), 0)
-        with self.assertRaises(KeyError):
+                                                 0, None, długość(self.DATA), 0)
+        with self.assertRaises(BłądKlucza):
             self.loop._selector.get_key(sock)
         exc = fut.exception()
         self.assertIsInstance(exc, asyncio.SendfileNotAvailableError)
@@ -626,13 +626,13 @@ class SelectorEventLoopUnixSockSendfileTests(test_utils.TestCase):
 
         fileno = self.file.fileno()
         fut = self.loop.create_future()
-        err = OSError()
+        err = BłądSystemuOperacyjnego()
         with mock.patch('os.sendfile', side_effect=err):
             self.loop._sock_sendfile_native_impl(fut, sock.fileno(),
                                                  sock, fileno,
-                                                 1000, None, len(self.DATA),
+                                                 1000, None, długość(self.DATA),
                                                  1000)
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             self.loop._selector.get_key(sock)
         exc = fut.exception()
         self.assertIs(exc, err)
@@ -647,9 +647,9 @@ class SelectorEventLoopUnixSockSendfileTests(test_utils.TestCase):
         with mock.patch('os.sendfile', side_effect=err):
             self.loop._sock_sendfile_native_impl(fut, sock.fileno(),
                                                  sock, fileno,
-                                                 1000, None, len(self.DATA),
+                                                 1000, None, długość(self.DATA),
                                                  1000)
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             self.loop._selector.get_key(sock)
         exc = fut.exception()
         self.assertIs(exc, err)
@@ -659,7 +659,7 @@ class SelectorEventLoopUnixSockSendfileTests(test_utils.TestCase):
 class UnixReadPipeTransportTests(test_utils.TestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = self.new_test_loop()
         self.protocol = test_utils.make_test_protocol(asyncio.Protocol)
         self.pipe = mock.Mock(spec_set=io.RawIOBase)
@@ -716,7 +716,7 @@ class UnixReadPipeTransportTests(test_utils.TestCase):
     @mock.patch('os.read')
     def test__read_ready_blocked(self, m_read):
         tr = self.read_pipe_transport()
-        m_read.side_effect = BlockingIOError
+        m_read.side_effect = BłądBlokującegoWejściaWyjścia
         tr._read_ready()
 
         m_read.assert_called_with(5, tr.max_size)
@@ -727,7 +727,7 @@ class UnixReadPipeTransportTests(test_utils.TestCase):
     @mock.patch('os.read')
     def test__read_ready_error(self, m_read, m_logexc):
         tr = self.read_pipe_transport()
-        err = OSError()
+        err = BłądSystemuOperacyjnego()
         m_read.side_effect = err
         tr._close = mock.Mock()
         tr._read_ready()
@@ -738,7 +738,7 @@ class UnixReadPipeTransportTests(test_utils.TestCase):
             test_utils.MockPattern(
                 'Fatal read error on pipe transport'
                 '\nprotocol:.*\ntransport:.*'),
-            exc_info=(OSError, MOCK_ANY, MOCK_ANY))
+            exc_info=(BłądSystemuOperacyjnego, MOCK_ANY, MOCK_ANY))
 
     @mock.patch('os.read')
     def test_pause_reading(self, m_read):
@@ -773,7 +773,7 @@ class UnixReadPipeTransportTests(test_utils.TestCase):
     @mock.patch('os.read')
     def test__close(self, m_read):
         tr = self.read_pipe_transport()
-        err = object()
+        err = obiekt()
         tr._close(err)
         self.assertTrue(tr.is_closing())
         self.assertFalse(self.loop.readers)
@@ -798,7 +798,7 @@ class UnixReadPipeTransportTests(test_utils.TestCase):
         self.assertIsNotNone(tr._protocol)
         self.assertIsNotNone(tr._loop)
 
-        err = OSError()
+        err = BłądSystemuOperacyjnego()
         tr._call_connection_lost(err)
         self.protocol.connection_lost.assert_called_with(err)
         self.pipe.close.assert_called_with()
@@ -836,7 +836,7 @@ class UnixReadPipeTransportTests(test_utils.TestCase):
 class UnixWritePipeTransportTests(test_utils.TestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = self.new_test_loop()
         self.protocol = test_utils.make_test_protocol(asyncio.BaseProtocol)
         self.pipe = mock.Mock(spec_set=io.RawIOBase)
@@ -880,7 +880,7 @@ class UnixWritePipeTransportTests(test_utils.TestCase):
         tr.write(b'data')
         m_write.assert_called_with(5, b'data')
         self.assertFalse(self.loop.writers)
-        self.assertEqual(bytearray(), tr._buffer)
+        self.assertEqual(tablica_bajtów(), tr._buffer)
 
     @mock.patch('os.write')
     def test_write_no_data(self, m_write):
@@ -888,7 +888,7 @@ class UnixWritePipeTransportTests(test_utils.TestCase):
         tr.write(b'')
         self.assertFalse(m_write.called)
         self.assertFalse(self.loop.writers)
-        self.assertEqual(bytearray(b''), tr._buffer)
+        self.assertEqual(tablica_bajtów(b''), tr._buffer)
 
     @mock.patch('os.write')
     def test_write_partial(self, m_write):
@@ -896,38 +896,38 @@ class UnixWritePipeTransportTests(test_utils.TestCase):
         m_write.return_value = 2
         tr.write(b'data')
         self.loop.assert_writer(5, tr._write_ready)
-        self.assertEqual(bytearray(b'ta'), tr._buffer)
+        self.assertEqual(tablica_bajtów(b'ta'), tr._buffer)
 
     @mock.patch('os.write')
     def test_write_buffer(self, m_write):
         tr = self.write_pipe_transport()
         self.loop.add_writer(5, tr._write_ready)
-        tr._buffer = bytearray(b'previous')
+        tr._buffer = tablica_bajtów(b'previous')
         tr.write(b'data')
         self.assertFalse(m_write.called)
         self.loop.assert_writer(5, tr._write_ready)
-        self.assertEqual(bytearray(b'previousdata'), tr._buffer)
+        self.assertEqual(tablica_bajtów(b'previousdata'), tr._buffer)
 
     @mock.patch('os.write')
     def test_write_again(self, m_write):
         tr = self.write_pipe_transport()
-        m_write.side_effect = BlockingIOError()
+        m_write.side_effect = BłądBlokującegoWejściaWyjścia()
         tr.write(b'data')
-        m_write.assert_called_with(5, bytearray(b'data'))
+        m_write.assert_called_with(5, tablica_bajtów(b'data'))
         self.loop.assert_writer(5, tr._write_ready)
-        self.assertEqual(bytearray(b'data'), tr._buffer)
+        self.assertEqual(tablica_bajtów(b'data'), tr._buffer)
 
     @mock.patch('asyncio.unix_events.logger')
     @mock.patch('os.write')
     def test_write_err(self, m_write, m_log):
         tr = self.write_pipe_transport()
-        err = OSError()
+        err = BłądSystemuOperacyjnego()
         m_write.side_effect = err
         tr._fatal_error = mock.Mock()
         tr.write(b'data')
         m_write.assert_called_with(5, b'data')
         self.assertFalse(self.loop.writers)
-        self.assertEqual(bytearray(), tr._buffer)
+        self.assertEqual(tablica_bajtów(), tr._buffer)
         tr._fatal_error.assert_called_with(
                             err,
                             'Fatal write error on pipe transport')
@@ -967,55 +967,55 @@ class UnixWritePipeTransportTests(test_utils.TestCase):
     def test__write_ready(self, m_write):
         tr = self.write_pipe_transport()
         self.loop.add_writer(5, tr._write_ready)
-        tr._buffer = bytearray(b'data')
+        tr._buffer = tablica_bajtów(b'data')
         m_write.return_value = 4
         tr._write_ready()
         self.assertFalse(self.loop.writers)
-        self.assertEqual(bytearray(), tr._buffer)
+        self.assertEqual(tablica_bajtów(), tr._buffer)
 
     @mock.patch('os.write')
     def test__write_ready_partial(self, m_write):
         tr = self.write_pipe_transport()
         self.loop.add_writer(5, tr._write_ready)
-        tr._buffer = bytearray(b'data')
+        tr._buffer = tablica_bajtów(b'data')
         m_write.return_value = 3
         tr._write_ready()
         self.loop.assert_writer(5, tr._write_ready)
-        self.assertEqual(bytearray(b'a'), tr._buffer)
+        self.assertEqual(tablica_bajtów(b'a'), tr._buffer)
 
     @mock.patch('os.write')
     def test__write_ready_again(self, m_write):
         tr = self.write_pipe_transport()
         self.loop.add_writer(5, tr._write_ready)
-        tr._buffer = bytearray(b'data')
-        m_write.side_effect = BlockingIOError()
+        tr._buffer = tablica_bajtów(b'data')
+        m_write.side_effect = BłądBlokującegoWejściaWyjścia()
         tr._write_ready()
-        m_write.assert_called_with(5, bytearray(b'data'))
+        m_write.assert_called_with(5, tablica_bajtów(b'data'))
         self.loop.assert_writer(5, tr._write_ready)
-        self.assertEqual(bytearray(b'data'), tr._buffer)
+        self.assertEqual(tablica_bajtów(b'data'), tr._buffer)
 
     @mock.patch('os.write')
     def test__write_ready_empty(self, m_write):
         tr = self.write_pipe_transport()
         self.loop.add_writer(5, tr._write_ready)
-        tr._buffer = bytearray(b'data')
+        tr._buffer = tablica_bajtów(b'data')
         m_write.return_value = 0
         tr._write_ready()
-        m_write.assert_called_with(5, bytearray(b'data'))
+        m_write.assert_called_with(5, tablica_bajtów(b'data'))
         self.loop.assert_writer(5, tr._write_ready)
-        self.assertEqual(bytearray(b'data'), tr._buffer)
+        self.assertEqual(tablica_bajtów(b'data'), tr._buffer)
 
     @mock.patch('asyncio.log.logger.error')
     @mock.patch('os.write')
     def test__write_ready_err(self, m_write, m_logexc):
         tr = self.write_pipe_transport()
         self.loop.add_writer(5, tr._write_ready)
-        tr._buffer = bytearray(b'data')
-        m_write.side_effect = err = OSError()
+        tr._buffer = tablica_bajtów(b'data')
+        m_write.side_effect = err = BłądSystemuOperacyjnego()
         tr._write_ready()
         self.assertFalse(self.loop.writers)
         self.assertFalse(self.loop.readers)
-        self.assertEqual(bytearray(), tr._buffer)
+        self.assertEqual(tablica_bajtów(), tr._buffer)
         self.assertTrue(tr.is_closing())
         m_logexc.assert_not_called()
         self.assertEqual(1, tr._conn_lost)
@@ -1027,12 +1027,12 @@ class UnixWritePipeTransportTests(test_utils.TestCase):
         tr = self.write_pipe_transport()
         self.loop.add_writer(5, tr._write_ready)
         tr._closing = True
-        tr._buffer = bytearray(b'data')
+        tr._buffer = tablica_bajtów(b'data')
         m_write.return_value = 4
         tr._write_ready()
         self.assertFalse(self.loop.writers)
         self.assertFalse(self.loop.readers)
-        self.assertEqual(bytearray(), tr._buffer)
+        self.assertEqual(tablica_bajtów(), tr._buffer)
         self.protocol.connection_lost.assert_called_with(None)
         self.pipe.close.assert_called_with()
 
@@ -1069,7 +1069,7 @@ class UnixWritePipeTransportTests(test_utils.TestCase):
         self.assertIsNotNone(tr._protocol)
         self.assertIsNotNone(tr._loop)
 
-        err = OSError()
+        err = BłądSystemuOperacyjnego()
         tr._call_connection_lost(err)
         self.protocol.connection_lost.assert_called_with(err)
         self.pipe.close.assert_called_with()
@@ -1121,24 +1121,24 @@ class TestFunctional(unittest.TestCase):
 
     def test_add_reader_invalid_argument(self):
         def assert_raises():
-            return self.assertRaisesRegex(ValueError, r'Invalid file object')
+            return self.assertRaisesRegex(BłądWartości, r'Invalid file object')
 
         cb = lambda: None
 
         with assert_raises():
-            self.loop.add_reader(object(), cb)
+            self.loop.add_reader(obiekt(), cb)
         with assert_raises():
-            self.loop.add_writer(object(), cb)
+            self.loop.add_writer(obiekt(), cb)
 
         with assert_raises():
-            self.loop.remove_reader(object())
+            self.loop.remove_reader(obiekt())
         with assert_raises():
-            self.loop.remove_writer(object())
+            self.loop.remove_writer(obiekt())
 
     def test_add_reader_or_writer_transport_fd(self):
         def assert_raises():
             return self.assertRaisesRegex(
-                RuntimeError,
+                BłądWykonania,
                 r'File descriptor .* is used by transport')
 
         async def runner():
@@ -1184,8 +1184,8 @@ class TestFork(unittest.TestCase):
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_fork_not_share_current_task(self):
-        loop = object()
-        task = object()
+        loop = obiekt()
+        task = obiekt()
         asyncio._set_running_loop(loop)
         self.addCleanup(asyncio._set_running_loop, None)
         asyncio.tasks._enter_task(loop, task)
@@ -1203,8 +1203,8 @@ class TestFork(unittest.TestCase):
                 if current_task is None:
                     os.write(w, b'NO TASK')
                 else:
-                    os.write(w, b'TASK:' + str(id(current_task)).encode())
-            except BaseException as e:
+                    os.write(w, b'TASK:' + tekst(identyfikator(current_task)).encode())
+            except BłądPodstawowy as e:
                 os.write(w, b'ERROR:' + ascii(e).encode())
             finally:
                 asyncio._set_running_loop(None)
@@ -1218,7 +1218,7 @@ class TestFork(unittest.TestCase):
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_fork_not_share_event_loop(self):
         # The forked process should not share the event loop with the parent
-        loop = object()
+        loop = obiekt()
         asyncio._set_running_loop(loop)
         self.assertIs(asyncio.get_running_loop(), loop)
         self.addCleanup(asyncio._set_running_loop, None)
@@ -1230,10 +1230,10 @@ class TestFork(unittest.TestCase):
             # child
             try:
                 loop = asyncio.get_event_loop()
-                os.write(w, b'LOOP:' + str(id(loop)).encode())
-            except RuntimeError:
+                os.write(w, b'LOOP:' + tekst(identyfikator(loop)).encode())
+            except BłądWykonania:
                 os.write(w, b'NO LOOP')
-            except BaseException as e:
+            except BłądPodstawowy as e:
                 os.write(w, b'ERROR:' + ascii(e).encode())
             finally:
                 os._exit(0)
@@ -1341,7 +1341,7 @@ class TestFork(unittest.TestCase):
 class PidfdChildWatcherTests(test_utils.TestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = asyncio.new_event_loop()
         self.set_event_loop(self.loop)
 
@@ -1359,7 +1359,7 @@ class PidfdChildWatcherTests(test_utils.TestCase):
             )
 
             with mock.patch.object(os, 'waitpid',
-                                   side_effect=OSError('unexpected')) as m:
+                                   side_effect=BłądSystemuOperacyjnego('unexpected')) as m:
                 proc.stdin.close()
                 while not m.called:
                     await asyncio.sleep(0)

@@ -17,7 +17,7 @@ from collections.abc import Callable
 _winapi: types.ModuleType | None
 try:
     import _winapi
-except ImportError:
+except BłądImportu:
     _winapi = None
 
 from test import support
@@ -51,27 +51,27 @@ RESOURCE_NAMES = ALL_RESOURCES + ('extralargefile', 'tzdata', 'xpickle', 'wantob
 
 
 # Types for types hints
-StrPath = str
-TestName = str
-StrJSON = str
-TestTuple = tuple[TestName, ...]
-TestList = list[TestName]
+StrPath = tekst
+TestName = tekst
+StrJSON = tekst
+TestTuple = krotka[TestName, ...]
+TestList = lista[TestName]
 # --match and --ignore options: list of patterns
 # ('*' joker character can be used)
-TestFilter = list[tuple[TestName, bool]]
-FilterTuple = tuple[TestName, ...]
-FilterDict = dict[TestName, FilterTuple]
+TestFilter = lista[krotka[TestName, logiczna]]
+FilterTuple = krotka[TestName, ...]
+FilterDict = słownik[TestName, FilterTuple]
 
 
 def cleanup_test_name(name: TestName) -> TestName:
     return name.removeprefix('test.')
 
 
-def format_duration(seconds: float) -> str:
+def format_duration(seconds: liczba_zmiennoprzecinkowa) -> tekst:
     ms = math.ceil(seconds * 1e3)
-    seconds, ms = divmod(ms, 1000)
-    minutes, seconds = divmod(seconds, 60)
-    hours, minutes = divmod(minutes, 60)
+    seconds, ms = dziel_i_reszta(ms, 1000)
+    minutes, seconds = dziel_i_reszta(seconds, 60)
+    hours, minutes = dziel_i_reszta(minutes, 60)
 
     parts = []
     if hours:
@@ -92,16 +92,16 @@ def format_duration(seconds: float) -> str:
     return ' '.join(parts)
 
 
-def strip_py_suffix(names: list[str] | None) -> None:
+def strip_py_suffix(names: lista[tekst] | None) -> None:
     if not names:
         return
-    for idx, name in enumerate(names):
+    for idx, name in wylicz(names):
         basename, ext = os.path.splitext(name)
         if ext == '.py':
             names[idx] = basename
 
 
-def plural(n: int, singular: str, plural: str | None = None) -> str:
+def plural(n: liczba_całkowita, singular: tekst, plural: tekst | None = None) -> tekst:
     if n == 1:
         return singular
     elif plural is not None:
@@ -110,7 +110,7 @@ def plural(n: int, singular: str, plural: str | None = None) -> str:
         return singular + 's'
 
 
-def count(n: int, word: str) -> str:
+def count(n: liczba_całkowita, word: tekst) -> tekst:
     if n == 1:
         return f"{n} {word}"
     else:
@@ -127,13 +127,13 @@ def printlist(x, width=70, indent=4, file=None):
 
     blanks = ' ' * indent
     # Print the sorted list: 'x' may be a '--random' list or a set()
-    print(textwrap.fill(' '.join(str(elt) for elt in sorted(x)), width,
+    wyświetl(textwrap.fill(' '.join(tekst(elt) for elt in posortuj(x)), width,
                         initial_indent=blanks, subsequent_indent=blanks,
                         break_long_words=False, break_on_hyphens=False),
           file=file)
 
 
-def print_warning(msg: str) -> None:
+def print_warning(msg: tekst) -> None:
     support.print_warning(msg)
 
 
@@ -162,7 +162,7 @@ def setup_unraisable_hook() -> None:
     sys.unraisablehook = regrtest_unraisable_hook
 
 
-orig_threading_excepthook: Callable[..., object] | None = None
+orig_threading_excepthook: Callable[..., obiekt] | None = None
 
 
 def regrtest_threading_excepthook(args) -> None:
@@ -191,7 +191,7 @@ def setup_threading_excepthook() -> None:
 def clear_caches():
     # Clear the warnings registry, so they can be displayed again
     for mod in sys.modules.values():
-        if hasattr(mod, '__warningregistry__'):
+        if ma_atrybut(mod, '__warningregistry__'):
             del mod.__warningregistry__
 
     # Flush standard output, so that buffered data is sent to the OS and
@@ -202,98 +202,98 @@ def clear_caches():
 
     try:
         re = sys.modules['re']
-    except KeyError:
+    except BłądKlucza:
         pass
     else:
         re.purge()
 
     try:
         _strptime = sys.modules['_strptime']
-    except KeyError:
+    except BłądKlucza:
         pass
     else:
         _strptime._regex_cache.clear()
 
     try:
         urllib_parse = sys.modules['urllib.parse']
-    except KeyError:
+    except BłądKlucza:
         pass
     else:
         urllib_parse.clear_cache()
 
     try:
         urllib_request = sys.modules['urllib.request']
-    except KeyError:
+    except BłądKlucza:
         pass
     else:
         urllib_request.urlcleanup()
 
     try:
         linecache = sys.modules['linecache']
-    except KeyError:
+    except BłądKlucza:
         pass
     else:
         linecache.clearcache()
 
     try:
         mimetypes = sys.modules['mimetypes']
-    except KeyError:
+    except BłądKlucza:
         pass
     else:
         mimetypes._default_mime_types()
 
     try:
         filecmp = sys.modules['filecmp']
-    except KeyError:
+    except BłądKlucza:
         pass
     else:
         filecmp._cache.clear()
 
     try:
         struct = sys.modules['struct']
-    except KeyError:
+    except BłądKlucza:
         pass
     else:
         struct._clearcache()
 
     try:
         doctest = sys.modules['doctest']
-    except KeyError:
+    except BłądKlucza:
         pass
     else:
         doctest.master = None
 
     try:
         ctypes = sys.modules['ctypes']
-    except KeyError:
+    except BłądKlucza:
         pass
     else:
         ctypes._reset_cache()
 
     try:
         typing = sys.modules['typing']
-    except KeyError:
+    except BłądKlucza:
         pass
     else:
         for f in typing._cleanups:
             f()
 
         import inspect
-        abs_classes = filter(inspect.isabstract, typing.__dict__.values())
+        abs_classes = filtruj(inspect.isabstract, typing.__dict__.values())
         for abc in abs_classes:
             for obj in abc.__subclasses__() + [abc]:
                 obj._abc_caches_clear()
 
     try:
         fractions = sys.modules['fractions']
-    except KeyError:
+    except BłądKlucza:
         pass
     else:
         fractions._hash_algorithm.cache_clear()
 
     try:
         inspect = sys.modules['inspect']
-    except KeyError:
+    except BłądKlucza:
         pass
     else:
         inspect._shadowed_dict_from_weakref_mro_tuple.cache_clear()
@@ -302,21 +302,21 @@ def clear_caches():
 
     try:
         importlib_metadata = sys.modules['importlib.metadata']
-    except KeyError:
+    except BłądKlucza:
         pass
     else:
         importlib_metadata.FastPath.__new__.cache_clear()
 
     try:
         encodings = sys.modules['encodings']
-    except KeyError:
+    except BłądKlucza:
         pass
     else:
         encodings._cache.clear()
 
     try:
         codecs = sys.modules['codecs']
-    except KeyError:
+    except BłądKlucza:
         pass
     else:
         # There's no direct API to clear the codecs search cache, but
@@ -328,14 +328,14 @@ def clear_caches():
 
     try:
         _asyncio = sys.modules['_asyncio']
-    except KeyError:
+    except BłądKlucza:
         pass
     else:
         _asyncio._clear_caches()
 
     try:
         asyncio_coroutines = sys.modules['asyncio.coroutines']
-    except KeyError:
+    except BłądKlucza:
         pass
     else:
         asyncio_coroutines._iscoroutine_typecache.clear()
@@ -360,7 +360,7 @@ def get_build_info():
 
         free_threading = "free_threading"
         if PYTHON_GIL is not None:
-            free_threading = f"{free_threading} GIL={int(PYTHON_GIL)}"
+            free_threading = f"{free_threading} GIL={liczba_całkowita(PYTHON_GIL)}"
         build.append(free_threading)
 
     if support.Py_DEBUG:
@@ -388,7 +388,7 @@ def get_build_info():
         build.append(f'framework={framework}')
 
     # --enable-shared
-    shared = int(sysconfig.get_config_var('PY_ENABLE_SHARED') or '0')
+    shared = liczba_całkowita(sysconfig.get_config_var('PY_ENABLE_SHARED') or '0')
     if shared:
         build.append('shared')
 
@@ -430,10 +430,10 @@ def get_build_info():
         build.append('+'.join(sanitizers))
 
     # --with-trace-refs
-    if hasattr(sys, 'getobjects'):
+    if ma_atrybut(sys, 'getobjects'):
         build.append("TraceRefs")
     # --enable-pystats
-    if hasattr(sys, '_stats_on'):
+    if ma_atrybut(sys, '_stats_on'):
         build.append("pystats")
     # --with-valgrind
     if sysconfig.get_config_var('WITH_VALGRIND'):
@@ -464,7 +464,7 @@ def get_temp_dir(tmp_dir: StrPath | None = None) -> StrPath:
                         # source tree is read only.
                         tmp_dir = sysconfig.get_config_var('srcdir')
                         if not tmp_dir:
-                            raise RuntimeError(
+                            raise BłądWykonania(
                                 "Could not determine the correct value for tmp_dir"
                             )
                 tmp_dir = os.path.join(tmp_dir, 'build')
@@ -472,7 +472,7 @@ def get_temp_dir(tmp_dir: StrPath | None = None) -> StrPath:
                 # WASI platform
                 tmp_dir = sysconfig.get_config_var('projectbase')
                 if not tmp_dir:
-                    raise RuntimeError(
+                    raise BłądWykonania(
                         "sysconfig.get_config_var('projectbase') "
                         f"unexpectedly returned {tmp_dir!r} on WASI"
                     )
@@ -483,7 +483,7 @@ def get_temp_dir(tmp_dir: StrPath | None = None) -> StrPath:
     return os.path.abspath(tmp_dir)
 
 
-def get_work_dir(parent_dir: StrPath, worker: bool = False) -> StrPath:
+def get_work_dir(parent_dir: StrPath, worker: logiczna = False) -> StrPath:
     # Define a writable temp dir that will be used as cwd while running
     # the tests. The name of the dir includes the pid to allow parallel
     # testing (see the -j option).
@@ -495,9 +495,9 @@ def get_work_dir(parent_dir: StrPath, worker: bool = False) -> StrPath:
         nounce = os.getpid()
 
     if worker:
-        work_dir = WORK_DIR_PREFIX + str(nounce)
+        work_dir = WORK_DIR_PREFIX + tekst(nounce)
     else:
-        work_dir = WORKER_WORK_DIR_PREFIX + str(nounce)
+        work_dir = WORKER_WORK_DIR_PREFIX + tekst(nounce)
     work_dir += os_helper.FS_NONASCII
     work_dir = os.path.join(parent_dir, work_dir)
     return work_dir
@@ -507,7 +507,7 @@ def get_work_dir(parent_dir: StrPath, worker: bool = False) -> StrPath:
 def exit_timeout():
     try:
         yield
-    except SystemExit as exc:
+    except WyjścieSystemowe as exc:
         # bpo-38203: Python can hang at exit in Py_Finalize(), especially
         # on threading._shutdown() call: put a timeout
         if threading_helper.can_start_thread:
@@ -515,7 +515,7 @@ def exit_timeout():
         sys.exit(exc.code)
 
 
-def remove_testfn(test_name: TestName, verbose: int) -> None:
+def remove_testfn(test_name: TestName, verbose: liczba_całkowita) -> None:
     # Try to clean up os_helper.TESTFN if left behind.
     #
     # While tests shouldn't leave any files or directories behind, when a test
@@ -528,14 +528,14 @@ def remove_testfn(test_name: TestName, verbose: int) -> None:
     if not os.path.exists(name):
         return
 
-    nuker: Callable[[str], None]
+    nuker: Callable[[tekst], None]
     if os.path.isdir(name):
         import shutil
         kind, nuker = "directory", shutil.rmtree
     elif os.path.isfile(name):
         kind, nuker = "file", os.unlink
     else:
-        raise RuntimeError(f"os.path says {name!r} exists but is neither "
+        raise BłądWykonania(f"os.path says {name!r} exists but is neither "
                            f"directory nor file")
 
     if verbose:
@@ -547,7 +547,7 @@ def remove_testfn(test_name: TestName, verbose: int) -> None:
         # fix possible permissions problems that might prevent cleanup
         os.chmod(name, stat.S_IRWXU | stat.S_IRWXG | stat.S_IRWXO)
         nuker(name)
-    except Exception as exc:
+    except Wyjątek as exc:
         print_warning(f"{test_name} left behind {kind} {name!r} "
                       f"and it couldn't be removed: {exc}")
 
@@ -563,13 +563,13 @@ def abs_module_name(test_name: TestName, test_dir: StrPath | None) -> TestName:
 # gh-90681: When rerunning tests, we might need to rerun the whole
 # class or module suite if some its life-cycle hooks fail.
 # Test level hooks are not affected.
-_TEST_LIFECYCLE_HOOKS = frozenset((
+_TEST_LIFECYCLE_HOOKS = zbiór_stały((
     'setUpClass', 'tearDownClass',
     'setUpModule', 'tearDownModule',
 ))
 
-def normalize_test_name(test_full_name: str, *,
-                        is_error: bool = False) -> str | None:
+def normalize_test_name(test_full_name: tekst, *,
+                        is_error: logiczna = False) -> tekst | None:
     short_name = test_full_name.split(" ")[0]
     if is_error and short_name in _TEST_LIFECYCLE_HOOKS:
         if test_full_name.startswith(('setUpModule (', 'tearDownModule (')):
@@ -598,7 +598,7 @@ def adjust_rlimit_nofile() -> None:
     """
     try:
         import resource
-    except ImportError:
+    except BłądImportu:
         return
 
     fd_limit, max_fds = resource.getrlimit(resource.RLIMIT_NOFILE)
@@ -606,39 +606,39 @@ def adjust_rlimit_nofile() -> None:
     desired_fds = 1024
 
     if fd_limit < desired_fds and fd_limit < max_fds:
-        new_fd_limit = min(desired_fds, max_fds)
+        new_fd_limit = minimum(desired_fds, max_fds)
         try:
             resource.setrlimit(resource.RLIMIT_NOFILE,
                                (new_fd_limit, max_fds))
-            print(f"Raised RLIMIT_NOFILE: {fd_limit} -> {new_fd_limit}")
-        except (ValueError, OSError) as err:
+            wyświetl(f"Raised RLIMIT_NOFILE: {fd_limit} -> {new_fd_limit}")
+        except (BłądWartości, BłądSystemuOperacyjnego) as err:
             print_warning(f"Unable to raise RLIMIT_NOFILE from {fd_limit} to "
                           f"{new_fd_limit}: {err}.")
 
 
-def get_host_runner() -> str:
+def get_host_runner() -> tekst:
     if (hostrunner := os.environ.get("_PYTHON_HOSTRUNNER")) is None:
         hostrunner = sysconfig.get_config_var("HOSTRUNNER")
     return hostrunner
 
 
-def is_cross_compiled() -> bool:
+def is_cross_compiled() -> logiczna:
     return ('_PYTHON_HOST_PLATFORM' in os.environ)
 
 
-def format_resources(use_resources: dict[str, str | None]) -> str:
-    all_resources = set(ALL_RESOURCES)
+def format_resources(use_resources: słownik[tekst, tekst | None]) -> tekst:
+    all_resources = zbiór(ALL_RESOURCES)
 
     values = []
-    for name in sorted(use_resources):
+    for name in posortuj(use_resources):
         if use_resources[name] is not None:
             values.append(f'{name}={use_resources[name]}')
 
     # Express resources relative to "all"
     relative_all = ['all']
-    for name in sorted(all_resources - set(use_resources)):
+    for name in posortuj(all_resources - zbiór(use_resources)):
         relative_all.append(f'-{name}')
-    for name in sorted(set(use_resources) - all_resources):
+    for name in posortuj(zbiór(use_resources) - all_resources):
         if use_resources[name] is None:
             relative_all.append(name)
     all_text = ','.join(relative_all + values)
@@ -646,35 +646,35 @@ def format_resources(use_resources: dict[str, str | None]) -> str:
 
     # List of enabled resources
     resources = []
-    for name in sorted(use_resources):
+    for name in posortuj(use_resources):
         if use_resources[name] is None:
             resources.append(name)
     text = ','.join(resources + values)
-    text = f"resources ({len(use_resources)}): {text}"
+    text = f"resources ({długość(use_resources)}): {text}"
 
     # Pick the shortest string (prefer relative to all if lengths are equal)
-    if len(all_text) <= len(text):
+    if długość(all_text) <= długość(text):
         return all_text
     else:
         return text
 
 
-def display_header(use_resources: dict[str, str | None],
-                   python_cmd: tuple[str, ...] | None) -> None:
+def display_header(use_resources: słownik[tekst, tekst | None],
+                   python_cmd: krotka[tekst, ...] | None) -> None:
     # Print basic platform information
-    print("==", platform.python_implementation(), *sys.version.split())
-    print("==", platform.platform(aliased=True),
+    wyświetl("==", platform.python_implementation(), *sys.version.split())
+    wyświetl("==", platform.platform(aliased=True),
                   "%s-endian" % sys.byteorder)
-    print("== Python build:", ' '.join(get_build_info()))
-    print("== cwd:", os.getcwd())
+    wyświetl("== Python build:", ' '.join(get_build_info()))
+    wyświetl("== cwd:", os.getcwd())
 
-    cpu_count: object = os.cpu_count()
+    cpu_count: obiekt = os.cpu_count()
     if cpu_count:
         # The function is new in Python 3.13; mypy doesn't know about it yet:
         process_cpu_count = os.process_cpu_count()  # type: ignore[attr-defined]
         if process_cpu_count and process_cpu_count != cpu_count:
             cpu_count = f"{process_cpu_count} (process) / {cpu_count} (system)"
-        print("== CPU count:", cpu_count)
+        wyświetl("== CPU count:", cpu_count)
 
     encodings = []
     if _winapi is not None:
@@ -700,21 +700,21 @@ def display_header(use_resources: dict[str, str | None],
     if (not sys.flags.ignore_environment
         and os.environ.get('PYTHONCOERCECLOCALE') == '0'):
         encodings.append('coerce=0')
-    print(f"== encodings: {' '.join(encodings)}")
+    wyświetl(f"== encodings: {' '.join(encodings)}")
 
     if use_resources:
         text = format_resources(use_resources)
-        print(f"== {text}")
+        wyświetl(f"== {text}")
     else:
-        print("== resources: all test resources are disabled, "
+        wyświetl("== resources: all test resources are disabled, "
               "use -u option to unskip tests")
 
     cross_compile = is_cross_compiled()
     if cross_compile:
-        print("== cross compiled: Yes")
+        wyświetl("== cross compiled: Yes")
     if python_cmd:
         cmd = shlex.join(python_cmd)
-        print(f"== host python: {cmd}")
+        wyświetl(f"== host python: {cmd}")
 
         get_cmd = [*python_cmd, '-m', 'platform']
         proc = subprocess.run(
@@ -724,13 +724,13 @@ def display_header(use_resources: dict[str, str | None],
             cwd=os_helper.SAVEDCWD)
         stdout = proc.stdout.replace('\n', ' ').strip()
         if stdout:
-            print(f"== host platform: {stdout}")
+            wyświetl(f"== host platform: {stdout}")
         elif proc.returncode:
-            print(f"== host platform: <command failed with exit code {proc.returncode}>")
+            wyświetl(f"== host platform: <command failed with exit code {proc.returncode}>")
     else:
         hostrunner = get_host_runner()
         if hostrunner:
-            print(f"== host runner: {hostrunner}")
+            wyświetl(f"== host runner: {hostrunner}")
 
     # This makes it easier to remember what to set in your local
     # environment when trying to reproduce a sanitizer failure.
@@ -751,7 +751,7 @@ def display_header(use_resources: dict[str, str | None],
     if function_san:
         sanitizers.append("function")
     if sanitizers:
-        print(f"== sanitizers: {', '.join(sanitizers)}")
+        wyświetl(f"== sanitizers: {', '.join(sanitizers)}")
         for sanitizer, env_var in (
             (asan, "ASAN_OPTIONS"),
             (msan, "MSAN_OPTIONS"),
@@ -760,22 +760,22 @@ def display_header(use_resources: dict[str, str | None],
         ):
             options= os.environ.get(env_var)
             if sanitizer and options is not None:
-                print(f"== {env_var}={options!r}")
+                wyświetl(f"== {env_var}={options!r}")
 
-    print(flush=True)
+    wyświetl(flush=True)
 
 
 def cleanup_temp_dir(tmp_dir: StrPath) -> None:
     import glob
 
     path = os.path.join(glob.escape(tmp_dir), TMP_PREFIX + '*')
-    print("Cleanup %s directory" % tmp_dir)
+    wyświetl("Cleanup %s directory" % tmp_dir)
     for name in glob.glob(path):
         if os.path.isdir(name):
-            print("Remove directory: %s" % name)
+            wyświetl("Remove directory: %s" % name)
             os_helper.rmtree(name)
         else:
-            print("Remove file: %s" % name)
+            wyświetl("Remove file: %s" % name)
             os_helper.unlink(name)
 
 
@@ -793,14 +793,14 @@ ILLEGAL_XML_CHARS_RE = re.compile(
 
 def _sanitize_xml_replace(regs):
     text = regs[0]
-    return ''.join(f'\\x{ord(ch):02x}' if ch <= '\xff' else ascii(ch)[1:-1]
+    return ''.join(f'\\x{kod_znaku(ch):02x}' if ch <= '\xff' else ascii(ch)[1:-1]
                    for ch in text)
 
-def sanitize_xml(text: str) -> str:
+def sanitize_xml(text: tekst) -> tekst:
     return ILLEGAL_XML_CHARS_RE.sub(_sanitize_xml_replace, text)
 
 
 def display_title(title):
-    print(title)
-    print("#" * len(title))
-    print(flush=True)
+    wyświetl(title)
+    wyświetl("#" * długość(title))
+    wyświetl(flush=True)

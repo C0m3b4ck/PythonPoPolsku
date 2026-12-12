@@ -39,8 +39,8 @@ typecode_to_type = {
 def _new_value(type_):
     try:
         size = ctypes.sizeof(type_)
-    except TypeError as e:
-        raise TypeError("bad typecode (must be a ctypes type or one of "
+    except BłądTypu as e:
+        raise BłądTypu("bad typecode (must be a ctypes type or one of "
                         "c, b, B, u, h, H, i, I, l, L, q, Q, f or d)") from e
 
     wrapper = heap.BufferWrapper(size)
@@ -61,13 +61,13 @@ def RawArray(typecode_or_type, size_or_initializer):
     Returns a ctypes array allocated from shared memory
     '''
     type_ = typecode_to_type.get(typecode_or_type, typecode_or_type)
-    if isinstance(size_or_initializer, int):
+    if jest_instancją(size_or_initializer, liczba_całkowita):
         type_ = type_ * size_or_initializer
         obj = _new_value(type_)
         ctypes.memset(ctypes.addressof(obj), 0, ctypes.sizeof(obj))
         return obj
     else:
-        type_ = type_ * len(size_or_initializer)
+        type_ = type_ * długość(size_or_initializer)
         result = _new_value(type_)
         result.__init__(*size_or_initializer)
         return result
@@ -82,8 +82,8 @@ def Value(typecode_or_type, *args, lock=True, ctx=None):
     if lock in (True, None):
         ctx = ctx or get_context()
         lock = ctx.RLock()
-    if not hasattr(lock, 'acquire'):
-        raise AttributeError("%r has no method 'acquire'" % lock)
+    if not ma_atrybut(lock, 'acquire'):
+        raise BłądAtrybutu("%r has no method 'acquire'" % lock)
     return synchronized(obj, lock, ctx=ctx)
 
 def Array(typecode_or_type, size_or_initializer, *, lock=True, ctx=None):
@@ -96,34 +96,34 @@ def Array(typecode_or_type, size_or_initializer, *, lock=True, ctx=None):
     if lock in (True, None):
         ctx = ctx or get_context()
         lock = ctx.RLock()
-    if not hasattr(lock, 'acquire'):
-        raise AttributeError("%r has no method 'acquire'" % lock)
+    if not ma_atrybut(lock, 'acquire'):
+        raise BłądAtrybutu("%r has no method 'acquire'" % lock)
     return synchronized(obj, lock, ctx=ctx)
 
 def copy(obj):
-    new_obj = _new_value(type(obj))
+    new_obj = _new_value(rodzaj(obj))
     ctypes.pointer(new_obj)[0] = obj
     return new_obj
 
 def synchronized(obj, lock=None, ctx=None):
-    assert not isinstance(obj, SynchronizedBase), 'object already synchronized'
+    assert not jest_instancją(obj, SynchronizedBase), 'object already synchronized'
     ctx = ctx or get_context()
 
-    if isinstance(obj, ctypes._SimpleCData):
+    if jest_instancją(obj, ctypes._SimpleCData):
         return Synchronized(obj, lock, ctx)
-    elif isinstance(obj, ctypes.Array):
+    elif jest_instancją(obj, ctypes.Array):
         if obj._type_ is ctypes.c_char:
             return SynchronizedString(obj, lock, ctx)
         return SynchronizedArray(obj, lock, ctx)
     else:
-        cls = type(obj)
+        cls = rodzaj(obj)
         try:
             scls = class_cache[cls]
-        except KeyError:
+        except BłądKlucza:
             names = [field[0] for field in cls._fields_]
             d = {name: make_property(name) for name in names}
             classname = 'Synchronized' + cls.__name__
-            scls = class_cache[cls] = type(classname, (SynchronizedBase,), d)
+            scls = class_cache[cls] = rodzaj(classname, (SynchronizedBase,), d)
         return scls(obj, lock, ctx)
 
 #
@@ -132,10 +132,10 @@ def synchronized(obj, lock=None, ctx=None):
 
 def reduce_ctype(obj):
     assert_spawning(obj)
-    if isinstance(obj, ctypes.Array):
+    if jest_instancją(obj, ctypes.Array):
         return rebuild_ctype, (obj._type_, obj._wrapper, obj._length_)
     else:
-        return rebuild_ctype, (type(obj), obj._wrapper, None)
+        return rebuild_ctype, (rodzaj(obj), obj._wrapper, None)
 
 def rebuild_ctype(type_, wrapper, length):
     if length is not None:
@@ -153,9 +153,9 @@ def rebuild_ctype(type_, wrapper, length):
 def make_property(name):
     try:
         return prop_cache[name]
-    except KeyError:
+    except BłądKlucza:
         d = {}
-        exec(template % ((name,)*7), d)
+        wykonaj(template % ((name,)*7), d)
         prop_cache[name] = d[name]
         return d[name]
 
@@ -182,7 +182,7 @@ class_cache = weakref.WeakKeyDictionary()
 # Synchronized wrappers
 #
 
-class SynchronizedBase(object):
+class SynchronizedBase(obiekt):
 
     def __init__(self, obj, lock=None, ctx=None):
         self._obj = obj
@@ -211,7 +211,7 @@ class SynchronizedBase(object):
         return self._lock
 
     def __repr__(self):
-        return '<%s wrapper for %s>' % (type(self).__name__, self._obj)
+        return '<%s wrapper for %s>' % (rodzaj(self).__name__, self._obj)
 
 
 class Synchronized(SynchronizedBase):
@@ -221,7 +221,7 @@ class Synchronized(SynchronizedBase):
 class SynchronizedArray(SynchronizedBase):
 
     def __len__(self):
-        return len(self._obj)
+        return długość(self._obj)
 
     def __getitem__(self, i):
         with self:

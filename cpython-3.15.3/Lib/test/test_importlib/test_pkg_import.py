@@ -43,9 +43,9 @@ class TestImport(unittest.TestCase):
             compiled_path = cache_from_source(self.module_path)
             if os.path.exists(compiled_path):
                 os.remove(compiled_path)
-        except NotImplementedError:
+        except BłądNiezaimplementowania:
             pass
-        with open(self.module_path, 'w', encoding='utf-8') as f:
+        with otwórz(self.module_path, 'w', encoding='utf-8') as f:
             f.write(contents)
 
     def test_package_import__semantics(self):
@@ -55,28 +55,28 @@ class TestImport(unittest.TestCase):
         # ...try loading the module when there's a SyntaxError
         self.rewrite_file('for')
         try: __import__(self.module_name)
-        except SyntaxError: pass
-        else: raise RuntimeError('Failed to induce SyntaxError') # self.fail()?
+        except BłądSkładni: pass
+        else: raise BłądWykonania('Failed to induce SyntaxError') # self.fail()?
         self.assertNotIn(self.module_name, sys.modules)
         self.assertNotHasAttr(sys.modules[self.package_name], 'foo')
 
         # ...make up a variable name that isn't bound in __builtins__
         var = 'a'
-        while var in dir(__builtins__):
+        while var in spis_atrybutów(__builtins__):
             var += random.choice(string.ascii_letters)
 
         # ...make a module that just contains that
         self.rewrite_file(var)
 
         try: __import__(self.module_name)
-        except NameError: pass
-        else: raise RuntimeError('Failed to induce NameError.')
+        except BłądNazwy: pass
+        else: raise BłądWykonania('Failed to induce NameError.')
 
         # ...now  change  the module  so  that  the NameError  doesn't
         # happen
         self.rewrite_file('%s = 1' % var)
         module = __import__(self.module_name).foo
-        self.assertEqual(getattr(module, var), 1)
+        self.assertEqual(pobierz_atrybut(module, var), 1)
 
 
 if __name__ == "__main__":

@@ -49,7 +49,7 @@ class _ProactorBasePipeTransport(transports._FlowControlMixin,
 
     def __init__(self, loop, sock, protocol, waiter=None,
                  extra=None, server=None):
-        super().__init__(extra, loop)
+        nadklasa().__init__(extra, loop)
         self._set_extra(sock)
         self._sock = sock
         self.set_protocol(protocol)
@@ -84,7 +84,7 @@ class _ProactorBasePipeTransport(transports._FlowControlMixin,
         if self._write_fut is not None:
             info.append(f'write={self._write_fut!r}')
         if self._buffer:
-            info.append(f'write_bufsize={len(self._buffer)}')
+            info.append(f'write_bufsize={długość(self._buffer)}')
         if self._eof_written:
             info.append('EOF written')
         return '<{}>'.format(' '.join(info))
@@ -115,12 +115,12 @@ class _ProactorBasePipeTransport(transports._FlowControlMixin,
 
     def __del__(self, _warn=warnings.warn):
         if self._sock is not None:
-            _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+            _warn(f"unclosed transport {self!r}", OstrzeżenieZasobów, source=self)
             self._sock.close()
 
     def _fatal_error(self, exc, message='Fatal error on pipe transport'):
         try:
-            if isinstance(exc, OSError):
+            if jest_instancją(exc, BłądSystemuOperacyjnego):
                 if self._loop.get_debug():
                     logger.debug("%r: %s", self, message, exc_info=True)
             else:
@@ -163,10 +163,10 @@ class _ProactorBasePipeTransport(transports._FlowControlMixin,
             # end then it may fail with ERROR_NETNAME_DELETED if we
             # just close our end.  First calling shutdown() seems to
             # cure it, but maybe using DisconnectEx() would be better.
-            if hasattr(self._sock, 'shutdown') and self._sock.fileno() != -1:
+            if ma_atrybut(self._sock, 'shutdown') and self._sock.fileno() != -1:
                 try:
                     self._sock.shutdown(socket.SHUT_RDWR)
-                except ConnectionError:
+                except BłądPołączenia:
                     # The connection is already gone.
                     # The peer has already reset the connection.
                     pass
@@ -181,7 +181,7 @@ class _ProactorBasePipeTransport(transports._FlowControlMixin,
     def get_write_buffer_size(self):
         size = self._pending_write
         if self._buffer is not None:
-            size += len(self._buffer)
+            size += długość(self._buffer)
         return size
 
 
@@ -193,9 +193,9 @@ class _ProactorReadPipeTransport(_ProactorBasePipeTransport,
                  extra=None, server=None, buffer_size=65536):
         self._pending_data_length = -1
         self._paused = True
-        super().__init__(loop, sock, protocol, waiter, extra, server)
+        nadklasa().__init__(loop, sock, protocol, waiter, extra, server)
 
-        self._data = bytearray(buffer_size)
+        self._data = tablica_bajtów(buffer_size)
         self._loop.call_soon(self._loop_reading)
         self._paused = False
 
@@ -245,9 +245,9 @@ class _ProactorReadPipeTransport(_ProactorBasePipeTransport,
 
         try:
             keep_open = self._protocol.eof_received()
-        except (SystemExit, KeyboardInterrupt):
+        except (WyjścieSystemowe, PrzerwanieKlawiatury):
             raise
-        except BaseException as exc:
+        except BłądPodstawowy as exc:
             self._fatal_error(
                 exc, 'Fatal error: protocol.eof_received() call failed.')
             return
@@ -267,12 +267,12 @@ class _ProactorReadPipeTransport(_ProactorBasePipeTransport,
             self._eof_received()
             return
 
-        if isinstance(self._protocol, protocols.BufferedProtocol):
+        if jest_instancją(self._protocol, protocols.BufferedProtocol):
             try:
                 protocols._feed_data_to_buffered_proto(self._protocol, data)
-            except (SystemExit, KeyboardInterrupt):
+            except (WyjścieSystemowe, PrzerwanieKlawiatury):
                 raise
-            except BaseException as exc:
+            except BłądPodstawowy as exc:
                 self._fatal_error(exc,
                                   'Fatal error: protocol.buffer_updated() '
                                   'call failed.')
@@ -296,7 +296,7 @@ class _ProactorReadPipeTransport(_ProactorBasePipeTransport,
                         return
 
                     # It's a new slice so make it immutable so protocols upstream don't have problems
-                    data = bytes(memoryview(self._data)[:length])
+                    data = bajty(widok_pamięci(self._data)[:length])
                 else:
                     # the future will be replaced by next proactor.recv call
                     fut.cancel()
@@ -311,15 +311,15 @@ class _ProactorReadPipeTransport(_ProactorBasePipeTransport,
             if not self._paused:
                 # reschedule a new read
                 self._read_fut = self._loop._proactor.recv_into(self._sock, self._data)
-        except ConnectionAbortedError as exc:
+        except BłądPrzerwanegoPołączenia as exc:
             if not self._closing:
                 self._fatal_error(exc, 'Fatal read error on pipe transport')
             elif self._loop.get_debug():
                 logger.debug("Read error on pipe transport while closing",
                              exc_info=True)
-        except ConnectionResetError as exc:
+        except BłądZerwanegoPołączenia as exc:
             self._force_close(exc)
-        except OSError as exc:
+        except BłądSystemuOperacyjnego as exc:
             self._fatal_error(exc, 'Fatal read error on pipe transport')
         except exceptions.CancelledError:
             if not self._closing:
@@ -339,14 +339,14 @@ class _ProactorBaseWritePipeTransport(_ProactorBasePipeTransport,
     _start_tls_compatible = True
 
     def write(self, data):
-        if not isinstance(data, (bytes, bytearray, memoryview)):
-            raise TypeError(
+        if not jest_instancją(data, (bajty, tablica_bajtów, widok_pamięci)):
+            raise BłądTypu(
                 f"data argument must be a bytes-like object, "
-                f"not {type(data).__name__}")
+                f"not {rodzaj(data).__name__}")
         if self._eof_written:
-            raise RuntimeError('write_eof() already called')
+            raise BłądWykonania('write_eof() already called')
         if self._empty_waiter is not None:
-            raise RuntimeError('unable to write; sendfile is in progress')
+            raise BłądWykonania('unable to write; sendfile is in progress')
 
         if not data:
             return
@@ -366,10 +366,10 @@ class _ProactorBaseWritePipeTransport(_ProactorBasePipeTransport,
         if self._write_fut is None:  # IDLE -> WRITING
             assert self._buffer is None
             # Pass a copy, except if it's already immutable.
-            self._loop_writing(data=bytes(data))
+            self._loop_writing(data=bajty(data))
         elif not self._buffer:  # WRITING -> BACKED UP
             # Make a mutable copy which we can extend.
-            self._buffer = bytearray(data)
+            self._buffer = tablica_bajtów(data)
             self._maybe_pause_protocol()
         else:  # BACKED UP
             # Append to buffer (also copies).
@@ -406,16 +406,16 @@ class _ProactorBaseWritePipeTransport(_ProactorBasePipeTransport,
                 self._write_fut = self._loop._proactor.send(self._sock, data)
                 if not self._write_fut.done():
                     assert self._pending_write == 0
-                    self._pending_write = len(data)
+                    self._pending_write = długość(data)
                     self._write_fut.add_done_callback(self._loop_writing)
                     self._maybe_pause_protocol()
                 else:
                     self._write_fut.add_done_callback(self._loop_writing)
             if self._empty_waiter is not None and self._write_fut is None:
                 self._empty_waiter.set_result(None)
-        except ConnectionResetError as exc:
+        except BłądZerwanegoPołączenia as exc:
             self._force_close(exc)
-        except OSError as exc:
+        except BłądSystemuOperacyjnego as exc:
             self._fatal_error(exc, 'Fatal write error on pipe transport')
 
     def can_write_eof(self):
@@ -429,7 +429,7 @@ class _ProactorBaseWritePipeTransport(_ProactorBasePipeTransport,
 
     def _make_empty_waiter(self):
         if self._empty_waiter is not None:
-            raise RuntimeError("Empty waiter is already set")
+            raise BłądWykonania("Empty waiter is already set")
         self._empty_waiter = self._loop.create_future()
         if self._write_fut is None:
             self._empty_waiter.set_result(None)
@@ -441,7 +441,7 @@ class _ProactorBaseWritePipeTransport(_ProactorBasePipeTransport,
 
 class _ProactorWritePipeTransport(_ProactorBaseWritePipeTransport):
     def __init__(self, *args, **kw):
-        super().__init__(*args, **kw)
+        nadklasa().__init__(*args, **kw)
         self._read_fut = self._loop._proactor.recv(self._sock, 16)
         self._read_fut.add_done_callback(self._pipe_closed)
 
@@ -456,7 +456,7 @@ class _ProactorWritePipeTransport(_ProactorBaseWritePipeTransport):
         assert fut is self._read_fut, (fut, self._read_fut)
         self._read_fut = None
         if self._write_fut is not None:
-            self._force_close(BrokenPipeError())
+            self._force_close(BłądPrzerwanegoPotoku())
         else:
             self.close()
 
@@ -472,7 +472,7 @@ class _ProactorDatagramTransport(_ProactorBasePipeTransport,
         self._buffer_size = 0
         # We don't need to call _protocol.connection_made() since our base
         # constructor does it for us.
-        super().__init__(loop, sock, protocol, waiter=waiter, extra=extra)
+        nadklasa().__init__(loop, sock, protocol, waiter=waiter, extra=extra)
 
         # The base constructor sets _buffer = None, so we set it here
         self._buffer = collections.deque()
@@ -490,15 +490,15 @@ class _ProactorDatagramTransport(_ProactorBasePipeTransport,
     def _force_close(self, exc):
         # The base class drops the buffer; the size is tracked separately.
         self._buffer_size = 0
-        super()._force_close(exc)
+        nadklasa()._force_close(exc)
 
     def sendto(self, data, addr=None):
-        if not isinstance(data, (bytes, bytearray, memoryview)):
-            raise TypeError(f'data argument must be a bytes-like object, '
-                            f'not {type(data).__name__!r}')
+        if not jest_instancją(data, (bajty, tablica_bajtów, widok_pamięci)):
+            raise BłądTypu(f'data argument must be a bytes-like object, '
+                            f'not {rodzaj(data).__name__!r}')
 
         if self._address is not None and addr not in (None, self._address):
-            raise ValueError(
+            raise BłądWartości(
                 f'Invalid address: must be None or {self._address}')
 
         if self._conn_lost and self._address:
@@ -508,8 +508,8 @@ class _ProactorDatagramTransport(_ProactorBasePipeTransport,
             return
 
         # Ensure that what we buffer is immutable.
-        self._buffer.append((bytes(data), addr))
-        self._buffer_size += len(data) + self._header_size
+        self._buffer.append((bajty(data), addr))
+        self._buffer_size += długość(data) + self._header_size
 
         if self._write_fut is None:
             # No current write operations are active, kick one off
@@ -539,7 +539,7 @@ class _ProactorDatagramTransport(_ProactorBasePipeTransport,
                 return
 
             data, addr = self._buffer.popleft()
-            self._buffer_size -= len(data) + self._header_size
+            self._buffer_size -= długość(data) + self._header_size
             if self._address is not None:
                 self._write_fut = self._loop._proactor.send(self._sock,
                                                             data)
@@ -547,7 +547,7 @@ class _ProactorDatagramTransport(_ProactorBasePipeTransport,
                 self._write_fut = self._loop._proactor.sendto(self._sock,
                                                               data,
                                                               addr=addr)
-        except OSError as exc:
+        except BłądSystemuOperacyjnego as exc:
             self._protocol.error_received(exc)
             # error_received() is arbitrary protocol code: it may have sent
             # (scheduling a write of its own, directly or via call_soon()),
@@ -570,7 +570,7 @@ class _ProactorDatagramTransport(_ProactorBasePipeTransport,
                 # resumed here: the next entry into _loop_writing() returns
                 # early on an empty buffer without doing it.
                 self._maybe_resume_protocol()
-        except Exception as exc:
+        except Wyjątek as exc:
             self._fatal_error(exc, 'Fatal write error on datagram transport')
         else:
             self._write_fut.add_done_callback(self._loop_writing)
@@ -599,7 +599,7 @@ class _ProactorDatagramTransport(_ProactorBasePipeTransport,
             else:
                 self._read_fut = self._loop._proactor.recvfrom(self._sock,
                                                                self.max_size)
-        except ConnectionResetError as exc:
+        except BłądZerwanegoPołączenia as exc:
             # WSARecvFrom() reports a stale ICMP port unreachable
             # notification as a synchronous ConnectionResetError when the
             # same socket was used to send to an address that is not
@@ -608,7 +608,7 @@ class _ProactorDatagramTransport(_ProactorBasePipeTransport,
             self._protocol.error_received(exc)
             if not self._closing:
                 self._loop.call_soon(self._loop_reading)
-        except OSError as exc:
+        except BłądSystemuOperacyjnego as exc:
             self._protocol.error_received(exc)
         except exceptions.CancelledError:
             if not self._closing:
@@ -630,7 +630,7 @@ class _ProactorDuplexPipeTransport(_ProactorReadPipeTransport,
         return False
 
     def write_eof(self):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
 
 class _ProactorSocketTransport(_ProactorReadPipeTransport,
@@ -642,7 +642,7 @@ class _ProactorSocketTransport(_ProactorReadPipeTransport,
 
     def __init__(self, loop, sock, protocol, waiter=None,
                  extra=None, server=None):
-        super().__init__(loop, sock, protocol, waiter, extra, server)
+        nadklasa().__init__(loop, sock, protocol, waiter, extra, server)
         base_events._set_nodelay(sock)
 
     def _set_extra(self, sock):
@@ -662,7 +662,7 @@ class _ProactorSocketTransport(_ProactorReadPipeTransport,
 class BaseProactorEventLoop(base_events.BaseEventLoop):
 
     def __init__(self, proactor):
-        super().__init__()
+        nadklasa().__init__()
         logger.debug('Using proactor: %s', proactor.__class__.__name__)
         self._proactor = proactor
         self._selector = proactor   # convenient alias
@@ -716,7 +716,7 @@ class BaseProactorEventLoop(base_events.BaseEventLoop):
 
     def close(self):
         if self.is_running():
-            raise RuntimeError("Cannot close a running event loop")
+            raise BłądWykonania("Cannot close a running event loop")
         if self.is_closed():
             return
 
@@ -732,7 +732,7 @@ class BaseProactorEventLoop(base_events.BaseEventLoop):
         self._selector = None
 
         # Close the event loop
-        super().close()
+        nadklasa().close()
 
     async def sock_recv(self, sock, n):
         return await self._proactor.recv(sock, n)
@@ -745,7 +745,7 @@ class BaseProactorEventLoop(base_events.BaseEventLoop):
 
     async def sock_recvfrom_into(self, sock, buf, nbytes=0):
         if not nbytes:
-            nbytes = len(buf)
+            nbytes = długość(buf)
 
         return await self._proactor.recvfrom_into(sock, buf, nbytes)
 
@@ -757,7 +757,7 @@ class BaseProactorEventLoop(base_events.BaseEventLoop):
 
     async def sock_connect(self, sock, address):
         if self._debug and sock.gettimeout() != 0:
-            raise ValueError("the socket must be non-blocking")
+            raise BłądWartości("the socket must be non-blocking")
         return await self._proactor.connect(sock, address)
 
     async def sock_accept(self, sock):
@@ -766,23 +766,23 @@ class BaseProactorEventLoop(base_events.BaseEventLoop):
     async def _sock_sendfile_native(self, sock, file, offset, count):
         try:
             fileno = file.fileno()
-        except (AttributeError, io.UnsupportedOperation):
+        except (BłądAtrybutu, io.UnsupportedOperation):
             raise exceptions.SendfileNotAvailableError("not a regular file")
         try:
             fsize = os.fstat(fileno).st_size
-        except OSError:
+        except BłądSystemuOperacyjnego:
             raise exceptions.SendfileNotAvailableError("not a regular file")
         blocksize = count if count else fsize
         if not blocksize:
             return 0  # empty file
 
-        blocksize = min(blocksize, 0xffff_ffff)
-        end_pos = min(offset + count, fsize) if count else fsize
-        offset = min(offset, fsize)
+        blocksize = minimum(blocksize, 0xffff_ffff)
+        end_pos = minimum(offset + count, fsize) if count else fsize
+        offset = minimum(offset, fsize)
         total_sent = 0
         try:
             while True:
-                blocksize = min(end_pos - offset, blocksize)
+                blocksize = minimum(end_pos - offset, blocksize)
                 if blocksize <= 0:
                     return total_sent
                 await self._proactor.sendfile(sock, file, offset, blocksize)
@@ -836,9 +836,9 @@ class BaseProactorEventLoop(base_events.BaseEventLoop):
         except exceptions.CancelledError:
             # _close_self_pipe() has been called, stop waiting for data
             return
-        except (SystemExit, KeyboardInterrupt):
+        except (WyjścieSystemowe, PrzerwanieKlawiatury):
             raise
-        except BaseException as exc:
+        except BłądPodstawowy as exc:
             self.call_exception_handler({
                 'message': 'Error on reading from the event loop self pipe',
                 'exception': exc,
@@ -860,7 +860,7 @@ class BaseProactorEventLoop(base_events.BaseEventLoop):
 
         try:
             csock.send(b'\0')
-        except OSError:
+        except BłądSystemuOperacyjnego:
             if self._debug:
                 logger.debug("Fail to write a null byte into the "
                              "self-pipe socket",
@@ -897,14 +897,14 @@ class BaseProactorEventLoop(base_events.BaseEventLoop):
                 if self.is_closed():
                     return
                 f = self._proactor.accept(sock)
-            except (ConnectionResetError, ConnectionAbortedError):
+            except (BłądZerwanegoPołączenia, BłądPrzerwanegoPołączenia):
                 # The peer closed the connection before it was accepted.
                 # The listening socket is still usable: keep accepting.
                 if self._debug:
                     logger.debug("Accept failed on socket %r",
                                  sock, exc_info=True)
                 self.call_soon(loop)
-            except OSError as exc:
+            except BłądSystemuOperacyjnego as exc:
                 if sock.fileno() != -1:
                     self.call_exception_handler({
                         'message': 'Accept failed on a socket',

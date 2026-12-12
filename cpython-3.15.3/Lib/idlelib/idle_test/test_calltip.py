@@ -32,9 +32,9 @@ class TC:
     __call__.tip = "(self, ci)"
     def nd(self): pass  # No doc.
     # attaching .tip to wrapped methods does not work
-    @classmethod
+    @metoda_klasowa
     def cm(cls, a): 'doc'
-    @staticmethod
+    @metoda_statyczna
     def sm(b): 'doc'
 
 
@@ -59,7 +59,7 @@ class Get_argspecTest(unittest.TestCase):
             self.assertEqual(get_spec(obj), out)
 
         # Python class that inherits builtin methods
-        class List(list): "List() doc"
+        class List(lista): "List() doc"
 
         # Simulate builtin with no docstring for default tip test
         class SB:  __call__ = None
@@ -68,15 +68,15 @@ class Get_argspecTest(unittest.TestCase):
             tiptest(List,
                     f'(iterable=(), /)'
                     f'\n{List.__doc__}')
-        tiptest(list.__new__,
+        tiptest(lista.__new__,
               '(*args, **kwargs)\n'
               'Create and return a new object.  '
               'See help(type) for accurate signature.')
-        tiptest(list.__init__,
+        tiptest(lista.__init__,
               '(self, /, *args, **kwargs)\n'
               'Initialize self.  See help(type(self)) for accurate signature.')
         append_doc = "\nAppend object to the end of the list."
-        tiptest(list.append, '(self, object, /)' + append_doc)
+        tiptest(lista.append, '(self, object, /)' + append_doc)
         tiptest(List.append, '(self, object, /)' + append_doc)
         tiptest([].append, '(object, /)' + append_doc)
         # The use of 'object' above matches the signature text.
@@ -151,12 +151,12 @@ you\'ll probably have to override _wrap_chunks().''')
                      "Signature information for builtins requires docstrings")
     def test_multiline_docstring(self):
         # Test fewer lines than max.
-        self.assertEqual(get_spec(range),
+        self.assertEqual(get_spec(zakres),
                 "range(stop) -> range object\n"
                 "range(start, stop[, step]) -> range object")
 
         # Test max lines
-        self.assertEqual(get_spec(bytes), '''\
+        self.assertEqual(get_spec(bajty), '''\
 bytes(iterable_of_ints) -> bytes
 bytes(string, encoding[, errors]) -> bytes
 bytes(bytes_or_buffer) -> immutable copy of bytes_or_buffer
@@ -236,7 +236,7 @@ bytes() -> empty bytes object''')
     def test_buggy_getattr_class(self):
         class NoCall:
             def __getattr__(self, name):  # Not invoked for class attribute.
-                raise IndexError  # Bug.
+                raise BłądIndeksu  # Bug.
         class CallA(NoCall):
             def __call__(self, ci):  # Bug does not matter.
                 pass
@@ -251,11 +251,11 @@ bytes() -> empty bytes object''')
                 self.assertEqual(get_spec(meth), mtip)
 
     def test_metaclass_class(self):  # Failure case for issue 38689.
-        class Type(type):  # Type() requires 3 type args, returns class.
-            __class__ = property({}.__getitem__, {}.__setitem__)
+        class Type(rodzaj):  # Type() requires 3 type args, returns class.
+            __class__ = właściwość({}.__getitem__, {}.__setitem__)
         class Object(metaclass=Type):
             __slots__ = '__class__'
-        for meth, mtip  in ((Type, get_spec(type)), (Object, default_tip),
+        for meth, mtip  in ((Type, get_spec(rodzaj)), (Object, default_tip),
                             (Object(), '')):
             with self.subTest(meth=meth, mtip=mtip):
                 self.assertEqual(get_spec(meth), mtip)
@@ -270,7 +270,7 @@ class Get_entityTest(unittest.TestCase):
     def test_bad_entity(self):
         self.assertIsNone(calltip.get_entity('1/0'))
     def test_good_entity(self):
-        self.assertIs(calltip.get_entity('int'), int)
+        self.assertIs(calltip.get_entity('int'), liczba_całkowita)
 
 
 # Test the 9 Calltip methods.
@@ -293,7 +293,7 @@ class mock_TipWindow:
 
     def showtip(self, text, parenleft, parenright):
         self.args = parenleft, parenright
-        self.parenline, self.parencol = map(int, parenleft.split('.'))
+        self.parenline, self.parencol = przekształć(liczba_całkowita, parenleft.split('.'))
 
 
 class WrappedCalltip(calltip.Calltip):
@@ -311,7 +311,7 @@ class WrappedCalltip(calltip.Calltip):
 
 class CalltipTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.text = Text()
         cls.ct = WrappedCalltip(mock_Shell(cls.text))

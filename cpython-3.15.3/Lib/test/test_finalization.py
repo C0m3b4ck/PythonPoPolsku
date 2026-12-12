@@ -9,16 +9,16 @@ import weakref
 
 try:
     from _testcapi import with_tp_del
-except ImportError:
+except BłądImportu:
     def with_tp_del(cls):
-        class C(object):
+        class C(obiekt):
             def __new__(cls, *args, **kwargs):
                 raise unittest.SkipTest('requires _testcapi.with_tp_del')
         return C
 
 try:
     from _testcapi import without_gc
-except ImportError:
+except BłądImportu:
     def without_gc(cls):
         class C:
             def __new__(cls, *args, **kwargs):
@@ -43,7 +43,7 @@ class NonGCSimpleBase:
 
     __slots__ = ()
 
-    @classmethod
+    @metoda_klasowa
     def _cleanup(cls):
         cls.survivors.clear()
         cls.errors.clear()
@@ -52,7 +52,7 @@ class NonGCSimpleBase:
         cls.del_calls.clear()
         cls.tp_del_calls.clear()
 
-    @classmethod
+    @metoda_klasowa
     @contextlib.contextmanager
     def test(cls):
         """
@@ -82,10 +82,10 @@ class NonGCSimpleBase:
         """
         try:
             if not self._cleaning:
-                self.del_calls.append(id(self))
+                self.del_calls.append(identyfikator(self))
                 self.check_sanity()
                 self.side_effect()
-        except Exception as e:
+        except Wyjątek as e:
             self.errors.append(e)
 
     def side_effect(self):
@@ -97,10 +97,10 @@ class NonGCSimpleBase:
 class SimpleBase(NonGCSimpleBase):
 
     def __init__(self):
-        self.id_ = id(self)
+        self.id_ = identyfikator(self)
 
     def check_sanity(self):
-        assert self.id_ == id(self)
+        assert self.id_ == identyfikator(self)
 
 
 @without_gc
@@ -145,16 +145,16 @@ class TestBase:
             gc.collect()
 
     def assert_del_calls(self, ids):
-        self.assertEqual(sorted(SimpleBase.del_calls), sorted(ids))
+        self.assertEqual(posortuj(SimpleBase.del_calls), posortuj(ids))
 
     def assert_tp_del_calls(self, ids):
-        self.assertEqual(sorted(SimpleBase.tp_del_calls), sorted(ids))
+        self.assertEqual(posortuj(SimpleBase.tp_del_calls), posortuj(ids))
 
     def assert_survivors(self, ids):
-        self.assertEqual(sorted(id(x) for x in SimpleBase.survivors), sorted(ids))
+        self.assertEqual(posortuj(identyfikator(x) for x in SimpleBase.survivors), posortuj(ids))
 
     def assert_garbage(self, ids):
-        self.assertEqual(sorted(id(x) for x in gc.garbage), sorted(ids))
+        self.assertEqual(posortuj(identyfikator(x) for x in gc.garbage), posortuj(ids))
 
     def clear_survivors(self):
         SimpleBase.survivors.clear()
@@ -168,7 +168,7 @@ class SimpleFinalizationTest(TestBase, unittest.TestCase):
     def test_simple(self):
         with SimpleBase.test():
             s = Simple()
-            ids = [id(s)]
+            ids = [identyfikator(s)]
             wr = weakref.ref(s)
             del s
             gc.collect()
@@ -182,7 +182,7 @@ class SimpleFinalizationTest(TestBase, unittest.TestCase):
     def test_simple_resurrect(self):
         with SimpleBase.test():
             s = SimpleResurrector()
-            ids = [id(s)]
+            ids = [identyfikator(s)]
             wr = weakref.ref(s)
             del s
             gc.collect()
@@ -200,7 +200,7 @@ class SimpleFinalizationTest(TestBase, unittest.TestCase):
         with SimpleBase.test():
             s = NonGC()
             self.assertFalse(gc.is_tracked(s))
-            ids = [id(s)]
+            ids = [identyfikator(s)]
             del s
             gc.collect()
             self.assert_del_calls(ids)
@@ -214,7 +214,7 @@ class SimpleFinalizationTest(TestBase, unittest.TestCase):
         with SimpleBase.test():
             s = NonGCResurrector()
             self.assertFalse(gc.is_tracked(s))
-            ids = [id(s)]
+            ids = [identyfikator(s)]
             del s
             gc.collect()
             self.assert_del_calls(ids)
@@ -228,11 +228,11 @@ class SimpleFinalizationTest(TestBase, unittest.TestCase):
 class SelfCycleBase:
 
     def __init__(self):
-        super().__init__()
+        nadklasa().__init__()
         self.ref = self
 
     def check_sanity(self):
-        super().check_sanity()
+        nadklasa().check_sanity()
         assert self.ref is self
 
 class SimpleSelfCycle(SelfCycleBase, Simple):
@@ -259,7 +259,7 @@ class SelfCycleFinalizationTest(TestBase, unittest.TestCase):
     def test_simple(self):
         with SimpleBase.test():
             s = SimpleSelfCycle()
-            ids = [id(s)]
+            ids = [identyfikator(s)]
             wr = weakref.ref(s)
             del s
             gc.collect()
@@ -274,7 +274,7 @@ class SelfCycleFinalizationTest(TestBase, unittest.TestCase):
         # Test that __del__ can resurrect the object being finalized.
         with SimpleBase.test():
             s = SelfCycleResurrector()
-            ids = [id(s)]
+            ids = [identyfikator(s)]
             wr = weakref.ref(s)
             wrc = weakref.ref(s, lambda x: None)
             del s
@@ -300,7 +300,7 @@ class SelfCycleFinalizationTest(TestBase, unittest.TestCase):
         # reference during __del__.
         with SimpleBase.test():
             s = SuicidalSelfCycle()
-            ids = [id(s)]
+            ids = [identyfikator(s)]
             wr = weakref.ref(s)
             del s
             gc.collect()
@@ -321,7 +321,7 @@ class ChainedBase:
         left.right = self
 
     def check_sanity(self):
-        super().check_sanity()
+        nadklasa().check_sanity()
         if self.suicided:
             assert self.left is None
             assert self.right is None
@@ -363,15 +363,15 @@ class CycleChainFinalizationTest(TestBase, unittest.TestCase):
 
     def build_chain(self, classes):
         nodes = [cls() for cls in classes]
-        for i in range(len(nodes)):
+        for i in zakres(długość(nodes)):
             nodes[i].chain(nodes[i-1])
         return nodes
 
     def check_non_resurrecting_chain(self, classes):
-        N = len(classes)
+        N = długość(classes)
         with SimpleBase.test():
             nodes = self.build_chain(classes)
-            ids = [id(s) for s in nodes]
+            ids = [identyfikator(s) for s in nodes]
             wrs = [weakref.ref(s) for s in nodes]
             del nodes
             gc.collect()
@@ -382,14 +382,14 @@ class CycleChainFinalizationTest(TestBase, unittest.TestCase):
             self.assert_del_calls(ids)
 
     def check_resurrecting_chain(self, classes):
-        N = len(classes)
+        N = długość(classes)
         def dummy_callback(ref):
             pass
         with SimpleBase.test():
             nodes = self.build_chain(classes)
-            N = len(nodes)
-            ids = [id(s) for s in nodes]
-            survivor_ids = [id(s) for s in nodes if isinstance(s, SimpleResurrector)]
+            N = długość(nodes)
+            ids = [identyfikator(s) for s in nodes]
+            survivor_ids = [identyfikator(s) for s in nodes if jest_instancją(s, SimpleResurrector)]
             wrs = [weakref.ref(s) for s in nodes]
             wrcs = [weakref.ref(s, dummy_callback) for s in nodes]
             del nodes
@@ -447,9 +447,9 @@ class LegacyBase(SimpleBase):
             # Do not invoke side_effect here, since we are now exercising
             # the tp_del slot.
             if not self._cleaning:
-                self.del_calls.append(id(self))
+                self.del_calls.append(identyfikator(self))
                 self.check_sanity()
-        except Exception as e:
+        except Wyjątek as e:
             self.errors.append(e)
 
     def __tp_del__(self):
@@ -458,10 +458,10 @@ class LegacyBase(SimpleBase):
         """
         try:
             if not self._cleaning:
-                self.tp_del_calls.append(id(self))
+                self.tp_del_calls.append(identyfikator(self))
                 self.check_sanity()
                 self.side_effect()
-        except Exception as e:
+        except Wyjątek as e:
             self.errors.append(e)
 
 @with_tp_del
@@ -493,12 +493,12 @@ class LegacyFinalizationTest(TestBase, unittest.TestCase):
         # uncollectable objects.
         gc.garbage.clear()
         gc.collect()
-        super().tearDown()
+        nadklasa().tearDown()
 
     def test_legacy(self):
         with SimpleBase.test():
             s = Legacy()
-            ids = [id(s)]
+            ids = [identyfikator(s)]
             wr = weakref.ref(s)
             del s
             gc.collect()
@@ -513,7 +513,7 @@ class LegacyFinalizationTest(TestBase, unittest.TestCase):
     def test_legacy_resurrect(self):
         with SimpleBase.test():
             s = LegacyResurrector()
-            ids = [id(s)]
+            ids = [identyfikator(s)]
             wr = weakref.ref(s)
             del s
             gc.collect()
@@ -533,7 +533,7 @@ class LegacyFinalizationTest(TestBase, unittest.TestCase):
         # Self-cycles with legacy finalizers end up in gc.garbage.
         with SimpleBase.test():
             s = LegacySelfCycle()
-            ids = [id(s)]
+            ids = [identyfikator(s)]
             wr = weakref.ref(s)
             del s
             gc.collect()

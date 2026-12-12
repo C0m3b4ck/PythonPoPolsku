@@ -72,7 +72,7 @@ class ImportModuleTests:
     def test_relative_import_wo_package(self):
         # Relative imports cannot happen without the 'package' argument being
         # set.
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.init.import_module('.support')
 
 
@@ -123,7 +123,7 @@ class FindLoaderTests:
             module = types.ModuleType(name)
             module.__loader__ = None
             sys.modules[name] = module
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 self.util.find_spec(name)
 
     def test_sys_modules_loader_is_not_set(self):
@@ -134,10 +134,10 @@ class FindLoaderTests:
             module = types.ModuleType(name)
             try:
                 del module.__spec__.loader
-            except AttributeError:
+            except BłądAtrybutu:
                 pass
             sys.modules[name] = module
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 self.util.find_spec(name)
 
     def test_success(self):
@@ -165,7 +165,7 @@ class FindLoaderTests:
 class FindLoaderPEP451Tests(FindLoaderTests):
 
     class FakeMetaFinder:
-        @staticmethod
+        @metoda_statyczna
         def find_spec(name, path=None, target=None):
             return machinery['Source'].ModuleSpec(name, (name, path))
 
@@ -188,7 +188,7 @@ class ReloadTests:
     def test_module_replaced(self):
         def code():
             import sys
-            module = type(sys)('top_level')
+            module = rodzaj(sys)('top_level')
             module.spam = 3
             sys.modules['top_level'] = module
         mock = test_util.mock_spec('top_level',
@@ -238,7 +238,7 @@ class ReloadTests:
                                 }
                     os_helper.create_empty_file(path)
                     module = self.init.import_module(name)
-                    ns = vars(module).copy()
+                    ns = zmienne(module).copy()
                     loader = ns.pop('__loader__')
                     spec = ns.pop('__spec__')
                     ns.pop('__builtins__', None)  # An implementation detail.
@@ -259,7 +259,7 @@ class ReloadTests:
                     os.mkdir(name)
                     os.rename(path, init_path)
                     reloaded = self.init.reload(module)
-                    ns = vars(reloaded).copy()
+                    ns = zmienne(reloaded).copy()
                     loader = ns.pop('__loader__')
                     spec = ns.pop('__spec__')
                     ns.pop('__builtins__', None)  # An implementation detail.
@@ -285,10 +285,10 @@ class ReloadTests:
                                 '__file__': None,
                                 }
                     os.mkdir(name)
-                    with open(bad_path, 'w', encoding='utf-8') as init_file:
+                    with otwórz(bad_path, 'w', encoding='utf-8') as init_file:
                         init_file.write('eggs = None')
                     module = self.init.import_module(name)
-                    ns = vars(module).copy()
+                    ns = zmienne(module).copy()
                     loader = ns.pop('__loader__')
                     path = ns.pop('__path__')
                     spec = ns.pop('__spec__')
@@ -297,9 +297,9 @@ class ReloadTests:
                     self.assertIsNotNone(spec.loader)
                     self.assertIsNotNone(loader)
                     self.assertEqual(spec.loader, loader)
-                    self.assertEqual(set(path),
-                                     set([os.path.dirname(bad_path)]))
-                    with self.assertRaises(AttributeError):
+                    self.assertEqual(zbiór(path),
+                                     zbiór([os.path.dirname(bad_path)]))
+                    with self.assertRaises(BłądAtrybutu):
                         # a NamespaceLoader
                         loader.path
                     self.assertEqual(ns, expected)
@@ -316,7 +316,7 @@ class ReloadTests:
                                 }
                     os.rename(bad_path, init_path)
                     reloaded = self.init.reload(module)
-                    ns = vars(reloaded).copy()
+                    ns = zmienne(reloaded).copy()
                     loader = ns.pop('__loader__')
                     spec = ns.pop('__spec__')
                     ns.pop('__builtins__', None)  # An implementation detail.
@@ -345,7 +345,7 @@ class ReloadTests:
             # Sanity check by attempting an import.
             module = self.init.import_module(name)
             self.assertIsNone(module.__spec__)
-            with self.assertRaises(ModuleNotFoundError):
+            with self.assertRaises(NieZnalezionoModułu):
                 self.init.reload(module)
 
     def test_reload_traceback_with_non_str(self):
@@ -353,7 +353,7 @@ class ReloadTests:
         with support.captured_stdout() as stdout:
             try:
                 self.init.reload("typing")
-            except TypeError as exc:
+            except BłądTypu as exc:
                 traceback.print_exception(exc, file=stdout)
             else:
                 self.fail("Expected TypeError to be raised")
@@ -421,7 +421,7 @@ class StartupTests:
     def test_everyone_has___loader__(self):
         # Issue #17098: all modules should have __loader__ defined.
         for name, module in sys.modules.items():
-            if isinstance(module, types.ModuleType):
+            if jest_instancją(module, types.ModuleType):
                 with self.subTest(name=name):
                     self.assertHasAttr(module, '__loader__')
                     if self.machinery.BuiltinImporter.find_spec(name):
@@ -431,7 +431,7 @@ class StartupTests:
 
     def test_everyone_has___spec__(self):
         for name, module in sys.modules.items():
-            if isinstance(module, types.ModuleType):
+            if jest_instancją(module, types.ModuleType):
                 with self.subTest(name=name):
                     self.assertHasAttr(module, '__spec__')
                     if self.machinery.BuiltinImporter.find_spec(name):
@@ -493,8 +493,8 @@ class TestDeprecations(unittest.TestCase):
         )
         for attr in attributes:
             with self.subTest(attr=attr):
-                with self.assertWarns(DeprecationWarning):
-                    getattr(machinery, attr)
+                with self.assertWarns(OstrzeżeniePrzestarzenia):
+                    pobierz_atrybut(machinery, attr)
 
 
 if __name__ == '__main__':

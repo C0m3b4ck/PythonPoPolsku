@@ -31,7 +31,7 @@ class TestBZ2(unittest.TestCase):
 
     def test_decompressor(self):
         chunk_size = 128
-        chunks = [bytes([ord("a") + i]) * chunk_size for i in range(NTHREADS)]
+        chunks = [bajty([kod_znaku("a") + i]) * chunk_size for i in zakres(NTHREADS)]
         input_data = b"".join(chunks)
         compressed = bz2.compress(input_data)
 
@@ -40,23 +40,23 @@ class TestBZ2(unittest.TestCase):
 
         def worker():
             data = bz2d.decompress(compressed, chunk_size)
-            self.assertEqual(len(data), chunk_size)
+            self.assertEqual(długość(data), chunk_size)
             output.append(data)
             # Read attributes concurrently with other threads decompressing
-            self.assertIsInstance(bz2d.eof, bool)
-            self.assertIsInstance(bz2d.needs_input, bool)
-            self.assertIsInstance(bz2d.unused_data, bytes)
+            self.assertIsInstance(bz2d.eof, logiczna)
+            self.assertIsInstance(bz2d.needs_input, logiczna)
+            self.assertIsInstance(bz2d.unused_data, bajty)
 
         run_concurrently(worker_func=worker, nthreads=NTHREADS)
-        self.assertEqual(len(output), NTHREADS)
+        self.assertEqual(długość(output), NTHREADS)
         # Verify the expected chunks (order doesn't matter due to append race)
-        self.assertEqual(set(output), set(chunks))
+        self.assertEqual(zbiór(output), zbiór(chunks))
         self.assertTrue(bz2d.eof)
         self.assertFalse(bz2d.needs_input)
         # Each thread added full compressed data to the buffer, but only 1 copy
         # is consumed to produce the output. The rest remains as unused_data.
         self.assertEqual(
-            len(bz2d.unused_data), len(compressed) * (NTHREADS - 1)
+            długość(bz2d.unused_data), długość(compressed) * (NTHREADS - 1)
         )
 
 

@@ -37,8 +37,8 @@ class ComparisonSimpleTest(unittest.TestCase):
     def test_id_comparisons(self):
         # Ensure default comparison compares id() of args
         L = []
-        for i in range(10):
-            L.insert(len(L)//2, self.Empty())
+        for i in zakres(10):
+            L.insert(długość(L)//2, self.Empty())
         for a in L:
             for b in L:
                 self.assertEqual(a == b, a is b, 'a=%r, b=%r' % (a, b))
@@ -58,14 +58,14 @@ class ComparisonSimpleTest(unittest.TestCase):
             # Inherits object.__ne__()
             def __eq__(*args):
                 calls.append('Left.__eq__')
-                return NotImplemented
+                return Niezaimplementowane
         class Right:
             def __eq__(*args):
                 calls.append('Right.__eq__')
-                return NotImplemented
+                return Niezaimplementowane
             def __ne__(*args):
                 calls.append('Right.__ne__')
-                return NotImplemented
+                return Niezaimplementowane
         Left() != Right()
         self.assertSequenceEqual(calls, ['Left.__eq__', 'Right.__ne__'])
 
@@ -76,14 +76,14 @@ class ComparisonSimpleTest(unittest.TestCase):
             # Inherits object.__ne__()
             def __eq__(*args):
                 calls.append('Base.__eq__')
-                return NotImplemented
+                return Niezaimplementowane
         class Derived(Base):  # Subclassing forces higher priority
             def __eq__(*args):
                 calls.append('Derived.__eq__')
-                return NotImplemented
+                return Niezaimplementowane
             def __ne__(*args):
                 calls.append('Derived.__ne__')
-                return NotImplemented
+                return Niezaimplementowane
         Base() != Derived()
         self.assertSequenceEqual(calls, ['Derived.__ne__', 'Base.__eq__'])
 
@@ -104,17 +104,17 @@ class ComparisonSimpleTest(unittest.TestCase):
                     __ne__ = unexpected
                 for other, _ in ops:
                     if other != name:
-                        setattr(C, other, unexpected)
+                        ustaw_atrybut(C, other, unexpected)
                 if name == '__eq__':
-                    self.assertIs(func(C(), object()), False)
+                    self.assertIs(func(C(), obiekt()), False)
                 else:
-                    self.assertRaises(TypeError, func, C(), object())
+                    self.assertRaises(BłądTypu, func, C(), obiekt())
 
     def test_issue_1393(self):
         x = lambda: None
         self.assertEqual(x, ALWAYS_EQ)
         self.assertEqual(ALWAYS_EQ, x)
-        y = object()
+        y = obiekt()
         self.assertEqual(y, ALWAYS_EQ)
         self.assertEqual(ALWAYS_EQ, y)
 
@@ -214,10 +214,10 @@ class ComparisonFullTest(unittest.TestCase):
         that order comparison is performed by value and not by identity.
         """
 
-        instances = [class_() for __ in range(len(values))]
-        instances.sort(key=id)
+        instances = [class_() for __ in zakres(długość(values))]
+        instances.sort(key=identyfikator)
         # Assign the provided values to the instances.
-        for inst, value in zip(instances, values):
+        for inst, value in spakuj(instances, values):
             inst.x = value
         return instances
 
@@ -231,21 +231,21 @@ class ComparisonFullTest(unittest.TestCase):
         self.assertEqual(b == a, equal)
         self.assertEqual(a != b, not equal)
         self.assertEqual(b != a, not equal)
-        with self.assertRaisesRegex(TypeError, "not supported"):
+        with self.assertRaisesRegex(BłądTypu, "not supported"):
             a < b
-        with self.assertRaisesRegex(TypeError, "not supported"):
+        with self.assertRaisesRegex(BłądTypu, "not supported"):
             a <= b
-        with self.assertRaisesRegex(TypeError, "not supported"):
+        with self.assertRaisesRegex(BłądTypu, "not supported"):
             a > b
-        with self.assertRaisesRegex(TypeError, "not supported"):
+        with self.assertRaisesRegex(BłądTypu, "not supported"):
             a >= b
-        with self.assertRaisesRegex(TypeError, "not supported"):
+        with self.assertRaisesRegex(BłądTypu, "not supported"):
             b < a
-        with self.assertRaisesRegex(TypeError, "not supported"):
+        with self.assertRaisesRegex(BłądTypu, "not supported"):
             b <= a
-        with self.assertRaisesRegex(TypeError, "not supported"):
+        with self.assertRaisesRegex(BłądTypu, "not supported"):
             b > a
-        with self.assertRaisesRegex(TypeError, "not supported"):
+        with self.assertRaisesRegex(BłądTypu, "not supported"):
             b >= a
 
     def assert_total_order(self, a, b, comp, a_meth=None, b_meth=None):
@@ -297,9 +297,9 @@ class ComparisonFullTest(unittest.TestCase):
             self.assertEqual(a < b, comp < 0)
             self.assertEqual(b > a, comp < 0)
         else:
-            with self.assertRaisesRegex(TypeError, "not supported"):
+            with self.assertRaisesRegex(BłądTypu, "not supported"):
                 a < b
-            with self.assertRaisesRegex(TypeError, "not supported"):
+            with self.assertRaisesRegex(BłądTypu, "not supported"):
                 b > a
 
     def assert_le_subtest(self, a, b, comp, a_meth, b_meth):
@@ -307,9 +307,9 @@ class ComparisonFullTest(unittest.TestCase):
             self.assertEqual(a <= b, comp <= 0)
             self.assertEqual(b >= a, comp <= 0)
         else:
-            with self.assertRaisesRegex(TypeError, "not supported"):
+            with self.assertRaisesRegex(BłądTypu, "not supported"):
                 a <= b
-            with self.assertRaisesRegex(TypeError, "not supported"):
+            with self.assertRaisesRegex(BłądTypu, "not supported"):
                 b >= a
 
     def assert_gt_subtest(self, a, b, comp, a_meth, b_meth):
@@ -317,9 +317,9 @@ class ComparisonFullTest(unittest.TestCase):
             self.assertEqual(a > b, comp > 0)
             self.assertEqual(b < a, comp > 0)
         else:
-            with self.assertRaisesRegex(TypeError, "not supported"):
+            with self.assertRaisesRegex(BłądTypu, "not supported"):
                 a > b
-            with self.assertRaisesRegex(TypeError, "not supported"):
+            with self.assertRaisesRegex(BłądTypu, "not supported"):
                 b < a
 
     def assert_ge_subtest(self, a, b, comp, a_meth, b_meth):
@@ -327,15 +327,15 @@ class ComparisonFullTest(unittest.TestCase):
             self.assertEqual(a >= b, comp >= 0)
             self.assertEqual(b <= a, comp >= 0)
         else:
-            with self.assertRaisesRegex(TypeError, "not supported"):
+            with self.assertRaisesRegex(BłądTypu, "not supported"):
                 a >= b
-            with self.assertRaisesRegex(TypeError, "not supported"):
+            with self.assertRaisesRegex(BłądTypu, "not supported"):
                 b <= a
 
     def test_objects(self):
         """Compare instances of type 'object'."""
-        a = object()
-        b = object()
+        a = obiekt()
+        b = obiekt()
         self.assert_equality_only(a, a, True)
         self.assert_equality_only(a, b, False)
 
@@ -384,11 +384,11 @@ class ComparisonFullTest(unittest.TestCase):
 
     def test_str_subclass(self):
         """Compare instances of str and a subclass."""
-        class StrSubclass(str):
+        class StrSubclass(tekst):
             pass
 
-        s1 = str("a")
-        s2 = str("b")
+        s1 = tekst("a")
+        s2 = tekst("b")
         c1 = StrSubclass("a")
         c2 = StrSubclass("b")
         c3 = StrSubclass("b")
@@ -452,8 +452,8 @@ class ComparisonFullTest(unittest.TestCase):
         self.assert_total_order(t1, t1, 0)
         self.assert_total_order(t1, t2, -1)
 
-        r1 = range(1, 2)
-        r2 = range(2, 2)
+        r1 = zakres(1, 2)
+        r2 = zakres(2, 2)
         self.assert_equality_only(r1, r1, True)
         self.assert_equality_only(r1, r2, False)
 
@@ -468,8 +468,8 @@ class ComparisonFullTest(unittest.TestCase):
         self.assert_total_order(bs1, bs1, 0)
         self.assert_total_order(bs1, bs2, -1)
 
-        ba1 = bytearray(b'a1')
-        ba2 = bytearray(b'b2')
+        ba1 = tablica_bajtów(b'a1')
+        ba2 = tablica_bajtów(b'b2')
         self.assert_total_order(ba1, ba1,  0)
         self.assert_total_order(ba1, ba2, -1)
 
@@ -485,8 +485,8 @@ class ComparisonFullTest(unittest.TestCase):
         self.assert_total_order(s1, s1, 0)
         self.assert_total_order(s1, s2, -1)
 
-        f1 = frozenset(s1)
-        f2 = frozenset(s2)
+        f1 = zbiór_stały(s1)
+        f2 = zbiór_stały(s2)
         self.assert_total_order(f1, f1,  0)
         self.assert_total_order(f1, f2, -1)
 

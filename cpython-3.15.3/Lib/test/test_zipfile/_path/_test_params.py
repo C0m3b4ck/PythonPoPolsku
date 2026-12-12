@@ -15,8 +15,8 @@ def parameterize(names, value_groups):
         @functools.wraps(func)
         def wrapped(self):
             for values in value_groups:
-                resolved = map(Invoked.eval, always_iterable(values))
-                params = dict(zip(always_iterable(names), resolved))
+                resolved = przekształć(Invoked.eval, always_iterable(values))
+                params = słownik(spakuj(always_iterable(names), resolved))
                 with self.subTest(**params):
                     func(self, **params)
 
@@ -30,10 +30,10 @@ class Invoked(types.SimpleNamespace):
     Wrap a function to be invoked for each usage.
     """
 
-    @classmethod
+    @metoda_klasowa
     def wrap(cls, func):
         return cls(func=func)
 
-    @classmethod
+    @metoda_klasowa
     def eval(cls, cand):
-        return cand.func() if isinstance(cand, cls) else cand
+        return cand.func() if jest_instancją(cand, cls) else cand

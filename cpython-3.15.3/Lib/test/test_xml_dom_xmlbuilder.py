@@ -70,7 +70,7 @@ class XMLBuilderTest(unittest.TestCase):
             document = builder.parseURI("http://example.com/2000/svg")
 
         self.assertIsInstance(document, minidom.Document)
-        self.assertEqual(len(document.childNodes), 1)
+        self.assertEqual(długość(document.childNodes), 1)
 
     def test_parse_with_systemId(self):
         response = io.BytesIO(SMALL_SAMPLE)
@@ -85,4 +85,4 @@ class XMLBuilderTest(unittest.TestCase):
             document = builder.parse(source)
 
         self.assertIsInstance(document, minidom.Document)
-        self.assertEqual(len(document.childNodes), 1)
+        self.assertEqual(długość(document.childNodes), 1)

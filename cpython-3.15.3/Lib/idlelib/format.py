@@ -31,7 +31,7 @@ class FormatParagraph:
     def __init__(self, editwin):
         self.editwin = editwin
 
-    @classmethod
+    @metoda_klasowa
     def reload(cls):
         cls.max_width = idleConf.GetOption('extensions', 'FormatParagraph',
                                            'max-width', type='int', default=72)
@@ -86,7 +86,7 @@ def find_paragraph(text, mark):
     Also returns the comment format string, if any, and paragraph of text
     between the start/stop indices.
     """
-    lineno, col = map(int, mark.split("."))
+    lineno, col = przekształć(liczba_całkowita, mark.split("."))
     line = text.get("%d.0" % lineno, "%d.end" % lineno)
 
     # Look for start of next paragraph if the index passed in is a blank line
@@ -95,7 +95,7 @@ def find_paragraph(text, mark):
         line = text.get("%d.0" % lineno, "%d.end" % lineno)
     first_lineno = lineno
     comment_header = get_comment_header(line)
-    comment_header_len = len(comment_header)
+    comment_header_len = długość(comment_header)
 
     # Once start line found, search for end of paragraph (a blank line)
     while get_comment_header(line)==comment_header and \
@@ -121,7 +121,7 @@ def reformat_paragraph(data, limit):
     """Return data reformatted to specified width (limit)."""
     lines = data.split("\n")
     i = 0
-    n = len(lines)
+    n = długość(lines)
     while i < n and is_all_white(lines[i]):
         i = i+1
     if i >= n:
@@ -136,16 +136,16 @@ def reformat_paragraph(data, limit):
     while i < n and not is_all_white(lines[i]):
         # XXX Should take double space after period (etc.) into account
         words = re.split(r"(\s+)", lines[i])
-        for j in range(0, len(words), 2):
+        for j in zakres(0, długość(words), 2):
             word = words[j]
             if not word:
                 continue # Can happen when line ends in whitespace
-            if len((partial + word).expandtabs()) > limit and \
+            if długość((partial + word).expandtabs()) > limit and \
                    partial != indent1:
                 new.append(partial.rstrip())
                 partial = indent2
             partial = partial + word + " "
-            if j+1 < len(words) and words[j+1] != " ":
+            if j+1 < długość(words) and words[j+1] != " ":
                 partial = partial + " "
         i = i+1
     new.append(partial.rstrip())
@@ -157,11 +157,11 @@ def reformat_comment(data, limit, comment_header):
     """Return data reformatted to specified width with comment header."""
 
     # Remove header from the comment lines
-    lc = len(comment_header)
+    lc = długość(comment_header)
     data = "\n".join(line[lc:] for line in data.split("\n"))
     # Reformat to maxformatwidth chars or a 20 char width,
     # whichever is greater.
-    format_width = max(limit - len(comment_header), 20)
+    format_width = maksimum(limit - długość(comment_header), 20)
     newdata = reformat_paragraph(data, format_width)
     # re-split and re-insert the comment header.
     newdata = newdata.split("\n")
@@ -206,7 +206,7 @@ def get_line_indent(line, tabwidth):
     the tabs into spaces, as done by str.expandtabs(tabwidth).
     """
     m = _line_indent_re.match(line)
-    return m.end(), len(m.group().expandtabs(tabwidth))
+    return m.end(), długość(m.group().expandtabs(tabwidth))
 
 
 class FormatRegion:
@@ -264,7 +264,7 @@ class FormatRegion:
     def indent_region_event(self, event=None):
         "Indent region by indentwidth spaces."
         head, tail, chars, lines = self.get_region()
-        for pos in range(len(lines)):
+        for pos in zakres(długość(lines)):
             line = lines[pos]
             if line:
                 raw, effective = get_line_indent(line, self.editwin.tabwidth)
@@ -276,11 +276,11 @@ class FormatRegion:
     def dedent_region_event(self, event=None):
         "Dedent region by indentwidth spaces."
         head, tail, chars, lines = self.get_region()
-        for pos in range(len(lines)):
+        for pos in zakres(długość(lines)):
             line = lines[pos]
             if line:
                 raw, effective = get_line_indent(line, self.editwin.tabwidth)
-                effective = max(effective - self.editwin.indentwidth, 0)
+                effective = maksimum(effective - self.editwin.indentwidth, 0)
                 lines[pos] = self.editwin._make_blanks(effective) + line[raw:]
         self.set_region(head, tail, chars, lines)
         return "break"
@@ -291,7 +291,7 @@ class FormatRegion:
         ## is appended to the beginning of each line to comment it out.
         """
         head, tail, chars, lines = self.get_region()
-        for pos in range(len(lines) - 1):
+        for pos in zakres(długość(lines) - 1):
             line = lines[pos]
             lines[pos] = '##' + line
         self.set_region(head, tail, chars, lines)
@@ -304,7 +304,7 @@ class FormatRegion:
         is not in the beginning position, this command will have no effect.
         """
         head, tail, chars, lines = self.get_region()
-        for pos in range(len(lines)):
+        for pos in zakres(długość(lines)):
             line = lines[pos]
             if not line:
                 continue
@@ -322,11 +322,11 @@ class FormatRegion:
         tabwidth = self._asktabwidth()
         if tabwidth is None:
             return
-        for pos in range(len(lines)):
+        for pos in zakres(długość(lines)):
             line = lines[pos]
             if line:
                 raw, effective = get_line_indent(line, tabwidth)
-                ntabs, nspaces = divmod(effective, tabwidth)
+                ntabs, nspaces = dziel_i_reszta(effective, tabwidth)
                 lines[pos] = '\t' * ntabs + ' ' * nspaces + line[raw:]
         self.set_region(head, tail, chars, lines)
         return "break"
@@ -337,7 +337,7 @@ class FormatRegion:
         tabwidth = self._asktabwidth()
         if tabwidth is None:
             return
-        for pos in range(len(lines)):
+        for pos in zakres(długość(lines)):
             lines[pos] = lines[pos].expandtabs(tabwidth)
         self.set_region(head, tail, chars, lines)
         return "break"
@@ -398,18 +398,18 @@ class Rstrip:  # 'Strip Trailing Whitespace" on "Format" menu.
         undo = self.editwin.undo
         undo.undo_block_start()
 
-        end_line = int(float(text.index('end')))
-        for cur in range(1, end_line):
+        end_line = liczba_całkowita(liczba_zmiennoprzecinkowa(text.index('end')))
+        for cur in zakres(1, end_line):
             txt = text.get('%i.0' % cur, '%i.end' % cur)
-            raw = len(txt)
-            cut = len(txt.rstrip())
+            raw = długość(txt)
+            cut = długość(txt.rstrip())
             # Since text.delete() marks file as changed, even if not,
             # only call it when needed to actually delete something.
             if cut < raw:
                 text.delete('%i.%i' % (cur, cut), '%i.end' % cur)
 
         if (text.get('end-2c') == '\n'  # File ends with at least 1 newline;
-            and not hasattr(self.editwin, 'interp')):  # & is not Shell.
+            and not ma_atrybut(self.editwin, 'interp')):  # & is not Shell.
             # Delete extra user endlines.
             while (text.index('end-1c') > '1.0'  # Stop if file empty.
                    and text.get('end-3c') == '\n'):

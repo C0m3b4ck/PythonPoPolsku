@@ -36,11 +36,11 @@ class JoinTestBase:
     def test_with_segments(self):
         class P(self.cls):
             def __init__(self, *pathsegments, session_id):
-                super().__init__(*pathsegments)
+                nadklasa().__init__(*pathsegments)
                 self.session_id = session_id
 
             def with_segments(self, *pathsegments):
-                return type(self)(*pathsegments, session_id=self.session_id)
+                return rodzaj(self)(*pathsegments, session_id=self.session_id)
         p = P('foo', 'bar', session_id=42)
         self.assertEqual(42, (p / 'foo').session_id)
         self.assertEqual(42, ('foo' / p).session_id)
@@ -59,7 +59,7 @@ class JoinTestBase:
         p = P(f'a{sep}b')
         pp = p.joinpath('c')
         self.assertEqual(pp, P(f'a{sep}b{sep}c'))
-        self.assertIs(type(pp), type(p))
+        self.assertIs(rodzaj(pp), rodzaj(p))
         pp = p.joinpath('c', 'd')
         self.assertEqual(pp, P(f'a{sep}b{sep}c{sep}d'))
         pp = p.joinpath(f'{sep}c')
@@ -72,7 +72,7 @@ class JoinTestBase:
         p = P(f'a{sep}b')
         pp = p / 'c'
         self.assertEqual(pp, P(f'a{sep}b{sep}c'))
-        self.assertIs(type(pp), type(p))
+        self.assertIs(rodzaj(pp), rodzaj(p))
         pp = p / f'c{sep}d'
         self.assertEqual(pp, P(f'a{sep}b{sep}c{sep}d'))
         pp = p / 'c' / 'd'
@@ -167,7 +167,7 @@ class JoinTestBase:
         NUM_THREADS = 10
         NUM_ITERS = 10
 
-        for _ in range(NUM_ITERS):
+        for _ in zakres(NUM_ITERS):
             b = threading.Barrier(NUM_THREADS)
             path = P('a') / 'b' / 'c' / 'd' / 'e'
             expected = ('a', 'b', 'c', 'd', 'e')
@@ -176,7 +176,7 @@ class JoinTestBase:
                 b.wait()
                 self.assertEqual(path.parts, expected)
 
-            threads = [threading.Thread(target=check_parts) for _ in range(NUM_THREADS)]
+            threads = [threading.Thread(target=check_parts) for _ in zakres(NUM_THREADS)]
             with threading_helper.start_threads(threads):
                 pass
 
@@ -200,7 +200,7 @@ class JoinTestBase:
         P = self.cls
         p = P('a/b/c')
         par = p.parents
-        self.assertEqual(len(par), 3)
+        self.assertEqual(długość(par), 3)
         self.assertEqual(par[0], P('a/b'))
         self.assertEqual(par[1], P('a'))
         self.assertEqual(par[2], P(''))
@@ -213,17 +213,17 @@ class JoinTestBase:
         self.assertEqual(par[1:], (P('a'), P('')))
         self.assertEqual(par[::2], (P('a/b'), P('')))
         self.assertEqual(par[::-1], (P(''), P('a'), P('a/b')))
-        self.assertEqual(list(par), [P('a/b'), P('a'), P('')])
-        with self.assertRaises(IndexError):
+        self.assertEqual(lista(par), [P('a/b'), P('a'), P('')])
+        with self.assertRaises(BłądIndeksu):
             par[-4]
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             par[3]
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             par[0] = p
         # Anchored
         p = P('/a/b/c')
         par = p.parents
-        self.assertEqual(len(par), 3)
+        self.assertEqual(długość(par), 3)
         self.assertEqual(par[0], P('/a/b'))
         self.assertEqual(par[1], P('/a'))
         self.assertEqual(par[2], P('/'))
@@ -236,10 +236,10 @@ class JoinTestBase:
         self.assertEqual(par[1:], (P('/a'), P('/')))
         self.assertEqual(par[::2], (P('/a/b'), P('/')))
         self.assertEqual(par[::-1], (P('/'), P('/a'), P('/a/b')))
-        self.assertEqual(list(par), [P('/a/b'), P('/a'), P('/')])
-        with self.assertRaises(IndexError):
+        self.assertEqual(lista(par), [P('/a/b'), P('/a'), P('/')])
+        with self.assertRaises(BłądIndeksu):
             par[-4]
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             par[3]
 
     def test_anchor(self):
@@ -330,9 +330,9 @@ class JoinTestBase:
         self.assertEqual(P('/a/b.py').with_name('d.xml'), P('/a/d.xml'))
         self.assertEqual(P('a/Dot ending.').with_name('d.xml'), P('a/d.xml'))
         self.assertEqual(P('/a/Dot ending.').with_name('d.xml'), P('/a/d.xml'))
-        self.assertRaises(ValueError, P('a/b').with_name, '/c')
-        self.assertRaises(ValueError, P('a/b').with_name, 'c/')
-        self.assertRaises(ValueError, P('a/b').with_name, 'c/d')
+        self.assertRaises(BłądWartości, P('a/b').with_name, '/c')
+        self.assertRaises(BłądWartości, P('a/b').with_name, 'c/')
+        self.assertRaises(BłądWartości, P('a/b').with_name, 'c/d')
 
     def test_with_stem(self):
         P = self.cls
@@ -343,11 +343,11 @@ class JoinTestBase:
         self.assertEqual(P('/a/b.tar.gz').with_stem('d'), P('/a/d.gz'))
         self.assertEqual(P('a/Dot ending.').with_stem('d'), P('a/d.'))
         self.assertEqual(P('/a/Dot ending.').with_stem('d'), P('/a/d.'))
-        self.assertRaises(ValueError, P('foo.gz').with_stem, '')
-        self.assertRaises(ValueError, P('/a/b/foo.gz').with_stem, '')
-        self.assertRaises(ValueError, P('a/b').with_stem, '/c')
-        self.assertRaises(ValueError, P('a/b').with_stem, 'c/')
-        self.assertRaises(ValueError, P('a/b').with_stem, 'c/d')
+        self.assertRaises(BłądWartości, P('foo.gz').with_stem, '')
+        self.assertRaises(BłądWartości, P('/a/b/foo.gz').with_stem, '')
+        self.assertRaises(BłądWartości, P('a/b').with_stem, '/c')
+        self.assertRaises(BłądWartości, P('a/b').with_stem, 'c/')
+        self.assertRaises(BłądWartości, P('a/b').with_stem, 'c/d')
 
     def test_with_suffix(self):
         P = self.cls
@@ -364,17 +364,17 @@ class JoinTestBase:
         self.assertEqual(P('a/b.py').with_suffix('.'), P('a/b.'))
         self.assertEqual(P('/a/b.py').with_suffix('.'), P('/a/b.'))
         # Path doesn't have a "filename" component.
-        self.assertRaises(ValueError, P('').with_suffix, '.gz')
-        self.assertRaises(ValueError, P('/').with_suffix, '.gz')
+        self.assertRaises(BłądWartości, P('').with_suffix, '.gz')
+        self.assertRaises(BłądWartości, P('/').with_suffix, '.gz')
         # Invalid suffix.
-        self.assertRaises(ValueError, P('a/b').with_suffix, 'gz')
-        self.assertRaises(ValueError, P('a/b').with_suffix, '/')
-        self.assertRaises(ValueError, P('a/b').with_suffix, '/.gz')
-        self.assertRaises(ValueError, P('a/b').with_suffix, 'c/d')
-        self.assertRaises(ValueError, P('a/b').with_suffix, '.c/.d')
-        self.assertRaises(ValueError, P('a/b').with_suffix, './.d')
-        self.assertRaises(ValueError, P('a/b').with_suffix, '.d/.')
-        self.assertRaises(TypeError, P('a/b').with_suffix, None)
+        self.assertRaises(BłądWartości, P('a/b').with_suffix, 'gz')
+        self.assertRaises(BłądWartości, P('a/b').with_suffix, '/')
+        self.assertRaises(BłądWartości, P('a/b').with_suffix, '/.gz')
+        self.assertRaises(BłądWartości, P('a/b').with_suffix, 'c/d')
+        self.assertRaises(BłądWartości, P('a/b').with_suffix, '.c/.d')
+        self.assertRaises(BłądWartości, P('a/b').with_suffix, './.d')
+        self.assertRaises(BłądWartości, P('a/b').with_suffix, '.d/.')
+        self.assertRaises(BłądTypu, P('a/b').with_suffix, None)
 
     def test_relative_to(self):
         P = self.cls
@@ -388,28 +388,28 @@ class JoinTestBase:
         self.assertEqual(p.relative_to(P('a/c'), walk_up=True), P('..', 'b'))
         self.assertEqual(p.relative_to(P('a/b/c'), walk_up=True), P('..'))
         self.assertEqual(p.relative_to(P('c'), walk_up=True), P('..', 'a', 'b'))
-        self.assertRaises(ValueError, p.relative_to, P('c'))
-        self.assertRaises(ValueError, p.relative_to, P('a/b/c'))
-        self.assertRaises(ValueError, p.relative_to, P('a/c'))
-        self.assertRaises(ValueError, p.relative_to, P('/a'))
-        self.assertRaises(ValueError, p.relative_to, P('../a'))
-        self.assertRaises(ValueError, p.relative_to, P('a/..'))
-        self.assertRaises(ValueError, p.relative_to, P('/a/..'))
-        self.assertRaises(ValueError, p.relative_to, P('/'), walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, P('/a'), walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, P('../a'), walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, P('a/..'), walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, P('/a/..'), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P('c'))
+        self.assertRaises(BłądWartości, p.relative_to, P('a/b/c'))
+        self.assertRaises(BłądWartości, p.relative_to, P('a/c'))
+        self.assertRaises(BłądWartości, p.relative_to, P('/a'))
+        self.assertRaises(BłądWartości, p.relative_to, P('../a'))
+        self.assertRaises(BłądWartości, p.relative_to, P('a/..'))
+        self.assertRaises(BłądWartości, p.relative_to, P('/a/..'))
+        self.assertRaises(BłądWartości, p.relative_to, P('/'), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P('/a'), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P('../a'), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P('a/..'), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P('/a/..'), walk_up=True)
         class Q(self.cls):
-            __eq__ = object.__eq__
-            __hash__ = object.__hash__
+            __eq__ = obiekt.__eq__
+            __hash__ = obiekt.__hash__
         q = Q('a/b')
         self.assertTrue(q.relative_to(q))
-        self.assertRaises(ValueError, q.relative_to, Q(''))
-        self.assertRaises(ValueError, q.relative_to, Q('a'))
-        self.assertRaises(ValueError, q.relative_to, Q('a'), walk_up=True)
-        self.assertRaises(ValueError, q.relative_to, Q('a/b'))
-        self.assertRaises(ValueError, q.relative_to, Q('c'))
+        self.assertRaises(BłądWartości, q.relative_to, Q(''))
+        self.assertRaises(BłądWartości, q.relative_to, Q('a'))
+        self.assertRaises(BłądWartości, q.relative_to, Q('a'), walk_up=True)
+        self.assertRaises(BłądWartości, q.relative_to, Q('a/b'))
+        self.assertRaises(BłądWartości, q.relative_to, Q('c'))
 
     def test_is_relative_to(self):
         P = self.cls
@@ -422,8 +422,8 @@ class JoinTestBase:
         self.assertFalse(p.is_relative_to(P('a/c')))
         self.assertFalse(p.is_relative_to(P('/a')))
         class Q(self.cls):
-            __eq__ = object.__eq__
-            __hash__ = object.__hash__
+            __eq__ = obiekt.__eq__
+            __hash__ = obiekt.__hash__
         q = Q('a/b')
         self.assertTrue(q.is_relative_to(q))
         self.assertFalse(q.is_relative_to(Q('')))

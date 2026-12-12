@@ -12,35 +12,35 @@ class EOFTestCase(unittest.TestCase):
     def test_EOF_single_quote(self):
         expect = "unterminated string literal (detected at line 1) (<string>, line 1)"
         for quote in ("'", "\""):
-            with self.assertRaises(SyntaxError) as cm:
-                eval(f"""{quote}this is a test\
+            with self.assertRaises(BłądSkładni) as cm:
+                oblicz(f"""{quote}this is a test\
                 """)
-            self.assertEqual(str(cm.exception), expect)
+            self.assertEqual(tekst(cm.exception), expect)
             self.assertEqual(cm.exception.offset, 1)
 
     def test_EOFS(self):
         expect = ("unterminated triple-quoted string literal (detected at line 3) (<string>, line 1)")
-        with self.assertRaises(SyntaxError) as cm:
-            eval("""ä = '''thîs is \na \ntest""")
-        self.assertEqual(str(cm.exception), expect)
+        with self.assertRaises(BłądSkładni) as cm:
+            oblicz("""ä = '''thîs is \na \ntest""")
+        self.assertEqual(tekst(cm.exception), expect)
         self.assertEqual(cm.exception.text, "ä = '''thîs is ")
         self.assertEqual(cm.exception.offset, 5)
 
-        with self.assertRaises(SyntaxError) as cm:
-            eval("""ä = '''thîs is \na \ntest""".encode())
-        self.assertEqual(str(cm.exception), expect)
+        with self.assertRaises(BłądSkładni) as cm:
+            oblicz("""ä = '''thîs is \na \ntest""".encode())
+        self.assertEqual(tekst(cm.exception), expect)
         self.assertEqual(cm.exception.text, "ä = '''thîs is ")
         self.assertEqual(cm.exception.offset, 5)
 
-        with self.assertRaises(SyntaxError) as cm:
-            eval(BOM_UTF8 + """ä = '''thîs is \na \ntest""".encode())
-        self.assertEqual(str(cm.exception), expect)
+        with self.assertRaises(BłądSkładni) as cm:
+            oblicz(BOM_UTF8 + """ä = '''thîs is \na \ntest""".encode())
+        self.assertEqual(tekst(cm.exception), expect)
         self.assertEqual(cm.exception.text, "ä = '''thîs is ")
         self.assertEqual(cm.exception.offset, 5)
 
-        with self.assertRaises(SyntaxError) as cm:
-            eval("""# coding: latin1\nä = '''thîs is \na \ntest""".encode('latin1'))
-        self.assertEqual(str(cm.exception), "unterminated triple-quoted string literal (detected at line 4) (<string>, line 2)")
+        with self.assertRaises(BłądSkładni) as cm:
+            oblicz("""# coding: latin1\nä = '''thîs is \na \ntest""".encode('latin1'))
+        self.assertEqual(tekst(cm.exception), "unterminated triple-quoted string literal (detected at line 4) (<string>, line 2)")
         self.assertEqual(cm.exception.text, "ä = '''thîs is ")
         self.assertEqual(cm.exception.offset, 5)
 
@@ -84,44 +84,44 @@ class EOFTestCase(unittest.TestCase):
                 '        ^',
                 'SyntaxError: unterminated triple-quoted string literal (detected at line 4)'])
 
-    @warnings_helper.ignore_warnings(category=SyntaxWarning)
+    @warnings_helper.ignore_warnings(category=OstrzeżenieSkładni)
     def test_eof_with_line_continuation(self):
         expect = "unexpected EOF while parsing (<string>, line 1)"
-        with self.assertRaises(SyntaxError) as cm:
-            compile('"\\Xhh" \\', '<string>', 'exec')
-        self.assertEqual(str(cm.exception), expect)
+        with self.assertRaises(BłądSkładni) as cm:
+            skompiluj('"\\Xhh" \\', '<string>', 'exec')
+        self.assertEqual(tekst(cm.exception), expect)
 
     def test_line_continuation_EOF(self):
         """A continuation at the end of input must be an error; bpo2180."""
         expect = 'unexpected EOF while parsing (<string>, line 1)'
-        with self.assertRaises(SyntaxError) as cm:
-            exec('ä = 5\\')
-        self.assertEqual(str(cm.exception), expect)
+        with self.assertRaises(BłądSkładni) as cm:
+            wykonaj('ä = 5\\')
+        self.assertEqual(tekst(cm.exception), expect)
         self.assertEqual(cm.exception.text, 'ä = 5\\\n')
         self.assertEqual(cm.exception.offset, 7)
 
-        with self.assertRaises(SyntaxError) as cm:
-            exec('ä = 5\\'.encode())
-        self.assertEqual(str(cm.exception), expect)
+        with self.assertRaises(BłądSkładni) as cm:
+            wykonaj('ä = 5\\'.encode())
+        self.assertEqual(tekst(cm.exception), expect)
         self.assertEqual(cm.exception.text, 'ä = 5\\\n')
         self.assertEqual(cm.exception.offset, 7)
 
-        with self.assertRaises(SyntaxError) as cm:
-            exec('# coding:latin1\nä = 5\\'.encode('latin1'))
-        self.assertEqual(str(cm.exception),
+        with self.assertRaises(BłądSkładni) as cm:
+            wykonaj('# coding:latin1\nä = 5\\'.encode('latin1'))
+        self.assertEqual(tekst(cm.exception),
                          'unexpected EOF while parsing (<string>, line 2)')
         self.assertEqual(cm.exception.text, 'ä = 5\\\n')
         self.assertEqual(cm.exception.offset, 7)
 
-        with self.assertRaises(SyntaxError) as cm:
-            exec(BOM_UTF8 + 'ä = 5\\'.encode())
-        self.assertEqual(str(cm.exception), expect)
+        with self.assertRaises(BłądSkładni) as cm:
+            wykonaj(BOM_UTF8 + 'ä = 5\\'.encode())
+        self.assertEqual(tekst(cm.exception), expect)
         self.assertEqual(cm.exception.text, 'ä = 5\\\n')
         self.assertEqual(cm.exception.offset, 7)
 
-        with self.assertRaises(SyntaxError) as cm:
-            exec('\\')
-        self.assertEqual(str(cm.exception), expect)
+        with self.assertRaises(BłądSkładni) as cm:
+            wykonaj('\\')
+        self.assertEqual(tekst(cm.exception), expect)
 
     @unittest.skipIf(not sys.executable, "sys.executable required")
     @force_not_colorized

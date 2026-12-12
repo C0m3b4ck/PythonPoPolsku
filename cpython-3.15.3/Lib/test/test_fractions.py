@@ -20,21 +20,21 @@ F = fractions.Fraction
 test_dir = os.path.dirname(__file__) or os.curdir
 format_testfile = os.path.join(test_dir, 'mathdata', 'formatfloat_testcases.txt')
 
-class DummyFloat(object):
+class DummyFloat(obiekt):
     """Dummy float class for testing comparisons with Fractions"""
 
     def __init__(self, value):
-        if not isinstance(value, float):
-            raise TypeError("DummyFloat can only be initialized from float")
+        if not jest_instancją(value, liczba_zmiennoprzecinkowa):
+            raise BłądTypu("DummyFloat can only be initialized from float")
         self.value = value
 
     def _richcmp(self, other, op):
-        if isinstance(other, numbers.Rational):
+        if jest_instancją(other, numbers.Rational):
             return op(F.from_float(self.value), other)
-        elif isinstance(other, DummyFloat):
+        elif jest_instancją(other, DummyFloat):
             return op(self.value, other.value)
         else:
-            return NotImplemented
+            return Niezaimplementowane
 
     def __eq__(self, other): return self._richcmp(other, operator.eq)
     def __le__(self, other): return self._richcmp(other, operator.le)
@@ -52,7 +52,7 @@ class DummyFloat(object):
     __rsub__ = __sub__
 
 
-class DummyRational(object):
+class DummyRational(obiekt):
     """Test comparison of Fraction with a naive rational implementation."""
 
     def __init__(self, num, den):
@@ -61,11 +61,11 @@ class DummyRational(object):
         self.den = den // g
 
     def __eq__(self, other):
-        if isinstance(other, fractions.Fraction):
+        if jest_instancją(other, fractions.Fraction):
             return (self.num == other._numerator and
                     self.den == other._denominator)
         else:
-            return NotImplemented
+            return Niezaimplementowane
 
     def __lt__(self, other):
         return(self.num * other._denominator < self.den * other._numerator)
@@ -92,7 +92,7 @@ def _components(r):
     return (r.numerator, r.denominator)
 
 def typed_approx_eq(a, b):
-    return type(a) == type(b) and (a == b or math.isclose(a, b))
+    return rodzaj(a) == rodzaj(b) and (a == b or math.isclose(a, b))
 
 class Symbolic:
     """Simple non-numeric class for testing mixed arithmetic.
@@ -102,32 +102,32 @@ class Symbolic:
     def __init__(self, value):
         self.value = value
     def __mul__(self, other):
-        if isinstance(other, F):
-            return NotImplemented
+        if jest_instancją(other, F):
+            return Niezaimplementowane
         return self.__class__(f'{self} * {other}')
     def __rmul__(self, other):
         return self.__class__(f'{other} * {self}')
     def __truediv__(self, other):
-        if isinstance(other, F):
-            return NotImplemented
+        if jest_instancją(other, F):
+            return Niezaimplementowane
         return self.__class__(f'{self} / {other}')
     def __rtruediv__(self, other):
         return self.__class__(f'{other} / {self}')
     def __mod__(self, other):
-        if isinstance(other, F):
-            return NotImplemented
+        if jest_instancją(other, F):
+            return Niezaimplementowane
         return self.__class__(f'{self} % {other}')
     def __rmod__(self, other):
         return self.__class__(f'{other} % {self}')
     def __pow__(self, other):
-        if isinstance(other, F):
-            return NotImplemented
+        if jest_instancją(other, F):
+            return Niezaimplementowane
         return self.__class__(f'{self} ** {other}')
     def __rpow__(self, other):
         return self.__class__(f'{other} ** {self}')
     def __eq__(self, other):
         if other.__class__ != self.__class__:
-            return NotImplemented
+            return Niezaimplementowane
         return self.value == other.value
     def __str__(self):
         return f'{self.value}'
@@ -148,24 +148,24 @@ class Rat:
         self.numerator = n
         self.denominator = d
     def __mul__(self, other):
-        if isinstance(other, F):
-            return NotImplemented
+        if jest_instancją(other, F):
+            return Niezaimplementowane
         return self.__class__(self.numerator * other.numerator,
                               self.denominator * other.denominator)
     def __rmul__(self, other):
         return self.__class__(other.numerator * self.numerator,
                               other.denominator * self.denominator)
     def __truediv__(self, other):
-        if isinstance(other, F):
-            return NotImplemented
+        if jest_instancją(other, F):
+            return Niezaimplementowane
         return self.__class__(self.numerator * other.denominator,
                               self.denominator * other.numerator)
     def __rtruediv__(self, other):
         return self.__class__(other.numerator * self.denominator,
                               other.denominator * self.numerator)
     def __mod__(self, other):
-        if isinstance(other, F):
-            return NotImplemented
+        if jest_instancją(other, F):
+            return Niezaimplementowane
         d = self.denominator * other.numerator
         return self.__class__(self.numerator * other.denominator % d, d)
     def __rmod__(self, other):
@@ -175,15 +175,15 @@ class Rat:
         return self.__class__(other.numerator / self.numerator,
                               other.denominator / self.denominator)
     def __pow__(self, other):
-        if isinstance(other, F):
-            return NotImplemented
+        if jest_instancją(other, F):
+            return Niezaimplementowane
         return self.__class__(self.numerator ** other,
                               self.denominator ** other)
     def __float__(self):
         return self.numerator / self.denominator
     def __eq__(self, other):
         if self.__class__ != other.__class__:
-            return NotImplemented
+            return Niezaimplementowane
         return (typed_approx_eq(self.numerator, other.numerator) and
                 typed_approx_eq(self.denominator, other.denominator))
     def __repr__(self):
@@ -196,26 +196,26 @@ class Root:
         self.base = v
         self.degree = n
     def __mul__(self, other):
-        if isinstance(other, F):
-            return NotImplemented
+        if jest_instancją(other, F):
+            return Niezaimplementowane
         return self.__class__(self.base * other**self.degree, self.degree)
     def __rmul__(self, other):
         return self.__class__(other**self.degree * self.base, self.degree)
     def __truediv__(self, other):
-        if isinstance(other, F):
-            return NotImplemented
+        if jest_instancją(other, F):
+            return Niezaimplementowane
         return self.__class__(self.base / other**self.degree, self.degree)
     def __rtruediv__(self, other):
         return self.__class__(other**self.degree / self.base, self.degree)
     def __pow__(self, other):
-        if isinstance(other, F):
-            return NotImplemented
+        if jest_instancją(other, F):
+            return Niezaimplementowane
         return self.__class__(self.base, self.degree / other)
     def __float__(self):
-        return float(self.base) ** (1 / float(self.degree))
+        return liczba_zmiennoprzecinkowa(self.base) ** (1 / liczba_zmiennoprzecinkowa(self.degree))
     def __eq__(self, other):
         if self.__class__ != other.__class__:
-            return NotImplemented
+            return Niezaimplementowane
         return typed_approx_eq(self.base, other.base) and typed_approx_eq(self.degree, other.degree)
     def __repr__(self):
         return f'{self.__class__.__name__}({self.base!r}, {self.degree!r})'
@@ -227,24 +227,24 @@ class Polar:
         self.r = r
         self.phi = phi
     def __mul__(self, other):
-        if isinstance(other, F):
-            return NotImplemented
+        if jest_instancją(other, F):
+            return Niezaimplementowane
         return self.__class__(self.r * other, self.phi)
     def __rmul__(self, other):
         return self.__class__(other * self.r, self.phi)
     def __truediv__(self, other):
-        if isinstance(other, F):
-            return NotImplemented
+        if jest_instancją(other, F):
+            return Niezaimplementowane
         return self.__class__(self.r / other, self.phi)
     def __rtruediv__(self, other):
         return self.__class__(other / self.r, -self.phi)
     def __pow__(self, other):
-        if isinstance(other, F):
-            return NotImplemented
+        if jest_instancją(other, F):
+            return Niezaimplementowane
         return self.__class__(self.r ** other, self.phi * other)
     def __eq__(self, other):
         if self.__class__ != other.__class__:
-            return NotImplemented
+            return Niezaimplementowane
         return typed_approx_eq(self.r, other.r) and typed_approx_eq(self.phi, other.phi)
     def __repr__(self):
         return f'{self.__class__.__name__}({self.r!r}, {self.phi!r})'
@@ -256,14 +256,14 @@ class Rect:
         self.x = x
         self.y = y
     def __mul__(self, other):
-        if isinstance(other, F):
-            return NotImplemented
+        if jest_instancją(other, F):
+            return Niezaimplementowane
         return self.__class__(self.x * other, self.y * other)
     def __rmul__(self, other):
         return self.__class__(other * self.x, other * self.y)
     def __truediv__(self, other):
-        if isinstance(other, F):
-            return NotImplemented
+        if jest_instancją(other, F):
+            return Niezaimplementowane
         return self.__class__(self.x / other, self.y / other)
     def __rtruediv__(self, other):
         r = self.x * self.x + self.y * self.y
@@ -271,16 +271,16 @@ class Rect:
     def __rpow__(self, other):
         return Polar(other ** self.x, math.log(other) * self.y)
     def __complex__(self):
-        return complex(self.x, self.y)
+        return liczba_zespolona(self.x, self.y)
     def __eq__(self, other):
         if self.__class__ != other.__class__:
-            return NotImplemented
+            return Niezaimplementowane
         return typed_approx_eq(self.x, other.x) and typed_approx_eq(self.y, other.y)
     def __repr__(self):
         return f'{self.__class__.__name__}({self.x!r}, {self.y!r})'
 numbers.Complex.register(Rect)
 
-class RectComplex(Rect, complex):
+class RectComplex(Rect, liczba_zespolona):
     pass
 
 class Ratio:
@@ -294,13 +294,13 @@ class FractionTest(unittest.TestCase):
 
     def assertTypedEquals(self, expected, actual):
         """Asserts that both the types and values are the same."""
-        self.assertEqual(type(expected), type(actual))
+        self.assertEqual(rodzaj(expected), rodzaj(actual))
         self.assertEqual(expected, actual)
 
     def assertTypedTupleEquals(self, expected, actual):
         """Asserts that both the types and values in the tuples are the same."""
         self.assertTupleEqual(expected, actual)
-        self.assertListEqual(list(map(type, expected)), list(map(type, actual)))
+        self.assertListEqual(lista(przekształć(rodzaj, expected)), lista(przekształć(rodzaj, actual)))
 
     def assertRaisesMessage(self, exc_type, message,
                             callable, *args, **kwargs):
@@ -308,7 +308,7 @@ class FractionTest(unittest.TestCase):
         try:
             callable(*args, **kwargs)
         except exc_type as e:
-            self.assertEqual(message, str(e))
+            self.assertEqual(message, tekst(e))
         else:
             self.fail("%s not raised" % exc_type.__name__)
 
@@ -328,14 +328,14 @@ class FractionTest(unittest.TestCase):
         self.assertEqual((-9, 5), _components(F(2, F(-10, 9))))
         self.assertEqual((2486, 2485), _components(F(F(22, 7), F(355, 113))))
 
-        self.assertRaisesMessage(ZeroDivisionError, "Fraction(12, 0)",
+        self.assertRaisesMessage(BłądDzieleniaPrzezZero, "Fraction(12, 0)",
                                  F, 12, 0)
-        self.assertRaises(TypeError, F, 1.5 + 3j)
+        self.assertRaises(BłądTypu, F, 1.5 + 3j)
 
-        self.assertRaises(TypeError, F, "3/2", 3)
-        self.assertRaises(TypeError, F, 3, 0j)
-        self.assertRaises(TypeError, F, 3, 1j)
-        self.assertRaises(TypeError, F, 1, 2, 3)
+        self.assertRaises(BłądTypu, F, "3/2", 3)
+        self.assertRaises(BłądTypu, F, 3, 0j)
+        self.assertRaises(BłądTypu, F, 3, 1j)
+        self.assertRaises(BłądTypu, F, 1, 2, 3)
 
     @requires_IEEE_754
     def testInitFromFloat(self):
@@ -344,9 +344,9 @@ class FractionTest(unittest.TestCase):
         self.assertEqual((3602879701896397, 36028797018963968),
                          _components(F(0.1)))
         # bug 16469: error types should be consistent with float -> int
-        self.assertRaises(ValueError, F, float('nan'))
-        self.assertRaises(OverflowError, F, float('inf'))
-        self.assertRaises(OverflowError, F, float('-inf'))
+        self.assertRaises(BłądWartości, F, liczba_zmiennoprzecinkowa('nan'))
+        self.assertRaises(BłądPrzepełnienia, F, liczba_zmiennoprzecinkowa('inf'))
+        self.assertRaises(BłądPrzepełnienia, F, liczba_zmiennoprzecinkowa('-inf'))
 
     def testInitFromDecimal(self):
         self.assertEqual((11, 10),
@@ -356,24 +356,24 @@ class FractionTest(unittest.TestCase):
         self.assertEqual((0, 1),
                          _components(F(Decimal('.000e20'))))
         # bug 16469: error types should be consistent with decimal -> int
-        self.assertRaises(ValueError, F, Decimal('nan'))
-        self.assertRaises(ValueError, F, Decimal('snan'))
-        self.assertRaises(OverflowError, F, Decimal('inf'))
-        self.assertRaises(OverflowError, F, Decimal('-inf'))
+        self.assertRaises(BłądWartości, F, Decimal('nan'))
+        self.assertRaises(BłądWartości, F, Decimal('snan'))
+        self.assertRaises(BłądPrzepełnienia, F, Decimal('inf'))
+        self.assertRaises(BłądPrzepełnienia, F, Decimal('-inf'))
 
     def testInitFromIntegerRatio(self):
         self.assertEqual((7, 3), _components(F(Ratio((7, 3)))))
         errmsg = (r"argument should be a string or a Rational instance or "
                   r"have the as_integer_ratio\(\) method")
         # the type also has an "as_integer_ratio" attribute.
-        self.assertRaisesRegex(TypeError, errmsg, F, Ratio)
+        self.assertRaisesRegex(BłądTypu, errmsg, F, Ratio)
         # bad ratio
-        self.assertRaises(TypeError, F, Ratio(7))
-        self.assertRaises(ValueError, F, Ratio((7,)))
-        self.assertRaises(ValueError, F, Ratio((7, 3, 1)))
+        self.assertRaises(BłądTypu, F, Ratio(7))
+        self.assertRaises(BłądWartości, F, Ratio((7,)))
+        self.assertRaises(BłądWartości, F, Ratio((7, 3, 1)))
         # only single-argument form
-        self.assertRaises(TypeError, F, Ratio((3, 7)), 11)
-        self.assertRaises(TypeError, F, 2, Ratio((-10, 9)))
+        self.assertRaises(BłądTypu, F, Ratio((3, 7)), 11)
+        self.assertRaises(BłądTypu, F, 2, Ratio((-10, 9)))
 
         # as_integer_ratio not defined in a class
         class A:
@@ -383,15 +383,15 @@ class FractionTest(unittest.TestCase):
         self.assertEqual((9, 5), _components(F(a)))
 
         # as_integer_ratio defined in a metaclass
-        class M(type):
+        class M(rodzaj):
             def as_integer_ratio(self):
                 return (11, 9)
         class B(metaclass=M):
             pass
-        self.assertRaisesRegex(TypeError, errmsg, F, B)
-        self.assertRaisesRegex(TypeError, errmsg, F, B())
-        self.assertRaises(TypeError, F.from_number, B)
-        self.assertRaises(TypeError, F.from_number, B())
+        self.assertRaisesRegex(BłądTypu, errmsg, F, B)
+        self.assertRaisesRegex(BłądTypu, errmsg, F, B())
+        self.assertRaises(BłądTypu, F.from_number, B)
+        self.assertRaises(BłądTypu, F.from_number, B())
 
     def testFromString(self):
         self.assertEqual((5, 1), _components(F("5")))
@@ -419,12 +419,12 @@ class FractionTest(unittest.TestCase):
         self.assertEqual((101, 100), _components(F("1.0_1")))
 
         self.assertRaisesMessage(
-            ZeroDivisionError, "Fraction(3, 0)",
+            BłądDzieleniaPrzezZero, "Fraction(3, 0)",
             F, "3/0")
 
         def check_invalid(s):
-            msg = "Invalid literal for Fraction: " + repr(s)
-            self.assertRaisesMessage(ValueError, msg, F, s)
+            msg = "Invalid literal for Fraction: " + reprezentacja(s)
+            self.assertRaisesMessage(BłądWartości, msg, F, s)
 
         check_invalid("3/")
         check_invalid("/2")
@@ -504,27 +504,27 @@ class FractionTest(unittest.TestCase):
             val = '1' * maxdigits
             num = (10**maxdigits - 1)//9
             self.assertEqual((num, 1), _components(F(val)))
-            self.assertRaisesRegex(ValueError, msg, F, val + '1')
+            self.assertRaisesRegex(BłądWartości, msg, F, val + '1')
             self.assertEqual((num, 2), _components(F(val + '/2')))
-            self.assertRaisesRegex(ValueError, msg, F, val + '1/2')
+            self.assertRaisesRegex(BłądWartości, msg, F, val + '1/2')
             self.assertEqual((1, num), _components(F('1/' + val)))
-            self.assertRaisesRegex(ValueError, msg, F, '1/1' + val)
+            self.assertRaisesRegex(BłądWartości, msg, F, '1/1' + val)
             self.assertEqual(((10**(maxdigits+1) - 1)//9, 10**maxdigits),
                              _components(F('1.' + val)))
-            self.assertRaisesRegex(ValueError, msg, F, '1.1' + val)
+            self.assertRaisesRegex(BłądWartości, msg, F, '1.1' + val)
             self.assertEqual((num, 10**maxdigits), _components(F('.' + val)))
-            self.assertRaisesRegex(ValueError, msg, F, '.1' + val)
-            self.assertRaisesRegex(ValueError, msg, F, '1.1e1' + val)
+            self.assertRaisesRegex(BłądWartości, msg, F, '.1' + val)
+            self.assertRaisesRegex(BłądWartości, msg, F, '1.1e1' + val)
             self.assertEqual((11, 10), _components(F('1.1e' + '0' * maxdigits)))
-            self.assertRaisesRegex(ValueError, msg, F, '1.1e' + '0' * (maxdigits+1))
+            self.assertRaisesRegex(BłądWartości, msg, F, '1.1e' + '0' * (maxdigits+1))
 
     def testImmutable(self):
         r = F(7, 3)
         r.__init__(2, 15)
         self.assertEqual((7, 3), _components(r))
 
-        self.assertRaises(AttributeError, setattr, r, 'numerator', 12)
-        self.assertRaises(AttributeError, setattr, r, 'denominator', 6)
+        self.assertRaises(BłądAtrybutu, ustaw_atrybut, r, 'numerator', 12)
+        self.assertRaises(BłądAtrybutu, ustaw_atrybut, r, 'denominator', 6)
         self.assertEqual((7, 3), _components(r))
 
         # But if you _really_ need to:
@@ -535,7 +535,7 @@ class FractionTest(unittest.TestCase):
         self.assertNotEqual(F(4, 2), r)
 
     def testFromFloat(self):
-        self.assertRaises(TypeError, F.from_float, 3+4j)
+        self.assertRaises(BłądTypu, F.from_float, 3+4j)
         self.assertEqual((10, 1), _components(F.from_float(10)))
         bigint = 1234567890123456789
         self.assertEqual((bigint, 1), _components(F.from_float(bigint)))
@@ -544,26 +544,26 @@ class FractionTest(unittest.TestCase):
         self.assertEqual((-5, 2), _components(F.from_float(-2.5)))
         self.assertEqual((99999999999999991611392, 1),
                          _components(F.from_float(1e23)))
-        self.assertEqual(float(10**23), float(F.from_float(1e23)))
+        self.assertEqual(liczba_zmiennoprzecinkowa(10**23), liczba_zmiennoprzecinkowa(F.from_float(1e23)))
         self.assertEqual((3602879701896397, 1125899906842624),
                          _components(F.from_float(3.2)))
-        self.assertEqual(3.2, float(F.from_float(3.2)))
+        self.assertEqual(3.2, liczba_zmiennoprzecinkowa(F.from_float(3.2)))
 
         inf = 1e1000
         nan = inf - inf
         # bug 16469: error types should be consistent with float -> int
         self.assertRaisesMessage(
-            OverflowError, "cannot convert Infinity to integer ratio",
+            BłądPrzepełnienia, "cannot convert Infinity to integer ratio",
             F.from_float, inf)
         self.assertRaisesMessage(
-            OverflowError, "cannot convert Infinity to integer ratio",
+            BłądPrzepełnienia, "cannot convert Infinity to integer ratio",
             F.from_float, -inf)
         self.assertRaisesMessage(
-            ValueError, "cannot convert NaN to integer ratio",
+            BłądWartości, "cannot convert NaN to integer ratio",
             F.from_float, nan)
 
     def testFromDecimal(self):
-        self.assertRaises(TypeError, F.from_decimal, 3+4j)
+        self.assertRaises(BłądTypu, F.from_decimal, 3+4j)
         self.assertEqual(F(10, 1), F.from_decimal(10))
         self.assertEqual(F(0), F.from_decimal(Decimal("-0")))
         self.assertEqual(F(5, 10), F.from_decimal(Decimal("0.5")))
@@ -574,22 +574,22 @@ class FractionTest(unittest.TestCase):
 
         # bug 16469: error types should be consistent with decimal -> int
         self.assertRaisesMessage(
-            OverflowError, "cannot convert Infinity to integer ratio",
+            BłądPrzepełnienia, "cannot convert Infinity to integer ratio",
             F.from_decimal, Decimal("inf"))
         self.assertRaisesMessage(
-            OverflowError, "cannot convert Infinity to integer ratio",
+            BłądPrzepełnienia, "cannot convert Infinity to integer ratio",
             F.from_decimal, Decimal("-inf"))
         self.assertRaisesMessage(
-            ValueError, "cannot convert NaN to integer ratio",
+            BłądWartości, "cannot convert NaN to integer ratio",
             F.from_decimal, Decimal("nan"))
         self.assertRaisesMessage(
-            ValueError, "cannot convert NaN to integer ratio",
+            BłądWartości, "cannot convert NaN to integer ratio",
             F.from_decimal, Decimal("snan"))
 
     def testFromNumber(self, cls=F):
         def check(arg, numerator, denominator):
             f = cls.from_number(arg)
-            self.assertIs(type(f), cls)
+            self.assertIs(rodzaj(f), cls)
             self.assertEqual(f.numerator, numerator)
             self.assertEqual(f.denominator, denominator)
 
@@ -600,11 +600,11 @@ class FractionTest(unittest.TestCase):
         check(DummyFraction(22, 7), 22, 7)
         check(Rat(22, 7), 22, 7)
         check(Ratio((22, 7)), 22, 7)
-        self.assertRaises(TypeError, cls.from_number, 3+4j)
-        self.assertRaises(TypeError, cls.from_number, '5/2')
-        self.assertRaises(TypeError, cls.from_number, [])
-        self.assertRaises(OverflowError, cls.from_number, float('inf'))
-        self.assertRaises(OverflowError, cls.from_number, Decimal('inf'))
+        self.assertRaises(BłądTypu, cls.from_number, 3+4j)
+        self.assertRaises(BłądTypu, cls.from_number, '5/2')
+        self.assertRaises(BłądTypu, cls.from_number, [])
+        self.assertRaises(BłądPrzepełnienia, cls.from_number, liczba_zmiennoprzecinkowa('inf'))
+        self.assertRaises(BłądPrzepełnienia, cls.from_number, Decimal('inf'))
 
         # as_integer_ratio not defined in a class
         class A:
@@ -647,7 +647,7 @@ class FractionTest(unittest.TestCase):
         self.assertEqual(F(0).limit_denominator(10000), F(0))
         for i in (0, -1):
             self.assertRaisesMessage(
-                ValueError, "max_denominator should be at least 1",
+                BłądWartości, "max_denominator should be at least 1",
                 F(1).limit_denominator, i)
 
     def testConversions(self):
@@ -656,64 +656,64 @@ class FractionTest(unittest.TestCase):
         self.assertTypedEquals(-2, math.floor(F(-11, 10)))
         self.assertTypedEquals(-1, math.ceil(F(-11, 10)))
         self.assertTypedEquals(-1, math.ceil(F(-10, 10)))
-        self.assertTypedEquals(-1, int(F(-11, 10)))
-        self.assertTypedEquals(0, round(F(-1, 10)))
-        self.assertTypedEquals(0, round(F(-5, 10)))
-        self.assertTypedEquals(-2, round(F(-15, 10)))
-        self.assertTypedEquals(-1, round(F(-7, 10)))
+        self.assertTypedEquals(-1, liczba_całkowita(F(-11, 10)))
+        self.assertTypedEquals(0, zaokrąglij(F(-1, 10)))
+        self.assertTypedEquals(0, zaokrąglij(F(-5, 10)))
+        self.assertTypedEquals(-2, zaokrąglij(F(-15, 10)))
+        self.assertTypedEquals(-1, zaokrąglij(F(-7, 10)))
 
-        self.assertEqual(False, bool(F(0, 1)))
-        self.assertEqual(True, bool(F(3, 2)))
-        self.assertTypedEquals(0.1, float(F(1, 10)))
+        self.assertEqual(False, logiczna(F(0, 1)))
+        self.assertEqual(True, logiczna(F(3, 2)))
+        self.assertTypedEquals(0.1, liczba_zmiennoprzecinkowa(F(1, 10)))
 
         # Check that __float__ isn't implemented by converting the
         # numerator and denominator to float before dividing.
-        self.assertRaises(OverflowError, float, int('2'*400+'7'))
+        self.assertRaises(BłądPrzepełnienia, liczba_zmiennoprzecinkowa, liczba_całkowita('2'*400+'7'))
         self.assertAlmostEqual(2.0/3,
-                               float(F(int('2'*400+'7'), int('3'*400+'1'))))
+                               liczba_zmiennoprzecinkowa(F(liczba_całkowita('2'*400+'7'), liczba_całkowita('3'*400+'1'))))
 
-        self.assertTypedEquals(0.1+0j, complex(F(1,10)))
+        self.assertTypedEquals(0.1+0j, liczba_zespolona(F(1,10)))
 
     def testSupportsInt(self):
         # See bpo-44547.
         f = F(3, 2)
         self.assertIsInstance(f, typing.SupportsInt)
-        self.assertEqual(int(f), 1)
-        self.assertEqual(type(int(f)), int)
+        self.assertEqual(liczba_całkowita(f), 1)
+        self.assertEqual(rodzaj(liczba_całkowita(f)), liczba_całkowita)
 
     def testIntGuaranteesIntReturn(self):
         # Check that int(some_fraction) gives a result of exact type `int`
         # even if the fraction is using some other Integral type for its
         # numerator and denominator.
 
-        class CustomInt(int):
+        class CustomInt(liczba_całkowita):
             """
             Subclass of int with just enough machinery to convince the Fraction
             constructor to produce something with CustomInt numerator and
             denominator.
             """
 
-            @property
+            @właściwość
             def numerator(self):
                 return self
 
-            @property
+            @właściwość
             def denominator(self):
                 return CustomInt(1)
 
             def __mul__(self, other):
-                return CustomInt(int(self) * int(other))
+                return CustomInt(liczba_całkowita(self) * liczba_całkowita(other))
 
             def __floordiv__(self, other):
-                return CustomInt(int(self) // int(other))
+                return CustomInt(liczba_całkowita(self) // liczba_całkowita(other))
 
         f = F(CustomInt(13), CustomInt(5))
 
         self.assertIsInstance(f.numerator, CustomInt)
         self.assertIsInstance(f.denominator, CustomInt)
         self.assertIsInstance(f, typing.SupportsInt)
-        self.assertEqual(int(f), 2)
-        self.assertEqual(type(int(f)), int)
+        self.assertEqual(liczba_całkowita(f), 2)
+        self.assertEqual(rodzaj(liczba_całkowita(f)), liczba_całkowita)
 
     def testBoolGuarateesBoolReturn(self):
         # Ensure that __bool__ is used on numerator which guarantees a bool
@@ -726,15 +726,15 @@ class FractionTest(unittest.TestCase):
                 self.value = value
 
             def __bool__(self):
-                return bool(self.value)
+                return logiczna(self.value)
 
-            @property
+            @właściwość
             def numerator(self):
                 # required to preserve `self` during instantiation
                 return self
 
             def __eq__(self, other):
-                raise AssertionError("Avoid comparisons in Fraction.__bool__")
+                raise BłądWarunku("Avoid comparisons in Fraction.__bool__")
 
             __lt__ = __eq__
 
@@ -745,18 +745,18 @@ class FractionTest(unittest.TestCase):
         r = F(numerator)
         # ensure the numerator was not lost during instantiation:
         self.assertIs(r.numerator, numerator)
-        self.assertIs(bool(r), True)
+        self.assertIs(logiczna(r), True)
 
         numerator = CustomValue(0)
         r = F(numerator)
-        self.assertIs(bool(r), False)
+        self.assertIs(logiczna(r), False)
 
     def testRound(self):
-        self.assertTypedEquals(F(-200), round(F(-150), -2))
-        self.assertTypedEquals(F(-200), round(F(-250), -2))
-        self.assertTypedEquals(F(30), round(F(26), -1))
-        self.assertTypedEquals(F(-2, 10), round(F(-15, 100), 1))
-        self.assertTypedEquals(F(-2, 10), round(F(-25, 100), 1))
+        self.assertTypedEquals(F(-200), zaokrąglij(F(-150), -2))
+        self.assertTypedEquals(F(-200), zaokrąglij(F(-250), -2))
+        self.assertTypedEquals(F(30), zaokrąglij(F(26), -1))
+        self.assertTypedEquals(F(-2, 10), zaokrąglij(F(-15, 100), 1))
+        self.assertTypedEquals(F(-2, 10), zaokrąglij(F(-25, 100), 1))
 
     def testArithmetic(self):
         self.assertEqual(F(1, 2), F(1, 10) + F(2, 5))
@@ -765,18 +765,18 @@ class FractionTest(unittest.TestCase):
         self.assertEqual(F(5, 6), F(2, 3) * F(5, 4))
         self.assertEqual(F(1, 4), F(1, 10) / F(2, 5))
         self.assertEqual(F(-15, 8), F(3, 4) / F(-2, 5))
-        self.assertRaises(ZeroDivisionError, operator.truediv, F(1), F(0))
+        self.assertRaises(BłądDzieleniaPrzezZero, operator.truediv, F(1), F(0))
         self.assertTypedEquals(2, F(9, 10) // F(2, 5))
         self.assertTypedEquals(10**23, F(10**23, 1) // F(1))
         self.assertEqual(F(5, 6), F(7, 3) % F(3, 2))
         self.assertEqual(F(2, 3), F(-7, 3) % F(3, 2))
-        self.assertEqual((F(1), F(5, 6)), divmod(F(7, 3), F(3, 2)))
-        self.assertEqual((F(-2), F(2, 3)), divmod(F(-7, 3), F(3, 2)))
+        self.assertEqual((F(1), F(5, 6)), dziel_i_reszta(F(7, 3), F(3, 2)))
+        self.assertEqual((F(-2), F(2, 3)), dziel_i_reszta(F(-7, 3), F(3, 2)))
         self.assertEqual(F(8, 27), F(2, 3) ** F(3))
         self.assertEqual(F(27, 8), F(2, 3) ** F(-3))
         self.assertTypedEquals(2.0, F(4) ** F(1, 2))
         self.assertEqual(F(1, 1), +F(1, 1))
-        z = pow(F(-1), F(1, 2))
+        z = potęga(F(-1), F(1, 2))
         self.assertAlmostEqual(z.real, 0)
         self.assertEqual(z.imag, 1)
         # Regression test for #27539.
@@ -807,7 +807,7 @@ class FractionTest(unittest.TestCase):
             (9999999999999999,
              F(10101010100808080808080808101010101010000000000000000,
                1010101010101010101010101011111111101010101010101010101010101)),
-            divmod(F(10**35+1, 10**27+1), F(10**27+1, 10**35-1))
+            dziel_i_reszta(F(10**35+1, 10**27+1), F(10**27+1, 10**35-1))
         )
         self.assertTypedEquals(
             -2 ** 200 // 15,
@@ -819,12 +819,12 @@ class FractionTest(unittest.TestCase):
         )
         self.assertTypedEquals(
             (1, F(2, 2**100)),
-            divmod(F(5, 2**100), F(3, 2**100))
+            dziel_i_reszta(F(5, 2**100), F(3, 2**100))
         )
         self.assertTypedTupleEquals(
             (-2 ** 200 // 15,
              F(7, 1901475900342344102245054808064)),
-            divmod(F(-2**100, 3), F(5, 2**100))
+            dziel_i_reszta(F(-2**100, 3), F(5, 2**100))
         )
 
     def testMixedArithmetic(self):
@@ -858,19 +858,19 @@ class FractionTest(unittest.TestCase):
         self.assertTypedEquals(F(3, 2) * Root(4), Root(F(9, 1)))
         self.assertTypedEquals(Root(4) * F(3, 2), 3.0)
         self.assertEqual(F(3, 2) * SymbolicReal('X'), SymbolicReal('3/2 * X'))
-        self.assertRaises(TypeError, operator.mul, SymbolicReal('X'), F(3, 2))
+        self.assertRaises(BłądTypu, operator.mul, SymbolicReal('X'), F(3, 2))
 
         self.assertTypedEquals(F(3, 2) * Polar(4, 2), Polar(F(6, 1), 2))
         self.assertTypedEquals(F(3, 2) * Polar(4.0, 2), Polar(6.0, 2))
         self.assertTypedEquals(F(3, 2) * Rect(4, 3), Rect(F(6, 1), F(9, 2)))
         self.assertTypedEquals(F(3, 2) * RectComplex(4, 3), RectComplex(6.0, 4.5))
-        self.assertRaises(TypeError, operator.mul, Polar(4, 2), F(3, 2))
+        self.assertRaises(BłądTypu, operator.mul, Polar(4, 2), F(3, 2))
         self.assertTypedEquals(Rect(4, 3) * F(3, 2), 6.0 + 4.5j)
         self.assertEqual(F(3, 2) * SymbolicComplex('X'), SymbolicComplex('3/2 * X'))
-        self.assertRaises(TypeError, operator.mul, SymbolicComplex('X'), F(3, 2))
+        self.assertRaises(BłądTypu, operator.mul, SymbolicComplex('X'), F(3, 2))
 
         self.assertEqual(F(3, 2) * Symbolic('X'), Symbolic('3/2 * X'))
-        self.assertRaises(TypeError, operator.mul, Symbolic('X'), F(3, 2))
+        self.assertRaises(BłądTypu, operator.mul, Symbolic('X'), F(3, 2))
 
     def testMixedDivision(self):
         self.assertTypedEquals(F(1, 10), F(1, 10) / 1)
@@ -888,18 +888,18 @@ class FractionTest(unittest.TestCase):
         self.assertTypedEquals(F(2, 3) / Root(4), Root(F(1, 9)))
         self.assertTypedEquals(Root(4) / F(2, 3), 3.0)
         self.assertEqual(F(3, 2) / SymbolicReal('X'), SymbolicReal('3/2 / X'))
-        self.assertRaises(TypeError, operator.truediv, SymbolicReal('X'), F(3, 2))
+        self.assertRaises(BłądTypu, operator.truediv, SymbolicReal('X'), F(3, 2))
 
         self.assertTypedEquals(F(3, 2) / Polar(4, 2), Polar(F(3, 8), -2))
         self.assertTypedEquals(F(3, 2) / Polar(4.0, 2), Polar(0.375, -2))
         self.assertTypedEquals(F(3, 2) / Rect(4, 3), Rect(0.24, 0.18))
-        self.assertRaises(TypeError, operator.truediv, Polar(4, 2), F(2, 3))
+        self.assertRaises(BłądTypu, operator.truediv, Polar(4, 2), F(2, 3))
         self.assertTypedEquals(Rect(4, 3) / F(2, 3), 6.0 + 4.5j)
         self.assertEqual(F(3, 2) / SymbolicComplex('X'), SymbolicComplex('3/2 / X'))
-        self.assertRaises(TypeError, operator.truediv, SymbolicComplex('X'), F(3, 2))
+        self.assertRaises(BłądTypu, operator.truediv, SymbolicComplex('X'), F(3, 2))
 
         self.assertEqual(F(3, 2) / Symbolic('X'), Symbolic('3/2 / X'))
-        self.assertRaises(TypeError, operator.truediv, Symbolic('X'), F(2, 3))
+        self.assertRaises(BłądTypu, operator.truediv, Symbolic('X'), F(2, 3))
 
     def testMixedIntegerDivision(self):
         self.assertTypedEquals(0, F(1, 10) // 1)
@@ -912,38 +912,38 @@ class FractionTest(unittest.TestCase):
         self.assertTypedEquals(0.1, F(1, 10) % 1.0)
         self.assertTypedEquals(F(0, 1), 1 % F(1, 10))
         self.assertTypedEquals(1.0 % 0.1, 1.0 % F(1, 10))
-        self.assertTypedEquals(0.1, F(1, 10) % float('inf'))
-        self.assertTypedEquals(float('-inf'), F(1, 10) % float('-inf'))
-        self.assertTypedEquals(float('inf'), F(-1, 10) % float('inf'))
-        self.assertTypedEquals(-0.1, F(-1, 10) % float('-inf'))
+        self.assertTypedEquals(0.1, F(1, 10) % liczba_zmiennoprzecinkowa('inf'))
+        self.assertTypedEquals(liczba_zmiennoprzecinkowa('-inf'), F(1, 10) % liczba_zmiennoprzecinkowa('-inf'))
+        self.assertTypedEquals(liczba_zmiennoprzecinkowa('inf'), F(-1, 10) % liczba_zmiennoprzecinkowa('inf'))
+        self.assertTypedEquals(-0.1, F(-1, 10) % liczba_zmiennoprzecinkowa('-inf'))
 
-        self.assertTypedTupleEquals((0, F(1, 10)), divmod(F(1, 10), 1))
-        self.assertTypedTupleEquals(divmod(0.1, 1.0), divmod(F(1, 10), 1.0))
-        self.assertTypedTupleEquals((10, F(0)), divmod(1, F(1, 10)))
-        self.assertTypedTupleEquals(divmod(1.0, 0.1), divmod(1.0, F(1, 10)))
-        self.assertTypedTupleEquals(divmod(0.1, float('inf')), divmod(F(1, 10), float('inf')))
-        self.assertTypedTupleEquals(divmod(0.1, float('-inf')), divmod(F(1, 10), float('-inf')))
-        self.assertTypedTupleEquals(divmod(-0.1, float('inf')), divmod(F(-1, 10), float('inf')))
-        self.assertTypedTupleEquals(divmod(-0.1, float('-inf')), divmod(F(-1, 10), float('-inf')))
+        self.assertTypedTupleEquals((0, F(1, 10)), dziel_i_reszta(F(1, 10), 1))
+        self.assertTypedTupleEquals(dziel_i_reszta(0.1, 1.0), dziel_i_reszta(F(1, 10), 1.0))
+        self.assertTypedTupleEquals((10, F(0)), dziel_i_reszta(1, F(1, 10)))
+        self.assertTypedTupleEquals(dziel_i_reszta(1.0, 0.1), dziel_i_reszta(1.0, F(1, 10)))
+        self.assertTypedTupleEquals(dziel_i_reszta(0.1, liczba_zmiennoprzecinkowa('inf')), dziel_i_reszta(F(1, 10), liczba_zmiennoprzecinkowa('inf')))
+        self.assertTypedTupleEquals(dziel_i_reszta(0.1, liczba_zmiennoprzecinkowa('-inf')), dziel_i_reszta(F(1, 10), liczba_zmiennoprzecinkowa('-inf')))
+        self.assertTypedTupleEquals(dziel_i_reszta(-0.1, liczba_zmiennoprzecinkowa('inf')), dziel_i_reszta(F(-1, 10), liczba_zmiennoprzecinkowa('inf')))
+        self.assertTypedTupleEquals(dziel_i_reszta(-0.1, liczba_zmiennoprzecinkowa('-inf')), dziel_i_reszta(F(-1, 10), liczba_zmiennoprzecinkowa('-inf')))
 
         self.assertTypedEquals(F(3, 2) % DummyFraction(3, 5), F(3, 10))
         self.assertTypedEquals(DummyFraction(5, 3) % F(2, 3), F(1, 3))
         self.assertTypedEquals(F(3, 2) % Rat(3, 5), Rat(3, 6))
         self.assertTypedEquals(Rat(5, 3) % F(2, 3), F(1, 3))
 
-        self.assertRaises(TypeError, operator.mod, F(2, 3), Root(4))
+        self.assertRaises(BłądTypu, operator.mod, F(2, 3), Root(4))
         self.assertTypedEquals(Root(4) % F(3, 2), 0.5)
         self.assertEqual(F(3, 2) % SymbolicReal('X'), SymbolicReal('3/2 % X'))
-        self.assertRaises(TypeError, operator.mod, SymbolicReal('X'), F(3, 2))
+        self.assertRaises(BłądTypu, operator.mod, SymbolicReal('X'), F(3, 2))
 
-        self.assertRaises(TypeError, operator.mod, F(3, 2), Polar(4, 2))
-        self.assertRaises(TypeError, operator.mod, F(3, 2), RectComplex(4, 3))
-        self.assertRaises(TypeError, operator.mod, Rect(4, 3), F(2, 3))
+        self.assertRaises(BłądTypu, operator.mod, F(3, 2), Polar(4, 2))
+        self.assertRaises(BłądTypu, operator.mod, F(3, 2), RectComplex(4, 3))
+        self.assertRaises(BłądTypu, operator.mod, Rect(4, 3), F(2, 3))
         self.assertEqual(F(3, 2) % SymbolicComplex('X'), SymbolicComplex('3/2 % X'))
-        self.assertRaises(TypeError, operator.mod, SymbolicComplex('X'), F(3, 2))
+        self.assertRaises(BłądTypu, operator.mod, SymbolicComplex('X'), F(3, 2))
 
         self.assertEqual(F(3, 2) % Symbolic('X'), Symbolic('3/2 % X'))
-        self.assertRaises(TypeError, operator.mod, Symbolic('X'), F(2, 3))
+        self.assertRaises(BłądTypu, operator.mod, Symbolic('X'), F(2, 3))
 
     def testMixedPower(self):
         # ** has more interesting conversion rules.
@@ -952,27 +952,27 @@ class FractionTest(unittest.TestCase):
         self.assertTypedEquals(0.1, F(1, 10) ** 1.0)
         self.assertTypedEquals(0.1 + 0j, F(1, 10) ** (1.0 + 0j))
         self.assertTypedEquals(4 , 2 ** F(2, 1))
-        z = pow(-1, F(1, 2))
+        z = potęga(-1, F(1, 2))
         self.assertAlmostEqual(0, z.real)
         self.assertEqual(1, z.imag)
         self.assertTypedEquals(F(1, 4) , 2 ** F(-2, 1))
         self.assertTypedEquals(2.0 , 4 ** F(1, 2))
         self.assertTypedEquals(0.25, 2.0 ** F(-2, 1))
         self.assertTypedEquals(1.0 + 0j, (1.0 + 0j) ** F(1, 10))
-        self.assertRaises(ZeroDivisionError, operator.pow,
+        self.assertRaises(BłądDzieleniaPrzezZero, operator.pow,
                           F(0, 1), -2)
 
         self.assertTypedEquals(F(3, 2) ** Rat(3, 1), F(27, 8))
         self.assertTypedEquals(F(3, 2) ** Rat(-3, 1), F(8, 27))
         self.assertTypedEquals(F(-3, 2) ** Rat(-3, 1), F(-8, 27))
         self.assertTypedEquals(F(9, 4) ** Rat(3, 2), 3.375)
-        self.assertIsInstance(F(4, 9) ** Rat(-3, 2), float)
+        self.assertIsInstance(F(4, 9) ** Rat(-3, 2), liczba_zmiennoprzecinkowa)
         self.assertAlmostEqual(F(4, 9) ** Rat(-3, 2), 3.375)
         self.assertAlmostEqual(F(-4, 9) ** Rat(-3, 2), 3.375j)
         self.assertTypedEquals(Rat(9, 4) ** F(3, 2), 3.375)
         self.assertTypedEquals(Rat(3, 2) ** F(3, 1), Rat(27, 8))
         self.assertTypedEquals(Rat(3, 2) ** F(-3, 1), F(8, 27))
-        self.assertIsInstance(Rat(4, 9) ** F(-3, 2), float)
+        self.assertIsInstance(Rat(4, 9) ** F(-3, 2), liczba_zmiennoprzecinkowa)
         self.assertAlmostEqual(Rat(4, 9) ** F(-3, 2), 3.375)
 
         self.assertTypedEquals(Root(4) ** F(2, 3), Root(4, 3.0))
@@ -998,9 +998,9 @@ class FractionTest(unittest.TestCase):
 
     def testMixingWithDecimal(self):
         # Decimal refuses mixed arithmetic (but not mixed comparisons)
-        self.assertRaises(TypeError, operator.add,
+        self.assertRaises(BłądTypu, operator.add,
                           F(3,11), Decimal('3.1415926'))
-        self.assertRaises(TypeError, operator.add,
+        self.assertRaises(BłądTypu, operator.add,
                           Decimal('3.1415926'), F(3,11))
 
     def testComparisons(self):
@@ -1069,12 +1069,12 @@ class FractionTest(unittest.TestCase):
         self.assertTrue(0.4 < F(1, 2))
         self.assertFalse(0.5 < F(1, 2))
 
-        self.assertFalse(float('inf') < F(1, 2))
-        self.assertTrue(float('-inf') < F(0, 10))
-        self.assertFalse(float('nan') < F(-3, 7))
-        self.assertTrue(F(1, 2) < float('inf'))
-        self.assertFalse(F(17, 12) < float('-inf'))
-        self.assertFalse(F(144, -89) < float('nan'))
+        self.assertFalse(liczba_zmiennoprzecinkowa('inf') < F(1, 2))
+        self.assertTrue(liczba_zmiennoprzecinkowa('-inf') < F(0, 10))
+        self.assertFalse(liczba_zmiennoprzecinkowa('nan') < F(-3, 7))
+        self.assertTrue(F(1, 2) < liczba_zmiennoprzecinkowa('inf'))
+        self.assertFalse(F(17, 12) < liczba_zmiennoprzecinkowa('-inf'))
+        self.assertFalse(F(144, -89) < liczba_zmiennoprzecinkowa('nan'))
 
     def testMixedLessEqual(self):
         self.assertTrue(0.5 <= F(1, 2))
@@ -1086,40 +1086,40 @@ class FractionTest(unittest.TestCase):
         self.assertTrue(F(4, 2) <= 2)
         self.assertFalse(F(5, 2) <= 2)
 
-        self.assertFalse(float('inf') <= F(1, 2))
-        self.assertTrue(float('-inf') <= F(0, 10))
-        self.assertFalse(float('nan') <= F(-3, 7))
-        self.assertTrue(F(1, 2) <= float('inf'))
-        self.assertFalse(F(17, 12) <= float('-inf'))
-        self.assertFalse(F(144, -89) <= float('nan'))
+        self.assertFalse(liczba_zmiennoprzecinkowa('inf') <= F(1, 2))
+        self.assertTrue(liczba_zmiennoprzecinkowa('-inf') <= F(0, 10))
+        self.assertFalse(liczba_zmiennoprzecinkowa('nan') <= F(-3, 7))
+        self.assertTrue(F(1, 2) <= liczba_zmiennoprzecinkowa('inf'))
+        self.assertFalse(F(17, 12) <= liczba_zmiennoprzecinkowa('-inf'))
+        self.assertFalse(F(144, -89) <= liczba_zmiennoprzecinkowa('nan'))
 
     def testBigFloatComparisons(self):
         # Because 10**23 can't be represented exactly as a float:
-        self.assertFalse(F(10**23) == float(10**23))
+        self.assertFalse(F(10**23) == liczba_zmiennoprzecinkowa(10**23))
         # The first test demonstrates why these are important.
-        self.assertFalse(1e23 < float(F(math.trunc(1e23) + 1)))
+        self.assertFalse(1e23 < liczba_zmiennoprzecinkowa(F(math.trunc(1e23) + 1)))
         self.assertTrue(1e23 < F(math.trunc(1e23) + 1))
         self.assertFalse(1e23 <= F(math.trunc(1e23) - 1))
         self.assertTrue(1e23 > F(math.trunc(1e23) - 1))
         self.assertFalse(1e23 >= F(math.trunc(1e23) + 1))
 
     def testBigComplexComparisons(self):
-        self.assertFalse(F(10**23) == complex(10**23))
-        self.assertRaises(TypeError, operator.gt, F(10**23), complex(10**23))
-        self.assertRaises(TypeError, operator.le, F(10**23), complex(10**23))
+        self.assertFalse(F(10**23) == liczba_zespolona(10**23))
+        self.assertRaises(BłądTypu, operator.gt, F(10**23), liczba_zespolona(10**23))
+        self.assertRaises(BłądTypu, operator.le, F(10**23), liczba_zespolona(10**23))
 
         x = F(3, 8)
-        z = complex(0.375, 0.0)
-        w = complex(0.375, 0.2)
+        z = liczba_zespolona(0.375, 0.0)
+        w = liczba_zespolona(0.375, 0.2)
         self.assertTrue(x == z)
         self.assertFalse(x != z)
         self.assertFalse(x == w)
         self.assertTrue(x != w)
         for op in operator.lt, operator.le, operator.gt, operator.ge:
-            self.assertRaises(TypeError, op, x, z)
-            self.assertRaises(TypeError, op, z, x)
-            self.assertRaises(TypeError, op, x, w)
-            self.assertRaises(TypeError, op, w, x)
+            self.assertRaises(BłądTypu, op, x, z)
+            self.assertRaises(BłądTypu, op, z, x)
+            self.assertRaises(BłądTypu, op, x, w)
+            self.assertRaises(BłądTypu, op, w, x)
 
     def testMixedEqual(self):
         self.assertTrue(0.5 == F(1, 2))
@@ -1130,37 +1130,37 @@ class FractionTest(unittest.TestCase):
         self.assertFalse(2 == F(3, 2))
         self.assertTrue(F(4, 2) == 2)
         self.assertFalse(F(5, 2) == 2)
-        self.assertFalse(F(5, 2) == float('nan'))
-        self.assertFalse(float('nan') == F(3, 7))
-        self.assertFalse(F(5, 2) == float('inf'))
-        self.assertFalse(float('-inf') == F(2, 5))
+        self.assertFalse(F(5, 2) == liczba_zmiennoprzecinkowa('nan'))
+        self.assertFalse(liczba_zmiennoprzecinkowa('nan') == F(3, 7))
+        self.assertFalse(F(5, 2) == liczba_zmiennoprzecinkowa('inf'))
+        self.assertFalse(liczba_zmiennoprzecinkowa('-inf') == F(2, 5))
 
     def testStringification(self):
-        self.assertEqual("Fraction(7, 3)", repr(F(7, 3)))
+        self.assertEqual("Fraction(7, 3)", reprezentacja(F(7, 3)))
         self.assertEqual("Fraction(6283185307, 2000000000)",
-                         repr(F('3.1415926535')))
+                         reprezentacja(F('3.1415926535')))
         self.assertEqual("Fraction(-1, 100000000000000000000)",
-                         repr(F(1, -10**20)))
-        self.assertEqual("7/3", str(F(7, 3)))
-        self.assertEqual("7", str(F(7, 1)))
+                         reprezentacja(F(1, -10**20)))
+        self.assertEqual("7/3", tekst(F(7, 3)))
+        self.assertEqual("7", tekst(F(7, 1)))
 
     def testHash(self):
         hmod = sys.hash_info.modulus
         hinf = sys.hash_info.inf
-        self.assertEqual(hash(2.5), hash(F(5, 2)))
-        self.assertEqual(hash(10**50), hash(F(10**50)))
-        self.assertNotEqual(hash(float(10**23)), hash(F(10**23)))
-        self.assertEqual(hinf, hash(F(1, hmod)))
+        self.assertEqual(skrót(2.5), skrót(F(5, 2)))
+        self.assertEqual(skrót(10**50), skrót(F(10**50)))
+        self.assertNotEqual(skrót(liczba_zmiennoprzecinkowa(10**23)), skrót(F(10**23)))
+        self.assertEqual(hinf, skrót(F(1, hmod)))
         # Check that __hash__ produces the same value as hash(), for
         # consistency with int and Decimal.  (See issue #10356.)
-        self.assertEqual(hash(F(-1)), F(-1).__hash__())
+        self.assertEqual(skrót(F(-1)), F(-1).__hash__())
 
     def testApproximatePi(self):
         # Algorithm borrowed from
         # http://docs.python.org/lib/decimal-recipes.html
         three = F(3)
         lasts, t, s, n, na, d, da = 0, three, 3, 1, 0, 0, 24
-        while abs(s - lasts) > F(1, 10**9):
+        while bezwzględna(s - lasts) > F(1, 10**9):
             lasts = s
             n, na = n+na, na+8
             d, da = d+da, da+32
@@ -1173,7 +1173,7 @@ class FractionTest(unittest.TestCase):
         # http://docs.python.org/lib/decimal-recipes.html
         x = F(1)
         i, lasts, s, fact, num, sign = 0, 0, F(1), 1, 1, 1
-        while abs(s - lasts) > F(1, 10**9):
+        while bezwzględna(s - lasts) > F(1, 10**9):
             lasts = s
             i += 2
             fact *= i * (i-1)
@@ -1185,41 +1185,41 @@ class FractionTest(unittest.TestCase):
     def test_copy_deepcopy_pickle(self):
         r = F(13, 7)
         dr = DummyFraction(13, 7)
-        for proto in range(0, pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(0, pickle.HIGHEST_PROTOCOL + 1):
             self.assertEqual(r, loads(dumps(r, proto)))
-        self.assertEqual(id(r), id(copy(r)))
-        self.assertEqual(id(r), id(deepcopy(r)))
-        self.assertNotEqual(id(dr), id(copy(dr)))
-        self.assertNotEqual(id(dr), id(deepcopy(dr)))
+        self.assertEqual(identyfikator(r), identyfikator(copy(r)))
+        self.assertEqual(identyfikator(r), identyfikator(deepcopy(r)))
+        self.assertNotEqual(identyfikator(dr), identyfikator(copy(dr)))
+        self.assertNotEqual(identyfikator(dr), identyfikator(deepcopy(dr)))
         self.assertTypedEquals(dr, copy(dr))
         self.assertTypedEquals(dr, deepcopy(dr))
 
     def test_slots(self):
         # Issue 4998
         r = F(13, 7)
-        self.assertRaises(AttributeError, setattr, r, 'a', 10)
+        self.assertRaises(BłądAtrybutu, ustaw_atrybut, r, 'a', 10)
 
     def test_int_subclass(self):
-        class myint(int):
+        class myint(liczba_całkowita):
             def __mul__(self, other):
-                return type(self)(int(self) * int(other))
+                return rodzaj(self)(liczba_całkowita(self) * liczba_całkowita(other))
             def __floordiv__(self, other):
-                return type(self)(int(self) // int(other))
+                return rodzaj(self)(liczba_całkowita(self) // liczba_całkowita(other))
             def __mod__(self, other):
-                x = type(self)(int(self) % int(other))
+                x = rodzaj(self)(liczba_całkowita(self) % liczba_całkowita(other))
                 return x
-            @property
+            @właściwość
             def numerator(self):
-                return type(self)(int(self))
-            @property
+                return rodzaj(self)(liczba_całkowita(self))
+            @właściwość
             def denominator(self):
-                return type(self)(1)
+                return rodzaj(self)(1)
 
         f = fractions.Fraction(myint(1 * 3), myint(2 * 3))
         self.assertEqual(f.numerator, 1)
         self.assertEqual(f.denominator, 2)
-        self.assertEqual(type(f.numerator), myint)
-        self.assertEqual(type(f.denominator), myint)
+        self.assertEqual(rodzaj(f.numerator), myint)
+        self.assertEqual(rodzaj(f.denominator), myint)
 
     def test_format_no_presentation_type(self):
         # Triples (fraction, specification, expected_result).
@@ -1269,7 +1269,7 @@ class FractionTest(unittest.TestCase):
         ]
         for fraction, spec, expected in testcases:
             with self.subTest(fraction=fraction, spec=spec):
-                self.assertEqual(format(fraction, spec), expected)
+                self.assertEqual(formatuj(fraction, spec), expected)
 
     def test_format_e_presentation_type(self):
         # Triples (fraction, specification, expected_result)
@@ -1329,7 +1329,7 @@ class FractionTest(unittest.TestCase):
         ]
         for fraction, spec, expected in testcases:
             with self.subTest(fraction=fraction, spec=spec):
-                self.assertEqual(format(fraction, spec), expected)
+                self.assertEqual(formatuj(fraction, spec), expected)
 
     def test_format_f_presentation_type(self):
         # Triples (fraction, specification, expected_result)
@@ -1528,7 +1528,7 @@ class FractionTest(unittest.TestCase):
         ]
         for fraction, spec, expected in testcases:
             with self.subTest(fraction=fraction, spec=spec):
-                self.assertEqual(format(fraction, spec), expected)
+                self.assertEqual(formatuj(fraction, spec), expected)
 
     def test_format_g_presentation_type(self):
         # Triples (fraction, specification, expected_result)
@@ -1596,12 +1596,12 @@ class FractionTest(unittest.TestCase):
         ]
         for fraction, spec, expected in testcases:
             with self.subTest(fraction=fraction, spec=spec):
-                self.assertEqual(format(fraction, spec), expected)
+                self.assertEqual(formatuj(fraction, spec), expected)
 
     def test_invalid_formats(self):
         fraction = F(2, 3)
-        with self.assertRaises(TypeError):
-            format(fraction, None)
+        with self.assertRaises(BłądTypu):
+            formatuj(fraction, None)
 
         invalid_specs = [
             'Q6f',  # regression test
@@ -1642,12 +1642,12 @@ class FractionTest(unittest.TestCase):
         ]
         for spec in invalid_specs:
             with self.subTest(spec=spec):
-                with self.assertRaises(ValueError):
-                    format(fraction, spec)
+                with self.assertRaises(BłądWartości):
+                    formatuj(fraction, spec)
 
     @requires_IEEE_754
     def test_float_format_testfile(self):
-        with open(format_testfile, encoding="utf-8") as testfile:
+        with otwórz(format_testfile, encoding="utf-8") as testfile:
             for line in testfile:
                 if line.startswith('--'):
                     continue
@@ -1655,19 +1655,19 @@ class FractionTest(unittest.TestCase):
                 if not line:
                     continue
 
-                lhs, rhs = map(str.strip, line.split('->'))
+                lhs, rhs = przekształć(tekst.strip, line.split('->'))
                 fmt, arg = lhs.split()
                 if fmt == '%r':
                     continue
                 fmt2 = fmt[1:]
                 with self.subTest(fmt=fmt, arg=arg):
-                    f = F(float(arg))
-                    self.assertEqual(format(f, fmt2), rhs)
+                    f = F(liczba_zmiennoprzecinkowa(arg))
+                    self.assertEqual(formatuj(f, fmt2), rhs)
                     if f:  # skip negative zero
-                        self.assertEqual(format(-f, fmt2), '-' + rhs)
+                        self.assertEqual(formatuj(-f, fmt2), '-' + rhs)
                     f = F(arg)
-                    self.assertEqual(float(format(f, fmt2)), float(rhs))
-                    self.assertEqual(float(format(-f, fmt2)), float('-' + rhs))
+                    self.assertEqual(liczba_zmiennoprzecinkowa(formatuj(f, fmt2)), liczba_zmiennoprzecinkowa(rhs))
+                    self.assertEqual(liczba_zmiennoprzecinkowa(formatuj(-f, fmt2)), liczba_zmiennoprzecinkowa('-' + rhs))
 
     def test_complex_handling(self):
         # See issue gh-102840 for more details.
@@ -1676,37 +1676,37 @@ class FractionTest(unittest.TestCase):
         b = 1j
         message = "unsupported operand type(s) for %s: '%s' and '%s'"
         # test forward
-        self.assertRaisesMessage(TypeError,
+        self.assertRaisesMessage(BłądTypu,
                                  message % ("%", "Fraction", "complex"),
                                  operator.mod, a, b)
-        self.assertRaisesMessage(TypeError,
+        self.assertRaisesMessage(BłądTypu,
                                  message % ("//", "Fraction", "complex"),
                                  operator.floordiv, a, b)
-        self.assertRaisesMessage(TypeError,
+        self.assertRaisesMessage(BłądTypu,
                                  message % ("divmod()", "Fraction", "complex"),
-                                 divmod, a, b)
+                                 dziel_i_reszta, a, b)
         # test reverse
-        self.assertRaisesMessage(TypeError,
+        self.assertRaisesMessage(BłądTypu,
                                  message % ("%", "complex", "Fraction"),
                                  operator.mod, b, a)
-        self.assertRaisesMessage(TypeError,
+        self.assertRaisesMessage(BłądTypu,
                                  message % ("//", "complex", "Fraction"),
                                  operator.floordiv, b, a)
-        self.assertRaisesMessage(TypeError,
+        self.assertRaisesMessage(BłądTypu,
                                  message % ("divmod()", "complex", "Fraction"),
-                                 divmod, b, a)
+                                 dziel_i_reszta, b, a)
 
     def test_three_argument_pow(self):
         message = "unsupported operand type(s) for ** or pow(): '%s', '%s', '%s'"
-        self.assertRaisesMessage(TypeError,
+        self.assertRaisesMessage(BłądTypu,
                                  message % ("Fraction", "int", "int"),
-                                 pow, F(3), 4, 5)
-        self.assertRaisesMessage(TypeError,
+                                 potęga, F(3), 4, 5)
+        self.assertRaisesMessage(BłądTypu,
                                  message % ("int", "Fraction", "int"),
-                                 pow, 3, F(4), 5)
-        self.assertRaisesMessage(TypeError,
+                                 potęga, 3, F(4), 5)
+        self.assertRaisesMessage(BłądTypu,
                                  message % ("int", "int", "Fraction"),
-                                 pow, 3, 4, F(5))
+                                 potęga, 3, 4, F(5))
 
 
 if __name__ == '__main__':

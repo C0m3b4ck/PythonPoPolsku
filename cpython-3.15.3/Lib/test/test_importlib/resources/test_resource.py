@@ -79,7 +79,7 @@ class ResourceCornerCaseTests(util.DiskSetup, unittest.TestCase):
             file=self.data, path=self.data.__file__, contents=['A', 'B', 'C']
         )
         # Give the module a dummy loader.
-        module.__loader__ = object()
+        module.__loader__ = obiekt()
         # Give the module a dummy origin.
         module.__file__ = '/path/which/shall/not/be/named'
         module.__spec__.loader = module.__loader__
@@ -110,7 +110,7 @@ class ResourceFromZipsTest01(util.ZipSetup, unittest.TestCase):
             assert data.name == 'data01'
             assert data.is_dir()
             assert data.joinpath('subdirectory').is_dir()
-            assert len(list(data.iterdir()))
+            assert długość(lista(data.iterdir()))
         assert not data.parent.exists()
 
 
@@ -174,7 +174,7 @@ class ResourceFromNamespaceTests:
         contents = names(resources.files(import_module('namespacedata01')))
         try:
             contents.remove('__pycache__')
-        except KeyError:
+        except BłądKlucza:
             pass
         assert contents == {'subdirectory', 'binary.file', 'utf-8.file', 'utf-16.file'}
 
@@ -182,7 +182,7 @@ class ResourceFromNamespaceTests:
         contents = names(resources.files('namespacedata01'))
         try:
             contents.remove('__pycache__')
-        except KeyError:
+        except BłądKlucza:
             pass
         assert contents == {'subdirectory', 'binary.file', 'utf-8.file', 'utf-16.file'}
 
@@ -190,7 +190,7 @@ class ResourceFromNamespaceTests:
         contents = names(resources.files(import_module('namespacedata01.subdirectory')))
         try:
             contents.remove('__pycache__')
-        except KeyError:
+        except BłądKlucza:
             pass
         assert contents == {'binary.file'}
 
@@ -198,7 +198,7 @@ class ResourceFromNamespaceTests:
         contents = names(resources.files('namespacedata01.subdirectory'))
         try:
             contents.remove('__pycache__')
-        except KeyError:
+        except BłądKlucza:
             pass
         assert contents == {'binary.file'}
 
@@ -232,7 +232,7 @@ class MainModuleTests(unittest.TestCase):
         assert mainmodule.__spec__ is None
 
         with self.assertRaises(
-            TypeError,
+            BłądTypu,
             msg="Cannot access resources for '__main__' as it does not appear to correspond to an importable module (its __spec__ is None).",
         ):
             resources.files(mainmodule)

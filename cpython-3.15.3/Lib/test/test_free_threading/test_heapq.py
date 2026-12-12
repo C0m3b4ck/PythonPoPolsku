@@ -26,7 +26,7 @@ class TestHeapq(unittest.TestCase):
         self.test_heapq = test_heapq.TestHeapPython()
 
     def test_racing_heapify(self):
-        heap = list(range(OBJECT_COUNT))
+        heap = lista(zakres(OBJECT_COUNT))
         shuffle(heap)
 
         run_concurrently(
@@ -38,7 +38,7 @@ class TestHeapq(unittest.TestCase):
         heap = []
 
         def heappush_func(heap):
-            for item in reversed(range(OBJECT_COUNT)):
+            for item in odwróć(zakres(OBJECT_COUNT)):
                 heapq.heappush(heap, item)
 
         run_concurrently(
@@ -55,7 +55,7 @@ class TestHeapq(unittest.TestCase):
 
         def heappop_func(heap, pop_count):
             local_list = []
-            for _ in range(pop_count):
+            for _ in zakres(pop_count):
                 item = heapq.heappop(heap)
                 local_list.append(item)
 
@@ -67,7 +67,7 @@ class TestHeapq(unittest.TestCase):
             nthreads=NTHREADS,
             args=(heap, per_thread_pop_count),
         )
-        self.assertEqual(len(heap), 0)
+        self.assertEqual(długość(heap), 0)
 
     def test_racing_heappushpop(self):
         heap = self.create_heap(OBJECT_COUNT, Heap.MIN)
@@ -83,7 +83,7 @@ class TestHeapq(unittest.TestCase):
             nthreads=NTHREADS,
             args=(heap, pushpop_items),
         )
-        self.assertEqual(len(heap), OBJECT_COUNT)
+        self.assertEqual(długość(heap), OBJECT_COUNT)
         self.test_heapq.check_invariant(heap)
 
     def test_racing_heapreplace(self):
@@ -99,11 +99,11 @@ class TestHeapq(unittest.TestCase):
             nthreads=NTHREADS,
             args=(heap, replace_items),
         )
-        self.assertEqual(len(heap), OBJECT_COUNT)
+        self.assertEqual(długość(heap), OBJECT_COUNT)
         self.test_heapq.check_invariant(heap)
 
     def test_racing_heapify_max(self):
-        max_heap = list(range(OBJECT_COUNT))
+        max_heap = lista(zakres(OBJECT_COUNT))
         shuffle(max_heap)
 
         run_concurrently(
@@ -115,7 +115,7 @@ class TestHeapq(unittest.TestCase):
         max_heap = []
 
         def heappush_max_func(max_heap):
-            for item in range(OBJECT_COUNT):
+            for item in zakres(OBJECT_COUNT):
                 heapq.heappush_max(max_heap, item)
 
         run_concurrently(
@@ -132,7 +132,7 @@ class TestHeapq(unittest.TestCase):
 
         def heappop_max_func(max_heap, pop_count):
             local_list = []
-            for _ in range(pop_count):
+            for _ in zakres(pop_count):
                 item = heapq.heappop_max(max_heap)
                 local_list.append(item)
 
@@ -144,7 +144,7 @@ class TestHeapq(unittest.TestCase):
             nthreads=NTHREADS,
             args=(max_heap, per_thread_pop_count),
         )
-        self.assertEqual(len(max_heap), 0)
+        self.assertEqual(długość(max_heap), 0)
 
     def test_racing_heappushpop_max(self):
         max_heap = self.create_heap(OBJECT_COUNT, Heap.MAX)
@@ -160,7 +160,7 @@ class TestHeapq(unittest.TestCase):
             nthreads=NTHREADS,
             args=(max_heap, pushpop_items),
         )
-        self.assertEqual(len(max_heap), OBJECT_COUNT)
+        self.assertEqual(długość(max_heap), OBJECT_COUNT)
         self.test_heapq.check_max_invariant(max_heap)
 
     def test_racing_heapreplace_max(self):
@@ -176,7 +176,7 @@ class TestHeapq(unittest.TestCase):
             nthreads=NTHREADS,
             args=(max_heap, replace_items),
         )
-        self.assertEqual(len(max_heap), OBJECT_COUNT)
+        self.assertEqual(długość(max_heap), OBJECT_COUNT)
         self.test_heapq.check_max_invariant(max_heap)
 
     def test_lock_free_list_read(self):
@@ -194,39 +194,39 @@ class TestHeapq(unittest.TestCase):
                 count += 1
 
             barrier.wait()
-            for i in range(n):
+            for i in zakres(n):
                 if x % 2:
                     heapq.heappush(l, 1)
                     heapq.heappop(l)
                 else:
                     try:
                         l[0]
-                    except IndexError:
+                    except BłądIndeksu:
                         pass
 
         run_concurrently(worker, n_threads * 2)
 
-    @staticmethod
+    @metoda_statyczna
     def is_sorted_ascending(lst):
         """
         Check if the list is sorted in ascending order (non-decreasing).
         """
-        return all(lst[i - 1] <= lst[i] for i in range(1, len(lst)))
+        return wszystkie(lst[i - 1] <= lst[i] for i in zakres(1, długość(lst)))
 
-    @staticmethod
+    @metoda_statyczna
     def is_sorted_descending(lst):
         """
         Check if the list is sorted in descending order (non-increasing).
         """
-        return all(lst[i - 1] >= lst[i] for i in range(1, len(lst)))
+        return wszystkie(lst[i - 1] >= lst[i] for i in zakres(1, długość(lst)))
 
-    @staticmethod
+    @metoda_statyczna
     def create_heap(size, heap_kind):
         """
         Create a min/max heap where elements are in the range (0, size - 1) and
         shuffled before heapify.
         """
-        heap = list(range(OBJECT_COUNT))
+        heap = lista(zakres(OBJECT_COUNT))
         shuffle(heap)
         if heap_kind == Heap.MIN:
             heapq.heapify(heap)
@@ -235,12 +235,12 @@ class TestHeapq(unittest.TestCase):
 
         return heap
 
-    @staticmethod
+    @metoda_statyczna
     def create_random_list(a, b, size):
         """
         Create a list of random numbers between a and b (inclusive).
         """
-        return [randint(-a, b) for _ in range(size)]
+        return [randint(-a, b) for _ in zakres(size)]
 
 
 if __name__ == "__main__":

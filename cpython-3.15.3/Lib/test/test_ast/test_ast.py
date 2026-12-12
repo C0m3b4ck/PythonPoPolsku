@@ -21,7 +21,7 @@ from pathlib import Path
 from textwrap import dedent
 try:
     import _testinternalcapi
-except ImportError:
+except BłądImportu:
     _testinternalcapi = None
 
 from test import support
@@ -43,12 +43,12 @@ STDLIB_FILES.extend(["test/test_grammar.py", "test/test_unpack_ex.py"])
 
 AST_REPR_DATA_FILE = Path(__file__).parent / "data" / "ast_repr.txt"
 
-def ast_repr_get_test_cases() -> list[str]:
+def ast_repr_get_test_cases() -> lista[tekst]:
     return exec_tests + eval_tests
 
 
 def ast_repr_update_snapshots() -> None:
-    data = [repr(ast.parse(test)) for test in ast_repr_get_test_cases()]
+    data = [reprezentacja(ast.parse(test)) for test in ast_repr_get_test_cases()]
     AST_REPR_DATA_FILE.write_text("\n".join(data))
 
 
@@ -62,22 +62,22 @@ class AST_Tests(unittest.TestCase):
     maxDiff = None
 
     def _is_ast_node(self, name, node):
-        if not isinstance(node, type):
+        if not jest_instancją(node, rodzaj):
             return False
         if "ast" not in node.__module__:
             return False
         return name != 'AST' and name[0].isupper()
 
     def _assertTrueorder(self, ast_node, parent_pos):
-        if not isinstance(ast_node, ast.AST) or ast_node._fields is None:
+        if not jest_instancją(ast_node, ast.AST) or ast_node._fields is None:
             return
-        if isinstance(ast_node, (ast.expr, ast.stmt, ast.excepthandler)):
+        if jest_instancją(ast_node, (ast.expr, ast.stmt, ast.excepthandler)):
             node_pos = (ast_node.lineno, ast_node.col_offset)
             self.assertGreaterEqual(node_pos, parent_pos)
             parent_pos = (ast_node.lineno, ast_node.col_offset)
         for name in ast_node._fields:
-            value = getattr(ast_node, name)
-            if isinstance(value, list):
+            value = pobierz_atrybut(ast_node, name)
+            if jest_instancją(value, lista):
                 first_pos = parent_pos
                 if value and name == 'decorator_list':
                     first_pos = (value[0].lineno, value[0].col_offset)
@@ -89,17 +89,17 @@ class AST_Tests(unittest.TestCase):
 
     def test_AST_objects(self):
         # Directly instantiating abstract node class AST is allowed (but deprecated)
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             x = ast.AST()
         self.assertEqual(x._fields, ())
         x.foobar = 42
         self.assertEqual(x.foobar, 42)
         self.assertEqual(x.__dict__["foobar"], 42)
 
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             x.vararg
 
-        with self.assertRaises(TypeError), self.assertWarns(DeprecationWarning):
+        with self.assertRaises(BłądTypu), self.assertWarns(OstrzeżeniePrzestarzenia):
             # "ast.AST constructor takes 0 positional arguments"
             ast.AST(2)
 
@@ -116,13 +116,13 @@ class AST_Tests(unittest.TestCase):
         msg = "type object 'ast.AST' has no attribute '_fields'"
         # Both examples used to crash:
         with (
-            self.assertRaisesRegex(AttributeError, msg),
-            self.assertWarns(DeprecationWarning),
+            self.assertRaisesRegex(BłądAtrybutu, msg),
+            self.assertWarns(OstrzeżeniePrzestarzenia),
         ):
             ast.AST(arg1=123)
         with (
-            self.assertRaisesRegex(AttributeError, msg),
-            self.assertWarns(DeprecationWarning),
+            self.assertRaisesRegex(BłądAtrybutu, msg),
+            self.assertWarns(OstrzeżeniePrzestarzenia),
         ):
             ast.AST()
 
@@ -141,25 +141,25 @@ class AST_Tests(unittest.TestCase):
         for input, output, kind in ((exec_tests, exec_results, "exec"),
                                     (single_tests, single_results, "single"),
                                     (eval_tests, eval_results, "eval")):
-            for i, o in zip(input, output):
+            for i, o in spakuj(input, output):
                 with self.subTest(action="parsing", input=i):
-                    ast_tree = compile(i, "?", kind, ast.PyCF_ONLY_AST, optimize=False)
+                    ast_tree = skompiluj(i, "?", kind, ast.PyCF_ONLY_AST, optimize=False)
                     self.assertEqual(to_tuple(ast_tree), o)
                     self._assertTrueorder(ast_tree, (0, 0))
                 with self.subTest(action="compiling", input=i, kind=kind):
-                    compile(ast_tree, "?", kind)
+                    skompiluj(ast_tree, "?", kind)
 
     def test_ast_validation(self):
         # compile() is the only function that calls PyAST_Validate
         snippets_to_validate = exec_tests + single_tests + eval_tests
         for snippet in snippets_to_validate:
             tree = ast.parse(snippet, optimize=False)
-            compile(tree, '<string>', 'exec')
+            skompiluj(tree, '<string>', 'exec')
 
     def test_parse_invalid_ast(self):
         # see gh-130139
         for optval in (-1, 0, 1, 2):
-            self.assertRaises(TypeError, ast.parse, ast.Constant(42),
+            self.assertRaises(BłądTypu, ast.parse, ast.Constant(42),
                               optimize=optval)
 
     def test_parse_ast_func_type(self):
@@ -167,9 +167,9 @@ class AST_Tests(unittest.TestCase):
         tree = ast.parse('(int, str) -> bool', mode='func_type')
         self.assertEqual(ast.dump(ast.parse(tree, mode='func_type')),
                          ast.dump(tree))
-        self.assertRaises(TypeError, ast.parse, ast.Constant(42),
+        self.assertRaises(BłądTypu, ast.parse, ast.Constant(42),
                           mode='func_type')
-        self.assertRaises(TypeError, ast.parse, tree, mode='exec')
+        self.assertRaises(BłądTypu, ast.parse, tree, mode='exec')
 
     def test_optimization_levels__debug__(self):
         cases = [(-1, '__debug__'), (0, '__debug__'), (1, False), (2, False)]
@@ -179,7 +179,7 @@ class AST_Tests(unittest.TestCase):
                 res2 = ast.parse(ast.parse("__debug__"), optimize=optval)
                 for res in [res1, res2]:
                     self.assertIsInstance(res.body[0], ast.Expr)
-                    if isinstance(expected, bool):
+                    if jest_instancją(expected, logiczna):
                         self.assertIsInstance(res.body[0].value, ast.Constant)
                         self.assertEqual(res.body[0].value.value, expected)
                     else:
@@ -197,8 +197,8 @@ class AST_Tests(unittest.TestCase):
                 tree = ast.parse(snippet)
                 tree.body[0].lineno = lineno
                 tree.body[0].end_lineno = end_lineno
-                with self.assertRaises(ValueError):
-                    compile(tree, '<string>', 'exec')
+                with self.assertRaises(BłądWartości):
+                    skompiluj(tree, '<string>', 'exec')
 
         invalid_col_offsets = [
             (10, 1), (-10, -11), (10, -11), (-5, -2), (-5, 1)
@@ -209,8 +209,8 @@ class AST_Tests(unittest.TestCase):
                 tree = ast.parse(snippet)
                 tree.body[0].col_offset = col_offset
                 tree.body[0].end_col_offset = end_col_offset
-                with self.assertRaises(ValueError):
-                    compile(tree, '<string>', 'exec')
+                with self.assertRaises(BłądWartości):
+                    skompiluj(tree, '<string>', 'exec')
 
     def test_compilation_of_ast_nodes_with_default_end_position_values(self):
         tree = ast.Module(body=[
@@ -219,7 +219,7 @@ class AST_Tests(unittest.TestCase):
         ], type_ignores=[])
 
         # Check that compilation doesn't crash. Note: this may crash explicitly only on debug mode.
-        compile(tree, "<string>", "exec")
+        skompiluj(tree, "<string>", "exec")
 
     def test_negative_locations_for_compile(self):
         # See https://github.com/python/cpython/issues/130775
@@ -236,7 +236,7 @@ class AST_Tests(unittest.TestCase):
                 ], type_ignores=[])
 
                 # It used to crash on this step:
-                compile(tree, "<string>", "exec")
+                skompiluj(tree, "<string>", "exec")
 
                 # This also must not crash:
                 ast.parse(tree, optimize=2)
@@ -282,12 +282,12 @@ class AST_Tests(unittest.TestCase):
             for opt_level in [0, 1, 2]:
                 with self.subTest(code=code, opt_level=opt_level):
                     mod = ast.parse(code, optimize=opt_level)
-                    self.assertEqual(len(mod.body[0].body), 1)
+                    self.assertEqual(długość(mod.body[0].body), 1)
                     if opt_level == 2:
                         pass_stmt = mod.body[0].body[0]
                         self.assertIsInstance(pass_stmt, ast.Pass)
                         self.assertEqual(
-                            vars(pass_stmt),
+                            zmienne(pass_stmt),
                             {
                                 'lineno': 3,
                                 'col_offset': 4,
@@ -302,10 +302,10 @@ class AST_Tests(unittest.TestCase):
                             ast.Constant,
                         )
 
-                    compile(code, "a", "exec")
-                    compile(code, "a", "exec", optimize=opt_level)
-                    compile(mod, "a", "exec")
-                    compile(mod, "a", "exec", optimize=opt_level)
+                    skompiluj(code, "a", "exec")
+                    skompiluj(code, "a", "exec", optimize=opt_level)
+                    skompiluj(mod, "a", "exec")
+                    skompiluj(mod, "a", "exec", optimize=opt_level)
 
     def test_docstring_optimization_multiple_nodes(self):
         # https://github.com/python/cpython/issues/137308
@@ -361,10 +361,10 @@ class AST_Tests(unittest.TestCase):
                             ast.Constant,
                         )
 
-                    compile(code, "a", "exec")
-                    compile(code, "a", "exec", optimize=opt_level)
-                    compile(mod, "a", "exec")
-                    compile(mod, "a", "exec", optimize=opt_level)
+                    skompiluj(code, "a", "exec")
+                    skompiluj(code, "a", "exec", optimize=opt_level)
+                    skompiluj(mod, "a", "exec")
+                    skompiluj(mod, "a", "exec", optimize=opt_level)
 
     def test_slice(self):
         slc = ast.parse("x[::]").body[0].value.slice
@@ -380,11 +380,11 @@ class AST_Tests(unittest.TestCase):
         mod = ast.parse("from __future__ import division")
         self.assertIsInstance(mod.body[0], ast.ImportFrom)
         mod.body[0].module = " __future__ ".strip()
-        compile(mod, "<test>", "exec")
+        skompiluj(mod, "<test>", "exec")
 
     def test_alias(self):
         im = ast.parse("from bar import y").body[0]
-        self.assertEqual(len(im.names), 1)
+        self.assertEqual(długość(im.names), 1)
         alias = im.names[0]
         self.assertEqual(alias.name, 'y')
         self.assertIsNone(alias.asname)
@@ -435,8 +435,8 @@ class AST_Tests(unittest.TestCase):
                 continue
             if self._is_ast_node(name, item):
                 x = self._construct_ast_class(item)
-                if isinstance(x, ast.AST):
-                    self.assertIs(type(x._fields), tuple)
+                if jest_instancją(x, ast.AST):
+                    self.assertIs(rodzaj(x._fields), krotka)
 
     def test_dynamic_attr(self):
         for name, item in ast.__dict__.items():
@@ -452,16 +452,16 @@ class AST_Tests(unittest.TestCase):
     def _construct_ast_class(self, cls):
         kwargs = {}
         for name, typ in cls.__annotations__.items():
-            if typ is str:
+            if typ is tekst:
                 kwargs[name] = 'capybara'
-            elif typ is int:
+            elif typ is liczba_całkowita:
                 kwargs[name] = 42
-            elif typ is object:
+            elif typ is obiekt:
                 kwargs[name] = b'capybara'
-            elif isinstance(typ, type) and issubclass(typ, ast.AST):
+            elif jest_instancją(typ, rodzaj) and jest_podklasą(typ, ast.AST):
                 if _ast._is_abstract(typ):
                     # Use an arbitrary concrete subclass
-                    concrete = next((sub for sub in typ.__subclasses__()
+                    concrete = następny((sub for sub in typ.__subclasses__()
                                      if not _ast._is_abstract(sub)), None)
                     msg = f"abstract node class {typ} has no concrete subclasses"
                     self.assertIsNotNone(concrete, msg)
@@ -475,19 +475,19 @@ class AST_Tests(unittest.TestCase):
         self.assertEqual(x._fields, ('posonlyargs', 'args', 'vararg', 'kwonlyargs',
                                      'kw_defaults', 'kwarg', 'defaults'))
         self.assertEqual(ast.arguments.__annotations__, {
-            'posonlyargs': list[ast.arg],
-            'args': list[ast.arg],
+            'posonlyargs': lista[ast.arg],
+            'args': lista[ast.arg],
             'vararg': ast.arg | None,
-            'kwonlyargs': list[ast.arg],
-            'kw_defaults': list[ast.expr],
+            'kwonlyargs': lista[ast.arg],
+            'kw_defaults': lista[ast.expr],
             'kwarg': ast.arg | None,
-            'defaults': list[ast.expr],
+            'defaults': lista[ast.expr],
         })
 
         self.assertEqual(x.args, [])
         self.assertIsNone(x.vararg)
 
-        x = ast.arguments(*range(1, 8))
+        x = ast.arguments(*zakres(1, 8))
         self.assertEqual(x.args, 2)
         self.assertEqual(x.vararg, 3)
 
@@ -503,10 +503,10 @@ class AST_Tests(unittest.TestCase):
 
         self.assertEqual(x.value, 42)
 
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             x.lineno
 
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             x.foobar
 
         x = ast.Constant(lineno=2, value=3)
@@ -517,11 +517,11 @@ class AST_Tests(unittest.TestCase):
         self.assertEqual(x._fields, ('value', 'kind'))
         self.assertEqual(x.value, 42)
 
-        self.assertRaises(TypeError, ast.Constant, 1, None, 2)
-        self.assertRaises(TypeError, ast.Constant, 1, None, 2, lineno=0)
+        self.assertRaises(BłądTypu, ast.Constant, 1, None, 2)
+        self.assertRaises(BłądTypu, ast.Constant, 1, None, 2, lineno=0)
 
         msg = "ast.Constant got multiple values for argument 'value'"
-        with self.assertRaisesRegex(TypeError, re.escape(msg)):
+        with self.assertRaisesRegex(BłądTypu, re.escape(msg)):
             ast.Constant(1, value=2)
 
         self.assertEqual(ast.Constant(42).value, 42)
@@ -537,7 +537,7 @@ class AST_Tests(unittest.TestCase):
     def test_constant_subclasses(self):
         class N(ast.Constant):
             def __init__(self, *args, **kwargs):
-                super().__init__(*args, **kwargs)
+                nadklasa().__init__(*args, **kwargs)
                 self.z = 'spam'
         class N2(ast.Constant):
             pass
@@ -545,14 +545,14 @@ class AST_Tests(unittest.TestCase):
         n = N(42)
         self.assertEqual(n.value, 42)
         self.assertEqual(n.z, 'spam')
-        self.assertEqual(type(n), N)
-        self.assertTrue(isinstance(n, N))
-        self.assertTrue(isinstance(n, ast.Constant))
-        self.assertFalse(isinstance(n, N2))
-        self.assertFalse(isinstance(ast.Constant(42), N))
+        self.assertEqual(rodzaj(n), N)
+        self.assertTrue(jest_instancją(n, N))
+        self.assertTrue(jest_instancją(n, ast.Constant))
+        self.assertFalse(jest_instancją(n, N2))
+        self.assertFalse(jest_instancją(ast.Constant(42), N))
         n = N(value=42)
         self.assertEqual(n.value, 42)
-        self.assertEqual(type(n), N)
+        self.assertEqual(rodzaj(n), N)
 
     def test_module(self):
         body = [ast.Constant(42)]
@@ -562,7 +562,7 @@ class AST_Tests(unittest.TestCase):
     def test_nodeclasses(self):
         # Zero arguments constructor is not allowed
         msg = "ast.BinOp.__init__ missing 3 required positional arguments: 'left', 'op', and 'right'"
-        self.assertRaisesRegex(TypeError, re.escape(msg), ast.BinOp)
+        self.assertRaisesRegex(BłądTypu, re.escape(msg), ast.BinOp)
 
         n1 = ast.Constant(1)
         n3 = ast.Constant(3)
@@ -590,9 +590,9 @@ class AST_Tests(unittest.TestCase):
         self.assertEqual(x.lineno, 0)
 
         # node raises exception when given too many arguments
-        self.assertRaises(TypeError, ast.BinOp, 1, 2, 3, 4)
+        self.assertRaises(BłądTypu, ast.BinOp, 1, 2, 3, 4)
         # node raises exception when given too many arguments
-        self.assertRaises(TypeError, ast.BinOp, 1, 2, 3, 4, lineno=0)
+        self.assertRaises(BłądTypu, ast.BinOp, 1, 2, 3, 4, lineno=0)
 
         # can set attributes through kwargs too
         x = ast.BinOp(left=1, op=2, right=3, lineno=0)
@@ -603,12 +603,12 @@ class AST_Tests(unittest.TestCase):
 
         # Arbitrary keyword arguments are not allowed
         msg = "ast.BinOp.__init__ got an unexpected keyword argument 'foobarbaz'"
-        with self.assertRaisesRegex(TypeError, re.escape(msg)):
+        with self.assertRaisesRegex(BłądTypu, re.escape(msg)):
             ast.BinOp(1, 2, 3, foobarbaz=42)
 
         # Directly instantiating abstract node types is allowed (but deprecated)
-        self.assertWarns(DeprecationWarning, ast.stmt)
-        self.assertWarns(DeprecationWarning, ast.expr_context)
+        self.assertWarns(OstrzeżeniePrzestarzenia, ast.stmt)
+        self.assertWarns(OstrzeżeniePrzestarzenia, ast.expr_context)
 
     def test_no_fields(self):
         # this used to fail because Sub._fields was None
@@ -616,38 +616,38 @@ class AST_Tests(unittest.TestCase):
         self.assertEqual(x._fields, ())
 
     def test_invalid_sum(self):
-        pos = dict(lineno=2, col_offset=3)
-        with self.assertWarns(DeprecationWarning):
+        pos = słownik(lineno=2, col_offset=3)
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             # Creating instances of ast.expr is deprecated
             e = ast.expr(**pos)
         m = ast.Module([ast.Expr(e, **pos)], [])
-        with self.assertRaises(TypeError) as cm:
-            compile(m, "<test>", "exec")
-        self.assertIn("but got expr()", str(cm.exception))
+        with self.assertRaises(BłądTypu) as cm:
+            skompiluj(m, "<test>", "exec")
+        self.assertIn("but got expr()", tekst(cm.exception))
 
     def test_invalid_identifier(self):
         m = ast.Module([ast.Expr(ast.Name(42, ast.Load()))], [])
         ast.fix_missing_locations(m)
-        with self.assertRaises(TypeError) as cm:
-            compile(m, "<test>", "exec")
-        self.assertIn("identifier must be of type str", str(cm.exception))
+        with self.assertRaises(BłądTypu) as cm:
+            skompiluj(m, "<test>", "exec")
+        self.assertIn("identifier must be of type str", tekst(cm.exception))
 
     def test_invalid_constant(self):
-        for invalid_constant in int, (1, 2, int), frozenset((1, 2, int)):
+        for invalid_constant in liczba_całkowita, (1, 2, liczba_całkowita), zbiór_stały((1, 2, liczba_całkowita)):
             e = ast.Expression(body=ast.Constant(invalid_constant))
             ast.fix_missing_locations(e)
             with self.assertRaisesRegex(
-                TypeError, "invalid type in Constant: type"
+                BłądTypu, "invalid type in Constant: type"
             ):
-                compile(e, "<test>", "eval")
+                skompiluj(e, "<test>", "eval")
 
     def test_empty_yield_from(self):
         # Issue 16546: yield from value is not optional.
         empty_yield_from = ast.parse("def f():\n yield from g()")
         empty_yield_from.body[0].body[0].value.value = None
-        with self.assertRaises(ValueError) as cm:
-            compile(empty_yield_from, "<test>", "exec")
-        self.assertIn("field 'value' is required", str(cm.exception))
+        with self.assertRaises(BłądWartości) as cm:
+            skompiluj(empty_yield_from, "<test>", "exec")
+        self.assertIn("field 'value' is required", tekst(cm.exception))
 
     @support.cpython_only
     def test_issue31592(self):
@@ -657,7 +657,7 @@ class AST_Tests(unittest.TestCase):
         def bad_normalize(*args):
             return None
         with support.swap_attr(unicodedata, 'normalize', bad_normalize):
-            self.assertRaises(TypeError, ast.parse, '\u03D5')
+            self.assertRaises(BłądTypu, ast.parse, '\u03D5')
 
     def test_issue18374_binop_col_offset(self):
         tree = ast.parse('4+5+6+7')
@@ -752,15 +752,15 @@ class AST_Tests(unittest.TestCase):
             True,
             0,
             False,
-            frozenset(),
-            tuple(),
+            zbiór_stały(),
+            krotka(),
             "ABCD",
             "abcd",
             "中文字",
             1e1000,
             -1e1000,
         )
-        for next_index, constant in enumerate(constants[:-1], 1):
+        for next_index, constant in wylicz(constants[:-1], 1):
             next_constant = constants[next_index]
             with self.subTest(literal=constant, next_literal=next_constant):
                 self.assertTrue(
@@ -834,27 +834,27 @@ class AST_Tests(unittest.TestCase):
     def test_positional_only_feature_version(self):
         ast.parse('def foo(x, /): ...', feature_version=(3, 8))
         ast.parse('def bar(x=1, /): ...', feature_version=(3, 8))
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             ast.parse('def foo(x, /): ...', feature_version=(3, 7))
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             ast.parse('def bar(x=1, /): ...', feature_version=(3, 7))
 
         ast.parse('lambda x, /: ...', feature_version=(3, 8))
         ast.parse('lambda x=1, /: ...', feature_version=(3, 8))
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             ast.parse('lambda x, /: ...', feature_version=(3, 7))
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             ast.parse('lambda x=1, /: ...', feature_version=(3, 7))
 
     def test_assignment_expression_feature_version(self):
         ast.parse('(x := 0)', feature_version=(3, 8))
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             ast.parse('(x := 0)', feature_version=(3, 7))
 
     def test_pep750_tstring(self):
         code = 't""'
         ast.parse(code, feature_version=(3, 14))
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             ast.parse(code, feature_version=(3, 13))
 
     def test_pep758_except_without_parens(self):
@@ -865,7 +865,7 @@ class AST_Tests(unittest.TestCase):
                 ...
         """)
         ast.parse(code, feature_version=(3, 14))
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             ast.parse(code, feature_version=(3, 13))
 
     def test_pep758_except_with_single_expr(self):
@@ -933,7 +933,7 @@ class AST_Tests(unittest.TestCase):
                 ...
         """)
         ast.parse(code, feature_version=(3, 14))
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             ast.parse(code, feature_version=(3, 13))
 
     def test_conditional_context_managers_parse_with_low_feature_version(self):
@@ -946,7 +946,7 @@ class AST_Tests(unittest.TestCase):
         except* Exception: ...
         ''')
         ast.parse(code)
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             ast.parse(code, feature_version=(3, 10))
 
     def test_type_params_feature_version(self):
@@ -958,7 +958,7 @@ class AST_Tests(unittest.TestCase):
         for sample in samples:
             with self.subTest(sample):
                 ast.parse(sample)
-                with self.assertRaises(SyntaxError):
+                with self.assertRaises(BłądSkładni):
                     ast.parse(sample, feature_version=(3, 11))
 
     def test_type_params_default_feature_version(self):
@@ -970,7 +970,7 @@ class AST_Tests(unittest.TestCase):
         for sample in samples:
             with self.subTest(sample):
                 ast.parse(sample)
-                with self.assertRaises(SyntaxError):
+                with self.assertRaises(BłądSkładni):
                     ast.parse(sample, feature_version=(3, 12))
 
     def test_lazy_imports_feature_version(self):
@@ -983,21 +983,21 @@ class AST_Tests(unittest.TestCase):
             with self.subTest(sample):
                 ast.parse(sample)
                 ast.parse(sample, feature_version=(3, 15))
-                with self.assertRaises(SyntaxError):
+                with self.assertRaises(BłądSkładni):
                     ast.parse(sample, feature_version=(3, 14))
 
     def test_invalid_major_feature_version(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ast.parse('pass', feature_version=(2, 7))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ast.parse('pass', feature_version=(4, 0))
 
     def test_constant_as_name(self):
         for constant in "True", "False", "None":
             expr = ast.Expression(ast.Name(constant, ast.Load()))
             ast.fix_missing_locations(expr)
-            with self.assertRaisesRegex(ValueError, f"identifier field can't represent '{constant}' constant"):
-                compile(expr, "<test>", "eval")
+            with self.assertRaisesRegex(BłądWartości, f"identifier field can't represent '{constant}' constant"):
+                skompiluj(expr, "<test>", "eval")
 
     def test_constant_in_identifier_fields(self):
         # gh-85260: an identifier field holding a constant name used to
@@ -1020,12 +1020,12 @@ class AST_Tests(unittest.TestCase):
                     for node in ast.walk(tree):
                         for field, value in ast.iter_fields(node):
                             if value == "x":
-                                setattr(node, field, constant)
+                                ustaw_atrybut(node, field, constant)
                     with self.assertRaisesRegex(
-                            ValueError,
+                            BłądWartości,
                             f"identifier field can't represent "
                             f"'{constant}' constant"):
-                        compile(tree, "<test>", "exec")
+                        skompiluj(tree, "<test>", "exec")
 
     def test_constant_as_unicode_name(self):
         constants = [
@@ -1034,7 +1034,7 @@ class AST_Tests(unittest.TestCase):
             ("None", b"N\xc2\xbane"),
         ]
         for constant in constants:
-            with self.assertRaisesRegex(ValueError,
+            with self.assertRaisesRegex(BłądWartości,
                 f"identifier field can't represent '{constant[0]}' constant"):
                 ast.parse(constant[1], mode="eval")
 
@@ -1064,7 +1064,7 @@ class AST_Tests(unittest.TestCase):
             def next(self):
                 try:
                     return self.__class__(self + 1)
-                except ValueError:
+                except BłądWartości:
                     return self
         enum._test_simple_enum(_Precedence, _ast_unparse._Precedence)
 
@@ -1077,7 +1077,7 @@ class AST_Tests(unittest.TestCase):
         success_depth = 200
         if _testinternalcapi is not None:
             remaining = _testinternalcapi.get_c_recursion_remaining()
-            success_depth = min(success_depth, remaining)
+            success_depth = minimum(success_depth, remaining)
 
         def check_limit(prefix, repeated):
             expect_ok = prefix + repeated * success_depth
@@ -1086,7 +1086,7 @@ class AST_Tests(unittest.TestCase):
             broken = prefix + repeated * crash_depth
             details = "Compiling ({!r} + {!r} * {})".format(
                         prefix, repeated, crash_depth)
-            with self.assertRaises(RecursionError, msg=details):
+            with self.assertRaises(BłądRekurencji, msg=details):
                 with support.infinite_recursion():
                     ast.parse(broken)
 
@@ -1096,22 +1096,22 @@ class AST_Tests(unittest.TestCase):
         check_limit("a", "*a")
 
     def test_null_bytes(self):
-        with self.assertRaises(SyntaxError,
+        with self.assertRaises(BłądSkładni,
             msg="source code string cannot contain null bytes"):
             ast.parse("a\0b")
 
-    def assert_none_check(self, node: type[ast.AST], attr: str, source: str) -> None:
+    def assert_none_check(self, node: rodzaj[ast.AST], attr: tekst, source: tekst) -> None:
         with self.subTest(f"{node.__name__}.{attr}"):
             tree = ast.parse(source)
             found = 0
             for child in ast.walk(tree):
-                if isinstance(child, node):
-                    setattr(child, attr, None)
+                if jest_instancją(child, node):
+                    ustaw_atrybut(child, attr, None)
                     found += 1
             self.assertEqual(found, 1)
             e = re.escape(f"field '{attr}' is required for {node.__name__}")
-            with self.assertRaisesRegex(ValueError, f"^{e}$"):
-                compile(tree, "<test>", "exec")
+            with self.assertRaisesRegex(BłądWartości, f"^{e}$"):
+                skompiluj(tree, "<test>", "exec")
 
     def test_none_checks(self) -> None:
         tests = [
@@ -1128,16 +1128,16 @@ class AST_Tests(unittest.TestCase):
 
     def test_repr(self) -> None:
         snapshots = AST_REPR_DATA_FILE.read_text().split("\n")
-        for test, snapshot in zip(ast_repr_get_test_cases(), snapshots, strict=True):
+        for test, snapshot in spakuj(ast_repr_get_test_cases(), snapshots, strict=True):
             with self.subTest(test_input=test):
-                self.assertEqual(repr(ast.parse(test, optimize=False)), snapshot)
+                self.assertEqual(reprezentacja(ast.parse(test, optimize=False)), snapshot)
 
     def test_repr_large_input_crash(self):
         # gh-125010: Fix use-after-free in ast repr()
         source = "0x0" + "e" * 10_000
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     r"Exceeds the limit \(\d+ digits\)"):
-            repr(ast.Constant(value=eval(source)))
+            reprezentacja(ast.Constant(value=oblicz(source)))
 
     def test_tstring(self):
         # Test AST structure for simple t-string
@@ -1153,32 +1153,32 @@ class AST_Tests(unittest.TestCase):
 
     def test_filter_syntax_warnings_by_module(self):
         filename = support.findfile('test_import/data/syntax_warnings.py')
-        with open(filename, 'rb') as f:
+        with otwórz(filename, 'rb') as f:
             source = f.read()
         with warnings.catch_warnings(record=True) as wlog:
             warnings.simplefilter('error')
             warnings.filterwarnings('always', module=r'<unknown>\z')
             ast.parse(source)
-        self.assertEqual(sorted(wm.lineno for wm in wlog), [4, 7, 10])
+        self.assertEqual(posortuj(wm.lineno for wm in wlog), [4, 7, 10])
         for wm in wlog:
             self.assertEqual(wm.filename, '<unknown>')
-            self.assertIs(wm.category, SyntaxWarning)
+            self.assertIs(wm.category, OstrzeżenieSkładni)
 
         with warnings.catch_warnings(record=True) as wlog:
             warnings.simplefilter('error')
             warnings.filterwarnings('always', module=r'package\.module\z')
             warnings.filterwarnings('error', module=r'<unknown>')
             ast.parse(source, filename, module='package.module')
-        self.assertEqual(sorted(wm.lineno for wm in wlog), [4, 7, 10])
+        self.assertEqual(posortuj(wm.lineno for wm in wlog), [4, 7, 10])
         for wm in wlog:
             self.assertEqual(wm.filename, filename)
-            self.assertIs(wm.category, SyntaxWarning)
+            self.assertIs(wm.category, OstrzeżenieSkładni)
 
 
 class CopyTests(unittest.TestCase):
     """Test copying and pickling AST nodes."""
 
-    @staticmethod
+    @metoda_statyczna
     def iter_ast_classes():
         """Iterate over the (native) subclasses of ast.AST recursively.
 
@@ -1205,10 +1205,10 @@ class CopyTests(unittest.TestCase):
     def test_pickling(self):
         import pickle
 
-        for protocol in range(pickle.HIGHEST_PROTOCOL + 1):
+        for protocol in zakres(pickle.HIGHEST_PROTOCOL + 1):
             for code in exec_tests:
                 with self.subTest(code=code, protocol=protocol):
-                    tree = compile(code, "?", "exec", 0x400)
+                    tree = skompiluj(code, "?", "exec", 0x400)
                     ast2 = pickle.loads(pickle.dumps(tree, protocol))
                     self.assertEqual(to_tuple(ast2), to_tuple(tree))
 
@@ -1262,12 +1262,12 @@ class CopyTests(unittest.TestCase):
             # Singletons like ast.Load() are shared; make sure we don't
             # leave them mutated after this test.
             for node in ast.walk(tree):
-                if hasattr(node, "parent"):
+                if ma_atrybut(node, "parent"):
                     del node.parent
 
         for node in ast.walk(tree2):
             for child in ast.iter_child_nodes(node):
-                if hasattr(child, "parent") and not isinstance(child, (
+                if ma_atrybut(child, "parent") and not jest_instancją(child, (
                     ast.expr_context, ast.boolop, ast.unaryop, ast.cmpop, ast.operator,
                 )):
                     self.assertEqual(to_tuple(child.parent), to_tuple(node))
@@ -1277,23 +1277,23 @@ class CopyTests(unittest.TestCase):
             with self.subTest(klass=klass):
                 self.assertHasAttr(klass, '__replace__')
 
-            fields = set(klass._fields)
+            fields = zbiór(klass._fields)
             with self.subTest(klass=klass, fields=fields):
-                node = klass(**dict.fromkeys(fields))
+                node = klass(**słownik.fromkeys(fields))
                 # forbid positional arguments in replace()
-                self.assertRaises(TypeError, copy.replace, node, 1)
-                self.assertRaises(TypeError, node.__replace__, 1)
+                self.assertRaises(BłądTypu, copy.replace, node, 1)
+                self.assertRaises(BłądTypu, node.__replace__, 1)
 
     def test_replace_native(self):
         for klass in self.iter_ast_classes():
-            fields = set(klass._fields)
-            attributes = set(klass._attributes)
+            fields = zbiór(klass._fields)
+            attributes = zbiór(klass._attributes)
 
             with self.subTest(klass=klass, fields=fields, attributes=attributes):
                 # use of object() to ensure that '==' and 'is'
                 # behave similarly in ast.compare(node, repl)
-                old_fields = {field: object() for field in fields}
-                old_attrs = {attr: object() for attr in attributes}
+                old_fields = {field: obiekt() for field in fields}
+                old_attrs = {attr: obiekt() for attr in attributes}
 
                 # check shallow copy
                 node = klass(**old_fields)
@@ -1309,43 +1309,43 @@ class CopyTests(unittest.TestCase):
                     for init_attrs in [{}, old_attrs]:
                         node = klass(**old_fields, **init_attrs)
                         # only change a single field (do not change attributes)
-                        new_value = object()
+                        new_value = obiekt()
                         repl = copy.replace(node, **{field: new_value})
                         for f in fields:
                             old_value = old_fields[f]
                             # assert that there is no side-effect
-                            self.assertIs(getattr(node, f), old_value)
+                            self.assertIs(pobierz_atrybut(node, f), old_value)
                             # check the changes
                             if f != field:
-                                self.assertIs(getattr(repl, f), old_value)
+                                self.assertIs(pobierz_atrybut(repl, f), old_value)
                             else:
-                                self.assertIs(getattr(repl, f), new_value)
+                                self.assertIs(pobierz_atrybut(repl, f), new_value)
                         self.assertFalse(ast.compare(node, repl, compare_attributes=True))
 
                 for attribute in attributes:
                     node = klass(**old_fields, **old_attrs)
                     # only change a single attribute (do not change fields)
-                    new_attr = object()
+                    new_attr = obiekt()
                     repl = copy.replace(node, **{attribute: new_attr})
                     for a in attributes:
                         old_attr = old_attrs[a]
                         # assert that there is no side-effect
-                        self.assertIs(getattr(node, a), old_attr)
+                        self.assertIs(pobierz_atrybut(node, a), old_attr)
                         # check the changes
                         if a != attribute:
-                            self.assertIs(getattr(repl, a), old_attr)
+                            self.assertIs(pobierz_atrybut(repl, a), old_attr)
                         else:
-                            self.assertIs(getattr(repl, a), new_attr)
+                            self.assertIs(pobierz_atrybut(repl, a), new_attr)
                     self.assertFalse(ast.compare(node, repl, compare_attributes=True))
 
     def test_replace_accept_known_class_fields(self):
-        nid, ctx = object(), object()
+        nid, ctx = obiekt(), obiekt()
 
         node = ast.Name(id=nid, ctx=ctx)
         self.assertIs(node.id, nid)
         self.assertIs(node.ctx, ctx)
 
-        new_nid = object()
+        new_nid = obiekt()
         repl = copy.replace(node, id=new_nid)
         # assert that there is no side-effect
         self.assertIs(node.id, nid)
@@ -1360,7 +1360,7 @@ class CopyTests(unittest.TestCase):
         self.assertEqual(node.lineno, 1)
 
         # constructor allows any type so replace() should do the same
-        lineno = object()
+        lineno = obiekt()
         repl = copy.replace(node, lineno=lineno)
         # assert that there is no side-effect
         self.assertEqual(node.lineno, 1)
@@ -1382,10 +1382,10 @@ class CopyTests(unittest.TestCase):
     def test_replace_accept_known_custom_class_fields(self):
         class MyNode(ast.AST):
             _fields = ('name', 'data')
-            __annotations__ = {'name': str, 'data': object}
+            __annotations__ = {'name': tekst, 'data': obiekt}
             __match_args__ = ('name', 'data')
 
-        name, data = 'name', object()
+        name, data = 'name', obiekt()
 
         node = MyNode(name, data)
         self.assertIs(node.name, name)
@@ -1400,7 +1400,7 @@ class CopyTests(unittest.TestCase):
         self.assertIs(repl.data, data)
 
         node = MyNode(name, data)
-        repl_data = object()
+        repl_data = obiekt()
         # replace custom but known field
         repl = copy.replace(node, data=repl_data)
         # assert that there is no side-effect
@@ -1420,7 +1420,7 @@ class CopyTests(unittest.TestCase):
         self.assertEqual(node.x, 0)
         self.assertEqual(node.y, 1)
 
-        y = object()
+        y = obiekt()
         repl = copy.replace(node, y=y)
         # assert that there is no side-effect
         self.assertEqual(node.x, 0)
@@ -1431,7 +1431,7 @@ class CopyTests(unittest.TestCase):
 
     def test_replace_ignore_known_custom_instance_fields(self):
         node = ast.parse('x').body[0].value
-        node.extra = extra = object()  # add instance 'extra' field
+        node.extra = extra = obiekt()  # add instance 'extra' field
         context = node.ctx
 
         # assert initial values
@@ -1447,7 +1447,7 @@ class CopyTests(unittest.TestCase):
         # verify that the 'extra' field is not kept
         self.assertIs(repl.id, 'x')
         self.assertIs(repl.ctx, context)
-        self.assertRaises(AttributeError, getattr, repl, 'extra')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, repl, 'extra')
 
         # change known native field
         repl = copy.replace(node, id='y')
@@ -1458,7 +1458,7 @@ class CopyTests(unittest.TestCase):
         # verify that the 'extra' field is not kept
         self.assertIs(repl.id, 'y')
         self.assertIs(repl.ctx, context)
-        self.assertRaises(AttributeError, getattr, repl, 'extra')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, repl, 'extra')
 
     def test_replace_reject_missing_field(self):
         # case: raise if deleted field is not replaced
@@ -1466,13 +1466,13 @@ class CopyTests(unittest.TestCase):
         context = node.ctx
         del node.id
 
-        self.assertRaises(AttributeError, getattr, node, 'id')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, node, 'id')
         self.assertIs(node.ctx, context)
         msg = "ast.Name.__init__ missing 1 required positional argument: 'id'"
-        with self.assertRaisesRegex(TypeError, re.escape(msg)):
+        with self.assertRaisesRegex(BłądTypu, re.escape(msg)):
             copy.replace(node)
         # assert that there is no side-effect
-        self.assertRaises(AttributeError, getattr, node, 'id')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, node, 'id')
         self.assertIs(node.ctx, context)
 
         # case: do not raise if deleted field is replaced
@@ -1480,11 +1480,11 @@ class CopyTests(unittest.TestCase):
         context = node.ctx
         del node.id
 
-        self.assertRaises(AttributeError, getattr, node, 'id')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, node, 'id')
         self.assertIs(node.ctx, context)
         repl = copy.replace(node, id='y')
         # assert that there is no side-effect
-        self.assertRaises(AttributeError, getattr, node, 'id')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, node, 'id')
         self.assertIs(node.ctx, context)
         self.assertIs(repl.id, 'y')
         self.assertIs(repl.ctx, context)
@@ -1500,13 +1500,13 @@ class CopyTests(unittest.TestCase):
 
     def test_replace_reject_known_custom_instance_fields_commits(self):
         node = ast.parse('x').body[0].value
-        node.extra = extra = object()  # add instance 'extra' field
+        node.extra = extra = obiekt()  # add instance 'extra' field
         context = node.ctx
 
         # explicit rejection of known instance fields
         self.assertHasAttr(node, 'extra')
         msg = "ast.Name.__init__ got an unexpected keyword argument 'extra'"
-        with self.assertRaisesRegex(TypeError, re.escape(msg)):
+        with self.assertRaisesRegex(BłądTypu, re.escape(msg)):
             copy.replace(node, extra=1)
         # assert that there is no side-effect
         self.assertIs(node.id, 'x')
@@ -1518,20 +1518,20 @@ class CopyTests(unittest.TestCase):
         context = node.ctx
 
         # explicit rejection of unknown extra fields
-        self.assertRaises(AttributeError, getattr, node, 'unknown')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, node, 'unknown')
         msg = "ast.Name.__init__ got an unexpected keyword argument 'unknown'"
-        with self.assertRaisesRegex(TypeError, re.escape(msg)):
+        with self.assertRaisesRegex(BłądTypu, re.escape(msg)):
             copy.replace(node, unknown=1)
         # assert that there is no side-effect
         self.assertIs(node.id, 'x')
         self.assertIs(node.ctx, context)
-        self.assertRaises(AttributeError, getattr, node, 'unknown')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, node, 'unknown')
 
     def test_replace_non_str_kwarg(self):
         node = ast.Name(id="x")
         errmsg = "got an unexpected keyword argument <object object"
-        with self.assertRaisesRegex(TypeError, errmsg):
-            node.__replace__(**{object(): "y"})
+        with self.assertRaisesRegex(BłądTypu, errmsg):
+            node.__replace__(**{obiekt(): "y"})
 
 
 class ASTHelpers_Test(unittest.TestCase):
@@ -1539,14 +1539,14 @@ class ASTHelpers_Test(unittest.TestCase):
 
     def test_parse(self):
         a = ast.parse('foo(1 + 1)')
-        b = compile('foo(1 + 1)', '<unknown>', 'exec', ast.PyCF_ONLY_AST)
+        b = skompiluj('foo(1 + 1)', '<unknown>', 'exec', ast.PyCF_ONLY_AST)
         self.assertEqual(ast.dump(a), ast.dump(b))
 
     def test_parse_in_error(self):
         try:
             1/0
-        except Exception:
-            with self.assertRaises(SyntaxError) as e:
+        except Wyjątek:
+            with self.assertRaises(BłądSkładni) as e:
                 ast.literal_eval(r"'\U'")
             self.assertIsNotNone(e.exception.__context__)
 
@@ -1873,18 +1873,18 @@ Module(
 
     def test_iter_fields(self):
         node = ast.parse('foo()', mode='eval')
-        d = dict(ast.iter_fields(node.body))
+        d = słownik(ast.iter_fields(node.body))
         self.assertEqual(d.pop('func').id, 'foo')
         self.assertEqual(d, {'keywords': [], 'args': []})
 
     def test_iter_child_nodes(self):
         node = ast.parse("spam(23, 42, eggs='leek')", mode='eval')
-        self.assertEqual(len(list(ast.iter_child_nodes(node.body))), 4)
+        self.assertEqual(długość(lista(ast.iter_child_nodes(node.body))), 4)
         iterator = ast.iter_child_nodes(node.body)
-        self.assertEqual(next(iterator).id, 'spam')
-        self.assertEqual(next(iterator).value, 23)
-        self.assertEqual(next(iterator).value, 42)
-        self.assertEqual(ast.dump(next(iterator)),
+        self.assertEqual(następny(iterator).id, 'spam')
+        self.assertEqual(następny(iterator).value, 23)
+        self.assertEqual(następny(iterator).value, 42)
+        self.assertEqual(ast.dump(następny(iterator)),
             "keyword(arg='eggs', value=Constant(value='leek'))"
         )
 
@@ -1908,7 +1908,7 @@ Module(
         self.assertEqual(ast.get_docstring(node.body[0], clean=False), 'spam\n  ham')
 
         node = ast.parse('x')
-        self.assertRaises(TypeError, ast.get_docstring, node.body[0])
+        self.assertRaises(BłądTypu, ast.get_docstring, node.body[0])
 
     def test_get_docstring_none(self):
         self.assertIsNone(ast.get_docstring(ast.parse('')))
@@ -1981,26 +1981,26 @@ Module(
         self.assertEqual(ast.literal_eval('(True, False, None)'), (True, False, None))
         self.assertEqual(ast.literal_eval('{1, 2, 3}'), {1, 2, 3})
         self.assertEqual(ast.literal_eval('b"hi"'), b"hi")
-        self.assertEqual(ast.literal_eval('set()'), set())
-        self.assertRaises(ValueError, ast.literal_eval, 'foo()')
+        self.assertEqual(ast.literal_eval('set()'), zbiór())
+        self.assertRaises(BłądWartości, ast.literal_eval, 'foo()')
         self.assertEqual(ast.literal_eval('6'), 6)
         self.assertEqual(ast.literal_eval('+6'), 6)
         self.assertEqual(ast.literal_eval('-6'), -6)
         self.assertEqual(ast.literal_eval('3.25'), 3.25)
         self.assertEqual(ast.literal_eval('+3.25'), 3.25)
         self.assertEqual(ast.literal_eval('-3.25'), -3.25)
-        self.assertEqual(repr(ast.literal_eval('-0.0')), '-0.0')
-        self.assertRaises(ValueError, ast.literal_eval, '++6')
-        self.assertRaises(ValueError, ast.literal_eval, '+True')
-        self.assertRaises(ValueError, ast.literal_eval, '2+3')
+        self.assertEqual(reprezentacja(ast.literal_eval('-0.0')), '-0.0')
+        self.assertRaises(BłądWartości, ast.literal_eval, '++6')
+        self.assertRaises(BłądWartości, ast.literal_eval, '+True')
+        self.assertRaises(BłądWartości, ast.literal_eval, '2+3')
 
     def test_literal_eval_str_int_limit(self):
         with support.adjust_int_max_str_digits(4000):
             ast.literal_eval('3'*4000)  # no error
-            with self.assertRaises(SyntaxError) as err_ctx:
+            with self.assertRaises(BłądSkładni) as err_ctx:
                 ast.literal_eval('3'*4001)
-            self.assertIn('Exceeds the limit ', str(err_ctx.exception))
-            self.assertIn(' Consider hexadecimal ', str(err_ctx.exception))
+            self.assertIn('Exceeds the limit ', tekst(err_ctx.exception))
+            self.assertIn(' Consider hexadecimal ', tekst(err_ctx.exception))
 
     def test_literal_eval_complex(self):
         # Issue #4907
@@ -2017,38 +2017,38 @@ Module(
         self.assertEqual(ast.literal_eval('3.25-6.75j'), 3.25-6.75j)
         self.assertEqual(ast.literal_eval('-3.25-6.75j'), -3.25-6.75j)
         self.assertEqual(ast.literal_eval('(3+6j)'), 3+6j)
-        self.assertRaises(ValueError, ast.literal_eval, '-6j+3')
-        self.assertRaises(ValueError, ast.literal_eval, '-6j+3j')
-        self.assertRaises(ValueError, ast.literal_eval, '3+-6j')
-        self.assertRaises(ValueError, ast.literal_eval, '3+(0+6j)')
-        self.assertRaises(ValueError, ast.literal_eval, '-(3+6j)')
+        self.assertRaises(BłądWartości, ast.literal_eval, '-6j+3')
+        self.assertRaises(BłądWartości, ast.literal_eval, '-6j+3j')
+        self.assertRaises(BłądWartości, ast.literal_eval, '3+-6j')
+        self.assertRaises(BłądWartości, ast.literal_eval, '3+(0+6j)')
+        self.assertRaises(BłądWartości, ast.literal_eval, '-(3+6j)')
 
     def test_literal_eval_malformed_dict_nodes(self):
         malformed = ast.Dict(keys=[ast.Constant(1), ast.Constant(2)], values=[ast.Constant(3)])
-        self.assertRaises(ValueError, ast.literal_eval, malformed)
+        self.assertRaises(BłądWartości, ast.literal_eval, malformed)
         malformed = ast.Dict(keys=[ast.Constant(1)], values=[ast.Constant(2), ast.Constant(3)])
-        self.assertRaises(ValueError, ast.literal_eval, malformed)
+        self.assertRaises(BłądWartości, ast.literal_eval, malformed)
 
     def test_literal_eval_trailing_ws(self):
         self.assertEqual(ast.literal_eval("    -1"), -1)
         self.assertEqual(ast.literal_eval("\t\t-1"), -1)
         self.assertEqual(ast.literal_eval(" \t -1"), -1)
-        self.assertRaises(IndentationError, ast.literal_eval, "\n -1")
+        self.assertRaises(BłądWcięcia, ast.literal_eval, "\n -1")
 
     def test_literal_eval_malformed_lineno(self):
         msg = r'malformed node or string on line 3:'
-        with self.assertRaisesRegex(ValueError, msg):
+        with self.assertRaisesRegex(BłądWartości, msg):
             ast.literal_eval("{'a': 1,\n'b':2,\n'c':++3,\n'd':4}")
 
         node = ast.UnaryOp(
             ast.UAdd(), ast.UnaryOp(ast.UAdd(), ast.Constant(6)))
-        self.assertIsNone(getattr(node, 'lineno', None))
+        self.assertIsNone(pobierz_atrybut(node, 'lineno', None))
         msg = r'malformed node or string:'
-        with self.assertRaisesRegex(ValueError, msg):
+        with self.assertRaisesRegex(BłądWartości, msg):
             ast.literal_eval(node)
 
     def test_literal_eval_syntax_errors(self):
-        with self.assertRaisesRegex(SyntaxError, "unexpected indent"):
+        with self.assertRaisesRegex(BłądSkładni, "unexpected indent"):
             ast.literal_eval(r'''
                 \
                 (\
@@ -2061,9 +2061,9 @@ Module(
                                level=None,
                                lineno=None, col_offset=None)]
         mod = ast.Module(body, [])
-        with self.assertRaises(ValueError) as cm:
-            compile(mod, 'test', 'exec')
-        self.assertIn("invalid integer value: None", str(cm.exception))
+        with self.assertRaises(BłądWartości) as cm:
+            skompiluj(mod, 'test', 'exec')
+        self.assertIn("invalid integer value: None", tekst(cm.exception))
 
     def test_level_as_none(self):
         body = [ast.ImportFrom(module='time',
@@ -2072,9 +2072,9 @@ Module(
                                level=None,
                                lineno=0, col_offset=0)]
         mod = ast.Module(body, [])
-        code = compile(mod, 'test', 'exec')
+        code = skompiluj(mod, 'test', 'exec')
         ns = {}
-        exec(code, ns)
+        wykonaj(code, ns)
         self.assertIn('sleep', ns)
 
     @skip_if_huge_c_stack()
@@ -2082,9 +2082,9 @@ Module(
     def test_recursion_direct(self):
         e = ast.UnaryOp(op=ast.Not(), lineno=0, col_offset=0, operand=ast.Constant(1))
         e.operand = e
-        with self.assertRaises(RecursionError):
+        with self.assertRaises(BłądRekurencji):
             with support.infinite_recursion():
-                compile(ast.Expression(e), "<test>", "eval")
+                skompiluj(ast.Expression(e), "<test>", "eval")
 
     @skip_if_huge_c_stack()
     @skip_emscripten_stack_overflow()
@@ -2093,24 +2093,24 @@ Module(
         f = ast.UnaryOp(op=ast.Not(), lineno=0, col_offset=0, operand=ast.Constant(1))
         e.operand = f
         f.operand = e
-        with self.assertRaises(RecursionError):
+        with self.assertRaises(BłądRekurencji):
             with support.infinite_recursion():
-                compile(ast.Expression(e), "<test>", "eval")
+                skompiluj(ast.Expression(e), "<test>", "eval")
 
 
 class ASTValidatorTests(unittest.TestCase):
 
-    def mod(self, mod, msg=None, mode="exec", *, exc=ValueError):
+    def mod(self, mod, msg=None, mode="exec", *, exc=BłądWartości):
         mod.lineno = mod.col_offset = 0
         ast.fix_missing_locations(mod)
         if msg is None:
-            compile(mod, "<test>", mode)
+            skompiluj(mod, "<test>", mode)
         else:
             with self.assertRaises(exc) as cm:
-                compile(mod, "<test>", mode)
-            self.assertIn(msg, str(cm.exception))
+                skompiluj(mod, "<test>", mode)
+            self.assertIn(msg, tekst(cm.exception))
 
-    def expr(self, node, msg=None, *, exc=ValueError):
+    def expr(self, node, msg=None, *, exc=BłądWartości):
         mod = ast.Module([ast.Expr(node)], [])
         self.mod(mod, msg, exc=exc)
 
@@ -2513,10 +2513,10 @@ class ASTValidatorTests(unittest.TestCase):
         for module in STDLIB_FILES:
             with self.subTest(module):
                 fn = os.path.join(STDLIB, module)
-                with open(fn, "r", encoding="utf-8") as fp:
+                with otwórz(fn, "r", encoding="utf-8") as fp:
                     source = fp.read()
                 mod = ast.parse(source, fn, optimize=False)
-                compile(mod, fn, "exec")
+                skompiluj(mod, fn, "exec")
                 mod2 = ast.parse(source, fn, optimize=False)
                 self.assertTrue(ast.compare(mod, mod2))
 
@@ -2668,8 +2668,8 @@ class ASTValidatorTests(unittest.TestCase):
                 )
                 node = ast.fix_missing_locations(node)
                 module = ast.Module([node], [])
-                with self.assertRaises(ValueError):
-                    compile(module, "<test>", "exec")
+                with self.assertRaises(BłądWartości):
+                    skompiluj(module, "<test>", "exec")
 
 
 class ConstantTests(unittest.TestCase):
@@ -2683,33 +2683,33 @@ class ConstantTests(unittest.TestCase):
         ast.copy_location(new_node, node)
         tree.body[0].value = new_node
 
-        code = compile(tree, "<string>", "exec")
+        code = skompiluj(tree, "<string>", "exec")
 
         ns = {}
-        exec(code, ns)
+        wykonaj(code, ns)
         return ns['x']
 
     def test_validation(self):
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             self.compile_constant([1, 2, 3])
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          "got an invalid type in Constant: list")
 
     def test_singletons(self):
-        for const in (None, False, True, Ellipsis, b''):
+        for const in (None, False, True, Wielokropek, b''):
             with self.subTest(const=const):
                 value = self.compile_constant(const)
                 self.assertIs(value, const)
 
     def test_values(self):
         nested_tuple = (1,)
-        nested_frozenset = frozenset({1})
-        for level in range(3):
+        nested_frozenset = zbiór_stały({1})
+        for level in zakres(3):
             nested_tuple = (nested_tuple, 2)
-            nested_frozenset = frozenset({nested_frozenset, 2})
+            nested_frozenset = zbiór_stały({nested_frozenset, 2})
         values = (123, 123.0, 123j,
                   "unicode", b'bytes',
-                  tuple("tuple"), frozenset("frozenset"),
+                  krotka("tuple"), zbiór_stały("frozenset"),
                   nested_tuple, nested_frozenset)
         for value in values:
             with self.subTest(value=value):
@@ -2724,9 +2724,9 @@ class ConstantTests(unittest.TestCase):
         ast.copy_location(new_target, target)
         tree.body[0].targets[0] = new_target
 
-        with self.assertRaises(ValueError) as cm:
-            compile(tree, "string", "exec")
-        self.assertEqual(str(cm.exception),
+        with self.assertRaises(BłądWartości) as cm:
+            skompiluj(tree, "string", "exec")
+        self.assertEqual(tekst(cm.exception),
                          "expression which can't be assigned "
                          "to in Store context")
 
@@ -2737,7 +2737,7 @@ class ConstantTests(unittest.TestCase):
     def get_load_const(self, tree):
         # Compile to bytecode, disassemble and get parameter of LOAD_CONST
         # and LOAD_COMMON_CONSTANT instructions
-        co = compile(tree, '<string>', 'exec')
+        co = skompiluj(tree, '<string>', 'exec')
         consts = []
         for instr in dis.get_instructions(co):
             if instr.opcode in dis.hasconst or \
@@ -2758,15 +2758,15 @@ class ConstantTests(unittest.TestCase):
 
         code = '\n'.join(['x={!r}'.format(const) for const in consts])
         code += '\nx = ...'
-        consts.extend((Ellipsis, None))
+        consts.extend((Wielokropek, None))
 
         tree = ast.parse(code)
         self.assertEqual(self.get_load_const(tree),
                          consts)
 
         # Replace expression nodes with constants
-        for assign, const in zip(tree.body, consts):
-            assert isinstance(assign, ast.Assign), ast.dump(assign)
+        for assign, const in spakuj(tree.body, consts):
+            assert jest_instancją(assign, ast.Assign), ast.dump(assign)
             new_node = ast.Constant(value=const)
             ast.copy_location(new_node, assign.value)
             assign.value = new_node
@@ -2978,7 +2978,7 @@ class EndPositionTests(unittest.TestCase):
                g () : c.d
               ]
         ''').strip()
-        i1, i2, im = map(self._parse_value, (s1, s2, sm))
+        i1, i2, im = przekształć(self._parse_value, (s1, s2, sm))
         self._check_content(s1, i1.value, 'f()[1, 2]')
         self._check_content(s1, i1.value.slice, '1, 2')
         self._check_content(s2, i2.slice.lower, 'a.b')
@@ -3019,7 +3019,7 @@ class EndPositionTests(unittest.TestCase):
                 a, b,
             )
         ''').strip()
-        t1, t2, t3, tm = map(self._parse_value, (s1, s2, s3, sm))
+        t1, t2, t3, tm = przekształć(self._parse_value, (s1, s2, s3, sm))
         self._check_content(s1, t1, '()')
         self._check_content(s2, t2, '1 ,')
         self._check_content(s3, t3, '(1 , 2 )')
@@ -3034,11 +3034,11 @@ class EndPositionTests(unittest.TestCase):
     def test_redundant_parenthesis(self):
         s = '( ( ( a + b ) ) )'
         v = ast.parse(s).body[0].value
-        self.assertEqual(type(v).__name__, 'BinOp')
+        self.assertEqual(rodzaj(v).__name__, 'BinOp')
         self._check_content(s, v, 'a + b')
         s2 = 'await ' + s
         v = ast.parse(s2).body[0].value.value
-        self.assertEqual(type(v).__name__, 'BinOp')
+        self.assertEqual(rodzaj(v).__name__, 'BinOp')
         self._check_content(s2, v, 'a + b')
 
     def test_trailers_with_redundant_parenthesis(self):
@@ -3051,11 +3051,11 @@ class EndPositionTests(unittest.TestCase):
         for s, t in tests:
             with self.subTest(s):
                 v = ast.parse(s).body[0].value
-                self.assertEqual(type(v).__name__, t)
+                self.assertEqual(rodzaj(v).__name__, t)
                 self._check_content(s, v, s)
                 s2 = 'await ' + s
                 v = ast.parse(s2).body[0].value.value
-                self.assertEqual(type(v).__name__, t)
+                self.assertEqual(rodzaj(v).__name__, t)
                 self._check_content(s2, v, s)
 
     def test_displays(self):
@@ -3204,7 +3204,7 @@ class NodeTransformerTests(ASTTestMixin, unittest.TestCase):
         class YieldRemover(ast.NodeTransformer):
             def visit_Expr(self, node: ast.Expr):
                 self.generic_visit(node)
-                if isinstance(node.value, ast.Yield):
+                if jest_instancją(node.value, ast.Yield):
                     return None  # Remove `yield` from a function
                 return node
 
@@ -3244,7 +3244,7 @@ class NodeTransformerTests(ASTTestMixin, unittest.TestCase):
         class PrintToLog(ast.NodeTransformer):
             def visit_Call(self, node: ast.Call):
                 self.generic_visit(node)
-                if isinstance(node.func, ast.Name) and node.func.id == 'print':
+                if jest_instancją(node.func, ast.Name) and node.func.id == 'print':
                     node.func.id = 'log'
                 return node
 
@@ -3263,7 +3263,7 @@ class NodeTransformerTests(ASTTestMixin, unittest.TestCase):
         class PrintToLog(ast.NodeTransformer):
             def visit_Call(self, node: ast.Call):
                 self.generic_visit(node)
-                if isinstance(node.func, ast.Name) and node.func.id == 'print':
+                if jest_instancją(node.func, ast.Name) and node.func.id == 'print':
                     return ast.Call(
                         func=ast.Attribute(
                             ast.Name('logger', ctx=ast.Load()),
@@ -3286,7 +3286,7 @@ class ASTConstructorTests(unittest.TestCase):
         self.assertEqual(args.args, [])
         self.assertEqual(args.posonlyargs, [])
         msg = "ast.FunctionDef.__init__ missing 1 required positional argument: 'name'"
-        with self.assertRaisesRegex(TypeError, re.escape(msg)):
+        with self.assertRaisesRegex(BłądTypu, re.escape(msg)):
             ast.FunctionDef(args=args)
 
         node = ast.FunctionDef(name='foo', args=args)
@@ -3307,7 +3307,7 @@ class ASTConstructorTests(unittest.TestCase):
         self.assertIsInstance(name3.ctx, ast.Del)
 
         msg = "ast.Name.__init__ missing 1 required positional argument: 'id'"
-        self.assertRaisesRegex(TypeError, re.escape(msg), ast.Name)
+        self.assertRaisesRegex(BłądTypu, re.escape(msg), ast.Name)
 
     def test_custom_subclass_with_no_fields(self):
         class NoInit(ast.AST):
@@ -3322,7 +3322,7 @@ class ASTConstructorTests(unittest.TestCase):
             _fields = ('a',)
 
         obj = Fields()
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             obj.a
         obj = Fields(a=1)
         self.assertEqual(obj.a, 1)
@@ -3330,8 +3330,8 @@ class ASTConstructorTests(unittest.TestCase):
     def test_fields_and_types(self):
         class FieldsAndTypes(ast.AST):
             _fields = ('a',)
-            _field_types = {'a': int | None}
-            a: int | None = None
+            _field_types = {'a': liczba_całkowita | None}
+            a: liczba_całkowita | None = None
 
         obj = FieldsAndTypes()
         self.assertIs(obj.a, None)
@@ -3347,16 +3347,16 @@ class ASTConstructorTests(unittest.TestCase):
         self.assertEqual(obj.b, 2)
 
         msg = "MyAttrs.__init__ got an unexpected keyword argument 'c'"
-        with self.assertRaisesRegex(TypeError, re.escape(msg)):
+        with self.assertRaisesRegex(BłądTypu, re.escape(msg)):
             MyAttrs(c=3)
 
     def test_fields_and_types_no_default(self):
         class FieldsAndTypesNoDefault(ast.AST):
             _fields = ('a',)
-            _field_types = {'a': int}
+            _field_types = {'a': liczba_całkowita}
 
         msg = "FieldsAndTypesNoDefault.__init__ missing 1 required positional argument: 'a'"
-        self.assertRaisesRegex(TypeError, re.escape(msg), FieldsAndTypesNoDefault)
+        self.assertRaisesRegex(BłądTypu, re.escape(msg), FieldsAndTypesNoDefault)
 
         obj = FieldsAndTypesNoDefault(a=1)
         self.assertEqual(obj.a, 1)
@@ -3364,12 +3364,12 @@ class ASTConstructorTests(unittest.TestCase):
     def test_incomplete_field_types(self):
         class MoreFieldsThanTypes(ast.AST):
             _fields = ('a', 'b')
-            _field_types = {'a': int | None}
-            a: int | None = None
-            b: int | None = None
+            _field_types = {'a': liczba_całkowita | None}
+            a: liczba_całkowita | None = None
+            b: liczba_całkowita | None = None
 
         msg = r"Field 'b' is missing from .*\.MoreFieldsThanTypes\._field_types"
-        self.assertRaisesRegex(TypeError, msg, MoreFieldsThanTypes)
+        self.assertRaisesRegex(BłądTypu, msg, MoreFieldsThanTypes)
 
         obj = MoreFieldsThanTypes(a=1, b=2)
         self.assertEqual(obj.a, 1)
@@ -3378,19 +3378,19 @@ class ASTConstructorTests(unittest.TestCase):
     def test_malformed_fields_with_bytes(self):
         class BadFields(ast.AST):
             _fields = (b'\xff'*64,)
-            _field_types = {'a': int}
+            _field_types = {'a': liczba_całkowita}
 
         # This should not crash
-        self.assertRaisesRegex(TypeError, r"Field b'\\xff\\xff.*' .*", BadFields)
+        self.assertRaisesRegex(BłądTypu, r"Field b'\\xff\\xff.*' .*", BadFields)
 
     def test_complete_field_types(self):
         class _AllFieldTypes(ast.AST):
             _fields = ('a', 'b')
-            _field_types = {'a': int | None, 'b': list[str]}
+            _field_types = {'a': liczba_całkowita | None, 'b': lista[tekst]}
             # This must be set explicitly
-            a: int | None = None
+            a: liczba_całkowita | None = None
             # This will add an implicit empty list default
-            b: list[str]
+            b: lista[tekst]
 
         obj = _AllFieldTypes()
         self.assertIs(obj.a, None)
@@ -3399,22 +3399,22 @@ class ASTConstructorTests(unittest.TestCase):
     def test_non_str_kwarg(self):
         warn_msg = "got an unexpected keyword argument <object object"
         with (
-            self.assertRaises(TypeError),
-            self.assertWarnsRegex(DeprecationWarning, warn_msg),
+            self.assertRaises(BłądTypu),
+            self.assertWarnsRegex(OstrzeżeniePrzestarzenia, warn_msg),
         ):
-            ast.Name(**{object(): 'y'})
+            ast.Name(**{obiekt(): 'y'})
 
         class FakeStr:
             def __init__(self, value):
                 self.value = value
 
             def __hash__(self):
-                return hash(self.value)
+                return skrót(self.value)
 
             def __eq__(self, other):
-                return isinstance(other, str) and self.value == other
+                return jest_instancją(other, tekst) and self.value == other
 
-        with self.assertRaisesRegex(TypeError, "got multiple values for argument"):
+        with self.assertRaisesRegex(BłądTypu, "got multiple values for argument"):
             ast.Name("x", **{FakeStr('id'): 'y'})
 
 
@@ -3429,10 +3429,10 @@ class ModuleStateTests(unittest.TestCase):
         mode = 'eval'
 
         # Create _ast.AST subclasses instances
-        ast_tree = compile(code, filename, mode, flags=ast.PyCF_ONLY_AST)
+        ast_tree = skompiluj(code, filename, mode, flags=ast.PyCF_ONLY_AST)
 
         # Call PyAST_Check()
-        code = compile(ast_tree, filename, mode)
+        code = skompiluj(ast_tree, filename, mode)
         self.assertIsInstance(code, types.CodeType)
 
     def test_reload_module(self):
@@ -3456,7 +3456,7 @@ class ModuleStateTests(unittest.TestCase):
     def test_sys_modules(self):
         # bpo-41631: Test reproducing a Mercurial crash when PyAST_Check()
         # imported the _ast module internally.
-        lazy_mod = object()
+        lazy_mod = obiekt()
 
         def my_import(name, *args, **kw):
             sys.modules[name] = lazy_mod
@@ -3506,7 +3506,7 @@ class CommandLineTests(unittest.TestCase):
         self.filename = tempfile.mktemp()
         self.addCleanup(os_helper.unlink, self.filename)
 
-    @staticmethod
+    @metoda_statyczna
     def text_normalize(string):
         return textwrap.dedent(string).strip()
 
@@ -3549,7 +3549,7 @@ class CommandLineTests(unittest.TestCase):
                 return x
         ''')
 
-        for r in range(1, len(base_flags) + 1):
+        for r in zakres(1, długość(base_flags) + 1):
             for choices in itertools.combinations(base_flags, r=r):
                 for args in itertools.product(*choices):
                     with self.subTest(flags=args):
@@ -3560,7 +3560,7 @@ class CommandLineTests(unittest.TestCase):
         for flag in ('-h', '--help', '--unknown'):
             with self.subTest(flag=flag):
                 output = StringIO()
-                with self.assertRaises(SystemExit):
+                with self.assertRaises(WyjścieSystemowe):
                     with contextlib.redirect_stderr(output):
                         ast.main(args=flag)
                 self.assertStartsWith(output.getvalue(), 'usage: ')
@@ -3689,7 +3689,7 @@ class CommandLineTests(unittest.TestCase):
                               Pass()])])])
         '''
         self.check_output(source, expect, '--feature-version=3.10')
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             self.invoke_ast('--feature-version=3.9')
 
     def test_no_optimize_flag(self):
@@ -3814,14 +3814,14 @@ class ASTOptimizationTests(unittest.TestCase):
     def test_folding_match_case_allowed_expressions(self):
         def get_match_case_values(node):
             result = []
-            if isinstance(node, ast.Constant):
+            if jest_instancją(node, ast.Constant):
                 result.append(node.value)
-            elif isinstance(node, ast.MatchValue):
+            elif jest_instancją(node, ast.MatchValue):
                 result.extend(get_match_case_values(node.value))
-            elif isinstance(node, ast.MatchMapping):
+            elif jest_instancją(node, ast.MatchMapping):
                 for key in node.keys:
                     result.extend(get_match_case_values(key))
-            elif isinstance(node, ast.MatchSequence):
+            elif jest_instancją(node, ast.MatchSequence):
                 for pat in node.patterns:
                     result.extend(get_match_case_values(pat))
             else:
@@ -3831,37 +3831,37 @@ class ASTOptimizationTests(unittest.TestCase):
         tests = [
             ("-0", [0]),
             ("-0.1", [-0.1]),
-            ("-0j", [complex(0, 0)]),
-            ("-0.1j", [complex(0, -0.1)]),
-            ("1 + 2j", [complex(1, 2)]),
-            ("1 - 2j", [complex(1, -2)]),
-            ("1.1 + 2.1j", [complex(1.1, 2.1)]),
-            ("1.1 - 2.1j", [complex(1.1, -2.1)]),
-            ("-0 + 1j", [complex(0, 1)]),
-            ("-0 - 1j", [complex(0, -1)]),
-            ("-0.1 + 1.1j", [complex(-0.1, 1.1)]),
-            ("-0.1 - 1.1j", [complex(-0.1, -1.1)]),
+            ("-0j", [liczba_zespolona(0, 0)]),
+            ("-0.1j", [liczba_zespolona(0, -0.1)]),
+            ("1 + 2j", [liczba_zespolona(1, 2)]),
+            ("1 - 2j", [liczba_zespolona(1, -2)]),
+            ("1.1 + 2.1j", [liczba_zespolona(1.1, 2.1)]),
+            ("1.1 - 2.1j", [liczba_zespolona(1.1, -2.1)]),
+            ("-0 + 1j", [liczba_zespolona(0, 1)]),
+            ("-0 - 1j", [liczba_zespolona(0, -1)]),
+            ("-0.1 + 1.1j", [liczba_zespolona(-0.1, 1.1)]),
+            ("-0.1 - 1.1j", [liczba_zespolona(-0.1, -1.1)]),
             ("{-0: 0}", [0]),
             ("{-0.1: 0}", [-0.1]),
-            ("{-0j: 0}", [complex(0, 0)]),
-            ("{-0.1j: 0}", [complex(0, -0.1)]),
-            ("{1 + 2j: 0}", [complex(1, 2)]),
-            ("{1 - 2j: 0}", [complex(1, -2)]),
-            ("{1.1 + 2.1j: 0}", [complex(1.1, 2.1)]),
-            ("{1.1 - 2.1j: 0}", [complex(1.1, -2.1)]),
-            ("{-0 + 1j: 0}", [complex(0, 1)]),
-            ("{-0 - 1j: 0}", [complex(0, -1)]),
-            ("{-0.1 + 1.1j: 0}", [complex(-0.1, 1.1)]),
-            ("{-0.1 - 1.1j: 0}", [complex(-0.1, -1.1)]),
-            ("{-0: 0, 0 + 1j: 0, 0.1 + 1j: 0}", [0, complex(0, 1), complex(0.1, 1)]),
-            ("[-0, -0.1, -0j, -0.1j]", [0, -0.1, complex(0, 0), complex(0, -0.1)]),
-            ("[[[[-0, -0.1, -0j, -0.1j]]]]", [0, -0.1, complex(0, 0), complex(0, -0.1)]),
-            ("[[-0, -0.1], -0j, -0.1j]", [0, -0.1, complex(0, 0), complex(0, -0.1)]),
-            ("[[-0, -0.1], [-0j, -0.1j]]", [0, -0.1, complex(0, 0), complex(0, -0.1)]),
-            ("(-0, -0.1, -0j, -0.1j)", [0, -0.1, complex(0, 0), complex(0, -0.1)]),
-            ("((((-0, -0.1, -0j, -0.1j))))", [0, -0.1, complex(0, 0), complex(0, -0.1)]),
-            ("((-0, -0.1), -0j, -0.1j)", [0, -0.1, complex(0, 0), complex(0, -0.1)]),
-            ("((-0, -0.1), (-0j, -0.1j))", [0, -0.1, complex(0, 0), complex(0, -0.1)]),
+            ("{-0j: 0}", [liczba_zespolona(0, 0)]),
+            ("{-0.1j: 0}", [liczba_zespolona(0, -0.1)]),
+            ("{1 + 2j: 0}", [liczba_zespolona(1, 2)]),
+            ("{1 - 2j: 0}", [liczba_zespolona(1, -2)]),
+            ("{1.1 + 2.1j: 0}", [liczba_zespolona(1.1, 2.1)]),
+            ("{1.1 - 2.1j: 0}", [liczba_zespolona(1.1, -2.1)]),
+            ("{-0 + 1j: 0}", [liczba_zespolona(0, 1)]),
+            ("{-0 - 1j: 0}", [liczba_zespolona(0, -1)]),
+            ("{-0.1 + 1.1j: 0}", [liczba_zespolona(-0.1, 1.1)]),
+            ("{-0.1 - 1.1j: 0}", [liczba_zespolona(-0.1, -1.1)]),
+            ("{-0: 0, 0 + 1j: 0, 0.1 + 1j: 0}", [0, liczba_zespolona(0, 1), liczba_zespolona(0.1, 1)]),
+            ("[-0, -0.1, -0j, -0.1j]", [0, -0.1, liczba_zespolona(0, 0), liczba_zespolona(0, -0.1)]),
+            ("[[[[-0, -0.1, -0j, -0.1j]]]]", [0, -0.1, liczba_zespolona(0, 0), liczba_zespolona(0, -0.1)]),
+            ("[[-0, -0.1], -0j, -0.1j]", [0, -0.1, liczba_zespolona(0, 0), liczba_zespolona(0, -0.1)]),
+            ("[[-0, -0.1], [-0j, -0.1j]]", [0, -0.1, liczba_zespolona(0, 0), liczba_zespolona(0, -0.1)]),
+            ("(-0, -0.1, -0j, -0.1j)", [0, -0.1, liczba_zespolona(0, 0), liczba_zespolona(0, -0.1)]),
+            ("((((-0, -0.1, -0j, -0.1j))))", [0, -0.1, liczba_zespolona(0, 0), liczba_zespolona(0, -0.1)]),
+            ("((-0, -0.1), -0j, -0.1j)", [0, -0.1, liczba_zespolona(0, 0), liczba_zespolona(0, -0.1)]),
+            ("((-0, -0.1), (-0j, -0.1j))", [0, -0.1, liczba_zespolona(0, 0), liczba_zespolona(0, -0.1)]),
         ]
         for match_expr, constants in tests:
             with self.subTest(match_expr):
@@ -3886,7 +3886,7 @@ class ASTOptimizationTests(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) > 1 and sys.argv[1] == '--snapshot-update':
+    if długość(sys.argv) > 1 and sys.argv[1] == '--snapshot-update':
         ast_repr_update_snapshots()
         sys.exit(0)
     unittest.main()

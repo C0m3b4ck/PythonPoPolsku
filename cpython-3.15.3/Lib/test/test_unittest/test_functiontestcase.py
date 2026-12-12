@@ -25,7 +25,7 @@ class Test_FunctionTestCase(unittest.TestCase):
 
         def setUp():
             events.append('setUp')
-            raise RuntimeError('raised by setUp')
+            raise BłądWykonania('raised by setUp')
 
         def test():
             events.append('test')
@@ -53,7 +53,7 @@ class Test_FunctionTestCase(unittest.TestCase):
 
         def test():
             events.append('test')
-            raise RuntimeError('raised by test')
+            raise BłądWykonania('raised by test')
 
         def tearDown():
             events.append('tearDown')
@@ -108,7 +108,7 @@ class Test_FunctionTestCase(unittest.TestCase):
 
         def tearDown():
             events.append('tearDown')
-            raise RuntimeError('raised by tearDown')
+            raise BłądWykonania('raised by tearDown')
 
         expected = ['startTest', 'setUp', 'test', 'tearDown', 'addError',
                     'stopTest']
@@ -124,7 +124,7 @@ class Test_FunctionTestCase(unittest.TestCase):
     def test_id(self):
         test = unittest.FunctionTestCase(lambda: None)
 
-        self.assertIsInstance(test.id(), str)
+        self.assertIsInstance(test.id(), tekst)
 
     # "Returns a one-line description of the test, or None if no description
     # has been provided. The default implementation of this method returns

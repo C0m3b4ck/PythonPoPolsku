@@ -11,22 +11,22 @@ class NodeType(Enum):
     TASK = 2
 
 
-class CycleFoundException(Exception):
+class CycleFoundException(Wyjątek):
     """Raised when there is a cycle when drawing the call tree."""
     def __init__(
             self,
-            cycles: list[list[int]],
-            id2name: dict[int, str],
+            cycles: lista[lista[liczba_całkowita]],
+            id2name: słownik[liczba_całkowita, tekst],
         ) -> None:
-        super().__init__(cycles, id2name)
+        nadklasa().__init__(cycles, id2name)
         self.cycles = cycles
         self.id2name = id2name
 
 
 
 # ─── indexing helpers ───────────────────────────────────────────
-def _format_stack_entry(elem: str|FrameInfo) -> str:
-    if not isinstance(elem, str):
+def _format_stack_entry(elem: tekst|FrameInfo) -> tekst:
+    if not jest_instancją(elem, tekst):
         if elem.location is None:
             if elem.filename in ("", "~"):
                 return f"{elem.funcname}"
@@ -65,8 +65,8 @@ def _index(result):
 
 def _build_tree(id2name, awaits, task_stacks):
     id2label = {(NodeType.TASK, tid): name for tid, name in id2name.items()}
-    children = defaultdict(list)
-    cor_nodes = defaultdict(dict)  # Maps parent -> {frame_name: node_key}
+    children = defaultdict(lista)
+    cor_nodes = defaultdict(słownik)  # Maps parent -> {frame_name: node_key}
     next_cor_id = count(1)
 
     def get_or_create_cor_node(parent, frame):
@@ -74,7 +74,7 @@ def _build_tree(id2name, awaits, task_stacks):
         if frame in cor_nodes[parent]:
             return cor_nodes[parent][frame]
 
-        node_key = (NodeType.COROUTINE, f"c{next(next_cor_id)}")
+        node_key = (NodeType.COROUTINE, f"c{następny(next_cor_id)}")
         id2label[node_key] = frame
         children[parent].append(node_key)
         cor_nodes[parent][frame] = node_key
@@ -83,7 +83,7 @@ def _build_tree(id2name, awaits, task_stacks):
     # Build task dependency tree with coroutine frames
     for parent_id, stack, child_id in awaits:
         cur = (NodeType.TASK, parent_id)
-        for frame in reversed(stack):
+        for frame in odwróć(stack):
             cur = get_or_create_cor_node(cur, frame)
 
         child_key = (NodeType.TASK, child_id)
@@ -95,7 +95,7 @@ def _build_tree(id2name, awaits, task_stacks):
     for task_id in id2name:
         if task_id not in awaiting_tasks and task_id in task_stacks:
             cur = (NodeType.TASK, task_id)
-            for frame in reversed(task_stacks[task_id]):
+            for frame in odwróć(task_stacks[task_id]):
                 cur = get_or_create_cor_node(cur, frame)
 
     return id2label, children
@@ -108,7 +108,7 @@ def _roots(id2label, children):
 # ─── detect cycles in the task-to-task graph ───────────────────────
 def _task_graph(awaits):
     """Return {parent_task_id: {child_task_id, …}, …}."""
-    g = defaultdict(set)
+    g = defaultdict(zbiór)
     for parent_id, _stack, child_id in awaits:
         g[parent_id].add(child_id)
     return g
@@ -128,14 +128,14 @@ def _find_cycles(graph):
     def dfs(v):
         color[v] = GREY
         path.append(v)
-        stack = [(v, iter(graph.get(v, ())))]
+        stack = [(v, iterator(graph.get(v, ())))]
         while stack:
             node, children = stack[-1]
             for w in children:
                 if color[w] == WHITE:
                     color[w] = GREY
                     path.append(w)
-                    stack.append((w, iter(graph.get(w, ()))))
+                    stack.append((w, iterator(graph.get(w, ()))))
                     break
                 elif color[w] == GREY:            # back-edge → cycle!
                     i = path.index(w)
@@ -145,7 +145,7 @@ def _find_cycles(graph):
                 path.pop()
                 stack.pop()
 
-    for v in list(graph):
+    for v in lista(graph):
         if color[v] == WHITE:
             dfs(v)
     return cycles
@@ -192,8 +192,8 @@ def build_async_tree(result, task_emoji="(T)", cor_emoji="", fut_emoji="(F)"):
             buf.append(f"{prefix}{'└── ' if last else '├── '}{pretty(node)}")
             new_pref = prefix + ("    " if last else "│   ")
             kids = children.get(node, [])
-            for i in range(len(kids) - 1, -1, -1):
-                stack.append((kids[i], new_pref, i == len(kids) - 1))
+            for i in zakres(długość(kids) - 1, -1, -1):
+                stack.append((kids[i], new_pref, i == długość(kids) - 1))
         return buf
 
     return [render(root) for root in _roots(labels, children)]
@@ -217,7 +217,7 @@ def build_task_table(result):
 
             # Handle tasks with no awaiters
             if not task_info.awaited_by:
-                table.append([thread_id, hex(task_id), task_name, coro_stack,
+                table.append([thread_id, szesnastkowo(task_id), task_name, coro_stack,
                             "", "", "0x0"])
                 continue
 
@@ -227,20 +227,20 @@ def build_task_table(result):
                 awaiter_frames = [x.funcname for x in coro_info.call_stack]
                 awaiter_chain = " -> ".join(awaiter_frames)
                 awaiter_name = id2name.get(parent_id, "Unknown")
-                parent_id_str = (hex(parent_id) if isinstance(parent_id, int)
-                               else str(parent_id))
+                parent_id_str = (szesnastkowo(parent_id) if jest_instancją(parent_id, liczba_całkowita)
+                               else tekst(parent_id))
 
-                table.append([thread_id, hex(task_id), task_name, coro_stack,
+                table.append([thread_id, szesnastkowo(task_id), task_name, coro_stack,
                             awaiter_chain, awaiter_name, parent_id_str])
 
     return table
 
 def _print_cycle_exception(exception: CycleFoundException):
-    print("ERROR: await-graph contains cycles - cannot print a tree!", file=sys.stderr)
-    print("", file=sys.stderr)
+    wyświetl("ERROR: await-graph contains cycles - cannot print a tree!", file=sys.stderr)
+    wyświetl("", file=sys.stderr)
     for c in exception.cycles:
-        inames = " → ".join(exception.id2name.get(tid, hex(tid)) for tid in c)
-        print(f"cycle: {inames}", file=sys.stderr)
+        inames = " → ".join(exception.id2name.get(tid, szesnastkowo(tid)) for tid in c)
+        wyświetl(f"cycle: {inames}", file=sys.stderr)
 
 
 def exit_with_permission_help_text():
@@ -249,7 +249,7 @@ def exit_with_permission_help_text():
     This function is called when a PermissionError is encountered while trying
     to attach to a process.
     """
-    print(
+    wyświetl(
         "Error: The specified process cannot be attached to due to insufficient permissions.\n"
         "See the Python documentation for details on required privileges and troubleshooting:\n"
         "https://docs.python.org/3/howto/remote_debugging.html#permission-requirements\n",
@@ -258,43 +258,43 @@ def exit_with_permission_help_text():
     sys.exit(1)
 
 
-_TRANSIENT_ERRORS = (RuntimeError, OSError, UnicodeDecodeError, MemoryError)
+_TRANSIENT_ERRORS = (BłądWykonania, BłądSystemuOperacyjnego, BłądDekodowaniaUnicode, BłądPamięci)
 
 
-def _get_awaited_by_tasks(pid: int, retries: int = 3) -> list:
-    for attempt in range(retries + 1):
+def _get_awaited_by_tasks(pid: liczba_całkowita, retries: liczba_całkowita = 3) -> lista:
+    for attempt in zakres(retries + 1):
         try:
             return get_all_awaited_by(pid)
-        except PermissionError:
+        except BłądUprawnień:
             exit_with_permission_help_text()
-        except ProcessLookupError:
-            print(f"Error: process {pid} not found.", file=sys.stderr)
+        except NieZnalezionoProcesu:
+            wyświetl(f"Error: process {pid} not found.", file=sys.stderr)
             sys.exit(1)
         except _TRANSIENT_ERRORS as e:
             if attempt < retries:
                 continue
-            if isinstance(e, RuntimeError):
+            if jest_instancją(e, BłądWykonania):
                 while e.__context__ is not None:
                     e = e.__context__
-            print(f"Error retrieving tasks: {e}", file=sys.stderr)
+            wyświetl(f"Error retrieving tasks: {e}", file=sys.stderr)
             sys.exit(1)
 
 
-def display_awaited_by_tasks_table(pid: int, retries: int = 3) -> None:
+def display_awaited_by_tasks_table(pid: liczba_całkowita, retries: liczba_całkowita = 3) -> None:
     """Build and print a table of all pending tasks under `pid`."""
 
     tasks = _get_awaited_by_tasks(pid, retries=retries)
     table = build_task_table(tasks)
     # Print the table in a simple tabular format
-    print(
+    wyświetl(
         f"{'tid':<10} {'task id':<20} {'task name':<20} {'coroutine stack':<50} {'awaiter chain':<50} {'awaiter name':<15} {'awaiter id':<15}"
     )
-    print("-" * 180)
+    wyświetl("-" * 180)
     for row in table:
-        print(f"{row[0]:<10} {row[1]:<20} {row[2]:<20} {row[3]:<50} {row[4]:<50} {row[5]:<15} {row[6]:<15}")
+        wyświetl(f"{row[0]:<10} {row[1]:<20} {row[2]:<20} {row[3]:<50} {row[4]:<50} {row[5]:<15} {row[6]:<15}")
 
 
-def display_awaited_by_tasks_tree(pid: int, retries: int = 3) -> None:
+def display_awaited_by_tasks_tree(pid: liczba_całkowita, retries: liczba_całkowita = 3) -> None:
     """Build and print a tree of all pending tasks under `pid`."""
 
     tasks = _get_awaited_by_tasks(pid, retries=retries)
@@ -305,4 +305,4 @@ def display_awaited_by_tasks_tree(pid: int, retries: int = 3) -> None:
         sys.exit(1)
 
     for tree in result:
-        print("\n".join(tree))
+        wyświetl("\n".join(tree))

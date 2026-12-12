@@ -35,8 +35,8 @@ class PickleTest:
             ]:
             dst = self.loads(self.dumps(src))
             self.assertEqual(src.__dict__, dst.__dict__)
-            self.assertEqual(memoryview(src).tobytes(),
-                                 memoryview(dst).tobytes())
+            self.assertEqual(widok_pamięci(src).tobytes(),
+                                 widok_pamięci(dst).tobytes())
 
     @thread_unsafe('not thread safe')
     def test_struct(self):
@@ -54,13 +54,13 @@ class PickleTest:
         # ctypes instances are identical when the instance __dict__
         # and the memory buffer are identical
         self.assertEqual(y.__dict__, x.__dict__)
-        self.assertEqual(memoryview(y).tobytes(),
-                             memoryview(x).tobytes())
+        self.assertEqual(widok_pamięci(y).tobytes(),
+                             widok_pamięci(x).tobytes())
 
     def test_unpickable(self):
         # ctypes objects that are pointers or contain pointers are
         # unpickable.
-        self.assertRaises(ValueError, lambda: self.dumps(Y()))
+        self.assertRaises(BłądWartości, lambda: self.dumps(Y()))
 
         prototype = CFUNCTYPE(c_int)
 
@@ -72,7 +72,7 @@ class PickleTest:
             dll._testfunc_p_p,
             prototype(lambda: 42),
             ]:
-            self.assertRaises(ValueError, lambda: self.dumps(item))
+            self.assertRaises(BłądWartości, lambda: self.dumps(item))
 
     def test_wchar(self):
         self.dumps(c_char(b"x"))
@@ -80,9 +80,9 @@ class PickleTest:
         self.dumps(c_wchar("x"))
 
 
-for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
     name = 'PickleTest_%s' % proto
-    globals()[name] = type(name,
+    zmienne_globalne()[name] = rodzaj(name,
                            (PickleTest, unittest.TestCase),
                            {'proto': proto})
 

@@ -10,7 +10,7 @@ class ExceptionClassTests(unittest.TestCase):
     inheritance hierarchy)"""
 
     def test_builtins_new_style(self):
-        self.assertIsSubclass(Exception, object)
+        self.assertIsSubclass(Wyjątek, obiekt)
 
     def verify_instance_interface(self, ins):
         for attr in ("args", "__str__", "__repr__"):
@@ -18,22 +18,22 @@ class ExceptionClassTests(unittest.TestCase):
 
     def test_inheritance(self):
         # Make sure the inheritance hierarchy matches the documentation
-        exc_set = set()
+        exc_set = zbiór()
         for object_ in builtins.__dict__.values():
             try:
-                if issubclass(object_, BaseException):
+                if jest_podklasą(object_, BłądPodstawowy):
                     exc_set.add(object_.__name__)
-            except TypeError:
+            except BłądTypu:
                 pass
 
-        inheritance_tree = open(
+        inheritance_tree = otwórz(
                 os.path.join(os.path.split(__file__)[0], 'exception_hierarchy.txt'),
                 encoding="utf-8")
         try:
             superclass_name = inheritance_tree.readline().rstrip()
             try:
-                last_exc = getattr(builtins, superclass_name)
-            except AttributeError:
+                last_exc = pobierz_atrybut(builtins, superclass_name)
+            except BłądAtrybutu:
                 self.fail("base class %s not a built-in" % superclass_name)
             self.assertIn(superclass_name, exc_set,
                           '%s not found' % superclass_name)
@@ -55,8 +55,8 @@ class ExceptionClassTests(unittest.TestCase):
                     left_bracket = exc_name.index('[')
                     exc_name = exc_name[:left_bracket-1]  # cover space
                 try:
-                    exc = getattr(builtins, exc_name)
-                except AttributeError:
+                    exc = pobierz_atrybut(builtins, exc_name)
+                except BłądAtrybutu:
                     self.fail("%s not a built-in exception" % exc_name)
                 if last_depth < depth:
                     superclasses.append((last_depth, last_exc))
@@ -68,7 +68,7 @@ class ExceptionClassTests(unittest.TestCase):
                     superclasses[-1][1].__name__))
                 try:  # Some exceptions require arguments; just skip them
                     self.verify_instance_interface(exc())
-                except TypeError:
+                except BłądTypu:
                     pass
                 self.assertIn(exc_name, exc_set)
                 exc_set.discard(exc_name)
@@ -78,41 +78,41 @@ class ExceptionClassTests(unittest.TestCase):
             inheritance_tree.close()
 
         # Underscore-prefixed (private) exceptions don't need to be documented
-        exc_set = set(e for e in exc_set if not e.startswith('_'))
-        self.assertEqual(len(exc_set), 0, "%s not accounted for" % exc_set)
+        exc_set = zbiór(e for e in exc_set if not e.startswith('_'))
+        self.assertEqual(długość(exc_set), 0, "%s not accounted for" % exc_set)
 
     interface_tests = ("length", "args", "str", "repr")
 
     def interface_test_driver(self, results):
-        for test_name, (given, expected) in zip(self.interface_tests, results):
+        for test_name, (given, expected) in spakuj(self.interface_tests, results):
             self.assertEqual(given, expected, "%s: %s != %s" % (test_name,
                 given, expected))
 
     def test_interface_single_arg(self):
         # Make sure interface works properly when given a single argument
         arg = "spam"
-        exc = Exception(arg)
-        results = ([len(exc.args), 1], [exc.args[0], arg],
-                   [str(exc), str(arg)],
-            [repr(exc), '%s(%r)' % (exc.__class__.__name__, arg)])
+        exc = Wyjątek(arg)
+        results = ([długość(exc.args), 1], [exc.args[0], arg],
+                   [tekst(exc), tekst(arg)],
+            [reprezentacja(exc), '%s(%r)' % (exc.__class__.__name__, arg)])
         self.interface_test_driver(results)
 
     def test_interface_multi_arg(self):
         # Make sure interface correct when multiple arguments given
         arg_count = 3
-        args = tuple(range(arg_count))
-        exc = Exception(*args)
-        results = ([len(exc.args), arg_count], [exc.args, args],
-                [str(exc), str(args)],
-                [repr(exc), exc.__class__.__name__ + repr(exc.args)])
+        args = krotka(zakres(arg_count))
+        exc = Wyjątek(*args)
+        results = ([długość(exc.args), arg_count], [exc.args, args],
+                [tekst(exc), tekst(args)],
+                [reprezentacja(exc), exc.__class__.__name__ + reprezentacja(exc.args)])
         self.interface_test_driver(results)
 
     def test_interface_no_arg(self):
         # Make sure that with no args that interface is correct
-        exc = Exception()
-        results = ([len(exc.args), 0], [exc.args, tuple()],
-                [str(exc), ''],
-                [repr(exc), exc.__class__.__name__ + '()'])
+        exc = Wyjątek()
+        results = ([długość(exc.args), 0], [exc.args, krotka()],
+                [tekst(exc), ''],
+                [reprezentacja(exc), exc.__class__.__name__ + '()'])
         self.interface_test_driver(results)
 
     def test_setstate_refcount_no_crash(self):
@@ -120,13 +120,13 @@ class ExceptionClassTests(unittest.TestCase):
         # in PyObject_SetAttr.
         import gc
         d = {}
-        class HashThisKeyWillClearTheDict(str):
-            def __hash__(self) -> int:
+        class HashThisKeyWillClearTheDict(tekst):
+            def __hash__(self) -> liczba_całkowita:
                 d.clear()
-                return super().__hash__()
-        class Value(str):
+                return nadklasa().__hash__()
+        class Value(tekst):
             pass
-        exc = Exception()
+        exc = Wyjątek()
 
         d[HashThisKeyWillClearTheDict()] = Value()  # refcount of Value() is 1 now
 
@@ -148,39 +148,39 @@ class UsageTests(unittest.TestCase):
         """Make sure that raising 'object_' triggers a TypeError."""
         try:
             raise object_
-        except TypeError:
+        except BłądTypu:
             return  # What is expected.
-        self.fail("TypeError expected for raising %s" % type(object_))
+        self.fail("TypeError expected for raising %s" % rodzaj(object_))
 
     def catch_fails(self, object_):
         """Catching 'object_' should raise a TypeError."""
         try:
             try:
-                raise Exception
+                raise Wyjątek
             except object_:
                 pass
-        except TypeError:
+        except BłądTypu:
             pass
-        except Exception:
-            self.fail("TypeError expected when catching %s" % type(object_))
+        except Wyjątek:
+            self.fail("TypeError expected when catching %s" % rodzaj(object_))
 
         try:
             try:
-                raise Exception
+                raise Wyjątek
             except (object_,):
                 pass
-        except TypeError:
+        except BłądTypu:
             return
-        except Exception:
+        except Wyjątek:
             self.fail("TypeError expected when catching %s as specified in a "
-                        "tuple" % type(object_))
+                        "tuple" % rodzaj(object_))
 
     def test_raise_new_style_non_exception(self):
         # You cannot raise a new-style class that does not inherit from
         # BaseException; the ability was not possible until BaseException's
         # introduction so no need to support new-style objects that do not
         # inherit from it.
-        class NewStyleClass(object):
+        class NewStyleClass(obiekt):
             pass
         self.raise_fails(NewStyleClass)
         self.raise_fails(NewStyleClass())
@@ -192,14 +192,14 @@ class UsageTests(unittest.TestCase):
     def test_catch_non_BaseException(self):
         # Trying to catch an object that does not inherit from BaseException
         # is not allowed.
-        class NonBaseException(object):
+        class NonBaseException(obiekt):
             pass
         self.catch_fails(NonBaseException)
         self.catch_fails(NonBaseException())
 
     def test_catch_BaseException_instance(self):
         # Catching an instance of a BaseException subclass won't work.
-        self.catch_fails(BaseException())
+        self.catch_fails(BłądPodstawowy())
 
     def test_catch_string(self):
         # Catching a string is bad.

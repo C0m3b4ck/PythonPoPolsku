@@ -18,7 +18,7 @@ parser_dir = os.path.join(src_base, 'Parser')
 
 
 class TestAsdlParser(unittest.TestCase):
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         # Loads the asdl module dynamically, since it's not in a real importable
         # package.
@@ -34,7 +34,7 @@ class TestAsdlParser(unittest.TestCase):
         cls.mod = cls.asdl.parse(os.path.join(parser_dir, 'Python.asdl'))
         cls.assertTrue(cls.asdl.check(cls.mod), 'Module validation failed')
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del sys.path[0]
 
@@ -61,27 +61,27 @@ class TestAsdlParser(unittest.TestCase):
     def test_product(self):
         alias = self.types['alias']
         self.assertEqual(
-            str(alias),
+            tekst(alias),
             'Product([Field(identifier, name), Field(identifier, asname, quantifiers=[OPTIONAL])], '
             '[Field(int, lineno), Field(int, col_offset), '
             'Field(int, end_lineno, quantifiers=[OPTIONAL]), Field(int, end_col_offset, quantifiers=[OPTIONAL])])')
 
     def test_attributes(self):
         stmt = self.types['stmt']
-        self.assertEqual(len(stmt.attributes), 4)
-        self.assertEqual(repr(stmt.attributes[0]), 'Field(int, lineno)')
-        self.assertEqual(repr(stmt.attributes[1]), 'Field(int, col_offset)')
-        self.assertEqual(repr(stmt.attributes[2]), 'Field(int, end_lineno, quantifiers=[OPTIONAL])')
-        self.assertEqual(repr(stmt.attributes[3]), 'Field(int, end_col_offset, quantifiers=[OPTIONAL])')
+        self.assertEqual(długość(stmt.attributes), 4)
+        self.assertEqual(reprezentacja(stmt.attributes[0]), 'Field(int, lineno)')
+        self.assertEqual(reprezentacja(stmt.attributes[1]), 'Field(int, col_offset)')
+        self.assertEqual(reprezentacja(stmt.attributes[2]), 'Field(int, end_lineno, quantifiers=[OPTIONAL])')
+        self.assertEqual(reprezentacja(stmt.attributes[3]), 'Field(int, end_col_offset, quantifiers=[OPTIONAL])')
 
     def test_constructor_fields(self):
         ehandler = self.types['excepthandler']
-        self.assertEqual(len(ehandler.types), 1)
-        self.assertEqual(len(ehandler.attributes), 4)
+        self.assertEqual(długość(ehandler.types), 1)
+        self.assertEqual(długość(ehandler.attributes), 4)
 
         cons = ehandler.types[0]
         self.assertIsInstance(cons, self.asdl.Constructor)
-        self.assertEqual(len(cons.fields), 3)
+        self.assertEqual(długość(cons.fields), 3)
 
         f0 = cons.fields[0]
         self.assertEqual(f0.type, 'expr')
@@ -102,7 +102,7 @@ class TestAsdlParser(unittest.TestCase):
     def test_visitor(self):
         class CustomVisitor(self.asdl.VisitorBase):
             def __init__(self):
-                super().__init__()
+                nadklasa().__init__()
                 self.names_with_seq = []
 
             def visitModule(self, mod):

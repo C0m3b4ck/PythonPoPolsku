@@ -12,7 +12,7 @@ import textwrap
 
 try:
     import _testcapi
-except ImportError:
+except BłądImportu:
     _testcapi = None
 
 class HelperMixin:
@@ -20,9 +20,9 @@ class HelperMixin:
         new = marshal.loads(marshal.dumps(sample, *extra))
         self.assertEqual(sample, new)
         try:
-            with open(os_helper.TESTFN, "wb") as f:
+            with otwórz(os_helper.TESTFN, "wb") as f:
                 marshal.dump(sample, f, *extra)
-            with open(os_helper.TESTFN, "rb") as f:
+            with otwórz(os_helper.TESTFN, "rb") as f:
                 new = marshal.load(f)
             self.assertEqual(sample, new)
         finally:
@@ -33,7 +33,7 @@ def omit_last_byte(data):
     # This file's code is used in CompatibilityTestCase,
     # but slices need marshal version 5.
     # Avoid the slice literal.
-    return data[slice(0, -1)]
+    return data[wycinek(0, -1)]
 
 class IntTestCase(unittest.TestCase, HelperMixin):
     def test_ints(self):
@@ -55,7 +55,7 @@ class IntTestCase(unittest.TestCase, HelperMixin):
         minint64 = -maxint64-1
         for base in maxint64, minint64, -maxint64, -(minint64 >> 1):
             while base:
-                s = b'I' + int.to_bytes(base, 8, 'little', signed=True)
+                s = b'I' + liczba_całkowita.to_bytes(base, 8, 'little', signed=True)
                 got = marshal.loads(s)
                 self.assertEqual(base, got)
                 if base == -1:  # a fixed-point for shifting right 1
@@ -83,7 +83,7 @@ class FloatTestCase(unittest.TestCase, HelperMixin):
         n = sys.maxsize * 3.7e250
         while n > small:
             for expected in (-n, n):
-                self.helper(float(expected))
+                self.helper(liczba_zmiennoprzecinkowa(expected))
             n /= 123.4567
 
         f = 0.0
@@ -98,7 +98,7 @@ class FloatTestCase(unittest.TestCase, HelperMixin):
         n = sys.maxsize * 3.7e-250
         while n < small:
             for expected in (-n, n):
-                f = float(expected)
+                f = liczba_zmiennoprzecinkowa(expected)
                 self.helper(f)
                 self.helper(f, 1)
             n *= 123.4567
@@ -118,7 +118,7 @@ class StringTestCase(unittest.TestCase, HelperMixin):
 
     @support.cpython_only
     def test_bytes_singleton(self):
-        for version in range(marshal.version + 1):
+        for version in zakres(marshal.version + 1):
             for sample in [b"", b"x"]:
                 new = marshal.loads(marshal.dumps(sample, version))
                 self.assertIs(new, sample)
@@ -126,8 +126,8 @@ class StringTestCase(unittest.TestCase, HelperMixin):
 
 class ExceptionTestCase(unittest.TestCase):
     def test_exceptions(self):
-        new = marshal.loads(marshal.dumps(StopIteration))
-        self.assertEqual(StopIteration, new)
+        new = marshal.loads(marshal.dumps(ZatrzymanieIteracji))
+        self.assertEqual(ZatrzymanieIteracji, new)
 
 class CodeTestCase(unittest.TestCase):
     def test_code(self):
@@ -142,8 +142,8 @@ class CodeTestCase(unittest.TestCase):
         marshal.loads(marshal.dumps(codes))
 
     def test_different_filenames(self):
-        co1 = compile("x", "f1", "exec")
-        co2 = compile("y", "f2", "exec")
+        co1 = skompiluj("x", "f1", "exec")
+        co2 = skompiluj("y", "f2", "exec")
         co1, co2 = marshal.loads(marshal.dumps((co1, co2)))
         self.assertEqual(co1.co_filename, "f1")
         self.assertEqual(co2.co_filename, "f2")
@@ -162,16 +162,16 @@ class CodeTestCase(unittest.TestCase):
         data = {'a': [({co, 0},)]}
         dump = marshal.dumps(data, allow_code=True)
         self.assertEqual(marshal.loads(dump, allow_code=True), data)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             marshal.dumps(data, allow_code=False)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             marshal.loads(dump, allow_code=False)
 
         marshal.dump(data, io.BytesIO(), allow_code=True)
         self.assertEqual(marshal.load(io.BytesIO(dump), allow_code=True), data)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             marshal.dump(data, io.BytesIO(), allow_code=False)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             marshal.load(io.BytesIO(dump), allow_code=False)
 
     @requires_debug_ranges()
@@ -190,7 +190,7 @@ class CodeTestCase(unittest.TestCase):
         """)
 
         try:
-            with open(os_helper.TESTFN, 'wb') as f:
+            with otwórz(os_helper.TESTFN, 'wb') as f:
                 marshal.dump(co, f)
 
             assert_python_ok('-X', 'no_debug_ranges',
@@ -201,10 +201,10 @@ class CodeTestCase(unittest.TestCase):
     @support.cpython_only
     def test_same_filename_used(self):
         s = """def f(): pass\ndef g(): pass"""
-        co = compile(s, "myfile", "exec")
+        co = skompiluj(s, "myfile", "exec")
         co = marshal.loads(marshal.dumps(co))
         for obj in co.co_consts:
-            if isinstance(obj, types.CodeType):
+            if jest_instancją(obj, types.CodeType):
                 self.assertIs(co.co_filename, obj.co_filename)
 
 class ContainerTestCase(unittest.TestCase, HelperMixin):
@@ -222,29 +222,29 @@ class ContainerTestCase(unittest.TestCase, HelperMixin):
         self.helper(self.d)
 
     def test_list(self):
-        self.helper(list(self.d.items()))
+        self.helper(lista(self.d.items()))
 
     def test_tuple(self):
-        self.helper(tuple(self.d.keys()))
+        self.helper(krotka(self.d.keys()))
 
     def test_sets(self):
-        for constructor in (set, frozenset):
+        for constructor in (zbiór, zbiór_stały):
             self.helper(constructor(self.d.keys()))
 
 
 class BufferTestCase(unittest.TestCase, HelperMixin):
 
     def test_bytearray(self):
-        b = bytearray(b"abc")
+        b = tablica_bajtów(b"abc")
         self.helper(b)
         new = marshal.loads(marshal.dumps(b))
-        self.assertEqual(type(new), bytes)
+        self.assertEqual(rodzaj(new), bajty)
 
     def test_memoryview(self):
-        b = memoryview(b"abc")
+        b = widok_pamięci(b"abc")
         self.helper(b)
         new = marshal.loads(marshal.dumps(b))
-        self.assertEqual(type(new), bytes)
+        self.assertEqual(rodzaj(new), bajty)
 
     def test_array(self):
         a = array.array('B', b"abc")
@@ -258,9 +258,9 @@ class BugsTestCase(unittest.TestCase):
         marshal.dumps([128] * 1000)
 
     def test_patch_873224(self):
-        self.assertRaises(Exception, marshal.loads, b'0')
-        self.assertRaises(Exception, marshal.loads, b'f')
-        self.assertRaises(Exception, marshal.loads,
+        self.assertRaises(Wyjątek, marshal.loads, b'0')
+        self.assertRaises(Wyjątek, marshal.loads, b'f')
+        self.assertRaises(Wyjątek, marshal.loads,
                           omit_last_byte(marshal.dumps(2**65)))
 
     def test_version_argument(self):
@@ -271,11 +271,11 @@ class BugsTestCase(unittest.TestCase):
     def test_fuzz(self):
         # simple test that it's at least not *totally* trivial to
         # crash from bad marshal data
-        for i in range(256):
-            c = bytes([i])
+        for i in zakres(256):
+            c = bajty([i])
             try:
                 marshal.loads(c)
-            except Exception:
+            except Wyjątek:
                 pass
 
     def test_loads_recursion(self):
@@ -294,7 +294,7 @@ class BugsTestCase(unittest.TestCase):
         run_tests(100, marshal.loads)
         # Very deeply nested structure shouldn't blow the stack
         def check(s):
-            self.assertRaises(ValueError, marshal.loads, s)
+            self.assertRaises(BłądWartości, marshal.loads, s)
         run_tests(2**20, check)
 
     def test_recursion_limit(self):
@@ -310,7 +310,7 @@ class BugsTestCase(unittest.TestCase):
             MAX_MARSHAL_STACK_DEPTH = 1500
         else:
             MAX_MARSHAL_STACK_DEPTH = 2000
-        for i in range(MAX_MARSHAL_STACK_DEPTH - 2):
+        for i in zakres(MAX_MARSHAL_STACK_DEPTH - 2):
             last.append([0])
             last = last[-1]
 
@@ -318,45 +318,45 @@ class BugsTestCase(unittest.TestCase):
         data = marshal.dumps(head)
         new_head = marshal.loads(data)
         # Don't use == to compare objects, it can exceed the recursion limit.
-        self.assertEqual(len(new_head), len(head))
-        self.assertEqual(len(new_head[0]), len(head[0]))
-        self.assertEqual(len(new_head[-1]), len(head[-1]))
+        self.assertEqual(długość(new_head), długość(head))
+        self.assertEqual(długość(new_head[0]), długość(head[0]))
+        self.assertEqual(długość(new_head[-1]), długość(head[-1]))
 
         last.append([0])
-        self.assertRaises(ValueError, marshal.dumps, head)
+        self.assertRaises(BłądWartości, marshal.dumps, head)
 
     def test_reference_loop_list(self):
         a = []
         a.append(a)
-        for v in range(3):
-            self.assertRaises(ValueError, marshal.dumps, a, v)
-        for v in range(3, marshal.version + 1):
+        for v in zakres(3):
+            self.assertRaises(BłądWartości, marshal.dumps, a, v)
+        for v in zakres(3, marshal.version + 1):
             d = marshal.dumps(a, v)
             b = marshal.loads(d)
-            self.assertIsInstance(b, list)
+            self.assertIsInstance(b, lista)
             self.assertIs(b[0], b)
 
     def test_reference_loop_dict(self):
         a = {}
         a[None] = a
-        for v in range(3):
-            self.assertRaises(ValueError, marshal.dumps, a, v)
-        for v in range(3, marshal.version + 1):
+        for v in zakres(3):
+            self.assertRaises(BłądWartości, marshal.dumps, a, v)
+        for v in zakres(3, marshal.version + 1):
             d = marshal.dumps(a, v)
             b = marshal.loads(d)
-            self.assertIsInstance(b, dict)
+            self.assertIsInstance(b, słownik)
             self.assertIs(b[None], b)
 
     def test_reference_loop_tuple(self):
         a = ([],)
         a[0].append(a)
-        for v in range(3):
-            self.assertRaises(ValueError, marshal.dumps, a, v)
-        for v in range(3, marshal.version + 1):
+        for v in zakres(3):
+            self.assertRaises(BłądWartości, marshal.dumps, a, v)
+        for v in zakres(3, marshal.version + 1):
             d = marshal.dumps(a, v)
             b = marshal.loads(d)
-            self.assertIsInstance(b, tuple)
-            self.assertIsInstance(b[0], list)
+            self.assertIsInstance(b, krotka)
+            self.assertIsInstance(b[0], lista)
             self.assertIs(b[0][0], b)
 
     def test_reference_loop_code(self):
@@ -369,65 +369,65 @@ class BugsTestCase(unittest.TestCase):
         # so we need to break the loop manually. See gh-148722.
         self.addCleanup(a.clear)
         a.append(code)
-        for v in range(marshal.version + 1):
-            self.assertRaises(ValueError, marshal.dumps, code, v)
+        for v in zakres(marshal.version + 1):
+            self.assertRaises(BłądWartości, marshal.dumps, code, v)
 
     def test_reference_loop_slice(self):
-        a = slice([], None)
+        a = wycinek([], None)
         a.start.append(a)
-        for v in range(marshal.version + 1):
-            self.assertRaises(ValueError, marshal.dumps, a, v)
+        for v in zakres(marshal.version + 1):
+            self.assertRaises(BłądWartości, marshal.dumps, a, v)
 
-        a = slice(None, [])
+        a = wycinek(None, [])
         a.stop.append(a)
-        for v in range(marshal.version + 1):
-            self.assertRaises(ValueError, marshal.dumps, a, v)
+        for v in zakres(marshal.version + 1):
+            self.assertRaises(BłądWartości, marshal.dumps, a, v)
 
-        a = slice(None, None, [])
+        a = wycinek(None, None, [])
         a.step.append(a)
-        for v in range(marshal.version + 1):
-            self.assertRaises(ValueError, marshal.dumps, a, v)
+        for v in zakres(marshal.version + 1):
+            self.assertRaises(BłądWartości, marshal.dumps, a, v)
 
     def test_reference_loop_frozendict(self):
-        a = frozendict({None: []})
+        a = słownik_stały({None: []})
         a[None].append(a)
-        for v in range(marshal.version + 1):
-            self.assertRaises(ValueError, marshal.dumps, a, v)
+        for v in zakres(marshal.version + 1):
+            self.assertRaises(BłądWartości, marshal.dumps, a, v)
 
     def test_shared_reference_frozendict(self):
         # A frozendict referenced more than once must round-trip with the
         # shared identity preserved, like frozenset.
-        fd = frozendict({'a': 1, 'b': 2})
+        fd = słownik_stały({'a': 1, 'b': 2})
         out = marshal.loads(marshal.dumps([fd, fd]))
         self.assertEqual(out[0], fd)
         self.assertIs(out[0], out[1])
-        nested = marshal.loads(marshal.dumps(frozendict({'x': fd, 'y': fd})))
+        nested = marshal.loads(marshal.dumps(słownik_stały({'x': fd, 'y': fd})))
         self.assertIs(nested['x'], nested['y'])
 
     def test_loads_reference_loop_list(self):
         data = b'\xdb\x01\x00\x00\x00r\x00\x00\x00\x00' # [<R>]
         a = marshal.loads(data)
-        self.assertIsInstance(a, list)
+        self.assertIsInstance(a, lista)
         self.assertIs(a[0], a)
 
     def test_loads_reference_loop_dict(self):
         data = b'\xfbNr\x00\x00\x00\x000' # {None: <R>}
         a = marshal.loads(data)
-        self.assertIsInstance(a, dict)
+        self.assertIsInstance(a, słownik)
         self.assertIs(a[None], a)
 
     def test_loads_abnormal_reference_loops(self):
         # Indirect self-references of tuples.
         data = b'\xa8\x01\x00\x00\x00[\x01\x00\x00\x00r\x00\x00\x00\x00' # ([<R>],)
         a = marshal.loads(data)
-        self.assertIsInstance(a, tuple)
-        self.assertIsInstance(a[0], list)
+        self.assertIsInstance(a, krotka)
+        self.assertIsInstance(a[0], lista)
         self.assertIs(a[0][0], a)
 
         data = b'\xa8\x01\x00\x00\x00{Nr\x00\x00\x00\x000' # ({None: <R>},)
         a = marshal.loads(data)
-        self.assertIsInstance(a, tuple)
-        self.assertIsInstance(a[0], dict)
+        self.assertIsInstance(a, krotka)
+        self.assertIsInstance(a[0], słownik)
         self.assertIs(a[0][None], a)
 
         # Direct self-reference which cannot be created in Python.
@@ -435,15 +435,15 @@ class BugsTestCase(unittest.TestCase):
         if False:
             data = b'\xa8\x01\x00\x00\x00r\x00\x00\x00\x00' # (<R>,)
             a = marshal.loads(data)
-            self.assertIsInstance(a, tuple)
+            self.assertIsInstance(a, krotka)
             self.assertIs(a[0], a)
 
         # Direct self-references which cannot be created in Python
         # because of unhashability.
         data = b'\xfbr\x00\x00\x00\x00N0' # {<R>: None}
-        self.assertRaises(TypeError, marshal.loads, data)
+        self.assertRaises(BłądTypu, marshal.loads, data)
         data = b'\xbc\x01\x00\x00\x00r\x00\x00\x00\x00' # {<R>}
-        self.assertRaises(TypeError, marshal.loads, data)
+        self.assertRaises(BłądTypu, marshal.loads, data)
 
         for data in [
             # Indirect self-references of immutable objects.
@@ -465,30 +465,30 @@ class BugsTestCase(unittest.TestCase):
             b'\xbaNNr\x00\x00\x00\x00', # slice(None, None, <R>)
         ]:
             with self.subTest(data=data):
-                self.assertRaises(ValueError, marshal.loads, data)
+                self.assertRaises(BłądWartości, marshal.loads, data)
 
     def test_exact_type_match(self):
         # Former bug:
         #   >>> class Int(int): pass
         #   >>> type(loads(dumps(Int())))
         #   <type 'int'>
-        for typ in (int, float, complex, tuple, list, dict, set, frozenset):
+        for typ in (liczba_całkowita, liczba_zmiennoprzecinkowa, liczba_zespolona, krotka, lista, słownik, zbiór, zbiór_stały):
             # Note: str subclasses are not tested because they get handled
             # by marshal's routines for objects supporting the buffer API.
-            subtyp = type('subtyp', (typ,), {})
-            self.assertRaises(ValueError, marshal.dumps, subtyp())
+            subtyp = rodzaj('subtyp', (typ,), {})
+            self.assertRaises(BłądWartości, marshal.dumps, subtyp())
 
     # Issue #1792 introduced a change in how marshal increases the size of its
     # internal buffer; this test ensures that the new code is exercised.
     def test_large_marshal(self):
-        size = int(1e6)
+        size = liczba_całkowita(1e6)
         testString = 'abc' * size
         marshal.dumps(testString)
 
     def test_invalid_longs(self):
         # Issue #7019: marshal.loads shouldn't produce unnormalized PyLongs
         invalid_string = b'l\x02\x00\x00\x00\x00\x00\x00\x00'
-        self.assertRaises(ValueError, marshal.loads, invalid_string)
+        self.assertRaises(BłądWartości, marshal.loads, invalid_string)
 
     def test_multiple_dumps_and_loads(self):
         # Issue 12291: marshal.load() should be callable multiple times
@@ -496,17 +496,17 @@ class BugsTestCase(unittest.TestCase):
         # Adapted from a patch by Engelbert Gruber.
         data = (1, 'abc', b'def', 1.0, (2, 'a', ['b', b'c']))
         for interleaved in (b'', b'0123'):
-            ilen = len(interleaved)
+            ilen = długość(interleaved)
             positions = []
             try:
-                with open(os_helper.TESTFN, 'wb') as f:
+                with otwórz(os_helper.TESTFN, 'wb') as f:
                     for d in data:
                         marshal.dump(d, f)
                         if ilen:
                             f.write(interleaved)
                         positions.append(f.tell())
-                with open(os_helper.TESTFN, 'rb') as f:
-                    for i, d in enumerate(data):
+                with otwórz(os_helper.TESTFN, 'rb') as f:
+                    for i, d in wylicz(data):
                         self.assertEqual(d, marshal.load(f))
                         if ilen:
                             f.read(ilen)
@@ -517,23 +517,23 @@ class BugsTestCase(unittest.TestCase):
     def test_loads_reject_unicode_strings(self):
         # Issue #14177: marshal.loads() should not accept unicode strings
         unicode_string = 'T'
-        self.assertRaises(TypeError, marshal.loads, unicode_string)
+        self.assertRaises(BłądTypu, marshal.loads, unicode_string)
 
     def test_bad_reader(self):
         class BadReader(io.BytesIO):
             def readinto(self, buf):
-                n = super().readinto(buf)
+                n = nadklasa().readinto(buf)
                 if n is not None and n > 4:
                     n += 10**6
                 return n
         for value in (1.0, 1j, b'0123456789', '0123456789'):
-            self.assertRaises(ValueError, marshal.load,
+            self.assertRaises(BłądWartości, marshal.load,
                               BadReader(marshal.dumps(value)))
 
     def test_eof(self):
         data = marshal.dumps(("hello", "dolly", None))
-        for i in range(len(data)):
-            self.assertRaises(EOFError, marshal.loads, data[0: i])
+        for i in zakres(długość(data)):
+            self.assertRaises(BłądKońcaPliku, marshal.loads, data[0: i])
 
     def test_deterministic_sets(self):
         # bpo-37596: To support reproducible builds, sets and frozensets need to
@@ -566,8 +566,8 @@ class BugsTestCase(unittest.TestCase):
     def test_unmarshallable(self):
         # Check no crash after encountering unmarshallable objects.
         # See https://github.com/python/cpython/issues/106287.
-        fset = frozenset([int])
-        code = compile("a = 1", "<string>", "exec")
+        fset = zbiór_stały([liczba_całkowita])
+        code = skompiluj("a = 1", "<string>", "exec")
         code = code.replace(co_consts=(1, fset, None))
         cases = (('tuple', (fset,)),
                  ('list', [fset]),
@@ -575,29 +575,29 @@ class BugsTestCase(unittest.TestCase):
                  ('dict key', {fset: 'x'}),
                  ('dict value', {'x': fset}),
                  ('dict key & value', {fset: fset}),
-                 ('slice', slice(fset, fset)),
+                 ('slice', wycinek(fset, fset)),
                  ('code', code))
         for name, arg in cases:
             with self.subTest(name, arg=arg):
-                with self.assertRaisesRegex(ValueError, "unmarshallable object"):
-                    marshal.dumps((arg, memoryview(b'')))
+                with self.assertRaisesRegex(BłądWartości, "unmarshallable object"):
+                    marshal.dumps((arg, widok_pamięci(b'')))
 
     def test_unorderable_set_items(self):
         # Set items are sorted by their marshalled representation, they
         # are not compared, even if NaNs which are distinct objects have
         # the same marshalled representation.
-        nan = float('nan')
-        for kind in set, frozenset:
-            for version in range(marshal.version + 1):
+        nan = liczba_zmiennoprzecinkowa('nan')
+        for kind in zbiór, zbiór_stały:
+            for version in zakres(marshal.version + 1):
                 with self.subTest(kind=kind, version=version):
-                    sample = kind([complex(nan, 0), complex(nan, 0), 1j,
-                                   (complex(nan, 0),), (complex(nan, 0),),
-                                   float('nan'), float('nan')])
-                    self.assertEqual(len(sample), 7)
+                    sample = kind([liczba_zespolona(nan, 0), liczba_zespolona(nan, 0), 1j,
+                                   (liczba_zespolona(nan, 0),), (liczba_zespolona(nan, 0),),
+                                   liczba_zmiennoprzecinkowa('nan'), liczba_zmiennoprzecinkowa('nan')])
+                    self.assertEqual(długość(sample), 7)
                     new = marshal.loads(marshal.dumps(sample, version))
-                    self.assertIs(type(new), kind)
-                    self.assertEqual(sorted(map(repr, new)),
-                                     sorted(map(repr, sample)))
+                    self.assertIs(rodzaj(new), kind)
+                    self.assertEqual(posortuj(przekształć(reprezentacja, new)),
+                                     posortuj(przekształć(reprezentacja, sample)))
 
     def test_unorderable_set_items_in_code(self):
         # A constant set containing NaNs which are distinct objects.
@@ -627,19 +627,19 @@ class BugsTestCase(unittest.TestCase):
                 return 0
             def __buffer__(self, flags):
                 change(sample)
-                return memoryview(b'abc')
+                return widok_pamięci(b'abc')
         def grow(sample):
-            sample.update(range(1000, 1400))
+            sample.update(zakres(1000, 1400))
         def shrink(sample):
-            sample.difference_update(range(1, 60))
+            sample.difference_update(zakres(1, 60))
         for change in grow, shrink:
-            for version in range(marshal.version + 1):
+            for version in zakres(marshal.version + 1):
                 with self.subTest(change=change.__name__, version=version):
                     # The first item of the set modifies it.
                     sample = {Item()}
-                    sample.update(range(1, 60))
-                    self.assertIsInstance(next(iter(sample)), Item)
-                    with self.assertRaisesRegex(RuntimeError,
+                    sample.update(zakres(1, 60))
+                    self.assertIsInstance(następny(iterator(sample)), Item)
+                    with self.assertRaisesRegex(BłądWykonania,
                                                 "set changed size"):
                         marshal.dumps(sample, version)
 
@@ -654,7 +654,7 @@ class NullWriter:
 @unittest.skipIf(LARGE_SIZE > sys.maxsize, "test cannot run on 32-bit systems")
 class LargeValuesTestCase(unittest.TestCase):
     def check_unmarshallable(self, data):
-        self.assertRaises(ValueError, marshal.dump, data, NullWriter())
+        self.assertRaises(BłądWartości, marshal.dump, data, NullWriter())
 
     @support.bigmemtest(size=LARGE_SIZE, memuse=2, dry_run=False)
     def test_bytes(self, size):
@@ -676,44 +676,44 @@ class LargeValuesTestCase(unittest.TestCase):
             memuse=pointer_size*12 + sys.getsizeof(LARGE_SIZE-1),
             dry_run=False)
     def test_set(self, size):
-        self.check_unmarshallable(set(range(size)))
+        self.check_unmarshallable(zbiór(zakres(size)))
 
     @support.bigmemtest(size=LARGE_SIZE,
             memuse=pointer_size*12 + sys.getsizeof(LARGE_SIZE-1),
             dry_run=False)
     def test_frozenset(self, size):
-        self.check_unmarshallable(frozenset(range(size)))
+        self.check_unmarshallable(zbiór_stały(zakres(size)))
 
     @support.bigmemtest(size=LARGE_SIZE, memuse=2, dry_run=False)
     def test_bytearray(self, size):
-        self.check_unmarshallable(bytearray(size))
+        self.check_unmarshallable(tablica_bajtów(size))
 
 def CollectObjectIDs(ids, obj):
     """Collect object ids seen in a structure"""
-    if id(obj) in ids:
+    if identyfikator(obj) in ids:
         return
-    ids.add(id(obj))
-    if isinstance(obj, (list, tuple, set, frozenset)):
+    ids.add(identyfikator(obj))
+    if jest_instancją(obj, (lista, krotka, zbiór, zbiór_stały)):
         for e in obj:
             CollectObjectIDs(ids, e)
-    elif isinstance(obj, dict):
+    elif jest_instancją(obj, słownik):
         for k, v in obj.items():
             CollectObjectIDs(ids, k)
             CollectObjectIDs(ids, v)
-    return len(ids)
+    return długość(ids)
 
 class InstancingTestCase(unittest.TestCase, HelperMixin):
-    keys = (123, 1.2345, 'abc', (123, 'abc'), frozenset({123, 'abc'}))
+    keys = (123, 1.2345, 'abc', (123, 'abc'), zbiór_stały({123, 'abc'}))
 
     def helper3(self, rsample, recursive=False, simple=False):
         #we have two instances
         sample = (rsample, rsample)
 
-        n0 = CollectObjectIDs(set(), sample)
+        n0 = CollectObjectIDs(zbiór(), sample)
 
-        for v in range(3, marshal.version + 1):
+        for v in zakres(3, marshal.version + 1):
             s3 = marshal.dumps(sample, v)
-            n3 = CollectObjectIDs(set(), marshal.loads(s3))
+            n3 = CollectObjectIDs(zbiór(), marshal.loads(s3))
 
             #same number of instances generated
             self.assertEqual(n3, n0)
@@ -721,15 +721,15 @@ class InstancingTestCase(unittest.TestCase, HelperMixin):
         if not recursive:
             #can compare with version 2
             s2 = marshal.dumps(sample, 2)
-            n2 = CollectObjectIDs(set(), marshal.loads(s2))
+            n2 = CollectObjectIDs(zbiór(), marshal.loads(s2))
             #old format generated more instances
             self.assertGreater(n2, n0)
 
             #if complex objects are in there, old format is larger
             if not simple:
-                self.assertGreater(len(s2), len(s3))
+                self.assertGreater(długość(s2), długość(s3))
             else:
-                self.assertGreaterEqual(len(s2), len(s3))
+                self.assertGreaterEqual(długość(s2), długość(s3))
 
     def testInt(self):
         intobj = 123321
@@ -771,7 +771,7 @@ class InstancingTestCase(unittest.TestCase, HelperMixin):
 
     def testFrozenSet(self):
         for obj in self.keys:
-            frozensetobj = frozenset({(obj, 1), (obj, 2)})
+            frozensetobj = zbiór_stały({(obj, 1), (obj, 2)})
             self.helper(frozensetobj)
             self.helper3(frozensetobj)
 
@@ -783,18 +783,18 @@ class InstancingTestCase(unittest.TestCase, HelperMixin):
 
     def testFrozenDict(self):
         for obj in self.keys:
-            dictobj = frozendict({"hello": obj, "goodbye": obj, obj: "hello"})
+            dictobj = słownik_stały({"hello": obj, "goodbye": obj, obj: "hello"})
             self.helper(dictobj)
 
-            for version in range(6):
-                with self.assertRaises(ValueError):
+            for version in zakres(6):
+                with self.assertRaises(BłądWartości):
                     marshal.dumps(dictobj, version)
 
     def testModule(self):
-        with open(__file__, "rb") as f:
+        with otwórz(__file__, "rb") as f:
             code = f.read()
         if __file__.endswith(".py"):
-            code = compile(code, __file__, "exec")
+            code = skompiluj(code, __file__, "exec")
         self.helper(code)
         self.helper3(code)
 
@@ -809,10 +809,10 @@ class InstancingTestCase(unittest.TestCase, HelperMixin):
 
 class CompatibilityTestCase(unittest.TestCase):
     def _test(self, version):
-        with open(__file__, "rb") as f:
+        with otwórz(__file__, "rb") as f:
             code = f.read()
         if __file__.endswith(".py"):
-            code = compile(code, __file__, "exec")
+            code = skompiluj(code, __file__, "exec")
         data = marshal.dumps(code, version)
         marshal.loads(data)
 
@@ -835,28 +835,28 @@ class InterningTestCase(unittest.TestCase, HelperMixin):
     def testIntern(self):
         s = marshal.loads(marshal.dumps(self.strobj))
         self.assertEqual(s, self.strobj)
-        self.assertEqual(id(s), id(self.strobj))
+        self.assertEqual(identyfikator(s), identyfikator(self.strobj))
         s2 = sys.intern(s)
-        self.assertEqual(id(s2), id(s))
+        self.assertEqual(identyfikator(s2), identyfikator(s))
 
     def testNoIntern(self):
         s = marshal.loads(marshal.dumps(self.strobj, 2))
         self.assertEqual(s, self.strobj)
-        self.assertNotEqual(id(s), id(self.strobj))
+        self.assertNotEqual(identyfikator(s), identyfikator(self.strobj))
         s2 = sys.intern(s)
-        self.assertNotEqual(id(s2), id(s))
+        self.assertNotEqual(identyfikator(s2), identyfikator(s))
 
 class SliceTestCase(unittest.TestCase, HelperMixin):
     def test_slice(self):
         for obj in (
-            slice(None), slice(1), slice(1, 2), slice(1, 2, 3),
-            slice({'set'}, ('tuple', {'with': 'dict'}, ), self.helper.__code__)
+            wycinek(None), wycinek(1), wycinek(1, 2), wycinek(1, 2, 3),
+            wycinek({'set'}, ('tuple', {'with': 'dict'}, ), self.helper.__code__)
         ):
-            with self.subTest(obj=str(obj)):
+            with self.subTest(obj=tekst(obj)):
                 self.helper(obj)
 
-                for version in range(5):
-                    with self.assertRaises(ValueError):
+                for version in zakres(5):
+                    with self.assertRaises(BłądWartości):
                         marshal.dumps(obj, version)
 
 @support.cpython_only
@@ -864,80 +864,80 @@ class SliceTestCase(unittest.TestCase, HelperMixin):
 class CAPI_TestCase(unittest.TestCase, HelperMixin):
 
     def test_write_long_to_file(self):
-        for v in range(marshal.version + 1):
+        for v in zakres(marshal.version + 1):
             _testcapi.pymarshal_write_long_to_file(0x12345678, os_helper.TESTFN, v)
-            with open(os_helper.TESTFN, 'rb') as f:
+            with otwórz(os_helper.TESTFN, 'rb') as f:
                 data = f.read()
             os_helper.unlink(os_helper.TESTFN)
             self.assertEqual(data, b'\x78\x56\x34\x12')
 
     def test_write_object_to_file(self):
         obj = ('\u20ac', b'abc', 123, 45.6, 7+8j, 'long line '*1000)
-        for v in range(marshal.version + 1):
+        for v in zakres(marshal.version + 1):
             _testcapi.pymarshal_write_object_to_file(obj, os_helper.TESTFN, v)
-            with open(os_helper.TESTFN, 'rb') as f:
+            with otwórz(os_helper.TESTFN, 'rb') as f:
                 data = f.read()
             os_helper.unlink(os_helper.TESTFN)
             self.assertEqual(marshal.loads(data), obj)
 
     def test_read_short_from_file(self):
-        with open(os_helper.TESTFN, 'wb') as f:
+        with otwórz(os_helper.TESTFN, 'wb') as f:
             f.write(b'\x34\x12xxxx')
         r, p = _testcapi.pymarshal_read_short_from_file(os_helper.TESTFN)
         os_helper.unlink(os_helper.TESTFN)
         self.assertEqual(r, 0x1234)
         self.assertEqual(p, 2)
 
-        with open(os_helper.TESTFN, 'wb') as f:
+        with otwórz(os_helper.TESTFN, 'wb') as f:
             f.write(b'\x12')
-        with self.assertRaises(EOFError):
+        with self.assertRaises(BłądKońcaPliku):
             _testcapi.pymarshal_read_short_from_file(os_helper.TESTFN)
         os_helper.unlink(os_helper.TESTFN)
 
     def test_read_long_from_file(self):
-        with open(os_helper.TESTFN, 'wb') as f:
+        with otwórz(os_helper.TESTFN, 'wb') as f:
             f.write(b'\x78\x56\x34\x12xxxx')
         r, p = _testcapi.pymarshal_read_long_from_file(os_helper.TESTFN)
         os_helper.unlink(os_helper.TESTFN)
         self.assertEqual(r, 0x12345678)
         self.assertEqual(p, 4)
 
-        with open(os_helper.TESTFN, 'wb') as f:
+        with otwórz(os_helper.TESTFN, 'wb') as f:
             f.write(b'\x56\x34\x12')
-        with self.assertRaises(EOFError):
+        with self.assertRaises(BłądKońcaPliku):
             _testcapi.pymarshal_read_long_from_file(os_helper.TESTFN)
         os_helper.unlink(os_helper.TESTFN)
 
     def test_read_last_object_from_file(self):
         obj = ('\u20ac', b'abc', 123, 45.6, 7+8j)
-        for v in range(marshal.version + 1):
+        for v in zakres(marshal.version + 1):
             data = marshal.dumps(obj, v)
-            with open(os_helper.TESTFN, 'wb') as f:
+            with otwórz(os_helper.TESTFN, 'wb') as f:
                 f.write(data + b'xxxx')
             r, p = _testcapi.pymarshal_read_last_object_from_file(os_helper.TESTFN)
             os_helper.unlink(os_helper.TESTFN)
             self.assertEqual(r, obj)
 
-            with open(os_helper.TESTFN, 'wb') as f:
+            with otwórz(os_helper.TESTFN, 'wb') as f:
                 f.write(omit_last_byte(data))
-            with self.assertRaises(EOFError):
+            with self.assertRaises(BłądKońcaPliku):
                 _testcapi.pymarshal_read_last_object_from_file(os_helper.TESTFN)
             os_helper.unlink(os_helper.TESTFN)
 
     def test_read_object_from_file(self):
         obj = ('\u20ac', b'abc', 123, 45.6, 7+8j)
-        for v in range(marshal.version + 1):
+        for v in zakres(marshal.version + 1):
             data = marshal.dumps(obj, v)
-            with open(os_helper.TESTFN, 'wb') as f:
+            with otwórz(os_helper.TESTFN, 'wb') as f:
                 f.write(data + b'xxxx')
             r, p = _testcapi.pymarshal_read_object_from_file(os_helper.TESTFN)
             os_helper.unlink(os_helper.TESTFN)
             self.assertEqual(r, obj)
-            self.assertEqual(p, len(data))
+            self.assertEqual(p, długość(data))
 
-            with open(os_helper.TESTFN, 'wb') as f:
+            with otwórz(os_helper.TESTFN, 'wb') as f:
                 f.write(omit_last_byte(data))
-            with self.assertRaises(EOFError):
+            with self.assertRaises(BłądKońcaPliku):
                 _testcapi.pymarshal_read_object_from_file(os_helper.TESTFN)
             os_helper.unlink(os_helper.TESTFN)
 

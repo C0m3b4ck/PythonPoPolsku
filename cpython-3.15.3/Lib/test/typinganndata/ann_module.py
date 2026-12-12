@@ -13,40 +13,40 @@ class C:
     x = 5; y: Optional['C'] = None
 
 from typing import Tuple
-x: int = 5; y: str = x; f: Tuple[int, int]
+x: liczba_całkowita = 5; y: tekst = x; f: Tuple[liczba_całkowita, liczba_całkowita]
 
-class M(type):
-    o: type = object
+class M(rodzaj):
+    o: rodzaj = obiekt
 
-(pars): bool = True
+(pars): logiczna = True
 
 class D(C):
-    j: str = 'hi'; k: str= 'bye'
+    j: tekst = 'hi'; k: tekst= 'bye'
 
 from types import new_class
 h_class = new_class('H', (C,))
 j_class = new_class('J')
 
 class F():
-    z: int = 5
+    z: liczba_całkowita = 5
     def __init__(self, x):
         pass
 
 class Y(F):
     def __init__(self):
-        super(F, self).__init__(123)
+        nadklasa(F, self).__init__(123)
 
-class Meta(type):
+class Meta(rodzaj):
     def __new__(meta, name, bases, namespace):
-        return super().__new__(meta, name, bases, namespace)
+        return nadklasa().__new__(meta, name, bases, namespace)
 
 class S(metaclass = Meta):
-    x: str = 'something'
-    y: str = 'something else'
+    x: tekst = 'something'
+    y: tekst = 'something else'
 
-def foo(x: int = 10):
-    def bar(y: List[str]):
-        x: str = 'yes'
+def foo(x: liczba_całkowita = 10):
+    def bar(y: List[tekst]):
+        x: tekst = 'yes'
     bar()
 
 def dec(func):
@@ -55,4 +55,4 @@ def dec(func):
         return func(*args, **kwargs)
     return wrapper
 
-u: int | float
+u: liczba_całkowita | liczba_zmiennoprzecinkowa

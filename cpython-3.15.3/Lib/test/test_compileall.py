@@ -22,7 +22,7 @@ try:
     from concurrent.futures.process import _check_system_limits
     _check_system_limits()
     _have_multiprocessing = True
-except (NotImplementedError, ModuleNotFoundError):
+except (BłądNiezaimplementowania, NieZnalezionoModułu):
     _have_multiprocessing = False
 
 from test import support
@@ -63,7 +63,7 @@ class CompileallTestsBase:
 
         self.source_path = os.path.join(self.directory, '_test.py')
         self.bc_path = importlib.util.cache_from_source(self.source_path)
-        with open(self.source_path, 'w', encoding="utf-8") as file:
+        with otwórz(self.source_path, 'w', encoding="utf-8") as file:
             file.write('x = 123\n')
         self.source_path2 = os.path.join(self.directory, '_test2.py')
         self.bc_path2 = importlib.util.cache_from_source(self.source_path2)
@@ -75,13 +75,13 @@ class CompileallTestsBase:
 
     def add_bad_source_file(self):
         self.bad_source_path = os.path.join(self.directory, '_test_bad.py')
-        with open(self.bad_source_path, 'w', encoding="utf-8") as file:
+        with otwórz(self.bad_source_path, 'w', encoding="utf-8") as file:
             file.write('x (\n')
 
     def timestamp_metadata(self):
-        with open(self.bc_path, 'rb') as file:
+        with otwórz(self.bc_path, 'rb') as file:
             data = file.read(12)
-        mtime = int(os.stat(self.source_path).st_mtime)
+        mtime = liczba_całkowita(os.stat(self.source_path).st_mtime)
         compare = struct.pack('<4sLL', importlib.util.MAGIC_NUMBER, 0,
                               mtime & 0xFFFF_FFFF)
         return data, compare
@@ -91,7 +91,7 @@ class CompileallTestsBase:
         # signed number can hold as part of bpo-34990
         try:
             os.utime(self.source_path, (2**32 - 1, 2**32 - 1))
-        except (OverflowError, OSError):
+        except (BłądPrzepełnienia, BłądSystemuOperacyjnego):
             self.skipTest("filesystem doesn't support timestamps near 2**32")
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertTrue(compileall.compile_file(self.source_path))
@@ -101,7 +101,7 @@ class CompileallTestsBase:
         # support modification times larger than 32-bits.
         try:
             os.utime(self.source_path, (2**35, 2**35))
-        except (OverflowError, OSError):
+        except (BłądPrzepełnienia, BłądSystemuOperacyjnego):
             self.skipTest("filesystem doesn't support large timestamps")
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertTrue(compileall.compile_file(self.source_path))
@@ -113,9 +113,9 @@ class CompileallTestsBase:
             raise unittest.SkipTest('SOURCE_DATE_EPOCH is set')
         py_compile.compile(self.source_path)
         self.assertEqual(*self.timestamp_metadata())
-        with open(self.bc_path, 'rb') as file:
-            bc = file.read()[len(metadata):]
-        with open(self.bc_path, 'wb') as file:
+        with otwórz(self.bc_path, 'rb') as file:
+            bc = file.read()[długość(metadata):]
+        with otwórz(self.bc_path, 'wb') as file:
             file.write(metadata)
             file.write(bc)
         self.assertNotEqual(*self.timestamp_metadata())
@@ -201,7 +201,7 @@ class CompileallTestsBase:
         data_file = os.path.join(data_dir, 'file')
         os.mkdir(data_dir)
         # touch data/file
-        with open(data_file, 'wb'):
+        with otwórz(data_file, 'wb'):
             pass
         compileall.compile_file(data_file)
         self.assertFalse(os.path.exists(os.path.join(data_dir, '__pycache__')))
@@ -258,7 +258,7 @@ class CompileallTestsBase:
         self.assertTrue(pool_mock.called)
 
     def test_compile_workers_non_positive(self):
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     "workers must be greater or equal to 0"):
             compileall.compile_dir(self.directory, workers=-1)
 
@@ -287,7 +287,7 @@ class CompileallTestsBase:
         # Test the actual impact of maxlevels parameter
         depth = 3
         path = self.directory
-        for i in range(1, depth + 1):
+        for i in zakres(1, depth + 1):
             path = os.path.join(path, f"dir_{i}")
             source = os.path.join(path, 'script.py')
             os.mkdir(path)
@@ -322,7 +322,7 @@ class CompileallTestsBase:
         for mod in mods:
             self.assertStartsWith(mod, self.directory)
             modcode = importlib.util.cache_from_source(mod)
-            modpath = mod[len(self.directory+os.sep):]
+            modpath = mod[długość(self.directory+os.sep):]
             _, _, err = script_helper.assert_python_failure(modcode)
             expected_in = os.path.join(ddir, modpath)
             mod_code_obj = test.test_importlib.util.get_code_from_pyc(modcode)
@@ -359,11 +359,11 @@ class CompileallTestsBase:
         expected_in = os.path.join(*fullpath[2:])
         self.assertIn(
             expected_in,
-            str(err, encoding=sys.getdefaultencoding())
+            tekst(err, encoding=sys.getdefaultencoding())
         )
         self.assertNotIn(
             stripdir,
-            str(err, encoding=sys.getdefaultencoding())
+            tekst(err, encoding=sys.getdefaultencoding())
         )
 
     def test_strip_only_invalid(self):
@@ -380,15 +380,15 @@ class CompileallTestsBase:
         expected_not_in = os.path.join(self.directory, *fullpath[2:])
         self.assertIn(
             path,
-            str(err, encoding=sys.getdefaultencoding())
+            tekst(err, encoding=sys.getdefaultencoding())
         )
         self.assertNotIn(
             expected_not_in,
-            str(err, encoding=sys.getdefaultencoding())
+            tekst(err, encoding=sys.getdefaultencoding())
         )
         self.assertNotIn(
             stripdir,
-            str(err, encoding=sys.getdefaultencoding())
+            tekst(err, encoding=sys.getdefaultencoding())
         )
 
     def test_prepend_only(self):
@@ -403,7 +403,7 @@ class CompileallTestsBase:
         expected_in = os.path.join(prependdir, self.directory, *fullpath)
         self.assertIn(
             expected_in,
-            str(err, encoding=sys.getdefaultencoding())
+            tekst(err, encoding=sys.getdefaultencoding())
         )
 
     def test_strip_and_prepend(self):
@@ -420,11 +420,11 @@ class CompileallTestsBase:
         expected_in = os.path.join(prependdir, *fullpath[2:])
         self.assertIn(
             expected_in,
-            str(err, encoding=sys.getdefaultencoding())
+            tekst(err, encoding=sys.getdefaultencoding())
         )
         self.assertNotIn(
             stripdir,
-            str(err, encoding=sys.getdefaultencoding())
+            tekst(err, encoding=sys.getdefaultencoding())
         )
 
     def test_strip_prepend_and_ddir(self):
@@ -432,7 +432,7 @@ class CompileallTestsBase:
         path = os.path.join(self.directory, *fullpath)
         os.makedirs(path)
         script_helper.make_script(path, "test", "1 / 0")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             compileall.compile_dir(path, quiet=True, ddir="/bar",
                                    stripdir="/foo", prependdir="/bar")
 
@@ -452,7 +452,7 @@ class CompileallTestsBase:
                 self.assertTrue(os.path.isfile(bc[opt_level]))
                 try:
                     os.unlink(bc[opt_level])
-                except Exception:
+                except Wyjątek:
                     pass
 
     @os_helper.skip_unless_symlink
@@ -505,7 +505,7 @@ class EncodingTest(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.mkdtemp()
         self.source_path = os.path.join(self.directory, '_test.py')
-        with open(self.source_path, 'w', encoding='utf-8') as file:
+        with otwórz(self.source_path, 'w', encoding='utf-8') as file:
             # Intentional syntax error: bytes can only contain
             # ASCII literal characters.
             file.write('b"\u20ac"')
@@ -647,13 +647,13 @@ class CommandLineTestsBase:
                 ['-m', 'compileall', '-q', self.pkgdir]))
             # Verify the __pycache__ directory contents.
             self.assertTrue(os.path.exists(self.pkgdir_cachedir))
-            expected = sorted(base.format(sys.implementation.cache_tag, ext)
+            expected = posortuj(base.format(sys.implementation.cache_tag, ext)
                               for base in ('__init__.{}.{}', 'bar.{}.{}'))
-            self.assertEqual(sorted(os.listdir(self.pkgdir_cachedir)), expected)
+            self.assertEqual(posortuj(os.listdir(self.pkgdir_cachedir)), expected)
             # Make sure there are no .pyc files in the source directory.
             self.assertFalse([fn for fn in os.listdir(self.pkgdir)
                               if fn.endswith(ext)])
-        locals()['test_pep3147_paths_' + name] = f
+        zmienne_lokalne()['test_pep3147_paths_' + name] = f
 
     def test_legacy_paths(self):
         # Ensure that with the proper switch, compileall leaves legacy
@@ -661,9 +661,9 @@ class CommandLineTestsBase:
         self.assertRunOK('-b', '-q', self.pkgdir)
         # Verify the __pycache__ directory contents.
         self.assertFalse(os.path.exists(self.pkgdir_cachedir))
-        expected = sorted(['__init__.py', '__init__.pyc', 'bar.py',
+        expected = posortuj(['__init__.py', '__init__.pyc', 'bar.py',
                            'bar.pyc'])
-        self.assertEqual(sorted(os.listdir(self.pkgdir)), expected)
+        self.assertEqual(posortuj(os.listdir(self.pkgdir)), expected)
 
     def test_multiple_runs(self):
         # Bug 8527 reported that multiple calls produced empty
@@ -816,7 +816,7 @@ class CommandLineTestsBase:
         f2 = script_helper.make_script(self.pkgdir, 'f2', '')
         f3 = script_helper.make_script(self.pkgdir, 'f3', '')
         f4 = script_helper.make_script(self.pkgdir, 'f4', '')
-        with open(os.path.join(self.directory, 'l1'), 'w', encoding="utf-8") as l1:
+        with otwórz(os.path.join(self.directory, 'l1'), 'w', encoding="utf-8") as l1:
             l1.write(os.path.join(self.pkgdir, 'f1.py')+os.linesep)
             l1.write(os.path.join(self.pkgdir, 'f2.py')+os.linesep)
         self.assertRunOK('-i', os.path.join(self.directory, 'l1'), f4)
@@ -830,7 +830,7 @@ class CommandLineTestsBase:
         f2 = script_helper.make_script(self.pkgdir, 'f2', '')
         f3 = script_helper.make_script(self.pkgdir, 'f3', '')
         f4 = script_helper.make_script(self.pkgdir, 'f4', '')
-        with open(os.path.join(self.directory, 'l1'), 'w', encoding="utf-8") as l1:
+        with otwórz(os.path.join(self.directory, 'l1'), 'w', encoding="utf-8") as l1:
             l1.write(os.path.join(self.pkgdir, 'f2.py')+os.linesep)
         self.assertRunOK('-i', os.path.join(self.directory, 'l1'))
         self.assertNotCompiled(f1)
@@ -872,19 +872,19 @@ class CommandLineTestsBase:
         pyc = importlib.util.cache_from_source(
             os.path.join(self.pkgdir, 'f1.py'))
         self.assertRunOK('--invalidation-mode=checked-hash', self.pkgdir)
-        with open(pyc, 'rb') as fp:
+        with otwórz(pyc, 'rb') as fp:
             data = fp.read()
-        self.assertEqual(int.from_bytes(data[4:8], 'little'), 0b11)
+        self.assertEqual(liczba_całkowita.from_bytes(data[4:8], 'little'), 0b11)
         self.assertRunOK('--invalidation-mode=unchecked-hash', self.pkgdir)
-        with open(pyc, 'rb') as fp:
+        with otwórz(pyc, 'rb') as fp:
             data = fp.read()
-        self.assertEqual(int.from_bytes(data[4:8], 'little'), 0b01)
+        self.assertEqual(liczba_całkowita.from_bytes(data[4:8], 'little'), 0b01)
 
     @skipUnless(_have_multiprocessing, "requires multiprocessing")
     def test_workers(self):
         bar2fn = script_helper.make_script(self.directory, 'bar2', '')
         files = []
-        for suffix in range(5):
+        for suffix in zakres(5):
             pkgdir = os.path.join(self.directory, 'foo{}'.format(suffix))
             os.mkdir(pkgdir)
             fn = script_helper.make_script(pkgdir, '__init__', '')
@@ -916,11 +916,11 @@ class CommandLineTestsBase:
         expected_in = os.path.join(prependdir, *fullpath[2:])
         self.assertIn(
             expected_in,
-            str(err, encoding=sys.getdefaultencoding())
+            tekst(err, encoding=sys.getdefaultencoding())
         )
         self.assertNotIn(
             stripdir,
-            str(err, encoding=sys.getdefaultencoding())
+            tekst(err, encoding=sys.getdefaultencoding())
         )
 
     def test_multiple_optimization_levels(self):
@@ -938,12 +938,12 @@ class CommandLineTestsBase:
                              ["0", "2"],
                              ["0", "1", "2"]]
         for opt_combination in test_combinations:
-            self.assertRunOK(path, *("-o" + str(n) for n in opt_combination))
+            self.assertRunOK(path, *("-o" + tekst(n) for n in opt_combination))
             for opt_level in opt_combination:
-                self.assertTrue(os.path.isfile(bc[int(opt_level)]))
+                self.assertTrue(os.path.isfile(bc[liczba_całkowita(opt_level)]))
                 try:
                     os.unlink(bc[opt_level])
-                except Exception:
+                except Wyjątek:
                     pass
 
     @os_helper.skip_unless_symlink
@@ -1039,10 +1039,10 @@ class HardlinkDedupTestsBase:
         # only for more than one optimization level
         with self.temporary_directory():
             self.make_script("pass")
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 compileall.compile_dir(self.path, quiet=True, optimize=0,
                                        hardlink_dupes=True)
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 # same optimization level specified twice:
                 # compile_dir() removes duplicates
                 compileall.compile_dir(self.path, quiet=True, optimize=[0, 0],

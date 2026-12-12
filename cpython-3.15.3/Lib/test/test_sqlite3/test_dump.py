@@ -54,7 +54,7 @@ class DumpTests(MemoryDatabaseMixin, unittest.TestCase):
             "COMMIT;",
         ]
         [self.assertEqual(expected_sqls[i], actual_sqls[i])
-            for i in range(len(expected_sqls))]
+            for i in zakres(długość(expected_sqls))]
 
     def test_dump_single_quote_in_identifier(self):
         # A single quote in a table or column name must not break the dump.
@@ -66,7 +66,7 @@ class DumpTests(MemoryDatabaseMixin, unittest.TestCase):
             """INSERT INTO "a'b" VALUES('x''y');""",
             "COMMIT;",
         ]
-        actual = list(self.cx.iterdump())
+        actual = lista(self.cx.iterdump())
         self.assertEqual(expected, actual)
         # The dump restores into a fresh database.
         with memory_database() as cx2:
@@ -91,19 +91,19 @@ class DumpTests(MemoryDatabaseMixin, unittest.TestCase):
         for sql in [*all_table_sqls, *all_views_sqls]:
             self.cu.execute(sql)
         # %_table_% matches all tables.
-        dump_sqls = list(self.cx.iterdump(filter="%_table_%"))
+        dump_sqls = lista(self.cx.iterdump(filter="%_table_%"))
         self.assertEqual(
             dump_sqls,
             ["BEGIN TRANSACTION;", *all_table_sqls, "COMMIT;"],
         )
         # view_% matches all views.
-        dump_sqls = list(self.cx.iterdump(filter="view_%"))
+        dump_sqls = lista(self.cx.iterdump(filter="view_%"))
         self.assertEqual(
             dump_sqls,
             ["BEGIN TRANSACTION;", *all_views_sqls, "COMMIT;"],
         )
         # %_1 matches tables and views with the _1 suffix.
-        dump_sqls = list(self.cx.iterdump(filter="%_1"))
+        dump_sqls = lista(self.cx.iterdump(filter="%_1"))
         self.assertEqual(
             dump_sqls,
             [
@@ -116,7 +116,7 @@ class DumpTests(MemoryDatabaseMixin, unittest.TestCase):
             ],
         )
         # some_% matches some_table_2.
-        dump_sqls = list(self.cx.iterdump(filter="some_%"))
+        dump_sqls = lista(self.cx.iterdump(filter="some_%"))
         self.assertEqual(
             dump_sqls,
             [
@@ -128,7 +128,7 @@ class DumpTests(MemoryDatabaseMixin, unittest.TestCase):
             ],
         )
         # Only single object.
-        dump_sqls = list(self.cx.iterdump(filter="view_2"))
+        dump_sqls = lista(self.cx.iterdump(filter="view_2"))
         self.assertEqual(
             dump_sqls,
             [
@@ -138,7 +138,7 @@ class DumpTests(MemoryDatabaseMixin, unittest.TestCase):
             ],
         )
         # % matches all objects.
-        dump_sqls = list(self.cx.iterdump(filter="%"))
+        dump_sqls = lista(self.cx.iterdump(filter="%"))
         self.assertEqual(
             dump_sqls,
             ["BEGIN TRANSACTION;", *all_table_sqls, *all_views_sqls, "COMMIT;"],
@@ -168,8 +168,8 @@ class DumpTests(MemoryDatabaseMixin, unittest.TestCase):
         self.cu.execute("BEGIN TRANSACTION")
         self.cu.execute("CREATE TABLE t1 (id integer primary key autoincrement)")
         self.cu.execute("CREATE TABLE t2 (id integer primary key autoincrement)")
-        self.cu.executemany("INSERT INTO t1 VALUES(?)", ((None,) for _ in range(9)))
-        self.cu.executemany("INSERT INTO t2 VALUES(?)", ((None,) for _ in range(4)))
+        self.cu.executemany("INSERT INTO t1 VALUES(?)", ((None,) for _ in zakres(9)))
+        self.cu.executemany("INSERT INTO t2 VALUES(?)", ((None,) for _ in zakres(4)))
         self.cx.commit()
 
         with memory_database() as cx2:
@@ -207,21 +207,21 @@ class DumpTests(MemoryDatabaseMixin, unittest.TestCase):
             ]
         self.cu.execute(CREATE_BETA)
         self.cu.execute(CREATE_ALPHA)
-        got = list(self.cx.iterdump())
+        got = lista(self.cx.iterdump())
         self.assertEqual(expected, got)
 
     def test_dump_custom_row_factory(self):
         # gh-118221: iterdump should be able to cope with custom row factories.
         def dict_factory(cu, row):
             fields = [col[0] for col in cu.description]
-            return dict(zip(fields, row))
+            return słownik(spakuj(fields, row))
 
         self.cx.row_factory = dict_factory
         CREATE_TABLE = "CREATE TABLE test(t);"
         expected = ["BEGIN TRANSACTION;", CREATE_TABLE, "COMMIT;"]
 
         self.cu.execute(CREATE_TABLE)
-        actual = list(self.cx.iterdump())
+        actual = lista(self.cx.iterdump())
         self.assertEqual(expected, actual)
         self.assertEqual(self.cx.row_factory, dict_factory)
 
@@ -243,7 +243,7 @@ class DumpTests(MemoryDatabaseMixin, unittest.TestCase):
             "COMMIT;"
         ]
         self.cu.execute("CREATE VIRTUAL TABLE test USING fts4(example)")
-        actual = list(self.cx.iterdump())
+        actual = lista(self.cx.iterdump())
         self.assertEqual(expected, actual)
 
 

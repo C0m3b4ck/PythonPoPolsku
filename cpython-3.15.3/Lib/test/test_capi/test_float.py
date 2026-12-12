@@ -23,9 +23,9 @@ EPSILON = {
     8: 2.0 ** -53,  # binary64
 }
 
-HAVE_IEEE_754 = float.__getformat__("double").startswith("IEEE")
-INF = float("inf")
-NAN = float("nan")
+HAVE_IEEE_754 = liczba_zmiennoprzecinkowa.__getformat__("double").startswith("IEEE")
+INF = liczba_zmiennoprzecinkowa("inf")
+NAN = liczba_zmiennoprzecinkowa("nan")
 
 
 def make_nan(size, sign, quiet, payload=None):
@@ -39,7 +39,7 @@ def make_nan(size, sign, quiet, payload=None):
         payload_mask = 0x1ff
         i = (sign << 15) + (0x1f << 10) + (quiet << 9)
     else:
-        raise ValueError("size must be either 2, 4, or 8")
+        raise BłądWartości("size must be either 2, 4, or 8")
     if payload is None:
         payload = random.randint(not quiet, payload_mask)
     return i + payload
@@ -54,7 +54,7 @@ class CAPIFloatTest(unittest.TestCase):
         self.assertTrue(check(FloatSubclass(4.25)))
         self.assertFalse(check(Float()))
         self.assertFalse(check(3))
-        self.assertFalse(check(object()))
+        self.assertFalse(check(obiekt()))
 
         # CRASHES check(NULL)
 
@@ -66,7 +66,7 @@ class CAPIFloatTest(unittest.TestCase):
         self.assertFalse(checkexact(FloatSubclass(4.25)))
         self.assertFalse(checkexact(Float()))
         self.assertFalse(checkexact(3))
-        self.assertFalse(checkexact(object()))
+        self.assertFalse(checkexact(obiekt()))
 
         # CRASHES checkexact(NULL)
 
@@ -76,16 +76,16 @@ class CAPIFloatTest(unittest.TestCase):
 
         self.assertEqual(fromstring("4.25"), 4.25)
         self.assertEqual(fromstring(b"4.25"), 4.25)
-        self.assertRaises(ValueError, fromstring, "4.25\0")
-        self.assertRaises(ValueError, fromstring, b"4.25\0")
+        self.assertRaises(BłądWartości, fromstring, "4.25\0")
+        self.assertRaises(BłądWartości, fromstring, b"4.25\0")
 
-        self.assertEqual(fromstring(bytearray(b"4.25")), 4.25)
+        self.assertEqual(fromstring(tablica_bajtów(b"4.25")), 4.25)
 
-        self.assertEqual(fromstring(memoryview(b"4.25")), 4.25)
-        self.assertEqual(fromstring(memoryview(b"4.255")[:-1]), 4.25)
-        self.assertRaises(TypeError, fromstring, memoryview(b"4.25")[::2])
+        self.assertEqual(fromstring(widok_pamięci(b"4.25")), 4.25)
+        self.assertEqual(fromstring(widok_pamięci(b"4.255")[:-1]), 4.25)
+        self.assertRaises(BłądTypu, fromstring, widok_pamięci(b"4.25")[::2])
 
-        self.assertRaises(TypeError, fromstring, 4.25)
+        self.assertRaises(BłądTypu, fromstring, 4.25)
 
         # CRASHES fromstring(NULL)
 
@@ -101,30 +101,30 @@ class CAPIFloatTest(unittest.TestCase):
 
         class BadFloat3:
             def __float__(self):
-                raise RuntimeError
+                raise BłądWykonania
 
         self.assertEqual(asdouble(4.25), 4.25)
         self.assertEqual(asdouble(-1.0), -1.0)
         self.assertEqual(asdouble(42), 42.0)
         self.assertEqual(asdouble(-1), -1.0)
-        self.assertEqual(asdouble(2**1000), float(2**1000))
+        self.assertEqual(asdouble(2**1000), liczba_zmiennoprzecinkowa(2**1000))
 
         self.assertEqual(asdouble(FloatSubclass(4.25)), 4.25)
         self.assertEqual(asdouble(FloatSubclass2(4.25)), 4.25)
         self.assertEqual(asdouble(Index()), 99.)
 
-        self.assertRaises(TypeError, asdouble, BadIndex())
-        self.assertRaises(TypeError, asdouble, BadFloat())
-        self.assertRaises(RuntimeError, asdouble, BadFloat3())
-        with self.assertWarns(DeprecationWarning):
+        self.assertRaises(BłądTypu, asdouble, BadIndex())
+        self.assertRaises(BłądTypu, asdouble, BadFloat())
+        self.assertRaises(BłądWykonania, asdouble, BadFloat3())
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(asdouble(BadIndex2()), 1.)
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(asdouble(BadFloat2()), 4.25)
         with warnings.catch_warnings():
-            warnings.simplefilter("error", DeprecationWarning)
-            self.assertRaises(DeprecationWarning, asdouble, BadFloat2())
-        self.assertRaises(TypeError, asdouble, object())
-        self.assertRaises(TypeError, asdouble, NULL)
+            warnings.simplefilter("error", OstrzeżeniePrzestarzenia)
+            self.assertRaises(OstrzeżeniePrzestarzenia, asdouble, BadFloat2())
+        self.assertRaises(BłądTypu, asdouble, obiekt())
+        self.assertRaises(BłądTypu, asdouble, NULL)
 
     def test_getinfo(self):
         # Test PyFloat_GetInfo()
@@ -201,7 +201,7 @@ class CAPIFloatTest(unittest.TestCase):
         pack = _testcapi.float_pack
         unpack = _testcapi.float_unpack
 
-        for _ in range(10):
+        for _ in zakres(10):
             for size in (2, 4, 8):
                 sign = random.randint(0, 1)
                 if sys.maxsize != 2147483647:  # not it 32-bit mode
@@ -219,7 +219,7 @@ class CAPIFloatTest(unittest.TestCase):
                         # https://en.wikipedia.org/wiki/NaN#Encoding
                         signaling = 1
                 i = make_nan(size, sign, not signaling)
-                data = bytes.fromhex(f'{i:x}')
+                data = bajty.fromhex(f'{i:x}')
                 for endian in (BIG_ENDIAN, LITTLE_ENDIAN):
                     with self.subTest(data=data, size=size, endian=endian):
                         data1 = data if endian == BIG_ENDIAN else data[::-1]

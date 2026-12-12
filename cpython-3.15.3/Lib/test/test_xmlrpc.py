@@ -22,7 +22,7 @@ from test.support import ALWAYS_EQ, LARGEST, SMALLEST
 
 try:
     import gzip
-except ImportError:
+except BłądImportu:
     gzip = None
 
 support.requires_working_socket(module=True)
@@ -34,7 +34,7 @@ alist = [{'astring': 'foo@bar.baz.spam',
           'anotherlist': ['.zyx.41'],
           'abase64': xmlrpclib.Binary(b"my dog has fleas"),
           'b64bytes': b"my dog has fleas",
-          'b64bytearray': bytearray(b"my dog has fleas"),
+          'b64bytearray': tablica_bajtów(b"my dog has fleas"),
           'boolean': False,
           'unicode': '\u4000\u6000\u8000',
           'ukey\u4000': 'regular value',
@@ -64,25 +64,25 @@ class XMLRPCTestCase(unittest.TestCase):
         result, m = xmlrpclib.loads(s, use_builtin_types=True)
         (newdt,) = result
         self.assertEqual(newdt, dt)
-        self.assertIs(type(newdt), datetime.datetime)
+        self.assertIs(rodzaj(newdt), datetime.datetime)
         self.assertIsNone(m)
 
         result, m = xmlrpclib.loads(s, use_builtin_types=False)
         (newdt,) = result
         self.assertEqual(newdt, dt)
-        self.assertIs(type(newdt), xmlrpclib.DateTime)
+        self.assertIs(rodzaj(newdt), xmlrpclib.DateTime)
         self.assertIsNone(m)
 
         result, m = xmlrpclib.loads(s, use_datetime=True)
         (newdt,) = result
         self.assertEqual(newdt, dt)
-        self.assertIs(type(newdt), datetime.datetime)
+        self.assertIs(rodzaj(newdt), datetime.datetime)
         self.assertIsNone(m)
 
         result, m = xmlrpclib.loads(s, use_datetime=False)
         (newdt,) = result
         self.assertEqual(newdt, dt)
-        self.assertIs(type(newdt), xmlrpclib.DateTime)
+        self.assertIs(rodzaj(newdt), xmlrpclib.DateTime)
         self.assertIsNone(m)
 
 
@@ -95,27 +95,27 @@ class XMLRPCTestCase(unittest.TestCase):
         result, m = xmlrpclib.loads(s, use_builtin_types=True)
         (newdt,) = result
         self.assertEqual(newdt, dt)
-        self.assertIs(type(newdt), datetime.datetime)
+        self.assertIs(rodzaj(newdt), datetime.datetime)
         self.assertIsNone(m)
 
         result, m = xmlrpclib.loads(s, use_builtin_types=False)
         (newdt,) = result
         self.assertEqual(newdt, dt)
-        self.assertIs(type(newdt), xmlrpclib.DateTime)
+        self.assertIs(rodzaj(newdt), xmlrpclib.DateTime)
         self.assertIsNone(m)
 
     def test_bug_1164912 (self):
         d = xmlrpclib.DateTime()
         ((new_d,), dummy) = xmlrpclib.loads(xmlrpclib.dumps((d,),
                                             methodresponse=True))
-        self.assertIsInstance(new_d.value, str)
+        self.assertIsInstance(new_d.value, tekst)
 
         # Check that the output of dumps() is still an 8-bit string
         s = xmlrpclib.dumps((new_d,), methodresponse=True)
-        self.assertIsInstance(s, str)
+        self.assertIsInstance(s, tekst)
 
     def test_newstyle_class(self):
-        class T(object):
+        class T(obiekt):
             pass
         t = T()
         t.x = 100
@@ -124,32 +124,32 @@ class XMLRPCTestCase(unittest.TestCase):
         self.assertEqual(t2, t.__dict__)
 
     def test_dump_big_long(self):
-        self.assertRaises(OverflowError, xmlrpclib.dumps, (2**99,))
+        self.assertRaises(BłądPrzepełnienia, xmlrpclib.dumps, (2**99,))
 
     def test_dump_bad_dict(self):
-        self.assertRaises(TypeError, xmlrpclib.dumps, ({(1,2,3): 1},))
+        self.assertRaises(BłądTypu, xmlrpclib.dumps, ({(1,2,3): 1},))
 
     def test_dump_recursive_seq(self):
         l = [1,2,3]
         t = [3,4,5,l]
         l.append(t)
-        self.assertRaises(TypeError, xmlrpclib.dumps, (l,))
+        self.assertRaises(BłądTypu, xmlrpclib.dumps, (l,))
 
     def test_dump_recursive_dict(self):
         d = {'1':1, '2':1}
         t = {'3':3, 'd':d}
         d['t'] = t
-        self.assertRaises(TypeError, xmlrpclib.dumps, (d,))
+        self.assertRaises(BłądTypu, xmlrpclib.dumps, (d,))
 
     def test_dump_big_int(self):
         if sys.maxsize > 2**31-1:
-            self.assertRaises(OverflowError, xmlrpclib.dumps,
-                              (int(2**34),))
+            self.assertRaises(BłądPrzepełnienia, xmlrpclib.dumps,
+                              (liczba_całkowita(2**34),))
 
         xmlrpclib.dumps((xmlrpclib.MAXINT, xmlrpclib.MININT))
-        self.assertRaises(OverflowError, xmlrpclib.dumps,
+        self.assertRaises(BłądPrzepełnienia, xmlrpclib.dumps,
                           (xmlrpclib.MAXINT+1,))
-        self.assertRaises(OverflowError, xmlrpclib.dumps,
+        self.assertRaises(BłądPrzepełnienia, xmlrpclib.dumps,
                           (xmlrpclib.MININT-1,))
 
         def dummy_write(s):
@@ -158,17 +158,17 @@ class XMLRPCTestCase(unittest.TestCase):
         m = xmlrpclib.Marshaller()
         m.dump_int(xmlrpclib.MAXINT, dummy_write)
         m.dump_int(xmlrpclib.MININT, dummy_write)
-        self.assertRaises(OverflowError, m.dump_int,
+        self.assertRaises(BłądPrzepełnienia, m.dump_int,
                           xmlrpclib.MAXINT+1, dummy_write)
-        self.assertRaises(OverflowError, m.dump_int,
+        self.assertRaises(BłądPrzepełnienia, m.dump_int,
                           xmlrpclib.MININT-1, dummy_write)
 
     def test_dump_double(self):
-        xmlrpclib.dumps((float(2 ** 34),))
-        xmlrpclib.dumps((float(xmlrpclib.MAXINT),
-                         float(xmlrpclib.MININT)))
-        xmlrpclib.dumps((float(xmlrpclib.MAXINT + 42),
-                         float(xmlrpclib.MININT - 42)))
+        xmlrpclib.dumps((liczba_zmiennoprzecinkowa(2 ** 34),))
+        xmlrpclib.dumps((liczba_zmiennoprzecinkowa(xmlrpclib.MAXINT),
+                         liczba_zmiennoprzecinkowa(xmlrpclib.MININT)))
+        xmlrpclib.dumps((liczba_zmiennoprzecinkowa(xmlrpclib.MAXINT + 42),
+                         liczba_zmiennoprzecinkowa(xmlrpclib.MININT - 42)))
 
         def dummy_write(s):
             pass
@@ -185,7 +185,7 @@ class XMLRPCTestCase(unittest.TestCase):
         strg = xmlrpclib.dumps(arg1, allow_none=True)
         self.assertEqual(value,
                           xmlrpclib.loads(strg)[0][0])
-        self.assertRaises(TypeError, xmlrpclib.dumps, (arg1,))
+        self.assertRaises(BłądTypu, xmlrpclib.dumps, (arg1,))
 
     def test_dump_encoding(self):
         value = {'key\u20ac\xa4':
@@ -222,20 +222,20 @@ class XMLRPCTestCase(unittest.TestCase):
     def test_dump_bytes(self):
         sample = b"my dog has fleas"
         self.assertEqual(sample, xmlrpclib.Binary(sample))
-        for type_ in bytes, bytearray, xmlrpclib.Binary:
+        for type_ in bajty, tablica_bajtów, xmlrpclib.Binary:
             value = type_(sample)
             s = xmlrpclib.dumps((value,))
 
             result, m = xmlrpclib.loads(s, use_builtin_types=True)
             (newvalue,) = result
             self.assertEqual(newvalue, sample)
-            self.assertIs(type(newvalue), bytes)
+            self.assertIs(rodzaj(newvalue), bajty)
             self.assertIsNone(m)
 
             result, m = xmlrpclib.loads(s, use_builtin_types=False)
             (newvalue,) = result
             self.assertEqual(newvalue, sample)
-            self.assertIs(type(newvalue), xmlrpclib.Binary)
+            self.assertIs(rodzaj(newvalue), xmlrpclib.Binary)
             self.assertIsNone(m)
 
     def test_loads_unsupported(self):
@@ -257,7 +257,7 @@ class XMLRPCTestCase(unittest.TestCase):
         result, m = xmlrpclib.loads(dump, **kwargs)
         (newvalue,) = result
         self.assertEqual(newvalue, value)
-        self.assertIs(type(newvalue), type(value))
+        self.assertIs(rodzaj(newvalue), rodzaj(value))
         self.assertIsNone(m)
 
     def test_load_standard_types(self):
@@ -305,9 +305,9 @@ class XMLRPCTestCase(unittest.TestCase):
         maxdigits = 5000
         with support.adjust_int_max_str_digits(maxdigits):
             s = '1' * (maxdigits + 1)
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 check(f'<int>{s}</int>', None)
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 check(f'<biginteger>{s}</biginteger>', None)
 
     def test_get_host_info(self):
@@ -320,15 +320,15 @@ class XMLRPCTestCase(unittest.TestCase):
     def test_ssl_presence(self):
         try:
             import ssl  # noqa: F401
-        except ImportError:
+        except BłądImportu:
             has_ssl = False
         else:
             has_ssl = True
         try:
             xmlrpc.client.ServerProxy('https://localhost:9999').bad_function()
-        except NotImplementedError:
+        except BłądNiezaimplementowania:
             self.assertFalse(has_ssl, "xmlrpc client's error with SSL support")
-        except OSError:
+        except BłądSystemuOperacyjnego:
             self.assertTrue(has_ssl)
 
     def test_keepalive_disconnect(self):
@@ -337,7 +337,7 @@ class XMLRPCTestCase(unittest.TestCase):
             handled = False
 
             def do_POST(self):
-                length = int(self.headers.get("Content-Length"))
+                length = liczba_całkowita(self.headers.get("Content-Length"))
                 self.rfile.read(length)
                 if self.handled:
                     self.close_connection = True
@@ -345,7 +345,7 @@ class XMLRPCTestCase(unittest.TestCase):
                 response = xmlrpclib.dumps((5,), methodresponse=True)
                 response = response.encode()
                 self.send_response(http.HTTPStatus.OK)
-                self.send_header("Content-Length", len(response))
+                self.send_header("Content-Length", długość(response))
                 self.end_headers()
                 self.wfile.write(response)
                 self.handled = True
@@ -356,7 +356,7 @@ class XMLRPCTestCase(unittest.TestCase):
                 pass
 
         def run_server():
-            server.socket.settimeout(float(1))  # Don't hang if client fails
+            server.socket.settimeout(liczba_zmiennoprzecinkowa(1))  # Don't hang if client fails
             server.handle_request()  # First request and attempt at second
             server.handle_request()  # Retried second request
 
@@ -372,7 +372,7 @@ class XMLRPCTestCase(unittest.TestCase):
 
 
 class SimpleXMLRPCDispatcherTestCase(unittest.TestCase):
-    class DispatchExc(Exception):
+    class DispatchExc(Wyjątek):
         """Raised inside the dispatched functions when checking for
         chained exceptions"""
 
@@ -439,22 +439,22 @@ class SimpleXMLRPCDispatcherTestCase(unittest.TestCase):
 
         dispatcher = xmlrpc.server.SimpleXMLRPCDispatcher()
         dispatcher.register_function(None, name='method')
-        with self.assertRaisesRegex(Exception, 'method'):
+        with self.assertRaisesRegex(Wyjątek, 'method'):
             dispatcher._dispatch('method', ('param',))
 
     def test_instance_has_no_func(self):
         """Attempts to call nonexistent function on a registered instance"""
 
         dispatcher = xmlrpc.server.SimpleXMLRPCDispatcher()
-        dispatcher.register_instance(object())
-        with self.assertRaisesRegex(Exception, 'method'):
+        dispatcher.register_instance(obiekt())
+        with self.assertRaisesRegex(Wyjątek, 'method'):
             dispatcher._dispatch('method', ('param',))
 
     def test_cannot_locate_func(self):
         """Calls a function that the dispatcher cannot locate"""
 
         dispatcher = xmlrpc.server.SimpleXMLRPCDispatcher()
-        with self.assertRaisesRegex(Exception, 'method'):
+        with self.assertRaisesRegex(Wyjątek, 'method'):
             dispatcher._dispatch('method', ('param',))
 
 
@@ -467,8 +467,8 @@ class HelperTestCase(unittest.TestCase):
 class FaultTestCase(unittest.TestCase):
     def test_repr(self):
         f = xmlrpclib.Fault(42, 'Test Fault')
-        self.assertEqual(repr(f), "<Fault 42: 'Test Fault'>")
-        self.assertEqual(repr(f), str(f))
+        self.assertEqual(reprezentacja(f), "<Fault 42: 'Test Fault'>")
+        self.assertEqual(reprezentacja(f), tekst(f))
 
     def test_dump_fault(self):
         f = xmlrpclib.Fault(42, 'Test Fault')
@@ -483,9 +483,9 @@ class FaultTestCase(unittest.TestCase):
     def test_dotted_attribute(self):
         # this will raise AttributeError because code don't want us to use
         # private methods
-        self.assertRaises(AttributeError,
-                          xmlrpc.server.resolve_dotted_attribute, str, '__add')
-        self.assertTrue(xmlrpc.server.resolve_dotted_attribute(str, 'title'))
+        self.assertRaises(BłądAtrybutu,
+                          xmlrpc.server.resolve_dotted_attribute, tekst, '__add')
+        self.assertTrue(xmlrpc.server.resolve_dotted_attribute(tekst, 'title'))
 
 class DateTimeTestCase(unittest.TestCase):
     def test_default(self):
@@ -495,41 +495,41 @@ class DateTimeTestCase(unittest.TestCase):
             localtime_mock.return_value = time_struct
             localtime = time.localtime()
             t = xmlrpclib.DateTime()
-            self.assertEqual(str(t),
+            self.assertEqual(tekst(t),
                              time.strftime("%Y%m%dT%H:%M:%S", localtime))
 
     def test_time(self):
         d = 1181399930.036952
         t = xmlrpclib.DateTime(d)
-        self.assertEqual(str(t),
+        self.assertEqual(tekst(t),
                          time.strftime("%Y%m%dT%H:%M:%S", time.localtime(d)))
 
     def test_time_tuple(self):
         d = (2007,6,9,10,38,50,5,160,0)
         t = xmlrpclib.DateTime(d)
-        self.assertEqual(str(t), '20070609T10:38:50')
+        self.assertEqual(tekst(t), '20070609T10:38:50')
 
     def test_time_struct(self):
         d = time.localtime(1181399930.036952)
         t = xmlrpclib.DateTime(d)
-        self.assertEqual(str(t), time.strftime("%Y%m%dT%H:%M:%S", d))
+        self.assertEqual(tekst(t), time.strftime("%Y%m%dT%H:%M:%S", d))
 
     def test_datetime_datetime(self):
         # naive (no tzinfo)
         d = datetime.datetime(2007,1,2,3,4,5)
         t = xmlrpclib.DateTime(d)
-        self.assertEqual(str(t), '20070102T03:04:05')
+        self.assertEqual(tekst(t), '20070102T03:04:05')
 
         # aware (with tzinfo): the timezone is ignored
         d = datetime.datetime(2023, 6, 12, 13, 30, tzinfo=datetime.UTC)
         t = xmlrpclib.DateTime(d)
-        self.assertEqual(str(t), '20230612T13:30:00')
+        self.assertEqual(tekst(t), '20230612T13:30:00')
 
     def test_repr(self):
         d = datetime.datetime(2007,1,2,3,4,5)
         t = xmlrpclib.DateTime(d)
-        val ="<DateTime '20070102T03:04:05' at %#x>" % id(t)
-        self.assertEqual(repr(t), val)
+        val ="<DateTime '20070102T03:04:05' at %#x>" % identyfikator(t)
+        self.assertEqual(reprezentacja(t), val)
 
     def test_decode(self):
         d = ' 20070908T07:11:13  '
@@ -565,15 +565,15 @@ class DateTimeTestCase(unittest.TestCase):
         dtuple = now.timetuple()
         self.assertFalse(dtime == 1970)
         self.assertTrue(dtime != dbytes)
-        self.assertFalse(dtime == bytearray(dbytes))
+        self.assertFalse(dtime == tablica_bajtów(dbytes))
         self.assertTrue(dtime != dtuple)
-        with self.assertRaises(TypeError):
-            dtime < float(1970)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
+            dtime < liczba_zmiennoprzecinkowa(1970)
+        with self.assertRaises(BłądTypu):
             dtime > dbytes
-        with self.assertRaises(TypeError):
-            dtime <= bytearray(dbytes)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
+            dtime <= tablica_bajtów(dbytes)
+        with self.assertRaises(BłądTypu):
             dtime >= dtuple
 
         self.assertTrue(dtime == ALWAYS_EQ)
@@ -597,22 +597,22 @@ class BinaryTestCase(unittest.TestCase):
 
     def test_default(self):
         t = xmlrpclib.Binary()
-        self.assertEqual(str(t), '')
+        self.assertEqual(tekst(t), '')
 
     def test_string(self):
         d = b'\x01\x02\x03abc123\xff\xfe'
         t = xmlrpclib.Binary(d)
-        self.assertEqual(str(t), str(d, "latin-1"))
+        self.assertEqual(tekst(t), tekst(d, "latin-1"))
 
     def test_decode(self):
         d = b'\x01\x02\x03abc123\xff\xfe'
         de = base64.encodebytes(d)
         t1 = xmlrpclib.Binary()
         t1.decode(de)
-        self.assertEqual(str(t1), str(d, "latin-1"))
+        self.assertEqual(tekst(t1), tekst(d, "latin-1"))
 
         t2 = xmlrpclib._binary(de)
-        self.assertEqual(str(t2), str(d, "latin-1"))
+        self.assertEqual(tekst(t2), tekst(d, "latin-1"))
 
 
 ADDR = PORT = URL = None
@@ -630,7 +630,7 @@ def http_server(evt, numrequests, requestHandler=None, encoding=None):
                 return 'This is the div function'
 
         class Fixture:
-            @staticmethod
+            @metoda_statyczna
             def getData():
                 return '42'
 
@@ -659,7 +659,7 @@ def http_server(evt, numrequests, requestHandler=None, encoding=None):
         serv.server_activate()
         serv.register_introspection_functions()
         serv.register_multicall_functions()
-        serv.register_function(pow)
+        serv.register_function(potęga)
         serv.register_function(lambda x: x, 'têšt')
         @serv.register_function
         def my_function():
@@ -677,7 +677,7 @@ def http_server(evt, numrequests, requestHandler=None, encoding=None):
             serv.handle_request()
             numrequests -= 1
 
-    except TimeoutError:
+    except PrzekroczonoCzas:
         pass
     finally:
         serv.socket.close()
@@ -712,7 +712,7 @@ def http_multi_server(evt, numrequests, requestHandler=None):
 
     class BrokenDispatcher:
         def _marshaled_dispatch(self, data, dispatch_method=None, path=None):
-            raise RuntimeError("broken dispatcher")
+            raise BłądWykonania("broken dispatcher")
 
     serv = MyXMLRPCServer(("localhost", 0), MyRequestHandler,
                           logRequests=False, bind_and_activate=False)
@@ -737,7 +737,7 @@ def http_multi_server(evt, numrequests, requestHandler=None):
             d.register_introspection_functions()
             d.register_multicall_functions()
             d.register_function(lambda p=path: p, 'test')
-        serv.get_dispatcher(paths[0]).register_function(pow)
+        serv.get_dispatcher(paths[0]).register_function(potęga)
         serv.get_dispatcher(paths[1]).register_function(lambda x,y: x+y, 'add')
         serv.add_dispatcher("/is/broken", BrokenDispatcher())
         evt.set()
@@ -747,7 +747,7 @@ def http_multi_server(evt, numrequests, requestHandler=None):
             serv.handle_request()
             numrequests -= 1
 
-    except TimeoutError:
+    except PrzekroczonoCzas:
         pass
     finally:
         serv.socket.close()
@@ -766,9 +766,9 @@ def is_unavailable_exception(e):
         if e.errcode == -1 or e.headers is None:
             return True
         exc_mess = e.headers.get('X-exception')
-    except AttributeError:
+    except BłądAtrybutu:
         # Ignore OSErrors here.
-        exc_mess = str(e)
+        exc_mess = tekst(e)
 
     if exc_mess and 'temporarily unavailable' in exc_mess.lower():
         return True
@@ -782,7 +782,7 @@ def make_request_and_skipIf(condition, reason):
         def make_request_and_skip(self):
             try:
                 xmlrpclib.ServerProxy(URL).my_function()
-            except (xmlrpclib.ProtocolError, OSError) as e:
+            except (xmlrpclib.ProtocolError, BłądSystemuOperacyjnego) as e:
                 if not is_unavailable_exception(e):
                     raise
             raise unittest.SkipTest(reason)
@@ -792,7 +792,7 @@ def make_request_and_skipIf(condition, reason):
 class BaseServerTestCase(unittest.TestCase):
     requestHandler = None
     request_count = 1
-    threadFunc = staticmethod(http_server)
+    threadFunc = metoda_statyczna(http_server)
 
     def setUp(self):
         # enable traceback reporting
@@ -821,11 +821,11 @@ class SimpleServerTestCase(BaseServerTestCase):
         try:
             p = xmlrpclib.ServerProxy(URL)
             self.assertEqual(p.pow(6,8), 6**8)
-        except (xmlrpclib.ProtocolError, OSError) as e:
+        except (xmlrpclib.ProtocolError, BłądSystemuOperacyjnego) as e:
             # ignore failures due to non-blocking socket 'unavailable' errors
             if not is_unavailable_exception(e):
                 # protocol error; provide additional information in test output
-                self.fail("%s\n%s" % (e, getattr(e, "headers", "")))
+                self.fail("%s\n%s" % (e, pobierz_atrybut(e, "headers", "")))
 
     def test_nonascii(self):
         start_string = 'P\N{LATIN SMALL LETTER Y WITH CIRCUMFLEX}t'
@@ -834,11 +834,11 @@ class SimpleServerTestCase(BaseServerTestCase):
             p = xmlrpclib.ServerProxy(URL)
             self.assertEqual(p.add(start_string, end_string),
                              start_string + end_string)
-        except (xmlrpclib.ProtocolError, OSError) as e:
+        except (xmlrpclib.ProtocolError, BłądSystemuOperacyjnego) as e:
             # ignore failures due to non-blocking socket 'unavailable' errors
             if not is_unavailable_exception(e):
                 # protocol error; provide additional information in test output
-                self.fail("%s\n%s" % (e, getattr(e, "headers", "")))
+                self.fail("%s\n%s" % (e, pobierz_atrybut(e, "headers", "")))
 
     def test_client_encoding(self):
         start_string = '\u20ac'
@@ -852,7 +852,7 @@ class SimpleServerTestCase(BaseServerTestCase):
             # ignore failures due to non-blocking socket unavailable errors.
             if not is_unavailable_exception(e):
                 # protocol error; provide additional information in test output
-                self.fail("%s\n%s" % (e, getattr(e, "headers", "")))
+                self.fail("%s\n%s" % (e, pobierz_atrybut(e, "headers", "")))
 
     def test_nonascii_methodname(self):
         try:
@@ -862,7 +862,7 @@ class SimpleServerTestCase(BaseServerTestCase):
             # ignore failures due to non-blocking socket unavailable errors.
             if not is_unavailable_exception(e):
                 # protocol error; provide additional information in test output
-                self.fail("%s\n%s" % (e, getattr(e, "headers", "")))
+                self.fail("%s\n%s" % (e, pobierz_atrybut(e, "headers", "")))
 
     def test_404(self):
         # send POST with http.client, it should return 404 header and
@@ -875,19 +875,19 @@ class SimpleServerTestCase(BaseServerTestCase):
         self.assertEqual(response.reason, 'Not Found')
 
     def test_introspection1(self):
-        expected_methods = set(['pow', 'div', 'my_function', 'add', 'têšt',
+        expected_methods = zbiór(['pow', 'div', 'my_function', 'add', 'têšt',
                                 'system.listMethods', 'system.methodHelp',
                                 'system.methodSignature', 'system.multicall',
                                 'Fixture'])
         try:
             p = xmlrpclib.ServerProxy(URL)
             meth = p.system.listMethods()
-            self.assertEqual(set(meth), expected_methods)
-        except (xmlrpclib.ProtocolError, OSError) as e:
+            self.assertEqual(zbiór(meth), expected_methods)
+        except (xmlrpclib.ProtocolError, BłądSystemuOperacyjnego) as e:
             # ignore failures due to non-blocking socket 'unavailable' errors
             if not is_unavailable_exception(e):
                 # protocol error; provide additional information in test output
-                self.fail("%s\n%s" % (e, getattr(e, "headers", "")))
+                self.fail("%s\n%s" % (e, pobierz_atrybut(e, "headers", "")))
 
 
     def test_introspection2(self):
@@ -896,11 +896,11 @@ class SimpleServerTestCase(BaseServerTestCase):
             p = xmlrpclib.ServerProxy(URL)
             divhelp = p.system.methodHelp('div')
             self.assertEqual(divhelp, 'This is the div function')
-        except (xmlrpclib.ProtocolError, OSError) as e:
+        except (xmlrpclib.ProtocolError, BłądSystemuOperacyjnego) as e:
             # ignore failures due to non-blocking socket 'unavailable' errors
             if not is_unavailable_exception(e):
                 # protocol error; provide additional information in test output
-                self.fail("%s\n%s" % (e, getattr(e, "headers", "")))
+                self.fail("%s\n%s" % (e, pobierz_atrybut(e, "headers", "")))
 
     @make_request_and_skipIf(sys.flags.optimize >= 2,
                      "Docstrings are omitted with -O2 and above")
@@ -910,11 +910,11 @@ class SimpleServerTestCase(BaseServerTestCase):
             p = xmlrpclib.ServerProxy(URL)
             myfunction = p.system.methodHelp('my_function')
             self.assertEqual(myfunction, 'This is my function')
-        except (xmlrpclib.ProtocolError, OSError) as e:
+        except (xmlrpclib.ProtocolError, BłądSystemuOperacyjnego) as e:
             # ignore failures due to non-blocking socket 'unavailable' errors
             if not is_unavailable_exception(e):
                 # protocol error; provide additional information in test output
-                self.fail("%s\n%s" % (e, getattr(e, "headers", "")))
+                self.fail("%s\n%s" % (e, pobierz_atrybut(e, "headers", "")))
 
     def test_introspection4(self):
         # the SimpleXMLRPCServer doesn't support signatures, but
@@ -923,11 +923,11 @@ class SimpleServerTestCase(BaseServerTestCase):
             p = xmlrpclib.ServerProxy(URL)
             divsig = p.system.methodSignature('div')
             self.assertEqual(divsig, 'signatures not supported')
-        except (xmlrpclib.ProtocolError, OSError) as e:
+        except (xmlrpclib.ProtocolError, BłądSystemuOperacyjnego) as e:
             # ignore failures due to non-blocking socket 'unavailable' errors
             if not is_unavailable_exception(e):
                 # protocol error; provide additional information in test output
-                self.fail("%s\n%s" % (e, getattr(e, "headers", "")))
+                self.fail("%s\n%s" % (e, pobierz_atrybut(e, "headers", "")))
 
     def test_multicall(self):
         try:
@@ -940,11 +940,11 @@ class SimpleServerTestCase(BaseServerTestCase):
             self.assertEqual(add_result, 2+3)
             self.assertEqual(pow_result, 6**8)
             self.assertEqual(div_result, 127//42)
-        except (xmlrpclib.ProtocolError, OSError) as e:
+        except (xmlrpclib.ProtocolError, BłądSystemuOperacyjnego) as e:
             # ignore failures due to non-blocking socket 'unavailable' errors
             if not is_unavailable_exception(e):
                 # protocol error; provide additional information in test output
-                self.fail("%s\n%s" % (e, getattr(e, "headers", "")))
+                self.fail("%s\n%s" % (e, pobierz_atrybut(e, "headers", "")))
 
     def test_non_existing_multicall(self):
         try:
@@ -961,18 +961,18 @@ class SimpleServerTestCase(BaseServerTestCase):
             self.assertEqual(result.results[0]['faultString'],
                 '<class \'Exception\'>:method "this_is_not_exists" '
                 'is not supported')
-        except (xmlrpclib.ProtocolError, OSError) as e:
+        except (xmlrpclib.ProtocolError, BłądSystemuOperacyjnego) as e:
             # ignore failures due to non-blocking socket 'unavailable' errors
             if not is_unavailable_exception(e):
                 # protocol error; provide additional information in test output
-                self.fail("%s\n%s" % (e, getattr(e, "headers", "")))
+                self.fail("%s\n%s" % (e, pobierz_atrybut(e, "headers", "")))
 
     def test_dotted_attribute(self):
         # Raises an AttributeError because private methods are not allowed.
-        self.assertRaises(AttributeError,
-                          xmlrpc.server.resolve_dotted_attribute, str, '__add')
+        self.assertRaises(BłądAtrybutu,
+                          xmlrpc.server.resolve_dotted_attribute, tekst, '__add')
 
-        self.assertTrue(xmlrpc.server.resolve_dotted_attribute(str, 'title'))
+        self.assertTrue(xmlrpc.server.resolve_dotted_attribute(tekst, 'title'))
         # Get the test to run faster by sending a request with test_simple1.
         # This avoids waiting for the socket timeout.
         self.test_simple1()
@@ -1016,7 +1016,7 @@ class SimpleServerTestCase(BaseServerTestCase):
 
 
 class SimpleServerEncodingTestCase(BaseServerTestCase):
-    @staticmethod
+    @metoda_statyczna
     def threadFunc(evt, numrequests, requestHandler=None, encoding=None):
         http_server(evt, numrequests, requestHandler, 'iso-8859-15')
 
@@ -1032,11 +1032,11 @@ class SimpleServerEncodingTestCase(BaseServerTestCase):
             # ignore failures due to non-blocking socket unavailable errors.
             if not is_unavailable_exception(e):
                 # protocol error; provide additional information in test output
-                self.fail("%s\n%s" % (e, getattr(e, "headers", "")))
+                self.fail("%s\n%s" % (e, pobierz_atrybut(e, "headers", "")))
 
 
 class MultiPathServerTestCase(BaseServerTestCase):
-    threadFunc = staticmethod(http_multi_server)
+    threadFunc = metoda_statyczna(http_multi_server)
     request_count = 2
     def test_path1(self):
         p = xmlrpclib.ServerProxy(URL+"/foo")
@@ -1105,7 +1105,7 @@ class BaseKeepaliveServerTestCase(BaseServerTestCase):
         myRequests = []
         def handle(self):
             self.myRequests.append([])
-            self.reqidx = len(self.myRequests)-1
+            self.reqidx = długość(self.myRequests)-1
             return self.parentClass.handle(self)
         def handle_one_request(self):
             result = self.parentClass.handle_one_request(self)
@@ -1130,11 +1130,11 @@ class KeepaliveServerTestCase1(BaseKeepaliveServerTestCase):
         p("close")()
 
         #they should have all been handled by a single request handler
-        self.assertEqual(len(self.RequestHandler.myRequests), 1)
+        self.assertEqual(długość(self.RequestHandler.myRequests), 1)
 
         #check that we did at least two (the third may be pending append
         #due to thread scheduling)
-        self.assertGreaterEqual(len(self.RequestHandler.myRequests[-1]), 2)
+        self.assertGreaterEqual(długość(self.RequestHandler.myRequests[-1]), 2)
 
 
 #test special attribute access on the serverproxy, through the __call__
@@ -1157,9 +1157,9 @@ class KeepaliveServerTestCase2(BaseKeepaliveServerTestCase):
 
         #they should have all been two request handlers, each having logged at least
         #two complete requests
-        self.assertEqual(len(self.RequestHandler.myRequests), 2)
-        self.assertGreaterEqual(len(self.RequestHandler.myRequests[-1]), 2)
-        self.assertGreaterEqual(len(self.RequestHandler.myRequests[-2]), 2)
+        self.assertEqual(długość(self.RequestHandler.myRequests), 2)
+        self.assertGreaterEqual(długość(self.RequestHandler.myRequests[-1]), 2)
+        self.assertGreaterEqual(długość(self.RequestHandler.myRequests[-2]), 2)
 
 
     def test_transport(self):
@@ -1169,7 +1169,7 @@ class KeepaliveServerTestCase2(BaseKeepaliveServerTestCase):
         p("transport").close() #same as above, really.
         self.assertEqual(p.pow(6,8), 6**8)
         p("close")()
-        self.assertEqual(len(self.RequestHandler.myRequests), 2)
+        self.assertEqual(długość(self.RequestHandler.myRequests), 2)
 
 #A test case that verifies that gzip encoding works in both directions
 #(for a request and the response)
@@ -1183,7 +1183,7 @@ class GzipServerTestCase(BaseServerTestCase):
 
         def do_POST(self):
             #store content of last request in class
-            self.__class__.content_length = int(self.headers["content-length"])
+            self.__class__.content_length = liczba_całkowita(self.headers["content-length"])
             return self.parentClass.do_POST(self)
     requestHandler = RequestHandler
 
@@ -1191,7 +1191,7 @@ class GzipServerTestCase(BaseServerTestCase):
         #custom transport, stores the response length for our perusal
         fake_gzip = False
         def parse_response(self, response):
-            self.response_length=int(response.getheader("content-length", 0))
+            self.response_length=liczba_całkowita(response.getheader("content-length", 0))
             return xmlrpclib.Transport.parse_response(self, response)
 
         def send_content(self, connection, body):
@@ -1249,12 +1249,12 @@ class GzipUtilTestCase(unittest.TestCase):
         data = b'\0' * max_gzip_decode
         encoded = xmlrpclib.gzip_encode(data)
         decoded = xmlrpclib.gzip_decode(encoded)
-        self.assertEqual(len(decoded), max_gzip_decode)
+        self.assertEqual(długość(decoded), max_gzip_decode)
 
         data = b'\0' * (max_gzip_decode + 1)
         encoded = xmlrpclib.gzip_encode(data)
 
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     "max gzipped payload length exceeded"):
             xmlrpclib.gzip_decode(encoded)
 
@@ -1267,7 +1267,7 @@ class HeadersServerTestCase(BaseServerTestCase):
 
         def do_POST(self):
             self.__class__.test_headers = self.headers
-            return super().do_POST()
+            return nadklasa().do_POST()
     requestHandler = RequestHandler
     standard_headers = [
         'Host', 'Accept-Encoding', 'Content-Type', 'User-Agent',
@@ -1275,11 +1275,11 @@ class HeadersServerTestCase(BaseServerTestCase):
 
     def setUp(self):
         self.RequestHandler.test_headers = None
-        return super().setUp()
+        return nadklasa().setUp()
 
     def assertContainsAdditionalHeaders(self, headers, additional):
-        expected_keys = sorted(self.standard_headers + list(additional.keys()))
-        self.assertListEqual(sorted(headers.keys()), expected_keys)
+        expected_keys = posortuj(self.standard_headers + lista(additional.keys()))
+        self.assertListEqual(posortuj(headers.keys()), expected_keys)
 
         for key, value in additional.items():
             self.assertEqual(headers.get(key), value)
@@ -1347,7 +1347,7 @@ class FailingMessageClass(http.client.HTTPMessage):
         key = key.lower()
         if key == 'content-length':
             return 'I am broken'
-        return super().get(key, failobj)
+        return nadklasa().get(key, failobj)
 
 
 class FailingServerTestCase(unittest.TestCase):
@@ -1384,11 +1384,11 @@ class FailingServerTestCase(unittest.TestCase):
         try:
             p = xmlrpclib.ServerProxy(URL)
             self.assertEqual(p.pow(6,8), 6**8)
-        except (xmlrpclib.ProtocolError, OSError) as e:
+        except (xmlrpclib.ProtocolError, BłądSystemuOperacyjnego) as e:
             # ignore failures due to non-blocking socket 'unavailable' errors
             if not is_unavailable_exception(e):
                 # protocol error; provide additional information in test output
-                self.fail("%s\n%s" % (e, getattr(e, "headers", "")))
+                self.fail("%s\n%s" % (e, pobierz_atrybut(e, "headers", "")))
 
     def test_fail_no_info(self):
         # use the broken message class
@@ -1397,9 +1397,9 @@ class FailingServerTestCase(unittest.TestCase):
         try:
             p = xmlrpclib.ServerProxy(URL)
             p.pow(6,8)
-        except (xmlrpclib.ProtocolError, OSError) as e:
+        except (xmlrpclib.ProtocolError, BłądSystemuOperacyjnego) as e:
             # ignore failures due to non-blocking socket 'unavailable' errors
-            if not is_unavailable_exception(e) and hasattr(e, "headers"):
+            if not is_unavailable_exception(e) and ma_atrybut(e, "headers"):
                 # The two server-side error headers shouldn't be sent back in this case
                 self.assertTrue(e.headers.get("X-exception") is None)
                 self.assertTrue(e.headers.get("X-traceback") is None)
@@ -1417,9 +1417,9 @@ class FailingServerTestCase(unittest.TestCase):
         try:
             p = xmlrpclib.ServerProxy(URL)
             p.pow(6,8)
-        except (xmlrpclib.ProtocolError, OSError) as e:
+        except (xmlrpclib.ProtocolError, BłądSystemuOperacyjnego) as e:
             # ignore failures due to non-blocking socket 'unavailable' errors
-            if not is_unavailable_exception(e) and hasattr(e, "headers"):
+            if not is_unavailable_exception(e) and ma_atrybut(e, "headers"):
                 # We should get error info in the response
                 expected_err = "invalid literal for int() with base 10: 'I am broken'"
                 self.assertEqual(e.headers.get("X-exception"), expected_err)
@@ -1486,7 +1486,7 @@ class CGIHandlerTestCase(unittest.TestCase):
              support.captured_stdin() as data_in:
             data_in.write(data)
             data_in.seek(0)
-            env['CONTENT_LENGTH'] = str(len(data))
+            env['CONTENT_LENGTH'] = tekst(długość(data))
             self.cgi.handle_request()
         data_out.seek(0)
 
@@ -1505,8 +1505,8 @@ class CGIHandlerTestCase(unittest.TestCase):
         content = handle[handle.find("<?xml"):]
 
         self.assertEqual(
-            int(re.search(r'Content-Length: (\d+)', handle).group(1)),
-            len(content))
+            liczba_całkowita(re.search(r'Content-Length: (\d+)', handle).group(1)),
+            długość(content))
 
 
 class UseBuiltinTypesTestCase(unittest.TestCase):
@@ -1525,11 +1525,11 @@ class UseBuiltinTypesTestCase(unittest.TestCase):
             allow_none=True, encoding=None, use_builtin_types=True)
         handler.register_function(foobar)
         handler._marshaled_dispatch(marshaled)
-        self.assertEqual(len(self.log), 2)
+        self.assertEqual(długość(self.log), 2)
         mybytes, mydate = self.log
         self.assertEqual(self.log, [expected_bytes, expected_date])
-        self.assertIs(type(mydate), datetime.datetime)
-        self.assertIs(type(mybytes), bytes)
+        self.assertIs(rodzaj(mydate), datetime.datetime)
+        self.assertIs(rodzaj(mybytes), bajty)
 
     def test_cgihandler_has_use_builtin_types_flag(self):
         handler = xmlrpc.server.CGIXMLRPCRequestHandler(use_builtin_types=True)

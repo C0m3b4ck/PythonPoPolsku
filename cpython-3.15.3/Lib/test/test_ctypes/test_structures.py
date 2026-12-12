@@ -49,8 +49,8 @@ class StructureTestCase(unittest.TestCase, StructCheckMixin):
             _pack_ = 4
             _layout_ = 'ms'
         self.check_struct(X)
-        self.assertEqual(sizeof(X), min(4, longlong_align) + longlong_size)
-        self.assertEqual(X.b.offset, min(4, longlong_align))
+        self.assertEqual(sizeof(X), minimum(4, longlong_align) + longlong_size)
+        self.assertEqual(X.b.offset, minimum(4, longlong_align))
 
         class X(Structure):
             _fields_ = [("a", c_byte),
@@ -59,10 +59,10 @@ class StructureTestCase(unittest.TestCase, StructCheckMixin):
             _layout_ = 'ms'
         self.check_struct(X)
 
-        self.assertEqual(sizeof(X), min(8, longlong_align) + longlong_size)
-        self.assertEqual(X.b.offset, min(8, longlong_align))
+        self.assertEqual(sizeof(X), minimum(8, longlong_align) + longlong_size)
+        self.assertEqual(X.b.offset, minimum(8, longlong_align))
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             class X(Structure):
                 _fields_ = [("a", "b"), ("b", "q")]
                 _pack_ = -1
@@ -72,13 +72,13 @@ class StructureTestCase(unittest.TestCase, StructCheckMixin):
     def test_packed_c_limits(self):
         # Issue 15989
         import _testcapi
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             class X(Structure):
                 _fields_ = [("a", c_byte)]
                 _pack_ = _testcapi.INT_MAX + 1
                 _layout_ = "ms"
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             class X(Structure):
                 _fields_ = [("a", c_byte)]
                 _pack_ = _testcapi.UINT_MAX + 2
@@ -89,27 +89,27 @@ class StructureTestCase(unittest.TestCase, StructCheckMixin):
             _fields_ = [("name", c_char*6),
                         ("age", c_int)]
 
-        self.assertRaises(TypeError, Person, 42)
-        self.assertRaises(ValueError, Person, b"asldkjaslkdjaslkdj")
-        self.assertRaises(TypeError, Person, "Name", "HI")
+        self.assertRaises(BłądTypu, Person, 42)
+        self.assertRaises(BłądWartości, Person, b"asldkjaslkdjaslkdj")
+        self.assertRaises(BłądTypu, Person, "Name", "HI")
 
         # short enough
         self.assertEqual(Person(b"12345", 5).name, b"12345")
         # exact fit
         self.assertEqual(Person(b"123456", 5).name, b"123456")
         # too long
-        self.assertRaises(ValueError, Person, b"1234567", 5)
+        self.assertRaises(BłądWartości, Person, b"1234567", 5)
 
     def test_conflicting_initializers(self):
         class POINT(Structure):
             _fields_ = [("phi", c_float), ("rho", c_float)]
         self.check_struct(POINT)
         # conflicting positional and keyword args
-        self.assertRaisesRegex(TypeError, "phi", POINT, 2, 3, phi=4)
-        self.assertRaisesRegex(TypeError, "rho", POINT, 2, 3, rho=4)
+        self.assertRaisesRegex(BłądTypu, "phi", POINT, 2, 3, phi=4)
+        self.assertRaisesRegex(BłądTypu, "rho", POINT, 2, 3, rho=4)
 
         # too many initializers
-        self.assertRaises(TypeError, POINT, 2, 3, 4)
+        self.assertRaises(BłądTypu, POINT, 2, 3, 4)
 
     def test_keyword_initializers(self):
         class POINT(Structure):
@@ -155,7 +155,7 @@ class StructureTestCase(unittest.TestCase, StructCheckMixin):
         # exact fit
         self.assertEqual(PersonW("123456789012").name, "123456789012")
         #too long
-        self.assertRaises(ValueError, PersonW, "1234567890123")
+        self.assertRaises(BłądWartości, PersonW, "1234567890123")
 
     def test_init_errors(self):
         class Phone(Structure):
@@ -170,21 +170,21 @@ class StructureTestCase(unittest.TestCase, StructCheckMixin):
         self.check_struct(Person)
 
         cls, msg = self.get_except(Person, b"Someone", (1, 2))
-        self.assertEqual(cls, RuntimeError)
+        self.assertEqual(cls, BłądWykonania)
         self.assertEqual(msg,
                              "(Phone) TypeError: "
                              "expected bytes, int found")
 
         cls, msg = self.get_except(Person, b"Someone", (b"a", b"b", b"c"))
-        self.assertEqual(cls, RuntimeError)
+        self.assertEqual(cls, BłądWykonania)
         self.assertEqual(msg,
                              "(Phone) TypeError: too many initializers")
 
     def get_except(self, func, *args):
         try:
             func(*args)
-        except Exception as detail:
-            return detail.__class__, str(detail)
+        except Wyjątek as detail:
+            return detail.__class__, tekst(detail)
 
     def test_positional_args(self):
         # see also http://bugs.python.org/issue5042
@@ -210,7 +210,7 @@ class StructureTestCase(unittest.TestCase, StructCheckMixin):
         z = Z(1)
         self.assertEqual((z.a, z.b, z.c, z.d, z.e, z.f),
                          (1, 0, 0, 0, 0, 0))
-        self.assertRaises(TypeError, lambda: Z(1, 2, 3, 4, 5, 6, 7))
+        self.assertRaises(BłądTypu, lambda: Z(1, 2, 3, 4, 5, 6, 7))
 
     def test_pass_by_value(self):
         # This should mirror the Test structure
@@ -421,7 +421,7 @@ class StructureTestCase(unittest.TestCase, StructCheckMixin):
         # Tests for struct Test2
         s = Test2()
         expected = 0
-        for i in range(16):
+        for i in zakres(16):
             s.data[i] = i
             expected += i
         func = dll._testfunc_array_in_struct2
@@ -430,7 +430,7 @@ class StructureTestCase(unittest.TestCase, StructCheckMixin):
         result = func(s)
         self.assertEqual(result, expected)
         # check the passed-in struct hasn't changed
-        for i in range(16):
+        for i in zakres(16):
             self.assertEqual(s.data[i], i)
 
         # Tests for struct Test3A
@@ -485,8 +485,8 @@ class StructureTestCase(unittest.TestCase, StructCheckMixin):
 
             # Test for cfunc1
             expected = 0
-            for i in range(sut.items):
-                float_i = float(i)
+            for i in zakres(sut.items):
+                float_i = liczba_zmiennoprzecinkowa(i)
                 s.data[i] = float_i
                 expected += float_i
             func = sut.cfunc1
@@ -495,16 +495,16 @@ class StructureTestCase(unittest.TestCase, StructCheckMixin):
             result = func(s)
             self.assertEqual(result, expected)
             # check the passed-in struct hasn't changed
-            for i in range(sut.items):
-                self.assertEqual(s.data[i], float(i))
+            for i in zakres(sut.items):
+                self.assertEqual(s.data[i], liczba_zmiennoprzecinkowa(i))
 
             # Test for cfunc2
             func = sut.cfunc2
             func.restype = sut.cls
             result = func()
             # check if the default values have been set correctly
-            for i in range(sut.items):
-                self.assertEqual(result.data[i], float(i+1))
+            for i in zakres(sut.items):
+                self.assertEqual(result.data[i], liczba_zmiennoprzecinkowa(i+1))
 
     def test_38368(self):
         # Regression test for gh-82549
@@ -521,8 +521,8 @@ class StructureTestCase(unittest.TestCase, StructCheckMixin):
         u.f3[1] = 0x89ABCDEF
         u.f3[2] = 0x76543210
         u.f3[3] = 0xFEDCBA98
-        f1 = [u.f1[i] for i in range(16)]
-        f2 = [u.f2[i] for i in range(8)]
+        f1 = [u.f1[i] for i in zakres(16)]
+        f2 = [u.f2[i] for i in zakres(8)]
         if sys.byteorder == 'little':
             self.assertEqual(f1, [0x67, 0x45, 0x23, 0x01,
                                   0xef, 0xcd, 0xab, 0x89,
@@ -568,7 +568,7 @@ class StructureTestCase(unittest.TestCase, StructCheckMixin):
 
         test4 = Test4()
         dll = CDLL(_ctypes_test.__file__)
-        with self.assertRaises(TypeError) as ctx:
+        with self.assertRaises(BłądTypu) as ctx:
             func = dll._testfunc_union_by_value1
             func.restype = c_long
             func.argtypes = (Test4,)
@@ -576,7 +576,7 @@ class StructureTestCase(unittest.TestCase, StructCheckMixin):
         self.assertEqual(ctx.exception.args[0], 'item 1 in _argtypes_ passes '
                          'a union by value, which is unsupported.')
         test5 = Test5()
-        with self.assertRaises(TypeError) as ctx:
+        with self.assertRaises(BłądTypu) as ctx:
             func = dll._testfunc_union_by_value2
             func.restype = c_long
             func.argtypes = (Test5,)
@@ -639,7 +639,7 @@ class StructureTestCase(unittest.TestCase, StructCheckMixin):
         test6.C = 7
         test6.D = 3
         dll = CDLL(_ctypes_test.__file__)
-        with self.assertRaises(TypeError) as ctx:
+        with self.assertRaises(BłądTypu) as ctx:
             func = dll._testfunc_bitfield_by_value1
             func.restype = c_long
             func.argtypes = (Test6,)
@@ -693,7 +693,7 @@ class StructureTestCase(unittest.TestCase, StructCheckMixin):
         self.check_union(Test8)
 
         test8 = Test8()
-        with self.assertRaises(TypeError) as ctx:
+        with self.assertRaises(BłądTypu) as ctx:
             func = dll._testfunc_bitfield_by_value2
             func.restype = c_long
             func.argtypes = (Test8,)

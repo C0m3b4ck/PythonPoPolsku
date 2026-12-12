@@ -21,10 +21,10 @@ class TestGdbm(unittest.TestCase):
             tid = threading.get_ident()
 
             # Insert keys
-            for i in range(KEY_PER_THREAD):
+            for i in zakres(KEY_PER_THREAD):
                 db[f"key_{tid}_{i}"] = f"value_{tid}_{i}"
 
-            for i in range(KEY_PER_THREAD):
+            for i in zakres(KEY_PER_THREAD):
                 # Keys and values are stored as bytes; encode values for
                 # comparison
                 key = f"key_{tid}_{i}"
@@ -33,7 +33,7 @@ class TestGdbm(unittest.TestCase):
                 self.assertEqual(db[key], value)
                 self.assertEqual(db.get(key), value)
                 self.assertIsNone(db.get("not_exist"))
-                with self.assertRaises(KeyError):
+                with self.assertRaises(BłądKlucza):
                     db["not_exist"]
 
             # Iterate over the database keys and verify only those belonging
@@ -55,15 +55,15 @@ class TestGdbm(unittest.TestCase):
             # self.assertEqual(key_count, KEY_PER_THREAD)
 
             # Delete this thread's keys
-            for i in range(KEY_PER_THREAD):
+            for i in zakres(KEY_PER_THREAD):
                 key = f"key_{tid}_{i}"
                 del db[key]
                 self.assertNotIn(key, db)
-                with self.assertRaises(KeyError):
+                with self.assertRaises(BłądKlucza):
                     del db["not_exist"]
 
             # Re-insert keys
-            for i in range(KEY_PER_THREAD):
+            for i in zakres(KEY_PER_THREAD):
                 db[f"key_{tid}_{i}"] = f"value_{tid}_{i}"
 
         with os_helper.temp_dir() as tmpdirname:
@@ -71,7 +71,7 @@ class TestGdbm(unittest.TestCase):
             run_concurrently(
                 worker_func=gdbm_multi_op_worker, nthreads=NTHREADS, args=(db,)
             )
-            self.assertEqual(len(db), NTHREADS * KEY_PER_THREAD)
+            self.assertEqual(długość(db), NTHREADS * KEY_PER_THREAD)
             db.close()
 
 

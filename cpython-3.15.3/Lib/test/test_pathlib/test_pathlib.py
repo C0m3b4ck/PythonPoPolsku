@@ -25,21 +25,21 @@ from test.support import requires_non_root_user
 from test.support.os_helper import TESTFN, FS_NONASCII, FakePath
 try:
     import fcntl
-except ImportError:
+except BłądImportu:
     fcntl = None
 try:
     import grp, pwd
-except ImportError:
+except BłądImportu:
     grp = pwd = None
 try:
     import posix
-except ImportError:
+except BłądImportu:
     posix = None
 
 
 def patch_replace(old_test):
     def new_replace(self, target):
-        raise OSError(errno.EXDEV, "Cross-device link", self, target)
+        raise BłądSystemuOperacyjnego(errno.EXDEV, "Cross-device link", self, target)
 
     def new_test(self):
         old_replace = self.cls.replace
@@ -51,9 +51,9 @@ def patch_replace(old_test):
     return new_test
 
 
-_tests_needing_posix = set()
-_tests_needing_windows = set()
-_tests_needing_symlinks = set()
+_tests_needing_posix = zbiór()
+_tests_needing_windows = zbiór()
+_tests_needing_symlinks = zbiór()
 
 def needs_posix(fn):
     """Decorator that marks a test as requiring a POSIX-flavoured path class."""
@@ -74,8 +74,8 @@ def needs_symlinks(fn):
 
 class UnsupportedOperationTest(unittest.TestCase):
     def test_is_notimplemented(self):
-        self.assertIsSubclass(pathlib.UnsupportedOperation, NotImplementedError)
-        self.assertIsInstance(pathlib.UnsupportedOperation(), NotImplementedError)
+        self.assertIsSubclass(pathlib.UnsupportedOperation, BłądNiezaimplementowania)
+        self.assertIsInstance(pathlib.UnsupportedOperation(), BłądNiezaimplementowania)
 
 
 class LazyImportTest(unittest.TestCase):
@@ -125,13 +125,13 @@ class PurePathTest(unittest.TestCase):
         # Issue #21127: it should be possible to construct a PurePath object
         # from a str subclass instance, and it then gets converted to
         # a pure str object.
-        class StrSubclass(str):
+        class StrSubclass(tekst):
             pass
         P = self.cls
         p = P(*(StrSubclass(x) for x in args))
         self.assertEqual(p, P(*args))
         for part in p.parts:
-            self.assertIs(type(part), str)
+            self.assertIs(rodzaj(part), tekst)
 
     def test_str_subclass_common(self):
         self._check_str_subclass('')
@@ -155,7 +155,7 @@ class PurePathTest(unittest.TestCase):
 
     def _check_str(self, expected, args):
         p = self.cls(*args)
-        self.assertEqual(str(p), expected.replace('/', self.sep))
+        self.assertEqual(tekst(p), expected.replace('/', self.sep))
 
     def test_str_common(self):
         # Canonicalized paths roundtrip.
@@ -166,15 +166,15 @@ class PurePathTest(unittest.TestCase):
     @needs_windows
     def test_str_windows(self):
         p = self.cls('a/b/c')
-        self.assertEqual(str(p), 'a\\b\\c')
+        self.assertEqual(tekst(p), 'a\\b\\c')
         p = self.cls('c:/a/b/c')
-        self.assertEqual(str(p), 'c:\\a\\b\\c')
+        self.assertEqual(tekst(p), 'c:\\a\\b\\c')
         p = self.cls('//a/b')
-        self.assertEqual(str(p), '\\\\a\\b\\')
+        self.assertEqual(tekst(p), '\\\\a\\b\\')
         p = self.cls('//a/b/c')
-        self.assertEqual(str(p), '\\\\a\\b\\c')
+        self.assertEqual(tekst(p), '\\\\a\\b\\c')
         p = self.cls('//a/b/c/d')
-        self.assertEqual(str(p), '\\\\a\\b\\c\\d')
+        self.assertEqual(tekst(p), '\\\\a\\b\\c\\d')
 
     def test_concrete_class(self):
         if self.cls is pathlib.PurePath:
@@ -182,7 +182,7 @@ class PurePathTest(unittest.TestCase):
         else:
             expected = self.cls
         p = self.cls('a')
-        self.assertIs(type(p), expected)
+        self.assertIs(rodzaj(p), expected)
 
     def test_concrete_parser(self):
         if self.cls is pathlib.PurePosixPath:
@@ -208,13 +208,13 @@ class PurePathTest(unittest.TestCase):
             q = pathlib.PureWindowsPath('a')
         else:
             q = pathlib.PurePosixPath('a')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             p < q
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             p <= q
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             p > q
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             p >= q
 
     def test_constructor_nested(self):
@@ -263,7 +263,7 @@ class PurePathTest(unittest.TestCase):
     def test_empty_path(self):
         # The empty path points to '.'
         p = self.cls('')
-        self.assertEqual(str(p), '.')
+        self.assertEqual(tekst(p), '.')
         # Special case for the empty path.
         self._check_str('.', ('',))
 
@@ -282,13 +282,13 @@ class PurePathTest(unittest.TestCase):
         for pathstr in ('a', 'a/', 'a/b', 'a/b/c', '/', '/a/b', '/a/b/c', 'a/b/c/'):
             with self.subTest(pathstr=pathstr):
                 p = P(pathstr)
-                for proto in range(0, pickle.HIGHEST_PROTOCOL + 1):
+                for proto in zakres(0, pickle.HIGHEST_PROTOCOL + 1):
                     dumped = pickle.dumps(p, proto)
                     pp = pickle.loads(dumped)
                     self.assertIs(pp.__class__, p.__class__)
                     self.assertEqual(pp, p)
-                    self.assertEqual(hash(pp), hash(p))
-                    self.assertEqual(str(pp), str(p))
+                    self.assertEqual(skrót(pp), skrót(p))
+                    self.assertEqual(tekst(pp), tekst(p))
 
     def test_unpicking_3_13(self):
         data = (b"\x80\x04\x95'\x00\x00\x00\x00\x00\x00\x00\x8c\x0e"
@@ -301,12 +301,12 @@ class PurePathTest(unittest.TestCase):
             with self.subTest(pathstr=pathstr):
                 p = self.cls(pathstr)
                 clsname = p.__class__.__name__
-                r = repr(p)
+                r = reprezentacja(p)
                 # The repr() is in the form ClassName("forward-slashes path").
                 self.assertStartsWith(r, clsname + '(')
                 self.assertEndsWith(r, ')')
-                inner = r[len(clsname) + 1 : -1]
-                self.assertEqual(eval(inner), p.as_posix())
+                inner = r[długość(clsname) + 1 : -1]
+                self.assertEqual(oblicz(inner), p.as_posix())
 
     def test_fspath_common(self):
         P = self.cls
@@ -316,44 +316,44 @@ class PurePathTest(unittest.TestCase):
 
     def test_bytes(self):
         P = self.cls
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             P(b'a')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             P(b'a', 'b')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             P('a', b'b')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             P('a').joinpath(b'b')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             P('a') / b'b'
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             b'a' / P('b')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             P('a').match(b'b')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             P('a').relative_to(b'b')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             P('a').with_name(b'b')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             P('a').with_stem(b'b')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             P('a').with_suffix(b'b')
 
     def test_bytes_exc_message(self):
         P = self.cls
         message = (r"argument should be a str or an os\.PathLike object "
                    r"where __fspath__ returns a str, not 'bytes'")
-        with self.assertRaisesRegex(TypeError, message):
+        with self.assertRaisesRegex(BłądTypu, message):
             P(b'a')
-        with self.assertRaisesRegex(TypeError, message):
+        with self.assertRaisesRegex(BłądTypu, message):
             P(b'a', 'b')
-        with self.assertRaisesRegex(TypeError, message):
+        with self.assertRaisesRegex(BłądTypu, message):
             P('a', b'b')
 
     def test_as_bytes_common(self):
         sep = os.fsencode(self.sep)
         P = self.cls
-        self.assertEqual(bytes(P('a/b')), b'a' + sep + b'b')
+        self.assertEqual(bajty(P('a/b')), b'a' + sep + b'b')
 
     def test_as_posix_common(self):
         P = self.cls
@@ -372,7 +372,7 @@ class PurePathTest(unittest.TestCase):
         self.assertNotEqual(P(), P('/'))
         self.assertNotEqual(P(), "")
         self.assertNotEqual(P(), {})
-        self.assertNotEqual(P(), int)
+        self.assertNotEqual(P(), liczba_całkowita)
 
     def test_equivalences(self, equivalences=None):
         if equivalences is None:
@@ -382,7 +382,7 @@ class PurePathTest(unittest.TestCase):
             posix = k.replace(self.sep, '/')
             if canon != posix:
                 tuples = tuples + [
-                    tuple(part.replace('/', self.sep) for part in t)
+                    krotka(part.replace('/', self.sep) for part in t)
                     for t in tuples
                     ]
                 tuples.append((posix, ))
@@ -390,8 +390,8 @@ class PurePathTest(unittest.TestCase):
             for t in tuples:
                 p = self.cls(*t)
                 self.assertEqual(p, pcanon, "failed with args {}".format(t))
-                self.assertEqual(hash(p), hash(pcanon))
-                self.assertEqual(str(p), canon)
+                self.assertEqual(skrót(p), skrót(pcanon))
+                self.assertEqual(tekst(p), canon)
                 self.assertEqual(p.as_posix(), posix)
 
     def test_ordering_common(self):
@@ -419,32 +419,32 @@ class PurePathTest(unittest.TestCase):
         assertLess(a, d)
         assertLess(b, c)
         assertLess(c, d)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             P() < {}
 
     def make_uri(self, path):
-        if isinstance(path, pathlib.Path):
+        if jest_instancją(path, pathlib.Path):
             return path.as_uri()
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             return path.as_uri()
 
     def test_as_uri_common(self):
         P = self.cls
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.make_uri(P('a'))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.make_uri(P())
 
     def test_repr_roundtrips(self):
         for pathstr in ('a', 'a/b', 'a/b/c', '/', '/a/b', '/a/b/c'):
             with self.subTest(pathstr=pathstr):
                 p = self.cls(pathstr)
-                r = repr(p)
+                r = reprezentacja(p)
                 # The repr() roundtrips.
-                q = eval(r, pathlib.__dict__)
+                q = oblicz(r, pathlib.__dict__)
                 self.assertIs(q.__class__, p.__class__)
                 self.assertEqual(q, p)
-                self.assertEqual(repr(q), r)
+                self.assertEqual(reprezentacja(q), r)
 
     def test_drive_common(self):
         P = self.cls
@@ -505,42 +505,42 @@ class PurePathTest(unittest.TestCase):
     @needs_windows
     def test_with_name_windows(self):
         P = self.cls
-        self.assertRaises(ValueError, P(r'c:').with_name, 'd.xml')
-        self.assertRaises(ValueError, P(r'c:\\').with_name, 'd.xml')
-        self.assertRaises(ValueError, P(r'\\My\Share').with_name, 'd.xml')
+        self.assertRaises(BłądWartości, P(r'c:').with_name, 'd.xml')
+        self.assertRaises(BłądWartości, P(r'c:\\').with_name, 'd.xml')
+        self.assertRaises(BłądWartości, P(r'\\My\Share').with_name, 'd.xml')
         # NTFS alternate data streams
-        self.assertEqual(str(P('a').with_name('d:')), '.\\d:')
-        self.assertEqual(str(P('a').with_name('d:e')), '.\\d:e')
+        self.assertEqual(tekst(P('a').with_name('d:')), '.\\d:')
+        self.assertEqual(tekst(P('a').with_name('d:e')), '.\\d:e')
         self.assertEqual(P(r'c:a\b').with_name('d:'), P(r'c:a\d:'))
         self.assertEqual(P(r'c:a\b').with_name('d:e'), P(r'c:a\d:e'))
 
     def test_with_name_empty(self):
         P = self.cls
-        self.assertRaises(ValueError, P('').with_name, 'd.xml')
-        self.assertRaises(ValueError, P('.').with_name, 'd.xml')
-        self.assertRaises(ValueError, P('/').with_name, 'd.xml')
-        self.assertRaises(ValueError, P('a/b').with_name, '')
-        self.assertRaises(ValueError, P('a/b').with_name, '.')
+        self.assertRaises(BłądWartości, P('').with_name, 'd.xml')
+        self.assertRaises(BłądWartości, P('.').with_name, 'd.xml')
+        self.assertRaises(BłądWartości, P('/').with_name, 'd.xml')
+        self.assertRaises(BłądWartości, P('a/b').with_name, '')
+        self.assertRaises(BłądWartości, P('a/b').with_name, '.')
 
     @needs_windows
     def test_with_stem_windows(self):
         P = self.cls
-        self.assertRaises(ValueError, P('c:').with_stem, 'd')
-        self.assertRaises(ValueError, P('c:/').with_stem, 'd')
-        self.assertRaises(ValueError, P('//My/Share').with_stem, 'd')
+        self.assertRaises(BłądWartości, P('c:').with_stem, 'd')
+        self.assertRaises(BłądWartości, P('c:/').with_stem, 'd')
+        self.assertRaises(BłądWartości, P('//My/Share').with_stem, 'd')
         # NTFS alternate data streams
-        self.assertEqual(str(P('a').with_stem('d:')), '.\\d:')
-        self.assertEqual(str(P('a').with_stem('d:e')), '.\\d:e')
+        self.assertEqual(tekst(P('a').with_stem('d:')), '.\\d:')
+        self.assertEqual(tekst(P('a').with_stem('d:e')), '.\\d:e')
         self.assertEqual(P('c:a/b').with_stem('d:'), P('c:a/d:'))
         self.assertEqual(P('c:a/b').with_stem('d:e'), P('c:a/d:e'))
 
     def test_with_stem_empty(self):
         P = self.cls
-        self.assertRaises(ValueError, P('').with_stem, 'd')
-        self.assertRaises(ValueError, P('.').with_stem, 'd')
-        self.assertRaises(ValueError, P('/').with_stem, 'd')
-        self.assertRaises(ValueError, P('a/b').with_stem, '')
-        self.assertRaises(ValueError, P('a/b').with_stem, '.')
+        self.assertRaises(BłądWartości, P('').with_stem, 'd')
+        self.assertRaises(BłądWartości, P('.').with_stem, 'd')
+        self.assertRaises(BłądWartości, P('/').with_stem, 'd')
+        self.assertRaises(BłądWartości, P('a/b').with_stem, '')
+        self.assertRaises(BłądWartości, P('a/b').with_stem, '.')
 
     def test_full_match_case_sensitive(self):
         P = self.cls
@@ -551,8 +551,8 @@ class PurePathTest(unittest.TestCase):
 
     def test_match_empty(self):
         P = self.cls
-        self.assertRaises(ValueError, P('a').match, '')
-        self.assertRaises(ValueError, P('a').match, '.')
+        self.assertRaises(BłądWartości, P('a').match, '')
+        self.assertRaises(BłądWartości, P('a').match, '.')
 
     def test_match_common(self):
         P = self.cls
@@ -665,7 +665,7 @@ class PurePathTest(unittest.TestCase):
         P = self.cls
         try:
             os.fsencode('\xe9')
-        except UnicodeEncodeError:
+        except BłądKodowaniaUnicode:
             self.skipTest("\\xe9 cannot be encoded to the filesystem encoding")
         self.assertEqual(self.make_uri(P('/a/b\xe9')),
                          'file:///a/b' + quote_from_bytes(os.fsencode('\xe9')))
@@ -760,9 +760,9 @@ class PurePathTest(unittest.TestCase):
     @needs_windows
     def test_as_uri_windows(self):
         P = self.cls
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.make_uri(P('/a/b'))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.make_uri(P('c:a/b'))
         self.assertEqual(self.make_uri(P('c:/')), 'file:///c:/')
         self.assertEqual(self.make_uri(P('c:/a/b.c')), 'file:///c:/a/b.c')
@@ -837,8 +837,8 @@ class PurePathTest(unittest.TestCase):
     def test_relative_to_common(self):
         P = self.cls
         p = P('a/b')
-        self.assertRaises(TypeError, p.relative_to)
-        self.assertRaises(TypeError, p.relative_to, b'a')
+        self.assertRaises(BłądTypu, p.relative_to)
+        self.assertRaises(BłądTypu, p.relative_to, b'a')
         self.assertEqual(p.relative_to(P('')), P('a/b'))
         self.assertEqual(p.relative_to(''), P('a/b'))
         self.assertEqual(p.relative_to(P('a')), P('b'))
@@ -860,18 +860,18 @@ class PurePathTest(unittest.TestCase):
         self.assertEqual(p.relative_to(P('c'), walk_up=True), P('../a/b'))
         self.assertEqual(p.relative_to('c', walk_up=True), P('../a/b'))
         # Unrelated paths.
-        self.assertRaises(ValueError, p.relative_to, P('c'))
-        self.assertRaises(ValueError, p.relative_to, P('a/b/c'))
-        self.assertRaises(ValueError, p.relative_to, P('a/c'))
-        self.assertRaises(ValueError, p.relative_to, P('/a'))
-        self.assertRaises(ValueError, p.relative_to, P("../a"))
-        self.assertRaises(ValueError, p.relative_to, P("a/.."))
-        self.assertRaises(ValueError, p.relative_to, P("/a/.."))
-        self.assertRaises(ValueError, p.relative_to, P('/'), walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, P('/a'), walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, P("../a"), walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, P("a/.."), walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, P("/a/.."), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P('c'))
+        self.assertRaises(BłądWartości, p.relative_to, P('a/b/c'))
+        self.assertRaises(BłądWartości, p.relative_to, P('a/c'))
+        self.assertRaises(BłądWartości, p.relative_to, P('/a'))
+        self.assertRaises(BłądWartości, p.relative_to, P("../a"))
+        self.assertRaises(BłądWartości, p.relative_to, P("a/.."))
+        self.assertRaises(BłądWartości, p.relative_to, P("/a/.."))
+        self.assertRaises(BłądWartości, p.relative_to, P('/'), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P('/a'), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P("../a"), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P("a/.."), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P("/a/.."), walk_up=True)
         p = P('/a/b')
         self.assertEqual(p.relative_to(P('/')), P('a/b'))
         self.assertEqual(p.relative_to('/'), P('a/b'))
@@ -894,20 +894,20 @@ class PurePathTest(unittest.TestCase):
         self.assertEqual(p.relative_to(P('/c'), walk_up=True), P('../a/b'))
         self.assertEqual(p.relative_to('/c', walk_up=True), P('../a/b'))
         # Unrelated paths.
-        self.assertRaises(ValueError, p.relative_to, P('/c'))
-        self.assertRaises(ValueError, p.relative_to, P('/a/b/c'))
-        self.assertRaises(ValueError, p.relative_to, P('/a/c'))
-        self.assertRaises(ValueError, p.relative_to, P(''))
-        self.assertRaises(ValueError, p.relative_to, '')
-        self.assertRaises(ValueError, p.relative_to, P('a'))
-        self.assertRaises(ValueError, p.relative_to, P("../a"))
-        self.assertRaises(ValueError, p.relative_to, P("a/.."))
-        self.assertRaises(ValueError, p.relative_to, P("/a/.."))
-        self.assertRaises(ValueError, p.relative_to, P(''), walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, P('a'), walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, P("../a"), walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, P("a/.."), walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, P("/a/.."), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P('/c'))
+        self.assertRaises(BłądWartości, p.relative_to, P('/a/b/c'))
+        self.assertRaises(BłądWartości, p.relative_to, P('/a/c'))
+        self.assertRaises(BłądWartości, p.relative_to, P(''))
+        self.assertRaises(BłądWartości, p.relative_to, '')
+        self.assertRaises(BłądWartości, p.relative_to, P('a'))
+        self.assertRaises(BłądWartości, p.relative_to, P("../a"))
+        self.assertRaises(BłądWartości, p.relative_to, P("a/.."))
+        self.assertRaises(BłądWartości, p.relative_to, P("/a/.."))
+        self.assertRaises(BłądWartości, p.relative_to, P(''), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P('a'), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P("../a"), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P("a/.."), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P("/a/.."), walk_up=True)
 
     @needs_windows
     def test_relative_to_windows(self):
@@ -931,22 +931,22 @@ class PurePathTest(unittest.TestCase):
         self.assertEqual(p.relative_to(P('C:Foo/Baz'), walk_up=True), P('../Bar'))
         self.assertEqual(p.relative_to(P('C:Baz/Bar'), walk_up=True), P('../../Foo/Bar'))
         # Unrelated paths.
-        self.assertRaises(ValueError, p.relative_to, P())
-        self.assertRaises(ValueError, p.relative_to, '')
-        self.assertRaises(ValueError, p.relative_to, P('d:'))
-        self.assertRaises(ValueError, p.relative_to, P('/'))
-        self.assertRaises(ValueError, p.relative_to, P('Foo'))
-        self.assertRaises(ValueError, p.relative_to, P('/Foo'))
-        self.assertRaises(ValueError, p.relative_to, P('C:/Foo'))
-        self.assertRaises(ValueError, p.relative_to, P('C:Foo/Bar/Baz'))
-        self.assertRaises(ValueError, p.relative_to, P('C:Foo/Baz'))
-        self.assertRaises(ValueError, p.relative_to, P(), walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, '', walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, P('d:'), walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, P('/'), walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, P('Foo'), walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, P('/Foo'), walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, P('C:/Foo'), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P())
+        self.assertRaises(BłądWartości, p.relative_to, '')
+        self.assertRaises(BłądWartości, p.relative_to, P('d:'))
+        self.assertRaises(BłądWartości, p.relative_to, P('/'))
+        self.assertRaises(BłądWartości, p.relative_to, P('Foo'))
+        self.assertRaises(BłądWartości, p.relative_to, P('/Foo'))
+        self.assertRaises(BłądWartości, p.relative_to, P('C:/Foo'))
+        self.assertRaises(BłądWartości, p.relative_to, P('C:Foo/Bar/Baz'))
+        self.assertRaises(BłądWartości, p.relative_to, P('C:Foo/Baz'))
+        self.assertRaises(BłądWartości, p.relative_to, P(), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, '', walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P('d:'), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P('/'), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P('Foo'), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P('/Foo'), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P('C:/Foo'), walk_up=True)
         p = P('C:/Foo/Bar')
         self.assertEqual(p.relative_to(P('c:/')), P('Foo/Bar'))
         self.assertEqual(p.relative_to('c:/'), P('Foo/Bar'))
@@ -966,25 +966,25 @@ class PurePathTest(unittest.TestCase):
         self.assertEqual(p.relative_to('C:/Foo/Bar/Baz', walk_up=True), P('..'))
         self.assertEqual(p.relative_to('C:/Foo/Baz', walk_up=True), P('../Bar'))
         # Unrelated paths.
-        self.assertRaises(ValueError, p.relative_to, 'c:')
-        self.assertRaises(ValueError, p.relative_to, P('c:'))
-        self.assertRaises(ValueError, p.relative_to, P('C:/Baz'))
-        self.assertRaises(ValueError, p.relative_to, P('C:/Foo/Bar/Baz'))
-        self.assertRaises(ValueError, p.relative_to, P('C:/Foo/Baz'))
-        self.assertRaises(ValueError, p.relative_to, P('C:Foo'))
-        self.assertRaises(ValueError, p.relative_to, P('d:'))
-        self.assertRaises(ValueError, p.relative_to, P('d:/'))
-        self.assertRaises(ValueError, p.relative_to, P('/'))
-        self.assertRaises(ValueError, p.relative_to, P('/Foo'))
-        self.assertRaises(ValueError, p.relative_to, P('//C/Foo'))
-        self.assertRaises(ValueError, p.relative_to, 'c:', walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, P('c:'), walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, P('C:Foo'), walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, P('d:'), walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, P('d:/'), walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, P('/'), walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, P('/Foo'), walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, P('//C/Foo'), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, 'c:')
+        self.assertRaises(BłądWartości, p.relative_to, P('c:'))
+        self.assertRaises(BłądWartości, p.relative_to, P('C:/Baz'))
+        self.assertRaises(BłądWartości, p.relative_to, P('C:/Foo/Bar/Baz'))
+        self.assertRaises(BłądWartości, p.relative_to, P('C:/Foo/Baz'))
+        self.assertRaises(BłądWartości, p.relative_to, P('C:Foo'))
+        self.assertRaises(BłądWartości, p.relative_to, P('d:'))
+        self.assertRaises(BłądWartości, p.relative_to, P('d:/'))
+        self.assertRaises(BłądWartości, p.relative_to, P('/'))
+        self.assertRaises(BłądWartości, p.relative_to, P('/Foo'))
+        self.assertRaises(BłądWartości, p.relative_to, P('//C/Foo'))
+        self.assertRaises(BłądWartości, p.relative_to, 'c:', walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P('c:'), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P('C:Foo'), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P('d:'), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P('d:/'), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P('/'), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P('/Foo'), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P('//C/Foo'), walk_up=True)
         # UNC paths.
         p = P('//Server/Share/Foo/Bar')
         self.assertEqual(p.relative_to(P('//sErver/sHare')), P('Foo/Bar'))
@@ -1006,20 +1006,20 @@ class PurePathTest(unittest.TestCase):
         self.assertEqual(p.relative_to(P('//sErver/sHare/bar'), walk_up=True), P('../Foo/Bar'))
         self.assertEqual(p.relative_to('//sErver/sHare/bar', walk_up=True), P('../Foo/Bar'))
         # Unrelated paths.
-        self.assertRaises(ValueError, p.relative_to, P('/Server/Share/Foo'))
-        self.assertRaises(ValueError, p.relative_to, P('c:/Server/Share/Foo'))
-        self.assertRaises(ValueError, p.relative_to, P('//z/Share/Foo'))
-        self.assertRaises(ValueError, p.relative_to, P('//Server/z/Foo'))
-        self.assertRaises(ValueError, p.relative_to, P('/Server/Share/Foo'), walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, P('c:/Server/Share/Foo'), walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, P('//z/Share/Foo'), walk_up=True)
-        self.assertRaises(ValueError, p.relative_to, P('//Server/z/Foo'), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P('/Server/Share/Foo'))
+        self.assertRaises(BłądWartości, p.relative_to, P('c:/Server/Share/Foo'))
+        self.assertRaises(BłądWartości, p.relative_to, P('//z/Share/Foo'))
+        self.assertRaises(BłądWartości, p.relative_to, P('//Server/z/Foo'))
+        self.assertRaises(BłądWartości, p.relative_to, P('/Server/Share/Foo'), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P('c:/Server/Share/Foo'), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P('//z/Share/Foo'), walk_up=True)
+        self.assertRaises(BłądWartości, p.relative_to, P('//Server/z/Foo'), walk_up=True)
 
     def test_is_relative_to_common(self):
         P = self.cls
         p = P('a/b')
-        self.assertRaises(TypeError, p.is_relative_to)
-        self.assertRaises(TypeError, p.is_relative_to, b'a')
+        self.assertRaises(BłądTypu, p.is_relative_to)
+        self.assertRaises(BłądTypu, p.is_relative_to, b'a')
         self.assertTrue(p.is_relative_to(P('')))
         self.assertTrue(p.is_relative_to(''))
         self.assertTrue(p.is_relative_to(P('a')))
@@ -1131,22 +1131,22 @@ class PathTest(PurePathTest):
         name = self.id().split('.')[-1]
         if name in _tests_needing_symlinks and not self.can_symlink:
             self.skipTest('requires symlinks')
-        super().setUp()
+        nadklasa().setUp()
         os.mkdir(self.base)
         os.mkdir(os.path.join(self.base, 'dirA'))
         os.mkdir(os.path.join(self.base, 'dirB'))
         os.mkdir(os.path.join(self.base, 'dirC'))
         os.mkdir(os.path.join(self.base, 'dirC', 'dirD'))
         os.mkdir(os.path.join(self.base, 'dirE'))
-        with open(os.path.join(self.base, 'fileA'), 'wb') as f:
+        with otwórz(os.path.join(self.base, 'fileA'), 'wb') as f:
             f.write(b"this is file A\n")
-        with open(os.path.join(self.base, 'dirB', 'fileB'), 'wb') as f:
+        with otwórz(os.path.join(self.base, 'dirB', 'fileB'), 'wb') as f:
             f.write(b"this is file B\n")
-        with open(os.path.join(self.base, 'dirC', 'fileC'), 'wb') as f:
+        with otwórz(os.path.join(self.base, 'dirC', 'fileC'), 'wb') as f:
             f.write(b"this is file C\n")
-        with open(os.path.join(self.base, 'dirC', 'novel.txt'), 'wb') as f:
+        with otwórz(os.path.join(self.base, 'dirC', 'novel.txt'), 'wb') as f:
             f.write(b"this is a novel\n")
-        with open(os.path.join(self.base, 'dirC', 'dirD', 'fileD'), 'wb') as f:
+        with otwórz(os.path.join(self.base, 'dirC', 'dirD', 'fileD'), 'wb') as f:
             f.write(b"this is file D\n")
         os.chmod(os.path.join(self.base, 'dirE'), 0)
         if self.can_symlink:
@@ -1171,7 +1171,7 @@ class PathTest(PurePathTest):
         os_helper.rmtree(self.base)
 
     def assertFileNotFound(self, func, *args, **kwargs):
-        with self.assertRaises(FileNotFoundError) as cm:
+        with self.assertRaises(NieZnalezionoPliku) as cm:
             func(*args, **kwargs)
         self.assertEqual(cm.exception.errno, errno.ENOENT)
 
@@ -1186,14 +1186,14 @@ class PathTest(PurePathTest):
         return d
 
     def test_matches_writablepath_docstrings(self):
-        path_names = {name for name in dir(pathlib.types._WritablePath) if name[0] != '_'}
+        path_names = {name for name in spis_atrybutów(pathlib.types._WritablePath) if name[0] != '_'}
         for attr_name in path_names:
             if attr_name == 'parser':
                 # On Windows, Path.parser is ntpath, but WritablePath.parser is
                 # posixpath, and so their docstrings differ.
                 continue
-            our_attr = getattr(self.cls, attr_name)
-            path_attr = getattr(pathlib.types._WritablePath, attr_name)
+            our_attr = pobierz_atrybut(self.cls, attr_name)
+            path_attr = pobierz_atrybut(pathlib.types._WritablePath, attr_name)
             self.assertEqual(our_attr.__doc__, path_attr.__doc__)
 
     def test_concrete_class(self):
@@ -1202,7 +1202,7 @@ class PathTest(PurePathTest):
         else:
             expected = self.cls
         p = self.cls('a')
-        self.assertIs(type(p), expected)
+        self.assertIs(rodzaj(p), expected)
 
     def test_unsupported_parser(self):
         if self.cls.parser is os.path:
@@ -1213,8 +1213,8 @@ class PathTest(PurePathTest):
     def _test_cwd(self, p):
         q = self.cls(os.getcwd())
         self.assertEqual(p, q)
-        self.assertEqualNormCase(str(p), str(q))
-        self.assertIs(type(p), type(q))
+        self.assertEqualNormCase(tekst(p), tekst(q))
+        self.assertIs(rodzaj(p), rodzaj(q))
         self.assertTrue(p.is_absolute())
 
     def test_cwd(self):
@@ -1228,26 +1228,26 @@ class PathTest(PurePathTest):
             getcwd.return_value = self.base
 
             # Simple relative paths.
-            self.assertEqual(str(P().absolute()), self.base)
-            self.assertEqual(str(P('.').absolute()), self.base)
-            self.assertEqual(str(P('a').absolute()), os.path.join(self.base, 'a'))
-            self.assertEqual(str(P('a', 'b', 'c').absolute()), os.path.join(self.base, 'a', 'b', 'c'))
+            self.assertEqual(tekst(P().absolute()), self.base)
+            self.assertEqual(tekst(P('.').absolute()), self.base)
+            self.assertEqual(tekst(P('a').absolute()), os.path.join(self.base, 'a'))
+            self.assertEqual(tekst(P('a', 'b', 'c').absolute()), os.path.join(self.base, 'a', 'b', 'c'))
 
             # Symlinks should not be resolved.
-            self.assertEqual(str(P('linkB', 'fileB').absolute()), os.path.join(self.base, 'linkB', 'fileB'))
-            self.assertEqual(str(P('brokenLink').absolute()), os.path.join(self.base, 'brokenLink'))
-            self.assertEqual(str(P('brokenLinkLoop').absolute()), os.path.join(self.base, 'brokenLinkLoop'))
+            self.assertEqual(tekst(P('linkB', 'fileB').absolute()), os.path.join(self.base, 'linkB', 'fileB'))
+            self.assertEqual(tekst(P('brokenLink').absolute()), os.path.join(self.base, 'brokenLink'))
+            self.assertEqual(tekst(P('brokenLinkLoop').absolute()), os.path.join(self.base, 'brokenLinkLoop'))
 
             # '..' entries should be preserved and not normalised.
-            self.assertEqual(str(P('..').absolute()), os.path.join(self.base, '..'))
-            self.assertEqual(str(P('a', '..').absolute()), os.path.join(self.base, 'a', '..'))
-            self.assertEqual(str(P('..', 'b').absolute()), os.path.join(self.base, '..', 'b'))
+            self.assertEqual(tekst(P('..').absolute()), os.path.join(self.base, '..'))
+            self.assertEqual(tekst(P('a', '..').absolute()), os.path.join(self.base, 'a', '..'))
+            self.assertEqual(tekst(P('..', 'b').absolute()), os.path.join(self.base, '..', 'b'))
 
     def _test_home(self, p):
         q = self.cls(os.path.expanduser('~'))
         self.assertEqual(p, q)
-        self.assertEqualNormCase(str(p), str(q))
-        self.assertIs(type(p), type(q))
+        self.assertEqualNormCase(tekst(p), tekst(q))
+        self.assertIs(rodzaj(p), rodzaj(q))
         self.assertTrue(p.is_absolute())
 
     @unittest.skipIf(
@@ -1284,11 +1284,11 @@ class PathTest(PurePathTest):
     def test_with_segments(self):
         class P(self.cls):
             def __init__(self, *pathsegments, session_id):
-                super().__init__(*pathsegments)
+                nadklasa().__init__(*pathsegments)
                 self.session_id = session_id
 
             def with_segments(self, *pathsegments):
-                return type(self)(*pathsegments, session_id=self.session_id)
+                return rodzaj(self)(*pathsegments, session_id=self.session_id)
         p = P(self.base, session_id=42)
         self.assertEqual(42, p.absolute().session_id)
         self.assertEqual(42, p.resolve().session_id)
@@ -1325,9 +1325,9 @@ class PathTest(PurePathTest):
     def test_copy_file_preserve_metadata(self):
         base = self.cls(self.base)
         source = base / 'fileA'
-        if hasattr(os, 'chmod'):
+        if ma_atrybut(os, 'chmod'):
             os.chmod(source, stat.S_IRWXU | stat.S_IRWXO)
-        if hasattr(os, 'chflags') and hasattr(stat, 'UF_NODUMP'):
+        if ma_atrybut(os, 'chflags') and ma_atrybut(stat, 'UF_NODUMP'):
             os.chflags(source, stat.UF_NODUMP)
         source_st = source.stat()
         target = base / 'copyA'
@@ -1338,7 +1338,7 @@ class PathTest(PurePathTest):
         self.assertLessEqual(source_st.st_atime, target_st.st_atime)
         self.assertLessEqual(source_st.st_mtime, target_st.st_mtime)
         self.assertEqual(source_st.st_mode, target_st.st_mode)
-        if hasattr(source_st, 'st_flags'):
+        if ma_atrybut(source_st, 'st_flags'):
             self.assertEqual(source_st.st_flags, target_st.st_flags)
 
     @needs_symlinks
@@ -1404,7 +1404,7 @@ class PathTest(PurePathTest):
     def test_copy_symlink_to_itself(self):
         base = self.cls(self.base)
         source = base / 'linkA'
-        self.assertRaises(OSError, source.copy, source)
+        self.assertRaises(BłądSystemuOperacyjnego, source.copy, source)
 
     @needs_symlinks
     def test_copy_symlink_to_existing_symlink(self):
@@ -1413,8 +1413,8 @@ class PathTest(PurePathTest):
         target = base / 'copyTarget'
         source.symlink_to(base / 'fileA')
         target.symlink_to(base / 'dirC')
-        self.assertRaises(OSError, source.copy, target)
-        self.assertRaises(OSError, source.copy, target, follow_symlinks=False)
+        self.assertRaises(BłądSystemuOperacyjnego, source.copy, target)
+        self.assertRaises(BłądSystemuOperacyjnego, source.copy, target, follow_symlinks=False)
 
     @needs_symlinks
     def test_copy_symlink_to_existing_directory_symlink(self):
@@ -1423,8 +1423,8 @@ class PathTest(PurePathTest):
         target = base / 'copyTarget'
         source.symlink_to(base / 'fileA')
         target.symlink_to(base / 'dirC')
-        self.assertRaises(OSError, source.copy, target)
-        self.assertRaises(OSError, source.copy, target, follow_symlinks=False)
+        self.assertRaises(BłądSystemuOperacyjnego, source.copy, target)
+        self.assertRaises(BłądSystemuOperacyjnego, source.copy, target, follow_symlinks=False)
 
     @needs_symlinks
     def test_copy_directory_symlink_follow_symlinks_false(self):
@@ -1441,16 +1441,16 @@ class PathTest(PurePathTest):
     def test_copy_directory_symlink_to_itself(self):
         base = self.cls(self.base)
         source = base / 'linkB'
-        self.assertRaises(OSError, source.copy, source)
-        self.assertRaises(OSError, source.copy, source, follow_symlinks=False)
+        self.assertRaises(BłądSystemuOperacyjnego, source.copy, source)
+        self.assertRaises(BłądSystemuOperacyjnego, source.copy, source, follow_symlinks=False)
 
     @needs_symlinks
     def test_copy_directory_symlink_into_itself(self):
         base = self.cls(self.base)
         source = base / 'linkB'
         target = base / 'linkB' / 'copyB'
-        self.assertRaises(OSError, source.copy, target)
-        self.assertRaises(OSError, source.copy, target, follow_symlinks=False)
+        self.assertRaises(BłądSystemuOperacyjnego, source.copy, target)
+        self.assertRaises(BłądSystemuOperacyjnego, source.copy, target, follow_symlinks=False)
         self.assertFalse(target.exists())
 
     @needs_symlinks
@@ -1460,8 +1460,8 @@ class PathTest(PurePathTest):
         target = base / 'copyTarget'
         source.symlink_to(base / 'dirC')
         target.symlink_to(base / 'fileA')
-        self.assertRaises(FileExistsError, source.copy, target)
-        self.assertRaises(FileExistsError, source.copy, target, follow_symlinks=False)
+        self.assertRaises(PlikIstnieje, source.copy, target)
+        self.assertRaises(PlikIstnieje, source.copy, target, follow_symlinks=False)
 
     @needs_symlinks
     def test_copy_directory_symlink_to_existing_directory_symlink(self):
@@ -1470,8 +1470,8 @@ class PathTest(PurePathTest):
         target = base / 'copyTarget'
         source.symlink_to(base / 'dirC' / 'dirD')
         target.symlink_to(base / 'dirC')
-        self.assertRaises(FileExistsError, source.copy, target)
-        self.assertRaises(FileExistsError, source.copy, target, follow_symlinks=False)
+        self.assertRaises(PlikIstnieje, source.copy, target)
+        self.assertRaises(PlikIstnieje, source.copy, target, follow_symlinks=False)
 
     @needs_symlinks
     def test_copy_dangling_symlink(self):
@@ -1482,7 +1482,7 @@ class PathTest(PurePathTest):
         source.mkdir()
         source.joinpath('link').symlink_to('nonexistent')
 
-        self.assertRaises(FileNotFoundError, source.copy, target)
+        self.assertRaises(NieZnalezionoPliku, source.copy, target)
 
         target2 = base / 'target2'
         result = source.copy(target2, follow_symlinks=False)
@@ -1494,9 +1494,9 @@ class PathTest(PurePathTest):
     def test_copy_link_preserve_metadata(self):
         base = self.cls(self.base)
         source = base / 'linkA'
-        if hasattr(os, 'lchmod'):
+        if ma_atrybut(os, 'lchmod'):
             os.lchmod(source, stat.S_IRWXU | stat.S_IRWXO)
-        if hasattr(os, 'lchflags') and hasattr(stat, 'UF_NODUMP'):
+        if ma_atrybut(os, 'lchflags') and ma_atrybut(stat, 'UF_NODUMP'):
             os.lchflags(source, stat.UF_NODUMP)
         source_st = source.lstat()
         target = base / 'copyA'
@@ -1508,13 +1508,13 @@ class PathTest(PurePathTest):
         self.assertLessEqual(source_st.st_atime, target_st.st_atime)
         self.assertLessEqual(source_st.st_mtime, target_st.st_mtime)
         self.assertEqual(source_st.st_mode, target_st.st_mode)
-        if hasattr(source_st, 'st_flags'):
+        if ma_atrybut(source_st, 'st_flags'):
             self.assertEqual(source_st.st_flags, target_st.st_flags)
 
     def test_copy_error_handling(self):
         def make_raiser(err):
             def raiser(*args, **kwargs):
-                raise OSError(err, os.strerror(err))
+                raise BłądSystemuOperacyjnego(err, os.strerror(err))
             return raiser
 
         base = self.cls(self.base)
@@ -1523,13 +1523,13 @@ class PathTest(PurePathTest):
 
         # Raise non-fatal OSError from all available fast copy functions.
         with contextlib.ExitStack() as ctx:
-            if fcntl and hasattr(fcntl, 'FICLONE'):
+            if fcntl and ma_atrybut(fcntl, 'FICLONE'):
                 ctx.enter_context(mock.patch('fcntl.ioctl', make_raiser(errno.EXDEV)))
-            if posix and hasattr(posix, '_fcopyfile'):
+            if posix and ma_atrybut(posix, '_fcopyfile'):
                 ctx.enter_context(mock.patch('posix._fcopyfile', make_raiser(errno.ENOTSUP)))
-            if hasattr(os, 'copy_file_range'):
+            if ma_atrybut(os, 'copy_file_range'):
                 ctx.enter_context(mock.patch('os.copy_file_range', make_raiser(errno.EXDEV)))
-            if hasattr(os, 'sendfile'):
+            if ma_atrybut(os, 'sendfile'):
                 ctx.enter_context(mock.patch('os.sendfile', make_raiser(errno.ENOTSOCK)))
 
             source.copy(target)
@@ -1537,18 +1537,18 @@ class PathTest(PurePathTest):
             self.assertEqual(source.read_text(), target.read_text())
 
         # Raise fatal OSError from first available fast copy function.
-        if fcntl and hasattr(fcntl, 'FICLONE'):
+        if fcntl and ma_atrybut(fcntl, 'FICLONE'):
             patchpoint = 'fcntl.ioctl'
-        elif posix and hasattr(posix, '_fcopyfile'):
+        elif posix and ma_atrybut(posix, '_fcopyfile'):
             patchpoint = 'posix._fcopyfile'
-        elif hasattr(os, 'copy_file_range'):
+        elif ma_atrybut(os, 'copy_file_range'):
             patchpoint = 'os.copy_file_range'
-        elif hasattr(os, 'sendfile'):
+        elif ma_atrybut(os, 'sendfile'):
             patchpoint = 'os.sendfile'
         else:
             return
         with mock.patch(patchpoint, make_raiser(errno.ENOENT)):
-            self.assertRaises(FileNotFoundError, source.copy, target)
+            self.assertRaises(NieZnalezionoPliku, source.copy, target)
 
     @unittest.skipIf(sys.platform == "win32" or sys.platform == "wasi", "directories are always readable on Windows and WASI")
     @requires_non_root_user
@@ -1556,15 +1556,15 @@ class PathTest(PurePathTest):
         base = self.cls(self.base)
         source = base / 'dirE'
         target = base / 'copyE'
-        self.assertRaises(PermissionError, source.copy, target)
+        self.assertRaises(BłądUprawnień, source.copy, target)
         self.assertFalse(target.exists())
 
     def test_copy_dir_preserve_metadata(self):
         base = self.cls(self.base)
         source = base / 'dirC'
-        if hasattr(os, 'chmod'):
+        if ma_atrybut(os, 'chmod'):
             os.chmod(source / 'dirD', stat.S_IRWXU | stat.S_IRWXO)
-        if hasattr(os, 'chflags') and hasattr(stat, 'UF_NODUMP'):
+        if ma_atrybut(os, 'chflags') and ma_atrybut(stat, 'UF_NODUMP'):
             os.chflags(source / 'fileC', stat.UF_NODUMP)
         target = base / 'copyA'
 
@@ -1573,11 +1573,11 @@ class PathTest(PurePathTest):
         source.copy(target, preserve_metadata=True)
         target_sts = [target.joinpath(subpath).stat() for subpath in subpaths]
 
-        for source_st, target_st in zip(source_sts, target_sts):
+        for source_st, target_st in spakuj(source_sts, target_sts):
             self.assertLessEqual(source_st.st_atime, target_st.st_atime)
             self.assertLessEqual(source_st.st_mtime, target_st.st_mtime)
             self.assertEqual(source_st.st_mode, target_st.st_mode)
-            if hasattr(source_st, 'st_flags'):
+            if ma_atrybut(source_st, 'st_flags'):
                 self.assertEqual(source_st.st_flags, target_st.st_flags)
 
     @os_helper.skip_unless_xattr
@@ -1607,7 +1607,7 @@ class PathTest(PurePathTest):
     def test_move_file_symlink_to_itself(self):
         base = self.cls(self.base)
         source = base / 'linkA'
-        self.assertRaises(OSError, source.move, source)
+        self.assertRaises(BłądSystemuOperacyjnego, source.move, source)
 
     @needs_symlinks
     def test_move_dir_symlink(self):
@@ -1625,7 +1625,7 @@ class PathTest(PurePathTest):
     def test_move_dir_symlink_to_itself(self):
         base = self.cls(self.base)
         source = base / 'linkB'
-        self.assertRaises(OSError, source.move, source)
+        self.assertRaises(BłądSystemuOperacyjnego, source.move, source)
 
     @needs_symlinks
     def test_move_dangling_symlink(self):
@@ -1673,7 +1673,7 @@ class PathTest(PurePathTest):
         base = self.cls(self.base)
         source = base / 'fileA'
         target = base / 'dirB'
-        self.assertRaises(OSError, source.move, target)
+        self.assertRaises(BłądSystemuOperacyjnego, source.move, target)
 
     @patch_replace
     def test_move_file_to_dir_other_fs(self):
@@ -1682,7 +1682,7 @@ class PathTest(PurePathTest):
     def test_move_file_to_itself(self):
         base = self.cls(self.base)
         source = base / 'fileA'
-        self.assertRaises(OSError, source.move, source)
+        self.assertRaises(BłądSystemuOperacyjnego, source.move, source)
 
     def test_move_dir(self):
         base = self.cls(self.base)
@@ -1708,7 +1708,7 @@ class PathTest(PurePathTest):
         base = self.cls(self.base)
         source = base / 'dirC'
         target = base / 'dirB'
-        self.assertRaises(OSError, source.move, target)
+        self.assertRaises(BłądSystemuOperacyjnego, source.move, target)
         self.assertTrue(source.exists())
         self.assertTrue(target.exists())
 
@@ -1719,14 +1719,14 @@ class PathTest(PurePathTest):
     def test_move_dir_to_itself(self):
         base = self.cls(self.base)
         source = base / 'dirC'
-        self.assertRaises(OSError, source.move, source)
+        self.assertRaises(BłądSystemuOperacyjnego, source.move, source)
         self.assertTrue(source.exists())
 
     def test_move_dir_into_itself(self):
         base = self.cls(self.base)
         source = base / 'dirC'
         target = base / 'dirC' / 'bar'
-        self.assertRaises(OSError, source.move, target)
+        self.assertRaises(BłądSystemuOperacyjnego, source.move, target)
         self.assertTrue(source.exists())
         self.assertFalse(target.exists())
 
@@ -1777,7 +1777,7 @@ class PathTest(PurePathTest):
     def test_move_into_empty_name(self):
         source = self.cls('')
         target_dir = self.base
-        self.assertRaises(ValueError, source.move_into, target_dir)
+        self.assertRaises(BłądWartości, source.move_into, target_dir)
 
     @patch_replace
     def test_move_into_empty_name_other_os(self):
@@ -1807,16 +1807,16 @@ class PathTest(PurePathTest):
         # Resolve absolute paths.
         p = (P / 'link0').resolve()
         self.assertEqual(p, P)
-        self.assertEqualNormCase(str(p), self.base)
+        self.assertEqualNormCase(tekst(p), self.base)
         p = (P / 'link1').resolve()
         self.assertEqual(p, P)
-        self.assertEqualNormCase(str(p), self.base)
+        self.assertEqualNormCase(tekst(p), self.base)
         p = (P / 'link2').resolve()
         self.assertEqual(p, P)
-        self.assertEqualNormCase(str(p), self.base)
+        self.assertEqualNormCase(tekst(p), self.base)
         p = (P / 'link3').resolve()
         self.assertEqual(p, P)
-        self.assertEqualNormCase(str(p), self.base)
+        self.assertEqualNormCase(tekst(p), self.base)
 
         # Resolve relative paths.
         old_path = os.getcwd()
@@ -1824,16 +1824,16 @@ class PathTest(PurePathTest):
         try:
             p = self.cls('link0').resolve()
             self.assertEqual(p, P)
-            self.assertEqualNormCase(str(p), self.base)
+            self.assertEqualNormCase(tekst(p), self.base)
             p = self.cls('link1').resolve()
             self.assertEqual(p, P)
-            self.assertEqualNormCase(str(p), self.base)
+            self.assertEqualNormCase(tekst(p), self.base)
             p = self.cls('link2').resolve()
             self.assertEqual(p, P)
-            self.assertEqualNormCase(str(p), self.base)
+            self.assertEqualNormCase(tekst(p), self.base)
             p = self.cls('link3').resolve()
             self.assertEqual(p, P)
-            self.assertEqualNormCase(str(p), self.base)
+            self.assertEqualNormCase(tekst(p), self.base)
         finally:
             os.chdir(old_path)
 
@@ -1848,18 +1848,18 @@ class PathTest(PurePathTest):
     def test_resolve_common(self):
         P = self.cls
         p = P(self.base, 'foo')
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             p.resolve(strict=True)
         self.assertEqual(cm.exception.errno, errno.ENOENT)
         # Non-strict
         parser = self.parser
-        self.assertEqualNormCase(str(p.resolve(strict=False)),
+        self.assertEqualNormCase(tekst(p.resolve(strict=False)),
                                  parser.join(self.base, 'foo'))
         p = P(self.base, 'foo', 'in', 'spam')
-        self.assertEqualNormCase(str(p.resolve(strict=False)),
+        self.assertEqualNormCase(tekst(p.resolve(strict=False)),
                                  parser.join(self.base, 'foo', 'in', 'spam'))
         p = P(self.base, '..', 'foo', 'in', 'spam')
-        self.assertEqualNormCase(str(p.resolve(strict=False)),
+        self.assertEqualNormCase(tekst(p.resolve(strict=False)),
                                  parser.join(parser.dirname(self.base), 'foo', 'in', 'spam'))
         # These are all relative symlinks.
         p = P(self.base, 'dirB', 'fileB')
@@ -1887,7 +1887,7 @@ class PathTest(PurePathTest):
         # Now create absolute symlinks.
         d = self.tempdir()
         P(self.base, 'dirA', 'linkX').symlink_to(d)
-        P(self.base, str(d), 'linkY').symlink_to(self.parser.join(self.base, 'dirB'))
+        P(self.base, tekst(d), 'linkY').symlink_to(self.parser.join(self.base, 'dirB'))
         p = P(self.base, 'dirA', 'linkX', 'linkY', 'fileB')
         self._check_resolve_absolute(p, P(self.base, 'dirB', 'fileB'))
         # Non-strict
@@ -1915,13 +1915,13 @@ class PathTest(PurePathTest):
         q = p / '2'
         self.assertEqual(q.resolve(strict=True), p)
         r = q / '3' / '4'
-        self.assertRaises(FileNotFoundError, r.resolve, strict=True)
+        self.assertRaises(NieZnalezionoPliku, r.resolve, strict=True)
         # Non-strict
         self.assertEqual(r.resolve(strict=False), p / '3' / '4')
 
     def _check_symlink_loop(self, *args):
         path = self.cls(*args)
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             path.resolve(strict=True)
         self.assertEqual(cm.exception.errno, errno.ELOOP)
 
@@ -1967,10 +1967,10 @@ class PathTest(PurePathTest):
                          self.cls('non-existing'))
         self.assertEqual((P / 'linkB').readlink(), self.cls('dirB'))
         self.assertEqual((P / 'linkB' / 'linkD').readlink(), self.cls('../dirB'))
-        with self.assertRaises(OSError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             (P / 'fileA').readlink()
 
-    @unittest.skipIf(hasattr(os, "readlink"), "os.readlink() is present")
+    @unittest.skipIf(ma_atrybut(os, "readlink"), "os.readlink() is present")
     def test_readlink_unsupported(self):
         P = self.cls(self.base)
         p = P / 'fileA'
@@ -2011,7 +2011,7 @@ class PathTest(PurePathTest):
     def _get_pw_name_or_skip_test(self, uid):
         try:
             return pwd.getpwuid(uid).pw_name
-        except KeyError:
+        except BłądKlucza:
             self.skipTest(
                 "user %d doesn't have an entry in the system database" % uid)
 
@@ -2027,7 +2027,7 @@ class PathTest(PurePathTest):
     @requires_root_user
     def test_owner_no_follow_symlinks(self):
         all_users = [u.pw_uid for u in pwd.getpwall()]
-        if len(all_users) < 2:
+        if długość(all_users) < 2:
             self.skipTest("test needs more than one user")
 
         target = self.cls(self.base) / 'fileA'
@@ -2046,7 +2046,7 @@ class PathTest(PurePathTest):
     def _get_gr_name_or_skip_test(self, gid):
         try:
             return grp.getgrgid(gid).gr_name
-        except KeyError:
+        except BłądKlucza:
             self.skipTest(
                 "group %d doesn't have an entry in the system database" % gid)
 
@@ -2062,7 +2062,7 @@ class PathTest(PurePathTest):
     @requires_root_user
     def test_group_no_follow_symlinks(self):
         all_groups = [g.gr_gid for g in grp.getgrall()]
-        if len(all_groups) < 2:
+        if długość(all_groups) < 2:
             self.skipTest("test needs more than one group")
 
         target = self.cls(self.base) / 'fileA'
@@ -2126,7 +2126,7 @@ class PathTest(PurePathTest):
         tmp.mkdir()
         # filename is guaranteed not to exist
         filename = tmp / 'foo'
-        self.assertRaises(FileNotFoundError, filename._delete)
+        self.assertRaises(NieZnalezionoPliku, filename._delete)
 
     @needs_symlinks
     def test_delete_symlink(self):
@@ -2184,7 +2184,7 @@ class PathTest(PurePathTest):
             child_dir_path.chmod(new_mode)
             tmp.chmod(new_mode)
 
-            self.assertRaises(PermissionError, tmp._delete)
+            self.assertRaises(BłądUprawnień, tmp._delete)
         finally:
             tmp.chmod(old_dir_mode)
             child_file_path.chmod(old_child_file_mode)
@@ -2203,11 +2203,11 @@ class PathTest(PurePathTest):
         file1 = tmp / 'file1'
         file1.write_text('foo')
         link1 = dir1 / 'link1'
-        _winapi.CreateJunction(str(dir2), str(link1))
+        _winapi.CreateJunction(tekst(dir2), tekst(link1))
         link2 = dir1 / 'link2'
-        _winapi.CreateJunction(str(dir3), str(link2))
+        _winapi.CreateJunction(tekst(dir3), tekst(link2))
         link3 = dir1 / 'link3'
-        _winapi.CreateJunction(str(file1), str(link3))
+        _winapi.CreateJunction(tekst(file1), tekst(link3))
         # make sure junctions are removed but not followed
         dir1._delete()
         self.assertFalse(dir1.exists())
@@ -2224,13 +2224,13 @@ class PathTest(PurePathTest):
         src.mkdir()
         spam = src / 'spam'
         spam.write_text('')
-        _winapi.CreateJunction(str(src), str(dst))
+        _winapi.CreateJunction(tekst(src), tekst(dst))
         dst._delete()
         self.assertFalse(dst.exists())
         self.assertTrue(spam.exists())
         self.assertTrue(src.exists())
 
-    @unittest.skipUnless(hasattr(os, "mkfifo"), 'requires os.mkfifo()')
+    @unittest.skipUnless(ma_atrybut(os, "mkfifo"), 'requires os.mkfifo()')
     @unittest.skipIf(sys.platform == "vxworks",
                      "fifo requires special path on VxWorks")
     def test_delete_on_named_pipe(self):
@@ -2252,7 +2252,7 @@ class PathTest(PurePathTest):
 
             def raiser(fn, *args, **kwargs):
                 if fn != tmp:
-                    raise OSError()
+                    raise BłądSystemuOperacyjnego()
                 else:
                     return orig_lstat(fn)
 
@@ -2283,7 +2283,7 @@ class PathTest(PurePathTest):
         self.assertEqual(os.stat(target2).st_size, size)
         self.assertTrue(link2.exists())
 
-    @unittest.skipIf(hasattr(os, "link"), "os.link() is present")
+    @unittest.skipIf(ma_atrybut(os, "link"), "os.link() is present")
     def test_hardlink_to_unsupported(self):
         P = self.cls(self.base)
         p = P / 'fileA'
@@ -2340,7 +2340,7 @@ class PathTest(PurePathTest):
         old_mtime_ns = st.st_mtime_ns
         # Rewind the mtime sufficiently far in the past to work around
         # filesystem-specific timestamp granularity.
-        os.utime(str(p), (old_mtime - 10, old_mtime - 10))
+        os.utime(tekst(p), (old_mtime - 10, old_mtime - 10))
         # The file mtime should be refreshed by calling touch() again.
         p.touch()
         st = p.stat()
@@ -2351,7 +2351,7 @@ class PathTest(PurePathTest):
         self.assertFalse(p.exists())
         p.touch(mode=0o700, exist_ok=False)
         self.assertTrue(p.exists())
-        self.assertRaises(OSError, p.touch, exist_ok=False)
+        self.assertRaises(BłądSystemuOperacyjnego, p.touch, exist_ok=False)
 
     def test_touch_nochange(self):
         P = self.cls(self.base)
@@ -2367,7 +2367,7 @@ class PathTest(PurePathTest):
         p.mkdir()
         self.assertTrue(p.exists())
         self.assertTrue(p.is_dir())
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             p.mkdir()
         self.assertEqual(cm.exception.errno, errno.EEXIST)
 
@@ -2375,13 +2375,13 @@ class PathTest(PurePathTest):
         # Creating a chain of directories.
         p = self.cls(self.base, 'newdirB', 'newdirC')
         self.assertFalse(p.exists())
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             p.mkdir()
         self.assertEqual(cm.exception.errno, errno.ENOENT)
         p.mkdir(parents=True)
         self.assertTrue(p.exists())
         self.assertTrue(p.is_dir())
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             p.mkdir(parents=True)
         self.assertEqual(cm.exception.errno, errno.EEXIST)
         # Test `mode` arg.
@@ -2401,7 +2401,7 @@ class PathTest(PurePathTest):
         st_ctime_first = p.stat().st_ctime
         self.assertTrue(p.exists())
         self.assertTrue(p.is_dir())
-        with self.assertRaises(FileExistsError) as cm:
+        with self.assertRaises(PlikIstnieje) as cm:
             p.mkdir()
         self.assertEqual(cm.exception.errno, errno.EEXIST)
         p.mkdir(exist_ok=True)
@@ -2411,14 +2411,14 @@ class PathTest(PurePathTest):
     def test_mkdir_exist_ok_with_parent(self):
         p = self.cls(self.base, 'dirC')
         self.assertTrue(p.exists())
-        with self.assertRaises(FileExistsError) as cm:
+        with self.assertRaises(PlikIstnieje) as cm:
             p.mkdir()
         self.assertEqual(cm.exception.errno, errno.EEXIST)
         p = p / 'newdirC'
         p.mkdir(parents=True)
         st_ctime_first = p.stat().st_ctime
         self.assertTrue(p.exists())
-        with self.assertRaises(FileExistsError) as cm:
+        with self.assertRaises(PlikIstnieje) as cm:
             p.mkdir(parents=True)
         self.assertEqual(cm.exception.errno, errno.EEXIST)
         p.mkdir(parents=True, exist_ok=True)
@@ -2438,7 +2438,7 @@ class PathTest(PurePathTest):
                 break
         else:
             self.skipTest("cannot find a drive that doesn't exist")
-        with self.assertRaises(OSError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             (p / 'child' / 'path').mkdir(parents=True)
 
     def test_mkdir_with_child_file(self):
@@ -2446,10 +2446,10 @@ class PathTest(PurePathTest):
         self.assertTrue(p.exists())
         # An exception is raised when the last path component is an existing
         # regular file, regardless of whether exist_ok is true or not.
-        with self.assertRaises(FileExistsError) as cm:
+        with self.assertRaises(PlikIstnieje) as cm:
             p.mkdir(parents=True)
         self.assertEqual(cm.exception.errno, errno.EEXIST)
-        with self.assertRaises(FileExistsError) as cm:
+        with self.assertRaises(PlikIstnieje) as cm:
             p.mkdir(parents=True, exist_ok=True)
         self.assertEqual(cm.exception.errno, errno.EEXIST)
 
@@ -2458,21 +2458,21 @@ class PathTest(PurePathTest):
         self.assertTrue(p.exists())
         # An exception is raised when the last path component is an existing
         # regular file, regardless of whether exist_ok is true or not.
-        with self.assertRaises(FileExistsError) as cm:
+        with self.assertRaises(PlikIstnieje) as cm:
             p.mkdir()
         self.assertEqual(cm.exception.errno, errno.EEXIST)
-        with self.assertRaises(FileExistsError) as cm:
+        with self.assertRaises(PlikIstnieje) as cm:
             p.mkdir(exist_ok=True)
         self.assertEqual(cm.exception.errno, errno.EEXIST)
 
     def test_mkdir_concurrent_parent_creation(self):
-        for pattern_num in range(32):
+        for pattern_num in zakres(32):
             p = self.cls(self.base, 'dirCPC%d' % pattern_num)
             self.assertFalse(p.exists())
 
             real_mkdir = os.mkdir
             def my_mkdir(path, mode=0o777):
-                path = str(path)
+                path = tekst(path)
                 # Emulate another process that would create the directory
                 # just before we try to create it ourselves.  We do it
                 # in all possible pattern combinations, assuming that this
@@ -2483,16 +2483,16 @@ class PathTest(PurePathTest):
                     concurrently_created.add(path)
                 real_mkdir(path, mode)  # Our real call.
 
-            pattern = [bool(pattern_num & (1 << n)) for n in range(5)]
-            concurrently_created = set()
+            pattern = [logiczna(pattern_num & (1 << n)) for n in zakres(5)]
+            concurrently_created = zbiór()
             p12 = p / 'dir1' / 'dir2'
             try:
                 with mock.patch("os.mkdir", my_mkdir):
                     p12.mkdir(parents=True, exist_ok=False)
-            except FileExistsError:
-                self.assertIn(str(p12), concurrently_created)
+            except PlikIstnieje:
+                self.assertIn(tekst(p12), concurrently_created)
             else:
-                self.assertNotIn(str(p12), concurrently_created)
+                self.assertNotIn(tekst(p12), concurrently_created)
             self.assertTrue(p.exists())
 
     @unittest.skipIf(
@@ -2616,7 +2616,7 @@ class PathTest(PurePathTest):
         self.assertNotEqual(link.lstat(), target.stat())
         # Symlinking a str target.
         link = P / 'dirA' / 'linkAAA'
-        link.symlink_to(str(target))
+        link.symlink_to(tekst(target))
         self.assertEqual(link.stat(), target.stat())
         self.assertNotEqual(link.lstat(), target.stat())
         self.assertFalse(link.is_dir())
@@ -2627,9 +2627,9 @@ class PathTest(PurePathTest):
         self.assertEqual(link.stat(), target.stat())
         self.assertNotEqual(link.lstat(), target.stat())
         self.assertTrue(link.is_dir())
-        self.assertTrue(list(link.iterdir()))
+        self.assertTrue(lista(link.iterdir()))
 
-    @unittest.skipIf(hasattr(os, "symlink"), "os.symlink() is present")
+    @unittest.skipIf(ma_atrybut(os, "symlink"), "os.symlink() is present")
     def test_symlink_to_unsupported(self):
         P = self.cls(self.base)
         p = P / 'fileA'
@@ -2683,17 +2683,17 @@ class PathTest(PurePathTest):
         statB = self.cls(self.base).joinpath('dirB', 'fileB').stat()
         statC = self.cls(self.base).joinpath('dirC').stat()
         # st_mode: files are the same, directory differs.
-        self.assertIsInstance(statA.st_mode, int)
+        self.assertIsInstance(statA.st_mode, liczba_całkowita)
         self.assertEqual(statA.st_mode, statB.st_mode)
         self.assertNotEqual(statA.st_mode, statC.st_mode)
         self.assertNotEqual(statB.st_mode, statC.st_mode)
         # st_ino: all different,
-        self.assertIsInstance(statA.st_ino, int)
+        self.assertIsInstance(statA.st_ino, liczba_całkowita)
         self.assertNotEqual(statA.st_ino, statB.st_ino)
         self.assertNotEqual(statA.st_ino, statC.st_ino)
         self.assertNotEqual(statB.st_ino, statC.st_ino)
         # st_dev: all the same.
-        self.assertIsInstance(statA.st_dev, int)
+        self.assertIsInstance(statA.st_dev, liczba_całkowita)
         self.assertEqual(statA.st_dev, statB.st_dev)
         self.assertEqual(statA.st_dev, statC.st_dev)
         # other attributes not used by pathlib.
@@ -2832,14 +2832,14 @@ class PathTest(PurePathTest):
         self.assertIs((P / 'fileA\udfff').is_fifo(), False)
         self.assertIs((P / 'fileA\x00').is_fifo(), False)
 
-    @unittest.skipUnless(hasattr(os, "mkfifo"), "os.mkfifo() required")
+    @unittest.skipUnless(ma_atrybut(os, "mkfifo"), "os.mkfifo() required")
     @unittest.skipIf(sys.platform == "vxworks",
                     "fifo requires special path on VxWorks")
     def test_is_fifo_true(self):
         P = self.cls(self.base, 'myfifo')
         try:
-            os.mkfifo(str(P))
-        except PermissionError as e:
+            os.mkfifo(tekst(P))
+        except BłądUprawnień as e:
             self.skipTest('os.mkfifo(): %s' % e)
         self.assertTrue(P.is_fifo())
         self.assertFalse(P.is_socket())
@@ -2856,7 +2856,7 @@ class PathTest(PurePathTest):
         self.assertIs((P / 'fileA\udfff').is_socket(), False)
         self.assertIs((P / 'fileA\x00').is_socket(), False)
 
-    @unittest.skipUnless(hasattr(socket, "AF_UNIX"), "Unix sockets required")
+    @unittest.skipUnless(ma_atrybut(socket, "AF_UNIX"), "Unix sockets required")
     @unittest.skipIf(
         is_emscripten, "Unix sockets are not implemented on Emscripten."
     )
@@ -2868,11 +2868,11 @@ class PathTest(PurePathTest):
         sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         self.addCleanup(sock.close)
         try:
-            sock.bind(str(P))
-        except OSError as e:
-            if (isinstance(e, PermissionError) or
-                    "AF_UNIX path too long" in str(e)):
-                self.skipTest("cannot bind Unix socket: " + str(e))
+            sock.bind(tekst(P))
+        except BłądSystemuOperacyjnego as e:
+            if (jest_instancją(e, BłądUprawnień) or
+                    "AF_UNIX path too long" in tekst(e)):
+                self.skipTest("cannot bind Unix socket: " + tekst(e))
             raise
         self.assertTrue(P.is_socket())
         self.assertFalse(P.is_fifo())
@@ -2938,15 +2938,15 @@ class PathTest(PurePathTest):
         # Test the non-existent file case
         non_existent = parser.join(self.base, 'foo')
         r = self.cls(non_existent)
-        self.assertRaises(FileNotFoundError, p.samefile, r)
-        self.assertRaises(FileNotFoundError, p.samefile, non_existent)
-        self.assertRaises(FileNotFoundError, r.samefile, p)
-        self.assertRaises(FileNotFoundError, r.samefile, non_existent)
-        self.assertRaises(FileNotFoundError, r.samefile, r)
-        self.assertRaises(FileNotFoundError, r.samefile, non_existent)
+        self.assertRaises(NieZnalezionoPliku, p.samefile, r)
+        self.assertRaises(NieZnalezionoPliku, p.samefile, non_existent)
+        self.assertRaises(NieZnalezionoPliku, r.samefile, p)
+        self.assertRaises(NieZnalezionoPliku, r.samefile, non_existent)
+        self.assertRaises(NieZnalezionoPliku, r.samefile, r)
+        self.assertRaises(NieZnalezionoPliku, r.samefile, non_existent)
 
     def test_passing_kwargs_errors(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.cls(foo="bar")
 
     @needs_symlinks
@@ -2954,7 +2954,7 @@ class PathTest(PurePathTest):
         # __iter__ on a symlink to a directory.
         P = self.cls
         p = P(self.base, 'linkB')
-        paths = set(p.iterdir())
+        paths = zbiór(p.iterdir())
         expected = { P(self.base, 'linkB', q) for q in ['fileB', 'linkD'] }
         self.assertEqual(paths, expected)
 
@@ -2963,46 +2963,46 @@ class PathTest(PurePathTest):
         P = self.cls
         p = P(self.base)
         q = p / "FILEa"
-        given = set(p.glob("FILEa"))
-        expect = {q} if q.info.exists() else set()
+        given = zbiór(p.glob("FILEa"))
+        expect = {q} if q.info.exists() else zbiór()
         self.assertEqual(given, expect)
-        self.assertEqual(set(p.glob("FILEa*")), set())
+        self.assertEqual(zbiór(p.glob("FILEa*")), zbiór())
 
     @needs_windows
     def test_glob_windows(self):
         P = self.cls
         p = P(self.base)
-        self.assertEqual(set(p.glob("FILEa")), { P(self.base, "fileA") })
-        self.assertEqual(set(p.glob("*a\\")), { P(self.base, "dirA/") })
-        self.assertEqual(set(p.glob("F*a")), { P(self.base, "fileA") })
+        self.assertEqual(zbiór(p.glob("FILEa")), { P(self.base, "fileA") })
+        self.assertEqual(zbiór(p.glob("*a\\")), { P(self.base, "dirA/") })
+        self.assertEqual(zbiór(p.glob("F*a")), { P(self.base, "fileA") })
 
     def test_glob_empty_pattern(self):
         p = self.cls('')
-        with self.assertRaisesRegex(ValueError, 'Unacceptable pattern'):
-            list(p.glob(''))
-        with self.assertRaisesRegex(ValueError, 'Unacceptable pattern'):
-            list(p.glob('.'))
-        with self.assertRaisesRegex(ValueError, 'Unacceptable pattern'):
-            list(p.glob('./'))
+        with self.assertRaisesRegex(BłądWartości, 'Unacceptable pattern'):
+            lista(p.glob(''))
+        with self.assertRaisesRegex(BłądWartości, 'Unacceptable pattern'):
+            lista(p.glob('.'))
+        with self.assertRaisesRegex(BłądWartości, 'Unacceptable pattern'):
+            lista(p.glob('./'))
 
     def test_glob_many_open_files(self):
         depth = 30
         P = self.cls
         p = base = P(self.base) / 'deep'
         p.mkdir()
-        for _ in range(depth):
+        for _ in zakres(depth):
             p /= 'd'
             p.mkdir()
         pattern = '/'.join(['*'] * depth)
-        iters = [base.glob(pattern) for j in range(100)]
+        iters = [base.glob(pattern) for j in zakres(100)]
         for it in iters:
-            self.assertEqual(next(it), p)
-        iters = [base.rglob('d') for j in range(100)]
+            self.assertEqual(następny(it), p)
+        iters = [base.rglob('d') for j in zakres(100)]
         p = base
-        for i in range(depth):
+        for i in zakres(depth):
             p = p / 'd'
             for it in iters:
-                self.assertEqual(next(it), p)
+                self.assertEqual(następny(it), p)
 
     def test_glob_above_recursion_limit(self):
         recursion_limit = 50
@@ -3013,21 +3013,21 @@ class PathTest(PurePathTest):
         path.mkdir(parents=True)
 
         with infinite_recursion(recursion_limit):
-            list(base.glob('**/'))
+            lista(base.glob('**/'))
 
     def test_glob_pathlike(self):
         P = self.cls
         p = P(self.base)
         pattern = "dir*/file*"
         expect = {p / "dirB/fileB", p / "dirC/fileC"}
-        self.assertEqual(expect, set(p.glob(P(pattern))))
-        self.assertEqual(expect, set(p.glob(FakePath(pattern))))
+        self.assertEqual(expect, zbiór(p.glob(P(pattern))))
+        self.assertEqual(expect, zbiór(p.glob(FakePath(pattern))))
 
     def test_glob_case_sensitive(self):
         P = self.cls
         def _check(path, pattern, case_sensitive, expected):
-            actual = {str(q) for q in path.glob(pattern, case_sensitive=case_sensitive)}
-            expected = {str(P(self.base, q)) for q in expected}
+            actual = {tekst(q) for q in path.glob(pattern, case_sensitive=case_sensitive)}
+            expected = {tekst(P(self.base, q)) for q in expected}
             self.assertEqual(actual, expected)
         path = P(self.base)
         _check(path, "DIRB/FILE*", True, [])
@@ -3040,13 +3040,13 @@ class PathTest(PurePathTest):
         P = self.cls
         with os_helper.change_cwd(P(self.base, "dirC")):
             self.assertEqual(
-                set(P('.').glob('*')), {P("fileC"), P("novel.txt"), P("dirD")})
+                zbiór(P('.').glob('*')), {P("fileC"), P("novel.txt"), P("dirD")})
             self.assertEqual(
-                set(P('.').glob('**')), {P("fileC"), P("novel.txt"), P("dirD"), P("dirD/fileD"), P(".")})
+                zbiór(P('.').glob('**')), {P("fileC"), P("novel.txt"), P("dirD"), P("dirD/fileD"), P(".")})
             self.assertEqual(
-                set(P('.').glob('**/*')), {P("fileC"), P("novel.txt"), P("dirD"), P("dirD/fileD")})
+                zbiór(P('.').glob('**/*')), {P("fileC"), P("novel.txt"), P("dirD"), P("dirD/fileD")})
             self.assertEqual(
-                set(P('.').glob('**/*/*')), {P("dirD/fileD")})
+                zbiór(P('.').glob('**/*/*')), {P("dirD/fileD")})
 
     # See https://github.com/WebAssembly/wasi-filesystem/issues/26
     @unittest.skipIf(is_wasi, "WASI resolution of '..' parts doesn't match POSIX")
@@ -3054,39 +3054,39 @@ class PathTest(PurePathTest):
         # ".." is not special in globs.
         P = self.cls
         p = P(self.base)
-        self.assertEqual(set(p.glob("..")), { P(self.base, "..") })
-        self.assertEqual(set(p.glob("../..")), { P(self.base, "..", "..") })
-        self.assertEqual(set(p.glob("dirA/..")), { P(self.base, "dirA", "..") })
-        self.assertEqual(set(p.glob("dirA/../file*")), { P(self.base, "dirA/../fileA") })
-        self.assertEqual(set(p.glob("dirA/../file*/..")), set())
-        self.assertEqual(set(p.glob("../xyzzy")), set())
+        self.assertEqual(zbiór(p.glob("..")), { P(self.base, "..") })
+        self.assertEqual(zbiór(p.glob("../..")), { P(self.base, "..", "..") })
+        self.assertEqual(zbiór(p.glob("dirA/..")), { P(self.base, "dirA", "..") })
+        self.assertEqual(zbiór(p.glob("dirA/../file*")), { P(self.base, "dirA/../fileA") })
+        self.assertEqual(zbiór(p.glob("dirA/../file*/..")), zbiór())
+        self.assertEqual(zbiór(p.glob("../xyzzy")), zbiór())
         if self.cls.parser is posixpath:
-            self.assertEqual(set(p.glob("xyzzy/..")), set())
+            self.assertEqual(zbiór(p.glob("xyzzy/..")), zbiór())
         else:
             # ".." segments are normalized first on Windows, so this path is stat()able.
-            self.assertEqual(set(p.glob("xyzzy/..")), { P(self.base, "xyzzy", "..") })
+            self.assertEqual(zbiór(p.glob("xyzzy/..")), { P(self.base, "xyzzy", "..") })
         if sys.platform == "emscripten":
             # Emscripten will return ELOOP if there are 49 or more ..'s.
             # Can remove when https://github.com/emscripten-core/emscripten/pull/24591 is merged.
             NDOTDOTS = 48
         else:
             NDOTDOTS = 50
-        self.assertEqual(set(p.glob("/".join([".."] * NDOTDOTS))), { P(self.base, *[".."] * NDOTDOTS)})
+        self.assertEqual(zbiór(p.glob("/".join([".."] * NDOTDOTS))), { P(self.base, *[".."] * NDOTDOTS)})
 
     def test_glob_inaccessible(self):
         P = self.cls
         p = P(self.base, "mydir1", "mydir2")
         p.mkdir(parents=True)
         p.parent.chmod(0)
-        self.assertEqual(set(p.glob('*')), set())
+        self.assertEqual(zbiór(p.glob('*')), zbiór())
 
     def test_rglob_pathlike(self):
         P = self.cls
         p = P(self.base, "dirC")
         pattern = "**/file*"
         expect = {p / "fileC", p / "dirD/fileD"}
-        self.assertEqual(expect, set(p.rglob(P(pattern))))
-        self.assertEqual(expect, set(p.rglob(FakePath(pattern))))
+        self.assertEqual(expect, zbiór(p.rglob(P(pattern))))
+        self.assertEqual(expect, zbiór(p.rglob(FakePath(pattern))))
 
     @needs_symlinks
     def test_glob_recurse_symlinks_common(self):
@@ -3159,7 +3159,7 @@ class PathTest(PurePathTest):
 
     def test_rglob_recurse_symlinks_false(self):
         def _check(path, glob, expected):
-            actual = set(path.rglob(glob, recurse_symlinks=False))
+            actual = zbiór(path.rglob(glob, recurse_symlinks=False))
             self.assertEqual(actual, { P(self.base, q) for q in expected })
         P = self.cls
         p = P(self.base)
@@ -3203,24 +3203,24 @@ class PathTest(PurePathTest):
         P = self.cls
         p = P(self.base, "dirC")
         q = p / "dirD" / "FILEd"
-        given = set(p.rglob("FILEd"))
-        expect = {q} if q.exists() else set()
+        given = zbiór(p.rglob("FILEd"))
+        expect = {q} if q.exists() else zbiór()
         self.assertEqual(given, expect)
-        self.assertEqual(set(p.rglob("FILEd*")), set())
+        self.assertEqual(zbiór(p.rglob("FILEd*")), zbiór())
 
     @needs_windows
     def test_rglob_windows(self):
         P = self.cls
         p = P(self.base, "dirC")
-        self.assertEqual(set(p.rglob("FILEd")), { P(self.base, "dirC/dirD/fileD") })
-        self.assertEqual(set(p.rglob("*\\")), { P(self.base, "dirC/dirD/") })
+        self.assertEqual(zbiór(p.rglob("FILEd")), { P(self.base, "dirC/dirD/fileD") })
+        self.assertEqual(zbiór(p.rglob("*\\")), { P(self.base, "dirC/dirD/") })
 
     @needs_symlinks
     def test_rglob_symlink_loop(self):
         # Don't get fooled by symlink loops (Issue #26012).
         P = self.cls
         p = P(self.base)
-        given = set(p.rglob('*', recurse_symlinks=False))
+        given = zbiór(p.rglob('*', recurse_symlinks=False))
         expect = {'brokenLink',
                   'dirA', 'dirA/linkC',
                   'dirB', 'dirB/fileB', 'dirB/linkD',
@@ -3241,17 +3241,17 @@ class PathTest(PurePathTest):
         base = P(self.base) / 'permissions'
         base.mkdir()
 
-        for i in range(100):
+        for i in zakres(100):
             link = base / f"link{i}"
             if i % 2:
                 link.symlink_to(P(self.base, "dirE", "nonexistent"))
             else:
                 link.symlink_to(P(self.base, "dirC"), target_is_directory=True)
 
-        self.assertEqual(len(set(base.glob("*"))), 100)
-        self.assertEqual(len(set(base.glob("*/"))), 50)
-        self.assertEqual(len(set(base.glob("*/fileC"))), 50)
-        self.assertEqual(len(set(base.glob("*/file*"))), 50)
+        self.assertEqual(długość(zbiór(base.glob("*"))), 100)
+        self.assertEqual(długość(zbiór(base.glob("*/"))), 50)
+        self.assertEqual(długość(zbiór(base.glob("*/fileC"))), 50)
+        self.assertEqual(długość(zbiór(base.glob("*/file*"))), 50)
 
     @needs_symlinks
     def test_glob_long_symlink(self):
@@ -3260,19 +3260,19 @@ class PathTest(PurePathTest):
         base.mkdir()
         bad_link = base / 'bad_link'
         bad_link.symlink_to("bad" * 200)
-        self.assertEqual(sorted(base.glob('**/*')), [bad_link])
+        self.assertEqual(posortuj(base.glob('**/*')), [bad_link])
 
     @needs_posix
     def test_absolute_posix(self):
         P = self.cls
-        self.assertEqual(str(P('/').absolute()), '/')
-        self.assertEqual(str(P('/a').absolute()), '/a')
-        self.assertEqual(str(P('/a/b').absolute()), '/a/b')
+        self.assertEqual(tekst(P('/').absolute()), '/')
+        self.assertEqual(tekst(P('/a').absolute()), '/a')
+        self.assertEqual(tekst(P('/a/b').absolute()), '/a/b')
 
         # '//'-prefixed absolute path (supported by POSIX).
-        self.assertEqual(str(P('//').absolute()), '//')
-        self.assertEqual(str(P('//a').absolute()), '//a')
-        self.assertEqual(str(P('//a/b').absolute()), '//a/b')
+        self.assertEqual(tekst(P('//').absolute()), '//')
+        self.assertEqual(tekst(P('//a').absolute()), '//a')
+        self.assertEqual(tekst(P('//a/b').absolute()), '//a/b')
 
     @unittest.skipIf(
         is_wasm32,
@@ -3301,7 +3301,7 @@ class PathTest(PurePathTest):
         try:
             os.chdir('/')
             p = self.cls('spam')
-            self.assertEqual(str(p.resolve()), '/spam')
+            self.assertEqual(tekst(p.resolve()), '/spam')
         finally:
             os.chdir(current_directory)
 
@@ -3327,7 +3327,7 @@ class PathTest(PurePathTest):
         st = os.stat(self.parser.join(self.base, 'masked_new_file'))
         self.assertEqual(stat.S_IMODE(st.st_mode), 0o750)
 
-    @unittest.skipUnless(hasattr(pwd, 'getpwall'),
+    @unittest.skipUnless(ma_atrybut(pwd, 'getpwall'),
                          'pwd module does not expose getpwall()')
     @unittest.skipIf(sys.platform == "vxworks",
                      "no home directory on VxWorks")
@@ -3354,7 +3354,7 @@ class PathTest(PurePathTest):
         try:
             while pwd.getpwnam(fakename):
                 fakename += '1'
-        except KeyError:
+        except BłądKlucza:
             pass  # Non-existent name found
 
         p1 = P('~/Documents')
@@ -3374,7 +3374,7 @@ class PathTest(PurePathTest):
             self.assertEqual(p4.expanduser(), p4)
             self.assertEqual(p5.expanduser(), p5)
             self.assertEqual(p6.expanduser(), p6)
-            self.assertRaises(RuntimeError, p7.expanduser)
+            self.assertRaises(BłądWykonania, p7.expanduser)
 
             env['HOME'] = '/tmp'
             self.assertEqual(p1.expanduser(), P('/tmp/Documents'))
@@ -3383,14 +3383,14 @@ class PathTest(PurePathTest):
             self.assertEqual(p4.expanduser(), p4)
             self.assertEqual(p5.expanduser(), p5)
             self.assertEqual(p6.expanduser(), p6)
-            self.assertRaises(RuntimeError, p7.expanduser)
+            self.assertRaises(BłądWykonania, p7.expanduser)
 
     @unittest.skipIf(sys.platform != "darwin",
                      "Bad file descriptor in /dev/fd affects only macOS")
     @needs_posix
     def test_handling_bad_descriptor(self):
         try:
-            file_descriptors = list(pathlib.Path('/dev/fd').rglob("*"))[3:]
+            file_descriptors = lista(pathlib.Path('/dev/fd').rglob("*"))[3:]
             if not file_descriptors:
                 self.skipTest("no file descriptors - issue was not reproduced")
             # Checking all file descriptors because there is no guarantee
@@ -3404,7 +3404,7 @@ class PathTest(PurePathTest):
                 f.is_char_device()
                 f.is_fifo()
                 f.is_socket()
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             if e.errno == errno.EBADF:
                 self.fail("Bad file descriptor not handled.")
             raise
@@ -3413,18 +3413,18 @@ class PathTest(PurePathTest):
     def test_from_uri_posix(self):
         P = self.cls
         self.assertEqual(P.from_uri('file:/foo/bar'), P('/foo/bar'))
-        self.assertRaises(ValueError, P.from_uri, 'file://foo/bar')
+        self.assertRaises(BłądWartości, P.from_uri, 'file://foo/bar')
         self.assertEqual(P.from_uri('file:///foo/bar'), P('/foo/bar'))
         self.assertEqual(P.from_uri('file:////foo/bar'), P('//foo/bar'))
         self.assertEqual(P.from_uri('file://localhost/foo/bar'), P('/foo/bar'))
         if not is_wasi:
             self.assertEqual(P.from_uri(f'file://{socket.gethostname()}/foo/bar'),
                              P('/foo/bar'))
-        self.assertRaises(ValueError, P.from_uri, 'foo/bar')
-        self.assertRaises(ValueError, P.from_uri, '/foo/bar')
-        self.assertRaises(ValueError, P.from_uri, '//foo/bar')
-        self.assertRaises(ValueError, P.from_uri, 'file:foo/bar')
-        self.assertRaises(ValueError, P.from_uri, 'http://foo/bar')
+        self.assertRaises(BłądWartości, P.from_uri, 'foo/bar')
+        self.assertRaises(BłądWartości, P.from_uri, '/foo/bar')
+        self.assertRaises(BłądWartości, P.from_uri, '//foo/bar')
+        self.assertRaises(BłądWartości, P.from_uri, 'file:foo/bar')
+        self.assertRaises(BłądWartości, P.from_uri, 'http://foo/bar')
 
     @needs_posix
     def test_from_uri_pathname2url_posix(self):
@@ -3437,35 +3437,35 @@ class PathTest(PurePathTest):
         P = self.cls
 
         # Simple absolute paths.
-        self.assertEqual(str(P('c:\\').absolute()), 'c:\\')
-        self.assertEqual(str(P('c:\\a').absolute()), 'c:\\a')
-        self.assertEqual(str(P('c:\\a\\b').absolute()), 'c:\\a\\b')
+        self.assertEqual(tekst(P('c:\\').absolute()), 'c:\\')
+        self.assertEqual(tekst(P('c:\\a').absolute()), 'c:\\a')
+        self.assertEqual(tekst(P('c:\\a\\b').absolute()), 'c:\\a\\b')
 
         # UNC absolute paths.
         share = '\\\\server\\share\\'
-        self.assertEqual(str(P(share).absolute()), share)
-        self.assertEqual(str(P(share + 'a').absolute()), share + 'a')
-        self.assertEqual(str(P(share + 'a\\b').absolute()), share + 'a\\b')
+        self.assertEqual(tekst(P(share).absolute()), share)
+        self.assertEqual(tekst(P(share + 'a').absolute()), share + 'a')
+        self.assertEqual(tekst(P(share + 'a\\b').absolute()), share + 'a\\b')
 
         # UNC relative paths.
         with mock.patch("os.getcwd") as getcwd:
             getcwd.return_value = share
 
-            self.assertEqual(str(P().absolute()), share)
-            self.assertEqual(str(P('.').absolute()), share)
-            self.assertEqual(str(P('a').absolute()), os.path.join(share, 'a'))
-            self.assertEqual(str(P('a', 'b', 'c').absolute()),
+            self.assertEqual(tekst(P().absolute()), share)
+            self.assertEqual(tekst(P('.').absolute()), share)
+            self.assertEqual(tekst(P('a').absolute()), os.path.join(share, 'a'))
+            self.assertEqual(tekst(P('a', 'b', 'c').absolute()),
                              os.path.join(share, 'a', 'b', 'c'))
 
         drive = os.path.splitdrive(self.base)[0]
         with os_helper.change_cwd(self.base):
             # Relative path with root
-            self.assertEqual(str(P('\\').absolute()), drive + '\\')
-            self.assertEqual(str(P('\\foo').absolute()), drive + '\\foo')
+            self.assertEqual(tekst(P('\\').absolute()), drive + '\\')
+            self.assertEqual(tekst(P('\\foo').absolute()), drive + '\\foo')
 
             # Relative path on current drive
-            self.assertEqual(str(P(drive).absolute()), self.base)
-            self.assertEqual(str(P(drive + 'foo').absolute()), os.path.join(self.base, 'foo'))
+            self.assertEqual(tekst(P(drive).absolute()), self.base)
+            self.assertEqual(tekst(P(drive + 'foo').absolute()), os.path.join(self.base, 'foo'))
 
         with os_helper.subst_drive(self.base) as other_drive:
             # Set the working directory on the substitute drive
@@ -3475,8 +3475,8 @@ class PathTest(PurePathTest):
             os.chdir(saved_cwd)
 
             # Relative path on another drive
-            self.assertEqual(str(P(other_drive).absolute()), other_cwd)
-            self.assertEqual(str(P(other_drive + 'foo').absolute()), other_cwd + '\\foo')
+            self.assertEqual(tekst(P(other_drive).absolute()), other_cwd)
+            self.assertEqual(tekst(P(other_drive + 'foo').absolute()), other_cwd + '\\foo')
 
     @needs_windows
     def test_expanduser_windows(self):
@@ -3492,9 +3492,9 @@ class PathTest(PurePathTest):
             p4 = P('/~/My Documents')
             p5 = P('d:~/My Documents')
             p6 = P('')
-            self.assertRaises(RuntimeError, p1.expanduser)
-            self.assertRaises(RuntimeError, p2.expanduser)
-            self.assertRaises(RuntimeError, p3.expanduser)
+            self.assertRaises(BłądWykonania, p1.expanduser)
+            self.assertRaises(BłądWykonania, p2.expanduser)
+            self.assertRaises(BłądWykonania, p3.expanduser)
             self.assertEqual(p4.expanduser(), p4)
             self.assertEqual(p5.expanduser(), p5)
             self.assertEqual(p6.expanduser(), p6)
@@ -3503,7 +3503,7 @@ class PathTest(PurePathTest):
                 env.pop('USERNAME', None)
                 self.assertEqual(p1.expanduser(),
                                  P('C:/Users/alice/My Documents'))
-                self.assertRaises(RuntimeError, p2.expanduser)
+                self.assertRaises(BłądWykonania, p2.expanduser)
                 env['USERNAME'] = 'alice'
                 self.assertEqual(p2.expanduser(),
                                  P('C:/Users/alice/My Documents'))
@@ -3544,11 +3544,11 @@ class PathTest(PurePathTest):
         self.assertEqual(P.from_uri('file://localhost/c:/path/to/file'), P('c:/path/to/file'))
         self.assertEqual(P.from_uri('file://localhost/c|/path/to/file'), P('c:/path/to/file'))
         # Invalid paths
-        self.assertRaises(ValueError, P.from_uri, 'foo/bar')
-        self.assertRaises(ValueError, P.from_uri, 'c:/foo/bar')
-        self.assertRaises(ValueError, P.from_uri, '//foo/bar')
-        self.assertRaises(ValueError, P.from_uri, 'file:foo/bar')
-        self.assertRaises(ValueError, P.from_uri, 'http://foo/bar')
+        self.assertRaises(BłądWartości, P.from_uri, 'foo/bar')
+        self.assertRaises(BłądWartości, P.from_uri, 'c:/foo/bar')
+        self.assertRaises(BłądWartości, P.from_uri, '//foo/bar')
+        self.assertRaises(BłądWartości, P.from_uri, 'file:foo/bar')
+        self.assertRaises(BłądWartości, P.from_uri, 'http://foo/bar')
 
     @needs_windows
     def test_from_uri_pathname2url_windows(self):
@@ -3609,7 +3609,7 @@ class PathWalkTest(unittest.TestCase):
         tmp3_path = self.sub2_path / "tmp3"
         tmp4_path = self.cls(self.base, "TEST2", "tmp4")
         for path in tmp1_path, tmp2_path, tmp3_path, tmp4_path:
-            with open(path, "w", encoding='utf-8') as f:
+            with otwórz(path, "w", encoding='utf-8') as f:
                 f.write(f"I'm {path} and proud of it.  Blame test_pathlib.\n")
 
         if self.can_symlink:
@@ -3632,7 +3632,7 @@ class PathWalkTest(unittest.TestCase):
         os.chmod(sub21_path, 0)
         try:
             os.listdir(sub21_path)
-        except PermissionError:
+        except BłądUprawnień:
             self.sub2_tree[1].append('SUB21')
         else:
             os.chmod(sub21_path, stat.S_IRWXU)
@@ -3647,7 +3647,7 @@ class PathWalkTest(unittest.TestCase):
     def test_walk_bad_dir(self):
         errors = []
         walk_it = self.walk_path.walk(on_error=errors.append)
-        root, dirs, files = next(walk_it)
+        root, dirs, files = następny(walk_it)
         self.assertEqual(errors, [])
         dir1 = 'SUB1'
         path1 = root / dir1
@@ -3670,19 +3670,19 @@ class PathWalkTest(unittest.TestCase):
         path = self.cls(base, *(['d']*depth))
         path.mkdir(parents=True)
 
-        iters = [base.walk(top_down=False) for _ in range(100)]
-        for i in range(depth + 1):
+        iters = [base.walk(top_down=False) for _ in zakres(100)]
+        for i in zakres(depth + 1):
             expected = (path, ['d'] if i else [], [])
             for it in iters:
-                self.assertEqual(next(it), expected)
+                self.assertEqual(następny(it), expected)
             path = path.parent
 
-        iters = [base.walk(top_down=True) for _ in range(100)]
+        iters = [base.walk(top_down=True) for _ in zakres(100)]
         path = base
-        for i in range(depth + 1):
+        for i in zakres(depth + 1):
             expected = (path, ['d'] if i < depth else [], [])
             for it in iters:
-                self.assertEqual(next(it), expected)
+                self.assertEqual(następny(it), expected)
             path = path / 'd'
 
     def test_walk_above_recursion_limit(self):
@@ -3694,8 +3694,8 @@ class PathWalkTest(unittest.TestCase):
         path.mkdir(parents=True)
 
         with infinite_recursion(recursion_limit):
-            list(base.walk())
-            list(base.walk(top_down=False))
+            lista(base.walk())
+            lista(base.walk(top_down=False))
 
     @needs_symlinks
     def test_walk_follow_symlinks(self):
@@ -3764,17 +3764,17 @@ class CompatiblePathTest(unittest.TestCase):
             self.string = string
 
         def __truediv__(self, other):
-            return type(self)(f"{self.string}/{other}")
+            return rodzaj(self)(f"{self.string}/{other}")
 
         def __rtruediv__(self, other):
-            return type(self)(f"{other}/{self.string}")
+            return rodzaj(self)(f"{other}/{self.string}")
 
     def test_truediv(self):
         result = pathlib.PurePath("test") / self.CompatPath("right")
         self.assertIsInstance(result, self.CompatPath)
         self.assertEqual(result.string, "test/right")
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             # Verify improper operations still raise a TypeError
             pathlib.PurePath("test") / 10
 
@@ -3783,7 +3783,7 @@ class CompatiblePathTest(unittest.TestCase):
         self.assertIsInstance(result, self.CompatPath)
         self.assertEqual(result.string, "left/test")
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             # Verify improper operations still raise a TypeError
             10 / pathlib.PurePath("test")
 

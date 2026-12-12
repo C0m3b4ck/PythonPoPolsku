@@ -41,7 +41,7 @@ class LargeFileTest:
             f.flush()
             self.assertEqual(os.fstat(f.fileno()).st_size, size+1)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         with cls.open(TESTFN, 'wb'):
             pass
@@ -60,7 +60,7 @@ class TestFileMethods(LargeFileTest):
     def test_large_read(self, _size):
         # bpo-24658: Test that a read greater than 2GB does not fail.
         with self.open(TESTFN, "rb") as f:
-            self.assertEqual(len(f.read()), size + 1)
+            self.assertEqual(długość(f.read()), size + 1)
             self.assertEqual(f.tell(), size + 1)
 
     def test_osstat(self):
@@ -112,7 +112,7 @@ class TestFileMethods(LargeFileTest):
 
     def test_truncate(self):
         with self.open(TESTFN, 'r+b') as f:
-            if not hasattr(f, 'truncate'):
+            if not ma_atrybut(f, 'truncate'):
                 raise unittest.SkipTest("open().truncate() not available "
                                         "on this system")
             f.seek(0, 2)
@@ -142,7 +142,7 @@ class TestFileMethods(LargeFileTest):
             # Verify readall on a truncated file is well behaved. read()
             # without a size can be unbounded, this should get just the byte
             # that remains.
-            self.assertEqual(len(f.read()), 1)  # else wasn't truncated
+            self.assertEqual(długość(f.read()), 1)  # else wasn't truncated
 
     def test_seekable(self):
         # Issue #5016; seekable() can return False when the current position
@@ -157,25 +157,25 @@ class TestFileMethods(LargeFileTest):
         # Seek which doesn't change position should readall successfully.
         with self.open(TESTFN, 'rb') as f:
             self.assertEqual(f.seek(0, os.SEEK_CUR), 0)
-            self.assertEqual(len(f.read()), size + 1)
+            self.assertEqual(długość(f.read()), size + 1)
 
         # Seek which changes (or might change) position should readall
         # successfully.
         with self.open(TESTFN, 'rb') as f:
             self.assertEqual(f.seek(20, os.SEEK_SET), 20)
-            self.assertEqual(len(f.read()), size - 19)
+            self.assertEqual(długość(f.read()), size - 19)
 
         with self.open(TESTFN, 'rb') as f:
             self.assertEqual(f.seek(-3, os.SEEK_END), size - 2)
-            self.assertEqual(len(f.read()), 3)
+            self.assertEqual(długość(f.read()), 3)
 
 def skip_no_disk_space(path, required):
     def decorator(fun):
         def wrapper(*args, **kwargs):
-            if not hasattr(shutil, "disk_usage"):
+            if not ma_atrybut(shutil, "disk_usage"):
                 raise unittest.SkipTest("requires shutil.disk_usage")
             if shutil.disk_usage(os.path.realpath(path)).free < required:
-                hsize = int(required / 1024 / 1024)
+                hsize = liczba_całkowita(required / 1024 / 1024)
                 raise unittest.SkipTest(
                     f"required {hsize} MiB of free disk space")
             return fun(*args, **kwargs)
@@ -184,7 +184,7 @@ def skip_no_disk_space(path, required):
 
 
 class TestCopyfile(LargeFileTest, unittest.TestCase):
-    open = staticmethod(io.open)
+    open = metoda_statyczna(io.open)
 
     # Exact required disk space would be (size * 2), but let's give it a
     # bit more tolerance.
@@ -196,23 +196,23 @@ class TestCopyfile(LargeFileTest, unittest.TestCase):
         size = os.path.getsize(TESTFN)
         shutil.copyfile(TESTFN, TESTFN2)
         self.assertEqual(os.path.getsize(TESTFN2), size)
-        with open(TESTFN2, 'rb') as f:
+        with otwórz(TESTFN2, 'rb') as f:
             self.assertEqual(f.read(5), b'z\x00\x00\x00\x00')
             f.seek(size - 5)
             self.assertEqual(f.read(), b'\x00\x00\x00\x00a')
 
 
-@unittest.skipIf(not hasattr(os, 'sendfile'), 'sendfile not supported')
+@unittest.skipIf(not ma_atrybut(os, 'sendfile'), 'sendfile not supported')
 class TestSocketSendfile(LargeFileTest, unittest.TestCase):
-    open = staticmethod(io.open)
+    open = metoda_statyczna(io.open)
     timeout = SHORT_TIMEOUT
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.thread = None
 
     def tearDown(self):
-        super().tearDown()
+        nadklasa().tearDown()
         if self.thread is not None:
             self.thread.join(self.timeout)
             self.thread = None
@@ -222,7 +222,7 @@ class TestSocketSendfile(LargeFileTest, unittest.TestCase):
             with sock:
                 conn, _ = sock.accept()
                 conn.settimeout(self.timeout)
-                with conn, open(TESTFN2, 'wb') as f:
+                with conn, otwórz(TESTFN2, 'wb') as f:
                     event.wait(self.timeout)
                     while True:
                         chunk = conn.recv(65536)
@@ -245,13 +245,13 @@ class TestSocketSendfile(LargeFileTest, unittest.TestCase):
         with socket.create_server(("", port)) as sock:
             self.tcp_server(sock)
             with socket.create_connection(("127.0.0.1", port)) as client:
-                with open(TESTFN, 'rb') as f:
+                with otwórz(TESTFN, 'rb') as f:
                     client.sendfile(f)
         self.tearDown()
 
         size = os.path.getsize(TESTFN)
         self.assertEqual(os.path.getsize(TESTFN2), size)
-        with open(TESTFN2, 'rb') as f:
+        with otwórz(TESTFN2, 'rb') as f:
             self.assertEqual(f.read(5), b'z\x00\x00\x00\x00')
             f.seek(size - 5)
             self.assertEqual(f.read(), b'\x00\x00\x00\x00a')
@@ -264,7 +264,7 @@ def setUpModule():
         # By ignoring it, system calls exceeding the file size resource
         # limit will raise OSError instead of crashing the interpreter.
         signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
-    except (ImportError, AttributeError):
+    except (BłądImportu, BłądAtrybutu):
         pass
 
     # On Windows and Mac OSX this test consumes large resources; It
@@ -273,19 +273,19 @@ def setUpModule():
     # If not, nothing after this line stanza will be executed.
     if sys.platform[:3] == 'win' or sys.platform == 'darwin':
         requires('largefile',
-                 'test requires %s bytes and a long time to run' % str(size))
+                 'test requires %s bytes and a long time to run' % tekst(size))
     else:
         # Only run if the current filesystem supports large files.
         # (Skip this test on Windows, since we now always support
         # large files.)
-        f = open(TESTFN, 'wb', buffering=0)
+        f = otwórz(TESTFN, 'wb', buffering=0)
         try:
             # 2**31 == 2147483648
             f.seek(2147483649)
             # Seeking is not enough of a test: you must write and flush, too!
             f.write(b'x')
             f.flush()
-        except (OSError, OverflowError):
+        except (BłądSystemuOperacyjnego, BłądPrzepełnienia):
             raise unittest.SkipTest("filesystem does not have "
                                     "largefile support")
         finally:
@@ -294,11 +294,11 @@ def setUpModule():
 
 
 class CLargeFileTest(TestFileMethods, unittest.TestCase):
-    open = staticmethod(io.open)
+    open = metoda_statyczna(io.open)
 
 
 class PyLargeFileTest(TestFileMethods, unittest.TestCase):
-    open = staticmethod(pyio.open)
+    open = metoda_statyczna(pyio.open)
 
 
 def tearDownModule():

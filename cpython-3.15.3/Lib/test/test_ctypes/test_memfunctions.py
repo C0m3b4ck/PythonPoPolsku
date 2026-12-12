@@ -16,9 +16,9 @@ class MemFunctionsTest(unittest.TestCase):
         # convention (which acquires the GIL and checks the Python
         # error flag).  Provoke an error and catch it; see also issue
         # gh-47804.
-        self.assertRaises((OverflowError, MemoryError, SystemError),
+        self.assertRaises((BłądPrzepełnienia, BłądPamięci, BłądSystemowy),
                           lambda: wstring_at(u"foo", sys.maxsize - 1))
-        self.assertRaises((OverflowError, MemoryError, SystemError),
+        self.assertRaises((BłądPrzepełnienia, BłądPamięci, BłądSystemowy),
                           lambda: string_at("foo", sys.maxsize - 1))
 
     def test_memmove(self):
@@ -26,7 +26,7 @@ class MemFunctionsTest(unittest.TestCase):
         # is allocated in high address space.
         a = create_string_buffer(1000000)
         p = b"Hello, World"
-        result = memmove(a, p, len(p))
+        result = memmove(a, p, długość(p))
         self.assertEqual(a.value, b"Hello, World")
 
         self.assertEqual(string_at(result), b"Hello, World")
@@ -36,7 +36,7 @@ class MemFunctionsTest(unittest.TestCase):
 
     def test_memset(self):
         a = create_string_buffer(1000000)
-        result = memset(a, ord('x'), 16)
+        result = memset(a, kod_znaku('x'), 16)
         self.assertEqual(a.value, b"xxxxxxxxxxxxxxxx")
 
         self.assertEqual(string_at(result), b"xxxxxxxxxxxxxxxx")
@@ -44,7 +44,7 @@ class MemFunctionsTest(unittest.TestCase):
         self.assertEqual(string_at(a, 20), b"xxxxxxxxxxxxxxxx\0\0\0\0")
 
     def test_cast(self):
-        a = (c_ubyte * 32)(*map(ord, "abcdef"))
+        a = (c_ubyte * 32)(*przekształć(kod_znaku, "abcdef"))
         self.assertEqual(cast(a, c_char_p).value, b"abcdef")
         self.assertEqual(cast(a, POINTER(c_byte))[:7],
                              [97, 98, 99, 100, 101, 102, 0])
@@ -68,7 +68,7 @@ class MemFunctionsTest(unittest.TestCase):
     def test_wstring_at(self):
         p = create_unicode_buffer("Hello, World")
         a = create_unicode_buffer(1000000)
-        result = memmove(a, p, len(p) * sizeof(c_wchar))
+        result = memmove(a, p, długość(p) * sizeof(c_wchar))
         self.assertEqual(a.value, "Hello, World")
 
         self.assertEqual(wstring_at(a), "Hello, World")
@@ -79,58 +79,58 @@ class MemFunctionsTest(unittest.TestCase):
     def test_memoryview_at(self):
         b = (c_byte * 10)()
 
-        size = len(b)
+        size = długość(b)
         for foreign_ptr in (
             b,
             cast(b, c_void_p),
             byref(b),
             addressof(b),
         ):
-            with self.subTest(foreign_ptr=type(foreign_ptr).__name__):
+            with self.subTest(foreign_ptr=rodzaj(foreign_ptr).__name__):
                 b[:] = b"initialval"
                 v = memoryview_at(foreign_ptr, size)
-                self.assertIsInstance(v, memoryview)
-                self.assertEqual(bytes(v), b"initialval")
+                self.assertIsInstance(v, widok_pamięci)
+                self.assertEqual(bajty(v), b"initialval")
 
                 # test that writes to source buffer get reflected in memoryview
                 b[:] = b"0123456789"
-                self.assertEqual(bytes(v), b"0123456789")
+                self.assertEqual(bajty(v), b"0123456789")
 
                 # test that writes to memoryview get reflected in source buffer
                 v[:] = b"9876543210"
-                self.assertEqual(bytes(b), b"9876543210")
+                self.assertEqual(bajty(b), b"9876543210")
 
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     memoryview_at(foreign_ptr, -1)
 
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     memoryview_at(foreign_ptr, sys.maxsize + 1)
 
                 v0 = memoryview_at(foreign_ptr, 0)
-                self.assertEqual(bytes(v0), b'')
+                self.assertEqual(bajty(v0), b'')
 
     def test_memoryview_at_readonly(self):
         b = (c_byte * 10)()
 
-        size = len(b)
+        size = długość(b)
         for foreign_ptr in (
             b,
             cast(b, c_void_p),
             byref(b),
             addressof(b),
         ):
-            with self.subTest(foreign_ptr=type(foreign_ptr).__name__):
+            with self.subTest(foreign_ptr=rodzaj(foreign_ptr).__name__):
                 b[:] = b"initialval"
                 v = memoryview_at(foreign_ptr, size, readonly=True)
-                self.assertIsInstance(v, memoryview)
-                self.assertEqual(bytes(v), b"initialval")
+                self.assertIsInstance(v, widok_pamięci)
+                self.assertEqual(bajty(v), b"initialval")
 
                 # test that writes to source buffer get reflected in memoryview
                 b[:] = b"0123456789"
-                self.assertEqual(bytes(v), b"0123456789")
+                self.assertEqual(bajty(v), b"0123456789")
 
                 # test that writes to the memoryview are blocked
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     v[:] = b"9876543210"
 
 if __name__ == "__main__":

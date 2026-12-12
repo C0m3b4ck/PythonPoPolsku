@@ -40,11 +40,11 @@ class DateTimeTests(unittest.TestCase):
                          self.datestring + ' GMT')
 
     def test_usegmt_with_naive_datetime_raises(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             utils.format_datetime(self.naive_dt, usegmt=True)
 
     def test_usegmt_with_non_utc_datetime_raises(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             utils.format_datetime(self.aware_dt, usegmt=True)
 
     def test_parsedate_to_datetime(self):
@@ -75,7 +75,7 @@ class DateTimeTests(unittest.TestCase):
         ]
         for dtstr in invalid_dates:
             with self.subTest(dtstr=dtstr):
-                self.assertRaises(ValueError, utils.parsedate_to_datetime, dtstr)
+                self.assertRaises(BłądWartości, utils.parsedate_to_datetime, dtstr)
 
     def test_parsedate_to_datetime_out_of_range_raises_valueerror(self):
         out_of_range_dates = [
@@ -84,7 +84,7 @@ class DateTimeTests(unittest.TestCase):
         ]
         for dtstr in out_of_range_dates:
             with self.subTest(dtstr=dtstr):
-                self.assertRaises(ValueError, utils.parsedate_to_datetime, dtstr)
+                self.assertRaises(BłądWartości, utils.parsedate_to_datetime, dtstr)
 
 class LocaltimeTests(unittest.TestCase):
 

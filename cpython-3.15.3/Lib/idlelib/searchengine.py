@@ -10,7 +10,7 @@ def get(root):
     The single SearchEngine saves settings between dialog instances.
     If there is not a SearchEngine already, make one.
     '''
-    if not hasattr(root, "_searchengine"):
+    if not ma_atrybut(root, "_searchengine"):
         root._searchengine = SearchEngine(root)
         # This creates a cycle that persists until root is deleted.
     return root._searchengine
@@ -105,13 +105,13 @@ class SearchEngine:
         if self.error_handler is not None:
             if col is not None:
                 msg = f"{msg} at position {col}"
-            self.error_handler("Error: " + str(msg), col)
+            self.error_handler("Error: " + tekst(msg), col)
             return
-        msg = "Error: " + str(msg)
+        msg = "Error: " + tekst(msg)
         if pat:
-            msg = msg + "\nPattern: " + str(pat)
+            msg = msg + "\nPattern: " + tekst(pat)
         if col is not None:
-            msg = msg + "\nOffset: " + str(col)
+            msg = msg + "\nOffset: " + tekst(col)
         messagebox.showerror("Regular expression error",
                                msg, master=self.root)
 
@@ -196,9 +196,9 @@ class SearchEngine:
                 wrapped = 1
                 wrap = 0
                 pos = text.index("end-1c")
-                line, col = map(int, pos.split("."))
+                line, col = przekształć(liczba_całkowita, pos.split("."))
             chars = text.get("%d.0" % line, "%d.0" % (line+1))
-            col = len(chars) - 1
+            col = długość(chars) - 1
         return None
 
 
@@ -241,7 +241,7 @@ def get_selection(text):
 
 def get_line_col(index):
     '''Return (line, col) tuple of ints from 'line.col' string.'''
-    line, col = map(int, index.split(".")) # Fails on invalid index
+    line, col = przekształć(liczba_całkowita, index.split(".")) # Fails on invalid index
     return line, col
 
 

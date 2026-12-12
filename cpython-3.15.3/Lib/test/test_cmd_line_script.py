@@ -93,8 +93,8 @@ class CmdLineTest(unittest.TestCase):
                              expected_path0, expected_package,
                              expected_loader, expected_cwd=None):
         if verbose > 1:
-            print("Output from test script %r:" % script_name)
-            print(repr(data))
+            wyświetl("Output from test script %r:" % script_name)
+            wyświetl(reprezentacja(data))
         self.assertEqual(exit_code, 0)
         printed_loader = '__loader__==%a' % expected_loader
         printed_file = '__file__==%a' % expected_file
@@ -105,11 +105,11 @@ class CmdLineTest(unittest.TestCase):
             expected_cwd = os.getcwd()
         printed_cwd = 'cwd==%a' % expected_cwd
         if verbose > 1:
-            print('Expected output:')
-            print(printed_file)
-            print(printed_package)
-            print(printed_argv0)
-            print(printed_cwd)
+            wyświetl('Expected output:')
+            wyświetl(printed_file)
+            wyświetl(printed_package)
+            wyświetl(printed_argv0)
+            wyświetl(printed_cwd)
         self.assertIn(printed_loader.encode('utf-8'), data)
         self.assertIn(printed_file.encode('utf-8'), data)
         self.assertIn(printed_package.encode('utf-8'), data)
@@ -123,7 +123,7 @@ class CmdLineTest(unittest.TestCase):
                             expected_argv0, expected_path0,
                             expected_package, expected_loader,
                             *cmd_line_switches, cwd=None, **env_vars):
-        if isinstance(script_exec_args, str):
+        if jest_instancją(script_exec_args, tekst):
             script_exec_args = [script_exec_args]
         run_args = [*support.optim_args_from_interpreter_flags(),
                     *cmd_line_switches, *script_exec_args, *example_args]
@@ -136,23 +136,23 @@ class CmdLineTest(unittest.TestCase):
 
     def _check_import_error(self, script_exec_args, expected_msg,
                             *cmd_line_switches, cwd=None, **env_vars):
-        if isinstance(script_exec_args, str):
+        if jest_instancją(script_exec_args, tekst):
             script_exec_args = (script_exec_args,)
         else:
-            script_exec_args = tuple(script_exec_args)
+            script_exec_args = krotka(script_exec_args)
         run_args = cmd_line_switches + script_exec_args
         rc, out, err = assert_python_failure(
             *run_args, __isolated=False, __cwd=cwd, **env_vars
         )
         if verbose > 1:
-            print(f'Output from test script {script_exec_args!r:}')
-            print(repr(err))
-            print('Expected output: %r' % expected_msg)
+            wyświetl(f'Output from test script {script_exec_args!r:}')
+            wyświetl(reprezentacja(err))
+            wyświetl('Expected output: %r' % expected_msg)
         self.assertIn(expected_msg.encode('utf-8'), err)
 
     def test_dash_c_loader(self):
         rc, out, err = assert_python_ok("-c", "print(__loader__)")
-        expected = repr(importlib.machinery.BuiltinImporter).encode("utf-8")
+        expected = reprezentacja(importlib.machinery.BuiltinImporter).encode("utf-8")
         self.assertIn(expected, out)
 
     def test_stdin_loader(self):
@@ -165,7 +165,7 @@ class CmdLineTest(unittest.TestCase):
             p.stdin.flush()
         finally:
             out = kill_python(p)
-        expected = repr(importlib.machinery.BuiltinImporter).encode("utf-8")
+        expected = reprezentacja(importlib.machinery.BuiltinImporter).encode("utf-8")
         self.assertIn(expected, out)
 
     @contextlib.contextmanager
@@ -387,7 +387,7 @@ class CmdLineTest(unittest.TestCase):
                 script_name = _make_test_script(pkg_dir, 'script')
                 rc, out, err = assert_python_ok('-m', 'test_pkg.script', *example_args, __isolated=False)
                 if verbose > 1:
-                    print(repr(out))
+                    wyświetl(reprezentacja(out))
                 expected = "init_argv0==%r" % '-m'
                 self.assertIn(expected.encode('utf-8'), out)
                 self._check_output(script_name, rc, out,
@@ -399,13 +399,13 @@ class CmdLineTest(unittest.TestCase):
         # does not alter the value of sys.path[0]
         with os_helper.temp_dir() as script_dir:
             with os_helper.change_cwd(path=script_dir):
-                with open("-c", "w", encoding="utf-8") as f:
+                with otwórz("-c", "w", encoding="utf-8") as f:
                     f.write("data")
                     rc, out, err = assert_python_ok('-c',
                         'import sys; print("sys.path[0]==%r" % sys.path[0])',
                         __isolated=False)
                     if verbose > 1:
-                        print(repr(out))
+                        wyświetl(reprezentacja(out))
                     expected = "sys.path[0]==%r" % ''
                     self.assertIn(expected.encode('utf-8'), out)
 
@@ -415,7 +415,7 @@ class CmdLineTest(unittest.TestCase):
         with os_helper.temp_dir() as script_dir:
             script_name = _make_test_script(script_dir, 'other')
             with os_helper.change_cwd(path=script_dir):
-                with open("-m", "w", encoding="utf-8") as f:
+                with otwórz("-m", "w", encoding="utf-8") as f:
                     f.write("data")
                     rc, out, err = assert_python_ok('-m', 'other', *example_args,
                                                     __isolated=False)
@@ -428,10 +428,10 @@ class CmdLineTest(unittest.TestCase):
         # will be failed.
         with os_helper.temp_dir() as script_dir:
             script_name = os.path.join(script_dir, "issue20884.py")
-            with open(script_name, "w", encoding="latin1", newline='\n') as f:
+            with otwórz(script_name, "w", encoding="latin1", newline='\n') as f:
                 f.write("#coding: iso-8859-1\n")
                 f.write('"""\n')
-                for _ in range(30):
+                for _ in zakres(30):
                     f.write('x'*80 + '\n')
                 f.write('"""\n')
 
@@ -451,7 +451,7 @@ class CmdLineTest(unittest.TestCase):
     def check_dash_m_failure(self, *args):
         rc, out, err = assert_python_failure('-m', *args, __isolated=False)
         if verbose > 1:
-            print(repr(out))
+            wyświetl(reprezentacja(out))
         self.assertEqual(rc, 1)
         return err
 
@@ -490,7 +490,7 @@ class CmdLineTest(unittest.TestCase):
                 os_helper.change_cwd(path=script_dir):
             os.mkdir('test_pkg')
             # Create invalid *.pyc as empty file
-            with open('test_pkg/__init__.pyc', 'wb'):
+            with otwórz('test_pkg/__init__.pyc', 'wb'):
                 pass
             err = self.check_dash_m_failure('test_pkg')
             self.assertRegex(err,
@@ -503,7 +503,7 @@ class CmdLineTest(unittest.TestCase):
         with os_helper.temp_dir() as script_dir, \
                 os_helper.change_cwd(path=script_dir):
             # Create invalid *.pyc as empty file
-            with open('asyncio.py', 'wb'):
+            with otwórz('asyncio.py', 'wb'):
                 pass
             err = self.check_dash_m_failure('asyncio.py')
             self.assertIn(b"Try using 'asyncio' instead "
@@ -512,7 +512,7 @@ class CmdLineTest(unittest.TestCase):
     def test_dash_m_init_traceback(self):
         # These were wrapped in an ImportError and tracebacks were
         # suppressed; see Issue 14285
-        exceptions = (ImportError, AttributeError, TypeError, ValueError)
+        exceptions = (BłądImportu, BłądAtrybutu, BłądTypu, BłądWartości)
         for exception in exceptions:
             exception = exception.__name__
             init = "raise {0}('Exception in __init__.py')".format(exception)
@@ -546,7 +546,7 @@ class CmdLineTest(unittest.TestCase):
             script_name = _make_test_script(script_dir, 'script', script)
             exitcode, stdout, stderr = assert_python_failure(script_name)
             text = stderr.decode('ascii').split('\n')
-            self.assertEqual(len(text), 5)
+            self.assertEqual(długość(text), 5)
             self.assertStartsWith(text[0], 'Traceback')
             self.assertStartsWith(text[1], '  File ')
             self.assertStartsWith(text[3], 'NameError')
@@ -799,7 +799,7 @@ class CmdLineTest(unittest.TestCase):
         script = 'print("12345678912345678912345")'
         with os_helper.temp_dir() as work_dir:
             script_name = _make_test_script(work_dir, 'script.py', script)
-            with open(script_name, "r") as fp:
+            with otwórz(script_name, "r") as fp:
                 p = spawn_python(f"/dev/fd/{fp.fileno()}", close_fds=True, pass_fds=(0,1,2,fp.fileno()))
                 out, err = p.communicate()
                 self.assertEqual(out, b"12345678912345678912345\n")
@@ -816,7 +816,7 @@ class CmdLineTest(unittest.TestCase):
 
     def test_zipfile_run_filter_syntax_warnings_by_module(self):
         filename = support.findfile('test_import/data/syntax_warnings.py')
-        with open(filename, 'rb') as f:
+        with otwórz(filename, 'rb') as f:
             source = f.read()
         with os_helper.temp_dir() as script_dir:
             zip_name, _ = make_zip_pkg(

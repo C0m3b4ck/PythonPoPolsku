@@ -12,19 +12,19 @@ class TestTopologicalSort(unittest.TestCase):
                 nodes = ts.get_ready()
                 for node in nodes:
                     ts.done(node)
-                yield tuple(sorted(nodes))
+                yield krotka(posortuj(nodes))
 
         ts = graphlib.TopologicalSorter(graph)
-        self.assertEqual(list(static_order_with_groups(ts)), list(expected))
+        self.assertEqual(lista(static_order_with_groups(ts)), lista(expected))
 
         ts = graphlib.TopologicalSorter(graph)
         # need to be a bit careful comparing the result of ts.static_order and
         # expected, because the order within a group is dependent on set
         # iteration order
-        it = iter(ts.static_order())
+        it = iterator(ts.static_order())
         for group in expected:
-            tsgroup = {next(it) for element in group}
-            self.assertEqual(set(group), tsgroup)
+            tsgroup = {następny(it) for element in group}
+            self.assertEqual(zbiór(group), tsgroup)
 
     def _assert_cycle(self, graph, cycle):
         ts = graphlib.TopologicalSorter()
@@ -34,7 +34,7 @@ class TestTopologicalSort(unittest.TestCase):
             ts.prepare()
         except graphlib.CycleError as e:
             _, seq = e.args
-            self.assertIn(" ".join(map(str, cycle)), " ".join(map(str, seq * 2)))
+            self.assertIn(" ".join(przekształć(tekst, cycle)), " ".join(przekształć(tekst, seq * 2)))
         else:
             raise
 
@@ -47,7 +47,7 @@ class TestTopologicalSort(unittest.TestCase):
         self._test_graph({1: {}}, [(1,)])
 
         self._test_graph(
-            {x: {x + 1} for x in range(10)}, [(x,) for x in range(10, -1, -1)]
+            {x: {x + 1} for x in zakres(10)}, [(x,) for x in zakres(10, -1, -1)]
         )
 
         self._test_graph(
@@ -81,7 +81,7 @@ class TestTopologicalSort(unittest.TestCase):
     def test_no_dependencies(self):
         self._test_graph({1: {2}, 3: {4}, 5: {6}}, [(2, 4, 6), (1, 3, 5)])
 
-        self._test_graph({1: set(), 3: set(), 5: set()}, [(1, 3, 5)])
+        self._test_graph({1: zbiór(), 3: zbiór(), 5: zbiór()}, [(1, 3, 5)])
 
     def test_the_node_multiple_times(self):
         # Test same node multiple times in dependencies
@@ -95,9 +95,9 @@ class TestTopologicalSort(unittest.TestCase):
         self.assertEqual([*ts.static_order()], [2, 1])
 
     def test_graph_with_iterables(self):
-        dependson = (2 * x + 1 for x in range(5))
+        dependson = (2 * x + 1 for x in zakres(5))
         ts = graphlib.TopologicalSorter({0: dependson})
-        self.assertEqual(list(ts.static_order()), [1, 3, 5, 7, 9, 0])
+        self.assertEqual(lista(ts.static_order()), [1, 3, 5, 7, 9, 0])
 
     def test_add_dependencies_for_same_node_incrementally(self):
         # Test same node multiple times
@@ -130,11 +130,11 @@ class TestTopologicalSort(unittest.TestCase):
     def test_calls_before_prepare(self):
         ts = graphlib.TopologicalSorter()
 
-        with self.assertRaisesRegex(ValueError, r"prepare\(\) must be called first"):
+        with self.assertRaisesRegex(BłądWartości, r"prepare\(\) must be called first"):
             ts.get_ready()
-        with self.assertRaisesRegex(ValueError, r"prepare\(\) must be called first"):
+        with self.assertRaisesRegex(BłądWartości, r"prepare\(\) must be called first"):
             ts.done(3)
-        with self.assertRaisesRegex(ValueError, r"prepare\(\) must be called first"):
+        with self.assertRaisesRegex(BłądWartości, r"prepare\(\) must be called first"):
             ts.is_active()
 
     def test_prepare_multiple_times(self):
@@ -145,13 +145,13 @@ class TestTopologicalSort(unittest.TestCase):
     def test_prepare_after_pass_out(self):
         ts = graphlib.TopologicalSorter({'a': 'bc'})
         ts.prepare()
-        self.assertEqual(set(ts.get_ready()), {'b', 'c'})
-        with self.assertRaisesRegex(ValueError, r"cannot prepare\(\) after starting sort"):
+        self.assertEqual(zbiór(ts.get_ready()), {'b', 'c'})
+        with self.assertRaisesRegex(BłądWartości, r"cannot prepare\(\) after starting sort"):
             ts.prepare()
 
     def test_prepare_cycleerror_each_time(self):
         ts = graphlib.TopologicalSorter({'a': 'b', 'b': 'a'})
-        for attempt in range(1, 4):
+        for attempt in zakres(1, 4):
             with self.assertRaises(graphlib.CycleError, msg=f"{attempt=}"):
                 ts.prepare()
 
@@ -162,9 +162,9 @@ class TestTopologicalSort(unittest.TestCase):
         ts.prepare()
         ts.get_ready()
 
-        with self.assertRaisesRegex(ValueError, "node 2 was not passed out"):
+        with self.assertRaisesRegex(BłądWartości, "node 2 was not passed out"):
             ts.done(2)
-        with self.assertRaisesRegex(ValueError, r"node 24 was not added using add\(\)"):
+        with self.assertRaisesRegex(BłądWartości, r"node 24 was not added using add\(\)"):
             ts.done(24)
 
     def test_done(self):
@@ -206,9 +206,9 @@ class TestTopologicalSort(unittest.TestCase):
 
     def test_not_hashable_nodes(self):
         ts = graphlib.TopologicalSorter()
-        self.assertRaises(TypeError, ts.add, dict(), 1)
-        self.assertRaises(TypeError, ts.add, 1, dict())
-        self.assertRaises(TypeError, ts.add, dict(), dict())
+        self.assertRaises(BłądTypu, ts.add, słownik(), 1)
+        self.assertRaises(BłądTypu, ts.add, 1, słownik())
+        self.assertRaises(BłądTypu, ts.add, słownik(), słownik())
 
     def test_order_of_insertion_does_not_matter_between_groups(self):
         def get_groups(ts):
@@ -216,7 +216,7 @@ class TestTopologicalSort(unittest.TestCase):
             while ts.is_active():
                 nodes = ts.get_ready()
                 ts.done(*nodes)
-                yield set(nodes)
+                yield zbiór(nodes)
 
         ts = graphlib.TopologicalSorter()
         ts.add(3, 2, 1)
@@ -232,7 +232,7 @@ class TestTopologicalSort(unittest.TestCase):
         ts2.add(6, 7)
         ts2.add(4, 5)
 
-        self.assertEqual(list(get_groups(ts)), list(get_groups(ts2)))
+        self.assertEqual(lista(get_groups(ts)), lista(get_groups(ts2)))
 
     def test_static_order_does_not_change_with_the_hash_seed(self):
         def check_order_with_hash_seed(seed):
@@ -249,7 +249,7 @@ class TestTopologicalSort(unittest.TestCase):
             # signal to assert_python not to do a copy
             # of os.environ on its own
             env["__cleanenv"] = True
-            env["PYTHONHASHSEED"] = str(seed)
+            env["PYTHONHASHSEED"] = tekst(seed)
             out = assert_python_ok("-c", code, **env)
             return out
 

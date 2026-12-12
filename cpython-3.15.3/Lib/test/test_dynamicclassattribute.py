@@ -6,7 +6,7 @@ import sys
 import unittest
 from types import DynamicClassAttribute
 
-class PropertyBase(Exception):
+class PropertyBase(Wyjątek):
     pass
 
 class PropertyGet(PropertyBase):
@@ -18,7 +18,7 @@ class PropertySet(PropertyBase):
 class PropertyDel(PropertyBase):
     pass
 
-class BaseClass(object):
+class BaseClass(obiekt):
     def __init__(self):
         self._spam = 5
 
@@ -52,7 +52,7 @@ class SubClass(BaseClass):
     def spam(self):
         raise PropertyDel(self._spam)
 
-class PropertyDocBase(object):
+class PropertyDocBase(obiekt):
     _spam = 1
     def _get_spam(self):
         return self._spam
@@ -72,7 +72,7 @@ class PropertySubNewGetter(BaseClass):
         """new docstring"""
         return 5
 
-class PropertyNewGetter(object):
+class PropertyNewGetter(obiekt):
     @DynamicClassAttribute
     def spam(self):
         """original docstring"""
@@ -103,7 +103,7 @@ class PropertyTests(unittest.TestCase):
         base.spam = 10
         self.assertEqual(base.spam, 10)
         self.assertEqual(base._spam, 10)
-        delattr(base, "spam")
+        usuń_atrybut(base, "spam")
         self.assertNotHasAttr(base, "spam")
         self.assertNotHasAttr(base, "_spam")
         base.spam = 20
@@ -113,9 +113,9 @@ class PropertyTests(unittest.TestCase):
     def test_property_decorator_subclass(self):
         # see #1620
         sub = SubClass()
-        self.assertRaises(PropertyGet, getattr, sub, "spam")
-        self.assertRaises(PropertySet, setattr, sub, "spam", None)
-        self.assertRaises(PropertyDel, delattr, sub, "spam")
+        self.assertRaises(PropertyGet, pobierz_atrybut, sub, "spam")
+        self.assertRaises(PropertySet, ustaw_atrybut, sub, "spam", None)
+        self.assertRaises(PropertyDel, usuń_atrybut, sub, "spam")
 
     @unittest.skipIf(sys.flags.optimize >= 2,
                      "Docstrings are omitted with -O2 and above")
@@ -147,42 +147,42 @@ class PropertyTests(unittest.TestCase):
 
     def test_property___isabstractmethod__descriptor(self):
         for val in (True, False, [], [1], '', '1'):
-            class C(object):
+            class C(obiekt):
                 def foo(self):
                     pass
                 foo.__isabstractmethod__ = val
                 foo = DynamicClassAttribute(foo)
-            self.assertIs(C.__dict__['foo'].__isabstractmethod__, bool(val))
+            self.assertIs(C.__dict__['foo'].__isabstractmethod__, logiczna(val))
 
         # check that the DynamicClassAttribute's __isabstractmethod__ descriptor does the
         # right thing when presented with a value that fails truth testing:
-        class NotBool(object):
+        class NotBool(obiekt):
             def __bool__(self):
-                raise ValueError()
+                raise BłądWartości()
             __len__ = __bool__
-        with self.assertRaises(ValueError):
-            class C(object):
+        with self.assertRaises(BłądWartości):
+            class C(obiekt):
                 def foo(self):
                     pass
                 foo.__isabstractmethod__ = NotBool()
                 foo = DynamicClassAttribute(foo)
 
     def test_abstract_virtual(self):
-        self.assertRaises(TypeError, ClassWithAbstractVirtualProperty)
-        self.assertRaises(TypeError, ClassWithPropertyAbstractVirtual)
+        self.assertRaises(BłądTypu, ClassWithAbstractVirtualProperty)
+        self.assertRaises(BłądTypu, ClassWithPropertyAbstractVirtual)
         class APV(ClassWithPropertyAbstractVirtual):
             pass
-        self.assertRaises(TypeError, APV)
+        self.assertRaises(BłądTypu, APV)
         class AVP(ClassWithAbstractVirtualProperty):
             pass
-        self.assertRaises(TypeError, AVP)
+        self.assertRaises(BłądTypu, AVP)
         class Okay1(ClassWithAbstractVirtualProperty):
             @DynamicClassAttribute
             def color(self):
                 return self._color
             def __init__(self):
                 self._color = 'cyan'
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             Okay1.color
         self.assertEqual(Okay1().color, 'cyan')
         class Okay2(ClassWithAbstractVirtualProperty):
@@ -191,7 +191,7 @@ class PropertyTests(unittest.TestCase):
                 return self._color
             def __init__(self):
                 self._color = 'magenta'
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             Okay2.color
         self.assertEqual(Okay2().color, 'magenta')
 
@@ -206,25 +206,25 @@ class PropertySubSlots(DynamicClassAttribute):
 
 class PropertySubclassTests(unittest.TestCase):
 
-    @unittest.skipIf(hasattr(PropertySubSlots, '__doc__'),
+    @unittest.skipIf(ma_atrybut(PropertySubSlots, '__doc__'),
             "__doc__ is already present, __slots__ will have no effect")
     def test_slots_docstring_copy_exception(self):
         try:
-            class Foo(object):
+            class Foo(obiekt):
                 @PropertySubSlots
                 def spam(self):
                     """Trying to copy this docstring will raise an exception"""
                     return 1
-                print('\n',spam.__doc__)
-        except AttributeError:
+                wyświetl('\n',spam.__doc__)
+        except BłądAtrybutu:
             pass
         else:
-            raise Exception("AttributeError not raised")
+            raise Wyjątek("AttributeError not raised")
 
     @unittest.skipIf(sys.flags.optimize >= 2,
                      "Docstrings are omitted with -O2 and above")
     def test_docstring_copy(self):
-        class Foo(object):
+        class Foo(obiekt):
             @PropertySub
             def spam(self):
                 """spam wrapped in DynamicClassAttribute subclass"""
@@ -236,7 +236,7 @@ class PropertySubclassTests(unittest.TestCase):
     @unittest.skipIf(sys.flags.optimize >= 2,
                      "Docstrings are omitted with -O2 and above")
     def test_property_setter_copies_getter_docstring(self):
-        class Foo(object):
+        class Foo(obiekt):
             def __init__(self): self._spam = 1
             @PropertySub
             def spam(self):
@@ -271,7 +271,7 @@ class PropertySubclassTests(unittest.TestCase):
                      "Docstrings are omitted with -O2 and above")
     def test_property_new_getter_new_docstring(self):
 
-        class Foo(object):
+        class Foo(obiekt):
             @PropertySub
             def spam(self):
                 """a docstring"""
@@ -281,7 +281,7 @@ class PropertySubclassTests(unittest.TestCase):
                 """a new docstring"""
                 return 2
         self.assertEqual(Foo.__dict__['spam'].__doc__, "a new docstring")
-        class FooBase(object):
+        class FooBase(obiekt):
             @PropertySub
             def spam(self):
                 """a docstring"""

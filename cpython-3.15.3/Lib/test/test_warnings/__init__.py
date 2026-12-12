@@ -41,11 +41,11 @@ def warnings_state(module):
     for to_clear in (sys, warning_tests):
         try:
             to_clear.__warningregistry__.clear()
-        except AttributeError:
+        except BłądAtrybutu:
             pass
     try:
         __warningregistry__.clear()
-    except NameError:
+    except BłądNazwy:
         pass
     original_warnings = warning_tests.warnings
     if module._use_context:
@@ -65,7 +65,7 @@ def warnings_state(module):
             module.filters = original_filters
 
 
-class TestWarning(Warning):
+class TestWarning(Ostrzeżenie):
     pass
 
 
@@ -77,11 +77,11 @@ class BaseTest:
         self.old_unittest_module = unittest.case.warnings
         # The __warningregistry__ needs to be in a pristine state for tests
         # to work properly.
-        if '__warningregistry__' in globals():
-            del globals()['__warningregistry__']
-        if hasattr(warning_tests, '__warningregistry__'):
+        if '__warningregistry__' in zmienne_globalne():
+            del zmienne_globalne()['__warningregistry__']
+        if ma_atrybut(warning_tests, '__warningregistry__'):
             del warning_tests.__warningregistry__
-        if hasattr(sys, '__warningregistry__'):
+        if ma_atrybut(sys, '__warningregistry__'):
             del sys.__warningregistry__
         # The 'warnings' module must be explicitly set so that the proper
         # interaction between _warnings and 'warnings' can be controlled.
@@ -90,12 +90,12 @@ class BaseTest:
         # module than warnings.catch_warnings(). Otherwise,
         # warnings.catch_warnings() will be unable to remove the added filter.
         unittest.case.warnings = self.module
-        super(BaseTest, self).setUp()
+        nadklasa(BaseTest, self).setUp()
 
     def tearDown(self):
         sys.modules['warnings'] = original_warnings
         unittest.case.warnings = self.old_unittest_module
-        super(BaseTest, self).tearDown()
+        nadklasa(BaseTest, self).tearDown()
 
 class PublicAPITests(BaseTest):
 
@@ -108,8 +108,8 @@ class PublicAPITests(BaseTest):
         target_api = ["warn", "warn_explicit", "showwarning",
                       "formatwarning", "filterwarnings", "simplefilter",
                       "resetwarnings", "catch_warnings", "deprecated"]
-        self.assertSetEqual(set(self.module.__all__),
-                            set(target_api))
+        self.assertSetEqual(zbiór(self.module.__all__),
+                            zbiór(target_api))
 
 class CPublicAPITests(PublicAPITests, unittest.TestCase):
     module = c_warnings
@@ -124,8 +124,8 @@ class FilterTests(BaseTest):
     def test_error(self):
         with self.module.catch_warnings() as w:
             self.module.resetwarnings()
-            self.module.filterwarnings("error", category=UserWarning)
-            self.assertRaises(UserWarning, self.module.warn,
+            self.module.filterwarnings("error", category=OstrzeżenieUżytkownika)
+            self.assertRaises(OstrzeżenieUżytkownika, self.module.warn,
                                 "FilterTests.test_error")
 
     def test_error_after_default(self):
@@ -133,7 +133,7 @@ class FilterTests(BaseTest):
             self.module.resetwarnings()
             message = "FilterTests.test_ignore_after_default"
             def f():
-                self.module.warn(message, UserWarning)
+                self.module.warn(message, OstrzeżenieUżytkownika)
 
             with support.captured_stderr() as stderr:
                 f()
@@ -143,42 +143,42 @@ class FilterTests(BaseTest):
             self.assertIn("self.module.warn(message, UserWarning)",
                           stderr)
 
-            self.module.filterwarnings("error", category=UserWarning)
-            self.assertRaises(UserWarning, f)
+            self.module.filterwarnings("error", category=OstrzeżenieUżytkownika)
+            self.assertRaises(OstrzeżenieUżytkownika, f)
 
     def test_ignore(self):
         with self.module.catch_warnings(record=True) as w:
             self.module.resetwarnings()
-            self.module.filterwarnings("ignore", category=UserWarning)
-            self.module.warn("FilterTests.test_ignore", UserWarning)
-            self.assertEqual(len(w), 0)
-            self.assertEqual(list(__warningregistry__), ['version'])
+            self.module.filterwarnings("ignore", category=OstrzeżenieUżytkownika)
+            self.module.warn("FilterTests.test_ignore", OstrzeżenieUżytkownika)
+            self.assertEqual(długość(w), 0)
+            self.assertEqual(lista(__warningregistry__), ['version'])
 
     def test_ignore_after_default(self):
         with self.module.catch_warnings(record=True) as w:
             self.module.resetwarnings()
             message = "FilterTests.test_ignore_after_default"
             def f():
-                self.module.warn(message, UserWarning)
+                self.module.warn(message, OstrzeżenieUżytkownika)
             f()
-            self.module.filterwarnings("ignore", category=UserWarning)
+            self.module.filterwarnings("ignore", category=OstrzeżenieUżytkownika)
             f()
             f()
-            self.assertEqual(len(w), 1)
+            self.assertEqual(długość(w), 1)
 
     def test_always_and_all(self):
         for mode in {"always", "all"}:
             with self.module.catch_warnings(record=True) as w:
                 self.module.resetwarnings()
-                self.module.filterwarnings(mode, category=UserWarning)
+                self.module.filterwarnings(mode, category=OstrzeżenieUżytkownika)
                 message = "FilterTests.test_always_and_all"
                 def f():
-                    self.module.warn(message, UserWarning)
+                    self.module.warn(message, OstrzeżenieUżytkownika)
                 f()
-                self.assertEqual(len(w), 1)
+                self.assertEqual(długość(w), 1)
                 self.assertEqual(w[-1].message.args[0], message)
                 f()
-                self.assertEqual(len(w), 2)
+                self.assertEqual(długość(w), 2)
                 self.assertEqual(w[-1].message.args[0], message)
 
     def test_always_and_all_after_default(self):
@@ -187,224 +187,224 @@ class FilterTests(BaseTest):
                 self.module.resetwarnings()
                 message = "FilterTests.test_always_and_all_after_ignore"
                 def f():
-                    self.module.warn(message, UserWarning)
+                    self.module.warn(message, OstrzeżenieUżytkownika)
                 f()
-                self.assertEqual(len(w), 1)
+                self.assertEqual(długość(w), 1)
                 self.assertEqual(w[-1].message.args[0], message)
                 f()
-                self.assertEqual(len(w), 1)
-                self.module.filterwarnings(mode, category=UserWarning)
+                self.assertEqual(długość(w), 1)
+                self.module.filterwarnings(mode, category=OstrzeżenieUżytkownika)
                 f()
-                self.assertEqual(len(w), 2)
+                self.assertEqual(długość(w), 2)
                 self.assertEqual(w[-1].message.args[0], message)
                 f()
-                self.assertEqual(len(w), 3)
+                self.assertEqual(długość(w), 3)
                 self.assertEqual(w[-1].message.args[0], message)
 
     def test_default(self):
         with self.module.catch_warnings(record=True) as w:
             self.module.resetwarnings()
-            self.module.filterwarnings("default", category=UserWarning)
-            message = UserWarning("FilterTests.test_default")
-            for x in range(2):
-                self.module.warn(message, UserWarning)
+            self.module.filterwarnings("default", category=OstrzeżenieUżytkownika)
+            message = OstrzeżenieUżytkownika("FilterTests.test_default")
+            for x in zakres(2):
+                self.module.warn(message, OstrzeżenieUżytkownika)
                 if x == 0:
                     self.assertEqual(w[-1].message, message)
                     del w[:]
                 elif x == 1:
-                    self.assertEqual(len(w), 0)
+                    self.assertEqual(długość(w), 0)
                 else:
-                    raise ValueError("loop variant unhandled")
+                    raise BłądWartości("loop variant unhandled")
 
     def test_module(self):
         with self.module.catch_warnings(record=True) as w:
             self.module.resetwarnings()
-            self.module.filterwarnings("module", category=UserWarning)
-            message = UserWarning("FilterTests.test_module")
-            self.module.warn(message, UserWarning)
+            self.module.filterwarnings("module", category=OstrzeżenieUżytkownika)
+            message = OstrzeżenieUżytkownika("FilterTests.test_module")
+            self.module.warn(message, OstrzeżenieUżytkownika)
             self.assertEqual(w[-1].message, message)
             del w[:]
-            self.module.warn(message, UserWarning)
-            self.assertEqual(len(w), 0)
+            self.module.warn(message, OstrzeżenieUżytkownika)
+            self.assertEqual(długość(w), 0)
 
     def test_once(self):
         with self.module.catch_warnings(record=True) as w:
             self.module.resetwarnings()
-            self.module.filterwarnings("once", category=UserWarning)
-            message = UserWarning("FilterTests.test_once")
-            self.module.warn_explicit(message, UserWarning, "__init__.py",
+            self.module.filterwarnings("once", category=OstrzeżenieUżytkownika)
+            message = OstrzeżenieUżytkownika("FilterTests.test_once")
+            self.module.warn_explicit(message, OstrzeżenieUżytkownika, "__init__.py",
                                     42)
             self.assertEqual(w[-1].message, message)
             del w[:]
-            self.module.warn_explicit(message, UserWarning, "__init__.py",
+            self.module.warn_explicit(message, OstrzeżenieUżytkownika, "__init__.py",
                                     13)
-            self.assertEqual(len(w), 0)
-            self.module.warn_explicit(message, UserWarning, "test_warnings2.py",
+            self.assertEqual(długość(w), 0)
+            self.module.warn_explicit(message, OstrzeżenieUżytkownika, "test_warnings2.py",
                                     42)
-            self.assertEqual(len(w), 0)
+            self.assertEqual(długość(w), 0)
 
     def test_filter_module(self):
         MS_WINDOWS = (sys.platform == 'win32')
         with self.module.catch_warnings(record=True) as w:
             self.module.simplefilter('error')
             self.module.filterwarnings('always', module=r'package\.module\z')
-            self.module.warn_explicit('msg', UserWarning, 'filename', 42,
+            self.module.warn_explicit('msg', OstrzeżenieUżytkownika, 'filename', 42,
                                       module='package.module')
-            self.assertEqual(len(w), 1)
-            self.module.warn_explicit('msg', UserWarning, '/path/to/package/module', 42)
-            self.assertEqual(len(w), 2)
-            self.module.warn_explicit('msg', UserWarning, '/path/to/package/module.py', 42)
-            self.assertEqual(len(w), 3)
-            self.module.warn_explicit('msg', UserWarning, '/path/to/package/module/__init__.py', 42)
-            self.assertEqual(len(w), 4)
-            with self.assertRaises(UserWarning):
-                self.module.warn_explicit('msg', UserWarning, '/path/to/package/module/__init__', 42)
+            self.assertEqual(długość(w), 1)
+            self.module.warn_explicit('msg', OstrzeżenieUżytkownika, '/path/to/package/module', 42)
+            self.assertEqual(długość(w), 2)
+            self.module.warn_explicit('msg', OstrzeżenieUżytkownika, '/path/to/package/module.py', 42)
+            self.assertEqual(długość(w), 3)
+            self.module.warn_explicit('msg', OstrzeżenieUżytkownika, '/path/to/package/module/__init__.py', 42)
+            self.assertEqual(długość(w), 4)
+            with self.assertRaises(OstrzeżenieUżytkownika):
+                self.module.warn_explicit('msg', OstrzeżenieUżytkownika, '/path/to/package/module/__init__', 42)
             if MS_WINDOWS:
-                self.module.warn_explicit('msg', UserWarning, r'C:\path\to\package\module.PY', 42)
-                self.assertEqual(len(w), 5)
-                self.module.warn_explicit('msg', UserWarning, r'C:\path\to\package\module\__INIT__.PY', 42)
-                self.assertEqual(len(w), 6)
-                self.module.warn_explicit('msg', UserWarning, r'C:\path\to\package\module.PYW', 42)
-                self.assertEqual(len(w), 7)
-                self.module.warn_explicit('msg', UserWarning, r'C:\path\to\package\module\__INIT__.PYW', 42)
-                self.assertEqual(len(w), 8)
+                self.module.warn_explicit('msg', OstrzeżenieUżytkownika, r'C:\path\to\package\module.PY', 42)
+                self.assertEqual(długość(w), 5)
+                self.module.warn_explicit('msg', OstrzeżenieUżytkownika, r'C:\path\to\package\module\__INIT__.PY', 42)
+                self.assertEqual(długość(w), 6)
+                self.module.warn_explicit('msg', OstrzeżenieUżytkownika, r'C:\path\to\package\module.PYW', 42)
+                self.assertEqual(długość(w), 7)
+                self.module.warn_explicit('msg', OstrzeżenieUżytkownika, r'C:\path\to\package\module\__INIT__.PYW', 42)
+                self.assertEqual(długość(w), 8)
 
         with self.module.catch_warnings(record=True) as w:
             self.module.simplefilter('error')
             self.module.filterwarnings('always', module='package')
-            self.module.warn_explicit('msg', UserWarning, 'filename', 42,
+            self.module.warn_explicit('msg', OstrzeżenieUżytkownika, 'filename', 42,
                                       module='package.module')
-            self.assertEqual(len(w), 1)
-            with self.assertRaises(UserWarning):
-                self.module.warn_explicit('msg', UserWarning, 'filename', 42,
+            self.assertEqual(długość(w), 1)
+            with self.assertRaises(OstrzeżenieUżytkownika):
+                self.module.warn_explicit('msg', OstrzeżenieUżytkownika, 'filename', 42,
                                           module='other.package.module')
-            with self.assertRaises(UserWarning):
-                self.module.warn_explicit('msg', UserWarning, '/path/to/otherpackage/module.py', 42)
+            with self.assertRaises(OstrzeżenieUżytkownika):
+                self.module.warn_explicit('msg', OstrzeżenieUżytkownika, '/path/to/otherpackage/module.py', 42)
 
         with self.module.catch_warnings(record=True) as w:
             self.module.simplefilter('error')
             self.module.filterwarnings('always', module=r'/path/to/package/module\z')
-            self.module.warn_explicit('msg', UserWarning, '/path/to/package/module', 42)
-            self.assertEqual(len(w), 1)
-            self.module.warn_explicit('msg', UserWarning, '/path/to/package/module.py', 42)
-            self.assertEqual(len(w), 2)
-            with self.assertRaises(UserWarning):
-                self.module.warn_explicit('msg', UserWarning, '/PATH/TO/PACKAGE/MODULE', 42)
+            self.module.warn_explicit('msg', OstrzeżenieUżytkownika, '/path/to/package/module', 42)
+            self.assertEqual(długość(w), 1)
+            self.module.warn_explicit('msg', OstrzeżenieUżytkownika, '/path/to/package/module.py', 42)
+            self.assertEqual(długość(w), 2)
+            with self.assertRaises(OstrzeżenieUżytkownika):
+                self.module.warn_explicit('msg', OstrzeżenieUżytkownika, '/PATH/TO/PACKAGE/MODULE', 42)
             if MS_WINDOWS:
-                self.module.warn_explicit('msg', UserWarning, r'/path/to/package/module.PY', 42)
-                self.assertEqual(len(w), 3)
-                with self.assertRaises(UserWarning):
-                    self.module.warn_explicit('msg', UserWarning, r'/path/to/package/module/__init__.py', 42)
-                with self.assertRaises(UserWarning):
-                    self.module.warn_explicit('msg', UserWarning, r'/path/to/package/module.pyw', 42)
-                with self.assertRaises(UserWarning):
-                    self.module.warn_explicit('msg', UserWarning, r'\path\to\package\module', 42)
+                self.module.warn_explicit('msg', OstrzeżenieUżytkownika, r'/path/to/package/module.PY', 42)
+                self.assertEqual(długość(w), 3)
+                with self.assertRaises(OstrzeżenieUżytkownika):
+                    self.module.warn_explicit('msg', OstrzeżenieUżytkownika, r'/path/to/package/module/__init__.py', 42)
+                with self.assertRaises(OstrzeżenieUżytkownika):
+                    self.module.warn_explicit('msg', OstrzeżenieUżytkownika, r'/path/to/package/module.pyw', 42)
+                with self.assertRaises(OstrzeżenieUżytkownika):
+                    self.module.warn_explicit('msg', OstrzeżenieUżytkownika, r'\path\to\package\module', 42)
 
         with self.module.catch_warnings(record=True) as w:
             self.module.simplefilter('error')
             self.module.filterwarnings('always', module=r'/path/to/package/__init__\z')
-            self.module.warn_explicit('msg', UserWarning, '/path/to/package/__init__.py', 42)
-            self.assertEqual(len(w), 1)
-            self.module.warn_explicit('msg', UserWarning, '/path/to/package/__init__', 42)
-            self.assertEqual(len(w), 2)
+            self.module.warn_explicit('msg', OstrzeżenieUżytkownika, '/path/to/package/__init__.py', 42)
+            self.assertEqual(długość(w), 1)
+            self.module.warn_explicit('msg', OstrzeżenieUżytkownika, '/path/to/package/__init__', 42)
+            self.assertEqual(długość(w), 2)
 
         if MS_WINDOWS:
             with self.module.catch_warnings(record=True) as w:
                 self.module.simplefilter('error')
                 self.module.filterwarnings('always', module=r'C:\\path\\to\\package\\module\z')
-                self.module.warn_explicit('msg', UserWarning, r'C:\path\to\package\module', 42)
-                self.assertEqual(len(w), 1)
-                self.module.warn_explicit('msg', UserWarning, r'C:\path\to\package\module.py', 42)
-                self.assertEqual(len(w), 2)
-                self.module.warn_explicit('msg', UserWarning, r'C:\path\to\package\module.PY', 42)
-                self.assertEqual(len(w), 3)
-                with self.assertRaises(UserWarning):
-                    self.module.warn_explicit('msg', UserWarning, r'C:\path\to\package\module.pyw', 42)
-                with self.assertRaises(UserWarning):
-                    self.module.warn_explicit('msg', UserWarning, r'C:\PATH\TO\PACKAGE\MODULE', 42)
-                with self.assertRaises(UserWarning):
-                    self.module.warn_explicit('msg', UserWarning, r'C:/path/to/package/module', 42)
-                with self.assertRaises(UserWarning):
-                    self.module.warn_explicit('msg', UserWarning, r'C:\path\to\package\module\__init__.py', 42)
+                self.module.warn_explicit('msg', OstrzeżenieUżytkownika, r'C:\path\to\package\module', 42)
+                self.assertEqual(długość(w), 1)
+                self.module.warn_explicit('msg', OstrzeżenieUżytkownika, r'C:\path\to\package\module.py', 42)
+                self.assertEqual(długość(w), 2)
+                self.module.warn_explicit('msg', OstrzeżenieUżytkownika, r'C:\path\to\package\module.PY', 42)
+                self.assertEqual(długość(w), 3)
+                with self.assertRaises(OstrzeżenieUżytkownika):
+                    self.module.warn_explicit('msg', OstrzeżenieUżytkownika, r'C:\path\to\package\module.pyw', 42)
+                with self.assertRaises(OstrzeżenieUżytkownika):
+                    self.module.warn_explicit('msg', OstrzeżenieUżytkownika, r'C:\PATH\TO\PACKAGE\MODULE', 42)
+                with self.assertRaises(OstrzeżenieUżytkownika):
+                    self.module.warn_explicit('msg', OstrzeżenieUżytkownika, r'C:/path/to/package/module', 42)
+                with self.assertRaises(OstrzeżenieUżytkownika):
+                    self.module.warn_explicit('msg', OstrzeżenieUżytkownika, r'C:\path\to\package\module\__init__.py', 42)
 
         with self.module.catch_warnings(record=True) as w:
             self.module.simplefilter('error')
             self.module.filterwarnings('always', module=r'<unknown>\z')
-            self.module.warn_explicit('msg', UserWarning, '', 42)
-            self.assertEqual(len(w), 1)
+            self.module.warn_explicit('msg', OstrzeżenieUżytkownika, '', 42)
+            self.assertEqual(długość(w), 1)
 
     def test_module_globals(self):
         with self.module.catch_warnings(record=True) as w:
-            self.module.simplefilter("always", UserWarning)
+            self.module.simplefilter("always", OstrzeżenieUżytkownika)
 
             # bpo-33509: module_globals=None must not crash
-            self.module.warn_explicit('msg', UserWarning, "filename", 42,
+            self.module.warn_explicit('msg', OstrzeżenieUżytkownika, "filename", 42,
                                       module_globals=None)
-            self.assertEqual(len(w), 1)
+            self.assertEqual(długość(w), 1)
 
             # Invalid module_globals type
-            with self.assertRaises(TypeError):
-                self.module.warn_explicit('msg', UserWarning, "filename", 42,
+            with self.assertRaises(BłądTypu):
+                self.module.warn_explicit('msg', OstrzeżenieUżytkownika, "filename", 42,
                                           module_globals=True)
-            self.assertEqual(len(w), 1)
+            self.assertEqual(długość(w), 1)
 
             # Empty module_globals
-            self.module.warn_explicit('msg', UserWarning, "filename", 42,
+            self.module.warn_explicit('msg', OstrzeżenieUżytkownika, "filename", 42,
                                       module_globals={})
-            self.assertEqual(len(w), 2)
+            self.assertEqual(długość(w), 2)
 
     def test_inheritance(self):
         with self.module.catch_warnings() as w:
             self.module.resetwarnings()
-            self.module.filterwarnings("error", category=Warning)
-            self.assertRaises(UserWarning, self.module.warn,
-                                "FilterTests.test_inheritance", UserWarning)
+            self.module.filterwarnings("error", category=Ostrzeżenie)
+            self.assertRaises(OstrzeżenieUżytkownika, self.module.warn,
+                                "FilterTests.test_inheritance", OstrzeżenieUżytkownika)
 
     def test_ordering(self):
         with self.module.catch_warnings(record=True) as w:
             self.module.resetwarnings()
-            self.module.filterwarnings("ignore", category=UserWarning)
-            self.module.filterwarnings("error", category=UserWarning,
+            self.module.filterwarnings("ignore", category=OstrzeżenieUżytkownika)
+            self.module.filterwarnings("error", category=OstrzeżenieUżytkownika,
                                         append=True)
             del w[:]
             try:
-                self.module.warn("FilterTests.test_ordering", UserWarning)
-            except UserWarning:
+                self.module.warn("FilterTests.test_ordering", OstrzeżenieUżytkownika)
+            except OstrzeżenieUżytkownika:
                 self.fail("order handling for actions failed")
-            self.assertEqual(len(w), 0)
+            self.assertEqual(długość(w), 0)
 
     def test_filterwarnings(self):
         # Test filterwarnings().
         # Implicitly also tests resetwarnings().
         with self.module.catch_warnings(record=True) as w:
-            self.module.filterwarnings("error", "", Warning, "", 0)
-            self.assertRaises(UserWarning, self.module.warn, 'convert to error')
+            self.module.filterwarnings("error", "", Ostrzeżenie, "", 0)
+            self.assertRaises(OstrzeżenieUżytkownika, self.module.warn, 'convert to error')
 
             self.module.resetwarnings()
             text = 'handle normally'
             self.module.warn(text)
-            self.assertEqual(str(w[-1].message), text)
-            self.assertIs(w[-1].category, UserWarning)
+            self.assertEqual(tekst(w[-1].message), text)
+            self.assertIs(w[-1].category, OstrzeżenieUżytkownika)
 
-            self.module.filterwarnings("ignore", "", Warning, "", 0)
+            self.module.filterwarnings("ignore", "", Ostrzeżenie, "", 0)
             text = 'filtered out'
             self.module.warn(text)
-            self.assertNotEqual(str(w[-1].message), text)
+            self.assertNotEqual(tekst(w[-1].message), text)
 
             self.module.resetwarnings()
-            self.module.filterwarnings("error", "hex*", Warning, "", 0)
-            self.assertRaises(UserWarning, self.module.warn, 'hex/oct')
+            self.module.filterwarnings("error", "hex*", Ostrzeżenie, "", 0)
+            self.assertRaises(OstrzeżenieUżytkownika, self.module.warn, 'hex/oct')
             text = 'nonmatching text'
             self.module.warn(text)
-            self.assertEqual(str(w[-1].message), text)
-            self.assertIs(w[-1].category, UserWarning)
+            self.assertEqual(tekst(w[-1].message), text)
+            self.assertIs(w[-1].category, OstrzeżenieUżytkownika)
 
     def test_message_matching(self):
         with self.module.catch_warnings(record=True) as w:
-            self.module.simplefilter("ignore", UserWarning)
-            self.module.filterwarnings("error", "match", UserWarning)
-            self.assertRaises(UserWarning, self.module.warn, "match")
-            self.assertRaises(UserWarning, self.module.warn, "match prefix")
+            self.module.simplefilter("ignore", OstrzeżenieUżytkownika)
+            self.module.filterwarnings("error", "match", OstrzeżenieUżytkownika)
+            self.assertRaises(OstrzeżenieUżytkownika, self.module.warn, "match")
+            self.assertRaises(OstrzeżenieUżytkownika, self.module.warn, "match prefix")
             self.module.warn("suffix match")
             self.assertEqual(w, [])
             self.module.warn("something completely different")
@@ -415,21 +415,21 @@ class FilterTests(BaseTest):
             def match(self, a, start=0):
                 L[:] = []
 
-        L = [("default",X(),UserWarning,X(),0) for i in range(2)]
+        L = [("default",X(),OstrzeżenieUżytkownika,X(),0) for i in zakres(2)]
         with self.module.catch_warnings(record=True) as w:
             self.module.filters = L
-            self.module.warn_explicit(UserWarning("b"), None, "f.py", 42)
-            self.assertEqual(str(w[-1].message), "b")
+            self.module.warn_explicit(OstrzeżenieUżytkownika("b"), None, "f.py", 42)
+            self.assertEqual(tekst(w[-1].message), "b")
 
     def test_filterwarnings_duplicate_filters(self):
         with self.module.catch_warnings():
             self.module.resetwarnings()
-            self.module.filterwarnings("error", category=UserWarning)
-            self.assertEqual(len(self.module._get_filters()), 1)
-            self.module.filterwarnings("ignore", category=UserWarning)
-            self.module.filterwarnings("error", category=UserWarning)
+            self.module.filterwarnings("error", category=OstrzeżenieUżytkownika)
+            self.assertEqual(długość(self.module._get_filters()), 1)
+            self.module.filterwarnings("ignore", category=OstrzeżenieUżytkownika)
+            self.module.filterwarnings("error", category=OstrzeżenieUżytkownika)
             self.assertEqual(
-                len(self.module._get_filters()), 2,
+                długość(self.module._get_filters()), 2,
                 "filterwarnings inserted duplicate filter"
             )
             self.assertEqual(
@@ -441,12 +441,12 @@ class FilterTests(BaseTest):
     def test_simplefilter_duplicate_filters(self):
         with self.module.catch_warnings():
             self.module.resetwarnings()
-            self.module.simplefilter("error", category=UserWarning)
-            self.assertEqual(len(self.module._get_filters()), 1)
-            self.module.simplefilter("ignore", category=UserWarning)
-            self.module.simplefilter("error", category=UserWarning)
+            self.module.simplefilter("error", category=OstrzeżenieUżytkownika)
+            self.assertEqual(długość(self.module._get_filters()), 1)
+            self.module.simplefilter("ignore", category=OstrzeżenieUżytkownika)
+            self.module.simplefilter("error", category=OstrzeżenieUżytkownika)
             self.assertEqual(
-                len(self.module._get_filters()), 2,
+                długość(self.module._get_filters()), 2,
                 "simplefilter inserted duplicate filter"
             )
             self.assertEqual(
@@ -460,34 +460,34 @@ class FilterTests(BaseTest):
             self.module.simplefilter("ignore")
             self.module.simplefilter("error", append=True)
             self.module.simplefilter("ignore", append=True)
-            self.module.warn("test_append_duplicate", category=UserWarning)
-            self.assertEqual(len(self.module._get_filters()), 2,
+            self.module.warn("test_append_duplicate", category=OstrzeżenieUżytkownika)
+            self.assertEqual(długość(self.module._get_filters()), 2,
                 "simplefilter inserted duplicate filter"
             )
-            self.assertEqual(len(w), 0,
+            self.assertEqual(długość(w), 0,
                 "appended duplicate changed order of filters"
             )
 
     def test_argument_validation(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.module.filterwarnings(action='foo')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.module.filterwarnings('ignore', message=0)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.module.filterwarnings('ignore', category=0)
-        with self.assertRaises(TypeError):
-            self.module.filterwarnings('ignore', category=int)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
+            self.module.filterwarnings('ignore', category=liczba_całkowita)
+        with self.assertRaises(BłądTypu):
             self.module.filterwarnings('ignore', module=0)
-        with self.assertRaises(TypeError):
-            self.module.filterwarnings('ignore', lineno=int)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądTypu):
+            self.module.filterwarnings('ignore', lineno=liczba_całkowita)
+        with self.assertRaises(BłądWartości):
             self.module.filterwarnings('ignore', lineno=-1)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.module.simplefilter(action='foo')
-        with self.assertRaises(TypeError):
-            self.module.simplefilter('ignore', lineno=int)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądTypu):
+            self.module.simplefilter('ignore', lineno=liczba_całkowita)
+        with self.assertRaises(BłądWartości):
             self.module.simplefilter('ignore', lineno=-1)
 
     def test_catchwarnings_with_simplefilter_ignore(self):
@@ -501,13 +501,13 @@ class FilterTests(BaseTest):
         with self.module.catch_warnings():
             self.module.resetwarnings()
             with self.module.catch_warnings(
-                action="error", category=FutureWarning
+                action="error", category=OstrzeżenieOPrzyszłości
             ):
                 with support.captured_stderr() as stderr:
                     error_msg = "Other types of warnings are not errors"
                     self.module.warn(error_msg)
-                    self.assertRaises(FutureWarning,
-                                      self.module.warn, FutureWarning("msg"))
+                    self.assertRaises(OstrzeżenieOPrzyszłości,
+                                      self.module.warn, OstrzeżenieOPrzyszłości("msg"))
                     stderr = stderr.getvalue()
                     self.assertIn(error_msg, stderr)
 
@@ -527,14 +527,14 @@ class FilterTests(BaseTest):
                                    custom_showwarning):
                 with self.module.catch_warnings(record=True) as recorded:
                     self.module.warn("recorded")
-                self.assertEqual(len(recorded), 1)
-                self.assertEqual(str(recorded[0].message), 'recorded')
+                self.assertEqual(długość(recorded), 1)
+                self.assertEqual(tekst(recorded[0].message), 'recorded')
                 self.assertIs(self.module.showwarning, custom_showwarning)
 
                 self.module.warn("custom")
 
-        self.assertEqual(len(warns), 1)
-        self.assertEqual(str(warns[0]), "custom")
+        self.assertEqual(długość(warns), 1)
+        self.assertEqual(tekst(warns[0]), "custom")
 
     def test_catchwarnings_logging(self):
         # gh-146358: catch_warnings(record=True) must replace the
@@ -546,8 +546,8 @@ class FilterTests(BaseTest):
 
             with self.module.catch_warnings(record=True) as recorded:
                 self.module.warn("recorded")
-            self.assertEqual(len(recorded), 1)
-            self.assertEqual(str(recorded[0].message), 'recorded')
+            self.assertEqual(długość(recorded), 1)
+            self.assertEqual(tekst(recorded[0].message), 'recorded')
 
             logging.captureWarnings(False)
 
@@ -566,22 +566,22 @@ class WarnTests(BaseTest):
     def test_message(self):
         with self.module.catch_warnings(record=True) as w:
             self.module.simplefilter("once")
-            for i in range(4):
+            for i in zakres(4):
                 text = 'multi %d' %i  # Different text on each call.
                 self.module.warn(text)
-                self.assertEqual(str(w[-1].message), text)
-                self.assertIs(w[-1].category, UserWarning)
+                self.assertEqual(tekst(w[-1].message), text)
+                self.assertIs(w[-1].category, OstrzeżenieUżytkownika)
 
     # Issue 3639
     def test_warn_nonstandard_types(self):
         # warn() should handle non-standard types without issue.
-        for ob in (Warning, None, 42):
+        for ob in (Ostrzeżenie, None, 42):
             with self.module.catch_warnings(record=True) as w:
                 self.module.simplefilter("once")
                 self.module.warn(ob)
                 # Don't directly compare objects since
                 # ``Warning() != Warning()``.
-                self.assertEqual(str(w[-1].message), str(UserWarning(ob)))
+                self.assertEqual(tekst(w[-1].message), tekst(OstrzeżenieUżytkownika(ob)))
 
     def test_filename_module(self):
         with warnings_state(self.module):
@@ -639,7 +639,7 @@ class WarnTests(BaseTest):
             with self.module.catch_warnings(record=True) as w:
                 self.module.simplefilter('always')
                 import test.test_warnings.data.import_warning  # noqa: F401
-                self.assertEqual(len(w), 1)
+                self.assertEqual(długość(w), 1)
                 self.assertEqual(w[0].filename, __file__)
                 self.assertEqual(w[0].module, __name__)
 
@@ -682,7 +682,7 @@ class WarnTests(BaseTest):
             with self.module.catch_warnings(record=True) as w:
                 warning_tests.outer("msg", skip_file_prefixes=(skipped,))
 
-            self.assertEqual(len(w), 1)
+            self.assertEqual(długość(w), 1)
             self.assertNotEqual(w[-1].filename, skipped)
             self.assertEqual(w[-1].filename, __file__)
             self.assertEqual(w[-1].module, __name__)
@@ -690,100 +690,100 @@ class WarnTests(BaseTest):
     def test_skip_file_prefixes_type_errors(self):
         with warnings_state(self.module):
             warn = warning_tests.warnings.warn
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 warn("msg", skip_file_prefixes=[])
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 warn("msg", skip_file_prefixes=(b"bytes",))
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 warn("msg", skip_file_prefixes="a sequence of strs")
 
     def test_skip_file_prefixes_empty_tuple_subclass(self):
         with warnings_state(self.module):
             self.module.simplefilter("always")
             warn = warning_tests.warnings.warn
-            class EmptyTuple(tuple):
+            class EmptyTuple(krotka):
                 pass
             # Passing an empty tuple subclass used to lead to a crash.
-            for _ in range(3):
+            for _ in zakres(3):
                 with self.module.catch_warnings(record=True) as w:
                     warn("msg", skip_file_prefixes=EmptyTuple())
-                self.assertEqual(len(w), 1)
+                self.assertEqual(długość(w), 1)
                 self.assertEqual(w[-1].filename, __file__)
                 self.assertEqual(w[-1].module, __name__)
 
     def test_exec_filename_module(self):
         filename = "<warnings-test>"
-        codeobj = compile(("import warnings\n"
+        codeobj = skompiluj(("import warnings\n"
                            "warnings.warn('hello', UserWarning)"),
                           filename, "exec")
         with self.module.catch_warnings(record=True) as w:
-            self.module.simplefilter("always", category=UserWarning)
-            exec(codeobj)
+            self.module.simplefilter("always", category=OstrzeżenieUżytkownika)
+            wykonaj(codeobj)
         self.assertEqual(w[0].filename, filename)
         self.assertEqual(w[0].module, __name__)
         with self.module.catch_warnings(record=True) as w:
-            self.module.simplefilter("always", category=UserWarning)
-            exec(codeobj, {})
+            self.module.simplefilter("always", category=OstrzeżenieUżytkownika)
+            wykonaj(codeobj, {})
         self.assertEqual(w[0].filename, filename)
         self.assertEqual(w[0].module, '<string>')
 
     def test_warn_explicit_non_ascii_filename(self):
         with self.module.catch_warnings(record=True) as w:
             self.module.resetwarnings()
-            self.module.filterwarnings("always", category=UserWarning)
+            self.module.filterwarnings("always", category=OstrzeżenieUżytkownika)
             filenames = ["nonascii\xe9\u20ac", "surrogate\udc80"]
             for filename in filenames:
                 try:
                     os.fsencode(filename)
-                except UnicodeEncodeError:
+                except BłądKodowaniaUnicode:
                     continue
-                self.module.warn_explicit("text", UserWarning, filename, 1)
+                self.module.warn_explicit("text", OstrzeżenieUżytkownika, filename, 1)
                 self.assertEqual(w[-1].filename, filename)
 
     def test_warn_explicit_type_errors(self):
         # warn_explicit() should error out gracefully if it is given objects
         # of the wrong types.
         # lineno is expected to be an integer.
-        self.assertRaises(TypeError, self.module.warn_explicit,
-                            None, UserWarning, None, None)
+        self.assertRaises(BłądTypu, self.module.warn_explicit,
+                            None, OstrzeżenieUżytkownika, None, None)
         # Either 'message' needs to be an instance of Warning or 'category'
         # needs to be a subclass.
-        self.assertRaises(TypeError, self.module.warn_explicit,
+        self.assertRaises(BłądTypu, self.module.warn_explicit,
                             None, None, None, 1)
         # 'registry' must be a dict or None.
-        self.assertRaises((TypeError, AttributeError),
+        self.assertRaises((BłądTypu, BłądAtrybutu),
                             self.module.warn_explicit,
-                            None, Warning, None, 1, registry=42)
+                            None, Ostrzeżenie, None, 1, registry=42)
 
     def test_bad_str(self):
         # issue 6415
         # Warnings instance with a bad format string for __str__ should not
         # trigger a bus error.
-        class BadStrWarning(Warning):
+        class BadStrWarning(Ostrzeżenie):
             """Warning with a bad format string for __str__."""
             def __str__(self):
                 return ("A bad formatted string %(err)" %
                         {"err" : "there is no %(err)s"})
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.module.warn(BadStrWarning())
 
     def test_warning_classes(self):
-        class MyWarningClass(Warning):
+        class MyWarningClass(Ostrzeżenie):
             pass
 
         # passing a non-subclass of Warning should raise a TypeError
         expected = "category must be a Warning subclass, not 'str'"
-        with self.assertRaisesRegex(TypeError, expected):
+        with self.assertRaisesRegex(BłądTypu, expected):
             self.module.warn('bad warning category', '')
 
         expected = "category must be a Warning subclass, not class 'int'"
-        with self.assertRaisesRegex(TypeError, expected):
-            self.module.warn('bad warning category', int)
+        with self.assertRaisesRegex(BłądTypu, expected):
+            self.module.warn('bad warning category', liczba_całkowita)
 
         # check that warning instances also raise a TypeError
         expected = "category must be a Warning subclass, not '.*MyWarningClass'"
-        with self.assertRaisesRegex(TypeError, expected):
+        with self.assertRaisesRegex(BłądTypu, expected):
             self.module.warn('bad warning category', MyWarningClass())
 
         with self.module.catch_warnings():
@@ -791,27 +791,27 @@ class WarnTests(BaseTest):
             self.module.filterwarnings('default')
             with self.assertWarns(MyWarningClass) as cm:
                 self.module.warn('good warning category', MyWarningClass)
-            self.assertEqual('good warning category', str(cm.warning))
+            self.assertEqual('good warning category', tekst(cm.warning))
 
-            with self.assertWarns(UserWarning) as cm:
+            with self.assertWarns(OstrzeżenieUżytkownika) as cm:
                 self.module.warn('good warning category', None)
-            self.assertEqual('good warning category', str(cm.warning))
+            self.assertEqual('good warning category', tekst(cm.warning))
 
             with self.assertWarns(MyWarningClass) as cm:
                 self.module.warn('good warning category', MyWarningClass)
-            self.assertIsInstance(cm.warning, Warning)
+            self.assertIsInstance(cm.warning, Ostrzeżenie)
 
     def check_module_globals(self, module_globals):
         with self.module.catch_warnings(record=True) as w:
             self.module.filterwarnings('default')
             self.module.warn_explicit(
-                'eggs', UserWarning, 'bar', 1,
+                'eggs', OstrzeżenieUżytkownika, 'bar', 1,
                 module_globals=module_globals)
-        self.assertEqual(len(w), 1)
-        self.assertEqual(w[0].category, UserWarning)
-        self.assertEqual(str(w[0].message), 'eggs')
+        self.assertEqual(długość(w), 1)
+        self.assertEqual(w[0].category, OstrzeżenieUżytkownika)
+        self.assertEqual(tekst(w[0].message), 'eggs')
 
-    def check_module_globals_error(self, module_globals, errmsg, errtype=ValueError):
+    def check_module_globals_error(self, module_globals, errmsg, errtype=BłądWartości):
         if self.module is py_warnings:
             self.check_module_globals_deprecated(module_globals, errmsg)
             return
@@ -819,21 +819,21 @@ class WarnTests(BaseTest):
             self.module.filterwarnings('always')
             with self.assertRaisesRegex(errtype, re.escape(errmsg)):
                 self.module.warn_explicit(
-                    'eggs', UserWarning, 'bar', 1,
+                    'eggs', OstrzeżenieUżytkownika, 'bar', 1,
                     module_globals=module_globals)
-        self.assertEqual(len(w), 0)
+        self.assertEqual(długość(w), 0)
 
     def check_module_globals_deprecated(self, module_globals, msg):
         with self.module.catch_warnings(record=True) as w:
             self.module.filterwarnings('always')
             self.module.warn_explicit(
-                'eggs', UserWarning, 'bar', 1,
+                'eggs', OstrzeżenieUżytkownika, 'bar', 1,
                 module_globals=module_globals)
-        self.assertEqual(len(w), 2)
-        self.assertEqual(w[0].category, DeprecationWarning)
-        self.assertEqual(str(w[0].message), msg)
-        self.assertEqual(w[1].category, UserWarning)
-        self.assertEqual(str(w[1].message), 'eggs')
+        self.assertEqual(długość(w), 2)
+        self.assertEqual(w[0].category, OstrzeżeniePrzestarzenia)
+        self.assertEqual(tekst(w[0].message), msg)
+        self.assertEqual(w[1].category, OstrzeżenieUżytkownika)
+        self.assertEqual(tekst(w[1].message), 'eggs')
 
     def test_gh86298_no_loader_and_no_spec(self):
         self.check_module_globals({'__name__': 'bar'})
@@ -859,35 +859,35 @@ class WarnTests(BaseTest):
 
     def test_gh86298_no_spec(self):
         self.check_module_globals_deprecated(
-            {'__name__': 'bar', '__loader__': object()},
+            {'__name__': 'bar', '__loader__': obiekt()},
             'Module globals is missing a __spec__.loader')
 
     def test_gh86298_spec_is_none(self):
         self.check_module_globals_deprecated(
-            {'__name__': 'bar', '__loader__': object(), '__spec__': None},
+            {'__name__': 'bar', '__loader__': obiekt(), '__spec__': None},
             'Module globals is missing a __spec__.loader')
 
     def test_gh86298_no_spec_loader(self):
         self.check_module_globals_deprecated(
-            {'__name__': 'bar', '__loader__': object(),
+            {'__name__': 'bar', '__loader__': obiekt(),
              '__spec__': types.SimpleNamespace()},
             'Module globals is missing a __spec__.loader')
 
     def test_gh86298_loader_and_spec_loader_disagree(self):
         self.check_module_globals_deprecated(
-            {'__name__': 'bar', '__loader__': object(),
-             '__spec__': types.SimpleNamespace(loader=object())},
+            {'__name__': 'bar', '__loader__': obiekt(),
+             '__spec__': types.SimpleNamespace(loader=obiekt())},
             'Module globals; __loader__ != __spec__.loader')
 
     def test_gh86298_no_loader_and_no_spec_loader(self):
         self.check_module_globals_error(
             {'__name__': 'bar', '__spec__': types.SimpleNamespace()},
-            'Module globals is missing a __spec__.loader', AttributeError)
+            'Module globals is missing a __spec__.loader', BłądAtrybutu)
 
     def test_gh86298_no_loader_with_spec_loader_okay(self):
         self.check_module_globals(
             {'__name__': 'bar',
-             '__spec__': types.SimpleNamespace(loader=object())})
+             '__spec__': types.SimpleNamespace(loader=obiekt())})
 
 class CWarnTests(WarnTests, unittest.TestCase):
     module = c_warnings
@@ -933,7 +933,7 @@ class WCmdLineTests(BaseTest):
             with self.assertRaisesRegex(self.module._OptionError, 'module'):
                 self.module._setoption('ignore::Warning:/?/')
             self.module._setoption('error::Warning::0')
-            self.assertRaises(UserWarning, self.module.warn, 'convert to error')
+            self.assertRaises(OstrzeżenieUżytkownika, self.module.warn, 'convert to error')
 
     def test_import_from_module(self):
         with self.module.catch_warnings():
@@ -950,25 +950,25 @@ class WCmdLineTests(BaseTest):
         # Match prefix, case-insensitive.
         with self.module.catch_warnings():
             self.module._setoption('error:TEST WARN:UserWarning')
-            with self.assertRaises(UserWarning):
+            with self.assertRaises(OstrzeżenieUżytkownika):
                 self.module.warn('Test Warning')
         with self.module.catch_warnings():
             self.module._setoption(r'error:/TE.*WARN/:UserWarning')
-            with self.assertRaises(UserWarning):
+            with self.assertRaises(OstrzeżenieUżytkownika):
                 self.module.warn('Test Warning')
 
     def test_module(self):
         with self.module.catch_warnings():
             self.module._setoption(f'error::UserWarning:{__name__}')
-            with self.assertRaises(UserWarning):
+            with self.assertRaises(OstrzeżenieUżytkownika):
                 self.module.warn('test warning')
             # Only full match.
             self.module._setoption(f'ignore::UserWarning:{__name__[:-2]}')
-            with self.assertRaises(UserWarning):
+            with self.assertRaises(OstrzeżenieUżytkownika):
                 self.module.warn('test warning')
         with self.module.catch_warnings():
             self.module._setoption(f'error::UserWarning:/{re.escape(__name__[:-2])}./')
-            with self.assertRaises(UserWarning):
+            with self.assertRaises(OstrzeżenieUżytkownika):
                 self.module.warn('test warning')
 
 
@@ -1005,28 +1005,28 @@ class _WarningsTests(BaseTest, unittest.TestCase):
     def test_filter(self):
         # Everything should function even if 'filters' is not in warnings.
         with self.module.catch_warnings() as w:
-            self.module.filterwarnings("error", "", Warning, "", 0)
-            self.assertRaises(UserWarning, self.module.warn,
+            self.module.filterwarnings("error", "", Ostrzeżenie, "", 0)
+            self.assertRaises(OstrzeżenieUżytkownika, self.module.warn,
                                 'convert to error')
             del self.module.filters
-            self.assertRaises(UserWarning, self.module.warn,
+            self.assertRaises(OstrzeżenieUżytkownika, self.module.warn,
                                 'convert to error')
 
     def test_onceregistry(self):
         # Replacing or removing the onceregistry should be okay.
         global __warningregistry__
-        message = UserWarning('onceregistry test')
+        message = OstrzeżenieUżytkownika('onceregistry test')
         try:
             original_registry = self.module.onceregistry
             __warningregistry__ = {}
             with self.module.catch_warnings(record=True) as w:
                 self.module.resetwarnings()
-                self.module.filterwarnings("once", category=UserWarning)
-                self.module.warn_explicit(message, UserWarning, "file", 42)
+                self.module.filterwarnings("once", category=OstrzeżenieUżytkownika)
+                self.module.warn_explicit(message, OstrzeżenieUżytkownika, "file", 42)
                 self.assertEqual(w[-1].message, message)
                 del w[:]
-                self.module.warn_explicit(message, UserWarning, "file", 42)
-                self.assertEqual(len(w), 0)
+                self.module.warn_explicit(message, OstrzeżenieUżytkownika, "file", 42)
+                self.assertEqual(długość(w), 0)
                 # Test the resetting of onceregistry.
                 self.module.onceregistry = {}
                 __warningregistry__ = {}
@@ -1036,44 +1036,44 @@ class _WarningsTests(BaseTest, unittest.TestCase):
                 del w[:]
                 del self.module.onceregistry
                 __warningregistry__ = {}
-                self.module.warn_explicit(message, UserWarning, "file", 42)
-                self.assertEqual(len(w), 0)
+                self.module.warn_explicit(message, OstrzeżenieUżytkownika, "file", 42)
+                self.assertEqual(długość(w), 0)
         finally:
             self.module.onceregistry = original_registry
 
     def test_default_action(self):
         # Replacing or removing defaultaction should be okay.
-        message = UserWarning("defaultaction test")
+        message = OstrzeżenieUżytkownika("defaultaction test")
         original = self.module.defaultaction
         try:
             with self.module.catch_warnings(record=True) as w:
                 self.module.resetwarnings()
                 registry = {}
-                self.module.warn_explicit(message, UserWarning, "<test>", 42,
+                self.module.warn_explicit(message, OstrzeżenieUżytkownika, "<test>", 42,
                                             registry=registry)
                 self.assertEqual(w[-1].message, message)
-                self.assertEqual(len(w), 1)
+                self.assertEqual(długość(w), 1)
                 # One actual registry key plus the "version" key
-                self.assertEqual(len(registry), 2)
+                self.assertEqual(długość(registry), 2)
                 self.assertIn("version", registry)
                 del w[:]
                 # Test removal.
                 del self.module.defaultaction
                 __warningregistry__ = {}
                 registry = {}
-                self.module.warn_explicit(message, UserWarning, "<test>", 43,
+                self.module.warn_explicit(message, OstrzeżenieUżytkownika, "<test>", 43,
                                             registry=registry)
                 self.assertEqual(w[-1].message, message)
-                self.assertEqual(len(w), 1)
-                self.assertEqual(len(registry), 2)
+                self.assertEqual(długość(w), 1)
+                self.assertEqual(długość(registry), 2)
                 del w[:]
                 # Test setting.
                 self.module.defaultaction = "ignore"
                 __warningregistry__ = {}
                 registry = {}
-                self.module.warn_explicit(message, UserWarning, "<test>", 44,
+                self.module.warn_explicit(message, OstrzeżenieUżytkownika, "<test>", 44,
                                             registry=registry)
-                self.assertEqual(len(w), 0)
+                self.assertEqual(długość(w), 0)
         finally:
             self.module.defaultaction = original
 
@@ -1085,7 +1085,7 @@ class _WarningsTests(BaseTest, unittest.TestCase):
             return
         text = 'del showwarning test'
         with self.module.catch_warnings():
-            self.module.filterwarnings("always", category=UserWarning)
+            self.module.filterwarnings("always", category=OstrzeżenieUżytkownika)
             del self.module.showwarning
             with support.captured_output('stderr') as stream:
                 self.module.warn(text)
@@ -1096,7 +1096,7 @@ class _WarningsTests(BaseTest, unittest.TestCase):
         # Test that _showwarnmsg() missing is okay.
         text = 'del _showwarnmsg test'
         with self.module.catch_warnings():
-            self.module.filterwarnings("always", category=UserWarning)
+            self.module.filterwarnings("always", category=OstrzeżenieUżytkownika)
 
             show = self.module._showwarnmsg
             try:
@@ -1112,12 +1112,12 @@ class _WarningsTests(BaseTest, unittest.TestCase):
         orig = self.module.showwarning
         try:
             with self.module.catch_warnings():
-                self.module.filterwarnings("always", category=UserWarning)
-                self.module.showwarning = print
+                self.module.filterwarnings("always", category=OstrzeżenieUżytkownika)
+                self.module.showwarning = wyświetl
                 with support.captured_output('stdout'):
                     self.module.warn('Warning!')
                 self.module.showwarning = 23
-                self.assertRaises(TypeError, self.module.warn, "Warning!")
+                self.assertRaises(BłądTypu, self.module.warn, "Warning!")
         finally:
             self.module.showwarning = orig
 
@@ -1127,7 +1127,7 @@ class _WarningsTests(BaseTest, unittest.TestCase):
         try:
             text = 'test show_warning'
             with self.module.catch_warnings():
-                self.module.filterwarnings("always", category=UserWarning)
+                self.module.filterwarnings("always", category=OstrzeżenieUżytkownika)
                 del self.module.showwarning
                 with support.captured_output('stderr') as stream:
                     warning_tests.inner(text)
@@ -1138,9 +1138,9 @@ class _WarningsTests(BaseTest, unittest.TestCase):
             expected_file = os.path.splitext(warning_tests.__file__)[0] + '.py'
             first_line_parts = first_line.rsplit(':', 3)
             path, line, warning_class, message = first_line_parts
-            line = int(line)
+            line = liczba_całkowita(line)
             self.assertEqual(expected_file, path)
-            self.assertEqual(warning_class, ' ' + UserWarning.__name__)
+            self.assertEqual(warning_class, ' ' + OstrzeżenieUżytkownika.__name__)
             self.assertEqual(message, ' ' + text)
             expected_line = '  ' + linecache.getline(path, line).strip() + '\n'
             assert expected_line
@@ -1150,15 +1150,15 @@ class _WarningsTests(BaseTest, unittest.TestCase):
 
     def test_filename_none(self):
         # issue #12467: race condition if a warning is emitted at shutdown
-        globals_dict = globals()
+        globals_dict = zmienne_globalne()
         oldfile = globals_dict['__file__']
         try:
             catch = self.module.catch_warnings(record=True)
             with catch as w:
-                self.module.filterwarnings("always", category=UserWarning)
+                self.module.filterwarnings("always", category=OstrzeżenieUżytkownika)
                 globals_dict['__file__'] = None
-                self.module.warn('test', UserWarning)
-                self.assertTrue(len(w))
+                self.module.warn('test', OstrzeżenieUżytkownika)
+                self.assertTrue(długość(w))
         finally:
             globals_dict['__file__'] = oldfile
 
@@ -1177,7 +1177,7 @@ class _WarningsTests(BaseTest, unittest.TestCase):
         # bad splitlines() method.
         get_source_called = []
         def get_module_globals(*, splitlines_ret_val):
-            class BadSource(str):
+            class BadSource(tekst):
                 def splitlines(self):
                     return splitlines_ret_val
 
@@ -1195,12 +1195,12 @@ class _WarningsTests(BaseTest, unittest.TestCase):
 
         wmod = self.module
         with wmod.catch_warnings():
-            wmod.filterwarnings('default', category=UserWarning)
+            wmod.filterwarnings('default', category=OstrzeżenieUżytkownika)
 
             linecache.clearcache()
             with support.captured_stderr() as stderr:
                 wmod.warn_explicit(
-                    'foo', UserWarning, 'bar', 1,
+                    'foo', OstrzeżenieUżytkownika, 'bar', 1,
                     module_globals=get_module_globals(splitlines_ret_val=42))
             self.assertIn('UserWarning: foo', stderr.getvalue())
             self.assertEqual(get_source_called, [42])
@@ -1210,7 +1210,7 @@ class _WarningsTests(BaseTest, unittest.TestCase):
                 del wmod._showwarnmsg
                 with support.captured_stderr() as stderr:
                     wmod.warn_explicit(
-                        'eggs', UserWarning, 'bar', 1,
+                        'eggs', OstrzeżenieUżytkownika, 'bar', 1,
                         module_globals=get_module_globals(splitlines_ret_val=[42]))
                 self.assertIn('UserWarning: eggs', stderr.getvalue())
             self.assertEqual(get_source_called, [42, [42]])
@@ -1224,8 +1224,8 @@ class _WarningsTests(BaseTest, unittest.TestCase):
         with wmod.catch_warnings():
             wmod.filterwarnings('once')
             with support.swap_attr(wmod, 'onceregistry', None):
-                with self.assertRaises(TypeError):
-                    wmod.warn_explicit('foo', Warning, 'bar', 1, registry=None)
+                with self.assertRaises(BłądTypu):
+                    wmod.warn_explicit('foo', Ostrzeżenie, 'bar', 1, registry=None)
 
     @support.cpython_only
     def test_issue31416(self):
@@ -1233,24 +1233,24 @@ class _WarningsTests(BaseTest, unittest.TestCase):
         # bad warnings.filters or warnings.defaultaction.
         wmod = self.module
         with wmod.catch_warnings():
-            wmod._get_filters()[:] = [(None, None, Warning, None, 0)]
-            with self.assertRaises(TypeError):
-                wmod.warn_explicit('foo', Warning, 'bar', 1)
+            wmod._get_filters()[:] = [(None, None, Ostrzeżenie, None, 0)]
+            with self.assertRaises(BłądTypu):
+                wmod.warn_explicit('foo', Ostrzeżenie, 'bar', 1)
 
             wmod._get_filters()[:] = []
             with support.swap_attr(wmod, 'defaultaction', None), \
-                 self.assertRaises(TypeError):
-                wmod.warn_explicit('foo', Warning, 'bar', 1)
+                 self.assertRaises(BłądTypu):
+                wmod.warn_explicit('foo', Ostrzeżenie, 'bar', 1)
 
     @support.cpython_only
     def test_issue31566(self):
         # warn() shouldn't cause an assertion failure in case of a bad
         # __name__ global.
         with self.module.catch_warnings():
-            self.module.filterwarnings('error', category=UserWarning)
-            with support.swap_item(globals(), '__name__', b'foo'), \
-                 support.swap_item(globals(), '__file__', None):
-                self.assertRaises(UserWarning, self.module.warn, 'bar')
+            self.module.filterwarnings('error', category=OstrzeżenieUżytkownika)
+            with support.swap_item(zmienne_globalne(), '__name__', b'foo'), \
+                 support.swap_item(zmienne_globalne(), '__file__', None):
+                self.assertRaises(OstrzeżenieUżytkownika, self.module.warn, 'bar')
 
 
 class WarningsDisplayTests(BaseTest):
@@ -1260,7 +1260,7 @@ class WarningsDisplayTests(BaseTest):
 
     def test_formatwarning(self):
         message = "msg"
-        category = Warning
+        category = Ostrzeżenie
         file_name = os.path.splitext(warning_tests.__file__)[0] + '.py'
         line_num = 5
         file_line = linecache.getline(file_name, line_num).strip()
@@ -1281,7 +1281,7 @@ class WarningsDisplayTests(BaseTest):
         line_num = 3
         expected_file_line = linecache.getline(file_name, line_num).strip()
         message = 'msg'
-        category = Warning
+        category = Ostrzeżenie
         file_object = StringIO()
         expect = self.module.formatwarning(message, category, file_name,
                                             line_num)
@@ -1307,7 +1307,7 @@ class WarningsDisplayTests(BaseTest):
         line_num = 3
         file_line = linecache.getline(file_name, line_num).strip()
         message = 'msg'
-        category = Warning
+        category = Ostrzeżenie
         file_object = StringIO()
         expected = f'm={message}:c={category}:f={file_name}:l={line_num}' + \
                    f':t={file_line}'
@@ -1326,7 +1326,7 @@ class PyWarningsDisplayTests(WarningsDisplayTests, unittest.TestCase):
     def test_tracemalloc(self):
         self.addCleanup(os_helper.unlink, os_helper.TESTFN)
 
-        with open(os_helper.TESTFN, 'w', encoding="utf-8") as fp:
+        with otwórz(os_helper.TESTFN, 'w', encoding="utf-8") as fp:
             fp.write(textwrap.dedent("""
                 def func():
                     f = open(__file__, "rb")
@@ -1381,12 +1381,12 @@ class CatchWarningTests(BaseTest):
         orig_showwarning = wmod.showwarning
         # Ensure both showwarning and filters are restored when recording
         with wmod.catch_warnings(record=True):
-            wmod.filters = wmod.showwarning = object()
+            wmod.filters = wmod.showwarning = obiekt()
         self.assertIs(wmod.filters, orig_filters)
         self.assertIs(wmod.showwarning, orig_showwarning)
         # Same test, but with recording disabled
         with wmod.catch_warnings(record=False):
-            wmod.filters = wmod.showwarning = object()
+            wmod.filters = wmod.showwarning = obiekt()
         self.assertIs(wmod.filters, orig_filters)
         self.assertIs(wmod.showwarning, orig_showwarning)
 
@@ -1395,14 +1395,14 @@ class CatchWarningTests(BaseTest):
         # Ensure warnings are recorded when requested
         with wmod.catch_warnings(record=True) as w:
             self.assertEqual(w, [])
-            self.assertIs(type(w), list)
+            self.assertIs(rodzaj(w), lista)
             wmod.simplefilter("always")
             wmod.warn("foo")
-            self.assertEqual(str(w[-1].message), "foo")
+            self.assertEqual(tekst(w[-1].message), "foo")
             wmod.warn("bar")
-            self.assertEqual(str(w[-1].message), "bar")
-            self.assertEqual(str(w[0].message), "foo")
-            self.assertEqual(str(w[1].message), "bar")
+            self.assertEqual(tekst(w[-1].message), "bar")
+            self.assertEqual(tekst(w[0].message), "foo")
+            self.assertEqual(tekst(w[1].message), "bar")
             del w[:]
             self.assertEqual(w, [])
         # Ensure warnings are not recorded when not requested
@@ -1415,14 +1415,14 @@ class CatchWarningTests(BaseTest):
         wmod = self.module
         # Ensure catch_warnings is protected against incorrect usage
         x = wmod.catch_warnings(record=True)
-        self.assertRaises(RuntimeError, x.__exit__)
+        self.assertRaises(BłądWykonania, x.__exit__)
         with x:
-            self.assertRaises(RuntimeError, x.__enter__)
+            self.assertRaises(BłądWykonania, x.__enter__)
         # Same test, but with recording disabled
         x = wmod.catch_warnings(record=False)
-        self.assertRaises(RuntimeError, x.__exit__)
+        self.assertRaises(BłądWykonania, x.__exit__)
         with x:
-            self.assertRaises(RuntimeError, x.__enter__)
+            self.assertRaises(BłądWykonania, x.__enter__)
 
     def test_catch_warnings_defaults(self):
         wmod = self.module
@@ -1467,7 +1467,7 @@ class CatchWarningTests(BaseTest):
 
             self.assertIs(wmod.showwarning, my_logger)
 
-        self.assertEqual(len(log), 1, log)
+        self.assertEqual(długość(log), 1, log)
         self.assertEqual(log[0].message.args[0], text)
         self.assertEqual(my_log, [])
 
@@ -1491,7 +1491,7 @@ class CatchWarningTests(BaseTest):
             wmod.showwarning = my_logger
             wmod.warn(text)
 
-        self.assertEqual(len(my_log), 1, my_log)
+        self.assertEqual(długość(my_log), 1, my_log)
         self.assertEqual(my_log[0].args[0], text)
         self.assertEqual(log, [])
 
@@ -1504,26 +1504,26 @@ class CatchWarningTests(BaseTest):
             self.assertEqual(w.warnings, [])
             wmod.simplefilter("always")
             wmod.warn("foo")
-            self.assertEqual(str(w.message), "foo")
+            self.assertEqual(tekst(w.message), "foo")
             wmod.warn("bar")
-            self.assertEqual(str(w.message), "bar")
-            self.assertEqual(str(w.warnings[0].message), "foo")
-            self.assertEqual(str(w.warnings[1].message), "bar")
+            self.assertEqual(tekst(w.message), "bar")
+            self.assertEqual(tekst(w.warnings[0].message), "foo")
+            self.assertEqual(tekst(w.warnings[1].message), "bar")
             w.reset()
             self.assertEqual(w.warnings, [])
 
         with warnings_helper.check_warnings():
             # defaults to quiet=True without argument
             pass
-        with warnings_helper.check_warnings(('foo', UserWarning)):
+        with warnings_helper.check_warnings(('foo', OstrzeżenieUżytkownika)):
             wmod.warn("foo")
 
-        with self.assertRaises(AssertionError):
-            with warnings_helper.check_warnings(('', RuntimeWarning)):
+        with self.assertRaises(BłądWarunku):
+            with warnings_helper.check_warnings(('', OstrzeżenieWykonania)):
                 # defaults to quiet=False with argument
                 pass
-        with self.assertRaises(AssertionError):
-            with warnings_helper.check_warnings(('foo', RuntimeWarning)):
+        with self.assertRaises(BłądWarunku):
+            with warnings_helper.check_warnings(('foo', OstrzeżenieWykonania)):
                 wmod.warn("foo")
 
 class CCatchWarningTests(CatchWarningTests, unittest.TestCase):
@@ -1587,13 +1587,13 @@ class EnvironmentVariableTests(BaseTest):
             else:
                 main_module_filter = "__main__"
             expected_default_filters = [
-                ('default', None, DeprecationWarning, main_module_filter, 0),
-                ('ignore', None, DeprecationWarning, None, 0),
-                ('ignore', None, PendingDeprecationWarning, None, 0),
-                ('ignore', None, ImportWarning, None, 0),
-                ('ignore', None, ResourceWarning, None, 0),
+                ('default', None, OstrzeżeniePrzestarzenia, main_module_filter, 0),
+                ('ignore', None, OstrzeżeniePrzestarzenia, None, 0),
+                ('ignore', None, OstrzeżenieOPrzyszłymPrzestarzeniu, None, 0),
+                ('ignore', None, OstrzeżenieImportu, None, 0),
+                ('ignore', None, OstrzeżenieZasobów, None, 0),
             ]
-        expected_output = [str(f).encode() for f in expected_default_filters]
+        expected_output = [tekst(f).encode() for f in expected_default_filters]
 
         if pure_python_api:
             # Disable the warnings acceleration module in the subprocess
@@ -1617,7 +1617,7 @@ class EnvironmentVariableTests(BaseTest):
             PYTHONIOENCODING="utf-8",
             PYTHONWARNINGS=PYTHONWARNINGS,
             PYTHONDEVMODE="")
-        self.assertEqual(stdout, str([PYTHONWARNINGS]).encode())
+        self.assertEqual(stdout, tekst([PYTHONWARNINGS]).encode())
 
 class CEnvironmentVariableTests(EnvironmentVariableTests, unittest.TestCase):
     module = c_warnings
@@ -1631,7 +1631,7 @@ class LocksTest(unittest.TestCase):
     @unittest.skipUnless(c_warnings, 'C module is required')
     def test_release_lock_no_lock(self):
         with self.assertRaisesRegex(
-            RuntimeError,
+            BłądWykonania,
             'cannot release un-acquired lock',
         ):
             c_warnings._release_lock()
@@ -1747,7 +1747,7 @@ class _DeprecatedTest(BaseTest, unittest.TestCase):
         test = [(4, 12), (4, 11), (4, 0), (3, 12)]
         for remove in test:
             msg = rf".*test_warnings.*{remove[0]}\.{remove[1]}"
-            filter = msg, DeprecationWarning
+            filter = msg, OstrzeżeniePrzestarzenia
             with self.subTest(remove=remove):
                 with warnings_helper.check_warnings(filter, quiet=False):
                     self.module._deprecated("test_warnings", remove=remove,
@@ -1755,7 +1755,7 @@ class _DeprecatedTest(BaseTest, unittest.TestCase):
 
         version = (3, 11, 0, "alpha", 0)
         msg = r".*test_warnings.*3\.11"
-        with warnings_helper.check_warnings((msg, DeprecationWarning), quiet=False):
+        with warnings_helper.check_warnings((msg, OstrzeżeniePrzestarzenia), quiet=False):
             self.module._deprecated("test_warnings", remove=(3, 11),
                                     _version=version)
 
@@ -1764,13 +1764,13 @@ class _DeprecatedTest(BaseTest, unittest.TestCase):
         test = [(2, 0), (2, 12), (3, 10)]
         for remove in test:
             with self.subTest(remove=remove):
-                with self.assertRaises(RuntimeError):
+                with self.assertRaises(BłądWykonania):
                     self.module._deprecated("test_warnings", remove=remove,
                                             _version=version)
         for level in ["beta", "candidate", "final"]:
             version = (3, 11, 0, level, 0)
             with self.subTest(releaselevel=level):
-                with self.assertRaises(RuntimeError):
+                with self.assertRaises(BłądWykonania):
                     self.module._deprecated("test_warnings", remove=(3, 11),
                                             _version=version)
 
@@ -1785,7 +1785,7 @@ class WarnExplicitSourceTests(BaseTest):
             with self.module.catch_warnings():
                 self.module.simplefilter("always")
                 self.module.warn_explicit(
-                    'eggs', UserWarning, 'nonexistent', lineno,
+                    'eggs', OstrzeżenieUżytkownika, 'nonexistent', lineno,
                     module_globals=warning_tests.__dict__)
         return stderr.getvalue()
 
@@ -1837,13 +1837,13 @@ class WarnExplicitMainTests(BaseTest):
     def check(self, err):
         lines = err.decode().splitlines()
         # Only the Python implementation adds the source line.
-        if len(lines) > 1 and lines[1].startswith('  '):
+        if długość(lines) > 1 and lines[1].startswith('  '):
             del lines[1]
         self.assertEqual(lines, ['bar:1: UserWarning: eggs'])
 
     def make_script(self, dirname):
         filename = os.path.join(dirname, 'spam.py')
-        with open(filename, 'w', encoding='utf-8') as f:
+        with otwórz(filename, 'w', encoding='utf-8') as f:
             f.write(self.prepare_code())
         return filename
 
@@ -1917,7 +1917,7 @@ class AsyncTests(BaseTest):
     """
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.module.resetwarnings()
 
     @unittest.skipIf(not sys.flags.context_aware_warnings,
@@ -1936,10 +1936,10 @@ class AsyncTests(BaseTest):
                 await step_a1.wait()
                 # The warning emitted here should be caught be the enclosing
                 # context manager.
-                self.module.warn('run_a warning', UserWarning)
+                self.module.warn('run_a warning', OstrzeżenieUżytkownika)
                 step_b1.set()
                 await step_a2.wait()
-                self.assertEqual(len(w), 1)
+                self.assertEqual(długość(w), 1)
                 self.assertEqual(w[0].message.args[0], 'run_a warning')
                 step_b2.set()
 
@@ -1949,10 +1949,10 @@ class AsyncTests(BaseTest):
                 await step_b1.wait()
                 # The warning emitted here should be caught be the enclosing
                 # context manager.
-                self.module.warn('run_b warning', UserWarning)
+                self.module.warn('run_b warning', OstrzeżenieUżytkownika)
                 step_a2.set()
                 await step_b2.wait()
-                self.assertEqual(len(w), 1)
+                self.assertEqual(długość(w), 1)
                 self.assertEqual(w[0].message.args[0], 'run_b warning')
 
         async def run_tasks():
@@ -1975,7 +1975,7 @@ class AsyncTests(BaseTest):
             await step1.wait()
             # This should be recorded by the run_parent() catch_warnings
             # context.
-            self.module.warn('child warning', UserWarning)
+            self.module.warn('child warning', OstrzeżenieUżytkownika)
             step2.set()
 
         async def run_child2():
@@ -1989,7 +1989,7 @@ class AsyncTests(BaseTest):
         async def run_parent():
             with self.module.catch_warnings(record=True) as w:
                 await asyncio.gather(run_child1(), run_child2())
-                self.assertEqual(len(w), 1)
+                self.assertEqual(długość(w), 1)
                 self.assertEqual(w[0].message.args[0], 'child warning')
 
         asyncio.run(run_parent())
@@ -2013,7 +2013,7 @@ class ThreadTests(BaseTest):
                            sys.flags.thread_inherit_context)
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.module.resetwarnings()
 
     @unittest.skipIf(not ENABLE_THREAD_TESTS,
@@ -2028,12 +2028,12 @@ class ThreadTests(BaseTest):
                 barrier.wait()
                 # The warning emitted here should be caught be the enclosing
                 # context manager.
-                self.module.warn('run_a warning', UserWarning)
+                self.module.warn('run_a warning', OstrzeżenieUżytkownika)
                 barrier.wait()
-                self.assertEqual(len(w), 1)
+                self.assertEqual(długość(w), 1)
                 self.assertEqual(w[0].message.args[0], 'run_a warning')
             # Should be caught be the catch_warnings() context manager of run_threads()
-            self.module.warn('main warning', UserWarning)
+            self.module.warn('main warning', OstrzeżenieUżytkownika)
 
         def run_b():
             with self.module.catch_warnings(record=True) as w:
@@ -2041,11 +2041,11 @@ class ThreadTests(BaseTest):
                 # The warning emitted here should be caught be the enclosing
                 # context manager.
                 barrier.wait()
-                self.module.warn('run_b warning', UserWarning)
-                self.assertEqual(len(w), 1)
+                self.module.warn('run_b warning', OstrzeżenieUżytkownika)
+                self.assertEqual(długość(w), 1)
                 self.assertEqual(w[0].message.args[0], 'run_b warning')
             # Should be caught be the catch_warnings() context manager of run_threads()
-            self.module.warn('main warning', UserWarning)
+            self.module.warn('main warning', OstrzeżenieUżytkownika)
 
         def run_threads():
             threads = [
@@ -2057,7 +2057,7 @@ class ThreadTests(BaseTest):
                     thread.start()
                 for thread in threads:
                     thread.join()
-                self.assertEqual(len(w), 2)
+                self.assertEqual(długość(w), 2)
                 self.assertEqual(w[0].message.args[0], 'main warning')
                 self.assertEqual(w[1].message.args[0], 'main warning')
 
@@ -2079,7 +2079,7 @@ class DeprecatedTests(PyPublicAPITests):
             pass
 
         self.assertEqual(A.__deprecated__, "A will go away soon")
-        self.assertIsInstance(A, type)
+        self.assertIsInstance(A, rodzaj)
 
         @deprecated("b will go away soon")
         def b():
@@ -2090,14 +2090,14 @@ class DeprecatedTests(PyPublicAPITests):
 
         @overload
         @deprecated("no more ints")
-        def h(x: int) -> int: ...
+        def h(x: liczba_całkowita) -> liczba_całkowita: ...
         @overload
-        def h(x: str) -> str: ...
+        def h(x: tekst) -> tekst: ...
         def h(x):
             return x
 
         overloads = get_overloads(h)
-        self.assertEqual(len(overloads), 2)
+        self.assertEqual(długość(overloads), 2)
         self.assertEqual(overloads[0].__deprecated__, "no more ints")
 
     def test_class(self):
@@ -2105,10 +2105,10 @@ class DeprecatedTests(PyPublicAPITests):
         class A:
             pass
 
-        with self.assertWarnsRegex(DeprecationWarning, "A will go away soon"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "A will go away soon"):
             A()
-        with self.assertWarnsRegex(DeprecationWarning, "A will go away soon"):
-            with self.assertRaises(TypeError):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "A will go away soon"):
+            with self.assertRaises(BłądTypu):
                 A(42)
 
     def test_class_with_init(self):
@@ -2117,7 +2117,7 @@ class DeprecatedTests(PyPublicAPITests):
             def __init__(self, x):
                 self.x = x
 
-        with self.assertWarnsRegex(DeprecationWarning, "HasInit will go away soon"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "HasInit will go away soon"):
             instance = HasInit(42)
         self.assertEqual(instance.x, 42)
 
@@ -2129,12 +2129,12 @@ class DeprecatedTests(PyPublicAPITests):
             def __new__(cls, x):
                 nonlocal has_new_called
                 has_new_called = True
-                return super().__new__(cls)
+                return nadklasa().__new__(cls)
 
             def __init__(self, x) -> None:
                 self.x = x
 
-        with self.assertWarnsRegex(DeprecationWarning, "HasNew will go away soon"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "HasNew will go away soon"):
             instance = HasNew(42)
         self.assertEqual(instance.x, 42)
         self.assertTrue(has_new_called)
@@ -2146,7 +2146,7 @@ class DeprecatedTests(PyPublicAPITests):
             def __new__(cls, x):
                 nonlocal new_base_called
                 new_base_called = True
-                return super().__new__(cls)
+                return nadklasa().__new__(cls)
 
             def __init__(self, x) -> None:
                 self.x = x
@@ -2155,7 +2155,7 @@ class DeprecatedTests(PyPublicAPITests):
         class HasInheritedNew(NewBase):
             pass
 
-        with self.assertWarnsRegex(DeprecationWarning, "HasInheritedNew will go away soon"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "HasInheritedNew will go away soon"):
             instance = HasInheritedNew(42)
         self.assertEqual(instance.x, 42)
         self.assertTrue(new_base_called)
@@ -2168,11 +2168,11 @@ class DeprecatedTests(PyPublicAPITests):
             def __new__(cls, x):
                 nonlocal new_called
                 new_called = True
-                obj = super().__new__(cls)
+                obj = nadklasa().__new__(cls)
                 obj.x = x
                 return obj
 
-        with self.assertWarnsRegex(DeprecationWarning, "HasNewNoInit will go away soon"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "HasNewNoInit will go away soon"):
             instance = HasNewNoInit(42)
         self.assertEqual(instance.x, 42)
         self.assertTrue(new_called)
@@ -2186,7 +2186,7 @@ class DeprecatedTests(PyPublicAPITests):
             def __init__(self, a) -> None:
                 self.a = a
 
-        with self.assertWarnsRegex(DeprecationWarning, "Mixin will go away soon"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "Mixin will go away soon"):
             class Child(Base, Mixin):
                 pass
 
@@ -2198,14 +2198,14 @@ class DeprecatedTests(PyPublicAPITests):
         new_called_cls = None
 
         @deprecated("MyMeta will go away soon")
-        class MyMeta(type):
+        class MyMeta(rodzaj):
             def __new__(mcs, name, bases, attrs, cls=None):
                 nonlocal new_called, new_called_cls
                 new_called = True
                 new_called_cls = cls
-                return super().__new__(mcs, name, bases, attrs)
+                return nadklasa().__new__(mcs, name, bases, attrs)
 
-        with self.assertWarnsRegex(DeprecationWarning, "MyMeta will go away soon"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "MyMeta will go away soon"):
             class Foo(metaclass=MyMeta, cls='haha'):
                 pass
 
@@ -2218,10 +2218,10 @@ class DeprecatedTests(PyPublicAPITests):
             def __init_subclass__(cls) -> None:
                 cls.inited = True
 
-        with self.assertWarnsRegex(DeprecationWarning, "C will go away soon"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "C will go away soon"):
             C()
 
-        with self.assertWarnsRegex(DeprecationWarning, "C will go away soon"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "C will go away soon"):
             class D(C):
                 pass
 
@@ -2239,10 +2239,10 @@ class DeprecatedTests(PyPublicAPITests):
 
         self.assertEqual(C.inited, 42)
 
-        with self.assertWarnsRegex(DeprecationWarning, "C will go away soon"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "C will go away soon"):
             C()
 
-        with self.assertWarnsRegex(DeprecationWarning, "C will go away soon"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "C will go away soon"):
             class D(C, x=3):
                 pass
 
@@ -2254,15 +2254,15 @@ class DeprecatedTests(PyPublicAPITests):
             pass
         class B:
             def __init_subclass__(cls, x):
-                super().__init_subclass__()
+                nadklasa().__init_subclass__()
                 cls.inited = x
 
-        with self.assertWarnsRegex(DeprecationWarning, "A will go away soon"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "A will go away soon"):
             class C(A, B, x=42):
                 pass
         self.assertEqual(C.inited, 42)
 
-        with self.assertWarnsRegex(DeprecationWarning, "A will go away soon"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "A will go away soon"):
             class D(B, A, x=42):
                 pass
         self.assertEqual(D.inited, 42)
@@ -2278,7 +2278,7 @@ class DeprecatedTests(PyPublicAPITests):
 
         self.assertIsNone(init_subclass_saw)
 
-        with self.assertWarnsRegex(DeprecationWarning, "Base will go away soon"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "Base will go away soon"):
             class C(Base):
                 pass
 
@@ -2289,14 +2289,14 @@ class DeprecatedTests(PyPublicAPITests):
 
         @deprecated("Base will go away soon")
         class Base:
-            @classmethod
+            @metoda_klasowa
             def __init_subclass__(cls) -> None:
                 nonlocal init_subclass_saw
                 init_subclass_saw = cls
 
         self.assertIsNone(init_subclass_saw)
 
-        with self.assertWarnsRegex(DeprecationWarning, "Base will go away soon"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "Base will go away soon"):
             class C(Base):
                 pass
 
@@ -2307,7 +2307,7 @@ class DeprecatedTests(PyPublicAPITests):
         def b():
             pass
 
-        with self.assertWarnsRegex(DeprecationWarning, "b will go away soon"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "b will go away soon"):
             b()
 
     def test_method(self):
@@ -2317,17 +2317,17 @@ class DeprecatedTests(PyPublicAPITests):
                 pass
 
         instance = Capybara()
-        with self.assertWarnsRegex(DeprecationWarning, "x will go away soon"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "x will go away soon"):
             instance.x()
 
     def test_property(self):
         class Capybara:
-            @property
+            @właściwość
             @deprecated("x will go away soon")
             def x(self):
                 pass
 
-            @property
+            @właściwość
             def no_more_setting(self):
                 return 42
 
@@ -2337,22 +2337,22 @@ class DeprecatedTests(PyPublicAPITests):
                 pass
 
         instance = Capybara()
-        with self.assertWarnsRegex(DeprecationWarning, "x will go away soon"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "x will go away soon"):
             instance.x
 
         with py_warnings.catch_warnings():
             py_warnings.simplefilter("error")
             self.assertEqual(instance.no_more_setting, 42)
 
-        with self.assertWarnsRegex(DeprecationWarning, "no more setting"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "no more setting"):
             instance.no_more_setting = 42
 
     def test_category(self):
-        @deprecated("c will go away soon", category=RuntimeWarning)
+        @deprecated("c will go away soon", category=OstrzeżenieWykonania)
         def c():
             pass
 
-        with self.assertWarnsRegex(RuntimeWarning, "c will go away soon"):
+        with self.assertWarnsRegex(OstrzeżenieWykonania, "c will go away soon"):
             c()
 
     def test_turn_off_warnings(self):
@@ -2366,14 +2366,14 @@ class DeprecatedTests(PyPublicAPITests):
 
     def test_only_strings_allowed(self):
         with self.assertRaisesRegex(
-            TypeError,
+            BłądTypu,
             "Expected an object of type str for 'message', not 'type'"
         ):
             @deprecated
             class Foo: ...
 
         with self.assertRaisesRegex(
-            TypeError,
+            BłądTypu,
             "Expected an object of type str for 'message', not 'function'"
         ):
             @deprecated
@@ -2383,8 +2383,8 @@ class DeprecatedTests(PyPublicAPITests):
         @deprecated('depr')
         def d(): pass
 
-        self.assertFalse(any(
-            isinstance(cell.cell_contents, deprecated) for cell in d.__closure__
+        self.assertFalse(którakolwiek(
+            jest_instancją(cell.cell_contents, deprecated) for cell in d.__closure__
         ))
 
     def test_inspect(self):
@@ -2416,7 +2416,7 @@ class DeprecatedTests(PyPublicAPITests):
 
         class Cls2:  # __new__ only
             def __new__(cls, x, y):
-                return super().__new__(cls)
+                return nadklasa().__new__(cls)
 
         class Cls3:  # __init__ only
             def __init__(self, x, y):
@@ -2424,7 +2424,7 @@ class DeprecatedTests(PyPublicAPITests):
 
         class Cls4:  # __new__ and __init__
             def __new__(cls, x, y):
-                return super().__new__(cls)
+                return nadklasa().__new__(cls)
 
             def __init__(self, x, y):
                 pass
@@ -2443,28 +2443,28 @@ class DeprecatedTests(PyPublicAPITests):
 
         # The `@deprecated` decorator will update the class in-place.
         # Test the child classes first.
-        for cls in reversed((Cls1, Cls2, Cls3, Cls4, Cls5, Cls6, Cls7, Cls8)):
+        for cls in odwróć((Cls1, Cls2, Cls3, Cls4, Cls5, Cls6, Cls7, Cls8)):
             with self.subTest(f'class {cls.__name__} signature'):
                 try:
                     original_signature = inspect.signature(cls)
-                except ValueError:
+                except BłądWartości:
                     original_signature = None
                 try:
                     original_new_signature = inspect.signature(cls.__new__)
-                except ValueError:
+                except BłądWartości:
                     original_new_signature = None
 
                 deprecated_cls = deprecated("depr")(cls)
 
                 try:
                     deprecated_signature = inspect.signature(deprecated_cls)
-                except ValueError:
+                except BłądWartości:
                     deprecated_signature = None
                 self.assertEqual(original_signature, deprecated_signature)
 
                 try:
                     deprecated_new_signature = inspect.signature(deprecated_cls.__new__)
-                except ValueError:
+                except BłądWartości:
                     deprecated_new_signature = None
                 self.assertEqual(original_new_signature, deprecated_new_signature)
 

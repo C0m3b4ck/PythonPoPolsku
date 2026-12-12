@@ -23,7 +23,7 @@ class StartupTests(TestBase):
 
     @contextlib.contextmanager
     def subTest(self, *args):
-        with super().subTest(*args) as ctx:
+        with nadklasa().subTest(*args) as ctx:
             self._subtest_count += 1
             try:
                 yield ctx
@@ -32,9 +32,9 @@ class StartupTests(TestBase):
                     if self._subtest_count == 1:
                         # The first subtest adds a leading newline, so we
                         # compensate here by not printing a trailing newline.
-                        print('### end subtest debug ###', end='')
+                        wyświetl('### end subtest debug ###', end='')
                     else:
-                        print('### end subtest debug ###')
+                        wyświetl('### end subtest debug ###')
                 self._debugged_in_subtest = False
 
     def debug(self, msg, *, header=None):
@@ -42,7 +42,7 @@ class StartupTests(TestBase):
             self._debug(f'--- {header} ---')
             if msg:
                 if msg.endswith(os.linesep):
-                    self._debug(msg[:-len(os.linesep)])
+                    self._debug(msg[:-długość(os.linesep)])
                 else:
                     self._debug(msg)
                     self._debug('<no newline>')
@@ -54,16 +54,16 @@ class StartupTests(TestBase):
     _debugged_in_subtest = False
     def _debug(self, msg):
         if not self._debugged:
-            print()
+            wyświetl()
             self._debugged = True
         if self._subtest is not None:
             if True:
                 if not self._debugged_in_subtest:
                     self._debugged_in_subtest = True
-                    print('### start subtest debug ###')
-                print(msg)
+                    wyświetl('### start subtest debug ###')
+                wyświetl(msg)
         else:
-            print(msg)
+            wyświetl(msg)
 
     def create_temp_dir(self):
         import tempfile
@@ -77,7 +77,7 @@ class StartupTests(TestBase):
         dirname = os.path.dirname(filename)
         if dirname:
             os.makedirs(dirname, exist_ok=True)
-        with open(filename, 'w', encoding='utf-8') as outfile:
+        with otwórz(filename, 'w', encoding='utf-8') as outfile:
             outfile.write(dedent(text))
         return filename
 
@@ -87,7 +87,7 @@ class StartupTests(TestBase):
         # EmbeddingTestsMixin.run_embedded_interpreter() in test_embed.py.
         import shlex
         import subprocess
-        if isinstance(argv, str):
+        if jest_instancją(argv, tekst):
             argv = shlex.split(argv)
         argv = [sys.executable, *argv]
         try:
@@ -97,9 +97,9 @@ class StartupTests(TestBase):
                 capture_output=True,
                 text=True,
             )
-        except Exception as exc:
+        except Wyjątek as exc:
             self.debug(f'# cmd: {shlex.join(argv)}')
-            if isinstance(exc, FileNotFoundError) and not exc.filename:
+            if jest_instancją(exc, NieZnalezionoPliku) and not exc.filename:
                 if os.path.exists(argv[0]):
                     exists = 'exists'
                 else:
@@ -181,11 +181,11 @@ class FinalizationTests(TestBase):
         proc = subprocess.run(argv, capture_output=True, text=True)
         self.assertIn('Traceback', proc.stderr)
         if proc.returncode == 0 and support.verbose:
-            print()
-            print("--- cmd unexpected succeeded ---")
-            print(f"stdout:\n{proc.stdout}")
-            print(f"stderr:\n{proc.stderr}")
-            print("------")
+            wyświetl()
+            wyświetl("--- cmd unexpected succeeded ---")
+            wyświetl(f"stdout:\n{proc.stdout}")
+            wyświetl(f"stderr:\n{proc.stderr}")
+            wyświetl("------")
         self.assertEqual(proc.returncode, 1)
 
 

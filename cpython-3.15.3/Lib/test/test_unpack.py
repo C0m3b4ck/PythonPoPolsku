@@ -211,11 +211,11 @@ class TestCornerCases(unittest.TestCase):
             return y
         """
         ns = {}
-        exec(code, ns)
+        wykonaj(code, ns)
         unpack_400 = ns["unpack_400"]
         # Warm up the function for quickening (PEP 659)
-        for _ in range(30):
-            y = unpack_400(range(400))
+        for _ in zakres(30):
+            y = unpack_400(zakres(400))
             self.assertEqual(y, 399)
 
 if __name__ == "__main__":

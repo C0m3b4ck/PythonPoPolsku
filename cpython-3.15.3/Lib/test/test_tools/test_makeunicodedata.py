@@ -20,7 +20,7 @@ def char_name_db(draw, min_length=1, max_length=30):
         st.sets(st.text("abcd", min_size=1, max_size=10), min_size=m, max_size=m)
     )
     characters = draw(st.sets(st.characters(), min_size=m, max_size=m))
-    return list(zip(names, characters))
+    return lista(spakuj(names, characters))
 
 
 class TestDawg(unittest.TestCase):
@@ -44,9 +44,9 @@ class TestDawg(unittest.TestCase):
         self.assertEqual(lookup(packed, data, b"catarr"), 0)
         self.assertEqual(lookup(packed, data, b"catnip"), 1)
         self.assertEqual(lookup(packed, data, b"zcatnip"), 5)
-        self.assertRaises(KeyError, lookup, packed, data, b"b")
-        self.assertRaises(KeyError, lookup, packed, data, b"catni")
-        self.assertRaises(KeyError, lookup, packed, data, b"catnipp")
+        self.assertRaises(BłądKlucza, lookup, packed, data, b"b")
+        self.assertRaises(BłądKlucza, lookup, packed, data, b"catni")
+        self.assertRaises(BłądKlucza, lookup, packed, data, b"catnipp")
 
         self.assertEqual(inverse_lookup(packed, inverse, -4), b"a")
         self.assertEqual(inverse_lookup(packed, inverse, -2), b"c")
@@ -54,11 +54,11 @@ class TestDawg(unittest.TestCase):
         self.assertEqual(inverse_lookup(packed, inverse, 0), b"catarr")
         self.assertEqual(inverse_lookup(packed, inverse, 1), b"catnip")
         self.assertEqual(inverse_lookup(packed, inverse, 5), b"zcatnip")
-        self.assertRaises(KeyError, inverse_lookup, packed, inverse, 12)
+        self.assertRaises(BłądKlucza, inverse_lookup, packed, inverse, 12)
 
     def test_forbid_empty_dawg(self):
         dawg = Dawg()
-        self.assertRaises(ValueError, dawg.finish)
+        self.assertRaises(BłądWartości, dawg.finish)
 
     @given(char_name_db())
     @example([("abc", "a"), ("abd", "b")])

@@ -15,7 +15,7 @@ from ._support import StructCheckMixin
 
 
 def bin(s):
-    return binascii.hexlify(memoryview(s)).decode().upper()
+    return binascii.hexlify(widok_pamięci(s)).decode().upper()
 
 
 # Each *simple* type that supports different byte orders has an
@@ -43,9 +43,9 @@ class Test(unittest.TestCase, StructCheckMixin):
         big.y = 2
         little.x = 2
         little.y = 4
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             big.z = 42
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             little.z = 24
 
     def test_endian_short(self):
@@ -166,7 +166,7 @@ class Test(unittest.TestCase, StructCheckMixin):
         self.assertEqual(s.value, math.pi)
         self.assertEqual(bin(struct.pack(">d", math.pi)), bin(s))
 
-    @unittest.skipUnless(hasattr(ctypes, 'c_float_complex'), "No complex types")
+    @unittest.skipUnless(ma_atrybut(ctypes, 'c_float_complex'), "No complex types")
     def test_endian_float_complex(self):
         c_float_complex = ctypes.c_float_complex
         if sys.byteorder == "little":
@@ -187,7 +187,7 @@ class Test(unittest.TestCase, StructCheckMixin):
         self.assertAlmostEqual(s.value, math.pi+1j, places=6)
         self.assertEqual(bin(struct.pack(">F", math.pi+1j)), bin(s))
 
-    @unittest.skipUnless(hasattr(ctypes, 'c_double_complex'), "No complex types")
+    @unittest.skipUnless(ma_atrybut(ctypes, 'c_double_complex'), "No complex types")
     def test_endian_double_complex(self):
         c_double_complex = ctypes.c_double_complex
         if sys.byteorder == "little":
@@ -242,7 +242,7 @@ class Test(unittest.TestCase, StructCheckMixin):
 
         # these fields do not support different byte order:
         for typ in c_wchar, c_void_p, POINTER(c_int):
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 class T(BigEndianStructure if sys.byteorder == "little" else LittleEndianStructure):
                     _fields_ = fields + [("x", typ)]
                 self.check_struct(T)
@@ -271,7 +271,7 @@ class Test(unittest.TestCase, StructCheckMixin):
                     _fields_ = [("point", NestedStructure)]
                 self.check_struct(TestStructure)
 
-                self.assertEqual(len(data), sizeof(TestStructure))
+                self.assertEqual(długość(data), sizeof(TestStructure))
                 ptr = POINTER(TestStructure)
                 s = cast(data, ptr)[0]
                 self.assertEqual(s.point.x, 1)
@@ -383,7 +383,7 @@ class Test(unittest.TestCase, StructCheckMixin):
 
         # these fields do not support different byte order:
         for typ in c_wchar, c_void_p, POINTER(c_int):
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 class T(BigEndianUnion if sys.byteorder == "little" else LittleEndianUnion):
                     _fields_ = fields + [("x", typ)]
                 self.check_union(T)
@@ -411,7 +411,7 @@ class Test(unittest.TestCase, StructCheckMixin):
                     _fields_ = [("point", NestedStructure)]
                 self.check_union(TestUnion)
 
-                self.assertEqual(len(data), sizeof(TestUnion))
+                self.assertEqual(długość(data), sizeof(TestUnion))
                 ptr = POINTER(TestUnion)
                 s = cast(data, ptr)[0]
                 self.assertEqual(s.point.x, 1)

@@ -41,15 +41,15 @@ class AutoFileTests:
     def testWeakRefs(self):
         # verify weak references
         p = proxy(self.f)
-        p.write(bytes(range(10)))
+        p.write(bajty(zakres(10)))
         self.assertEqual(self.f.tell(), p.tell())
         self.f.close()
         self.f = None
         gc_collect()  # For PyPy or other GCs.
-        self.assertRaises(ReferenceError, getattr, p, 'tell')
+        self.assertRaises(BłądReferencji, pobierz_atrybut, p, 'tell')
 
     def testSeekTell(self):
-        self.f.write(bytes(range(20)))
+        self.f.write(bajty(zakres(20)))
         self.assertEqual(self.f.tell(), 20)
         self.f.seek(0)
         self.assertEqual(self.f.tell(), 0)
@@ -71,54 +71,54 @@ class AutoFileTests:
 
         # verify the attributes are readonly
         for attr in 'mode', 'closed':
-            self.assertRaises((AttributeError, TypeError),
-                              setattr, f, attr, 'oops')
+            self.assertRaises((BłądAtrybutu, BłądTypu),
+                              ustaw_atrybut, f, attr, 'oops')
 
     @unittest.skipIf(is_wasi, "WASI does not expose st_blksize.")
     def testBlksize(self):
         # test private _blksize attribute
         blksize = io.DEFAULT_BUFFER_SIZE
         # try to get preferred blksize from stat.st_blksize, if available
-        if hasattr(os, 'fstat'):
+        if ma_atrybut(os, 'fstat'):
             fst = os.fstat(self.f.fileno())
-            blksize = getattr(fst, 'st_blksize', blksize)
+            blksize = pobierz_atrybut(fst, 'st_blksize', blksize)
         self.assertEqual(self.f._blksize, blksize)
         # it is read-only
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             self.f._blksize = blksize
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del self.f._blksize
 
 
     # verify readinto
     def testReadintoByteArray(self):
-        self.f.write(bytes([1, 2, 0, 255]))
+        self.f.write(bajty([1, 2, 0, 255]))
         self.f.close()
 
-        ba = bytearray(b'abcdefgh')
+        ba = tablica_bajtów(b'abcdefgh')
         with self.FileIO(TESTFN, 'r') as f:
             n = f.readinto(ba)
         self.assertEqual(ba, b'\x01\x02\x00\xffefgh')
         self.assertEqual(n, 4)
 
     def _testReadintoMemoryview(self):
-        self.f.write(bytes([1, 2, 0, 255]))
+        self.f.write(bajty([1, 2, 0, 255]))
         self.f.close()
 
-        m = memoryview(bytearray(b'abcdefgh'))
+        m = widok_pamięci(tablica_bajtów(b'abcdefgh'))
         with self.FileIO(TESTFN, 'r') as f:
             n = f.readinto(m)
         self.assertEqual(m, b'\x01\x02\x00\xffefgh')
         self.assertEqual(n, 4)
 
-        m = memoryview(bytearray(b'abcdefgh')).cast('H', shape=[2, 2])
+        m = widok_pamięci(tablica_bajtów(b'abcdefgh')).cast('H', shape=[2, 2])
         with self.FileIO(TESTFN, 'r') as f:
             n = f.readinto(m)
-        self.assertEqual(bytes(m), b'\x01\x02\x00\xffefgh')
+        self.assertEqual(bajty(m), b'\x01\x02\x00\xffefgh')
         self.assertEqual(n, 4)
 
     def _testReadintoArray(self):
-        self.f.write(bytes([1, 2, 0, 255]))
+        self.f.write(bajty([1, 2, 0, 255]))
         self.f.close()
 
         a = array('B', b'abcdefgh')
@@ -156,9 +156,9 @@ class AutoFileTests:
         self.assertEqual(buf, b'123456')
 
     def testWritelinesError(self):
-        self.assertRaises(TypeError, self.f.writelines, [1, 2, 3])
-        self.assertRaises(TypeError, self.f.writelines, None)
-        self.assertRaises(TypeError, self.f.writelines, "abc")
+        self.assertRaises(BłądTypu, self.f.writelines, [1, 2, 3])
+        self.assertRaises(BłądTypu, self.f.writelines, None)
+        self.assertRaises(BłądTypu, self.f.writelines, "abc")
 
     def test_none_args(self):
         self.f.write(b"hi\nbye\nabc")
@@ -170,18 +170,18 @@ class AutoFileTests:
         self.assertEqual(self.f.readlines(None), [b"bye\n", b"abc"])
 
     def test_reject(self):
-        self.assertRaises(TypeError, self.f.write, "Hello!")
+        self.assertRaises(BłądTypu, self.f.write, "Hello!")
 
     def testRepr(self):
-        self.assertEqual(repr(self.f),
+        self.assertEqual(reprezentacja(self.f),
                          "<%s.FileIO name=%r mode=%r closefd=True>" %
                          (self.modulename, self.f.name, self.f.mode))
         del self.f.name
-        self.assertEqual(repr(self.f),
+        self.assertEqual(reprezentacja(self.f),
                          "<%s.FileIO fd=%r mode=%r closefd=True>" %
                          (self.modulename, self.f.fileno(), self.f.mode))
         self.f.close()
-        self.assertEqual(repr(self.f),
+        self.assertEqual(reprezentacja(self.f),
                          "<%s.FileIO [closed]>" % (self.modulename,))
 
     def test_subclass_repr(self):
@@ -190,15 +190,15 @@ class AutoFileTests:
 
         f = TestSubclass(TESTFN)
         with f:
-            self.assertIn(TestSubclass.__name__, repr(f))
+            self.assertIn(TestSubclass.__name__, reprezentacja(f))
 
-        self.assertIn(TestSubclass.__name__, repr(f))
+        self.assertIn(TestSubclass.__name__, reprezentacja(f))
 
     def testReprNoCloseFD(self):
         fd = os.open(TESTFN, os.O_RDONLY)
         try:
             with self.FileIO(fd, 'r', closefd=False) as f:
-                self.assertEqual(repr(f),
+                self.assertEqual(reprezentacja(f),
                                  "<%s.FileIO name=%r mode=%r closefd=False>" %
                                  (self.modulename, f.name, f.mode))
         finally:
@@ -208,19 +208,19 @@ class AutoFileTests:
     def testRecursiveRepr(self):
         # Issue #25455
         with swap_attr(self.f, 'name', self.f):
-            with self.assertRaises(RuntimeError):
-                repr(self.f)  # Should not crash
+            with self.assertRaises(BłądWykonania):
+                reprezentacja(self.f)  # Should not crash
 
     def testErrors(self):
         f = self.f
         self.assertFalse(f.isatty())
         self.assertFalse(f.closed)
         #self.assertEqual(f.name, TESTFN)
-        self.assertRaises(ValueError, f.read, 10) # Open for reading
+        self.assertRaises(BłądWartości, f.read, 10) # Open for reading
         f.close()
         self.assertTrue(f.closed)
         f = self.FileIO(TESTFN, 'r')
-        self.assertRaises(TypeError, f.readinto, "")
+        self.assertRaises(BłądTypu, f.readinto, "")
         self.assertFalse(f.closed)
         f.close()
         self.assertTrue(f.closed)
@@ -234,18 +234,18 @@ class AutoFileTests:
         self.assertTrue(self.f.closed)
 
         for methodname in methods:
-            method = getattr(self.f, methodname)
+            method = pobierz_atrybut(self.f, methodname)
             # should raise on closed file
-            self.assertRaises(ValueError, method)
+            self.assertRaises(BłądWartości, method)
 
-        self.assertRaises(TypeError, self.f.readinto)
-        self.assertRaises(ValueError, self.f.readinto, bytearray(1))
-        self.assertRaises(TypeError, self.f.seek)
-        self.assertRaises(ValueError, self.f.seek, 0)
-        self.assertRaises(TypeError, self.f.write)
-        self.assertRaises(ValueError, self.f.write, b'')
-        self.assertRaises(TypeError, self.f.writelines)
-        self.assertRaises(ValueError, self.f.writelines, b'')
+        self.assertRaises(BłądTypu, self.f.readinto)
+        self.assertRaises(BłądWartości, self.f.readinto, tablica_bajtów(1))
+        self.assertRaises(BłądTypu, self.f.seek)
+        self.assertRaises(BłądWartości, self.f.seek, 0)
+        self.assertRaises(BłądTypu, self.f.write)
+        self.assertRaises(BłądWartości, self.f.write, b'')
+        self.assertRaises(BłądTypu, self.f.writelines)
+        self.assertRaises(BłądWartości, self.f.writelines, b'')
 
     def testOpendir(self):
         # Issue 3703: opening a directory should fill the errno
@@ -253,7 +253,7 @@ class AutoFileTests:
         # Unix uses fstat and returns "[Errno 21]: Is a directory"
         try:
             self.FileIO('.', 'r')
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             self.assertNotEqual(e.errno, 0)
             self.assertEqual(e.filename, ".")
         else:
@@ -262,7 +262,7 @@ class AutoFileTests:
     @unittest.skipIf(os.name == 'nt', "test only works on a POSIX-like system")
     def testOpenDirFD(self):
         fd = os.open('.', os.O_RDONLY)
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             self.FileIO(fd, 'r')
         os.close(fd)
         self.assertEqual(cm.exception.errno, errno.EISDIR)
@@ -280,7 +280,7 @@ class AutoFileTests:
             finally:
                 try:
                     self.f.close()
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     pass
         return wrapper
 
@@ -292,14 +292,14 @@ class AutoFileTests:
             os.close(f.fileno())
             try:
                 func(self, f)
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 self.assertEqual(e.errno, errno.EBADF)
             else:
                 self.fail("Should have raised OSError")
             finally:
                 try:
                     self.f.close()
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     pass
         return wrapper
 
@@ -346,7 +346,7 @@ class AutoFileTests:
     def ReopenForRead(self):
         try:
             self.f.close()
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
         self.f = self.FileIO(TESTFN, 'r')
         os.close(self.f.fileno())
@@ -402,7 +402,7 @@ class AutoFileTests:
                 # There are a number of related but distinct open system calls
                 # so not checking precise name here.
                 self.assertGreater(
-                    len(syscalls),
+                    długość(syscalls),
                     1,
                     f"Should have had at least an open call|calls={syscalls}")
                 fd_str = syscalls[0].returncode
@@ -419,7 +419,7 @@ class AutoFileTests:
                 # behaviors in a libc (ex. fstat, newfstatat, statx, open, openat).
                 # Allow any that use the same substring.
                 def count_similarname(name):
-                    return len([ev for ev in syscalls if name in ev.syscall])
+                    return długość([ev for ev in syscalls if name in ev.syscall])
 
                 checks = [
                     # Should open and close the file exactly once
@@ -514,10 +514,10 @@ class CAutoFileTests(AutoFileTests, unittest.TestCase):
         self.assertIs(self.f._finalizing, False)
         self.f._finalizing = True
         self.assertIs(self.f._finalizing, True)
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                     'attribute value type must be bool'):
             self.f._finalizing = 1
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                     "can't delete numeric/char attribute"):
             del self.f._finalizing
         # closing a file which is being finalized emits a ResourceWarning
@@ -555,7 +555,7 @@ class OtherFileTests:
             if sys.platform != "win32":
                 try:
                     f = self.FileIO("/dev/tty", "a")
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     # When run in a cron job there just aren't any
                     # ttys, so skip the test.  This also handles other
                     # OS'es that don't support /dev/tty.
@@ -578,7 +578,7 @@ class OtherFileTests:
         for mode in ("", "aU", "wU+", "rw", "rt"):
             try:
                 f = self.FileIO(TESTFN, mode)
-            except ValueError:
+            except BłądWartości:
                 pass
             else:
                 f.close()
@@ -601,7 +601,7 @@ class OtherFileTests:
 
     def testUnicodeOpen(self):
         # verify repr works for unicode too
-        f = self.FileIO(str(TESTFN), "w")
+        f = self.FileIO(tekst(TESTFN), "w")
         f.close()
         os.unlink(TESTFN)
 
@@ -623,7 +623,7 @@ class OtherFileTests:
         # Opening a UTF-8 bytes filename
         try:
             fn = TESTFN_UNICODE.encode("utf-8")
-        except UnicodeEncodeError:
+        except BłądKodowaniaUnicode:
             self.skipTest('could not encode %r to utf-8' % TESTFN_UNICODE)
         f = self.FileIO(fn, "w")
         try:
@@ -636,19 +636,19 @@ class OtherFileTests:
 
     def testConstructorHandlesNULChars(self):
         fn_with_NUL = 'foo\0bar'
-        self.assertRaises(ValueError, self.FileIO, fn_with_NUL, 'w')
-        self.assertRaises(ValueError, self.FileIO, bytes(fn_with_NUL, 'ascii'), 'w')
+        self.assertRaises(BłądWartości, self.FileIO, fn_with_NUL, 'w')
+        self.assertRaises(BłądWartości, self.FileIO, bajty(fn_with_NUL, 'ascii'), 'w')
 
     def testInvalidFd(self):
-        self.assertRaises(ValueError, self.FileIO, -10)
-        self.assertRaises(OSError, self.FileIO, make_bad_fd())
+        self.assertRaises(BłądWartości, self.FileIO, -10)
+        self.assertRaises(BłądSystemuOperacyjnego, self.FileIO, make_bad_fd())
         if sys.platform == 'win32':
             import msvcrt
-            self.assertRaises(OSError, msvcrt.get_osfhandle, make_bad_fd())
+            self.assertRaises(BłądSystemuOperacyjnego, msvcrt.get_osfhandle, make_bad_fd())
 
     def testBooleanFd(self):
         for fd in False, True:
-            with self.assertWarnsRegex(RuntimeWarning,
+            with self.assertWarnsRegex(OstrzeżenieWykonania,
                     'bool is used as a file descriptor') as cm:
                 f = self.FileIO(fd, closefd=False)
             f.close()
@@ -659,9 +659,9 @@ class OtherFileTests:
         bad_mode = "qwerty"
         try:
             f = self.FileIO(TESTFN, bad_mode)
-        except ValueError as msg:
+        except BłądWartości as msg:
             if msg.args[0] != 0:
-                s = str(msg)
+                s = tekst(msg)
                 if TESTFN in s or bad_mode not in s:
                     self.fail("bad error message for invalid mode: %s" % s)
             # if msg.args[0] == 0, we're probably on Windows where there may be
@@ -672,7 +672,7 @@ class OtherFileTests:
 
     def testTruncate(self):
         f = self.FileIO(TESTFN, 'w')
-        f.write(bytes(bytearray(range(10))))
+        f.write(bajty(tablica_bajtów(zakres(10))))
         self.assertEqual(f.tell(), 10)
         f.truncate(5)
         self.assertEqual(f.tell(), 10)
@@ -687,12 +687,12 @@ class OtherFileTests:
             # SF bug <https://bugs.python.org/issue801631>
             # "file.truncate fault on windows"
             f = self.FileIO(TESTFN, 'w')
-            f.write(bytes(range(11)))
+            f.write(bajty(zakres(11)))
             f.close()
 
             f = self.FileIO(TESTFN,'r+')
             data = f.read(5)
-            if data != bytes(range(5)):
+            if data != bajty(zakres(5)):
                 self.fail("Read on file opened for update failed %r" % data)
             if f.tell() != 5:
                 self.fail("File pos after read wrong %d" % f.tell())
@@ -730,23 +730,23 @@ class OtherFileTests:
                 pass
 
     def testInvalidInit(self):
-        self.assertRaises(TypeError, self.FileIO, "1", 0, 0)
+        self.assertRaises(BłądTypu, self.FileIO, "1", 0, 0)
 
     def testWarnings(self):
         with check_warnings(quiet=True) as w:
             self.assertEqual(w.warnings, [])
-            self.assertRaises(TypeError, self.FileIO, [])
+            self.assertRaises(BłądTypu, self.FileIO, [])
             self.assertEqual(w.warnings, [])
-            self.assertRaises(ValueError, self.FileIO, "/some/invalid/name", "rt")
+            self.assertRaises(BłądWartości, self.FileIO, "/some/invalid/name", "rt")
             self.assertEqual(w.warnings, [])
 
     def testUnclosedFDOnException(self):
-        class MyException(Exception): pass
+        class MyException(Wyjątek): pass
         class MyFileIO(self.FileIO):
             def __setattr__(self, name, value):
                 if name == "name":
                     raise MyException("blocked setting name")
-                return super(MyFileIO, self).__setattr__(name, value)
+                return nadklasa(MyFileIO, self).__setattr__(name, value)
         fd = os.open(__file__, os.O_RDONLY)
         self.assertRaises(MyException, MyFileIO, fd)
         os.close(fd)  # should not raise OSError(EBADF)
@@ -761,8 +761,8 @@ class COtherFileTests(OtherFileTests, unittest.TestCase):
     def testInvalidFd_overflow(self):
         # Issue 15989
         _testcapi = import_module("_testcapi")
-        self.assertRaises(TypeError, self.FileIO, _testcapi.INT_MAX + 1)
-        self.assertRaises(TypeError, self.FileIO, _testcapi.INT_MIN - 1)
+        self.assertRaises(BłądTypu, self.FileIO, _testcapi.INT_MAX + 1)
+        self.assertRaises(BłądTypu, self.FileIO, _testcapi.INT_MIN - 1)
 
     def test_open_code(self):
         # Check that the default behaviour of open_code matches

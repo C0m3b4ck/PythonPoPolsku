@@ -158,7 +158,7 @@ class Query(Toplevel):
 
     def destroy(self):
         self.grab_release()
-        super().destroy()
+        nadklasa().destroy()
 
 
 class SectionName(Query):
@@ -167,7 +167,7 @@ class SectionName(Query):
 
     def __init__(self, parent, title, message, used_names,
                  *, _htest=False, _utest=False):
-        super().__init__(parent, title, message, used_names=used_names,
+        nadklasa().__init__(parent, title, message, used_names=used_names,
                          _htest=_htest, _utest=_utest)
 
     def entry_ok(self):
@@ -176,7 +176,7 @@ class SectionName(Query):
         if not name:
             self.showerror('no name specified.')
             return None
-        elif len(name)>30:
+        elif długość(name)>30:
             self.showerror('name is longer than 30 characters.')
             return None
         elif name in self.used_names:
@@ -191,7 +191,7 @@ class ModuleName(Query):
 
     def __init__(self, parent, title, message, text0,
                  *, _htest=False, _utest=False):
-        super().__init__(parent, title, message, text0=text0,
+        nadklasa().__init__(parent, title, message, text0=text0,
                        _htest=_htest, _utest=_utest)
 
     def entry_ok(self):
@@ -203,25 +203,25 @@ class ModuleName(Query):
         # XXX Ought to insert current file's directory in front of path.
         try:
             spec = importlib.util.find_spec(name)
-        except (ValueError, ImportError) as msg:
-            self.showerror(str(msg))
+        except (BłądWartości, BłądImportu) as msg:
+            self.showerror(tekst(msg))
             return None
         if spec is None:
             self.showerror("module not found.")
             return None
-        if not isinstance(spec.loader, importlib.abc.SourceLoader):
+        if not jest_instancją(spec.loader, importlib.abc.SourceLoader):
             self.showerror("not a source-based module.")
             return None
         try:
             file_path = spec.loader.get_filename(name)
-        except AttributeError:
+        except BłądAtrybutu:
             self.showerror("loader does not support get_filename.")
             return None
-        except ImportError:
+        except BłądImportu:
             # Some special modules require this (e.g. os.path)
             try:
                 file_path = spec.loader.get_filename()
-            except TypeError:
+            except BłądTypu:
                 self.showerror("loader failed to get filename.")
                 return None
         return file_path
@@ -233,8 +233,8 @@ class Goto(Query):
 
     def entry_ok(self):
         try:
-            lineno = int(self.entry.get())
-        except ValueError:
+            lineno = liczba_całkowita(self.entry.get())
+        except BłądWartości:
             self.showerror('not a base 10 integer.')
             return None
         if lineno <= 0:
@@ -256,7 +256,7 @@ class HelpSource(Query):
         """
         self.filepath = filepath
         message = 'Name for item on Help menu:'
-        super().__init__(
+        nadklasa().__init__(
                 parent, title, message, text0=menuitem,
                 used_names=used_names, _htest=_htest, _utest=_utest)
 
@@ -349,7 +349,7 @@ class CustomRun(Query):
         The strings are quoted and joined for display in the Entry.
         """
         message = 'Command Line Arguments for sys.argv:'
-        super().__init__(
+        nadklasa().__init__(
                 parent, title, message, text0=join_cli_args(cli_args),
                 _htest=_htest, _utest=_utest)
 
@@ -371,8 +371,8 @@ class CustomRun(Query):
         cli_string = self.entry.get().strip()
         try:
             cli_args = split_cli_args(cli_string)
-        except ValueError as err:
-            self.showerror(str(err))
+        except BłądWartości as err:
+            self.showerror(tekst(err))
             return None
         return cli_args
 

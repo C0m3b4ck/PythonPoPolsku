@@ -53,62 +53,62 @@ class Regrtest:
     directly to set the values that would normally be set by flags
     on the command line.
     """
-    def __init__(self, ns: Namespace, _add_python_opts: bool = False):
+    def __init__(self, ns: Namespace, _add_python_opts: logiczna = False):
         # Log verbosity
-        self.verbose: int = int(ns.verbose)
-        self.quiet: bool = ns.quiet
-        self.pgo: bool = ns.pgo
-        self.pgo_extended: bool = ns.pgo_extended
-        self.tsan: bool = ns.tsan
-        self.tsan_parallel: bool = ns.tsan_parallel
+        self.verbose: liczba_całkowita = liczba_całkowita(ns.verbose)
+        self.quiet: logiczna = ns.quiet
+        self.pgo: logiczna = ns.pgo
+        self.pgo_extended: logiczna = ns.pgo_extended
+        self.tsan: logiczna = ns.tsan
+        self.tsan_parallel: logiczna = ns.tsan_parallel
 
         # Test results
         self.results: TestResults = TestResults()
-        self.first_state: str | None = None
+        self.first_state: tekst | None = None
 
         # Logger
         self.logger = Logger(self.results, self.quiet, self.pgo)
 
         # Actions
-        self.want_header: bool = ns.header
-        self.want_list_tests: bool = ns.list_tests
-        self.want_list_cases: bool = ns.list_cases
-        self.want_wait: bool = ns.wait
-        self.want_cleanup: bool = ns.cleanup
-        self.want_rerun: bool = ns.rerun
-        self.want_run_leaks: bool = ns.runleaks
-        self.want_bisect: bool = ns.bisect
+        self.want_header: logiczna = ns.header
+        self.want_list_tests: logiczna = ns.list_tests
+        self.want_list_cases: logiczna = ns.list_cases
+        self.want_wait: logiczna = ns.wait
+        self.want_cleanup: logiczna = ns.cleanup
+        self.want_rerun: logiczna = ns.rerun
+        self.want_run_leaks: logiczna = ns.runleaks
+        self.want_bisect: logiczna = ns.bisect
 
-        self.ci_mode: bool = (ns.fast_ci or ns.slow_ci)
-        self.want_add_python_opts: bool = (_add_python_opts
+        self.ci_mode: logiczna = (ns.fast_ci or ns.slow_ci)
+        self.want_add_python_opts: logiczna = (_add_python_opts
                                            and ns._add_python_opts)
 
         # Select tests
         self.match_tests: TestFilter = ns.match_tests
         self.match_labels: TestFilter = ns.match_labels
-        self.exclude: bool = ns.exclude
+        self.exclude: logiczna = ns.exclude
         self.fromfile: StrPath | None = ns.fromfile
         self.starting_test: TestName | None = ns.start
         self.cmdline_args: TestList = ns.args
 
         # Workers
-        self.single_process: bool = ns.single_process
+        self.single_process: logiczna = ns.single_process
         if self.single_process or ns.use_mp is None:
             num_workers = 0   # run sequentially in a single process
         elif ns.use_mp <= 0:
             num_workers = -1  # run in parallel, use the number of CPUs
         else:
             num_workers = ns.use_mp  # run in parallel
-        self.num_workers: int = num_workers
+        self.num_workers: liczba_całkowita = num_workers
         self.worker_json: StrJSON | None = ns.worker_json
 
         # Options to run tests
-        self.fail_fast: bool = ns.failfast
-        self.fail_env_changed: bool = ns.fail_env_changed
-        self.fail_rerun: bool = ns.fail_rerun
-        self.forever: bool = ns.forever
-        self.output_on_failure: bool = ns.verbose3
-        self.timeout: float | None = ns.timeout
+        self.fail_fast: logiczna = ns.failfast
+        self.fail_env_changed: logiczna = ns.fail_env_changed
+        self.fail_rerun: logiczna = ns.fail_rerun
+        self.forever: logiczna = ns.forever
+        self.output_on_failure: logiczna = ns.verbose3
+        self.timeout: liczba_zmiennoprzecinkowa | None = ns.timeout
         if ns.huntrleaks:
             warmups, runs, filename = ns.huntrleaks
             filename = os.path.abspath(filename)
@@ -117,20 +117,20 @@ class Regrtest:
             self.hunt_refleak = None
         self.test_dir: StrPath | None = ns.testdir
         self.junit_filename: StrPath | None = ns.xmlpath
-        self.memory_limit: str | None = ns.memlimit
-        self.gc_threshold: int | None = ns.threshold
-        self.use_resources: dict[str, str | None] = dict(ns.use_resources)
+        self.memory_limit: tekst | None = ns.memlimit
+        self.gc_threshold: liczba_całkowita | None = ns.threshold
+        self.use_resources: słownik[tekst, tekst | None] = słownik(ns.use_resources)
         if ns.python:
-            self.python_cmd: tuple[str, ...] | None = tuple(ns.python)
+            self.python_cmd: krotka[tekst, ...] | None = krotka(ns.python)
         else:
             self.python_cmd = None
-        self.coverage: bool = ns.trace
+        self.coverage: logiczna = ns.trace
         self.coverage_dir: StrPath | None = ns.coverdir
         self._tmp_dir: StrPath | None = ns.tempdir
-        self.pythoninfo: bool = ns.pythoninfo
+        self.pythoninfo: logiczna = ns.pythoninfo
 
         # Randomize
-        self.randomize: bool = ns.randomize
+        self.randomize: logiczna = ns.randomize
         if ('SOURCE_DATE_EPOCH' in os.environ
             # don't use the variable if empty
             and os.environ['SOURCE_DATE_EPOCH']
@@ -139,12 +139,12 @@ class Regrtest:
             # SOURCE_DATE_EPOCH should be an integer, but use a string to not
             # fail if it's not integer. random.seed() accepts a string.
             # https://reproducible-builds.org/docs/source-date-epoch/
-            self.random_seed: int | str = os.environ['SOURCE_DATE_EPOCH']
+            self.random_seed: liczba_całkowita | tekst = os.environ['SOURCE_DATE_EPOCH']
         elif ns.random_seed is None:
             self.random_seed = random.getrandbits(32)
         else:
             self.random_seed = ns.random_seed
-        self.prioritize_tests: tuple[str, ...] = tuple(ns.prioritize)
+        self.prioritize_tests: krotka[tekst, ...] = krotka(ns.prioritize)
 
         self.parallel_threads = ns.parallel_threads
 
@@ -152,29 +152,29 @@ class Regrtest:
         self.first_runtests: RunTests | None = None
 
         # used by --slowest
-        self.print_slowest: bool = ns.print_slow
+        self.print_slowest: logiczna = ns.print_slow
 
         # used to display the progress bar "[ 3/100]"
         self.start_time = time.perf_counter()
 
         # used by --single
-        self.single_test_run: bool = ns.single
+        self.single_test_run: logiczna = ns.single
         self.next_single_test: TestName | None = None
         self.next_single_filename: StrPath | None = None
 
-    def log(self, line: str = '') -> None:
+    def log(self, line: tekst = '') -> None:
         self.logger.log(line)
 
-    def find_tests(self, tests: TestList | None = None) -> tuple[TestTuple, TestList | None]:
+    def find_tests(self, tests: TestList | None = None) -> krotka[TestTuple, TestList | None]:
         if tests is None:
             tests = []
         if self.single_test_run:
             self.next_single_filename = os.path.join(self.tmp_dir, 'pynexttest')
             try:
-                with open(self.next_single_filename, 'r') as fp:
+                with otwórz(self.next_single_filename, 'r') as fp:
                     next_test = fp.read().strip()
                     tests = [next_test]
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
 
         if self.fromfile:
@@ -182,7 +182,7 @@ class Regrtest:
             # regex to match 'test_builtin' in line:
             # '0:00:00 [  4/400] test_builtin -- test_dict took 1 sec'
             regex = re.compile(r'\btest_[a-zA-Z0-9_]+\b')
-            with open(os.path.join(os_helper.SAVEDCWD, self.fromfile)) as fp:
+            with otwórz(os.path.join(os_helper.SAVEDCWD, self.fromfile)) as fp:
                 for line in fp:
                     line = line.split('#', 1)[0]
                     line = line.strip()
@@ -192,7 +192,7 @@ class Regrtest:
 
         strip_py_suffix(tests)
 
-        exclude_tests = set()
+        exclude_tests = zbiór()
         if self.exclude:
             for arg in self.cmdline_args:
                 exclude_tests.add(arg)
@@ -231,37 +231,37 @@ class Regrtest:
             try:
                 pos = alltests.index(selected[0])
                 self.next_single_test = alltests[pos + 1]
-            except IndexError:
+            except BłądIndeksu:
                 pass
 
         # Remove all the selected tests that precede start if it's set.
         if self.starting_test:
             try:
                 del selected[:selected.index(self.starting_test)]
-            except ValueError:
-                print(f"Cannot find starting test: {self.starting_test}")
+            except BłądWartości:
+                wyświetl(f"Cannot find starting test: {self.starting_test}")
                 sys.exit(1)
 
         random.seed(self.random_seed)
         if self.randomize:
             random.shuffle(selected)
 
-        for priority_test in reversed(self.prioritize_tests):
+        for priority_test in odwróć(self.prioritize_tests):
             try:
                 selected.remove(priority_test)
-            except ValueError:
-                print(f"warning: --prioritize={priority_test} used"
+            except BłądWartości:
+                wyświetl(f"warning: --prioritize={priority_test} used"
                         f" but test not actually selected")
                 continue
             else:
                 selected.insert(0, priority_test)
 
-        return (tuple(selected), tests)
+        return (krotka(selected), tests)
 
-    @staticmethod
+    @metoda_statyczna
     def list_tests(tests: TestTuple) -> None:
         for name in tests:
-            print(name)
+            wyświetl(name)
 
     def _rerun_failed_tests(self, runtests: RunTests) -> RunTests:
         # Configure the runner to re-run tests
@@ -285,7 +285,7 @@ class Regrtest:
             output_on_failure=False)
         self.logger.set_tests(runtests)
 
-        msg = f"Re-running {len(tests)} failed tests in verbose mode"
+        msg = f"Re-running {długość(tests)} failed tests in verbose mode"
         if not self.single_process:
             msg = f"{msg} in subprocesses"
             self.log(msg)
@@ -309,20 +309,20 @@ class Regrtest:
 
         self.first_state = self.get_state()
 
-        print()
+        wyświetl()
         rerun_runtests = self._rerun_failed_tests(runtests)
 
         if self.results.bad:
-            print(
-                f"{red}{count(len(self.results.bad), 'test')} "
+            wyświetl(
+                f"{red}{count(długość(self.results.bad), 'test')} "
                 f"failed again:{reset}"
             )
             printlist(self.results.bad)
 
         self.display_result(rerun_runtests)
 
-    def _run_bisect(self, runtests: RunTests, test: str, progress: str) -> bool:
-        print()
+    def _run_bisect(self, runtests: RunTests, test: tekst, progress: tekst) -> logiczna:
+        wyświetl()
         title = f"Bisect {test}"
         if progress:
             title = f"{title} ({progress})"
@@ -338,7 +338,7 @@ class Regrtest:
         ])
         cmd.extend(runtests.bisect_cmd_args())
         cmd.append(test)
-        print("+", shlex.join(cmd), flush=True)
+        wyświetl("+", shlex.join(cmd), flush=True)
 
         flush_std_streams()
 
@@ -350,7 +350,7 @@ class Regrtest:
         display_title(title)
 
         if exitcode:
-            print(f"Bisect failed with exit code {exitcode}")
+            wyświetl(f"Bisect failed with exit code {exitcode}")
             return False
 
         return True
@@ -358,9 +358,9 @@ class Regrtest:
     def run_bisect(self, runtests: RunTests) -> None:
         tests, _ = self.results.prepare_rerun(clear=False)
 
-        for index, name in enumerate(tests, 1):
-            if len(tests) > 1:
-                progress = f"{index}/{len(tests)}"
+        for index, name in wylicz(tests, 1):
+            if długość(tests) > 1:
+                progress = f"{index}/{długość(tests)}"
             else:
                 progress = ""
             if not self._run_bisect(runtests, name, progress):
@@ -372,8 +372,8 @@ class Regrtest:
             return
 
         state = self.get_state()
-        print()
-        print(f"== Tests result: {state} ==")
+        wyświetl()
+        wyświetl(f"== Tests result: {state} ==")
 
         self.results.display_result(runtests.tests,
                                     self.quiet, self.print_slowest)
@@ -385,10 +385,10 @@ class Regrtest:
             # If we're tracing code coverage, then we don't exit with status
             # if on a false return value from main.
             cmd = ('result = run_single_test(test_name, runtests)')
-            namespace = dict(locals())
-            tracer.runctx(cmd, globals=globals(), locals=namespace)
+            namespace = słownik(zmienne_lokalne())
+            tracer.runctx(cmd, globals=zmienne_globalne(), locals=namespace)
             result = namespace['result']
-            result.covered_lines = list(tracer.counts)
+            result.covered_lines = lista(tracer.counts)
         else:
             result = run_single_test(test_name, runtests)
 
@@ -402,7 +402,7 @@ class Regrtest:
         else:
             tracer = None
 
-        save_modules = set(sys.modules)
+        save_modules = zbiór(sys.modules)
 
         jobs = runtests.get_jobs()
         if jobs is not None:
@@ -415,7 +415,7 @@ class Regrtest:
         self.log(msg)
 
         tests_iter = runtests.iter_tests()
-        for test_index, test_name in enumerate(tests_iter, 1):
+        for test_index, test_name in wylicz(tests_iter, 1):
             start_time = time.perf_counter()
 
             self.logger.display_progress(test_index, test_name)
@@ -431,11 +431,11 @@ class Regrtest:
                 # Remove the attribute of the parent module.
                 parent, _, name = module.rpartition('.')
                 try:
-                    delattr(sys.modules[parent], name)
-                except (KeyError, AttributeError):
+                    usuń_atrybut(sys.modules[parent], name)
+                except (BłądKlucza, BłądAtrybutu):
                     pass
 
-            text = str(result)
+            text = tekst(result)
             test_time = time.perf_counter() - start_time
             if test_time >= PROGRESS_MIN_TIME:
                 text = f"{text} in {format_duration(test_time)}"
@@ -444,20 +444,20 @@ class Regrtest:
             if result.must_stop(self.fail_fast, self.fail_env_changed):
                 break
 
-    def get_state(self) -> str:
+    def get_state(self) -> tekst:
         state = self.results.get_state(self.fail_env_changed)
         if self.first_state and self.first_state != state:
             state = f'{self.first_state} then {state}'
         return state
 
-    def _run_tests_mp(self, runtests: RunTests, num_workers: int) -> None:
+    def _run_tests_mp(self, runtests: RunTests, num_workers: liczba_całkowita) -> None:
         from .run_workers import RunWorkers
         RunWorkers(num_workers, runtests, self.logger, self.results).run()
 
     def finalize_tests(self, coverage: trace.CoverageResults | None) -> None:
         if self.next_single_filename:
             if self.next_single_test:
-                with open(self.next_single_filename, 'w') as fp:
+                with otwórz(self.next_single_filename, 'w') as fp:
                     fp.write(self.next_single_test + '\n')
             else:
                 os.unlink(self.next_single_filename)
@@ -476,22 +476,22 @@ class Regrtest:
 
     def display_summary(self) -> None:
         if self.first_runtests is None:
-            raise ValueError(
+            raise BłądWartości(
                 "Should never call `display_summary()` before calling `_run_test()`"
             )
 
         duration = time.perf_counter() - self.logger.start_time
-        filtered = bool(self.match_tests)
+        filtered = logiczna(self.match_tests)
 
         # Total duration
-        print()
-        print("Total duration: %s" % format_duration(duration))
+        wyświetl()
+        wyświetl("Total duration: %s" % format_duration(duration))
 
         self.results.display_summary(self.first_runtests, filtered)
 
         # Result
         state = self.get_state()
-        print(f"Result: {state}")
+        wyświetl(f"Result: {state}")
 
     def create_run_tests(self, tests: TestTuple) -> RunTests:
         return RunTests(
@@ -522,11 +522,11 @@ class Regrtest:
             parallel_threads=self.parallel_threads,
         )
 
-    def _run_tests(self, selected: TestTuple, tests: TestList | None) -> int:
+    def _run_tests(self, selected: TestTuple, tests: TestList | None) -> liczba_całkowita:
         if self.hunt_refleak and self.hunt_refleak.warmups < 3:
             msg = ("WARNING: Running tests with --huntrleaks/-R and "
                    "less than 3 warmup repetitions can give false positives!")
-            print(msg, file=sys.stdout, flush=True)
+            wyświetl(msg, file=sys.stdout, flush=True)
 
         if self.num_workers < 0:
             # Use all CPUs + 2 extra worker processes for tests
@@ -542,7 +542,7 @@ class Regrtest:
                    or tests or self.cmdline_args)):
             display_header(self.use_resources, self.python_cmd)
 
-        print("Using random seed:", self.random_seed)
+        wyświetl("Using random seed:", self.random_seed)
 
         runtests = self.create_run_tests(selected)
         self.first_runtests = runtests
@@ -582,7 +582,7 @@ class Regrtest:
         return self.results.get_exitcode(self.fail_env_changed,
                                          self.fail_rerun)
 
-    def run_tests(self, selected: TestTuple, tests: TestList | None) -> int:
+    def run_tests(self, selected: TestTuple, tests: TestList | None) -> liczba_całkowita:
         os.makedirs(self.tmp_dir, exist_ok=True)
         work_dir = get_work_dir(self.tmp_dir)
 
@@ -602,7 +602,7 @@ class Regrtest:
     def _add_cross_compile_opts(self, regrtest_opts):
         # WASM/WASI buildbot builders pass multiple PYTHON environment
         # variables such as PYTHONPATH and _PYTHON_HOSTRUNNER.
-        keep_environ = bool(self.python_cmd)
+        keep_environ = logiczna(self.python_cmd)
         environ = None
 
         # Are we using cross-compilation?
@@ -686,10 +686,10 @@ class Regrtest:
             # Android and iOS run tests in embedded mode. To update their
             # Python options, see the comment in _add_ci_python_opts.
             if not cmd[0]:
-                raise ValueError("No Python executable is present")
+                raise BłądWartości("No Python executable is present")
 
-            print(f"+ {cmd_text}", flush=True)
-            if hasattr(os, 'execv') and not MS_WINDOWS:
+            wyświetl(f"+ {cmd_text}", flush=True)
+            if ma_atrybut(os, 'execv') and not MS_WINDOWS:
                 os.execv(cmd[0], cmd)
                 # On success, execv() do no return.
                 # On error, it raises an OSError.
@@ -698,7 +698,7 @@ class Regrtest:
                 with subprocess.Popen(cmd, env=environ) as proc:
                     try:
                         proc.wait()
-                    except KeyboardInterrupt:
+                    except PrzerwanieKlawiatury:
                         # There is no need to call proc.terminate(): on CTRL+C,
                         # SIGTERM is also sent to the child process.
                         try:
@@ -709,14 +709,14 @@ class Regrtest:
                             sys.exit(EXITCODE_INTERRUPTED)
 
                 sys.exit(proc.returncode)
-        except Exception as exc:
+        except Wyjątek as exc:
             print_warning(f"Failed to change Python options: {exc!r}\n"
                           f"Command: {cmd_text}")
             # continue executing main()
 
     def _add_python_opts(self) -> None:
-        python_opts: list[str] = []
-        regrtest_opts: list[str] = []
+        python_opts: lista[tekst] = []
+        regrtest_opts: lista[tekst] = []
 
         environ, keep_environ = self._add_cross_compile_opts(regrtest_opts)
         if self.ci_mode:
@@ -727,7 +727,7 @@ class Regrtest:
             return
 
         # Create new command line
-        cmd = list(sys.orig_argv)
+        cmd = lista(sys.orig_argv)
         if python_opts:
             cmd[1:1] = python_opts
         if regrtest_opts:
@@ -746,10 +746,10 @@ class Regrtest:
 
         self._tmp_dir = get_temp_dir(self._tmp_dir)
 
-    @property
+    @właściwość
     def tmp_dir(self) -> StrPath:
         if self._tmp_dir is None:
-            raise ValueError(
+            raise BłądWartości(
                 "Should never use `.tmp_dir` before calling `.main()`"
             )
         return self._tmp_dir
@@ -758,10 +758,10 @@ class Regrtest:
         from test import pythoninfo
         try:
             pythoninfo.main()
-        except SystemExit:
+        except WyjścieSystemowe:
             # Ignore non-zero exit code on purpose
             pass
-        print()
+        wyświetl()
 
     def main(self, tests: TestList | None = None) -> NoReturn:
         if self.want_add_python_opts:
@@ -774,7 +774,7 @@ class Regrtest:
             sys.exit(0)
 
         if self.want_wait:
-            input("Press any key to continue...")
+            wprowadź("Press any key to continue...")
 
         if self.pythoninfo:
             self.run_pythoninfo()

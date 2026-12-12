@@ -56,7 +56,7 @@ import types
 
 try:
     import fcntl
-except ImportError:
+except BłądImportu:
     fcntl = None
 
 
@@ -69,7 +69,7 @@ __all__ = ["Popen", "PIPE", "STDOUT", "call", "check_call", "getstatusoutput",
 # use presence of msvcrt to detect Windows-like platforms (see bpo-8110)
 try:
     import msvcrt
-except ModuleNotFoundError:
+except NieZnalezionoModułu:
     _mswindows = False
 else:
     _mswindows = True
@@ -126,7 +126,7 @@ else:
 
 
 # Exception classes used by this module.
-class SubprocessError(Exception): pass
+class SubprocessError(Wyjątek): pass
 
 
 class CalledProcessError(SubprocessError):
@@ -143,18 +143,18 @@ class CalledProcessError(SubprocessError):
         self.stderr = stderr
 
     def __str__(self):
-        if isinstance(self.returncode, int) and self.returncode < 0:
+        if jest_instancją(self.returncode, liczba_całkowita) and self.returncode < 0:
             try:
                 return "Command '%s' died with %r." % (
                         self.cmd, signal.Signals(-self.returncode))
-            except ValueError:
+            except BłądWartości:
                 return "Command '%s' died with unknown signal %d." % (
                         self.cmd, -self.returncode)
         else:
             return (f"Command {self.cmd!r} returned non-zero "
                     f"exit status {self.returncode}.")
 
-    @property
+    @właściwość
     def stdout(self):
         """Alias for output attribute, to match stderr"""
         return self.output
@@ -183,7 +183,7 @@ class TimeoutExpired(SubprocessError):
         return ("Command '%s' timed out after %s seconds" %
                 (self.cmd, self.timeout))
 
-    @property
+    @właściwość
     def stdout(self):
         return self.output
 
@@ -208,7 +208,7 @@ if _mswindows:
         def copy(self):
             attr_list = self.lpAttributeList.copy()
             if 'handle_list' in attr_list:
-                attr_list['handle_list'] = list(attr_list['handle_list'])
+                attr_list['handle_list'] = lista(attr_list['handle_list'])
 
             return STARTUPINFO(dwFlags=self.dwFlags,
                                hStdInput=self.hStdInput,
@@ -218,7 +218,7 @@ if _mswindows:
                                lpAttributeList=attr_list)
 
 
-    class Handle(int):
+    class Handle(liczba_całkowita):
         closed = False
 
         def Close(self, CloseHandle=_winapi.CloseHandle):
@@ -229,18 +229,18 @@ if _mswindows:
         def Detach(self):
             if not self.closed:
                 self.closed = True
-                return int(self)
-            raise ValueError("already closed")
+                return liczba_całkowita(self)
+            raise BłądWartości("already closed")
 
         def __repr__(self):
-            return "%s(%d)" % (self.__class__.__name__, int(self))
+            return "%s(%d)" % (self.__class__.__name__, liczba_całkowita(self))
 
         __del__ = Close
 else:
     # Write at most _PIPE_BUF bytes per writable event.  POSIX defines
     # PIPE_BUF as >= 512.  Some platforms report a full pipe as writable,
     # so communicate() keeps stdin non-blocking while it writes.
-    _PIPE_BUF = getattr(select, 'PIPE_BUF', 512)
+    _PIPE_BUF = pobierz_atrybut(select, 'PIPE_BUF', 512)
 
     # A full pipe that is reported as writable gives no event to wait for,
     # so communicate() retries the write after a delay that doubles from
@@ -251,7 +251,7 @@ else:
     # poll/select have the advantage of not requiring any extra file
     # descriptor, contrarily to epoll/kqueue (also, they require a single
     # syscall).
-    if hasattr(selectors, 'PollSelector'):
+    if ma_atrybut(selectors, 'PollSelector'):
         _PopenSelector = selectors.PollSelector
     else:
         _PopenSelector = selectors.SelectSelector
@@ -321,26 +321,26 @@ else:
                     chunk = input_view[input_offset:input_offset + _PIPE_BUF]
                     try:
                         input_offset += os.write(key.fd, chunk)
-                    except BlockingIOError:
+                    except BłądBlokującegoWejściaWyjścia:
                         # The pipe was reported writable but is full, and
                         # will be reported writable again right away.  Stop
                         # asking for a while instead of spinning.
                         selector.unregister(key.fd)
-                        stdin_backoff = min(stdin_paused_for * 2,
+                        stdin_backoff = minimum(stdin_paused_for * 2,
                                             _STDIN_BACKOFF_MAX)
-                    except BrokenPipeError:
+                    except BłądPrzerwanegoPotoku:
                         selector.unregister(key.fd)
                         try:
                             stdin.close()
-                        except BrokenPipeError:
+                        except BłądPrzerwanegoPotoku:
                             pass
                     else:
                         stdin_paused_for = _STDIN_BACKOFF_MIN / 2
-                        if input_offset >= len(input_view):
+                        if input_offset >= długość(input_view):
                             selector.unregister(key.fd)
                             try:
                                 stdin.close()
-                            except BrokenPipeError:
+                            except BłądPrzerwanegoPotoku:
                                 pass
                 elif key.fileobj in output_buffers:
                     data = os.read(key.fd, 32768)
@@ -349,7 +349,7 @@ else:
                         if close_on_eof:
                             try:
                                 key.fileobj.close()
-                            except OSError:
+                            except BłądSystemuOperacyjnego:
                                 pass
                     else:
                         output_buffers[key.fileobj].append(data)
@@ -385,7 +385,7 @@ else:
             if res is not None:
                 try:
                     _active.remove(inst)
-                except ValueError:
+                except BłądWartości:
                     # This can happen if two threads create a new Popen instance.
                     # It's harmless that it was already removed, so ignore.
                     pass
@@ -406,9 +406,9 @@ def _flush_stdin(stdin):
     """Flush stdin, ignoring BrokenPipeError and closed file ValueError."""
     try:
         stdin.flush()
-    except BrokenPipeError:
+    except BłądPrzerwanegoPotoku:
         pass  # communicate() must ignore BrokenPipeError.
-    except ValueError:
+    except BłądWartości:
         # Ignore ValueError: I/O operation on closed file.
         if not stdin.closed:
             raise
@@ -423,9 +423,9 @@ def _make_input_view(input_data):
     """
     if not input_data:
         return None
-    if isinstance(input_data, memoryview):
+    if jest_instancją(input_data, widok_pamięci):
         return input_data.cast("b")  # ensure byte view for correct len()
-    return memoryview(input_data)
+    return widok_pamięci(input_data)
 
 
 def _translate_newlines(data, encoding, errors):
@@ -464,7 +464,7 @@ def _args_from_interpreter_flags():
     }
     args = _optim_args_from_interpreter_flags()
     for flag, opt in flag_opt_map.items():
-        v = getattr(sys.flags, flag)
+        v = pobierz_atrybut(sys.flags, flag)
         if v > 0:
             args.append('-' + opt * v)
 
@@ -480,7 +480,7 @@ def _args_from_interpreter_flags():
 
     # -W options
     warnopts = sys.warnoptions[:]
-    xoptions = getattr(sys, '_xoptions', {})
+    xoptions = pobierz_atrybut(sys, '_xoptions', {})
     bytes_warning = sys.flags.bytes_warning
     dev_mode = sys.flags.dev_mode
 
@@ -496,7 +496,7 @@ def _args_from_interpreter_flags():
     # -X options
     if dev_mode:
         args.extend(('-X', 'dev'))
-    for opt in sorted(xoptions):
+    for opt in posortuj(xoptions):
         if opt == 'dev':
             # handled above via sys.flags.dev_mode
             continue
@@ -522,7 +522,7 @@ def _text_encoding():
                 break
             stacklevel += 1
         warnings.warn("'encoding' argument not specified.",
-                      EncodingWarning, stacklevel)
+                      OstrzeżenieKodowania, stacklevel)
 
     if sys.flags.utf8_mode:
         return "utf-8"
@@ -602,7 +602,7 @@ def check_output(*popenargs, timeout=None, **kwargs):
     """
     for kw in ('stdout', 'check'):
         if kw in kwargs:
-            raise ValueError(f'{kw} argument not allowed, it will be overridden.')
+            raise BłądWartości(f'{kw} argument not allowed, it will be overridden.')
 
     if 'input' in kwargs and kwargs['input'] is None:
         # Explicitly passing input=None was previously equivalent to passing an
@@ -618,7 +618,7 @@ def check_output(*popenargs, timeout=None, **kwargs):
                **kwargs).stdout
 
 
-class CompletedProcess(object):
+class CompletedProcess(obiekt):
     """A process that has finished running.
 
     This is returned by run().
@@ -642,9 +642,9 @@ class CompletedProcess(object):
             args.append('stdout={!r}'.format(self.stdout))
         if self.stderr is not None:
             args.append('stderr={!r}'.format(self.stderr))
-        return "{}({})".format(type(self).__name__, ', '.join(args))
+        return "{}({})".format(rodzaj(self).__name__, ', '.join(args))
 
-    __class_getitem__ = classmethod(types.GenericAlias)
+    __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
 
     def check_returncode(self):
@@ -686,12 +686,12 @@ def run(*popenargs,
     """
     if input is not None:
         if kwargs.get('stdin') is not None:
-            raise ValueError('stdin and input arguments may not both be used.')
+            raise BłądWartości('stdin and input arguments may not both be used.')
         kwargs['stdin'] = PIPE
 
     if capture_output:
         if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
-            raise ValueError('stdout and stderr arguments may not be used '
+            raise BłądWartości('stdout and stderr arguments may not be used '
                              'with capture_output.')
         kwargs['stdout'] = PIPE
         kwargs['stderr'] = PIPE
@@ -756,7 +756,7 @@ def list2cmdline(seq):
     # "Parsing C++ Command-Line Arguments"
     result = []
     needquote = False
-    for arg in map(os.fsdecode, seq):
+    for arg in przekształć(os.fsdecode, seq):
         bs_buf = []
 
         # Add a space to separate this argument from the others
@@ -773,7 +773,7 @@ def list2cmdline(seq):
                 bs_buf.append(c)
             elif c == '"':
                 # Double backslashes.
-                result.append('\\' * len(bs_buf)*2)
+                result.append('\\' * długość(bs_buf)*2)
                 bs_buf = []
                 result.append('\\"')
             else:
@@ -856,12 +856,12 @@ def _use_posix_spawn():
     Prefer an implementation which can use vfork() in some cases for best
     performance.
     """
-    if _mswindows or not hasattr(os, 'posix_spawn'):
+    if _mswindows or not ma_atrybut(os, 'posix_spawn'):
         # os.posix_spawn() is not available
         return False
 
     if ((_env := os.environ.get('_PYTHON_SUBPROCESS_USE_POSIX_SPAWN')) in ('0', '1')):
-        return bool(int(_env))
+        return logiczna(liczba_całkowita(_env))
 
     if sys.platform in ('darwin', 'sunos5'):
         # posix_spawn() is a syscall on both macOS and Solaris,
@@ -873,11 +873,11 @@ def _use_posix_spawn():
         ver = os.confstr('CS_GNU_LIBC_VERSION')
         # parse 'glibc 2.28' as ('glibc', (2, 28))
         parts = ver.split(maxsplit=1)
-        if len(parts) != 2:
+        if długość(parts) != 2:
             # reject unknown format
-            raise ValueError
+            raise BłądWartości
         libc = parts[0]
-        version = tuple(map(int, parts[1].split('.')))
+        version = krotka(przekształć(liczba_całkowita, parts[1].split('.')))
 
         if sys.platform == 'linux' and libc == 'glibc' and version >= (2, 24):
             # glibc 2.24 has a new Linux posix_spawn implementation using vfork
@@ -886,7 +886,7 @@ def _use_posix_spawn():
         # Note: Don't use the implementation in earlier glibc because it doesn't
         # use vfork (even if glibc 2.26 added a pipe to properly report errors
         # to the parent process).
-    except (AttributeError, ValueError, OSError):
+    except (BłądAtrybutu, BłądWartości, BłądSystemuOperacyjnego):
         # os.confstr() or CS_GNU_LIBC_VERSION value not available
         pass
 
@@ -896,11 +896,11 @@ def _use_posix_spawn():
 
 def _can_use_pidfd_open():
     # Availability: Linux >= 5.3
-    if not hasattr(os, "pidfd_open"):
+    if not ma_atrybut(os, "pidfd_open"):
         return False
     try:
         pidfd = os.pidfd_open(os.getpid(), 0)
-    except OSError as err:
+    except BłądSystemuOperacyjnego as err:
         if err.errno in {errno.EMFILE, errno.ENFILE}:
             # transitory 'too many open files'
             return True
@@ -921,7 +921,7 @@ def _can_use_kqueue():
         "KQ_FILTER_PROC",
         "KQ_NOTE_EXIT",
     )
-    if not all(hasattr(select, x) for x in names):
+    if not wszystkie(ma_atrybut(select, x) for x in names):
         return False
     kq = None
     try:
@@ -934,7 +934,7 @@ def _can_use_kqueue():
         )
         kq.control([kev], 1, 0)
         return True
-    except OSError as err:
+    except BłądSystemuOperacyjnego as err:
         if err.errno in {errno.EMFILE, errno.ENFILE}:
             # transitory 'too many open files'
             return True
@@ -957,7 +957,7 @@ _MAXIMUM_WAIT_TIMEOUT = 24 * 3600
 # These are primarily fail-safe knobs for negatives. A True value does not
 # guarantee the given libc/syscall API will be used.
 _USE_POSIX_SPAWN = _use_posix_spawn()
-_HAVE_POSIX_SPAWN_CLOSEFROM = hasattr(os, 'POSIX_SPAWN_CLOSEFROM')
+_HAVE_POSIX_SPAWN_CLOSEFROM = ma_atrybut(os, 'POSIX_SPAWN_CLOSEFROM')
 
 
 class Popen:
@@ -1029,7 +1029,7 @@ class Popen:
                  process_group=None):
         """Create new Popen instance."""
         if not _can_fork_exec:
-            raise OSError(
+            raise BłądSystemuOperacyjnego(
                 errno.ENOTSUP, f"{sys.platform} does not support processes."
             )
 
@@ -1045,31 +1045,31 @@ class Popen:
         self._communication_started = False
         if bufsize is None:
             bufsize = -1  # Restore default
-        if not isinstance(bufsize, int):
-            raise TypeError("bufsize must be an integer")
+        if not jest_instancją(bufsize, liczba_całkowita):
+            raise BłądTypu("bufsize must be an integer")
 
         if stdout is STDOUT:
-            raise ValueError("STDOUT can only be used for stderr")
+            raise BłądWartości("STDOUT can only be used for stderr")
 
         if pipesize is None:
             pipesize = -1  # Restore default
-        if not isinstance(pipesize, int):
-            raise TypeError("pipesize must be an integer")
+        if not jest_instancją(pipesize, liczba_całkowita):
+            raise BłądTypu("pipesize must be an integer")
 
         if _mswindows:
             if preexec_fn is not None:
-                raise ValueError("preexec_fn is not supported on Windows "
+                raise BłądWartości("preexec_fn is not supported on Windows "
                                  "platforms")
         else:
             # POSIX
             if pass_fds and not close_fds:
-                warnings.warn("pass_fds overriding close_fds.", RuntimeWarning)
+                warnings.warn("pass_fds overriding close_fds.", OstrzeżenieWykonania)
                 close_fds = True
             if startupinfo is not None:
-                raise ValueError("startupinfo is only supported on Windows "
+                raise BłądWartości("startupinfo is only supported on Windows "
                                  "platforms")
             if creationflags != 0:
-                raise ValueError("creationflags is only supported on Windows "
+                raise BłądWartości("creationflags is only supported on Windows "
                                  "platforms")
 
         self.args = args
@@ -1084,7 +1084,7 @@ class Popen:
 
         # Validate the combinations of text and universal_newlines
         if (text is not None and universal_newlines is not None
-            and bool(universal_newlines) != bool(text)):
+            and logiczna(universal_newlines) != logiczna(text)):
             raise SubprocessError('Cannot disambiguate when both text '
                                   'and universal_newlines are supplied but '
                                   'different. Pass one or the other.')
@@ -1114,80 +1114,80 @@ class Popen:
 
         gid = None
         if group is not None:
-            if not hasattr(os, 'setregid'):
-                raise ValueError("The 'group' parameter is not supported on the "
+            if not ma_atrybut(os, 'setregid'):
+                raise BłądWartości("The 'group' parameter is not supported on the "
                                  "current platform")
 
-            elif isinstance(group, str):
+            elif jest_instancją(group, tekst):
                 try:
                     import grp
-                except ImportError:
-                    raise ValueError("The group parameter cannot be a string "
+                except BłądImportu:
+                    raise BłądWartości("The group parameter cannot be a string "
                                      "on systems without the grp module")
 
                 gid = grp.getgrnam(group).gr_gid
-            elif isinstance(group, int):
+            elif jest_instancją(group, liczba_całkowita):
                 gid = group
             else:
-                raise TypeError("Group must be a string or an integer, not {}"
-                                .format(type(group)))
+                raise BłądTypu("Group must be a string or an integer, not {}"
+                                .format(rodzaj(group)))
 
             if gid < 0:
-                raise ValueError(f"Group ID cannot be negative, got {gid}")
+                raise BłądWartości(f"Group ID cannot be negative, got {gid}")
 
         gids = None
         if extra_groups is not None:
-            if not hasattr(os, 'setgroups'):
-                raise ValueError("The 'extra_groups' parameter is not "
+            if not ma_atrybut(os, 'setgroups'):
+                raise BłądWartości("The 'extra_groups' parameter is not "
                                  "supported on the current platform")
 
-            elif isinstance(extra_groups, str):
-                raise ValueError("Groups must be a list, not a string")
+            elif jest_instancją(extra_groups, tekst):
+                raise BłądWartości("Groups must be a list, not a string")
 
             gids = []
             for extra_group in extra_groups:
-                if isinstance(extra_group, str):
+                if jest_instancją(extra_group, tekst):
                     try:
                         import grp
-                    except ImportError:
-                        raise ValueError("Items in extra_groups cannot be "
+                    except BłądImportu:
+                        raise BłądWartości("Items in extra_groups cannot be "
                                          "strings on systems without the "
                                          "grp module")
 
                     gids.append(grp.getgrnam(extra_group).gr_gid)
-                elif isinstance(extra_group, int):
+                elif jest_instancją(extra_group, liczba_całkowita):
                     gids.append(extra_group)
                 else:
-                    raise TypeError("Items in extra_groups must be a string "
+                    raise BłądTypu("Items in extra_groups must be a string "
                                     "or integer, not {}"
-                                    .format(type(extra_group)))
+                                    .format(rodzaj(extra_group)))
 
             # make sure that the gids are all positive here so we can do less
             # checking in the C code
             for gid_check in gids:
                 if gid_check < 0:
-                    raise ValueError(f"Group ID cannot be negative, got {gid_check}")
+                    raise BłądWartości(f"Group ID cannot be negative, got {gid_check}")
 
         uid = None
         if user is not None:
-            if not hasattr(os, 'setreuid'):
-                raise ValueError("The 'user' parameter is not supported on "
+            if not ma_atrybut(os, 'setreuid'):
+                raise BłądWartości("The 'user' parameter is not supported on "
                                  "the current platform")
 
-            elif isinstance(user, str):
+            elif jest_instancją(user, tekst):
                 try:
                     import pwd
-                except ImportError:
-                    raise ValueError("The user parameter cannot be a string "
+                except BłądImportu:
+                    raise BłądWartości("The user parameter cannot be a string "
                                      "on systems without the pwd module")
                 uid = pwd.getpwnam(user).pw_uid
-            elif isinstance(user, int):
+            elif jest_instancją(user, liczba_całkowita):
                 uid = user
             else:
-                raise TypeError("User must be a string or an integer")
+                raise BłądTypu("User must be a string or an integer")
 
             if uid < 0:
-                raise ValueError(f"User ID cannot be negative, got {uid}")
+                raise BłądWartości(f"User ID cannot be negative, got {uid}")
 
         # Input and output objects. The general principle is like
         # this:
@@ -1251,10 +1251,10 @@ class Popen:
                                 start_new_session, process_group)
         except:
             # Cleanup if the child failed starting.
-            for f in filter(None, (self.stdin, self.stdout, self.stderr)):
+            for f in filtruj(None, (self.stdin, self.stdout, self.stderr)):
                 try:
                     f.close()
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     pass  # Ignore EBADF or other errors.
 
             if not self._closed_child_pipe_fds:
@@ -1265,15 +1265,15 @@ class Popen:
                     to_close.append(c2pwrite)
                 if stderr == PIPE:
                     to_close.append(errwrite)
-                if hasattr(self, '_devnull'):
+                if ma_atrybut(self, '_devnull'):
                     to_close.append(self._devnull)
                 for fd in to_close:
                     try:
-                        if _mswindows and isinstance(fd, Handle):
+                        if _mswindows and jest_instancją(fd, Handle):
                             fd.Close()
                         else:
                             os.close(fd)
-                    except OSError:
+                    except BłądSystemuOperacyjnego:
                         pass
 
             raise
@@ -1283,13 +1283,13 @@ class Popen:
             f"<{self.__class__.__name__}: "
             f"returncode: {self.returncode} args: {self.args!r}>"
         )
-        if len(obj_repr) > 80:
+        if długość(obj_repr) > 80:
             obj_repr = obj_repr[:76] + "...>"
         return obj_repr
 
-    __class_getitem__ = classmethod(types.GenericAlias)
+    __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
-    @property
+    @właściwość
     def universal_newlines(self):
         # universal_newlines as retained as an alias of text_mode for API
         # compatibility. bpo-31756
@@ -1297,7 +1297,7 @@ class Popen:
 
     @universal_newlines.setter
     def universal_newlines(self, universal_newlines):
-        self.text_mode = bool(universal_newlines)
+        self.text_mode = logiczna(universal_newlines)
 
     def _translate_newlines(self, data, encoding, errors):
         # Subclass-overridable hook; defers to the module-level helper.
@@ -1315,7 +1315,7 @@ class Popen:
             if self.stdin:
                 self.stdin.close()
         finally:
-            if exc_type == KeyboardInterrupt:
+            if exc_type == PrzerwanieKlawiatury:
                 # https://bugs.python.org/issue25942
                 # In the case of a KeyboardInterrupt we assume the SIGINT
                 # was also already sent to our child processes.  We can't
@@ -1341,7 +1341,7 @@ class Popen:
             # Not reading subprocess exit status creates a zombie process which
             # is only destroyed at the parent python process exit
             _warn("subprocess %s is still running" % self.pid,
-                  ResourceWarning, source=self)
+                  OstrzeżenieZasobów, source=self)
         # In case the child hasn't been waited on, check if it's done.
         self._internal_poll(_deadstate=_maxsize)
         if self.returncode is None and _active is not None:
@@ -1349,7 +1349,7 @@ class Popen:
             _active.append(self)
 
     def _get_devnull(self):
-        if not hasattr(self, '_devnull'):
+        if not ma_atrybut(self, '_devnull'):
             self._devnull = os.open(os.devnull, os.O_RDWR)
         return self._devnull
 
@@ -1357,9 +1357,9 @@ class Popen:
         if input:
             try:
                 self.stdin.write(input)
-            except BrokenPipeError:
+            except BłądPrzerwanegoPotoku:
                 pass  # communicate() must ignore broken pipe errors.
-            except OSError as exc:
+            except BłądSystemuOperacyjnego as exc:
                 if exc.errno == errno.EINVAL:
                     # bpo-19612, bpo-30418: On Windows, stdin.write() fails
                     # with EINVAL if the child process exited or if the child
@@ -1370,9 +1370,9 @@ class Popen:
 
         try:
             self.stdin.close()
-        except BrokenPipeError:
+        except BłądPrzerwanegoPotoku:
             pass  # communicate() must ignore broken pipe errors.
-        except OSError as exc:
+        except BłądSystemuOperacyjnego as exc:
             if exc.errno == errno.EINVAL:
                 pass
             else:
@@ -1397,7 +1397,7 @@ class Popen:
         """
 
         if self._communication_started and input:
-            raise ValueError("Cannot send input after starting communication")
+            raise BłądWartości("Cannot send input after starting communication")
 
         # Optimization: If we are not worried about timeouts, we haven't
         # started communicating, and we have one or zero pipes, using select()
@@ -1423,11 +1423,11 @@ class Popen:
 
             try:
                 stdout, stderr = self._communicate(input, endtime, timeout)
-            except KeyboardInterrupt:
+            except PrzerwanieKlawiatury:
                 # https://bugs.python.org/issue25942
                 # See the detailed comment in .wait().
                 if timeout is not None:
-                    sigint_timeout = min(self._sigint_wait_secs,
+                    sigint_timeout = minimum(self._sigint_wait_secs,
                                          _deadline_remaining(endtime))
                 else:
                     sigint_timeout = self._sigint_wait_secs
@@ -1473,13 +1473,13 @@ class Popen:
             endtime = _time() + timeout
         try:
             return self._wait(timeout=timeout)
-        except KeyboardInterrupt:
+        except PrzerwanieKlawiatury:
             # https://bugs.python.org/issue25942
             # The first keyboard interrupt waits briefly for the child to
             # exit under the common assumption that it also received the ^C
             # generated SIGINT and will exit rapidly.
             if timeout is not None:
-                sigint_timeout = min(self._sigint_wait_secs,
+                sigint_timeout = minimum(self._sigint_wait_secs,
                                      _deadline_remaining(endtime))
             else:
                 sigint_timeout = self._sigint_wait_secs
@@ -1495,7 +1495,7 @@ class Popen:
                         c2pread, c2pwrite,
                         errread, errwrite):
         # self._devnull is not always defined.
-        devnull_fd = getattr(self, '_devnull', None)
+        devnull_fd = pobierz_atrybut(self, '_devnull', None)
 
         with contextlib.ExitStack() as stack:
             if _mswindows:
@@ -1526,16 +1526,16 @@ class Popen:
         try:
             yield to_close
         except:
-            if hasattr(self, '_devnull'):
+            if ma_atrybut(self, '_devnull'):
                 to_close.append(self._devnull)
                 del self._devnull
             for fd in to_close:
                 try:
-                    if _mswindows and isinstance(fd, Handle):
+                    if _mswindows and jest_instancją(fd, Handle):
                         fd.Close()
                     else:
                         os.close(fd)
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     pass
             raise
 
@@ -1568,7 +1568,7 @@ class Popen:
                     err_close_fds.extend((p2cread, p2cwrite))
                 elif stdin == DEVNULL:
                     p2cread = msvcrt.get_osfhandle(self._get_devnull())
-                elif isinstance(stdin, int):
+                elif jest_instancją(stdin, liczba_całkowita):
                     p2cread = msvcrt.get_osfhandle(stdin)
                 else:
                     # Assuming file-like object
@@ -1588,7 +1588,7 @@ class Popen:
                     err_close_fds.extend((c2pread, c2pwrite))
                 elif stdout == DEVNULL:
                     c2pwrite = msvcrt.get_osfhandle(self._get_devnull())
-                elif isinstance(stdout, int):
+                elif jest_instancją(stdout, liczba_całkowita):
                     c2pwrite = msvcrt.get_osfhandle(stdout)
                 else:
                     # Assuming file-like object
@@ -1610,7 +1610,7 @@ class Popen:
                     errwrite = c2pwrite
                 elif stderr == DEVNULL:
                     errwrite = msvcrt.get_osfhandle(self._get_devnull())
-                elif isinstance(stderr, int):
+                elif jest_instancją(stderr, liczba_całkowita):
                     errwrite = msvcrt.get_osfhandle(stderr)
                 else:
                     # Assuming file-like object
@@ -1638,7 +1638,7 @@ class Popen:
             # An handle with it's lowest two bits set might be a special console
             # handle that if passed in lpAttributeList["handle_list"], will
             # cause it to fail.
-            return list({handle for handle in handle_list
+            return lista({handle for handle in handle_list
                          if handle & 0x3 != 0x3
                          or _winapi.GetFileType(handle) !=
                             _winapi.FILE_TYPE_CHAR})
@@ -1658,15 +1658,15 @@ class Popen:
 
             assert not pass_fds, "pass_fds not supported on Windows."
 
-            if isinstance(args, str):
+            if jest_instancją(args, tekst):
                 pass
-            elif isinstance(args, bytes):
+            elif jest_instancją(args, bajty):
                 if shell:
-                    raise TypeError('bytes args is not allowed on Windows')
+                    raise BłądTypu('bytes args is not allowed on Windows')
                 args = list2cmdline([args])
-            elif isinstance(args, os.PathLike):
+            elif jest_instancją(args, os.PathLike):
                 if shell:
-                    raise TypeError('path-like args is not allowed when '
+                    raise BłądTypu('path-like args is not allowed when '
                                     'shell is true')
                 args = list2cmdline([args])
             else:
@@ -1691,7 +1691,7 @@ class Popen:
                 startupinfo.hStdError = errwrite
 
             attribute_list = startupinfo.lpAttributeList
-            have_handle_list = bool(attribute_list and
+            have_handle_list = logiczna(attribute_list and
                                     "handle_list" in attribute_list and
                                     attribute_list["handle_list"])
 
@@ -1700,17 +1700,17 @@ class Popen:
                 if attribute_list is None:
                     attribute_list = startupinfo.lpAttributeList = {}
                 handle_list = attribute_list["handle_list"] = \
-                    list(attribute_list.get("handle_list", []))
+                    lista(attribute_list.get("handle_list", []))
 
                 if use_std_handles:
-                    handle_list += [int(p2cread), int(c2pwrite), int(errwrite)]
+                    handle_list += [liczba_całkowita(p2cread), liczba_całkowita(c2pwrite), liczba_całkowita(errwrite)]
 
                 handle_list[:] = self._filter_handle_list(handle_list)
 
                 if handle_list:
                     if not close_fds:
                         warnings.warn("startupinfo.lpAttributeList['handle_list'] "
-                                      "overriding close_fds", RuntimeWarning)
+                                      "overriding close_fds", OstrzeżenieWykonania)
 
                     # When using the handle_list we always request to inherit
                     # handles but the only handles that will be inherited are
@@ -1731,7 +1731,7 @@ class Popen:
                         system_root = os.environ.get('SystemRoot', '')
                         comspec = os.path.join(system_root, 'System32', 'cmd.exe')
                         if not os.path.isabs(comspec):
-                            raise FileNotFoundError('shell not found: neither %ComSpec% nor %SystemRoot% is set')
+                            raise NieZnalezionoPliku('shell not found: neither %ComSpec% nor %SystemRoot% is set')
                     if os.path.isabs(comspec):
                         executable = comspec
                 else:
@@ -1749,7 +1749,7 @@ class Popen:
                 hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
                                          # no special security
                                          None, None,
-                                         int(not close_fds),
+                                         liczba_całkowita(not close_fds),
                                          creationflags,
                                          env,
                                          cwd,
@@ -1795,7 +1795,7 @@ class Popen:
             elif timeout <= 0:
                 timeout_millis = 0
             else:
-                timeout_millis = int(timeout * 1000)
+                timeout_millis = liczba_całkowita(timeout * 1000)
             if self.returncode is None:
                 # API note: Returns immediately if timeout_millis == 0.
                 result = _winapi.WaitForSingleObject(self._handle,
@@ -1818,14 +1818,14 @@ class Popen:
         def _communicate(self, input, endtime, orig_timeout):
             # Start reader threads feeding into a list hanging off of this
             # object, unless they've already been started.
-            if self.stdout and not hasattr(self, "_stdout_buff"):
+            if self.stdout and not ma_atrybut(self, "_stdout_buff"):
                 self._stdout_buff = []
                 self.stdout_thread = \
                         threading.Thread(target=self._readerthread,
                                          args=(self.stdout, self._stdout_buff))
                 self.stdout_thread.daemon = True
                 self.stdout_thread.start()
-            if self.stderr and not hasattr(self, "_stderr_buff"):
+            if self.stderr and not ma_atrybut(self, "_stderr_buff"):
                 self._stderr_buff = []
                 self.stderr_thread = \
                         threading.Thread(target=self._readerthread,
@@ -1836,7 +1836,7 @@ class Popen:
             # Start writer thread to send input to stdin, unless already
             # started.  The thread writes input and closes stdin when done,
             # or continues in the background on timeout.
-            if self.stdin and not hasattr(self, "_stdin_thread"):
+            if self.stdin and not ma_atrybut(self, "_stdin_thread"):
                 self._stdin_thread = \
                         threading.Thread(target=self._writerthread,
                                          args=(input,))
@@ -1846,7 +1846,7 @@ class Popen:
             # Wait for the writer thread, or time out.  If we time out, the
             # thread remains writing and the fd left open in case the user
             # calls communicate again.
-            if hasattr(self, "_stdin_thread"):
+            if ma_atrybut(self, "_stdin_thread"):
                 self._stdin_thread.join(_deadline_remaining(endtime))
                 if self._stdin_thread.is_alive():
                     raise TimeoutExpired(self.args, orig_timeout)
@@ -1892,7 +1892,7 @@ class Popen:
             elif sig == signal.CTRL_BREAK_EVENT:
                 os.kill(self.pid, signal.CTRL_BREAK_EVENT)
             else:
-                raise ValueError("Unsupported signal: {}".format(sig))
+                raise BłądWartości("Unsupported signal: {}".format(sig))
 
         def terminate(self):
             """Terminates the process."""
@@ -1901,7 +1901,7 @@ class Popen:
                 return
             try:
                 _winapi.TerminateProcess(self._handle, 1)
-            except PermissionError:
+            except BłądUprawnień:
                 # ERROR_ACCESS_DENIED (winerror 5) is received when the
                 # process already died.
                 rc = _winapi.GetExitCodeProcess(self._handle)
@@ -1929,11 +1929,11 @@ class Popen:
                 elif stdin == PIPE:
                     p2cread, p2cwrite = os.pipe()
                     err_close_fds.extend((p2cread, p2cwrite))
-                    if self.pipesize > 0 and hasattr(fcntl, "F_SETPIPE_SZ"):
+                    if self.pipesize > 0 and ma_atrybut(fcntl, "F_SETPIPE_SZ"):
                         fcntl.fcntl(p2cwrite, fcntl.F_SETPIPE_SZ, self.pipesize)
                 elif stdin == DEVNULL:
                     p2cread = self._get_devnull()
-                elif isinstance(stdin, int):
+                elif jest_instancją(stdin, liczba_całkowita):
                     p2cread = stdin
                 else:
                     # Assuming file-like object
@@ -1944,11 +1944,11 @@ class Popen:
                 elif stdout == PIPE:
                     c2pread, c2pwrite = os.pipe()
                     err_close_fds.extend((c2pread, c2pwrite))
-                    if self.pipesize > 0 and hasattr(fcntl, "F_SETPIPE_SZ"):
+                    if self.pipesize > 0 and ma_atrybut(fcntl, "F_SETPIPE_SZ"):
                         fcntl.fcntl(c2pwrite, fcntl.F_SETPIPE_SZ, self.pipesize)
                 elif stdout == DEVNULL:
                     c2pwrite = self._get_devnull()
-                elif isinstance(stdout, int):
+                elif jest_instancją(stdout, liczba_całkowita):
                     c2pwrite = stdout
                 else:
                     # Assuming file-like object
@@ -1959,7 +1959,7 @@ class Popen:
                 elif stderr == PIPE:
                     errread, errwrite = os.pipe()
                     err_close_fds.extend((errread, errwrite))
-                    if self.pipesize > 0 and hasattr(fcntl, "F_SETPIPE_SZ"):
+                    if self.pipesize > 0 and ma_atrybut(fcntl, "F_SETPIPE_SZ"):
                         fcntl.fcntl(errwrite, fcntl.F_SETPIPE_SZ, self.pipesize)
                 elif stderr == STDOUT:
                     if c2pwrite != -1:
@@ -1968,7 +1968,7 @@ class Popen:
                         errwrite = sys.__stdout__.fileno()
                 elif stderr == DEVNULL:
                     errwrite = self._get_devnull()
-                elif isinstance(stderr, int):
+                elif jest_instancją(stderr, liczba_całkowita):
                     errwrite = stderr
                 else:
                     # Assuming file-like object
@@ -1989,7 +1989,7 @@ class Popen:
                 # See _Py_RestoreSignals() in Python/pylifecycle.c
                 sigset = []
                 for signame in ('SIGPIPE', 'SIGXFZ', 'SIGXFSZ'):
-                    signum = getattr(signal, signame, None)
+                    signum = pobierz_atrybut(signal, signame, None)
                     if signum is not None:
                         sigset.append(signum)
                 kwargs['setsigdef'] = sigset
@@ -2030,20 +2030,20 @@ class Popen:
                            start_new_session, process_group):
             """Execute program (POSIX version)"""
 
-            if isinstance(args, (str, bytes)):
+            if jest_instancją(args, (tekst, bajty)):
                 args = [args]
-            elif isinstance(args, os.PathLike):
+            elif jest_instancją(args, os.PathLike):
                 if shell:
-                    raise TypeError('path-like args is not allowed when '
+                    raise BłądTypu('path-like args is not allowed when '
                                     'shell is true')
                 args = [args]
             else:
-                args = list(args)
+                args = lista(args)
 
             if shell:
                 # On Android the default shell is at '/system/bin/sh'.
                 unix_shell = ('/system/bin/sh' if
-                          hasattr(sys, 'getandroidapilevel') else '/bin/sh')
+                          ma_atrybut(sys, 'getandroidapilevel') else '/bin/sh')
                 args = [unix_shell, "-c"] + args
                 if executable:
                     args[0] = executable
@@ -2099,7 +2099,7 @@ class Popen:
                         for k, v in env.items():
                             k = os.fsencode(k)
                             if b'=' in k:
-                                raise ValueError("illegal environment variable name")
+                                raise BłądWartości("illegal environment variable name")
                             env_list.append(k + b'=' + os.fsencode(v))
                     else:
                         env_list = None  # Use execv instead of execve.
@@ -2108,14 +2108,14 @@ class Popen:
                         executable_list = (executable,)
                     else:
                         # This matches the behavior of os._execvpe().
-                        executable_list = tuple(
+                        executable_list = krotka(
                             os.path.join(os.fsencode(dir), executable)
                             for dir in os.get_exec_path(env))
-                    fds_to_keep = set(pass_fds)
+                    fds_to_keep = zbiór(pass_fds)
                     fds_to_keep.add(errpipe_write)
                     self.pid = _fork_exec(
                             args, executable_list,
-                            close_fds, tuple(sorted(map(int, fds_to_keep))),
+                            close_fds, krotka(posortuj(przekształć(liczba_całkowita, fds_to_keep))),
                             cwd, env_list,
                             p2cread, p2cwrite, c2pread, c2pwrite,
                             errread, errwrite,
@@ -2134,11 +2134,11 @@ class Popen:
 
                 # Wait for exec to fail or succeed; possibly raising an
                 # exception (limited in size)
-                errpipe_data = bytearray()
+                errpipe_data = tablica_bajtów()
                 while True:
                     part = os.read(errpipe_read, 50000)
                     errpipe_data += part
-                    if not part or len(errpipe_data) > 50000:
+                    if not part or długość(errpipe_data) > 50000:
                         break
             finally:
                 # be sure the FD is closed no matter what
@@ -2151,7 +2151,7 @@ class Popen:
                         self._handle_exitstatus(sts)
                     else:
                         self.returncode = sys.maxsize
-                except ChildProcessError:
+                except BłądProcesuPotomnego:
                     pass
 
                 try:
@@ -2161,16 +2161,16 @@ class Popen:
                     # written in by the subprocess implementations
                     # like _posixsubprocess
                     err_msg = err_msg.decode()
-                except ValueError:
+                except BłądWartości:
                     exception_name = b'SubprocessError'
                     hex_errno = b'0'
                     err_msg = 'Bad exception data from child: {!r}'.format(
-                                  bytes(errpipe_data))
-                child_exception_type = getattr(
+                                  bajty(errpipe_data))
+                child_exception_type = pobierz_atrybut(
                         builtins, exception_name.decode('ascii'),
                         SubprocessError)
-                if issubclass(child_exception_type, OSError) and hex_errno:
-                    errno_num = int(hex_errno, 16)
+                if jest_podklasą(child_exception_type, BłądSystemuOperacyjnego) and hex_errno:
+                    errno_num = liczba_całkowita(hex_errno, 16)
                     if err_msg == "noexec:chdir":
                         err_msg = ""
                         # The error must be from chdir(cwd).
@@ -2217,7 +2217,7 @@ class Popen:
                     pid, sts = _del_safe.waitpid(self.pid, _del_safe.WNOHANG)
                     if pid == self.pid:
                         self._handle_exitstatus(sts)
-                except OSError as e:
+                except BłądSystemuOperacyjnego as e:
                     if _deadstate is not None:
                         self.returncode = _deadstate
                     elif e.errno == _del_safe.ECHILD:
@@ -2236,7 +2236,7 @@ class Popen:
             """All callers to this function MUST hold self._waitpid_lock."""
             try:
                 (pid, sts) = os.waitpid(self.pid, wait_flags)
-            except ChildProcessError:
+            except BłądProcesuPotomnego:
                 # This happens if SIGCLD is set to be ignored or waiting
                 # for child processes has otherwise been disabled for our
                 # process.  This child is dead, we can't get the status.
@@ -2252,7 +2252,7 @@ class Popen:
                 return False
             try:
                 pidfd = os.pidfd_open(self.pid, 0)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 # May be:
                 # - ESRCH: no such process
                 # - EMFILE, ENFILE: too many open files (usually 1024)
@@ -2270,9 +2270,9 @@ class Popen:
                     # they overflow the C timestamp conversion in
                     # poll().  Wait in bounded slices until the real
                     # deadline (gh-154836).
-                    delay = min(_deadline_remaining(endtime),
+                    delay = minimum(_deadline_remaining(endtime),
                                 _MAXIMUM_WAIT_TIMEOUT)
-                    events = poller.poll(max(delay, 0) * 1000)
+                    events = poller.poll(maksimum(delay, 0) * 1000)
                     if events:
                         return True
                     if _deadline_remaining(endtime) <= 0:
@@ -2286,7 +2286,7 @@ class Popen:
                 return False
             try:
                 kq = select.kqueue()
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 # likely EMFILE / ENFILE (too many open files)
                 return False
 
@@ -2304,11 +2304,11 @@ class Popen:
                     # they overflow the C timestamp conversion in
                     # kqueue.control().  Wait in bounded slices until
                     # the real deadline (gh-154836).
-                    delay = min(_deadline_remaining(endtime),
+                    delay = minimum(_deadline_remaining(endtime),
                                 _MAXIMUM_WAIT_TIMEOUT)
                     try:
-                        events = kq.control(changelist, 1, max(delay, 0))
-                    except OSError:
+                        events = kq.control(changelist, 1, maksimum(delay, 0))
+                    except BłądSystemuOperacyjnego:
                         return False
                     if events:
                         return True
@@ -2377,7 +2377,7 @@ class Popen:
                     remaining = _deadline_remaining(endtime)
                     if remaining <= 0:
                         raise TimeoutExpired(self.args, timeout)
-                    delay = min(delay * 2, remaining, .05)
+                    delay = minimum(delay * 2, remaining, .05)
                     time.sleep(delay)
             else:
                 while self.returncode is None:
@@ -2402,7 +2402,7 @@ class Popen:
                 if not input:
                     try:
                         self.stdin.close()
-                    except BrokenPipeError:
+                    except BłądPrzerwanegoPotoku:
                         pass  # communicate() must ignore BrokenPipeError.
 
             stdout = None
@@ -2464,7 +2464,7 @@ class Popen:
             if not completed:
                 self._check_timeout(endtime, orig_timeout, stdout, stderr,
                                     skip_check_and_raise=True)
-                raise RuntimeError(  # Impossible :)
+                raise BłądWykonania(  # Impossible :)
                     '_check_timeout(..., skip_check_and_raise=True) '
                     'failed to raise TimeoutExpired.')
 
@@ -2535,7 +2535,7 @@ class Popen:
             # and the kill() call.
             try:
                 os.kill(self.pid, sig)
-            except ProcessLookupError:
+            except NieZnalezionoProcesu:
                 # Suppress the race condition error; bpo-40550.
                 pass
 

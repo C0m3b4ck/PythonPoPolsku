@@ -22,13 +22,13 @@ class MockPatch:
         if obj not in self.original_values:
             self.original_values[obj] = {}
         if name not in self.original_values[obj]:
-            self.original_values[obj][name] = getattr(obj, name)
-        setattr(obj, name, value)
+            self.original_values[obj][name] = pobierz_atrybut(obj, name)
+        ustaw_atrybut(obj, name, value)
 
     def restore_all(self):
         for obj, attrs in self.original_values.items():
             for name, value in attrs.items():
-                setattr(obj, name, value)
+                ustaw_atrybut(obj, name, value)
 
 class FancyCompleterTests(unittest.TestCase):
     def setUp(self):
@@ -45,7 +45,7 @@ class FancyCompleterTests(unittest.TestCase):
     def test_colorize_matches_signature(self):
         signature = inspect.signature(colorize_matches)
 
-        self.assertEqual(list(signature.parameters), ["names", "values", "theme"])
+        self.assertEqual(lista(signature.parameters), ["names", "values", "theme"])
 
     def test_complete_attribute(self):
         compl = Completer({'a': None}, use_colors=False)
@@ -54,11 +54,11 @@ class FancyCompleterTests(unittest.TestCase):
         self.assertNotIn('__class__', matches)
         self.assertIn('a.__class__', matches)
         match = compl.attr_matches('a.__class')
-        self.assertEqual(len(match), 1)
+        self.assertEqual(długość(match), 1)
         self.assertTrue(match[0].startswith('a.__class__'))
 
     def test_complete_attribute_prefix(self):
-        class C(object):
+        class C(obiekt):
             attr = 1
             _attr = 2
             __attr__attr = 3
@@ -72,7 +72,7 @@ class FancyCompleterTests(unittest.TestCase):
         self.assertNotIn('__class__', matches)
         self.assertIn('a.__class__', matches)
         match = compl.attr_matches('a.__class')
-        self.assertEqual(len(match), 1)
+        self.assertEqual(długość(match), 1)
         self.assertTrue(match[0].startswith('a.__class__'))
 
         compl = Completer({'a': None}, use_colors=False)
@@ -82,7 +82,7 @@ class FancyCompleterTests(unittest.TestCase):
         theme = get_theme()
         compl = Completer({'a': 42}, use_colors=True)
         matches = compl.attr_matches('a.__')
-        self.assertGreater(len(matches), 2)
+        self.assertGreater(długość(matches), 2)
         expected_color = theme.fancycompleter.type
         expected_part = f'{expected_color}a.__class__{ANSIColors.RESET}'
         for match in matches:
@@ -100,7 +100,7 @@ class FancyCompleterTests(unittest.TestCase):
         class Foo:
             property_called = False
 
-            @property
+            @właściwość
             def bar(self):
                 self.property_called = True
                 return 1
@@ -119,7 +119,7 @@ class FancyCompleterTests(unittest.TestCase):
                 if name == 'bar':
                     self.calls += 1
                     return None
-                return super().__getattribute__(name)
+                return nadklasa().__getattribute__(name)
 
         foo = Foo()
         compl = Completer({'foo': foo}, use_colors=False)
@@ -136,11 +136,11 @@ class FancyCompleterTests(unittest.TestCase):
     def test_module_attributes_do_not_reify_lazy_imports(self):
         with ready_to_import("test_pyrepl_lazy_mod", "lazy import json\n") as (name, _):
             module = importlib.import_module(name)
-            self.assertIs(type(module.__dict__["json"]), types.LazyImportType)
+            self.assertIs(rodzaj(module.__dict__["json"]), types.LazyImportType)
 
             compl = Completer({name: module}, use_colors=False)
             self.assertEqual(compl.attr_matches(f"{name}.j"), [f"{name}.json"])
-            self.assertIs(type(module.__dict__["json"]), types.LazyImportType)
+            self.assertIs(rodzaj(module.__dict__["json"]), types.LazyImportType)
 
     def test_complete_colored_single_match(self):
         """No coloring, via commonprefix."""
@@ -160,7 +160,7 @@ class FancyCompleterTests(unittest.TestCase):
         compl = Completer({'foobar': 1, 'foobazzz': 2}, use_colors=False)
         self.assertEqual(compl.global_matches('foo'), ['fooba'])
         matches = compl.global_matches('fooba')
-        self.assertEqual(set(matches), set(['foobar', 'foobazzz']))
+        self.assertEqual(zbiór(matches), zbiór(['foobar', 'foobazzz']))
         self.assertEqual(compl.global_matches('foobaz'), ['foobazzz'])
         self.assertEqual(compl.global_matches('nothing'), [])
 
@@ -190,7 +190,7 @@ class FancyCompleterTests(unittest.TestCase):
         self.assertNotIn('__class__', matches)
         self.assertIn('lst[0].__class__', matches)
         match = compl.attr_matches('lst[0].__class')
-        self.assertEqual(len(match), 1)
+        self.assertEqual(długość(match), 1)
         self.assertTrue(match[0].startswith('lst[0].__class__'))
 
     def test_autocomplete(self):
@@ -206,7 +206,7 @@ class FancyCompleterTests(unittest.TestCase):
         # 'a'.
         matches = compl.attr_matches('A.a')
         self.assertEqual(
-            sorted(matches),
+            posortuj(matches),
             ['A.aaa', 'A.abc_1', 'A.abc_2', 'A.abc_3'],
         )
         #
@@ -219,7 +219,7 @@ class FancyCompleterTests(unittest.TestCase):
         # available for this common prefix.
         matches = compl.attr_matches('A.abc_')
         self.assertEqual(
-            sorted(matches),
+            posortuj(matches),
             ['A.abc_1', 'A.abc_2', 'A.abc_3'],
         )
 
@@ -228,22 +228,22 @@ class FancyCompleterTests(unittest.TestCase):
         self.assertEqual(compl.attr_matches('xxx.'), [])
 
     def test_complete_invalid_attr(self):
-        compl = Completer({'str': str}, use_colors=False)
+        compl = Completer({'str': tekst}, use_colors=False)
         self.assertEqual(compl.attr_matches('str.xx'), [])
 
     def test_complete_function_skipped(self):
-        compl = Completer({'str': str}, use_colors=False)
+        compl = Completer({'str': tekst}, use_colors=False)
         self.assertEqual(compl.attr_matches('str.split().'), [])
 
     def test_unicode_in___dir__(self):
-        class Foo(object):
+        class Foo(obiekt):
             def __dir__(self):
                 return ['hello', 'world']
 
         compl = Completer({'a': Foo()}, use_colors=False)
         matches = compl.attr_matches('a.')
         self.assertEqual(matches, ['a.hello', 'a.world'])
-        self.assertIs(type(matches[0]), str)
+        self.assertIs(rodzaj(matches[0]), tekst)
 
 
 if __name__ == "__main__":

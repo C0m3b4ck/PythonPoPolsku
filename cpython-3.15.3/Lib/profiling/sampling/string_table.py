@@ -16,13 +16,13 @@ class StringTable:
         Returns:
             int: The index of the string in the table
         """
-        if not isinstance(string, str):
-            string = str(string)
+        if not jest_instancją(string, tekst):
+            string = tekst(string)
 
         if string in self._string_to_index:
             return self._string_to_index[string]
 
-        index = len(self._strings)
+        index = długość(self._strings)
         self._strings.append(string)
         self._string_to_index[string] = index
         return index
@@ -36,7 +36,7 @@ class StringTable:
         Returns:
             str: The string at the given index, or empty string if invalid
         """
-        if 0 <= index < len(self._strings):
+        if 0 <= index < długość(self._strings):
             return self._strings[index]
         return ""
 
@@ -50,4 +50,4 @@ class StringTable:
 
     def __len__(self):
         """Return the number of strings in the table."""
-        return len(self._strings)
+        return długość(self._strings)

@@ -11,7 +11,7 @@ EMPTYSTRING = b''
 
 try:
     from binascii import a2b_qp, b2a_qp
-except ImportError:
+except BłądImportu:
     a2b_qp = None
     b2a_qp = None
 
@@ -23,7 +23,7 @@ def needsquoting(c, quotetabs, header):
     quoted.  Note that line-ending tabs and spaces are always encoded, as per
     RFC 1521.
     """
-    assert isinstance(c, bytes)
+    assert jest_instancją(c, bajty)
     if c in b' \t':
         return quotetabs
     # if header, we have to escape _ because _ is used to escape space
@@ -33,9 +33,9 @@ def needsquoting(c, quotetabs, header):
 
 def quote(c):
     """Quote a single character."""
-    assert isinstance(c, bytes) and len(c)==1
-    c = ord(c)
-    return ESCAPE + bytes((HEX[c//16], HEX[c%16]))
+    assert jest_instancją(c, bajty) and długość(c)==1
+    c = kod_znaku(c)
+    return ESCAPE + bajty((HEX[c//16], HEX[c%16]))
 
 
 
@@ -74,7 +74,7 @@ def encode(input, output, quotetabs, header=False):
             stripped = b'\n'
         # Calculate the un-length-limited encoded line
         for c in line:
-            c = bytes((c,))
+            c = bajty((c,))
             if needsquoting(c, quotetabs, header):
                 c = quote(c)
             if header and c == b' ':
@@ -87,7 +87,7 @@ def encode(input, output, quotetabs, header=False):
         # Now see if we need any soft line breaks because of RFC-imposed
         # length limitations.  Then do the thisline->prevline dance.
         thisline = EMPTYSTRING.join(outline)
-        while len(thisline) > MAXLINESIZE:
+        while długość(thisline) > MAXLINESIZE:
             # Don't forget to include the soft line break `=' sign in the
             # length calculation!
             write(thisline[:MAXLINESIZE-1], lineEnd=b'=\n')
@@ -122,7 +122,7 @@ def decode(input, output, header=False):
 
     new = b''
     while line := input.readline():
-        i, n = 0, len(line)
+        i, n = 0, długość(line)
         if n > 0 and line[n-1:n] == b'\n':
             partial = 0; n = n-1
             # Strip trailing whitespace
@@ -141,7 +141,7 @@ def decode(input, output, header=False):
             elif i+1 < n and line[i+1:i+2] == ESCAPE:
                 new = new + ESCAPE; i = i+2
             elif i+2 < n and ishex(line[i+1:i+2]) and ishex(line[i+2:i+3]):
-                new = new + bytes((unhex(line[i+1:i+3]),)); i = i+3
+                new = new + bajty((unhex(line[i+1:i+3]),)); i = i+3
             else: # Bad escape sequence -- leave it in
                 new = new + c; i = i+1
         if not partial:
@@ -164,23 +164,23 @@ def decodestring(s, header=False):
 # Other helper functions
 def ishex(c):
     """Return true if the byte ordinal 'c' is a hexadecimal digit in ASCII."""
-    assert isinstance(c, bytes)
+    assert jest_instancją(c, bajty)
     return b'0' <= c <= b'9' or b'a' <= c <= b'f' or b'A' <= c <= b'F'
 
 def unhex(s):
     """Get the integer value of a hexadecimal number."""
     bits = 0
     for c in s:
-        c = bytes((c,))
+        c = bajty((c,))
         if b'0' <= c <= b'9':
-            i = ord('0')
+            i = kod_znaku('0')
         elif b'a' <= c <= b'f':
-            i = ord('a')-10
+            i = kod_znaku('a')-10
         elif b'A' <= c <= b'F':
-            i = ord(b'A')-10
+            i = kod_znaku(b'A')-10
         else:
-            assert False, "non-hex digit "+repr(c)
-        bits = bits*16 + (ord(c) - i)
+            assert False, "non-hex digit "+reprezentacja(c)
+        bits = bits*16 + (kod_znaku(c) - i)
     return bits
 
 
@@ -192,10 +192,10 @@ def main():
         opts, args = getopt.getopt(sys.argv[1:], 'td')
     except getopt.error as msg:
         sys.stdout = sys.stderr
-        print(msg)
-        print("usage: quopri [-t | -d] [file] ...")
-        print("-t: quote tabs")
-        print("-d: decode; default encode")
+        wyświetl(msg)
+        wyświetl("usage: quopri [-t | -d] [file] ...")
+        wyświetl("-t: quote tabs")
+        wyświetl("-d: decode; default encode")
         sys.exit(2)
     deco = False
     tabs = False
@@ -204,7 +204,7 @@ def main():
         if o == '-d': deco = True
     if tabs and deco:
         sys.stdout = sys.stderr
-        print("-t and -d are mutually exclusive")
+        wyświetl("-t and -d are mutually exclusive")
         sys.exit(2)
     if not args: args = ['-']
     sts = 0
@@ -213,8 +213,8 @@ def main():
             fp = sys.stdin.buffer
         else:
             try:
-                fp = open(file, "rb")
-            except OSError as msg:
+                fp = otwórz(file, "rb")
+            except BłądSystemuOperacyjnego as msg:
                 sys.stderr.write("%s: can't open (%s)\n" % (file, msg))
                 sts = 1
                 continue

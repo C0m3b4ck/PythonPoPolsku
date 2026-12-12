@@ -14,12 +14,12 @@ class EmscriptenAsyncInputDeviceTest(unittest.TestCase):
         p = Path("/dev/blah")
         self.addCleanup(p.unlink)
         if not jspi_supported:
-            with open(p, "r") as f:
-                self.assertRaises(OSError, f.readline)
+            with otwórz(p, "r") as f:
+                self.assertRaises(BłądSystemuOperacyjnego, f.readline)
             return
 
-        with open(p, "r") as f:
-            for _ in range(10):
+        with otwórz(p, "r") as f:
+            for _ in zakres(10):
                 self.assertEqual(f.readline().strip(), "ab")
                 self.assertEqual(f.readline().strip(), "fi")
                 self.assertEqual(f.readline().strip(), "xy")

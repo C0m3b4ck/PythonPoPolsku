@@ -56,15 +56,15 @@ from _pyrepl.readline import multiline_input as readline_multiline_input
 
 try:
     import pty
-except ImportError:
+except BłądImportu:
     pty = None
 try:
     import readline as readline_module
-except ImportError:
+except BłądImportu:
     readline_module = None
 try:
     import tkinter
-except ImportError:
+except BłądImportu:
     tkinter = None
 
 
@@ -75,15 +75,15 @@ class ReplTestCase(TestCase):
 
     def run_repl(
         self,
-        repl_input: str | list[str],
-        env: dict | None = None,
+        repl_input: tekst | lista[tekst],
+        env: słownik | None = None,
         *,
-        cmdline_args: list[str] | None = None,
-        cwd: str | None = None,
-        skip: bool = False,
-        timeout: float = SHORT_TIMEOUT,
-        exit_on_output: str | None = None,
-    ) -> tuple[str, int]:
+        cmdline_args: lista[tekst] | None = None,
+        cwd: tekst | None = None,
+        skip: logiczna = False,
+        timeout: liczba_zmiennoprzecinkowa = SHORT_TIMEOUT,
+        exit_on_output: tekst | None = None,
+    ) -> krotka[tekst, liczba_całkowita]:
         temp_dir = None
         if cwd is None:
             temp_dir = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
@@ -104,15 +104,15 @@ class ReplTestCase(TestCase):
 
     def _run_repl(
         self,
-        repl_input: str | list[str],
+        repl_input: tekst | lista[tekst],
         *,
-        env: dict | None,
-        cmdline_args: list[str] | None,
-        cwd: str,
-        skip: bool,
-        timeout: float,
-        exit_on_output: str | None,
-    ) -> tuple[str, int]:
+        env: słownik | None,
+        cmdline_args: lista[tekst] | None,
+        cwd: tekst,
+        skip: logiczna,
+        timeout: liczba_zmiennoprzecinkowa,
+        exit_on_output: tekst | None,
+    ) -> krotka[tekst, liczba_całkowita]:
         assert pty
         master_fd, slave_fd = pty.openpty()
         cmd = [sys.executable, "-i", "-u"]
@@ -125,7 +125,7 @@ class ReplTestCase(TestCase):
 
         try:
             import termios
-        except ModuleNotFoundError:
+        except NieZnalezionoModułu:
             pass
         else:
             term_attr = termios.tcgetattr(slave_fd)
@@ -144,7 +144,7 @@ class ReplTestCase(TestCase):
             env=env if env else os.environ,
         )
         os.close(slave_fd)
-        if isinstance(repl_input, list):
+        if jest_instancją(repl_input, lista):
             repl_input = "\n".join(repl_input) + "\n"
         os.write(master_fd, repl_input.encode("utf-8"))
 
@@ -154,7 +154,7 @@ class ReplTestCase(TestCase):
                 data = os.read(master_fd, 1024).decode("utf-8")
                 if not data:
                     break
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 break
             output.append(data)
             if exit_on_output is not None:
@@ -197,7 +197,7 @@ class TestCursorPosition(TestCase):
         events = itertools.chain(
             code_to_events(code),
             [
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
             ],
         )
 
@@ -215,7 +215,7 @@ class TestCursorPosition(TestCase):
         events = itertools.chain(
             code_to_events(code),
             [
-                Event(evt="key", data="down", raw=bytearray(b"\x1bOB")),
+                Event(evt="key", data="down", raw=tablica_bajtów(b"\x1bOB")),
             ],
         )
 
@@ -227,7 +227,7 @@ class TestCursorPosition(TestCase):
         events = itertools.chain(
             code_to_events("11+11"),
             [
-                Event(evt="key", data="left", raw=bytearray(b"\x1bOD")),
+                Event(evt="key", data="left", raw=tablica_bajtów(b"\x1bOD")),
             ],
         )
 
@@ -239,7 +239,7 @@ class TestCursorPosition(TestCase):
         events = itertools.chain(
             code_to_events("11+11"),
             [
-                Event(evt="key", data="right", raw=bytearray(b"\x1bOC")),
+                Event(evt="key", data="right", raw=tablica_bajtów(b"\x1bOC")),
             ],
         )
 
@@ -269,7 +269,7 @@ class TestCursorPosition(TestCase):
         events = itertools.chain(
             code_to_events("樂"),
             [
-                Event(evt="key", data="left", raw=bytearray(b"\x1bOD")),
+                Event(evt="key", data="left", raw=tablica_bajtów(b"\x1bOD")),
             ],
         )
 
@@ -281,8 +281,8 @@ class TestCursorPosition(TestCase):
         events = itertools.chain(
             code_to_events("樂"),
             [
-                Event(evt="key", data="left", raw=bytearray(b"\x1bOD")),
-                Event(evt="key", data="right", raw=bytearray(b"\x1bOC")),
+                Event(evt="key", data="left", raw=tablica_bajtów(b"\x1bOD")),
+                Event(evt="key", data="right", raw=tablica_bajtów(b"\x1bOC")),
             ],
         )
 
@@ -305,15 +305,15 @@ class TestCursorPosition(TestCase):
         events = itertools.chain(
             code_to_events(code),
             [
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
             ],
         )
 
         reader, _ = handle_all_events(events)
 
         # cursor at end of first line
-        self.assertEqual(reader.pos, len(for_loop))
-        self.assertEqual(reader.cxy, (len(for_loop), 0))
+        self.assertEqual(reader.pos, długość(for_loop))
+        self.assertEqual(reader.cxy, (długość(for_loop), 0))
 
     def test_cursor_position_double_width_characters_move_up_down(self):
         for_loop = "for _ in _:"
@@ -328,9 +328,9 @@ class TestCursorPosition(TestCase):
         events = itertools.chain(
             code_to_events(code),
             [
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
-                Event(evt="key", data="left", raw=bytearray(b"\x1bOD")),
-                Event(evt="key", data="down", raw=bytearray(b"\x1bOB")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
+                Event(evt="key", data="left", raw=tablica_bajtów(b"\x1bOD")),
+                Event(evt="key", data="down", raw=tablica_bajtów(b"\x1bOB")),
             ],
         )
 
@@ -346,9 +346,9 @@ class TestCursorPosition(TestCase):
         events = itertools.chain(
             code_to_events("' 可口可乐; 可口可樂'"),
             [
-                Event(evt="key", data="left", raw=bytearray(b"\x1bOD")),
-                Event(evt="key", data="left", raw=bytearray(b"\x1bOD")),
-                Event(evt="key", data="left", raw=bytearray(b"\x1bOD")),
+                Event(evt="key", data="left", raw=tablica_bajtów(b"\x1bOD")),
+                Event(evt="key", data="left", raw=tablica_bajtów(b"\x1bOD")),
+                Event(evt="key", data="left", raw=tablica_bajtów(b"\x1bOD")),
             ],
         )
 
@@ -375,8 +375,8 @@ class TestCursorPosition(TestCase):
         events = itertools.chain(
             code_to_events(code),
             [
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
             ],
         )
 
@@ -388,9 +388,9 @@ class TestCursorPosition(TestCase):
         #   h
         #   hel
         self.assertEqual(
-            reader.pos, len(first_line) + len(second_line) + 1
+            reader.pos, długość(first_line) + długość(second_line) + 1
         )  # +1 for newline
-        self.assertEqual(reader.cxy, (len(second_line), 1))
+        self.assertEqual(reader.cxy, (długość(second_line), 1))
 
     def test_cursor_position_move_down_to_eol(self):
         last_line = "  hel"
@@ -407,10 +407,10 @@ class TestCursorPosition(TestCase):
         events = itertools.chain(
             code_to_events(code),
             [
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
-                Event(evt="key", data="down", raw=bytearray(b"\x1bOB")),
-                Event(evt="key", data="down", raw=bytearray(b"\x1bOB")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
+                Event(evt="key", data="down", raw=tablica_bajtów(b"\x1bOB")),
+                Event(evt="key", data="down", raw=tablica_bajtów(b"\x1bOB")),
             ],
         )
 
@@ -421,8 +421,8 @@ class TestCursorPosition(TestCase):
         #   hello
         #   h
         #   hel
-        self.assertEqual(reader.pos, len(code))
-        self.assertEqual(reader.cxy, (len(last_line), 3))
+        self.assertEqual(reader.pos, długość(code))
+        self.assertEqual(reader.cxy, (długość(last_line), 3))
 
     def test_cursor_position_multiple_mixed_lines_move_up(self):
         # fmt: off
@@ -435,8 +435,8 @@ class TestCursorPosition(TestCase):
 
         events = itertools.chain(
             code_to_events(code),
-            13 * [Event(evt="key", data="left", raw=bytearray(b"\x1bOD"))],
-            [Event(evt="key", data="up", raw=bytearray(b"\x1bOA"))],
+            13 * [Event(evt="key", data="left", raw=tablica_bajtów(b"\x1bOD"))],
+            [Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA"))],
         )
 
         reader, _ = handle_all_events(events)
@@ -461,7 +461,7 @@ class TestCursorPosition(TestCase):
         events = itertools.chain(
             code_to_events(code),
             [
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
             ],
         )
         reader, _ = handle_events_narrow_console(events)
@@ -508,7 +508,7 @@ class TestPyReplAutoindent(TestCase):
             code_to_events("def f():\n"),
             # add backspace to delete default auto-indent
             [
-                Event(evt="key", data="backspace", raw=bytearray(b"\x7f")),
+                Event(evt="key", data="backspace", raw=tablica_bajtów(b"\x7f")),
             ],
             code_to_events(
                 "  pass\n"
@@ -535,7 +535,7 @@ class TestPyReplAutoindent(TestCase):
             code_to_events("def f():\n"),
             # add backspace to delete default auto-indent
             [
-                Event(evt="key", data="backspace", raw=bytearray(b"\x7f")),
+                Event(evt="key", data="backspace", raw=tablica_bajtów(b"\x7f")),
             ],
             code_to_events(
                 "  pass\n"
@@ -568,21 +568,21 @@ class TestPyReplAutoindent(TestCase):
             ),
             [
                 # go to the end of the first line
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
-                Event(evt="key", data="\x05", raw=bytearray(b"\x1bO5")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
+                Event(evt="key", data="\x05", raw=tablica_bajtów(b"\x1bO5")),
                 # new line should be autoindented
-                Event(evt="key", data="\n", raw=bytearray(b"\n")),
+                Event(evt="key", data="\n", raw=tablica_bajtów(b"\n")),
             ],
             code_to_events(
                 "pass"
             ),
             [
                 # go to end of last line
-                Event(evt="key", data="down", raw=bytearray(b"\x1bOB")),
-                Event(evt="key", data="\x05", raw=bytearray(b"\x1bO5")),
+                Event(evt="key", data="down", raw=tablica_bajtów(b"\x1bOB")),
+                Event(evt="key", data="\x05", raw=tablica_bajtów(b"\x1bO5")),
                 # double newline to terminate the block
-                Event(evt="key", data="\n", raw=bytearray(b"\n")),
-                Event(evt="key", data="\n", raw=bytearray(b"\n")),
+                Event(evt="key", data="\n", raw=tablica_bajtów(b"\n")),
+                Event(evt="key", data="\n", raw=tablica_bajtów(b"\n")),
             ],
         )
 
@@ -663,7 +663,7 @@ class TestPyReplOutput(ScreenEqualMixin, TestCase):
         try:
             if os.isatty(sys.stdin.fileno()):
                 return
-        except OSError as ose:
+        except BłądSystemuOperacyjnego as ose:
             self.skipTest(f"stdin tty check failed: {ose}")
         else:
             self.skipTest("stdin is not a tty")
@@ -673,7 +673,7 @@ class TestPyReplOutput(ScreenEqualMixin, TestCase):
         try:
             if os.isatty(sys.stdout.fileno()):
                 return
-        except OSError as ose:
+        except BłądSystemuOperacyjnego as ose:
             self.skipTest(f"stdout tty check failed: {ose}")
         else:
             self.skipTest("stdout is not a tty")
@@ -688,7 +688,7 @@ class TestPyReplOutput(ScreenEqualMixin, TestCase):
     def test_get_line_buffer_returns_str(self):
         reader = self.prepare_reader(code_to_events("\n"))
         wrapper = _ReadlineWrapper(f_in=None, f_out=None, reader=reader)
-        self.assertIs(type(wrapper.get_line_buffer()), str)
+        self.assertIs(rodzaj(wrapper.get_line_buffer()), tekst)
 
     def test_input_does_not_add_history(self):
         for history in ([], ["previous input"]):
@@ -708,8 +708,8 @@ class TestPyReplOutput(ScreenEqualMixin, TestCase):
 
     def test_input_can_read_history(self):
         events = [
-            Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
-            Event(evt="key", data="\n", raw=bytearray(b"\n")),
+            Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
+            Event(evt="key", data="\n", raw=tablica_bajtów(b"\n")),
         ]
         reader = self.prepare_reader(events)
         reader.history.append("previous input")
@@ -720,9 +720,9 @@ class TestPyReplOutput(ScreenEqualMixin, TestCase):
 
     def test_input_does_not_modify_history(self):
         events = itertools.chain(
-            [Event(evt="key", data="up", raw=bytearray(b"\x1bOA"))],
+            [Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA"))],
             code_to_events(" edited"),
-            [Event(evt="key", data="down", raw=bytearray(b"\x1bOB"))],
+            [Event(evt="key", data="down", raw=tablica_bajtów(b"\x1bOB"))],
             code_to_events("new input\n"),
         )
         reader = self.prepare_reader(events)
@@ -734,8 +734,8 @@ class TestPyReplOutput(ScreenEqualMixin, TestCase):
 
     def test_input_error_does_not_modify_history(self):
         for text, exception in (
-            ("partial input\x03", KeyboardInterrupt),
-            ("\x04", EOFError),
+            ("partial input\x03", PrzerwanieKlawiatury),
+            ("\x04", BłądKońcaPliku),
         ):
             with self.subTest(exception=exception):
                 reader = self.prepare_reader(code_to_events(text + "1+1\n"))
@@ -752,24 +752,24 @@ class TestPyReplOutput(ScreenEqualMixin, TestCase):
         events = itertools.chain(
             code_to_events("def f():\n...\n\n"),
             [
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
-                Event(evt="key", data="left", raw=bytearray(b"\x1bOD")),
-                Event(evt="key", data="left", raw=bytearray(b"\x1bOD")),
-                Event(evt="key", data="left", raw=bytearray(b"\x1bOD")),
-                Event(evt="key", data="backspace", raw=bytearray(b"\x08")),
-                Event(evt="key", data="g", raw=bytearray(b"g")),
-                Event(evt="key", data="down", raw=bytearray(b"\x1bOB")),
-                Event(evt="key", data="backspace", raw=bytearray(b"\x08")),
-                Event(evt="key", data="delete", raw=bytearray(b"\x7F")),
-                Event(evt="key", data="right", raw=bytearray(b"g")),
-                Event(evt="key", data="backspace", raw=bytearray(b"\x08")),
-                Event(evt="key", data="p", raw=bytearray(b"p")),
-                Event(evt="key", data="a", raw=bytearray(b"a")),
-                Event(evt="key", data="s", raw=bytearray(b"s")),
-                Event(evt="key", data="s", raw=bytearray(b"s")),
-                Event(evt="key", data="\n", raw=bytearray(b"\n")),
-                Event(evt="key", data="\n", raw=bytearray(b"\n")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
+                Event(evt="key", data="left", raw=tablica_bajtów(b"\x1bOD")),
+                Event(evt="key", data="left", raw=tablica_bajtów(b"\x1bOD")),
+                Event(evt="key", data="left", raw=tablica_bajtów(b"\x1bOD")),
+                Event(evt="key", data="backspace", raw=tablica_bajtów(b"\x08")),
+                Event(evt="key", data="g", raw=tablica_bajtów(b"g")),
+                Event(evt="key", data="down", raw=tablica_bajtów(b"\x1bOB")),
+                Event(evt="key", data="backspace", raw=tablica_bajtów(b"\x08")),
+                Event(evt="key", data="delete", raw=tablica_bajtów(b"\x7F")),
+                Event(evt="key", data="right", raw=tablica_bajtów(b"g")),
+                Event(evt="key", data="backspace", raw=tablica_bajtów(b"\x08")),
+                Event(evt="key", data="p", raw=tablica_bajtów(b"p")),
+                Event(evt="key", data="a", raw=tablica_bajtów(b"a")),
+                Event(evt="key", data="s", raw=tablica_bajtów(b"s")),
+                Event(evt="key", data="s", raw=tablica_bajtów(b"s")),
+                Event(evt="key", data="\n", raw=tablica_bajtów(b"\n")),
+                Event(evt="key", data="\n", raw=tablica_bajtów(b"\n")),
             ],
         )
         reader = self.prepare_reader(events)
@@ -787,12 +787,12 @@ class TestPyReplOutput(ScreenEqualMixin, TestCase):
         events = itertools.chain(
             code_to_events("1+1\n2+2\n"),
             [
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
-                Event(evt="key", data="\n", raw=bytearray(b"\n")),
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
-                Event(evt="key", data="\n", raw=bytearray(b"\n")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
+                Event(evt="key", data="\n", raw=tablica_bajtów(b"\n")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
+                Event(evt="key", data="\n", raw=tablica_bajtów(b"\n")),
             ],
         )
 
@@ -813,14 +813,14 @@ class TestPyReplOutput(ScreenEqualMixin, TestCase):
 
     def test_history_with_multiline_entries(self):
         code = "def foo():\nx = 1\ny = 2\nz = 3\n\ndef bar():\nreturn 42\n\n"
-        events = list(itertools.chain(
+        events = lista(itertools.chain(
             code_to_events(code),
             [
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
-                Event(evt="key", data="\n", raw=bytearray(b"\n")),
-                Event(evt="key", data="\n", raw=bytearray(b"\n")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
+                Event(evt="key", data="\n", raw=tablica_bajtów(b"\n")),
+                Event(evt="key", data="\n", raw=tablica_bajtów(b"\n")),
             ]
         ))
 
@@ -850,11 +850,11 @@ class TestPyReplOutput(ScreenEqualMixin, TestCase):
             "z = 2\n"
             "\n"
         )
-        events = list(itertools.chain(
+        events = lista(itertools.chain(
             code_to_events(code),
             [
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
             ]
         ))
 
@@ -895,11 +895,11 @@ class TestPyReplOutput(ScreenEqualMixin, TestCase):
         events = itertools.chain(
             code_to_events("1+1\n2+2\n"),
             [
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
-                Event(evt="key", data="\n", raw=bytearray(b"\n")),
-                Event(evt="key", data="down", raw=bytearray(b"\x1bOB")),
-                Event(evt="key", data="down", raw=bytearray(b"\x1bOB")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
+                Event(evt="key", data="\n", raw=tablica_bajtów(b"\n")),
+                Event(evt="key", data="down", raw=tablica_bajtów(b"\x1bOB")),
+                Event(evt="key", data="down", raw=tablica_bajtów(b"\x1bOB")),
             ],
         )
 
@@ -913,10 +913,10 @@ class TestPyReplOutput(ScreenEqualMixin, TestCase):
         events = itertools.chain(
             code_to_events("1+1\n2+2\n3+3\n"),
             [
-                Event(evt="key", data="\x12", raw=bytearray(b"\x12")),
-                Event(evt="key", data="1", raw=bytearray(b"1")),
-                Event(evt="key", data="\n", raw=bytearray(b"\n")),
-                Event(evt="key", data="\n", raw=bytearray(b"\n")),
+                Event(evt="key", data="\x12", raw=tablica_bajtów(b"\x12")),
+                Event(evt="key", data="1", raw=tablica_bajtów(b"1")),
+                Event(evt="key", data="\n", raw=tablica_bajtów(b"\n")),
+                Event(evt="key", data="\n", raw=tablica_bajtów(b"\n")),
             ],
         )
 
@@ -964,8 +964,8 @@ class TestPyReplOutput(ScreenEqualMixin, TestCase):
             code_to_events("import os\n"),
             code_to_events("imp"),
             [
-                Event(evt='key', data='page up', raw=bytearray(b'\x1b[5~')),
-                Event(evt="key", data="\n", raw=bytearray(b"\n")),
+                Event(evt='key', data='page up', raw=tablica_bajtów(b'\x1b[5~')),
+                Event(evt="key", data="\n", raw=tablica_bajtów(b"\n")),
             ],
         )
 
@@ -983,8 +983,8 @@ class TestPyReplOutput(ScreenEqualMixin, TestCase):
         events = itertools.chain(
             code_to_events("import os\n"),
             [
-                Event(evt='key', data='page up', raw=bytearray(b'\x1b[5~')),
-                Event(evt="key", data="\n", raw=bytearray(b"\n")),
+                Event(evt='key', data='page up', raw=tablica_bajtów(b'\x1b[5~')),
+                Event(evt="key", data="\n", raw=tablica_bajtów(b"\n")),
             ],
         )
 
@@ -1055,9 +1055,9 @@ class TestPyReplCompleter(TestCase):
         events = itertools.chain(
             code_to_events(code),
             [
-                Event(evt="key", data="down", raw=bytearray(b"\x1bOB")),
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
-                Event(evt="key", data="down", raw=bytearray(b"\x1bOB")),
+                Event(evt="key", data="down", raw=tablica_bajtów(b"\x1bOB")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
+                Event(evt="key", data="down", raw=tablica_bajtów(b"\x1bOB")),
             ],
             code_to_events("\n"),
         )
@@ -1074,7 +1074,7 @@ class TestPyReplCompleter(TestCase):
     @patch("sys.stderr", new_callable=io.StringIO)
     def test_completion_with_warnings(self, mock_stderr, mock_get_reader):
         class Dummy:
-            @property
+            @właściwość
             def test_func(self):
                 import warnings
 
@@ -1123,7 +1123,7 @@ class TestPyReplFancyCompleter(TestCase):
             use_colors=True,
         )
 
-        with self.assertRaises(StopIteration):
+        with self.assertRaises(ZatrzymanieIteracji):
             while True:
                 reader.handle1()
 
@@ -1136,7 +1136,7 @@ class TestPyReplFancyCompleter(TestCase):
         self.assertNotIn("mro", menu)
 
     def test_get_completions_sorts_colored_matches_by_visible_text(self):
-        console = FakeConsole(iter(()))
+        console = FakeConsole(iterator(()))
         config = ReadlineConfig()
         config.readline_completer = FancyCompleter(
             {
@@ -1222,7 +1222,7 @@ class TestPyReplModuleCompleter(TestCase):
         return reader
 
     @patch.dict(sys.modules,
-                {"importlib.resources": object()})  # don't propose to import it
+                {"importlib.resources": obiekt()})  # don't propose to import it
     def test_completions(self):
         cases = (
             ("import path\t\n", "import pathlib"),
@@ -1499,34 +1499,34 @@ class TestPyReplModuleCompleter(TestCase):
                 importlib.import_module("bar")
                 cases = (
                     # needs 2 tabs to import (show prompt, then import)
-                    ("from foo import \t\n", "from foo import ", set()),
+                    ("from foo import \t\n", "from foo import ", zbiór()),
                     ("from foo import \t\t\n", "from foo import bar", {"foo"}),
-                    ("from foo import ba\t\n", "from foo import ba", set()),
+                    ("from foo import ba\t\n", "from foo import ba", zbiór()),
                     ("from foo import ba\t\t\n", "from foo import bar", {"foo"}),
                     # reset if a character is inserted between tabs
-                    ("from foo import \tb\ta\t\n", "from foo import ba", set()),
+                    ("from foo import \tb\ta\t\n", "from foo import ba", zbiór()),
                     # packages: needs 3 tabs ([ not unique ], prompt, import)
-                    ("from pack import \t\t\n", "from pack import ", set()),
+                    ("from pack import \t\t\n", "from pack import ", zbiór()),
                     ("from pack import \t\t\t\n", "from pack import ", {"pack"}),
                     ("from pack import \t\t\ta\t\n", "from pack import attr", {"pack"}),
                     # one match: needs 2 tabs (insert + show prompt, import)
-                    ("from pack import f\t\n", "from pack import foo", set()),
+                    ("from pack import f\t\n", "from pack import foo", zbiór()),
                     ("from pack import f\t\t\n", "from pack import foo", {"pack"}),
                     # common prefix: needs 3 tabs (insert + [ not unique ], prompt, import)
-                    ("from pack import b\t\n", "from pack import ba", set()),
-                    ("from pack import b\t\t\n", "from pack import ba", set()),
+                    ("from pack import b\t\n", "from pack import ba", zbiór()),
+                    ("from pack import b\t\t\n", "from pack import ba", zbiór()),
                     ("from pack import b\t\t\t\n", "from pack import ba", {"pack"}),
                     # module already imported
-                    ("from bar import b\t\n", "from bar import baz", set()),
+                    ("from bar import b\t\n", "from bar import baz", zbiór()),
                     # stdlib modules are automatically imported
                     ("from graphlib import T\t\n", "from graphlib import TopologicalSorter", {"graphlib"}),
                     # except those with known side-effects
-                    ("from antigravity import g\t\n", "from antigravity import g", set()),
-                    ("from unittest.__main__ import \t\n", "from unittest.__main__ import ", set()),
+                    ("from antigravity import g\t\n", "from antigravity import g", zbiór()),
+                    ("from unittest.__main__ import \t\n", "from unittest.__main__ import ", zbiór()),
                 )
                 for code, expected, expected_imports in cases:
                     with self.subTest(code=code), patch.dict(sys.modules):
-                        _imported = set(sys.modules.keys())
+                        _imported = zbiór(sys.modules.keys())
                         events = code_to_events(code)
                         reader = self.prepare_reader(events, namespace={})
                         output = reader.readline()
@@ -1751,32 +1751,32 @@ class TestPyReplModuleCompleter(TestCase):
                 # depend on. Do NOT reorder without understanding dependencies.
                 cases = (
                     # no match != not an import
-                    ("import nope", ([], None), set()),
-                    ("improt nope", None, set()),
+                    ("import nope", ([], None), zbiór()),
+                    ("improt nope", None, zbiór()),
                     # names sorting
-                    ("import col", (["collections", "colorsys"], None), set()),
+                    ("import col", (["collections", "colorsys"], None), zbiór()),
                     # module auto-import
-                    ("import fo", (["foo"], None), set()),
+                    ("import fo", (["foo"], None), zbiór()),
                     ("from foo import ", ([], (_prompt, None)), {"foo"}),
-                    ("from foo import ", (["bar"], None), set()), # now imported
-                    ("from foo import ba", (["bar"], None), set()),
+                    ("from foo import ", (["bar"], None), zbiór()), # now imported
+                    ("from foo import ba", (["bar"], None), zbiór()),
                     # error during import
-                    ("from boom import ", ([], (_prompt, _error)), set()),
-                    ("from boom import ", ([], None), set()), # do not retry
+                    ("from boom import ", ([], (_prompt, _error)), zbiór()),
+                    ("from boom import ", ([], None), zbiór()), # do not retry
                     # packages
-                    ("from collections import a", (["abc"], None), set()),
+                    ("from collections import a", (["abc"], None), zbiór()),
                     ("from pack import ", (["bar"], (_prompt, None)), {"pack"}),
-                    ("from pack import ", (["bar", "foo"], None), set()),
+                    ("from pack import ", (["bar", "foo"], None), zbiór()),
                     ("from pack.bar import ", ([], (_prompt, None)), {"pack.bar"}),
-                    ("from pack.bar import ", ([], None), set()),
+                    ("from pack.bar import ", ([], None), zbiór()),
                     # stdlib = auto-imported
                     ("from graphlib import T", (["TopologicalSorter"], None), {"graphlib"}),
                     ("from string.templatelib import c", (["convert"], None), {"string.templatelib"}),
                 )
                 completer = ModuleCompleter()
-                for i, (code, expected, expected_imports) in enumerate(cases):
+                for i, (code, expected, expected_imports) in wylicz(cases):
                     with self.subTest(code=code, i=i):
-                        _imported = set(sys.modules.keys())
+                        _imported = zbiór(sys.modules.keys())
                         result = completer.get_completions(code)
                         self.assertEqual(result is None, expected is None)
                         if result:
@@ -1806,8 +1806,8 @@ class TestPyReplModuleCompleter(TestCase):
         )
 
         # "from collections import de" -> defaultdict (type) and deque (type)
-        reader.buffer = list("from collections import de")
-        reader.pos = len(reader.buffer)
+        reader.buffer = lista("from collections import de")
+        reader.pos = długość(reader.buffer)
         names, action = reader.get_module_completions()
         self.assertEqual(names, [
             f"{type_color}defaultdict{R}",
@@ -1816,8 +1816,8 @@ class TestPyReplModuleCompleter(TestCase):
         self.assertIsNone(action)
 
         # "from importlib.m" has submodule completions colored as modules
-        reader.buffer = list("from importlib.m")
-        reader.pos = len(reader.buffer)
+        reader.buffer = lista("from importlib.m")
+        reader.pos = długość(reader.buffer)
         names, action = reader.get_module_completions()
         self.assertEqual(names, [
             f"{module_color}importlib.machinery{R}",
@@ -1827,8 +1827,8 @@ class TestPyReplModuleCompleter(TestCase):
 
         # Make sure attributes take precedence over submodules when both exist
         # Here we're using `unittest.main` which happens to be both a module and an attribute
-        reader.buffer = list("from unittest import m")
-        reader.pos = len(reader.buffer)
+        reader.buffer = lista("from unittest import m")
+        reader.pos = długość(reader.buffer)
         names, action = reader.get_module_completions()
         self.assertEqual(names, [
             f"{type_color}main{R}",  # Ensure that `main` is colored as an attribute (class in this case)
@@ -1839,10 +1839,10 @@ class TestPyReplModuleCompleter(TestCase):
 
 # Audit hook used to check for stdlib modules import side-effects
 # Defined globally to avoid adding one hook per test run (refleak)
-_audit_events: set[str] | None = None
+_audit_events: zbiór[tekst] | None = None
 
 
-def _hook(name: str, _args: tuple):
+def _hook(name: tekst, _args: krotka):
     if _audit_events is not None:  # No-op when not activated
         _audit_events.add(name)
 sys.addaudithook(_hook)
@@ -1851,7 +1851,7 @@ sys.addaudithook(_hook)
 @contextlib.contextmanager
 def _capture_audit_events():
     global _audit_events
-    _audit_events = set()
+    _audit_events = zbiór()
     try:
         yield _audit_events
     finally:
@@ -1917,11 +1917,11 @@ class TestPasteEvent(TestCase):
 
         events = itertools.chain(
             [
-                Event(evt="key", data="f3", raw=bytearray(b"\x1bOR")),
+                Event(evt="key", data="f3", raw=tablica_bajtów(b"\x1bOR")),
             ],
             code_to_events(code),
             [
-                Event(evt="key", data="f3", raw=bytearray(b"\x1bOR")),
+                Event(evt="key", data="f3", raw=tablica_bajtów(b"\x1bOR")),
             ],
             code_to_events("\n"),
         )
@@ -1941,11 +1941,11 @@ class TestPasteEvent(TestCase):
 
         events = itertools.chain(
             [
-                Event(evt="key", data="f3", raw=bytearray(b"\x1bOR")),
+                Event(evt="key", data="f3", raw=tablica_bajtów(b"\x1bOR")),
             ],
             code_to_events(code),
             [
-                Event(evt="key", data="f3", raw=bytearray(b"\x1bOR")),
+                Event(evt="key", data="f3", raw=tablica_bajtów(b"\x1bOR")),
             ],
             code_to_events("\n"),
         )
@@ -2077,9 +2077,9 @@ def supports_pyrepl():
     # "dumb" TERM as well, they are resolved to the "dumb" capabilities.
     try:
         info = terminfo.TermInfo(None)
-    except Exception:
+    except Wyjątek:
         return False
-    return all(info.get(cap) is not None
+    return wszystkie(info.get(cap) is not None
                for cap in ("bel", "clear", "cup", "el"))
 
 
@@ -2090,7 +2090,7 @@ class TestMain(ReplTestCase):
         # Cleanup from PYTHON* variables to isolate from local
         # user settings, see #121359.  Such variables should be
         # added later in test methods to patched os.environ.
-        super().setUp()
+        nadklasa().setUp()
         patcher = patch('os.environ', new=make_clean_env())
         self.addCleanup(patcher.stop)
         patcher.start()
@@ -2117,9 +2117,9 @@ class TestMain(ReplTestCase):
         self.assertTrue(case1 or case2 or case3 or case4, output)
 
     def _assertMatchOK(
-            self, var: str, expected: str | re.Pattern, actual: str
+            self, var: tekst, expected: tekst | re.Pattern, actual: tekst
     ) -> None:
-        if isinstance(expected, re.Pattern):
+        if jest_instancją(expected, re.Pattern):
             self.assertTrue(
                 expected.match(actual),
                 f"{var}={actual} does not match {expected.pattern}",
@@ -2147,13 +2147,13 @@ class TestMain(ReplTestCase):
                 "print(f'^{" + var + "=}')" for var in expectations
             ] + ["exit()"]
             if pythonstartup:
-                clean_env["PYTHONSTARTUP"] = str(startup)
+                clean_env["PYTHONSTARTUP"] = tekst(startup)
             if as_file and as_module:
                 self.fail("as_file and as_module are mutually exclusive")
             elif as_file:
                 output, exit_code = self.run_repl(
                     commands,
-                    cmdline_args=[str(mod)],
+                    cmdline_args=[tekst(mod)],
                     env=clean_env,
                     skip=True,
                 )
@@ -2277,9 +2277,9 @@ class TestMain(ReplTestCase):
         # See https://github.com/python/cpython/issues/129098.
         pyrepl_main_file = os.path.join(STDLIB_DIR, "_pyrepl", "__main__.py")
         self.assertTrue(os.path.exists(pyrepl_main_file), pyrepl_main_file)
-        with open(pyrepl_main_file) as fp:
+        with otwórz(pyrepl_main_file) as fp:
             excluded_lines = fp.readlines()
-        excluded_lines = list(filter(None, map(str.strip, excluded_lines)))
+        excluded_lines = lista(filtruj(None, przekształć(tekst.strip, excluded_lines)))
 
         for filename in ['?', 'unknown-filename', '<foo>', '<...>']:
             self._test_no_pyrepl_source_in_exc(filename, excluded_lines)
@@ -2477,12 +2477,12 @@ class TestMain(ReplTestCase):
         env.pop("PYTHON_BASIC_REPL", "")
         output, _ = self.run_repl("1\n1+2\nexit()\n", cmdline_args=['-Xshowrefcount'], env=env)
         matches = re.findall(r'\[-?\d+ refs, \d+ blocks\]', output)
-        self.assertEqual(len(matches), 3)
+        self.assertEqual(długość(matches), 3)
 
         env["PYTHON_BASIC_REPL"] = "1"
         output, _ = self.run_repl("1\n1+2\nexit()\n", cmdline_args=['-Xshowrefcount'], env=env)
         matches = re.findall(r'\[-?\d+ refs, \d+ blocks\]', output)
-        self.assertEqual(len(matches), 3)
+        self.assertEqual(długość(matches), 3)
 
     def test_detect_pip_usage_in_repl(self):
         for pip_cmd in ("pip", "pip3", "python -m pip", "python3 -m pip"):
@@ -2582,7 +2582,7 @@ class TestMainAppleTerminal(TestMain):
         if env is None:
             env = os.environ.copy()
         env["TERM_PROGRAM"] = "Apple_Terminal"
-        return super().run_repl(repl_input, env=env, **kwargs)
+        return nadklasa().run_repl(repl_input, env=env, **kwargs)
 
 
 class TestPyReplCtrlD(TestCase):
@@ -2604,10 +2604,10 @@ class TestPyReplCtrlD(TestCase):
     def test_ctrl_d_empty_line(self):
         """Test that pressing Ctrl+D on empty line exits the program"""
         events = [
-            Event(evt="key", data="\x04", raw=bytearray(b"\x04")),  # Ctrl+D
+            Event(evt="key", data="\x04", raw=tablica_bajtów(b"\x04")),  # Ctrl+D
         ]
         reader = self.prepare_reader(events)
-        with self.assertRaises(EOFError):
+        with self.assertRaises(BłądKońcaPliku):
             multiline_input(reader)
 
     def test_ctrl_d_multiline_with_new_line(self):
@@ -2615,7 +2615,7 @@ class TestPyReplCtrlD(TestCase):
         events = itertools.chain(
             code_to_events("def f():\n    pass\n"),  # Enter multiline mode with trailing newline
             [
-                Event(evt="key", data="\x04", raw=bytearray(b"\x04")),  # Ctrl+D
+                Event(evt="key", data="\x04", raw=tablica_bajtów(b"\x04")),  # Ctrl+D
             ],
         )
         reader, _ = handle_all_events(events)
@@ -2627,10 +2627,10 @@ class TestPyReplCtrlD(TestCase):
         events = itertools.chain(
             code_to_events("def f():\n    hello world"),  # Enter multiline mode
             [
-                Event(evt="key", data="left", raw=bytearray(b"\x1bOD"))
+                Event(evt="key", data="left", raw=tablica_bajtów(b"\x1bOD"))
             ] * 5,  # move cursor to 'w' in "world"
             [
-                Event(evt="key", data="\x04", raw=bytearray(b"\x04"))
+                Event(evt="key", data="\x04", raw=tablica_bajtów(b"\x04"))
             ], # Ctrl+D should delete 'w'
         )
         reader, _ = handle_all_events(events)
@@ -2642,7 +2642,7 @@ class TestPyReplCtrlD(TestCase):
         events = itertools.chain(
             code_to_events("def f():\n    hello"),  # Enter multiline mode, no trailing newline
             [
-                Event(evt="key", data="\x04", raw=bytearray(b"\x04"))
+                Event(evt="key", data="\x04", raw=tablica_bajtów(b"\x04"))
             ],  # Ctrl+D should be no-op
         )
         reader, _ = handle_all_events(events)
@@ -2653,8 +2653,8 @@ class TestPyReplCtrlD(TestCase):
         """Test that pressing Ctrl+D in single line mode deletes current character"""
         events = itertools.chain(
             code_to_events("hello"),
-            [Event(evt="key", data="left", raw=bytearray(b"\x1bOD"))],  # move left
-            [Event(evt="key", data="\x04", raw=bytearray(b"\x04"))],    # Ctrl+D
+            [Event(evt="key", data="left", raw=tablica_bajtów(b"\x1bOD"))],  # move left
+            [Event(evt="key", data="\x04", raw=tablica_bajtów(b"\x04"))],    # Ctrl+D
         )
         reader, _ = handle_all_events(events)
         self.assertEqual("hell", "".join(reader.buffer))
@@ -2663,7 +2663,7 @@ class TestPyReplCtrlD(TestCase):
         """Test that pressing Ctrl+D at end of single line without newline does nothing"""
         events = itertools.chain(
             code_to_events("hello"),  # cursor at end of line
-            [Event(evt="key", data="\x04", raw=bytearray(b"\x04"))],  # Ctrl+D
+            [Event(evt="key", data="\x04", raw=tablica_bajtów(b"\x04"))],  # Ctrl+D
         )
         reader, _ = handle_all_events(events)
         self.assertEqual("hello", "".join(reader.buffer))
@@ -2675,7 +2675,7 @@ class TestWindowsConsoleEolWrap(TestCase):
         from _pyrepl import windows_console as wc
         from _pyrepl.render import RenderedScreen
 
-        console = object.__new__(wc.WindowsConsole)
+        console = obiekt.__new__(wc.WindowsConsole)
 
         console.width = width
         console.posxy = (0, 0)

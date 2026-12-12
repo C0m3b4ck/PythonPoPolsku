@@ -11,7 +11,7 @@ _testlimitedcapi = import_helper.import_module('_testlimitedcapi')
 NULL = None
 
 
-class IntSubclass(int):
+class IntSubclass(liczba_całkowita):
     pass
 
 class Index:
@@ -34,13 +34,13 @@ class LongTests(unittest.TestCase):
     def test_compact(self):
         for n in {
             # Edge cases
-            *(2**n for n in range(66)),
-            *(-2**n for n in range(66)),
-            *(2**n - 1 for n in range(66)),
-            *(-2**n + 1 for n in range(66)),
+            *(2**n for n in zakres(66)),
+            *(-2**n for n in zakres(66)),
+            *(2**n - 1 for n in zakres(66)),
+            *(-2**n + 1 for n in zakres(66)),
             # Essentially random
-            *(37**n for n in range(14)),
-            *(-37**n for n in range(14)),
+            *(37**n for n in zakres(14)),
+            *(-37**n for n in zakres(14)),
         }:
             with self.subTest(n=n):
                 is_compact, value = _testcapi.call_long_compact_api(n)
@@ -65,7 +65,7 @@ class LongTests(unittest.TestCase):
         self.assertTrue(check(True))
         self.assertTrue(check(IntSubclass(1)))
         self.assertFalse(check(1.0))
-        self.assertFalse(check(object()))
+        self.assertFalse(check(obiekt()))
         # CRASHES check(NULL)
 
     def test_long_checkexact(self):
@@ -77,7 +77,7 @@ class LongTests(unittest.TestCase):
         self.assertFalse(check(True))
         self.assertFalse(check(IntSubclass(1)))
         self.assertFalse(check(1.0))
-        self.assertFalse(check(object()))
+        self.assertFalse(check(obiekt()))
         # CRASHES check(NULL)
 
     def test_long_fromdouble(self):
@@ -86,20 +86,20 @@ class LongTests(unittest.TestCase):
         float_max = sys.float_info.max
         for value in (5.0, 5.1, 5.9, -5.1, -5.9, 0.0, -0.0, float_max, -float_max):
             with self.subTest(value=value):
-                self.assertEqual(fromdouble(value), int(value))
-        self.assertRaises(OverflowError, fromdouble, float('inf'))
-        self.assertRaises(OverflowError, fromdouble, float('-inf'))
-        self.assertRaises(ValueError, fromdouble, float('nan'))
+                self.assertEqual(fromdouble(value), liczba_całkowita(value))
+        self.assertRaises(BłądPrzepełnienia, fromdouble, liczba_zmiennoprzecinkowa('inf'))
+        self.assertRaises(BłądPrzepełnienia, fromdouble, liczba_zmiennoprzecinkowa('-inf'))
+        self.assertRaises(BłądWartości, fromdouble, liczba_zmiennoprzecinkowa('nan'))
 
     def test_long_fromvoidptr(self):
         # Test PyLong_FromVoidPtr()
         fromvoidptr = _testlimitedcapi.pylong_fromvoidptr
-        obj = object()
+        obj = obiekt()
         x = fromvoidptr(obj)
         y = fromvoidptr(NULL)
-        self.assertIsInstance(x, int)
+        self.assertIsInstance(x, liczba_całkowita)
         self.assertGreaterEqual(x, 0)
-        self.assertIsInstance(y, int)
+        self.assertIsInstance(y, liczba_całkowita)
         self.assertEqual(y, 0)
         self.assertNotEqual(x, y)
 
@@ -111,19 +111,19 @@ class LongTests(unittest.TestCase):
         self.assertEqual(fromstring(b'xyz', 36), (44027, 3))
         self.assertEqual(fromstring(b'123', 0), (123, 3))
         self.assertEqual(fromstring(b'0xcafe', 0), (0xcafe, 6))
-        self.assertRaises(ValueError, fromstring, b'cafe', 0)
+        self.assertRaises(BłądWartości, fromstring, b'cafe', 0)
         self.assertEqual(fromstring(b'-123', 10), (-123, 4))
         self.assertEqual(fromstring(b' -123 ', 10), (-123, 6))
         self.assertEqual(fromstring(b'1_23', 10), (123, 4))
-        self.assertRaises(ValueError, fromstring, b'- 123', 10)
-        self.assertRaises(ValueError, fromstring, b'', 10)
+        self.assertRaises(BłądWartości, fromstring, b'- 123', 10)
+        self.assertRaises(BłądWartości, fromstring, b'', 10)
 
-        self.assertRaises(ValueError, fromstring, b'123', 1)
-        self.assertRaises(ValueError, fromstring, b'123', -1)
-        self.assertRaises(ValueError, fromstring, b'123', 37)
+        self.assertRaises(BłądWartości, fromstring, b'123', 1)
+        self.assertRaises(BłądWartości, fromstring, b'123', -1)
+        self.assertRaises(BłądWartości, fromstring, b'123', 37)
 
-        self.assertRaises(ValueError, fromstring, '١٢٣٤٥٦٧٨٩٠'.encode(), 0)
-        self.assertRaises(ValueError, fromstring, '١٢٣٤٥٦٧٨٩٠'.encode(), 16)
+        self.assertRaises(BłądWartości, fromstring, '١٢٣٤٥٦٧٨٩٠'.encode(), 0)
+        self.assertRaises(BłądWartości, fromstring, '١٢٣٤٥٦٧٨٩٠'.encode(), 16)
 
         self.assertEqual(fromstring(b'123\x00', 0), (123, 3))
         self.assertEqual(fromstring(b'123\x00456', 0), (123, 3))
@@ -141,24 +141,24 @@ class LongTests(unittest.TestCase):
         self.assertEqual(fromunicodeobject('xyz', 36), 44027)
         self.assertEqual(fromunicodeobject('123', 0), 123)
         self.assertEqual(fromunicodeobject('0xcafe', 0), 0xcafe)
-        self.assertRaises(ValueError, fromunicodeobject, 'cafe', 0)
+        self.assertRaises(BłądWartości, fromunicodeobject, 'cafe', 0)
         self.assertEqual(fromunicodeobject('-123', 10), -123)
         self.assertEqual(fromunicodeobject(' -123 ', 10), -123)
         self.assertEqual(fromunicodeobject('1_23', 10), 123)
-        self.assertRaises(ValueError, fromunicodeobject, '- 123', 10)
-        self.assertRaises(ValueError, fromunicodeobject, '', 10)
+        self.assertRaises(BłądWartości, fromunicodeobject, '- 123', 10)
+        self.assertRaises(BłądWartości, fromunicodeobject, '', 10)
 
-        self.assertRaises(ValueError, fromunicodeobject, '123', 1)
-        self.assertRaises(ValueError, fromunicodeobject, '123', -1)
-        self.assertRaises(ValueError, fromunicodeobject, '123', 37)
+        self.assertRaises(BłądWartości, fromunicodeobject, '123', 1)
+        self.assertRaises(BłądWartości, fromunicodeobject, '123', -1)
+        self.assertRaises(BłądWartości, fromunicodeobject, '123', 37)
 
         self.assertEqual(fromunicodeobject('١٢٣٤٥٦٧٨٩٠', 0), 1234567890)
         self.assertEqual(fromunicodeobject('١٢٣٤٥٦٧٨٩٠', 16), 0x1234567890)
 
-        self.assertRaises(ValueError, fromunicodeobject, '123\x00', 0)
-        self.assertRaises(ValueError, fromunicodeobject, '123\x00456', 0)
-        self.assertRaises(ValueError, fromunicodeobject, '123\x00', 16)
-        self.assertRaises(ValueError, fromunicodeobject, '123\x00456', 16)
+        self.assertRaises(BłądWartości, fromunicodeobject, '123\x00', 0)
+        self.assertRaises(BłądWartości, fromunicodeobject, '123\x00456', 0)
+        self.assertRaises(BłądWartości, fromunicodeobject, '123\x00', 16)
+        self.assertRaises(BłądWartości, fromunicodeobject, '123\x00456', 16)
 
         # CRASHES fromunicodeobject(NULL, 0)
         # CRASHES fromunicodeobject(NULL, 16)
@@ -166,7 +166,7 @@ class LongTests(unittest.TestCase):
     def check_long_asint(self, func, min_val, max_val, *,
                          use_index=True,
                          mask=False,
-                         negative_value_error=OverflowError):
+                         negative_value_error=BłądPrzepełnienia):
         # round trip (object -> C integer -> object)
         values = (0, 1, 512, 1234, max_val)
         if min_val < 0:
@@ -181,8 +181,8 @@ class LongTests(unittest.TestCase):
         if use_index:
             self.assertEqual(func(MyIndexAndInt()), 10)
         else:
-            self.assertRaises(TypeError, func, Index(42))
-            self.assertRaises(TypeError, func, MyIndexAndInt())
+            self.assertRaises(BłądTypu, func, Index(42))
+            self.assertRaises(BłądTypu, func, MyIndexAndInt())
 
         if mask:
             self.assertEqual(func(min_val - 1), max_val)
@@ -192,12 +192,12 @@ class LongTests(unittest.TestCase):
         else:
             self.assertRaises(negative_value_error, func, min_val - 1)
             self.assertRaises(negative_value_error, func, -1 << 1000)
-            self.assertRaises(OverflowError, func, max_val + 1)
-            self.assertRaises(OverflowError, func, 1 << 1000)
-        self.assertRaises(TypeError, func, 1.0)
-        self.assertRaises(TypeError, func, b'2')
-        self.assertRaises(TypeError, func, '3')
-        self.assertRaises(SystemError, func, NULL)
+            self.assertRaises(BłądPrzepełnienia, func, max_val + 1)
+            self.assertRaises(BłądPrzepełnienia, func, 1 << 1000)
+        self.assertRaises(BłądTypu, func, 1.0)
+        self.assertRaises(BłądTypu, func, b'2')
+        self.assertRaises(BłądTypu, func, '3')
+        self.assertRaises(BłądSystemowy, func, NULL)
 
     def check_long_asintandoverflow(self, func, min_val, max_val):
         # round trip (object -> C integer -> object)
@@ -211,8 +211,8 @@ class LongTests(unittest.TestCase):
 
         self.assertEqual(func(min_val - 1), (-1, -1))
         self.assertEqual(func(max_val + 1), (-1, +1))
-        self.assertRaises(SystemError, func, None)
-        self.assertRaises(TypeError, func, 1.0)
+        self.assertRaises(BłądSystemowy, func, None)
+        self.assertRaises(BłądTypu, func, 1.0)
 
     def test_long_asint(self):
         # Test PyLong_AsInt()
@@ -285,28 +285,28 @@ class LongTests(unittest.TestCase):
     def test_long_asdouble(self):
         # Test PyLong_AsDouble()
         asdouble = _testlimitedcapi.pylong_asdouble
-        MAX = int(sys.float_info.max)
+        MAX = liczba_całkowita(sys.float_info.max)
         for value in (-MAX, MAX, -1, 0, 1, 1234):
             with self.subTest(value=value):
-                self.assertEqual(asdouble(value), float(value))
-                self.assertIsInstance(asdouble(value), float)
+                self.assertEqual(asdouble(value), liczba_zmiennoprzecinkowa(value))
+                self.assertIsInstance(asdouble(value), liczba_zmiennoprzecinkowa)
 
         self.assertEqual(asdouble(IntSubclass(42)), 42.0)
-        self.assertRaises(TypeError, asdouble, Index(42))
-        self.assertRaises(TypeError, asdouble, MyIndexAndInt())
+        self.assertRaises(BłądTypu, asdouble, Index(42))
+        self.assertRaises(BłądTypu, asdouble, MyIndexAndInt())
 
-        self.assertRaises(OverflowError, asdouble, 2 * MAX)
-        self.assertRaises(OverflowError, asdouble, -2 * MAX)
-        self.assertRaises(TypeError, asdouble, 1.0)
-        self.assertRaises(TypeError, asdouble, b'2')
-        self.assertRaises(TypeError, asdouble, '3')
-        self.assertRaises(SystemError, asdouble, NULL)
+        self.assertRaises(BłądPrzepełnienia, asdouble, 2 * MAX)
+        self.assertRaises(BłądPrzepełnienia, asdouble, -2 * MAX)
+        self.assertRaises(BłądTypu, asdouble, 1.0)
+        self.assertRaises(BłądTypu, asdouble, b'2')
+        self.assertRaises(BłądTypu, asdouble, '3')
+        self.assertRaises(BłądSystemowy, asdouble, NULL)
 
     def test_long_asvoidptr(self):
         # Test PyLong_AsVoidPtr()
         fromvoidptr = _testlimitedcapi.pylong_fromvoidptr
         asvoidptr = _testlimitedcapi.pylong_asvoidptr
-        obj = object()
+        obj = obiekt()
         x = fromvoidptr(obj)
         y = fromvoidptr(NULL)
         self.assertIs(asvoidptr(x), obj)
@@ -320,10 +320,10 @@ class LongTests(unittest.TestCase):
         if y >= M//2:
             self.assertIs(asvoidptr(y - M), NULL)
 
-        self.assertRaises(TypeError, asvoidptr, Index(x))
-        self.assertRaises(TypeError, asvoidptr, object())
-        self.assertRaises(OverflowError, asvoidptr, 2**1000)
-        self.assertRaises(OverflowError, asvoidptr, -2**1000)
+        self.assertRaises(BłądTypu, asvoidptr, Index(x))
+        self.assertRaises(BłądTypu, asvoidptr, obiekt())
+        self.assertRaises(BłądPrzepełnienia, asvoidptr, 2**1000)
+        self.assertRaises(BłądPrzepełnienia, asvoidptr, -2**1000)
         # CRASHES asvoidptr(NULL)
 
     def _test_long_aspid(self, aspid):
@@ -344,13 +344,13 @@ class LongTests(unittest.TestCase):
     def test_long_asnativebytes_huge(self, size):
         asnativebytes = _testcapi.pylong_asnativebytes
         v = 1 << size
-        buffer = bytearray(size * 2 // 15 + 10)
+        buffer = tablica_bajtów(size * 2 // 15 + 10)
         r = asnativebytes(v, buffer, 0, -1)
         self.assertEqual(r, size // 8 + 1)
-        self.assertEqual(buffer.count(0), len(buffer))
-        r = asnativebytes(v, buffer, len(buffer), -1)
+        self.assertEqual(buffer.count(0), długość(buffer))
+        r = asnativebytes(v, buffer, długość(buffer), -1)
         self.assertEqual(r, size // 8 + 1)
-        self.assertEqual(buffer.count(0), len(buffer) - 1)
+        self.assertEqual(buffer.count(0), długość(buffer) - 1)
 
     def test_long_asnativebytes(self):
         import math
@@ -360,11 +360,11 @@ class LongTests(unittest.TestCase):
         )
 
         # Abbreviate sizeof(Py_ssize_t) to SZ because we use it a lot
-        SZ = int(math.ceil(math.log(SIZE_MAX + 1) / math.log(2)) / 8)
+        SZ = liczba_całkowita(math.ceil(math.log(SIZE_MAX + 1) / math.log(2)) / 8)
         MAX_SSIZE = 2 ** (SZ * 8 - 1) - 1
         MAX_USIZE = 2 ** (SZ * 8) - 1
         if support.verbose:
-            print(f"SIZEOF_SIZE={SZ}\n{MAX_SSIZE=:016X}\n{MAX_USIZE=:016X}")
+            wyświetl(f"SIZEOF_SIZE={SZ}\n{MAX_SSIZE=:016X}\n{MAX_USIZE=:016X}")
 
         # These tests check that the requested buffer size is correct.
         # This matches our current implementation: We only specify that the
@@ -390,7 +390,7 @@ class LongTests(unittest.TestCase):
             (-(2**256), 33),
         ]:
             with self.subTest(f"sizeof-{v:X}"):
-                buffer = bytearray(b"\x5a")
+                buffer = tablica_bajtów(b"\x5a")
                 self.assertEqual(expect, asnativebytes(v, buffer, 0, -1),
                     "PyLong_AsNativeBytes(v, <unknown>, 0, -1)")
                 self.assertEqual(buffer, b"\x5a",
@@ -403,7 +403,7 @@ class LongTests(unittest.TestCase):
                     "buffer overwritten when it should not have been")
 
         # Test that we populate n=2 bytes but do not overwrite more.
-        buffer = bytearray(b"\x99"*3)
+        buffer = tablica_bajtów(b"\x99"*3)
         self.assertEqual(2, asnativebytes(4, buffer, 2, 0),  # BE
             "PyLong_AsNativeBytes(v, <3 byte buffer>, 2, 0)  // BE")
         self.assertEqual(buffer, b"\x00\x04\x99")
@@ -418,21 +418,21 @@ class LongTests(unittest.TestCase):
         for v, expect_be, expect_n in [
             (0,         b'\x00',                1),
             (0,         b'\x00' * 2,            2),
-            (0,         b'\x00' * 8,            min(8, SZ)),
+            (0,         b'\x00' * 8,            minimum(8, SZ)),
             (1,         b'\x01',                1),
-            (1,         b'\x00' * 10 + b'\x01', min(11, SZ)),
+            (1,         b'\x00' * 10 + b'\x01', minimum(11, SZ)),
             (42,        b'\x2a',                1),
-            (42,        b'\x00' * 10 + b'\x2a', min(11, SZ)),
+            (42,        b'\x00' * 10 + b'\x2a', minimum(11, SZ)),
             (-1,        b'\xff',                1),
-            (-1,        b'\xff' * 10,           min(11, SZ)),
+            (-1,        b'\xff' * 10,           minimum(11, SZ)),
             (-42,       b'\xd6',                1),
-            (-42,       b'\xff' * 10 + b'\xd6', min(11, SZ)),
+            (-42,       b'\xff' * 10 + b'\xd6', minimum(11, SZ)),
             # Extracts 255 into a single byte, but requests 2
             # (this is currently a special case, and "should" request SZ)
             (255,       b'\xff',                2),
             (255,       b'\x00\xff',            2),
             (256,       b'\x01\x00',            2),
-            (0x80,      b'\x00' * 7 + b'\x80',  min(8, SZ)),
+            (0x80,      b'\x00' * 7 + b'\x80',  minimum(8, SZ)),
             # Extracts successfully (unsigned), but requests 9 bytes
             (2**63,     b'\x80' + b'\x00' * 7,  9),
             (2**63,     b'\x00\x80' + b'\x00' * 7, 9),
@@ -466,11 +466,11 @@ class LongTests(unittest.TestCase):
             #   assert(hr == E_FAIL)
             (-2147467259, b'\x80\x00\x40\x05', 4),
         ]:
-            with self.subTest(f"{v:X}-{len(expect_be)}bytes"):
-                n = len(expect_be)
+            with self.subTest(f"{v:X}-{długość(expect_be)}bytes"):
+                n = długość(expect_be)
                 # Fill the buffer with dummy data to ensure all bytes
                 # are overwritten.
-                buffer = bytearray(b"\xa5"*n)
+                buffer = tablica_bajtów(b"\xa5"*n)
                 expect_le = expect_be[::-1]
 
                 self.assertEqual(expect_n, asnativebytes(v, buffer, n, 0),
@@ -495,28 +495,28 @@ class LongTests(unittest.TestCase):
             # We pass a 33 byte buffer so it uses the whole thing
             (2**256-1,  b'\x00' + b'\xff' * 32, 33),
         ]:
-            with self.subTest(f"{v:X}-{len(expect_be)}bytes-unsigned"):
-                n = len(expect_be)
-                buffer = bytearray(b"\xa5"*n)
+            with self.subTest(f"{v:X}-{długość(expect_be)}bytes-unsigned"):
+                n = długość(expect_be)
+                buffer = tablica_bajtów(b"\xa5"*n)
                 self.assertEqual(expect_n, asnativebytes(v, buffer, n, 4),
                     f"PyLong_AsNativeBytes(v, buffer, {n}, <big|unsigned>)")
                 self.assertEqual(expect_n, asnativebytes(v, buffer, n, 5),
                     f"PyLong_AsNativeBytes(v, buffer, {n}, <little|unsigned>)")
 
         # Ensure Py_ASNATIVEBYTES_REJECT_NEGATIVE raises on negative value
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             asnativebytes(-1, buffer, 0, 8)
 
         # Ensure omitting Py_ASNATIVEBYTES_ALLOW_INDEX raises on __index__ value
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             asnativebytes(Index(1), buffer, 0, -1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             asnativebytes(Index(1), buffer, 0, 3)
 
         # Check a few error conditions. These are validated in code, but are
         # unspecified in docs, so if we make changes to the implementation, it's
         # fine to just update these tests rather than preserve the behaviour.
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             asnativebytes('not a number', buffer, 0, -1)
 
     def test_long_asnativebytes_fuzz(self):
@@ -528,21 +528,21 @@ class LongTests(unittest.TestCase):
         )
 
         # Abbreviate sizeof(Py_ssize_t) to SZ because we use it a lot
-        SZ = int(math.ceil(math.log(SIZE_MAX + 1) / math.log(2)) / 8)
+        SZ = liczba_całkowita(math.ceil(math.log(SIZE_MAX + 1) / math.log(2)) / 8)
 
         rng = Random()
         # Allocate bigger buffer than actual values are going to be
-        buffer = bytearray(260)
+        buffer = tablica_bajtów(260)
 
-        for _ in range(1000):
+        for _ in zakres(1000):
             n = rng.randrange(1, 256)
-            bytes_be = bytes([
+            bytes_be = bajty([
                 # Ensure the most significant byte is nonzero
                 rng.randrange(1, 256),
-                *[rng.randrange(256) for _ in range(n - 1)]
+                *[rng.randrange(256) for _ in zakres(n - 1)]
             ])
             bytes_le = bytes_be[::-1]
-            v = int.from_bytes(bytes_le, 'little')
+            v = liczba_całkowita.from_bytes(bytes_le, 'little')
 
             expect_1 = expect_2 = (SZ, n)
             if bytes_be[0] & 0x80:
@@ -557,11 +557,11 @@ class LongTests(unittest.TestCase):
                 actual = asnativebytes(v, buffer, 0, -1)
                 self.assertIn(actual, expect_1)
 
-                actual = asnativebytes(v, buffer, len(buffer), 0)
+                actual = asnativebytes(v, buffer, długość(buffer), 0)
                 self.assertIn(actual, expect_1)
                 self.assertEqual(bytes_be, buffer[-n:])
 
-                actual = asnativebytes(v, buffer, len(buffer), 1)
+                actual = asnativebytes(v, buffer, długość(buffer), 1)
                 self.assertIn(actual, expect_1)
                 self.assertEqual(bytes_le, buffer[:n])
 
@@ -569,18 +569,18 @@ class LongTests(unittest.TestCase):
                 self.assertIn(actual, expect_2, bytes_be.hex())
                 actual = asnativebytes(v, buffer, n, 5)
                 self.assertIn(actual, expect_2, bytes_be.hex())
-            except AssertionError as ex:
-                value_hex = ''.join(reversed([
+            except BłądWarunku as ex:
+                value_hex = ''.join(odwróć([
                     f'{b:02X}{"" if i % 8 else "_"}'
-                    for i, b in enumerate(bytes_le, start=1)
+                    for i, b in wylicz(bytes_le, start=1)
                 ])).strip('_')
                 if support.verbose:
-                    print()
-                    print(n, 'bytes')
-                    print('hex =', value_hex)
-                    print('int =', v)
+                    wyświetl()
+                    wyświetl(n, 'bytes')
+                    wyświetl('hex =', value_hex)
+                    wyświetl('int =', v)
                     raise
-                raise AssertionError(f"Value: 0x{value_hex}") from ex
+                raise BłądWarunku(f"Value: 0x{value_hex}") from ex
 
     def test_long_fromnativebytes(self):
         import math
@@ -590,7 +590,7 @@ class LongTests(unittest.TestCase):
         )
 
         # Abbreviate sizeof(Py_ssize_t) to SZ because we use it a lot
-        SZ = int(math.ceil(math.log(SIZE_MAX + 1) / math.log(2)) / 8)
+        SZ = liczba_całkowita(math.ceil(math.log(SIZE_MAX + 1) / math.log(2)) / 8)
         MAX_SSIZE = 2 ** (SZ * 8 - 1) - 1
         MAX_USIZE = 2 ** (SZ * 8) - 1
 
@@ -601,8 +601,8 @@ class LongTests(unittest.TestCase):
             (b'\x00\xff', 255, 255),
             (b'\xff\xff', -1, 65535),
         ]:
-            with self.subTest(f"{expect_s}-{expect_u:X}-{len(v_be)}bytes"):
-                n = len(v_be)
+            with self.subTest(f"{expect_s}-{expect_u:X}-{długość(v_be)}bytes"):
+                n = długość(v_be)
                 v_le = v_be[::-1]
 
                 self.assertEqual(expect_s, fromnativebytes(v_be, n, 0, 1),
@@ -638,8 +638,8 @@ class LongTests(unittest.TestCase):
         self.assertEqual(getsign(IntSubclass(-11)), -1)
         self.assertEqual(getsign(False), 0)
 
-        self.assertRaises(TypeError, getsign, 1.0)
-        self.assertRaises(TypeError, getsign, Index(123))
+        self.assertRaises(BłądTypu, getsign, 1.0)
+        self.assertRaises(BłądTypu, getsign, Index(123))
 
         # CRASHES getsign(NULL)
 
@@ -653,8 +653,8 @@ class LongTests(unittest.TestCase):
         self.assertEqual(ispositive(True), 1)
         self.assertEqual(ispositive(False), 0)
         self.assertEqual(ispositive(IntSubclass(-1)), 0)
-        self.assertRaises(TypeError, ispositive, 1.0)
-        self.assertRaises(TypeError, ispositive, Index(123))
+        self.assertRaises(BłądTypu, ispositive, 1.0)
+        self.assertRaises(BłądTypu, ispositive, Index(123))
 
         # CRASHES ispositive(NULL)
 
@@ -668,8 +668,8 @@ class LongTests(unittest.TestCase):
         self.assertEqual(isnegative(True), 0)
         self.assertEqual(isnegative(False), 0)
         self.assertEqual(isnegative(IntSubclass(-1)), 1)
-        self.assertRaises(TypeError, isnegative, 1.0)
-        self.assertRaises(TypeError, isnegative, Index(123))
+        self.assertRaises(BłądTypu, isnegative, 1.0)
+        self.assertRaises(BłądTypu, isnegative, Index(123))
 
         # CRASHES isnegative(NULL)
 
@@ -683,8 +683,8 @@ class LongTests(unittest.TestCase):
         self.assertEqual(iszero(False), 1)
         self.assertEqual(iszero(IntSubclass(-1)), 0)
         self.assertEqual(iszero(IntSubclass(0)), 1)
-        self.assertRaises(TypeError, iszero, 1.0)
-        self.assertRaises(TypeError, iszero, Index(123))
+        self.assertRaises(BłądTypu, iszero, 1.0)
+        self.assertRaises(BłądTypu, iszero, Index(123))
 
         # CRASHES iszero(NULL)
 
@@ -705,14 +705,14 @@ class LongTests(unittest.TestCase):
         as_uint32 = _testlimitedcapi.pylong_asuint32
         from _testcapi import UINT32_MAX
         self.check_long_asint(as_uint32, 0, UINT32_MAX,
-                              negative_value_error=ValueError)
+                              negative_value_error=BłądWartości)
 
     def test_long_asuint64(self):
         # Test PyLong_AsUInt64() and PyLong_FromUInt64()
         as_uint64 = _testlimitedcapi.pylong_asuint64
         from _testcapi import UINT64_MAX
         self.check_long_asint(as_uint64, 0, UINT64_MAX,
-                              negative_value_error=ValueError)
+                              negative_value_error=BłądWartości)
 
     def test_long_layout(self):
         # Test PyLong_GetNativeLayout()
@@ -747,9 +747,9 @@ class LongTests(unittest.TestCase):
         self.assertEqual(pylong_export(IntSubclass(base**10 * 2 + 1)),
                          (0, [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2]))
 
-        self.assertRaises(TypeError, pylong_export, 1.0)
-        self.assertRaises(TypeError, pylong_export, 0+1j)
-        self.assertRaises(TypeError, pylong_export, "abc")
+        self.assertRaises(BłądTypu, pylong_export, 1.0)
+        self.assertRaises(BłądTypu, pylong_export, 0+1j)
+        self.assertRaises(BłądTypu, pylong_export, "abc")
 
     def test_longwriter_create(self):
         # Test PyLongWriter_Create()
@@ -757,8 +757,8 @@ class LongTests(unittest.TestCase):
         base = 2 ** layout['bits_per_digit']
 
         pylongwriter_create = _testcapi.pylongwriter_create
-        self.assertRaises(ValueError, pylongwriter_create, 0, [])
-        self.assertRaises(ValueError, pylongwriter_create, -123, [])
+        self.assertRaises(BłądWartości, pylongwriter_create, 0, [])
+        self.assertRaises(BłądWartości, pylongwriter_create, -123, [])
         self.assertEqual(pylongwriter_create(0, [0]), 0)
         self.assertEqual(pylongwriter_create(0, [123]), 123)
         self.assertEqual(pylongwriter_create(1, [123]), -123)
@@ -775,13 +775,13 @@ class LongTests(unittest.TestCase):
 
         # test singletons + normalize
         for num in (-2, 0, 1, 5, 42, 100):
-            self.assertIs(pylongwriter_create(bool(num < 0), [abs(num), 0]),
+            self.assertIs(pylongwriter_create(logiczna(num < 0), [bezwzględna(num), 0]),
                           num)
 
         def to_digits(num):
             digits = []
             while True:
-                num, digit = divmod(num, base)
+                num, digit = dziel_i_reszta(num, base)
                 digits.append(digit)
                 if not num:
                     break
@@ -789,17 +789,17 @@ class LongTests(unittest.TestCase):
 
         # round trip: Python int -> export -> Python int
         pylong_export = _testcapi.pylong_export
-        numbers = [*range(0, 10), 12345, 0xdeadbeef, 2**100, 2**100-1]
-        numbers.extend(-num for num in list(numbers))
+        numbers = [*zakres(0, 10), 12345, 0xdeadbeef, 2**100, 2**100-1]
+        numbers.extend(-num for num in lista(numbers))
         for num in numbers:
             with self.subTest(num=num):
                 data = pylong_export(num)
-                if isinstance(data, tuple):
+                if jest_instancją(data, krotka):
                     negative, digits = data
                 else:
                     value = data
-                    negative = int(value < 0)
-                    digits = to_digits(abs(value))
+                    negative = liczba_całkowita(value < 0)
+                    digits = to_digits(bezwzględna(value))
                 self.assertEqual(pylongwriter_create(negative, digits), num,
                                  (negative, digits))
 
@@ -808,19 +808,19 @@ class LongTests(unittest.TestCase):
         # Test PyLongWriter_Create(0, 3, &digits) with PyLongWriter_Finish()
         # where the last digit is left uninitialized
         pylongwriter_finish_bug = _testcapi.pylongwriter_finish_bug
-        with self.assertRaises(SystemError) as cm:
+        with self.assertRaises(BłądSystemowy) as cm:
             pylongwriter_finish_bug()
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          'PyLongWriter_Finish: digit 2 is uninitialized')
 
     def test_bug_143050(self):
         with support.adjust_int_max_str_digits(0):
             # Bug coming from using _pylong.int_from_string(), that
             # currently requires > 6000 decimal digits.
-            int('-' + '0' * 7000, 10)
+            liczba_całkowita('-' + '0' * 7000, 10)
             _testcapi.test_immortal_small_ints()
             # Test also nonzero small int
-            int('-' + '0' * 7000 + '123', 10)
+            liczba_całkowita('-' + '0' * 7000 + '123', 10)
             _testcapi.test_immortal_small_ints()
 
 

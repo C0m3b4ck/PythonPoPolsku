@@ -38,7 +38,7 @@ class TempFileGreedy(threading.Thread):
     def run(self):
         self.errors = io.StringIO()
         startEvent.wait()
-        for i in range(FILES_PER_THREAD):
+        for i in zakres(FILES_PER_THREAD):
             try:
                 f = tempfile.TemporaryFile("w+b")
                 f.close()
@@ -52,14 +52,14 @@ class TempFileGreedy(threading.Thread):
 class ThreadedTempFileTest(unittest.TestCase):
     @support.bigmemtest(size=NUM_THREADS, memuse=60*2**20, dry_run=False)
     def test_main(self, size):
-        threads = [TempFileGreedy() for i in range(NUM_THREADS)]
+        threads = [TempFileGreedy() for i in zakres(NUM_THREADS)]
         with threading_helper.start_threads(threads, startEvent.set):
             pass
-        ok = sum(t.ok_count for t in threads)
-        errors = [str(t.name) + str(t.errors.getvalue())
+        ok = suma(t.ok_count for t in threads)
+        errors = [tekst(t.name) + tekst(t.errors.getvalue())
                   for t in threads if t.error_count]
 
-        msg = "Errors: errors %d ok %d\n%s" % (len(errors), ok,
+        msg = "Errors: errors %d ok %d\n%s" % (długość(errors), ok,
             '\n'.join(errors))
         self.assertEqual(errors, [], msg)
         self.assertEqual(ok, NUM_THREADS * FILES_PER_THREAD)

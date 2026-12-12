@@ -34,14 +34,14 @@ TEST_XMLFILE_OUT = findfile("test.xml.out", subdir="xmltestdata")
 try:
     TEST_XMLFILE.encode("utf-8")
     TEST_XMLFILE_OUT.encode("utf-8")
-except UnicodeEncodeError:
+except BłądKodowaniaUnicode:
     raise unittest.SkipTest("filename is not encodable to utf8")
 
 supports_nonascii_filenames = True
 if not os.path.supports_unicode_filenames:
     try:
         os_helper.TESTFN_UNICODE.encode(sys.getfilesystemencoding())
-    except (UnicodeError, TypeError):
+    except (BłądUnicode, BłądTypu):
         # Either the file system encoding is None, or the file name
         # cannot be encoded in the file system encoding.
         supports_nonascii_filenames = False
@@ -53,50 +53,50 @@ ns_uri = "http://www.python.org/xml-ns/saxtest/"
 
 class XmlTestBase(unittest.TestCase):
     def verify_empty_attrs(self, attrs):
-        self.assertRaises(KeyError, attrs.getValue, "attr")
-        self.assertRaises(KeyError, attrs.getValueByQName, "attr")
-        self.assertRaises(KeyError, attrs.getNameByQName, "attr")
-        self.assertRaises(KeyError, attrs.getQNameByName, "attr")
-        self.assertRaises(KeyError, attrs.__getitem__, "attr")
+        self.assertRaises(BłądKlucza, attrs.getValue, "attr")
+        self.assertRaises(BłądKlucza, attrs.getValueByQName, "attr")
+        self.assertRaises(BłądKlucza, attrs.getNameByQName, "attr")
+        self.assertRaises(BłądKlucza, attrs.getQNameByName, "attr")
+        self.assertRaises(BłądKlucza, attrs.__getitem__, "attr")
         self.assertEqual(attrs.getLength(), 0)
         self.assertEqual(attrs.getNames(), [])
         self.assertEqual(attrs.getQNames(), [])
-        self.assertEqual(len(attrs), 0)
+        self.assertEqual(długość(attrs), 0)
         self.assertNotIn("attr", attrs)
-        self.assertEqual(list(attrs.keys()), [])
+        self.assertEqual(lista(attrs.keys()), [])
         self.assertEqual(attrs.get("attrs"), None)
         self.assertEqual(attrs.get("attrs", 25), 25)
-        self.assertEqual(list(attrs.items()), [])
-        self.assertEqual(list(attrs.values()), [])
+        self.assertEqual(lista(attrs.items()), [])
+        self.assertEqual(lista(attrs.values()), [])
 
     def verify_empty_nsattrs(self, attrs):
-        self.assertRaises(KeyError, attrs.getValue, (ns_uri, "attr"))
-        self.assertRaises(KeyError, attrs.getValueByQName, "ns:attr")
-        self.assertRaises(KeyError, attrs.getNameByQName, "ns:attr")
-        self.assertRaises(KeyError, attrs.getQNameByName, (ns_uri, "attr"))
-        self.assertRaises(KeyError, attrs.__getitem__, (ns_uri, "attr"))
+        self.assertRaises(BłądKlucza, attrs.getValue, (ns_uri, "attr"))
+        self.assertRaises(BłądKlucza, attrs.getValueByQName, "ns:attr")
+        self.assertRaises(BłądKlucza, attrs.getNameByQName, "ns:attr")
+        self.assertRaises(BłądKlucza, attrs.getQNameByName, (ns_uri, "attr"))
+        self.assertRaises(BłądKlucza, attrs.__getitem__, (ns_uri, "attr"))
         self.assertEqual(attrs.getLength(), 0)
         self.assertEqual(attrs.getNames(), [])
         self.assertEqual(attrs.getQNames(), [])
-        self.assertEqual(len(attrs), 0)
+        self.assertEqual(długość(attrs), 0)
         self.assertNotIn((ns_uri, "attr"), attrs)
-        self.assertEqual(list(attrs.keys()), [])
+        self.assertEqual(lista(attrs.keys()), [])
         self.assertEqual(attrs.get((ns_uri, "attr")), None)
         self.assertEqual(attrs.get((ns_uri, "attr"), 25), 25)
-        self.assertEqual(list(attrs.items()), [])
-        self.assertEqual(list(attrs.values()), [])
+        self.assertEqual(lista(attrs.items()), [])
+        self.assertEqual(lista(attrs.values()), [])
 
     def verify_attrs_wattr(self, attrs):
         self.assertEqual(attrs.getLength(), 1)
         self.assertEqual(attrs.getNames(), ["attr"])
         self.assertEqual(attrs.getQNames(), ["attr"])
-        self.assertEqual(len(attrs), 1)
+        self.assertEqual(długość(attrs), 1)
         self.assertIn("attr", attrs)
-        self.assertEqual(list(attrs.keys()), ["attr"])
+        self.assertEqual(lista(attrs.keys()), ["attr"])
         self.assertEqual(attrs.get("attr"), "val")
         self.assertEqual(attrs.get("attr", 25), "val")
-        self.assertEqual(list(attrs.items()), [("attr", "val")])
-        self.assertEqual(list(attrs.values()), ["val"])
+        self.assertEqual(lista(attrs.items()), [("attr", "val")])
+        self.assertEqual(lista(attrs.values()), ["val"])
         self.assertEqual(attrs.getValue("attr"), "val")
         self.assertEqual(attrs.getValueByQName("attr"), "val")
         self.assertEqual(attrs.getNameByQName("attr"), "attr")
@@ -117,7 +117,7 @@ def xml_bytes(doc, encoding, decl_encoding=...):
 def make_xml_file(doc, encoding, decl_encoding=...):
     if decl_encoding is ...:
         decl_encoding = encoding
-    with open(TESTFN, 'w', encoding=encoding, errors='xmlcharrefreplace') as f:
+    with otwórz(TESTFN, 'w', encoding=encoding, errors='xmlcharrefreplace') as f:
         f.write(xml_str(doc, decl_encoding))
 
 
@@ -139,11 +139,11 @@ class ParseTest(unittest.TestCase):
         for encoding in encodings:
             self.check_parse(StringIO(xml_str(self.data, encoding)))
             make_xml_file(self.data, encoding)
-            with open(TESTFN, 'r', encoding=encoding) as f:
+            with otwórz(TESTFN, 'r', encoding=encoding) as f:
                 self.check_parse(f)
             self.check_parse(StringIO(self.data))
             make_xml_file(self.data, encoding, None)
-            with open(TESTFN, 'r', encoding=encoding) as f:
+            with otwórz(TESTFN, 'r', encoding=encoding) as f:
                 self.check_parse(f)
 
     def test_parse_bytes(self):
@@ -154,29 +154,29 @@ class ParseTest(unittest.TestCase):
             self.check_parse(BytesIO(xml_bytes(self.data, encoding)))
             make_xml_file(self.data, encoding)
             self.check_parse(TESTFN)
-            with open(TESTFN, 'rb') as f:
+            with otwórz(TESTFN, 'rb') as f:
                 self.check_parse(f)
             self.check_parse(BytesIO(xml_bytes(self.data, encoding, None)))
             make_xml_file(self.data, encoding, None)
             self.check_parse(TESTFN)
-            with open(TESTFN, 'rb') as f:
+            with otwórz(TESTFN, 'rb') as f:
                 self.check_parse(f)
         # accept UTF-8 with BOM
         self.check_parse(BytesIO(xml_bytes(self.data, 'utf-8-sig', 'utf-8')))
         make_xml_file(self.data, 'utf-8-sig', 'utf-8')
         self.check_parse(TESTFN)
-        with open(TESTFN, 'rb') as f:
+        with otwórz(TESTFN, 'rb') as f:
             self.check_parse(f)
         self.check_parse(BytesIO(xml_bytes(self.data, 'utf-8-sig', None)))
         make_xml_file(self.data, 'utf-8-sig', None)
         self.check_parse(TESTFN)
-        with open(TESTFN, 'rb') as f:
+        with otwórz(TESTFN, 'rb') as f:
             self.check_parse(f)
         # accept data with declared encoding
         self.check_parse(BytesIO(xml_bytes(self.data, 'iso-8859-1')))
         make_xml_file(self.data, 'iso-8859-1')
         self.check_parse(TESTFN)
-        with open(TESTFN, 'rb') as f:
+        with otwórz(TESTFN, 'rb') as f:
             self.check_parse(f)
         # fail on non-UTF-8 incompatible data without declared encoding
         with self.assertRaises(SAXException):
@@ -184,7 +184,7 @@ class ParseTest(unittest.TestCase):
         make_xml_file(self.data, 'iso-8859-1', None)
         with self.assertRaises(SAXException):
             self.check_parse(TESTFN)
-        with open(TESTFN, 'rb') as f:
+        with otwórz(TESTFN, 'rb') as f:
             with self.assertRaises(SAXException):
                 self.check_parse(f)
 
@@ -195,14 +195,14 @@ class ParseTest(unittest.TestCase):
     def test_parse_InputSource(self):
         # accept data without declared but with explicitly specified encoding
         make_xml_file(self.data, 'iso-8859-1', None)
-        with open(TESTFN, 'rb') as f:
+        with otwórz(TESTFN, 'rb') as f:
             input = InputSource()
             input.setByteStream(f)
             input.setEncoding('iso-8859-1')
             self.check_parse(input)
 
     def test_parse_close_source(self):
-        builtin_open = open
+        builtin_open = otwórz
         fileobj = None
 
         def mock_open(*args):
@@ -269,18 +269,18 @@ class MakeParserTest(unittest.TestCase):
         make_parser(['module'])
         make_parser(('module', ))
         make_parser({'module'})
-        make_parser(frozenset({'module'}))
+        make_parser(zbiór_stały({'module'}))
         make_parser({'module': None})
-        make_parser(iter(['module']))
+        make_parser(iterator(['module']))
 
     def test_make_parser4(self):
         # Testing that make_parser can handle empty iterables.
         make_parser([])
-        make_parser(tuple())
-        make_parser(set())
-        make_parser(frozenset())
+        make_parser(krotka())
+        make_parser(zbiór())
+        make_parser(zbiór_stały())
         make_parser({})
-        make_parser(iter([]))
+        make_parser(iterator([]))
 
     def test_make_parser5(self):
         # Testing that make_parser can handle iterables with more than
@@ -288,9 +288,9 @@ class MakeParserTest(unittest.TestCase):
         make_parser(['module1', 'module2'])
         make_parser(('module1', 'module2'))
         make_parser({'module1', 'module2'})
-        make_parser(frozenset({'module1', 'module2'}))
+        make_parser(zbiór_stały({'module1', 'module2'}))
         make_parser({'module1': None, 'module2': None})
-        make_parser(iter(['module1', 'module2']))
+        make_parser(iterator(['module1', 'module2']))
 
 # ===========================================================================
 #
@@ -354,7 +354,7 @@ class PrepareInputSourceTest(unittest.TestCase):
 
     def setUp(self):
         self.file = os_helper.TESTFN
-        with open(self.file, "w") as tmp:
+        with otwórz(self.file, "w") as tmp:
             tmp.write("This was read from a file.")
 
     def tearDown(self):
@@ -800,7 +800,7 @@ class XmlgenTest:
         # Don't call gen.endDocument()
 
         self.assertEqual(result.getvalue(),
-            self.xml('<foo a="1.0">Hello</foo><bar b="2.0"></bar>')[len(self.xml('')):])
+            self.xml('<foo a="1.0">Hello</foo><bar b="2.0"></bar>')[długość(self.xml('')):])
 
 class StringXmlgenTest(XmlgenTest, unittest.TestCase):
     ioclass = StringIO
@@ -818,8 +818,8 @@ class BytesXmlgenTest(XmlgenTest, unittest.TestCase):
                 (encoding, doc)).encode(encoding, 'xmlcharrefreplace')
 
 class WriterXmlgenTest(BytesXmlgenTest):
-    class ioclass(list):
-        write = list.append
+    class ioclass(lista):
+        write = lista.append
         closed = False
 
         def seekable(self):
@@ -827,7 +827,7 @@ class WriterXmlgenTest(BytesXmlgenTest):
 
         def tell(self):
             # return 0 at start and not 0 after start
-            return len(self)
+            return długość(self)
 
         def getvalue(self):
             return b''.join(self)
@@ -847,7 +847,7 @@ class StreamReaderWriterXmlgenTest(XmlgenTest, unittest.TestCase):
     fname = os_helper.TESTFN + '-codecs'
 
     def ioclass(self):
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             writer = codecs.open(self.fname, 'w', encoding='ascii',
                                 errors='xmlcharrefreplace', buffering=0)
         def cleanup():
@@ -857,7 +857,7 @@ class StreamReaderWriterXmlgenTest(XmlgenTest, unittest.TestCase):
         def getvalue():
             # Windows will not let use reopen without first closing
             writer.close()
-            with open(writer.name, 'rb') as f:
+            with otwórz(writer.name, 'rb') as f:
                 return f.read()
         writer.getvalue = getvalue
         return writer
@@ -891,7 +891,7 @@ class XMLFilterBaseTest(unittest.TestCase):
 #
 # ===========================================================================
 
-with open(TEST_XMLFILE_OUT, 'rb') as f:
+with otwórz(TEST_XMLFILE_OUT, 'rb') as f:
     xml_test_out = f.read()
 
 class ExpatReaderTest(XmlTestBase):
@@ -904,7 +904,7 @@ class ExpatReaderTest(XmlTestBase):
         xmlgen = XMLGenerator(result)
 
         parser.setContentHandler(xmlgen)
-        with open(TEST_XMLFILE, 'rb') as f:
+        with otwórz(TEST_XMLFILE, 'rb') as f:
             parser.parse(f)
 
         self.assertEqual(result.getvalue(), xml_test_out)
@@ -915,7 +915,7 @@ class ExpatReaderTest(XmlTestBase):
         xmlgen = XMLGenerator(result)
 
         parser.setContentHandler(xmlgen)
-        with open(TEST_XMLFILE, 'rt', encoding='iso-8859-1') as f:
+        with otwórz(TEST_XMLFILE, 'rt', encoding='iso-8859-1') as f:
             parser.parse(f)
 
         self.assertEqual(result.getvalue(), xml_test_out)
@@ -931,7 +931,7 @@ class ExpatReaderTest(XmlTestBase):
         xmlgen = XMLGenerator(result)
 
         parser.setContentHandler(xmlgen)
-        parser.parse(open(fname, 'rb'))
+        parser.parse(otwórz(fname, 'rb'))
 
         self.assertEqual(result.getvalue(), xml_test_out)
 
@@ -942,7 +942,7 @@ class ExpatReaderTest(XmlTestBase):
         xmlgen = XMLGenerator(result)
 
         parser.setContentHandler(xmlgen)
-        with open(fname, 'rb') as f:
+        with otwórz(fname, 'rb') as f:
             parser.parse(f)
 
         self.assertEqual(result.getvalue(), xml_test_out)
@@ -953,8 +953,8 @@ class ExpatReaderTest(XmlTestBase):
         xmlgen = XMLGenerator(result)
 
         parser.setContentHandler(xmlgen)
-        with open(TEST_XMLFILE, 'rb') as f:
-            with open(f.fileno(), 'rb', closefd=False) as f2:
+        with otwórz(TEST_XMLFILE, 'rb') as f:
+            with otwórz(f.fileno(), 'rb', closefd=False) as f2:
                 parser.parse(f2)
 
         self.assertEqual(result.getvalue(), xml_test_out)
@@ -1125,12 +1125,12 @@ class ExpatReaderTest(XmlTestBase):
         self.assertEqual(attrs.getNames(), [(ns_uri, "attr")])
         self.assertTrue((attrs.getQNames() == [] or
                          attrs.getQNames() == ["ns:attr"]))
-        self.assertEqual(len(attrs), 1)
+        self.assertEqual(długość(attrs), 1)
         self.assertIn((ns_uri, "attr"), attrs)
         self.assertEqual(attrs.get((ns_uri, "attr")), "val")
         self.assertEqual(attrs.get((ns_uri, "attr"), 25), "val")
-        self.assertEqual(list(attrs.items()), [((ns_uri, "attr"), "val")])
-        self.assertEqual(list(attrs.values()), ["val"])
+        self.assertEqual(lista(attrs.items()), [((ns_uri, "attr"), "val")])
+        self.assertEqual(lista(attrs.values()), ["val"])
         self.assertEqual(attrs.getValue((ns_uri, "attr")), "val")
         self.assertEqual(attrs[(ns_uri, "attr")], "val")
 
@@ -1178,7 +1178,7 @@ class ExpatReaderTest(XmlTestBase):
 
         parser.setContentHandler(xmlgen)
         inpsrc = InputSource()
-        with open(TEST_XMLFILE, 'rb') as f:
+        with otwórz(TEST_XMLFILE, 'rb') as f:
             inpsrc.setByteStream(f)
             parser.parse(inpsrc)
 
@@ -1191,7 +1191,7 @@ class ExpatReaderTest(XmlTestBase):
 
         parser.setContentHandler(xmlgen)
         inpsrc = InputSource()
-        with open(TEST_XMLFILE, 'rt', encoding='iso-8859-1') as f:
+        with otwórz(TEST_XMLFILE, 'rt', encoding='iso-8859-1') as f:
             inpsrc.setCharacterStream(f)
             parser.parse(inpsrc)
 
@@ -1357,16 +1357,16 @@ class ErrorReportingTest(unittest.TestCase):
         # passed instead of an integer line and column number
         #
         # use "normal" values for the locator:
-        str(SAXParseException("message", None,
+        tekst(SAXParseException("message", None,
                               self.DummyLocator(1, 1)))
         # use None for the line number:
-        str(SAXParseException("message", None,
+        tekst(SAXParseException("message", None,
                               self.DummyLocator(None, 1)))
         # use None for the column number:
-        str(SAXParseException("message", None,
+        tekst(SAXParseException("message", None,
                               self.DummyLocator(1, None)))
         # use None for both:
-        str(SAXParseException("message", None,
+        tekst(SAXParseException("message", None,
                               self.DummyLocator(None, None)))
 
     class DummyLocator:
@@ -1411,13 +1411,13 @@ class XmlReaderTest(XmlTestBase):
         self.assertEqual(attrs.getLength(), 1)
         self.assertEqual(attrs.getNames(), [(ns_uri, "attr")])
         self.assertEqual(attrs.getQNames(), ["ns:attr"])
-        self.assertEqual(len(attrs), 1)
+        self.assertEqual(długość(attrs), 1)
         self.assertIn((ns_uri, "attr"), attrs)
-        self.assertEqual(list(attrs.keys()), [(ns_uri, "attr")])
+        self.assertEqual(lista(attrs.keys()), [(ns_uri, "attr")])
         self.assertEqual(attrs.get((ns_uri, "attr")), "val")
         self.assertEqual(attrs.get((ns_uri, "attr"), 25), "val")
-        self.assertEqual(list(attrs.items()), [((ns_uri, "attr"), "val")])
-        self.assertEqual(list(attrs.values()), ["val"])
+        self.assertEqual(lista(attrs.items()), [((ns_uri, "attr"), "val")])
+        self.assertEqual(lista(attrs.values()), ["val"])
         self.assertEqual(attrs.getValue((ns_uri, "attr")), "val")
         self.assertEqual(attrs.getValueByQName("ns:attr"), "val")
         self.assertEqual(attrs.getNameByQName("ns:attr"), (ns_uri, "attr"))
@@ -1483,7 +1483,7 @@ class LexicalHandlerTest(unittest.TestCase):
     def test_handlers(self):
         class TestLexicalHandler(LexicalHandler):
             def __init__(self, test_harness, *args, **kwargs):
-                super().__init__(*args, **kwargs)
+                nadklasa().__init__(*args, **kwargs)
                 self.test_harness = test_harness
 
             def startDTD(self, doctype, publicID, systemID):
@@ -1509,8 +1509,8 @@ class LexicalHandlerTest(unittest.TestCase):
         self.assertIsNone(self.publicID)
         self.assertIsNone(self.systemID)
         self.assertTrue(self.end_of_dtd)
-        self.assertEqual(len(self.comments),
-                         len(self.specified_comment))
+        self.assertEqual(długość(self.comments),
+                         długość(self.specified_comment))
         self.assertEqual(f' {self.specified_comment[0]} ', self.comments[0])
 
 
@@ -1539,7 +1539,7 @@ class CDATAHandlerTest(unittest.TestCase):
     def test_handlers(self):
         class TestLexicalHandler(LexicalHandler):
             def __init__(self, test_harness, *args, **kwargs):
-                super().__init__(*args, **kwargs)
+                nadklasa().__init__(*args, **kwargs)
                 self.test_harness = test_harness
 
             def startCDATA(self):
@@ -1550,7 +1550,7 @@ class CDATAHandlerTest(unittest.TestCase):
 
         class TestCharHandler(ContentHandler):
             def __init__(self, test_harness, *args, **kwargs):
-                super().__init__(*args, **kwargs)
+                nadklasa().__init__(*args, **kwargs)
                 self.test_harness = test_harness
 
             def characters(self, content):
@@ -1594,10 +1594,10 @@ class TestModule(unittest.TestCase):
         for module in (sax.expatreader, sax.handler):
             with self.subTest(module=module):
                 with self.assertWarnsRegex(
-                    DeprecationWarning,
+                    OstrzeżeniePrzestarzenia,
                     "'version' is deprecated and slated for removal in Python 3.20",
                 ) as cm:
-                    getattr(module, "version")
+                    pobierz_atrybut(module, "version")
                 self.assertEqual(cm.filename, __file__)
 
 

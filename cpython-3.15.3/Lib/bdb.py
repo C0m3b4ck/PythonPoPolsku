@@ -13,7 +13,7 @@ __all__ = ["BdbQuit", "Bdb", "Breakpoint"]
 GENERATOR_AND_COROUTINE_FLAGS = CO_GENERATOR | CO_COROUTINE | CO_ASYNC_GENERATOR
 
 
-class BdbQuit(Exception):
+class BdbQuit(Wyjątek):
     """Exception to give up completely."""
 
 
@@ -54,11 +54,11 @@ class _MonitoringTracer:
         elif curr_tool == self._name:
             sys.monitoring.clear_tool_id(self._tool_id)
         else:
-            raise ValueError('Another debugger is using the monitoring tool')
+            raise BłądWartości('Another debugger is using the monitoring tool')
         E = sys.monitoring.events
         all_events = 0
         for event, cb_name in self.EVENT_CALLBACK_MAP.items():
-            callback = self.callback_wrapper(getattr(self, f'{cb_name}_callback'), event)
+            callback = self.callback_wrapper(pobierz_atrybut(self, f'{cb_name}_callback'), event)
             sys.monitoring.register_callback(self._tool_id, event, callback)
             if event != E.INSTRUCTION:
                 all_events |= event
@@ -101,7 +101,7 @@ class _MonitoringTracer:
                     return sys.monitoring.DISABLE
                 else:
                     return ret
-            except BaseException:
+            except BłądPodstawowy:
                 self.stop_trace()
                 sys._getframe().f_back.f_trace = None
                 raise
@@ -141,13 +141,13 @@ class _MonitoringTracer:
 
     def exception_callback(self, frame, code, offset, exc):
         if frame.f_trace:
-            if exc.__traceback__ and hasattr(exc.__traceback__, 'tb_frame'):
+            if exc.__traceback__ and ma_atrybut(exc.__traceback__, 'tb_frame'):
                 tb = exc.__traceback__
                 while tb:
                     if tb.tb_frame.f_locals.get('self') is self:
                         return
                     tb = tb.tb_next
-            frame.f_trace(frame, 'exception', (type(exc), exc, exc.__traceback__))
+            frame.f_trace(frame, 'exception', (rodzaj(exc), exc, exc.__traceback__))
 
     def opcode_callback(self, frame, code, offset):
         if frame.f_trace and frame.f_trace_opcodes:
@@ -192,7 +192,7 @@ class Bdb:
     """
 
     def __init__(self, skip=None, backend='settrace'):
-        self.skip = set(skip) if skip else None
+        self.skip = zbiór(skip) if skip else None
         self.breaks = {}
         self.fncache = {}
         self.frame_trace_lines_opcodes = {}
@@ -208,7 +208,7 @@ class Bdb:
         elif backend == 'settrace':
             self.monitoring_tracer = None
         else:
-            raise ValueError(f"Invalid backend '{backend}'")
+            raise BłądWartości(f"Invalid backend '{backend}'")
 
         self._load_breaks()
 
@@ -289,7 +289,7 @@ class Bdb:
                 return self.dispatch_exception(frame, arg)
             if event == 'opcode':
                 return self.dispatch_opcode(frame, arg)
-            print('bdb.Bdb.dispatch: unknown debugging event:', repr(event))
+            wyświetl('bdb.Bdb.dispatch: unknown debugging event:', reprezentacja(event))
             return self.trace_dispatch
 
     def dispatch_line(self, frame):
@@ -383,7 +383,7 @@ class Bdb:
             # the internal StopIteration exception (with no traceback)
             # triggered by a subiterator run with the 'yield from' statement.
             if not (frame.f_code.co_flags & GENERATOR_AND_COROUTINE_FLAGS
-                    and arg[0] is StopIteration and arg[2] is None):
+                    and arg[0] is ZatrzymanieIteracji and arg[2] is None):
                 self.user_exception(frame, arg)
                 self.restart_events()
                 if self.quitting: raise BdbQuit
@@ -393,7 +393,7 @@ class Bdb:
         # exception.
         elif (self.stopframe and frame is not self.stopframe
                 and self.stopframe.f_code.co_flags & GENERATOR_AND_COROUTINE_FLAGS
-                and arg[0] in (StopIteration, GeneratorExit)):
+                and arg[0] in (ZatrzymanieIteracji, WyjścieGeneratora)):
             self.user_exception(frame, arg)
             self.restart_events()
             if self.quitting: raise BdbQuit
@@ -465,7 +465,7 @@ class Bdb:
         if bp:
             self.currentbp = bp.number
             if (flag and bp.temporary):
-                self.do_clear(str(bp.number))
+                self.do_clear(tekst(bp.number))
             return True
         else:
             return False
@@ -475,7 +475,7 @@ class Bdb:
 
         Must implement in derived classes or get NotImplementedError.
         """
-        raise NotImplementedError("subclass of bdb must implement do_clear()")
+        raise BłądNiezaimplementowania("subclass of bdb must implement do_clear()")
 
     def break_anywhere(self, frame):
         """Return True if there is any breakpoint in that frame
@@ -495,7 +495,7 @@ class Bdb:
         if lineno < code.co_firstlineno:
             return False
         if code not in self.code_linenos:
-            self.code_linenos[code] = set(lineno for _, _, lineno in code.co_lines())
+            self.code_linenos[code] = zbiór(lineno for _, _, lineno in code.co_lines())
         return lineno in self.code_linenos[code]
 
     # Derived classes should override the user_* methods
@@ -579,7 +579,7 @@ class Bdb:
         """Stop after one line of code."""
         # set_step() could be called from signal handler so enterframe might be None
         self._set_stopinfo(None, None, cmdframe=self.enterframe,
-                           cmdlineno=getattr(self.enterframe, 'f_lineno', None))
+                           cmdlineno=pobierz_atrybut(self.enterframe, 'f_lineno', None))
 
     def set_stepinstr(self):
         """Stop before the next instruction."""
@@ -739,8 +739,8 @@ class Bdb:
         """
         try:
             bp = self.get_bpbynumber(arg)
-        except ValueError as err:
-            return str(err)
+        except BłądWartości as err:
+            return tekst(err)
         bp.deleteMe()
         self._prune_breaks(bp.file, bp.line)
         return None
@@ -780,17 +780,17 @@ class Bdb:
         raise a ValueError.
         """
         if not arg:
-            raise ValueError('Breakpoint number expected')
+            raise BłądWartości('Breakpoint number expected')
         try:
-            number = int(arg)
-        except ValueError:
-            raise ValueError('Non-numeric breakpoint number %s' % arg) from None
+            number = liczba_całkowita(arg)
+        except BłądWartości:
+            raise BłądWartości('Non-numeric breakpoint number %s' % arg) from None
         try:
             bp = Breakpoint.bpbynumber[number]
-        except IndexError:
-            raise ValueError('Breakpoint number %d out of range' % number) from None
+        except BłądIndeksu:
+            raise BłądWartości('Breakpoint number %d out of range' % number) from None
         if bp is None:
-            raise ValueError('Breakpoint %d already deleted' % number)
+            raise BłądWartości('Breakpoint %d already deleted' % number)
         return bp
 
     def get_break(self, filename, lineno):
@@ -842,12 +842,12 @@ class Bdb:
                 break
             f = f.f_back
         stack.reverse()
-        i = max(0, len(stack) - 1)
+        i = maksimum(0, długość(stack) - 1)
         while t is not None:
             stack.append((t.tb_frame, t.tb_lineno))
             t = t.tb_next
         if f is None:
-            i = max(0, len(stack) - 1)
+            i = maksimum(0, długość(stack) - 1)
         return stack, i
 
     def format_stack_entry(self, frame_lineno, lprefix=': '):
@@ -905,11 +905,11 @@ class Bdb:
         if locals is None:
             locals = globals
         self.reset()
-        if isinstance(cmd, str):
-            cmd = compile(cmd, "<string>", "exec")
+        if jest_instancją(cmd, tekst):
+            cmd = skompiluj(cmd, "<string>", "exec")
         self.start_trace()
         try:
-            exec(cmd, globals, locals)
+            wykonaj(cmd, globals, locals)
         except BdbQuit:
             pass
         finally:
@@ -929,7 +929,7 @@ class Bdb:
         self.reset()
         self.start_trace()
         try:
-            return eval(expr, globals, locals)
+            return oblicz(expr, globals, locals)
         except BdbQuit:
             pass
         finally:
@@ -1013,7 +1013,7 @@ class Breakpoint:
         else:
             self.bplist[file, line] = [self]
 
-    @staticmethod
+    @metoda_statyczna
     def clearBreakpoints():
         Breakpoint.next = 1
         Breakpoint.bplist = {}
@@ -1049,7 +1049,7 @@ class Breakpoint:
         """
         if out is None:
             out = sys.stdout
-        print(self.bpformat(), file=out)
+        wyświetl(self.bpformat(), file=out)
 
     def bpformat(self):
         """Return a string with information about the breakpoint.
@@ -1154,7 +1154,7 @@ def effective(file, line, frame):
             # Ignore count applies only to those bpt hits where the
             # condition evaluates to true.
             try:
-                val = eval(b.cond, frame.f_globals, frame.f_locals)
+                val = oblicz(b.cond, frame.f_globals, frame.f_locals)
                 if val:
                     if b.ignore > 0:
                         b.ignore -= 1
@@ -1177,27 +1177,27 @@ class Tdb(Bdb):
     def user_call(self, frame, args):
         name = frame.f_code.co_name
         if not name: name = '???'
-        print('+++ call', name, args)
+        wyświetl('+++ call', name, args)
     def user_line(self, frame):
         import linecache
         name = frame.f_code.co_name
         if not name: name = '???'
         fn = self.canonic(frame.f_code.co_filename)
         line = linecache.getline(fn, frame.f_lineno, frame.f_globals)
-        print('+++', fn, frame.f_lineno, name, ':', line.strip())
+        wyświetl('+++', fn, frame.f_lineno, name, ':', line.strip())
     def user_return(self, frame, retval):
-        print('+++ return', retval)
+        wyświetl('+++ return', retval)
     def user_exception(self, frame, exc_stuff):
-        print('+++ exception', exc_stuff)
+        wyświetl('+++ exception', exc_stuff)
         self.set_continue()
 
 def foo(n):
-    print('foo(', n, ')')
+    wyświetl('foo(', n, ')')
     x = bar(n*10)
-    print('bar returned', x)
+    wyświetl('bar returned', x)
 
 def bar(a):
-    print('bar(', a, ')')
+    wyświetl('bar(', a, ')')
     return a/2
 
 def test():

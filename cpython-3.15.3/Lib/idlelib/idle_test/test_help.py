@@ -9,14 +9,14 @@ from tkinter import Tk
 
 class IdleDocTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         "By itself, this tests that file parsed without exception."
         cls.root = root = Tk()
         root.withdraw()
         cls.window = help.show_idlehelp(root)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.window
         cls.root.update_idletasks()

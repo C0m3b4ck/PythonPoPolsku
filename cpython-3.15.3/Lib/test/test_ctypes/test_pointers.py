@@ -20,8 +20,8 @@ from ._support import (_CData, PyCPointerType, Py_TPFLAGS_DISALLOW_INSTANTIATION
 
 ctype_types = [c_byte, c_ubyte, c_short, c_ushort, c_int, c_uint,
                  c_long, c_ulong, c_longlong, c_ulonglong, c_double, c_float]
-python_types = [int, int, int, int, int, int,
-                int, int, int, int, float, float]
+python_types = [liczba_całkowita, liczba_całkowita, liczba_całkowita, liczba_całkowita, liczba_całkowita, liczba_całkowita,
+                liczba_całkowita, liczba_całkowita, liczba_całkowita, liczba_całkowita, liczba_zmiennoprzecinkowa, liczba_zmiennoprzecinkowa]
 
 
 class PointersTestCase(unittest.TestCase):
@@ -29,10 +29,10 @@ class PointersTestCase(unittest.TestCase):
         _pointer_type_cache_fallback.clear()
 
     def test_inheritance_hierarchy(self):
-        self.assertEqual(_Pointer.mro(), [_Pointer, _CData, object])
+        self.assertEqual(_Pointer.mro(), [_Pointer, _CData, obiekt])
 
         self.assertEqual(PyCPointerType.__name__, "PyCPointerType")
-        self.assertEqual(type(PyCPointerType), type)
+        self.assertEqual(rodzaj(PyCPointerType), rodzaj)
 
     def test_type_flags(self):
         for cls in _Pointer, PyCPointerType:
@@ -42,7 +42,7 @@ class PointersTestCase(unittest.TestCase):
 
     def test_metaclass_details(self):
         # Cannot call the metaclass __init__ more than once
-        with self.assertRaisesRegex(SystemError, "already initialized"):
+        with self.assertRaisesRegex(BłądSystemowy, "already initialized"):
             PyCPointerType.__init__(POINTER(c_byte), 'ptr', (), {})
 
     def test_pointer_crash(self):
@@ -52,7 +52,7 @@ class PointersTestCase(unittest.TestCase):
 
         POINTER(c_ulong)(c_ulong(22))
         # Pointer can't set contents: has no _type_
-        self.assertRaises(TypeError, A, c_ulong(33))
+        self.assertRaises(BłądTypu, A, c_ulong(33))
 
     def test_pass_pointers(self):
         dll = CDLL(_ctypes_test.__file__)
@@ -104,7 +104,7 @@ class PointersTestCase(unittest.TestCase):
         self.result = []
 
         def func(arg):
-            for i in range(10):
+            for i in zakres(10):
                 self.result.append(arg[i])
             return 0
         callback = PROTOTYPE(func)
@@ -119,13 +119,13 @@ class PointersTestCase(unittest.TestCase):
         doit(callback)
 
     def test_basics(self):
-        for ct, pt in zip(ctype_types, python_types):
+        for ct, pt in spakuj(ctype_types, python_types):
             i = ct(42)
             p = pointer(i)
-            self.assertIs(type(p.contents), ct)
+            self.assertIs(rodzaj(p.contents), ct)
             # p.contents is the same as p[0]
 
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 del p[0]
 
     def test_from_address(self):
@@ -158,7 +158,7 @@ class PointersTestCase(unittest.TestCase):
     def test_basic(self):
         p = pointer(c_int(42))
         # Although a pointer can be indexed, it has no length
-        self.assertRaises(TypeError, len, p)
+        self.assertRaises(BłądTypu, długość, p)
         self.assertEqual(p[0], 42)
         self.assertEqual(p[0:1], [42])
         self.assertEqual(p.contents.value, 42)
@@ -179,7 +179,7 @@ class PointersTestCase(unittest.TestCase):
         # http://sourceforge.net/tracker/?func=detail&atid=532154&aid=1467852&group_id=71702
         x = c_int(5)
         dummy = []
-        for i in range(32000):
+        for i in zakres(32000):
             dummy.append(c_int(i))
         y = c_int(6)
         p = pointer(x)
@@ -203,17 +203,17 @@ class PointersTestCase(unittest.TestCase):
             self.assertEqual(c_void_p(0xFFFFFFFFFFFFFFFFFFFFFFFF).value,
                                  c_void_p(-1).value)
 
-        self.assertRaises(TypeError, c_void_p, 3.14) # make sure floats are NOT accepted
-        self.assertRaises(TypeError, c_void_p, object()) # nor other objects
+        self.assertRaises(BłądTypu, c_void_p, 3.14) # make sure floats are NOT accepted
+        self.assertRaises(BłądTypu, c_void_p, obiekt()) # nor other objects
 
     def test_read_null_pointer(self):
         null_ptr = POINTER(c_int)()
-        with self.assertRaisesRegex(ValueError, "NULL pointer access"):
+        with self.assertRaisesRegex(BłądWartości, "NULL pointer access"):
             null_ptr[0]
 
     def test_write_null_pointer(self):
         null_ptr = POINTER(c_int)()
-        with self.assertRaisesRegex(ValueError, "NULL pointer access"):
+        with self.assertRaisesRegex(BłądWartości, "NULL pointer access"):
             null_ptr[0] = 1
 
     def test_set_pointer_to_null_and_read(self):
@@ -227,34 +227,34 @@ class PointersTestCase(unittest.TestCase):
         self.assertEqual(values, [1, 2, 3])
 
         bar.values = None
-        with self.assertRaisesRegex(ValueError, "NULL pointer access"):
+        with self.assertRaisesRegex(BłądWartości, "NULL pointer access"):
             bar.values[0]
 
     def test_pointers_bool(self):
         # NULL pointers have a boolean False value, non-NULL pointers True.
-        self.assertEqual(bool(POINTER(c_int)()), False)
-        self.assertEqual(bool(pointer(c_int())), True)
+        self.assertEqual(logiczna(POINTER(c_int)()), False)
+        self.assertEqual(logiczna(pointer(c_int())), True)
 
-        self.assertEqual(bool(CFUNCTYPE(None)(0)), False)
-        self.assertEqual(bool(CFUNCTYPE(None)(42)), True)
+        self.assertEqual(logiczna(CFUNCTYPE(None)(0)), False)
+        self.assertEqual(logiczna(CFUNCTYPE(None)(42)), True)
 
         # COM methods are boolean True:
         if sys.platform == "win32":
             mth = ctypes.WINFUNCTYPE(None)(42, "name", (), None)
-            self.assertEqual(bool(mth), True)
+            self.assertEqual(logiczna(mth), True)
 
     def test_pointer_type_name(self):
-        LargeNamedType = type('T' * 2 ** 25, (Structure,), {})
+        LargeNamedType = rodzaj('T' * 2 ** 25, (Structure,), {})
         self.assertTrue(POINTER(LargeNamedType))
 
     def test_pointer_type_str_name(self):
         large_string = 'T' * 2 ** 25
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             P = POINTER(large_string)
         self.assertTrue(P)
 
     def test_abstract(self):
-        self.assertRaises(TypeError, _Pointer.set_type, 42)
+        self.assertRaises(BłądTypu, _Pointer.set_type, 42)
 
     def test_pointer_types_equal(self):
         t1 = POINTER(c_int)
@@ -268,21 +268,21 @@ class PointersTestCase(unittest.TestCase):
         self.assertIsInstance(p1, t1)
         self.assertIsInstance(p2, t1)
 
-        self.assertIs(type(p1), t1)
-        self.assertIs(type(p2), t1)
+        self.assertIs(rodzaj(p1), t1)
+        self.assertIs(rodzaj(p2), t1)
 
     def test_incomplete_pointer_types_still_equal(self):
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             t1 = POINTER("LP_C")
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             t2 = POINTER("LP_C")
 
         self.assertIs(t1, t2)
 
     def test_incomplete_pointer_types_cannot_instantiate(self):
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             t1 = POINTER("LP_C")
-        with self.assertRaisesRegex(TypeError, "has no _type_"):
+        with self.assertRaisesRegex(BłądTypu, "has no _type_"):
             t1()
 
     def test_pointer_set_type_twice(self):
@@ -320,19 +320,19 @@ class PointersTestCase(unittest.TestCase):
         self.assertIs(c_int.__pointer_type__, int_ptr)
 
     def test_pointer_not_ctypes_type(self):
-        with self.assertRaisesRegex(TypeError, "must have storage info"):
-            POINTER(int)
+        with self.assertRaisesRegex(BłądTypu, "must have storage info"):
+            POINTER(liczba_całkowita)
 
-        with self.assertRaisesRegex(TypeError, "must have storage info"):
-            pointer(int)
+        with self.assertRaisesRegex(BłądTypu, "must have storage info"):
+            pointer(liczba_całkowita)
 
-        with self.assertRaisesRegex(TypeError, "must have storage info"):
-            pointer(int(1))
+        with self.assertRaisesRegex(BłądTypu, "must have storage info"):
+            pointer(liczba_całkowita(1))
 
     def test_pointer_set_python_type(self):
         p1 = POINTER(c_int)
-        with self.assertRaisesRegex(TypeError, "must have storage info"):
-            p1.set_type(int)
+        with self.assertRaisesRegex(BłądTypu, "must have storage info"):
+            p1.set_type(liczba_całkowita)
 
     def test_pointer_type_attribute_is_none(self):
         class Cls(Structure):
@@ -341,7 +341,7 @@ class PointersTestCase(unittest.TestCase):
                 ('b', c_float),
             )
 
-        with self.assertRaisesRegex(AttributeError, ".Cls'> has no attribute '__pointer_type__'"):
+        with self.assertRaisesRegex(BłądAtrybutu, ".Cls'> has no attribute '__pointer_type__'"):
             Cls.__pointer_type__
 
         p = POINTER(Cls)
@@ -388,7 +388,7 @@ class PointersTestCase(unittest.TestCase):
 
         ws_typ = WeakSet()
         ws_ptr = WeakSet()
-        for _ in range(10):
+        for _ in zakres(10):
             typ = factory()
             ptr = POINTER(typ)
 
@@ -400,8 +400,8 @@ class PointersTestCase(unittest.TestCase):
 
         gc.collect()
 
-        self.assertEqual(len(ws_typ), 0, ws_typ)
-        self.assertEqual(len(ws_ptr), 0, ws_ptr)
+        self.assertEqual(długość(ws_typ), 0, ws_typ)
+        self.assertEqual(długość(ws_ptr), 0, ws_ptr)
 
     def test_pointer_proto_missing_argtypes_error(self):
         class BadType(ctypes._Pointer):
@@ -412,7 +412,7 @@ class PointersTestCase(unittest.TestCase):
         func.argtypes = (BadType,)
 
         with self.assertRaises(ctypes.ArgumentError):
-            func(object())
+            func(obiekt())
 
 class PointerTypeCacheTestCase(unittest.TestCase):
     # dummy tests to check warnings and base behavior
@@ -423,23 +423,23 @@ class PointerTypeCacheTestCase(unittest.TestCase):
         class C:
             pass
 
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             P = POINTER("C")
 
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertIs(_pointer_type_cache["C"], P)
 
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             _pointer_type_cache[C] = P
         self.assertIs(C.__pointer_type__, P)
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertIs(_pointer_type_cache[C], P)
 
     def test_deprecated_cache_with_ints(self):
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             _pointer_type_cache[123] = 456
 
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(_pointer_type_cache[123], 456)
 
     def test_deprecated_cache_with_ctypes_type(self):
@@ -449,27 +449,27 @@ class PointerTypeCacheTestCase(unittest.TestCase):
                         ("c", c_int)]
 
         P1 = POINTER(C)
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             P2 = POINTER("C")
 
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             _pointer_type_cache[C] = P2
 
         self.assertIs(C.__pointer_type__, P2)
         self.assertIsNot(C.__pointer_type__, P1)
 
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertIs(_pointer_type_cache[C], P2)
 
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertIs(_pointer_type_cache.get(C), P2)
 
     def test_get_not_registered(self):
-        with self.assertWarns(DeprecationWarning):
-            self.assertIsNone(_pointer_type_cache.get(str))
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
+            self.assertIsNone(_pointer_type_cache.get(tekst))
 
-        with self.assertWarns(DeprecationWarning):
-            self.assertIsNone(_pointer_type_cache.get(str, None))
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
+            self.assertIsNone(_pointer_type_cache.get(tekst, None))
 
     def test_repeated_set_type(self):
         # Regression test for gh-133290
@@ -477,7 +477,7 @@ class PointerTypeCacheTestCase(unittest.TestCase):
             _fields_ = [('a', c_int)]
         ptr = POINTER(C)
         # Read _type_ several times to warm up cache
-        for i in range(5):
+        for i in zakres(5):
             self.assertIs(ptr._type_, C)
         ptr.set_type(c_int)
         self.assertIs(ptr._type_, c_int)

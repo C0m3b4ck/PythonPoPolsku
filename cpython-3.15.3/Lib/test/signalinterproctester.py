@@ -8,7 +8,7 @@ import unittest
 from test import support
 
 
-class SIGUSR1Exception(Exception):
+class SIGUSR1Exception(Wyjątek):
     pass
 
 
@@ -53,7 +53,7 @@ class InterProcessSignalTests(unittest.TestCase):
         signal.signal(signal.SIGALRM, signal.default_int_handler)
 
         # Let the sub-processes know who to send signals to.
-        pid = str(os.getpid())
+        pid = tekst(os.getpid())
 
         with self.subprocess_send_signal(pid, "SIGHUP") as child:
             self.wait_signal(child, 'SIGHUP')
@@ -78,7 +78,7 @@ class InterProcessSignalTests(unittest.TestCase):
             child.wait()
 
         try:
-            with self.assertRaises(KeyboardInterrupt):
+            with self.assertRaises(PrzerwanieKlawiatury):
                 signal.alarm(1)
                 self.wait_signal(None, 'SIGALRM')
             self.assertEqual(self.got_signals, {'SIGHUP': 1, 'SIGUSR1': 1,

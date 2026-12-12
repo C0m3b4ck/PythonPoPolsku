@@ -62,7 +62,7 @@ class InteractiveInterpreter:
         """
         try:
             code = self.compile(source, filename, symbol)
-        except Exception:
+        except Wyjątek:
             # Case 1
             self.showsyntaxerror(filename, source=source)
             return False
@@ -88,8 +88,8 @@ class InteractiveInterpreter:
 
         """
         try:
-            exec(code, self.locals)
-        except SystemExit:
+            wykonaj(code, self.locals)
+        except WyjścieSystemowe:
             raise
         except:
             self.showtraceback()
@@ -108,7 +108,7 @@ class InteractiveInterpreter:
         """
         try:
             typ, value, tb = sys.exc_info()
-            if filename and issubclass(typ, SyntaxError):
+            if filename and jest_podklasą(typ, BłądSkładni):
                 value.filename = filename
             source = kwargs.pop('source', "")
             self._showtraceback(typ, value, None, source)
@@ -135,9 +135,9 @@ class InteractiveInterpreter:
         value = value.with_traceback(tb)
         # Set the line of text that the exception refers to
         lines = source.splitlines()
-        if (source and typ is SyntaxError
+        if (source and typ is BłądSkładni
                 and not value.text and value.lineno is not None
-                and len(lines) >= value.lineno):
+                and długość(lines) >= value.lineno):
             value.text = lines[value.lineno - 1]
         sys.last_exc = sys.last_value = value
         if sys.excepthook is sys.__excepthook__:
@@ -147,15 +147,15 @@ class InteractiveInterpreter:
             # over self.write
             try:
                 sys.excepthook(typ, value, tb)
-            except SystemExit:
+            except WyjścieSystemowe:
                 raise
-            except BaseException as e:
+            except BłądPodstawowy as e:
                 e.__context__ = None
                 e = e.with_traceback(e.__traceback__.tb_next)
-                print('Error in sys.excepthook:', file=sys.stderr)
-                sys.__excepthook__(type(e), e, e.__traceback__)
-                print(file=sys.stderr)
-                print('Original exception was:', file=sys.stderr)
+                wyświetl('Error in sys.excepthook:', file=sys.stderr)
+                sys.__excepthook__(rodzaj(e), e, e.__traceback__)
+                wyświetl(file=sys.stderr)
+                wyświetl('Original exception was:', file=sys.stderr)
                 sys.__excepthook__(typ, value, tb)
 
     def _excepthook(self, typ, value, tb):
@@ -220,13 +220,13 @@ class InteractiveConsole(InteractiveInterpreter):
         try:
             sys.ps1
             delete_ps1_after = False
-        except AttributeError:
+        except BłądAtrybutu:
             sys.ps1 = ">>> "
             delete_ps1_after = True
         try:
             sys.ps2
             delete_ps2_after = False
-        except AttributeError:
+        except BłądAtrybutu:
             sys.ps2 = "... "
             delete_ps2_after = True
 
@@ -236,7 +236,7 @@ class InteractiveConsole(InteractiveInterpreter):
                        (sys.version, sys.platform, cprt,
                         self.__class__.__name__))
         elif banner:
-            self.write("%s\n" % str(banner))
+            self.write("%s\n" % tekst(banner))
         more = 0
 
         # When the user uses exit() or quit() in their interactive shell
@@ -252,11 +252,11 @@ class InteractiveConsole(InteractiveInterpreter):
         _quit = None
 
         if self.local_exit:
-            if hasattr(builtins, "exit"):
+            if ma_atrybut(builtins, "exit"):
                 _exit = builtins.exit
                 builtins.exit = Quitter("exit")
 
-            if hasattr(builtins, "quit"):
+            if ma_atrybut(builtins, "quit"):
                 _quit = builtins.quit
                 builtins.quit = Quitter("quit")
 
@@ -269,16 +269,16 @@ class InteractiveConsole(InteractiveInterpreter):
                         prompt = sys.ps1
                     try:
                         line = self.raw_input(prompt)
-                    except EOFError:
+                    except BłądKońcaPliku:
                         self.write("\n")
                         break
                     else:
                         more = self.push(line)
-                except KeyboardInterrupt:
+                except PrzerwanieKlawiatury:
                     self.write("\nKeyboardInterrupt\n")
                     self.resetbuffer()
                     more = 0
-                except SystemExit as e:
+                except WyjścieSystemowe as e:
                     if self.local_exit:
                         self.write("\n")
                         break
@@ -337,7 +337,7 @@ class InteractiveConsole(InteractiveInterpreter):
         implementation.
 
         """
-        return input(prompt)
+        return wprowadź(prompt)
 
 
 class Quitter:
@@ -352,7 +352,7 @@ class Quitter:
         return f'Use {self.name} or {self.eof} to exit'
 
     def __call__(self, code=None):
-        raise SystemExit(code)
+        raise WyjścieSystemowe(code)
 
 
 def interact(banner=None, readfunc=None, local=None, exitmsg=None, local_exit=False):
@@ -377,7 +377,7 @@ def interact(banner=None, readfunc=None, local=None, exitmsg=None, local_exit=Fa
     else:
         try:
             import readline  # noqa: F401
-        except ImportError:
+        except BłądImportu:
             pass
     console.interact(banner, exitmsg)
 

@@ -12,7 +12,7 @@ from contextlib import contextmanager, redirect_stdout
 
 # Suppress deprecation warning for profile module (PEP 799)
 with warnings.catch_warnings():
-    warnings.simplefilter("ignore", DeprecationWarning)
+    warnings.simplefilter("ignore", OstrzeżeniePrzestarzenia)
     import profile
 from test.profilee import testfunc, timer
 from test.support.script_helper import assert_python_failure, assert_python_ok
@@ -31,18 +31,18 @@ class ProfileTest(unittest.TestCase):
     def get_expected_output(self):
         return _ProfileOutput
 
-    @classmethod
+    @metoda_klasowa
     def do_profiling(cls):
         results = []
         prof = cls.profilerclass(timer, 0.001)
         start_timer = timer()
-        prof.runctx("testfunc()", globals(), locals())
+        prof.runctx("testfunc()", zmienne_globalne(), zmienne_lokalne())
         results.append(timer() - start_timer)
         for methodname in cls.methodnames:
             s = StringIO()
             stats = pstats.Stats(prof, stream=s)
             stats.strip_dirs().sort_stats("stdname")
-            getattr(stats, methodname)()
+            pobierz_atrybut(stats, methodname)()
             output = s.getvalue().splitlines()
             mod_name = testfunc.__module__.rsplit('.', 1)[1]
             # Only compare against stats originating from the test file.
@@ -57,7 +57,7 @@ class ProfileTest(unittest.TestCase):
         expected = self.get_expected_output()
         self.assertEqual(results[0], 1000)
         fail = []
-        for i, method in enumerate(self.methodnames):
+        for i, method in wylicz(self.methodnames):
             a = expected[method]
             b = results[i+1]
             if a != b:
@@ -83,7 +83,7 @@ class ProfileTest(unittest.TestCase):
         for stmt in stmts:
             s = StringIO()
             prof = self.profilerclass(timer, 0.001)
-            prof.runctx(stmt, globals(), locals())
+            prof.runctx(stmt, zmienne_globalne(), zmienne_lokalne())
             stats = pstats.Stats(prof, stream=s)
             stats.print_stats()
             res = s.getvalue()
@@ -103,8 +103,8 @@ class ProfileTest(unittest.TestCase):
 
     def test_runctx(self):
         with silent():
-            self.profilermodule.runctx("testfunc()", globals(), locals())
-        self.profilermodule.runctx("testfunc()", globals(), locals(),
+            self.profilermodule.runctx("testfunc()", zmienne_globalne(), zmienne_lokalne())
+        self.profilermodule.runctx("testfunc()", zmienne_globalne(), zmienne_lokalne(),
                                   filename=TESTFN)
         self.assertTrue(os.path.exists(TESTFN))
 
@@ -123,7 +123,7 @@ class ProfileTest(unittest.TestCase):
     def test_output_file_when_changing_directory(self):
         with temp_dir() as tmpdir, change_cwd(tmpdir):
             os.mkdir('dest')
-            with open('demo.py', 'w', encoding="utf-8") as f:
+            with otwórz('demo.py', 'w', encoding="utf-8") as f:
                 f.write('import os; os.chdir("dest")')
 
             assert_python_ok(
@@ -137,20 +137,20 @@ class ProfileTest(unittest.TestCase):
 
 def regenerate_expected_output(filename, cls):
     filename = filename.rstrip('co')
-    print('Regenerating %s...' % filename)
+    wyświetl('Regenerating %s...' % filename)
     results = cls.do_profiling()
 
     newfile = []
-    with open(filename, 'r') as f:
+    with otwórz(filename, 'r') as f:
         for line in f:
             newfile.append(line)
             if line.startswith('#--cut'):
                 break
 
-    with open(filename, 'w') as f:
+    with otwórz(filename, 'w') as f:
         f.writelines(newfile)
         f.write("_ProfileOutput = {}\n")
-        for i, method in enumerate(cls.methodnames):
+        for i, method in wylicz(cls.methodnames):
             f.write('_ProfileOutput[%r] = """\\\n%s"""\n' % (
                     method, results[i+1]))
         f.write('\nif __name__ == "__main__":\n    main()\n')

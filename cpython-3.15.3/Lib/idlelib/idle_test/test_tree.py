@@ -9,12 +9,12 @@ from tkinter import Tk
 
 class TreeTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.root = Tk()
         cls.root.withdraw()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.root.destroy()
         del cls.root

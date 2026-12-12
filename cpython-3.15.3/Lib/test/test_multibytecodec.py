@@ -36,7 +36,7 @@ class Test_MultibyteCodec(unittest.TestCase):
     def test_nullcoding(self):
         for enc in ALL_CJKENCODINGS:
             self.assertEqual(b''.decode(enc), '')
-            self.assertEqual(str(b'', enc), '')
+            self.assertEqual(tekst(b'', enc), '')
             self.assertEqual(''.encode(enc), b'')
 
     def test_hz_tilde_at_buffer_boundary(self):
@@ -56,14 +56,14 @@ class Test_MultibyteCodec(unittest.TestCase):
             with self.subTest(encoding=encoding):
                 pair = base + modifier
                 self.assertEqual(pair.encode(encoding).decode(encoding), pair)
-                nonbmp = base + chr(0x10000 + ord(modifier))
-                self.assertRaises(UnicodeEncodeError, nonbmp.encode, encoding)
+                nonbmp = base + znak(0x10000 + kod_znaku(modifier))
+                self.assertRaises(BłądKodowaniaUnicode, nonbmp.encode, encoding)
 
     def test_errorcallback_longindex(self):
         dec = codecs.getdecoder('euc-kr')
         myreplace  = lambda exc: ('', sys.maxsize+1)
         codecs.register_error('test.cjktest', myreplace)
-        self.assertRaises(IndexError, dec,
+        self.assertRaises(BłądIndeksu, dec,
                           b'apple\x92ham\x93spam', 'test.cjktest')
 
     def test_errorcallback_custom_ignore(self):
@@ -77,21 +77,21 @@ class Test_MultibyteCodec(unittest.TestCase):
         try:
             for enc in ALL_CJKENCODINGS:
                 code = '# coding: {}\n'.format(enc)
-                exec(code)
+                wykonaj(code)
         finally:
             os_helper.unlink(TESTFN)
 
     def test_init_segfault(self):
         # bug #3305: this used to segfault
-        self.assertRaises(AttributeError,
+        self.assertRaises(BłądAtrybutu,
                           _multibytecodec.MultibyteStreamReader, None)
-        self.assertRaises(AttributeError,
+        self.assertRaises(BłądAtrybutu,
                           _multibytecodec.MultibyteStreamWriter, None)
 
     def test_decode_unicode(self):
         # Trying to decode a unicode string should raise a TypeError
         for enc in ALL_CJKENCODINGS:
-            self.assertRaises(TypeError, codecs.getdecoder(enc), "")
+            self.assertRaises(BłądTypu, codecs.getdecoder(enc), "")
 
 class Test_IncrementalEncoder(unittest.TestCase):
 
@@ -136,13 +136,13 @@ class Test_IncrementalEncoder(unittest.TestCase):
     def test_stateful_keep_buffer(self):
         encoder = codecs.getincrementalencoder('jisx0213')()
         self.assertEqual(encoder.encode('\u00e6'), b'')
-        self.assertRaises(UnicodeEncodeError, encoder.encode, '\u0123')
+        self.assertRaises(BłądKodowaniaUnicode, encoder.encode, '\u0123')
         self.assertEqual(encoder.encode('\u0300\u00e6'), b'\xab\xc4')
-        self.assertRaises(UnicodeEncodeError, encoder.encode, '\u0123')
+        self.assertRaises(BłądKodowaniaUnicode, encoder.encode, '\u0123')
         self.assertEqual(encoder.reset(), None)
         self.assertEqual(encoder.encode('\u0300'), b'\xab\xdc')
         self.assertEqual(encoder.encode('\u00e6'), b'')
-        self.assertRaises(UnicodeEncodeError, encoder.encode, '\u0123')
+        self.assertRaises(BłądKodowaniaUnicode, encoder.encode, '\u0123')
         self.assertEqual(encoder.encode('', True), b'\xa9\xdc')
 
     def test_state_methods_with_buffer_state(self):
@@ -187,7 +187,7 @@ class Test_IncrementalEncoder(unittest.TestCase):
         self.assertEqual(buffer_state_encoder.getstate(), 0)
         buffer_state_encoder.encode('\u00e6')
         self.assertEqual(buffer_state_encoder.getstate(),
-                         int.from_bytes(
+                         liczba_całkowita.from_bytes(
                              b"\x02"
                              b"\xc3\xa6"
                              b"\x00\x00\x00\x00\x00\x00\x00\x00",
@@ -198,34 +198,34 @@ class Test_IncrementalEncoder(unittest.TestCase):
         # iso2022_jp stores state without using a buffer
         non_buffer_state_encoder = codecs.getincrementalencoder('iso2022_jp')()
         self.assertEqual(non_buffer_state_encoder.getstate(),
-                         int.from_bytes(
+                         liczba_całkowita.from_bytes(
                              b"\x00"
                              b"\x42\x42\x00\x00\x00\x00\x00\x00",
                              'little'))
         non_buffer_state_encoder.encode('\u3042')
         self.assertEqual(non_buffer_state_encoder.getstate(),
-                         int.from_bytes(
+                         liczba_całkowita.from_bytes(
                              b"\x00"
                              b"\xc2\x42\x00\x00\x00\x00\x00\x00",
                              'little'))
 
     def test_setstate_validates_input_size(self):
         encoder = codecs.getincrementalencoder('euc_jp')()
-        pending_size_nine = int.from_bytes(
+        pending_size_nine = liczba_całkowita.from_bytes(
             b"\x09"
             b"\x00\x00\x00\x00\x00\x00\x00\x00"
             b"\x00\x00\x00\x00\x00\x00\x00\x00",
             'little')
-        self.assertRaises(UnicodeError, encoder.setstate, pending_size_nine)
+        self.assertRaises(BłądUnicode, encoder.setstate, pending_size_nine)
 
     def test_setstate_validates_input_bytes(self):
         encoder = codecs.getincrementalencoder('euc_jp')()
-        invalid_utf8 = int.from_bytes(
+        invalid_utf8 = liczba_całkowita.from_bytes(
             b"\x01"
             b"\xff"
             b"\x00\x00\x00\x00\x00\x00\x00\x00",
             'little')
-        self.assertRaises(UnicodeDecodeError, encoder.setstate, invalid_utf8)
+        self.assertRaises(BłądDekodowaniaUnicode, encoder.setstate, invalid_utf8)
 
     def test_issue5640(self):
         encoder = codecs.getincrementalencoder('shift-jis')('backslashreplace')
@@ -262,7 +262,7 @@ class Test_IncrementalDecoder(unittest.TestCase):
         decoder = codecs.getincrementaldecoder('iso2022_jp')()
         decoder.decode(b'\x1b%')
         decoder.reset()
-        with self.assertRaises(UnicodeDecodeError):
+        with self.assertRaises(BłądDekodowaniaUnicode):
             decoder.decode(b'\xff', final=True)
 
     def test_dbcs(self):
@@ -277,11 +277,11 @@ class Test_IncrementalDecoder(unittest.TestCase):
     def test_dbcs_keep_buffer(self):
         decoder = codecs.getincrementaldecoder('cp949')()
         self.assertEqual(decoder.decode(b'\xc6\xc4\xc0'), '\ud30c')
-        self.assertRaises(UnicodeDecodeError, decoder.decode, b'', True)
+        self.assertRaises(BłądDekodowaniaUnicode, decoder.decode, b'', True)
         self.assertEqual(decoder.decode(b'\xcc'), '\uc774')
 
         self.assertEqual(decoder.decode(b'\xc6\xc4\xc0'), '\ud30c')
-        self.assertRaises(UnicodeDecodeError, decoder.decode,
+        self.assertRaises(BłądDekodowaniaUnicode, decoder.decode,
                           b'\xcc\xbd', True)
         self.assertEqual(decoder.decode(b'\xcc'), '\uc774')
 
@@ -297,14 +297,14 @@ class Test_IncrementalDecoder(unittest.TestCase):
         self.assertEqual(decoder.reset(), None)
         self.assertEqual(decoder.decode(b'@$'), '@$')
         self.assertEqual(decoder.decode(ESC + b'$'), '')
-        self.assertRaises(UnicodeDecodeError, decoder.decode, b'', True)
+        self.assertRaises(BłądDekodowaniaUnicode, decoder.decode, b'', True)
         self.assertEqual(decoder.decode(b'B@$'), '\u4e16')
 
     def test_hz_keep_buffer(self):
         # A trailing '~' shouldn't read past the end of the input.
         decoder = codecs.getincrementaldecoder('hz')()
         self.assertEqual(decoder.decode(b'~'), '')
-        self.assertRaises(UnicodeDecodeError, decoder.decode, b'', True)
+        self.assertRaises(BłądDekodowaniaUnicode, decoder.decode, b'', True)
         self.assertEqual(decoder.decode(b'~'), '~')
         self.assertEqual(decoder.decode(b'~'), '')
         self.assertEqual(decoder.decode(b'\n', True), '')
@@ -313,7 +313,7 @@ class Test_IncrementalDecoder(unittest.TestCase):
         # Trying to decode a unicode string should raise a TypeError
         for enc in ALL_CJKENCODINGS:
             decoder = codecs.getincrementaldecoder(enc)()
-            self.assertRaises(TypeError, decoder.decode, "")
+            self.assertRaises(BłądTypu, decoder.decode, "")
 
     def test_state_methods(self):
         decoder = codecs.getincrementaldecoder('euc_jp')()
@@ -345,10 +345,10 @@ class Test_IncrementalDecoder(unittest.TestCase):
 
     def test_setstate_validates_input(self):
         decoder = codecs.getincrementaldecoder('euc_jp')()
-        self.assertRaises(TypeError, decoder.setstate, 123)
-        self.assertRaises(TypeError, decoder.setstate, ("invalid", 0))
-        self.assertRaises(TypeError, decoder.setstate, (b"1234", "invalid"))
-        self.assertRaises(UnicodeDecodeError, decoder.setstate, (b"0" * 17, 0))
+        self.assertRaises(BłądTypu, decoder.setstate, 123)
+        self.assertRaises(BłądTypu, decoder.setstate, ("invalid", 0))
+        self.assertRaises(BłądTypu, decoder.setstate, (b"1234", "invalid"))
+        self.assertRaises(BłądDekodowaniaUnicode, decoder.setstate, (b"0" * 17, 0))
 
     def test_setstate_invalid_designation(self):
         # gh-153603: an unknown charset designation in the state must not crash
@@ -358,7 +358,7 @@ class Test_IncrementalDecoder(unittest.TestCase):
             with self.subTest(codec=name):
                 decoder = codecs.getincrementaldecoder(name)()
                 decoder.setstate((b'', 0xff))
-                with self.assertRaises(UnicodeDecodeError) as cm:
+                with self.assertRaises(BłądDekodowaniaUnicode) as cm:
                     decoder.decode(b'!', final=True)
                 self.assertEqual(cm.exception.reason,
                                  'illegal multibyte sequence')
@@ -371,15 +371,15 @@ class Test_IncrementalDecoder(unittest.TestCase):
 class Test_StreamReader(unittest.TestCase):
     def test_bug1728403(self):
         try:
-            f = open(TESTFN, 'wb')
+            f = otwórz(TESTFN, 'wb')
             try:
                 f.write(b'\xa1')
             finally:
                 f.close()
-            with self.assertWarns(DeprecationWarning):
+            with self.assertWarns(OstrzeżeniePrzestarzenia):
                 f = codecs.open(TESTFN, encoding='cp949')
             try:
-                self.assertRaises(UnicodeDecodeError, f.read, 2)
+                self.assertRaises(BłądDekodowaniaUnicode, f.read, 2)
             finally:
                 f.close()
         finally:
@@ -425,13 +425,13 @@ class Test_ISO2022(unittest.TestCase):
         self.assertNotIn(b'\x0e', '\N{SOFT HYPHEN}'.encode('iso-2022-jp-2'))
         for encoding in ('iso-2022-jp-2004', 'iso-2022-jp-3'):
             e = '\u3406'.encode(encoding)
-            self.assertFalse(any(x > 0x80 for x in e))
+            self.assertFalse(którakolwiek(x > 0x80 for x in e))
 
     @support.requires_resource('cpu')
     def test_bug1572832(self):
-        for x in range(0x10000, 0x110000):
+        for x in zakres(0x10000, 0x110000):
             # Any ISO 2022 codec will cause the segfault
-            chr(x).encode('iso_2022_jp', 'ignore')
+            znak(x).encode('iso_2022_jp', 'ignore')
 
 class TestStateful(unittest.TestCase):
     text = '\u4E16\u4E16'
@@ -454,10 +454,10 @@ class TestStateful(unittest.TestCase):
 
     def test_incrementalencoder_final(self):
         encoder = codecs.getincrementalencoder(self.encoding)()
-        last_index = len(self.text) - 1
+        last_index = długość(self.text) - 1
         output = b''.join(
             encoder.encode(char, index == last_index)
-            for index, char in enumerate(self.text))
+            for index, char in wylicz(self.text))
         self.assertEqual(output, self.expected_reset)
         self.assertEqual(encoder.encode('', final=True), b'')
 
@@ -488,7 +488,7 @@ class TestStateful(unittest.TestCase):
             stream = io.BytesIO()
             writer = wrap(stream)
             text = self.text
-            if isinstance(writer, codecs.StreamRecoder):
+            if jest_instancją(writer, codecs.StreamRecoder):
                 text = text.encode()
             writer.write(text)
             writer.seek(0)
@@ -503,13 +503,13 @@ class TestStateful(unittest.TestCase):
         encoder = codecs.getincrementalencoder(self.encoding)()
         state = encoder.getstate()
         for final in False, True:
-            self.assertRaises(UnicodeEncodeError, encoder.encode,
+            self.assertRaises(BłądKodowaniaUnicode, encoder.encode,
                               self.text + '\U0001f600', final)
             self.assertEqual(encoder.getstate(), state)
         self.assertEqual(encoder.encode(self.text), self.expected)
         state = encoder.getstate()
         for final in False, True:
-            self.assertRaises(UnicodeEncodeError, encoder.encode,
+            self.assertRaises(BłądKodowaniaUnicode, encoder.encode,
                               'a\U0001f600', final)
             self.assertEqual(encoder.getstate(), state)
         self.assertEqual(encoder.encode('a'), self.reset + b'a')
@@ -517,7 +517,7 @@ class TestStateful(unittest.TestCase):
     def test_streamwriter_error(self):
         stream = io.BytesIO()
         writer = codecs.getwriter(self.encoding)(stream)
-        self.assertRaises(UnicodeEncodeError, writer.write,
+        self.assertRaises(BłądKodowaniaUnicode, writer.write,
                           self.text + '\U0001f600')
         self.assertEqual(stream.getvalue(), b'')
         writer.write(self.text)
@@ -526,7 +526,7 @@ class TestStateful(unittest.TestCase):
     def test_textiowrapper_error(self):
         raw = io.BytesIO()
         with io.TextIOWrapper(raw, encoding=self.encoding) as f:
-            self.assertRaises(UnicodeEncodeError, f.write,
+            self.assertRaises(BłądKodowaniaUnicode, f.write,
                               self.text + '\U0001f600')
             f.write(self.text)
             f.flush()

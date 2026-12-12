@@ -26,7 +26,7 @@ __main__.E = E
 E.__module__ = "__main__"
 
 # Simple mutable object.
-class Object(object):
+class Object(obiekt):
     pass
 
 # Hashable immutable key object containing unheshable mutable data.
@@ -38,16 +38,16 @@ class K:
         # Shouldn't support the recursion itself
         return K, (self.value,)
 
-class WithSlots(object):
+class WithSlots(obiekt):
     __slots__ = ('a', 'b')
 
 class WithSlotsSubclass(WithSlots):
     __slots__ = ('c',)
 
-class WithSlotsAndDict(object):
+class WithSlotsAndDict(obiekt):
     __slots__ = ('a', '__dict__')
 
-class WithPrivateAttrs(object):
+class WithPrivateAttrs(obiekt):
     def __init__(self, a):
         self.__private = a
     def get(self):
@@ -55,12 +55,12 @@ class WithPrivateAttrs(object):
 
 class WithPrivateAttrsSubclass(WithPrivateAttrs):
     def __init__(self, a, b):
-        super().__init__(a)
+        nadklasa().__init__(a)
         self.__private = b
     def get2(self):
         return self.__private
 
-class WithPrivateSlots(object):
+class WithPrivateSlots(obiekt):
     __slots__ = ('__private',)
     def __init__(self, a):
         self.__private = a
@@ -70,15 +70,15 @@ class WithPrivateSlots(object):
 class WithPrivateSlotsSubclass(WithPrivateSlots):
     __slots__ = ('__private',)
     def __init__(self, a, b):
-        super().__init__(a)
+        nadklasa().__init__(a)
         self.__private = b
     def get2(self):
         return self.__private
 
 # For test_misc
-class myint(int):
+class myint(liczba_całkowita):
     def __init__(self, x):
-        self.str = str(x)
+        self.str = tekst(x)
 
 # For test_misc and test_getinitargs
 class initarg(C):
@@ -91,17 +91,17 @@ class initarg(C):
         return self.a, self.b
 
 # For test_metaclass
-class metaclass(type):
+class metaclass(rodzaj):
     pass
 
 if sys.version_info >= (3,):
     # Syntax not compatible with Python 2
-    exec('''
+    wykonaj('''
 class use_metaclass(object, metaclass=metaclass):
     pass
 ''')
 else:
-    class use_metaclass(object):
+    class use_metaclass(obiekt):
         __metaclass__ = metaclass
 
 
@@ -119,80 +119,80 @@ class REX:
     def __reduce_ex__(self, proto):
         return self.reduce_ex
 
-class REX_one(object):
+class REX_one(obiekt):
     """No __reduce_ex__ here, but inheriting it from object"""
     _reduce_called = 0
     def __reduce__(self):
         self._reduce_called = 1
         return REX_one, ()
 
-class REX_two(object):
+class REX_two(obiekt):
     """No __reduce__ here, but inheriting it from object"""
     _proto = None
     def __reduce_ex__(self, proto):
         self._proto = proto
         return REX_two, ()
 
-class REX_three(object):
+class REX_three(obiekt):
     _proto = None
     def __reduce_ex__(self, proto):
         self._proto = proto
         return REX_two, ()
     def __reduce__(self):
-        raise AssertionError("This __reduce__ shouldn't be called")
+        raise BłądWarunku("This __reduce__ shouldn't be called")
 
-class REX_four(object):
+class REX_four(obiekt):
     """Calling base class method should succeed"""
     _proto = None
     def __reduce_ex__(self, proto):
         self._proto = proto
-        return object.__reduce_ex__(self, proto)
+        return obiekt.__reduce_ex__(self, proto)
 
-class REX_five(object):
+class REX_five(obiekt):
     """This one used to fail with infinite recursion"""
     _reduce_called = 0
     def __reduce__(self):
         self._reduce_called = 1
-        return object.__reduce__(self)
+        return obiekt.__reduce__(self)
 
-class REX_six(object):
+class REX_six(obiekt):
     """This class is used to check the 4th argument (list iterator) of
     the reduce protocol.
     """
     def __init__(self, items=None):
         self.items = items if items is not None else []
     def __eq__(self, other):
-        return type(self) is type(other) and self.items == other.items
+        return rodzaj(self) is rodzaj(other) and self.items == other.items
     def append(self, item):
         self.items.append(item)
     def __reduce__(self):
-        return type(self), (), None, iter(self.items), None
+        return rodzaj(self), (), None, iterator(self.items), None
 
-class REX_seven(object):
+class REX_seven(obiekt):
     """This class is used to check the 5th argument (dict iterator) of
     the reduce protocol.
     """
     def __init__(self, table=None):
         self.table = table if table is not None else {}
     def __eq__(self, other):
-        return type(self) is type(other) and self.table == other.table
+        return rodzaj(self) is rodzaj(other) and self.table == other.table
     def __setitem__(self, key, value):
         self.table[key] = value
     def __reduce__(self):
-        return type(self), (), None, None, iter(self.table.items())
+        return rodzaj(self), (), None, None, iterator(self.table.items())
 
-class REX_state(object):
+class REX_state(obiekt):
     """This class is used to check the 3th argument (state) of
     the reduce protocol.
     """
     def __init__(self, state=None):
         self.state = state
     def __eq__(self, other):
-        return type(self) is type(other) and self.state == other.state
+        return rodzaj(self) is rodzaj(other) and self.state == other.state
     def __setstate__(self, state):
         self.state = state
     def __reduce__(self):
-        return type(self), (), self.state
+        return rodzaj(self), (), self.state
 
 # For test_reduce_ex_None
 class REX_None:
@@ -217,46 +217,46 @@ class C_None_setstate:
 
 # For test_newobj_generic and test_newobj_proxies
 
-class MyInt(int):
+class MyInt(liczba_całkowita):
     sample = 1
 
 if sys.version_info >= (3,):
-    class MyLong(int):
+    class MyLong(liczba_całkowita):
         sample = 1
 else:
     class MyLong(long):
         sample = long(1)
 
-class MyFloat(float):
+class MyFloat(liczba_zmiennoprzecinkowa):
     sample = 1.0
 
-class MyComplex(complex):
+class MyComplex(liczba_zespolona):
     sample = 1.0 + 0.0j
 
-class MyStr(str):
+class MyStr(tekst):
     sample = "hello"
 
 if sys.version_info >= (3,):
-    class MyUnicode(str):
+    class MyUnicode(tekst):
         sample = "hello \u1234"
 else:
     class MyUnicode(unicode):
         sample = unicode(r"hello \u1234", "raw-unicode-escape")
 
-class MyTuple(tuple):
+class MyTuple(krotka):
     sample = (1, 2, 3)
 
-class MyList(list):
+class MyList(lista):
     sample = [1, 2, 3]
 
-class MyDict(dict):
+class MyDict(słownik):
     sample = {"a": 1, "b": 2}
 
-class MySet(set):
+class MySet(zbiór):
     sample = {"a", "b"}
 
-class MyFrozenSet(frozenset):
-    sample = frozenset({"a", "b"})
+class MyFrozenSet(zbiór_stały):
+    sample = zbiór_stały({"a", "b"})
 
 myclasses = [MyInt, MyLong, MyFloat,
              MyComplex,
@@ -264,23 +264,23 @@ myclasses = [MyInt, MyLong, MyFloat,
              MyTuple, MyList, MyDict, MySet, MyFrozenSet]
 
 try:
-    frozendict
-except NameError:
+    słownik_stały
+except BłądNazwy:
     # Python 3.14 and older
     pass
 else:
-    class MyFrozenDict(dict):
-        sample = frozendict({"a": 1, "b": 2})
+    class MyFrozenDict(słownik):
+        sample = słownik_stały({"a": 1, "b": 2})
     myclasses.append(MyFrozenDict)
 
 
 # For test_newobj_overridden_new
-class MyIntWithNew(int):
+class MyIntWithNew(liczba_całkowita):
     def __new__(cls, value):
-        raise AssertionError
+        raise BłądWarunku
 
 class MyIntWithNew2(MyIntWithNew):
-    __new__ = int.__new__
+    __new__ = liczba_całkowita.__new__
 
 
 # For test_newobj_list_slots
@@ -289,12 +289,12 @@ class SlotList(MyList):
 
 # Ruff "redefined while unused" false positive here due to `global` variables
 # being assigned (and then restored) from within test methods earlier in the file
-class SimpleNewObj(int):  # noqa: F811
+class SimpleNewObj(liczba_całkowita):  # noqa: F811
     def __init__(self, *args, **kwargs):
         # raise an error, to make sure this isn't called
-        raise TypeError("SimpleNewObj.__init__() didn't expect to get called")
+        raise BłądTypu("SimpleNewObj.__init__() didn't expect to get called")
     def __eq__(self, other):
-        return int(self) == int(other) and self.__dict__ == other.__dict__
+        return liczba_całkowita(self) == liczba_całkowita(other) and self.__dict__ == other.__dict__
 
 class ComplexNewObj(SimpleNewObj):
     def __getnewargs__(self):
@@ -305,7 +305,7 @@ class ComplexNewObjEx(SimpleNewObj):
         return ('%X' % self,), {'base': 16}
 
 
-class ZeroCopyBytes(bytes):
+class ZeroCopyBytes(bajty):
     readonly = True
     c_contiguous = True
     f_contiguous = True
@@ -314,27 +314,27 @@ class ZeroCopyBytes(bytes):
     def __reduce_ex__(self, protocol):
         if protocol >= 5:
             import pickle
-            return type(self)._reconstruct, (pickle.PickleBuffer(self),), None
+            return rodzaj(self)._reconstruct, (pickle.PickleBuffer(self),), None
         else:
-            return type(self)._reconstruct, (bytes(self),)
+            return rodzaj(self)._reconstruct, (bajty(self),)
 
     def __repr__(self):
-        return "{}({!r})".format(self.__class__.__name__, bytes(self))
+        return "{}({!r})".format(self.__class__.__name__, bajty(self))
 
     __str__ = __repr__
 
-    @classmethod
+    @metoda_klasowa
     def _reconstruct(cls, obj):
-        with memoryview(obj) as m:
+        with widok_pamięci(obj) as m:
             obj = m.obj
-            if type(obj) is cls:
+            if rodzaj(obj) is cls:
                 # Zero-copy
                 return obj
             else:
                 return cls(obj)
 
 
-class ZeroCopyBytearray(bytearray):
+class ZeroCopyBytearray(tablica_bajtów):
     readonly = False
     c_contiguous = True
     f_contiguous = True
@@ -343,20 +343,20 @@ class ZeroCopyBytearray(bytearray):
     def __reduce_ex__(self, protocol):
         if protocol >= 5:
             import pickle
-            return type(self)._reconstruct, (pickle.PickleBuffer(self),), None
+            return rodzaj(self)._reconstruct, (pickle.PickleBuffer(self),), None
         else:
-            return type(self)._reconstruct, (bytes(self),)
+            return rodzaj(self)._reconstruct, (bajty(self),)
 
     def __repr__(self):
-        return "{}({!r})".format(self.__class__.__name__, bytes(self))
+        return "{}({!r})".format(self.__class__.__name__, bajty(self))
 
     __str__ = __repr__
 
-    @classmethod
+    @metoda_klasowa
     def _reconstruct(cls, obj):
-        with memoryview(obj) as m:
+        with widok_pamięci(obj) as m:
             obj = m.obj
-            if type(obj) is cls:
+            if rodzaj(obj) is cls:
                 # Zero-copy
                 return obj
             else:
@@ -372,32 +372,32 @@ class Nested:
 
 # For test_py_methods
 class PyMethodsTest:
-    @staticmethod
+    @metoda_statyczna
     def cheese():
         return "cheese"
-    @classmethod
+    @metoda_klasowa
     def wine(cls):
         assert cls is PyMethodsTest
         return "wine"
     def biscuits(self):
-        assert isinstance(self, PyMethodsTest)
+        assert jest_instancją(self, PyMethodsTest)
         return "biscuits"
     class Nested:
         "Nested class"
-        @staticmethod
+        @metoda_statyczna
         def ketchup():
             return "ketchup"
-        @classmethod
+        @metoda_klasowa
         def maple(cls):
             assert cls is PyMethodsTest.Nested
             return "maple"
         def pie(self):
-            assert isinstance(self, PyMethodsTest.Nested)
+            assert jest_instancją(self, PyMethodsTest.Nested)
             return "pie"
 
 # For test_c_methods
-class Subclass(tuple):
-    class Nested(str):
+class Subclass(krotka):
+    class Nested(tekst):
         pass
 
 # For test_private_methods
@@ -411,34 +411,34 @@ class PrivateMethods:
     def get_method(self):
         return self.__private_method
 
-    @classmethod
+    @metoda_klasowa
     def get_unbound_method(cls):
         return cls.__private_method
 
-    @classmethod
+    @metoda_klasowa
     def __private_classmethod(cls):
         return 43
 
-    @classmethod
+    @metoda_klasowa
     def get_classmethod(cls):
         return cls.__private_classmethod
 
-    @staticmethod
+    @metoda_statyczna
     def __private_staticmethod():
         return 44
 
-    @classmethod
+    @metoda_klasowa
     def get_staticmethod(cls):
         return cls.__private_staticmethod
 
 # For test_private_nested_classes
 class PrivateNestedClasses:
-    @classmethod
+    @metoda_klasowa
     def get_nested(cls):
         return cls.__Nested
 
     class __Nested:
-        @classmethod
+        @metoda_klasowa
         def get_nested2(cls):
             return cls.__Nested2
 

@@ -6,7 +6,7 @@ but no doctest examples.
 """
 
 
-class Foo(object):
+class Foo(obiekt):
     """A docstring with no doctest examples.
 
     """

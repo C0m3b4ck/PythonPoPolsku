@@ -79,8 +79,8 @@ N_TOKENS = 69
 NT_OFFSET = 256
 
 tok_name = {value: name
-            for name, value in globals().items()
-            if isinstance(value, int) and not name.startswith('_')}
+            for name, value in zmienne_globalne().items()
+            if jest_instancją(value, liczba_całkowita) and not name.startswith('_')}
 __all__.extend(tok_name.values())
 
 EXACT_TOKEN_TYPES = {
@@ -134,11 +134,11 @@ EXACT_TOKEN_TYPES = {
     '~': TILDE,
 }
 
-def ISTERMINAL(x: int) -> bool:
+def ISTERMINAL(x: liczba_całkowita) -> logiczna:
     return x < NT_OFFSET
 
-def ISNONTERMINAL(x: int) -> bool:
+def ISNONTERMINAL(x: liczba_całkowita) -> logiczna:
     return x >= NT_OFFSET
 
-def ISEOF(x: int) -> bool:
+def ISEOF(x: liczba_całkowita) -> logiczna:
     return x == ENDMARKER

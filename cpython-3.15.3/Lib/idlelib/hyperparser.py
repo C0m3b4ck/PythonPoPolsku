@@ -10,16 +10,16 @@ import string
 from idlelib import pyparse
 
 # all ASCII chars that may be in an identifier
-_ASCII_ID_CHARS = frozenset(string.ascii_letters + string.digits + "_")
+_ASCII_ID_CHARS = zbiór_stały(string.ascii_letters + string.digits + "_")
 # all ASCII chars that may be the first char of an identifier
-_ASCII_ID_FIRST_CHARS = frozenset(string.ascii_letters + "_")
+_ASCII_ID_FIRST_CHARS = zbiór_stały(string.ascii_letters + "_")
 
 # lookup table for whether 7-bit ASCII chars are valid in a Python identifier
-_IS_ASCII_ID_CHAR = [(chr(x) in _ASCII_ID_CHARS) for x in range(128)]
+_IS_ASCII_ID_CHAR = [(znak(x) in _ASCII_ID_CHARS) for x in zakres(128)]
 # lookup table for whether 7-bit ASCII chars are valid as the first
 # char in a Python identifier
 _IS_ASCII_ID_FIRST_CHAR = \
-    [(chr(x) in _ASCII_ID_FIRST_CHARS) for x in range(128)]
+    [(znak(x) in _ASCII_ID_FIRST_CHARS) for x in zakres(128)]
 
 
 class HyperParser:
@@ -32,13 +32,13 @@ class HyperParser:
         parser = pyparse.Parser(editwin.indentwidth, editwin.tabwidth)
 
         def index2line(index):
-            return int(float(index))
+            return liczba_całkowita(liczba_zmiennoprzecinkowa(index))
         lno = index2line(text.index(index))
 
         if not editwin.is_shell:
             for context in editwin.num_context_lines:
-                startat = max(lno - context, 1)
-                startatindex = repr(startat) + ".0"
+                startat = maksimum(lno - context, 1)
+                startatindex = reprezentacja(startat) + ".0"
                 stopatindex = "%d.end" % lno
                 # We add the newline because PyParse requires a newline
                 # at end. We add a space so that index won't be at end
@@ -74,7 +74,7 @@ class HyperParser:
         # correspond to a character of rawtext.
         self.isopener = [i>0 and self.bracketing[i][1] >
                          self.bracketing[i-1][1]
-                         for i in range(len(self.bracketing))]
+                         for i in zakres(długość(self.bracketing))]
 
         self.set_index(index)
 
@@ -83,18 +83,18 @@ class HyperParser:
 
         The index must be in the same statement.
         """
-        indexinrawtext = (len(self.rawtext) -
-                          len(self.text.get(index, self.stopatindex)))
+        indexinrawtext = (długość(self.rawtext) -
+                          długość(self.text.get(index, self.stopatindex)))
         if indexinrawtext < 0:
-            raise ValueError("Index %s precedes the analyzed statement"
+            raise BłądWartości("Index %s precedes the analyzed statement"
                              % index)
         self.indexinrawtext = indexinrawtext
         # find the rightmost bracket to which index belongs
         self.indexbracket = 0
-        while (self.indexbracket < len(self.bracketing)-1 and
+        while (self.indexbracket < długość(self.bracketing)-1 and
                self.bracketing[self.indexbracket+1][0] < self.indexinrawtext):
             self.indexbracket += 1
-        if (self.indexbracket < len(self.bracketing)-1 and
+        if (self.indexbracket < długość(self.bracketing)-1 and
             self.bracketing[self.indexbracket+1][0] == self.indexinrawtext and
            not self.isopener[self.indexbracket+1]):
             self.indexbracket += 1
@@ -133,16 +133,16 @@ class HyperParser:
             before -= 1
             if before < 0:
                 return None
-            bracketinglevel = min(bracketinglevel, self.bracketing[before][1])
+            bracketinglevel = minimum(bracketinglevel, self.bracketing[before][1])
         after = self.indexbracket + 1
-        while (after < len(self.bracketing) and
+        while (after < długość(self.bracketing) and
               self.bracketing[after][1] >= bracketinglevel):
             after += 1
 
         beforeindex = self.text.index("%s-%dc" %
-            (self.stopatindex, len(self.rawtext)-self.bracketing[before][0]))
-        if (after >= len(self.bracketing) or
-           self.bracketing[after][0] > len(self.rawtext)):
+            (self.stopatindex, długość(self.rawtext)-self.bracketing[before][0]))
+        if (after >= długość(self.bracketing) or
+           self.bracketing[after][0] > długość(self.rawtext)):
             if mustclose:
                 return None
             afterindex = self.stopatindex
@@ -151,15 +151,15 @@ class HyperParser:
             # index before it.
             afterindex = self.text.index(
                 "%s-%dc" % (self.stopatindex,
-                 len(self.rawtext)-(self.bracketing[after][0]-1)))
+                 długość(self.rawtext)-(self.bracketing[after][0]-1)))
 
         return beforeindex, afterindex
 
     # the set of built-in identifiers which are also keywords,
     # i.e. keyword.iskeyword() returns True for them
-    _ID_KEYWORDS = frozenset({"True", "False", "None"})
+    _ID_KEYWORDS = zbiór_stały({"True", "False", "None"})
 
-    @classmethod
+    @metoda_klasowa
     def _eat_identifier(cls, str, limit, pos):
         """Given a string and pos, return the number of chars in the
         identifier which ends at pos, or 0 if there is no such one.
@@ -176,8 +176,8 @@ class HyperParser:
         # is faster in the common case where most of the characters
         # are ASCII.
         while i > limit and (
-                ord(str[i - 1]) < 128 and
-                is_ascii_id_char[ord(str[i - 1])]
+                kod_znaku(str[i - 1]) < 128 and
+                is_ascii_id_char[kod_znaku(str[i - 1])]
         ):
             i -= 1
 
@@ -185,7 +185,7 @@ class HyperParser:
         # character, continue going backwards using the most generic
         # test for whether a string contains only valid identifier
         # characters.
-        if i > limit and ord(str[i - 1]) >= 128:
+        if i > limit and kod_znaku(str[i - 1]) >= 128:
             while i - 4 >= limit and ('a' + str[i - 4:pos]).isidentifier():
                 i -= 4
             if i - 2 >= limit and ('a' + str[i - 2:pos]).isidentifier():
@@ -203,7 +203,7 @@ class HyperParser:
             # All characters in str[i:pos] are valid ASCII identifier
             # characters, so it is enough to check that the first is
             # valid as the first character of an identifier.
-            if not _IS_ASCII_ID_FIRST_CHAR[ord(str[i])]:
+            if not _IS_ASCII_ID_FIRST_CHAR[kod_znaku(str[i])]:
                 return 0
 
         # All keywords are valid identifiers, but should not be
@@ -224,7 +224,7 @@ class HyperParser:
         given index, which is empty if there is no real one.
         """
         if not self.is_in_code():
-            raise ValueError("get_expression should only be called "
+            raise BłądWartości("get_expression should only be called "
                              "if index is inside a code.")
 
         rawtext = self.rawtext

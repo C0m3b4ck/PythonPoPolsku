@@ -15,7 +15,7 @@ class RegressionTestResult(unittest.TextTestResult):
     USE_XML = False
 
     def __init__(self, stream, descriptions, verbosity):
-        super().__init__(stream=stream, descriptions=descriptions,
+        nadklasa().__init__(stream=stream, descriptions=descriptions,
                          verbosity=2 if verbosity else 0)
         self.buffer = True
         if self.USE_XML:
@@ -30,20 +30,20 @@ class RegressionTestResult(unittest.TextTestResult):
             self.__e = None
         self.__start_time = None
 
-    @classmethod
+    @metoda_klasowa
     def __getId(cls, test):
         try:
             test_id = test.id
-        except AttributeError:
-            return str(test)
+        except BłądAtrybutu:
+            return tekst(test)
         try:
             return test_id()
-        except TypeError:
-            return str(test_id)
-        return repr(test)
+        except BłądTypu:
+            return tekst(test_id)
+        return reprezentacja(test)
 
     def startTest(self, test):
-        super().startTest(test)
+        nadklasa().startTest(test)
         if self.USE_XML:
             self.__e = e = self.__ET.SubElement(self.__suite, 'testcase')
         self.__start_time = time.perf_counter()
@@ -76,24 +76,24 @@ class RegressionTestResult(unittest.TextTestResult):
                 continue
 
             e2 = ET.SubElement(e, k)
-            if hasattr(v, 'items'):
+            if ma_atrybut(v, 'items'):
                 for k2, v2 in v.items():
                     if k2:
-                        e2.set(k2, sanitize_xml(str(v2)))
+                        e2.set(k2, sanitize_xml(tekst(v2)))
                     else:
-                        e2.text = sanitize_xml(str(v2))
+                        e2.text = sanitize_xml(tekst(v2))
             else:
-                e2.text = sanitize_xml(str(v))
+                e2.text = sanitize_xml(tekst(v))
 
-    @classmethod
+    @metoda_klasowa
     def __makeErrorDict(cls, err_type, err_value, err_tb):
-        if isinstance(err_type, type):
+        if jest_instancją(err_type, rodzaj):
             if err_type.__module__ == 'builtins':
                 typename = err_type.__name__
             else:
                 typename = f'{err_type.__module__}.{err_type.__name__}'
         else:
-            typename = repr(err_type)
+            typename = reprezentacja(err_type)
 
         msg = traceback.format_exception(err_type, err_value, None)
         tb = traceback.format_exception(err_type, err_value, err_tb)
@@ -106,37 +106,37 @@ class RegressionTestResult(unittest.TextTestResult):
 
     def addError(self, test, err):
         self._add_result(test, True, error=self.__makeErrorDict(*err))
-        super().addError(test, err)
+        nadklasa().addError(test, err)
 
     def addExpectedFailure(self, test, err):
         self._add_result(test, True, output=self.__makeErrorDict(*err))
-        super().addExpectedFailure(test, err)
+        nadklasa().addExpectedFailure(test, err)
 
     def addFailure(self, test, err):
         self._add_result(test, True, failure=self.__makeErrorDict(*err))
-        super().addFailure(test, err)
+        nadklasa().addFailure(test, err)
         if support.failfast:
             self.stop()
 
     def addSkip(self, test, reason):
         self._add_result(test, skipped=reason)
-        super().addSkip(test, reason)
+        nadklasa().addSkip(test, reason)
 
     def addSuccess(self, test):
         self._add_result(test)
-        super().addSuccess(test)
+        nadklasa().addSuccess(test)
 
     def addUnexpectedSuccess(self, test):
         self._add_result(test, outcome='UNEXPECTED_SUCCESS')
-        super().addUnexpectedSuccess(test)
+        nadklasa().addUnexpectedSuccess(test)
 
     def get_xml_element(self):
         if not self.USE_XML:
-            raise ValueError("USE_XML is false")
+            raise BłądWartości("USE_XML is false")
         e = self.__suite
-        e.set('tests', str(self.testsRun))
-        e.set('errors', str(len(self.errors)))
-        e.set('failures', str(len(self.failures)))
+        e.set('tests', tekst(self.testsRun))
+        e.set('errors', tekst(długość(self.errors)))
+        e.set('failures', tekst(długość(self.failures)))
         return e
 
 class QuietRegressionTestRunner:
@@ -171,23 +171,23 @@ if __name__ == '__main__':
             time.sleep(1.0)
 
         def test_fail(self):
-            print('stdout', file=sys.stdout)
-            print('stderr', file=sys.stderr)
+            wyświetl('stdout', file=sys.stdout)
+            wyświetl('stderr', file=sys.stderr)
             self.fail('failure message')
 
         def test_error(self):
-            print('stdout', file=sys.stdout)
-            print('stderr', file=sys.stderr)
-            raise RuntimeError('error message')
+            wyświetl('stdout', file=sys.stdout)
+            wyświetl('stderr', file=sys.stderr)
+            raise BłądWykonania('error message')
 
     suite = unittest.TestSuite()
     suite.addTest(unittest.TestLoader().loadTestsFromTestCase(TestTests))
     stream = io.StringIO()
-    runner_cls = get_test_runner_class(sum(a == '-v' for a in sys.argv))
+    runner_cls = get_test_runner_class(suma(a == '-v' for a in sys.argv))
     runner = runner_cls(sys.stdout)
     result = runner.run(suite)
-    print('Output:', stream.getvalue())
-    print('XML: ', end='')
+    wyświetl('Output:', stream.getvalue())
+    wyświetl('XML: ', end='')
     for s in ET.tostringlist(result.get_xml_element()):
-        print(s.decode(), end='')
-    print()
+        wyświetl(s.decode(), end='')
+    wyświetl()

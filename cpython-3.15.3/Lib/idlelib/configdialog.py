@@ -196,7 +196,7 @@ class ConfigDialog(Toplevel):
         global font_sample_text
         font_sample_text = self.fontpage.font_sample.get('1.0', 'end')
         self.grab_release()
-        super().destroy()
+        nadklasa().destroy()
 
     def help(self):
         """Create textview for config dialog help.
@@ -281,7 +281,7 @@ font_sample_text = (
 class FontPage(Frame):
 
     def __init__(self, master, highpage):
-        super().__init__(master)
+        nadklasa().__init__(master)
         self.highlight_sample = highpage.highlight_sample
         self.create_page_font()
         self.load_font_cfg()
@@ -388,7 +388,7 @@ class FontPage(Frame):
         font_bold  = configured_font[2]=='bold'
 
         # Set sorted no-duplicate editor font selection list and font_name.
-        fonts = sorted(set(tkfont.families(self)))
+        fonts = posortuj(zbiór(tkfont.families(self)))
         for font in fonts:
             self.fontlist.insert(END, font)
         self.font_name.set(font_name)
@@ -399,7 +399,7 @@ class FontPage(Frame):
             self.fontlist.select_set(current_font_index)
             self.fontlist.select_anchor(current_font_index)
             self.fontlist.activate(current_font_index)
-        except ValueError:
+        except BłądWartości:
             pass
         # Set font size dropdown.
         self.sizelist.SetMenu(('7', '8', '9', '10', '11', '12', '13', '14',
@@ -451,7 +451,7 @@ class FontPage(Frame):
 class HighPage(Frame):
 
     def __init__(self, master, extpage):
-        super().__init__(master)
+        nadklasa().__init__(master)
         self.extpage = extpage
         self.cd = master.winfo_toplevel()
         self.style = Style(master)
@@ -642,10 +642,10 @@ class HighPage(Frame):
             ('SyntaxError', 'stderr'), ('\n', 'normal'))
         for string, tag in string_tags:
             text.insert(END, string, tag)
-        n_lines = len(text.get('1.0', END).splitlines())
-        for lineno in range(1, n_lines):
+        n_lines = długość(text.get('1.0', END).splitlines())
+        for lineno in zakres(1, n_lines):
             text.insert(f'{lineno}.0',
-                        f'{lineno:{len(str(n_lines))}d} ',
+                        f'{lineno:{długość(tekst(n_lines))}d} ',
                         'linenumber')
         for element in self.theme_elements:
             def tem(event, elem=element):
@@ -759,7 +759,7 @@ class HighPage(Frame):
             self.builtinlist.SetMenu(item_list, item_list[0])
         self.set_theme_type()
         # Load theme element option menu.
-        theme_names = list(self.theme_elements)
+        theme_names = lista(self.theme_elements)
         self.targetlist.SetMenu(theme_names, theme_names[0])
         self.paint_theme_sample()
         self.set_highlight_target()
@@ -1111,7 +1111,7 @@ class HighPage(Frame):
 class KeysPage(Frame):
 
     def __init__(self, master, extpage):
-        super().__init__(master)
+        nadklasa().__init__(master)
         self.extpage = extpage
         self.cd = master.winfo_toplevel()
         self.create_page_keys()
@@ -1236,7 +1236,7 @@ class KeysPage(Frame):
                 command=self.get_new_keys, state='disabled')
         # frame_key_sets.
         frames = [Frame(frame_key_sets, padding=2, borderwidth=0)
-                  for i in range(2)]
+                  for i in zakres(2)]
         self.builtin_keyset_on = Radiobutton(
                 frames[0], variable=self.keyset_source, value=1,
                 command=self.set_keys_type, text='Use a Built-in Key Set')
@@ -1392,7 +1392,7 @@ class KeysPage(Frame):
             key_set_changes = changes['keys'][current_key_set_name]
             for event in key_set_changes:
                 current_bindings[event] = key_set_changes[event].split()
-        current_key_sequences = list(current_bindings.values())
+        current_key_sequences = lista(current_bindings.values())
         new_keys = GetKeysWindow(self, 'Get New Keys', bind_name,
                 current_key_sequences).result
         if new_keys:
@@ -1480,7 +1480,7 @@ class KeysPage(Frame):
             list_index = self.bindingslist.index(ANCHOR)
         keyset = idleConf.GetKeySet(keyset_name)
         # 'set' is dict mapping virtual event to list of key events.
-        bind_names = list(keyset)
+        bind_names = lista(keyset)
         bind_names.sort()
         self.bindingslist.delete(0, END)
         for bind_name in bind_names:
@@ -1497,7 +1497,7 @@ class KeysPage(Frame):
         self.bindingslist.activate(list_index)
         self.button_new_keys.state(('!disabled',))
 
-    @staticmethod
+    @metoda_statyczna
     def save_new_key_set(keyset_name, keyset):
         """Save a newly created core key set.
 
@@ -1555,7 +1555,7 @@ class KeysPage(Frame):
 class WinPage(Frame):
 
     def __init__(self, master):
-        super().__init__(master)
+        nadklasa().__init__(master)
 
         self.init_validators()
         self.create_page_windows()
@@ -1668,7 +1668,7 @@ class WinPage(Frame):
         except TclError:
             self.indent_chooser = Combobox(
                     frame_cursor, textvariable=self.indent_spaces,
-                    state="readonly", values=list(range(1,11)), width=3)
+                    state="readonly", values=lista(zakres(1,11)), width=3)
         cursor_blink_title = Label(frame_cursor, text='Cursor Blink')
         self.cursor_blink_bool = Checkbutton(frame_cursor, text="Cursor blink",
                                              variable=self.cursor_blink)
@@ -1765,7 +1765,7 @@ class WinPage(Frame):
 class ShedPage(Frame):
 
     def __init__(self, master):
-        super().__init__(master)
+        nadklasa().__init__(master)
 
         self.init_validators()
         self.create_page_shed()
@@ -1897,7 +1897,7 @@ class ShedPage(Frame):
 
 class ExtPage(Frame):
     def __init__(self, master):
-        super().__init__(master)
+        nadklasa().__init__(master)
         self.ext_defaultCfg = idleConf.defaultCfg['extensions']
         self.ext_userCfg = idleConf.userCfg['extensions']
         self.is_int = self.register(is_int)
@@ -1955,7 +1955,7 @@ class ExtPage(Frame):
 
         # Create the frame holding controls for each extension.
         ext_names = ''
-        for ext_name in sorted(self.extensions):
+        for ext_name in posortuj(self.extensions):
             self.create_extension_frame(ext_name)
             ext_names = ext_names + '{' + ext_name + '} '
         self.extension_names.set(ext_names)
@@ -1976,9 +1976,9 @@ class ExtPage(Frame):
             self.extensions[ext_name] = []
 
         for ext_name in self.extensions:
-            default = set(self.ext_defaultCfg.GetOptionList(ext_name))
-            user = set(self.ext_userCfg.GetOptionList(ext_name))
-            opt_list = sorted(default | user)
+            default = zbiór(self.ext_defaultCfg.GetOptionList(ext_name))
+            user = zbiór(self.ext_userCfg.GetOptionList(ext_name))
+            opt_list = posortuj(default | user)
 
             # Bring 'enable' options to the beginning of the list.
             enables = [opt_name for opt_name in opt_list
@@ -1997,21 +1997,21 @@ class ExtPage(Frame):
                 try:
                     def_obj = {'True':True, 'False':False}[def_str]
                     opt_type = 'bool'
-                except KeyError:
+                except BłądKlucza:
                     try:
-                        def_obj = int(def_str)
+                        def_obj = liczba_całkowita(def_str)
                         opt_type = 'int'
-                    except ValueError:
+                    except BłądWartości:
                         def_obj = def_str
                         opt_type = None
                 try:
                     value = self.ext_userCfg.Get(
                             ext_name, opt_name, type=opt_type, raw=True,
                             default=def_obj)
-                except ValueError:  # Need this until .Get fixed.
+                except BłądWartości:  # Need this until .Get fixed.
                     value = def_obj  # Bad values overwritten by entry.
                 var = StringVar(self)
-                var.set(str(value))
+                var.set(tekst(value))
 
                 self.extensions[ext_name].append({'name': opt_name,
                                                   'type': opt_type,
@@ -2041,7 +2041,7 @@ class ExtPage(Frame):
         self.config_frame[ext_name] = f
         entry_area = f.interior
         # Create an entry for each configuration option.
-        for row, opt in enumerate(self.extensions[ext_name]):
+        for row, opt in wylicz(self.extensions[ext_name]):
             # Create a row with a label and entry/checkbutton.
             label = Label(entry_area, text=opt['name'])
             label.grid(row=row, column=0, sticky=NW)
@@ -2101,7 +2101,7 @@ class ExtPage(Frame):
 class HelpFrame(LabelFrame):
 
     def __init__(self, master, **cfg):
-        super().__init__(master, **cfg)
+        nadklasa().__init__(master, **cfg)
         self.create_frame_help()
         self.load_helplist()
 
@@ -2227,9 +2227,9 @@ class HelpFrame(LabelFrame):
     def update_help_changes(self):
         "Clear and rebuild the HelpFiles section in changes"
         changes['main']['HelpFiles'] = {}
-        for num in range(1, len(self.user_helplist) + 1):
+        for num in zakres(1, długość(self.user_helplist) + 1):
             changes.add_option(
-                    'main', 'HelpFiles', str(num),
+                    'main', 'HelpFiles', tekst(num),
                     ';'.join(self.user_helplist[num-1][:2]))
 
     def load_helplist(self):
@@ -2274,12 +2274,12 @@ class VarTrace:
         Return:
             Tk variable instance.
         """
-        if isinstance(callback, tuple):
+        if jest_instancją(callback, krotka):
             callback = self.make_callback(var, callback)
         self.untraced.append((var, callback))
         return var
 
-    @staticmethod
+    @metoda_statyczna
     def make_callback(var, config):
         "Return default callback function to add values to changes instance."
         def default_callback(*params):
@@ -2385,9 +2385,9 @@ def is_int(s):
     if not s:
         return True
     try:
-        int(s)
+        liczba_całkowita(s)
         return True
-    except ValueError:
+    except BłądWartości:
         return False
 
 

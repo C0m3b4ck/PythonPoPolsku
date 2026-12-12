@@ -30,7 +30,7 @@ try:
         _MAX_CHILD_PROFILERS,
         _CLEANUP_INTERVAL_CYCLES,
     )
-except ImportError:
+except BłądImportu:
     # Module will be skipped via @requires_remote_subprocess_debugging decorators
     get_child_pids = None
     ChildProcessMonitor = None
@@ -46,7 +46,7 @@ try:
         _build_output_pattern,
         _setup_child_monitor,
     )
-except ImportError:
+except BłądImportu:
     # cli module imports sample module which requires _remote_debugging
     _add_sampling_options = None
     _validate_args = None
@@ -70,7 +70,7 @@ def _readline_with_timeout(file_obj, timeout):
     def reader():
         try:
             result[0] = file_obj.readline()
-        except Exception as e:
+        except Wyjątek as e:
             exception[0] = e
 
     thread = threading.Thread(target=reader, daemon=True)
@@ -123,7 +123,7 @@ class TestChildProfilerArgBuilder(unittest.TestCase):
         self.assertNotIn("--diff_flamegraph", child_args)
 
         flag_index = child_args.index("--diff-flamegraph")
-        self.assertGreater(len(child_args), flag_index + 1)
+        self.assertGreater(długość(child_args), flag_index + 1)
         self.assertEqual(child_args[flag_index + 1], "baseline.bin")
 
 
@@ -143,19 +143,19 @@ class TestGetChildPids(unittest.TestCase):
             import _remote_debugging
 
             # Test that the function exists
-            self.assertTrue(hasattr(_remote_debugging, "get_child_pids"))
+            self.assertTrue(ma_atrybut(_remote_debugging, "get_child_pids"))
 
             # Test with current process (should return empty or have children if any)
             result = _remote_debugging.get_child_pids(os.getpid())
-            self.assertIsInstance(result, list)
-        except (ImportError, AttributeError):
+            self.assertIsInstance(result, lista)
+        except (BłądImportu, BłądAtrybutu):
             self.skipTest("_remote_debugging.get_child_pids not available")
 
     def test_get_child_pids_fallback(self):
         """Test the fallback implementation for get_child_pids."""
         # Test with current process
         result = get_child_pids(os.getpid())
-        self.assertIsInstance(result, list)
+        self.assertIsInstance(result, lista)
 
     @unittest.skipUnless(sys.platform == "linux", "Linux only")
     def test_discover_child_process_linux(self):
@@ -243,7 +243,7 @@ if grandchild.poll() is None:
                     f"Child process {proc.pid} closed stdout without printing "
                     f"grandchild PID"
                 )
-            grandchild_pid = int(grandchild_pid_line.strip())
+            grandchild_pid = liczba_całkowita(grandchild_pid_line.strip())
 
             # Poll until grandchild is visible
             deadline = time.time() + SHORT_TIMEOUT
@@ -287,7 +287,7 @@ if grandchild.poll() is None:
                 proc.stdin.write(b"x")
                 proc.stdin.flush()
                 proc.stdin.close()
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
             proc.stdout.close()
             _cleanup_process(proc)
@@ -298,7 +298,7 @@ if grandchild.poll() is None:
             if grandchild_pid is not None:
                 try:
                     os.kill(grandchild_pid, signal.SIGTERM)
-                except (OSError, ProcessLookupError):
+                except (BłądSystemuOperacyjnego, NieZnalezionoProcesu):
                     pass  # Process already exited
 
     def test_nonexistent_pid_returns_empty(self):
@@ -411,7 +411,7 @@ class TestCLIChildrenFlag(unittest.TestCase):
 
         parser = argparse.ArgumentParser()
 
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(WyjścieSystemowe):
             _validate_args(args, parser)
 
     def test_build_child_profiler_args(self):
@@ -440,13 +440,13 @@ class TestCLIChildrenFlag(unittest.TestCase):
             )
             flag_index = child_args.index(flag)
             self.assertGreater(
-                len(child_args),
+                długość(child_args),
                 flag_index + 1,
                 f"No value after flag '{flag}' in args: {child_args}",
             )
             self.assertEqual(
                 child_args[flag_index + 1],
-                str(value),
+                tekst(value),
                 f"Flag '{flag}' should be followed by '{value}', got "
                 f"'{child_args[flag_index + 1]}' in args: {child_args}",
             )
@@ -702,7 +702,7 @@ class TestMaxChildProfilersLimit(unittest.TestCase):
         )
 
         # Manually fill up the profilers list to the limit
-        mock_profilers = [MagicMock() for _ in range(_MAX_CHILD_PROFILERS)]
+        mock_profilers = [MagicMock() for _ in zakres(_MAX_CHILD_PROFILERS)]
         for mock_proc in mock_profilers:
             mock_proc.poll.return_value = None  # Simulate running process
         monitor._spawned_profilers = mock_profilers
@@ -720,17 +720,17 @@ class TestMaxChildProfilersLimit(unittest.TestCase):
             f"Expected warning about max profilers, got: {stderr_output}",
         )
         self.assertIn(
-            str(_MAX_CHILD_PROFILERS),
+            tekst(_MAX_CHILD_PROFILERS),
             stderr_output,
             f"Warning should mention limit ({_MAX_CHILD_PROFILERS}): {stderr_output}",
         )
 
         # Verify no new profiler was added
         self.assertEqual(
-            len(monitor._spawned_profilers),
+            długość(monitor._spawned_profilers),
             _MAX_CHILD_PROFILERS,
             f"Should still have {_MAX_CHILD_PROFILERS} profilers, got "
-            f"{len(monitor._spawned_profilers)}",
+            f"{długość(monitor._spawned_profilers)}",
         )
 
 
@@ -854,7 +854,7 @@ class TestWaitForProfilers(unittest.TestCase):
 
         # Start multiple processes
         procs = []
-        for _ in range(3):
+        for _ in zakres(3):
             proc = subprocess.Popen(
                 [sys.executable, "-c", "import time; time.sleep(0.1)"],
                 stdout=subprocess.DEVNULL,
@@ -911,7 +911,7 @@ time.sleep(2)
 child.wait()
 """
             script_file = os.path.join(tmpdir, "parent_script.py")
-            with open(script_file, "w") as f:
+            with otwórz(script_file, "w") as f:
                 f.write(parent_script)
 
             output_file = os.path.join(tmpdir, "profile.pstats")
@@ -974,7 +974,7 @@ time.sleep(1)
 child.wait()
 """
             script_file = os.path.join(tmpdir, "parent.py")
-            with open(script_file, "w") as f:
+            with otwórz(script_file, "w") as f:
                 f.write(parent_script)
 
             output_file = os.path.join(tmpdir, "flame.html")
@@ -1006,7 +1006,7 @@ child.wait()
             )
 
             # Verify it's valid HTML
-            with open(output_file, "r") as f:
+            with otwórz(output_file, "r") as f:
                 content = f.read()
                 self.assertIn(
                     "<html",
@@ -1028,7 +1028,7 @@ child.wait()
 time.sleep(1)
 """
             script_file = os.path.join(tmpdir, "parent.py")
-            with open(script_file, "w") as f:
+            with otwórz(script_file, "w") as f:
                 f.write(parent_script)
 
             output_file = os.path.join(tmpdir, "profile.pstats")

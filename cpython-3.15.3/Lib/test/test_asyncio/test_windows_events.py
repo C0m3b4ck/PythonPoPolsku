@@ -47,7 +47,7 @@ class WindowsEventsTestCase(test_utils.TestCase):
         # Storing unraisable.object can resurrect an object which is being
         # finalized. Storing unraisable.exc_value creates a reference cycle.
         self._unraisable = unraisable
-        print(unraisable)
+        wyświetl(unraisable)
 
     def setUp(self):
         self._prev_unraisablehook = sys.unraisablehook
@@ -73,7 +73,7 @@ class ProactorLoopCtrlC(WindowsEventsTestCase):
             loop.call_soon(thread.start)
             loop.run_forever()
             self.fail("should not fall through 'run_forever'")
-        except KeyboardInterrupt:
+        except PrzerwanieKlawiatury:
             pass
         finally:
             self.close_loop(loop)
@@ -104,7 +104,7 @@ class ProactorMultithreading(WindowsEventsTestCase):
 class ProactorTests(WindowsEventsTestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = asyncio.ProactorEventLoop()
         self.set_event_loop(self.loop)
 
@@ -152,7 +152,7 @@ class ProactorTests(WindowsEventsTestCase):
     def test_double_bind(self):
         ADDRESS = r'\\.\pipe\test_double_bind-%s' % os.getpid()
         server1 = windows_events.PipeServer(ADDRESS)
-        with self.assertRaises(PermissionError):
+        with self.assertRaises(BłądUprawnień):
             windows_events.PipeServer(ADDRESS)
         server1.close()
 
@@ -163,7 +163,7 @@ class ProactorTests(WindowsEventsTestCase):
     async def _test_pipe(self):
         ADDRESS = r'\\.\pipe\_test_pipe-%s' % os.getpid()
 
-        with self.assertRaises(FileNotFoundError):
+        with self.assertRaises(NieZnalezionoPliku):
             await self.loop.create_pipe_connection(
                 asyncio.Protocol, ADDRESS)
 
@@ -172,7 +172,7 @@ class ProactorTests(WindowsEventsTestCase):
         self.assertIsInstance(server, windows_events.PipeServer)
 
         clients = []
-        for i in range(5):
+        for i in zakres(5):
             stream_reader = asyncio.StreamReader(loop=self.loop)
             protocol = asyncio.StreamReaderProtocol(stream_reader,
                                                     loop=self.loop)
@@ -182,24 +182,24 @@ class ProactorTests(WindowsEventsTestCase):
             self.assertEqual(protocol, proto)
             clients.append((stream_reader, trans))
 
-        for i, (r, w) in enumerate(clients):
+        for i, (r, w) in wylicz(clients):
             w.write('lower-{}\n'.format(i).encode())
 
-        for i, (r, w) in enumerate(clients):
+        for i, (r, w) in wylicz(clients):
             response = await r.readline()
             self.assertEqual(response, 'LOWER-{}\n'.format(i).encode())
             w.close()
 
         server.close()
 
-        with self.assertRaises(FileNotFoundError):
+        with self.assertRaises(NieZnalezionoPliku):
             await self.loop.create_pipe_connection(
                 asyncio.Protocol, ADDRESS)
 
         return 'done'
 
     def test_connect_pipe_cancel(self):
-        exc = OSError()
+        exc = BłądSystemuOperacyjnego()
         exc.winerror = _overlapped.ERROR_PIPE_BUSY
         with mock.patch.object(_overlapped, 'ConnectPipe',
                                side_effect=exc) as connect:
@@ -291,9 +291,9 @@ class ProactorTests(WindowsEventsTestCase):
         proactor = self.loop._proactor
         sock = socket.socket(type=socket.SOCK_DGRAM)
         bad_address = None
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             proactor.connect(sock, bad_address)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             proactor.sendto(sock, b'abc', addr=bad_address)
         sock.close()
 
@@ -310,13 +310,13 @@ class ProactorTests(WindowsEventsTestCase):
             h = _overlapped.ConnectPipe(ADDRESS)
             try:
                 _winapi.CloseHandle(_overlapped.ConnectPipe(ADDRESS))
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 if e.winerror != _overlapped.ERROR_PIPE_BUSY:
                     raise
             finally:
                 _winapi.CloseHandle(h)
 
-        with self.assertRaises(FileNotFoundError):
+        with self.assertRaises(NieZnalezionoPliku):
             await probe()
 
         [server] = await self.loop.start_serving_pipe(asyncio.Protocol, ADDRESS)
@@ -325,14 +325,14 @@ class ProactorTests(WindowsEventsTestCase):
         errors = []
         self.loop.set_exception_handler(lambda _, data: errors.append(data))
 
-        for i in range(5):
+        for i in zakres(5):
             await self.loop.create_task(probe())
 
-        self.assertEqual(len(errors), 0, errors)
+        self.assertEqual(długość(errors), 0, errors)
 
         server.close()
 
-        with self.assertRaises(FileNotFoundError):
+        with self.assertRaises(NieZnalezionoPliku):
             await probe()
 
         return "done"
@@ -371,7 +371,7 @@ class WinPolicyTests(WindowsEventsTestCase):
         old_policy = asyncio.events._get_event_loop_policy()
         try:
             with self.assertWarnsRegex(
-                DeprecationWarning,
+                OstrzeżeniePrzestarzenia,
                 "'asyncio.WindowsSelectorEventLoopPolicy' is deprecated",
             ):
                 asyncio.events._set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
@@ -388,7 +388,7 @@ class WinPolicyTests(WindowsEventsTestCase):
         old_policy = asyncio.events._get_event_loop_policy()
         try:
             with self.assertWarnsRegex(
-                DeprecationWarning,
+                OstrzeżeniePrzestarzenia,
                 "'asyncio.WindowsProactorEventLoopPolicy' is deprecated",
             ):
                 asyncio.events._set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
@@ -400,7 +400,7 @@ class WinPolicyTests(WindowsEventsTestCase):
 class ProactorPipeObjectSupportTests(unittest.TestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = asyncio.ProactorEventLoop()
         self.addCleanup(self.loop.close)
         self.errors = []
@@ -423,13 +423,13 @@ class ProactorPipeObjectSupportTests(unittest.TestCase):
             return exc
 
         exc = self.loop.run_until_complete(run())
-        self.assertIsInstance(exc, OSError)
+        self.assertIsInstance(exc, BłądSystemuOperacyjnego)
 
     def check_write_rejected(self, pipe):
         self.addCleanup(pipe.close)
         with warnings.catch_warnings():
-            warnings.simplefilter('ignore', ResourceWarning)
-            with self.assertRaises(OSError):
+            warnings.simplefilter('ignore', OstrzeżenieZasobów)
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 self.loop.run_until_complete(
                     self.loop.connect_write_pipe(asyncio.BaseProtocol, pipe))
             support.gc_collect()
@@ -483,23 +483,23 @@ class ProactorPipeObjectSupportTests(unittest.TestCase):
 
     def test_read_regular_file(self):
         self.addCleanup(os_helper.unlink, os_helper.TESTFN)
-        with open(os_helper.TESTFN, 'wb') as f:
+        with otwórz(os_helper.TESTFN, 'wb') as f:
             f.write(b'spam')
-        self.check_read_rejected(open(os_helper.TESTFN, 'rb', 0))
+        self.check_read_rejected(otwórz(os_helper.TESTFN, 'rb', 0))
 
     def test_write_regular_file(self):
         self.addCleanup(os_helper.unlink, os_helper.TESTFN)
-        self.check_write_rejected(open(os_helper.TESTFN, 'wb', 0))
+        self.check_write_rejected(otwórz(os_helper.TESTFN, 'wb', 0))
 
     def test_read_os_pipe(self):
         rfd, wfd = os.pipe()
         self.addCleanup(os.close, wfd)
-        self.check_read_rejected(open(rfd, 'rb', 0))
+        self.check_read_rejected(otwórz(rfd, 'rb', 0))
 
     def test_write_os_pipe(self):
         rfd, wfd = os.pipe()
         self.addCleanup(os.close, rfd)
-        self.check_write_rejected(open(wfd, 'wb', 0))
+        self.check_write_rejected(otwórz(wfd, 'wb', 0))
 
 
 if __name__ == '__main__':

@@ -101,9 +101,9 @@ class _safe_key:
     def __lt__(self, other):
         try:
             return self.obj < other.obj
-        except TypeError:
-            return ((str(type(self.obj)), id(self.obj)) < \
-                    (str(type(other.obj)), id(other.obj)))
+        except BłądTypu:
+            return ((tekst(rodzaj(self.obj)), identyfikator(self.obj)) < \
+                    (tekst(rodzaj(other.obj)), identyfikator(other.obj)))
 
 
 def _safe_tuple(t):
@@ -147,16 +147,16 @@ class PrettyPrinter:
             If true, digit groups are separated with underscores.
 
         """
-        indent = int(indent)
-        width = int(width)
+        indent = liczba_całkowita(indent)
+        width = liczba_całkowita(width)
         if indent < 0:
-            raise ValueError('indent must be >= 0')
+            raise BłądWartości('indent must be >= 0')
         if depth is not None and depth <= 0:
-            raise ValueError('depth must be > 0')
+            raise BłądWartości('depth must be > 0')
         if not width:
-            raise ValueError('width must be != 0')
+            raise BłądWartości('width must be != 0')
         if compact and expand:
-            raise ValueError('compact and expand are incompatible')
+            raise BłądWartości('compact and expand are incompatible')
         self._depth = depth
         self._indent_per_level = indent
         self._width = width
@@ -164,8 +164,8 @@ class PrettyPrinter:
             self._stream = stream
         else:
             self._stream = _sys.stdout
-        self._compact = bool(compact)
-        self._expand = bool(expand)
+        self._compact = logiczna(compact)
+        self._expand = logiczna(expand)
         self._sort_dicts = sort_dicts
         self._underscore_numbers = underscore_numbers
 
@@ -192,7 +192,7 @@ class PrettyPrinter:
         # does not include it, but it still consumes width here.
         prefix_len = self._pending_prefix_len
         self._pending_prefix_len = 0
-        objid = id(object)
+        objid = identyfikator(object)
         if objid in context:
             stream.write(_recursion(object))
             self._recursive = True
@@ -200,8 +200,8 @@ class PrettyPrinter:
             return
         rep = self._repr(object, context, level)
         max_width = self._width - indent - prefix_len - allowance
-        if len(rep) > max_width:
-            p = self._dispatch.get(type(object).__repr__, None)
+        if długość(rep) > max_width:
+            p = self._dispatch.get(rodzaj(object).__repr__, None)
             # Lazy import to improve module import time
             from dataclasses import is_dataclass
 
@@ -211,10 +211,10 @@ class PrettyPrinter:
                 del context[objid]
                 return
             elif (is_dataclass(object) and
-                  not isinstance(object, type) and
+                  not jest_instancją(object, rodzaj) and
                   object.__dataclass_params__.repr and
                   # Check dataclass has generated repr method.
-                  hasattr(object.__repr__, "__wrapped__") and
+                  ma_atrybut(object.__repr__, "__wrapped__") and
                   "__create_fn__" in object.__repr__.__wrapped__.__qualname__):
                 context[objid] = 1
                 self._pprint_dataclass(object, stream, indent, allowance, context, level + 1)
@@ -268,8 +268,8 @@ class PrettyPrinter:
         if self._expand:
             indent += self._indent_per_level
         else:
-            indent += len(cls_name) + 1
-        items = [(f.name, getattr(object, f.name)) for f in dataclass_fields(object) if f.repr]
+            indent += długość(cls_name) + 1
+        items = [(f.name, pobierz_atrybut(object, f.name)) for f in dataclass_fields(object) if f.repr]
         stream.write(self._format_block_start(cls_name + '(', indent))
         self._format_namespace_items(items, stream, indent, allowance, context, level)
         stream.write(self._format_block_end(')', indent - self._indent_per_level))
@@ -280,58 +280,58 @@ class PrettyPrinter:
         write = stream.write
         write(self._format_block_start('{', indent))
         self._write_indent_padding(write)
-        length = len(object)
+        length = długość(object)
         if length:
             if self._sort_dicts:
-                items = sorted(object.items(), key=_safe_tuple)
+                items = posortuj(object.items(), key=_safe_tuple)
             else:
                 items = object.items()
             self._format_dict_items(items, stream, indent, allowance + 1,
                                     context, level)
         write(self._format_block_end('}', indent))
 
-    _dispatch[dict.__repr__] = _pprint_dict
+    _dispatch[słownik.__repr__] = _pprint_dict
 
     def _pprint_frozendict(self, object, stream, indent, allowance, context, level):
         write = stream.write
         cls = object.__class__
-        if not len(object):
-            write(repr(object))
+        if not długość(object):
+            write(reprezentacja(object))
             return
 
         write(self._format_block_start(cls.__name__ + "({", indent))
         self._write_indent_padding(write)
 
         if self._sort_dicts:
-            items = sorted(object.items(), key=_safe_tuple)
+            items = posortuj(object.items(), key=_safe_tuple)
         else:
             items = object.items()
         self._format_dict_items(
             items,
             stream,
-            self._child_indent(indent, len(cls.__name__) + 1),
+            self._child_indent(indent, długość(cls.__name__) + 1),
             allowance + 2,
             context,
             level,
         )
         write(self._format_block_end("})", indent))
 
-    _dispatch[frozendict.__repr__] = _pprint_frozendict
+    _dispatch[słownik_stały.__repr__] = _pprint_frozendict
 
     def _pprint_ordered_dict(self, object, stream, indent, allowance, context, level):
-        if not len(object):
-            stream.write(repr(object))
+        if not długość(object):
+            stream.write(reprezentacja(object))
             return
         cls = object.__class__
         stream.write(cls.__name__ + '(')
         self._format_child(
-            list(object.items()),
+            lista(object.items()),
             stream,
-            self._child_indent(indent, len(cls.__name__) + 1),
+            self._child_indent(indent, długość(cls.__name__) + 1),
             allowance + 1,
             context,
             level,
-            len(cls.__name__) + 1,
+            długość(cls.__name__) + 1,
         )
         stream.write(')')
 
@@ -339,7 +339,7 @@ class PrettyPrinter:
 
     def _pprint_dict_view(self, object, stream, indent, allowance, context, level):
         """Pretty print dict views (keys, values, items)."""
-        if isinstance(object, self._dict_items_view):
+        if jest_instancją(object, self._dict_items_view):
             key = _safe_tuple
         else:
             key = _safe_key
@@ -349,9 +349,9 @@ class PrettyPrinter:
             self._format_block_start(object.__class__.__name__ + "([", indent)
         )
 
-        if len(object):
+        if długość(object):
             if self._sort_dicts:
-                entries = sorted(object, key=key)
+                entries = posortuj(object, key=key)
             else:
                 entries = object
             self._format_items(
@@ -367,13 +367,13 @@ class PrettyPrinter:
         self._format(object._mapping, stream, indent, allowance, context, level)
         write(')')
 
-    _dict_keys_view = type({}.keys())
+    _dict_keys_view = rodzaj({}.keys())
     _dispatch[_dict_keys_view.__repr__] = _pprint_dict_view
 
-    _dict_values_view = type({}.values())
+    _dict_values_view = rodzaj({}.values())
     _dispatch[_dict_values_view.__repr__] = _pprint_dict_view
 
-    _dict_items_view = type({}.items())
+    _dict_items_view = rodzaj({}.items())
     _dispatch[_dict_items_view.__repr__] = _pprint_dict_view
 
     _dispatch[_collections.abc.MappingView.__repr__] = _pprint_mapping_abc_view
@@ -388,45 +388,45 @@ class PrettyPrinter:
                            context, level)
         stream.write(self._format_block_end(']', indent))
 
-    _dispatch[list.__repr__] = _pprint_list
+    _dispatch[lista.__repr__] = _pprint_list
 
     def _pprint_tuple(self, object, stream, indent, allowance, context, level):
         stream.write(self._format_block_start('(', indent))
-        if len(object) == 1 and not self._expand:
+        if długość(object) == 1 and not self._expand:
             endchar = ',)'
         else:
             endchar = ')'
-        self._format_items(object, stream, indent, allowance + len(endchar),
+        self._format_items(object, stream, indent, allowance + długość(endchar),
                            context, level)
         stream.write(self._format_block_end(endchar, indent))
 
-    _dispatch[tuple.__repr__] = _pprint_tuple
+    _dispatch[krotka.__repr__] = _pprint_tuple
 
     def _pprint_set(self, object, stream, indent, allowance, context, level):
-        if not len(object):
-            stream.write(repr(object))
+        if not długość(object):
+            stream.write(reprezentacja(object))
             return
         typ = object.__class__
-        if typ is set:
+        if typ is zbiór:
             stream.write(self._format_block_start('{', indent))
             endchar = '}'
         else:
             stream.write(self._format_block_start(typ.__name__ + '({', indent))
             endchar = '})'
             if not self._expand:
-                indent += len(typ.__name__) + 1
-        object = sorted(object, key=_safe_key)
-        self._format_items(object, stream, indent, allowance + len(endchar),
+                indent += długość(typ.__name__) + 1
+        object = posortuj(object, key=_safe_key)
+        self._format_items(object, stream, indent, allowance + długość(endchar),
                            context, level)
         stream.write(self._format_block_end(endchar, indent))
 
-    _dispatch[set.__repr__] = _pprint_set
-    _dispatch[frozenset.__repr__] = _pprint_set
+    _dispatch[zbiór.__repr__] = _pprint_set
+    _dispatch[zbiór_stały.__repr__] = _pprint_set
 
     def _pprint_str(self, object, stream, indent, allowance, context, level):
         write = stream.write
-        if not len(object):
-            write(repr(object))
+        if not długość(object):
+            write(reprezentacja(object))
             return
         chunks = []
         lines = object.splitlines(True)
@@ -437,11 +437,11 @@ class PrettyPrinter:
                 indent += 1
             allowance += 1
         max_width1 = max_width = self._width - indent
-        for i, line in enumerate(lines):
-            rep = repr(line)
-            if i == len(lines) - 1:
+        for i, line in wylicz(lines):
+            rep = reprezentacja(line)
+            if i == długość(lines) - 1:
                 max_width1 -= allowance
-            if len(rep) <= max_width1:
+            if długość(rep) <= max_width1:
                 chunks.append(rep)
             else:
                 # Lazy import to improve module import time
@@ -454,36 +454,36 @@ class PrettyPrinter:
                 parts.pop()  # drop empty last part
                 max_width2 = max_width
                 current = ''
-                for j, part in enumerate(parts):
+                for j, part in wylicz(parts):
                     candidate = current + part
-                    if j == len(parts) - 1 and i == len(lines) - 1:
+                    if j == długość(parts) - 1 and i == długość(lines) - 1:
                         max_width2 -= allowance
-                    if len(repr(candidate)) > max_width2:
+                    if długość(reprezentacja(candidate)) > max_width2:
                         if current:
-                            chunks.append(repr(current))
+                            chunks.append(reprezentacja(current))
                         current = part
                     else:
                         current = candidate
                 if current:
-                    chunks.append(repr(current))
-        if len(chunks) == 1:
+                    chunks.append(reprezentacja(current))
+        if długość(chunks) == 1:
             write(rep)
             return
         if level == 1:
             write(self._format_block_start("(", indent))
-        for i, rep in enumerate(chunks):
+        for i, rep in wylicz(chunks):
             if i > 0:
                 write('\n' + ' '*indent)
             write(rep)
         if level == 1:
             write(self._format_block_end(")", indent - self._indent_per_level))
 
-    _dispatch[str.__repr__] = _pprint_str
+    _dispatch[tekst.__repr__] = _pprint_str
 
     def _pprint_bytes(self, object, stream, indent, allowance, context, level):
         write = stream.write
-        if len(object) <= 4:
-            write(repr(object))
+        if długość(object) <= 4:
+            write(reprezentacja(object))
             return
         parens = level == 1
         if parens:
@@ -502,7 +502,7 @@ class PrettyPrinter:
         if parens:
             write(self._format_block_end(')', indent - self._indent_per_level))
 
-    _dispatch[bytes.__repr__] = _pprint_bytes
+    _dispatch[bajty.__repr__] = _pprint_bytes
 
     def _pprint_bytearray(self, object, stream, indent, allowance, context, level):
         write = stream.write
@@ -512,11 +512,11 @@ class PrettyPrinter:
             recursive_indent = indent + self._indent_per_level
         else:
             recursive_indent = indent + 10
-        self._pprint_bytes(bytes(object), stream, recursive_indent,
+        self._pprint_bytes(bajty(object), stream, recursive_indent,
                            allowance + 1, context, level + 1)
         write(self._format_block_end(')', indent))
 
-    _dispatch[bytearray.__repr__] = _pprint_bytearray
+    _dispatch[tablica_bajtów.__repr__] = _pprint_bytearray
 
     def _pprint_mappingproxy(self, object, stream, indent, allowance, context, level):
         stream.write('mappingproxy(')
@@ -534,7 +534,7 @@ class PrettyPrinter:
     _dispatch[_types.MappingProxyType.__repr__] = _pprint_mappingproxy
 
     def _pprint_simplenamespace(self, object, stream, indent, allowance, context, level):
-        if type(object) is _types.SimpleNamespace:
+        if rodzaj(object) is _types.SimpleNamespace:
             # The SimpleNamespace repr is "namespace" instead of the class
             # name, so we do the same here. For subclasses; use the class name.
             cls_name = 'namespace'
@@ -543,7 +543,7 @@ class PrettyPrinter:
         if self._expand:
             indent += self._indent_per_level
         else:
-            indent += len(cls_name) + 1
+            indent += długość(cls_name) + 1
         items = object.__dict__.items()
         stream.write(self._format_block_start(cls_name + '(', indent))
         self._format_namespace_items(items, stream, indent, allowance, context,
@@ -557,8 +557,8 @@ class PrettyPrinter:
         write = stream.write
         indent += self._indent_per_level
         delimnl = ',\n' + ' ' * indent
-        last_index = len(items) - 1
-        for i, (key, ent) in enumerate(items):
+        last_index = długość(items) - 1
+        for i, (key, ent) in wylicz(items):
             last = i == last_index
             rep = self._repr(key, context, level)
             write(rep)
@@ -566,11 +566,11 @@ class PrettyPrinter:
             self._format_child(
                 ent,
                 stream,
-                self._child_indent(indent, len(rep) + 2),
+                self._child_indent(indent, długość(rep) + 2),
                 allowance if last else 1,
                 context,
                 level,
-                len(rep) + 2,
+                długość(rep) + 2,
             )
             if not last:
                 write(delimnl)
@@ -580,12 +580,12 @@ class PrettyPrinter:
     def _format_namespace_items(self, items, stream, indent, allowance, context, level):
         write = stream.write
         delimnl = ',\n' + ' ' * indent
-        last_index = len(items) - 1
-        for i, (key, ent) in enumerate(items):
+        last_index = długość(items) - 1
+        for i, (key, ent) in wylicz(items):
             last = i == last_index
             write(key)
             write('=')
-            if id(ent) in context:
+            if identyfikator(ent) in context:
                 # Special-case representation of recursion to match standard
                 # recursive dataclass repr.
                 write("...")
@@ -593,11 +593,11 @@ class PrettyPrinter:
                 self._format_child(
                     ent,
                     stream,
-                    self._child_indent(indent, len(key) + 1),
+                    self._child_indent(indent, długość(key) + 1),
                     allowance if last else 1,
                     context,
                     level,
-                    len(key) + 1,
+                    długość(key) + 1,
                 )
             if not last:
                 write(delimnl)
@@ -611,23 +611,23 @@ class PrettyPrinter:
         delimnl = ',\n' + ' ' * indent
         delim = ''
         width = max_width = self._width - indent + 1
-        it = iter(items)
+        it = iterator(items)
         try:
-            next_ent = next(it)
-        except StopIteration:
+            next_ent = następny(it)
+        except ZatrzymanieIteracji:
             return
         last = False
         while not last:
             ent = next_ent
             try:
-                next_ent = next(it)
-            except StopIteration:
+                next_ent = następny(it)
+            except ZatrzymanieIteracji:
                 last = True
                 max_width -= allowance
                 width -= allowance
             if self._compact:
                 rep = self._repr(ent, context, level)
-                w = len(rep) + 2
+                w = długość(rep) + 2
                 if width < w:
                     width = max_width
                     if delim:
@@ -663,15 +663,15 @@ class PrettyPrinter:
         return self._safe_repr(object, context, maxlevels, level)
 
     def _pprint_default_dict(self, object, stream, indent, allowance, context, level):
-        if not len(object):
-            stream.write(repr(object))
+        if not długość(object):
+            stream.write(reprezentacja(object))
             return
         rdf = self._repr(object.default_factory, context, level)
         cls = object.__class__
         if self._expand:
             stream.write('%s(%s, ' % (cls.__name__, rdf))
         else:
-            indent += len(cls.__name__) + 1
+            indent += długość(cls.__name__) + 1
             stream.write('%s(%s,\n%s' % (cls.__name__, rdf, ' ' * indent))
         self._pprint_dict(object, stream, indent, allowance + 1, context,
                           level)
@@ -680,8 +680,8 @@ class PrettyPrinter:
     _dispatch[_collections.defaultdict.__repr__] = _pprint_default_dict
 
     def _pprint_counter(self, object, stream, indent, allowance, context, level):
-        if not len(object):
-            stream.write(repr(object))
+        if not długość(object):
+            stream.write(reprezentacja(object))
             return
         cls = object.__class__
         stream.write(self._format_block_start(cls.__name__ + '({', indent))
@@ -690,7 +690,7 @@ class PrettyPrinter:
         self._format_dict_items(
             items,
             stream,
-            self._child_indent(indent, len(cls.__name__) + 1),
+            self._child_indent(indent, długość(cls.__name__) + 1),
             allowance + 2,
             context,
             level,
@@ -700,8 +700,8 @@ class PrettyPrinter:
     _dispatch[_collections.Counter.__repr__] = _pprint_counter
 
     def _pprint_chain_map(self, object, stream, indent, allowance, context, level):
-        if not len(object.maps):
-            stream.write(repr(object))
+        if not długość(object.maps):
+            stream.write(reprezentacja(object))
             return
         cls = object.__class__
         stream.write(self._format_block_start(cls.__name__ + '(',
@@ -709,9 +709,9 @@ class PrettyPrinter:
         if self._expand:
             indent += self._indent_per_level
         else:
-            indent += len(cls.__name__) + 1
-        for i, m in enumerate(object.maps):
-            if i == len(object.maps) - 1:
+            indent += długość(cls.__name__) + 1
+        for i, m in wylicz(object.maps):
+            if i == długość(object.maps) - 1:
                 self._format(m, stream, indent, allowance + 1, context, level)
                 if self._expand:
                     stream.write(',')
@@ -723,13 +723,13 @@ class PrettyPrinter:
     _dispatch[_collections.ChainMap.__repr__] = _pprint_chain_map
 
     def _pprint_deque(self, object, stream, indent, allowance, context, level):
-        if not len(object):
-            stream.write(repr(object))
+        if not długość(object):
+            stream.write(reprezentacja(object))
             return
         cls = object.__class__
         stream.write(self._format_block_start(cls.__name__ + '([', indent))
         if not self._expand:
-            indent += len(cls.__name__) + 1
+            indent += długość(cls.__name__) + 1
         if object.maxlen is None:
             self._format_items(object, stream, indent, allowance + 2,
                                context, level)
@@ -765,7 +765,7 @@ class PrettyPrinter:
         if self._expand:
             indent += self._indent_per_level
         else:
-            indent += len(cls_name) + 1
+            indent += długość(cls_name) + 1
 
         items = (
             ("strings", object.strings),
@@ -797,7 +797,7 @@ class PrettyPrinter:
                 self._format_block_end(")", indent - self._indent_per_level)
             )
         else:
-            indent += len(cls_name)
+            indent += długość(cls_name)
             items = (
                 object.value,
                 object.expression,
@@ -811,34 +811,34 @@ class PrettyPrinter:
             stream.write(")")
 
     t = t"{0}"
-    _dispatch[type(t).__repr__] = _pprint_template
-    _dispatch[type(t.interpolations[0]).__repr__] = _pprint_interpolation
+    _dispatch[rodzaj(t).__repr__] = _pprint_template
+    _dispatch[rodzaj(t.interpolations[0]).__repr__] = _pprint_interpolation
     del t
 
     def _safe_repr(self, object, context, maxlevels, level):
         # Return triple (repr_string, isreadable, isrecursive).
-        typ = type(object)
+        typ = rodzaj(object)
         if typ in _builtin_scalars:
-            return repr(object), True, False
+            return reprezentacja(object), True, False
 
-        r = getattr(typ, "__repr__", None)
+        r = pobierz_atrybut(typ, "__repr__", None)
 
-        if issubclass(typ, int) and r is int.__repr__:
+        if jest_podklasą(typ, liczba_całkowita) and r is liczba_całkowita.__repr__:
             if self._underscore_numbers:
                 return f"{object:_d}", True, False
             else:
-                return repr(object), True, False
+                return reprezentacja(object), True, False
 
-        if ((issubclass(typ, dict) and r is dict.__repr__)
-            or (issubclass(typ, frozendict) and r is frozendict.__repr__)):
-            is_frozendict = issubclass(typ, frozendict)
+        if ((jest_podklasą(typ, słownik) and r is słownik.__repr__)
+            or (jest_podklasą(typ, słownik_stały) and r is słownik_stały.__repr__)):
+            is_frozendict = jest_podklasą(typ, słownik_stały)
             if not object:
                 if is_frozendict:
                     rep = f"{object.__class__.__name__}()"
                 else:
                     rep = "{}"
                 return rep, True, False
-            objid = id(object)
+            objid = identyfikator(object)
             if maxlevels and level >= maxlevels:
                 rep = "{...}"
                 if is_frozendict:
@@ -853,7 +853,7 @@ class PrettyPrinter:
             append = components.append
             level += 1
             if self._sort_dicts:
-                items = sorted(object.items(), key=_safe_tuple)
+                items = posortuj(object.items(), key=_safe_tuple)
             else:
                 items = object.items()
             for k, v in items:
@@ -871,19 +871,19 @@ class PrettyPrinter:
                 rep = f"{object.__class__.__name__}({rep})"
             return rep, readable, recursive
 
-        if (issubclass(typ, list) and r is list.__repr__) or \
-           (issubclass(typ, tuple) and r is tuple.__repr__):
-            if issubclass(typ, list):
+        if (jest_podklasą(typ, lista) and r is lista.__repr__) or \
+           (jest_podklasą(typ, krotka) and r is krotka.__repr__):
+            if jest_podklasą(typ, lista):
                 if not object:
                     return "[]", True, False
                 format = "[%s]"
-            elif len(object) == 1:
+            elif długość(object) == 1:
                 format = "(%s,)"
             else:
                 if not object:
                     return "()", True, False
                 format = "(%s)"
-            objid = id(object)
+            objid = identyfikator(object)
             if maxlevels and level >= maxlevels:
                 return format % "...", False, objid in context
             if objid in context:
@@ -905,26 +905,26 @@ class PrettyPrinter:
             del context[objid]
             return format % ", ".join(components), readable, recursive
 
-        if issubclass(typ, _collections.abc.MappingView) and r in self._view_reprs:
-            objid = id(object)
+        if jest_podklasą(typ, _collections.abc.MappingView) and r in self._view_reprs:
+            objid = identyfikator(object)
             if maxlevels and level >= maxlevels:
                 return "{...}", False, objid in context
             if objid in context:
                 return _recursion(object), False, True
             key = _safe_key
-            if issubclass(typ, (self._dict_items_view, _collections.abc.ItemsView)):
+            if jest_podklasą(typ, (self._dict_items_view, _collections.abc.ItemsView)):
                 key = _safe_tuple
-            if hasattr(object, "_mapping"):
+            if ma_atrybut(object, "_mapping"):
                 # Dispatch formatting to the view's _mapping
                 mapping_repr, readable, recursive = self.format(
                     object._mapping, context, maxlevels, level)
                 return (typ.__name__ + '(%s)' % mapping_repr), readable, recursive
-            elif hasattr(typ, "_mapping"):
+            elif ma_atrybut(typ, "_mapping"):
                 #  We have a view that somehow has lost its type's _mapping, raise
                 #  an error by calling repr() instead of failing cryptically later
-                return repr(object), True, False
+                return reprezentacja(object), True, False
             if self._sort_dicts:
-                object = sorted(object, key=key)
+                object = posortuj(object, key=key)
             context[objid] = 1
             readable = True
             recursive = False
@@ -941,32 +941,32 @@ class PrettyPrinter:
             del context[objid]
             return typ.__name__ + '([%s])' % ", ".join(components), readable, recursive
 
-        rep = repr(object)
+        rep = reprezentacja(object)
         return rep, (rep and not rep.startswith('<')), False
 
 
-_builtin_scalars = frozenset({str, bytes, bytearray, float, complex,
-                              bool, type(None)})
+_builtin_scalars = zbiór_stały({tekst, bajty, tablica_bajtów, liczba_zmiennoprzecinkowa, liczba_zespolona,
+                              logiczna, rodzaj(None)})
 
 
 def _recursion(object):
     return ("<Recursion on %s with id=%s>"
-            % (type(object).__name__, id(object)))
+            % (rodzaj(object).__name__, identyfikator(object)))
 
 
 def _wrap_bytes_repr(object, width, allowance):
     current = b''
-    last = len(object) // 4 * 4
-    for i in range(0, len(object), 4):
+    last = długość(object) // 4 * 4
+    for i in zakres(0, długość(object), 4):
         part = object[i: i+4]
         candidate = current + part
         if i == last:
             width -= allowance
-        if len(repr(candidate)) > width:
+        if długość(reprezentacja(candidate)) > width:
             if current:
-                yield repr(current)
+                yield reprezentacja(current)
             current = part
         else:
             current = candidate
     if current:
-        yield repr(current)
+        yield reprezentacja(current)

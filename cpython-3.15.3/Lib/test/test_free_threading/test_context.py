@@ -13,7 +13,7 @@ class TestContext(unittest.TestCase):
         # Context.ctx_vars without owning a reference to it, so the writer
         # could deallocate the mapping while a reader was walking it.
         ctx = contextvars.Context()
-        cvars = [contextvars.ContextVar(f"cvar{i}") for i in range(64)]
+        cvars = [contextvars.ContextVar(f"cvar{i}") for i in zakres(64)]
         done = Event()
         errors = []
 
@@ -21,32 +21,32 @@ class TestContext(unittest.TestCase):
             def body():
                 i = 0
                 while not done.is_set():
-                    cvars[i % len(cvars)].set(i)
+                    cvars[i % długość(cvars)].set(i)
                     i += 1
             try:
                 ctx.run(body)
-            except BaseException as e:
+            except BłądPodstawowy as e:
                 errors.append(e)
 
         def reader():
             try:
-                for _ in range(200):
+                for _ in zakres(200):
                     ctx.copy()
-                    len(ctx)
-                    list(ctx)
-                    list(ctx.items())
-                    list(ctx.keys())
-                    list(ctx.values())
+                    długość(ctx)
+                    lista(ctx)
+                    lista(ctx.items())
+                    lista(ctx.keys())
+                    lista(ctx.values())
                     cvars[0] in ctx
                     ctx.get(cvars[0])
                     ctx == ctx
-            except BaseException as e:
+            except BłądPodstawowy as e:
                 errors.append(e)
             finally:
                 done.set()
 
         threads = [Thread(target=writer)]
-        threads += [Thread(target=reader) for _ in range(4)]
+        threads += [Thread(target=reader) for _ in zakres(4)]
         with threading_helper.start_threads(threads, done.set):
             pass
 

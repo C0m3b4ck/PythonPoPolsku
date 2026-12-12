@@ -21,20 +21,20 @@ class TestSpeedups(CTest):
 
 class TestDecode(CTest):
     def test_make_scanner(self):
-        self.assertRaises(AttributeError, self.json.scanner.c_make_scanner, 1)
+        self.assertRaises(BłądAtrybutu, self.json.scanner.c_make_scanner, 1)
 
     def test_bad_bool_args(self):
         def test(value):
             self.json.decoder.JSONDecoder(strict=BadBool()).decode(value)
-        self.assertRaises(ZeroDivisionError, test, '""')
-        self.assertRaises(ZeroDivisionError, test, '{}')
+        self.assertRaises(BłądDzieleniaPrzezZero, test, '""')
+        self.assertRaises(BłądDzieleniaPrzezZero, test, '{}')
 
 
 class TestEncode(CTest):
     def test_make_encoder(self):
         # bpo-6986: The interpreter shouldn't crash in case c_make_encoder()
         # receives invalid arguments.
-        self.assertRaises(TypeError, self.json.encoder.c_make_encoder,
+        self.assertRaises(BłądTypu, self.json.encoder.c_make_encoder,
             (True, False),
             b"\xCD\x7D\x3D\x4E\x12\x4C\xF9\x79\xD7\x52\xBA\x82\xF2\x27\x4A\x7D\xA0\xCA\x75",
             None)
@@ -44,30 +44,30 @@ class TestEncode(CTest):
         # c_make_encoder() receives a bad encoder() argument.
         def bad_encoder1(*args):
             return None
-        enc = self.json.encoder.c_make_encoder(None, lambda obj: str(obj),
+        enc = self.json.encoder.c_make_encoder(None, lambda obj: tekst(obj),
                                                bad_encoder1, None, ': ', ', ',
                                                False, False, False)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             enc('spam', 4)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             enc({'spam': 42}, 4)
 
         def bad_encoder2(*args):
             1/0
-        enc = self.json.encoder.c_make_encoder(None, lambda obj: str(obj),
+        enc = self.json.encoder.c_make_encoder(None, lambda obj: tekst(obj),
                                                bad_encoder2, None, ': ', ', ',
                                                False, False, False)
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             enc('spam', 4)
 
     def test_str_subclass_from_encoder(self):
         # gh-162525: Don't call __str__() on a str subclass returned by
         # the encoder() argument
-        class StrSubclass(str):
+        class StrSubclass(tekst):
             def __str__(self):
                 return "StrSubclass"
 
-        enc = self.json.encoder.c_make_encoder(None, lambda obj: str(obj),
+        enc = self.json.encoder.c_make_encoder(None, lambda obj: tekst(obj),
                                                lambda s: StrSubclass('"x"'),
                                                None, ': ', ', ',
                                                False, False, False)
@@ -77,7 +77,7 @@ class TestEncode(CTest):
     def test_bad_markers_argument_to_encoder(self):
         # https://bugs.python.org/issue45269
         with self.assertRaisesRegex(
-            TypeError,
+            BłądTypu,
             r'make_encoder\(\) argument 1 must be dict or None, not int',
         ):
             self.json.encoder.c_make_encoder(1, None, None, None, ': ', ', ',
@@ -86,20 +86,20 @@ class TestEncode(CTest):
     def test_bad_bool_args(self):
         def test(name):
             self.json.encoder.JSONEncoder(**{name: BadBool()}).encode({'a': 1})
-        self.assertRaises(ZeroDivisionError, test, 'skipkeys')
-        self.assertRaises(ZeroDivisionError, test, 'ensure_ascii')
-        self.assertRaises(ZeroDivisionError, test, 'check_circular')
-        self.assertRaises(ZeroDivisionError, test, 'allow_nan')
-        self.assertRaises(ZeroDivisionError, test, 'sort_keys')
+        self.assertRaises(BłądDzieleniaPrzezZero, test, 'skipkeys')
+        self.assertRaises(BłądDzieleniaPrzezZero, test, 'ensure_ascii')
+        self.assertRaises(BłądDzieleniaPrzezZero, test, 'check_circular')
+        self.assertRaises(BłądDzieleniaPrzezZero, test, 'allow_nan')
+        self.assertRaises(BłądDzieleniaPrzezZero, test, 'sort_keys')
 
     def test_unsortable_keys(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.json.encoder.JSONEncoder(sort_keys=True).encode({'a': 1, 1: 'a'})
 
     def test_current_indent_level(self):
         enc = self.json.encoder.c_make_encoder(
             markers=None,
-            default=str,
+            default=tekst,
             encoder=self.json.encoder.c_encode_basestring,
             indent='\t',
             key_separator=': ',
@@ -124,8 +124,8 @@ class TestEncode(CTest):
             '\t\t\t\t}\n'
             '\t\t\t]')
         self.assertEqual(enc(['spam', {'ham': 'eggs'}], 3)[0], expected2)
-        self.assertRaises(TypeError, enc, ['spam', {'ham': 'eggs'}], 3.0)
-        self.assertRaises(TypeError, enc, ['spam', {'ham': 'eggs'}])
+        self.assertRaises(BłądTypu, enc, ['spam', {'ham': 'eggs'}], 3.0)
+        self.assertRaises(BłądTypu, enc, ['spam', {'ham': 'eggs'}])
 
     def test_mutate_dict_items_during_encode(self):
         # gh-142831: Clearing the items list via a re-entrant key encoder
@@ -133,10 +133,10 @@ class TestEncode(CTest):
         # mutable list; encode_str clears it while iterating.
         items = None
 
-        class BadDict(dict):
+        class BadDict(słownik):
             def items(self):
                 nonlocal items
-                items = [("boom", object())]
+                items = [("boom", obiekt())]
                 return items
 
         cleared = False
@@ -164,7 +164,7 @@ class TestEncode(CTest):
         # gh-142831: Clearing a list mid-iteration via the default
         # callback must not cause a use-after-free.
         call_count = 0
-        lst = [object() for _ in range(10)]
+        lst = [obiekt() for _ in zakres(10)]
 
         def default(obj):
             nonlocal call_count

@@ -14,7 +14,7 @@ try:
     from profiling.sampling.pstats_collector import PstatsCollector
     from profiling.sampling.stack_collector import FlamegraphCollector
     from profiling.sampling.sample import sample, sample_live, SampleProfiler
-except ImportError:
+except BłądImportu:
     raise unittest.SkipTest(
         "Test only runs when _remote_debugging is available"
     )
@@ -28,8 +28,8 @@ class TestAsyncStackReconstruction(unittest.TestCase):
     def test_empty_input(self):
         """Test _build_task_graph with empty awaited_info_list."""
         collector = PstatsCollector(sample_interval_usec=1000)
-        stacks = list(collector._iter_async_frames([]))
-        self.assertEqual(len(stacks), 0)
+        stacks = lista(collector._iter_async_frames([]))
+        self.assertEqual(długość(stacks), 0)
 
     def test_single_root_task(self):
         """Test _find_leaf_tasks: root task with no parents is its own leaf."""
@@ -48,10 +48,10 @@ class TestAsyncStackReconstruction(unittest.TestCase):
         )
 
         awaited_info_list = [MockAwaitedInfo(thread_id=100, awaited_by=[root])]
-        stacks = list(collector._iter_async_frames(awaited_info_list))
+        stacks = lista(collector._iter_async_frames(awaited_info_list))
 
         # Single root is both leaf and root
-        self.assertEqual(len(stacks), 1)
+        self.assertEqual(długość(stacks), 1)
         frames, thread_id, leaf_id = stacks[0]
         self.assertEqual(leaf_id, 123)
         self.assertEqual(thread_id, 100)
@@ -88,10 +88,10 @@ class TestAsyncStackReconstruction(unittest.TestCase):
         )
 
         awaited_info_list = [MockAwaitedInfo(thread_id=200, awaited_by=[child, parent])]
-        stacks = list(collector._iter_async_frames(awaited_info_list))
+        stacks = lista(collector._iter_async_frames(awaited_info_list))
 
         # Leaf is child, traverses to parent
-        self.assertEqual(len(stacks), 1)
+        self.assertEqual(długość(stacks), 1)
         frames, thread_id, leaf_id = stacks[0]
         self.assertEqual(leaf_id, 2)
 
@@ -134,10 +134,10 @@ class TestAsyncStackReconstruction(unittest.TestCase):
         )
 
         awaited_info_list = [MockAwaitedInfo(thread_id=300, awaited_by=[leaf1, leaf2, root])]
-        stacks = list(collector._iter_async_frames(awaited_info_list))
+        stacks = lista(collector._iter_async_frames(awaited_info_list))
 
         # Two leaves = two stacks
-        self.assertEqual(len(stacks), 2)
+        self.assertEqual(długość(stacks), 2)
         leaf_ids = {leaf_id for _, _, leaf_id in stacks}
         self.assertEqual(leaf_ids, {10, 20})
 
@@ -166,10 +166,10 @@ class TestAsyncStackReconstruction(unittest.TestCase):
         )
 
         awaited_info_list = [MockAwaitedInfo(thread_id=400, awaited_by=[task_a, task_b])]
-        stacks = list(collector._iter_async_frames(awaited_info_list))
+        stacks = lista(collector._iter_async_frames(awaited_info_list))
 
         # No leaves (both have parents), should return empty
-        self.assertEqual(len(stacks), 0)
+        self.assertEqual(długość(stacks), 0)
 
     def test_orphaned_parent_reference(self):
         """Test _build_linear_stacks: handles parent ID not in task_map."""
@@ -184,10 +184,10 @@ class TestAsyncStackReconstruction(unittest.TestCase):
         )
 
         awaited_info_list = [MockAwaitedInfo(thread_id=500, awaited_by=[orphan])]
-        stacks = list(collector._iter_async_frames(awaited_info_list))
+        stacks = lista(collector._iter_async_frames(awaited_info_list))
 
         # Stops at missing parent, yields what it has
-        self.assertEqual(len(stacks), 1)
+        self.assertEqual(długość(stacks), 1)
         frames, _, leaf_id = stacks[0]
         self.assertEqual(leaf_id, 5)
 
@@ -207,9 +207,9 @@ class TestAsyncStackReconstruction(unittest.TestCase):
         )
 
         awaited_info_list = [MockAwaitedInfo(thread_id=600, awaited_by=[task])]
-        stacks = list(collector._iter_async_frames(awaited_info_list))
+        stacks = lista(collector._iter_async_frames(awaited_info_list))
 
-        self.assertEqual(len(stacks), 1)
+        self.assertEqual(długość(stacks), 1)
         frames, _, _ = stacks[0]
 
         # Both coroutine frames should be present
@@ -241,10 +241,10 @@ class TestAsyncStackReconstruction(unittest.TestCase):
             MockAwaitedInfo(thread_id=2, awaited_by=[thread2_task]),
         ]
 
-        stacks = list(collector._iter_async_frames(awaited_info_list))
+        stacks = lista(collector._iter_async_frames(awaited_info_list))
 
         # Two threads = two stacks
-        self.assertEqual(len(stacks), 2)
+        self.assertEqual(długość(stacks), 2)
 
         # Verify thread IDs preserved
         thread_ids = {thread_id for _, thread_id, _ in stacks}
@@ -274,7 +274,7 @@ class TestAsyncStackReconstruction(unittest.TestCase):
         collector.collect(awaited_info_list)
 
         # Verify stats collected
-        self.assertGreater(len(collector.result), 0)
+        self.assertGreater(długość(collector.result), 0)
         func_names = [loc[2] for loc in collector.result.keys()]
         self.assertIn("child", func_names)
         self.assertIn("parent", func_names)
@@ -328,10 +328,10 @@ class TestAsyncStackReconstruction(unittest.TestCase):
         )
 
         awaited_info_list = [MockAwaitedInfo(thread_id=777, awaited_by=[child, parent_a, parent_b, root])]
-        stacks = list(collector._iter_async_frames(awaited_info_list))
+        stacks = lista(collector._iter_async_frames(awaited_info_list))
 
         # Should get 1 stack: Child->A->Root (picks parent with lowest ID: 2)
-        self.assertEqual(len(stacks), 1, "Diamond should create only 1 path, picking first sorted parent")
+        self.assertEqual(długość(stacks), 1, "Diamond should create only 1 path, picking first sorted parent")
 
         # Verify the single stack
         frames, thread_id, leaf_id = stacks[0]
@@ -361,14 +361,14 @@ class TestAsyncStackReconstruction(unittest.TestCase):
         )
 
         awaited_info_list = [MockAwaitedInfo(thread_id=111, awaited_by=[task])]
-        stacks = list(collector._iter_async_frames(awaited_info_list))
+        stacks = lista(collector._iter_async_frames(awaited_info_list))
 
-        self.assertEqual(len(stacks), 1)
+        self.assertEqual(długość(stacks), 1)
         frames, _, _ = stacks[0]
 
         # Should only have task marker, no function frames
         func_names = [f.funcname for f in frames]
-        self.assertEqual(len(func_names), 1, "Should only have task marker")
+        self.assertEqual(długość(func_names), 1, "Should only have task marker")
         self.assertIn("EmptyStack", func_names)
 
     def test_orphaned_parent_with_no_frames_collected(self):
@@ -387,14 +387,14 @@ class TestAsyncStackReconstruction(unittest.TestCase):
         )
 
         awaited_info_list = [MockAwaitedInfo(thread_id=222, awaited_by=[orphan])]
-        stacks = list(collector._iter_async_frames(awaited_info_list))
+        stacks = lista(collector._iter_async_frames(awaited_info_list))
 
         # Should yield because we have the task marker even with no function frames
-        self.assertEqual(len(stacks), 1)
+        self.assertEqual(długość(stacks), 1)
         frames, _, leaf_id = stacks[0]
         self.assertEqual(leaf_id, 88)
         # Has task marker but no function frames
-        self.assertGreater(len(frames), 0, "Should have at least task marker")
+        self.assertGreater(długość(frames), 0, "Should have at least task marker")
 
     def test_frame_ordering(self):
         """Test _build_linear_stacks: frames are collected in correct order (leaf->root).
@@ -448,9 +448,9 @@ class TestAsyncStackReconstruction(unittest.TestCase):
         )
 
         awaited_info_list = [MockAwaitedInfo(thread_id=333, awaited_by=[leaf, middle, root])]
-        stacks = list(collector._iter_async_frames(awaited_info_list))
+        stacks = lista(collector._iter_async_frames(awaited_info_list))
 
-        self.assertEqual(len(stacks), 1)
+        self.assertEqual(długość(stacks), 1)
         frames, _, _ = stacks[0]
 
         func_names = [f.funcname for f in frames]
@@ -531,13 +531,13 @@ class TestAsyncStackReconstruction(unittest.TestCase):
         )
 
         awaited_info_list = [MockAwaitedInfo(thread_id=444, awaited_by=[leaf_x, leaf_y, parent_a, parent_b, root])]
-        stacks = list(collector._iter_async_frames(awaited_info_list))
+        stacks = lista(collector._iter_async_frames(awaited_info_list))
 
         # 2 leaves, each picks same parent (A, id=2) = 2 paths
-        self.assertEqual(len(stacks), 2, "Should create 2 paths: X->A->Root, Y->A->Root")
+        self.assertEqual(długość(stacks), 2, "Should create 2 paths: X->A->Root, Y->A->Root")
 
         # Verify both leaves pick parent A (id=2, first when sorted)
-        leaf_ids_seen = set()
+        leaf_ids_seen = zbiór()
         for frames, _, leaf_id in stacks:
             leaf_ids_seen.add(leaf_id)
             func_names = [f.funcname for f in frames]
@@ -659,7 +659,7 @@ class TestFlamegraphCollectorAsync(unittest.TestCase):
         awaited_info_list = [MockAwaitedInfo(thread_id=300, awaited_by=[task])]
 
         # Collect multiple samples
-        for _ in range(5):
+        for _ in zakres(5):
             collector.collect(awaited_info_list)
 
         # Verify sample count
@@ -729,16 +729,16 @@ class TestAsyncAwareParameterFlow(unittest.TestCase):
 
         # Task markers should also be present
         task_keys = [k for k in collector.stats if k[0] == "<task>"]
-        self.assertGreater(len(task_keys), 0, "Should have <task> markers in stats")
+        self.assertGreater(długość(task_keys), 0, "Should have <task> markers in stats")
 
         # Verify task names are in the markers
         task_names = [k[2] for k in task_keys]
         self.assertTrue(
-            any("SleepingTask" in name for name in task_names),
+            którakolwiek("SleepingTask" in name for name in task_names),
             "SleepingTask should be in task markers"
         )
         self.assertTrue(
-            any("RunningTask" in name for name in task_names),
+            którakolwiek("RunningTask" in name for name in task_names),
             "RunningTask should be in task markers"
         )
 
@@ -774,11 +774,11 @@ class TestAsyncAwareParameterFlow(unittest.TestCase):
 
         # Task marker for running task should be present
         task_keys = [k for k in collector.stats if k[0] == "<task>"]
-        self.assertGreater(len(task_keys), 0, "Should have <task> markers in stats")
+        self.assertGreater(długość(task_keys), 0, "Should have <task> markers in stats")
 
         task_names = [k[2] for k in task_keys]
         self.assertTrue(
-            any("RunningTask" in name for name in task_names),
+            którakolwiek("RunningTask" in name for name in task_names),
             "RunningTask should be in task markers"
         )
 

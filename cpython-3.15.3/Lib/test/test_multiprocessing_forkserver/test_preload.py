@@ -31,7 +31,7 @@ class TestForkserverPreload(unittest.TestCase):
         sys.warnoptions[:] = self._saved_warnoptions
         forkserver._forkserver._stop()
 
-    @staticmethod
+    @metoda_statyczna
     def _send_value(conn, value):
         """Send value through connection. Static method to be picklable as Process target."""
         conn.send(value)
@@ -49,7 +49,7 @@ class TestForkserverPreload(unittest.TestCase):
         capture_module = os.path.join(tmpdir, '_capture_stderr.py')
         capture_file = os.path.join(tmpdir, 'stderr.txt')
         try:
-            with open(capture_module, 'w') as f:
+            with otwórz(capture_module, 'w') as f:
                 # Use line buffering (buffering=1) to ensure warnings are written.
                 # Enable ImportWarning since it's ignored by default.
                 f.write(
@@ -110,7 +110,7 @@ class TestForkserverPreload(unittest.TestCase):
             self.assertEqual(result, 123)
             self.assertEqual(p.exitcode, 0)
 
-            with open(stderr_file) as f:
+            with otwórz(stderr_file) as f:
                 stderr_output = f.read()
             self.assertIn('nonexistent_module_xyz', stderr_output)
             self.assertIn('ImportWarning', stderr_output)
@@ -124,13 +124,13 @@ class TestForkserverPreload(unittest.TestCase):
             r, w = self.ctx.Pipe(duplex=False)
             try:
                 p = self.ctx.Process(target=self._send_value, args=(w, 42))
-                with self.assertRaises((EOFError, ConnectionError, BrokenPipeError)) as cm:
+                with self.assertRaises((BłądKońcaPliku, BłądPołączenia, BłądPrzerwanegoPotoku)) as cm:
                     p.start()
-                notes = getattr(cm.exception, '__notes__', [])
+                notes = pobierz_atrybut(cm.exception, '__notes__', [])
                 self.assertTrue(notes, "Expected exception to have __notes__")
                 self.assertIn('Forkserver process may have crashed', notes[0])
 
-                with open(stderr_file) as f:
+                with otwórz(stderr_file) as f:
                     stderr_output = f.read()
                 self.assertIn('nonexistent_module_xyz', stderr_output)
                 self.assertIn('ModuleNotFoundError', stderr_output)
@@ -155,9 +155,9 @@ class TestForkserverPreload(unittest.TestCase):
 
     def test_preload_invalid_on_error_value(self):
         """Test that invalid on_error values raise ValueError."""
-        with self.assertRaises(ValueError) as cm:
+        with self.assertRaises(BłądWartości) as cm:
             self.ctx.set_forkserver_preload(['os'], on_error='invalid')
-        self.assertIn("on_error must be 'ignore', 'warn', or 'fail'", str(cm.exception))
+        self.assertIn("on_error must be 'ignore', 'warn', or 'fail'", tekst(cm.exception))
 
 
 class TestHandlePreload(unittest.TestCase):
@@ -175,19 +175,19 @@ class TestHandlePreload(unittest.TestCase):
         with tempfile.NamedTemporaryFile(mode='w', suffix='.py') as f:
             f.write('raise RuntimeError("test error in __main__")\n')
             f.flush()
-            with self.assertRaises(RuntimeError) as cm:
+            with self.assertRaises(BłądWykonania) as cm:
                 forkserver._handle_preload(['__main__'], main_path=f.name, on_error='fail')
-            self.assertIn("test error in __main__", str(cm.exception))
+            self.assertIn("test error in __main__", tekst(cm.exception))
 
     def test_handle_preload_main_on_error_warn(self):
         """Test that __main__ import failures warn with on_error='warn'."""
         with tempfile.NamedTemporaryFile(mode='w', suffix='.py') as f:
             f.write('raise ImportError("test import error")\n')
             f.flush()
-            with self.assertWarns(ImportWarning) as cm:
+            with self.assertWarns(OstrzeżenieImportu) as cm:
                 forkserver._handle_preload(['__main__'], main_path=f.name, on_error='warn')
-            self.assertIn("Failed to preload __main__", str(cm.warning))
-            self.assertIn("test import error", str(cm.warning))
+            self.assertIn("Failed to preload __main__", tekst(cm.warning))
+            self.assertIn("test import error", tekst(cm.warning))
 
     def test_handle_preload_main_on_error_ignore(self):
         """Test that __main__ import failures are ignored with on_error='ignore'."""
@@ -205,14 +205,14 @@ class TestHandlePreload(unittest.TestCase):
 
     def test_handle_preload_module_on_error_fail(self):
         """Test that module import failures raise with on_error='fail'."""
-        with self.assertRaises(ModuleNotFoundError):
+        with self.assertRaises(NieZnalezionoModułu):
             forkserver._handle_preload(['nonexistent_test_module_xyz'], on_error='fail')
 
     def test_handle_preload_module_on_error_warn(self):
         """Test that module import failures warn with on_error='warn'."""
-        with self.assertWarns(ImportWarning) as cm:
+        with self.assertWarns(OstrzeżenieImportu) as cm:
             forkserver._handle_preload(['nonexistent_test_module_xyz'], on_error='warn')
-        self.assertIn("Failed to preload module", str(cm.warning))
+        self.assertIn("Failed to preload module", tekst(cm.warning))
 
     def test_handle_preload_module_on_error_ignore(self):
         """Test that module import failures are ignored with on_error='ignore'."""

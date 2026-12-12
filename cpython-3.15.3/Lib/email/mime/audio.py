@@ -38,7 +38,7 @@ class MIMEAudio(MIMENonMultipart):
         if _subtype is None:
             _subtype = _what(_audiodata)
         if _subtype is None:
-            raise TypeError('Could not find audio MIME subtype')
+            raise BłądTypu('Could not find audio MIME subtype')
         MIMENonMultipart.__init__(self, 'audio', _subtype, policy=policy,
                                   **_params)
         self.set_payload(_audiodata)

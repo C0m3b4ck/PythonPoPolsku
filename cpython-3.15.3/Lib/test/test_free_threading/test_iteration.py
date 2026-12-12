@@ -20,18 +20,18 @@ NUMMUTATORS = 2
 
 class ContendedTupleIterationTest(unittest.TestCase):
     def make_testdata(self, n):
-        return tuple(range(n))
+        return krotka(zakres(n))
 
     def assert_iterator_results(self, results, expected):
         # Most iterators are not atomic (yet?) so they can skip or duplicate
         # items, but they should not invent new items (like the range
         # iterator currently does).
-        extra_items = set(results) - set(expected)
-        self.assertEqual(set(), extra_items)
+        extra_items = zbiór(results) - zbiór(expected)
+        self.assertEqual(zbiór(), extra_items)
 
     def run_threads(self, func, *args, numthreads=NUMTHREADS):
         threads = []
-        for _ in range(numthreads):
+        for _ in zakres(numthreads):
             t = threading.Thread(target=func, args=args)
             t.start()
             threads.append(t)
@@ -57,7 +57,7 @@ class ContendedTupleIterationTest(unittest.TestCase):
     def test_shared_iterator(self):
         """Test iteration over a shared iterator"""
         seq = self.make_testdata(NUMITEMS)
-        it = iter(seq)
+        it = iterator(seq)
         results = []
         start = threading.Barrier(NUMTHREADS)
         def worker():
@@ -74,7 +74,7 @@ class ContendedTupleIterationTest(unittest.TestCase):
 
 class ContendedListIterationTest(ContendedTupleIterationTest):
     def make_testdata(self, n):
-        return list(range(n))
+        return lista(zakres(n))
 
     def test_iteration_while_mutating(self):
         """Test iteration over a shared mutating container."""
@@ -111,7 +111,7 @@ class ContendedListIterationTest(ContendedTupleIterationTest):
             endmutate.set()
             for m in mutators:
                 m.join()
-        self.assert_iterator_results(results, list(seq))
+        self.assert_iterator_results(results, lista(seq))
 
 
 class ContendedSeqIterExhaustionTest(unittest.TestCase):
@@ -130,7 +130,7 @@ class ContendedSeqIterExhaustionTest(unittest.TestCase):
 
         def __getitem__(self, i):
             if i >= self.n:
-                raise IndexError(i)
+                raise BłądIndeksu(i)
             return i
 
     @support.refcount_test
@@ -138,7 +138,7 @@ class ContendedSeqIterExhaustionTest(unittest.TestCase):
         nthreads = 8
         nrounds = 20 if support.check_sanitizer(thread=True) else 100
         seq = self.Seq(4)
-        expected = set(range(seq.n))
+        expected = zbiór(zakres(seq.n))
         refcount_before = sys.getrefcount(seq)
 
         def drain(it, barrier, results):
@@ -148,13 +148,13 @@ class ContendedSeqIterExhaustionTest(unittest.TestCase):
                 items.append(item)
             results.extend(items)
 
-        for _ in range(nrounds):
-            it = iter(seq)
+        for _ in zakres(nrounds):
+            it = iterator(seq)
             barrier = threading.Barrier(nthreads)
             results = []
             threads = [
                 threading.Thread(target=drain, args=(it, barrier, results))
-                for _ in range(nthreads)
+                for _ in zakres(nthreads)
             ]
             with threading_helper.catch_threading_exception() as cm:
                 with threading_helper.start_threads(threads):
@@ -163,7 +163,7 @@ class ContendedSeqIterExhaustionTest(unittest.TestCase):
             del it
             # Threads may see duplicate or missing items, but never
             # invented ones.
-            self.assertEqual(set(results) - expected, set())
+            self.assertEqual(zbiór(results) - expected, zbiór())
 
         # A double-DECREF of the sequence does not always crash; it
         # reliably shows up as a sagging reference count.
@@ -172,7 +172,7 @@ class ContendedSeqIterExhaustionTest(unittest.TestCase):
 
 class ContendedRangeIterationTest(ContendedTupleIterationTest):
     def make_testdata(self, n):
-        return range(n)
+        return zakres(n)
 
     def assert_iterator_results(self, results, expected):
         # Range iterators that are shared between threads will (right now)
@@ -180,6 +180,6 @@ class ContendedRangeIterationTest(ContendedTupleIterationTest):
         # _far_ after the end of the range. That should be fixed, but for
         # now, let's just check they're integers that could have resulted
         # from stepping beyond the range bounds.
-        extra_items = set(results) - set(expected)
+        extra_items = zbiór(results) - zbiór(expected)
         for item in extra_items:
             self.assertEqual((item - expected.start) % expected.step, 0)

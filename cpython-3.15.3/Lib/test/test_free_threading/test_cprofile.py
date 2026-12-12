@@ -14,7 +14,7 @@ INSERT_PER_THREAD = 1000
 class TestCProfile(unittest.TestCase):
     def test_cprofile_racing_list_insert(self):
         def list_insert(lst):
-            for i in range(INSERT_PER_THREAD):
+            for i in zakres(INSERT_PER_THREAD):
                 lst.insert(0, i)
 
         lst = []
@@ -37,7 +37,7 @@ class TestCProfile(unittest.TestCase):
             # the calls section and disregard the recursive part.
             list_insert_ncalls = list_insert_profile.ncalls.split("/")[0]
             self.assertEqual(
-                int(list_insert_ncalls), NTHREADS * INSERT_PER_THREAD
+                liczba_całkowita(list_insert_ncalls), NTHREADS * INSERT_PER_THREAD
             )
 
-        self.assertEqual(len(lst), NTHREADS * INSERT_PER_THREAD)
+        self.assertEqual(długość(lst), NTHREADS * INSERT_PER_THREAD)

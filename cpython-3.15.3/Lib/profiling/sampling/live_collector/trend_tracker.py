@@ -31,7 +31,7 @@ class TrendTracker:
     # Threshold for determining if a value has changed significantly
     CHANGE_THRESHOLD = 0.001
 
-    def __init__(self, colors: Dict[str, int], enabled: bool = True):
+    def __init__(self, colors: Dict[tekst, liczba_całkowita], enabled: logiczna = True):
         """
         Initialize the trend tracker.
 
@@ -40,16 +40,16 @@ class TrendTracker:
                    'trend_up', 'trend_down', 'trend_stable'
             enabled: Whether trend tracking is initially enabled
         """
-        self._previous_values: Dict[Any, Dict[str, float]] = {}
+        self._previous_values: Dict[Any, Dict[tekst, liczba_zmiennoprzecinkowa]] = {}
         self._enabled = enabled
         self._colors = colors
 
-    @property
-    def enabled(self) -> bool:
+    @właściwość
+    def enabled(self) -> logiczna:
         """Whether trend tracking is enabled."""
         return self._enabled
 
-    def toggle(self) -> bool:
+    def toggle(self) -> logiczna:
         """
         Toggle trend tracking on/off.
 
@@ -59,11 +59,11 @@ class TrendTracker:
         self._enabled = not self._enabled
         return self._enabled
 
-    def set_enabled(self, enabled: bool) -> None:
+    def set_enabled(self, enabled: logiczna) -> None:
         """Set trend tracking enabled state."""
         self._enabled = enabled
 
-    def update(self, key: Any, metric: str, value: float) -> TrendDirection:
+    def update(self, key: Any, metric: tekst, value: liczba_zmiennoprzecinkowa) -> TrendDirection:
         """
         Update a metric value and calculate its trend.
 
@@ -95,7 +95,7 @@ class TrendTracker:
 
         return trend
 
-    def get_trend(self, key: Any, metric: str) -> TrendDirection:
+    def get_trend(self, key: Any, metric: tekst) -> TrendDirection:
         """
         Get the current trend for a metric without updating.
 
@@ -110,7 +110,7 @@ class TrendTracker:
         # For now, return stable if not found
         return "stable"
 
-    def get_color(self, trend: TrendDirection) -> int:
+    def get_color(self, trend: TrendDirection) -> liczba_całkowita:
         """
         Get the color attribute for a trend direction.
 
@@ -130,7 +130,7 @@ class TrendTracker:
         else:  # stable
             return self._colors.get("trend_stable", curses.A_NORMAL)
 
-    def update_metrics(self, key: Any, metrics: Dict[str, float]) -> Dict[str, TrendDirection]:
+    def update_metrics(self, key: Any, metrics: Dict[tekst, liczba_zmiennoprzecinkowa]) -> Dict[tekst, TrendDirection]:
         """
         Update multiple metrics at once and get their trends.
 
@@ -150,8 +150,8 @@ class TrendTracker:
         """Clear all tracked values (useful on stats reset)."""
         self._previous_values.clear()
 
-    def __repr__(self) -> str:
+    def __repr__(self) -> tekst:
         """String representation for debugging."""
         status = "enabled" if self._enabled else "disabled"
-        tracked = len(self._previous_values)
+        tracked = długość(self._previous_values)
         return f"TrendTracker({status}, tracking {tracked} entities)"

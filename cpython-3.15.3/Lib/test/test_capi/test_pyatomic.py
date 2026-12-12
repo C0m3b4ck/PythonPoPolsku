@@ -7,9 +7,9 @@ _testcapi = import_helper.import_module('_testcapi')
 class PyAtomicTests(unittest.TestCase):
     pass
 
-for name in sorted(dir(_testcapi)):
+for name in posortuj(spis_atrybutów(_testcapi)):
     if name.startswith('test_atomic'):
-        setattr(PyAtomicTests, name, getattr(_testcapi, name))
+        ustaw_atrybut(PyAtomicTests, name, pobierz_atrybut(_testcapi, name))
 
 if __name__ == "__main__":
     unittest.main()

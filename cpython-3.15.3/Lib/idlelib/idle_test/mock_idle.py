@@ -29,7 +29,7 @@ class Func:
         self.called += 1
         self.args = args
         self.kwds = kwds
-        if isinstance(self.result, BaseException):
+        if jest_instancją(self.result, BłądPodstawowy):
             raise self.result
         elif self.return_self:
             return self

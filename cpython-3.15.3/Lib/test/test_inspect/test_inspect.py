@@ -33,7 +33,7 @@ import weakref
 
 try:
     from concurrent.futures import ThreadPoolExecutor
-except ImportError:
+except BłądImportu:
     ThreadPoolExecutor = None
 
 from test.support import cpython_only, import_helper
@@ -82,15 +82,15 @@ def signatures_with_lexicographic_keyword_only_parameters():
     where those parameters are always in lexicographically sorted order.
     """
     parameters = ['a', 'bar', 'c', 'delta', 'ephraim', 'magical', 'yoyo', 'z']
-    for i in range(1, 2**len(parameters)):
+    for i in zakres(1, 2**długość(parameters)):
         p = []
         bit = 1
-        for j in range(len(parameters)):
+        for j in zakres(długość(parameters)):
             if i & (bit << j):
                 p.append(parameters[j])
         fn_text = "def foo(*, " + ", ".join(p) + "): pass"
         symbols = {}
-        exec(fn_text, symbols, symbols)
+        wykonaj(fn_text, symbols, symbols)
         yield symbols['foo']
 
 
@@ -101,7 +101,7 @@ def unsorted_keyword_only_parameters_fn(*, throw, out, the, baby, with_,
 unsorted_keyword_only_parameters = 'throw out the baby with_ the_ bathwater'.split()
 
 class IsTestBase(unittest.TestCase):
-    predicates = set([inspect.isbuiltin, inspect.isclass, inspect.iscode,
+    predicates = zbiór([inspect.isbuiltin, inspect.isclass, inspect.iscode,
                       inspect.isframe, inspect.isfunction, inspect.ismethod,
                       inspect.ismodule, inspect.istraceback, inspect.ispackage,
                       inspect.isgenerator, inspect.isgeneratorfunction,
@@ -110,10 +110,10 @@ class IsTestBase(unittest.TestCase):
                       inspect.ismethodwrapper])
 
     def istest(self, predicate, exp):
-        obj = eval(exp)
+        obj = oblicz(exp)
         self.assertTrue(predicate(obj), '%s(%s)' % (predicate.__name__, exp))
 
-        for other in self.predicates - set([predicate]):
+        for other in self.predicates - zbiór([predicate]):
             if (predicate == inspect.isgeneratorfunction or \
                predicate == inspect.isasyncgenfunction or \
                predicate == inspect.iscoroutinefunction) and \
@@ -128,11 +128,11 @@ class IsTestBase(unittest.TestCase):
         support.check__all__(self, inspect, not_exported=("modulesbyfile",), extra=("get_annotations",))
 
 def generator_function_example(self):
-    for i in range(2):
+    for i in zakres(2):
         yield i
 
 async def async_generator_function_example(self):
-    async for i in range(2):
+    async for i in zakres(2):
         yield i
 
 async def coroutine_function_example(self):
@@ -192,15 +192,15 @@ class TestPredicates(IsTestBase):
         self.istest(inspect.iscode, 'mod.spam.__code__')
         try:
             1/0
-        except Exception as e:
+        except Wyjątek as e:
             tb = e.__traceback__
             self.istest(inspect.isframe, 'tb.tb_frame')
             self.istest(inspect.istraceback, 'tb')
-            if hasattr(types, 'GetSetDescriptorType'):
+            if ma_atrybut(types, 'GetSetDescriptorType'):
                 self.istest(inspect.isgetsetdescriptor,
                             'type(tb.tb_frame).f_locals')
             else:
-                self.assertFalse(inspect.isgetsetdescriptor(type(tb.tb_frame).f_locals))
+                self.assertFalse(inspect.isgetsetdescriptor(rodzaj(tb.tb_frame).f_locals))
         finally:
             # Clear traceback and all the frames and local variables hanging to it.
             tb = None
@@ -223,16 +223,16 @@ class TestPredicates(IsTestBase):
             self.istest(inspect.iscoroutine, 'coroutine_function_example(1)')
             self.istest(inspect.iscoroutinefunction, 'coroutine_function_example')
 
-        if hasattr(types, 'MemberDescriptorType'):
+        if ma_atrybut(types, 'MemberDescriptorType'):
             self.istest(inspect.ismemberdescriptor, 'datetime.timedelta.days')
         else:
             self.assertFalse(inspect.ismemberdescriptor(datetime.timedelta.days))
         self.istest(inspect.ismethodwrapper, "object().__str__")
         self.istest(inspect.ismethodwrapper, "object().__eq__")
         self.istest(inspect.ismethodwrapper, "object().__repr__")
-        self.assertFalse(inspect.ismethodwrapper(type))
-        self.assertFalse(inspect.ismethodwrapper(int))
-        self.assertFalse(inspect.ismethodwrapper(type("AnyClass", (), {})))
+        self.assertFalse(inspect.ismethodwrapper(rodzaj))
+        self.assertFalse(inspect.ismethodwrapper(liczba_całkowita))
+        self.assertFalse(inspect.ismethodwrapper(rodzaj("AnyClass", (), {})))
 
     def test_ispackage(self):
         self.istest(inspect.ispackage, 'unittest')
@@ -332,12 +332,12 @@ class TestPredicates(IsTestBase):
 
         class Cl3:
             @inspect.markcoroutinefunction
-            @classmethod
+            @metoda_klasowa
             def do_something_classy(cls):
                 pass
 
             @inspect.markcoroutinefunction
-            @staticmethod
+            @metoda_statyczna
             def do_something_static():
                 pass
 
@@ -422,30 +422,30 @@ class TestPredicates(IsTestBase):
         self.assertTrue(inspect.isroutine(mod.spam))
         self.assertTrue(inspect.isroutine(mod.StupidGit.abuse))
         # slot-wrapper
-        self.assertTrue(inspect.isroutine(object.__init__))
-        self.assertTrue(inspect.isroutine(object.__str__))
-        self.assertTrue(inspect.isroutine(object.__lt__))
-        self.assertTrue(inspect.isroutine(int.__lt__))
+        self.assertTrue(inspect.isroutine(obiekt.__init__))
+        self.assertTrue(inspect.isroutine(obiekt.__str__))
+        self.assertTrue(inspect.isroutine(obiekt.__lt__))
+        self.assertTrue(inspect.isroutine(liczba_całkowita.__lt__))
         # method-wrapper
-        self.assertTrue(inspect.isroutine(object().__init__))
-        self.assertTrue(inspect.isroutine(object().__str__))
-        self.assertTrue(inspect.isroutine(object().__lt__))
+        self.assertTrue(inspect.isroutine(obiekt().__init__))
+        self.assertTrue(inspect.isroutine(obiekt().__str__))
+        self.assertTrue(inspect.isroutine(obiekt().__lt__))
         self.assertTrue(inspect.isroutine((42).__lt__))
         # method-descriptor
-        self.assertTrue(inspect.isroutine(str.join))
-        self.assertTrue(inspect.isroutine(list.append))
+        self.assertTrue(inspect.isroutine(tekst.join))
+        self.assertTrue(inspect.isroutine(lista.append))
         self.assertTrue(inspect.isroutine(''.join))
         self.assertTrue(inspect.isroutine([].append))
         # object
-        self.assertFalse(inspect.isroutine(object))
-        self.assertFalse(inspect.isroutine(object()))
-        self.assertFalse(inspect.isroutine(str()))
+        self.assertFalse(inspect.isroutine(obiekt))
+        self.assertFalse(inspect.isroutine(obiekt()))
+        self.assertFalse(inspect.isroutine(tekst()))
         # module
         self.assertFalse(inspect.isroutine(mod))
         # type
-        self.assertFalse(inspect.isroutine(type))
-        self.assertFalse(inspect.isroutine(int))
-        self.assertFalse(inspect.isroutine(type('some_class', (), {})))
+        self.assertFalse(inspect.isroutine(rodzaj))
+        self.assertFalse(inspect.isroutine(liczba_całkowita))
+        self.assertFalse(inspect.isroutine(rodzaj('some_class', (), {})))
         # partial
         self.assertTrue(inspect.isroutine(functools.partial(mod.spam)))
 
@@ -457,11 +457,11 @@ class TestPredicates(IsTestBase):
             def method(self, arg):
                 pass
             @functools.singledispatchmethod
-            @classmethod
+            @metoda_klasowa
             def class_method(cls, arg):
                 pass
             @functools.singledispatchmethod
-            @staticmethod
+            @metoda_statyczna
             def static_method(arg):
                 pass
 
@@ -472,19 +472,19 @@ class TestPredicates(IsTestBase):
 
     def test_isclass(self):
         self.istest(inspect.isclass, 'mod.StupidGit')
-        self.assertTrue(inspect.isclass(list))
+        self.assertTrue(inspect.isclass(lista))
 
-        class CustomGetattr(object):
+        class CustomGetattr(obiekt):
             def __getattr__(self, attr):
                 return None
         self.assertFalse(inspect.isclass(CustomGetattr()))
 
     def test_get_slot_members(self):
-        class C(object):
+        class C(obiekt):
             __slots__ = ("a", "b")
         x = C()
         x.a = 42
-        members = dict(inspect.getmembers(x))
+        members = słownik(inspect.getmembers(x))
         self.assertIn('a', members)
         self.assertNotIn('b', members)
 
@@ -507,7 +507,7 @@ class TestPredicates(IsTestBase):
         self.assertTrue(inspect.isabstract(AbstractClassExample))
         self.assertFalse(inspect.isabstract(ClassExample))
         self.assertFalse(inspect.isabstract(a))
-        self.assertFalse(inspect.isabstract(int))
+        self.assertFalse(inspect.isabstract(liczba_całkowita))
         self.assertFalse(inspect.isabstract(5))
 
     def test_isabstract_during_init_subclass(self):
@@ -546,7 +546,7 @@ class TestInterpreterStack(IsTestBase):
         self.istest(inspect.isframe, 'mod.fr')
 
     def test_stack(self):
-        self.assertTrue(len(mod.st) >= 5)
+        self.assertTrue(długość(mod.st) >= 5)
         frame1, frame2, frame3, frame4, *_ = mod.st
         frameinfo = revise(*frame1[1:])
         self.assertEqual(frameinfo,
@@ -574,7 +574,7 @@ class TestInterpreterStack(IsTestBase):
         self.assertEqual(record.index, 0)
 
     def test_trace(self):
-        self.assertEqual(len(git.tr), 3)
+        self.assertEqual(długość(git.tr), 3)
         frame1, frame2, frame3, = git.tr
         self.assertEqual(revise(*frame1[1:]),
              (modfile, 43, 'argue', ['            spam(a, b, c)\n'], 0))
@@ -608,7 +608,7 @@ class GetSourceBase(unittest.TestCase):
     fodderModule = None
 
     def setUp(self):
-        with open(inspect.getsourcefile(self.fodderModule), encoding="utf-8") as fp:
+        with otwórz(inspect.getsourcefile(self.fodderModule), encoding="utf-8") as fp:
             self.source = fp.read()
 
     def sourcerange(self, top, bottom):
@@ -639,31 +639,31 @@ class TestRetrievingSourceCode(GetSourceBase):
                          ])
         tree = inspect.getclasstree([cls[1] for cls in classes])
         self.assertEqual(tree,
-                         [(object, ()),
-                          [(mod.ParrotDroppings, (object,)),
+                         [(obiekt, ()),
+                          [(mod.ParrotDroppings, (obiekt,)),
                            [(mod.FesteringGob, (mod.MalodorousPervert,
                                                    mod.ParrotDroppings))
                             ],
-                           (mod.StupidGit, (object,)),
+                           (mod.StupidGit, (obiekt,)),
                            [(mod.MalodorousPervert, (mod.StupidGit,)),
                             [(mod.FesteringGob, (mod.MalodorousPervert,
                                                     mod.ParrotDroppings))
                              ]
                             ],
-                            (mod.WhichComments, (object,),)
+                            (mod.WhichComments, (obiekt,),)
                            ]
                           ])
         tree = inspect.getclasstree([cls[1] for cls in classes], True)
         self.assertEqual(tree,
-                         [(object, ()),
-                          [(mod.ParrotDroppings, (object,)),
-                           (mod.StupidGit, (object,)),
+                         [(obiekt, ()),
+                          [(mod.ParrotDroppings, (obiekt,)),
+                           (mod.StupidGit, (obiekt,)),
                            [(mod.MalodorousPervert, (mod.StupidGit,)),
                             [(mod.FesteringGob, (mod.MalodorousPervert,
                                                     mod.ParrotDroppings))
                              ]
                             ],
-                            (mod.WhichComments, (object,),)
+                            (mod.WhichComments, (obiekt,),)
                            ]
                           ])
 
@@ -747,12 +747,12 @@ class TestRetrievingSourceCode(GetSourceBase):
     @unittest.skipIf(MISSING_C_DOCSTRINGS, "test requires docstrings")
     def test_finddoc(self):
         finddoc = inspect._finddoc
-        self.assertEqual(finddoc(int), int.__doc__)
-        self.assertIsNone(finddoc(int, search_in_class=False))
-        self.assertEqual(finddoc(int.to_bytes), int.to_bytes.__doc__)
-        self.assertEqual(finddoc(int().to_bytes), int.to_bytes.__doc__)
-        self.assertEqual(finddoc(int.from_bytes), int.from_bytes.__doc__)
-        self.assertEqual(finddoc(int.real), int.real.__doc__)
+        self.assertEqual(finddoc(liczba_całkowita), liczba_całkowita.__doc__)
+        self.assertIsNone(finddoc(liczba_całkowita, search_in_class=False))
+        self.assertEqual(finddoc(liczba_całkowita.to_bytes), liczba_całkowita.to_bytes.__doc__)
+        self.assertEqual(finddoc(liczba_całkowita().to_bytes), liczba_całkowita.to_bytes.__doc__)
+        self.assertEqual(finddoc(liczba_całkowita.from_bytes), liczba_całkowita.from_bytes.__doc__)
+        self.assertEqual(finddoc(liczba_całkowita.real), liczba_całkowita.real.__doc__)
 
     cleandoc_testdata = [
         # first line should have different margin
@@ -775,7 +775,7 @@ class TestRetrievingSourceCode(GetSourceBase):
 
     def test_cleandoc(self):
         func = inspect.cleandoc
-        for i, (input, expected) in enumerate(self.cleandoc_testdata):
+        for i, (input, expected) in wylicz(self.cleandoc_testdata):
             # only inspect.cleandoc() strip \n
             expected = expected.strip('\n')
             with self.subTest(i=i):
@@ -785,10 +785,10 @@ class TestRetrievingSourceCode(GetSourceBase):
     def test_c_cleandoc(self):
         try:
             import _testinternalcapi
-        except ImportError:
+        except BłądImportu:
             return unittest.skip("requires _testinternalcapi")
         func = _testinternalcapi.compiler_cleandoc
-        for i, (input, expected) in enumerate(self.cleandoc_testdata):
+        for i, (input, expected) in wylicz(self.cleandoc_testdata):
             with self.subTest(i=i):
                 self.assertEqual(func(input), expected)
 
@@ -797,10 +797,10 @@ class TestRetrievingSourceCode(GetSourceBase):
         self.assertEqual(inspect.getcomments(mod.StupidGit), '# line 20\n')
         self.assertEqual(inspect.getcomments(mod2.cls160), '# line 159\n')
         # If the object source file is not available, return None.
-        co = compile('x=1', '_non_existing_filename.py', 'exec')
+        co = skompiluj('x=1', '_non_existing_filename.py', 'exec')
         self.assertIsNone(inspect.getcomments(co))
         # If the object has been defined in C, return None.
-        self.assertIsNone(inspect.getcomments(list))
+        self.assertIsNone(inspect.getcomments(lista))
 
     def test_getmodule(self):
         # Check actual module
@@ -812,14 +812,14 @@ class TestRetrievingSourceCode(GetSourceBase):
         # Do it again (check the caching isn't broken)
         self.assertEqual(inspect.getmodule(mod.StupidGit.abuse), mod)
         # Check a builtin
-        self.assertEqual(inspect.getmodule(str), sys.modules["builtins"])
+        self.assertEqual(inspect.getmodule(tekst), sys.modules["builtins"])
         # Check filename override
         self.assertEqual(inspect.getmodule(None, modfile), mod)
 
     def test_getmodule_file_not_found(self):
         # See bpo-45406
         def _getabsfile(obj, _filename):
-            raise FileNotFoundError('bad file')
+            raise NieZnalezionoPliku('bad file')
         with unittest.mock.patch('inspect.getabsfile', _getabsfile):
             f = inspect.currentframe()
             self.assertIsNone(inspect.getmodule(f))
@@ -840,7 +840,7 @@ class TestRetrievingSourceCode(GetSourceBase):
         self.assertEqual(normcase(inspect.getsourcefile(mod.spam)), modfile)
         self.assertEqual(normcase(inspect.getsourcefile(git.abuse)), modfile)
         fn = "_non_existing_filename_used_for_sourcefile_test.py"
-        co = compile("x=1", fn, "exec")
+        co = skompiluj("x=1", fn, "exec")
         self.assertEqual(inspect.getsourcefile(co), None)
         linecache.cache[co.co_filename] = (1, None, "None", co.co_filename)
         try:
@@ -850,7 +850,7 @@ class TestRetrievingSourceCode(GetSourceBase):
 
     def test_getsource_empty_file(self):
         with temp_cwd() as cwd:
-            with open('empty_file.py', 'w'):
+            with otwórz('empty_file.py', 'w'):
                 pass
             sys.path.insert(0, cwd)
             try:
@@ -864,39 +864,39 @@ class TestRetrievingSourceCode(GetSourceBase):
         self.assertEqual(inspect.getfile(mod.StupidGit), mod.__file__)
 
     def test_getfile_builtin_module(self):
-        with self.assertRaises(TypeError) as e:
+        with self.assertRaises(BłądTypu) as e:
             inspect.getfile(sys)
-        self.assertStartsWith(str(e.exception), '<module')
+        self.assertStartsWith(tekst(e.exception), '<module')
 
     def test_getfile_builtin_class(self):
-        with self.assertRaises(TypeError) as e:
-            inspect.getfile(int)
-        self.assertStartsWith(str(e.exception), '<class')
+        with self.assertRaises(BłądTypu) as e:
+            inspect.getfile(liczba_całkowita)
+        self.assertStartsWith(tekst(e.exception), '<class')
 
     def test_getfile_builtin_function_or_method(self):
-        with self.assertRaises(TypeError) as e_abs:
-            inspect.getfile(abs)
-        self.assertIn('expected, got', str(e_abs.exception))
-        with self.assertRaises(TypeError) as e_append:
-            inspect.getfile(list.append)
-        self.assertIn('expected, got', str(e_append.exception))
+        with self.assertRaises(BłądTypu) as e_abs:
+            inspect.getfile(bezwzględna)
+        self.assertIn('expected, got', tekst(e_abs.exception))
+        with self.assertRaises(BłądTypu) as e_append:
+            inspect.getfile(lista.append)
+        self.assertIn('expected, got', tekst(e_append.exception))
 
     def test_getfile_class_without_module(self):
-        class CM(type):
-            @property
+        class CM(rodzaj):
+            @właściwość
             def __module__(cls):
-                raise AttributeError
+                raise BłądAtrybutu
         class C(metaclass=CM):
             pass
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             inspect.getfile(C)
 
     def test_getfile_broken_repr(self):
         class ErrorRepr:
             def __repr__(self):
-                raise Exception('xyz')
+                raise Wyjątek('xyz')
         er = ErrorRepr()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             inspect.getfile(er)
 
     def test_getmodule_recursion(self):
@@ -905,10 +905,10 @@ class TestRetrievingSourceCode(GetSourceBase):
         m = sys.modules[name] = ModuleType(name)
         m.__file__ = "<string>" # hopefully not a real filename...
         m.__loader__ = "dummy"  # pretend the filename is understood by a loader
-        exec("def x(): pass", m.__dict__)
+        wykonaj("def x(): pass", m.__dict__)
         self.assertEqual(inspect.getsourcefile(m.x.__code__), '<string>')
         del sys.modules[name]
-        inspect.getmodule(compile('a=10','','single'))
+        inspect.getmodule(skompiluj('a=10','','single'))
 
     def test_proceed_with_fake_filename(self):
         '''doctest monkeypatches linecache to enable inspection'''
@@ -922,7 +922,7 @@ class TestRetrievingSourceCode(GetSourceBase):
         linecache.getlines = monkey
         try:
             ns = {}
-            exec(compile(source, fn, 'single'), ns)
+            wykonaj(skompiluj(source, fn, 'single'), ns)
             inspect.getsource(ns["x"])
         finally:
             linecache.getlines = getlines
@@ -931,19 +931,19 @@ class TestRetrievingSourceCode(GetSourceBase):
         self.assertSourceEqual(mod.eggs.__code__, 12, 18)
 
     def test_getsource_on_generated_class(self):
-        A = type('A', (unittest.TestCase,), {})
+        A = rodzaj('A', (unittest.TestCase,), {})
         self.assertEqual(inspect.getsourcefile(A), __file__)
         self.assertEqual(inspect.getfile(A), __file__)
         self.assertIs(inspect.getmodule(A), sys.modules[__name__])
-        self.assertRaises(OSError, inspect.getsource, A)
-        self.assertRaises(OSError, inspect.getsourcelines, A)
+        self.assertRaises(BłądSystemuOperacyjnego, inspect.getsource, A)
+        self.assertRaises(BłądSystemuOperacyjnego, inspect.getsourcelines, A)
         self.assertIsNone(inspect.getcomments(A))
 
     def test_getsource_on_class_without_firstlineno(self):
         __firstlineno__ = 1
         class C:
             nonlocal __firstlineno__
-        self.assertRaises(OSError, inspect.getsource, C)
+        self.assertRaises(BłądSystemuOperacyjnego, inspect.getsource, C)
 
 class TestGetsourceStdlib(unittest.TestCase):
     # Test Python implementations of the stdlib modules
@@ -957,21 +957,21 @@ class TestGetsourceStdlib(unittest.TestCase):
 
     def test_getsource_stdlib_tomllib(self):
         import tomllib
-        self.assertRaises(OSError, inspect.getsource, tomllib.TOMLDecodeError)
-        self.assertRaises(OSError, inspect.getsourcelines, tomllib.TOMLDecodeError)
+        self.assertRaises(BłądSystemuOperacyjnego, inspect.getsource, tomllib.TOMLDecodeError)
+        self.assertRaises(BłądSystemuOperacyjnego, inspect.getsourcelines, tomllib.TOMLDecodeError)
 
     def test_getsource_stdlib_abc(self):
         # Pure Python implementation
         abc = import_helper.import_fresh_module('abc', blocked=['_abc'])
         with support.swap_item(sys.modules, 'abc', abc):
-            self.assertRaises(OSError, inspect.getsource, abc.ABCMeta)
-            self.assertRaises(OSError, inspect.getsourcelines, abc.ABCMeta)
+            self.assertRaises(BłądSystemuOperacyjnego, inspect.getsource, abc.ABCMeta)
+            self.assertRaises(BłądSystemuOperacyjnego, inspect.getsourcelines, abc.ABCMeta)
         # With C acceleration
         import abc
         try:
             src = inspect.getsource(abc.ABCMeta)
             lines, lineno = inspect.getsourcelines(abc.ABCMeta)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
         else:
             self.assertEqual(lines[0], '    class ABCMeta(type):\n')
@@ -1086,23 +1086,23 @@ class TestOneliners(GetSourceBase):
         self.assertSourceEqual(mod2.enum326, 326, 327)
         self.assertSourceEqual(mod2.flag330, 330, 331)
         self.assertSourceEqual(mod2.flag334, 334, 335)
-        self.assertRaises(OSError, inspect.getsource, mod2.simple_enum338)
-        self.assertRaises(OSError, inspect.getsource, mod2.simple_enum339)
-        self.assertRaises(OSError, inspect.getsource, mod2.simple_flag340)
-        self.assertRaises(OSError, inspect.getsource, mod2.simple_flag341)
+        self.assertRaises(BłądSystemuOperacyjnego, inspect.getsource, mod2.simple_enum338)
+        self.assertRaises(BłądSystemuOperacyjnego, inspect.getsource, mod2.simple_enum339)
+        self.assertRaises(BłądSystemuOperacyjnego, inspect.getsource, mod2.simple_flag340)
+        self.assertRaises(BłądSystemuOperacyjnego, inspect.getsource, mod2.simple_flag341)
 
     def test_namedtuple(self):
         self.assertSourceEqual(mod2.nt346, 346, 348)
-        self.assertRaises(OSError, inspect.getsource, mod2.nt351)
+        self.assertRaises(BłądSystemuOperacyjnego, inspect.getsource, mod2.nt351)
 
     def test_typeddict(self):
         self.assertSourceEqual(mod2.td354, 354, 356)
-        self.assertRaises(OSError, inspect.getsource, mod2.td359)
+        self.assertRaises(BłądSystemuOperacyjnego, inspect.getsource, mod2.td359)
 
     def test_dataclass(self):
         self.assertSourceEqual(mod2.dc364, 364, 367)
-        self.assertRaises(OSError, inspect.getsource, mod2.dc370)
-        self.assertRaises(OSError, inspect.getsource, mod2.dc371)
+        self.assertRaises(BłądSystemuOperacyjnego, inspect.getsource, mod2.dc370)
+        self.assertRaises(BłądSystemuOperacyjnego, inspect.getsource, mod2.dc371)
 
 class TestBlockComments(GetSourceBase):
     fodderModule = mod
@@ -1142,18 +1142,18 @@ class TestBuggyCases(GetSourceBase):
 
     # This should not skip for CPython, but might on a repackaged python where
     # unicodedata is not an external module, or on pypy.
-    @unittest.skipIf(not hasattr(unicodedata, '__file__') or
+    @unittest.skipIf(not ma_atrybut(unicodedata, '__file__') or
                                  unicodedata.__file__.endswith('.py'),
                      "unicodedata is not an external binary module")
     def test_findsource_binary(self):
-        self.assertRaises(OSError, inspect.getsource, unicodedata)
-        self.assertRaises(OSError, inspect.findsource, unicodedata)
+        self.assertRaises(BłądSystemuOperacyjnego, inspect.getsource, unicodedata)
+        self.assertRaises(BłądSystemuOperacyjnego, inspect.findsource, unicodedata)
 
     def test_findsource_code_in_linecache(self):
         lines = ["x=1"]
-        co = compile(lines[0], "_dynamically_created_file", "exec")
-        self.assertRaises(OSError, inspect.findsource, co)
-        self.assertRaises(OSError, inspect.getsource, co)
+        co = skompiluj(lines[0], "_dynamically_created_file", "exec")
+        self.assertRaises(BłądSystemuOperacyjnego, inspect.findsource, co)
+        self.assertRaises(BłądSystemuOperacyjnego, inspect.getsource, co)
         linecache.cache[co.co_filename] = (1, None, lines, co.co_filename)
         try:
             self.assertEqual(inspect.findsource(co), (lines,0))
@@ -1163,30 +1163,30 @@ class TestBuggyCases(GetSourceBase):
 
     def test_findsource_without_filename(self):
         for fname in ['', '<string>']:
-            co = compile('x=1', fname, "exec")
-            self.assertRaises(IOError, inspect.findsource, co)
-            self.assertRaises(IOError, inspect.getsource, co)
+            co = skompiluj('x=1', fname, "exec")
+            self.assertRaises(BłądSystemuOperacyjnego, inspect.findsource, co)
+            self.assertRaises(BłądSystemuOperacyjnego, inspect.getsource, co)
 
     def test_findsource_on_func_with_out_of_bounds_lineno(self):
-        mod_len = len(inspect.getsource(mod))
+        mod_len = długość(inspect.getsource(mod))
         src = '\n' * 2* mod_len + "def f(): pass"
-        co = compile(src, mod.__file__, "exec")
+        co = skompiluj(src, mod.__file__, "exec")
         g, l = {}, {}
-        eval(co, g, l)
+        oblicz(co, g, l)
         func = l['f']
         self.assertEqual(func.__code__.co_firstlineno, 1+2*mod_len)
-        with self.assertRaisesRegex(OSError, "lineno is out of bounds"):
+        with self.assertRaisesRegex(BłądSystemuOperacyjnego, "lineno is out of bounds"):
             inspect.findsource(func)
 
     def test_findsource_on_class_with_out_of_bounds_lineno(self):
-        mod_len = len(inspect.getsource(mod))
+        mod_len = długość(inspect.getsource(mod))
         src = '\n' * 2* mod_len + "class A: pass"
-        co = compile(src, mod.__file__, "exec")
+        co = skompiluj(src, mod.__file__, "exec")
         g, l = {'__name__': mod.__name__}, {}
-        eval(co, g, l)
+        oblicz(co, g, l)
         cls = l['A']
         self.assertEqual(cls.__firstlineno__, 1+2*mod_len)
-        with self.assertRaisesRegex(OSError, "lineno is out of bounds"):
+        with self.assertRaisesRegex(BłądSystemuOperacyjnego, "lineno is out of bounds"):
             inspect.findsource(cls)
 
     def test_getsource_on_method(self):
@@ -1236,7 +1236,7 @@ class TestBuggyCases(GetSourceBase):
 
     def test_class_with_method_from_other_module(self):
         with tempfile.TemporaryDirectory() as tempdir:
-            with open(os.path.join(tempdir, 'inspect_actual%spy' % os.extsep),
+            with otwórz(os.path.join(tempdir, 'inspect_actual%spy' % os.extsep),
                       'w', encoding='utf-8') as f:
                 f.write(textwrap.dedent("""
                     import inspect_other
@@ -1249,7 +1249,7 @@ class TestBuggyCases(GetSourceBase):
                     A.f = inspect_other.A.f
                     """))
 
-            with open(os.path.join(tempdir, 'inspect_other%spy' % os.extsep),
+            with otwórz(os.path.join(tempdir, 'inspect_other%spy' % os.extsep),
                       'w', encoding='utf-8') as f:
                 f.write(textwrap.dedent("""
                     class A:
@@ -1277,8 +1277,8 @@ class TestBuggyCases(GetSourceBase):
         self.assertSourceEqual(mod2.cls310, 310, 312)
 
     def test_generator_expression(self):
-        self.assertSourceEqual(next(mod2.ge377), 377, 380)
-        self.assertSourceEqual(next(mod2.func383()), 385, 388)
+        self.assertSourceEqual(następny(mod2.ge377), 377, 380)
+        self.assertSourceEqual(następny(mod2.func383()), 385, 388)
 
     def test_comment_or_empty_line_after_decorator(self):
         self.assertSourceEqual(mod2.func394, 392, 395)
@@ -1289,13 +1289,13 @@ class TestNoEOL(GetSourceBase):
     def setUp(self):
         self.tempdir = TESTFN + '_dir'
         os.mkdir(self.tempdir)
-        with open(os.path.join(self.tempdir, 'inspect_fodder3%spy' % os.extsep),
+        with otwórz(os.path.join(self.tempdir, 'inspect_fodder3%spy' % os.extsep),
                   'w', encoding='utf-8') as f:
             f.write("class X:\n    pass # No EOL")
         with DirsOnSysPath(self.tempdir):
             import inspect_fodder3 as mod3
         self.fodderModule = mod3
-        super().setUp()
+        nadklasa().setUp()
 
     def tearDown(self):
         shutil.rmtree(self.tempdir)
@@ -1310,29 +1310,29 @@ class TestComplexDecorator(GetSourceBase):
     def test_parens_in_decorator(self):
         self.assertSourceEqual(self.fodderModule.complex_decorated, 273, 275)
 
-class _BrokenDataDescriptor(object):
+class _BrokenDataDescriptor(obiekt):
     """
     A broken data descriptor. See bug #1785.
     """
     def __get__(*args):
-        raise AttributeError("broken data descriptor")
+        raise BłądAtrybutu("broken data descriptor")
 
     def __set__(*args):
-        raise RuntimeError
+        raise BłądWykonania
 
     def __getattr__(*args):
-        raise AttributeError("broken data descriptor")
+        raise BłądAtrybutu("broken data descriptor")
 
 
-class _BrokenMethodDescriptor(object):
+class _BrokenMethodDescriptor(obiekt):
     """
     A broken method descriptor. See bug #1785.
     """
     def __get__(*args):
-        raise AttributeError("broken method descriptor")
+        raise BłądAtrybutu("broken method descriptor")
 
     def __getattr__(*args):
-        raise AttributeError("broken method descriptor")
+        raise BłądAtrybutu("broken method descriptor")
 
 
 # Helper for testing classify_class_attrs.
@@ -1343,12 +1343,12 @@ def attrs_wo_objs(cls):
 class TestClassesAndFunctions(unittest.TestCase):
     def test_newstyle_mro(self):
         # The same w/ new-class MRO.
-        class A(object):    pass
+        class A(obiekt):    pass
         class B(A): pass
         class C(A): pass
         class D(B, C): pass
 
-        expected = (D, B, C, A, object)
+        expected = (D, B, C, A, obiekt)
         got = inspect.getmro(D)
         self.assertEqual(expected, got)
 
@@ -1374,7 +1374,7 @@ class TestClassesAndFunctions(unittest.TestCase):
                                      kwonlydefaults_e={'arg2':1})
 
         self.assertFullArgSpecEquals(mod2.annotated, ['arg1'],
-                                     ann_e={'arg1' : list})
+                                     ann_e={'arg1' : lista})
         self.assertFullArgSpecEquals(mod2.keyword_only_arg, [],
                                      kwonlyargs_e=['arg'])
 
@@ -1396,7 +1396,7 @@ class TestClassesAndFunctions(unittest.TestCase):
         def my_func(a: undefined_name):
             pass
 
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             inspect.getfullargspec(my_func)
 
         self.assertFullArgSpecEquals(my_func, ['a'], ann_e={'a': 'undefined_name'},
@@ -1460,7 +1460,7 @@ class TestClassesAndFunctions(unittest.TestCase):
     def test_getfullargspec_builtin_func_no_signature(self):
         _testcapi = import_helper.import_module("_testcapi")
         builtin = _testcapi.docstring_no_signature
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             inspect.getfullargspec(builtin)
 
         cls = _testcapi.DocStringNoSignatureTest
@@ -1480,20 +1480,20 @@ class TestClassesAndFunctions(unittest.TestCase):
             (cls.meth_o_coexist, meth_self_o),
 
             (time.time, meth_noargs),
-            (str.lower, meth_self_noargs),
+            (tekst.lower, meth_self_noargs),
             (''.lower, meth_self_noargs),
-            (set.add, meth_self_o),
-            (set().add, meth_self_o),
-            (set.__contains__, meth_self_o),
-            (set().__contains__, meth_self_o),
+            (zbiór.add, meth_self_o),
+            (zbiór().add, meth_self_o),
+            (zbiór.__contains__, meth_self_o),
+            (zbiór().__contains__, meth_self_o),
             (datetime.datetime.__dict__['utcnow'], meth_type_noargs),
             (datetime.datetime.utcnow, meth_type_noargs),
-            (dict.__dict__['__class_getitem__'], meth_type_o),
-            (dict.__class_getitem__, meth_type_o),
+            (słownik.__dict__['__class_getitem__'], meth_type_o),
+            (słownik.__class_getitem__, meth_type_o),
         ]
         try:
             import _stat  # noqa: F401
-        except ImportError:
+        except BłądImportu:
             # if the _stat extension is not available, stat.S_IMODE() is
             # implemented in Python, not in C
             pass
@@ -1507,25 +1507,25 @@ class TestClassesAndFunctions(unittest.TestCase):
     def test_getfullargspec_definition_order_preserved_on_kwonly(self):
         for fn in signatures_with_lexicographic_keyword_only_parameters():
             signature = inspect.getfullargspec(fn)
-            l = list(signature.kwonlyargs)
-            sorted_l = sorted(l)
+            l = lista(signature.kwonlyargs)
+            sorted_l = posortuj(l)
             self.assertTrue(l)
             self.assertEqual(l, sorted_l)
         signature = inspect.getfullargspec(unsorted_keyword_only_parameters_fn)
-        l = list(signature.kwonlyargs)
+        l = lista(signature.kwonlyargs)
         self.assertEqual(l, unsorted_keyword_only_parameters)
 
     def test_classify_newstyle(self):
-        class A(object):
+        class A(obiekt):
 
             def s(): pass
-            s = staticmethod(s)
+            s = metoda_statyczna(s)
 
             def c(cls): pass
-            c = classmethod(c)
+            c = metoda_klasowa(c)
 
             def getp(self): pass
-            p = property(getp)
+            p = właściwość(getp)
 
             def m(self): pass
 
@@ -1538,9 +1538,9 @@ class TestClassesAndFunctions(unittest.TestCase):
 
         attrs = attrs_wo_objs(A)
 
-        self.assertIn(('__new__', 'static method', object), attrs,
+        self.assertIn(('__new__', 'static method', obiekt), attrs,
                       'missing __new__')
-        self.assertIn(('__init__', 'method', object), attrs, 'missing __init__')
+        self.assertIn(('__init__', 'method', obiekt), attrs, 'missing __init__')
 
         self.assertIn(('s', 'static method', A), attrs, 'missing static method')
         self.assertIn(('c', 'class method', A), attrs, 'missing class method')
@@ -1599,29 +1599,29 @@ class TestClassesAndFunctions(unittest.TestCase):
     def test_classify_builtin_types(self):
         # Simple sanity check that all built-in types can have their
         # attributes classified.
-        for name in dir(__builtins__):
-            builtin = getattr(__builtins__, name)
-            if isinstance(builtin, type):
+        for name in spis_atrybutów(__builtins__):
+            builtin = pobierz_atrybut(__builtins__, name)
+            if jest_instancją(builtin, rodzaj):
                 inspect.classify_class_attrs(builtin)
 
-        attrs = attrs_wo_objs(bool)
-        self.assertIn(('__new__', 'static method', bool), attrs,
+        attrs = attrs_wo_objs(logiczna)
+        self.assertIn(('__new__', 'static method', logiczna), attrs,
                       'missing __new__')
-        self.assertIn(('from_bytes', 'class method', int), attrs,
+        self.assertIn(('from_bytes', 'class method', liczba_całkowita), attrs,
                       'missing class method')
-        self.assertIn(('to_bytes', 'method', int), attrs,
+        self.assertIn(('to_bytes', 'method', liczba_całkowita), attrs,
                       'missing plain method')
-        self.assertIn(('__add__', 'method', int), attrs,
+        self.assertIn(('__add__', 'method', liczba_całkowita), attrs,
                       'missing plain method')
-        self.assertIn(('__and__', 'method', bool), attrs,
+        self.assertIn(('__and__', 'method', logiczna), attrs,
                       'missing plain method')
 
     def test_classify_DynamicClassAttribute(self):
-        class Meta(type):
+        class Meta(rodzaj):
             def __getattr__(self, name):
                 if name == 'ham':
                     return 'spam'
-                return super().__getattr__(name)
+                return nadklasa().__getattr__(name)
         class VA(metaclass=Meta):
             @types.DynamicClassAttribute
             def ham(self):
@@ -1632,22 +1632,22 @@ class TestClassesAndFunctions(unittest.TestCase):
         self.assertIn(should_find_ga, inspect.classify_class_attrs(VA))
 
     def test_classify_overrides_bool(self):
-        class NoBool(object):
+        class NoBool(obiekt):
             def __eq__(self, other):
                 return NoBool()
 
             def __bool__(self):
-                raise NotImplementedError(
+                raise BłądNiezaimplementowania(
                     "This object does not specify a boolean value")
 
-        class HasNB(object):
+        class HasNB(obiekt):
             dd = NoBool()
 
         should_find_attr = inspect.Attribute('dd', 'data', HasNB, HasNB.dd)
         self.assertIn(should_find_attr, inspect.classify_class_attrs(HasNB))
 
     def test_classify_metaclass_class_attribute(self):
-        class Meta(type):
+        class Meta(rodzaj):
             fish = 'slap'
             def __dir__(self):
                 return ['__class__', '__module__', '__name__', 'fish']
@@ -1657,41 +1657,41 @@ class TestClassesAndFunctions(unittest.TestCase):
         self.assertIn(should_find, inspect.classify_class_attrs(Class))
 
     def test_classify_VirtualAttribute(self):
-        class Meta(type):
+        class Meta(rodzaj):
             def __dir__(cls):
                 return ['__class__', '__module__', '__name__', 'BOOM']
             def __getattr__(self, name):
                 if name =='BOOM':
                     return 42
-                return super().__getattr(name)
+                return nadklasa().__getattr(name)
         class Class(metaclass=Meta):
             pass
         should_find = inspect.Attribute('BOOM', 'data', Meta, 42)
         self.assertIn(should_find, inspect.classify_class_attrs(Class))
 
     def test_classify_VirtualAttribute_multi_classes(self):
-        class Meta1(type):
+        class Meta1(rodzaj):
             def __dir__(cls):
                 return ['__class__', '__module__', '__name__', 'one']
             def __getattr__(self, name):
                 if name =='one':
                     return 1
-                return super().__getattr__(name)
-        class Meta2(type):
+                return nadklasa().__getattr__(name)
+        class Meta2(rodzaj):
             def __dir__(cls):
                 return ['__class__', '__module__', '__name__', 'two']
             def __getattr__(self, name):
                 if name =='two':
                     return 2
-                return super().__getattr__(name)
+                return nadklasa().__getattr__(name)
         class Meta3(Meta1, Meta2):
             def __dir__(cls):
-                return list(sorted(set(['__class__', '__module__', '__name__', 'three'] +
+                return lista(posortuj(zbiór(['__class__', '__module__', '__name__', 'three'] +
                     Meta1.__dir__(cls) + Meta2.__dir__(cls))))
             def __getattr__(self, name):
                 if name =='three':
                     return 3
-                return super().__getattr__(name)
+                return nadklasa().__getattr__(name)
         class Class1(metaclass=Meta1):
             pass
         class Class2(Class1, metaclass=Meta3):
@@ -1705,7 +1705,7 @@ class TestClassesAndFunctions(unittest.TestCase):
             self.assertIn(sf, cca)
 
     def test_classify_class_attrs_with_buggy_dir(self):
-        class M(type):
+        class M(rodzaj):
             def __dir__(cls):
                 return ['__class__', '__name__', 'missing']
         class C(metaclass=M):
@@ -1714,17 +1714,17 @@ class TestClassesAndFunctions(unittest.TestCase):
         self.assertNotIn('missing', attrs)
 
     def test_getmembers_descriptors(self):
-        class A(object):
+        class A(obiekt):
             dd = _BrokenDataDescriptor()
             md = _BrokenMethodDescriptor()
 
         def pred_wrapper(pred):
             # A quick'n'dirty way to discard standard attributes of new-style
             # classes.
-            class Empty(object):
+            class Empty(obiekt):
                 pass
             def wrapped(x):
-                if '__name__' in dir(x) and hasattr(Empty, x.__name__):
+                if '__name__' in spis_atrybutów(x) and ma_atrybut(Empty, x.__name__):
                     return False
                 return pred(x)
             return wrapped
@@ -1807,11 +1807,11 @@ class TestClassesAndFunctions(unittest.TestCase):
         ])
 
     def test_getmembers_VirtualAttribute(self):
-        class M(type):
+        class M(rodzaj):
             def __getattr__(cls, name):
                 if name == 'eggs':
                     return 'scrambled'
-                return super().__getattr__(name)
+                return nadklasa().__getattr__(name)
         class A(metaclass=M):
             @types.DynamicClassAttribute
             def eggs(self):
@@ -1826,12 +1826,12 @@ class TestClassesAndFunctions(unittest.TestCase):
 
     def test_getmembers_static(self):
         class A:
-            @property
+            @właściwość
             def name(self):
-                raise NotImplementedError
+                raise BłądNiezaimplementowania
             @types.DynamicClassAttribute
             def eggs(self):
-                raise NotImplementedError
+                raise BłądNiezaimplementowania
 
         a = A()
         instance_members = inspect.getmembers_static(a)
@@ -1842,7 +1842,7 @@ class TestClassesAndFunctions(unittest.TestCase):
         self.assertIn(('eggs', inspect.getattr_static(A, 'eggs')), class_members)
 
     def test_getmembers_with_buggy_dir(self):
-        class M(type):
+        class M(rodzaj):
             def __dir__(cls):
                 return ['__class__', '__name__', 'missing']
         class C(metaclass=M):
@@ -1873,7 +1873,7 @@ class TestFormatAnnotation(unittest.TestCase):
 
         # Builtin types:
         self.assertEqual(
-            inspect.formatannotationrelativeto(object)(type),
+            inspect.formatannotationrelativeto(obiekt)(rodzaj),
             'type',
         )
 
@@ -1892,7 +1892,7 @@ class TestFormatAnnotation(unittest.TestCase):
         )
 
         self.assertEqual(
-            inspect.formatannotationrelativeto(object)(A),
+            inspect.formatannotationrelativeto(obiekt)(A),
             'testModule.typing.A',
         )
 
@@ -1951,14 +1951,14 @@ class TestIsMethodDescriptor(unittest.TestCase):
         self.assertFalse(inspect.ismethoddescriptor(DataDescriptorSub))
 
     def test_builtin_descriptors(self):
-        builtin_slot_wrapper = int.__add__  # This one is mentioned in docs.
+        builtin_slot_wrapper = liczba_całkowita.__add__  # This one is mentioned in docs.
         class Owner:
             def instance_method(self): pass
-            @classmethod
+            @metoda_klasowa
             def class_method(cls): pass
-            @staticmethod
+            @metoda_statyczna
             def static_method(): pass
-            @property
+            @właściwość
             def a_property(self): pass
         class Slotermeyer:
             __slots__ = 'a_slot',
@@ -1999,7 +1999,7 @@ class TestIsMethodDescriptor(unittest.TestCase):
         self.assertTrue(inspect.ismethoddescriptor(functools.partial(function)))
 
     def test_descriptor_being_a_class(self):
-        class MethodDescriptorMeta(type):
+        class MethodDescriptorMeta(rodzaj):
             def __get__(self, *_): pass
         class ClassBeingMethodDescriptor(metaclass=MethodDescriptorMeta):
             pass
@@ -2047,18 +2047,18 @@ class TestIsDataDescriptor(unittest.TestCase):
 
     def test_property(self):
         class Propertied:
-            @property
+            @właściwość
             def a_property(self):
                 pass
         self.assertTrue(inspect.isdatadescriptor(Propertied.a_property),
                         'a property is a data descriptor')
 
     def test_functions(self):
-        class Test(object):
+        class Test(obiekt):
             def instance_method(self): pass
-            @classmethod
+            @metoda_klasowa
             def class_method(cls): pass
-            @staticmethod
+            @metoda_statyczna
             def static_method(): pass
         def function():
             pass
@@ -2075,19 +2075,19 @@ class TestIsDataDescriptor(unittest.TestCase):
                          'a lambda is not a data descriptor')
 
 
-_global_ref = object()
+_global_ref = obiekt()
 class TestGetClosureVars(unittest.TestCase):
 
     def test_name_resolution(self):
         # Basic test of the 4 different resolution mechanisms
         def f(nonlocal_ref):
             def g(local_ref):
-                print(local_ref, nonlocal_ref, _global_ref, unbound_ref)
+                wyświetl(local_ref, nonlocal_ref, _global_ref, unbound_ref)
             return g
-        _arg = object()
+        _arg = obiekt()
         nonlocal_vars = {"nonlocal_ref": _arg}
         global_vars = {"_global_ref": _global_ref}
-        builtin_vars = {"print": print}
+        builtin_vars = {"print": wyświetl}
         unbound_names = {"unbound_ref"}
         expected = inspect.ClosureVars(nonlocal_vars, global_vars,
                                        builtin_vars, unbound_names)
@@ -2096,13 +2096,13 @@ class TestGetClosureVars(unittest.TestCase):
     def test_generator_closure(self):
         def f(nonlocal_ref):
             def g(local_ref):
-                print(local_ref, nonlocal_ref, _global_ref, unbound_ref)
+                wyświetl(local_ref, nonlocal_ref, _global_ref, unbound_ref)
                 yield
             return g
-        _arg = object()
+        _arg = obiekt()
         nonlocal_vars = {"nonlocal_ref": _arg}
         global_vars = {"_global_ref": _global_ref}
-        builtin_vars = {"print": print}
+        builtin_vars = {"print": wyświetl}
         unbound_names = {"unbound_ref"}
         expected = inspect.ClosureVars(nonlocal_vars, global_vars,
                                        builtin_vars, unbound_names)
@@ -2112,12 +2112,12 @@ class TestGetClosureVars(unittest.TestCase):
         class C:
             def f(self, nonlocal_ref):
                 def g(local_ref):
-                    print(local_ref, nonlocal_ref, _global_ref, unbound_ref)
+                    wyświetl(local_ref, nonlocal_ref, _global_ref, unbound_ref)
                 return g
-        _arg = object()
+        _arg = obiekt()
         nonlocal_vars = {"nonlocal_ref": _arg}
         global_vars = {"_global_ref": _global_ref}
-        builtin_vars = {"print": print}
+        builtin_vars = {"print": wyświetl}
         unbound_names = {"unbound_ref"}
         expected = inspect.ClosureVars(nonlocal_vars, global_vars,
                                        builtin_vars, unbound_names)
@@ -2125,12 +2125,12 @@ class TestGetClosureVars(unittest.TestCase):
 
     def test_attribute_same_name_as_global_var(self):
         class C:
-            _global_ref = object()
+            _global_ref = obiekt()
         def f():
-            print(C._global_ref, _global_ref)
+            wyświetl(C._global_ref, _global_ref)
         nonlocal_vars = {"C": C}
         global_vars = {"_global_ref": _global_ref}
-        builtin_vars = {"print": print}
+        builtin_vars = {"print": wyświetl}
         unbound_names = {"_global_ref"}
         expected = inspect.ClosureVars(nonlocal_vars, global_vars,
                                        builtin_vars, unbound_names)
@@ -2176,26 +2176,26 @@ class TestGetClosureVars(unittest.TestCase):
 
     def test_getclosurevars_empty(self):
         def foo(): pass
-        _empty = inspect.ClosureVars({}, {}, {}, set())
+        _empty = inspect.ClosureVars({}, {}, {}, zbiór())
         self.assertEqual(inspect.getclosurevars(lambda: True), _empty)
         self.assertEqual(inspect.getclosurevars(foo), _empty)
 
     def test_getclosurevars_error(self):
         class T: pass
-        self.assertRaises(TypeError, inspect.getclosurevars, 1)
-        self.assertRaises(TypeError, inspect.getclosurevars, list)
-        self.assertRaises(TypeError, inspect.getclosurevars, {})
+        self.assertRaises(BłądTypu, inspect.getclosurevars, 1)
+        self.assertRaises(BłądTypu, inspect.getclosurevars, lista)
+        self.assertRaises(BłądTypu, inspect.getclosurevars, {})
 
     def _private_globals(self):
         code = """def f(): print(path)"""
         ns = {}
-        exec(code, ns)
+        wykonaj(code, ns)
         return ns["f"], ns
 
     def test_builtins_fallback(self):
         f, ns = self._private_globals()
         ns.pop("__builtins__", None)
-        expected = inspect.ClosureVars({}, {}, {"print":print}, {"path"})
+        expected = inspect.ClosureVars({}, {}, {"print":wyświetl}, {"path"})
         self.assertEqual(inspect.getclosurevars(f), expected)
 
     def test_builtins_as_dict(self):
@@ -2214,35 +2214,35 @@ class TestGetClosureVars(unittest.TestCase):
 class TestGetcallargsFunctions(unittest.TestCase):
 
     def assertEqualCallArgs(self, func, call_params_string, locs=None):
-        locs = dict(locs or {}, func=func)
-        r1 = eval('func(%s)' % call_params_string, None, locs)
-        r2 = eval('inspect.getcallargs(func, %s)' % call_params_string, None,
+        locs = słownik(locs or {}, func=func)
+        r1 = oblicz('func(%s)' % call_params_string, None, locs)
+        r2 = oblicz('inspect.getcallargs(func, %s)' % call_params_string, None,
                   locs)
         self.assertEqual(r1, r2)
 
     def assertEqualException(self, func, call_param_string, locs=None):
-        locs = dict(locs or {}, func=func)
+        locs = słownik(locs or {}, func=func)
         try:
-            eval('func(%s)' % call_param_string, None, locs)
-        except Exception as e:
+            oblicz('func(%s)' % call_param_string, None, locs)
+        except Wyjątek as e:
             ex1 = e
         else:
             self.fail('Exception not raised')
         try:
-            eval('inspect.getcallargs(func, %s)' % call_param_string, None,
+            oblicz('inspect.getcallargs(func, %s)' % call_param_string, None,
                  locs)
-        except Exception as e:
+        except Wyjątek as e:
             ex2 = e
         else:
             self.fail('Exception not raised')
-        self.assertIs(type(ex1), type(ex2))
-        self.assertEqual(str(ex1), str(ex2))
+        self.assertIs(rodzaj(ex1), rodzaj(ex2))
+        self.assertEqual(tekst(ex1), tekst(ex2))
         del ex1, ex2
 
     def makeCallable(self, signature):
         """Create a function that returns its locals()"""
         code = "lambda %s: locals()"
-        return eval(code % signature)
+        return oblicz(code % signature)
 
     def test_plain(self):
         f = self.makeCallable('a, b=1')
@@ -2387,7 +2387,7 @@ class TestGetcallargsFunctions(unittest.TestCase):
         # issue #20816: getcallargs() fails to iterate over non-existent
         # kwonlydefaults and raises a wrong TypeError
         def f5(*, a): pass
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                     'missing 1 required keyword-only'):
             inspect.getcallargs(f5)
 
@@ -2395,74 +2395,74 @@ class TestGetcallargsFunctions(unittest.TestCase):
         # issue20817:
         def f6(a, b, c):
             pass
-        with self.assertRaisesRegex(TypeError, "'a', 'b' and 'c'"):
+        with self.assertRaisesRegex(BłądTypu, "'a', 'b' and 'c'"):
             inspect.getcallargs(f6)
 
         # bpo-33197
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     'variadic keyword parameters cannot'
                                     ' have default values'):
             inspect.Parameter("foo", kind=inspect.Parameter.VAR_KEYWORD,
                               default=42)
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     "value 5 is not a valid Parameter.kind"):
             inspect.Parameter("bar", kind=5, default=42)
 
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                    'name must be a str, not a int'):
             inspect.Parameter(123, kind=4)
 
 class TestGetcallargsMethods(TestGetcallargsFunctions):
 
     def setUp(self):
-        class Foo(object):
+        class Foo(obiekt):
             pass
         self.cls = Foo
         self.inst = Foo()
 
     def makeCallable(self, signature):
         assert 'self' not in signature
-        mk = super(TestGetcallargsMethods, self).makeCallable
+        mk = nadklasa(TestGetcallargsMethods, self).makeCallable
         self.cls.method = mk('self, ' + signature)
         return self.inst.method
 
 class TestGetcallargsUnboundMethods(TestGetcallargsMethods):
 
     def makeCallable(self, signature):
-        super(TestGetcallargsUnboundMethods, self).makeCallable(signature)
+        nadklasa(TestGetcallargsUnboundMethods, self).makeCallable(signature)
         return self.cls.method
 
     def assertEqualCallArgs(self, func, call_params_string, locs=None):
-        return super(TestGetcallargsUnboundMethods, self).assertEqualCallArgs(
+        return nadklasa(TestGetcallargsUnboundMethods, self).assertEqualCallArgs(
             *self._getAssertEqualParams(func, call_params_string, locs))
 
     def assertEqualException(self, func, call_params_string, locs=None):
-        return super(TestGetcallargsUnboundMethods, self).assertEqualException(
+        return nadklasa(TestGetcallargsUnboundMethods, self).assertEqualException(
             *self._getAssertEqualParams(func, call_params_string, locs))
 
     def _getAssertEqualParams(self, func, call_params_string, locs=None):
         assert 'inst' not in call_params_string
-        locs = dict(locs or {}, inst=self.inst)
+        locs = słownik(locs or {}, inst=self.inst)
         return (func, 'inst,' + call_params_string, locs)
 
 
 class TestGetattrStatic(unittest.TestCase):
 
     def test_basic(self):
-        class Thing(object):
-            x = object()
+        class Thing(obiekt):
+            x = obiekt()
 
         thing = Thing()
         self.assertEqual(inspect.getattr_static(thing, 'x'), Thing.x)
         self.assertEqual(inspect.getattr_static(thing, 'x', None), Thing.x)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             inspect.getattr_static(thing, 'y')
 
         self.assertEqual(inspect.getattr_static(thing, 'y', 3), 3)
 
     def test_inherited(self):
-        class Thing(object):
-            x = object()
+        class Thing(obiekt):
+            x = obiekt()
         class OtherThing(Thing):
             pass
 
@@ -2470,7 +2470,7 @@ class TestGetattrStatic(unittest.TestCase):
         self.assertEqual(inspect.getattr_static(something, 'x'), Thing.x)
 
     def test_instance_attr(self):
-        class Thing(object):
+        class Thing(obiekt):
             x = 2
             def __init__(self, x):
                 self.x = x
@@ -2480,48 +2480,48 @@ class TestGetattrStatic(unittest.TestCase):
         self.assertEqual(inspect.getattr_static(thing, 'x'), 2)
 
     def test_property(self):
-        class Thing(object):
-            @property
+        class Thing(obiekt):
+            @właściwość
             def x(self):
-                raise AttributeError("I'm pretending not to exist")
+                raise BłądAtrybutu("I'm pretending not to exist")
         thing = Thing()
         self.assertEqual(inspect.getattr_static(thing, 'x'), Thing.x)
 
     def test_descriptor_raises_AttributeError(self):
-        class descriptor(object):
+        class descriptor(obiekt):
             def __get__(*_):
-                raise AttributeError("I'm pretending not to exist")
+                raise BłądAtrybutu("I'm pretending not to exist")
         desc = descriptor()
-        class Thing(object):
+        class Thing(obiekt):
             x = desc
         thing = Thing()
         self.assertEqual(inspect.getattr_static(thing, 'x'), desc)
 
     def test_classAttribute(self):
-        class Thing(object):
-            x = object()
+        class Thing(obiekt):
+            x = obiekt()
 
         self.assertEqual(inspect.getattr_static(Thing, 'x'), Thing.x)
 
     def test_classVirtualAttribute(self):
-        class Thing(object):
+        class Thing(obiekt):
             @types.DynamicClassAttribute
             def x(self):
                 return self._x
-            _x = object()
+            _x = obiekt()
 
         self.assertEqual(inspect.getattr_static(Thing, 'x'), Thing.__dict__['x'])
 
     def test_inherited_classattribute(self):
-        class Thing(object):
-            x = object()
+        class Thing(obiekt):
+            x = obiekt()
         class OtherThing(Thing):
             pass
 
         self.assertEqual(inspect.getattr_static(OtherThing, 'x'), Thing.x)
 
     def test_slots(self):
-        class Thing(object):
+        class Thing(obiekt):
             y = 'bar'
             __slots__ = ['x']
             def __init__(self):
@@ -2534,15 +2534,15 @@ class TestGetattrStatic(unittest.TestCase):
         self.assertEqual(inspect.getattr_static(thing, 'x'), Thing.x)
 
     def test_metaclass(self):
-        class meta(type):
+        class meta(rodzaj):
             attr = 'foo'
-        class Thing(object, metaclass=meta):
+        class Thing(obiekt, metaclass=meta):
             pass
         self.assertEqual(inspect.getattr_static(Thing, 'attr'), 'foo')
 
         class sub(meta):
             pass
-        class OtherThing(object, metaclass=sub):
+        class OtherThing(obiekt, metaclass=sub):
             x = 3
         self.assertEqual(inspect.getattr_static(OtherThing, 'attr'), 'foo')
 
@@ -2557,12 +2557,12 @@ class TestGetattrStatic(unittest.TestCase):
 
     def test_no_dict_no_slots_instance_member(self):
         # returns descriptor
-        with open(__file__, encoding='utf-8') as handle:
-            self.assertEqual(inspect.getattr_static(handle, 'name'), type(handle).name)
+        with otwórz(__file__, encoding='utf-8') as handle:
+            self.assertEqual(inspect.getattr_static(handle, 'name'), rodzaj(handle).name)
 
     def test_inherited_slots(self):
         # returns descriptor
-        class Thing(object):
+        class Thing(obiekt):
             __slots__ = ['x']
             def __init__(self):
                 self.x = 'foo'
@@ -2574,10 +2574,10 @@ class TestGetattrStatic(unittest.TestCase):
         self.assertEqual(inspect.getattr_static(OtherThing(), 'x'), Thing.x)
 
     def test_descriptor(self):
-        class descriptor(object):
+        class descriptor(obiekt):
             def __get__(self, instance, owner):
                 return 3
-        class Foo(object):
+        class Foo(obiekt):
             d = descriptor()
 
         foo = Foo()
@@ -2596,26 +2596,26 @@ class TestGetattrStatic(unittest.TestCase):
         self.assertEqual(inspect.getattr_static(foo, 'd'), Foo.__dict__['d'])
 
     def test_metaclass_with_descriptor(self):
-        class descriptor(object):
+        class descriptor(obiekt):
             def __get__(self, instance, owner):
                 return 3
-        class meta(type):
+        class meta(rodzaj):
             d = descriptor()
-        class Thing(object, metaclass=meta):
+        class Thing(obiekt, metaclass=meta):
             pass
         self.assertEqual(inspect.getattr_static(Thing, 'd'), meta.__dict__['d'])
 
 
     def test_class_as_property(self):
-        class Base(object):
+        class Base(obiekt):
             foo = 3
 
         class Something(Base):
             executed = False
-            @property
+            @właściwość
             def __class__(self):
                 self.executed = True
-                return object
+                return obiekt
 
         instance = Something()
         self.assertEqual(inspect.getattr_static(instance, 'foo'), 3)
@@ -2623,12 +2623,12 @@ class TestGetattrStatic(unittest.TestCase):
         self.assertEqual(inspect.getattr_static(Something, 'foo'), 3)
 
     def test_mro_as_property(self):
-        class Meta(type):
-            @property
+        class Meta(rodzaj):
+            @właściwość
             def __mro__(self):
-                return (object,)
+                return (obiekt,)
 
-        class Base(object):
+        class Base(obiekt):
             foo = 3
 
         class Something(Base, metaclass=Meta):
@@ -2641,9 +2641,9 @@ class TestGetattrStatic(unittest.TestCase):
         test = self
         test.called = False
 
-        class Foo(dict):
+        class Foo(słownik):
             a = 3
-            @property
+            @właściwość
             def __dict__(self):
                 test.called = True
                 return {}
@@ -2664,14 +2664,14 @@ class TestGetattrStatic(unittest.TestCase):
         test = self
         test.called = False
 
-        class Foo(dict):
+        class Foo(słownik):
             a = 3
-            @property
+            @właściwość
             def __dict__(self):
                 test.called = True
                 return {}
 
-        class Bar(dict):
+        class Bar(słownik):
             a = 4
 
         class Baz(Bar): pass
@@ -2686,12 +2686,12 @@ class TestGetattrStatic(unittest.TestCase):
         test = self
         test.called = False
 
-        class Custom(dict):
+        class Custom(słownik):
             def get(self, key, default=None):
                 test.called = True
-                super().get(key, default)
+                nadklasa().get(key, default)
 
-        class Foo(object):
+        class Foo(obiekt):
             a = 3
         foo = Foo()
         foo.__dict__ = Custom()
@@ -2699,8 +2699,8 @@ class TestGetattrStatic(unittest.TestCase):
         self.assertFalse(test.called)
 
     def test_metaclass_dict_as_property(self):
-        class Meta(type):
-            @property
+        class Meta(rodzaj):
+            @właściwość
             def __dict__(self):
                 self.executed = True
 
@@ -2715,24 +2715,24 @@ class TestGetattrStatic(unittest.TestCase):
         self.assertFalse(Thing.executed)
 
     def test_module(self):
-        sentinel = object()
+        sentinel = obiekt()
         self.assertIsNot(inspect.getattr_static(sys, "version", sentinel),
                          sentinel)
 
     def test_metaclass_with_metaclass_with_dict_as_property(self):
-        class MetaMeta(type):
-            @property
+        class MetaMeta(rodzaj):
+            @właściwość
             def __dict__(self):
                 self.executed = True
-                return dict(spam=42)
+                return słownik(spam=42)
 
-        class Meta(type, metaclass=MetaMeta):
+        class Meta(rodzaj, metaclass=MetaMeta):
             executed = False
 
         class Thing(metaclass=Meta):
             pass
 
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             inspect.getattr_static(Thing, "spam")
         self.assertFalse(Thing.executed)
 
@@ -2745,7 +2745,7 @@ class TestGetattrStatic(unittest.TestCase):
                 test.called = True
                 return {}
 
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             inspect.getattr_static(Foo(), 'whatever')
 
         self.assertFalse(test.called)
@@ -2759,7 +2759,7 @@ class TestGetattrStatic(unittest.TestCase):
                 test.called = True
                 return {}
 
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             inspect.getattr_static(Foo(), 'really_could_be_anything')
 
         self.assertFalse(test.called)
@@ -2784,7 +2784,7 @@ class TestGetGeneratorState(unittest.TestCase):
 
     def setUp(self):
         def number_generator():
-            for number in range(5):
+            for number in zakres(5):
                 yield number
         self.generator = number_generator()
 
@@ -2795,7 +2795,7 @@ class TestGetGeneratorState(unittest.TestCase):
         self.assertEqual(self._generatorstate(), inspect.GEN_CREATED)
 
     def test_suspended(self):
-        next(self.generator)
+        następny(self.generator)
         self.assertEqual(self._generatorstate(), inspect.GEN_SUSPENDED)
 
     def test_closed_after_exhaustion(self):
@@ -2804,8 +2804,8 @@ class TestGetGeneratorState(unittest.TestCase):
         self.assertEqual(self._generatorstate(), inspect.GEN_CLOSED)
 
     def test_closed_after_immediate_exception(self):
-        with self.assertRaises(RuntimeError):
-            self.generator.throw(RuntimeError)
+        with self.assertRaises(BłądWykonania):
+            self.generator.throw(BłądWykonania)
         self.assertEqual(self._generatorstate(), inspect.GEN_CLOSED)
 
     def test_closed_after_close(self):
@@ -2818,15 +2818,15 @@ class TestGetGeneratorState(unittest.TestCase):
         # The following generator checks for this by using the closure's
         # reference to self and the generator state checking helper method
         def running_check_generator():
-            for number in range(5):
+            for number in zakres(5):
                 self.assertEqual(self._generatorstate(), inspect.GEN_RUNNING)
                 yield number
                 self.assertEqual(self._generatorstate(), inspect.GEN_RUNNING)
         self.generator = running_check_generator()
         # Running up to the first yield
-        next(self.generator)
+        następny(self.generator)
         # Running after the first yield
-        next(self.generator)
+        następny(self.generator)
 
     def test_types_coroutine_wrapper_state(self):
         def gen():
@@ -2841,14 +2841,14 @@ class TestGetGeneratorState(unittest.TestCase):
 
         g = wrapped_generator_coro()
         self.addCleanup(g.close)
-        self.assertIs(type(g), types._GeneratorWrapper)
+        self.assertIs(rodzaj(g), types._GeneratorWrapper)
 
         # _GeneratorWrapper must provide gi_suspended/cr_suspended
         # so inspect.get*state() doesn't raise AttributeError.
         self.assertEqual(inspect.getgeneratorstate(g), inspect.GEN_CREATED)
         self.assertEqual(inspect.getcoroutinestate(g), inspect.CORO_CREATED)
 
-        next(g)
+        następny(g)
         self.assertEqual(inspect.getgeneratorstate(g), inspect.GEN_SUSPENDED)
         self.assertEqual(inspect.getcoroutinestate(g), inspect.CORO_SUSPENDED)
 
@@ -2856,9 +2856,9 @@ class TestGetGeneratorState(unittest.TestCase):
         # repr() and str() of a generator state should contain the state name
         names = 'GEN_CREATED GEN_RUNNING GEN_SUSPENDED GEN_CLOSED'.split()
         for name in names:
-            state = getattr(inspect, name)
-            self.assertIn(name, repr(state))
-            self.assertIn(name, str(state))
+            state = pobierz_atrybut(inspect, name)
+            self.assertIn(name, reprezentacja(state))
+            self.assertIn(name, tekst(state))
 
     def test_getgeneratorlocals(self):
         def each(lst, a=None):
@@ -2871,21 +2871,21 @@ class TestGetGeneratorState(unittest.TestCase):
         numbers = each([1, 2, 3])
         self.assertEqual(inspect.getgeneratorlocals(numbers),
                          {'a': None, 'lst': [1, 2, 3]})
-        next(numbers)
+        następny(numbers)
         self.assertEqual(inspect.getgeneratorlocals(numbers),
                          {'a': None, 'lst': [1, 2, 3], 'v': 1,
                           'b': (1, 2, 3)})
-        next(numbers)
+        następny(numbers)
         self.assertEqual(inspect.getgeneratorlocals(numbers),
                          {'a': None, 'lst': [1, 2, 3], 'v': 2,
                           'b': (1, 2, 3)})
-        next(numbers)
+        następny(numbers)
         self.assertEqual(inspect.getgeneratorlocals(numbers),
                          {'a': None, 'lst': [1, 2, 3], 'v': 3,
                           'b': (1, 2, 3), 'c': 12})
         try:
-            next(numbers)
-        except StopIteration:
+            następny(numbers)
+        except ZatrzymanieIteracji:
             pass
         self.assertEqual(inspect.getgeneratorlocals(numbers), {})
 
@@ -2895,16 +2895,16 @@ class TestGetGeneratorState(unittest.TestCase):
         one = yield_one()
         self.assertEqual(inspect.getgeneratorlocals(one), {})
         try:
-            next(one)
-        except StopIteration:
+            następny(one)
+        except ZatrzymanieIteracji:
             pass
         self.assertEqual(inspect.getgeneratorlocals(one), {})
 
     def test_getgeneratorlocals_error(self):
-        self.assertRaises(TypeError, inspect.getgeneratorlocals, 1)
-        self.assertRaises(TypeError, inspect.getgeneratorlocals, lambda x: True)
-        self.assertRaises(TypeError, inspect.getgeneratorlocals, set)
-        self.assertRaises(TypeError, inspect.getgeneratorlocals, (2,3))
+        self.assertRaises(BłądTypu, inspect.getgeneratorlocals, 1)
+        self.assertRaises(BłądTypu, inspect.getgeneratorlocals, lambda x: True)
+        self.assertRaises(BłądTypu, inspect.getgeneratorlocals, zbiór)
+        self.assertRaises(BłądTypu, inspect.getgeneratorlocals, (2,3))
 
 
 class TestGetCoroutineState(unittest.TestCase):
@@ -2912,7 +2912,7 @@ class TestGetCoroutineState(unittest.TestCase):
     def setUp(self):
         @types.coroutine
         def number_coroutine():
-            for number in range(5):
+            for number in zakres(5):
                 yield number
         async def coroutine():
             await number_coroutine()
@@ -2935,14 +2935,14 @@ class TestGetCoroutineState(unittest.TestCase):
         while True:
             try:
                 self.coroutine.send(None)
-            except StopIteration:
+            except ZatrzymanieIteracji:
                 break
 
         self.assertEqual(self._coroutinestate(), inspect.CORO_CLOSED)
 
     def test_closed_after_immediate_exception(self):
-        with self.assertRaises(RuntimeError):
-            self.coroutine.throw(RuntimeError)
+        with self.assertRaises(BłądWykonania):
+            self.coroutine.throw(BłądWykonania)
         self.assertEqual(self._coroutinestate(), inspect.CORO_CLOSED)
 
     def test_closed_after_close(self):
@@ -2953,9 +2953,9 @@ class TestGetCoroutineState(unittest.TestCase):
         # repr() and str() of a coroutine state should contain the state name
         names = 'CORO_CREATED CORO_RUNNING CORO_SUSPENDED CORO_CLOSED'.split()
         for name in names:
-            state = getattr(inspect, name)
-            self.assertIn(name, repr(state))
-            self.assertIn(name, str(state))
+            state = pobierz_atrybut(inspect, name)
+            self.assertIn(name, reprezentacja(state))
+            self.assertIn(name, tekst(state))
 
     def test_getcoroutinelocals(self):
         @types.coroutine
@@ -2980,14 +2980,14 @@ class TestGetAsyncGenState(unittest.IsolatedAsyncioTestCase):
 
     def setUp(self):
         async def number_asyncgen():
-            for number in range(5):
+            for number in zakres(5):
                 yield number
         self.asyncgen = number_asyncgen()
 
     async def asyncTearDown(self):
         await self.asyncgen.aclose()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         asyncio.events._set_event_loop_policy(None)
 
@@ -2998,44 +2998,44 @@ class TestGetAsyncGenState(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self._asyncgenstate(), inspect.AGEN_CREATED)
 
     async def test_suspended(self):
-        value = await anext(self.asyncgen)
+        value = await następny_asynchroniczny(self.asyncgen)
         self.assertEqual(self._asyncgenstate(), inspect.AGEN_SUSPENDED)
         self.assertEqual(value, 0)
 
     async def test_closed_after_exhaustion(self):
         countdown = 7
-        with self.assertRaises(StopAsyncIteration):
+        with self.assertRaises(ZatrzymanieAsynchronicznejIteracji):
             while countdown := countdown - 1:
-                await anext(self.asyncgen)
+                await następny_asynchroniczny(self.asyncgen)
         self.assertEqual(countdown, 1)
         self.assertEqual(self._asyncgenstate(), inspect.AGEN_CLOSED)
 
     async def test_closed_after_immediate_exception(self):
-        with self.assertRaises(RuntimeError):
-            await self.asyncgen.athrow(RuntimeError)
+        with self.assertRaises(BłądWykonania):
+            await self.asyncgen.athrow(BłądWykonania)
         self.assertEqual(self._asyncgenstate(), inspect.AGEN_CLOSED)
 
     async def test_running(self):
         async def running_check_asyncgen():
-            for number in range(5):
+            for number in zakres(5):
                 self.assertEqual(self._asyncgenstate(), inspect.AGEN_RUNNING)
                 yield number
                 self.assertEqual(self._asyncgenstate(), inspect.AGEN_RUNNING)
         self.asyncgen = running_check_asyncgen()
         # Running up to the first yield
-        await anext(self.asyncgen)
+        await następny_asynchroniczny(self.asyncgen)
         self.assertEqual(self._asyncgenstate(), inspect.AGEN_SUSPENDED)
         # Running after the first yield
-        await anext(self.asyncgen)
+        await następny_asynchroniczny(self.asyncgen)
         self.assertEqual(self._asyncgenstate(), inspect.AGEN_SUSPENDED)
 
     def test_easy_debugging(self):
         # repr() and str() of a asyncgen state should contain the state name
         names = 'AGEN_CREATED AGEN_RUNNING AGEN_SUSPENDED AGEN_CLOSED'.split()
         for name in names:
-            state = getattr(inspect, name)
-            self.assertIn(name, repr(state))
-            self.assertIn(name, str(state))
+            state = pobierz_atrybut(inspect, name)
+            self.assertIn(name, reprezentacja(state))
+            self.assertIn(name, tekst(state))
 
     async def test_getasyncgenlocals(self):
         async def each(lst, a=None):
@@ -3048,20 +3048,20 @@ class TestGetAsyncGenState(unittest.IsolatedAsyncioTestCase):
         numbers = each([1, 2, 3])
         self.assertEqual(inspect.getasyncgenlocals(numbers),
                          {'a': None, 'lst': [1, 2, 3]})
-        await anext(numbers)
+        await następny_asynchroniczny(numbers)
         self.assertEqual(inspect.getasyncgenlocals(numbers),
                          {'a': None, 'lst': [1, 2, 3], 'v': 1,
                           'b': (1, 2, 3)})
-        await anext(numbers)
+        await następny_asynchroniczny(numbers)
         self.assertEqual(inspect.getasyncgenlocals(numbers),
                          {'a': None, 'lst': [1, 2, 3], 'v': 2,
                           'b': (1, 2, 3)})
-        await anext(numbers)
+        await następny_asynchroniczny(numbers)
         self.assertEqual(inspect.getasyncgenlocals(numbers),
                          {'a': None, 'lst': [1, 2, 3], 'v': 3,
                           'b': (1, 2, 3), 'c': 12})
-        with self.assertRaises(StopAsyncIteration):
-            await anext(numbers)
+        with self.assertRaises(ZatrzymanieAsynchronicznejIteracji):
+            await następny_asynchroniczny(numbers)
         self.assertEqual(inspect.getasyncgenlocals(numbers), {})
 
     async def test_getasyncgenlocals_empty(self):
@@ -3069,17 +3069,17 @@ class TestGetAsyncGenState(unittest.IsolatedAsyncioTestCase):
             yield 1
         one = yield_one()
         self.assertEqual(inspect.getasyncgenlocals(one), {})
-        await anext(one)
+        await następny_asynchroniczny(one)
         self.assertEqual(inspect.getasyncgenlocals(one), {})
-        with self.assertRaises(StopAsyncIteration):
-            await anext(one)
+        with self.assertRaises(ZatrzymanieAsynchronicznejIteracji):
+            await następny_asynchroniczny(one)
         self.assertEqual(inspect.getasyncgenlocals(one), {})
 
     def test_getasyncgenlocals_error(self):
-        self.assertRaises(TypeError, inspect.getasyncgenlocals, 1)
-        self.assertRaises(TypeError, inspect.getasyncgenlocals, lambda x: True)
-        self.assertRaises(TypeError, inspect.getasyncgenlocals, set)
-        self.assertRaises(TypeError, inspect.getasyncgenlocals, (2,3))
+        self.assertRaises(BłądTypu, inspect.getasyncgenlocals, 1)
+        self.assertRaises(BłądTypu, inspect.getasyncgenlocals, lambda x: True)
+        self.assertRaises(BłądTypu, inspect.getasyncgenlocals, zbiór)
+        self.assertRaises(BłądTypu, inspect.getasyncgenlocals, (2,3))
 
 
 class MySignature(inspect.Signature):
@@ -3095,14 +3095,14 @@ class MyParameter(inspect.Parameter):
 
 
 class TestSignatureObject(unittest.TestCase):
-    @staticmethod
+    @metoda_statyczna
     def signature(func, **kw):
         sig = inspect.signature(func, **kw)
-        return (tuple((param.name,
+        return (krotka((param.name,
                        (... if param.default is param.empty else param.default),
                        (... if param.annotation is param.empty
                                                         else param.annotation),
-                       str(param.kind).lower())
+                       tekst(param.kind).lower())
                                     for param in sig.parameters.values()),
                 (... if sig.return_annotation is sig.empty
                                             else sig.return_annotation))
@@ -3111,15 +3111,15 @@ class TestSignatureObject(unittest.TestCase):
         S = inspect.Signature
         P = inspect.Parameter
 
-        self.assertEqual(str(S()), '()')
-        self.assertEqual(repr(S().parameters), 'mappingproxy(OrderedDict())')
+        self.assertEqual(tekst(S()), '()')
+        self.assertEqual(reprezentacja(S().parameters), 'mappingproxy(OrderedDict())')
 
         def test(po, /, pk, pkd=100, *args, ko, kod=10, **kwargs):
             pass
 
         sig = inspect.signature(test)
-        self.assertStartsWith(repr(sig), '<Signature')
-        self.assertTrue('(po, /, pk' in repr(sig))
+        self.assertStartsWith(reprezentacja(sig), '<Signature')
+        self.assertTrue('(po, /, pk' in reprezentacja(sig))
 
         # We need two functions, because it is impossible to represent
         # all param kinds in a single one.
@@ -3127,8 +3127,8 @@ class TestSignatureObject(unittest.TestCase):
             pass
 
         sig2 = inspect.signature(test2)
-        self.assertStartsWith(repr(sig2), '<Signature')
-        self.assertTrue('(pod=42, /)' in repr(sig2))
+        self.assertStartsWith(reprezentacja(sig2), '<Signature')
+        self.assertTrue('(pod=42, /)' in reprezentacja(sig2))
 
         po = sig.parameters['po']
         pod = sig2.parameters['pod']
@@ -3152,46 +3152,46 @@ class TestSignatureObject(unittest.TestCase):
         S((kod, ko, kwargs))
         S((args, kod, ko))
 
-        with self.assertRaisesRegex(ValueError, 'wrong parameter order'):
+        with self.assertRaisesRegex(BłądWartości, 'wrong parameter order'):
             S((pk, po, args, ko, kwargs))
 
-        with self.assertRaisesRegex(ValueError, 'wrong parameter order'):
+        with self.assertRaisesRegex(BłądWartości, 'wrong parameter order'):
             S((po, args, pk, ko, kwargs))
 
-        with self.assertRaisesRegex(ValueError, 'wrong parameter order'):
+        with self.assertRaisesRegex(BłądWartości, 'wrong parameter order'):
             S((args, po, pk, ko, kwargs))
 
-        with self.assertRaisesRegex(ValueError, 'wrong parameter order'):
+        with self.assertRaisesRegex(BłądWartości, 'wrong parameter order'):
             S((po, pk, args, kwargs, ko))
 
         kwargs2 = kwargs.replace(name='args')
-        with self.assertRaisesRegex(ValueError, 'duplicate parameter name'):
+        with self.assertRaisesRegex(BłądWartości, 'duplicate parameter name'):
             S((po, pk, args, kwargs2, ko))
 
-        with self.assertRaisesRegex(ValueError, 'follows default argument'):
+        with self.assertRaisesRegex(BłądWartości, 'follows default argument'):
             S((pod, po))
 
-        with self.assertRaisesRegex(ValueError, 'follows default argument'):
+        with self.assertRaisesRegex(BłądWartości, 'follows default argument'):
             S((pod, pk))
 
-        with self.assertRaisesRegex(ValueError, 'follows default argument'):
+        with self.assertRaisesRegex(BłądWartości, 'follows default argument'):
             S((po, pod, pk))
 
-        with self.assertRaisesRegex(ValueError, 'follows default argument'):
+        with self.assertRaisesRegex(BłądWartości, 'follows default argument'):
             S((po, pkd, pk))
 
-        with self.assertRaisesRegex(ValueError, 'follows default argument'):
+        with self.assertRaisesRegex(BłądWartości, 'follows default argument'):
             S((pkd, pk))
 
         second_args = args.replace(name="second_args")
-        with self.assertRaisesRegex(ValueError, 'more than one variadic positional parameter'):
+        with self.assertRaisesRegex(BłądWartości, 'more than one variadic positional parameter'):
             S((args, second_args))
 
-        with self.assertRaisesRegex(ValueError, 'more than one variadic positional parameter'):
+        with self.assertRaisesRegex(BłądWartości, 'more than one variadic positional parameter'):
             S((args, ko, second_args))
 
         second_kwargs = kwargs.replace(name="second_kwargs")
-        with self.assertRaisesRegex(ValueError, 'more than one variadic keyword parameter'):
+        with self.assertRaisesRegex(BłądWartości, 'more than one variadic keyword parameter'):
             S((kwargs, second_kwargs))
 
     def test_signature_object_pickle(self):
@@ -3200,7 +3200,7 @@ class TestSignatureObject(unittest.TestCase):
 
         sig = inspect.signature(foo_partial)
 
-        for ver in range(pickle.HIGHEST_PROTOCOL + 1):
+        for ver in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(pickle_ver=ver, subclass=False):
                 sig_pickled = pickle.loads(pickle.dumps(sig, ver))
                 self.assertEqual(sig, sig_pickled)
@@ -3211,15 +3211,15 @@ class TestSignatureObject(unittest.TestCase):
         myparams = collections.OrderedDict(sig.parameters, a=myparam)
         mysig = MySignature().replace(parameters=myparams.values(),
                                       return_annotation=sig.return_annotation)
-        self.assertTrue(isinstance(mysig, MySignature))
-        self.assertTrue(isinstance(mysig.parameters['z'], MyParameter))
+        self.assertTrue(jest_instancją(mysig, MySignature))
+        self.assertTrue(jest_instancją(mysig.parameters['z'], MyParameter))
 
-        for ver in range(pickle.HIGHEST_PROTOCOL + 1):
+        for ver in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(pickle_ver=ver, subclass=True):
                 sig_pickled = pickle.loads(pickle.dumps(mysig, ver))
                 self.assertEqual(mysig, sig_pickled)
-                self.assertTrue(isinstance(sig_pickled, MySignature))
-                self.assertTrue(isinstance(sig_pickled.parameters['z'],
+                self.assertTrue(jest_instancją(sig_pickled, MySignature))
+                self.assertTrue(jest_instancją(sig_pickled.parameters['z'],
                                            MyParameter))
 
     def test_signature_immutability(self):
@@ -3227,10 +3227,10 @@ class TestSignatureObject(unittest.TestCase):
             pass
         sig = inspect.signature(test)
 
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             sig.foo = 'bar'
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             sig.parameters['a'] = None
 
     def test_signature_on_noarg(self):
@@ -3247,12 +3247,12 @@ class TestSignatureObject(unittest.TestCase):
                           123))
 
     def test_signature_on_wkwonly(self):
-        def test(*, a:float, b:str) -> int:
+        def test(*, a:liczba_zmiennoprzecinkowa, b:tekst) -> liczba_całkowita:
             pass
         self.assertEqual(self.signature(test),
-                         ((('a', ..., float, "keyword_only"),
-                           ('b', ..., str, "keyword_only")),
-                           int))
+                         ((('a', ..., liczba_zmiennoprzecinkowa, "keyword_only"),
+                           ('b', ..., tekst, "keyword_only")),
+                           liczba_całkowita))
 
     def test_signature_on_complex_args(self):
         def test(a, b:'foo'=10, *args:'bar', spam:'baz', ham=123, **kwargs:int):
@@ -3263,7 +3263,7 @@ class TestSignatureObject(unittest.TestCase):
                            ('args', ..., 'bar', "var_positional"),
                            ('spam', ..., 'baz', "keyword_only"),
                            ('ham', 123, ..., "keyword_only"),
-                           ('kwargs', ..., int, "var_keyword")),
+                           ('kwargs', ..., liczba_całkowita, "var_keyword")),
                           ...))
 
     def test_signature_without_self(self):
@@ -3274,11 +3274,11 @@ class TestSignatureObject(unittest.TestCase):
             pass
 
         class A:
-            @classmethod
+            @metoda_klasowa
             def test_classmethod(*args):  # NOQA
                 pass
 
-            @staticmethod
+            @metoda_statyczna
             def test_staticmethod(*args):  # NOQA
                 pass
 
@@ -3310,16 +3310,16 @@ class TestSignatureObject(unittest.TestCase):
         def test_unbound_method(o):
             """Use this to test unbound methods (things that should have a self)"""
             signature = inspect.signature(o)
-            self.assertTrue(isinstance(signature, inspect.Signature))
-            self.assertEqual(list(signature.parameters.values())[0].name, 'self')
+            self.assertTrue(jest_instancją(signature, inspect.Signature))
+            self.assertEqual(lista(signature.parameters.values())[0].name, 'self')
             return signature
 
         def test_callable(o):
             """Use this to test bound methods or normal callables (things that don't expect self)"""
             signature = inspect.signature(o)
-            self.assertTrue(isinstance(signature, inspect.Signature))
+            self.assertTrue(jest_instancją(signature, inspect.Signature))
             if signature.parameters:
-                self.assertNotEqual(list(signature.parameters.values())[0].name, 'self')
+                self.assertNotEqual(lista(signature.parameters.values())[0].name, 'self')
             return signature
 
         signature = test_callable(_testcapi.docstring_with_signature_with_defaults)
@@ -3335,7 +3335,7 @@ class TestSignatureObject(unittest.TestCase):
         self.assertEqual(p('sys'), sys.maxsize)
         self.assertEqual(p('exp'), sys.maxsize - 1)
 
-        test_callable(object)
+        test_callable(obiekt)
 
         # normal method
         # (PyMethodDescr_Type, "method_descriptor")
@@ -3344,43 +3344,43 @@ class TestSignatureObject(unittest.TestCase):
         test_callable(d.dump)
 
         # static method
-        test_callable(bytes.maketrans)
+        test_callable(bajty.maketrans)
         test_callable(b'abc'.maketrans)
 
         # class method
-        test_callable(dict.fromkeys)
+        test_callable(słownik.fromkeys)
         test_callable({}.fromkeys)
 
         # wrapper around slot (PyWrapperDescr_Type, "wrapper_descriptor")
-        test_unbound_method(type.__call__)
-        test_unbound_method(int.__add__)
+        test_unbound_method(rodzaj.__call__)
+        test_unbound_method(liczba_całkowita.__add__)
         test_callable((3).__add__)
 
         # _PyMethodWrapper_Type
         # support for 'method-wrapper'
-        test_callable(min.__call__)
+        test_callable(minimum.__call__)
 
         # This doesn't work now.
         # (We don't have a valid signature for "type" in 3.4)
         class ThisWorksNow:
-            __call__ = type
+            __call__ = rodzaj
         # TODO: Support type.
-        self.assertEqual(ThisWorksNow()(1), int)
+        self.assertEqual(ThisWorksNow()(1), liczba_całkowita)
         self.assertEqual(ThisWorksNow()('A', (), {}).__name__, 'A')
-        with self.assertRaisesRegex(ValueError, "no signature found"):
+        with self.assertRaisesRegex(BłądWartości, "no signature found"):
             test_callable(ThisWorksNow())
 
         # Regression test for issue #20786
-        test_unbound_method(dict.__delitem__)
-        test_unbound_method(property.__delete__)
+        test_unbound_method(słownik.__delitem__)
+        test_unbound_method(właściwość.__delete__)
 
         # Regression test for issue #20586
         test_callable(_testcapi.docstring_with_signature_but_no_doc)
 
         # Regression test for gh-104955
-        method = bytearray.__release_buffer__
+        method = tablica_bajtów.__release_buffer__
         sig = test_unbound_method(method)
-        self.assertEqual(list(sig.parameters), ['self', 'buffer'])
+        self.assertEqual(lista(sig.parameters), ['self', 'buffer'])
 
     @cpython_only
     @unittest.skipIf(MISSING_C_DOCSTRINGS,
@@ -3391,7 +3391,7 @@ class TestSignatureObject(unittest.TestCase):
 
         def decorator(func):
             @functools.wraps(func)
-            def wrapper(*args, **kwargs) -> int:
+            def wrapper(*args, **kwargs) -> liczba_całkowita:
                 return func(*args, **kwargs)
             return wrapper
 
@@ -3400,7 +3400,7 @@ class TestSignatureObject(unittest.TestCase):
         self.assertEqual(inspect.signature(func),
                          inspect.signature(decorated_func))
 
-        def wrapper_like(*args, **kwargs) -> int: pass
+        def wrapper_like(*args, **kwargs) -> liczba_całkowita: pass
         self.assertEqual(inspect.signature(decorated_func,
                                            follow_wrapped=False),
                          inspect.signature(wrapper_like))
@@ -3408,13 +3408,13 @@ class TestSignatureObject(unittest.TestCase):
     @cpython_only
     def test_signature_on_builtins_no_signature(self):
         _testcapi = import_helper.import_module("_testcapi")
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     'no signature found for builtin'):
             inspect.signature(_testcapi.docstring_no_signature)
 
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     'no signature found for builtin'):
-            inspect.signature(str)
+            inspect.signature(tekst)
 
         cls = _testcapi.DocStringNoSignatureTest
         obj = _testcapi.DocStringNoSignatureTest()
@@ -3433,20 +3433,20 @@ class TestSignatureObject(unittest.TestCase):
             (cls.meth_o_coexist, meth_self_o),
 
             (time.time, meth_noargs),
-            (str.lower, meth_self_noargs),
+            (tekst.lower, meth_self_noargs),
             (''.lower, meth_noargs),
-            (set.add, meth_self_o),
-            (set().add, meth_o),
-            (set.__contains__, meth_self_o),
-            (set().__contains__, meth_o),
+            (zbiór.add, meth_self_o),
+            (zbiór().add, meth_o),
+            (zbiór.__contains__, meth_self_o),
+            (zbiór().__contains__, meth_o),
             (datetime.datetime.__dict__['utcnow'], meth_type_noargs),
             (datetime.datetime.utcnow, meth_noargs),
-            (dict.__dict__['__class_getitem__'], meth_type_o),
-            (dict.__class_getitem__, meth_o),
+            (słownik.__dict__['__class_getitem__'], meth_type_o),
+            (słownik.__class_getitem__, meth_o),
         ]
         try:
             import _stat  # noqa: F401
-        except ImportError:
+        except BłądImportu:
             # if the _stat extension is not available, stat.S_IMODE() is
             # implemented in Python, not in C
             pass
@@ -3462,10 +3462,10 @@ class TestSignatureObject(unittest.TestCase):
     def test_signature_parsing_with_defaults(self):
         _testcapi = import_helper.import_module("_testcapi")
         meth = _testcapi.DocStringUnrepresentableSignatureTest.with_default
-        self.assertEqual(str(inspect.signature(meth)), '(self, /, x=1)')
+        self.assertEqual(tekst(inspect.signature(meth)), '(self, /, x=1)')
 
     def test_signature_on_non_function(self):
-        with self.assertRaisesRegex(TypeError, 'is not a callable object'):
+        with self.assertRaisesRegex(BłądTypu, 'is not a callable object'):
             inspect.signature(42)
 
     def test_signature_from_functionlike_object(self):
@@ -3509,7 +3509,7 @@ class TestSignatureObject(unittest.TestCase):
         # Test with cython-like builtins:
         _orig_isdesc = inspect.ismethoddescriptor
         def _isdesc(obj):
-            if hasattr(obj, '_builtinmock'):
+            if ma_atrybut(obj, '_builtinmock'):
                 return True
             return _orig_isdesc(obj)
 
@@ -3538,13 +3538,13 @@ class TestSignatureObject(unittest.TestCase):
             __defaults__ = func.__defaults__
             __kwdefaults__ = func.__kwdefaults__
 
-        self.assertEqual(str(inspect.signature(funclike)), '(marker)')
+        self.assertEqual(tekst(inspect.signature(funclike)), '(marker)')
 
     def test_signature_on_method(self):
         class Test:
             def __init__(*args):
                 pass
-            def m1(self, arg1, arg2=1) -> int:
+            def m1(self, arg1, arg2=1) -> liczba_całkowita:
                 pass
             def m2(*args):
                 pass
@@ -3554,7 +3554,7 @@ class TestSignatureObject(unittest.TestCase):
         self.assertEqual(self.signature(Test().m1),
                          ((('arg1', ..., ..., "positional_or_keyword"),
                            ('arg2', 1, ..., "positional_or_keyword")),
-                          int))
+                          liczba_całkowita))
 
         self.assertEqual(self.signature(Test().m2),
                          ((('args', ..., ..., "var_positional"),),
@@ -3564,13 +3564,13 @@ class TestSignatureObject(unittest.TestCase):
                          ((('args', ..., ..., "var_positional"),),
                           ...))
 
-        with self.assertRaisesRegex(ValueError, 'invalid method signature'):
+        with self.assertRaisesRegex(BłądWartości, 'invalid method signature'):
             self.signature(Test())
 
     def test_signature_wrapped_bound_method(self):
         # Issue 24298
         class Test:
-            def m1(self, arg1, arg2=1) -> int:
+            def m1(self, arg1, arg2=1) -> liczba_całkowita:
                 pass
         @functools.wraps(Test().m1)
         def m1d(*args, **kwargs):
@@ -3578,16 +3578,16 @@ class TestSignatureObject(unittest.TestCase):
         self.assertEqual(self.signature(m1d),
                          ((('arg1', ..., ..., "positional_or_keyword"),
                            ('arg2', 1, ..., "positional_or_keyword")),
-                          int))
+                          liczba_całkowita))
 
     def test_signature_on_classmethod(self):
         if not support.MISSING_C_DOCSTRINGS:
-            self.assertEqual(self.signature(classmethod),
+            self.assertEqual(self.signature(metoda_klasowa),
                             ((('function', ..., ..., "positional_only"),),
                             ...))
 
         class Test:
-            @classmethod
+            @metoda_klasowa
             def foo(cls, arg1, *, arg2=1):
                 pass
 
@@ -3605,12 +3605,12 @@ class TestSignatureObject(unittest.TestCase):
 
     def test_signature_on_staticmethod(self):
         if not support.MISSING_C_DOCSTRINGS:
-            self.assertEqual(self.signature(staticmethod),
+            self.assertEqual(self.signature(metoda_statyczna),
                             ((('function', ..., ..., "positional_only"),),
                             ...))
 
         class Test:
-            @staticmethod
+            @metoda_statyczna
             def foo(cls, *, arg):
                 pass
 
@@ -3634,10 +3634,10 @@ class TestSignatureObject(unittest.TestCase):
 
         self.assertEqual(self.signature(partial(test)), ((), ...))
 
-        with self.assertRaisesRegex(ValueError, "has incorrect arguments"):
+        with self.assertRaisesRegex(BłądWartości, "has incorrect arguments"):
             inspect.signature(partial(test, 1))
 
-        with self.assertRaisesRegex(ValueError, "has incorrect arguments"):
+        with self.assertRaisesRegex(BłądWartości, "has incorrect arguments"):
             inspect.signature(partial(test, a=1))
 
         def test(a, b, *, c, d):
@@ -3757,18 +3757,18 @@ class TestSignatureObject(unittest.TestCase):
                            ('kwargs', ..., ..., "var_keyword")),
                           ...))
 
-        def test(a, b, c:int) -> 42:
+        def test(a, b, c:liczba_całkowita) -> 42:
             pass
 
         sig = test.__signature__ = inspect.signature(test)
 
         self.assertEqual(self.signature(partial(partial(test, 1))),
                          ((('b', ..., ..., "positional_or_keyword"),
-                           ('c', ..., int, "positional_or_keyword")),
+                           ('c', ..., liczba_całkowita, "positional_or_keyword")),
                           42))
 
         self.assertEqual(self.signature(partial(partial(test, 1), 2)),
-                         ((('c', ..., int, "positional_or_keyword"),),
+                         ((('c', ..., liczba_całkowita, "positional_or_keyword"),),
                           42))
 
         def foo(a):
@@ -3828,7 +3828,7 @@ class TestSignatureObject(unittest.TestCase):
         def foo(a, b, /, c, d, **kwargs):
             pass
         sig = inspect.signature(foo)
-        self.assertEqual(str(sig), '(a, b, /, c, d, **kwargs)')
+        self.assertEqual(tekst(sig), '(a, b, /, c, d, **kwargs)')
 
         self.assertEqual(self.signature(partial(foo, 1)),
                          ((('b', ..., ..., 'positional_only'),
@@ -3897,7 +3897,7 @@ class TestSignatureObject(unittest.TestCase):
                 pass
             ham = partialmethod(test)
 
-        with self.assertRaisesRegex(ValueError, "has incorrect arguments"):
+        with self.assertRaisesRegex(BłądWartości, "has incorrect arguments"):
             inspect.signature(Spam.ham)
 
         class Spam:
@@ -3943,12 +3943,12 @@ class TestSignatureObject(unittest.TestCase):
     def test_signature_on_fake_partialmethod(self):
         def foo(a): pass
         foo.__partialmethod__ = 'spam'
-        self.assertEqual(str(inspect.signature(foo)), '(a)')
+        self.assertEqual(tekst(inspect.signature(foo)), '(a)')
 
     def test_signature_on_decorated(self):
         def decorator(func):
             @functools.wraps(func)
-            def wrapper(*args, **kwargs) -> int:
+            def wrapper(*args, **kwargs) -> liczba_całkowita:
                 return func(*args, **kwargs)
             return wrapper
 
@@ -3985,10 +3985,10 @@ class TestSignatureObject(unittest.TestCase):
         # Test that we handle method wrappers correctly
         def decorator(func):
             @functools.wraps(func)
-            def wrapper(*args, **kwargs) -> int:
+            def wrapper(*args, **kwargs) -> liczba_całkowita:
                 return func(42, *args, **kwargs)
             sig = inspect.signature(func)
-            new_params = tuple(sig.parameters.values())[1:]
+            new_params = krotka(sig.parameters.values())[1:]
             wrapper.__signature__ = sig.replace(parameters=new_params)
             return wrapper
 
@@ -4025,7 +4025,7 @@ class TestSignatureObject(unittest.TestCase):
                          ((('a', ..., ..., "positional_or_keyword"),),
                           ...))
 
-        class CM(type):
+        class CM(rodzaj):
             def __call__(cls, a):
                 pass
         class C(metaclass=CM):
@@ -4037,8 +4037,8 @@ class TestSignatureObject(unittest.TestCase):
                           ...))
 
         with self.subTest('classmethod'):
-            class CM(type):
-                @classmethod
+            class CM(rodzaj):
+                @metoda_klasowa
                 def __call__(cls, a):
                     return a
             class C(metaclass=CM):
@@ -4051,8 +4051,8 @@ class TestSignatureObject(unittest.TestCase):
                             ...))
 
         with self.subTest('staticmethod'):
-            class CM(type):
-                @staticmethod
+            class CM(rodzaj):
+                @metoda_statyczna
                 def __call__(a):
                     return a
             class C(metaclass=CM):
@@ -4068,7 +4068,7 @@ class TestSignatureObject(unittest.TestCase):
             class A:
                 def call(self, a):
                     return a
-            class CM(type):
+            class CM(rodzaj):
                 __call__ = A().call
             class C(metaclass=CM):
                 def __init__(self, b):
@@ -4080,7 +4080,7 @@ class TestSignatureObject(unittest.TestCase):
                             ...))
 
         with self.subTest('partial'):
-            class CM(type):
+            class CM(rodzaj):
                 __call__ = functools.partial(lambda x, a, b: (x, a, b), 2)
             class C(metaclass=CM):
                 def __init__(self, c):
@@ -4092,7 +4092,7 @@ class TestSignatureObject(unittest.TestCase):
                             ...))
 
         with self.subTest('partialmethod'):
-            class CM(type):
+            class CM(rodzaj):
                 __call__ = functools.partialmethod(lambda self, x, a: (x, a), 2)
             class C(metaclass=CM):
                 def __init__(self, b):
@@ -4104,7 +4104,7 @@ class TestSignatureObject(unittest.TestCase):
                             ...))
 
         with self.subTest('BuiltinMethodType'):
-            class CM(type):
+            class CM(rodzaj):
                 __call__ = ':'.join
             class C(metaclass=CM):
                 def __init__(self, b):
@@ -4112,11 +4112,11 @@ class TestSignatureObject(unittest.TestCase):
 
             self.assertEqual(C(['a', 'bc']), 'a:bc')
             # BUG: Returns '<Signature (b)>'
-            with self.assertRaises(AssertionError):
+            with self.assertRaises(BłądWarunku):
                 self.assertEqual(self.signature(C), self.signature(''.join))
 
         with self.subTest('MethodWrapperType'):
-            class CM(type):
+            class CM(rodzaj):
                 __call__ = (2).__pow__
             class C(metaclass=CM):
                 def __init__(self, b):
@@ -4126,12 +4126,12 @@ class TestSignatureObject(unittest.TestCase):
             self.assertEqual(C(3, 7), 1)
             if not support.MISSING_C_DOCSTRINGS:
                 # BUG: Returns '<Signature (b)>'
-                with self.assertRaises(AssertionError):
+                with self.assertRaises(BłądWarunku):
                     self.assertEqual(self.signature(C), self.signature((0).__pow__))
 
-        class CM(type):
+        class CM(rodzaj):
             def __new__(mcls, name, bases, dct, *, foo=1):
-                return super().__new__(mcls, name, bases, dct)
+                return nadklasa().__new__(mcls, name, bases, dct)
         class C(metaclass=CM):
             def __init__(self, b):
                 pass
@@ -4147,14 +4147,14 @@ class TestSignatureObject(unittest.TestCase):
                            ('foo', 1, ..., "keyword_only")),
                           ...))
 
-        class CMM(type):
+        class CMM(rodzaj):
             def __new__(mcls, name, bases, dct, *, foo=1):
-                return super().__new__(mcls, name, bases, dct)
+                return nadklasa().__new__(mcls, name, bases, dct)
             def __call__(cls, nm, bs, dt):
-                return type(nm, bs, dt)
-        class CM(type, metaclass=CMM):
+                return rodzaj(nm, bs, dt)
+        class CM(rodzaj, metaclass=CMM):
             def __new__(mcls, name, bases, dct, *, bar=2):
-                return super().__new__(mcls, name, bases, dct)
+                return nadklasa().__new__(mcls, name, bases, dct)
         class C(metaclass=CM):
             def __init__(self, b):
                 pass
@@ -4176,9 +4176,9 @@ class TestSignatureObject(unittest.TestCase):
                          ((('b', ..., ..., "positional_or_keyword"),),
                           ...))
 
-        class CM(type):
+        class CM(rodzaj):
             def __init__(cls, name, bases, dct, *, bar=2):
-                return super().__init__(name, bases, dct)
+                return nadklasa().__init__(name, bases, dct)
         class C(metaclass=CM):
             def __init__(self, b):
                 pass
@@ -4191,7 +4191,7 @@ class TestSignatureObject(unittest.TestCase):
                           ...))
 
     def test_signature_on_class_with_wrapped_metaclass_call(self):
-        class CM(type):
+        class CM(rodzaj):
             @identity_wrapper
             def __call__(cls, a):
                 pass
@@ -4204,8 +4204,8 @@ class TestSignatureObject(unittest.TestCase):
                           ...))
 
         with self.subTest('classmethod'):
-            class CM(type):
-                @classmethod
+            class CM(rodzaj):
+                @metoda_klasowa
                 @identity_wrapper
                 def __call__(cls, a):
                     return a
@@ -4219,8 +4219,8 @@ class TestSignatureObject(unittest.TestCase):
                             ...))
 
         with self.subTest('staticmethod'):
-            class CM(type):
-                @staticmethod
+            class CM(rodzaj):
+                @metoda_statyczna
                 @identity_wrapper
                 def __call__(a):
                     return a
@@ -4238,7 +4238,7 @@ class TestSignatureObject(unittest.TestCase):
                 @identity_wrapper
                 def call(self, a):
                     return a
-            class CM(type):
+            class CM(rodzaj):
                 __call__ = A().call
             class C(metaclass=CM):
                 def __init__(self, b):
@@ -4250,7 +4250,7 @@ class TestSignatureObject(unittest.TestCase):
                             ...))
 
         with self.subTest('descriptor'):
-            class CM(type):
+            class CM(rodzaj):
                 @custom_descriptor
                 @identity_wrapper
                 def __call__(self, a):
@@ -4285,7 +4285,7 @@ class TestSignatureObject(unittest.TestCase):
 
         with self.subTest('classmethod'):
             class C:
-                @classmethod
+                @metoda_klasowa
                 @identity_wrapper
                 def __init__(cls, b):
                     pass
@@ -4297,7 +4297,7 @@ class TestSignatureObject(unittest.TestCase):
 
         with self.subTest('staticmethod'):
             class C:
-                @staticmethod
+                @metoda_statyczna
                 @identity_wrapper
                 def __init__(b):
                     pass
@@ -4362,7 +4362,7 @@ class TestSignatureObject(unittest.TestCase):
                              varargs_signature)
             if support.MISSING_C_DOCSTRINGS:
                 self.assertRaisesRegex(
-                    ValueError, "no signature found",
+                    BłądWartości, "no signature found",
                     self.signature, C.__new__, follow_wrapped=False,
                 )
             else:
@@ -4383,7 +4383,7 @@ class TestSignatureObject(unittest.TestCase):
 
         with self.subTest('classmethod'):
             class C:
-                @classmethod
+                @metoda_klasowa
                 @identity_wrapper
                 def __new__(cls, cls2, a):
                     return a
@@ -4395,7 +4395,7 @@ class TestSignatureObject(unittest.TestCase):
 
         with self.subTest('staticmethod'):
             class C:
-                @staticmethod
+                @metoda_statyczna
                 @identity_wrapper
                 def __new__(cls, a):
                     return a
@@ -4469,7 +4469,7 @@ class TestSignatureObject(unittest.TestCase):
 
         with self.subTest('classmethod'):
             class C:
-                @classmethod
+                @metoda_klasowa
                 def __init__(cls, b):
                     pass
 
@@ -4480,7 +4480,7 @@ class TestSignatureObject(unittest.TestCase):
 
         with self.subTest('staticmethod'):
             class C:
-                @staticmethod
+                @metoda_statyczna
                 def __init__(b):
                     pass
 
@@ -4534,7 +4534,7 @@ class TestSignatureObject(unittest.TestCase):
 
         with self.subTest('classmethod'):
             class C:
-                @classmethod
+                @metoda_klasowa
                 def __new__(cls, cls2, a):
                     return a
 
@@ -4545,7 +4545,7 @@ class TestSignatureObject(unittest.TestCase):
 
         with self.subTest('staticmethod'):
             class C:
-                @staticmethod
+                @metoda_statyczna
                 def __new__(cls, a):
                     return a
 
@@ -4586,50 +4586,50 @@ class TestSignatureObject(unittest.TestCase):
 
         with self.subTest('BuiltinMethodType'):
             class C:
-                __new__ = str.__subclasscheck__
+                __new__ = tekst.__subclasscheck__
 
             self.assertEqual(C(), False)
             # TODO: Support BuiltinMethodType
             # self.assertEqual(self.signature(C), ((), ...))
-            self.assertRaises(ValueError, self.signature, C)
+            self.assertRaises(BłądWartości, self.signature, C)
 
         with self.subTest('MethodWrapperType'):
             class C:
-                __new__ = type.__or__.__get__(int, type)
+                __new__ = rodzaj.__or__.__get__(liczba_całkowita, rodzaj)
 
-            self.assertEqual(C(), C | int)
+            self.assertEqual(C(), C | liczba_całkowita)
             # TODO: Support MethodWrapperType
             # self.assertEqual(self.signature(C), ((), ...))
-            self.assertRaises(ValueError, self.signature, C)
+            self.assertRaises(BłądWartości, self.signature, C)
 
         # TODO: Test ClassMethodDescriptorType
 
         with self.subTest('MethodDescriptorType'):
             class C:
-                __new__ = type.__dict__['__subclasscheck__']
+                __new__ = rodzaj.__dict__['__subclasscheck__']
 
             self.assertEqual(C(C), True)
             self.assertEqual(self.signature(C), self.signature(C.__subclasscheck__))
 
         with self.subTest('WrapperDescriptorType'):
             class C:
-                __new__ = type.__or__
+                __new__ = rodzaj.__or__
 
-            self.assertEqual(C(int), C | int)
+            self.assertEqual(C(liczba_całkowita), C | liczba_całkowita)
             # TODO: Support WrapperDescriptorType
             # self.assertEqual(self.signature(C), self.signature(C.__or__))
-            self.assertRaises(ValueError, self.signature, C)
+            self.assertRaises(BłądWartości, self.signature, C)
 
     def test_signature_on_subclass(self):
         class A:
             def __new__(cls, a=1, *args, **kwargs):
-                return object.__new__(cls)
+                return obiekt.__new__(cls)
         class B(A):
             def __init__(self, b):
                 pass
         class C(A):
             def __new__(cls, a=1, b=2, *args, **kwargs):
-                return object.__new__(cls)
+                return obiekt.__new__(cls)
         class D(A):
             pass
 
@@ -4654,11 +4654,11 @@ class TestSignatureObject(unittest.TestCase):
         T = TypeVar('T')
 
         class A(Generic[T]):
-            def __init__(self, *, a: int) -> None:
+            def __init__(self, *, a: liczba_całkowita) -> None:
                 pass
 
         self.assertEqual(self.signature(A),
-                         ((('a', ..., int, 'keyword_only'),),
+                         ((('a', ..., liczba_całkowita, 'keyword_only'),),
                           None))
 
     @unittest.skipIf(MISSING_C_DOCSTRINGS,
@@ -4666,19 +4666,19 @@ class TestSignatureObject(unittest.TestCase):
     def test_signature_on_class_without_init(self):
         # Test classes without user-defined __init__ or __new__
         class C: pass
-        self.assertEqual(str(inspect.signature(C)), '()')
+        self.assertEqual(tekst(inspect.signature(C)), '()')
         class D(C): pass
-        self.assertEqual(str(inspect.signature(D)), '()')
+        self.assertEqual(tekst(inspect.signature(D)), '()')
 
         # Test meta-classes without user-defined __init__ or __new__
-        class C(type): pass
+        class C(rodzaj): pass
         class D(C): pass
         self.assertEqual(C('A', (), {}).__name__, 'A')
         # TODO: Support type.
-        with self.assertRaisesRegex(ValueError, "callable.*is not supported"):
+        with self.assertRaisesRegex(BłądWartości, "callable.*is not supported"):
             self.assertEqual(inspect.signature(C), None)
         self.assertEqual(D('A', (), {}).__name__, 'A')
-        with self.assertRaisesRegex(ValueError, "callable.*is not supported"):
+        with self.assertRaisesRegex(BłądWartości, "callable.*is not supported"):
             self.assertEqual(inspect.signature(D), None)
 
     @unittest.skipIf(MISSING_C_DOCSTRINGS,
@@ -4686,25 +4686,25 @@ class TestSignatureObject(unittest.TestCase):
     def test_signature_on_builtin_class(self):
         expected = ('(file, protocol=None, fix_imports=True, '
                     'buffer_callback=None)')
-        self.assertEqual(str(inspect.signature(_pickle.Pickler)), expected)
+        self.assertEqual(tekst(inspect.signature(_pickle.Pickler)), expected)
 
         class P(_pickle.Pickler): pass
         class EmptyTrait: pass
         class P2(EmptyTrait, P): pass
-        self.assertEqual(str(inspect.signature(P)), expected)
-        self.assertEqual(str(inspect.signature(P2)), expected)
+        self.assertEqual(tekst(inspect.signature(P)), expected)
+        self.assertEqual(tekst(inspect.signature(P2)), expected)
 
         class P3(P2):
             def __init__(self, spam):
                 pass
-        self.assertEqual(str(inspect.signature(P3)), '(spam)')
+        self.assertEqual(tekst(inspect.signature(P3)), '(spam)')
 
-        class MetaP(type):
+        class MetaP(rodzaj):
             def __call__(cls, foo, bar):
                 pass
         class P4(P2, metaclass=MetaP):
             pass
-        self.assertEqual(str(inspect.signature(P4)), '(foo, bar)')
+        self.assertEqual(tekst(inspect.signature(P4)), '(foo, bar)')
 
     def test_signature_on_callable_objects(self):
         class Foo:
@@ -4717,7 +4717,7 @@ class TestSignatureObject(unittest.TestCase):
 
         class Spam:
             pass
-        with self.assertRaisesRegex(TypeError, "is not a callable object"):
+        with self.assertRaisesRegex(BłądTypu, "is not a callable object"):
             inspect.signature(Spam())
 
         class Bar(Spam, Foo):
@@ -4729,7 +4729,7 @@ class TestSignatureObject(unittest.TestCase):
 
         with self.subTest('classmethod'):
             class C:
-                @classmethod
+                @metoda_klasowa
                 def __call__(cls, a):
                     pass
 
@@ -4739,7 +4739,7 @@ class TestSignatureObject(unittest.TestCase):
 
         with self.subTest('staticmethod'):
             class C:
-                @staticmethod
+                @metoda_statyczna
                 def __call__(a):
                     pass
 
@@ -4794,25 +4794,25 @@ class TestSignatureObject(unittest.TestCase):
                 self.assertEqual(self.signature(C()), self.signature((0).__pow__))
 
         with self.subTest('ClassMethodDescriptorType'):
-            class C(dict):
-                __call__ = dict.__dict__['fromkeys']
+            class C(słownik):
+                __call__ = słownik.__dict__['fromkeys']
 
             res = C()([1, 2], 3)
             self.assertEqual(res, {1: 3, 2: 3})
-            self.assertEqual(type(res), C)
+            self.assertEqual(rodzaj(res), C)
             if not support.MISSING_C_DOCSTRINGS:
-                self.assertEqual(self.signature(C()), self.signature(dict.fromkeys))
+                self.assertEqual(self.signature(C()), self.signature(słownik.fromkeys))
 
         with self.subTest('MethodDescriptorType'):
-            class C(str):
-                __call__ = str.join
+            class C(tekst):
+                __call__ = tekst.join
 
             self.assertEqual(C(':')(['a', 'bc']), 'a:bc')
             self.assertEqual(self.signature(C()), self.signature(''.join))
 
         with self.subTest('WrapperDescriptorType'):
-            class C(int):
-                __call__ = int.__pow__
+            class C(liczba_całkowita):
+                __call__ = liczba_całkowita.__pow__
 
             self.assertEqual(C(2)(3), 8)
             if not support.MISSING_C_DOCSTRINGS:
@@ -4863,7 +4863,7 @@ class TestSignatureObject(unittest.TestCase):
         # wrapper loop:
         wrapper = Wrapper()
         wrapper.__wrapped__ = wrapper
-        with self.assertRaisesRegex(ValueError, 'wrapper loop'):
+        with self.assertRaisesRegex(BłądWartości, 'wrapper loop'):
             self.signature(wrapper)
 
     def test_signature_on_lambdas(self):
@@ -4879,7 +4879,7 @@ class TestSignatureObject(unittest.TestCase):
             unittest.mock.MagicMock(),
         ):
             with self.subTest(mock=mock):
-                self.assertEqual(str(inspect.signature(mock)), '(*args, **kwargs)')
+                self.assertEqual(tekst(inspect.signature(mock)), '(*args, **kwargs)')
 
     def test_signature_on_noncallable_mocks(self):
         for mock in (
@@ -4887,91 +4887,91 @@ class TestSignatureObject(unittest.TestCase):
             unittest.mock.NonCallableMagicMock(),
         ):
             with self.subTest(mock=mock):
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     inspect.signature(mock)
 
     def test_signature_equality(self):
-        def foo(a, *, b:int) -> float: pass
+        def foo(a, *, b:liczba_całkowita) -> liczba_zmiennoprzecinkowa: pass
         self.assertFalse(inspect.signature(foo) == 42)
         self.assertTrue(inspect.signature(foo) != 42)
         self.assertTrue(inspect.signature(foo) == ALWAYS_EQ)
         self.assertFalse(inspect.signature(foo) != ALWAYS_EQ)
 
-        def bar(a, *, b:int) -> float: pass
+        def bar(a, *, b:liczba_całkowita) -> liczba_zmiennoprzecinkowa: pass
         self.assertTrue(inspect.signature(foo) == inspect.signature(bar))
         self.assertFalse(inspect.signature(foo) != inspect.signature(bar))
         self.assertEqual(
-            hash(inspect.signature(foo)), hash(inspect.signature(bar)))
+            skrót(inspect.signature(foo)), skrót(inspect.signature(bar)))
 
-        def bar(a, *, b:int) -> int: pass
+        def bar(a, *, b:liczba_całkowita) -> liczba_całkowita: pass
         self.assertFalse(inspect.signature(foo) == inspect.signature(bar))
         self.assertTrue(inspect.signature(foo) != inspect.signature(bar))
         self.assertNotEqual(
-            hash(inspect.signature(foo)), hash(inspect.signature(bar)))
+            skrót(inspect.signature(foo)), skrót(inspect.signature(bar)))
 
-        def bar(a, *, b:int): pass
+        def bar(a, *, b:liczba_całkowita): pass
         self.assertFalse(inspect.signature(foo) == inspect.signature(bar))
         self.assertTrue(inspect.signature(foo) != inspect.signature(bar))
         self.assertNotEqual(
-            hash(inspect.signature(foo)), hash(inspect.signature(bar)))
+            skrót(inspect.signature(foo)), skrót(inspect.signature(bar)))
 
-        def bar(a, *, b:int=42) -> float: pass
+        def bar(a, *, b:liczba_całkowita=42) -> liczba_zmiennoprzecinkowa: pass
         self.assertFalse(inspect.signature(foo) == inspect.signature(bar))
         self.assertTrue(inspect.signature(foo) != inspect.signature(bar))
         self.assertNotEqual(
-            hash(inspect.signature(foo)), hash(inspect.signature(bar)))
+            skrót(inspect.signature(foo)), skrót(inspect.signature(bar)))
 
-        def bar(a, *, c) -> float: pass
+        def bar(a, *, c) -> liczba_zmiennoprzecinkowa: pass
         self.assertFalse(inspect.signature(foo) == inspect.signature(bar))
         self.assertTrue(inspect.signature(foo) != inspect.signature(bar))
         self.assertNotEqual(
-            hash(inspect.signature(foo)), hash(inspect.signature(bar)))
+            skrót(inspect.signature(foo)), skrót(inspect.signature(bar)))
 
-        def bar(a, b:int) -> float: pass
+        def bar(a, b:liczba_całkowita) -> liczba_zmiennoprzecinkowa: pass
         self.assertFalse(inspect.signature(foo) == inspect.signature(bar))
         self.assertTrue(inspect.signature(foo) != inspect.signature(bar))
         self.assertNotEqual(
-            hash(inspect.signature(foo)), hash(inspect.signature(bar)))
-        def spam(b:int, a) -> float: pass
+            skrót(inspect.signature(foo)), skrót(inspect.signature(bar)))
+        def spam(b:liczba_całkowita, a) -> liczba_zmiennoprzecinkowa: pass
         self.assertFalse(inspect.signature(spam) == inspect.signature(bar))
         self.assertTrue(inspect.signature(spam) != inspect.signature(bar))
         self.assertNotEqual(
-            hash(inspect.signature(spam)), hash(inspect.signature(bar)))
+            skrót(inspect.signature(spam)), skrót(inspect.signature(bar)))
 
         def foo(*, a, b, c): pass
         def bar(*, c, b, a): pass
         self.assertTrue(inspect.signature(foo) == inspect.signature(bar))
         self.assertFalse(inspect.signature(foo) != inspect.signature(bar))
         self.assertEqual(
-            hash(inspect.signature(foo)), hash(inspect.signature(bar)))
+            skrót(inspect.signature(foo)), skrót(inspect.signature(bar)))
 
         def foo(*, a=1, b, c): pass
         def bar(*, c, b, a=1): pass
         self.assertTrue(inspect.signature(foo) == inspect.signature(bar))
         self.assertFalse(inspect.signature(foo) != inspect.signature(bar))
         self.assertEqual(
-            hash(inspect.signature(foo)), hash(inspect.signature(bar)))
+            skrót(inspect.signature(foo)), skrót(inspect.signature(bar)))
 
         def foo(pos, *, a=1, b, c): pass
         def bar(pos, *, c, b, a=1): pass
         self.assertTrue(inspect.signature(foo) == inspect.signature(bar))
         self.assertFalse(inspect.signature(foo) != inspect.signature(bar))
         self.assertEqual(
-            hash(inspect.signature(foo)), hash(inspect.signature(bar)))
+            skrót(inspect.signature(foo)), skrót(inspect.signature(bar)))
 
         def foo(pos, *, a, b, c): pass
         def bar(pos, *, c, b, a=1): pass
         self.assertFalse(inspect.signature(foo) == inspect.signature(bar))
         self.assertTrue(inspect.signature(foo) != inspect.signature(bar))
         self.assertNotEqual(
-            hash(inspect.signature(foo)), hash(inspect.signature(bar)))
+            skrót(inspect.signature(foo)), skrót(inspect.signature(bar)))
 
         def foo(pos, *args, a=42, b, c, **kwargs:int): pass
         def bar(pos, *args, c, b, a=42, **kwargs:int): pass
         self.assertTrue(inspect.signature(foo) == inspect.signature(bar))
         self.assertFalse(inspect.signature(foo) != inspect.signature(bar))
         self.assertEqual(
-            hash(inspect.signature(foo)), hash(inspect.signature(bar)))
+            skrót(inspect.signature(foo)), skrót(inspect.signature(bar)))
 
     def test_signature_hashable(self):
         S = inspect.Signature
@@ -4982,61 +4982,61 @@ class TestSignatureObject(unittest.TestCase):
 
         manual_sig = S(parameters=[P('a', P.POSITIONAL_OR_KEYWORD)])
 
-        self.assertEqual(hash(foo_sig), hash(manual_sig))
-        self.assertNotEqual(hash(foo_sig),
-                            hash(manual_sig.replace(return_annotation='spam')))
+        self.assertEqual(skrót(foo_sig), skrót(manual_sig))
+        self.assertNotEqual(skrót(foo_sig),
+                            skrót(manual_sig.replace(return_annotation='spam')))
 
         def bar(a) -> 1: pass
-        self.assertNotEqual(hash(foo_sig), hash(inspect.signature(bar)))
+        self.assertNotEqual(skrót(foo_sig), skrót(inspect.signature(bar)))
 
         def foo(a={}): pass
-        with self.assertRaisesRegex(TypeError, 'unhashable type'):
-            hash(inspect.signature(foo))
+        with self.assertRaisesRegex(BłądTypu, 'unhashable type'):
+            skrót(inspect.signature(foo))
 
         def foo(a) -> {}: pass
-        with self.assertRaisesRegex(TypeError, 'unhashable type'):
-            hash(inspect.signature(foo))
+        with self.assertRaisesRegex(BłądTypu, 'unhashable type'):
+            skrót(inspect.signature(foo))
 
     def test_signature_str(self):
-        def foo(a:int=1, *, b, c=None, **kwargs) -> 42:
+        def foo(a:liczba_całkowita=1, *, b, c=None, **kwargs) -> 42:
             pass
-        self.assertEqual(str(inspect.signature(foo)),
+        self.assertEqual(tekst(inspect.signature(foo)),
                          '(a: int = 1, *, b, c=None, **kwargs) -> 42')
-        self.assertEqual(str(inspect.signature(foo)),
+        self.assertEqual(tekst(inspect.signature(foo)),
                          inspect.signature(foo).format())
 
-        def foo(a:int=1, *args, b, c=None, **kwargs) -> 42:
+        def foo(a:liczba_całkowita=1, *args, b, c=None, **kwargs) -> 42:
             pass
-        self.assertEqual(str(inspect.signature(foo)),
+        self.assertEqual(tekst(inspect.signature(foo)),
                          '(a: int = 1, *args, b, c=None, **kwargs) -> 42')
-        self.assertEqual(str(inspect.signature(foo)),
+        self.assertEqual(tekst(inspect.signature(foo)),
                          inspect.signature(foo).format())
 
         def foo():
             pass
-        self.assertEqual(str(inspect.signature(foo)), '()')
-        self.assertEqual(str(inspect.signature(foo)),
+        self.assertEqual(tekst(inspect.signature(foo)), '()')
+        self.assertEqual(tekst(inspect.signature(foo)),
                          inspect.signature(foo).format())
 
-        def foo(a: list[str]) -> tuple[str, float]:
+        def foo(a: lista[tekst]) -> krotka[tekst, liczba_zmiennoprzecinkowa]:
             pass
-        self.assertEqual(str(inspect.signature(foo)),
+        self.assertEqual(tekst(inspect.signature(foo)),
                          '(a: list[str]) -> tuple[str, float]')
-        self.assertEqual(str(inspect.signature(foo)),
+        self.assertEqual(tekst(inspect.signature(foo)),
                          inspect.signature(foo).format())
 
         from typing import Tuple
-        def foo(a: list[str]) -> Tuple[str, float]:
+        def foo(a: lista[tekst]) -> Tuple[tekst, liczba_zmiennoprzecinkowa]:
             pass
-        self.assertEqual(str(inspect.signature(foo)),
+        self.assertEqual(tekst(inspect.signature(foo)),
                          '(a: list[str]) -> Tuple[str, float]')
-        self.assertEqual(str(inspect.signature(foo)),
+        self.assertEqual(tekst(inspect.signature(foo)),
                          inspect.signature(foo).format())
 
         def foo(x: undef):
             pass
         sig = inspect.signature(foo, annotation_format=Format.FORWARDREF)
-        self.assertEqual(str(sig), '(x: undef)')
+        self.assertEqual(tekst(sig), '(x: undef)')
 
     def test_signature_str_positional_only(self):
         P = inspect.Parameter
@@ -5045,29 +5045,29 @@ class TestSignatureObject(unittest.TestCase):
         def test(a_po, /, *, b, **kwargs):
             return a_po, kwargs
 
-        self.assertEqual(str(inspect.signature(test)),
+        self.assertEqual(tekst(inspect.signature(test)),
                          '(a_po, /, *, b, **kwargs)')
-        self.assertEqual(str(inspect.signature(test)),
+        self.assertEqual(tekst(inspect.signature(test)),
                          inspect.signature(test).format())
 
         test = S(parameters=[P('foo', P.POSITIONAL_ONLY)])
-        self.assertEqual(str(test), '(foo, /)')
-        self.assertEqual(str(test), test.format())
+        self.assertEqual(tekst(test), '(foo, /)')
+        self.assertEqual(tekst(test), test.format())
 
         test = S(parameters=[P('foo', P.POSITIONAL_ONLY),
                              P('bar', P.VAR_KEYWORD)])
-        self.assertEqual(str(test), '(foo, /, **bar)')
-        self.assertEqual(str(test), test.format())
+        self.assertEqual(tekst(test), '(foo, /, **bar)')
+        self.assertEqual(tekst(test), test.format())
 
         test = S(parameters=[P('foo', P.POSITIONAL_ONLY),
                              P('bar', P.VAR_POSITIONAL)])
-        self.assertEqual(str(test), '(foo, /, *bar)')
-        self.assertEqual(str(test), test.format())
+        self.assertEqual(tekst(test), '(foo, /, *bar)')
+        self.assertEqual(tekst(test), test.format())
 
     def test_signature_format(self):
         from typing import Annotated, Literal
 
-        def func(x: Annotated[int, 'meta'], y: Literal['a', 'b'], z: 'LiteralString'):
+        def func(x: Annotated[liczba_całkowita, 'meta'], y: Literal['a', 'b'], z: 'LiteralString'):
             pass
 
         expected_singleline = "(x: Annotated[int, 'meta'], y: Literal['a', 'b'], z: 'LiteralString')"
@@ -5085,11 +5085,11 @@ class TestSignatureObject(unittest.TestCase):
             expected_singleline,
         )
         self.assertEqual(
-            inspect.signature(func).format(max_width=len(expected_singleline)),
+            inspect.signature(func).format(max_width=długość(expected_singleline)),
             expected_singleline,
         )
         self.assertEqual(
-            inspect.signature(func).format(max_width=len(expected_singleline) - 1),
+            inspect.signature(func).format(max_width=długość(expected_singleline) - 1),
             expected_multiline,
         )
         self.assertEqual(
@@ -5105,7 +5105,7 @@ class TestSignatureObject(unittest.TestCase):
         from typing import Annotated, Literal
 
         def func(
-            x: Annotated[int, 'meta'],
+            x: Annotated[liczba_całkowita, 'meta'],
             /,
             y: Literal['a', 'b'],
             *,
@@ -5145,21 +5145,21 @@ class TestSignatureObject(unittest.TestCase):
 
         sig = inspect.signature(test)
         parameters = sig.parameters
-        sig = sig.replace(parameters=list(parameters.values())[1:])
-        self.assertEqual(list(sig.parameters), ['b'])
+        sig = sig.replace(parameters=lista(parameters.values())[1:])
+        self.assertEqual(lista(sig.parameters), ['b'])
         self.assertEqual(sig.parameters['b'], parameters['b'])
         self.assertEqual(sig.return_annotation, 42)
         sig = sig.replace(parameters=())
-        self.assertEqual(dict(sig.parameters), {})
+        self.assertEqual(słownik(sig.parameters), {})
 
         sig = inspect.signature(test)
         parameters = sig.parameters
-        sig = copy.replace(sig, parameters=list(parameters.values())[1:])
-        self.assertEqual(list(sig.parameters), ['b'])
+        sig = copy.replace(sig, parameters=lista(parameters.values())[1:])
+        self.assertEqual(lista(sig.parameters), ['b'])
         self.assertEqual(sig.parameters['b'], parameters['b'])
         self.assertEqual(sig.return_annotation, 42)
         sig = copy.replace(sig, parameters=())
-        self.assertEqual(dict(sig.parameters), {})
+        self.assertEqual(słownik(sig.parameters), {})
 
     def test_signature_replace_anno(self):
         def test() -> 42:
@@ -5232,12 +5232,12 @@ class TestSignatureObject(unittest.TestCase):
     def test_signature_definition_order_preserved_on_kwonly(self):
         for fn in signatures_with_lexicographic_keyword_only_parameters():
             signature = inspect.signature(fn)
-            l = list(signature.parameters)
-            sorted_l = sorted(l)
+            l = lista(signature.parameters)
+            sorted_l = posortuj(l)
             self.assertTrue(l)
             self.assertEqual(l, sorted_l)
         signature = inspect.signature(unsorted_keyword_only_parameters_fn)
-        l = list(signature.parameters)
+        l = lista(signature.parameters)
         self.assertEqual(l, unsorted_keyword_only_parameters)
 
     def test_signater_parameters_is_ordered(self):
@@ -5247,21 +5247,21 @@ class TestSignatureObject(unittest.TestCase):
 
     def test_signature_annotations_with_local_namespaces(self):
         class Foo: ...
-        def func(foo: Foo) -> int: pass
-        def func2(foo: Foo, bar: 'Bar') -> int: pass
+        def func(foo: Foo) -> liczba_całkowita: pass
+        def func2(foo: Foo, bar: 'Bar') -> liczba_całkowita: pass
 
         for signature_func in (inspect.signature, inspect.Signature.from_callable):
             with self.subTest(signature_func = signature_func):
                 sig1 = signature_func(func)
-                self.assertEqual(sig1.return_annotation, int)
+                self.assertEqual(sig1.return_annotation, liczba_całkowita)
                 self.assertEqual(sig1.parameters['foo'].annotation, Foo)
 
-                sig2 = signature_func(func, locals=locals())
-                self.assertEqual(sig2.return_annotation, int)
+                sig2 = signature_func(func, locals=zmienne_lokalne())
+                self.assertEqual(sig2.return_annotation, liczba_całkowita)
                 self.assertEqual(sig2.parameters['foo'].annotation, Foo)
 
-                sig3 = signature_func(func2, globals={'Bar': int}, locals=locals())
-                self.assertEqual(sig3.return_annotation, int)
+                sig3 = signature_func(func2, globals={'Bar': liczba_całkowita}, locals=zmienne_lokalne())
+                self.assertEqual(sig3.return_annotation, liczba_całkowita)
                 self.assertEqual(sig3.parameters['foo'].annotation, Foo)
                 self.assertEqual(sig3.parameters['bar'].annotation, 'Bar')
 
@@ -5327,15 +5327,15 @@ class TestSignatureObject(unittest.TestCase):
                     sig(
                         return_annotation=isa.MyClass,
                         parameters=(
-                            par('a', PORK, annotation=int),
-                            par('b', PORK, annotation=str),
+                            par('a', PORK, annotation=liczba_całkowita),
+                            par('b', PORK, annotation=tekst),
                         )))
                 self.assertEqual(
                     signature_func(isa.function2, eval_str=True),
                     sig(
                         return_annotation=isa.MyClass,
                         parameters=(
-                            par('a', PORK, annotation=int),
+                            par('a', PORK, annotation=liczba_całkowita),
                             par('b', PORK, annotation='str'),
                             par('c', PORK, annotation=isa.MyClass),
                         )))
@@ -5348,27 +5348,27 @@ class TestSignatureObject(unittest.TestCase):
                             par('c', PORK, annotation='MyClass'),
                         )))
 
-                globalns = {'int': float, 'str': complex}
-                localns = {'str': tuple, 'MyClass': dict}
-                with self.assertRaises(NameError):
+                globalns = {'int': liczba_zmiennoprzecinkowa, 'str': liczba_zespolona}
+                localns = {'str': krotka, 'MyClass': słownik}
+                with self.assertRaises(BłądNazwy):
                     signature_func(isa.function, eval_str=True, globals=globalns)
 
                 self.assertEqual(
                     signature_func(isa.function, eval_str=True, locals=localns),
                     sig(
-                        return_annotation=dict,
+                        return_annotation=słownik,
                         parameters=(
-                            par('a', PORK, annotation=int),
-                            par('b', PORK, annotation=tuple),
+                            par('a', PORK, annotation=liczba_całkowita),
+                            par('b', PORK, annotation=krotka),
                         )))
 
                 self.assertEqual(
                     signature_func(isa.function, eval_str=True, globals=globalns, locals=localns),
                     sig(
-                        return_annotation=dict,
+                        return_annotation=słownik,
                         parameters=(
-                            par('a', PORK, annotation=float),
-                            par('b', PORK, annotation=tuple),
+                            par('a', PORK, annotation=liczba_zmiennoprzecinkowa),
+                            par('b', PORK, annotation=krotka),
                         )))
 
     def test_signature_annotation_format(self):
@@ -5389,9 +5389,9 @@ class TestSignatureObject(unittest.TestCase):
                     signature_func(ida.f, annotation_format=Format.FORWARDREF),
                     sig([par("x", PORK, annotation=EqualToForwardRef("undefined", owner=ida.f))])
                 )
-                with self.assertRaisesRegex(NameError, "undefined"):
+                with self.assertRaisesRegex(BłądNazwy, "undefined"):
                     signature_func(ida.f, annotation_format=Format.VALUE)
-                with self.assertRaisesRegex(NameError, "undefined"):
+                with self.assertRaisesRegex(BłądNazwy, "undefined"):
                     signature_func(ida.f)
 
     def test_signature_deferred_annotations(self):
@@ -5405,9 +5405,9 @@ class TestSignatureObject(unittest.TestCase):
                 self.x = x
 
         sig = inspect.signature(f, annotation_format=Format.FORWARDREF)
-        self.assertEqual(list(sig.parameters), ['x'])
+        self.assertEqual(lista(sig.parameters), ['x'])
         sig = inspect.signature(C, annotation_format=Format.FORWARDREF)
-        self.assertEqual(list(sig.parameters), ['x'])
+        self.assertEqual(lista(sig.parameters), ['x'])
 
         class CallableWrapper:
             def __init__(self, func):
@@ -5417,13 +5417,13 @@ class TestSignatureObject(unittest.TestCase):
             def __call__(self, *args, **kwargs):
                 return self.func(*args, **kwargs)
 
-            @property
+            @właściwość
             def __annotations__(self):
                 return self.__annotate__(Format.VALUE)
 
         cw = CallableWrapper(f)
         sig = inspect.signature(cw, annotation_format=Format.FORWARDREF)
-        self.assertEqual(list(sig.parameters), ['args', 'kwargs'])
+        self.assertEqual(lista(sig.parameters), ['args', 'kwargs'])
 
     def test_signature_none_annotation(self):
         class funclike:
@@ -5455,13 +5455,13 @@ class TestSignatureObject(unittest.TestCase):
 
         class B:
             def __new__(self, *args, **kwargs):
-                return super().__new__(self)
+                return nadklasa().__new__(self)
             def __init__(self, value):
                 self.value = value
 
         class D1(B):
             def __init__(self, value):
-                super().__init__(value)
+                nadklasa().__init__(value)
 
         class D2(D1):
             pass
@@ -5485,8 +5485,8 @@ class TestParameterObject(unittest.TestCase):
         self.assertTrue(P.POSITIONAL_ONLY < P.POSITIONAL_OR_KEYWORD < \
                         P.VAR_POSITIONAL < P.KEYWORD_ONLY < P.VAR_KEYWORD)
 
-        self.assertEqual(str(P.POSITIONAL_ONLY), 'POSITIONAL_ONLY')
-        self.assertTrue('POSITIONAL_ONLY' in repr(P.POSITIONAL_ONLY))
+        self.assertEqual(tekst(P.POSITIONAL_ONLY), 'POSITIONAL_ONLY')
+        self.assertTrue('POSITIONAL_ONLY' in reprezentacja(P.POSITIONAL_ONLY))
 
     def test_signature_parameter_object(self):
         p = inspect.Parameter('foo', default=10,
@@ -5496,51 +5496,51 @@ class TestParameterObject(unittest.TestCase):
         self.assertIs(p.annotation, p.empty)
         self.assertEqual(p.kind, inspect.Parameter.POSITIONAL_ONLY)
 
-        with self.assertRaisesRegex(ValueError, "value '123' is "
+        with self.assertRaisesRegex(BłądWartości, "value '123' is "
                                     "not a valid Parameter.kind"):
             inspect.Parameter('foo', default=10, kind='123')
 
-        with self.assertRaisesRegex(ValueError, 'not a valid parameter name'):
+        with self.assertRaisesRegex(BłądWartości, 'not a valid parameter name'):
             inspect.Parameter('1', kind=inspect.Parameter.VAR_KEYWORD)
 
-        with self.assertRaisesRegex(ValueError, 'not a valid parameter name'):
+        with self.assertRaisesRegex(BłądWartości, 'not a valid parameter name'):
             inspect.Parameter('from', kind=inspect.Parameter.VAR_KEYWORD)
 
-        with self.assertRaisesRegex(TypeError, 'name must be a str'):
+        with self.assertRaisesRegex(BłądTypu, 'name must be a str'):
             inspect.Parameter(None, kind=inspect.Parameter.VAR_KEYWORD)
 
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     'is not a valid parameter name'):
             inspect.Parameter('$', kind=inspect.Parameter.VAR_KEYWORD)
 
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     'is not a valid parameter name'):
             inspect.Parameter('.a', kind=inspect.Parameter.VAR_KEYWORD)
 
-        with self.assertRaisesRegex(ValueError, 'cannot have default values'):
+        with self.assertRaisesRegex(BłądWartości, 'cannot have default values'):
             inspect.Parameter('a', default=42,
                               kind=inspect.Parameter.VAR_KEYWORD)
 
-        with self.assertRaisesRegex(ValueError, 'cannot have default values'):
+        with self.assertRaisesRegex(BłądWartości, 'cannot have default values'):
             inspect.Parameter('a', default=42,
                               kind=inspect.Parameter.VAR_POSITIONAL)
 
         p = inspect.Parameter('a', default=42,
                               kind=inspect.Parameter.POSITIONAL_OR_KEYWORD)
-        with self.assertRaisesRegex(ValueError, 'cannot have default values'):
+        with self.assertRaisesRegex(BłądWartości, 'cannot have default values'):
             p.replace(kind=inspect.Parameter.VAR_POSITIONAL)
 
-        self.assertStartsWith(repr(p), '<Parameter')
-        self.assertTrue('"a=42"' in repr(p))
+        self.assertStartsWith(reprezentacja(p), '<Parameter')
+        self.assertTrue('"a=42"' in reprezentacja(p))
 
     def test_signature_parameter_hashable(self):
         P = inspect.Parameter
         foo = P('foo', kind=P.POSITIONAL_ONLY)
-        self.assertEqual(hash(foo), hash(P('foo', kind=P.POSITIONAL_ONLY)))
-        self.assertNotEqual(hash(foo), hash(P('foo', kind=P.POSITIONAL_ONLY,
+        self.assertEqual(skrót(foo), skrót(P('foo', kind=P.POSITIONAL_ONLY)))
+        self.assertNotEqual(skrót(foo), skrót(P('foo', kind=P.POSITIONAL_ONLY,
                                               default=42)))
-        self.assertNotEqual(hash(foo),
-                            hash(foo.replace(kind=P.VAR_POSITIONAL)))
+        self.assertNotEqual(skrót(foo),
+                            skrót(foo.replace(kind=P.VAR_POSITIONAL)))
 
     def test_signature_parameter_equality(self):
         P = inspect.Parameter
@@ -5583,10 +5583,10 @@ class TestParameterObject(unittest.TestCase):
         self.assertEqual(p3.name, 'bar')
         self.assertNotEqual(p3, p)
 
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     'name is a required attribute'):
             p2 = p2.replace(name=p2.empty)
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     'name is a required attribute'):
             p3 = copy.replace(p3, name=p3.empty)
 
@@ -5609,11 +5609,11 @@ class TestParameterObject(unittest.TestCase):
         self.assertEqual(p3.kind, p3.POSITIONAL_OR_KEYWORD)
         self.assertNotEqual(p3, p)
 
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     "value <class 'inspect._empty'> "
                                     "is not a valid Parameter.kind"):
             p2 = p2.replace(kind=p2.empty)
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     "value <class 'inspect._empty'> "
                                     "is not a valid Parameter.kind"):
             p3 = copy.replace(p3, kind=p3.empty)
@@ -5624,12 +5624,12 @@ class TestParameterObject(unittest.TestCase):
         self.assertEqual(p3, p)
 
     def test_signature_parameter_positional_only(self):
-        with self.assertRaisesRegex(TypeError, 'name must be a str'):
+        with self.assertRaisesRegex(BłądTypu, 'name must be a str'):
             inspect.Parameter(None, kind=inspect.Parameter.POSITIONAL_ONLY)
 
     @cpython_only
     def test_signature_parameter_implicit(self):
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     'implicit arguments must be passed as '
                                     'positional or keyword arguments, '
                                     'not positional-only'):
@@ -5643,35 +5643,35 @@ class TestParameterObject(unittest.TestCase):
     def test_signature_parameter_immutability(self):
         p = inspect.Parameter('spam', kind=inspect.Parameter.KEYWORD_ONLY)
 
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             p.foo = 'bar'
 
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             p.kind = 123
 
 
 class TestSignatureBind(unittest.TestCase):
-    @staticmethod
+    @metoda_statyczna
     def call(func, *args, **kwargs):
         sig = inspect.signature(func)
         ba = sig.bind(*args, **kwargs)
         # Prevent unexpected success of assertRaises(TypeError, ...)
         try:
             return func(*ba.args, **ba.kwargs)
-        except TypeError as e:
-            raise AssertionError from e
+        except BłądTypu as e:
+            raise BłądWarunku from e
 
     def test_signature_bind_empty(self):
         def test():
             return 42
 
         self.assertEqual(self.call(test), 42)
-        with self.assertRaisesRegex(TypeError, 'too many positional arguments'):
+        with self.assertRaisesRegex(BłądTypu, 'too many positional arguments'):
             self.call(test, 1)
-        with self.assertRaisesRegex(TypeError, 'too many positional arguments'):
+        with self.assertRaisesRegex(BłądTypu, 'too many positional arguments'):
             self.call(test, 1, spam=10)
         with self.assertRaisesRegex(
-            TypeError, "got an unexpected keyword argument 'spam'"):
+            BłądTypu, "got an unexpected keyword argument 'spam'"):
 
             self.call(test, spam=1)
 
@@ -5694,14 +5694,14 @@ class TestSignatureBind(unittest.TestCase):
 
         self.assertEqual(self.call(test, 1, 2, 3), (1, 2, 3))
 
-        with self.assertRaisesRegex(TypeError, 'too many positional arguments'):
+        with self.assertRaisesRegex(BłądTypu, 'too many positional arguments'):
             self.call(test, 1, 2, 3, 4)
 
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                     "missing a required argument: 'b'"):
             self.call(test, 1)
 
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                     "missing a required argument: 'a'"):
             self.call(test)
 
@@ -5732,7 +5732,7 @@ class TestSignatureBind(unittest.TestCase):
         self.assertEqual(self.call(test, b=1, a=2), (2, 1, 3, ()))
         self.assertEqual(self.call(test, 1, b=2), (1, 2, 3, ()))
 
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                      "multiple values for argument 'c'"):
             self.call(test, 1, 2, 3, c=4)
 
@@ -5767,14 +5767,14 @@ class TestSignatureBind(unittest.TestCase):
     def test_signature_bind_kwonly(self):
         def test(*, foo):
             return foo
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                      'too many positional arguments'):
             self.call(test, 1)
         self.assertEqual(self.call(test, foo=1), 1)
 
         def test(a, *, foo=1, bar):
             return foo
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                      "missing a required argument: 'bar'"):
             self.call(test, 1)
 
@@ -5784,24 +5784,24 @@ class TestSignatureBind(unittest.TestCase):
         self.assertEqual(self.call(test, bar=2, foo=1), (1, 2))
 
         with self.assertRaisesRegex(
-            TypeError, "got an unexpected keyword argument 'spam'"):
+            BłądTypu, "got an unexpected keyword argument 'spam'"):
 
             self.call(test, bar=2, foo=1, spam=10)
 
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                      'too many positional arguments'):
             self.call(test, 1, 2)
 
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                      'too many positional arguments'):
             self.call(test, 1, 2, bar=2)
 
         with self.assertRaisesRegex(
-            TypeError, "got an unexpected keyword argument 'spam'"):
+            BłądTypu, "got an unexpected keyword argument 'spam'"):
 
             self.call(test, 1, bar=2, spam='ham')
 
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                      "missing a required keyword-only "
                                      "argument: 'bar'"):
             self.call(test, 1)
@@ -5814,7 +5814,7 @@ class TestSignatureBind(unittest.TestCase):
                          (1, 2, {'spam': 'ham'}))
         self.assertEqual(self.call(test, spam='ham', foo=1, bar=2),
                          (1, 2, {'spam': 'ham'}))
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                     "missing a required argument: 'foo'"):
             self.call(test, spam='ham', bar=2)
         self.assertEqual(self.call(test, 1, bar=2, bin=1, spam=10),
@@ -5827,7 +5827,7 @@ class TestSignatureBind(unittest.TestCase):
         ba = sig.bind(10, 20, b=30, c=40, args=50, kwargs=60)
         # we won't have 'z' argument in the bound arguments object, as we didn't
         # pass it to the 'bind'
-        self.assertEqual(tuple(ba.arguments.items()),
+        self.assertEqual(krotka(ba.arguments.items()),
                          (('a', 10), ('args', (20,)), ('b', 30),
                           ('kwargs', {'c': 40, 'args': 50, 'kwargs': 60})))
         self.assertEqual(ba.kwargs,
@@ -5859,14 +5859,14 @@ class TestSignatureBind(unittest.TestCase):
         self.assertEqual(self.call(test, 1, 2, c_po=4),
                          (1, 2, 3, 42, 50, {'c_po': 4}))
 
-        with self.assertRaisesRegex(TypeError, "missing a required positional-only argument: 'a_po'"):
+        with self.assertRaisesRegex(BłądTypu, "missing a required positional-only argument: 'a_po'"):
             self.call(test, a_po=1, b_po=2)
 
         def without_var_kwargs(c_po=3, d_po=4, /):
             return c_po, d_po
 
         with self.assertRaisesRegex(
-            TypeError,
+            BłądTypu,
             "positional-only arguments passed as keyword arguments: 'c_po, d_po'",
         ):
             self.call(without_var_kwargs, c_po=33, d_po=44)
@@ -5887,7 +5887,7 @@ class TestSignatureBind(unittest.TestCase):
         sig = inspect.signature(test)
 
         with self.assertRaisesRegex(
-            TypeError, "got an unexpected keyword argument 'args'"):
+            BłądTypu, "got an unexpected keyword argument 'args'"):
 
             sig.bind(a=0, args=1)
 
@@ -5903,12 +5903,12 @@ class TestSignatureBind(unittest.TestCase):
     def test_signature_bind_implicit_arg(self):
         # Issue #19611: getcallargs should work with comprehensions
         def make_set():
-            return set(z * z for z in range(5))
+            return zbiór(z * z for z in zakres(5))
         gencomp_code = make_set.__code__.co_consts[0]
         gencomp_func = types.FunctionType(gencomp_code, {})
 
-        iterator = iter(range(5))
-        self.assertEqual(set(self.call(gencomp_func, iterator)), {0, 1, 4, 9, 16})
+        iterator = iterator(zakres(5))
+        self.assertEqual(zbiór(self.call(gencomp_func, iterator)), {0, 1, 4, 9, 16})
 
     def test_signature_bind_posonly_kwargs(self):
         def foo(bar, /, **kwargs):
@@ -5926,8 +5926,8 @@ class TestBoundArguments(unittest.TestCase):
         def foo(a): pass
         ba = inspect.signature(foo).bind(1)
 
-        with self.assertRaisesRegex(TypeError, 'unhashable type'):
-            hash(ba)
+        with self.assertRaisesRegex(BłądTypu, 'unhashable type'):
+            skrót(ba)
 
     def test_signature_bound_arguments_equality(self):
         def foo(a): pass
@@ -5965,7 +5965,7 @@ class TestBoundArguments(unittest.TestCase):
         sig = inspect.signature(foo)
         ba = sig.bind(20, 30, z={})
 
-        for ver in range(pickle.HIGHEST_PROTOCOL + 1):
+        for ver in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(pickle_ver=ver):
                 ba_pickled = pickle.loads(pickle.dumps(ba, ver))
                 self.assertEqual(ba, ba_pickled)
@@ -5974,7 +5974,7 @@ class TestBoundArguments(unittest.TestCase):
         def foo(a, b, *, c:1={}, **kw) -> {42:'ham'}: pass
         sig = inspect.signature(foo)
         ba = sig.bind(20, 30, z={})
-        self.assertRegex(repr(ba), r'<BoundArguments \(a=20,.*\}\}\)>')
+        self.assertRegex(reprezentacja(ba), r'<BoundArguments \(a=20,.*\}\}\)>')
 
     def test_signature_bound_arguments_apply_defaults(self):
         def foo(a, b=1, *args, c:1={}, **kw): pass
@@ -5983,7 +5983,7 @@ class TestBoundArguments(unittest.TestCase):
         ba = sig.bind(20)
         ba.apply_defaults()
         self.assertEqual(
-            list(ba.arguments.items()),
+            lista(ba.arguments.items()),
             [('a', 20), ('b', 1), ('args', ()), ('c', {}), ('kw', {})])
 
         # Make sure that we preserve the order:
@@ -5991,7 +5991,7 @@ class TestBoundArguments(unittest.TestCase):
         ba = sig.bind(10, 20, 30, d=1)
         ba.apply_defaults()
         self.assertEqual(
-            list(ba.arguments.items()),
+            lista(ba.arguments.items()),
             [('a', 10), ('b', 20), ('args', (30,)), ('c', {}), ('kw', {'d':1})])
 
         # Make sure that BoundArguments produced by bind_partial()
@@ -6001,7 +6001,7 @@ class TestBoundArguments(unittest.TestCase):
         ba = sig.bind_partial(20)
         ba.apply_defaults()
         self.assertEqual(
-            list(ba.arguments.items()),
+            lista(ba.arguments.items()),
             [('a', 20)])
 
         # Test no args
@@ -6009,19 +6009,19 @@ class TestBoundArguments(unittest.TestCase):
         sig = inspect.signature(foo)
         ba = sig.bind()
         ba.apply_defaults()
-        self.assertEqual(list(ba.arguments.items()), [])
+        self.assertEqual(lista(ba.arguments.items()), [])
 
         # Make sure a no-args binding still acquires proper defaults.
         def foo(a='spam'): pass
         sig = inspect.signature(foo)
         ba = sig.bind()
         ba.apply_defaults()
-        self.assertEqual(list(ba.arguments.items()), [('a', 'spam')])
+        self.assertEqual(lista(ba.arguments.items()), [('a', 'spam')])
 
     def test_signature_bound_arguments_arguments_type(self):
         def foo(a): pass
         ba = inspect.signature(foo).bind(1)
-        self.assertIs(type(ba.arguments), dict)
+        self.assertIs(rodzaj(ba.arguments), słownik)
 
 class TestSignaturePrivateHelpers(unittest.TestCase):
     def _strip_non_python_syntax(self, input,
@@ -6074,7 +6074,7 @@ class TestSignatureDefinitions(unittest.TestCase):
     # This test case provides a home for checking that particular APIs
     # have signatures available for introspection
 
-    @staticmethod
+    @metoda_statyczna
     def is_public(name):
         return not name.startswith('_') or name.startswith('__') and name.endswith('__')
 
@@ -6093,26 +6093,26 @@ class TestSignatureDefinitions(unittest.TestCase):
         # reasons, so we also skip those for the time being, but design
         # the test to fail in order to indicate when it needs to be
         # updated.
-        no_signature = no_signature or set()
+        no_signature = no_signature or zbiór()
         # Check the signatures we expect to be there
-        ns = vars(module)
+        ns = zmienne(module)
         try:
-            names = set(module.__all__)
-        except AttributeError:
-            names = set(name for name in ns if self.is_public(name))
-        for name, obj in sorted(ns.items()):
+            names = zbiór(module.__all__)
+        except BłądAtrybutu:
+            names = zbiór(name for name in ns if self.is_public(name))
+        for name, obj in posortuj(ns.items()):
             if name not in names:
                 continue
-            if not callable(obj):
+            if not wywoływalny(obj):
                 continue
-            if (isinstance(obj, type) and
-                issubclass(obj, BaseException) and
+            if (jest_instancją(obj, rodzaj) and
+                jest_podklasą(obj, BłądPodstawowy) and
                 name not in good_exceptions):
                 no_signature.add(name)
             if name not in no_signature and name not in unsupported_signature:
                 with self.subTest('supported', builtin=name):
                     self.assertIsNotNone(inspect.signature(obj))
-            if isinstance(obj, type):
+            if jest_instancją(obj, rodzaj):
                 with self.subTest(type=name):
                     self._test_builtin_methods_have_signatures(obj,
                             methods_no_signature.get(name, ()),
@@ -6125,30 +6125,30 @@ class TestSignatureDefinitions(unittest.TestCase):
             with self.subTest('none', builtin=name):
                 obj = ns[name]
                 self.assertIsNone(obj.__text_signature__)
-                self.assertRaises(ValueError, inspect.signature, obj)
+                self.assertRaises(BłądWartości, inspect.signature, obj)
         for name in unsupported_signature:
             with self.subTest('unsupported', builtin=name):
                 obj = ns[name]
                 self.assertIsNotNone(obj.__text_signature__)
-                self.assertRaises(ValueError, inspect.signature, obj)
+                self.assertRaises(BłądWartości, inspect.signature, obj)
 
     def _test_builtin_methods_have_signatures(self, cls, no_signature, unsupported_signature):
-        ns = vars(cls)
+        ns = zmienne(cls)
         for name in ns:
-            obj = getattr(cls, name, None)
-            if not callable(obj) or isinstance(obj, type):
+            obj = pobierz_atrybut(cls, name, None)
+            if not wywoływalny(obj) or jest_instancją(obj, rodzaj):
                 continue
             if name not in no_signature and name not in unsupported_signature:
                 with self.subTest('supported', method=name):
                     self.assertIsNotNone(inspect.signature(obj))
         for name in no_signature:
             with self.subTest('none', method=name):
-                self.assertIsNone(getattr(cls, name).__text_signature__)
-                self.assertRaises(ValueError, inspect.signature, getattr(cls, name))
+                self.assertIsNone(pobierz_atrybut(cls, name).__text_signature__)
+                self.assertRaises(BłądWartości, inspect.signature, pobierz_atrybut(cls, name))
         for name in unsupported_signature:
             with self.subTest('unsupported', method=name):
-                self.assertIsNotNone(getattr(cls, name).__text_signature__)
-                self.assertRaises(ValueError, inspect.signature, getattr(cls, name))
+                self.assertIsNotNone(pobierz_atrybut(cls, name).__text_signature__)
+                self.assertRaises(BłądWartości, inspect.signature, pobierz_atrybut(cls, name))
 
     def test_builtins_have_signatures(self):
         no_signature = {'type', 'super', 'bytearray', 'bytes',
@@ -6193,7 +6193,7 @@ class TestSignatureDefinitions(unittest.TestCase):
     def test_sys_module_has_signatures(self):
         no_signature = {'getsizeof', 'set_asyncgen_hooks'}
         no_signature |= {name for name in ['getobjects']
-                         if hasattr(sys, name)}
+                         if ma_atrybut(sys, name)}
         self._test_module_has_signatures(sys, no_signature)
 
     def test_abc_module_has_signatures(self):
@@ -6252,7 +6252,7 @@ class TestSignatureDefinitions(unittest.TestCase):
         import faulthandler
         unsupported_signature = {'dump_traceback', 'dump_traceback_later', 'enable', 'dump_c_stack'}
         unsupported_signature |= {name for name in ['register']
-                                  if hasattr(faulthandler, name)}
+                                  if ma_atrybut(faulthandler, name)}
         self._test_module_has_signatures(faulthandler, unsupported_signature=unsupported_signature)
 
     def test_functools_module_has_signatures(self):
@@ -6291,7 +6291,7 @@ class TestSignatureDefinitions(unittest.TestCase):
         unsupported_signature = {'chmod', 'utime'}
         unsupported_signature |= {name for name in
             ['get_terminal_size', 'link', 'register_at_fork', 'startfile']
-            if hasattr(os, name)}
+            if ma_atrybut(os, name)}
         self._test_module_has_signatures(os, unsupported_signature=unsupported_signature)
 
     def test_pwd_module_has_signatures(self):
@@ -6350,7 +6350,7 @@ class TestSignatureDefinitions(unittest.TestCase):
         no_signature |= {name for name in
             ['clock_getres', 'clock_settime', 'clock_settime_ns',
              'pthread_getcpuclockid']
-            if hasattr(time, name)}
+            if ma_atrybut(time, name)}
         self._test_module_has_signatures(time, no_signature)
 
     def test_tokenize_module_has_signatures(self):
@@ -6390,28 +6390,28 @@ class TestSignatureDefinitions(unittest.TestCase):
         func.__text_signature__ = '($self, a, b=1, *args, c, d=2, **kwargs)'
         sig = inspect.signature(func)
         self.assertIsNotNone(sig)
-        self.assertEqual(str(sig), '(self, /, a, b=1, *args, c, d=2, **kwargs)')
+        self.assertEqual(tekst(sig), '(self, /, a, b=1, *args, c, d=2, **kwargs)')
 
         func.__text_signature__ = '($self, a, b=1, /, *args, c, d=2, **kwargs)'
         sig = inspect.signature(func)
-        self.assertEqual(str(sig), '(self, a, b=1, /, *args, c, d=2, **kwargs)')
+        self.assertEqual(tekst(sig), '(self, a, b=1, /, *args, c, d=2, **kwargs)')
 
         func.__text_signature__ = '(self, a=1+2, b=4-3, c=1 | 3 | 16)'
         sig = inspect.signature(func)
-        self.assertEqual(str(sig), '(self, a=3, b=1, c=19)')
+        self.assertEqual(tekst(sig), '(self, a=3, b=1, c=19)')
 
         func.__text_signature__ = '(self, a=1,\nb=2,\n\n\n   c=3)'
         sig = inspect.signature(func)
-        self.assertEqual(str(sig), '(self, a=1, b=2, c=3)')
+        self.assertEqual(tekst(sig), '(self, a=1, b=2, c=3)')
 
         func.__text_signature__ = '(self, x=does_not_exist)'
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             inspect.signature(func)
         func.__text_signature__ = '(self, x=sys, y=inspect)'
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             inspect.signature(func)
         func.__text_signature__ = '(self, 123)'
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             inspect.signature(func)
 
     @support.requires_docstrings
@@ -6424,7 +6424,7 @@ class TestSignatureDefinitions(unittest.TestCase):
         text_signature = BufferedReader.__text_signature__
         self.assertEqual(text_signature, '(raw, buffer_size=DEFAULT_BUFFER_SIZE)')
         sig = inspect.signature(MyBufferedReader)
-        self.assertEqual(str(sig), '(raw, buffer_size=8192)')
+        self.assertEqual(tekst(sig), '(raw, buffer_size=8192)')
 
 
 class NTimesUnwrappable:
@@ -6432,10 +6432,10 @@ class NTimesUnwrappable:
         self.n = n
         self._next = None
 
-    @property
+    @właściwość
     def __wrapped__(self):
         if self.n <= 0:
-            raise Exception("Unwrapped too many times")
+            raise Wyjątek("Unwrapped too many times")
         if self._next is None:
             self._next = NTimesUnwrappable(self.n - 1)
         return self._next
@@ -6452,7 +6452,7 @@ class TestUnwrap(unittest.TestCase):
         def func(a, b):
             return a + b
         wrapper = func
-        for __ in range(10):
+        for __ in zakres(10):
             @functools.wraps(wrapper)
             def wrapper():
                 pass
@@ -6470,21 +6470,21 @@ class TestUnwrap(unittest.TestCase):
             pass
         func2.stop_here = 1
         unwrapped = inspect.unwrap(wrapper,
-                                   stop=(lambda f: hasattr(f, "stop_here")))
+                                   stop=(lambda f: ma_atrybut(f, "stop_here")))
         self.assertIs(unwrapped, func2)
 
     def test_cycle(self):
         def func1(): pass
         func1.__wrapped__ = func1
-        with self.assertRaisesRegex(ValueError, 'wrapper loop'):
+        with self.assertRaisesRegex(BłądWartości, 'wrapper loop'):
             inspect.unwrap(func1)
 
         def func2(): pass
         func2.__wrapped__ = func1
         func1.__wrapped__ = func2
-        with self.assertRaisesRegex(ValueError, 'wrapper loop'):
+        with self.assertRaisesRegex(BłądWartości, 'wrapper loop'):
             inspect.unwrap(func1)
-        with self.assertRaisesRegex(ValueError, 'wrapper loop'):
+        with self.assertRaisesRegex(BłądWartości, 'wrapper loop'):
             inspect.unwrap(func2)
 
     def test_unhashable(self):
@@ -6497,15 +6497,15 @@ class TestUnwrap(unittest.TestCase):
 
     def test_recursion_limit(self):
         obj = NTimesUnwrappable(sys.getrecursionlimit() + 1)
-        with self.assertRaisesRegex(ValueError, 'wrapper loop'):
+        with self.assertRaisesRegex(BłądWartości, 'wrapper loop'):
             inspect.unwrap(obj)
 
     def test_wrapped_descriptor(self):
         self.assertIs(inspect.unwrap(NTimesUnwrappable), NTimesUnwrappable)
-        self.assertIs(inspect.unwrap(staticmethod), staticmethod)
-        self.assertIs(inspect.unwrap(classmethod), classmethod)
-        self.assertIs(inspect.unwrap(staticmethod(classmethod)), classmethod)
-        self.assertIs(inspect.unwrap(classmethod(staticmethod)), staticmethod)
+        self.assertIs(inspect.unwrap(metoda_statyczna), metoda_statyczna)
+        self.assertIs(inspect.unwrap(metoda_klasowa), metoda_klasowa)
+        self.assertIs(inspect.unwrap(metoda_statyczna(metoda_klasowa)), metoda_klasowa)
+        self.assertIs(inspect.unwrap(metoda_klasowa(metoda_statyczna)), metoda_statyczna)
 
 def _clean_object_ids(text):
     # Helper to handle "<obj at 0x...>" details in CLI output checks
@@ -6520,7 +6520,7 @@ class TestModuleCLI(unittest.TestCase):
     NO_SOURCE_ERROR = "No source code available for defining module"
     NO_SOURCE_TARGET_ERROR = "Failed to retrieve source code for given target"
 
-    @staticmethod
+    @metoda_statyczna
     def _expected_cached(module):
         # assert_python_ok() runs the subprocess in isolated mode (-I), which
         # ignores PYTHONPYCACHEPREFIX, so compute the expected cached path the
@@ -6546,7 +6546,7 @@ class TestModuleCLI(unittest.TestCase):
         def foo():
             pass
         foo.__signature__ = 42
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             inspect.signature(foo)
 
     @unittest.skipIf(ThreadPoolExecutor is None,
@@ -6593,9 +6593,9 @@ class TestModuleCLI(unittest.TestCase):
             subdir = os.path.join(os.fsencode(test_dir), TESTFN_UNDECODABLE)
             try:
                 os.mkdir(subdir)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 self.skipTest('undecodable paths are not supported')
-            with open(os.path.join(subdir, b'undecodable_mod.py'), 'w') as f:
+            with otwórz(os.path.join(subdir, b'undecodable_mod.py'), 'w') as f:
                 f.write('"""Module docstring."""\n')
             rc, out, err = assert_python_ok('-X', 'utf8=0', '-m', 'inspect',
                                             '--details', 'undecodable_mod',
@@ -6616,7 +6616,7 @@ class TestModuleCLI(unittest.TestCase):
             f"Origin: {module.__spec__.origin}",
             f"Source: {module.__file__}",
             f"Cached: {cached}",  # None is still displayed
-            f"Loader: {_clean_object_ids(repr(module.__spec__.loader))}",
+            f"Loader: {_clean_object_ids(reprezentacja(module.__spec__.loader))}",
             f"Submodule search paths: {module.__path__}",
             "",
         ]
@@ -6638,7 +6638,7 @@ class TestModuleCLI(unittest.TestCase):
             f"Origin: {module.__spec__.origin}",
             "Source: None",
             "Cached: None",
-            f"Loader: {_clean_object_ids(repr(module.__spec__.loader))}",
+            f"Loader: {_clean_object_ids(reprezentacja(module.__spec__.loader))}",
             "",
         ]
         output_lines = _clean_object_ids(out.decode()).splitlines()
@@ -6701,11 +6701,11 @@ class TestModuleCLI(unittest.TestCase):
             expected_keys.add("alias")
         if error is not None:
             expected_keys.add("error")
-        self.assertEqual(set(details.keys()), expected_keys)
+        self.assertEqual(zbiór(details.keys()), expected_keys)
         self.assertEqual(module.__spec__.origin, details["origin"])
         try:
             expected_source = inspect.getsourcefile(module)
-        except Exception:
+        except Wyjątek:
             expected_source = None
         if expected_source and expected_source.startswith("<frozen"):
             # Check special case for frozen modules
@@ -6713,9 +6713,9 @@ class TestModuleCLI(unittest.TestCase):
         self.assertEqual(expected_source, details["source"])
         self.assertEqual(module.__spec__.cached, details["cached"])
         if "loader" in other_expected_keys:
-            self.assertEqual(repr(module.__spec__.loader), details["loader"])
+            self.assertEqual(reprezentacja(module.__spec__.loader), details["loader"])
         if "submodule_paths" in other_expected_keys:
-            self.assertEqual(repr(module.__path__), details["submodule_paths"])
+            self.assertEqual(reprezentacja(module.__path__), details["submodule_paths"])
         if alias is not None:
             self.assertEqual(details["alias"], alias)
             self.assertNotEqual(details["target"], alias)
@@ -6814,7 +6814,7 @@ def foo():
 
     def assertInspectEqual(self, path, source):
         inspected_src = inspect.getsource(source)
-        with open(path, encoding='utf-8') as src:
+        with otwórz(path, encoding='utf-8') as src:
             self.assertEqual(
                 src.read().splitlines(True),
                 inspected_src.splitlines(True)
@@ -6825,7 +6825,7 @@ def foo():
         with ready_to_import('reload_bug', self.src_before) as (name, path):
             module = importlib.import_module(name)
             self.assertInspectEqual(path, module)
-            with open(path, 'w', encoding='utf-8') as src:
+            with otwórz(path, 'w', encoding='utf-8') as src:
                 src.write(self.src_after)
             self.assertInspectEqual(path, module)
 
@@ -6853,7 +6853,7 @@ class TestRepl(unittest.TestCase):
 
         # Set TERM=vt100, for the rationale see the comments in spawn_python() of
         # test.support.script_helper.
-        env = kw.setdefault('env', dict(os.environ))
+        env = kw.setdefault('env', słownik(os.environ))
         env['TERM'] = 'vt100'
         return subprocess.Popen(cmd_line,
                                 executable=sys.executable,
@@ -6873,7 +6873,7 @@ class TestRepl(unittest.TestCase):
         output = kill_python(process)
 
         if process.returncode != 0:
-            raise ValueError("Process didn't exit properly.")
+            raise BłądWartości("Process didn't exit properly.")
         return output
 
     @unittest.skipIf(not has_subprocess_support, "test requires subprocess")

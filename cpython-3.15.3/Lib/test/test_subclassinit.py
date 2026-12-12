@@ -8,7 +8,7 @@ class Test(unittest.TestCase):
             initialized = False
 
             def __init_subclass__(cls):
-                super().__init_subclass__()
+                nadklasa().__init_subclass__()
                 cls.initialized = True
 
         class B(A):
@@ -18,11 +18,11 @@ class Test(unittest.TestCase):
         self.assertTrue(B.initialized)
 
     def test_init_subclass_dict(self):
-        class A(dict):
+        class A(słownik):
             initialized = False
 
             def __init_subclass__(cls):
-                super().__init_subclass__()
+                nadklasa().__init_subclass__()
                 cls.initialized = True
 
         class B(A):
@@ -39,14 +39,14 @@ class Test(unittest.TestCase):
         class B(A, x=3):
             pass
 
-        self.assertEqual(B.kwargs, dict(x=3))
+        self.assertEqual(B.kwargs, słownik(x=3))
 
     def test_init_subclass_error(self):
         class A:
             def __init_subclass__(cls):
-                raise RuntimeError
+                raise BłądWykonania
 
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             class B(A):
                 pass
 
@@ -55,14 +55,14 @@ class Test(unittest.TestCase):
             def __init_subclass__(cls, whatever):
                 pass
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class B(A):
                 pass
 
     def test_init_subclass_skipped(self):
         class BaseWithInit:
             def __init_subclass__(cls, **kwargs):
-                super().__init_subclass__(**kwargs)
+                nadklasa().__init_subclass__(**kwargs)
                 cls.initialized = cls
 
         class BaseWithoutInit(BaseWithInit):
@@ -77,7 +77,7 @@ class Test(unittest.TestCase):
     def test_init_subclass_diamond(self):
         class Base:
             def __init_subclass__(cls, **kwargs):
-                super().__init_subclass__(**kwargs)
+                nadklasa().__init_subclass__(**kwargs)
                 cls.calls = []
 
         class Left(Base):
@@ -85,12 +85,12 @@ class Test(unittest.TestCase):
 
         class Middle:
             def __init_subclass__(cls, middle, **kwargs):
-                super().__init_subclass__(**kwargs)
+                nadklasa().__init_subclass__(**kwargs)
                 cls.calls += [middle]
 
         class Right(Base):
             def __init_subclass__(cls, right="right", **kwargs):
-                super().__init_subclass__(**kwargs)
+                nadklasa().__init_subclass__(**kwargs)
                 cls.calls += [right]
 
         class A(Left, Middle, Right, middle="middle"):
@@ -113,9 +113,9 @@ class Test(unittest.TestCase):
         self.assertIs(A.d.owner, A)
 
     def test_set_name_metaclass(self):
-        class Meta(type):
+        class Meta(rodzaj):
             def __new__(cls, name, bases, ns):
-                ret = super().__new__(cls, name, bases, ns)
+                ret = nadklasa().__new__(cls, name, bases, ns)
                 self.assertEqual(ret.d.name, "d")
                 self.assertIs(ret.d.owner, ret)
                 return 0
@@ -134,28 +134,28 @@ class Test(unittest.TestCase):
             def __set_name__(self, owner, name):
                 1/0
 
-        with self.assertRaises(ZeroDivisionError) as cm:
+        with self.assertRaises(BłądDzieleniaPrzezZero) as cm:
             class NotGoingToWork:
                 attr = Descriptor()
 
         notes = cm.exception.__notes__
-        self.assertRegex(str(notes), r'\bNotGoingToWork\b')
-        self.assertRegex(str(notes), r'\battr\b')
-        self.assertRegex(str(notes), r'\bDescriptor\b')
+        self.assertRegex(tekst(notes), r'\bNotGoingToWork\b')
+        self.assertRegex(tekst(notes), r'\battr\b')
+        self.assertRegex(tekst(notes), r'\bDescriptor\b')
 
     def test_set_name_wrong(self):
         class Descriptor:
             def __set_name__(self):
                 pass
 
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             class NotGoingToWork:
                 attr = Descriptor()
 
         notes = cm.exception.__notes__
-        self.assertRegex(str(notes), r'\bNotGoingToWork\b')
-        self.assertRegex(str(notes), r'\battr\b')
-        self.assertRegex(str(notes), r'\bDescriptor\b')
+        self.assertRegex(tekst(notes), r'\bNotGoingToWork\b')
+        self.assertRegex(tekst(notes), r'\battr\b')
+        self.assertRegex(tekst(notes), r'\bDescriptor\b')
 
     def test_set_name_lookup(self):
         resolved = []
@@ -175,9 +175,9 @@ class Test(unittest.TestCase):
                 self.owner = owner
                 self.name = name
 
-        class Meta(type):
+        class Meta(rodzaj):
             def __new__(cls, name, bases, ns):
-                self = super().__new__(cls, name, bases, ns)
+                self = nadklasa().__new__(cls, name, bases, ns)
                 self.meta_owner = self.owner
                 self.meta_name = self.name
                 return self
@@ -199,7 +199,7 @@ class Test(unittest.TestCase):
         notified = []
         class Descriptor:
             def __set_name__(self, owner, name):
-                setattr(owner, name + 'x', None)
+                ustaw_atrybut(owner, name + 'x', None)
                 notified.append(name)
 
         class A:
@@ -212,33 +212,33 @@ class Test(unittest.TestCase):
         self.assertCountEqual(notified, ['a', 'b', 'c', 'd', 'e'])
 
     def test_errors(self):
-        class MyMeta(type):
+        class MyMeta(rodzaj):
             pass
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class MyClass(metaclass=MyMeta, otherarg=1):
                 pass
 
-        with self.assertRaises(TypeError):
-            types.new_class("MyClass", (object,),
-                            dict(metaclass=MyMeta, otherarg=1))
-        types.prepare_class("MyClass", (object,),
-                            dict(metaclass=MyMeta, otherarg=1))
+        with self.assertRaises(BłądTypu):
+            types.new_class("MyClass", (obiekt,),
+                            słownik(metaclass=MyMeta, otherarg=1))
+        types.prepare_class("MyClass", (obiekt,),
+                            słownik(metaclass=MyMeta, otherarg=1))
 
-        class MyMeta(type):
+        class MyMeta(rodzaj):
             def __init__(self, name, bases, namespace, otherarg):
-                super().__init__(name, bases, namespace)
+                nadklasa().__init__(name, bases, namespace)
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class MyClass2(metaclass=MyMeta, otherarg=1):
                 pass
 
-        class MyMeta(type):
+        class MyMeta(rodzaj):
             def __new__(cls, name, bases, namespace, otherarg):
-                return super().__new__(cls, name, bases, namespace)
+                return nadklasa().__new__(cls, name, bases, namespace)
 
             def __init__(self, name, bases, namespace, otherarg):
-                super().__init__(name, bases, namespace)
+                nadklasa().__init__(name, bases, namespace)
                 self.otherarg = otherarg
 
         class MyClass3(metaclass=MyMeta, otherarg=1):
@@ -248,18 +248,18 @@ class Test(unittest.TestCase):
 
     def test_errors_changed_pep487(self):
         # These tests failed before Python 3.6, PEP 487
-        class MyMeta(type):
+        class MyMeta(rodzaj):
             def __new__(cls, name, bases, namespace):
-                return super().__new__(cls, name=name, bases=bases,
+                return nadklasa().__new__(cls, name=name, bases=bases,
                                        dict=namespace)
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class MyClass(metaclass=MyMeta):
                 pass
 
-        class MyMeta(type):
+        class MyMeta(rodzaj):
             def __new__(cls, name, bases, namespace, otherarg):
-                self = super().__new__(cls, name, bases, namespace)
+                self = nadklasa().__new__(cls, name, bases, namespace)
                 self.otherarg = otherarg
                 return self
 
@@ -269,12 +269,12 @@ class Test(unittest.TestCase):
         self.assertEqual(MyClass2.otherarg, 1)
 
     def test_type(self):
-        t = type('NewClass', (object,), {})
-        self.assertIsInstance(t, type)
+        t = rodzaj('NewClass', (obiekt,), {})
+        self.assertIsInstance(t, rodzaj)
         self.assertEqual(t.__name__, 'NewClass')
 
-        with self.assertRaises(TypeError):
-            type(name='NewClass', bases=(object,), dict={})
+        with self.assertRaises(BłądTypu):
+            rodzaj(name='NewClass', bases=(obiekt,), dict={})
 
 
 if __name__ == "__main__":

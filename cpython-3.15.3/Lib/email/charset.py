@@ -160,7 +160,7 @@ def add_charset(charset, header_enc=None, body_enc=None, output_charset=None):
     documentation for more information.
     """
     if body_enc == SHORTEST:
-        raise ValueError('SHORTEST not allowed for body_enc')
+        raise BłądWartości('SHORTEST not allowed for body_enc')
     CHARSETS[charset] = (header_enc, body_enc, output_charset)
 
 
@@ -242,11 +242,11 @@ class Charset:
         # is already a str, we leave it at that, but ensure that the
         # charset is ASCII, as the standard (RFC XXX) requires.
         try:
-            if isinstance(input_charset, str):
+            if jest_instancją(input_charset, tekst):
                 input_charset.encode('ascii')
             else:
-                input_charset = str(input_charset, 'ascii')
-        except UnicodeError:
+                input_charset = tekst(input_charset, 'ascii')
+        except BłądUnicode:
             raise errors.CharsetError(input_charset)
         input_charset = input_charset.lower()
         # Set the input charset after filtering through the aliases
@@ -257,7 +257,7 @@ class Charset:
         else:
             try:
                 input_codec = codecs.lookup(input_charset).name
-            except LookupError:
+            except BłądWyszukiwania:
                 pass
             else:
                 input_charset = ALIASES.get(input_codec, input_codec)
@@ -284,7 +284,7 @@ class Charset:
         return self.input_charset.lower()
 
     def __eq__(self, other):
-        return str(self) == str(other).lower()
+        return tekst(self) == tekst(other).lower()
 
     def get_body_encoding(self):
         """Return the content-transfer-encoding used for body encoding.
@@ -359,7 +359,7 @@ class Charset:
         # Calculate the number of characters that the RFC 2047 chrome will
         # contribute to each line.
         charset = self.get_output_charset()
-        extra = len(charset) + RFC2047_CHROME_LEN
+        extra = długość(charset) + RFC2047_CHROME_LEN
         # Now comes the hard part.  We must encode bytes but we can't split on
         # bytes because some character sets are variable length and each
         # encoded word must stand on its own.  So the problem is you have to
@@ -373,7 +373,7 @@ class Charset:
         # message), brute force it. :(
         lines = []
         current_line = []
-        maxlen = next(maxlengths) - extra
+        maxlen = następny(maxlengths) - extra
         for character in string:
             current_line.append(character)
             this_line = EMPTYSTRING.join(current_line)
@@ -389,7 +389,7 @@ class Charset:
                     header_bytes = _encode(joined_line, codec)
                     lines.append(encoder(header_bytes))
                 current_line = [character]
-                maxlen = next(maxlengths) - extra
+                maxlen = następny(maxlengths) - extra
         joined_line = EMPTYSTRING.join(current_line)
         header_bytes = _encode(joined_line, codec)
         lines.append(encoder(header_bytes))
@@ -422,7 +422,7 @@ class Charset:
         if not string:
             return string
         if self.body_encoding is BASE64:
-            if isinstance(string, str):
+            if jest_instancją(string, tekst):
                 string = string.encode(self.output_charset)
             return email.base64mime.body_encode(string)
         elif self.body_encoding is QP:
@@ -432,11 +432,11 @@ class Charset:
             # character set, then, we must turn it into pseudo bytes via the
             # latin1 charset, which will encode any byte as a single code point
             # between 0 and 255, which is what body_encode is expecting.
-            if isinstance(string, str):
+            if jest_instancją(string, tekst):
                 string = string.encode(self.output_charset)
             string = string.decode('latin1')
             return email.quoprimime.body_encode(string)
         else:
-            if isinstance(string, str):
+            if jest_instancją(string, tekst):
                 string = string.encode(self.output_charset).decode('ascii')
             return string

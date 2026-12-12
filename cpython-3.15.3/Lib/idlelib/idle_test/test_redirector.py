@@ -9,14 +9,14 @@ from idlelib.idle_test.mock_idle import Func
 
 class InitCloseTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
         cls.root.withdraw()
         cls.text = Text(cls.root)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.text
         cls.root.destroy()
@@ -39,14 +39,14 @@ class InitCloseTest(unittest.TestCase):
 
 class WidgetRedirectorTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
         cls.root.withdraw()
         cls.text = Text(cls.root)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.text
         cls.root.update_idletasks()
@@ -64,9 +64,9 @@ class WidgetRedirectorTest(unittest.TestCase):
         self.redir.close()
 
     def test_repr(self):  # partly for 100% coverage
-        self.assertEqual(repr(self.redir),
+        self.assertEqual(reprezentacja(self.redir),
                          f"WidgetRedirector(Text<{self.text._w}>)")
-        self.assertEqual(repr(self.orig_insert),
+        self.assertEqual(reprezentacja(self.orig_insert),
                          f"OriginalCommand({self.redir!r}, 'insert')")
 
     def test_register(self):

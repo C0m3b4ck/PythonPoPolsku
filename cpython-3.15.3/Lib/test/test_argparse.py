@@ -43,7 +43,7 @@ class StdIOBuffer(io.TextIOWrapper):
 
     def __init__(self, initial_value='', newline='\n'):
         initial_value = initial_value.encode('utf-8')
-        super().__init__(io.BufferedWriter(io.BytesIO(initial_value)),
+        nadklasa().__init__(io.BufferedWriter(io.BytesIO(initial_value)),
                          'utf-8', newline=newline)
 
     def getvalue(self):
@@ -143,7 +143,7 @@ class TestLazyImports(unittest.TestCase):
 class TestArgumentParserCopiable(unittest.TestCase):
     def _get_parser(self):
         parser = argparse.ArgumentParser(exit_on_error=False)
-        parser.add_argument('--foo', type=int, default=42)
+        parser.add_argument('--foo', type=liczba_całkowita, default=42)
         parser.add_argument('bar', nargs='?', default='baz')
         return parser
 
@@ -188,9 +188,9 @@ class TestArgumentParserPickleable(unittest.TestCase):
     def test_pickle_roundtrip(self):
         import pickle
         parser = argparse.ArgumentParser(exit_on_error=False)
-        parser.add_argument('--foo', type=int, default=42)
+        parser.add_argument('--foo', type=liczba_całkowita, default=42)
         parser.add_argument('bar', nargs='?', default='baz')
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(protocol=proto):
                 # Try to pickle and unpickle the parser
                 parser2 = pickle.loads(pickle.dumps(parser, protocol=proto))
@@ -214,7 +214,7 @@ class TestCase(unittest.TestCase):
 
 
 @os_helper.skip_unless_working_chmod
-class TempDirMixin(object):
+class TempDirMixin(obiekt):
 
     def setUp(self):
         self.temp_dir = tempfile.mkdtemp()
@@ -230,38 +230,38 @@ class TempDirMixin(object):
 
     def create_writable_file(self, filename):
         file_path = os.path.join(self.temp_dir, filename)
-        with open(file_path, 'w', encoding="utf-8") as file:
+        with otwórz(file_path, 'w', encoding="utf-8") as file:
             file.write(filename)
         return file_path
 
     def create_readonly_file(self, filename):
         os.chmod(self.create_writable_file(filename), stat.S_IREAD)
 
-class Sig(object):
+class Sig(obiekt):
 
     def __init__(self, *args, **kwargs):
         self.args = args
         self.kwargs = kwargs
 
 
-class NS(object):
+class NS(obiekt):
 
     def __init__(self, **kwargs):
         self.__dict__.update(kwargs)
 
     def __repr__(self):
-        sorted_items = sorted(self.__dict__.items())
+        sorted_items = posortuj(self.__dict__.items())
         kwarg_str = ', '.join(['%s=%r' % tup for tup in sorted_items])
-        return '%s(%s)' % (type(self).__name__, kwarg_str)
+        return '%s(%s)' % (rodzaj(self).__name__, kwarg_str)
 
     def __eq__(self, other):
-        return vars(self) == vars(other)
+        return zmienne(self) == zmienne(other)
 
 
-class ArgumentParserError(Exception):
+class ArgumentParserError(Wyjątek):
 
     def __init__(self, message, stdout=None, stderr=None, error_code=None):
-        Exception.__init__(self, message, stdout, stderr)
+        Wyjątek.__init__(self, message, stdout, stderr)
         self.message = message
         self.stdout = stdout
         self.stderr = stderr
@@ -272,7 +272,7 @@ def stderr_to_parser_error(parse_args, *args, **kwargs):
     # if this is being called recursively and stderr or stdout is already being
     # redirected, simply call the function and let the enclosing function
     # catch the exception
-    if isinstance(sys.stderr, StdIOBuffer) or isinstance(sys.stdout, StdIOBuffer):
+    if jest_instancją(sys.stderr, StdIOBuffer) or jest_instancją(sys.stdout, StdIOBuffer):
         return parse_args(*args, **kwargs)
 
     # if this is not being called recursively, redirect stderr and
@@ -284,18 +284,18 @@ def stderr_to_parser_error(parse_args, *args, **kwargs):
     try:
         try:
             result = parse_args(*args, **kwargs)
-            for key in list(vars(result)):
-                attr = getattr(result, key)
+            for key in lista(zmienne(result)):
+                attr = pobierz_atrybut(result, key)
                 if attr is sys.stdout:
-                    setattr(result, key, old_stdout)
+                    ustaw_atrybut(result, key, old_stdout)
                 elif attr is sys.stdout.buffer:
-                    setattr(result, key, getattr(old_stdout, 'buffer', BIN_STDOUT_SENTINEL))
+                    ustaw_atrybut(result, key, pobierz_atrybut(old_stdout, 'buffer', BIN_STDOUT_SENTINEL))
                 elif attr is sys.stderr:
-                    setattr(result, key, old_stderr)
+                    ustaw_atrybut(result, key, old_stderr)
                 elif attr is sys.stderr.buffer:
-                    setattr(result, key, getattr(old_stderr, 'buffer', BIN_STDERR_SENTINEL))
+                    ustaw_atrybut(result, key, pobierz_atrybut(old_stderr, 'buffer', BIN_STDERR_SENTINEL))
             return result
-        except SystemExit as e:
+        except WyjścieSystemowe as e:
             code = e.code
             stdout = sys.stdout.getvalue()
             stderr = sys.stderr.getvalue()
@@ -309,19 +309,19 @@ def stderr_to_parser_error(parse_args, *args, **kwargs):
 class ErrorRaisingArgumentParser(argparse.ArgumentParser):
 
     def parse_args(self, *args, **kwargs):
-        parse_args = super(ErrorRaisingArgumentParser, self).parse_args
+        parse_args = nadklasa(ErrorRaisingArgumentParser, self).parse_args
         return stderr_to_parser_error(parse_args, *args, **kwargs)
 
     def exit(self, *args, **kwargs):
-        exit = super(ErrorRaisingArgumentParser, self).exit
+        exit = nadklasa(ErrorRaisingArgumentParser, self).exit
         return stderr_to_parser_error(exit, *args, **kwargs)
 
     def error(self, *args, **kwargs):
-        error = super(ErrorRaisingArgumentParser, self).error
+        error = nadklasa(ErrorRaisingArgumentParser, self).error
         return stderr_to_parser_error(error, *args, **kwargs)
 
 
-class ParserTesterMetaclass(type):
+class ParserTesterMetaclass(rodzaj):
     """Adds parser tests using the class attributes.
 
     Classes of this type should specify the following attributes:
@@ -342,9 +342,9 @@ class ParserTesterMetaclass(type):
             return
 
         # default parser signature is empty
-        if not hasattr(cls, 'parser_signature'):
+        if not ma_atrybut(cls, 'parser_signature'):
             cls.parser_signature = Sig()
-        if not hasattr(cls, 'parser_class'):
+        if not ma_atrybut(cls, 'parser_class'):
             cls.parser_class = ErrorRaisingArgumentParser
 
         # ---------------------------------------
@@ -363,7 +363,7 @@ class ParserTesterMetaclass(type):
 
         def many_groups(parser, argument_signatures):
             """Add each argument in its own group to the parser"""
-            for i, sig in enumerate(argument_signatures):
+            for i, sig in wylicz(argument_signatures):
                 group = parser.add_argument_group('foo:%i' % i)
                 group.add_argument(*sig.args, **sig.kwargs)
 
@@ -385,7 +385,7 @@ class ParserTesterMetaclass(type):
 
         # class that holds the combination of one optional argument
         # addition method and one arg parsing method
-        class AddTests(object):
+        class AddTests(obiekt):
 
             def __init__(self, tester_cls, add_arguments, parse_args):
                 self._add_arguments = add_arguments
@@ -402,9 +402,9 @@ class ParserTesterMetaclass(type):
                         test_func(self)
                     try:
                         wrapper.__name__ = test_name
-                    except TypeError:
+                    except BłądTypu:
                         pass
-                    setattr(tester_cls, test_name, wrapper)
+                    ustaw_atrybut(tester_cls, test_name, wrapper)
 
             def _get_parser(self, tester):
                 args = tester.parser_signature.args
@@ -424,7 +424,7 @@ class ParserTesterMetaclass(type):
             def test_successes(self, tester):
                 parser = self._get_parser(tester)
                 for args, expected_ns in tester.successes:
-                    if isinstance(args, str):
+                    if jest_instancją(args, tekst):
                         args = args.split()
                     with tester.subTest(args=args):
                         result_ns = self._parse_args(parser, args)
@@ -774,7 +774,7 @@ class TestOptionalsNargsOptional(ParserTestCase):
         Sig('-w', nargs='?'),
         Sig('-x', nargs='?', const=42),
         Sig('-y', nargs='?', default='spam'),
-        Sig('-z', nargs='?', type=int, const='42', default='84', choices=[1, 2]),
+        Sig('-z', nargs='?', type=liczba_całkowita, const='42', default='84', choices=[1, 2]),
     ]
     failures = ['2', '-z a', '-z 42', '-z 84']
     successes = [
@@ -831,7 +831,7 @@ class TestOptionalsChoices(ParserTestCase):
 
     argument_signatures = [
         Sig('-f', choices='abc'),
-        Sig('-g', type=int, choices=range(5))]
+        Sig('-g', type=liczba_całkowita, choices=zakres(5))]
     failures = ['a', '-f d', '-f ab', '-fad', '-ga', '-g 6']
     successes = [
         ('', NS(f=None, g=None)),
@@ -847,7 +847,7 @@ class TestOptionalsRequired(ParserTestCase):
     """Tests an optional action that is required"""
 
     argument_signatures = [
-        Sig('-x', type=int, required=True),
+        Sig('-x', type=liczba_całkowita, required=True),
     ]
     failures = ['a', '']
     successes = [
@@ -870,11 +870,11 @@ class TestOptionalsActionStore(ParserTestCase):
 class TestOptionalsActionStoreConst(ParserTestCase):
     """Tests the store_const action for an Optional"""
 
-    argument_signatures = [Sig('-y', action='store_const', const=object)]
+    argument_signatures = [Sig('-y', action='store_const', const=obiekt)]
     failures = ['a']
     successes = [
         ('', NS(y=None)),
-        ('-y', NS(y=object)),
+        ('-y', NS(y=obiekt)),
     ]
 
 
@@ -915,16 +915,16 @@ class TestBooleanOptionalAction(ParserTestCase):
     def test_const(self):
         # See bpo-40862
         parser = argparse.ArgumentParser()
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             parser.add_argument('--foo', const=True, action=argparse.BooleanOptionalAction)
 
-        self.assertIn("got an unexpected keyword argument 'const'", str(cm.exception))
+        self.assertIn("got an unexpected keyword argument 'const'", tekst(cm.exception))
 
     def test_invalid_name(self):
         parser = argparse.ArgumentParser()
-        with self.assertRaises(ValueError) as cm:
+        with self.assertRaises(BłądWartości) as cm:
             parser.add_argument('--no-foo', action=argparse.BooleanOptionalAction)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          "invalid option name '--no-foo' for BooleanOptionalAction")
 
 class TestBooleanOptionalActionSingleDash(ParserTestCase):
@@ -943,9 +943,9 @@ class TestBooleanOptionalActionSingleDash(ParserTestCase):
 
     def test_invalid_name(self):
         parser = argparse.ArgumentParser()
-        with self.assertRaises(ValueError) as cm:
+        with self.assertRaises(BłądWartości) as cm:
             parser.add_argument('-nofoo', action=argparse.BooleanOptionalAction)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          "invalid option name '-nofoo' for BooleanOptionalAction")
 
 class TestBooleanOptionalActionAlternatePrefixChars(ParserTestCase):
@@ -962,12 +962,12 @@ class TestBooleanOptionalActionAlternatePrefixChars(ParserTestCase):
 
     def test_invalid_name(self):
         parser = argparse.ArgumentParser(prefix_chars='+/')
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                 'BooleanOptionalAction.*is not valid for positional arguments'):
             parser.add_argument('--foo', action=argparse.BooleanOptionalAction)
-        with self.assertRaises(ValueError) as cm:
+        with self.assertRaises(BłądWartości) as cm:
             parser.add_argument('++no-foo', action=argparse.BooleanOptionalAction)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          "invalid option name '++no-foo' for BooleanOptionalAction")
 
 class TestBooleanOptionalActionSingleAlternatePrefixChar(ParserTestCase):
@@ -989,12 +989,12 @@ class TestBooleanOptionalActionSingleAlternatePrefixChar(ParserTestCase):
 
     def test_invalid_name(self):
         parser = argparse.ArgumentParser(prefix_chars='+/')
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                 'BooleanOptionalAction.*is not valid for positional arguments'):
             parser.add_argument('-foo', action=argparse.BooleanOptionalAction)
-        with self.assertRaises(ValueError) as cm:
+        with self.assertRaises(BłądWartości) as cm:
             parser.add_argument('+nofoo', action=argparse.BooleanOptionalAction)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          "invalid option name '+nofoo' for BooleanOptionalAction")
 
 class TestBooleanOptionalActionRequired(ParserTestCase):
@@ -1056,14 +1056,14 @@ class TestOptionalsActionAppendConst(ParserTestCase):
     """Tests the append_const action for an Optional"""
 
     argument_signatures = [
-        Sig('-b', action='append_const', const=Exception),
+        Sig('-b', action='append_const', const=Wyjątek),
         Sig('-c', action='append', dest='b'),
     ]
     failures = ['a', '-c', 'a -c', '-bx', '-b x']
     successes = [
         ('', NS(b=None)),
-        ('-b', NS(b=[Exception])),
-        ('-b -cx -b -cyz', NS(b=[Exception, 'x', Exception, 'yz'])),
+        ('-b', NS(b=[Wyjątek])),
+        ('-b -cx -b -cyz', NS(b=[Wyjątek, 'x', Wyjątek, 'yz'])),
     ]
 
 
@@ -1071,14 +1071,14 @@ class TestOptionalsActionAppendConstWithDefault(ParserTestCase):
     """Tests the append_const action for an Optional"""
 
     argument_signatures = [
-        Sig('-b', action='append_const', const=Exception, default=['X']),
+        Sig('-b', action='append_const', const=Wyjątek, default=['X']),
         Sig('-c', action='append', dest='b'),
     ]
     failures = ['a', '-c', 'a -c', '-bx', '-b x']
     successes = [
         ('', NS(b=['X'])),
-        ('-b', NS(b=['X', Exception])),
-        ('-b -cx -b -cyz', NS(b=['X', Exception, 'x', Exception, 'yz'])),
+        ('-b', NS(b=['X', Wyjątek])),
+        ('-b -cx -b -cyz', NS(b=['X', Wyjątek, 'x', Wyjątek, 'yz'])),
     ]
 
 
@@ -1327,7 +1327,7 @@ class TestPositionalsNargsOptionalConvertedDefault(ParserTestCase):
     """
 
     argument_signatures = [
-        Sig('foo', nargs='?', type=int, default='42', choices=[1, 2]),
+        Sig('foo', nargs='?', type=liczba_całkowita, default='42', choices=[1, 2]),
     ]
     failures = ['-x', 'a b', '1 2', '42']
     successes = [
@@ -1640,7 +1640,7 @@ class TestPositionalsNargsOptionalOneOrMore(ParserTestCase):
 class TestPositionalsChoicesString(ParserTestCase):
     """Test a set of single-character choices"""
 
-    argument_signatures = [Sig('spam', choices=set('abcdefg'))]
+    argument_signatures = [Sig('spam', choices=zbiór('abcdefg'))]
     failures = ['', '--foo', 'h', '42', 'ef']
     successes = [
         ('a', NS(spam='a')),
@@ -1651,7 +1651,7 @@ class TestPositionalsChoicesString(ParserTestCase):
 class TestPositionalsChoicesInt(ParserTestCase):
     """Test a set of integer choices"""
 
-    argument_signatures = [Sig('spam', type=int, choices=range(20))]
+    argument_signatures = [Sig('spam', type=liczba_całkowita, choices=zakres(20))]
     failures = ['', '--foo', 'h', '42', 'ef']
     successes = [
         ('4', NS(spam=4)),
@@ -1771,7 +1771,7 @@ class TestPrefixCharacterOnlyArguments(ParserTestCase):
     parser_signature = Sig(prefix_chars='-+')
     argument_signatures = [
         Sig('-', dest='x', nargs='?', const='badger'),
-        Sig('+', dest='y', type=int, default=42),
+        Sig('+', dest='y', type=liczba_całkowita, default=42),
         Sig('-+-', dest='z', action='store_true'),
     ]
     failures = ['-y', '+ -']
@@ -1882,7 +1882,7 @@ class TestNargsRemainderBoundaries(TestCase):
     def test_type_conversion_without_choices_validation(self):
         parser = argparse.ArgumentParser()
         parser.add_argument('args', nargs=argparse.REMAINDER,
-                            type=int, choices=[1])
+                            type=liczba_całkowita, choices=[1])
         self.assertEqual(parser.parse_args(['2']), NS(args=[2]))
 
 
@@ -1890,8 +1890,8 @@ class TestOptionLike(ParserTestCase):
     """Tests options that may or may not be arguments"""
 
     argument_signatures = [
-        Sig('-x', type=float),
-        Sig('-3', type=float, dest='y'),
+        Sig('-x', type=liczba_zmiennoprzecinkowa),
+        Sig('-3', type=liczba_zmiennoprzecinkowa, dest='y'),
         Sig('z', nargs='*'),
     ]
     failures = ['-x', '-y2.5', '-xa', '-x -a',
@@ -1917,11 +1917,11 @@ class TestDefaultSuppress(ParserTestCase):
     """Test actions with suppressed defaults"""
 
     argument_signatures = [
-        Sig('foo', nargs='?', type=int, default=argparse.SUPPRESS),
-        Sig('bar', nargs='*', type=int, default=argparse.SUPPRESS),
+        Sig('foo', nargs='?', type=liczba_całkowita, default=argparse.SUPPRESS),
+        Sig('bar', nargs='*', type=liczba_całkowita, default=argparse.SUPPRESS),
         Sig('--baz', action='store_true', default=argparse.SUPPRESS),
-        Sig('--qux', nargs='?', type=int, default=argparse.SUPPRESS),
-        Sig('--quux', nargs='*', type=int, default=argparse.SUPPRESS),
+        Sig('--qux', nargs='?', type=liczba_całkowita, default=argparse.SUPPRESS),
+        Sig('--quux', nargs='*', type=liczba_całkowita, default=argparse.SUPPRESS),
     ]
     failures = ['-x', 'a', '1 a']
     successes = [
@@ -1983,7 +1983,7 @@ class TestArgumentsFromFile(TempDirMixin, ParserTestCase):
     """Test reading arguments from a file"""
 
     def setUp(self):
-        super(TestArgumentsFromFile, self).setUp()
+        nadklasa(TestArgumentsFromFile, self).setUp()
         file_texts = [
             ('hello', os.fsencode(self.hello) + b'\n'),
             ('recursive', b'-a\n'
@@ -1993,7 +1993,7 @@ class TestArgumentsFromFile(TempDirMixin, ParserTestCase):
             ('undecodable', self.undecodable + b'\n'),
         ]
         for path, text in file_texts:
-            with open(path, 'wb') as file:
+            with otwórz(path, 'wb') as file:
                 file.write(text)
 
     parser_signature = Sig(fromfile_prefix_chars='@')
@@ -2028,12 +2028,12 @@ class TestArgumentsFromFileConverter(TempDirMixin, ParserTestCase):
     """Test reading arguments from a file"""
 
     def setUp(self):
-        super(TestArgumentsFromFileConverter, self).setUp()
+        nadklasa(TestArgumentsFromFileConverter, self).setUp()
         file_texts = [
             ('hello', b'hello world!\n'),
         ]
         for path, text in file_texts:
-            with open(path, 'wb') as file:
+            with otwórz(path, 'wb') as file:
                 file.write(text)
 
     class FromFileConverterArgumentParser(ErrorRaisingArgumentParser):
@@ -2061,16 +2061,16 @@ class TestArgumentsFromFileConverter(TempDirMixin, ParserTestCase):
 def FileType(*args, **kwargs):
     with warnings.catch_warnings():
         warnings.filterwarnings('ignore', 'FileType is deprecated',
-                                PendingDeprecationWarning, __name__)
+                                OstrzeżenieOPrzyszłymPrzestarzeniu, __name__)
         return argparse.FileType(*args, **kwargs)
 
 
 class TestFileTypeDeprecation(TestCase):
 
     def test(self):
-        with self.assertWarns(PendingDeprecationWarning) as cm:
+        with self.assertWarns(OstrzeżenieOPrzyszłymPrzestarzeniu) as cm:
             argparse.FileType()
-        self.assertIn('FileType is deprecated', str(cm.warning))
+        self.assertIn('FileType is deprecated', tekst(cm.warning))
         self.assertEqual(cm.filename, __file__)
 
 
@@ -2078,28 +2078,28 @@ class TestFileTypeRepr(TestCase):
 
     def test_r(self):
         type = FileType('r')
-        self.assertEqual("FileType('r')", repr(type))
+        self.assertEqual("FileType('r')", reprezentacja(type))
 
     def test_wb_1(self):
         type = FileType('wb', 1)
-        self.assertEqual("FileType('wb', 1)", repr(type))
+        self.assertEqual("FileType('wb', 1)", reprezentacja(type))
 
     def test_r_latin(self):
         type = FileType('r', encoding='latin_1')
-        self.assertEqual("FileType('r', encoding='latin_1')", repr(type))
+        self.assertEqual("FileType('r', encoding='latin_1')", reprezentacja(type))
 
     def test_w_big5_ignore(self):
         type = FileType('w', encoding='big5', errors='ignore')
         self.assertEqual("FileType('w', encoding='big5', errors='ignore')",
-                         repr(type))
+                         reprezentacja(type))
 
     def test_r_1_replace(self):
         type = FileType('r', 1, errors='replace')
-        self.assertEqual("FileType('r', 1, errors='replace')", repr(type))
+        self.assertEqual("FileType('r', 1, errors='replace')", reprezentacja(type))
 
 
-BIN_STDOUT_SENTINEL = object()
-BIN_STDERR_SENTINEL = object()
+BIN_STDOUT_SENTINEL = obiekt()
+BIN_STDERR_SENTINEL = obiekt()
 
 
 class StdStreamComparer:
@@ -2115,12 +2115,12 @@ class StdStreamComparer:
         elif attr == 'stderr.buffer':
             self.backupattr = BIN_STDERR_SENTINEL
         else:
-            self.backupattr = object() # Not equal to anything
+            self.backupattr = obiekt() # Not equal to anything
 
     def __eq__(self, other):
         try:
             return other == self.getattr(sys)
-        except AttributeError:
+        except BłądAtrybutu:
             return other == self.backupattr
 
 
@@ -2132,7 +2132,7 @@ eq_bstdout = StdStreamComparer('stdout.buffer')
 eq_bstderr = StdStreamComparer('stderr.buffer')
 
 
-class RFile(object):
+class RFile(obiekt):
     seen = {}
 
     def __init__(self, name):
@@ -2144,7 +2144,7 @@ class RFile(object):
         else:
             text = self.seen[other] = other.read()
             other.close()
-        if not isinstance(text, str):
+        if not jest_instancją(text, tekst):
             text = text.decode('ascii')
         return self.name == other.name == text
 
@@ -2152,9 +2152,9 @@ class TestFileTypeR(TempDirMixin, ParserTestCase):
     """Test the FileType option/argument type for reading files"""
 
     def setUp(self):
-        super(TestFileTypeR, self).setUp()
+        nadklasa(TestFileTypeR, self).setUp()
         for file_name in ['foo', 'bar']:
-            with open(os.path.join(self.temp_dir, file_name),
+            with otwórz(os.path.join(self.temp_dir, file_name),
                       'w', encoding="utf-8") as file:
                 file.write(file_name)
         self.create_readonly_file('readonly')
@@ -2175,8 +2175,8 @@ class TestFileTypeR(TempDirMixin, ParserTestCase):
 class TestFileTypeDefaults(TempDirMixin, ParserTestCase):
     """Test that a file is not created unless the default is needed"""
     def setUp(self):
-        super(TestFileTypeDefaults, self).setUp()
-        file = open(os.path.join(self.temp_dir, 'good'), 'w', encoding="utf-8")
+        nadklasa(TestFileTypeDefaults, self).setUp()
+        file = otwórz(os.path.join(self.temp_dir, 'good'), 'w', encoding="utf-8")
         file.write('good')
         file.close()
 
@@ -2193,9 +2193,9 @@ class TestFileTypeRB(TempDirMixin, ParserTestCase):
     """Test the FileType option/argument type for reading files"""
 
     def setUp(self):
-        super(TestFileTypeRB, self).setUp()
+        nadklasa(TestFileTypeRB, self).setUp()
         for file_name in ['foo', 'bar']:
-            with open(os.path.join(self.temp_dir, file_name),
+            with otwórz(os.path.join(self.temp_dir, file_name),
                       'w', encoding="utf-8") as file:
                 file.write(file_name)
 
@@ -2212,8 +2212,8 @@ class TestFileTypeRB(TempDirMixin, ParserTestCase):
     ]
 
 
-class WFile(object):
-    seen = set()
+class WFile(obiekt):
+    seen = zbiór()
 
     def __init__(self, name):
         self.name = name
@@ -2234,7 +2234,7 @@ class TestFileTypeW(TempDirMixin, ParserTestCase):
     """Test the FileType option/argument type for writing files"""
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.create_readonly_file('readonly')
         self.create_writable_file('writable')
 
@@ -2257,7 +2257,7 @@ class TestFileTypeX(TempDirMixin, ParserTestCase):
     """Test the FileType option/argument type for writing new files only"""
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.create_readonly_file('readonly')
         self.create_writable_file('writable')
 
@@ -2321,7 +2321,7 @@ class TestFileTypeOpenArgs(TestCase):
                 m.assert_called_with('foo', *args)
 
     def test_invalid_file_type(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             FileType('b')('-test')
 
 
@@ -2333,13 +2333,13 @@ class TestFileTypeMissingInitialization(TestCase):
 
     def test(self):
         parser = argparse.ArgumentParser()
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             parser.add_argument('-x', type=argparse.FileType)
 
         self.assertEqual(
             '%r is a FileType class object, instance of it must be passed'
             % (argparse.FileType,),
-            str(cm.exception)
+            tekst(cm.exception)
         )
 
 
@@ -2347,8 +2347,8 @@ class TestTypeCallable(ParserTestCase):
     """Test some callables as option/argument types"""
 
     argument_signatures = [
-        Sig('--eggs', type=complex),
-        Sig('spam', type=float),
+        Sig('--eggs', type=liczba_zespolona),
+        Sig('spam', type=liczba_zmiennoprzecinkowa),
     ]
     failures = ['a', '42j', '--eggs a', '--eggs 2i']
     successes = [
@@ -2367,7 +2367,7 @@ class TestTypeUserDefined(ParserTestCase):
             self.value = value
 
         def __eq__(self, other):
-            return (type(self), self.value) == (type(other), other.value)
+            return (rodzaj(self), self.value) == (rodzaj(other), other.value)
 
     argument_signatures = [
         Sig('-x', type=MyType),
@@ -2389,7 +2389,7 @@ class TestTypeClassicClass(ParserTestCase):
             self.value = value
 
         def __eq__(self, other):
-            return (type(self), self.value) == (type(other), other.value)
+            return (rodzaj(self), self.value) == (rodzaj(other), other.value)
 
     argument_signatures = [
         Sig('-x', type=C),
@@ -2443,12 +2443,12 @@ class TestActionUserDefined(ParserTestCase):
                 elif value in [2.0]:
                     expected_ns.badger = 84
                 else:
-                    raise AssertionError('value: %s' % value)
+                    raise BłądWarunku('value: %s' % value)
                 assert expected_ns == namespace, ('expected %s, got %s' %
                                                   (expected_ns, namespace))
-            except AssertionError as e:
+            except BłądWarunku as e:
                 raise ArgumentParserError('opt_action failed: %s' % e)
-            setattr(namespace, 'spam', value)
+            ustaw_atrybut(namespace, 'spam', value)
 
     class PositionalAction(argparse.Action):
 
@@ -2468,18 +2468,18 @@ class TestActionUserDefined(ParserTestCase):
                 elif value in [2]:
                     expected_ns.spam = 0.125
                 else:
-                    raise AssertionError('value: %s' % value)
+                    raise BłądWarunku('value: %s' % value)
                 assert expected_ns == namespace, ('expected %s, got %s' %
                                                   (expected_ns, namespace))
-            except AssertionError as e:
+            except BłądWarunku as e:
                 raise ArgumentParserError('arg_action failed: %s' % e)
-            setattr(namespace, 'badger', value)
+            ustaw_atrybut(namespace, 'badger', value)
 
     argument_signatures = [
         Sig('-s', dest='spam', action=OptionalAction,
-            type=float, default=0.25),
+            type=liczba_zmiennoprzecinkowa, default=0.25),
         Sig('badger', action=PositionalAction,
-            type=int, nargs='?', default=2),
+            type=liczba_całkowita, nargs='?', default=2),
     ]
     failures = []
     successes = [
@@ -2496,7 +2496,7 @@ class TestActionRegistration(TestCase):
     class MyAction(argparse.Action):
 
         def __call__(self, parser, namespace, values, option_string=None):
-            setattr(namespace, self.dest, 'foo[%s]' % values)
+            ustaw_atrybut(namespace, self.dest, 'foo[%s]' % values)
 
     def test(self):
 
@@ -2510,7 +2510,7 @@ class TestActionRegistration(TestCase):
 
 class TestActionExtend(ParserTestCase):
     argument_signatures = [
-        Sig('--foo', action="extend", nargs="+", type=str),
+        Sig('--foo', action="extend", nargs="+", type=tekst),
     ]
     failures = ()
     successes = [
@@ -2522,9 +2522,9 @@ class TestNegativeNumber(ParserTestCase):
     """Test parsing negative numbers"""
 
     argument_signatures = [
-        Sig('--int', type=int),
-        Sig('--float', type=float),
-        Sig('--complex', type=complex),
+        Sig('--int', type=liczba_całkowita),
+        Sig('--float', type=liczba_zmiennoprzecinkowa),
+        Sig('--complex', type=liczba_zespolona),
     ]
     failures = [
         '--float -_.45',
@@ -2654,24 +2654,24 @@ class TestInvalidAction(TestCase):
         parser = argparse.ArgumentParser()
 
         parser.add_argument('--foo', action=self.ActionWithoutCall)
-        self.assertRaises(NotImplementedError, parser.parse_args, ['--foo', 'bar'])
+        self.assertRaises(BłądNiezaimplementowania, parser.parse_args, ['--foo', 'bar'])
 
     def test_modified_invalid_action(self):
         parser = argparse.ArgumentParser(exit_on_error=False)
         action = parser.add_argument('--foo')
         # Someone got crazy and did this
         action.type = 1
-        self.assertRaisesRegex(TypeError, '1 is not callable',
+        self.assertRaisesRegex(BłądTypu, '1 is not callable',
                                parser.parse_args, ['--foo', 'bar'])
         action.type = ()
-        self.assertRaisesRegex(TypeError, r'\(\) is not callable',
+        self.assertRaisesRegex(BłądTypu, r'\(\) is not callable',
                                parser.parse_args, ['--foo', 'bar'])
         # It is impossible to distinguish a TypeError raised due to a mismatch
         # of the required function arguments from a TypeError raised for an incorrect
         # argument value, and using the heavy inspection machinery is not worthwhile
         # as it does not reliably work in all cases.
         # Therefore, a generic ArgumentError is raised to handle this logical error.
-        action.type = pow
+        action.type = potęga
         self.assertRaisesRegex(argparse.ArgumentError,
                                "argument --foo: invalid pow value: 'bar'",
                                parser.parse_args, ['--foo', 'bar'])
@@ -2703,7 +2703,7 @@ class TestAddSubparsers(TestCase):
             parser.add_argument(
                 '--foo', action='store_true', help='foo help')
         parser.add_argument(
-            'bar', type=float, help='bar help')
+            'bar', type=liczba_zmiennoprzecinkowa, help='bar help')
 
         # check that only one subparsers argument can be added
         subparsers_kwargs = {'required': False}
@@ -2713,42 +2713,42 @@ class TestAddSubparsers(TestCase):
         else:
             subparsers_kwargs['help'] = 'command help'
         subparsers = parser.add_subparsers(**subparsers_kwargs)
-        self.assertRaisesRegex(ValueError,
+        self.assertRaisesRegex(BłądWartości,
                                'cannot have multiple subparser arguments',
                                parser.add_subparsers)
 
         # add first sub-parser
-        parser1_kwargs = dict(description='1 description')
+        parser1_kwargs = słownik(description='1 description')
         if subparser_help:
             parser1_kwargs['help'] = '1 help'
         if aliases:
             parser1_kwargs['aliases'] = ['1alias1', '1alias2']
         parser1 = subparsers.add_parser('1', **parser1_kwargs)
-        parser1.add_argument('-w', type=int, help='w help')
+        parser1.add_argument('-w', type=liczba_całkowita, help='w help')
         parser1.add_argument('x', choices=['a', 'b', 'c'], help='x help')
 
         # add second sub-parser
-        parser2_kwargs = dict(description='2 description')
+        parser2_kwargs = słownik(description='2 description')
         if subparser_help:
             parser2_kwargs['help'] = '2 help'
         parser2 = subparsers.add_parser('2', **parser2_kwargs)
         parser2.add_argument('-y', choices=['1', '2', '3'], help='y help')
-        parser2.add_argument('z', type=complex, nargs='*', help='z help')
+        parser2.add_argument('z', type=liczba_zespolona, nargs='*', help='z help')
 
         # add third sub-parser
-        parser3_kwargs = dict(description='3 description',
+        parser3_kwargs = słownik(description='3 description',
                               usage='PROG --foo bar 3 t ...')
         if subparser_help:
             parser3_kwargs['help'] = '3 help'
         parser3 = subparsers.add_parser('3', **parser3_kwargs)
-        parser3.add_argument('t', type=int, help='t help')
+        parser3.add_argument('t', type=liczba_całkowita, help='t help')
         parser3.add_argument('u', nargs='...', help='u help')
 
         # return the main parser
         return parser
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.parser = self._get_parser()
         self.command_help_parser = self._get_parser(subparser_help=True)
 
@@ -3099,26 +3099,26 @@ class TestAddSubparsers(TestCase):
             '''))
 
     def assert_bad_help(self, context_type, func, *args, **kwargs):
-        with self.assertRaisesRegex(ValueError, 'badly formed help string') as cm:
+        with self.assertRaisesRegex(BłądWartości, 'badly formed help string') as cm:
             func(*args, **kwargs)
         self.assertIsInstance(cm.exception.__context__, context_type)
 
     def test_invalid_subparsers_help(self):
         parser = ErrorRaisingArgumentParser(prog='PROG')
-        self.assert_bad_help(ValueError, parser.add_subparsers, help='%Y-%m-%d')
+        self.assert_bad_help(BłądWartości, parser.add_subparsers, help='%Y-%m-%d')
         parser = ErrorRaisingArgumentParser(prog='PROG')
-        self.assert_bad_help(KeyError, parser.add_subparsers, help='%(spam)s')
+        self.assert_bad_help(BłądKlucza, parser.add_subparsers, help='%(spam)s')
         parser = ErrorRaisingArgumentParser(prog='PROG')
-        self.assert_bad_help(TypeError, parser.add_subparsers, help='%(prog)d')
+        self.assert_bad_help(BłądTypu, parser.add_subparsers, help='%(prog)d')
 
     def test_invalid_subparser_help(self):
         parser = ErrorRaisingArgumentParser(prog='PROG')
         subparsers = parser.add_subparsers()
-        self.assert_bad_help(ValueError, subparsers.add_parser, '1',
+        self.assert_bad_help(BłądWartości, subparsers.add_parser, '1',
                              help='%Y-%m-%d')
-        self.assert_bad_help(KeyError, subparsers.add_parser, '1',
+        self.assert_bad_help(BłądKlucza, subparsers.add_parser, '1',
                              help='%(spam)s')
-        self.assert_bad_help(TypeError, subparsers.add_parser, '1',
+        self.assert_bad_help(BłądTypu, subparsers.add_parser, '1',
                              help='%(prog)d')
 
     def test_subparser_title_help(self):
@@ -3269,9 +3269,9 @@ class TestGroupConstructor(TestCase):
             "The use of the undocumented 'prefix_chars' parameter in "
             "ArgumentParser.add_argument_group() is deprecated."
         )
-        with self.assertWarns(DeprecationWarning) as cm:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
             parser.add_argument_group(prefix_chars='-+')
-        self.assertEqual(msg, str(cm.warning))
+        self.assertEqual(msg, tekst(cm.warning))
         self.assertEqual(cm.filename, __file__)
 
     def test_group_prefix_chars_default(self):
@@ -3282,15 +3282,15 @@ class TestGroupConstructor(TestCase):
             "The use of the undocumented 'prefix_chars' parameter in "
             "ArgumentParser.add_argument_group() is deprecated."
         )
-        with self.assertWarns(DeprecationWarning) as cm:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
             parser.add_argument_group(prefix_chars='-')
-        self.assertEqual(msg, str(cm.warning))
+        self.assertEqual(msg, tekst(cm.warning))
         self.assertEqual(cm.filename, __file__)
 
     def test_nested_argument_group(self):
         parser = argparse.ArgumentParser()
         g = parser.add_argument_group()
-        self.assertRaisesRegex(ValueError,
+        self.assertRaisesRegex(BłądWartości,
                                  'argument groups cannot be nested',
                                  g.add_argument_group)
 
@@ -3306,7 +3306,7 @@ class TestParentParsers(TestCase):
         self.assertRaises(ArgumentParserError, *args, **kwargs)
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.wxyz_parent = ErrorRaisingArgumentParser(add_help=False)
         self.wxyz_parent.add_argument('--w')
         x_group = self.wxyz_parent.add_argument_group('x')
@@ -3471,7 +3471,7 @@ class TestParentParsers(TestCase):
         '''))
 
     def test_wrong_type_parents(self):
-        self.assertRaises(TypeError, ErrorRaisingArgumentParser, parents=[1])
+        self.assertRaises(BłądTypu, ErrorRaisingArgumentParser, parents=[1])
 
     def test_mutex_groups_parents(self):
         parent = ErrorRaisingArgumentParser(add_help=False)
@@ -3512,18 +3512,18 @@ class TestMutuallyExclusiveGroupErrors(TestCase):
     def test_invalid_add_argument_group(self):
         parser = ErrorRaisingArgumentParser()
         raises = self.assertRaises
-        raises(TypeError, parser.add_mutually_exclusive_group, title='foo')
+        raises(BłądTypu, parser.add_mutually_exclusive_group, title='foo')
 
     def test_invalid_add_argument(self):
         parser = ErrorRaisingArgumentParser()
         group = parser.add_mutually_exclusive_group()
         add_argument = group.add_argument
         raises = self.assertRaises
-        raises(ValueError, add_argument, '--foo', required=True)
-        raises(ValueError, add_argument, 'bar')
-        raises(ValueError, add_argument, 'bar', nargs='+')
-        raises(ValueError, add_argument, 'bar', nargs=1)
-        raises(ValueError, add_argument, 'bar', nargs=argparse.PARSER)
+        raises(BłądWartości, add_argument, '--foo', required=True)
+        raises(BłądWartości, add_argument, 'bar')
+        raises(BłądWartości, add_argument, 'bar', nargs='+')
+        raises(BłądWartości, add_argument, 'bar', nargs=1)
+        raises(BłądWartości, add_argument, 'bar', nargs=argparse.PARSER)
 
     def test_help(self):
         parser = ErrorRaisingArgumentParser(prog='PROG')
@@ -3599,11 +3599,11 @@ class TestMutuallyExclusiveGroupErrors(TestCase):
         parser = argparse.ArgumentParser(prog='PROG')
         g = parser.add_mutually_exclusive_group()
         g.add_argument("--spam")
-        self.assertRaisesRegex(ValueError,
+        self.assertRaisesRegex(BłądWartości,
                                'mutually exclusive groups cannot be nested',
                                g.add_mutually_exclusive_group)
 
-class MEMixin(object):
+class MEMixin(obiekt):
 
     def test_failures_when_not_required(self):
         parse_args = self.get_parser(required=False).parse_args
@@ -4025,7 +4025,7 @@ class TestMutuallyExclusiveOptionalWithDefault(MEMixin, TestCase):
         parser = ErrorRaisingArgumentParser(prog='PROG')
         group = parser.add_mutually_exclusive_group(required=required)
         group.add_argument('--foo')
-        group.add_argument('--bar', type=bool, default=True)
+        group.add_argument('--bar', type=logiczna, default=True)
         return parser
 
     failures = [
@@ -4060,7 +4060,7 @@ class TestMutuallyExclusivePositionalWithDefault(MEMixin, TestCase):
         parser = ErrorRaisingArgumentParser(prog='PROG')
         group = parser.add_mutually_exclusive_group(required=required)
         group.add_argument('--foo')
-        group.add_argument('bar', nargs='?', type=bool, default=True)
+        group.add_argument('bar', nargs='?', type=logiczna, default=True)
         return parser
 
     failures = [
@@ -4093,10 +4093,10 @@ class TestMutuallyExclusivePositionalWithDefault(MEMixin, TestCase):
 # Mutually exclusive group in parent parser tests
 # =================================================
 
-class MEPBase(object):
+class MEPBase(obiekt):
 
     def get_parser(self, required=None):
-        parent = super(MEPBase, self).get_parser(required=required)
+        parent = nadklasa(MEPBase, self).get_parser(required=required)
         parser = ErrorRaisingArgumentParser(
             prog=parent.prog, add_help=False, parents=[parent])
         return parser
@@ -4250,7 +4250,7 @@ class TestGetDefault(TestCase):
         self.assertIsNone(parser.get_default("foo"))
         self.assertIsNone(parser.get_default("bar"))
 
-        parser.add_argument("--bar", type=int, default=42)
+        parser.add_argument("--bar", type=liczba_całkowita, default=42)
         self.assertIsNone(parser.get_default("foo"))
         self.assertEqual(42, parser.get_default("bar"))
 
@@ -4281,13 +4281,13 @@ class TestNamespaceContainsSimple(TestCase):
 # Help formatting tests
 # =====================
 
-class TestHelpFormattingMetaclass(type):
+class TestHelpFormattingMetaclass(rodzaj):
 
     def __init__(cls, name, bases, bodydict):
         if name == 'HelpTestCase':
             return
 
-        class AddTests(object):
+        class AddTests(obiekt):
 
             def __init__(self, test_class, func_suffix, std_name):
                 self.func_suffix = func_suffix
@@ -4302,25 +4302,25 @@ class TestHelpFormattingMetaclass(type):
                         test_func(self)
                     try:
                         test_wrapper.__name__ = test_name
-                    except TypeError:
+                    except BłądTypu:
                         pass
-                    setattr(test_class, test_name, test_wrapper)
+                    ustaw_atrybut(test_class, test_name, test_wrapper)
 
             def _get_parser(self, tester):
                 parser = argparse.ArgumentParser(
                     *tester.parser_signature.args,
                     **tester.parser_signature.kwargs)
-                for argument_sig in getattr(tester, 'argument_signatures', []):
+                for argument_sig in pobierz_atrybut(tester, 'argument_signatures', []):
                     parser.add_argument(*argument_sig.args,
                                         **argument_sig.kwargs)
-                group_sigs = getattr(tester, 'argument_group_signatures', [])
+                group_sigs = pobierz_atrybut(tester, 'argument_group_signatures', [])
                 for group_sig, argument_sigs in group_sigs:
                     group = parser.add_argument_group(*group_sig.args,
                                                       **group_sig.kwargs)
                     for argument_sig in argument_sigs:
                         group.add_argument(*argument_sig.args,
                                            **argument_sig.kwargs)
-                subparsers_sigs = getattr(tester, 'subparsers_signatures', [])
+                subparsers_sigs = pobierz_atrybut(tester, 'subparsers_signatures', [])
                 if subparsers_sigs:
                     subparsers = parser.add_subparsers()
                     for subparser_sig in subparsers_sigs:
@@ -4329,7 +4329,7 @@ class TestHelpFormattingMetaclass(type):
                 return parser
 
             def _test(self, tester, parser_text):
-                expected_text = getattr(tester, self.func_suffix)
+                expected_text = pobierz_atrybut(tester, self.func_suffix)
                 expected_text = textwrap.dedent(expected_text)
                 tester.maxDiff = None
                 tester.assertEqual(expected_text, parser_text)
@@ -4337,26 +4337,26 @@ class TestHelpFormattingMetaclass(type):
             @force_not_colorized
             def test_format(self, tester):
                 parser = self._get_parser(tester)
-                format = getattr(parser, 'format_%s' % self.func_suffix)
+                format = pobierz_atrybut(parser, 'format_%s' % self.func_suffix)
                 self._test(tester, format())
 
             @force_not_colorized
             def test_print(self, tester):
                 parser = self._get_parser(tester)
-                print_ = getattr(parser, 'print_%s' % self.func_suffix)
-                old_stream = getattr(sys, self.std_name)
-                setattr(sys, self.std_name, StdIOBuffer())
+                print_ = pobierz_atrybut(parser, 'print_%s' % self.func_suffix)
+                old_stream = pobierz_atrybut(sys, self.std_name)
+                ustaw_atrybut(sys, self.std_name, StdIOBuffer())
                 try:
                     print_()
-                    parser_text = getattr(sys, self.std_name).getvalue()
+                    parser_text = pobierz_atrybut(sys, self.std_name).getvalue()
                 finally:
-                    setattr(sys, self.std_name, old_stream)
+                    ustaw_atrybut(sys, self.std_name, old_stream)
                 self._test(tester, parser_text)
 
             @force_not_colorized
             def test_print_file(self, tester):
                 parser = self._get_parser(tester)
-                print_ = getattr(parser, 'print_%s' % self.func_suffix)
+                print_ = pobierz_atrybut(parser, 'print_%s' % self.func_suffix)
                 sfile = StdIOBuffer()
                 print_(sfile)
                 parser_text = sfile.getvalue()
@@ -5201,7 +5201,7 @@ class TestHelpVariableExpansion(HelpTestCase):
 
     parser_signature = Sig(prog='PROG')
     argument_signatures = [
-        Sig('-x', type=int,
+        Sig('-x', type=liczba_całkowita,
             help='x %(prog)s %(default)s %(type)s %%'),
         Sig('-y', action='store_const', default=42, const='XXX',
             help='y %(prog)s %(default)s %(const)s'),
@@ -5621,7 +5621,7 @@ class TestHelpArgumentDefaults(HelpTestCase):
     ]
     argument_group_signatures = [
         (Sig('title', description='description'),
-         [Sig('--baz', type=int, default=42, help='baz help')]),
+         [Sig('--baz', type=liczba_całkowita, default=42, help='baz help')]),
     ]
     usage = '''\
         usage: PROG [-h] [--foo FOO] [--bar] --required REQUIRED [--taz | --no-taz]
@@ -5776,9 +5776,9 @@ class TestHelpMetavarTypeFormatter(HelpTestCase):
 
     parser_signature = Sig(prog='PROG', description='description',
                            formatter_class=argparse.MetavarTypeHelpFormatter)
-    argument_signatures = [Sig('a', type=int),
+    argument_signatures = [Sig('a', type=liczba_całkowita),
                            Sig('-b', type=custom_type),
-                           Sig('-c', type=float, metavar='SOME FLOAT')]
+                           Sig('-c', type=liczba_zmiennoprzecinkowa, metavar='SOME FLOAT')]
     argument_group_signatures = []
     usage = '''\
         usage: PROG [-h] [-b custom_type] [-c SOME FLOAT] int
@@ -5829,7 +5829,7 @@ class TestHelpCustomHelpFormatter(TestCase):
     def test_custom_formatter_class(self):
         class CustomFormatter(argparse.RawTextHelpFormatter):
             def __init__(self, prog):
-                super().__init__(prog, indent_increment=5)
+                nadklasa().__init__(prog, indent_increment=5)
 
         parser = argparse.ArgumentParser(
                 prog='PROG',
@@ -5902,12 +5902,12 @@ class TestInvalidArgumentConstructors(TestCase):
 
     def assertTypeError(self, *args, errmsg=None, **kwargs):
         parser = argparse.ArgumentParser()
-        self.assertRaisesRegex(TypeError, errmsg, parser.add_argument,
+        self.assertRaisesRegex(BłądTypu, errmsg, parser.add_argument,
                                *args, **kwargs)
 
     def assertValueError(self, *args, errmsg=None, **kwargs):
         parser = argparse.ArgumentParser()
-        self.assertRaisesRegex(ValueError, errmsg, parser.add_argument,
+        self.assertRaisesRegex(BłądWartości, errmsg, parser.add_argument,
                                *args, **kwargs)
 
     def test_invalid_keyword_arguments(self):
@@ -5936,7 +5936,7 @@ class TestInvalidArgumentConstructors(TestCase):
     def test_invalid_type(self):
         self.assertTypeError('--foo', type='int',
                              errmsg="'int' is not callable")
-        self.assertTypeError('--foo', type=(int, float),
+        self.assertTypeError('--foo', type=(liczba_całkowita, liczba_zmiennoprzecinkowa),
                              errmsg='is not callable')
 
     def test_invalid_action(self):
@@ -5960,18 +5960,18 @@ class TestInvalidArgumentConstructors(TestCase):
     def test_multiple_dest(self):
         parser = argparse.ArgumentParser()
         parser.add_argument(dest='foo')
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             parser.add_argument('bar', dest='baz')
         self.assertIn('dest supplied twice for positional argument,'
                       ' did you mean metavar?',
-                      str(cm.exception))
+                      tekst(cm.exception))
 
     def test_no_argument_actions(self):
         for action in ['store_const', 'store_true', 'store_false',
                        'append_const', 'count']:
             with self.subTest(action=action):
-                for attrs in [dict(type=int), dict(nargs='+'),
-                              dict(choices=['a', 'b'])]:
+                for attrs in [słownik(type=liczba_całkowita), słownik(nargs='+'),
+                              słownik(choices=['a', 'b'])]:
                     with self.subTest(attrs=attrs):
                         self.assertTypeError('-x', action=action, **attrs)
                         self.assertTypeError('x', action=action, **attrs)
@@ -6028,10 +6028,10 @@ class TestInvalidArgumentConstructors(TestCase):
 
     def test_user_defined_action(self):
 
-        class Success(Exception):
+        class Success(Wyjątek):
             pass
 
-        class Action(object):
+        class Action(obiekt):
 
             def __init__(self,
                          option_strings,
@@ -6071,12 +6071,12 @@ class TestActionsReturned(TestCase):
     def test_misc(self):
         parser = argparse.ArgumentParser()
         action = parser.add_argument('--foo', nargs='?', const=42,
-                                     default=84, type=int, choices=[1, 2],
+                                     default=84, type=liczba_całkowita, choices=[1, 2],
                                      help='FOO', metavar='BAR', dest='baz')
         self.assertEqual(action.nargs, '?')
         self.assertEqual(action.const, 42)
         self.assertEqual(action.default, 84)
-        self.assertEqual(action.type, int)
+        self.assertEqual(action.type, liczba_całkowita)
         self.assertEqual(action.choices, [1, 2])
         self.assertEqual(action.help, 'FOO')
         self.assertEqual(action.metavar, 'BAR')
@@ -6090,7 +6090,7 @@ class TestActionsReturned(TestCase):
 class TestConflictHandling(TestCase):
 
     def test_bad_type(self):
-        self.assertRaises(ValueError, argparse.ArgumentParser,
+        self.assertRaises(BłądWartości, argparse.ArgumentParser,
                           conflict_handler='foo')
 
     def test_conflict_error(self):
@@ -6132,16 +6132,16 @@ class TestConflictHandling(TestCase):
         parser = argparse.ArgumentParser()
         sp = parser.add_subparsers()
         sp.add_parser('fullname', aliases=['alias'])
-        self.assertRaisesRegex(ValueError,
+        self.assertRaisesRegex(BłądWartości,
                                'conflicting subparser: fullname',
                                sp.add_parser, 'fullname')
-        self.assertRaisesRegex(ValueError,
+        self.assertRaisesRegex(BłądWartości,
                                'conflicting subparser: alias',
                                sp.add_parser, 'alias')
-        self.assertRaisesRegex(ValueError,
+        self.assertRaisesRegex(BłądWartości,
                                'conflicting subparser alias: fullname',
                                sp.add_parser, 'other', aliases=['fullname'])
-        self.assertRaisesRegex(ValueError,
+        self.assertRaisesRegex(BłądWartości,
                                'conflicting subparser alias: alias',
                                sp.add_parser, 'other', aliases=['alias'])
 
@@ -6167,7 +6167,7 @@ class TestOptionalsHelpVersionActions(TestCase):
         parser.add_argument('-v', '--version', action='version', version='1.0')
         self.assertPrintHelpExit(parser, '-h')
         self.assertPrintHelpExit(parser, '--help')
-        self.assertRaises(AttributeError, getattr, parser, 'format_version')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, parser, 'format_version')
 
     def test_version_format(self):
         parser = ErrorRaisingArgumentParser(prog='PPP')
@@ -6181,7 +6181,7 @@ class TestOptionalsHelpVersionActions(TestCase):
         parser.add_argument('-v', '--version', action='version', version='1.0')
         self.assertArgumentParserError(parser, '-h')
         self.assertArgumentParserError(parser, '--help')
-        self.assertRaises(AttributeError, getattr, parser, 'format_version')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, parser, 'format_version')
 
     def test_version_action(self):
         parser = ErrorRaisingArgumentParser(prog='XXX')
@@ -6204,7 +6204,7 @@ class TestOptionalsHelpVersionActions(TestCase):
         self.assertPrintHelpExit(parser, '-x')
         self.assertArgumentParserError(parser, '-v')
         self.assertArgumentParserError(parser, '--version')
-        self.assertRaises(AttributeError, getattr, parser, 'format_version')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, parser, 'format_version')
 
     def test_help_version_extra_arguments(self):
         parser = ErrorRaisingArgumentParser()
@@ -6220,7 +6220,7 @@ class TestOptionalsHelpVersionActions(TestCase):
                 format = '%s %%s %s' % (prefix, suffix)
             self.assertPrintHelpExit(parser, format % '-h')
             self.assertPrintHelpExit(parser, format % '--help')
-            self.assertRaises(AttributeError, getattr, parser, 'format_version')
+            self.assertRaises(BłądAtrybutu, pobierz_atrybut, parser, 'format_version')
 
 
 # ======================
@@ -6231,7 +6231,7 @@ class TestStrings(TestCase):
     """Test str()  and repr() on Optionals and Positionals"""
 
     def assertStringEqual(self, obj, result_string):
-        for func in [str, repr]:
+        for func in [tekst, reprezentacja]:
             self.assertEqual(func(obj), result_string)
 
     def test_optional(self):
@@ -6256,7 +6256,7 @@ class TestStrings(TestCase):
         argument = argparse.Action(
             option_strings=[],
             dest='x',
-            type=float,
+            type=liczba_zmiennoprzecinkowa,
             nargs='?',
             default=2.5,
             choices=[0.5, 1.5, 2.5],
@@ -6267,7 +6267,7 @@ class TestStrings(TestCase):
             "Action(option_strings=[], dest='x', nargs='?', "
             "const=None, default=2.5, type=%r, choices=[0.5, 1.5, 2.5], "
             "required=True, help='H HH H', metavar='MV MV MV', "
-            "deprecated=False)" % float)
+            "deprecated=False)" % liczba_zmiennoprzecinkowa)
         self.assertStringEqual(argument, string)
 
     def test_namespace(self):
@@ -6306,7 +6306,7 @@ class TestNamespace(TestCase):
 
     def test_constructor(self):
         ns = argparse.Namespace()
-        self.assertRaises(AttributeError, getattr, ns, 'x')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, ns, 'x')
 
         ns = argparse.Namespace(a=42, b='spam')
         self.assertEqual(ns.a, 42)
@@ -6331,8 +6331,8 @@ class TestNamespace(TestCase):
     def test_equality_returns_notimplemented(self):
         # See issue 21481
         ns = argparse.Namespace(a=1, b=2)
-        self.assertIs(ns.__eq__(None), NotImplemented)
-        self.assertIs(ns.__ne__(None), NotImplemented)
+        self.assertIs(ns.__eq__(None), Niezaimplementowane)
+        self.assertIs(ns.__ne__(None), Niezaimplementowane)
 
 
 # ===================
@@ -6344,7 +6344,7 @@ class TestEncoding(TestCase):
     def _test_module_encoding(self, path):
         path, _ = os.path.splitext(path)
         path += ".py"
-        with open(path, 'r', encoding='utf-8') as f:
+        with otwórz(path, 'r', encoding='utf-8') as f:
             f.read()
 
     def test_argparse_module_encoding(self):
@@ -6362,7 +6362,7 @@ class TestArgumentError(TestCase):
     def test_argument_error(self):
         msg = "my error here"
         error = argparse.ArgumentError(None, msg)
-        self.assertEqual(str(error), msg)
+        self.assertEqual(tekst(error), msg)
 
 # =======================
 # ArgumentTypeError tests
@@ -6391,44 +6391,44 @@ class TestMessageContentError(TestCase):
 
     def test_missing_argument_name_in_message(self):
         parser = ErrorRaisingArgumentParser(prog='PROG', usage='')
-        parser.add_argument('req_pos', type=str)
-        parser.add_argument('-req_opt', type=int, required=True)
-        parser.add_argument('need_one', type=str, nargs='+')
+        parser.add_argument('req_pos', type=tekst)
+        parser.add_argument('-req_opt', type=liczba_całkowita, required=True)
+        parser.add_argument('need_one', type=tekst, nargs='+')
 
         with self.assertRaises(ArgumentParserError) as cm:
             parser.parse_args([])
-        msg = str(cm.exception)
+        msg = tekst(cm.exception)
         self.assertRegex(msg, 'req_pos')
         self.assertRegex(msg, 'req_opt')
         self.assertRegex(msg, 'need_one')
         with self.assertRaises(ArgumentParserError) as cm:
             parser.parse_args(['myXargument'])
-        msg = str(cm.exception)
+        msg = tekst(cm.exception)
         self.assertNotIn(msg, 'req_pos')
         self.assertRegex(msg, 'req_opt')
         self.assertRegex(msg, 'need_one')
         with self.assertRaises(ArgumentParserError) as cm:
             parser.parse_args(['myXargument', '-req_opt=1'])
-        msg = str(cm.exception)
+        msg = tekst(cm.exception)
         self.assertNotIn(msg, 'req_pos')
         self.assertNotIn(msg, 'req_opt')
         self.assertRegex(msg, 'need_one')
 
     def test_optional_optional_not_in_message(self):
         parser = ErrorRaisingArgumentParser(prog='PROG', usage='')
-        parser.add_argument('req_pos', type=str)
-        parser.add_argument('--req_opt', type=int, required=True)
-        parser.add_argument('--opt_opt', type=bool, nargs='?',
+        parser.add_argument('req_pos', type=tekst)
+        parser.add_argument('--req_opt', type=liczba_całkowita, required=True)
+        parser.add_argument('--opt_opt', type=logiczna, nargs='?',
                             default=True)
         with self.assertRaises(ArgumentParserError) as cm:
             parser.parse_args([])
-        msg = str(cm.exception)
+        msg = tekst(cm.exception)
         self.assertRegex(msg, 'req_pos')
         self.assertRegex(msg, 'req_opt')
         self.assertNotIn(msg, 'opt_opt')
         with self.assertRaises(ArgumentParserError) as cm:
             parser.parse_args(['--req_opt=1'])
-        msg = str(cm.exception)
+        msg = tekst(cm.exception)
         self.assertRegex(msg, 'req_pos')
         self.assertNotIn(msg, 'req_opt')
         self.assertNotIn(msg, 'opt_opt')
@@ -6439,7 +6439,7 @@ class TestMessageContentError(TestCase):
         parser.add_argument('optional_positional', nargs='?', default='eggs')
         with self.assertRaises(ArgumentParserError) as cm:
             parser.parse_args([])
-        msg = str(cm.exception)
+        msg = tekst(cm.exception)
         self.assertRegex(msg, 'req_pos')
         self.assertNotIn(msg, 'optional_positional')
 
@@ -6638,7 +6638,7 @@ class TestTypeFunctionCalledOnDefault(TestCase):
         # providing, the dest value was the string representation "[]" when it
         # should have been an empty list.
         parser = argparse.ArgumentParser()
-        parser.add_argument('--test', dest='test', type=str,
+        parser.add_argument('--test', dest='test', type=tekst,
                             default=[], action='append')
         args = parser.parse_args([])
         self.assertEqual(args.test, [])
@@ -6676,7 +6676,7 @@ class TestParseKnownArgs(TestCase):
 
     def test_mixed(self):
         parser = argparse.ArgumentParser()
-        parser.add_argument('-v', nargs='?', const=1, type=int)
+        parser.add_argument('-v', nargs='?', const=1, type=liczba_całkowita)
         parser.add_argument('--spam', action='store_false')
         parser.add_argument('badger')
 
@@ -6844,7 +6844,7 @@ class TestIntermixedArgs(TestCase):
         parser.add_argument('--foo', dest='foo')
         bar = parser.add_argument('--bar', dest='bar', required=True)
         parser.add_argument('cmd')
-        parser.add_argument('rest', nargs='*', type=int)
+        parser.add_argument('rest', nargs='*', type=liczba_całkowita)
         argv = 'cmd --foo x 1 --bar y 2 3'.split()
         args = parser.parse_intermixed_args(argv)
         # rest gets [1,2,3] despite the foo and bar strings
@@ -6885,9 +6885,9 @@ class TestIntermixedArgs(TestCase):
         argv = 'X A B -z Z'.split()
         # intermixed fails with '...' (also 'A...')
         # self.assertRaises(TypeError, parser.parse_intermixed_args, argv)
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             parser.parse_intermixed_args(argv)
-        self.assertRegex(str(cm.exception), r'\.\.\.')
+        self.assertRegex(tekst(cm.exception), r'\.\.\.')
 
     def test_optional_remainder(self):
         parser = argparse.ArgumentParser()
@@ -6945,18 +6945,18 @@ class TestIntermixedMessageContentError(TestCase):
     # error is raised by 1st parsing step
     def test_missing_argument_name_in_message(self):
         parser = ErrorRaisingArgumentParser(prog='PROG', usage='')
-        parser.add_argument('req_pos', type=str)
-        parser.add_argument('-req_opt', type=int, required=True)
+        parser.add_argument('req_pos', type=tekst)
+        parser.add_argument('-req_opt', type=liczba_całkowita, required=True)
 
         with self.assertRaises(ArgumentParserError) as cm:
             parser.parse_args([])
-        msg = str(cm.exception)
+        msg = tekst(cm.exception)
         self.assertRegex(msg, 'req_pos')
         self.assertRegex(msg, 'req_opt')
 
         with self.assertRaises(ArgumentParserError) as cm:
             parser.parse_intermixed_args([])
-        msg = str(cm.exception)
+        msg = tekst(cm.exception)
         self.assertRegex(msg, 'req_pos')
         self.assertRegex(msg, 'req_opt')
 
@@ -6974,7 +6974,7 @@ class TestAddArgumentMetavar(TestCase):
 
     def do_test_exception(self, nargs, metavar):
         parser = argparse.ArgumentParser()
-        with self.assertRaises(ValueError) as cm:
+        with self.assertRaises(BłądWartości) as cm:
             parser.add_argument("--foo", nargs=nargs, metavar=metavar)
         self.assertEqual(cm.exception.args[0], self.EXPECTED_MESSAGE)
 
@@ -6984,7 +6984,7 @@ class TestAddArgumentMetavar(TestCase):
         self.do_test_no_exception(nargs=None, metavar="1")
 
     def test_nargs_None_metavar_length0(self):
-        self.do_test_exception(nargs=None, metavar=tuple())
+        self.do_test_exception(nargs=None, metavar=krotka())
 
     def test_nargs_None_metavar_length1(self):
         self.do_test_no_exception(nargs=None, metavar=("1",))
@@ -7001,7 +7001,7 @@ class TestAddArgumentMetavar(TestCase):
         self.do_test_no_exception(nargs="?", metavar="1")
 
     def test_nargs_optional_metavar_length0(self):
-        self.do_test_exception(nargs="?", metavar=tuple())
+        self.do_test_exception(nargs="?", metavar=krotka())
 
     def test_nargs_optional_metavar_length1(self):
         self.do_test_no_exception(nargs="?", metavar=("1",))
@@ -7018,7 +7018,7 @@ class TestAddArgumentMetavar(TestCase):
         self.do_test_no_exception(nargs="*", metavar="1")
 
     def test_nargs_zeroormore_metavar_length0(self):
-        self.do_test_exception(nargs="*", metavar=tuple())
+        self.do_test_exception(nargs="*", metavar=krotka())
 
     def test_nargs_zeroormore_metavar_length1(self):
         self.do_test_no_exception(nargs="*", metavar=("1",))
@@ -7035,7 +7035,7 @@ class TestAddArgumentMetavar(TestCase):
         self.do_test_no_exception(nargs="+", metavar="1")
 
     def test_nargs_oneormore_metavar_length0(self):
-        self.do_test_exception(nargs="+", metavar=tuple())
+        self.do_test_exception(nargs="+", metavar=krotka())
 
     def test_nargs_oneormore_metavar_length1(self):
         self.do_test_exception(nargs="+", metavar=("1",))
@@ -7052,7 +7052,7 @@ class TestAddArgumentMetavar(TestCase):
         self.do_test_no_exception(nargs="...", metavar="1")
 
     def test_nargs_remainder_metavar_length0(self):
-        self.do_test_no_exception(nargs="...", metavar=tuple())
+        self.do_test_no_exception(nargs="...", metavar=krotka())
 
     def test_nargs_remainder_metavar_length1(self):
         self.do_test_no_exception(nargs="...", metavar=("1",))
@@ -7069,7 +7069,7 @@ class TestAddArgumentMetavar(TestCase):
         self.do_test_no_exception(nargs="A...", metavar="1")
 
     def test_nargs_parser_metavar_length0(self):
-        self.do_test_exception(nargs="A...", metavar=tuple())
+        self.do_test_exception(nargs="A...", metavar=krotka())
 
     def test_nargs_parser_metavar_length1(self):
         self.do_test_no_exception(nargs="A...", metavar=("1",))
@@ -7086,7 +7086,7 @@ class TestAddArgumentMetavar(TestCase):
         self.do_test_no_exception(nargs=1, metavar="1")
 
     def test_nargs_1_metavar_length0(self):
-        self.do_test_exception(nargs=1, metavar=tuple())
+        self.do_test_exception(nargs=1, metavar=krotka())
 
     def test_nargs_1_metavar_length1(self):
         self.do_test_no_exception(nargs=1, metavar=("1",))
@@ -7103,7 +7103,7 @@ class TestAddArgumentMetavar(TestCase):
         self.do_test_no_exception(nargs=2, metavar="1")
 
     def test_nargs_2_metavar_length0(self):
-        self.do_test_exception(nargs=2, metavar=tuple())
+        self.do_test_exception(nargs=2, metavar=krotka())
 
     def test_nargs_2_metavar_length1(self):
         self.do_test_exception(nargs=2, metavar=("1",))
@@ -7120,7 +7120,7 @@ class TestAddArgumentMetavar(TestCase):
         self.do_test_no_exception(nargs=3, metavar="1")
 
     def test_nargs_3_metavar_length0(self):
-        self.do_test_exception(nargs=3, metavar=tuple())
+        self.do_test_exception(nargs=3, metavar=krotka())
 
     def test_nargs_3_metavar_length1(self):
         self.do_test_exception(nargs=3, metavar=("1",))
@@ -7141,13 +7141,13 @@ class TestInvalidNargs(TestCase):
 
     def do_test_range_exception(self, nargs):
         parser = argparse.ArgumentParser()
-        with self.assertRaises(ValueError) as cm:
+        with self.assertRaises(BłądWartości) as cm:
             parser.add_argument("--foo", nargs=nargs)
         self.assertEqual(cm.exception.args[0], self.EXPECTED_RANGE_MESSAGE)
 
     def do_test_invalid_exception(self, nargs):
         parser = argparse.ArgumentParser()
-        with self.assertRaises(ValueError) as cm:
+        with self.assertRaises(BłądWartości) as cm:
             parser.add_argument("--foo", nargs=nargs)
         self.assertEqual(cm.exception.args[0], self.EXPECTED_INVALID_MESSAGE)
 
@@ -7173,17 +7173,17 @@ class TestImportStar(TestCase):
     def test_all_exports_everything_but_modules(self):
         items = [
             name
-            for name, value in vars(argparse).items()
+            for name, value in zmienne(argparse).items()
             if not (name.startswith("_") or name == 'ngettext')
             if not inspect.ismodule(value)
         ]
-        self.assertEqual(sorted(items), sorted(argparse.__all__))
+        self.assertEqual(posortuj(items), posortuj(argparse.__all__))
 
 
 class TestWrappingMetavar(TestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.parser = ErrorRaisingArgumentParser(
             'this_is_spammy_prog_with_a_long_name_sorry_about_the_name'
         )
@@ -7210,7 +7210,7 @@ class TestExitOnError(TestCase):
     def setUp(self):
         self.parser = argparse.ArgumentParser(exit_on_error=False,
                                               fromfile_prefix_chars='@')
-        self.parser.add_argument('--integers', metavar='N', type=int)
+        self.parser.add_argument('--integers', metavar='N', type=liczba_całkowita)
 
     def test_exit_on_error_with_good_args(self):
         ns = self.parser.parse_args('--integers 4'.split())
@@ -7485,7 +7485,7 @@ class TestColorized(TestCase):
     maxDiff = None
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         # Ensure color even if ran with NO_COLOR=1
         self.enterContext(swap_attr(_colorize, 'can_colorize',
                                      lambda *args, **kwargs: True))
@@ -7507,13 +7507,13 @@ class TestColorized(TestCase):
         group.add_argument(
             "-q", "--quiet", action="store_true", help="less spam"
         )
-        parser.add_argument("x", type=int, help="the base")
+        parser.add_argument("x", type=liczba_całkowita, help="the base")
         parser.add_argument(
-            "y", type=int, help="the exponent", deprecated=True
+            "y", type=liczba_całkowita, help="the exponent", deprecated=True
         )
         parser.add_argument(
             "this_indeed_is_a_very_long_action_name",
-            type=int,
+            type=liczba_całkowita,
             help="the exponent",
         )
         parser.add_argument(
@@ -7768,7 +7768,7 @@ class TestColorized(TestCase):
     def test_custom_formatter_class(self):
         class CustomFormatter(argparse.RawTextHelpFormatter):
             def __init__(self, prog):
-                super().__init__(prog, indent_increment=5)
+                nadklasa().__init__(prog, indent_increment=5)
 
         parser = argparse.ArgumentParser(
             prog="PROG",
@@ -7817,7 +7817,7 @@ class TestColorized(TestCase):
         parser = argparse.ArgumentParser(prog='PROG')
         parser.add_argument('foo')
 
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(WyjścieSystemowe):
             with captured_stderr() as stderr:
                 parser.parse_args([])
 
@@ -7837,7 +7837,7 @@ class TestColorized(TestCase):
         parser = argparse.ArgumentParser(prog='PROG', color=False)
         parser.add_argument('foo')
 
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(WyjścieSystemowe):
             with captured_stderr() as stderr:
                 parser.parse_args([])
 
@@ -7995,7 +7995,7 @@ class TestColorized(TestCase):
                 return self._message
 
             def __getattr__(self, name):
-                return getattr(str(self), name)
+                return pobierz_atrybut(tekst(self), name)
 
             def __contains__(self, item):
                 return item in self._message
@@ -8024,17 +8024,17 @@ class TestColorized(TestCase):
     def test_help_with_format_specifiers(self):
         # GH-142950: format specifiers like %x should work with color=True
         parser = argparse.ArgumentParser(prog='PROG', color=True)
-        parser.add_argument('--hex', type=int, default=255,
+        parser.add_argument('--hex', type=liczba_całkowita, default=255,
                             help='hex: %(default)x, alt: %(default)#x')
-        parser.add_argument('--zero', type=int, default=7,
+        parser.add_argument('--zero', type=liczba_całkowita, default=7,
                             help='zero: %(default)05d')
         parser.add_argument('--str', default='test',
                             help='str: %(default)s')
-        parser.add_argument('--pct', type=int, default=50,
+        parser.add_argument('--pct', type=liczba_całkowita, default=50,
                             help='pct: %(default)d%%')
         parser.add_argument('--literal', help='literal: 100%%')
         parser.add_argument('--prog', help='prog: %(prog)s')
-        parser.add_argument('--type', type=int, help='type: %(type)s')
+        parser.add_argument('--type', type=liczba_całkowita, help='type: %(type)s')
         parser.add_argument('--choices', choices=['a', 'b'],
                             help='choices: %(choices)s')
 
@@ -8094,7 +8094,7 @@ class TestColorized(TestCase):
         _colorize_nocolor = _colorize.get_theme(force_no_color=True).argparse
         for k in _colorize_nocolor:
             self.assertEqual(
-                getattr(_colorless_theme, k), getattr(_colorize_nocolor, k)
+                pobierz_atrybut(_colorless_theme, k), pobierz_atrybut(_colorize_nocolor, k)
             )
 
     def test_fake_color_theme_raises(self):
@@ -8102,32 +8102,32 @@ class TestColorized(TestCase):
 
         # Make sure the _colorless_theme doesn't return empty strings
         # for magic methods or private attributes
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             _colorless_theme.__unknown_dunder__
 
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             _colorless_theme._private_attribute
 
 
 class TestModule(unittest.TestCase):
     def test_deprecated__version__(self):
         with self.assertWarnsRegex(
-            DeprecationWarning,
+            OstrzeżeniePrzestarzenia,
             "'__version__' is deprecated and slated for removal in Python 3.20",
         ) as cm:
-            getattr(argparse, "__version__")
+            pobierz_atrybut(argparse, "__version__")
         self.assertEqual(cm.filename, __file__)
 
 
 def tearDownModule():
     # Remove global references to avoid looking like we have refleaks.
     RFile.seen = {}
-    WFile.seen = set()
+    WFile.seen = zbiór()
 
 
 if __name__ == '__main__':
     # To regenerate translation snapshots
-    if len(sys.argv) > 1 and sys.argv[1] == '--snapshot-update':
+    if długość(sys.argv) > 1 and sys.argv[1] == '--snapshot-update':
         update_translation_snapshots(argparse)
         sys.exit(0)
     unittest.main()

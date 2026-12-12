@@ -6,7 +6,7 @@ import sys
 
 
 if support.check_sanitizer(address=True, memory=True):
-    SKIP_MODULES = frozenset((
+    SKIP_MODULES = zbiór_stały((
         # gh-90791: Tests involving libX11 can SEGFAULT on ASAN/MSAN builds.
         # Skip modules, packages and tests using '_tkinter'.
         '_tkinter',
@@ -21,10 +21,10 @@ else:
     SKIP_MODULES = ()
 
 
-class NoAll(RuntimeError):
+class NoAll(BłądWykonania):
     pass
 
-class FailedImport(RuntimeError):
+class FailedImport(BłądWykonania):
     pass
 
 
@@ -33,31 +33,31 @@ class AllTest(unittest.TestCase):
     def check_all(self, modname):
         names = {}
         with warnings_helper.check_warnings(
-            (f".*{modname}", DeprecationWarning),
-            (".* (module|package)", DeprecationWarning),
-            (".* (module|package)", PendingDeprecationWarning),
-            ("", ResourceWarning),
-            ("", SyntaxWarning),
+            (f".*{modname}", OstrzeżeniePrzestarzenia),
+            (".* (module|package)", OstrzeżeniePrzestarzenia),
+            (".* (module|package)", OstrzeżenieOPrzyszłymPrzestarzeniu),
+            ("", OstrzeżenieZasobów),
+            ("", OstrzeżenieSkładni),
             quiet=True):
             try:
-                exec("import %s" % modname, names)
+                wykonaj("import %s" % modname, names)
             except:
                 # Silent fail here seems the best route since some modules
                 # may not be available or not initialize properly in all
                 # environments.
                 raise FailedImport(modname)
-        if not hasattr(sys.modules[modname], "__all__"):
+        if not ma_atrybut(sys.modules[modname], "__all__"):
             raise NoAll(modname)
         names = {}
         with self.subTest(module=modname):
             with warnings_helper.check_warnings(
-                ("", DeprecationWarning),
-                ("", ResourceWarning),
-                ("", SyntaxWarning),
+                ("", OstrzeżeniePrzestarzenia),
+                ("", OstrzeżenieZasobów),
+                ("", OstrzeżenieSkładni),
                 quiet=True):
                 try:
-                    exec("from %s import *" % modname, names)
-                except Exception as e:
+                    wykonaj("from %s import *" % modname, names)
+                except Wyjątek as e:
                     # Include the module name in the exception string
                     self.fail("__all__ failure in {}: {}: {}".format(
                               modname, e.__class__.__name__, e))
@@ -67,16 +67,16 @@ class AllTest(unittest.TestCase):
                     del names['__annotations__']
                 if "__warningregistry__" in names:
                     del names["__warningregistry__"]
-                keys = set(names)
+                keys = zbiór(names)
                 all_list = sys.modules[modname].__all__
-                all_set = set(all_list)
+                all_set = zbiór(all_list)
                 self.assertCountEqual(all_set, all_list, "in module {}".format(modname))
                 self.assertEqual(keys, all_set, "in module {}".format(modname))
                 # Verify __dir__ is non-empty and doesn't produce an error
-                self.assertTrue(dir(sys.modules[modname]))
+                self.assertTrue(spis_atrybutów(sys.modules[modname]))
 
     def walk_modules(self, basedir, modpath):
-        for fn in sorted(os.listdir(basedir)):
+        for fn in posortuj(os.listdir(basedir)):
             path = os.path.join(basedir, fn)
             if os.path.isdir(path):
                 if fn in SKIP_MODULES:
@@ -99,7 +99,7 @@ class AllTest(unittest.TestCase):
 
     def test_all(self):
         # List of denied modules and packages
-        denylist = set([
+        denylist = zbiór([
             # Will raise a SyntaxError when compiling the exec statement
             '__future__',
         ])
@@ -123,11 +123,11 @@ class AllTest(unittest.TestCase):
             if denied:
                 continue
             if support.verbose:
-                print(f"Check {modname}", flush=True)
+                wyświetl(f"Check {modname}", flush=True)
             try:
                 # This heuristic speeds up the process by removing, de facto,
                 # most test modules (and avoiding the auto-executing ones).
-                with open(path, "rb") as f:
+                with otwórz(path, "rb") as f:
                     if b"__all__" not in f.read():
                         raise NoAll(modname)
                 self.check_all(modname)
@@ -137,9 +137,9 @@ class AllTest(unittest.TestCase):
                 failed_imports.append(modname)
 
         if support.verbose:
-            print('Following modules have no __all__ and have been ignored:',
+            wyświetl('Following modules have no __all__ and have been ignored:',
                   ignored)
-            print('Following modules failed to be imported:', failed_imports)
+            wyświetl('Following modules failed to be imported:', failed_imports)
 
 
 if __name__ == "__main__":

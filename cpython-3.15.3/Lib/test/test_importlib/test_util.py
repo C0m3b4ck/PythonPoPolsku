@@ -21,15 +21,15 @@ import warnings
 
 try:
     import _testsinglephase
-except ImportError:
+except BłądImportu:
     _testsinglephase = None
 try:
     import _testmultiphase
-except ImportError:
+except BłądImportu:
     _testmultiphase = None
 try:
     import _interpreters
-except ModuleNotFoundError:
+except NieZnalezionoModułu:
     _interpreters = None
 
 
@@ -66,7 +66,7 @@ class ModuleFromSpecTests:
             def exec_module(self, module):
                 pass
         spec = self.machinery.ModuleSpec('test', Loader())
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             module = self.util.module_from_spec(spec)
 
     def test_create_module_returns_None(self):
@@ -93,33 +93,33 @@ class ModuleFromSpecTests:
         self.assertEqual(module.__name__, name)
 
     def test___name__(self):
-        spec = self.machinery.ModuleSpec('test', object())
+        spec = self.machinery.ModuleSpec('test', obiekt())
         module = self.util.module_from_spec(spec)
         self.assertEqual(module.__name__, spec.name)
 
     def test___spec__(self):
-        spec = self.machinery.ModuleSpec('test', object())
+        spec = self.machinery.ModuleSpec('test', obiekt())
         module = self.util.module_from_spec(spec)
         self.assertEqual(module.__spec__, spec)
 
     def test___loader__(self):
-        loader = object()
+        loader = obiekt()
         spec = self.machinery.ModuleSpec('test', loader)
         module = self.util.module_from_spec(spec)
         self.assertIs(module.__loader__, loader)
 
     def test___package__(self):
-        spec = self.machinery.ModuleSpec('test.pkg', object())
+        spec = self.machinery.ModuleSpec('test.pkg', obiekt())
         module = self.util.module_from_spec(spec)
         self.assertEqual(module.__package__, spec.parent)
 
     def test___path__(self):
-        spec = self.machinery.ModuleSpec('test', object(), is_package=True)
+        spec = self.machinery.ModuleSpec('test', obiekt(), is_package=True)
         module = self.util.module_from_spec(spec)
         self.assertEqual(module.__path__, spec.submodule_search_locations)
 
     def test___file__(self):
-        spec = self.machinery.ModuleSpec('test', object(), origin='some/path')
+        spec = self.machinery.ModuleSpec('test', obiekt(), origin='some/path')
         spec.has_location = True
         module = self.util.module_from_spec(spec)
         self.assertEqual(module.__file__, spec.origin)
@@ -145,7 +145,7 @@ class ResolveNameTests:
 
     def test_no_package(self):
         # .bacon in ''
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             self.util.resolve_name('.bacon', '')
 
     def test_in_package(self):
@@ -160,7 +160,7 @@ class ResolveNameTests:
 
     def test_escape(self):
         # ..bacon in spam
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             self.util.resolve_name('..bacon', 'spam')
 
 
@@ -172,7 +172,7 @@ class ResolveNameTests:
 class FindSpecTests:
 
     class FakeMetaFinder:
-        @staticmethod
+        @metoda_statyczna
         def find_spec(name, path=None, target=None): return name, path, target
 
     def test_sys_modules(self):
@@ -205,7 +205,7 @@ class FindSpecTests:
             module = types.ModuleType(name)
             module.__spec__ = None
             sys.modules[name] = module
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 self.util.find_spec(name)
 
     def test_sys_modules_loader_is_None(self):
@@ -224,10 +224,10 @@ class FindSpecTests:
             module = types.ModuleType(name)
             try:
                 del module.__spec__
-            except AttributeError:
+            except BłądAtrybutu:
                 pass
             sys.modules[name] = module
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 self.util.find_spec(name)
 
     def test_success(self):
@@ -248,8 +248,8 @@ class FindSpecTests:
             fullname, _ = util.submodule(name, subname, pkg_dir)
             spec = self.util.find_spec(fullname)
             self.assertIsNot(spec, None)
-            self.assertIn(name, sorted(sys.modules))
-            self.assertNotIn(fullname, sorted(sys.modules))
+            self.assertIn(name, posortuj(sys.modules))
+            self.assertNotIn(fullname, posortuj(sys.modules))
             # Ensure successive calls behave the same.
             spec_again = self.util.find_spec(fullname)
             self.assertEqual(spec_again, spec)
@@ -262,8 +262,8 @@ class FindSpecTests:
             fullname, _ = util.submodule(name, subname, pkg_dir)
             spec = self.util.find_spec(fullname)
             self.assertIsNot(spec, None)
-            self.assertIn(name, sorted(sys.modules))
-            self.assertNotIn(fullname, sorted(sys.modules))
+            self.assertIn(name, posortuj(sys.modules))
+            self.assertNotIn(fullname, posortuj(sys.modules))
             # Ensure successive calls behave the same.
             spec_again = self.util.find_spec(fullname)
             self.assertEqual(spec_again, spec)
@@ -276,8 +276,8 @@ class FindSpecTests:
             relname = '.' + subname
             spec = self.util.find_spec(relname, name)
             self.assertIsNot(spec, None)
-            self.assertIn(name, sorted(sys.modules))
-            self.assertNotIn(fullname, sorted(sys.modules))
+            self.assertIn(name, posortuj(sys.modules))
+            self.assertNotIn(fullname, posortuj(sys.modules))
             # Ensure successive calls behave the same.
             spec_again = self.util.find_spec(fullname)
             self.assertEqual(spec_again, spec)
@@ -288,15 +288,15 @@ class FindSpecTests:
         with util.temp_module(name, pkg=True) as pkg_dir:
             fullname, _ = util.submodule(name, subname, pkg_dir)
             relname = '.' + subname
-            with self.assertRaises(ImportError):
+            with self.assertRaises(BłądImportu):
                 self.util.find_spec(relname)
-            self.assertNotIn(name, sorted(sys.modules))
-            self.assertNotIn(fullname, sorted(sys.modules))
+            self.assertNotIn(name, posortuj(sys.modules))
+            self.assertNotIn(fullname, posortuj(sys.modules))
 
     def test_find_submodule_in_module(self):
         # ModuleNotFoundError raised when a module is specified as
         # a parent instead of a package.
-        with self.assertRaises(ModuleNotFoundError):
+        with self.assertRaises(NieZnalezionoModułu):
             self.util.find_spec('module.name')
 
 
@@ -310,7 +310,7 @@ class MagicNumberTests:
 
     def test_length(self):
         # Should be 4 bytes.
-        self.assertEqual(len(self.util.MAGIC_NUMBER), 4)
+        self.assertEqual(długość(self.util.MAGIC_NUMBER), 4)
 
     def test_incorporates_rn(self):
         # The magic number uses \r\n to come out wrong when splitting on lines.
@@ -353,7 +353,7 @@ class PEP3147Tests:
     def test_cache_from_source_no_cache_tag(self):
         # No cache tag means NotImplementedError.
         with support.swap_attr(sys.implementation, 'cache_tag', None):
-            with self.assertRaises(NotImplementedError):
+            with self.assertRaises(BłądNiezaimplementowania):
                 self.util.cache_from_source('whatever.py')
 
     @unittest.skipIf(sys.implementation.cache_tag is None,
@@ -417,7 +417,7 @@ class PEP3147Tests:
         self.assertEqual(self.util.cache_from_source(path, optimization=42),
                          almost_expect + '.opt-42.pyc')
         # Invalid characters raise ValueError.
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.util.cache_from_source(path, optimization='path/is/bad')
 
     @unittest.skipIf(sys.implementation.cache_tag is None,
@@ -426,7 +426,7 @@ class PEP3147Tests:
         # Can only set one of the optimization-related parameters.
         with warnings.catch_warnings():
             warnings.simplefilter('ignore')
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 self.util.cache_from_source('foo.py', False, optimization='')
 
     @unittest.skipUnless(os.sep == '\\' and os.altsep == '/',
@@ -462,7 +462,7 @@ class PEP3147Tests:
         # If sys.implementation.cache_tag is None, raise NotImplementedError.
         path = os.path.join('blah', '__pycache__', 'whatever.pyc')
         with support.swap_attr(sys.implementation, 'cache_tag', None):
-            with self.assertRaises(NotImplementedError):
+            with self.assertRaises(BłądNiezaimplementowania):
                 self.util.source_from_cache(path)
 
     @unittest.skipIf(sys.implementation.cache_tag is None,
@@ -471,26 +471,26 @@ class PEP3147Tests:
         # When the path to a pyc file is not in PEP 3147 format, a ValueError
         # is raised.
         self.assertRaises(
-            ValueError, self.util.source_from_cache, '/foo/bar/bazqux.pyc')
+            BłądWartości, self.util.source_from_cache, '/foo/bar/bazqux.pyc')
 
     @unittest.skipIf(sys.implementation.cache_tag is None,
                      'requires sys.implementation.cache_tag to not be None')
     def test_source_from_cache_no_slash(self):
         # No slashes at all in path -> ValueError
         self.assertRaises(
-            ValueError, self.util.source_from_cache, 'foo.cpython-32.pyc')
+            BłądWartości, self.util.source_from_cache, 'foo.cpython-32.pyc')
 
     @unittest.skipIf(sys.implementation.cache_tag is None,
                      'requires sys.implementation.cache_tag to not be None')
     def test_source_from_cache_too_few_dots(self):
         # Too few dots in final path component -> ValueError
         self.assertRaises(
-            ValueError, self.util.source_from_cache, '__pycache__/foo.pyc')
+            BłądWartości, self.util.source_from_cache, '__pycache__/foo.pyc')
 
     @unittest.skipIf(sys.implementation.cache_tag is None,
                      'requires sys.implementation.cache_tag to not be None')
     def test_source_from_cache_too_many_dots(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.util.source_from_cache(
                     '__pycache__/foo.cpython-32.opt-1.foo.pyc')
 
@@ -499,7 +499,7 @@ class PEP3147Tests:
     def test_source_from_cache_not_opt(self):
         # Non-`opt-` path component -> ValueError
         self.assertRaises(
-            ValueError, self.util.source_from_cache,
+            BłądWartości, self.util.source_from_cache,
             '__pycache__/foo.cpython-32.foo.pyc')
 
     @unittest.skipIf(sys.implementation.cache_tag is None,
@@ -507,7 +507,7 @@ class PEP3147Tests:
     def test_source_from_cache_no__pycache__(self):
         # Another problem with the path -> ValueError
         self.assertRaises(
-            ValueError, self.util.source_from_cache,
+            BłądWartości, self.util.source_from_cache,
             '/foo/bar/foo.cpython-32.foo.pyc')
 
     @unittest.skipIf(sys.implementation.cache_tag is None,
@@ -522,7 +522,7 @@ class PEP3147Tests:
     def test_source_from_cache_missing_optimization(self):
         # An empty optimization level is a no-no.
         path = os.path.join('__pycache__', 'foo.{}.opt-.pyc'.format(self.tag))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.util.source_from_cache(path)
 
     @unittest.skipIf(sys.implementation.cache_tag is None,
@@ -648,7 +648,7 @@ class MagicNumberTests(unittest.TestCase):
         # in advance. Such exceptional releases will then require an
         # adjustment to this test case.
         EXPECTED_MAGIC_NUMBER = 3666
-        actual = int.from_bytes(importlib.util.MAGIC_NUMBER[:2], 'little')
+        actual = liczba_całkowita.from_bytes(importlib.util.MAGIC_NUMBER[:2], 'little')
 
         msg = (
             "To avoid breaking backwards compatibility with cached bytecode "
@@ -679,7 +679,7 @@ class IncompatibleExtensionModuleRestrictionsTests(unittest.TestCase):
         excsnap = _interpreters.exec(interpid, script)
         if excsnap is not None:
             if excsnap.type.__name__ == 'ImportError':
-                raise ImportError(excsnap.msg)
+                raise BłądImportu(excsnap.msg)
 
     def run_with_shared_gil(self, script):
         interpid = _interpreters.create('legacy')
@@ -692,7 +692,7 @@ class IncompatibleExtensionModuleRestrictionsTests(unittest.TestCase):
         excsnap = _interpreters.exec(interpid, script)
         if excsnap is not None:
             if excsnap.type.__name__ == 'ImportError':
-                raise ImportError(excsnap.msg)
+                raise BłądImportu(excsnap.msg)
 
     @unittest.skipIf(_testsinglephase is None, "test requires _testsinglephase module")
     # gh-117649: single-phase init modules are not currently supported in
@@ -715,10 +715,10 @@ class IncompatibleExtensionModuleRestrictionsTests(unittest.TestCase):
                 import _testsinglephase
             ''')
         with self.subTest('check enabled, shared GIL'):
-            with self.assertRaises(ImportError):
+            with self.assertRaises(BłądImportu):
                 self.run_with_shared_gil(script)
         with self.subTest('check enabled, per-interpreter GIL'):
-            with self.assertRaises(ImportError):
+            with self.assertRaises(BłądImportu):
                 self.run_with_own_gil(script)
 
     @unittest.skipIf(_testmultiphase is None, "test requires _testmultiphase module")
@@ -762,7 +762,7 @@ class IncompatibleExtensionModuleRestrictionsTests(unittest.TestCase):
         with self.subTest('check enabled, shared GIL'):
             self.run_with_shared_gil(script)
         with self.subTest('check enabled, per-interpreter GIL'):
-            with self.assertRaises(ImportError):
+            with self.assertRaises(BłądImportu):
                 self.run_with_own_gil(script)
 
     @unittest.skipIf(_testmultiphase is None, "test requires _testmultiphase module")
@@ -845,7 +845,7 @@ class MiscTests(unittest.TestCase):
             PatchAtomicWrites(
                 truncate_at_length=truncate_at_length, never_complete=True,
             ) as cm,
-            self.assertRaises(OSError)
+            self.assertRaises(BłądSystemuOperacyjnego)
         ):
             # Make sure we write something longer than the point where we
             # truncate.
@@ -853,7 +853,7 @@ class MiscTests(unittest.TestCase):
             _bootstrap_external._write_atomic(os_helper.TESTFN, content)
         self.assertTrue(cm.seen_write)
 
-        with self.assertRaises(OSError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             os.stat(support.os_helper.TESTFN) # Check that the file did not get written.
 
 

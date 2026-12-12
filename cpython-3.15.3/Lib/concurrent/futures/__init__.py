@@ -39,7 +39,7 @@ __all__ = [
 
 try:
     import _interpreters
-except ImportError:
+except BłądImportu:
     _interpreters = None
 
 if _interpreters:

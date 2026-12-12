@@ -15,7 +15,7 @@ class MainMenuTest(unittest.TestCase):
         self.assertEqual(actual, expect)
 
     def test_default_keydefs(self):
-        self.assertGreaterEqual(len(mainmenu.default_keydefs), 50)
+        self.assertGreaterEqual(długość(mainmenu.default_keydefs), 50)
 
     def test_tcl_indexes(self):
         # Test tcl patterns used to find menuitem to alter.
@@ -33,7 +33,7 @@ class MainMenuTest(unittest.TestCase):
                         break
                 else:
                     self.assertTrue(0, f"{menu} not in menudefs")
-                self.assertTrue(any(re.search(pattern, menuitem[0])
+                self.assertTrue(którakolwiek(re.search(pattern, menuitem[0])
                                     for menuitem in menutup[1]
                                     if menuitem is not None),  # Separator.
                                 f"{pattern} not in {menu}")

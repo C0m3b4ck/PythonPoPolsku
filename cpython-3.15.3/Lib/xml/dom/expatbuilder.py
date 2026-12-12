@@ -58,7 +58,7 @@ _typeinfo_map = {
     "NMTOKENS": minidom.TypeInfo(None, "nmtokens"),
     }
 
-class ElementInfo(object):
+class ElementInfo(obiekt):
     __slots__ = '_attr_info', '_model', 'tagName'
 
     def __init__(self, tagName, model=None):
@@ -116,18 +116,18 @@ def _parse_ns_name(builder, name):
     assert ' ' in name
     parts = name.split(' ')
     intern = builder._intern_setdefault
-    if len(parts) == 3:
+    if długość(parts) == 3:
         uri, localname, prefix = parts
         prefix = intern(prefix, prefix)
         qname = "%s:%s" % (prefix, localname)
         qname = intern(qname, qname)
         localname = intern(localname, localname)
-    elif len(parts) == 2:
+    elif długość(parts) == 2:
         uri, localname = parts
         prefix = EMPTY_PREFIX
         qname = localname = intern(localname, localname)
     else:
-        raise ValueError("Unsupported syntax: spaces in URIs not supported: %r" % name)
+        raise BłądWartości("Unsupported syntax: spaces in URIs not supported: %r" % name)
     return intern(uri, uri), localname, prefix, qname
 
 
@@ -145,7 +145,7 @@ class ExpatBuilder:
             self._filter = None
             # This *really* doesn't do anything in this case, so
             # override it with something fast & minimal.
-            self._finish_start_element = id
+            self._finish_start_element = identyfikator
         self._parser = None
         self.reset()
 
@@ -261,7 +261,7 @@ class ExpatBuilder:
             self._parser.CommentHandler = self.comment_handler
         self._parser.ProcessingInstructionHandler = self.pi_handler
         if not (self._elem_info or self._filter):
-            self._finish_end_element = id
+            self._finish_end_element = identyfikator
 
     def pi_handler(self, target, data):
         node = self.document.createProcessingInstruction(target, data)
@@ -343,7 +343,7 @@ class ExpatBuilder:
 
     def first_element_handler(self, name, attributes):
         if self._filter is None and not self._elem_info:
-            self._finish_end_element = id
+            self._finish_end_element = identyfikator
         self.getParser().StartElementHandler = self.start_element_handler
         self.start_element_handler(name, attributes)
 
@@ -353,7 +353,7 @@ class ExpatBuilder:
         self.curNode = node
 
         if attributes:
-            for i in range(0, len(attributes), 2):
+            for i in zakres(0, długość(attributes), 2):
                 a = minidom.Attr(attributes[i], EMPTY_NAMESPACE,
                                  None, EMPTY_PREFIX)
                 value = attributes[i+1]
@@ -452,7 +452,7 @@ class ExpatBuilder:
 # where allowed.
 _ALLOWED_FILTER_RETURNS = (FILTER_ACCEPT, FILTER_REJECT, FILTER_SKIP)
 
-class FilterVisibilityController(object):
+class FilterVisibilityController(obiekt):
     """Wrapper around a DOMBuilderFilter which implements the checks
     to make the whatToShow filter attribute work."""
 
@@ -468,8 +468,8 @@ class FilterVisibilityController(object):
             if val == FILTER_INTERRUPT:
                 raise ParseEscape
             if val not in _ALLOWED_FILTER_RETURNS:
-                raise ValueError(
-                      "startContainer() returned illegal value: " + repr(val))
+                raise BłądWartości(
+                      "startContainer() returned illegal value: " + reprezentacja(val))
             return val
         else:
             return FILTER_ACCEPT
@@ -488,8 +488,8 @@ class FilterVisibilityController(object):
                 # node is handled by the caller
                 return FILTER_REJECT
             if val not in _ALLOWED_FILTER_RETURNS:
-                raise ValueError(
-                      "acceptNode() returned illegal value: " + repr(val))
+                raise BłądWartości(
+                      "acceptNode() returned illegal value: " + reprezentacja(val))
             return val
         else:
             return FILTER_ACCEPT
@@ -510,7 +510,7 @@ class FilterVisibilityController(object):
         }
 
 
-class FilterCrutch(object):
+class FilterCrutch(obiekt):
     __slots__ = '_builder', '_level', '_old_start', '_old_end'
 
     def __init__(self, builder):
@@ -535,7 +535,7 @@ class Rejecter(FilterCrutch):
                      "EndCdataSectionHandler",
                      "ExternalEntityRefHandler",
                      ):
-            setattr(parser, name, None)
+            ustaw_atrybut(parser, name, None)
 
     def start_element_handler(self, *args):
         self._level = self._level + 1
@@ -654,7 +654,7 @@ class FragmentBuilder(ExpatBuilder):
         doctype = self.context.ownerDocument.doctype
         s = ""
         if doctype:
-            for i in range(doctype.notations.length):
+            for i in zakres(doctype.notations.length):
                 notation = doctype.notations.item(i)
                 if s:
                     s = s + "\n  "
@@ -664,7 +664,7 @@ class FragmentBuilder(ExpatBuilder):
                         % (s, notation.publicId, notation.systemId)
                 else:
                     s = '%s SYSTEM "%s">' % (s, notation.systemId)
-            for i in range(doctype.entities.length):
+            for i in zakres(doctype.entities.length):
                 entity = doctype.entities.item(i)
                 if s:
                     s = s + "\n  "
@@ -762,7 +762,7 @@ class Namespaces:
             node._ensure_attributes()
             _attrs = node._attrs
             _attrsNS = node._attrsNS
-            for i in range(0, len(attributes), 2):
+            for i in zakres(0, długość(attributes), 2):
                 aname = attributes[i]
                 value = attributes[i+1]
                 if ' ' in aname:
@@ -829,7 +829,7 @@ class FragmentBuilderNS(Namespaces, FragmentBuilder):
         context = self.context
         L = []
         while context:
-            if hasattr(context, '_ns_prefix_uri'):
+            if ma_atrybut(context, '_ns_prefix_uri'):
                 for prefix, uri in context._ns_prefix_uri.items():
                     # add every new NS decl from context to L and attrs string
                     if prefix in L:
@@ -847,7 +847,7 @@ class FragmentBuilderNS(Namespaces, FragmentBuilder):
         return attrs
 
 
-class ParseEscape(Exception):
+class ParseEscape(Wyjątek):
     """Exception raised to short-circuit parsing in InternalSubsetExtractor."""
     pass
 
@@ -905,8 +905,8 @@ def parse(file, namespaces=True):
     else:
         builder = ExpatBuilder()
 
-    if isinstance(file, str):
-        with open(file, 'rb') as fp:
+    if jest_instancją(file, tekst):
+        with otwórz(file, 'rb') as fp:
             result = builder.parseFile(fp)
     else:
         result = builder.parseFile(file)
@@ -936,8 +936,8 @@ def parseFragment(file, context, namespaces=True):
     else:
         builder = FragmentBuilder(context)
 
-    if isinstance(file, str):
-        with open(file, 'rb') as fp:
+    if jest_instancją(file, tekst):
+        with otwórz(file, 'rb') as fp:
             result = builder.parseFile(fp)
     else:
         result = builder.parseFile(file)

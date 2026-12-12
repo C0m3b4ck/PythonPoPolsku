@@ -30,16 +30,16 @@ def _fileobj_to_fd(fileobj):
     Raises:
     ValueError if the object is invalid
     """
-    if isinstance(fileobj, int):
+    if jest_instancją(fileobj, liczba_całkowita):
         fd = fileobj
     else:
         try:
-            fd = int(fileobj.fileno())
-        except (AttributeError, TypeError, ValueError):
-            raise ValueError("Invalid file object: "
+            fd = liczba_całkowita(fileobj.fileno())
+        except (BłądAtrybutu, BłądTypu, BłądWartości):
+            raise BłądWartości("Invalid file object: "
                              "{!r}".format(fileobj)) from None
     if fd < 0:
-        raise ValueError("Invalid file descriptor: {}".format(fd))
+        raise BłądWartości("Invalid file descriptor: {}".format(fd))
     return fd
 
 
@@ -64,7 +64,7 @@ class _SelectorMapping(Mapping):
         self._selector = selector
 
     def __len__(self):
-        return len(self._selector._fd_to_key)
+        return długość(self._selector._fd_to_key)
 
     def get(self, fileobj, default=None):
         fd = self._selector._fileobj_lookup(fileobj)
@@ -74,11 +74,11 @@ class _SelectorMapping(Mapping):
         fd = self._selector._fileobj_lookup(fileobj)
         key = self._selector._fd_to_key.get(fd)
         if key is None:
-            raise KeyError("{!r} is not registered".format(fileobj))
+            raise BłądKlucza("{!r} is not registered".format(fileobj))
         return key
 
     def __iter__(self):
-        return iter(self._selector._fd_to_key)
+        return iterator(self._selector._fd_to_key)
 
 
 class BaseSelector(metaclass=ABCMeta):
@@ -117,7 +117,7 @@ class BaseSelector(metaclass=ABCMeta):
         Note:
         OSError may or may not be raised
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def unregister(self, fileobj):
@@ -136,7 +136,7 @@ class BaseSelector(metaclass=ABCMeta):
         If fileobj is registered but has since been closed this does
         *not* raise OSError (even if the wrapped syscall does)
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def modify(self, fileobj, events, data=None):
         """Change a registered file object monitored events or attached data.
@@ -172,7 +172,7 @@ class BaseSelector(metaclass=ABCMeta):
         list of (key, events) for ready file objects
         `events` is a bitwise mask of EVENT_READ|EVENT_WRITE
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def close(self):
         """Close the selector.
@@ -189,16 +189,16 @@ class BaseSelector(metaclass=ABCMeta):
         """
         mapping = self.get_map()
         if mapping is None:
-            raise RuntimeError('Selector is closed')
+            raise BłądWykonania('Selector is closed')
         try:
             return mapping[fileobj]
-        except KeyError:
-            raise KeyError("{!r} is not registered".format(fileobj)) from None
+        except BłądKlucza:
+            raise BłądKlucza("{!r} is not registered".format(fileobj)) from None
 
     @abstractmethod
     def get_map(self):
         """Return a mapping of file objects to selector keys."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def __enter__(self):
         return self
@@ -227,7 +227,7 @@ class _BaseSelectorImpl(BaseSelector):
         """
         try:
             return _fileobj_to_fd(fileobj)
-        except ValueError:
+        except BłądWartości:
             # Do an exhaustive search.
             for key in self._fd_to_key.values():
                 if key.fileobj is fileobj:
@@ -237,12 +237,12 @@ class _BaseSelectorImpl(BaseSelector):
 
     def register(self, fileobj, events, data=None):
         if (not events) or (events & ~(EVENT_READ | EVENT_WRITE)):
-            raise ValueError("Invalid events: {!r}".format(events))
+            raise BłądWartości("Invalid events: {!r}".format(events))
 
         key = SelectorKey(fileobj, self._fileobj_lookup(fileobj), events, data)
 
         if key.fd in self._fd_to_key:
-            raise KeyError("{!r} (FD {}) is already registered"
+            raise BłądKlucza("{!r} (FD {}) is already registered"
                            .format(fileobj, key.fd))
 
         self._fd_to_key[key.fd] = key
@@ -251,15 +251,15 @@ class _BaseSelectorImpl(BaseSelector):
     def unregister(self, fileobj):
         try:
             key = self._fd_to_key.pop(self._fileobj_lookup(fileobj))
-        except KeyError:
-            raise KeyError("{!r} is not registered".format(fileobj)) from None
+        except BłądKlucza:
+            raise BłądKlucza("{!r} is not registered".format(fileobj)) from None
         return key
 
     def modify(self, fileobj, events, data=None):
         try:
             key = self._fd_to_key[self._fileobj_lookup(fileobj)]
-        except KeyError:
-            raise KeyError("{!r} is not registered".format(fileobj)) from None
+        except BłądKlucza:
+            raise BłądKlucza("{!r} is not registered".format(fileobj)) from None
         if events != key.events:
             self.unregister(fileobj)
             key = self.register(fileobj, events, data)
@@ -282,12 +282,12 @@ class SelectSelector(_BaseSelectorImpl):
     """Select-based selector."""
 
     def __init__(self):
-        super().__init__()
-        self._readers = set()
-        self._writers = set()
+        nadklasa().__init__()
+        self._readers = zbiór()
+        self._writers = zbiór()
 
     def register(self, fileobj, events, data=None):
-        key = super().register(fileobj, events, data)
+        key = nadklasa().register(fileobj, events, data)
         if events & EVENT_READ:
             self._readers.add(key.fd)
         if events & EVENT_WRITE:
@@ -295,7 +295,7 @@ class SelectSelector(_BaseSelectorImpl):
         return key
 
     def unregister(self, fileobj):
-        key = super().unregister(fileobj)
+        key = nadklasa().unregister(fileobj)
         self._readers.discard(key.fd)
         self._writers.discard(key.fd)
         return key
@@ -308,14 +308,14 @@ class SelectSelector(_BaseSelectorImpl):
         _select = select.select
 
     def select(self, timeout=None):
-        timeout = None if timeout is None else max(timeout, 0)
+        timeout = None if timeout is None else maksimum(timeout, 0)
         ready = []
         try:
             r, w, _ = self._select(self._readers, self._writers, [], timeout)
-        except InterruptedError:
+        except BłądPrzerwania:
             return ready
-        r = frozenset(r)
-        w = frozenset(w)
+        r = zbiór_stały(r)
+        w = zbiór_stały(w)
         rw = r | w
         fd_to_key_get = self._fd_to_key.get
         for fd in rw:
@@ -334,25 +334,25 @@ class _PollLikeSelector(_BaseSelectorImpl):
     _EVENT_WRITE = None
 
     def __init__(self):
-        super().__init__()
+        nadklasa().__init__()
         self._selector = self._selector_cls()
 
     def register(self, fileobj, events, data=None):
-        key = super().register(fileobj, events, data)
+        key = nadklasa().register(fileobj, events, data)
         poller_events = ((events & EVENT_READ and self._EVENT_READ)
                          | (events & EVENT_WRITE and self._EVENT_WRITE) )
         try:
             self._selector.register(key.fd, poller_events)
         except:
-            super().unregister(fileobj)
+            nadklasa().unregister(fileobj)
             raise
         return key
 
     def unregister(self, fileobj):
-        key = super().unregister(fileobj)
+        key = nadklasa().unregister(fileobj)
         try:
             self._selector.unregister(key.fd)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             # This can happen if the FD was closed since it
             # was registered.
             pass
@@ -361,8 +361,8 @@ class _PollLikeSelector(_BaseSelectorImpl):
     def modify(self, fileobj, events, data=None):
         try:
             key = self._fd_to_key[self._fileobj_lookup(fileobj)]
-        except KeyError:
-            raise KeyError(f"{fileobj!r} is not registered") from None
+        except BłądKlucza:
+            raise BłądKlucza(f"{fileobj!r} is not registered") from None
 
         changed = False
         if events != key.events:
@@ -371,7 +371,7 @@ class _PollLikeSelector(_BaseSelectorImpl):
             try:
                 self._selector.modify(key.fd, selector_events)
             except:
-                super().unregister(fileobj)
+                nadklasa().unregister(fileobj)
                 raise
             changed = True
         if data != key.data:
@@ -396,7 +396,7 @@ class _PollLikeSelector(_BaseSelectorImpl):
         ready = []
         try:
             fd_event_list = self._selector.poll(timeout)
-        except InterruptedError:
+        except BłądPrzerwania:
             return ready
 
         fd_to_key_get = self._fd_to_key.get
@@ -409,7 +409,7 @@ class _PollLikeSelector(_BaseSelectorImpl):
         return ready
 
 
-if hasattr(select, 'poll'):
+if ma_atrybut(select, 'poll'):
 
     class PollSelector(_PollLikeSelector):
         """Poll-based selector."""
@@ -418,7 +418,7 @@ if hasattr(select, 'poll'):
         _EVENT_WRITE = select.POLLOUT
 
 
-if hasattr(select, 'epoll'):
+if ma_atrybut(select, 'epoll'):
 
     _NOT_EPOLLIN = ~select.EPOLLIN
     _NOT_EPOLLOUT = ~select.EPOLLOUT
@@ -445,12 +445,12 @@ if hasattr(select, 'epoll'):
             # epoll_wait() expects `maxevents` to be greater than zero;
             # we want to make sure that `select()` can be called when no
             # FD is registered.
-            max_ev = len(self._fd_to_key) or 1
+            max_ev = długość(self._fd_to_key) or 1
 
             ready = []
             try:
                 fd_event_list = self._selector.poll(timeout, max_ev)
-            except InterruptedError:
+            except BłądPrzerwania:
                 return ready
 
             fd_to_key = self._fd_to_key
@@ -464,10 +464,10 @@ if hasattr(select, 'epoll'):
 
         def close(self):
             self._selector.close()
-            super().close()
+            nadklasa().close()
 
 
-if hasattr(select, 'devpoll'):
+if ma_atrybut(select, 'devpoll'):
 
     class DevpollSelector(_PollLikeSelector):
         """Solaris /dev/poll selector."""
@@ -480,16 +480,16 @@ if hasattr(select, 'devpoll'):
 
         def close(self):
             self._selector.close()
-            super().close()
+            nadklasa().close()
 
 
-if hasattr(select, 'kqueue'):
+if ma_atrybut(select, 'kqueue'):
 
     class KqueueSelector(_BaseSelectorImpl):
         """Kqueue-based selector."""
 
         def __init__(self):
-            super().__init__()
+            nadklasa().__init__()
             self._selector = select.kqueue()
             self._max_events = 0
 
@@ -497,7 +497,7 @@ if hasattr(select, 'kqueue'):
             return self._selector.fileno()
 
         def register(self, fileobj, events, data=None):
-            key = super().register(fileobj, events, data)
+            key = nadklasa().register(fileobj, events, data)
             try:
                 if events & EVENT_READ:
                     kev = select.kevent(key.fd, select.KQ_FILTER_READ,
@@ -510,19 +510,19 @@ if hasattr(select, 'kqueue'):
                     self._selector.control([kev], 0, 0)
                     self._max_events += 1
             except:
-                super().unregister(fileobj)
+                nadklasa().unregister(fileobj)
                 raise
             return key
 
         def unregister(self, fileobj):
-            key = super().unregister(fileobj)
+            key = nadklasa().unregister(fileobj)
             if key.events & EVENT_READ:
                 kev = select.kevent(key.fd, select.KQ_FILTER_READ,
                                     select.KQ_EV_DELETE)
                 self._max_events -= 1
                 try:
                     self._selector.control([kev], 0, 0)
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     # This can happen if the FD was closed since it
                     # was registered.
                     pass
@@ -532,13 +532,13 @@ if hasattr(select, 'kqueue'):
                 self._max_events -= 1
                 try:
                     self._selector.control([kev], 0, 0)
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     # See comment above.
                     pass
             return key
 
         def select(self, timeout=None):
-            timeout = None if timeout is None else max(timeout, 0)
+            timeout = None if timeout is None else maksimum(timeout, 0)
             # If max_ev is 0, kqueue will ignore the timeout. For consistent
             # behavior with the other selector classes, we prevent that here
             # (using max). See https://bugs.python.org/issue29255
@@ -546,7 +546,7 @@ if hasattr(select, 'kqueue'):
             ready = []
             try:
                 kev_list = self._selector.control(None, max_ev, timeout)
-            except InterruptedError:
+            except BłądPrzerwania:
                 return ready
 
             fd_to_key_get = self._fd_to_key.get
@@ -562,14 +562,14 @@ if hasattr(select, 'kqueue'):
 
         def close(self):
             self._selector.close()
-            super().close()
+            nadklasa().close()
 
 
 def _can_use(method):
     """Check if we can use the selector depending upon the
     operating system. """
     # Implementation based upon https://github.com/sethmlarson/selectors2/blob/master/selectors2.py
-    selector = getattr(select, method, None)
+    selector = pobierz_atrybut(select, method, None)
     if selector is None:
         # select module does not implement method
         return False
@@ -584,7 +584,7 @@ def _can_use(method):
             # close epoll, kqueue, and devpoll fd
             selector_obj.close()
         return True
-    except OSError:
+    except BłądSystemuOperacyjnego:
         return False
 
 

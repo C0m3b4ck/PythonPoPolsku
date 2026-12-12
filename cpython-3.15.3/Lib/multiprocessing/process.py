@@ -27,7 +27,7 @@ from _weakrefset import WeakSet
 
 try:
     ORIGINAL_DIR = os.path.abspath(os.getcwd())
-except OSError:
+except BłądSystemuOperacyjnego:
     ORIGINAL_DIR = None
 
 #
@@ -45,7 +45,7 @@ def active_children():
     Return list of process objects corresponding to live child processes
     '''
     _cleanup()
-    return list(_children)
+    return lista(_children)
 
 
 def parent_process():
@@ -60,7 +60,7 @@ def parent_process():
 
 def _cleanup():
     # check for processes which have finished
-    for p in list(_children):
+    for p in lista(_children):
         if (child_popen := p._popen) and child_popen.poll() is not None:
             _children.discard(p)
 
@@ -68,19 +68,19 @@ def _cleanup():
 # The `Process` class
 #
 
-class BaseProcess(object):
+class BaseProcess(obiekt):
     '''
     Process objects represent activity that is run in a separate process
 
     The class is analogous to `threading.Thread`
     '''
     def _Popen(self):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def __init__(self, group=None, target=None, name=None, args=(), kwargs=None,
                  *, daemon=None):
         assert group is None, 'group argument must be None for now'
-        count = next(_process_counter)
+        count = następny(_process_counter)
         self._identity = _current_process._identity + (count,)
         self._config = _current_process._config.copy()
         self._parent_pid = os.getpid()
@@ -88,17 +88,17 @@ class BaseProcess(object):
         self._popen = None
         self._closed = False
         self._target = target
-        self._args = tuple(args)
-        self._kwargs = dict(kwargs) if kwargs else {}
-        self._name = name or type(self).__name__ + '-' + \
-                     ':'.join(str(i) for i in self._identity)
+        self._args = krotka(args)
+        self._kwargs = słownik(kwargs) if kwargs else {}
+        self._name = name or rodzaj(self).__name__ + '-' + \
+                     ':'.join(tekst(i) for i in self._identity)
         if daemon is not None:
             self.daemon = daemon
         _dangling.add(self)
 
     def _check_closed(self):
         if self._closed:
-            raise ValueError("process object is closed")
+            raise BłądWartości("process object is closed")
 
     def run(self):
         '''
@@ -185,7 +185,7 @@ class BaseProcess(object):
         '''
         if self._popen is not None:
             if self._popen.poll() is None:
-                raise ValueError("Cannot close a process while it is still running. "
+                raise BłądWartości("Cannot close a process while it is still running. "
                                  "You should first call join() or terminate().")
             self._popen.close()
             self._popen = None
@@ -193,16 +193,16 @@ class BaseProcess(object):
             _children.discard(self)
         self._closed = True
 
-    @property
+    @właściwość
     def name(self):
         return self._name
 
     @name.setter
     def name(self, name):
-        assert isinstance(name, str), 'name must be a string'
+        assert jest_instancją(name, tekst), 'name must be a string'
         self._name = name
 
-    @property
+    @właściwość
     def daemon(self):
         '''
         Return whether process is a daemon
@@ -217,7 +217,7 @@ class BaseProcess(object):
         assert self._popen is None, 'process has already started'
         self._config['daemon'] = daemonic
 
-    @property
+    @właściwość
     def authkey(self):
         return self._config['authkey']
 
@@ -228,7 +228,7 @@ class BaseProcess(object):
         '''
         self._config['authkey'] = AuthenticationString(authkey)
 
-    @property
+    @właściwość
     def exitcode(self):
         '''
         Return exit code of process or `None` if it has yet to stop
@@ -238,7 +238,7 @@ class BaseProcess(object):
             return self._popen
         return self._popen.poll()
 
-    @property
+    @właściwość
     def ident(self):
         '''
         Return identifier (PID) of process or `None` if it has yet to start
@@ -251,7 +251,7 @@ class BaseProcess(object):
 
     pid = ident
 
-    @property
+    @właściwość
     def sentinel(self):
         '''
         Return a file descriptor (Unix) or handle (Windows) suitable for
@@ -260,8 +260,8 @@ class BaseProcess(object):
         self._check_closed()
         try:
             return self._sentinel
-        except AttributeError:
-            raise ValueError("process not started") from None
+        except BłądAtrybutu:
+            raise BłądWartości("process not started") from None
 
     def __repr__(self):
         exitcode = None
@@ -280,7 +280,7 @@ class BaseProcess(object):
             else:
                 status = 'started'
 
-        info = [type(self).__name__, 'name=%r' % self._name]
+        info = [rodzaj(self).__name__, 'name=%r' % self._name]
         if self._popen is not None:
             info.append('pid=%s' % self._popen.pid)
         info.append('parent=%s' % self._parent_pid)
@@ -302,7 +302,7 @@ class BaseProcess(object):
             if self._start_method is not None:
                 context._force_start_method(self._start_method)
             _process_counter = itertools.count(1)
-            _children = set()
+            _children = zbiór()
             util._close_stdin()
             old_process = _current_process
             _current_process = self
@@ -319,13 +319,13 @@ class BaseProcess(object):
             util.info('child process calling self.run()')
             self.run()
             exitcode = 0
-        except SystemExit as e:
+        except WyjścieSystemowe as e:
             if e.code is None:
                 exitcode = 0
-            elif isinstance(e.code, int):
+            elif jest_instancją(e.code, liczba_całkowita):
                 exitcode = e.code
             else:
-                sys.stderr.write(str(e.code) + '\n')
+                sys.stderr.write(tekst(e.code) + '\n')
                 exitcode = 1
         except:
             exitcode = 1
@@ -339,7 +339,7 @@ class BaseProcess(object):
 
         return exitcode
 
-    @staticmethod
+    @metoda_statyczna
     def _after_fork():
         from . import util
         util._finalizer_registry.clear()
@@ -350,15 +350,15 @@ class BaseProcess(object):
 # We subclass bytes to avoid accidental transmission of auth keys over network
 #
 
-class AuthenticationString(bytes):
+class AuthenticationString(bajty):
     def __reduce__(self):
         from .context import get_spawning_popen
         if get_spawning_popen() is None:
-            raise TypeError(
+            raise BłądTypu(
                 'Pickling an AuthenticationString object is '
                 'disallowed for security reasons'
                 )
-        return AuthenticationString, (bytes(self),)
+        return AuthenticationString, (bajty(self),)
 
 
 #
@@ -381,7 +381,7 @@ class _ParentProcess(BaseProcess):
         from multiprocessing.connection import wait
         return not wait([self._sentinel], timeout=0)
 
-    @property
+    @właściwość
     def ident(self):
         return self._pid
 
@@ -425,7 +425,7 @@ class _MainProcess(BaseProcess):
 _parent_process = None
 _current_process = _MainProcess()
 _process_counter = itertools.count(1)
-_children = set()
+_children = zbiór()
 del _MainProcess
 
 #
@@ -434,7 +434,7 @@ del _MainProcess
 
 _exitcode_to_name = {}
 
-for name, signum in list(signal.__dict__.items()):
+for name, signum in lista(signal.__dict__.items()):
     if name[:3]=='SIG' and '_' not in name:
         _exitcode_to_name[-signum] = f'-{name}'
 del name, signum

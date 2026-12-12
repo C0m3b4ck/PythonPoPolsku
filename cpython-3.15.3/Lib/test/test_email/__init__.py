@@ -16,7 +16,7 @@ def load_tests(*args):
 
 def openfile(filename, *args, **kws):
     path = os.path.join(os.path.dirname(landmark), 'data', filename)
-    return open(path, *args, **kws)
+    return otwórz(path, *args, **kws)
 
 
 # Base test class
@@ -31,8 +31,8 @@ class TestEmailBase(unittest.TestCase):
     message = Message
 
     def __init__(self, *args, **kw):
-        super().__init__(*args, **kw)
-        self.addTypeEqualityFunc(bytes, self.assertBytesEqual)
+        nadklasa().__init__(*args, **kw)
+        self.addTypeEqualityFunc(bajty, self.assertBytesEqual)
 
     # Backward compatibility to minimize test_email test changes.
     ndiffAssertEqual = unittest.TestCase.assertEqual
@@ -59,15 +59,15 @@ class TestEmailBase(unittest.TestCase):
         return self.message(policy=self.policy)
 
     def _bytes_repr(self, b):
-        return [repr(x) for x in b.splitlines(keepends=True)]
+        return [reprezentacja(x) for x in b.splitlines(keepends=True)]
 
     def assertBytesEqual(self, first, second, msg):
         """Our byte strings are really encoded strings; improve diff output"""
         self.assertEqual(self._bytes_repr(first), self._bytes_repr(second))
 
     def assertDefectsEqual(self, actual, expected):
-        self.assertEqual(len(actual), len(expected), actual)
-        for i in range(len(actual)):
+        self.assertEqual(długość(actual), długość(expected), actual)
+        for i in zakres(długość(actual)):
             self.assertIsInstance(actual[i], expected[i],
                                     'item {}'.format(i))
 
@@ -126,15 +126,15 @@ def parameterize(cls):
 
     """
     paramdicts = {}
-    testers = collections.defaultdict(list)
+    testers = collections.defaultdict(lista)
     for name, attr in cls.__dict__.items():
         if name.endswith('_params'):
-            if not hasattr(attr, 'keys'):
+            if not ma_atrybut(attr, 'keys'):
                 d = {}
                 for x in attr:
-                    if not hasattr(x, '__iter__'):
+                    if not ma_atrybut(x, '__iter__'):
                         x = (x,)
-                    n = '_'.join(str(v) for v in x).replace(' ', '_')
+                    n = '_'.join(tekst(v) for v in x).replace(' ', '_')
                     d[n] = x
                 attr = d
             paramdicts[name[:-7] + '_as_'] = attr
@@ -143,24 +143,24 @@ def parameterize(cls):
     testfuncs = {}
     for name in paramdicts:
         if name not in testers:
-            raise ValueError("No tester found for {}".format(name))
+            raise BłądWartości("No tester found for {}".format(name))
     for name in testers:
         if name not in paramdicts:
-            raise ValueError("No params found for {}".format(name))
+            raise BłądWartości("No params found for {}".format(name))
     for name, attr in cls.__dict__.items():
         for paramsname, paramsdict in paramdicts.items():
             if name.startswith(paramsname):
-                testnameroot = 'test_' + name[len(paramsname):]
+                testnameroot = 'test_' + name[długość(paramsname):]
                 for paramname, params in paramsdict.items():
-                    if hasattr(params, 'keys'):
+                    if ma_atrybut(params, 'keys'):
                         test = (lambda self, name=name, params=params:
-                                    getattr(self, name)(**params))
+                                    pobierz_atrybut(self, name)(**params))
                     else:
                         test = (lambda self, name=name, params=params:
-                                        getattr(self, name)(*params))
+                                        pobierz_atrybut(self, name)(*params))
                     testname = testnameroot + '_' + paramname
                     test.__name__ = testname
                     testfuncs[testname] = test
     for key, value in testfuncs.items():
-        setattr(cls, key, value)
+        ustaw_atrybut(cls, key, value)
     return cls

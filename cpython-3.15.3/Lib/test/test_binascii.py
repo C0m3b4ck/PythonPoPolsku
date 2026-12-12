@@ -21,11 +21,11 @@ all_functions = a2b_functions + b2a_functions + ['crc32', 'crc_hqx']
 
 class BinASCIITest(unittest.TestCase):
 
-    type2test = bytes
+    type2test = bajty
     # Create binary test data
     rawdata = b"The quick brown fox jumps over the lazy dog.\r\n"
     # Be slow so we don't depend on other modules
-    rawdata += bytes(range(256))
+    rawdata += bajty(zakres(256))
     rawdata += b'\0'*32
     rawdata += b' '*32
     rawdata += b"\r\nHello world.\n"
@@ -34,17 +34,17 @@ class BinASCIITest(unittest.TestCase):
         self.data = self.type2test(self.rawdata)
 
     def assertConversion(self, original, converted, restored, **kwargs):
-        self.assertIsInstance(original, bytes)
-        self.assertIsInstance(converted, bytes)
-        self.assertIsInstance(restored, bytes)
+        self.assertIsInstance(original, bajty)
+        self.assertIsInstance(converted, bajty)
+        self.assertIsInstance(restored, bajty)
         if converted:
-            self.assertLess(max(converted), 128)
+            self.assertLess(maksimum(converted), 128)
         self.assertEqual(original, restored, msg=f'{self.type2test=} {kwargs=}')
 
     def test_exceptions(self):
         # Check module exceptions
-        self.assertIsSubclass(binascii.Error, Exception)
-        self.assertIsSubclass(binascii.Incomplete, Exception)
+        self.assertIsSubclass(binascii.Error, Wyjątek)
+        self.assertIsSubclass(binascii.Incomplete, Wyjątek)
 
     def test_constants(self):
         self.assertEqual(binascii.BASE64_ALPHABET,
@@ -53,7 +53,7 @@ class BinASCIITest(unittest.TestCase):
                          b'0123456789+/')
         self.assertEqual(binascii.URLSAFE_BASE64_ALPHABET,
                          binascii.BASE64_ALPHABET[:-2] + b'-_')
-        self.assertEqual(binascii.UU_ALPHABET, bytes(range(32, 32+64)))
+        self.assertEqual(binascii.UU_ALPHABET, bajty(zakres(32, 32+64)))
         self.assertEqual(binascii.CRYPT_ALPHABET,
                          b'./0123456789'
                          b'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
@@ -68,7 +68,7 @@ class BinASCIITest(unittest.TestCase):
                          b'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
                          b'abcdefghijklmnopqrstuvwxyz'
                          b'!#$%&()*+-;<=>?@^_`{|}~')
-        self.assertEqual(binascii.ASCII85_ALPHABET, bytes(range(33, 33+85)))
+        self.assertEqual(binascii.ASCII85_ALPHABET, bajty(zakres(33, 33+85)))
         self.assertEqual(binascii.Z85_ALPHABET,
                          b'0123456789'
                          b'abcdefghijklmnopqrstuvwxyz'
@@ -83,36 +83,36 @@ class BinASCIITest(unittest.TestCase):
     def test_functions(self):
         # Check presence of all functions
         for name in all_functions:
-            self.assertHasAttr(getattr(binascii, name), '__call__')
-            self.assertRaises(TypeError, getattr(binascii, name))
+            self.assertHasAttr(pobierz_atrybut(binascii, name), '__call__')
+            self.assertRaises(BłądTypu, pobierz_atrybut(binascii, name))
 
     def test_returned_value(self):
         # Limit to the minimum of all limits (b2a_uu)
         MAX_ALL = 45
         raw = self.rawdata[:MAX_ALL]
-        for fa, fb in zip(a2b_functions, b2a_functions):
-            a2b = getattr(binascii, fa)
-            b2a = getattr(binascii, fb)
+        for fa, fb in spakuj(a2b_functions, b2a_functions):
+            a2b = pobierz_atrybut(binascii, fa)
+            b2a = pobierz_atrybut(binascii, fb)
             try:
                 a = b2a(self.type2test(raw))
                 res = a2b(self.type2test(a))
-            except Exception as err:
+            except Wyjątek as err:
                 self.fail("{}/{} conversion raises {!r}".format(fb, fa, err))
             self.assertEqual(res, raw, "{}/{} conversion: "
                              "{!r} != {!r}".format(fb, fa, res, raw))
             self.assertConversion(raw, a, res)
-        self.assertIsInstance(binascii.crc_hqx(raw, 0), int)
-        self.assertIsInstance(binascii.crc32(raw), int)
+        self.assertIsInstance(binascii.crc_hqx(raw, 0), liczba_całkowita)
+        self.assertIsInstance(binascii.crc32(raw), liczba_całkowita)
 
     def test_base64valid(self):
         # Test base64 with valid data
         MAX_BASE64 = 57
         lines = []
-        for i in range(0, len(self.rawdata), MAX_BASE64):
+        for i in zakres(0, długość(self.rawdata), MAX_BASE64):
             b = self.type2test(self.rawdata[i:i+MAX_BASE64])
             a = binascii.b2a_base64(b)
             lines.append(a)
-        res = bytes()
+        res = bajty()
         for line in lines:
             a = self.type2test(line)
             b = binascii.a2b_base64(a)
@@ -124,29 +124,29 @@ class BinASCIITest(unittest.TestCase):
         # (This requires a new version of binascii.)
         MAX_BASE64 = 57
         lines = []
-        for i in range(0, len(self.data), MAX_BASE64):
+        for i in zakres(0, długość(self.data), MAX_BASE64):
             b = self.type2test(self.rawdata[i:i+MAX_BASE64])
             a = binascii.b2a_base64(b)
             lines.append(a)
 
-        fillers = bytearray()
+        fillers = tablica_bajtów()
         valid = b"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/"
-        for i in range(256):
+        for i in zakres(256):
             if i not in valid:
                 fillers.append(i)
         def addnoise(line):
             noise = fillers
-            ratio = len(line) // len(noise)
-            res = bytearray()
+            ratio = długość(line) // długość(noise)
+            res = tablica_bajtów()
             while line and noise:
-                if len(line) // len(noise) > ratio:
+                if długość(line) // długość(noise) > ratio:
                     c, line = line[0], line[1:]
                 else:
                     c, noise = noise[0], noise[1:]
                 res.append(c)
             return res + noise + line
-        res = bytearray()
-        for line in map(addnoise, lines):
+        res = tablica_bajtów()
+        for line in przekształć(addnoise, lines):
             a = self.type2test(line)
             b = binascii.a2b_base64(a)
             res += b
@@ -182,7 +182,7 @@ class BinASCIITest(unittest.TestCase):
 
         def assertInvalidLength(data, *args, length=None, **kwargs):
             if length is None:
-                length = len(data.split(b'=', 1)[0].replace(b' ', b''))
+                length = długość(data.split(b'=', 1)[0].replace(b' ', b''))
             assert_regex = fr"(?i)Invalid.+number of data characters \({length}\)"
             _assertRegexTemplate(assert_regex, data, *args, **kwargs)
 
@@ -269,11 +269,11 @@ class BinASCIITest(unittest.TestCase):
             func(data, ignorechars=ignorechars[1:])
         with self.assertRaises(binascii.Error):
             func(data, ignorechars=ignorechars[:-1])
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             func(empty, ignorechars='')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             func(empty, ignorechars=[])
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             func(empty, ignorechars=None)
 
     def test_base64_invalidchars(self):
@@ -301,8 +301,8 @@ class BinASCIITest(unittest.TestCase):
         assertNonBase64Data(b'ab==:', b'i', ignorechars=b':')
         assertNonBase64Data(b'abc=:', b'i\xb7', ignorechars=b':')
         assertNonBase64Data(b'ab==\n', b'i', ignorechars=b'\n')
-        assertNonBase64Data(b'a\nb==', b'i', ignorechars=bytearray(b'\n'))
-        assertNonBase64Data(b'a\nb==', b'i', ignorechars=memoryview(b'\n'))
+        assertNonBase64Data(b'a\nb==', b'i', ignorechars=tablica_bajtów(b'\n'))
+        assertNonBase64Data(b'a\nb==', b'i', ignorechars=widok_pamięci(b'\n'))
 
         self.assertEqual(binascii.a2b_base64(b'+A-/B_', ignorechars=b'+/-_'),
                          b'\xf8\x0f\xc1')
@@ -362,10 +362,10 @@ class BinASCIITest(unittest.TestCase):
 
         # Test base64 with invalid number of valid characters (1 mod 4)
         def assertInvalidLength(data, strict_mode=True):
-            n_data_chars = len(re.sub(br'[^A-Za-z0-9/+]', br'', data))
+            n_data_chars = długość(re.sub(br'[^A-Za-z0-9/+]', br'', data))
             data = self.type2test(data)
             expected_errmsg_re = \
-                r'(?i)Invalid.+number of data characters.+' + str(n_data_chars)
+                r'(?i)Invalid.+number of data characters.+' + tekst(n_data_chars)
             with self.assertRaisesRegex(binascii.Error, expected_errmsg_re):
                 binascii.a2b_base64(data)
             with self.assertRaisesRegex(binascii.Error, expected_errmsg_re):
@@ -432,7 +432,7 @@ class BinASCIITest(unittest.TestCase):
                     b'ABCDEFGHIJKLMNPQRSTUVXYZ[`abcdefhijklmpqr')
         data = self.type2test(self.rawdata)
         encoded = binascii.b2a_base64(data, alphabet=alphabet)
-        trans = bytes.maketrans(binascii.BASE64_ALPHABET, alphabet)
+        trans = bajty.maketrans(binascii.BASE64_ALPHABET, alphabet)
         expected = binascii.b2a_base64(data).translate(trans)
         self.assertEqual(encoded, expected)
         self.assertEqual(binascii.a2b_base64(encoded, alphabet=alphabet), self.rawdata)
@@ -443,16 +443,16 @@ class BinASCIITest(unittest.TestCase):
         self.assertEqual(binascii.a2b_base64(data, alphabet=alphabet), b'')
 
         for func in binascii.b2a_base64, binascii.a2b_base64:
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 func(data, alphabet=None)
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 func(data, alphabet=alphabet.decode())
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 func(data, alphabet=alphabet[:-1])
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 func(data, alphabet=alphabet+b'?')
-        with self.assertRaises(TypeError):
-            binascii.a2b_base64(data, alphabet=bytearray(alphabet))
+        with self.assertRaises(BłądTypu):
+            binascii.a2b_base64(data, alphabet=tablica_bajtów(alphabet))
 
     def test_ascii85_valid(self):
         # Test Ascii85 with valid data
@@ -460,16 +460,16 @@ class BinASCIITest(unittest.TestCase):
         ASCII85_SUFFIX = b"~>"
 
         # Interleave blocks of 4 null bytes and 4 spaces into test data
-        rawdata = bytearray()
+        rawdata = tablica_bajtów()
         rawlines, i = [], 0
-        for k in range(1, len(self.rawdata) + 1):
+        for k in zakres(1, długość(self.rawdata) + 1):
             b = b"\0\0\0\0" if k & 1 else b"    "
             b = b + self.rawdata[i:i + k]
             b = b"    " if k & 1 else b"\0\0\0\0"
             rawdata += b
             rawlines.append(b)
             i += k
-            if i >= len(self.rawdata):
+            if i >= długość(self.rawdata):
                 break
 
         # Test core parameter combinations
@@ -480,7 +480,7 @@ class BinASCIITest(unittest.TestCase):
                 b = self.type2test(rawline)
                 a = binascii.b2a_ascii85(b, foldspaces=foldspaces, adobe=adobe)
                 lines.append(a)
-            res = bytearray()
+            res = tablica_bajtów()
             for line in lines:
                 a = self.type2test(line)
                 b = binascii.a2b_ascii85(a, foldspaces=foldspaces, adobe=adobe)
@@ -507,29 +507,29 @@ class BinASCIITest(unittest.TestCase):
     def test_ascii85_invalid(self):
         # Test Ascii85 with invalid characters interleaved
         lines, i = [], 0
-        for k in range(1, len(self.rawdata) + 1):
+        for k in zakres(1, długość(self.rawdata) + 1):
             b = self.type2test(self.rawdata[i:i + k])
             a = binascii.b2a_ascii85(b)
             lines.append(a)
             i += k
-            if i >= len(self.rawdata):
+            if i >= długość(self.rawdata):
                 break
 
-        fillers = bytearray()
+        fillers = tablica_bajtów()
         valid = b"!\"#$%&'()*+,-./0123456789:;<=>?@" \
                 b"ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstu" + b"z"
-        for i in range(256):
+        for i in zakres(256):
             if i not in valid:
                 fillers.append(i)
         def addnoise(line):
-            res = bytearray()
-            for i in range(len(line)):
+            res = tablica_bajtów()
+            for i in zakres(długość(line)):
                 res.append(line[i])
-                for j in range(i, len(fillers), len(line)):
+                for j in zakres(i, długość(fillers), długość(line)):
                     res.append(fillers[j])
             return res
-        res = bytearray()
-        for line in map(addnoise, lines):
+        res = tablica_bajtów()
+        for line in przekształć(addnoise, lines):
             a = self.type2test(line)
             b = binascii.a2b_ascii85(a, ignorechars=fillers)
             res += b
@@ -601,15 +601,15 @@ class BinASCIITest(unittest.TestCase):
         eq(func(data, wrapcol=sys.maxsize), expected)
         if check_impl_detail():
             eq(func(data, wrapcol=sys.maxsize*2), expected)
-            with self.assertRaises(OverflowError):
+            with self.assertRaises(BłądPrzepełnienia):
                 func(data, wrapcol=2**1000)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             func(data, wrapcol=-80)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             func(data, wrapcol=80.0)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             func(data, wrapcol='80')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             func(data, wrapcol=None)
 
     def test_ascii85_wrapcol(self):
@@ -653,7 +653,7 @@ class BinASCIITest(unittest.TestCase):
     def test_ascii85_pad(self):
         # Test Ascii85 with encode padding
         rawdata = b"n1n3tee\n ch@rAcTer$"
-        for i in range(1, len(rawdata) + 1):
+        for i in zakres(1, długość(rawdata) + 1):
             padding = -i % 4
             b = rawdata[:i]
             a_pad = binascii.b2a_ascii85(self.type2test(b), pad=True)
@@ -701,14 +701,14 @@ class BinASCIITest(unittest.TestCase):
     def test_base85_valid(self):
         # Test base85 with valid data
         lines, i = [], 0
-        for k in range(1, len(self.rawdata) + 1):
+        for k in zakres(1, długość(self.rawdata) + 1):
             b = self.type2test(self.rawdata[i:i + k])
             a = binascii.b2a_base85(b)
             lines.append(a)
             i += k
-            if i >= len(self.rawdata):
+            if i >= długość(self.rawdata):
                 break
-        res = bytes()
+        res = bajty()
         for line in lines:
             a = self.type2test(line)
             b = binascii.a2b_base85(a)
@@ -769,7 +769,7 @@ class BinASCIITest(unittest.TestCase):
     def test_base85_pad(self):
         # Test base85 with encode padding
         rawdata = b"n1n3Tee\n ch@rAc\te\r$"
-        for i in range(1, len(rawdata) + 1):
+        for i in zakres(1, długość(rawdata) + 1):
             padding = -i % 4
             b = rawdata[:i]
             a_pad = binascii.b2a_base85(self.type2test(b), pad=True)
@@ -782,7 +782,7 @@ class BinASCIITest(unittest.TestCase):
         self._common_test_ignorechars(a2b_base85)
         eq = self.assertEqual
         eq(a2b_base85(b'VPa\n !s\n', ignorechars=b' \n'), b'abcd')
-        eq(a2b_base85(b'VPa\n !s\n', ignorechars=bytearray(b' \n')), b'abcd')
+        eq(a2b_base85(b'VPa\n !s\n', ignorechars=tablica_bajtów(b' \n')), b'abcd')
 
         eq(a2b_base85(b'A~[B];C', ignorechars=b';[]~'), b'"1\xa3\x15')
         eq(a2b_base85(b'A~[B];C', ignorechars=b';[]~',
@@ -793,7 +793,7 @@ class BinASCIITest(unittest.TestCase):
                     b'ABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&<>()[]{}@%$#')
         data = self.type2test(self.rawdata)
         encoded = binascii.b2a_base85(data, alphabet=alphabet)
-        trans = bytes.maketrans(binascii.BASE85_ALPHABET, alphabet)
+        trans = bajty.maketrans(binascii.BASE85_ALPHABET, alphabet)
         expected = binascii.b2a_base85(data).translate(trans)
         self.assertEqual(encoded, expected)
         self.assertEqual(binascii.a2b_base85(encoded, alphabet=alphabet), self.rawdata)
@@ -804,16 +804,16 @@ class BinASCIITest(unittest.TestCase):
         self.assertEqual(binascii.a2b_base85(data, alphabet=alphabet), b'')
 
         for func in binascii.b2a_base85, binascii.a2b_base85:
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 func(data, alphabet=None)
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 func(data, alphabet=alphabet.decode())
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 func(data, alphabet=alphabet[:-1])
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 func(data, alphabet=alphabet+b'?')
-        with self.assertRaises(TypeError):
-            binascii.a2b_base64(data, alphabet=bytearray(alphabet))
+        with self.assertRaises(BłądTypu):
+            binascii.a2b_base64(data, alphabet=tablica_bajtów(alphabet))
 
     def test_base85_canonical(self):
         # Non-canonical encodings are accepted without canonical=True
@@ -842,7 +842,7 @@ class BinASCIITest(unittest.TestCase):
         for data in [b'a', b'ab', b'ab\x00']:
             canonical_enc = binascii.b2a_base85(data)
             non_canonical = (canonical_enc[:-1]
-                             + bytes([canonical_enc[-1] + 1]))
+                             + bajty([canonical_enc[-1] + 1]))
             # Same decoded output without canonical check
             self.assertEqual(binascii.a2b_base85(non_canonical), data)
             # Rejected with canonical=True
@@ -882,12 +882,12 @@ class BinASCIITest(unittest.TestCase):
         # For a partial group, sweeping all 85 last-digit values should
         # yield exactly one encoding that both decodes to the original
         # payload AND passes canonical=True.
-        hypothesis.assume(len(payload) % 4 != 0)
+        hypothesis.assume(długość(payload) % 4 != 0)
         canonical_enc = binascii.b2a_base85(payload)
         table = binascii.BASE85_ALPHABET
         accepted = []
         for digit in table:
-            candidate = canonical_enc[:-1] + bytes([digit])
+            candidate = canonical_enc[:-1] + bajty([digit])
             try:
                 result = binascii.a2b_base85(candidate, canonical=True)
                 if result == payload:
@@ -918,7 +918,7 @@ class BinASCIITest(unittest.TestCase):
         for data in [b'a', b'ab', b'ab\x00']:
             canonical_enc = binascii.b2a_ascii85(data)
             non_canonical = (canonical_enc[:-1]
-                             + bytes([canonical_enc[-1] + 1]))
+                             + bajty([canonical_enc[-1] + 1]))
             self.assertEqual(binascii.a2b_ascii85(non_canonical), data)
             with self.assertRaises(binascii.Error):
                 binascii.a2b_ascii85(non_canonical, canonical=True)
@@ -968,12 +968,12 @@ class BinASCIITest(unittest.TestCase):
     @hypothesis.example(b'ab\x00')
     @mark_hypothesis
     def test_ascii85_canonical_unique(self, payload):
-        hypothesis.assume(len(payload) % 4 != 0)
+        hypothesis.assume(długość(payload) % 4 != 0)
         canonical_enc = binascii.b2a_ascii85(payload)
         # Ascii85 alphabet: '!' (33) through 'u' (117)
         accepted = []
-        for digit in range(33, 118):
-            candidate = canonical_enc[:-1] + bytes([digit])
+        for digit in zakres(33, 118):
+            candidate = canonical_enc[:-1] + bajty([digit])
             try:
                 result = binascii.a2b_ascii85(candidate, canonical=True)
                 if result == payload:
@@ -987,13 +987,13 @@ class BinASCIITest(unittest.TestCase):
         lines = []
         step = 0
         i = 0
-        while i < len(self.rawdata):
+        while i < długość(self.rawdata):
             b = self.type2test(self.rawdata[i:i + step])
             a = binascii.b2a_base32(b)
             lines.append(a)
             i += step
             step += 1
-        res = bytes()
+        res = bajty()
         for line in lines:
             a = self.type2test(line)
             b = binascii.a2b_base32(a)
@@ -1003,7 +1003,7 @@ class BinASCIITest(unittest.TestCase):
     def test_base32_errors(self):
         def _fixPadding(data):
             fixed = data.replace(b"=", b"")
-            len_8 = len(fixed) % 8
+            len_8 = długość(fixed) % 8
             p = 8 - len_8 if len_8 else 0
             return fixed + b"=" * p
 
@@ -1034,7 +1034,7 @@ class BinASCIITest(unittest.TestCase):
 
         def assertInvalidLength(data, *args, length=None, **kwargs):
             if length is None:
-                length = len(data.split(b'=', 1)[0].replace(b' ', b''))
+                length = długość(data.split(b'=', 1)[0].replace(b' ', b''))
             assert_regex = fr"(?i)Invalid.+number of data characters \({length}\)"
             _assertRegexTemplate(assert_regex, data, *args, **kwargs)
 
@@ -1251,7 +1251,7 @@ class BinASCIITest(unittest.TestCase):
         self._common_test_ignorechars(a2b_base32)
         eq = self.assertEqual
         eq(a2b_base32(b'MFRG\n GZDF\n', ignorechars=b' \n'), b'abcde')
-        eq(a2b_base32(b'MFRG\n GZDF\n', ignorechars=bytearray(b' \n')), b'abcde')
+        eq(a2b_base32(b'MFRG\n GZDF\n', ignorechars=tablica_bajtów(b' \n')), b'abcde')
         eq(a2b_base32(b'M=======FRGGZDF', ignorechars=b'='), b'abcde')
         eq(a2b_base32(b'MF======RGGZDF', ignorechars=b'='), b'abcde')
         eq(a2b_base32(b'MFR=====GGZDF', ignorechars=b'='), b'abcde')
@@ -1270,7 +1270,7 @@ class BinASCIITest(unittest.TestCase):
         alphabet = b'0Aa1Bb2Cc3Dd4Ee5Ff6Gg7Hh8Ii9JjKk'
         data = self.type2test(self.rawdata)
         encoded = binascii.b2a_base32(data, alphabet=alphabet)
-        trans = bytes.maketrans(binascii.BASE32_ALPHABET, alphabet)
+        trans = bajty.maketrans(binascii.BASE32_ALPHABET, alphabet)
         expected = binascii.b2a_base32(data).translate(trans)
         self.assertEqual(encoded, expected)
         self.assertEqual(binascii.a2b_base32(encoded, alphabet=alphabet), self.rawdata)
@@ -1281,26 +1281,26 @@ class BinASCIITest(unittest.TestCase):
         self.assertEqual(binascii.a2b_base32(data, alphabet=alphabet), b'')
 
         for func in binascii.b2a_base32, binascii.a2b_base32:
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 func(data, alphabet=None)
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 func(data, alphabet=alphabet.decode())
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 func(data, alphabet=alphabet[:-1])
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 func(data, alphabet=alphabet+b'?')
-        with self.assertRaises(TypeError):
-            binascii.a2b_base32(data, alphabet=bytearray(alphabet))
+        with self.assertRaises(BłądTypu):
+            binascii.a2b_base32(data, alphabet=tablica_bajtów(alphabet))
 
     def test_uu(self):
         MAX_UU = 45
         for backtick in (True, False):
             lines = []
-            for i in range(0, len(self.data), MAX_UU):
+            for i in zakres(0, długość(self.data), MAX_UU):
                 b = self.type2test(self.rawdata[i:i+MAX_UU])
                 a = binascii.b2a_uu(b, backtick=backtick)
                 lines.append(a)
-            res = bytes()
+            res = bajty()
             for line in lines:
                 a = self.type2test(line)
                 b = binascii.a2b_uu(a)
@@ -1330,7 +1330,7 @@ class BinASCIITest(unittest.TestCase):
                          b'$`$-A=```\n')
         self.assertEqual(binascii.a2b_uu(b'$`$-A=```\n'),
                          binascii.a2b_uu(b'$ $-A=   \n'))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             binascii.b2a_uu(b"", True)
 
     @hypothesis.given(
@@ -1348,8 +1348,8 @@ class BinASCIITest(unittest.TestCase):
         crc = binascii.crc_hqx(self.type2test(b" this string."), crc)
         self.assertEqual(crc, 14290)
 
-        self.assertRaises(TypeError, binascii.crc_hqx)
-        self.assertRaises(TypeError, binascii.crc_hqx, self.type2test(b''))
+        self.assertRaises(BłądTypu, binascii.crc_hqx)
+        self.assertRaises(BłądTypu, binascii.crc_hqx, self.type2test(b''))
 
         for crc in 0, 1, 0x1234, 0x12345, 0x12345678, -1:
             self.assertEqual(binascii.crc_hqx(self.type2test(b''), crc),
@@ -1360,7 +1360,7 @@ class BinASCIITest(unittest.TestCase):
         crc = binascii.crc32(self.type2test(b" this string."), crc)
         self.assertEqual(crc, 1571220330)
 
-        self.assertRaises(TypeError, binascii.crc32)
+        self.assertRaises(BłądTypu, binascii.crc32)
 
     def test_hex(self):
         # test hexlification
@@ -1370,7 +1370,7 @@ class BinASCIITest(unittest.TestCase):
         self.assertEqual(s, u)
         self.assertRaises(binascii.Error, binascii.a2b_hex, t[:-1])
         self.assertRaises(binascii.Error, binascii.a2b_hex, t[:-1] + b'q')
-        self.assertRaises(binascii.Error, binascii.a2b_hex, bytes([255, 255]))
+        self.assertRaises(binascii.Error, binascii.a2b_hex, bajty([255, 255]))
         self.assertRaises(binascii.Error, binascii.a2b_hex, b'0G')
         self.assertRaises(binascii.Error, binascii.a2b_hex, b'0g')
         self.assertRaises(binascii.Error, binascii.a2b_hex, b'G0')
@@ -1405,7 +1405,7 @@ class BinASCIITest(unittest.TestCase):
         self._common_test_ignorechars(binascii.unhexlify)
         eq = self.assertEqual
         eq(a2b_hex(b'A B\nC D\n', ignorechars=b' \n'), b'\xab\xcd')
-        eq(a2b_hex(b'A B\nC D\n', ignorechars=bytearray(b' \n')), b'\xab\xcd')
+        eq(a2b_hex(b'A B\nC D\n', ignorechars=tablica_bajtów(b' \n')), b'\xab\xcd')
         eq(a2b_hex(b'aBcD', ignorechars=b'ac'), b'\xab\xcd')
 
     def test_qp(self):
@@ -1418,7 +1418,7 @@ class BinASCIITest(unittest.TestCase):
         # A test for SF bug 534347 (segfaults without the proper fix)
         try:
             a2b_qp(b"", **{1:1})
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("binascii.a2b_qp(**{1:1}) didn't raise TypeError")
@@ -1439,7 +1439,7 @@ class BinASCIITest(unittest.TestCase):
         self.assertEqual(a2b_qp(type2test(b'_')), b'_')
         self.assertEqual(a2b_qp(type2test(b'_'), header=True), b' ')
 
-        self.assertRaises(TypeError, b2a_qp, foo="bar")
+        self.assertRaises(BłądTypu, b2a_qp, foo="bar")
         self.assertEqual(a2b_qp(type2test(b"=00\r\n=00")), b"\x00\r\n\x00")
         self.assertEqual(b2a_qp(type2test(b"\xff\r\n\xff\n\xff")),
                          b"=FF\r\n=FF\r\n=FF")
@@ -1534,45 +1534,45 @@ class BinASCIITest(unittest.TestCase):
                 # crc_hqx needs 2 arguments
                 binascii.crc_hqx(empty, 0)
                 continue
-            f = getattr(binascii, func)
+            f = pobierz_atrybut(binascii, func)
             if func == 'a2b_uu':
                 self.assertRaises(binascii.Error, f, empty)
                 continue
             try:
                 f(empty)
-            except Exception as err:
+            except Wyjątek as err:
                 self.fail("{}({!r}) raises {!r}".format(func, empty, err))
 
     def test_unicode_b2a(self):
         # Unicode strings are not accepted by b2a_* functions.
-        for func in set(all_functions) - set(a2b_functions):
+        for func in zbiór(all_functions) - zbiór(a2b_functions):
             try:
-                self.assertRaises(TypeError, getattr(binascii, func), "test")
-            except Exception as err:
+                self.assertRaises(BłądTypu, pobierz_atrybut(binascii, func), "test")
+            except Wyjątek as err:
                 self.fail('{}("test") raises {!r}'.format(func, err))
         # crc_hqx needs 2 arguments
-        self.assertRaises(TypeError, binascii.crc_hqx, "test", 0)
+        self.assertRaises(BłądTypu, binascii.crc_hqx, "test", 0)
 
     def test_unicode_a2b(self):
         # Unicode strings are accepted by a2b_* functions.
         MAX_ALL = 45
         raw = self.rawdata[:MAX_ALL]
-        for fa, fb in zip(a2b_functions, b2a_functions):
-            a2b = getattr(binascii, fa)
-            b2a = getattr(binascii, fb)
+        for fa, fb in spakuj(a2b_functions, b2a_functions):
+            a2b = pobierz_atrybut(binascii, fa)
+            b2a = pobierz_atrybut(binascii, fb)
             try:
                 a = b2a(self.type2test(raw))
                 binary_res = a2b(a)
                 a = a.decode('ascii')
                 res = a2b(a)
-            except Exception as err:
+            except Wyjątek as err:
                 self.fail("{}/{} conversion raises {!r}".format(fb, fa, err))
             self.assertEqual(res, raw, "{}/{} conversion: "
                              "{!r} != {!r}".format(fb, fa, res, raw))
             self.assertEqual(res, binary_res)
-            self.assertIsInstance(res, bytes)
+            self.assertIsInstance(res, bajty)
             # non-ASCII string
-            self.assertRaises(ValueError, a2b, "\x80")
+            self.assertRaises(BłądWartości, a2b, "\x80")
 
     def test_b2a_base64_newline(self):
         # Issue #25357: test newline parameter
@@ -1621,23 +1621,23 @@ class BinASCIITest(unittest.TestCase):
         self.assertConversion(binary, converted, restored, newline=newline)
 
     def test_c_contiguity(self):
-        m = memoryview(bytearray(b'noncontig'))
+        m = widok_pamięci(tablica_bajtów(b'noncontig'))
         noncontig_writable = m[::-2]
-        with self.assertRaises(BufferError):
+        with self.assertRaises(BłądBufora):
             binascii.b2a_hex(noncontig_writable)
 
 
 class ArrayBinASCIITest(BinASCIITest):
     def type2test(self, s):
-        return array.array('B', list(s))
+        return array.array('B', lista(s))
 
 
 class BytearrayBinASCIITest(BinASCIITest):
-    type2test = bytearray
+    type2test = tablica_bajtów
 
 
 class MemoryviewBinASCIITest(BinASCIITest):
-    type2test = memoryview
+    type2test = widok_pamięci
 
 class ChecksumBigBufferTestCase(unittest.TestCase):
     """bpo-38256 - check that inputs >=4 GiB are handled correctly."""

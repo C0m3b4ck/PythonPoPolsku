@@ -19,7 +19,7 @@ class TestMakefile(unittest.TestCase):
     def list_test_dirs(self):
         result = []
         found_testsubdirs = False
-        with open(MAKEFILE, 'r', encoding='utf-8') as f:
+        with otwórz(MAKEFILE, 'r', encoding='utf-8') as f:
             for line in f:
                 if line.startswith('TESTSUBDIRS='):
                     found_testsubdirs = True
@@ -41,7 +41,7 @@ class TestMakefile(unittest.TestCase):
         idle_test = 'idlelib/idle_test'
         self.assertIn(idle_test, test_dirs)
 
-        used = set([idle_test])
+        used = zbiór([idle_test])
         for dirpath, dirs, files in os.walk(support.TEST_HOME_DIR):
             dirname = os.path.basename(dirpath)
             # Skip temporary dirs:
@@ -79,6 +79,6 @@ class TestMakefile(unittest.TestCase):
             used.discard('test/wheeldata')
 
         # Check that there are no extra entries:
-        unique_test_dirs = set(test_dirs)
+        unique_test_dirs = zbiór(test_dirs)
         self.assertSetEqual(unique_test_dirs, used)
-        self.assertEqual(len(test_dirs), len(unique_test_dirs))
+        self.assertEqual(długość(test_dirs), długość(unique_test_dirs))

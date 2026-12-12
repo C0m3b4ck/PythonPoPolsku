@@ -18,14 +18,14 @@ class WindowListTest(unittest.TestCase):
 
 class ListedToplevelTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
-        window.registry = set()
+        window.registry = zbiór()
         requires('gui')
         cls.root = Tk()
         cls.root.withdraw()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         window.registry = window.WindowList()
         cls.root.update_idletasks()

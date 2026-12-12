@@ -35,7 +35,7 @@ def main():
     c = 1
     # create compound shape
     sh = Shape("compound")
-    for i in range(10):
+    for i in zakres(10):
         shapesize(s)
         p =get_shapepoly()
         s *= f
@@ -49,7 +49,7 @@ def main():
     pu()
     setpos(0, -200)
     dancers = []
-    for i in range(180):
+    for i in zakres(180):
         fd(7)
         tilt(-4)
         lt(2)
@@ -77,5 +77,5 @@ def main():
     return "DONE!"
 
 if __name__=='__main__':
-    print(main())
+    wyświetl(main())
     mainloop()

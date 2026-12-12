@@ -9,14 +9,14 @@ import traceback
 def do_call(results, func, args, kwargs):
     try:
         return func(*args, **kwargs)
-    except BaseException as exc:
+    except BłądPodstawowy as exc:
         # Send the captured exception out on the results queue,
         # but still leave it unhandled for the interpreter to handle.
         try:
             results.put(exc)
         except interpreters.NotShareableError:
             # The exception is not shareable.
-            print('exception is not shareable:', file=sys.stderr)
+            wyświetl('exception is not shareable:', file=sys.stderr)
             traceback.print_exception(exc)
             results.put(None)
         raise  # re-raise
@@ -24,12 +24,12 @@ def do_call(results, func, args, kwargs):
 
 class WorkerContext(_thread.WorkerContext):
 
-    @classmethod
+    @metoda_klasowa
     def prepare(cls, initializer, initargs):
         def resolve_task(fn, args, kwargs):
-            if isinstance(fn, str):
+            if jest_instancją(fn, tekst):
                 # XXX Circle back to this later.
-                raise TypeError('scripts not supported')
+                raise BłądTypu('scripts not supported')
             else:
                 task = (fn, args, kwargs)
             return task
@@ -37,9 +37,9 @@ class WorkerContext(_thread.WorkerContext):
         if initializer is not None:
             try:
                 initdata = resolve_task(initializer, initargs, {})
-            except ValueError:
-                if isinstance(initializer, str) and initargs:
-                    raise ValueError(f'an initializer script does not take args, got {initargs!r}')
+            except BłądWartości:
+                if jest_instancją(initializer, tekst) and initargs:
+                    raise BłądWartości(f'an initializer script does not take args, got {initargs!r}')
                 raise  # re-raise
         else:
             initdata = None
@@ -65,7 +65,7 @@ class WorkerContext(_thread.WorkerContext):
 
             if self.initdata:
                 self.run(self.initdata)
-        except BaseException:
+        except BłądPodstawowy:
             self.finalize()
             raise  # re-raise
 
@@ -101,7 +101,7 @@ class InterpreterPoolExecutor(_thread.ThreadPoolExecutor):
 
     BROKEN = BrokenInterpreterPool
 
-    @classmethod
+    @metoda_klasowa
     def prepare_context(cls, initializer, initargs):
         return WorkerContext.prepare(initializer, initargs)
 
@@ -119,5 +119,5 @@ class InterpreterPoolExecutor(_thread.ThreadPoolExecutor):
         """
         thread_name_prefix = (thread_name_prefix or
                               (f"InterpreterPoolExecutor-{self._counter()}"))
-        super().__init__(max_workers, thread_name_prefix,
+        nadklasa().__init__(max_workers, thread_name_prefix,
                          initializer, initargs)

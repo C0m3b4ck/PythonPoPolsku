@@ -18,7 +18,7 @@ from ctypes import Structure, POINTER, c_char_p, c_int
 
 class ObjectsTestCase(unittest.TestCase):
     def assertSame(self, a, b):
-        self.assertEqual(id(a), id(b))
+        self.assertEqual(identyfikator(a), identyfikator(b))
 
     def test_ints(self):
         i = 42000123

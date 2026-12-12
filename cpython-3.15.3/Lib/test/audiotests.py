@@ -46,7 +46,7 @@ class AudioTests:
         self.assertEqual(params.comptype, comptype)
         self.assertEqual(params.compname, compname)
 
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             dump = pickle.dumps(params, proto)
             self.assertEqual(pickle.loads(dump), params)
 
@@ -89,19 +89,19 @@ class AudioWriteTests(AudioTests):
             with self.module.open(TESTFN, 'wb'):
                 pass
         with self.assertRaises(self.module.Error):
-            with open(TESTFN, 'wb') as testfile:
+            with otwórz(TESTFN, 'wb') as testfile:
                 with self.module.open(testfile):
                     pass
 
     def test_context_manager_with_open_file(self):
-        with open(TESTFN, 'wb') as testfile:
+        with otwórz(TESTFN, 'wb') as testfile:
             with self.module.open(testfile) as f:
                 f.setnchannels(self.nchannels)
                 f.setsampwidth(self.sampwidth)
                 f.setframerate(self.framerate)
                 f.setcomptype(self.comptype, self.compname)
             self.assertEqual(testfile.closed, self.close_fd)
-        with open(TESTFN, 'rb') as testfile:
+        with otwórz(TESTFN, 'rb') as testfile:
             with self.module.open(testfile) as f:
                 self.assertFalse(f.getfp().closed)
                 params = f.getparams()
@@ -140,7 +140,7 @@ class AudioWriteTests(AudioTests):
     def test_write_bytearray(self):
         f = self.create_file(TESTFN)
         f.setnframes(self.nframes)
-        f.writeframes(bytearray(self.frames))
+        f.writeframes(tablica_bajtów(self.frames))
         f.close()
 
         self.check_file(TESTFN, self.nframes, self.frames)
@@ -156,25 +156,25 @@ class AudioWriteTests(AudioTests):
     def test_write_memoryview(self):
         f = self.create_file(TESTFN)
         f.setnframes(self.nframes)
-        f.writeframes(memoryview(self.frames))
+        f.writeframes(widok_pamięci(self.frames))
         f.close()
 
         self.check_file(TESTFN, self.nframes, self.frames)
 
     def test_incompleted_write(self):
-        with open(TESTFN, 'wb') as testfile:
+        with otwórz(TESTFN, 'wb') as testfile:
             testfile.write(b'ababagalamaga')
             f = self.create_file(testfile)
             f.setnframes(self.nframes + 1)
             f.writeframes(self.frames)
             f.close()
 
-        with open(TESTFN, 'rb') as testfile:
+        with otwórz(TESTFN, 'rb') as testfile:
             self.assertEqual(testfile.read(13), b'ababagalamaga')
             self.check_file(testfile, self.nframes, self.frames)
 
     def test_multiple_writes(self):
-        with open(TESTFN, 'wb') as testfile:
+        with otwórz(TESTFN, 'wb') as testfile:
             testfile.write(b'ababagalamaga')
             f = self.create_file(testfile)
             f.setnframes(self.nframes)
@@ -183,19 +183,19 @@ class AudioWriteTests(AudioTests):
             f.writeframes(self.frames[-framesize:])
             f.close()
 
-        with open(TESTFN, 'rb') as testfile:
+        with otwórz(TESTFN, 'rb') as testfile:
             self.assertEqual(testfile.read(13), b'ababagalamaga')
             self.check_file(testfile, self.nframes, self.frames)
 
     def test_overflowed_write(self):
-        with open(TESTFN, 'wb') as testfile:
+        with otwórz(TESTFN, 'wb') as testfile:
             testfile.write(b'ababagalamaga')
             f = self.create_file(testfile)
             f.setnframes(self.nframes - 1)
             f.writeframes(self.frames)
             f.close()
 
-        with open(TESTFN, 'rb') as testfile:
+        with otwórz(TESTFN, 'rb') as testfile:
             self.assertEqual(testfile.read(13), b'ababagalamaga')
             self.check_file(testfile, self.nframes, self.frames)
 
@@ -222,14 +222,14 @@ class AudioWriteTests(AudioTests):
             f.setnframes(self.nframes + 1)
             try:
                 f.writeframes(self.frames)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
             try:
                 f.close()
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
 
-        with open(TESTFN, 'rb') as testfile:
+        with otwórz(TESTFN, 'rb') as testfile:
             self.assertEqual(testfile.read(13), b'ababagalamaga')
             self.check_file(testfile, self.nframes + 1, self.frames)
 
@@ -240,14 +240,14 @@ class AudioWriteTests(AudioTests):
             f.setnframes(self.nframes - 1)
             try:
                 f.writeframes(self.frames)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
             try:
                 f.close()
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
 
-        with open(TESTFN, 'rb') as testfile:
+        with otwórz(TESTFN, 'rb') as testfile:
             self.assertEqual(testfile.read(13), b'ababagalamaga')
             framesize = self.nchannels * self.sampwidth
             self.check_file(testfile, self.nframes - 1, self.frames[:-framesize])
@@ -255,7 +255,7 @@ class AudioWriteTests(AudioTests):
 
 class AudioTestsWithSourceFile(AudioTests):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.sndfilepath = findfile(cls.sndfilename, subdir='audiodata')
 
@@ -266,12 +266,12 @@ class AudioTestsWithSourceFile(AudioTests):
                           self.sndfilenframes, self.comptype, self.compname, self.format)
 
     def test_close(self):
-        with open(self.sndfilepath, 'rb') as testfile:
+        with otwórz(self.sndfilepath, 'rb') as testfile:
             f = self.f = self.module.open(testfile)
             self.assertFalse(testfile.closed)
             f.close()
             self.assertEqual(testfile.closed, self.close_fd)
-        with open(TESTFN, 'wb') as testfile:
+        with otwórz(TESTFN, 'wb') as testfile:
             fout = self.fout = self.module.open(testfile, 'wb')
             self.assertFalse(testfile.closed)
             with self.assertRaises(self.module.Error):
@@ -323,12 +323,12 @@ class AudioTestsWithSourceFile(AudioTests):
                          fout.readframes(fout.getnframes()))
 
     def test_read_not_from_start(self):
-        with open(TESTFN, 'wb') as testfile:
+        with otwórz(TESTFN, 'wb') as testfile:
             testfile.write(b'ababagalamaga')
-            with open(self.sndfilepath, 'rb') as f:
+            with otwórz(self.sndfilepath, 'rb') as f:
                 testfile.write(f.read())
 
-        with open(TESTFN, 'rb') as testfile:
+        with otwórz(TESTFN, 'rb') as testfile:
             self.assertEqual(testfile.read(13), b'ababagalamaga')
             with self.module.open(testfile, 'rb') as f:
                 self.assertEqual(f.getnchannels(), self.nchannels)

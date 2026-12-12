@@ -21,7 +21,7 @@ class PyCompileTestsBase:
         self.pyc_path = self.source_path + 'c'
         try:
             self.cache_path = importlib.util.cache_from_source(self.source_path)
-        except NotImplementedError:
+        except BłądNiezaimplementowania:
             self.cache_path = None
         self.cwd_drive = os.path.splitdrive(os.getcwd())[0]
         # In these tests we compute relative paths.  When using Windows, the
@@ -31,7 +31,7 @@ class PyCompileTestsBase:
         drive = os.path.splitdrive(self.source_path)[0]
         if drive:
             os.chdir(drive)
-        with open(self.source_path, 'w') as file:
+        with otwórz(self.source_path, 'w') as file:
             file.write('x = 123\n')
 
     def tearDown(self):
@@ -70,11 +70,11 @@ class PyCompileTestsBase:
         # Issue #17222
         try:
             os.symlink(self.pyc_path + '.actual', self.pyc_path)
-        except (NotImplementedError, OSError):
+        except (BłądNiezaimplementowania, BłądSystemuOperacyjnego):
             self.skipTest('need to be able to create a symlink for a file')
         else:
             assert os.path.islink(self.pyc_path)
-            with self.assertRaises(FileExistsError):
+            with self.assertRaises(PlikIstnieje):
                 py_compile.compile(self.source_path, self.pyc_path)
 
     @unittest.skipIf(not os.path.exists(os.devnull) or os.path.isfile(os.devnull),
@@ -82,7 +82,7 @@ class PyCompileTestsBase:
     def test_do_not_overwrite_nonregular_files(self):
         # In the face of a cfile argument being a non-regular file, bail out.
         # Issue #17222
-        with self.assertRaises(FileExistsError):
+        with self.assertRaises(PlikIstnieje):
             py_compile.compile(self.source_path, os.devnull)
 
     @unittest.skipIf(sys.implementation.cache_tag is None,
@@ -115,7 +115,7 @@ class PyCompileTestsBase:
         mode = os.stat(self.directory)
         os.chmod(self.directory, stat.S_IREAD)
         try:
-            with self.assertRaises(IOError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 py_compile.compile(self.source_path, self.pyc_path)
         finally:
             os.chmod(self.directory, mode.st_mode)
@@ -133,7 +133,7 @@ class PyCompileTestsBase:
         py_compile.compile(self.source_path, self.pyc_path)
         self.assertTrue(os.path.exists(self.pyc_path))
         self.assert_cache_path_exists(False)
-        with open(self.pyc_path, 'rb') as fp:
+        with otwórz(self.pyc_path, 'rb') as fp:
             flags = importlib._bootstrap_external._classify_pyc(
                 fp.read(), 'test', {})
         if os.environ.get('SOURCE_DATE_EPOCH'):
@@ -162,7 +162,7 @@ class PyCompileTestsBase:
                 os.path.join(
                     '__pycache__',
                     'foo.bar.{}.pyc'.format(sys.implementation.cache_tag)))
-            with open(weird_path, 'w') as file:
+            with otwórz(weird_path, 'w') as file:
                 file.write('x = 123\n')
             py_compile.compile(weird_path)
             self.assertTrue(os.path.exists(cache_path))
@@ -180,7 +180,7 @@ class PyCompileTestsBase:
             self.pyc_path,
             invalidation_mode=py_compile.PycInvalidationMode.CHECKED_HASH,
         )
-        with open(self.pyc_path, 'rb') as fp:
+        with otwórz(self.pyc_path, 'rb') as fp:
             flags = importlib._bootstrap_external._classify_pyc(
                 fp.read(), 'test', {})
         self.assertEqual(flags, 0b11)
@@ -189,7 +189,7 @@ class PyCompileTestsBase:
             self.pyc_path,
             invalidation_mode=py_compile.PycInvalidationMode.UNCHECKED_HASH,
         )
-        with open(self.pyc_path, 'rb') as fp:
+        with otwórz(self.pyc_path, 'rb') as fp:
             flags = importlib._bootstrap_external._classify_pyc(
                 fp.read(), 'test', {})
         self.assertEqual(flags, 0b1)
@@ -206,7 +206,7 @@ class PyCompileTestsBase:
                 py_compile.compile(bad_coding, self.pyc_path, doraise=True, quiet=1)
 
     def test_utf7_decoded_cr_compiles(self):
-        with open(self.source_path, 'wb') as file:
+        with otwórz(self.source_path, 'wb') as file:
             file.write(b"#coding=U7+AA0''\n")
 
         pyc_path = py_compile.compile(self.source_path, self.pyc_path, doraise=True)
@@ -236,10 +236,10 @@ class PyCompileCLITestCase(unittest.TestCase):
         try:
             self.cache_path = importlib.util.cache_from_source(self.source_path,
                                     optimization='' if __debug__ else 1)
-        except NotImplementedError:
+        except BłądNiezaimplementowania:
             # py_compile.main() assumes legacy pyc path if there is no cache_tag
             self.cache_path = self.source_path + 'c'
-        with open(self.source_path, 'w') as file:
+        with otwórz(self.source_path, 'w') as file:
             file.write('x = 123\n')
 
     def tearDown(self):

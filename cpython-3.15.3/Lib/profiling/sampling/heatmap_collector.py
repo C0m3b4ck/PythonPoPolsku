@@ -30,24 +30,24 @@ from .module_utils import extract_module_name, get_python_path_info
 @dataclass
 class FileStats:
     """Statistics for a single profiled file."""
-    filename: str
-    module_name: str
-    module_type: str
-    total_samples: int
-    total_self_samples: int
-    num_lines: int
-    max_samples: int
-    max_self_samples: int
-    percentage: float = 0.0
+    filename: tekst
+    module_name: tekst
+    module_type: tekst
+    total_samples: liczba_całkowita
+    total_self_samples: liczba_całkowita
+    num_lines: liczba_całkowita
+    max_samples: liczba_całkowita
+    max_self_samples: liczba_całkowita
+    percentage: liczba_zmiennoprzecinkowa = 0.0
 
 
 @dataclass
 class TreeNode:
     """Node in the hierarchical file tree structure."""
-    files: List[FileStats] = field(default_factory=list)
-    samples: int = 0
-    count: int = 0
-    children: Dict[str, 'TreeNode'] = field(default_factory=dict)
+    files: List[FileStats] = field(default_factory=lista)
+    samples: liczba_całkowita = 0
+    count: liczba_całkowita = 0
+    children: Dict[tekst, 'TreeNode'] = field(default_factory=słownik)
 
 
 # ============================================================================
@@ -97,19 +97,19 @@ class _TemplateLoader:
                 png_path = logo_dir / "tachyon-logo.png"
                 b64_logo = base64.b64encode(png_path.read_bytes()).decode("ascii")
                 self.logo_html = f'<img src="data:image/png;base64,{b64_logo}" alt="Tachyon logo" class="python-logo"/>'
-            except (FileNotFoundError, IOError) as e:
+            except (NieZnalezionoPliku, BłądSystemuOperacyjnego) as e:
                 self.logo_html = '<div class="python-logo-placeholder"></div>'
-                print(f"Warning: Could not load Tachyon logo: {e}")
+                wyświetl(f"Warning: Could not load Tachyon logo: {e}")
 
-        except (FileNotFoundError, IOError) as e:
-            raise RuntimeError(f"Failed to load heatmap template files: {e}") from e
+        except (NieZnalezionoPliku, BłądSystemuOperacyjnego) as e:
+            raise BłądWykonania(f"Failed to load heatmap template files: {e}") from e
 
 
 class _TreeBuilder:
     """Builds hierarchical tree structure from file statistics."""
 
-    @staticmethod
-    def build_file_tree(file_stats: List[FileStats]) -> Dict[str, TreeNode]:
+    @metoda_statyczna
+    def build_file_tree(file_stats: List[FileStats]) -> Dict[tekst, TreeNode]:
         """Build hierarchical tree grouped by module type, then by module structure.
 
         Args:
@@ -137,8 +137,8 @@ class _TreeBuilder:
 
                 # Navigate/create tree structure
                 current_node = root_node
-                for i, part in enumerate(parts):
-                    if i == len(parts) - 1:
+                for i, part in wylicz(parts):
+                    if i == długość(parts) - 1:
                         # Last part - store the file
                         current_node.files.append(stat)
                     else:
@@ -153,8 +153,8 @@ class _TreeBuilder:
 
         return trees
 
-    @staticmethod
-    def _calculate_node_stats(node: TreeNode) -> Tuple[int, int]:
+    @metoda_statyczna
+    def _calculate_node_stats(node: TreeNode) -> Tuple[liczba_całkowita, liczba_całkowita]:
         """Recursively calculate aggregate statistics for tree nodes.
 
         Args:
@@ -185,7 +185,7 @@ class _TreeBuilder:
 class _HtmlRenderer:
     """Renders hierarchical tree structures as HTML."""
 
-    def __init__(self, file_index: Dict[str, str]):
+    def __init__(self, file_index: Dict[tekst, tekst]):
         """Initialize renderer with file index.
 
         Args:
@@ -194,7 +194,7 @@ class _HtmlRenderer:
         self.file_index = file_index
         self.heatmap_bar_height = 16
 
-    def render_hierarchical_html(self, trees: Dict[str, TreeNode]) -> str:
+    def render_hierarchical_html(self, trees: Dict[tekst, TreeNode]) -> tekst:
         """Build hierarchical HTML with type sections and collapsible module folders.
 
         Args:
@@ -235,7 +235,7 @@ class _HtmlRenderer:
 '''
 
             # Render root folders
-            root_folders = sorted(tree.children.items(),
+            root_folders = posortuj(tree.children.items(),
                                 key=lambda x: x[1].samples, reverse=True)
 
             for folder_name, folder_node in root_folders:
@@ -243,7 +243,7 @@ class _HtmlRenderer:
 
             # Render root files (files not in any module)
             if tree.files:
-                sorted_files = sorted(tree.files, key=lambda x: x.total_samples, reverse=True)
+                sorted_files = posortuj(tree.files, key=lambda x: x.total_samples, reverse=True)
                 section_html += '    <div class="files-list">\n'
                 for stat in sorted_files:
                     section_html += self._render_file_item(stat, indent='      ')
@@ -254,7 +254,7 @@ class _HtmlRenderer:
 
         return '\n'.join(sections)
 
-    def _render_folder(self, node: TreeNode, name: str, level: int = 1) -> str:
+    def _render_folder(self, node: TreeNode, name: tekst, level: liczba_całkowita = 1) -> tekst:
         """Render a single folder node recursively.
 
         Args:
@@ -281,7 +281,7 @@ class _HtmlRenderer:
         parts.append(f'{indent}  <div class="folder-content" style="display: none;">')
 
         # Render sub-folders sorted by sample count
-        subfolders = sorted(node.children.items(),
+        subfolders = posortuj(node.children.items(),
                           key=lambda x: x[1].samples, reverse=True)
 
         for subfolder_name, subfolder_node in subfolders:
@@ -289,7 +289,7 @@ class _HtmlRenderer:
 
         # Render files in this folder
         if node.files:
-            sorted_files = sorted(node.files, key=lambda x: x.total_samples, reverse=True)
+            sorted_files = posortuj(node.files, key=lambda x: x.total_samples, reverse=True)
             parts.append(f'{indent}    <div class="files-list">')
             for stat in sorted_files:
                 parts.append(self._render_file_item(stat, indent=f'{indent}      '))
@@ -300,7 +300,7 @@ class _HtmlRenderer:
 
         return '\n'.join(parts)
 
-    def _render_file_item(self, stat: FileStats, indent: str = '') -> str:
+    def _render_file_item(self, stat: FileStats, indent: tekst = '') -> tekst:
         """Render a single file item with heatmap bar.
 
         Args:
@@ -314,7 +314,7 @@ class _HtmlRenderer:
         module_name = html.escape(stat.module_name)
 
         intensity = stat.percentage / 100.0
-        bar_width = min(stat.percentage, 100)
+        bar_width = minimum(stat.percentage, 100)
 
         html_file = self.file_index[stat.filename]
         s = "" if stat.total_samples == 1 else "s"
@@ -343,7 +343,7 @@ class HeatmapCollector(StackTraceCollector):
 
     def __init__(self, *args, **kwargs):
         """Initialize the heatmap collector with data structures for analysis."""
-        super().__init__(*args, **kwargs)
+        nadklasa().__init__(*args, **kwargs)
 
         # Sample counting data structures
         self.line_samples = collections.Counter()
@@ -352,8 +352,8 @@ class HeatmapCollector(StackTraceCollector):
         self.file_self_samples = collections.defaultdict(collections.Counter)
 
         # Call graph data structures for navigation (sets for O(1) deduplication)
-        self.call_graph = collections.defaultdict(set)
-        self.callers_graph = collections.defaultdict(set)
+        self.call_graph = collections.defaultdict(zbiór)
+        self.callers_graph = collections.defaultdict(zbiór)
         self.function_definitions = {}
 
         # Map each sampled line to its function for proper caller lookup
@@ -366,7 +366,7 @@ class HeatmapCollector(StackTraceCollector):
         # Bytecode-level tracking data structures
         # Track samples per (file, lineno) -> {opcode: {'count': N, 'locations': set()}}
         # Locations are deduplicated via set to minimize memory usage
-        self.line_opcodes = collections.defaultdict(dict)
+        self.line_opcodes = collections.defaultdict(słownik)
 
         # Statistics and metadata
         self._total_samples = 0
@@ -384,7 +384,7 @@ class HeatmapCollector(StackTraceCollector):
 
         # Reusable set for deduplicating line locations within a single sample.
         # This avoids over-counting recursive functions in cumulative stats.
-        self._seen_lines = set()
+        self._seen_lines = zbiór()
 
     def set_stats(self, sample_interval_usec, duration_sec, sample_rate, error_rate=None, missed_samples=None, **kwargs):
         """Set profiling statistics to include in heatmap output.
@@ -422,7 +422,7 @@ class HeatmapCollector(StackTraceCollector):
         self._total_samples += weight
         self._seen_lines.clear()
 
-        for i, (filename, location, funcname, opcode) in enumerate(frames):
+        for i, (filename, location, funcname, opcode) in wylicz(frames):
             # Normalize location to 4-tuple format
             lineno, end_lineno, col_offset, end_col_offset = normalize_location(location)
 
@@ -447,7 +447,7 @@ class HeatmapCollector(StackTraceCollector):
                                              weight=weight)
 
             # Build call graph for adjacent frames (relationships are deduplicated anyway)
-            if i + 1 < len(frames):
+            if i + 1 < długość(frames):
                 next_frame = frames[i + 1]
                 next_lineno = extract_lineno(next_frame[1])
                 self._record_call_relationship(
@@ -507,7 +507,7 @@ class HeatmapCollector(StackTraceCollector):
 
         # Initialize opcode entry if needed - use set for location deduplication
         if opcode not in self.line_opcodes[key]:
-            self.line_opcodes[key][opcode] = {'count': 0, 'locations': set()}
+            self.line_opcodes[key][opcode] = {'count': 0, 'locations': zbiór()}
 
         self.line_opcodes[key][opcode]['count'] += weight
 
@@ -534,11 +534,11 @@ class HeatmapCollector(StackTraceCollector):
         for opcode, data in opcode_data.items():
             info = get_opcode_info(opcode)
             # Handle both old format (int count) and new format (dict with count/locations)
-            if isinstance(data, dict):
+            if jest_instancją(data, słownik):
                 count = data.get('count', 0)
-                raw_locations = data.get('locations', set())
+                raw_locations = data.get('locations', zbiór())
                 # Convert set of tuples to list of dicts for JSON serialization
-                if isinstance(raw_locations, set):
+                if jest_instancją(raw_locations, zbiór):
                     locations = [
                         {'end_lineno': loc[0], 'col_offset': loc[1], 'end_col_offset': loc[2]}
                         for loc in raw_locations
@@ -597,7 +597,7 @@ class HeatmapCollector(StackTraceCollector):
             output_path: Path where to create the heatmap output directory
         """
         if not self.file_samples:
-            print("Warning: No heatmap data to export")
+            wyświetl("Warning: No heatmap data to export")
             return False
 
         try:
@@ -614,8 +614,8 @@ class HeatmapCollector(StackTraceCollector):
             self._print_export_summary(output_dir, file_stats)
             return True
 
-        except Exception as e:
-            print(f"Error: Failed to export heatmap: {e}")
+        except Wyjątek as e:
+            wyświetl(f"Error: Failed to export heatmap: {e}")
             raise
 
     def _prepare_output_directory(self, output_path):
@@ -626,8 +626,8 @@ class HeatmapCollector(StackTraceCollector):
 
         try:
             output_dir.mkdir(exist_ok=True, parents=True)
-        except (IOError, OSError) as e:
-            raise RuntimeError(f"Failed to create output directory {output_dir}: {e}") from e
+        except (BłądSystemuOperacyjnego, BłądSystemuOperacyjnego) as e:
+            raise BłądWykonania(f"Failed to create output directory {output_dir}: {e}") from e
 
         return output_dir
 
@@ -635,7 +635,7 @@ class HeatmapCollector(StackTraceCollector):
         """Create mapping from filenames to HTML file names."""
         self.file_index = {
             stat.filename: self.FILE_INDEX_FORMAT.format(i)
-            for i, stat in enumerate(file_stats)
+            for i, stat in wylicz(file_stats)
         }
 
     def _generate_file_reports(self, output_dir, file_stats: List[FileStats]):
@@ -658,10 +658,10 @@ class HeatmapCollector(StackTraceCollector):
 
     def _print_export_summary(self, output_dir, file_stats: List[FileStats]):
         """Print summary of exported heatmap."""
-        print(f"Heatmap output written to {output_dir}/")
-        print(f"  - Index: {output_dir / 'index.html'}")
-        s = "" if len(file_stats) == 1 else "s"
-        print(f"  - {len(file_stats)} source file{s} analyzed")
+        wyświetl(f"Heatmap output written to {output_dir}/")
+        wyświetl(f"  - Index: {output_dir / 'index.html'}")
+        s = "" if długość(file_stats) == 1 else "s"
+        wyświetl(f"  - {długość(file_stats)} source file{s} analyzed")
 
     def _calculate_file_stats(self) -> List[FileStats]:
         """Calculate statistics for each file.
@@ -684,11 +684,11 @@ class HeatmapCollector(StackTraceCollector):
             self_line_counts = self.file_self_samples.get(filename, {})
             valid_self_counts = {line: count for line, count in self_line_counts.items() if line >= 0}
 
-            total_samples = sum(valid_line_counts.values())
-            total_self_samples = sum(valid_self_counts.values())
-            num_lines = len(valid_line_counts)
-            max_samples = max(valid_line_counts.values())
-            max_self_samples = max(valid_self_counts.values()) if valid_self_counts else 0
+            total_samples = suma(valid_line_counts.values())
+            total_self_samples = suma(valid_self_counts.values())
+            num_lines = długość(valid_line_counts)
+            max_samples = maksimum(valid_line_counts.values())
+            max_self_samples = maksimum(valid_self_counts.values()) if valid_self_counts else 0
             module_name, module_type = extract_module_name(filename, self._path_info)
 
             file_stats.append(FileStats(
@@ -725,7 +725,7 @@ class HeatmapCollector(StackTraceCollector):
         error_rate = self.stats.get('error_rate')
         if error_rate is not None:
             error_rate_str = f"{fmt(error_rate)}%"
-            error_rate_width = min(error_rate, 100)
+            error_rate_width = minimum(error_rate, 100)
             # Determine bar color class based on rate
             if error_rate < 5:
                 error_rate_class = "good"
@@ -741,7 +741,7 @@ class HeatmapCollector(StackTraceCollector):
         missed_samples = self.stats.get('missed_samples')
         if missed_samples is not None:
             missed_samples_str = f"{fmt(missed_samples)}%"
-            missed_samples_width = min(missed_samples, 100)
+            missed_samples_width = minimum(missed_samples, 100)
             if missed_samples < 5:
                 missed_samples_class = "good"
             elif missed_samples < 15:
@@ -759,15 +759,15 @@ class HeatmapCollector(StackTraceCollector):
             "<!-- INLINE_JS -->": f"<script>\n{self._template_loader.index_js}\n</script>",
             "<!-- PYTHON_LOGO -->": self._template_loader.logo_html,
             "<!-- PYTHON_VERSION -->": f"{sys.version_info.major}.{sys.version_info.minor}",
-            "<!-- NUM_FILES -->": f"{len(file_stats):n}",
+            "<!-- NUM_FILES -->": f"{długość(file_stats):n}",
             "<!-- TOTAL_SAMPLES -->": f"{self._total_samples:n}",
             "<!-- DURATION -->": fmt(self.stats.get('duration_sec', 0)),
             "<!-- SAMPLE_RATE -->": fmt(self.stats.get('sample_rate', 0)),
             "<!-- ERROR_RATE -->": error_rate_str,
-            "<!-- ERROR_RATE_WIDTH -->": str(error_rate_width),
+            "<!-- ERROR_RATE_WIDTH -->": tekst(error_rate_width),
             "<!-- ERROR_RATE_CLASS -->": error_rate_class,
             "<!-- MISSED_SAMPLES -->": missed_samples_str,
-            "<!-- MISSED_SAMPLES_WIDTH -->": str(missed_samples_width),
+            "<!-- MISSED_SAMPLES_WIDTH -->": tekst(missed_samples_width),
             "<!-- MISSED_SAMPLES_CLASS -->": missed_samples_class,
             "<!-- SECTIONS_HTML -->": sections_html,
         }
@@ -778,11 +778,11 @@ class HeatmapCollector(StackTraceCollector):
 
         try:
             index_path.write_text(html_content, encoding='utf-8')
-        except (IOError, OSError) as e:
-            raise RuntimeError(f"Failed to write index file {index_path}: {e}") from e
+        except (BłądSystemuOperacyjnego, BłądSystemuOperacyjnego) as e:
+            raise BłądWykonania(f"Failed to write index file {index_path}: {e}") from e
 
-    def _generate_file_html(self, output_path: Path, filename: str,
-                          line_counts: Dict[int, int], self_counts: Dict[int, int],
+    def _generate_file_html(self, output_path: Path, filename: tekst,
+                          line_counts: Dict[liczba_całkowita, liczba_całkowita], self_counts: Dict[liczba_całkowita, liczba_całkowita],
                           file_stat: FileStats):
         """Generate HTML for a single source file with heatmap coloring."""
         source_lines = [f"# Source file not available: {filename}"]
@@ -791,16 +791,16 @@ class HeatmapCollector(StackTraceCollector):
             if path.is_file():
                 source_lines = path.read_text(
                     encoding='utf-8', errors='replace').splitlines()
-        except (IOError, OSError):
+        except (BłądSystemuOperacyjnego, BłądSystemuOperacyjnego):
             pass
 
         # Generate HTML for each line
-        max_samples = max(line_counts.values()) if line_counts else 1
-        max_self_samples = max(self_counts.values()) if self_counts else 1
+        max_samples = maksimum(line_counts.values()) if line_counts else 1
+        max_self_samples = maksimum(self_counts.values()) if self_counts else 1
         code_lines_html = [
             self._build_line_html(line_num, line_content, line_counts, self_counts,
                                 max_samples, max_self_samples, filename)
-            for line_num, line_content in enumerate(source_lines, start=1)
+            for line_num, line_content in wylicz(source_lines, start=1)
         ]
 
         # Populate template
@@ -825,12 +825,12 @@ class HeatmapCollector(StackTraceCollector):
 
         try:
             output_path.write_text(html_content, encoding='utf-8')
-        except (IOError, OSError) as e:
-            raise RuntimeError(f"Failed to write file {output_path}: {e}") from e
+        except (BłądSystemuOperacyjnego, BłądSystemuOperacyjnego) as e:
+            raise BłądWykonania(f"Failed to write file {output_path}: {e}") from e
 
-    def _build_line_html(self, line_num: int, line_content: str,
-                        line_counts: Dict[int, int], self_counts: Dict[int, int],
-                        max_samples: int, max_self_samples: int, filename: str) -> str:
+    def _build_line_html(self, line_num: liczba_całkowita, line_content: tekst,
+                        line_counts: Dict[liczba_całkowita, liczba_całkowita], self_counts: Dict[liczba_całkowita, liczba_całkowita],
+                        max_samples: liczba_całkowita, max_self_samples: liczba_całkowita, filename: tekst) -> tekst:
         """Build HTML for a single line of source code."""
         cumulative_samples = line_counts.get(line_num, 0)
         self_samples = self_counts.get(line_num, 0)
@@ -860,7 +860,7 @@ class HeatmapCollector(StackTraceCollector):
 
         # Get bytecode data for this line (if any)
         bytecode_data = self._get_bytecode_data_for_line(filename, line_num)
-        has_bytecode = len(bytecode_data) > 0 and cumulative_samples > 0
+        has_bytecode = długość(bytecode_data) > 0 and cumulative_samples > 0
 
         # Build bytecode toggle button if data is available
         bytecode_btn_html = ''
@@ -869,9 +869,9 @@ class HeatmapCollector(StackTraceCollector):
             bytecode_json = html.escape(json.dumps(bytecode_data))
 
             # Calculate specialization percentage
-            total_samples = sum(d['samples'] for d in bytecode_data)
-            specialized_samples = sum(d['samples'] for d in bytecode_data if d['is_specialized'])
-            spec_pct = int(100 * specialized_samples / total_samples) if total_samples > 0 else 0
+            total_samples = suma(d['samples'] for d in bytecode_data)
+            specialized_samples = suma(d['samples'] for d in bytecode_data if d['is_specialized'])
+            spec_pct = liczba_całkowita(100 * specialized_samples / total_samples) if total_samples > 0 else 0
 
             bytecode_btn_html = (
                 f'<button class="bytecode-toggle" data-bytecode=\'{bytecode_json}\' '
@@ -923,8 +923,8 @@ class HeatmapCollector(StackTraceCollector):
             f'{bytecode_panel_html}'
         )
 
-    def _render_source_with_highlights(self, line_content: str, line_num: int,
-                                        filename: str, bytecode_data: list) -> str:
+    def _render_source_with_highlights(self, line_content: tekst, line_num: liczba_całkowita,
+                                        filename: tekst, bytecode_data: lista) -> tekst:
         """Render source line with instruction highlight spans.
 
         Simple: collect ranges with sample counts, assign each byte position to
@@ -957,7 +957,7 @@ class HeatmapCollector(StackTraceCollector):
         # For each byte position, find the smallest covering range
         byte_to_range = {}
         for (start, end) in range_data.keys():
-            for pos in range(start, end):
+            for pos in zakres(start, end):
                 if pos not in byte_to_range:
                     byte_to_range[pos] = (start, end)
                 else:
@@ -967,8 +967,8 @@ class HeatmapCollector(StackTraceCollector):
                         byte_to_range[pos] = (start, end)
 
         # Calculate totals for percentage and intensity
-        total_line_samples = sum(d['samples'] for d in range_data.values())
-        max_range_samples = max(d['samples'] for d in range_data.values()) if range_data else 1
+        total_line_samples = suma(d['samples'] for d in range_data.values())
+        max_range_samples = maksimum(d['samples'] for d in range_data.values()) if range_data else 1
 
         # Render character by character
         result = []
@@ -985,9 +985,9 @@ class HeatmapCollector(StackTraceCollector):
                     data = range_data.get(current_range, {'samples': 0, 'opcodes': []})
                     samples = data['samples']
                     opcodes = ', '.join(data['opcodes'][:3])  # Top 3 opcodes
-                    if len(data['opcodes']) > 3:
-                        opcodes += f" +{len(data['opcodes']) - 3} more"
-                    pct = int(100 * samples / total_line_samples) if total_line_samples > 0 else 0
+                    if długość(data['opcodes']) > 3:
+                        opcodes += f" +{długość(data['opcodes']) - 3} more"
+                    pct = liczba_całkowita(100 * samples / total_line_samples) if total_line_samples > 0 else 0
                     result.append(f'<span class="instr-span" '
                                   f'data-col-start="{current_range[0]}" '
                                   f'data-col-end="{current_range[1]}" '
@@ -999,9 +999,9 @@ class HeatmapCollector(StackTraceCollector):
                     result.append(text)
                 span_chars = []
 
-        while char_idx < len(content):
+        while char_idx < długość(content):
             char = content[char_idx]
-            char_bytes = len(char.encode('utf-8'))
+            char_bytes = długość(char.encode('utf-8'))
             char_range = byte_to_range.get(byte_offset)
 
             if char_range != current_range:
@@ -1015,7 +1015,7 @@ class HeatmapCollector(StackTraceCollector):
         flush_span()
         return ''.join(result)
 
-    def _format_specialization_color(self, spec_pct: int) -> str:
+    def _format_specialization_color(self, spec_pct: liczba_całkowita) -> tekst:
         """Format specialization color based on percentage.
 
         Uses a gradient from gray (0%) through orange (50%) to green (100%).
@@ -1026,20 +1026,20 @@ class HeatmapCollector(StackTraceCollector):
         if ratio >= 0.5:
             # Orange to green (50-100%)
             t = (ratio - 0.5) * 2  # 0 to 1
-            r = int(255 * (1 - t))  # 255 -> 0
-            g = int(180 + 75 * t)   # 180 -> 255
-            b = int(50 * (1 - t))   # 50 -> 0
+            r = liczba_całkowita(255 * (1 - t))  # 255 -> 0
+            g = liczba_całkowita(180 + 75 * t)   # 180 -> 255
+            b = liczba_całkowita(50 * (1 - t))   # 50 -> 0
         else:
             # Gray to orange (0-50%)
             t = ratio * 2  # 0 to 1
-            r = int(158 + 97 * t)   # 158 -> 255
-            g = int(158 + 22 * t)   # 158 -> 180
-            b = int(158 - 108 * t)  # 158 -> 50
+            r = liczba_całkowita(158 + 97 * t)   # 158 -> 255
+            g = liczba_całkowita(158 + 22 * t)   # 158 -> 180
+            b = liczba_całkowita(158 - 108 * t)  # 158 -> 50
 
         alpha = 0.15 + 0.25 * ratio  # 0.15 to 0.4
         return f"rgba({r}, {g}, {b}, {alpha})"
 
-    def _build_navigation_buttons(self, filename: str, line_num: int) -> str:
+    def _build_navigation_buttons(self, filename: tekst, line_num: liczba_całkowita) -> tekst:
         """Build navigation buttons for callers/callees.
 
         - Callers: All lines in a function show who calls this function
@@ -1054,12 +1054,12 @@ class HeatmapCollector(StackTraceCollector):
         if funcname:
             func_def_line = self.function_definitions.get((filename, funcname), line_num)
             func_def_key = (filename, func_def_line)
-            caller_list = self._deduplicate_by_function(self.callers_graph.get(func_def_key, set()))
+            caller_list = self._deduplicate_by_function(self.callers_graph.get(func_def_key, zbiór()))
         else:
-            caller_list = self._deduplicate_by_function(self.callers_graph.get(line_key, set()))
+            caller_list = self._deduplicate_by_function(self.callers_graph.get(line_key, zbiór()))
 
         # Get callees: only show for actual call site lines (not every line in function)
-        callee_list = self._deduplicate_by_function(self.call_graph.get(line_key, set()))
+        callee_list = self._deduplicate_by_function(self.call_graph.get(line_key, zbiór()))
 
         # Get edge counts for each caller/callee
         # For callers, use the function definition key for edge lookup
@@ -1080,9 +1080,9 @@ class HeatmapCollector(StackTraceCollector):
             return f'<div class="line-nav-buttons">{caller_btn}{callee_btn}</div>'
         return ''
 
-    def _get_edge_counts(self, line_key: Tuple[str, int],
-                        items: List[Tuple[str, int, str]],
-                        is_caller: bool) -> List[Tuple[str, int, str, int]]:
+    def _get_edge_counts(self, line_key: Tuple[tekst, liczba_całkowita],
+                        items: List[Tuple[tekst, liczba_całkowita, tekst]],
+                        is_caller: logiczna) -> List[Tuple[tekst, liczba_całkowita, tekst, liczba_całkowita]]:
         """Get sample counts for each caller/callee edge."""
         result = []
         for file, line, func in items:
@@ -1098,7 +1098,7 @@ class HeatmapCollector(StackTraceCollector):
         result.sort(key=lambda x: x[3], reverse=True)
         return result
 
-    def _deduplicate_by_function(self, items) -> List[Tuple[str, int, str]]:
+    def _deduplicate_by_function(self, items) -> List[Tuple[tekst, liczba_całkowita, tekst]]:
         """Remove duplicate entries based on (file, function) key.
 
         Args:
@@ -1113,8 +1113,8 @@ class HeatmapCollector(StackTraceCollector):
                 result.append((file, line, func))
         return result
 
-    def _create_navigation_button(self, items_with_counts: List[Tuple[str, int, str, int]],
-                                 btn_class: str, arrow: str) -> str:
+    def _create_navigation_button(self, items_with_counts: List[Tuple[tekst, liczba_całkowita, tekst, liczba_całkowita]],
+                                 btn_class: tekst, arrow: tekst) -> tekst:
         """Create HTML for a navigation button with sample counts."""
         # Filter valid items
         valid_items = [(f, l, fn, cnt) for f, l, fn, cnt in items_with_counts
@@ -1122,7 +1122,7 @@ class HeatmapCollector(StackTraceCollector):
         if not valid_items:
             return ""
 
-        if len(valid_items) == 1:
+        if długość(valid_items) == 1:
             file, line, func, count = valid_items[0]
             target_html = self.file_index[file]
             nav_data = json.dumps({'link': f"{target_html}#line-{line}", 'func': func})
@@ -1130,7 +1130,7 @@ class HeatmapCollector(StackTraceCollector):
             return f'<button class="nav-btn {btn_class}" data-nav=\'{html.escape(nav_data)}\' title="{title}">{arrow}</button>'
 
         # Multiple items - create menu
-        total_samples = sum(cnt for _, _, _, cnt in valid_items)
+        total_samples = suma(cnt for _, _, _, cnt in valid_items)
         items_data = [
             {
                 'file': os.path.basename(file),
@@ -1141,5 +1141,5 @@ class HeatmapCollector(StackTraceCollector):
             for file, line, func, count in valid_items
         ]
         items_json = html.escape(json.dumps(items_data))
-        title = f"{len(items_data)} {btn_class}s ({total_samples:n} samples)"
+        title = f"{długość(items_data)} {btn_class}s ({total_samples:n} samples)"
         return f'<button class="nav-btn {btn_class}" data-nav-multi=\'{items_json}\' title="{title}">{arrow}</button>'

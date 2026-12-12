@@ -16,7 +16,7 @@ import re
 import decimal
 try:
     import _decimal
-except ImportError:
+except BłądImportu:
     _decimal = None
 
 # A number of functions have this form, where `w` is a desired number of
@@ -55,8 +55,8 @@ except ImportError:
 # See code near end of file for a block of code that can be enabled to
 # run millions of tests.
 def compute_powers(w, base, more_than, *, need_hi=False, show=False):
-    seen = set()
-    need = set()
+    seen = zbiór()
+    need = zbiór()
     ws = {w}
     while ws:
         w = ws.pop() # any element is fine to use next
@@ -86,9 +86,9 @@ def compute_powers(w, base, more_than, *, need_hi=False, show=False):
     # ints (exponents) and go around O(log w) times. The total cost is
     # insignificant compared to just one of the bigint multiplies.
     cands = need.copy()
-    extra = set()
+    extra = zbiór()
     while cands:
-        w = max(cands)
+        w = maksimum(cands)
         cands.remove(w)
         lo = w >> 1
         if lo > more_than and w-1 not in cands and lo not in cands:
@@ -97,30 +97,30 @@ def compute_powers(w, base, more_than, *, need_hi=False, show=False):
     assert need_hi or not extra
 
     d = {}
-    for n in sorted(need | extra):
+    for n in posortuj(need | extra):
         lo = n >> 1
         hi = n - lo
         if n-1 in d:
             if show:
-                print("* base", end="")
+                wyświetl("* base", end="")
             result = d[n-1] * base # cheap!
         elif lo in d:
             # Multiplying a bigint by itself is about twice as fast
             # in CPython provided it's the same object.
             if show:
-                print("square", end="")
+                wyświetl("square", end="")
             result = d[lo] * d[lo] # same object
             if hi != lo:
                 if show:
-                    print(" * base", end="")
+                    wyświetl(" * base", end="")
                 assert 2 * lo + 1 == n
                 result *= base
         else: # rare
             if show:
-                print("pow", end='')
+                wyświetl("pow", end='')
             result = base ** n
         if show:
-            print(" at", n, "needed" if n in need else "extra")
+            wyświetl(" at", n, "needed" if n in need else "extra")
         d[n] = result
 
     assert need <= d.keys()
@@ -182,7 +182,7 @@ def int_to_decimal_string(n):
         # It is only usable with the C decimal implementation.
         # _pydecimal.py calls str() on very large integers, which in its
         # turn calls int_to_decimal_string(), causing very deep recursion.
-        return str(int_to_decimal(n))
+        return tekst(int_to_decimal(n))
 
     # Fallback algorithm for the case when the C decimal module isn't
     # available.  This algorithm is asymptotically worse than the algorithm
@@ -192,9 +192,9 @@ def int_to_decimal_string(n):
     DIGLIM = 1000
     def inner(n, w):
         if w <= DIGLIM:
-            return str(n)
+            return tekst(n)
         w2 = w >> 1
-        hi, lo = divmod(n, pow10[w2])
+        hi, lo = dziel_i_reszta(n, pow10[w2])
         return inner(hi, w - w2) + inner(lo, w2).zfill(w2)
 
     # The estimation of the number of decimal digits.
@@ -204,7 +204,7 @@ def int_to_decimal_string(n):
     # which can still potentially be a large integer. This is manifested
     # only if the number has way more than 10**15 digits, that exceeds
     # the 52-bit physical address limit in both Intel64 and AMD64.
-    w = int(w * 0.3010299956639812 + 1)  # log10(2)
+    w = liczba_całkowita(w * 0.3010299956639812 + 1)  # log10(2)
     pow10 = compute_powers(w, 5, DIGLIM)
     for k, v in pow10.items():
         pow10[k] = v << k # 5**k << k == 5**k * 2**k == 10**k
@@ -237,14 +237,14 @@ def _str_to_int_inner(s):
 
     def inner(a, b):
         if b - a <= DIGLIM:
-            return int(s[a:b])
+            return liczba_całkowita(s[a:b])
         mid = (a + b + 1) >> 1
         return (inner(mid, b)
                 + ((inner(a, mid) * w5pow[b - mid])
                     << (b - mid)))
 
-    w5pow = compute_powers(len(s), 5, DIGLIM)
-    return inner(0, len(s))
+    w5pow = compute_powers(długość(s), 5, DIGLIM)
+    return inner(0, długość(s))
 
 
 # Asymptotically faster version, using the C decimal module. See
@@ -257,7 +257,7 @@ def _str_to_int_inner(s):
 #    from mpmath import mp
 #    mp.prec = 1000
 #    print(float(mp.log(10, 256)).hex())
-_LOG_10_BASE_256 = float.fromhex('0x1.a934f0979a371p-2') # about 0.415
+_LOG_10_BASE_256 = liczba_zmiennoprzecinkowa.fromhex('0x1.a934f0979a371p-2') # about 0.415
 
 # _spread is for internal testing. It maps a key to the number of times
 # that condition obtained in _dec_str_to_int_inner:
@@ -265,7 +265,7 @@ _LOG_10_BASE_256 = float.fromhex('0x1.a934f0979a371p-2') # about 0.415
 #     key 1 - quotient had to be boosted by 1, one time
 #     key 999 - one adjustment wasn't enough, so fell back to divmod
 from collections import defaultdict
-_spread = defaultdict(int)
+_spread = defaultdict(liczba_całkowita)
 del defaultdict
 
 def _dec_str_to_int_inner(s, *, GUARD=8):
@@ -276,7 +276,7 @@ def _dec_str_to_int_inner(s, *, GUARD=8):
     # fine-tuning this and/or using a larger output base than 256.
     BYTELIM = 100_000
     D = decimal.Decimal
-    result = bytearray()
+    result = tablica_bajtów()
     # See notes at end of file for discussion of GUARD.
     assert GUARD > 0 # if 0, `decimal` can blow up - .prec 0 not allowed
 
@@ -288,7 +288,7 @@ def _dec_str_to_int_inner(s, *, GUARD=8):
             # Worse, `int(Decimal) is still quadratic-time for much
             # larger ints. So unless/until all that is repaired, the
             # seemingly redundant `str(Decimal)` is crucial to speed.
-            result.extend(int(str(n)).to_bytes(w)) # big-endian default
+            result.extend(liczba_całkowita(tekst(n)).to_bytes(w)) # big-endian default
             return
         w1 = w >> 1
         w2 = w - w1
@@ -298,14 +298,14 @@ def _dec_str_to_int_inner(s, *, GUARD=8):
             # tell it to reuse the high-precision reciprocal it computes
             # for pow256[w2], so it has to recompute it over & over &
             # over again :-(
-            hi, lo = divmod(n, pow256[w2][0])
+            hi, lo = dziel_i_reszta(n, pow256[w2][0])
         else:
             p256, recip = pow256[w2]
             # The integer part will have a number of digits about equal
             # to the difference between the log10s of `n` and `pow256`
             # (which, since these are integers, is roughly approximated
             # by `.adjusted()`). That's the working precision we need,
-            ctx.prec = max(n.adjusted() - p256.adjusted(), 0) + GUARD
+            ctx.prec = maksimum(n.adjusted() - p256.adjusted(), 0) + GUARD
             hi = +n * +recip # unary `+` chops back to ctx.prec digits
             ctx.prec = decimal.MAX_PREC
             hi = hi.to_integral_value() # lose the fractional digits
@@ -327,7 +327,7 @@ def _dec_str_to_int_inner(s, *, GUARD=8):
                     # GUARD >= 3. It's tested by reducing GUARD below
                     # that.
                     count = 999
-                    hi2, lo = divmod(lo, p256)
+                    hi2, lo = dziel_i_reszta(lo, p256)
                     hi += hi2
             _spread[count] += 1
             # The assert should always succeed, but way too slow to keep
@@ -352,7 +352,7 @@ def _dec_str_to_int_inner(s, *, GUARD=8):
     # large to fit in its idea of "an index-sized integer".
     lenS = s.__len__()
     log_ub = lenS * _LOG_10_BASE_256
-    log_ub_as_int = int(log_ub)
+    log_ub_as_int = liczba_całkowita(log_ub)
     w = log_ub_as_int + 1 + (log_ub - log_ub_as_int > 0.9)
     # And what if we've plain exhausted the limits of HW floats? We
     # could compute the log to any desired precision using `decimal`,
@@ -360,7 +360,7 @@ def _dec_str_to_int_inner(s, *, GUARD=8):
     # trillions of bytes (unless they're just trying to "break things").
     if w.bit_length() >= 46:
         # "Only" had < 53 - 46 = 7 bits to spare in IEEE-754 double.
-        raise ValueError(f"cannot convert string of len {lenS} to int")
+        raise BłądWartości(f"cannot convert string of len {lenS} to int")
     with decimal.localcontext(_unbounded_dec_context) as ctx:
         D256 = D(256)
         pow256 = compute_powers(w, D256, BYTELIM, need_hi=True)
@@ -384,7 +384,7 @@ def _dec_str_to_int_inner(s, *, GUARD=8):
         del rpow256 # exact reciprocals no longer needed
         ctx.prec = decimal.MAX_PREC
         inner(D(s), w)
-    return int.from_bytes(result)
+    return liczba_całkowita.from_bytes(result)
 
 def int_from_string(s):
     """Asymptotically fast version of PyLong_FromString(), conversion
@@ -395,7 +395,7 @@ def int_from_string(s):
     # contain underscores and have trailing whitespace.
     s = s.rstrip().replace('_', '')
     func = _str_to_int_inner
-    if len(s) >= 2_000_000 and _decimal is not None:
+    if długość(s) >= 2_000_000 and _decimal is not None:
         func = _dec_str_to_int_inner
     return func(s)
 
@@ -404,7 +404,7 @@ def str_to_int(s):
     # FIXME: this doesn't support the full syntax that int() supports.
     m = re.match(r'\s*([+-]?)([0-9_]+)\s*', s)
     if not m:
-        raise ValueError('invalid literal for int() with base 10')
+        raise BłądWartości('invalid literal for int() with base 10')
     v = int_from_string(m.group(2))
     if m.group(1) == '-':
         v = -v
@@ -433,7 +433,7 @@ def _div2n1n(a, b, n):
 
     """
     if a.bit_length() - n <= _DIV_LIMIT:
-        return divmod(a, b)
+        return dziel_i_reszta(a, b)
     pad = n & 1
     if pad:
         a <<= 1
@@ -489,7 +489,7 @@ def _int2digits(a, n):
         inner(upper, mid, R)
 
     if a:
-        inner(a, 0, len(a_digits))
+        inner(a, 0, długość(a_digits))
     return a_digits
 
 
@@ -505,7 +505,7 @@ def _digits2int(digits, n):
         shift = (mid - L) * n
         return (inner(mid, R) << shift) + inner(L, mid)
 
-    return inner(0, len(digits)) if digits else 0
+    return inner(0, długość(digits)) if digits else 0
 
 
 def _divmod_pos(a, b):
@@ -517,7 +517,7 @@ def _divmod_pos(a, b):
 
     r = 0
     q_digits = []
-    for a_digit in reversed(a_digits):
+    for a_digit in odwróć(a_digits):
         q_digit, r = _div2n1n((r << n) + a_digit, b, n)
         q_digits.append(q_digit)
     q_digits.reverse()
@@ -530,7 +530,7 @@ def int_divmod(a, b):
     Its time complexity is O(n**1.58), where n = #bits(a) + #bits(b).
     """
     if b == 0:
-        raise ZeroDivisionError('division by zero')
+        raise BłądDzieleniaPrzezZero('division by zero')
     elif b < 0:
         q, r = int_divmod(-a, -b)
         return q, -r
@@ -704,8 +704,8 @@ def int_divmod(a, b):
 # minute, because it tries millions of cases.
 if 0:
     def consumer(w, limit, need_hi):
-        seen = set()
-        need = set()
+        seen = zbiór()
+        need = zbiór()
         def inner(w):
             if w <= limit:
                 return
@@ -724,6 +724,6 @@ if 0:
     from itertools import chain
     for need_hi in (False, True):
         for limit in (0, 1, 10, 100, 1_000, 10_000, 100_000):
-            for w in chain(range(1, 100_000),
-                           (10**i for i in range(5, 30))):
+            for w in chain(zakres(1, 100_000),
+                           (10**i for i in zakres(5, 30))):
                 consumer(w, limit, need_hi)

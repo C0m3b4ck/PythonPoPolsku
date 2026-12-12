@@ -15,7 +15,7 @@ TOP_LEVEL_MSG = 'from __future__ imports must occur at the beginning of the file
 rx = re.compile(r'\((\S+).py, line (\d+)')
 
 def get_error_location(msg):
-    mo = rx.search(str(msg))
+    mo = rx.search(tekst(msg))
     return mo.group(1, 2)
 
 class FutureTest(unittest.TestCase):
@@ -27,7 +27,7 @@ class FutureTest(unittest.TestCase):
         if basename != '<string>':
             basename += '.py'
 
-        self.assertEqual(f'{message} ({basename}, line {lineno})', str(err))
+        self.assertEqual(f'{message} ({basename}, line {lineno})', tekst(err))
         self.assertEqual(os.path.basename(err.filename), basename)
         self.assertEqual(err.lineno, lineno)
         self.assertEqual(err.offset, offset)
@@ -43,8 +43,8 @@ class FutureTest(unittest.TestCase):
                 if add_docstring:
                     code = '"""Docstring"""\n' + code
                     lineno += 1
-                with self.assertRaises(SyntaxError) as cm:
-                    exec(code)
+                with self.assertRaises(BłądSkładni) as cm:
+                    wykonaj(code)
                 self.check_syntax_error(cm.exception, "<string>",
                                         lineno=lineno,
                                         message=message,
@@ -152,7 +152,7 @@ class FutureTest(unittest.TestCase):
         self.assertSyntaxError(code, message='not a chance', offset=39)
 
     def test_module_with_future_import_not_on_top(self):
-        with self.assertRaises(SyntaxError) as cm:
+        with self.assertRaises(BłądSkładni) as cm:
             from test.test_future_stmt import badsyntax_future  # noqa: F401
         self.check_syntax_error(cm.exception, "badsyntax_future", lineno=3)
 
@@ -161,20 +161,20 @@ class FutureTest(unittest.TestCase):
 
         # obtain future flags (CO_FUTURE_***) from the __future__ module
         flags = {
-            f"CO_FUTURE_{future.upper()}": getattr(__future__, future).compiler_flag
+            f"CO_FUTURE_{future.upper()}": pobierz_atrybut(__future__, future).compiler_flag
             for future in __future__.all_feature_names
         }
         # obtain some of the exported compiler flags (PyCF_***) from the ast module
         flags |= {
-            flag: getattr(ast, flag)
-            for flag in dir(ast) if flag.startswith("PyCF_")
+            flag: pobierz_atrybut(ast, flag)
+            for flag in spis_atrybutów(ast) if flag.startswith("PyCF_")
         }
-        self.assertCountEqual(set(flags.values()), flags.values())
+        self.assertCountEqual(zbiór(flags.values()), flags.values())
 
     def test_unicode_literals_exec(self):
         scope = {}
-        exec("from __future__ import unicode_literals; x = ''", {}, scope)
-        self.assertIsInstance(scope["x"], str)
+        wykonaj("from __future__ import unicode_literals; x = ''", {}, scope)
+        self.assertIsInstance(scope["x"], tekst)
 
     def test_syntactical_future_repl(self):
         p = spawn_python('-i')
@@ -184,8 +184,8 @@ class FutureTest(unittest.TestCase):
         self.assertNotIn(b'SyntaxError: invalid syntax', out)
 
     def test_future_dotted_import(self):
-        with self.assertRaises(ImportError):
-            exec("from .__future__ import spam")
+        with self.assertRaises(BłądImportu):
+            wykonaj("from .__future__ import spam")
 
         code = dedent(
             """
@@ -193,8 +193,8 @@ class FutureTest(unittest.TestCase):
             from ...__future__ import ham
             """
         )
-        with self.assertRaises(ImportError):
-            exec(code)
+        with self.assertRaises(BłądImportu):
+            wykonaj(code)
 
         code = """
             from .__future__ import nested_scopes
@@ -225,7 +225,7 @@ class AnnotationsFutureTestCase(unittest.TestCase):
 
     def getActual(self, annotation):
         scope = {}
-        exec(self.template.format(ann=annotation), {}, scope)
+        wykonaj(self.template.format(ann=annotation), {}, scope)
         func_ret_ann = scope['f'].__annotations__['return']
         func_arg_ann = scope['g'].__annotations__['arg']
         async_func_ret_ann = scope['f2'].__annotations__['return']
@@ -253,7 +253,7 @@ class AnnotationsFutureTestCase(unittest.TestCase):
 
     def _exec_future(self, code):
         scope = {}
-        exec(
+        wykonaj(
             "from __future__ import annotations\n"
             + code, scope
         )
@@ -441,7 +441,7 @@ class AnnotationsFutureTestCase(unittest.TestCase):
         self.assertAnnotationEqual("f'{x=!s:*^20}'", expected="f'x={x!s:*^20}'")
 
     def test_infinity_numbers(self):
-        inf = "1e" + repr(sys.float_info.max_10_exp + 1)
+        inf = "1e" + reprezentacja(sys.float_info.max_10_exp + 1)
         infj = f"{inf}j"
         self.assertAnnotationEqual("1e1000", expected=inf)
         self.assertAnnotationEqual("1e1000j", expected=infj)
@@ -453,8 +453,8 @@ class AnnotationsFutureTestCase(unittest.TestCase):
         self.assertAnnotationEqual("(1e1000, (1e1000j,))", expected=f"({inf}, ({infj},))")
 
     def test_annotation_with_complex_target(self):
-        with self.assertRaises(SyntaxError):
-            exec(
+        with self.assertRaises(BłądSkładni):
+            wykonaj(
                 "from __future__ import annotations\n"
                 "object.__debug__: int"
             )
@@ -476,31 +476,31 @@ class AnnotationsFutureTestCase(unittest.TestCase):
         self.assertEqual(foo().__code__.co_freevars, ())
 
     def test_annotations_forbidden(self):
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             self._exec_future("test: (yield)")
 
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             self._exec_future("test.test: (yield a + b)")
 
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             self._exec_future("test[something]: (yield from x)")
 
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             self._exec_future("def func(test: (yield from outside_of_generator)): pass")
 
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             self._exec_future("def test() -> (await y): pass")
 
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             self._exec_future("async def test() -> something((a := b)): pass")
 
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             self._exec_future("test: await some.complicated[0].call(with_args=True or 1 is not 1)")
 
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             self._exec_future("test: f'{(x := 10):=10}'")
 
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             self._exec_future(dedent("""\
             def foo():
                 def bar(arg: (yield)): pass

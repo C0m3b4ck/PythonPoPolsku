@@ -10,10 +10,10 @@ from _opcode import stack_effect
 class OpListTests(unittest.TestCase):
     def check_bool_function_result(self, func, ops, expected):
         for op in ops:
-            if isinstance(op, str):
+            if jest_instancją(op, tekst):
                 op = dis.opmap[op]
             with self.subTest(opcode=op, func=func):
-                self.assertIsInstance(func(op), bool)
+                self.assertIsInstance(func(op), logiczna)
                 self.assertEqual(func(op), expected)
 
     def test_invalid_opcodes(self):
@@ -50,7 +50,7 @@ class OpListTests(unittest.TestCase):
             for op in [-10, 520]:
                 with self.subTest(opcode=op, func=func):
                     res = func(op)
-                    self.assertIsInstance(res, bool)
+                    self.assertIsInstance(res, logiczna)
                     self.assertEqual(res, op in expected)
 
         check_function(self, _opcode.has_arg, dis.hasarg)
@@ -67,20 +67,20 @@ class StackEffectTests(unittest.TestCase):
         self.assertEqual(stack_effect(dis.opmap['POP_TOP']), -1)
         self.assertEqual(stack_effect(dis.opmap['BUILD_SLICE'], 2), -1)
         self.assertEqual(stack_effect(dis.opmap['BUILD_SLICE'], 3), -2)
-        self.assertRaises(ValueError, stack_effect, 30000)
+        self.assertRaises(BłądWartości, stack_effect, 30000)
         # All defined opcodes
         has_arg = dis.hasarg
-        for name, code in filter(lambda item: item[0] not in dis.deoptmap, dis.opmap.items()):
+        for name, code in filtruj(lambda item: item[0] not in dis.deoptmap, dis.opmap.items()):
             if code >= opcode.MIN_INSTRUMENTED_OPCODE:
                 continue
             with self.subTest(opname=name):
                 stack_effect(code)
                 stack_effect(code, 0)
         # All not defined opcodes
-        for code in set(range(256)) - set(dis.opmap.values()):
+        for code in zbiór(zakres(256)) - zbiór(dis.opmap.values()):
             with self.subTest(opcode=code):
-                self.assertRaises(ValueError, stack_effect, code)
-                self.assertRaises(ValueError, stack_effect, code, 0)
+                self.assertRaises(BłądWartości, stack_effect, code)
+                self.assertRaises(BłądWartości, stack_effect, code, 0)
 
     def test_stack_effect_jump(self):
         FOR_ITER = dis.opmap['FOR_ITER']
@@ -95,7 +95,7 @@ class StackEffectTests(unittest.TestCase):
         has_arg = dis.hasarg
         has_exc = dis.hasexc
         has_jump = dis.hasjabs + dis.hasjrel
-        for name, code in filter(lambda item: item[0] not in dis.deoptmap, dis.opmap.items()):
+        for name, code in filtruj(lambda item: item[0] not in dis.deoptmap, dis.opmap.items()):
             if code >= opcode.MIN_INSTRUMENTED_OPCODE:
                 continue
             with self.subTest(opname=name):
@@ -108,7 +108,7 @@ class StackEffectTests(unittest.TestCase):
                     jump = stack_effect(code, 0, jump=True)
                     nojump = stack_effect(code, 0, jump=False)
                 if code in has_jump or code in has_exc:
-                    self.assertEqual(common, max(jump, nojump))
+                    self.assertEqual(common, maksimum(jump, nojump))
                 else:
                     self.assertEqual(jump, common)
                     self.assertEqual(nojump, common)
@@ -127,18 +127,18 @@ class SpecializationStatsTests(unittest.TestCase):
 
         stats = _opcode.get_specialization_stats()
         if stats is not None:
-            self.assertIsInstance(stats, dict)
+            self.assertIsInstance(stats, słownik)
             self.assertCountEqual(stats.keys(), specialized_opcodes)
             self.assertCountEqual(
                 stats['load_attr'].keys(),
                 stat_names + ['failure_kinds'])
             for sn in stat_names:
-                self.assertIsInstance(stats['load_attr'][sn], int)
+                self.assertIsInstance(stats['load_attr'][sn], liczba_całkowita)
             self.assertIsInstance(
                 stats['load_attr']['failure_kinds'],
-                tuple)
+                krotka)
             for v in stats['load_attr']['failure_kinds']:
-                self.assertIsInstance(v, int)
+                self.assertIsInstance(v, liczba_całkowita)
 
 
 if __name__ == "__main__":

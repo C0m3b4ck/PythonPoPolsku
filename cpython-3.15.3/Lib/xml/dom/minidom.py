@@ -69,7 +69,7 @@ class Node(xml.dom.Node):
             return writer.detach().getvalue()
 
     def hasChildNodes(self):
-        return bool(self.childNodes)
+        return logiczna(self.childNodes)
 
     def _get_childNodes(self):
         return self.childNodes
@@ -84,13 +84,13 @@ class Node(xml.dom.Node):
 
     def insertBefore(self, newChild, refChild):
         if newChild.nodeType == self.DOCUMENT_FRAGMENT_NODE:
-            for c in tuple(newChild.childNodes):
+            for c in krotka(newChild.childNodes):
                 self.insertBefore(c, refChild)
             ### The DOM does not clearly specify what to return in this case
             return newChild
         if newChild.nodeType not in self._child_node_types:
             raise xml.dom.HierarchyRequestErr(
-                "%s cannot be child of %s" % (repr(newChild), repr(self)))
+                "%s cannot be child of %s" % (reprezentacja(newChild), reprezentacja(self)))
         if newChild.parentNode is not None:
             newChild.parentNode.removeChild(newChild)
         if refChild is None:
@@ -98,7 +98,7 @@ class Node(xml.dom.Node):
         else:
             try:
                 index = self.childNodes.index(refChild)
-            except ValueError:
+            except BłądWartości:
                 raise xml.dom.NotFoundErr()
             if newChild.nodeType in _nodeTypes_with_children:
                 _clear_id_cache(self)
@@ -116,13 +116,13 @@ class Node(xml.dom.Node):
 
     def appendChild(self, node):
         if node.nodeType == self.DOCUMENT_FRAGMENT_NODE:
-            for c in tuple(node.childNodes):
+            for c in krotka(node.childNodes):
                 self.appendChild(c)
             ### The DOM does not clearly specify what to return in this case
             return node
         if node.nodeType not in self._child_node_types:
             raise xml.dom.HierarchyRequestErr(
-                "%s cannot be child of %s" % (repr(node), repr(self)))
+                "%s cannot be child of %s" % (reprezentacja(node), reprezentacja(self)))
         elif node.nodeType in _nodeTypes_with_children:
             _clear_id_cache(self)
         if node.parentNode is not None:
@@ -138,14 +138,14 @@ class Node(xml.dom.Node):
             return self.insertBefore(newChild, refChild)
         if newChild.nodeType not in self._child_node_types:
             raise xml.dom.HierarchyRequestErr(
-                "%s cannot be child of %s" % (repr(newChild), repr(self)))
+                "%s cannot be child of %s" % (reprezentacja(newChild), reprezentacja(self)))
         if newChild is oldChild:
             return
         if newChild.parentNode is not None:
             newChild.parentNode.removeChild(newChild)
         try:
             index = self.childNodes.index(oldChild)
-        except ValueError:
+        except BłądWartości:
             raise xml.dom.NotFoundErr()
         self.childNodes[index] = newChild
         newChild.parentNode = self
@@ -166,7 +166,7 @@ class Node(xml.dom.Node):
     def removeChild(self, oldChild):
         try:
             self.childNodes.remove(oldChild)
-        except ValueError:
+        except BłądWartości:
             raise xml.dom.NotFoundErr()
         if oldChild.nextSibling is not None:
             oldChild.nextSibling.previousSibling = oldChild.previousSibling
@@ -234,14 +234,14 @@ class Node(xml.dom.Node):
     def getUserData(self, key):
         try:
             return self._user_data[key][0]
-        except (AttributeError, KeyError):
+        except (BłądAtrybutu, BłądKlucza):
             return None
 
     def setUserData(self, key, data, handler):
         old = None
         try:
             d = self._user_data
-        except AttributeError:
+        except BłądAtrybutu:
             d = {}
             self._user_data = d
         if key in d:
@@ -256,8 +256,8 @@ class Node(xml.dom.Node):
         return old
 
     def _call_user_data_handler(self, operation, src, dst):
-        if hasattr(self, "_user_data"):
-            for key, (data, handler) in list(self._user_data.items()):
+        if ma_atrybut(self, "_user_data"):
+            for key, (data, handler) in lista(self._user_data.items()):
                 if handler is not None:
                     handler.handle(operation, key, data, src, dst)
 
@@ -286,7 +286,7 @@ defproperty(Node, "localName",  doc="Namespace-local name of this node.")
 
 
 # PubidChar (see XML 1.0, 2.3, [13]).
-_PUBID_CHARS = frozenset(
+_PUBID_CHARS = zbiór_stały(
     " \r\n-'()+,./:=?;!*#@$_%"
     "0123456789"
     "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -303,7 +303,7 @@ def _quote_literal(text):
         return "'%s'" % text
     if '"' not in text:
         return '"%s"' % text
-    raise ValueError("a literal cannot contain both quotes: %r" % (text,))
+    raise BłądWartości("a literal cannot contain both quotes: %r" % (text,))
 
 
 def _check_name(name):
@@ -410,7 +410,7 @@ class Attr(Node):
     def _get_localName(self):
         try:
             return self._localName
-        except AttributeError:
+        except BłądAtrybutu:
             return self.nodeName.split(":", 1)[-1]
 
     def _get_specified(self):
@@ -424,7 +424,7 @@ class Attr(Node):
         if self.ownerElement is not None:
             _clear_id_cache(self.ownerElement)
 
-    nodeName = name = property(_get_name, _set_name)
+    nodeName = name = właściwość(_get_name, _set_name)
 
     def _get_value(self):
         return self._value
@@ -436,7 +436,7 @@ class Attr(Node):
             _clear_id_cache(self.ownerElement)
         self.childNodes[0].data = value
 
-    nodeValue = value = property(_get_value, _set_value)
+    nodeValue = value = właściwość(_get_value, _set_value)
 
     def _get_prefix(self):
         return self._prefix
@@ -456,7 +456,7 @@ class Attr(Node):
             _clear_id_cache(self.ownerElement)
         self.name = newName
 
-    prefix = property(_get_prefix, _set_prefix)
+    prefix = właściwość(_get_prefix, _set_prefix)
 
     def unlink(self):
         # This implementation does not call the base implementation
@@ -510,7 +510,7 @@ defproperty(Attr, "localName",  doc="Namespace-local name of this attribute.")
 defproperty(Attr, "schemaType", doc="Schema type for this attribute.")
 
 
-class NamedNodeMap(object):
+class NamedNodeMap(obiekt):
     """The attribute list is a transient interface to the underlying
     dictionaries.  Mutations here will change the underlying element's
     dictionary.
@@ -527,12 +527,12 @@ class NamedNodeMap(object):
         self._ownerElement = ownerElement
 
     def _get_length(self):
-        return len(self._attrs)
+        return długość(self._attrs)
 
     def item(self, index):
         try:
-            return self[list(self._attrs.keys())[index]]
-        except IndexError:
+            return self[lista(self._attrs.keys())[index]]
+        except BłądIndeksu:
             return None
 
     def items(self):
@@ -548,7 +548,7 @@ class NamedNodeMap(object):
         return L
 
     def __contains__(self, key):
-        if isinstance(key, str):
+        if jest_instancją(key, tekst):
             return key in self._attrs
         else:
             return key in self._attrsNS
@@ -568,10 +568,10 @@ class NamedNodeMap(object):
     __len__ = _get_length
 
     def _cmp(self, other):
-        if self._attrs is getattr(other, "_attrs", None):
+        if self._attrs is pobierz_atrybut(other, "_attrs", None):
             return 0
         else:
-            return (id(self) > id(other)) - (id(self) < id(other))
+            return (identyfikator(self) > identyfikator(other)) - (identyfikator(self) < identyfikator(other))
 
     def __eq__(self, other):
         return self._cmp(other) == 0
@@ -589,37 +589,37 @@ class NamedNodeMap(object):
         return self._cmp(other) < 0
 
     def __getitem__(self, attname_or_tuple):
-        if isinstance(attname_or_tuple, tuple):
+        if jest_instancją(attname_or_tuple, krotka):
             return self._attrsNS[attname_or_tuple]
         else:
             return self._attrs[attname_or_tuple]
 
     # same as set
     def __setitem__(self, attname, value):
-        if isinstance(value, str):
+        if jest_instancją(value, tekst):
             try:
                 node = self._attrs[attname]
-            except KeyError:
+            except BłądKlucza:
                 node = Attr(attname)
                 node.ownerDocument = self._ownerElement.ownerDocument
                 self.setNamedItem(node)
             node.value = value
         else:
-            if not isinstance(value, Attr):
-                raise TypeError("value must be a string or Attr object")
+            if not jest_instancją(value, Attr):
+                raise BłądTypu("value must be a string or Attr object")
             node = value
             self.setNamedItem(node)
 
     def getNamedItem(self, name):
         try:
             return self._attrs[name]
-        except KeyError:
+        except BłądKlucza:
             return None
 
     def getNamedItemNS(self, namespaceURI, localName):
         try:
             return self._attrsNS[(namespaceURI, localName)]
-        except KeyError:
+        except BłądKlucza:
             return None
 
     def removeNamedItem(self, name):
@@ -628,7 +628,7 @@ class NamedNodeMap(object):
             _clear_id_cache(self._ownerElement)
             del self._attrs[n.nodeName]
             del self._attrsNS[(n.namespaceURI, n.localName)]
-            if hasattr(n, 'ownerElement'):
+            if ma_atrybut(n, 'ownerElement'):
                 n.ownerElement = None
             return n
         else:
@@ -640,16 +640,16 @@ class NamedNodeMap(object):
             _clear_id_cache(self._ownerElement)
             del self._attrsNS[(n.namespaceURI, n.localName)]
             del self._attrs[n.nodeName]
-            if hasattr(n, 'ownerElement'):
+            if ma_atrybut(n, 'ownerElement'):
                 n.ownerElement = None
             return n
         else:
             raise xml.dom.NotFoundErr()
 
     def setNamedItem(self, node):
-        if not isinstance(node, Attr):
+        if not jest_instancją(node, Attr):
             raise xml.dom.HierarchyRequestErr(
-                "%s cannot be child of %s" % (repr(node), repr(self)))
+                "%s cannot be child of %s" % (reprezentacja(node), reprezentacja(self)))
         old = self._attrs.get(node.name)
         if old:
             old.unlink()
@@ -679,7 +679,7 @@ defproperty(NamedNodeMap, "length",
 AttributeList = NamedNodeMap
 
 
-class TypeInfo(object):
+class TypeInfo(obiekt):
     __slots__ = 'namespace', 'name'
 
     def __init__(self, namespace, name):
@@ -747,7 +747,7 @@ class Element(Node):
     def _get_localName(self):
         try:
             return self._localName
-        except AttributeError:
+        except BłądAtrybutu:
             return self.tagName.split(":", 1)[-1]
 
     def _get_tagName(self):
@@ -755,7 +755,7 @@ class Element(Node):
 
     def unlink(self):
         if self._attrs is not None:
-            for attr in list(self._attrs.values()):
+            for attr in lista(self._attrs.values()):
                 attr.unlink()
         self._attrs = None
         self._attrsNS = None
@@ -774,7 +774,7 @@ class Element(Node):
             return ""
         try:
             return self._attrs[attname].value
-        except KeyError:
+        except BłądKlucza:
             return ""
 
     def getAttributeNS(self, namespaceURI, localName):
@@ -782,7 +782,7 @@ class Element(Node):
             return ""
         try:
             return self._attrsNS[(namespaceURI, localName)].value
-        except KeyError:
+        except BłądKlucza:
             return ""
 
     def setAttribute(self, attname, value):
@@ -850,7 +850,7 @@ class Element(Node):
             raise xml.dom.NotFoundErr()
         try:
             attr = self._attrs[name]
-        except KeyError:
+        except BłądKlucza:
             raise xml.dom.NotFoundErr()
         self.removeAttributeNode(attr)
 
@@ -859,7 +859,7 @@ class Element(Node):
             raise xml.dom.NotFoundErr()
         try:
             attr = self._attrsNS[(namespaceURI, localName)]
-        except KeyError:
+        except BłądKlucza:
             raise xml.dom.NotFoundErr()
         self.removeAttributeNode(attr)
 
@@ -868,7 +868,7 @@ class Element(Node):
             raise xml.dom.NotFoundErr()
         try:
             self._attrs[node.name]
-        except KeyError:
+        except BłądKlucza:
             raise xml.dom.NotFoundErr()
         _clear_id_cache(self)
         node.unlink()
@@ -907,7 +907,7 @@ class Element(Node):
             self, namespaceURI, localName, NodeList())
 
     def __repr__(self):
-        return "<DOM Element: %s at %#x>" % (self.tagName, id(self))
+        return "<DOM Element: %s at %#x>" % (self.tagName, identyfikator(self))
 
     def writexml(self, writer, indent="", addindent="", newl=""):
         """Write an XML element to a file-like object
@@ -928,7 +928,7 @@ class Element(Node):
             writer.write("\"")
         if self.childNodes:
             writer.write(">")
-            if (len(self.childNodes) == 1 and
+            if (długość(self.childNodes) == 1 and
                 self.childNodes[0].nodeType in (
                         Node.TEXT_NODE, Node.CDATA_SECTION_NODE)):
                 self.childNodes[0].writexml(writer, '', '', '')
@@ -1043,14 +1043,14 @@ class ProcessingInstruction(Childless, Node):
         return self.data
     def _set_nodeValue(self, value):
         self.data = value
-    nodeValue = property(_get_nodeValue, _set_nodeValue)
+    nodeValue = właściwość(_get_nodeValue, _set_nodeValue)
 
     # nodeName is an alias for target
     def _get_nodeName(self):
         return self.target
     def _set_nodeName(self, value):
         self.target = value
-    nodeName = property(_get_nodeName, _set_nodeName)
+    nodeName = właściwość(_get_nodeName, _set_nodeName)
 
     def writexml(self, writer, indent="", addindent="", newl=""):
         target = self.target
@@ -1058,13 +1058,13 @@ class ProcessingInstruction(Childless, Node):
         # (see XML 1.0, 2.6, [17]).
         _check_name(target)
         if target.lower() == "xml":
-            raise ValueError("%r is a reserved processing instruction target"
+            raise BłądWartości("%r is a reserved processing instruction target"
                              % (target,))
         data = self.data
         # The data cannot contain "?>", which ends the instruction
         # (see XML 1.0, 2.6, [16]).
         if "?>" in data:
-            raise ValueError("'?>' is not allowed in a processing "
+            raise BłądWartości("'?>' is not allowed in a processing "
                              "instruction node")
         writer.write("%s<?%s %s?>%s" % (indent, target, data, newl))
 
@@ -1079,7 +1079,7 @@ class CharacterData(Childless, Node):
         Node.__init__(self)
 
     def _get_length(self):
-        return len(self.data)
+        return długość(self.data)
     __len__ = _get_length
 
     def _get_data(self):
@@ -1087,11 +1087,11 @@ class CharacterData(Childless, Node):
     def _set_data(self, data):
         self._data = data
 
-    data = nodeValue = property(_get_data, _set_data)
+    data = nodeValue = właściwość(_get_data, _set_data)
 
     def __repr__(self):
         data = self.data
-        if len(data) > 10:
+        if długość(data) > 10:
             dotdotdot = "..."
         else:
             dotdotdot = ""
@@ -1101,7 +1101,7 @@ class CharacterData(Childless, Node):
     def substringData(self, offset, count):
         if offset < 0:
             raise xml.dom.IndexSizeErr("offset cannot be negative")
-        if offset >= len(self.data):
+        if offset >= długość(self.data):
             raise xml.dom.IndexSizeErr("offset cannot be beyond end of data")
         if count < 0:
             raise xml.dom.IndexSizeErr("count cannot be negative")
@@ -1113,7 +1113,7 @@ class CharacterData(Childless, Node):
     def insertData(self, offset, arg):
         if offset < 0:
             raise xml.dom.IndexSizeErr("offset cannot be negative")
-        if offset >= len(self.data):
+        if offset >= długość(self.data):
             raise xml.dom.IndexSizeErr("offset cannot be beyond end of data")
         if arg:
             self.data = "%s%s%s" % (
@@ -1122,7 +1122,7 @@ class CharacterData(Childless, Node):
     def deleteData(self, offset, count):
         if offset < 0:
             raise xml.dom.IndexSizeErr("offset cannot be negative")
-        if offset >= len(self.data):
+        if offset >= długość(self.data):
             raise xml.dom.IndexSizeErr("offset cannot be beyond end of data")
         if count < 0:
             raise xml.dom.IndexSizeErr("count cannot be negative")
@@ -1132,7 +1132,7 @@ class CharacterData(Childless, Node):
     def replaceData(self, offset, count, arg):
         if offset < 0:
             raise xml.dom.IndexSizeErr("offset cannot be negative")
-        if offset >= len(self.data):
+        if offset >= długość(self.data):
             raise xml.dom.IndexSizeErr("offset cannot be beyond end of data")
         if count < 0:
             raise xml.dom.IndexSizeErr("count cannot be negative")
@@ -1151,7 +1151,7 @@ class Text(CharacterData):
     attributes = None
 
     def splitText(self, offset):
-        if offset < 0 or offset > len(self.data):
+        if offset < 0 or offset > długość(self.data):
             raise xml.dom.IndexSizeErr("illegal offset value")
         newText = self.__class__()
         newText.data = self.data[offset:]
@@ -1265,9 +1265,9 @@ class Comment(CharacterData):
         # The data cannot contain "--", and cannot end with "-", which
         # would be fused with the closing "-->" (see XML 1.0, 2.5, [15]).
         if "--" in data:
-            raise ValueError("'--' is not allowed in a comment node")
+            raise BłądWartości("'--' is not allowed in a comment node")
         if data.endswith("-"):
-            raise ValueError("a comment node cannot end with '-'")
+            raise BłądWartości("a comment node cannot end with '-'")
         writer.write("%s<!--%s-->%s" % (indent, data, newl))
 
 
@@ -1279,11 +1279,11 @@ class CDATASection(Text):
 
     def writexml(self, writer, indent="", addindent="", newl=""):
         if self.data.find("]]>") >= 0:
-            raise ValueError("']]>' not allowed in a CDATA section")
+            raise BłądWartości("']]>' not allowed in a CDATA section")
         writer.write("<![CDATA[%s]]>" % self.data)
 
 
-class ReadOnlySequentialNamedNodeMap(object):
+class ReadOnlySequentialNamedNodeMap(obiekt):
     __slots__ = '_seq',
 
     def __init__(self, seq=()):
@@ -1291,10 +1291,10 @@ class ReadOnlySequentialNamedNodeMap(object):
         self._seq = seq
 
     def __len__(self):
-        return len(self._seq)
+        return długość(self._seq)
 
     def _get_length(self):
-        return len(self._seq)
+        return długość(self._seq)
 
     def getNamedItem(self, name):
         for n in self._seq:
@@ -1307,12 +1307,12 @@ class ReadOnlySequentialNamedNodeMap(object):
                 return n
 
     def __getitem__(self, name_or_tuple):
-        if isinstance(name_or_tuple, tuple):
+        if jest_instancją(name_or_tuple, krotka):
             node = self.getNamedItemNS(*name_or_tuple)
         else:
             node = self.getNamedItem(name_or_tuple)
         if node is None:
-            raise KeyError(name_or_tuple)
+            raise BłądKlucza(name_or_tuple)
         return node
 
     def item(self, index):
@@ -1320,7 +1320,7 @@ class ReadOnlySequentialNamedNodeMap(object):
             return None
         try:
             return self._seq[index]
-        except IndexError:
+        except BłądIndeksu:
             return None
 
     def removeNamedItem(self, name):
@@ -1415,12 +1415,12 @@ class DocumentType(Identified, Childless, Node):
         writer.write(self.name)
         if self.publicId:
             if not _PUBID_CHARS.issuperset(self.publicId):
-                raise ValueError("invalid public identifier: %r"
+                raise BłądWartości("invalid public identifier: %r"
                                  % (self.publicId,))
             # ExternalID with a public identifier always includes
             # a system identifier (see XML 1.0, 4.2.2, [75]).
             if not self.systemId:
-                raise ValueError("a public identifier requires "
+                raise BłądWartości("a public identifier requires "
                                  "a system identifier")
             writer.write("%s  PUBLIC %s%s  %s"
                          % (newl, _quote_literal(self.publicId),
@@ -1562,7 +1562,7 @@ class DOMImplementation(DOMImplementationLS):
     def _create_document(self):
         return Document()
 
-class ElementInfo(object):
+class ElementInfo(obiekt):
     """Object that represents content-model information for an element.
 
     This implementation is not expected to be used in practice; DOM
@@ -1682,7 +1682,7 @@ class Document(Node, DocumentLS):
     def appendChild(self, node):
         if node.nodeType not in self._child_node_types:
             raise xml.dom.HierarchyRequestErr(
-                "%s cannot be child of %s" % (repr(node), repr(self)))
+                "%s cannot be child of %s" % (reprezentacja(node), reprezentacja(self)))
         if node.parentNode is not None:
             # This needs to be done before the next test since this
             # may *be* the document element, in which case it should
@@ -1698,7 +1698,7 @@ class Document(Node, DocumentLS):
     def removeChild(self, oldChild):
         try:
             self.childNodes.remove(oldChild)
-        except ValueError:
+        except BłądWartości:
             raise xml.dom.NotFoundErr()
         oldChild.nextSibling = oldChild.previousSibling = None
         oldChild.parentNode = None
@@ -1750,16 +1750,16 @@ class Document(Node, DocumentLS):
         return e
 
     def createTextNode(self, data):
-        if not isinstance(data, str):
-            raise TypeError("node contents must be a string")
+        if not jest_instancją(data, tekst):
+            raise BłądTypu("node contents must be a string")
         t = Text()
         t.data = data
         t.ownerDocument = self
         return t
 
     def createCDATASection(self, data):
-        if not isinstance(data, str):
-            raise TypeError("node contents must be a string")
+        if not jest_instancją(data, tekst):
+            raise BłądTypu("node contents must be a string")
         c = CDATASection()
         c.data = data
         c.ownerDocument = self
@@ -2011,7 +2011,7 @@ def _clone_node(node, deep, newOwnerDocument):
                 notation = Notation(n.nodeName, n.publicId, n.systemId)
                 notation.ownerDocument = newOwnerDocument
                 clone.notations._seq.append(notation)
-                if hasattr(n, '_call_user_data_handler'):
+                if ma_atrybut(n, '_call_user_data_handler'):
                     n._call_user_data_handler(operation, n, notation)
             for e in node.entities._seq:
                 entity = Entity(e.nodeName, e.publicId, e.systemId,
@@ -2021,25 +2021,25 @@ def _clone_node(node, deep, newOwnerDocument):
                 entity.version = e.version
                 entity.ownerDocument = newOwnerDocument
                 clone.entities._seq.append(entity)
-                if hasattr(e, '_call_user_data_handler'):
+                if ma_atrybut(e, '_call_user_data_handler'):
                     e._call_user_data_handler(operation, e, entity)
     else:
         # Note the cloning of Document and DocumentType nodes is
         # implementation specific.  minidom handles those cases
         # directly in the cloneNode() methods.
-        raise xml.dom.NotSupportedErr("Cannot clone node %s" % repr(node))
+        raise xml.dom.NotSupportedErr("Cannot clone node %s" % reprezentacja(node))
 
     # Check for _call_user_data_handler() since this could conceivably
     # used with other DOM implementations (one of the FourThought
     # DOMs, perhaps?).
-    if hasattr(node, '_call_user_data_handler'):
+    if ma_atrybut(node, '_call_user_data_handler'):
         node._call_user_data_handler(operation, node, clone)
     return clone
 
 
 def _nssplit(qualifiedName):
     fields = qualifiedName.split(':', 1)
-    if len(fields) == 2:
+    if długość(fields) == 2:
         return fields
     else:
         return (None, fields[0])
@@ -2074,7 +2074,7 @@ def parseString(string, parser=None):
 
 def getDOMImplementation(features=None):
     if features:
-        if isinstance(features, str):
+        if jest_instancją(features, tekst):
             features = domreg._parse_feature_string(features)
         for f, v in features:
             if not Document.implementation.hasFeature(f, v):

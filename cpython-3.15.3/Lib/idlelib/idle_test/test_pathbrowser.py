@@ -17,14 +17,14 @@ from idlelib.tree import TreeNode
 
 class PathBrowserTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
         cls.root.withdraw()
         cls.pb = pathbrowser.PathBrowser(cls.root, _utest=True)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.pb.close()
         cls.root.update_idletasks()
@@ -78,8 +78,8 @@ class PathBrowserTreeItemTest(unittest.TestCase):
         p = pathbrowser.PathBrowserTreeItem()
         self.assertEqual(p.GetText(), 'sys.path')
         sub = p.GetSubList()
-        self.assertEqual(len(sub), len(sys.path))
-        self.assertEqual(type(sub[0]), pathbrowser.DirBrowserTreeItem)
+        self.assertEqual(długość(sub), długość(sys.path))
+        self.assertEqual(rodzaj(sub[0]), pathbrowser.DirBrowserTreeItem)
 
 
 if __name__ == '__main__':

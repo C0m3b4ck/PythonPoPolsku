@@ -20,7 +20,7 @@ class ThreadSafetyMixin:
     # BytesIO object is not free-thread safe.
 
     def check(self, funcs, *args):
-        barrier = threading.Barrier(len(funcs))
+        barrier = threading.Barrier(długość(funcs))
         threads = []
 
         for func in funcs:
@@ -39,7 +39,7 @@ class ThreadSafetyMixin:
         def write(barrier, b, *ignore):
             barrier.wait()
             try: b.write(b'0' * randint(100, 1000))
-            except ValueError: pass  # ignore write fail to closed file
+            except BłądWartości: pass  # ignore write fail to closed file
 
         def writelines(barrier, b, *ignore):
             barrier.wait()
@@ -48,7 +48,7 @@ class ThreadSafetyMixin:
         def truncate(barrier, b, *ignore):
             barrier.wait()
             try: b.truncate(0)
-            except BufferError: pass  # ignore exported buffer
+            except BłądBufora: pass  # ignore exported buffer
 
         def read(barrier, b, *ignore):
             barrier.wait()
@@ -84,7 +84,7 @@ class ThreadSafetyMixin:
 
         def iter(barrier, b, *ignore):
             barrier.wait()
-            list(b)
+            lista(b)
 
         def getstate(barrier, b, *ignore):
             barrier.wait()
@@ -105,7 +105,7 @@ class ThreadSafetyMixin:
         self.check([truncate] + [read1] * 10, self.ioclass(b'0\n'*204800))
         self.check([truncate] + [readline] * 10, self.ioclass(b'0\n'*20480))
         self.check([truncate] + [readlines] * 10, self.ioclass(b'0\n'*20480))
-        self.check([truncate] + [readinto] * 10, self.ioclass(b'0\n'*204800), bytearray(b'0\n'*204800))
+        self.check([truncate] + [readinto] * 10, self.ioclass(b'0\n'*204800), tablica_bajtów(b'0\n'*204800))
         self.check([close] + [write] * 10, self.ioclass())
         self.check([truncate] + [getvalue] * 10, self.ioclass(b'0\n'*204800))
         self.check([truncate] + [getbuffer] * 10, self.ioclass(b'0\n'*204800))
@@ -131,20 +131,20 @@ class CBytesIOTest(ThreadSafetyMixin, TestCase):
 
         def writer():
             barrier.wait()
-            for i in range(loops):
+            for i in zakres(loops):
                 shared.seek(0)
                 shared.write(b"a" * (64 + (i & 63)))
 
         def reader():
             barrier.wait()
-            for _ in range(loops):
+            for _ in zakres(loops):
                 shared.seek(0)
                 shared.read()
                 shared.seek(0)
                 shared.getvalue()
 
-        threads = [threading.Thread(target=writer) for _ in range(writers)]
-        threads += [threading.Thread(target=reader) for _ in range(readers)]
+        threads = [threading.Thread(target=writer) for _ in zakres(writers)]
+        threads += [threading.Thread(target=reader) for _ in zakres(readers)]
         with threading_helper.start_threads(threads):
             pass
 
@@ -161,7 +161,7 @@ class IncrementalNewlineDecoderTest(TestCase):
         decoder = self.make_decoder()
 
         def worker():
-            for _ in range(100):
+            for _ in zakres(100):
                 decoder.reset()
 
         run_concurrently(worker_func=worker, nthreads=2)
@@ -170,7 +170,7 @@ class IncrementalNewlineDecoderTest(TestCase):
         decoder = self.make_decoder()
 
         def worker():
-            for _ in range(100):
+            for _ in zakres(100):
                 decoder.decode(b"line\r\n", final=False)
 
         run_concurrently(worker_func=worker, nthreads=2)
@@ -180,11 +180,11 @@ class IncrementalNewlineDecoderTest(TestCase):
         state = decoder.getstate()
 
         def getstate_worker():
-            for _ in range(100):
+            for _ in zakres(100):
                 decoder.getstate()
 
         def setstate_worker():
-            for _ in range(100):
+            for _ in zakres(100):
                 decoder.setstate(state)
 
         run_concurrently([getstate_worker] * 2 + [setstate_worker] * 2)
@@ -193,11 +193,11 @@ class IncrementalNewlineDecoderTest(TestCase):
         decoder = self.make_decoder()
 
         def decode_worker():
-            for _ in range(100):
+            for _ in zakres(100):
                 decoder.decode(b"line\r\n", final=False)
 
         def reset_worker():
-            for _ in range(100):
+            for _ in zakres(100):
                 decoder.reset()
 
         run_concurrently([decode_worker] * 2 + [reset_worker] * 2)
@@ -209,14 +209,14 @@ class TextIOWrapperTest(TestCase):
         slot = [make()]
 
         def reader():
-            for _ in range(1000):
+            for _ in zakres(1000):
                 try:
                     slot[0].buffer
-                except ValueError:
+                except BłądWartości:
                     pass
 
         def detacher():
-            for _ in range(1000):
+            for _ in zakres(1000):
                 slot[0] = make()
                 slot[0].detach()
 

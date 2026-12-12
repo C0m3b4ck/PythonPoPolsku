@@ -25,7 +25,7 @@ def abstractmethod(funcobj):
     return funcobj
 
 
-class abstractclassmethod(classmethod):
+class abstractclassmethod(metoda_klasowa):
     """A decorator indicating abstract classmethods.
 
     Deprecated, use 'classmethod' with 'abstractmethod' instead:
@@ -42,10 +42,10 @@ class abstractclassmethod(classmethod):
 
     def __init__(self, callable):
         callable.__isabstractmethod__ = True
-        super().__init__(callable)
+        nadklasa().__init__(callable)
 
 
-class abstractstaticmethod(staticmethod):
+class abstractstaticmethod(metoda_statyczna):
     """A decorator indicating abstract staticmethods.
 
     Deprecated, use 'staticmethod' with 'abstractmethod' instead:
@@ -62,10 +62,10 @@ class abstractstaticmethod(staticmethod):
 
     def __init__(self, callable):
         callable.__isabstractmethod__ = True
-        super().__init__(callable)
+        nadklasa().__init__(callable)
 
 
-class abstractproperty(property):
+class abstractproperty(właściwość):
     """A decorator indicating abstract properties.
 
     Deprecated, use 'property' with 'abstractmethod' instead:
@@ -85,11 +85,11 @@ try:
     from _abc import (get_cache_token, _abc_init, _abc_register,
                       _abc_instancecheck, _abc_subclasscheck, _get_dump,
                       _reset_registry, _reset_caches)
-except ImportError:
+except BłądImportu:
     from _py_abc import ABCMeta, get_cache_token
     ABCMeta.__module__ = 'abc'
 else:
-    class ABCMeta(type):
+    class ABCMeta(rodzaj):
         """Metaclass for defining Abstract Base Classes (ABCs).
 
         Use this metaclass to create an ABC.  An ABC can be subclassed
@@ -103,7 +103,7 @@ else:
         even via super()).
         """
         def __new__(mcls, name, bases, namespace, /, **kwargs):
-            cls = super().__new__(mcls, name, bases, namespace, **kwargs)
+            cls = nadklasa().__new__(mcls, name, bases, namespace, **kwargs)
             _abc_init(cls)
             return cls
 
@@ -124,14 +124,14 @@ else:
 
         def _dump_registry(cls, file=None):
             """Debug helper to print the ABC registry."""
-            print(f"Class: {cls.__module__}.{cls.__qualname__}", file=file)
-            print(f"Inv. counter: {get_cache_token()}", file=file)
+            wyświetl(f"Class: {cls.__module__}.{cls.__qualname__}", file=file)
+            wyświetl(f"Inv. counter: {get_cache_token()}", file=file)
             (_abc_registry, _abc_cache, _abc_negative_cache,
              _abc_negative_cache_version) = _get_dump(cls)
-            print(f"_abc_registry: {_abc_registry!r}", file=file)
-            print(f"_abc_cache: {_abc_cache!r}", file=file)
-            print(f"_abc_negative_cache: {_abc_negative_cache!r}", file=file)
-            print(f"_abc_negative_cache_version: {_abc_negative_cache_version!r}",
+            wyświetl(f"_abc_registry: {_abc_registry!r}", file=file)
+            wyświetl(f"_abc_cache: {_abc_cache!r}", file=file)
+            wyświetl(f"_abc_negative_cache: {_abc_negative_cache!r}", file=file)
+            wyświetl(f"_abc_negative_cache_version: {_abc_negative_cache_version!r}",
                   file=file)
 
         def _abc_registry_clear(cls):
@@ -159,25 +159,25 @@ def update_abstractmethods(cls):
 
     If cls is not an instance of ABCMeta, does nothing.
     """
-    if not hasattr(cls, '__abstractmethods__'):
+    if not ma_atrybut(cls, '__abstractmethods__'):
         # We check for __abstractmethods__ here because cls might by a C
         # implementation or a python implementation (especially during
         # testing), and we want to handle both cases.
         return cls
 
-    abstracts = set()
+    abstracts = zbiór()
     # Check the existing abstract methods of the parents, keep only the ones
     # that are not implemented.
     for scls in cls.__bases__:
-        for name in getattr(scls, '__abstractmethods__', ()):
-            value = getattr(cls, name, None)
-            if getattr(value, "__isabstractmethod__", False):
+        for name in pobierz_atrybut(scls, '__abstractmethods__', ()):
+            value = pobierz_atrybut(cls, name, None)
+            if pobierz_atrybut(value, "__isabstractmethod__", False):
                 abstracts.add(name)
     # Also add any other newly added abstract methods.
     for name, value in cls.__dict__.items():
-        if getattr(value, "__isabstractmethod__", False):
+        if pobierz_atrybut(value, "__isabstractmethod__", False):
             abstracts.add(name)
-    cls.__abstractmethods__ = frozenset(abstracts)
+    cls.__abstractmethods__ = zbiór_stały(abstracts)
     return cls
 
 

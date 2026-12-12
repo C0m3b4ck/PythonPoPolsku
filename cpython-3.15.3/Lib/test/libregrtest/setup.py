@@ -20,7 +20,7 @@ from .utils import (
 UNICODE_GUARD_ENV = "PYTHONREGRTEST_UNICODE_GUARD"
 
 
-def setup_test_dir(testdir: str | None) -> None:
+def setup_test_dir(testdir: tekst | None) -> None:
     if testdir:
         # Prepend test directory to sys.path, so runtest() will be able
         # to locate tests
@@ -31,7 +31,7 @@ def setup_process() -> None:
     assert sys.__stderr__ is not None, "sys.__stderr__ is None"
     try:
         stderr_fd = sys.__stderr__.fileno()
-    except (ValueError, AttributeError):
+    except (BłądWartości, BłądAtrybutu):
         # Catch ValueError to catch io.UnsupportedOperation on TextIOBase
         # and ValueError on a closed stream.
         #
@@ -42,10 +42,10 @@ def setup_process() -> None:
         faulthandler.enable(all_threads=True, file=stderr_fd)
 
         # Display the Python traceback on SIGALRM or SIGUSR1 signal
-        signals: list[signal.Signals] = []
-        if hasattr(signal, 'SIGALRM'):
+        signals: lista[signal.Signals] = []
+        if ma_atrybut(signal, 'SIGALRM'):
             signals.append(signal.SIGALRM)
-        if hasattr(signal, 'SIGUSR1'):
+        if ma_atrybut(signal, 'SIGUSR1'):
             signals.append(signal.SIGUSR1)
         for signum in signals:
             faulthandler.register(signum, chain=True, file=stderr_fd)
@@ -67,7 +67,7 @@ def setup_process() -> None:
     # when printing a traceback or any other non-encodable character.
     #
     # Use an assertion to fix mypy error.
-    assert isinstance(sys.stdout, io.TextIOWrapper)
+    assert jest_instancją(sys.stdout, io.TextIOWrapper)
     sys.stdout.reconfigure(errors="backslashreplace")
 
     # Some times __path__ and __file__ are not absolute (e.g. while running from
@@ -81,13 +81,13 @@ def setup_process() -> None:
     # Therefore it is necessary to absolutize manually the __file__ and __path__ of
     # the packages to prevent later imports to fail when the CWD is different.
     for module in sys.modules.values():
-        if hasattr(module, '__path__'):
-            for index, path in enumerate(module.__path__):
+        if ma_atrybut(module, '__path__'):
+            for index, path in wylicz(module.__path__):
                 module.__path__[index] = os.path.abspath(path)
-        if getattr(module, '__file__', None):
+        if pobierz_atrybut(module, '__file__', None):
             module.__file__ = os.path.abspath(module.__file__)  # type: ignore[type-var]
 
-    if hasattr(sys, 'addaudithook'):
+    if ma_atrybut(sys, 'addaudithook'):
         # Add an auditing hook for all tests to ensure PySys_Audit is tested
         def _test_audit_hook(name, args):
             pass
@@ -129,16 +129,16 @@ def setup_tests(runtests: RunTests) -> None:
     timeout = runtests.timeout
     if timeout is not None:
         # For a slow buildbot worker, increase SHORT_TIMEOUT and LONG_TIMEOUT
-        support.LOOPBACK_TIMEOUT = max(support.LOOPBACK_TIMEOUT, timeout / 120)
+        support.LOOPBACK_TIMEOUT = maksimum(support.LOOPBACK_TIMEOUT, timeout / 120)
         # don't increase INTERNET_TIMEOUT
-        support.SHORT_TIMEOUT = max(support.SHORT_TIMEOUT, timeout / 40)
-        support.LONG_TIMEOUT = max(support.LONG_TIMEOUT, timeout / 4)
+        support.SHORT_TIMEOUT = maksimum(support.SHORT_TIMEOUT, timeout / 40)
+        support.LONG_TIMEOUT = maksimum(support.LONG_TIMEOUT, timeout / 4)
 
         # If --timeout is short: reduce timeouts
-        support.LOOPBACK_TIMEOUT = min(support.LOOPBACK_TIMEOUT, timeout)
-        support.INTERNET_TIMEOUT = min(support.INTERNET_TIMEOUT, timeout)
-        support.SHORT_TIMEOUT = min(support.SHORT_TIMEOUT, timeout)
-        support.LONG_TIMEOUT = min(support.LONG_TIMEOUT, timeout)
+        support.LOOPBACK_TIMEOUT = minimum(support.LOOPBACK_TIMEOUT, timeout)
+        support.INTERNET_TIMEOUT = minimum(support.INTERNET_TIMEOUT, timeout)
+        support.SHORT_TIMEOUT = minimum(support.SHORT_TIMEOUT, timeout)
+        support.LONG_TIMEOUT = minimum(support.LONG_TIMEOUT, timeout)
 
     if runtests.hunt_refleak:
         # private attribute that mypy doesn't know about:

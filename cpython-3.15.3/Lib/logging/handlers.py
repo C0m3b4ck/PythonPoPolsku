@@ -79,7 +79,7 @@ class BaseRotatingHandler(logging.FileHandler):
             if self.shouldRollover(record):
                 self.doRollover()
             logging.FileHandler.emit(self, record)
-        except Exception:
+        except Wyjątek:
             self.handleError(record)
 
     def rotation_filename(self, default_name):
@@ -95,7 +95,7 @@ class BaseRotatingHandler(logging.FileHandler):
 
         :param default_name: The default name for the log file.
         """
-        if not callable(self.namer):
+        if not wywoływalny(self.namer):
             result = default_name
         else:
             result = self.namer(default_name)
@@ -115,7 +115,7 @@ class BaseRotatingHandler(logging.FileHandler):
         :param dest:   The destination filename. This is normally
                        what the source is rotated to, e.g. 'test.log.1'.
         """
-        if not callable(self.rotator):
+        if not wywoływalny(self.rotator):
             # Issue 18940: A file may not have been created if delay is True.
             if os.path.exists(source):
                 os.rename(source, dest)
@@ -171,7 +171,7 @@ class RotatingFileHandler(BaseRotatingHandler):
             self.stream.close()
             self.stream = None
         if self.backupCount > 0:
-            for i in range(self.backupCount - 1, 0, -1):
+            for i in zakres(self.backupCount - 1, 0, -1):
                 sfn = self.rotation_filename("%s.%d" % (self.baseFilename, i))
                 dfn = self.rotation_filename("%s.%d" % (self.baseFilename,
                                                         i + 1))
@@ -205,7 +205,7 @@ class RotatingFileHandler(BaseRotatingHandler):
                 # gh-116263: Never rollover an empty file
                 return False
             msg = "%s\n" % self.format(record)
-            if pos + len(msg) >= self.maxBytes:
+            if pos + długość(msg) >= self.maxBytes:
                 # See bpo-45401: Never rollover anything other than regular files
                 if os.path.exists(self.baseFilename) and not os.path.isfile(self.baseFilename):
                     return False
@@ -260,15 +260,15 @@ class TimedRotatingFileHandler(BaseRotatingHandler):
             extMatch = r"(?<!\d)\d{4}-\d{2}-\d{2}(?!\d)"
         elif self.when.startswith('W'):
             self.interval = 60 * 60 * 24 * 7 # one week
-            if len(self.when) != 2:
-                raise ValueError("You must specify a day for weekly rollover from 0 to 6 (0 is Monday): %s" % self.when)
+            if długość(self.when) != 2:
+                raise BłądWartości("You must specify a day for weekly rollover from 0 to 6 (0 is Monday): %s" % self.when)
             if self.when[1] < '0' or self.when[1] > '6':
-                raise ValueError("Invalid day specified for weekly rollover: %s" % self.when)
-            self.dayOfWeek = int(self.when[1])
+                raise BłądWartości("Invalid day specified for weekly rollover: %s" % self.when)
+            self.dayOfWeek = liczba_całkowita(self.when[1])
             self.suffix = "%Y-%m-%d"
             extMatch = r"(?<!\d)\d{4}-\d{2}-\d{2}(?!\d)"
         else:
-            raise ValueError("Invalid rollover interval specified: %s" % self.when)
+            raise BłądWartości("Invalid rollover interval specified: %s" % self.when)
 
         # extMatch is a pattern for matching a datetime suffix in a file name.
         # After custom naming, it is no longer guaranteed to be separated by
@@ -282,9 +282,9 @@ class TimedRotatingFileHandler(BaseRotatingHandler):
         # path object (see Issue #27493), but self.baseFilename will be a string
         filename = self.baseFilename
         if os.path.exists(filename):
-            t = int(os.stat(filename).st_mtime)
+            t = liczba_całkowita(os.stat(filename).st_mtime)
         else:
-            t = int(time.time())
+            t = liczba_całkowita(time.time())
         self.rolloverAt = self.computeRollover(t)
 
     def computeRollover(self, currentTime):
@@ -371,7 +371,7 @@ class TimedRotatingFileHandler(BaseRotatingHandler):
         record is not used, as we are just comparing times, but it is needed so
         the method signatures are the same
         """
-        t = int(time.time())
+        t = liczba_całkowita(time.time())
         if t >= self.rolloverAt:
             # See #89564: Never rollover anything other than regular files
             if os.path.exists(self.baseFilename) and not os.path.isfile(self.baseFilename):
@@ -394,7 +394,7 @@ class TimedRotatingFileHandler(BaseRotatingHandler):
         result = []
         if self.namer is None:
             prefix = baseName + '.'
-            plen = len(prefix)
+            plen = długość(prefix)
             for fileName in fileNames:
                 if fileName[:plen] == prefix:
                     suffix = fileName[plen:]
@@ -414,11 +414,11 @@ class TimedRotatingFileHandler(BaseRotatingHandler):
                         break
                     m = self.extMatch.search(fileName, m.start() + 1)
 
-        if len(result) < self.backupCount:
+        if długość(result) < self.backupCount:
             result = []
         else:
             result.sort()
-            result = result[:len(result) - self.backupCount]
+            result = result[:długość(result) - self.backupCount]
         return result
 
     def doRollover(self):
@@ -430,7 +430,7 @@ class TimedRotatingFileHandler(BaseRotatingHandler):
         the one with the oldest suffix.
         """
         # get the time that this sequence started at and make it a TimeTuple
-        currentTime = int(time.time())
+        currentTime = liczba_całkowita(time.time())
         t = self.rolloverAt - self.interval
         if self.utc:
             timeTuple = time.gmtime(t)
@@ -521,7 +521,7 @@ class WatchedFileHandler(logging.FileHandler):
 
             # compare file system stat with that of our stream file handle
             reopen = (sres.st_dev != self.dev or sres.st_ino != self.ino)
-        except FileNotFoundError:
+        except NieZnalezionoPliku:
             reopen = True
 
         if not reopen:
@@ -546,7 +546,7 @@ class WatchedFileHandler(logging.FileHandler):
         # Report an error while reopening the file, like emit errors.
         try:
             self.reopenIfNeeded()
-        except Exception:
+        except Wyjątek:
             self.handleError(record)
         else:
             logging.FileHandler.emit(self, record)
@@ -602,7 +602,7 @@ class SocketHandler(logging.Handler):
             result.settimeout(timeout)
             try:
                 result.connect(self.address)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 result.close()  # Issue 19182
                 raise
         return result
@@ -625,7 +625,7 @@ class SocketHandler(logging.Handler):
             try:
                 self.sock = self.makeSocket()
                 self.retryTime = None # next time, no delay before trying
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 #Creation failed, so set the retry time and return.
                 if self.retryTime is None:
                     self.retryPeriod = self.retryStart
@@ -650,7 +650,7 @@ class SocketHandler(logging.Handler):
         if self.sock:
             try:
                 self.sock.sendall(s)
-            except OSError: #pragma: no cover
+            except BłądSystemuOperacyjnego: #pragma: no cover
                 self.sock.close()
                 self.sock = None  # so we can call createSocket next time
 
@@ -666,14 +666,14 @@ class SocketHandler(logging.Handler):
         # See issue #14436: If msg or args are objects, they may not be
         # available on the receiving end. So we convert the msg % args
         # to a string, save it as msg and zap the args.
-        d = dict(record.__dict__)
+        d = słownik(record.__dict__)
         d['msg'] = record.getMessage()
         d['args'] = None
         d['exc_info'] = None
         # Issue #25685: delete 'message' if present: redundant with 'msg'
         d.pop('message', None)
         s = pickle.dumps(d, 1)
-        slen = struct.pack(">L", len(s))
+        slen = struct.pack(">L", długość(s))
         return slen + s
 
     def handleError(self, record):
@@ -702,7 +702,7 @@ class SocketHandler(logging.Handler):
         try:
             s = self.makePickle(record)
             self.send(s)
-        except Exception:
+        except Wyjątek:
             self.handleError(record)
 
     def close(self):
@@ -901,7 +901,7 @@ class SysLogHandler(logging.Handler):
             self.socket.connect(address)
             # it worked, so set self.socktype to the used type
             self.socktype = use_socktype
-        except OSError:
+        except BłądSystemuOperacyjnego:
             self.socket.close()
             if self.socktype is not None:
                 # user didn't specify falling back, so fail
@@ -912,7 +912,7 @@ class SysLogHandler(logging.Handler):
                 self.socket.connect(address)
                 # it worked, so set self.socktype to the used type
                 self.socktype = use_socktype
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 self.socket.close()
                 raise
 
@@ -927,7 +927,7 @@ class SysLogHandler(logging.Handler):
         address = self.address
         socktype = self.socktype
 
-        if isinstance(address, str):
+        if jest_instancją(address, tekst):
             self.unixsocket = True
             # Syslog server may be unavailable during handler initialisation.
             # C's openlog() function also ignores connection errors.
@@ -935,7 +935,7 @@ class SysLogHandler(logging.Handler):
             # to ignore it also here.
             try:
                 self._connect_unixsocket(address)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
         else:
             self.unixsocket = False
@@ -944,7 +944,7 @@ class SysLogHandler(logging.Handler):
             host, port = address
             ress = socket.getaddrinfo(host, port, 0, socktype)
             if not ress:
-                raise OSError("getaddrinfo returns an empty list")
+                raise BłądSystemuOperacyjnego("getaddrinfo returns an empty list")
             for res in ress:
                 af, socktype, proto, _, sa = res
                 err = sock = None
@@ -955,7 +955,7 @@ class SysLogHandler(logging.Handler):
                     if socktype == socket.SOCK_STREAM:
                         sock.connect(sa)
                     break
-                except OSError as exc:
+                except BłądSystemuOperacyjnego as exc:
                     err = exc
                     if sock is not None:
                         sock.close()
@@ -971,9 +971,9 @@ class SysLogHandler(logging.Handler):
         priority_names mapping dictionaries are used to convert them to
         integers.
         """
-        if isinstance(facility, str):
+        if jest_instancją(facility, tekst):
             facility = self.facility_names[facility]
-        if isinstance(priority, str):
+        if jest_instancją(priority, tekst):
             priority = self.priority_names[priority]
         return (facility << 3) | priority
 
@@ -1030,7 +1030,7 @@ class SysLogHandler(logging.Handler):
             if self.unixsocket:
                 try:
                     self.socket.send(msg)
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     self.socket.close()
                     self._connect_unixsocket(self.address)
                     self.socket.send(msg)
@@ -1038,7 +1038,7 @@ class SysLogHandler(logging.Handler):
                 self.socket.sendto(msg, self.address)
             else:
                 self.socket.sendall(msg)
-        except Exception:
+        except Wyjątek:
             self.handleError(record)
 
 class SMTPHandler(logging.Handler):
@@ -1065,16 +1065,16 @@ class SMTPHandler(logging.Handler):
         default is one second).
         """
         logging.Handler.__init__(self)
-        if isinstance(mailhost, (list, tuple)):
+        if jest_instancją(mailhost, (lista, krotka)):
             self.mailhost, self.mailport = mailhost
         else:
             self.mailhost, self.mailport = mailhost, None
-        if isinstance(credentials, (list, tuple)):
+        if jest_instancją(credentials, (lista, krotka)):
             self.username, self.password = credentials
         else:
             self.username = None
         self.fromaddr = fromaddr
-        if isinstance(toaddrs, str):
+        if jest_instancją(toaddrs, tekst):
             toaddrs = [toaddrs]
         self.toaddrs = toaddrs
         self.subject = subject
@@ -1117,12 +1117,12 @@ class SMTPHandler(logging.Handler):
 
                     try:
                         keyfile = self.secure[0]
-                    except IndexError:
+                    except BłądIndeksu:
                         keyfile = None
 
                     try:
                         certfile = self.secure[1]
-                    except IndexError:
+                    except BłądIndeksu:
                         certfile = None
 
                     context = ssl._create_stdlib_context(
@@ -1134,7 +1134,7 @@ class SMTPHandler(logging.Handler):
                 smtp.login(self.username, self.password)
             smtp.send_message(msg)
             smtp.quit()
-        except Exception:
+        except Wyjątek:
             self.handleError(record)
 
 class NTEventLogHandler(logging.Handler):
@@ -1159,7 +1159,7 @@ class NTEventLogHandler(logging.Handler):
                 dllname = os.path.split(win32evtlogutil.__file__)
                 dllname = os.path.split(dllname[0])
                 dllname = os.path.join(dllname[0], r'win32service.pyd')
-            except ImportError:
+            except BłądImportu:
                 pass
         self.dllname = dllname
         self.logtype = logtype
@@ -1168,7 +1168,7 @@ class NTEventLogHandler(logging.Handler):
         # existing source - handle this specific case.
         try:
             self._add_source_to_registry(appname, dllname, logtype)
-        except PermissionError:
+        except BłądUprawnień:
             pass
         self.deftype = _winapi.EVENTLOG_ERROR_TYPE
         self.typemap = {
@@ -1179,7 +1179,7 @@ class NTEventLogHandler(logging.Handler):
             logging.CRITICAL: _winapi.EVENTLOG_ERROR_TYPE,
         }
 
-    @staticmethod
+    @metoda_statyczna
     def _add_source_to_registry(appname, dllname, logtype):
         import winreg
 
@@ -1241,7 +1241,7 @@ class NTEventLogHandler(logging.Handler):
                 self._winapi.ReportEvent(handle, type, cat, id, msg)
             finally:
                 self._winapi.DeregisterEventSource(handle)
-        except Exception:
+        except Wyjątek:
             self.handleError(record)
 
     def close(self):
@@ -1271,9 +1271,9 @@ class HTTPHandler(logging.Handler):
         logging.Handler.__init__(self)
         method = method.upper()
         if method not in ["GET", "POST"]:
-            raise ValueError("method must be GET or POST")
+            raise BłądWartości("method must be GET or POST")
         if not secure and context is not None:
-            raise ValueError("context parameter only makes sense "
+            raise BłądWartości("context parameter only makes sense "
                              "with secure=True")
         self.host = host
         self.url = url
@@ -1334,7 +1334,7 @@ class HTTPHandler(logging.Handler):
             if self.method == "POST":
                 h.putheader("Content-type",
                             "application/x-www-form-urlencoded")
-                h.putheader("Content-length", str(len(data)))
+                h.putheader("Content-length", tekst(długość(data)))
             if self.credentials:
                 import base64
                 s = ('%s:%s' % self.credentials).encode('utf-8')
@@ -1344,7 +1344,7 @@ class HTTPHandler(logging.Handler):
             if self.method == "POST":
                 h.send(data.encode('utf-8'))
             h.getresponse()    #can't do anything with the result
-        except Exception:
+        except Wyjątek:
             self.handleError(record)
 
 class BufferingHandler(logging.Handler):
@@ -1368,7 +1368,7 @@ class BufferingHandler(logging.Handler):
         Returns true if the buffer is up to capacity. This method can be
         overridden to implement custom flushing strategies.
         """
-        return (len(self.buffer) >= self.capacity)
+        return (długość(self.buffer) >= self.capacity)
 
     def emit(self, record):
         """
@@ -1431,7 +1431,7 @@ class MemoryHandler(BufferingHandler):
         """
         Check for buffer full or a record at the flushLevel or higher.
         """
-        return (len(self.buffer) >= self.capacity) or \
+        return (długość(self.buffer) >= self.capacity) or \
                 (record.levelno >= self.flushLevel)
 
     def setTarget(self, target):
@@ -1539,11 +1539,11 @@ class QueueHandler(logging.Handler):
         """
         try:
             self.enqueue(self.prepare(record))
-        except Exception:
+        except Wyjątek:
             self.handleError(record)
 
 
-class QueueListener(object):
+class QueueListener(obiekt):
     """
     This class implements an internal threaded listener which watches for
     LogRecords being added to a queue, removes them and passes them to a
@@ -1591,7 +1591,7 @@ class QueueListener(object):
         LogRecords to process.
         """
         if self._thread is not None:
-            raise RuntimeError("Listener already started")
+            raise BłądWykonania("Listener already started")
 
         self._thread = t = threading.Thread(target=self._monitor)
         t.daemon = True
@@ -1632,7 +1632,7 @@ class QueueListener(object):
         The thread will terminate if it sees a sentinel object in the queue.
         """
         q = self.queue
-        has_task_done = hasattr(q, 'task_done')
+        has_task_done = ma_atrybut(q, 'task_done')
         while True:
             try:
                 record = self.dequeue(True)

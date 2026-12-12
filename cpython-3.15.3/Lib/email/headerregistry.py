@@ -26,9 +26,9 @@ class Address:
 
         """
 
-        inputs = ''.join(filter(None, (display_name, username, domain, addr_spec)))
+        inputs = ''.join(filtruj(None, (display_name, username, domain, addr_spec)))
         if '\r' in inputs or '\n' in inputs:
-            raise ValueError("invalid arguments; address parts cannot contain CR or LF")
+            raise BłądWartości("invalid arguments; address parts cannot contain CR or LF")
 
         # This clause with its potential 'raise' may only happen when an
         # application program creates an Address object using an addr_spec
@@ -36,11 +36,11 @@ class Address:
         # and domain.
         if addr_spec is not None:
             if username or domain:
-                raise TypeError("addrspec specified when username and/or "
+                raise BłądTypu("addrspec specified when username and/or "
                                 "domain also specified")
             a_s, rest = parser.get_addr_spec(addr_spec)
             if rest:
-                raise ValueError("Invalid addr_spec; only '{}' "
+                raise BłądWartości("Invalid addr_spec; only '{}' "
                                  "could be parsed from '{}'".format(
                                     a_s, addr_spec))
             if a_s.all_defects:
@@ -51,19 +51,19 @@ class Address:
         self._username = username
         self._domain = domain
 
-    @property
+    @właściwość
     def display_name(self):
         return self._display_name
 
-    @property
+    @właściwość
     def username(self):
         return self._username
 
-    @property
+    @właściwość
     def domain(self):
         return self._domain
 
-    @property
+    @właściwość
     def addr_spec(self):
         """The addr_spec (username@domain) portion of the address, quoted
         according to RFC 5322 rules, but with no Content Transfer Encoding.
@@ -92,8 +92,8 @@ class Address:
         return self.addr_spec
 
     def __eq__(self, other):
-        if not isinstance(other, Address):
-            return NotImplemented
+        if not jest_instancją(other, Address):
+            return Niezaimplementowane
         return (self.display_name == other.display_name and
                 self.username == other.username and
                 self.domain == other.domain)
@@ -117,13 +117,13 @@ class Group:
 
         """
         self._display_name = display_name
-        self._addresses = tuple(addresses) if addresses else tuple()
+        self._addresses = krotka(addresses) if addresses else krotka()
 
-    @property
+    @właściwość
     def display_name(self):
         return self._display_name
 
-    @property
+    @właściwość
     def addresses(self):
         return self._addresses
 
@@ -133,25 +133,25 @@ class Group:
                  self.display_name, self.addresses)
 
     def __str__(self):
-        if self.display_name is None and len(self.addresses)==1:
-            return str(self.addresses[0])
+        if self.display_name is None and długość(self.addresses)==1:
+            return tekst(self.addresses[0])
         disp = self.display_name
         if disp is not None and not parser.SPECIALS.isdisjoint(disp):
             disp = parser.quote_string(disp)
-        adrstr = ", ".join(str(x) for x in self.addresses)
+        adrstr = ", ".join(tekst(x) for x in self.addresses)
         adrstr = ' ' + adrstr if adrstr else adrstr
         return "{}:{};".format(disp, adrstr)
 
     def __eq__(self, other):
-        if not isinstance(other, Group):
-            return NotImplemented
+        if not jest_instancją(other, Group):
+            return Niezaimplementowane
         return (self.display_name == other.display_name and
                 self.addresses == other.addresses)
 
 
 # Header Classes #
 
-class BaseHeader(str):
+class BaseHeader(tekst):
 
     """Base class for message headers.
 
@@ -190,7 +190,7 @@ class BaseHeader(str):
         cls.parse(value, kwds)
         if utils._has_surrogates(kwds['decoded']):
             kwds['decoded'] = utils._sanitize(kwds['decoded'])
-        self = str.__new__(cls, kwds['decoded'])
+        self = tekst.__new__(cls, kwds['decoded'])
         del kwds['decoded']
         self.init(name, **kwds)
         return self
@@ -200,13 +200,13 @@ class BaseHeader(str):
         self._parse_tree = parse_tree
         self._defects = defects
 
-    @property
+    @właściwość
     def name(self):
         return self._name
 
-    @property
+    @właściwość
     def defects(self):
-        return tuple(self._defects)
+        return krotka(self._defects)
 
     def __reduce__(self):
         return (
@@ -214,13 +214,13 @@ class BaseHeader(str):
             (
                 self.__class__.__name__,
                 self.__class__.__bases__,
-                str(self),
+                tekst(self),
             ),
             self.__getstate__())
 
-    @classmethod
+    @metoda_klasowa
     def _reconstruct(cls, value):
-        return str.__new__(cls, value)
+        return tekst.__new__(cls, value)
 
     def fold(self, *, policy):
         """Fold header according to policy.
@@ -252,18 +252,18 @@ class BaseHeader(str):
 
 
 def _reconstruct_header(cls_name, bases, value):
-    return type(cls_name, bases, {})._reconstruct(value)
+    return rodzaj(cls_name, bases, {})._reconstruct(value)
 
 
 class UnstructuredHeader:
 
     max_count = None
-    value_parser = staticmethod(parser.get_unstructured)
+    value_parser = metoda_statyczna(parser.get_unstructured)
 
-    @classmethod
+    @metoda_klasowa
     def parse(cls, value, kwds):
         kwds['parse_tree'] = cls.value_parser(value)
-        kwds['decoded'] = str(kwds['parse_tree'])
+        kwds['decoded'] = tekst(kwds['parse_tree'])
 
 
 class UniqueUnstructuredHeader(UnstructuredHeader):
@@ -285,9 +285,9 @@ class DateHeader:
     max_count = None
 
     # This is used only for folding, not for creating 'decoded'.
-    value_parser = staticmethod(parser.get_unstructured)
+    value_parser = metoda_statyczna(parser.get_unstructured)
 
-    @classmethod
+    @metoda_klasowa
     def parse(cls, value, kwds):
         if not value:
             kwds['defects'].append(errors.HeaderMissingRequiredValue())
@@ -295,11 +295,11 @@ class DateHeader:
             kwds['decoded'] = ''
             kwds['parse_tree'] = parser.TokenList()
             return
-        if isinstance(value, str):
+        if jest_instancją(value, tekst):
             kwds['decoded'] = value
             try:
                 value = utils.parsedate_to_datetime(value)
-            except ValueError:
+            except BłądWartości:
                 kwds['defects'].append(errors.InvalidDateDefect('Invalid date value or format'))
                 kwds['datetime'] = None
                 kwds['parse_tree'] = parser.TokenList()
@@ -310,9 +310,9 @@ class DateHeader:
 
     def init(self, *args, **kw):
         self._datetime = kw.pop('datetime')
-        super().init(*args, **kw)
+        nadklasa().init(*args, **kw)
 
-    @property
+    @właściwość
     def datetime(self):
         return self._datetime
 
@@ -326,15 +326,15 @@ class AddressHeader:
 
     max_count = None
 
-    @staticmethod
+    @metoda_statyczna
     def value_parser(value):
         address_list, value = parser.get_address_list(value)
         assert not value, 'this should not happen'
         return address_list
 
-    @classmethod
+    @metoda_klasowa
     def parse(cls, value, kwds):
-        if isinstance(value, str):
+        if jest_instancją(value, tekst):
             # We are translating here from the RFC language (address/mailbox)
             # to our API language (group/address).
             kwds['parse_tree'] = address_list = cls.value_parser(value)
@@ -345,34 +345,34 @@ class AddressHeader:
                                              mb.local_part or '',
                                              mb.domain or '')
                                      for mb in addr.all_mailboxes]))
-            defects = list(address_list.all_defects)
+            defects = lista(address_list.all_defects)
         else:
             # Assume it is Address/Group stuff
-            if not hasattr(value, '__iter__'):
+            if not ma_atrybut(value, '__iter__'):
                 value = [value]
-            groups = [Group(None, [item]) if not hasattr(item, 'addresses')
+            groups = [Group(None, [item]) if not ma_atrybut(item, 'addresses')
                                           else item
                                     for item in value]
             defects = []
         kwds['groups'] = groups
         kwds['defects'] = defects
-        kwds['decoded'] = ', '.join([str(item) for item in groups])
+        kwds['decoded'] = ', '.join([tekst(item) for item in groups])
         if 'parse_tree' not in kwds:
             kwds['parse_tree'] = cls.value_parser(kwds['decoded'])
 
     def init(self, *args, **kw):
-        self._groups = tuple(kw.pop('groups'))
+        self._groups = krotka(kw.pop('groups'))
         self._addresses = None
-        super().init(*args, **kw)
+        nadklasa().init(*args, **kw)
 
-    @property
+    @właściwość
     def groups(self):
         return self._groups
 
-    @property
+    @właściwość
     def addresses(self):
         if self._addresses is None:
-            self._addresses = tuple(address for group in self._groups
+            self._addresses = krotka(address for group in self._groups
                                             for address in group.addresses)
         return self._addresses
 
@@ -384,10 +384,10 @@ class UniqueAddressHeader(AddressHeader):
 
 class SingleAddressHeader(AddressHeader):
 
-    @property
+    @właściwość
     def address(self):
-        if len(self.addresses)!=1:
-            raise ValueError(("value of single address header {} is not "
+        if długość(self.addresses)!=1:
+            raise BłądWartości(("value of single address header {} is not "
                 "a single address").format(self.name))
         return self.addresses[0]
 
@@ -401,12 +401,12 @@ class MIMEVersionHeader:
 
     max_count = 1
 
-    value_parser = staticmethod(parser.parse_mime_version)
+    value_parser = metoda_statyczna(parser.parse_mime_version)
 
-    @classmethod
+    @metoda_klasowa
     def parse(cls, value, kwds):
         kwds['parse_tree'] = parse_tree = cls.value_parser(value)
-        kwds['decoded'] = str(parse_tree)
+        kwds['decoded'] = tekst(parse_tree)
         kwds['defects'].extend(parse_tree.all_defects)
         kwds['major'] = None if parse_tree.minor is None else parse_tree.major
         kwds['minor'] = parse_tree.minor
@@ -419,17 +419,17 @@ class MIMEVersionHeader:
         self._version = kw.pop('version')
         self._major = kw.pop('major')
         self._minor = kw.pop('minor')
-        super().init(*args, **kw)
+        nadklasa().init(*args, **kw)
 
-    @property
+    @właściwość
     def major(self):
         return self._major
 
-    @property
+    @właściwość
     def minor(self):
         return self._minor
 
-    @property
+    @właściwość
     def version(self):
         return self._version
 
@@ -441,10 +441,10 @@ class ParameterizedMIMEHeader:
 
     max_count = 1
 
-    @classmethod
+    @metoda_klasowa
     def parse(cls, value, kwds):
         kwds['parse_tree'] = parse_tree = cls.value_parser(value)
-        kwds['decoded'] = str(parse_tree)
+        kwds['decoded'] = tekst(parse_tree)
         kwds['defects'].extend(parse_tree.all_defects)
         if parse_tree.params is None:
             kwds['params'] = {}
@@ -456,45 +456,45 @@ class ParameterizedMIMEHeader:
 
     def init(self, *args, **kw):
         self._params = kw.pop('params')
-        super().init(*args, **kw)
+        nadklasa().init(*args, **kw)
 
-    @property
+    @właściwość
     def params(self):
-        return frozendict(self._params)
+        return słownik_stały(self._params)
 
 
 class ContentTypeHeader(ParameterizedMIMEHeader):
 
-    value_parser = staticmethod(parser.parse_content_type_header)
+    value_parser = metoda_statyczna(parser.parse_content_type_header)
 
     def init(self, *args, **kw):
-        super().init(*args, **kw)
+        nadklasa().init(*args, **kw)
         self._maintype = utils._sanitize(self._parse_tree.maintype)
         self._subtype = utils._sanitize(self._parse_tree.subtype)
 
-    @property
+    @właściwość
     def maintype(self):
         return self._maintype
 
-    @property
+    @właściwość
     def subtype(self):
         return self._subtype
 
-    @property
+    @właściwość
     def content_type(self):
         return self.maintype + '/' + self.subtype
 
 
 class ContentDispositionHeader(ParameterizedMIMEHeader):
 
-    value_parser = staticmethod(parser.parse_content_disposition_header)
+    value_parser = metoda_statyczna(parser.parse_content_disposition_header)
 
     def init(self, *args, **kw):
-        super().init(*args, **kw)
+        nadklasa().init(*args, **kw)
         cd = self._parse_tree.content_disposition
         self._content_disposition = cd if cd is None else utils._sanitize(cd)
 
-    @property
+    @właściwość
     def content_disposition(self):
         return self._content_disposition
 
@@ -503,19 +503,19 @@ class ContentTransferEncodingHeader:
 
     max_count = 1
 
-    value_parser = staticmethod(parser.parse_content_transfer_encoding_header)
+    value_parser = metoda_statyczna(parser.parse_content_transfer_encoding_header)
 
-    @classmethod
+    @metoda_klasowa
     def parse(cls, value, kwds):
         kwds['parse_tree'] = parse_tree = cls.value_parser(value)
-        kwds['decoded'] = str(parse_tree)
+        kwds['decoded'] = tekst(parse_tree)
         kwds['defects'].extend(parse_tree.all_defects)
 
     def init(self, *args, **kw):
-        super().init(*args, **kw)
+        nadklasa().init(*args, **kw)
         self._cte = utils._sanitize(self._parse_tree.cte)
 
-    @property
+    @właściwość
     def cte(self):
         return self._cte
 
@@ -523,24 +523,24 @@ class ContentTransferEncodingHeader:
 class MessageIDHeader:
 
     max_count = 1
-    value_parser = staticmethod(parser.parse_message_id)
+    value_parser = metoda_statyczna(parser.parse_message_id)
 
-    @classmethod
+    @metoda_klasowa
     def parse(cls, value, kwds):
         kwds['parse_tree'] = parse_tree = cls.value_parser(value)
-        kwds['decoded'] = str(parse_tree)
+        kwds['decoded'] = tekst(parse_tree)
         kwds['defects'].extend(parse_tree.all_defects)
 
 
 class ReferencesHeader:
 
     max_count = 1
-    value_parser = staticmethod(parser.parse_message_ids)
+    value_parser = metoda_statyczna(parser.parse_message_ids)
 
-    @classmethod
+    @metoda_klasowa
     def parse(cls, value, kwds):
         kwds['parse_tree'] = parse_tree = cls.value_parser(value)
-        kwds['decoded'] = str(parse_tree)
+        kwds['decoded'] = tekst(parse_tree)
         kwds['defects'].extend(parse_tree.all_defects)
 
 
@@ -601,7 +601,7 @@ class HeaderRegistry:
 
     def __getitem__(self, name):
         cls = self.registry.get(name.lower(), self.default_class)
-        return type('_'+cls.__name__, (cls, self.base_class), {})
+        return rodzaj('_'+cls.__name__, (cls, self.base_class), {})
 
     def __call__(self, name, value):
         """Create a header instance for header 'name' from 'value'.

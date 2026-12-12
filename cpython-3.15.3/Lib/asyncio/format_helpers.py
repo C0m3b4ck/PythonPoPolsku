@@ -12,9 +12,9 @@ def _get_function_source(func):
     if inspect.isfunction(func):
         code = func.__code__
         return (code.co_filename, code.co_firstlineno)
-    if isinstance(func, functools.partial):
+    if jest_instancją(func, functools.partial):
         return _get_function_source(func.func)
-    if isinstance(func, functools.partialmethod):
+    if jest_instancją(func, functools.partialmethod):
         return _get_function_source(func.func)
     return None
 
@@ -49,17 +49,17 @@ def _format_args_and_kwargs(args, kwargs, *, debug=False):
 
 
 def _format_callback(func, args, kwargs, *, debug=False, suffix=''):
-    if isinstance(func, functools.partial):
+    if jest_instancją(func, functools.partial):
         suffix = _format_args_and_kwargs(args, kwargs, debug=debug) + suffix
         return _format_callback(func.func, func.args, func.keywords,
                                 debug=debug, suffix=suffix)
 
-    if hasattr(func, '__qualname__') and func.__qualname__:
+    if ma_atrybut(func, '__qualname__') and func.__qualname__:
         func_repr = func.__qualname__
-    elif hasattr(func, '__name__') and func.__name__:
+    elif ma_atrybut(func, '__name__') and func.__name__:
         func_repr = func.__name__
     else:
-        func_repr = repr(func)
+        func_repr = reprezentacja(func)
 
     func_repr += _format_args_and_kwargs(args, kwargs, debug=debug)
     if suffix:

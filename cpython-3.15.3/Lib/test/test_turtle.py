@@ -71,7 +71,7 @@ def patch_screen():
                         'orange', 'purple', 'pink', 'brown', 'gray', 'grey',
                         'cyan', 'magenta'}
 
-        return color in valid_colors or (isinstance(color, str) and color.startswith('#'))
+        return color in valid_colors or (jest_instancją(color, tekst) and color.startswith('#'))
 
     mock_screen._iscolorstring = mock_iscolorstring
     mock_screen._colorstr = turtle._Screen._colorstr.__get__(mock_screen)
@@ -86,7 +86,7 @@ class TurtleConfigTest(unittest.TestCase):
 
     def get_cfg_file(self, cfg_str):
         self.addCleanup(os_helper.unlink, os_helper.TESTFN)
-        with open(os_helper.TESTFN, 'w') as f:
+        with otwórz(os_helper.TESTFN, 'w') as f:
             f.write(cfg_str)
         return os_helper.TESTFN
 
@@ -156,9 +156,9 @@ class TurtleConfigTest(unittest.TestCase):
 class VectorComparisonMixin:
 
     def assertVectorsAlmostEqual(self, vec1, vec2):
-        if len(vec1) != len(vec2):
+        if długość(vec1) != długość(vec2):
             self.fail("Tuples are not of equal size")
-        for idx, (i, j) in enumerate(zip(vec1, vec2)):
+        for idx, (i, j) in wylicz(spakuj(vec1, vec2)):
             self.assertAlmostEqual(
                 i, j, msg='values at index {} do not match'.format(idx))
 
@@ -180,29 +180,29 @@ class TestVec2D(VectorComparisonMixin, unittest.TestCase):
         self.assertEqual(vec[1], 2)
         self.assertIsInstance(vec, Vec2D)
 
-        self.assertRaises(TypeError, Vec2D)
-        self.assertRaises(TypeError, Vec2D, 0)
-        self.assertRaises(TypeError, Vec2D, (0, 1))
-        self.assertRaises(TypeError, Vec2D, vec)
-        self.assertRaises(TypeError, Vec2D, 0, 1, 2)
+        self.assertRaises(BłądTypu, Vec2D)
+        self.assertRaises(BłądTypu, Vec2D, 0)
+        self.assertRaises(BłądTypu, Vec2D, (0, 1))
+        self.assertRaises(BłądTypu, Vec2D, vec)
+        self.assertRaises(BłądTypu, Vec2D, 0, 1, 2)
 
     def test_repr(self):
         vec = Vec2D(0.567, 1.234)
-        self.assertEqual(repr(vec), '(0.57,1.23)')
+        self.assertEqual(reprezentacja(vec), '(0.57,1.23)')
 
     def test_equality(self):
         vec1 = Vec2D(0, 1)
         vec2 = Vec2D(0.0, 1)
         vec3 = Vec2D(42, 1)
         self.assertEqual(vec1, vec2)
-        self.assertEqual(vec1, tuple(vec1))
-        self.assertEqual(tuple(vec1), vec1)
+        self.assertEqual(vec1, krotka(vec1))
+        self.assertEqual(krotka(vec1), vec1)
         self.assertNotEqual(vec1, vec3)
         self.assertNotEqual(vec2, vec3)
 
     def test_pickling(self):
         vec = Vec2D(0.5, 2)
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(proto=proto):
                 pickled = pickle.dumps(vec, protocol=proto)
                 unpickled = pickle.loads(pickled)
@@ -268,9 +268,9 @@ class TestVec2D(VectorComparisonMixin, unittest.TestCase):
         self.assertVectorsAlmostEqual(-vec, expected)
 
     def test_distance(self):
-        self.assertAlmostEqual(abs(Vec2D(6, 8)), 10)
-        self.assertEqual(abs(Vec2D(0, 0)), 0)
-        self.assertAlmostEqual(abs(Vec2D(2.5, 6)), 6.5)
+        self.assertAlmostEqual(bezwzględna(Vec2D(6, 8)), 10)
+        self.assertEqual(bezwzględna(Vec2D(0, 0)), 0)
+        self.assertAlmostEqual(bezwzględna(Vec2D(2.5, 6)), 6.5)
 
     def test_rotate(self):
 
@@ -342,7 +342,7 @@ class TestTNavigator(VectorComparisonMixin, unittest.TestCase):
         expected = Vec2D(0, 150)
         self.assertVectorsAlmostEqual(self.nav.position(), expected)
 
-        self.assertRaises(TypeError, self.nav.forward, 'skldjfldsk')
+        self.assertRaises(BłądTypu, self.nav.forward, 'skldjfldsk')
 
     def test_backwards(self):
         self.nav.back(200)
@@ -395,17 +395,17 @@ class TestTNavigator(VectorComparisonMixin, unittest.TestCase):
         self.assertAlmostEqual(self.nav.heading(), 135)
         self.nav.right(1.6)
         self.assertAlmostEqual(self.nav.heading(), 133.4)
-        self.assertRaises(TypeError, self.nav.right, 'sdkfjdsf')
+        self.assertRaises(BłądTypu, self.nav.right, 'sdkfjdsf')
         self.nav.reset()
 
         rotations = [10, 20, 170, 300]
-        result = sum(rotations) % 360
+        result = suma(rotations) % 360
         for num in rotations:
             self.nav.left(num)
         self.assertEqual(self.nav.heading(), result)
         self.nav.reset()
 
-        result = (360-sum(rotations)) % 360
+        result = (360-suma(rotations)) % 360
         for num in rotations:
             self.nav.right(num)
         self.assertEqual(self.nav.heading(), result)
@@ -415,7 +415,7 @@ class TestTNavigator(VectorComparisonMixin, unittest.TestCase):
         sum_so_far = 0
         for num in rotations:
             if num < 0:
-                self.nav.right(abs(num))
+                self.nav.right(bezwzględna(num))
             else:
                 self.nav.left(num)
             sum_so_far += num
@@ -501,7 +501,7 @@ class TestTurtleScreen(unittest.TestCase):
         msg = "Unknown file extension: '.png', must be one of {'.ps', '.eps'}"
         with (
             tempfile.TemporaryDirectory() as tmpdir,
-            self.assertRaisesRegex(ValueError, re.escape(msg))
+            self.assertRaisesRegex(BłądWartości, re.escape(msg))
         ):
             turtle.TurtleScreen.save(screen, os.path.join(tmpdir, "file.png"))
 
@@ -512,7 +512,7 @@ class TestTurtleScreen(unittest.TestCase):
             parent = os.path.join(tmpdir, "unknown_parent")
             msg = f"The directory '{parent}' does not exist. Cannot save to it"
 
-            with self.assertRaisesRegex(FileNotFoundError, re.escape(msg)):
+            with self.assertRaisesRegex(NieZnalezionoPliku, re.escape(msg)):
                 turtle.TurtleScreen.save(screen, os.path.join(parent, "a.ps"))
 
     def test_save_raises_if_file_found(self) -> None:
@@ -520,14 +520,14 @@ class TestTurtleScreen(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmpdir:
             file_path = os.path.join(tmpdir, "some_file.ps")
-            with open(file_path, "w") as f:
+            with otwórz(file_path, "w") as f:
                 f.write("some text")
 
             msg = (
                 f"The file '{file_path}' already exists. To overwrite it use"
                 " the 'overwrite=True' argument of the save function."
             )
-            with self.assertRaisesRegex(FileExistsError, re.escape(msg)):
+            with self.assertRaisesRegex(PlikIstnieje, re.escape(msg)):
                 turtle.TurtleScreen.save(screen, file_path)
 
     def test_save_overwrites_if_specified(self) -> None:
@@ -536,11 +536,11 @@ class TestTurtleScreen(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmpdir:
             file_path = os.path.join(tmpdir, "some_file.ps")
-            with open(file_path, "w") as f:
+            with otwórz(file_path, "w") as f:
                 f.write("some text")
 
             turtle.TurtleScreen.save(screen, file_path, overwrite=True)
-            with open(file_path) as f:
+            with otwórz(file_path) as f:
                 self.assertEqual(f.read(), "postscript")
 
     def test_save(self) -> None:
@@ -551,7 +551,7 @@ class TestTurtleScreen(unittest.TestCase):
             file_path = os.path.join(tmpdir, "some_file.ps")
 
             turtle.TurtleScreen.save(screen, file_path)
-            with open(file_path) as f:
+            with otwórz(file_path) as f:
                 self.assertEqual(f.read(), "postscript")
 
     def test_no_animation_sets_tracer_0(self):
@@ -586,7 +586,7 @@ class TestTurtleScreen(unittest.TestCase):
         def reenter():
             nonlocal depth, max_depth
             depth += 1
-            max_depth = max(max_depth, depth)
+            max_depth = maksimum(max_depth, depth)
             if depth < 50:
                 s._update()  # as an event handler would
             depth -= 1
@@ -606,7 +606,7 @@ class TestTurtle(unittest.TestCase):
             self.turtle = turtle.Turtle()
 
         # Reset the Screen singleton to avoid reference leaks
-        self.addCleanup(setattr, turtle.Turtle, '_screen', None)
+        self.addCleanup(ustaw_atrybut, turtle.Turtle, '_screen', None)
 
     def test_begin_end_fill(self):
         self.assertFalse(self.turtle.filling())
@@ -627,8 +627,8 @@ class TestTurtle(unittest.TestCase):
         try:
             with self.turtle.fill():
                 self.assertTrue(self.turtle.filling())
-                raise ValueError
-        except ValueError:
+                raise BłądWartości
+        except BłądWartości:
             self.assertFalse(self.turtle.filling())
 
     def test_fill_context_when_filling(self):
@@ -658,8 +658,8 @@ class TestTurtle(unittest.TestCase):
         try:
             with self.turtle.poly():
                 self.assertTrue(self.turtle._creatingPoly)
-                raise ValueError
-        except ValueError:
+                raise BłądWartości
+        except BłądWartości:
             self.assertFalse(self.turtle._creatingPoly)
 
     def test_poly_context_when_creating_poly(self):
@@ -683,7 +683,7 @@ class TestTurtle(unittest.TestCase):
         self.turtle.dot(20, "blue")
         self.turtle.dot(20, (0, 0, 0))
         self.turtle.dot(20, 0, 0, 0)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.turtle.dot(color="blue")
         self.assertRaises(turtle.TurtleGraphicsError, self.turtle.dot, "_not_a_color_")
         self.assertRaises(turtle.TurtleGraphicsError, self.turtle.dot, 0, (0, 0, 0, 0))
@@ -701,8 +701,8 @@ class TestTurtle(unittest.TestCase):
 
     def test_undo_sequence_resets_after_exception(self):
         with unittest.mock.patch.object(self.turtle, "_write",
-                                        side_effect=ValueError):
-            self.assertRaises(ValueError, self.turtle.write, "spam")
+                                        side_effect=BłądWartości):
+            self.assertRaises(BłądWartości, self.turtle.write, "spam")
         self.assertFalse(self.turtle.undobuffer.cumulate)
 
     def test_nested_undo_sequence(self):
@@ -736,9 +736,9 @@ class TestModuleLevel(unittest.TestCase):
 
         for name in known_signatures:
             with self.subTest(name=name):
-                obj = getattr(turtle, name)
+                obj = pobierz_atrybut(turtle, name)
                 sig = inspect.signature(obj)
-                self.assertEqual(str(sig), known_signatures[name])
+                self.assertEqual(tekst(sig), known_signatures[name])
 
 
 if __name__ == '__main__':

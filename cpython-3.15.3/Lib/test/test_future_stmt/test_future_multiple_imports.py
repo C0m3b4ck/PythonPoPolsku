@@ -4,7 +4,7 @@ import unittest
 
 class Tests(unittest.TestCase):
     def test_unicode_literals(self):
-        self.assertIsInstance("literal", str)
+        self.assertIsInstance("literal", tekst)
 
 
 if __name__ == "__main__":

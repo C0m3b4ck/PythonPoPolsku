@@ -13,7 +13,7 @@ _printed_version = False
 def load_tests(loader, tests, pattern):
     global _printed_version
     if verbose and not _printed_version:
-        print(f"test_sqlite3: testing with SQLite version {sqlite3.sqlite_version}")
+        wyświetl(f"test_sqlite3: testing with SQLite version {sqlite3.sqlite_version}")
         _printed_version = True
     pkg_dir = os.path.dirname(__file__)
     return load_package_tests(pkg_dir, loader, tests, pattern)

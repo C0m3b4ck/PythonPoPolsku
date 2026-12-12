@@ -35,29 +35,29 @@ import warnings
 from .readline import _get_reader, multiline_input, append_history_file
 
 
-_error: tuple[type[Exception], ...] | type[Exception]
+_error: krotka[rodzaj[Wyjątek], ...] | rodzaj[Wyjątek]
 try:
     from .unix_console import _error
-except ModuleNotFoundError:
+except NieZnalezionoModułu:
     from .windows_console import _error
 
-def check() -> str:
+def check() -> tekst:
     """Returns the error message if there is a problem initializing the state."""
     try:
         _get_reader()
     except _error as e:
         if term := os.environ.get("TERM", ""):
             term = f"; TERM={term}"
-        return str(str(e) or repr(e) or "unknown error") + term
+        return tekst(tekst(e) or reprezentacja(e) or "unknown error") + term
     return ""
 
 
-def _strip_final_indent(text: str) -> str:
+def _strip_final_indent(text: tekst) -> tekst:
     # kill spaces and tabs at the end, but only if they follow '\n'.
     # meant to remove the auto-indentation only (although it would of
     # course also remove explicitly-added indentation).
     short = text.rstrip(" \t")
-    n = len(short)
+    n = długość(short)
     if n > 0 and text[n - 1] == "\n":
         return short
     return text
@@ -78,14 +78,14 @@ REPL_COMMANDS = {
 }
 
 
-def _more_lines(console: code.InteractiveConsole, unicodetext: str) -> bool:
+def _more_lines(console: code.InteractiveConsole, unicodetext: tekst) -> logiczna:
     # ooh, look at the hack:
     src = _strip_final_indent(unicodetext)
     try:
         code = console.compile(src, "<stdin>", "single")
-    except Exception:
+    except Wyjątek:
         lines = src.splitlines(keepends=True)
-        if len(lines) == 1:
+        if długość(lines) == 1:
             return False
 
         last_line = lines[-1]
@@ -100,7 +100,7 @@ def _more_lines(console: code.InteractiveConsole, unicodetext: str) -> bool:
 def run_multiline_interactive_console(
     console: code.InteractiveConsole,
     *,
-    future_flags: int = 0,
+    future_flags: liczba_całkowita = 0,
 ) -> None:
     from .readline import _setup
     _setup(console.locals)
@@ -111,10 +111,10 @@ def run_multiline_interactive_console(
     input_n = 0
 
     _is_x_showrefcount_set = sys._xoptions.get("showrefcount")
-    _is_pydebug_build = hasattr(sys, "gettotalrefcount")
+    _is_pydebug_build = ma_atrybut(sys, "gettotalrefcount")
     show_ref_count = _is_x_showrefcount_set and _is_pydebug_build
 
-    def maybe_run_command(statement: str) -> bool:
+    def maybe_run_command(statement: tekst) -> logiczna:
         statement = statement.strip()
         if statement in console.locals or statement not in REPL_COMMANDS:
             return False
@@ -122,7 +122,7 @@ def run_multiline_interactive_console(
         reader = _get_reader()
         reader.history.pop()  # skip internal commands in history
         command = REPL_COMMANDS[statement]
-        if callable(command):
+        if wywoływalny(command):
             # Make sure that history does not change because of commands
             with reader.suspend_history(), reader.suspend_colorization():
                 command()
@@ -133,19 +133,19 @@ def run_multiline_interactive_console(
         try:
             try:
                 sys.stdout.flush()
-            except Exception:
+            except Wyjątek:
                 pass
             try:
-                ps1 = str(getattr(sys, "ps1", ">>> "))
-            except Exception:
+                ps1 = tekst(pobierz_atrybut(sys, "ps1", ">>> "))
+            except Wyjątek:
                 ps1 = ">>> "
             try:
-                ps2 = str(getattr(sys, "ps2", "... "))
-            except Exception:
+                ps2 = tekst(pobierz_atrybut(sys, "ps2", "... "))
+            except Wyjątek:
                 ps2 = "... "
             try:
                 statement = multiline_input(more_lines, ps1, ps2)
-            except EOFError:
+            except BłądKońcaPliku:
                 break
 
             if maybe_run_command(statement):
@@ -156,24 +156,24 @@ def run_multiline_interactive_console(
             assert not more
             try:
                 append_history_file()
-            except (FileNotFoundError, PermissionError, OSError) as e:
+            except (NieZnalezionoPliku, BłądUprawnień, BłądSystemuOperacyjnego) as e:
                 warnings.warn(f"failed to open the history file for writing: {e}")
 
             input_n += 1
-        except KeyboardInterrupt:
+        except PrzerwanieKlawiatury:
             r = _get_reader()
             r.cmpltn_reset()
             if r.input_trans is r.isearch_trans:
                 r.do_cmd(("isearch-end", [""]))
-            r.pos = len(r.get_unicode())
+            r.pos = długość(r.get_unicode())
             r.invalidate_full()
             r.refresh()
             console.write("\nKeyboardInterrupt\n")
             console.resetbuffer()
-        except MemoryError:
+        except BłądPamięci:
             console.write("\nMemoryError\n")
             console.resetbuffer()
-        except SystemExit:
+        except WyjścieSystemowe:
             raise
         except:
             console.showtraceback()

@@ -20,13 +20,13 @@ from email.iterators import _structure
 def openfile(filename):
     from os.path import join, dirname, abspath
     path = abspath(join(dirname(testfile), os.pardir, 'moredata', filename))
-    return open(path, 'r')
+    return otwórz(path, 'r')
 
 # Prevent this test from running in the Python distro
 def setUpModule():
     try:
         openfile('crispin-torture.txt')
-    except OSError:
+    except BłądSystemuOperacyjnego:
         raise unittest.SkipTest
 
 
@@ -49,8 +49,8 @@ class TestCrispinTorture(TortureBase):
         neq = self.ndiffAssertEqual
         msg = self._msgobj('crispin-torture.txt')
         payload = msg.get_payload()
-        eq(type(payload), list)
-        eq(len(payload), 12)
+        eq(rodzaj(payload), lista)
+        eq(długość(payload), 12)
         eq(msg.preamble, None)
         eq(msg.epilogue, '\n')
         # Probably the best way to verify the message is parsed correctly is to
@@ -114,7 +114,7 @@ multipart/mixed
 
 def _testclasses():
     mod = sys.modules[__name__]
-    return [getattr(mod, name) for name in dir(mod) if name.startswith('Test')]
+    return [pobierz_atrybut(mod, name) for name in spis_atrybutów(mod) if name.startswith('Test')]
 
 
 def load_tests(loader, tests, pattern):

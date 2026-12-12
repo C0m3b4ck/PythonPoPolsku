@@ -12,7 +12,7 @@ NULL = None
 PY_SSIZE_T_MIN = _testcapi.PY_SSIZE_T_MIN
 PY_SSIZE_T_MAX = _testcapi.PY_SSIZE_T_MAX
 
-class TupleSubclass(tuple):
+class TupleSubclass(krotka):
     pass
 
 
@@ -33,7 +33,7 @@ class CAPITest(unittest.TestCase):
         self.assertFalse(check({1: 2}))
         self.assertFalse(check([1, 2]))
         self.assertFalse(check(42))
-        self.assertFalse(check(object()))
+        self.assertFalse(check(obiekt()))
 
         # CRASHES check(NULL)
 
@@ -47,7 +47,7 @@ class CAPITest(unittest.TestCase):
         self.assertFalse(check({1: 2}))
         self.assertFalse(check([1, 2]))
         self.assertFalse(check(42))
-        self.assertFalse(check(object()))
+        self.assertFalse(check(obiekt()))
 
         # CRASHES check(NULL)
 
@@ -60,31 +60,31 @@ class CAPITest(unittest.TestCase):
         tup1 = tuple_new(0)
         self.assertEqual(tup1, ())
         self.assertEqual(size(tup1), 0)
-        self.assertIs(type(tup1), tuple)
+        self.assertIs(rodzaj(tup1), krotka)
         self._not_tracked(tup1)
 
         tup2 = tuple_new(1)
-        self.assertIs(type(tup2), tuple)
+        self.assertIs(rodzaj(tup2), krotka)
         self.assertEqual(size(tup2), 1)
         self.assertIsNot(tup2, tup1)
         self.assertTrue(checknull(tup2, 0))
         self._tracked(tup2)
 
-        self.assertRaises(SystemError, tuple_new, -1)
-        self.assertRaises(SystemError, tuple_new, PY_SSIZE_T_MIN)
-        self.assertRaises(MemoryError, tuple_new, PY_SSIZE_T_MAX)
+        self.assertRaises(BłądSystemowy, tuple_new, -1)
+        self.assertRaises(BłądSystemowy, tuple_new, PY_SSIZE_T_MIN)
+        self.assertRaises(BłądPamięci, tuple_new, PY_SSIZE_T_MAX)
 
 
     def test_tuple_fromarray(self):
         # Test PyTuple_FromArray()
         tuple_fromarray = _testcapi.tuple_fromarray
 
-        tup = tuple([i] for i in range(5))
+        tup = krotka([i] for i in zakres(5))
         copy = tuple_fromarray(tup)
         self.assertEqual(copy, tup)
         self._tracked(copy)
 
-        tup = tuple(42**i for i in range(5))
+        tup = krotka(42**i for i in zakres(5))
         copy = tuple_fromarray(tup)
         self.assertEqual(copy, tup)
         self._not_tracked(copy)
@@ -96,11 +96,11 @@ class CAPITest(unittest.TestCase):
         copy = tuple_fromarray(NULL, 0)
         self.assertIs(copy, ())
 
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             tuple_fromarray(NULL, -1)
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             tuple_fromarray(NULL, PY_SSIZE_T_MIN)
-        with self.assertRaises(MemoryError):
+        with self.assertRaises(BłądPamięci):
             tuple_fromarray(NULL, PY_SSIZE_T_MAX)
 
     def test_tuple_pack(self):
@@ -115,15 +115,15 @@ class CAPITest(unittest.TestCase):
         self._tracked(pack(2, [1], b'abc'))
         self._not_tracked(pack(2, 42, b'abc'))
 
-        self.assertRaises(SystemError, pack, PY_SSIZE_T_MIN)
-        self.assertRaises(SystemError, pack, -1)
-        self.assertRaises(MemoryError, pack, PY_SSIZE_T_MAX)
+        self.assertRaises(BłądSystemowy, pack, PY_SSIZE_T_MIN)
+        self.assertRaises(BłądSystemowy, pack, -1)
+        self.assertRaises(BłądPamięci, pack, PY_SSIZE_T_MAX)
 
         # CRASHES pack(1, NULL)
         # CRASHES pack(2, [1])
 
     def check_tuple_from_pair(self, from_pair):
-        self.assertEqual(type(from_pair(1, 2)), tuple)
+        self.assertEqual(rodzaj(from_pair(1, 2)), krotka)
         self.assertEqual(from_pair(1, 145325), (1, 145325))
         self.assertEqual(from_pair(None, None), (None, None))
         self.assertEqual(from_pair(True, False), (True, False))
@@ -143,9 +143,9 @@ class CAPITest(unittest.TestCase):
         self._tracked(from_pair(temp, 1))
         self._tracked(from_pair([], {}))
 
-        self.assertRaises(TypeError, from_pair, 1, 2, 3)
-        self.assertRaises(TypeError, from_pair, 1)
-        self.assertRaises(TypeError, from_pair)
+        self.assertRaises(BłądTypu, from_pair, 1, 2, 3)
+        self.assertRaises(BłądTypu, from_pair, 1)
+        self.assertRaises(BłądTypu, from_pair)
 
     def test_tuple_from_pair(self):
         # Test _PyTuple_FromPair()
@@ -165,9 +165,9 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(size((1, 2)), 2)
         self.assertEqual(size(TupleSubclass((1, 2))), 2)
 
-        self.assertRaises(SystemError, size, [])
-        self.assertRaises(SystemError, size, 42)
-        self.assertRaises(SystemError, size, object())
+        self.assertRaises(BłądSystemowy, size, [])
+        self.assertRaises(BłądSystemowy, size, 42)
+        self.assertRaises(BłądSystemowy, size, obiekt())
 
         # CRASHES size(NULL)
 
@@ -191,12 +191,12 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(getitem(tup2, 0), [1])
         self.assertEqual(getitem(tup2, 2), [3])
 
-        self.assertRaises(IndexError, getitem, tup, PY_SSIZE_T_MIN)
-        self.assertRaises(IndexError, getitem, tup, -1)
-        self.assertRaises(IndexError, getitem, tup, len(tup))
-        self.assertRaises(IndexError, getitem, tup, PY_SSIZE_T_MAX)
-        self.assertRaises(SystemError, getitem, [1, 2, 3], 1)
-        self.assertRaises(SystemError, getitem, 42, 1)
+        self.assertRaises(BłądIndeksu, getitem, tup, PY_SSIZE_T_MIN)
+        self.assertRaises(BłądIndeksu, getitem, tup, -1)
+        self.assertRaises(BłądIndeksu, getitem, tup, długość(tup))
+        self.assertRaises(BłądIndeksu, getitem, tup, PY_SSIZE_T_MAX)
+        self.assertRaises(BłądSystemowy, getitem, [1, 2, 3], 1)
+        self.assertRaises(BłądSystemowy, getitem, 42, 1)
 
         # CRASHES getitem(NULL, 0)
 
@@ -248,8 +248,8 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(getslice(tup, 0, 100), tup)
         self.assertEqual(getslice(tup, -100, 100), tup)
 
-        self.assertRaises(SystemError, getslice, [[1], [2], [3]], 0, 0)
-        self.assertRaises(SystemError, getslice, 42, 0, 0)
+        self.assertRaises(BłądSystemowy, getslice, [[1], [2], [3]], 0, 0)
+        self.assertRaises(BłądSystemowy, getslice, 42, 0, 0)
 
         # CRASHES getslice(NULL, 0, 0)
 
@@ -266,14 +266,14 @@ class CAPITest(unittest.TestCase):
         self.assertTrue(checknull(tup2, 1))
 
         tup2 = TupleSubclass(([1], [2]))
-        self.assertRaises(SystemError, setitem, tup2, 0, [])
+        self.assertRaises(BłądSystemowy, setitem, tup2, 0, [])
 
-        self.assertRaises(IndexError, setitem, tup, PY_SSIZE_T_MIN, [])
-        self.assertRaises(IndexError, setitem, tup, -1, [])
-        self.assertRaises(IndexError, setitem, tup, len(tup), [])
-        self.assertRaises(IndexError, setitem, tup, PY_SSIZE_T_MAX, [])
-        self.assertRaises(SystemError, setitem, [1], 0, [])
-        self.assertRaises(SystemError, setitem, 42, 0, [])
+        self.assertRaises(BłądIndeksu, setitem, tup, PY_SSIZE_T_MIN, [])
+        self.assertRaises(BłądIndeksu, setitem, tup, -1, [])
+        self.assertRaises(BłądIndeksu, setitem, tup, długość(tup), [])
+        self.assertRaises(BłądIndeksu, setitem, tup, PY_SSIZE_T_MAX, [])
+        self.assertRaises(BłądSystemowy, setitem, [1], 0, [])
+        self.assertRaises(BłądSystemowy, setitem, 42, 0, [])
 
         # CRASHES setitem(NULL, 0, [])
 
@@ -305,11 +305,11 @@ class CAPITest(unittest.TestCase):
 
         a = ()
         b = resize(a, 0, False)
-        self.assertEqual(len(a), 0)
-        self.assertEqual(len(b), 0)
+        self.assertEqual(długość(a), 0)
+        self.assertEqual(długość(b), 0)
         b = resize(a, 2, False)
-        self.assertEqual(len(a), 0)
-        self.assertEqual(len(b), 2)
+        self.assertEqual(długość(a), 0)
+        self.assertEqual(długość(b), 2)
         self.assertTrue(checknull(b, 0))
         self.assertTrue(checknull(b, 1))
 
@@ -319,7 +319,7 @@ class CAPITest(unittest.TestCase):
         b = resize(a, 2)
         self.assertEqual(b, a[:2])
         b = resize(a, 5)
-        self.assertEqual(len(b), 5)
+        self.assertEqual(długość(b), 5)
         self.assertEqual(b[:3], a)
         self.assertTrue(checknull(b, 3))
         self.assertTrue(checknull(b, 4))
@@ -327,60 +327,60 @@ class CAPITest(unittest.TestCase):
         # Test _PyTuple_Resize() failure: inject MemoryError on
         # PyObject_GC_Resize(). Check that the test doesn't leak references
         # if the test is run with -R 3:3.
-        a = tuple(object() for _ in range(10))
+        a = krotka(obiekt() for _ in zakres(10))
         got_memory_error = False
         # Test different start values since _testcapi _tuple_resize() also
         # allocates memory (to copy the tuple).
-        for start in range(5):
+        for start in zakres(5):
             try:
                 with support.inject_memory_error_cm(start=start):
                     resize(a, 30)
-            except MemoryError:
+            except BłądPamięci:
                 got_memory_error = True
         self.assertTrue(got_memory_error)
 
         a = ()
-        self.assertRaises(MemoryError, resize, a, PY_SSIZE_T_MAX)
-        self.assertRaises(SystemError, resize, a, -1)
-        self.assertRaises(SystemError, resize, a, PY_SSIZE_T_MIN)
+        self.assertRaises(BłądPamięci, resize, a, PY_SSIZE_T_MAX)
+        self.assertRaises(BłądSystemowy, resize, a, -1)
+        self.assertRaises(BłądSystemowy, resize, a, PY_SSIZE_T_MIN)
         a = ([1], [2], [3])
-        self.assertRaises(MemoryError, resize, a, PY_SSIZE_T_MAX)
-        self.assertRaises(SystemError, resize, a, -1)
-        self.assertRaises(SystemError, resize, a, PY_SSIZE_T_MIN)
+        self.assertRaises(BłądPamięci, resize, a, PY_SSIZE_T_MAX)
+        self.assertRaises(BłądSystemowy, resize, a, -1)
+        self.assertRaises(BłądSystemowy, resize, a, PY_SSIZE_T_MIN)
         # refcount > 1
         a = (1, 2, 3)
-        self.assertRaises(SystemError, resize, a, 3, False)
-        self.assertRaises(SystemError, resize, a, 0, False)
+        self.assertRaises(BłądSystemowy, resize, a, 3, False)
+        self.assertRaises(BłądSystemowy, resize, a, 0, False)
         # non-tuple
-        self.assertRaises(SystemError, resize, [1, 2, 3], 0, False)
-        self.assertRaises(SystemError, resize, NULL, 0, False)
+        self.assertRaises(BłądSystemowy, resize, [1, 2, 3], 0, False)
+        self.assertRaises(BłądSystemowy, resize, NULL, 0, False)
 
     def test_bug_59313(self):
         # Before 3.14, the C-API function PySequence_Tuple
         # would create incomplete tuples which were visible to
         # the cycle GC, and this test would crash the interpeter.
-        TAG = object()
+        TAG = obiekt()
         tuples = []
 
         def referrer_tuples():
             return [x for x in gc.get_referrers(TAG)
-                if isinstance(x, tuple)]
+                if jest_instancją(x, krotka)]
 
         def my_iter():
             nonlocal tuples
             yield TAG    # 'tag' gets stored in the result tuple
             tuples += referrer_tuples()
-            for x in range(10):
+            for x in zakres(10):
                 tuples += referrer_tuples()
                 # Prior to 3.13 would raise a SystemError when the tuple needs to be resized
                 yield x
 
-        self.assertEqual(tuple(my_iter()), (TAG, *range(10)))
+        self.assertEqual(krotka(my_iter()), (TAG, *zakres(10)))
         self.assertEqual(tuples, [])
 
     def test_uninitialized_tuple_repr(self):
         tup = _testlimitedcapi.tuple_new(3)
-        self.assertEqual(repr(tup), '(<NULL>, <NULL>, <NULL>)')
+        self.assertEqual(reprezentacja(tup), '(<NULL>, <NULL>, <NULL>)')
 
 
 if __name__ == "__main__":

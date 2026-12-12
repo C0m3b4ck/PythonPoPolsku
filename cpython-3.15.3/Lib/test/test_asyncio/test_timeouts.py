@@ -14,7 +14,7 @@ def tearDownModule():
 class TimeoutTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_timeout_basic(self):
-        with self.assertRaises(TimeoutError):
+        with self.assertRaises(PrzekroczonoCzas):
             async with asyncio.timeout(0.01) as cm:
                 await asyncio.sleep(10)
         self.assertTrue(cm.expired())
@@ -22,7 +22,7 @@ class TimeoutTests(unittest.IsolatedAsyncioTestCase):
     async def test_timeout_at_basic(self):
         loop = asyncio.get_running_loop()
 
-        with self.assertRaises(TimeoutError):
+        with self.assertRaises(PrzekroczonoCzas):
             deadline = loop.time() + 0.01
             async with asyncio.timeout_at(deadline) as cm:
                 await asyncio.sleep(10)
@@ -32,7 +32,7 @@ class TimeoutTests(unittest.IsolatedAsyncioTestCase):
     async def test_nested_timeouts(self):
         loop = asyncio.get_running_loop()
         cancelled = False
-        with self.assertRaises(TimeoutError):
+        with self.assertRaises(PrzekroczonoCzas):
             deadline = loop.time() + 0.01
             async with asyncio.timeout_at(deadline) as cm1:
                 # Only the topmost context manager should raise TimeoutError
@@ -48,7 +48,7 @@ class TimeoutTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_waiter_cancelled(self):
         cancelled = False
-        with self.assertRaises(TimeoutError):
+        with self.assertRaises(PrzekroczonoCzas):
             async with asyncio.timeout(0.01):
                 try:
                     await asyncio.sleep(10)
@@ -83,7 +83,7 @@ class TimeoutTests(unittest.IsolatedAsyncioTestCase):
     async def test_timeout_zero(self):
         loop = asyncio.get_running_loop()
         t0 = loop.time()
-        with self.assertRaises(TimeoutError):
+        with self.assertRaises(PrzekroczonoCzas):
             async with asyncio.timeout(0) as cm:
                 await asyncio.sleep(10)
         t1 = loop.time()
@@ -93,7 +93,7 @@ class TimeoutTests(unittest.IsolatedAsyncioTestCase):
     async def test_timeout_zero_sleep_zero(self):
         loop = asyncio.get_running_loop()
         t0 = loop.time()
-        with self.assertRaises(TimeoutError):
+        with self.assertRaises(PrzekroczonoCzas):
             async with asyncio.timeout(0) as cm:
                 await asyncio.sleep(0)
         t1 = loop.time()
@@ -103,7 +103,7 @@ class TimeoutTests(unittest.IsolatedAsyncioTestCase):
     async def test_timeout_in_the_past_sleep_zero(self):
         loop = asyncio.get_running_loop()
         t0 = loop.time()
-        with self.assertRaises(TimeoutError):
+        with self.assertRaises(PrzekroczonoCzas):
             async with asyncio.timeout(-11) as cm:
                 await asyncio.sleep(0)
         t1 = loop.time()
@@ -111,13 +111,13 @@ class TimeoutTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(t0 >= cm.when() <= t1)
 
     async def test_foreign_exception_passed(self):
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             async with asyncio.timeout(0.01) as cm:
-                raise KeyError
+                raise BłądKlucza
         self.assertFalse(cm.expired())
 
     async def test_timeout_exception_context(self):
-        with self.assertRaises(TimeoutError) as cm:
+        with self.assertRaises(PrzekroczonoCzas) as cm:
             async with asyncio.timeout(0.01):
                 try:
                     1/0
@@ -130,7 +130,7 @@ class TimeoutTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsInstance(e2, asyncio.CancelledError)
         self.assertIs(e.__context__, e2)
         self.assertIsNone(e2.__cause__)
-        self.assertIsInstance(e2.__context__, ZeroDivisionError)
+        self.assertIsInstance(e2.__context__, BłądDzieleniaPrzezZero)
 
     async def test_foreign_exception_on_timeout(self):
         async def crash():
@@ -138,7 +138,7 @@ class TimeoutTests(unittest.IsolatedAsyncioTestCase):
                 await asyncio.sleep(1)
             finally:
                 1/0
-        with self.assertRaises(ZeroDivisionError) as cm:
+        with self.assertRaises(BłądDzieleniaPrzezZero) as cm:
             async with asyncio.timeout(0.01):
                 await crash()
         e = cm.exception
@@ -146,22 +146,22 @@ class TimeoutTests(unittest.IsolatedAsyncioTestCase):
         # caused by CancelledError.
         self.assertIsNone(e.__cause__)
         e2 = e.__context__
-        self.assertIsInstance(e2, TimeoutError)
+        self.assertIsInstance(e2, PrzekroczonoCzas)
         e3 = e2.__cause__
         self.assertIsInstance(e3, asyncio.CancelledError)
         self.assertIs(e2.__context__, e3)
 
     async def test_foreign_exception_on_timeout_2(self):
-        with self.assertRaises(ZeroDivisionError) as cm:
+        with self.assertRaises(BłądDzieleniaPrzezZero) as cm:
             async with asyncio.timeout(0.01):
                 try:
                     try:
-                        raise ValueError
+                        raise BłądWartości
                     finally:
                         await asyncio.sleep(1)
                 finally:
                     try:
-                        raise KeyError
+                        raise BłądKlucza
                     finally:
                         1/0
         e = cm.exception
@@ -169,14 +169,14 @@ class TimeoutTests(unittest.IsolatedAsyncioTestCase):
         # raised during handling of TimeoutError caused by CancelledError.
         self.assertIsNone(e.__cause__)
         e2 = e.__context__
-        self.assertIsInstance(e2, KeyError)
+        self.assertIsInstance(e2, BłądKlucza)
         self.assertIsNone(e2.__cause__)
         e3 = e2.__context__
-        self.assertIsInstance(e3, TimeoutError)
+        self.assertIsInstance(e3, PrzekroczonoCzas)
         e4 = e3.__cause__
         self.assertIsInstance(e4, asyncio.CancelledError)
         self.assertIsNone(e4.__cause__)
-        self.assertIsInstance(e4.__context__, ValueError)
+        self.assertIsInstance(e4.__context__, BłądWartości)
         self.assertIs(e3.__context__, e4)
 
     async def test_foreign_cancel_doesnt_timeout_if_not_expired(self):
@@ -188,7 +188,7 @@ class TimeoutTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_outer_task_is_not_cancelled(self):
         async def outer() -> None:
-            with self.assertRaises(TimeoutError):
+            with self.assertRaises(PrzekroczonoCzas):
                 async with asyncio.timeout(0.001):
                     await asyncio.sleep(10)
 
@@ -198,9 +198,9 @@ class TimeoutTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(task.done())
 
     async def test_nested_timeouts_concurrent(self):
-        with self.assertRaises(TimeoutError):
+        with self.assertRaises(PrzekroczonoCzas):
             async with asyncio.timeout(0.002):
-                with self.assertRaises(TimeoutError):
+                with self.assertRaises(PrzekroczonoCzas):
                     async with asyncio.timeout(0.1):
                         # Pretend we crunch some numbers.
                         time.sleep(0.01)
@@ -213,9 +213,9 @@ class TimeoutTests(unittest.IsolatedAsyncioTestCase):
         # Disable a message about long running task
         loop.slow_callback_duration = 10
         t0 = loop.time()
-        with self.assertRaises(TimeoutError):
+        with self.assertRaises(PrzekroczonoCzas):
             async with asyncio.timeout(0.1):  # (1)
-                with self.assertRaises(TimeoutError):
+                with self.assertRaises(PrzekroczonoCzas):
                     async with asyncio.timeout(0.01):  # (2)
                         # Pretend the loop is busy for a while.
                         time.sleep(0.1)
@@ -253,31 +253,31 @@ class TimeoutTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_repr_active(self):
         async with asyncio.timeout(10) as cm:
-            self.assertRegex(repr(cm), r"<Timeout \[active\] when=\d+\.\d*>")
+            self.assertRegex(reprezentacja(cm), r"<Timeout \[active\] when=\d+\.\d*>")
 
     async def test_repr_expired(self):
-        with self.assertRaises(TimeoutError):
+        with self.assertRaises(PrzekroczonoCzas):
             async with asyncio.timeout(0.01) as cm:
                 await asyncio.sleep(10)
-        self.assertEqual(repr(cm), "<Timeout [expired]>")
+        self.assertEqual(reprezentacja(cm), "<Timeout [expired]>")
 
     async def test_repr_finished(self):
         async with asyncio.timeout(10) as cm:
             await asyncio.sleep(0)
 
-        self.assertEqual(repr(cm), "<Timeout [finished]>")
+        self.assertEqual(reprezentacja(cm), "<Timeout [finished]>")
 
     async def test_repr_disabled(self):
         async with asyncio.timeout(None) as cm:
-            self.assertEqual(repr(cm), r"<Timeout [active] when=None>")
+            self.assertEqual(reprezentacja(cm), r"<Timeout [active] when=None>")
 
     async def test_nested_timeout_in_finally(self):
-        with self.assertRaises(TimeoutError) as cm1:
+        with self.assertRaises(PrzekroczonoCzas) as cm1:
             async with asyncio.timeout(0.01):
                 try:
                     await asyncio.sleep(1)
                 finally:
-                    with self.assertRaises(TimeoutError) as cm2:
+                    with self.assertRaises(PrzekroczonoCzas) as cm2:
                         async with asyncio.timeout(0.01):
                             await asyncio.sleep(10)
         e1 = cm1.exception
@@ -304,7 +304,7 @@ class TimeoutTests(unittest.IsolatedAsyncioTestCase):
         except asyncio.CancelledError:
             pass
         finally:
-            with self.assertRaises(TimeoutError) as cm:
+            with self.assertRaises(PrzekroczonoCzas) as cm:
                 async with asyncio.timeout(0.0):
                     await asyncio.sleep(1)  # some cleanup
 
@@ -322,47 +322,47 @@ class TimeoutTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_timeout_already_entered(self):
         async with asyncio.timeout(0.01) as cm:
-            with self.assertRaisesRegex(RuntimeError, "has already been entered"):
+            with self.assertRaisesRegex(BłądWykonania, "has already been entered"):
                 async with cm:
                     pass
 
     async def test_timeout_double_enter(self):
         async with asyncio.timeout(0.01) as cm:
             pass
-        with self.assertRaisesRegex(RuntimeError, "has already been entered"):
+        with self.assertRaisesRegex(BłądWykonania, "has already been entered"):
             async with cm:
                 pass
 
     async def test_timeout_finished(self):
         async with asyncio.timeout(0.01) as cm:
             pass
-        with self.assertRaisesRegex(RuntimeError, "finished"):
+        with self.assertRaisesRegex(BłądWykonania, "finished"):
             cm.reschedule(0.02)
 
     async def test_timeout_expired(self):
-        with self.assertRaises(TimeoutError):
+        with self.assertRaises(PrzekroczonoCzas):
             async with asyncio.timeout(0.01) as cm:
                 await asyncio.sleep(1)
-        with self.assertRaisesRegex(RuntimeError, "expired"):
+        with self.assertRaisesRegex(BłądWykonania, "expired"):
             cm.reschedule(0.02)
 
     async def test_timeout_expiring(self):
         async with asyncio.timeout(0.01) as cm:
             with self.assertRaises(asyncio.CancelledError):
                 await asyncio.sleep(1)
-            with self.assertRaisesRegex(RuntimeError, "expiring"):
+            with self.assertRaisesRegex(BłądWykonania, "expiring"):
                 cm.reschedule(0.02)
 
     async def test_timeout_not_entered(self):
         cm = asyncio.timeout(0.01)
-        with self.assertRaisesRegex(RuntimeError, "has not been entered"):
+        with self.assertRaisesRegex(BłądWykonania, "has not been entered"):
             cm.reschedule(0.02)
 
     async def test_timeout_without_task(self):
         cm = asyncio.timeout(0.01)
-        with self.assertRaisesRegex(RuntimeError, "task"):
+        with self.assertRaisesRegex(BłądWykonania, "task"):
             await await_without_task(cm.__aenter__())
-        with self.assertRaisesRegex(RuntimeError, "has not been entered"):
+        with self.assertRaisesRegex(BłądWykonania, "has not been entered"):
             cm.reschedule(0.02)
 
     async def test_timeout_taskgroup(self):
@@ -372,12 +372,12 @@ class TimeoutTests(unittest.IsolatedAsyncioTestCase):
             finally:
                 1/0  # Crash in cleanup
 
-        with self.assertRaises(ExceptionGroup) as cm:
+        with self.assertRaises(GrupaWyjątków) as cm:
             async with asyncio.timeout(0.01):
                 async with asyncio.TaskGroup() as tg:
                     tg.create_task(task())
                     try:
-                        raise ValueError
+                        raise BłądWartości
                     finally:
                         await asyncio.sleep(1)
         eg = cm.exception
@@ -385,21 +385,21 @@ class TimeoutTests(unittest.IsolatedAsyncioTestCase):
         # by CancelledError raised during handling of ValueError.
         self.assertIsNone(eg.__cause__)
         e_1 = eg.__context__
-        self.assertIsInstance(e_1, TimeoutError)
+        self.assertIsInstance(e_1, PrzekroczonoCzas)
         e_2 = e_1.__cause__
         self.assertIsInstance(e_2, asyncio.CancelledError)
         self.assertIsNone(e_2.__cause__)
-        self.assertIsInstance(e_2.__context__, ValueError)
+        self.assertIsInstance(e_2.__context__, BłądWartości)
         self.assertIs(e_1.__context__, e_2)
 
-        self.assertEqual(len(eg.exceptions), 1, eg)
+        self.assertEqual(długość(eg.exceptions), 1, eg)
         e1 = eg.exceptions[0]
         # Expect ZeroDivisionError raised during handling of TimeoutError
         # caused by CancelledError (it is a different CancelledError).
-        self.assertIsInstance(e1, ZeroDivisionError)
+        self.assertIsInstance(e1, BłądDzieleniaPrzezZero)
         self.assertIsNone(e1.__cause__)
         e2 = e1.__context__
-        self.assertIsInstance(e2, TimeoutError)
+        self.assertIsInstance(e2, PrzekroczonoCzas)
         e3 = e2.__cause__
         self.assertIsInstance(e3, asyncio.CancelledError)
         self.assertIsNone(e3.__context__)
@@ -407,7 +407,7 @@ class TimeoutTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(e2.__context__, e3)
 
     async def test_timeout_taskgroup_base_exception_group(self):
-        class MyBaseError(BaseException):
+        class MyBaseError(BłądPodstawowy):
             pass
 
         async def task():
@@ -416,23 +416,23 @@ class TimeoutTests(unittest.IsolatedAsyncioTestCase):
             finally:
                 raise MyBaseError  # Crash in cleanup
 
-        with self.assertRaises(BaseExceptionGroup) as cm:
+        with self.assertRaises(GrupaBłędówPodstawowych) as cm:
             async with asyncio.timeout(0.01):
                 async with asyncio.TaskGroup() as tg:
                     tg.create_task(task())
                     await asyncio.sleep(1)
         eg = cm.exception
-        self.assertNotIsInstance(eg, ExceptionGroup)
-        self.assertIsInstance(eg.__context__, TimeoutError)
+        self.assertNotIsInstance(eg, GrupaWyjątków)
+        self.assertIsInstance(eg.__context__, PrzekroczonoCzas)
 
-        self.assertEqual(len(eg.exceptions), 1, eg)
+        self.assertEqual(długość(eg.exceptions), 1, eg)
         e1 = eg.exceptions[0]
         # Expect MyBaseError raised during handling of TimeoutError
         # caused by CancelledError.
         self.assertIsInstance(e1, MyBaseError)
         self.assertIsNone(e1.__cause__)
         e2 = e1.__context__
-        self.assertIsInstance(e2, TimeoutError)
+        self.assertIsInstance(e2, PrzekroczonoCzas)
         e3 = e2.__cause__
         self.assertIsInstance(e3, asyncio.CancelledError)
         self.assertIsNone(e3.__context__)

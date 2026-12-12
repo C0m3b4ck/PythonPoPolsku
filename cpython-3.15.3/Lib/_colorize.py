@@ -63,13 +63,13 @@ class ANSIColors:
     INTENSE_BACKGROUND_YELLOW = "\x1b[103m"
 
 
-ColorCodes = set()
+ColorCodes = zbiór()
 NoColors = ANSIColors()
 
 for attr, code in ANSIColors.__dict__.items():
     if not attr.startswith("__"):
         ColorCodes.add(code)
-        setattr(NoColors, attr, "")
+        ustaw_atrybut(NoColors, attr, "")
 
 
 class CursesColors:
@@ -123,7 +123,7 @@ class CursesColors:
 # Python 3.13 and older. Deleting the variables ensures they don't remain in your
 # interactive shell's global scope.
 
-class ThemeSection(Mapping[str, str]):
+class ThemeSection(Mapping[tekst, tekst]):
     """A mixin/base class for theme sections.
 
     It enables dictionary access to a section, as well as implements convenience
@@ -132,89 +132,89 @@ class ThemeSection(Mapping[str, str]):
 
     # The two types below are just that: types to inform the type checker that the
     # mixin will work in context of those fields existing
-    __dataclass_fields__: ClassVar[dict[str, Field[str]]]
-    _name_to_value: Callable[[str], str]
+    __dataclass_fields__: ClassVar[słownik[tekst, Field[tekst]]]
+    _name_to_value: Callable[[tekst], tekst]
 
     def __post_init__(self) -> None:
         name_to_value = {}
         for color_name in self.__dataclass_fields__:
-            name_to_value[color_name] = getattr(self, color_name)
-        super().__setattr__('_name_to_value', name_to_value.__getitem__)
+            name_to_value[color_name] = pobierz_atrybut(self, color_name)
+        nadklasa().__setattr__('_name_to_value', name_to_value.__getitem__)
 
     def copy_with(self, **kwargs: str) -> Self:
-        color_state: dict[str, str] = {}
+        color_state: słownik[tekst, tekst] = {}
         for color_name in self.__dataclass_fields__:
-            color_state[color_name] = getattr(self, color_name)
+            color_state[color_name] = pobierz_atrybut(self, color_name)
         color_state.update(kwargs)
-        return type(self)(**color_state)
+        return rodzaj(self)(**color_state)
 
-    @classmethod
+    @metoda_klasowa
     def no_colors(cls) -> Self:
-        color_state: dict[str, str] = {}
+        color_state: słownik[tekst, tekst] = {}
         for color_name in cls.__dataclass_fields__:
             color_state[color_name] = ""
         return cls(**color_state)
 
-    def __getitem__(self, key: str) -> str:
+    def __getitem__(self, key: tekst) -> tekst:
         return self._name_to_value(key)
 
-    def __len__(self) -> int:
-        return len(self.__dataclass_fields__)
+    def __len__(self) -> liczba_całkowita:
+        return długość(self.__dataclass_fields__)
 
-    def __iter__(self) -> Iterator[str]:
-        return iter(self.__dataclass_fields__)
+    def __iter__(self) -> Iterator[tekst]:
+        return iterator(self.__dataclass_fields__)
 
 
 @dataclass(frozen=True, kw_only=True)
 class Argparse(ThemeSection):
-    usage: str = ANSIColors.BOLD_BLUE
-    prog: str = ANSIColors.BOLD_MAGENTA
-    prog_extra: str = ANSIColors.MAGENTA
-    heading: str = ANSIColors.BOLD_BLUE
-    summary_long_option: str = ANSIColors.CYAN
-    summary_short_option: str = ANSIColors.GREEN
-    summary_label: str = ANSIColors.YELLOW
-    summary_action: str = ANSIColors.GREEN
-    long_option: str = ANSIColors.BOLD_CYAN
-    short_option: str = ANSIColors.BOLD_GREEN
-    label: str = ANSIColors.BOLD_YELLOW
-    action: str = ANSIColors.BOLD_GREEN
-    default: str = ANSIColors.GREY
-    interpolated_value: str = ANSIColors.YELLOW
-    reset: str = ANSIColors.RESET
-    error: str = ANSIColors.BOLD_MAGENTA
-    warning: str = ANSIColors.BOLD_YELLOW
-    message: str = ANSIColors.MAGENTA
+    usage: tekst = ANSIColors.BOLD_BLUE
+    prog: tekst = ANSIColors.BOLD_MAGENTA
+    prog_extra: tekst = ANSIColors.MAGENTA
+    heading: tekst = ANSIColors.BOLD_BLUE
+    summary_long_option: tekst = ANSIColors.CYAN
+    summary_short_option: tekst = ANSIColors.GREEN
+    summary_label: tekst = ANSIColors.YELLOW
+    summary_action: tekst = ANSIColors.GREEN
+    long_option: tekst = ANSIColors.BOLD_CYAN
+    short_option: tekst = ANSIColors.BOLD_GREEN
+    label: tekst = ANSIColors.BOLD_YELLOW
+    action: tekst = ANSIColors.BOLD_GREEN
+    default: tekst = ANSIColors.GREY
+    interpolated_value: tekst = ANSIColors.YELLOW
+    reset: tekst = ANSIColors.RESET
+    error: tekst = ANSIColors.BOLD_MAGENTA
+    warning: tekst = ANSIColors.BOLD_YELLOW
+    message: tekst = ANSIColors.MAGENTA
 
 
 @dataclass(frozen=True, kw_only=True)
 class Ast(ThemeSection):
-    node: str = ANSIColors.CYAN
-    field: str = ANSIColors.BLUE
-    attribute: str = ANSIColors.GREY
-    string: str = ANSIColors.GREEN
-    number: str = ANSIColors.YELLOW
-    keyword: str = ANSIColors.BOLD_BLUE
-    reset: str = ANSIColors.RESET
+    node: tekst = ANSIColors.CYAN
+    field: tekst = ANSIColors.BLUE
+    attribute: tekst = ANSIColors.GREY
+    string: tekst = ANSIColors.GREEN
+    number: tekst = ANSIColors.YELLOW
+    keyword: tekst = ANSIColors.BOLD_BLUE
+    reset: tekst = ANSIColors.RESET
 
 
 @dataclass(frozen=True, kw_only=True)
 class Calendar(ThemeSection):
-    header: str = ANSIColors.BOLD
-    highlight: str = ANSIColors.BLACK + ANSIColors.BACKGROUND_YELLOW
-    weekday: str = ANSIColors.CYAN
-    reset: str = ANSIColors.RESET
+    header: tekst = ANSIColors.BOLD
+    highlight: tekst = ANSIColors.BLACK + ANSIColors.BACKGROUND_YELLOW
+    weekday: tekst = ANSIColors.CYAN
+    reset: tekst = ANSIColors.RESET
 
 
 @dataclass(frozen=True, kw_only=True)
 class Difflib(ThemeSection):
     """A 'git diff'-like theme for `difflib.unified_diff`."""
-    added: str = ANSIColors.GREEN
-    context: str = ANSIColors.RESET  # context lines
-    header: str = ANSIColors.BOLD  # eg "---" and "+++" lines
-    hunk: str = ANSIColors.CYAN  # the "@@" lines
-    removed: str = ANSIColors.RED
-    reset: str = ANSIColors.RESET
+    added: tekst = ANSIColors.GREEN
+    context: tekst = ANSIColors.RESET  # context lines
+    header: tekst = ANSIColors.BOLD  # eg "---" and "+++" lines
+    hunk: tekst = ANSIColors.CYAN  # the "@@" lines
+    removed: tekst = ANSIColors.RED
+    reset: tekst = ANSIColors.RESET
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -243,18 +243,18 @@ class FancyCompleter(ThemeSection):
 
 @dataclass(frozen=True, kw_only=True)
 class HttpServer(ThemeSection):
-    error: str = ANSIColors.YELLOW
-    path: str = ANSIColors.CYAN
-    serving: str = ANSIColors.GREEN
-    size: str = ANSIColors.GREY
-    status_informational: str = ANSIColors.RESET
-    status_ok: str = ANSIColors.GREEN
-    status_redirect: str = ANSIColors.INTENSE_CYAN
-    status_client_error: str = ANSIColors.YELLOW
-    status_server_error: str = ANSIColors.RED
-    timestamp: str = ANSIColors.GREY
-    url: str = ANSIColors.CYAN
-    reset: str = ANSIColors.RESET
+    error: tekst = ANSIColors.YELLOW
+    path: tekst = ANSIColors.CYAN
+    serving: tekst = ANSIColors.GREEN
+    size: tekst = ANSIColors.GREY
+    status_informational: tekst = ANSIColors.RESET
+    status_ok: tekst = ANSIColors.GREEN
+    status_redirect: tekst = ANSIColors.INTENSE_CYAN
+    status_client_error: tekst = ANSIColors.YELLOW
+    status_server_error: tekst = ANSIColors.RED
+    timestamp: tekst = ANSIColors.GREY
+    url: tekst = ANSIColors.CYAN
+    reset: tekst = ANSIColors.RESET
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -265,56 +265,56 @@ class LiveProfiler(ThemeSection):
     BLUE, MAGENTA, CYAN, WHITE, DEFAULT).
     """
     # Header colors
-    title_fg: int = CursesColors.CYAN
-    title_bg: int = CursesColors.DEFAULT
+    title_fg: liczba_całkowita = CursesColors.CYAN
+    title_bg: liczba_całkowita = CursesColors.DEFAULT
 
     # Status display colors
-    pid_fg: int = CursesColors.CYAN
-    uptime_fg: int = CursesColors.GREEN
-    time_fg: int = CursesColors.YELLOW
-    interval_fg: int = CursesColors.MAGENTA
+    pid_fg: liczba_całkowita = CursesColors.CYAN
+    uptime_fg: liczba_całkowita = CursesColors.GREEN
+    time_fg: liczba_całkowita = CursesColors.YELLOW
+    interval_fg: liczba_całkowita = CursesColors.MAGENTA
 
     # Thread view colors
-    thread_all_fg: int = CursesColors.GREEN
-    thread_single_fg: int = CursesColors.MAGENTA
+    thread_all_fg: liczba_całkowita = CursesColors.GREEN
+    thread_single_fg: liczba_całkowita = CursesColors.MAGENTA
 
     # Progress bar colors
-    bar_good_fg: int = CursesColors.GREEN
-    bar_bad_fg: int = CursesColors.RED
+    bar_good_fg: liczba_całkowita = CursesColors.GREEN
+    bar_bad_fg: liczba_całkowita = CursesColors.RED
 
     # Stats colors
-    on_gil_fg: int = CursesColors.GREEN
-    off_gil_fg: int = CursesColors.RED
-    waiting_gil_fg: int = CursesColors.YELLOW
-    gc_fg: int = CursesColors.MAGENTA
+    on_gil_fg: liczba_całkowita = CursesColors.GREEN
+    off_gil_fg: liczba_całkowita = CursesColors.RED
+    waiting_gil_fg: liczba_całkowita = CursesColors.YELLOW
+    gc_fg: liczba_całkowita = CursesColors.MAGENTA
 
     # Function display colors
-    func_total_fg: int = CursesColors.CYAN
-    func_exec_fg: int = CursesColors.GREEN
-    func_stack_fg: int = CursesColors.YELLOW
-    func_shown_fg: int = CursesColors.MAGENTA
+    func_total_fg: liczba_całkowita = CursesColors.CYAN
+    func_exec_fg: liczba_całkowita = CursesColors.GREEN
+    func_stack_fg: liczba_całkowita = CursesColors.YELLOW
+    func_shown_fg: liczba_całkowita = CursesColors.MAGENTA
 
     # Table header colors (for sorted column highlight)
-    sorted_header_fg: int = CursesColors.BLACK
-    sorted_header_bg: int = CursesColors.CYAN
+    sorted_header_fg: liczba_całkowita = CursesColors.BLACK
+    sorted_header_bg: liczba_całkowita = CursesColors.CYAN
 
     # Normal header colors (non-sorted columns) - use reverse video style
-    normal_header_fg: int = CursesColors.BLACK
-    normal_header_bg: int = CursesColors.WHITE
+    normal_header_fg: liczba_całkowita = CursesColors.BLACK
+    normal_header_bg: liczba_całkowita = CursesColors.WHITE
 
     # Data row colors
-    samples_fg: int = CursesColors.CYAN
-    file_fg: int = CursesColors.GREEN
-    func_fg: int = CursesColors.YELLOW
+    samples_fg: liczba_całkowita = CursesColors.CYAN
+    file_fg: liczba_całkowita = CursesColors.GREEN
+    func_fg: liczba_całkowita = CursesColors.YELLOW
 
     # Trend indicator colors
-    trend_up_fg: int = CursesColors.GREEN
-    trend_down_fg: int = CursesColors.RED
+    trend_up_fg: liczba_całkowita = CursesColors.GREEN
+    trend_down_fg: liczba_całkowita = CursesColors.RED
 
     # Medal colors for top functions
-    medal_gold_fg: int = CursesColors.RED
-    medal_silver_fg: int = CursesColors.YELLOW
-    medal_bronze_fg: int = CursesColors.GREEN
+    medal_gold_fg: liczba_całkowita = CursesColors.RED
+    medal_silver_fg: liczba_całkowita = CursesColors.YELLOW
+    medal_bronze_fg: liczba_całkowita = CursesColors.GREEN
 
     # Background style: 'dark' or 'light'
     background_style: BackgroundStyle = "dark"
@@ -367,93 +367,93 @@ LiveProfilerLight = LiveProfiler(
 
 @dataclass(frozen=True, kw_only=True)
 class ProfilerDump(ThemeSection):
-    header: str = ANSIColors.BOLD_BLUE
-    interpreter: str = ANSIColors.GREY
-    thread: str = ANSIColors.BOLD_CYAN
-    status: str = ANSIColors.YELLOW
-    frame_index: str = ANSIColors.GREY
-    frame: str = ANSIColors.BOLD_GREEN
-    filename: str = ANSIColors.CYAN
-    line_no: str = ANSIColors.YELLOW
-    source: str = ANSIColors.WHITE
-    source_highlight: str = ANSIColors.BOLD_YELLOW
-    opcode: str = ANSIColors.GREY
-    warning: str = ANSIColors.YELLOW
-    reset: str = ANSIColors.RESET
+    header: tekst = ANSIColors.BOLD_BLUE
+    interpreter: tekst = ANSIColors.GREY
+    thread: tekst = ANSIColors.BOLD_CYAN
+    status: tekst = ANSIColors.YELLOW
+    frame_index: tekst = ANSIColors.GREY
+    frame: tekst = ANSIColors.BOLD_GREEN
+    filename: tekst = ANSIColors.CYAN
+    line_no: tekst = ANSIColors.YELLOW
+    source: tekst = ANSIColors.WHITE
+    source_highlight: tekst = ANSIColors.BOLD_YELLOW
+    opcode: tekst = ANSIColors.GREY
+    warning: tekst = ANSIColors.YELLOW
+    reset: tekst = ANSIColors.RESET
 
 
 @dataclass(frozen=True, kw_only=True)
 class Pickletools(ThemeSection):
-    annotation: str = ANSIColors.GREY
-    arg_number: str = ANSIColors.YELLOW
-    arg_string: str = ANSIColors.GREEN
-    mark: str = ANSIColors.GREY
-    op_call: str = ANSIColors.GREEN
-    op_container: str = ANSIColors.INTENSE_BLUE
-    op_memo: str = ANSIColors.MAGENTA
-    op_meta: str = ANSIColors.GREY
-    op_stack: str = ANSIColors.BOLD_RED
-    opcode_code: str = ANSIColors.CYAN
-    position: str = ANSIColors.GREY
-    proto: str = ANSIColors.YELLOW
-    reset: str = ANSIColors.RESET
+    annotation: tekst = ANSIColors.GREY
+    arg_number: tekst = ANSIColors.YELLOW
+    arg_string: tekst = ANSIColors.GREEN
+    mark: tekst = ANSIColors.GREY
+    op_call: tekst = ANSIColors.GREEN
+    op_container: tekst = ANSIColors.INTENSE_BLUE
+    op_memo: tekst = ANSIColors.MAGENTA
+    op_meta: tekst = ANSIColors.GREY
+    op_stack: tekst = ANSIColors.BOLD_RED
+    opcode_code: tekst = ANSIColors.CYAN
+    position: tekst = ANSIColors.GREY
+    proto: tekst = ANSIColors.YELLOW
+    reset: tekst = ANSIColors.RESET
 
 
 @dataclass(frozen=True, kw_only=True)
 class Syntax(ThemeSection):
-    prompt: str = ANSIColors.BOLD_MAGENTA
-    keyword: str = ANSIColors.BOLD_BLUE
-    keyword_constant: str = ANSIColors.BOLD_BLUE
-    builtin: str = ANSIColors.CYAN
-    comment: str = ANSIColors.RED
-    string: str = ANSIColors.GREEN
-    number: str = ANSIColors.YELLOW
-    op: str = ANSIColors.RESET
-    definition: str = ANSIColors.BOLD
-    soft_keyword: str = ANSIColors.BOLD_BLUE
-    reset: str = ANSIColors.RESET
+    prompt: tekst = ANSIColors.BOLD_MAGENTA
+    keyword: tekst = ANSIColors.BOLD_BLUE
+    keyword_constant: tekst = ANSIColors.BOLD_BLUE
+    builtin: tekst = ANSIColors.CYAN
+    comment: tekst = ANSIColors.RED
+    string: tekst = ANSIColors.GREEN
+    number: tekst = ANSIColors.YELLOW
+    op: tekst = ANSIColors.RESET
+    definition: tekst = ANSIColors.BOLD
+    soft_keyword: tekst = ANSIColors.BOLD_BLUE
+    reset: tekst = ANSIColors.RESET
 
 
 @dataclass(frozen=True, kw_only=True)
 class Timeit(ThemeSection):
-    timing: str = ANSIColors.CYAN
-    best: str = ANSIColors.BOLD_GREEN
-    per_loop: str = ANSIColors.GREEN
-    punctuation: str = ANSIColors.GREY
-    warning: str = ANSIColors.YELLOW
-    warning_worst: str = ANSIColors.MAGENTA
-    warning_best: str = ANSIColors.GREEN
-    reset: str = ANSIColors.RESET
+    timing: tekst = ANSIColors.CYAN
+    best: tekst = ANSIColors.BOLD_GREEN
+    per_loop: tekst = ANSIColors.GREEN
+    punctuation: tekst = ANSIColors.GREY
+    warning: tekst = ANSIColors.YELLOW
+    warning_worst: tekst = ANSIColors.MAGENTA
+    warning_best: tekst = ANSIColors.GREEN
+    reset: tekst = ANSIColors.RESET
 
 
 @dataclass(frozen=True, kw_only=True)
 class Tokenize(ThemeSection):
-    whitespace: str = ANSIColors.GREY
-    error: str = ANSIColors.BOLD_RED
-    position: str = ANSIColors.GREY
-    delimiter: str = ANSIColors.RESET
+    whitespace: tekst = ANSIColors.GREY
+    error: tekst = ANSIColors.BOLD_RED
+    position: tekst = ANSIColors.GREY
+    delimiter: tekst = ANSIColors.RESET
 
 
 @dataclass(frozen=True, kw_only=True)
 class Traceback(ThemeSection):
-    type: str = ANSIColors.BOLD_MAGENTA
-    message: str = ANSIColors.MAGENTA
-    note: str = ANSIColors.CYAN
-    filename: str = ANSIColors.MAGENTA
-    line_no: str = ANSIColors.MAGENTA
-    frame: str = ANSIColors.MAGENTA
-    error_highlight: str = ANSIColors.BOLD_RED
-    error_range: str = ANSIColors.RED
-    reset: str = ANSIColors.RESET
+    type: tekst = ANSIColors.BOLD_MAGENTA
+    message: tekst = ANSIColors.MAGENTA
+    note: tekst = ANSIColors.CYAN
+    filename: tekst = ANSIColors.MAGENTA
+    line_no: tekst = ANSIColors.MAGENTA
+    frame: tekst = ANSIColors.MAGENTA
+    error_highlight: tekst = ANSIColors.BOLD_RED
+    error_range: tekst = ANSIColors.RED
+    reset: tekst = ANSIColors.RESET
 
 
 @dataclass(frozen=True, kw_only=True)
 class Unittest(ThemeSection):
-    passed: str = ANSIColors.GREEN
-    warn: str = ANSIColors.YELLOW
-    fail: str = ANSIColors.RED
-    fail_info: str = ANSIColors.BOLD_RED
-    reset: str = ANSIColors.RESET
+    passed: tekst = ANSIColors.GREEN
+    warn: tekst = ANSIColors.YELLOW
+    fail: tekst = ANSIColors.RED
+    fail_info: tekst = ANSIColors.BOLD_RED
+    reset: tekst = ANSIColors.RESET
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -501,7 +501,7 @@ class Theme:
         Themes are immutable to protect against accidental modifications that
         could lead to invalid terminal states.
         """
-        return type(self)(
+        return rodzaj(self)(
             argparse=argparse or self.argparse,
             ast=ast or self.ast,
             calendar=calendar or self.calendar,
@@ -518,7 +518,7 @@ class Theme:
             unittest=unittest or self.unittest,
         )
 
-    @classmethod
+    @metoda_klasowa
     def no_colors(cls) -> Self:
         """Return a new Theme where colors in all sections are empty strings.
 
@@ -545,7 +545,7 @@ class Theme:
 
 
 def get_colors(
-    colorize: bool = False, *, file: IO[str] | IO[bytes] | None = None
+    colorize: logiczna = False, *, file: IO[tekst] | IO[bajty] | None = None
 ) -> ANSIColors:
     if colorize or can_colorize(file=file):
         return ANSIColors()
@@ -553,20 +553,20 @@ def get_colors(
         return NoColors
 
 
-def decolor(text: str) -> str:
+def decolor(text: tekst) -> tekst:
     """Remove ANSI color codes from a string."""
     for code in ColorCodes:
         text = text.replace(code, "")
     return text
 
 
-def can_colorize(*, file: IO[str] | IO[bytes] | None = None) -> bool:
+def can_colorize(*, file: IO[tekst] | IO[bajty] | None = None) -> logiczna:
 
-    def _safe_getenv(k: str, fallback: str | None = None) -> str | None:
+    def _safe_getenv(k: tekst, fallback: tekst | None = None) -> tekst | None:
         """Exception-safe environment retrieval. See gh-128636."""
         try:
             return os.environ.get(k, fallback)
-        except Exception:
+        except Wyjątek:
             return fallback
 
     if file is None:
@@ -586,7 +586,7 @@ def can_colorize(*, file: IO[str] | IO[bytes] | None = None) -> bool:
     if _safe_getenv("TERM") == "dumb":
         return False
 
-    if not hasattr(file, "fileno"):
+    if not ma_atrybut(file, "fileno"):
         return False
 
     if sys.platform == "win32":
@@ -595,13 +595,13 @@ def can_colorize(*, file: IO[str] | IO[bytes] | None = None) -> bool:
 
             if not nt._supports_virtual_terminal():
                 return False
-        except (ImportError, AttributeError):
+        except (BłądImportu, BłądAtrybutu):
             return False
 
     try:
         return os.isatty(file.fileno())
-    except OSError:
-        return hasattr(file, "isatty") and file.isatty()
+    except BłądSystemuOperacyjnego:
+        return ma_atrybut(file, "isatty") and file.isatty()
 
 
 default_theme = Theme()
@@ -613,9 +613,9 @@ light_profiler_theme = default_theme.copy_with(live_profiler=LiveProfilerLight)
 
 def get_theme(
     *,
-    tty_file: IO[str] | IO[bytes] | None = None,
-    force_color: bool = False,
-    force_no_color: bool = False,
+    tty_file: IO[tekst] | IO[bajty] | None = None,
+    force_color: logiczna = False,
+    force_no_color: logiczna = False,
 ) -> Theme:
     """Returns the currently set theme, potentially in a zero-color variant.
 
@@ -638,8 +638,8 @@ def get_theme(
 def set_theme(t: Theme) -> None:
     global _theme
 
-    if not isinstance(t, Theme):
-        raise ValueError(f"Expected Theme object, found {t}")
+    if not jest_instancją(t, Theme):
+        raise BłądWartości(f"Expected Theme object, found {t}")
 
     _theme = t
 

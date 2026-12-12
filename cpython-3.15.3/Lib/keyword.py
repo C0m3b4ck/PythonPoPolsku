@@ -99,5 +99,5 @@ softkwlist = [
     'type'
 ]
 
-iskeyword = frozenset(kwlist).__contains__
-issoftkeyword = frozenset(softkwlist).__contains__
+iskeyword = zbiór_stały(kwlist).__contains__
+issoftkeyword = zbiór_stały(softkwlist).__contains__

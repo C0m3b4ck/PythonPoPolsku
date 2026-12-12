@@ -64,7 +64,7 @@ DEFAULT_MAX_INCLUSION_DEPTH = 6
 ##
 # Fatal include error.
 
-class FatalIncludeError(SyntaxError):
+class FatalIncludeError(BłądSkładni):
     pass
 
 
@@ -86,12 +86,12 @@ class LimitedRecursiveIncludeError(FatalIncludeError):
 
 def default_loader(href, parse, encoding=None):
     if parse == "xml":
-        with open(href, 'rb') as file:
+        with otwórz(href, 'rb') as file:
             data = ElementTree.parse(file).getroot()
     else:
         if not encoding:
             encoding = 'UTF-8'
-        with open(href, 'r', encoding=encoding) as file:
+        with otwórz(href, 'r', encoding=encoding) as file:
             data = file.read()
     return data
 
@@ -119,20 +119,20 @@ def include(elem, loader=None, base_url=None,
     if max_depth is None:
         max_depth = -1
     elif max_depth < 0:
-        raise ValueError("expected non-negative depth or None for 'max_depth', got %r" % max_depth)
+        raise BłądWartości("expected non-negative depth or None for 'max_depth', got %r" % max_depth)
 
-    if hasattr(elem, 'getroot'):
+    if ma_atrybut(elem, 'getroot'):
         elem = elem.getroot()
     if loader is None:
         loader = default_loader
 
-    _include(elem, loader, base_url, max_depth, set())
+    _include(elem, loader, base_url, max_depth, zbiór())
 
 
 def _include(elem, loader, base_url, max_depth, _parent_hrefs):
     # look for xinclude elements
     i = 0
-    while i < len(elem):
+    while i < długość(elem):
         e = elem[i]
         if e.tag == XINCLUDE_INCLUDE:
             # process xinclude directive

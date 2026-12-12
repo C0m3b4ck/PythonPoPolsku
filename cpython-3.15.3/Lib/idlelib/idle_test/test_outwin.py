@@ -13,7 +13,7 @@ from unittest import mock
 
 class OutputWindowTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         root = cls.root = Tk()
@@ -25,7 +25,7 @@ class OutputWindowTest(unittest.TestCase):
             # Without this, test write, writelines, and goto... fail.
             # The reasons and why macOS-specific are unclear.
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.window.close()
         del cls.text, cls.window
@@ -78,21 +78,21 @@ class OutputWindowTest(unittest.TestCase):
         # No new line - insert stays on same line.
         delete('1.0', 'end')
         test_text = 'test text'
-        eq(write(test_text), len(test_text))
+        eq(write(test_text), długość(test_text))
         eq(get('1.0', '1.end'), 'test text')
         eq(get('insert linestart', 'insert lineend'), 'test text')
 
         # New line - insert moves to next line.
         delete('1.0', 'end')
         test_text = 'test text\n'
-        eq(write(test_text), len(test_text))
+        eq(write(test_text), długość(test_text))
         eq(get('1.0', '1.end'), 'test text')
         eq(get('insert linestart', 'insert lineend'), '')
 
         # Text after new line is tagged for second line of Text widget.
         delete('1.0', 'end')
         test_text = 'test text\nLine 2'
-        eq(write(test_text), len(test_text))
+        eq(write(test_text), długość(test_text))
         eq(get('1.0', '1.end'), 'test text')
         eq(get('2.0', '2.end'), 'Line 2')
         eq(get('insert linestart', 'insert lineend'), 'Line 2')
@@ -101,8 +101,8 @@ class OutputWindowTest(unittest.TestCase):
         delete('1.0', 'end')
         test_text = 'test text\n'
         test_text2 = 'Line 2\n'
-        eq(write(test_text, tags='mytag'), len(test_text))
-        eq(write(test_text2, tags='secondtag'), len(test_text2))
+        eq(write(test_text, tags='mytag'), długość(test_text))
+        eq(write(test_text2, tags='secondtag'), długość(test_text2))
         eq(get('mytag.first', 'mytag.last'), test_text)
         eq(get('secondtag.first', 'secondtag.last'), test_text2)
         eq(get('1.0', '1.end'), test_text.rstrip('\n'))
@@ -135,30 +135,30 @@ class OutputWindowTest(unittest.TestCase):
         eq(showerror.title, 'No special line')
 
         # Current file/line number.
-        w.write(f'{str(__file__)}: 42: spam\n')
-        w.write(f'{str(__file__)}: 21: spam')
+        w.write(f'{tekst(__file__)}: 42: spam\n')
+        w.write(f'{tekst(__file__)}: 21: spam')
         self.assertIsNone(w.goto_file_line())
-        eq(gfl.args, (str(__file__), 21))
+        eq(gfl.args, (tekst(__file__), 21))
 
         # Previous line has file/line number.
         text.delete('1.0', 'end')
-        w.write(f'{str(__file__)}: 42: spam\n')
+        w.write(f'{tekst(__file__)}: 42: spam\n')
         w.write('Not a file line')
         self.assertIsNone(w.goto_file_line())
-        eq(gfl.args, (str(__file__), 42))
+        eq(gfl.args, (tekst(__file__), 42))
 
         del w.flist.gotofileline, w.showerror
 
 
 class ModuleFunctionTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUp(cls):
         outwin.file_line_progs = None
 
     def test_compile_progs(self):
         outwin.compile_progs()
-        for pat, regex in zip(outwin.file_line_pats, outwin.file_line_progs):
+        for pat, regex in spakuj(outwin.file_line_pats, outwin.file_line_progs):
             self.assertEqual(regex.pattern, pat)
 
     @mock.patch('builtins.open')

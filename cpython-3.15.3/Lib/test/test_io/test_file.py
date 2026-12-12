@@ -32,7 +32,7 @@ class AutoFileTests:
         self.f.close()
         self.f = None
         gc_collect()  # For PyPy or other GCs.
-        self.assertRaises(ReferenceError, getattr, p, 'tell')
+        self.assertRaises(BłądReferencji, pobierz_atrybut, p, 'tell')
 
     def testAttributes(self):
         # verify expected attributes exist
@@ -55,8 +55,8 @@ class AutoFileTests:
         a = array('b', b'x'*10)
         self.f.close()
         self.f = self.open(TESTFN, encoding="utf-8")
-        if hasattr(self.f, "readinto"):
-            self.assertRaises(TypeError, self.f.readinto, a)
+        if ma_atrybut(self.f, "readinto"):
+            self.assertRaises(BłądTypu, self.f.readinto, a)
 
     def testWritelinesUserList(self):
         # verify writelines with instance sequence
@@ -69,19 +69,19 @@ class AutoFileTests:
 
     def testWritelinesIntegers(self):
         # verify writelines with integers
-        self.assertRaises(TypeError, self.f.writelines, [1, 2, 3])
+        self.assertRaises(BłądTypu, self.f.writelines, [1, 2, 3])
 
     def testWritelinesIntegersUserList(self):
         # verify writelines with integers in UserList
         l = UserList([1,2,3])
-        self.assertRaises(TypeError, self.f.writelines, l)
+        self.assertRaises(BłądTypu, self.f.writelines, l)
 
     def testWritelinesNonString(self):
         # verify writelines with non-string object
         class NonString:
             pass
 
-        self.assertRaises(TypeError, self.f.writelines,
+        self.assertRaises(BłądTypu, self.f.writelines,
                           [NonString(), NonString()])
 
     def testErrors(self):
@@ -90,8 +90,8 @@ class AutoFileTests:
         self.assertFalse(f.isatty())
         self.assertFalse(f.closed)
 
-        if hasattr(f, "readinto"):
-            self.assertRaises((OSError, TypeError), f.readinto, "")
+        if ma_atrybut(f, "readinto"):
+            self.assertRaises((BłądSystemuOperacyjnego, BłądTypu), f.readinto, "")
         f.close()
         self.assertTrue(f.closed)
 
@@ -117,26 +117,26 @@ class AutoFileTests:
         self.assertTrue(self.f.closed)
 
         for methodname, args in methods:
-            method = getattr(self.f, methodname)
+            method = pobierz_atrybut(self.f, methodname)
             # should raise on closed file
-            self.assertRaises(ValueError, method, *args)
+            self.assertRaises(BłądWartości, method, *args)
 
         # file is closed, __exit__ shouldn't do anything
         self.assertEqual(self.f.__exit__(None, None, None), None)
         # it must also return None if an exception was given
         try:
             1/0
-        except ZeroDivisionError:
+        except BłądDzieleniaPrzezZero:
             self.assertEqual(self.f.__exit__(*sys.exc_info()), None)
 
     def testReadWhenWriting(self):
-        self.assertRaises(OSError, self.f.read)
+        self.assertRaises(BłądSystemuOperacyjnego, self.f.read)
 
 class CAutoFileTests(AutoFileTests, unittest.TestCase):
     open = io.open
 
 class PyAutoFileTests(AutoFileTests, unittest.TestCase):
-    open = staticmethod(pyio.open)
+    open = metoda_statyczna(pyio.open)
 
 
 class OtherFileTests:
@@ -150,7 +150,7 @@ class OtherFileTests:
         for mode in ("", "aU", "wU+", "U+", "+U", "rU+"):
             try:
                 f = self.open(TESTFN, mode)
-            except ValueError:
+            except BłądWartości:
                 pass
             else:
                 f.close()
@@ -167,9 +167,9 @@ class OtherFileTests:
             # Issue 14853: stdin becomes seekable when redirected to a file
             self.skipTest('stdin must be a TTY in this test')
 
-        with self.assertRaises((IOError, ValueError)):
+        with self.assertRaises((BłądSystemuOperacyjnego, BłądWartości)):
             sys.stdin.seek(-1)
-        with self.assertRaises((IOError, ValueError)):
+        with self.assertRaises((BłądSystemuOperacyjnego, BłądWartości)):
             sys.stdin.truncate()
 
     def testBadModeArgument(self):
@@ -177,9 +177,9 @@ class OtherFileTests:
         bad_mode = "qwerty"
         try:
             f = self.open(TESTFN, bad_mode)
-        except ValueError as msg:
+        except BłądWartości as msg:
             if msg.args[0] != 0:
-                s = str(msg)
+                s = tekst(msg)
                 if TESTFN in s or bad_mode not in s:
                     self.fail("bad error message for invalid mode: %s" % s)
             # if msg.args[0] == 0, we're probably on Windows where there may be
@@ -191,15 +191,15 @@ class OtherFileTests:
     def _checkBufferSize(self, s):
         try:
             f = self.open(TESTFN, 'wb', s)
-            f.write(str(s).encode("ascii"))
+            f.write(tekst(s).encode("ascii"))
             f.close()
             f.close()
             f = self.open(TESTFN, 'rb', s)
-            d = int(f.read().decode("ascii"))
+            d = liczba_całkowita(f.read().decode("ascii"))
             f.close()
             f.close()
-        except OSError as msg:
-            self.fail('error setting buffer size %d: %s' % (s, str(msg)))
+        except BłądSystemuOperacyjnego as msg:
+            self.fail('error setting buffer size %d: %s' % (s, tekst(msg)))
         self.assertEqual(d, s)
 
     def testSetBufferSize(self):
@@ -208,12 +208,12 @@ class OtherFileTests:
         for s in (-1, 0, 512):
             with warnings_helper.check_no_warnings(self,
                                            message='line buffering',
-                                           category=RuntimeWarning):
+                                           category=OstrzeżenieWykonania):
                 self._checkBufferSize(s)
 
         # test that attempts to use line buffering in binary mode cause
         # a warning
-        with self.assertWarnsRegex(RuntimeWarning, 'line buffering'):
+        with self.assertWarnsRegex(OstrzeżenieWykonania, 'line buffering'):
             self._checkBufferSize(1)
 
     def testDefaultBufferSize(self):
@@ -223,8 +223,8 @@ class OtherFileTests:
 
         with self.open(TESTFN, 'rb') as f:
             data = f.read1()
-            expected_size = max(min(blksize, 8192 * 1024), io.DEFAULT_BUFFER_SIZE)
-            self.assertEqual(len(data), expected_size)
+            expected_size = maksimum(minimum(blksize, 8192 * 1024), io.DEFAULT_BUFFER_SIZE)
+            self.assertEqual(długość(data), expected_size)
 
     def testTruncateOnWindows(self):
         # SF bug <https://bugs.python.org/issue801631>
@@ -259,9 +259,9 @@ class OtherFileTests:
         # various read* methods.
         dataoffset = 16384
         filler = b"ham\n"
-        assert not dataoffset % len(filler), \
+        assert not dataoffset % długość(filler), \
             "dataoffset must be multiple of len(filler)"
-        nchunks = dataoffset // len(filler)
+        nchunks = dataoffset // długość(filler)
         testlines = [
             b"spam, spam and eggs\n",
             b"eggs, spam, ham and spam\n",
@@ -281,8 +281,8 @@ class OtherFileTests:
         # Test for appropriate errors mixing read* and iteration
         for methodname, args in methods:
             f = self.open(TESTFN, 'rb')
-            self.assertEqual(next(f), filler)
-            meth = getattr(f, methodname)
+            self.assertEqual(następny(f), filler)
+            meth = pobierz_atrybut(f, methodname)
             meth(*args)  # This simply shouldn't fail
             f.close()
 
@@ -294,22 +294,22 @@ class OtherFileTests:
         # exactly on the buffer boundary for any power-of-2 buffersize
         # between 4 and 16384 (inclusive).
         f = self.open(TESTFN, 'rb')
-        for i in range(nchunks):
-            next(f)
+        for i in zakres(nchunks):
+            następny(f)
         testline = testlines.pop(0)
         try:
             line = f.readline()
-        except ValueError:
+        except BłądWartości:
             self.fail("readline() after next() with supposedly empty "
                         "iteration-buffer failed anyway")
         if line != testline:
             self.fail("readline() after next() with empty buffer "
                         "failed. Got %r, expected %r" % (line, testline))
         testline = testlines.pop(0)
-        buf = array("b", b"\x00" * len(testline))
+        buf = array("b", b"\x00" * długość(testline))
         try:
             f.readinto(buf)
-        except ValueError:
+        except BłądWartości:
             self.fail("readinto() after next() with supposedly empty "
                         "iteration-buffer failed anyway")
         line = buf.tobytes()
@@ -319,8 +319,8 @@ class OtherFileTests:
 
         testline = testlines.pop(0)
         try:
-            line = f.read(len(testline))
-        except ValueError:
+            line = f.read(długość(testline))
+        except BłądWartości:
             self.fail("read() after next() with supposedly empty "
                         "iteration-buffer failed anyway")
         if line != testline:
@@ -328,7 +328,7 @@ class OtherFileTests:
                         "failed. Got %r, expected %r" % (line, testline))
         try:
             lines = f.readlines()
-        except ValueError:
+        except BłądWartości:
             self.fail("readlines() after next() with supposedly empty "
                         "iteration-buffer failed anyway")
         if lines != testlines:
@@ -346,7 +346,7 @@ class OtherFileTests:
                 f.readinto(buf)
                 f.read()
                 f.readlines()
-            except ValueError:
+            except BłądWartości:
                 self.fail("read* failed after next() consumed file")
         finally:
             f.close()
@@ -355,7 +355,7 @@ class COtherFileTests(OtherFileTests, unittest.TestCase):
     open = io.open
 
 class PyOtherFileTests(OtherFileTests, unittest.TestCase):
-    open = staticmethod(pyio.open)
+    open = metoda_statyczna(pyio.open)
 
 
 if __name__ == '__main__':

@@ -24,14 +24,14 @@ def tearDownModule():
 class InitTktypeTest(unittest.TestCase):
     "Test _init_tk_type."
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = tk.Tk()
         cls.root.withdraw()
         cls.orig_platform = macosx.platform
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.root.update_idletasks()
         cls.root.destroy()
@@ -79,17 +79,17 @@ class IsTypeTkTest(unittest.TestCase):
 class SetupTest(unittest.TestCase):
     "Test setupApp."
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = tk.Tk()
         cls.root.withdraw()
         def cmd(tkpath, func):
-            assert isinstance(tkpath, str)
-            assert isinstance(func, type(cmd))
+            assert jest_instancją(tkpath, tekst)
+            assert jest_instancją(func, rodzaj(cmd))
         cls.root.createcommand = cmd
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.root.update_idletasks()
         cls.root.destroy()

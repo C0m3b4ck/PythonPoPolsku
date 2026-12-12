@@ -22,9 +22,9 @@ class TestCallable(unittest.TestCase):
 
     def test_non_callable(self):
         for mock in NonCallableMagicMock(), NonCallableMock():
-            self.assertRaises(TypeError, mock)
+            self.assertRaises(BłądTypu, mock)
             self.assertNotHasAttr(mock, '__call__')
-            self.assertIn(mock.__class__.__name__, repr(mock))
+            self.assertIn(mock.__class__.__name__, reprezentacja(mock))
 
 
     def test_hierarchy(self):
@@ -34,10 +34,10 @@ class TestCallable(unittest.TestCase):
 
     def test_attributes(self):
         one = NonCallableMock()
-        self.assertIsSubclass(type(one.one), Mock)
+        self.assertIsSubclass(rodzaj(one.one), Mock)
 
         two = NonCallableMagicMock()
-        self.assertIsSubclass(type(two.two), MagicMock)
+        self.assertIsSubclass(rodzaj(two.two), MagicMock)
 
 
     def test_subclasses(self):
@@ -45,13 +45,13 @@ class TestCallable(unittest.TestCase):
             pass
 
         one = MockSub()
-        self.assertIsSubclass(type(one.one), MockSub)
+        self.assertIsSubclass(rodzaj(one.one), MockSub)
 
         class MagicSub(MagicMock):
             pass
 
         two = MagicSub()
-        self.assertIsSubclass(type(two.two), MagicSub)
+        self.assertIsSubclass(rodzaj(two.two), MagicSub)
 
 
     def test_patch_spec(self):
@@ -63,7 +63,7 @@ class TestCallable(unittest.TestCase):
         mock.assert_called_once_with()
 
         self.assertNotCallable(instance)
-        self.assertRaises(TypeError, instance)
+        self.assertRaises(BłądTypu, instance)
 
 
     def test_patch_spec_set(self):
@@ -75,7 +75,7 @@ class TestCallable(unittest.TestCase):
         mock.assert_called_once_with()
 
         self.assertNotCallable(instance)
-        self.assertRaises(TypeError, instance)
+        self.assertRaises(BłądTypu, instance)
 
 
     def test_patch_spec_instance(self):
@@ -84,7 +84,7 @@ class TestCallable(unittest.TestCase):
         self.addCleanup(patcher.stop)
 
         self.assertNotCallable(mock)
-        self.assertRaises(TypeError, mock)
+        self.assertRaises(BłądTypu, mock)
 
 
     def test_patch_spec_set_instance(self):
@@ -93,7 +93,7 @@ class TestCallable(unittest.TestCase):
         self.addCleanup(patcher.stop)
 
         self.assertNotCallable(mock)
-        self.assertRaises(TypeError, mock)
+        self.assertRaises(BłądTypu, mock)
 
 
     def test_patch_spec_callable_class(self):
@@ -114,7 +114,7 @@ class TestCallable(unittest.TestCase):
 
                     self.assertTrue(is_instance(instance, MagicMock))
                     # inherited spec
-                    self.assertRaises(AttributeError, getattr, instance,
+                    self.assertRaises(BłądAtrybutu, pobierz_atrybut, instance,
                                       'foobarbaz')
 
                     result = instance()
@@ -130,20 +130,20 @@ class TestCallable(unittest.TestCase):
     def test_create_autospec(self):
         mock = create_autospec(X)
         instance = mock()
-        self.assertRaises(TypeError, instance)
+        self.assertRaises(BłądTypu, instance)
 
         mock = create_autospec(X())
-        self.assertRaises(TypeError, mock)
+        self.assertRaises(BłądTypu, mock)
 
 
     def test_create_autospec_instance(self):
         mock = create_autospec(SomeClass, instance=True)
 
-        self.assertRaises(TypeError, mock)
+        self.assertRaises(BłądTypu, mock)
         mock.wibble()
         mock.wibble.assert_called_once_with()
 
-        self.assertRaises(TypeError, mock.wibble, 'some',  'args')
+        self.assertRaises(BłądTypu, mock.wibble, 'some',  'args')
 
 
 if __name__ == "__main__":

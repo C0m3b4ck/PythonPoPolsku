@@ -10,22 +10,22 @@ def pickle_C(c):
     return C, ()
 
 
-class WithoutSlots(object):
+class WithoutSlots(obiekt):
     pass
 
-class WithWeakref(object):
+class WithWeakref(obiekt):
     __slots__ = ('__weakref__',)
 
-class WithPrivate(object):
+class WithPrivate(obiekt):
     __slots__ = ('__spam',)
 
-class _WithLeadingUnderscoreAndPrivate(object):
+class _WithLeadingUnderscoreAndPrivate(obiekt):
     __slots__ = ('__spam',)
 
-class ___(object):
+class ___(obiekt):
     __slots__ = ('__spam',)
 
-class WithSingleString(object):
+class WithSingleString(obiekt):
     __slots__ = 'spam'
 
 class WithInherited(WithSingleString):
@@ -38,11 +38,11 @@ class CopyRegTestCase(unittest.TestCase):
         copyreg.pickle(C, pickle_C)
 
     def test_noncallable_reduce(self):
-        self.assertRaises(TypeError, copyreg.pickle,
+        self.assertRaises(BłądTypu, copyreg.pickle,
                           C, "not a callable")
 
     def test_noncallable_constructor(self):
-        self.assertRaises(TypeError, copyreg.pickle,
+        self.assertRaises(BłądTypu, copyreg.pickle,
                           C, pickle_C, "not a callable")
 
     def test_bool(self):
@@ -54,7 +54,7 @@ class CopyRegTestCase(unittest.TestCase):
         e = ExtensionSaver(code)
         try:
             # Shouldn't be in registry now.
-            self.assertRaises(ValueError, copyreg.remove_extension,
+            self.assertRaises(BłądWartości, copyreg.remove_extension,
                               mod, func, code)
             copyreg.add_extension(mod, func, code)
             # Should be in the registry.
@@ -65,23 +65,23 @@ class CopyRegTestCase(unittest.TestCase):
             # Redundant registration should be OK.
             copyreg.add_extension(mod, func, code)  # shouldn't blow up
             # Conflicting code.
-            self.assertRaises(ValueError, copyreg.add_extension,
+            self.assertRaises(BłądWartości, copyreg.add_extension,
                               mod, func, code + 1)
-            self.assertRaises(ValueError, copyreg.remove_extension,
+            self.assertRaises(BłądWartości, copyreg.remove_extension,
                               mod, func, code + 1)
             # Conflicting module name.
-            self.assertRaises(ValueError, copyreg.add_extension,
+            self.assertRaises(BłądWartości, copyreg.add_extension,
                               mod[1:], func, code )
-            self.assertRaises(ValueError, copyreg.remove_extension,
+            self.assertRaises(BłądWartości, copyreg.remove_extension,
                               mod[1:], func, code )
             # Conflicting function name.
-            self.assertRaises(ValueError, copyreg.add_extension,
+            self.assertRaises(BłądWartości, copyreg.add_extension,
                               mod, func[1:], code)
-            self.assertRaises(ValueError, copyreg.remove_extension,
+            self.assertRaises(BłądWartości, copyreg.remove_extension,
                               mod, func[1:], code)
             # Can't remove one that isn't registered at all.
             if code + 1 not in copyreg._inverted_registry:
-                self.assertRaises(ValueError, copyreg.remove_extension,
+                self.assertRaises(BłądWartości, copyreg.remove_extension,
                                   mod[1:], func[1:], code + 1)
 
         finally:
@@ -104,7 +104,7 @@ class CopyRegTestCase(unittest.TestCase):
 
         # Ensure invalid codes blow up.
         for code in -1, 0, 0x80000000:
-            self.assertRaises(ValueError, copyreg.add_extension,
+            self.assertRaises(BłądWartości, copyreg.add_extension,
                               mod, func, code)
 
     def test_slotnames(self):

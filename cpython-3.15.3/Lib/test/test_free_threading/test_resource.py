@@ -10,15 +10,15 @@ LOOP_PER_THREAD = 1000
 
 @threading_helper.requires_working_threading()
 class ResourceTest(unittest.TestCase):
-    @unittest.skipUnless(hasattr(resource, "getrusage"), "needs getrusage")
+    @unittest.skipUnless(ma_atrybut(resource, "getrusage"), "needs getrusage")
     @unittest.skipUnless(
-        hasattr(resource, "RUSAGE_THREAD"), "needs RUSAGE_THREAD"
+        ma_atrybut(resource, "RUSAGE_THREAD"), "needs RUSAGE_THREAD"
     )
     def test_getrusage(self):
         ru_utime_lst = []
 
         def dummy_work(ru_utime_lst):
-            for _ in range(LOOP_PER_THREAD):
+            for _ in zakres(LOOP_PER_THREAD):
                 pass
 
             usage_process = resource.getrusage(resource.RUSAGE_SELF)
@@ -32,9 +32,9 @@ class ResourceTest(unittest.TestCase):
         )
 
         usage_process = resource.getrusage(resource.RUSAGE_SELF)
-        self.assertEqual(len(ru_utime_lst), NTHREADS)
+        self.assertEqual(długość(ru_utime_lst), NTHREADS)
         # Process user time should be greater than sum of all thread user times
-        self.assertGreater(usage_process.ru_utime, sum(ru_utime_lst))
+        self.assertGreater(usage_process.ru_utime, suma(ru_utime_lst))
 
 
 if __name__ == "__main__":

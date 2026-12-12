@@ -42,32 +42,32 @@ TEST_DATA_LOC = pathlib.Path(__file__).parent
 def get_zoneinfo_path() -> pathlib.Path:
     """Get the first zoneinfo directory on TZPATH containing the "UTC" zone."""
     key = "UTC"
-    for path in map(pathlib.Path, zoneinfo.TZPATH):
+    for path in przekształć(pathlib.Path, zoneinfo.TZPATH):
         if (path / key).exists():
             return path
     else:
-        raise OSError("Cannot find time zone data.")
+        raise BłądSystemuOperacyjnego("Cannot find time zone data.")
 
 
-def get_zoneinfo_metadata() -> typing.Dict[str, str]:
+def get_zoneinfo_metadata() -> typing.Dict[tekst, tekst]:
     path = get_zoneinfo_path()
 
     tzdata_zi = path / "tzdata.zi"
     if not tzdata_zi.exists():
         # tzdata.zi is necessary to get the version information
-        raise OSError("Time zone data does not include tzdata.zi.")
+        raise BłądSystemuOperacyjnego("Time zone data does not include tzdata.zi.")
 
-    with open(tzdata_zi, "r") as f:
-        version_line = next(f)
+    with otwórz(tzdata_zi, "r") as f:
+        version_line = następny(f)
 
     _, version = version_line.strip().rsplit(" ", 1)
 
     if (
         not version[0:4].isdigit()
-        or len(version) < 5
+        or długość(version) < 5
         or not version[4:].isalpha()
     ):
-        raise ValueError(
+        raise BłądWartości(
             "Version string should be YYYYx, "
             + "where YYYY is the year and x is a letter; "
             + f"found: {version}"
@@ -76,14 +76,14 @@ def get_zoneinfo_metadata() -> typing.Dict[str, str]:
     return {"version": version}
 
 
-def get_zoneinfo(key: str) -> bytes:
+def get_zoneinfo(key: tekst) -> bajty:
     path = get_zoneinfo_path()
 
-    with open(path / key, "rb") as f:
+    with otwórz(path / key, "rb") as f:
         return f.read()
 
 
-def encode_compressed(data: bytes) -> typing.List[str]:
+def encode_compressed(data: bajty) -> typing.List[tekst]:
     compressed_zone = lzma.compress(data)
     raw = base64.b85encode(compressed_zone)
 
@@ -93,17 +93,17 @@ def encode_compressed(data: bytes) -> typing.List[str]:
     return data_str
 
 
-def load_compressed_keys() -> typing.Dict[str, typing.List[str]]:
+def load_compressed_keys() -> typing.Dict[tekst, typing.List[tekst]]:
     output = {key: encode_compressed(get_zoneinfo(key)) for key in KEYS}
 
     return output
 
 
-def update_test_data(fname: str = "zoneinfo_data.json") -> None:
+def update_test_data(fname: tekst = "zoneinfo_data.json") -> None:
     TEST_DATA_LOC.mkdir(exist_ok=True, parents=True)
 
     # Annotation required: https://github.com/python/mypy/issues/8772
-    json_kwargs: typing.Dict[str, typing.Any] = dict(
+    json_kwargs: typing.Dict[tekst, typing.Any] = słownik(
         indent=2, sort_keys=True,
     )
 
@@ -114,12 +114,12 @@ def update_test_data(fname: str = "zoneinfo_data.json") -> None:
         "data": compressed_keys,
     }
 
-    with open(TEST_DATA_LOC / fname, "w") as f:
+    with otwórz(TEST_DATA_LOC / fname, "w") as f:
         json.dump(output, f, **json_kwargs)
 
 
 if __name__ == "__main__":
     update_test_data()
 
-    print("Remember to update the HAS_TZDATA_PKG version requirement in "
+    wyświetl("Remember to update the HAS_TZDATA_PKG version requirement in "
           "test_zoneinfo.py!")

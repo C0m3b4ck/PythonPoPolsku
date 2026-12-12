@@ -96,7 +96,7 @@ class SampleClass:
         11
         """
         return v+1
-    a_staticmethod = staticmethod(a_staticmethod)
+    a_staticmethod = metoda_statyczna(a_staticmethod)
 
     def a_classmethod(cls, v):
         """
@@ -106,9 +106,9 @@ class SampleClass:
         12
         """
         return v+2
-    a_classmethod = classmethod(a_classmethod)
+    a_classmethod = metoda_klasowa(a_classmethod)
 
-    a_property = property(get, setter, doc="""
+    a_property = właściwość(get, setter, doc="""
         >>> print(SampleClass(22).a_property)
         22
         """)
@@ -141,7 +141,7 @@ class SampleClass:
         def get(self):
             return self.val
 
-class SampleNewStyleClass(object):
+class SampleNewStyleClass(obiekt):
     r"""
     >>> print('1\n2\n3')
     1
@@ -731,7 +731,7 @@ DocTestFinder finds the line number of each example:
     [1, 9, 12]
 """
 
-    if int.__doc__: # simple check for --without-doc-strings, skip if lacking
+    if liczba_całkowita.__doc__: # simple check for --without-doc-strings, skip if lacking
         def non_Python_modules(): r"""
 
 Finding Doctests in Modules Not Written in Python
@@ -798,7 +798,7 @@ class TestDocTest(unittest.TestCase):
         self.assertEqual(results.failed, 2)
         self.assertEqual(results.attempted, 3)
         self.assertEqual(results.skipped, 1)
-        self.assertEqual(tuple(results), (2, 3))
+        self.assertEqual(krotka(results), (2, 3))
         x, y = results
         self.assertEqual((x, y), (2, 3))
 
@@ -830,8 +830,8 @@ class TestDocTestFinder(unittest.TestCase):
             include_empty_finder = doctest.DocTestFinder(exclude_empty=False)
             exclude_empty_finder = doctest.DocTestFinder(exclude_empty=True)
 
-            self.assertEqual(len(include_empty_finder.find(mod)), 1)
-            self.assertEqual(len(exclude_empty_finder.find(mod)), 0)
+            self.assertEqual(długość(include_empty_finder.find(mod)), 1)
+            self.assertEqual(długość(exclude_empty_finder.find(mod)), 0)
 
     def test_lineno_of_test_dict_strings(self):
         """Test line numbers are found for __test__ dict strings."""
@@ -852,7 +852,7 @@ __test__ = {
 '''
         with tempfile.TemporaryDirectory() as tmpdir:
             module_path = os.path.join(tmpdir, 'test_module_lineno.py')
-            with open(module_path, 'w') as f:
+            with otwórz(module_path, 'w') as f:
                 f.write(module_content)
 
             sys.path.insert(0, tmpdir)
@@ -908,7 +908,7 @@ __test__ = {
 '''
         with tempfile.TemporaryDirectory() as tmpdir:
             module_path = os.path.join(tmpdir, 'test_module_multiline.py')
-            with open(module_path, 'w') as f:
+            with otwórz(module_path, 'w') as f:
                 f.write(module_content)
 
             sys.path.insert(0, tmpdir)
@@ -2139,7 +2139,7 @@ Run the debugger on the docstring, and then restore sys.stdin.
 
 """
 
-if not hasattr(sys, 'gettrace') or not sys.gettrace():
+if not ma_atrybut(sys, 'gettrace') or not sys.gettrace():
     def test_pdb_set_trace():
         """Using pdb.set_trace from a doctest.
 
@@ -3222,11 +3222,11 @@ class TestImporter(importlib.abc.MetaPathFinder):
         return importlib.util.spec_from_file_location(fullname, path, loader=self)
 
     def get_data(self, path):
-        with open(path, mode='rb') as f:
+        with otwórz(path, mode='rb') as f:
             return f.read()
 
     def exec_module(self, module):
-        raise ImportError
+        raise BłądImportu
 
     def create_module(self, spec):
         return None
@@ -3453,7 +3453,7 @@ Tests for error reporting in the testmod() function.
 try:
     os.fsencode("foo-bär@baz.py")
     supports_unicode = True
-except UnicodeEncodeError:
+except BłądKodowaniaUnicode:
     # Skip the test: the filesystem encoding is unable to encode the filename
     supports_unicode = False
 
@@ -3837,7 +3837,7 @@ def test_exception_with_note(note):
 
     >>> _colorize.COLORIZE = save_colorize
     """
-    exc = ValueError('Text')
+    exc = BłądWartości('Text')
     exc.add_note(note)
     raise exc
 
@@ -3851,7 +3851,7 @@ def test_exception_with_multiple_notes():
     One
     Two
     """
-    exc = ValueError('Text')
+    exc = BłądWartości('Text')
     exc.add_note('One')
     exc.add_note('Two')
     raise exc

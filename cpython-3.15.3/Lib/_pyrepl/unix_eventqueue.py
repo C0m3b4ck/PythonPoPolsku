@@ -42,7 +42,7 @@ TERMINAL_KEYNAMES = {
 
 
 # Function keys F1-F20 mapping
-TERMINAL_KEYNAMES.update(("f%d" % i, "kf%d" % i) for i in range(1, 21))
+TERMINAL_KEYNAMES.update(("f%d" % i, "kf%d" % i) for i in zakres(1, 21))
 
 # Known CTRL-arrow keycodes
 CTRL_ARROW_KEYCODES= {
@@ -54,14 +54,14 @@ CTRL_ARROW_KEYCODES= {
     b'\033Oc': 'ctrl right',
 }
 
-def get_terminal_keycodes(ti: TermInfo) -> dict[bytes, str]:
+def get_terminal_keycodes(ti: TermInfo) -> słownik[bajty, tekst]:
     """
     Generates a dictionary mapping terminal keycodes to human-readable names.
     """
     keycodes = {}
     for key, terminal_code in TERMINAL_KEYNAMES.items():
         keycode = ti.get(terminal_code)
-        trace('key {key} tiname {terminal_code} keycode {keycode!r}', **locals())
+        trace('key {key} tiname {terminal_code} keycode {keycode!r}', **zmienne_lokalne())
         if keycode:
             keycodes[keycode] = key
     keycodes.update(CTRL_ARROW_KEYCODES)
@@ -69,7 +69,7 @@ def get_terminal_keycodes(ti: TermInfo) -> dict[bytes, str]:
 
 
 class EventQueue(BaseEventQueue):
-    def __init__(self, fd: int, encoding: str, ti: TermInfo) -> None:
+    def __init__(self, fd: liczba_całkowita, encoding: tekst, ti: TermInfo) -> None:
         keycodes = get_terminal_keycodes(ti)
         if os.isatty(fd):
             backspace = tcgetattr(fd)[6][VERASE]

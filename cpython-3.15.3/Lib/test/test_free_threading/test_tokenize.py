@@ -18,14 +18,14 @@ class TestTokenize(unittest.TestCase):
         def next_token(it):
             while True:
                 try:
-                    r = next(it)
+                    r = następny(it)
                     tokens.append(tokenize.TokenInfo._make(r))
                     time.sleep(0.03)
-                except StopIteration:
+                except ZatrzymanieIteracji:
                     return
 
         threads = []
-        for _ in range(5):
+        for _ in zakres(5):
             threads.append(Thread(target=partial(next_token, it)))
 
         for thread in threads:

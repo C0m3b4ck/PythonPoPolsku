@@ -3,7 +3,7 @@
 
 from typing import Union, List
 
-ann = Union[List[str], int]
+ann = Union[List[tekst], liczba_całkowita]
 
 # mock typing._type_repr behaviour
 class A: ...
@@ -11,4 +11,4 @@ class A: ...
 A.__module__ = 'testModule.typing'
 A.__qualname__ = 'A'
 
-ann1 = Union[List[A], int]
+ann1 = Union[List[A], liczba_całkowita]

@@ -74,7 +74,7 @@ class ConfigDialogTest(unittest.TestCase):
                      'ApplyKeybindings', 'reset_help_menu_entries',
                      'update_cursor_blink'):
             with self.subTest(name=name):
-                getattr(self.instance, name).assert_called_once_with()
+                pobierz_atrybut(self.instance, name).assert_called_once_with()
 
 
 class ButtonTest(unittest.TestCase):
@@ -127,14 +127,14 @@ class FontPageTest(unittest.TestCase):
     options to changes and call set_samples, and that set_samples
     changes the font of both sample boxes.
     """
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         page = cls.page = dialog.fontpage
         dialog.note.select(page)
         page.set_samples = Func()  # Mask instance method.
         page.update()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.page.set_samples  # Unmask instance method.
 
@@ -230,7 +230,7 @@ class FontPageTest(unittest.TestCase):
         # not be defaults.
 
         default_font = idleConf.GetFont(root, 'main', 'EditorWindow')
-        default_size = str(default_font[1])
+        default_size = tekst(default_font[1])
         default_bold = default_font[2] == 'bold'
         d = self.page
         d.font_size.set(default_size)
@@ -240,7 +240,7 @@ class FontPageTest(unittest.TestCase):
         d.font_name.set('Test Font')
         expected = {'EditorWindow': {'font': 'Test Font',
                                      'font-size': default_size,
-                                     'font-bold': str(default_bold)}}
+                                     'font-bold': tekst(default_bold)}}
         self.assertEqual(mainpage, expected)
         self.assertEqual(d.set_samples.called, 1)
         changes.clear()
@@ -248,7 +248,7 @@ class FontPageTest(unittest.TestCase):
         d.font_size.set('20')
         expected = {'EditorWindow': {'font': 'Test Font',
                                      'font-size': '20',
-                                     'font-bold': str(default_bold)}}
+                                     'font-bold': tekst(default_bold)}}
         self.assertEqual(mainpage, expected)
         self.assertEqual(d.set_samples.called, 2)
         changes.clear()
@@ -256,13 +256,13 @@ class FontPageTest(unittest.TestCase):
         d.font_bold.set(not default_bold)
         expected = {'EditorWindow': {'font': 'Test Font',
                                      'font-size': '20',
-                                     'font-bold': str(not default_bold)}}
+                                     'font-bold': tekst(not default_bold)}}
         self.assertEqual(mainpage, expected)
         self.assertEqual(d.set_samples.called, 3)
 
     def test_set_samples(self):
         d = self.page
-        self.addCleanup(setattr, d, 'set_samples', Func())  # Re-mask for other tests.
+        self.addCleanup(ustaw_atrybut, d, 'set_samples', Func())  # Re-mask for other tests.
         del d.set_samples  # Unmask method for test
         orig_samples = d.font_sample, d.highlight_sample
         d.font_sample, d.highlight_sample = {}, {}
@@ -285,7 +285,7 @@ class HighPageTest(unittest.TestCase):
     options to changes and that themes work correctly.
     """
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         page = cls.page = dialog.highpage
         dialog.note.select(page)
@@ -295,7 +295,7 @@ class HighPageTest(unittest.TestCase):
         page.set_color_sample = Func()
         page.update()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         d = cls.page
         del d.set_theme_type, d.paint_theme_sample
@@ -465,7 +465,7 @@ class HighPageTest(unittest.TestCase):
                 eq(d.highlight_target.get(), elem[tag])
                 count += 1
                 eq(d.set_highlight_target.called, count)
-            except IndexError:
+            except BłądIndeksu:
                 pass  # Skip unused theme_elements tag, like 'sel'.
 
     def test_highlight_sample_double_click(self):
@@ -482,7 +482,7 @@ class HighPageTest(unittest.TestCase):
         hs.event_generate('<Enter>', x=0, y=0)
         hs.event_generate('<Motion>', x=0, y=0)
         # Double click is a sequence of two clicks in a row.
-        for _ in range(2):
+        for _ in zakres(2):
             hs.event_generate('<ButtonPress-1>', x=0, y=0)
             hs.event_generate('<ButtonRelease-1>', x=0, y=0)
 
@@ -513,7 +513,7 @@ class HighPageTest(unittest.TestCase):
     def test_set_theme_type(self):
         eq = self.assertEqual
         d = self.page
-        self.addCleanup(setattr, d, 'set_theme_type', Func())  # Re-mask method.
+        self.addCleanup(ustaw_atrybut, d, 'set_theme_type', Func())  # Re-mask method.
         del d.set_theme_type
 
         # Builtin theme selected.
@@ -655,7 +655,7 @@ class HighPageTest(unittest.TestCase):
     def test_set_highlight_target(self):
         eq = self.assertEqual
         d = self.page
-        self.addCleanup(setattr, d, 'set_highlight_target', Func())  # Re-mask method.
+        self.addCleanup(ustaw_atrybut, d, 'set_highlight_target', Func())  # Re-mask method.
         del d.set_highlight_target
 
         # Target is cursor.
@@ -684,7 +684,7 @@ class HighPageTest(unittest.TestCase):
 
     def test_set_color_sample(self):
         d = self.page
-        self.addCleanup(setattr, d, 'set_color_sample', Func())  # Re-mask method.
+        self.addCleanup(ustaw_atrybut, d, 'set_color_sample', Func())  # Re-mask method.
         del d.set_color_sample
         d.highlight_target.set('Selected Text')
         d.fg_bg_toggle.set(True)
@@ -792,14 +792,14 @@ class KeysPageTest(unittest.TestCase):
     options to changes and that key sets works correctly.
     """
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         page = cls.page = dialog.keyspage
         dialog.note.select(page)
         page.set_keys_type = Func()
         page.load_keys_list = Func()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         page = cls.page
         del page.set_keys_type, page.load_keys_list
@@ -947,7 +947,7 @@ class KeysPageTest(unittest.TestCase):
     def test_set_keys_type(self):
         eq = self.assertEqual
         d = self.page
-        self.addCleanup(setattr, d, 'set_keys_type', Func())  # Re-mask method.
+        self.addCleanup(ustaw_atrybut, d, 'set_keys_type', Func())  # Re-mask method.
         del d.set_keys_type
 
         # Builtin keyset selected.
@@ -1105,7 +1105,7 @@ class KeysPageTest(unittest.TestCase):
         eq = self.assertEqual
         d = self.page
         gks = idleConf.GetKeySet = Func()
-        self.addCleanup(setattr, d, 'load_keys_list', Func())  # Re-mask method.
+        self.addCleanup(ustaw_atrybut, d, 'load_keys_list', Func())  # Re-mask method.
         del d.load_keys_list
         b = d.bindingslist
 
@@ -1213,7 +1213,7 @@ class WinPageTest(unittest.TestCase):
     Test that widget actions set vars, that var changes add
     options to changes.
     """
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         page = cls.page = dialog.winpage
         dialog.note.select(page)
@@ -1294,7 +1294,7 @@ class ShedPageTest(unittest.TestCase):
     Test that widget actions set vars, that var changes add
     options to changes.
     """
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         page = cls.page = dialog.shedpage
         dialog.note.select(page)
@@ -1332,7 +1332,7 @@ class ExtPageTest(unittest.TestCase):
     saves the changed ones to the user config file.  ZzDummy is the
     only extension shipped with IDLE.
     """
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         page = cls.page = dialog.extpage
         dialog.note.select(page)
@@ -1348,7 +1348,7 @@ class ExtPageTest(unittest.TestCase):
     def test_load_extensions(self):
         eq = self.assertEqual
         extensions = self.page.extensions
-        eq(list(extensions), sorted(idleConf.GetExtensions(active_only=False)))
+        eq(lista(extensions), posortuj(idleConf.GetExtensions(active_only=False)))
         opts = extensions['ZzDummy']
         # The 'enable' options come first, the others follow, both sorted.
         eq([opt['name'] for opt in opts],
@@ -1358,7 +1358,7 @@ class ExtPageTest(unittest.TestCase):
         eq([opt['value'] for opt in opts], [False, True, False, 'Z'])
         for opt in opts:
             with self.subTest(name=opt['name']):
-                eq(opt['var'].get(), str(opt['value']))
+                eq(opt['var'].get(), tekst(opt['value']))
 
     def test_load_extensions_enable_first(self):
         # The 'enable' options come first even if they sort last.
@@ -1445,7 +1445,7 @@ class ExtPageTest(unittest.TestCase):
 
 class HelpSourceTest(unittest.TestCase):
     """Test that the help source list works correctly."""
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         page = dialog.extpage
         dialog.note.select(page)
@@ -1454,7 +1454,7 @@ class HelpSourceTest(unittest.TestCase):
         frame.upc = frame.update_help_changes = Func()
         frame.update()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         frame = cls.frame
         del frame.set, frame.set_add_delete_state
@@ -1503,7 +1503,7 @@ class HelpSourceTest(unittest.TestCase):
         # Call with 0 items, 1 unselected item, 1 selected item.
         eq = self.assertEqual
         fr = self.frame
-        self.addCleanup(setattr, fr, 'set_add_delete_state', Func())  # Re-mask method.
+        self.addCleanup(ustaw_atrybut, fr, 'set_add_delete_state', Func())  # Re-mask method.
         del fr.set_add_delete_state  # Unmask method.
         sad = fr.set_add_delete_state
         h = fr.helplist
@@ -1536,7 +1536,7 @@ class HelpSourceTest(unittest.TestCase):
 
         hs.result = ''
         fr.helplist_item_add()
-        self.assertTrue(list(fr.helplist.get(0, 'end')) ==
+        self.assertTrue(lista(fr.helplist.get(0, 'end')) ==
                         fr.user_helplist == [])
         self.assertFalse(fr.upc.called)
 
@@ -1619,7 +1619,7 @@ class HelpSourceTest(unittest.TestCase):
 
     def test_update_help_changes(self):
         fr = self.frame
-        self.addCleanup(setattr, fr, 'update_help_changes', Func())  # Re-mask method.
+        self.addCleanup(ustaw_atrybut, fr, 'update_help_changes', Func())  # Re-mask method.
         del fr.update_help_changes
         fr.user_helplist.clear()
         fr.user_helplist.append(('name1', 'file1'))
@@ -1632,13 +1632,13 @@ class HelpSourceTest(unittest.TestCase):
 
 class VarTraceTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.tracers = configdialog.VarTrace()
         cls.iv = IntVar(root)
         cls.bv = BooleanVar(root)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.tracers, cls.iv, cls.bv
 
@@ -1692,7 +1692,7 @@ class VarTraceTest(unittest.TestCase):
 
     def test_make_callback(self):
         cb = self.tracers.make_callback(self.iv, ('main', 'section', 'option'))
-        self.assertTrue(callable(cb))
+        self.assertTrue(wywoływalny(cb))
         self.iv.set(42)
         # Not attached, so set didn't invoke the callback.
         self.assertNotIn('section', changes['main'])

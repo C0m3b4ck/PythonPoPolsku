@@ -34,27 +34,27 @@ class ObjectTreeItem(TreeItem):
         return self.setfunction is not None
     def SetText(self, text):
         try:
-            value = eval(text)
+            value = oblicz(text)
             self.setfunction(value)
         except:
             pass
         else:
             self.object = value
     def IsExpandable(self):
-        return not not dir(self.object)
+        return not not spis_atrybutów(self.object)
     def GetSubList(self):
-        keys = dir(self.object)
+        keys = spis_atrybutów(self.object)
         sublist = []
         for key in keys:
             try:
-                value = getattr(self.object, key)
-            except AttributeError:
+                value = pobierz_atrybut(self.object, key)
+            except BłądAtrybutu:
                 continue
             item = make_objecttreeitem(
-                str(key) + " =",
+                tekst(key) + " =",
                 value,
                 lambda value, key=key, object_=self.object:
-                    setattr(object_, key, value))
+                    ustaw_atrybut(object_, key, value))
             sublist.append(item)
         return sublist
 
@@ -63,7 +63,7 @@ class ClassTreeItem(ObjectTreeItem):
         return True
     def GetSubList(self):
         sublist = ObjectTreeItem.GetSubList(self)
-        if len(self.object.__bases__) == 1:
+        if długość(self.object.__bases__) == 1:
             item = make_objecttreeitem("__bases__[0] =",
                 self.object.__bases__[0])
         else:
@@ -77,15 +77,15 @@ class AtomicObjectTreeItem(ObjectTreeItem):
 
 class SequenceTreeItem(ObjectTreeItem):
     def IsExpandable(self):
-        return len(self.object) > 0
+        return długość(self.object) > 0
     def keys(self):
-        return range(len(self.object))
+        return zakres(długość(self.object))
     def GetSubList(self):
         sublist = []
         for key in self.keys():
             try:
                 value = self.object[key]
-            except KeyError:
+            except BłądKlucza:
                 continue
             def setfunction(value, key=key, object_=self.object):
                 object_[key] = value
@@ -96,7 +96,7 @@ class SequenceTreeItem(ObjectTreeItem):
 class DictTreeItem(SequenceTreeItem):
     def keys(self):
         # TODO return sorted(self.object)
-        keys = list(self.object)
+        keys = lista(self.object)
         try:
             keys.sort()
         except:
@@ -104,17 +104,17 @@ class DictTreeItem(SequenceTreeItem):
         return keys
 
 dispatch = {
-    int: AtomicObjectTreeItem,
-    float: AtomicObjectTreeItem,
-    str: AtomicObjectTreeItem,
-    tuple: SequenceTreeItem,
-    list: SequenceTreeItem,
-    dict: DictTreeItem,
-    type: ClassTreeItem,
+    liczba_całkowita: AtomicObjectTreeItem,
+    liczba_zmiennoprzecinkowa: AtomicObjectTreeItem,
+    tekst: AtomicObjectTreeItem,
+    krotka: SequenceTreeItem,
+    lista: SequenceTreeItem,
+    słownik: DictTreeItem,
+    rodzaj: ClassTreeItem,
 }
 
 def make_objecttreeitem(labeltext, object_, setfunction=None):
-    t = type(object_)
+    t = rodzaj(object_)
     if t in dispatch:
         c = dispatch[t]
     else:
@@ -127,7 +127,7 @@ def _debug_object_browser(parent):  # htest #
     from tkinter import Toplevel
     top = Toplevel(parent)
     top.title("Test debug object browser")
-    x, y = map(int, parent.geometry().split('+')[1:])
+    x, y = przekształć(liczba_całkowita, parent.geometry().split('+')[1:])
     top.geometry("+%d+%d" % (x + 100, y + 175))
     top.configure(bd=0, bg="yellow")
     top.focus_set()

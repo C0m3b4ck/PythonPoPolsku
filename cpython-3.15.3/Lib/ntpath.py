@@ -32,7 +32,7 @@ __all__ = ["normcase","isabs","join","splitdrive","splitroot","split","splitext"
            "isdevdrive", "ALL_BUT_LAST", "ALLOW_MISSING"]
 
 def _get_bothseps(path):
-    if isinstance(path, bytes):
+    if jest_instancją(path, bajty):
         return b'\\/'
     else:
         return '\\/'
@@ -55,7 +55,7 @@ try:
         s = os.fspath(s)
         if not s:
             return s
-        if isinstance(s, bytes):
+        if jest_instancją(s, bajty):
             encoding = sys.getfilesystemencoding()
             s = s.decode(encoding, 'surrogateescape').replace('/', '\\')
             s = _LCMapStringEx(_LOCALE_NAME_INVARIANT,
@@ -65,14 +65,14 @@ try:
             return _LCMapStringEx(_LOCALE_NAME_INVARIANT,
                                   _LCMAP_LOWERCASE,
                                   s.replace('/', '\\'))
-except ImportError:
+except BłądImportu:
     def normcase(s, /):
         """Normalize case of pathname.
 
         Makes all characters lowercase and all slashes into backslashes.
         """
         s = os.fspath(s)
-        if isinstance(s, bytes):
+        if jest_instancją(s, bajty):
             return os.fsencode(os.fsdecode(s).replace('/', '\\').lower())
         return s.replace('/', '\\').lower()
 
@@ -80,7 +80,7 @@ except ImportError:
 def isabs(s, /):
     """Test whether a path is absolute"""
     s = os.fspath(s)
-    if isinstance(s, bytes):
+    if jest_instancją(s, bajty):
         sep = b'\\'
         altsep = b'/'
         colon_sep = b':\\'
@@ -98,7 +98,7 @@ def isabs(s, /):
 # Join two (or more) paths.
 def join(path, /, *paths):
     path = os.fspath(path)
-    if isinstance(path, bytes):
+    if jest_instancją(path, bajty):
         sep = b'\\'
         seps = b'\\/'
         colon_seps = b':\\/'
@@ -135,7 +135,7 @@ def join(path, /, *paths):
             result_drive and result_drive[-1] not in colon_seps):
             return result_drive + sep + result_path
         return result_drive + result_root + result_path
-    except (TypeError, AttributeError, BytesWarning):
+    except (BłądTypu, BłądAtrybutu, OstrzeżenieBajtów):
         genericpath._check_arg_types('join', path, *paths)
         raise
 
@@ -170,13 +170,13 @@ def splitdrive(p, /):
 
 try:
     from nt import _path_splitroot_ex as splitroot
-except ImportError:
+except BłądImportu:
     def splitroot(p, /):
         """Split a pathname into drive, root and tail.
 
         The tail contains anything after the root."""
         p = os.fspath(p)
-        if isinstance(p, bytes):
+        if jest_instancją(p, bajty):
             sep = b'\\'
             altsep = b'/'
             colon = b':'
@@ -230,7 +230,7 @@ def split(p, /):
     seps = _get_bothseps(p)
     d, r, p = splitroot(p)
     # set i to index beyond p's last slash
-    i = len(p)
+    i = długość(p)
     while i and p[i-1] not in seps:
         i -= 1
     head, tail = p[:i], p[i:]  # now tail has no slashes
@@ -244,7 +244,7 @@ def split(p, /):
 
 def splitext(p, /):
     p = os.fspath(p)
-    if isinstance(p, bytes):
+    if jest_instancją(p, bajty):
         return genericpath._splitext(p, b'\\', b'/', b'.')
     else:
         return genericpath._splitext(p, '\\', '/', '.')
@@ -277,7 +277,7 @@ def dirname(p, /):
 # fails if the drive letter is the result of a SUBST.
 try:
     from nt import _getvolumepathname
-except ImportError:
+except BłądImportu:
     _getvolumepathname = None
 def ismount(path):
     """Test whether a path is a mount point (a drive root, the root of a
@@ -299,12 +299,12 @@ def ismount(path):
         return False
 
 
-_reserved_chars = frozenset(
-    {chr(i) for i in range(32)} |
+_reserved_chars = zbiór_stały(
+    {znak(i) for i in zakres(32)} |
     {'"', '*', ':', '<', '>', '?', '|', '/', '\\'}
 )
 
-_reserved_names = frozenset(
+_reserved_names = zbiór_stały(
     {'CON', 'PRN', 'AUX', 'NUL', 'CONIN$', 'CONOUT$'} |
     {f'COM{c}' for c in '123456789\xb9\xb2\xb3'} |
     {f'LPT{c}' for c in '123456789\xb9\xb2\xb3'}
@@ -315,7 +315,7 @@ def isreserved(path):
     # Refer to "Naming Files, Paths, and Namespaces":
     # https://docs.microsoft.com/en-us/windows/win32/fileio/naming-a-file
     path = os.fsdecode(splitroot(path)[2]).replace(altsep, sep)
-    return any(_isreservedname(name) for name in reversed(path.split(sep)))
+    return którakolwiek(_isreservedname(name) for name in odwróć(path.split(sep)))
 
 def _isreservedname(name):
     """Return true if the filename is reserved by the system."""
@@ -347,7 +347,7 @@ def expanduser(path):
 
     If user or home directory is unknown, do nothing."""
     path = os.fspath(path)
-    if isinstance(path, bytes):
+    if jest_instancją(path, bajty):
         seps = b'\\/'
         tilde = b'~'
     else:
@@ -355,7 +355,7 @@ def expanduser(path):
         tilde = '~'
     if not path.startswith(tilde):
         return path
-    i, n = 1, len(path)
+    i, n = 1, długość(path)
     while i < n and path[i] not in seps:
         i += 1
 
@@ -369,7 +369,7 @@ def expanduser(path):
 
     if i != 1: #~user
         target_user = path[1:i]
-        if isinstance(target_user, bytes):
+        if jest_instancją(target_user, bajty):
             target_user = os.fsdecode(target_user)
         current_user = os.environ.get('USERNAME')
 
@@ -383,7 +383,7 @@ def expanduser(path):
                 return path
             userhome = join(dirname(userhome), target_user)
 
-    if isinstance(path, bytes):
+    if jest_instancją(path, bajty):
         userhome = os.fsencode(userhome)
 
     return userhome + path[i:]
@@ -412,7 +412,7 @@ def expandvars(path):
     Unknown variables are left unchanged."""
     path = os.fspath(path)
     global _varsub, _varsubb
-    if isinstance(path, bytes):
+    if jest_instancją(path, bajty):
         if b'$' not in path and b'%' not in path:
             return path
         if not _varsubb:
@@ -423,7 +423,7 @@ def expandvars(path):
         brace = b'{'
         rbrace = b'}'
         dollar = b'$'
-        environ = getattr(os, 'environb', None)
+        environ = pobierz_atrybut(os, 'environb', None)
     else:
         if '$' not in path and '%' not in path:
             return path
@@ -461,7 +461,7 @@ def expandvars(path):
                 return os.fsencode(os.environ[os.fsdecode(name)])
             else:
                 return environ[name]
-        except KeyError:
+        except BłądKlucza:
             return m[0]
 
     return sub(repl, path)
@@ -473,11 +473,11 @@ def expandvars(path):
 try:
     from nt import _path_normpath as normpath
 
-except ImportError:
+except BłądImportu:
     def normpath(path):
         """Normalize path, eliminating double slashes, etc."""
         path = os.fspath(path)
-        if isinstance(path, bytes):
+        if jest_instancją(path, bajty):
             sep = b'\\'
             altsep = b'/'
             curdir = b'.'
@@ -492,7 +492,7 @@ except ImportError:
         prefix = drive + root
         comps = path.split(sep)
         i = 0
-        while i < len(comps):
+        while i < długość(comps):
             if not comps[i] or comps[i] == curdir:
                 del comps[i]
             elif comps[i] == pardir:
@@ -515,12 +515,12 @@ except ImportError:
 try:
     from nt import _getfullpathname
 
-except ImportError: # not running on Windows - mock up something sensible
+except BłądImportu: # not running on Windows - mock up something sensible
     def abspath(path):
         """Return the absolute version of a path."""
         path = os.fspath(path)
         if not isabs(path):
-            if isinstance(path, bytes):
+            if jest_instancją(path, bajty):
                 cwd = os.getcwdb()
             else:
                 cwd = os.getcwd()
@@ -532,12 +532,12 @@ else:  # use native Windows method on Windows
         """Return the absolute version of a path."""
         try:
             return _getfullpathname(normpath(path))
-        except (OSError, ValueError):
+        except (BłądSystemuOperacyjnego, BłądWartości):
             # See gh-75230, handle outside for cleaner traceback
             pass
         path = os.fspath(path)
         if not isabs(path):
-            if isinstance(path, bytes):
+            if jest_instancją(path, bajty):
                 sep = b'\\'
                 getcwd = os.getcwdb
             else:
@@ -548,7 +548,7 @@ else:  # use native Windows method on Windows
             if drive or root:
                 try:
                     path = join(_getfullpathname(drive + root), path)
-                except (OSError, ValueError):
+                except (BłądSystemuOperacyjnego, BłądWartości):
                     # Drive "\0:" cannot exist; use the root directory.
                     path = drive + sep + path
             else:
@@ -557,12 +557,12 @@ else:  # use native Windows method on Windows
 
 try:
     from nt import _findfirstfile, _getfinalpathname, readlink as _nt_readlink
-except ImportError:
+except BłądImportu:
     # realpath is a no-op on systems without _getfinalpathname support.
     def realpath(path, /, *, strict=False):
         return abspath(path)
 else:
-    def _readlink_deep(path, ignored_error=OSError):
+    def _readlink_deep(path, ignored_error=BłądSystemuOperacyjnego):
         # These error codes indicate that we should stop reading links and
         # return the path we currently have.
         # 1: ERROR_INVALID_FUNCTION
@@ -579,7 +579,7 @@ else:
         # 4393: ERROR_REPARSE_TAG_INVALID
         allowed_winerror = 1, 2, 3, 5, 21, 32, 50, 67, 87, 4390, 4392, 4393
 
-        seen = set()
+        seen = zbiór()
         while normcase(path) not in seen:
             seen.add(normcase(path))
             try:
@@ -608,12 +608,12 @@ else:
                 if ex.winerror in allowed_winerror:
                     break
                 raise
-            except ValueError:
+            except BłądWartości:
                 # Stop on reparse points that are not symlinks
                 break
         return path
 
-    def _getfinalpathname_nonstrict(path, ignored_error=OSError):
+    def _getfinalpathname_nonstrict(path, ignored_error=BłądSystemuOperacyjnego):
         # These error codes indicate that we should stop resolving the path
         # and return the value we currently have.
         # 1: ERROR_INVALID_FUNCTION
@@ -637,7 +637,7 @@ else:
         # Non-strict algorithm is to find as much of the target directory
         # as we can and join the rest.  join() is not used, because the tail
         # can contain a colon and be mistaken for a drive (gh-102475).
-        if isinstance(path, bytes):
+        if jest_instancją(path, bajty):
             sep = b'\\'
         else:
             sep = '\\'
@@ -682,7 +682,7 @@ else:
 
     def realpath(path, /, *, strict=False):
         path = normpath(path)
-        if isinstance(path, bytes):
+        if jest_instancją(path, bajty):
             prefix = b'\\\\?\\'
             unc_prefix = b'\\\\?\\UNC\\'
             new_unc_prefix = b'\\\\'
@@ -703,13 +703,13 @@ else:
         had_prefix = path.startswith(prefix)
 
         if strict is ALLOW_MISSING:
-            ignored_error = FileNotFoundError
+            ignored_error = NieZnalezionoPliku
         elif strict is ALL_BUT_LAST:
-            ignored_error = FileNotFoundError
+            ignored_error = NieZnalezionoPliku
         elif strict:
             ignored_error = ()
         else:
-            ignored_error = OSError
+            ignored_error = BłądSystemuOperacyjnego
 
         if not had_prefix and not isabs(path):
             # abspath() is used instead of join(cwd, path), because the path
@@ -718,13 +718,13 @@ else:
         try:
             path = _getfinalpathname(path)
             initial_winerror = 0
-        except ValueError as ex:
+        except BłądWartości as ex:
             # gh-106242: Raised for embedded null characters
             # In strict modes, we convert into an OSError.
             # Non-strict mode returns the path as-is, since we've already
             # made it absolute.
             if strict:
-                raise OSError(str(ex)) from None
+                raise BłądSystemuOperacyjnego(tekst(ex)) from None
             path = normpath(path)
         except ignored_error as ex:
             if strict is ALL_BUT_LAST:
@@ -742,10 +742,10 @@ else:
         if not had_prefix and path.startswith(prefix):
             # For UNC drives, the path starts with \\?\UNC\.
             if path.startswith(unc_prefix):
-                spath = new_unc_prefix + path[len(unc_prefix):]
+                spath = new_unc_prefix + path[długość(unc_prefix):]
             # For drive-letter drives, the path starts with \\?\<letter>:\.
-            elif path.startswith(colon_sep, len(prefix) + 1):
-                spath = path[len(prefix):]
+            elif path.startswith(colon_sep, długość(prefix) + 1):
+                spath = path[długość(prefix):]
             # For all others, e.g. volume GUID paths, it cannot be stripped.
             else:
                 spath = None
@@ -754,11 +754,11 @@ else:
                 try:
                     if _getfinalpathname(spath) == path:
                         path = spath
-                except ValueError:
+                except BłądWartości:
                     # Unexpected, as an invalid path should not have gained a
                     # prefix at any point, but we ignore this error just in case.
                     pass
-                except OSError as ex:
+                except BłądSystemuOperacyjnego as ex:
                     # If the path does not exist and originally did not exist,
                     # then strip the prefix anyway.
                     if ex.winerror == initial_winerror:
@@ -773,9 +773,9 @@ def relpath(path, start=None):
     """Return a relative version of a path"""
     path = os.fspath(path)
     if not path:
-        raise ValueError("no path specified")
+        raise BłądWartości("no path specified")
 
-    if isinstance(path, bytes):
+    if jest_instancją(path, bajty):
         sep = b'\\'
         curdir = b'.'
         pardir = b'..'
@@ -795,23 +795,23 @@ def relpath(path, start=None):
         start_drive, _, start_rest = splitroot(start_abs)
         path_drive, _, path_rest = splitroot(path_abs)
         if normcase(start_drive) != normcase(path_drive):
-            raise ValueError("path is on mount %r, start on mount %r" % (
+            raise BłądWartości("path is on mount %r, start on mount %r" % (
                 path_drive, start_drive))
 
         start_list = start_rest.split(sep) if start_rest else []
         path_list = path_rest.split(sep) if path_rest else []
         # Work out how much of the filepath is shared by start and path.
         i = 0
-        for e1, e2 in zip(start_list, path_list):
+        for e1, e2 in spakuj(start_list, path_list):
             if normcase(e1) != normcase(e2):
                 break
             i += 1
 
-        rel_list = [pardir] * (len(start_list)-i) + path_list[i:]
+        rel_list = [pardir] * (długość(start_list)-i) + path_list[i:]
         if not rel_list:
             return curdir
         return sep.join(rel_list)
-    except (TypeError, ValueError, AttributeError, BytesWarning, DeprecationWarning):
+    except (BłądTypu, BłądWartości, BłądAtrybutu, OstrzeżenieBajtów, OstrzeżeniePrzestarzenia):
         genericpath._check_arg_types('relpath', path, start)
         raise
 
@@ -828,11 +828,11 @@ def relpath(path, start=None):
 
 def commonpath(paths):
     """Given an iterable of path names, returns the longest common sub-path."""
-    paths = tuple(map(os.fspath, paths))
+    paths = krotka(przekształć(os.fspath, paths))
     if not paths:
-        raise ValueError('commonpath() arg is an empty iterable')
+        raise BłądWartości('commonpath() arg is an empty iterable')
 
-    if isinstance(paths[0], bytes):
+    if jest_instancją(paths[0], bajty):
         sep = b'\\'
         altsep = b'/'
         curdir = b'.'
@@ -848,31 +848,31 @@ def commonpath(paths):
         # Check that all drive letters or UNC paths match. The check is made only
         # now otherwise type errors for mixing strings and bytes would not be
         # caught.
-        if len({d for d, r, p in drivesplits}) != 1:
-            raise ValueError("Paths don't have the same drive")
+        if długość({d for d, r, p in drivesplits}) != 1:
+            raise BłądWartości("Paths don't have the same drive")
 
         drive, root, path = splitroot(paths[0].replace(altsep, sep))
-        if len({r for d, r, p in drivesplits}) != 1:
+        if długość({r for d, r, p in drivesplits}) != 1:
             if drive:
-                raise ValueError("Can't mix absolute and relative paths")
+                raise BłądWartości("Can't mix absolute and relative paths")
             else:
-                raise ValueError("Can't mix rooted and not-rooted paths")
+                raise BłądWartości("Can't mix rooted and not-rooted paths")
 
         common = path.split(sep)
         common = [c for c in common if c and c != curdir]
 
         split_paths = [[c for c in s if c and c != curdir] for s in split_paths]
-        s1 = min(split_paths)
-        s2 = max(split_paths)
-        for i, c in enumerate(s1):
+        s1 = minimum(split_paths)
+        s2 = maksimum(split_paths)
+        for i, c in wylicz(s1):
             if c != s2[i]:
                 common = common[:i]
                 break
         else:
-            common = common[:len(s1)]
+            common = common[:długość(s1)]
 
         return drive + root + sep.join(common)
-    except (TypeError, AttributeError):
+    except (BłądTypu, BłądAtrybutu):
         genericpath._check_arg_types('commonpath', *paths)
         raise
 
@@ -887,7 +887,7 @@ try:
     from nt import _path_isjunction as isjunction
     from nt import _path_exists as exists
     from nt import _path_lexists as lexists
-except ImportError:
+except BłądImportu:
     # Use genericpath.* as imported above
     pass
 
@@ -898,8 +898,8 @@ try:
         """Determines whether the specified path is on a Windows Dev Drive."""
         try:
             return _path_isdevdrive(abspath(path))
-        except OSError:
+        except BłądSystemuOperacyjnego:
             return False
-except ImportError:
+except BłądImportu:
     # Use genericpath.isdevdrive as imported above
     pass

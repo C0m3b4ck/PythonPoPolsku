@@ -12,7 +12,7 @@ import threading
 __all__ = ["Error", "open", "open_new", "open_new_tab", "get", "register"]
 
 
-class Error(Exception):
+class Error(Wyjątek):
     pass
 
 
@@ -60,7 +60,7 @@ def get(using=None):
             # User gave us a browser name or path.
             try:
                 command = _browsers[browser.lower()]
-            except KeyError:
+            except BłądKlucza:
                 command = _synthesize(browser)
             if command[1] is not None:
                 return command[1]
@@ -130,7 +130,7 @@ def _synthesize(browser, *, preferred=False):
     name = os.path.basename(cmd)
     try:
         command = _browsers[name.lower()]
-    except KeyError:
+    except BłądKlucza:
         return [None, None]
     # now attempt to clone to fit the new name:
     controller = command[1]
@@ -156,7 +156,7 @@ class BaseBrowser:
         self.basename = name
 
     def open(self, url, new=0, autoraise=True):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def open_new(self, url):
         return self.open(url, 1)
@@ -164,11 +164,11 @@ class BaseBrowser:
     def open_new_tab(self, url):
         return self.open(url, 2)
 
-    @staticmethod
+    @metoda_statyczna
     def _check_url(url):
         """Ensures that the URL is safe to pass to subprocesses as a parameter"""
         if url and url.lstrip().startswith("-"):
-            raise ValueError(f"Invalid URL (leading dash disallowed): {url!r}")
+            raise BłądWartości(f"Invalid URL (leading dash disallowed): {url!r}")
 
 
 class GenericBrowser(BaseBrowser):
@@ -176,7 +176,7 @@ class GenericBrowser(BaseBrowser):
        and without remote functionality."""
 
     def __init__(self, name):
-        if isinstance(name, str):
+        if jest_instancją(name, tekst):
             self.name = name
             self.args = ["%s"]
         else:
@@ -196,7 +196,7 @@ class GenericBrowser(BaseBrowser):
             else:
                 p = subprocess.Popen(cmdline, close_fds=True)
             return not p.wait()
-        except OSError:
+        except BłądSystemuOperacyjnego:
             return False
 
 
@@ -216,7 +216,7 @@ class BackgroundBrowser(GenericBrowser):
                 p = subprocess.Popen(cmdline, close_fds=True,
                                      start_new_session=True)
             return p.poll() is None
-        except OSError:
+        except BłądSystemuOperacyjnego:
             return False
 
 
@@ -241,7 +241,7 @@ class UnixBrowser(BaseBrowser):
         raise_opt = []
         if remote and self.raise_opts:
             # use autoraise argument only for remote invocation
-            autoraise = int(autoraise)
+            autoraise = liczba_całkowita(autoraise)
             opt = self.raise_opts[autoraise]
             if opt:
                 raise_opt = [opt]
@@ -381,7 +381,7 @@ class Konqueror(BaseBrowser):
             p = subprocess.Popen(["kfmclient", action, url],
                                  close_fds=True, stdin=devnull,
                                  stdout=devnull, stderr=devnull)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             # fall through to next variant
             pass
         else:
@@ -394,7 +394,7 @@ class Konqueror(BaseBrowser):
                                  close_fds=True, stdin=devnull,
                                  stdout=devnull, stderr=devnull,
                                  start_new_session=True)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             # fall through to next variant
             pass
         else:
@@ -407,7 +407,7 @@ class Konqueror(BaseBrowser):
                                  close_fds=True, stdin=devnull,
                                  stdout=devnull, stderr=devnull,
                                  start_new_session=True)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             return False
         else:
             return p.poll() is None
@@ -541,8 +541,8 @@ def register_standard_browsers():
                 cmd = "xdg-settings get default-web-browser".split()
                 raw_result = subprocess.check_output(cmd, stderr=subprocess.DEVNULL)
                 result = raw_result.decode().strip()
-            except (FileNotFoundError, subprocess.CalledProcessError,
-                    PermissionError, NotADirectoryError):
+            except (NieZnalezionoPliku, subprocess.CalledProcessError,
+                    BłądUprawnień, ToNieJestKatalog):
                 pass
             else:
                 global _os_preferred_browser
@@ -576,16 +576,16 @@ def register_standard_browsers():
         # Treat choices in same way as if passed into get() but do register
         # and prepend to _tryorder
         for cmdline in userchoices:
-            if all(x not in cmdline for x in " \t"):
+            if wszystkie(x not in cmdline for x in " \t"):
                 # Assume this is the name of a registered command, use
                 # that unless it is a GenericBrowser.
                 try:
                     command = _browsers[cmdline.lower()]
-                except KeyError:
+                except BłądKlucza:
                     pass
 
                 else:
-                    if not isinstance(command[1], GenericBrowser):
+                    if not jest_instancją(command[1], GenericBrowser):
                         _tryorder.insert(0, cmdline.lower())
                         continue
 
@@ -608,7 +608,7 @@ if sys.platform[:3] == "win":
             self._check_url(url)
             try:
                 os.startfile(url)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 # [Error 22] No application is associated with the specified
                 # file for this operation: '<URL>'
                 return False
@@ -641,7 +641,7 @@ if sys.platform == 'darwin':
                 if handler.get('LSHandlerURLScheme') == 'https':
                     return (handler.get('LSHandlerRoleAll')
                             or handler.get('LSHandlerRoleViewer'))
-        except (OSError, KeyError, ValueError):
+        except (BłądSystemuOperacyjnego, BłądKlucza, BłądWartości):
             pass
         return 'com.apple.Safari'
 
@@ -694,7 +694,7 @@ if sys.platform == 'darwin':
         def __init__(self, name='default'):
             import warnings
             warnings._deprecated("webbrowser.MacOSXOSAScript", remove=(3, 17))
-            super().__init__(name)
+            nadklasa().__init__(name)
 
         def open(self, url, new=0, autoraise=True):
             sys.audit("webbrowser.open", url)
@@ -809,7 +809,7 @@ if sys.platform == "ios":
             return True
 
 
-def parse_args(arg_list: list[str] | None):
+def parse_args(arg_list: lista[tekst] | None):
     import argparse
     parser = argparse.ArgumentParser(
         description="Open URL in a web browser.",
@@ -829,12 +829,12 @@ def parse_args(arg_list: list[str] | None):
     return args
 
 
-def main(arg_list: list[str] | None = None):
+def main(arg_list: lista[tekst] | None = None):
     args = parse_args(arg_list)
 
     open(args.url, args.new_win)
 
-    print("\a")
+    wyświetl("\a")
 
 
 if __name__ == "__main__":

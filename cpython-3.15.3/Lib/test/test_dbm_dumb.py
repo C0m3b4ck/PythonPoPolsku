@@ -20,7 +20,7 @@ def _delete_files():
     for ext in [".dir", ".dat", ".bak"]:
         try:
             os.unlink(_fname + ext)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
 
 class DumbDBMTestCase(unittest.TestCase):
@@ -31,18 +31,18 @@ class DumbDBMTestCase(unittest.TestCase):
              b'd': b'way',
              b'f': b'Guido',
              b'g': b'intended',
-             b'h': bytearray(b'bytearray_value'),
+             b'h': tablica_bajtów(b'bytearray_value'),
              '\u00fc'.encode('utf-8') : b'!',
              }
 
     def test_dumbdbm_creation(self):
         with contextlib.closing(dumbdbm.open(_fname, 'c')) as f:
-            self.assertEqual(list(f.keys()), [])
+            self.assertEqual(lista(f.keys()), [])
             for key in self._dict:
                 f[key] = self._dict[key]
             self.read_helper(f)
 
-    @unittest.skipUnless(hasattr(os, 'umask'), 'test needs os.umask()')
+    @unittest.skipUnless(ma_atrybut(os, 'umask'), 'test needs os.umask()')
     @os_helper.skip_unless_working_chmod
     def test_dumbdbm_creation_mode(self):
         try:
@@ -94,7 +94,7 @@ class DumbDBMTestCase(unittest.TestCase):
             self.assertEqual(f.get(b'a'), self._dict[b'a'])
             self.assertEqual(f.get(b'xxx', b'foo'), b'foo')
             self.assertIsNone(f.get(b'xxx'))
-            with self.assertRaises(KeyError):
+            with self.assertRaises(BłądKlucza):
                 f[b'xxx']
 
     def test_dumbdbm_keys(self):
@@ -174,8 +174,8 @@ class DumbDBMTestCase(unittest.TestCase):
                 f[k] = self._dict[k]
 
     def keys_helper(self, f):
-        keys = sorted(f.keys())
-        dkeys = sorted(self._dict.keys())
+        keys = posortuj(f.keys())
+        dkeys = posortuj(self._dict.keys())
         self.assertEqual(keys, dkeys)
         return keys
 
@@ -184,9 +184,9 @@ class DumbDBMTestCase(unittest.TestCase):
     def test_random(self):
         import random
         d = {}  # mirror the database
-        for dummy in range(5):
+        for dummy in zakres(5):
             with contextlib.closing(dumbdbm.open(_fname)) as f:
-                for dummy in range(100):
+                for dummy in zakres(100):
                     k = random.choice('abcdefghijklm')
                     if random.random() < 0.2:
                         if k in d:
@@ -199,8 +199,8 @@ class DumbDBMTestCase(unittest.TestCase):
                         self.assertEqual(f[k], v)
 
             with contextlib.closing(dumbdbm.open(_fname)) as f:
-                expected = sorted((k.encode("latin-1"), v) for k, v in d.items())
-                got = sorted(f.items())
+                expected = posortuj((k.encode("latin-1"), v) for k, v in d.items())
+                got = posortuj(f.items())
                 self.assertEqual(expected, got)
 
     def test_context_manager(self):
@@ -208,7 +208,7 @@ class DumbDBMTestCase(unittest.TestCase):
             db["dumbdbm context manager"] = "context manager"
 
         with dumbdbm.open(_fname, 'r') as db:
-            self.assertEqual(list(db.keys()), [b"dumbdbm context manager"])
+            self.assertEqual(lista(db.keys()), [b"dumbdbm context manager"])
 
         with self.assertRaises(dumbdbm.error):
             db.keys()
@@ -223,16 +223,16 @@ class DumbDBMTestCase(unittest.TestCase):
                      partial(operator.contains, f)):
             with self.assertRaises(dumbdbm.error) as cm:
                 meth('test')
-            self.assertEqual(str(cm.exception),
+            self.assertEqual(tekst(cm.exception),
                              "DBM object has already been closed")
 
         for meth in (operator.methodcaller('keys'),
                      operator.methodcaller('iterkeys'),
                      operator.methodcaller('items'),
-                     len):
+                     długość):
             with self.assertRaises(dumbdbm.error) as cm:
                 meth(f)
-            self.assertEqual(str(cm.exception),
+            self.assertEqual(tekst(cm.exception),
                              "DBM object has already been closed")
 
     def test_create_new(self):
@@ -244,10 +244,10 @@ class DumbDBMTestCase(unittest.TestCase):
             self.assertEqual(f.keys(), [])
 
     def test_eval(self):
-        with open(_fname + '.dir', 'w', encoding="utf-8") as stream:
+        with otwórz(_fname + '.dir', 'w', encoding="utf-8") as stream:
             stream.write("str(print('Hacked!')), 0\n")
         with support.captured_stdout() as stdout:
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 with dumbdbm.open(_fname) as f:
                     pass
             self.assertEqual(stdout.getvalue(), '')
@@ -255,7 +255,7 @@ class DumbDBMTestCase(unittest.TestCase):
     def test_missing_data(self):
         for value in ('r', 'w'):
             _delete_files()
-            with self.assertRaises(FileNotFoundError):
+            with self.assertRaises(NieZnalezionoPliku):
                 dumbdbm.open(_fname, value)
             self.assertFalse(os.path.exists(_fname + '.dat'))
             self.assertFalse(os.path.exists(_fname + '.dir'))
@@ -283,7 +283,7 @@ class DumbDBMTestCase(unittest.TestCase):
             pass
         os.unlink(_fname + '.dir')
         for value in ('r', 'w'):
-            with self.assertRaises(FileNotFoundError):
+            with self.assertRaises(NieZnalezionoPliku):
                 dumbdbm.open(_fname, value)
             self.assertFalse(os.path.exists(_fname + '.dir'))
             self.assertFalse(os.path.exists(_fname + '.bak'))
@@ -344,7 +344,7 @@ class DumbDBMTestCase(unittest.TestCase):
 
     def test_invalid_flag(self):
         for flag in ('x', 'rf', None):
-            with self.assertRaisesRegex(ValueError,
+            with self.assertRaisesRegex(BłądWartości,
                                         "Flag must be one of "
                                         "'r', 'w', 'c', or 'n'"):
                 dumbdbm.open(_fname, flag)
@@ -354,14 +354,14 @@ class DumbDBMTestCase(unittest.TestCase):
         with os_helper.temp_dir() as dir:
             fname = os.path.join(dir, 'db')
             with dumbdbm.open(fname, 'n') as f:
-                self.assertEqual(list(f.keys()), [])
+                self.assertEqual(lista(f.keys()), [])
                 for key in self._dict:
                     f[key] = self._dict[key]
             os.chmod(fname + ".dir", stat.S_IRUSR)
             os.chmod(fname + ".dat", stat.S_IRUSR)
             os.chmod(dir, stat.S_IRUSR|stat.S_IXUSR)
             with dumbdbm.open(fname, 'r') as f:
-                self.assertEqual(sorted(f.keys()), sorted(self._dict))
+                self.assertEqual(posortuj(f.keys()), posortuj(self._dict))
                 f.close()  # don't write
 
     @unittest.skipUnless(os_helper.TESTFN_NONASCII,
@@ -375,7 +375,7 @@ class DumbDBMTestCase(unittest.TestCase):
         self.assertTrue(os.path.exists(filename + '.dat'))
         self.assertTrue(os.path.exists(filename + '.dir'))
         with dumbdbm.open(filename, 'r') as db:
-            self.assertEqual(list(db.keys()), [b'key'])
+            self.assertEqual(lista(db.keys()), [b'key'])
             self.assertTrue(b'key' in db)
             self.assertEqual(db[b'key'], b'value')
 
@@ -384,8 +384,8 @@ class DumbDBMTestCase(unittest.TestCase):
         with contextlib.closing(dumbdbm.open(_fname, 'r')) as f:
             self.assertEqual(f[b'h'], b'bytearray_value')
         with contextlib.closing(dumbdbm.open(_fname)) as f:
-            with self.assertRaises(TypeError):
-                f[bytearray(b'bytearray_key')] = b'value'
+            with self.assertRaises(BłądTypu):
+                f[tablica_bajtów(b'bytearray_key')] = b'value'
 
     def test_open_with_pathlib_path(self):
         dumbdbm.open(os_helper.FakePath(_fname), "c").close()

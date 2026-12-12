@@ -26,23 +26,23 @@ from test.support import warnings_helper
 # Check for our compression modules.
 try:
     import gzip
-except ImportError:
+except BłądImportu:
     gzip = None
 try:
     import zlib
-except ImportError:
+except BłądImportu:
     zlib = None
 try:
     import bz2
-except ImportError:
+except BłądImportu:
     bz2 = None
 try:
     import lzma
-except ImportError:
+except BłądImportu:
     lzma = None
 try:
     from compression import zstd
-except ImportError:
+except BłądImportu:
     zstd = None
 
 def sha256sum(data):
@@ -73,7 +73,7 @@ class TarTest:
     open = io.FileIO
     taropen = tarfile.TarFile.taropen
 
-    @property
+    @właściwość
     def mode(self):
         return self.prefix + self.suffix
 
@@ -131,7 +131,7 @@ class UstarReadTest(ReadTest, unittest.TestCase):
         tarinfo = self.tar.getmember("ustar/regtype")
         with self.tar.extractfile(tarinfo) as fobj:
             data = fobj.read()
-            self.assertEqual(len(data), tarinfo.size,
+            self.assertEqual(długość(data), tarinfo.size,
                     "regular file extraction failed")
             self.assertEqual(sha256sum(data), sha256_regtype,
                     "regular file extraction failed")
@@ -139,7 +139,7 @@ class UstarReadTest(ReadTest, unittest.TestCase):
     def test_fileobj_readlines(self):
         self.tar.extract("ustar/regtype", TEMPDIR, filter='data')
         tarinfo = self.tar.getmember("ustar/regtype")
-        with open(os.path.join(TEMPDIR, "ustar/regtype"), "r") as fobj1:
+        with otwórz(os.path.join(TEMPDIR, "ustar/regtype"), "r") as fobj1:
             lines1 = fobj1.readlines()
 
         with self.tar.extractfile(tarinfo) as fobj:
@@ -147,7 +147,7 @@ class UstarReadTest(ReadTest, unittest.TestCase):
             lines2 = fobj2.readlines()
             self.assertEqual(lines1, lines2,
                     "fileobj.readlines() failed")
-            self.assertEqual(len(lines2), 114,
+            self.assertEqual(długość(lines2), 114,
                     "fileobj.readlines() failed")
             self.assertEqual(lines2[83],
                     "I will gladly admit that Python is not the fastest "
@@ -157,17 +157,17 @@ class UstarReadTest(ReadTest, unittest.TestCase):
     def test_fileobj_iter(self):
         self.tar.extract("ustar/regtype", TEMPDIR, filter='data')
         tarinfo = self.tar.getmember("ustar/regtype")
-        with open(os.path.join(TEMPDIR, "ustar/regtype"), "r") as fobj1:
+        with otwórz(os.path.join(TEMPDIR, "ustar/regtype"), "r") as fobj1:
             lines1 = fobj1.readlines()
         with self.tar.extractfile(tarinfo) as fobj2:
-            lines2 = list(io.TextIOWrapper(fobj2))
+            lines2 = lista(io.TextIOWrapper(fobj2))
             self.assertEqual(lines1, lines2,
                     "fileobj.__iter__() failed")
 
     def test_fileobj_seek(self):
         self.tar.extract("ustar/regtype", TEMPDIR,
                          filter='data')
-        with open(os.path.join(TEMPDIR, "ustar/regtype"), "rb") as fobj:
+        with otwórz(os.path.join(TEMPDIR, "ustar/regtype"), "rb") as fobj:
             data = fobj.read()
 
         tarinfo = self.tar.getmember("ustar/regtype")
@@ -203,14 +203,14 @@ class UstarReadTest(ReadTest, unittest.TestCase):
             self.assertEqual(s1, s2,
                          "readlines() after seek failed")
             fobj.seek(0)
-            self.assertEqual(len(fobj.readline()), fobj.tell(),
+            self.assertEqual(długość(fobj.readline()), fobj.tell(),
                          "tell() after readline() failed")
             fobj.seek(512)
-            self.assertEqual(len(fobj.readline()) + 512, fobj.tell(),
+            self.assertEqual(długość(fobj.readline()) + 512, fobj.tell(),
                          "tell() after seek() and readline() failed")
             fobj.seek(0)
             line = fobj.readline()
-            self.assertEqual(fobj.read(), data[len(line):],
+            self.assertEqual(fobj.read(), data[długość(line):],
                          "read() after readline() failed")
 
     def test_fileobj_text(self):
@@ -220,7 +220,7 @@ class UstarReadTest(ReadTest, unittest.TestCase):
             self.assertEqual(sha256sum(data), sha256_regtype)
             try:
                 fobj.seek(100)
-            except AttributeError:
+            except BłądAtrybutu:
                 # Issue #13815: seek() complained about a missing
                 # flush() method.
                 self.fail("seeking failed in text mode")
@@ -268,7 +268,7 @@ class UstarReadTest(ReadTest, unittest.TestCase):
             tar.extract(names[0], tmpdir, filter='fully_trusted')
             self.assertTrue(os.path.isfile(os.path.join(tmpdir, 'mydir')))
 
-    @unittest.skipUnless(hasattr(os, "getuid") and hasattr(os, "getgid"),
+    @unittest.skipUnless(ma_atrybut(os, "getuid") and ma_atrybut(os, "getgid"),
                          "Missing getuid or getgid implementation")
     def add_dir_and_getmember(self, name):
         def filter(tarinfo):
@@ -410,7 +410,7 @@ class ZstdListTest(ZstdTest, ListTest):
 class CommonReadTest(ReadTest):
 
     def test_is_tarfile_erroneous(self):
-        with open(tmpname, "wb"):
+        with otwórz(tmpname, "wb"):
             pass
 
         # is_tarfile works on filenames
@@ -420,7 +420,7 @@ class CommonReadTest(ReadTest):
         self.assertFalse(tarfile.is_tarfile(os_helper.FakePath(tmpname)))
 
         # is_tarfile works on file objects
-        with open(tmpname, "rb") as fobj:
+        with otwórz(tmpname, "rb") as fobj:
             self.assertFalse(tarfile.is_tarfile(fobj))
 
         # is_tarfile works on file-like objects
@@ -434,21 +434,21 @@ class CommonReadTest(ReadTest):
         self.assertTrue(tarfile.is_tarfile(os_helper.FakePath(self.tarname)))
 
         # is_tarfile works on file objects
-        with open(self.tarname, "rb") as fobj:
+        with otwórz(self.tarname, "rb") as fobj:
             self.assertTrue(tarfile.is_tarfile(fobj))
 
         # is_tarfile works on file-like objects
-        with open(self.tarname, "rb") as fobj:
+        with otwórz(self.tarname, "rb") as fobj:
             self.assertTrue(tarfile.is_tarfile(io.BytesIO(fobj.read())))
 
     def test_is_tarfile_keeps_position(self):
         # Test for issue44289: tarfile.is_tarfile() modifies
         # file object's current position
-        with open(self.tarname, "rb") as fobj:
+        with otwórz(self.tarname, "rb") as fobj:
             tarfile.is_tarfile(fobj)
             self.assertEqual(fobj.tell(), 0)
 
-        with open(self.tarname, "rb") as fobj:
+        with otwórz(self.tarname, "rb") as fobj:
             file_like = io.BytesIO(fobj.read())
             tarfile.is_tarfile(file_like)
             self.assertEqual(file_like.tell(), 0)
@@ -473,14 +473,14 @@ class CommonReadTest(ReadTest):
     def test_non_existent_tarfile(self):
         # Test for issue11513: prevent non-existent gzipped tarfiles raising
         # multiple exceptions.
-        with self.assertRaisesRegex(FileNotFoundError, "xxx"):
+        with self.assertRaisesRegex(NieZnalezionoPliku, "xxx"):
             tarfile.open("xxx", self.mode)
 
     def test_null_tarfile(self):
         # Test for issue6123: Allow opening empty archives.
         # This test guarantees that tarfile.open() does not treat an empty
         # file as an empty tar archive.
-        with open(tmpname, "wb"):
+        with otwórz(tmpname, "wb"):
             pass
         self.assertRaises(tarfile.ReadError, tarfile.open, tmpname, self.mode)
         self.assertRaises(tarfile.ReadError, tarfile.open, tmpname)
@@ -495,7 +495,7 @@ class CommonReadTest(ReadTest):
             with self.open(tmpname, "w") as fobj:
                 fobj.write(char * 1024)
                 tarinfo = tarfile.TarInfo("foo")
-                tarinfo.size = len(data)
+                tarinfo.size = długość(data)
                 fobj.write(tarinfo.tobuf())
                 fobj.write(data)
 
@@ -514,7 +514,7 @@ class CommonReadTest(ReadTest):
                 t.size = 1024
                 tar.addfile(t, io.BytesIO(b"a" * 1024))
 
-            with open(tmpname, "r+b") as fobj:
+            with otwórz(tmpname, "r+b") as fobj:
                 fobj.truncate(size)
 
             with tarfile.open(tmpname) as tar:
@@ -543,23 +543,23 @@ class CommonReadTest(ReadTest):
         file = self.tar.getmember('ustar/regtype')
         with self.tar.extractfile(file) as fobj:
             self.assertEqual(fobj.name, 'ustar/regtype')
-            self.assertRaises(AttributeError, fobj.fileno)
+            self.assertRaises(BłądAtrybutu, fobj.fileno)
             self.assertEqual(fobj.mode, 'rb')
             self.assertIs(fobj.readable(), True)
             self.assertIs(fobj.writable(), False)
             if self.is_stream:
-                self.assertRaises(AttributeError, fobj.seekable)
+                self.assertRaises(BłądAtrybutu, fobj.seekable)
             else:
                 self.assertIs(fobj.seekable(), True)
             self.assertIs(fobj.closed, False)
         self.assertIs(fobj.closed, True)
         self.assertEqual(fobj.name, 'ustar/regtype')
-        self.assertRaises(AttributeError, fobj.fileno)
+        self.assertRaises(BłądAtrybutu, fobj.fileno)
         self.assertEqual(fobj.mode, 'rb')
         self.assertIs(fobj.readable(), True)
         self.assertIs(fobj.writable(), False)
         if self.is_stream:
-            self.assertRaises(AttributeError, fobj.seekable)
+            self.assertRaises(BłądAtrybutu, fobj.seekable)
         else:
             self.assertIs(fobj.seekable(), True)
 
@@ -569,13 +569,13 @@ class ReadSizeRecorder(io.BytesIO):
     # that tarfile does not request far more data than the archive holds
     # (which on a real file would pre-allocate it).
     def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+        nadklasa().__init__(*args, **kwargs)
         self.max_read_size = 0
 
     def read(self, size=-1):
         if size is not None and size >= 0:
-            self.max_read_size = max(self.max_read_size, size)
-        return super().read(size)
+            self.max_read_size = maksimum(self.max_read_size, size)
+        return nadklasa().read(size)
 
 
 @support.cpython_only
@@ -615,22 +615,22 @@ class MiscReadTestBase(CommonReadTest):
     is_stream = False
 
     def test_no_name_argument(self):
-        with open(self.tarname, "rb") as fobj:
-            self.assertIsInstance(fobj.name, str)
+        with otwórz(self.tarname, "rb") as fobj:
+            self.assertIsInstance(fobj.name, tekst)
             with tarfile.open(fileobj=fobj, mode=self.mode) as tar:
-                self.assertIsInstance(tar.name, str)
+                self.assertIsInstance(tar.name, tekst)
                 self.assertEqual(tar.name, os.path.abspath(fobj.name))
 
     def test_no_name_attribute(self):
-        with open(self.tarname, "rb") as fobj:
+        with otwórz(self.tarname, "rb") as fobj:
             data = fobj.read()
         fobj = io.BytesIO(data)
-        self.assertRaises(AttributeError, getattr, fobj, "name")
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, fobj, "name")
         tar = tarfile.open(fileobj=fobj, mode=self.mode)
         self.assertIsNone(tar.name)
 
     def test_empty_name_attribute(self):
-        with open(self.tarname, "rb") as fobj:
+        with otwórz(self.tarname, "rb") as fobj:
             data = fobj.read()
         fobj = io.BytesIO(data)
         fobj.name = ""
@@ -641,17 +641,17 @@ class MiscReadTestBase(CommonReadTest):
         # Issue 21044: tarfile.open() should handle fileobj with an integer
         # 'name' attribute.
         fd = os.open(self.tarname, os.O_RDONLY)
-        with open(fd, 'rb') as fobj:
-            self.assertIsInstance(fobj.name, int)
+        with otwórz(fd, 'rb') as fobj:
+            self.assertIsInstance(fobj.name, liczba_całkowita)
             with tarfile.open(fileobj=fobj, mode=self.mode) as tar:
                 self.assertIsNone(tar.name)
 
     def test_bytes_name_attribute(self):
         tarname = os.fsencode(self.tarname)
-        with open(tarname, 'rb') as fobj:
-            self.assertIsInstance(fobj.name, bytes)
+        with otwórz(tarname, 'rb') as fobj:
+            self.assertIsInstance(fobj.name, bajty)
             with tarfile.open(fileobj=fobj, mode=self.mode) as tar:
-                self.assertIsInstance(tar.name, bytes)
+                self.assertIsInstance(tar.name, bajty)
                 self.assertEqual(tar.name, os.path.abspath(fobj.name))
 
     def test_pathlike_name(self, tarname=None):
@@ -673,13 +673,13 @@ class MiscReadTestBase(CommonReadTest):
         self.test_pathlike_name(os.fsencode(self.tarname))
 
     def test_illegal_mode_arg(self):
-        with open(tmpname, 'wb'):
+        with otwórz(tmpname, 'wb'):
             pass
-        with self.assertRaisesRegex(ValueError, 'mode must be '):
+        with self.assertRaisesRegex(BłądWartości, 'mode must be '):
             tar = self.taropen(tmpname, 'q')
-        with self.assertRaisesRegex(ValueError, 'mode must be '):
+        with self.assertRaisesRegex(BłądWartości, 'mode must be '):
             tar = self.taropen(tmpname, 'rw')
-        with self.assertRaisesRegex(ValueError, 'mode must be '):
+        with self.assertRaisesRegex(BłądWartości, 'mode must be '):
             tar = self.taropen(tmpname, '')
 
     def test_fileobj_with_offset(self):
@@ -713,7 +713,7 @@ class MiscReadTestBase(CommonReadTest):
     def test_fail_comp(self):
         # For Gzip and Bz2 Tests: fail with a ReadError on an uncompressed file.
         self.assertRaises(tarfile.ReadError, tarfile.open, tarname, self.mode)
-        with open(tarname, "rb") as fobj:
+        with otwórz(tarname, "rb") as fobj:
             self.assertRaises(tarfile.ReadError, tarfile.open,
                               fileobj=fobj, mode=self.mode)
 
@@ -731,12 +731,12 @@ class MiscReadTestBase(CommonReadTest):
         # ignored in this case, otherwise it will mess up the name.
         try:
             self.tar.getmember("misc/regtype-xstar")
-        except KeyError:
+        except BłądKlucza:
             self.fail("failed to find misc/regtype-xstar (mangled prefix?)")
 
     def test_check_members(self):
         for tarinfo in self.tar:
-            self.assertEqual(int(tarinfo.mtime), 0o7606136617,
+            self.assertEqual(liczba_całkowita(tarinfo.mtime), 0o7606136617,
                     "wrong mtime for %s" % tarinfo.name)
             if not tarinfo.name.startswith("ustar/"):
                 continue
@@ -747,7 +747,7 @@ class MiscReadTestBase(CommonReadTest):
         self.assertEqual(self.tar.getmembers()[-1].name, "misc/eof",
                 "could not find all members")
 
-    @unittest.skipUnless(hasattr(os, "link"),
+    @unittest.skipUnless(ma_atrybut(os, "link"),
                          "Missing hardlink implementation")
     @os_helper.skip_unless_symlink
     def test_extract_hardlink(self):
@@ -758,13 +758,13 @@ class MiscReadTestBase(CommonReadTest):
 
             tar.extract("ustar/lnktype", TEMPDIR, filter='data')
             self.addCleanup(os_helper.unlink, os.path.join(TEMPDIR, "ustar/lnktype"))
-            with open(os.path.join(TEMPDIR, "ustar/lnktype"), "rb") as f:
+            with otwórz(os.path.join(TEMPDIR, "ustar/lnktype"), "rb") as f:
                 data = f.read()
             self.assertEqual(sha256sum(data), sha256_regtype)
 
             tar.extract("ustar/symtype", TEMPDIR, filter='data')
             self.addCleanup(os_helper.unlink, os.path.join(TEMPDIR, "ustar/symtype"))
-            with open(os.path.join(TEMPDIR, "ustar/symtype"), "rb") as f:
+            with otwórz(os.path.join(TEMPDIR, "ustar/symtype"), "rb") as f:
                 data = f.read()
             self.assertEqual(sha256sum(data), sha256_regtype)
 
@@ -786,7 +786,7 @@ class MiscReadTestBase(CommonReadTest):
                                      os.stat(path).st_mode & 0o777,
                                      tarinfo.name)
                 def format_mtime(mtime):
-                    if isinstance(mtime, float):
+                    if jest_instancją(mtime, liczba_zmiennoprzecinkowa):
                         return "{} ({})".format(mtime, mtime.hex())
                     else:
                         return "{!r} (int)".format(mtime)
@@ -800,7 +800,7 @@ class MiscReadTestBase(CommonReadTest):
             tar.close()
             os_helper.rmtree(DIR)
 
-    @staticmethod
+    @metoda_statyczna
     def test_extractall_default_filter():
         # Test that the default filter is now "data", and the other filter types are not used.
         DIR = pathlib.Path(TEMPDIR) / "extractall_default_filter"
@@ -859,11 +859,11 @@ class MiscReadTestBase(CommonReadTest):
         # constructor in case of an error. For the test we rely on
         # the fact that opening an empty file raises a ReadError.
         empty = os.path.join(TEMPDIR, "empty")
-        with open(empty, "wb") as fobj:
+        with otwórz(empty, "wb") as fobj:
             fobj.write(b"")
 
         try:
-            tar = object.__new__(tarfile.TarFile)
+            tar = obiekt.__new__(tarfile.TarFile)
             try:
                 tar.__init__(empty)
             except tarfile.ReadError:
@@ -877,7 +877,7 @@ class MiscReadTestBase(CommonReadTest):
         # Issue #16601: Restarting iteration over tarfile continued
         # from where it left off.
         with tarfile.open(self.tarname) as tar:
-            for m1, m2 in zip(tar, tar):
+            for m1, m2 in spakuj(tar, tar):
                 self.assertEqual(m1.offset, m2.offset)
                 self.assertEqual(m1.get_info(), m2.get_info())
 
@@ -907,19 +907,19 @@ class MiscReadTestBase(CommonReadTest):
         target_filepath = os.path.join(temp_dirpath, "target")
         ustar_dirpath = os.path.join(temp_dirpath, "ustar")
         hardlink_filepath = os.path.join(ustar_dirpath, "lnktype")
-        with open(target_filepath, "wb") as f:
+        with otwórz(target_filepath, "wb") as f:
             f.write(b"target")
         os.makedirs(ustar_dirpath)
         os.symlink(target_filepath, hardlink_filepath)
         return target_filepath, hardlink_filepath
 
     def _assert_on_file_content(self, filepath, digest):
-        with open(filepath, "rb") as f:
+        with otwórz(filepath, "rb") as f:
             data = f.read()
         self.assertEqual(sha256sum(data), digest)
 
     @unittest.skipUnless(
-        hasattr(os, "link"), "Missing hardlink implementation"
+        ma_atrybut(os, "link"), "Missing hardlink implementation"
     )
     @os_helper.skip_unless_symlink
     def test_extract_hardlink_on_symlink(self):
@@ -936,7 +936,7 @@ class MiscReadTestBase(CommonReadTest):
                 self._assert_on_file_content(hardlink_filepath, sha256_regtype)
 
     @unittest.skipUnless(
-        hasattr(os, "link"), "Missing hardlink implementation"
+        ma_atrybut(os, "link"), "Missing hardlink implementation"
     )
     @os_helper.skip_unless_symlink
     def test_extractall_hardlink_on_symlink(self):
@@ -957,27 +957,27 @@ class MiscReadTestBase(CommonReadTest):
 class GzipReadTestBase:
 
     def test_read_with_extra_field(self):
-        with open(self.tarname, 'rb') as f:
-            data = bytearray(f.read())
+        with otwórz(self.tarname, 'rb') as f:
+            data = tablica_bajtów(f.read())
         flags = data[3]
         self.assertEqual(flags, 8)
         data[3] = flags | 4
         data[10:10] = b'\x05\x00extra'
-        with open(tmpname, 'wb') as f:
+        with otwórz(tmpname, 'wb') as f:
             f.write(data)
-        print(self.mode)
+        wyświetl(self.mode)
         with tarfile.open(tmpname, mode=self.mode):
             pass
 
     def test_read_with_file_comment(self):
-        with open(self.tarname, 'rb') as f:
-            data = bytearray(f.read())
+        with otwórz(self.tarname, 'rb') as f:
+            data = tablica_bajtów(f.read())
         flags = data[3]
         self.assertEqual(flags, 8)
         data[3] = flags | 16
         i = data.index(0, 10) + 1
         data[i:i] = b'comment\x00'
-        with open(tmpname, 'wb') as f:
+        with otwórz(tmpname, 'wb') as f:
             f.write(data)
         with tarfile.open(tmpname, mode=self.mode):
             pass
@@ -1023,7 +1023,7 @@ class StreamReadTest(CommonReadTest, unittest.TestCase):
         tarinfo = self.tar.next() # get "regtype" (can't use getmember)
         with self.tar.extractfile(tarinfo) as fobj:
             data = fobj.read()
-        self.assertEqual(len(data), tarinfo.size,
+        self.assertEqual(długość(data), tarinfo.size,
                 "regular file extraction failed")
         self.assertEqual(sha256sum(data), sha256_regtype,
                 "regular file extraction failed")
@@ -1087,12 +1087,12 @@ class StreamReadTest(CommonReadTest, unittest.TestCase):
         bufsize = tarfile.BLOCKSIZE
         data = Random(0).randbytes(8 * bufsize)
         tarinfo = tarfile.TarInfo("a")
-        tarinfo.size = len(data)
+        tarinfo.size = długość(data)
         with self.open(tmpname, "wb") as fobj:
             with tarfile.open(fileobj=fobj, mode="w") as tar:
                 tar.addfile(tarinfo, io.BytesIO(data))
-        with open(tmpname, "ab") as fobj:
-            fobj.write(bytes(4 * bufsize))
+        with otwórz(tmpname, "ab") as fobj:
+            fobj.write(bajty(4 * bufsize))
         with tarfile.open(tmpname, self.mode, bufsize=bufsize,
                           ignore_zeros=True) as tar:
             members = [(m.name, tar.extractfile(m).read()) for m in tar]
@@ -1140,7 +1140,7 @@ class DetectReadTest(TarTest, unittest.TestCase):
 
     def _testfunc_fileobj(self, name, mode):
         try:
-            with open(name, "rb") as f:
+            with otwórz(name, "rb") as f:
                 tar = tarfile.open(name, mode, fileobj=f)
         except tarfile.ReadError as e:
             self.fail()
@@ -1178,7 +1178,7 @@ class Bz2DetectReadTest(Bz2Test, DetectReadTest):
         # "BZh91" at the start of the file. This is incorrect because
         # the '9' represents the blocksize (900,000 bytes). If the file was
         # compressed using another blocksize autodetection fails.
-        with open(tarname, "rb") as fobj:
+        with otwórz(tarname, "rb") as fobj:
             data = fobj.read()
 
         # Compress with blocksize 100,000 bytes, the file starts with "BZh11".
@@ -1226,7 +1226,7 @@ class MemberReadTest(ReadTest, unittest.TestCase):
             kwargs["uname"] = "tarfile"
             kwargs["gname"] = "tarfile"
         for k, v in kwargs.items():
-            self.assertEqual(getattr(tarinfo, k), v,
+            self.assertEqual(pobierz_atrybut(tarinfo, k), v,
                     "wrong value in %s field of %s" % (k, tarinfo.name))
 
     def test_find_regtype(self):
@@ -1314,7 +1314,7 @@ class LongnameTest:
         longname = self.subdir + "/" + "123/" * 125 + "longname"
         try:
             tarinfo = self.tar.getmember(longname)
-        except KeyError:
+        except BłądKlucza:
             self.fail("longname not found")
         self.assertNotEqual(tarinfo.type, tarfile.DIRTYPE,
                 "read longname as dirtype")
@@ -1324,7 +1324,7 @@ class LongnameTest:
         longlink = self.subdir + "/" + "123/" * 125 + "longlink"
         try:
             tarinfo = self.tar.getmember(longlink)
-        except KeyError:
+        except BłądKlucza:
             self.fail("longlink not found")
         self.assertEqual(tarinfo.linkname, longname, "linkname wrong")
 
@@ -1342,7 +1342,7 @@ class LongnameTest:
         # the preceding extended header.
         longname = self.subdir + "/" + "123/" * 125 + "longname"
         offset = self.tar.getmember(longname).offset
-        with open(tarname, "rb") as fobj:
+        with otwórz(tarname, "rb") as fobj:
             fobj.seek(offset)
             tarinfo = tarfile.TarInfo.frombuf(fobj.read(512),
                                               "iso8859-1", "strict")
@@ -1398,7 +1398,7 @@ class GNUReadTest(LongnameTest, ReadTest, unittest.TestCase):
     def _test_sparse_file(self, name):
         self.tar.extract(name, TEMPDIR, filter='data')
         filename = os.path.join(TEMPDIR, name)
-        with open(filename, "rb") as fobj:
+        with otwórz(filename, "rb") as fobj:
             data = fobj.read()
         self.assertEqual(sha256sum(data), sha256_sparse,
                 "wrong sha256sum for %s" % name)
@@ -1425,32 +1425,32 @@ class GNUReadTest(LongnameTest, ReadTest, unittest.TestCase):
         # the archive, not from the apparent size of the sparse file.
         data = b"payload!" * 4
         realsize = 1 << 20
-        smap = b"1\n%d\n%d\n" % (realsize - len(data), len(data))
-        smap += b"\0" * (-len(smap) % tarfile.BLOCKSIZE)
+        smap = b"1\n%d\n%d\n" % (realsize - długość(data), długość(data))
+        smap += b"\0" * (-długość(smap) % tarfile.BLOCKSIZE)
 
         sparse = tarfile.TarInfo("sparse")
-        sparse.size = len(smap) + len(data)
+        sparse.size = długość(smap) + długość(data)
         sparse.pax_headers = {
             "GNU.sparse.major": "1",
             "GNU.sparse.minor": "0",
             "GNU.sparse.name": "sparse",
-            "GNU.sparse.realsize": str(realsize),
-            "size": str(sparse.size),
+            "GNU.sparse.realsize": tekst(realsize),
+            "size": tekst(sparse.size),
         }
         buf = sparse.tobuf(tarfile.PAX_FORMAT)
-        buf += smap + data + b"\0" * (-len(data) % tarfile.BLOCKSIZE)
+        buf += smap + data + b"\0" * (-długość(data) % tarfile.BLOCKSIZE)
 
         last = tarfile.TarInfo("last")
-        last.size = len(data)
+        last.size = długość(data)
         buf += last.tobuf(tarfile.PAX_FORMAT)
-        buf += data + b"\0" * (-len(data) % tarfile.BLOCKSIZE)
+        buf += data + b"\0" * (-długość(data) % tarfile.BLOCKSIZE)
         buf += b"\0" * (tarfile.BLOCKSIZE * 2)
 
         with tarfile.open(fileobj=io.BytesIO(buf)) as tar:
             self.assertEqual(tar.getnames(), ["sparse", "last"])
             self.assertEqual(tar.extractfile("last").read(), data)
 
-    @staticmethod
+    @metoda_statyczna
     def _fs_supports_holes():
         # Return True if the platform knows the st_blocks stat attribute and
         # uses st_blocks units of 512 bytes, and if the filesystem is able to
@@ -1461,7 +1461,7 @@ class GNUReadTest(LongnameTest, ReadTest, unittest.TestCase):
         if sys.platform.startswith(("linux", "android")):
             # Linux evidentially has 512 byte st_blocks units.
             name = os.path.join(TEMPDIR, "sparse-test")
-            with open(name, "wb") as fobj:
+            with otwórz(name, "wb") as fobj:
                 # Seek to "punch a hole" of 4 KiB
                 fobj.seek(4096)
                 fobj.write(b'x' * 4096)
@@ -1508,16 +1508,16 @@ class PaxReadTest(LongnameTest, ReadTest, unittest.TestCase):
         rec = b"30 comment=global header here\n"
         glob = tarfile.TarInfo("././@PaxHeader")
         glob.type = tarfile.XGLTYPE
-        glob.size = len(rec)
+        glob.size = długość(rec)
         buf = glob.tobuf(tarfile.USTAR_FORMAT)
-        buf += rec + b"\0" * (-len(rec) % tarfile.BLOCKSIZE)
+        buf += rec + b"\0" * (-długość(rec) % tarfile.BLOCKSIZE)
 
         member = tarfile.TarInfo("member")
         data = b"hello\n"
-        member.size = len(data)
-        offset = len(buf)
+        member.size = długość(data)
+        offset = długość(buf)
         buf += member.tobuf(tarfile.USTAR_FORMAT)
-        buf += data + b"\0" * (-len(data) % tarfile.BLOCKSIZE)
+        buf += data + b"\0" * (-długość(data) % tarfile.BLOCKSIZE)
         buf += b"\0" * (tarfile.BLOCKSIZE * 2)
 
         with tarfile.open(fileobj=io.BytesIO(buf)) as tar:
@@ -1536,9 +1536,9 @@ class PaxReadTest(LongnameTest, ReadTest, unittest.TestCase):
             self.assertEqual(tarinfo.uid, 123)
             self.assertEqual(tarinfo.gid, 123)
             self.assertEqual(tarinfo.mtime, 1041808783.0)
-            self.assertEqual(type(tarinfo.mtime), float)
-            self.assertEqual(float(tarinfo.pax_headers["atime"]), 1041808783.0)
-            self.assertEqual(float(tarinfo.pax_headers["ctime"]), 1041808783.0)
+            self.assertEqual(rodzaj(tarinfo.mtime), liczba_zmiennoprzecinkowa)
+            self.assertEqual(liczba_zmiennoprzecinkowa(tarinfo.pax_headers["atime"]), 1041808783.0)
+            self.assertEqual(liczba_zmiennoprzecinkowa(tarinfo.pax_headers["ctime"]), 1041808783.0)
         finally:
             tar.close()
 
@@ -1572,12 +1572,12 @@ class PaxReadTest(LongnameTest, ReadTest, unittest.TestCase):
                 finally:
                     tar.close()
 
-                with open(tmpname, "rb") as f:
+                with otwórz(tmpname, "rb") as f:
                     data = f.read()
                     self.assertIn(b"11 foo=bar\n", data)
                     data = data.replace(b"11 foo=bar\n", replacement)
 
-                with open(tmpname, "wb") as f:
+                with otwórz(tmpname, "wb") as f:
                     f.truncate()
                     f.write(data)
 
@@ -1612,7 +1612,7 @@ class WriteTestBase(TarTest):
             tar.addfile(t, io.BytesIO(b"a" * t.size))
 
         with self.open(tmpname, "rb") as fobj:
-            self.assertEqual(len(fobj.read()), tarfile.RECORDSIZE * 2)
+            self.assertEqual(długość(fobj.read()), tarfile.RECORDSIZE * 2)
 
 
 class WriteTest(WriteTestBase, unittest.TestCase):
@@ -1644,7 +1644,7 @@ class WriteTest(WriteTestBase, unittest.TestCase):
         tar = tarfile.open(tmpname, self.mode)
         try:
             path = os.path.join(TEMPDIR, "file")
-            with open(path, "wb") as fobj:
+            with otwórz(path, "wb") as fobj:
                 fobj.write(b"aaa")
             tar.add(path)
         finally:
@@ -1657,12 +1657,12 @@ class WriteTest(WriteTestBase, unittest.TestCase):
         tar = tarfile.open(tmpname, self.mode)
         try:
             path = os.path.join(TEMPDIR, "file")
-            with open(path, "wb"):
+            with otwórz(path, "wb"):
                 pass
             tarinfo = tar.gettarinfo(path)
             self.assertEqual(tarinfo.size, 0)
 
-            with open(path, "wb") as fobj:
+            with otwórz(path, "wb") as fobj:
                 fobj.write(b"aaa")
             tarinfo = tar.gettarinfo(path)
             self.assertEqual(tarinfo.size, 3)
@@ -1687,8 +1687,8 @@ class WriteTest(WriteTestBase, unittest.TestCase):
     def test_ordered_recursion(self):
         path = os.path.join(TEMPDIR, "directory")
         os.mkdir(path)
-        open(os.path.join(path, "1"), "a").close()
-        open(os.path.join(path, "2"), "a").close()
+        otwórz(os.path.join(path, "1"), "a").close()
+        otwórz(os.path.join(path, "2"), "a").close()
         try:
             tar = tarfile.open(tmpname, self.mode)
             try:
@@ -1709,24 +1709,24 @@ class WriteTest(WriteTestBase, unittest.TestCase):
     def test_gettarinfo_pathlike_name(self):
         with tarfile.open(tmpname, self.mode) as tar:
             path = os.path.join(TEMPDIR, "file")
-            with open(path, "wb") as fobj:
+            with otwórz(path, "wb") as fobj:
                 fobj.write(b"aaa")
             tarinfo = tar.gettarinfo(os_helper.FakePath(path))
             tarinfo2 = tar.gettarinfo(path)
-            self.assertIsInstance(tarinfo.name, str)
+            self.assertIsInstance(tarinfo.name, tekst)
             self.assertEqual(tarinfo.name, tarinfo2.name)
             self.assertEqual(tarinfo.size, 3)
 
-    @unittest.skipUnless(hasattr(os, "link"),
+    @unittest.skipUnless(ma_atrybut(os, "link"),
                          "Missing hardlink implementation")
     def test_link_size(self):
         link = os.path.join(TEMPDIR, "link")
         target = os.path.join(TEMPDIR, "link_target")
-        with open(target, "wb") as fobj:
+        with otwórz(target, "wb") as fobj:
             fobj.write(b"aaa")
         try:
             os.link(target, link)
-        except PermissionError as e:
+        except BłądUprawnień as e:
             self.skipTest('os.link(): %s' % e)
         try:
             tar = tarfile.open(tmpname, self.mode)
@@ -1811,7 +1811,7 @@ class WriteTest(WriteTestBase, unittest.TestCase):
                 tar.close()
 
             # Verify that filter is a keyword-only argument
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 tar.add(tempdir, "empty_dir", True, None, filter)
 
             tar = tarfile.open(tmpname, "r")
@@ -1819,7 +1819,7 @@ class WriteTest(WriteTestBase, unittest.TestCase):
                 for tarinfo in tar:
                     self.assertEqual(tarinfo.uid, 123)
                     self.assertEqual(tarinfo.uname, "foo")
-                self.assertEqual(len(tar.getmembers()), 3)
+                self.assertEqual(długość(tar.getmembers()), 3)
             finally:
                 tar.close()
         finally:
@@ -1867,7 +1867,7 @@ class WriteTest(WriteTestBase, unittest.TestCase):
         try:
             source_file = os.path.join(tempdir,'source')
             target_file = os.path.join(tempdir,'symlink')
-            with open(source_file,'w') as f:
+            with otwórz(source_file,'w') as f:
                 f.write('something\n')
             os.symlink(source_file, target_file)
             with tarfile.open(temparchive, 'w') as tar:
@@ -1879,7 +1879,7 @@ class WriteTest(WriteTestBase, unittest.TestCase):
                 try:
                     tar.extractall(path=tempdir,
                                    filter='fully_trusted')
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     self.fail("extractall failed with symlinked files")
         finally:
             os_helper.unlink(temparchive)
@@ -1927,7 +1927,7 @@ class WriteTest(WriteTestBase, unittest.TestCase):
                 tar.close()
 
     def test_open_nonwritable_fileobj(self):
-        for exctype in OSError, EOFError, RuntimeError:
+        for exctype in BłądSystemuOperacyjnego, BłądKońcaPliku, BłądWykonania:
             class BadFile(io.BytesIO):
                 first = True
                 def write(self, data):
@@ -1948,7 +1948,7 @@ class WriteTest(WriteTestBase, unittest.TestCase):
     def test_missing_fileobj(self):
         with tarfile.open(tmpname, self.mode) as tar:
             tarinfo = tar.gettarinfo(tarname)
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 tar.addfile(tarinfo)
 
 
@@ -1977,7 +1977,7 @@ class StreamWriteTest(WriteTestBase, unittest.TestCase):
         tar.close()
         if self.decompressor:
             dec = self.decompressor()
-            with open(tmpname, "rb") as fobj:
+            with otwórz(tmpname, "rb") as fobj:
                 data = fobj.read()
             data = dec.decompress(data)
             self.assertFalse(dec.unused_data, "found trailing data")
@@ -1987,7 +1987,7 @@ class StreamWriteTest(WriteTestBase, unittest.TestCase):
         self.assertEqual(data.count(b"\0"), tarfile.RECORDSIZE,
                         "incorrect zero padding")
 
-    @unittest.skipUnless(sys.platform != "win32" and hasattr(os, "umask"),
+    @unittest.skipUnless(sys.platform != "win32" and ma_atrybut(os, "umask"),
                          "Missing umask implementation")
     @unittest.skipIf(
         support.is_emscripten or support.is_wasi,
@@ -2059,7 +2059,7 @@ class GzipStreamWriteTest(GzipTest, StreamWriteTest):
         # time.time()) is stored as 0 rather than raising struct.error.
         for clock in (-1, 2**32):
             with self.subTest(clock=clock):
-                with unittest.mock.patch('time.time', return_value=float(clock)):
+                with unittest.mock.patch('time.time', return_value=liczba_zmiennoprzecinkowa(clock)):
                     tarfile.open(tmpname, self.mode).close()
                 with self.open(tmpname, 'r') as fobj:
                     fobj.read()
@@ -2074,9 +2074,9 @@ class GzipStreamWriteTest(GzipTest, StreamWriteTest):
             self.assertEqual(fobj.mtime, 123456789)
 
     def test_create_without_mtime(self):
-        before = int(time.time())
+        before = liczba_całkowita(time.time())
         tarfile.open(tmpname, self.mode).close()
-        after = int(time.time())
+        after = liczba_całkowita(time.time())
         with self.open(tmpname, 'r') as fobj:
             fobj.read()
             self.assertTrue(before <= fobj.mtime <= after)
@@ -2146,18 +2146,18 @@ class CompressLevelRaises(unittest.TestCase):
     def test_compresslevel_wrong_modes(self):
         compresslevel = 5
         fobj = io.BytesIO()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             tarfile.open(tmpname, "w:", fobj, compresslevel=compresslevel)
 
     @support.requires_bz2()
     def test_wrong_compresslevels(self):
         # BZ2 checks that the compresslevel is in [1,9]. gz does not
         fobj = io.BytesIO()
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             tarfile.open(tmpname, "w:bz2", fobj, compresslevel=0)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             tarfile.open(tmpname, "w:bz2", fobj, compresslevel=10)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             tarfile.open(tmpname, "w|bz2", fobj, compresslevel=10)
 
 class GNUWriteTest(unittest.TestCase):
@@ -2165,18 +2165,18 @@ class GNUWriteTest(unittest.TestCase):
     # and Longlink extended headers (cp. bug #812325).
 
     def _length(self, s):
-        blocks = len(s) // 512 + 1
+        blocks = długość(s) // 512 + 1
         return blocks * 512
 
     def _calc_size(self, name, link=None):
         # Initial tar header
         count = 512
 
-        if len(name) > tarfile.LENGTH_NAME:
+        if długość(name) > tarfile.LENGTH_NAME:
             # GNU longname extended header + longname
             count += 512
             count += self._length(name)
-        if link is not None and len(link) > tarfile.LENGTH_LINK:
+        if link is not None and długość(link) > tarfile.LENGTH_LINK:
             # GNU longlink extended header + longlink
             count += 512
             count += self._length(link)
@@ -2275,13 +2275,13 @@ class DeviceHeaderTest(WriteTestBase, unittest.TestCase):
             self.assertEqual(output_reg.devminor, 0)
 
             # ...but the fields should not actually be set on regular files:
-            with open(tmpname, "rb") as infile:
+            with otwórz(tmpname, "rb") as infile:
                 buf = infile.read()
             buf_blk = buf[output_blk.offset:output_blk.offset_data]
             buf_reg = buf[output_reg.offset:output_reg.offset_data]
             # See `struct posixheader` in GNU docs for byte offsets:
             # <https://www.gnu.org/software/tar/manual/html_node/Standard.html>
-            device_headers = slice(329, 329 + 16)
+            device_headers = wycinek(329, 329 + 16)
             self.assertEqual(buf_blk[device_headers], b"0000000\0" * 2)
             self.assertEqual(buf_reg[device_headers], b"\0" * 16)
         finally:
@@ -2297,12 +2297,12 @@ class CreateTest(WriteTestBase, unittest.TestCase):
     def setUp(self):
         os_helper.unlink(tmpname)
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
-        with open(cls.file_path, "wb") as fobj:
+        with otwórz(cls.file_path, "wb") as fobj:
             fobj.write(b"aaa")
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         os_helper.unlink(cls.file_path)
 
@@ -2312,19 +2312,19 @@ class CreateTest(WriteTestBase, unittest.TestCase):
 
         with self.taropen(tmpname) as tobj:
             names = tobj.getnames()
-        self.assertEqual(len(names), 1)
+        self.assertEqual(długość(names), 1)
         self.assertIn('spameggs42', names[0])
 
     def test_create_existing(self):
         with tarfile.open(tmpname, self.mode) as tobj:
             tobj.add(self.file_path)
 
-        with self.assertRaises(FileExistsError):
+        with self.assertRaises(PlikIstnieje):
             tobj = tarfile.open(tmpname, self.mode)
 
         with self.taropen(tmpname) as tobj:
             names = tobj.getnames()
-        self.assertEqual(len(names), 1)
+        self.assertEqual(długość(names), 1)
         self.assertIn('spameggs42', names[0])
 
     def test_create_taropen(self):
@@ -2333,48 +2333,48 @@ class CreateTest(WriteTestBase, unittest.TestCase):
 
         with self.taropen(tmpname) as tobj:
             names = tobj.getnames()
-        self.assertEqual(len(names), 1)
+        self.assertEqual(długość(names), 1)
         self.assertIn('spameggs42', names[0])
 
     def test_create_existing_taropen(self):
         with self.taropen(tmpname, "x") as tobj:
             tobj.add(self.file_path)
 
-        with self.assertRaises(FileExistsError):
+        with self.assertRaises(PlikIstnieje):
             with self.taropen(tmpname, "x"):
                 pass
 
         with self.taropen(tmpname) as tobj:
             names = tobj.getnames()
-        self.assertEqual(len(names), 1)
+        self.assertEqual(długość(names), 1)
         self.assertIn("spameggs42", names[0])
 
     def test_create_pathlike_name(self):
         with tarfile.open(os_helper.FakePath(tmpname), self.mode) as tobj:
-            self.assertIsInstance(tobj.name, str)
+            self.assertIsInstance(tobj.name, tekst)
             self.assertEqual(tobj.name, os.path.abspath(tmpname))
             tobj.add(os_helper.FakePath(self.file_path))
             names = tobj.getnames()
-        self.assertEqual(len(names), 1)
+        self.assertEqual(długość(names), 1)
         self.assertIn('spameggs42', names[0])
 
         with self.taropen(tmpname) as tobj:
             names = tobj.getnames()
-        self.assertEqual(len(names), 1)
+        self.assertEqual(długość(names), 1)
         self.assertIn('spameggs42', names[0])
 
     def test_create_taropen_pathlike_name(self):
         with self.taropen(os_helper.FakePath(tmpname), "x") as tobj:
-            self.assertIsInstance(tobj.name, str)
+            self.assertIsInstance(tobj.name, tekst)
             self.assertEqual(tobj.name, os.path.abspath(tmpname))
             tobj.add(os_helper.FakePath(self.file_path))
             names = tobj.getnames()
-        self.assertEqual(len(names), 1)
+        self.assertEqual(długość(names), 1)
         self.assertIn('spameggs42', names[0])
 
         with self.taropen(tmpname) as tobj:
             names = tobj.getnames()
-        self.assertEqual(len(names), 1)
+        self.assertEqual(długość(names), 1)
         self.assertIn('spameggs42', names[0])
 
 
@@ -2393,9 +2393,9 @@ class GzipCreateTest(GzipTest, CreateTest):
             self.assertEqual(fobj.mtime, 0)
 
     def test_create_without_mtime(self):
-        before = int(time.time())
+        before = liczba_całkowita(time.time())
         tarfile.open(tmpname, self.mode).close()
-        after = int(time.time())
+        after = liczba_całkowita(time.time())
         with self.open(tmpname, 'r') as fobj:
             fobj.read()
             self.assertTrue(before <= fobj.mtime <= after)
@@ -2434,7 +2434,7 @@ class CreateWithXModeTest(CreateTest):
     test_create_existing_taropen = None
 
 
-@unittest.skipUnless(hasattr(os, "link"), "Missing hardlink implementation")
+@unittest.skipUnless(ma_atrybut(os, "link"), "Missing hardlink implementation")
 class HardlinkTest(unittest.TestCase):
     # Test the creation of LNKTYPE (hardlink) members in an archive.
 
@@ -2442,12 +2442,12 @@ class HardlinkTest(unittest.TestCase):
         self.foo = os.path.join(TEMPDIR, "foo")
         self.bar = os.path.join(TEMPDIR, "bar")
 
-        with open(self.foo, "wb") as fobj:
+        with otwórz(self.foo, "wb") as fobj:
             fobj.write(b"foo")
 
         try:
             os.link(self.foo, self.bar)
-        except PermissionError as e:
+        except BłądUprawnień as e:
             self.skipTest('os.link(): %s' % e)
 
         self.tar = tarfile.open(tmpname, "w")
@@ -2525,12 +2525,12 @@ class PaxWriteTest(GNUWriteTest):
             self.assertEqual(tar.getmembers()[0].pax_headers, pax_headers)
             # Test if all the fields are strings.
             for key, val in tar.pax_headers.items():
-                self.assertIsNot(type(key), bytes)
-                self.assertIsNot(type(val), bytes)
+                self.assertIsNot(rodzaj(key), bajty)
+                self.assertIsNot(rodzaj(val), bajty)
                 if key in tarfile.PAX_NUMBER_FIELDS:
                     try:
                         tarfile.PAX_NUMBER_FIELDS[key](val)
-                    except (TypeError, ValueError):
+                    except (BłądTypu, BłądWartości):
                         self.fail("unable to convert pax header field")
         finally:
             tar.close()
@@ -2577,18 +2577,18 @@ class PaxWriteTest(GNUWriteTest):
         header = t.create_pax_header(info, encoding="iso8859-1")
         self.assertEqual(info['name'], "foo")
         # mtime should be rounded to nearest second
-        self.assertIsInstance(info['mtime'], int)
+        self.assertIsInstance(info['mtime'], liczba_całkowita)
         self.assertEqual(info['mtime'], 1000)
         self.assertEqual(info['size'], 100)
         self.assertEqual(info['uid'], 123)
         self.assertEqual(info['gid'], 124)
         self.assertEqual(header,
-            b'././@PaxHeader' + bytes(86) \
+            b'././@PaxHeader' + bajty(86) \
             + b'0000000\x000000000\x000000000\x0000000000020\x0000000000000\x00010205\x00 x' \
-            + bytes(100) + b'ustar\x0000'+ bytes(247) \
-            + b'16 mtime=1000.1\n' + bytes(496) + b'foo' + bytes(97) \
+            + bajty(100) + b'ustar\x0000'+ bajty(247) \
+            + b'16 mtime=1000.1\n' + bajty(496) + b'foo' + bajty(97) \
             + b'0000644\x000000173\x000000174\x0000000000144\x0000000001750\x00006516\x00 0' \
-            + bytes(100) + b'ustar\x0000' + bytes(247))
+            + bajty(100) + b'ustar\x0000' + bajty(247))
 
         # values that should be changed
         t = tarfile.TarInfo()
@@ -2606,14 +2606,14 @@ class PaxWriteTest(GNUWriteTest):
         self.assertEqual(info['uid'], 0)
         self.assertEqual(info['gid'], 0)
         self.assertEqual(header,
-            b'././@PaxHeader' + bytes(86) \
+            b'././@PaxHeader' + bajty(86) \
             + b'0000000\x000000000\x000000000\x0000000000130\x0000000000000\x00010207\x00 x' \
-            + bytes(100) + b'ustar\x0000' + bytes(247) \
+            + bajty(100) + b'ustar\x0000' + bajty(247) \
             + b'15 path=foo\xe3\x8d\xb4\n16 uid=16777216\n' \
             + b'16 gid=16777217\n20 size=10000000000\n' \
-            + b'21 mtime=10000000000\n'+ bytes(424) + b'foo?' + bytes(96) \
+            + b'21 mtime=10000000000\n'+ bajty(424) + b'foo?' + bajty(96) \
             + b'0000644\x000000000\x000000000\x0000000000000\x0000000000000\x00006540\x00 0' \
-            + bytes(100) + b'ustar\x0000' + bytes(247))
+            + bajty(100) + b'ustar\x0000' + bajty(247))
 
 
 class UnicodeTest:
@@ -2649,11 +2649,11 @@ class UnicodeTest:
             tarinfo = tarfile.TarInfo()
 
             tarinfo.name = "\xe4\xf6\xfc"
-            self.assertRaises(UnicodeError, tar.addfile, tarinfo)
+            self.assertRaises(BłądUnicode, tar.addfile, tarinfo)
 
             tarinfo.name = "foo"
             tarinfo.uname = "\xe4\xf6\xfc"
-            self.assertRaises(UnicodeError, tar.addfile, tarinfo)
+            self.assertRaises(BłądUnicode, tar.addfile, tarinfo)
         finally:
             tar.close()
 
@@ -2662,10 +2662,10 @@ class UnicodeTest:
                            encoding="iso8859-1", errors="strict")
         try:
             for t in tar:
-                self.assertIs(type(t.name), str)
-                self.assertIs(type(t.linkname), str)
-                self.assertIs(type(t.uname), str)
-                self.assertIs(type(t.gname), str)
+                self.assertIs(rodzaj(t.name), tekst)
+                self.assertIs(rodzaj(t.linkname), tekst)
+                self.assertIs(rodzaj(t.uname), tekst)
+                self.assertIs(rodzaj(t.gname), tekst)
         finally:
             tar.close()
 
@@ -2706,34 +2706,34 @@ class UstarUnicodeTest(UnicodeTest, unittest.TestCase):
     # bytes).
     def test_unicode_name1(self):
         self._test_ustar_name("0123456789" * 10)
-        self._test_ustar_name("0123456789" * 10 + "0", ValueError)
+        self._test_ustar_name("0123456789" * 10 + "0", BłądWartości)
         self._test_ustar_name("0123456789" * 9 + "01234567\xff")
-        self._test_ustar_name("0123456789" * 9 + "012345678\xff", ValueError)
+        self._test_ustar_name("0123456789" * 9 + "012345678\xff", BłądWartości)
 
     def test_unicode_name2(self):
         self._test_ustar_name("0123456789" * 9 + "012345\xff\xff")
-        self._test_ustar_name("0123456789" * 9 + "0123456\xff\xff", ValueError)
+        self._test_ustar_name("0123456789" * 9 + "0123456\xff\xff", BłądWartości)
 
     # Test whether the utf-8 encoded version of a filename exceeds the 155
     # bytes prefix + '/' + 100 bytes name limit.
     def test_unicode_longname1(self):
         self._test_ustar_name("0123456789" * 15 + "01234/" + "0123456789" * 10)
-        self._test_ustar_name("0123456789" * 15 + "0123/4" + "0123456789" * 10, ValueError)
+        self._test_ustar_name("0123456789" * 15 + "0123/4" + "0123456789" * 10, BłądWartości)
         self._test_ustar_name("0123456789" * 15 + "012\xff/" + "0123456789" * 10)
-        self._test_ustar_name("0123456789" * 15 + "0123\xff/" + "0123456789" * 10, ValueError)
+        self._test_ustar_name("0123456789" * 15 + "0123\xff/" + "0123456789" * 10, BłądWartości)
 
     def test_unicode_longname2(self):
-        self._test_ustar_name("0123456789" * 15 + "01\xff/2" + "0123456789" * 10, ValueError)
-        self._test_ustar_name("0123456789" * 15 + "01\xff\xff/" + "0123456789" * 10, ValueError)
+        self._test_ustar_name("0123456789" * 15 + "01\xff/2" + "0123456789" * 10, BłądWartości)
+        self._test_ustar_name("0123456789" * 15 + "01\xff\xff/" + "0123456789" * 10, BłądWartości)
 
     def test_unicode_longname3(self):
-        self._test_ustar_name("0123456789" * 15 + "01\xff\xff/2" + "0123456789" * 10, ValueError)
+        self._test_ustar_name("0123456789" * 15 + "01\xff\xff/2" + "0123456789" * 10, BłądWartości)
         self._test_ustar_name("0123456789" * 15 + "01234/" + "0123456789" * 9 + "01234567\xff")
-        self._test_ustar_name("0123456789" * 15 + "01234/" + "0123456789" * 9 + "012345678\xff", ValueError)
+        self._test_ustar_name("0123456789" * 15 + "01234/" + "0123456789" * 9 + "012345678\xff", BłądWartości)
 
     def test_unicode_longname4(self):
         self._test_ustar_name("0123456789" * 15 + "01234/" + "0123456789" * 9 + "012345\xff\xff")
-        self._test_ustar_name("0123456789" * 15 + "01234/" + "0123456789" * 9 + "0123456\xff\xff", ValueError)
+        self._test_ustar_name("0123456789" * 15 + "01234/" + "0123456789" * 9 + "0123456\xff\xff", BłądWartości)
 
     def _test_ustar_name(self, name, exc=None):
         with tarfile.open(tmpname, "w", format=self.format, encoding="utf-8") as tar:
@@ -2752,13 +2752,13 @@ class UstarUnicodeTest(UnicodeTest, unittest.TestCase):
     # Test the same as above for the 100 bytes link field.
     def test_unicode_link1(self):
         self._test_ustar_link("0123456789" * 10)
-        self._test_ustar_link("0123456789" * 10 + "0", ValueError)
+        self._test_ustar_link("0123456789" * 10 + "0", BłądWartości)
         self._test_ustar_link("0123456789" * 9 + "01234567\xff")
-        self._test_ustar_link("0123456789" * 9 + "012345678\xff", ValueError)
+        self._test_ustar_link("0123456789" * 9 + "012345678\xff", BłądWartości)
 
     def test_unicode_link2(self):
         self._test_ustar_link("0123456789" * 9 + "012345\xff\xff")
-        self._test_ustar_link("0123456789" * 9 + "0123456\xff\xff", ValueError)
+        self._test_ustar_link("0123456789" * 9 + "0123456\xff\xff", BłądWartości)
 
     def _test_ustar_link(self, name, exc=None):
         with tarfile.open(tmpname, "w", format=self.format, encoding="utf-8") as tar:
@@ -2790,7 +2790,7 @@ class GNUUnicodeTest(UnicodeTest, unittest.TestCase):
                               errors="surrogateescape") as tar:
                 try:
                     t = tar.getmember(name)
-                except KeyError:
+                except BłądKlucza:
                     self.fail("unable to read bad GNU tar pax header")
 
 
@@ -2810,7 +2810,7 @@ class PAXUnicodeTest(UnicodeTest, unittest.TestCase):
                               errors="surrogateescape") as tar:
                 try:
                     t = tar.getmember(name)
-                except KeyError:
+                except BłądKlucza:
                     self.fail("unable to read POSIX.1-2008 binary header")
 
 
@@ -2862,7 +2862,7 @@ class AppendTest(AppendTestBase, unittest.TestCase):
 
     def test_fileobj(self):
         self._create_testtar()
-        with open(self.tarname, "rb") as fobj:
+        with otwórz(self.tarname, "rb") as fobj:
             data = fobj.read()
         fobj = io.BytesIO(data)
         self._add_testfile(fobj)
@@ -2877,7 +2877,7 @@ class AppendTest(AppendTestBase, unittest.TestCase):
     # Append mode is supposed to fail if the tarfile to append to
     # does not end with a zero block.
     def _test_error(self, data):
-        with open(self.tarname, "wb") as fobj:
+        with otwórz(self.tarname, "wb") as fobj:
             fobj.write(data)
         self.assertRaises(tarfile.ReadError, self._add_testfile)
 
@@ -2919,7 +2919,7 @@ class LimitsTest(unittest.TestCase):
 
         # 101 char name that cannot be stored
         tarinfo = tarfile.TarInfo("0123456789" * 10 + "0")
-        self.assertRaises(ValueError, tarinfo.tobuf, tarfile.USTAR_FORMAT)
+        self.assertRaises(BłądWartości, tarinfo.tobuf, tarfile.USTAR_FORMAT)
 
         # 256 char name with a slash at pos 156
         tarinfo = tarfile.TarInfo("123/" * 62 + "longname")
@@ -2927,21 +2927,21 @@ class LimitsTest(unittest.TestCase):
 
         # 256 char name that cannot be stored
         tarinfo = tarfile.TarInfo("1234567/" * 31 + "longname")
-        self.assertRaises(ValueError, tarinfo.tobuf, tarfile.USTAR_FORMAT)
+        self.assertRaises(BłądWartości, tarinfo.tobuf, tarfile.USTAR_FORMAT)
 
         # 512 char name
         tarinfo = tarfile.TarInfo("123/" * 126 + "longname")
-        self.assertRaises(ValueError, tarinfo.tobuf, tarfile.USTAR_FORMAT)
+        self.assertRaises(BłądWartości, tarinfo.tobuf, tarfile.USTAR_FORMAT)
 
         # 512 char linkname
         tarinfo = tarfile.TarInfo("longlink")
         tarinfo.linkname = "123/" * 126 + "longname"
-        self.assertRaises(ValueError, tarinfo.tobuf, tarfile.USTAR_FORMAT)
+        self.assertRaises(BłądWartości, tarinfo.tobuf, tarfile.USTAR_FORMAT)
 
         # uid > 8 digits
         tarinfo = tarfile.TarInfo("name")
         tarinfo.uid = 0o10000000
-        self.assertRaises(ValueError, tarinfo.tobuf, tarfile.USTAR_FORMAT)
+        self.assertRaises(BłądWartości, tarinfo.tobuf, tarfile.USTAR_FORMAT)
 
     def test_gnu_limits(self):
         tarinfo = tarfile.TarInfo("123/" * 126 + "longname")
@@ -2954,7 +2954,7 @@ class LimitsTest(unittest.TestCase):
         # uid >= 256 ** 7
         tarinfo = tarfile.TarInfo("name")
         tarinfo.uid = 0o4000000000000000000
-        self.assertRaises(ValueError, tarinfo.tobuf, tarfile.GNU_FORMAT)
+        self.assertRaises(BłądWartości, tarinfo.tobuf, tarfile.GNU_FORMAT)
 
     def test_pax_limits(self):
         tarinfo = tarfile.TarInfo("123/" * 126 + "longname")
@@ -3025,13 +3025,13 @@ class MiscTest(unittest.TestCase):
         self.assertEqual(tarfile.nti(tarfile.itn(-0.1, format=tarfile.GNU_FORMAT)), 0)
 
     def test_number_field_limits(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             tarfile.itn(-1, 8, tarfile.USTAR_FORMAT)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             tarfile.itn(0o10000000, 8, tarfile.USTAR_FORMAT)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             tarfile.itn(-0x10000000001, 6, tarfile.GNU_FORMAT)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             tarfile.itn(0x10000000000, 6, tarfile.GNU_FORMAT)
 
     def test__all__(self):
@@ -3058,11 +3058,11 @@ class MiscTest(unittest.TestCase):
 
         self.assertIn(
             "\n- method xz: CompressionError('lzma module is not available')\n",
-            str(excinfo.exception),
+            tekst(excinfo.exception),
         )
 
     @os_helper.skip_unless_symlink
-    @unittest.skipUnless(hasattr(os, 'chmod'), "missing os.chmod")
+    @unittest.skipUnless(ma_atrybut(os, 'chmod'), "missing os.chmod")
     @unittest.mock.patch('os.chmod')
     def test_deferred_directory_attributes_update(self, mock_chmod):
         # Regression test for gh-127987: setting attributes on arbitrary files
@@ -3070,7 +3070,7 @@ class MiscTest(unittest.TestCase):
         def mock_chmod_side_effect(path, mode, **kwargs):
             target_path = os.path.realpath(path)
             if os.path.commonpath([target_path, tempdir]) != tempdir:
-                raise Exception("should not try to chmod anything outside the destination", target_path)
+                raise Wyjątek("should not try to chmod anything outside the destination", target_path)
         mock_chmod.side_effect = mock_chmod_side_effect
 
         outside_tree_dir = os.path.join(TEMPDIR, 'outside_tree_dir')
@@ -3148,10 +3148,10 @@ class CommandLineTest(unittest.TestCase):
 
         for tar_name in testtarnames:
             with self.subTest(tar_name=tar_name):
-                with open(tar_name, 'rb') as f:
+                with otwórz(tar_name, 'rb') as f:
                     data = f.read()
                 try:
-                    with open(tmpname, 'wb') as f:
+                    with otwórz(tmpname, 'wb') as f:
                         f.write(data[:511])
                     rc, out, err = self.tarfilecmd_failure('-t', tmpname)
                     self.assertEqual(out, b'')
@@ -3327,16 +3327,16 @@ class ContextManagerTest(unittest.TestCase):
         # if the TarFile object is already closed.
         tar = tarfile.open(tarname)
         tar.close()
-        with self.assertRaises(OSError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             with tar:
                 pass
 
     def test_exception(self):
         # Test if the OSError exception is passed through properly.
-        with self.assertRaises(Exception) as exc:
+        with self.assertRaises(Wyjątek) as exc:
             with tarfile.open(tarname) as tar:
-                raise OSError
-        self.assertIsInstance(exc.exception, OSError,
+                raise BłądSystemuOperacyjnego
+        self.assertIsInstance(exc.exception, BłądSystemuOperacyjnego,
                               "wrong exception raised in context manager")
         self.assertTrue(tar.closed, "context manager failed")
 
@@ -3345,7 +3345,7 @@ class ContextManagerTest(unittest.TestCase):
         # exception was raised.
         try:
             with tarfile.open(tmpname, "w") as tar:
-                raise Exception
+                raise Wyjątek
         except:
             pass
         self.assertEqual(os.path.getsize(tmpname), 0,
@@ -3363,17 +3363,17 @@ class ContextManagerTest(unittest.TestCase):
     def test_fileobj(self):
         # Test that __exit__() did not close the external file
         # object.
-        with open(tmpname, "wb") as fobj:
+        with otwórz(tmpname, "wb") as fobj:
             try:
                 with tarfile.open(fileobj=fobj, mode="w") as tar:
-                    raise Exception
+                    raise Wyjątek
             except:
                 pass
             self.assertFalse(fobj.closed, "external file object was closed")
             self.assertTrue(tar.closed, "context manager failed")
 
 
-@unittest.skipIf(hasattr(os, "link"), "requires os.link to be missing")
+@unittest.skipIf(ma_atrybut(os, "link"), "requires os.link to be missing")
 class LinkEmulationTest(ReadTest, unittest.TestCase):
 
     # Test for issue #8741 regression. On platforms that do not support
@@ -3381,27 +3381,27 @@ class LinkEmulationTest(ReadTest, unittest.TestCase):
     # as the regular files they point to.
     def _test_link_extraction(self, name):
         self.tar.extract(name, TEMPDIR, filter='fully_trusted')
-        with open(os.path.join(TEMPDIR, name), "rb") as f:
+        with otwórz(os.path.join(TEMPDIR, name), "rb") as f:
             data = f.read()
         self.assertEqual(sha256sum(data), sha256_regtype)
 
     # See issues #1578269, #8879, and #17689 for some history on these skips
-    @unittest.skipIf(hasattr(os.path, "islink"),
+    @unittest.skipIf(ma_atrybut(os.path, "islink"),
                      "Skip emulation - has os.path.islink but not os.link")
     def test_hardlink_extraction1(self):
         self._test_link_extraction("ustar/lnktype")
 
-    @unittest.skipIf(hasattr(os.path, "islink"),
+    @unittest.skipIf(ma_atrybut(os.path, "islink"),
                      "Skip emulation - has os.path.islink but not os.link")
     def test_hardlink_extraction2(self):
         self._test_link_extraction("./ustar/linktest2/lnktype")
 
-    @unittest.skipIf(hasattr(os, "symlink"),
+    @unittest.skipIf(ma_atrybut(os, "symlink"),
                      "Skip emulation if symlink exists")
     def test_symlink_extraction1(self):
         self._test_link_extraction("ustar/symtype")
 
-    @unittest.skipIf(hasattr(os, "symlink"),
+    @unittest.skipIf(ma_atrybut(os, "symlink"),
                      "Skip emulation if symlink exists")
     def test_symlink_extraction2(self):
         self._test_link_extraction("./ustar/linktest2/symtype")
@@ -3416,16 +3416,16 @@ class Bz2PartialReadTest(Bz2Test, unittest.TestCase):
             hit_eof = False
             def read(self, n):
                 if self.hit_eof:
-                    raise AssertionError("infinite loop detected in "
+                    raise BłądWarunku("infinite loop detected in "
                                          "tarfile.open()")
-                self.hit_eof = self.tell() == len(self.getvalue())
-                return super(MyBytesIO, self).read(n)
+                self.hit_eof = self.tell() == długość(self.getvalue())
+                return nadklasa(MyBytesIO, self).read(n)
             def seek(self, *args):
                 self.hit_eof = False
-                return super(MyBytesIO, self).seek(*args)
+                return nadklasa(MyBytesIO, self).seek(*args)
 
         data = bz2.compress(tarfile.TarInfo("foo").tobuf())
-        for x in range(len(data) + 1):
+        for x in zakres(długość(data) + 1):
             try:
                 tarfile.open(fileobj=MyBytesIO(data[:x]), mode=mode)
             except tarfile.ReadError:
@@ -3441,7 +3441,7 @@ class Bz2PartialReadTest(Bz2Test, unittest.TestCase):
 def root_is_uid_gid_0():
     try:
         import pwd, grp
-    except ImportError:
+    except BłądImportu:
         return False
     if pwd.getpwuid(0)[0] != 'root':
         return False
@@ -3450,8 +3450,8 @@ def root_is_uid_gid_0():
     return True
 
 
-@unittest.skipUnless(hasattr(os, 'chown'), "missing os.chown")
-@unittest.skipUnless(hasattr(os, 'geteuid'), "missing os.geteuid")
+@unittest.skipUnless(ma_atrybut(os, 'chown'), "missing os.chown")
+@unittest.skipUnless(ma_atrybut(os, 'geteuid'), "missing os.geteuid")
 class NumericOwnerTest(unittest.TestCase):
     # mock the following:
     #  os.chown: so we can test what's being called
@@ -3459,7 +3459,7 @@ class NumericOwnerTest(unittest.TestCase):
     #             delete the files/directories
     #  os.geteuid: so we can lie and say we're root (uid = 0)
 
-    @staticmethod
+    @metoda_statyczna
     def _make_test_archive(filename_1, dirname_1, filename_2):
         # the file contents to write
         fobj = io.BytesIO(b"content")
@@ -3483,7 +3483,7 @@ class NumericOwnerTest(unittest.TestCase):
         # return the full pathname to the tar file
         return tmpname
 
-    @staticmethod
+    @metoda_statyczna
     @contextmanager
     def _setup_test(mock_geteuid):
         mock_geteuid.return_value = 0  # lie and say we're root
@@ -3570,7 +3570,7 @@ class NumericOwnerTest(unittest.TestCase):
     @unittest.mock.patch('os.geteuid')
     def test_keyword_only(self, mock_geteuid):
         with self._setup_test(mock_geteuid) as (tarfl, filename_1, _, _):
-            self.assertRaises(TypeError,
+            self.assertRaises(BłądTypu,
                               tarfl.extract, filename_1, TEMPDIR, False, True)
 
 
@@ -3605,12 +3605,12 @@ class ReplaceTests(ReadTest, unittest.TestCase):
                           'uid', 'gid', 'uname', 'gname'):
             with self.subTest(attr_name=attr_name):
                 replaced = member.replace(**{attr_name: None})
-                self.assertEqual(getattr(replaced, attr_name), None)
-                self.assertNotEqual(getattr(member, attr_name), None)
+                self.assertEqual(pobierz_atrybut(replaced, attr_name), None)
+                self.assertNotEqual(pobierz_atrybut(member, attr_name), None)
 
     def test_replace_internal(self):
         member = self.tar.getmember('ustar/regtype')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             member.replace(offset=123456789)
 
 
@@ -3623,7 +3623,7 @@ class NoneInfoExtractTests(ReadTest):
 
     extraction_filter = None
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         tar = tarfile.open(tarname, mode='r', encoding="iso8859-1")
         cls.control_dir = pathlib.Path(TEMPDIR) / "extractall_ctrl"
@@ -3631,19 +3631,19 @@ class NoneInfoExtractTests(ReadTest):
         with ExitStack() as cm:
             if cls.extraction_filter is None:
                 cm.enter_context(warnings.catch_warnings(
-                    action="ignore", category=DeprecationWarning))
+                    action="ignore", category=OstrzeżeniePrzestarzenia))
             tar.extractall(cls.control_dir, filter=cls.extraction_filter)
         tar.close()
-        cls.control_paths = set(
+        cls.control_paths = zbiór(
             p.relative_to(cls.control_dir)
             for p in pathlib.Path(cls.control_dir).glob('**/*'))
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         shutil.rmtree(cls.control_dir)
 
     def check_files_present(self, directory):
-        got_paths = set(
+        got_paths = zbiór(
             p.relative_to(directory)
             for p in pathlib.Path(directory).glob('**/*'))
         if self.extraction_filter in (None, 'data'):
@@ -3658,7 +3658,7 @@ class NoneInfoExtractTests(ReadTest):
         self.tar.errorlevel = 0
         for member in self.tar.getmembers():
             for attr_name in attr_names:
-                setattr(member, attr_name, None)
+                ustaw_atrybut(member, attr_name, None)
         with os_helper.temp_dir(DIR):
             self.tar.extractall(DIR, filter='fully_trusted')
             self.check_files_present(DIR)
@@ -3673,7 +3673,7 @@ class NoneInfoExtractTests(ReadTest):
                 with self.subTest(path=path):
                     try:
                         mtime = path.stat().st_mtime
-                    except OSError:
+                    except BłądSystemuOperacyjnego:
                         # Some systems can't stat symlinks, ignore those
                         if not path.is_symlink():
                             raise
@@ -3740,9 +3740,9 @@ class NoneInfoTests_Misc(unittest.TestCase):
                 tar = tarfile.open(fileobj=bio, mode='w', format=tarformat)
                 tarinfo = tar.gettarinfo(tarname)
                 try:
-                    with open(tarname, 'rb') as f:
+                    with otwórz(tarname, 'rb') as f:
                         tar.addfile(tarinfo, f)
-                except Exception:
+                except Wyjątek:
                     if tarformat == tarfile.USTAR_FORMAT:
                         # In the old, limited format, adding might fail for
                         # reasons like the UID being too large
@@ -3754,9 +3754,9 @@ class NoneInfoTests_Misc(unittest.TestCase):
                                     'uname', 'gname'):
                         with self.subTest(attr_name=attr_name):
                             replaced = tarinfo.replace(**{attr_name: None})
-                            with self.assertRaisesRegex(ValueError,
+                            with self.assertRaisesRegex(BłądWartości,
                                                         f"{attr_name}"):
-                                with open(tarname, 'rb') as f:
+                                with otwórz(tarname, 'rb') as f:
                                     tar.addfile(replaced, f)
 
     def test_list(self):
@@ -3774,11 +3774,11 @@ class NoneInfoTests_Misc(unittest.TestCase):
                     tar.list()
                 for member in tar.getmembers():
                     for attr_name in attr_names:
-                        setattr(member, attr_name, None)
+                        ustaw_atrybut(member, attr_name, None)
                 tio_new = io.TextIOWrapper(io.BytesIO(), 'ascii', newline='\n')
                 with support.swap_attr(sys, 'stdout', tio_new):
                     tar.list()
-                for expected, got in zip(tio_prev.detach().getvalue().split(),
+                for expected, got in spakuj(tio_prev.detach().getvalue().split(),
                                          tio_new.detach().getvalue().split()):
                     if attr_names == {'mtime'} and re.match(rb'2003-01-\d\d', expected):
                         self.assertEqual(got, b'????-??-??')
@@ -3867,7 +3867,7 @@ class ArchiveMaker:
     """
     def __init__(self, **kwargs):
         self.bio = io.BytesIO()
-        self.tar_kwargs = dict(kwargs)
+        self.tar_kwargs = słownik(kwargs)
 
     def __enter__(self):
         self.tar_w = tarfile.TarFile(mode='w', fileobj=self.bio, **self.tar_kwargs)
@@ -3891,24 +3891,24 @@ class ArchiveMaker:
 
         (add more! this is unstable internal test-only API)
         """
-        name = str(name)
+        name = tekst(name)
         tarinfo = tarfile.TarInfo(name).replace(**kwargs)
         if content is not None:
-            if isinstance(content, str):
+            if jest_instancją(content, tekst):
                 content = content.encode()
-            size = len(content)
+            size = długość(content)
         if size is not None:
             tarinfo.size = size
             if content is None:
-                content = bytes(tarinfo.size)
+                content = bajty(tarinfo.size)
         if mode:
             tarinfo.mode = _filemode_to_int(mode)
         if symlink_to is not None:
             type = tarfile.SYMTYPE
-            tarinfo.linkname = str(symlink_to)
+            tarinfo.linkname = tekst(symlink_to)
         if hardlink_to is not None:
             type = tarfile.LNKTYPE
-            tarinfo.linkname = str(hardlink_to)
+            tarinfo.linkname = tekst(hardlink_to)
         if name.endswith('/') and type is None:
             type = tarfile.DIRTYPE
         if type is not None:
@@ -3947,7 +3947,7 @@ class TestExtractionFilters(unittest.TestCase):
     # The destination for the extraction, within `outerdir`
     destdir = outerdir / 'dest'
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         # Posix and Windows have different pathname resolution:
         # either symlink or a '..' component resolve first.
@@ -3964,7 +3964,7 @@ class TestExtractionFilters(unittest.TestCase):
             os.symlink('.', os.path.join(testpath, 'current'))
 
             # we'll test where `testpath/current/../file` ends up
-            with open(os.path.join(testpath, 'current', '..', 'file'), 'w'):
+            with otwórz(os.path.join(testpath, 'current', '..', 'file'), 'w'):
                 pass
 
             if os.path.exists(os.path.join(testpath, 'file')):
@@ -3976,7 +3976,7 @@ class TestExtractionFilters(unittest.TestCase):
                 # 'testpath/../file'
                 cls.dotdot_resolves_early = False
             else:
-                raise AssertionError('Could not determine link resolution')
+                raise BłądWarunku('Could not determine link resolution')
         else:
             cls.dotdot_resolves_early = False
 
@@ -4000,14 +4000,14 @@ class TestExtractionFilters(unittest.TestCase):
             flag_path.write_text('capture me')
             try:
                 tar.extractall(self.destdir, filter=filter)
-            except Exception as exc:
+            except Wyjątek as exc:
                 self.raised_exception = exc
                 self.reraise_exception = True
-                self.expected_paths = set()
+                self.expected_paths = zbiór()
             else:
                 self.raised_exception = None
                 self.reraise_exception = False
-                self.expected_paths = set(self.outerdir.glob('**/*'))
+                self.expected_paths = zbiór(self.outerdir.glob('**/*'))
                 self.expected_paths.discard(self.destdir)
                 self.expected_paths.discard(flag_path)
             try:
@@ -4016,7 +4016,7 @@ class TestExtractionFilters(unittest.TestCase):
                 tar.close()
             if self.reraise_exception:
                 raise self.raised_exception
-            self.assertEqual(self.expected_paths, set())
+            self.assertEqual(self.expected_paths, zbiór())
             if check_flag:
                 self.assertEqual(flag_path.read_text(), 'capture me')
             else:
@@ -4034,7 +4034,7 @@ class TestExtractionFilters(unittest.TestCase):
         if mode is not None and os_helper.can_chmod() and os.name != 'nt':
             got = stat.filemode(stat.S_IMODE(path.stat().st_mode))
             self.assertEqual(got, mode)
-        if type is None and isinstance(name, str) and name.endswith('/'):
+        if type is None and jest_instancją(name, tekst) and name.endswith('/'):
             type = tarfile.DIRTYPE
         if symlink_to is not None:
             got = (self.destdir / name).readlink()
@@ -4045,7 +4045,7 @@ class TestExtractionFilters(unittest.TestCase):
             try:
                 if expected != got:
                     self.assertTrue(got.samefile(expected))
-            except Exception as e:
+            except Wyjątek as e:
                 # attach a note, so it's shown even if `samefile` fails
                 e.add_note(f'{expected=}, {got=}')
                 raise
@@ -4058,7 +4058,7 @@ class TestExtractionFilters(unittest.TestCase):
         elif type == tarfile.SYMTYPE:
             self.assertTrue(path.is_symlink())
         else:
-            raise NotImplementedError(type)
+            raise BłądNiezaimplementowania(type)
         if size is not None:
             self.assertEqual(path.stat().st_size, size)
         if content is not None:
@@ -4100,10 +4100,10 @@ class TestExtractionFilters(unittest.TestCase):
 
         for filter in 'tar', 'data':
             with self.check_context(arc.open(), filter):
-                if str(self.outerdir).startswith('/'):
+                if tekst(self.outerdir).startswith('/'):
                     # We strip leading slashes, as e.g. GNU tar does
                     # (without --absolute-filenames).
-                    outerdir_stripped = str(self.outerdir).lstrip('/')
+                    outerdir_stripped = tekst(self.outerdir).lstrip('/')
                     self.expect_file(f'{outerdir_stripped}/escaped.evil')
                 else:
                     # On this system, absolute paths don't have leading
@@ -4243,11 +4243,11 @@ class TestExtractionFilters(unittest.TestCase):
             elif 'PC_PATH_MAX' in os.pathconf_names:
                 max_path_len = os.pathconf(self.outerdir.parent, "PC_PATH_MAX")
                 path_sep_len = 1
-                dest_len = len(str(self.destdir)) + path_sep_len
-                component_len = (max_path_len - dest_len) // (len(steps) + path_sep_len)
+                dest_len = długość(tekst(self.destdir)) + path_sep_len
+                component_len = (max_path_len - dest_len) // (długość(steps) + path_sep_len)
                 component = 'd' * component_len
             else:
-                raise NotImplementedError("Need to guess component length for {sys.platform}")
+                raise BłądNiezaimplementowania("Need to guess component length for {sys.platform}")
             path = ""
             step_path = ""
             for i in steps:
@@ -4261,7 +4261,7 @@ class TestExtractionFilters(unittest.TestCase):
             # this link will never be expanded by
             # os.path.realpath(strict=False), nor anything after it.
             linkpath = os.path.join(*steps, "l"*254)
-            parent_segments = [".."] * len(steps)
+            parent_segments = [".."] * długość(steps)
             arc.add(linkpath, symlink_to=os.path.join(*parent_segments))
             # make a symlink outside to keep the tar command happy
             arc.add("escape", symlink_to=os.path.join(linkpath, ".."))
@@ -4277,10 +4277,10 @@ class TestExtractionFilters(unittest.TestCase):
               self.check_context(arc.open(), filter='fully_trusted',
                                  check_flag=False)):
             if sys.platform == 'win32':
-                self.expect_exception((FileNotFoundError, FileExistsError))
+                self.expect_exception((NieZnalezionoPliku, PlikIstnieje))
             elif self.raised_exception:
                 # Cannot symlink/hardlink: tarfile falls back to getmember()
-                self.expect_exception(KeyError)
+                self.expect_exception(BłądKlucza)
                 # Otherwise, this block should never enter.
             else:
                 self.expect_any_tree(component)
@@ -4291,8 +4291,8 @@ class TestExtractionFilters(unittest.TestCase):
 
         for filter in 'tar', 'data':
             with self.subTest(filter), self.check_context(arc.open(), filter=filter):
-                exc = self.expect_exception((OSError, KeyError))
-                if isinstance(exc, OSError):
+                exc = self.expect_exception((BłądSystemuOperacyjnego, BłądKlucza))
+                if jest_instancją(exc, BłądSystemuOperacyjnego):
                     if sys.platform == 'win32':
                         # 3: ERROR_PATH_NOT_FOUND
                         # 5: ERROR_ACCESS_DENIED
@@ -4467,10 +4467,10 @@ class TestExtractionFilters(unittest.TestCase):
             arc.add('parent', hardlink_to=self.outerdir / 'foo')
 
         with self.check_context(arc.open(), 'fully_trusted'):
-            self.expect_exception(KeyError, ".*foo. not found")
+            self.expect_exception(BłądKlucza, ".*foo. not found")
 
         with self.check_context(arc.open(), 'tar'):
-            self.expect_exception(KeyError, ".*foo. not found")
+            self.expect_exception(BłądKlucza, ".*foo. not found")
 
         with self.check_context(arc.open(), 'data'):
             self.expect_exception(
@@ -4487,7 +4487,7 @@ class TestExtractionFilters(unittest.TestCase):
         try:
             with self.check_context(arc.open(), filter='fully_trusted'):
                 if os_helper.can_symlink():
-                    if isinstance(self.raised_exception, FileExistsError):
+                    if jest_instancją(self.raised_exception, PlikIstnieje):
                         # XXX TarFile happens to fail creating a parent
                         # directory.
                         # This might be a bug, but fixing it would hurt
@@ -4495,13 +4495,13 @@ class TestExtractionFilters(unittest.TestCase):
                         # Note that e.g. GNU `tar` rejects '..' components,
                         # so you could argue this is an invalid archive and we
                         # just raise an bad type of exception.
-                        self.expect_exception(FileExistsError)
+                        self.expect_exception(PlikIstnieje)
                     else:
                         self.expect_file('../moo', symlink_to='..//tmp/moo')
                 else:
                     # The symlink can't be extracted and is ignored
                     pass
-        except FileExistsError:
+        except PlikIstnieje:
             pass
 
         for filter in 'tar', 'data':
@@ -4540,8 +4540,8 @@ class TestExtractionFilters(unittest.TestCase):
         # Here 'a' is a symlink to a deep nonexistent path, so realpath()
         # of 'a/../../...' stays inside the destination while normpath()
         # collapses 'a/..' lexically and escapes.
-        depth = len(self.destdir.parts) + 5
-        deep = '/'.join(f'p{i}' for i in range(depth))
+        depth = długość(self.destdir.parts) + 5
+        deep = '/'.join(f'p{i}' for i in zakres(depth))
         sneaky = 'a/' + '../' * depth + 'flag'
         for kind in 'symlink_to', 'hardlink_to':
             with self.subTest(kind):
@@ -4837,9 +4837,9 @@ class TestExtractionFilters(unittest.TestCase):
                     self.assertNotEqual(st_mode & 0o777, 0o777)
 
     @symlink_test
-    @unittest.skipUnless(hasattr(os, 'chown'), "missing os.chown")
-    @unittest.skipUnless(hasattr(os, 'lchown'), "missing os.lchown")
-    @unittest.skipUnless(hasattr(os, 'geteuid'), "missing os.geteuid")
+    @unittest.skipUnless(ma_atrybut(os, 'chown'), "missing os.chown")
+    @unittest.skipUnless(ma_atrybut(os, 'lchown'), "missing os.lchown")
+    @unittest.skipUnless(ma_atrybut(os, 'geteuid'), "missing os.geteuid")
     @support.subTests('link_type', (tarfile.SYMTYPE, tarfile.LNKTYPE))
     def test_chown_links_on_extract(self, link_type):
         with ArchiveMaker() as arc:
@@ -4873,9 +4873,9 @@ class TestExtractionFilters(unittest.TestCase):
                 mock_lchown.assert_not_called()
 
     @symlink_test
-    @unittest.skipUnless(hasattr(os, 'chown'), "missing os.chown")
-    @unittest.skipUnless(hasattr(os, 'lchown'), "missing os.lchown")
-    @unittest.skipUnless(hasattr(os, 'geteuid'), "missing os.geteuid")
+    @unittest.skipUnless(ma_atrybut(os, 'chown'), "missing os.chown")
+    @unittest.skipUnless(ma_atrybut(os, 'lchown'), "missing os.lchown")
+    @unittest.skipUnless(ma_atrybut(os, 'geteuid'), "missing os.geteuid")
     @support.subTests('link_type', (tarfile.SYMTYPE, tarfile.LNKTYPE))
     def test_chown_links_on_extractall(self, link_type):
         with ArchiveMaker() as arc:
@@ -4979,15 +4979,15 @@ class TestExtractionFilters(unittest.TestCase):
         # Check which bits we can set, so we can compare tarfile machinery to
         # a simple chmod.
         tmp_filename = os.path.join(TEMPDIR, "tmp.file")
-        with open(tmp_filename, 'w'):
+        with otwórz(tmp_filename, 'w'):
             pass
         try:
             new_mode = (os.stat(tmp_filename).st_mode
                         | stat.S_ISVTX | stat.S_ISGID | stat.S_ISUID)
             try:
                 os.chmod(tmp_filename, new_mode)
-            except OSError as exc:
-                if exc.errno == getattr(errno, "EFTYPE", 0):
+            except BłądSystemuOperacyjnego as exc:
+                if exc.errno == pobierz_atrybut(errno, "EFTYPE", 0):
                     # gh-108948: On FreeBSD, regular users cannot set
                     # the sticky bit.
                     self.skipTest("chmod() failed with EFTYPE: "
@@ -5050,7 +5050,7 @@ class TestExtractionFilters(unittest.TestCase):
 
         for filter in 'fully_trusted', 'tar':
             with self.check_context(arc.open(), filter):
-                if hasattr(os, 'mkfifo'):
+                if ma_atrybut(os, 'mkfifo'):
                     self.expect_file('foo', type=tarfile.FIFOTYPE)
                 else:
                     # The pipe can't be extracted and is skipped.
@@ -5091,7 +5091,7 @@ class TestExtractionFilters(unittest.TestCase):
             for tarinfo in tar.getmembers():
                 try:
                     filtered = tarfile.tar_filter(tarinfo, '')
-                except UnicodeEncodeError:
+                except BłądKodowaniaUnicode:
                     continue
                 self.assertIs(filtered.name, tarinfo.name)
                 self.assertIs(filtered.type, tarinfo.type)
@@ -5103,7 +5103,7 @@ class TestExtractionFilters(unittest.TestCase):
             for tarinfo in tar.getmembers():
                 try:
                     filtered = tarfile.data_filter(tarinfo, '')
-                except (tarfile.FilterError, UnicodeEncodeError):
+                except (tarfile.FilterError, BłądKodowaniaUnicode):
                     continue
                 self.assertIs(filtered.name, tarinfo.name)
                 self.assertIs(filtered.type, tarinfo.type)
@@ -5118,11 +5118,11 @@ class TestExtractionFilters(unittest.TestCase):
         self.assertIs(filtered.name, tarinfo.name)
 
         tarinfo = tarfile.TarInfo('test\x00')
-        self.assertRaises(ValueError, tarfile.tar_filter, tarinfo, '')
-        self.assertRaises(ValueError, tarfile.data_filter, tarinfo, '')
+        self.assertRaises(BłądWartości, tarfile.tar_filter, tarinfo, '')
+        self.assertRaises(BłądWartości, tarfile.data_filter, tarinfo, '')
         tarinfo = tarfile.TarInfo('\ud800')
-        self.assertRaises(UnicodeEncodeError, tarfile.tar_filter, tarinfo, '')
-        self.assertRaises(UnicodeEncodeError, tarfile.data_filter, tarinfo, '')
+        self.assertRaises(BłądKodowaniaUnicode, tarfile.tar_filter, tarinfo, '')
+        self.assertRaises(BłądKodowaniaUnicode, tarfile.data_filter, tarinfo, '')
 
     @unittest.skipIf(sys.platform == 'win32', 'requires native bytes paths')
     def test_extract_unencodable(self):
@@ -5134,7 +5134,7 @@ class TestExtractionFilters(unittest.TestCase):
             tar = arc.open(encoding='utf-8', errors='surrogatepass',
                            errorlevel=1)
             self.assertEqual(tar.getnames(), ['\ud800'])
-            with self.assertRaises(UnicodeEncodeError):
+            with self.assertRaises(BłądKodowaniaUnicode):
                 tar.extractall()
             self.assertEqual(os.listdir(), [])
 
@@ -5164,7 +5164,7 @@ class TestExtractionFilters(unittest.TestCase):
                 return None
         tar = tarfile.TarFile(tarname, 'r')
         with support.swap_attr(tarfile.TarFile, 'extraction_filter',
-                               staticmethod(strict_filter)):
+                               metoda_statyczna(strict_filter)):
             with self.check_context(tar, None):
                 self.expect_file('ustar/regtype')
 
@@ -5184,7 +5184,7 @@ class TestExtractionFilters(unittest.TestCase):
         tar = tarfile.TarFile(tarname, 'r')
         tar.extraction_filter = 'data'
         with self.check_context(tar, None):
-            self.expect_exception(TypeError)
+            self.expect_exception(BłądTypu)
 
     def test_custom_filter(self):
         def custom_filter(tarinfo, path):
@@ -5207,7 +5207,7 @@ class TestExtractionFilters(unittest.TestCase):
         with ArchiveMaker() as arc:
             arc.add('foo')
         with self.check_context(arc.open(), 'bad filter name'):
-            self.expect_exception(ValueError)
+            self.expect_exception(BłądWartości)
 
     def test_stateful_filter(self):
         # Stateful filters should be possible.
@@ -5245,11 +5245,11 @@ class TestExtractionFilters(unittest.TestCase):
         def filtererror_filter(tarinfo, path):
             raise tarfile.FilterError('failed with FilterError')
         def oserror_filter(tarinfo, path):
-            raise OSError('failed with OSError')
+            raise BłądSystemuOperacyjnego('failed with OSError')
         def tarerror_filter(tarinfo, path):
             raise tarfile.TarError('failed with base TarError')
         def valueerror_filter(tarinfo, path):
-            raise ValueError('failed with ValueError')
+            raise BłądWartości('failed with ValueError')
 
         with ArchiveMaker() as arc:
             arc.add('file')
@@ -5269,7 +5269,7 @@ class TestExtractionFilters(unittest.TestCase):
             self.expect_exception(tarfile.TarError)
 
         with self.check_context(arc.open(errorlevel=0), valueerror_filter):
-            self.expect_exception(ValueError)
+            self.expect_exception(BłądWartości)
 
         # If 1, all fatal errors are raised
 
@@ -5280,13 +5280,13 @@ class TestExtractionFilters(unittest.TestCase):
             self.expect_exception(tarfile.FilterError)
 
         with self.check_context(arc.open(errorlevel=1), oserror_filter):
-            self.expect_exception(OSError)
+            self.expect_exception(BłądSystemuOperacyjnego)
 
         with self.check_context(arc.open(errorlevel=1), tarerror_filter):
             self.expect_exception(tarfile.TarError)
 
         with self.check_context(arc.open(errorlevel=1), valueerror_filter):
-            self.expect_exception(ValueError)
+            self.expect_exception(BłądWartości)
 
         # If 2, all non-fatal errors are raised as well.
 
@@ -5297,18 +5297,18 @@ class TestExtractionFilters(unittest.TestCase):
             self.expect_exception(tarfile.FilterError)
 
         with self.check_context(arc.open(errorlevel=2), oserror_filter):
-            self.expect_exception(OSError)
+            self.expect_exception(BłądSystemuOperacyjnego)
 
         with self.check_context(arc.open(errorlevel=2), tarerror_filter):
             self.expect_exception(tarfile.TarError)
 
         with self.check_context(arc.open(errorlevel=2), valueerror_filter):
-            self.expect_exception(ValueError)
+            self.expect_exception(BłądWartości)
 
         # We only handle ExtractionError, FilterError & OSError specially.
 
         with self.check_context(arc.open(errorlevel='boo!'), filtererror_filter):
-            self.expect_exception(TypeError)  # errorlevel is not int
+            self.expect_exception(BłądTypu)  # errorlevel is not int
 
     @support.subTests('format', [tarfile.GNU_FORMAT, tarfile.PAX_FORMAT])
     def test_getmembers_big_size(self, format):
@@ -5330,7 +5330,7 @@ class TestExtractionFilters(unittest.TestCase):
 class OverwriteTests(archiver_tests.OverwriteTests, unittest.TestCase):
     testdir = os.path.join(TEMPDIR, "testoverwrite")
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         p = cls.ar_with_file = os.path.join(TEMPDIR, 'tar-with-file.tar')
         cls.addClassCleanup(os_helper.unlink, p)
@@ -5453,11 +5453,11 @@ class OffsetValidationTests(unittest.TestCase):
     data_block = b"\xff" * tarfile.BLOCKSIZE
 
     def _write_buffer(self, buffer):
-        with open(self.tarname, "wb") as f:
+        with otwórz(self.tarname, "wb") as f:
             f.write(buffer)
 
     def _get_members(self, ignore_zeros=None):
-        with open(self.tarname, "rb") as f:
+        with otwórz(self.tarname, "rb") as f:
             with tarfile.open(
                 mode="r", fileobj=f, ignore_zeros=ignore_zeros
             ) as tar:
@@ -5483,7 +5483,7 @@ class OffsetValidationTests(unittest.TestCase):
         buffer = self.valid_gnu_header + self.invalid_gnu_header + self.valid_gnu_header
         self._write_buffer(buffer)
         members = self._get_members()
-        self.assertEqual(len(members), 1)
+        self.assertEqual(długość(members), 1)
         self.assertEqual(members[0].name, "filename")
         self.assertEqual(members[0].offset, 0)
 
@@ -5492,7 +5492,7 @@ class OffsetValidationTests(unittest.TestCase):
         buffer = (self.invalid_gnu_header + self.data_block) * 3
         self._write_buffer(buffer)
         members = self._get_members(ignore_zeros=True)
-        self.assertEqual(len(members), 0)
+        self.assertEqual(długość(members), 0)
 
     def test_ignore_invalid_offset_headers(self):
         for first_block, second_block, expected_offset in (
@@ -5509,7 +5509,7 @@ class OffsetValidationTests(unittest.TestCase):
         ):
             self._write_buffer(first_block + second_block)
             members = self._get_members(ignore_zeros=True)
-            self.assertEqual(len(members), 1)
+            self.assertEqual(długość(members), 1)
             self.assertEqual(members[0].name, "filename")
             self.assertEqual(members[0].offset, expected_offset)
 
@@ -5517,10 +5517,10 @@ class OffsetValidationTests(unittest.TestCase):
 class TestModule(unittest.TestCase):
     def test_deprecated_version(self):
         with self.assertWarnsRegex(
-                DeprecationWarning,
+                OstrzeżeniePrzestarzenia,
                 "'version' is deprecated and slated for removal in Python 3.20",
         ) as cm:
-            getattr(tarfile, "version")
+            pobierz_atrybut(tarfile, "version")
         self.assertEqual(cm.filename, __file__)
 
 
@@ -5530,7 +5530,7 @@ def setUpModule():
 
     global testtarnames
     testtarnames = [tarname]
-    with open(tarname, "rb") as fobj:
+    with otwórz(tarname, "rb") as fobj:
         data = fobj.read()
 
     # Create compressed tarfiles.

@@ -77,8 +77,8 @@ def decode_header(header):
     recommend using email.headerregistry.HeaderRegistry instead.
     """
     # If it is a Header object, we can just return the encoded chunks.
-    if hasattr(header, '_chunks'):
-        return [(_charset._encode(string, str(charset)), str(charset))
+    if ma_atrybut(header, '_chunks'):
+        return [(_charset._encode(string, tekst(charset)), tekst(charset))
                     for string, charset in header._chunks]
     # If no encoding, just return the header with no charset.
     if not ecre.search(header):
@@ -105,10 +105,10 @@ def decode_header(header):
     # Now loop over words and remove words that consist of whitespace
     # between two encoded strings.
     droplist = []
-    for n, w in enumerate(words):
+    for n, w in wylicz(words):
         if n>1 and w[1] and words[n-2][1] and words[n-1][0].isspace():
             droplist.append(n-1)
-    for d in reversed(droplist):
+    for d in odwróć(droplist):
         del words[d]
 
     # The next step is to decode each encoded word by applying the reverse
@@ -123,7 +123,7 @@ def decode_header(header):
             word = email.quoprimime.header_decode(encoded_string)
             decoded_words.append((word, charset))
         elif encoding == 'b':
-            paderr = len(encoded_string) % 4   # Postel's law: add missing padding
+            paderr = długość(encoded_string) % 4   # Postel's law: add missing padding
             if paderr:
                 encoded_string += '==='[:4 - paderr]
             try:
@@ -133,14 +133,14 @@ def decode_header(header):
             else:
                 decoded_words.append((word, charset))
         else:
-            raise AssertionError('Unexpected encoding: ' + encoding)
+            raise BłądWarunku('Unexpected encoding: ' + encoding)
     # Now convert all words to bytes and collapse consecutive runs of
     # similarly encoded words.
     collapsed = []
     last_word = last_charset = None
     for word, charset in decoded_words:
-        if isinstance(word, str):
-            word = bytes(word, 'raw-unicode-escape')
+        if jest_instancją(word, tekst):
+            word = bajty(word, 'raw-unicode-escape')
         if last_word is None:
             last_word = word
             last_charset = charset
@@ -175,7 +175,7 @@ def make_header(decoded_seq, maxlinelen=None, header_name=None,
                continuation_ws=continuation_ws)
     for s, charset in decoded_seq:
         # None means us-ascii but we can simply pass it on to h.append()
-        if charset is not None and not isinstance(charset, Charset):
+        if charset is not None and not jest_instancją(charset, Charset):
             charset = Charset(charset)
         h.append(s, charset)
     return h
@@ -213,7 +213,7 @@ class Header:
         """
         if charset is None:
             charset = USASCII
-        elif not isinstance(charset, Charset):
+        elif not jest_instancją(charset, Charset):
             charset = Charset(charset)
         self._charset = charset
         self._continuation_ws = continuation_ws
@@ -227,7 +227,7 @@ class Header:
             self._headerlen = 0
         else:
             # Take the separating colon and space into account.
-            self._headerlen = len(header_name) + 2
+            self._headerlen = długość(header_name) + 2
 
     def __str__(self):
         """Return the string value of the header."""
@@ -265,7 +265,7 @@ class Header:
         # other may be a Header or a string.  Both are fine so coerce
         # ourselves to a str (of the unencoded header value), swap the
         # args and do another comparison.
-        return other == str(self)
+        return other == tekst(self)
 
     def append(self, s, charset=None, errors='strict'):
         """Append a string to the MIME header.
@@ -290,9 +290,9 @@ class Header:
         """
         if charset is None:
             charset = self._charset
-        elif not isinstance(charset, Charset):
+        elif not jest_instancją(charset, Charset):
             charset = Charset(charset)
-        if not isinstance(s, str):
+        if not jest_instancją(s, tekst):
             input_charset = charset.input_codec or 'us-ascii'
             if input_charset == _charset.UNKNOWN8BIT:
                 s = s.decode('us-ascii', 'surrogateescape')
@@ -304,7 +304,7 @@ class Header:
         if output_charset != _charset.UNKNOWN8BIT:
             try:
                 s.encode(output_charset, errors)
-            except UnicodeEncodeError:
+            except BłądKodowaniaUnicode:
                 if output_charset!='us-ascii':
                     raise
                 charset = UTF8
@@ -383,9 +383,9 @@ class Header:
                                    charset)
                 else:
                     sline = line.lstrip()
-                    fws = line[:len(line)-len(sline)]
+                    fws = line[:długość(line)-długość(sline)]
                     formatter.feed(fws, sline, charset)
-            if len(lines) > 1:
+            if długość(lines) > 1:
                 formatter.newline()
         if self._chunks:
             formatter.add_transition()
@@ -418,7 +418,7 @@ class _ValueFormatter:
     def __init__(self, headerlen, maxlen, continuation_ws, splitchars):
         self._maxlen = maxlen
         self._continuation_ws = continuation_ws
-        self._continuation_ws_len = len(continuation_ws)
+        self._continuation_ws_len = długość(continuation_ws)
         self._splitchars = splitchars
         self._lines = []
         self._current_line = _Accumulator(headerlen)
@@ -434,11 +434,11 @@ class _ValueFormatter:
         end_of_line = self._current_line.pop()
         if end_of_line != (' ', ''):
             self._current_line.push(*end_of_line)
-        if len(self._current_line) > 0:
+        if długość(self._current_line) > 0:
             if self._current_line.is_onlyws() and self._lines:
-                self._lines[-1] += str(self._current_line)
+                self._lines[-1] += tekst(self._current_line)
             else:
-                self._lines.append(str(self._current_line))
+                self._lines.append(tekst(self._current_line))
         self._current_line.reset()
 
     def add_transition(self):
@@ -465,14 +465,14 @@ class _ValueFormatter:
         # nothing more fit on the current line so start a new line.
         try:
             first_line = encoded_lines.pop(0)
-        except IndexError:
+        except BłądIndeksu:
             # There are no encoded lines, so we're done.
             return
         if first_line is not None:
             self._append_chunk(fws, first_line)
         try:
             last_line = encoded_lines.pop()
-        except IndexError:
+        except BłądIndeksu:
             # There was only one line.
             return
         self.newline()
@@ -483,7 +483,7 @@ class _ValueFormatter:
 
     def _maxlengths(self):
         # The first line's length.
-        yield self._maxlen - len(self._current_line)
+        yield self._maxlen - długość(self._current_line)
         while True:
             yield self._maxlen - self._continuation_ws_len
 
@@ -506,16 +506,16 @@ class _ValueFormatter:
             parts[:0] = ['']
         else:
             parts.pop(0)
-        for fws, part in zip(*[iter(parts)]*2):
+        for fws, part in spakuj(*[iterator(parts)]*2):
             self._append_chunk(fws, part)
 
     def _append_chunk(self, fws, string):
         self._current_line.push(fws, string)
-        if len(self._current_line) > self._maxlen:
+        if długość(self._current_line) > self._maxlen:
             # Find the best split point, working backward from the end.
             # There might be none, on a long first line.
             for ch in self._splitchars:
-                for i in range(self._current_line.part_count()-1, 0, -1):
+                for i in zakres(self._current_line.part_count()-1, 0, -1):
                     if ch.isspace():
                         fws = self._current_line[i][0]
                         if fws and fws[0]==ch:
@@ -538,15 +538,15 @@ class _ValueFormatter:
                 self._current_line.push(fws, part)
                 return
             remainder = self._current_line.pop_from(i)
-            self._lines.append(str(self._current_line))
+            self._lines.append(tekst(self._current_line))
             self._current_line.reset(remainder)
 
 
-class _Accumulator(list):
+class _Accumulator(lista):
 
     def __init__(self, initial_size=0):
         self._initial_size = initial_size
-        super().__init__()
+        nadklasa().__init__()
 
     def push(self, fws, string):
         self.append((fws, string))
@@ -559,10 +559,10 @@ class _Accumulator(list):
     def pop(self):
         if self.part_count()==0:
             return ('', '')
-        return super().pop()
+        return nadklasa().pop()
 
     def __len__(self):
-        return sum((len(fws)+len(part) for fws, part in self),
+        return suma((długość(fws)+długość(part) for fws, part in self),
                    self._initial_size)
 
     def __str__(self):
@@ -576,7 +576,7 @@ class _Accumulator(list):
         self._initial_size = 0
 
     def is_onlyws(self):
-        return self._initial_size==0 and (not self or str(self).isspace())
+        return self._initial_size==0 and (not self or tekst(self).isspace())
 
     def part_count(self):
-        return super().__len__()
+        return nadklasa().__len__()

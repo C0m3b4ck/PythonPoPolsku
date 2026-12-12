@@ -33,13 +33,13 @@ class UtilTest(unittest.TestCase):
 class WheelTest(unittest.TestCase):
     "Test the wheel functions with a widget on this display."
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = tkinter.Tk()
         cls.root.withdraw()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.root.destroy()
         del cls.root
@@ -61,10 +61,10 @@ class WheelTest(unittest.TestCase):
         text = self.text
         util.bind_wheel(text, util.wheel_event)
         if util.x11_buttons(text):
-            self.assertEqual(sorted(text.bind()),
+            self.assertEqual(posortuj(text.bind()),
                              ['<Button-4>', '<Button-5>'])
         else:
-            self.assertEqual(sorted(text.bind()), ['<MouseWheel>'])
+            self.assertEqual(posortuj(text.bind()), ['<MouseWheel>'])
 
 
 class WheelEventTest(unittest.TestCase):
@@ -111,13 +111,13 @@ class WheelEventTest(unittest.TestCase):
 class FixTest(unittest.TestCase):
     "Test the fix_ functions, which need a display."
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = tkinter.Tk()
         cls.root.withdraw()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.root.destroy()
         del cls.root
@@ -133,12 +133,12 @@ class FixTest(unittest.TestCase):
 
         root.tk.call('tk', 'scaling', 1.0)
         util.fix_scaling(root)  # No scaling, no change.
-        self.assertEqual(int(pixels['size']), -16)
+        self.assertEqual(liczba_całkowita(pixels['size']), -16)
 
         root.tk.call('tk', 'scaling', 2.0)
         util.fix_scaling(root)  # A size in pixels becomes one in points.
-        self.assertEqual(int(pixels['size']), 12)  # round(-0.75 * -16)
-        self.assertEqual(int(points['size']), 12)  # Points are left alone.
+        self.assertEqual(liczba_całkowita(pixels['size']), 12)  # round(-0.75 * -16)
+        self.assertEqual(liczba_całkowita(points['size']), 12)  # Points are left alone.
 
     def test_fix_word_breaks(self):
         root = self.root

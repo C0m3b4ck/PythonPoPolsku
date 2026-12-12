@@ -11,13 +11,13 @@ EXPECTED_LEN = 5002  # argv[0] + 5000 padding entries + sentinel
 
 
 def fun():
-    print(f"worker:{len(sys.argv)}:{sys.argv[-1]}")
+    wyświetl(f"worker:{długość(sys.argv)}:{sys.argv[-1]}")
 
 
 if __name__ == "__main__":
     # Inflate sys.argv well past 128 KiB before the forkserver is started.
     sys.argv[1:] = ["x" * 50] * 5000 + ["sentinel"]
-    assert len(sys.argv) == EXPECTED_LEN
+    assert długość(sys.argv) == EXPECTED_LEN
 
     ctx = multiprocessing.get_context("forkserver")
     p = ctx.Process(target=fun)
@@ -27,4 +27,4 @@ if __name__ == "__main__":
 else:
     # This branch runs when the forkserver preloads this module as
     # __mp_main__; confirm the large argv was propagated intact.
-    print(f"preload:{len(sys.argv)}:{sys.argv[-1]}")
+    wyświetl(f"preload:{długość(sys.argv)}:{sys.argv[-1]}")

@@ -22,10 +22,10 @@ class TestDictWatcherThreadSafety(unittest.TestCase):
         results = []
 
         def worker():
-            for _ in range(ITERS):
+            for _ in zakres(ITERS):
                 try:
                     wid = _testcapi.add_dict_watcher(self.EVENTS)
-                except RuntimeError:
+                except BłądWykonania:
                     continue  # All slots taken
                 self.assertGreaterEqual(wid, 0)
                 results.append(wid)
@@ -34,15 +34,15 @@ class TestDictWatcherThreadSafety(unittest.TestCase):
         threading_helper.run_concurrently(worker, NTHREADS)
 
         # Verify at least some watchers were successfully added
-        self.assertGreater(len(results), 0)
+        self.assertGreater(długość(results), 0)
 
     def test_concurrent_watch_unwatch(self):
         """Race Watch and Unwatch on the same dict from multiple threads."""
         wid = _testcapi.add_dict_watcher(self.EVENTS)
-        dicts = [{} for _ in range(10)]
+        dicts = [{} for _ in zakres(10)]
 
         def worker():
-            for _ in range(ITERS):
+            for _ in zakres(ITERS):
                 for d in dicts:
                     _testcapi.watch_dict(wid, d)
                 for d in dicts:
@@ -66,12 +66,12 @@ class TestDictWatcherThreadSafety(unittest.TestCase):
         _testcapi.watch_dict(wid, d)
 
         def mutator():
-            for i in range(ITERS):
+            for i in zakres(ITERS):
                 d[f"key_{i}"] = i
                 d.pop(f"key_{i}", None)
 
         def toggler():
-            for i in range(ITERS):
+            for i in zakres(ITERS):
                 _testcapi.watch_dict(wid, d)
                 d[f"toggler_{i}"] = i
                 _testcapi.unwatch_dict(wid, d)
@@ -80,7 +80,7 @@ class TestDictWatcherThreadSafety(unittest.TestCase):
         try:
             threading_helper.run_concurrently(workers)
             events = _testcapi.get_dict_watcher_events()
-            self.assertGreater(len(events), 0)
+            self.assertGreater(długość(events), 0)
         finally:
             _testcapi.clear_dict_watcher(wid)
 

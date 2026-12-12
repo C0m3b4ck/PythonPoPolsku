@@ -127,7 +127,7 @@ class DndHandler:
         try:
             root.__dnd
             return # Don't start recursive dnd
-        except AttributeError:
+        except BłądAtrybutu:
             root.__dnd = self
             self.root = root
         self.source = source
@@ -146,7 +146,7 @@ class DndHandler:
         if root is not None:
             try:
                 del root.__dnd
-            except AttributeError:
+            except BłądAtrybutu:
                 pass
 
     def on_motion(self, event):
@@ -157,7 +157,7 @@ class DndHandler:
         while target_widget is not None:
             try:
                 attr = target_widget.dnd_accept
-            except AttributeError:
+            except BłądAtrybutu:
                 pass
             else:
                 new_target = attr(source, event)

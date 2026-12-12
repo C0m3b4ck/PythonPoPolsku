@@ -17,7 +17,7 @@ PROCESS_VM_READV_SUPPORTED = False
 try:
     from _remote_debugging import PROCESS_VM_READV_SUPPORTED  # noqa: F401
     import _remote_debugging  # noqa: F401
-except ImportError:
+except BłądImportu:
     raise unittest.SkipTest(
         "Test only runs when _remote_debugging is available"
     )
@@ -53,7 +53,7 @@ def _wait_for_signal(sock, expected_signals, timeout=SHORT_TIMEOUT):
     Raises:
         RuntimeError: If connection closed before signal received or timeout
     """
-    if isinstance(expected_signals, bytes):
+    if jest_instancją(expected_signals, bajty):
         expected_signals = [expected_signals]
 
     sock.settimeout(timeout)
@@ -61,24 +61,24 @@ def _wait_for_signal(sock, expected_signals, timeout=SHORT_TIMEOUT):
 
     while True:
         # Check if all expected signals are in buffer
-        if all(sig in buffer for sig in expected_signals):
+        if wszystkie(sig in buffer for sig in expected_signals):
             return buffer
 
         try:
             chunk = sock.recv(4096)
             if not chunk:
-                raise RuntimeError(
+                raise BłądWykonania(
                     f"Connection closed before receiving expected signals. "
                     f"Expected: {expected_signals}, Got: {buffer[-200:]!r}"
                 )
             buffer += chunk
         except socket.timeout:
-            raise RuntimeError(
+            raise BłądWykonania(
                 f"Timeout waiting for signals. "
                 f"Expected: {expected_signals}, Got: {buffer[-200:]!r}"
             ) from None
-        except OSError as e:
-            raise RuntimeError(
+        except BłądSystemuOperacyjnego as e:
+            raise BłądWykonania(
                 f"Socket error while waiting for signals: {e}. "
                 f"Expected: {expected_signals}, Got: {buffer[-200:]!r}"
             ) from None
@@ -90,7 +90,7 @@ def _cleanup_sockets(*sockets):
         if sock is not None:
             try:
                 sock.close()
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
 
 
@@ -184,9 +184,9 @@ def jsonl_tables(records):
     definitions across chunks, and ``agg`` is the first agg record (sufficient
     for tests that only emit one chunk).
     """
-    meta = next(record for record in records if record["type"] == "meta")
-    end = next(record for record in records if record["type"] == "end")
-    agg = next(record for record in records if record["type"] == "agg")
+    meta = następny(record for record in records if record["type"] == "meta")
+    end = następny(record for record in records if record["type"] == "end")
+    agg = następny(record for record in records if record["type"] == "agg")
     str_defs = {
         item["str_id"]: item["value"]
         for record in records

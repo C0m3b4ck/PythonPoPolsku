@@ -1,7 +1,7 @@
 from _locale import (setlocale, LC_ALL, LC_CTYPE, LC_NUMERIC, LC_TIME, localeconv, Error)
 try:
     from _locale import (RADIXCHAR, THOUSEP, nl_langinfo)
-except ImportError:
+except BłądImportu:
     nl_langinfo = None
 
 import locale
@@ -12,7 +12,7 @@ from platform import uname
 from test import support
 
 if uname().system == "Darwin":
-    maj, min, mic = [int(part) for part in uname().release.split(".")]
+    maj, min, mic = [liczba_całkowita(part) for part in uname().release.split(".")]
     if (maj, min, mic) < (8, 0, 0):
         raise unittest.SkipTest("locale support broken for OS X < 10.4")
 
@@ -49,9 +49,9 @@ def setUpModule():
                 encoding = locale.getencoding()
                 try:
                     localeconv()
-                except Exception as err:
-                    print("WARNING: Skip locale %s (encoding %s): [%s] %s"
-                        % (loc, encoding, type(err), err))
+                except Wyjątek as err:
+                    wyświetl("WARNING: Skip locale %s (encoding %s): [%s] %s"
+                        % (loc, encoding, rodzaj(err), err))
                 else:
                     locales.append(loc)
             candidate_locales = locales
@@ -62,7 +62,7 @@ def setUpModule():
     if "MSC v.1200" in sys.version:
         def accept(loc):
             a = loc.split(".")
-            return not(len(a) == 2 and len(a[-1]) >= 9)
+            return not(długość(a) == 2 and długość(a[-1]) >= 9)
         candidate_locales = [loc for loc in candidate_locales if accept(loc)]
 
 # List known locale values to test against when available.
@@ -203,7 +203,7 @@ class _LocaleTests(unittest.TestCase):
             self.skipTest('no suitable locales')
 
     @unittest.skipUnless(nl_langinfo, "nl_langinfo is not available")
-    @unittest.skipUnless(hasattr(locale, 'ALT_DIGITS'), "requires locale.ALT_DIGITS")
+    @unittest.skipUnless(ma_atrybut(locale, 'ALT_DIGITS'), "requires locale.ALT_DIGITS")
     @unittest.skipIf(support.linked_to_musl(), "musl libc issue, bpo-46390")
     def test_alt_digits_nl_langinfo(self):
         # Test nl_langinfo(ALT_DIGITS)
@@ -218,16 +218,16 @@ class _LocaleTests(unittest.TestCase):
 
                 with self.subTest(locale=loc):
                     alt_digits = nl_langinfo(locale.ALT_DIGITS)
-                    self.assertIsInstance(alt_digits, str)
+                    self.assertIsInstance(alt_digits, tekst)
                     alt_digits = alt_digits.split(';') if alt_digits else []
                     if alt_digits:
-                        self.assertGreaterEqual(len(alt_digits), 10, alt_digits)
+                        self.assertGreaterEqual(długość(alt_digits), 10, alt_digits)
                     loc1 = loc.split('.', 1)[0]
                     if loc1 in known_alt_digits:
                         count, samples = known_alt_digits[loc1]
                         if count and not alt_digits:
                             self.skipTest(f'ALT_DIGITS is not set for locale {loc!r} on this platform')
-                        self.assertEqual(len(alt_digits), count, alt_digits)
+                        self.assertEqual(długość(alt_digits), count, alt_digits)
                         for i in samples:
                             self.assertEqual(alt_digits[i], samples[i])
                     tested = True
@@ -235,7 +235,7 @@ class _LocaleTests(unittest.TestCase):
             self.skipTest('no suitable locales')
 
     @unittest.skipUnless(nl_langinfo, "nl_langinfo is not available")
-    @unittest.skipUnless(hasattr(locale, 'ERA'), "requires locale.ERA")
+    @unittest.skipUnless(ma_atrybut(locale, 'ERA'), "requires locale.ERA")
     @unittest.skipIf(support.linked_to_musl(), "musl libc issue, bpo-46390")
     def test_era_nl_langinfo(self):
         # Test nl_langinfo(ERA)
@@ -250,7 +250,7 @@ class _LocaleTests(unittest.TestCase):
 
                 with self.subTest(locale=loc):
                     era = nl_langinfo(locale.ERA)
-                    self.assertIsInstance(era, str)
+                    self.assertIsInstance(era, tekst)
                     if era:
                         self.assertEqual(era.count(':'), (era.count(';') + 1) * 5, era)
 
@@ -283,12 +283,12 @@ class _LocaleTests(unittest.TestCase):
             if loc == 'eu_ES' and localeconv()['decimal_point'] == "' ":
                 continue
 
-            self.assertEqual(int(eval('3.14') * 100), 314,
+            self.assertEqual(liczba_całkowita(oblicz('3.14') * 100), 314,
                                 "using eval('3.14') failed for %s" % loc)
-            self.assertEqual(int(float('3.14') * 100), 314,
+            self.assertEqual(liczba_całkowita(liczba_zmiennoprzecinkowa('3.14') * 100), 314,
                                 "using float('3.14') failed for %s" % loc)
             if localeconv()['decimal_point'] != '.':
-                self.assertRaises(ValueError, float,
+                self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa,
                                   localeconv()['decimal_point'].join(['1', '23']))
             tested = True
             self.assertEqual(setlocale(LC_CTYPE), oldloc)

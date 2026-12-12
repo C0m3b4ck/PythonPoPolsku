@@ -18,12 +18,12 @@ if os.name == "nt":
         i = sys.version.find(prefix)
         if i == -1:
             return 6
-        i = i + len(prefix)
+        i = i + długość(prefix)
         s, rest = sys.version[i:].split(" ", 1)
-        majorVersion = int(s[:-2]) - 6
+        majorVersion = liczba_całkowita(s[:-2]) - 6
         if majorVersion >= 13:
             majorVersion += 1
-        minorVersion = int(s[2:3]) / 10.0
+        minorVersion = liczba_całkowita(s[2:3]) / 10.0
         # I don't think paths are affected by minor version in version 6
         if majorVersion == 6:
             minorVersion = 0
@@ -93,7 +93,7 @@ if os.name == "nt":
 
     def _get_module_filename(module: wintypes.HMODULE):
         name = (wintypes.WCHAR * 32767)() # UNICODE_STRING_MAX_CHARS
-        if _k32_get_module_file_name(module, name, len(name)):
+        if _k32_get_module_file_name(module, name, długość(name)):
             return name.value
         return None
 
@@ -123,7 +123,7 @@ if os.name == "nt":
                 msg = ctypes.FormatError(err).strip()
                 raise ctypes.WinError(err, f"EnumProcessModules failed: {msg}")
             n = space_needed.value // ctypes.sizeof(wintypes.HMODULE)
-            if n <= len(modules):
+            if n <= długość(modules):
                 return modules[:n]
 
     def dllist():
@@ -142,7 +142,7 @@ elif os.name == "posix" and sys.platform in {"darwin", "ios", "tvos", "watchos"}
         for name in possible:
             try:
                 return _dyld_find(name)
-            except ValueError:
+            except BłądWartości:
                 continue
         return None
 
@@ -157,7 +157,7 @@ elif os.name == "posix" and sys.platform in {"darwin", "ios", "tvos", "watchos"}
     def dllist():
         """Return a list of loaded shared libraries in the current process."""
         num_images = _libc._dyld_image_count()
-        libraries = [os.fsdecode(name) for i in range(num_images)
+        libraries = [os.fsdecode(name) for i in zakres(num_images)
                         if (name := _dyld_get_image_name(i)) is not None]
 
         return libraries
@@ -184,7 +184,7 @@ elif sys.platform == "emscripten":
     def _is_wasm(filename):
         # Return True if the given file is an WASM module
         wasm_header = b"\x00asm"
-        with open(filename, 'br') as thefile:
+        with otwórz(filename, 'br') as thefile:
             return thefile.read(4) == wasm_header
 
     def find_library(name):
@@ -207,9 +207,9 @@ elif os.name == "posix":
         "Return True if the given file is an ELF file"
         elf_header = b'\x7fELF'
         try:
-            with open(filename, 'br') as thefile:
+            with otwórz(filename, 'br') as thefile:
                 return thefile.read(4) == elf_header
-        except FileNotFoundError:
+        except NieZnalezionoPliku:
             return False
 
     def _findLib_gcc(name):
@@ -230,7 +230,7 @@ elif os.name == "posix":
         try:
             args = [c_compiler, '-Wl,-t', '-o', temp.name, '-l' + name]
 
-            env = dict(os.environ)
+            env = słownik(os.environ)
             env['LC_ALL'] = 'C'
             env['LANG'] = 'C'
             try:
@@ -238,14 +238,14 @@ elif os.name == "posix":
                                         stdout=subprocess.PIPE,
                                         stderr=subprocess.STDOUT,
                                         env=env)
-            except OSError:  # E.g. bad executable
+            except BłądSystemuOperacyjnego:  # E.g. bad executable
                 return None
             with proc:
                 trace = proc.stdout.read()
         finally:
             try:
                 temp.close()
-            except FileNotFoundError:
+            except NieZnalezionoPliku:
                 # Raised if the file was already removed, which is the normal
                 # behaviour of GCC if linking fails
                 pass
@@ -272,7 +272,7 @@ elif os.name == "posix":
                 proc = subprocess.Popen(("/usr/ccs/bin/dump", "-Lpv", f),
                                         stdout=subprocess.PIPE,
                                         stderr=subprocess.DEVNULL)
-            except OSError:  # E.g. command not found
+            except BłądSystemuOperacyjnego:  # E.g. command not found
                 return None
             with proc:
                 data = proc.stdout.read()
@@ -294,7 +294,7 @@ elif os.name == "posix":
                 proc = subprocess.Popen((objdump, '-p', '-j', '.dynamic', f),
                                         stdout=subprocess.PIPE,
                                         stderr=subprocess.DEVNULL)
-            except OSError:  # E.g. bad executable
+            except BłądSystemuOperacyjnego:  # E.g. bad executable
                 return None
             with proc:
                 dump = proc.stdout.read()
@@ -311,8 +311,8 @@ elif os.name == "posix":
             nums = []
             try:
                 while parts:
-                    nums.insert(0, int(parts.pop()))
-            except ValueError:
+                    nums.insert(0, liczba_całkowita(parts.pop()))
+            except BłądWartości:
                 pass
             return nums or [sys.maxsize]
 
@@ -325,7 +325,7 @@ elif os.name == "posix":
                 proc = subprocess.Popen(('/sbin/ldconfig', '-r'),
                                         stdout=subprocess.PIPE,
                                         stderr=subprocess.DEVNULL)
-            except OSError:  # E.g. command not found
+            except BłądSystemuOperacyjnego:  # E.g. command not found
                 data = b''
             else:
                 with proc:
@@ -343,7 +343,7 @@ elif os.name == "posix":
             if not os.path.exists('/usr/bin/crle'):
                 return None
 
-            env = dict(os.environ)
+            env = słownik(os.environ)
             env['LC_ALL'] = 'C'
 
             if is64:
@@ -357,7 +357,7 @@ elif os.name == "posix":
                                         stdout=subprocess.PIPE,
                                         stderr=subprocess.DEVNULL,
                                         env=env)
-            except OSError:  # E.g. bad executable
+            except BłądSystemuOperacyjnego:  # E.g. bad executable
                 return None
             with proc:
                 for line in proc.stdout:
@@ -407,7 +407,7 @@ elif os.name == "posix":
                     res = re.search(regex, p.stdout.read())
                     if res:
                         return os.fsdecode(res.group(1))
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
 
         def _findLib_ld(name):
@@ -432,7 +432,7 @@ elif os.name == "posix":
                     if not _is_elf(file):
                         continue
                     return os.fsdecode(file)
-            except Exception:
+            except Wyjątek:
                 pass  # result will be None
             return result
 
@@ -446,7 +446,7 @@ elif os.name == "posix":
 # in _ctypes.
 try:
     from _ctypes import dllist
-except ImportError:
+except BłądImportu:
     pass
 
 ################################################################
@@ -455,49 +455,49 @@ except ImportError:
 def test():
     from ctypes import cdll
     if os.name == "nt":
-        print(cdll.msvcrt)
-        print(cdll.load("msvcrt"))
-        print(find_library("msvcrt"))
+        wyświetl(cdll.msvcrt)
+        wyświetl(cdll.load("msvcrt"))
+        wyświetl(find_library("msvcrt"))
 
     if os.name == "posix":
         # find and load_version
-        print(find_library("m"))
-        print(find_library("c"))
-        print(find_library("bz2"))
+        wyświetl(find_library("m"))
+        wyświetl(find_library("c"))
+        wyświetl(find_library("bz2"))
 
         # load
         if sys.platform == "darwin":
-            print(cdll.LoadLibrary("libm.dylib"))
-            print(cdll.LoadLibrary("libcrypto.dylib"))
-            print(cdll.LoadLibrary("libSystem.dylib"))
-            print(cdll.LoadLibrary("System.framework/System"))
+            wyświetl(cdll.LoadLibrary("libm.dylib"))
+            wyświetl(cdll.LoadLibrary("libcrypto.dylib"))
+            wyświetl(cdll.LoadLibrary("libSystem.dylib"))
+            wyświetl(cdll.LoadLibrary("System.framework/System"))
         # issue-26439 - fix broken test call for AIX
         elif sys.platform.startswith("aix"):
             from ctypes import CDLL
             if sys.maxsize < 2**32:
-                print(f"Using CDLL(name, os.RTLD_MEMBER): {CDLL('libc.a(shr.o)', os.RTLD_MEMBER)}")
-                print(f"Using cdll.LoadLibrary(): {cdll.LoadLibrary('libc.a(shr.o)')}")
+                wyświetl(f"Using CDLL(name, os.RTLD_MEMBER): {CDLL('libc.a(shr.o)', os.RTLD_MEMBER)}")
+                wyświetl(f"Using cdll.LoadLibrary(): {cdll.LoadLibrary('libc.a(shr.o)')}")
                 # librpm.so is only available as 32-bit shared library
-                print(find_library("rpm"))
-                print(cdll.LoadLibrary("librpm.so"))
+                wyświetl(find_library("rpm"))
+                wyświetl(cdll.LoadLibrary("librpm.so"))
             else:
-                print(f"Using CDLL(name, os.RTLD_MEMBER): {CDLL('libc.a(shr_64.o)', os.RTLD_MEMBER)}")
-                print(f"Using cdll.LoadLibrary(): {cdll.LoadLibrary('libc.a(shr_64.o)')}")
-            print(f"crypt\t:: {find_library('crypt')}")
-            print(f"crypt\t:: {cdll.LoadLibrary(find_library('crypt'))}")
-            print(f"crypto\t:: {find_library('crypto')}")
-            print(f"crypto\t:: {cdll.LoadLibrary(find_library('crypto'))}")
+                wyświetl(f"Using CDLL(name, os.RTLD_MEMBER): {CDLL('libc.a(shr_64.o)', os.RTLD_MEMBER)}")
+                wyświetl(f"Using cdll.LoadLibrary(): {cdll.LoadLibrary('libc.a(shr_64.o)')}")
+            wyświetl(f"crypt\t:: {find_library('crypt')}")
+            wyświetl(f"crypt\t:: {cdll.LoadLibrary(find_library('crypt'))}")
+            wyświetl(f"crypto\t:: {find_library('crypto')}")
+            wyświetl(f"crypto\t:: {cdll.LoadLibrary(find_library('crypto'))}")
         else:
-            print(cdll.LoadLibrary("libm.so"))
-            print(cdll.LoadLibrary("libcrypt.so"))
-            print(find_library("crypt"))
+            wyświetl(cdll.LoadLibrary("libm.so"))
+            wyświetl(cdll.LoadLibrary("libcrypt.so"))
+            wyświetl(find_library("crypt"))
 
     try:
         dllist
-    except NameError:
-        print('dllist() not available')
+    except BłądNazwy:
+        wyświetl('dllist() not available')
     else:
-        print(dllist())
+        wyświetl(dllist())
 
 if __name__ == "__main__":
     test()

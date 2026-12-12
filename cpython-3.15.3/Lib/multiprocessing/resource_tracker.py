@@ -31,11 +31,11 @@ from . import util
 
 __all__ = ['ensure_running', 'register', 'unregister']
 
-_HAVE_SIGMASK = hasattr(signal, 'pthread_sigmask')
+_HAVE_SIGMASK = ma_atrybut(signal, 'pthread_sigmask')
 _IGNORED_SIGNALS = (signal.SIGINT, signal.SIGTERM)
 
 def cleanup_noop(name):
-    raise RuntimeError('noop should never be registered or cleaned up')
+    raise BłądWykonania('noop should never be registered or cleaned up')
 
 _CLEANUP_FUNCS = {
     'noop': cleanup_noop,
@@ -51,16 +51,16 @@ if os.name == 'posix':
     # sem_unlink() may be missing if the Python build process detected the
     # absence of POSIX named semaphores. In that case, no named semaphores were
     # ever opened, so no cleanup would be necessary.
-    if hasattr(_multiprocessing, 'sem_unlink'):
+    if ma_atrybut(_multiprocessing, 'sem_unlink'):
         _CLEANUP_FUNCS['semaphore'] = _multiprocessing.sem_unlink
     _CLEANUP_FUNCS['shared_memory'] = _posixshmem.shm_unlink
 
 
-class ReentrantCallError(RuntimeError):
+class ReentrantCallError(BłądWykonania):
     pass
 
 
-class ResourceTracker(object):
+class ResourceTracker(obiekt):
 
     def __init__(self):
         self._lock = threading.RLock()
@@ -121,12 +121,12 @@ class ResourceTracker(object):
         self._pid = None
         self._exitcode = None
         if (self._fd is not None and
-            not getattr(_fork_intent, 'preserve_fd', False)):
+            not pobierz_atrybut(_fork_intent, 'preserve_fd', False)):
             fd = self._fd
             self._fd = None
             try:
                 os.close(fd)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
 
     def _stop(self, use_blocking_lock=True, wait_timeout=None):
@@ -148,7 +148,7 @@ class ResourceTracker(object):
         waitstatus_to_exitcode=os.waitstatus_to_exitcode,
         monotonic=time.monotonic,
         sleep=time.sleep,
-        WNOHANG=getattr(os, 'WNOHANG', None),
+        WNOHANG=pobierz_atrybut(os, 'WNOHANG', None),
         wait_timeout=None,
     ):
         # This shouldn't happen (it might when called by a finalizer)
@@ -188,9 +188,9 @@ class ResourceTracker(object):
                         self._exitcode = None
                         self._waitpid_timed_out = True
                         return
-                    delay = min(delay * 2, remaining, 0.1)
+                    delay = minimum(delay * 2, remaining, 0.1)
                     sleep(delay)
-        except ChildProcessError:
+        except BłądProcesuPotomnego:
             self._pid = None
             self._exitcode = None
             return
@@ -199,7 +199,7 @@ class ResourceTracker(object):
 
         try:
             self._exitcode = waitstatus_to_exitcode(status)
-        except ValueError:
+        except BłądWartości:
             # os.waitstatus_to_exitcode may raise an exception for invalid values
             self._exitcode = None
 
@@ -223,7 +223,7 @@ class ResourceTracker(object):
             # python process, which has started the resource_tracker.
             if self._pid is not None:
                 os.waitpid(self._pid, 0)
-        except ChildProcessError:
+        except BłądProcesuPotomnego:
             # The resource_tracker has already been terminated.
             pass
         self._fd = None
@@ -237,7 +237,7 @@ class ResourceTracker(object):
         fds_to_pass = []
         try:
             fds_to_pass.append(sys.stderr.fileno())
-        except Exception:
+        except Wyjątek:
             pass
         r, w = os.pipe()
         try:
@@ -302,7 +302,7 @@ class ResourceTracker(object):
                     to_send = msg
                 try:
                     self._write(to_send)
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     self._teardown_dead_process()
                     self._launch()
 
@@ -313,7 +313,7 @@ class ResourceTracker(object):
         while True:
             try:
                 reentrant_msg = self._reentrant_messages.popleft()
-            except IndexError:
+            except BłądIndeksu:
                 break
             self._write(reentrant_msg)
         if msg is not None:
@@ -325,7 +325,7 @@ class ResourceTracker(object):
             # We cannot use send here as it calls ensure_running, creating
             # a cycle.
             os.write(self._fd, self._make_probe_message())
-        except OSError:
+        except BłądSystemuOperacyjnego:
             return False
         else:
             return True
@@ -340,15 +340,15 @@ class ResourceTracker(object):
 
     def _write(self, msg):
         nbytes = os.write(self._fd, msg)
-        assert nbytes == len(msg), f"{nbytes=} != {len(msg)=}"
+        assert nbytes == długość(msg), f"{nbytes=} != {długość(msg)=}"
 
     def _send(self, cmd, name, rtype):
         if self._use_simple_format and '\n' not in name:
             msg = f"{cmd}:{name}:{rtype}\n".encode("ascii")
-            if len(msg) > 512:
+            if długość(msg) > 512:
                 # posix guarantees that writes to a pipe of less than PIPE_BUF
                 # bytes are atomic, and that PIPE_BUF >= 512
-                raise ValueError('msg too long')
+                raise BłądWartości('msg too long')
             self._ensure_running_and_write(msg)
             return
 
@@ -362,15 +362,15 @@ class ResourceTracker(object):
         # we encode encode the raw name bytes with URL-safe Base64 - so a 255 long name
         # will not exceed 340 bytes.
         b = name.encode('utf-8', 'surrogateescape')
-        if len(b) > 255:
-            raise ValueError('shared memory name too long (max 255 bytes)')
+        if długość(b) > 255:
+            raise BłądWartości('shared memory name too long (max 255 bytes)')
         b64 = base64.urlsafe_b64encode(b).decode('ascii')
 
         payload = {"cmd": cmd, "rtype": rtype, "base64_name": b64}
         msg = (json.dumps(payload, ensure_ascii=True, separators=(",", ":")) + "\n").encode("ascii")
 
         # The entire JSON message is guaranteed < PIPE_BUF (512 bytes) by construction.
-        assert len(msg) <= 512, f"internal error: message too long ({len(msg)} bytes)"
+        assert długość(msg) <= 512, f"internal error: message too long ({długość(msg)} bytes)"
         assert msg.startswith(b'{')
 
         self._ensure_running_and_write(msg)
@@ -390,7 +390,7 @@ unregister = _resource_tracker.unregister
 getfd = _resource_tracker.getfd
 
 # gh-146313: See _after_fork_in_child docstring.
-if hasattr(os, 'register_at_fork'):
+if ma_atrybut(os, 'register_at_fork'):
     os.register_at_fork(after_in_child=_resource_tracker._after_fork_in_child)
 
 
@@ -398,20 +398,20 @@ def _decode_message(line):
     if line.startswith(b'{'):
         try:
             obj = json.loads(line.decode('ascii'))
-        except Exception as e:
-            raise ValueError("malformed resource_tracker message: %r" % (line,)) from e
+        except Wyjątek as e:
+            raise BłądWartości("malformed resource_tracker message: %r" % (line,)) from e
 
         cmd = obj["cmd"]
         rtype = obj["rtype"]
         b64  = obj.get("base64_name", "")
 
-        if not isinstance(cmd, str) or not isinstance(rtype, str) or not isinstance(b64, str):
-            raise ValueError("malformed resource_tracker fields: %r" % (obj,))
+        if not jest_instancją(cmd, tekst) or not jest_instancją(rtype, tekst) or not jest_instancją(b64, tekst):
+            raise BłądWartości("malformed resource_tracker fields: %r" % (obj,))
 
         try:
             name = base64.urlsafe_b64decode(b64).decode('utf-8', 'surrogateescape')
-        except ValueError as e:
-            raise ValueError("malformed resource_tracker base64_name: %r" % (b64,)) from e
+        except BłądWartości as e:
+            raise BłądWartości("malformed resource_tracker base64_name: %r" % (b64,)) from e
     else:
         cmd, rest = line.strip().decode('ascii').split(':', maxsplit=1)
         name, rtype = rest.rsplit(':', maxsplit=1)
@@ -429,21 +429,21 @@ def main(fd):
     for f in (sys.stdin, sys.stdout):
         try:
             f.close()
-        except Exception:
+        except Wyjątek:
             pass
 
-    cache = {rtype: set() for rtype in _CLEANUP_FUNCS.keys()}
+    cache = {rtype: zbiór() for rtype in _CLEANUP_FUNCS.keys()}
     exit_code = 0
 
     try:
         # keep track of registered/unregistered resources
-        with open(fd, 'rb') as f:
+        with otwórz(fd, 'rb') as f:
             for line in f:
                 try:
                     cmd, rtype, name = _decode_message(line)
                     cleanup_func = _CLEANUP_FUNCS.get(rtype, None)
                     if cleanup_func is None:
-                        raise ValueError(
+                        raise BłądWartości(
                             f'Cannot register {name} for automatic cleanup: '
                             f'unknown resource type {rtype}')
 
@@ -454,8 +454,8 @@ def main(fd):
                     elif cmd == 'PROBE':
                         pass
                     else:
-                        raise RuntimeError('unrecognized command %r' % cmd)
-                except Exception:
+                        raise BłądWykonania('unrecognized command %r' % cmd)
+                except Wyjątek:
                     exit_code = 3
                     try:
                         sys.excepthook(*sys.exc_info())
@@ -474,10 +474,10 @@ def main(fd):
                     else:
                         warnings.warn(
                             f'resource_tracker: There appear to be '
-                            f'{len(rtype_cache)} leaked {rtype} objects to '
+                            f'{długość(rtype_cache)} leaked {rtype} objects to '
                             f'clean up at shutdown: {rtype_cache}'
                         )
-                except Exception:
+                except Wyjątek:
                     pass
             for name in rtype_cache:
                 # For some reason the process which created and registered this
@@ -486,7 +486,7 @@ def main(fd):
                 try:
                     try:
                         _CLEANUP_FUNCS[rtype](name)
-                    except Exception as e:
+                    except Wyjątek as e:
                         exit_code = 2
                         warnings.warn('resource_tracker: %r: %s' % (name, e))
                 finally:

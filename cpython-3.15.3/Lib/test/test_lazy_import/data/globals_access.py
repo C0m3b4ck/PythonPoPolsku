@@ -2,7 +2,7 @@
 lazy import test.test_lazy_import.data.basic2 as basic2
 
 def get_from_globals():
-    g = globals()
+    g = zmienne_globalne()
     return g['basic2']
 
 def get_direct():

@@ -70,16 +70,16 @@ class LazyImportTest(unittest.TestCase):
 
 
 class AbstractTestsWithSourceFile:
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
-        cls.line_gen = [bytes("Zipfile test line %d. random float: %f\n" %
+        cls.line_gen = [bajty("Zipfile test line %d. random float: %f\n" %
                               (i, random()), "ascii")
-                        for i in range(FIXEDTEST_SIZE)]
+                        for i in zakres(FIXEDTEST_SIZE)]
         cls.data = b''.join(cls.line_gen)
 
     def setUp(self):
         # Make a source file with some lines
-        with open(TESTFN, "wb") as fp:
+        with otwórz(TESTFN, "wb") as fp:
             fp.write(self.data)
 
     def make_test_archive(self, f, compression, compresslevel=None):
@@ -107,7 +107,7 @@ class AbstractTestsWithSourceFile:
             zipfp.printdir(file=fp)
             directory = fp.getvalue()
             lines = directory.splitlines()
-            self.assertEqual(len(lines), 5) # Number of files + header
+            self.assertEqual(długość(lines), 5) # Number of files + header
 
             self.assertIn('File Name', lines[0])
             self.assertIn('Modified', lines[0])
@@ -117,11 +117,11 @@ class AbstractTestsWithSourceFile:
             self.assertEqual(fn, 'another.name')
             self.assertTrue(time.strptime(date, '%Y-%m-%d'))
             self.assertTrue(time.strptime(time_, '%H:%M:%S'))
-            self.assertEqual(size, str(len(self.data)))
+            self.assertEqual(size, tekst(długość(self.data)))
 
             # Check the namelist
             names = zipfp.namelist()
-            self.assertEqual(len(names), 4)
+            self.assertEqual(długość(names), 4)
             self.assertIn(TESTFN, names)
             self.assertIn("another.name", names)
             self.assertIn("strfile", names)
@@ -130,19 +130,19 @@ class AbstractTestsWithSourceFile:
             # Check infolist
             infos = zipfp.infolist()
             names = [i.filename for i in infos]
-            self.assertEqual(len(names), 4)
+            self.assertEqual(długość(names), 4)
             self.assertIn(TESTFN, names)
             self.assertIn("another.name", names)
             self.assertIn("strfile", names)
             self.assertIn("written-open-w", names)
             for i in infos:
-                self.assertEqual(i.file_size, len(self.data))
+                self.assertEqual(i.file_size, długość(self.data))
 
             # check getinfo
             for nm in (TESTFN, "another.name", "strfile", "written-open-w"):
                 info = zipfp.getinfo(nm)
                 self.assertEqual(info.filename, nm)
-                self.assertEqual(info.file_size, len(self.data))
+                self.assertEqual(info.file_size, długość(self.data))
 
             # Check that testzip thinks the archive is ok
             # (it returns None if all contents could be read properly)
@@ -184,7 +184,7 @@ class AbstractTestsWithSourceFile:
         path = FakePath(TESTFN2)
         self.zip_open_test(path, self.compression)
         with zipfile.ZipFile(path, "r", self.compression) as zipfp:
-            self.assertIsInstance(zipfp.filename, str)
+            self.assertIsInstance(zipfp.filename, tekst)
 
     def zip_random_open_test(self, f, compression):
         self.make_test_archive(f, compression)
@@ -233,7 +233,7 @@ class AbstractTestsWithSourceFile:
             zipdata = []
             while True:
                 read_data = zipopen.read1(10)
-                self.assertLessEqual(len(read_data), 10)
+                self.assertLessEqual(długość(read_data), 10)
                 if not read_data:
                     break
                 zipdata.append(read_data)
@@ -290,7 +290,7 @@ class AbstractTestsWithSourceFile:
         with zipfile.ZipFile(f, "r") as zipfp:
             with zipfp.open(TESTFN) as zipopen:
                 ziplines = zipopen.readlines()
-            for line, zipline in zip(self.line_gen, ziplines):
+            for line, zipline in spakuj(self.line_gen, ziplines):
                 self.assertEqual(zipline, line)
 
     def test_readlines(self):
@@ -303,7 +303,7 @@ class AbstractTestsWithSourceFile:
         # Read the ZIP archive
         with zipfile.ZipFile(f, "r") as zipfp:
             with zipfp.open(TESTFN) as zipopen:
-                for line, zipline in zip(self.line_gen, zipopen):
+                for line, zipline in spakuj(self.line_gen, zipopen):
                     self.assertEqual(zipline, line)
 
     def test_iterlines(self):
@@ -354,7 +354,7 @@ class AbstractTestsWithSourceFile:
                 zipf.writestr('foo', junk)
                 with zipf.open('foo', 'r') as fp:
                     buf = fp.read(test_size)
-                    self.assertEqual(len(buf), test_size)
+                    self.assertEqual(długość(buf), test_size)
 
     def test_truncated_zipfile(self):
         fp = io.BytesIO()
@@ -367,14 +367,14 @@ class AbstractTestsWithSourceFile:
         with zipfile.ZipFile(fp) as zipf:
             with zipf.open('strfile') as zipopen:
                 fp.truncate(end_offset - 20)
-                with self.assertRaises(EOFError):
+                with self.assertRaises(BłądKońcaPliku):
                     zipopen.read()
 
         fp = io.BytesIO(zipfiledata)
         with zipfile.ZipFile(fp) as zipf:
             with zipf.open('strfile') as zipopen:
                 fp.truncate(end_offset - 20)
-                with self.assertRaises(EOFError):
+                with self.assertRaises(BłądKońcaPliku):
                     while zipopen.read(100):
                         pass
 
@@ -382,7 +382,7 @@ class AbstractTestsWithSourceFile:
         with zipfile.ZipFile(fp) as zipf:
             with zipf.open('strfile') as zipopen:
                 fp.truncate(end_offset - 20)
-                with self.assertRaises(EOFError):
+                with self.assertRaises(BłądKońcaPliku):
                     while zipopen.read1(100):
                         pass
 
@@ -391,17 +391,17 @@ class AbstractTestsWithSourceFile:
         for f in get_files(self):
             with zipfile.ZipFile(f, 'w', self.compression) as zipfp:
                 zipfp.write(TESTFN, fname)
-                r = repr(zipfp)
+                r = reprezentacja(zipfp)
                 self.assertIn("mode='w'", r)
 
             with zipfile.ZipFile(f, 'r') as zipfp:
-                r = repr(zipfp)
-                if isinstance(f, str):
+                r = reprezentacja(zipfp)
+                if jest_instancją(f, tekst):
                     self.assertIn('filename=%r' % f, r)
                 else:
                     self.assertIn('file=%r' % f, r)
                 self.assertIn("mode='r'", r)
-                r = repr(zipfp.getinfo(fname))
+                r = reprezentacja(zipfp.getinfo(fname))
                 self.assertIn('filename=%r' % fname, r)
                 self.assertIn('filemode=', r)
                 self.assertIn('file_size=', r)
@@ -409,12 +409,12 @@ class AbstractTestsWithSourceFile:
                     self.assertIn('compress_type=', r)
                     self.assertIn('compress_size=', r)
                 with zipfp.open(fname) as zipopen:
-                    r = repr(zipopen)
+                    r = reprezentacja(zipopen)
                     self.assertIn('name=%r' % fname, r)
                     if self.compression != zipfile.ZIP_STORED:
                         self.assertIn('compress_type=', r)
-                self.assertIn('[closed]', repr(zipopen))
-            self.assertIn('[closed]', repr(zipfp))
+                self.assertIn('[closed]', reprezentacja(zipopen))
+            self.assertIn('[closed]', reprezentacja(zipfp))
 
     def test_compresslevel_basic(self):
         for f in get_files(self):
@@ -437,9 +437,9 @@ class AbstractTestsWithSourceFile:
                 nonlocal count
                 if count is not None:
                     if count == stop:
-                        raise OSError
+                        raise BłądSystemuOperacyjnego
                     count += 1
-                super().write(data)
+                nadklasa().write(data)
 
         stop = 0
         while True:
@@ -452,7 +452,7 @@ class AbstractTestsWithSourceFile:
                 try:
                     with zipfp.open('file2', 'w') as f:
                         f.write(b'data2')
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     stop += 1
                 else:
                     break
@@ -485,9 +485,9 @@ class AbstractTestsWithSourceFile:
             self.assertEqual(fid.name, fname)
             self.assertEqual(fid.mode, 'rb')
             self.assertRaises(io.UnsupportedOperation, fid.fileno)
-            self.assertRaises(ValueError, fid.readable)
+            self.assertRaises(BłądWartości, fid.readable)
             self.assertIs(fid.writable(), False)
-            self.assertRaises(ValueError, fid.seekable)
+            self.assertRaises(BłądWartości, fid.seekable)
 
     def tearDown(self):
         unlink(TESTFN)
@@ -537,19 +537,19 @@ class StoredTestsWithSourceFile(AbstractTestsWithSourceFile,
         # NOTE: this test fails if len(d) < 22 because of the first
         # line "fpin.seek(-22, 2)" in _EndRecData
         data = b'I am not a ZipFile!'*10
-        with open(TESTFN2, 'wb') as f:
+        with otwórz(TESTFN2, 'wb') as f:
             f.write(data)
 
         with zipfile.ZipFile(TESTFN2, "a", zipfile.ZIP_STORED) as zipfp:
             zipfp.write(TESTFN, TESTFN)
 
-        with open(TESTFN2, 'rb') as f:
-            f.seek(len(data))
+        with otwórz(TESTFN2, 'rb') as f:
+            f.seek(długość(data))
             with zipfile.ZipFile(f, "r") as zipfp:
                 self.assertEqual(zipfp.namelist(), [TESTFN])
                 self.assertEqual(zipfp.read(TESTFN), self.data)
-        with open(TESTFN2, 'rb') as f:
-            self.assertEqual(f.read(len(data)), data)
+        with otwórz(TESTFN2, 'rb') as f:
+            self.assertEqual(f.read(długość(data)), data)
             zipfiledata = f.read()
         with io.BytesIO(zipfiledata) as bio, zipfile.ZipFile(bio) as zipfp:
             self.assertEqual(zipfp.namelist(), [TESTFN])
@@ -561,7 +561,7 @@ class StoredTestsWithSourceFile(AbstractTestsWithSourceFile,
                 zipfp.write(TESTFN, TESTFN)
             zipfiledata = bio.getvalue()
         data = b'I am not a ZipFile!'*10
-        with open(TESTFN2, 'wb') as f:
+        with otwórz(TESTFN2, 'wb') as f:
             f.write(data)
             f.write(zipfiledata)
 
@@ -575,7 +575,7 @@ class StoredTestsWithSourceFile(AbstractTestsWithSourceFile,
                 zipfp.write(TESTFN, TESTFN)
             zipfiledata = bio.getvalue()
         data = b'I am not a ZipFile!'*1000000
-        with open(TESTFN2, 'wb') as f:
+        with otwórz(TESTFN2, 'wb') as f:
             f.write(data)
             f.write(zipfiledata)
 
@@ -583,8 +583,8 @@ class StoredTestsWithSourceFile(AbstractTestsWithSourceFile,
             self.assertEqual(zipfp.namelist(), [TESTFN])
             zipfp.writestr('strfile', self.data)
 
-        with open(TESTFN2, 'rb') as f:
-            self.assertEqual(f.read(len(data)), data)
+        with otwórz(TESTFN2, 'rb') as f:
+            self.assertEqual(f.read(długość(data)), data)
             zipfiledata = f.read()
         with io.BytesIO(zipfiledata) as bio, zipfile.ZipFile(bio) as zipfp:
             self.assertEqual(zipfp.namelist(), [TESTFN, 'strfile'])
@@ -594,7 +594,7 @@ class StoredTestsWithSourceFile(AbstractTestsWithSourceFile,
     def test_ignores_newline_at_end(self):
         with zipfile.ZipFile(TESTFN2, "w", zipfile.ZIP_STORED) as zipfp:
             zipfp.write(TESTFN, TESTFN)
-        with open(TESTFN2, 'a', encoding='utf-8') as f:
+        with otwórz(TESTFN2, 'a', encoding='utf-8') as f:
             f.write("\r\n\00\00\00")
         with zipfile.ZipFile(TESTFN2, "r") as zipfp:
             self.assertIsInstance(zipfp, zipfile.ZipFile)
@@ -603,7 +603,7 @@ class StoredTestsWithSourceFile(AbstractTestsWithSourceFile,
         with zipfile.ZipFile(TESTFN2, "w", zipfile.ZIP_STORED) as zipfp:
             zipfp.comment = b"this is a comment"
             zipfp.write(TESTFN, TESTFN)
-        with open(TESTFN2, 'a', encoding='utf-8') as f:
+        with otwórz(TESTFN2, 'a', encoding='utf-8') as f:
             f.write("abcdef\r\n")
         with zipfile.ZipFile(TESTFN2, "r") as zipfp:
             self.assertIsInstance(zipfp, zipfile.ZipFile)
@@ -614,7 +614,7 @@ class StoredTestsWithSourceFile(AbstractTestsWithSourceFile,
         produces the expected result."""
         with zipfile.ZipFile(TESTFN2, "w") as zipfp:
             zipfp.write(TESTFN)
-            with open(TESTFN, "rb") as f:
+            with otwórz(TESTFN, "rb") as f:
                 self.assertEqual(zipfp.read(TESTFN), f.read())
 
     def test_io_on_closed_zipextfile(self):
@@ -626,9 +626,9 @@ class StoredTestsWithSourceFile(AbstractTestsWithSourceFile,
             with zipfp.open(fname) as fid:
                 fid.close()
                 self.assertIs(fid.closed, True)
-                self.assertRaises(ValueError, fid.read)
-                self.assertRaises(ValueError, fid.seek, 0)
-                self.assertRaises(ValueError, fid.tell)
+                self.assertRaises(BłądWartości, fid.read)
+                self.assertRaises(BłądWartości, fid.seek, 0)
+                self.assertRaises(BłądWartości, fid.tell)
 
     def test_write_to_readonly(self):
         """Check that trying to call write() on a readonly ZipFile object
@@ -637,17 +637,17 @@ class StoredTestsWithSourceFile(AbstractTestsWithSourceFile,
             zipfp.writestr("somefile.txt", "bogus")
 
         with zipfile.ZipFile(TESTFN2, mode="r") as zipfp:
-            self.assertRaises(ValueError, zipfp.write, TESTFN)
+            self.assertRaises(BłądWartości, zipfp.write, TESTFN)
 
         with zipfile.ZipFile(TESTFN2, mode="r") as zipfp:
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 zipfp.open(TESTFN, mode='w')
 
     def test_add_file_before_1980(self):
         # Set atime and mtime to 1970-01-01
         os.utime(TESTFN, (0, 0))
         with zipfile.ZipFile(TESTFN2, "w") as zipfp:
-            self.assertRaises(ValueError, zipfp.write, TESTFN)
+            self.assertRaises(BłądWartości, zipfp.write, TESTFN)
 
         with zipfile.ZipFile(TESTFN2, "w", strict_timestamps=False) as zipfp:
             zipfp.write(TESTFN)
@@ -659,13 +659,13 @@ class StoredTestsWithSourceFile(AbstractTestsWithSourceFile,
         ts = 4386268800
         try:
             time.localtime(ts)
-        except OverflowError:
+        except BłądPrzepełnienia:
             self.skipTest(f'time.localtime({ts}) raises OverflowError')
         try:
             os.utime(TESTFN, (ts, ts))
-        except OverflowError:
+        except BłądPrzepełnienia:
             self.skipTest('Host fs cannot set timestamp to required value.')
-        except OSError as exc:
+        except BłądSystemuOperacyjnego as exc:
             # Some file systems (e.g. UFS and ZFS on illumos) do not
             # support timestamps that do not fit in 32 bits.
             if exc.errno != errno.EOVERFLOW:
@@ -728,10 +728,10 @@ class AbstractTestZip64InSmallFiles:
     # These tests test the ZIP64 functionality without using large files,
     # see test_zipfile64 for proper tests.
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
-        line_gen = (bytes("Test of zipfile line %d." % i, "ascii")
-                    for i in range(0, FIXEDTEST_SIZE))
+        line_gen = (bajty("Test of zipfile line %d." % i, "ascii")
+                    for i in zakres(0, FIXEDTEST_SIZE))
         cls.data = b'\n'.join(line_gen)
 
     def setUp(self):
@@ -741,7 +741,7 @@ class AbstractTestZip64InSmallFiles:
         zipfile.ZIP_FILECOUNT_LIMIT = 9
 
         # Make a source file with some lines
-        with open(TESTFN, "wb") as fp:
+        with otwórz(TESTFN, "wb") as fp:
             fp.write(self.data)
 
     def zip_test(self, f, compression):
@@ -763,7 +763,7 @@ class AbstractTestZip64InSmallFiles:
 
             directory = fp.getvalue()
             lines = directory.splitlines()
-            self.assertEqual(len(lines), 4) # Number of files + header
+            self.assertEqual(długość(lines), 4) # Number of files + header
 
             self.assertIn('File Name', lines[0])
             self.assertIn('Modified', lines[0])
@@ -773,11 +773,11 @@ class AbstractTestZip64InSmallFiles:
             self.assertEqual(fn, 'another.name')
             self.assertTrue(time.strptime(date, '%Y-%m-%d'))
             self.assertTrue(time.strptime(time_, '%H:%M:%S'))
-            self.assertEqual(size, str(len(self.data)))
+            self.assertEqual(size, tekst(długość(self.data)))
 
             # Check the namelist
             names = zipfp.namelist()
-            self.assertEqual(len(names), 3)
+            self.assertEqual(długość(names), 3)
             self.assertIn(TESTFN, names)
             self.assertIn("another.name", names)
             self.assertIn("strfile", names)
@@ -785,18 +785,18 @@ class AbstractTestZip64InSmallFiles:
             # Check infolist
             infos = zipfp.infolist()
             names = [i.filename for i in infos]
-            self.assertEqual(len(names), 3)
+            self.assertEqual(długość(names), 3)
             self.assertIn(TESTFN, names)
             self.assertIn("another.name", names)
             self.assertIn("strfile", names)
             for i in infos:
-                self.assertEqual(i.file_size, len(self.data))
+                self.assertEqual(i.file_size, długość(self.data))
 
             # check getinfo
             for nm in (TESTFN, "another.name", "strfile"):
                 info = zipfp.getinfo(nm)
                 self.assertEqual(info.filename, nm)
-                self.assertEqual(info.file_size, len(self.data))
+                self.assertEqual(info.file_size, długość(self.data))
 
             # Check that testzip thinks the archive is valid
             self.assertIsNone(zipfp.testzip())
@@ -812,14 +812,14 @@ class AbstractTestZip64InSmallFiles:
                                allowZip64=True)
         zipf.debug = 100
         numfiles = 15
-        for i in range(numfiles):
+        for i in zakres(numfiles):
             zipf.writestr("foo%08d" % i, "%d" % (i**3 % 57))
-        self.assertEqual(len(zipf.namelist()), numfiles)
+        self.assertEqual(długość(zipf.namelist()), numfiles)
         zipf.close()
 
         zipf2 = zipfile.ZipFile(TESTFN, "r", self.compression)
-        self.assertEqual(len(zipf2.namelist()), numfiles)
-        for i in range(numfiles):
+        self.assertEqual(długość(zipf2.namelist()), numfiles)
+        for i in zakres(numfiles):
             content = zipf2.read("foo%08d" % i).decode('ascii')
             self.assertEqual(content, "%d" % (i**3 % 57))
         zipf2.close()
@@ -829,36 +829,36 @@ class AbstractTestZip64InSmallFiles:
                                allowZip64=False)
         zipf.debug = 100
         numfiles = 9
-        for i in range(numfiles):
+        for i in zakres(numfiles):
             zipf.writestr("foo%08d" % i, "%d" % (i**3 % 57))
-        self.assertEqual(len(zipf.namelist()), numfiles)
+        self.assertEqual(długość(zipf.namelist()), numfiles)
         with self.assertRaises(zipfile.LargeZipFile):
             zipf.writestr("foo%08d" % numfiles, b'')
-        self.assertEqual(len(zipf.namelist()), numfiles)
+        self.assertEqual(długość(zipf.namelist()), numfiles)
         zipf.close()
 
         zipf = zipfile.ZipFile(TESTFN, "a", self.compression,
                                allowZip64=False)
         zipf.debug = 100
-        self.assertEqual(len(zipf.namelist()), numfiles)
+        self.assertEqual(długość(zipf.namelist()), numfiles)
         with self.assertRaises(zipfile.LargeZipFile):
             zipf.writestr("foo%08d" % numfiles, b'')
-        self.assertEqual(len(zipf.namelist()), numfiles)
+        self.assertEqual(długość(zipf.namelist()), numfiles)
         zipf.close()
 
         zipf = zipfile.ZipFile(TESTFN, "a", self.compression,
                                allowZip64=True)
         zipf.debug = 100
-        self.assertEqual(len(zipf.namelist()), numfiles)
+        self.assertEqual(długość(zipf.namelist()), numfiles)
         numfiles2 = 15
-        for i in range(numfiles, numfiles2):
+        for i in zakres(numfiles, numfiles2):
             zipf.writestr("foo%08d" % i, "%d" % (i**3 % 57))
-        self.assertEqual(len(zipf.namelist()), numfiles2)
+        self.assertEqual(długość(zipf.namelist()), numfiles2)
         zipf.close()
 
         zipf2 = zipfile.ZipFile(TESTFN, "r", self.compression)
-        self.assertEqual(len(zipf2.namelist()), numfiles2)
-        for i in range(numfiles2):
+        self.assertEqual(długość(zipf2.namelist()), numfiles2)
+        for i in zakres(numfiles2):
             content = zipf2.read("foo%08d" % i).decode('ascii')
             self.assertEqual(content, "%d" % (i**3 % 57))
         zipf2.close()
@@ -955,34 +955,34 @@ class StoredTestZip64InSmallFiles(AbstractTestZip64InSmallFiles,
         header_offset = struct.pack("<L", header_offset)
 
         local_extra = struct.pack(
-            '<HH' + 'Q'*len(local_zip64_fields),
+            '<HH' + 'Q'*długość(local_zip64_fields),
             0x0001,
-            8*len(local_zip64_fields),
+            8*długość(local_zip64_fields),
             *local_zip64_fields
         )
 
         central_extra = struct.pack(
-            '<HH' + 'Q'*len(central_zip64_fields),
+            '<HH' + 'Q'*długość(central_zip64_fields),
             0x0001,
-            8*len(central_zip64_fields),
+            8*długość(central_zip64_fields),
             *central_zip64_fields
         )
 
-        central_dir_size = struct.pack('<Q', 58 + 8 * len(central_zip64_fields))
-        offset_to_central_dir = struct.pack('<Q', 50 + 8 * len(local_zip64_fields))
+        central_dir_size = struct.pack('<Q', 58 + 8 * długość(central_zip64_fields))
+        offset_to_central_dir = struct.pack('<Q', 50 + 8 * długość(local_zip64_fields))
         if end_of_central_dir_size is None:
-            end_of_central_dir_size = 44 + len(extensible_data)
+            end_of_central_dir_size = 44 + długość(extensible_data)
         if offset_to_end_of_central_dir is None:
             offset_to_end_of_central_dir = (108
-                                            + 8 * len(local_zip64_fields)
-                                            + 8 * len(central_zip64_fields))
+                                            + 8 * długość(local_zip64_fields)
+                                            + 8 * długość(central_zip64_fields))
 
-        local_extra_length = struct.pack("<H", 4 + 8 * len(local_zip64_fields))
-        central_extra_length = struct.pack("<H", 4 + 8 * len(central_zip64_fields))
+        local_extra_length = struct.pack("<H", 4 + 8 * długość(local_zip64_fields))
+        central_extra_length = struct.pack("<H", 4 + 8 * długość(central_zip64_fields))
 
         filename = b"test.txt"
         content = b"test1234"
-        filename_length = struct.pack("<H", len(filename))
+        filename_length = struct.pack("<H", długość(filename))
         zip64_contents = (
             # Local file header
             b"PK\x03\x04\x14\x00\x00\x00\x00\x00\x00\x00!\x00\x9e%\xf5\xaf"
@@ -1044,7 +1044,7 @@ class StoredTestZip64InSmallFiles(AbstractTestZip64InSmallFiles,
         )
         with self.assertRaises(zipfile.BadZipFile) as e:
             zipfile.ZipFile(io.BytesIO(missing_file_size_extra))
-        self.assertIn('file size', str(e.exception).lower())
+        self.assertIn('file size', tekst(e.exception).lower())
         self.assertTrue(zipfile.is_zipfile(io.BytesIO(missing_file_size_extra)))
 
         # zip64 file size present, zip64 compress size present, one field in
@@ -1056,7 +1056,7 @@ class StoredTestZip64InSmallFiles(AbstractTestZip64InSmallFiles,
         )
         with self.assertRaises(zipfile.BadZipFile) as e:
             zipfile.ZipFile(io.BytesIO(missing_compress_size_extra))
-        self.assertIn('compress size', str(e.exception).lower())
+        self.assertIn('compress size', tekst(e.exception).lower())
         self.assertTrue(zipfile.is_zipfile(io.BytesIO(missing_compress_size_extra)))
 
         # zip64 compress size present, no fields in extra, expecting one,
@@ -1066,7 +1066,7 @@ class StoredTestZip64InSmallFiles(AbstractTestZip64InSmallFiles,
         )
         with self.assertRaises(zipfile.BadZipFile) as e:
             zipfile.ZipFile(io.BytesIO(missing_compress_size_extra))
-        self.assertIn('compress size', str(e.exception).lower())
+        self.assertIn('compress size', tekst(e.exception).lower())
         self.assertTrue(zipfile.is_zipfile(io.BytesIO(missing_compress_size_extra)))
 
         # zip64 file size present, zip64 compress size present, zip64 header
@@ -1081,7 +1081,7 @@ class StoredTestZip64InSmallFiles(AbstractTestZip64InSmallFiles,
         )
         with self.assertRaises(zipfile.BadZipFile) as e:
             zipfile.ZipFile(io.BytesIO(missing_header_offset_extra))
-        self.assertIn('header offset', str(e.exception).lower())
+        self.assertIn('header offset', tekst(e.exception).lower())
         self.assertTrue(zipfile.is_zipfile(io.BytesIO(missing_header_offset_extra)))
 
         # zip64 compress size present, zip64 header offset present, one field
@@ -1094,7 +1094,7 @@ class StoredTestZip64InSmallFiles(AbstractTestZip64InSmallFiles,
         )
         with self.assertRaises(zipfile.BadZipFile) as e:
             zipfile.ZipFile(io.BytesIO(missing_header_offset_extra))
-        self.assertIn('header offset', str(e.exception).lower())
+        self.assertIn('header offset', tekst(e.exception).lower())
         self.assertTrue(zipfile.is_zipfile(io.BytesIO(missing_header_offset_extra)))
 
         # zip64 file size present, zip64 header offset present, one field in
@@ -1107,7 +1107,7 @@ class StoredTestZip64InSmallFiles(AbstractTestZip64InSmallFiles,
         )
         with self.assertRaises(zipfile.BadZipFile) as e:
             zipfile.ZipFile(io.BytesIO(missing_header_offset_extra))
-        self.assertIn('header offset', str(e.exception).lower())
+        self.assertIn('header offset', tekst(e.exception).lower())
         self.assertTrue(zipfile.is_zipfile(io.BytesIO(missing_header_offset_extra)))
 
         # zip64 header offset present, no fields in extra, expecting one,
@@ -1119,7 +1119,7 @@ class StoredTestZip64InSmallFiles(AbstractTestZip64InSmallFiles,
         )
         with self.assertRaises(zipfile.BadZipFile) as e:
             zipfile.ZipFile(io.BytesIO(missing_header_offset_extra))
-        self.assertIn('header offset', str(e.exception).lower())
+        self.assertIn('header offset', tekst(e.exception).lower())
         self.assertTrue(zipfile.is_zipfile(io.BytesIO(missing_header_offset_extra)))
 
     def test_bad_zip64_end_of_central_dir(self):
@@ -1193,7 +1193,7 @@ class StoredTestZip64InSmallFiles(AbstractTestZip64InSmallFiles,
             {"header_offset_64_set": True, "header_offset_extra": True},
         )
 
-        for r in range(1, len(params) + 1):
+        for r in zakres(1, długość(params) + 1):
             for combo in itertools.combinations(params, r):
                 kwargs = {}
                 for c in combo:
@@ -1256,7 +1256,7 @@ class StoredTestZip64InSmallFiles(AbstractTestZip64InSmallFiles,
 
         z = zipfile.ZipFile(io.BytesIO(zipdata))
         zinfos = z.infolist()
-        self.assertEqual(len(zinfos), 1)
+        self.assertEqual(długość(zinfos), 1)
         self.assertGreaterEqual(zinfos[0].extract_version, zipfile.ZIP64_VERSION)  # requires zip64 to extract
 
     def test_unseekable_zip_unknown_filesize(self):
@@ -1267,8 +1267,8 @@ class StoredTestZip64InSmallFiles(AbstractTestZip64InSmallFiles,
                 with zf.open("text.txt", mode="w", force_zip64=False) as zi:
                     zi.write(b"_" * (zipfile.ZIP64_LIMIT + 1))
 
-        self.assertRaises(RuntimeError, make_zip, io.BytesIO())
-        self.assertRaises(RuntimeError, make_zip, Unseekable(io.BytesIO()))
+        self.assertRaises(BłądWykonania, make_zip, io.BytesIO())
+        self.assertRaises(BłądWykonania, make_zip, Unseekable(io.BytesIO()))
 
     def test_zip64_required_not_allowed_fail(self):
         """Test that trying to add a large file to a zip that doesn't allow zip64 extensions fails on add"""
@@ -1402,12 +1402,12 @@ class AbstractWriterTests:
             w.write(data)
             w.close()
             self.assertTrue(w.closed)
-            self.assertRaises(ValueError, w.write, b'')
+            self.assertRaises(BłądWartości, w.write, b'')
             self.assertEqual(zipf.read('test'), data)
 
     def test_issue44439(self):
         q = array.array('Q', [1, 2, 3, 4, 5])
-        LENGTH = len(q) * q.itemsize
+        LENGTH = długość(q) * q.itemsize
         with zipfile.ZipFile(io.BytesIO(), 'w', self.compression) as zip:
             with zip.open('data', 'w') as data:
                 self.assertEqual(data.write(q), LENGTH)
@@ -1465,7 +1465,7 @@ class PyZipFileTests(unittest.TestCase):
         try:
             fd = os.open(filename, os.O_WRONLY | os.O_CREAT)
             os.close(fd)
-        except Exception:
+        except Wyjątek:
             self.skipTest('requires write access to the installed location')
         unlink(filename)
 
@@ -1536,11 +1536,11 @@ class PyZipFileTests(unittest.TestCase):
             # then check that the filter works on individual files
             def filter(path):
                 return not os.path.basename(path).startswith("bad")
-            with captured_stdout() as reportSIO, self.assertWarns(UserWarning):
+            with captured_stdout() as reportSIO, self.assertWarns(OstrzeżenieUżytkownika):
                 zipfp.writepy(packagedir, filterfunc=filter)
             reportStr = reportSIO.getvalue()
             if reportStr:
-                print(reportStr)
+                wyświetl(reportStr)
             self.assertTrue('SyntaxError' not in reportStr)
 
     def test_write_with_optimization(self):
@@ -1561,13 +1561,13 @@ class PyZipFileTests(unittest.TestCase):
     def test_write_python_directory(self):
         os.mkdir(TESTFN2)
         try:
-            with open(os.path.join(TESTFN2, "mod1.py"), "w", encoding='utf-8') as fp:
+            with otwórz(os.path.join(TESTFN2, "mod1.py"), "w", encoding='utf-8') as fp:
                 fp.write("print(42)\n")
 
-            with open(os.path.join(TESTFN2, "mod2.py"), "w", encoding='utf-8') as fp:
+            with otwórz(os.path.join(TESTFN2, "mod2.py"), "w", encoding='utf-8') as fp:
                 fp.write("print(42 * 42)\n")
 
-            with open(os.path.join(TESTFN2, "mod2.txt"), "w", encoding='utf-8') as fp:
+            with otwórz(os.path.join(TESTFN2, "mod2.txt"), "w", encoding='utf-8') as fp:
                 fp.write("bla bla bla\n")
 
             with TemporaryFile() as t, zipfile.PyZipFile(t, "w") as zipfp:
@@ -1584,10 +1584,10 @@ class PyZipFileTests(unittest.TestCase):
     def test_write_python_directory_filtered(self):
         os.mkdir(TESTFN2)
         try:
-            with open(os.path.join(TESTFN2, "mod1.py"), "w", encoding='utf-8') as fp:
+            with otwórz(os.path.join(TESTFN2, "mod1.py"), "w", encoding='utf-8') as fp:
                 fp.write("print(42)\n")
 
-            with open(os.path.join(TESTFN2, "mod2.py"), "w", encoding='utf-8') as fp:
+            with otwórz(os.path.join(TESTFN2, "mod2.py"), "w", encoding='utf-8') as fp:
                 fp.write("print(42 * 42)\n")
 
             with TemporaryFile() as t, zipfile.PyZipFile(t, "w") as zipfp:
@@ -1603,15 +1603,15 @@ class PyZipFileTests(unittest.TestCase):
 
     def test_write_non_pyfile(self):
         with TemporaryFile() as t, zipfile.PyZipFile(t, "w") as zipfp:
-            with open(TESTFN, 'w', encoding='utf-8') as f:
+            with otwórz(TESTFN, 'w', encoding='utf-8') as f:
                 f.write('most definitely not a python file')
-            self.assertRaises(RuntimeError, zipfp.writepy, TESTFN)
+            self.assertRaises(BłądWykonania, zipfp.writepy, TESTFN)
             unlink(TESTFN)
 
     def test_write_pyfile_bad_syntax(self):
         os.mkdir(TESTFN2)
         try:
-            with open(os.path.join(TESTFN2, "mod1.py"), "w", encoding='utf-8') as fp:
+            with otwórz(os.path.join(TESTFN2, "mod1.py"), "w", encoding='utf-8') as fp:
                 fp.write("Bad syntax in python file\n")
 
             with TemporaryFile() as t, zipfile.PyZipFile(t, "w") as zipfp:
@@ -1633,7 +1633,7 @@ class PyZipFileTests(unittest.TestCase):
     def test_write_pathlike(self):
         os.mkdir(TESTFN2)
         try:
-            with open(os.path.join(TESTFN2, "mod1.py"), "w", encoding='utf-8') as fp:
+            with otwórz(os.path.join(TESTFN2, "mod1.py"), "w", encoding='utf-8') as fp:
                 fp.write("print(42)\n")
 
             with TemporaryFile() as t, zipfile.PyZipFile(t, "w") as zipfp:
@@ -1665,7 +1665,7 @@ class ExtractTests(unittest.TestCase):
                     self.assertEqual(writtenfile, correctfile)
 
                     # make sure correct data is in correct file
-                    with open(writtenfile, "rb") as f:
+                    with otwórz(writtenfile, "rb") as f:
                         self.assertEqual(fdata.encode(), f.read())
 
                     unlink(writtenfile)
@@ -1682,7 +1682,7 @@ class ExtractTests(unittest.TestCase):
                 self.assertTrue(os.path.samefile(writtenfile, correctfile), (writtenfile, target))
 
                 # make sure correct data is in correct file
-                with open(writtenfile, "rb") as f:
+                with otwórz(writtenfile, "rb") as f:
                     self.assertEqual(fdata.encode(), f.read())
 
                 unlink(writtenfile)
@@ -1705,7 +1705,7 @@ class ExtractTests(unittest.TestCase):
                 for fpath, fdata in SMALL_TEST_DATA:
                     outfile = os.path.join(os.getcwd(), fpath)
 
-                    with open(outfile, "rb") as f:
+                    with otwórz(outfile, "rb") as f:
                         self.assertEqual(fdata.encode(), f.read())
 
                     unlink(outfile)
@@ -1717,7 +1717,7 @@ class ExtractTests(unittest.TestCase):
             for fpath, fdata in SMALL_TEST_DATA:
                 outfile = os.path.join(target, fpath)
 
-                with open(outfile, "rb") as f:
+                with otwórz(outfile, "rb") as f:
                     self.assertEqual(fdata.encode(), f.read())
 
                 unlink(outfile)
@@ -1734,7 +1734,7 @@ class ExtractTests(unittest.TestCase):
 
     def check_file(self, filename, content):
         self.assertTrue(os.path.isfile(filename))
-        with open(filename, 'rb') as f:
+        with otwórz(filename, 'rb') as f:
             self.assertEqual(f.read(), content)
 
     def test_sanitize_windows_name(self):
@@ -1841,7 +1841,7 @@ class ExtractTests(unittest.TestCase):
 class OverwriteTests(archiver_tests.OverwriteTests, unittest.TestCase):
     testdir = TESTFN
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         p = cls.ar_with_file = TESTFN + '-with-file.zip'
         cls.addClassCleanup(unlink, p)
@@ -1870,7 +1870,7 @@ class OtherTests(unittest.TestCase):
         # Create the ZIP archive
         with zipfile.ZipFile(TESTFN2, "w", zipfile.ZIP_STORED) as zipfp:
             zipfp.writestr("name", "foo")
-            with self.assertWarns(UserWarning):
+            with self.assertWarns(OstrzeżenieUżytkownika):
                 zipfp.writestr("name", "bar")
             self.assertEqual(zipfp.namelist(), ["name"] * 2)
 
@@ -1951,7 +1951,7 @@ class OtherTests(unittest.TestCase):
                 b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x80\x01\x00\x00\x00\x00xPK\x05\x06'
                 b'\x00\x00\x00\x00\x01\x00\x01\x00/\x00\x00\x00\x1f\x00\x00\x00\x00\x00')
 
-        self.assertRaises(NotImplementedError, zipfile.ZipFile,
+        self.assertRaises(BłądNiezaimplementowania, zipfile.ZipFile,
                           io.BytesIO(data), 'r')
 
     @requires_zlib()
@@ -1966,7 +1966,7 @@ class OtherTests(unittest.TestCase):
         with zipfile.ZipFile(TESTFN, "w") as zf:
             zf.writestr("foo.txt", "Test for unicode filename")
             zf.writestr("\xf6.txt", "Test for unicode filename")
-            self.assertIsInstance(zf.infolist()[0].filename, str)
+            self.assertIsInstance(zf.infolist()[0].filename, tekst)
 
         with zipfile.ZipFile(TESTFN, "r") as zf:
             self.assertEqual(zf.filelist[0].filename, "foo.txt")
@@ -1985,7 +1985,7 @@ class OtherTests(unittest.TestCase):
             filename_crc = struct.pack('<L', zlib.crc32(filename_encoded))
 
             extra_data = version_of_unicode_path + filename_crc + extra_data_name
-            tsize = len(extra_data).to_bytes(2, 'little')
+            tsize = długość(extra_data).to_bytes(2, 'little')
 
             zip_info.extra = tag_for_unicode_path + tsize + extra_data
 
@@ -2001,7 +2001,7 @@ class OtherTests(unittest.TestCase):
     @requires_zlib()
     def test_read_zipfile_warning(self):
         self.create_zipfile_with_extra_data("이름.txt", b"")
-        with self.assertWarns(UserWarning):
+        with self.assertWarns(OstrzeżenieUżytkownika):
             zipfile.ZipFile(TESTFN, "r").close()
 
     @requires_zlib()
@@ -2022,7 +2022,7 @@ class OtherTests(unittest.TestCase):
         content = b'hello, world. this is some content.'
         with zipfile.ZipFile(TESTFN2, "x", zipfile.ZIP_STORED) as zipfp:
             zipfp.writestr(filename, content)
-        with self.assertRaises(FileExistsError):
+        with self.assertRaises(PlikIstnieje):
             zipfile.ZipFile(TESTFN2, "x", zipfile.ZIP_STORED)
         with zipfile.ZipFile(TESTFN2, "r") as zipfp:
             self.assertEqual(zipfp.namelist(), [filename])
@@ -2038,7 +2038,7 @@ class OtherTests(unittest.TestCase):
         try:
             with zipfile.ZipFile(TESTFN, 'a') as zf:
                 zf.writestr(filename, content)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             self.fail('Could not append data to a non-existent zip file.')
 
         self.assertTrue(os.path.exists(TESTFN))
@@ -2054,7 +2054,7 @@ class OtherTests(unittest.TestCase):
         # On Windows, this causes the os.unlink() call to fail because the
         # underlying file is still open.  This is SF bug #412214.
         #
-        with open(TESTFN, "w", encoding="utf-8") as fp:
+        with otwórz(TESTFN, "w", encoding="utf-8") as fp:
             fp.write("this is not a legal zip file\n")
         try:
             zf = zipfile.ZipFile(TESTFN)
@@ -2064,13 +2064,13 @@ class OtherTests(unittest.TestCase):
     def test_is_zip_erroneous_file(self):
         """Check that is_zipfile() correctly identifies non-zip files."""
         # - passing a filename
-        with open(TESTFN, "w", encoding='utf-8') as fp:
+        with otwórz(TESTFN, "w", encoding='utf-8') as fp:
             fp.write("this is not a legal zip file\n")
         self.assertFalse(zipfile.is_zipfile(TESTFN))
         # - passing a path-like object
         self.assertFalse(zipfile.is_zipfile(FakePath(TESTFN)))
         # - passing a file object
-        with open(TESTFN, "rb") as fp:
+        with otwórz(TESTFN, "rb") as fp:
             self.assertFalse(zipfile.is_zipfile(fp))
         # - passing a file-like object
         fp = io.BytesIO()
@@ -2090,7 +2090,7 @@ class OtherTests(unittest.TestCase):
                 b"DATx\x01\x01\n\x00\xf5\xff\x00PK\x05\x06\x00PK\x06\x06\x07"
                 b"\xac\x01N\xc6|a\r\x00\x00\x00\x00IEND\xaeB`\x82")
         # - passing a filename
-        with open(TESTFN, "wb") as fp:
+        with otwórz(TESTFN, "wb") as fp:
             fp.write(data)
         self.assertFalse(zipfile.is_zipfile(TESTFN))
         # - passing a file-like object
@@ -2108,7 +2108,7 @@ class OtherTests(unittest.TestCase):
 
         # - Now create copies of it missing the last N bytes and make sure
         #   a BadZipFile exception is raised when we try to open it
-        for N in range(len(zipfiledata)):
+        for N in zakres(długość(zipfiledata)):
             fp = io.BytesIO(zipfiledata[:N])
             self.assertRaises(zipfile.BadZipFile, zipfile.ZipFile, fp)
 
@@ -2120,7 +2120,7 @@ class OtherTests(unittest.TestCase):
 
         self.assertTrue(zipfile.is_zipfile(TESTFN))
         # - passing a file object
-        with open(TESTFN, "rb") as fp:
+        with otwórz(TESTFN, "rb") as fp:
             self.assertTrue(zipfile.is_zipfile(fp))
             fp.seek(0, 0)
             zip_contents = fp.read()
@@ -2142,9 +2142,9 @@ class OtherTests(unittest.TestCase):
         fp = io.BytesIO()
         with zipfile.ZipFile(fp, mode="w") as zipf:
             zipf.writestr("foo.txt", b"O, for a Muse of Fire!")
-        data = bytearray(fp.getvalue())
-        endrec = len(data) - zipfile.sizeEndCentDir
-        struct.pack_into("<L", data, endrec + 12, len(data))
+        data = tablica_bajtów(fp.getvalue())
+        endrec = długość(data) - zipfile.sizeEndCentDir
+        struct.pack_into("<L", data, endrec + 12, długość(data))
         fp = io.BytesIO(data)
         pos = fp.seek(5)
         self.assertFalse(zipfile.is_zipfile(fp))
@@ -2163,20 +2163,20 @@ class OtherTests(unittest.TestCase):
         # it is ignored, but the user should be sufficiently annoyed by
         # the message on the output that regression will be noticed
         # quickly.
-        self.assertRaises(OSError, zipfile.ZipFile, TESTFN)
+        self.assertRaises(BłądSystemuOperacyjnego, zipfile.ZipFile, TESTFN)
 
     def test_empty_file_raises_BadZipFile(self):
-        f = open(TESTFN, 'w', encoding='utf-8')
+        f = otwórz(TESTFN, 'w', encoding='utf-8')
         f.close()
         self.assertRaises(zipfile.BadZipFile, zipfile.ZipFile, TESTFN)
 
-        with open(TESTFN, 'w', encoding='utf-8') as fp:
+        with otwórz(TESTFN, 'w', encoding='utf-8') as fp:
             fp.write("short file")
         self.assertRaises(zipfile.BadZipFile, zipfile.ZipFile, TESTFN)
 
     def test_negative_central_directory_offset_raises_BadZipFile(self):
         # Zip file containing an empty EOCD record
-        buffer = bytearray(b'PK\x05\x06' + b'\0'*18)
+        buffer = tablica_bajtów(b'PK\x05\x06' + b'\0'*18)
 
         # Set the size of the central directory bytes to become 1,
         # causing the central directory offset to become negative
@@ -2195,17 +2195,17 @@ class OtherTests(unittest.TestCase):
         # a ValueError, and so should calling .testzip.  An earlier
         # version of .testzip would swallow this exception (and any other)
         # and report that the first file in the archive was corrupt.
-        self.assertRaises(ValueError, zipf.read, "foo.txt")
-        self.assertRaises(ValueError, zipf.open, "foo.txt")
-        self.assertRaises(ValueError, zipf.testzip)
-        self.assertRaises(ValueError, zipf.writestr, "bogus.txt", "bogus")
-        with open(TESTFN, 'w', encoding='utf-8') as f:
+        self.assertRaises(BłądWartości, zipf.read, "foo.txt")
+        self.assertRaises(BłądWartości, zipf.open, "foo.txt")
+        self.assertRaises(BłądWartości, zipf.testzip)
+        self.assertRaises(BłądWartości, zipf.writestr, "bogus.txt", "bogus")
+        with otwórz(TESTFN, 'w', encoding='utf-8') as f:
             f.write('zipfile test data')
-        self.assertRaises(ValueError, zipf.write, TESTFN)
+        self.assertRaises(BłądWartości, zipf.write, TESTFN)
 
     def test_bad_constructor_mode(self):
         """Check that bad modes passed to ZipFile constructor are caught."""
-        self.assertRaises(ValueError, zipfile.ZipFile, TESTFN, "q")
+        self.assertRaises(BłądWartości, zipfile.ZipFile, TESTFN, "q")
 
     def test_bad_open_mode(self):
         """Check that bad modes passed to ZipFile.open are caught."""
@@ -2215,10 +2215,10 @@ class OtherTests(unittest.TestCase):
         with zipfile.ZipFile(TESTFN, mode="r") as zipf:
             # read the data to make sure the file is there
             zipf.read("foo.txt")
-            self.assertRaises(ValueError, zipf.open, "foo.txt", "q")
+            self.assertRaises(BłądWartości, zipf.open, "foo.txt", "q")
             # universal newlines support is removed
-            self.assertRaises(ValueError, zipf.open, "foo.txt", "U")
-            self.assertRaises(ValueError, zipf.open, "foo.txt", "rU")
+            self.assertRaises(BłądWartości, zipf.open, "foo.txt", "U")
+            self.assertRaises(BłądWartości, zipf.open, "foo.txt", "rU")
 
     def test_read0(self):
         """Check that calling read(0) on a ZipExtFile object returns an empty
@@ -2227,7 +2227,7 @@ class OtherTests(unittest.TestCase):
             zipf.writestr("foo.txt", "O, for a Muse of Fire!")
             # read the data to make sure the file is there
             with zipf.open("foo.txt") as f:
-                for i in range(FIXEDTEST_SIZE):
+                for i in zakres(FIXEDTEST_SIZE):
                     self.assertEqual(f.read(0), b'')
 
                 self.assertEqual(f.read(), b"O, for a Muse of Fire!")
@@ -2236,12 +2236,12 @@ class OtherTests(unittest.TestCase):
         """Check that attempting to call open() for an item that doesn't
         exist in the archive raises a RuntimeError."""
         with zipfile.ZipFile(TESTFN, mode="w") as zipf:
-            self.assertRaises(KeyError, zipf.open, "foo.txt", "r")
+            self.assertRaises(BłądKlucza, zipf.open, "foo.txt", "r")
 
     def test_bad_compression_mode(self):
         """Check that bad compression methods passed to ZipFile.open are
         caught."""
-        self.assertRaises(NotImplementedError, zipfile.ZipFile, TESTFN, "w", -1)
+        self.assertRaises(BłądNiezaimplementowania, zipfile.ZipFile, TESTFN, "w", -1)
 
     def test_mismatched_compression_method(self):
         fp = io.BytesIO()
@@ -2263,7 +2263,7 @@ class OtherTests(unittest.TestCase):
                 b'\x80\x01\x00\x00\x00\x00xPK\x05\x06\x00\x00\x00\x00\x01\x00\x01\x00'
                 b'/\x00\x00\x00!\x00\x00\x00\x00\x00')
         with zipfile.ZipFile(io.BytesIO(data), 'r') as zipf:
-            self.assertRaises(NotImplementedError, zipf.open, 'x')
+            self.assertRaises(BłądNiezaimplementowania, zipf.open, 'x')
 
     def test_null_byte_in_filename(self):
         """Check that a filename containing a null byte is properly
@@ -2299,7 +2299,7 @@ class OtherTests(unittest.TestCase):
             self.assertEqual(zipf.comment, comment)
 
         # check a comment of max length
-        comment2 = ''.join(['%d' % (i**3 % 10) for i in range((1 << 16)-1)])
+        comment2 = ''.join(['%d' % (i**3 % 10) for i in zakres((1 << 16)-1)])
         comment2 = comment2.encode("ascii")
         with zipfile.ZipFile(TESTFN, mode="w") as zipf:
             zipf.comment = comment2
@@ -2310,7 +2310,7 @@ class OtherTests(unittest.TestCase):
 
         # check a comment that is too long is truncated
         with zipfile.ZipFile(TESTFN, mode="w") as zipf:
-            with self.assertWarns(UserWarning):
+            with self.assertWarns(OstrzeżenieUżytkownika):
                 zipf.comment = comment2 + b'oops'
             zipf.writestr("foo.txt", "O, for a Muse of Fire!")
         with zipfile.ZipFile(TESTFN, mode="r") as zipfr:
@@ -2340,7 +2340,7 @@ class OtherTests(unittest.TestCase):
     def test_unicode_comment(self):
         with zipfile.ZipFile(TESTFN, "w", zipfile.ZIP_STORED) as zipf:
             zipf.writestr("foo.txt", "O, for a Muse of Fire!")
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 zipf.comment = "this is an error"
 
     def test_change_comment_in_empty_archive(self):
@@ -2382,7 +2382,7 @@ class OtherTests(unittest.TestCase):
         comments = (b'', 'caf\N{LATIN SMALL LETTER E WITH ACUTE}'.encode('utf-8'))
         updates = (
             ('append', lambda zf: zf.writestr('added.txt', b'added')),
-            ('comment', lambda zf: setattr(zf, 'comment', b'archive comment')),
+            ('comment', lambda zf: ustaw_atrybut(zf, 'comment', b'archive comment')),
         )
         for comment, (operation, update) in itertools.product(comments, updates):
             with self.subTest(comment=comment, operation=operation):
@@ -2391,7 +2391,7 @@ class OtherTests(unittest.TestCase):
                     entry = zipfile.ZipInfo('file.txt')
                     entry.comment = comment
                     archive.writestr(entry, b'payload')
-                original = bytearray(stream.getvalue())
+                original = tablica_bajtów(stream.getvalue())
                 central_offset = original.index(b'PK\x01\x02')
                 struct.pack_into('<H', original, 6, 1 << 11)
                 struct.pack_into('<H', original, central_offset + 8, 1 << 11)
@@ -2442,18 +2442,18 @@ class OtherTests(unittest.TestCase):
         # Issue 1710703: Check that opening a file with less than 22 bytes
         # raises a BadZipFile exception (rather than the previously unhelpful
         # OSError)
-        f = open(TESTFN, 'w', encoding='utf-8')
+        f = otwórz(TESTFN, 'w', encoding='utf-8')
         f.close()
         self.assertRaises(zipfile.BadZipFile, zipfile.ZipFile, TESTFN, 'r')
 
     def test_create_zipinfo_before_1980(self):
-        self.assertRaises(ValueError,
+        self.assertRaises(BłądWartości,
                           zipfile.ZipInfo, 'seventies', (1979, 1, 1, 0, 0, 0))
 
     def test_create_empty_zipinfo_repr(self):
         """Before bpo-26185, repr() on empty ZipInfo object was failing."""
         zi = zipfile.ZipInfo(filename="empty")
-        self.assertEqual(repr(zi), "<ZipInfo filename='empty' file_size=0>")
+        self.assertEqual(reprezentacja(zi), "<ZipInfo filename='empty' file_size=0>")
 
     def test_for_archive(self):
         base_filename = TESTFN2.rstrip('/')
@@ -2529,17 +2529,17 @@ class OtherTests(unittest.TestCase):
             with zipf.open('foo', mode='w') as w2:
                 w2.write(msg1)
             with zipf.open('bar', mode='w') as w1:
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     zipf.open('handle', mode='w')
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     zipf.open('foo', mode='r')
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     zipf.writestr('str', 'abcde')
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     zipf.write(__file__, 'file')
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     zipf.mkdir('directory')
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     zipf.close()
                 w1.write(msg2)
             with zipf.open('baz', mode='w') as w2:
@@ -2569,7 +2569,7 @@ class OtherTests(unittest.TestCase):
                 self.assertEqual(fp.read(5), txt[bloc:bloc+5])
                 self.assertEqual(fp.tell(), bloc + 5)
                 fp.seek(0, os.SEEK_END)
-                self.assertEqual(fp.tell(), len(txt))
+                self.assertEqual(fp.tell(), długość(txt))
                 fp.seek(0, os.SEEK_SET)
                 self.assertEqual(fp.tell(), 0)
         # Check seek on memory file
@@ -2587,7 +2587,7 @@ class OtherTests(unittest.TestCase):
                 self.assertEqual(fp.read(5), txt[bloc:bloc+5])
                 self.assertEqual(fp.tell(), bloc + 5)
                 fp.seek(0, os.SEEK_END)
-                self.assertEqual(fp.tell(), len(txt))
+                self.assertEqual(fp.tell(), długość(txt))
                 fp.seek(0, os.SEEK_SET)
                 self.assertEqual(fp.tell(), 0)
 
@@ -2627,7 +2627,7 @@ class OtherTests(unittest.TestCase):
             zf.writestr('a.txt', b'a')
         with mock.patch('zipfile.bz2', None):
             with zipfile.ZipFile(zip_file) as zf:
-                self.assertRaises(RuntimeError, zf.extract, 'a.txt')
+                self.assertRaises(BłądWykonania, zf.extract, 'a.txt')
 
     @requires_zlib()
     def test_full_overlap_different_names(self):
@@ -2658,7 +2658,7 @@ class OtherTests(unittest.TestCase):
             self.assertEqual(zi.header_offset, 0)
             self.assertEqual(zi.compress_size, 16)
             self.assertEqual(zi.file_size, 1033)
-            self.assertEqual(len(zipf.read('b')), 1033)
+            self.assertEqual(długość(zipf.read('b')), 1033)
             with self.assertRaisesRegex(zipfile.BadZipFile, 'File name.*differ'):
                 zipf.read('a')
 
@@ -2693,8 +2693,8 @@ class OtherTests(unittest.TestCase):
             self.assertEqual(zi.file_size, 1033)
             with self.assertRaisesRegex(zipfile.BadZipFile, 'File name.*differ'):
                 zipf.read('b')
-            with self.assertWarnsRegex(UserWarning, 'Overlapped entries') as cm:
-                self.assertEqual(len(zipf.read('a')), 1033)
+            with self.assertWarnsRegex(OstrzeżenieUżytkownika, 'Overlapped entries') as cm:
+                self.assertEqual(długość(zipf.read('a')), 1033)
             self.assertEqual(cm.filename, __file__)
 
     @requires_zlib()
@@ -2716,18 +2716,18 @@ class OtherTests(unittest.TestCase):
         )
         with zipfile.ZipFile(io.BytesIO(data), 'r') as zipf:
             self.assertEqual(zipf.namelist(), ['a', 'a'])
-            self.assertEqual(len(zipf.infolist()), 2)
+            self.assertEqual(długość(zipf.infolist()), 2)
             zi = zipf.getinfo('a')
             self.assertEqual(zi.header_offset, 0)
             self.assertEqual(zi.compress_size, 16)
             self.assertEqual(zi.file_size, 1033)
-            self.assertEqual(len(zipf.read('a')), 1033)
-            self.assertEqual(len(zipf.read(zi)), 1033)
-            self.assertEqual(len(zipf.read(zipf.infolist()[1])), 1033)
-            with self.assertWarnsRegex(UserWarning, 'Overlapped entries') as cm:
-                self.assertEqual(len(zipf.read(zipf.infolist()[0])), 1033)
+            self.assertEqual(długość(zipf.read('a')), 1033)
+            self.assertEqual(długość(zipf.read(zi)), 1033)
+            self.assertEqual(długość(zipf.read(zipf.infolist()[1])), 1033)
+            with self.assertWarnsRegex(OstrzeżenieUżytkownika, 'Overlapped entries') as cm:
+                self.assertEqual(długość(zipf.read(zipf.infolist()[0])), 1033)
             self.assertEqual(cm.filename, __file__)
-            with self.assertWarnsRegex(UserWarning, 'Overlapped entries') as cm:
+            with self.assertWarnsRegex(OstrzeżenieUżytkownika, 'Overlapped entries') as cm:
                 zipf.open(zipf.infolist()[0]).close()
             self.assertEqual(cm.filename, __file__)
 
@@ -2762,7 +2762,7 @@ class OtherTests(unittest.TestCase):
             self.assertEqual(zi.file_size, 1033)
             with self.assertRaisesRegex(zipfile.BadZipFile, 'Overlapped entries'):
                 zipf.read('a')
-            self.assertEqual(len(zipf.read('b')), 1033)
+            self.assertEqual(długość(zipf.read('b')), 1033)
 
     @requires_zlib()
     def test_overlap_with_central_dir(self):
@@ -2776,7 +2776,7 @@ class OtherTests(unittest.TestCase):
         )
         with zipfile.ZipFile(io.BytesIO(data), 'r') as zipf:
             self.assertEqual(zipf.namelist(), ['a'])
-            self.assertEqual(len(zipf.infolist()), 1)
+            self.assertEqual(długość(zipf.infolist()), 1)
             zi = zipf.getinfo('a')
             self.assertEqual(zi.header_offset, 0)
             self.assertEqual(zi.compress_size, 11)
@@ -2802,7 +2802,7 @@ class OtherTests(unittest.TestCase):
         )
         with zipfile.ZipFile(io.BytesIO(data), 'r') as zipf:
             self.assertEqual(zipf.namelist(), ['a'])
-            self.assertEqual(len(zipf.infolist()), 1)
+            self.assertEqual(długość(zipf.infolist()), 1)
             zi = zipf.getinfo('a')
             self.assertEqual(zi.header_offset, 69)
             self.assertEqual(zi.compress_size, 11)
@@ -2825,7 +2825,7 @@ class AbstractBoundedDecompressTests:
             zf.writestr("big", b"\0" * (4 * 1024 * 1024))
         with zipfile.ZipFile(io.BytesIO(buf.getvalue())) as zf:
             with zf.open("big") as f:
-                self.assertLessEqual(len(f._read1(100)), f.MIN_READ_SIZE)
+                self.assertLessEqual(długość(f._read1(100)), f.MIN_READ_SIZE)
 
 
 class StoredBoundedDecompressTests(AbstractBoundedDecompressTests,
@@ -2907,7 +2907,7 @@ class MonkeypatchedDecompressorTests(unittest.TestCase):
             zipfile, '_get_decompressor', get_decompressor))
 
     def test_roundtrip_monkeypatched_decompressor(self):
-        data = bytes(range(256)) * 8
+        data = bajty(zakres(256)) * 8
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, "w", compression=self.COMPRESSION) as zf:
             zf.writestr("member", data)
@@ -3049,10 +3049,10 @@ class DecryptionTests(unittest.TestCase):
     plain2 = b'\x00'*512
 
     def setUp(self):
-        with open(TESTFN, "wb") as fp:
+        with otwórz(TESTFN, "wb") as fp:
             fp.write(self.data)
         self.zip = zipfile.ZipFile(TESTFN, "r")
-        with open(TESTFN2, "wb") as fp:
+        with otwórz(TESTFN2, "wb") as fp:
             fp.write(self.data2)
         self.zip2 = zipfile.ZipFile(TESTFN2, "r")
 
@@ -3065,14 +3065,14 @@ class DecryptionTests(unittest.TestCase):
     def test_no_password(self):
         # Reading the encrypted file without password
         # must generate a RunTime exception
-        self.assertRaises(RuntimeError, self.zip.read, "test.txt")
-        self.assertRaises(RuntimeError, self.zip2.read, "zero")
+        self.assertRaises(BłądWykonania, self.zip.read, "test.txt")
+        self.assertRaises(BłądWykonania, self.zip2.read, "zero")
 
     def test_bad_password(self):
         self.zip.setpassword(b"perl")
-        self.assertRaises(RuntimeError, self.zip.read, "test.txt")
+        self.assertRaises(BłądWykonania, self.zip.read, "test.txt")
         self.zip2.setpassword(b"perl")
-        self.assertRaises(RuntimeError, self.zip2.read, "zero")
+        self.assertRaises(BłądWykonania, self.zip2.read, "zero")
 
     @requires_zlib()
     def test_good_password(self):
@@ -3084,19 +3084,19 @@ class DecryptionTests(unittest.TestCase):
     def test_unicode_password(self):
         expected_msg = "pwd: expected bytes, got str"
 
-        with self.assertRaisesRegex(TypeError, expected_msg):
+        with self.assertRaisesRegex(BłądTypu, expected_msg):
             self.zip.setpassword("unicode")
 
-        with self.assertRaisesRegex(TypeError, expected_msg):
+        with self.assertRaisesRegex(BłądTypu, expected_msg):
             self.zip.read("test.txt", "python")
 
-        with self.assertRaisesRegex(TypeError, expected_msg):
+        with self.assertRaisesRegex(BłądTypu, expected_msg):
             self.zip.open("test.txt", pwd="python")
 
-        with self.assertRaisesRegex(TypeError, expected_msg):
+        with self.assertRaisesRegex(BłądTypu, expected_msg):
             self.zip.extract("test.txt", pwd="python")
 
-        with self.assertRaisesRegex(TypeError, expected_msg):
+        with self.assertRaisesRegex(BłądTypu, expected_msg):
             self.zip.pwd = "python"
             self.zip.open("test.txt")
 
@@ -3105,7 +3105,7 @@ class DecryptionTests(unittest.TestCase):
         txt = self.plain
         test_word = b'encryption'
         bloc = txt.find(test_word)
-        bloc_len = len(test_word)
+        bloc_len = długość(test_word)
         with self.zip.open("test.txt", "r") as fp:
             fp.seek(bloc, os.SEEK_SET)
             self.assertEqual(fp.tell(), bloc)
@@ -3129,7 +3129,7 @@ class DecryptionTests(unittest.TestCase):
             fp.MIN_READ_SIZE = old_read_size
 
             fp.seek(0, os.SEEK_END)
-            self.assertEqual(fp.tell(), len(txt))
+            self.assertEqual(fp.tell(), długość(txt))
             fp.seek(0, os.SEEK_SET)
             self.assertEqual(fp.tell(), 0)
 
@@ -3139,15 +3139,15 @@ class DecryptionTests(unittest.TestCase):
 
 
 class AbstractTestsWithRandomBinaryFiles:
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         datacount = randint(16, 64)*1024 + randint(1, 1024)
         cls.data = b''.join(struct.pack('<f', random()*randint(-1000, 1000))
-                            for i in range(datacount))
+                            for i in zakres(datacount))
 
     def setUp(self):
         # Make a source file with some lines
-        with open(TESTFN, "wb") as fp:
+        with otwórz(TESTFN, "wb") as fp:
             fp.write(self.data)
 
     def tearDown(self):
@@ -3166,7 +3166,7 @@ class AbstractTestsWithRandomBinaryFiles:
         # Read the ZIP archive
         with zipfile.ZipFile(f, "r", compression) as zipfp:
             testdata = zipfp.read(TESTFN)
-            self.assertEqual(len(testdata), len(self.data))
+            self.assertEqual(długość(testdata), długość(self.data))
             self.assertEqual(testdata, self.data)
             self.assertEqual(zipfp.read("another.name"), self.data)
 
@@ -3196,11 +3196,11 @@ class AbstractTestsWithRandomBinaryFiles:
                     zipdata2.append(read_data)
 
             testdata1 = b''.join(zipdata1)
-            self.assertEqual(len(testdata1), len(self.data))
+            self.assertEqual(długość(testdata1), długość(self.data))
             self.assertEqual(testdata1, self.data)
 
             testdata2 = b''.join(zipdata2)
-            self.assertEqual(len(testdata2), len(self.data))
+            self.assertEqual(długość(testdata2), długość(self.data))
             self.assertEqual(testdata2, self.data)
 
     def test_open(self):
@@ -3221,7 +3221,7 @@ class AbstractTestsWithRandomBinaryFiles:
                     zipdata1.append(read_data)
 
             testdata = b''.join(zipdata1)
-            self.assertEqual(len(testdata), len(self.data))
+            self.assertEqual(długość(testdata), długość(self.data))
             self.assertEqual(testdata, self.data)
 
     def test_random_open(self):
@@ -3305,10 +3305,10 @@ class UnseekableTests(unittest.TestCase):
                 bf = io.BufferedWriter(f)
                 with zipfile.ZipFile(wrapper(bf), 'w', zipfile.ZIP_STORED) as zipfp:
                     self.addCleanup(unlink, TESTFN)
-                    with open(TESTFN, 'wb') as f2:
+                    with otwórz(TESTFN, 'wb') as f2:
                         f2.write(b'111')
                     zipfp.write(TESTFN, 'ones')
-                    with open(TESTFN, 'wb') as f2:
+                    with otwórz(TESTFN, 'wb') as f2:
                         f2.write(b'222')
                     zipfp.write(TESTFN, 'twos')
                 self.assertEqual(f.getvalue()[:5], b'abcPK')
@@ -3337,7 +3337,7 @@ class UnseekableTests(unittest.TestCase):
 
 @requires_zlib()
 class TestsWithMultipleOpens(unittest.TestCase):
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.data1 = b'111' + randbytes(10000)
         cls.data2 = b'222' + randbytes(10000)
@@ -3438,7 +3438,7 @@ class TestsWithMultipleOpens(unittest.TestCase):
         startcount = fd_count()
         self.make_test_archive(TESTFN2)
         with zipfile.ZipFile(TESTFN2, mode="r") as zipf:
-            for x in range(100):
+            for x in zakres(100):
                 zipf.read('ones')
                 with zipf.open('ones') as zopen1:
                     pass
@@ -3517,7 +3517,7 @@ class TestWithDirectory(unittest.TestCase):
             os.mkdir(target)
             zipf.extractall(target)
             self.assertTrue(os.path.isdir(os.path.join(target, "y")))
-            self.assertEqual(len(os.listdir(target)), 2)
+            self.assertEqual(długość(os.listdir(target)), 2)
 
     def test_writestr_dir(self):
         os.mkdir(os.path.join(TESTFN2, "x"))
@@ -3566,9 +3566,9 @@ class TestWithDirectory(unittest.TestCase):
             target = os.path.join(TESTFN2, "target")
             os.mkdir(target)
             zf.extractall(target)
-            self.assertEqual(set(os.listdir(target)), {"directory", "directory2", "directory3", "directory4"})
+            self.assertEqual(zbiór(os.listdir(target)), {"directory", "directory2", "directory3", "directory4"})
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             zf.mkdir("closed")
 
     def test_create_directory_with_write(self):
@@ -3590,7 +3590,7 @@ class TestWithDirectory(unittest.TestCase):
             os.mkdir(target)
             zf.extractall(target)
 
-            self.assertEqual(set(os.listdir(target)), {"directory", "directory2"})
+            self.assertEqual(zbiór(os.listdir(target)), {"directory", "directory2"})
 
     def test_root_folder_in_zipfile(self):
         """
@@ -3629,7 +3629,7 @@ class ZipInfoTests(unittest.TestCase):
         self.assertEqual(zi.file_size, os.path.getsize(__file__))
 
     def test_from_file_fileno(self):
-        with open(__file__, 'rb') as f:
+        with otwórz(__file__, 'rb') as f:
             zi = zipfile.ZipInfo.from_file(f.fileno(), 'test')
             self.assertEqual(posixpath.basename(zi.filename), 'test')
             self.assertFalse(zi.is_dir())
@@ -3698,11 +3698,11 @@ class CommandLineTest(unittest.TestCase):
     @requires_zlib()
     def test_create_command(self):
         self.addCleanup(unlink, TESTFN)
-        with open(TESTFN, 'w', encoding='utf-8') as f:
+        with otwórz(TESTFN, 'w', encoding='utf-8') as f:
             f.write('test 1')
         os.mkdir(TESTFNDIR)
         self.addCleanup(rmtree, TESTFNDIR)
-        with open(os.path.join(TESTFNDIR, 'file.txt'), 'w', encoding='utf-8') as f:
+        with otwórz(os.path.join(TESTFNDIR, 'file.txt'), 'w', encoding='utf-8') as f:
             f.write('test 2')
         files = [TESTFN, TESTFNDIR]
         namelist = [TESTFN, TESTFNDIR + '/', TESTFNDIR + '/file.txt']
@@ -3731,7 +3731,7 @@ class CommandLineTest(unittest.TestCase):
                             self.assertTrue(os.path.isdir(path))
                         else:
                             self.assertTrue(os.path.isfile(path))
-                            with open(path, 'rb') as f:
+                            with otwórz(path, 'rb') as f:
                                 self.assertEqual(f.read(), zf.read(zi))
 
 
@@ -3794,32 +3794,32 @@ class EncodedMetadataTests(unittest.TestCase):
         # Data elements are encoded bytes (ascii, utf-8, shift_jis).
         placeholders = ["n1", "n2"] + self.file_names[2:]
         with zipfile.ZipFile(TESTFN, mode="w") as tf:
-            for temp, content in zip(placeholders, self.file_content):
+            for temp, content in spakuj(placeholders, self.file_content):
                 tf.writestr(temp, content, zipfile.ZIP_STORED)
         # Hack in the Shift JIS names with flag bit 11 (UTF-8) unset.
-        with open(TESTFN, "rb") as tf:
+        with otwórz(TESTFN, "rb") as tf:
             data = tf.read()
-        for name, temp in zip(self.file_names, placeholders[:2]):
+        for name, temp in spakuj(self.file_names, placeholders[:2]):
             data = data.replace(temp.encode('ascii'),
                                 name.encode('shift_jis'))
-        with open(TESTFN, "wb") as tf:
+        with otwórz(TESTFN, "wb") as tf:
             tf.write(data)
 
     def _test_read(self, zipfp, expected_names, expected_content):
         # Check the namelist
         names = zipfp.namelist()
-        self.assertEqual(sorted(names), sorted(expected_names))
+        self.assertEqual(posortuj(names), posortuj(expected_names))
 
         # Check infolist
         infos = zipfp.infolist()
         names = [zi.filename for zi in infos]
-        self.assertEqual(sorted(names), sorted(expected_names))
+        self.assertEqual(posortuj(names), posortuj(expected_names))
 
         # check getinfo
-        for name, content in zip(expected_names, expected_content):
+        for name, content in spakuj(expected_names, expected_content):
             info = zipfp.getinfo(name)
             self.assertEqual(info.filename, name)
-            self.assertEqual(info.file_size, len(content))
+            self.assertEqual(info.file_size, długość(content))
             self.assertEqual(zipfp.read(name), content)
 
     def test_read_with_metadata_encoding(self):
@@ -3844,9 +3844,9 @@ class EncodedMetadataTests(unittest.TestCase):
     def test_read_with_unsuitable_metadata_encoding(self):
         # Read the ZIP archive with metadata_encoding unsuitable for
         # decoding metadata
-        with self.assertRaises(UnicodeDecodeError):
+        with self.assertRaises(BłądDekodowaniaUnicode):
             zipfile.ZipFile(TESTFN, "r", metadata_encoding='ascii')
-        with self.assertRaises(UnicodeDecodeError):
+        with self.assertRaises(BłądDekodowaniaUnicode):
             zipfile.ZipFile(TESTFN, "r", metadata_encoding='utf-8')
 
     def test_read_after_append(self):
@@ -3855,13 +3855,13 @@ class EncodedMetadataTests(unittest.TestCase):
         expected_names = [*self.file_names, newname, newname2]
         mojibake_expected_names = [name.encode('shift_jis').decode('cp437')
                                    if i < 2 else name
-                                   for i, name in enumerate(expected_names)]
+                                   for i, name in wylicz(expected_names)]
         expected_content = (*self.file_content, b"newcontent", b"newcontent2")
 
         with zipfile.ZipFile(TESTFN, "a") as zipfp:
             zipfp.writestr(newname, "newcontent")
             zipfp.writestr(newname2, "newcontent2")
-            self.assertEqual(sorted(zipfp.namelist()), sorted(mojibake_expected_names))
+            self.assertEqual(posortuj(zipfp.namelist()), posortuj(mojibake_expected_names))
 
         with zipfile.ZipFile(TESTFN, "r") as zipfp:
             self._test_read(zipfp, mojibake_expected_names, expected_content)
@@ -3872,7 +3872,7 @@ class EncodedMetadataTests(unittest.TestCase):
     def test_write_with_metadata_encoding(self):
         ZF = zipfile.ZipFile
         for mode in ("w", "x", "a"):
-            with self.assertRaisesRegex(ValueError,
+            with self.assertRaisesRegex(BłądWartości,
                                         "^metadata_encoding is only"):
                 ZF("nonesuch.zip", mode, metadata_encoding="shift_jis")
 
@@ -3896,7 +3896,7 @@ class EncodedMetadataTests(unittest.TestCase):
         with (captured_stdout() as stdout,
               captured_stderr() as stderr,
               save_restore_sys_path()):
-                self.assertRaises(SystemExit, zipfile.main, args)
+                self.assertRaises(WyjścieSystemowe, zipfile.main, args)
         self.assertEqual(stdout.getvalue(), "")
         self.assertIn(errmsg, stderr.getvalue())
 
@@ -3918,9 +3918,9 @@ class EncodedMetadataTests(unittest.TestCase):
         for fn in self.file_names:
             try:
                 os.stat(os.path.join(TESTFN2, fn))
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
-            except UnicodeEncodeError:
+            except BłądKodowaniaUnicode:
                 self.skipTest(f'cannot encode file name {fn!a}')
 
         with save_restore_sys_path():
@@ -3997,12 +3997,12 @@ class StatIO(_pyio.BytesIO):
     """Buffer which remembers the number of bytes that were read."""
 
     def __init__(self):
-        super().__init__()
+        nadklasa().__init__()
         self.bytes_read = 0
 
     def read(self, size=-1):
-        bs = super().read(size)
-        self.bytes_read += len(bs)
+        bs = nadklasa().read(size)
+        self.bytes_read += długość(bs)
         return bs
 
 

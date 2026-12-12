@@ -101,7 +101,7 @@ class _Feature:
         return self.mandatory
 
     def __repr__(self):
-        return "_Feature" + repr((self.optional,
+        return "_Feature" + reprezentacja((self.optional,
                                   self.mandatory,
                                   self.compiler_flag))
 

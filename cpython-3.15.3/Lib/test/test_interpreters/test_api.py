@@ -39,7 +39,7 @@ WHENCE_STR_STDLIB = '_interpreters module'
 def is_pickleable(obj):
     try:
         pickle.dumps(obj)
-    except Exception:
+    except Wyjątek:
         return False
     return True
 
@@ -47,9 +47,9 @@ def is_pickleable(obj):
 @contextlib.contextmanager
 def defined_in___main__(name, script, *, remove=False):
     import __main__ as mainmod
-    mainns = vars(mainmod)
+    mainns = zmienne(mainmod)
     assert name not in mainns
-    exec(script, mainns, mainns)
+    wykonaj(script, mainns, mainns)
     if remove:
         yield mainns.pop(name)
     else:
@@ -60,14 +60,14 @@ def defined_in___main__(name, script, *, remove=False):
 
 
 def build_excinfo(exctype, msg=None, formatted=None, errdisplay=None):
-    if isinstance(exctype, type):
-        assert issubclass(exctype, BaseException), exctype
+    if jest_instancją(exctype, rodzaj):
+        assert jest_podklasą(exctype, BłądPodstawowy), exctype
         exctype = types.SimpleNamespace(
             __name__=exctype.__name__,
             __qualname__=exctype.__qualname__,
             __module__=exctype.__module__,
         )
-    elif isinstance(exctype, str):
+    elif jest_instancją(exctype, tekst):
         module, _, name = exctype.rpartition(exctype)
         if not module and name in __builtins__:
             module = 'builtins'
@@ -77,10 +77,10 @@ def build_excinfo(exctype, msg=None, formatted=None, errdisplay=None):
             __module__=module or None,
         )
     else:
-        assert isinstance(exctype, types.SimpleNamespace)
-    assert msg is None or isinstance(msg, str), msg
-    assert formatted  is None or isinstance(formatted, str), formatted
-    assert errdisplay is None or isinstance(errdisplay, str), errdisplay
+        assert jest_instancją(exctype, types.SimpleNamespace)
+    assert msg is None or jest_instancją(msg, tekst), msg
+    assert formatted  is None or jest_instancją(formatted, tekst), formatted
+    assert errdisplay is None or jest_instancją(errdisplay, tekst), errdisplay
     return types.SimpleNamespace(
         type=exctype,
         msg=msg,
@@ -115,7 +115,7 @@ class CreateTests(TestBase):
         self.assertIn(interp, interpreters.list_all())
 
         # GH-126221: Passing an invalid Unicode character used to cause a SystemError
-        self.assertRaises(UnicodeEncodeError, _interpreters.create, '\udc80')
+        self.assertRaises(BłądKodowaniaUnicode, _interpreters.create, '\udc80')
 
     def test_in_thread(self):
         lock = threading.Lock()
@@ -139,14 +139,14 @@ class CreateTests(TestBase):
             interp = interpreters.create()
             print(interp.id)
             """))
-        interp2 = interpreters.Interpreter(int(out))
+        interp2 = interpreters.Interpreter(liczba_całkowita(out))
         self.assertEqual(interpreters.list_all(), [main, interp, interp2])
 
     def test_after_destroy_all(self):
-        before = set(interpreters.list_all())
+        before = zbiór(interpreters.list_all())
         # Create 3 subinterpreters.
         interp_lst = []
-        for _ in range(3):
+        for _ in zakres(3):
             interps = interpreters.create()
             interp_lst.append(interps)
         # Now destroy them.
@@ -154,10 +154,10 @@ class CreateTests(TestBase):
             interp.close()
         # Finally, create another.
         interp = interpreters.create()
-        self.assertEqual(set(interpreters.list_all()), before | {interp})
+        self.assertEqual(zbiór(interpreters.list_all()), before | {interp})
 
     def test_after_destroy_some(self):
-        before = set(interpreters.list_all())
+        before = zbiór(interpreters.list_all())
         # Create 3 subinterpreters.
         interp1 = interpreters.create()
         interp2 = interpreters.create()
@@ -167,7 +167,7 @@ class CreateTests(TestBase):
         interp2.close()
         # Finally, create another.
         interp = interpreters.create()
-        self.assertEqual(set(interpreters.list_all()), before | {interp3, interp})
+        self.assertEqual(zbiór(interpreters.list_all()), before | {interp3, interp})
 
 
 class GetMainTests(TestBase):
@@ -202,7 +202,7 @@ class GetCurrentTests(TestBase):
             cur = interpreters.get_current()
             print(cur.id)
             """))
-        current = interpreters.Interpreter(int(out))
+        current = interpreters.Interpreter(liczba_całkowita(out))
         self.assertEqual(current, interp)
         self.assertNotEqual(current, main)
 
@@ -221,7 +221,7 @@ class GetCurrentTests(TestBase):
                 cur = interpreters.get_current()
                 print(id(cur))
                 """))
-            objid1, objid2 = (int(v) for v in out.splitlines())
+            objid1, objid2 = (liczba_całkowita(v) for v in out.splitlines())
             self.assertEqual(objid1, objid2)
 
         with self.subTest('per-interpreter'):
@@ -231,8 +231,8 @@ class GetCurrentTests(TestBase):
                 cur = interpreters.get_current()
                 print(id(cur))
                 """))
-            id1 = int(out)
-            id2 = id(interp)
+            id1 = liczba_całkowita(out)
+            id2 = identyfikator(interp)
             self.assertNotEqual(id1, id2)
 
     @requires_test_modules
@@ -243,7 +243,7 @@ class GetCurrentTests(TestBase):
             interp = interpreters.get_current()
             print((interp.id, interp.whence))
             """)
-        interpid, whence = eval(text)
+        interpid, whence = oblicz(text)
         self.assertEqual(interpid, expected)
         self.assertEqual(whence, WHENCE_STR_CAPI)
 
@@ -252,7 +252,7 @@ class ListAllTests(TestBase):
 
     def test_initial(self):
         interps = interpreters.list_all()
-        self.assertEqual(1, len(interps))
+        self.assertEqual(1, długość(interps))
 
     def test_after_creating(self):
         main = interpreters.get_current()
@@ -286,7 +286,7 @@ class ListAllTests(TestBase):
         actual = interpreters.list_all()
 
         self.assertEqual(actual, expected)
-        for interp1, interp2 in zip(actual, expected):
+        for interp1, interp2 in spakuj(actual, expected):
             self.assertIs(interp1, interp2)
 
     def test_destroyed_by_gc(self):
@@ -326,7 +326,7 @@ class ListAllTests(TestBase):
             print(
                 [(i.id, i.whence) for i in interpreters.list_all()])
             """)
-        res = eval(text)
+        res = oblicz(text)
         res2 = [(i.id, i.whence) for i in interpreters.list_all()]
         self.assertEqual(res, expected)
         self.assertEqual(res2, expected2)
@@ -347,14 +347,14 @@ class InterpreterObjectTests(TestBase):
     def test_init_unsupported(self):
         actualid = interpreters.get_current().id
         for interpid in [
-            str(actualid),
-            float(actualid),
-            object(),
+            tekst(actualid),
+            liczba_zmiennoprzecinkowa(actualid),
+            obiekt(),
             None,
             '',
         ]:
-            with self.subTest(repr(interpid)):
-                with self.assertRaises(TypeError):
+            with self.subTest(reprezentacja(interpid)):
+                with self.assertRaises(BłądTypu):
                     interpreters.Interpreter(interpid)
 
     def test_idempotent(self):
@@ -367,20 +367,20 @@ class InterpreterObjectTests(TestBase):
             interpreters.Interpreter(1_000_000)
 
     def test_init_bad_id(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             interpreters.Interpreter(-1)
 
     def test_id_type(self):
         main = interpreters.get_main()
         current = interpreters.get_current()
         interp = interpreters.create()
-        self.assertIsInstance(main.id, int)
-        self.assertIsInstance(current.id, int)
-        self.assertIsInstance(interp.id, int)
+        self.assertIsInstance(main.id, liczba_całkowita)
+        self.assertIsInstance(current.id, liczba_całkowita)
+        self.assertIsInstance(interp.id, liczba_całkowita)
 
     def test_id_readonly(self):
         interp = interpreters.create()
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             interp.id = 1_000_000
 
     def test_whence(self):
@@ -399,7 +399,7 @@ class InterpreterObjectTests(TestBase):
                 interp = interpreters.get_current()
                 print(repr(interp.whence))
                 """)
-            whence = eval(text)
+            whence = oblicz(text)
             self.assertEqual(whence, WHENCE_STR_CAPI)
 
         with self.subTest('readonly'):
@@ -410,15 +410,15 @@ class InterpreterObjectTests(TestBase):
                 WHENCE_STR_STDLIB,
                 WHENCE_STR_CAPI,
             ]:
-                with self.assertRaises(AttributeError):
+                with self.assertRaises(BłądAtrybutu):
                     interp.whence = value
-                with self.assertRaises(AttributeError):
+                with self.assertRaises(BłądAtrybutu):
                     main.whence = value
 
     def test_hashable(self):
         interp = interpreters.create()
-        expected = hash(interp.id)
-        actual = hash(interp)
+        expected = skrót(interp.id)
+        actual = skrót(interp)
         self.assertEqual(actual, expected)
 
     def test_equality(self):
@@ -429,7 +429,7 @@ class InterpreterObjectTests(TestBase):
 
     def test_pickle(self):
         interp = interpreters.create()
-        for protocol in range(pickle.HIGHEST_PROTOCOL + 1):
+        for protocol in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(protocol=protocol):
                 data = pickle.dumps(interp, protocol)
                 unpickled = pickle.loads(data)
@@ -559,9 +559,9 @@ class TestInterpreterIsRunning(TestBase):
         def parse_results(text):
             self.assertNotEqual(text, "")
             try:
-                return eval(text)
-            except Exception:
-                raise Exception(repr(text))
+                return oblicz(text)
+            except Wyjątek:
+                raise Wyjątek(reprezentacja(text))
 
         with self.subTest('running __main__ (from self)'):
             with self.interpreter_from_capi() as interpid:
@@ -607,22 +607,22 @@ class TestInterpreterClose(TestBase):
         interp1 = interpreters.create()
         interp2 = interpreters.create()
         interp3 = interpreters.create()
-        self.assertEqual(set(interpreters.list_all()),
+        self.assertEqual(zbiór(interpreters.list_all()),
                          {main, interp1, interp2, interp3})
         interp2.close()
-        self.assertEqual(set(interpreters.list_all()),
+        self.assertEqual(zbiór(interpreters.list_all()),
                          {main, interp1, interp3})
 
     def test_all(self):
-        before = set(interpreters.list_all())
-        interps = set()
-        for _ in range(3):
+        before = zbiór(interpreters.list_all())
+        interps = zbiór()
+        for _ in zakres(3):
             interp = interpreters.create()
             interps.add(interp)
-        self.assertEqual(set(interpreters.list_all()), before | interps)
+        self.assertEqual(zbiór(interpreters.list_all()), before | interps)
         for interp in interps:
             interp.close()
-        self.assertEqual(set(interpreters.list_all()), before)
+        self.assertEqual(zbiór(interpreters.list_all()), before)
 
     def test_main(self):
         main, = interpreters.list_all()
@@ -655,13 +655,13 @@ class TestInterpreterClose(TestBase):
                 print('failed')
             """))
         self.assertEqual(out.strip(), 'failed')
-        self.assertEqual(set(interpreters.list_all()), {main, interp})
+        self.assertEqual(zbiór(interpreters.list_all()), {main, interp})
 
     def test_from_sibling(self):
         main, = interpreters.list_all()
         interp1 = interpreters.create()
         interp2 = interpreters.create()
-        self.assertEqual(set(interpreters.list_all()),
+        self.assertEqual(zbiór(interpreters.list_all()),
                          {main, interp1, interp2})
         interp1.exec(dedent(f"""
             from concurrent import interpreters
@@ -670,7 +670,7 @@ class TestInterpreterClose(TestBase):
             interp3 = interpreters.create()
             interp3.close()
             """))
-        self.assertEqual(set(interpreters.list_all()), {main, interp1})
+        self.assertEqual(zbiór(interpreters.list_all()), {main, interp1})
 
     def test_from_other_thread(self):
         interp = interpreters.create()
@@ -836,7 +836,7 @@ class TestInterpreterPrepareMain(TestBase):
 
     def test_empty(self):
         interp = interpreters.create()
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             interp.prepare_main()
 
     def test_dict(self):
@@ -850,7 +850,7 @@ class TestInterpreterPrepareMain(TestBase):
 
     def test_tuple(self):
         values = {'spam': 42, 'eggs': 'ham'}
-        values = tuple(values.items())
+        values = krotka(values.items())
         interp = interpreters.create()
         interp.prepare_main(values)
         out = _run_output(interp, dedent("""
@@ -926,7 +926,7 @@ class TestInterpreterExec(TestBase):
         interp = interpreters.create()
         for raised, expected in [
             ('ValueError', interpreters.InterpreterError),
-            ('MemoryError', MemoryError),
+            ('MemoryError', BłądPamięci),
         ]:
             with self.subTest(raised=raised):
                 with self.assertRaises(expected):
@@ -1033,12 +1033,12 @@ class TestInterpreterExec(TestBase):
     def test_already_running(self):
         interp = interpreters.create()
         with _running(interp):
-            with self.assertRaises(RuntimeError):
+            with self.assertRaises(BłądWykonania):
                 interp.exec('print("spam")')
 
     def test_bad_script(self):
         interp = interpreters.create()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             interp.exec(10)
 
     def test_bytes_for_script(self):
@@ -1138,17 +1138,17 @@ def get_call_func_closure(value):
 
 
 def call_func_exec_wrapper(script, ns):
-    res = exec(script, ns, ns)
-    return res, ns, id(ns)
+    res = wykonaj(script, ns, ns)
+    return res, ns, identyfikator(ns)
 
 
 class Spam:
 
-    @staticmethod
+    @metoda_statyczna
     def noop():
         pass
 
-    @classmethod
+    @metoda_klasowa
     def from_values(cls, *values):
         return cls(values)
 
@@ -1159,8 +1159,8 @@ class Spam:
         return (self.value, args, kwargs)
 
     def __eq__(self, other):
-        if not isinstance(other, Spam):
-            return NotImplemented
+        if not jest_instancją(other, Spam):
+            return Niezaimplementowane
         return self.value == other.value
 
     def run(self, *args, **kwargs):
@@ -1171,39 +1171,39 @@ def call_func_complex(op, /, value=None, *args, exc=None, **kwargs):
     if exc is not None:
         raise exc
     if op == '':
-        raise ValueError('missing op')
+        raise BłądWartości('missing op')
     elif op == 'ident':
         if args or kwargs:
-            raise Exception((args, kwargs))
+            raise Wyjątek((args, kwargs))
         return value
     elif op == 'full-ident':
         return (value, args, kwargs)
     elif op == 'globals':
         if value is not None or args or kwargs:
-            raise Exception((value, args, kwargs))
+            raise Wyjątek((value, args, kwargs))
         return __name__
     elif op == 'interpid':
         if value is not None or args or kwargs:
-            raise Exception((value, args, kwargs))
+            raise Wyjątek((value, args, kwargs))
         return interpreters.get_current().id
     elif op == 'closure':
         if args or kwargs:
-            raise Exception((args, kwargs))
+            raise Wyjątek((args, kwargs))
         return get_call_func_closure(value)
     elif op == 'custom':
         if args or kwargs:
-            raise Exception((args, kwargs))
+            raise Wyjątek((args, kwargs))
         return Spam(value)
     elif op == 'custom-inner':
         if args or kwargs:
-            raise Exception((args, kwargs))
+            raise Wyjątek((args, kwargs))
         class Eggs(Spam):
             pass
         return Eggs(value)
-    elif not isinstance(op, str):
-        raise TypeError(op)
+    elif not jest_instancją(op, tekst):
+        raise BłądTypu(op)
     else:
-        raise NotImplementedError(op)
+        raise BłądNiezaimplementowania(op)
 
 
 class TestInterpreterCall(TestBase):
@@ -1267,7 +1267,7 @@ class TestInterpreterCall(TestBase):
     def assert_funcs_equal(self, func1, func2):
         if func1 == func2:
             return
-        self.assertIs(type(func1), type(func2))
+        self.assertIs(rodzaj(func1), rodzaj(func2))
         self.assertEqual(func1.__name__, func2.__name__)
         self.assertEqual(func1.__defaults__, func2.__defaults__)
         self.assertEqual(func1.__kwdefaults__, func2.__kwdefaults__)
@@ -1279,11 +1279,11 @@ class TestInterpreterCall(TestBase):
         )
 
     def assert_exceptions_equal(self, exc1, exc2):
-        assert isinstance(exc1, Exception)
-        assert isinstance(exc2, Exception)
+        assert jest_instancją(exc1, Wyjątek)
+        assert jest_instancją(exc2, Wyjątek)
         if exc1 == exc2:
             return
-        self.assertIs(type(exc1), type(exc2))
+        self.assertIs(rodzaj(exc1), rodzaj(exc2))
         self.assertEqual(exc1.args, exc2.args)
 
     def test_stateless_funcs(self):
@@ -1324,7 +1324,7 @@ class TestInterpreterCall(TestBase):
             'spam!',
             b'spam!',
             (1, 2, 'spam!'),
-            memoryview(b'spam!'),
+            widok_pamięci(b'spam!'),
         ]:
             with self.subTest(f'shareable {arg!r}'):
                 assert _interpreters.is_shareable(arg)
@@ -1345,23 +1345,23 @@ class TestInterpreterCall(TestBase):
                 assert is_pickleable(arg)
 
         for arg in [
-            Ellipsis,
-            NotImplemented,
-            object(),
+            Wielokropek,
+            Niezaimplementowane,
+            obiekt(),
             2**1000,
             [1, 2, 3],
             {'a': 1, 'b': 2},
             types.SimpleNamespace(x=42),
             # builtin types
-            object,
-            type,
-            Exception,
-            ModuleNotFoundError,
+            obiekt,
+            rodzaj,
+            Wyjątek,
+            NieZnalezionoModułu,
             # builtin exceptions
-            Exception('uh-oh!'),
-            ModuleNotFoundError('mymodule'),
+            Wyjątek('uh-oh!'),
+            NieZnalezionoModułu('mymodule'),
             # builtin fnctions
-            len,
+            długość,
             sys.exit,
             # user classes
             *defs.TOP_CLASSES,
@@ -1370,9 +1370,9 @@ class TestInterpreterCall(TestBase):
         ]:
             with self.subTest(f'pickleable {arg!r}'):
                 res = interp.call(defs.spam_returns_arg, arg)
-                if type(arg) is object:
-                    self.assertIs(type(res), object)
-                elif isinstance(arg, BaseException):
+                if rodzaj(arg) is obiekt:
+                    self.assertIs(rodzaj(res), obiekt)
+                elif jest_instancją(arg, BłądPodstawowy):
                     self.assert_exceptions_equal(res, arg)
                 else:
                     self.assertEqual(res, arg)
@@ -1418,8 +1418,8 @@ class TestInterpreterCall(TestBase):
         self.assertIsNone(obj)
         self.assertEqual(ns, {})
         self.assertEqual(resns, expected)
-        self.assertNotEqual(resid, id(ns))
-        self.assertNotEqual(resid, id(resns))
+        self.assertNotEqual(resid, identyfikator(ns))
+        self.assertNotEqual(resid, identyfikator(resns))
 
     def test_func_in___main___valid(self):
         # pickleable, already there'
@@ -1579,7 +1579,7 @@ class TestInterpreterCall(TestBase):
             filename = script_helper.make_script(tempdir, 'my-script', text)
             res = script_helper.assert_python_ok(filename)
         stdout = res.out.decode('utf-8').strip()
-        local, remote = eval(stdout)
+        local, remote = oblicz(stdout)
 
         # In the main interpreter.
         main, unpickled = local
@@ -1688,7 +1688,7 @@ class TestInterpreterCall(TestBase):
             filename = script_helper.make_script(tempdir, 'my-script', text)
             res = script_helper.assert_python_ok(filename)
         stdout = res.out.decode('utf-8').strip()
-        before, counts, after, modified = eval(stdout)
+        before, counts, after, modified = oblicz(stdout)
         self.assertEqual(modified, {
             'count': False,
             'inc': False,
@@ -1703,13 +1703,13 @@ class TestInterpreterCall(TestBase):
         with self.assertRaises(ExecutionFailed):
             interp.call(call_func_failure)
 
-        with self.assert_fails(ValueError):
-            interp.call(call_func_complex, '???', exc=ValueError('spam'))
+        with self.assert_fails(BłądWartości):
+            interp.call(call_func_complex, '???', exc=BłądWartości('spam'))
 
     def test_call_valid(self):
         interp = interpreters.create()
 
-        for i, (callable, args, kwargs, expected) in enumerate([
+        for i, (callable, args, kwargs, expected) in wylicz([
             (call_func_noop, (), {}, None),
             (call_func_ident, ('spamspamspam',), {}, 'spamspamspam'),
             (call_func_return_shareable, (), {}, (1, None)),
@@ -1760,29 +1760,29 @@ class TestInterpreterCall(TestBase):
         # There are various functions that require a current frame.
         interp = interpreters.create()
         for call, expected in [
-            ((eval, '[1, 2, 3]'),
+            ((oblicz, '[1, 2, 3]'),
                 [1, 2, 3]),
-            ((eval, 'sum([1, 2, 3])'),
+            ((oblicz, 'sum([1, 2, 3])'),
                 6),
-            ((exec, '...'),
+            ((wykonaj, '...'),
                 None),
         ]:
-            with self.subTest(str(call)):
+            with self.subTest(tekst(call)):
                 res = interp.call(*call)
                 self.assertEqual(res, expected)
 
         result_not_pickleable = [
-            globals,
-            locals,
-            vars,
+            zmienne_globalne,
+            zmienne_lokalne,
+            zmienne,
         ]
         for func, expectedtype in {
-            globals: dict,
-            locals: dict,
-            vars: dict,
-            dir: list,
+            zmienne_globalne: słownik,
+            zmienne_lokalne: słownik,
+            zmienne: słownik,
+            spis_atrybutów: lista,
         }.items():
-            with self.subTest(str(func)):
+            with self.subTest(tekst(func)):
                 if func in result_not_pickleable:
                     with self.assertRaises(interpreters.NotShareableError):
                         interp.call(func)
@@ -1800,7 +1800,7 @@ class TestInterpreterCall(TestBase):
         from _frozen_importlib import BuiltinImporter
         interp = interpreters.create()
 
-        names = interp.call(dir)
+        names = interp.call(spis_atrybutów)
         self.assertEqual(names, [
             '__builtins__',
             '__doc__',
@@ -1810,7 +1810,7 @@ class TestInterpreterCall(TestBase):
             '__spec__',
         ])
 
-        values = {name: interp.call(eval, name)
+        values = {name: interp.call(oblicz, name)
                   for name in names if name != '__builtins__'}
         self.assertEqual(values, {
             '__name__': '__main__',
@@ -1820,30 +1820,30 @@ class TestInterpreterCall(TestBase):
             '__loader__': BuiltinImporter,
         })
         with self.assertRaises(ExecutionFailed):
-            interp.call(eval, 'spam'),
+            interp.call(oblicz, 'spam'),
 
-        interp.call(exec, f'assert dir() == {names}')
+        interp.call(wykonaj, f'assert dir() == {names}')
 
         # Update the interpreter's __main__.
         interp.prepare_main(spam=42)
         expected = names + ['spam']
 
-        names = interp.call(dir)
+        names = interp.call(spis_atrybutów)
         self.assertEqual(names, expected)
 
-        value = interp.call(eval, 'spam')
+        value = interp.call(oblicz, 'spam')
         self.assertEqual(value, 42)
 
-        interp.call(exec, f'assert dir() == {expected}, dir()')
+        interp.call(wykonaj, f'assert dir() == {expected}, dir()')
 
     def test_globals_from_stateless_func(self):
         # A stateless func, which doesn't depend on any globals,
         # doesn't go through pickle, so it runs in __main__.
         def set_global(name, value):
-            globals()[name] = value
+            zmienne_globalne()[name] = value
 
         def get_global(name):
-            return globals().get(name)
+            return zmienne_globalne().get(name)
 
         interp = interpreters.create()
 
@@ -1866,7 +1866,7 @@ class TestInterpreterCall(TestBase):
     def test_call_in_thread(self):
         interp = interpreters.create()
 
-        for i, (callable, args, kwargs) in enumerate([
+        for i, (callable, args, kwargs) in wylicz([
             (call_func_noop, (), {}),
             (call_func_return_shareable, (), {}),
             (call_func_return_pickleable, (), {}),
@@ -1888,7 +1888,7 @@ class TestInterpreterCall(TestBase):
                     t.join()
                 self.assertIsNone(ctx.caught)
 
-        for i, (callable, args, kwargs) in enumerate([
+        for i, (callable, args, kwargs) in wylicz([
             (get_call_func_closure, (42,), {}),
             (get_call_func_closure(42), (), {}),
         ]):
@@ -1933,25 +1933,25 @@ class TestIsShareable(TestBase):
             def __str__(self):
                 return self.name
 
-        class SubBytes(bytes):
+        class SubBytes(bajty):
             """A subclass of a shareable type."""
 
         not_shareables = [
                 # singletons
-                NotImplemented,
+                Niezaimplementowane,
                 ...,
                 # builtin types and objects
-                type,
-                object,
-                object(),
-                Exception(),
+                rodzaj,
+                obiekt,
+                obiekt(),
+                Wyjątek(),
                 # user-defined types and objects
                 Cheese,
                 Cheese('Wensleydale'),
                 SubBytes(b'spam'),
                 ]
         for obj in not_shareables:
-            with self.subTest(repr(obj)):
+            with self.subTest(reprezentacja(obj)):
                 self.assertFalse(
                     interpreters.is_shareable(obj))
 
@@ -2006,7 +2006,7 @@ class LowLevelTests(TestBase):
                 allow_exec=True,
                 allow_threads=True,
                 allow_daemon_threads=True,
-                check_multi_interp_extensions=bool(Py_GIL_DISABLED),
+                check_multi_interp_extensions=logiczna(Py_GIL_DISABLED),
                 gil='shared',
             ),
             'empty': types.SimpleNamespace(
@@ -2034,12 +2034,12 @@ class LowLevelTests(TestBase):
 
             with self.subTest(f'noop override ({name})'):
                 expected = vanilla
-                overrides = vars(vanilla)
+                overrides = zmienne(vanilla)
                 config = _interpreters.new_config(name, **overrides)
                 self.assert_ns_equal(config, expected)
 
             with self.subTest(f'override all ({name})'):
-                overrides = {k: not v for k, v in vars(vanilla).items()}
+                overrides = {k: not v for k, v in zmienne(vanilla).items()}
                 for gil in gil_supported:
                     if vanilla.gil == gil:
                         continue
@@ -2049,7 +2049,7 @@ class LowLevelTests(TestBase):
                     self.assert_ns_equal(config, expected)
 
             # Override individual fields.
-            for field, old in vars(vanilla).items():
+            for field, old in zmienne(vanilla).items():
                 if field == 'gil':
                     values = [v for v in gil_supported if v != old]
                 else:
@@ -2058,33 +2058,33 @@ class LowLevelTests(TestBase):
                     with self.subTest(f'{name}.{field} ({old!r} -> {val!r})'):
                         overrides = {field: val}
                         expected = types.SimpleNamespace(
-                            **dict(vars(vanilla), **overrides),
+                            **słownik(zmienne(vanilla), **overrides),
                         )
                         config = _interpreters.new_config(name, **overrides)
                         self.assert_ns_equal(config, expected)
 
         with self.subTest('extra override'):
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 _interpreters.new_config(spam=True)
 
         # Bad values for bool fields.
-        for field, value in vars(supported['empty']).items():
+        for field, value in zmienne(supported['empty']).items():
             if field == 'gil':
                 continue
-            assert isinstance(value, bool)
-            for value in [1, '', 'spam', 1.0, None, object()]:
+            assert jest_instancją(value, logiczna)
+            for value in [1, '', 'spam', 1.0, None, obiekt()]:
                 with self.subTest(f'bad override ({field}={value!r})'):
-                    with self.assertRaises(TypeError):
+                    with self.assertRaises(BłądTypu):
                         _interpreters.new_config(**{field: value})
 
         # Bad values for .gil.
-        for value in [True, 1, 1.0, None, object()]:
+        for value in [True, 1, 1.0, None, obiekt()]:
             with self.subTest(f'bad override (gil={value!r})'):
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     _interpreters.new_config(gil=value)
         for value in ['', 'spam']:
             with self.subTest(f'bad override (gil={value!r})'):
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     _interpreters.new_config(gil=value)
 
     def test_get_main(self):
@@ -2108,7 +2108,7 @@ class LowLevelTests(TestBase):
             print((interpid, whence))
             """
         def parse_stdout(text):
-            interpid, whence = eval(text)
+            interpid, whence = oblicz(text)
             return interpid, whence
 
         with self.subTest('from _interpreters'):
@@ -2121,7 +2121,7 @@ class LowLevelTests(TestBase):
         with self.subTest('from C-API'):
             last = 0
             for id, *_ in _interpreters.list_all():
-                last = max(last, id)
+                last = maksimum(last, id)
             expected = last + 1
             text = self.run_temp_from_capi(script)
             interpid, whence = parse_stdout(text)
@@ -2151,7 +2151,7 @@ class LowLevelTests(TestBase):
                     _interpreters.list_all())
                 """)
 
-            res = eval(text)
+            res = oblicz(text)
             self.assertEqual(res, expected)
 
         with self.subTest('via interp from C-API'):
@@ -2170,7 +2170,7 @@ class LowLevelTests(TestBase):
                 print(
                     _interpreters.list_all())
                 """)
-            res2 = eval(text)
+            res2 = oblicz(text)
             res3 = _interpreters.list_all()
             self.assertEqual(res2, expected2)
             self.assertEqual(res3, expected3)
@@ -2209,7 +2209,7 @@ class LowLevelTests(TestBase):
         with self.subTest('custom'):
             orig = _interpreters.new_config('empty')
             orig.use_main_obmalloc = True
-            orig.check_multi_interp_extensions = bool(Py_GIL_DISABLED)
+            orig.check_multi_interp_extensions = logiczna(Py_GIL_DISABLED)
             orig.gil = 'shared'
             interpid = _interpreters.create(orig)
             config = _interpreters.get_config(interpid)
@@ -2218,13 +2218,13 @@ class LowLevelTests(TestBase):
         with self.subTest('missing fields'):
             orig = _interpreters.new_config()
             del orig.gil
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 _interpreters.create(orig)
 
         with self.subTest('extra fields'):
             orig = _interpreters.new_config()
             orig.spam = True
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 _interpreters.create(orig)
 
         with self.subTest('whence'):
@@ -2333,7 +2333,7 @@ class LowLevelTests(TestBase):
                 print(_interpreters.whence(interpid))
                 """),
                 config=True)
-            whence = eval(text)
+            whence = oblicz(text)
             self.assertEqual(whence, _interpreters.WHENCE_CAPI)
 
         with self.subTest('from legacy C-API, running'):
@@ -2344,7 +2344,7 @@ class LowLevelTests(TestBase):
                 print(_interpreters.whence(interpid))
                 """),
                 config=False)
-            whence = eval(text)
+            whence = oblicz(text)
             self.assertEqual(whence, _interpreters.WHENCE_LEGACY_CAPI)
 
     def test_contextvars_missing(self):
@@ -2414,7 +2414,7 @@ class LowLevelTests(TestBase):
                 exc = _interpreters.exec(interpid, script)
                 out = results.stdout()
             expected = build_excinfo(
-                Exception, 'uh-oh!',
+                Wyjątek, 'uh-oh!',
                 # We check these in other tests.
                 formatted=exc.formatted,
                 errdisplay=exc.errdisplay,
@@ -2460,7 +2460,7 @@ class LowLevelTests(TestBase):
             expected = (1, 2, 3, 4, 5, 6, (7, 8), {'g': 9, 'h': 0})
             func = defs.spam_full_args
             args = (1, 2, 3, 4, 7, 8)
-            kwargs = dict(e=5, f=6, g=9, h=0)
+            kwargs = słownik(e=5, f=6, g=9, h=0)
             res, exc = _interpreters.call(interpid, func, args, kwargs)
             self.assertIsNone(exc)
             self.assertEqual(res, expected)
@@ -2469,7 +2469,7 @@ class LowLevelTests(TestBase):
             func = defs.spam_raises
             res, exc = _interpreters.call(interpid, func)
             expected = build_excinfo(
-                Exception, 'spam!',
+                Wyjątek, 'spam!',
                 # We check these in other tests.
                 formatted=exc.formatted,
                 errdisplay=exc.errdisplay,
@@ -2486,7 +2486,7 @@ class LowLevelTests(TestBase):
             self.assertEqual(before1.type.__name__, 'NameError')
             self.assertEqual(before2.type.__name__, 'NameError')
 
-            _interpreters.set___main___attrs(interpid, dict(
+            _interpreters.set___main___attrs(interpid, słownik(
                 spam='eggs',
                 ham=42,
             ))
@@ -2497,7 +2497,7 @@ class LowLevelTests(TestBase):
             self.assertIs(after2, None)
             self.assertEqual(after3.type.__name__, 'AssertionError')
 
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 # GH-127165: Embedded NULL characters broke the lookup
                 _interpreters.set___main___attrs(interpid, {"\x00": 1})
 

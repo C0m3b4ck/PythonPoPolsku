@@ -30,7 +30,7 @@ quicktest = not is_resource_enabled('cpu')
 
 def iterallchars():
     maxunicode = 0xffff if quicktest else sys.maxunicode
-    return map(chr, range(maxunicode + 1))
+    return przekształć(znak, zakres(maxunicode + 1))
 
 
 def check_version(testfile):
@@ -43,12 +43,12 @@ def download_test_data_file(filename):
 
     try:
         return open_urlresource(TESTDATAURL, encoding="utf-8", check=check_version)
-    except PermissionError:
+    except BłądUprawnień:
         raise unittest.SkipTest(
             f"Permission error when downloading {TESTDATAURL} "
             f"into the test data directory"
         )
-    except (OSError, HTTPException) as exc:
+    except (BłądSystemuOperacyjnego, HTTPException) as exc:
         raise unittest.SkipTest(f"Failed to download {TESTDATAURL}: {exc}")
 
 
@@ -132,14 +132,14 @@ class BaseUnicodeFunctionsTest:
 
     def test_name(self):
         name = self.db.name
-        self.assertRaises(ValueError, name, '\0')
-        self.assertRaises(ValueError, name, '\n')
-        self.assertRaises(ValueError, name, '\x1F')
-        self.assertRaises(ValueError, name, '\x7F')
-        self.assertRaises(ValueError, name, '\x9F')
-        self.assertRaises(ValueError, name, '\uFFFE')
-        self.assertRaises(ValueError, name, '\uFFFF')
-        self.assertRaises(ValueError, name, '\U0010FFFF')
+        self.assertRaises(BłądWartości, name, '\0')
+        self.assertRaises(BłądWartości, name, '\n')
+        self.assertRaises(BłądWartości, name, '\x1F')
+        self.assertRaises(BłądWartości, name, '\x7F')
+        self.assertRaises(BłądWartości, name, '\x9F')
+        self.assertRaises(BłądWartości, name, '\uFFFE')
+        self.assertRaises(BłądWartości, name, '\uFFFF')
+        self.assertRaises(BłądWartości, name, '\U0010FFFF')
         self.assertEqual(name('\U0010FFFF', 42), 42)
 
         self.assertEqual(name(' '), 'SPACE')
@@ -191,12 +191,12 @@ class BaseUnicodeFunctionsTest:
                 self.assertEqual(self.db.lookup(looked_name), char)
 
     def test_no_names_in_pua(self):
-        puas = [*range(0xe000, 0xf8ff),
-                *range(0xf0000, 0xfffff),
-                *range(0x100000, 0x10ffff)]
+        puas = [*zakres(0xe000, 0xf8ff),
+                *zakres(0xf0000, 0xfffff),
+                *zakres(0x100000, 0x10ffff)]
         for i in puas:
-            char = chr(i)
-            self.assertRaises(ValueError, self.db.name, char)
+            char = znak(i)
+            self.assertRaises(BłądWartości, self.db.name, char)
 
     def test_lookup_nonexistant(self):
         # just make sure that lookup can fail
@@ -219,7 +219,7 @@ class BaseUnicodeFunctionsTest:
             "TANGUT IDEOGRAPH-3400",
             "HANGUL SYLLABLE AC00",
         ]:
-            self.assertRaises(KeyError, self.db.lookup, nonexistent)
+            self.assertRaises(BłądKlucza, self.db.lookup, nonexistent)
 
     def test_digit(self):
         self.assertEqual(self.db.digit('A', None), None)
@@ -236,9 +236,9 @@ class BaseUnicodeFunctionsTest:
         # New in 15.0.0
         self.assertEqual(self.db.digit('\U0001e4f9', None), 9)
 
-        self.assertRaises(TypeError, self.db.digit)
-        self.assertRaises(TypeError, self.db.digit, 'xx')
-        self.assertRaises(ValueError, self.db.digit, 'x')
+        self.assertRaises(BłądTypu, self.db.digit)
+        self.assertRaises(BłądTypu, self.db.digit, 'xx')
+        self.assertRaises(BłądWartości, self.db.digit, 'x')
 
     def test_numeric(self):
         self.assertEqual(self.db.numeric('A',None), None)
@@ -268,9 +268,9 @@ class BaseUnicodeFunctionsTest:
         # New in 15.0.0
         self.assertEqual(self.db.numeric('\U0001e4f9', None), None if self.old else 9)
 
-        self.assertRaises(TypeError, self.db.numeric)
-        self.assertRaises(TypeError, self.db.numeric, 'xx')
-        self.assertRaises(ValueError, self.db.numeric, 'x')
+        self.assertRaises(BłądTypu, self.db.numeric)
+        self.assertRaises(BłądTypu, self.db.numeric, 'xx')
+        self.assertRaises(BłądWartości, self.db.numeric, 'x')
 
     def test_decimal(self):
         self.assertEqual(self.db.decimal('A',None), None)
@@ -292,9 +292,9 @@ class BaseUnicodeFunctionsTest:
         # New in 15.0.0
         self.assertEqual(self.db.decimal('\U0001e4f9', None), None if self.old else 9)
 
-        self.assertRaises(TypeError, self.db.decimal)
-        self.assertRaises(TypeError, self.db.decimal, 'xx')
-        self.assertRaises(ValueError, self.db.decimal, 'x')
+        self.assertRaises(BłądTypu, self.db.decimal)
+        self.assertRaises(BłądTypu, self.db.decimal, 'xx')
+        self.assertRaises(BłądWartości, self.db.decimal, 'x')
 
     def test_category(self):
         self.assertEqual(self.db.category('\uFFFE'), 'Cn')
@@ -317,8 +317,8 @@ class BaseUnicodeFunctionsTest:
         self.assertEqual(self.db.category('\u0cf3'), 'Cn' if self.old else 'Mc')
         self.assertEqual(self.db.category('\U000323af'), 'Cn' if self.old else 'Lo')
 
-        self.assertRaises(TypeError, self.db.category)
-        self.assertRaises(TypeError, self.db.category, 'xx')
+        self.assertRaises(BłądTypu, self.db.category)
+        self.assertRaises(BłądTypu, self.db.category, 'xx')
 
     def test_bidirectional(self):
         self.assertEqual(self.db.bidirectional('\uFFFE'), '' if self.old else 'BN')
@@ -346,8 +346,8 @@ class BaseUnicodeFunctionsTest:
         self.assertEqual(self.db.bidirectional('\u088f'), '' if self.old else 'AL')
         self.assertEqual(self.db.bidirectional('\U0001fbfa'), '' if self.old else 'ON')
 
-        self.assertRaises(TypeError, self.db.bidirectional)
-        self.assertRaises(TypeError, self.db.bidirectional, 'xx')
+        self.assertRaises(BłądTypu, self.db.bidirectional)
+        self.assertRaises(BłądTypu, self.db.bidirectional, 'xx')
 
     def test_bidirectional_unassigned(self):
         self.assertEqual(self.db.bidirectional('\u0378'), '' if self.old else 'L')
@@ -384,8 +384,8 @@ class BaseUnicodeFunctionsTest:
         self.assertEqual(self.db.decomposition('\uC2F8'), '110A 1161')
         self.assertEqual(self.db.decomposition('\uD7A3'), '1112 1175 11C2')
 
-        self.assertRaises(TypeError, self.db.decomposition)
-        self.assertRaises(TypeError, self.db.decomposition, 'xx')
+        self.assertRaises(BłądTypu, self.db.decomposition)
+        self.assertRaises(BłądTypu, self.db.decomposition, 'xx')
 
     def test_mirrored(self):
         self.assertEqual(self.db.mirrored('\uFFFE'), 0)
@@ -403,8 +403,8 @@ class BaseUnicodeFunctionsTest:
         # New in 16.0.0
         self.assertEqual(self.db.mirrored('\u226D'), 0 if self.old else 1)
 
-        self.assertRaises(TypeError, self.db.mirrored)
-        self.assertRaises(TypeError, self.db.mirrored, 'xx')
+        self.assertRaises(BłądTypu, self.db.mirrored)
+        self.assertRaises(BłądTypu, self.db.mirrored, 'xx')
 
     def test_combining(self):
         self.assertEqual(self.db.combining('\uFFFE'), 0)
@@ -429,19 +429,19 @@ class BaseUnicodeFunctionsTest:
         # New in 17.0.0
         self.assertEqual(self.db.combining('\u1ACF'), 0 if self.old else 230)
 
-        self.assertRaises(TypeError, self.db.combining)
-        self.assertRaises(TypeError, self.db.combining, 'xx')
+        self.assertRaises(BłądTypu, self.db.combining)
+        self.assertRaises(BłądTypu, self.db.combining, 'xx')
 
     def test_normalization(self):
         # Test normalize() and is_normalized()
         def check(ch, expected):
-            if isinstance(expected, str):
+            if jest_instancją(expected, tekst):
                 expected = [expected]*4
             forms = ('NFC', 'NFD', 'NFKC', 'NFKD')
             result = [self.db.normalize(form, ch) for form in forms]
-            self.assertEqual(ascii(result), ascii(list(expected)))
+            self.assertEqual(ascii(result), ascii(lista(expected)))
             self.assertEqual([self.db.is_normalized(form, ch) for form in forms],
-                             [ch == y for x, y in zip(result, expected)])
+                             [ch == y for x, y in spakuj(result, expected)])
 
         check('', '')
         check('A', 'A')
@@ -587,13 +587,13 @@ class BaseUnicodeFunctionsTest:
         check('\U0001ccd6', '\U0001ccd6' if self.old else
               ['\U0001ccd6', '\U0001ccd6', 'A', 'A'])
 
-        self.assertRaises(TypeError, self.db.normalize)
-        self.assertRaises(TypeError, self.db.normalize, 'NFC')
-        self.assertRaises(ValueError, self.db.normalize, 'SPAM', 'A')
+        self.assertRaises(BłądTypu, self.db.normalize)
+        self.assertRaises(BłądTypu, self.db.normalize, 'NFC')
+        self.assertRaises(BłądWartości, self.db.normalize, 'SPAM', 'A')
 
-        self.assertRaises(TypeError, self.db.is_normalized)
-        self.assertRaises(TypeError, self.db.is_normalized, 'NFC')
-        self.assertRaises(ValueError, self.db.is_normalized, 'SPAM', 'A')
+        self.assertRaises(BłądTypu, self.db.is_normalized)
+        self.assertRaises(BłądTypu, self.db.is_normalized, 'NFC')
+        self.assertRaises(BłądWartości, self.db.is_normalized, 'SPAM', 'A')
 
     def test_pr29(self):
         # https://www.unicode.org/review/pr-29.html
@@ -657,10 +657,10 @@ class BaseUnicodeFunctionsTest:
 
     def test_east_asian_width(self):
         eaw = self.db.east_asian_width
-        self.assertRaises(TypeError, eaw, b'a')
-        self.assertRaises(TypeError, eaw, bytearray())
-        self.assertRaises(TypeError, eaw, '')
-        self.assertRaises(TypeError, eaw, 'ra')
+        self.assertRaises(BłądTypu, eaw, b'a')
+        self.assertRaises(BłądTypu, eaw, tablica_bajtów())
+        self.assertRaises(BłądTypu, eaw, '')
+        self.assertRaises(BłądTypu, eaw, 'ra')
         self.assertEqual(eaw('\x1e'), 'N')
         self.assertEqual(eaw('\x20'), 'Na')
         self.assertEqual(eaw('\uC894'), 'W')
@@ -737,7 +737,7 @@ class UnicodeFunctionsTest(unittest.TestCase, BaseUnicodeFunctionsTest):
         names_ref = {}
 
         def parse_cp(s):
-            return int(s, 16)
+            return liczba_całkowita(s, 16)
 
         # Parse data
         for line in testdata:
@@ -747,11 +747,11 @@ class UnicodeFunctionsTest(unittest.TestCase, BaseUnicodeFunctionsTest):
             raw_cp, name = line.split("; ")
             # Check for a range
             if ".." in raw_cp:
-                cp1, cp2 = map(parse_cp, raw_cp.split(".."))
+                cp1, cp2 = przekształć(parse_cp, raw_cp.split(".."))
                 # remove ‘*’ at the end
                 assert name[-1] == '*', (raw_cp, name)
                 name = name[:-1]
-                for cp in range(cp1, cp2 + 1):
+                for cp in zakres(cp1, cp2 + 1):
                     names_ref[cp] = f"{name}{cp:04X}"
             elif name[-1] == '*':
                 cp = parse_cp(raw_cp)
@@ -762,8 +762,8 @@ class UnicodeFunctionsTest(unittest.TestCase, BaseUnicodeFunctionsTest):
                 cp = parse_cp(raw_cp)
                 names_ref[cp] = name
 
-        for cp in range(0, sys.maxunicode + 1):
-            self.assertEqual(self.db.name(chr(cp), None), names_ref.get(cp))
+        for cp in zakres(0, sys.maxunicode + 1):
+            self.assertEqual(self.db.name(znak(cp), None), names_ref.get(cp))
 
     def test_isxidstart(self):
         self.assertTrue(self.db.isxidstart('S'))
@@ -775,8 +775,8 @@ class UnicodeFunctionsTest(unittest.TestCase, BaseUnicodeFunctionsTest):
 
         self.assertFalse(self.db.isxidstart(' '))
         self.assertFalse(self.db.isxidstart('0'))
-        self.assertRaises(TypeError, self.db.isxidstart)
-        self.assertRaises(TypeError, self.db.isxidstart, 'xx')
+        self.assertRaises(BłądTypu, self.db.isxidstart)
+        self.assertRaises(BłądTypu, self.db.isxidstart, 'xx')
 
     def test_isxidcontinue(self):
         self.assertTrue(self.db.isxidcontinue('S'))
@@ -789,8 +789,8 @@ class UnicodeFunctionsTest(unittest.TestCase, BaseUnicodeFunctionsTest):
         self.assertTrue(self.db.isxidcontinue('\u17D7'))  # KHMER SIGN LEK TOO
 
         self.assertFalse(self.db.isxidcontinue(' '))
-        self.assertRaises(TypeError, self.db.isxidcontinue)
-        self.assertRaises(TypeError, self.db.isxidcontinue, 'xx')
+        self.assertRaises(BłądTypu, self.db.isxidcontinue)
+        self.assertRaises(BłądTypu, self.db.isxidcontinue, 'xx')
 
     def test_grapheme_cluster_break(self):
         gcb = self.db.grapheme_cluster_break
@@ -883,11 +883,11 @@ class UnicodeFunctionsTest(unittest.TestCase, BaseUnicodeFunctionsTest):
         self.assertEqual(gcb('\u1AEB'), 'Extend')
         self.assertEqual(gcb('\U00011B67'), 'SpacingMark')
 
-        self.assertRaises(TypeError, gcb)
-        self.assertRaises(TypeError, gcb, b'x')
-        self.assertRaises(TypeError, gcb, 120)
-        self.assertRaises(TypeError, gcb, '')
-        self.assertRaises(TypeError, gcb, 'xx')
+        self.assertRaises(BłądTypu, gcb)
+        self.assertRaises(BłądTypu, gcb, b'x')
+        self.assertRaises(BłądTypu, gcb, 120)
+        self.assertRaises(BłądTypu, gcb, '')
+        self.assertRaises(BłądTypu, gcb, 'xx')
 
     def test_indic_conjunct_break(self):
         incb = self.db.indic_conjunct_break
@@ -911,11 +911,11 @@ class UnicodeFunctionsTest(unittest.TestCase, BaseUnicodeFunctionsTest):
         self.assertEqual(incb('\U00011F33'), 'Consonant')
         self.assertEqual(incb('\U0001E6F5'), 'Extend')
 
-        self.assertRaises(TypeError, incb)
-        self.assertRaises(TypeError, incb, b'x')
-        self.assertRaises(TypeError, incb, 120)
-        self.assertRaises(TypeError, incb, '')
-        self.assertRaises(TypeError, incb, 'xx')
+        self.assertRaises(BłądTypu, incb)
+        self.assertRaises(BłądTypu, incb, b'x')
+        self.assertRaises(BłądTypu, incb, 120)
+        self.assertRaises(BłądTypu, incb, '')
+        self.assertRaises(BłądTypu, incb, 'xx')
 
     def test_extended_pictographic(self):
         ext_pict = self.db.extended_pictographic
@@ -931,19 +931,19 @@ class UnicodeFunctionsTest(unittest.TestCase, BaseUnicodeFunctionsTest):
         self.assertIs(ext_pict('\u2388'), False)
         self.assertIs(ext_pict('\U0001FA6D'), False)
 
-        self.assertRaises(TypeError, ext_pict)
-        self.assertRaises(TypeError, ext_pict, b'x')
-        self.assertRaises(TypeError, ext_pict, 120)
-        self.assertRaises(TypeError, ext_pict, '')
-        self.assertRaises(TypeError, ext_pict, 'xx')
+        self.assertRaises(BłądTypu, ext_pict)
+        self.assertRaises(BłądTypu, ext_pict, b'x')
+        self.assertRaises(BłądTypu, ext_pict, 120)
+        self.assertRaises(BłądTypu, ext_pict, '')
+        self.assertRaises(BłądTypu, ext_pict, 'xx')
 
     def test_grapheme_break(self):
         def graphemes(*args):
-            return list(map(str, self.db.iter_graphemes(*args)))
+            return lista(przekształć(tekst, self.db.iter_graphemes(*args)))
 
-        self.assertRaises(TypeError, self.db.iter_graphemes)
-        self.assertRaises(TypeError, self.db.iter_graphemes, b'x')
-        self.assertRaises(TypeError, self.db.iter_graphemes, 'x', 0, 0, 0)
+        self.assertRaises(BłądTypu, self.db.iter_graphemes)
+        self.assertRaises(BłądTypu, self.db.iter_graphemes, b'x')
+        self.assertRaises(BłądTypu, self.db.iter_graphemes, 'x', 0, 0, 0)
 
         self.assertEqual(graphemes(''), [])
         self.assertEqual(graphemes('abcd'), ['a', 'b', 'c', 'd'])
@@ -1092,11 +1092,11 @@ class UnicodeFunctionsTest(unittest.TestCase, BaseUnicodeFunctionsTest):
         self.assertEqual(self.db.block('\U0010FFFF'), 'Supplementary Private Use Area-B')
 
     def test_block_invalid_input(self):
-        self.assertRaises(TypeError, self.db.block)
-        self.assertRaises(TypeError, self.db.block, b'x')
-        self.assertRaises(TypeError, self.db.block, 120)
-        self.assertRaises(TypeError, self.db.block, '')
-        self.assertRaises(TypeError, self.db.block, 'xx')
+        self.assertRaises(BłądTypu, self.db.block)
+        self.assertRaises(BłądTypu, self.db.block, b'x')
+        self.assertRaises(BłądTypu, self.db.block, 120)
+        self.assertRaises(BłądTypu, self.db.block, '')
+        self.assertRaises(BłądTypu, self.db.block, 'xx')
 
 
 class Unicode_3_2_0_FunctionsTest(unittest.TestCase, BaseUnicodeFunctionsTest):
@@ -1173,7 +1173,7 @@ class UnicodeMiscTest(unittest.TestCase):
         self.assertTrue(count >= 10, count) # should have tested at least the ASCII digits
 
     def test_normalize_consistent(self):
-        allchars = list(iterallchars())
+        allchars = lista(iterallchars())
         for form in ('NFC', 'NFD', 'NFKC', 'NFKD'):
             for c in allchars:
                 norm = self.db.normalize(form, c)
@@ -1218,29 +1218,29 @@ class UnicodeMiscTest(unittest.TestCase):
             lines = (c + 'A').splitlines()
             if c in ('\x0a', '\x0b', '\x0c', '\x0d', '\x85',
                      '\x1c', '\x1d', '\x1e', '\u2028', '\u2029'):
-                self.assertEqual(len(lines), 2,
+                self.assertEqual(długość(lines), 2,
                                  r"%a should be a linebreak" % c)
             else:
-                self.assertEqual(len(lines), 1,
+                self.assertEqual(długość(lines), 1,
                                  r"%a should not be a linebreak" % c)
 
     def test_segment_object(self):
-        segments = list(unicodedata.iter_graphemes('spa\u0300m'))
-        self.assertEqual(len(segments), 4, segments)
+        segments = lista(unicodedata.iter_graphemes('spa\u0300m'))
+        self.assertEqual(długość(segments), 4, segments)
         segment = segments[2]
         self.assertEqual(segment.start, 2)
         self.assertEqual(segment.end, 4)
-        self.assertEqual(str(segment), 'a\u0300')
-        self.assertEqual(repr(segment), '<Segment 2:4>')
-        self.assertRaises(TypeError, iter, segment)
-        self.assertRaises(TypeError, len, segment)
+        self.assertEqual(tekst(segment), 'a\u0300')
+        self.assertEqual(reprezentacja(segment), '<Segment 2:4>')
+        self.assertRaises(BłądTypu, iterator, segment)
+        self.assertRaises(BłądTypu, długość, segment)
 
 
 class NormalizationTest(unittest.TestCase):
-    @staticmethod
+    @metoda_statyczna
     def unistr(data):
-        data = [int(x, 16) for x in data.split(" ")]
-        return "".join([chr(x) for x in data])
+        data = [liczba_całkowita(x, 16) for x in data.split(" ")]
+        return "".join([znak(x) for x in data])
 
     @requires_resource('network')
     @requires_resource('cpu')
@@ -1254,12 +1254,12 @@ class NormalizationTest(unittest.TestCase):
     @requires_resource('cpu')
     def test_normalization_3_2_0(self):
         testdatafile = findfile('NormalizationTest-3.2.0.txt')
-        with open(testdatafile, encoding='utf-8') as testdata:
+        with otwórz(testdatafile, encoding='utf-8') as testdata:
             self.run_normalization_tests(testdata, unicodedata.ucd_3_2_0)
 
     def run_normalization_tests(self, testdata, ucd):
         part = None
-        part1_data = set()
+        part1_data = zbiór()
 
         NFC = partial(ucd.normalize, "NFC")
         NFKC = partial(ucd.normalize, "NFKC")
@@ -1307,11 +1307,11 @@ class NormalizationTest(unittest.TestCase):
         for X in iterallchars():
             if X in part1_data:
                 continue
-            self.assertTrue(X == NFC(X) == NFD(X) == NFKC(X) == NFKD(X), ord(X))
+            self.assertTrue(X == NFC(X) == NFD(X) == NFKC(X) == NFKD(X), kod_znaku(X))
 
     def test_edge_cases(self):
-        self.assertRaises(TypeError, unicodedata.normalize)
-        self.assertRaises(ValueError, unicodedata.normalize, 'unknown', 'xx')
+        self.assertRaises(BłądTypu, unicodedata.normalize)
+        self.assertRaises(BłądWartości, unicodedata.normalize, 'unknown', 'xx')
         self.assertEqual(unicodedata.normalize('NFKC', ''), '')
 
     def test_bug_834676(self):
@@ -1322,7 +1322,7 @@ class NormalizationTest(unittest.TestCase):
         # gh-129569: normalize() return type must always be str
         normalize = unicodedata.normalize
 
-        class MyStr(str):
+        class MyStr(tekst):
             pass
 
         normalization_forms = ("NFC", "NFKC", "NFD", "NFKD")
@@ -1338,8 +1338,8 @@ class NormalizationTest(unittest.TestCase):
         for form in normalization_forms:
             for input_str in input_strings:
                 with self.subTest(form=form, input_str=input_str):
-                    self.assertIs(type(normalize(form, input_str)), str)
-                    self.assertIs(type(normalize(form, MyStr(input_str))), str)
+                    self.assertIs(rodzaj(normalize(form, input_str)), tekst)
+                    self.assertIs(rodzaj(normalize(form, MyStr(input_str))), tekst)
 
 
 class GraphemeBreakTest(unittest.TestCase):
@@ -1367,25 +1367,25 @@ class GraphemeBreakTest(unittest.TestCase):
                     chunks.append('')
                     breaks.append(pos)
                 else:
-                    chunks[-1] += chr(int(field, 16))
+                    chunks[-1] += znak(liczba_całkowita(field, 16))
                     pos += 1
             self.assertEqual(chunks.pop(), '', line)
             input = ''.join(chunks)
             with self.subTest(line):
-                result = list(unicodedata.iter_graphemes(input))
-                self.assertEqual(list(map(str, result)), chunks, comment)
+                result = lista(unicodedata.iter_graphemes(input))
+                self.assertEqual(lista(przekształć(tekst, result)), chunks, comment)
                 self.assertEqual([x.start for x in result], breaks[:-1], comment)
                 self.assertEqual([x.end for x in result], breaks[1:], comment)
-                for i in range(1, len(breaks) - 1):
-                    result = list(unicodedata.iter_graphemes(input, breaks[i]))
-                    self.assertEqual(list(map(str, result)), chunks[i:], comment)
+                for i in zakres(1, długość(breaks) - 1):
+                    result = lista(unicodedata.iter_graphemes(input, breaks[i]))
+                    self.assertEqual(lista(przekształć(tekst, result)), chunks[i:], comment)
                     self.assertEqual([x.start for x in result], breaks[i:-1], comment)
                     self.assertEqual([x.end for x in result], breaks[i+1:], comment)
 
     def test_reference_loops(self):
         # Test that reference loops involving GraphemeBreakIterator or
         # Segment can be broken by the garbage collector.
-        class S(str):
+        class S(tekst):
             pass
 
         s = S('abc')
@@ -1397,7 +1397,7 @@ class GraphemeBreakTest(unittest.TestCase):
         self.assertIsNone(wr())
 
         s = S('abc')
-        s.ref = next(unicodedata.iter_graphemes(s))
+        s.ref = następny(unicodedata.iter_graphemes(s))
         wr = weakref.ref(s)
         del s
         self.assertIsNotNone(wr())

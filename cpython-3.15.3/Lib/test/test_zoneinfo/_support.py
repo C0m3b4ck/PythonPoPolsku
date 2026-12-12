@@ -49,7 +49,7 @@ def set_zoneinfo_module(module):
     refers to the same object.
     """
 
-    NOT_PRESENT = object()
+    NOT_PRESENT = obiekt()
     old_zoneinfo = sys.modules.get("zoneinfo", NOT_PRESENT)
     sys.modules["zoneinfo"] = module
     yield
@@ -60,16 +60,16 @@ def set_zoneinfo_module(module):
 
 
 class ZoneInfoTestBase(unittest.TestCase):
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.klass = cls.module.ZoneInfo
-        super().setUpClass()
+        nadklasa().setUpClass()
 
     @contextlib.contextmanager
     def tzpath_context(self, tzpath, block_tzdata=True, lock=TZPATH_LOCK):
         def pop_tzdata_modules():
             tzdata_modules = {}
-            for modname in list(sys.modules):
+            for modname in lista(sys.modules):
                 if modname.split(".", 1)[0] != "tzdata":  # pragma: nocover
                     continue
 

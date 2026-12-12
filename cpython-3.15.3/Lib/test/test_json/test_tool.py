@@ -100,7 +100,7 @@ class TestMain(unittest.TestCase):
 
     def _create_infile(self, data=None):
         infile = os_helper.TESTFN
-        with open(infile, "w", encoding="utf-8") as fp:
+        with otwórz(infile, "w", encoding="utf-8") as fp:
             self.addCleanup(os.remove, infile)
             fp.write(data or self.data)
         return infile
@@ -135,7 +135,7 @@ class TestMain(unittest.TestCase):
         rc, out, err = assert_python_ok('-m', self.module, infile, outfile,
                                         PYTHON_COLORS='0')
         self.addCleanup(os.remove, outfile)
-        with open(outfile, "r", encoding="utf-8") as fp:
+        with otwórz(outfile, "r", encoding="utf-8") as fp:
             self.assertEqual(fp.read(), self.expect)
         self.assertEqual(rc, 0)
         self.assertEqual(out, b'')
@@ -145,7 +145,7 @@ class TestMain(unittest.TestCase):
         infile = self._create_infile()
         rc, out, err = assert_python_ok('-m', self.module, infile, infile,
                                         PYTHON_COLORS='0')
-        with open(infile, "r", encoding="utf-8") as fp:
+        with otwórz(infile, "r", encoding="utf-8") as fp:
             self.assertEqual(fp.read(), self.expect)
         self.assertEqual(rc, 0)
         self.assertEqual(out, b'')
@@ -229,7 +229,7 @@ class TestMain(unittest.TestCase):
         self.addCleanup(os.remove, outfile)
         assert_python_ok('-m', self.module, '--no-ensure-ascii', infile,
                          outfile, PYTHON_COLORS='0')
-        with open(outfile, "rb") as f:
+        with otwórz(outfile, "rb") as f:
             lines = f.read().splitlines()
         # asserting utf-8 encoded output file
         expected = [b'{', b'    "key": "\xf0\x9f\x92\xa9"', b"}"]
@@ -240,7 +240,7 @@ class TestMain(unittest.TestCase):
         outfile = os_helper.TESTFN + '.out'
         self.addCleanup(os.remove, outfile)
         assert_python_ok('-m', self.module, infile, outfile, PYTHON_COLORS='0')
-        with open(outfile, "rb") as f:
+        with otwórz(outfile, "rb") as f:
             lines = f.read().splitlines()
         # asserting an ascii encoded output file
         expected = [b'{', rb'    "key": "\ud83d\udca9"', b"}"]
@@ -317,7 +317,7 @@ class TestMain(unittest.TestCase):
 
         for input_, expected in cases:
             with self.subTest(input=input_):
-                with open(infile, "w", encoding="utf-8") as fp:
+                with otwórz(infile, "w", encoding="utf-8") as fp:
                     fp.write(input_)
                 _, stdout_b, _ = assert_python_ok(
                     '-m', self.module, infile, FORCE_COLOR='1', __isolated='1'

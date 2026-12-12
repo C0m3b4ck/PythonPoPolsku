@@ -140,7 +140,7 @@ import errno
 from io import BytesIO
 try:
     import gzip
-except ImportError:
+except BłądImportu:
     gzip = None #python can be built without zlib/gzip support
 
 # --------------------------------------------------------------------
@@ -184,9 +184,9 @@ INTERNAL_ERROR        = -32603
 ##
 # Base class for all kinds of client-side errors.
 
-class Error(Exception):
+class Error(Wyjątek):
     """Base class for client errors."""
-    __str__ = object.__str__
+    __str__ = obiekt.__str__
 
 ##
 # Indicates an HTTP-level protocol error.  This is raised by the HTTP
@@ -245,7 +245,7 @@ class Fault(Error):
 
 ##
 # Backwards compatibility
-boolean = Boolean = bool
+boolean = Boolean = logiczna
 
 
 def _iso8601_format(value):
@@ -257,10 +257,10 @@ def _iso8601_format(value):
 
 
 def _strftime(value):
-    if isinstance(value, datetime):
+    if jest_instancją(value, datetime):
         return _iso8601_format(value)
 
-    if not isinstance(value, (tuple, time.struct_time)):
+    if not jest_instancją(value, (krotka, time.struct_time)):
         if value == 0:
             value = time.time()
         value = time.localtime(value)
@@ -274,57 +274,57 @@ class DateTime:
     """
 
     def __init__(self, value=0):
-        if isinstance(value, str):
+        if jest_instancją(value, tekst):
             self.value = value
         else:
             self.value = _strftime(value)
 
     def make_comparable(self, other):
-        if isinstance(other, DateTime):
+        if jest_instancją(other, DateTime):
             s = self.value
             o = other.value
-        elif isinstance(other, datetime):
+        elif jest_instancją(other, datetime):
             s = self.value
             o = _iso8601_format(other)
-        elif isinstance(other, str):
+        elif jest_instancją(other, tekst):
             s = self.value
             o = other
-        elif hasattr(other, "timetuple"):
+        elif ma_atrybut(other, "timetuple"):
             s = self.timetuple()
             o = other.timetuple()
         else:
             s = self
-            o = NotImplemented
+            o = Niezaimplementowane
         return s, o
 
     def __lt__(self, other):
         s, o = self.make_comparable(other)
-        if o is NotImplemented:
-            return NotImplemented
+        if o is Niezaimplementowane:
+            return Niezaimplementowane
         return s < o
 
     def __le__(self, other):
         s, o = self.make_comparable(other)
-        if o is NotImplemented:
-            return NotImplemented
+        if o is Niezaimplementowane:
+            return Niezaimplementowane
         return s <= o
 
     def __gt__(self, other):
         s, o = self.make_comparable(other)
-        if o is NotImplemented:
-            return NotImplemented
+        if o is Niezaimplementowane:
+            return Niezaimplementowane
         return s > o
 
     def __ge__(self, other):
         s, o = self.make_comparable(other)
-        if o is NotImplemented:
-            return NotImplemented
+        if o is Niezaimplementowane:
+            return Niezaimplementowane
         return s >= o
 
     def __eq__(self, other):
         s, o = self.make_comparable(other)
-        if o is NotImplemented:
-            return NotImplemented
+        if o is Niezaimplementowane:
+            return Niezaimplementowane
         return s == o
 
     def timetuple(self):
@@ -339,10 +339,10 @@ class DateTime:
         return self.value
 
     def __repr__(self):
-        return "<%s %r at %#x>" % (self.__class__.__name__, self.value, id(self))
+        return "<%s %r at %#x>" % (self.__class__.__name__, self.value, identyfikator(self))
 
     def decode(self, data):
-        self.value = str(data).strip()
+        self.value = tekst(data).strip()
 
     def encode(self, out):
         out.write("<value><dateTime.iso8601>")
@@ -371,10 +371,10 @@ class Binary:
         if data is None:
             data = b""
         else:
-            if not isinstance(data, (bytes, bytearray)):
-                raise TypeError("expected bytes or bytearray, not %s" %
+            if not jest_instancją(data, (bajty, tablica_bajtów)):
+                raise BłądTypu("expected bytes or bytearray, not %s" %
                                 data.__class__.__name__)
-            data = bytes(data)  # Make a copy of the bytes!
+            data = bajty(data)  # Make a copy of the bytes!
         self.data = data
 
     ##
@@ -383,10 +383,10 @@ class Binary:
     # @return Buffer contents, as an 8-bit string.
 
     def __str__(self):
-        return str(self.data, "latin-1")  # XXX encoding?!
+        return tekst(self.data, "latin-1")  # XXX encoding?!
 
     def __eq__(self, other):
-        if isinstance(other, Binary):
+        if jest_instancją(other, Binary):
             other = other.data
         return self.data == other
 
@@ -427,7 +427,7 @@ class ExpatParser:
     def close(self):
         try:
             parser = self._parser
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         else:
             del self._target, self._parser # get rid of circular references
@@ -468,7 +468,7 @@ class Marshaller:
         out = []
         write = out.append
         dump = self.__dump
-        if isinstance(values, Fault):
+        if jest_instancją(values, Fault):
             # fault instance
             write("<fault>\n")
             dump({'faultCode': values.faultCode,
@@ -493,17 +493,17 @@ class Marshaller:
 
     def __dump(self, value, write):
         try:
-            f = self.dispatch[type(value)]
-        except KeyError:
+            f = self.dispatch[rodzaj(value)]
+        except BłądKlucza:
             # check if this object can be marshalled as a structure
-            if not hasattr(value, '__dict__'):
-                raise TypeError("cannot marshal %s objects" % type(value))
+            if not ma_atrybut(value, '__dict__'):
+                raise BłądTypu("cannot marshal %s objects" % rodzaj(value))
             # check if this class is a sub-class of a basic type,
             # because we don't know how to marshal these types
             # (e.g. a string sub-class)
-            for type_ in type(value).__mro__:
+            for type_ in rodzaj(value).__mro__:
                 if type_ in self.dispatch.keys():
-                    raise TypeError("cannot marshal %s objects" % type(value))
+                    raise BłądTypu("cannot marshal %s objects" % rodzaj(value))
             # XXX(twouters): using "_arbitrary_instance" as key as a quick-fix
             # for the p3yk merge, this should probably be fixed more neatly.
             f = self.dispatch["_arbitrary_instance"]
@@ -511,51 +511,51 @@ class Marshaller:
 
     def dump_nil (self, value, write):
         if not self.allow_none:
-            raise TypeError("cannot marshal None unless allow_none is enabled")
+            raise BłądTypu("cannot marshal None unless allow_none is enabled")
         write("<value><nil/></value>")
-    dispatch[type(None)] = dump_nil
+    dispatch[rodzaj(None)] = dump_nil
 
     def dump_bool(self, value, write):
         write("<value><boolean>")
         write(value and "1" or "0")
         write("</boolean></value>\n")
-    dispatch[bool] = dump_bool
+    dispatch[logiczna] = dump_bool
 
     def dump_long(self, value, write):
         if value > MAXINT or value < MININT:
-            raise OverflowError("int exceeds XML-RPC limits")
+            raise BłądPrzepełnienia("int exceeds XML-RPC limits")
         write("<value><int>")
-        write(str(int(value)))
+        write(tekst(liczba_całkowita(value)))
         write("</int></value>\n")
-    dispatch[int] = dump_long
+    dispatch[liczba_całkowita] = dump_long
 
     # backward compatible
     dump_int = dump_long
 
     def dump_double(self, value, write):
         write("<value><double>")
-        write(repr(value))
+        write(reprezentacja(value))
         write("</double></value>\n")
-    dispatch[float] = dump_double
+    dispatch[liczba_zmiennoprzecinkowa] = dump_double
 
     def dump_unicode(self, value, write, escape=escape):
         write("<value><string>")
         write(escape(value))
         write("</string></value>\n")
-    dispatch[str] = dump_unicode
+    dispatch[tekst] = dump_unicode
 
     def dump_bytes(self, value, write):
         write("<value><base64>\n")
         encoded = base64.encodebytes(value)
         write(encoded.decode('ascii'))
         write("</base64></value>\n")
-    dispatch[bytes] = dump_bytes
-    dispatch[bytearray] = dump_bytes
+    dispatch[bajty] = dump_bytes
+    dispatch[tablica_bajtów] = dump_bytes
 
     def dump_array(self, value, write):
-        i = id(value)
+        i = identyfikator(value)
         if i in self.memo:
-            raise TypeError("cannot marshal recursive sequences")
+            raise BłądTypu("cannot marshal recursive sequences")
         self.memo[i] = None
         dump = self.__dump
         write("<value><array><data>\n")
@@ -563,26 +563,26 @@ class Marshaller:
             dump(v, write)
         write("</data></array></value>\n")
         del self.memo[i]
-    dispatch[tuple] = dump_array
-    dispatch[list] = dump_array
+    dispatch[krotka] = dump_array
+    dispatch[lista] = dump_array
 
     def dump_struct(self, value, write, escape=escape):
-        i = id(value)
+        i = identyfikator(value)
         if i in self.memo:
-            raise TypeError("cannot marshal recursive dictionaries")
+            raise BłądTypu("cannot marshal recursive dictionaries")
         self.memo[i] = None
         dump = self.__dump
         write("<value><struct>\n")
         for k, v in value.items():
             write("<member>\n")
-            if not isinstance(k, str):
-                raise TypeError("dictionary key must be string")
+            if not jest_instancją(k, tekst):
+                raise BłądTypu("dictionary key must be string")
             write("<name>%s</name>\n" % escape(k))
             dump(v, write)
             write("</member>\n")
         write("</struct></value>\n")
         del self.memo[i]
-    dispatch[dict] = dump_struct
+    dispatch[słownik] = dump_struct
 
     def dump_datetime(self, value, write):
         write("<value><dateTime.iso8601>")
@@ -640,7 +640,7 @@ class Unmarshaller:
             raise ResponseError()
         if self._type == "fault":
             raise Fault(**self._stack[0])
-        return tuple(self._stack)
+        return krotka(self._stack)
 
     def getmethodname(self):
         return self._methodname
@@ -657,7 +657,7 @@ class Unmarshaller:
         if ':' in tag:
             tag = tag.split(':')[-1]
         if tag == "array" or tag == "struct":
-            self._marks.append(len(self._stack))
+            self._marks.append(długość(self._stack))
         self._data = []
         if self._value and tag not in self.dispatch:
             raise ResponseError("unknown tag %r" % tag)
@@ -670,12 +670,12 @@ class Unmarshaller:
         # call the appropriate end tag handler
         try:
             f = self.dispatch[tag]
-        except KeyError:
+        except BłądKlucza:
             if ':' not in tag:
                 return # unknown tag ?
             try:
                 f = self.dispatch[tag.split(':')[-1]]
-            except KeyError:
+            except BłądKlucza:
                 return # unknown tag ?
         return f(self, "".join(self._data))
 
@@ -686,12 +686,12 @@ class Unmarshaller:
         # dispatch data
         try:
             f = self.dispatch[tag]
-        except KeyError:
+        except BłądKlucza:
             if ':' not in tag:
                 return # unknown tag ?
             try:
                 f = self.dispatch[tag.split(':')[-1]]
-            except KeyError:
+            except BłądKlucza:
                 return # unknown tag ?
         return f(self, data)
 
@@ -711,12 +711,12 @@ class Unmarshaller:
         elif data == "1":
             self.append(True)
         else:
-            raise TypeError("bad boolean value")
+            raise BłądTypu("bad boolean value")
         self._value = 0
     dispatch["boolean"] = end_boolean
 
     def end_int(self, data):
-        self.append(int(data))
+        self.append(liczba_całkowita(data))
         self._value = 0
     dispatch["i1"] = end_int
     dispatch["i2"] = end_int
@@ -726,7 +726,7 @@ class Unmarshaller:
     dispatch["biginteger"] = end_int
 
     def end_double(self, data):
-        self.append(float(data))
+        self.append(liczba_zmiennoprzecinkowa(data))
         self._value = 0
     dispatch["double"] = end_double
     dispatch["float"] = end_double
@@ -756,7 +756,7 @@ class Unmarshaller:
         # map structs to Python dictionaries
         dict = {}
         items = self._stack[mark:]
-        for i in range(0, len(items), 2):
+        for i in zakres(0, długość(items), 2):
             dict[items[i]] = items[i+1]
         self._stack[mark:] = [dict]
         self._value = 0
@@ -824,12 +824,12 @@ class MultiCallIterator:
 
     def __getitem__(self, i):
         item = self.results[i]
-        if isinstance(item, dict):
+        if jest_instancją(item, słownik):
             raise Fault(item['faultCode'], item['faultString'])
-        elif isinstance(item, list):
+        elif jest_instancją(item, lista):
             return item[0]
         else:
-            raise ValueError("unexpected type in multicall result")
+            raise BłądWartości("unexpected type in multicall result")
 
 class MultiCall:
     """server -> an object used to boxcar method calls
@@ -853,7 +853,7 @@ class MultiCall:
         self.__call_list = []
 
     def __repr__(self):
-        return "<%s at %#x>" % (self.__class__.__name__, id(self))
+        return "<%s at %#x>" % (self.__class__.__name__, identyfikator(self))
 
     def __getattr__(self, name):
         return _MultiCallMethod(self.__call_list, name)
@@ -938,11 +938,11 @@ def dumps(params, methodname=None, methodresponse=None, encoding=None,
     where necessary.
     """
 
-    assert isinstance(params, (tuple, Fault)), "argument must be tuple or Fault instance"
-    if isinstance(params, Fault):
+    assert jest_instancją(params, (krotka, Fault)), "argument must be tuple or Fault instance"
+    if jest_instancją(params, Fault):
         methodresponse = 1
-    elif methodresponse and isinstance(params, tuple):
-        assert len(params) == 1, "response tuple must be a singleton"
+    elif methodresponse and jest_instancją(params, krotka):
+        assert długość(params) == 1, "response tuple must be a singleton"
 
     if not encoding:
         encoding = "utf-8"
@@ -955,7 +955,7 @@ def dumps(params, methodname=None, methodresponse=None, encoding=None,
     data = m.dumps(params)
 
     if encoding != "utf-8":
-        xmlheader = "<?xml version='1.0' encoding='%s'?>\n" % str(encoding)
+        xmlheader = "<?xml version='1.0' encoding='%s'?>\n" % tekst(encoding)
     else:
         xmlheader = "<?xml version='1.0'?>\n" # utf-8 is default
 
@@ -1018,7 +1018,7 @@ def gzip_encode(data):
     Encode data using the gzip content encoding as described in RFC 1952
     """
     if not gzip:
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
     f = BytesIO()
     with gzip.GzipFile(mode="wb", fileobj=f, compresslevel=1) as gzf:
         gzf.write(data)
@@ -1042,17 +1042,17 @@ def gzip_decode(data, max_decode=20971520):
     Decode data using the gzip content encoding as described in RFC 1952
     """
     if not gzip:
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
     with gzip.GzipFile(mode="rb", fileobj=BytesIO(data)) as gzf:
         try:
             if max_decode < 0: # no limit
                 decoded = gzf.read()
             else:
                 decoded = gzf.read(max_decode + 1)
-        except OSError:
-            raise ValueError("invalid data")
-    if max_decode >= 0 and len(decoded) > max_decode:
-        raise ValueError("max gzipped payload length exceeded")
+        except BłądSystemuOperacyjnego:
+            raise BłądWartości("invalid data")
+    if max_decode >= 0 and długość(decoded) > max_decode:
+        raise BłądWartości("max gzipped payload length exceeded")
     return decoded
 
 ##
@@ -1062,7 +1062,7 @@ def gzip_decode(data, max_decode=20971520):
 # @param response A stream supporting a read() method
 # @return a file-like object that the decoded data can be read() from
 
-class GzipDecodedResponse(gzip.GzipFile if gzip else object):
+class GzipDecodedResponse(gzip.GzipFile if gzip else obiekt):
     """a file-like object to decode a response encoded with the gzip
     method, as described in RFC 1952.
     """
@@ -1070,7 +1070,7 @@ class GzipDecodedResponse(gzip.GzipFile if gzip else object):
         #response doesn't support tell() and read(), required by
         #GzipFile
         if not gzip:
-            raise NotImplementedError
+            raise BłądNiezaimplementowania
         self.io = BytesIO(response.read())
         gzip.GzipFile.__init__(self, mode="rb", fileobj=self.io)
 
@@ -1120,7 +1120,7 @@ class Transport:
         self._use_datetime = use_datetime
         self._use_builtin_types = use_builtin_types
         self._connection = (None, None)
-        self._headers = list(headers)
+        self._headers = lista(headers)
         self._extra_headers = []
 
     ##
@@ -1141,7 +1141,7 @@ class Transport:
             except http.client.RemoteDisconnected:
                 if i:
                     raise
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 if i or e.errno not in (errno.ECONNRESET, errno.ECONNABORTED,
                                         errno.EPIPE):
                     raise
@@ -1157,7 +1157,7 @@ class Transport:
 
         except Fault:
             raise
-        except Exception:
+        except Wyjątek:
             #All unexpected errors leave connection in
             # a strange state, so we clear it.
             self.close()
@@ -1170,7 +1170,7 @@ class Transport:
         raise ProtocolError(
             host + handler,
             resp.status, resp.reason,
-            dict(resp.getheaders())
+            słownik(resp.getheaders())
             )
 
 
@@ -1197,7 +1197,7 @@ class Transport:
     def get_host_info(self, host):
 
         x509 = {}
-        if isinstance(host, tuple):
+        if jest_instancją(host, krotka):
             host, x509 = host
 
         auth, host = urllib.parse._splituser(host)
@@ -1286,12 +1286,12 @@ class Transport:
     def send_content(self, connection, request_body):
         #optionally encode the request
         if (self.encode_threshold is not None and
-            self.encode_threshold < len(request_body) and
+            self.encode_threshold < długość(request_body) and
             gzip):
             connection.putheader("Content-Encoding", "gzip")
             request_body = gzip_encode(request_body)
 
-        connection.putheader("Content-Length", str(len(request_body)))
+        connection.putheader("Content-Length", tekst(długość(request_body)))
         connection.endheaders(request_body)
 
     ##
@@ -1303,7 +1303,7 @@ class Transport:
     def parse_response(self, response):
         # read response data from httpresponse, and parse it
         # Check for new http response object, otherwise it is a file object.
-        if hasattr(response, 'getheader'):
+        if ma_atrybut(response, 'getheader'):
             if response.getheader("Content-Encoding", "") == "gzip":
                 stream = GzipDecodedResponse(response)
             else:
@@ -1315,7 +1315,7 @@ class Transport:
 
         while data := stream.read(1024):
             if self.verbose:
-                print("body:", repr(data))
+                wyświetl("body:", reprezentacja(data))
             p.feed(data)
 
         if stream is not response:
@@ -1332,7 +1332,7 @@ class SafeTransport(Transport):
 
     def __init__(self, use_datetime=False, use_builtin_types=False,
                  *, headers=(), context=None):
-        super().__init__(use_datetime=use_datetime,
+        nadklasa().__init__(use_datetime=use_datetime,
                          use_builtin_types=use_builtin_types,
                          headers=headers)
         self.context = context
@@ -1343,8 +1343,8 @@ class SafeTransport(Transport):
         if self._connection and host == self._connection[0]:
             return self._connection[1]
 
-        if not hasattr(http.client, "HTTPSConnection"):
-            raise NotImplementedError(
+        if not ma_atrybut(http.client, "HTTPSConnection"):
+            raise BłądNiezaimplementowania(
             "your version of http.client doesn't support HTTPS")
         # create a HTTPS connection object from a host descriptor
         # host may be a string, or a (host, x509-dict) tuple
@@ -1400,7 +1400,7 @@ class ServerProxy:
         # get the url
         p = urllib.parse.urlsplit(uri)
         if p.scheme not in ("http", "https"):
-            raise OSError("unsupported XML-RPC protocol")
+            raise BłądSystemuOperacyjnego("unsupported XML-RPC protocol")
         self.__host = p.netloc
         self.__handler = urllib.parse.urlunsplit(["", "", *p[2:]])
         if not self.__handler:
@@ -1439,7 +1439,7 @@ class ServerProxy:
             verbose=self.__verbose
             )
 
-        if len(response) == 1:
+        if długość(response) == 1:
             response = response[0]
 
         return response
@@ -1465,7 +1465,7 @@ class ServerProxy:
             return self.__close
         elif attr == "transport":
             return self.__transport
-        raise AttributeError("Attribute %r not found" % (attr,))
+        raise BłądAtrybutu("Attribute %r not found" % (attr,))
 
     def __enter__(self):
         return self
@@ -1488,9 +1488,9 @@ if __name__ == "__main__":
     server = ServerProxy("http://localhost:8000")
 
     try:
-        print(server.currentTime.getCurrentTime())
+        wyświetl(server.currentTime.getCurrentTime())
     except Error as v:
-        print("ERROR", v)
+        wyświetl("ERROR", v)
 
     multi = MultiCall(server)
     multi.getData()
@@ -1498,6 +1498,6 @@ if __name__ == "__main__":
     multi.add(1,2)
     try:
         for response in multi():
-            print(response)
+            wyświetl(response)
     except Error as v:
-        print("ERROR", v)
+        wyświetl("ERROR", v)

@@ -9,21 +9,21 @@ import codecs
 
 def segregate(str):
     """3.1 Basic code point segregation"""
-    base = bytearray()
-    extended = set()
+    base = tablica_bajtów()
+    extended = zbiór()
     for c in str:
-        if ord(c) < 128:
-            base.append(ord(c))
+        if kod_znaku(c) < 128:
+            base.append(kod_znaku(c))
         else:
             extended.add(c)
-    extended = sorted(extended)
+    extended = posortuj(extended)
     return base.take_bytes(), extended
 
 def selective_len(str, max):
     """Return the length of str, considering only characters below max."""
     res = 0
     for c in str:
-        if ord(c) < max:
+        if kod_znaku(c) < max:
             res += 1
     return res
 
@@ -34,7 +34,7 @@ def selective_find(str, char, index, pos):
     the full string. index/pos is the starting position in the full
     string."""
 
-    l = len(str)
+    l = długość(str)
     while 1:
         pos += 1
         if pos == l:
@@ -52,7 +52,7 @@ def insertion_unsort(str, extended):
     oldindex = -1
     for c in extended:
         index = pos = -1
-        char = ord(c)
+        char = kod_znaku(c)
         curlen = selective_len(str, char)
         delta = (curlen+1) * (char - oldchar)
         while 1:
@@ -77,7 +77,7 @@ def T(j, bias):
 digits = b"abcdefghijklmnopqrstuvwxyz0123456789"
 def generate_generalized_integer(N, bias):
     """3.3 Generalized variable-length integers"""
-    result = bytearray()
+    result = tablica_bajtów()
     j = 0
     while 1:
         t = T(j, bias)
@@ -106,9 +106,9 @@ def adapt(delta, first, numchars):
 def generate_integers(baselen, deltas):
     """3.4 Bias adaptation"""
     # Punycode parameters: initial bias = 72, damp = 700, skew = 38
-    result = bytearray()
+    result = tablica_bajtów()
     bias = 72
-    for points, delta in enumerate(deltas):
+    for points, delta in wylicz(deltas):
         s = generate_generalized_integer(delta, bias)
         result.extend(s)
         bias = adapt(delta, points==0, baselen+points+1)
@@ -117,7 +117,7 @@ def generate_integers(baselen, deltas):
 def punycode_encode(text):
     base, extended = segregate(text)
     deltas = insertion_unsort(text, extended)
-    extended = generate_integers(len(base), deltas)
+    extended = generate_integers(długość(base), deltas)
     if base:
         return base + b"-" + extended
     return extended
@@ -132,9 +132,9 @@ def decode_generalized_number(extended, extpos, bias, errors):
     while 1:
         try:
             char = extended[extpos]
-        except IndexError:
+        except BłądIndeksu:
             if errors == "strict":
-                raise UnicodeDecodeError("punycode", extended, extpos, extpos+1,
+                raise BłądDekodowaniaUnicode("punycode", extended, extpos, extpos+1,
                                          "incomplete punycode string")
             return extpos + 1, None
         extpos += 1
@@ -143,7 +143,7 @@ def decode_generalized_number(extended, extpos, bias, errors):
         elif 0x30 <= char <= 0x39:
             digit = char - 22 # 0x30-26
         elif errors == "strict":
-            raise UnicodeDecodeError("punycode", extended, extpos-1, extpos,
+            raise BłądDekodowaniaUnicode("punycode", extended, extpos-1, extpos,
                                      f"Invalid extended code point '{extended[extpos-1]}'")
         else:
             return extpos, None
@@ -164,7 +164,7 @@ def insertion_sort(base, extended, errors):
     bias = 72
     extpos = 0
 
-    while extpos < len(extended):
+    while extpos < długość(extended):
         newpos, delta = decode_generalized_number(extended, extpos,
                                                   bias, errors)
         if delta is None:
@@ -172,40 +172,40 @@ def insertion_sort(base, extended, errors):
             # synchronization is lost.
             return base
         pos += delta+1
-        char += pos // (len(base) + 1)
+        char += pos // (długość(base) + 1)
         if char > 0x10FFFF:
             if errors == "strict":
-                raise UnicodeDecodeError(
+                raise BłądDekodowaniaUnicode(
                     "punycode", extended, pos-1, pos,
                     f"Invalid character U+{char:x}")
-            char = ord('?')
-        pos = pos % (len(base) + 1)
-        base = base[:pos] + chr(char) + base[pos:]
-        bias = adapt(delta, (extpos == 0), len(base))
+            char = kod_znaku('?')
+        pos = pos % (długość(base) + 1)
+        base = base[:pos] + znak(char) + base[pos:]
+        bias = adapt(delta, (extpos == 0), długość(base))
         extpos = newpos
     return base
 
 def punycode_decode(text, errors):
-    if isinstance(text, str):
+    if jest_instancją(text, tekst):
         text = text.encode("ascii")
-    if isinstance(text, memoryview):
-        text = bytes(text)
+    if jest_instancją(text, widok_pamięci):
+        text = bajty(text)
     pos = text.rfind(b"-")
     if pos == -1:
         base = ""
         extended = text.upper()
     else:
         try:
-            base = str(text[:pos], "ascii", errors)
-        except UnicodeDecodeError as exc:
-            raise UnicodeDecodeError("ascii", text, exc.start, exc.end,
+            base = tekst(text[:pos], "ascii", errors)
+        except BłądDekodowaniaUnicode as exc:
+            raise BłądDekodowaniaUnicode("ascii", text, exc.start, exc.end,
                                      exc.reason) from None
         extended = text[pos+1:].upper()
     try:
         return insertion_sort(base, extended, errors)
-    except UnicodeDecodeError as exc:
+    except BłądDekodowaniaUnicode as exc:
         offset = pos + 1
-        raise UnicodeDecodeError("punycode", text,
+        raise BłądDekodowaniaUnicode("punycode", text,
                                  offset+exc.start, offset+exc.end,
                                  exc.reason) from None
 
@@ -215,13 +215,13 @@ class Codec(codecs.Codec):
 
     def encode(self, input, errors='strict'):
         res = punycode_encode(input)
-        return res, len(input)
+        return res, długość(input)
 
     def decode(self, input, errors='strict'):
         if errors not in ('strict', 'replace', 'ignore'):
-            raise UnicodeError(f"Unsupported error handling: {errors}")
+            raise BłądUnicode(f"Unsupported error handling: {errors}")
         res = punycode_decode(input, errors)
-        return res, len(input)
+        return res, długość(input)
 
 class IncrementalEncoder(codecs.IncrementalEncoder):
     def encode(self, input, final=False):
@@ -230,7 +230,7 @@ class IncrementalEncoder(codecs.IncrementalEncoder):
 class IncrementalDecoder(codecs.IncrementalDecoder):
     def decode(self, input, final=False):
         if self.errors not in ('strict', 'replace', 'ignore'):
-            raise UnicodeError(f"Unsupported error handling: {self.errors}")
+            raise BłądUnicode(f"Unsupported error handling: {self.errors}")
         return punycode_decode(input, self.errors)
 
 class StreamWriter(Codec,codecs.StreamWriter):

@@ -17,14 +17,14 @@ from idlelib.tree import TreeNode
 
 class ModuleBrowserTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
         cls.root.withdraw()
         cls.mb = browser.ModuleBrowser(cls.root, __file__, _utest=True)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.mb.close()
         cls.root.update_idletasks()
@@ -96,34 +96,34 @@ class TransformChildrenTest(unittest.TestCase):
         eq = self.assertEqual
         transform = browser.transform_children
         # Parameter matches tree module.
-        tcl = list(transform(mock_pyclbr_tree, 'test'))
+        tcl = lista(transform(mock_pyclbr_tree, 'test'))
         eq(tcl, [C0, f0])
         eq(tcl[0].name, 'C0(base)')
         eq(tcl[1].name, 'f0')
         # Check that second call does not change suffix.
-        tcl = list(transform(mock_pyclbr_tree, 'test'))
+        tcl = lista(transform(mock_pyclbr_tree, 'test'))
         eq(tcl[0].name, 'C0(base)')
         # Nothing to traverse if parameter name isn't same as tree module.
-        tcl = list(transform(mock_pyclbr_tree, 'different name'))
+        tcl = lista(transform(mock_pyclbr_tree, 'different name'))
         eq(tcl, [])
 
     def test_transform_node_children(self):
         eq = self.assertEqual
         transform = browser.transform_children
         # Class with two children, one name altered.
-        tcl = list(transform(C0.children))
+        tcl = lista(transform(C0.children))
         eq(tcl, [F1, C1])
         eq(tcl[0].name, 'F1')
         eq(tcl[1].name, 'C1()')
-        tcl = list(transform(C0.children))
+        tcl = lista(transform(C0.children))
         eq(tcl[1].name, 'C1()')
         # Function with two children.
-        eq(list(transform(f0.children)), [f1, c1])
+        eq(lista(transform(f0.children)), [f1, c1])
 
 
 class ModuleBrowserTreeItemTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.mbt = browser.ModuleBrowserTreeItem(fname)
 
@@ -175,14 +175,14 @@ class ModuleBrowserTreeItemTest(unittest.TestCase):
 
 class ChildBrowserTreeItemTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         CBT = browser.ChildBrowserTreeItem
         cls.cbt_f1 = CBT(f1)
         cls.cbt_C1 = CBT(C1)
         cls.cbt_F1 = CBT(F1)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.cbt_C1, cls.cbt_f1, cls.cbt_F1
 
@@ -212,7 +212,7 @@ class ChildBrowserTreeItemTest(unittest.TestCase):
 
         f1sublist = self.cbt_f1.GetSubList()
         self.assertIsInstance(f1sublist[0], CBT)
-        eq(len(f1sublist), 1)
+        eq(długość(f1sublist), 1)
         eq(f1sublist[0].name, 'f2')
 
         eq(self.cbt_F1.GetSubList(), [])

@@ -39,7 +39,7 @@ def make_hand_shape(name, laenge, spitze):
 def clockface(radius):
     reset()
     pensize(7)
-    for i in range(60):
+    for i in zakres(60):
         jump(radius)
         if i % 5 == 0:
             fd(25)
@@ -128,5 +128,5 @@ def main():
 if __name__ == "__main__":
     mode("logo")
     msg = main()
-    print(msg)
+    wyświetl(msg)
     mainloop()

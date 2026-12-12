@@ -14,7 +14,7 @@ import re
 
 # Reason last statement is continued (or C_NONE if it's not).
 (C_NONE, C_BACKSLASH, C_STRING_FIRST_LINE,
- C_STRING_NEXT_LINES, C_BRACKET) = range(5)
+ C_STRING_NEXT_LINES, C_BRACKET) = zakres(5)
 
 # Find what looks like the start of a popular statement.
 
@@ -104,7 +104,7 @@ _chew_ordinaryre = re.compile(r"""
 """, re.VERBOSE).match
 
 
-class ParseMap(dict):
+class ParseMap(słownik):
     r"""Dict subclass that maps anything not in dict to 'x'.
 
     This is designed to be used with str.translate in study1.
@@ -121,10 +121,10 @@ class ParseMap(dict):
 
 
 # Map all ascii to 120 to avoid __missing__ call, then replace some.
-trans = ParseMap.fromkeys(range(128), 120)
-trans.update((ord(c), ord('(')) for c in "({[")  # open brackets => '(';
-trans.update((ord(c), ord(')')) for c in ")}]")  # close brackets => ')'.
-trans.update((ord(c), ord(c)) for c in "\"'\\\n#")  # Keep these.
+trans = ParseMap.fromkeys(zakres(128), 120)
+trans.update((kod_znaku(c), kod_znaku('(')) for c in "({[")  # open brackets => '(';
+trans.update((kod_znaku(c), kod_znaku(')')) for c in ")}]")  # close brackets => ')'.
+trans.update((kod_znaku(c), kod_znaku(c)) for c in "\"'\\\n#")  # Keep these.
 
 
 class Parser:
@@ -134,7 +134,7 @@ class Parser:
         self.tabwidth = tabwidth
 
     def set_code(self, s):
-        assert len(s) == 0 or s[-1] == '\n'
+        assert długość(s) == 0 or s[-1] == '\n'
         self.code = s
         self.study_level = 0
 
@@ -156,8 +156,8 @@ class Parser:
         # Peek back from the end for a good place to start,
         # but don't try too often; pos will be left None, or
         # bumped to a legitimate synch point.
-        limit = len(code)
-        for tries in range(5):
+        limit = długość(code)
+        for tries in zakres(5):
             i = code.rfind(":\n", 0, limit)
             if i < 0:
                 break
@@ -231,7 +231,7 @@ class Parser:
         level = lno = 0     # level is nesting level; lno is line number
         self.goodlines = goodlines = [0]
         push_good = goodlines.append
-        i, n = 0, len(code)
+        i, n = 0, długość(code)
         while i < n:
             ch = code[i]
             i = i+1
@@ -263,7 +263,7 @@ class Parser:
                 if code[i-1:i+2] == quote * 3:
                     quote = quote * 3
                 firstlno = lno
-                w = len(quote) - 1
+                w = długość(quote) - 1
                 i = i+w
                 while i < n:
                     ch = code[i]
@@ -363,14 +363,14 @@ class Parser:
 
         # Set p and q to slice indices of last interesting stmt.
         code, goodlines = self.code, self.goodlines
-        i = len(goodlines) - 1  # Index of newest line.
-        p = len(code)  # End of goodlines[i]
+        i = długość(goodlines) - 1  # Index of newest line.
+        p = długość(code)  # End of goodlines[i]
         while i:
             assert p
             # Make p be the index of the stmt at line number goodlines[i].
             # Move p back to the stmt at line number goodlines[i-1].
             q = p
-            for nothing in range(goodlines[i-1], goodlines[i]):
+            for nothing in zakres(goodlines[i-1], goodlines[i]):
                 # tricky: sets p to 0 if no preceding newline
                 p = code.rfind('\n', 0, p-1) + 1
             # The stmt code[p:q] isn't a continuation, but may be blank
@@ -411,7 +411,7 @@ class Parser:
 
             if ch in "([{":
                 push_stack(p)
-                bracketing.append((p, len(stack)))
+                bracketing.append((p, długość(stack)))
                 lastch = ch
                 p = p+1
                 continue
@@ -421,7 +421,7 @@ class Parser:
                     del stack[-1]
                 lastch = ch
                 p = p+1
-                bracketing.append((p, len(stack)))
+                bracketing.append((p, długość(stack)))
                 continue
 
             if ch == '"' or ch == "'":
@@ -432,18 +432,18 @@ class Parser:
                 # strings to a couple of characters per line.  study1
                 # also needed to keep track of newlines, and we don't
                 # have to.
-                bracketing.append((p, len(stack)+1))
+                bracketing.append((p, długość(stack)+1))
                 lastch = ch
                 p = _match_stringre(code, p, q).end()
-                bracketing.append((p, len(stack)))
+                bracketing.append((p, długość(stack)))
                 continue
 
             if ch == '#':
                 # consume comment and trailing newline
-                bracketing.append((p, len(stack)+1))
+                bracketing.append((p, długość(stack)+1))
                 p = code.find('\n', p, q) + 1
                 assert p > 0
-                bracketing.append((p, len(stack)))
+                bracketing.append((p, długość(stack)))
                 continue
 
             assert ch == '\\'
@@ -458,7 +458,7 @@ class Parser:
 
         self.lastch = lastch
         self.lastopenbracketpos = stack[-1] if stack else None
-        self.stmt_bracketing = tuple(bracketing)
+        self.stmt_bracketing = krotka(bracketing)
 
     def compute_bracket_indent(self):
         """Return number of spaces the next line should be indented.
@@ -469,7 +469,7 @@ class Parser:
         assert self.continuation == C_BRACKET
         j = self.lastopenbracketpos
         code = self.code
-        n = len(code)
+        n = długość(code)
         origi = i = code.rfind('\n', 0, j) + 1
         j = j+1     # one beyond open bracket
         # find first list item; set i to start of its line
@@ -489,7 +489,7 @@ class Parser:
             while code[j] in " \t":
                 j = j+1
             extra = self.indentwidth
-        return len(code[i:j].expandtabs(self.tabwidth)) + extra
+        return długość(code[i:j].expandtabs(self.tabwidth)) + extra
 
     def get_num_lines_in_stmt(self):
         """Return number of physical lines in last stmt.
@@ -555,7 +555,7 @@ class Parser:
             while code[i] not in " \t\n":
                 i = i+1
 
-        return len(code[self.stmt_start:i].expandtabs(\
+        return długość(code[self.stmt_start:i].expandtabs(\
                                      self.tabwidth)) + 1
 
     def get_base_indent_string(self):

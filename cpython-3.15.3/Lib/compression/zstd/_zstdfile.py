@@ -11,9 +11,9 @@ _MODE_WRITE = 2
 
 
 def _nbytes(dat, /):
-    if isinstance(dat, (bytes, bytearray)):
-        return len(dat)
-    with memoryview(dat) as mv:
+    if jest_instancją(dat, (bajty, tablica_bajtów)):
+        return długość(dat)
+    with widok_pamięci(dat) as mv:
         return mv.nbytes
 
 
@@ -55,33 +55,33 @@ class ZstdFile(_streams.BaseStream):
         self._mode = _MODE_CLOSED
         self._buffer = None
 
-        if not isinstance(mode, str):
-            raise ValueError('mode must be a str')
-        if options is not None and not isinstance(options, dict):
-            raise TypeError('options must be a dict or None')
+        if not jest_instancją(mode, tekst):
+            raise BłądWartości('mode must be a str')
+        if options is not None and not jest_instancją(options, słownik):
+            raise BłądTypu('options must be a dict or None')
         mode = mode.removesuffix('b')  # handle rb, wb, xb, ab
         if mode == 'r':
             if level is not None:
-                raise TypeError('level is illegal in read mode')
+                raise BłądTypu('level is illegal in read mode')
             self._mode = _MODE_READ
         elif mode in {'w', 'a', 'x'}:
-            if level is not None and not isinstance(level, int):
-                raise TypeError('level must be int or None')
+            if level is not None and not jest_instancją(level, liczba_całkowita):
+                raise BłądTypu('level must be int or None')
             self._mode = _MODE_WRITE
             self._compressor = ZstdCompressor(level=level, options=options,
                                               zstd_dict=zstd_dict)
             self._pos = 0
         else:
-            raise ValueError(f'Invalid mode: {mode!r}')
+            raise BłądWartości(f'Invalid mode: {mode!r}')
 
-        if isinstance(file, (str, bytes, PathLike)):
+        if jest_instancją(file, (tekst, bajty, PathLike)):
             self._fp = io.open(file, f'{mode}b')
             self._close_fp = True
-        elif ((mode == 'r' and hasattr(file, 'read'))
-                or (mode != 'r' and hasattr(file, 'write'))):
+        elif ((mode == 'r' and ma_atrybut(file, 'read'))
+                or (mode != 'r' and ma_atrybut(file, 'write'))):
             self._fp = file
         else:
-            raise TypeError('file must be a file-like object '
+            raise BłądTypu('file must be a file-like object '
                             'or a str, bytes, or PathLike object')
 
         if self._mode == _MODE_READ:
@@ -103,7 +103,7 @@ class ZstdFile(_streams.BaseStream):
             return
         try:
             if self._mode == _MODE_READ:
-                if getattr(self, '_buffer', None):
+                if pobierz_atrybut(self, '_buffer', None):
                     self._buffer.close()
                     self._buffer = None
             elif self._mode == _MODE_WRITE:
@@ -150,7 +150,7 @@ class ZstdFile(_streams.BaseStream):
             return
         self._check_not_closed()
         if mode not in {self.FLUSH_BLOCK, self.FLUSH_FRAME}:
-            raise ValueError('Invalid mode argument, expected either '
+            raise BłądWartości('Invalid mode argument, expected either '
                              'ZstdFile.FLUSH_FRAME or '
                              'ZstdFile.FLUSH_BLOCK')
         if self._compressor.last_mode == mode:
@@ -158,7 +158,7 @@ class ZstdFile(_streams.BaseStream):
         # Flush zstd block/frame, and write.
         data = self._compressor.flush(mode)
         self._fp.write(data)
-        if hasattr(self._fp, 'flush'):
+        if ma_atrybut(self._fp, 'flush'):
             self._fp.flush()
 
     def read(self, size=-1):
@@ -249,7 +249,7 @@ class ZstdFile(_streams.BaseStream):
         self._check_can_read()
         if ret := self._buffer.readline():
             return ret
-        raise StopIteration
+        raise ZatrzymanieIteracji
 
     def tell(self):
         """Return the current file position."""
@@ -264,16 +264,16 @@ class ZstdFile(_streams.BaseStream):
         self._check_not_closed()
         return self._fp.fileno()
 
-    @property
+    @właściwość
     def name(self):
         self._check_not_closed()
         return self._fp.name
 
-    @property
+    @właściwość
     def mode(self):
         return 'wb' if self._mode == _MODE_WRITE else 'rb'
 
-    @property
+    @właściwość
     def closed(self):
         """True if this file is closed."""
         return self._mode == _MODE_CLOSED
@@ -329,14 +329,14 @@ def open(file, /, mode='rb', *, level=None, options=None, zstd_dict=None,
 
     if text_mode:
         if 'b' in mode:
-            raise ValueError(f'Invalid mode: {mode!r}')
+            raise BłądWartości(f'Invalid mode: {mode!r}')
     else:
         if encoding is not None:
-            raise ValueError('Argument "encoding" not supported in binary mode')
+            raise BłądWartości('Argument "encoding" not supported in binary mode')
         if errors is not None:
-            raise ValueError('Argument "errors" not supported in binary mode')
+            raise BłądWartości('Argument "errors" not supported in binary mode')
         if newline is not None:
-            raise ValueError('Argument "newline" not supported in binary mode')
+            raise BłądWartości('Argument "newline" not supported in binary mode')
 
     binary_file = ZstdFile(file, mode, level=level, options=options,
                            zstd_dict=zstd_dict)

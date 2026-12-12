@@ -49,7 +49,7 @@ class FakeEvent:
 class DndTest(AbstractTkTest, unittest.TestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.canvas = tkinter.Canvas(self.root)
         self.canvas.pack()
         # on_motion() locates the target with winfo_containing().  Bypass that
@@ -65,9 +65,9 @@ class DndTest(AbstractTkTest, unittest.TestCase):
         # recursion guard is a name-mangled attribute on the root.
         try:
             del self.root._DndHandler__dnd
-        except AttributeError:
+        except BłądAtrybutu:
             pass
-        super().tearDown()
+        nadklasa().tearDown()
 
     def test_drag_and_drop(self):
         handler = dnd.dnd_start(self.source, FakeEvent(self.canvas))
@@ -115,9 +115,9 @@ class DndTest(AbstractTkTest, unittest.TestCase):
         handler = dnd.dnd_start(self.source, FakeEvent(self.canvas))
         # The drag cursor is shown while dragging, the original restored after.
         self.assertEqual(handler.save_cursor, 'watch')
-        self.assertEqual(str(self.canvas['cursor']), 'hand2')
+        self.assertEqual(tekst(self.canvas['cursor']), 'hand2')
         handler.cancel()
-        self.assertEqual(str(self.canvas['cursor']), 'watch')
+        self.assertEqual(tekst(self.canvas['cursor']), 'watch')
 
     def test_bindings_added_and_removed(self):
         handler = dnd.dnd_start(self.source, FakeEvent(self.canvas))

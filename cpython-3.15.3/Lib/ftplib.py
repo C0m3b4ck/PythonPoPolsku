@@ -54,7 +54,7 @@ MAXLINE = 8192
 
 
 # Exception raised when an error or invalid response is received
-class Error(Exception): pass
+class Error(Wyjątek): pass
 class error_reply(Error): pass          # unexpected [123]xx reply
 class error_temp(Error): pass           # 4xx errors
 class error_perm(Error): pass           # 5xx errors
@@ -63,7 +63,7 @@ class error_proto(Error): pass          # response does not begin with [1-5]
 
 # All exceptions (hopefully) that may be raised here and that aren't
 # (always) programming errors on our side
-all_errors = (Error, OSError, EOFError)
+all_errors = (Error, BłądSystemuOperacyjnego, BłądKońcaPliku)
 
 
 # Line terminators (we always output CRLF, but accept any of CRLF, CR, LF)
@@ -130,7 +130,7 @@ class FTP:
         if self.sock is not None:
             try:
                 self.quit()
-            except (OSError, EOFError):
+            except (BłądSystemuOperacyjnego, BłądKońcaPliku):
                 pass
             finally:
                 if self.sock is not None:
@@ -151,7 +151,7 @@ class FTP:
         if timeout != -999:
             self.timeout = timeout
         if self.timeout is not None and not self.timeout:
-            raise ValueError('Non-blocking socket (timeout=0) is not supported')
+            raise BłądWartości('Non-blocking socket (timeout=0) is not supported')
         if source_address is not None:
             self.source_address = source_address
         sys.audit("ftplib.connect", self, self.host, self.port)
@@ -166,7 +166,7 @@ class FTP:
         '''Get the welcome message from the server.
         (this is read and squirreled away by connect())'''
         if self.debugging:
-            print('*welcome*', self.sanitize(self.welcome))
+            wyświetl('*welcome*', self.sanitize(self.welcome))
         return self.welcome
 
     def set_debuglevel(self, level):
@@ -187,35 +187,35 @@ class FTP:
     # Internal: "sanitize" a string for printing
     def sanitize(self, s):
         if s[:5] in {'pass ', 'PASS '}:
-            i = len(s.rstrip('\r\n'))
+            i = długość(s.rstrip('\r\n'))
             s = s[:5] + '*'*(i-5) + s[i:]
-        return repr(s)
+        return reprezentacja(s)
 
     # Internal: send one line to the server, appending CRLF
     def putline(self, line):
         if '\r' in line or '\n' in line:
-            raise ValueError('an illegal newline character should not be contained')
+            raise BłądWartości('an illegal newline character should not be contained')
         sys.audit("ftplib.sendcmd", self, line)
         line = line + CRLF
         if self.debugging > 1:
-            print('*put*', self.sanitize(line))
+            wyświetl('*put*', self.sanitize(line))
         self.sock.sendall(line.encode(self.encoding))
 
     # Internal: send one command to the server (through putline())
     def putcmd(self, line):
-        if self.debugging: print('*cmd*', self.sanitize(line))
+        if self.debugging: wyświetl('*cmd*', self.sanitize(line))
         self.putline(line)
 
     # Internal: return one line from the server, stripping CRLF.
     # Raise EOFError if the connection is closed
     def getline(self):
         line = self.file.readline(self.maxline + 1)
-        if len(line) > self.maxline:
+        if długość(line) > self.maxline:
             raise Error("got more than %d bytes" % self.maxline)
         if self.debugging > 1:
-            print('*get*', self.sanitize(line))
+            wyświetl('*get*', self.sanitize(line))
         if not line:
-            raise EOFError
+            raise BłądKońcaPliku
         if line[-2:] == CRLF:
             line = line[:-2]
         elif line[-1:] in CRLF:
@@ -243,7 +243,7 @@ class FTP:
     def getresp(self):
         resp = self.getmultiline()
         if self.debugging:
-            print('*resp*', self.sanitize(resp))
+            wyświetl('*resp*', self.sanitize(resp))
         self.lastresp = resp[:3]
         c = resp[:1]
         if c in {'1', '2', '3'}:
@@ -268,7 +268,7 @@ class FTP:
         tried.  Instead, just send the ABOR command as OOB data.'''
         line = b'ABOR' + B_CRLF
         if self.debugging > 1:
-            print('*put urgent*', self.sanitize(line))
+            wyświetl('*put urgent*', self.sanitize(line))
         self.sock.sendall(line, MSG_OOB)
         resp = self.getmultiline()
         if resp[:3] not in {'426', '225', '226'}:
@@ -290,7 +290,7 @@ class FTP:
         port number.
         '''
         hbytes = host.split('.')
-        pbytes = [repr(port//256), repr(port%256)]
+        pbytes = [reprezentacja(port//256), reprezentacja(port%256)]
         bytes = hbytes + pbytes
         cmd = 'PORT ' + ','.join(bytes)
         return self.voidcmd(cmd)
@@ -304,7 +304,7 @@ class FTP:
             af = 2
         if af == 0:
             raise error_proto('unsupported address family')
-        fields = ['', repr(af), host, repr(port), '']
+        fields = ['', reprezentacja(af), host, reprezentacja(port), '']
         cmd = 'EPRT ' + '|'.join(fields)
         return self.voidcmd(cmd)
 
@@ -437,7 +437,7 @@ class FTP:
             while data := conn.recv(blocksize):
                 callback(data)
             # shutdown ssl layer
-            if _SSLSocket is not None and isinstance(conn, _SSLSocket):
+            if _SSLSocket is not None and jest_instancją(conn, _SSLSocket):
                 conn.unwrap()
         return self.voidresp()
 
@@ -460,10 +460,10 @@ class FTP:
                  conn.makefile('r', encoding=self.encoding) as fp:
             while 1:
                 line = fp.readline(self.maxline + 1)
-                if len(line) > self.maxline:
+                if długość(line) > self.maxline:
                     raise Error("got more than %d bytes" % self.maxline)
                 if self.debugging > 2:
-                    print('*retr*', repr(line))
+                    wyświetl('*retr*', reprezentacja(line))
                 if not line:
                     break
                 if line[-2:] == CRLF:
@@ -472,7 +472,7 @@ class FTP:
                     line = line[:-1]
                 callback(line)
             # shutdown ssl layer
-            if _SSLSocket is not None and isinstance(conn, _SSLSocket):
+            if _SSLSocket is not None and jest_instancją(conn, _SSLSocket):
                 conn.unwrap()
         return self.voidresp()
 
@@ -498,7 +498,7 @@ class FTP:
                 if callback:
                     callback(buf)
             # shutdown ssl layer
-            if _SSLSocket is not None and isinstance(conn, _SSLSocket):
+            if _SSLSocket is not None and jest_instancją(conn, _SSLSocket):
                 conn.unwrap()
         return self.voidresp()
 
@@ -518,7 +518,7 @@ class FTP:
         with self.transfercmd(cmd) as conn:
             while 1:
                 buf = fp.readline(self.maxline + 1)
-                if len(buf) > self.maxline:
+                if długość(buf) > self.maxline:
                     raise Error("got more than %d bytes" % self.maxline)
                 if not buf:
                     break
@@ -529,7 +529,7 @@ class FTP:
                 if callback:
                     callback(buf)
             # shutdown ssl layer
-            if _SSLSocket is not None and isinstance(conn, _SSLSocket):
+            if _SSLSocket is not None and jest_instancją(conn, _SSLSocket):
                 conn.unwrap()
         return self.voidresp()
 
@@ -555,7 +555,7 @@ class FTP:
         LIST command.  (This *should* only be used for a pathname.)'''
         cmd = 'LIST'
         func = None
-        if args[-1:] and not isinstance(args[-1], str):
+        if args[-1:] and not jest_instancją(args[-1], tekst):
             args, func = args[:-1], args[-1]
         for arg in args:
             if arg:
@@ -624,7 +624,7 @@ class FTP:
         resp = self.sendcmd('SIZE ' + filename)
         if resp[:3] == '213':
             s = resp[3:].strip()
-            return int(s)
+            return liczba_całkowita(s)
 
     def mkd(self, dirname):
         '''Make a directory, return its full pathname.'''
@@ -669,7 +669,7 @@ class FTP:
 
 try:
     import ssl
-except ImportError:
+except BłądImportu:
     _SSLSocket = None
 else:
     _SSLSocket = ssl.SSLSocket
@@ -715,18 +715,18 @@ else:
                 context = ssl._create_stdlib_context()
             self.context = context
             self._prot_p = False
-            super().__init__(host, user, passwd, acct,
+            nadklasa().__init__(host, user, passwd, acct,
                              timeout, source_address, encoding=encoding)
 
         def login(self, user='', passwd='', acct='', secure=True):
-            if secure and not isinstance(self.sock, ssl.SSLSocket):
+            if secure and not jest_instancją(self.sock, ssl.SSLSocket):
                 self.auth()
-            return super().login(user, passwd, acct)
+            return nadklasa().login(user, passwd, acct)
 
         def auth(self):
             '''Set up secure control connection by using TLS/SSL.'''
-            if isinstance(self.sock, ssl.SSLSocket):
-                raise ValueError("Already using TLS")
+            if jest_instancją(self.sock, ssl.SSLSocket):
+                raise BłądWartości("Already using TLS")
             if self.context.protocol >= ssl.PROTOCOL_TLS:
                 resp = self.voidcmd('AUTH TLS')
             else:
@@ -737,8 +737,8 @@ else:
 
         def ccc(self):
             '''Switch back to a clear-text control connection.'''
-            if not isinstance(self.sock, ssl.SSLSocket):
-                raise ValueError("not using TLS")
+            if not jest_instancją(self.sock, ssl.SSLSocket):
+                raise BłądWartości("not using TLS")
             resp = self.voidcmd('CCC')
             self.sock = self.sock.unwrap()
             return resp
@@ -768,7 +768,7 @@ else:
         # --- Overridden FTP methods
 
         def ntransfercmd(self, cmd, rest=None):
-            conn, size = super().ntransfercmd(cmd, rest)
+            conn, size = nadklasa().ntransfercmd(cmd, rest)
             if self._prot_p:
                 conn = self.context.wrap_socket(conn,
                                                 server_hostname=self.host)
@@ -784,7 +784,7 @@ else:
             return resp
 
     __all__.append('FTP_TLS')
-    all_errors = (Error, OSError, EOFError, ssl.SSLError)
+    all_errors = (Error, BłądSystemuOperacyjnego, BłądKońcaPliku, ssl.SSLError)
 
 
 _150_re = None
@@ -804,7 +804,7 @@ def parse150(resp):
     m = _150_re.match(resp)
     if not m:
         return None
-    return int(m.group(1))
+    return liczba_całkowita(m.group(1))
 
 
 _227_re = None
@@ -824,7 +824,7 @@ def parse227(resp):
         raise error_proto(resp)
     numbers = m.groups()
     host = '.'.join(numbers[:4])
-    port = (int(numbers[4]) << 8) + int(numbers[5])
+    port = (liczba_całkowita(numbers[4]) << 8) + liczba_całkowita(numbers[5])
     return host, port
 
 
@@ -842,10 +842,10 @@ def parse229(resp, peer):
     if resp[left + 1] != resp[right - 1]:
         raise error_proto(resp)
     parts = resp[left + 1:right].split(resp[left+1])
-    if len(parts) != 5:
+    if długość(parts) != 5:
         raise error_proto(resp)
     host = peer[0]
-    port = int(parts[3])
+    port = liczba_całkowita(parts[3])
     return host, port
 
 
@@ -859,7 +859,7 @@ def parse257(resp):
         return '' # Not compliant to RFC 959, but UNIX ftpd does this
     dirname = ''
     i = 5
-    n = len(resp)
+    n = długość(resp)
     while i < n:
         c = resp[i]
         i = i+1
@@ -873,7 +873,7 @@ def parse257(resp):
 
 def print_line(line):
     '''Default retrlines callback to print a line.'''
-    print(line)
+    wyświetl(line)
 
 
 def ftpcp(source, sourcename, target, targetname = '', type = 'I'):
@@ -922,8 +922,8 @@ def test():
       file      retrieve the file and write it to stdout
     '''
 
-    if len(sys.argv) < 2:
-        print(test.__doc__)
+    if długość(sys.argv) < 2:
+        wyświetl(test.__doc__)
         sys.exit(0)
 
     import netrc
@@ -943,16 +943,16 @@ def test():
     userid = passwd = acct = ''
     try:
         netrcobj = netrc.netrc(rcfile)
-    except OSError:
+    except BłądSystemuOperacyjnego:
         if rcfile is not None:
-            print("Could not open account file -- using anonymous login.",
+            wyświetl("Could not open account file -- using anonymous login.",
                   file=sys.stderr)
     else:
         try:
             userid, acct, passwd = netrcobj.authenticators(host)
-        except (KeyError, TypeError):
+        except (BłądKlucza, BłądTypu):
             # no account for host
-            print("No account -- using anonymous login.", file=sys.stderr)
+            wyświetl("No account -- using anonymous login.", file=sys.stderr)
     ftp.login(userid, passwd, acct)
     for file in sys.argv[2:]:
         if file[:2] == '-l':

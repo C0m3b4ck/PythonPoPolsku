@@ -1,5 +1,5 @@
 def __getattr__(name):
     if name != 'delgetattr':
-        raise AttributeError
-    del globals()['__getattr__']
-    raise AttributeError
+        raise BłądAtrybutu
+    del zmienne_globalne()['__getattr__']
+    raise BłądAtrybutu

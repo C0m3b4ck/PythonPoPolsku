@@ -63,7 +63,7 @@ class RelativeImports:
             if not name.endswith('.__init__'):
                 uncache_names.append(name)
             else:
-                uncache_names.append(name[:-len('.__init__')])
+                uncache_names.append(name[:-długość('.__init__')])
         with util.mock_spec(*create) as importer:
             with util.import_state(meta_path=[importer]):
                 with warnings.catch_warnings():
@@ -138,9 +138,9 @@ class RelativeImports:
     def test_deep_import(self):
         # [deep import]
         create = ['pkg.__init__']
-        for count in range(1,6):
+        for count in zakres(1,6):
             create.append('{0}.pkg{1}.__init__'.format(
-                            create[-1][:-len('.__init__')], count))
+                            create[-1][:-długość('.__init__')], count))
         globals_ = ({'__package__': 'pkg.pkg1.pkg2.pkg3.pkg4.pkg5'},
                     {'__name__': 'pkg.pkg1.pkg2.pkg3.pkg4.pkg5',
                         '__path__': ['blah']})
@@ -157,7 +157,7 @@ class RelativeImports:
                     {'__name__': 'pkg', '__path__': ['blah']})
         def callback(global_):
             self.__import__('pkg')
-            with self.assertRaises(ImportError):
+            with self.assertRaises(BłądImportu):
                 self.__import__('', global_, fromlist=['top_level'],
                                     level=2)
         self.relative_import_test(create, globals_, callback)
@@ -168,14 +168,14 @@ class RelativeImports:
         globals_ = {'__package__': 'pkg'}, {'__name__': 'pkg.module'}
         def callback(global_):
             self.__import__('pkg')
-            with self.assertRaises(ImportError):
+            with self.assertRaises(BłądImportu):
                 self.__import__('', global_, fromlist=['top_level'],
                                     level=2)
         self.relative_import_test(create, globals_, callback)
 
     def test_empty_name_w_level_0(self):
         # [empty name]
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.__import__('')
 
     def test_import_from_different_package(self):
@@ -210,16 +210,16 @@ class RelativeImports:
         # No globals for a relative import is an error.
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            with self.assertRaises(KeyError):
+            with self.assertRaises(BłądKlucza):
                 self.__import__('sys', level=1)
 
     def test_relative_import_no_package(self):
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             self.__import__('a', {'__package__': '', '__spec__': None},
                             level=1)
 
     def test_relative_import_no_package_exists_absolute(self):
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             self.__import__('sys', {'__package__': '', '__spec__': None},
                             level=1)
 
@@ -233,7 +233,7 @@ class RelativeImports:
         with util.uncache(name):
             sys.modules[name] = {}
             with self.assertRaisesRegex(
-                KeyError,
+                BłądKlucza,
                 r"'a\.b+' not in sys\.modules as expected"
             ):
                 __import__(f"{loooong}.c", {"__package__": "a"}, level=1)

@@ -32,14 +32,14 @@ def computerzug(state):
     xored = state[0] ^ state[1] ^ state[2]
     if xored == 0:
         return randommove(state)
-    for z in range(3):
+    for z in zakres(3):
         s = state[z] ^ xored
         if s <= state[z]:
             move = (z, s)
             return move
 
 def randommove(state):
-    m = max(state)
+    m = maksimum(state)
     while True:
         z = random.randint(0,2)
         if state[z] > (m > 1):
@@ -48,7 +48,7 @@ def randommove(state):
     return z, rand
 
 
-class NimModel(object):
+class NimModel(obiekt):
     def __init__(self, game):
         self.game = game
 
@@ -100,7 +100,7 @@ class Stick(turtle.Turtle):
         self.showturtle()
 
     def coords(self, row, col):
-        packet, remainder = divmod(col, 5)
+        packet, remainder = dziel_i_reszta(col, 5)
         x = (3 + 11 * packet + 2 * remainder) * WUNIT
         y = (2 + 3 * row) * HUNIT
         return x - SCREENWIDTH // 2 + WUNIT // 2, SCREENHEIGHT // 2 - y - HUNIT // 2
@@ -111,7 +111,7 @@ class Stick(turtle.Turtle):
         self.game.controller.notify_move(self.row, self.col)
 
 
-class NimView(object):
+class NimView(obiekt):
     def __init__(self, game):
         self.game = game
         self.screen = game.screen
@@ -123,8 +123,8 @@ class NimView(object):
         self.writer.pu()
         self.writer.speed(0)
         self.sticks = {}
-        for row in range(3):
-            for col in range(MAXSTICKS):
+        for row in zakres(3):
+            for col in zakres(MAXSTICKS):
                 self.sticks[(row, col)] = Stick(row, col, game)
         self.display("... a moment please ...")
         self.screen.tracer(True)
@@ -143,11 +143,11 @@ class NimView(object):
 
     def setup(self):
         self.screen.tracer(False)
-        for row in range(3):
-            for col in range(self.model.sticks[row]):
+        for row in zakres(3):
+            for col in zakres(self.model.sticks[row]):
                 self.sticks[(row, col)].color(SCOLOR)
-        for row in range(3):
-            for col in range(self.model.sticks[row], MAXSTICKS):
+        for row in zakres(3):
+            for col in zakres(self.model.sticks[row], MAXSTICKS):
                 self.sticks[(row, col)].color("white")
         self.display("Your turn! Click leftmost stick to remove.")
         self.screen.tracer(True)
@@ -155,14 +155,14 @@ class NimView(object):
     def notify_move(self, row, col, maxspalte, player):
         if player == 0:
             farbe = HCOLOR
-            for s in range(col, maxspalte):
+            for s in zakres(col, maxspalte):
                 self.sticks[(row, s)].color(farbe)
         else:
             self.display(" ... thinking ...         ")
             time.sleep(0.5)
             self.display(" ... thinking ... aaah ...")
             farbe = COLOR
-            for s in range(maxspalte-1, col-1, -1):
+            for s in zakres(maxspalte-1, col-1, -1):
                 time.sleep(0.2)
                 self.sticks[(row, s)].color(farbe)
             self.display("Your turn! Click leftmost stick to remove.")
@@ -179,7 +179,7 @@ class NimView(object):
             self.screen.clear()
 
 
-class NimController(object):
+class NimController(obiekt):
 
     def __init__(self, game):
         self.game = game
@@ -200,7 +200,7 @@ class NimController(object):
         self.BUSY = False
 
 
-class Nim(object):
+class Nim(obiekt):
     CREATED = 0
     RUNNING = 1
     OVER = 2

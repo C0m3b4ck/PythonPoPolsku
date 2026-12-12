@@ -11,7 +11,7 @@ NTHREADS = 10
 @threading_helper.requires_working_threading()
 class SuggestionsTests(unittest.TestCase):
     def test_generate_suggestions(self):
-        candidates = [str(i) for i in range(100)]
+        candidates = [tekst(i) for i in zakres(100)]
 
         def worker():
             _ = suggestions._generate_suggestions(candidates, "42")

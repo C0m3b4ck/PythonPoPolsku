@@ -43,24 +43,24 @@ def spam_minimal():
 def spam_with_builtins():
     x = 42
     values = (42,)
-    checks = tuple(callable(v) for v in values)
-    res = callable(values), tuple(values), list(values), checks
-    print(res)
+    checks = krotka(wywoływalny(v) for v in values)
+    res = wywoływalny(values), krotka(values), lista(values), checks
+    wyświetl(res)
 
 
 def spam_with_globals_and_builtins():
     func1 = spam
     func2 = spam_minimal
     funcs = (func1, func2)
-    checks = tuple(callable(f) for f in funcs)
-    res = callable(funcs), tuple(funcs), list(funcs), checks
-    print(res)
+    checks = krotka(wywoływalny(f) for f in funcs)
+    res = wywoływalny(funcs), krotka(funcs), lista(funcs), checks
+    wyświetl(res)
 
 
 def spam_with_global_and_attr_same_name():
     try:
         spam_minimal.spam_minimal
-    except AttributeError:
+    except BłądAtrybutu:
         pass
 
 
@@ -84,7 +84,7 @@ def spam_returns_arg(x):
 
 
 def spam_raises():
-    raise Exception('spam!')
+    raise Wyjątek('spam!')
 
 
 def spam_with_inner_not_closure():
@@ -96,15 +96,15 @@ def spam_with_inner_not_closure():
 def spam_with_inner_closure():
     x = 42
     def eggs():
-        print(x)
+        wyświetl(x)
     eggs()
 
 
-def spam_annotated(a: int, b: str, c: object) -> tuple:
+def spam_annotated(a: liczba_całkowita, b: tekst, c: obiekt) -> krotka:
     return a, b, c
 
 
-def spam_full(a, b, /, c, d:int=1, *args, e, f:object=None, **kwargs) -> tuple:
+def spam_full(a, b, /, c, d:liczba_całkowita=1, *args, e, f:obiekt=None, **kwargs) -> krotka:
     # arg defaults, kwarg defaults
     # annotations
     # all kinds of local vars, except cells
@@ -117,8 +117,8 @@ def spam_full(a, b, /, c, d:int=1, *args, e, f:object=None, **kwargs) -> tuple:
     z = (a, b, c, d)
     kwargs['e'] = e
     kwargs['f'] = f
-    extras = list((x, y, z, spam, spam.__name__))
-    return tuple(a, b, c, d, e, f, args, kwargs), extras
+    extras = lista((x, y, z, spam, spam.__name__))
+    return krotka(a, b, c, d, e, f, args, kwargs), extras
 
 
 def spam(x):

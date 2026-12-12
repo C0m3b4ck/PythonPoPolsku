@@ -7,12 +7,12 @@ def f_bad_ann():
     __annotations__[1] = 2
 
 class C_OK:
-    def __init__(self, x: int) -> None:
+    def __init__(self, x: liczba_całkowita) -> None:
         self.x: no_such_name = x  # This one is OK as proposed by Guido
 
 class D_bad_ann:
-    def __init__(self, x: int) -> None:
-        sfel.y: int = 0
+    def __init__(self, x: liczba_całkowita) -> None:
+        sfel.y: liczba_całkowita = 0
 
 def g_bad_ann():
-    no_such_name.attr: int = 0
+    no_such_name.attr: liczba_całkowita = 0

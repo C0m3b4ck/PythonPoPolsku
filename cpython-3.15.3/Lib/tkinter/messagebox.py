@@ -77,12 +77,12 @@ def _show(title=None, message=None, _icon=None, _type=None, **options):
     if message: options["message"] = message
     res = Message(**options).show()
     # In some Tcl installations, yes/no is converted into a boolean.
-    if isinstance(res, bool):
+    if jest_instancją(res, logiczna):
         if res:
             return YES
         return NO
     # In others we get a Tcl_Obj.
-    return str(res)
+    return tekst(res)
 
 
 def showinfo(title=None, message=None, **options):
@@ -121,7 +121,7 @@ def askyesnocancel(title=None, message=None, **options):
     "Ask a question; return True if the answer is yes, None if cancelled"
     s = _show(title, message, QUESTION, YESNOCANCEL, **options)
     # s might be a Tcl index object, so convert it to a string
-    s = str(s)
+    s = tekst(s)
     if s == CANCEL:
         return None
     return s == YES
@@ -138,11 +138,11 @@ def askretrycancel(title=None, message=None, **options):
 
 if __name__ == "__main__":
 
-    print("info", showinfo("Spam", "Egg Information"))
-    print("warning", showwarning("Spam", "Egg Warning"))
-    print("error", showerror("Spam", "Egg Alert"))
-    print("question", askquestion("Spam", "Question?"))
-    print("proceed", askokcancel("Spam", "Proceed?"))
-    print("yes/no", askyesno("Spam", "Got it?"))
-    print("yes/no/cancel", askyesnocancel("Spam", "Want it?"))
-    print("try again", askretrycancel("Spam", "Try again?"))
+    wyświetl("info", showinfo("Spam", "Egg Information"))
+    wyświetl("warning", showwarning("Spam", "Egg Warning"))
+    wyświetl("error", showerror("Spam", "Egg Alert"))
+    wyświetl("question", askquestion("Spam", "Question?"))
+    wyświetl("proceed", askokcancel("Spam", "Proceed?"))
+    wyświetl("yes/no", askyesno("Spam", "Got it?"))
+    wyświetl("yes/no/cancel", askyesnocancel("Spam", "Want it?"))
+    wyświetl("try again", askretrycancel("Spam", "Try again?"))

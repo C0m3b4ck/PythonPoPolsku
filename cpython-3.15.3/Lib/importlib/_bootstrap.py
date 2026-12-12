@@ -23,8 +23,8 @@ work. One should use importlib as the public-facing version of this module.
 def _object_name(obj):
     try:
         return obj.__qualname__
-    except AttributeError:
-        return type(obj).__qualname__
+    except BłądAtrybutu:
+        return rodzaj(obj).__qualname__
 
 # Bootstrap-related code ######################################################
 
@@ -40,19 +40,19 @@ _bootstrap_external = None
 def _wrap(new, old):
     """Simple substitute for functools.update_wrapper."""
     for replace in ['__module__', '__name__', '__qualname__', '__doc__']:
-        if hasattr(old, replace):
-            setattr(new, replace, getattr(old, replace))
+        if ma_atrybut(old, replace):
+            ustaw_atrybut(new, replace, pobierz_atrybut(old, replace))
     new.__dict__.update(old.__dict__)
 
 
 def _new_module(name):
-    return type(sys)(name)
+    return rodzaj(sys)(name)
 
 
 # Module-level locking ########################################################
 
 # For a list that can have a weakref to it.
-class _List(list):
+class _List(lista):
     __slots__ = ("__weakref__",)
 
 
@@ -72,14 +72,14 @@ class _WeakValueDictionary:
             __slots__ = "key",
 
             def __new__(type, ob, key):
-                self = super().__new__(type, ob, type.remove)
+                self = nadklasa().__new__(type, ob, type.remove)
                 self.key = key
                 return self
 
             def __init__(self, ob, key):
-                super().__init__(ob, self.remove)
+                nadklasa().__init__(ob, self.remove)
 
-            @staticmethod
+            @metoda_statyczna
             def remove(wr):
                 nonlocal self_weakref
 
@@ -95,7 +95,7 @@ class _WeakValueDictionary:
 
     def clear(self):
         self._pending_removals = []
-        self._iterating = set()
+        self._iterating = zbiór()
         self.data = {}
 
     def _commit_removals(self):
@@ -104,7 +104,7 @@ class _WeakValueDictionary:
         while True:
             try:
                 key = pop()
-            except IndexError:
+            except BłądIndeksu:
                 return
             _weakref._remove_dead_weakref(d, key)
 
@@ -113,7 +113,7 @@ class _WeakValueDictionary:
             self._commit_removals()
         try:
             wr = self.data[key]
-        except KeyError:
+        except BłądKlucza:
             return default
         else:
             if (o := wr()) is None:
@@ -124,7 +124,7 @@ class _WeakValueDictionary:
     def setdefault(self, key, default=None):
         try:
             o = self.data[key]()
-        except KeyError:
+        except BłądKlucza:
             o = None
         if o is None:
             if self._pending_removals:
@@ -175,7 +175,7 @@ class _BlockingOnManager:
         self.blocked_on.remove(self.lock)
 
 
-class _DeadlockError(RuntimeError):
+class _DeadlockError(BłądWykonania):
     pass
 
 
@@ -293,7 +293,7 @@ class _ModuleLock:
         return _has_deadlocked(
             # Try to find this thread.
             target_id=_thread.get_ident(),
-            seen_ids=set(),
+            seen_ids=zbiór(),
             # Start from the thread that holds the import lock for this
             # module.
             candidate_ids=[self.owner],
@@ -373,20 +373,20 @@ class _ModuleLock:
         tid = _thread.get_ident()
         with self.lock:
             if self.owner != tid:
-                raise RuntimeError('cannot release un-acquired lock')
-            assert len(self.count) > 0
+                raise BłądWykonania('cannot release un-acquired lock')
+            assert długość(self.count) > 0
             self.count.pop()
-            if not len(self.count):
+            if not długość(self.count):
                 self.owner = None
-                if len(self.waiters) > 0:
+                if długość(self.waiters) > 0:
                     self.waiters.pop()
                     self.wakeup.release()
 
     def locked(self):
-        return bool(self.count)
+        return logiczna(self.count)
 
     def __repr__(self):
-        return f'_ModuleLock({self.name!r}) at {id(self)}'
+        return f'_ModuleLock({self.name!r}) at {identyfikator(self)}'
 
 
 class _DummyModuleLock:
@@ -403,11 +403,11 @@ class _DummyModuleLock:
 
     def release(self):
         if self.count == 0:
-            raise RuntimeError('cannot release un-acquired lock')
+            raise BłądWykonania('cannot release un-acquired lock')
         self.count -= 1
 
     def __repr__(self):
-        return f'_DummyModuleLock({self.name!r}) at {id(self)}'
+        return f'_DummyModuleLock({self.name!r}) at {identyfikator(self)}'
 
 
 class _ModuleLockManager:
@@ -436,7 +436,7 @@ def _get_module_lock(name):
     try:
         try:
             lock = _module_locks[name]()
-        except KeyError:
+        except BłądKlucza:
             lock = None
 
         if lock is None:
@@ -448,7 +448,7 @@ def _get_module_lock(name):
             def cb(ref, name=name):
                 try:
                     _imp.acquire_lock()
-                except RecursionError:
+                except BłądRekurencji:
                     # Not enough stack left to take the import lock safely.
                     # Leave the dead weakref; _get_module_lock() replaces it.
                     return
@@ -501,14 +501,14 @@ def _verbose_message(message, *args, verbosity=1):
     if sys.flags.verbose >= verbosity:
         if not message.startswith(('#', 'import ')):
             message = '# ' + message
-        print(message.format(*args), file=sys.stderr)
+        wyświetl(message.format(*args), file=sys.stderr)
 
 
 def _requires_builtin(fxn):
     """Decorator to verify the named module is built-in."""
     def _requires_builtin_wrapper(self, fullname):
         if fullname not in sys.builtin_module_names:
-            raise ImportError(f'{fullname!r} is not a built-in module',
+            raise BłądImportu(f'{fullname!r} is not a built-in module',
                               name=fullname)
         return fxn(self, fullname)
     _wrap(_requires_builtin_wrapper, fxn)
@@ -519,7 +519,7 @@ def _requires_frozen(fxn):
     """Decorator to verify the named module is frozen."""
     def _requires_frozen_wrapper(self, fullname):
         if not _imp.is_frozen(fullname):
-            raise ImportError(f'{fullname!r} is not a frozen module',
+            raise BłądImportu(f'{fullname!r} is not a frozen module',
                               name=fullname)
         return fxn(self, fullname)
     _wrap(_requires_frozen_wrapper, fxn)
@@ -530,17 +530,17 @@ def _requires_frozen(fxn):
 
 def _module_repr(module):
     """The implementation of ModuleType.__repr__()."""
-    loader = getattr(module, '__loader__', None)
-    if spec := getattr(module, "__spec__", None):
+    loader = pobierz_atrybut(module, '__loader__', None)
+    if spec := pobierz_atrybut(module, "__spec__", None):
         return _module_repr_from_spec(spec)
     # Fall through to a catch-all which always succeeds.
     try:
         name = module.__name__
-    except AttributeError:
+    except BłądAtrybutu:
         name = '?'
     try:
         filename = module.__file__
-    except AttributeError:
+    except BłądAtrybutu:
         if loader is None:
             return f'<module {name!r}>'
         else:
@@ -615,15 +615,15 @@ class ModuleSpec:
                     smsl == other.submodule_search_locations and
                     self.cached == other.cached and
                     self.has_location == other.has_location)
-        except AttributeError:
-            return NotImplemented
+        except BłądAtrybutu:
+            return Niezaimplementowane
 
-    @property
+    @właściwość
     def cached(self):
         if self._cached is None:
             if self.origin is not None and self._set_fileattr:
                 if _bootstrap_external is None:
-                    raise NotImplementedError
+                    raise BłądNiezaimplementowania
                 self._cached = _bootstrap_external._get_cached(self.origin)
         return self._cached
 
@@ -631,7 +631,7 @@ class ModuleSpec:
     def cached(self, cached):
         self._cached = cached
 
-    @property
+    @właściwość
     def parent(self):
         """The name of the module's parent."""
         if self.submodule_search_locations is None:
@@ -639,23 +639,23 @@ class ModuleSpec:
         else:
             return self.name
 
-    @property
+    @właściwość
     def has_location(self):
         return self._set_fileattr
 
     @has_location.setter
     def has_location(self, value):
-        self._set_fileattr = bool(value)
+        self._set_fileattr = logiczna(value)
 
 
 def spec_from_loader(name, loader, *, origin=None, is_package=None):
     """Return a module spec based on various loader methods."""
     if origin is None:
-        origin = getattr(loader, '_ORIGIN', None)
+        origin = pobierz_atrybut(loader, '_ORIGIN', None)
 
-    if not origin and hasattr(loader, 'get_filename'):
+    if not origin and ma_atrybut(loader, 'get_filename'):
         if _bootstrap_external is None:
-            raise NotImplementedError
+            raise BłądNiezaimplementowania
         spec_from_file_location = _bootstrap_external.spec_from_file_location
 
         if is_package is None:
@@ -665,10 +665,10 @@ def spec_from_loader(name, loader, *, origin=None, is_package=None):
                                        submodule_search_locations=search)
 
     if is_package is None:
-        if hasattr(loader, 'is_package'):
+        if ma_atrybut(loader, 'is_package'):
             try:
                 is_package = loader.is_package(name)
-            except ImportError:
+            except BłądImportu:
                 is_package = None  # aka, undefined
         else:
             # the default
@@ -681,7 +681,7 @@ def _spec_from_module(module, loader=None, origin=None):
     # This function is meant for use in _setup().
     try:
         spec = module.__spec__
-    except AttributeError:
+    except BłądAtrybutu:
         pass
     else:
         if spec is not None:
@@ -691,21 +691,21 @@ def _spec_from_module(module, loader=None, origin=None):
     if loader is None:
         try:
             loader = module.__loader__
-        except AttributeError:
+        except BłądAtrybutu:
             # loader will stay None.
             pass
     try:
         location = module.__file__
-    except AttributeError:
+    except BłądAtrybutu:
         location = None
     if origin is None:
         if loader is not None:
-            origin = getattr(loader, '_ORIGIN', None)
+            origin = pobierz_atrybut(loader, '_ORIGIN', None)
         if not origin and location is not None:
             origin = location
     try:
-        submodule_search_locations = list(module.__path__)
-    except AttributeError:
+        submodule_search_locations = lista(module.__path__)
+    except BłądAtrybutu:
         submodule_search_locations = None
 
     spec = ModuleSpec(name, loader, origin=origin)
@@ -719,19 +719,19 @@ def _init_module_attrs(spec, module, *, override=False):
     # The passed-in module may be not support attribute assignment,
     # in which case we simply don't set the attributes.
     # __name__
-    if (override or getattr(module, '__name__', None) is None):
+    if (override or pobierz_atrybut(module, '__name__', None) is None):
         try:
             module.__name__ = spec.name
-        except AttributeError:
+        except BłądAtrybutu:
             pass
     # __loader__
-    if override or getattr(module, '__loader__', None) is None:
+    if override or pobierz_atrybut(module, '__loader__', None) is None:
         loader = spec.loader
         if loader is None:
             # A backward compatibility hack.
             if spec.submodule_search_locations is not None:
                 if _bootstrap_external is None:
-                    raise NotImplementedError
+                    raise BłądNiezaimplementowania
                 NamespaceLoader = _bootstrap_external.NamespaceLoader
 
                 loader = NamespaceLoader.__new__(NamespaceLoader)
@@ -749,33 +749,33 @@ def _init_module_attrs(spec, module, *, override=False):
                 module.__file__ = None
         try:
             module.__loader__ = loader
-        except AttributeError:
+        except BłądAtrybutu:
             pass
     # __package__
-    if override or getattr(module, '__package__', None) is None:
+    if override or pobierz_atrybut(module, '__package__', None) is None:
         try:
             module.__package__ = spec.parent
-        except AttributeError:
+        except BłądAtrybutu:
             pass
     # __spec__
     try:
         module.__spec__ = spec
-    except AttributeError:
+    except BłądAtrybutu:
         pass
     # __path__
-    if override or getattr(module, '__path__', None) is None:
+    if override or pobierz_atrybut(module, '__path__', None) is None:
         if spec.submodule_search_locations is not None:
             # XXX We should extend __path__ if it's already a list.
             try:
                 module.__path__ = spec.submodule_search_locations
-            except AttributeError:
+            except BłądAtrybutu:
                 pass
     # __file__
     if spec.has_location:
-        if override or getattr(module, '__file__', None) is None:
+        if override or pobierz_atrybut(module, '__file__', None) is None:
             try:
                 module.__file__ = spec.origin
-            except AttributeError:
+            except BłądAtrybutu:
                 pass
 
     return module
@@ -785,12 +785,12 @@ def module_from_spec(spec):
     """Create a module based on the provided spec."""
     # Typically loaders will not implement create_module().
     module = None
-    if hasattr(spec.loader, 'create_module'):
+    if ma_atrybut(spec.loader, 'create_module'):
         # If create_module() returns `None` then it means default
         # module creation should be used.
         module = spec.loader.create_module(spec)
-    elif hasattr(spec.loader, 'exec_module'):
-        raise ImportError('loaders that define exec_module() '
+    elif ma_atrybut(spec.loader, 'exec_module'):
+        raise BłądImportu('loaders that define exec_module() '
                           'must also define create_module()')
     if module is None:
         module = _new_module(spec.name)
@@ -807,9 +807,9 @@ def _module_repr_from_spec(spec):
             return f'<module {name!r}>'
         elif (
             _bootstrap_external is not None
-            and isinstance(loader, _bootstrap_external.NamespaceLoader)
+            and jest_instancją(loader, _bootstrap_external.NamespaceLoader)
         ):
-            return f'<module {name!r} (namespace) from {list(loader._path)}>'
+            return f'<module {name!r} (namespace) from {lista(loader._path)}>'
         else:
             return f'<module {name!r} ({loader!r})>'
     else:
@@ -826,11 +826,11 @@ def _exec(spec, module):
     with _ModuleLockManager(name):
         if sys.modules.get(name) is not module:
             msg = f'module {name!r} not in sys.modules'
-            raise ImportError(msg, name=name)
+            raise BłądImportu(msg, name=name)
         try:
             if spec.loader is None:
                 if spec.submodule_search_locations is None:
-                    raise ImportError('missing loader', name=spec.name)
+                    raise BłądImportu('missing loader', name=spec.name)
                 # Namespace package.
                 _init_module_attrs(spec, module, override=True)
             else:
@@ -856,14 +856,14 @@ def _load_unlocked(spec):
         try:
             if spec.loader is None:
                 if spec.submodule_search_locations is None:
-                    raise ImportError('missing loader', name=spec.name)
+                    raise BłądImportu('missing loader', name=spec.name)
                 # A namespace package so do nothing.
             else:
                 spec.loader.exec_module(module)
         except:
             try:
                 del sys.modules[spec.name]
-            except KeyError:
+            except BłądKlucza:
                 pass
             raise
         # Move the module to the end of sys.modules.
@@ -905,39 +905,39 @@ class BuiltinImporter:
 
     _ORIGIN = "built-in"
 
-    @classmethod
+    @metoda_klasowa
     def find_spec(cls, fullname, path=None, target=None):
         if _imp.is_builtin(fullname):
             return spec_from_loader(fullname, cls, origin=cls._ORIGIN)
         else:
             return None
 
-    @staticmethod
+    @metoda_statyczna
     def create_module(spec):
         """Create a built-in module"""
         if spec.name not in sys.builtin_module_names:
-            raise ImportError(f'{spec.name!r} is not a built-in module',
+            raise BłądImportu(f'{spec.name!r} is not a built-in module',
                               name=spec.name)
         return _call_with_frames_removed(_imp.create_builtin, spec)
 
-    @staticmethod
+    @metoda_statyczna
     def exec_module(module):
         """Exec a built-in module"""
         _call_with_frames_removed(_imp.exec_builtin, module)
 
-    @classmethod
+    @metoda_klasowa
     @_requires_builtin
     def get_code(cls, fullname):
         """Return None as built-in modules do not have code objects."""
         return None
 
-    @classmethod
+    @metoda_klasowa
     @_requires_builtin
     def get_source(cls, fullname):
         """Return None as built-in modules do not have source code."""
         return None
 
-    @classmethod
+    @metoda_klasowa
     @_requires_builtin
     def is_package(cls, fullname):
         """Return False as built-in modules are never packages."""
@@ -955,7 +955,7 @@ class FrozenImporter:
 
     _ORIGIN = "frozen"
 
-    @classmethod
+    @metoda_klasowa
     def _fix_up_module(cls, module):
         spec = module.__spec__
         state = spec.loader_state
@@ -963,12 +963,12 @@ class FrozenImporter:
             # The module is missing FrozenImporter-specific values.
 
             # Fix up the spec attrs.
-            origname = vars(module).pop('__origname__', None)
+            origname = zmienne(module).pop('__origname__', None)
             assert origname, 'see PyImport_ImportFrozenModuleObject()'
-            ispkg = hasattr(module, '__path__')
+            ispkg = ma_atrybut(module, '__path__')
             assert _imp.is_frozen_package(module.__name__) == ispkg, ispkg
             filename, pkgdir = cls._resolve_filename(origname, spec.name, ispkg)
-            spec.loader_state = type(sys.implementation)(
+            spec.loader_state = rodzaj(sys.implementation)(
                 filename=filename,
                 origname=origname,
             )
@@ -981,11 +981,11 @@ class FrozenImporter:
                 assert __path__ is None, __path__
 
             # Fix up the module attrs (the bare minimum).
-            assert not hasattr(module, '__file__'), module.__file__
+            assert not ma_atrybut(module, '__file__'), module.__file__
             if filename:
                 try:
                     module.__file__ = filename
-                except AttributeError:
+                except BłądAtrybutu:
                     pass
             if ispkg:
                 if module.__path__ != __path__:
@@ -997,7 +997,7 @@ class FrozenImporter:
             __path__ = spec.submodule_search_locations
             ispkg = __path__ is not None
             # Check the loader state.
-            assert sorted(vars(state)) == ['filename', 'origname'], state
+            assert posortuj(zmienne(state)) == ['filename', 'origname'], state
             if state.origname:
                 # The only frozen modules with "origname" set are stdlib modules.
                 (__file__, pkgdir,
@@ -1013,24 +1013,24 @@ class FrozenImporter:
                 assert __path__ == ([] if ispkg else None), __path__
             # Check the file attrs.
             if __file__:
-                assert hasattr(module, '__file__')
+                assert ma_atrybut(module, '__file__')
                 assert module.__file__ == __file__, (module.__file__, __file__)
             else:
-                assert not hasattr(module, '__file__'), module.__file__
+                assert not ma_atrybut(module, '__file__'), module.__file__
             if ispkg:
-                assert hasattr(module, '__path__')
+                assert ma_atrybut(module, '__path__')
                 assert module.__path__ == __path__, (module.__path__, __path__)
             else:
-                assert not hasattr(module, '__path__'), module.__path__
+                assert not ma_atrybut(module, '__path__'), module.__path__
         assert not spec.has_location
 
-    @classmethod
+    @metoda_klasowa
     def _resolve_filename(cls, fullname, alias=None, ispkg=False):
-        if not fullname or not getattr(sys, '_stdlib_dir', None):
+        if not fullname or not pobierz_atrybut(sys, '_stdlib_dir', None):
             return None, None
         try:
             sep = cls._SEP
-        except AttributeError:
+        except BłądAtrybutu:
             sep = cls._SEP = '\\' if sys.platform == 'win32' else '/'
 
         if fullname != alias:
@@ -1049,7 +1049,7 @@ class FrozenImporter:
             filename = f'{sys._stdlib_dir}{sep}{relfile}.py'
         return filename, pkgdir
 
-    @classmethod
+    @metoda_klasowa
     def find_spec(cls, fullname, path=None, target=None):
         info = _call_with_frames_removed(_imp.find_frozen, fullname)
         if info is None:
@@ -1071,7 +1071,7 @@ class FrozenImporter:
                                 origin=cls._ORIGIN,
                                 is_package=ispkg)
         filename, pkgdir = cls._resolve_filename(origname, fullname, ispkg)
-        spec.loader_state = type(sys.implementation)(
+        spec.loader_state = rodzaj(sys.implementation)(
             filename=filename,
             origname=origname,
         )
@@ -1079,39 +1079,39 @@ class FrozenImporter:
             spec.submodule_search_locations.insert(0, pkgdir)
         return spec
 
-    @staticmethod
+    @metoda_statyczna
     def create_module(spec):
         """Set __file__, if able."""
         module = _new_module(spec.name)
         try:
             filename = spec.loader_state.filename
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         else:
             if filename:
                 module.__file__ = filename
         return module
 
-    @staticmethod
+    @metoda_statyczna
     def exec_module(module):
         spec = module.__spec__
         name = spec.name
         code = _call_with_frames_removed(_imp.get_frozen_object, name)
-        exec(code, module.__dict__)
+        wykonaj(code, module.__dict__)
 
-    @classmethod
+    @metoda_klasowa
     @_requires_frozen
     def get_code(cls, fullname):
         """Return the code object for the frozen module."""
         return _imp.get_frozen_object(fullname)
 
-    @classmethod
+    @metoda_klasowa
     @_requires_frozen
     def get_source(cls, fullname):
         """Return None as frozen modules do not have source code."""
         return None
 
-    @classmethod
+    @metoda_klasowa
     @_requires_frozen
     def is_package(cls, fullname):
         """Return True if the frozen module is a package."""
@@ -1136,8 +1136,8 @@ class _ImportLockContext:
 def _resolve_name(name, package, level):
     """Resolve a relative module name to an absolute one."""
     bits = package.rsplit('.', level - 1)
-    if len(bits) < level:
-        raise ImportError('attempted relative import beyond top-level package')
+    if długość(bits) < level:
+        raise BłądImportu('attempted relative import beyond top-level package')
     base = bits[0]
     return f'{base}.{name}' if name else base
 
@@ -1146,14 +1146,14 @@ def _find_spec(name, path, target=None):
     """Find a module's spec."""
     meta_path = sys.meta_path
     if meta_path is None:
-        raise ImportError("sys.meta_path is None, Python is likely "
+        raise BłądImportu("sys.meta_path is None, Python is likely "
                           "shutting down")
 
     # gh-130094: Copy sys.meta_path so that we have a consistent view of the
     # list while iterating over it.
-    meta_path = list(meta_path)
+    meta_path = lista(meta_path)
     if not meta_path:
-        _warnings.warn('sys.meta_path is empty', ImportWarning)
+        _warnings.warn('sys.meta_path is empty', OstrzeżenieImportu)
 
     # We check sys.modules here for the reload case.  While a passed-in
     # target will usually indicate a reload there is no guarantee, whereas
@@ -1163,7 +1163,7 @@ def _find_spec(name, path, target=None):
         with _ImportLockContext():
             try:
                 find_spec = finder.find_spec
-            except AttributeError:
+            except BłądAtrybutu:
                 continue
             else:
                 spec = find_spec(name, path, target)
@@ -1173,7 +1173,7 @@ def _find_spec(name, path, target=None):
                 module = sys.modules[name]
                 try:
                     __spec__ = module.__spec__
-                except AttributeError:
+                except BłądAtrybutu:
                     # We use the found spec since that is the one that
                     # we would have used if the parent module hadn't
                     # beaten us to the punch.
@@ -1191,18 +1191,18 @@ def _find_spec(name, path, target=None):
 
 def _sanity_check(name, package, level):
     """Verify arguments are "sane"."""
-    if not isinstance(name, str):
-        raise TypeError(f'module name must be str, not {type(name)}')
+    if not jest_instancją(name, tekst):
+        raise BłądTypu(f'module name must be str, not {rodzaj(name)}')
     if level < 0:
-        raise ValueError('level must be >= 0')
+        raise BłądWartości('level must be >= 0')
     if level > 0:
-        if not isinstance(package, str):
-            raise TypeError('__package__ not set to a string')
+        if not jest_instancją(package, tekst):
+            raise BłądTypu('__package__ not set to a string')
         elif not package:
-            raise ImportError('attempted relative import with no known parent '
+            raise BłądImportu('attempted relative import with no known parent '
                               'package')
     if not name and level == 0:
-        raise ValueError('Empty module name')
+        raise BłądWartości('Empty module name')
 
 
 _ERR_MSG_PREFIX = 'No module named '
@@ -1227,13 +1227,13 @@ def _find_and_load_unlocked(name, import_, *, lazy_submodule=False):
         parent_module = sys.modules[parent]
         try:
             path = parent_module.__path__
-        except AttributeError:
+        except BłądAtrybutu:
             if lazy_submodule:
                 return None
             msg = f'{_ERR_MSG_PREFIX}{name!r}; {parent!r} is not a package'
-            raise ModuleNotFoundError(msg, name=name) from None
+            raise NieZnalezionoModułu(msg, name=name) from None
         parent_spec = parent_module.__spec__
-        if getattr(parent_spec, '_initializing', False):
+        if pobierz_atrybut(parent_spec, '_initializing', False):
             _call_with_frames_removed(import_, parent)
         # Crazy side-effects (again)!
         module = sys.modules.get(name)
@@ -1244,7 +1244,7 @@ def _find_and_load_unlocked(name, import_, *, lazy_submodule=False):
     if spec is None:
         if lazy_submodule:
             return None
-        raise ModuleNotFoundError(f'{_ERR_MSG_PREFIX}{name!r}', name=name)
+        raise NieZnalezionoModułu(f'{_ERR_MSG_PREFIX}{name!r}', name=name)
     else:
         if parent_spec:
             # Temporarily add child we are currently importing to parent's
@@ -1259,25 +1259,25 @@ def _find_and_load_unlocked(name, import_, *, lazy_submodule=False):
         # Set the module as an attribute on its parent.
         parent_module = sys.modules[parent]
         try:
-            setattr(parent_module, child, module)
-        except AttributeError:
+            ustaw_atrybut(parent_module, child, module)
+        except BłądAtrybutu:
             msg = f"Cannot set an attribute on {parent!r} for child module {child!r}"
-            _warnings.warn(msg, ImportWarning)
+            _warnings.warn(msg, OstrzeżenieImportu)
     # Set attributes to lazy submodules on the module.
     try:
         _imp._set_lazy_attributes(module, name)
-    except Exception as e:
+    except Wyjątek as e:
         msg = f"Cannot set lazy attributes on {name!r}: {e!r}"
-        _warnings.warn(msg, ImportWarning)
+        _warnings.warn(msg, OstrzeżenieImportu)
     return module
 
 
-_NEEDS_LOADING = object()
+_NEEDS_LOADING = obiekt()
 
 
 # Return whether module (a sys.modules value) is still executing.
 def _is_initializing(module):
-    return getattr(getattr(module, '__spec__', None), '_initializing', False)
+    return pobierz_atrybut(pobierz_atrybut(module, '__spec__', None), '_initializing', False)
 
 
 # Import, or wait for, the parent packages of name.
@@ -1292,7 +1292,7 @@ def _resolve_parents(name, import_):
     # threads a partially initialized module.  Missing ancestors are not
     # imported: only the immediate parent has to exist.
     parts = name.split('.')
-    for i in range(1, len(parts) - 1):
+    for i in zakres(1, długość(parts) - 1):
         ancestor = '.'.join(parts[:i])
         if _is_initializing(sys.modules.get(ancestor)):
             _lock_unlock_module(ancestor)
@@ -1336,9 +1336,9 @@ def _find_and_load(name, import_, *, lazy_submodule=False):
                 "import",
                 name,
                 None,
-                getattr(sys, "path", None),
-                getattr(sys, "meta_path", None),
-                getattr(sys, "path_hooks", None)
+                pobierz_atrybut(sys, "path", None),
+                pobierz_atrybut(sys, "meta_path", None),
+                pobierz_atrybut(sys, "path_hooks", None)
             )
             _resolve_parents(name, import_)
             lock = _get_module_lock(name)
@@ -1370,7 +1370,7 @@ def _find_and_load(name, import_, *, lazy_submodule=False):
 
     if module is None:
         message = f'import of {name} halted; None in sys.modules'
-        raise ModuleNotFoundError(message, name=name)
+        raise NieZnalezionoModułu(message, name=name)
 
     return module
 
@@ -1405,22 +1405,22 @@ def _handle_fromlist(module, fromlist, import_, *, recursive=False):
     # The hell that is fromlist ...
     # If a package was imported, try to import stuff from fromlist.
     for x in fromlist:
-        if not isinstance(x, str):
+        if not jest_instancją(x, tekst):
             if recursive:
                 where = module.__name__ + '.__all__'
             else:
                 where = "``from list''"
-            raise TypeError(f"Item in {where} must be str, "
-                            f"not {type(x).__name__}")
+            raise BłądTypu(f"Item in {where} must be str, "
+                            f"not {rodzaj(x).__name__}")
         elif x == '*':
-            if not recursive and hasattr(module, '__all__'):
+            if not recursive and ma_atrybut(module, '__all__'):
                 _handle_fromlist(module, module.__all__, import_,
                                  recursive=True)
-        elif not hasattr(module, x):
+        elif not ma_atrybut(module, x):
             from_name = f'{module.__name__}.{x}'
             try:
                 _call_with_frames_removed(import_, from_name)
-            except ModuleNotFoundError as exc:
+            except NieZnalezionoModułu as exc:
                 # Backwards-compatibility dictates we ignore failed
                 # imports triggered by fromlist for modules that don't
                 # exist.
@@ -1444,14 +1444,14 @@ def _calc___package__(globals):
         if spec is not None and package != spec.parent:
             _warnings.warn("__package__ != __spec__.parent "
                            f"({package!r} != {spec.parent!r})",
-                           DeprecationWarning, stacklevel=3)
+                           OstrzeżeniePrzestarzenia, stacklevel=3)
         return package
     elif spec is not None:
         return spec.parent
     else:
         _warnings.warn("can't resolve package from __spec__ or __package__, "
                        "falling back on __name__ and __path__",
-                       ImportWarning, stacklevel=3)
+                       OstrzeżenieImportu, stacklevel=3)
         package = globals['__name__']
         if '__path__' not in globals:
             package = package.rpartition('.')[0]
@@ -1485,11 +1485,11 @@ def __import__(name, globals=None, locals=None, fromlist=(), level=0):
         else:
             # Figure out where to slice the module's name up to the first dot
             # in 'name'.
-            cut_off = len(name) - len(name.partition('.')[0])
+            cut_off = długość(name) - długość(name.partition('.')[0])
             # Slice end needs to be positive to alleviate need to special-case
             # when ``'.' not in name``.
-            return sys.modules[module.__name__[:len(module.__name__)-cut_off]]
-    elif hasattr(module, '__path__'):
+            return sys.modules[module.__name__[:długość(module.__name__)-cut_off]]
+    elif ma_atrybut(module, '__path__'):
         return _handle_fromlist(module, fromlist, _gcd_import)
     else:
         return module
@@ -1498,7 +1498,7 @@ def __import__(name, globals=None, locals=None, fromlist=(), level=0):
 def _builtin_from_name(name):
     spec = BuiltinImporter.find_spec(name)
     if spec is None:
-        raise ImportError('no built-in module named ' + name)
+        raise BłądImportu('no built-in module named ' + name)
     return _load_unlocked(spec)
 
 
@@ -1515,9 +1515,9 @@ def _setup(sys_module, _imp_module):
     sys = sys_module
 
     # Set up the spec for existing builtin/frozen modules.
-    module_type = type(sys)
+    module_type = rodzaj(sys)
     for name, module in sys.modules.items():
-        if isinstance(module, module_type):
+        if jest_instancją(module, module_type):
             if name in sys.builtin_module_names:
                 loader = BuiltinImporter
             elif _imp.is_frozen(name):
@@ -1536,7 +1536,7 @@ def _setup(sys_module, _imp_module):
             builtin_module = _builtin_from_name(builtin_name)
         else:
             builtin_module = sys.modules[builtin_name]
-        setattr(self_module, builtin_name, builtin_module)
+        ustaw_atrybut(self_module, builtin_name, builtin_module)
 
     # Instantiation requires _weakref to have been set.
     _blocking_on = _WeakValueDictionary()

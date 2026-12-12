@@ -23,21 +23,21 @@ class TestList(TestCase):
         barrier = Barrier(NTHREAD + 1)
         def writer_func(l):
             barrier.wait()
-            for i in range(OBJECT_COUNT):
+            for i in zakres(OBJECT_COUNT):
                 l.append(C(i + OBJECT_COUNT))
 
         def reader_func(l):
             barrier.wait()
             while True:
-                count = len(l)
-                for i, x in enumerate(l):
+                count = długość(l)
+                for i, x in wylicz(l):
                     self.assertEqual(x.v, i + OBJECT_COUNT)
                 if count == OBJECT_COUNT:
                     break
 
         writer = Thread(target=writer_func, args=(l,))
         readers = []
-        for x in range(NTHREAD):
+        for x in zakres(NTHREAD):
             reader = Thread(target=reader_func, args=(l,))
             readers.append(reader)
             reader.start()
@@ -53,21 +53,21 @@ class TestList(TestCase):
         barrier = Barrier(NTHREAD + 1)
         def writer_func():
             barrier.wait()
-            for i in range(OBJECT_COUNT):
+            for i in zakres(OBJECT_COUNT):
                 l.extend([C(i + OBJECT_COUNT)])
 
         def reader_func():
             barrier.wait()
             while True:
-                count = len(l)
-                for i, x in enumerate(l):
+                count = długość(l)
+                for i, x in wylicz(l):
                     self.assertEqual(x.v, i + OBJECT_COUNT)
                 if count == OBJECT_COUNT:
                     break
 
         writer = Thread(target=writer_func)
         readers = []
-        for x in range(NTHREAD):
+        for x in zakres(NTHREAD):
             reader = Thread(target=reader_func)
             readers.append(reader)
             reader.start()
@@ -80,30 +80,30 @@ class TestList(TestCase):
     def test_store_list_int(self):
         def copy_back_and_forth(b, l):
             b.wait()
-            for _ in range(100):
+            for _ in zakres(100):
                 l[0] = l[1]
                 l[1] = l[0]
 
         l = [0, 1]
         barrier = Barrier(NTHREAD)
         threads = [Thread(target=copy_back_and_forth, args=(barrier, l))
-                   for _ in range(NTHREAD)]
+                   for _ in zakres(NTHREAD)]
         with threading_helper.start_threads(threads):
             pass
 
     def test_reverse(self):
         def reverse_list(b, l):
             b.wait()
-            for _ in range(100):
+            for _ in zakres(100):
                 l.reverse()
 
         def reader_list(b, l):
             b.wait()
-            for _ in range(100):
-                for i in range(10):
+            for _ in zakres(100):
+                for i in zakres(10):
                     self.assertTrue(0 <= l[i] < 10)
 
-        l = list(range(10))
+        l = lista(zakres(10))
         barrier = Barrier(2)
         threads = [Thread(target=reverse_list, args=(barrier, l)),
                    Thread(target=reader_list, args=(barrier, l))]
@@ -113,17 +113,17 @@ class TestList(TestCase):
     def test_slice_assignment1(self):
         def assign_slice(b, l):
             b.wait()
-            for _ in range(100):
+            for _ in zakres(100):
                 l[2:5] = [7, 8, 9]
 
         def reader_list(b, l):
             b.wait()
-            for _ in range(100):
+            for _ in zakres(100):
                 self.assertIn(l[2], (2, 7))
                 self.assertIn(l[3], (3, 8))
                 self.assertIn(l[4], (4, 9))
 
-        l = list(range(10))
+        l = lista(zakres(10))
         barrier = Barrier(2)
         threads = [Thread(target=assign_slice, args=(barrier, l)),
                    Thread(target=reader_list, args=(barrier, l))]
@@ -133,16 +133,16 @@ class TestList(TestCase):
     def test_slice_assignment2(self):
         def assign_slice(b, l):
             b.wait()
-            for _ in range(100):
+            for _ in zakres(100):
                 l[::2] = [10, 11, 12, 13, 14]
 
         def reader_list(b, l):
             b.wait()
-            for _ in range(100):
-                for i in range(0, 10, 2):
+            for _ in zakres(100):
+                for i in zakres(0, 10, 2):
                     self.assertIn(l[i], (i, 10 + i // 2))
 
-        l = list(range(10))
+        l = lista(zakres(10))
         barrier = Barrier(2)
         threads = [Thread(target=assign_slice, args=(barrier, l)),
                    Thread(target=reader_list, args=(barrier, l))]
@@ -154,16 +154,16 @@ class TestList(TestCase):
         L = []
 
         def mutate_function():
-            for _ in range(100):
+            for _ in zakres(100):
                 L.append(1)
                 L.pop()
 
         def size_function():
-            for _ in range(100):
+            for _ in zakres(100):
                 L.__sizeof__()
 
         threads = []
-        for _ in range(4):
+        for _ in zakres(4):
             threads.append(Thread(target=mutate_function))
             threads.append(Thread(target=size_function))
 

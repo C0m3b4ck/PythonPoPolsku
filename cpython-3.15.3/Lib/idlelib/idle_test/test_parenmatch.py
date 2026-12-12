@@ -22,7 +22,7 @@ class DummyEditwin:
 
 class ParenMatchTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.root = Tk()
         cls.root.withdraw()
@@ -30,7 +30,7 @@ class ParenMatchTest(unittest.TestCase):
         cls.editwin = DummyEditwin(cls.text)
         cls.editwin.text_frame = Mock()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.text, cls.editwin
         cls.root.update_idletasks()

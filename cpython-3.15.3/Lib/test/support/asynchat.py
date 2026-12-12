@@ -86,7 +86,7 @@ class async_chat(asyncore.dispatcher):
         asyncore.dispatcher.__init__(self, sock, map)
 
     def collect_incoming_data(self, data):
-        raise NotImplementedError("must be implemented in subclass")
+        raise BłądNiezaimplementowania("must be implemented in subclass")
 
     def _collect_incoming_data(self, data):
         self.incoming.append(data)
@@ -97,17 +97,17 @@ class async_chat(asyncore.dispatcher):
         return d
 
     def found_terminator(self):
-        raise NotImplementedError("must be implemented in subclass")
+        raise BłądNiezaimplementowania("must be implemented in subclass")
 
     def set_terminator(self, term):
         """Set the input delimiter.
 
         Can be a fixed string of any length, an integer, or None.
         """
-        if isinstance(term, str) and self.use_encoding:
-            term = bytes(term, self.encoding)
-        elif isinstance(term, int) and term < 0:
-            raise ValueError('the number of received bytes must be positive')
+        if jest_instancją(term, tekst) and self.use_encoding:
+            term = bajty(term, self.encoding)
+        elif jest_instancją(term, liczba_całkowita) and term < 0:
+            raise BłądWartości('the number of received bytes must be positive')
         self.terminator = term
 
     def get_terminator(self):
@@ -122,14 +122,14 @@ class async_chat(asyncore.dispatcher):
 
         try:
             data = self.recv(self.ac_in_buffer_size)
-        except BlockingIOError:
+        except BłądBlokującegoWejściaWyjścia:
             return
-        except OSError:
+        except BłądSystemuOperacyjnego:
             self.handle_error()
             return
 
-        if isinstance(data, str) and self.use_encoding:
-            data = bytes(str, self.encoding)
+        if jest_instancją(data, tekst) and self.use_encoding:
+            data = bajty(tekst, self.encoding)
         self.ac_in_buffer = self.ac_in_buffer + data
 
         # Continue to search for self.terminator in self.ac_in_buffer,
@@ -138,13 +138,13 @@ class async_chat(asyncore.dispatcher):
         # combos with a single recv(4096).
 
         while self.ac_in_buffer:
-            lb = len(self.ac_in_buffer)
+            lb = długość(self.ac_in_buffer)
             terminator = self.get_terminator()
             if not terminator:
                 # no terminator, collect it all
                 self.collect_incoming_data(self.ac_in_buffer)
                 self.ac_in_buffer = b''
-            elif isinstance(terminator, int):
+            elif jest_instancją(terminator, liczba_całkowita):
                 # numeric terminator
                 n = terminator
                 if lb < n:
@@ -164,7 +164,7 @@ class async_chat(asyncore.dispatcher):
                 #    collect data to the prefix
                 # 3) end of buffer does not match any prefix:
                 #    collect data
-                terminator_len = len(terminator)
+                terminator_len = długość(terminator)
                 index = self.ac_in_buffer.find(terminator)
                 if index != -1:
                     # we found the terminator
@@ -197,12 +197,12 @@ class async_chat(asyncore.dispatcher):
         self.close()
 
     def push(self, data):
-        if not isinstance(data, (bytes, bytearray, memoryview)):
-            raise TypeError('data argument must be byte-ish (%r)',
-                            type(data))
+        if not jest_instancją(data, (bajty, tablica_bajtów, widok_pamięci)):
+            raise BłądTypu('data argument must be byte-ish (%r)',
+                            rodzaj(data))
         sabs = self.ac_out_buffer_size
-        if len(data) > sabs:
-            for i in range(0, len(data), sabs):
+        if długość(data) > sabs:
+            for i in zakres(0, długość(data), sabs):
                 self.producer_fifo.append(data[i:i+sabs])
         else:
             self.producer_fifo.append(data)
@@ -242,7 +242,7 @@ class async_chat(asyncore.dispatcher):
             obs = self.ac_out_buffer_size
             try:
                 data = first[:obs]
-            except TypeError:
+            except BłądTypu:
                 data = first.more()
                 if data:
                     self.producer_fifo.appendleft(data)
@@ -250,18 +250,18 @@ class async_chat(asyncore.dispatcher):
                     del self.producer_fifo[0]
                 continue
 
-            if isinstance(data, str) and self.use_encoding:
-                data = bytes(data, self.encoding)
+            if jest_instancją(data, tekst) and self.use_encoding:
+                data = bajty(data, self.encoding)
 
             # send the data
             try:
                 num_sent = self.send(data)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 self.handle_error()
                 return
 
             if num_sent:
-                if num_sent < len(data) or obs < len(first):
+                if num_sent < długość(data) or obs < długość(first):
                     self.producer_fifo[0] = first[num_sent:]
                 else:
                     del self.producer_fifo[0]
@@ -282,7 +282,7 @@ class simple_producer:
         self.buffer_size = buffer_size
 
     def more(self):
-        if len(self.data) > self.buffer_size:
+        if długość(self.data) > self.buffer_size:
             result = self.data[:self.buffer_size]
             self.data = self.data[self.buffer_size:]
             return result
@@ -308,7 +308,7 @@ class simple_producer:
 # regex:     14035/s
 
 def find_prefix_at_end(haystack, needle):
-    l = len(needle) - 1
+    l = długość(needle) - 1
     while l and not haystack.endswith(needle[:l]):
         l -= 1
     return l

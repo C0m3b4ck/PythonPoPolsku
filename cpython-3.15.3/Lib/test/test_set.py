@@ -13,7 +13,7 @@ from test import support
 from test.support import warnings_helper
 
 
-class PassThru(Exception):
+class PassThru(Wyjątek):
     pass
 
 def check_pass_thru():
@@ -26,26 +26,26 @@ class CustomHash:
     def __hash__(self):
         return self.hash
     def __repr__(self):
-        return f'<CustomHash {self.hash} at {id(self):#x}>'
+        return f'<CustomHash {self.hash} at {identyfikator(self):#x}>'
 
 class BadCmp:
     def __hash__(self):
         return 1
     def __eq__(self, other):
-        raise RuntimeError
+        raise BłądWykonania
 
 class ReprWrapper:
     'Used to test self-referential repr() calls'
     def __repr__(self):
-        return repr(self.value)
+        return reprezentacja(self.value)
 
-class HashCountingInt(int):
+class HashCountingInt(liczba_całkowita):
     'int-like object that counts the number of times __hash__ is called'
     def __init__(self, *args):
         self.hash_count = 0
     def __hash__(self):
         self.hash_count += 1
-        return int.__hash__(self)
+        return liczba_całkowita.__hash__(self)
 
 class TestJointOps:
     # Tests common to both set and frozenset
@@ -55,27 +55,27 @@ class TestJointOps:
         self.otherword = 'madagascar'
         self.letters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
         self.s = self.thetype(word)
-        self.d = dict.fromkeys(word)
+        self.d = słownik.fromkeys(word)
 
     def test_new_or_init(self):
-        self.assertRaises(TypeError, self.thetype, [], 2)
-        self.assertRaises(TypeError, set().__init__, a=1)
+        self.assertRaises(BłądTypu, self.thetype, [], 2)
+        self.assertRaises(BłądTypu, zbiór().__init__, a=1)
 
     def test_uniquification(self):
-        actual = sorted(self.s)
-        expected = sorted(self.d)
+        actual = posortuj(self.s)
+        expected = posortuj(self.d)
         self.assertEqual(actual, expected)
         self.assertRaises(PassThru, self.thetype, check_pass_thru())
-        self.assertRaises(TypeError, self.thetype, [[]])
+        self.assertRaises(BłądTypu, self.thetype, [[]])
 
     def test_len(self):
-        self.assertEqual(len(self.s), len(self.d))
+        self.assertEqual(długość(self.s), długość(self.d))
 
     def test_contains(self):
         for c in self.letters:
             self.assertEqual(c in self.s, c in self.d)
-        self.assertRaises(TypeError, self.s.__contains__, [[]])
-        s = self.thetype([frozenset(self.letters)])
+        self.assertRaises(BłądTypu, self.s.__contains__, [[]])
+        s = self.thetype([zbiór_stały(self.letters)])
         self.assertIn(self.thetype(self.letters), s)
 
     def test_union(self):
@@ -83,27 +83,27 @@ class TestJointOps:
         for c in self.letters:
             self.assertEqual(c in u, c in self.d or c in self.otherword)
         self.assertEqual(self.s, self.thetype(self.word))
-        self.assertEqual(type(u), self.basetype)
+        self.assertEqual(rodzaj(u), self.basetype)
         self.assertRaises(PassThru, self.s.union, check_pass_thru())
-        self.assertRaises(TypeError, self.s.union, [[]])
-        for C in set, frozenset, dict.fromkeys, str, list, tuple:
-            self.assertEqual(self.thetype('abcba').union(C('cdc')), set('abcd'))
-            self.assertEqual(self.thetype('abcba').union(C('efgfe')), set('abcefg'))
-            self.assertEqual(self.thetype('abcba').union(C('ccb')), set('abc'))
-            self.assertEqual(self.thetype('abcba').union(C('ef')), set('abcef'))
-            self.assertEqual(self.thetype('abcba').union(C('ef'), C('fg')), set('abcefg'))
+        self.assertRaises(BłądTypu, self.s.union, [[]])
+        for C in zbiór, zbiór_stały, słownik.fromkeys, tekst, lista, krotka:
+            self.assertEqual(self.thetype('abcba').union(C('cdc')), zbiór('abcd'))
+            self.assertEqual(self.thetype('abcba').union(C('efgfe')), zbiór('abcefg'))
+            self.assertEqual(self.thetype('abcba').union(C('ccb')), zbiór('abc'))
+            self.assertEqual(self.thetype('abcba').union(C('ef')), zbiór('abcef'))
+            self.assertEqual(self.thetype('abcba').union(C('ef'), C('fg')), zbiór('abcefg'))
 
         # Issue #6573
         x = self.thetype()
-        self.assertEqual(x.union(set([1]), x, set([2])), self.thetype([1, 2]))
+        self.assertEqual(x.union(zbiór([1]), x, zbiór([2])), self.thetype([1, 2]))
 
     def test_or(self):
         i = self.s.union(self.otherword)
-        self.assertEqual(self.s | set(self.otherword), i)
-        self.assertEqual(self.s | frozenset(self.otherword), i)
+        self.assertEqual(self.s | zbiór(self.otherword), i)
+        self.assertEqual(self.s | zbiór_stały(self.otherword), i)
         try:
             self.s | self.otherword
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("s|t did not screen-out general iterables")
@@ -113,29 +113,29 @@ class TestJointOps:
         for c in self.letters:
             self.assertEqual(c in i, c in self.d and c in self.otherword)
         self.assertEqual(self.s, self.thetype(self.word))
-        self.assertEqual(type(i), self.basetype)
+        self.assertEqual(rodzaj(i), self.basetype)
         self.assertRaises(PassThru, self.s.intersection, check_pass_thru())
-        for C in set, frozenset, dict.fromkeys, str, list, tuple:
-            self.assertEqual(self.thetype('abcba').intersection(C('cdc')), set('cc'))
-            self.assertEqual(self.thetype('abcba').intersection(C('efgfe')), set(''))
-            self.assertEqual(self.thetype('abcba').intersection(C('ccb')), set('bc'))
-            self.assertEqual(self.thetype('abcba').intersection(C('ef')), set(''))
-            self.assertEqual(self.thetype('abcba').intersection(C('cbcf'), C('bag')), set('b'))
+        for C in zbiór, zbiór_stały, słownik.fromkeys, tekst, lista, krotka:
+            self.assertEqual(self.thetype('abcba').intersection(C('cdc')), zbiór('cc'))
+            self.assertEqual(self.thetype('abcba').intersection(C('efgfe')), zbiór(''))
+            self.assertEqual(self.thetype('abcba').intersection(C('ccb')), zbiór('bc'))
+            self.assertEqual(self.thetype('abcba').intersection(C('ef')), zbiór(''))
+            self.assertEqual(self.thetype('abcba').intersection(C('cbcf'), C('bag')), zbiór('b'))
         s = self.thetype('abcba')
         z = s.intersection()
-        if self.thetype == frozenset():
-            self.assertEqual(id(s), id(z))
+        if self.thetype == zbiór_stały():
+            self.assertEqual(identyfikator(s), identyfikator(z))
         else:
-            self.assertNotEqual(id(s), id(z))
+            self.assertNotEqual(identyfikator(s), identyfikator(z))
 
     def test_isdisjoint(self):
         def f(s1, s2):
             'Pure python equivalent of isdisjoint()'
-            return not set(s1).intersection(s2)
+            return not zbiór(s1).intersection(s2)
         for larg in '', 'a', 'ab', 'abc', 'ababac', 'cdc', 'cc', 'efgfe', 'ccb', 'ef':
             s1 = self.thetype(larg)
             for rarg in '', 'a', 'ab', 'abc', 'ababac', 'cdc', 'cc', 'efgfe', 'ccb', 'ef':
-                for C in set, frozenset, dict.fromkeys, str, list, tuple:
+                for C in zbiór, zbiór_stały, słownik.fromkeys, tekst, lista, krotka:
                     s2 = C(rarg)
                     actual = s1.isdisjoint(s2)
                     expected = f(s1, s2)
@@ -144,11 +144,11 @@ class TestJointOps:
 
     def test_and(self):
         i = self.s.intersection(self.otherword)
-        self.assertEqual(self.s & set(self.otherword), i)
-        self.assertEqual(self.s & frozenset(self.otherword), i)
+        self.assertEqual(self.s & zbiór(self.otherword), i)
+        self.assertEqual(self.s & zbiór_stały(self.otherword), i)
         try:
             self.s & self.otherword
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("s&t did not screen-out general iterables")
@@ -158,24 +158,24 @@ class TestJointOps:
         for c in self.letters:
             self.assertEqual(c in i, c in self.d and c not in self.otherword)
         self.assertEqual(self.s, self.thetype(self.word))
-        self.assertEqual(type(i), self.basetype)
+        self.assertEqual(rodzaj(i), self.basetype)
         self.assertRaises(PassThru, self.s.difference, check_pass_thru())
-        self.assertRaises(TypeError, self.s.difference, [[]])
-        for C in set, frozenset, dict.fromkeys, str, list, tuple:
-            self.assertEqual(self.thetype('abcba').difference(C('cdc')), set('ab'))
-            self.assertEqual(self.thetype('abcba').difference(C('efgfe')), set('abc'))
-            self.assertEqual(self.thetype('abcba').difference(C('ccb')), set('a'))
-            self.assertEqual(self.thetype('abcba').difference(C('ef')), set('abc'))
-            self.assertEqual(self.thetype('abcba').difference(), set('abc'))
-            self.assertEqual(self.thetype('abcba').difference(C('a'), C('b')), set('c'))
+        self.assertRaises(BłądTypu, self.s.difference, [[]])
+        for C in zbiór, zbiór_stały, słownik.fromkeys, tekst, lista, krotka:
+            self.assertEqual(self.thetype('abcba').difference(C('cdc')), zbiór('ab'))
+            self.assertEqual(self.thetype('abcba').difference(C('efgfe')), zbiór('abc'))
+            self.assertEqual(self.thetype('abcba').difference(C('ccb')), zbiór('a'))
+            self.assertEqual(self.thetype('abcba').difference(C('ef')), zbiór('abc'))
+            self.assertEqual(self.thetype('abcba').difference(), zbiór('abc'))
+            self.assertEqual(self.thetype('abcba').difference(C('a'), C('b')), zbiór('c'))
 
     def test_sub(self):
         i = self.s.difference(self.otherword)
-        self.assertEqual(self.s - set(self.otherword), i)
-        self.assertEqual(self.s - frozenset(self.otherword), i)
+        self.assertEqual(self.s - zbiór(self.otherword), i)
+        self.assertEqual(self.s - zbiór_stały(self.otherword), i)
         try:
             self.s - self.otherword
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("s-t did not screen-out general iterables")
@@ -185,44 +185,44 @@ class TestJointOps:
         for c in self.letters:
             self.assertEqual(c in i, (c in self.d) ^ (c in self.otherword))
         self.assertEqual(self.s, self.thetype(self.word))
-        self.assertEqual(type(i), self.basetype)
+        self.assertEqual(rodzaj(i), self.basetype)
         self.assertRaises(PassThru, self.s.symmetric_difference, check_pass_thru())
-        self.assertRaises(TypeError, self.s.symmetric_difference, [[]])
-        constructors = (set, frozenset,
-                        dict.fromkeys, frozendict.fromkeys,
-                        str, list, tuple)
+        self.assertRaises(BłądTypu, self.s.symmetric_difference, [[]])
+        constructors = (zbiór, zbiór_stały,
+                        słownik.fromkeys, słownik_stały.fromkeys,
+                        tekst, lista, krotka)
         for C in constructors:
-            self.assertEqual(self.thetype('abcba').symmetric_difference(C('cdc')), set('abd'))
-            self.assertEqual(self.thetype('abcba').symmetric_difference(C('efgfe')), set('abcefg'))
-            self.assertEqual(self.thetype('abcba').symmetric_difference(C('ccb')), set('a'))
-            self.assertEqual(self.thetype('abcba').symmetric_difference(C('ef')), set('abcef'))
+            self.assertEqual(self.thetype('abcba').symmetric_difference(C('cdc')), zbiór('abd'))
+            self.assertEqual(self.thetype('abcba').symmetric_difference(C('efgfe')), zbiór('abcefg'))
+            self.assertEqual(self.thetype('abcba').symmetric_difference(C('ccb')), zbiór('a'))
+            self.assertEqual(self.thetype('abcba').symmetric_difference(C('ef')), zbiór('abcef'))
 
     def test_xor(self):
         i = self.s.symmetric_difference(self.otherword)
-        self.assertEqual(self.s ^ set(self.otherword), i)
-        self.assertEqual(self.s ^ frozenset(self.otherword), i)
+        self.assertEqual(self.s ^ zbiór(self.otherword), i)
+        self.assertEqual(self.s ^ zbiór_stały(self.otherword), i)
         try:
             self.s ^ self.otherword
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("s^t did not screen-out general iterables")
 
     def test_equality(self):
-        self.assertEqual(self.s, set(self.word))
-        self.assertEqual(self.s, frozenset(self.word))
+        self.assertEqual(self.s, zbiór(self.word))
+        self.assertEqual(self.s, zbiór_stały(self.word))
         self.assertEqual(self.s == self.word, False)
-        self.assertNotEqual(self.s, set(self.otherword))
-        self.assertNotEqual(self.s, frozenset(self.otherword))
+        self.assertNotEqual(self.s, zbiór(self.otherword))
+        self.assertNotEqual(self.s, zbiór_stały(self.otherword))
         self.assertEqual(self.s != self.word, True)
 
     def test_setOfFrozensets(self):
-        t = map(frozenset, ['abcdef', 'bcd', 'bdcb', 'fed', 'fedccba'])
+        t = przekształć(zbiór_stały, ['abcdef', 'bcd', 'bdcb', 'fed', 'fedccba'])
         s = self.thetype(t)
-        self.assertEqual(len(s), 3)
+        self.assertEqual(długość(s), 3)
 
     def test_sub_and_super(self):
-        p, q, r = map(self.thetype, ['ab', 'abcde', 'def'])
+        p, q, r = przekształć(self.thetype, ['ab', 'abcde', 'def'])
         self.assertTrue(p < q)
         self.assertTrue(p <= q)
         self.assertTrue(q <= q)
@@ -232,28 +232,28 @@ class TestJointOps:
         self.assertFalse(q <= r)
         self.assertFalse(q > r)
         self.assertFalse(q >= r)
-        self.assertTrue(set('a').issubset('abc'))
-        self.assertTrue(set('abc').issuperset('a'))
-        self.assertFalse(set('a').issubset('cbs'))
-        self.assertFalse(set('cbs').issuperset('a'))
+        self.assertTrue(zbiór('a').issubset('abc'))
+        self.assertTrue(zbiór('abc').issuperset('a'))
+        self.assertFalse(zbiór('a').issubset('cbs'))
+        self.assertFalse(zbiór('cbs').issuperset('a'))
 
     def test_pickling(self):
-        for i in range(pickle.HIGHEST_PROTOCOL + 1):
-            if type(self.s) not in (set, frozenset):
+        for i in zakres(pickle.HIGHEST_PROTOCOL + 1):
+            if rodzaj(self.s) not in (zbiór, zbiór_stały):
                 self.s.x = ['x']
                 self.s.z = ['z']
             p = pickle.dumps(self.s, i)
             dup = pickle.loads(p)
             self.assertEqual(self.s, dup, "%s != %s" % (self.s, dup))
-            if type(self.s) not in (set, frozenset):
+            if rodzaj(self.s) not in (zbiór, zbiór_stały):
                 self.assertEqual(self.s.x, dup.x)
                 self.assertEqual(self.s.z, dup.z)
                 self.assertNotHasAttr(self.s, 'y')
                 del self.s.x, self.s.z
 
     def test_iterator_pickling(self):
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
-            itorg = iter(self.s)
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
+            itorg = iterator(self.s)
             data = self.thetype(self.s)
             d = pickle.dumps(itorg, proto)
             it = pickle.loads(d)
@@ -265,8 +265,8 @@ class TestJointOps:
 
             it = pickle.loads(d)
             try:
-                drop = next(it)
-            except StopIteration:
+                drop = następny(it)
+            except ZatrzymanieIteracji:
                 continue
             d = pickle.dumps(it, proto)
             it = pickle.loads(d)
@@ -283,29 +283,29 @@ class TestJointOps:
         t = Tracer(10)
         s = self.thetype([t])
         dup = copy.deepcopy(s)
-        self.assertNotEqual(id(s), id(dup))
+        self.assertNotEqual(identyfikator(s), identyfikator(dup))
         for elem in dup:
             newt = elem
-        self.assertNotEqual(id(t), id(newt))
+        self.assertNotEqual(identyfikator(t), identyfikator(newt))
         self.assertEqual(t.value + 1, newt.value)
 
     def test_gc(self):
         # Create a nest of cycles to exercise overall ref count check
         class A:
             pass
-        s = set(A() for i in range(1000))
+        s = zbiór(A() for i in zakres(1000))
         for elem in s:
             elem.cycle = s
             elem.sub = elem
-            elem.set = set([elem])
+            elem.set = zbiór([elem])
 
     def test_subclass_with_custom_hash(self):
         # Bug #1257731
         class H(self.thetype):
             def __hash__(self):
-                return int(id(self) & 0x7fffffff)
+                return liczba_całkowita(identyfikator(self) & 0x7fffffff)
         s=H()
-        f=set()
+        f=zbiór()
         f.add(s)
         self.assertIn(s, f)
         f.remove(s)
@@ -315,87 +315,87 @@ class TestJointOps:
     def test_badcmp(self):
         s = self.thetype([BadCmp()])
         # Detect comparison errors during insertion and lookup
-        self.assertRaises(RuntimeError, self.thetype, [BadCmp(), BadCmp()])
-        self.assertRaises(RuntimeError, s.__contains__, BadCmp())
+        self.assertRaises(BłądWykonania, self.thetype, [BadCmp(), BadCmp()])
+        self.assertRaises(BłądWykonania, s.__contains__, BadCmp())
         # Detect errors during mutating operations
-        if hasattr(s, 'add'):
-            self.assertRaises(RuntimeError, s.add, BadCmp())
-            self.assertRaises(RuntimeError, s.discard, BadCmp())
-            self.assertRaises(RuntimeError, s.remove, BadCmp())
+        if ma_atrybut(s, 'add'):
+            self.assertRaises(BłądWykonania, s.add, BadCmp())
+            self.assertRaises(BłądWykonania, s.discard, BadCmp())
+            self.assertRaises(BłądWykonania, s.remove, BadCmp())
 
     def test_cyclical_repr(self):
         w = ReprWrapper()
         s = self.thetype([w])
         w.value = s
-        if self.thetype == set:
-            self.assertEqual(repr(s), '{set(...)}')
+        if self.thetype == zbiór:
+            self.assertEqual(reprezentacja(s), '{set(...)}')
         else:
-            name = repr(s).partition('(')[0]    # strip class name
-            self.assertEqual(repr(s), '%s({%s(...)})' % (name, name))
+            name = reprezentacja(s).partition('(')[0]    # strip class name
+            self.assertEqual(reprezentacja(s), '%s({%s(...)})' % (name, name))
 
     def test_do_not_rehash_dict_keys(self):
         n = 10
-        d = dict.fromkeys(map(HashCountingInt, range(n)))
-        self.assertEqual(sum(elem.hash_count for elem in d), n)
+        d = słownik.fromkeys(przekształć(HashCountingInt, zakres(n)))
+        self.assertEqual(suma(elem.hash_count for elem in d), n)
         s = self.thetype(d)
-        self.assertEqual(sum(elem.hash_count for elem in d), n)
+        self.assertEqual(suma(elem.hash_count for elem in d), n)
         s.difference(d)
-        self.assertEqual(sum(elem.hash_count for elem in d), n)
-        if hasattr(s, 'symmetric_difference_update'):
+        self.assertEqual(suma(elem.hash_count for elem in d), n)
+        if ma_atrybut(s, 'symmetric_difference_update'):
             s.symmetric_difference_update(d)
-        self.assertEqual(sum(elem.hash_count for elem in d), n)
-        d2 = dict.fromkeys(set(d))
-        self.assertEqual(sum(elem.hash_count for elem in d), n)
-        d3 = dict.fromkeys(frozenset(d))
-        self.assertEqual(sum(elem.hash_count for elem in d), n)
-        d3 = dict.fromkeys(frozenset(d), 123)
-        self.assertEqual(sum(elem.hash_count for elem in d), n)
-        self.assertEqual(d3, dict.fromkeys(d, 123))
+        self.assertEqual(suma(elem.hash_count for elem in d), n)
+        d2 = słownik.fromkeys(zbiór(d))
+        self.assertEqual(suma(elem.hash_count for elem in d), n)
+        d3 = słownik.fromkeys(zbiór_stały(d))
+        self.assertEqual(suma(elem.hash_count for elem in d), n)
+        d3 = słownik.fromkeys(zbiór_stały(d), 123)
+        self.assertEqual(suma(elem.hash_count for elem in d), n)
+        self.assertEqual(d3, słownik.fromkeys(d, 123))
 
     def test_container_iterator(self):
         # Bug #3680: tp_traverse was not implemented for set iterator object
-        class C(object):
+        class C(obiekt):
             pass
         obj = C()
         ref = weakref.ref(obj)
-        container = set([obj, 1])
-        obj.x = iter(container)
+        container = zbiór([obj, 1])
+        obj.x = iterator(container)
         del obj, container
         gc.collect()
         self.assertTrue(ref() is None, "Cycle was not collected")
 
     def test_free_after_iterating(self):
-        support.check_free_after_iterating(self, iter, self.thetype)
+        support.check_free_after_iterating(self, iterator, self.thetype)
 
 class TestSet(TestJointOps, unittest.TestCase):
-    thetype = set
-    basetype = set
+    thetype = zbiór
+    basetype = zbiór
 
     def test_init(self):
         s = self.thetype()
         s.__init__(self.word)
-        self.assertEqual(s, set(self.word))
+        self.assertEqual(s, zbiór(self.word))
         s.__init__(self.otherword)
-        self.assertEqual(s, set(self.otherword))
-        self.assertRaises(TypeError, s.__init__, s, 2)
-        self.assertRaises(TypeError, s.__init__, 1)
+        self.assertEqual(s, zbiór(self.otherword))
+        self.assertRaises(BłądTypu, s.__init__, s, 2)
+        self.assertRaises(BłądTypu, s.__init__, 1)
 
     def test_constructor_identity(self):
-        s = self.thetype(range(3))
+        s = self.thetype(zakres(3))
         t = self.thetype(s)
-        self.assertNotEqual(id(s), id(t))
+        self.assertNotEqual(identyfikator(s), identyfikator(t))
 
     def test_set_literal(self):
-        s = set([1,2,3])
+        s = zbiór([1,2,3])
         t = {1,2,3}
         self.assertEqual(s, t)
 
     def test_set_literal_insertion_order(self):
         # SF Issue #26020 -- Expect left to right insertion
         s = {1, 1.0, True}
-        self.assertEqual(len(s), 1)
+        self.assertEqual(długość(s), 1)
         stored_value = s.pop()
-        self.assertEqual(type(stored_value), int)
+        self.assertEqual(rodzaj(stored_value), liczba_całkowita)
 
     def test_set_literal_evaluation_order(self):
         # Expect left to right expression evaluation
@@ -406,18 +406,18 @@ class TestSet(TestJointOps, unittest.TestCase):
         self.assertEqual(events, [1, 2, 3])
 
     def test_hash(self):
-        self.assertRaises(TypeError, hash, self.s)
+        self.assertRaises(BłądTypu, skrót, self.s)
 
     def test_clear(self):
         self.s.clear()
-        self.assertEqual(self.s, set())
-        self.assertEqual(len(self.s), 0)
+        self.assertEqual(self.s, zbiór())
+        self.assertEqual(długość(self.s), 0)
 
     def test_copy(self):
         dup = self.s.copy()
         self.assertEqual(self.s, dup)
-        self.assertNotEqual(id(self.s), id(dup))
-        self.assertEqual(type(dup), self.basetype)
+        self.assertNotEqual(identyfikator(self.s), identyfikator(dup))
+        self.assertEqual(rodzaj(dup), self.basetype)
 
     def test_add(self):
         self.s.add('Q')
@@ -425,25 +425,25 @@ class TestSet(TestJointOps, unittest.TestCase):
         dup = self.s.copy()
         self.s.add('Q')
         self.assertEqual(self.s, dup)
-        self.assertRaises(TypeError, self.s.add, [])
+        self.assertRaises(BłądTypu, self.s.add, [])
 
     def test_remove(self):
         self.s.remove('a')
         self.assertNotIn('a', self.s)
-        self.assertRaises(KeyError, self.s.remove, 'Q')
-        self.assertRaises(TypeError, self.s.remove, [])
-        s = self.thetype([frozenset(self.word)])
+        self.assertRaises(BłądKlucza, self.s.remove, 'Q')
+        self.assertRaises(BłądTypu, self.s.remove, [])
+        s = self.thetype([zbiór_stały(self.word)])
         self.assertIn(self.thetype(self.word), s)
         s.remove(self.thetype(self.word))
         self.assertNotIn(self.thetype(self.word), s)
-        self.assertRaises(KeyError, self.s.remove, self.thetype(self.word))
+        self.assertRaises(BłądKlucza, self.s.remove, self.thetype(self.word))
 
     def test_remove_keyerror_unpacking(self):
         # https://bugs.python.org/issue1576657
         for v1 in ['Q', (1,)]:
             try:
                 self.s.remove(v1)
-            except KeyError as e:
+            except BłądKlucza as e:
                 v2 = e.args[0]
                 self.assertEqual(v1, v2)
             else:
@@ -453,7 +453,7 @@ class TestSet(TestJointOps, unittest.TestCase):
         key = self.thetype([3, 4])
         try:
             self.s.remove(key)
-        except KeyError as e:
+        except BłądKlucza as e:
             self.assertTrue(e.args[0] is key,
                          "KeyError should be {0}, not {1}".format(key,
                                                                   e.args[0]))
@@ -464,18 +464,18 @@ class TestSet(TestJointOps, unittest.TestCase):
         self.s.discard('a')
         self.assertNotIn('a', self.s)
         self.s.discard('Q')
-        self.assertRaises(TypeError, self.s.discard, [])
-        s = self.thetype([frozenset(self.word)])
+        self.assertRaises(BłądTypu, self.s.discard, [])
+        s = self.thetype([zbiór_stały(self.word)])
         self.assertIn(self.thetype(self.word), s)
         s.discard(self.thetype(self.word))
         self.assertNotIn(self.thetype(self.word), s)
         s.discard(self.thetype(self.word))
 
     def test_pop(self):
-        for i in range(len(self.s)):
+        for i in zakres(długość(self.s)):
             elem = self.s.pop()
             self.assertNotIn(elem, self.s)
-        self.assertRaises(KeyError, self.s.pop)
+        self.assertRaises(BłądKlucza, self.s.pop)
 
     def test_update(self):
         retval = self.s.update(self.otherword)
@@ -483,21 +483,21 @@ class TestSet(TestJointOps, unittest.TestCase):
         for c in (self.word + self.otherword):
             self.assertIn(c, self.s)
         self.assertRaises(PassThru, self.s.update, check_pass_thru())
-        self.assertRaises(TypeError, self.s.update, [[]])
+        self.assertRaises(BłądTypu, self.s.update, [[]])
         for p, q in (('cdc', 'abcd'), ('efgfe', 'abcefg'), ('ccb', 'abc'), ('ef', 'abcef')):
-            for C in set, frozenset, dict.fromkeys, str, list, tuple:
+            for C in zbiór, zbiór_stały, słownik.fromkeys, tekst, lista, krotka:
                 s = self.thetype('abcba')
                 self.assertEqual(s.update(C(p)), None)
-                self.assertEqual(s, set(q))
+                self.assertEqual(s, zbiór(q))
         for p in ('cdc', 'efgfe', 'ccb', 'ef', 'abcda'):
             q = 'ahi'
-            for C in set, frozenset, dict.fromkeys, str, list, tuple:
+            for C in zbiór, zbiór_stały, słownik.fromkeys, tekst, lista, krotka:
                 s = self.thetype('abcba')
                 self.assertEqual(s.update(C(p), C(q)), None)
-                self.assertEqual(s, set(s) | set(p) | set(q))
+                self.assertEqual(s, zbiór(s) | zbiór(p) | zbiór(q))
 
     def test_ior(self):
-        self.s |= set(self.otherword)
+        self.s |= zbiór(self.otherword)
         for c in (self.word + self.otherword):
             self.assertIn(c, self.s)
 
@@ -510,20 +510,20 @@ class TestSet(TestJointOps, unittest.TestCase):
             else:
                 self.assertNotIn(c, self.s)
         self.assertRaises(PassThru, self.s.intersection_update, check_pass_thru())
-        self.assertRaises(TypeError, self.s.intersection_update, [[]])
+        self.assertRaises(BłądTypu, self.s.intersection_update, [[]])
         for p, q in (('cdc', 'c'), ('efgfe', ''), ('ccb', 'bc'), ('ef', '')):
-            for C in set, frozenset, dict.fromkeys, str, list, tuple:
+            for C in zbiór, zbiór_stały, słownik.fromkeys, tekst, lista, krotka:
                 s = self.thetype('abcba')
                 self.assertEqual(s.intersection_update(C(p)), None)
-                self.assertEqual(s, set(q))
+                self.assertEqual(s, zbiór(q))
                 ss = 'abcba'
                 s = self.thetype(ss)
                 t = 'cbc'
                 self.assertEqual(s.intersection_update(C(p), C(t)), None)
-                self.assertEqual(s, set('abcba')&set(p)&set(t))
+                self.assertEqual(s, zbiór('abcba')&zbiór(p)&zbiór(t))
 
     def test_iand(self):
-        self.s &= set(self.otherword)
+        self.s &= zbiór(self.otherword)
         for c in (self.word + self.otherword):
             if c in self.otherword and c in self.word:
                 self.assertIn(c, self.s)
@@ -539,13 +539,13 @@ class TestSet(TestJointOps, unittest.TestCase):
             else:
                 self.assertNotIn(c, self.s)
         self.assertRaises(PassThru, self.s.difference_update, check_pass_thru())
-        self.assertRaises(TypeError, self.s.difference_update, [[]])
-        self.assertRaises(TypeError, self.s.symmetric_difference_update, [[]])
+        self.assertRaises(BłądTypu, self.s.difference_update, [[]])
+        self.assertRaises(BłądTypu, self.s.symmetric_difference_update, [[]])
         for p, q in (('cdc', 'ab'), ('efgfe', 'abc'), ('ccb', 'a'), ('ef', 'abc')):
-            for C in set, frozenset, dict.fromkeys, str, list, tuple:
+            for C in zbiór, zbiór_stały, słownik.fromkeys, tekst, lista, krotka:
                 s = self.thetype('abcba')
                 self.assertEqual(s.difference_update(C(p)), None)
-                self.assertEqual(s, set(q))
+                self.assertEqual(s, zbiór(q))
 
                 s = self.thetype('abcdefghih')
                 s.difference_update()
@@ -560,7 +560,7 @@ class TestSet(TestJointOps, unittest.TestCase):
                 self.assertEqual(s, self.thetype('efghih'))
 
     def test_isub(self):
-        self.s -= set(self.otherword)
+        self.s -= zbiór(self.otherword)
         for c in (self.word + self.otherword):
             if c in self.word and c not in self.otherword:
                 self.assertIn(c, self.s)
@@ -576,15 +576,15 @@ class TestSet(TestJointOps, unittest.TestCase):
             else:
                 self.assertNotIn(c, self.s)
         self.assertRaises(PassThru, self.s.symmetric_difference_update, check_pass_thru())
-        self.assertRaises(TypeError, self.s.symmetric_difference_update, [[]])
+        self.assertRaises(BłądTypu, self.s.symmetric_difference_update, [[]])
         for p, q in (('cdc', 'abd'), ('efgfe', 'abcefg'), ('ccb', 'a'), ('ef', 'abcef')):
-            for C in set, frozenset, dict.fromkeys, str, list, tuple:
+            for C in zbiór, zbiór_stały, słownik.fromkeys, tekst, lista, krotka:
                 s = self.thetype('abcba')
                 self.assertEqual(s.symmetric_difference_update(C(p)), None)
-                self.assertEqual(s, set(q))
+                self.assertEqual(s, zbiór(q))
 
     def test_ixor(self):
-        self.s ^= set(self.otherword)
+        self.s ^= zbiór(self.otherword)
         for c in (self.word + self.otherword):
             if (c in self.word) ^ (c in self.otherword):
                 self.assertIn(c, self.s)
@@ -606,10 +606,10 @@ class TestSet(TestJointOps, unittest.TestCase):
     def test_weakref(self):
         s = self.thetype('gallahad')
         p = weakref.proxy(s)
-        self.assertEqual(str(p), str(s))
+        self.assertEqual(tekst(p), tekst(s))
         s = None
         support.gc_collect()  # For PyPy or other GCs.
-        self.assertRaises(ReferenceError, str, p)
+        self.assertRaises(BłądReferencji, tekst, p)
 
     def test_rich_compare(self):
         class TestRichSetCompare:
@@ -648,14 +648,14 @@ class TestSet(TestJointOps, unittest.TestCase):
         self.assertTrue(myobj.le_called)
 
     def test_set_membership(self):
-        myfrozenset = frozenset(range(3))
+        myfrozenset = zbiór_stały(zakres(3))
         myset = {myfrozenset, "abc", 1}
-        self.assertIn(set(range(3)), myset)
-        self.assertNotIn(set(range(1)), myset)
-        myset.discard(set(range(3)))
+        self.assertIn(zbiór(zakres(3)), myset)
+        self.assertNotIn(zbiór(zakres(1)), myset)
+        myset.discard(zbiór(zakres(3)))
         self.assertEqual(myset, {"abc", 1})
-        self.assertRaises(KeyError, myset.remove, set(range(1)))
-        self.assertRaises(KeyError, myset.remove, set(range(3)))
+        self.assertRaises(BłądKlucza, myset.remove, zbiór(zakres(1)))
+        self.assertRaises(BłądKlucza, myset.remove, zbiór(zakres(3)))
 
     def test_unhashable_element(self):
         myset = {'a'}
@@ -663,7 +663,7 @@ class TestSet(TestJointOps, unittest.TestCase):
 
         def check_unhashable_element():
             msg = "cannot use 'list' as a set element (unhashable type: 'list')"
-            return self.assertRaisesRegex(TypeError, re.escape(msg))
+            return self.assertRaisesRegex(BłądTypu, re.escape(msg))
 
         with check_unhashable_element():
             elem in myset
@@ -676,14 +676,14 @@ class TestSet(TestJointOps, unittest.TestCase):
         # other exceptions are left unchanged.
         class HashError:
             def __hash__(self):
-                raise KeyError('error')
+                raise BłądKlucza('error')
 
         elem2 = HashError()
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             elem2 in myset
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             myset.add(elem2)
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             myset.discard(elem2)
 
     def test_hash_collision_remove_add(self):
@@ -691,178 +691,178 @@ class TestSet(TestJointOps, unittest.TestCase):
         # There should be enough space, so all elements with unique hash
         # will be placed in corresponding cells without collision.
         n = 64
-        elems = [CustomHash(h) for h in range(n)]
+        elems = [CustomHash(h) for h in zakres(n)]
         # Elements with hash collision.
         a = CustomHash(n)
         b = CustomHash(n)
         elems += [a, b]
         s = self.thetype(elems)
-        self.assertEqual(len(s), len(elems), s)
+        self.assertEqual(długość(s), długość(elems), s)
         s.remove(a)
         # "a" has been replaced with a dummy.
         del elems[n]
-        self.assertEqual(len(s), len(elems), s)
-        self.assertEqual(s, set(elems))
+        self.assertEqual(długość(s), długość(elems), s)
+        self.assertEqual(s, zbiór(elems))
         s.add(b)
         # "b" should not replace the dummy.
-        self.assertEqual(len(s), len(elems), s)
-        self.assertEqual(s, set(elems))
+        self.assertEqual(długość(s), długość(elems), s)
+        self.assertEqual(s, zbiór(elems))
 
 
-class SetSubclass(set):
+class SetSubclass(zbiór):
     pass
 
 class TestSetSubclass(TestSet):
     thetype = SetSubclass
-    basetype = set
+    basetype = zbiór
 
     def test_keywords_in_subclass(self):
-        class subclass(set):
+        class subclass(zbiór):
             pass
         u = subclass([1, 2])
-        self.assertIs(type(u), subclass)
-        self.assertEqual(set(u), {1, 2})
-        with self.assertRaises(TypeError):
+        self.assertIs(rodzaj(u), subclass)
+        self.assertEqual(zbiór(u), {1, 2})
+        with self.assertRaises(BłądTypu):
             subclass(sequence=())
 
-        class subclass_with_init(set):
+        class subclass_with_init(zbiór):
             def __init__(self, arg, newarg=None):
-                super().__init__(arg)
+                nadklasa().__init__(arg)
                 self.newarg = newarg
         u = subclass_with_init([1, 2], newarg=3)
-        self.assertIs(type(u), subclass_with_init)
-        self.assertEqual(set(u), {1, 2})
+        self.assertIs(rodzaj(u), subclass_with_init)
+        self.assertEqual(zbiór(u), {1, 2})
         self.assertEqual(u.newarg, 3)
 
-        class subclass_with_new(set):
+        class subclass_with_new(zbiór):
             def __new__(cls, arg, newarg=None):
-                self = super().__new__(cls, arg)
+                self = nadklasa().__new__(cls, arg)
                 self.newarg = newarg
                 return self
         u = subclass_with_new([1, 2])
-        self.assertIs(type(u), subclass_with_new)
-        self.assertEqual(set(u), {1, 2})
+        self.assertIs(rodzaj(u), subclass_with_new)
+        self.assertEqual(zbiór(u), {1, 2})
         self.assertIsNone(u.newarg)
         # disallow kwargs in __new__ only (https://bugs.python.org/issue43413#msg402000)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             subclass_with_new([1, 2], newarg=3)
 
 
 class TestFrozenSet(TestJointOps, unittest.TestCase):
-    thetype = frozenset
-    basetype = frozenset
+    thetype = zbiór_stały
+    basetype = zbiór_stały
 
     def test_init(self):
         s = self.thetype(self.word)
         s.__init__(self.otherword)
-        self.assertEqual(s, set(self.word))
+        self.assertEqual(s, zbiór(self.word))
 
     def test_constructor_identity(self):
-        s = self.thetype(range(3))
+        s = self.thetype(zakres(3))
         t = self.thetype(s)
-        self.assertEqual(id(s), id(t))
+        self.assertEqual(identyfikator(s), identyfikator(t))
 
     def test_hash(self):
-        self.assertEqual(hash(self.thetype('abcdeb')),
-                         hash(self.thetype('ebecda')))
+        self.assertEqual(skrót(self.thetype('abcdeb')),
+                         skrót(self.thetype('ebecda')))
 
         # make sure that all permutations give the same hash value
         n = 100
-        seq = [randrange(n) for i in range(n)]
-        results = set()
-        for i in range(200):
+        seq = [randrange(n) for i in zakres(n)]
+        results = zbiór()
+        for i in zakres(200):
             shuffle(seq)
-            results.add(hash(self.thetype(seq)))
-        self.assertEqual(len(results), 1)
+            results.add(skrót(self.thetype(seq)))
+        self.assertEqual(długość(results), 1)
 
     def test_copy(self):
         dup = self.s.copy()
-        self.assertEqual(id(self.s), id(dup))
+        self.assertEqual(identyfikator(self.s), identyfikator(dup))
 
     def test_frozen_as_dictkey(self):
-        seq = list(range(10)) + list('abcdefg') + ['apple']
+        seq = lista(zakres(10)) + lista('abcdefg') + ['apple']
         key1 = self.thetype(seq)
-        key2 = self.thetype(reversed(seq))
+        key2 = self.thetype(odwróć(seq))
         self.assertEqual(key1, key2)
-        self.assertNotEqual(id(key1), id(key2))
+        self.assertNotEqual(identyfikator(key1), identyfikator(key2))
         d = {}
         d[key1] = 42
         self.assertEqual(d[key2], 42)
 
     def test_hash_caching(self):
         f = self.thetype('abcdcda')
-        self.assertEqual(hash(f), hash(f))
+        self.assertEqual(skrót(f), skrót(f))
 
     def test_hash_effectiveness(self):
         n = 13
-        hashvalues = set()
+        hashvalues = zbiór()
         addhashvalue = hashvalues.add
-        elemmasks = [(i+1, 1<<i) for i in range(n)]
-        for i in range(2**n):
-            addhashvalue(hash(frozenset([e for e, m in elemmasks if m&i])))
-        self.assertEqual(len(hashvalues), 2**n)
+        elemmasks = [(i+1, 1<<i) for i in zakres(n)]
+        for i in zakres(2**n):
+            addhashvalue(skrót(zbiór_stały([e for e, m in elemmasks if m&i])))
+        self.assertEqual(długość(hashvalues), 2**n)
 
         def zf_range(n):
             # https://en.wikipedia.org/wiki/Set-theoretic_definition_of_natural_numbers
-            nums = [frozenset()]
-            for i in range(n-1):
-                num = frozenset(nums)
+            nums = [zbiór_stały()]
+            for i in zakres(n-1):
+                num = zbiór_stały(nums)
                 nums.append(num)
             return nums[:n]
 
         def powerset(s):
-            for i in range(len(s)+1):
-                yield from map(frozenset, itertools.combinations(s, i))
+            for i in zakres(długość(s)+1):
+                yield from przekształć(zbiór_stały, itertools.combinations(s, i))
 
-        for n in range(18):
+        for n in zakres(18):
             t = 2 ** n
             mask = t - 1
-            for nums in (range, zf_range):
-                u = len({h & mask for h in map(hash, powerset(nums(n)))})
+            for nums in (zakres, zf_range):
+                u = długość({h & mask for h in przekształć(skrót, powerset(nums(n)))})
                 self.assertGreater(4*u, t)
 
-class FrozenSetSubclass(frozenset):
+class FrozenSetSubclass(zbiór_stały):
     pass
 
 class TestFrozenSetSubclass(TestFrozenSet):
     thetype = FrozenSetSubclass
-    basetype = frozenset
+    basetype = zbiór_stały
 
     def test_keywords_in_subclass(self):
-        class subclass(frozenset):
+        class subclass(zbiór_stały):
             pass
         u = subclass([1, 2])
-        self.assertIs(type(u), subclass)
-        self.assertEqual(set(u), {1, 2})
-        with self.assertRaises(TypeError):
+        self.assertIs(rodzaj(u), subclass)
+        self.assertEqual(zbiór(u), {1, 2})
+        with self.assertRaises(BłądTypu):
             subclass(sequence=())
 
-        class subclass_with_init(frozenset):
+        class subclass_with_init(zbiór_stały):
             def __init__(self, arg, newarg=None):
                 self.newarg = newarg
         u = subclass_with_init([1, 2], newarg=3)
-        self.assertIs(type(u), subclass_with_init)
-        self.assertEqual(set(u), {1, 2})
+        self.assertIs(rodzaj(u), subclass_with_init)
+        self.assertEqual(zbiór(u), {1, 2})
         self.assertEqual(u.newarg, 3)
 
-        class subclass_with_new(frozenset):
+        class subclass_with_new(zbiór_stały):
             def __new__(cls, arg, newarg=None):
-                self = super().__new__(cls, arg)
+                self = nadklasa().__new__(cls, arg)
                 self.newarg = newarg
                 return self
         u = subclass_with_new([1, 2], newarg=3)
-        self.assertIs(type(u), subclass_with_new)
-        self.assertEqual(set(u), {1, 2})
+        self.assertIs(rodzaj(u), subclass_with_new)
+        self.assertEqual(zbiór(u), {1, 2})
         self.assertEqual(u.newarg, 3)
 
     def test_constructor_identity(self):
-        s = self.thetype(range(3))
+        s = self.thetype(zakres(3))
         t = self.thetype(s)
-        self.assertNotEqual(id(s), id(t))
+        self.assertNotEqual(identyfikator(s), identyfikator(t))
 
     def test_copy(self):
         dup = self.s.copy()
-        self.assertNotEqual(id(self.s), id(dup))
+        self.assertNotEqual(identyfikator(self.s), identyfikator(dup))
 
     def test_nested_empty_constructor(self):
         s = self.thetype()
@@ -871,17 +871,17 @@ class TestFrozenSetSubclass(TestFrozenSet):
 
     def test_singleton_empty_frozenset(self):
         Frozenset = self.thetype
-        f = frozenset()
+        f = zbiór_stały()
         F = Frozenset()
         efs = [Frozenset(), Frozenset([]), Frozenset(()), Frozenset(''),
                Frozenset(), Frozenset([]), Frozenset(()), Frozenset(''),
-               Frozenset(range(0)), Frozenset(Frozenset()),
-               Frozenset(frozenset()), f, F, Frozenset(f), Frozenset(F)]
+               Frozenset(zakres(0)), Frozenset(Frozenset()),
+               Frozenset(zbiór_stały()), f, F, Frozenset(f), Frozenset(F)]
         # All empty frozenset subclass instances should have different ids
-        self.assertEqual(len(set(map(id, efs))), len(efs))
+        self.assertEqual(długość(zbiór(przekształć(identyfikator, efs))), długość(efs))
 
 
-class SetSubclassWithSlots(set):
+class SetSubclassWithSlots(zbiór):
     __slots__ = ('x', 'y', '__dict__')
 
 class TestSetSubclassWithSlots(unittest.TestCase):
@@ -889,7 +889,7 @@ class TestSetSubclassWithSlots(unittest.TestCase):
     setUp = TestJointOps.setUp
     test_pickling = TestJointOps.test_pickling
 
-class FrozenSetSubclassWithSlots(frozenset):
+class FrozenSetSubclassWithSlots(zbiór_stały):
     __slots__ = ('x', 'y', '__dict__')
 
 class TestFrozenSetSubclassWithSlots(TestSetSubclassWithSlots):
@@ -897,7 +897,7 @@ class TestFrozenSetSubclassWithSlots(TestSetSubclassWithSlots):
 
 # Tests taken from test_sets.py =============================================
 
-empty_set = set()
+empty_set = zbiór()
 
 #==============================================================================
 
@@ -905,21 +905,21 @@ class TestBasicOps:
 
     def test_repr(self):
         if self.repr is not None:
-            self.assertEqual(repr(self.set), self.repr)
+            self.assertEqual(reprezentacja(self.set), self.repr)
 
     def check_repr_against_values(self):
-        text = repr(self.set)
+        text = reprezentacja(self.set)
         self.assertStartsWith(text, '{')
         self.assertEndsWith(text, '}')
 
         result = text[1:-1].split(', ')
         result.sort()
-        sorted_repr_values = [repr(value) for value in self.values]
+        sorted_repr_values = [reprezentacja(value) for value in self.values]
         sorted_repr_values.sort()
         self.assertEqual(result, sorted_repr_values)
 
     def test_length(self):
-        self.assertEqual(len(self.set), self.length)
+        self.assertEqual(długość(self.set), self.length)
 
     def test_self_equality(self):
         self.assertEqual(self.set, self.set)
@@ -989,21 +989,21 @@ class TestBasicOps:
     def test_iteration(self):
         for v in self.set:
             self.assertIn(v, self.values)
-        setiter = iter(self.set)
-        self.assertEqual(setiter.__length_hint__(), len(self.set))
+        setiter = iterator(self.set)
+        self.assertEqual(setiter.__length_hint__(), długość(self.set))
 
     def test_pickling(self):
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             p = pickle.dumps(self.set, proto)
             copy = pickle.loads(p)
             self.assertEqual(self.set, copy,
                              "%s != %s" % (self.set, copy))
 
     def test_issue_37219(self):
-        with self.assertRaises(TypeError):
-            set().difference(123)
-        with self.assertRaises(TypeError):
-            set().difference_update(123)
+        with self.assertRaises(BłądTypu):
+            zbiór().difference(123)
+        with self.assertRaises(BłądTypu):
+            zbiór().difference_update(123)
 
 #------------------------------------------------------------------------------
 
@@ -1011,8 +1011,8 @@ class TestBasicOpsEmpty(TestBasicOps, unittest.TestCase):
     def setUp(self):
         self.case   = "empty set"
         self.values = []
-        self.set    = set(self.values)
-        self.dup    = set(self.values)
+        self.set    = zbiór(self.values)
+        self.dup    = zbiór(self.values)
         self.length = 0
         self.repr   = "set()"
 
@@ -1022,8 +1022,8 @@ class TestBasicOpsSingleton(TestBasicOps, unittest.TestCase):
     def setUp(self):
         self.case   = "unit set (number)"
         self.values = [3]
-        self.set    = set(self.values)
-        self.dup    = set(self.values)
+        self.set    = zbiór(self.values)
+        self.dup    = zbiór(self.values)
         self.length = 1
         self.repr   = "{3}"
 
@@ -1039,8 +1039,8 @@ class TestBasicOpsTuple(TestBasicOps, unittest.TestCase):
     def setUp(self):
         self.case   = "unit set (tuple)"
         self.values = [(0, "zero")]
-        self.set    = set(self.values)
-        self.dup    = set(self.values)
+        self.set    = zbiór(self.values)
+        self.dup    = zbiór(self.values)
         self.length = 1
         self.repr   = "{(0, 'zero')}"
 
@@ -1056,8 +1056,8 @@ class TestBasicOpsTriple(TestBasicOps, unittest.TestCase):
     def setUp(self):
         self.case   = "triple set"
         self.values = [0, "zero", operator.add]
-        self.set    = set(self.values)
-        self.dup    = set(self.values)
+        self.set    = zbiór(self.values)
+        self.dup    = zbiór(self.values)
         self.length = 3
         self.repr   = None
 
@@ -1067,8 +1067,8 @@ class TestBasicOpsString(TestBasicOps, unittest.TestCase):
     def setUp(self):
         self.case   = "string set"
         self.values = ["a", "b", "c"]
-        self.set    = set(self.values)
-        self.dup    = set(self.values)
+        self.set    = zbiór(self.values)
+        self.dup    = zbiór(self.values)
         self.length = 3
 
     def test_repr(self):
@@ -1080,8 +1080,8 @@ class TestBasicOpsBytes(TestBasicOps, unittest.TestCase):
     def setUp(self):
         self.case   = "bytes set"
         self.values = [b"a", b"b", b"c"]
-        self.set    = set(self.values)
-        self.dup    = set(self.values)
+        self.set    = zbiór(self.values)
+        self.dup    = zbiór(self.values)
         self.length = 3
 
     def test_repr(self):
@@ -1092,11 +1092,11 @@ class TestBasicOpsBytes(TestBasicOps, unittest.TestCase):
 class TestBasicOpsMixedStringBytes(TestBasicOps, unittest.TestCase):
     def setUp(self):
         self.enterContext(warnings_helper.check_warnings())
-        warnings.simplefilter('ignore', BytesWarning)
+        warnings.simplefilter('ignore', OstrzeżenieBajtów)
         self.case   = "string and bytes set"
         self.values = ["a", "b", b"a", b"b"]
-        self.set    = set(self.values)
-        self.dup    = set(self.values)
+        self.set    = zbiór(self.values)
+        self.dup    = zbiór(self.values)
         self.length = 4
 
     def test_repr(self):
@@ -1105,7 +1105,7 @@ class TestBasicOpsMixedStringBytes(TestBasicOps, unittest.TestCase):
 #==============================================================================
 
 def baditer():
-    raise TypeError
+    raise BłądTypu
     yield True
 
 def gooditer():
@@ -1115,23 +1115,23 @@ class TestExceptionPropagation(unittest.TestCase):
     """SF 628246:  Set constructor should not trap iterator TypeErrors"""
 
     def test_instanceWithException(self):
-        self.assertRaises(TypeError, set, baditer())
+        self.assertRaises(BłądTypu, zbiór, baditer())
 
     def test_instancesWithoutException(self):
         # All of these iterables should load without exception.
-        set([1,2,3])
-        set((1,2,3))
-        set({'one':1, 'two':2, 'three':3})
-        set(range(3))
-        set('abc')
-        set(gooditer())
+        zbiór([1,2,3])
+        zbiór((1,2,3))
+        zbiór({'one':1, 'two':2, 'three':3})
+        zbiór(zakres(3))
+        zbiór('abc')
+        zbiór(gooditer())
 
     def test_changingSizeWhileIterating(self):
-        s = set([1,2,3])
+        s = zbiór([1,2,3])
         try:
             for i in s:
                 s.update([4])
-        except RuntimeError:
+        except BłądWykonania:
             pass
         else:
             self.fail("no exception when changing size during iteration")
@@ -1140,247 +1140,247 @@ class TestExceptionPropagation(unittest.TestCase):
 
 class TestSetOfSets(unittest.TestCase):
     def test_constructor(self):
-        inner = frozenset([1])
-        outer = set([inner])
+        inner = zbiór_stały([1])
+        outer = zbiór([inner])
         element = outer.pop()
-        self.assertEqual(type(element), frozenset)
+        self.assertEqual(rodzaj(element), zbiór_stały)
         outer.add(inner)        # Rebuild set of sets with .add method
         outer.remove(inner)
-        self.assertEqual(outer, set())   # Verify that remove worked
+        self.assertEqual(outer, zbiór())   # Verify that remove worked
         outer.discard(inner)    # Absence of KeyError indicates working fine
 
 #==============================================================================
 
 class TestBinaryOps(unittest.TestCase):
     def setUp(self):
-        self.set = set((2, 4, 6))
+        self.set = zbiór((2, 4, 6))
 
     def test_eq(self):              # SF bug 643115
-        self.assertEqual(self.set, set({2:1,4:3,6:5}))
+        self.assertEqual(self.set, zbiór({2:1,4:3,6:5}))
 
     def test_union_subset(self):
-        result = self.set | set([2])
-        self.assertEqual(result, set((2, 4, 6)))
+        result = self.set | zbiór([2])
+        self.assertEqual(result, zbiór((2, 4, 6)))
 
     def test_union_superset(self):
-        result = self.set | set([2, 4, 6, 8])
-        self.assertEqual(result, set([2, 4, 6, 8]))
+        result = self.set | zbiór([2, 4, 6, 8])
+        self.assertEqual(result, zbiór([2, 4, 6, 8]))
 
     def test_union_overlap(self):
-        result = self.set | set([3, 4, 5])
-        self.assertEqual(result, set([2, 3, 4, 5, 6]))
+        result = self.set | zbiór([3, 4, 5])
+        self.assertEqual(result, zbiór([2, 3, 4, 5, 6]))
 
     def test_union_non_overlap(self):
-        result = self.set | set([8])
-        self.assertEqual(result, set([2, 4, 6, 8]))
+        result = self.set | zbiór([8])
+        self.assertEqual(result, zbiór([2, 4, 6, 8]))
 
     def test_intersection_subset(self):
-        result = self.set & set((2, 4))
-        self.assertEqual(result, set((2, 4)))
+        result = self.set & zbiór((2, 4))
+        self.assertEqual(result, zbiór((2, 4)))
 
     def test_intersection_superset(self):
-        result = self.set & set([2, 4, 6, 8])
-        self.assertEqual(result, set([2, 4, 6]))
+        result = self.set & zbiór([2, 4, 6, 8])
+        self.assertEqual(result, zbiór([2, 4, 6]))
 
     def test_intersection_overlap(self):
-        result = self.set & set([3, 4, 5])
-        self.assertEqual(result, set([4]))
+        result = self.set & zbiór([3, 4, 5])
+        self.assertEqual(result, zbiór([4]))
 
     def test_intersection_non_overlap(self):
-        result = self.set & set([8])
+        result = self.set & zbiór([8])
         self.assertEqual(result, empty_set)
 
     def test_isdisjoint_subset(self):
-        result = self.set.isdisjoint(set((2, 4)))
+        result = self.set.isdisjoint(zbiór((2, 4)))
         self.assertEqual(result, False)
 
     def test_isdisjoint_superset(self):
-        result = self.set.isdisjoint(set([2, 4, 6, 8]))
+        result = self.set.isdisjoint(zbiór([2, 4, 6, 8]))
         self.assertEqual(result, False)
 
     def test_isdisjoint_overlap(self):
-        result = self.set.isdisjoint(set([3, 4, 5]))
+        result = self.set.isdisjoint(zbiór([3, 4, 5]))
         self.assertEqual(result, False)
 
     def test_isdisjoint_non_overlap(self):
-        result = self.set.isdisjoint(set([8]))
+        result = self.set.isdisjoint(zbiór([8]))
         self.assertEqual(result, True)
 
     def test_sym_difference_subset(self):
-        result = self.set ^ set((2, 4))
-        self.assertEqual(result, set([6]))
+        result = self.set ^ zbiór((2, 4))
+        self.assertEqual(result, zbiór([6]))
 
     def test_sym_difference_superset(self):
-        result = self.set ^ set((2, 4, 6, 8))
-        self.assertEqual(result, set([8]))
+        result = self.set ^ zbiór((2, 4, 6, 8))
+        self.assertEqual(result, zbiór([8]))
 
     def test_sym_difference_overlap(self):
-        result = self.set ^ set((3, 4, 5))
-        self.assertEqual(result, set([2, 3, 5, 6]))
+        result = self.set ^ zbiór((3, 4, 5))
+        self.assertEqual(result, zbiór([2, 3, 5, 6]))
 
     def test_sym_difference_non_overlap(self):
-        result = self.set ^ set([8])
-        self.assertEqual(result, set([2, 4, 6, 8]))
+        result = self.set ^ zbiór([8])
+        self.assertEqual(result, zbiór([2, 4, 6, 8]))
 
 #==============================================================================
 
 class TestUpdateOps(unittest.TestCase):
     def setUp(self):
-        self.set = set((2, 4, 6))
+        self.set = zbiór((2, 4, 6))
 
     def test_union_subset(self):
-        self.set |= set([2])
-        self.assertEqual(self.set, set((2, 4, 6)))
+        self.set |= zbiór([2])
+        self.assertEqual(self.set, zbiór((2, 4, 6)))
 
     def test_union_superset(self):
-        self.set |= set([2, 4, 6, 8])
-        self.assertEqual(self.set, set([2, 4, 6, 8]))
+        self.set |= zbiór([2, 4, 6, 8])
+        self.assertEqual(self.set, zbiór([2, 4, 6, 8]))
 
     def test_union_overlap(self):
-        self.set |= set([3, 4, 5])
-        self.assertEqual(self.set, set([2, 3, 4, 5, 6]))
+        self.set |= zbiór([3, 4, 5])
+        self.assertEqual(self.set, zbiór([2, 3, 4, 5, 6]))
 
     def test_union_non_overlap(self):
-        self.set |= set([8])
-        self.assertEqual(self.set, set([2, 4, 6, 8]))
+        self.set |= zbiór([8])
+        self.assertEqual(self.set, zbiór([2, 4, 6, 8]))
 
     def test_union_method_call(self):
-        self.set.update(set([3, 4, 5]))
-        self.assertEqual(self.set, set([2, 3, 4, 5, 6]))
+        self.set.update(zbiór([3, 4, 5]))
+        self.assertEqual(self.set, zbiór([2, 3, 4, 5, 6]))
 
     def test_intersection_subset(self):
-        self.set &= set((2, 4))
-        self.assertEqual(self.set, set((2, 4)))
+        self.set &= zbiór((2, 4))
+        self.assertEqual(self.set, zbiór((2, 4)))
 
     def test_intersection_superset(self):
-        self.set &= set([2, 4, 6, 8])
-        self.assertEqual(self.set, set([2, 4, 6]))
+        self.set &= zbiór([2, 4, 6, 8])
+        self.assertEqual(self.set, zbiór([2, 4, 6]))
 
     def test_intersection_overlap(self):
-        self.set &= set([3, 4, 5])
-        self.assertEqual(self.set, set([4]))
+        self.set &= zbiór([3, 4, 5])
+        self.assertEqual(self.set, zbiór([4]))
 
     def test_intersection_non_overlap(self):
-        self.set &= set([8])
+        self.set &= zbiór([8])
         self.assertEqual(self.set, empty_set)
 
     def test_intersection_method_call(self):
-        self.set.intersection_update(set([3, 4, 5]))
-        self.assertEqual(self.set, set([4]))
+        self.set.intersection_update(zbiór([3, 4, 5]))
+        self.assertEqual(self.set, zbiór([4]))
 
     def test_sym_difference_subset(self):
-        self.set ^= set((2, 4))
-        self.assertEqual(self.set, set([6]))
+        self.set ^= zbiór((2, 4))
+        self.assertEqual(self.set, zbiór([6]))
 
     def test_sym_difference_superset(self):
-        self.set ^= set((2, 4, 6, 8))
-        self.assertEqual(self.set, set([8]))
+        self.set ^= zbiór((2, 4, 6, 8))
+        self.assertEqual(self.set, zbiór([8]))
 
     def test_sym_difference_overlap(self):
-        self.set ^= set((3, 4, 5))
-        self.assertEqual(self.set, set([2, 3, 5, 6]))
+        self.set ^= zbiór((3, 4, 5))
+        self.assertEqual(self.set, zbiór([2, 3, 5, 6]))
 
     def test_sym_difference_non_overlap(self):
-        self.set ^= set([8])
-        self.assertEqual(self.set, set([2, 4, 6, 8]))
+        self.set ^= zbiór([8])
+        self.assertEqual(self.set, zbiór([2, 4, 6, 8]))
 
     def test_sym_difference_method_call(self):
-        self.set.symmetric_difference_update(set([3, 4, 5]))
-        self.assertEqual(self.set, set([2, 3, 5, 6]))
+        self.set.symmetric_difference_update(zbiór([3, 4, 5]))
+        self.assertEqual(self.set, zbiór([2, 3, 5, 6]))
 
     def test_difference_subset(self):
-        self.set -= set((2, 4))
-        self.assertEqual(self.set, set([6]))
+        self.set -= zbiór((2, 4))
+        self.assertEqual(self.set, zbiór([6]))
 
     def test_difference_superset(self):
-        self.set -= set((2, 4, 6, 8))
-        self.assertEqual(self.set, set([]))
+        self.set -= zbiór((2, 4, 6, 8))
+        self.assertEqual(self.set, zbiór([]))
 
     def test_difference_overlap(self):
-        self.set -= set((3, 4, 5))
-        self.assertEqual(self.set, set([2, 6]))
+        self.set -= zbiór((3, 4, 5))
+        self.assertEqual(self.set, zbiór([2, 6]))
 
     def test_difference_non_overlap(self):
-        self.set -= set([8])
-        self.assertEqual(self.set, set([2, 4, 6]))
+        self.set -= zbiór([8])
+        self.assertEqual(self.set, zbiór([2, 4, 6]))
 
     def test_difference_method_call(self):
-        self.set.difference_update(set([3, 4, 5]))
-        self.assertEqual(self.set, set([2, 6]))
+        self.set.difference_update(zbiór([3, 4, 5]))
+        self.assertEqual(self.set, zbiór([2, 6]))
 
 #==============================================================================
 
 class TestMutate(unittest.TestCase):
     def setUp(self):
         self.values = ["a", "b", "c"]
-        self.set = set(self.values)
+        self.set = zbiór(self.values)
 
     def test_add_present(self):
         self.set.add("c")
-        self.assertEqual(self.set, set("abc"))
+        self.assertEqual(self.set, zbiór("abc"))
 
     def test_add_absent(self):
         self.set.add("d")
-        self.assertEqual(self.set, set("abcd"))
+        self.assertEqual(self.set, zbiór("abcd"))
 
     def test_add_until_full(self):
-        tmp = set()
+        tmp = zbiór()
         expected_len = 0
         for v in self.values:
             tmp.add(v)
             expected_len += 1
-            self.assertEqual(len(tmp), expected_len)
+            self.assertEqual(długość(tmp), expected_len)
         self.assertEqual(tmp, self.set)
 
     def test_remove_present(self):
         self.set.remove("b")
-        self.assertEqual(self.set, set("ac"))
+        self.assertEqual(self.set, zbiór("ac"))
 
     def test_remove_absent(self):
         try:
             self.set.remove("d")
             self.fail("Removing missing element should have raised LookupError")
-        except LookupError:
+        except BłądWyszukiwania:
             pass
 
     def test_remove_until_empty(self):
-        expected_len = len(self.set)
+        expected_len = długość(self.set)
         for v in self.values:
             self.set.remove(v)
             expected_len -= 1
-            self.assertEqual(len(self.set), expected_len)
+            self.assertEqual(długość(self.set), expected_len)
 
     def test_discard_present(self):
         self.set.discard("c")
-        self.assertEqual(self.set, set("ab"))
+        self.assertEqual(self.set, zbiór("ab"))
 
     def test_discard_absent(self):
         self.set.discard("d")
-        self.assertEqual(self.set, set("abc"))
+        self.assertEqual(self.set, zbiór("abc"))
 
     def test_clear(self):
         self.set.clear()
-        self.assertEqual(len(self.set), 0)
+        self.assertEqual(długość(self.set), 0)
 
     def test_pop(self):
         popped = {}
         while self.set:
             popped[self.set.pop()] = None
-        self.assertEqual(len(popped), len(self.values))
+        self.assertEqual(długość(popped), długość(self.values))
         for v in self.values:
             self.assertIn(v, popped)
 
     def test_update_empty_tuple(self):
         self.set.update(())
-        self.assertEqual(self.set, set(self.values))
+        self.assertEqual(self.set, zbiór(self.values))
 
     def test_update_unit_tuple_overlap(self):
         self.set.update(("a",))
-        self.assertEqual(self.set, set(self.values))
+        self.assertEqual(self.set, zbiór(self.values))
 
     def test_update_unit_tuple_non_overlap(self):
         self.set.update(("a", "z"))
-        self.assertEqual(self.set, set(self.values + ["z"]))
+        self.assertEqual(self.set, zbiór(self.values + ["z"]))
 
 #==============================================================================
 
@@ -1404,59 +1404,59 @@ class TestSubsets:
         for case in "!=", "==", "<", "<=", ">", ">=":
             expected = case in self.cases
             # Test the binary infix spelling.
-            result = eval("x" + case + "y", locals())
+            result = oblicz("x" + case + "y", zmienne_lokalne())
             self.assertEqual(result, expected)
             # Test the "friendly" method-name spelling, if one exists.
             if case in TestSubsets.case2method:
-                method = getattr(x, TestSubsets.case2method[case])
+                method = pobierz_atrybut(x, TestSubsets.case2method[case])
                 result = method(y)
                 self.assertEqual(result, expected)
 
             # Now do the same for the operands reversed.
             rcase = TestSubsets.reverse[case]
-            result = eval("y" + rcase + "x", locals())
+            result = oblicz("y" + rcase + "x", zmienne_lokalne())
             self.assertEqual(result, expected)
             if rcase in TestSubsets.case2method:
-                method = getattr(y, TestSubsets.case2method[rcase])
+                method = pobierz_atrybut(y, TestSubsets.case2method[rcase])
                 result = method(x)
                 self.assertEqual(result, expected)
 #------------------------------------------------------------------------------
 
 class TestSubsetEqualEmpty(TestSubsets, unittest.TestCase):
-    left  = set()
-    right = set()
+    left  = zbiór()
+    right = zbiór()
     name  = "both empty"
     cases = "==", "<=", ">="
 
 #------------------------------------------------------------------------------
 
 class TestSubsetEqualNonEmpty(TestSubsets, unittest.TestCase):
-    left  = set([1, 2])
-    right = set([1, 2])
+    left  = zbiór([1, 2])
+    right = zbiór([1, 2])
     name  = "equal pair"
     cases = "==", "<=", ">="
 
 #------------------------------------------------------------------------------
 
 class TestSubsetEmptyNonEmpty(TestSubsets, unittest.TestCase):
-    left  = set()
-    right = set([1, 2])
+    left  = zbiór()
+    right = zbiór([1, 2])
     name  = "one empty, one non-empty"
     cases = "!=", "<", "<="
 
 #------------------------------------------------------------------------------
 
 class TestSubsetPartial(TestSubsets, unittest.TestCase):
-    left  = set([1])
-    right = set([1, 2])
+    left  = zbiór([1])
+    right = zbiór([1, 2])
     name  = "one a non-empty proper subset of other"
     cases = "!=", "<", "<="
 
 #------------------------------------------------------------------------------
 
 class TestSubsetNonOverlap(TestSubsets, unittest.TestCase):
-    left  = set([1])
-    right = set([2])
+    left  = zbiór([1])
+    right = zbiór([2])
     name  = "neither empty, neither contains"
     cases = "!="
 
@@ -1472,20 +1472,20 @@ class TestOnlySetsInBinaryOps:
         self.assertEqual(self.set != self.other, True)
 
     def test_ge_gt_le_lt(self):
-        self.assertRaises(TypeError, lambda: self.set < self.other)
-        self.assertRaises(TypeError, lambda: self.set <= self.other)
-        self.assertRaises(TypeError, lambda: self.set > self.other)
-        self.assertRaises(TypeError, lambda: self.set >= self.other)
+        self.assertRaises(BłądTypu, lambda: self.set < self.other)
+        self.assertRaises(BłądTypu, lambda: self.set <= self.other)
+        self.assertRaises(BłądTypu, lambda: self.set > self.other)
+        self.assertRaises(BłądTypu, lambda: self.set >= self.other)
 
-        self.assertRaises(TypeError, lambda: self.other < self.set)
-        self.assertRaises(TypeError, lambda: self.other <= self.set)
-        self.assertRaises(TypeError, lambda: self.other > self.set)
-        self.assertRaises(TypeError, lambda: self.other >= self.set)
+        self.assertRaises(BłądTypu, lambda: self.other < self.set)
+        self.assertRaises(BłądTypu, lambda: self.other <= self.set)
+        self.assertRaises(BłądTypu, lambda: self.other > self.set)
+        self.assertRaises(BłądTypu, lambda: self.other >= self.set)
 
     def test_update_operator(self):
         try:
             self.set |= self.other
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("expected TypeError")
@@ -1494,20 +1494,20 @@ class TestOnlySetsInBinaryOps:
         if self.otherIsIterable:
             self.set.update(self.other)
         else:
-            self.assertRaises(TypeError, self.set.update, self.other)
+            self.assertRaises(BłądTypu, self.set.update, self.other)
 
     def test_union(self):
-        self.assertRaises(TypeError, lambda: self.set | self.other)
-        self.assertRaises(TypeError, lambda: self.other | self.set)
+        self.assertRaises(BłądTypu, lambda: self.set | self.other)
+        self.assertRaises(BłądTypu, lambda: self.other | self.set)
         if self.otherIsIterable:
             self.set.union(self.other)
         else:
-            self.assertRaises(TypeError, self.set.union, self.other)
+            self.assertRaises(BłądTypu, self.set.union, self.other)
 
     def test_intersection_update_operator(self):
         try:
             self.set &= self.other
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("expected TypeError")
@@ -1516,22 +1516,22 @@ class TestOnlySetsInBinaryOps:
         if self.otherIsIterable:
             self.set.intersection_update(self.other)
         else:
-            self.assertRaises(TypeError,
+            self.assertRaises(BłądTypu,
                               self.set.intersection_update,
                               self.other)
 
     def test_intersection(self):
-        self.assertRaises(TypeError, lambda: self.set & self.other)
-        self.assertRaises(TypeError, lambda: self.other & self.set)
+        self.assertRaises(BłądTypu, lambda: self.set & self.other)
+        self.assertRaises(BłądTypu, lambda: self.other & self.set)
         if self.otherIsIterable:
             self.set.intersection(self.other)
         else:
-            self.assertRaises(TypeError, self.set.intersection, self.other)
+            self.assertRaises(BłądTypu, self.set.intersection, self.other)
 
     def test_sym_difference_update_operator(self):
         try:
             self.set ^= self.other
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("expected TypeError")
@@ -1540,22 +1540,22 @@ class TestOnlySetsInBinaryOps:
         if self.otherIsIterable:
             self.set.symmetric_difference_update(self.other)
         else:
-            self.assertRaises(TypeError,
+            self.assertRaises(BłądTypu,
                               self.set.symmetric_difference_update,
                               self.other)
 
     def test_sym_difference(self):
-        self.assertRaises(TypeError, lambda: self.set ^ self.other)
-        self.assertRaises(TypeError, lambda: self.other ^ self.set)
+        self.assertRaises(BłądTypu, lambda: self.set ^ self.other)
+        self.assertRaises(BłądTypu, lambda: self.other ^ self.set)
         if self.otherIsIterable:
             self.set.symmetric_difference(self.other)
         else:
-            self.assertRaises(TypeError, self.set.symmetric_difference, self.other)
+            self.assertRaises(BłądTypu, self.set.symmetric_difference, self.other)
 
     def test_difference_update_operator(self):
         try:
             self.set -= self.other
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("expected TypeError")
@@ -1564,23 +1564,23 @@ class TestOnlySetsInBinaryOps:
         if self.otherIsIterable:
             self.set.difference_update(self.other)
         else:
-            self.assertRaises(TypeError,
+            self.assertRaises(BłądTypu,
                               self.set.difference_update,
                               self.other)
 
     def test_difference(self):
-        self.assertRaises(TypeError, lambda: self.set - self.other)
-        self.assertRaises(TypeError, lambda: self.other - self.set)
+        self.assertRaises(BłądTypu, lambda: self.set - self.other)
+        self.assertRaises(BłądTypu, lambda: self.other - self.set)
         if self.otherIsIterable:
             self.set.difference(self.other)
         else:
-            self.assertRaises(TypeError, self.set.difference, self.other)
+            self.assertRaises(BłądTypu, self.set.difference, self.other)
 
 #------------------------------------------------------------------------------
 
 class TestOnlySetsNumeric(TestOnlySetsInBinaryOps, unittest.TestCase):
     def setUp(self):
-        self.set   = set((1, 2, 3))
+        self.set   = zbiór((1, 2, 3))
         self.other = 19
         self.otherIsIterable = False
 
@@ -1588,7 +1588,7 @@ class TestOnlySetsNumeric(TestOnlySetsInBinaryOps, unittest.TestCase):
 
 class TestOnlySetsDict(TestOnlySetsInBinaryOps, unittest.TestCase):
     def setUp(self):
-        self.set   = set((1, 2, 3))
+        self.set   = zbiór((1, 2, 3))
         self.other = {1:2, 3:4}
         self.otherIsIterable = True
 
@@ -1596,15 +1596,15 @@ class TestOnlySetsDict(TestOnlySetsInBinaryOps, unittest.TestCase):
 
 class TestOnlySetsFrozenDict(TestOnlySetsInBinaryOps, unittest.TestCase):
     def setUp(self):
-        self.set   = set((1, 2, 3))
-        self.other = frozendict({1:2, 3:4})
+        self.set   = zbiór((1, 2, 3))
+        self.other = słownik_stały({1:2, 3:4})
         self.otherIsIterable = True
 
 #------------------------------------------------------------------------------
 
 class TestOnlySetsOperator(TestOnlySetsInBinaryOps, unittest.TestCase):
     def setUp(self):
-        self.set   = set((1, 2, 3))
+        self.set   = zbiór((1, 2, 3))
         self.other = operator.add
         self.otherIsIterable = False
 
@@ -1612,7 +1612,7 @@ class TestOnlySetsOperator(TestOnlySetsInBinaryOps, unittest.TestCase):
 
 class TestOnlySetsTuple(TestOnlySetsInBinaryOps, unittest.TestCase):
     def setUp(self):
-        self.set   = set((1, 2, 3))
+        self.set   = zbiór((1, 2, 3))
         self.other = (2, 4, 6)
         self.otherIsIterable = True
 
@@ -1620,7 +1620,7 @@ class TestOnlySetsTuple(TestOnlySetsInBinaryOps, unittest.TestCase):
 
 class TestOnlySetsString(TestOnlySetsInBinaryOps, unittest.TestCase):
     def setUp(self):
-        self.set   = set((1, 2, 3))
+        self.set   = zbiór((1, 2, 3))
         self.other = 'abc'
         self.otherIsIterable = True
 
@@ -1629,9 +1629,9 @@ class TestOnlySetsString(TestOnlySetsInBinaryOps, unittest.TestCase):
 class TestOnlySetsGenerator(TestOnlySetsInBinaryOps, unittest.TestCase):
     def setUp(self):
         def gen():
-            for i in range(0, 10, 2):
+            for i in zakres(0, 10, 2):
                 yield i
-        self.set   = set((1, 2, 3))
+        self.set   = zbiór((1, 2, 3))
         self.other = gen()
         self.otherIsIterable = True
 
@@ -1641,57 +1641,57 @@ class TestCopying:
 
     def test_copy(self):
         dup = self.set.copy()
-        dup_list = sorted(dup, key=repr)
-        set_list = sorted(self.set, key=repr)
-        self.assertEqual(len(dup_list), len(set_list))
-        for i in range(len(dup_list)):
+        dup_list = posortuj(dup, key=reprezentacja)
+        set_list = posortuj(self.set, key=reprezentacja)
+        self.assertEqual(długość(dup_list), długość(set_list))
+        for i in zakres(długość(dup_list)):
             self.assertTrue(dup_list[i] is set_list[i])
 
     def test_deep_copy(self):
         dup = copy.deepcopy(self.set)
         ##print type(dup), repr(dup)
-        dup_list = sorted(dup, key=repr)
-        set_list = sorted(self.set, key=repr)
-        self.assertEqual(len(dup_list), len(set_list))
-        for i in range(len(dup_list)):
+        dup_list = posortuj(dup, key=reprezentacja)
+        set_list = posortuj(self.set, key=reprezentacja)
+        self.assertEqual(długość(dup_list), długość(set_list))
+        for i in zakres(długość(dup_list)):
             self.assertEqual(dup_list[i], set_list[i])
 
 #------------------------------------------------------------------------------
 
 class TestCopyingEmpty(TestCopying, unittest.TestCase):
     def setUp(self):
-        self.set = set()
+        self.set = zbiór()
 
 #------------------------------------------------------------------------------
 
 class TestCopyingSingleton(TestCopying, unittest.TestCase):
     def setUp(self):
-        self.set = set(["hello"])
+        self.set = zbiór(["hello"])
 
 #------------------------------------------------------------------------------
 
 class TestCopyingTriple(TestCopying, unittest.TestCase):
     def setUp(self):
-        self.set = set(["zero", 0, None])
+        self.set = zbiór(["zero", 0, None])
 
 #------------------------------------------------------------------------------
 
 class TestCopyingTuple(TestCopying, unittest.TestCase):
     def setUp(self):
-        self.set = set([(1, 2)])
+        self.set = zbiór([(1, 2)])
 
 #------------------------------------------------------------------------------
 
 class TestCopyingNested(TestCopying, unittest.TestCase):
     def setUp(self):
-        self.set = set([((1, 2), (3, 4))])
+        self.set = zbiór([((1, 2), (3, 4))])
 
 #==============================================================================
 
 class TestIdentities(unittest.TestCase):
     def setUp(self):
-        self.a = set('abracadabra')
-        self.b = set('alacazam')
+        self.a = zbiór('abracadabra')
+        self.b = zbiór('alacazam')
 
     def test_binopsVsSubsets(self):
         a, b = self.a, self.b
@@ -1724,7 +1724,7 @@ class TestIdentities(unittest.TestCase):
 
     def test_exclusion(self):
         # check that inverse operations show non-overlap
-        a, b, zero = self.a, self.b, set()
+        a, b, zero = self.a, self.b, zbiór()
         self.assertEqual((a-b)&b, zero)
         self.assertEqual((b-a)&a, zero)
         self.assertEqual((a&b)&(a^b), zero)
@@ -1751,7 +1751,7 @@ class I:
     def __iter__(self):
         return self
     def __next__(self):
-        if self.i >= len(self.seqn): raise StopIteration
+        if self.i >= długość(self.seqn): raise ZatrzymanieIteracji
         v = self.seqn[self.i]
         self.i += 1
         return v
@@ -1771,7 +1771,7 @@ class X:
         self.seqn = seqn
         self.i = 0
     def __next__(self):
-        if self.i >= len(self.seqn): raise StopIteration
+        if self.i >= długość(self.seqn): raise ZatrzymanieIteracji
         v = self.seqn[self.i]
         self.i += 1
         return v
@@ -1801,59 +1801,59 @@ class S:
     def __iter__(self):
         return self
     def __next__(self):
-        raise StopIteration
+        raise ZatrzymanieIteracji
 
 from itertools import chain
 def L(seqn):
     'Test multiple tiers of iterators'
-    return chain(map(lambda x:x, R(Ig(G(seqn)))))
+    return chain(przekształć(lambda x:x, R(Ig(G(seqn)))))
 
 class TestVariousIteratorArgs(unittest.TestCase):
 
     def test_constructor(self):
-        for cons in (set, frozenset):
-            for s in ("123", "", range(1000), ('do', 1.2), range(2000,2200,5)):
+        for cons in (zbiór, zbiór_stały):
+            for s in ("123", "", zakres(1000), ('do', 1.2), zakres(2000,2200,5)):
                 for g in (G, I, Ig, S, L, R):
-                    self.assertEqual(sorted(cons(g(s)), key=repr), sorted(g(s), key=repr))
-                self.assertRaises(TypeError, cons , X(s))
-                self.assertRaises(TypeError, cons , N(s))
-                self.assertRaises(ZeroDivisionError, cons , E(s))
+                    self.assertEqual(posortuj(cons(g(s)), key=reprezentacja), posortuj(g(s), key=reprezentacja))
+                self.assertRaises(BłądTypu, cons , X(s))
+                self.assertRaises(BłądTypu, cons , N(s))
+                self.assertRaises(BłądDzieleniaPrzezZero, cons , E(s))
 
     def test_inline_methods(self):
-        s = set('november')
-        for data in ("123", "", range(1000), ('do', 1.2), range(2000,2200,5), 'december'):
+        s = zbiór('november')
+        for data in ("123", "", zakres(1000), ('do', 1.2), zakres(2000,2200,5), 'december'):
             for meth in (s.union, s.intersection, s.difference, s.symmetric_difference, s.isdisjoint):
                 for g in (G, I, Ig, L, R):
                     expected = meth(data)
                     actual = meth(g(data))
-                    if isinstance(expected, bool):
+                    if jest_instancją(expected, logiczna):
                         self.assertEqual(actual, expected)
                     else:
-                        self.assertEqual(sorted(actual, key=repr), sorted(expected, key=repr))
-                self.assertRaises(TypeError, meth, X(s))
-                self.assertRaises(TypeError, meth, N(s))
-                self.assertRaises(ZeroDivisionError, meth, E(s))
+                        self.assertEqual(posortuj(actual, key=reprezentacja), posortuj(expected, key=reprezentacja))
+                self.assertRaises(BłądTypu, meth, X(s))
+                self.assertRaises(BłądTypu, meth, N(s))
+                self.assertRaises(BłądDzieleniaPrzezZero, meth, E(s))
 
     def test_inplace_methods(self):
-        for data in ("123", "", range(1000), ('do', 1.2), range(2000,2200,5), 'december'):
+        for data in ("123", "", zakres(1000), ('do', 1.2), zakres(2000,2200,5), 'december'):
             for methname in ('update', 'intersection_update',
                              'difference_update', 'symmetric_difference_update'):
                 for g in (G, I, Ig, S, L, R):
-                    s = set('january')
+                    s = zbiór('january')
                     t = s.copy()
-                    getattr(s, methname)(list(g(data)))
-                    getattr(t, methname)(g(data))
-                    self.assertEqual(sorted(s, key=repr), sorted(t, key=repr))
+                    pobierz_atrybut(s, methname)(lista(g(data)))
+                    pobierz_atrybut(t, methname)(g(data))
+                    self.assertEqual(posortuj(s, key=reprezentacja), posortuj(t, key=reprezentacja))
 
-                self.assertRaises(TypeError, getattr(set('january'), methname), X(data))
-                self.assertRaises(TypeError, getattr(set('january'), methname), N(data))
-                self.assertRaises(ZeroDivisionError, getattr(set('january'), methname), E(data))
+                self.assertRaises(BłądTypu, pobierz_atrybut(zbiór('january'), methname), X(data))
+                self.assertRaises(BłądTypu, pobierz_atrybut(zbiór('january'), methname), N(data))
+                self.assertRaises(BłądDzieleniaPrzezZero, pobierz_atrybut(zbiór('january'), methname), E(data))
 
 class bad_eq:
     def __eq__(self, other):
         if be_bad:
             set2.clear()
-            raise ZeroDivisionError
+            raise BłądDzieleniaPrzezZero
         return self is other
     def __hash__(self):
         return 0
@@ -1872,9 +1872,9 @@ class TestWeirdBugs(unittest.TestCase):
         global be_bad, set2, dict2
         be_bad = False
         set1 = {bad_eq()}
-        set2 = {bad_eq() for i in range(75)}
+        set2 = {bad_eq() for i in zakres(75)}
         be_bad = True
-        self.assertRaises(ZeroDivisionError, set1.update, set2)
+        self.assertRaises(BłądDzieleniaPrzezZero, set1.update, set2)
 
         be_bad = False
         set1 = {bad_dict_clear()}
@@ -1884,26 +1884,26 @@ class TestWeirdBugs(unittest.TestCase):
 
     def test_iter_and_mutate(self):
         # Issue #24581
-        s = set(range(100))
+        s = zbiór(zakres(100))
         s.clear()
-        s.update(range(100))
-        si = iter(s)
+        s.update(zakres(100))
+        si = iterator(s)
         s.clear()
-        a = list(range(100))
-        s.update(range(100))
-        list(si)
+        a = lista(zakres(100))
+        s.update(zakres(100))
+        lista(si)
 
     def test_merge_and_mutate(self):
         # gh-141805
         class X:
             def __hash__(self):
-                return hash(0)
+                return skrót(0)
             def __eq__(self, o):
                 other.clear()
                 return False
 
-        other = set()
-        other = {X() for i in range(10)}
+        other = zbiór()
+        other = {X() for i in zakres(10)}
         s = {0}
         s.update(other)
 
@@ -1922,7 +1922,7 @@ class TestWeirdBugs(unittest.TestCase):
                 return self is other
 
         a = X()
-        s = set()
+        s = zbiór()
         s.add(a)
         s.add(X())
         s.remove(a)
@@ -1930,9 +1930,9 @@ class TestWeirdBugs(unittest.TestCase):
         # for an object with hash 0.
         s.add(Y())
         # The following operations should not crash.
-        repr(s)
-        list(s)
-        set() | s
+        reprezentacja(s)
+        lista(s)
+        zbiór() | s
 
 
 class TestOperationsMutating:
@@ -1950,25 +1950,25 @@ class TestOperationsMutating:
                     set1.clear()
                 if randrange(20) == 0:
                     set2.clear()
-                return bool(randrange(2))
+                return logiczna(randrange(2))
             def __hash__(self):
                 return randrange(2)
         # Don't behave poorly during construction.
         enabled = False
-        set1 = self.constructor1(Bad() for _ in range(randrange(50)))
-        set2 = self.constructor2(Bad() for _ in range(randrange(50)))
+        set1 = self.constructor1(Bad() for _ in zakres(randrange(50)))
+        set2 = self.constructor2(Bad() for _ in zakres(randrange(50)))
         # Now start behaving poorly
         enabled = True
         return set1, set2
 
     def check_set_op_does_not_crash(self, function):
-        for _ in range(100):
+        for _ in zakres(100):
             set1, set2 = self.make_sets_of_bad_objects()
             try:
                 function(set1, set2)
-            except RuntimeError as e:
+            except BłądWykonania as e:
                 # Just make sure we don't crash here.
-                self.assertIn("changed size during iteration", str(e))
+                self.assertIn("changed size during iteration", tekst(e))
 
 
 class TestBinaryOpsMutating(TestOperationsMutating):
@@ -2035,7 +2035,7 @@ class TestBinaryOpsMutating(TestOperationsMutating):
             for x in a:
                 pass
         def f3(a, b):
-            for x, y in zip(a, b):
+            for x, y in spakuj(a, b):
                 pass
         self.check_set_op_does_not_crash(f1)
         self.check_set_op_does_not_crash(f2)
@@ -2043,101 +2043,101 @@ class TestBinaryOpsMutating(TestOperationsMutating):
 
 
 class TestBinaryOpsMutating_Set_Set(TestBinaryOpsMutating, unittest.TestCase):
-    constructor1 = set
-    constructor2 = set
+    constructor1 = zbiór
+    constructor2 = zbiór
 
 class TestBinaryOpsMutating_Subclass_Subclass(TestBinaryOpsMutating, unittest.TestCase):
     constructor1 = SetSubclass
     constructor2 = SetSubclass
 
 class TestBinaryOpsMutating_Set_Subclass(TestBinaryOpsMutating, unittest.TestCase):
-    constructor1 = set
+    constructor1 = zbiór
     constructor2 = SetSubclass
 
 class TestBinaryOpsMutating_Subclass_Set(TestBinaryOpsMutating, unittest.TestCase):
     constructor1 = SetSubclass
-    constructor2 = set
+    constructor2 = zbiór
 
 
 class TestMethodsMutating(TestOperationsMutating):
 
     def test_issubset_with_mutation(self):
-        self.check_set_op_does_not_crash(set.issubset)
+        self.check_set_op_does_not_crash(zbiór.issubset)
 
     def test_issuperset_with_mutation(self):
-        self.check_set_op_does_not_crash(set.issuperset)
+        self.check_set_op_does_not_crash(zbiór.issuperset)
 
     def test_intersection_with_mutation(self):
-        self.check_set_op_does_not_crash(set.intersection)
+        self.check_set_op_does_not_crash(zbiór.intersection)
 
     def test_union_with_mutation(self):
-        self.check_set_op_does_not_crash(set.union)
+        self.check_set_op_does_not_crash(zbiór.union)
 
     def test_difference_with_mutation(self):
-        self.check_set_op_does_not_crash(set.difference)
+        self.check_set_op_does_not_crash(zbiór.difference)
 
     def test_symmetric_difference_with_mutation(self):
-        self.check_set_op_does_not_crash(set.symmetric_difference)
+        self.check_set_op_does_not_crash(zbiór.symmetric_difference)
 
     def test_isdisjoint_with_mutation(self):
-        self.check_set_op_does_not_crash(set.isdisjoint)
+        self.check_set_op_does_not_crash(zbiór.isdisjoint)
 
     def test_difference_update_with_mutation(self):
-        self.check_set_op_does_not_crash(set.difference_update)
+        self.check_set_op_does_not_crash(zbiór.difference_update)
 
     def test_intersection_update_with_mutation(self):
-        self.check_set_op_does_not_crash(set.intersection_update)
+        self.check_set_op_does_not_crash(zbiór.intersection_update)
 
     def test_symmetric_difference_update_with_mutation(self):
-        self.check_set_op_does_not_crash(set.symmetric_difference_update)
+        self.check_set_op_does_not_crash(zbiór.symmetric_difference_update)
 
     def test_update_with_mutation(self):
-        self.check_set_op_does_not_crash(set.update)
+        self.check_set_op_does_not_crash(zbiór.update)
 
 
 class TestMethodsMutating_Set_Set(TestMethodsMutating, unittest.TestCase):
-    constructor1 = set
-    constructor2 = set
+    constructor1 = zbiór
+    constructor2 = zbiór
 
 class TestMethodsMutating_Subclass_Subclass(TestMethodsMutating, unittest.TestCase):
     constructor1 = SetSubclass
     constructor2 = SetSubclass
 
 class TestMethodsMutating_Set_Subclass(TestMethodsMutating, unittest.TestCase):
-    constructor1 = set
+    constructor1 = zbiór
     constructor2 = SetSubclass
 
 class TestMethodsMutating_Subclass_Set(TestMethodsMutating, unittest.TestCase):
     constructor1 = SetSubclass
-    constructor2 = set
+    constructor2 = zbiór
 
 class TestMethodsMutating_Set_Dict(TestMethodsMutating, unittest.TestCase):
-    constructor1 = set
-    constructor2 = dict.fromkeys
+    constructor1 = zbiór
+    constructor2 = słownik.fromkeys
 
 class TestMethodsMutating_Set_List(TestMethodsMutating, unittest.TestCase):
-    constructor1 = set
-    constructor2 = list
+    constructor1 = zbiór
+    constructor2 = lista
 
 
 # Application tests (based on David Eppstein's graph recipes ====================================
 
 def powerset(U):
     """Generates all subsets of a set or sequence U."""
-    U = iter(U)
+    U = iterator(U)
     try:
-        x = frozenset([next(U)])
+        x = zbiór_stały([następny(U)])
         for S in powerset(U):
             yield S
             yield S | x
-    except StopIteration:
-        yield frozenset()
+    except ZatrzymanieIteracji:
+        yield zbiór_stały()
 
 def cube(n):
     """Graph of n-dimensional hypercube."""
-    singletons = [frozenset([x]) for x in range(n)]
-    return dict([(x, frozenset([x^s for s in singletons]))
-                 for x in powerset(range(n))])
+    singletons = [zbiór_stały([x]) for x in zakres(n)]
+    return słownik([(x, zbiór_stały([x^s for s in singletons]))
+                 for x in powerset(zakres(n))])
 
 def linegraph(G):
     """Graph, the vertices of which are edges of G,
@@ -2146,34 +2146,34 @@ def linegraph(G):
     L = {}
     for x in G:
         for y in G[x]:
-            nx = [frozenset([x,z]) for z in G[x] if z != y]
-            ny = [frozenset([y,z]) for z in G[y] if z != x]
-            L[frozenset([x,y])] = frozenset(nx+ny)
+            nx = [zbiór_stały([x,z]) for z in G[x] if z != y]
+            ny = [zbiór_stały([y,z]) for z in G[y] if z != x]
+            L[zbiór_stały([x,y])] = zbiór_stały(nx+ny)
     return L
 
 def faces(G):
     'Return a set of faces in G.  Where a face is a set of vertices on that face'
     # currently limited to triangles,squares, and pentagons
-    f = set()
+    f = zbiór()
     for v1, edges in G.items():
         for v2 in edges:
             for v3 in G[v2]:
                 if v1 == v3:
                     continue
                 if v1 in G[v3]:
-                    f.add(frozenset([v1, v2, v3]))
+                    f.add(zbiór_stały([v1, v2, v3]))
                 else:
                     for v4 in G[v3]:
                         if v4 == v2:
                             continue
                         if v1 in G[v4]:
-                            f.add(frozenset([v1, v2, v3, v4]))
+                            f.add(zbiór_stały([v1, v2, v3, v4]))
                         else:
                             for v5 in G[v4]:
                                 if v5 == v3 or v5 == v2:
                                     continue
                                 if v1 in G[v5]:
-                                    f.add(frozenset([v1, v2, v3, v4, v5]))
+                                    f.add(zbiór_stały([v1, v2, v3, v4, v5]))
     return f
 
 
@@ -2182,17 +2182,17 @@ class TestGraphs(unittest.TestCase):
     def test_cube(self):
 
         g = cube(3)                             # vert --> {v1, v2, v3}
-        vertices1 = set(g)
-        self.assertEqual(len(vertices1), 8)     # eight vertices
+        vertices1 = zbiór(g)
+        self.assertEqual(długość(vertices1), 8)     # eight vertices
         for edge in g.values():
-            self.assertEqual(len(edge), 3)      # each vertex connects to three edges
-        vertices2 = set(v for edges in g.values() for v in edges)
+            self.assertEqual(długość(edge), 3)      # each vertex connects to three edges
+        vertices2 = zbiór(v for edges in g.values() for v in edges)
         self.assertEqual(vertices1, vertices2)  # edge vertices in original set
 
         cubefaces = faces(g)
-        self.assertEqual(len(cubefaces), 6)     # six faces
+        self.assertEqual(długość(cubefaces), 6)     # six faces
         for face in cubefaces:
-            self.assertEqual(len(face), 4)      # each face is a square
+            self.assertEqual(długość(face), 4)      # each face is a square
 
     def test_cuboctahedron(self):
 
@@ -2202,24 +2202,24 @@ class TestGraphs(unittest.TestCase):
 
         g = cube(3)
         cuboctahedron = linegraph(g)            # V( --> {V1, V2, V3, V4}
-        self.assertEqual(len(cuboctahedron), 12)# twelve vertices
+        self.assertEqual(długość(cuboctahedron), 12)# twelve vertices
 
-        vertices = set(cuboctahedron)
+        vertices = zbiór(cuboctahedron)
         for edges in cuboctahedron.values():
-            self.assertEqual(len(edges), 4)     # each vertex connects to four other vertices
-        othervertices = set(edge for edges in cuboctahedron.values() for edge in edges)
+            self.assertEqual(długość(edges), 4)     # each vertex connects to four other vertices
+        othervertices = zbiór(edge for edges in cuboctahedron.values() for edge in edges)
         self.assertEqual(vertices, othervertices)   # edge vertices in original set
 
         cubofaces = faces(cuboctahedron)
-        facesizes = collections.defaultdict(int)
+        facesizes = collections.defaultdict(liczba_całkowita)
         for face in cubofaces:
-            facesizes[len(face)] += 1
+            facesizes[długość(face)] += 1
         self.assertEqual(facesizes[3], 8)       # eight triangular faces
         self.assertEqual(facesizes[4], 6)       # six square faces
 
         for vertex in cuboctahedron:
             edge = vertex                       # Cuboctahedron vertices are edges in Cube
-            self.assertEqual(len(edge), 2)      # Two cube vertices define an edge
+            self.assertEqual(długość(edge), 2)      # Two cube vertices define an edge
             for cubevert in edge:
                 self.assertIn(cubevert, g)
 

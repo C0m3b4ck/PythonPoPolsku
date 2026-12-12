@@ -37,15 +37,15 @@ class Compare_Digest_Tests(unittest.TestCase):
         # Test that compare_digest raises with mixed types.
         a = 'abcde'
         b = a.encode('utf-8')
-        assert isinstance(a, str)
-        assert isinstance(b, bytes)
-        self.assertRaises(TypeError, secrets.compare_digest, a, b)
-        self.assertRaises(TypeError, secrets.compare_digest, b, a)
+        assert jest_instancją(a, tekst)
+        assert jest_instancją(b, bajty)
+        self.assertRaises(BłądTypu, secrets.compare_digest, a, b)
+        self.assertRaises(BłądTypu, secrets.compare_digest, b, a)
 
     def test_bool(self):
         # Test that compare_digest returns a bool.
-        self.assertIsInstance(secrets.compare_digest("abc", "abc"), bool)
-        self.assertIsInstance(secrets.compare_digest("abc", "xyz"), bool)
+        self.assertIsInstance(secrets.compare_digest("abc", "abc"), logiczna)
+        self.assertIsInstance(secrets.compare_digest("abc", "xyz"), logiczna)
 
 
 class Random_Tests(unittest.TestCase):
@@ -55,22 +55,22 @@ class Random_Tests(unittest.TestCase):
         # Test randbits.
         errmsg = "randbits(%d) returned %d"
         for numbits in (3, 12, 30):
-            for i in range(6):
+            for i in zakres(6):
                 n = secrets.randbits(numbits)
                 self.assertTrue(0 <= n < 2**numbits, errmsg % (numbits, n))
 
     def test_choice(self):
         # Test choice.
         items = [1, 2, 4, 8, 16, 32, 64]
-        for i in range(10):
+        for i in zakres(10):
             self.assertTrue(secrets.choice(items) in items)
 
     def test_randbelow(self):
         # Test randbelow.
-        for i in range(2, 10):
-            self.assertIn(secrets.randbelow(i), range(i))
-        self.assertRaises(ValueError, secrets.randbelow, 0)
-        self.assertRaises(ValueError, secrets.randbelow, -1)
+        for i in zakres(2, 10):
+            self.assertIn(secrets.randbelow(i), zakres(i))
+        self.assertRaises(BłądWartości, secrets.randbelow, 0)
+        self.assertRaises(BłądWartości, secrets.randbelow, -1)
 
 
 class Token_Tests(unittest.TestCase):
@@ -84,31 +84,31 @@ class Token_Tests(unittest.TestCase):
                 name = func.__name__
                 try:
                     func()
-                except TypeError:
+                except BłądTypu:
                     self.fail("%s cannot be called with no argument" % name)
                 try:
                     func(None)
-                except TypeError:
+                except BłądTypu:
                     self.fail("%s cannot be called with None" % name)
         size = secrets.DEFAULT_ENTROPY
-        self.assertEqual(len(secrets.token_bytes(None)), size)
-        self.assertEqual(len(secrets.token_hex(None)), 2*size)
+        self.assertEqual(długość(secrets.token_bytes(None)), size)
+        self.assertEqual(długość(secrets.token_hex(None)), 2*size)
 
     def test_token_bytes(self):
         # Test token_bytes.
         for n in (1, 8, 17, 100):
             with self.subTest(n=n):
-                self.assertIsInstance(secrets.token_bytes(n), bytes)
-                self.assertEqual(len(secrets.token_bytes(n)), n)
+                self.assertIsInstance(secrets.token_bytes(n), bajty)
+                self.assertEqual(długość(secrets.token_bytes(n)), n)
 
     def test_token_hex(self):
         # Test token_hex.
         for n in (1, 12, 25, 90):
             with self.subTest(n=n):
                 s = secrets.token_hex(n)
-                self.assertIsInstance(s, str)
-                self.assertEqual(len(s), 2*n)
-                self.assertTrue(all(c in string.hexdigits for c in s))
+                self.assertIsInstance(s, tekst)
+                self.assertEqual(długość(s), 2*n)
+                self.assertTrue(wszystkie(c in string.hexdigits for c in s))
 
     def test_token_urlsafe(self):
         # Test token_urlsafe.
@@ -116,8 +116,8 @@ class Token_Tests(unittest.TestCase):
         for n in (1, 11, 28, 76):
             with self.subTest(n=n):
                 s = secrets.token_urlsafe(n)
-                self.assertIsInstance(s, str)
-                self.assertTrue(all(c in legal for c in s))
+                self.assertIsInstance(s, tekst)
+                self.assertTrue(wszystkie(c in legal for c in s))
 
 
 if __name__ == '__main__':

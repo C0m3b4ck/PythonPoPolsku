@@ -87,8 +87,8 @@ RESERVED_NCS, RFC_4122, RESERVED_MICROSOFT, RESERVED_FUTURE = [
     'reserved for NCS compatibility', 'specified in RFC 4122',
     'reserved for Microsoft compatibility', 'reserved for future definition']
 
-int_ = int      # The built-in int type
-bytes_ = bytes  # The built-in bytes type
+int_ = liczba_całkowita      # The built-in int type
+bytes_ = bajty  # The built-in bytes type
 
 
 @_simple_enum(Enum)
@@ -208,69 +208,69 @@ class UUID:
         """
 
         if [hex, bytes, bytes_le, fields, int].count(None) != 4:
-            raise TypeError('one of the hex, bytes, bytes_le, fields, '
+            raise BłądTypu('one of the hex, bytes, bytes_le, fields, '
                             'or int arguments must be given')
         if int is not None:
             pass
         elif hex is not None:
             hex = hex.replace('urn:', '').replace('uuid:', '')
             hex = hex.strip('{}').replace('-', '')
-            if len(hex) != 32:
-                raise ValueError('badly formed hexadecimal UUID string')
+            if długość(hex) != 32:
+                raise BłądWartości('badly formed hexadecimal UUID string')
             int = int_(hex, 16)
         elif bytes_le is not None:
-            if len(bytes_le) != 16:
-                raise ValueError('bytes_le is not a 16-char string')
-            assert isinstance(bytes_le, bytes_), repr(bytes_le)
+            if długość(bytes_le) != 16:
+                raise BłądWartości('bytes_le is not a 16-char string')
+            assert jest_instancją(bytes_le, bytes_), reprezentacja(bytes_le)
             bytes = (bytes_le[4-1::-1] + bytes_le[6-1:4-1:-1] +
                      bytes_le[8-1:6-1:-1] + bytes_le[8:])
             int = int_.from_bytes(bytes)  # big endian
         elif bytes is not None:
-            if len(bytes) != 16:
-                raise ValueError('bytes is not a 16-char string')
-            assert isinstance(bytes, bytes_), repr(bytes)
+            if długość(bytes) != 16:
+                raise BłądWartości('bytes is not a 16-char string')
+            assert jest_instancją(bytes, bytes_), reprezentacja(bytes)
             int = int_.from_bytes(bytes)  # big endian
         elif fields is not None:
-            if len(fields) != 6:
-                raise ValueError('fields is not a 6-tuple')
+            if długość(fields) != 6:
+                raise BłądWartości('fields is not a 6-tuple')
             (time_low, time_mid, time_hi_version,
              clock_seq_hi_variant, clock_seq_low, node) = fields
             if not 0 <= time_low < (1 << 32):
-                raise ValueError('field 1 out of range (need a 32-bit value)')
+                raise BłądWartości('field 1 out of range (need a 32-bit value)')
             if not 0 <= time_mid < (1 << 16):
-                raise ValueError('field 2 out of range (need a 16-bit value)')
+                raise BłądWartości('field 2 out of range (need a 16-bit value)')
             if not 0 <= time_hi_version < (1 << 16):
-                raise ValueError('field 3 out of range (need a 16-bit value)')
+                raise BłądWartości('field 3 out of range (need a 16-bit value)')
             if not 0 <= clock_seq_hi_variant < (1 << 8):
-                raise ValueError('field 4 out of range (need an 8-bit value)')
+                raise BłądWartości('field 4 out of range (need an 8-bit value)')
             if not 0 <= clock_seq_low < (1 << 8):
-                raise ValueError('field 5 out of range (need an 8-bit value)')
+                raise BłądWartości('field 5 out of range (need an 8-bit value)')
             if not 0 <= node < (1 << 48):
-                raise ValueError('field 6 out of range (need a 48-bit value)')
+                raise BłądWartości('field 6 out of range (need a 48-bit value)')
             clock_seq = (clock_seq_hi_variant << 8) | clock_seq_low
             int = ((time_low << 96) | (time_mid << 80) |
                    (time_hi_version << 64) | (clock_seq << 48) | node)
         if not 0 <= int <= _UINT_128_MAX:
-            raise ValueError('int is out of range (need a 128-bit value)')
+            raise BłądWartości('int is out of range (need a 128-bit value)')
         if version is not None:
             if not 1 <= version <= 8:
-                raise ValueError('illegal version number')
+                raise BłądWartości('illegal version number')
             # clear the variant and the version number bits
             int &= _RFC_4122_CLEARFLAGS_MASK
             # Set the variant to RFC 4122/9562.
             int |= 0x8000_0000_0000_0000  # (0x8000 << 48)
             # Set the version number.
             int |= version << 76
-        object.__setattr__(self, 'int', int)
-        object.__setattr__(self, 'is_safe', is_safe)
+        obiekt.__setattr__(self, 'int', int)
+        obiekt.__setattr__(self, 'is_safe', is_safe)
 
-    @classmethod
+    @metoda_klasowa
     def _from_int(cls, value):
         """Create a UUID from an integer *value*. Internal use only."""
-        assert 0 <= value <= _UINT_128_MAX, repr(value)
-        self = object.__new__(cls)
-        object.__setattr__(self, 'int', value)
-        object.__setattr__(self, 'is_safe', SafeUUID.unknown)
+        assert 0 <= value <= _UINT_128_MAX, reprezentacja(value)
+        self = obiekt.__new__(cls)
+        obiekt.__setattr__(self, 'int', value)
+        obiekt.__setattr__(self, 'is_safe', SafeUUID.unknown)
         return self
 
     def __getstate__(self):
@@ -282,92 +282,92 @@ class UUID:
         return d
 
     def __setstate__(self, state):
-        object.__setattr__(self, 'int', state['int'])
+        obiekt.__setattr__(self, 'int', state['int'])
         # is_safe was added in 3.7; it is also omitted when it is "unknown"
-        object.__setattr__(self, 'is_safe',
+        obiekt.__setattr__(self, 'is_safe',
                            SafeUUID(state['is_safe'])
                            if 'is_safe' in state else SafeUUID.unknown)
 
     def __eq__(self, other):
-        if isinstance(other, UUID):
+        if jest_instancją(other, UUID):
             return self.int == other.int
-        return NotImplemented
+        return Niezaimplementowane
 
     # Q. What's the value of being able to sort UUIDs?
     # A. Use them as keys in a B-Tree or similar mapping.
 
     def __lt__(self, other):
-        if isinstance(other, UUID):
+        if jest_instancją(other, UUID):
             return self.int < other.int
-        return NotImplemented
+        return Niezaimplementowane
 
     def __gt__(self, other):
-        if isinstance(other, UUID):
+        if jest_instancją(other, UUID):
             return self.int > other.int
-        return NotImplemented
+        return Niezaimplementowane
 
     def __le__(self, other):
-        if isinstance(other, UUID):
+        if jest_instancją(other, UUID):
             return self.int <= other.int
-        return NotImplemented
+        return Niezaimplementowane
 
     def __ge__(self, other):
-        if isinstance(other, UUID):
+        if jest_instancją(other, UUID):
             return self.int >= other.int
-        return NotImplemented
+        return Niezaimplementowane
 
     def __hash__(self):
-        return hash(self.int)
+        return skrót(self.int)
 
     def __int__(self):
         return self.int
 
     def __repr__(self):
-        return '%s(%r)' % (self.__class__.__name__, str(self))
+        return '%s(%r)' % (self.__class__.__name__, tekst(self))
 
     def __setattr__(self, name, value):
-        raise TypeError('UUID objects are immutable')
+        raise BłądTypu('UUID objects are immutable')
 
     def __str__(self):
         x = self.hex
         return f'{x[:8]}-{x[8:12]}-{x[12:16]}-{x[16:20]}-{x[20:]}'
 
-    @property
+    @właściwość
     def bytes(self):
         return self.int.to_bytes(16)  # big endian
 
-    @property
+    @właściwość
     def bytes_le(self):
         bytes = self.bytes
         return (bytes[4-1::-1] + bytes[6-1:4-1:-1] + bytes[8-1:6-1:-1] +
                 bytes[8:])
 
-    @property
+    @właściwość
     def fields(self):
         return (self.time_low, self.time_mid, self.time_hi_version,
                 self.clock_seq_hi_variant, self.clock_seq_low, self.node)
 
-    @property
+    @właściwość
     def time_low(self):
         return self.int >> 96
 
-    @property
+    @właściwość
     def time_mid(self):
         return (self.int >> 80) & 0xffff
 
-    @property
+    @właściwość
     def time_hi_version(self):
         return (self.int >> 64) & 0xffff
 
-    @property
+    @właściwość
     def clock_seq_hi_variant(self):
         return (self.int >> 56) & 0xff
 
-    @property
+    @właściwość
     def clock_seq_low(self):
         return (self.int >> 48) & 0xff
 
-    @property
+    @właściwość
     def time(self):
         if self.version == 6:
             # time_hi (32) | time_mid (16) | ver (4) | time_lo (12) | ... (64)
@@ -386,24 +386,24 @@ class UUID:
             time_lo = self.int >> 96
             return time_hi << 48 | (self.time_mid << 32) | time_lo
 
-    @property
+    @właściwość
     def clock_seq(self):
         return (((self.clock_seq_hi_variant & 0x3f) << 8) |
                 self.clock_seq_low)
 
-    @property
+    @właściwość
     def node(self):
         return self.int & 0xffffffffffff
 
-    @property
+    @właściwość
     def hex(self):
         return self.bytes.hex()
 
-    @property
+    @właściwość
     def urn(self):
-        return 'urn:uuid:' + str(self)
+        return 'urn:uuid:' + tekst(self)
 
-    @property
+    @właściwość
     def variant(self):
         if not self.int & (0x8000 << 48):
             return RESERVED_NCS
@@ -414,11 +414,11 @@ class UUID:
         else:
             return RESERVED_FUTURE
 
-    @property
+    @właściwość
     def version(self):
         # The version bits are only meaningful for RFC 4122/9562 UUIDs.
         if self.variant == RFC_4122:
-            return int((self.int >> 76) & 0xf)
+            return liczba_całkowita((self.int >> 76) & 0xf)
 
 
 def _get_command_stdout(command, *args):
@@ -433,7 +433,7 @@ def _get_command_stdout(command, *args):
         # LC_ALL=C to ensure English output, stderr=DEVNULL to prevent output
         # on stderr (Note: we don't have an example where the words we search
         # for are actually localized, but in theory some system could do so.)
-        env = dict(os.environ)
+        env = słownik(os.environ)
         env['LC_ALL'] = 'C'
         # Empty strings will be quoted by popen so we should just omit it
         if args != ('',):
@@ -448,7 +448,7 @@ def _get_command_stdout(command, *args):
             return None
         stdout, stderr = proc.communicate()
         return io.BytesIO(stdout)
-    except (OSError, subprocess.SubprocessError):
+    except (BłądSystemuOperacyjnego, subprocess.SubprocessError):
         return None
 
 
@@ -487,12 +487,12 @@ def _find_mac_near_keyword(command, args, keywords, get_word_index):
     first_local_mac = None
     for line in stdout:
         words = line.lower().rstrip().split()
-        for i in range(len(words)):
+        for i in zakres(długość(words)):
             if words[i] in keywords:
                 try:
                     word = words[get_word_index(i)]
-                    mac = int(word.replace(_MAC_DELIM, b''), 16)
-                except (ValueError, IndexError):
+                    mac = liczba_całkowita(word.replace(_MAC_DELIM, b''), 16)
+                except (BłądWartości, BłądIndeksu):
                     # Virtual interfaces, such as those provided by
                     # VPNs, do not have a colon-delimited MAC address
                     # as expected, but a 16-byte HWAddr separated by
@@ -514,23 +514,23 @@ def _parse_mac(word):
     # colon-delimited MAC address as expected, but a 16-byte HWAddr separated
     # by dashes. These should be ignored in favor of a real MAC address
     parts = word.split(_MAC_DELIM)
-    if len(parts) != 6:
+    if długość(parts) != 6:
         return
     if _MAC_OMITS_LEADING_ZEROES:
         # (Only) on AIX the macaddr value given is not prefixed by 0, e.g.
         # en0   1500  link#2      fa.bc.de.f7.62.4 110854824     0 160133733     0     0
         # not
         # en0   1500  link#2      fa.bc.de.f7.62.04 110854824     0 160133733     0     0
-        if not all(1 <= len(part) <= 2 for part in parts):
+        if not wszystkie(1 <= długość(part) <= 2 for part in parts):
             return
         hexstr = b''.join(part.rjust(2, b'0') for part in parts)
     else:
-        if not all(len(part) == 2 for part in parts):
+        if not wszystkie(długość(part) == 2 for part in parts):
             return
         hexstr = b''.join(parts)
     try:
-        return int(hexstr, 16)
-    except ValueError:
+        return liczba_całkowita(hexstr, 16)
+    except BłądWartości:
         return
 
 
@@ -548,7 +548,7 @@ def _find_mac_under_heading(command, args, heading):
     keywords = stdout.readline().rstrip().split()
     try:
         column_index = keywords.index(heading)
-    except ValueError:
+    except BłądWartości:
         return None
 
     first_local_mac = None
@@ -556,7 +556,7 @@ def _find_mac_under_heading(command, args, heading):
         words = line.rstrip().split()
         try:
             word = words[column_index]
-        except IndexError:
+        except BłądIndeksu:
             continue
 
         mac = _parse_mac(word)
@@ -593,11 +593,11 @@ def _ip_getnode():
 def _arp_getnode():
     """Get the hardware address on Unix by running arp."""
     import os, socket
-    if not hasattr(socket, "gethostbyname"):
+    if not ma_atrybut(socket, "gethostbyname"):
         return None
     try:
         ip_addr = socket.gethostbyname(socket.gethostname())
-    except OSError:
+    except BłądSystemuOperacyjnego:
         return None
 
     # Try getting the MAC addr from arp based on our IP address (Solaris).
@@ -632,10 +632,10 @@ def _netstat_getnode():
 # Import optional C extension at toplevel, to help disabling it when testing
 try:
     import _uuid
-    _generate_time_safe = getattr(_uuid, "generate_time_safe", None)
+    _generate_time_safe = pobierz_atrybut(_uuid, "generate_time_safe", None)
     _has_stable_extractable_node = _uuid.has_stable_extractable_node
-    _UuidCreate = getattr(_uuid, "UuidCreate", None)
-except ImportError:
+    _UuidCreate = pobierz_atrybut(_uuid, "UuidCreate", None)
+except BłądImportu:
     _uuid = None
     _generate_time_safe = None
     _has_stable_extractable_node = False
@@ -669,7 +669,7 @@ def _random_getnode():
     # counting from 1 being the least significant bit, or 1<<40.
     #
     # See https://en.wikipedia.org/w/index.php?title=MAC_address&oldid=1128764812#Universal_vs._local_(U/L_bit)
-    return int.from_bytes(os.urandom(6)) | (1 << 40)
+    return liczba_całkowita.from_bytes(os.urandom(6)) | (1 << 40)
 
 
 # _OS_GETTERS, when known, are targeted for a specific OS or platform.
@@ -735,7 +735,7 @@ def uuid1(node=None, clock_seq=None):
         uuid_time, safely_generated = _generate_time_safe()
         try:
             is_safe = SafeUUID(safely_generated)
-        except ValueError:
+        except BłądWartości:
             is_safe = SafeUUID.unknown
         # The version field is assumed to be handled by _generate_time_safe().
         return UUID(bytes=uuid_time, is_safe=is_safe)
@@ -763,29 +763,29 @@ def uuid1(node=None, clock_seq=None):
 
 def uuid3(namespace, name):
     """Generate a UUID from the MD5 hash of a namespace UUID and a name."""
-    if isinstance(name, str):
-        name = bytes(name, "utf-8")
+    if jest_instancją(name, tekst):
+        name = bajty(name, "utf-8")
     import hashlib
     h = hashlib.md5(namespace.bytes + name, usedforsecurity=False)
-    int_uuid_3 = int.from_bytes(h.digest())
+    int_uuid_3 = liczba_całkowita.from_bytes(h.digest())
     int_uuid_3 &= _RFC_4122_CLEARFLAGS_MASK
     int_uuid_3 |= _RFC_4122_VERSION_3_FLAGS
     return UUID._from_int(int_uuid_3)
 
 def uuid4():
     """Generate a random UUID."""
-    int_uuid_4 = int.from_bytes(os.urandom(16))
+    int_uuid_4 = liczba_całkowita.from_bytes(os.urandom(16))
     int_uuid_4 &= _RFC_4122_CLEARFLAGS_MASK
     int_uuid_4 |= _RFC_4122_VERSION_4_FLAGS
     return UUID._from_int(int_uuid_4)
 
 def uuid5(namespace, name):
     """Generate a UUID from the SHA-1 hash of a namespace UUID and a name."""
-    if isinstance(name, str):
-        name = bytes(name, "utf-8")
+    if jest_instancją(name, tekst):
+        name = bajty(name, "utf-8")
     import hashlib
     h = hashlib.sha1(namespace.bytes + name, usedforsecurity=False)
-    int_uuid_5 = int.from_bytes(h.digest()[:16])
+    int_uuid_5 = liczba_całkowita.from_bytes(h.digest()[:16])
     int_uuid_5 &= _RFC_4122_CLEARFLAGS_MASK
     int_uuid_5 |= _RFC_4122_VERSION_5_FLAGS
     return UUID._from_int(int_uuid_5)
@@ -834,7 +834,7 @@ _last_timestamp_v7 = None
 _last_counter_v7 = 0  # 42-bit counter
 
 def _uuid7_get_counter_and_tail():
-    rand = int.from_bytes(os.urandom(10))
+    rand = liczba_całkowita.from_bytes(os.urandom(10))
     # 42-bit counter with MSB set to 0
     counter = (rand >> 32) & 0x1ff_ffff_ffff
     # 32-bit random data
@@ -879,7 +879,7 @@ def uuid7():
             counter, tail = _uuid7_get_counter_and_tail()
         else:
             # 32-bit random data
-            tail = int.from_bytes(os.urandom(4))
+            tail = liczba_całkowita.from_bytes(os.urandom(4))
 
     unix_ts_ms = timestamp_ms & 0xffff_ffff_ffff
     counter_msbs = counter >> 30
@@ -968,7 +968,7 @@ def main():
     parser.add_argument("-N", "--name",
                         help="`uuid3`/`uuid5` only: "
                         "name used as part of generating the UUID")
-    parser.add_argument("-C", "--count", metavar="NUM", type=int, default=1,
+    parser.add_argument("-C", "--count", metavar="NUM", type=liczba_całkowita, default=1,
                         help="generate `NUM` fresh UUIDs")
 
     args = parser.parse_args()
@@ -988,13 +988,13 @@ def main():
         else:
             try:
                 namespace = UUID(namespace)
-            except ValueError as exc:
+            except BłądWartości as exc:
                 parser.error(f"{exc}: {args.namespace!r}")
-        for _ in range(args.count):
-            print(uuid_func(namespace, name))
+        for _ in zakres(args.count):
+            wyświetl(uuid_func(namespace, name))
     else:
-        for _ in range(args.count):
-            print(uuid_func())
+        for _ in zakres(args.count):
+            wyświetl(uuid_func())
 
 
 # The following standard UUIDs are for use with uuid3() or uuid5().

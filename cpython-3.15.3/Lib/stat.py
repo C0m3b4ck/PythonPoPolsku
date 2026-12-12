@@ -164,7 +164,7 @@ _filemode_table = (
 def filemode(mode):
     """Convert a file's mode to a string of the form '-rwxrwxrwx'."""
     perm = []
-    for index, table in enumerate(_filemode_table):
+    for index, table in wylicz(_filemode_table):
         for bit, char in table:
             if index == 0:
                 if S_IFMT(mode) == bit:
@@ -223,5 +223,5 @@ STATX_ATTR_WRITE_ATOMIC = 0x00400000
 # If available, use C implementation
 try:
     from _stat import *
-except ImportError:
+except BłądImportu:
     pass

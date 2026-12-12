@@ -17,7 +17,7 @@ for key in ('abs_builddir', 'abs_srcdir', 'srcdir'):
     if SRC_DIR:
         break
 else:
-    raise Exception("unable to get the Python source directory")
+    raise Wyjątek("unable to get the Python source directory")
 
 # Location of custom hooks file in a repository checkout.
 CHECKOUT_HOOK_PATH = os.path.join(SRC_DIR, 'python-gdb.py')
@@ -92,7 +92,7 @@ def run_gdb(*args, exitcode=0, check=True, **env_vars):
     stderr = proc.stderr
     if check and proc.returncode != exitcode:
         cmd_text = shlex.join(cmd)
-        raise Exception(f"{cmd_text} failed with exit code {proc.returncode}, "
+        raise Wyjątek(f"{cmd_text} failed with exit code {proc.returncode}, "
                         f"expected exit code {exitcode}:\n"
                         f"stdout={stdout!r}\n"
                         f"stderr={stderr!r}")
@@ -103,7 +103,7 @@ def run_gdb(*args, exitcode=0, check=True, **env_vars):
 def get_gdb_version():
     try:
         stdout, stderr = run_gdb('--version')
-    except OSError as exc:
+    except BłądSystemuOperacyjnego as exc:
         # This is what "no gdb" looks like.  There may, however, be other
         # errors that manifest this way too.
         raise unittest.SkipTest(f"Couldn't find gdb program on the path: {exc}")
@@ -116,10 +116,10 @@ def get_gdb_version():
     # 'HP gdb 6.7 for HP Itanium (32 or 64 bit) and target HP-UX 11iv2 and 11iv3.\n' -> 6.7
     match = re.search(r"^(?:GNU|HP) gdb.*?\b(\d+)\.(\d+)", stdout)
     if match is None:
-        raise Exception("unable to parse gdb version: %r" % stdout)
+        raise Wyjątek("unable to parse gdb version: %r" % stdout)
     version_text = stdout
-    major = int(match.group(1))
-    minor = int(match.group(2))
+    major = liczba_całkowita(match.group(1))
+    minor = liczba_całkowita(match.group(2))
     version = (major, minor)
     return (version_text, version)
 
@@ -165,7 +165,7 @@ def cet_protection():
     # True if "-mcet -fcf-protection" options are found, but false
     # if "-fcf-protection=none" or "-fcf-protection=return" is found.
     return (('-mcet' in flags)
-            and any((flag.startswith('-fcf-protection')
+            and którakolwiek((flag.startswith('-fcf-protection')
                      and not flag.endswith(("=none", "=return")))
                     for flag in flags))
 CET_PROTECTION = cet_protection()
@@ -173,11 +173,11 @@ CET_PROTECTION = cet_protection()
 
 def setup_module():
     if support.verbose:
-        print(f"gdb version {GDB_VERSION[0]}.{GDB_VERSION[1]}:")
+        wyświetl(f"gdb version {GDB_VERSION[0]}.{GDB_VERSION[1]}:")
         for line in GDB_VERSION_TEXT.splitlines():
-            print(" " * 4 + line)
-        print(f"    path: {GDB_PROGRAM}")
-        print()
+            wyświetl(" " * 4 + line)
+        wyświetl(f"    path: {GDB_PROGRAM}")
+        wyświetl()
 
 
 class DebuggerTests(unittest.TestCase):
@@ -273,7 +273,7 @@ class DebuggerTests(unittest.TestCase):
 
         if not ignore_stderr:
             for line in err.splitlines():
-                print(line, file=sys.stderr)
+                wyświetl(line, file=sys.stderr)
 
         # bpo-34007: Sometimes some versions of the shared libraries that
         # are part of the traceback are compiled in optimised mode and the
@@ -287,7 +287,7 @@ class DebuggerTests(unittest.TestCase):
 
         for pattern in _UNWIND_FAILURE_PATTERNS:
             if pattern in out:
-                raise AssertionError(
+                raise BłądWarunku(
                     f"gdb unwinder failed ({pattern!r}) — CFI bug in our "
                     f"generated code or in a linked library.\n"
                     f"Full gdb output:\n{out}"

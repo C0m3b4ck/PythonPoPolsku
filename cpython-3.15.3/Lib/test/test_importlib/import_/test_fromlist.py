@@ -90,7 +90,7 @@ class HandlingFromlist:
         with util.mock_spec('pkg.__init__', 'pkg.mod',
                                module_code={'pkg.mod': module_code}) as importer:
             with util.import_state(meta_path=[importer]):
-                with self.assertRaises(ModuleNotFoundError) as exc:
+                with self.assertRaises(NieZnalezionoModułu) as exc:
                     self.__import__('pkg', fromlist=['mod'])
                 self.assertEqual('i_do_not_exist', exc.exception.name)
 
@@ -150,19 +150,19 @@ class HandlingFromlist:
         with util.mock_spec('pkg.__init__') as importer:
             with util.import_state(meta_path=[importer]), \
                  warnings.catch_warnings():
-                warnings.simplefilter('error', BytesWarning)
-                with self.assertRaisesRegex(TypeError, r'\bfrom\b'):
+                warnings.simplefilter('error', OstrzeżenieBajtów)
+                with self.assertRaisesRegex(BłądTypu, r'\bfrom\b'):
                     self.__import__('pkg', fromlist=[b'attr'])
-                with self.assertRaisesRegex(TypeError, r'\bfrom\b'):
-                    self.__import__('pkg', fromlist=iter([b'attr']))
+                with self.assertRaisesRegex(BłądTypu, r'\bfrom\b'):
+                    self.__import__('pkg', fromlist=iterator([b'attr']))
 
     def test_invalid_type_in_all(self):
         with util.mock_spec('pkg.__init__') as importer:
             with util.import_state(meta_path=[importer]), \
                  warnings.catch_warnings():
-                warnings.simplefilter('error', BytesWarning)
+                warnings.simplefilter('error', OstrzeżenieBajtów)
                 importer['pkg'].__all__ = [b'attr']
-                with self.assertRaisesRegex(TypeError, r'\bpkg\.__all__\b'):
+                with self.assertRaisesRegex(BłądTypu, r'\bpkg\.__all__\b'):
                     self.__import__('pkg', fromlist=['*'])
 
 

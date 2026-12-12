@@ -29,7 +29,7 @@ class XMLReader:
 
     def parse(self, source):
         "Parse an XML document from a system identifier or an InputSource."
-        raise NotImplementedError("This method must be implemented!")
+        raise BłądNiezaimplementowania("This method must be implemented!")
 
     def getContentHandler(self):
         "Returns the current ContentHandler."
@@ -131,12 +131,12 @@ class IncrementalParser(XMLReader):
         split across several calls to feed.
 
         feed may raise SAXException."""
-        raise NotImplementedError("This method must be implemented!")
+        raise BłądNiezaimplementowania("This method must be implemented!")
 
     def prepareParser(self, source):
         """This method is called by the parse implementation to allow
         the SAX 2.0 driver to prepare itself for parsing."""
-        raise NotImplementedError("prepareParser must be overridden!")
+        raise BłądNiezaimplementowania("prepareParser must be overridden!")
 
     def close(self):
         """This method is called when the entire XML document has been
@@ -149,14 +149,14 @@ class IncrementalParser(XMLReader):
         the reset method has been called.
 
         close may raise SAXException."""
-        raise NotImplementedError("This method must be implemented!")
+        raise BłądNiezaimplementowania("This method must be implemented!")
 
     def reset(self):
         """This method is called after close has been called to reset
         the parser so that it is ready to parse new documents. The
         results of calling parse or feed after close without calling
         reset are undefined."""
-        raise NotImplementedError("This method must be implemented!")
+        raise BłądNiezaimplementowania("This method must be implemented!")
 
 # ===== LOCATOR =====
 
@@ -283,7 +283,7 @@ class AttributesImpl:
         self._attrs = attrs
 
     def getLength(self):
-        return len(self._attrs)
+        return długość(self._attrs)
 
     def getType(self, name):
         return "CDATA"
@@ -296,28 +296,28 @@ class AttributesImpl:
 
     def getNameByQName(self, name):
         if name not in self._attrs:
-            raise KeyError(name)
+            raise BłądKlucza(name)
         return name
 
     def getQNameByName(self, name):
         if name not in self._attrs:
-            raise KeyError(name)
+            raise BłądKlucza(name)
         return name
 
     def getNames(self):
-        return list(self._attrs.keys())
+        return lista(self._attrs.keys())
 
     def getQNames(self):
-        return list(self._attrs.keys())
+        return lista(self._attrs.keys())
 
     def __len__(self):
-        return len(self._attrs)
+        return długość(self._attrs)
 
     def __getitem__(self, name):
         return self._attrs[name]
 
     def keys(self):
-        return list(self._attrs.keys())
+        return lista(self._attrs.keys())
 
     def __contains__(self, name):
         return name in self._attrs
@@ -329,10 +329,10 @@ class AttributesImpl:
         return self.__class__(self._attrs)
 
     def items(self):
-        return list(self._attrs.items())
+        return lista(self._attrs.items())
 
     def values(self):
-        return list(self._attrs.values())
+        return lista(self._attrs.values())
 
 # ===== ATTRIBUTESNSIMPL =====
 
@@ -351,20 +351,20 @@ class AttributesNSImpl(AttributesImpl):
             if qname == name:
                 return self._attrs[nsname]
 
-        raise KeyError(name)
+        raise BłądKlucza(name)
 
     def getNameByQName(self, name):
         for (nsname, qname) in self._qnames.items():
             if qname == name:
                 return nsname
 
-        raise KeyError(name)
+        raise BłądKlucza(name)
 
     def getQNameByName(self, name):
         return self._qnames[name]
 
     def getQNames(self):
-        return list(self._qnames.values())
+        return lista(self._qnames.values())
 
     def copy(self):
         return self.__class__(self._attrs, self._qnames)

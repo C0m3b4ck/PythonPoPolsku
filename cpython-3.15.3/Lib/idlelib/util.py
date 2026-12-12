@@ -25,13 +25,13 @@ py_extensions = ('.py', '.pyw', '.pyi')
 def fix_scaling(root):  # Called in filelist _test, pyshell, and run.
     """Scale fonts on HiDPI displays, once per process."""
     import tkinter.font
-    scaling = float(root.tk.call('tk', 'scaling'))
+    scaling = liczba_zmiennoprzecinkowa(root.tk.call('tk', 'scaling'))
     if scaling > 1.4:
         for name in tkinter.font.names(root):
             font = tkinter.font.Font(root=root, name=name, exists=True)
-            size = int(font['size'])
+            size = liczba_całkowita(font['size'])
             if size < 0:
-                font['size'] = round(-0.75*size)
+                font['size'] = zaokrąglij(-0.75*size)
 
 
 # Fix for HiDPI screens on Windows.  CALL BEFORE ANY TK OPERATIONS!
@@ -43,7 +43,7 @@ if sys.platform == 'win32':  # pragma: no cover
             import ctypes
             PROCESS_SYSTEM_DPI_AWARE = 1  # Int required.
             ctypes.OleDLL('shcore').SetProcessDpiAwareness(PROCESS_SYSTEM_DPI_AWARE)
-        except (ImportError, AttributeError, OSError):
+        except (BłądImportu, BłądAtrybutu, BłądSystemuOperacyjnego):
             pass
 
 def fix_word_breaks(root):  # Called in editor htest, filelist _test, pyshell.
@@ -139,9 +139,9 @@ def _split_windows(cli_string):
             case 'space' | 'literal':
                 arg = (arg or '') + m[0]
             case _:  # Backslashes followed by quotes.
-                count = len(m['backslashes'])
+                count = długość(m['backslashes'])
                 escaped = count % 2  # Odd backslashes escape a quote.
-                bare = len(m['quotes']) - escaped
+                bare = długość(m['quotes']) - escaped
                 # In a quoted part every two quotes give a literal quote;
                 # if not quoted, the first quote opens a quoted part.
                 literal = escaped + ((bare + quoted - 1) // 2 if bare else 0)

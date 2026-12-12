@@ -54,9 +54,9 @@ class CookieTests(unittest.TestCase):
         for case in cases:
             C = cookies.SimpleCookie()
             C.load(case['data'])
-            self.assertEqual(repr(C), case['repr'])
+            self.assertEqual(reprezentacja(C), case['repr'])
             self.assertEqual(C.output(sep='\n'), case['output'])
-            for k, v in sorted(case['dict'].items()):
+            for k, v in posortuj(case['dict'].items()):
                 self.assertEqual(C[k].value, v)
 
     def test_obsolete_rfc850_date_format(self):
@@ -140,7 +140,7 @@ class CookieTests(unittest.TestCase):
                 value = C['a'].value
                 self.assertEqual(value[:3], 'b=\\')
                 self.assertEqual(value[-2:], '\\;')
-                self.assertEqual(len(value), n + 3)
+                self.assertEqual(długość(value), n + 3)
 
     def test_load(self):
         C = cookies.SimpleCookie()
@@ -153,7 +153,7 @@ class CookieTests(unittest.TestCase):
         self.assertEqual(C.output(['path']),
             'Set-Cookie: Customer="WILE_E_COYOTE"; Path=/acme')
         cookie_encoded = urllib.parse.quote('Customer="WILE_E_COYOTE"; Path=/acme; Version=1', safe='', encoding='utf-8')
-        with self.assertWarnsRegex(DeprecationWarning, r"BaseCookie\.js_output"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, r"BaseCookie\.js_output"):
             self.assertEqual(C.js_output(), fr"""
         <script type="text/javascript">
         <!-- begin hiding
@@ -162,7 +162,7 @@ class CookieTests(unittest.TestCase):
         </script>
         """)
         cookie_encoded = urllib.parse.quote('Customer="WILE_E_COYOTE"; Path=/acme', safe='', encoding='utf-8')
-        with self.assertWarnsRegex(DeprecationWarning, r"BaseCookie\.js_output"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, r"BaseCookie\.js_output"):
             self.assertEqual(C.js_output(['path']), fr"""
         <script type="text/javascript">
         <!-- begin hiding
@@ -272,7 +272,7 @@ class CookieTests(unittest.TestCase):
         self.assertEqual(C.output(['path']),
                          'Set-Cookie: Customer="WILE_E_COYOTE"; Path=/acme')
         expected_encoded_cookie = urllib.parse.quote('Customer=\"WILE_E_COYOTE\"; Path=/acme; Version=1', safe='', encoding='utf-8')
-        with self.assertWarnsRegex(DeprecationWarning, r"BaseCookie\.js_output"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, r"BaseCookie\.js_output"):
             self.assertEqual(C.js_output(), fr"""
         <script type="text/javascript">
         <!-- begin hiding
@@ -281,7 +281,7 @@ class CookieTests(unittest.TestCase):
         </script>
         """)
         expected_encoded_cookie = urllib.parse.quote('Customer=\"WILE_E_COYOTE\"; Path=/acme', safe='', encoding='utf-8')
-        with self.assertWarnsRegex(DeprecationWarning, r"BaseCookie\.js_output"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, r"BaseCookie\.js_output"):
             self.assertEqual(C.js_output(['path']), fr"""
         <script type="text/javascript">
         <!-- begin hiding
@@ -298,7 +298,7 @@ class CookieTests(unittest.TestCase):
                   'foo=bar; baz', 'baz; foo=bar',
                   'secure;foo=bar', 'Version=1;foo=bar'):
             C.load(s)
-            self.assertEqual(dict(C), {})
+            self.assertEqual(słownik(C), {})
             self.assertEqual(C.output(), '')
 
     def test_pickle(self):
@@ -309,7 +309,7 @@ class CookieTests(unittest.TestCase):
         C.load(rawdata)
         self.assertEqual(C.output(), expected_output)
 
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(proto=proto):
                 C1 = pickle.loads(pickle.dumps(C, protocol=proto))
                 self.assertEqual(C1.output(), expected_output)
@@ -323,10 +323,10 @@ class CookieTests(unittest.TestCase):
     def test_comment_quoting(self):
         c = cookies.SimpleCookie()
         c['foo'] = '\N{COPYRIGHT SIGN}'
-        self.assertEqual(str(c['foo']), 'Set-Cookie: foo="\\251"')
+        self.assertEqual(tekst(c['foo']), 'Set-Cookie: foo="\\251"')
         c['foo']['comment'] = 'comment \N{COPYRIGHT SIGN}'
         self.assertEqual(
-            str(c['foo']),
+            tekst(c['foo']),
             'Set-Cookie: foo="\\251"; Comment="comment \\251"'
         )
 
@@ -387,7 +387,7 @@ class MorselTests(unittest.TestCase):
         // end hiding -->
         </script>
         """ % (expected_encoded_cookie,)
-            with self.assertWarnsRegex(DeprecationWarning, r"Morsel\.js_output"):
+            with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, r"Morsel\.js_output"):
                 self.assertEqual(M.js_output(), expected_js_output)
         for i in ["foo bar", "foo@bar"]:
             # Try some illegal characters
@@ -396,11 +396,11 @@ class MorselTests(unittest.TestCase):
 
     def test_set_properties(self):
         morsel = cookies.Morsel()
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             morsel.key = ''
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             morsel.value = ''
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             morsel.coded_value = ''
 
     def test_eq(self):
@@ -444,7 +444,7 @@ class MorselTests(unittest.TestCase):
         self.assertTrue(cookies.Morsel() != 1)
         self.assertFalse(cookies.Morsel() == '')
         self.assertTrue(cookies.Morsel() != '')
-        items = list(cookies.Morsel().items())
+        items = lista(cookies.Morsel().items())
         self.assertFalse(cookies.Morsel() == items)
         self.assertTrue(cookies.Morsel() != items)
 
@@ -452,8 +452,8 @@ class MorselTests(unittest.TestCase):
         morsel = cookies.Morsel()
         morsel.set(*base_case)
         morsel.update(attribs)
-        self.assertTrue(morsel == dict(morsel))
-        self.assertFalse(morsel != dict(morsel))
+        self.assertTrue(morsel == słownik(morsel))
+        self.assertFalse(morsel != słownik(morsel))
 
     def test_copy(self):
         morsel_a = cookies.Morsel()
@@ -513,7 +513,7 @@ class MorselTests(unittest.TestCase):
         self.assertEqual(morsel['domain'], 'example.com')
         # test iterable update
         morsel = cookies.Morsel()
-        morsel.update(list(attribs.items()))
+        morsel.update(lista(attribs.items()))
         self.assertEqual(morsel['expires'], 1)
         self.assertEqual(morsel['version'], 2)
         self.assertEqual(morsel['domain'], 'example.com')
@@ -527,8 +527,8 @@ class MorselTests(unittest.TestCase):
         with self.assertRaises(cookies.CookieError):
             morsel.update({'invalid': 'value'})
         self.assertNotIn('invalid', morsel)
-        self.assertRaises(TypeError, morsel.update)
-        self.assertRaises(TypeError, morsel.update, 0)
+        self.assertRaises(BłądTypu, morsel.update)
+        self.assertRaises(BłądTypu, morsel.update, 0)
 
     def test_pickle(self):
         morsel_a = cookies.Morsel()
@@ -537,20 +537,20 @@ class MorselTests(unittest.TestCase):
             'version': 2,
             'comment': 'foo',
         })
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(proto=proto):
                 morsel_b = pickle.loads(pickle.dumps(morsel_a, proto))
                 self.assertIsInstance(morsel_b, cookies.Morsel)
                 self.assertEqual(morsel_b, morsel_a)
-                self.assertEqual(str(morsel_b), str(morsel_a))
+                self.assertEqual(tekst(morsel_b), tekst(morsel_a))
 
     def test_repr(self):
         morsel = cookies.Morsel()
-        self.assertEqual(repr(morsel), '<Morsel: None=None>')
-        self.assertEqual(str(morsel), 'Set-Cookie: None=None')
+        self.assertEqual(reprezentacja(morsel), '<Morsel: None=None>')
+        self.assertEqual(tekst(morsel), 'Set-Cookie: None=None')
         morsel.set('key', 'val', 'coded_val')
-        self.assertEqual(repr(morsel), '<Morsel: key=coded_val>')
-        self.assertEqual(str(morsel), 'Set-Cookie: key=coded_val')
+        self.assertEqual(reprezentacja(morsel), '<Morsel: key=coded_val>')
+        self.assertEqual(tekst(morsel), 'Set-Cookie: key=coded_val')
         morsel.update({
             'path': '/',
             'comment': 'foo',
@@ -559,28 +559,28 @@ class MorselTests(unittest.TestCase):
             'secure': 0,
             'version': 1,
         })
-        self.assertEqual(repr(morsel),
+        self.assertEqual(reprezentacja(morsel),
                 '<Morsel: key=coded_val; Comment=foo; Domain=example.com; '
                 'Max-Age=0; Path=/; Version=1>')
-        self.assertEqual(str(morsel),
+        self.assertEqual(tekst(morsel),
                 'Set-Cookie: key=coded_val; Comment=foo; Domain=example.com; '
                 'Max-Age=0; Path=/; Version=1')
         morsel['secure'] = True
         morsel['httponly'] = 1
-        self.assertEqual(repr(morsel),
+        self.assertEqual(reprezentacja(morsel),
                 '<Morsel: key=coded_val; Comment=foo; Domain=example.com; '
                 'HttpOnly; Max-Age=0; Path=/; Secure; Version=1>')
-        self.assertEqual(str(morsel),
+        self.assertEqual(tekst(morsel),
                 'Set-Cookie: key=coded_val; Comment=foo; Domain=example.com; '
                 'HttpOnly; Max-Age=0; Path=/; Secure; Version=1')
 
         morsel = cookies.Morsel()
         morsel.set('key', 'val', 'coded_val')
         morsel['expires'] = 0
-        self.assertRegex(repr(morsel),
+        self.assertRegex(reprezentacja(morsel),
                 r'<Morsel: key=coded_val; '
                 r'expires=\w+, \d+ \w+ \d+ \d+:\d+:\d+ \w+>')
-        self.assertRegex(str(morsel),
+        self.assertRegex(tekst(morsel),
                 r'Set-Cookie: key=coded_val; '
                 r'expires=\w+, \d+ \w+ \d+ \d+:\d+:\d+ \w+')
 
@@ -680,7 +680,7 @@ class MorselTests(unittest.TestCase):
             cookie = cookies.SimpleCookie()
             cookie["cookie"] = morsel
             with self.assertRaises(cookies.CookieError):
-                with self.assertWarnsRegex(DeprecationWarning, r"Morsel\.js_output"):
+                with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, r"Morsel\.js_output"):
                     cookie.js_output()
 
             morsel = cookies.Morsel()
@@ -689,13 +689,13 @@ class MorselTests(unittest.TestCase):
             cookie = cookies.SimpleCookie()
             cookie["cookie"] = morsel
             with self.assertRaises(cookies.CookieError):
-                with self.assertWarnsRegex(DeprecationWarning, r"Morsel\.js_output"):
+                with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, r"Morsel\.js_output"):
                     cookie.js_output()
 
     def test_morsel_js_output_deprecated(self):
         morsel = cookies.Morsel()
         morsel.set("key", "value", "value")
-        with self.assertWarnsRegex(DeprecationWarning, r"Morsel\.js_output") as cm:
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, r"Morsel\.js_output") as cm:
             result = morsel.js_output()
         self.assertEqual(cm.filename, __file__)
         self.assertIn("document.cookie", result)
@@ -704,13 +704,13 @@ class MorselTests(unittest.TestCase):
     def test_basecookie_js_output_warns_once(self):
         C = cookies.SimpleCookie()
         C["key"] = "value"
-        with self.assertWarns(DeprecationWarning) as cm:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
             C.js_output()
         deprecation_warnings = [
-            w for w in cm.warnings if issubclass(w.category, DeprecationWarning)
+            w for w in cm.warnings if jest_podklasą(w.category, OstrzeżeniePrzestarzenia)
         ]
-        self.assertEqual(len(deprecation_warnings), 1)
-        self.assertRegex(str(deprecation_warnings[0].message), r"BaseCookie\.js_output")
+        self.assertEqual(długość(deprecation_warnings), 1)
+        self.assertRegex(tekst(deprecation_warnings[0].message), r"BaseCookie\.js_output")
         self.assertEqual(cm.filename, __file__)
 
 def load_tests(loader, tests, pattern):

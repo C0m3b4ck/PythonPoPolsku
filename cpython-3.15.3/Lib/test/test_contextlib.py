@@ -19,7 +19,7 @@ class TestAbstractContextManager(unittest.TestCase):
     def test_enter(self):
         class DefaultEnter(AbstractContextManager):
             def __exit__(self, *args):
-                super().__exit__(*args)
+                nadklasa().__exit__(*args)
 
         manager = DefaultEnter()
         self.assertIs(manager.__enter__(), manager)
@@ -29,16 +29,16 @@ class TestAbstractContextManager(unittest.TestCase):
             __slots__ = ()
 
             def __exit__(self, *args):
-                super().__exit__(*args)
+                nadklasa().__exit__(*args)
 
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             DefaultContextManager().var = 42
 
     def test_exit_is_abstract(self):
         class MissingExit(AbstractContextManager):
             pass
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             MissingExit()
 
     def test_structural_subclassing(self):
@@ -52,7 +52,7 @@ class TestAbstractContextManager(unittest.TestCase):
 
         class DefaultEnter(AbstractContextManager):
             def __exit__(self, *args):
-                super().__exit__(*args)
+                nadklasa().__exit__(*args)
 
         self.assertIsSubclass(DefaultEnter, AbstractContextManager)
 
@@ -91,12 +91,12 @@ class ContextManagerTestCase(unittest.TestCase):
                 yield 42
             finally:
                 state.append(999)
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             with woohoo() as x:
                 self.assertEqual(state, [1])
                 self.assertEqual(x, 42)
                 state.append(x)
-                raise ZeroDivisionError()
+                raise BłądDzieleniaPrzezZero()
         self.assertEqual(state, [1, 42, 999])
 
     def test_contextmanager_traceback(self):
@@ -107,15 +107,15 @@ class ContextManagerTestCase(unittest.TestCase):
         try:
             with f():
                 1/0
-        except ZeroDivisionError as e:
+        except BłądDzieleniaPrzezZero as e:
             frames = traceback.extract_tb(e.__traceback__)
 
-        self.assertEqual(len(frames), 1)
+        self.assertEqual(długość(frames), 1)
         self.assertEqual(frames[0].name, 'test_contextmanager_traceback')
         self.assertEqual(frames[0].line, '1/0')
 
         # Repeat with RuntimeError (which goes through a different code path)
-        class RuntimeErrorSubclass(RuntimeError):
+        class RuntimeErrorSubclass(BłądWykonania):
             pass
 
         try:
@@ -124,28 +124,28 @@ class ContextManagerTestCase(unittest.TestCase):
         except RuntimeErrorSubclass as e:
             frames = traceback.extract_tb(e.__traceback__)
 
-        self.assertEqual(len(frames), 1)
+        self.assertEqual(długość(frames), 1)
         self.assertEqual(frames[0].name, 'test_contextmanager_traceback')
         self.assertEqual(frames[0].line, 'raise RuntimeErrorSubclass(42)')
 
-        class StopIterationSubclass(StopIteration):
+        class StopIterationSubclass(ZatrzymanieIteracji):
             pass
 
         for stop_exc in (
-            StopIteration('spam'),
+            ZatrzymanieIteracji('spam'),
             StopIterationSubclass('spam'),
         ):
-            with self.subTest(type=type(stop_exc)):
+            with self.subTest(type=rodzaj(stop_exc)):
                 try:
                     with f():
                         raise stop_exc
-                except type(stop_exc) as e:
+                except rodzaj(stop_exc) as e:
                     self.assertIs(e, stop_exc)
                     frames = traceback.extract_tb(e.__traceback__)
                 else:
                     self.fail(f'{stop_exc} was suppressed')
 
-                self.assertEqual(len(frames), 1)
+                self.assertEqual(długość(frames), 1)
                 self.assertEqual(frames[0].name, 'test_contextmanager_traceback')
                 self.assertEqual(frames[0].line, 'raise stop_exc')
 
@@ -156,7 +156,7 @@ class ContextManagerTestCase(unittest.TestCase):
         ctx = whee()
         ctx.__enter__()
         # Calling __exit__ should not result in an exception
-        self.assertFalse(ctx.__exit__(TypeError, TypeError("foo"), None))
+        self.assertFalse(ctx.__exit__(BłądTypu, BłądTypu("foo"), None))
 
     def test_contextmanager_trap_yield_after_throw(self):
         @contextmanager
@@ -167,8 +167,8 @@ class ContextManagerTestCase(unittest.TestCase):
                 yield
         ctx = whoo()
         ctx.__enter__()
-        with self.assertRaises(RuntimeError):
-            ctx.__exit__(TypeError, TypeError("foo"), None)
+        with self.assertRaises(BłądWykonania):
+            ctx.__exit__(BłądTypu, BłądTypu("foo"), None)
         if support.check_impl_detail(cpython=True):
             # The "gen" attribute is an implementation detail.
             self.assertFalse(ctx.gen.gi_suspended)
@@ -179,7 +179,7 @@ class ContextManagerTestCase(unittest.TestCase):
             if False:
                 yield
         ctx = whoo()
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             ctx.__enter__()
 
     def test_contextmanager_trap_second_yield(self):
@@ -189,7 +189,7 @@ class ContextManagerTestCase(unittest.TestCase):
             yield
         ctx = whoo()
         ctx.__enter__()
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             ctx.__exit__(None, None, None)
         if support.check_impl_detail(cpython=True):
             # The "gen" attribute is an implementation detail.
@@ -200,13 +200,13 @@ class ContextManagerTestCase(unittest.TestCase):
         def whoo():
             try:
                 yield
-            except RuntimeError:
-                raise SyntaxError
+            except BłądWykonania:
+                raise BłądSkładni
 
         ctx = whoo()
         ctx.__enter__()
-        with self.assertRaises(SyntaxError):
-            ctx.__exit__(RuntimeError, None, None)
+        with self.assertRaises(BłądSkładni):
+            ctx.__exit__(BłądWykonania, None, None)
 
     def test_contextmanager_except(self):
         state = []
@@ -215,14 +215,14 @@ class ContextManagerTestCase(unittest.TestCase):
             state.append(1)
             try:
                 yield 42
-            except ZeroDivisionError as e:
+            except BłądDzieleniaPrzezZero as e:
                 state.append(e.args[0])
                 self.assertEqual(state, [1, 42, 999])
         with woohoo() as x:
             self.assertEqual(state, [1])
             self.assertEqual(x, 42)
             state.append(x)
-            raise ZeroDivisionError(999)
+            raise BłądDzieleniaPrzezZero(999)
         self.assertEqual(state, [1, 42, 999])
 
     def test_contextmanager_except_stopiter(self):
@@ -230,15 +230,15 @@ class ContextManagerTestCase(unittest.TestCase):
         def woohoo():
             yield
 
-        class StopIterationSubclass(StopIteration):
+        class StopIterationSubclass(ZatrzymanieIteracji):
             pass
 
-        for stop_exc in (StopIteration('spam'), StopIterationSubclass('spam')):
-            with self.subTest(type=type(stop_exc)):
+        for stop_exc in (ZatrzymanieIteracji('spam'), StopIterationSubclass('spam')):
+            with self.subTest(type=rodzaj(stop_exc)):
                 try:
                     with woohoo():
                         raise stop_exc
-                except Exception as ex:
+                except Wyjątek as ex:
                     self.assertIs(ex, stop_exc)
                 else:
                     self.fail(f'{stop_exc} was suppressed')
@@ -252,14 +252,14 @@ def woohoo():
     yield
 """
         locals = {}
-        exec(code, locals, locals)
+        wykonaj(code, locals, locals)
         woohoo = locals['woohoo']
 
-        stop_exc = StopIteration('spam')
+        stop_exc = ZatrzymanieIteracji('spam')
         try:
             with woohoo():
                 raise stop_exc
-        except Exception as ex:
+        except Wyjątek as ex:
             self.assertIs(ex, stop_exc)
         else:
             self.fail('StopIteration was suppressed')
@@ -269,21 +269,21 @@ def woohoo():
         def test_issue29692():
             try:
                 yield
-            except Exception as exc:
-                raise RuntimeError('issue29692:Chained') from exc
+            except Wyjątek as exc:
+                raise BłądWykonania('issue29692:Chained') from exc
         try:
             with test_issue29692():
-                raise ZeroDivisionError
-        except Exception as ex:
-            self.assertIs(type(ex), RuntimeError)
+                raise BłądDzieleniaPrzezZero
+        except Wyjątek as ex:
+            self.assertIs(rodzaj(ex), BłądWykonania)
             self.assertEqual(ex.args[0], 'issue29692:Chained')
-            self.assertIsInstance(ex.__cause__, ZeroDivisionError)
+            self.assertIsInstance(ex.__cause__, BłądDzieleniaPrzezZero)
 
         try:
             with test_issue29692():
-                raise StopIteration('issue29692:Unchained')
-        except Exception as ex:
-            self.assertIs(type(ex), StopIteration)
+                raise ZatrzymanieIteracji('issue29692:Unchained')
+        except Wyjątek as ex:
+            self.assertIs(rodzaj(ex), ZatrzymanieIteracji)
             self.assertEqual(ex.args[0], 'issue29692:Unchained')
             self.assertIsNone(ex.__cause__)
 
@@ -292,25 +292,25 @@ def woohoo():
         def woohoo():
             try:
                 yield
-            except Exception as exc:
-                raise RuntimeError(f'caught {exc}') from exc
+            except Wyjątek as exc:
+                raise BłądWykonania(f'caught {exc}') from exc
 
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             with woohoo():
                 1 / 0
 
         # If the context manager wrapped StopIteration in a RuntimeError,
         # we also unwrap it, because we can't tell whether the wrapping was
         # done by the generator machinery or by the generator itself.
-        with self.assertRaises(StopIteration):
+        with self.assertRaises(ZatrzymanieIteracji):
             with woohoo():
-                raise StopIteration
+                raise ZatrzymanieIteracji
 
     def _create_contextmanager_attribs(self):
         def attribs(**kw):
             def decorate(func):
                 for k,v in kw.items():
-                    setattr(func,k,v)
+                    ustaw_atrybut(func,k,v)
                 return func
             return decorate
         @contextmanager
@@ -365,11 +365,11 @@ def woohoo():
         def woohoo(a, *, b):
             yield
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             woohoo()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             woohoo(3, 5)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             woohoo(b=3)
 
     def test_recursive(self):
@@ -423,7 +423,7 @@ class ClosingTestCase(unittest.TestCase):
                 state.append(1)
         x = C()
         self.assertEqual(state, [])
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             with closing(x) as y:
                 self.assertEqual(x, y)
                 1 / 0
@@ -444,12 +444,12 @@ class FileContextTestCase(unittest.TestCase):
     def testWithOpen(self):
         tfn = tempfile.mktemp()
         try:
-            with open(tfn, "w", encoding="utf-8") as f:
+            with otwórz(tfn, "w", encoding="utf-8") as f:
                 self.assertFalse(f.closed)
                 f.write("Booh\n")
             self.assertTrue(f.closed)
-            with self.assertRaises(ZeroDivisionError):
-                with open(tfn, "r", encoding="utf-8") as f:
+            with self.assertRaises(BłądDzieleniaPrzezZero):
+                with otwórz(tfn, "r", encoding="utf-8") as f:
                     self.assertFalse(f.closed)
                     self.assertEqual(f.read(), "Booh\n")
                     1 / 0
@@ -464,7 +464,7 @@ class LockContextTestCase(unittest.TestCase):
         with lock:
             self.assertTrue(locked())
         self.assertFalse(locked())
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             with lock:
                 self.assertTrue(locked())
                 1 / 0
@@ -541,18 +541,18 @@ class TestContextDecorator(unittest.TestCase):
     def test_contextdecorator_with_exception(self):
         context = mycontext()
 
-        with self.assertRaisesRegex(NameError, 'foo'):
+        with self.assertRaisesRegex(BłądNazwy, 'foo'):
             with context:
-                raise NameError('foo')
+                raise BłądNazwy('foo')
         self.assertIsNotNone(context.exc)
-        self.assertIs(context.exc[0], NameError)
+        self.assertIs(context.exc[0], BłądNazwy)
 
         context = mycontext()
         context.catch = True
         with context:
-            raise NameError('foo')
+            raise BłądNazwy('foo')
         self.assertIsNotNone(context.exc)
-        self.assertIs(context.exc[0], NameError)
+        self.assertIs(context.exc[0], BłądNazwy)
 
 
     def test_decorator(self):
@@ -573,18 +573,18 @@ class TestContextDecorator(unittest.TestCase):
         def test():
             self.assertIsNone(context.exc)
             self.assertTrue(context.started)
-            raise NameError('foo')
+            raise BłądNazwy('foo')
 
-        with self.assertRaisesRegex(NameError, 'foo'):
+        with self.assertRaisesRegex(BłądNazwy, 'foo'):
             test()
         self.assertIsNotNone(context.exc)
-        self.assertIs(context.exc[0], NameError)
+        self.assertIs(context.exc[0], BłądNazwy)
 
 
     def test_decorating_method(self):
         context = mycontext()
 
-        class Test(object):
+        class Test(obiekt):
 
             @context
             def method(self, a, b, c=None):
@@ -618,7 +618,7 @@ class TestContextDecorator(unittest.TestCase):
             def __exit__(self, *exc):
                 pass
 
-        with self.assertRaisesRegex(TypeError, 'the context manager'):
+        with self.assertRaisesRegex(BłądTypu, 'the context manager'):
             with mycontext():
                 pass
 
@@ -630,13 +630,13 @@ class TestContextDecorator(unittest.TestCase):
             def __uxit__(self, *exc):
                 pass
 
-        with self.assertRaisesRegex(TypeError, 'the context manager.*__exit__'):
+        with self.assertRaisesRegex(BłądTypu, 'the context manager.*__exit__'):
             with mycontext():
                 pass
 
 
     def test_contextdecorator_as_mixin(self):
-        class somecontext(object):
+        class somecontext(obiekt):
             started = False
             exc = None
 
@@ -704,9 +704,9 @@ class TestContextDecorator(unittest.TestCase):
         # The wrapped generator's return value is preserved.
         state = []
         gen = test("something")
-        with self.assertRaises(StopIteration) as cm:
+        with self.assertRaises(ZatrzymanieIteracji) as cm:
             while True:
-                next(gen)
+                następny(gen)
         self.assertEqual(cm.exception.value, "result")
 
 
@@ -724,9 +724,9 @@ class TestContextDecorator(unittest.TestCase):
         def test():
             state.append("body")
             yield
-            raise ZeroDivisionError
+            raise BłądDzieleniaPrzezZero
 
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             for _ in test():
                 pass
         self.assertEqual(state, ["enter", "body", "exit"])
@@ -751,7 +751,7 @@ class TestContextDecorator(unittest.TestCase):
                 state.append("inner closed")
 
         gen = test()
-        self.assertEqual(next(gen), 1)
+        self.assertEqual(następny(gen), 1)
         gen.close()
         # The inner generator is closed before the context manager exits.
         self.assertEqual(state, ["enter", "inner closed", "exit"])
@@ -768,19 +768,19 @@ class TestContextDecorator(unittest.TestCase):
             state.append(("received", received))
             try:
                 yield "second"
-            except ValueError as exc:
-                state.append(("caught", type(exc)))
+            except BłądWartości as exc:
+                state.append(("caught", rodzaj(exc)))
                 yield "after throw"
 
         # .send() and .throw() are forwarded to the wrapped generator.
         state = []
         gen = test()
-        self.assertEqual(next(gen), "first")
+        self.assertEqual(następny(gen), "first")
         self.assertEqual(gen.send("VALUE"), "second")
-        self.assertEqual(gen.throw(ValueError), "after throw")
+        self.assertEqual(gen.throw(BłądWartości), "after throw")
         gen.close()
         self.assertEqual(
-            state, [("received", "VALUE"), ("caught", ValueError)]
+            state, [("received", "VALUE"), ("caught", BłądWartości)]
         )
 
 
@@ -798,7 +798,7 @@ class TestContextDecorator(unittest.TestCase):
             state.append(x)
 
         coro = test("something")
-        with self.assertRaises(StopIteration):
+        with self.assertRaises(ZatrzymanieIteracji):
             coro.send(None)
 
         self.assertEqual(state, [1, "something", 999])
@@ -820,9 +820,9 @@ class TestContextDecorator(unittest.TestCase):
             state.append("second item")
 
         agen = test("something")
-        with self.assertRaises(StopIteration):
+        with self.assertRaises(ZatrzymanieIteracji):
             agen.asend(None).send(None)
-        with self.assertRaises(StopAsyncIteration):
+        with self.assertRaises(ZatrzymanieAsynchronicznejIteracji):
             agen.asend(None).send(None)
 
         self.assertEqual(state, [1, "something", "second item", 999])
@@ -847,17 +847,17 @@ class TestBaseExitStack:
             ((), {}),
             ((1,), {}),
             ((1,2), {}),
-            ((), dict(example=1)),
-            ((1,), dict(example=1)),
-            ((1,2), dict(example=1)),
-            ((1,2), dict(self=3, callback=4)),
+            ((), słownik(example=1)),
+            ((1,), słownik(example=1)),
+            ((1,2), słownik(example=1)),
+            ((1,2), słownik(self=3, callback=4)),
         ]
         result = []
         def _exit(*args, **kwds):
             """Test metadata propagation"""
             result.append((args, kwds))
         with self.exit_stack() as stack:
-            for args, kwds in reversed(expected):
+            for args, kwds in odwróć(expected):
                 if args and kwds:
                     f = stack.callback(_exit, *args, **kwds)
                 elif args:
@@ -875,16 +875,16 @@ class TestBaseExitStack:
 
         result = []
         with self.exit_stack() as stack:
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 stack.callback(arg=1)
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 self.exit_stack.callback(arg=2)
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 stack.callback(callback=_exit, arg=3)
         self.assertEqual(result, [])
 
     def test_push(self):
-        exc_raised = ZeroDivisionError
+        exc_raised = BłądDzieleniaPrzezZero
         def _expect_exc(exc_type, exc, exc_tb):
             self.assertIs(exc_type, exc_raised)
         def _suppress_exc(*exc_details):
@@ -893,7 +893,7 @@ class TestBaseExitStack:
             self.assertIsNone(exc_type)
             self.assertIsNone(exc)
             self.assertIsNone(exc_tb)
-        class ExitCM(object):
+        class ExitCM(obiekt):
             def __init__(self, check_exc):
                 self.check_exc = check_exc
             def __enter__(self):
@@ -918,7 +918,7 @@ class TestBaseExitStack:
             1/0
 
     def test_enter_context(self):
-        class TestCM(object):
+        class TestCM(obiekt):
             def __enter__(self):
                 result.append(1)
             def __exit__(self, *exc_details):
@@ -938,10 +938,10 @@ class TestBaseExitStack:
 
     def test_enter_context_classmethod(self):
         class TestCM:
-            @classmethod
+            @metoda_klasowa
             def __enter__(cls):
                 result.append(('enter', cls))
-            @classmethod
+            @metoda_klasowa
             def __exit__(cls, *exc_details):
                 result.append(('exit', cls, *exc_details))
 
@@ -961,10 +961,10 @@ class TestBaseExitStack:
 
     def test_enter_context_staticmethod(self):
         class TestCM:
-            @staticmethod
+            @metoda_statyczna
             def __enter__():
                 result.append('enter')
-            @staticmethod
+            @metoda_statyczna
             def __exit__(*exc_details):
                 result.append(('exit', *exc_details))
 
@@ -1016,11 +1016,11 @@ class TestBaseExitStack:
                 pass
 
         with self.exit_stack() as stack:
-            with self.assertRaisesRegex(TypeError, 'the context manager'):
+            with self.assertRaisesRegex(BłądTypu, 'the context manager'):
                 stack.enter_context(LacksEnterAndExit())
-            with self.assertRaisesRegex(TypeError, 'the context manager'):
+            with self.assertRaisesRegex(BłądTypu, 'the context manager'):
                 stack.enter_context(LacksEnter())
-            with self.assertRaisesRegex(TypeError, 'the context manager'):
+            with self.assertRaisesRegex(BłądTypu, 'the context manager'):
                 stack.enter_context(LacksExit())
             self.assertFalse(stack._exit_callbacks)
 
@@ -1049,7 +1049,7 @@ class TestBaseExitStack:
         self.assertEqual(result, [1, 2, 3])
 
     def test_exit_raise(self):
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             with self.exit_stack() as stack:
                 stack.push(lambda *exc: False)
                 1/0
@@ -1070,12 +1070,12 @@ class TestBaseExitStack:
 
         try:
             with self.exit_stack() as stack:
-                stack.callback(raise_exc, ValueError)
+                stack.callback(raise_exc, BłądWartości)
                 1/0
-        except ValueError as e:
+        except BłądWartości as e:
             exc = e
 
-        self.assertIsInstance(exc, ValueError)
+        self.assertIsInstance(exc, BłądWartości)
         ve_frames = traceback.extract_tb(exc.__traceback__)
         expected = \
             [('test_exit_exception_traceback', 'with self.exit_stack() as stack:')] + \
@@ -1086,7 +1086,7 @@ class TestBaseExitStack:
         self.assertEqual(
             [(f.name, f.line) for f in ve_frames], expected)
 
-        self.assertIsInstance(exc.__context__, ZeroDivisionError)
+        self.assertIsInstance(exc.__context__, BłądDzieleniaPrzezZero)
         zde_frames = traceback.extract_tb(exc.__context__.__traceback__)
         self.assertEqual([(f.name, f.line) for f in zde_frames],
                          [('test_exit_exception_traceback', '1/0')])
@@ -1118,26 +1118,26 @@ class TestBaseExitStack:
             def __enter__(self):
                 return self
             def __exit__(self, *exc_details):
-                type(self).saved_details = exc_details
+                rodzaj(self).saved_details = exc_details
                 return True
 
         try:
-            with RaiseExc(IndexError):
-                with RaiseExcWithContext(KeyError, AttributeError):
+            with RaiseExc(BłądIndeksu):
+                with RaiseExcWithContext(BłądKlucza, BłądAtrybutu):
                     with SuppressExc():
-                        with RaiseExc(ValueError):
+                        with RaiseExc(BłądWartości):
                             1 / 0
-        except IndexError as exc:
-            self.assertIsInstance(exc.__context__, KeyError)
-            self.assertIsInstance(exc.__context__.__context__, AttributeError)
+        except BłądIndeksu as exc:
+            self.assertIsInstance(exc.__context__, BłądKlucza)
+            self.assertIsInstance(exc.__context__.__context__, BłądAtrybutu)
             # Inner exceptions were suppressed
             self.assertIsNone(exc.__context__.__context__.__context__)
         else:
             self.fail("Expected IndexError, but no exception was raised")
         # Check the inner exceptions
         inner_exc = SuppressExc.saved_details[1]
-        self.assertIsInstance(inner_exc, ValueError)
-        self.assertIsInstance(inner_exc.__context__, ZeroDivisionError)
+        self.assertIsInstance(inner_exc, BłądWartości)
+        self.assertIsInstance(inner_exc.__context__, BłądDzieleniaPrzezZero)
 
     def test_exit_exception_chaining(self):
         # Ensure exception chaining matches the reference behaviour
@@ -1152,36 +1152,36 @@ class TestBaseExitStack:
 
         try:
             with self.exit_stack() as stack:
-                stack.callback(raise_exc, IndexError)
-                stack.callback(raise_exc, KeyError)
-                stack.callback(raise_exc, AttributeError)
+                stack.callback(raise_exc, BłądIndeksu)
+                stack.callback(raise_exc, BłądKlucza)
+                stack.callback(raise_exc, BłądAtrybutu)
                 stack.push(suppress_exc)
-                stack.callback(raise_exc, ValueError)
+                stack.callback(raise_exc, BłądWartości)
                 1 / 0
-        except IndexError as exc:
-            self.assertIsInstance(exc.__context__, KeyError)
-            self.assertIsInstance(exc.__context__.__context__, AttributeError)
+        except BłądIndeksu as exc:
+            self.assertIsInstance(exc.__context__, BłądKlucza)
+            self.assertIsInstance(exc.__context__.__context__, BłądAtrybutu)
             # Inner exceptions were suppressed
             self.assertIsNone(exc.__context__.__context__.__context__)
         else:
             self.fail("Expected IndexError, but no exception was raised")
         # Check the inner exceptions
         inner_exc = saved_details[1]
-        self.assertIsInstance(inner_exc, ValueError)
-        self.assertIsInstance(inner_exc.__context__, ZeroDivisionError)
+        self.assertIsInstance(inner_exc, BłądWartości)
+        self.assertIsInstance(inner_exc.__context__, BłądDzieleniaPrzezZero)
 
     def test_exit_exception_explicit_none_context(self):
         # Ensure ExitStack chaining matches actual nested `with` statements
         # regarding explicit __context__ = None.
 
-        class MyException(Exception):
+        class MyException(Wyjątek):
             pass
 
         @contextmanager
         def my_cm():
             try:
                 yield
-            except BaseException:
+            except BłądPodstawowy:
                 exc = MyException()
                 try:
                     raise exc
@@ -1198,7 +1198,7 @@ class TestBaseExitStack:
             with self.subTest():
                 try:
                     with cm():
-                        raise IndexError()
+                        raise BłądIndeksu()
                 except MyException as exc:
                     self.assertIsNone(exc.__context__)
                 else:
@@ -1215,19 +1215,19 @@ class TestBaseExitStack:
         try:
             with self.exit_stack() as stack:
                 stack.callback(lambda: None)
-                stack.callback(raise_exc, IndexError)
-        except Exception as exc:
-            self.assertIsInstance(exc, IndexError)
+                stack.callback(raise_exc, BłądIndeksu)
+        except Wyjątek as exc:
+            self.assertIsInstance(exc, BłądIndeksu)
         else:
             self.fail("Expected IndexError, but no exception was raised")
 
         try:
             with self.exit_stack() as stack:
-                stack.callback(raise_exc, KeyError)
+                stack.callback(raise_exc, BłądKlucza)
                 stack.push(suppress_exc)
-                stack.callback(raise_exc, IndexError)
-        except Exception as exc:
-            self.assertIsInstance(exc, KeyError)
+                stack.callback(raise_exc, BłądIndeksu)
+        except Wyjątek as exc:
+            self.assertIsInstance(exc, BłądKlucza)
         else:
             self.fail("Expected KeyError, but no exception was raised")
 
@@ -1240,10 +1240,10 @@ class TestBaseExitStack:
             finally:
                 raise exc
 
-        exc1 = Exception(1)
-        exc2 = Exception(2)
-        exc3 = Exception(3)
-        exc4 = Exception(4)
+        exc1 = Wyjątek(1)
+        exc2 = Wyjątek(2)
+        exc3 = Wyjątek(3)
+        exc4 = Wyjątek(4)
 
         # The contextmanager already fixes the context, so prior to the
         # fix, ExitStack would try to fix it *again* and get into an
@@ -1254,7 +1254,7 @@ class TestBaseExitStack:
                 stack.enter_context(gets_the_context_right(exc3))
                 stack.enter_context(gets_the_context_right(exc2))
                 raise exc1
-        except Exception as exc:
+        except Wyjątek as exc:
             self.assertIs(exc, exc4)
             self.assertIs(exc.__context__, exc3)
             self.assertIs(exc.__context__.__context__, exc2)
@@ -1270,17 +1270,17 @@ class TestBaseExitStack:
                 raise inner_exc
             finally:
                 raise outer_exc
-        exc1 = Exception(1)
-        exc2 = Exception(2)
-        exc3 = Exception(3)
-        exc4 = Exception(4)
-        exc5 = Exception(5)
+        exc1 = Wyjątek(1)
+        exc2 = Wyjątek(2)
+        exc3 = Wyjątek(3)
+        exc4 = Wyjątek(4)
+        exc5 = Wyjątek(5)
         try:
             with self.exit_stack() as stack:
                 stack.callback(raise_nested, exc4, exc5)
                 stack.callback(raise_nested, exc2, exc3)
                 raise exc1
-        except Exception as exc:
+        except Wyjątek as exc:
             self.assertIs(exc, exc5)
             self.assertIs(exc.__context__, exc4)
             self.assertIs(exc.__context__.__context__, exc3)
@@ -1297,7 +1297,7 @@ class TestBaseExitStack:
             with self.exit_stack() as stack:
                 stack.push(suppress_exc)
                 1/0
-        except IndexError as exc:
+        except BłądIndeksu as exc:
             self.fail("Expected no exception, got IndexError")
 
     def test_exit_exception_chaining_suppress(self):
@@ -1309,37 +1309,37 @@ class TestBaseExitStack:
     def test_excessive_nesting(self):
         # The original implementation would die with RecursionError here
         with self.exit_stack() as stack:
-            for i in range(10000):
-                stack.callback(int)
+            for i in zakres(10000):
+                stack.callback(liczba_całkowita)
 
     def test_instance_bypass(self):
-        class Example(object): pass
+        class Example(obiekt): pass
         cm = Example()
-        cm.__enter__ = object()
-        cm.__exit__ = object()
+        cm.__enter__ = obiekt()
+        cm.__exit__ = obiekt()
         stack = self.exit_stack()
-        with self.assertRaisesRegex(TypeError, 'the context manager'):
+        with self.assertRaisesRegex(BłądTypu, 'the context manager'):
             stack.enter_context(cm)
         stack.push(cm)
         self.assertIs(stack._exit_callbacks[-1][1], cm)
 
     def test_dont_reraise_RuntimeError(self):
         # https://bugs.python.org/issue27122
-        class UniqueException(Exception): pass
-        class UniqueRuntimeError(RuntimeError): pass
+        class UniqueException(Wyjątek): pass
+        class UniqueRuntimeError(BłądWykonania): pass
 
         @contextmanager
         def second():
             try:
                 yield 1
-            except Exception as exc:
+            except Wyjątek as exc:
                 raise UniqueException("new exception") from exc
 
         @contextmanager
         def first():
             try:
                 yield 1
-            except Exception as exc:
+            except Wyjątek as exc:
                 raise exc
 
         # The UniqueRuntimeError should be caught by second()'s exception
@@ -1379,17 +1379,17 @@ class TestRedirectStream:
         self.assertEqual(obj.__doc__, cm_docstring)
 
     def test_no_redirect_in_init(self):
-        orig_stdout = getattr(sys, self.orig_stream)
+        orig_stdout = pobierz_atrybut(sys, self.orig_stream)
         self.redirect_stream(None)
-        self.assertIs(getattr(sys, self.orig_stream), orig_stdout)
+        self.assertIs(pobierz_atrybut(sys, self.orig_stream), orig_stdout)
 
     def test_redirect_to_string_io(self):
         f = io.StringIO()
         msg = "Consider an API like help(), which prints directly to stdout"
-        orig_stdout = getattr(sys, self.orig_stream)
+        orig_stdout = pobierz_atrybut(sys, self.orig_stream)
         with self.redirect_stream(f):
-            print(msg, file=getattr(sys, self.orig_stream))
-        self.assertIs(getattr(sys, self.orig_stream), orig_stdout)
+            wyświetl(msg, file=pobierz_atrybut(sys, self.orig_stream))
+        self.assertIs(pobierz_atrybut(sys, self.orig_stream), orig_stdout)
         s = f.getvalue().strip()
         self.assertEqual(s, msg)
 
@@ -1401,24 +1401,24 @@ class TestRedirectStream:
     def test_cm_is_reusable(self):
         f = io.StringIO()
         write_to_f = self.redirect_stream(f)
-        orig_stdout = getattr(sys, self.orig_stream)
+        orig_stdout = pobierz_atrybut(sys, self.orig_stream)
         with write_to_f:
-            print("Hello", end=" ", file=getattr(sys, self.orig_stream))
+            wyświetl("Hello", end=" ", file=pobierz_atrybut(sys, self.orig_stream))
         with write_to_f:
-            print("World!", file=getattr(sys, self.orig_stream))
-        self.assertIs(getattr(sys, self.orig_stream), orig_stdout)
+            wyświetl("World!", file=pobierz_atrybut(sys, self.orig_stream))
+        self.assertIs(pobierz_atrybut(sys, self.orig_stream), orig_stdout)
         s = f.getvalue()
         self.assertEqual(s, "Hello World!\n")
 
     def test_cm_is_reentrant(self):
         f = io.StringIO()
         write_to_f = self.redirect_stream(f)
-        orig_stdout = getattr(sys, self.orig_stream)
+        orig_stdout = pobierz_atrybut(sys, self.orig_stream)
         with write_to_f:
-            print("Hello", end=" ", file=getattr(sys, self.orig_stream))
+            wyświetl("Hello", end=" ", file=pobierz_atrybut(sys, self.orig_stream))
             with write_to_f:
-                print("World!", file=getattr(sys, self.orig_stream))
-        self.assertIs(getattr(sys, self.orig_stream), orig_stdout)
+                wyświetl("World!", file=pobierz_atrybut(sys, self.orig_stream))
+        self.assertIs(pobierz_atrybut(sys, self.orig_stream), orig_stdout)
         s = f.getvalue()
         self.assertEqual(s, "Hello World!\n")
 
@@ -1445,90 +1445,90 @@ class TestSuppress(ExceptionIsLikeMixin, unittest.TestCase):
         self.assertEqual(obj.__doc__, cm_docstring)
 
     def test_no_result_from_enter(self):
-        with suppress(ValueError) as enter_result:
+        with suppress(BłądWartości) as enter_result:
             self.assertIsNone(enter_result)
 
     def test_no_exception(self):
-        with suppress(ValueError):
-            self.assertEqual(pow(2, 5), 32)
+        with suppress(BłądWartości):
+            self.assertEqual(potęga(2, 5), 32)
 
     def test_exact_exception(self):
-        with suppress(TypeError):
-            len(5)
+        with suppress(BłądTypu):
+            długość(5)
 
     def test_exception_hierarchy(self):
-        with suppress(LookupError):
+        with suppress(BłądWyszukiwania):
             'Hello'[50]
 
     def test_other_exception(self):
-        with self.assertRaises(ZeroDivisionError):
-            with suppress(TypeError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
+            with suppress(BłądTypu):
                 1/0
 
     def test_no_args(self):
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             with suppress():
                 1/0
 
     def test_multiple_exception_args(self):
-        with suppress(ZeroDivisionError, TypeError):
+        with suppress(BłądDzieleniaPrzezZero, BłądTypu):
             1/0
-        with suppress(ZeroDivisionError, TypeError):
-            len(5)
+        with suppress(BłądDzieleniaPrzezZero, BłądTypu):
+            długość(5)
 
     def test_cm_is_reentrant(self):
-        ignore_exceptions = suppress(Exception)
+        ignore_exceptions = suppress(Wyjątek)
         with ignore_exceptions:
             pass
         with ignore_exceptions:
-            len(5)
+            długość(5)
         with ignore_exceptions:
             with ignore_exceptions: # Check nested usage
-                len(5)
+                długość(5)
             outer_continued = True
             1/0
         self.assertTrue(outer_continued)
 
     def test_exception_groups(self):
-        eg_ve = lambda: ExceptionGroup(
+        eg_ve = lambda: GrupaWyjątków(
             "EG with ValueErrors only",
-            [ValueError("ve1"), ValueError("ve2"), ValueError("ve3")],
+            [BłądWartości("ve1"), BłądWartości("ve2"), BłądWartości("ve3")],
         )
-        eg_all = lambda: ExceptionGroup(
+        eg_all = lambda: GrupaWyjątków(
             "EG with many types of exceptions",
-            [ValueError("ve1"), KeyError("ke1"), ValueError("ve2"), KeyError("ke2")],
+            [BłądWartości("ve1"), BłądKlucza("ke1"), BłądWartości("ve2"), BłądKlucza("ke2")],
         )
-        with suppress(ValueError):
+        with suppress(BłądWartości):
             raise eg_ve()
-        with suppress(ValueError, KeyError):
+        with suppress(BłądWartości, BłądKlucza):
             raise eg_all()
-        with self.assertRaises(ExceptionGroup) as eg1:
-            with suppress(ValueError):
+        with self.assertRaises(GrupaWyjątków) as eg1:
+            with suppress(BłądWartości):
                 raise eg_all()
         self.assertExceptionIsLike(
             eg1.exception,
-            ExceptionGroup(
+            GrupaWyjątków(
                 "EG with many types of exceptions",
-                [KeyError("ke1"), KeyError("ke2")],
+                [BłądKlucza("ke1"), BłądKlucza("ke2")],
             ),
         )
         # Check handling of BaseExceptionGroup, using GeneratorExit so that
         # we don't accidentally discard a ctrl-c with KeyboardInterrupt.
-        with suppress(GeneratorExit):
-            raise BaseExceptionGroup("message", [GeneratorExit()])
+        with suppress(WyjścieGeneratora):
+            raise GrupaBłędówPodstawowych("message", [WyjścieGeneratora()])
         # If we raise a BaseException group, we can still suppress parts
-        with self.assertRaises(BaseExceptionGroup) as eg1:
-            with suppress(KeyError):
-                raise BaseExceptionGroup("message", [GeneratorExit("g"), KeyError("k")])
+        with self.assertRaises(GrupaBłędówPodstawowych) as eg1:
+            with suppress(BłądKlucza):
+                raise GrupaBłędówPodstawowych("message", [WyjścieGeneratora("g"), BłądKlucza("k")])
         self.assertExceptionIsLike(
-            eg1.exception, BaseExceptionGroup("message", [GeneratorExit("g")]),
+            eg1.exception, GrupaBłędówPodstawowych("message", [WyjścieGeneratora("g")]),
         )
         # If we suppress all the leaf BaseExceptions, we get a non-base ExceptionGroup
-        with self.assertRaises(ExceptionGroup) as eg1:
-            with suppress(GeneratorExit):
-                raise BaseExceptionGroup("message", [GeneratorExit("g"), KeyError("k")])
+        with self.assertRaises(GrupaWyjątków) as eg1:
+            with suppress(WyjścieGeneratora):
+                raise GrupaBłędówPodstawowych("message", [WyjścieGeneratora("g"), BłądKlucza("k")])
         self.assertExceptionIsLike(
-            eg1.exception, ExceptionGroup("message", [KeyError("k")]),
+            eg1.exception, GrupaWyjątków("message", [BłądKlucza("k")]),
         )
 
 
@@ -1573,9 +1573,9 @@ class TestChdir(unittest.TestCase):
         try:
             with chdir(target):
                 self.assertEqual(os.getcwd(), target)
-                raise RuntimeError("boom")
-        except RuntimeError as re:
-            self.assertEqual(str(re), "boom")
+                raise BłądWykonania("boom")
+        except BłądWykonania as re:
+            self.assertEqual(tekst(re), "boom")
         self.assertEqual(os.getcwd(), old_cwd)
 
 

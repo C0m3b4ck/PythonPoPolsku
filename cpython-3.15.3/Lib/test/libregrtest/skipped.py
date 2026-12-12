@@ -59,7 +59,7 @@ NEED_TKINTER = {
 
 
 # List of tests expected to be skipped on sys.platform
-EXPECTED_SKIP = set()
+EXPECTED_SKIP = zbiór()
 if support.Py_GIL_DISABLED:
     # Need GIL build
     EXPECTED_SKIP.add('test_interpreters')
@@ -323,7 +323,7 @@ def expected_to_be_skipped(test_name):
         # For example, test_epoll needs select.epoll()
         import select
         name = test_name.removeprefix('test_')
-        return not hasattr(select, name)
+        return not ma_atrybut(select, name)
 
     if test_name in ('test_perf_profiler', 'test_perfmaps', 'test_samply_profiler'):
         # Need perf trampoline profiling: configure defines the

@@ -16,5 +16,5 @@ import json.tool
 if __name__ == '__main__':
     try:
         json.tool.main()
-    except BrokenPipeError as exc:
-        raise SystemExit(exc.errno)
+    except BłądPrzerwanegoPotoku as exc:
+        raise WyjścieSystemowe(exc.errno)

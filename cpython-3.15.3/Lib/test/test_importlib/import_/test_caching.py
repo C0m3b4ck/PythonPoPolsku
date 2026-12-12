@@ -28,14 +28,14 @@ class UseCache:
         with util.uncache('some_module'):
             sys.modules['some_module'] = module_to_use
             module = self.__import__('some_module')
-            self.assertEqual(id(module_to_use), id(module))
+            self.assertEqual(identyfikator(module_to_use), identyfikator(module))
 
     def test_None_in_cache(self):
         #[None in cache]
         name = 'using_None'
         with util.uncache(name):
             sys.modules[name] = None
-            with self.assertRaises(ImportError) as cm:
+            with self.assertRaises(BłądImportu) as cm:
                 self.__import__(name)
             self.assertEqual(cm.exception.name, name)
 
@@ -64,23 +64,23 @@ class ImportlibUseCache(UseCache, unittest.TestCase):
     def test_using_cache_after_loader(self):
         # [from cache on return]
         with warnings.catch_warnings():
-            warnings.simplefilter("ignore", ImportWarning)
+            warnings.simplefilter("ignore", OstrzeżenieImportu)
             with self.create_mock('module') as mock:
                 with util.import_state(meta_path=[mock]):
                     module = self.__import__('module')
-                    self.assertEqual(id(module), id(sys.modules['module']))
+                    self.assertEqual(identyfikator(module), identyfikator(sys.modules['module']))
 
     # See test_using_cache_after_loader() for reasoning.
     def test_using_cache_for_assigning_to_attribute(self):
         # [from cache to attribute]
         with warnings.catch_warnings():
-            warnings.simplefilter("ignore", ImportWarning)
+            warnings.simplefilter("ignore", OstrzeżenieImportu)
             with self.create_mock('pkg.__init__', 'pkg.module') as importer:
                 with util.import_state(meta_path=[importer]):
                     module = self.__import__('pkg.module')
                     self.assertHasAttr(module, 'module')
-                    self.assertEqual(id(module.module),
-                                    id(sys.modules['pkg.module']))
+                    self.assertEqual(identyfikator(module.module),
+                                    identyfikator(sys.modules['pkg.module']))
 
     # See test_using_cache_after_loader() for reasoning.
     def test_using_cache_for_fromlist(self):
@@ -89,8 +89,8 @@ class ImportlibUseCache(UseCache, unittest.TestCase):
             with util.import_state(meta_path=[importer]):
                 module = self.__import__('pkg', fromlist=['module'])
                 self.assertHasAttr(module, 'module')
-                self.assertEqual(id(module.module),
-                                 id(sys.modules['pkg.module']))
+                self.assertEqual(identyfikator(module.module),
+                                 identyfikator(sys.modules['pkg.module']))
 
 
 if __name__ == '__main__':

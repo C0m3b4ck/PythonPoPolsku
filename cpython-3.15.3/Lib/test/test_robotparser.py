@@ -18,9 +18,9 @@ class BaseRobotTest:
     expected_output = None
 
     def __init_subclass__(cls):
-        super().__init_subclass__()
+        nadklasa().__init_subclass__()
         # Remove tests that do nothing.
-        if issubclass(cls, unittest.TestCase):
+        if jest_podklasą(cls, unittest.TestCase):
             if not cls.good:
                 cls.test_good_urls = None
             if not cls.bad:
@@ -34,7 +34,7 @@ class BaseRobotTest:
         self.parser.parse(lines)
 
     def get_agent_and_url(self, url):
-        if isinstance(url, tuple):
+        if jest_instancją(url, krotka):
             agent, url = url
             return agent, url
         return self.agent, url
@@ -55,7 +55,7 @@ class BaseRobotTest:
         self.assertEqual(self.parser.site_maps(), self.site_maps)
 
     def test_string_formatting(self):
-        self.assertEqual(str(self.parser), self.expected_output)
+        self.assertEqual(tekst(self.parser), self.expected_output)
 
 class UserAgentWildcardTest(BaseRobotTest, unittest.TestCase):
     robots_txt = """\
@@ -579,11 +579,11 @@ Disallow: /query/amp?q=v%26a
     ]
     # other reserved characters
     for c in ":/#[]@!$&'()*+,;=":
-        robots_txt += f'Disallow: /raw{c}\nDisallow: /pc%{ord(c):02X}\n'
+        robots_txt += f'Disallow: /raw{c}\nDisallow: /pc%{kod_znaku(c):02X}\n'
         bad.append(f'/raw{c}')
-        bad.append(f'/raw%{ord(c):02X}')
+        bad.append(f'/raw%{kod_znaku(c):02X}')
         bad.append(f'/pc{c}')
-        bad.append(f'/pc%{ord(c):02X}')
+        bad.append(f'/pc%{kod_znaku(c):02X}')
 
 
 class DefaultEntryTest(BaseRequestRateTest, unittest.TestCase):
@@ -625,7 +625,7 @@ Disallow: /some/path\
 class ConstructedStringFormattingTest(unittest.TestCase):
     def test_empty(self):
         parser = urllib.robotparser.RobotFileParser()
-        self.assertEqual(str(parser), '')
+        self.assertEqual(tekst(parser), '')
 
     def test_group_without_rules(self):
         parser = urllib.robotparser.RobotFileParser()
@@ -639,7 +639,7 @@ class ConstructedStringFormattingTest(unittest.TestCase):
         entry = urllib.robotparser.Entry()
         entry.useragents = ['eggsbot']
         parser._add_entry(entry)
-        self.assertEqual(str(parser), """\
+        self.assertEqual(tekst(parser), """\
 User-agent: spambot
 Allow:
 
@@ -662,7 +662,7 @@ Allow:\
         entry = urllib.robotparser.Entry()
         entry.rulelines = [urllib.robotparser.RuleLine('/eggs', False)]
         parser._add_entry(entry)
-        self.assertEqual(str(parser), """\
+        self.assertEqual(tekst(parser), """\
 User-agent: spambot
 Disallow: /spam\
 """)
@@ -674,7 +674,7 @@ Disallow: /spam\
 )
 class BaseLocalNetworkTestCase:
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         # clear _opener global variable
         cls.addClassCleanup(urllib.request.urlcleanup)
@@ -807,7 +807,7 @@ class NetworkTestCase(unittest.TestCase):
     base_url = 'http://www.pythontest.net/'
     robots_txt = '{}elsewhere/robots.txt'.format(base_url)
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         support.requires('network')
         cls.addClassCleanup(urllib.request.urlcleanup)
@@ -855,7 +855,7 @@ class RepeatedUserAgentTest(unittest.TestCase):
         parser.parse(body.splitlines())
         entry = parser.groups["evil"]
         self.assertIs(entry, parser.entries[0])
-        self.assertEqual(len(entry.rulelines), 1)
+        self.assertEqual(długość(entry.rulelines), 1)
         self.assertFalse(parser.can_fetch("evil", "/"))
 
     def test_many_groups_for_same_user_agent(self):
@@ -863,14 +863,14 @@ class RepeatedUserAgentTest(unittest.TestCase):
         parser = urllib.robotparser.RobotFileParser()
         parser.parse(body.splitlines())
         entry = parser.groups["evil"]
-        self.assertEqual(len(entry.rulelines), 999)
+        self.assertEqual(długość(entry.rulelines), 999)
         # The merged entry is extended in place rather than copied.
         parser.parse("User-agent: evil\nDisallow: /x\nCrawl-delay: 5".splitlines())
         self.assertIs(parser.groups["evil"], entry)
-        self.assertEqual(len(entry.rulelines), 1000)
+        self.assertEqual(długość(entry.rulelines), 1000)
         self.assertEqual(entry.delay, 5)
         # The original entries are left intact.
-        self.assertEqual([len(e.rulelines) for e in parser.entries], [1] * 1000)
+        self.assertEqual([długość(e.rulelines) for e in parser.entries], [1] * 1000)
         self.assertIsNone(parser.entries[-2].delay)
 
     def test_merged_group_shared_by_user_agents(self):
@@ -890,18 +890,18 @@ Disallow: /z
 """.splitlines())
         groups = parser.groups
         self.assertIs(groups["c"], parser.entries[0])
-        self.assertEqual(list(map(str, groups["a"].rulelines)),
+        self.assertEqual(lista(przekształć(tekst, groups["a"].rulelines)),
                          ["Disallow: /x", "Disallow: /y", "Disallow: /z"])
-        self.assertEqual(list(map(str, groups["b"].rulelines)),
+        self.assertEqual(lista(przekształć(tekst, groups["b"].rulelines)),
                          ["Disallow: /x", "Disallow: /y"])
-        self.assertEqual(list(map(str, groups["c"].rulelines)),
+        self.assertEqual(lista(przekształć(tekst, groups["c"].rulelines)),
                          ["Disallow: /x"])
         self.assertFalse(parser.can_fetch("a", "/z"))
         self.assertTrue(parser.can_fetch("b", "/z"))
         self.assertTrue(parser.can_fetch("c", "/y"))
 
     def test_many_user_agents_in_one_group(self):
-        body = "".join(f"User-agent: bot{i}\n" for i in range(1000))
+        body = "".join(f"User-agent: bot{i}\n" for i in zakres(1000))
         body += "Disallow: /\n\nUser-agent: other\nDisallow: /x\n"
         parser = urllib.robotparser.RobotFileParser()
         parser.parse(body.splitlines())
@@ -916,7 +916,7 @@ Disallow: /z
             self.assertTrue(parser.can_fetch("unknown", "/"))
             self.assertFalse(parser.can_fetch("xbot5x", "/"))
         # Each distinct entry is checked at most once per lookup.
-        self.assertEqual(len(calls), 2 + 1)
+        self.assertEqual(długość(calls), 2 + 1)
 
 
 if __name__=='__main__':

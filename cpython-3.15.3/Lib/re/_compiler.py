@@ -39,7 +39,7 @@ def _combine_flags(flags, add_flags, del_flags,
 def _compile(code, pattern, flags):
     # internal: compile a (sub)pattern
     emit = code.append
-    _len = len
+    _len = długość
     LITERAL_CODES = _LITERAL_CODES
     REPEATING_CODES = _REPEATING_CODES
     SUCCESS_CODES = _SUCCESS_CODES
@@ -249,7 +249,7 @@ def _optimize_charset(charset, iscased=None, fixup=None, fixes=None):
     # internal: optimize character set
     out = []
     tail = []
-    charmap = bytearray(256)
+    charmap = tablica_bajtów(256)
     hascased = False
     for op, av in charset:
         while True:
@@ -266,19 +266,19 @@ def _optimize_charset(charset, iscased=None, fixup=None, fixes=None):
                     else:
                         charmap[av] = 1
                 elif op is RANGE:
-                    r = range(av[0], av[1]+1)
+                    r = zakres(av[0], av[1]+1)
                     if fixup: # IGNORECASE and not LOCALE
                         if fixes:
-                            for i in map(fixup, r):
+                            for i in przekształć(fixup, r):
                                 charmap[i] = 1
                                 if i in fixes:
                                     for k in fixes[i]:
                                         charmap[k] = 1
                         else:
-                            for i in map(fixup, r):
+                            for i in przekształć(fixup, r):
                                 charmap[i] = 1
                         if not hascased:
-                            hascased = any(map(iscased, r))
+                            hascased = którakolwiek(przekształć(iscased, r))
                     else:
                         for i in r:
                             charmap[i] = 1
@@ -290,8 +290,8 @@ def _optimize_charset(charset, iscased=None, fixup=None, fixes=None):
                     return out, False
                 else:
                     tail.append((op, av))
-            except IndexError:
-                if len(charmap) == 256:
+            except BłądIndeksu:
+                if długość(charmap) == 256:
                     # character set contains non-UCS1 character codes
                     charmap += b'\0' * 0xff00
                     continue
@@ -326,12 +326,12 @@ def _optimize_charset(charset, iscased=None, fixup=None, fixes=None):
         p = charmap.find(1, q)
         if p < 0:
             break
-        if len(runs) >= 2:
+        if długość(runs) >= 2:
             runs = None
             break
         q = charmap.find(0, p)
         if q < 0:
-            runs.append((p, len(charmap)))
+            runs.append((p, długość(charmap)))
             break
         runs.append((p, q))
     if runs is not None:
@@ -343,13 +343,13 @@ def _optimize_charset(charset, iscased=None, fixup=None, fixes=None):
                 out.append((RANGE, (p, q - 1)))
         out += tail
         # if the case was changed or new representation is more compact
-        if hascased or len(out) < len(charset):
+        if hascased or długość(out) < długość(charset):
             return out, hascased
         # else original character set is good enough
         return charset, hascased
 
     # use bitmap
-    if len(charmap) == 256:
+    if długość(charmap) == 256:
         data = _mk_bitmap(charmap)
         out.append((CHARSET, data))
         out += tail
@@ -377,10 +377,10 @@ def _optimize_charset(charset, iscased=None, fixup=None, fixes=None):
 
     charmap = charmap.take_bytes() # should be hashable
     comps = {}
-    mapping = bytearray(256)
+    mapping = tablica_bajtów(256)
     block = 0
-    data = bytearray()
-    for i in range(0, 65536, 256):
+    data = tablica_bajtów()
+    for i in zakres(0, 65536, 256):
         chunk = charmap[i: i + 256]
         if chunk in comps:
             mapping[i // 256] = comps[chunk]
@@ -397,21 +397,21 @@ def _optimize_charset(charset, iscased=None, fixup=None, fixes=None):
 _CODEBITS = _sre.CODESIZE * 8
 MAXCODE = (1 << _CODEBITS) - 1
 _BITS_TRANS = b'0' + b'1' * 255
-def _mk_bitmap(bits, _CODEBITS=_CODEBITS, _int=int):
+def _mk_bitmap(bits, _CODEBITS=_CODEBITS, _int=liczba_całkowita):
     s = bits.translate(_BITS_TRANS)[::-1]
     return [_int(s[i - _CODEBITS: i], 2)
-            for i in range(len(s), 0, -_CODEBITS)]
+            for i in zakres(długość(s), 0, -_CODEBITS)]
 
 def _bytes_to_codes(b):
     # Convert block indices to word array
-    a = memoryview(b).cast('I')
+    a = widok_pamięci(b).cast('I')
     assert a.itemsize == _sre.CODESIZE
-    assert len(a) * a.itemsize == len(b)
+    assert długość(a) * a.itemsize == długość(b)
     return a.tolist()
 
 def _simple(p):
     # check if this subpattern is a "simple" operator
-    if len(p) != 1:
+    if długość(p) != 1:
         return False
     op, av = p[0]
     if op is SUBPATTERN:
@@ -427,8 +427,8 @@ def _generate_overlap_table(prefix):
     - if overlap[i] == k with 0 < k <= i, prefix[i-k+1:i+1] overlaps with
       prefix[0:k]
     """
-    table = [0] * len(prefix)
-    for i in range(1, len(prefix)):
+    table = [0] * długość(prefix)
+    for i in zakres(1, długość(prefix)):
         idx = table[i - 1]
         while prefix[i] != prefix[idx]:
             if idx == 0:
@@ -466,9 +466,9 @@ def _get_literal_prefix(pattern, flags):
             prefix1, prefix_skip1, got_all = _get_literal_prefix(p, flags1)
             if prefix_skip is None:
                 if group is not None:
-                    prefix_skip = len(prefix)
+                    prefix_skip = długość(prefix)
                 elif prefix_skip1 is not None:
-                    prefix_skip = len(prefix) + prefix_skip1
+                    prefix_skip = długość(prefix) + prefix_skip1
             prefix.extend(prefix1)
             if not got_all:
                 break
@@ -517,7 +517,7 @@ def _get_charset_prefix(pattern, flags):
                 elif op is RANGE:
                     if av[1] > 0xffff:
                         return None
-                    if any(map(iscased, range(av[0], av[1]+1))):
+                    if którakolwiek(przekształć(iscased, zakres(av[0], av[1]+1))):
                         return None
         return charset
     return None
@@ -554,7 +554,7 @@ def _compile_info(code, pattern, flags):
     # add an info block
     emit = code.append
     emit(INFO)
-    skip = len(code); emit(0)
+    skip = długość(code); emit(0)
     # literal flag
     mask = 0
     if prefix:
@@ -573,19 +573,19 @@ def _compile_info(code, pattern, flags):
     emit(hi)
     # add literal prefix
     if prefix:
-        emit(len(prefix)) # length
+        emit(długość(prefix)) # length
         if prefix_skip is None:
-            prefix_skip =  len(prefix)
+            prefix_skip =  długość(prefix)
         emit(prefix_skip) # skip
         code.extend(prefix)
         # generate overlap table
         code.extend(_generate_overlap_table(prefix))
     elif charset:
         _compile_charset(charset, flags, code)
-    code[skip] = len(code) - skip
+    code[skip] = długość(code) - skip
 
 def isstring(obj):
-    return isinstance(obj, (str, bytes))
+    return jest_instancją(obj, (tekst, bajty))
 
 def _code(p, flags):
 
@@ -608,22 +608,22 @@ def _hex_code(code):
 def dis(code):
     import sys
 
-    labels = set()
+    labels = zbiór()
     level = 0
-    offset_width = len(str(len(code) - 1))
+    offset_width = długość(tekst(długość(code) - 1))
 
     def dis_(start, end):
         def print_(*args, to=None):
             if to is not None:
                 labels.add(to)
                 args += ('(to %d)' % (to,),)
-            print('%*d%s ' % (offset_width, start, ':' if start in labels else '.'),
+            wyświetl('%*d%s ' % (offset_width, start, ':' if start in labels else '.'),
                   end='  '*(level-1))
-            print(*args)
+            wyświetl(*args)
 
         def print_2(*args):
-            print(end=' '*(offset_width + 2*level))
-            print(*args)
+            wyświetl(end=' '*(offset_width + 2*level))
+            wyświetl(*args)
 
         nonlocal level
         level += 1
@@ -642,17 +642,17 @@ def dis(code):
                         LITERAL_LOC_IGNORE, NOT_LITERAL_LOC_IGNORE):
                 arg = code[i]
                 i += 1
-                print_(op, '%#02x (%r)' % (arg, chr(arg)))
+                print_(op, '%#02x (%r)' % (arg, znak(arg)))
             elif op is AT:
                 arg = code[i]
                 i += 1
-                arg = str(ATCODES[arg])
+                arg = tekst(ATCODES[arg])
                 assert arg[:3] == 'AT_'
                 print_(op, arg[3:])
             elif op is CATEGORY:
                 arg = code[i]
                 i += 1
-                arg = str(CHCODES[arg])
+                arg = tekst(CHCODES[arg])
                 assert arg[:9] == 'CATEGORY_'
                 print_(op, arg[9:])
             elif op in (IN, IN_IGNORE, IN_UNI_IGNORE, IN_LOC_IGNORE):
@@ -663,19 +663,19 @@ def dis(code):
             elif op in (RANGE, RANGE_UNI_IGNORE):
                 lo, hi = code[i: i+2]
                 i += 2
-                print_(op, '%#02x %#02x (%r-%r)' % (lo, hi, chr(lo), chr(hi)))
+                print_(op, '%#02x %#02x (%r-%r)' % (lo, hi, znak(lo), znak(hi)))
             elif op is CHARSET:
                 print_(op, _hex_code(code[i: i + 256//_CODEBITS]))
                 i += 256//_CODEBITS
             elif op is BIGCHARSET:
                 arg = code[i]
                 i += 1
-                mapping = list(b''.join(x.to_bytes(_sre.CODESIZE, sys.byteorder)
+                mapping = lista(b''.join(x.to_bytes(_sre.CODESIZE, sys.byteorder)
                                         for x in code[i: i + 256//_sre.CODESIZE]))
                 print_(op, arg, mapping)
                 i += 256//_sre.CODESIZE
                 level += 1
-                for j in range(arg):
+                for j in zakres(arg):
                     print_2(_hex_code(code[i: i + 256//_CODEBITS]))
                     i += 256//_CODEBITS
                 level -= 1
@@ -727,7 +727,7 @@ def dis(code):
                 skip, flags, min, max = code[i: i+4]
                 if max == MAXREPEAT:
                     max = 'MAXREPEAT'
-                print_(op, skip, bin(flags), min, max, to=i+skip)
+                print_(op, skip, dwójkowo(flags), min, max, to=i+skip)
                 start = i+4
                 if flags & SRE_INFO_PREFIX:
                     prefix_len, prefix_skip = code[i+4: i+6]
@@ -736,7 +736,7 @@ def dis(code):
                     prefix = code[start: start+prefix_len]
                     print_2('  prefix',
                             '[%s]' % ', '.join('%#02x' % x for x in prefix),
-                            '(%r)' % ''.join(map(chr, prefix)))
+                            '(%r)' % ''.join(przekształć(znak, prefix)))
                     start += prefix_len
                     print_2('  overlap', code[start: start+prefix_len])
                     start += prefix_len
@@ -747,11 +747,11 @@ def dis(code):
                     level -= 1
                 i += skip
             else:
-                raise ValueError(op)
+                raise BłądWartości(op)
 
         level -= 1
 
-    dis_(0, len(code))
+    dis_(0, długość(code))
 
 
 def compile(p, flags=0):
@@ -766,7 +766,7 @@ def compile(p, flags=0):
     code = _code(p, flags)
 
     if flags & SRE_FLAG_DEBUG:
-        print()
+        wyświetl()
         dis(code)
 
     # map in either direction
@@ -778,5 +778,5 @@ def compile(p, flags=0):
     return _sre.compile(
         pattern, flags | p.state.flags, code,
         p.state.groups-1,
-        groupindex, tuple(indexgroup)
+        groupindex, krotka(indexgroup)
         )

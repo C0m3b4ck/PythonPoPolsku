@@ -21,10 +21,10 @@ class NativeDialogTest(AbstractTkTest, unittest.TestCase):
         def test_callback(dialog, parent):
             nonlocal master
             master = parent
-            raise ZeroDivisionError
+            raise BłądDzieleniaPrzezZero
         with swap_attr(Dialog, '_test_callback', test_callback):
             d = dialog_class(self.root, title='Test')
-            self.assertRaises(ZeroDivisionError, d.show)
+            self.assertRaises(BłądDzieleniaPrzezZero, d.show)
         self.assertIs(master, self.root)
 
     def test_open(self):

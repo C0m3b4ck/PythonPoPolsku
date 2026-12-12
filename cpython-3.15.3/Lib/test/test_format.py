@@ -16,22 +16,22 @@ maxsize = support.MAX_Py_ssize_t
 def testformat(formatstr, args, output=None, limit=None, overflowok=False):
     if verbose:
         if output:
-            print("{!a} % {!a} =? {!a} ...".format(formatstr, args, output),
+            wyświetl("{!a} % {!a} =? {!a} ...".format(formatstr, args, output),
                   end=' ')
         else:
-            print("{!a} % {!a} works? ...".format(formatstr, args), end=' ')
+            wyświetl("{!a} % {!a} works? ...".format(formatstr, args), end=' ')
     try:
         result = formatstr % args
-    except OverflowError:
+    except BłądPrzepełnienia:
         if not overflowok:
             raise
         if verbose:
-            print('overflow (this is fine)')
+            wyświetl('overflow (this is fine)')
     else:
         if output and limit is None and result != output:
             if verbose:
-                print('no')
-            raise AssertionError("%r %% %r == %r != %r" %
+                wyświetl('no')
+            raise BłądWarunku("%r %% %r == %r != %r" %
                                 (formatstr, args, result, output))
         # when 'limit' is specified, it determines how many characters
         # must match exactly; lengths must always match.
@@ -39,32 +39,32 @@ def testformat(formatstr, args, output=None, limit=None, overflowok=False):
         # (mainly for floating-point format tests for which an exact match
         # can't be guaranteed due to rounding and representation errors)
         elif output and limit is not None and (
-                len(result)!=len(output) or result[:limit]!=output[:limit]):
+                długość(result)!=długość(output) or result[:limit]!=output[:limit]):
             if verbose:
-                print('no')
-            print("%s %% %s == %s != %s" % \
-                  (repr(formatstr), repr(args), repr(result), repr(output)))
+                wyświetl('no')
+            wyświetl("%s %% %s == %s != %s" % \
+                  (reprezentacja(formatstr), reprezentacja(args), reprezentacja(result), reprezentacja(output)))
         else:
             if verbose:
-                print('yes')
+                wyświetl('yes')
 
 def testcommon(formatstr, args, output=None, limit=None, overflowok=False):
     # if formatstr is a str, test str, bytes, and bytearray;
     # otherwise, test bytes and bytearray
-    if isinstance(formatstr, str):
+    if jest_instancją(formatstr, tekst):
         testformat(formatstr, args, output, limit, overflowok)
         b_format = formatstr.encode('ascii')
     else:
         b_format = formatstr
-    ba_format = bytearray(b_format)
+    ba_format = tablica_bajtów(b_format)
     if output is None:
         b_output = ba_output = None
     else:
-        if isinstance(output, str):
+        if jest_instancją(output, tekst):
             b_output = output.encode('ascii')
         else:
             b_output = output
-        ba_output = bytearray(b_output)
+        ba_output = tablica_bajtów(b_output)
     testformat(b_format, args, b_output, limit, overflowok)
     testformat(ba_format, args, ba_output, limit, overflowok)
 
@@ -78,7 +78,7 @@ class FormatTest(unittest.TestCase):
     def check_exc_common(self, formatstr, args, exception, excmsg):
         # test str and bytes
         self.check_exc(formatstr, args, exception, excmsg)
-        if isinstance(args, dict):
+        if jest_instancją(args, słownik):
             args = {k.encode('ascii'): v for k, v in args.items()}
         self.check_exc(formatstr.encode('ascii'), args, exception, excmsg)
 
@@ -143,7 +143,7 @@ class FormatTest(unittest.TestCase):
         testcommon("%.30d", big, "123456789012345678901234567890")
         testcommon("%.31d", big, "0123456789012345678901234567890")
         testcommon("%32.31d", big, " 0123456789012345678901234567890")
-        testcommon("%d", float(big), "123456________________________", 6)
+        testcommon("%d", liczba_zmiennoprzecinkowa(big), "123456________________________", 6)
 
         big = 0x1234567890abcdef12345  # 21 hex digits
         testcommon("%x", big, "1234567890abcdef12345")
@@ -257,92 +257,92 @@ class FormatTest(unittest.TestCase):
         testcommon('%#g', 1.1, '1.10000')
 
         if verbose:
-            print('Testing exceptions')
+            wyświetl('Testing exceptions')
         test_exc_common = self.check_exc_common
-        test_exc_common('abc %', (), ValueError, "stray % at position 4")
-        test_exc_common('abc % %s', 1, ValueError,
+        test_exc_common('abc %', (), BłądWartości, "stray % at position 4")
+        test_exc_common('abc % %s', 1, BłądWartości,
                         "stray % at position 4 or unexpected format character '%' at position 6")
-        test_exc_common('abc %z', 1, ValueError,
+        test_exc_common('abc %z', 1, BłądWartości,
                         "unsupported format %z at position 4")
-        test_exc_common("abc %Id", 1, ValueError,
+        test_exc_common("abc %Id", 1, BłądWartości,
                         "unsupported format %I at position 4")
-        test_exc_common("abc %'d", 1, ValueError,
+        test_exc_common("abc %'d", 1, BłądWartości,
                         "stray % at position 4 or unexpected format character \"'\" at position 5")
-        test_exc_common("abc %1 d", 1, ValueError,
+        test_exc_common("abc %1 d", 1, BłądWartości,
                         "stray % at position 4 or unexpected format character ' ' at position 6")
-        test_exc_common('abc % (x)r', {}, ValueError,
+        test_exc_common('abc % (x)r', {}, BłądWartości,
                         "stray % at position 4 or unexpected format character '(' at position 6")
-        test_exc_common('abc %((x)r', {}, ValueError,
+        test_exc_common('abc %((x)r', {}, BłądWartości,
                         "stray % or incomplete format key at position 4")
-        test_exc_common('%r %r', 1, TypeError,
+        test_exc_common('%r %r', 1, BłądTypu,
                         "not enough arguments for format string (got 1)")
-        test_exc_common('%r %r', (1,), TypeError,
+        test_exc_common('%r %r', (1,), BłądTypu,
                         "not enough arguments for format string (got 1)")
-        test_exc_common('%r', (), TypeError,
+        test_exc_common('%r', (), BłądTypu,
                         "not enough arguments for format string (got 0)")
-        test_exc_common('abc %' + '9'*50 + 'r', 1, ValueError,
+        test_exc_common('abc %' + '9'*50 + 'r', 1, BłądWartości,
                         "width too big at position 4")
-        test_exc_common('abc %.' + '9'*50 + 'r', 1, ValueError,
+        test_exc_common('abc %.' + '9'*50 + 'r', 1, BłądWartości,
                         "precision too big at position 4")
-        test_exc_common('%r %*r', 1, TypeError,
+        test_exc_common('%r %*r', 1, BłądTypu,
                         "not enough arguments for format string (got 1)")
-        test_exc_common('%r %*r', (1,), TypeError,
+        test_exc_common('%r %*r', (1,), BłądTypu,
                         "not enough arguments for format string (got 1)")
-        test_exc_common('%*r', (1,), TypeError,
+        test_exc_common('%*r', (1,), BłądTypu,
                         "not enough arguments for format string (got 1)")
-        test_exc_common('%*r', (), TypeError,
+        test_exc_common('%*r', (), BłądTypu,
                         "not enough arguments for format string (got 0)")
-        test_exc_common('%r %.*r', 1, TypeError,
+        test_exc_common('%r %.*r', 1, BłądTypu,
                         "not enough arguments for format string (got 1)")
-        test_exc_common('%r %.*r', (1,), TypeError,
+        test_exc_common('%r %.*r', (1,), BłądTypu,
                         "not enough arguments for format string (got 1)")
-        test_exc_common('%.*r', (1,), TypeError,
+        test_exc_common('%.*r', (1,), BłądTypu,
                         "not enough arguments for format string (got 1)")
-        test_exc_common('%.*r', (), TypeError,
+        test_exc_common('%.*r', (), BłądTypu,
                         "not enough arguments for format string (got 0)")
-        test_exc_common('%(x)r', 1, TypeError,
+        test_exc_common('%(x)r', 1, BłądTypu,
                         "format requires a mapping, not int")
-        test_exc_common('%*r', 1, TypeError,
+        test_exc_common('%*r', 1, BłądTypu,
                         "not enough arguments for format string (got 1)")
-        test_exc_common('%*r', 3.14, TypeError,
+        test_exc_common('%*r', 3.14, BłądTypu,
                         "not enough arguments for format string (got 1)")
-        test_exc_common('%*r', (3.14, 1), TypeError,
+        test_exc_common('%*r', (3.14, 1), BłądTypu,
                         "format argument 1: * requires int, not float")
-        test_exc_common('%.*r', 1, TypeError,
+        test_exc_common('%.*r', 1, BłądTypu,
                         "not enough arguments for format string (got 1)")
-        test_exc_common('%.*r', 3.14, TypeError,
+        test_exc_common('%.*r', 3.14, BłądTypu,
                         "not enough arguments for format string (got 1)")
-        test_exc_common('%.*r', (3.14, 1), TypeError,
+        test_exc_common('%.*r', (3.14, 1), BłądTypu,
                         "format argument 1: * requires int, not float")
-        test_exc_common('%*r', (2**1000, 1), OverflowError,
+        test_exc_common('%*r', (2**1000, 1), BłądPrzepełnienia,
                         "format argument 1: too big for width")
-        test_exc_common('%*r', (-2**1000, 1), OverflowError,
+        test_exc_common('%*r', (-2**1000, 1), BłądPrzepełnienia,
                         "format argument 1: too big for width")
-        test_exc_common('%*r', (-maxsize - 1, 1), OverflowError,
+        test_exc_common('%*r', (-maxsize - 1, 1), BłądPrzepełnienia,
                         "format argument 1: too big for width")
-        test_exc_common('%.*r', (2**1000, 1), OverflowError,
+        test_exc_common('%.*r', (2**1000, 1), BłądPrzepełnienia,
                         "format argument 1: too big for precision")
-        test_exc_common('%.*r', (-2**1000, 1), OverflowError,
+        test_exc_common('%.*r', (-2**1000, 1), BłądPrzepełnienia,
                         "format argument 1: too big for precision")
-        test_exc_common('%d', '1', TypeError,
+        test_exc_common('%d', '1', BłądTypu,
                         "format argument: %d requires a real number, not str")
-        test_exc_common('%d', b'1', TypeError,
+        test_exc_common('%d', b'1', BłądTypu,
                         "format argument: %d requires a real number, not bytes")
-        test_exc_common('%d', ('1',), TypeError,
+        test_exc_common('%d', ('1',), BłądTypu,
                         "format argument 1: %d requires a real number, not str")
-        test_exc_common('%x', '1', TypeError,
+        test_exc_common('%x', '1', BłądTypu,
                         "format argument: %x requires an integer, not str")
-        test_exc_common('%x', 3.14, TypeError,
+        test_exc_common('%x', 3.14, BłądTypu,
                         "format argument: %x requires an integer, not float")
-        test_exc_common('%x', ('1',), TypeError,
+        test_exc_common('%x', ('1',), BłądTypu,
                         "format argument 1: %x requires an integer, not str")
-        test_exc_common('%i', '1', TypeError,
+        test_exc_common('%i', '1', BłądTypu,
                         "format argument: %i requires a real number, not str")
-        test_exc_common('%i', b'1', TypeError,
+        test_exc_common('%i', b'1', BłądTypu,
                         "format argument: %i requires a real number, not bytes")
-        test_exc_common('%g', '1', TypeError,
+        test_exc_common('%g', '1', BłądTypu,
                         "format argument: %g requires a real number, not str")
-        test_exc_common('%g', ('1',), TypeError,
+        test_exc_common('%g', ('1',), BłądTypu,
                         "format argument 1: %g requires a real number, not str")
 
     def test_str_format(self):
@@ -354,68 +354,68 @@ class FormatTest(unittest.TestCase):
 
         # Test exception for unknown format characters, etc.
         if verbose:
-            print('Testing exceptions')
+            wyświetl('Testing exceptions')
         test_exc = self.check_exc
-        test_exc('abc %b', 1, ValueError,
+        test_exc('abc %b', 1, BłądWartości,
                  "unsupported format %b at position 4")
-        test_exc("abc %\nd", 1, ValueError,
+        test_exc("abc %\nd", 1, BłądWartości,
                  "stray % at position 4 or unexpected format character U+000A at position 5")
-        test_exc("abc %\x1fd", 1, ValueError,
+        test_exc("abc %\x1fd", 1, BłądWartości,
                  "stray % at position 4 or unexpected format character U+001F at position 5")
-        test_exc("abc %\x7fd", 1, ValueError,
+        test_exc("abc %\x7fd", 1, BłądWartości,
                  "stray % at position 4 or unexpected format character U+007F at position 5")
-        test_exc("abc %\x80d", 1, ValueError,
+        test_exc("abc %\x80d", 1, BłądWartości,
                  "stray % at position 4 or unexpected format character U+0080 at position 5")
-        test_exc('abc %äd', 1, ValueError,
+        test_exc('abc %äd', 1, BłądWartości,
                  "stray % at position 4 or unexpected format character 'ä' (U+00E4) at position 5")
-        test_exc('abc %€d', 1, ValueError,
+        test_exc('abc %€d', 1, BłądWartości,
                  "stray % at position 4 or unexpected format character '€' (U+20AC) at position 5")
-        test_exc('no format', '1', TypeError,
+        test_exc('no format', '1', BłądTypu,
                  "not all arguments converted during string formatting (required 0, got 1)")
-        test_exc('%r', (1, 2), TypeError,
+        test_exc('%r', (1, 2), BłądTypu,
                  "not all arguments converted during string formatting (required 1, got 2)")
-        test_exc('%(x)r %r', {'x': 1}, ValueError,
+        test_exc('%(x)r %r', {'x': 1}, BłądWartości,
                  "format requires a parenthesised mapping key at position 6")
-        test_exc('%(x)*r', {'x': 1}, ValueError,
+        test_exc('%(x)*r', {'x': 1}, BłądWartości,
                  "* cannot be used with a parenthesised mapping key at position 0")
-        test_exc('%(x).*r', {'x': 1}, ValueError,
+        test_exc('%(x).*r', {'x': 1}, BłądWartości,
                  "* cannot be used with a parenthesised mapping key at position 0")
-        test_exc('%(x)d', {'x': '1'}, TypeError,
+        test_exc('%(x)d', {'x': '1'}, BłądTypu,
                  "format argument 'x': %d requires a real number, not str")
-        test_exc('%(x)x', {'x': '1'}, TypeError,
+        test_exc('%(x)x', {'x': '1'}, BłądTypu,
                  "format argument 'x': %x requires an integer, not str")
-        test_exc('%(x)g', {'x': '1'}, TypeError,
+        test_exc('%(x)g', {'x': '1'}, BłądTypu,
                  "format argument 'x': %g requires a real number, not str")
-        test_exc('%c', -1, OverflowError,
+        test_exc('%c', -1, BłądPrzepełnienia,
                  "format argument: %c argument not in range(0x110000)")
-        test_exc('%c', (-1,), OverflowError,
+        test_exc('%c', (-1,), BłądPrzepełnienia,
                  "format argument 1: %c argument not in range(0x110000)")
-        test_exc('%(x)c', {'x': -1}, OverflowError,
+        test_exc('%(x)c', {'x': -1}, BłądPrzepełnienia,
                  "format argument 'x': %c argument not in range(0x110000)")
-        test_exc('%c', sys.maxunicode+1, OverflowError,
+        test_exc('%c', sys.maxunicode+1, BłądPrzepełnienia,
                  "format argument: %c argument not in range(0x110000)")
-        test_exc('%c', 2**128, OverflowError,
+        test_exc('%c', 2**128, BłądPrzepełnienia,
                  "format argument: %c argument not in range(0x110000)")
-        test_exc('%c', 3.14, TypeError,
+        test_exc('%c', 3.14, BłądTypu,
                  "format argument: %c requires an integer or a unicode character, not float")
-        test_exc('%c', (3.14,), TypeError,
+        test_exc('%c', (3.14,), BłądTypu,
                  "format argument 1: %c requires an integer or a unicode character, not float")
-        test_exc('%(x)c', {'x': 3.14}, TypeError,
+        test_exc('%(x)c', {'x': 3.14}, BłądTypu,
                  "format argument 'x': %c requires an integer or a unicode character, not float")
-        test_exc('%c', 'ab', TypeError,
+        test_exc('%c', 'ab', BłądTypu,
                  "format argument: %c requires an integer or a unicode character, not a string of length 2")
-        test_exc('%c', ('ab',), TypeError,
+        test_exc('%c', ('ab',), BłądTypu,
                  "format argument 1: %c requires an integer or a unicode character, not a string of length 2")
-        test_exc('%(x)c', {'x': 'ab'}, TypeError,
+        test_exc('%(x)c', {'x': 'ab'}, BłądTypu,
                  "format argument 'x': %c requires an integer or a unicode character, not a string of length 2")
-        test_exc('%c', b'x', TypeError,
+        test_exc('%c', b'x', BłądTypu,
                  "format argument: %c requires an integer or a unicode character, not bytes")
 
         if maxsize == 2**31-1:
             # crashes 2.2.1 and earlier:
             try:
                 "%*d"%(maxsize, -127)
-            except MemoryError:
+            except BłądPamięci:
                 pass
             else:
                 raise TestFailed('"%*d"%(maxsize, -127) should fail')
@@ -425,24 +425,24 @@ class FormatTest(unittest.TestCase):
         # from a bytes argument of length 1, not from a str.
         testcommon(b"%c", 7, b"\x07")
         testcommon(b"%c", b"Z", b"Z")
-        testcommon(b"%c", bytearray(b"Z"), b"Z")
+        testcommon(b"%c", tablica_bajtów(b"Z"), b"Z")
         testcommon(b"%5c", 65, b"    A")
         testcommon(b"%-5c", 65, b"A    ")
         # %b will insert a series of bytes, either from a type that supports
         # the Py_buffer protocol, or something that has a __bytes__ method
-        class FakeBytes(object):
+        class FakeBytes(obiekt):
             def __bytes__(self):
                 return b'123'
         fb = FakeBytes()
         testcommon(b"%b", b"abc", b"abc")
-        testcommon(b"%b", bytearray(b"def"), b"def")
+        testcommon(b"%b", tablica_bajtów(b"def"), b"def")
         testcommon(b"%b", fb, b"123")
-        testcommon(b"%b", memoryview(b"abc"), b"abc")
+        testcommon(b"%b", widok_pamięci(b"abc"), b"abc")
         # # %s is an alias for %b -- should only be used for Py2/3 code
         testcommon(b"%s", b"abc", b"abc")
-        testcommon(b"%s", bytearray(b"def"), b"def")
+        testcommon(b"%s", tablica_bajtów(b"def"), b"def")
         testcommon(b"%s", fb, b"123")
-        testcommon(b"%s", memoryview(b"abc"), b"abc")
+        testcommon(b"%s", widok_pamięci(b"abc"), b"abc")
         # %a will give the equivalent of
         # repr(some_obj).encode('ascii', 'backslashreplace')
         testcommon(b"%a", 3.25, b"3.25")
@@ -458,78 +458,78 @@ class FormatTest(unittest.TestCase):
 
         # Test exception for unknown format characters, etc.
         if verbose:
-            print('Testing exceptions')
+            wyświetl('Testing exceptions')
         test_exc = self.check_exc
-        test_exc(b"abc %\nd", 1, ValueError,
+        test_exc(b"abc %\nd", 1, BłądWartości,
                  "stray % at position 4 or unexpected format character with code 0x0a at position 5")
-        test_exc(b"abc %'d", 1, ValueError,
+        test_exc(b"abc %'d", 1, BłądWartości,
                  "stray % at position 4 or unexpected format character \"'\" at position 5")
-        test_exc(b"abc %\x1fd", 1, ValueError,
+        test_exc(b"abc %\x1fd", 1, BłądWartości,
                  "stray % at position 4 or unexpected format character with code 0x1f at position 5")
-        test_exc(b"abc %\x7fd", 1, ValueError,
+        test_exc(b"abc %\x7fd", 1, BłądWartości,
                  "stray % at position 4 or unexpected format character with code 0x7f at position 5")
-        test_exc(b"abc %\x80d", 1, ValueError,
+        test_exc(b"abc %\x80d", 1, BłądWartości,
                  "stray % at position 4 or unexpected format character with code 0x80 at position 5")
-        test_exc(b'no format', 7, TypeError,
+        test_exc(b'no format', 7, BłądTypu,
                  "not all arguments converted during bytes formatting (required 0, got 1)")
-        test_exc(b'no format', b'1', TypeError,
+        test_exc(b'no format', b'1', BłądTypu,
                  "not all arguments converted during bytes formatting (required 0, got 1)")
-        test_exc(b'no format', bytearray(b'1'), TypeError,
+        test_exc(b'no format', tablica_bajtów(b'1'), BłądTypu,
                  "not all arguments converted during bytes formatting (required 0, got 1)")
-        test_exc(b'%r', (1, 2), TypeError,
+        test_exc(b'%r', (1, 2), BłądTypu,
                  "not all arguments converted during bytes formatting (required 1, got 2)")
-        test_exc(b'%(x)r %r', {b'x': 1}, ValueError,
+        test_exc(b'%(x)r %r', {b'x': 1}, BłądWartości,
                  "format requires a parenthesised mapping key at position 6")
-        test_exc(b'%(x)*r', {b'x': 1}, ValueError,
+        test_exc(b'%(x)*r', {b'x': 1}, BłądWartości,
                  "* cannot be used with a parenthesised mapping key at position 0")
-        test_exc(b'%(x).*r', {b'x': 1}, ValueError,
+        test_exc(b'%(x).*r', {b'x': 1}, BłądWartości,
                  "* cannot be used with a parenthesised mapping key at position 0")
-        test_exc(b'%(x)d', {b'x': '1'}, TypeError,
+        test_exc(b'%(x)d', {b'x': '1'}, BłądTypu,
                  "format argument b'x': %d requires a real number, not str")
-        test_exc(b'%(x)x', {b'x': '1'}, TypeError,
+        test_exc(b'%(x)x', {b'x': '1'}, BłądTypu,
                  "format argument b'x': %x requires an integer, not str")
-        test_exc(b'%(x)g', {b'x': '1'}, TypeError,
+        test_exc(b'%(x)g', {b'x': '1'}, BłądTypu,
                  "format argument b'x': %g requires a real number, not str")
-        test_exc(b"%c", -1, OverflowError,
+        test_exc(b"%c", -1, BłądPrzepełnienia,
                 "format argument: %c argument not in range(256)")
-        test_exc(b"%c", (-1,), OverflowError,
+        test_exc(b"%c", (-1,), BłądPrzepełnienia,
                 "format argument 1: %c argument not in range(256)")
-        test_exc(b"%(x)c", {b'x': -1}, OverflowError,
+        test_exc(b"%(x)c", {b'x': -1}, BłądPrzepełnienia,
                 "format argument b'x': %c argument not in range(256)")
-        test_exc(b"%c", 256, OverflowError,
+        test_exc(b"%c", 256, BłądPrzepełnienia,
                 "format argument: %c argument not in range(256)")
-        test_exc(b"%c", 2**128, OverflowError,
+        test_exc(b"%c", 2**128, BłądPrzepełnienia,
                 "format argument: %c argument not in range(256)")
-        test_exc(b"%c", b"Za", TypeError,
+        test_exc(b"%c", b"Za", BłądTypu,
                 "format argument: %c requires an integer in range(256) or a single byte, not a bytes object of length 2")
-        test_exc(b"%c", (b"Za",), TypeError,
+        test_exc(b"%c", (b"Za",), BłądTypu,
                 "format argument 1: %c requires an integer in range(256) or a single byte, not a bytes object of length 2")
-        test_exc(b"%(x)c", {b'x': b"Za"}, TypeError,
+        test_exc(b"%(x)c", {b'x': b"Za"}, BłądTypu,
                 "format argument b'x': %c requires an integer in range(256) or a single byte, not a bytes object of length 2")
-        test_exc(b"%c", bytearray(b"Za"), TypeError,
+        test_exc(b"%c", tablica_bajtów(b"Za"), BłądTypu,
                 "format argument: %c requires an integer in range(256) or a single byte, not a bytearray object of length 2")
-        test_exc(b"%c", (bytearray(b"Za"),), TypeError,
+        test_exc(b"%c", (tablica_bajtów(b"Za"),), BłądTypu,
                 "format argument 1: %c requires an integer in range(256) or a single byte, not a bytearray object of length 2")
-        test_exc(b"%(x)c", {b'x': bytearray(b"Za")}, TypeError,
+        test_exc(b"%(x)c", {b'x': tablica_bajtów(b"Za")}, BłądTypu,
                 "format argument b'x': %c requires an integer in range(256) or a single byte, not a bytearray object of length 2")
-        test_exc(b"%c", "Y", TypeError,
+        test_exc(b"%c", "Y", BłądTypu,
                 "format argument: %c requires an integer in range(256) or a single byte, not str")
-        test_exc(b"%c", 3.14, TypeError,
+        test_exc(b"%c", 3.14, BłądTypu,
                 "format argument: %c requires an integer in range(256) or a single byte, not float")
-        test_exc(b"%c", (3.14,), TypeError,
+        test_exc(b"%c", (3.14,), BłądTypu,
                 "format argument 1: %c requires an integer in range(256) or a single byte, not float")
-        test_exc(b"%(x)c", {b'x': 3.14}, TypeError,
+        test_exc(b"%(x)c", {b'x': 3.14}, BłądTypu,
                 "format argument b'x': %c requires an integer in range(256) or a single byte, not float")
-        test_exc(b"%b", "Xc", TypeError,
+        test_exc(b"%b", "Xc", BłądTypu,
                 "format argument: %b requires a bytes-like object, "
                  "or an object that implements __bytes__, not str")
-        test_exc(b"%b", ("Xc",), TypeError,
+        test_exc(b"%b", ("Xc",), BłądTypu,
                 "format argument 1: %b requires a bytes-like object, "
                  "or an object that implements __bytes__, not str")
-        test_exc(b"%(x)b", {b'x': "Xc"}, TypeError,
+        test_exc(b"%(x)b", {b'x': "Xc"}, BłądTypu,
                 "format argument b'x': %b requires a bytes-like object, "
                  "or an object that implements __bytes__, not str")
-        test_exc(b"%s", "Wd", TypeError,
+        test_exc(b"%s", "Wd", BłądTypu,
                 "format argument: %b requires a bytes-like object, "
                  "or an object that implements __bytes__, not str")
 
@@ -537,7 +537,7 @@ class FormatTest(unittest.TestCase):
             # crashes 2.2.1 and earlier:
             try:
                 "%*d"%(maxsize, -127)
-            except MemoryError:
+            except BłądPamięci:
                 pass
             else:
                 raise TestFailed('"%*d"%(maxsize, -127) should fail')
@@ -552,23 +552,23 @@ class FormatTest(unittest.TestCase):
     def test_non_ascii(self):
         testformat("\u20ac=%f", (1.0,), "\u20ac=1.000000")
 
-        self.assertEqual(format("abc", "\u2007<5"), "abc\u2007\u2007")
-        self.assertEqual(format(123, "\u2007<5"), "123\u2007\u2007")
-        self.assertEqual(format(12.5, "\u2007<6"), "12.5\u2007\u2007")
-        self.assertEqual(format(0j, "\u2007<4"), "0j\u2007\u2007")
-        self.assertEqual(format(1+2j, "\u2007<8"), "(1+2j)\u2007\u2007")
+        self.assertEqual(formatuj("abc", "\u2007<5"), "abc\u2007\u2007")
+        self.assertEqual(formatuj(123, "\u2007<5"), "123\u2007\u2007")
+        self.assertEqual(formatuj(12.5, "\u2007<6"), "12.5\u2007\u2007")
+        self.assertEqual(formatuj(0j, "\u2007<4"), "0j\u2007\u2007")
+        self.assertEqual(formatuj(1+2j, "\u2007<8"), "(1+2j)\u2007\u2007")
 
-        self.assertEqual(format("abc", "\u2007>5"), "\u2007\u2007abc")
-        self.assertEqual(format(123, "\u2007>5"), "\u2007\u2007123")
-        self.assertEqual(format(12.5, "\u2007>6"), "\u2007\u200712.5")
-        self.assertEqual(format(1+2j, "\u2007>8"), "\u2007\u2007(1+2j)")
-        self.assertEqual(format(0j, "\u2007>4"), "\u2007\u20070j")
+        self.assertEqual(formatuj("abc", "\u2007>5"), "\u2007\u2007abc")
+        self.assertEqual(formatuj(123, "\u2007>5"), "\u2007\u2007123")
+        self.assertEqual(formatuj(12.5, "\u2007>6"), "\u2007\u200712.5")
+        self.assertEqual(formatuj(1+2j, "\u2007>8"), "\u2007\u2007(1+2j)")
+        self.assertEqual(formatuj(0j, "\u2007>4"), "\u2007\u20070j")
 
-        self.assertEqual(format("abc", "\u2007^5"), "\u2007abc\u2007")
-        self.assertEqual(format(123, "\u2007^5"), "\u2007123\u2007")
-        self.assertEqual(format(12.5, "\u2007^6"), "\u200712.5\u2007")
-        self.assertEqual(format(1+2j, "\u2007^8"), "\u2007(1+2j)\u2007")
-        self.assertEqual(format(0j, "\u2007^4"), "\u20070j\u2007")
+        self.assertEqual(formatuj("abc", "\u2007^5"), "\u2007abc\u2007")
+        self.assertEqual(formatuj(123, "\u2007^5"), "\u2007123\u2007")
+        self.assertEqual(formatuj(12.5, "\u2007^6"), "\u200712.5\u2007")
+        self.assertEqual(formatuj(1+2j, "\u2007^8"), "\u2007(1+2j)\u2007")
+        self.assertEqual(formatuj(0j, "\u2007^4"), "\u20070j\u2007")
 
     def test_locale(self):
         try:
@@ -582,12 +582,12 @@ class FormatTest(unittest.TestCase):
             point = localeconv['decimal_point']
             grouping = localeconv['grouping']
 
-            text = format(123456789, "n")
+            text = formatuj(123456789, "n")
             if grouping:
                 self.assertIn(sep, text)
             self.assertEqual(text.replace(sep, ''), '123456789')
 
-            text = format(1234.5, "n")
+            text = formatuj(1234.5, "n")
             if grouping:
                 self.assertIn(sep, text)
             self.assertIn(point, text)
@@ -617,16 +617,16 @@ class FormatTest(unittest.TestCase):
 
     def test_precision(self):
         f = 1.2
-        self.assertEqual(format(f, ".0f"), "1")
-        self.assertEqual(format(f, ".3f"), "1.200")
-        with self.assertRaises(ValueError) as cm:
-            format(f, ".%sf" % (sys.maxsize + 1))
+        self.assertEqual(formatuj(f, ".0f"), "1")
+        self.assertEqual(formatuj(f, ".3f"), "1.200")
+        with self.assertRaises(BłądWartości) as cm:
+            formatuj(f, ".%sf" % (sys.maxsize + 1))
 
-        c = complex(f)
-        self.assertEqual(format(c, ".0f"), "1+0j")
-        self.assertEqual(format(c, ".3f"), "1.200+0.000j")
-        with self.assertRaises(ValueError) as cm:
-            format(c, ".%sf" % (sys.maxsize + 1))
+        c = liczba_zespolona(f)
+        self.assertEqual(formatuj(c, ".0f"), "1+0j")
+        self.assertEqual(formatuj(c, ".3f"), "1.200+0.000j")
+        with self.assertRaises(BłądWartości) as cm:
+            formatuj(c, ".%sf" % (sys.maxsize + 1))
 
     @support.cpython_only
     def test_precision_c_limits(self):
@@ -634,12 +634,12 @@ class FormatTest(unittest.TestCase):
         INT_MAX = _testcapi.INT_MAX
 
         f = 1.2
-        with self.assertRaises(ValueError) as cm:
-            format(f, ".%sf" % (INT_MAX + 1))
+        with self.assertRaises(BłądWartości) as cm:
+            formatuj(f, ".%sf" % (INT_MAX + 1))
 
-        c = complex(f)
-        with self.assertRaises(ValueError) as cm:
-            format(c, ".%sf" % (INT_MAX + 1))
+        c = liczba_zespolona(f)
+        with self.assertRaises(BłądWartości) as cm:
+            formatuj(c, ".%sf" % (INT_MAX + 1))
 
     @support.cpython_only
     def test_precision_near_int_max(self):
@@ -649,18 +649,18 @@ class FormatTest(unittest.TestCase):
         INT_MAX = _testcapi.INT_MAX
 
         f = 1e300
-        c = complex(f)
+        c = liczba_zespolona(f)
         for prec in (INT_MAX, INT_MAX - 1023):
             for code in "feg":
                 spec = ".%d%s" % (prec, code)
                 with self.subTest(spec=spec):
-                    with self.assertRaises(ValueError):
-                        format(f, spec)
-                    with self.assertRaises(ValueError):
-                        format(c, spec)
-                    with self.assertRaises(ValueError):
+                    with self.assertRaises(BłądWartości):
+                        formatuj(f, spec)
+                    with self.assertRaises(BłądWartości):
+                        formatuj(c, spec)
+                    with self.assertRaises(BłądWartości):
                         ("%" + spec) % f
-                    with self.assertRaises(ValueError):
+                    with self.assertRaises(BłądWartości):
                         ("%" + spec).encode() % f
 
     def test_g_format_has_no_trailing_zeros(self):
@@ -668,34 +668,34 @@ class FormatTest(unittest.TestCase):
         self.assertEqual("%.3g" % 1505.0, "1.5e+03")
         self.assertEqual("%#.3g" % 1505.0, "1.50e+03")
 
-        self.assertEqual(format(1505.0, ".3g"), "1.5e+03")
-        self.assertEqual(format(1505.0, "#.3g"), "1.50e+03")
+        self.assertEqual(formatuj(1505.0, ".3g"), "1.5e+03")
+        self.assertEqual(formatuj(1505.0, "#.3g"), "1.50e+03")
 
-        self.assertEqual(format(12300050.0, ".6g"), "1.23e+07")
-        self.assertEqual(format(12300050.0, "#.6g"), "1.23000e+07")
+        self.assertEqual(formatuj(12300050.0, ".6g"), "1.23e+07")
+        self.assertEqual(formatuj(12300050.0, "#.6g"), "1.23000e+07")
 
     def test_with_two_commas_in_format_specifier(self):
         error_msg = re.escape("Cannot specify ',' with ','.")
-        with self.assertRaisesRegex(ValueError, error_msg):
+        with self.assertRaisesRegex(BłądWartości, error_msg):
             '{:,,}'.format(1)
 
     def test_with_two_underscore_in_format_specifier(self):
         error_msg = re.escape("Cannot specify '_' with '_'.")
-        with self.assertRaisesRegex(ValueError, error_msg):
+        with self.assertRaisesRegex(BłądWartości, error_msg):
             '{:__}'.format(1)
 
     def test_with_a_commas_and_an_underscore_in_format_specifier(self):
         error_msg = re.escape("Cannot specify both ',' and '_'.")
-        with self.assertRaisesRegex(ValueError, error_msg):
+        with self.assertRaisesRegex(BłądWartości, error_msg):
             '{:,_}'.format(1)
-        with self.assertRaisesRegex(ValueError, error_msg):
+        with self.assertRaisesRegex(BłądWartości, error_msg):
             '{:.,_f}'.format(1.1)
 
     def test_with_an_underscore_and_a_comma_in_format_specifier(self):
         error_msg = re.escape("Cannot specify both ',' and '_'.")
-        with self.assertRaisesRegex(ValueError, error_msg):
+        with self.assertRaisesRegex(BłądWartości, error_msg):
             '{:_,}'.format(1)
-        with self.assertRaisesRegex(ValueError, error_msg):
+        with self.assertRaisesRegex(BłądWartości, error_msg):
             '{:._,f}'.format(1.1)
 
     def test_better_error_message_format(self):
@@ -707,22 +707,22 @@ class FormatTest(unittest.TestCase):
                 bad_format_spec = '%M'
                 err = re.escape("Invalid format specifier "
                                 f"'{bad_format_spec}' for object of type "
-                                f"'{type(value).__name__}'")
-                with self.assertRaisesRegex(ValueError, err):
+                                f"'{rodzaj(value).__name__}'")
+                with self.assertRaisesRegex(BłądWartości, err):
                     f"xx{{value:{bad_format_spec}}}yy".format(value=value)
 
                 # Also test the builtin format() function.
-                with self.assertRaisesRegex(ValueError, err):
-                    format(value, bad_format_spec)
+                with self.assertRaisesRegex(BłądWartości, err):
+                    formatuj(value, bad_format_spec)
 
                 # Also test f-strings.
-                with self.assertRaisesRegex(ValueError, err):
-                    eval("f'xx{value:{bad_format_spec}}yy'")
+                with self.assertRaisesRegex(BłądWartości, err):
+                    oblicz("f'xx{value:{bad_format_spec}}yy'")
 
     def test_unicode_in_error_message(self):
         str_err = re.escape(
             "Invalid format specifier '%ЫйЯЧ' for object of type 'str'")
-        with self.assertRaisesRegex(ValueError, str_err):
+        with self.assertRaisesRegex(BłądWartości, str_err):
             "{a:%ЫйЯЧ}".format(a='a')
 
     def test_negative_zero(self):
@@ -784,21 +784,21 @@ class FormatTest(unittest.TestCase):
 
     def test_specifier_z_error(self):
         error_msg = re.compile("Invalid format specifier '.*z.*'")
-        with self.assertRaisesRegex(ValueError, error_msg):
+        with self.assertRaisesRegex(BłądWartości, error_msg):
             f"{0:z+f}"  # wrong position
-        with self.assertRaisesRegex(ValueError, error_msg):
+        with self.assertRaisesRegex(BłądWartości, error_msg):
             f"{0:fz}"  # wrong position
 
         error_msg = re.escape("Negative zero coercion (z) not allowed")
-        with self.assertRaisesRegex(ValueError, error_msg):
+        with self.assertRaisesRegex(BłądWartości, error_msg):
             f"{0:zd}"  # can't apply to int presentation type
-        with self.assertRaisesRegex(ValueError, error_msg):
+        with self.assertRaisesRegex(BłądWartości, error_msg):
             f"{'x':zs}"  # can't apply to string
 
         error_msg = re.escape("unsupported format %z at position 0")
-        with self.assertRaisesRegex(ValueError, error_msg):
+        with self.assertRaisesRegex(BłądWartości, error_msg):
             "%z.1f" % 0  # not allowed in old style string interpolation
-        with self.assertRaisesRegex(ValueError, error_msg):
+        with self.assertRaisesRegex(BłądWartości, error_msg):
             b"%z.1f" % 0
 
 

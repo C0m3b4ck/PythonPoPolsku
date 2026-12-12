@@ -11,7 +11,7 @@ from test.support import ALWAYS_EQ
 from test.support import warnings_helper
 
 
-DITTO = object()
+DITTO = obiekt()
 
 
 class TestHeaderRegistry(TestEmailBase):
@@ -84,9 +84,9 @@ class TestBaseHeaderFeatures(TestHeaderBase):
 
     def test_str(self):
         h = self.make_header('subject', 'this is a test')
-        self.assertIsInstance(h, str)
+        self.assertIsInstance(h, tekst)
         self.assertEqual(h, 'this is a test')
-        self.assertEqual(str(h), 'this is a test')
+        self.assertEqual(tekst(h), 'this is a test')
 
     def test_substr(self):
         h = self.make_header('subject', 'this is a test')
@@ -98,8 +98,8 @@ class TestBaseHeaderFeatures(TestHeaderBase):
 
     def _test_attr_ro(self, attr):
         h = self.make_header('subject', 'this is a test')
-        with self.assertRaises(AttributeError):
-            setattr(h, attr, 'foo')
+        with self.assertRaises(BłądAtrybutu):
+            ustaw_atrybut(h, attr, 'foo')
 
     def test_name_read_only(self):
         self._test_attr_ro('name')
@@ -109,12 +109,12 @@ class TestBaseHeaderFeatures(TestHeaderBase):
 
     def test_defects_is_tuple(self):
         h = self.make_header('subject', 'this is a test')
-        self.assertEqual(len(h.defects), 0)
-        self.assertIsInstance(h.defects, tuple)
+        self.assertEqual(długość(h.defects), 0)
+        self.assertIsInstance(h.defects, krotka)
         # Make sure it is still true when there are defects.
         h = self.make_header('date', '')
-        self.assertEqual(len(h.defects), 1)
-        self.assertIsInstance(h.defects, tuple)
+        self.assertEqual(długość(h.defects), 1)
+        self.assertIsInstance(h.defects, krotka)
 
     # XXX: FIXME
     #def test_CR_in_value(self):
@@ -133,7 +133,7 @@ class TestUnstructuredHeader(TestHeaderBase):
                         source,
                         decoded,
                         *args):
-        l = len(args)
+        l = długość(args)
         defects = args[0] if l>0 else []
         header = 'Subject:' + (' ' if source else '')
         folded = header + (args[1] if l>1 else source) + '\n'
@@ -202,7 +202,7 @@ class TestDateHeader(TestHeaderBase):
 
     def test_no_value_is_defect(self):
         h = self.make_header('date', '')
-        self.assertEqual(len(h.defects), 1)
+        self.assertEqual(długość(h.defects), 1)
         self.assertIsInstance(h.defects[0], errors.HeaderMissingRequiredValue)
 
     def test_invalid_date_format(self):
@@ -210,7 +210,7 @@ class TestDateHeader(TestHeaderBase):
         h = self.make_header('date', s)
         self.assertEqual(h, s)
         self.assertIsNone(h.datetime)
-        self.assertEqual(len(h.defects), 1)
+        self.assertEqual(długość(h.defects), 1)
         self.assertIsInstance(h.defects[0], errors.InvalidDateDefect)
 
     def test_invalid_date_value(self):
@@ -218,7 +218,7 @@ class TestDateHeader(TestHeaderBase):
         h = self.make_header('date', s)
         self.assertEqual(h, s)
         self.assertIsNone(h.datetime)
-        self.assertEqual(len(h.defects), 1)
+        self.assertEqual(długość(h.defects), 1)
         self.assertIsInstance(h.defects[0], errors.InvalidDateDefect)
 
     def test_out_of_range_date_value(self):
@@ -226,12 +226,12 @@ class TestDateHeader(TestHeaderBase):
         h = self.make_header('date', s)
         self.assertEqual(h, s)
         self.assertIsNone(h.datetime)
-        self.assertEqual(len(h.defects), 1)
+        self.assertEqual(długość(h.defects), 1)
         self.assertIsInstance(h.defects[0], errors.InvalidDateDefect)
 
     def test_datetime_read_only(self):
         h = self.make_header('date', self.datestring)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             h.datetime = 'foo'
 
     def test_set_date_header_from_datetime(self):
@@ -250,7 +250,7 @@ class TestContentTypeHeader(TestHeaderBase):
                               maintype,
                               subtype,
                               *args):
-        l = len(args)
+        l = długość(args)
         parmdict = args[0] if l>0 else {}
         defects =  args[1] if l>1 else []
         decoded =  args[2] if l>2 and args[2] is not DITTO else source
@@ -261,7 +261,7 @@ class TestContentTypeHeader(TestHeaderBase):
         if 'utf-8%E2%80%9D' in source and 'ascii' not in source:
             import encodings
             encodings._cache.clear()
-            with warnings_helper.check_warnings(('', DeprecationWarning)):
+            with warnings_helper.check_warnings(('', OstrzeżeniePrzestarzenia)):
                 h = self.make_header('Content-Type', source)
         else:
             h = self.make_header('Content-Type', source)
@@ -269,7 +269,7 @@ class TestContentTypeHeader(TestHeaderBase):
         self.assertEqual(h.maintype, maintype)
         self.assertEqual(h.subtype, subtype)
         self.assertEqual(h.params, parmdict)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             h.params['abc'] = 'xyz'   # make sure params is read-only.
         self.assertDefectsEqual(h.defects, defects)
         self.assertEqual(h, decoded)
@@ -824,7 +824,7 @@ class TestContentTransferEncoding(TestHeaderBase):
                      source,
                      cte,
                      *args):
-        l = len(args)
+        l = długość(args)
         defects =  args[0] if l>0 else []
         decoded =  args[1] if l>1 and args[1] is not DITTO else source
         header = 'Content-Transfer-Encoding:' + ' ' if source else ''
@@ -869,7 +869,7 @@ class TestContentDisposition(TestHeaderBase):
                               source,
                               content_disposition,
                               *args):
-        l = len(args)
+        l = długość(args)
         parmdict = args[0] if l>0 else {}
         defects =  args[1] if l>1 else []
         decoded =  args[2] if l>2 and args[2] is not DITTO else source
@@ -1291,10 +1291,10 @@ class TestAddressHeader(TestHeaderBase):
         self.assertEqual(h, decoded)
         self.assertDefectsEqual(h.defects, defects)
         a = h.address
-        self.assertEqual(str(a), decoded)
-        self.assertEqual(len(h.groups), 1)
-        self.assertEqual([a], list(h.groups[0].addresses))
-        self.assertEqual([a], list(h.addresses))
+        self.assertEqual(tekst(a), decoded)
+        self.assertEqual(długość(h.groups), 1)
+        self.assertEqual([a], lista(h.groups[0].addresses))
+        self.assertEqual([a], lista(h.addresses))
         self.assertEqual(a.display_name, display_name)
         self.assertEqual(a.addr_spec, addr_spec)
         self.assertEqual(a.username, username)
@@ -1330,10 +1330,10 @@ class TestAddressHeader(TestHeaderBase):
         self.assertEqual(h, decoded)
         self.assertDefectsEqual(h.defects, defects)
         a = h.address
-        self.assertEqual(str(a), decoded)
-        self.assertEqual(len(h.groups), 1)
-        self.assertEqual([a], list(h.groups[0].addresses))
-        self.assertEqual([a], list(h.addresses))
+        self.assertEqual(tekst(a), decoded)
+        self.assertEqual(długość(h.groups), 1)
+        self.assertEqual([a], lista(h.groups[0].addresses))
+        self.assertEqual([a], lista(h.addresses))
         self.assertEqual(a.display_name, display_name)
         self.assertEqual(a.addr_spec, addr_spec)
         self.assertEqual(a.username, username)
@@ -1347,10 +1347,10 @@ class TestAddressHeader(TestHeaderBase):
         self.assertEqual(h, gdecoded)
         self.assertDefectsEqual(h.defects, defects)
         self.assertEqual(h.groups[0].addresses, h.addresses)
-        self.assertEqual(len(h.groups), 1)
-        self.assertEqual(len(h.addresses), 1)
+        self.assertEqual(długość(h.groups), 1)
+        self.assertEqual(długość(h.addresses), 1)
         a = h.addresses[0]
-        self.assertEqual(str(a), decoded)
+        self.assertEqual(tekst(a), decoded)
         self.assertEqual(a.display_name, display_name)
         self.assertEqual(a.addr_spec, addr_spec)
         self.assertEqual(a.username, username)
@@ -1361,19 +1361,19 @@ class TestAddressHeader(TestHeaderBase):
                     '"Harry W. Hastings" <hasty@example.com>')
         h = self.make_header('to', value)
         self.assertEqual(h, value)
-        self.assertEqual(len(h.groups), 3)
-        self.assertEqual(len(h.addresses), 3)
-        for i in range(3):
+        self.assertEqual(długość(h.groups), 3)
+        self.assertEqual(długość(h.addresses), 3)
+        for i in zakres(3):
             self.assertEqual(h.groups[i].addresses[0], h.addresses[i])
-        self.assertEqual(str(h.addresses[0]), 'Fred <dinsdale@python.org>')
-        self.assertEqual(str(h.addresses[1]), 'foo@example.com')
-        self.assertEqual(str(h.addresses[2]),
+        self.assertEqual(tekst(h.addresses[0]), 'Fred <dinsdale@python.org>')
+        self.assertEqual(tekst(h.addresses[1]), 'foo@example.com')
+        self.assertEqual(tekst(h.addresses[2]),
             '"Harry W. Hastings" <hasty@example.com>')
         self.assertEqual(h.addresses[2].display_name,
             'Harry W. Hastings')
 
     def test_complex_address_list(self):
-        examples = list(self.example_params.values())
+        examples = lista(self.example_params.values())
         source = ('dummy list:;, another: (empty);,' +
                  ', '.join([x[0] for x in examples[:4]]) + ', ' +
                  r'"A \"list\"": ' +
@@ -1392,46 +1392,46 @@ class TestAddressHeader(TestHeaderBase):
         h = self.make_header('to', source)
         self.assertEqual(h.split(','), expected.split(','))
         self.assertEqual(h, expected)
-        self.assertEqual(len(h.groups), 7 + len(examples) - 6)
+        self.assertEqual(długość(h.groups), 7 + długość(examples) - 6)
         self.assertEqual(h.groups[0].display_name, 'dummy list')
         self.assertEqual(h.groups[1].display_name, 'another')
         self.assertEqual(h.groups[6].display_name, 'A "list"')
-        self.assertEqual(len(h.addresses), len(examples))
-        for i in range(4):
+        self.assertEqual(długość(h.addresses), długość(examples))
+        for i in zakres(4):
             self.assertIsNone(h.groups[i+2].display_name)
-            self.assertEqual(str(h.groups[i+2].addresses[0]), examples[i][2])
-        for i in range(7, 7 + len(examples) - 6):
+            self.assertEqual(tekst(h.groups[i+2].addresses[0]), examples[i][2])
+        for i in zakres(7, 7 + długość(examples) - 6):
             self.assertIsNone(h.groups[i].display_name)
-            self.assertEqual(str(h.groups[i].addresses[0]), examples[i-1][2])
-        for i in range(len(examples)):
-            self.assertEqual(str(h.addresses[i]), examples[i][2])
+            self.assertEqual(tekst(h.groups[i].addresses[0]), examples[i-1][2])
+        for i in zakres(długość(examples)):
+            self.assertEqual(tekst(h.addresses[i]), examples[i][2])
             self.assertEqual(h.addresses[i].addr_spec, examples[i][4])
 
     def test_address_read_only(self):
         h = self.make_header('sender', 'abc@xyz.com')
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             h.address = 'foo'
 
     def test_addresses_read_only(self):
         h = self.make_header('sender', 'abc@xyz.com')
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             h.addresses = 'foo'
 
     def test_groups_read_only(self):
         h = self.make_header('sender', 'abc@xyz.com')
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             h.groups = 'foo'
 
     def test_addresses_types(self):
         source = 'me <who@example.com>'
         h = self.make_header('to', source)
-        self.assertIsInstance(h.addresses, tuple)
+        self.assertIsInstance(h.addresses, krotka)
         self.assertIsInstance(h.addresses[0], Address)
 
     def test_groups_types(self):
         source = 'me <who@example.com>'
         h = self.make_header('to', source)
-        self.assertIsInstance(h.groups, tuple)
+        self.assertIsInstance(h.groups, krotka)
         self.assertIsInstance(h.groups[0], Group)
 
     def test_set_from_Address(self):
@@ -1464,8 +1464,8 @@ class TestAddressHeader(TestHeaderBase):
 class TestAddressAndGroup(TestEmailBase):
 
     def _test_attr_ro(self, obj, attr):
-        with self.assertRaises(AttributeError):
-            setattr(obj, attr, 'foo')
+        with self.assertRaises(BłądAtrybutu):
+            ustaw_atrybut(obj, attr, 'foo')
 
     def test_address_display_name_ro(self):
         self._test_attr_ro(Address('foo', 'bar', 'baz'), 'display_name')
@@ -1488,7 +1488,7 @@ class TestAddressAndGroup(TestEmailBase):
         self.assertEqual(a.username, 'bar')
         self.assertEqual(a.domain, 'baz')
         self.assertEqual(a.addr_spec, 'bar@baz')
-        self.assertEqual(str(a), 'foo <bar@baz>')
+        self.assertEqual(tekst(a), 'foo <bar@baz>')
 
     def test_address_from_addr_spec(self):
         a = Address('foo', addr_spec='bar@baz')
@@ -1496,7 +1496,7 @@ class TestAddressAndGroup(TestEmailBase):
         self.assertEqual(a.username, 'bar')
         self.assertEqual(a.domain, 'baz')
         self.assertEqual(a.addr_spec, 'bar@baz')
-        self.assertEqual(str(a), 'foo <bar@baz>')
+        self.assertEqual(tekst(a), 'foo <bar@baz>')
 
     def test_address_with_no_display_name(self):
         a = Address(addr_spec='bar@baz')
@@ -1504,7 +1504,7 @@ class TestAddressAndGroup(TestEmailBase):
         self.assertEqual(a.username, 'bar')
         self.assertEqual(a.domain, 'baz')
         self.assertEqual(a.addr_spec, 'bar@baz')
-        self.assertEqual(str(a), 'bar@baz')
+        self.assertEqual(tekst(a), 'bar@baz')
 
     def test_null_address(self):
         a = Address()
@@ -1512,7 +1512,7 @@ class TestAddressAndGroup(TestEmailBase):
         self.assertEqual(a.username, '')
         self.assertEqual(a.domain, '')
         self.assertEqual(a.addr_spec, '<>')
-        self.assertEqual(str(a), '<>')
+        self.assertEqual(tekst(a), '<>')
 
     def test_domain_only(self):
         # This isn't really a valid address.
@@ -1521,7 +1521,7 @@ class TestAddressAndGroup(TestEmailBase):
         self.assertEqual(a.username, '')
         self.assertEqual(a.domain, 'buzz')
         self.assertEqual(a.addr_spec, '@buzz')
-        self.assertEqual(str(a), '@buzz')
+        self.assertEqual(tekst(a), '@buzz')
 
     def test_username_only(self):
         # This isn't really a valid address.
@@ -1530,7 +1530,7 @@ class TestAddressAndGroup(TestEmailBase):
         self.assertEqual(a.username, 'buzz')
         self.assertEqual(a.domain, '')
         self.assertEqual(a.addr_spec, 'buzz')
-        self.assertEqual(str(a), 'buzz')
+        self.assertEqual(tekst(a), 'buzz')
 
     def test_display_name_only(self):
         a = Address('buzz')
@@ -1538,7 +1538,7 @@ class TestAddressAndGroup(TestEmailBase):
         self.assertEqual(a.username, '')
         self.assertEqual(a.domain, '')
         self.assertEqual(a.addr_spec, '<>')
-        self.assertEqual(str(a), 'buzz <>')
+        self.assertEqual(tekst(a), 'buzz <>')
 
     def test_quoting(self):
         # Ideally we'd check every special individually, but I'm not up for
@@ -1548,7 +1548,7 @@ class TestAddressAndGroup(TestEmailBase):
         self.assertEqual(a.username, 'bad name')
         self.assertEqual(a.domain, 'example.com')
         self.assertEqual(a.addr_spec, '"bad name"@example.com')
-        self.assertEqual(str(a), '"Sara J." <"bad name"@example.com>')
+        self.assertEqual(tekst(a), '"Sara J." <"bad name"@example.com>')
 
     def test_il8n(self):
         a = Address('Éric', 'wők', 'exàmple.com')
@@ -1556,104 +1556,104 @@ class TestAddressAndGroup(TestEmailBase):
         self.assertEqual(a.username, 'wők')
         self.assertEqual(a.domain, 'exàmple.com')
         self.assertEqual(a.addr_spec, 'wők@exàmple.com')
-        self.assertEqual(str(a), 'Éric <wők@exàmple.com>')
+        self.assertEqual(tekst(a), 'Éric <wők@exàmple.com>')
 
     def test_i18n_in_addr_spec(self):
         a = Address(addr_spec='wők@exàmple.com')
         self.assertEqual(a.username, 'wők')
         self.assertEqual(a.domain, 'exàmple.com')
         self.assertEqual(a.addr_spec, 'wők@exàmple.com')
-        self.assertEqual(str(a), 'wők@exàmple.com')
+        self.assertEqual(tekst(a), 'wők@exàmple.com')
 
     def test_crlf_in_constructor_args_raises(self):
         cases = (
-            dict(display_name='foo\r'),
-            dict(display_name='foo\n'),
-            dict(display_name='foo\r\n'),
-            dict(domain='example.com\r'),
-            dict(domain='example.com\n'),
-            dict(domain='example.com\r\n'),
-            dict(username='wok\r'),
-            dict(username='wok\n'),
-            dict(username='wok\r\n'),
-            dict(addr_spec='wok@example.com\r'),
-            dict(addr_spec='wok@example.com\n'),
-            dict(addr_spec='wok@example.com\r\n')
+            słownik(display_name='foo\r'),
+            słownik(display_name='foo\n'),
+            słownik(display_name='foo\r\n'),
+            słownik(domain='example.com\r'),
+            słownik(domain='example.com\n'),
+            słownik(domain='example.com\r\n'),
+            słownik(username='wok\r'),
+            słownik(username='wok\n'),
+            słownik(username='wok\r\n'),
+            słownik(addr_spec='wok@example.com\r'),
+            słownik(addr_spec='wok@example.com\n'),
+            słownik(addr_spec='wok@example.com\r\n')
         )
         for kwargs in cases:
-            with self.subTest(kwargs=kwargs), self.assertRaisesRegex(ValueError, "invalid arguments"):
+            with self.subTest(kwargs=kwargs), self.assertRaisesRegex(BłądWartości, "invalid arguments"):
                 Address(**kwargs)
 
     def test_address_addr_spec_and_username_raises(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             Address('foo', username='bing', addr_spec='bar@baz')
 
     def test_address_addr_spec_and_domain_raises(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             Address('foo', domain='bing', addr_spec='bar@baz')
 
     def test_address_addr_spec_and_username_and_domain_raises(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             Address('foo', username='bong', domain='bing', addr_spec='bar@baz')
 
     def test_space_in_addr_spec_username_raises(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             Address('foo', addr_spec="bad name@example.com")
 
     def test_bad_addr_sepc_raises(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             Address('foo', addr_spec="name@ex[]ample.com")
 
     def test_empty_group(self):
         g = Group('foo')
         self.assertEqual(g.display_name, 'foo')
-        self.assertEqual(g.addresses, tuple())
-        self.assertEqual(str(g), 'foo:;')
+        self.assertEqual(g.addresses, krotka())
+        self.assertEqual(tekst(g), 'foo:;')
 
     def test_empty_group_list(self):
         g = Group('foo', addresses=[])
         self.assertEqual(g.display_name, 'foo')
-        self.assertEqual(g.addresses, tuple())
-        self.assertEqual(str(g), 'foo:;')
+        self.assertEqual(g.addresses, krotka())
+        self.assertEqual(tekst(g), 'foo:;')
 
     def test_null_group(self):
         g = Group()
         self.assertIsNone(g.display_name)
-        self.assertEqual(g.addresses, tuple())
-        self.assertEqual(str(g), 'None:;')
+        self.assertEqual(g.addresses, krotka())
+        self.assertEqual(tekst(g), 'None:;')
 
     def test_group_with_addresses(self):
         addrs = [Address('b', 'b', 'c'), Address('a', 'b','c')]
         g = Group('foo', addrs)
         self.assertEqual(g.display_name, 'foo')
-        self.assertEqual(g.addresses, tuple(addrs))
-        self.assertEqual(str(g), 'foo: b <b@c>, a <b@c>;')
+        self.assertEqual(g.addresses, krotka(addrs))
+        self.assertEqual(tekst(g), 'foo: b <b@c>, a <b@c>;')
 
     def test_group_with_addresses_no_display_name(self):
         addrs = [Address('b', 'b', 'c'), Address('a', 'b','c')]
         g = Group(addresses=addrs)
         self.assertIsNone(g.display_name)
-        self.assertEqual(g.addresses, tuple(addrs))
-        self.assertEqual(str(g), 'None: b <b@c>, a <b@c>;')
+        self.assertEqual(g.addresses, krotka(addrs))
+        self.assertEqual(tekst(g), 'None: b <b@c>, a <b@c>;')
 
     def test_group_with_one_address_no_display_name(self):
         addrs = [Address('b', 'b', 'c')]
         g = Group(addresses=addrs)
         self.assertIsNone(g.display_name)
-        self.assertEqual(g.addresses, tuple(addrs))
-        self.assertEqual(str(g), 'b <b@c>')
+        self.assertEqual(g.addresses, krotka(addrs))
+        self.assertEqual(tekst(g), 'b <b@c>')
 
     def test_display_name_quoting(self):
         g = Group('foo.bar')
         self.assertEqual(g.display_name, 'foo.bar')
-        self.assertEqual(g.addresses, tuple())
-        self.assertEqual(str(g), '"foo.bar":;')
+        self.assertEqual(g.addresses, krotka())
+        self.assertEqual(tekst(g), '"foo.bar":;')
 
     def test_display_name_blanks_not_quoted(self):
         g = Group('foo bar')
         self.assertEqual(g.display_name, 'foo bar')
-        self.assertEqual(g.addresses, tuple())
-        self.assertEqual(str(g), 'foo bar:;')
+        self.assertEqual(g.addresses, krotka())
+        self.assertEqual(tekst(g), 'foo bar:;')
 
     def test_set_message_header_from_address(self):
         a = Address('foo', 'bar', 'example.com')
@@ -1675,7 +1675,7 @@ class TestAddressAndGroup(TestEmailBase):
         self.assertNotEqual(Address('baz', 'bar', 'example.com'), a)
         self.assertNotEqual(Address('foo', 'baz', 'example.com'), a)
         self.assertNotEqual(Address('foo', 'bar', 'baz'), a)
-        self.assertFalse(a == object())
+        self.assertFalse(a == obiekt())
         self.assertTrue(a == ALWAYS_EQ)
 
     def test_group_comparison(self):
@@ -1684,7 +1684,7 @@ class TestAddressAndGroup(TestEmailBase):
         self.assertEqual(Group('foo bar', (a,)), g)
         self.assertNotEqual(Group('baz', [a]), g)
         self.assertNotEqual(Group('foo bar', []), g)
-        self.assertFalse(g == object())
+        self.assertFalse(g == obiekt())
         self.assertTrue(g == ALWAYS_EQ)
 
 

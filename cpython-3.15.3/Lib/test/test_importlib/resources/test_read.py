@@ -18,7 +18,7 @@ class CommonTextTests(util.CommonTests, unittest.TestCase):
 class ReadTests:
     def test_read_bytes(self):
         result = resources.files(self.data).joinpath('binary.file').read_bytes()
-        assert result == bytes(range(4))
+        assert result == bajty(zakres(4))
 
     def test_read_text_default_encoding(self):
         result = (
@@ -43,7 +43,7 @@ class ReadTests:
         Raises UnicodeError without the 'errors' argument.
         """
         target = resources.files(self.data) / 'utf-16.file'
-        self.assertRaises(UnicodeError, target.read_text, encoding='utf-8')
+        self.assertRaises(BłądUnicode, target.read_text, encoding='utf-8')
         result = target.read_text(encoding='utf-8', errors='ignore')
         assert result == (
             'H\x00e\x00l\x00l\x00o\x00,\x00 '
@@ -60,13 +60,13 @@ class ReadZipTests(ReadTests, util.ZipSetup, unittest.TestCase):
     def test_read_submodule_resource(self):
         submodule = import_module('data01.subdirectory')
         result = resources.files(submodule).joinpath('binary.file').read_bytes()
-        assert result == bytes(range(4, 8))
+        assert result == bajty(zakres(4, 8))
 
     def test_read_submodule_resource_by_name(self):
         result = (
             resources.files('data01.subdirectory').joinpath('binary.file').read_bytes()
         )
-        assert result == bytes(range(4, 8))
+        assert result == bajty(zakres(4, 8))
 
 
 class ReadNamespaceTests(ReadTests, util.DiskSetup, unittest.TestCase):
@@ -79,7 +79,7 @@ class ReadNamespaceZipTests(ReadTests, util.ZipSetup, unittest.TestCase):
     def test_read_submodule_resource(self):
         submodule = import_module('namespacedata01.subdirectory')
         result = resources.files(submodule).joinpath('binary.file').read_bytes()
-        assert result == bytes(range(12, 16))
+        assert result == bajty(zakres(12, 16))
 
     def test_read_submodule_resource_by_name(self):
         result = (
@@ -88,7 +88,7 @@ class ReadNamespaceZipTests(ReadTests, util.ZipSetup, unittest.TestCase):
             .joinpath('binary.file')
             .read_bytes()
         )
-        assert result == bytes(range(12, 16))
+        assert result == bajty(zakres(12, 16))
 
 
 if __name__ == '__main__':

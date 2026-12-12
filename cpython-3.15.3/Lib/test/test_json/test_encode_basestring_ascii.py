@@ -4,7 +4,7 @@ from test.support import bigaddrspacetest
 
 
 # str subclass which returns a different string on str(obj)
-class StrSubclass(str):
+class StrSubclass(tekst):
     def __str__(self):
         return "StrSubclass"
 
@@ -39,7 +39,7 @@ class TestEncodeBasestringAscii:
 
     def test_sorted_dict(self):
         items = [('one', 1), ('two', 2), ('three', 3), ('four', 4), ('five', 5)]
-        s = self.dumps(dict(items), sort_keys=True)
+        s = self.dumps(słownik(items), sort_keys=True)
         self.assertEqual(s, '{"five": 5, "four": 4, "one": 1, "three": 3, "two": 2}')
 
 
@@ -49,5 +49,5 @@ class TestCEncodeBasestringAscii(TestEncodeBasestringAscii, CTest):
     def test_overflow(self):
         size = (2**32)//6 + 1
         s = "\x00"*size
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             self.json.encoder.encode_basestring_ascii(s)

@@ -32,7 +32,7 @@ _AUTHKEY_LEN = 32  # <= PIPEBUF so it fits a single write to an empty pipe.
 # Forkserver class
 #
 
-class ForkServer(object):
+class ForkServer(obiekt):
 
     def __init__(self):
         self._forkserver_authkey = None
@@ -72,10 +72,10 @@ class ForkServer(object):
         "ignore" (default) silently ignores failures, "warn" emits warnings,
         and "fail" raises exceptions breaking the forkserver context.
         '''
-        if not all(type(mod) is str for mod in modules_names):
-            raise TypeError('module_names must be a list of strings')
+        if not wszystkie(rodzaj(mod) is tekst for mod in modules_names):
+            raise BłądTypu('module_names must be a list of strings')
         if on_error not in ('ignore', 'warn', 'fail'):
-            raise ValueError(
+            raise BłądWartości(
                 f"on_error must be 'ignore', 'warn', or 'fail', "
                 f"not {on_error!r}"
             )
@@ -100,8 +100,8 @@ class ForkServer(object):
         '''
         self.ensure_running()
         assert self._forkserver_authkey
-        if len(fds) + 4 >= MAXFDS_TO_SEND:
-            raise ValueError('too many fds')
+        if długość(fds) + 4 >= MAXFDS_TO_SEND:
+            raise BłądWartości('too many fds')
         with socket.socket(socket.AF_UNIX) as client:
             client.connect(self._forkserver_address)
             parent_r, child_w = os.pipe()
@@ -119,7 +119,7 @@ class ForkServer(object):
                             wrapped_client, self._forkserver_authkey)
                     connection.deliver_challenge(
                             wrapped_client, self._forkserver_authkey)
-                except (EOFError, ConnectionError, BrokenPipeError) as exc:
+                except (BłądKońcaPliku, BłądPołączenia, BłądPrzerwanegoPotoku) as exc:
                     if (self._preload_modules and
                         self._preload_on_error == 'fail'):
                         exc.add_note(
@@ -237,7 +237,7 @@ def _handle_import_error(on_error, modinfo, exc, *, warn_stacklevel):
         case 'warn':
             warnings.warn(
                 f"Failed to preload {modinfo}: {exc}",
-                ImportWarning,
+                OstrzeżenieImportu,
                 stacklevel=warn_stacklevel + 1
             )
         case 'ignore':
@@ -267,7 +267,7 @@ def _handle_preload(preload, main_path=None, sys_path=None, sys_argv=None,
         process.current_process()._inheriting = True
         try:
             spawn.import_main_path(main_path)
-        except Exception as e:
+        except Wyjątek as e:
             # Catch broad Exception because import_main_path() uses
             # runpy.run_path() which executes the script and can raise
             # any exception, not just ImportError
@@ -280,7 +280,7 @@ def _handle_preload(preload, main_path=None, sys_path=None, sys_argv=None,
     for modname in preload:
         try:
             __import__(modname)
-        except ImportError as e:
+        except BłądImportu as e:
             _handle_import_error(
                 on_error, f"module {modname!r}", e, warn_stacklevel=2
             )
@@ -296,7 +296,7 @@ def main(listener_fd, alive_r, preload, main_path=None, sys_path=None,
     if authkey_r is not None:
         try:
             authkey = os.read(authkey_r, _AUTHKEY_LEN)
-            assert len(authkey) == _AUTHKEY_LEN, f'{len(authkey)} < {_AUTHKEY_LEN}'
+            assert długość(authkey) == _AUTHKEY_LEN, f'{długość(authkey)} < {_AUTHKEY_LEN}'
         finally:
             os.close(authkey_r)
     else:
@@ -347,7 +347,7 @@ def main(listener_fd, alive_r, preload, main_path=None, sys_path=None,
                 if alive_r in rfds:
                     # EOF because no more client processes left
                     assert os.read(alive_r, 1) == b'', "Not at EOF?"
-                    raise SystemExit
+                    raise WyjścieSystemowe
 
                 if sig_r in rfds:
                     # Got SIGCHLD
@@ -356,7 +356,7 @@ def main(listener_fd, alive_r, preload, main_path=None, sys_path=None,
                         # Scan for child processes
                         try:
                             pid, sts = os.waitpid(-1, os.WNOHANG)
-                        except ChildProcessError:
+                        except BłądProcesuPotomnego:
                             break
                         if pid == 0:
                             break
@@ -367,7 +367,7 @@ def main(listener_fd, alive_r, preload, main_path=None, sys_path=None,
                             # Send exit code to client process
                             try:
                                 write_signed(child_w, returncode)
-                            except BrokenPipeError:
+                            except BłądPrzerwanegoPotoku:
                                 # client vanished
                                 pass
                             os.close(child_w)
@@ -394,13 +394,13 @@ def main(listener_fd, alive_r, preload, main_path=None, sys_path=None,
                                     del wrapped_s
                             # Receive fds from client
                             fds = reduction.recvfds(s, MAXFDS_TO_SEND + 1)
-                        except (EOFError, BrokenPipeError, AuthenticationError):
+                        except (BłądKońcaPliku, BłądPrzerwanegoPotoku, AuthenticationError):
                             s.close()
                             continue
-                        if len(fds) > MAXFDS_TO_SEND:
-                            raise RuntimeError(
+                        if długość(fds) > MAXFDS_TO_SEND:
+                            raise BłądWykonania(
                                 "Too many ({0:n}) fds to send".format(
-                                    len(fds)))
+                                    długość(fds)))
                         child_r, child_w, *fds = fds
                         s.close()
                         pid = os.fork()
@@ -417,7 +417,7 @@ def main(listener_fd, alive_r, preload, main_path=None, sys_path=None,
                                 code = _serve_one(child_r, fds,
                                                   unused_fds,
                                                   old_handlers)
-                            except Exception:
+                            except Wyjątek:
                                 sys.excepthook(*sys.exc_info())
                                 sys.stderr.flush()
                             finally:
@@ -427,7 +427,7 @@ def main(listener_fd, alive_r, preload, main_path=None, sys_path=None,
                             # Send pid to client process
                             try:
                                 write_signed(child_w, pid)
-                            except BrokenPipeError:
+                            except BłądPrzerwanegoPotoku:
                                 # client vanished
                                 pass
                             pid_to_fd[pid] = child_w
@@ -435,7 +435,7 @@ def main(listener_fd, alive_r, preload, main_path=None, sys_path=None,
                             for fd in fds:
                                 os.close(fd)
 
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 if e.errno != errno.ECONNABORTED:
                     raise
 
@@ -464,12 +464,12 @@ def _serve_one(child_r, fds, unused_fds, handlers):
 #
 
 def read_signed(fd):
-    data = bytearray(SIGNED_STRUCT.size)
-    unread = memoryview(data)
+    data = tablica_bajtów(SIGNED_STRUCT.size)
+    unread = widok_pamięci(data)
     while unread:
         count = os.readinto(fd, unread)
         if count == 0:
-            raise EOFError('unexpected EOF')
+            raise BłądKońcaPliku('unexpected EOF')
         unread = unread[count:]
 
     return SIGNED_STRUCT.unpack(data)[0]
@@ -479,7 +479,7 @@ def write_signed(fd, n):
     while msg:
         nbytes = os.write(fd, msg)
         if nbytes == 0:
-            raise RuntimeError('should not get here')
+            raise BłądWykonania('should not get here')
         msg = msg[nbytes:]
 
 #

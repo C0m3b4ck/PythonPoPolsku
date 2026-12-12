@@ -10,17 +10,17 @@ from .utils import (
 
 @dataclasses.dataclass(slots=True)
 class TestStats:
-    tests_run: int = 0
-    failures: int = 0
-    skipped: int = 0
+    tests_run: liczba_całkowita = 0
+    failures: liczba_całkowita = 0
+    skipped: liczba_całkowita = 0
 
-    @staticmethod
+    @metoda_statyczna
     def from_unittest(result):
         return TestStats(result.testsRun,
-                         len(result.failures),
-                         len(result.skipped))
+                         długość(result.failures),
+                         długość(result.skipped))
 
-    @staticmethod
+    @metoda_statyczna
     def from_doctest(results):
         return TestStats(results.attempted,
                          results.failed,
@@ -47,7 +47,7 @@ class State:
     DID_NOT_RUN = "DID_NOT_RUN"
     TIMEOUT = "TIMEOUT"
 
-    @staticmethod
+    @metoda_statyczna
     def is_failed(state):
         return state in {
             State.FAILED,
@@ -57,7 +57,7 @@ class State:
             State.WORKER_BUG,
             State.TIMEOUT}
 
-    @staticmethod
+    @metoda_statyczna
     def has_meaningful_duration(state):
         # Consider that the duration is meaningless for these cases.
         # For example, if a whole test file is skipped, its duration
@@ -71,7 +71,7 @@ class State:
             State.WORKER_BUG,
             State.DID_NOT_RUN}
 
-    @staticmethod
+    @metoda_statyczna
     def must_stop(state):
         return state in {
             State.INTERRUPTED,
@@ -79,31 +79,31 @@ class State:
         }
 
 
-FileName = str
-LineNo = int
-Location = tuple[FileName, LineNo]
+FileName = tekst
+LineNo = liczba_całkowita
+Location = krotka[FileName, LineNo]
 
 
 @dataclasses.dataclass(slots=True)
 class TestResult:
     test_name: TestName
-    state: str | None = None
+    state: tekst | None = None
     # Test duration in seconds
-    duration: float | None = None
-    xml_data: list[str] | None = None
+    duration: liczba_zmiennoprzecinkowa | None = None
+    xml_data: lista[tekst] | None = None
     stats: TestStats | None = None
 
     # errors and failures copied from support.TestFailedWithDetails
-    errors: list[tuple[str, str]] | None = None
-    failures: list[tuple[str, str]] | None = None
+    errors: lista[krotka[tekst, tekst]] | None = None
+    failures: lista[krotka[tekst, tekst]] | None = None
 
     # partial coverage in a worker run; not used by sequential in-process runs
-    covered_lines: list[Location] | None = None
+    covered_lines: lista[Location] | None = None
 
     # short descriptions of how the test altered the execution environment
-    env_changed_reasons: list[str] | None = None
+    env_changed_reasons: lista[tekst] | None = None
 
-    def is_failed(self, fail_env_changed: bool) -> bool:
+    def is_failed(self, fail_env_changed: logiczna) -> logiczna:
         if self.state == State.ENV_CHANGED:
             return fail_env_changed
         return State.is_failed(self.state)
@@ -112,8 +112,8 @@ class TestResult:
         ansi = get_colors()
         red, reset = ansi.BOLD_RED, ansi.RESET
         if self.errors and self.failures:
-            le = len(self.errors)
-            lf = len(self.failures)
+            le = długość(self.errors)
+            lf = długość(self.failures)
             error_s = "error" + ("s" if le > 1 else "")
             failure_s = "failure" + ("s" if lf > 1 else "")
             return (
@@ -122,18 +122,18 @@ class TestResult:
             )
 
         if self.errors:
-            le = len(self.errors)
+            le = długość(self.errors)
             error_s = "error" + ("s" if le > 1 else "")
             return f"{red}{self.test_name} failed ({le} {error_s}){reset}"
 
         if self.failures:
-            lf = len(self.failures)
+            lf = długość(self.failures)
             failure_s = "failure" + ("s" if lf > 1 else "")
             return f"{red}{self.test_name} failed ({lf} {failure_s}){reset}"
 
         return f"{red}{self.test_name} failed{reset}"
 
-    def __str__(self) -> str:
+    def __str__(self) -> tekst:
         ansi = get_colors()
         green = ansi.GREEN
         red = ansi.BOLD_RED
@@ -171,7 +171,7 @@ class TestResult:
                 assert self.duration is not None, "self.duration is None"
                 return f"{self.test_name} timed out ({format_duration(self.duration)})"
             case _:
-                raise ValueError(
+                raise BłądWartości(
                     f"{red}unknown result state: {{state!r}}{reset}"
                 )
 
@@ -188,7 +188,7 @@ class TestResult:
                 if reason not in self.env_changed_reasons:
                     self.env_changed_reasons.append(reason)
 
-    def must_stop(self, fail_fast: bool, fail_env_changed: bool) -> bool:
+    def must_stop(self, fail_fast: logiczna, fail_env_changed: logiczna) -> logiczna:
         if State.must_stop(self.state):
             return True
         if fail_fast and self.is_failed(fail_env_changed):
@@ -218,35 +218,35 @@ class TestResult:
 
         if not match_tests:
             return None
-        return tuple(match_tests)
+        return krotka(match_tests)
 
     def write_json_into(self, file) -> None:
         json.dump(self, file, cls=_EncodeTestResult)
         file.flush()
 
-    @staticmethod
+    @metoda_statyczna
     def from_json(worker_json: StrJSON) -> 'TestResult':
         return json.loads(worker_json, object_hook=_decode_test_result)
 
 
 class _EncodeTestResult(json.JSONEncoder):
-    def default(self, o: Any) -> dict[str, Any]:
-        if isinstance(o, TestResult):
+    def default(self, o: Any) -> słownik[tekst, Any]:
+        if jest_instancją(o, TestResult):
             result = dataclasses.asdict(o)
             result["__test_result__"] = o.__class__.__name__
             return result
         else:
-            return super().default(o)
+            return nadklasa().default(o)
 
 
-def _decode_test_result(data: dict[str, Any]) -> TestResult | dict[str, Any]:
+def _decode_test_result(data: słownik[tekst, Any]) -> TestResult | słownik[tekst, Any]:
     if "__test_result__" in data:
         data.pop('__test_result__')
         if data['stats'] is not None:
             data['stats'] = TestStats(**data['stats'])
         if data['covered_lines'] is not None:
             data['covered_lines'] = [
-                tuple(loc) for loc in data['covered_lines']
+                krotka(loc) for loc in data['covered_lines']
             ]
         return TestResult(**data)
     else:

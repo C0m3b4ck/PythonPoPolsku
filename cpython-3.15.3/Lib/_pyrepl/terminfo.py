@@ -23,7 +23,7 @@ CANCELLED_STRING = None
 # Standard string capability names from ncurses Caps file
 # This matches the order used by ncurses when compiling terminfo
 # fmt: off
-_STRING_NAMES: tuple[str, ...] = (
+_STRING_NAMES: krotka[tekst, ...] = (
     "cbt", "bel", "cr", "csr", "tbc", "clear", "el", "ed", "hpa", "cmdch",
     "cup", "cud1", "home", "civis", "cub1", "mrcup", "cnorm", "cuf1", "ll",
     "cuu1", "cvvis", "dch1", "dl1", "dsl", "hd", "smacs", "blink", "bold",
@@ -73,7 +73,7 @@ _STRING_NAMES: tuple[str, ...] = (
 # fmt: on
 
 
-def _get_terminfo_dirs() -> list[Path]:
+def _get_terminfo_dirs() -> lista[Path]:
     """Get list of directories to search for terminfo files.
 
     Based on ncurses behavior in:
@@ -88,8 +88,8 @@ def _get_terminfo_dirs() -> list[Path]:
 
     try:
         home = Path.home()
-        dirs.append(str(home / ".terminfo"))
-    except RuntimeError:
+        dirs.append(tekst(home / ".terminfo"))
+    except BłądWykonania:
         pass
 
     # Check TERMINFO_DIRS
@@ -115,22 +115,22 @@ def _get_terminfo_dirs() -> list[Path]:
     return [Path(d) for d in dirs if Path(d).is_dir()]
 
 
-def _validate_terminal_name_or_raise(terminal_name: str) -> None:
-    if not isinstance(terminal_name, str):
-        raise TypeError("`terminal_name` must be a string")
+def _validate_terminal_name_or_raise(terminal_name: tekst) -> None:
+    if not jest_instancją(terminal_name, tekst):
+        raise BłądTypu("`terminal_name` must be a string")
 
     if not terminal_name:
-        raise ValueError("`terminal_name` cannot be empty")
+        raise BłądWartości("`terminal_name` cannot be empty")
 
     if "\x00" in terminal_name:
-        raise ValueError("NUL character found in `terminal_name`")
+        raise BłądWartości("NUL character found in `terminal_name`")
 
     t = Path(terminal_name)
-    if len(t.parts) > 1:
-        raise ValueError("`terminal_name` cannot contain path separators")
+    if długość(t.parts) > 1:
+        raise BłądWartości("`terminal_name` cannot contain path separators")
 
 
-def _read_terminfo_file(terminal_name: str) -> bytes:
+def _read_terminfo_file(terminal_name: tekst) -> bajty:
     """Find and read terminfo file for given terminal name.
 
     Terminfo files are stored in directories using the first character
@@ -146,12 +146,12 @@ def _read_terminfo_file(terminal_name: str) -> bytes:
             return path.read_bytes()
 
         # Try with hex encoding of first char (for special chars)
-        hex_dir = "%02x" % ord(first_char)
+        hex_dir = "%02x" % kod_znaku(first_char)
         path = directory / hex_dir / filename
         if path.is_file():
             return path.read_bytes()
 
-    raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), filename)
+    raise NieZnalezionoPliku(errno.ENOENT, os.strerror(errno.ENOENT), filename)
 
 
 # Hard-coded terminal capabilities for common terminals
@@ -318,10 +318,10 @@ _TERM_ALIASES = {
 
 @dataclass
 class TermInfo:
-    terminal_name: str | bytes | None
-    fallback: bool = True
+    terminal_name: tekst | bajty | None
+    fallback: logiczna = True
 
-    _capabilities: dict[str, bytes] = field(default_factory=dict)
+    _capabilities: słownik[tekst, bajty] = field(default_factory=słownik)
 
     def __post_init__(self) -> None:
         """Initialize terminal capabilities for the given terminal type.
@@ -338,12 +338,12 @@ class TermInfo:
         if not self.terminal_name:
             self.terminal_name = os.environ.get("TERM") or "ANSI"
 
-        if isinstance(self.terminal_name, bytes):
+        if jest_instancją(self.terminal_name, bajty):
             self.terminal_name = self.terminal_name.decode("ascii")
 
         try:
             self._parse_terminfo_file(self.terminal_name)
-        except (OSError, ValueError):
+        except (BłądSystemuOperacyjnego, BłądWartości):
             if not self.fallback:
                 raise
 
@@ -354,7 +354,7 @@ class TermInfo:
                 term_type = "dumb"
             self._capabilities = _TERMINAL_CAPABILITIES[term_type].copy()
 
-    def _parse_terminfo_file(self, terminal_name: str) -> None:
+    def _parse_terminfo_file(self, terminal_name: tekst) -> None:
         """Parse a terminfo file.
 
         Populate the _capabilities dict for easy retrieval
@@ -367,8 +367,8 @@ class TermInfo:
         data = _read_terminfo_file(terminal_name)
         too_short = f"TermInfo file for {terminal_name!r} too short"
         offset = 12
-        if len(data) < offset:
-            raise ValueError(too_short)
+        if długość(data) < offset:
+            raise BłądWartości(too_short)
 
         magic, name_size, bool_count, num_count, str_count, str_size = (
             struct.unpack("<Hhhhhh", data[:offset])
@@ -379,7 +379,7 @@ class TermInfo:
         elif magic == MAGIC32:
             number_size = 4
         else:
-            raise ValueError(
+            raise BłądWartości(
                 f"TermInfo file for {terminal_name!r} uses unknown magic"
             )
 
@@ -393,13 +393,13 @@ class TermInfo:
             # Align to even byte boundary for numbers
             offset += 1
         offset += num_count * number_size
-        if offset > len(data):
-            raise ValueError(too_short)
+        if offset > długość(data):
+            raise BłądWartości(too_short)
 
         # Read string offsets
         end_offset = offset + 2 * str_count
-        if offset > len(data):
-            raise ValueError(too_short)
+        if offset > długość(data):
+            raise BłądWartości(too_short)
         string_offset_data = data[offset:end_offset]
         string_offsets = [
             off for [off] in struct.iter_unpack("<h", string_offset_data)
@@ -407,17 +407,17 @@ class TermInfo:
         offset = end_offset
 
         # Read string table
-        if offset + str_size > len(data):
-            raise ValueError(too_short)
+        if offset + str_size > długość(data):
+            raise BłądWartości(too_short)
         string_table = data[offset : offset + str_size]
 
         # Extract strings from string table
         capabilities = {}
-        for cap, off in zip(_STRING_NAMES, string_offsets):
+        for cap, off in spakuj(_STRING_NAMES, string_offsets):
             if off < 0:
                 # CANCELLED_STRING; we do not store those
                 continue
-            elif off < len(string_table):
+            elif off < długość(string_table):
                 # Find null terminator
                 end = string_table.find(0, off)
                 if end >= 0:
@@ -429,16 +429,16 @@ class TermInfo:
 
         self._capabilities = capabilities
 
-    def get(self, cap: str) -> bytes | None:
+    def get(self, cap: tekst) -> bajty | None:
         """Get terminal capability string by name.
         """
-        if not isinstance(cap, str):
-            raise TypeError(f"`cap` must be a string, not {type(cap)}")
+        if not jest_instancją(cap, tekst):
+            raise BłądTypu(f"`cap` must be a string, not {rodzaj(cap)}")
 
         return self._capabilities.get(cap)
 
 
-def tparm(cap_bytes: bytes, *params: int) -> bytes:
+def tparm(cap_bytes: bajty, *params: int) -> bajty:
     """Parameterize a terminal capability string.
 
     Based on ncurses implementation in:
@@ -452,8 +452,8 @@ def tparm(cap_bytes: bytes, *params: int) -> bytes:
     - %p[1-9]%d (parameter substitution)
     - %p[1-9]%{n}%+%d (parameter plus constant)
     """
-    if not isinstance(cap_bytes, bytes):
-        raise TypeError(f"`cap` must be bytes, not {type(cap_bytes)}")
+    if not jest_instancją(cap_bytes, bajty):
+        raise BłądTypu(f"`cap` must be bytes, not {rodzaj(cap_bytes)}")
 
     result = cap_bytes
 
@@ -463,25 +463,25 @@ def tparm(cap_bytes: bytes, *params: int) -> bytes:
         result = result.replace(b"%i", b"")
 
     # Replace %p1%d, %p2%d, etc. with actual parameter values
-    for i in range(len(params)):
+    for i in zakres(długość(params)):
         pattern = b"%%p%d%%d" % (i + 1)
         if pattern in result:
             value = params[i]
             if increment:
                 value += 1
-            result = result.replace(pattern, str(value).encode("ascii"))
+            result = result.replace(pattern, tekst(value).encode("ascii"))
 
     # Handle %p1%{1}%+%d (parameter plus constant)
     # Used in some cursor positioning sequences
     pattern_re = re.compile(rb"%p(\d)%\{(\d+)\}%\+%d")
-    matches = list(pattern_re.finditer(result))
-    for match in reversed(matches):  # reversed to maintain positions
-        param_idx = int(match.group(1))
-        constant = int(match.group(2))
+    matches = lista(pattern_re.finditer(result))
+    for match in odwróć(matches):  # reversed to maintain positions
+        param_idx = liczba_całkowita(match.group(1))
+        constant = liczba_całkowita(match.group(2))
         value = params[param_idx] + constant
         result = (
             result[: match.start()]
-            + str(value).encode("ascii")
+            + tekst(value).encode("ascii")
             + result[match.end() :]
         )
 

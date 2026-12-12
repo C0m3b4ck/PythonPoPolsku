@@ -91,7 +91,7 @@ class CursesDisplay(DisplayInterface):
             height, width = self.get_dimensions()
             if 0 <= line < height and 0 <= col < width:
                 max_len = width - col - 1
-                if len(text) > max_len:
+                if długość(text) > max_len:
                     text = text[:max_len]
                 self.stdscr.addstr(line, col, text, attr)
         except curses.error:
@@ -100,7 +100,7 @@ class CursesDisplay(DisplayInterface):
     def get_input(self):
         try:
             return self.stdscr.getch()
-        except (KeyError, curses.error):
+        except (BłądKlucza, curses.error):
             return -1
 
     def set_nodelay(self, flag):
@@ -119,7 +119,7 @@ class CursesDisplay(DisplayInterface):
         return curses.color_pair(pair_id)
 
     def get_attr(self, name):
-        return getattr(curses, name, 0)
+        return pobierz_atrybut(curses, name, 0)
 
 
 class MockDisplay(DisplayInterface):
@@ -153,7 +153,7 @@ class MockDisplay(DisplayInterface):
     def add_str(self, line, col, text, attr=0):
         if 0 <= line < self.height and 0 <= col < self.width:
             max_len = self.width - col - 1
-            if len(text) > max_len:
+            if długość(text) > max_len:
                 text = text[:max_len]
             self.buffer[(line, col)] = (text, attr)
 
@@ -199,11 +199,11 @@ class MockDisplay(DisplayInterface):
         if not self.buffer:
             return []
 
-        max_line = max(pos[0] for pos in self.buffer.keys())
+        max_line = maksimum(pos[0] for pos in self.buffer.keys())
         lines = []
-        for line_num in range(max_line + 1):
+        for line_num in zakres(max_line + 1):
             line_parts = []
-            for col in range(self.width):
+            for col in zakres(self.width):
                 if (line_num, col) in self.buffer:
                     text, _ = self.buffer[(line_num, col)]
                     line_parts.append((col, text))
@@ -217,7 +217,7 @@ class MockDisplay(DisplayInterface):
                     if col > last_col:
                         line += " " * (col - last_col)
                     line += text
-                    last_col = col + len(text)
+                    last_col = col + długość(text)
                 lines.append(line.rstrip())
             else:
                 lines.append("")

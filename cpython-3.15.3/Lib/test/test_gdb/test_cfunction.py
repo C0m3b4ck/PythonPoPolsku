@@ -38,7 +38,7 @@ class CFunctionTests(DebuggerTests):
         'Verify that "py-bt" displays invocations of PyCFunction instances'
 
         if support.verbose:
-            print()
+            wyświetl()
 
         # Various optimizations multiply the code paths by which these are
         # called, so test a variety of calling conventions.
@@ -62,7 +62,7 @@ class CFunctionTests(DebuggerTests):
                     bar()
                 ''')
                 if support.verbose:
-                    print(f'  test call: {call}', flush=True)
+                    wyświetl(f'  test call: {call}', flush=True)
 
                 self.check(func_name, cmd)
 

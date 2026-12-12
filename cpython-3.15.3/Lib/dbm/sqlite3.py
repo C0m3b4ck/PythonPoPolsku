@@ -18,7 +18,7 @@ ITER_KEYS = "SELECT key FROM Dict"
 REORGANIZE = "VACUUM"
 
 
-class error(OSError):
+class error(BłądSystemuOperacyjnego):
     pass
 
 
@@ -37,7 +37,7 @@ def _normalize_uri(path):
 class _Database(MutableMapping):
 
     def __init__(self, path, /, *, flag, mode):
-        if hasattr(self, "_cx"):
+        if ma_atrybut(self, "_cx"):
             raise error(_ERR_REINIT)
 
         path = os.fsdecode(path)
@@ -54,7 +54,7 @@ class _Database(MutableMapping):
                 Path(path).unlink(missing_ok=True)
                 Path(path).touch(mode=mode)
             case _:
-                raise ValueError("Flag must be one of 'r', 'w', 'c', or 'n', "
+                raise BłądWartości("Flag must be one of 'r', 'w', 'c', or 'n', "
                                  f"not {flag!r}")
 
         # We use the URI format when opening the database.
@@ -67,7 +67,7 @@ class _Database(MutableMapping):
         try:
             self._cx = sqlite3.connect(uri, autocommit=True, uri=True)
         except sqlite3.Error as exc:
-            raise error(str(exc))
+            raise error(tekst(exc))
 
         if flag != "ro":
             # This is an optimization only; it's ok if it fails.
@@ -83,7 +83,7 @@ class _Database(MutableMapping):
         try:
             return closing(self._cx.execute(*args, **kwargs))
         except sqlite3.Error as exc:
-            raise error(str(exc))
+            raise error(tekst(exc))
 
     def __len__(self):
         with self._execute(GET_SIZE) as cu:
@@ -94,7 +94,7 @@ class _Database(MutableMapping):
         with self._execute(LOOKUP_KEY, (key,)) as cu:
             row = cu.fetchone()
         if not row:
-            raise KeyError(key)
+            raise BłądKlucza(key)
         return row[0]
 
     def __setitem__(self, key, value):
@@ -103,7 +103,7 @@ class _Database(MutableMapping):
     def __delitem__(self, key):
         with self._execute(DELETE_KEY, (key,)) as cu:
             if not cu.rowcount:
-                raise KeyError(key)
+                raise BłądKlucza(key)
 
     def __iter__(self):
         try:
@@ -111,7 +111,7 @@ class _Database(MutableMapping):
                 for row in cu:
                     yield row[0]
         except sqlite3.Error as exc:
-            raise error(str(exc))
+            raise error(tekst(exc))
 
     def close(self):
         if self._cx:
@@ -119,7 +119,7 @@ class _Database(MutableMapping):
             self._cx = None
 
     def keys(self):
-        return list(super().keys())
+        return lista(nadklasa().keys())
 
     def __enter__(self):
         return self

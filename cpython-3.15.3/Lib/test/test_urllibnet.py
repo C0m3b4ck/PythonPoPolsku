@@ -77,9 +77,9 @@ class urlopenNetworkTests(unittest.TestCase):
     def test_readlines(self):
         # Test both readline and readlines.
         with self.urlopen(self.url) as open_url:
-            self.assertIsInstance(open_url.readline(), bytes,
+            self.assertIsInstance(open_url.readline(), bajty,
                                   "readline did not return a string")
-            self.assertIsInstance(open_url.readlines(), list,
+            self.assertIsInstance(open_url.readlines(), lista,
                                   "readlines did not return a list")
 
     def test_info(self):
@@ -132,7 +132,7 @@ class urlopenNetworkTests(unittest.TestCase):
         bogus_domain = "sadflkjsasf.i.nvali.d."
         try:
             socket.gethostbyname(bogus_domain)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             # socket.gaierror is too narrow, since getaddrinfo() may also
             # fail with EAI_SYSTEM and ETIMEDOUT (seen on Ubuntu 13.04),
             # i.e. Python's TimeoutError.
@@ -143,7 +143,7 @@ class urlopenNetworkTests(unittest.TestCase):
         failure_explanation = ('opening an invalid URL did not raise OSError; '
                                'can be caused by a broken DNS server '
                                '(e.g. returns 404 or hijacks page)')
-        with self.assertRaises(OSError, msg=failure_explanation):
+        with self.assertRaises(BłądSystemuOperacyjnego, msg=failure_explanation):
             urllib.request.urlopen("http://{}/".format(bogus_domain))
 
 
@@ -169,7 +169,7 @@ class urlretrieveNetworkTests(unittest.TestCase):
         with self.urlretrieve(self.logo) as (file_location, info):
             self.assertTrue(os.path.exists(file_location), "file location returned by"
                             " urlretrieve is not a valid path")
-            with open(file_location, 'rb') as f:
+            with otwórz(file_location, 'rb') as f:
                 self.assertTrue(f.read(), "reading from the file location returned"
                                 " by urlretrieve failed")
 
@@ -179,7 +179,7 @@ class urlretrieveNetworkTests(unittest.TestCase):
                               os_helper.TESTFN) as (file_location, info):
             self.assertEqual(file_location, os_helper.TESTFN)
             self.assertTrue(os.path.exists(file_location))
-            with open(file_location, 'rb') as f:
+            with otwórz(file_location, 'rb') as f:
                 self.assertTrue(f.read(), "reading from temporary file failed")
 
     def test_header(self):
@@ -197,7 +197,7 @@ class urlretrieveNetworkTests(unittest.TestCase):
             dateformat = '%a, %d %b %Y %H:%M:%S GMT'
             try:
                 time.strptime(datevalue, dateformat)
-            except ValueError:
+            except BłądWartości:
                 self.fail('Date value not in %r format' % dateformat)
 
     def test_reporthook(self):
@@ -208,10 +208,10 @@ class urlretrieveNetworkTests(unittest.TestCase):
 
         with self.urlretrieve(self.logo, reporthook=recording_reporthook) as (
                 file_location, fileheaders):
-            expected_size = int(fileheaders['Content-Length'])
+            expected_size = liczba_całkowita(fileheaders['Content-Length'])
 
-        records_repr = repr(records)  # For use in error messages.
-        self.assertGreater(len(records), 1, msg="There should always be two "
+        records_repr = reprezentacja(records)  # For use in error messages.
+        self.assertGreater(długość(records), 1, msg="There should always be two "
                            "calls; the first one before the transfer starts.")
         self.assertEqual(records[0][0], 0)
         self.assertGreater(records[0][1], 0,

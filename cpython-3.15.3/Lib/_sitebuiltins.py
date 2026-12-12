@@ -10,7 +10,7 @@ The objects used by the site module to add custom builtins.
 
 import sys
 
-class Quitter(object):
+class Quitter(obiekt):
     def __init__(self, name, eof):
         self.name = name
         self.eof = eof
@@ -23,10 +23,10 @@ class Quitter(object):
             sys.stdin.close()
         except:
             pass
-        raise SystemExit(code)
+        raise WyjścieSystemowe(code)
 
 
-class _Printer(object):
+class _Printer(obiekt):
     """interactive prompt objects for printing the license text, a list of
     contributors and the copyright notice."""
 
@@ -47,19 +47,19 @@ class _Printer(object):
         data = None
         for filename in self.__filenames:
             try:
-                with open(filename, encoding='utf-8') as fp:
+                with otwórz(filename, encoding='utf-8') as fp:
                     data = fp.read()
                 break
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
         if not data:
             data = self.__data
         self.__lines = data.split('\n')
-        self.__linecnt = len(self.__lines)
+        self.__linecnt = długość(self.__lines)
 
     def __repr__(self):
         self.__setup()
-        if len(self.__lines) <= self.MAXLINES:
+        if długość(self.__lines) <= self.MAXLINES:
             return "\n".join(self.__lines)
         else:
             return "Type %s() to see the full %s text" % ((self.__name,)*2)
@@ -67,13 +67,13 @@ class _Printer(object):
     def __call__(self):
         try:
             from _pyrepl.pager import get_pager
-        except ModuleNotFoundError:
+        except NieZnalezionoModułu:
             try:
                 from pydoc import get_pager
-            except ModuleNotFoundError:
+            except NieZnalezionoModułu:
                 def get_pager():
                     def _print(text, title=None):
-                        print(text)
+                        wyświetl(text)
                     return _print
 
         self.__setup()
@@ -83,7 +83,7 @@ class _Printer(object):
         pager(text, title=self.__name)
 
 
-class _Helper(object):
+class _Helper(obiekt):
     """Define the builtin 'help'.
 
     This is a wrapper around pydoc.help that provides a helpful message

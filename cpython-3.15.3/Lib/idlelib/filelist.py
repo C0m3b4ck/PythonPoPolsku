@@ -50,7 +50,7 @@ class FileList:
         return self.EditorWindow(self, filename)
 
     def close_all_callback(self, *args, **kwds):
-        for edit in list(self.inversedict):
+        for edit in lista(self.inversedict):
             reply = edit.close()
             if reply == "cancel":
                 break
@@ -59,8 +59,8 @@ class FileList:
     def unregister_maybe_terminate(self, edit):
         try:
             key = self.inversedict[edit]
-        except KeyError:
-            print("Don't know this EditorWindow object.  (close)")
+        except BłądKlucza:
+            wyświetl("Don't know this EditorWindow object.  (close)")
             return
         if key:
             del self.dict[key]
@@ -72,8 +72,8 @@ class FileList:
         edit.saved_change_hook()
         try:
             key = self.inversedict[edit]
-        except KeyError:
-            print("Don't know this EditorWindow object.  (rename)")
+        except BłądKlucza:
+            wyświetl("Don't know this EditorWindow object.  (rename)")
             return
         filename = edit.io.filename
         if not filename:
@@ -97,14 +97,14 @@ class FileList:
         if key:
             try:
                 del self.dict[key]
-            except KeyError:
+            except BłądKlucza:
                 pass
 
     def canonize(self, filename):
         if not os.path.isabs(filename):
             try:
                 pwd = os.getcwd()
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
             else:
                 filename = os.path.join(pwd, filename)

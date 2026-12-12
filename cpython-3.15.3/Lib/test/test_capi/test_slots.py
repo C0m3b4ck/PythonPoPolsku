@@ -24,12 +24,12 @@ class TypeSlotsTests(unittest.TestCase):
         cls.attr = 123
 
         # Py_TPFLAGS_BASETYPE is *not* set
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class Sub(cls):
                 pass
 
     def test_mod_slot_in_type(self):
-        with self.assertRaisesRegex(SystemError, "invalid.* 100 .*Py_mod_name"):
+        with self.assertRaisesRegex(BłądSystemowy, "invalid.* 100 .*Py_mod_name"):
             _testlimitedcapi.type_from_slots("foreign_slot")
 
     def test_size_slots(self):
@@ -37,14 +37,14 @@ class TypeSlotsTests(unittest.TestCase):
         self.assertGreaterEqual(cls.__basicsize__, 256)
 
         cls = _testlimitedcapi.type_from_slots("extra_basicsize")
-        self.assertGreaterEqual(cls.__basicsize__, object.__basicsize__ + 256)
+        self.assertGreaterEqual(cls.__basicsize__, obiekt.__basicsize__ + 256)
 
         cls = _testlimitedcapi.type_from_slots("itemsize")
         self.assertGreaterEqual(cls.__itemsize__, 16)
 
     def test_flag_slots(self):
         cls = _testlimitedcapi.type_from_slots("flags")
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             # Py_TPFLAGS_IMMUTABLETYPE is set
             cls.attr = 123
         class Sub(cls):
@@ -56,20 +56,20 @@ class TypeSlotsTests(unittest.TestCase):
         self.assertEqual(cls() @ None, 123)
 
     def test_optional_end(self):
-        with self.assertRaisesRegex(SystemError, "invalid flags.*Py_slot_end"):
+        with self.assertRaisesRegex(BłądSystemowy, "invalid flags.*Py_slot_end"):
             cls = _testlimitedcapi.type_from_slots("optional_end")
 
     def test_invalid(self):
-        with self.assertRaisesRegex(SystemError, "Py_slot_invalid"):
+        with self.assertRaisesRegex(BłądSystemowy, "Py_slot_invalid"):
             cls = _testlimitedcapi.type_from_slots("invalid")
-        with self.assertRaisesRegex(SystemError, f"slot ID {0xfbad}"):
+        with self.assertRaisesRegex(BłądSystemowy, f"slot ID {0xfbad}"):
             cls = _testlimitedcapi.type_from_slots("invalid_fbad")
 
         cls = _testlimitedcapi.type_from_slots("optional_invalid")
-        self.assertGreaterEqual(cls.__basicsize__, object.__basicsize__ + 256)
+        self.assertGreaterEqual(cls.__basicsize__, obiekt.__basicsize__ + 256)
 
         cls = _testlimitedcapi.type_from_slots("optional_invalid_fbad")
-        self.assertGreaterEqual(cls.__basicsize__, object.__basicsize__ + 256)
+        self.assertGreaterEqual(cls.__basicsize__, obiekt.__basicsize__ + 256)
 
     @subTests("case_name", ["old_slot_numbers", "new_slot_numbers"])
     def test_compat_slot_numbers(self, case_name):
@@ -78,31 +78,31 @@ class TypeSlotsTests(unittest.TestCase):
 
         # Py_bf_getbuffer (1), Py_bf_releasebuffer (2)
         self.assertEqual(obj.buf_counter, 0)
-        mem = memoryview(obj)
-        self.assertEqual(bytes(mem), b"buf\0")
+        mem = widok_pamięci(obj)
+        self.assertEqual(bajty(mem), b"buf\0")
         self.assertEqual(obj.buf_counter, 1)
         mem.release()
         self.assertEqual(obj.buf_counter, 0)
 
         # Py_mp_ass_subscript (3)
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             obj["key"] = "value"
 
         # Py_mp_length (4)
-        self.assertEqual(len(obj), 456)
+        self.assertEqual(długość(obj), 456)
 
     def test_nonstatic_tp_members(self):
-        with self.assertRaisesRegex(SystemError, "Py_tp_members.*STATIC"):
+        with self.assertRaisesRegex(BłądSystemowy, "Py_tp_members.*STATIC"):
             _testlimitedcapi.type_from_slots("nonstatic_tp_members")
 
     def test_intptr_flags(self):
         cls = _testlimitedcapi.type_from_slots("intptr_flags_macro")
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             # Py_TPFLAGS_IMMUTABLETYPE is set
             cls.attr = 123
 
         cls = _testlimitedcapi.type_from_slots("intptr_flags_struct")
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             # Py_TPFLAGS_IMMUTABLETYPE is set
             cls.attr = 123
 
@@ -121,7 +121,7 @@ class TypeSlotsTests(unittest.TestCase):
         self.assertEqual(cls() / 1, 456)
         self.assertEqual(cls() % 1, 567)
 
-        with self.assertRaisesRegex(SystemError, "too many levels"):
+        with self.assertRaisesRegex(BłądSystemowy, "too many levels"):
             _testlimitedcapi.type_from_slots("nested_over_limit")
 
         cls = _testlimitedcapi.type_from_slots("nested_old")
@@ -135,7 +135,7 @@ class TypeSlotsTests(unittest.TestCase):
         self.assertEqual(cls() / 1, 456)
         self.assertEqual(cls() % 1, 567)
 
-        with self.assertRaisesRegex(SystemError, "too many levels"):
+        with self.assertRaisesRegex(BłądSystemowy, "too many levels"):
             _testlimitedcapi.type_from_slots("nested_old_over_limit")
 
         cls = _testlimitedcapi.type_from_slots("nested_pingpong")
@@ -149,10 +149,10 @@ class TypeSlotsTests(unittest.TestCase):
     # for the definitions.
 
     @subTests("slot_number", [
-        *range(1, 83),      # Original slots
-        *range(88, 92),     # New compat slot values
-        *range(95, 99),     # Slots for PyType_Spec fields
-        *range(107, 109),   # Slots for PyType_FromMetaclass args
+        *zakres(1, 83),      # Original slots
+        *zakres(88, 92),     # New compat slot values
+        *zakres(95, 99),     # Slots for PyType_Spec fields
+        *zakres(107, 109),   # Slots for PyType_FromMetaclass args
     ])
     def test_null_slot_handling(self, slot_number):
         if slot_number == 56:
@@ -161,10 +161,10 @@ class TypeSlotsTests(unittest.TestCase):
         elif slot_number == 72 or slot_number >= 95:
             # Py_tp_members; all new slots
             ctx = self.assertRaisesRegex(
-                SystemError, "NULL not allowed|must be positive")
+                BłądSystemowy, "NULL not allowed|must be positive")
             ctx_old = ctx
         else:
-            ctx = self.assertWarnsRegex(DeprecationWarning, "NULL")
+            ctx = self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "NULL")
             ctx_old = contextlib.nullcontext()
         with ctx:
             _testlimitedcapi.type_from_null_slot(slot_number)
@@ -173,12 +173,12 @@ class TypeSlotsTests(unittest.TestCase):
                 _testlimitedcapi.type_from_null_spec_slot(slot_number)
 
     def test_repeat_warning(self):
-        with self.assertWarnsRegex(DeprecationWarning, "multiple"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "multiple"):
             cls = _testlimitedcapi.type_from_slots("repeat_add")
         self.assertEqual(cls() + 1, 456)
 
     def test_repeat_error(self):
-        with self.assertRaisesRegex(SystemError, "multiple"):
+        with self.assertRaisesRegex(BłądSystemowy, "multiple"):
             cls = _testlimitedcapi.type_from_slots("repeat_module")
 
 class ModuleSlotsTests(unittest.TestCase):
@@ -187,7 +187,7 @@ class ModuleSlotsTests(unittest.TestCase):
         self.assertIsInstance(mod, types.ModuleType)
 
     def test_type_slot_in_module(self):
-        with self.assertRaisesRegex(SystemError, "invalid.* 95 .*Py_tp_name"):
+        with self.assertRaisesRegex(BłądSystemowy, "invalid.* 95 .*Py_tp_name"):
             _testlimitedcapi.module_from_slots("foreign_slot", FakeSpec())
 
     def test_size_slots(self):
@@ -202,13 +202,13 @@ class ModuleSlotsTests(unittest.TestCase):
         self.assertEqual(mod.exec_done, "yes")
 
     def test_optional_end(self):
-        with self.assertRaisesRegex(SystemError, "invalid flags.*Py_slot_end"):
+        with self.assertRaisesRegex(BłądSystemowy, "invalid flags.*Py_slot_end"):
             _testlimitedcapi.module_from_slots("optional_end", FakeSpec())
 
     def test_invalid(self):
-        with self.assertRaisesRegex(SystemError, "Py_slot_invalid"):
+        with self.assertRaisesRegex(BłądSystemowy, "Py_slot_invalid"):
             _testlimitedcapi.module_from_slots("invalid", FakeSpec())
-        with self.assertRaisesRegex(SystemError, f"slot ID {0xfbad}"):
+        with self.assertRaisesRegex(BłądSystemowy, f"slot ID {0xfbad}"):
             _testlimitedcapi.module_from_slots("invalid_fbad", FakeSpec())
 
         mod = _testlimitedcapi.module_from_slots("optional_invalid", FakeSpec())
@@ -236,7 +236,7 @@ class ModuleSlotsTests(unittest.TestCase):
         self.assertEqual(gil_enabled, sys._is_gil_enabled())
 
     def test_nonstatic_mod_methods(self):
-        with self.assertRaisesRegex(SystemError, "Py_mod_methods.*STATIC"):
+        with self.assertRaisesRegex(BłądSystemowy, "Py_mod_methods.*STATIC"):
             _testlimitedcapi.module_from_slots("nonstatic_mod_methods",
                                                FakeSpec())
 
@@ -255,7 +255,7 @@ class ModuleSlotsTests(unittest.TestCase):
         self.assertEqual(mod.state_size, 53)
         self.assertEqual(mod.__doc__, "doc")
 
-        with self.assertRaisesRegex(SystemError, "too many levels"):
+        with self.assertRaisesRegex(BłądSystemowy, "too many levels"):
             _testlimitedcapi.module_from_slots("nested_over_limit", FakeSpec())
 
         mod = _testlimitedcapi.module_from_slots("nested_old", FakeSpec())
@@ -267,7 +267,7 @@ class ModuleSlotsTests(unittest.TestCase):
         self.assertEqual(mod.state_size, 53)
         self.assertEqual(mod.__doc__, "doc")
 
-        with self.assertRaisesRegex(SystemError, "too many levels"):
+        with self.assertRaisesRegex(BłądSystemowy, "too many levels"):
             _testlimitedcapi.module_from_slots("nested_old_over_limit", FakeSpec())
 
         mod = _testlimitedcapi.module_from_slots("nested_pingpong", FakeSpec())
@@ -276,17 +276,17 @@ class ModuleSlotsTests(unittest.TestCase):
         self.assertEqual(mod.__doc__, "doc")
 
     def test_nested_nonstatic_from_def(self):
-        with self.assertRaisesRegex(SystemError, "must be static"):
+        with self.assertRaisesRegex(BłądSystemowy, "must be static"):
             _testcapi.module_from_def_nonstatic_nested(FakeSpec())
 
     # Slot names aren't exposed to Python yet; see Include/slots_generated.h
     # for the definitions.
 
     @subTests("slot_number", [
-        *range(1, 5),       # Old compat slot values
-        *range(84, 88),     # New compat slot values
-        *range(100, 107),   # Slots for PyModuleDef fields
-        *range(109, 111),   # Slots new in 3.15
+        *zakres(1, 5),       # Old compat slot values
+        *zakres(84, 88),     # New compat slot values
+        *zakres(100, 107),   # Slots for PyModuleDef fields
+        *zakres(109, 111),   # Slots new in 3.15
     ])
     def test_null_slot_handling(self, slot_number):
         if slot_number in {3, 86, 4, 87, 102}:
@@ -294,10 +294,10 @@ class ModuleSlotsTests(unittest.TestCase):
             return
         elif slot_number in {2, 85} or slot_number > 85:
             # Py_mod_exec, new slots
-            ctx = self.assertRaisesRegex(SystemError, "NULL not allowed")
+            ctx = self.assertRaisesRegex(BłądSystemowy, "NULL not allowed")
             ctx_old = ctx
         else:
-            ctx = self.assertWarnsRegex(DeprecationWarning, "NULL")
+            ctx = self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "NULL")
             ctx_old = contextlib.nullcontext()
         with ctx:
             _testlimitedcapi.module_from_null_slot(slot_number, FakeSpec())
@@ -306,44 +306,44 @@ class ModuleSlotsTests(unittest.TestCase):
                                                 FakeSpec())
 
     def test_repeat_error(self):
-        with self.assertRaisesRegex(SystemError, "multiple"):
+        with self.assertRaisesRegex(BłądSystemowy, "multiple"):
             _testlimitedcapi.module_from_slots("repeat_create", FakeSpec())
-        with self.assertRaisesRegex(SystemError, "multiple"):
+        with self.assertRaisesRegex(BłądSystemowy, "multiple"):
             _testlimitedcapi.module_from_slots("repeat_exec", FakeSpec())
-        with self.assertRaisesRegex(SystemError, "multiple"):
+        with self.assertRaisesRegex(BłądSystemowy, "multiple"):
             _testlimitedcapi.module_from_slots("repeat_gil", FakeSpec())
 
     def test_bases_slots(self):
         create = _testlimitedcapi.type_from_base_slots
 
         # Py_tp_bases overrides Py_tp_base
-        cls = create(base=int, bases=float)
-        self.assertEqual(cls.mro(), [cls, float, object])
+        cls = create(base=liczba_całkowita, bases=liczba_zmiennoprzecinkowa)
+        self.assertEqual(cls.mro(), [cls, liczba_zmiennoprzecinkowa, obiekt])
 
         # type is equivalent to one-element tuple
-        cls = create(base=None, bases=int)
-        self.assertEqual(cls.mro(), [cls, int, object])
+        cls = create(base=None, bases=liczba_całkowita)
+        self.assertEqual(cls.mro(), [cls, liczba_całkowita, obiekt])
 
-        cls = create(base=None, bases=(int,))
-        self.assertEqual(cls.mro(), [cls, int, object])
+        cls = create(base=None, bases=(liczba_całkowita,))
+        self.assertEqual(cls.mro(), [cls, liczba_całkowita, obiekt])
 
-        cls = create(base=int)
-        self.assertEqual(cls.mro(), [cls, int, object])
+        cls = create(base=liczba_całkowita)
+        self.assertEqual(cls.mro(), [cls, liczba_całkowita, obiekt])
 
-        cls = create(base=(int,))
-        self.assertEqual(cls.mro(), [cls, int, object])
+        cls = create(base=(liczba_całkowita,))
+        self.assertEqual(cls.mro(), [cls, liczba_całkowita, obiekt])
 
         # Tuple of bases works
         class Custom:
             pass
-        cls = create(bases=int)
-        sub = create(base=float, bases=(Custom, cls, int))
-        self.assertEqual(sub.mro(), [sub, Custom, cls, int, object])
+        cls = create(bases=liczba_całkowita)
+        sub = create(base=liczba_zmiennoprzecinkowa, bases=(Custom, cls, liczba_całkowita))
+        self.assertEqual(sub.mro(), [sub, Custom, cls, liczba_całkowita, obiekt])
 
         # Reasonable error message for non-types
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                     "bases must be types; got 'NoneType'"):
             create(base=None)
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                     "bases must be types; got 'str'"):
             create(bases="a string")

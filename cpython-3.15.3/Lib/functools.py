@@ -49,13 +49,13 @@ def update_wrapper(wrapper,
     """
     for attr in assigned:
         try:
-            value = getattr(wrapped, attr)
-        except AttributeError:
+            value = pobierz_atrybut(wrapped, attr)
+        except BłądAtrybutu:
             pass
         else:
-            setattr(wrapper, attr, value)
+            ustaw_atrybut(wrapper, attr, value)
     for attr in updated:
-        getattr(wrapper, attr).update(getattr(wrapped, attr, {}))
+        pobierz_atrybut(wrapper, attr).update(pobierz_atrybut(wrapped, attr, {}))
     # Issue #17482: set __wrapped__ last so we don't inadvertently copy it
     # from the wrapped function when updating __dict__
     wrapper.__wrapped__ = wrapped
@@ -88,89 +88,89 @@ def wraps(wrapped,
 
 def _gt_from_lt(self, other):
     'Return a > b.  Computed by @total_ordering from (not a < b) and (a != b).'
-    op_result = type(self).__lt__(self, other)
-    if op_result is NotImplemented:
+    op_result = rodzaj(self).__lt__(self, other)
+    if op_result is Niezaimplementowane:
         return op_result
     return not op_result and self != other
 
 def _le_from_lt(self, other):
     'Return a <= b.  Computed by @total_ordering from (a < b) or (a == b).'
-    op_result = type(self).__lt__(self, other)
-    if op_result is NotImplemented:
+    op_result = rodzaj(self).__lt__(self, other)
+    if op_result is Niezaimplementowane:
         return op_result
     return op_result or self == other
 
 def _ge_from_lt(self, other):
     'Return a >= b.  Computed by @total_ordering from (not a < b).'
-    op_result = type(self).__lt__(self, other)
-    if op_result is NotImplemented:
+    op_result = rodzaj(self).__lt__(self, other)
+    if op_result is Niezaimplementowane:
         return op_result
     return not op_result
 
 def _ge_from_le(self, other):
     'Return a >= b.  Computed by @total_ordering from (not a <= b) or (a == b).'
-    op_result = type(self).__le__(self, other)
-    if op_result is NotImplemented:
+    op_result = rodzaj(self).__le__(self, other)
+    if op_result is Niezaimplementowane:
         return op_result
     return not op_result or self == other
 
 def _lt_from_le(self, other):
     'Return a < b.  Computed by @total_ordering from (a <= b) and (a != b).'
-    op_result = type(self).__le__(self, other)
-    if op_result is NotImplemented:
+    op_result = rodzaj(self).__le__(self, other)
+    if op_result is Niezaimplementowane:
         return op_result
     return op_result and self != other
 
 def _gt_from_le(self, other):
     'Return a > b.  Computed by @total_ordering from (not a <= b).'
-    op_result = type(self).__le__(self, other)
-    if op_result is NotImplemented:
+    op_result = rodzaj(self).__le__(self, other)
+    if op_result is Niezaimplementowane:
         return op_result
     return not op_result
 
 def _lt_from_gt(self, other):
     'Return a < b.  Computed by @total_ordering from (not a > b) and (a != b).'
-    op_result = type(self).__gt__(self, other)
-    if op_result is NotImplemented:
+    op_result = rodzaj(self).__gt__(self, other)
+    if op_result is Niezaimplementowane:
         return op_result
     return not op_result and self != other
 
 def _ge_from_gt(self, other):
     'Return a >= b.  Computed by @total_ordering from (a > b) or (a == b).'
-    op_result = type(self).__gt__(self, other)
-    if op_result is NotImplemented:
+    op_result = rodzaj(self).__gt__(self, other)
+    if op_result is Niezaimplementowane:
         return op_result
     return op_result or self == other
 
 def _le_from_gt(self, other):
     'Return a <= b.  Computed by @total_ordering from (not a > b).'
-    op_result = type(self).__gt__(self, other)
-    if op_result is NotImplemented:
+    op_result = rodzaj(self).__gt__(self, other)
+    if op_result is Niezaimplementowane:
         return op_result
     return not op_result
 
 def _le_from_ge(self, other):
     'Return a <= b.  Computed by @total_ordering from (not a >= b) or (a == b).'
-    op_result = type(self).__ge__(self, other)
-    if op_result is NotImplemented:
+    op_result = rodzaj(self).__ge__(self, other)
+    if op_result is Niezaimplementowane:
         return op_result
     return not op_result or self == other
 
 def _gt_from_ge(self, other):
     'Return a > b.  Computed by @total_ordering from (a >= b) and (a != b).'
-    op_result = type(self).__ge__(self, other)
-    if op_result is NotImplemented:
+    op_result = rodzaj(self).__ge__(self, other)
+    if op_result is Niezaimplementowane:
         return op_result
     return op_result and self != other
 
 def _lt_from_ge(self, other):
     'Return a < b.  Computed by @total_ordering from (not a >= b).'
-    op_result = type(self).__ge__(self, other)
-    if op_result is NotImplemented:
+    op_result = rodzaj(self).__ge__(self, other)
+    if op_result is Niezaimplementowane:
         return op_result
     return not op_result
 
-_convert = frozendict({
+_convert = słownik_stały({
     '__lt__': [('__gt__', _gt_from_lt),
                ('__le__', _le_from_lt),
                ('__ge__', _ge_from_lt)],
@@ -188,14 +188,14 @@ _convert = frozendict({
 def total_ordering(cls):
     """Class decorator that fills in missing ordering methods"""
     # Find user-defined comparisons (not those inherited from object).
-    roots = {op for op in _convert if getattr(cls, op, None) is not getattr(object, op, None)}
+    roots = {op for op in _convert if pobierz_atrybut(cls, op, None) is not pobierz_atrybut(obiekt, op, None)}
     if not roots:
-        raise ValueError('must define at least one ordering operation: < > <= >=')
-    root = max(roots)       # prefer __lt__ to __le__ to __gt__ to __ge__
+        raise BłądWartości('must define at least one ordering operation: < > <= >=')
+    root = maksimum(roots)       # prefer __lt__ to __le__ to __gt__ to __ge__
     for opname, opfunc in _convert[root]:
         if opname not in roots:
             opfunc.__name__ = opname
-            setattr(cls, opname, opfunc)
+            ustaw_atrybut(cls, opname, opfunc)
     return cls
 
 
@@ -205,7 +205,7 @@ def total_ordering(cls):
 
 def cmp_to_key(mycmp):
     """Convert a cmp= function into a key= function"""
-    class K(object):
+    class K(obiekt):
         __slots__ = ['obj']
         def __init__(self, obj):
             self.obj = obj
@@ -224,7 +224,7 @@ def cmp_to_key(mycmp):
 
 try:
     from _functools import cmp_to_key
-except ImportError:
+except BłądImportu:
     pass
 
 
@@ -232,7 +232,7 @@ except ImportError:
 ### reduce() sequence to a single item
 ################################################################################
 
-_initial_missing = sentinel('_initial_missing')
+_initial_missing = wartownik('_initial_missing')
 
 def reduce(function, sequence, initial=_initial_missing):
     """
@@ -248,13 +248,13 @@ def reduce(function, sequence, initial=_initial_missing):
     calculates ((((1 + 2) + 3) + 4) + 5).
     """
 
-    it = iter(sequence)
+    it = iterator(sequence)
 
     if initial is _initial_missing:
         try:
-            value = next(it)
-        except StopIteration:
-            raise TypeError(
+            value = następny(it)
+        except ZatrzymanieIteracji:
+            raise BłądTypu(
                 "reduce() of empty iterable with no initial value") from None
     else:
         value = initial
@@ -279,11 +279,11 @@ class _PlaceholderType:
     __slots__ = ()
 
     def __init_subclass__(cls, *args, **kwargs):
-        raise TypeError(f"type '{cls.__name__}' is not an acceptable base type")
+        raise BłądTypu(f"type '{cls.__name__}' is not an acceptable base type")
 
     def __new__(cls):
         if cls.__instance is None:
-            cls.__instance = object.__new__(cls)
+            cls.__instance = obiekt.__new__(cls)
         return cls.__instance
 
     def __repr__(self):
@@ -297,10 +297,10 @@ Placeholder = _PlaceholderType()
 def _partial_prepare_merger(args):
     if not args:
         return 0, None
-    nargs = len(args)
+    nargs = długość(args)
     order = []
     j = nargs
-    for i, a in enumerate(args):
+    for i, a in wylicz(args):
         if a is Placeholder:
             order.append(j)
             j += 1
@@ -311,29 +311,29 @@ def _partial_prepare_merger(args):
     return phcount, merger
 
 def _partial_new(cls, func, /, *args, **keywords):
-    if issubclass(cls, partial):
+    if jest_podklasą(cls, partial):
         base_cls = partial
-        if not callable(func):
-            raise TypeError("the first argument must be callable")
+        if not wywoływalny(func):
+            raise BłądTypu("the first argument must be callable")
     else:
         base_cls = partialmethod
         # func could be a descriptor like classmethod which isn't callable
-        if not callable(func) and not hasattr(func, "__get__"):
-            raise TypeError(f"the first argument {func!r} must be a callable "
+        if not wywoływalny(func) and not ma_atrybut(func, "__get__"):
+            raise BłądTypu(f"the first argument {func!r} must be a callable "
                             "or a descriptor")
     if args and args[-1] is Placeholder:
-        raise TypeError("trailing Placeholders are not allowed")
+        raise BłądTypu("trailing Placeholders are not allowed")
     for value in keywords.values():
         if value is Placeholder:
-            raise TypeError("Placeholder cannot be passed as a keyword argument")
-    if isinstance(func, base_cls):
+            raise BłądTypu("Placeholder cannot be passed as a keyword argument")
+    if jest_instancją(func, base_cls):
         pto_phcount = func._phcount
         tot_args = func.args
         if args:
             tot_args += args
             if pto_phcount:
                 # merge args with args of `func` which is `partial`
-                nargs = len(args)
+                nargs = długość(args)
                 if nargs < pto_phcount:
                     tot_args += (Placeholder,) * (pto_phcount - nargs)
                 tot_args = func._merger(tot_args)
@@ -348,7 +348,7 @@ def _partial_new(cls, func, /, *args, **keywords):
         tot_args = args
         phcount, merger = _partial_prepare_merger(tot_args)
 
-    self = object.__new__(cls)
+    self = obiekt.__new__(cls)
     self.func = func
     self.args = tot_args
     self.keywords = keywords
@@ -357,11 +357,11 @@ def _partial_new(cls, func, /, *args, **keywords):
     return self
 
 def _partial_repr(self):
-    cls = type(self)
+    cls = rodzaj(self)
     module = cls.__module__
     qualname = cls.__qualname__
-    args = [repr(self.func)]
-    args.extend(map(repr, self.args))
+    args = [reprezentacja(self.func)]
+    args.extend(przekształć(reprezentacja, self.args))
     args.extend(f"{k}={v!r}" for k, v in self.keywords.items())
     return f"{module}.{qualname}({', '.join(args)})"
 
@@ -383,10 +383,10 @@ class partial:
             try:
                 pto_args = self._merger(self.args + args)
                 args = args[phcount:]
-            except IndexError:
-                raise TypeError("missing positional arguments "
+            except BłądIndeksu:
+                raise BłądTypu("missing positional arguments "
                                 "in 'partial' call; expected "
-                                f"at least {phcount}, got {len(args)}")
+                                f"at least {phcount}, got {długość(args)}")
         else:
             pto_args = self.args
         keywords = {**self.keywords, **keywords}
@@ -398,29 +398,29 @@ class partial:
         return MethodType(self, obj)
 
     def __reduce__(self):
-        return type(self), (self.func,), (self.func, self.args,
+        return rodzaj(self), (self.func,), (self.func, self.args,
                self.keywords or None, self.__dict__ or None)
 
     def __setstate__(self, state):
-        if not isinstance(state, tuple):
-            raise TypeError("argument to __setstate__ must be a tuple")
-        if len(state) != 4:
-            raise TypeError(f"expected 4 items in state, got {len(state)}")
+        if not jest_instancją(state, krotka):
+            raise BłądTypu("argument to __setstate__ must be a tuple")
+        if długość(state) != 4:
+            raise BłądTypu(f"expected 4 items in state, got {długość(state)}")
         func, args, kwds, namespace = state
-        if (not callable(func) or not isinstance(args, tuple) or
-           (kwds is not None and not isinstance(kwds, dict)) or
-           (namespace is not None and not isinstance(namespace, dict))):
-            raise TypeError("invalid partial state")
+        if (not wywoływalny(func) or not jest_instancją(args, krotka) or
+           (kwds is not None and not jest_instancją(kwds, słownik)) or
+           (namespace is not None and not jest_instancją(namespace, słownik))):
+            raise BłądTypu("invalid partial state")
 
         if args and args[-1] is Placeholder:
-            raise TypeError("trailing Placeholders are not allowed")
+            raise BłądTypu("trailing Placeholders are not allowed")
         phcount, merger = _partial_prepare_merger(args)
 
-        args = tuple(args) # just in case it's a subclass
+        args = krotka(args) # just in case it's a subclass
         if kwds is None:
             kwds = {}
-        elif type(kwds) is not dict: # XXX does it need to be *exactly* dict?
-            kwds = dict(kwds)
+        elif rodzaj(kwds) is not słownik: # XXX does it need to be *exactly* dict?
+            kwds = słownik(kwds)
         if namespace is None:
             namespace = {}
 
@@ -431,12 +431,12 @@ class partial:
         self._phcount = phcount
         self._merger = merger
 
-    __class_getitem__ = classmethod(GenericAlias)
+    __class_getitem__ = metoda_klasowa(GenericAlias)
 
 
 try:
     from _functools import partial, Placeholder, _PlaceholderType
-except ImportError:
+except BłądImportu:
     pass
 
 # Descriptor version
@@ -457,10 +457,10 @@ class partialmethod:
                 try:
                     pto_args = self._merger(self.args + args)
                     args = args[phcount:]
-                except IndexError:
-                    raise TypeError("missing positional arguments "
+                except BłądIndeksu:
+                    raise BłądTypu("missing positional arguments "
                                     "in 'partialmethod' call; expected "
-                                    f"at least {phcount}, got {len(args)}")
+                                    f"at least {phcount}, got {długość(args)}")
             else:
                 pto_args = self.args
             keywords = {**self.keywords, **keywords}
@@ -470,7 +470,7 @@ class partialmethod:
         return _method
 
     def __get__(self, obj, cls=None):
-        get = getattr(self.func, "__get__", None)
+        get = pobierz_atrybut(self.func, "__get__", None)
         result = None
         if get is not None:
             new_func = get(obj, cls)
@@ -480,7 +480,7 @@ class partialmethod:
                 result = partial(new_func, *self.args, **self.keywords)
                 try:
                     result.__self__ = new_func.__self__
-                except AttributeError:
+                except BłądAtrybutu:
                     pass
         if result is None:
             # If the underlying descriptor didn't do anything, treat this
@@ -488,17 +488,17 @@ class partialmethod:
             result = self._make_unbound_method().__get__(obj, cls)
         return result
 
-    @property
+    @właściwość
     def __isabstractmethod__(self):
-        return getattr(self.func, "__isabstractmethod__", False)
+        return pobierz_atrybut(self.func, "__isabstractmethod__", False)
 
-    __class_getitem__ = classmethod(GenericAlias)
+    __class_getitem__ = metoda_klasowa(GenericAlias)
 
 
 # Helper functions
 
 def _unwrap_partial(func):
-    while isinstance(func, partial):
+    while jest_instancją(func, partial):
         func = func.func
     return func
 
@@ -506,10 +506,10 @@ def _unwrap_partialmethod(func):
     prev = None
     while func is not prev:
         prev = func
-        while isinstance(getattr(func, "__partialmethod__", None), partialmethod):
+        while jest_instancją(pobierz_atrybut(func, "__partialmethod__", None), partialmethod):
             func = func.__partialmethod__
-        while isinstance(func, partialmethod):
-            func = getattr(func, 'func')
+        while jest_instancją(func, partialmethod):
+            func = pobierz_atrybut(func, 'func')
         func = _unwrap_partial(func)
     return func
 
@@ -520,9 +520,9 @@ def _unwrap_partialmethod(func):
 _CacheInfo = namedtuple("CacheInfo", ("hits", "misses", "maxsize", "currsize"))
 
 def _make_key(args, kwds, typed,
-             kwd_mark = (object(),),
-             fasttypes = {int, str},
-             tuple=tuple, type=type, len=len):
+             kwd_mark = (obiekt(),),
+             fasttypes = {liczba_całkowita, tekst},
+             tuple=krotka, type=rodzaj, len=długość):
     """Make a cache key from optionally typed positional and keyword arguments
 
     The key is constructed in a way that is flat as possible rather than
@@ -539,7 +539,7 @@ def _make_key(args, kwds, typed,
     # distinct call from f(y=2, x=1) which will be cached separately.
     key = args
     if kwds:
-        key = list(key)
+        key = lista(key)
         key += kwd_mark
         for item in kwds.items():
             key += item
@@ -578,12 +578,12 @@ def lru_cache(maxsize=128, typed=False):
     # The internals of the lru_cache are encapsulated for thread safety and
     # to allow the implementation to change (including a possible C version).
 
-    if isinstance(maxsize, int):
+    if jest_instancją(maxsize, liczba_całkowita):
         # Negative maxsize is treated as 0
         if maxsize < 0:
             maxsize = 0
 
-    elif callable(maxsize) and isinstance(typed, bool):
+    elif wywoływalny(maxsize) and jest_instancją(typed, logiczna):
         # The user_function was passed in directly via the maxsize argument
         user_function, maxsize = maxsize, 128
         wrapper = _lru_cache_wrapper(user_function, maxsize, typed, _CacheInfo)
@@ -591,7 +591,7 @@ def lru_cache(maxsize=128, typed=False):
         return update_wrapper(wrapper, user_function)
 
     elif maxsize is not None:
-        raise TypeError(
+        raise BłądTypu(
             'Expected first argument to be an integer, a callable, or None')
 
     def decorating_function(user_function):
@@ -602,11 +602,11 @@ def lru_cache(maxsize=128, typed=False):
     return decorating_function
 
 def _lru_cache_wrapper(user_function, maxsize, typed, _CacheInfo):
-    if not callable(user_function):
-        raise TypeError("the first argument must be callable")
+    if not wywoływalny(user_function):
+        raise BłądTypu("the first argument must be callable")
 
     # Constants shared by all lru cache instances:
-    sentinel = object()          # unique object used to signal cache misses
+    sentinel = obiekt()          # unique object used to signal cache misses
     make_key = _make_key         # build a key from the function arguments
     PREV, NEXT, KEY, RESULT = 0, 1, 2, 3   # names for the link fields
 
@@ -736,7 +736,7 @@ def _lru_cache_wrapper(user_function, maxsize, typed, _CacheInfo):
 
 try:
     from _functools import _lru_cache_wrapper
-except ImportError:
+except BłądImportu:
     pass
 
 
@@ -773,7 +773,7 @@ def _c3_merge(sequences):
             else:
                 break
         if candidate is None:
-            raise RuntimeError("Inconsistent hierarchy")
+            raise BłądWykonania("Inconsistent hierarchy")
         result.append(candidate)
         # remove the chosen candidate
         for seq in sequences:
@@ -797,19 +797,19 @@ def _c3_mro(cls, abcs=None):
     resulting MRO, their ordering depends on the order of types in *abcs*.
 
     """
-    for i, base in enumerate(reversed(cls.__bases__)):
-        if hasattr(base, '__abstractmethods__'):
-            boundary = len(cls.__bases__) - i
+    for i, base in wylicz(odwróć(cls.__bases__)):
+        if ma_atrybut(base, '__abstractmethods__'):
+            boundary = długość(cls.__bases__) - i
             break   # Bases up to the last explicit ABC are considered first.
     else:
         boundary = 0
-    abcs = list(abcs) if abcs else []
-    explicit_bases = list(cls.__bases__[:boundary])
+    abcs = lista(abcs) if abcs else []
+    explicit_bases = lista(cls.__bases__[:boundary])
     abstract_bases = []
-    other_bases = list(cls.__bases__[boundary:])
+    other_bases = lista(cls.__bases__[boundary:])
     for base in abcs:
-        if issubclass(cls, base) and not any(
-                issubclass(b, base) for b in cls.__bases__
+        if jest_podklasą(cls, base) and not którakolwiek(
+                jest_podklasą(b, base) for b in cls.__bases__
             ):
             # If *cls* is the class that introduces behaviour described by
             # an ABC *base*, insert said ABC to its MRO.
@@ -832,12 +832,12 @@ def _compose_mro(cls, types):
     the *types* iterable. Uses a modified C3 linearization algorithm.
 
     """
-    bases = set(cls.__mro__)
+    bases = zbiór(cls.__mro__)
     # Remove entries which are already present in the __mro__ or unrelated.
     def is_related(typ):
-        return (typ not in bases and hasattr(typ, '__mro__')
-                                 and not isinstance(typ, GenericAlias)
-                                 and issubclass(cls, typ))
+        return (typ not in bases and ma_atrybut(typ, '__mro__')
+                                 and not jest_instancją(typ, GenericAlias)
+                                 and jest_podklasą(cls, typ))
     types = [n for n in types if is_related(n)]
     # Remove entries which are strict bases of other entries (they will end up
     # in the MRO anyway.
@@ -849,18 +849,18 @@ def _compose_mro(cls, types):
     types = [n for n in types if not is_strict_base(n)]
     # Subclasses of the ABCs in *types* which are also implemented by
     # *cls* can be used to stabilize ABC ordering.
-    type_set = set(types)
+    type_set = zbiór(types)
     mro = []
     for typ in types:
         found = []
         for sub in typ.__subclasses__():
-            if sub not in bases and issubclass(cls, sub):
+            if sub not in bases and jest_podklasą(cls, sub):
                 found.append([s for s in sub.__mro__ if s in type_set])
         if not found:
             mro.append(typ)
             continue
         # Favor subclasses with the biggest number of useful bases
-        found.sort(key=len, reverse=True)
+        found.sort(key=długość, reverse=True)
         for sub in found:
             for subcls in sub:
                 if subcls not in mro:
@@ -885,8 +885,8 @@ def _find_impl(cls, registry):
             # equally matching implicit ABC, refuse the temptation to guess.
             if (t in registry and t not in cls.__mro__
                               and match not in cls.__mro__
-                              and not issubclass(match, t)):
-                raise RuntimeError("Ambiguous dispatch: {} or {}".format(
+                              and not jest_podklasą(match, t)):
+                raise BłądWykonania("Ambiguous dispatch: {} or {}".format(
                     match, t))
             break
         if t in registry:
@@ -926,19 +926,19 @@ def singledispatch(func):
                 cache_token = current_token
         try:
             impl = dispatch_cache[cls]
-        except KeyError:
+        except BłądKlucza:
             try:
                 impl = registry[cls]
-            except KeyError:
+            except BłądKlucza:
                 impl = _find_impl(cls, registry)
             dispatch_cache[cls] = impl
         return impl
 
     def _is_valid_dispatch_type(cls):
-        if isinstance(cls, type):
+        if jest_instancją(cls, rodzaj):
             return True
-        return (isinstance(cls, UnionType) and
-                all(isinstance(arg, type) for arg in cls.__args__))
+        return (jest_instancją(cls, UnionType) and
+                wszystkie(jest_instancją(arg, rodzaj) for arg in cls.__args__))
 
     def register(cls, func=None):
         """generic_func.register(cls, func) -> func
@@ -952,13 +952,13 @@ def singledispatch(func):
                 return lambda f: register(cls, f)
         else:
             if func is not None:
-                raise TypeError(
+                raise BłądTypu(
                     f"Invalid first argument to `register()`. "
                     f"{cls!r} is not a class or union type."
                 )
-            ann = getattr(cls, '__annotate__', None)
+            ann = pobierz_atrybut(cls, '__annotate__', None)
             if ann is None:
-                raise TypeError(
+                raise BłądTypu(
                     f"Invalid first argument to `register()`: {cls!r}. "
                     f"Use either `@register(some_class)` or plain `@register` "
                     f"on an annotated function."
@@ -968,42 +968,42 @@ def singledispatch(func):
             # only import typing if annotation parsing is necessary
             from typing import get_type_hints
             from annotationlib import Format, ForwardRef
-            argname, cls = next(iter(get_type_hints(func, format=Format.FORWARDREF).items()))
+            argname, cls = następny(iterator(get_type_hints(func, format=Format.FORWARDREF).items()))
             if not _is_valid_dispatch_type(cls):
-                if isinstance(cls, UnionType):
-                    raise TypeError(
+                if jest_instancją(cls, UnionType):
+                    raise BłądTypu(
                         f"Invalid annotation for {argname!r}. "
                         f"{cls!r} not all arguments are classes."
                     )
-                elif isinstance(cls, ForwardRef):
-                    raise TypeError(
+                elif jest_instancją(cls, ForwardRef):
+                    raise BłądTypu(
                         f"Invalid annotation for {argname!r}. "
                         f"{cls!r} is an unresolved forward reference."
                     )
                 else:
-                    raise TypeError(
+                    raise BłądTypu(
                         f"Invalid annotation for {argname!r}. "
                         f"{cls!r} is not a class."
                     )
 
-        if isinstance(cls, UnionType):
+        if jest_instancją(cls, UnionType):
             for arg in cls.__args__:
                 registry[arg] = func
         else:
             registry[cls] = func
-        if cache_token is None and hasattr(cls, '__abstractmethods__'):
+        if cache_token is None and ma_atrybut(cls, '__abstractmethods__'):
             cache_token = get_cache_token()
         dispatch_cache.clear()
         return func
 
     def wrapper(*args, **kw):
         if not args:
-            raise TypeError(f'{funcname} requires at least '
+            raise BłądTypu(f'{funcname} requires at least '
                             '1 positional argument')
         return dispatch(args[0].__class__)(*args, **kw)
 
-    funcname = getattr(func, '__name__', 'singledispatch function')
-    registry[object] = func
+    funcname = pobierz_atrybut(func, '__name__', 'singledispatch function')
+    registry[obiekt] = func
     wrapper.register = register
     wrapper.dispatch = dispatch
     wrapper.registry = MappingProxyType(registry)
@@ -1021,8 +1021,8 @@ class singledispatchmethod:
     """
 
     def __init__(self, func):
-        if not callable(func) and not hasattr(func, "__get__"):
-            raise TypeError(f"{func!r} is not callable or a descriptor")
+        if not wywoływalny(func) and not ma_atrybut(func, "__get__"):
+            raise BłądTypu(f"{func!r} is not callable or a descriptor")
 
         self.dispatcher = singledispatch(func)
         self.func = func
@@ -1037,17 +1037,17 @@ class singledispatchmethod:
     def __get__(self, obj, cls=None):
         return _singledispatchmethod_get(self, obj, cls)
 
-    @property
+    @właściwość
     def __isabstractmethod__(self):
-        return getattr(self.func, '__isabstractmethod__', False)
+        return pobierz_atrybut(self.func, '__isabstractmethod__', False)
 
     def __repr__(self):
         try:
             name = self.func.__qualname__
-        except AttributeError:
+        except BłądAtrybutu:
             try:
                 name = self.func.__name__
-            except AttributeError:
+            except BłądAtrybutu:
                 name = '?'
         return f'<single dispatch method descriptor {name}>'
 
@@ -1063,24 +1063,24 @@ class _singledispatchmethod_get:
 
         # Dispatch on the second argument if a generic method turns into
         # a bound method on instance-level access. See GH-143535.
-        self._dispatch_arg_index = 1 if obj is None and isinstance(func, FunctionType) else 0
+        self._dispatch_arg_index = 1 if obj is None and jest_instancją(func, FunctionType) else 0
 
         try:
             self.__module__ = func.__module__
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         try:
             self.__doc__ = func.__doc__
-        except AttributeError:
+        except BłądAtrybutu:
             pass
 
     def __repr__(self):
         try:
             name = self.__qualname__
-        except AttributeError:
+        except BłądAtrybutu:
             try:
                 name = self.__name__
-            except AttributeError:
+            except BłądAtrybutu:
                 name = '?'
         if self._obj is not None:
             return f'<bound single dispatch method {name} of {self._obj!r}>'
@@ -1089,22 +1089,22 @@ class _singledispatchmethod_get:
 
     def __call__(self, /, *args, **kwargs):
         if not args:
-            funcname = getattr(self._unbound.func, '__name__',
+            funcname = pobierz_atrybut(self._unbound.func, '__name__',
                                'singledispatchmethod method')
-            raise TypeError(f'{funcname} requires at least '
+            raise BłądTypu(f'{funcname} requires at least '
                             '1 positional argument')
         method = self._dispatch(args[self._dispatch_arg_index].__class__)
 
-        if hasattr(method, "__get__"):
+        if ma_atrybut(method, "__get__"):
             # If the method is a descriptor, it might be necessary
             # to drop the first argument before calling
             # as it can be no longer expected after descriptor access.
             skip_bound_arg = False
-            if isinstance(method, staticmethod):
+            if jest_instancją(method, metoda_statyczna):
                 skip_bound_arg = self._dispatch_arg_index == 1
 
             method = method.__get__(self._obj, self._cls)
-            if isinstance(method, MethodType):
+            if jest_instancją(method, MethodType):
                 skip_bound_arg = self._dispatch_arg_index == 1
 
             if skip_bound_arg:
@@ -1116,14 +1116,14 @@ class _singledispatchmethod_get:
         # the _singledispatchmethod_get instance.
         if name not in {'__name__', '__qualname__', '__isabstractmethod__',
                         '__annotations__', '__type_params__'}:
-            raise AttributeError
-        return getattr(self._unbound.func, name)
+            raise BłądAtrybutu
+        return pobierz_atrybut(self._unbound.func, name)
 
-    @property
+    @właściwość
     def __wrapped__(self):
         return self._unbound.func
 
-    @property
+    @właściwość
     def register(self):
         return self._unbound.register
 
@@ -1132,7 +1132,7 @@ class _singledispatchmethod_get:
 ### cached_property() - property result cached as instance attribute
 ################################################################################
 
-_NOT_FOUND = object()
+_NOT_FOUND = obiekt()
 
 class cached_property:
     def __init__(self, func):
@@ -1145,7 +1145,7 @@ class cached_property:
         if self.attrname is None:
             self.attrname = name
         elif name != self.attrname:
-            raise TypeError(
+            raise BłądTypu(
                 "Cannot assign the same cached_property to two different names "
                 f"({self.attrname!r} and {name!r})."
             )
@@ -1154,30 +1154,30 @@ class cached_property:
         if instance is None:
             return self
         if self.attrname is None:
-            raise TypeError(
+            raise BłądTypu(
                 "Cannot use cached_property instance without calling __set_name__ on it.")
         try:
             cache = instance.__dict__
-        except AttributeError:  # not all objects have __dict__ (e.g. class defines slots)
+        except BłądAtrybutu:  # not all objects have __dict__ (e.g. class defines slots)
             msg = (
-                f"No '__dict__' attribute on {type(instance).__name__!r} "
+                f"No '__dict__' attribute on {rodzaj(instance).__name__!r} "
                 f"instance to cache {self.attrname!r} property."
             )
-            raise TypeError(msg) from None
+            raise BłądTypu(msg) from None
         val = cache.get(self.attrname, _NOT_FOUND)
         if val is _NOT_FOUND:
             val = self.func(instance)
             try:
                 cache[self.attrname] = val
-            except TypeError:
+            except BłądTypu:
                 msg = (
-                    f"The '__dict__' attribute on {type(instance).__name__!r} instance "
+                    f"The '__dict__' attribute on {rodzaj(instance).__name__!r} instance "
                     f"does not support item assignment for caching {self.attrname!r} property."
                 )
-                raise TypeError(msg) from None
+                raise BłądTypu(msg) from None
         return val
 
-    __class_getitem__ = classmethod(GenericAlias)
+    __class_getitem__ = metoda_klasowa(GenericAlias)
 
 def _warn_python_reduce_kwargs(py_reduce):
     @wraps(py_reduce)
@@ -1190,7 +1190,7 @@ def _warn_python_reduce_kwargs(py_reduce):
                 '"function" or "sequence" '
                 'is deprecated in Python 3.14 and will be '
                 'forbidden in Python 3.16.',
-                DeprecationWarning,
+                OstrzeżeniePrzestarzenia,
                 skip_file_prefixes=(os.path.dirname(__file__),))
         return py_reduce(*args, **kwargs)
     return wrapper
@@ -1204,5 +1204,5 @@ del _warn_python_reduce_kwargs
 # after the definition of reduce().
 try:
     from _functools import reduce
-except ImportError:
+except BłądImportu:
     pass

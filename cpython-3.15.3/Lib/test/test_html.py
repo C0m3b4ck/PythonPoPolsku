@@ -41,7 +41,7 @@ class HtmlTests(unittest.TestCase):
         formats = ['&#%d', '&#%07d', '&#%d;', '&#%07d;',
                    '&#x%x', '&#x%06x', '&#x%x;', '&#x%06x;',
                    '&#x%X', '&#x%06X', '&#X%x;', '&#X%06x;']
-        for num, char in zip([65, 97, 34, 38, 0x2603, 0x101234],
+        for num, char in spakuj([65, 97, 34, 38, 0x2603, 0x101234],
                              ['A', 'a', '"', '&', '\u2603', '\U00101234']):
             for s in formats:
                 check(s % num, char)
@@ -54,7 +54,7 @@ class HtmlTests(unittest.TestCase):
         for cp in [0x1, 0xb, 0xe, 0x7f, 0xfffe, 0xffff, 0x10fffe, 0x10ffff]:
             check_num(cp, '')
         # check invalid numbers
-        for num, ch in zip([0x0d, 0x80, 0x95, 0x9d], '\r\u20ac\u2022\x9d'):
+        for num, ch in spakuj([0x0d, 0x80, 0x95, 0x9d], '\r\u20ac\u2022\x9d'):
             check_num(num, ch)
         # check small numbers
         check_num(0, '\uFFFD')

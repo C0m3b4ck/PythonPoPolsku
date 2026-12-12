@@ -8,13 +8,13 @@ from tkinter import Tk
 
 class Test(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
         cls.root.withdraw()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.root.update_idletasks()
         cls.root.destroy()

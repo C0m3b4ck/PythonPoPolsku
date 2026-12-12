@@ -29,16 +29,16 @@ import time
 
 
 def write_tests(filename, tests):
-    with open(filename, "w") as fp:
+    with otwórz(filename, "w") as fp:
         for name in tests:
-            print(name, file=fp)
+            wyświetl(name, file=fp)
         fp.flush()
 
 
 def write_output(filename, tests):
     if not filename:
         return
-    print("Writing %s tests into %s" % (len(tests), filename))
+    wyświetl("Writing %s tests into %s" % (długość(tests), filename))
     write_tests(filename, tests)
     return filename
 
@@ -65,7 +65,7 @@ def list_cases(args):
     exitcode = proc.returncode
     if exitcode:
         cmd = format_shell_args(cmd)
-        print("Failed to list tests: %s failed with exit code %s"
+        wyświetl("Failed to list tests: %s failed with exit code %s"
               % (cmd, exitcode))
         sys.exit(exitcode)
     tests = proc.stdout.splitlines()
@@ -80,7 +80,7 @@ def run_tests(args, tests, huntrleaks=None):
         cmd = python_cmd()
         cmd.extend(['-u', '-m', 'test', '--matchfile', tmp])
         cmd.extend(args.test_args)
-        print("+ %s" % format_shell_args(cmd))
+        wyświetl("+ %s" % format_shell_args(cmd))
 
         sys.stdout.flush()
         sys.stderr.flush()
@@ -99,10 +99,10 @@ def parse_args():
                              'into a file. If not set, run --list-tests')
     parser.add_argument('-o', '--output',
                         help='Result of the bisection')
-    parser.add_argument('-n', '--max-tests', type=int, default=1,
+    parser.add_argument('-n', '--max-tests', type=liczba_całkowita, default=1,
                         help='Maximum number of tests to stop the bisection '
                              '(default: 1)')
-    parser.add_argument('-N', '--max-iter', type=int, default=100,
+    parser.add_argument('-N', '--max-iter', type=liczba_całkowita, default=100,
                         help='Maximum number of bisection iterations '
                              '(default: 100)')
     # FIXME: document that following arguments are test arguments
@@ -116,67 +116,67 @@ def main():
     args = parse_args()
     for opt in ('-w', '--rerun', '--verbose2'):
         if opt in args.test_args:
-            print(f"WARNING: {opt} option should not be used to bisect!")
-            print()
+            wyświetl(f"WARNING: {opt} option should not be used to bisect!")
+            wyświetl()
 
     if args.input:
-        with open(args.input) as fp:
+        with otwórz(args.input) as fp:
             tests = [line.strip() for line in fp]
     else:
         tests = list_cases(args)
 
-    print("Start bisection with %s tests" % len(tests))
-    print("Test arguments: %s" % format_shell_args(args.test_args))
-    print("Bisection will stop when getting %s or less tests "
+    wyświetl("Start bisection with %s tests" % długość(tests))
+    wyświetl("Test arguments: %s" % format_shell_args(args.test_args))
+    wyświetl("Bisection will stop when getting %s or less tests "
           "(-n/--max-tests option), or after %s iterations "
           "(-N/--max-iter option)"
           % (args.max_tests, args.max_iter))
     output = write_output(args.output, tests)
-    print()
+    wyświetl()
 
     start_time = time.monotonic()
     iteration = 1
     try:
-        while len(tests) > args.max_tests and iteration <= args.max_iter:
-            ntest = len(tests)
-            ntest = max(ntest // 2, 1)
+        while długość(tests) > args.max_tests and iteration <= args.max_iter:
+            ntest = długość(tests)
+            ntest = maksimum(ntest // 2, 1)
             subtests = random.sample(tests, ntest)
 
-            print(f"[+] Iteration {iteration}/{args.max_iter}: "
-                  f"run {len(subtests)} tests/{len(tests)}")
-            print()
+            wyświetl(f"[+] Iteration {iteration}/{args.max_iter}: "
+                  f"run {długość(subtests)} tests/{długość(tests)}")
+            wyświetl()
 
             exitcode = run_tests(args, subtests)
 
-            print("ran %s tests/%s" % (ntest, len(tests)))
-            print("exit", exitcode)
+            wyświetl("ran %s tests/%s" % (ntest, długość(tests)))
+            wyświetl("exit", exitcode)
             if exitcode:
-                print("Tests failed: continuing with this subtest")
+                wyświetl("Tests failed: continuing with this subtest")
                 tests = subtests
                 output = write_output(args.output, tests)
             else:
-                print("Tests succeeded: skipping this subtest, trying a new subset")
-            print()
+                wyświetl("Tests succeeded: skipping this subtest, trying a new subset")
+            wyświetl()
             iteration += 1
-    except KeyboardInterrupt:
-        print()
-        print("Bisection interrupted!")
-        print()
+    except PrzerwanieKlawiatury:
+        wyświetl()
+        wyświetl("Bisection interrupted!")
+        wyświetl()
 
-    print("Tests (%s):" % len(tests))
+    wyświetl("Tests (%s):" % długość(tests))
     for test in tests:
-        print("* %s" % test)
-    print()
+        wyświetl("* %s" % test)
+    wyświetl()
 
     if output:
-        print("Output written into %s" % output)
+        wyświetl("Output written into %s" % output)
 
     dt = math.ceil(time.monotonic() - start_time)
-    if len(tests) <= args.max_tests:
-        print("Bisection completed in %s iterations and %s"
+    if długość(tests) <= args.max_tests:
+        wyświetl("Bisection completed in %s iterations and %s"
               % (iteration, datetime.timedelta(seconds=dt)))
     else:
-        print("Bisection failed after %s iterations and %s"
+        wyświetl("Bisection failed after %s iterations and %s"
               % (iteration, datetime.timedelta(seconds=dt)))
         sys.exit(1)
 

@@ -40,10 +40,10 @@ NL = '\n'
 boundaryendRE = re.compile(
     r'(?P<end>--)?(?P<ws>[ \t]*)(?P<linesep>\r\n|\r|\n)?$')
 
-NeedMoreData = object()
+NeedMoreData = obiekt()
 
 
-class BufferedSubFile(object):
+class BufferedSubFile(obiekt):
     """A file-ish object that can have new data loaded into it.
 
     You can also push and pop line-matching predicates onto a stack.  When the
@@ -87,7 +87,7 @@ class BufferedSubFile(object):
         # RFC 2046, section 5.1.2 requires us to recognize outer level
         # boundaries at any level of inner nesting.  Do this, but be sure it's
         # in the order of most to least nested.
-        for ateof in reversed(self._eofstack):
+        for ateof in odwróć(self._eofstack):
             if ateof(line):
                 # We're at the false EOF.  But push the last line back first.
                 self._lines.appendleft(line)
@@ -129,7 +129,7 @@ class BufferedSubFile(object):
     def __next__(self):
         line = self.readline()
         if line == '':
-            raise StopIteration
+            raise ZatrzymanieIteracji
         return line
 
 
@@ -156,7 +156,7 @@ class FeedParser:
             self._factory = _factory
             try:
                 _factory(policy=self.policy)
-            except TypeError:
+            except BłądTypu:
                 # Assume this is an old-style factory
                 self._old_style_factory = True
         self._input = BufferedSubFile()
@@ -178,7 +178,7 @@ class FeedParser:
     def _call_parse(self):
         try:
             self._parse()
-        except StopIteration:
+        except ZatrzymanieIteracji:
             pass
 
     def close(self):
@@ -320,7 +320,7 @@ class FeedParser:
                 self._cur.set_payload(EMPTYSTRING.join(lines))
                 return
             # Make sure a valid content type was specified per RFC 2045:6.4.
-            if (str(self._cur.get('content-transfer-encoding', '8bit')).lower()
+            if (tekst(self._cur.get('content-transfer-encoding', '8bit')).lower()
                     not in ('7bit', '8bit', 'binary')):
                 defect = errors.InvalidMultipartContentTransferEncodingDefect()
                 self.policy.handle_defect(self._cur, defect)
@@ -332,7 +332,7 @@ class FeedParser:
             def boundarymatch(line):
                 if not line.startswith(separator):
                     return None
-                return boundaryendRE.match(line, len(separator))
+                return boundaryendRE.match(line, długość(separator))
             capturing_preamble = True
             preamble = []
             linesep = False
@@ -362,7 +362,7 @@ class FeedParser:
                             lastline = preamble[-1]
                             eolmo = NLCRE_eol.search(lastline)
                             if eolmo:
-                                preamble[-1] = lastline[:-len(eolmo.group(0))]
+                                preamble[-1] = lastline[:-długość(eolmo.group(0))]
                             self._cur.preamble = EMPTYSTRING.join(preamble)
                         capturing_preamble = False
                         self._input.unreadline(line)
@@ -399,14 +399,14 @@ class FeedParser:
                         elif epilogue is not None:
                             mo = NLCRE_eol.search(epilogue)
                             if mo:
-                                end = len(mo.group(0))
+                                end = długość(mo.group(0))
                                 self._last.epilogue = epilogue[:-end]
                     else:
                         payload = self._last._payload
-                        if isinstance(payload, str):
+                        if jest_instancją(payload, tekst):
                             mo = NLCRE_eol.search(payload)
                             if mo:
-                                payload = payload[:-len(mo.group(0))]
+                                payload = payload[:-długość(mo.group(0))]
                                 self._last._payload = payload
                     self._input.pop_eof_matcher()
                     self._pop_message()
@@ -456,7 +456,7 @@ class FeedParser:
                 firstline = epilogue[0]
                 bolmo = NLCRE_bol.match(firstline)
                 if bolmo:
-                    epilogue[0] = firstline[len(bolmo.group(0)):]
+                    epilogue[0] = firstline[długość(bolmo.group(0)):]
             self._cur.epilogue = EMPTYSTRING.join(epilogue)
             return
         # Otherwise, it's some non-multipart type, so the entire rest of the
@@ -473,7 +473,7 @@ class FeedParser:
         # Passed a list of lines that make up the headers for the current msg
         lastheader = ''
         lastvalue = []
-        for lineno, line in enumerate(lines):
+        for lineno, line in wylicz(lines):
             # Check for continuation
             if line[0] in ' \t':
                 if not lastheader:
@@ -494,10 +494,10 @@ class FeedParser:
                     # Strip off the trailing newline
                     mo = NLCRE_eol.search(line)
                     if mo:
-                        line = line[:-len(mo.group(0))]
+                        line = line[:-długość(mo.group(0))]
                     self._cur.set_unixfrom(line)
                     continue
-                elif lineno == len(lines) - 1:
+                elif lineno == długość(lines) - 1:
                     # Something looking like a unix-from at the end - it's
                     # probably the first line of the body, so push back the
                     # line and stop.
@@ -533,4 +533,4 @@ class BytesFeedParser(FeedParser):
     """Like FeedParser, but feed accepts bytes."""
 
     def feed(self, data):
-        super().feed(data.decode('ascii', 'surrogateescape'))
+        nadklasa().feed(data.decode('ascii', 'surrogateescape'))

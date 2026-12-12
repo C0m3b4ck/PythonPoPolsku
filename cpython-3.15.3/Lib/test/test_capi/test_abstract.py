@@ -9,10 +9,10 @@ from _testcapi import PY_SSIZE_T_MIN, PY_SSIZE_T_MAX
 
 NULL = None
 
-class StrSubclass(str):
+class StrSubclass(tekst):
     pass
 
-class BytesSubclass(bytes):
+class BytesSubclass(bajty):
     pass
 
 class WithStr:
@@ -34,15 +34,15 @@ class WithBytes:
         return self.value
 
 class TestObject:
-    @property
+    @właściwość
     def evil(self):
-        raise RuntimeError('do not get evil')
+        raise BłądWykonania('do not get evil')
     @evil.setter
     def evil(self, value):
-        raise RuntimeError('do not set evil')
+        raise BłądWykonania('do not set evil')
     @evil.deleter
     def evil(self):
-        raise RuntimeError('do not del evil')
+        raise BłądWykonania('do not del evil')
 
 class ProxyGetItem:
     def __init__(self, obj):
@@ -70,7 +70,7 @@ def gen():
 
 class CAPITest(unittest.TestCase):
     def assertTypedEqual(self, actual, expected):
-        self.assertIs(type(actual), type(expected))
+        self.assertIs(rodzaj(actual), rodzaj(expected))
         self.assertEqual(actual, expected)
 
     def test_object_str(self):
@@ -120,29 +120,29 @@ class CAPITest(unittest.TestCase):
         self.assertTypedEqual(object_bytes(BytesSubclass(b'abc')), b'abc')
         self.assertTypedEqual(object_bytes(WithBytes(b'abc')), b'abc')
         self.assertTypedEqual(object_bytes(WithBytes(BytesSubclass(b'abc'))), BytesSubclass(b'abc'))
-        self.assertTypedEqual(object_bytes(bytearray(b'abc')), b'abc')
-        self.assertTypedEqual(object_bytes(memoryview(b'abc')), b'abc')
+        self.assertTypedEqual(object_bytes(tablica_bajtów(b'abc')), b'abc')
+        self.assertTypedEqual(object_bytes(widok_pamięci(b'abc')), b'abc')
         self.assertTypedEqual(object_bytes([97, 98, 99]), b'abc')
         self.assertTypedEqual(object_bytes((97, 98, 99)), b'abc')
-        self.assertTypedEqual(object_bytes(iter([97, 98, 99])), b'abc')
-        self.assertRaises(TypeError, object_bytes, WithBytes(bytearray(b'abc')))
-        self.assertRaises(TypeError, object_bytes, WithBytes([97, 98, 99]))
-        self.assertRaises(TypeError, object_bytes, 3)
-        self.assertRaises(TypeError, object_bytes, 'abc')
-        self.assertRaises(TypeError, object_bytes, object())
+        self.assertTypedEqual(object_bytes(iterator([97, 98, 99])), b'abc')
+        self.assertRaises(BłądTypu, object_bytes, WithBytes(tablica_bajtów(b'abc')))
+        self.assertRaises(BłądTypu, object_bytes, WithBytes([97, 98, 99]))
+        self.assertRaises(BłądTypu, object_bytes, 3)
+        self.assertRaises(BłądTypu, object_bytes, 'abc')
+        self.assertRaises(BłądTypu, object_bytes, obiekt())
         self.assertTypedEqual(object_bytes(NULL), b'<NULL>')
 
     def test_object_getattr(self):
         xgetattr = _testlimitedcapi.object_getattr
         obj = TestObject()
         obj.a = 11
-        setattr(obj, '\U0001f40d', 22)
+        ustaw_atrybut(obj, '\U0001f40d', 22)
         self.assertEqual(xgetattr(obj, 'a'), 11)
-        self.assertRaises(AttributeError, xgetattr, obj, 'b')
+        self.assertRaises(BłądAtrybutu, xgetattr, obj, 'b')
         self.assertEqual(xgetattr(obj, '\U0001f40d'), 22)
 
-        self.assertRaises(RuntimeError, xgetattr, obj, 'evil')
-        self.assertRaises(TypeError, xgetattr, obj, 1)
+        self.assertRaises(BłądWykonania, xgetattr, obj, 'evil')
+        self.assertRaises(BłądTypu, xgetattr, obj, 1)
         # CRASHES xgetattr(obj, NULL)
         # CRASHES xgetattr(NULL, 'a')
 
@@ -150,13 +150,13 @@ class CAPITest(unittest.TestCase):
         getattrstring = _testlimitedcapi.object_getattrstring
         obj = TestObject()
         obj.a = 11
-        setattr(obj, '\U0001f40d', 22)
+        ustaw_atrybut(obj, '\U0001f40d', 22)
         self.assertEqual(getattrstring(obj, b'a'), 11)
-        self.assertRaises(AttributeError, getattrstring, obj, b'b')
+        self.assertRaises(BłądAtrybutu, getattrstring, obj, b'b')
         self.assertEqual(getattrstring(obj, '\U0001f40d'.encode()), 22)
 
-        self.assertRaises(RuntimeError, getattrstring, obj, b'evil')
-        self.assertRaises(UnicodeDecodeError, getattrstring, obj, b'\xff')
+        self.assertRaises(BłądWykonania, getattrstring, obj, b'evil')
+        self.assertRaises(BłądDekodowaniaUnicode, getattrstring, obj, b'\xff')
         # CRASHES getattrstring(obj, NULL)
         # CRASHES getattrstring(NULL, b'a')
 
@@ -164,13 +164,13 @@ class CAPITest(unittest.TestCase):
         getoptionalattr = _testcapi.object_getoptionalattr
         obj = TestObject()
         obj.a = 11
-        setattr(obj, '\U0001f40d', 22)
+        ustaw_atrybut(obj, '\U0001f40d', 22)
         self.assertEqual(getoptionalattr(obj, 'a'), 11)
-        self.assertIs(getoptionalattr(obj, 'b'), AttributeError)
+        self.assertIs(getoptionalattr(obj, 'b'), BłądAtrybutu)
         self.assertEqual(getoptionalattr(obj, '\U0001f40d'), 22)
 
-        self.assertRaises(RuntimeError, getoptionalattr, obj, 'evil')
-        self.assertRaises(TypeError, getoptionalattr, obj, 1)
+        self.assertRaises(BłądWykonania, getoptionalattr, obj, 'evil')
+        self.assertRaises(BłądTypu, getoptionalattr, obj, 1)
         # CRASHES getoptionalattr(obj, NULL)
         # CRASHES getoptionalattr(NULL, 'a')
 
@@ -178,13 +178,13 @@ class CAPITest(unittest.TestCase):
         getoptionalattrstring = _testcapi.object_getoptionalattrstring
         obj = TestObject()
         obj.a = 11
-        setattr(obj, '\U0001f40d', 22)
+        ustaw_atrybut(obj, '\U0001f40d', 22)
         self.assertEqual(getoptionalattrstring(obj, b'a'), 11)
-        self.assertIs(getoptionalattrstring(obj, b'b'), AttributeError)
+        self.assertIs(getoptionalattrstring(obj, b'b'), BłądAtrybutu)
         self.assertEqual(getoptionalattrstring(obj, '\U0001f40d'.encode()), 22)
 
-        self.assertRaises(RuntimeError, getoptionalattrstring, obj, b'evil')
-        self.assertRaises(UnicodeDecodeError, getoptionalattrstring, obj, b'\xff')
+        self.assertRaises(BłądWykonania, getoptionalattrstring, obj, b'evil')
+        self.assertRaises(BłądDekodowaniaUnicode, getoptionalattrstring, obj, b'\xff')
         # CRASHES getoptionalattrstring(obj, NULL)
         # CRASHES getoptionalattrstring(NULL, b'a')
 
@@ -192,21 +192,21 @@ class CAPITest(unittest.TestCase):
         xhasattr = _testlimitedcapi.object_hasattr
         obj = TestObject()
         obj.a = 1
-        setattr(obj, '\U0001f40d', 2)
+        ustaw_atrybut(obj, '\U0001f40d', 2)
         self.assertTrue(xhasattr(obj, 'a'))
         self.assertFalse(xhasattr(obj, 'b'))
         self.assertTrue(xhasattr(obj, '\U0001f40d'))
 
         with support.catch_unraisable_exception() as cm:
             self.assertFalse(xhasattr(obj, 'evil'))
-            self.assertEqual(cm.unraisable.exc_type, RuntimeError)
-            self.assertEqual(str(cm.unraisable.exc_value),
+            self.assertEqual(cm.unraisable.exc_type, BłądWykonania)
+            self.assertEqual(tekst(cm.unraisable.exc_value),
                              'do not get evil')
 
         with support.catch_unraisable_exception() as cm:
             self.assertFalse(xhasattr(obj, 1))
-            self.assertEqual(cm.unraisable.exc_type, TypeError)
-            self.assertEqual(str(cm.unraisable.exc_value),
+            self.assertEqual(cm.unraisable.exc_type, BłądTypu)
+            self.assertEqual(tekst(cm.unraisable.exc_value),
                              "attribute name must be string, not 'int'")
 
         # CRASHES xhasattr(obj, NULL)
@@ -216,21 +216,21 @@ class CAPITest(unittest.TestCase):
         hasattrstring = _testlimitedcapi.object_hasattrstring
         obj = TestObject()
         obj.a = 1
-        setattr(obj, '\U0001f40d', 2)
+        ustaw_atrybut(obj, '\U0001f40d', 2)
         self.assertTrue(hasattrstring(obj, b'a'))
         self.assertFalse(hasattrstring(obj, b'b'))
         self.assertTrue(hasattrstring(obj, '\U0001f40d'.encode()))
 
         with support.catch_unraisable_exception() as cm:
             self.assertFalse(hasattrstring(obj, b'evil'))
-            self.assertEqual(cm.unraisable.exc_type, RuntimeError)
-            self.assertEqual(str(cm.unraisable.exc_value),
+            self.assertEqual(cm.unraisable.exc_type, BłądWykonania)
+            self.assertEqual(tekst(cm.unraisable.exc_value),
                              'do not get evil')
 
         with support.catch_unraisable_exception() as cm:
             self.assertFalse(hasattrstring(obj, b'\xff'))
-            self.assertEqual(cm.unraisable.exc_type, UnicodeDecodeError)
-            self.assertRegex(str(cm.unraisable.exc_value),
+            self.assertEqual(cm.unraisable.exc_type, BłądDekodowaniaUnicode)
+            self.assertRegex(tekst(cm.unraisable.exc_value),
                              "'utf-8' codec can't decode")
 
         # CRASHES hasattrstring(obj, NULL)
@@ -240,13 +240,13 @@ class CAPITest(unittest.TestCase):
         xhasattr = _testcapi.object_hasattrwitherror
         obj = TestObject()
         obj.a = 1
-        setattr(obj, '\U0001f40d', 2)
+        ustaw_atrybut(obj, '\U0001f40d', 2)
         self.assertTrue(xhasattr(obj, 'a'))
         self.assertFalse(xhasattr(obj, 'b'))
         self.assertTrue(xhasattr(obj, '\U0001f40d'))
 
-        self.assertRaises(RuntimeError, xhasattr, obj, 'evil')
-        self.assertRaises(TypeError, xhasattr, obj, 1)
+        self.assertRaises(BłądWykonania, xhasattr, obj, 'evil')
+        self.assertRaises(BłądTypu, xhasattr, obj, 1)
         # CRASHES xhasattr(obj, NULL)
         # CRASHES xhasattr(NULL, 'a')
 
@@ -254,13 +254,13 @@ class CAPITest(unittest.TestCase):
         hasattrstring = _testcapi.object_hasattrstringwitherror
         obj = TestObject()
         obj.a = 1
-        setattr(obj, '\U0001f40d', 2)
+        ustaw_atrybut(obj, '\U0001f40d', 2)
         self.assertTrue(hasattrstring(obj, b'a'))
         self.assertFalse(hasattrstring(obj, b'b'))
         self.assertTrue(hasattrstring(obj, '\U0001f40d'.encode()))
 
-        self.assertRaises(RuntimeError, hasattrstring, obj, b'evil')
-        self.assertRaises(UnicodeDecodeError, hasattrstring, obj, b'\xff')
+        self.assertRaises(BłądWykonania, hasattrstring, obj, b'evil')
+        self.assertRaises(BłądDekodowaniaUnicode, hasattrstring, obj, b'\xff')
         # CRASHES hasattrstring(obj, NULL)
         # CRASHES hasattrstring(NULL, b'a')
 
@@ -270,17 +270,17 @@ class CAPITest(unittest.TestCase):
         xsetattr(obj, 'a', 5)
         self.assertEqual(obj.a, 5)
         xsetattr(obj, '\U0001f40d', 8)
-        self.assertEqual(getattr(obj, '\U0001f40d'), 8)
+        self.assertEqual(pobierz_atrybut(obj, '\U0001f40d'), 8)
 
         # PyObject_SetAttr(obj, attr_name, NULL) removes the attribute
         xsetattr(obj, 'a', NULL)
         self.assertNotHasAttr(obj, 'a')
-        self.assertRaises(AttributeError, xsetattr, obj, 'b', NULL)
-        self.assertRaises(RuntimeError, xsetattr, obj, 'evil', NULL)
+        self.assertRaises(BłądAtrybutu, xsetattr, obj, 'b', NULL)
+        self.assertRaises(BłądWykonania, xsetattr, obj, 'evil', NULL)
 
-        self.assertRaises(RuntimeError, xsetattr, obj, 'evil', 'good')
-        self.assertRaises(AttributeError, xsetattr, 42, 'a', 5)
-        self.assertRaises(TypeError, xsetattr, obj, 1, 5)
+        self.assertRaises(BłądWykonania, xsetattr, obj, 'evil', 'good')
+        self.assertRaises(BłądAtrybutu, xsetattr, 42, 'a', 5)
+        self.assertRaises(BłądTypu, xsetattr, obj, 1, 5)
         # CRASHES xsetattr(obj, NULL, 5)
         # CRASHES xsetattr(NULL, 'a', 5)
 
@@ -290,18 +290,18 @@ class CAPITest(unittest.TestCase):
         setattrstring(obj, b'a', 5)
         self.assertEqual(obj.a, 5)
         setattrstring(obj, '\U0001f40d'.encode(), 8)
-        self.assertEqual(getattr(obj, '\U0001f40d'), 8)
+        self.assertEqual(pobierz_atrybut(obj, '\U0001f40d'), 8)
 
         # PyObject_SetAttrString(obj, attr_name, NULL) removes the attribute
         setattrstring(obj, b'a', NULL)
         self.assertNotHasAttr(obj, 'a')
-        self.assertRaises(AttributeError, setattrstring, obj, b'b', NULL)
-        self.assertRaises(RuntimeError, setattrstring, obj, b'evil', NULL)
+        self.assertRaises(BłądAtrybutu, setattrstring, obj, b'b', NULL)
+        self.assertRaises(BłądWykonania, setattrstring, obj, b'evil', NULL)
 
-        self.assertRaises(RuntimeError, setattrstring, obj, b'evil', 'good')
-        self.assertRaises(AttributeError, setattrstring, 42, b'a', 5)
-        self.assertRaises(TypeError, setattrstring, obj, 1, 5)
-        self.assertRaises(UnicodeDecodeError, setattrstring, obj, b'\xff', 5)
+        self.assertRaises(BłądWykonania, setattrstring, obj, b'evil', 'good')
+        self.assertRaises(BłądAtrybutu, setattrstring, 42, b'a', 5)
+        self.assertRaises(BłądTypu, setattrstring, obj, 1, 5)
+        self.assertRaises(BłądDekodowaniaUnicode, setattrstring, obj, b'\xff', 5)
         # CRASHES setattrstring(obj, NULL, 5)
         # CRASHES setattrstring(NULL, b'a', 5)
 
@@ -309,16 +309,16 @@ class CAPITest(unittest.TestCase):
         xdelattr = _testlimitedcapi.object_delattr
         obj = TestObject()
         obj.a = 1
-        setattr(obj, '\U0001f40d', 2)
+        ustaw_atrybut(obj, '\U0001f40d', 2)
         xdelattr(obj, 'a')
         self.assertNotHasAttr(obj, 'a')
-        self.assertRaises(AttributeError, xdelattr, obj, 'b')
+        self.assertRaises(BłądAtrybutu, xdelattr, obj, 'b')
         xdelattr(obj, '\U0001f40d')
         self.assertNotHasAttr(obj, '\U0001f40d')
 
-        self.assertRaises(AttributeError, xdelattr, 42, 'numerator')
-        self.assertRaises(RuntimeError, xdelattr, obj, 'evil')
-        self.assertRaises(TypeError, xdelattr, obj, 1)
+        self.assertRaises(BłądAtrybutu, xdelattr, 42, 'numerator')
+        self.assertRaises(BłądWykonania, xdelattr, obj, 'evil')
+        self.assertRaises(BłądTypu, xdelattr, obj, 1)
         # CRASHES xdelattr(obj, NULL)
         # CRASHES xdelattr(NULL, 'a')
 
@@ -326,16 +326,16 @@ class CAPITest(unittest.TestCase):
         delattrstring = _testlimitedcapi.object_delattrstring
         obj = TestObject()
         obj.a = 1
-        setattr(obj, '\U0001f40d', 2)
+        ustaw_atrybut(obj, '\U0001f40d', 2)
         delattrstring(obj, b'a')
         self.assertNotHasAttr(obj, 'a')
-        self.assertRaises(AttributeError, delattrstring, obj, b'b')
+        self.assertRaises(BłądAtrybutu, delattrstring, obj, b'b')
         delattrstring(obj, '\U0001f40d'.encode())
         self.assertNotHasAttr(obj, '\U0001f40d')
 
-        self.assertRaises(AttributeError, delattrstring, 42, b'numerator')
-        self.assertRaises(RuntimeError, delattrstring, obj, b'evil')
-        self.assertRaises(UnicodeDecodeError, delattrstring, obj, b'\xff')
+        self.assertRaises(BłądAtrybutu, delattrstring, 42, b'numerator')
+        self.assertRaises(BłądWykonania, delattrstring, obj, b'evil')
+        self.assertRaises(BłądDekodowaniaUnicode, delattrstring, obj, b'\xff')
         # CRASHES delattrstring(obj, NULL)
         # CRASHES delattrstring(NULL, b'a')
 
@@ -348,7 +348,7 @@ class CAPITest(unittest.TestCase):
         self.assertTrue(check('abc'))
         self.assertTrue(check(b'abc'))
         self.assertFalse(check(42))
-        self.assertFalse(check(object()))
+        self.assertFalse(check(obiekt()))
         self.assertFalse(check(NULL))
 
     def test_mapping_size(self):
@@ -359,69 +359,69 @@ class CAPITest(unittest.TestCase):
             self.assertEqual(size('abc'), 3)
             self.assertEqual(size(b'abc'), 3)
 
-            self.assertRaises(TypeError, size, 42)
-            self.assertRaises(TypeError, size, object())
-            self.assertRaises(SystemError, size, NULL)
+            self.assertRaises(BłądTypu, size, 42)
+            self.assertRaises(BłądTypu, size, obiekt())
+            self.assertRaises(BłądSystemowy, size, NULL)
 
     def test_object_getitem(self):
         getitem = _testlimitedcapi.object_getitem
         dct = {'a': 1, '\U0001f40d': 2}
         self.assertEqual(getitem(dct, 'a'), 1)
-        self.assertRaises(KeyError, getitem, dct, 'b')
+        self.assertRaises(BłądKlucza, getitem, dct, 'b')
         self.assertEqual(getitem(dct, '\U0001f40d'), 2)
 
         dct2 = ProxyGetItem(dct)
         self.assertEqual(getitem(dct2, 'a'), 1)
-        self.assertRaises(KeyError, getitem, dct2, 'b')
+        self.assertRaises(BłądKlucza, getitem, dct2, 'b')
 
         self.assertEqual(getitem(['a', 'b', 'c'], 1), 'b')
 
-        self.assertRaises(TypeError, getitem, 42, 'a')
-        self.assertRaises(TypeError, getitem, {}, [])  # unhashable
-        self.assertRaises(SystemError, getitem, {}, NULL)
-        self.assertRaises(IndexError, getitem, [], 1)
-        self.assertRaises(TypeError, getitem, [], 'a')
-        self.assertRaises(SystemError, getitem, NULL, 'a')
+        self.assertRaises(BłądTypu, getitem, 42, 'a')
+        self.assertRaises(BłądTypu, getitem, {}, [])  # unhashable
+        self.assertRaises(BłądSystemowy, getitem, {}, NULL)
+        self.assertRaises(BłądIndeksu, getitem, [], 1)
+        self.assertRaises(BłądTypu, getitem, [], 'a')
+        self.assertRaises(BłądSystemowy, getitem, NULL, 'a')
 
     def test_mapping_getitemstring(self):
         getitemstring = _testlimitedcapi.mapping_getitemstring
         dct = {'a': 1, '\U0001f40d': 2}
         self.assertEqual(getitemstring(dct, b'a'), 1)
-        self.assertRaises(KeyError, getitemstring, dct, b'b')
+        self.assertRaises(BłądKlucza, getitemstring, dct, b'b')
         self.assertEqual(getitemstring(dct, '\U0001f40d'.encode()), 2)
 
         dct2 = ProxyGetItem(dct)
         self.assertEqual(getitemstring(dct2, b'a'), 1)
-        self.assertRaises(KeyError, getitemstring, dct2, b'b')
+        self.assertRaises(BłądKlucza, getitemstring, dct2, b'b')
 
-        self.assertRaises(TypeError, getitemstring, 42, b'a')
-        self.assertRaises(UnicodeDecodeError, getitemstring, {}, b'\xff')
-        self.assertRaises(SystemError, getitemstring, {}, NULL)
-        self.assertRaises(TypeError, getitemstring, [], b'a')
-        self.assertRaises(SystemError, getitemstring, NULL, b'a')
+        self.assertRaises(BłądTypu, getitemstring, 42, b'a')
+        self.assertRaises(BłądDekodowaniaUnicode, getitemstring, {}, b'\xff')
+        self.assertRaises(BłądSystemowy, getitemstring, {}, NULL)
+        self.assertRaises(BłądTypu, getitemstring, [], b'a')
+        self.assertRaises(BłądSystemowy, getitemstring, NULL, b'a')
 
     def test_mapping_getoptionalitem(self):
         getitem = _testcapi.mapping_getoptionalitem
         dct = {'a': 1, '\U0001f40d': 2}
         self.assertEqual(getitem(dct, 'a'), 1)
-        self.assertEqual(getitem(dct, 'b'), KeyError)
+        self.assertEqual(getitem(dct, 'b'), BłądKlucza)
         self.assertEqual(getitem(dct, '\U0001f40d'), 2)
 
         dct2 = ProxyGetItem(dct)
         self.assertEqual(getitem(dct2, 'a'), 1)
-        self.assertEqual(getitem(dct2, 'b'), KeyError)
+        self.assertEqual(getitem(dct2, 'b'), BłądKlucza)
 
-        frozendct = frozendict(dct)
+        frozendct = słownik_stały(dct)
         self.assertEqual(getitem(frozendct, 'a'), 1)
-        self.assertEqual(getitem(frozendct, 'b'), KeyError)
+        self.assertEqual(getitem(frozendct, 'b'), BłądKlucza)
         self.assertEqual(getitem(frozendct, '\U0001f40d'), 2)
 
         self.assertEqual(getitem(['a', 'b', 'c'], 1), 'b')
 
-        self.assertRaises(TypeError, getitem, 42, 'a')
-        self.assertRaises(TypeError, getitem, {}, [])  # unhashable
-        self.assertRaises(IndexError, getitem, [], 1)
-        self.assertRaises(TypeError, getitem, [], 'a')
+        self.assertRaises(BłądTypu, getitem, 42, 'a')
+        self.assertRaises(BłądTypu, getitem, {}, [])  # unhashable
+        self.assertRaises(BłądIndeksu, getitem, [], 1)
+        self.assertRaises(BłądTypu, getitem, [], 'a')
         # CRASHES getitem({}, NULL)
         # CRASHES getitem(NULL, 'a')
 
@@ -429,22 +429,22 @@ class CAPITest(unittest.TestCase):
         getitemstring = _testcapi.mapping_getoptionalitemstring
         dct = {'a': 1, '\U0001f40d': 2}
         self.assertEqual(getitemstring(dct, b'a'), 1)
-        self.assertEqual(getitemstring(dct, b'b'), KeyError)
+        self.assertEqual(getitemstring(dct, b'b'), BłądKlucza)
         self.assertEqual(getitemstring(dct, '\U0001f40d'.encode()), 2)
 
         dct2 = ProxyGetItem(dct)
         self.assertEqual(getitemstring(dct2, b'a'), 1)
-        self.assertEqual(getitemstring(dct2, b'b'), KeyError)
+        self.assertEqual(getitemstring(dct2, b'b'), BłądKlucza)
 
-        frozendct = frozendict(dct)
+        frozendct = słownik_stały(dct)
         self.assertEqual(getitemstring(frozendct, 'a'), 1)
-        self.assertEqual(getitemstring(frozendct, 'b'), KeyError)
+        self.assertEqual(getitemstring(frozendct, 'b'), BłądKlucza)
         self.assertEqual(getitemstring(frozendct, '\U0001f40d'.encode()), 2)
 
-        self.assertRaises(TypeError, getitemstring, 42, b'a')
-        self.assertRaises(UnicodeDecodeError, getitemstring, {}, b'\xff')
-        self.assertRaises(SystemError, getitemstring, {}, NULL)
-        self.assertRaises(TypeError, getitemstring, [], b'a')
+        self.assertRaises(BłądTypu, getitemstring, 42, b'a')
+        self.assertRaises(BłądDekodowaniaUnicode, getitemstring, {}, b'\xff')
+        self.assertRaises(BłądSystemowy, getitemstring, {}, NULL)
+        self.assertRaises(BłądTypu, getitemstring, [], b'a')
         # CRASHES getitemstring(NULL, b'a')
 
     def test_mapping_haskey(self):
@@ -462,39 +462,39 @@ class CAPITest(unittest.TestCase):
 
         with support.catch_unraisable_exception() as cm:
             self.assertFalse(haskey(42, 'a'))
-            self.assertEqual(cm.unraisable.exc_type, TypeError)
-            self.assertEqual(str(cm.unraisable.exc_value),
+            self.assertEqual(cm.unraisable.exc_type, BłądTypu)
+            self.assertEqual(tekst(cm.unraisable.exc_value),
                              "'int' object is not subscriptable")
 
         with support.catch_unraisable_exception() as cm:
             self.assertFalse(haskey({}, []))
-            self.assertEqual(cm.unraisable.exc_type, TypeError)
-            self.assertEqual(str(cm.unraisable.exc_value),
+            self.assertEqual(cm.unraisable.exc_type, BłądTypu)
+            self.assertEqual(tekst(cm.unraisable.exc_value),
                              "cannot use 'list' as a dict key "
                              "(unhashable type: 'list')")
 
         with support.catch_unraisable_exception() as cm:
             self.assertFalse(haskey([], 1))
-            self.assertEqual(cm.unraisable.exc_type, IndexError)
-            self.assertEqual(str(cm.unraisable.exc_value),
+            self.assertEqual(cm.unraisable.exc_type, BłądIndeksu)
+            self.assertEqual(tekst(cm.unraisable.exc_value),
                              'list index out of range')
 
         with support.catch_unraisable_exception() as cm:
             self.assertFalse(haskey([], 'a'))
-            self.assertEqual(cm.unraisable.exc_type, TypeError)
-            self.assertEqual(str(cm.unraisable.exc_value),
+            self.assertEqual(cm.unraisable.exc_type, BłądTypu)
+            self.assertEqual(tekst(cm.unraisable.exc_value),
                              'list indices must be integers or slices, not str')
 
         with support.catch_unraisable_exception() as cm:
             self.assertFalse(haskey({}, NULL))
-            self.assertEqual(cm.unraisable.exc_type, SystemError)
-            self.assertEqual(str(cm.unraisable.exc_value),
+            self.assertEqual(cm.unraisable.exc_type, BłądSystemowy)
+            self.assertEqual(tekst(cm.unraisable.exc_value),
                              'null argument to internal routine')
 
         with support.catch_unraisable_exception() as cm:
             self.assertFalse(haskey(NULL, 'a'))
-            self.assertEqual(cm.unraisable.exc_type, SystemError)
-            self.assertEqual(str(cm.unraisable.exc_value),
+            self.assertEqual(cm.unraisable.exc_type, BłądSystemowy)
+            self.assertEqual(tekst(cm.unraisable.exc_value),
                              'null argument to internal routine')
 
     def test_mapping_haskeystring(self):
@@ -510,32 +510,32 @@ class CAPITest(unittest.TestCase):
 
         with support.catch_unraisable_exception() as cm:
             self.assertFalse(haskeystring(42, b'a'))
-            self.assertEqual(cm.unraisable.exc_type, TypeError)
-            self.assertEqual(str(cm.unraisable.exc_value),
+            self.assertEqual(cm.unraisable.exc_type, BłądTypu)
+            self.assertEqual(tekst(cm.unraisable.exc_value),
                              "'int' object is not subscriptable")
 
         with support.catch_unraisable_exception() as cm:
             self.assertFalse(haskeystring({}, b'\xff'))
-            self.assertEqual(cm.unraisable.exc_type, UnicodeDecodeError)
-            self.assertRegex(str(cm.unraisable.exc_value),
+            self.assertEqual(cm.unraisable.exc_type, BłądDekodowaniaUnicode)
+            self.assertRegex(tekst(cm.unraisable.exc_value),
                              "'utf-8' codec can't decode")
 
         with support.catch_unraisable_exception() as cm:
             self.assertFalse(haskeystring({}, NULL))
-            self.assertEqual(cm.unraisable.exc_type, SystemError)
-            self.assertEqual(str(cm.unraisable.exc_value),
+            self.assertEqual(cm.unraisable.exc_type, BłądSystemowy)
+            self.assertEqual(tekst(cm.unraisable.exc_value),
                              "null argument to internal routine")
 
         with support.catch_unraisable_exception() as cm:
             self.assertFalse(haskeystring([], b'a'))
-            self.assertEqual(cm.unraisable.exc_type, TypeError)
-            self.assertEqual(str(cm.unraisable.exc_value),
+            self.assertEqual(cm.unraisable.exc_type, BłądTypu)
+            self.assertEqual(tekst(cm.unraisable.exc_value),
                              'list indices must be integers or slices, not str')
 
         with support.catch_unraisable_exception() as cm:
             self.assertFalse(haskeystring(NULL, b'a'))
-            self.assertEqual(cm.unraisable.exc_type, SystemError)
-            self.assertEqual(str(cm.unraisable.exc_value),
+            self.assertEqual(cm.unraisable.exc_type, BłądSystemowy)
+            self.assertEqual(tekst(cm.unraisable.exc_value),
                              "null argument to internal routine")
 
     def test_mapping_haskeywitherror(self):
@@ -551,10 +551,10 @@ class CAPITest(unittest.TestCase):
 
         self.assertTrue(haskey(['a', 'b', 'c'], 1))
 
-        self.assertRaises(TypeError, haskey, 42, 'a')
-        self.assertRaises(TypeError, haskey, {}, [])  # unhashable
-        self.assertRaises(IndexError, haskey, [], 1)
-        self.assertRaises(TypeError, haskey, [], 'a')
+        self.assertRaises(BłądTypu, haskey, 42, 'a')
+        self.assertRaises(BłądTypu, haskey, {}, [])  # unhashable
+        self.assertRaises(BłądIndeksu, haskey, [], 1)
+        self.assertRaises(BłądTypu, haskey, [], 'a')
 
         # CRASHES haskey({}, NULL))
         # CRASHES haskey(NULL, 'a'))
@@ -570,10 +570,10 @@ class CAPITest(unittest.TestCase):
         self.assertTrue(haskeystring(dct2, b'a'))
         self.assertFalse(haskeystring(dct2, b'b'))
 
-        self.assertRaises(TypeError, haskeystring, 42, b'a')
-        self.assertRaises(UnicodeDecodeError, haskeystring, {}, b'\xff')
-        self.assertRaises(SystemError, haskeystring, {}, NULL)
-        self.assertRaises(TypeError, haskeystring, [], b'a')
+        self.assertRaises(BłądTypu, haskeystring, 42, b'a')
+        self.assertRaises(BłądDekodowaniaUnicode, haskeystring, {}, b'\xff')
+        self.assertRaises(BłądSystemowy, haskeystring, {}, NULL)
+        self.assertRaises(BłądTypu, haskeystring, [], b'a')
         # CRASHES haskeystring(NULL, b'a')
 
     def test_object_setitem(self):
@@ -593,14 +593,14 @@ class CAPITest(unittest.TestCase):
         setitem(lst, 1, 'x')
         self.assertEqual(lst, ['a', 'x', 'c'])
 
-        self.assertRaises(TypeError, setitem, 42, 'a', 5)
-        self.assertRaises(TypeError, setitem, {}, [], 5)  # unhashable
-        self.assertRaises(SystemError, setitem, {}, NULL, 5)
-        self.assertRaises(SystemError, setitem, {}, 'a', NULL)
-        self.assertRaises(IndexError, setitem, [], 1, 5)
-        self.assertRaises(TypeError, setitem, [], 'a', 5)
-        self.assertRaises(TypeError, setitem, (), 1, 5)
-        self.assertRaises(SystemError, setitem, NULL, 'a', 5)
+        self.assertRaises(BłądTypu, setitem, 42, 'a', 5)
+        self.assertRaises(BłądTypu, setitem, {}, [], 5)  # unhashable
+        self.assertRaises(BłądSystemowy, setitem, {}, NULL, 5)
+        self.assertRaises(BłądSystemowy, setitem, {}, 'a', NULL)
+        self.assertRaises(BłądIndeksu, setitem, [], 1, 5)
+        self.assertRaises(BłądTypu, setitem, [], 'a', 5)
+        self.assertRaises(BłądTypu, setitem, (), 1, 5)
+        self.assertRaises(BłądSystemowy, setitem, NULL, 'a', 5)
 
     def test_mapping_setitemstring(self):
         setitemstring = _testlimitedcapi.mapping_setitemstring
@@ -615,19 +615,19 @@ class CAPITest(unittest.TestCase):
         setitemstring(dct2, b'a', 5)
         self.assertEqual(dct, {'a': 5})
 
-        self.assertRaises(TypeError, setitemstring, 42, b'a', 5)
-        self.assertRaises(UnicodeDecodeError, setitemstring, {}, b'\xff', 5)
-        self.assertRaises(SystemError, setitemstring, {}, NULL, 5)
-        self.assertRaises(SystemError, setitemstring, {}, b'a', NULL)
-        self.assertRaises(TypeError, setitemstring, [], b'a', 5)
-        self.assertRaises(SystemError, setitemstring, NULL, b'a', 5)
+        self.assertRaises(BłądTypu, setitemstring, 42, b'a', 5)
+        self.assertRaises(BłądDekodowaniaUnicode, setitemstring, {}, b'\xff', 5)
+        self.assertRaises(BłądSystemowy, setitemstring, {}, NULL, 5)
+        self.assertRaises(BłądSystemowy, setitemstring, {}, b'a', NULL)
+        self.assertRaises(BłądTypu, setitemstring, [], b'a', 5)
+        self.assertRaises(BłądSystemowy, setitemstring, NULL, b'a', 5)
 
     def test_object_delitem(self):
         for delitem in _testlimitedcapi.object_delitem, _testlimitedcapi.mapping_delitem:
             dct = {'a': 1, 'c': 2, '\U0001f40d': 3}
             delitem(dct, 'a')
             self.assertEqual(dct, {'c': 2, '\U0001f40d': 3})
-            self.assertRaises(KeyError, delitem, dct, 'b')
+            self.assertRaises(BłądKlucza, delitem, dct, 'b')
             delitem(dct, '\U0001f40d')
             self.assertEqual(dct, {'c': 2})
 
@@ -635,25 +635,25 @@ class CAPITest(unittest.TestCase):
             dct2 = ProxyDelItem(dct)
             delitem(dct2, 'a')
             self.assertEqual(dct, {'c': 2})
-            self.assertRaises(KeyError, delitem, dct2, 'b')
+            self.assertRaises(BłądKlucza, delitem, dct2, 'b')
 
             lst = ['a', 'b', 'c']
             delitem(lst, 1)
             self.assertEqual(lst, ['a', 'c'])
 
-            self.assertRaises(TypeError, delitem, 42, 'a')
-            self.assertRaises(TypeError, delitem, {}, [])  # unhashable
-            self.assertRaises(SystemError, delitem, {}, NULL)
-            self.assertRaises(IndexError, delitem, [], 1)
-            self.assertRaises(TypeError, delitem, [], 'a')
-            self.assertRaises(SystemError, delitem, NULL, 'a')
+            self.assertRaises(BłądTypu, delitem, 42, 'a')
+            self.assertRaises(BłądTypu, delitem, {}, [])  # unhashable
+            self.assertRaises(BłądSystemowy, delitem, {}, NULL)
+            self.assertRaises(BłądIndeksu, delitem, [], 1)
+            self.assertRaises(BłądTypu, delitem, [], 'a')
+            self.assertRaises(BłądSystemowy, delitem, NULL, 'a')
 
     def test_mapping_delitemstring(self):
         delitemstring = _testlimitedcapi.mapping_delitemstring
         dct = {'a': 1, 'c': 2, '\U0001f40d': 3}
         delitemstring(dct, b'a')
         self.assertEqual(dct, {'c': 2, '\U0001f40d': 3})
-        self.assertRaises(KeyError, delitemstring, dct, b'b')
+        self.assertRaises(BłądKlucza, delitemstring, dct, b'b')
         delitemstring(dct, '\U0001f40d'.encode())
         self.assertEqual(dct, {'c': 2})
 
@@ -661,53 +661,53 @@ class CAPITest(unittest.TestCase):
         dct2 = ProxyDelItem(dct)
         delitemstring(dct2, b'a')
         self.assertEqual(dct, {'c': 2})
-        self.assertRaises(KeyError, delitemstring, dct2, b'b')
+        self.assertRaises(BłądKlucza, delitemstring, dct2, b'b')
 
-        self.assertRaises(TypeError, delitemstring, 42, b'a')
-        self.assertRaises(UnicodeDecodeError, delitemstring, {}, b'\xff')
-        self.assertRaises(SystemError, delitemstring, {}, NULL)
-        self.assertRaises(TypeError, delitemstring, [], b'a')
-        self.assertRaises(SystemError, delitemstring, NULL, b'a')
+        self.assertRaises(BłądTypu, delitemstring, 42, b'a')
+        self.assertRaises(BłądDekodowaniaUnicode, delitemstring, {}, b'\xff')
+        self.assertRaises(BłądSystemowy, delitemstring, {}, NULL)
+        self.assertRaises(BłądTypu, delitemstring, [], b'a')
+        self.assertRaises(BłądSystemowy, delitemstring, NULL, b'a')
 
     def test_mapping_keys_valuesitems(self):
-        class Mapping1(dict):
+        class Mapping1(słownik):
             def keys(self):
-                return list(super().keys())
+                return lista(nadklasa().keys())
             def values(self):
-                return list(super().values())
+                return lista(nadklasa().values())
             def items(self):
-                return list(super().items())
-        class Mapping2(dict):
+                return lista(nadklasa().items())
+        class Mapping2(słownik):
             def keys(self):
-                return tuple(super().keys())
+                return krotka(nadklasa().keys())
             def values(self):
-                return tuple(super().values())
+                return krotka(nadklasa().values())
             def items(self):
-                return tuple(super().items())
+                return krotka(nadklasa().items())
         dict_obj = {'foo': 1, 'bar': 2, 'spam': 3}
 
         for mapping in [{}, OrderedDict(), Mapping1(), Mapping2(),
-                        frozendict(),
+                        słownik_stały(),
                         dict_obj, OrderedDict(dict_obj),
                         Mapping1(dict_obj), Mapping2(dict_obj),
-                        frozendict(dict_obj)]:
+                        słownik_stały(dict_obj)]:
             self.assertListEqual(_testlimitedcapi.mapping_keys(mapping),
-                                 list(mapping.keys()))
+                                 lista(mapping.keys()))
             self.assertListEqual(_testlimitedcapi.mapping_values(mapping),
-                                 list(mapping.values()))
+                                 lista(mapping.values()))
             self.assertListEqual(_testlimitedcapi.mapping_items(mapping),
-                                 list(mapping.items()))
+                                 lista(mapping.items()))
 
     def test_mapping_keys_valuesitems_bad_arg(self):
-        self.assertRaises(AttributeError, _testlimitedcapi.mapping_keys, object())
-        self.assertRaises(AttributeError, _testlimitedcapi.mapping_values, object())
-        self.assertRaises(AttributeError, _testlimitedcapi.mapping_items, object())
-        self.assertRaises(AttributeError, _testlimitedcapi.mapping_keys, [])
-        self.assertRaises(AttributeError, _testlimitedcapi.mapping_values, [])
-        self.assertRaises(AttributeError, _testlimitedcapi.mapping_items, [])
-        self.assertRaises(SystemError, _testlimitedcapi.mapping_keys, NULL)
-        self.assertRaises(SystemError, _testlimitedcapi.mapping_values, NULL)
-        self.assertRaises(SystemError, _testlimitedcapi.mapping_items, NULL)
+        self.assertRaises(BłądAtrybutu, _testlimitedcapi.mapping_keys, obiekt())
+        self.assertRaises(BłądAtrybutu, _testlimitedcapi.mapping_values, obiekt())
+        self.assertRaises(BłądAtrybutu, _testlimitedcapi.mapping_items, obiekt())
+        self.assertRaises(BłądAtrybutu, _testlimitedcapi.mapping_keys, [])
+        self.assertRaises(BłądAtrybutu, _testlimitedcapi.mapping_values, [])
+        self.assertRaises(BłądAtrybutu, _testlimitedcapi.mapping_items, [])
+        self.assertRaises(BłądSystemowy, _testlimitedcapi.mapping_keys, NULL)
+        self.assertRaises(BłądSystemowy, _testlimitedcapi.mapping_values, NULL)
+        self.assertRaises(BłądSystemowy, _testlimitedcapi.mapping_items, NULL)
 
         class BadMapping:
             def keys(self):
@@ -717,9 +717,9 @@ class CAPITest(unittest.TestCase):
             def items(self):
                 return None
         bad_mapping = BadMapping()
-        self.assertRaises(TypeError, _testlimitedcapi.mapping_keys, bad_mapping)
-        self.assertRaises(TypeError, _testlimitedcapi.mapping_values, bad_mapping)
-        self.assertRaises(TypeError, _testlimitedcapi.mapping_items, bad_mapping)
+        self.assertRaises(BłądTypu, _testlimitedcapi.mapping_keys, bad_mapping)
+        self.assertRaises(BłądTypu, _testlimitedcapi.mapping_values, bad_mapping)
+        self.assertRaises(BłądTypu, _testlimitedcapi.mapping_items, bad_mapping)
 
     def test_sequence_check(self):
         check = _testlimitedcapi.sequence_check
@@ -729,7 +729,7 @@ class CAPITest(unittest.TestCase):
         self.assertTrue(check('abc'))
         self.assertTrue(check(b'abc'))
         self.assertFalse(check(42))
-        self.assertFalse(check(object()))
+        self.assertFalse(check(obiekt()))
         # CRASHES check(NULL)
 
     def test_sequence_size(self):
@@ -739,36 +739,36 @@ class CAPITest(unittest.TestCase):
             self.assertEqual(size('abc'), 3)
             self.assertEqual(size(b'abc'), 3)
 
-            self.assertRaises(TypeError, size, {})
-            self.assertRaises(TypeError, size, 42)
-            self.assertRaises(TypeError, size, object())
-            self.assertRaises(SystemError, size, NULL)
+            self.assertRaises(BłądTypu, size, {})
+            self.assertRaises(BłądTypu, size, 42)
+            self.assertRaises(BłądTypu, size, obiekt())
+            self.assertRaises(BłądSystemowy, size, NULL)
 
     def test_sequence_getitem(self):
         getitem = _testlimitedcapi.sequence_getitem
         lst = ['a', 'b', 'c']
         self.assertEqual(getitem(lst, 1), 'b')
         self.assertEqual(getitem(lst, -1), 'c')
-        self.assertRaises(IndexError, getitem, lst, 3)
-        self.assertRaises(IndexError, getitem, lst, PY_SSIZE_T_MAX)
-        self.assertRaises(IndexError, getitem, lst, PY_SSIZE_T_MIN)
+        self.assertRaises(BłądIndeksu, getitem, lst, 3)
+        self.assertRaises(BłądIndeksu, getitem, lst, PY_SSIZE_T_MAX)
+        self.assertRaises(BłądIndeksu, getitem, lst, PY_SSIZE_T_MIN)
 
-        self.assertRaises(TypeError, getitem, 42, 1)
-        self.assertRaises(TypeError, getitem, {}, 1)
-        self.assertRaises(SystemError, getitem, NULL, 1)
+        self.assertRaises(BłądTypu, getitem, 42, 1)
+        self.assertRaises(BłądTypu, getitem, {}, 1)
+        self.assertRaises(BłądSystemowy, getitem, NULL, 1)
 
     def test_sequence_concat(self):
         concat = _testlimitedcapi.sequence_concat
         self.assertEqual(concat(['a', 'b'], [1, 2]), ['a', 'b', 1, 2])
         self.assertEqual(concat(('a', 'b'), (1, 2)), ('a', 'b', 1, 2))
 
-        self.assertRaises(TypeError, concat, [], ())
-        self.assertRaises(TypeError, concat, (), [])
-        self.assertRaises(TypeError, concat, [], 42)
-        self.assertRaises(TypeError, concat, 42, [])
-        self.assertRaises(TypeError, concat, 42, 43)
-        self.assertRaises(SystemError, concat, [], NULL)
-        self.assertRaises(SystemError, concat, NULL, [])
+        self.assertRaises(BłądTypu, concat, [], ())
+        self.assertRaises(BłądTypu, concat, (), [])
+        self.assertRaises(BłądTypu, concat, [], 42)
+        self.assertRaises(BłądTypu, concat, 42, [])
+        self.assertRaises(BłądTypu, concat, 42, 43)
+        self.assertRaises(BłądSystemowy, concat, [], NULL)
+        self.assertRaises(BłądSystemowy, concat, NULL, [])
 
     def test_sequence_repeat(self):
         repeat = _testlimitedcapi.sequence_repeat
@@ -778,11 +778,11 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(repeat(['a', 'b'], -1), [])
         self.assertEqual(repeat(['a', 'b'], PY_SSIZE_T_MIN), [])
         self.assertEqual(repeat([], PY_SSIZE_T_MAX), [])
-        self.assertRaises(MemoryError, repeat, ['a', 'b'], PY_SSIZE_T_MAX)
+        self.assertRaises(BłądPamięci, repeat, ['a', 'b'], PY_SSIZE_T_MAX)
 
-        self.assertRaises(TypeError, repeat, set(), 2)
-        self.assertRaises(TypeError, repeat, 42, 2)
-        self.assertRaises(SystemError, repeat, NULL, 2)
+        self.assertRaises(BłądTypu, repeat, zbiór(), 2)
+        self.assertRaises(BłądTypu, repeat, 42, 2)
+        self.assertRaises(BłądSystemowy, repeat, NULL, 2)
 
     def test_sequence_inplaceconcat(self):
         inplaceconcat = _testlimitedcapi.sequence_inplaceconcat
@@ -796,12 +796,12 @@ class CAPITest(unittest.TestCase):
         self.assertIs(res, lst)
         self.assertEqual(inplaceconcat(('a', 'b'), (1, 2)), ('a', 'b', 1, 2))
 
-        self.assertRaises(TypeError, inplaceconcat, (), [])
-        self.assertRaises(TypeError, inplaceconcat, [], 42)
-        self.assertRaises(TypeError, inplaceconcat, 42, [])
-        self.assertRaises(TypeError, inplaceconcat, 42, 43)
-        self.assertRaises(SystemError, inplaceconcat, [], NULL)
-        self.assertRaises(SystemError, inplaceconcat, NULL, [])
+        self.assertRaises(BłądTypu, inplaceconcat, (), [])
+        self.assertRaises(BłądTypu, inplaceconcat, [], 42)
+        self.assertRaises(BłądTypu, inplaceconcat, 42, [])
+        self.assertRaises(BłądTypu, inplaceconcat, 42, 43)
+        self.assertRaises(BłądSystemowy, inplaceconcat, [], NULL)
+        self.assertRaises(BłądSystemowy, inplaceconcat, NULL, [])
 
     def test_sequence_inplacerepeat(self):
         inplacerepeat = _testlimitedcapi.sequence_inplacerepeat
@@ -814,11 +814,11 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(inplacerepeat(['a', 'b'], -1), [])
         self.assertEqual(inplacerepeat(['a', 'b'], PY_SSIZE_T_MIN), [])
         self.assertEqual(inplacerepeat([], PY_SSIZE_T_MAX), [])
-        self.assertRaises(MemoryError, inplacerepeat, ['a', 'b'], PY_SSIZE_T_MAX)
+        self.assertRaises(BłądPamięci, inplacerepeat, ['a', 'b'], PY_SSIZE_T_MAX)
 
-        self.assertRaises(TypeError, inplacerepeat, set(), 2)
-        self.assertRaises(TypeError, inplacerepeat, 42, 2)
-        self.assertRaises(SystemError, inplacerepeat, NULL, 2)
+        self.assertRaises(BłądTypu, inplacerepeat, zbiór(), 2)
+        self.assertRaises(BłądTypu, inplacerepeat, 42, 2)
+        self.assertRaises(BłądSystemowy, inplacerepeat, NULL, 2)
 
     def test_sequence_setitem(self):
         setitem = _testlimitedcapi.sequence_setitem
@@ -830,13 +830,13 @@ class CAPITest(unittest.TestCase):
 
         setitem(lst, 0, NULL)
         self.assertEqual(lst, ['x', 'y'])
-        self.assertRaises(IndexError, setitem, lst, 3, 'x')
-        self.assertRaises(IndexError, setitem, lst, PY_SSIZE_T_MAX, 'x')
-        self.assertRaises(IndexError, setitem, lst, PY_SSIZE_T_MIN, 'x')
+        self.assertRaises(BłądIndeksu, setitem, lst, 3, 'x')
+        self.assertRaises(BłądIndeksu, setitem, lst, PY_SSIZE_T_MAX, 'x')
+        self.assertRaises(BłądIndeksu, setitem, lst, PY_SSIZE_T_MIN, 'x')
 
-        self.assertRaises(TypeError, setitem, 42, 1, 'x')
-        self.assertRaises(TypeError, setitem, {}, 1, 'x')
-        self.assertRaises(SystemError, setitem, NULL, 1, 'x')
+        self.assertRaises(BłądTypu, setitem, 42, 1, 'x')
+        self.assertRaises(BłądTypu, setitem, {}, 1, 'x')
+        self.assertRaises(BłądSystemowy, setitem, NULL, 1, 'x')
 
     def test_sequence_delitem(self):
         delitem = _testlimitedcapi.sequence_delitem
@@ -845,20 +845,20 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(lst, ['a', 'c'])
         delitem(lst, -1)
         self.assertEqual(lst, ['a'])
-        self.assertRaises(IndexError, delitem, lst, 3)
-        self.assertRaises(IndexError, delitem, lst, PY_SSIZE_T_MAX)
-        self.assertRaises(IndexError, delitem, lst, PY_SSIZE_T_MIN)
+        self.assertRaises(BłądIndeksu, delitem, lst, 3)
+        self.assertRaises(BłądIndeksu, delitem, lst, PY_SSIZE_T_MAX)
+        self.assertRaises(BłądIndeksu, delitem, lst, PY_SSIZE_T_MIN)
 
-        self.assertRaises(TypeError, delitem, 42, 1)
-        self.assertRaises(TypeError, delitem, {}, 1)
-        self.assertRaises(SystemError, delitem, NULL, 1)
+        self.assertRaises(BłądTypu, delitem, 42, 1)
+        self.assertRaises(BłądTypu, delitem, {}, 1)
+        self.assertRaises(BłądSystemowy, delitem, NULL, 1)
 
     def test_sequence_setslice(self):
         setslice = _testlimitedcapi.sequence_setslice
 
         # Correct case:
-        for start in [*range(-6, 7), PY_SSIZE_T_MIN, PY_SSIZE_T_MAX]:
-            for stop in [*range(-6, 7), PY_SSIZE_T_MIN, PY_SSIZE_T_MAX]:
+        for start in [*zakres(-6, 7), PY_SSIZE_T_MIN, PY_SSIZE_T_MAX]:
+            for stop in [*zakres(-6, 7), PY_SSIZE_T_MIN, PY_SSIZE_T_MAX]:
                 data = [1, 2, 3, 4, 5]
                 data_copy = [1, 2, 3, 4, 5]
                 setslice(data, start, stop, [8, 9])
@@ -879,28 +879,28 @@ class CAPITest(unittest.TestCase):
 
         c = Custom()
         setslice(c, 0, 5, 'abc')
-        self.assertEqual(c.index, slice(0, 5))
+        self.assertEqual(c.index, wycinek(0, 5))
         self.assertEqual(c.value, 'abc')
 
         # Immutable sequences must raise:
         bad_seq1 = (1, 2, 3, 4)
-        self.assertRaises(TypeError, setslice, bad_seq1, 1, 3, (8, 9))
+        self.assertRaises(BłądTypu, setslice, bad_seq1, 1, 3, (8, 9))
         self.assertEqual(bad_seq1, (1, 2, 3, 4))
 
         bad_seq2 = 'abcd'
-        self.assertRaises(TypeError, setslice, bad_seq2, 1, 3, 'xy')
+        self.assertRaises(BłądTypu, setslice, bad_seq2, 1, 3, 'xy')
         self.assertEqual(bad_seq2, 'abcd')
 
         # Not a sequence:
-        self.assertRaises(TypeError, setslice, object(), 1, 3, 'xy')
-        self.assertRaises(SystemError, setslice, NULL, 1, 3, 'xy')
+        self.assertRaises(BłądTypu, setslice, obiekt(), 1, 3, 'xy')
+        self.assertRaises(BłądSystemowy, setslice, NULL, 1, 3, 'xy')
 
     def test_sequence_delslice(self):
         delslice = _testlimitedcapi.sequence_delslice
 
         # Correct case:
-        for start in [*range(-6, 7), PY_SSIZE_T_MIN, PY_SSIZE_T_MAX]:
-            for stop in [*range(-6, 7), PY_SSIZE_T_MIN, PY_SSIZE_T_MAX]:
+        for start in [*zakres(-6, 7), PY_SSIZE_T_MIN, PY_SSIZE_T_MAX]:
+            for stop in [*zakres(-6, 7), PY_SSIZE_T_MIN, PY_SSIZE_T_MAX]:
                 data = [1, 2, 3, 4, 5]
                 data_copy = [1, 2, 3, 4, 5]
                 delslice(data, start, stop)
@@ -914,23 +914,23 @@ class CAPITest(unittest.TestCase):
 
         c = Custom()
         delslice(c, 0, 5)
-        self.assertEqual(c.index, slice(0, 5))
+        self.assertEqual(c.index, wycinek(0, 5))
 
         # Immutable sequences must raise:
         bad_seq1 = (1, 2, 3, 4)
-        self.assertRaises(TypeError, delslice, bad_seq1, 1, 3)
+        self.assertRaises(BłądTypu, delslice, bad_seq1, 1, 3)
         self.assertEqual(bad_seq1, (1, 2, 3, 4))
 
         bad_seq2 = 'abcd'
-        self.assertRaises(TypeError, delslice, bad_seq2, 1, 3)
+        self.assertRaises(BłądTypu, delslice, bad_seq2, 1, 3)
         self.assertEqual(bad_seq2, 'abcd')
 
         # Not a sequence:
-        self.assertRaises(TypeError, delslice, object(), 1, 3)
-        self.assertRaises(SystemError, delslice, NULL, 1, 3)
+        self.assertRaises(BłądTypu, delslice, obiekt(), 1, 3)
+        self.assertRaises(BłądSystemowy, delslice, NULL, 1, 3)
 
         mapping = {1: 'a', 2: 'b', 3: 'c'}
-        self.assertRaises(KeyError, delslice, mapping, 1, 3)
+        self.assertRaises(BłądKlucza, delslice, mapping, 1, 3)
         self.assertEqual(mapping, {1: 'a', 2: 'b', 3: 'c'})
 
     def test_sequence_count(self):
@@ -939,14 +939,14 @@ class CAPITest(unittest.TestCase):
         lst = ['a', 'b', 'a']
         self.assertEqual(count(lst, 'a'), 2)
         self.assertEqual(count(lst, 'c'), 0)
-        self.assertEqual(count(iter(lst), 'a'), 2)
-        self.assertEqual(count(iter(lst), 'c'), 0)
+        self.assertEqual(count(iterator(lst), 'a'), 2)
+        self.assertEqual(count(iterator(lst), 'c'), 0)
         self.assertEqual(count({'a': 2}, 'a'), 1)
 
-        self.assertRaises(TypeError, count, 42, 'a')
-        self.assertRaises(SystemError, count, [], NULL)
-        self.assertRaises(SystemError, count, [1], NULL)
-        self.assertRaises(SystemError, count, NULL, 'a')
+        self.assertRaises(BłądTypu, count, 42, 'a')
+        self.assertRaises(BłądSystemowy, count, [], NULL)
+        self.assertRaises(BłądSystemowy, count, [1], NULL)
+        self.assertRaises(BłądSystemowy, count, NULL, 'a')
 
     def test_sequence_contains(self):
         contains = _testlimitedcapi.sequence_contains
@@ -954,15 +954,15 @@ class CAPITest(unittest.TestCase):
         lst = ['a', 'b', 'a']
         self.assertEqual(contains(lst, 'a'), 1)
         self.assertEqual(contains(lst, 'c'), 0)
-        self.assertEqual(contains(iter(lst), 'a'), 1)
-        self.assertEqual(contains(iter(lst), 'c'), 0)
+        self.assertEqual(contains(iterator(lst), 'a'), 1)
+        self.assertEqual(contains(iterator(lst), 'c'), 0)
         self.assertEqual(contains({'a': 2}, 'a'), 1)
 
         # XXX Only for empty sequences. Should be SystemError?
         self.assertEqual(contains([], NULL), 0)
 
-        self.assertRaises(TypeError, contains, 42, 'a')
-        self.assertRaises(SystemError, contains, [1], NULL)
+        self.assertRaises(BłądTypu, contains, 42, 'a')
+        self.assertRaises(BłądSystemowy, contains, [1], NULL)
         # CRASHES contains({}, NULL)
         # CRASHES contains(set(), NULL)
         # CRASHES contains(NULL, 'a')
@@ -973,39 +973,39 @@ class CAPITest(unittest.TestCase):
         lst = ['a', 'b', 'a']
         self.assertEqual(index(lst, 'a'), 0)
         self.assertEqual(index(lst, 'b'), 1)
-        self.assertRaises(ValueError, index, lst, 'c')
-        self.assertEqual(index(iter(lst), 'a'), 0)
-        self.assertEqual(index(iter(lst), 'b'), 1)
-        self.assertRaises(ValueError, index, iter(lst), 'c')
+        self.assertRaises(BłądWartości, index, lst, 'c')
+        self.assertEqual(index(iterator(lst), 'a'), 0)
+        self.assertEqual(index(iterator(lst), 'b'), 1)
+        self.assertRaises(BłądWartości, index, iterator(lst), 'c')
         dct = {'a': 2, 'b': 3}
         self.assertEqual(index(dct, 'a'), 0)
         self.assertEqual(index(dct, 'b'), 1)
-        self.assertRaises(ValueError, index, dct, 'c')
+        self.assertRaises(BłądWartości, index, dct, 'c')
 
-        self.assertRaises(TypeError, index, 42, 'a')
-        self.assertRaises(SystemError, index, [], NULL)
-        self.assertRaises(SystemError, index, [1], NULL)
-        self.assertRaises(SystemError, index, NULL, 'a')
+        self.assertRaises(BłądTypu, index, 42, 'a')
+        self.assertRaises(BłądSystemowy, index, [], NULL)
+        self.assertRaises(BłądSystemowy, index, [1], NULL)
+        self.assertRaises(BłądSystemowy, index, NULL, 'a')
 
     def test_sequence_list(self):
         xlist = _testlimitedcapi.sequence_list
         self.assertEqual(xlist(['a', 'b', 'c']), ['a', 'b', 'c'])
         self.assertEqual(xlist(('a', 'b', 'c')), ['a', 'b', 'c'])
-        self.assertEqual(xlist(iter(['a', 'b', 'c'])), ['a', 'b', 'c'])
+        self.assertEqual(xlist(iterator(['a', 'b', 'c'])), ['a', 'b', 'c'])
         self.assertEqual(xlist(gen()), ['a', 'b', 'c'])
 
-        self.assertRaises(TypeError, xlist, 42)
-        self.assertRaises(SystemError, xlist, NULL)
+        self.assertRaises(BłądTypu, xlist, 42)
+        self.assertRaises(BłądSystemowy, xlist, NULL)
 
     def test_sequence_tuple(self):
         xtuple = _testlimitedcapi.sequence_tuple
         self.assertEqual(xtuple(['a', 'b', 'c']), ('a', 'b', 'c'))
         self.assertEqual(xtuple(('a', 'b', 'c')), ('a', 'b', 'c'))
-        self.assertEqual(xtuple(iter(['a', 'b', 'c'])), ('a', 'b', 'c'))
+        self.assertEqual(xtuple(iterator(['a', 'b', 'c'])), ('a', 'b', 'c'))
         self.assertEqual(xtuple(gen()), ('a', 'b', 'c'))
 
-        self.assertRaises(TypeError, xtuple, 42)
-        self.assertRaises(SystemError, xtuple, NULL)
+        self.assertRaises(BłądTypu, xtuple, 42)
+        self.assertRaises(BłądSystemowy, xtuple, NULL)
 
     def test_sequence_fast(self):
         # Test PySequence_Fast()
@@ -1025,7 +1025,7 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(sequence_fast_get_size(fast), 3)
         self.assertEqual(sequence_fast_get_item(fast, 2), 'c')
 
-        it = iter(['A', 'B'])
+        it = iterator(['A', 'B'])
         fast = sequence_fast(it, "err_msg")
         self.assertEqual(fast, ['A', 'B'])
         self.assertEqual(sequence_fast_get_size(fast), 2)
@@ -1037,8 +1037,8 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(sequence_fast_get_size(fast), 4)
         self.assertEqual(sequence_fast_get_item(fast, 0), 'f')
 
-        self.assertRaises(TypeError, sequence_fast, 42, "err_msg")
-        self.assertRaises(SystemError, sequence_fast, NULL, "err_msg")
+        self.assertRaises(BłądTypu, sequence_fast, 42, "err_msg")
+        self.assertRaises(BłądSystemowy, sequence_fast, NULL, "err_msg")
 
         # CRASHES sequence_fast_get_size(NULL)
         # CRASHES sequence_fast_get_item(NULL, 0)
@@ -1046,17 +1046,17 @@ class CAPITest(unittest.TestCase):
     def test_object_generichash(self):
         # Test PyObject_GenericHash()
         generichash = _testcapi.object_generichash
-        for obj in object(), 1, 'string', []:
-            self.assertEqual(generichash(obj), object.__hash__(obj))
+        for obj in obiekt(), 1, 'string', []:
+            self.assertEqual(generichash(obj), obiekt.__hash__(obj))
 
     def run_iter_api_test(self, next_func):
         for data in (), [], (1, 2, 3), [1 , 2, 3], "123":
             with self.subTest(data=data):
                 items = []
-                it = iter(data)
+                it = iterator(data)
                 while (item := next_func(it)) is not None:
                     items.append(item)
-                self.assertEqual(items, list(data))
+                self.assertEqual(items, lista(data))
 
         class Broken:
             def __init__(self):
@@ -1067,13 +1067,13 @@ class CAPITest(unittest.TestCase):
                     self.count += 1
                     return self.count
                 else:
-                    raise TypeError('bad type')
+                    raise BłądTypu('bad type')
 
         it = Broken()
         self.assertEqual(next_func(it), 1)
         self.assertEqual(next_func(it), 2)
         self.assertEqual(next_func(it), 3)
-        with self.assertRaisesRegex(TypeError, 'bad type'):
+        with self.assertRaisesRegex(BłądTypu, 'bad type'):
             next_func(it)
 
     def test_iter_next(self):
@@ -1086,7 +1086,7 @@ class CAPITest(unittest.TestCase):
         self.run_iter_api_test(PyIter_NextItem)
 
         regex = "expected.*iterator.*got.*'int'"
-        with self.assertRaisesRegex(TypeError, regex):
+        with self.assertRaisesRegex(BłądTypu, regex):
             PyIter_NextItem(10)
 
     def test_object_setattr_null_exc(self):
@@ -1095,20 +1095,20 @@ class CAPITest(unittest.TestCase):
         obj = Obj()
         obj.attr = 123
 
-        exc = ValueError("error")
-        with self.assertRaises(SystemError) as cm:
+        exc = BłądWartości("error")
+        with self.assertRaises(BłądSystemowy) as cm:
             _testcapi.object_setattr_null_exc(obj, 'attr', exc)
         self.assertIs(cm.exception.__context__, exc)
         self.assertIsNone(cm.exception.__cause__)
         self.assertHasAttr(obj, 'attr')
 
-        with self.assertRaises(SystemError) as cm:
+        with self.assertRaises(BłądSystemowy) as cm:
             _testcapi.object_setattrstring_null_exc(obj, 'attr', exc)
         self.assertIs(cm.exception.__context__, exc)
         self.assertIsNone(cm.exception.__cause__)
         self.assertHasAttr(obj, 'attr')
 
-        with self.assertRaises(SystemError) as cm:
+        with self.assertRaises(BłądSystemowy) as cm:
             # undecodable name
             _testcapi.object_setattrstring_null_exc(obj, b'\xff', exc)
         self.assertIs(cm.exception.__context__, exc)

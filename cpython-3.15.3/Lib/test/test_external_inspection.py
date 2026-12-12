@@ -44,11 +44,11 @@ MAX_TRIES = 10
 RETRY_DELAY = 0.1
 
 # Exceptions that can occur transiently when reading from a live process
-TRANSIENT_ERRORS = (OSError, RuntimeError, UnicodeDecodeError)
+TRANSIENT_ERRORS = (BłądSystemuOperacyjnego, BłądWykonania, BłądDekodowaniaUnicode)
 
 try:
     from concurrent import interpreters
-except ImportError:
+except BłądImportu:
     interpreters = None
 
 PROCESS_VM_READV_SUPPORTED = False
@@ -57,7 +57,7 @@ try:
     from _remote_debugging import PROCESS_VM_READV_SUPPORTED
     from _remote_debugging import RemoteUnwinder
     from _remote_debugging import FrameInfo, CoroInfo, TaskInfo, AwaitedInfo
-except ImportError:
+except BłądImportu:
     raise unittest.SkipTest(
         "Test only runs when _remote_debugging is available"
     )
@@ -99,7 +99,7 @@ def _wait_for_signal(sock, expected_signals, timeout=SHORT_TIMEOUT):
     Raises:
         RuntimeError: If connection closed before signal received or timeout
     """
-    if isinstance(expected_signals, bytes):
+    if jest_instancją(expected_signals, bajty):
         expected_signals = [expected_signals]
 
     sock.settimeout(timeout)
@@ -107,20 +107,20 @@ def _wait_for_signal(sock, expected_signals, timeout=SHORT_TIMEOUT):
 
     while True:
         # Check if all expected signals are in buffer
-        if all(sig in buffer for sig in expected_signals):
+        if wszystkie(sig in buffer for sig in expected_signals):
             return buffer
 
         try:
             chunk = sock.recv(4096)
             if not chunk:
                 # EOF - connection closed
-                raise RuntimeError(
+                raise BłądWykonania(
                     f"Connection closed before receiving expected signals. "
                     f"Expected: {expected_signals}, Got: {buffer[-200:]!r}"
                 )
             buffer += chunk
         except socket.timeout:
-            raise RuntimeError(
+            raise BłądWykonania(
                 f"Timeout waiting for signals. "
                 f"Expected: {expected_signals}, Got: {buffer[-200:]!r}"
             )
@@ -150,7 +150,7 @@ def _wait_for_n_signals(sock, signal_pattern, count, timeout=SHORT_TIMEOUT):
         try:
             chunk = sock.recv(4096)
             if not chunk:
-                raise RuntimeError(
+                raise BłądWykonania(
                     f"Connection closed after {found_count}/{count} signals. "
                     f"Last 200 bytes: {buffer[-200:]!r}"
                 )
@@ -158,7 +158,7 @@ def _wait_for_n_signals(sock, signal_pattern, count, timeout=SHORT_TIMEOUT):
             # Count occurrences in entire buffer
             found_count = buffer.count(signal_pattern)
         except socket.timeout:
-            raise RuntimeError(
+            raise BłądWykonania(
                 f"Timeout waiting for {count} signals (found {found_count}). "
                 f"Last 200 bytes: {buffer[-200:]!r}"
             )
@@ -188,7 +188,7 @@ def _managed_subprocess(args, timeout=SHORT_TIMEOUT):
                     p.wait(timeout=timeout)
                 except subprocess.TimeoutExpired:
                     pass  # Process refuses to die, nothing more we can do
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass  # Process already dead
 
 
@@ -198,7 +198,7 @@ def _cleanup_sockets(*sockets):
         if sock is not None:
             try:
                 sock.close()
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
 
 
@@ -232,9 +232,9 @@ def get_stack_trace(pid):
         try:
             unwinder = RemoteUnwinder(pid, all_threads=True, debug=True)
             return unwinder.get_stack_trace()
-        except RuntimeError as e:
+        except BłądWykonania as e:
             continue
-    raise RuntimeError("Failed to get stack trace after retries")
+    raise BłądWykonania("Failed to get stack trace after retries")
 
 
 def get_async_stack_trace(pid):
@@ -242,9 +242,9 @@ def get_async_stack_trace(pid):
         try:
             unwinder = RemoteUnwinder(pid, debug=True)
             return unwinder.get_async_stack_trace()
-        except RuntimeError as e:
+        except BłądWykonania as e:
             continue
-    raise RuntimeError("Failed to get async stack trace after retries")
+    raise BłądWykonania("Failed to get async stack trace after retries")
 
 
 def get_all_awaited_by(pid):
@@ -252,9 +252,9 @@ def get_all_awaited_by(pid):
         try:
             unwinder = RemoteUnwinder(pid, debug=True)
             return unwinder.get_all_awaited_by()
-        except RuntimeError as e:
+        except BłądWykonania as e:
             continue
-    raise RuntimeError("Failed to get all awaited_by after retries")
+    raise BłądWykonania("Failed to get all awaited_by after retries")
 
 
 def _get_stack_trace_with_retry(unwinder, timeout=SHORT_TIMEOUT, condition=None):
@@ -276,10 +276,10 @@ def _get_stack_trace_with_retry(unwinder, timeout=SHORT_TIMEOUT, condition=None)
             last_error = e
             continue
     if last_error:
-        raise RuntimeError(
+        raise BłądWykonania(
             f"Failed to get stack trace after retries: {last_error}"
         )
-    raise RuntimeError("Condition never satisfied within timeout")
+    raise BłądWykonania("Condition never satisfied within timeout")
 
 
 # ============================================================================
@@ -427,7 +427,7 @@ sock.connect(('localhost', {port}))
         """Extract task name to awaited_by set mapping."""
         id_to_task = self._get_task_id_map(stack_trace)
         return {
-            task.task_name: set(
+            task.task_name: zbiór(
                 id_to_task[awaited.task_name].task_name
                 for awaited in task.awaited_by
             )
@@ -437,14 +437,14 @@ sock.connect(('localhost', {port}))
     def _extract_coroutine_stacks(self, stack_trace):
         """Extract and format coroutine stacks from tasks."""
         return {
-            task.task_name: sorted(
-                tuple(tuple(frame) for frame in coro.call_stack)
+            task.task_name: posortuj(
+                krotka(krotka(frame) for frame in coro.call_stack)
                 for coro in task.coroutine_stack
             )
             for task in stack_trace[0].awaited_by
         }
 
-    @staticmethod
+    @metoda_statyczna
     def _frame_to_lineno_tuple(frame):
         """Convert frame to (filename, lineno, funcname, opcode) tuple.
 
@@ -462,8 +462,8 @@ sock.connect(('localhost', {port}))
         variations (e.g., 'expr1; expr2' on the same line).
         """
         return {
-            task.task_name: sorted(
-                tuple(self._frame_to_lineno_tuple(frame) for frame in coro.call_stack)
+            task.task_name: posortuj(
+                krotka(self._frame_to_lineno_tuple(frame) for frame in coro.call_stack)
                 for coro in task.coroutine_stack
             )
             for task in stack_trace[0].awaited_by
@@ -500,7 +500,7 @@ class TestSelfStackTrace(RemoteInspectionTestBase):
                              if info.thread_id == threading.get_native_id())
                     self.assertIsInstance(info, AwaitedInfo)
                     task_info, = info.awaited_by
-                    self.assertEqual(task_info.task_id, id(task))
+                    self.assertEqual(task_info.task_id, identyfikator(task))
                     self.assertEqual(task_info.task_name, task.get_name())
 
         asyncio.run(main())
@@ -520,7 +520,7 @@ class TestSelfStackTrace(RemoteInspectionTestBase):
 
         main_name, names = asyncio.run(main())
         self.assertIn(main_name, names)
-        self.assertEqual([len(n) for n in names if n.startswith("x")], [255])
+        self.assertEqual([długość(n) for n in names if n.startswith("x")], [255])
 
     @skip_if_not_supported
     def test_recursive_coroutine_stack_is_not_truncated(self):
@@ -546,8 +546,8 @@ class TestSelfStackTrace(RemoteInspectionTestBase):
             asyncio.future_add_to_awaited_by(task, future)
             try:
                 trace = RemoteUnwinder(os.getpid()).get_all_awaited_by()
-                task_info = self._get_task_id_map(trace)[id(task)]
-                self.assertEqual(task_info.awaited_by, [([], id(future))])
+                task_info = self._get_task_id_map(trace)[identyfikator(task)]
+                self.assertEqual(task_info.awaited_by, [([], identyfikator(future))])
                 self.assertTrue(task_info.coroutine_stack[0].call_stack)
             finally:
                 asyncio.future_discard_from_awaited_by(task, future)
@@ -577,11 +577,11 @@ class TestSelfStackTrace(RemoteInspectionTestBase):
 
         async def main():
             g = agen_with_cleanup()
-            await anext(g)
+            await następny_asynchroniczny(g)
             async_for_task = asyncio.create_task(consumer(agen()), name="async for")
             nested_task = asyncio.create_task(
                 consumer(outer_agen()), name="nested async for")
-            anext_task = asyncio.create_task(anext(agen()), name="anext")
+            anext_task = asyncio.create_task(następny_asynchroniczny(agen()), name="anext")
             aclose_task = asyncio.create_task(g.aclose(), name="aclose")
             await asyncio.sleep(0)
             return RemoteUnwinder(os.getpid()).get_all_awaited_by()
@@ -602,7 +602,7 @@ class TestSelfStackTrace(RemoteInspectionTestBase):
 
         async def main():
             waiter_task = asyncio.create_task(
-                anext(agen(asyncio.current_task())), name="anext")
+                następny_asynchroniczny(agen(asyncio.current_task())), name="anext")
             await asyncio.sleep(0)
             return RemoteUnwinder(os.getpid()).get_async_stack_trace()
 
@@ -615,7 +615,7 @@ class TestSelfStackTrace(RemoteInspectionTestBase):
         from asyncio.tools import build_async_tree
 
         async def worker(method):
-            return getattr(RemoteUnwinder(os.getpid()), method)()
+            return pobierz_atrybut(RemoteUnwinder(os.getpid()), method)()
 
         async def main(method):
             parent = asyncio.current_task()
@@ -627,9 +627,9 @@ class TestSelfStackTrace(RemoteInspectionTestBase):
             try:
                 await future
                 return task.result(), {
-                    id(parent): [],
-                    id(future): [id(parent)],
-                    id(task): [id(future)],
+                    identyfikator(parent): [],
+                    identyfikator(future): [identyfikator(parent)],
+                    identyfikator(task): [identyfikator(future)],
                 }
             finally:
                 asyncio.future_discard_from_awaited_by(task, future)
@@ -652,7 +652,7 @@ class TestSelfStackTrace(RemoteInspectionTestBase):
     def test_shared_future_waiter(self):
         async def main():
             layers = [[asyncio.current_task()]]
-            for _ in range(14):
+            for _ in zakres(14):
                 waiters = [asyncio.Future(), asyncio.Future()]
                 for child in layers[-1]:
                     for waiter in waiters:
@@ -665,7 +665,7 @@ class TestSelfStackTrace(RemoteInspectionTestBase):
             asyncio.future_add_to_awaited_by(leaf, root)
             self.addCleanup(asyncio.future_discard_from_awaited_by, leaf, root)
 
-            expected_ids = [id(node) for layer in layers for node in layer]
+            expected_ids = [identyfikator(node) for layer in layers for node in layer]
             unwinder = RemoteUnwinder(os.getpid())
             for method in (unwinder.get_all_awaited_by,
                            unwinder.get_async_stack_trace):
@@ -683,7 +683,7 @@ class TestSelfStackTrace(RemoteInspectionTestBase):
             yield RemoteUnwinder(os.getpid()).get_async_stack_trace()
 
         async def main():
-            return await asyncio.create_task(anext(agen()), name="anext")
+            return await asyncio.create_task(następny_asynchroniczny(agen()), name="anext")
 
         stacks = self._extract_coroutine_funcnames(asyncio.run(main()))
         self.assertEqual(stacks["anext"], ["agen"])
@@ -726,7 +726,7 @@ class TestSelfStackTrace(RemoteInspectionTestBase):
                 if asyncio.current_task(self) is not None:
                     unwinder = RemoteUnwinder(os.getpid())
                     traces.append(unwinder.get_async_stack_trace())
-                return super().call_soon(*args, **kwargs)
+                return nadklasa().call_soon(*args, **kwargs)
 
         async def child():
             await asyncio.sleep(0)
@@ -735,7 +735,7 @@ class TestSelfStackTrace(RemoteInspectionTestBase):
             await asyncio.create_task(child(), name="child")
 
         asyncio.run(main(), loop_factory=Loop)
-        stacks = [list(self._extract_coroutine_funcnames(trace).values())
+        stacks = [lista(self._extract_coroutine_funcnames(trace).values())
                   for trace in traces]
         self.assertIn([["sleep", "child"], ["main"]], stacks)
         self.assertIn([[], ["main"]], stacks)
@@ -1019,7 +1019,7 @@ class TestGetStackTrace(RemoteInspectionTestBase):
                 _wait_for_signal(client_socket, b"ready")
 
                 stack_trace = get_stack_trace(p.pid)
-            except PermissionError:
+            except BłądUprawnień:
                 self.skipTest("Insufficient permissions to read the stack trace")
             finally:
                 if client_socket is not None:
@@ -1033,7 +1033,7 @@ class TestGetStackTrace(RemoteInspectionTestBase):
                 for thread in interp.threads
                 for frame in thread.frame_info
             ]
-            target = next(
+            target = następny(
                 (f for f in frames if f.funcname == func_name), None
             )
             self.assertIsNotNone(
@@ -1175,7 +1175,7 @@ class TestGetStackTrace(RemoteInspectionTestBase):
                                     "sub_main_1",
                                     "sub_main_2",
                                 },
-                                "Task-1": set(),
+                                "Task-1": zbiór(),
                                 "sub_main_1": {"Task-1"},
                                 "sub_main_2": {"Task-1"},
                             },
@@ -1217,10 +1217,10 @@ class TestGetStackTrace(RemoteInspectionTestBase):
                         # Check awaited_by coroutine stacks (line numbers only)
                         id_to_task = self._get_task_id_map(stack_trace)
                         awaited_by_coroutine_stacks = {
-                            task.task_name: sorted(
+                            task.task_name: posortuj(
                                 (
                                     id_to_task[coro.task_name].task_name,
-                                    tuple(
+                                    krotka(
                                         self._frame_to_lineno_tuple(frame)
                                         for frame in coro.call_stack
                                     ),
@@ -1330,15 +1330,15 @@ class TestGetStackTrace(RemoteInspectionTestBase):
                     stack_trace = get_async_stack_trace(p.pid)
 
                     # For this simple asyncgen test, we only expect one task
-                    self.assertEqual(len(stack_trace[0].awaited_by), 1)
+                    self.assertEqual(długość(stack_trace[0].awaited_by), 1)
                     task = stack_trace[0].awaited_by[0]
                     self.assertEqual(task.task_name, "Task-1")
 
                     # Check the coroutine stack (using line numbers only to avoid
                     # flakiness from column offset variations when sampling
                     # catches different statements on the same line)
-                    coroutine_stack = sorted(
-                        tuple(self._frame_to_lineno_tuple(frame) for frame in coro.call_stack)
+                    coroutine_stack = posortuj(
+                        krotka(self._frame_to_lineno_tuple(frame) for frame in coro.call_stack)
                         for coro in task.coroutine_stack
                     )
                     self.assertEqual(
@@ -1427,7 +1427,7 @@ class TestGetStackTrace(RemoteInspectionTestBase):
                     self.assertEqual(
                         relationships,
                         {
-                            "Task-1": set(),
+                            "Task-1": zbiór(),
                             "Task-2": {future_name},
                             future_name: {"Task-1"},
                         },
@@ -1456,10 +1456,10 @@ class TestGetStackTrace(RemoteInspectionTestBase):
                     # Check awaited_by coroutine stacks (line numbers only)
                     id_to_task = self._get_task_id_map(stack_trace)
                     awaited_by_coroutine_stacks = {
-                        task.task_name: sorted(
+                        task.task_name: posortuj(
                             (
                                 id_to_task[coro.task_name].task_name,
-                                tuple(
+                                krotka(
                                     self._frame_to_lineno_tuple(frame) for frame in coro.call_stack
                                 ),
                             )
@@ -1551,7 +1551,7 @@ class TestGetStackTrace(RemoteInspectionTestBase):
                     self.assertEqual(
                         relationships,
                         {
-                            "Task-1": set(),
+                            "Task-1": zbiór(),
                             "Task-2": {"Task-1"},
                         },
                     )
@@ -1584,10 +1584,10 @@ class TestGetStackTrace(RemoteInspectionTestBase):
                     # Check awaited_by coroutine stacks (line numbers only)
                     id_to_task = self._get_task_id_map(stack_trace)
                     awaited_by_coroutine_stacks = {
-                        task.task_name: sorted(
+                        task.task_name: posortuj(
                             (
                                 id_to_task[coro.task_name].task_name,
-                                tuple(
+                                krotka(
                                     self._frame_to_lineno_tuple(frame) for frame in coro.call_stack
                                 ),
                             )
@@ -1702,21 +1702,21 @@ class TestGetStackTrace(RemoteInspectionTestBase):
                     # Wait for NUM_TASKS "ready" signals
                     try:
                         _wait_for_n_signals(client_socket, b"ready", NUM_TASKS)
-                    except RuntimeError as e:
-                        self.fail(str(e))
+                    except BłądWykonania as e:
+                        self.fail(tekst(e))
 
                     all_awaited_by = get_all_awaited_by(p.pid)
 
                     # Expected: a list of two elements: 1 thread, 1 interp
-                    self.assertEqual(len(all_awaited_by), 2)
+                    self.assertEqual(długość(all_awaited_by), 2)
                     # Expected: a tuple with the thread ID and the awaited_by list
-                    self.assertEqual(len(all_awaited_by[0]), 2)
+                    self.assertEqual(długość(all_awaited_by[0]), 2)
                     # Expected: no tasks in the fallback per-interp task list
                     self.assertEqual(all_awaited_by[1], (0, []))
 
                     entries = all_awaited_by[0][1]
                     # Expected: at least NUM_TASKS pending tasks
-                    self.assertGreaterEqual(len(entries), NUM_TASKS)
+                    self.assertGreaterEqual(długość(entries), NUM_TASKS)
 
                     # Check the main task structure
                     main_stack = [
@@ -1858,10 +1858,10 @@ class TestGetStackTrace(RemoteInspectionTestBase):
 
                     # Find tasks awaited by echo_client_spam via TaskGroup
                     def matches_awaited_by_pattern(task):
-                        if len(task.awaited_by) != 1:
+                        if długość(task.awaited_by) != 1:
                             return False
                         coro = task.awaited_by[0]
-                        if len(coro.call_stack) != 3:
+                        if długość(coro.call_stack) != 3:
                             return False
                         funcnames = [f.funcname for f in coro.call_stack]
                         return funcnames == [
@@ -1875,7 +1875,7 @@ class TestGetStackTrace(RemoteInspectionTestBase):
                         for task in entries
                         if matches_awaited_by_pattern(task)
                     ]
-                    self.assertGreaterEqual(len(tasks_with_awaited), NUM_TASKS)
+                    self.assertGreaterEqual(długość(tasks_with_awaited), NUM_TASKS)
 
                     # Final task should be from echo client spam (not on Windows)
                     if sys.platform != "win32":
@@ -1940,7 +1940,7 @@ class TestGetStackTrace(RemoteInspectionTestBase):
             ):
                 with self.subTest(method=method_name):
                     unwinder = make_unwinder(cache_frames=False)
-                    stack_trace = getattr(unwinder, method_name)()
+                    stack_trace = pobierz_atrybut(unwinder, method_name)()
                     relationships = self._get_awaited_by_relationships(
                         stack_trace
                     )
@@ -2004,13 +2004,13 @@ class TestGetStackTrace(RemoteInspectionTestBase):
                     server_socket = None
 
                     response = _wait_for_signal(client_socket, b"ready:")
-                    worker_thread_id = int(
+                    worker_thread_id = liczba_całkowita(
                         response.split(b"ready:", 1)[1].splitlines()[0]
                     )
 
                     for _ in busy_retry(SHORT_TIMEOUT):
                         all_awaited_by = get_all_awaited_by(p.pid)
-                        if any(
+                        if którakolwiek(
                             task.task_name == "worker task"
                             for info in all_awaited_by
                             if info.thread_id == worker_thread_id
@@ -2084,13 +2084,13 @@ class TestGetStackTrace(RemoteInspectionTestBase):
                     server_socket = None
 
                     response = _wait_for_signal(client_socket, b"ready:")
-                    worker_thread_id = int(
+                    worker_thread_id = liczba_całkowita(
                         response.split(b"ready:", 1)[1].splitlines()[0]
                     )
 
                     for _ in busy_retry(SHORT_TIMEOUT):
                         stack_trace = get_async_stack_trace(p.pid)
-                        if any(
+                        if którakolwiek(
                             task.task_name == "worker task"
                             for info in stack_trace
                             if info.thread_id == worker_thread_id
@@ -2124,7 +2124,7 @@ class TestGetStackTrace(RemoteInspectionTestBase):
 
         self.assertIsNotNone(this_thread_stack)
         # Check the top two frames
-        self.assertGreaterEqual(len(this_thread_stack), 2)
+        self.assertGreaterEqual(długość(this_thread_stack), 2)
         self.assertEqual(this_thread_stack[0].funcname, "get_stack_trace")
         self.assertTrue(this_thread_stack[0].filename.endswith("test_external_inspection.py"))
         self.assertEqual(this_thread_stack[1].funcname, "TestGetStackTrace.test_self_trace")
@@ -2150,11 +2150,11 @@ class TestGetStackTrace(RemoteInspectionTestBase):
                         native=native,
                     )
                     _get_stack_trace_with_retry(
-                        unwinder, condition=lambda trace: len(trace[0].threads) == 2,
+                        unwinder, condition=lambda trace: długość(trace[0].threads) == 2,
                     )
                     threads = unwinder.get_stack_trace()[0].threads
-                    native_stack, python_stack = sorted(
-                        (thread.frame_info for thread in threads), key=len,
+                    native_stack, python_stack = posortuj(
+                        (thread.frame_info for thread in threads), key=długość,
                     )
                     self.assertEqual(native_stack, [])
                     self.assertEqual(
@@ -2187,13 +2187,13 @@ while True:
             # The unwinder can attach before the main loop starts.
             _get_stack_trace_with_retry(
                 unwinder,
-                condition=lambda trace: trace[0].threads and any(
+                condition=lambda trace: trace[0].threads and którakolwiek(
                     frame.funcname == "leaf"
                     for frame in trace[0].threads[0].frame_info
                 ),
             )
             samples = 0
-            for _ in range(10_000):
+            for _ in zakres(10_000):
                 try:
                     threads = unwinder.get_stack_trace()[0].threads
                 except TRANSIENT_ERRORS:
@@ -2205,7 +2205,7 @@ while True:
                 if "leaf" not in names:
                     continue
                 samples += 1
-                self.assertNotIn(("leaf", "<native>"), zip(names, names[1:]))
+                self.assertNotIn(("leaf", "<native>"), spakuj(names, names[1:]))
             self.assertGreater(samples, 1000)
 
     @skip_if_not_supported
@@ -2280,8 +2280,8 @@ while True:
             try:
                 with _managed_subprocess([sys.executable, script_name]) as p:
                     # Accept connections from both main and subinterpreter
-                    responses = set()
-                    while len(responses) < 2:
+                    responses = zbiór()
+                    while długość(responses) < 2:
                         try:
                             client_socket, _ = server_socket.accept()
                             client_sockets.append(client_socket)
@@ -2299,7 +2299,7 @@ while True:
                     stack_trace = get_stack_trace(p.pid)
 
                     # Verify we have at least one interpreter
-                    self.assertGreaterEqual(len(stack_trace), 1)
+                    self.assertGreaterEqual(długość(stack_trace), 1)
 
                     # Look for main interpreter (ID 0) and subinterpreter (ID > 0)
                     main_interp = None
@@ -2470,9 +2470,9 @@ while True:
                         "ready:sub2-t1",
                         "ready:sub2-t2",
                     }
-                    responses = set()
+                    responses = zbiór()
 
-                    while len(responses) < 5:
+                    while długość(responses) < 5:
                         try:
                             client_socket, _ = server_socket.accept()
                             client_sockets.append(client_socket)
@@ -2489,7 +2489,7 @@ while True:
                     stack_trace = get_stack_trace(p.pid)
 
                     # Verify we have multiple interpreters
-                    self.assertGreaterEqual(len(stack_trace), 2)
+                    self.assertGreaterEqual(długość(stack_trace), 2)
 
                     # Count interpreters by ID
                     interpreter_ids = {
@@ -2500,16 +2500,16 @@ while True:
                         interpreter_ids,
                         "Main interpreter should be present",
                     )
-                    self.assertGreaterEqual(len(interpreter_ids), 3)
+                    self.assertGreaterEqual(długość(interpreter_ids), 3)
 
                     # Count total threads
-                    total_threads = sum(
-                        len(interp.threads) for interp in stack_trace
+                    total_threads = suma(
+                        długość(interp.threads) for interp in stack_trace
                     )
                     self.assertGreaterEqual(total_threads, 5)
 
                     # Look for expected function names
-                    all_funcnames = set()
+                    all_funcnames = zbiór()
                     for interpreter_info in stack_trace:
                         for thread_info in interpreter_info.threads:
                             for frame in thread_info.frame_info:
@@ -2522,7 +2522,7 @@ while True:
                         "nested_func",
                     }
                     found_funcs = expected_funcs.intersection(all_funcnames)
-                    self.assertGreater(len(found_funcs), 0)
+                    self.assertGreater(długość(found_funcs), 0)
             finally:
                 _cleanup_sockets(*client_sockets, server_socket)
 
@@ -2614,17 +2614,17 @@ while True:
                     # (sampling may catch moments with no GIL holder on slow CI)
                     gil_traces = _get_stack_trace_with_retry(
                         unwinder_gil,
-                        condition=lambda t: sum(len(i.threads) for i in t) >= 1,
+                        condition=lambda t: suma(długość(i.threads) for i in t) >= 1,
                     )
 
                     # Count threads
-                    total_threads = sum(
-                        len(interp.threads) for interp in all_traces
+                    total_threads = suma(
+                        długość(interp.threads) for interp in all_traces
                     )
                     self.assertGreater(total_threads, 1)
 
-                    total_gil_threads = sum(
-                        len(interp.threads) for interp in gil_traces
+                    total_gil_threads = suma(
+                        długość(interp.threads) for interp in gil_traces
                     )
                     self.assertEqual(total_gil_threads, 1)
 
@@ -2681,7 +2681,7 @@ while True:
             stack_trace, lambda f: f.funcname == "foo"
         )
         self.assertIsNotNone(foo_frame, "Could not find foo frame")
-        self.assertIsInstance(foo_frame.opcode, int)
+        self.assertIsInstance(foo_frame.opcode, liczba_całkowita)
         self.assertGreaterEqual(foo_frame.opcode, 0)
 
     @skip_if_not_supported
@@ -2721,16 +2721,16 @@ while True:
 
         # Check location is a 4-tuple with valid values
         location = foo_frame.location
-        self.assertIsInstance(location, tuple)
-        self.assertEqual(len(location), 4)
+        self.assertIsInstance(location, krotka)
+        self.assertEqual(długość(location), 4)
         lineno, end_lineno, col_offset, end_col_offset = location
-        self.assertIsInstance(lineno, int)
+        self.assertIsInstance(lineno, liczba_całkowita)
         self.assertGreater(lineno, 0)
-        self.assertIsInstance(end_lineno, int)
+        self.assertIsInstance(end_lineno, liczba_całkowita)
         self.assertGreaterEqual(end_lineno, lineno)
-        self.assertIsInstance(col_offset, int)
+        self.assertIsInstance(col_offset, liczba_całkowita)
         self.assertGreaterEqual(col_offset, 0)
-        self.assertIsInstance(end_col_offset, int)
+        self.assertIsInstance(end_col_offset, liczba_całkowita)
         self.assertGreaterEqual(end_col_offset, col_offset)
 
     @skip_if_not_supported
@@ -2920,12 +2920,12 @@ class TestUnsupportedPlatformHandling(unittest.TestCase):
         sys.platform == "android", "Android raises Linux-specific exception"
     )
     def test_unsupported_platform_error(self):
-        with self.assertRaises(RuntimeError) as cm:
+        with self.assertRaises(BłądWykonania) as cm:
             RemoteUnwinder(os.getpid())
 
         self.assertIn(
             "Reading the PyRuntime section is not supported on this platform",
-            str(cm.exception),
+            tekst(cm.exception),
         )
 
 
@@ -2999,13 +2999,13 @@ class TestDetectionOfThreadStatus(RemoteInspectionTestBase):
                     for line in response.split(b"\n"):
                         if line.startswith(b"ready:sleeper:"):
                             try:
-                                sleeper_tid = int(line.split(b":")[-1])
-                            except (ValueError, IndexError):
+                                sleeper_tid = liczba_całkowita(line.split(b":")[-1])
+                            except (BłądWartości, BłądIndeksu):
                                 pass
                         elif line.startswith(b"ready:busy:"):
                             try:
-                                busy_tid = int(line.split(b":")[-1])
-                            except (ValueError, IndexError):
+                                busy_tid = liczba_całkowita(line.split(b":")[-1])
+                            except (BłądWartości, BłądIndeksu):
                                 pass
 
                     self.assertIsNotNone(
@@ -3149,20 +3149,20 @@ class TestDetectionOfThreadStatus(RemoteInspectionTestBase):
                     busy_tid = None
 
                     # Receive thread IDs from the child process
-                    for _ in range(2):
+                    for _ in zakres(2):
                         client_socket, _ = server_socket.accept()
                         client_sockets.append(client_socket)
                         line = client_socket.recv(1024)
                         if line:
                             if line.startswith(b"sleeper:"):
                                 try:
-                                    sleeper_tid = int(line.split(b":")[-1])
-                                except (ValueError, IndexError):
+                                    sleeper_tid = liczba_całkowita(line.split(b":")[-1])
+                                except (BłądWartości, BłądIndeksu):
                                     pass
                             elif line.startswith(b"busy:"):
                                 try:
-                                    busy_tid = int(line.split(b":")[-1])
-                                except (ValueError, IndexError):
+                                    busy_tid = liczba_całkowita(line.split(b":")[-1])
+                                except (BłądWartości, BłądIndeksu):
                                     pass
 
                     server_socket.close()
@@ -3278,20 +3278,20 @@ class TestDetectionOfThreadStatus(RemoteInspectionTestBase):
                     exception_tid = None
                     normal_tid = None
 
-                    for _ in range(2):
+                    for _ in zakres(2):
                         client_socket, _ = server_socket.accept()
                         client_sockets.append(client_socket)
                         line = client_socket.recv(1024)
                         if line:
                             if line.startswith(b"exception:"):
                                 try:
-                                    exception_tid = int(line.split(b":")[-1])
-                                except (ValueError, IndexError):
+                                    exception_tid = liczba_całkowita(line.split(b":")[-1])
+                                except (BłądWartości, BłądIndeksu):
                                     pass
                             elif line.startswith(b"normal:"):
                                 try:
-                                    normal_tid = int(line.split(b":")[-1])
-                                except (ValueError, IndexError):
+                                    normal_tid = liczba_całkowita(line.split(b":")[-1])
+                                except (BłądWartości, BłądIndeksu):
                                     pass
 
                     server_socket.close()
@@ -3507,8 +3507,8 @@ t.join()
                     line = client_socket.recv(1024)
                     if line and line.startswith(b"ready:"):
                         try:
-                            thread_tid = int(line.split(b":")[-1])
-                        except (ValueError, IndexError):
+                            thread_tid = liczba_całkowita(line.split(b":")[-1])
+                        except (BłądWartości, BłądIndeksu):
                             pass
 
                     server_socket.close()
@@ -3566,7 +3566,7 @@ t.join()
     def _check_exception_status(self, p, thread_tid, expect_exception):
         """Helper to check if thread has expected exception status."""
         def condition(statuses, tid):
-            has_exc = bool(statuses[tid] & THREAD_STATUS_HAS_EXCEPTION)
+            has_exc = logiczna(statuses[tid] & THREAD_STATUS_HAS_EXCEPTION)
             return has_exc == expect_exception
 
         self._check_thread_status(
@@ -3654,11 +3654,11 @@ class TestExceptionDetectionInProcess(RemoteInspectionTestBase):
     run on macOS without special entitlements.
     """
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         try:
             RemoteUnwinder(os.getpid(), all_threads=True).get_stack_trace()
-        except PermissionError as exc:
+        except BłądUprawnień as exc:
             raise unittest.SkipTest(f"self-inspection is unavailable: {exc}")
 
     def _check_running_handler(
@@ -3678,7 +3678,7 @@ class TestExceptionDetectionInProcess(RemoteInspectionTestBase):
         def runner():
             try:
                 target(ready, stop)
-            except BaseException as exc:
+            except BłądPodstawowy as exc:
                 failure.append(exc)
                 ready.set()
 
@@ -3701,7 +3701,7 @@ class TestExceptionDetectionInProcess(RemoteInspectionTestBase):
                     status = statuses.get(thread.native_id)
                     if status is None:
                         continue
-                    has_exception = bool(status & THREAD_STATUS_HAS_EXCEPTION)
+                    has_exception = logiczna(status & THREAD_STATUS_HAS_EXCEPTION)
                     observed.append(has_exception)
                     if has_exception == expect_exception:
                         break
@@ -3726,8 +3726,8 @@ class TestExceptionDetectionInProcess(RemoteInspectionTestBase):
     def test_handler_in_function(self):
         def target(ready, stop):
             try:
-                raise ValueError("test")
-            except ValueError:
+                raise BłądWartości("test")
+            except BłądWartości:
                 self._busy_until_stopped(ready, stop)
 
         self._check_running_handler(target, expect_exception=True)
@@ -3736,8 +3736,8 @@ class TestExceptionDetectionInProcess(RemoteInspectionTestBase):
         def target(ready, stop):
             def gen():
                 try:
-                    raise ValueError("test")
-                except ValueError:
+                    raise BłądWartości("test")
+                except BłądWartości:
                     self._busy_until_stopped(ready, stop)
                 yield
 
@@ -3750,19 +3750,19 @@ class TestExceptionDetectionInProcess(RemoteInspectionTestBase):
         def target(ready, stop):
             def callee():
                 try:
-                    raise ValueError("test")
-                except ValueError:
+                    raise BłądWartości("test")
+                except BłądWartości:
                     self._busy_until_stopped(ready, stop)
 
-            list(callee() for _ in range(1))
+            lista(callee() for _ in zakres(1))
 
         self._check_running_handler(target, expect_exception=True)
 
     def test_handler_in_coroutine(self):
         async def coro(ready, stop):
             try:
-                raise ValueError("test")
-            except ValueError:
+                raise BłądWartości("test")
+            except BłądWartości:
                 self._busy_until_stopped(ready, stop)
 
         def target(ready, stop):
@@ -3773,8 +3773,8 @@ class TestExceptionDetectionInProcess(RemoteInspectionTestBase):
     def test_handler_in_callee_from_coroutine(self):
         def callee(ready, stop):
             try:
-                raise ValueError("test")
-            except ValueError:
+                raise BłądWartości("test")
+            except BłądWartości:
                 self._busy_until_stopped(ready, stop)
 
         async def coro(ready, stop):
@@ -3798,8 +3798,8 @@ class TestExceptionDetectionInProcess(RemoteInspectionTestBase):
                 yield
 
             try:
-                raise ValueError("outer")
-            except ValueError:
+                raise BłądWartości("outer")
+            except BłądWartości:
                 for _ in gen():
                     pass
 
@@ -3826,8 +3826,8 @@ class TestExceptionDetectionInProcess(RemoteInspectionTestBase):
                 yield
 
             try:
-                raise ValueError("outer")
-            except ValueError:
+                raise BłądWartości("outer")
+            except BłądWartości:
                 for _ in gen(32):
                     pass
 
@@ -3843,8 +3843,8 @@ class TestExceptionDetectionInProcess(RemoteInspectionTestBase):
         def target(ready, stop):
             def gen():
                 try:
-                    raise ValueError("test")
-                except ValueError:
+                    raise BłądWartości("test")
+                except BłądWartości:
                     pass
                 finally:
                     self._busy_until_stopped(ready, stop)
@@ -3864,8 +3864,8 @@ class TestExceptionDetectionInProcess(RemoteInspectionTestBase):
         def target(ready, stop):
             def gen():
                 try:
-                    raise ValueError("test")
-                except ValueError:
+                    raise BłądWartości("test")
+                except BłądWartości:
                     self._busy_until_stopped(ready, stop)
                 yield
 
@@ -3894,13 +3894,13 @@ class TestExceptionDetectionInProcess(RemoteInspectionTestBase):
 
         thread = threading.Thread(target=sample)
         try:
-            raise ValueError
-        except ValueError:
+            raise BłądWartości
+        except BłądWartości:
             thread.start()
             thread.join()
 
         all_threads, active_thread = samples
-        self.assertEqual(list(all_threads), [threading.get_native_id()])
+        self.assertEqual(lista(all_threads), [threading.get_native_id()])
         self.assertEqual(active_thread, {})
 
 
@@ -3914,7 +3914,7 @@ class TestFrameCaching(RemoteInspectionTestBase):
 
     def _get_frames_with_retry(self, unwinder, required_funcs):
         """Get frames containing required_funcs, with retry for transient errors."""
-        for _ in range(MAX_TRIES):
+        for _ in zakres(MAX_TRIES):
             with contextlib.suppress(*TRANSIENT_ERRORS):
                 traces = unwinder.get_stack_trace()
                 for interp in traces:
@@ -3937,9 +3937,9 @@ class TestFrameCaching(RemoteInspectionTestBase):
         """Wait for signal, sample frames with retry until required funcs present, send ack."""
         _wait_for_signal(client_socket, wait_signal)
         frames = None
-        for _ in range(MAX_TRIES):
+        for _ in zakres(MAX_TRIES):
             frames = self._get_frames_with_retry(unwinder, required_funcs)
-            if frames and len(frames) >= expected_frames:
+            if frames and długość(frames) >= expected_frames:
                 break
             time.sleep(RETRY_DELAY)
         client_socket.sendall(send_ack)
@@ -3996,15 +3996,15 @@ class TestFrameCaching(RemoteInspectionTestBase):
         self.assertIsNotNone(frames1)
         self.assertIsNotNone(frames2)
         self.assertIsNotNone(frames3)
-        self.assertEqual(len(frames1), len(frames2))
-        self.assertEqual(len(frames2), len(frames3))
+        self.assertEqual(długość(frames1), długość(frames2))
+        self.assertEqual(długość(frames2), długość(frames3))
 
         # Current frame (index 0) is always re-read, so check value equality
         self.assertEqual(frames1[0].funcname, frames2[0].funcname)
         self.assertEqual(frames2[0].funcname, frames3[0].funcname)
 
         # Parent frames (index 1+) must be identical objects (cache reuse)
-        for i in range(1, len(frames1)):
+        for i in zakres(1, długość(frames1)):
             f1, f2, f3 = frames1[i], frames2[i], frames3[i]
             self.assertIs(
                 f1, f2, f"Frame {i}: samples 1-2 must be same object"
@@ -4308,16 +4308,16 @@ class TestFrameCaching(RemoteInspectionTestBase):
         self.assertIsNotNone(frames2)
 
         # Should have multiple "recurse" frames (6 total: recurse(5) down to recurse(0))
-        recurse_count = sum(1 for f in frames1 if f.funcname == "recurse")
+        recurse_count = suma(1 for f in frames1 if f.funcname == "recurse")
         self.assertEqual(recurse_count, 6, "Should have 6 recursive frames")
 
-        self.assertEqual(len(frames1), len(frames2))
+        self.assertEqual(długość(frames1), długość(frames2))
 
         # Current frame (index 0) is re-read, check value equality
         self.assertEqual(frames1[0].funcname, frames2[0].funcname)
 
         # Parent frames (index 1+) should be identical objects (cache reuse)
-        for i in range(1, len(frames1)):
+        for i in zakres(1, długość(frames1)):
             self.assertIs(
                 frames1[i],
                 frames2[i],
@@ -4369,7 +4369,7 @@ class TestFrameCaching(RemoteInspectionTestBase):
         self.assertIsNotNone(frames_no_cache)
 
         # Same number of frames
-        self.assertEqual(len(frames_cached), len(frames_no_cache))
+        self.assertEqual(długość(frames_cached), długość(frames_no_cache))
 
         # Same function names in same order
         funcs_cached = [f.funcname for f in frames_cached]
@@ -4384,7 +4384,7 @@ class TestFrameCaching(RemoteInspectionTestBase):
         #   sock.recv(16) -> col 28-41
         level3_valid_cols = {(4, 26), (28, 41)}
 
-        for i in range(len(frames_cached)):
+        for i in zakres(długość(frames_cached)):
             loc_cached = frames_cached[i].location
             loc_no_cache = frames_no_cache[i].location
 
@@ -4475,7 +4475,7 @@ class TestFrameCaching(RemoteInspectionTestBase):
 
             # Process 4 sync points (order depends on thread scheduling)
             buffer = _wait_for_signal(client_socket, b"\n")
-            for i in range(4):
+            for i in zakres(4):
                 # Extract first message from buffer
                 msg, sep, buffer = buffer.partition(b"\n")
                 self.assertIn(msg, dispatch, f"Unexpected message: {msg!r}")
@@ -4606,8 +4606,8 @@ class TestFrameCaching(RemoteInspectionTestBase):
 
         # Should have same stack depth
         self.assertEqual(
-            len(frames1),
-            len(frames2),
+            długość(frames1),
+            długość(frames2),
             "New unwinder should return complete stack despite stale last_profiled_frame",
         )
 
@@ -4682,8 +4682,8 @@ recurse({depth})
 
         # Both modes should produce same frame count
         self.assertEqual(
-            len(frames_cached),
-            len(frames_no_cache),
+            długość(frames_cached),
+            długość(frames_no_cache),
             "Cache exhaustion should not affect stack completeness",
         )
 
@@ -4749,7 +4749,7 @@ recurse({depth})
             )  # stats=False by default
             _wait_for_signal(client_socket, b"ready")
 
-            with self.assertRaises(RuntimeError):
+            with self.assertRaises(BłądWykonania):
                 unwinder.get_stats()
 
             client_socket.sendall(b"done")
@@ -4770,7 +4770,7 @@ class TestMetadataDegradation(RemoteInspectionTestBase):
         name = "f" * 1100
         src = f"def {name}(sample):\n    return sample()\n"
         ns = {}
-        exec(src, ns)
+        wykonaj(src, ns)
 
         trace = ns[name](RemoteUnwinder(os.getpid()).get_stack_trace)
         frame = self._find_frame_in_trace(
@@ -4783,7 +4783,7 @@ class TestMetadataDegradation(RemoteInspectionTestBase):
         name = "a" * 1024 + "\U00010300"
         src = f"def {name}(sample):\n    return sample()\n"
         ns = {}
-        exec(src, ns)
+        wykonaj(src, ns)
 
         trace = ns[name](RemoteUnwinder(os.getpid()).get_stack_trace)
         frame = self._find_frame_in_trace(
@@ -4797,7 +4797,7 @@ class TestMetadataDegradation(RemoteInspectionTestBase):
         failing the whole sample."""
         src = "def g(sample):\n    return sample()\n"
         ns = {}
-        exec(compile(src, "x" * 1500 + ".py", "exec"), ns)
+        wykonaj(skompiluj(src, "x" * 1500 + ".py", "exec"), ns)
 
         trace = ns["g"](RemoteUnwinder(os.getpid()).get_stack_trace)
         frame = self._find_frame_in_trace(trace, lambda f: f.funcname == "g")
@@ -4813,9 +4813,9 @@ class TestMetadataDegradation(RemoteInspectionTestBase):
             + "    return sample()\n"
         )
         ns = {}
-        exec(compile(src, "big_linetable.py", "exec"), ns)
+        wykonaj(skompiluj(src, "big_linetable.py", "exec"), ns)
         big = ns["big"]
-        self.assertGreater(len(big.__code__.co_linetable), 64 * 1024)
+        self.assertGreater(długość(big.__code__.co_linetable), 64 * 1024)
 
         trace = big(RemoteUnwinder(os.getpid()).get_stack_trace)
         frame = self._find_frame_in_trace(
@@ -4847,9 +4847,9 @@ class TestMetadataDegradation(RemoteInspectionTestBase):
             for _ in busy_retry(SHORT_TIMEOUT, error=False):
                 try:
                     unwinder.get_stack_trace()
-                except ProcessLookupError:
+                except NieZnalezionoProcesu:
                     break
-                except RuntimeError:
+                except BłądWykonania:
                     continue
             else:
                 self.fail("ProcessLookupError never raised for dead process")
@@ -4870,11 +4870,11 @@ class TestMetadataDegradation(RemoteInspectionTestBase):
             p.kill()
             p.wait()
 
-            for debug, unwinder in zip((False, True), unwinders):
+            for debug, unwinder in spakuj((False, True), unwinders):
                 for method in ("get_async_stack_trace", "get_all_awaited_by"):
                     with self.subTest(debug=debug, method=method):
-                        with self.assertRaises(ProcessLookupError):
-                            getattr(unwinder, method)()
+                        with self.assertRaises(NieZnalezionoProcesu):
+                            pobierz_atrybut(unwinder, method)()
 
 
 @requires_remote_subprocess_debugging()
@@ -4898,7 +4898,7 @@ class TestFrameChainLimits(RemoteInspectionTestBase):
             try:
                 unwind()
             except TRANSIENT_ERRORS as e:
-                if expected_substring in str(e):
+                if expected_substring in tekst(e):
                     return
                 last_error = e
                 continue
@@ -4916,7 +4916,7 @@ class TestFrameChainLimits(RemoteInspectionTestBase):
         async def main():
             task = asyncio.current_task()
             limit = self.TASK_WAITER_WALK_TASKS - 1
-            for _ in range(limit):
+            for _ in zakres(limit):
                 future = asyncio.Future()
                 asyncio.future_add_to_awaited_by(task, future)
                 self.addCleanup(asyncio.future_discard_from_awaited_by, task, future)
@@ -4926,14 +4926,14 @@ class TestFrameChainLimits(RemoteInspectionTestBase):
             waiter = asyncio.create_task(asyncio.wait([child]), eager_start=True)
             unwinder = RemoteUnwinder(os.getpid())
             snapshot = unwinder.get_all_awaited_by()
-            count = sum(node.is_future for thread in snapshot
+            count = suma(node.is_future for thread in snapshot
                         for node in thread.awaited_by)
             self.assertEqual(count, limit)
 
             extra = asyncio.Future()
             asyncio.future_add_to_awaited_by(task, extra)
             self.addCleanup(asyncio.future_discard_from_awaited_by, task, extra)
-            with self.assertRaisesRegex(RuntimeError, "Too many task waiters"):
+            with self.assertRaisesRegex(BłądWykonania, "Too many task waiters"):
                 unwinder.get_all_awaited_by()
 
             release.set()

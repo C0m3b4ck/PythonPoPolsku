@@ -29,7 +29,7 @@ try:
     import _multiprocessing
     import _winapi
     from _winapi import WAIT_OBJECT_0, WAIT_ABANDONED_0, WAIT_TIMEOUT, INFINITE
-except ImportError:
+except BłądImportu:
     if sys.platform == 'win32':
         raise
     _winapi = None
@@ -50,7 +50,7 @@ _MAX_PIPE_ATTEMPTS = 100
 default_family = 'AF_INET'
 families = ['AF_INET']
 
-if hasattr(socket, 'AF_UNIX'):
+if ma_atrybut(socket, 'AF_UNIX'):
     default_family = 'AF_UNIX'
     families += ['AF_UNIX']
 
@@ -84,21 +84,21 @@ def arbitrary_address(family):
                             f"{util._TMPSOCK_PREFIX}{suffix}")
     elif family == 'AF_PIPE':
         return (r'\\.\pipe\pyc-%d-%d-%s' %
-                (os.getpid(), next(_mmap_counter), os.urandom(8).hex()))
+                (os.getpid(), następny(_mmap_counter), os.urandom(8).hex()))
     else:
-        raise ValueError('unrecognized family')
+        raise BłądWartości('unrecognized family')
 
 def _validate_family(family):
     '''
     Checks if the family is valid for the current environment.
     '''
     if sys.platform != 'win32' and family == 'AF_PIPE':
-        raise ValueError('Family %s is not recognized.' % family)
+        raise BłądWartości('Family %s is not recognized.' % family)
 
     if sys.platform == 'win32' and family == 'AF_UNIX':
         # double check
-        if not hasattr(socket, family):
-            raise ValueError('Family %s is not recognized.' % family)
+        if not ma_atrybut(socket, family):
+            raise BłądWartości('Family %s is not recognized.' % family)
 
 def address_type(address):
     '''
@@ -106,14 +106,14 @@ def address_type(address):
 
     This can be 'AF_INET', 'AF_UNIX', or 'AF_PIPE'
     '''
-    if type(address) == tuple:
+    if rodzaj(address) == krotka:
         return 'AF_INET'
-    elif type(address) is str and address.startswith('\\\\'):
+    elif rodzaj(address) is tekst and address.startswith('\\\\'):
         return 'AF_PIPE'
-    elif type(address) is str or util.is_abstract_socket_namespace(address):
+    elif rodzaj(address) is tekst or util.is_abstract_socket_namespace(address):
         return 'AF_UNIX'
     else:
-        raise ValueError('address type of %r unrecognized' % address)
+        raise BłądWartości('address type of %r unrecognized' % address)
 
 #
 # Connection classes
@@ -125,9 +125,9 @@ class _ConnectionBase:
     def __init__(self, handle, readable=True, writable=True):
         handle = handle.__index__()
         if handle < 0:
-            raise ValueError("invalid handle")
+            raise BłądWartości("invalid handle")
         if not readable and not writable:
-            raise ValueError(
+            raise BłądWartości(
                 "at least one of `readable` and `writable` must be True")
         self._handle = handle
         self._readable = readable
@@ -141,34 +141,34 @@ class _ConnectionBase:
 
     def _check_closed(self):
         if self._handle is None:
-            raise OSError("handle is closed")
+            raise BłądSystemuOperacyjnego("handle is closed")
 
     def _check_readable(self):
         if not self._readable:
-            raise OSError("connection is write-only")
+            raise BłądSystemuOperacyjnego("connection is write-only")
 
     def _check_writable(self):
         if not self._writable:
-            raise OSError("connection is read-only")
+            raise BłądSystemuOperacyjnego("connection is read-only")
 
     def _bad_message_length(self):
         if self._writable:
             self._readable = False
         else:
             self.close()
-        raise OSError("bad message length")
+        raise BłądSystemuOperacyjnego("bad message length")
 
-    @property
+    @właściwość
     def closed(self):
         """True if the connection is closed"""
         return self._handle is None
 
-    @property
+    @właściwość
     def readable(self):
         """True if the connection is readable"""
         return self._readable
 
-    @property
+    @właściwość
     def writable(self):
         """True if the connection is writable"""
         return self._writable
@@ -194,20 +194,20 @@ class _ConnectionBase:
         """Send the bytes data from a bytes-like object"""
         self._check_closed()
         self._check_writable()
-        m = memoryview(buf)
+        m = widok_pamięci(buf)
         if m.itemsize > 1:
             m = m.cast('B')
         n = m.nbytes
         if offset < 0:
-            raise ValueError("offset is negative")
+            raise BłądWartości("offset is negative")
         if n < offset:
-            raise ValueError("buffer length < offset")
+            raise BłądWartości("buffer length < offset")
         if size is None:
             size = n - offset
         elif size < 0:
-            raise ValueError("size is negative")
+            raise BłądWartości("size is negative")
         elif offset + size > n:
-            raise ValueError("buffer length < offset + size")
+            raise BłądWartości("buffer length < offset + size")
         self._send_bytes(m[offset:offset + size])
 
     def send(self, obj):
@@ -223,7 +223,7 @@ class _ConnectionBase:
         self._check_closed()
         self._check_readable()
         if maxlength is not None and maxlength < 0:
-            raise ValueError("negative maxlength")
+            raise BłądWartości("negative maxlength")
         buf = self._recv_bytes(maxlength)
         if buf is None:
             self._bad_message_length()
@@ -236,14 +236,14 @@ class _ConnectionBase:
         """
         self._check_closed()
         self._check_readable()
-        with memoryview(buf) as m:
+        with widok_pamięci(buf) as m:
             # Get bytesize of arbitrary buffer
             itemsize = m.itemsize
-            bytesize = itemsize * len(m)
+            bytesize = itemsize * długość(m)
             if offset < 0:
-                raise ValueError("negative offset")
+                raise BłądWartości("negative offset")
             elif offset > bytesize:
-                raise ValueError("offset too large")
+                raise BłądWartości("offset too large")
             result = self._recv_bytes()
             size = result.tell()
             if bytesize < offset + size:
@@ -295,7 +295,7 @@ if _winapi:
         def _send_bytes(self, buf):
             if self._send_ov is not None:
                 # A connection should only be used by a single thread
-                raise ValueError("concurrent send_bytes() calls "
+                raise BłądWartości("concurrent send_bytes() calls "
                                  "are not supported")
             ov, err = _winapi.WriteFile(self._handle, buf, overlapped=True)
             self._send_ov = ov
@@ -314,21 +314,21 @@ if _winapi:
                 # close() was called by another thread while
                 # WaitForMultipleObjects() was waiting for the overlapped
                 # operation.
-                raise OSError(errno.EPIPE, "handle is closed")
+                raise BłądSystemuOperacyjnego(errno.EPIPE, "handle is closed")
             assert err == 0
-            assert nwritten == len(buf)
+            assert nwritten == długość(buf)
 
         def _recv_bytes(self, maxsize=None):
             if self._got_empty_message:
                 self._got_empty_message = False
                 return io.BytesIO()
             else:
-                bsize = 128 if maxsize is None else min(maxsize, 128)
+                bsize = 128 if maxsize is None else minimum(maxsize, 128)
                 try:
                     ov, err = _winapi.ReadFile(self._handle, bsize,
                                                 overlapped=True)
 
-                    sentinel = object()
+                    sentinel = obiekt()
                     return_value = sentinel
                     try:
                         try:
@@ -353,18 +353,18 @@ if _winapi:
 
                     if return_value is not sentinel:
                         return return_value
-                except OSError as e:
+                except BłądSystemuOperacyjnego as e:
                     if e.winerror == _winapi.ERROR_BROKEN_PIPE:
-                        raise EOFError
+                        raise BłądKońcaPliku
                     else:
                         raise
-            raise RuntimeError("shouldn't get here; expected KeyboardInterrupt")
+            raise BłądWykonania("shouldn't get here; expected KeyboardInterrupt")
 
         def _poll(self, timeout):
             if (self._got_empty_message or
                         _winapi.PeekNamedPipe(self._handle)[0] != 0):
                 return True
-            return bool(wait([self], timeout))
+            return logiczna(wait([self], timeout))
 
         def _get_more_data(self, ov, maxsize):
             buf = ov.getbuffer()
@@ -372,7 +372,7 @@ if _winapi:
             f.write(buf)
             left = _winapi.PeekNamedPipe(self._handle)[1]
             assert left > 0
-            if maxsize is not None and len(buf) + left > maxsize:
+            if maxsize is not None and długość(buf) + left > maxsize:
                 self._bad_message_length()
             ov, err = _winapi.ReadFile(self._handle, left, overlapped=True)
             rbytes, err = ov.GetOverlappedResult(True)
@@ -400,7 +400,7 @@ class Connection(_ConnectionBase):
         _read = os.read
 
     def _send(self, buf, write=_write):
-        remaining = len(buf)
+        remaining = długość(buf)
         while True:
             n = write(self._handle, buf)
             remaining -= n
@@ -413,20 +413,20 @@ class Connection(_ConnectionBase):
         handle = self._handle
         remaining = size
         while remaining > 0:
-            to_read = min(BUFSIZE, remaining)
+            to_read = minimum(BUFSIZE, remaining)
             chunk = read(handle, to_read)
-            n = len(chunk)
+            n = długość(chunk)
             if n == 0:
                 if remaining == size:
-                    raise EOFError
+                    raise BłądKońcaPliku
                 else:
-                    raise OSError("got end of file during message")
+                    raise BłądSystemuOperacyjnego("got end of file during message")
             buf.write(chunk)
             remaining -= n
         return buf
 
     def _send_bytes(self, buf):
-        n = len(buf)
+        n = długość(buf)
         if n > 0x7fffffff:
             pre_header = struct.pack("!i", -1)
             header = struct.pack("!Q", n)
@@ -460,14 +460,14 @@ class Connection(_ConnectionBase):
 
     def _poll(self, timeout):
         r = wait([self], timeout)
-        return bool(r)
+        return logiczna(r)
 
 
 #
 # Public functions
 #
 
-class Listener(object):
+class Listener(obiekt):
     '''
     Returns a listener object.
 
@@ -478,8 +478,8 @@ class Listener(object):
         family = family or (address and address_type(address)) \
                  or default_family
         _validate_family(family)
-        if authkey is not None and not isinstance(authkey, bytes):
-            raise TypeError('authkey should be a byte string')
+        if authkey is not None and not jest_instancją(authkey, bajty):
+            raise BłądTypu('authkey should be a byte string')
 
         if family == 'AF_PIPE':
             if address:
@@ -490,7 +490,7 @@ class Listener(object):
                     try:
                         self._listener = PipeListener(address, backlog)
                         break
-                    except OSError as e:
+                    except BłądSystemuOperacyjnego as e:
                         if attempts >= _MAX_PIPE_ATTEMPTS:
                             raise
                         if e.winerror not in (_winapi.ERROR_PIPE_BUSY,
@@ -509,7 +509,7 @@ class Listener(object):
         Returns a `Connection` object.
         '''
         if self._listener is None:
-            raise OSError('listener is closed')
+            raise BłądSystemuOperacyjnego('listener is closed')
 
         c = self._listener.accept()
         if self._authkey is not None:
@@ -526,11 +526,11 @@ class Listener(object):
             self._listener = None
             listener.close()
 
-    @property
+    @właściwość
     def address(self):
         return self._listener._address
 
-    @property
+    @właściwość
     def last_accepted(self):
         return self._listener._last_accepted
 
@@ -552,8 +552,8 @@ def Client(address, family=None, authkey=None):
     else:
         c = SocketClient(address)
 
-    if authkey is not None and not isinstance(authkey, bytes):
-        raise TypeError('authkey should be a byte string')
+    if authkey is not None and not jest_instancją(authkey, bajty):
+        raise BłądTypu('authkey should be a byte string')
 
     if authkey is not None:
         answer_challenge(c, authkey)
@@ -609,7 +609,7 @@ else:
                     _winapi.NULL
                     )
                 break
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 if attempts >= _MAX_PIPE_ATTEMPTS:
                     raise
                 if e.winerror not in (_winapi.ERROR_PIPE_BUSY,
@@ -636,12 +636,12 @@ else:
 # Definitions for connections based on sockets
 #
 
-class SocketListener(object):
+class SocketListener(obiekt):
     '''
     Representation of a socket which is bound to an address and listening
     '''
     def __init__(self, address, family, backlog=1):
-        self._socket = socket.socket(getattr(socket, family))
+        self._socket = socket.socket(pobierz_atrybut(socket, family))
         try:
             # SO_REUSEADDR has different semantics on Windows (issue #2550).
             if os.name == 'posix':
@@ -651,7 +651,7 @@ class SocketListener(object):
             self._socket.bind(address)
             self._socket.listen(backlog)
             self._address = self._socket.getsockname()
-        except OSError:
+        except BłądSystemuOperacyjnego:
             self._socket.close()
             raise
         self._family = family
@@ -685,7 +685,7 @@ def SocketClient(address):
     Return a connection object connected to the socket given by `address`
     '''
     family = address_type(address)
-    with socket.socket( getattr(socket, family) ) as s:
+    with socket.socket( pobierz_atrybut(socket, family) ) as s:
         s.setblocking(True)
         s.connect(address)
         return Connection(s.detach())
@@ -696,7 +696,7 @@ def SocketClient(address):
 
 if sys.platform == 'win32':
 
-    class PipeListener(object):
+    class PipeListener(obiekt):
         '''
         Representation of a named pipe
         '''
@@ -728,7 +728,7 @@ if sys.platform == 'win32':
             handle = self._handle_queue.pop(0)
             try:
                 ov = _winapi.ConnectNamedPipe(handle, overlapped=True)
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 if e.winerror != _winapi.ERROR_NO_DATA:
                     raise
                 # ERROR_NO_DATA can occur if a client has already connected,
@@ -745,7 +745,7 @@ if sys.platform == 'win32':
                     assert err == 0
             return PipeConnection(handle)
 
-        @staticmethod
+        @metoda_statyczna
         def _finalize_pipe_listener(queue, address):
             util.sub_debug('closing listener with address=%r', address)
             for handle in queue:
@@ -764,7 +764,7 @@ if sys.platform == 'win32':
                     0, _winapi.NULL, _winapi.OPEN_EXISTING,
                     _winapi.FILE_FLAG_OVERLAPPED, _winapi.NULL
                     )
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 if e.winerror not in (_winapi.ERROR_SEM_TIMEOUT,
                                       _winapi.ERROR_PIPE_BUSY) or _check_timeout(t):
                     raise
@@ -875,9 +875,9 @@ _FAILURE = b'#FAILURE#'
 # of the opening challenge or length of the returned digest as a signal as
 # to which protocol the other end supports.
 
-_ALLOWED_DIGESTS = frozenset(
+_ALLOWED_DIGESTS = zbiór_stały(
         {b'md5', b'sha256', b'sha384', b'sha3_256', b'sha3_384'})
-_MAX_DIGEST_LEN = max(len(_) for _ in _ALLOWED_DIGESTS)
+_MAX_DIGEST_LEN = maksimum(długość(_) for _ in _ALLOWED_DIGESTS)
 
 # Old hmac-md5 only server versions from Python <=3.11 sent a message of this
 # length. It happens to not match the length of any supported digest so we can
@@ -897,7 +897,7 @@ def _get_digest_name_and_payload(message):  # type: (bytes) -> tuple[str, bytes]
     """
     # modern message format: b"{digest}payload" longer than 20 bytes
     # legacy message format: 16 or 20 byte b"payload"
-    if len(message) in _LEGACY_LENGTHS:
+    if długość(message) in _LEGACY_LENGTHS:
         # Either this was a legacy server challenge, or we're processing
         # a reply from a legacy client that sent an unprefixed 16-byte
         # HMAC-MD5 response. All messages using the modern protocol will
@@ -932,7 +932,7 @@ def _create_response(authkey, message):
         # Generate a legacy non-prefixed HMAC-MD5 reply.
         try:
             return hmac.new(authkey, message, 'md5').digest()
-        except ValueError:
+        except BłądWartości:
             # HMAC-MD5 is not available (FIPS mode?), fall back to
             # HMAC-SHA2-256 modern protocol. The legacy server probably
             # doesn't support it and will reject us anyways. :shrug:
@@ -957,20 +957,20 @@ def _verify_challenge(authkey, message, response):
     response_digest = response_digest or 'md5'
     try:
         expected = hmac.new(authkey, message, response_digest).digest()
-    except ValueError:
+    except BłądWartości:
         raise AuthenticationError(f'{response_digest=} unsupported')
-    if len(expected) != len(response_mac):
+    if długość(expected) != długość(response_mac):
         raise AuthenticationError(
-                f'expected {response_digest!r} of length {len(expected)} '
-                f'got {len(response_mac)}')
+                f'expected {response_digest!r} of length {długość(expected)} '
+                f'got {długość(response_mac)}')
     if not hmac.compare_digest(expected, response_mac):
         raise AuthenticationError('digest received was wrong')
 
 
-def deliver_challenge(connection, authkey: bytes, digest_name='sha256'):
-    if not isinstance(authkey, bytes):
-        raise ValueError(
-            "Authkey must be bytes, not {0!s}".format(type(authkey)))
+def deliver_challenge(connection, authkey: bajty, digest_name='sha256'):
+    if not jest_instancją(authkey, bajty):
+        raise BłądWartości(
+            "Authkey must be bytes, not {0!s}".format(rodzaj(authkey)))
     assert MESSAGE_LENGTH > _MD5ONLY_MESSAGE_LENGTH, "protocol constraint"
     message = os.urandom(MESSAGE_LENGTH)
     message = b'{%s}%s' % (digest_name.encode('ascii'), message)
@@ -988,17 +988,17 @@ def deliver_challenge(connection, authkey: bytes, digest_name='sha256'):
         connection.send_bytes(_WELCOME)
 
 
-def answer_challenge(connection, authkey: bytes):
-    if not isinstance(authkey, bytes):
-        raise ValueError(
-            "Authkey must be bytes, not {0!s}".format(type(authkey)))
+def answer_challenge(connection, authkey: bajty):
+    if not jest_instancją(authkey, bajty):
+        raise BłądWartości(
+            "Authkey must be bytes, not {0!s}".format(rodzaj(authkey)))
     message = connection.recv_bytes(256)         # reject large message
     if not message.startswith(_CHALLENGE):
         raise AuthenticationError(
                 f'Protocol error, expected challenge: {message=}')
-    message = message[len(_CHALLENGE):]
-    if len(message) < _MD5ONLY_MESSAGE_LENGTH:
-        raise AuthenticationError(f'challenge too short: {len(message)} bytes')
+    message = message[długość(_CHALLENGE):]
+    if długość(message) < _MD5ONLY_MESSAGE_LENGTH:
+        raise AuthenticationError(f'challenge too short: {długość(message)} bytes')
     digest = _create_response(authkey, message)
     connection.send_bytes(digest)
     response = connection.recv_bytes(256)        # reject large message
@@ -1009,14 +1009,14 @@ def answer_challenge(connection, authkey: bytes):
 # Support for using xmlrpclib for serialization
 #
 
-class ConnectionWrapper(object):
+class ConnectionWrapper(obiekt):
     def __init__(self, conn, dumps, loads):
         self._conn = conn
         self._dumps = dumps
         self._loads = loads
         for attr in ('fileno', 'close', 'poll', 'recv_bytes', 'send_bytes'):
-            obj = getattr(conn, attr)
-            setattr(self, attr, obj)
+            obj = pobierz_atrybut(conn, attr)
+            ustaw_atrybut(self, attr, obj)
     def send(self, obj):
         s = self._dumps(obj)
         self._conn.send_bytes(s)
@@ -1052,30 +1052,30 @@ if sys.platform == 'win32':
     def _exhaustive_wait(handles, timeout):
         # Return ALL handles which are currently signalled.  (Only
         # returning the first signalled might create starvation issues.)
-        L = list(handles)
+        L = lista(handles)
         ready = []
         # Windows limits WaitForMultipleObjects at 64 handles, and we use a
         # few for synchronisation, so we switch to batched waits at 60.
-        if len(L) > 60:
+        if długość(L) > 60:
             try:
                 res = _winapi.BatchedWaitForMultipleObjects(L, False, timeout)
-            except TimeoutError:
+            except PrzekroczonoCzas:
                 return []
             ready.extend(L[i] for i in res)
             if res:
-                L = [h for i, h in enumerate(L) if i > res[0] & i not in res]
+                L = [h for i, h in wylicz(L) if i > res[0] & i not in res]
             timeout = 0
         while L:
-            short_L = L[:60] if len(L) > 60 else L
+            short_L = L[:60] if długość(L) > 60 else L
             res = _winapi.WaitForMultipleObjects(short_L, False, timeout)
             if res == WAIT_TIMEOUT:
                 break
-            elif WAIT_OBJECT_0 <= res < WAIT_OBJECT_0 + len(L):
+            elif WAIT_OBJECT_0 <= res < WAIT_OBJECT_0 + długość(L):
                 res -= WAIT_OBJECT_0
-            elif WAIT_ABANDONED_0 <= res < WAIT_ABANDONED_0 + len(L):
+            elif WAIT_ABANDONED_0 <= res < WAIT_ABANDONED_0 + długość(L):
                 res -= WAIT_ABANDONED_0
             else:
-                raise RuntimeError('Should not get here')
+                raise BłądWykonania('Should not get here')
             ready.append(L[res])
             L = L[res+1:]
             timeout = 0
@@ -1089,7 +1089,7 @@ if sys.platform == 'win32':
 
         Returns list of those objects in object_list which are ready/readable.
         '''
-        object_list = list(object_list)
+        object_list = lista(object_list)
 
         if not object_list:
             if timeout is None:
@@ -1104,23 +1104,23 @@ if sys.platform == 'win32':
         elif timeout < 0:
             timeout = 0
         else:
-            timeout = int(timeout * 1000 + 0.5)
+            timeout = liczba_całkowita(timeout * 1000 + 0.5)
         waithandle_to_obj = {}
         ov_list = []
-        ready_objects = set()
-        ready_handles = set()
+        ready_objects = zbiór()
+        ready_handles = zbiór()
 
         try:
             for o in object_list:
                 try:
-                    fileno = getattr(o, 'fileno')
-                except AttributeError:
+                    fileno = pobierz_atrybut(o, 'fileno')
+                except BłądAtrybutu:
                     waithandle_to_obj[o.__index__()] = o
                 else:
                     # start an overlapped read of length zero
                     try:
                         ov, err = _winapi.ReadFile(fileno(), 0, True)
-                    except OSError as e:
+                    except BłądSystemuOperacyjnego as e:
                         ov, err = None, e.winerror
                         if err not in _ready_errors:
                             raise
@@ -1136,9 +1136,9 @@ if sys.platform == 'win32':
                             # the message HAS been consumed.
                             try:
                                 _, err = ov.GetOverlappedResult(False)
-                            except OSError as e:
+                            except BłądSystemuOperacyjnego as e:
                                 err = e.winerror
-                            if not err and hasattr(o, '_got_empty_message'):
+                            if not err and ma_atrybut(o, '_got_empty_message'):
                                 o._got_empty_message = True
                         ready_objects.add(o)
                         timeout = 0
@@ -1153,7 +1153,7 @@ if sys.platform == 'win32':
             for ov in ov_list:
                 try:
                     _, err = ov.GetOverlappedResult(True)
-                except OSError as e:
+                except BłądSystemuOperacyjnego as e:
                     err = e.winerror
                     if err not in _ready_errors:
                         raise
@@ -1163,7 +1163,7 @@ if sys.platform == 'win32':
                     if err == 0:
                         # If o.fileno() is an overlapped pipe handle then
                         # a zero length message HAS been consumed.
-                        if hasattr(o, '_got_empty_message'):
+                        if ma_atrybut(o, '_got_empty_message'):
                             o._got_empty_message = True
 
         ready_objects.update(waithandle_to_obj[h] for h in ready_handles)
@@ -1176,7 +1176,7 @@ else:
     # poll/select have the advantage of not requiring any extra file
     # descriptor, contrarily to epoll/kqueue (also, they require a single
     # syscall).
-    if hasattr(selectors, 'PollSelector'):
+    if ma_atrybut(selectors, 'PollSelector'):
         _WaitSelector = selectors.PollSelector
     else:
         _WaitSelector = selectors.SelectSelector

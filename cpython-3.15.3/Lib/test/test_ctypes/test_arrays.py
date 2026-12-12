@@ -21,10 +21,10 @@ formats = c_byte, c_ubyte, c_short, c_ushort, c_int, c_uint, \
 
 class ArrayTestCase(unittest.TestCase):
     def test_inheritance_hierarchy(self):
-        self.assertEqual(Array.mro(), [Array, _CData, object])
+        self.assertEqual(Array.mro(), [Array, _CData, obiekt])
 
         self.assertEqual(PyCArrayType.__name__, "PyCArrayType")
-        self.assertEqual(type(PyCArrayType), type)
+        self.assertEqual(rodzaj(PyCArrayType), rodzaj)
 
     def test_type_flags(self):
         for cls in Array, PyCArrayType:
@@ -38,52 +38,52 @@ class ArrayTestCase(unittest.TestCase):
         NewArray = PyCArrayType.__new__(PyCArrayType, 'NewArray', (Array,), {})
         for cls in Array, NewArray:
             with self.subTest(cls=cls):
-                with self.assertRaisesRegex(TypeError, "abstract class"):
+                with self.assertRaisesRegex(BłądTypu, "abstract class"):
                     obj = cls()
 
         # Cannot call the metaclass __init__ more than once
         class T(Array):
             _type_ = c_int
             _length_ = 13
-        with self.assertRaisesRegex(SystemError, "already initialized"):
+        with self.assertRaisesRegex(BłądSystemowy, "already initialized"):
             PyCArrayType.__init__(T, 'ptr', (), {})
 
     def test_simple(self):
         # create classes holding simple numeric types, and check
         # various properties.
 
-        init = list(range(15, 25))
+        init = lista(zakres(15, 25))
 
         for fmt in formats:
-            alen = len(init)
+            alen = długość(init)
             int_array = ARRAY(fmt, alen)
 
             ia = int_array(*init)
             # length of instance ok?
-            self.assertEqual(len(ia), alen)
+            self.assertEqual(długość(ia), alen)
 
             # slot values ok?
-            values = [ia[i] for i in range(alen)]
+            values = [ia[i] for i in zakres(alen)]
             self.assertEqual(values, init)
 
             # out-of-bounds accesses should be caught
-            with self.assertRaises(IndexError): ia[alen]
-            with self.assertRaises(IndexError): ia[-alen-1]
+            with self.assertRaises(BłądIndeksu): ia[alen]
+            with self.assertRaises(BłądIndeksu): ia[-alen-1]
 
             # change the items
-            new_values = list(range(42, 42+alen))
-            for n in range(alen):
+            new_values = lista(zakres(42, 42+alen))
+            for n in zakres(alen):
                 ia[n] = new_values[n]
-            values = [ia[i] for i in range(alen)]
+            values = [ia[i] for i in zakres(alen)]
             self.assertEqual(values, new_values)
 
             # are the items initialized to 0?
             ia = int_array()
-            values = [ia[i] for i in range(alen)]
+            values = [ia[i] for i in zakres(alen)]
             self.assertEqual(values, [0] * alen)
 
             # Too many initializers should be caught
-            self.assertRaises(IndexError, int_array, *range(alen*2))
+            self.assertRaises(BłądIndeksu, int_array, *zakres(alen*2))
 
         CharArray = ARRAY(c_char, 3)
 
@@ -91,7 +91,7 @@ class ArrayTestCase(unittest.TestCase):
 
         # Should this work? It doesn't:
         # CharArray("abc")
-        self.assertRaises(TypeError, CharArray, "abc")
+        self.assertRaises(BłądTypu, CharArray, "abc")
 
         self.assertEqual(ca[0], b"a")
         self.assertEqual(ca[1], b"b")
@@ -100,10 +100,10 @@ class ArrayTestCase(unittest.TestCase):
         self.assertEqual(ca[-2], b"b")
         self.assertEqual(ca[-1], b"c")
 
-        self.assertEqual(len(ca), 3)
+        self.assertEqual(długość(ca), 3)
 
         # cannot delete items
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             del ca[0]
 
     def test_step_overflow(self):
@@ -124,18 +124,18 @@ class ArrayTestCase(unittest.TestCase):
         numarray = ARRAY(c_int, alen)
 
         na = numarray()
-        values = [na[i] for i in range(alen)]
+        values = [na[i] for i in zakres(alen)]
         self.assertEqual(values, [0] * alen)
 
         na = numarray(*[c_int()] * alen)
-        values = [na[i] for i in range(alen)]
+        values = [na[i] for i in zakres(alen)]
         self.assertEqual(values, [0]*alen)
 
         na = numarray(1, 2, 3, 4, 5)
         values = [i for i in na]
         self.assertEqual(values, [1, 2, 3, 4, 5])
 
-        na = numarray(*map(c_int, (1, 2, 3, 4, 5)))
+        na = numarray(*przekształć(c_int, (1, 2, 3, 4, 5)))
         values = [i for i in na]
         self.assertEqual(values, [1, 2, 3, 4, 5])
 
@@ -210,30 +210,30 @@ class ArrayTestCase(unittest.TestCase):
         self.assertEqual(Y()._length_, 187)
 
     def test_bad_subclass(self):
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             class T(Array):
                 pass
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             class T2(Array):
                 _type_ = c_int
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             class T3(Array):
                 _length_ = 13
 
     def test_bad_length(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             class T(Array):
                 _type_ = c_int
                 _length_ = - sys.maxsize * 2
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             class T2(Array):
                 _type_ = c_int
                 _length_ = -1
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class T3(Array):
                 _type_ = c_int
                 _length_ = 1.87
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             class T4(Array):
                 _type_ = c_int
                 _length_ = sys.maxsize * 2
@@ -262,7 +262,7 @@ class ArrayTestCase(unittest.TestCase):
     def test_bpo36504_signed_int_overflow(self):
         # The overflow check in PyCArrayType_new() could cause signed integer
         # overflow.
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             c_char * sys.maxsize * 2
 
     @unittest.skipUnless(sys.maxsize > 2**32, 'requires 64bit platform')
@@ -278,12 +278,12 @@ class ArrayTestCase(unittest.TestCase):
         buffer = (ctypes.c_char_p * 10)()
 
         def run():
-            for i in range(100):
+            for i in zakres(100):
                 buffer.value = b"hello"
                 buffer[0] = b"j"
 
         with threading_helper.catch_threading_exception() as cm:
-            threads = (Thread(target=run) for _ in range(25))
+            threads = (Thread(target=run) for _ in zakres(25))
             with threading_helper.start_threads(threads):
                 pass
 
@@ -305,7 +305,7 @@ class ArrayTypeCacheTest(unittest.TestCase):
         # freely.
         barrier = threading.Barrier(2)
 
-        class Meta(type(c_int)):
+        class Meta(rodzaj(c_int)):
             def __set_name__(cls, owner, name):
                 barrier.wait(timeout=SHORT_TIMEOUT)
 
@@ -313,7 +313,7 @@ class ArrayTypeCacheTest(unittest.TestCase):
             pass
 
         with ThreadPoolExecutor(2) as pool:
-            first, second = pool.map(lambda _: Item * 100, range(2))
+            first, second = pool.map(lambda _: Item * 100, zakres(2))
 
         self.assertIs(first, second)
         # Raises TypeError if the two types are distinct.
@@ -329,10 +329,10 @@ class ArrayTypeCacheTest(unittest.TestCase):
             return c_int * length
 
         with ThreadPoolExecutor(nthreads) as pool:
-            for length in range(1, 51):
-                types = list(pool.map(make_type, [length] * nthreads))
+            for length in zakres(1, 51):
+                types = lista(pool.map(make_type, [length] * nthreads))
                 barrier.reset()
-                self.assertEqual(len(set(types)), 1)
+                self.assertEqual(długość(zbiór(types)), 1)
 
 
 if __name__ == '__main__':

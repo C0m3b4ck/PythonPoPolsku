@@ -20,7 +20,7 @@ def _formatparam(param, value=None, quote=1):
 
     This will quote the value if needed or if quote is true.
     """
-    if value is not None and len(value) > 0:
+    if value is not None and długość(value) > 0:
         if quote or tspecials.search(value):
             value = value.replace('\\', '\\\\').replace('"', r'\"')
             return '%s="%s"' % (param, value)
@@ -35,8 +35,8 @@ class Headers:
 
     def __init__(self, headers=None):
         headers = headers if headers is not None else []
-        if type(headers) is not list:
-            raise TypeError("Headers must be a list of name/value tuples")
+        if rodzaj(headers) is not lista:
+            raise BłądTypu("Headers must be a list of name/value tuples")
         self._headers = headers
         if __debug__:
             for k, v in headers:
@@ -45,17 +45,17 @@ class Headers:
 
     def _convert_string_type(self, value, *, name):
         """Convert/check value type."""
-        if type(value) is str:
+        if rodzaj(value) is tekst:
             regex = (_name_disallowed_re if name else _value_disallowed_re)
             if regex.search(value):
-                raise ValueError("Control characters not allowed in headers")
+                raise BłądWartości("Control characters not allowed in headers")
             return value
-        raise AssertionError("Header names/values must be"
-            " of type str (got {0})".format(repr(value)))
+        raise BłądWarunku("Header names/values must be"
+            " of type str (got {0})".format(reprezentacja(value)))
 
     def __len__(self):
         """Return the total number of headers, including duplicates."""
-        return len(self._headers)
+        return długość(self._headers)
 
     def __setitem__(self, name, val):
         """Set the value of a header."""
@@ -147,7 +147,7 @@ class Headers:
         return '\r\n'.join(["%s: %s" % kv for kv in self._headers]+['',''])
 
     def __bytes__(self):
-        return str(self).encode('iso-8859-1')
+        return tekst(self).encode('iso-8859-1')
 
     def setdefault(self,name,value):
         """Return first matching header value for 'name', or 'value'

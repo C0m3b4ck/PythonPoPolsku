@@ -165,7 +165,7 @@ __all__ = ("NoSectionError", "DuplicateOptionError", "DuplicateSectionError",
            "SectionProxy", "ConverterMapping",
            "DEFAULTSECT", "MAX_INTERPOLATION_DEPTH", "UNNAMED_SECTION")
 
-_default_dict = dict
+_default_dict = słownik
 DEFAULTSECT = "DEFAULT"
 
 MAX_INTERPOLATION_DEPTH = 10
@@ -173,12 +173,12 @@ MAX_INTERPOLATION_DEPTH = 10
 
 
 # exception classes
-class Error(Exception):
+class Error(Wyjątek):
     """Base class for ConfigParser exceptions."""
 
     def __init__(self, msg=''):
         self.message = msg
-        Exception.__init__(self, msg)
+        Wyjątek.__init__(self, msg)
 
     def __repr__(self):
         return self.message
@@ -204,9 +204,9 @@ class DuplicateSectionError(Error):
     """
 
     def __init__(self, section, source=None, lineno=None):
-        msg = [repr(section), " already exists"]
+        msg = [reprezentacja(section), " already exists"]
         if source is not None:
-            message = ["While reading from ", repr(source)]
+            message = ["While reading from ", reprezentacja(source)]
             if lineno is not None:
                 message.append(" [line {0:2d}]".format(lineno))
             message.append(": section ")
@@ -229,10 +229,10 @@ class DuplicateOptionError(Error):
     """
 
     def __init__(self, section, option, source=None, lineno=None):
-        msg = [repr(option), " in section ", repr(section),
+        msg = [reprezentacja(option), " in section ", reprezentacja(section),
                " already exists"]
         if source is not None:
-            message = ["While reading from ", repr(source)]
+            message = ["While reading from ", reprezentacja(source)]
             if lineno is not None:
                 message.append(" [line {0:2d}]".format(lineno))
             message.append(": option ")
@@ -306,7 +306,7 @@ class ParsingError(Error):
     """Raised when a configuration file does not follow legal syntax."""
 
     def __init__(self, source, *args):
-        super().__init__(f'Source contains parsing errors: {source!r}')
+        nadklasa().__init__(f'Source contains parsing errors: {source!r}')
         self.source = source
         self.errors = []
         self.args = (source, )
@@ -326,14 +326,14 @@ class ParsingError(Error):
         self.message = "".join(messages)
         return self
 
-    @staticmethod
+    @metoda_statyczna
     def _raise_all(exceptions: Iterable['ParsingError']):
         """
         Combine any number of ParsingErrors into one and raise it.
         """
-        exceptions = iter(exceptions)
-        with contextlib.suppress(StopIteration):
-            raise next(exceptions).combine(exceptions)
+        exceptions = iterator(exceptions)
+        with contextlib.suppress(ZatrzymanieIteracji):
+            raise następny(exceptions).combine(exceptions)
 
 
 
@@ -392,7 +392,7 @@ UNNAMED_SECTION = _UnnamedSection()
 # Used in parser getters to indicate the default behaviour when a specific
 # option is not found it to raise an exception. Created to enable `None` as
 # a valid fallback value.
-_UNSET = object()
+_UNSET = obiekt()
 
 
 class Interpolation:
@@ -437,7 +437,7 @@ class BasicInterpolation(Interpolation):
         tmp_value = value.replace('%%', '') # escaped percent signs
         tmp_value = self._KEYCRE.sub('', tmp_value) # valid syntax
         if '%' in tmp_value:
-            raise ValueError("invalid interpolation syntax in %r at "
+            raise BłądWartości("invalid interpolation syntax in %r at "
                              "position %d" % (value, tmp_value.find('%')))
         return value
 
@@ -468,7 +468,7 @@ class BasicInterpolation(Interpolation):
                 rest = rest[m.end():]
                 try:
                     v = map[var]
-                except KeyError:
+                except BłądKlucza:
                     raise InterpolationMissingOptionError(
                         option, section, rawval, var) from None
                 if "%" in v:
@@ -498,7 +498,7 @@ class ExtendedInterpolation(Interpolation):
         tmp_value = value.replace('$$', '') # escaped dollar signs
         tmp_value = self._KEYCRE.sub('', tmp_value) # valid syntax
         if '$' in tmp_value:
-            raise ValueError("invalid interpolation syntax in %r at "
+            raise BłądWartości("invalid interpolation syntax in %r at "
                              "position %d" % (value, tmp_value.find('$')))
         return value
 
@@ -530,10 +530,10 @@ class ExtendedInterpolation(Interpolation):
                 sect = section
                 opt = option
                 try:
-                    if len(path) == 1:
+                    if długość(path) == 1:
                         opt = parser.optionxform(path[0])
                         v = map[opt]
-                    elif len(path) == 2:
+                    elif długość(path) == 2:
                         sect = path[0]
                         opt = parser.optionxform(path[1])
                         v = parser.get(sect, opt, raw=True)
@@ -541,14 +541,14 @@ class ExtendedInterpolation(Interpolation):
                         raise InterpolationSyntaxError(
                             option, section,
                             "More than one ':' found: %r" % (rest,))
-                except (KeyError, NoSectionError, NoOptionError):
+                except (BłądKlucza, NoSectionError, NoOptionError):
                     raise InterpolationMissingOptionError(
                         option, section, rawval, ":".join(path)) from None
                 if v is None:
                     continue
                 if "$" in v:
                     self._interpolate_some(parser, opt, accum, v, sect,
-                                           dict(parser.items(sect, raw=True)),
+                                           słownik(parser.items(sect, raw=True)),
                                            depth + 1)
                 else:
                     accum.append(v)
@@ -560,24 +560,24 @@ class ExtendedInterpolation(Interpolation):
 
 
 class _ReadState:
-    elements_added : set[str]
-    cursect : dict[str, str] | None = None
-    sectname : str | None = None
-    optname : str | None = None
-    lineno : int = 0
-    indent_level : int = 0
-    errors : list[ParsingError]
+    elements_added : zbiór[tekst]
+    cursect : słownik[tekst, tekst] | None = None
+    sectname : tekst | None = None
+    optname : tekst | None = None
+    lineno : liczba_całkowita = 0
+    indent_level : liczba_całkowita = 0
+    errors : lista[ParsingError]
 
     def __init__(self):
-        self.elements_added = set()
-        self.errors = list()
+        self.elements_added = zbiór()
+        self.errors = lista()
 
 
-class _Line(str):
+class _Line(tekst):
     __slots__ = 'clean', 'has_comments'
 
     def __new__(cls, val, *args, **kwargs):
-        return super().__new__(cls, val)
+        return nadklasa().__new__(cls, val)
 
     def __init__(self, val, comments):
         trimmed = val.strip()
@@ -667,7 +667,7 @@ class RawConfigParser(MutableMapping):
         self._converters = ConverterMapping(self)
         self._proxies = self._dict()
         self._proxies[default_section] = SectionProxy(self, default_section)
-        self._delimiters = tuple(delimiters)
+        self._delimiters = krotka(delimiters)
         if delimiters == ('=', ':'):
             self._optcre = self.OPTCRE_NV if allow_no_value else self.OPTCRE
         else:
@@ -688,10 +688,10 @@ class RawConfigParser(MutableMapping):
             self._interpolation = self._DEFAULT_INTERPOLATION
         if self._interpolation is None:
             self._interpolation = Interpolation()
-        if not isinstance(self._interpolation, Interpolation):
-            raise TypeError(
+        if not jest_instancją(self._interpolation, Interpolation):
+            raise BłądTypu(
                 f"interpolation= must be None or an instance of Interpolation;"
-                f" got an object of type {type(self._interpolation)}"
+                f" got an object of type {rodzaj(self._interpolation)}"
             )
         if converters is not _UNSET:
             self._converters.update(converters)
@@ -705,7 +705,7 @@ class RawConfigParser(MutableMapping):
     def sections(self):
         """Return a list of section names, excluding [DEFAULT]"""
         # self._sections will never have [DEFAULT] in it
-        return list(self._sections.keys())
+        return lista(self._sections.keys())
 
     def add_section(self, section):
         """Create a new section in the configuration.
@@ -714,7 +714,7 @@ class RawConfigParser(MutableMapping):
         already exists. Raise ValueError if name is DEFAULT.
         """
         if section == self.default_section:
-            raise ValueError('Invalid section name: %r' % section)
+            raise BłądWartości('Invalid section name: %r' % section)
 
         if section is UNNAMED_SECTION:
             if not self._allow_unnamed_section:
@@ -736,10 +736,10 @@ class RawConfigParser(MutableMapping):
         """Return a list of option names for the given section name."""
         try:
             opts = self._sections[section].copy()
-        except KeyError:
+        except BłądKlucza:
             raise NoSectionError(section) from None
         opts.update(self._defaults)
-        return list(opts.keys())
+        return lista(opts.keys())
 
     def read(self, filenames, encoding=None):
         """Read and parse a filename or an iterable of filenames.
@@ -753,17 +753,17 @@ class RawConfigParser(MutableMapping):
 
         Return list of successfully read files.
         """
-        if isinstance(filenames, (str, bytes, os.PathLike)):
+        if jest_instancją(filenames, (tekst, bajty, os.PathLike)):
             filenames = [filenames]
         encoding = io.text_encoding(encoding)
         read_ok = []
         for filename in filenames:
             try:
-                with open(filename, encoding=encoding) as fp:
+                with otwórz(filename, encoding=encoding) as fp:
                     self._read(fp, filename)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 continue
-            if isinstance(filename, os.PathLike):
+            if jest_instancją(filename, os.PathLike):
                 filename = os.fspath(filename)
             read_ok.append(filename)
         return read_ok
@@ -779,7 +779,7 @@ class RawConfigParser(MutableMapping):
         if source is None:
             try:
                 source = f.name
-            except AttributeError:
+            except BłądAtrybutu:
                 source = '<???>'
         self._read(f, source)
 
@@ -801,20 +801,20 @@ class RawConfigParser(MutableMapping):
         Optional second argument is the `source` specifying the name of the
         dictionary being read.
         """
-        elements_added = set()
+        elements_added = zbiór()
         for section, keys in dictionary.items():
             if section is not UNNAMED_SECTION:
-                section = str(section)
+                section = tekst(section)
             try:
                 self.add_section(section)
-            except (DuplicateSectionError, ValueError):
+            except (DuplicateSectionError, BłądWartości):
                 if self._strict and section in elements_added:
                     raise
             elements_added.add(section)
             for key, value in keys.items():
-                key = self.optionxform(str(key))
+                key = self.optionxform(tekst(key))
                 if value is not None:
-                    value = str(value)
+                    value = tekst(value)
                 if self._strict and (section, key) in elements_added:
                     raise DuplicateOptionError(section, key, source)
                 elements_added.add((section, key))
@@ -845,7 +845,7 @@ class RawConfigParser(MutableMapping):
         option = self.optionxform(option)
         try:
             value = d[option]
-        except KeyError:
+        except BłądKlucza:
             if fallback is _UNSET:
                 raise NoOptionError(option, section)
             else:
@@ -873,12 +873,12 @@ class RawConfigParser(MutableMapping):
     # getint, getfloat and getboolean provided directly for backwards compat
     def getint(self, section, option, *, raw=False, vars=None,
                fallback=_UNSET, **kwargs):
-        return self._get_conv(section, option, int, raw=raw, vars=vars,
+        return self._get_conv(section, option, liczba_całkowita, raw=raw, vars=vars,
                               fallback=fallback, **kwargs)
 
     def getfloat(self, section, option, *, raw=False, vars=None,
                  fallback=_UNSET, **kwargs):
-        return self._get_conv(section, option, float, raw=raw, vars=vars,
+        return self._get_conv(section, option, liczba_zmiennoprzecinkowa, raw=raw, vars=vars,
                               fallback=fallback, **kwargs)
 
     def getboolean(self, section, option, *, raw=False, vars=None,
@@ -898,14 +898,14 @@ class RawConfigParser(MutableMapping):
         The section DEFAULT is special.
         """
         if section is _UNSET:
-            return super().items()
+            return nadklasa().items()
         d = self._defaults.copy()
         try:
             d.update(self._sections[section])
-        except KeyError:
+        except BłądKlucza:
             if section != self.default_section:
                 raise NoSectionError(section)
-        orig_keys = list(d.keys())
+        orig_keys = lista(d.keys())
         # Update with the entry specific variables
         if vars:
             for key, value in vars.items():
@@ -927,7 +927,7 @@ class RawConfigParser(MutableMapping):
             value = self[key]
             del self[key]
             return key, value
-        raise KeyError
+        raise BłądKlucza
 
     def clear(self):
         """Remove all sections from the parser.
@@ -964,7 +964,7 @@ class RawConfigParser(MutableMapping):
         else:
             try:
                 sectdict = self._sections[section]
-            except KeyError:
+            except BłądKlucza:
                 raise NoSectionError(section) from None
         sectdict[self.optionxform(option)] = value
 
@@ -1003,7 +1003,7 @@ class RawConfigParser(MutableMapping):
                                                      value)
             if value is not None or not self._allow_no_value:
                 # Convert all possible line-endings into '\n\t'
-                value = (delimiter + str(value).replace('\r\n', '\n')
+                value = (delimiter + tekst(value).replace('\r\n', '\n')
                          .replace('\r', '\n').replace('\n', '\n\t'))
             else:
                 value = ""
@@ -1017,7 +1017,7 @@ class RawConfigParser(MutableMapping):
         else:
             try:
                 sectdict = self._sections[section]
-            except KeyError:
+            except BłądKlucza:
                 raise NoSectionError(section) from None
         option = self.optionxform(option)
         existed = option in sectdict
@@ -1035,7 +1035,7 @@ class RawConfigParser(MutableMapping):
 
     def __getitem__(self, key):
         if key != self.default_section and not self.has_section(key):
-            raise KeyError(key)
+            raise BłądKlucza(key)
         return self._proxies[key]
 
     def __setitem__(self, key, value):
@@ -1053,16 +1053,16 @@ class RawConfigParser(MutableMapping):
 
     def __delitem__(self, key):
         if key == self.default_section:
-            raise ValueError("Cannot remove the default section.")
+            raise BłądWartości("Cannot remove the default section.")
         if not self.has_section(key):
-            raise KeyError(key)
+            raise BłądKlucza(key)
         self.remove_section(key)
 
     def __contains__(self, key):
         return key == self.default_section or self.has_section(key)
 
     def __len__(self):
-        return len(self._sections) + 1 # the default section
+        return długość(self._sections) + 1 # the default section
 
     def __iter__(self):
         # XXX does it break when underlying container state changed?
@@ -1093,7 +1093,7 @@ class RawConfigParser(MutableMapping):
     def _read_inner(self, fp, fpname):
         st = _ReadState()
 
-        for st.lineno, line in enumerate(map(self._comments.wrap, fp), start=1):
+        for st.lineno, line in wylicz(przekształć(self._comments.wrap, fp), start=1):
             if not line.clean:
                 if self._empty_lines_in_values:
                     # add empty line to the value, but only if there was no
@@ -1197,7 +1197,7 @@ class RawConfigParser(MutableMapping):
                                        self._sections.items())
         for section, options in all_sections:
             for name, val in options.items():
-                if isinstance(val, list):
+                if jest_instancją(val, lista):
                     val = '\n'.join(val).rstrip()
                 options[name] = self._interpolation.before_read(self,
                                                                 section,
@@ -1217,7 +1217,7 @@ class RawConfigParser(MutableMapping):
         sectiondict = {}
         try:
             sectiondict = self._sections[section]
-        except KeyError:
+        except BłądKlucza:
             if section != self.default_section:
                 raise NoSectionError(section) from None
         # Update with the entry specific variables
@@ -1225,7 +1225,7 @@ class RawConfigParser(MutableMapping):
         if vars:
             for key, value in vars.items():
                 if value is not None:
-                    value = str(value)
+                    value = tekst(value)
                 vardict[self.optionxform(key)] = value
         return _ChainMap(vardict, sectiondict, self._defaults)
 
@@ -1233,7 +1233,7 @@ class RawConfigParser(MutableMapping):
         """Return a boolean value translating from other types if necessary.
         """
         if value.lower() not in self.BOOLEAN_STATES:
-            raise ValueError('Not a boolean: %s' % value)
+            raise BłądWartości('Not a boolean: %s' % value)
         return self.BOOLEAN_STATES[value.lower()]
 
     def _validate_key_contents(self, key):
@@ -1260,15 +1260,15 @@ class RawConfigParser(MutableMapping):
         if section is UNNAMED_SECTION:
             if not self._allow_unnamed_section:
                 raise UnnamedSectionDisabledError
-        elif not isinstance(section, str):
-            raise TypeError("section names must be strings or UNNAMED_SECTION")
-        if not isinstance(option, str):
-            raise TypeError("option keys must be strings")
+        elif not jest_instancją(section, tekst):
+            raise BłądTypu("section names must be strings or UNNAMED_SECTION")
+        if not jest_instancją(option, tekst):
+            raise BłądTypu("option keys must be strings")
         if not self._allow_no_value or value:
-            if not isinstance(value, str):
-                raise TypeError("option values must be strings")
+            if not jest_instancją(value, tekst):
+                raise BłądTypu("option values must be strings")
 
-    @property
+    @właściwość
     def converters(self):
         return self._converters
 
@@ -1282,14 +1282,14 @@ class ConfigParser(RawConfigParser):
         """Set an option.  Extends RawConfigParser.set by validating type and
         interpolation syntax on the value."""
         self._validate_value_types(option=option, value=value)
-        super().set(section, option, value)
+        nadklasa().set(section, option, value)
 
     def add_section(self, section):
         """Create a new section in the configuration.  Extends
         RawConfigParser.add_section by validating if the section name is
         a string."""
         self._validate_value_types(section=section)
-        super().add_section(section)
+        nadklasa().add_section(section)
 
     def _read_defaults(self, defaults):
         """Reads the defaults passed in the initializer, implicitly converting
@@ -1314,15 +1314,15 @@ class SectionProxy(MutableMapping):
         self._name = name
         for conv in parser.converters:
             key = 'get' + conv
-            getter = functools.partial(self.get, _impl=getattr(parser, key))
-            setattr(self, key, getter)
+            getter = functools.partial(self.get, _impl=pobierz_atrybut(parser, key))
+            ustaw_atrybut(self, key, getter)
 
     def __repr__(self):
         return '<Section: {}>'.format(self._name)
 
     def __getitem__(self, key):
         if not self._parser.has_option(self._name, key):
-            raise KeyError(key)
+            raise BłądKlucza(key)
         return self._parser.get(self._name, key)
 
     def __setitem__(self, key, value):
@@ -1332,13 +1332,13 @@ class SectionProxy(MutableMapping):
     def __delitem__(self, key):
         if not (self._parser.has_option(self._name, key) and
                 self._parser.remove_option(self._name, key)):
-            raise KeyError(key)
+            raise BłądKlucza(key)
 
     def __contains__(self, key):
         return self._parser.has_option(self._name, key)
 
     def __len__(self):
-        return len(self._options())
+        return długość(self._options())
 
     def __iter__(self):
         return self._options().__iter__()
@@ -1363,7 +1363,7 @@ class SectionProxy(MutableMapping):
         if self._name != self._parser.default_section:
             try:
                 options = self._parser._sections[self._name]
-            except KeyError:
+            except BłądKlucza:
                 raise NoSectionError(self._name) from None
         else:
             options = self._parser.defaults()
@@ -1371,7 +1371,7 @@ class SectionProxy(MutableMapping):
             value = self[key]
             del self[key]
             return key, value
-        raise KeyError
+        raise BłądKlucza
 
     def clear(self):
         """Remove all options from the section.
@@ -1379,15 +1379,15 @@ class SectionProxy(MutableMapping):
         Options of the section DEFAULT are left intact for other sections
         because they cannot be removed from them.
         """
-        for key in list(self._options()):
+        for key in lista(self._options()):
             self._parser.remove_option(self._name, key)
 
-    @property
+    @właściwość
     def parser(self):
         # The parser object of the proxy is read-only.
         return self._parser
 
-    @property
+    @właściwość
     def name(self):
         # The name of the section on a proxy is read-only.
         return self._name
@@ -1421,9 +1421,9 @@ class ConverterMapping(MutableMapping):
     def __init__(self, parser):
         self._parser = parser
         self._data = {}
-        for getter in dir(self._parser):
+        for getter in spis_atrybutów(self._parser):
             m = self.GETTERCRE.match(getter)
-            if not m or not callable(getattr(self._parser, getter)):
+            if not m or not wywoływalny(pobierz_atrybut(self._parser, getter)):
                 continue
             self._data[m.group('name')] = None   # See class docstring.
 
@@ -1433,35 +1433,35 @@ class ConverterMapping(MutableMapping):
     def __setitem__(self, key, value):
         try:
             k = 'get' + key
-        except TypeError:
-            raise ValueError('Incompatible key: {} (type: {})'
-                             ''.format(key, type(key)))
+        except BłądTypu:
+            raise BłądWartości('Incompatible key: {} (type: {})'
+                             ''.format(key, rodzaj(key)))
         if k == 'get':
-            raise ValueError('Incompatible key: cannot use "" as a name')
+            raise BłądWartości('Incompatible key: cannot use "" as a name')
         self._data[key] = value
         func = functools.partial(self._parser._get_conv, conv=value)
         func.converter = value
-        setattr(self._parser, k, func)
+        ustaw_atrybut(self._parser, k, func)
         for proxy in self._parser.values():
             getter = functools.partial(proxy.get, _impl=func)
-            setattr(proxy, k, getter)
+            ustaw_atrybut(proxy, k, getter)
 
     def __delitem__(self, key):
         try:
             k = 'get' + (key or None)
-        except TypeError:
-            raise KeyError(key)
+        except BłądTypu:
+            raise BłądKlucza(key)
         del self._data[key]
         for inst in itertools.chain((self._parser,), self._parser.values()):
             try:
-                delattr(inst, k)
-            except AttributeError:
+                usuń_atrybut(inst, k)
+            except BłądAtrybutu:
                 # don't raise since the entry was present in _data, silently
                 # clean up
                 continue
 
     def __iter__(self):
-        return iter(self._data)
+        return iterator(self._data)
 
     def __len__(self):
-        return len(self._data)
+        return długość(self._data)

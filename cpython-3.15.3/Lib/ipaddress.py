@@ -14,11 +14,11 @@ IPV4LENGTH = 32
 IPV6LENGTH = 128
 
 
-class AddressValueError(ValueError):
+class AddressValueError(BłądWartości):
     """A Value Error related to the address."""
 
 
-class NetmaskValueError(ValueError):
+class NetmaskValueError(BłądWartości):
     """A Value Error related to the netmask."""
 
 
@@ -48,7 +48,7 @@ def ip_address(address):
     except (AddressValueError, NetmaskValueError):
         pass
 
-    raise ValueError(f'{address!r} does not appear to be an IPv4 or IPv6 address')
+    raise BłądWartości(f'{address!r} does not appear to be an IPv4 or IPv6 address')
 
 
 def ip_network(address, strict=True):
@@ -77,7 +77,7 @@ def ip_network(address, strict=True):
     except (AddressValueError, NetmaskValueError):
         pass
 
-    raise ValueError(f'{address!r} does not appear to be an IPv4 or IPv6 network')
+    raise BłądWartości(f'{address!r} does not appear to be an IPv4 or IPv6 network')
 
 
 def ip_interface(address):
@@ -111,7 +111,7 @@ def ip_interface(address):
     except (AddressValueError, NetmaskValueError):
         pass
 
-    raise ValueError(f'{address!r} does not appear to be an IPv4 or IPv6 interface')
+    raise BłądWartości(f'{address!r} does not appear to be an IPv4 or IPv6 interface')
 
 
 def v4_int_to_packed(address):
@@ -130,8 +130,8 @@ def v4_int_to_packed(address):
     """
     try:
         return address.to_bytes(4)  # big endian
-    except OverflowError:
-        raise ValueError("Address negative or too large for IPv4")
+    except BłądPrzepełnienia:
+        raise BłądWartości("Address negative or too large for IPv4")
 
 
 def v6_int_to_packed(address):
@@ -146,14 +146,14 @@ def v6_int_to_packed(address):
     """
     try:
         return address.to_bytes(16)  # big endian
-    except OverflowError:
-        raise ValueError("Address negative or too large for IPv6")
+    except BłądPrzepełnienia:
+        raise BłądWartości("Address negative or too large for IPv6")
 
 
 def _split_optional_netmask(address):
     """Helper to split the netmask and raise AddressValueError if needed"""
-    addr = str(address).split('/')
-    if len(addr) > 2:
+    addr = tekst(address).split('/')
+    if długość(addr) > 2:
         raise AddressValueError(f"Only one '/' permitted in {address!r}")
     return addr
 
@@ -168,8 +168,8 @@ def _find_address_range(addresses):
         A tuple containing the first and last IP addresses in the sequence.
 
     """
-    it = iter(addresses)
-    first = last = next(it)
+    it = iterator(addresses)
+    first = last = następny(it)
     for ip in it:
         if ip._ip != last._ip + 1:
             yield first, last
@@ -191,7 +191,7 @@ def _count_righthand_zero_bits(number, bits):
     """
     if number == 0:
         return bits
-    return min(bits, (~number & (number-1)).bit_length())
+    return minimum(bits, (~number & (number-1)).bit_length())
 
 
 def summarize_address_range(first, last):
@@ -220,27 +220,27 @@ def summarize_address_range(first, last):
             If the version of the first address is not 4 or 6.
 
     """
-    if (not (isinstance(first, _BaseAddress) and
-             isinstance(last, _BaseAddress))):
-        raise TypeError('first and last must be IP addresses, not networks')
+    if (not (jest_instancją(first, _BaseAddress) and
+             jest_instancją(last, _BaseAddress))):
+        raise BłądTypu('first and last must be IP addresses, not networks')
     if first.version != last.version:
-        raise TypeError("%s and %s are not of the same version" % (
+        raise BłądTypu("%s and %s are not of the same version" % (
                          first, last))
     if first > last:
-        raise ValueError('last IP address must be greater than first')
+        raise BłądWartości('last IP address must be greater than first')
 
     if first.version == 4:
         ip = IPv4Network
     elif first.version == 6:
         ip = IPv6Network
     else:
-        raise ValueError('unknown IP version')
+        raise BłądWartości('unknown IP version')
 
     ip_bits = first.max_prefixlen
     first_int = first._ip
     last_int = last._ip
     while first_int <= last_int:
-        nbits = min(_count_righthand_zero_bits(first_int, ip_bits),
+        nbits = minimum(_count_righthand_zero_bits(first_int, ip_bits),
                     (last_int - first_int + 1).bit_length() - 1)
         net = ip((first_int, ip_bits - nbits))
         yield net
@@ -274,7 +274,7 @@ def _collapse_addresses_internal(addresses):
 
     """
     # First merge
-    to_merge = list(addresses)
+    to_merge = lista(addresses)
     subnets = {}
     while to_merge:
         net = to_merge.pop()
@@ -288,7 +288,7 @@ def _collapse_addresses_internal(addresses):
             to_merge.append(supernet)
     # Then iterate over resulting networks, skipping subsumed subnets
     last = None
-    for net in sorted(subnets.values()):
+    for net in posortuj(subnets.values()):
         if last is not None:
             # Since they are sorted, last.network_address <= net.network_address
             # is a given.
@@ -322,27 +322,27 @@ def collapse_addresses(addresses):
 
     # split IP addresses and networks
     for ip in addresses:
-        if isinstance(ip, _BaseAddress):
+        if jest_instancją(ip, _BaseAddress):
             if ips and ips[-1].version != ip.version:
-                raise TypeError("%s and %s are not of the same version" % (
+                raise BłądTypu("%s and %s are not of the same version" % (
                                  ip, ips[-1]))
             ips.append(ip)
         elif ip._prefixlen == ip.max_prefixlen:
             if ips and ips[-1].version != ip.version:
-                raise TypeError("%s and %s are not of the same version" % (
+                raise BłądTypu("%s and %s are not of the same version" % (
                                  ip, ips[-1]))
             try:
                 ips.append(ip.ip)
-            except AttributeError:
+            except BłądAtrybutu:
                 ips.append(ip.network_address)
         else:
             if nets and nets[-1].version != ip.version:
-                raise TypeError("%s and %s are not of the same version" % (
+                raise BłądTypu("%s and %s are not of the same version" % (
                                  ip, nets[-1]))
             nets.append(ip)
 
     # sort and dedup
-    ips = sorted(set(ips))
+    ips = posortuj(zbiór(ips))
 
     # find consecutive address ranges in the sorted sequence and summarize them
     if ips:
@@ -370,11 +370,11 @@ def get_mixed_type_key(obj):
       appropriate key.
 
     """
-    if isinstance(obj, _BaseNetwork):
+    if jest_instancją(obj, _BaseNetwork):
         return obj._get_networks_key()
-    elif isinstance(obj, _BaseAddress):
+    elif jest_instancją(obj, _BaseAddress):
         return obj._get_address_key()
-    return NotImplemented
+    return Niezaimplementowane
 
 
 class _IPAddressBase:
@@ -383,17 +383,17 @@ class _IPAddressBase:
 
     __slots__ = ()
 
-    @property
+    @właściwość
     def exploded(self):
         """Return the longhand version of the IP address as a string."""
         return self._explode_shorthand_ip_string()
 
-    @property
+    @właściwość
     def compressed(self):
         """Return the shorthand version of the IP address as a string."""
-        return str(self)
+        return tekst(self)
 
-    @property
+    @właściwość
     def reverse_pointer(self):
         """The name of the reverse DNS pointer for the IP address, e.g.:
             >>> ipaddress.ip_address("127.0.0.1").reverse_pointer
@@ -414,13 +414,13 @@ class _IPAddressBase:
                                            self.version))
 
     def _check_packed_address(self, address, expected_len):
-        address_len = len(address)
+        address_len = długość(address)
         if address_len != expected_len:
             msg = "%r (len %d != %d) is not permitted as an IPv%d address"
             raise AddressValueError(msg % (address, address_len,
                                            expected_len, self.version))
 
-    @classmethod
+    @metoda_klasowa
     def _ip_int_from_prefix(cls, prefixlen):
         """Turn the prefix length into a bitwise netmask
 
@@ -433,7 +433,7 @@ class _IPAddressBase:
         """
         return cls._ALL_ONES ^ (cls._ALL_ONES >> prefixlen)
 
-    @classmethod
+    @metoda_klasowa
     def _prefix_from_ip_int(cls, ip_int):
         """Return prefix length from the bitwise netmask.
 
@@ -455,15 +455,15 @@ class _IPAddressBase:
             byteslen = cls.max_prefixlen // 8
             details = ip_int.to_bytes(byteslen, 'big')
             msg = 'Netmask pattern %r mixes zeroes & ones'
-            raise ValueError(msg % details)
+            raise BłądWartości(msg % details)
         return prefixlen
 
-    @classmethod
+    @metoda_klasowa
     def _report_invalid_netmask(cls, netmask_str):
         msg = '%r is not a valid netmask' % netmask_str
         raise NetmaskValueError(msg) from None
 
-    @classmethod
+    @metoda_klasowa
     def _prefix_from_prefix_string(cls, prefixlen_str):
         """Return prefix length from a numeric string
 
@@ -481,14 +481,14 @@ class _IPAddressBase:
         if not (prefixlen_str.isascii() and prefixlen_str.isdigit()):
             cls._report_invalid_netmask(prefixlen_str)
         try:
-            prefixlen = int(prefixlen_str)
-        except ValueError:
+            prefixlen = liczba_całkowita(prefixlen_str)
+        except BłądWartości:
             cls._report_invalid_netmask(prefixlen_str)
         if not (0 <= prefixlen <= cls.max_prefixlen):
             cls._report_invalid_netmask(prefixlen_str)
         return prefixlen
 
-    @classmethod
+    @metoda_klasowa
     def _prefix_from_ip_string(cls, ip_str):
         """Turn a netmask/hostmask string into a prefix length
 
@@ -512,17 +512,17 @@ class _IPAddressBase:
         # treated as netmasks.
         try:
             return cls._prefix_from_ip_int(ip_int)
-        except ValueError:
+        except BłądWartości:
             pass
 
         # Invert the bits, and try matching a /0+1+/ hostmask instead.
         ip_int ^= cls._ALL_ONES
         try:
             return cls._prefix_from_ip_int(ip_int)
-        except ValueError:
+        except BłądWartości:
             cls._report_invalid_netmask(ip_str)
 
-    @classmethod
+    @metoda_klasowa
     def _split_addr_prefix(cls, address):
         """Helper function to parse address of Network/Interface.
 
@@ -533,21 +533,21 @@ class _IPAddressBase:
             (addr, prefix) tuple.
         """
         # a packed address or integer
-        if isinstance(address, (bytes, int)):
+        if jest_instancją(address, (bajty, liczba_całkowita)):
             return address, cls.max_prefixlen
 
-        if not isinstance(address, tuple):
+        if not jest_instancją(address, krotka):
             # Assume input argument to be string or any object representation
             # which converts into a formatted IP prefix string.
             address = _split_optional_netmask(address)
 
         # Constructing from a tuple (addr, [mask])
-        if len(address) > 1:
+        if długość(address) > 1:
             return address
         return address[0], cls.max_prefixlen
 
     def __reduce__(self):
-        return self.__class__, (str(self),)
+        return self.__class__, (tekst(self),)
 
 
 _address_fmt_re = None
@@ -570,14 +570,14 @@ class _BaseAddress(_IPAddressBase):
         try:
             return (self._ip == other._ip
                     and self.version == other.version)
-        except AttributeError:
-            return NotImplemented
+        except BłądAtrybutu:
+            return Niezaimplementowane
 
     def __lt__(self, other):
-        if not isinstance(other, _BaseAddress):
-            return NotImplemented
+        if not jest_instancją(other, _BaseAddress):
+            return Niezaimplementowane
         if self.version != other.version:
-            raise TypeError('%s and %s are not of the same version' % (
+            raise BłądTypu('%s and %s are not of the same version' % (
                              self, other))
         if self._ip != other._ip:
             return self._ip < other._ip
@@ -586,23 +586,23 @@ class _BaseAddress(_IPAddressBase):
     # Shorthand for Integer addition and subtraction. This is not
     # meant to ever support addition/subtraction of addresses.
     def __add__(self, other):
-        if not isinstance(other, int):
-            return NotImplemented
-        return self.__class__(int(self) + other)
+        if not jest_instancją(other, liczba_całkowita):
+            return Niezaimplementowane
+        return self.__class__(liczba_całkowita(self) + other)
 
     def __sub__(self, other):
-        if not isinstance(other, int):
-            return NotImplemented
-        return self.__class__(int(self) - other)
+        if not jest_instancją(other, liczba_całkowita):
+            return Niezaimplementowane
+        return self.__class__(liczba_całkowita(self) - other)
 
     def __repr__(self):
-        return '%s(%r)' % (self.__class__.__name__, str(self))
+        return '%s(%r)' % (self.__class__.__name__, tekst(self))
 
     def __str__(self):
-        return str(self._string_from_ip_int(self._ip))
+        return tekst(self._string_from_ip_int(self._ip))
 
     def __hash__(self):
-        return hash(hex(int(self._ip)))
+        return skrót(szesnastkowo(liczba_całkowita(self._ip)))
 
     def _get_address_key(self):
         return (self.version, self)
@@ -625,7 +625,7 @@ class _BaseAddress(_IPAddressBase):
 
         # Support string formatting
         if not fmt or fmt[-1] == 's':
-            return format(str(self), fmt)
+            return formatuj(tekst(self), fmt)
 
         # From here on down, support for 'bnXx'
         global _address_fmt_re
@@ -635,7 +635,7 @@ class _BaseAddress(_IPAddressBase):
 
         m = _address_fmt_re.fullmatch(fmt)
         if not m:
-            return super().__format__(fmt)
+            return nadklasa().__format__(fmt)
 
         alternate, grouping, fmt_base = m.groups()
 
@@ -657,7 +657,7 @@ class _BaseAddress(_IPAddressBase):
         if alternate:
             padlen += 2  # 0b or 0x
 
-        return format(int(self), f'{alternate}0{padlen}{grouping}{fmt_base}')
+        return formatuj(liczba_całkowita(self), f'{alternate}0{padlen}{grouping}{fmt_base}')
 
 
 @functools.total_ordering
@@ -669,7 +669,7 @@ class _BaseNetwork(_IPAddressBase):
     """
 
     def __repr__(self):
-        return '%s(%r)' % (self.__class__.__name__, str(self))
+        return '%s(%r)' % (self.__class__.__name__, tekst(self))
 
     def __str__(self):
         return '%s/%d' % (self.network_address, self.prefixlen)
@@ -681,35 +681,35 @@ class _BaseNetwork(_IPAddressBase):
         or broadcast addresses.
 
         """
-        network = int(self.network_address)
-        broadcast = int(self.broadcast_address)
-        for x in range(network + 1, broadcast):
+        network = liczba_całkowita(self.network_address)
+        broadcast = liczba_całkowita(self.broadcast_address)
+        for x in zakres(network + 1, broadcast):
             yield self._address_class(x)
 
     def __iter__(self):
-        network = int(self.network_address)
-        broadcast = int(self.broadcast_address)
-        for x in range(network, broadcast + 1):
+        network = liczba_całkowita(self.network_address)
+        broadcast = liczba_całkowita(self.broadcast_address)
+        for x in zakres(network, broadcast + 1):
             yield self._address_class(x)
 
     def __getitem__(self, n):
-        network = int(self.network_address)
-        broadcast = int(self.broadcast_address)
+        network = liczba_całkowita(self.network_address)
+        broadcast = liczba_całkowita(self.broadcast_address)
         if n >= 0:
             if network + n > broadcast:
-                raise IndexError('address out of range')
+                raise BłądIndeksu('address out of range')
             return self._address_class(network + n)
         else:
             n += 1
             if broadcast + n < network:
-                raise IndexError('address out of range')
+                raise BłądIndeksu('address out of range')
             return self._address_class(broadcast + n)
 
     def __lt__(self, other):
-        if not isinstance(other, _BaseNetwork):
-            return NotImplemented
+        if not jest_instancją(other, _BaseNetwork):
+            return Niezaimplementowane
         if self.version != other.version:
-            raise TypeError('%s and %s are not of the same version' % (
+            raise BłądTypu('%s and %s are not of the same version' % (
                              self, other))
         if self.network_address != other.network_address:
             return self.network_address < other.network_address
@@ -721,19 +721,19 @@ class _BaseNetwork(_IPAddressBase):
         try:
             return (self.version == other.version and
                     self.network_address == other.network_address and
-                    int(self.netmask) == int(other.netmask))
-        except AttributeError:
-            return NotImplemented
+                    liczba_całkowita(self.netmask) == liczba_całkowita(other.netmask))
+        except BłądAtrybutu:
+            return Niezaimplementowane
 
     def __hash__(self):
-        return hash((int(self.network_address), int(self.netmask)))
+        return skrót((liczba_całkowita(self.network_address), liczba_całkowita(self.netmask)))
 
     def __contains__(self, other):
         # always false if one is v4 and the other is v6.
         if self.version != other.version:
             return False
         # dealing with another network.
-        if isinstance(other, _BaseNetwork):
+        if jest_instancją(other, _BaseNetwork):
             return False
         # dealing with another address
         else:
@@ -749,39 +749,39 @@ class _BaseNetwork(_IPAddressBase):
 
     @functools.cached_property
     def broadcast_address(self):
-        return self._address_class(int(self.network_address) |
-                                   int(self.hostmask))
+        return self._address_class(liczba_całkowita(self.network_address) |
+                                   liczba_całkowita(self.hostmask))
 
     @functools.cached_property
     def hostmask(self):
-        return self._address_class(int(self.netmask) ^ self._ALL_ONES)
+        return self._address_class(liczba_całkowita(self.netmask) ^ self._ALL_ONES)
 
-    @property
+    @właściwość
     def with_prefixlen(self):
         return '%s/%d' % (self.network_address, self._prefixlen)
 
-    @property
+    @właściwość
     def with_netmask(self):
         return '%s/%s' % (self.network_address, self.netmask)
 
-    @property
+    @właściwość
     def with_hostmask(self):
         return '%s/%s' % (self.network_address, self.hostmask)
 
-    @property
+    @właściwość
     def num_addresses(self):
         """Number of hosts in the current subnet."""
-        return int(self.broadcast_address) - int(self.network_address) + 1
+        return liczba_całkowita(self.broadcast_address) - liczba_całkowita(self.network_address) + 1
 
-    @property
+    @właściwość
     def _address_class(self):
         # Returning bare address objects (rather than interfaces) allows for
         # more consistent behaviour across the network address, broadcast
         # address and individual host addresses.
-        msg = '%200s has no associated address class' % (type(self),)
-        raise NotImplementedError(msg)
+        msg = '%200s has no associated address class' % (rodzaj(self),)
+        raise BłądNiezaimplementowania(msg)
 
-    @property
+    @właściwość
     def prefixlen(self):
         return self._prefixlen
 
@@ -822,14 +822,14 @@ class _BaseNetwork(_IPAddressBase):
 
         """
         if not self.version == other.version:
-            raise TypeError("%s and %s are not of the same version" % (
+            raise BłądTypu("%s and %s are not of the same version" % (
                              self, other))
 
-        if not isinstance(other, _BaseNetwork):
-            raise TypeError("%s is not a network object" % other)
+        if not jest_instancją(other, _BaseNetwork):
+            raise BłądTypu("%s is not a network object" % other)
 
         if not other.subnet_of(self):
-            raise ValueError('%s not contained in %s' % (other, self))
+            raise BłądWartości('%s not contained in %s' % (other, self))
         if other == self:
             return
 
@@ -847,7 +847,7 @@ class _BaseNetwork(_IPAddressBase):
                 s1, s2 = s2.subnets()
             else:
                 # If we got here, there's a bug somewhere.
-                raise AssertionError('Error performing exclusion: '
+                raise BłądWarunku('Error performing exclusion: '
                                      's1: %s s2: %s other: %s' %
                                      (s1, s2, other))
         if s1 == other:
@@ -856,7 +856,7 @@ class _BaseNetwork(_IPAddressBase):
             yield s1
         else:
             # If we got here, there's a bug somewhere.
-            raise AssertionError('Error performing exclusion: '
+            raise BłądWarunku('Error performing exclusion: '
                                  's1: %s s2: %s other: %s' %
                                  (s1, s2, other))
 
@@ -894,7 +894,7 @@ class _BaseNetwork(_IPAddressBase):
         """
         # does this need to raise a ValueError?
         if self.version != other.version:
-            raise TypeError('%s and %s are not of the same type' % (
+            raise BłądTypu('%s and %s are not of the same type' % (
                              self, other))
         # self.version == other.version below here:
         if self.network_address < other.network_address:
@@ -950,24 +950,24 @@ class _BaseNetwork(_IPAddressBase):
 
         if new_prefix is not None:
             if new_prefix < self._prefixlen:
-                raise ValueError('new prefix must be longer')
+                raise BłądWartości('new prefix must be longer')
             if prefixlen_diff != 1:
-                raise ValueError('cannot set prefixlen_diff and new_prefix')
+                raise BłądWartości('cannot set prefixlen_diff and new_prefix')
             prefixlen_diff = new_prefix - self._prefixlen
 
         if prefixlen_diff < 0:
-            raise ValueError('prefix length diff must be > 0')
+            raise BłądWartości('prefix length diff must be > 0')
         new_prefixlen = self._prefixlen + prefixlen_diff
 
         if new_prefixlen > self.max_prefixlen:
-            raise ValueError(
+            raise BłądWartości(
                 'prefix length diff %d is invalid for netblock %s' % (
                     new_prefixlen, self))
 
-        start = int(self.network_address)
-        end = int(self.broadcast_address) + 1
-        step = (int(self.hostmask) + 1) >> prefixlen_diff
-        for new_addr in range(start, end, step):
+        start = liczba_całkowita(self.network_address)
+        end = liczba_całkowita(self.broadcast_address) + 1
+        step = (liczba_całkowita(self.hostmask) + 1) >> prefixlen_diff
+        for new_addr in zakres(start, end, step):
             current = self.__class__((new_addr, new_prefixlen))
             yield current
 
@@ -997,22 +997,22 @@ class _BaseNetwork(_IPAddressBase):
 
         if new_prefix is not None:
             if new_prefix > self._prefixlen:
-                raise ValueError('new prefix must be shorter')
+                raise BłądWartości('new prefix must be shorter')
             if prefixlen_diff != 1:
-                raise ValueError('cannot set prefixlen_diff and new_prefix')
+                raise BłądWartości('cannot set prefixlen_diff and new_prefix')
             prefixlen_diff = self._prefixlen - new_prefix
 
         new_prefixlen = self.prefixlen - prefixlen_diff
         if new_prefixlen < 0:
-            raise ValueError(
+            raise BłądWartości(
                 'current prefixlen is %d, cannot have a prefixlen_diff of %d' %
                 (self.prefixlen, prefixlen_diff))
         return self.__class__((
-            int(self.network_address) & (int(self.netmask) << prefixlen_diff),
+            liczba_całkowita(self.network_address) & (liczba_całkowita(self.netmask) << prefixlen_diff),
             new_prefixlen
             ))
 
-    @property
+    @właściwość
     def is_multicast(self):
         """Test if the address is reserved for multicast use.
 
@@ -1024,16 +1024,16 @@ class _BaseNetwork(_IPAddressBase):
         return (self.network_address.is_multicast and
                 self.broadcast_address.is_multicast)
 
-    @staticmethod
+    @metoda_statyczna
     def _is_subnet_of(a, b):
         try:
             # Always false if one is v4 and the other is v6.
             if a.version != b.version:
-                raise TypeError(f"{a} and {b} are not of the same version")
+                raise BłądTypu(f"{a} and {b} are not of the same version")
             return (b.network_address <= a.network_address and
                     b.broadcast_address >= a.broadcast_address)
-        except AttributeError:
-            raise TypeError(f"Unable to test subnet containment "
+        except BłądAtrybutu:
+            raise BłądTypu(f"Unable to test subnet containment "
                             f"between {a} and {b}")
 
     def subnet_of(self, other):
@@ -1044,7 +1044,7 @@ class _BaseNetwork(_IPAddressBase):
         """Return True if this network is a supernet of other."""
         return self._is_subnet_of(other, self)
 
-    @property
+    @właściwość
     def is_reserved(self):
         """Test if the address is otherwise IETF reserved.
 
@@ -1056,7 +1056,7 @@ class _BaseNetwork(_IPAddressBase):
         return (self.network_address.is_reserved and
                 self.broadcast_address.is_reserved)
 
-    @property
+    @właściwość
     def is_link_local(self):
         """Test if the address is reserved for link-local.
 
@@ -1067,7 +1067,7 @@ class _BaseNetwork(_IPAddressBase):
         return (self.network_address.is_link_local and
                 self.broadcast_address.is_link_local)
 
-    @property
+    @właściwość
     def is_private(self):
         """Test if this network belongs to a private range.
 
@@ -1076,15 +1076,15 @@ class _BaseNetwork(_IPAddressBase):
             iana-ipv4-special-registry or iana-ipv6-special-registry.
 
         """
-        return any(self.network_address in priv_network and
+        return którakolwiek(self.network_address in priv_network and
                    self.broadcast_address in priv_network
-                   for priv_network in self._constants._private_networks) and all(
+                   for priv_network in self._constants._private_networks) and wszystkie(
                     self.network_address not in network and
                     self.broadcast_address not in network
                     for network in self._constants._private_networks_exceptions
                 )
 
-    @property
+    @właściwość
     def is_global(self):
         """Test if this address is allocated for public networks.
 
@@ -1095,7 +1095,7 @@ class _BaseNetwork(_IPAddressBase):
         """
         return not self.is_private
 
-    @property
+    @właściwość
     def is_unspecified(self):
         """Test if the address is unspecified.
 
@@ -1107,7 +1107,7 @@ class _BaseNetwork(_IPAddressBase):
         return (self.network_address.is_unspecified and
                 self.broadcast_address.is_unspecified)
 
-    @property
+    @właściwość
     def is_loopback(self):
         """Test if the address is a loopback address.
 
@@ -1148,9 +1148,9 @@ class _BaseV4:
     _netmask_cache = {}
 
     def _explode_shorthand_ip_string(self):
-        return str(self)
+        return tekst(self)
 
-    @classmethod
+    @metoda_klasowa
     def _make_netmask(cls, arg):
         """Make a (netmask, prefix_len) tuple from the given argument.
 
@@ -1160,7 +1160,7 @@ class _BaseV4:
         - a string representing the prefix netmask (e.g. "255.255.255.0")
         """
         if arg not in cls._netmask_cache:
-            if isinstance(arg, int):
+            if jest_instancją(arg, liczba_całkowita):
                 prefixlen = arg
                 if not (0 <= prefixlen <= cls.max_prefixlen):
                     cls._report_invalid_netmask(prefixlen)
@@ -1176,7 +1176,7 @@ class _BaseV4:
             cls._netmask_cache[arg] = netmask, prefixlen
         return cls._netmask_cache[arg]
 
-    @classmethod
+    @metoda_klasowa
     def _ip_int_from_string(cls, ip_str):
         """Turn the given IP string into an integer for comparison.
 
@@ -1194,15 +1194,15 @@ class _BaseV4:
             raise AddressValueError('Address cannot be empty')
 
         octets = ip_str.split('.')
-        if len(octets) != 4:
+        if długość(octets) != 4:
             raise AddressValueError("Expected 4 octets in %r" % ip_str)
 
         try:
-            return int.from_bytes(map(cls._parse_octet, octets), 'big')
-        except ValueError as exc:
+            return liczba_całkowita.from_bytes(przekształć(cls._parse_octet, octets), 'big')
+        except BłądWartości as exc:
             raise AddressValueError("%s in %r" % (exc, ip_str)) from None
 
-    @classmethod
+    @metoda_klasowa
     def _parse_octet(cls, octet_str):
         """Convert a decimal octet into an integer.
 
@@ -1217,28 +1217,28 @@ class _BaseV4:
 
         """
         if not octet_str:
-            raise ValueError("Empty octet not permitted")
+            raise BłądWartości("Empty octet not permitted")
         # Reject non-ASCII digits.
         if not (octet_str.isascii() and octet_str.isdigit()):
             msg = "Only decimal digits permitted in %r"
-            raise ValueError(msg % octet_str)
+            raise BłądWartości(msg % octet_str)
         # We do the length check second, since the invalid character error
         # is likely to be more informative for the user
-        if len(octet_str) > 3:
+        if długość(octet_str) > 3:
             msg = "At most 3 characters permitted in %r"
-            raise ValueError(msg % octet_str)
+            raise BłądWartości(msg % octet_str)
         # Handle leading zeros as strict as glibc's inet_pton()
         # See security bug bpo-36384
         if octet_str != '0' and octet_str[0] == '0':
             msg = "Leading zeros are not permitted in %r"
-            raise ValueError(msg % octet_str)
+            raise BłądWartości(msg % octet_str)
         # Convert to integer (we know digits are legal)
-        octet_int = int(octet_str, 10)
+        octet_int = liczba_całkowita(octet_str, 10)
         if octet_int > 255:
-            raise ValueError("Octet %d (> 255) not permitted" % octet_int)
+            raise BłądWartości("Octet %d (> 255) not permitted" % octet_int)
         return octet_int
 
-    @classmethod
+    @metoda_klasowa
     def _string_from_ip_int(cls, ip_int):
         """Turns a 32-bit integer into dotted decimal notation.
 
@@ -1249,7 +1249,7 @@ class _BaseV4:
             The IP address as a string in dotted decimal notation.
 
         """
-        return '.'.join(map(str, ip_int.to_bytes(4, 'big')))
+        return '.'.join(przekształć(tekst, ip_int.to_bytes(4, 'big')))
 
     def _reverse_pointer(self):
         """Return the reverse DNS pointer name for the IPv4 address.
@@ -1257,7 +1257,7 @@ class _BaseV4:
         This implements the method described in RFC1035 3.5.
 
         """
-        reverse_octets = str(self).split('.')[::-1]
+        reverse_octets = tekst(self).split('.')[::-1]
         return '.'.join(reverse_octets) + '.in-addr.arpa'
 
 class IPv4Address(_BaseV4, _BaseAddress):
@@ -1283,30 +1283,30 @@ class IPv4Address(_BaseV4, _BaseAddress):
 
         """
         # Efficient constructor from integer.
-        if isinstance(address, int):
+        if jest_instancją(address, liczba_całkowita):
             self._check_int_address(address)
             self._ip = address
             return
 
         # Constructing from a packed address
-        if isinstance(address, bytes):
+        if jest_instancją(address, bajty):
             self._check_packed_address(address, 4)
-            self._ip = int.from_bytes(address)  # big endian
+            self._ip = liczba_całkowita.from_bytes(address)  # big endian
             return
 
         # Assume input argument to be string or any object representation
         # which converts into a formatted IP string.
-        addr_str = str(address)
+        addr_str = tekst(address)
         if '/' in addr_str:
             raise AddressValueError(f"Unexpected '/' in {address!r}")
         self._ip = self._ip_int_from_string(addr_str)
 
-    @property
+    @właściwość
     def packed(self):
         """The binary representation of this address."""
         return v4_int_to_packed(self._ip)
 
-    @property
+    @właściwość
     def is_reserved(self):
         """Test if the address is otherwise IETF reserved.
 
@@ -1317,7 +1317,7 @@ class IPv4Address(_BaseV4, _BaseAddress):
         """
         return self in self._constants._reserved_network
 
-    @property
+    @właściwość
     @functools.lru_cache()
     def is_private(self):
         """``True`` if the address is defined as not globally reachable by
@@ -1335,11 +1335,11 @@ class IPv4Address(_BaseV4, _BaseAddress):
         IPv4 range where they are both ``False``.
         """
         return (
-            any(self in net for net in self._constants._private_networks)
-            and all(self not in net for net in self._constants._private_networks_exceptions)
+            którakolwiek(self in net for net in self._constants._private_networks)
+            and wszystkie(self not in net for net in self._constants._private_networks_exceptions)
         )
 
-    @property
+    @właściwość
     @functools.lru_cache()
     def is_global(self):
         """``True`` if the address is defined as globally reachable by
@@ -1357,7 +1357,7 @@ class IPv4Address(_BaseV4, _BaseAddress):
         """
         return self not in self._constants._public_network and not self.is_private
 
-    @property
+    @właściwość
     def is_multicast(self):
         """Test if the address is reserved for multicast use.
 
@@ -1368,7 +1368,7 @@ class IPv4Address(_BaseV4, _BaseAddress):
         """
         return self in self._constants._multicast_network
 
-    @property
+    @właściwość
     def is_unspecified(self):
         """Test if the address is unspecified.
 
@@ -1379,7 +1379,7 @@ class IPv4Address(_BaseV4, _BaseAddress):
         """
         return self == self._constants._unspecified_address
 
-    @property
+    @właściwość
     def is_loopback(self):
         """Test if the address is a loopback address.
 
@@ -1389,7 +1389,7 @@ class IPv4Address(_BaseV4, _BaseAddress):
         """
         return self in self._constants._loopback_network
 
-    @property
+    @właściwość
     def is_link_local(self):
         """Test if the address is reserved for link-local.
 
@@ -1399,7 +1399,7 @@ class IPv4Address(_BaseV4, _BaseAddress):
         """
         return self in self._constants._linklocal_network
 
-    @property
+    @właściwość
     def ipv6_mapped(self):
         """Return the IPv4-mapped IPv6 address.
 
@@ -1430,11 +1430,11 @@ class IPv4Interface(IPv4Address):
 
     def __eq__(self, other):
         address_equal = IPv4Address.__eq__(self, other)
-        if address_equal is NotImplemented or not address_equal:
+        if address_equal is Niezaimplementowane or not address_equal:
             return address_equal
         try:
             return self.network == other.network
-        except AttributeError:
+        except BłądAtrybutu:
             # An interface with an associated network is NOT the
             # same as an unassociated address. That's why the hash
             # takes the extra info into account.
@@ -1442,41 +1442,41 @@ class IPv4Interface(IPv4Address):
 
     def __lt__(self, other):
         address_less = IPv4Address.__lt__(self, other)
-        if address_less is NotImplemented:
-            return NotImplemented
+        if address_less is Niezaimplementowane:
+            return Niezaimplementowane
         try:
             return (self.network < other.network or
                     self.network == other.network and address_less)
-        except AttributeError:
+        except BłądAtrybutu:
             # We *do* allow addresses and interfaces to be sorted. The
             # unassociated address is considered less than all interfaces.
             return False
 
     def __hash__(self):
-        return hash((self._ip, self._prefixlen, int(self.network.network_address)))
+        return skrót((self._ip, self._prefixlen, liczba_całkowita(self.network.network_address)))
 
     __reduce__ = _IPAddressBase.__reduce__
 
-    @property
+    @właściwość
     def ip(self):
         return IPv4Address(self._ip)
 
-    @property
+    @właściwość
     def with_prefixlen(self):
         return '%s/%s' % (self._string_from_ip_int(self._ip),
                           self._prefixlen)
 
-    @property
+    @właściwość
     def with_netmask(self):
         return '%s/%s' % (self._string_from_ip_int(self._ip),
                           self.netmask)
 
-    @property
+    @właściwość
     def with_hostmask(self):
         return '%s/%s' % (self._string_from_ip_int(self._ip),
                           self.hostmask)
 
-    @property
+    @właściwość
     def is_unspecified(self):
         return self._ip == 0 and self.network.is_unspecified
 
@@ -1535,20 +1535,20 @@ class IPv4Network(_BaseV4, _BaseNetwork):
 
         self.network_address = IPv4Address(addr)
         self.netmask, self._prefixlen = self._make_netmask(mask)
-        packed = int(self.network_address)
-        if packed & int(self.netmask) != packed:
+        packed = liczba_całkowita(self.network_address)
+        if packed & liczba_całkowita(self.netmask) != packed:
             if strict:
-                raise ValueError('%s has host bits set' % self)
+                raise BłądWartości('%s has host bits set' % self)
             else:
                 self.network_address = IPv4Address(packed &
-                                                   int(self.netmask))
+                                                   liczba_całkowita(self.netmask))
 
         if self._prefixlen == (self.max_prefixlen - 1):
             self.hosts = self.__iter__
         elif self._prefixlen == (self.max_prefixlen):
-            self.hosts = lambda: iter((IPv4Address(addr),))
+            self.hosts = lambda: iterator((IPv4Address(addr),))
 
-    @property
+    @właściwość
     @functools.lru_cache()
     def is_global(self):
         """Test if this address is allocated for public networks.
@@ -1618,14 +1618,14 @@ class _BaseV6:
     version = 6
     _ALL_ONES = (2**IPV6LENGTH) - 1
     _HEXTET_COUNT = 8
-    _HEX_DIGITS = frozenset('0123456789ABCDEFabcdef')
+    _HEX_DIGITS = zbiór_stały('0123456789ABCDEFabcdef')
     max_prefixlen = IPV6LENGTH
 
     # There are only a bunch of valid v6 netmasks, so we cache them all
     # when constructed (see _make_netmask()).
     _netmask_cache = {}
 
-    @classmethod
+    @metoda_klasowa
     def _make_netmask(cls, arg):
         """Make a (netmask, prefix_len) tuple from the given argument.
 
@@ -1635,7 +1635,7 @@ class _BaseV6:
         - a string representing the prefix netmask (e.g. "255.255.255.0")
         """
         if arg not in cls._netmask_cache:
-            if isinstance(arg, int):
+            if jest_instancją(arg, liczba_całkowita):
                 prefixlen = arg
                 if not (0 <= prefixlen <= cls.max_prefixlen):
                     cls._report_invalid_netmask(prefixlen)
@@ -1645,7 +1645,7 @@ class _BaseV6:
             cls._netmask_cache[arg] = netmask, prefixlen
         return cls._netmask_cache[arg]
 
-    @classmethod
+    @metoda_klasowa
     def _ip_int_from_string(cls, ip_str):
         """Turn an IPv6 ip_str into an integer.
 
@@ -1661,10 +1661,10 @@ class _BaseV6:
         """
         if not ip_str:
             raise AddressValueError('Address cannot be empty')
-        if len(ip_str) > 45:
+        if długość(ip_str) > 45:
             shorten = ip_str
-            if len(shorten) > 100:
-                shorten = f'{ip_str[:45]}({len(ip_str)-90} chars elided){ip_str[-45:]}'
+            if długość(shorten) > 100:
+                shorten = f'{ip_str[:45]}({długość(ip_str)-90} chars elided){ip_str[-45:]}'
             raise AddressValueError(f"At most 45 characters expected in "
                                     f"{shorten!r}")
 
@@ -1676,7 +1676,7 @@ class _BaseV6:
 
         # An IPv6 address needs at least 2 colons (3 parts).
         _min_parts = 3
-        if len(parts) < _min_parts:
+        if długość(parts) < _min_parts:
             msg = "At least %d parts expected in %r" % (_min_parts, ip_str)
             raise AddressValueError(msg)
 
@@ -1692,14 +1692,14 @@ class _BaseV6:
         # An IPv6 address can't have more than 8 colons (9 parts).
         # The extra colon comes from using the "::" notation for a single
         # leading or trailing zero part.
-        if len(parts) > _max_parts:
+        if długość(parts) > _max_parts:
             msg = "At most %d colons permitted in %r" % (_max_parts-1, ip_str)
             raise AddressValueError(msg)
 
         # Disregarding the endpoints, find '::' with nothing in between.
         # This indicates that a run of zeroes has been skipped.
         skip_index = None
-        for i in range(1, len(parts) - 1):
+        for i in zakres(1, długość(parts) - 1):
             if not parts[i]:
                 if skip_index is not None:
                     # Can't have more than one '::'
@@ -1712,7 +1712,7 @@ class _BaseV6:
         if skip_index is not None:
             # If we found a '::', then check if it also covers the endpoints.
             parts_hi = skip_index
-            parts_lo = len(parts) - skip_index - 1
+            parts_lo = długość(parts) - skip_index - 1
             if not parts[0]:
                 parts_hi -= 1
                 if parts_hi:
@@ -1731,7 +1731,7 @@ class _BaseV6:
             # Otherwise, allocate the entire address to parts_hi.  The
             # endpoints could still be empty, but _parse_hextet() will check
             # for that.
-            if len(parts) != cls._HEXTET_COUNT:
+            if długość(parts) != cls._HEXTET_COUNT:
                 msg = "Exactly %d parts expected without '::' in %r"
                 raise AddressValueError(msg % (cls._HEXTET_COUNT, ip_str))
             if not parts[0]:
@@ -1740,25 +1740,25 @@ class _BaseV6:
             if not parts[-1]:
                 msg = "Trailing ':' only permitted as part of '::' in %r"
                 raise AddressValueError(msg % ip_str)  # :$ requires ::$
-            parts_hi = len(parts)
+            parts_hi = długość(parts)
             parts_lo = 0
             parts_skipped = 0
 
         try:
             # Now, parse the hextets into a 128-bit integer.
             ip_int = 0
-            for i in range(parts_hi):
+            for i in zakres(parts_hi):
                 ip_int <<= 16
                 ip_int |= cls._parse_hextet(parts[i])
             ip_int <<= 16 * parts_skipped
-            for i in range(-parts_lo, 0):
+            for i in zakres(-parts_lo, 0):
                 ip_int <<= 16
                 ip_int |= cls._parse_hextet(parts[i])
             return ip_int
-        except ValueError as exc:
+        except BłądWartości as exc:
             raise AddressValueError("%s in %r" % (exc, ip_str)) from None
 
-    @classmethod
+    @metoda_klasowa
     def _parse_hextet(cls, hextet_str):
         """Convert an IPv6 hextet string into an integer.
 
@@ -1775,16 +1775,16 @@ class _BaseV6:
         """
         # Reject non-ASCII digits.
         if not cls._HEX_DIGITS.issuperset(hextet_str):
-            raise ValueError("Only hex digits permitted in %r" % hextet_str)
+            raise BłądWartości("Only hex digits permitted in %r" % hextet_str)
         # We do the length check second, since the invalid character error
         # is likely to be more informative for the user
-        if len(hextet_str) > 4:
+        if długość(hextet_str) > 4:
             msg = "At most 4 characters permitted in %r"
-            raise ValueError(msg % hextet_str)
+            raise BłądWartości(msg % hextet_str)
         # Length check means we can skip checking the integer value
-        return int(hextet_str, 16)
+        return liczba_całkowita(hextet_str, 16)
 
-    @classmethod
+    @metoda_klasowa
     def _compress_hextets(cls, hextets):
         """Compresses a list of hextets.
 
@@ -1805,7 +1805,7 @@ class _BaseV6:
         best_doublecolon_len = 0
         doublecolon_start = -1
         doublecolon_len = 0
-        for index, hextet in enumerate(hextets):
+        for index, hextet in wylicz(hextets):
             if hextet == '0':
                 doublecolon_len += 1
                 if doublecolon_start == -1:
@@ -1823,7 +1823,7 @@ class _BaseV6:
             best_doublecolon_end = (best_doublecolon_start +
                                     best_doublecolon_len)
             # For zeros at the end of the address.
-            if best_doublecolon_end == len(hextets):
+            if best_doublecolon_end == długość(hextets):
                 hextets += ['']
             hextets[best_doublecolon_start:best_doublecolon_end] = ['']
             # For zeros at the beginning of the address.
@@ -1832,7 +1832,7 @@ class _BaseV6:
 
         return hextets
 
-    @classmethod
+    @metoda_klasowa
     def _string_from_ip_int(cls, ip_int=None):
         """Turns a 128-bit integer into hexadecimal notation.
 
@@ -1847,13 +1847,13 @@ class _BaseV6:
 
         """
         if ip_int is None:
-            ip_int = int(cls._ip)
+            ip_int = liczba_całkowita(cls._ip)
 
         if ip_int > cls._ALL_ONES:
-            raise ValueError('IPv6 address is too large')
+            raise BłądWartości('IPv6 address is too large')
 
         hex_str = '%032x' % ip_int
-        hextets = ['%x' % int(hex_str[x:x+4], 16) for x in range(0, 32, 4)]
+        hextets = ['%x' % liczba_całkowita(hex_str[x:x+4], 16) for x in zakres(0, 32, 4)]
 
         hextets = cls._compress_hextets(hextets)
         return ':'.join(hextets)
@@ -1865,7 +1865,7 @@ class _BaseV6:
             A string, the expanded IPv6 address.
 
         """
-        if isinstance(self, IPv6Network):
+        if jest_instancją(self, IPv6Network):
             ip_int = self.network_address._ip
             scope_id = self.network_address._scope_id
         else:
@@ -1880,7 +1880,7 @@ class _BaseV6:
         )
         if scope_id:
             exploded = f'{exploded}%{scope_id}'
-        if isinstance(self, (_BaseNetwork, IPv6Interface)):
+        if jest_instancją(self, (_BaseNetwork, IPv6Interface)):
             return f'{exploded}/{self._prefixlen}'
         return exploded
 
@@ -1893,7 +1893,7 @@ class _BaseV6:
         reverse_chars = self.exploded[::-1].replace(':', '')
         return '.'.join(reverse_chars) + '.ip6.arpa'
 
-    @staticmethod
+    @metoda_statyczna
     def _split_scope_id(ip_str):
         """Helper function to parse IPv6 string address with scope id.
 
@@ -1937,22 +1937,22 @@ class IPv6Address(_BaseV6, _BaseAddress):
 
         """
         # Efficient constructor from integer.
-        if isinstance(address, int):
+        if jest_instancją(address, liczba_całkowita):
             self._check_int_address(address)
             self._ip = address
             self._scope_id = None
             return
 
         # Constructing from a packed address
-        if isinstance(address, bytes):
+        if jest_instancją(address, bajty):
             self._check_packed_address(address, 16)
-            self._ip = int.from_bytes(address, 'big')
+            self._ip = liczba_całkowita.from_bytes(address, 'big')
             self._scope_id = None
             return
 
         # Assume input argument to be string or any object representation
         # which converts into a formatted IP string.
-        addr_str = str(address)
+        addr_str = tekst(address)
         if '/' in addr_str:
             raise AddressValueError(f"Unexpected '/' in {address!r}")
         addr_str, self._scope_id = self._split_scope_id(addr_str)
@@ -1962,17 +1962,17 @@ class IPv6Address(_BaseV6, _BaseAddress):
     def _explode_shorthand_ip_string(self):
         ipv4_mapped = self.ipv4_mapped
         if ipv4_mapped is None:
-            return super()._explode_shorthand_ip_string()
+            return nadklasa()._explode_shorthand_ip_string()
         prefix_len = 30
-        raw_exploded_str = super()._explode_shorthand_ip_string()
+        raw_exploded_str = nadklasa()._explode_shorthand_ip_string()
         return f"{raw_exploded_str[:prefix_len]}{ipv4_mapped!s}"
 
     def _reverse_pointer(self):
         ipv4_mapped = self.ipv4_mapped
         if ipv4_mapped is None:
-            return super()._reverse_pointer()
+            return nadklasa()._reverse_pointer()
         prefix_len = 30
-        raw_exploded_str = super()._explode_shorthand_ip_string()[:prefix_len]
+        raw_exploded_str = nadklasa()._explode_shorthand_ip_string()[:prefix_len]
         # ipv4 encoded using hexadecimal nibbles instead of decimals
         ipv4_int = ipv4_mapped._ip
         reverse_chars = f"{raw_exploded_str}{ipv4_int:008x}"[::-1].replace(':', '')
@@ -1992,33 +1992,33 @@ class IPv6Address(_BaseV6, _BaseAddress):
         """
         ipv4_mapped = self.ipv4_mapped
         if ipv4_mapped is None:
-            raise AddressValueError("Can not apply to non-IPv4-mapped IPv6 address %s" % str(self))
+            raise AddressValueError("Can not apply to non-IPv4-mapped IPv6 address %s" % tekst(self))
         high_order_bits = self._ip >> 32
-        return "%s:%s" % (self._string_from_ip_int(high_order_bits), str(ipv4_mapped))
+        return "%s:%s" % (self._string_from_ip_int(high_order_bits), tekst(ipv4_mapped))
 
     def __str__(self):
         ipv4_mapped = self.ipv4_mapped
         if ipv4_mapped is None:
-            ip_str = super().__str__()
+            ip_str = nadklasa().__str__()
         else:
             ip_str = self._ipv4_mapped_ipv6_to_str()
         return ip_str + '%' + self._scope_id if self._scope_id else ip_str
 
     def __hash__(self):
-        return hash((self._ip, self._scope_id))
+        return skrót((self._ip, self._scope_id))
 
     def __eq__(self, other):
-        address_equal = super().__eq__(other)
-        if address_equal is NotImplemented:
-            return NotImplemented
+        address_equal = nadklasa().__eq__(other)
+        if address_equal is Niezaimplementowane:
+            return Niezaimplementowane
         if not address_equal:
             return False
-        return self._scope_id == getattr(other, '_scope_id', None)
+        return self._scope_id == pobierz_atrybut(other, '_scope_id', None)
 
     def __reduce__(self):
-        return (self.__class__, (str(self),))
+        return (self.__class__, (tekst(self),))
 
-    @property
+    @właściwość
     def scope_id(self):
         """Identifier of a particular zone of the address's scope.
 
@@ -2030,12 +2030,12 @@ class IPv6Address(_BaseV6, _BaseAddress):
         """
         return self._scope_id
 
-    @property
+    @właściwość
     def packed(self):
         """The binary representation of this address."""
         return v6_int_to_packed(self._ip)
 
-    @property
+    @właściwość
     def is_multicast(self):
         """Test if the address is reserved for multicast use.
 
@@ -2049,7 +2049,7 @@ class IPv6Address(_BaseV6, _BaseAddress):
             return ipv4_mapped.is_multicast
         return self in self._constants._multicast_network
 
-    @property
+    @właściwość
     def is_reserved(self):
         """Test if the address is otherwise IETF reserved.
 
@@ -2061,9 +2061,9 @@ class IPv6Address(_BaseV6, _BaseAddress):
         ipv4_mapped = self.ipv4_mapped
         if ipv4_mapped is not None:
             return ipv4_mapped.is_reserved
-        return any(self in x for x in self._constants._reserved_networks)
+        return którakolwiek(self in x for x in self._constants._reserved_networks)
 
-    @property
+    @właściwość
     def is_link_local(self):
         """Test if the address is reserved for link-local.
 
@@ -2076,7 +2076,7 @@ class IPv6Address(_BaseV6, _BaseAddress):
             return ipv4_mapped.is_link_local
         return self in self._constants._linklocal_network
 
-    @property
+    @właściwość
     def is_site_local(self):
         """Test if the address is reserved for site-local.
 
@@ -2090,7 +2090,7 @@ class IPv6Address(_BaseV6, _BaseAddress):
         """
         return self in self._constants._sitelocal_network
 
-    @property
+    @właściwość
     @functools.lru_cache()
     def is_private(self):
         """``True`` if the address is defined as not globally reachable by
@@ -2111,11 +2111,11 @@ class IPv6Address(_BaseV6, _BaseAddress):
         if ipv4_mapped is not None:
             return ipv4_mapped.is_private
         return (
-            any(self in net for net in self._constants._private_networks)
-            and all(self not in net for net in self._constants._private_networks_exceptions)
+            którakolwiek(self in net for net in self._constants._private_networks)
+            and wszystkie(self not in net for net in self._constants._private_networks_exceptions)
         )
 
-    @property
+    @właściwość
     def is_global(self):
         """``True`` if the address is defined as globally reachable by
         iana-ipv4-special-registry_ (for IPv4) or iana-ipv6-special-registry_
@@ -2135,7 +2135,7 @@ class IPv6Address(_BaseV6, _BaseAddress):
             return ipv4_mapped.is_global
         return not self.is_private
 
-    @property
+    @właściwość
     def is_unspecified(self):
         """Test if the address is unspecified.
 
@@ -2149,7 +2149,7 @@ class IPv6Address(_BaseV6, _BaseAddress):
             return ipv4_mapped.is_unspecified
         return self._ip == 0
 
-    @property
+    @właściwość
     def is_loopback(self):
         """Test if the address is a loopback address.
 
@@ -2163,7 +2163,7 @@ class IPv6Address(_BaseV6, _BaseAddress):
             return ipv4_mapped.is_loopback
         return self._ip == 1
 
-    @property
+    @właściwość
     def ipv4_mapped(self):
         """Return the IPv4 mapped address.
 
@@ -2176,7 +2176,7 @@ class IPv6Address(_BaseV6, _BaseAddress):
             return None
         return IPv4Address(self._ip & 0xFFFFFFFF)
 
-    @property
+    @właściwość
     def teredo(self):
         """Tuple of embedded teredo IPs.
 
@@ -2191,7 +2191,7 @@ class IPv6Address(_BaseV6, _BaseAddress):
         return (IPv4Address((self._ip >> 64) & 0xFFFFFFFF),
                 IPv4Address(~self._ip & 0xFFFFFFFF))
 
-    @property
+    @właściwość
     def sixtofour(self):
         """Return the IPv4 6to4 embedded address.
 
@@ -2220,16 +2220,16 @@ class IPv6Interface(IPv6Address):
         return self.network.hostmask
 
     def __str__(self):
-        return '%s/%d' % (super().__str__(),
+        return '%s/%d' % (nadklasa().__str__(),
                           self._prefixlen)
 
     def __eq__(self, other):
         address_equal = IPv6Address.__eq__(self, other)
-        if address_equal is NotImplemented or not address_equal:
+        if address_equal is Niezaimplementowane or not address_equal:
             return address_equal
         try:
             return self.network == other.network
-        except AttributeError:
+        except BłądAtrybutu:
             # An interface with an associated network is NOT the
             # same as an unassociated address. That's why the hash
             # takes the extra info into account.
@@ -2237,47 +2237,47 @@ class IPv6Interface(IPv6Address):
 
     def __lt__(self, other):
         address_less = IPv6Address.__lt__(self, other)
-        if address_less is NotImplemented:
+        if address_less is Niezaimplementowane:
             return address_less
         try:
             return (self.network < other.network or
                     self.network == other.network and address_less)
-        except AttributeError:
+        except BłądAtrybutu:
             # We *do* allow addresses and interfaces to be sorted. The
             # unassociated address is considered less than all interfaces.
             return False
 
     def __hash__(self):
-        return hash((self._ip, self._prefixlen, int(self.network.network_address)))
+        return skrót((self._ip, self._prefixlen, liczba_całkowita(self.network.network_address)))
 
     __reduce__ = _IPAddressBase.__reduce__
 
-    @property
+    @właściwość
     def ip(self):
         return IPv6Address(self._ip)
 
-    @property
+    @właściwość
     def with_prefixlen(self):
         return '%s/%s' % (self._string_from_ip_int(self._ip),
                           self._prefixlen)
 
-    @property
+    @właściwość
     def with_netmask(self):
         return '%s/%s' % (self._string_from_ip_int(self._ip),
                           self.netmask)
 
-    @property
+    @właściwość
     def with_hostmask(self):
         return '%s/%s' % (self._string_from_ip_int(self._ip),
                           self.hostmask)
 
-    @property
+    @właściwość
     def is_unspecified(self):
-        return super().is_unspecified and self.network.is_unspecified
+        return nadklasa().is_unspecified and self.network.is_unspecified
 
-    @property
+    @właściwość
     def is_loopback(self):
-        return super().is_loopback and self.network.is_loopback
+        return nadklasa().is_loopback and self.network.is_loopback
 
 
 class IPv6Network(_BaseV6, _BaseNetwork):
@@ -2331,18 +2331,18 @@ class IPv6Network(_BaseV6, _BaseNetwork):
 
         self.network_address = IPv6Address(addr)
         self.netmask, self._prefixlen = self._make_netmask(mask)
-        packed = int(self.network_address)
-        if packed & int(self.netmask) != packed:
+        packed = liczba_całkowita(self.network_address)
+        if packed & liczba_całkowita(self.netmask) != packed:
             if strict:
-                raise ValueError('%s has host bits set' % self)
+                raise BłądWartości('%s has host bits set' % self)
             else:
                 self.network_address = IPv6Address(packed &
-                                                   int(self.netmask))
+                                                   liczba_całkowita(self.netmask))
 
         if self._prefixlen == (self.max_prefixlen - 1):
             self.hosts = self.__iter__
         elif self._prefixlen == self.max_prefixlen:
-            self.hosts = lambda: iter((IPv6Address(addr),))
+            self.hosts = lambda: iterator((IPv6Address(addr),))
 
     def hosts(self):
         """Generate Iterator over usable hosts in a network.
@@ -2351,12 +2351,12 @@ class IPv6Network(_BaseV6, _BaseNetwork):
           Subnet-Router anycast address.
 
         """
-        network = int(self.network_address)
-        broadcast = int(self.broadcast_address)
-        for x in range(network + 1, broadcast + 1):
+        network = liczba_całkowita(self.network_address)
+        broadcast = liczba_całkowita(self.broadcast_address)
+        for x in zakres(network + 1, broadcast + 1):
             yield self._address_class(x)
 
-    @property
+    @właściwość
     def is_site_local(self):
         """Test if the address is reserved for site-local.
 
@@ -2429,4 +2429,4 @@ def __getattr__(name):
 
         _deprecated("__version__", remove=(3, 20))
         return "1.0"  # Do not change
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    raise BłądAtrybutu(f"module {__name__!r} has no attribute {name!r}")

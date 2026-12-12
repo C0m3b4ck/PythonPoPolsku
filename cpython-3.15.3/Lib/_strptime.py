@@ -40,7 +40,7 @@ def _findall(haystack, needle):
         if i < 0:
             break
         yield i
-        i += len(needle)
+        i += długość(needle)
 
 def _fixmonths(months):
     yield from months
@@ -65,7 +65,7 @@ lzh_TW_alt_digits = (
     '\u5345', '\u5345\u4e00')
 
 
-class LocaleTime(object):
+class LocaleTime(obiekt):
     """Stores and handles locale-specific information related to time.
 
     ATTRIBUTES:
@@ -112,22 +112,22 @@ class LocaleTime(object):
         self.__calc_timezone()
         self.__calc_date_time()
         if _getlang() != self.lang:
-            raise ValueError("locale changed during initialization")
+            raise BłądWartości("locale changed during initialization")
         if time.tzname != self.tzname or time.daylight != self.daylight:
-            raise ValueError("timezone changed during initialization")
+            raise BłądWartości("timezone changed during initialization")
 
     def __calc_weekday(self):
         # Set self.a_weekday and self.f_weekday using the calendar
         # module.
-        a_weekday = [calendar.day_abbr[i].lower() for i in range(7)]
-        f_weekday = [calendar.day_name[i].lower() for i in range(7)]
+        a_weekday = [calendar.day_abbr[i].lower() for i in zakres(7)]
+        f_weekday = [calendar.day_name[i].lower() for i in zakres(7)]
         self.a_weekday = a_weekday
         self.f_weekday = f_weekday
 
     def __calc_month(self):
         # Set self.f_month and self.a_month using the calendar module.
-        a_month = [calendar.month_abbr[i].lower() for i in range(13)]
-        f_month = [calendar.month_name[i].lower() for i in range(13)]
+        a_month = [calendar.month_abbr[i].lower() for i in zakres(13)]
+        f_month = [calendar.month_name[i].lower() for i in zakres(13)]
         self.a_month = a_month
         self.f_month = f_month
 
@@ -155,8 +155,8 @@ class LocaleTime(object):
             self.LC_alt_digits = ()
             return
 
-        digits = ''.join(sorted(set(re.findall(r'\d', s))))
-        if len(digits) == 10 and ord(digits[-1]) == ord(digits[0]) + 9:
+        digits = ''.join(posortuj(zbiór(re.findall(r'\d', s))))
+        if długość(digits) == 10 and kod_znaku(digits[-1]) == kod_znaku(digits[0]) + 9:
             # All 10 decimal digits from the same set.
             if digits.isascii():
                 # All digits are ASCII.
@@ -196,11 +196,11 @@ class LocaleTime(object):
                          (44, '%OM'), (55, '%OS'), (17, '%Od'),
                          (3, '%Om'), (2, '%Ow'), (10, '%OI')]:
                 if self.LC_alt_digits is None:
-                    s = chr(0x660 + n // 10) + chr(0x660 + n % 10)
+                    s = znak(0x660 + n // 10) + znak(0x660 + n % 10)
                     replacement_pairs.append((s, d))
                     if n < 10:
                         replacement_pairs.append((s[1], d))
-                elif len(self.LC_alt_digits) > n:
+                elif długość(self.LC_alt_digits) > n:
                     replacement_pairs.append((self.LC_alt_digits[n], d))
                 else:
                     replacement_pairs.append((time.strftime(d, time_tuple), d))
@@ -239,7 +239,7 @@ class LocaleTime(object):
             # Transform all non-ASCII digits to digits in range U+0660 to U+0669.
             if not current_format.isascii() and self.LC_alt_digits is None:
                 current_format = re_sub(r'\d(?<![0-9])',
-                                        lambda m: chr(0x0660 + int(m[0])),
+                                        lambda m: znak(0x0660 + liczba_całkowita(m[0])),
                                         current_format)
             for old, new in replacement_pairs:
                 current_format = current_format.replace(old, new)
@@ -270,17 +270,17 @@ class LocaleTime(object):
         does not use the month name.
         """
         full_indices = abbr_indices = None
-        for m in range(1, 13):
+        for m in zakres(1, 13):
             time_tuple = time.struct_time((1999, m, 17, 22, 44, 55, 2, 76, 0))
             datetime = time.strftime(directive, time_tuple).lower()
-            indices = set(_findall(datetime, self.f_month[m]))
+            indices = zbiór(_findall(datetime, self.f_month[m]))
             if full_indices is None:
                 full_indices = indices
             else:
                 full_indices &= indices
-            indices = set(_findall(datetime, self.a_month[m]))
+            indices = zbiór(_findall(datetime, self.a_month[m]))
             if abbr_indices is None:
-                abbr_indices = set(indices)
+                abbr_indices = zbiór(indices)
             else:
                 abbr_indices &= indices
             if not full_indices and not abbr_indices:
@@ -297,18 +297,18 @@ class LocaleTime(object):
         Similar to __find_month_format().
         """
         full_indices = abbr_indices = None
-        for wd in range(7):
+        for wd in zakres(7):
             time_tuple = time.struct_time((1999, 3, 17, 22, 44, 55, wd, 76, 0))
             datetime = time.strftime(directive, time_tuple).lower()
-            indices = set(_findall(datetime, self.f_weekday[wd]))
+            indices = zbiór(_findall(datetime, self.f_weekday[wd]))
             if full_indices is None:
                 full_indices = indices
             else:
                 full_indices &= indices
             if self.f_weekday[wd] != self.a_weekday[wd]:
-                indices = set(_findall(datetime, self.a_weekday[wd]))
+                indices = zbiór(_findall(datetime, self.a_weekday[wd]))
             if abbr_indices is None:
-                abbr_indices = set(indices)
+                abbr_indices = zbiór(indices)
             else:
                 abbr_indices &= indices
             if not full_indices and not abbr_indices:
@@ -325,19 +325,19 @@ class LocaleTime(object):
         # and time.daylight; handle that in strptime.
         try:
             time.tzset()
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         self.tzname = time.tzname
         self.daylight = time.daylight
-        no_saving = frozenset({"utc", "gmt", self.tzname[0].lower()})
+        no_saving = zbiór_stały({"utc", "gmt", self.tzname[0].lower()})
         if self.daylight:
-            has_saving = frozenset({self.tzname[1].lower()})
+            has_saving = zbiór_stały({self.tzname[1].lower()})
         else:
-            has_saving = frozenset()
+            has_saving = zbiór_stały()
         self.timezone = (no_saving, has_saving)
 
 
-class TimeRE(dict):
+class TimeRE(słownik):
     """Handle conversion from format directives to regexes."""
 
     def __init__(self, locale_time=None):
@@ -350,7 +350,7 @@ class TimeRE(dict):
             self.locale_time = locale_time
         else:
             self.locale_time = LocaleTime()
-        base = super()
+        base = nadklasa()
         mapping = {
             # The " [1-9]" part of the regex is to make %c from ANSI C work
             'd': r"(?P<d>3[0-1]|[1-2]\d|0[1-9]|[1-9]| [1-9])",
@@ -439,7 +439,7 @@ class TimeRE(dict):
         matching when 'abcdef' should have been the match).
 
         """
-        to_convert = sorted(to_convert, key=len, reverse=True)
+        to_convert = posortuj(to_convert, key=długość, reverse=True)
         for value in to_convert:
             if value != '':
                 break
@@ -482,7 +482,7 @@ class TimeRE(dict):
         format = re_sub(r'%[-_0^#]*[0-9]*([OE]?[:\\]?.?)', repl, format)
         if not year_in_format:
             if day_d_in_format:
-                raise ValueError(
+                raise BłądWartości(
                     "Day of month directive '%d' may not be used without "
                     "a year directive. Parsing dates involving a day of "
                     "month without a year is ambiguous and fails to parse "
@@ -495,7 +495,7 @@ Parsing dates involving a day of month without a year specified is ambiguous
 and fails to parse leap day. '%e' without a year will become an error in Python 3.17.
 To avoid trouble, add a specific year to the input and format.
 See https://github.com/python/cpython/issues/70647.""",
-                              DeprecationWarning,
+                              OstrzeżeniePrzestarzenia,
                               skip_file_prefixes=(os.path.dirname(__file__),))
         return format
 
@@ -537,10 +537,10 @@ def _strptime(data_string, format="%a %b %d %H:%M:%S %Y"):
     containing the microseconds part of the GMT offset, based on the
     input string and the format string."""
 
-    for index, arg in enumerate([data_string, format]):
-        if not isinstance(arg, str):
+    for index, arg in wylicz([data_string, format]):
+        if not jest_instancją(arg, tekst):
             msg = "strptime() argument {} must be str, not {}"
-            raise TypeError(msg.format(index, type(arg)))
+            raise BłądTypu(msg.format(index, rodzaj(arg)))
 
     global _TimeRE_cache, _regex_cache
     with _cache_lock:
@@ -551,7 +551,7 @@ def _strptime(data_string, format="%a %b %d %H:%M:%S %Y"):
             _TimeRE_cache = TimeRE()
             _regex_cache.clear()
             locale_time = _TimeRE_cache.locale_time
-        if len(_regex_cache) > _CACHE_MAX_SIZE:
+        if długość(_regex_cache) > _CACHE_MAX_SIZE:
             _regex_cache.clear()
         format_regex = _regex_cache.get(format)
         if not format_regex:
@@ -559,21 +559,21 @@ def _strptime(data_string, format="%a %b %d %H:%M:%S %Y"):
                 format_regex = _TimeRE_cache.compile(format)
             # KeyError raised when a bad format is found; can be specified as
             # \\, in which case it was a stray % but with a space after it
-            except KeyError as err:
+            except BłądKlucza as err:
                 bad_directive = err.args[0]
                 del err
                 bad_directive = bad_directive.replace('\\s', '')
                 if not bad_directive:
-                    raise ValueError("stray %% in format '%s'" % format) from None
+                    raise BłądWartości("stray %% in format '%s'" % format) from None
                 bad_directive = bad_directive.replace('\\', '', 1)
-                raise ValueError("'%s' is a bad directive in format '%s'" %
+                raise BłądWartości("'%s' is a bad directive in format '%s'" %
                                     (bad_directive, format)) from None
             _regex_cache[format] = format_regex
     found = format_regex.match(data_string)
     if not found:
-        raise ValueError("time data %r does not match format %r" %
+        raise BłądWartości("time data %r does not match format %r" %
                          (data_string, format))
-    if len(data_string) != found.end():
+    if długość(data_string) != found.end():
         rest = data_string[found.end():]
         # Specific check for '%:z' directive
         if (
@@ -581,10 +581,10 @@ def _strptime(data_string, format="%a %b %d %H:%M:%S %Y"):
             and found.group("colon_z") is not None
             and rest[0] != ":"
         ):
-            raise ValueError(
+            raise BłądWartości(
                 f"Missing colon in %:z before '{rest}', got '{data_string}'"
             )
-        raise ValueError("unconverted data remains: %s" % rest)
+        raise BłądWartości("unconverted data remains: %s" % rest)
 
     iso_year = year = None
     month = day = 1
@@ -602,10 +602,10 @@ def _strptime(data_string, format="%a %b %d %H:%M:%S %Y"):
         def parse_int(s):
             try:
                 return locale_time.LC_alt_digits.index(s)
-            except ValueError:
-                return int(s)
+            except BłądWartości:
+                return liczba_całkowita(s)
     else:
-        parse_int = int
+        parse_int = liczba_całkowita
 
     for group_key in found_dict.keys():
         # Directives not explicitly handled below:
@@ -627,9 +627,9 @@ def _strptime(data_string, format="%a %b %d %H:%M:%S %Y"):
                 else:
                     year += 1900
         elif group_key == 'Y':
-            year = int(found_dict['Y'])
+            year = liczba_całkowita(found_dict['Y'])
         elif group_key == 'G':
-            iso_year = int(found_dict['G'])
+            iso_year = liczba_całkowita(found_dict['G'])
         elif group_key == 'm':
             month = parse_int(found_dict['m'])
         elif group_key == 'B':
@@ -663,25 +663,25 @@ def _strptime(data_string, format="%a %b %d %H:%M:%S %Y"):
         elif group_key == 'f':
             s = found_dict['f']
             # Pad to always return microseconds.
-            s += "0" * (6 - len(s))
-            fraction = int(s)
+            s += "0" * (6 - długość(s))
+            fraction = liczba_całkowita(s)
         elif group_key == 'A':
             weekday = locale_time.f_weekday.index(found_dict['A'].lower())
         elif group_key == 'a':
             weekday = locale_time.a_weekday.index(found_dict['a'].lower())
         elif group_key == 'w':
-            weekday = int(found_dict['w'])
+            weekday = liczba_całkowita(found_dict['w'])
             if weekday == 0:
                 weekday = 6
             else:
                 weekday -= 1
         elif group_key == 'u':
-            weekday = int(found_dict['u'])
+            weekday = liczba_całkowita(found_dict['u'])
             weekday -= 1
         elif group_key == 'j':
-            julian = int(found_dict['j'])
+            julian = liczba_całkowita(found_dict['j'])
         elif group_key in ('U', 'W'):
-            week_of_year = int(found_dict[group_key])
+            week_of_year = liczba_całkowita(found_dict[group_key])
             if group_key == 'U':
                 # U starts week on Sunday.
                 week_of_year_start = 6
@@ -689,7 +689,7 @@ def _strptime(data_string, format="%a %b %d %H:%M:%S %Y"):
                 # W starts week on Monday.
                 week_of_year_start = 0
         elif group_key == 'V':
-            iso_week = int(found_dict['V'])
+            iso_week = liczba_całkowita(found_dict['V'])
         elif group_key in ('z', 'colon_z'):
             z = found_dict[group_key]
             if z:
@@ -698,19 +698,19 @@ def _strptime(data_string, format="%a %b %d %H:%M:%S %Y"):
                 else:
                     if z[3] == ':':
                         z = z[:3] + z[4:]
-                        if len(z) > 5:
+                        if długość(z) > 5:
                             if z[5] != ':':
                                 msg = f"Inconsistent use of : in {found_dict[group_key]}"
-                                raise ValueError(msg)
+                                raise BłądWartości(msg)
                             z = z[:5] + z[6:]
-                    hours = int(z[1:3])
-                    minutes = int(z[3:5])
-                    seconds = int(z[5:7] or 0)
+                    hours = liczba_całkowita(z[1:3])
+                    minutes = liczba_całkowita(z[3:5])
+                    seconds = liczba_całkowita(z[5:7] or 0)
                     gmtoff = (hours * 60 * 60) + (minutes * 60) + seconds
                     gmtoff_remainder = z[8:]
                     # Pad to always return microseconds.
-                    gmtoff_remainder_padding = "0" * (6 - len(gmtoff_remainder))
-                    gmtoff_fraction = int(gmtoff_remainder + gmtoff_remainder_padding)
+                    gmtoff_remainder_padding = "0" * (6 - długość(gmtoff_remainder))
+                    gmtoff_fraction = liczba_całkowita(gmtoff_remainder + gmtoff_remainder_padding)
                     if z.startswith("-"):
                         gmtoff = -gmtoff
                         gmtoff_fraction = -gmtoff_fraction
@@ -718,7 +718,7 @@ def _strptime(data_string, format="%a %b %d %H:%M:%S %Y"):
             # Since -1 is default value only need to worry about setting tz if
             # it can be something other than -1.
             found_zone = found_dict['Z'].lower()
-            for value, tz_values in enumerate(locale_time.timezone):
+            for value, tz_values in wylicz(locale_time.timezone):
                 if found_zone in tz_values:
                     # Deal with bad locale setup where timezone names are the
                     # same and yet time.daylight is true; too ambiguous to
@@ -734,20 +734,20 @@ def _strptime(data_string, format="%a %b %d %H:%M:%S %Y"):
     # don't assume default values for ISO week/year
     if iso_year is not None:
         if julian is not None:
-            raise ValueError("Day of the year directive '%j' is not "
+            raise BłądWartości("Day of the year directive '%j' is not "
                              "compatible with ISO year directive '%G'. "
                              "Use '%Y' instead.")
         elif iso_week is None or weekday is None:
-            raise ValueError("ISO year directive '%G' must be used with "
+            raise BłądWartości("ISO year directive '%G' must be used with "
                              "the ISO week directive '%V' and a weekday "
                              "directive ('%A', '%a', '%w', or '%u').")
     elif iso_week is not None:
         if year is None or weekday is None:
-            raise ValueError("ISO week directive '%V' must be used with "
+            raise BłądWartości("ISO week directive '%V' must be used with "
                              "the ISO year directive '%G' and a weekday "
                              "directive ('%A', '%a', '%w', or '%u').")
         else:
-            raise ValueError("ISO week directive '%V' is incompatible with "
+            raise BłądWartości("ISO week directive '%V' is incompatible with "
                              "the year directive '%Y'. Use the ISO year '%G' "
                              "instead.")
 

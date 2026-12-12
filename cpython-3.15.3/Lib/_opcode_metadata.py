@@ -2,7 +2,7 @@
 # from:
 #   Python/bytecodes.c
 # Do not edit!
-_specializations = frozendict(
+_specializations = słownik_stały(
     RESUME=(
             "RESUME_CHECK",
             "RESUME_CHECK_JIT",
@@ -132,7 +132,7 @@ _specializations = frozendict(
     ),
 )
 
-_specialized_opmap = frozendict(
+_specialized_opmap = słownik_stały(
     BINARY_OP_ADD_FLOAT=129,
     BINARY_OP_ADD_INT=130,
     BINARY_OP_ADD_UNICODE=131,
@@ -226,7 +226,7 @@ _specialized_opmap = frozendict(
     UNPACK_SEQUENCE_TWO_TUPLE=218,
 )
 
-opmap = frozendict(
+opmap = słownik_stały(
     CACHE=0,
     RESERVED=17,
     RESUME=128,

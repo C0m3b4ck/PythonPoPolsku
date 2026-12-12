@@ -45,16 +45,16 @@ TERMINATE = "TERMINATE"
 job_counter = itertools.count()
 
 def mapstar(args):
-    return list(map(*args))
+    return lista(przekształć(*args))
 
 def starmapstar(args):
-    return list(itertools.starmap(args[0], args[1]))
+    return lista(itertools.starmap(args[0], args[1]))
 
 #
 # Hack to embed stringification of remote traceback in local traceback
 #
 
-class RemoteTraceback(Exception):
+class RemoteTraceback(Wyjątek):
     def __init__(self, tb):
         self.tb = tb
     def __str__(self):
@@ -62,7 +62,7 @@ class RemoteTraceback(Exception):
 
 class ExceptionWithTraceback:
     def __init__(self, exc, tb):
-        tb = traceback.format_exception(type(exc), exc, tb)
+        tb = traceback.format_exception(rodzaj(exc), exc, tb)
         tb = ''.join(tb)
         self.exc = exc
         self.tb = '\n"""\n%s"""' % tb
@@ -77,14 +77,14 @@ def rebuild_exc(exc, tb):
 # Code run by worker processes
 #
 
-class MaybeEncodingError(Exception):
+class MaybeEncodingError(Wyjątek):
     """Wraps possible unpickleable errors, so they can be
     safely sent through the socket."""
 
     def __init__(self, exc, value):
-        self.exc = repr(exc)
-        self.value = repr(value)
-        super(MaybeEncodingError, self).__init__(self.exc, self.value)
+        self.exc = reprezentacja(exc)
+        self.value = reprezentacja(value)
+        nadklasa(MaybeEncodingError, self).__init__(self.exc, self.value)
 
     def __str__(self):
         return "Error sending result: '%s'. Reason: '%s'" % (self.value,
@@ -96,12 +96,12 @@ class MaybeEncodingError(Exception):
 
 def worker(inqueue, outqueue, initializer=None, initargs=(), maxtasks=None,
            wrap_exception=False):
-    if (maxtasks is not None) and not (isinstance(maxtasks, int)
+    if (maxtasks is not None) and not (jest_instancją(maxtasks, liczba_całkowita)
                                        and maxtasks >= 1):
-        raise AssertionError("Maxtasks {!r} is not valid".format(maxtasks))
+        raise BłądWarunku("Maxtasks {!r} is not valid".format(maxtasks))
     put = outqueue.put
     get = inqueue.get
-    if hasattr(inqueue, '_writer'):
+    if ma_atrybut(inqueue, '_writer'):
         inqueue._writer.close()
         outqueue._reader.close()
 
@@ -112,7 +112,7 @@ def worker(inqueue, outqueue, initializer=None, initargs=(), maxtasks=None,
     while maxtasks is None or (maxtasks and completed < maxtasks):
         try:
             task = get()
-        except (EOFError, OSError):
+        except (BłądKońcaPliku, BłądSystemuOperacyjnego):
             util.debug('worker got EOFError or OSError -- exiting')
             break
 
@@ -123,13 +123,13 @@ def worker(inqueue, outqueue, initializer=None, initargs=(), maxtasks=None,
         job, i, func, args, kwds = task
         try:
             result = (True, func(*args, **kwds))
-        except Exception as e:
+        except Wyjątek as e:
             if wrap_exception and func is not _helper_reraises_exception:
                 e = ExceptionWithTraceback(e, e.__traceback__)
             result = (False, e)
         try:
             put((job, i, result))
-        except Exception as e:
+        except Wyjątek as e:
             wrapped = MaybeEncodingError(e, result[1])
             util.debug("Possible encoding error while sending result: %s" % (
                 wrapped))
@@ -147,7 +147,7 @@ def _helper_reraises_exception(ex):
 # Class representing a process pool
 #
 
-class _PoolCache(dict):
+class _PoolCache(słownik):
     """
     Class that implements a cache for the Pool class that will notify
     the pool management threads every time the cache is emptied. The
@@ -156,10 +156,10 @@ class _PoolCache(dict):
     """
     def __init__(self, /, *args, notifier=None, **kwds):
         self.notifier = notifier
-        super().__init__(*args, **kwds)
+        nadklasa().__init__(*args, **kwds)
 
     def __delitem__(self, item):
-        super().__delitem__(item)
+        nadklasa().__delitem__(item)
 
         # Notify that the cache is empty. This is important because the
         # pool keeps maintaining workers until the cache gets drained. This
@@ -170,13 +170,13 @@ class _PoolCache(dict):
         if not self:
             self.notifier.put(None)
 
-class Pool(object):
+class Pool(obiekt):
     '''
     Class which supports an async version of applying functions to arguments.
     '''
     _wrap_exception = True
 
-    @staticmethod
+    @metoda_statyczna
     def Process(ctx, *args, **kwds):
         return ctx.Process(*args, **kwds)
 
@@ -202,18 +202,18 @@ class Pool(object):
         if processes is None:
             processes = os.process_cpu_count() or 1
         if processes < 1:
-            raise ValueError("Number of processes must be at least 1")
+            raise BłądWartości("Number of processes must be at least 1")
         if maxtasksperchild is not None:
-            if not isinstance(maxtasksperchild, int) or maxtasksperchild <= 0:
-                raise ValueError("maxtasksperchild must be a positive int or None")
+            if not jest_instancją(maxtasksperchild, liczba_całkowita) or maxtasksperchild <= 0:
+                raise BłądWartości("maxtasksperchild must be a positive int or None")
 
-        if initializer is not None and not callable(initializer):
-            raise TypeError('initializer must be a callable')
+        if initializer is not None and not wywoływalny(initializer):
+            raise BłądTypu('initializer must be a callable')
 
         self._processes = processes
         try:
             self._repopulate_pool()
-        except Exception:
+        except Wyjątek:
             for p in self._pool:
                 if p.exitcode is None:
                     p.terminate()
@@ -266,33 +266,33 @@ class Pool(object):
     def __del__(self, _warn=warnings.warn, RUN=RUN):
         if self._state == RUN:
             _warn(f"unclosed running multiprocessing pool {self!r}",
-                  ResourceWarning, source=self)
-            if getattr(self, '_change_notifier', None) is not None:
+                  OstrzeżenieZasobów, source=self)
+            if pobierz_atrybut(self, '_change_notifier', None) is not None:
                 self._change_notifier.put(None)
 
     def __repr__(self):
         cls = self.__class__
         return (f'<{cls.__module__}.{cls.__qualname__} '
                 f'state={self._state} '
-                f'pool_size={len(self._pool)}>')
+                f'pool_size={długość(self._pool)}>')
 
     def _get_sentinels(self):
         task_queue_sentinels = [self._outqueue._reader]
         self_notifier_sentinels = [self._change_notifier._reader]
         return [*task_queue_sentinels, *self_notifier_sentinels]
 
-    @staticmethod
+    @metoda_statyczna
     def _get_worker_sentinels(workers):
         return [worker.sentinel for worker in
-                workers if hasattr(worker, "sentinel")]
+                workers if ma_atrybut(worker, "sentinel")]
 
-    @staticmethod
+    @metoda_statyczna
     def _join_exited_workers(pool):
         """Cleanup after any worker processes which have exited due to reaching
         their specified lifetime.  Returns True if any workers were cleaned up.
         """
         cleaned = False
-        for i in reversed(range(len(pool))):
+        for i in odwróć(zakres(długość(pool))):
             worker = pool[i]
             if worker.exitcode is not None:
                 # worker exited
@@ -311,14 +311,14 @@ class Pool(object):
                                             self._maxtasksperchild,
                                             self._wrap_exception)
 
-    @staticmethod
+    @metoda_statyczna
     def _repopulate_pool_static(ctx, Process, processes, pool, inqueue,
                                 outqueue, initializer, initargs,
                                 maxtasksperchild, wrap_exception):
         """Bring the number of pool processes up to the specified number,
         for use after reaping workers which have exited.
         """
-        for i in range(processes - len(pool)):
+        for i in zakres(processes - długość(pool)):
             w = Process(ctx, target=worker,
                         args=(inqueue, outqueue,
                               initializer,
@@ -330,7 +330,7 @@ class Pool(object):
             pool.append(w)
             util.debug('added worker')
 
-    @staticmethod
+    @metoda_statyczna
     def _maintain_pool(ctx, Process, processes, pool, inqueue, outqueue,
                        initializer, initargs, maxtasksperchild,
                        wrap_exception):
@@ -350,7 +350,7 @@ class Pool(object):
 
     def _check_running(self):
         if self._state != RUN:
-            raise ValueError("Pool not running")
+            raise BłądWartości("Pool not running")
 
     def apply(self, func, args=(), kwds={}):
         '''
@@ -388,9 +388,9 @@ class Pool(object):
         iteration.'''
         try:
             i = -1
-            for i, x in enumerate(iterable):
+            for i, x in wylicz(iterable):
                 yield (result_job, i, func, (x,), {})
-        except Exception as e:
+        except Wyjątek as e:
             yield (result_job, i+1, _helper_reraises_exception, (e,), {})
 
     def imap(self, func, iterable, chunksize=1):
@@ -408,7 +408,7 @@ class Pool(object):
             return result
         else:
             if chunksize < 1:
-                raise ValueError(
+                raise BłądWartości(
                     "Chunksize must be 1+, not {0:n}".format(
                         chunksize))
             task_batches = Pool._get_tasks(func, iterable, chunksize)
@@ -437,7 +437,7 @@ class Pool(object):
             return result
         else:
             if chunksize < 1:
-                raise ValueError(
+                raise BłądWartości(
                     "Chunksize must be 1+, not {0!r}".format(chunksize))
             task_batches = Pool._get_tasks(func, iterable, chunksize)
             result = IMapUnorderedIterator(self)
@@ -474,18 +474,18 @@ class Pool(object):
         Helper function to implement map, starmap and their async counterparts.
         '''
         self._check_running()
-        if not hasattr(iterable, '__len__'):
-            iterable = list(iterable)
+        if not ma_atrybut(iterable, '__len__'):
+            iterable = lista(iterable)
 
         if chunksize is None:
-            chunksize, extra = divmod(len(iterable), len(self._pool) * 4)
+            chunksize, extra = dziel_i_reszta(długość(iterable), długość(self._pool) * 4)
             if extra:
                 chunksize += 1
-        if len(iterable) == 0:
+        if długość(iterable) == 0:
             chunksize = 0
 
         task_batches = Pool._get_tasks(func, iterable, chunksize)
-        result = MapResult(self, chunksize, len(iterable), callback,
+        result = MapResult(self, chunksize, długość(iterable), callback,
                            error_callback=error_callback)
         self._taskqueue.put(
             (
@@ -497,13 +497,13 @@ class Pool(object):
         )
         return result
 
-    @staticmethod
+    @metoda_statyczna
     def _wait_for_updates(sentinels, change_notifier, timeout=None):
         wait(sentinels, timeout=timeout)
         while not change_notifier.empty():
             change_notifier.get()
 
-    @classmethod
+    @metoda_klasowa
     def _handle_workers(cls, cache, taskqueue, ctx, Process, processes,
                         pool, inqueue, outqueue, initializer, initargs,
                         maxtasksperchild, wrap_exception, sentinels,
@@ -524,11 +524,11 @@ class Pool(object):
         taskqueue.put(None)
         util.debug('worker handler exiting')
 
-    @staticmethod
+    @metoda_statyczna
     def _handle_tasks(taskqueue, put, outqueue, pool, cache):
         thread = threading.current_thread()
 
-        for taskseq, set_length in iter(taskqueue.get, None):
+        for taskseq, set_length in iterator(taskqueue.get, None):
             task = None
             try:
                 # iterating taskseq cannot fail
@@ -538,11 +538,11 @@ class Pool(object):
                         break
                     try:
                         put(task)
-                    except Exception as e:
+                    except Wyjątek as e:
                         job, idx = task[:2]
                         try:
                             cache[job]._set(idx, (False, e))
-                        except KeyError:
+                        except BłądKlucza:
                             pass
                 else:
                     if set_length:
@@ -565,19 +565,19 @@ class Pool(object):
             util.debug('task handler sending sentinel to workers')
             for p in pool:
                 put(None)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             util.debug('task handler got OSError when sending sentinels')
 
         util.debug('task handler exiting')
 
-    @staticmethod
+    @metoda_statyczna
     def _handle_results(outqueue, get, cache):
         thread = threading.current_thread()
 
         while 1:
             try:
                 task = get()
-            except (OSError, EOFError):
+            except (BłądSystemuOperacyjnego, BłądKońcaPliku):
                 util.debug('result handler got EOFError/OSError -- exiting')
                 return
 
@@ -593,14 +593,14 @@ class Pool(object):
             job, i, obj = task
             try:
                 cache[job]._set(i, obj)
-            except KeyError:
+            except BłądKlucza:
                 pass
             task = job = obj = None
 
         while cache and thread._state != TERMINATE:
             try:
                 task = get()
-            except (OSError, EOFError):
+            except (BłądSystemuOperacyjnego, BłądKońcaPliku):
                 util.debug('result handler got EOFError/OSError -- exiting')
                 return
 
@@ -610,37 +610,37 @@ class Pool(object):
             job, i, obj = task
             try:
                 cache[job]._set(i, obj)
-            except KeyError:
+            except BłądKlucza:
                 pass
             task = job = obj = None
 
-        if hasattr(outqueue, '_reader'):
+        if ma_atrybut(outqueue, '_reader'):
             util.debug('ensuring that outqueue is not full')
             # If we don't make room available in outqueue then
             # attempts to add the sentinel (None) to outqueue may
             # block.  There is guaranteed to be no more than 2 sentinels.
             try:
-                for i in range(10):
+                for i in zakres(10):
                     if not outqueue._reader.poll():
                         break
                     get()
-            except (OSError, EOFError):
+            except (BłądSystemuOperacyjnego, BłądKońcaPliku):
                 pass
 
         util.debug('result handler exiting: len(cache)=%s, thread._state=%s',
-              len(cache), thread._state)
+              długość(cache), thread._state)
 
-    @staticmethod
+    @metoda_statyczna
     def _get_tasks(func, it, size):
-        it = iter(it)
+        it = iterator(it)
         while 1:
-            x = tuple(itertools.islice(it, size))
+            x = krotka(itertools.islice(it, size))
             if not x:
                 return
             yield (func, x)
 
     def __reduce__(self):
-        raise NotImplementedError(
+        raise BłądNiezaimplementowania(
               'pool objects cannot be passed between processes or pickled'
               )
 
@@ -659,16 +659,16 @@ class Pool(object):
     def join(self):
         util.debug('joining pool')
         if self._state == RUN:
-            raise ValueError("Pool is still running")
+            raise BłądWartości("Pool is still running")
         elif self._state not in (CLOSE, TERMINATE):
-            raise ValueError("In unknown state")
+            raise BłądWartości("In unknown state")
         self._worker_handler.join()
         self._task_handler.join()
         self._result_handler.join()
         for p in self._pool:
             p.join()
 
-    @staticmethod
+    @metoda_statyczna
     def _help_stuff_finish(inqueue, task_handler, size):
         # task_handler may be blocked trying to put items on inqueue
         util.debug('removing tasks from inqueue until task handler finished')
@@ -677,7 +677,7 @@ class Pool(object):
             inqueue._reader.recv()
             time.sleep(0)
 
-    @classmethod
+    @metoda_klasowa
     def _terminate_pool(cls, taskqueue, inqueue, outqueue, pool, change_notifier,
                         worker_handler, task_handler, result_handler, cache):
         # this is guaranteed to only be called once
@@ -692,10 +692,10 @@ class Pool(object):
         task_handler._state = TERMINATE
 
         util.debug('helping task handler/workers to finish')
-        cls._help_stuff_finish(inqueue, task_handler, len(pool))
+        cls._help_stuff_finish(inqueue, task_handler, długość(pool))
 
-        if (not result_handler.is_alive()) and (len(cache) != 0):
-            raise AssertionError(
+        if (not result_handler.is_alive()) and (długość(cache) != 0):
+            raise BłądWarunku(
                 "Cannot have cache with result_handler not alive")
 
         result_handler._state = TERMINATE
@@ -709,7 +709,7 @@ class Pool(object):
             worker_handler.join()
 
         # Terminate workers which haven't already finished.
-        if pool and hasattr(pool[0], 'terminate'):
+        if pool and ma_atrybut(pool[0], 'terminate'):
             util.debug('terminating workers')
             for p in pool:
                 if p.exitcode is None:
@@ -723,7 +723,7 @@ class Pool(object):
         if threading.current_thread() is not result_handler:
             result_handler.join()
 
-        if pool and hasattr(pool[0], 'terminate'):
+        if pool and ma_atrybut(pool[0], 'terminate'):
             util.debug('joining pool workers')
             for p in pool:
                 if p.is_alive():
@@ -742,12 +742,12 @@ class Pool(object):
 # Class whose instances are returned by `Pool.apply_async()`
 #
 
-class ApplyResult(object):
+class ApplyResult(obiekt):
 
     def __init__(self, pool, callback, error_callback):
         self._pool = pool
         self._event = threading.Event()
-        self._job = next(job_counter)
+        self._job = następny(job_counter)
         self._cache = pool._cache
         self._callback = callback
         self._error_callback = error_callback
@@ -758,7 +758,7 @@ class ApplyResult(object):
 
     def successful(self):
         if not self.ready():
-            raise ValueError("{0!r} not ready".format(self))
+            raise BłądWartości("{0!r} not ready".format(self))
         return self._success
 
     def wait(self, timeout=None):
@@ -783,7 +783,7 @@ class ApplyResult(object):
         del self._cache[self._job]
         self._pool = None
 
-    __class_getitem__ = classmethod(types.GenericAlias)
+    __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
 AsyncResult = ApplyResult       # create alias -- see #17805
 
@@ -804,7 +804,7 @@ class MapResult(ApplyResult):
             self._event.set()
             del self._cache[self._job]
         else:
-            self._number_left = length//chunksize + bool(length % chunksize)
+            self._number_left = length//chunksize + logiczna(length % chunksize)
 
     def _set(self, i, success_result):
         self._number_left -= 1
@@ -834,12 +834,12 @@ class MapResult(ApplyResult):
 # Class whose instances are returned by `Pool.imap()`
 #
 
-class IMapIterator(object):
+class IMapIterator(obiekt):
 
     def __init__(self, pool):
         self._pool = pool
         self._cond = threading.Condition(threading.Lock())
-        self._job = next(job_counter)
+        self._job = następny(job_counter)
         self._cache = pool._cache
         self._items = collections.deque()
         self._index = 0
@@ -854,17 +854,17 @@ class IMapIterator(object):
         with self._cond:
             try:
                 item = self._items.popleft()
-            except IndexError:
+            except BłądIndeksu:
                 if self._index == self._length:
                     self._pool = None
-                    raise StopIteration from None
+                    raise ZatrzymanieIteracji from None
                 self._cond.wait(timeout)
                 try:
                     item = self._items.popleft()
-                except IndexError:
+                except BłądIndeksu:
                     if self._index == self._length:
                         self._pool = None
-                        raise StopIteration from None
+                        raise ZatrzymanieIteracji from None
                     raise TimeoutError from None
 
         success, value = item
@@ -921,7 +921,7 @@ class IMapUnorderedIterator(IMapIterator):
 class ThreadPool(Pool):
     _wrap_exception = False
 
-    @staticmethod
+    @metoda_statyczna
     def Process(ctx, *args, **kwds):
         from .dummy import Process
         return Process(*args, **kwds)
@@ -938,11 +938,11 @@ class ThreadPool(Pool):
     def _get_sentinels(self):
         return [self._change_notifier._reader]
 
-    @staticmethod
+    @metoda_statyczna
     def _get_worker_sentinels(workers):
         return []
 
-    @staticmethod
+    @metoda_statyczna
     def _help_stuff_finish(inqueue, task_handler, size):
         # drain inqueue, and put sentinels at its head to make workers finish
         try:
@@ -950,7 +950,7 @@ class ThreadPool(Pool):
                 inqueue.get(block=False)
         except queue.Empty:
             pass
-        for i in range(size):
+        for i in zakres(size):
             inqueue.put(None)
 
     def _wait_for_updates(self, sentinels, change_notifier, timeout):

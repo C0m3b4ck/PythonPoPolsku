@@ -132,18 +132,18 @@ __all__ = ["BaseServer", "TCPServer", "UDPServer",
            "ThreadingUDPServer", "ThreadingTCPServer",
            "BaseRequestHandler", "StreamRequestHandler",
            "DatagramRequestHandler", "ThreadingMixIn"]
-if hasattr(os, "fork"):
+if ma_atrybut(os, "fork"):
     __all__.extend(["ForkingUDPServer","ForkingTCPServer", "ForkingMixIn"])
-if hasattr(socket, "AF_UNIX"):
+if ma_atrybut(socket, "AF_UNIX"):
     __all__.extend(["UnixStreamServer","UnixDatagramServer",
                     "ThreadingUnixStreamServer",
                     "ThreadingUnixDatagramServer"])
-    if hasattr(os, "fork"):
+    if ma_atrybut(os, "fork"):
         __all__.extend(["ForkingUnixStreamServer", "ForkingUnixDatagramServer"])
 
 # poll/select have the advantage of not requiring any extra file descriptor,
 # contrarily to epoll/kqueue (also, they require a single syscall).
-if hasattr(selectors, 'PollSelector'):
+if ma_atrybut(selectors, 'PollSelector'):
     _ServerSelector = selectors.PollSelector
 else:
     _ServerSelector = selectors.SelectSelector
@@ -281,7 +281,7 @@ class BaseServer:
         if timeout is None:
             timeout = self.timeout
         elif self.timeout is not None:
-            timeout = min(timeout, self.timeout)
+            timeout = minimum(timeout, self.timeout)
         if timeout is not None:
             deadline = time() + timeout
 
@@ -308,12 +308,12 @@ class BaseServer:
         """
         try:
             request, client_address = self.get_request()
-        except OSError:
+        except BłądSystemuOperacyjnego:
             return
         if self.verify_request(request, client_address):
             try:
                 self.process_request(request, client_address)
-            except Exception:
+            except Wyjątek:
                 self.handle_error(request, client_address)
                 self.shutdown_request(request)
             except:
@@ -372,12 +372,12 @@ class BaseServer:
         The default is to print a traceback and continue.
 
         """
-        print('-'*40, file=sys.stderr)
-        print('Exception occurred during processing of request from',
+        wyświetl('-'*40, file=sys.stderr)
+        wyświetl('Exception occurred during processing of request from',
             client_address, file=sys.stderr)
         import traceback
         traceback.print_exc()
-        print('-'*40, file=sys.stderr)
+        wyświetl('-'*40, file=sys.stderr)
 
     def __enter__(self):
         return self
@@ -438,7 +438,7 @@ class TCPServer(BaseServer):
 
     socket_type = socket.SOCK_STREAM
 
-    request_queue_size = getattr(socket, "SOMAXCONN", 5)
+    request_queue_size = pobierz_atrybut(socket, "SOMAXCONN", 5)
 
     allow_reuse_address = False
 
@@ -463,12 +463,12 @@ class TCPServer(BaseServer):
         May be overridden.
 
         """
-        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+        if self.allow_reuse_address and ma_atrybut(socket, "SO_REUSEADDR"):
             self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         # Since Linux 6.12.9, SO_REUSEPORT is not allowed
         # on other address families than AF_INET/AF_INET6.
         if (
-            self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT")
+            self.allow_reuse_port and ma_atrybut(socket, "SO_REUSEPORT")
             and self.address_family in (socket.AF_INET, socket.AF_INET6)
         ):
             self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
@@ -513,7 +513,7 @@ class TCPServer(BaseServer):
             #explicitly shutdown.  socket.close() merely releases
             #the socket and waits for GC to perform the actual close.
             request.shutdown(socket.SHUT_WR)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass #some platforms may raise ENOTCONN here
         self.close_request(request)
 
@@ -550,7 +550,7 @@ class UDPServer(TCPServer):
         # No need to close anything.
         pass
 
-if hasattr(os, "fork"):
+if ma_atrybut(os, "fork"):
     class ForkingMixIn:
         """Mix-in class to handle each request in a new process."""
 
@@ -571,14 +571,14 @@ if hasattr(os, "fork"):
             # of size(<children>): the downside is that this might reap children
             # which we didn't spawn, which is why we only resort to this when we're
             # above max_children.
-            while len(self.active_children) >= self.max_children:
+            while długość(self.active_children) >= self.max_children:
                 try:
                     pid, _ = os.waitpid(-1, 0)
                     self.active_children.discard(pid)
-                except ChildProcessError:
+                except BłądProcesuPotomnego:
                     # we don't have any children, we're done
                     self.active_children.clear()
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     break
 
             # Now reap all defunct children.
@@ -589,10 +589,10 @@ if hasattr(os, "fork"):
                     # if the child hasn't exited yet, pid will be 0 and ignored by
                     # discard() below
                     self.active_children.discard(pid)
-                except ChildProcessError:
+                except BłądProcesuPotomnego:
                     # someone else reaped it
                     self.active_children.discard(pid)
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     pass
 
         def handle_timeout(self):
@@ -615,7 +615,7 @@ if hasattr(os, "fork"):
             if pid:
                 # Parent process
                 if self.active_children is None:
-                    self.active_children = set()
+                    self.active_children = zbiór()
                 self.active_children.add(pid)
                 self.close_request(request)
                 return
@@ -626,7 +626,7 @@ if hasattr(os, "fork"):
                 try:
                     self.finish_request(request, client_address)
                     status = 0
-                except Exception:
+                except Wyjątek:
                     self.handle_error(request, client_address)
                 finally:
                     try:
@@ -635,11 +635,11 @@ if hasattr(os, "fork"):
                         os._exit(status)
 
         def server_close(self):
-            super().server_close()
+            nadklasa().server_close()
             self.collect_children(blocking=self.block_on_close)
 
 
-class _Threads(list):
+class _Threads(lista):
     """
     Joinable list of all non-daemon threads.
     """
@@ -647,7 +647,7 @@ class _Threads(list):
         self.reap()
         if thread.daemon:
             return
-        super().append(thread)
+        nadklasa().append(thread)
 
     def pop_all(self):
         self[:], result = [], self[:]
@@ -692,7 +692,7 @@ class ThreadingMixIn:
         """
         try:
             self.finish_request(request, client_address)
-        except Exception:
+        except Wyjątek:
             self.handle_error(request, client_address)
         finally:
             self.shutdown_request(request)
@@ -700,7 +700,7 @@ class ThreadingMixIn:
     def process_request(self, request, client_address):
         """Start a new thread to process the request."""
         if self.block_on_close:
-            vars(self).setdefault('_threads', _Threads())
+            zmienne(self).setdefault('_threads', _Threads())
         t = threading.Thread(target = self.process_request_thread,
                              args = (request, client_address))
         t.daemon = self.daemon_threads
@@ -708,18 +708,18 @@ class ThreadingMixIn:
         t.start()
 
     def server_close(self):
-        super().server_close()
+        nadklasa().server_close()
         self._threads.join()
 
 
-if hasattr(os, "fork"):
+if ma_atrybut(os, "fork"):
     class ForkingUDPServer(ForkingMixIn, UDPServer): pass
     class ForkingTCPServer(ForkingMixIn, TCPServer): pass
 
 class ThreadingUDPServer(ThreadingMixIn, UDPServer): pass
 class ThreadingTCPServer(ThreadingMixIn, TCPServer): pass
 
-if hasattr(socket, 'AF_UNIX'):
+if ma_atrybut(socket, 'AF_UNIX'):
 
     class UnixStreamServer(TCPServer):
         address_family = socket.AF_UNIX
@@ -731,7 +731,7 @@ if hasattr(socket, 'AF_UNIX'):
 
     class ThreadingUnixDatagramServer(ThreadingMixIn, UnixDatagramServer): pass
 
-    if hasattr(os, "fork"):
+    if ma_atrybut(os, "fork"):
         class ForkingUnixStreamServer(ForkingMixIn, UnixStreamServer): pass
 
         class ForkingUnixDatagramServer(ForkingMixIn, UnixDatagramServer): pass
@@ -840,7 +840,7 @@ class _SocketWriter(BufferedIOBase):
 
     def write(self, b):
         self._sock.sendall(b)
-        with memoryview(b) as view:
+        with widok_pamięci(b) as view:
             return view.nbytes
 
     def fileno(self):
@@ -866,4 +866,4 @@ def __getattr__(name):
 
         _deprecated("__version__", remove=(3, 20))
         return "0.4"  # Do not change
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    raise BłądAtrybutu(f"module {__name__!r} has no attribute {name!r}")

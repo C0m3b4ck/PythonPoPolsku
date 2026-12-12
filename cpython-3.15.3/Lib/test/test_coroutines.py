@@ -14,7 +14,7 @@ from test.support import warnings_helper
 from test.support.script_helper import assert_python_ok
 try:
     import _testcapi
-except ImportError:
+except BłądImportu:
     _testcapi = None
 
 
@@ -48,7 +48,7 @@ def run_async(coro):
     while True:
         try:
             buffer.append(coro.send(None))
-        except StopIteration as ex:
+        except ZatrzymanieIteracji as ex:
             result = ex.args[0] if ex.args else None
             break
     return buffer, result
@@ -63,11 +63,11 @@ def run_async__await__(coro):
     while True:
         try:
             if i % 2:
-                buffer.append(next(aw))
+                buffer.append(następny(aw))
             else:
                 buffer.append(aw.send(None))
             i += 1
-        except StopIteration as ex:
+        except ZatrzymanieIteracji as ex:
             result = ex.args[0] if ex.args else None
             break
     return buffer, result
@@ -405,8 +405,8 @@ class AsyncBadSyntaxTest(unittest.TestCase):
             ]
 
         for code in samples:
-            with self.subTest(code=code), self.assertRaises(SyntaxError):
-                compile(code, "<test>", "exec")
+            with self.subTest(code=code), self.assertRaises(BłądSkładni):
+                skompiluj(code, "<test>", "exec")
 
     def test_async_comprehension_scope(self):
         # List/set/dict comprehensions with await or async for are allowed
@@ -428,7 +428,7 @@ class AsyncBadSyntaxTest(unittest.TestCase):
         ]
         for code in allowed:
             with self.subTest(code=code):
-                compile(code, "<test>", "exec")
+                skompiluj(code, "<test>", "exec")
 
         # Generator expressions with await are async genexps and may appear
         # outside async functions. A listcomp nested in a genexp body is also
@@ -444,7 +444,7 @@ class AsyncBadSyntaxTest(unittest.TestCase):
             "async def f():\n    ([await x for x in y] for y in z)",
         ]:
             with self.subTest(code=code):
-                compile(code, "<test>", "exec")
+                skompiluj(code, "<test>", "exec")
 
         err = "asynchronous comprehension outside of an asynchronous function"
         invalid = [
@@ -507,7 +507,7 @@ class AsyncBadSyntaxTest(unittest.TestCase):
             "(x for x in [y async for y in z])",
         ]:
             with self.subTest(code=code, tla=True):
-                compile(code, "<test>", "exec", flags=flags)
+                skompiluj(code, "<test>", "exec", flags=flags)
         still_invalid = [
             "lambda: [await x for x in y]",
             "def f():\n    (x for x in [await y for y in z])",
@@ -517,8 +517,8 @@ class AsyncBadSyntaxTest(unittest.TestCase):
         ]
         for code in still_invalid:
             with self.subTest(code=code, tla=True):
-                with self.assertRaisesRegex(SyntaxError, err):
-                    compile(code, "<test>", "exec", flags=flags)
+                with self.assertRaisesRegex(BłądSkładni, err):
+                    skompiluj(code, "<test>", "exec", flags=flags)
 
     def test_badsyntax_2(self):
         samples = [
@@ -556,12 +556,12 @@ class AsyncBadSyntaxTest(unittest.TestCase):
         ]
 
         for code in samples:
-            with self.subTest(code=code), self.assertRaises(SyntaxError):
-                compile(code, "<test>", "exec")
+            with self.subTest(code=code), self.assertRaises(BłądSkładni):
+                skompiluj(code, "<test>", "exec")
 
     def test_badsyntax_3(self):
-        with self.assertRaises(SyntaxError):
-            compile("async = 1", "<test>", "exec")
+        with self.assertRaises(BłądSkładni):
+            skompiluj("async = 1", "<test>", "exec")
 
     def test_badsyntax_4(self):
         samples = [
@@ -610,28 +610,28 @@ class AsyncBadSyntaxTest(unittest.TestCase):
         ]
 
         for code in samples:
-            with self.subTest(code=code), self.assertRaises(SyntaxError):
-                compile(code, "<test>", "exec")
+            with self.subTest(code=code), self.assertRaises(BłądSkładni):
+                skompiluj(code, "<test>", "exec")
 
 
 class TokenizerRegrTest(unittest.TestCase):
 
     def test_oneline_defs(self):
         buf = []
-        for i in range(500):
+        for i in zakres(500):
             buf.append('def i{i}(): return {i}'.format(i=i))
         buf = '\n'.join(buf)
 
         # Test that 500 consequent, one-line defs is OK
         ns = {}
-        exec(buf, ns, ns)
+        wykonaj(buf, ns, ns)
         self.assertEqual(ns['i499'](), 499)
 
         # Test that 500 consequent, one-line defs *and*
         # one 'async def' following them is OK
         buf += '\nasync def foo():\n    return'
         ns = {}
-        exec(buf, ns, ns)
+        wykonaj(buf, ns, ns)
         self.assertEqual(ns['i499'](), 499)
         self.assertTrue(inspect.iscoroutinefunction(ns['foo']))
 
@@ -648,53 +648,53 @@ class CoroutineTest(unittest.TestCase):
 
         f = foo()
         self.assertIsInstance(f, types.CoroutineType)
-        self.assertTrue(bool(foo.__code__.co_flags & inspect.CO_COROUTINE))
-        self.assertFalse(bool(foo.__code__.co_flags & inspect.CO_GENERATOR))
-        self.assertTrue(bool(f.cr_code.co_flags & inspect.CO_COROUTINE))
-        self.assertFalse(bool(f.cr_code.co_flags & inspect.CO_GENERATOR))
+        self.assertTrue(logiczna(foo.__code__.co_flags & inspect.CO_COROUTINE))
+        self.assertFalse(logiczna(foo.__code__.co_flags & inspect.CO_GENERATOR))
+        self.assertTrue(logiczna(f.cr_code.co_flags & inspect.CO_COROUTINE))
+        self.assertFalse(logiczna(f.cr_code.co_flags & inspect.CO_GENERATOR))
         self.assertEqual(run_async(f), ([], 10))
 
         self.assertEqual(run_async__await__(foo()), ([], 10))
 
         def bar(): pass
-        self.assertFalse(bool(bar.__code__.co_flags & inspect.CO_COROUTINE))
+        self.assertFalse(logiczna(bar.__code__.co_flags & inspect.CO_COROUTINE))
 
     def test_func_2(self):
         async def foo():
-            raise StopIteration
+            raise ZatrzymanieIteracji
 
         with self.assertRaisesRegex(
-                RuntimeError, "coroutine raised StopIteration"):
+                BłądWykonania, "coroutine raised StopIteration"):
 
             run_async(foo())
 
     def test_func_3(self):
         async def foo():
-            raise StopIteration
+            raise ZatrzymanieIteracji
 
         coro = foo()
-        self.assertRegex(repr(coro), '^<coroutine object.* at 0x.*>$')
+        self.assertRegex(reprezentacja(coro), '^<coroutine object.* at 0x.*>$')
         coro.close()
 
     def test_func_4(self):
         async def foo():
-            raise StopIteration
+            raise ZatrzymanieIteracji
         coro = foo()
 
         check = lambda: self.assertRaisesRegex(
-            TypeError, "'coroutine' object is not iterable")
+            BłądTypu, "'coroutine' object is not iterable")
 
         with check():
-            list(coro)
+            lista(coro)
 
         with check():
-            tuple(coro)
+            krotka(coro)
 
         with check():
-            sum(coro)
+            suma(coro)
 
         with check():
-            iter(coro)
+            iterator(coro)
 
         with check():
             for i in coro:
@@ -714,7 +714,7 @@ class CoroutineTest(unittest.TestCase):
             await bar()
 
         check = lambda: self.assertRaisesRegex(
-            TypeError, "'coroutine' object is not iterable")
+            BłądTypu, "'coroutine' object is not iterable")
 
         coro = foo()
         with check():
@@ -726,8 +726,8 @@ class CoroutineTest(unittest.TestCase):
         for el in bar():
             self.assertEqual(el, 1)
         self.assertEqual([el for el in bar()], [1])
-        self.assertEqual(tuple(bar()), (1,))
-        self.assertEqual(next(iter(bar())), 1)
+        self.assertEqual(krotka(bar()), (1,))
+        self.assertEqual(następny(iterator(bar())), 1)
 
     def test_func_6(self):
         @types.coroutine
@@ -741,7 +741,7 @@ class CoroutineTest(unittest.TestCase):
         f = foo()
         self.assertEqual(f.send(None), 1)
         self.assertEqual(f.send(None), 2)
-        with self.assertRaises(StopIteration):
+        with self.assertRaises(ZatrzymanieIteracji):
             f.send(None)
 
     def test_func_7(self):
@@ -753,10 +753,10 @@ class CoroutineTest(unittest.TestCase):
             yield from coro
 
         with self.assertRaisesRegex(
-                TypeError,
+                BłądTypu,
                 "cannot 'yield from' a coroutine object in "
                 "a non-coroutine generator"):
-            list(foo())
+            lista(foo())
 
         coro.close()
 
@@ -777,17 +777,17 @@ class CoroutineTest(unittest.TestCase):
             pass
 
         with self.assertWarnsRegex(
-                RuntimeWarning,
+                OstrzeżenieWykonania,
                 r"coroutine '.*test_func_9.*foo' was never awaited"):
 
             foo()
             support.gc_collect()
 
         with self.assertWarnsRegex(
-                RuntimeWarning,
+                OstrzeżenieWykonania,
                 r"coroutine '.*test_func_9.*foo' was never awaited"):
 
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 # See bpo-32703.
                 for _ in foo():
                     pass
@@ -803,7 +803,7 @@ class CoroutineTest(unittest.TestCase):
             try:
                 a = yield
                 yield (a ** 2)
-            except ZeroDivisionError:
+            except BłądDzieleniaPrzezZero:
                 N += 100
                 raise
             finally:
@@ -814,8 +814,8 @@ class CoroutineTest(unittest.TestCase):
 
         coro = foo()
         aw = coro.__await__()
-        self.assertIs(aw, iter(aw))
-        next(aw)
+        self.assertIs(aw, iterator(aw))
+        następny(aw)
         self.assertEqual(aw.send(10), 100)
 
         self.assertEqual(N, 0)
@@ -824,26 +824,26 @@ class CoroutineTest(unittest.TestCase):
 
         coro = foo()
         aw = coro.__await__()
-        next(aw)
-        with self.assertRaises(ZeroDivisionError):
-            aw.throw(ZeroDivisionError())
+        następny(aw)
+        with self.assertRaises(BłądDzieleniaPrzezZero):
+            aw.throw(BłądDzieleniaPrzezZero())
         self.assertEqual(N, 102)
 
         coro = foo()
         aw = coro.__await__()
-        next(aw)
-        with self.assertRaises(ZeroDivisionError):
-            with self.assertWarns(DeprecationWarning):
-                aw.throw(ZeroDivisionError, ZeroDivisionError(), None)
+        następny(aw)
+        with self.assertRaises(BłądDzieleniaPrzezZero):
+            with self.assertWarns(OstrzeżeniePrzestarzenia):
+                aw.throw(BłądDzieleniaPrzezZero, BłądDzieleniaPrzezZero(), None)
 
     def test_func_11(self):
         async def func(): pass
         coro = func()
         # Test that PyCoro_Type and _PyCoroWrapper_Type types were properly
         # initialized
-        self.assertIn('__await__', dir(coro))
-        self.assertIn('__iter__', dir(coro.__await__()))
-        self.assertIn('coroutine_wrapper', repr(coro.__await__()))
+        self.assertIn('__await__', spis_atrybutów(coro))
+        self.assertIn('__iter__', spis_atrybutów(coro.__await__()))
+        self.assertIn('coroutine_wrapper', reprezentacja(coro.__await__()))
         coro.close() # avoid RuntimeWarning
 
     def test_func_12(self):
@@ -851,7 +851,7 @@ class CoroutineTest(unittest.TestCase):
             me.send(None)
             await foo
         me = g()
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     "coroutine already executing"):
             me.send(None)
 
@@ -861,7 +861,7 @@ class CoroutineTest(unittest.TestCase):
 
         coro = g()
         with self.assertRaisesRegex(
-                TypeError,
+                BłądTypu,
                 "can't send non-None value to a just-started coroutine"):
             coro.send('spam')
 
@@ -874,11 +874,11 @@ class CoroutineTest(unittest.TestCase):
         async def coro():
             try:
                 await gen()
-            except GeneratorExit:
+            except WyjścieGeneratora:
                 await gen()
         c = coro()
         c.send(None)
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                                     "coroutine ignored GeneratorExit"):
             c.close()
 
@@ -892,10 +892,10 @@ class CoroutineTest(unittest.TestCase):
 
         spammer_coro = spammer()
 
-        with self.assertRaisesRegex(StopIteration, 'spam'):
+        with self.assertRaisesRegex(ZatrzymanieIteracji, 'spam'):
             reader(spammer_coro).send(None)
 
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                                     'cannot reuse already awaited coroutine'):
             reader(spammer_coro).send(None)
 
@@ -917,18 +917,18 @@ class CoroutineTest(unittest.TestCase):
         reader = read(spammer)
         reader.send(None)
         reader.send(None)
-        with self.assertRaisesRegex(Exception, 'ham'):
-            reader.throw(Exception('ham'))
+        with self.assertRaisesRegex(Wyjątek, 'ham'):
+            reader.throw(Wyjątek('ham'))
 
         reader = read(spammer)
         reader.send(None)
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                                     'cannot reuse already awaited coroutine'):
             reader.send(None)
 
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                                     'cannot reuse already awaited coroutine'):
-            reader.throw(Exception('wat'))
+            reader.throw(Wyjątek('wat'))
 
     def test_func_17(self):
         # See http://bugs.python.org/issue25887 for details
@@ -937,16 +937,16 @@ class CoroutineTest(unittest.TestCase):
             return 'spam'
 
         coro = coroutine()
-        with self.assertRaisesRegex(StopIteration, 'spam'):
+        with self.assertRaisesRegex(ZatrzymanieIteracji, 'spam'):
             coro.send(None)
 
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                                     'cannot reuse already awaited coroutine'):
             coro.send(None)
 
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                                     'cannot reuse already awaited coroutine'):
-            coro.throw(Exception('wat'))
+            coro.throw(Wyjątek('wat'))
 
         # Closing a coroutine shouldn't raise any exception even if it's
         # already closed/exhausted (similar to generators)
@@ -961,16 +961,16 @@ class CoroutineTest(unittest.TestCase):
 
         coro = coroutine()
         await_iter = coro.__await__()
-        it = iter(await_iter)
+        it = iterator(await_iter)
 
-        with self.assertRaisesRegex(StopIteration, 'spam'):
+        with self.assertRaisesRegex(ZatrzymanieIteracji, 'spam'):
             it.send(None)
 
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                                     'cannot reuse already awaited coroutine'):
             it.send(None)
 
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                                     'cannot reuse already awaited coroutine'):
             # Although the iterator protocol requires iterators to
             # raise another StopIteration here, we don't want to do
@@ -978,15 +978,15 @@ class CoroutineTest(unittest.TestCase):
             # a RuntimeError, so that 'yield from' and 'await'
             # expressions will trigger the error, instead of silently
             # ignoring the call.
-            next(it)
+            następny(it)
 
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                                     'cannot reuse already awaited coroutine'):
-            it.throw(Exception('wat'))
+            it.throw(Wyjątek('wat'))
 
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                                     'cannot reuse already awaited coroutine'):
-            it.throw(Exception('wat'))
+            it.throw(Wyjątek('wat'))
 
         # Closing a coroutine shouldn't raise any exception even if it's
         # already closed/exhausted (similar to generators)
@@ -1002,7 +1002,7 @@ class CoroutineTest(unittest.TestCase):
             yield
             try:
                 yield
-            except GeneratorExit:
+            except WyjścieGeneratora:
                 CHK += 1
 
         async def coroutine():
@@ -1017,7 +1017,7 @@ class CoroutineTest(unittest.TestCase):
         coro.close()
         self.assertEqual(CHK, 1)
 
-        for _ in range(3):
+        for _ in zakres(3):
             # Closing a coroutine shouldn't raise any exception even if it's
             # already closed/exhausted (similar to generators)
             coro.close()
@@ -1032,10 +1032,10 @@ class CoroutineTest(unittest.TestCase):
 
     def test_coro_wrapper_send_stop_iterator(self):
         async def foo():
-            return StopIteration(10)
+            return ZatrzymanieIteracji(10)
 
         result = run_async__await__(foo())
-        self.assertIsInstance(result[1], StopIteration)
+        self.assertIsInstance(result[1], ZatrzymanieIteracji)
         self.assertEqual(result[1].value, 10)
 
     def test_cr_await(self):
@@ -1063,7 +1063,7 @@ class CoroutineTest(unittest.TestCase):
         self.assertEqual(inspect.getcoroutinestate(coro_b), inspect.CORO_SUSPENDED)
         self.assertEqual(coro_b.cr_await.cr_await.gi_code.co_name, 'a')
 
-        with self.assertRaises(StopIteration):
+        with self.assertRaises(ZatrzymanieIteracji):
             coro_b.send(None)  # complete coroutine
         self.assertEqual(inspect.getcoroutinestate(coro_b), inspect.CORO_CLOSED)
         self.assertIsNone(coro_b.cr_await)
@@ -1080,20 +1080,20 @@ class CoroutineTest(unittest.TestCase):
 
         async def f(): pass
         c = f()
-        self.assertIn('coroutine object', repr(c))
+        self.assertIn('coroutine object', reprezentacja(c))
         c.close()
 
     def test_await_1(self):
 
         async def foo():
             await 1
-        with self.assertRaisesRegex(TypeError, "'int' object can.t be awaited"):
+        with self.assertRaisesRegex(BłądTypu, "'int' object can.t be awaited"):
             run_async(foo())
 
     def test_await_2(self):
         async def foo():
             await []
-        with self.assertRaisesRegex(TypeError, "'list' object can.t be awaited"):
+        with self.assertRaisesRegex(BłądTypu, "'list' object can.t be awaited"):
             run_async(foo())
 
     def test_await_3(self):
@@ -1121,14 +1121,14 @@ class CoroutineTest(unittest.TestCase):
             return (await Awaitable())
 
         with self.assertRaisesRegex(
-            TypeError, "__await__.*must return an iterator, not"):
+            BłądTypu, "__await__.*must return an iterator, not"):
 
             run_async(foo())
 
     def test_await_6(self):
         class Awaitable:
             def __await__(self):
-                return iter([52])
+                return iterator([52])
 
         async def foo():
             return (await Awaitable())
@@ -1153,7 +1153,7 @@ class CoroutineTest(unittest.TestCase):
         async def foo(): return await Awaitable()
 
         with self.assertRaisesRegex(
-            TypeError, "'Awaitable' object can't be awaited"):
+            BłądTypu, "'Awaitable' object can't be awaited"):
 
             run_async(foo())
 
@@ -1219,7 +1219,7 @@ class CoroutineTest(unittest.TestCase):
             return await Awaitable()
 
         with self.assertRaisesRegex(
-                TypeError, r"__await__\(\) must return an iterator, not coroutine"):
+                BłądTypu, r"__await__\(\) must return an iterator, not coroutine"):
             run_async(foo())
 
         c.close()
@@ -1233,7 +1233,7 @@ class CoroutineTest(unittest.TestCase):
             return await Awaitable()
 
         with self.assertRaisesRegex(
-            TypeError, "__await__.*must return an iterator, not"):
+            BłądTypu, "__await__.*must return an iterator, not"):
 
             run_async(foo())
 
@@ -1250,26 +1250,26 @@ class CoroutineTest(unittest.TestCase):
             def __await__(self):
                 return (yield)
 
-        class Marker(Exception):
+        class Marker(Wyjątek):
             pass
 
         async def coro1():
             try:
                 return await FutureLike()
-            except ZeroDivisionError:
+            except BłądDzieleniaPrzezZero:
                 raise Marker
         async def coro2():
             return await Wrapper(coro1())
 
         c = coro2()
         c.send(None)
-        with self.assertRaisesRegex(StopIteration, 'spam'):
+        with self.assertRaisesRegex(ZatrzymanieIteracji, 'spam'):
             c.send('spam')
 
         c = coro2()
         c.send(None)
         with self.assertRaises(Marker):
-            c.throw(ZeroDivisionError)
+            c.throw(BłądDzieleniaPrzezZero)
 
     def test_await_15(self):
         @types.coroutine
@@ -1285,7 +1285,7 @@ class CoroutineTest(unittest.TestCase):
         coro = coroutine()
         coro.send(None)
 
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                                     "coroutine is being awaited already"):
             waiter(coro).send(None)
 
@@ -1293,12 +1293,12 @@ class CoroutineTest(unittest.TestCase):
         # See https://bugs.python.org/issue29600 for details.
 
         async def f():
-            return ValueError()
+            return BłądWartości()
 
         async def g():
             try:
-                raise KeyError
-            except KeyError:
+                raise BłądKlucza
+            except BłądKlucza:
                 return await f()
 
         _, result = run_async(g())
@@ -1308,12 +1308,12 @@ class CoroutineTest(unittest.TestCase):
         # See https://github.com/python/cpython/issues/131666 for details.
         class A:
             async def __anext__(self):
-                raise StopAsyncIteration
+                raise ZatrzymanieAsynchronicznejIteracji
             def __aiter__(self):
                 return self
 
-        with contextlib.closing(anext(A(), "a").__await__()) as anext_awaitable:
-            self.assertRaises(TypeError, anext_awaitable.close, 1)
+        with contextlib.closing(następny_asynchroniczny(A(), "a").__await__()) as anext_awaitable:
+            self.assertRaises(BłądTypu, anext_awaitable.close, 1)
 
     def test_with_1(self):
         class Manager:
@@ -1352,7 +1352,7 @@ class CoroutineTest(unittest.TestCase):
                 await AsyncYieldFrom([('managers', a.name, c.name)])
                 1/0
 
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             run_async(foo())
 
     def test_with_2(self):
@@ -1367,7 +1367,7 @@ class CoroutineTest(unittest.TestCase):
             async with CM():
                 body_executed = True
 
-        with self.assertRaisesRegex(TypeError, 'asynchronous context manager.*__aexit__'):
+        with self.assertRaisesRegex(BłądTypu, 'asynchronous context manager.*__aexit__'):
             run_async(foo())
         self.assertIs(body_executed, False)
 
@@ -1383,7 +1383,7 @@ class CoroutineTest(unittest.TestCase):
             async with CM():
                 body_executed = True
 
-        with self.assertRaisesRegex(TypeError, 'asynchronous context manager'):
+        with self.assertRaisesRegex(BłądTypu, 'asynchronous context manager'):
             run_async(foo())
         self.assertIs(body_executed, False)
 
@@ -1398,7 +1398,7 @@ class CoroutineTest(unittest.TestCase):
             async with CM():
                 body_executed = True
 
-        with self.assertRaisesRegex(TypeError, 'asynchronous context manager'):
+        with self.assertRaisesRegex(BłądTypu, 'asynchronous context manager'):
             run_async(foo())
         self.assertIs(body_executed, False)
 
@@ -1418,7 +1418,7 @@ class CoroutineTest(unittest.TestCase):
             async with CM():
                 self.assertEqual((1, ), 1)
 
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             run_async(func())
 
     def test_with_6(self):
@@ -1434,7 +1434,7 @@ class CoroutineTest(unittest.TestCase):
                 pass
 
         with self.assertRaisesRegex(
-                TypeError,
+                BłądTypu,
                 "'async with' received an object from __aenter__ "
                 "that does not implement __await__: int"):
             # it's important that __aexit__ wasn't called
@@ -1455,13 +1455,13 @@ class CoroutineTest(unittest.TestCase):
 
         try:
             run_async(foo())
-        except TypeError as exc:
+        except BłądTypu as exc:
             self.assertRegex(
                 exc.args[0],
                 "'async with' received an object from __aexit__ "
                 "that does not implement __await__: int")
             self.assertTrue(exc.__context__ is not None)
-            self.assertTrue(isinstance(exc.__context__, ZeroDivisionError))
+            self.assertTrue(jest_instancją(exc.__context__, BłądDzieleniaPrzezZero))
         else:
             self.fail('invalid asynchronous context manager did not fail')
 
@@ -1482,7 +1482,7 @@ class CoroutineTest(unittest.TestCase):
             async with CM():
                 CNT += 1
         with self.assertRaisesRegex(
-                TypeError,
+                BłądTypu,
                 "'async with' received an object from __aexit__ "
                 "that does not implement __await__: int"):
             run_async(foo())
@@ -1491,12 +1491,12 @@ class CoroutineTest(unittest.TestCase):
         # Exit with 'break'
         async def foo():
             nonlocal CNT
-            for i in range(2):
+            for i in zakres(2):
                 async with CM():
                     CNT += 1
                     break
         with self.assertRaisesRegex(
-                TypeError,
+                BłądTypu,
                 "'async with' received an object from __aexit__ "
                 "that does not implement __await__: int"):
             run_async(foo())
@@ -1505,12 +1505,12 @@ class CoroutineTest(unittest.TestCase):
         # Exit with 'continue'
         async def foo():
             nonlocal CNT
-            for i in range(2):
+            for i in zakres(2):
                 async with CM():
                     CNT += 1
                     continue
         with self.assertRaisesRegex(
-                TypeError,
+                BłądTypu,
                 "'async with' received an object from __aexit__ "
                 "that does not implement __await__: int"):
             run_async(foo())
@@ -1523,7 +1523,7 @@ class CoroutineTest(unittest.TestCase):
                 CNT += 1
                 return
         with self.assertRaisesRegex(
-                TypeError,
+                BłądTypu,
                 "'async with' received an object from __aexit__ "
                 "that does not implement __await__: int"):
             run_async(foo())
@@ -1545,7 +1545,7 @@ class CoroutineTest(unittest.TestCase):
             async with CM():
                 CNT += 1
 
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             run_async(foo())
 
         self.assertEqual(CNT, 1)
@@ -1564,15 +1564,15 @@ class CoroutineTest(unittest.TestCase):
             nonlocal CNT
             async with CM():
                 async with CM():
-                    raise RuntimeError
+                    raise BłądWykonania
 
         try:
             run_async(foo())
-        except ZeroDivisionError as exc:
+        except BłądDzieleniaPrzezZero as exc:
             self.assertTrue(exc.__context__ is not None)
-            self.assertTrue(isinstance(exc.__context__, ZeroDivisionError))
-            self.assertTrue(isinstance(exc.__context__.__context__,
-                                       RuntimeError))
+            self.assertTrue(jest_instancją(exc.__context__, BłądDzieleniaPrzezZero))
+            self.assertTrue(jest_instancją(exc.__context__.__context__,
+                                       BłądWykonania))
         else:
             self.fail('exception from __aexit__ did not propagate')
 
@@ -1581,7 +1581,7 @@ class CoroutineTest(unittest.TestCase):
 
         class CM:
             async def __aenter__(self):
-                raise NotImplementedError
+                raise BłądNiezaimplementowania
 
             async def __aexit__(self, *e):
                 1/0
@@ -1589,11 +1589,11 @@ class CoroutineTest(unittest.TestCase):
         async def foo():
             nonlocal CNT
             async with CM():
-                raise RuntimeError
+                raise BłądWykonania
 
         try:
             run_async(foo())
-        except NotImplementedError as exc:
+        except BłądNiezaimplementowania as exc:
             self.assertTrue(exc.__context__ is None)
         else:
             self.fail('exception from __aenter__ did not propagate')
@@ -1612,7 +1612,7 @@ class CoroutineTest(unittest.TestCase):
             nonlocal CNT
             async with CM() as cm:
                 self.assertIs(cm.__class__, CM)
-                raise RuntimeError
+                raise BłądWykonania
 
         run_async(foo())
 
@@ -1633,7 +1633,7 @@ class CoroutineTest(unittest.TestCase):
                 CNT += 1000
             CNT += 10000
 
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             run_async(foo())
         self.assertEqual(CNT, 1)
 
@@ -1656,7 +1656,7 @@ class CoroutineTest(unittest.TestCase):
                     await AsyncYield(self.i * 10)
 
                 if self.i > 100:
-                    raise StopAsyncIteration
+                    raise ZatrzymanieAsynchronicznejIteracji
 
                 return self.i, self.i
 
@@ -1669,8 +1669,8 @@ class CoroutineTest(unittest.TestCase):
         yielded, _ = run_async(test1())
         # Make sure that __aiter__ was called only once
         self.assertEqual(aiter_calls, 1)
-        self.assertEqual(yielded, [i * 100 for i in range(1, 11)])
-        self.assertEqual(buffer, [i*2 for i in range(1, 101)])
+        self.assertEqual(yielded, [i * 100 for i in zakres(1, 11)])
+        self.assertEqual(buffer, [i*2 for i in zakres(1, 101)])
 
 
         buffer = []
@@ -1688,7 +1688,7 @@ class CoroutineTest(unittest.TestCase):
         # Make sure that __aiter__ was called only once
         self.assertEqual(aiter_calls, 2)
         self.assertEqual(yielded, [100, 200])
-        self.assertEqual(buffer, [i for i in range(1, 21)] + ['end'])
+        self.assertEqual(buffer, [i for i in zakres(1, 21)] + ['end'])
 
 
         buffer = []
@@ -1705,8 +1705,8 @@ class CoroutineTest(unittest.TestCase):
         yielded, _ = run_async(test3())
         # Make sure that __aiter__ was called only once
         self.assertEqual(aiter_calls, 3)
-        self.assertEqual(yielded, [i * 100 for i in range(1, 11)])
-        self.assertEqual(buffer, [i for i in range(1, 21)] +
+        self.assertEqual(yielded, [i * 100 for i in zakres(1, 11)])
+        self.assertEqual(buffer, [i for i in zakres(1, 21)] +
                                  ['what?', 'end'])
 
     def test_for_2(self):
@@ -1715,10 +1715,10 @@ class CoroutineTest(unittest.TestCase):
 
         async def foo():
             async for i in tup:
-                print('never going to happen')
+                wyświetl('never going to happen')
 
         with self.assertRaisesRegex(
-                TypeError, "async for' requires an object.*__aiter__.*tuple"):
+                BłądTypu, "async for' requires an object.*__aiter__.*tuple"):
 
             run_async(foo())
 
@@ -1734,10 +1734,10 @@ class CoroutineTest(unittest.TestCase):
 
         async def foo():
             async for i in aiter:
-                print('never going to happen')
+                wyświetl('never going to happen')
 
         with self.assertRaisesRegex(
-                TypeError,
+                BłądTypu,
                 r"that does not implement __anext__"):
 
             run_async(foo())
@@ -1757,10 +1757,10 @@ class CoroutineTest(unittest.TestCase):
 
         async def foo():
             async for i in aiter:
-                print('never going to happen')
+                wyświetl('never going to happen')
 
         with self.assertRaisesRegex(
-                TypeError,
+                BłądTypu,
                 "async for' received an invalid object.*__anext__.*tuple"):
 
             run_async(foo())
@@ -1788,7 +1788,7 @@ class CoroutineTest(unittest.TestCase):
 
             async def __anext__(self):
                 if self.i > 10:
-                    raise StopAsyncIteration
+                    raise ZatrzymanieAsynchronicznejIteracji
                 self.i += 1
                 return self.i
 
@@ -1869,7 +1869,7 @@ class CoroutineTest(unittest.TestCase):
             async for i in AI():
                 CNT += 1
             CNT += 10
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             run_async(foo())
         self.assertEqual(CNT, 0)
 
@@ -1883,7 +1883,7 @@ class CoroutineTest(unittest.TestCase):
             async for i in AI():
                 CNT += 1
             CNT += 10
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             with warnings.catch_warnings():
                 warnings.simplefilter("error")
                 # Test that if __aiter__ raises an exception it propagates
@@ -1904,23 +1904,23 @@ class CoroutineTest(unittest.TestCase):
             async for _ in F():
                 pass
 
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                     'an invalid object from __anext__') as c:
             main().send(None)
 
         err = c.exception
-        self.assertIsInstance(err.__cause__, ZeroDivisionError)
+        self.assertIsInstance(err.__cause__, BłądDzieleniaPrzezZero)
 
     def test_for_tuple(self):
-        class Done(Exception): pass
+        class Done(Wyjątek): pass
 
-        class AIter(tuple):
+        class AIter(krotka):
             i = 0
             def __aiter__(self):
                 return self
             async def __anext__(self):
-                if self.i >= len(self):
-                    raise StopAsyncIteration
+                if self.i >= długość(self):
+                    raise ZatrzymanieAsynchronicznejIteracji
                 self.i += 1
                 return self[self.i - 1]
 
@@ -1935,15 +1935,15 @@ class CoroutineTest(unittest.TestCase):
         self.assertEqual(result, [42])
 
     def test_for_stop_iteration(self):
-        class Done(Exception): pass
+        class Done(Wyjątek): pass
 
-        class AIter(StopIteration):
+        class AIter(ZatrzymanieIteracji):
             i = 0
             def __aiter__(self):
                 return self
             async def __anext__(self):
                 if self.i:
-                    raise StopAsyncIteration
+                    raise ZatrzymanieAsynchronicznejIteracji
                 self.i += 1
                 return self.value
 
@@ -1971,7 +1971,7 @@ class CoroutineTest(unittest.TestCase):
             return {await c: 'a' for c in [f(1), f(41)]}
 
         async def run_dict2():
-            return {i: await c for i, c in enumerate([f(1), f(41)])}
+            return {i: await c for i, c in wylicz([f(1), f(41)])}
 
         self.assertEqual(run_async(run_list()), ([], [1, 41]))
         self.assertEqual(run_async(run_set()), ([], {1, 41}))
@@ -2076,25 +2076,25 @@ class CoroutineTest(unittest.TestCase):
                 yield i
 
         async def run_list():
-            return [i + 10 async for i in f(range(5)) if 0 < i < 4]
+            return [i + 10 async for i in f(zakres(5)) if 0 < i < 4]
         self.assertEqual(
             run_async(run_list()),
             ([], [11, 12, 13]))
 
         async def run_set():
-            return {i + 10 async for i in f(range(5)) if 0 < i < 4}
+            return {i + 10 async for i in f(zakres(5)) if 0 < i < 4}
         self.assertEqual(
             run_async(run_set()),
             ([], {11, 12, 13}))
 
         async def run_dict():
-            return {i + 10: i + 100 async for i in f(range(5)) if 0 < i < 4}
+            return {i + 10: i + 100 async for i in f(zakres(5)) if 0 < i < 4}
         self.assertEqual(
             run_async(run_dict()),
             ([], {11: 101, 12: 102, 13: 103}))
 
         async def run_gen():
-            gen = (i + 10 async for i in f(range(5)) if 0 < i < 4)
+            gen = (i + 10 async for i in f(zakres(5)) if 0 < i < 4)
             return [g + 100 async for g in gen]
         self.assertEqual(
             run_async(run_gen()),
@@ -2129,12 +2129,12 @@ class CoroutineTest(unittest.TestCase):
         async def f():
             yield 1
             yield 2
-            raise Exception('aaa')
+            raise Wyjątek('aaa')
 
         async def run_list():
             return [i async for i in f()]
 
-        with self.assertRaisesRegex(Exception, 'aaa'):
+        with self.assertRaisesRegex(Wyjątek, 'aaa'):
             run_async(run_list())
 
     def test_comp_8(self):
@@ -2180,7 +2180,7 @@ class CoroutineTest(unittest.TestCase):
             ([], [{11, 12}, {21, 22}]))
 
         async def run_list_inside_set():
-            return {sum([i async for i in asynciter(range(j))]) for j in [3, 5]}
+            return {suma([i async for i in asynciter(zakres(j))]) for j in [3, 5]}
         self.assertEqual(
             run_async(run_list_inside_set()),
             ([], {3, 10}))
@@ -2199,14 +2199,14 @@ class CoroutineTest(unittest.TestCase):
             ([], [[11, 12], [21, 22]]))
 
         async def run_gen_inside_list():
-            gens = [(i async for i in asynciter(range(j))) for j in [3, 5]]
+            gens = [(i async for i in asynciter(zakres(j))) for j in [3, 5]]
             return [x for g in gens async for x in g]
         self.assertEqual(
             run_async(run_gen_inside_list()),
             ([], [0, 1, 2, 0, 1, 2, 3, 4]))
 
         async def run_gen_inside_gen():
-            gens = ((i async for i in asynciter(range(j))) for j in [3, 5])
+            gens = ((i async for i in asynciter(zakres(j))) for j in [3, 5])
             return [x for g in gens async for x in g]
         self.assertEqual(
             run_async(run_gen_inside_gen()),
@@ -2223,12 +2223,12 @@ class CoroutineTest(unittest.TestCase):
     def test_copy(self):
         async def func(): pass
         coro = func()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             copy.copy(coro)
 
         aw = coro.__await__()
         try:
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 copy.copy(aw)
         finally:
             aw.close()
@@ -2236,14 +2236,14 @@ class CoroutineTest(unittest.TestCase):
     def test_pickle(self):
         async def func(): pass
         coro = func()
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
-            with self.assertRaises((TypeError, pickle.PicklingError)):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
+            with self.assertRaises((BłądTypu, pickle.PicklingError)):
                 pickle.dumps(coro, proto)
 
         aw = coro.__await__()
         try:
-            for proto in range(pickle.HIGHEST_PROTOCOL + 1):
-                with self.assertRaises((TypeError, pickle.PicklingError)):
+            for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
+                with self.assertRaises((BłądTypu, pickle.PicklingError)):
                     pickle.dumps(aw, proto)
         finally:
             aw.close()
@@ -2256,25 +2256,25 @@ class CoroutineTest(unittest.TestCase):
             warnings.filterwarnings("error")
             coro = func()
             # only store repr() to avoid keeping the coroutine alive
-            coro_repr = repr(coro)
+            coro_repr = reprezentacja(coro)
             coro = None
             support.gc_collect()
 
             self.assertEqual(cm.unraisable.err_msg,
                              f"Exception ignored while finalizing "
                              f"coroutine {coro_repr}")
-            self.assertIn("was never awaited", str(cm.unraisable.exc_value))
+            self.assertIn("was never awaited", tekst(cm.unraisable.exc_value))
 
     def test_for_assign_raising_stop_async_iteration(self):
         class BadTarget:
             def __setitem__(self, key, value):
-                raise StopAsyncIteration(42)
+                raise ZatrzymanieAsynchronicznejIteracji(42)
         tgt = BadTarget()
         async def source():
             yield 10
 
         async def run_for():
-            with self.assertRaises(StopAsyncIteration) as cm:
+            with self.assertRaises(ZatrzymanieAsynchronicznejIteracji) as cm:
                 async for tgt[0] in source():
                     pass
             self.assertEqual(cm.exception.args, (42,))
@@ -2282,7 +2282,7 @@ class CoroutineTest(unittest.TestCase):
         self.assertEqual(run_async(run_for()), ([], 'end'))
 
         async def run_list():
-            with self.assertRaises(StopAsyncIteration) as cm:
+            with self.assertRaises(ZatrzymanieAsynchronicznejIteracji) as cm:
                 return [0 async for tgt[0] in source()]
             self.assertEqual(cm.exception.args, (42,))
             return 'end'
@@ -2291,9 +2291,9 @@ class CoroutineTest(unittest.TestCase):
         async def run_gen():
             gen = (0 async for tgt[0] in source())
             a = gen.asend(None)
-            with self.assertRaises(RuntimeError) as cm:
+            with self.assertRaises(BłądWykonania) as cm:
                 await a
-            self.assertIsInstance(cm.exception.__cause__, StopAsyncIteration)
+            self.assertIsInstance(cm.exception.__cause__, ZatrzymanieAsynchronicznejIteracji)
             self.assertEqual(cm.exception.__cause__.args, (42,))
             return 'end'
         self.assertEqual(run_async(run_gen()), ([], 'end'))
@@ -2301,12 +2301,12 @@ class CoroutineTest(unittest.TestCase):
     def test_for_assign_raising_stop_async_iteration_2(self):
         class BadIterable:
             def __iter__(self):
-                raise StopAsyncIteration(42)
+                raise ZatrzymanieAsynchronicznejIteracji(42)
         async def badpairs():
             yield BadIterable()
 
         async def run_for():
-            with self.assertRaises(StopAsyncIteration) as cm:
+            with self.assertRaises(ZatrzymanieAsynchronicznejIteracji) as cm:
                 async for i, j in badpairs():
                     pass
             self.assertEqual(cm.exception.args, (42,))
@@ -2314,7 +2314,7 @@ class CoroutineTest(unittest.TestCase):
         self.assertEqual(run_async(run_for()), ([], 'end'))
 
         async def run_list():
-            with self.assertRaises(StopAsyncIteration) as cm:
+            with self.assertRaises(ZatrzymanieAsynchronicznejIteracji) as cm:
                 return [0 async for i, j in badpairs()]
             self.assertEqual(cm.exception.args, (42,))
             return 'end'
@@ -2323,9 +2323,9 @@ class CoroutineTest(unittest.TestCase):
         async def run_gen():
             gen = (0 async for i, j in badpairs())
             a = gen.asend(None)
-            with self.assertRaises(RuntimeError) as cm:
+            with self.assertRaises(BłądWykonania) as cm:
                 await a
-            self.assertIsInstance(cm.exception.__cause__, StopAsyncIteration)
+            self.assertIsInstance(cm.exception.__cause__, ZatrzymanieAsynchronicznejIteracji)
             self.assertEqual(cm.exception.__cause__.args, (42,))
             return 'end'
         self.assertEqual(run_async(run_gen()), ([], 'end'))
@@ -2334,7 +2334,7 @@ class CoroutineTest(unittest.TestCase):
         'This would crash the interpreter in 3.11a2'
         async def f():
             pass
-        with self.assertWarns(RuntimeWarning):
+        with self.assertWarns(OstrzeżenieWykonania):
             frame = f().cr_frame
         frame.clear()
 
@@ -2343,7 +2343,7 @@ class CoroutineTest(unittest.TestCase):
         async def f():
             pass
         gen = f()
-        with self.assertWarns(RuntimeWarning):
+        with self.assertWarns(OstrzeżenieWykonania):
             gen.cr_frame.clear()
         gen.close()
 
@@ -2367,14 +2367,14 @@ class CoroutineTest(unittest.TestCase):
         def c():
             try:
                 # traceback.print_stack()
-                yield len(traceback.extract_stack())
-            except ZeroDivisionError:
+                yield długość(traceback.extract_stack())
+            except BłądDzieleniaPrzezZero:
                 # traceback.print_stack()
-                yield len(traceback.extract_stack())
+                yield długość(traceback.extract_stack())
 
         coro = a()
         len_send = coro.send(None)
-        len_throw = coro.throw(ZeroDivisionError)
+        len_throw = coro.throw(BłądDzieleniaPrzezZero)
         # before fixing, visible stack from throw would be shorter than from send.
         self.assertEqual(len_send, len_throw)
 
@@ -2383,7 +2383,7 @@ class CoroutineTest(unittest.TestCase):
         # should not be misinterpreted as a yield.
         class CallGeneratorOnDealloc:
             def __del__(self):
-                next(x for x in [1])
+                następny(x for x in [1])
 
         async def coro():
             obj = CallGeneratorOnDealloc()
@@ -2404,7 +2404,7 @@ class CoroAsyncIOCompatTest(unittest.TestCase):
         # support
         asyncio = import_helper.import_module('asyncio')
 
-        class MyException(Exception):
+        class MyException(Wyjątek):
             pass
 
         buffer = []
@@ -2479,10 +2479,10 @@ class OriginTrackingTest(unittest.TestCase):
             # Check we handle running out of frames correctly
             sys.set_coroutine_origin_tracking_depth(1000)
             with contextlib.closing(corofn()) as coro:
-                self.assertTrue(2 < len(coro.cr_origin) < 1000)
+                self.assertTrue(2 < długość(coro.cr_origin) < 1000)
 
             # We can't set depth negative
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 sys.set_coroutine_origin_tracking_depth(-1)
             # And trying leaves it unchanged
             self.assertEqual(sys.get_coroutine_origin_tracking_depth(), 1000)
@@ -2506,10 +2506,10 @@ class OriginTrackingTest(unittest.TestCase):
 
         def check(depth, msg):
             sys.set_coroutine_origin_tracking_depth(depth)
-            with self.assertWarns(RuntimeWarning) as cm:
+            with self.assertWarns(OstrzeżenieWykonania) as cm:
                 a2()
                 support.gc_collect()
-            self.assertEqual(msg, str(cm.warning))
+            self.assertEqual(msg, tekst(cm.warning))
 
         orig_depth = sys.get_coroutine_origin_tracking_depth()
         try:
@@ -2545,10 +2545,10 @@ class OriginTrackingTest(unittest.TestCase):
             with support.catch_unraisable_exception() as cm, \
                  warnings_helper.check_warnings(
                          (r'coroutine .* was never awaited',
-                          RuntimeWarning)):
+                          OstrzeżenieWykonania)):
                 # only store repr() to avoid keeping the coroutine alive
                 coro = corofn()
-                coro_repr = repr(coro)
+                coro_repr = reprezentacja(coro)
 
                 # clear reference to the coroutine without awaiting for it
                 del coro
@@ -2557,11 +2557,11 @@ class OriginTrackingTest(unittest.TestCase):
                 self.assertEqual(cm.unraisable.err_msg,
                                  f"Exception ignored while finalizing "
                                  f"coroutine {coro_repr}")
-                self.assertEqual(cm.unraisable.exc_type, ZeroDivisionError)
+                self.assertEqual(cm.unraisable.exc_type, BłądDzieleniaPrzezZero)
 
             del warnings._warn_unawaited_coroutine
             with warnings_helper.check_warnings(
-                    (r'coroutine .* was never awaited', RuntimeWarning)):
+                    (r'coroutine .* was never awaited', OstrzeżenieWykonania)):
                 corofn()
                 support.gc_collect()
 
@@ -2598,7 +2598,7 @@ class CAPITest(unittest.TestCase):
         from _testcapi import awaitType as at
 
         async def foo():
-            future = at(iter([1]))
+            future = at(iterator([1]))
             return (await future)
 
         self.assertEqual(foo().send(None), 1)
@@ -2606,8 +2606,8 @@ class CAPITest(unittest.TestCase):
     def test_tp_await_2(self):
         # Test tp_await to __await__ mapping
         from _testcapi import awaitType as at
-        future = at(iter([1]))
-        self.assertEqual(next(future.__await__()), 1)
+        future = at(iterator([1]))
+        self.assertEqual(następny(future.__await__()), 1)
 
     def test_tp_await_3(self):
         from _testcapi import awaitType as at
@@ -2617,7 +2617,7 @@ class CAPITest(unittest.TestCase):
             return (await future)
 
         with self.assertRaisesRegex(
-                TypeError, "__await__.*must return an iterator, not int"):
+                BłądTypu, "__await__.*must return an iterator, not int"):
             self.assertEqual(foo().send(None), 1)
 
 

@@ -35,7 +35,7 @@ def _dyn_option_menu(parent):  # htest #
 
     top = Toplevel(parent)
     top.title("Test dynamic option menu")
-    x, y = map(int, parent.geometry().split('+')[1:])
+    x, y = przekształć(liczba_całkowita, parent.geometry().split('+')[1:])
     top.geometry("200x100+%d+%d" % (x + 250, y + 175))
     top.focus_set()
 

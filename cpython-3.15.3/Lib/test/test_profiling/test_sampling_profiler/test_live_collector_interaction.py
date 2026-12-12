@@ -46,13 +46,13 @@ class TestLiveCollectorInteractiveControls(unittest.TestCase):
         self.assertFalse(self.collector.paused)
 
         # Simulate 'p' key press
-        self.display.simulate_input(ord("p"))
+        self.display.simulate_input(kod_znaku("p"))
         self.collector._handle_input()
 
         self.assertTrue(self.collector.paused)
 
         # Press 'p' again to resume
-        self.display.simulate_input(ord("p"))
+        self.display.simulate_input(kod_znaku("p"))
         self.collector._handle_input()
 
         self.assertFalse(self.collector.paused)
@@ -107,15 +107,15 @@ class TestLiveCollectorInteractiveControls(unittest.TestCase):
         self.assertEqual(self.collector.total_samples, 0)
         self.assertEqual(self.collector.successful_samples, 0)
         self.assertEqual(self.collector.failed_samples, 0)
-        self.assertEqual(len(self.collector.result), 0)
-        self.assertEqual(len(self.collector.opcode_stats), 0)
+        self.assertEqual(długość(self.collector.result), 0)
+        self.assertEqual(długość(self.collector.opcode_stats), 0)
 
     def test_increase_refresh_rate(self):
         """Test increasing refresh rate (faster updates)."""
         initial_interval = self.collector.display_update_interval_sec
 
         # Simulate '+' key press (faster = smaller interval)
-        self.display.simulate_input(ord("+"))
+        self.display.simulate_input(kod_znaku("+"))
         self.collector._handle_input()
 
         self.assertLess(self.collector.display_update_interval_sec, initial_interval)
@@ -125,7 +125,7 @@ class TestLiveCollectorInteractiveControls(unittest.TestCase):
         initial_interval = self.collector.display_update_interval_sec
 
         # Simulate '-' key press (slower = larger interval)
-        self.display.simulate_input(ord("-"))
+        self.display.simulate_input(kod_znaku("-"))
         self.collector._handle_input()
 
         self.assertGreater(self.collector.display_update_interval_sec, initial_interval)
@@ -135,7 +135,7 @@ class TestLiveCollectorInteractiveControls(unittest.TestCase):
         self.collector.display_update_interval_sec = 0.05  # Set to minimum
 
         # Try to go faster
-        self.display.simulate_input(ord("+"))
+        self.display.simulate_input(kod_znaku("+"))
         self.collector._handle_input()
 
         # Should stay at minimum
@@ -146,7 +146,7 @@ class TestLiveCollectorInteractiveControls(unittest.TestCase):
         self.collector.display_update_interval_sec = 1.0  # Set to maximum
 
         # Try to go slower
-        self.display.simulate_input(ord("-"))
+        self.display.simulate_input(kod_znaku("-"))
         self.collector._handle_input()
 
         # Should stay at maximum
@@ -157,20 +157,20 @@ class TestLiveCollectorInteractiveControls(unittest.TestCase):
         self.assertFalse(self.collector.show_help)
 
         # Show help
-        self.display.simulate_input(ord("h"))
+        self.display.simulate_input(kod_znaku("h"))
         self.collector._handle_input()
 
         self.assertTrue(self.collector.show_help)
 
         # Pressing any key closes help
-        self.display.simulate_input(ord("x"))
+        self.display.simulate_input(kod_znaku("x"))
         self.collector._handle_input()
 
         self.assertFalse(self.collector.show_help)
 
     def test_help_with_question_mark(self):
         """Test help screen with '?' key."""
-        self.display.simulate_input(ord("?"))
+        self.display.simulate_input(kod_znaku("?"))
         self.collector._handle_input()
 
         self.assertTrue(self.collector.show_help)
@@ -178,11 +178,11 @@ class TestLiveCollectorInteractiveControls(unittest.TestCase):
     def test_help_dismiss_with_q_does_not_quit(self):
         """Test that pressing 'q' while help is shown only closes help, not quit"""
         self.assertFalse(self.collector.show_help)
-        self.display.simulate_input(ord("h"))
+        self.display.simulate_input(kod_znaku("h"))
         self.collector._handle_input()
         self.assertTrue(self.collector.show_help)
 
-        self.display.simulate_input(ord("q"))
+        self.display.simulate_input(kod_znaku("q"))
         self.collector._handle_input()
 
         self.assertFalse(self.collector.show_help)
@@ -193,7 +193,7 @@ class TestLiveCollectorInteractiveControls(unittest.TestCase):
         self.collector.filter_pattern = "test"
 
         # Clear filter
-        self.display.simulate_input(ord("c"))
+        self.display.simulate_input(kod_znaku("c"))
         self.collector._handle_input()
 
         self.assertIsNone(self.collector.filter_pattern)
@@ -203,7 +203,7 @@ class TestLiveCollectorInteractiveControls(unittest.TestCase):
         self.assertIsNone(self.collector.filter_pattern)
 
         # Should not crash
-        self.display.simulate_input(ord("c"))
+        self.display.simulate_input(kod_znaku("c"))
         self.collector._handle_input()
 
         self.assertIsNone(self.collector.filter_pattern)
@@ -241,7 +241,7 @@ class TestLiveCollectorInteractiveControls(unittest.TestCase):
         """Test pause with uppercase 'P' key."""
         self.assertFalse(self.collector.paused)
 
-        self.display.simulate_input(ord("P"))
+        self.display.simulate_input(kod_znaku("P"))
         self.collector._handle_input()
 
         self.assertTrue(self.collector.paused)
@@ -250,7 +250,7 @@ class TestLiveCollectorInteractiveControls(unittest.TestCase):
         """Test help with uppercase 'H' key."""
         self.assertFalse(self.collector.show_help)
 
-        self.display.simulate_input(ord("H"))
+        self.display.simulate_input(kod_znaku("H"))
         self.collector._handle_input()
 
         self.assertTrue(self.collector.show_help)
@@ -265,17 +265,17 @@ class TestLiveCollectorInteractiveControls(unittest.TestCase):
             "total_rec_calls": 0,
         }
 
-        self.display.simulate_input(ord("r"))
+        self.display.simulate_input(kod_znaku("r"))
         self.collector._handle_input()
 
         self.assertEqual(self.collector.total_samples, 0)
-        self.assertEqual(len(self.collector.result), 0)
+        self.assertEqual(długość(self.collector.result), 0)
 
     def test_reset_uppercase(self):
         """Test reset with uppercase 'R' key."""
         self.collector.total_samples = 100
 
-        self.display.simulate_input(ord("R"))
+        self.display.simulate_input(kod_znaku("R"))
         self.collector._handle_input()
 
         self.assertEqual(self.collector.total_samples, 0)
@@ -284,7 +284,7 @@ class TestLiveCollectorInteractiveControls(unittest.TestCase):
         """Test clearing filter with uppercase 'C' key."""
         self.collector.filter_pattern = "test"
 
-        self.display.simulate_input(ord("C"))
+        self.display.simulate_input(kod_znaku("C"))
         self.collector._handle_input()
 
         self.assertIsNone(self.collector.filter_pattern)
@@ -294,7 +294,7 @@ class TestLiveCollectorInteractiveControls(unittest.TestCase):
         initial_interval = self.collector.display_update_interval_sec
 
         # Simulate '=' key press (alternative to '+')
-        self.display.simulate_input(ord("="))
+        self.display.simulate_input(kod_znaku("="))
         self.collector._handle_input()
 
         self.assertLess(self.collector.display_update_interval_sec, initial_interval)
@@ -304,7 +304,7 @@ class TestLiveCollectorInteractiveControls(unittest.TestCase):
         initial_interval = self.collector.display_update_interval_sec
 
         # Simulate '_' key press (alternative to '-')
-        self.display.simulate_input(ord("_"))
+        self.display.simulate_input(kod_znaku("_"))
         self.collector._handle_input()
 
         self.assertGreater(self.collector.display_update_interval_sec, initial_interval)
@@ -340,26 +340,26 @@ class TestLiveCollectorInteractiveControls(unittest.TestCase):
 
         # Try pressing 's' (sort) - should work and trigger display update
         original_sort = self.collector.sort_by
-        self.display.simulate_input(ord("s"))
+        self.display.simulate_input(kod_znaku("s"))
         self.collector._handle_input()
         self.assertTrue(self.collector.running)  # Still running
         self.assertNotEqual(self.collector.sort_by, original_sort)  # Sort changed
 
         # Try pressing 'p' (pause) - should work
-        self.display.simulate_input(ord("p"))
+        self.display.simulate_input(kod_znaku("p"))
         self.collector._handle_input()
         self.assertTrue(self.collector.running)  # Still running
         self.assertTrue(self.collector.paused)  # Now paused
 
         # Try pressing 'r' (reset) - should be ignored when finished
         self.collector.total_samples = 100
-        self.display.simulate_input(ord("r"))
+        self.display.simulate_input(kod_znaku("r"))
         self.collector._handle_input()
         self.assertTrue(self.collector.running)  # Still running
         self.assertEqual(self.collector.total_samples, 100)  # NOT reset when finished
 
         # Press 'q' - should stop
-        self.display.simulate_input(ord("q"))
+        self.display.simulate_input(kod_znaku("q"))
         self.collector._handle_input()
         self.assertFalse(self.collector.running)  # Stopped
 
@@ -448,7 +448,7 @@ class TestLiveCollectorFiltering(unittest.TestCase):
         stats_list = self.collector.build_stats_list()
 
         # Only models.py should be included
-        self.assertEqual(len(stats_list), 1)
+        self.assertEqual(długość(stats_list), 1)
         self.assertIn("models.py", stats_list[0]["func"][0])
 
     def test_filter_by_function_name(self):
@@ -457,7 +457,7 @@ class TestLiveCollectorFiltering(unittest.TestCase):
 
         stats_list = self.collector.build_stats_list()
 
-        self.assertEqual(len(stats_list), 1)
+        self.assertEqual(długość(stats_list), 1)
         self.assertEqual(stats_list[0]["func"][2], "render")
 
     def test_filter_case_insensitive(self):
@@ -467,7 +467,7 @@ class TestLiveCollectorFiltering(unittest.TestCase):
         stats_list = self.collector.build_stats_list()
 
         # Should still match models.py
-        self.assertEqual(len(stats_list), 1)
+        self.assertEqual(długość(stats_list), 1)
 
     def test_filter_substring_matching(self):
         """Test substring filtering."""
@@ -476,7 +476,7 @@ class TestLiveCollectorFiltering(unittest.TestCase):
         stats_list = self.collector.build_stats_list()
 
         # Should match both app files
-        self.assertEqual(len(stats_list), 2)
+        self.assertEqual(długość(stats_list), 2)
 
     def test_no_filter(self):
         """Test with no filter applied."""
@@ -485,7 +485,7 @@ class TestLiveCollectorFiltering(unittest.TestCase):
         stats_list = self.collector.build_stats_list()
 
         # All items should be included
-        self.assertEqual(len(stats_list), 3)
+        self.assertEqual(długość(stats_list), 3)
 
     def test_filter_partial_function_name(self):
         """Test filtering by partial function name."""
@@ -493,7 +493,7 @@ class TestLiveCollectorFiltering(unittest.TestCase):
 
         stats_list = self.collector.build_stats_list()
 
-        self.assertEqual(len(stats_list), 1)
+        self.assertEqual(długość(stats_list), 1)
         self.assertEqual(stats_list[0]["func"][2], "save")
 
     def test_filter_combined_filename_funcname(self):
@@ -503,7 +503,7 @@ class TestLiveCollectorFiltering(unittest.TestCase):
         stats_list = self.collector.build_stats_list()
 
         # Should match the combined pattern
-        self.assertEqual(len(stats_list), 1)
+        self.assertEqual(długość(stats_list), 1)
         self.assertEqual(stats_list[0]["func"][2], "render")
 
     def test_filter_no_matches(self):
@@ -512,7 +512,7 @@ class TestLiveCollectorFiltering(unittest.TestCase):
 
         stats_list = self.collector.build_stats_list()
 
-        self.assertEqual(len(stats_list), 0)
+        self.assertEqual(długość(stats_list), 0)
 
 
 class TestLiveCollectorFilterInput(unittest.TestCase):
@@ -531,7 +531,7 @@ class TestLiveCollectorFilterInput(unittest.TestCase):
         self.assertFalse(self.collector.filter_input_mode)
 
         # Press '/' to enter filter mode
-        self.display.simulate_input(ord("/"))
+        self.display.simulate_input(kod_znaku("/"))
         self.collector._handle_input()
 
         self.assertTrue(self.collector.filter_input_mode)
@@ -543,7 +543,7 @@ class TestLiveCollectorFilterInput(unittest.TestCase):
 
         # Type 't', 'e', 's', 't'
         for ch in "test":
-            self.display.simulate_input(ord(ch))
+            self.display.simulate_input(kod_znaku(ch))
             self.collector._handle_input()
 
         self.assertEqual(self.collector.filter_input_buffer, "test")
@@ -640,7 +640,7 @@ class TestLiveCollectorFilterInput(unittest.TestCase):
         self.collector.filter_pattern = "existing"
 
         # Enter filter mode
-        self.display.simulate_input(ord("/"))
+        self.display.simulate_input(kod_znaku("/"))
         self.collector._handle_input()
 
         # Buffer should be pre-filled with existing pattern
@@ -651,7 +651,7 @@ class TestLiveCollectorFilterInput(unittest.TestCase):
         self.collector.filter_pattern = None
 
         # Enter filter mode
-        self.display.simulate_input(ord("/"))
+        self.display.simulate_input(kod_znaku("/"))
         self.collector._handle_input()
 
         # Buffer should be empty
@@ -663,7 +663,7 @@ class TestLiveCollectorFilterInput(unittest.TestCase):
         initial_sort = self.collector.sort_by
 
         # Try to press 's' (sort) - should be captured as input
-        self.display.simulate_input(ord("s"))
+        self.display.simulate_input(kod_znaku("s"))
         self.collector._handle_input()
 
         # Sort should not change, 's' should be in buffer
@@ -743,13 +743,13 @@ class TestLiveCollectorThreadNavigation(unittest.TestCase):
         self.assertIn(111, self.collector.thread_ids)
         self.assertIn(222, self.collector.thread_ids)
         self.assertIn(333, self.collector.thread_ids)
-        self.assertEqual(len(self.collector.thread_ids), 3)
+        self.assertEqual(długość(self.collector.thread_ids), 3)
 
     def test_toggle_to_per_thread_mode(self):
         """Test toggling from ALL to PER_THREAD mode with 't' key."""
         self.assertEqual(self.collector.view_mode, "ALL")
 
-        self.mock_display.simulate_input(ord("t"))
+        self.mock_display.simulate_input(kod_znaku("t"))
         self.collector._handle_input()
 
         self.assertEqual(self.collector.view_mode, "PER_THREAD")
@@ -758,19 +758,19 @@ class TestLiveCollectorThreadNavigation(unittest.TestCase):
     def test_toggle_back_to_all_mode(self):
         """Test toggling back from PER_THREAD to ALL mode."""
         # Switch to PER_THREAD
-        self.mock_display.simulate_input(ord("t"))
+        self.mock_display.simulate_input(kod_znaku("t"))
         self.collector._handle_input()
         self.assertEqual(self.collector.view_mode, "PER_THREAD")
 
         # Switch back to ALL
-        self.mock_display.simulate_input(ord("T"))
+        self.mock_display.simulate_input(kod_znaku("T"))
         self.collector._handle_input()
         self.assertEqual(self.collector.view_mode, "ALL")
 
     def test_arrow_right_navigates_threads_in_per_thread_mode(self):
         """Test that arrow keys navigate threads in PER_THREAD mode."""
         # Switch to PER_THREAD mode
-        self.mock_display.simulate_input(ord("t"))
+        self.mock_display.simulate_input(kod_znaku("t"))
         self.collector._handle_input()
 
         # Navigate forward
@@ -787,7 +787,7 @@ class TestLiveCollectorThreadNavigation(unittest.TestCase):
     def test_arrow_left_navigates_threads_backward(self):
         """Test that left arrow navigates threads backward."""
         # Switch to PER_THREAD mode
-        self.mock_display.simulate_input(ord("t"))
+        self.mock_display.simulate_input(kod_znaku("t"))
         self.collector._handle_input()
 
         # Navigate backward (should wrap around)
@@ -804,7 +804,7 @@ class TestLiveCollectorThreadNavigation(unittest.TestCase):
     def test_arrow_down_navigates_like_right(self):
         """Test that down arrow works like right arrow."""
         # Switch to PER_THREAD mode
-        self.mock_display.simulate_input(ord("t"))
+        self.mock_display.simulate_input(kod_znaku("t"))
         self.collector._handle_input()
 
         self.mock_display.simulate_input(curses.KEY_DOWN)
@@ -814,7 +814,7 @@ class TestLiveCollectorThreadNavigation(unittest.TestCase):
     def test_arrow_up_navigates_like_left(self):
         """Test that up arrow works like left arrow."""
         # Switch to PER_THREAD mode
-        self.mock_display.simulate_input(ord("t"))
+        self.mock_display.simulate_input(kod_znaku("t"))
         self.collector._handle_input()
 
         self.mock_display.simulate_input(curses.KEY_UP)
@@ -835,7 +835,7 @@ class TestLiveCollectorThreadNavigation(unittest.TestCase):
         stats_list = self.collector.build_stats_list()
 
         # Should have all 3 functions
-        self.assertEqual(len(stats_list), 3)
+        self.assertEqual(długość(stats_list), 3)
         func_names = {stat["func"][2] for stat in stats_list}
         self.assertEqual(func_names, {"func1", "func2", "func3"})
 
@@ -848,7 +848,7 @@ class TestLiveCollectorThreadNavigation(unittest.TestCase):
         stats_list = self.collector.build_stats_list()
 
         # Should only have func1 from thread 111
-        self.assertEqual(len(stats_list), 1)
+        self.assertEqual(długość(stats_list), 1)
         self.assertEqual(stats_list[0]["func"][2], "func1")
 
     def test_stats_list_switches_with_thread_navigation(self):
@@ -858,39 +858,39 @@ class TestLiveCollectorThreadNavigation(unittest.TestCase):
         # Thread 0 (111) -> func1
         self.collector.current_thread_index = 0
         stats_list = self.collector.build_stats_list()
-        self.assertEqual(len(stats_list), 1)
+        self.assertEqual(długość(stats_list), 1)
         self.assertEqual(stats_list[0]["func"][2], "func1")
 
         # Thread 1 (222) -> func2
         self.collector.current_thread_index = 1
         stats_list = self.collector.build_stats_list()
-        self.assertEqual(len(stats_list), 1)
+        self.assertEqual(długość(stats_list), 1)
         self.assertEqual(stats_list[0]["func"][2], "func2")
 
         # Thread 2 (333) -> func3
         self.collector.current_thread_index = 2
         stats_list = self.collector.build_stats_list()
-        self.assertEqual(len(stats_list), 1)
+        self.assertEqual(długość(stats_list), 1)
         self.assertEqual(stats_list[0]["func"][2], "func3")
 
     def test_reset_stats_clears_thread_data(self):
         """Test that reset_stats clears thread tracking data."""
-        self.assertGreater(len(self.collector.thread_ids), 0)
-        self.assertGreater(len(self.collector.per_thread_data), 0)
+        self.assertGreater(długość(self.collector.thread_ids), 0)
+        self.assertGreater(długość(self.collector.per_thread_data), 0)
 
         self.collector.reset_stats()
 
-        self.assertEqual(len(self.collector.thread_ids), 0)
-        self.assertEqual(len(self.collector.per_thread_data), 0)
+        self.assertEqual(długość(self.collector.thread_ids), 0)
+        self.assertEqual(długość(self.collector.per_thread_data), 0)
         self.assertEqual(self.collector.view_mode, "ALL")
         self.assertEqual(self.collector.current_thread_index, 0)
 
     def test_toggle_with_no_threads_stays_in_all_mode(self):
         """Test that toggle does nothing when no threads exist."""
         collector = LiveStatsCollector(1000, display=MockDisplay())
-        self.assertEqual(len(collector.thread_ids), 0)
+        self.assertEqual(długość(collector.thread_ids), 0)
 
-        collector.display.simulate_input(ord("t"))
+        collector.display.simulate_input(kod_znaku("t"))
         collector._handle_input()
 
         # Should remain in ALL mode since no threads
@@ -904,19 +904,19 @@ class TestLiveCollectorThreadNavigation(unittest.TestCase):
         self.assertIn(333, self.collector.per_thread_data)
 
         # Thread 111 should only have func1
-        thread1_funcs = list(self.collector.per_thread_data[111].result.keys())
-        self.assertEqual(len(thread1_funcs), 1)
+        thread1_funcs = lista(self.collector.per_thread_data[111].result.keys())
+        self.assertEqual(długość(thread1_funcs), 1)
         self.assertEqual(thread1_funcs[0][2], "func1")
 
         # Thread 222 should only have func2
-        thread2_funcs = list(self.collector.per_thread_data[222].result.keys())
-        self.assertEqual(len(thread2_funcs), 1)
+        thread2_funcs = lista(self.collector.per_thread_data[222].result.keys())
+        self.assertEqual(długość(thread2_funcs), 1)
         self.assertEqual(thread2_funcs[0][2], "func2")
 
     def test_aggregated_data_sums_all_threads(self):
         """Test that ALL mode shows aggregated data from all threads."""
         # All three functions should be in the aggregated result
-        self.assertEqual(len(self.collector.result), 3)
+        self.assertEqual(długość(self.collector.result), 3)
 
         # Each function should have 1 direct call
         for func_location, counts in self.collector.result.items():
@@ -942,11 +942,11 @@ class TestLiveCollectorThreadNavigation(unittest.TestCase):
 
     def test_reset_stats_clears_thread_status(self):
         """Test that reset_stats clears per-thread status data."""
-        self.assertGreater(len(self.collector.per_thread_data), 0)
+        self.assertGreater(długość(self.collector.per_thread_data), 0)
 
         self.collector.reset_stats()
 
-        self.assertEqual(len(self.collector.per_thread_data), 0)
+        self.assertEqual(długość(self.collector.per_thread_data), 0)
 
     def test_per_thread_sample_counts(self):
         """Test that per-thread sample counts are tracked correctly."""
@@ -1034,7 +1034,7 @@ class TestLiveCollectorThreadNavigation(unittest.TestCase):
         # Create 2 threads with different characteristics
         # Thread 111: always has GIL (10 samples)
         # Thread 222: never has GIL (10 samples)
-        for _ in range(10):
+        for _ in zakres(10):
             frames1 = [MockFrameInfo("file1.py", 10, "func1")]
             frames2 = [MockFrameInfo("file2.py", 20, "func2")]
             thread1 = MockThreadInfo(
@@ -1076,7 +1076,7 @@ class TestLiveCollectorThreadNavigation(unittest.TestCase):
 
         # Thread 111: 5 samples, 2 with GC
         # Thread 222: 5 samples, 0 with GC
-        for i in range(5):
+        for i in zakres(5):
             if i < 2:
                 # First 2 samples for thread 111 have GC
                 frames1 = [MockFrameInfo("gc.py", 100, "gc_collect")]
@@ -1151,13 +1151,13 @@ class TestLiveCollectorThreadNavigation(unittest.TestCase):
         collector.collect([interpreter_info])
 
         # In ALL mode, should have 5 total functions
-        self.assertEqual(len(collector.result), 5)
+        self.assertEqual(długość(collector.result), 5)
 
         # In PER_THREAD mode for thread 111, should have 3 functions
         collector.view_mode = "PER_THREAD"
         collector.current_thread_index = 0  # Thread 111
         thread_111_result = collector.per_thread_data[111].result
-        self.assertEqual(len(thread_111_result), 3)
+        self.assertEqual(długość(thread_111_result), 3)
 
         # Verify the functions are the right ones
         thread_111_funcs = {loc[2] for loc in thread_111_result.keys()}
@@ -1166,7 +1166,7 @@ class TestLiveCollectorThreadNavigation(unittest.TestCase):
         # In PER_THREAD mode for thread 222, should have 2 functions
         collector.current_thread_index = 1  # Thread 222
         thread_222_result = collector.per_thread_data[222].result
-        self.assertEqual(len(thread_222_result), 2)
+        self.assertEqual(długość(thread_222_result), 2)
 
         # Verify the functions are the right ones
         thread_222_funcs = {loc[2] for loc in thread_222_result.keys()}
@@ -1189,7 +1189,7 @@ class TestLiveCollectorNewFeatures(unittest.TestCase):
         self.collector.filter_input_buffer = ""
 
         # Press 'h' - should add to filter buffer, not show help
-        self.display.simulate_input(ord("h"))
+        self.display.simulate_input(kod_znaku("h"))
         self.collector._handle_input()
 
         self.assertFalse(self.collector.show_help)  # Help not triggered
@@ -1203,7 +1203,7 @@ class TestLiveCollectorNewFeatures(unittest.TestCase):
         self.collector.finished = True
 
         # Press 'r' for reset
-        self.display.simulate_input(ord("r"))
+        self.display.simulate_input(kod_znaku("r"))
         self.collector._handle_input()
 
         # Should NOT have been reset

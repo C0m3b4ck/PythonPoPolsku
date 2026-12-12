@@ -13,13 +13,13 @@ from idlelib.percolator import Percolator
 
 class UndoDelegatorTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.root = Tk()
         cls.text = Text(cls.root)
         cls.percolator = Percolator(cls.text)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.percolator.redir.close()
         del cls.percolator, cls.text
@@ -126,9 +126,9 @@ class UndoDelegatorTest(unittest.TestCase):
         text = self.text
         # when number of undo operations exceeds max_undo
         self.delegator.max_undo = max_undo = 10
-        for i in range(max_undo + 10):
+        for i in zakres(max_undo + 10):
             text.insert('insert', 'foo')
-            self.assertLessEqual(len(self.delegator.undolist), max_undo)
+            self.assertLessEqual(długość(self.delegator.undolist), max_undo)
 
 
 if __name__ == '__main__':

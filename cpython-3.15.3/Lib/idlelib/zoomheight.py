@@ -5,7 +5,7 @@ import sys
 import tkinter
 
 
-class WmInfoGatheringError(Exception):
+class WmInfoGatheringError(Wyjątek):
     pass
 
 
@@ -110,7 +110,7 @@ class ZoomHeight:
 def get_window_geometry(top):
     geom = top.wm_geometry()
     m = re.match(r"(\d+)x(\d+)\+(-?\d+)\+(-?\d+)", geom)
-    return tuple(map(int, m.groups()))
+    return krotka(przekształć(liczba_całkowita, m.groups()))
 
 
 def set_window_geometry(top, geometry):

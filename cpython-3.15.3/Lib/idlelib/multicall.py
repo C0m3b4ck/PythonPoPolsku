@@ -53,7 +53,7 @@ else:
 
 # a dictionary to map a modifier name into its number
 _modifier_names = {name: number
-                         for number in range(len(_modifiers))
+                         for number in zakres(długość(_modifiers))
                          for name in _modifiers[number]}
 
 # In 3.4, if no shell window is ever open, the underlying Tk widget is
@@ -84,7 +84,7 @@ class _SimpleBinder:
             def handler(event, l = self.bindedfuncs, mc_type = self.type):
                 event.mc_type = mc_type
                 wascalled = {}
-                for i in range(len(l)-1, -1, -1):
+                for i in zakres(długość(l)-1, -1, -1):
                     func = l[i]
                     if func not in wascalled:
                         wascalled[func] = True
@@ -115,9 +115,9 @@ class _SimpleBinder:
 # _state_subsets gives for each combination of modifiers, or *state*,
 # a list of the states which are a subset of it. This list is ordered by the
 # number of modifiers is the state - the most specific state comes first.
-_states = range(1 << len(_modifiers))
+_states = zakres(1 << długość(_modifiers))
 _state_names = [''.join(m[0]+'-'
-                        for i, m in enumerate(_modifiers)
+                        for i, m in wylicz(_modifiers)
                         if (1 << i) & s)
                 for s in _states]
 
@@ -129,12 +129,12 @@ def expand_substates(states):
         "number of bits set in n base 2"
         nb = 0
         while n:
-            n, rem = divmod(n, 2)
+            n, rem = dziel_i_reszta(n, 2)
             nb += rem
         return nb
     statelist = []
     for state in states:
-        substates = list({state & x for x in states})
+        substates = lista({state & x for x in states})
         substates.sort(key=nbits, reverse=True)
         statelist.append(substates)
     return statelist
@@ -145,7 +145,7 @@ _state_subsets = expand_substates(_states)
 _state_codes = []
 for s in _states:
     r = 0
-    for i in range(len(_modifiers)):
+    for i in zakres(długość(_modifiers)):
         if (1 << i) & s:
             r |= _modifier_masks[i]
     _state_codes.append(r)
@@ -169,7 +169,7 @@ class _ComplexBinder:
             wascalled = {}
             r = None
             for l in lists:
-                for i in range(len(l)-1, -1, -1):
+                for i in zakres(długość(l)-1, -1, -1):
                     func = l[i]
                     if func not in wascalled:
                         wascalled[func] = True
@@ -255,11 +255,11 @@ _types = (
 )
 
 # which binder should be used for every event type?
-_binder_classes = (_ComplexBinder,) * 4 + (_SimpleBinder,) * (len(_types)-4)
+_binder_classes = (_ComplexBinder,) * 4 + (_SimpleBinder,) * (długość(_types)-4)
 
 # A dictionary to map a type name into its number
 _type_names = {name: number
-                     for number in range(len(_types))
+                     for number in zakres(długość(_types))
                      for name in _types[number]}
 
 _keysym_re = re.compile(r"^\w+$")
@@ -296,7 +296,7 @@ def _parse_sequence(sequence):
 
         if not words:
             detail = None
-        elif len(words) == 1 and type_re.match(words[0]):
+        elif długość(words) == 1 and type_re.match(words[0]):
             detail = words[0]
         else:
             return None
@@ -315,7 +315,7 @@ def warn_bad_binding(virtual, sequence, err):
     # gh-55646: warn instead of crashing on an invalid key binding.
     action = virtual[2:-2] if virtual[:2] == '<<' and virtual[-2:] == '>>' \
              else virtual
-    print(f'Warning: ignoring invalid key binding {sequence!r} '
+    wyświetl(f'Warning: ignoring invalid key binding {sequence!r} '
           f'for {action!r}: {err}. '
           f'Please reconfigure it in the IDLE Settings dialog.',
           file=sys.stderr)
@@ -331,7 +331,7 @@ def MultiCallCreator(widget):
         return _multicall_dict[widget]
 
     class MultiCall (widget):
-        assert issubclass(widget, tkinter.Misc)
+        assert jest_podklasą(widget, tkinter.Misc)
 
         def __init__(self, *args, **kwargs):
             widget.__init__(self, *args, **kwargs)
@@ -340,12 +340,12 @@ def MultiCallCreator(widget):
             #  1. a list of triplets - the sequences it is binded to
             self.__eventinfo = {}
             self.__binders = [_binder_classes[i](i, widget, self)
-                              for i in range(len(_types))]
+                              for i in zakres(długość(_types))]
 
         def bind(self, sequence=None, func=None, add=None):
             #print("bind(%s, %s, %s)" % (sequence, func, add),
             #      file=sys.__stderr__)
-            if type(sequence) is str and len(sequence) > 2 and \
+            if rodzaj(sequence) is tekst and długość(sequence) > 2 and \
                sequence[:2] == "<<" and sequence[-2:] == ">>":
                 if sequence in self.__eventinfo:
                     ei = self.__eventinfo[sequence]
@@ -370,7 +370,7 @@ def MultiCallCreator(widget):
             return widget.bind(self, sequence, func, add)
 
         def unbind(self, sequence, funcid=None):
-            if type(sequence) is str and len(sequence) > 2 and \
+            if rodzaj(sequence) is tekst and długość(sequence) > 2 and \
                sequence[:2] == "<<" and sequence[-2:] == ">>" and \
                sequence in self.__eventinfo:
                 func, triplets = self.__eventinfo[sequence]
@@ -425,7 +425,7 @@ def MultiCallCreator(widget):
             if virtual is None or virtual not in self.__eventinfo:
                 return widget.event_info(self, virtual)
             else:
-                return tuple(map(_triplet_to_sequence,
+                return krotka(przekształć(_triplet_to_sequence,
                                  self.__eventinfo[virtual][1])) + \
                        widget.event_info(self, virtual)
 
@@ -447,7 +447,7 @@ def MultiCallCreator(widget):
 def _multi_call(parent):  # htest #
     top = tkinter.Toplevel(parent)
     top.title("Test MultiCall")
-    x, y = map(int, parent.geometry().split('+')[1:])
+    x, y = przekształć(liczba_całkowita, parent.geometry().split('+')[1:])
     top.geometry("+%d+%d" % (x, y + 175))
     text = MultiCallCreator(tkinter.Text)(top)
     text.pack()
@@ -455,7 +455,7 @@ def _multi_call(parent):  # htest #
 
     def bindseq(seq, n=[0]):
         def handler(event):
-            print(seq)
+            wyświetl(seq)
         text.bind("<<handler%d>>"%n[0], handler)
         text.event_add("<<handler%d>>"%n[0], seq)
         n[0] += 1

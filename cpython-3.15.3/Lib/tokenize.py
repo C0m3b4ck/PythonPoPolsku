@@ -51,7 +51,7 @@ class TokenInfo(collections.namedtuple('TokenInfo', 'type string start end line'
         return ('TokenInfo(type=%s, string=%r, start=%r, end=%r, line=%r)' %
                 self._replace(type=annotated_type))
 
-    @property
+    @właściwość
     def exact_type(self):
         if self.type == OP and self.string in EXACT_TOKEN_TYPES:
             return EXACT_TOKEN_TYPES[self.string]
@@ -122,7 +122,7 @@ String = group(StringPrefix + r"'[^\n'\\]*(?:\\.[^\n'\\]*)*'",
 # Sorting in reverse order puts the long operators before their prefixes.
 # Otherwise if = came before ==, == would get recognized as two instances
 # of =.
-Special = group(*map(re.escape, sorted(EXACT_TOKEN_TYPES, reverse=True)))
+Special = group(*przekształć(re.escape, posortuj(EXACT_TOKEN_TYPES, reverse=True)))
 Funny = group(r'\r?\n', Special)
 
 PlainToken = group(Number, Funny, String, Name)
@@ -149,8 +149,8 @@ del _prefix
 
 # A set of all of the single and triple quoted string prefixes,
 #  including the opening quotes.
-single_quoted = set()
-triple_quoted = set()
+single_quoted = zbiór()
+triple_quoted = zbiór()
 for t in _all_string_prefixes():
     for u in (t + '"', t + "'"):
         single_quoted.add(u)
@@ -160,7 +160,7 @@ del t, u
 
 tabsize = 8
 
-class TokenError(Exception): pass
+class TokenError(Wyjątek): pass
 
 
 class Untokenizer:
@@ -176,7 +176,7 @@ class Untokenizer:
     def add_whitespace(self, start):
         row, col = start
         if row < self.prev_row or row == self.prev_row and col < self.prev_col:
-            raise ValueError("start ({},{}) precedes previous end ({},{})"
+            raise BłądWartości("start ({},{}) precedes previous end ({},{})"
                              .format(row, col, self.prev_row, self.prev_col))
         self.add_backslash_continuation(start)
         col_offset = col - self.prev_col
@@ -196,7 +196,7 @@ class Untokenizer:
 
         newline = '\r\n' if self.prev_line.endswith('\r\n') else '\n'
         line = self.prev_line.rstrip('\\\r\n')
-        ws = ''.join(_itertools.takewhile(str.isspace, reversed(line)))
+        ws = ''.join(_itertools.takewhile(tekst.isspace, odwróć(line)))
         self.tokens.append(ws + f"\\{newline}" * row_offset)
         self.prev_col = 0
 
@@ -210,7 +210,7 @@ class Untokenizer:
                 else:
                     characters.append(character)
             if character == "{":
-                n_backslashes = sum(
+                n_backslashes = suma(
                     1 for char in _itertools.takewhile(
                         "\\".__eq__,
                         characters[-2::-1]
@@ -224,11 +224,11 @@ class Untokenizer:
         return "".join(characters)
 
     def untokenize(self, iterable):
-        it = iter(iterable)
+        it = iterator(iterable)
         indents = []
         startline = False
         for t in it:
-            if len(t) == 2:
+            if długość(t) == 2:
                 self.compat(t, it)
                 break
             tok_type, token, start, end, line = t
@@ -248,9 +248,9 @@ class Untokenizer:
                 startline = True
             elif startline and indents:
                 indent = indents[-1]
-                if start[1] >= len(indent):
+                if start[1] >= długość(indent):
                     self.tokens.append(indent)
-                    self.prev_col = len(indent)
+                    self.prev_col = długość(indent)
                 startline = False
             elif tok_type in {FSTRING_MIDDLE, TSTRING_MIDDLE}:
                 if '{' in token or '}' in token:
@@ -375,7 +375,7 @@ def detect_encoding(readline):
     """
     try:
         filename = readline.__self__.name
-    except AttributeError:
+    except BłądAtrybutu:
         filename = None
     bom_found = False
     encoding = None
@@ -383,20 +383,20 @@ def detect_encoding(readline):
     def read_or_stop():
         try:
             return readline()
-        except StopIteration:
+        except ZatrzymanieIteracji:
             return b''
 
     def check(line, encoding):
         # Check if the line matches the encoding.
         if 0 in line:
-            raise SyntaxError("source code cannot contain null bytes")
+            raise BłądSkładni("source code cannot contain null bytes")
         try:
             line.decode(encoding)
-        except UnicodeDecodeError:
+        except BłądDekodowaniaUnicode:
             msg = "invalid or missing encoding declaration"
             if filename is not None:
                 msg = '{} for {!r}'.format(msg, filename)
-            raise SyntaxError(msg)
+            raise BłądSkładni(msg)
 
     def find_cookie(line):
         match = cookie_re.match(line)
@@ -405,14 +405,14 @@ def detect_encoding(readline):
         encoding = _get_normal_name(match.group(1).decode())
         try:
             lookup(encoding)
-        except LookupError:
+        except BłądWyszukiwania:
             # This behaviour mimics the Python interpreter
             if filename is None:
                 msg = "unknown encoding: " + encoding
             else:
                 msg = "unknown encoding for {!r}: {}".format(filename,
                         encoding)
-            raise SyntaxError(msg)
+            raise BłądSkładni(msg)
 
         if bom_found:
             if encoding != 'utf-8':
@@ -421,7 +421,7 @@ def detect_encoding(readline):
                     msg = 'encoding problem: utf-8'
                 else:
                     msg = 'encoding problem for {!r}: utf-8'.format(filename)
-                raise SyntaxError(msg)
+                raise BłądSkładni(msg)
             encoding += '-sig'
         return encoding
 
@@ -490,7 +490,7 @@ def tokenize(readline):
     which tells you which encoding was used to decode the bytes stream.
     """
     encoding, consumed = detect_encoding(readline)
-    rl_gen = _itertools.chain(consumed, iter(readline, b""))
+    rl_gen = _itertools.chain(consumed, iterator(readline, b""))
     if encoding is not None:
         if encoding == "utf-8-sig":
             # BOM will already have been stripped.
@@ -509,7 +509,7 @@ def generate_tokens(readline):
 
 def _get_token_colors(syntax, tokenize):
     """Map token type numbers to theme colors."""
-    return frozendict({
+    return słownik_stały({
         COMMENT: syntax.comment,
         DEDENT: tokenize.whitespace,
         ENCODING: tokenize.whitespace,
@@ -550,7 +550,7 @@ def _format_tokens(tokens, *, color=False, exact=False):
         token_name = tok_name[token.exact_type if exact else token.type]
         visible_range = f"{token.start[0]},{token.start[1]}-{token.end[0]},{token.end[1]}:"
         yield (
-            f"{token_range}{' ' * (20 - len(visible_range))}"
+            f"{token_range}{' ' * (20 - długość(visible_range))}"
             f"{token_color}{token_name:<15}"
             f"{s.reset}{token.string!r:<15}"
         )
@@ -588,7 +588,7 @@ def _main(args=None):
         if args.filename:
             filename = args.filename
             with _builtin_open(filename, 'rb') as f:
-                tokens = list(tokenize(f.readline))
+                tokens = lista(tokenize(f.readline))
         else:
             filename = "<stdin>"
             tokens = _generate_tokens_from_c_tokenizer(
@@ -597,20 +597,20 @@ def _main(args=None):
 
         # Output the tokenization
         for line in _format_tokens(tokens, color=True, exact=args.exact):
-            print(line)
-    except IndentationError as err:
+            wyświetl(line)
+    except BłądWcięcia as err:
         line, column = err.args[1][1:3]
         error(err.args[0], filename, (line, column))
     except TokenError as err:
         line, column = err.args[1]
         error(err.args[0], filename, (line, column))
-    except SyntaxError as err:
+    except BłądSkładni as err:
         error(err, filename)
-    except OSError as err:
+    except BłądSystemuOperacyjnego as err:
         error(err)
-    except KeyboardInterrupt:
-        print("interrupted\n")
-    except Exception as err:
+    except PrzerwanieKlawiatury:
+        wyświetl("interrupted\n")
+    except Wyjątek as err:
         perror("unexpected error: %s" % err)
         raise
 
@@ -633,8 +633,8 @@ def _generate_tokens_from_c_tokenizer(source, encoding=None, extra_tokens=False)
     try:
         for info in it:
             yield TokenInfo._make(info)
-    except SyntaxError as e:
-        if type(e) != SyntaxError:
+    except BłądSkładni as e:
+        if rodzaj(e) != BłądSkładni:
             raise e from None
         msg = _transform_msg(e.msg)
         raise TokenError(msg, (e.lineno, e.offset)) from None

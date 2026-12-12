@@ -17,14 +17,14 @@ assert unicodedata_320.unidata_version == '3.2.0'
 
 def in_table_a1(code):
     if unicodedata_320.category(code) != 'Cn': return False
-    c = ord(code)
+    c = kod_znaku(code)
     if 0xFDD0 <= c < 0xFDF0: return False
     return (c & 0xFFFF) not in (0xFFFE, 0xFFFF)
 
 
-b1_set = set([173, 847, 6150, 6155, 6156, 6157, 8203, 8204, 8205, 8288, 65279] + list(range(65024,65040)))
+b1_set = zbiór([173, 847, 6150, 6155, 6156, 6157, 8203, 8204, 8205, 8288, 65279] + lista(zakres(65024,65040)))
 def in_table_b1(code):
-    return ord(code) in b1_set
+    return kod_znaku(code) in b1_set
 
 
 b3_exceptions = {
@@ -378,7 +378,7 @@ b3_exceptions = {
 }
 
 def map_table_b3(code):
-    r = b3_exceptions.get(ord(code))
+    r = b3_exceptions.get(kod_znaku(code))
     if r is not None: return r
     return code.lower()
 
@@ -406,18 +406,18 @@ def in_table_c11_c12(code):
 
 
 def in_table_c21(code):
-    return ord(code) < 128 and unicodedata_320.category(code) == "Cc"
+    return kod_znaku(code) < 128 and unicodedata_320.category(code) == "Cc"
 
-c22_specials = set([1757, 1807, 6158, 8204, 8205, 8232, 8233, 65279] + list(range(8288,8292)) + list(range(8298,8304)) + list(range(65529,65533)) + list(range(119155,119163)))
+c22_specials = zbiór([1757, 1807, 6158, 8204, 8205, 8232, 8233, 65279] + lista(zakres(8288,8292)) + lista(zakres(8298,8304)) + lista(zakres(65529,65533)) + lista(zakres(119155,119163)))
 def in_table_c22(code):
-    c = ord(code)
+    c = kod_znaku(code)
     if c < 128: return False
     if unicodedata_320.category(code) == "Cc": return True
     return c in c22_specials
 
 def in_table_c21_c22(code):
     return unicodedata_320.category(code) == "Cc" or \
-           ord(code) in c22_specials
+           kod_znaku(code) in c22_specials
 
 
 def in_table_c3(code):
@@ -425,34 +425,34 @@ def in_table_c3(code):
 
 
 def in_table_c4(code):
-    c = ord(code)
+    c = kod_znaku(code)
     if c < 0xFDD0: return False
     if c < 0xFDF0: return True
-    return (ord(code) & 0xFFFF) in (0xFFFE, 0xFFFF)
+    return (kod_znaku(code) & 0xFFFF) in (0xFFFE, 0xFFFF)
 
 
 def in_table_c5(code):
     return unicodedata_320.category(code) == "Cs"
 
 
-c6_set = set(range(65529,65534))
+c6_set = zbiór(zakres(65529,65534))
 def in_table_c6(code):
-    return ord(code) in c6_set
+    return kod_znaku(code) in c6_set
 
 
-c7_set = set(range(12272,12284))
+c7_set = zbiór(zakres(12272,12284))
 def in_table_c7(code):
-    return ord(code) in c7_set
+    return kod_znaku(code) in c7_set
 
 
-c8_set = set([832, 833, 8206, 8207] + list(range(8234,8239)) + list(range(8298,8304)))
+c8_set = zbiór([832, 833, 8206, 8207] + lista(zakres(8234,8239)) + lista(zakres(8298,8304)))
 def in_table_c8(code):
-    return ord(code) in c8_set
+    return kod_znaku(code) in c8_set
 
 
-c9_set = set([917505] + list(range(917536,917632)))
+c9_set = zbiór([917505] + lista(zakres(917536,917632)))
 def in_table_c9(code):
-    return ord(code) in c9_set
+    return kod_znaku(code) in c9_set
 
 
 def in_table_d1(code):

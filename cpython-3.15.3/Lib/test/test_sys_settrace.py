@@ -15,7 +15,7 @@ import subprocess
 import warnings
 try:
     import _testinternalcapi
-except ImportError:
+except BłądImportu:
     _testinternalcapi = None
 
 class tracecontext:
@@ -138,7 +138,7 @@ one_instr_line.events = [(0, 'call'),
 
 def no_pop_tops():      # 0
     x = 1               # 1
-    for a in range(2):  # 2
+    for a in zakres(2):  # 2
         if a:           # 3
             x = 1       # 4
         else:           # 5
@@ -181,12 +181,12 @@ call.events = [(0, 'call'),
                (1, 'return')]
 
 def raises():
-    raise Exception
+    raise Wyjątek
 
 def test_raise():
     try:
         raises()
-    except Exception:
+    except Wyjątek:
         pass
 
 test_raise.events = [(0, 'call'),
@@ -212,11 +212,11 @@ settrace_and_return.events = [(1, 'return')]
 def _settrace_and_raise(tracefunc):
     sys.settrace(tracefunc)
     sys._getframe().f_back.f_trace = tracefunc
-    raise RuntimeError
+    raise BłądWykonania
 def settrace_and_raise(tracefunc):
     try:
         _settrace_and_raise(tracefunc)
-    except RuntimeError:
+    except BłądWykonania:
         pass
 
 settrace_and_raise.events = [(2, 'exception'),
@@ -249,12 +249,12 @@ ireturn_example.events = [(0, 'call'),
 
 # Tight loop with while(1) example (SF #765624)
 def tightloop_example():
-    items = range(0, 3)
+    items = zakres(0, 3)
     try:
         i = 0
         while 1:
             b = items[i]; i+=1
-    except IndexError:
+    except BłądIndeksu:
         pass
 
 tightloop_example.events = [(0, 'call'),
@@ -275,11 +275,11 @@ tightloop_example.events = [(0, 'call'),
                             (7, 'return')]
 
 def tighterloop_example():
-    items = range(1, 4)
+    items = zakres(1, 4)
     try:
         i = 0
         while 1: i = items[i]
-    except IndexError:
+    except BłądIndeksu:
         pass
 
 tighterloop_example.events = [(0, 'call'),
@@ -303,10 +303,10 @@ def generator_function():
         "finally"
 def generator_example():
     # any() will leave the generator before its end
-    x = any(generator_function())
+    x = którakolwiek(generator_function())
 
     # the following lines were not traced
-    for x in range(10):
+    for x in zakres(10):
         y = x
 
 generator_example.events = ([(0, 'call'),
@@ -370,7 +370,7 @@ class TraceTestCase(unittest.TestCase):
         if self.using_gc:
             gc.enable()
 
-    @staticmethod
+    @metoda_statyczna
     def make_tracer():
         """Helper to allow test subclasses to configure tracers differently"""
         return Tracer()
@@ -380,8 +380,8 @@ class TraceTestCase(unittest.TestCase):
         if events != expected_events:
             self.fail(
                 "events did not match expectation:\n" +
-                "\n".join(difflib.ndiff([str(x) for x in expected_events],
-                                        [str(x) for x in events])))
+                "\n".join(difflib.ndiff([tekst(x) for x in expected_events],
+                                        [tekst(x) for x in events])))
 
     def run_and_compare(self, func, events):
         tracer = self.make_tracer()
@@ -473,7 +473,7 @@ class TraceTestCase(unittest.TestCase):
     def test_15_loops(self):
         # issue1750076: "while" expression is skipped by debugger
         def for_example():
-            for x in range(2):
+            for x in zakres(2):
                 pass
         self.run_and_compare(
             for_example,
@@ -503,7 +503,7 @@ class TraceTestCase(unittest.TestCase):
 
     def test_16_blank_lines(self):
         namespace = {}
-        exec("def f():\n" + "\n" * 256 + "    pass", namespace)
+        wykonaj("def f():\n" + "\n" * 256 + "    pass", namespace)
         self.run_and_compare(
             namespace["f"],
             [(0, 'call'),
@@ -523,12 +523,12 @@ class TraceTestCase(unittest.TestCase):
         def func():
             try:
                 try:
-                    raise Exception
-                except Exception as e:
+                    raise Wyjątek
+                except Wyjątek as e:
                     raise
                     x = "Something"
                     y = "Something"
-            except Exception:
+            except Wyjątek:
                 pass
 
         self.run_and_compare(func,
@@ -547,10 +547,10 @@ class TraceTestCase(unittest.TestCase):
         def func():
             try:
                 try:
-                    raise Exception
+                    raise Wyjątek
                 finally:
                     y = "Something"
-            except Exception:
+            except Wyjątek:
                 b = 23
 
         self.run_and_compare(func,
@@ -567,16 +567,16 @@ class TraceTestCase(unittest.TestCase):
     def test_20_async_for_loop(self):
         class AsyncIteratorWrapper:
             def __init__(self, obj):
-                self._it = iter(obj)
+                self._it = iterator(obj)
 
             def __aiter__(self):
                 return self
 
             async def __anext__(self):
                 try:
-                    return next(self._it)
-                except StopIteration:
-                    raise StopAsyncIteration
+                    return następny(self._it)
+                except ZatrzymanieIteracji:
+                    raise ZatrzymanieAsynchronicznejIteracji
 
         async def doit_async():
             async for letter in AsyncIteratorWrapper("abc"):
@@ -635,14 +635,14 @@ class TraceTestCase(unittest.TestCase):
                 (3, 'return')]
         try:
             run(tracer.trace)
-        except Exception:
+        except Wyjątek:
             pass
         self.compare_events(doit_async.__code__.co_firstlineno,
                             tracer.events, events)
 
     def test_async_for_backwards_jump_has_no_line(self):
         async def arange(n):
-            for i in range(n):
+            for i in zakres(n):
                 yield i
         async def f():
             async for i in arange(3):
@@ -654,7 +654,7 @@ class TraceTestCase(unittest.TestCase):
         try:
             sys.settrace(tracer.trace)
             coro.send(None)
-        except Exception:
+        except Wyjątek:
             pass
         finally:
             sys.settrace(None)
@@ -756,7 +756,7 @@ class TraceTestCase(unittest.TestCase):
                     5
                 else:
                     7
-                    raise Exception
+                    raise Wyjątek
                 finally:
                     10
             except:
@@ -781,8 +781,8 @@ class TraceTestCase(unittest.TestCase):
     def test_nested_loops(self):
 
         def func():
-            for i in range(2):
-                for j in range(2):
+            for i in zakres(2):
+                for j in zakres(2):
                     a = i + j
             return a == 1
 
@@ -834,7 +834,7 @@ class TraceTestCase(unittest.TestCase):
         def func():
             a, c, d, i = 1, 1, 1, 99
             try:
-                for i in range(3):
+                for i in zakres(3):
                     try:
                         a = 5
                         if i > 0:
@@ -869,7 +869,7 @@ class TraceTestCase(unittest.TestCase):
         def func():
             a, b, c, d, i = 1, 1, 1, 1, 99
             try:
-                for i in range(2):
+                for i in zakres(2):
                     try:
                         a = 5
                         if i > 0:
@@ -921,7 +921,7 @@ class TraceTestCase(unittest.TestCase):
             try:
                 try:
                     2/0
-                except IndexError:
+                except BłądIndeksu:
                     5
                 finally:
                     7
@@ -949,7 +949,7 @@ class TraceTestCase(unittest.TestCase):
         def func():
             try:
                 try:
-                    raise Exception
+                    raise Wyjątek
                 finally:
                     if condition:
                         result = 1
@@ -1084,9 +1084,9 @@ class TraceTestCase(unittest.TestCase):
             x = "hello"
             try:
                 3/0
-            except ZeroDivisionError:
+            except BłądDzieleniaPrzezZero:
                 if x == 'raise':
-                    raise ValueError()   # line 6
+                    raise BłądWartości()   # line 6
             f = 7
 
         self.run_and_compare(func,
@@ -1132,7 +1132,7 @@ class TraceTestCase(unittest.TestCase):
             try:
                 if False:
                     pass
-            except Exception:
+            except Wyjątek:
                 X
 
         self.run_and_compare(func,
@@ -1165,9 +1165,9 @@ class TraceTestCase(unittest.TestCase):
             try:
                 try:
                     pass
-                except Exception as ex:
+                except Wyjątek as ex:
                     pass
-            except Exception:
+            except Wyjątek:
                 pass
 
         self.run_and_compare(func,
@@ -1182,10 +1182,10 @@ class TraceTestCase(unittest.TestCase):
         def func():
             try:
                 try:
-                    raise TypeError
-                except ValueError as ex:
+                    raise BłądTypu
+                except BłądWartości as ex:
                     5
-            except TypeError:
+            except BłądTypu:
                 7
 
         self.run_and_compare(func,
@@ -1202,10 +1202,10 @@ class TraceTestCase(unittest.TestCase):
         def func():
             try:
                 try:
-                    raise ValueError
-                except ValueError as ex:
+                    raise BłądWartości
+                except BłądWartości as ex:
                     5
-            except TypeError:
+            except BłądTypu:
                 7
 
         self.run_and_compare(func,
@@ -1287,12 +1287,12 @@ class TraceTestCase(unittest.TestCase):
             if x:
                 try:
                     1/(x - 1)
-                except ZeroDivisionError:
+                except BłądDzieleniaPrzezZero:
                     pass
             return x
 
         def func():
-            for i in range(2):
+            for i in zakres(2):
                 foo(i)
 
         self.run_and_compare(func,
@@ -1323,7 +1323,7 @@ class TraceTestCase(unittest.TestCase):
             x = 0
             try:
                 1/x
-            except ZeroDivisionError as error:
+            except BłądDzieleniaPrzezZero as error:
                 if x:
                     raise
             return "done"
@@ -1351,7 +1351,7 @@ class TraceTestCase(unittest.TestCase):
             try:
                 with NullCtx():
                     1/0
-            except ZeroDivisionError:
+            except BłądDzieleniaPrzezZero:
                 pass
 
         self.run_and_compare(func,
@@ -1376,7 +1376,7 @@ class TraceTestCase(unittest.TestCase):
         def func():
             try:
                 2
-            except* Exception:
+            except* Wyjątek:
                 4
             else:
                 6
@@ -1405,7 +1405,7 @@ class TraceTestCase(unittest.TestCase):
         def func():
             try:
                 2
-            except* Exception as e:
+            except* Wyjątek as e:
                 4
             else:
                 6
@@ -1424,8 +1424,8 @@ class TraceTestCase(unittest.TestCase):
 
         def func():
             try:
-                raise ValueError(2)
-            except* ValueError:
+                raise BłądWartości(2)
+            except* BłądWartości:
                 4
             else:
                 6
@@ -1446,8 +1446,8 @@ class TraceTestCase(unittest.TestCase):
 
         def func():
             try:
-                raise ValueError(2)
-            except* ValueError as e:
+                raise BłądWartości(2)
+            except* BłądWartości as e:
                 4
             else:
                 6
@@ -1469,10 +1469,10 @@ class TraceTestCase(unittest.TestCase):
         def func():
             try:
                 try:
-                    raise ValueError(3)
-                except* TypeError:
+                    raise BłądWartości(3)
+                except* BłądTypu:
                     5
-            except ValueError:
+            except BłądWartości:
                 7
 
         self.run_and_compare(func,
@@ -1491,10 +1491,10 @@ class TraceTestCase(unittest.TestCase):
         def func():
             try:
                 try:
-                    raise ValueError(3)
-                except* TypeError as e:
+                    raise BłądWartości(3)
+                except* BłądTypu as e:
                     5
-            except ValueError:
+            except BłądWartości:
                 7
 
         self.run_and_compare(func,
@@ -1513,21 +1513,21 @@ class TraceTestCase(unittest.TestCase):
         def func():
             try:
                 try:
-                    raise ExceptionGroup(
+                    raise GrupaWyjątków(
                         'eg',
-                        [ValueError(5), TypeError('bad type')])
-                except* TypeError as e:
+                        [BłądWartości(5), BłądTypu('bad type')])
+                except* BłądTypu as e:
                     7
-                except* OSError:
+                except* BłądSystemuOperacyjnego:
                     9
-                except* ValueError:
+                except* BłądWartości:
                     raise
-            except* ValueError:
+            except* BłądWartości:
                 try:
-                    raise TypeError(14)
-                except* OSError:
+                    raise BłądTypu(14)
+                except* BłądSystemuOperacyjnego:
                     16
-                except* TypeError as e:
+                except* BłądTypu as e:
                     18
             return 0
 
@@ -1598,7 +1598,7 @@ class TraceTestCase(unittest.TestCase):
 
             @decorator(6)
             @decorator(
-                len([8]),
+                długość([8]),
             )
             class MyObject:
                 pass
@@ -1698,7 +1698,7 @@ class TraceTestCase(unittest.TestCase):
 
         self.run_and_compare(func, EXPECTED_EVENTS)
         # Quicken
-        for _ in range(100):
+        for _ in zakres(100):
             func()
         self.run_and_compare(func, EXPECTED_EVENTS)
 
@@ -1708,14 +1708,14 @@ class TraceTestCase(unittest.TestCase):
             nonlocal raised
             if not raised:
                 raised = True
-                raise Exception
+                raise Wyjątek
             return error
 
         try:
             sys._getframe().f_trace = error_once
             sys.settrace(error_once)
-            len([])
-        except Exception as ex:
+            długość([])
+        except Wyjątek as ex:
             count = 0
             tb = ex.__traceback__
             while tb:
@@ -1739,8 +1739,8 @@ class TraceTestCase(unittest.TestCase):
 
         try:
             _testcapi.settrace_to_error([])
-            len([])
-        except Exception as ex:
+            długość([])
+        except Wyjątek as ex:
             count = 0
             tb = ex.__traceback__
             while tb:
@@ -1759,7 +1759,7 @@ class TraceTestCase(unittest.TestCase):
     def test_very_large_function(self):
         # There is a separate code path when the number of lines > (1 << 15).
         d = {}
-        exec("""def f():              # line 0
+        wykonaj("""def f():              # line 0
             x = 0                     # line 1
             y = 1                     # line 2
             %s                        # lines 3 through (1 << 16)
@@ -1792,9 +1792,9 @@ class SkipLineEventsTraceTestCase(TraceTestCase):
 
     def compare_events(self, line_offset, events, expected_events):
         skip_line_events = [e for e in expected_events if e[1] != 'line']
-        super().compare_events(line_offset, events, skip_line_events)
+        nadklasa().compare_events(line_offset, events, skip_line_events)
 
-    @staticmethod
+    @metoda_statyczna
     def make_tracer():
         return Tracer(trace_line_events=False)
 
@@ -1805,12 +1805,12 @@ class TraceOpcodesTestCase(TraceTestCase):
 
     def compare_events(self, line_offset, events, expected_events):
         skip_opcode_events = [e for e in events if e[1] != 'opcode']
-        if len(events) > 1:
-            self.assertLess(len(skip_opcode_events), len(events),
+        if długość(events) > 1:
+            self.assertLess(długość(skip_opcode_events), długość(events),
                             msg="No 'opcode' events received by the tracer")
-        super().compare_events(line_offset, skip_opcode_events, expected_events)
+        nadklasa().compare_events(line_offset, skip_opcode_events, expected_events)
 
-    @staticmethod
+    @metoda_statyczna
     def make_tracer():
         return Tracer(trace_opcode_events=True)
 
@@ -1857,7 +1857,7 @@ class RaisingTraceFuncTestCase(unittest.TestCase):
         """A trace function that raises an exception in response to a
         specific trace event."""
         if event == self.raiseOnEvent:
-            raise ValueError # just something that isn't RuntimeError
+            raise BłądWartości # just something that isn't RuntimeError
         else:
             return self.trace
 
@@ -1875,15 +1875,15 @@ class RaisingTraceFuncTestCase(unittest.TestCase):
         handled OK."""
         self.raiseOnEvent = event
         try:
-            for i in range(sys.getrecursionlimit() + 1):
+            for i in zakres(sys.getrecursionlimit() + 1):
                 sys.settrace(self.trace)
                 try:
                     self.f()
-                except ValueError:
+                except BłądWartości:
                     pass
                 else:
                     self.fail("exception not raised!")
-        except RuntimeError:
+        except BłądWykonania:
             self.fail("recursion counter not reset")
 
     # Test the handling of exceptions raised by each kind of trace event.
@@ -1898,19 +1898,19 @@ class RaisingTraceFuncTestCase(unittest.TestCase):
 
     def test_trash_stack(self):
         def f():
-            for i in range(5):
-                print(i)  # line tracing will raise an exception at this line
+            for i in zakres(5):
+                wyświetl(i)  # line tracing will raise an exception at this line
 
         def g(frame, why, extra):
             if (why == 'line' and
                 frame.f_lineno == f.__code__.co_firstlineno + 2):
-                raise RuntimeError("i am crashing")
+                raise BłądWykonania("i am crashing")
             return g
 
         sys.settrace(g)
         try:
             f()
-        except RuntimeError:
+        except BłądWykonania:
             # the test is really that this doesn't segfault:
             import gc
             gc.collect()
@@ -1926,7 +1926,7 @@ class RaisingTraceFuncTestCase(unittest.TestCase):
         def g(frame, event, arg):
             if (event == 'exception'):
                 type, exception, trace = arg
-                self.assertIsInstance(exception, Exception)
+                self.assertIsInstance(exception, Wyjątek)
             return g
 
         existing = sys.gettrace()
@@ -1934,14 +1934,14 @@ class RaisingTraceFuncTestCase(unittest.TestCase):
             sys.settrace(g)
             try:
                 f()
-            except AttributeError:
+            except BłądAtrybutu:
                 # this is expected
                 pass
         finally:
             sys.settrace(existing)
 
     def test_line_event_raises_before_opcode_event(self):
-        exception = ValueError("BOOM!")
+        exception = BłądWartości("BOOM!")
         def trace(frame, event, arg):
             if event == "line":
                 raise exception
@@ -1949,7 +1949,7 @@ class RaisingTraceFuncTestCase(unittest.TestCase):
             return trace
         def f():
             pass
-        with self.assertRaises(ValueError) as caught:
+        with self.assertRaises(BłądWartości) as caught:
             sys.settrace(trace)
             f()
         self.assertIs(caught.exception, exception)
@@ -1992,7 +1992,7 @@ class JumpTracer:
                 # no_jump_to_non_integers below).
                 try:
                     frame.f_lineno = self.firstLine + self.jumpTo
-                except TypeError:
+                except BłądTypu:
                     frame.f_lineno = self.jumpTo
                 self.done = True
         return self.trace
@@ -2001,8 +2001,8 @@ class JumpTracer:
 def no_jump_to_non_integers(output):
     try:
         output.append(2)
-    except ValueError as e:
-        output.append('integer' in str(e))
+    except BłądWartości as e:
+        output.append('integer' in tekst(e))
 
 # This verifies that you can't set f_lineno via _getframe or similar
 # trickery.
@@ -2010,14 +2010,14 @@ def no_jump_without_trace_function():
     try:
         previous_frame = sys._getframe().f_back
         previous_frame.f_lineno = previous_frame.f_lineno
-    except ValueError as e:
+    except BłądWartości as e:
         # This is the exception we wanted; make sure the error message
         # talks about trace functions.
-        if 'trace' not in str(e):
+        if 'trace' not in tekst(e):
             raise
     else:
         # Something's wrong - the expected exception wasn't raised.
-        raise AssertionError("Trace-function-less jump failed to fail")
+        raise BłądWarunku("Trace-function-less jump failed to fail")
 
 
 class JumpTestCase(unittest.TestCase):
@@ -2030,13 +2030,13 @@ class JumpTestCase(unittest.TestCase):
     def compare_jump_output(self, expected, received):
         if received != expected:
             self.fail( "Outputs don't match:\n" +
-                       "Expected: " + repr(expected) + "\n" +
-                       "Received: " + repr(received))
+                       "Expected: " + reprezentacja(expected) + "\n" +
+                       "Received: " + reprezentacja(received))
 
     def run_test(self, func, jumpFrom, jumpTo, expected, error=None,
                  event='line', decorated=False, warning=None):
         wrapped = func
-        while hasattr(wrapped, '__wrapped__'):
+        while ma_atrybut(wrapped, '__wrapped__'):
             wrapped = wrapped.__wrapped__
 
         tracer = JumpTracer(wrapped, jumpFrom, jumpTo, event, decorated)
@@ -2059,7 +2059,7 @@ class JumpTestCase(unittest.TestCase):
     def run_async_test(self, func, jumpFrom, jumpTo, expected, error=None,
                  event='line', decorated=False, warning=None):
         wrapped = func
-        while hasattr(wrapped, '__wrapped__'):
+        while ma_atrybut(wrapped, '__wrapped__'):
             wrapped = wrapped.__wrapped__
 
         tracer = JumpTracer(wrapped, jumpFrom, jumpTo, event, decorated)
@@ -2113,7 +2113,7 @@ class JumpTestCase(unittest.TestCase):
         output.append(1)
         output.append(2)
 
-    @jump_test(1, 4, [5], warning=(RuntimeWarning, unbound_locals))
+    @jump_test(1, 4, [5], warning=(OstrzeżenieWykonania, unbound_locals))
     def test_jump_is_none_forwards(output):
         x = None
         if x is None:
@@ -2147,7 +2147,7 @@ class JumpTestCase(unittest.TestCase):
             output.append(5)
         output.append(6)
 
-    @jump_test(3, 5, [2, 5], warning=(RuntimeWarning, unbound_locals))
+    @jump_test(3, 5, [2, 5], warning=(OstrzeżenieWykonania, unbound_locals))
     def test_jump_out_of_block_forwards(output):
         for i in 1, 2:
             output.append(2)
@@ -2209,7 +2209,7 @@ class JumpTestCase(unittest.TestCase):
                 output.append(8)
             output.append(9)
 
-    @jump_test(6, 7, [2, 7], (ZeroDivisionError, ''))
+    @jump_test(6, 7, [2, 7], (BłądDzieleniaPrzezZero, ''))
     def test_jump_in_nested_finally_2(output):
         try:
             output.append(2)
@@ -2220,7 +2220,7 @@ class JumpTestCase(unittest.TestCase):
             output.append(7)
         output.append(8)
 
-    @jump_test(6, 11, [2, 11], (ZeroDivisionError, ''))
+    @jump_test(6, 11, [2, 11], (BłądDzieleniaPrzezZero, ''))
     def test_jump_in_nested_finally_3(output):
         try:
             output.append(2)
@@ -2235,7 +2235,7 @@ class JumpTestCase(unittest.TestCase):
             output.append(11)
         output.append(12)
 
-    @jump_test(3, 4, [1], (ValueError, 'after'))
+    @jump_test(3, 4, [1], (BłądWartości, 'after'))
     def test_no_jump_infinite_while_loop(output):
         output.append(1)
         while True:
@@ -2320,10 +2320,10 @@ class JumpTestCase(unittest.TestCase):
     def test_jump_between_except_blocks(output):
         try:
             1/0
-        except ZeroDivisionError:
+        except BłądDzieleniaPrzezZero:
             output.append(4)
             output.append(5)
-        except FloatingPointError:
+        except BłądZmiennoprzecinkowy:
             output.append(7)
         output.append(8)
 
@@ -2331,7 +2331,7 @@ class JumpTestCase(unittest.TestCase):
     def test_jump_from_except_to_finally(output):
         try:
             1/0
-        except ZeroDivisionError:
+        except BłądDzieleniaPrzezZero:
             output.append(4)
             output.append(5)
         finally:
@@ -2348,12 +2348,12 @@ class JumpTestCase(unittest.TestCase):
             output.append(6)
         output.append(7)
 
-    @jump_test(6, 1, [1, 5, 1, 5], warning=(RuntimeWarning, unbound_locals))
+    @jump_test(6, 1, [1, 5, 1, 5], warning=(OstrzeżenieWykonania, unbound_locals))
     def test_jump_over_try_except(output):
         output.append(1)
         try:
             1 / 0
-        except ZeroDivisionError as e:
+        except BłądDzieleniaPrzezZero as e:
             output.append(5)
         x = 42  # has to be a two-instruction block
 
@@ -2444,7 +2444,7 @@ class JumpTestCase(unittest.TestCase):
             output.append(11)
         output.append(12)
 
-    @jump_test(3, 5, [1, 2, 5], warning=(RuntimeWarning, unbound_locals))
+    @jump_test(3, 5, [1, 2, 5], warning=(OstrzeżenieWykonania, unbound_locals))
     def test_jump_out_of_with_assignment(output):
         output.append(1)
         with tracecontext(output, 2) \
@@ -2452,7 +2452,7 @@ class JumpTestCase(unittest.TestCase):
             output.append(4)
         output.append(5)
 
-    @async_jump_test(3, 5, [1, 2, 5], warning=(RuntimeWarning, unbound_locals))
+    @async_jump_test(3, 5, [1, 2, 5], warning=(OstrzeżenieWykonania, unbound_locals))
     async def test_jump_out_of_async_with_assignment(output):
         output.append(1)
         async with asynctracecontext(output, 2) \
@@ -2488,7 +2488,7 @@ class JumpTestCase(unittest.TestCase):
             break
         output.append(13)
 
-    @jump_test(1, 7, [7, 8], warning=(RuntimeWarning, unbound_locals))
+    @jump_test(1, 7, [7, 8], warning=(OstrzeżenieWykonania, unbound_locals))
     def test_jump_over_for_block_before_else(output):
         output.append(1)
         if not output:  # always false
@@ -2499,7 +2499,7 @@ class JumpTestCase(unittest.TestCase):
             output.append(7)
         output.append(8)
 
-    @async_jump_test(1, 7, [7, 8], warning=(RuntimeWarning, unbound_locals))
+    @async_jump_test(1, 7, [7, 8], warning=(OstrzeżenieWykonania, unbound_locals))
     async def test_jump_over_async_for_block_before_else(output):
         output.append(1)
         if not output:  # always false
@@ -2512,18 +2512,18 @@ class JumpTestCase(unittest.TestCase):
 
     # The second set of 'jump' tests are for things that are not allowed:
 
-    @jump_test(2, 3, [1], (ValueError, 'after'))
+    @jump_test(2, 3, [1], (BłądWartości, 'after'))
     def test_no_jump_too_far_forwards(output):
         output.append(1)
         output.append(2)
 
-    @jump_test(2, -2, [1], (ValueError, 'before'))
+    @jump_test(2, -2, [1], (BłądWartości, 'before'))
     def test_no_jump_too_far_backwards(output):
         output.append(1)
         output.append(2)
 
     # Test each kind of 'except' line.
-    @jump_test(2, 3, [4], (ValueError, 'except'))
+    @jump_test(2, 3, [4], (BłądWartości, 'except'))
     def test_no_jump_to_except_1(output):
         try:
             output.append(2)
@@ -2531,75 +2531,75 @@ class JumpTestCase(unittest.TestCase):
             output.append(4)
             raise
 
-    @jump_test(2, 3, [4], (ValueError, 'except'))
+    @jump_test(2, 3, [4], (BłądWartości, 'except'))
     def test_no_jump_to_except_2(output):
         try:
             output.append(2)
-        except ValueError:
+        except BłądWartości:
             output.append(4)
             raise
 
-    @jump_test(2, 3, [4], (ValueError, 'except'))
+    @jump_test(2, 3, [4], (BłądWartości, 'except'))
     def test_no_jump_to_except_3(output):
         try:
             output.append(2)
-        except ValueError as e:
+        except BłądWartości as e:
             output.append(4)
             raise e
 
-    @jump_test(2, 3, [4], (ValueError, 'except'))
+    @jump_test(2, 3, [4], (BłądWartości, 'except'))
     def test_no_jump_to_except_4(output):
         try:
             output.append(2)
-        except (ValueError, RuntimeError) as e:
+        except (BłądWartości, BłądWykonania) as e:
             output.append(4)
             raise e
 
-    @jump_test(1, 3, [], (ValueError, 'into'))
+    @jump_test(1, 3, [], (BłądWartości, 'into'))
     def test_no_jump_forwards_into_for_block(output):
         output.append(1)
         for i in 1, 2:
             output.append(3)
 
-    @async_jump_test(1, 3, [], (ValueError, 'into'))
+    @async_jump_test(1, 3, [], (BłądWartości, 'into'))
     async def test_no_jump_forwards_into_async_for_block(output):
         output.append(1)
         async for i in asynciter([1, 2]):
             output.append(3)
         pass
 
-    @jump_test(3, 2, [2, 2], (ValueError, 'into'))
+    @jump_test(3, 2, [2, 2], (BłądWartości, 'into'))
     def test_no_jump_backwards_into_for_block(output):
         for i in 1, 2:
             output.append(2)
         output.append(3)
 
 
-    @async_jump_test(3, 2, [2, 2], (ValueError, "can't jump into the body of a for loop"))
+    @async_jump_test(3, 2, [2, 2], (BłądWartości, "can't jump into the body of a for loop"))
     async def test_no_jump_backwards_into_async_for_block(output):
         async for i in asynciter([1, 2]):
             output.append(2)
         output.append(3)
 
-    @jump_test(1, 3, [], (ValueError, 'stack'))
+    @jump_test(1, 3, [], (BłądWartości, 'stack'))
     def test_no_jump_forwards_into_with_block(output):
         output.append(1)
         with tracecontext(output, 2):
             output.append(3)
 
-    @async_jump_test(1, 3, [], (ValueError, 'stack'))
+    @async_jump_test(1, 3, [], (BłądWartości, 'stack'))
     async def test_no_jump_forwards_into_async_with_block(output):
         output.append(1)
         async with asynctracecontext(output, 2):
             output.append(3)
 
-    @jump_test(3, 2, [1, 2, -1], (ValueError, 'stack'))
+    @jump_test(3, 2, [1, 2, -1], (BłądWartości, 'stack'))
     def test_no_jump_backwards_into_with_block(output):
         with tracecontext(output, 1):
             output.append(2)
         output.append(3)
 
-    @async_jump_test(3, 2, [1, 2, -1], (ValueError, 'stack'))
+    @async_jump_test(3, 2, [1, 2, -1], (BłądWartości, 'stack'))
     async def test_no_jump_backwards_into_async_with_block(output):
         async with asynctracecontext(output, 1):
             output.append(2)
@@ -2640,14 +2640,14 @@ class JumpTestCase(unittest.TestCase):
         output.append(6)
 
     # 'except' with a variable creates an implicit finally block
-    @jump_test(5, 7, [4, 7, 8], warning=(RuntimeWarning, unbound_locals))
+    @jump_test(5, 7, [4, 7, 8], warning=(OstrzeżenieWykonania, unbound_locals))
     def test_jump_between_except_blocks_2(output):
         try:
             1/0
-        except ZeroDivisionError:
+        except BłądDzieleniaPrzezZero:
             output.append(4)
             output.append(5)
-        except FloatingPointError as e:
+        except BłądZmiennoprzecinkowy as e:
             output.append(7)
         output.append(8)
 
@@ -2677,7 +2677,7 @@ class JumpTestCase(unittest.TestCase):
         finally:
             output.append(5)
 
-    @jump_test(1, 5, [], (ValueError, "can't jump into an 'except' block as there's no exception"))
+    @jump_test(1, 5, [], (BłądWartości, "can't jump into an 'except' block as there's no exception"))
     def test_no_jump_into_bare_except_block(output):
         output.append(1)
         try:
@@ -2685,15 +2685,15 @@ class JumpTestCase(unittest.TestCase):
         except:
             output.append(5)
 
-    @jump_test(1, 5, [], (ValueError, "can't jump into an 'except' block as there's no exception"))
+    @jump_test(1, 5, [], (BłądWartości, "can't jump into an 'except' block as there's no exception"))
     def test_no_jump_into_qualified_except_block(output):
         output.append(1)
         try:
             output.append(3)
-        except Exception:
+        except Wyjątek:
             output.append(5)
 
-    @jump_test(3, 6, [2, 5, 6], (ValueError, "can't jump into an 'except' block as there's no exception"))
+    @jump_test(3, 6, [2, 5, 6], (BłądWartości, "can't jump into an 'except' block as there's no exception"))
     def test_no_jump_into_bare_except_block_from_try_block(output):
         try:
             output.append(2)
@@ -2704,12 +2704,12 @@ class JumpTestCase(unittest.TestCase):
             raise
         output.append(8)
 
-    @jump_test(3, 6, [2], (ValueError, "can't jump into an 'except' block as there's no exception"))
+    @jump_test(3, 6, [2], (BłądWartości, "can't jump into an 'except' block as there's no exception"))
     def test_no_jump_into_qualified_except_block_from_try_block(output):
         try:
             output.append(2)
             output.append(3)
-        except ZeroDivisionError:
+        except BłądDzieleniaPrzezZero:
             output.append(5)
             output.append(6)
             raise
@@ -2731,7 +2731,7 @@ class JumpTestCase(unittest.TestCase):
         try:
             output.append(3)
             1/0
-        except Exception:
+        except Wyjątek:
             output.append(6)
             output.append(7)
 
@@ -2751,7 +2751,7 @@ class JumpTestCase(unittest.TestCase):
         async with asynctracecontext(output, 4):
             output.append(5)
 
-    @jump_test(5, 7, [2, 4], (ValueError, "after"))
+    @jump_test(5, 7, [2, 4], (BłądWartości, "after"))
     def test_no_jump_over_return_out_of_finally_block(output):
         try:
             output.append(2)
@@ -2761,7 +2761,7 @@ class JumpTestCase(unittest.TestCase):
         return
         output.append(7)
 
-    @jump_test(7, 4, [1, 6], (ValueError, 'into'))
+    @jump_test(7, 4, [1, 6], (BłądWartości, 'into'))
     def test_no_jump_into_for_block_before_else(output):
         output.append(1)
         if not output:  # always false
@@ -2772,7 +2772,7 @@ class JumpTestCase(unittest.TestCase):
             output.append(7)
         output.append(8)
 
-    @async_jump_test(7, 4, [1, 6], (ValueError, 'into'))
+    @async_jump_test(7, 4, [1, 6], (BłądWartości, 'into'))
     async def test_no_jump_into_async_for_block_before_else(output):
         output.append(1)
         if not output:  # always false
@@ -2793,7 +2793,7 @@ class JumpTestCase(unittest.TestCase):
 
     def test_large_function(self):
         d = {}
-        exec("""def f(output):        # line 0
+        wykonaj("""def f(output):        # line 0
             x = 0                     # line 1
             y = 1                     # line 2
             '''                       # line 3
@@ -2803,13 +2803,13 @@ class JumpTestCase(unittest.TestCase):
             output.append(x)          # line 1007
             return""" % ('\n' * 1000,), d)
         f = d['f']
-        self.run_test(f, 2, 1007, [0], warning=(RuntimeWarning, self.unbound_locals))
+        self.run_test(f, 2, 1007, [0], warning=(OstrzeżenieWykonania, self.unbound_locals))
 
     def test_jump_to_firstlineno(self):
         # This tests that PDB can jump back to the first line in a
         # file.  See issue #1689458.  It can only be triggered in a
         # function call if the function is defined on a single line.
-        code = compile("""
+        code = skompiluj("""
 # Comments don't count.
 output.append(2)  # firstlineno is here.
 output.append(3)
@@ -2820,11 +2820,11 @@ output.append(4)
         tracer = JumpTracer(fake_function, 4, 1)
         sys.settrace(tracer.trace)
         namespace = {"output": []}
-        exec(code, namespace)
+        wykonaj(code, namespace)
         sys.settrace(None)
         self.compare_jump_output([2, 3, 2, 3, 4], namespace["output"])
 
-    @jump_test(2, 3, [1], event='call', error=(ValueError, "can't jump from"
+    @jump_test(2, 3, [1], event='call', error=(BłądWartości, "can't jump from"
                " the 'call' trace event of a new frame"))
     def test_no_jump_from_call(output):
         output.append(1)
@@ -2833,13 +2833,13 @@ output.append(4)
         nested()
         output.append(5)
 
-    @jump_test(2, 1, [1], event='return', error=(ValueError,
+    @jump_test(2, 1, [1], event='return', error=(BłądWartości,
                "can only jump from a 'line' trace event"))
     def test_no_jump_from_return_event(output):
         output.append(1)
         return
 
-    @jump_test(2, 1, [1], event='exception', error=(ValueError,
+    @jump_test(2, 1, [1], event='exception', error=(BłądWartości,
                "can only jump from a 'line' trace event"))
     def test_no_jump_from_exception_event(output):
         output.append(1)
@@ -2850,62 +2850,62 @@ output.append(4)
         def gen():
             output.append(2)
             yield 3
-        next(gen())
+        następny(gen())
         output.append(5)
 
-    @jump_test(2, 3, [1, 3], warning=(RuntimeWarning, unbound_locals))
+    @jump_test(2, 3, [1, 3], warning=(OstrzeżenieWykonania, unbound_locals))
     def test_jump_forward_over_listcomp(output):
         output.append(1)
-        x = [i for i in range(10)]
+        x = [i for i in zakres(10)]
         output.append(3)
 
     # checking for segfaults.
     # See https://github.com/python/cpython/issues/92311
-    @jump_test(3, 1, [], warning=(RuntimeWarning, unbound_locals))
+    @jump_test(3, 1, [], warning=(OstrzeżenieWykonania, unbound_locals))
     def test_jump_backward_over_listcomp(output):
         a = 1
-        x = [i for i in range(10)]
+        x = [i for i in zakres(10)]
         c = 3
 
-    @jump_test(8, 2, [2, 7, 2], warning=(RuntimeWarning, unbound_locals))
+    @jump_test(8, 2, [2, 7, 2], warning=(OstrzeżenieWykonania, unbound_locals))
     def test_jump_backward_over_listcomp_v2(output):
         flag = False
         output.append(2)
         if flag:
             return
-        x = [i for i in range(5)]
+        x = [i for i in zakres(5)]
         flag = 6
         output.append(7)
         output.append(8)
 
-    @async_jump_test(2, 3, [1, 3], warning=(RuntimeWarning, unbound_locals))
+    @async_jump_test(2, 3, [1, 3], warning=(OstrzeżenieWykonania, unbound_locals))
     async def test_jump_forward_over_async_listcomp(output):
         output.append(1)
-        x = [i async for i in asynciter(range(10))]
+        x = [i async for i in asynciter(zakres(10))]
         output.append(3)
 
-    @async_jump_test(3, 1, [], warning=(RuntimeWarning, unbound_locals))
+    @async_jump_test(3, 1, [], warning=(OstrzeżenieWykonania, unbound_locals))
     async def test_jump_backward_over_async_listcomp(output):
         a = 1
-        x = [i async for i in asynciter(range(10))]
+        x = [i async for i in asynciter(zakres(10))]
         c = 3
 
-    @async_jump_test(8, 2, [2, 7, 2], warning=(RuntimeWarning, unbound_locals))
+    @async_jump_test(8, 2, [2, 7, 2], warning=(OstrzeżenieWykonania, unbound_locals))
     async def test_jump_backward_over_async_listcomp_v2(output):
         flag = False
         output.append(2)
         if flag:
             return
-        x = [i async for i in asynciter(range(5))]
+        x = [i async for i in asynciter(zakres(5))]
         flag = 6
         output.append(7)
         output.append(8)
 
     # checking for segfaults.
-    @jump_test(3, 7, [], error=(ValueError, "stack"))
+    @jump_test(3, 7, [], error=(BłądWartości, "stack"))
     def test_jump_with_null_on_stack_load_global(output):
         a = 1
-        print(
+        wyświetl(
             output.append(3)
         )
         output.append(5)
@@ -2921,10 +2921,10 @@ output.append(4)
         output.append(15)
 
     # checking for segfaults.
-    @jump_test(4, 8, [], error=(ValueError, "stack"))
+    @jump_test(4, 8, [], error=(BłądWartości, "stack"))
     def test_jump_with_null_on_stack_push_null(output):
         a = 1
-        f = print
+        f = wyświetl
         f(
             output.append(4)
         )
@@ -2941,10 +2941,10 @@ output.append(4)
         output.append(16)
 
     # checking for segfaults.
-    @jump_test(3, 7, [], error=(ValueError, "stack"))
+    @jump_test(3, 7, [], error=(BłądWartości, "stack"))
     def test_jump_with_null_on_stack_load_attr(output):
         a = 1
-        list.append(
+        lista.append(
             output, 3
         )
         output.append(5)
@@ -2959,13 +2959,13 @@ output.append(4)
         )
         output.append(15)
 
-    @jump_test(2, 3, [1, 3], warning=(RuntimeWarning, unbound_locals))
+    @jump_test(2, 3, [1, 3], warning=(OstrzeżenieWykonania, unbound_locals))
     def test_jump_extended_args_unpack_ex_simple(output):
         output.append(1)
         _, *_, _ = output.append(2) or "Spam"
         output.append(3)
 
-    @jump_test(3, 4, [1, 4, 4, 5], warning=(RuntimeWarning, unbound_locals))
+    @jump_test(3, 4, [1, 4, 4, 5], warning=(OstrzeżenieWykonania, unbound_locals))
     def test_jump_extended_args_unpack_ex_tricky(output):
         output.append(1)
         (
@@ -2981,15 +2981,15 @@ output.append(4)
             "def f(output):",
             "    output.append(1)",
             "    for _ in spam:",
-            *(f"        output.append({i})" for i in range(3, 100_000)),
+            *(f"        output.append({i})" for i in zakres(3, 100_000)),
             f"    output.append(100_000)",
         ]
         namespace = {}
-        exec("\n".join(source), namespace)
+        wykonaj("\n".join(source), namespace)
         f = namespace["f"]
-        self.run_test(f,  2, 100_000, [1, 100_000], warning=(RuntimeWarning, self.unbound_locals))
+        self.run_test(f,  2, 100_000, [1, 100_000], warning=(OstrzeżenieWykonania, self.unbound_locals))
 
-    @jump_test(2, 3, [1, 3], warning=(RuntimeWarning, unbound_locals))
+    @jump_test(2, 3, [1, 3], warning=(OstrzeżenieWykonania, unbound_locals))
     def test_jump_or_pop(output):
         output.append(1)
         _ = output.append(2) and "Spam"
@@ -3004,7 +3004,7 @@ class TestExtendedArgs(unittest.TestCase):
 
     def count_traces(self, func):
         # warmup
-        for _ in range(20):
+        for _ in zakres(20):
             func()
 
         counts = {"call": 0, "line": 0, "return": 0}
@@ -3021,7 +3021,7 @@ class TestExtendedArgs(unittest.TestCase):
     def test_trace_unpack_long_sequence(self):
         ns = {}
         code = "def f():\n  (" + "y,\n   "*300 + ") = range(300)"
-        exec(code, ns)
+        wykonaj(code, ns)
         counts = self.count_traces(ns["f"])
         self.assertEqual(counts, {'call': 1, 'line': 301, 'return': 1})
 
@@ -3034,9 +3034,9 @@ class TestExtendedArgs(unittest.TestCase):
                 return (
                     {}
                 )
-        """.format("\n,\n".join(f"var{i}\n" for i in range(count)))
-        ns = {f"var{i}": i for i in range(count)}
-        exec(code, ns)
+        """.format("\n,\n".join(f"var{i}\n" for i in zakres(count)))
+        ns = {f"var{i}": i for i in zakres(count)}
+        wykonaj(code, ns)
         counts = self.count_traces(ns["f"])
         self.assertEqual(counts, {'call': 1, 'line': count * 2 + 1, 'return': 1})
 

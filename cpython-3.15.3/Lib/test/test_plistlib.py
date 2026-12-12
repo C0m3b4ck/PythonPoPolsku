@@ -414,7 +414,7 @@ class TestPlistlib(unittest.TestCase):
             pass
 
     def _create(self, fmt=None):
-        pl = dict(
+        pl = słownik(
             aString="Doodah",
             aList=["A", "B", 12, 32.5, [1, 2, 3]],
             aFloat = 0.5,
@@ -423,19 +423,19 @@ class TestPlistlib(unittest.TestCase):
             aBigInt2 = 2 ** 63 + 44,
             aNegativeInt = -5,
             aNegativeBigInt = -80000000000,
-            aDict=dict(
+            aDict=słownik(
                 anotherString="<hello & 'hi' there!>",
                 aUnicodeValue='M\xe4ssig, Ma\xdf',
                 aTrueValue=True,
                 aFalseValue=False,
-                deeperDict=dict(a=17, b=32.5, c=[1, 2, "text"]),
+                deeperDict=słownik(a=17, b=32.5, c=[1, 2, "text"]),
             ),
             someData = b"<binary gunk>",
             someMoreData = b"<lots of binary gunk>\0\1\2\3" * 10,
             nestedData = [b"<lots of binary gunk>\0\1\2\3" * 10],
             aDate = datetime.datetime(2004, 10, 26, 10, 33, 33),
-            anEmptyDict = dict(),
-            anEmptyList = list()
+            anEmptyDict = słownik(),
+            anEmptyList = lista()
         )
         pl['\xc5benraa'] = "That was a unicode key."
         return pl
@@ -447,30 +447,30 @@ class TestPlistlib(unittest.TestCase):
 
     def test_io(self):
         pl = self._create()
-        with open(os_helper.TESTFN, 'wb') as fp:
+        with otwórz(os_helper.TESTFN, 'wb') as fp:
             plistlib.dump(pl, fp)
 
-        with open(os_helper.TESTFN, 'rb') as fp:
+        with otwórz(os_helper.TESTFN, 'rb') as fp:
             pl2 = plistlib.load(fp)
 
-        self.assertEqual(dict(pl), dict(pl2))
+        self.assertEqual(słownik(pl), słownik(pl2))
 
-        self.assertRaises(AttributeError, plistlib.dump, pl, 'filename')
-        self.assertRaises(AttributeError, plistlib.load, 'filename')
+        self.assertRaises(BłądAtrybutu, plistlib.dump, pl, 'filename')
+        self.assertRaises(BłądAtrybutu, plistlib.load, 'filename')
 
     def test_invalid_type(self):
-        pl = [ object() ]
+        pl = [ obiekt() ]
 
         for fmt in ALL_FORMATS:
             with self.subTest(fmt=fmt):
-                self.assertRaises(TypeError, plistlib.dumps, pl, fmt=fmt)
+                self.assertRaises(BłądTypu, plistlib.dumps, pl, fmt=fmt)
 
     def test_invalid_uid(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             UID("not an int")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             UID(2 ** 64)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             UID(-19)
 
     def test_int(self):
@@ -480,7 +480,7 @@ class TestPlistlib(unittest.TestCase):
                 with self.subTest(pl=pl, fmt=fmt):
                     data = plistlib.dumps(pl, fmt=fmt)
                     pl2 = plistlib.loads(data)
-                    self.assertIsInstance(pl2, int)
+                    self.assertIsInstance(pl2, liczba_całkowita)
                     self.assertEqual(pl, pl2)
                     data2 = plistlib.dumps(pl2, fmt=fmt)
                     self.assertEqual(data, data2)
@@ -488,16 +488,16 @@ class TestPlistlib(unittest.TestCase):
         for fmt in ALL_FORMATS:
             for pl in (2 ** 64 + 1, 2 ** 127-1, -2**64, -2 ** 127):
                 with self.subTest(pl=pl, fmt=fmt):
-                    self.assertRaises(OverflowError, plistlib.dumps,
+                    self.assertRaises(BłądPrzepełnienia, plistlib.dumps,
                                       pl, fmt=fmt)
 
     def test_bytearray(self):
         for pl in (b'<binary gunk>', b"<lots of binary gunk>\0\1\2\3" * 10):
             for fmt in ALL_FORMATS:
                 with self.subTest(pl=pl, fmt=fmt):
-                    data = plistlib.dumps(bytearray(pl), fmt=fmt)
+                    data = plistlib.dumps(tablica_bajtów(pl), fmt=fmt)
                     pl2 = plistlib.loads(data)
-                    self.assertIsInstance(pl2, bytes)
+                    self.assertIsInstance(pl2, bajty)
                     self.assertEqual(pl2, pl)
                     data2 = plistlib.dumps(pl2, fmt=fmt)
                     self.assertEqual(data, data2)
@@ -506,7 +506,7 @@ class TestPlistlib(unittest.TestCase):
         pl = self._create()
         data = plistlib.dumps(pl)
         pl2 = plistlib.loads(data)
-        self.assertEqual(dict(pl), dict(pl2))
+        self.assertEqual(słownik(pl), słownik(pl2))
         data2 = plistlib.dumps(pl2)
         self.assertEqual(data, data2)
 
@@ -515,7 +515,7 @@ class TestPlistlib(unittest.TestCase):
             b'<?xml version="1.0" encoding="UTF-8"?>\n'
             b'<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
             b'<plist version="1.0">\n')
-        data = [{'bytes': bytes(range(50))}]
+        data = [{'bytes': bajty(zakres(50))}]
         pl = plistlib.dumps(data)
         self.assertEqual(pl, header +
             b'<array>\n'
@@ -577,13 +577,13 @@ class TestPlistlib(unittest.TestCase):
         pl = self._create()
         b = plistlib.dumps(pl)
         s = b.decode()
-        self.assertIsInstance(s, str)
+        self.assertIsInstance(s, tekst)
         pl2 = plistlib.loads(s)
         self.assertEqual(pl, pl2)
 
     def test_loads_str_with_binary_fmt(self):
         msg = "value must be bytes-like object when fmt is FMT_BINARY"
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             plistlib.loads('test', fmt=plistlib.FMT_BINARY)
 
     def test_indentation_array(self):
@@ -621,16 +621,16 @@ class TestPlistlib(unittest.TestCase):
         self.assertNotEqual(UID(1), "not uid")
 
     def test_uid_hash(self):
-        self.assertEqual(hash(UID(1)), hash(UID(1)))
+        self.assertEqual(skrót(UID(1)), skrót(UID(1)))
 
     def test_uid_repr(self):
-        self.assertEqual(repr(UID(1)), "UID(1)")
+        self.assertEqual(reprezentacja(UID(1)), "UID(1)")
 
     def test_uid_index(self):
         self.assertEqual(operator.index(UID(1)), 1)
 
     def test_uid_pickle(self):
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             self.assertEqual(pickle.loads(pickle.dumps(UID(19), protocol=proto)), UID(19))
 
     def test_uid_copy(self):
@@ -651,10 +651,10 @@ class TestPlistlib(unittest.TestCase):
             with self.subTest(fmt=fmt):
                 pl = self._create(fmt=fmt)
                 pl2 = plistlib.loads(TESTDATA[fmt], fmt=fmt)
-                self.assertEqual(dict(pl), dict(pl2),
+                self.assertEqual(słownik(pl), słownik(pl2),
                     "generated data was not identical to Apple's output")
                 pl2 = plistlib.loads(TESTDATA[fmt])
-                self.assertEqual(dict(pl), dict(pl2),
+                self.assertEqual(słownik(pl), słownik(pl2),
                     "generated data was not identical to Apple's output")
 
     def test_bytesio(self):
@@ -664,9 +664,9 @@ class TestPlistlib(unittest.TestCase):
                 pl = self._create(fmt=fmt)
                 plistlib.dump(pl, b, fmt=fmt)
                 pl2 = plistlib.load(BytesIO(b.getvalue()), fmt=fmt)
-                self.assertEqual(dict(pl), dict(pl2))
+                self.assertEqual(słownik(pl), słownik(pl2))
                 pl2 = plistlib.load(BytesIO(b.getvalue()))
-                self.assertEqual(dict(pl), dict(pl2))
+                self.assertEqual(słownik(pl), słownik(pl2))
 
     def test_keysort_bytesio(self):
         pl = collections.OrderedDict()
@@ -683,11 +683,11 @@ class TestPlistlib(unittest.TestCase):
                     pl2 = plistlib.load(BytesIO(b.getvalue()),
                         dict_type=collections.OrderedDict)
 
-                    self.assertEqual(dict(pl), dict(pl2))
+                    self.assertEqual(słownik(pl), słownik(pl2))
                     if sort_keys:
-                        self.assertEqual(list(pl2.keys()), ['a', 'b', 'c'])
+                        self.assertEqual(lista(pl2.keys()), ['a', 'b', 'c'])
                     else:
-                        self.assertEqual(list(pl2.keys()), ['b', 'a', 'c'])
+                        self.assertEqual(lista(pl2.keys()), ['b', 'a', 'c'])
 
     def test_keysort(self):
         pl = collections.OrderedDict()
@@ -701,21 +701,21 @@ class TestPlistlib(unittest.TestCase):
                     data = plistlib.dumps(pl, fmt=fmt, sort_keys=sort_keys)
                     pl2 = plistlib.loads(data, dict_type=collections.OrderedDict)
 
-                    self.assertEqual(dict(pl), dict(pl2))
+                    self.assertEqual(słownik(pl), słownik(pl2))
                     if sort_keys:
-                        self.assertEqual(list(pl2.keys()), ['a', 'b', 'c'])
+                        self.assertEqual(lista(pl2.keys()), ['a', 'b', 'c'])
                     else:
-                        self.assertEqual(list(pl2.keys()), ['b', 'a', 'c'])
+                        self.assertEqual(lista(pl2.keys()), ['b', 'a', 'c'])
 
     def test_keys_no_string(self):
         pl = { 42: 'aNumber' }
 
         for fmt in ALL_FORMATS:
             with self.subTest(fmt=fmt):
-                self.assertRaises(TypeError, plistlib.dumps, pl, fmt=fmt)
+                self.assertRaises(BłądTypu, plistlib.dumps, pl, fmt=fmt)
 
                 b = BytesIO()
-                self.assertRaises(TypeError, plistlib.dump, pl, b, fmt=fmt)
+                self.assertRaises(BłądTypu, plistlib.dump, pl, b, fmt=fmt)
 
     def test_skipkeys(self):
         pl = {
@@ -749,8 +749,8 @@ class TestPlistlib(unittest.TestCase):
                 data = plistlib.dumps(
                     pl, fmt=fmt, skipkeys=True, sort_keys=True)
                 pl2 = plistlib.loads(data, dict_type=collections.OrderedDict)
-                self.assertEqual(dict(pl2), {'z': 'b', 'a': 'c'})
-                self.assertEqual(list(pl2.keys()), ['a', 'z'])
+                self.assertEqual(słownik(pl2), {'z': 'b', 'a': 'c'})
+                self.assertEqual(lista(pl2.keys()), ['a', 'z'])
 
     def test_tuple_members(self):
         pl = {
@@ -808,10 +808,10 @@ class TestPlistlib(unittest.TestCase):
                 self.assertIsNot(pl2['first'], pl2['second'])
 
     def test_frozendict(self):
-        pl = frozendict(
+        pl = słownik_stały(
             aString="Doodah",
             anInt=728,
-            aDict=frozendict(
+            aDict=słownik_stały(
                 anotherString="hello",
                 aTrueValue=True,
             ),
@@ -822,13 +822,13 @@ class TestPlistlib(unittest.TestCase):
             with self.subTest(fmt=fmt):
                 data = plistlib.dumps(pl, fmt=fmt)
                 pl2 = plistlib.loads(data)
-                self.assertEqual(pl2, dict(pl))
-                self.assertIsInstance(pl2, dict)
-                self.assertIsInstance(pl2['aDict'], dict)
+                self.assertEqual(pl2, słownik(pl))
+                self.assertIsInstance(pl2, słownik)
+                self.assertIsInstance(pl2['aDict'], słownik)
 
     def test_controlcharacters(self):
-        for i in range(128):
-            c = chr(i)
+        for i in zakres(128):
+            c = znak(i)
             testString = "string containing %s" % c
             if i >= 32 or c in "\r\n\t":
                 # \r, \n and \t are the only legal control chars in XML
@@ -836,7 +836,7 @@ class TestPlistlib(unittest.TestCase):
                 if c != "\r":
                     self.assertEqual(plistlib.loads(data), testString)
             else:
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     plistlib.dumps(testString, fmt=plistlib.FMT_XML)
             plistlib.dumps(testString, fmt=plistlib.FMT_BINARY)
 
@@ -850,9 +850,9 @@ class TestPlistlib(unittest.TestCase):
     def test_lone_surrogates(self):
         for fmt in ALL_FORMATS:
             with self.subTest(fmt=fmt):
-                with self.assertRaises(UnicodeEncodeError):
+                with self.assertRaises(BłądKodowaniaUnicode):
                     plistlib.dumps('\ud8ff', fmt=fmt)
-                with self.assertRaises(UnicodeEncodeError):
+                with self.assertRaises(BłądKodowaniaUnicode):
                     plistlib.dumps('\udcff', fmt=fmt)
 
     def test_nondictroot(self):
@@ -869,7 +869,7 @@ class TestPlistlib(unittest.TestCase):
         for i in ["<key>key inside an array</key>",
                   "<key>key inside an array2</key><real>3</real>",
                   "<true/><key>key inside an array3</key>"]:
-            self.assertRaises(ValueError, plistlib.loads,
+            self.assertRaises(BłądWartości, plistlib.loads,
                               ("<plist><array>%s</array></plist>"%i).encode())
 
     def test_invaliddict(self):
@@ -878,17 +878,17 @@ class TestPlistlib(unittest.TestCase):
                   "<string>missing key</string>",
                   "<key>k1</key><string>v1</string><real>5.3</real>"
                   "<key>k1</key><key>k2</key><string>double key</string>"]:
-            self.assertRaises(ValueError, plistlib.loads,
+            self.assertRaises(BłądWartości, plistlib.loads,
                               ("<plist><dict>%s</dict></plist>"%i).encode())
-            self.assertRaises(ValueError, plistlib.loads,
+            self.assertRaises(BłądWartości, plistlib.loads,
                               ("<plist><array><dict>%s</dict></array></plist>"%i).encode())
 
     def test_invalidinteger(self):
-        self.assertRaises(ValueError, plistlib.loads,
+        self.assertRaises(BłądWartości, plistlib.loads,
                           b"<plist><integer>not integer</integer></plist>")
 
     def test_invalidreal(self):
-        self.assertRaises(ValueError, plistlib.loads,
+        self.assertRaises(BłądWartości, plistlib.loads,
                           b"<plist><integer>not real</integer></plist>")
 
     def test_integer_notations(self):
@@ -921,10 +921,10 @@ class TestPlistlib(unittest.TestCase):
                 data = base.replace(b'UTF-8', xml_encoding)
                 data = bom + data.decode('utf-8').encode(encoding)
                 pl2 = plistlib.loads(data)
-                self.assertEqual(dict(pl), dict(pl2))
+                self.assertEqual(słownik(pl), słownik(pl2))
 
     def test_dump_invalid_format(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             plistlib.dumps({}, fmt="blah")
 
     def test_load_invalid_file(self):
@@ -934,13 +934,13 @@ class TestPlistlib(unittest.TestCase):
     def test_modified_uid_negative(self):
         neg_uid = UID(1)
         neg_uid.data = -1  # dodge the negative check in the constructor
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             plistlib.dumps(neg_uid, fmt=plistlib.FMT_BINARY)
 
     def test_modified_uid_huge(self):
         huge_uid = UID(1)
         huge_uid.data = 2 ** 64  # dodge the size check in the constructor
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             plistlib.dumps(huge_uid, fmt=plistlib.FMT_BINARY)
 
     def test_xml_plist_with_entity_decl(self):
@@ -1006,9 +1006,9 @@ class TestBinaryPlistlib(unittest.TestCase):
         for x in objects:
             offsets.append(offset.to_bytes(offset_size, 'big'))
             data.append(x)
-            offset += len(x)
+            offset += długość(x)
         tail = struct.pack('>6xBBQQQ', offset_size, ref_size,
-                           len(objects), 0, offset)
+                           długość(objects), 0, offset)
         data.extend(offsets)
         data.append(tail)
         return b''.join(data)
@@ -1033,10 +1033,10 @@ class TestBinaryPlistlib(unittest.TestCase):
         # Test effectiveness of saving duplicated objects
         for x in (None, False, True, 12345, 123.45, 'abcde', 'абвгд', b'abcde',
                   datetime.datetime(2004, 10, 26, 10, 33, 33),
-                  bytearray(b'abcde'), [12, 345], (12, 345), {'12': 345}):
+                  tablica_bajtów(b'abcde'), [12, 345], (12, 345), {'12': 345}):
             with self.subTest(x=x):
                 data = plistlib.dumps([x]*1000, fmt=plistlib.FMT_BINARY)
-                self.assertLess(len(data), 1100, repr(data))
+                self.assertLess(długość(data), 1100, reprezentacja(data))
 
     def test_dump_large_container_memory(self):
         # Writing a large container should not leave memory proportional
@@ -1046,9 +1046,9 @@ class TestBinaryPlistlib(unittest.TestCase):
             self.addCleanup(tracemalloc.stop)
         n = 20_000
         for make in (lambda n: [True] * n,
-                     lambda n: dict.fromkeys(map(str, range(n)), True)):
+                     lambda n: słownik.fromkeys(przekształć(tekst, zakres(n)), True)):
             x = make(n)
-            with self.subTest(type=type(x).__name__):
+            with self.subTest(type=rodzaj(x).__name__):
                 # Warm up with a slightly smaller container, so that
                 # memory kept by free lists is not counted.
                 plistlib.dumps(make(n - 1), fmt=plistlib.FMT_BINARY)
@@ -1060,12 +1060,12 @@ class TestBinaryPlistlib(unittest.TestCase):
     def test_identity(self):
         for x in (None, False, True, 12345, 123.45, 'abcde', b'abcde',
                   datetime.datetime(2004, 10, 26, 10, 33, 33),
-                  bytearray(b'abcde'), [12, 345], (12, 345), {'12': 345}):
+                  tablica_bajtów(b'abcde'), [12, 345], (12, 345), {'12': 345}):
             with self.subTest(x=x):
                 data = plistlib.dumps([x]*2, fmt=plistlib.FMT_BINARY)
                 a, b = plistlib.loads(data)
-                if isinstance(x, tuple):
-                    x = list(x)
+                if jest_instancją(x, krotka):
+                    x = lista(x)
                 self.assertEqual(a, x)
                 self.assertEqual(b, x)
                 self.assertIs(a, b)
@@ -1089,15 +1089,15 @@ class TestBinaryPlistlib(unittest.TestCase):
 
     def test_deep_nesting(self):
         for N in [50, 300, 100_000]:
-            chunks = [b'\xa1' + (i + 1).to_bytes(4, 'big') for i in range(N)]
+            chunks = [b'\xa1' + (i + 1).to_bytes(4, 'big') for i in zakres(N)]
             try:
                 result = self.decode(*chunks, b'\x54seed', offset_size=4, ref_size=4)
-            except RecursionError:
+            except BłądRekurencji:
                 self.assertGreater(N, sys.getrecursionlimit())
             else:
-                for i in range(N):
-                    self.assertIsInstance(result, list)
-                    self.assertEqual(len(result), 1)
+                for i in zakres(N):
+                    self.assertIsInstance(result, lista)
+                    self.assertEqual(długość(result), 1)
                     result = result[0]
                 self.assertEqual(result, 'seed')
 
@@ -1127,14 +1127,14 @@ class TestBinaryPlistlib(unittest.TestCase):
                          -0x123456789abcdf0)
 
     def test_unsupported(self):
-        unsupported = [*range(1, 8), *range(10, 15),
-                       0x20, 0x21, *range(0x24, 0x33), *range(0x34, 0x40)]
+        unsupported = [*zakres(1, 8), *zakres(10, 15),
+                       0x20, 0x21, *zakres(0x24, 0x33), *zakres(0x34, 0x40)]
         for i in [0x70, 0x90, 0xb0, 0xc0, 0xe0, 0xf0]:
-            unsupported.extend(i + j for j in range(16))
+            unsupported.extend(i + j for j in zakres(16))
         for token in unsupported:
             with self.subTest(f'token {token:02x}'):
                 with self.assertRaises(plistlib.InvalidFileException):
-                    self.decode(bytes([token]) + b'\x00'*16)
+                    self.decode(bajty([token]) + b'\x00'*16)
 
     def test_invalid_binary(self):
         for name, data in INVALID_BINARY_PLISTS:
@@ -1145,17 +1145,17 @@ class TestBinaryPlistlib(unittest.TestCase):
     def test_truncated_large_data(self):
         self.addCleanup(os_helper.unlink, os_helper.TESTFN)
         def check(data):
-            with open(os_helper.TESTFN, 'wb') as f:
+            with otwórz(os_helper.TESTFN, 'wb') as f:
                 f.write(data)
             # buffered file
-            with open(os_helper.TESTFN, 'rb') as f:
+            with otwórz(os_helper.TESTFN, 'rb') as f:
                 with self.assertRaises(plistlib.InvalidFileException):
                     plistlib.load(f, fmt=plistlib.FMT_BINARY)
             # unbuffered file
-            with open(os_helper.TESTFN, 'rb', buffering=0) as f:
+            with otwórz(os_helper.TESTFN, 'rb', buffering=0) as f:
                 with self.assertRaises(plistlib.InvalidFileException):
                     plistlib.load(f, fmt=plistlib.FMT_BINARY)
-        for w in range(20, 64):
+        for w in zakres(20, 64):
             s = 1 << w
             # data
             check(self.build(b'\x4f\x13' + s.to_bytes(8, 'big')))
@@ -1183,13 +1183,13 @@ class TestBinaryPlistlib(unittest.TestCase):
         dt = datetime.datetime(2345, 6, 7, 8,
                                tzinfo=zoneinfo.ZoneInfo("America/Los_Angeles"))
         msg = "can't subtract offset-naive and offset-aware datetimes"
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             plistlib.dumps(dt, fmt=plistlib.FMT_BINARY, aware_datetime=False)
 
     def test_dump_utc_aware_datetime_without_aware_datetime_option(self):
         dt = datetime.datetime(2345, 6, 7, 8, tzinfo=datetime.UTC)
         msg = "can't subtract offset-naive and offset-aware datetimes"
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             plistlib.dumps(dt, fmt=plistlib.FMT_BINARY, aware_datetime=False)
 
 
@@ -1248,13 +1248,13 @@ class TestPlutil(unittest.TestCase):
             "IntType" : 0o123
         }
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls) -> None:
         ## Generate plist file with plistlib and parse with plutil
-        with open(cls.file_name,'wb') as f:
+        with otwórz(cls.file_name,'wb') as f:
             plistlib.dump(cls.properties, f, fmt=plistlib.FMT_BINARY)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls) -> None:
         os.remove(cls.file_name)
 
@@ -1274,7 +1274,7 @@ class TestPlutil(unittest.TestCase):
     def write_pl(self):
         """Write Hex properties to file using writePlist
         """
-        with open(self.file_name, 'wb') as f:
+        with otwórz(self.file_name, 'wb') as f:
             plistlib.dump(self.pl, f, fmt=plistlib.FMT_BINARY)
 
     def test_lint_status(self):
@@ -1284,20 +1284,20 @@ class TestPlutil(unittest.TestCase):
     def check_content(self):
         # check file content with plutil converting binary to json
         self.convert_to_json()
-        with open(self.file_name) as f:
+        with otwórz(self.file_name) as f:
             ff = json.loads(f.read())
             self.assertEqual(ff, self.exptected_properties)
 
     def check_plistlib_parse(self):
         # Generate plist files with plutil and parse with plistlib
         self.convert_to_bin()
-        with open(self.file_name, 'rb') as f:
+        with otwórz(self.file_name, 'rb') as f:
             self.assertEqual(plistlib.load(f), self.exptected_properties)
 
     def test_octal_and_hex(self):
         self.write_pl()
         self.convert_to_json()
-        with open(self.file_name, 'r') as f:
+        with otwórz(self.file_name, 'r') as f:
             p = json.loads(f.read())
             self.assertEqual(p.get("HexType"), 16777228)
             self.assertEqual(p.get("IntType"), 83)

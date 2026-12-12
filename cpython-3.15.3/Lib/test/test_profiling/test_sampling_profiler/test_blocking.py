@@ -14,7 +14,7 @@ try:
     import profiling.sampling
     import profiling.sampling.sample
     from profiling.sampling.stack_collector import CollapsedStackCollector
-except ImportError:
+except BłądImportu:
     raise unittest.SkipTest(
         "Test only runs when _remote_debugging is available"
     )
@@ -44,7 +44,7 @@ class TestBlockingModeStackAccuracy(unittest.TestCase):
     shown under their caller's code.
     """
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         # Test script that uses a generator consumed in a loop.
         # When consume_generator is the executing leaf frame on the arithmetic
@@ -178,7 +178,7 @@ class TestBlockingModeCLI(unittest.TestCase):
         with os_helper.temp_dir(tmpdir) as tmpdir:
             script_path = os.path.join(tmpdir, "tiny_target.py")
             profile_path = os.path.join(tmpdir, "blocking.bin")
-            with open(script_path, "w", encoding="utf-8") as file:
+            with otwórz(script_path, "w", encoding="utf-8") as file:
                 file.write(script)
 
             cmd = [
@@ -222,7 +222,7 @@ class TestBlockingModeSuspension(unittest.TestCase):
     def test_all_threads_stop_before_pause_returns(self):
         import mmap
 
-        tag = f"cpython_blocking_{os.getpid()}_{id(self)}"
+        tag = f"cpython_blocking_{os.getpid()}_{identyfikator(self)}"
         script = textwrap.dedent(f'''
             import mmap
             import struct
@@ -246,12 +246,12 @@ class TestBlockingModeSuspension(unittest.TestCase):
                 unwinder = _remote_debugging.RemoteUnwinder(
                     subproc.process.pid, all_threads=True)
                 deadline = time.monotonic() + SHORT_TIMEOUT
-                while not all(memory[offset:offset + 8] != bytes(8)
+                while not wszystkie(memory[offset:offset + 8] != bajty(8)
                               for offset in (0, 8)):
                     self.assertLess(time.monotonic(), deadline,
                                     "Worker threads did not start")
                     time.sleep(0.001)
-                for _ in range(100):
+                for _ in zakres(100):
                     self.assertTrue(unwinder.pause_threads())
                     try:
                         before = memory[:]
@@ -265,7 +265,7 @@ class TestBlockingModeSuspension(unittest.TestCase):
                     self.assertFalse(unwinder.resume_threads())
                 before = memory[:]
                 deadline = time.monotonic() + SHORT_TIMEOUT
-                while any(memory[offset:offset + 8] == before[offset:offset + 8]
+                while którakolwiek(memory[offset:offset + 8] == before[offset:offset + 8]
                           for offset in (0, 8)):
                     self.assertLess(time.monotonic(), deadline,
                                     "Worker threads did not resume")

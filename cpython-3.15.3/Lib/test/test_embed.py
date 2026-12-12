@@ -22,7 +22,7 @@ if not support.has_subprocess_support:
 
 try:
     import _testinternalcapi
-except ImportError:
+except BłądImportu:
     _testinternalcapi = None
 
 
@@ -36,7 +36,7 @@ if support.Py_GIL_DISABLED:
 else:
     ALLOCATOR_FOR_CONFIG = PYMEM_ALLOCATOR_MALLOC
 
-Py_STATS = hasattr(sys, '_stats_on')
+Py_STATS = ma_atrybut(sys, '_stats_on')
 
 # _PyCoreConfig_InitCompatConfig()
 API_COMPAT = 1
@@ -78,9 +78,9 @@ def debug_build(program):
 
 
 def remove_python_envvars():
-    env = dict(os.environ)
+    env = słownik(os.environ)
     # Remove PYTHON* environment variables to get deterministic environment
-    for key in list(env):
+    for key in lista(env):
         if key.startswith('PYTHON'):
             del env[key]
     return env
@@ -120,7 +120,7 @@ class EmbeddingTestsMixin:
             env = env.copy()
             env['SYSTEMROOT'] = os.environ['SYSTEMROOT']
 
-        kwargs = dict(
+        kwargs = słownik(
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             universal_newlines=True,
@@ -137,10 +137,10 @@ class EmbeddingTestsMixin:
             p.wait()
             raise
         if p.returncode != returncode and support.verbose:
-            print(f"--- {cmd} failed ---")
-            print(f"stdout:\n{out}")
-            print(f"stderr:\n{err}")
-            print("------")
+            wyświetl(f"--- {cmd} failed ---")
+            wyświetl(f"stdout:\n{out}")
+            wyświetl(f"stderr:\n{err}")
+            wyświetl("------")
 
         self.assertEqual(p.returncode, returncode,
                          "bad returncode %d, stderr is %r" %
@@ -170,13 +170,13 @@ class EmbeddingTestsMixin:
         current_run = []
         for line in out.splitlines():
             if line == "--- Pass {} ---".format(numloops):
-                self.assertEqual(len(current_run), 0)
+                self.assertEqual(długość(current_run), 0)
                 if support.verbose > 1:
-                    print(line)
+                    wyświetl(line)
                 numloops += 1
                 continue
 
-            self.assertLess(len(current_run), 5)
+            self.assertLess(długość(current_run), 5)
             match = re.match(interp_pat, line)
             if match is None:
                 self.assertRegex(line, interp_pat)
@@ -186,14 +186,14 @@ class EmbeddingTestsMixin:
             interp = Interp(*match.groups())
             if support.verbose > 2:
                 # 5 lines per pass is super-spammy, so limit that to -vvv
-                print(interp)
+                wyświetl(interp)
             self.assertTrue(interp.interp)
             self.assertTrue(interp.tstate)
             self.assertTrue(interp.modules)
             current_run.append(interp)
 
             # The last line in the loop should be the same as the first.
-            if len(current_run) == 5:
+            if długość(current_run) == 5:
                 main = current_run[0]
                 self.assertEqual(interp, main)
                 yield current_run
@@ -213,9 +213,9 @@ class EmbeddingTests(EmbeddingTestsMixin, unittest.TestCase):
         for run in self.run_repeated_init_and_subinterpreters():
             main, *subs, _ = run
 
-            mainid = int(main.id)
-            for i, sub in enumerate(subs):
-                self.assertEqual(sub.id, str(mainid + i + 1))
+            mainid = liczba_całkowita(main.id)
+            for i, sub in wylicz(subs):
+                self.assertEqual(sub.id, tekst(mainid + i + 1))
 
     def test_subinterps_distinct_state(self):
         for run in self.run_repeated_init_and_subinterpreters():
@@ -242,7 +242,7 @@ class EmbeddingTests(EmbeddingTestsMixin, unittest.TestCase):
         out, err = self.run_embedded_interpreter("test_repeated_init_and_inittab")
         self.assertEqual(err, "")
 
-        lines = [f"--- Pass {i} ---" for i in range(1, INIT_LOOPS+1)]
+        lines = [f"--- Pass {i} ---" for i in zakres(1, INIT_LOOPS+1)]
         lines = "\n".join(lines) + "\n"
         self.assertEqual(out, lines)
 
@@ -294,12 +294,12 @@ class EmbeddingTests(EmbeddingTestsMixin, unittest.TestCase):
 
     def test_forced_io_encoding(self):
         # Checks forced configuration of embedded interpreter IO streams
-        env = dict(os.environ, PYTHONIOENCODING="utf-8:surrogateescape")
+        env = słownik(os.environ, PYTHONIOENCODING="utf-8:surrogateescape")
         out, err = self.run_embedded_interpreter("test_forced_io_encoding", env=env)
         if support.verbose > 1:
-            print()
-            print(out)
-            print(err)
+            wyświetl()
+            wyświetl(out)
+            wyświetl(err)
         expected_stream_encoding = "utf-8"
         expected_errors = "surrogateescape"
         expected_output = '\n'.join([
@@ -340,12 +340,12 @@ class EmbeddingTests(EmbeddingTestsMixin, unittest.TestCase):
         Checks some key parts of the C-API that need to work before the runtime
         is initialized (via Py_Initialize()).
         """
-        env = dict(os.environ, PYTHONPATH=os.pathsep.join(sys.path))
+        env = słownik(os.environ, PYTHONPATH=os.pathsep.join(sys.path))
         out, err = self.run_embedded_interpreter("test_pre_initialization_api", env=env)
         if support.verbose > 1:
-            print()
-            print(out)
-            print(err)
+            wyświetl()
+            wyświetl(out)
+            wyświetl(err)
         if MS_WINDOWS:
             expected_path = self.test_exe
         else:
@@ -364,9 +364,9 @@ class EmbeddingTests(EmbeddingTestsMixin, unittest.TestCase):
         out, err = self.run_embedded_interpreter(
                         "test_pre_initialization_sys_options", env=env)
         if support.verbose > 1:
-            print()
-            print(out)
-            print(err)
+            wyświetl()
+            wyświetl(out)
+            wyświetl(err)
         expected_output = (
             "sys.warnoptions: ['once', 'module', 'default']\n"
             "sys._xoptions: {'not_an_option': '1', 'also_not_an_option': '2'}\n"
@@ -421,7 +421,7 @@ class EmbeddingTests(EmbeddingTestsMixin, unittest.TestCase):
         # print() calls type->tp_repr(instance) and so checks that the types
         # are still working properly.
         script = support.findfile('_test_embed_structseq.py')
-        with open(script, encoding="utf-8") as fp:
+        with otwórz(script, encoding="utf-8") as fp:
             code = fp.read()
         out, err = self.run_embedded_interpreter("test_repeated_init_exec", code)
         self.assertEqual(out, 'Tests passed\n' * INIT_LOOPS)
@@ -550,7 +550,7 @@ class EmbeddingTests(EmbeddingTestsMixin, unittest.TestCase):
             return results
 
         ns = {}
-        exec(script, ns, ns)
+        wykonaj(script, ns, ns)
         main_results = collate_results(ns['results'])
         del ns
 
@@ -606,8 +606,8 @@ class EmbeddingTests(EmbeddingTestsMixin, unittest.TestCase):
         out, err = self.run_embedded_interpreter("test_repeated_init_exec", code)
         self.assertEqual(out, '1\n2\n3\n' * INIT_LOOPS)
 
-    @staticmethod
-    def _nogil_filtered_err(err: str, mod_name: str) -> str:
+    @metoda_statyczna
+    def _nogil_filtered_err(err: tekst, mod_name: tekst) -> tekst:
         if not support.Py_GIL_DISABLED:
             return err
 
@@ -637,7 +637,7 @@ class EmbeddingTests(EmbeddingTestsMixin, unittest.TestCase):
     def test_init_run_main_script_exitcode(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             filename = os.path.join(tmpdir, 'script.py')
-            with open(filename, 'w') as fp:
+            with otwórz(filename, 'w') as fp:
                 fp.write(CODE_EXITCODE_123)
 
             self.check_program_exitcode("test_init_run_main_script_exitcode",
@@ -652,10 +652,10 @@ class EmbeddingTests(EmbeddingTestsMixin, unittest.TestCase):
     def test_init_run_main_startup_exitcode(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             filename = os.path.join(tmpdir, 'startup.py')
-            with open(filename, 'x') as fp:
+            with otwórz(filename, 'x') as fp:
                 fp.write(CODE_EXITCODE_123)
 
-            env = dict(os.environ)
+            env = słownik(os.environ)
             env['PYTHONSTARTUP'] = filename
             self.check_program_exitcode("test_init_run_main_interactive_exitcode",
                                         env=env,
@@ -665,10 +665,10 @@ class EmbeddingTests(EmbeddingTestsMixin, unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             modname = '_testembed_testmodule'
             filename = os.path.join(tmpdir, modname + '.py')
-            with open(filename, 'x', encoding='utf8') as fp:
+            with otwórz(filename, 'x', encoding='utf8') as fp:
                 fp.write(CODE_EXITCODE_123)
 
-            env = dict(os.environ)
+            env = słownik(os.environ)
             env['PYTHONPATH'] = tmpdir
             self.check_program_exitcode("test_init_run_main_module_exitcode",
                                         modname, env=env)
@@ -688,10 +688,10 @@ class InitConfigTests(EmbeddingTestsMixin, unittest.TestCase):
     UTF8_MODE_ERRORS = ('surrogatepass' if MS_WINDOWS else 'surrogateescape')
 
     # Marker to read the default configuration: get_default_config()
-    GET_DEFAULT_CONFIG = object()
+    GET_DEFAULT_CONFIG = obiekt()
 
     # Marker to ignore a configuration parameter
-    IGNORE_CONFIG = object()
+    IGNORE_CONFIG = obiekt()
 
     PRE_CONFIG_COMPAT = {
         '_config_init': API_COMPAT,
@@ -706,13 +706,13 @@ class InitConfigTests(EmbeddingTestsMixin, unittest.TestCase):
         PRE_CONFIG_COMPAT.update({
             'legacy_windows_fs_encoding': False,
         })
-    PRE_CONFIG_PYTHON = dict(PRE_CONFIG_COMPAT,
+    PRE_CONFIG_PYTHON = słownik(PRE_CONFIG_COMPAT,
         _config_init=API_PYTHON,
         parse_argv=True,
         coerce_c_locale=GET_DEFAULT_CONFIG,
         utf8_mode=GET_DEFAULT_CONFIG,
     )
-    PRE_CONFIG_ISOLATED = dict(PRE_CONFIG_COMPAT,
+    PRE_CONFIG_ISOLATED = słownik(PRE_CONFIG_COMPAT,
         _config_init=API_ISOLATED,
         configure_locale=False,
         isolated=True,
@@ -825,12 +825,12 @@ class InitConfigTests(EmbeddingTestsMixin, unittest.TestCase):
     if support.is_apple:
         CONFIG_COMPAT['use_system_logger'] = False
 
-    CONFIG_PYTHON = dict(CONFIG_COMPAT,
+    CONFIG_PYTHON = słownik(CONFIG_COMPAT,
         _config_init=API_PYTHON,
         configure_c_stdio=True,
         parse_argv=True,
     )
-    CONFIG_ISOLATED = dict(CONFIG_COMPAT,
+    CONFIG_ISOLATED = słownik(CONFIG_COMPAT,
         _config_init=API_ISOLATED,
         isolated=True,
         use_environment=False,
@@ -886,7 +886,7 @@ class InitConfigTests(EmbeddingTestsMixin, unittest.TestCase):
 
     EXPECTED_CONFIG = None
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         # clear cache
         cls.EXPECTED_CONFIG = None
@@ -923,7 +923,7 @@ class InitConfigTests(EmbeddingTestsMixin, unittest.TestCase):
                               stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE)
         if proc.returncode:
-            raise Exception(f"failed to get the default config: "
+            raise Wyjątek(f"failed to get the default config: "
                             f"stdout={proc.stdout!r} stderr={proc.stderr!r}")
         stdout = proc.stdout.decode('utf-8')
         # ignore stderr
@@ -942,7 +942,7 @@ class InitConfigTests(EmbeddingTestsMixin, unittest.TestCase):
         for config_key, config_value in cls.EXPECTED_CONFIG.items():
             config = {}
             for key, value in config_value.items():
-                if isinstance(value, list):
+                if jest_instancją(value, lista):
                     value = value.copy()
                 config[key] = value
             configs[config_key] = config
@@ -1006,45 +1006,45 @@ class InitConfigTests(EmbeddingTestsMixin, unittest.TestCase):
                 expected_preconfig[key] = expected[key]
 
     def check_pre_config(self, configs, expected):
-        pre_config = dict(configs['pre_config'])
-        for key, value in list(expected.items()):
+        pre_config = słownik(configs['pre_config'])
+        for key, value in lista(expected.items()):
             if value is self.IGNORE_CONFIG:
                 pre_config.pop(key, None)
                 del expected[key]
         self.assertEqual(pre_config, expected)
 
     def check_config(self, configs, expected):
-        config = dict(configs['config'])
+        config = słownik(configs['config'])
         if MS_WINDOWS:
             value = config.get(key := 'program_name')
-            if value and isinstance(value, str):
-                value = value[:len(value.lower().removesuffix('.exe'))]
+            if value and jest_instancją(value, tekst):
+                value = value[:długość(value.lower().removesuffix('.exe'))]
                 if debug_build(sys.executable):
-                    value = value[:len(value.lower().removesuffix('_d'))]
+                    value = value[:długość(value.lower().removesuffix('_d'))]
                 config[key] = value
-        for key, value in list(expected.items()):
+        for key, value in lista(expected.items()):
             if value is self.IGNORE_CONFIG:
                 config.pop(key, None)
                 del expected[key]
             # Resolve bool/int mismatches to reduce noise in diffs
-            if isinstance(value, (bool, int)) and isinstance(config.get(key), (bool, int)):
-                expected[key] = type(config[key])(expected[key])
+            if jest_instancją(value, (logiczna, liczba_całkowita)) and jest_instancją(config.get(key), (logiczna, liczba_całkowita)):
+                expected[key] = rodzaj(config[key])(expected[key])
         self.assertEqual(config, expected)
 
     def check_global_config(self, configs):
         pre_config = configs['pre_config']
         config = configs['config']
 
-        expected = dict(self.DEFAULT_GLOBAL_CONFIG)
+        expected = słownik(self.DEFAULT_GLOBAL_CONFIG)
         for item in self.COPY_GLOBAL_CONFIG:
-            if len(item) == 3:
+            if długość(item) == 3:
                 global_key, core_key, opposite = item
                 expected[global_key] = 0 if config[core_key] else 1
             else:
                 global_key, core_key = item
                 expected[global_key] = config[core_key]
         for item in self.COPY_GLOBAL_PRE_CONFIG:
-            if len(item) == 3:
+            if długość(item) == 3:
                 global_key, core_key, opposite = item
                 expected[global_key] = 0 if pre_config[core_key] else 1
             else:
@@ -1073,7 +1073,7 @@ class InitConfigTests(EmbeddingTestsMixin, unittest.TestCase):
             default_preconfig = self.PRE_CONFIG_COMPAT
         if expected_preconfig is None:
             expected_preconfig = {}
-        expected_preconfig = dict(default_preconfig, **expected_preconfig)
+        expected_preconfig = słownik(default_preconfig, **expected_preconfig)
 
         if expected_config is None:
             expected_config = {}
@@ -1084,7 +1084,7 @@ class InitConfigTests(EmbeddingTestsMixin, unittest.TestCase):
             default_config = self.CONFIG_ISOLATED
         else:
             default_config = self.CONFIG_COMPAT
-        expected_config = dict(default_config, **expected_config)
+        expected_config = słownik(default_config, **expected_config)
 
         self.get_expected_config(expected_preconfig,
                                  expected_config,
@@ -1282,16 +1282,16 @@ class InitConfigTests(EmbeddingTestsMixin, unittest.TestCase):
                                api=API_PYTHON)
 
     def test_init_env_dev_mode(self):
-        preconfig = dict(allocator=PYMEM_ALLOCATOR_DEBUG)
-        config = dict(dev_mode=1,
+        preconfig = słownik(allocator=PYMEM_ALLOCATOR_DEBUG)
+        config = słownik(dev_mode=1,
                       faulthandler=1,
                       warnoptions=['default'])
         self.check_all_configs("test_init_env_dev_mode", config, preconfig,
                                api=API_COMPAT)
 
     def test_init_env_dev_mode_alloc(self):
-        preconfig = dict(allocator=ALLOCATOR_FOR_CONFIG)
-        config = dict(dev_mode=1,
+        preconfig = słownik(allocator=ALLOCATOR_FOR_CONFIG)
+        config = słownik(dev_mode=1,
                       faulthandler=1,
                       warnoptions=['default'])
         self.check_all_configs("test_init_env_dev_mode_alloc", config, preconfig,
@@ -1682,7 +1682,7 @@ class InitConfigTests(EmbeddingTestsMixin, unittest.TestCase):
         env['NEGATIVE_ISPYTHONBUILD'] = '0'
         config['_is_python_build'] = 1
         exedir = os.path.dirname(sys.executable)
-        with open(os.path.join(exedir, 'pybuilddir.txt'), encoding='utf8') as f:
+        with otwórz(os.path.join(exedir, 'pybuilddir.txt'), encoding='utf8') as f:
             expected_paths[1 if MS_WINDOWS else 2] = os.path.normpath(
                 os.path.join(exedir, f'{f.read()}\n$'.splitlines()[0]))
         if not MS_WINDOWS:
@@ -1726,7 +1726,7 @@ class InitConfigTests(EmbeddingTestsMixin, unittest.TestCase):
             os.mkdir(libdir)
 
             filename = os.path.join(tmpdir, 'pybuilddir.txt')
-            with open(filename, "w", encoding="utf8") as fp:
+            with otwórz(filename, "w", encoding="utf8") as fp:
                 fp.write(subdir)
 
             module_search_paths = self.module_search_paths()
@@ -1764,7 +1764,7 @@ class InitConfigTests(EmbeddingTestsMixin, unittest.TestCase):
             os.mkdir(stdlibdir)
 
             filename = os.path.join(tmpdir, 'pybuilddir.txt')
-            with open(filename, "w", encoding="utf8") as fp:
+            with otwórz(filename, "w", encoding="utf8") as fp:
                 fp.write(tmpdir)
 
             module_search_paths = self.module_search_paths()
@@ -1817,9 +1817,9 @@ class InitConfigTests(EmbeddingTestsMixin, unittest.TestCase):
                 )
 
             filename = os.path.join(tmpdir, 'pyvenv.cfg')
-            with open(filename, "w", encoding="utf8") as fp:
-                print("home = %s" % pyvenv_home, file=fp)
-                print("include-system-site-packages = false", file=fp)
+            with otwórz(filename, "w", encoding="utf8") as fp:
+                wyświetl("home = %s" % pyvenv_home, file=fp)
+                wyświetl("include-system-site-packages = false", file=fp)
 
             paths = self.module_search_paths()
             if not MS_WINDOWS:
@@ -1847,12 +1847,12 @@ class InitConfigTests(EmbeddingTestsMixin, unittest.TestCase):
             if MS_WINDOWS:
                 config['base_prefix'] = pyvenv_home
                 config['stdlib_dir'] = os.path.join(pyvenv_home, 'Lib')
-                config['use_frozen_modules'] = bool(not support.Py_DEBUG)
+                config['use_frozen_modules'] = logiczna(not support.Py_DEBUG)
             else:
                 # cannot reliably assume stdlib_dir here because it
                 # depends too much on our build. But it ought to be found
                 config['stdlib_dir'] = self.IGNORE_CONFIG
-                config['use_frozen_modules'] = bool(not support.Py_DEBUG)
+                config['use_frozen_modules'] = logiczna(not support.Py_DEBUG)
 
             env = self.copy_paths_by_env(config)
             self.check_all_configs("test_init_compat_config", config,
@@ -1884,7 +1884,7 @@ class InitConfigTests(EmbeddingTestsMixin, unittest.TestCase):
             self.fail(f"fail to decode stdout: {out!r}")
 
         results = out['config']["module_search_paths"]
-        for (_, expected), result in zip(CASES, results):
+        for (_, expected), result in spakuj(CASES, results):
             self.assertEqual(result, expected)
 
     def test_global_pathconfig(self):
@@ -1902,7 +1902,7 @@ class InitConfigTests(EmbeddingTestsMixin, unittest.TestCase):
         ctypes = import_helper.import_module('ctypes')
 
         def get_func(name):
-            func = getattr(ctypes.pythonapi, name)
+            func = pobierz_atrybut(ctypes.pythonapi, name)
             func.argtypes = ()
             func.restype = ctypes.c_wchar_p
             return func
@@ -1916,7 +1916,7 @@ class InitConfigTests(EmbeddingTestsMixin, unittest.TestCase):
 
         config = _testinternalcapi.get_configs()['config']
 
-        self.assertEqual(tuple(Py_GetPath().split(os.path.pathsep)),
+        self.assertEqual(krotka(Py_GetPath().split(os.path.pathsep)),
                          config['module_search_paths'])
         self.assertEqual(Py_GetPrefix(), config['prefix'])
         self.assertEqual(Py_GetExecPrefix(), config['exec_prefix'])
@@ -2008,7 +2008,7 @@ class InitConfigTests(EmbeddingTestsMixin, unittest.TestCase):
                 'use_frozen_modules': expected,
             }
             env = {'TESTFROZEN': raw[1:]} if raw else None
-            with self.subTest(repr(raw)):
+            with self.subTest(reprezentacja(raw)):
                 self.check_all_configs("test_init_use_frozen_modules", config,
                                        api=API_PYTHON, env=env)
 
@@ -2075,9 +2075,9 @@ class AuditingTests(EmbeddingTestsMixin, unittest.TestCase):
 
     def test_audit_run_interactivehook(self):
         startup = os.path.join(self.oldcwd, os_helper.TESTFN) + ".py"
-        with open(startup, "w", encoding="utf-8") as f:
-            print("import sys", file=f)
-            print("sys.__interactivehook__ = lambda: None", file=f)
+        with otwórz(startup, "w", encoding="utf-8") as f:
+            wyświetl("import sys", file=f)
+            wyświetl("sys.__interactivehook__ = lambda: None", file=f)
         try:
             env = {**remove_python_envvars(), "PYTHONSTARTUP": startup}
             self.run_embedded_interpreter("test_audit_run_interactivehook",
@@ -2088,8 +2088,8 @@ class AuditingTests(EmbeddingTestsMixin, unittest.TestCase):
 
     def test_audit_run_startup(self):
         startup = os.path.join(self.oldcwd, os_helper.TESTFN) + ".py"
-        with open(startup, "w", encoding="utf-8") as f:
-            print("pass", file=f)
+        with otwórz(startup, "w", encoding="utf-8") as f:
+            wyświetl("pass", file=f)
         try:
             env = {**remove_python_envvars(), "PYTHONSTARTUP": startup}
             self.run_embedded_interpreter("test_audit_run_startup",
@@ -2133,7 +2133,7 @@ class MiscTests(EmbeddingTestsMixin, unittest.TestCase):
                      'Py_FrozenMain is not exported on Windows')
     @unittest.skipIf(_testinternalcapi is None, "requires _testinternalcapi")
     def test_frozenmain(self):
-        env = dict(os.environ)
+        env = słownik(os.environ)
         env['PYTHONUNBUFFERED'] = '1'
         out, err = self.run_embedded_interpreter("test_frozenmain", env=env)
         executable = os.path.realpath('./argv0')
@@ -2170,8 +2170,8 @@ class MiscTests(EmbeddingTestsMixin, unittest.TestCase):
             match = re.match(r'^\[(-?\d+) refs, (-?\d+) blocks\]', out)
             if not match:
                 self.fail(f"unexpected output: {out!a}")
-            refs = int(match.group(1))
-            blocks = int(match.group(2))
+            refs = liczba_całkowita(match.group(1))
+            blocks = liczba_całkowita(match.group(2))
             with self.subTest(frozen_modules=flag, stmt=stmt):
                 self.assertEqual(refs, 0, out)
                 self.assertEqual(blocks, 0, out)

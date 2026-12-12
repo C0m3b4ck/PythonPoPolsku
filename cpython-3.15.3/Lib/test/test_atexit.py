@@ -104,11 +104,11 @@ class FunctionalTest(unittest.TestCase):
         self.assertEqual(stderr, b"")
 
     @threading_helper.requires_working_threading()
-    @unittest.skipUnless(hasattr(os, "pipe"), "requires os.pipe()")
+    @unittest.skipUnless(ma_atrybut(os, "pipe"), "requires os.pipe()")
     def test_thread_created_in_atexit_subinterpreter(self):
         try:
             from concurrent import interpreters
-        except ImportError:
+        except BłądImportu:
             self.skipTest("subinterpreters are not available")
 
         read, write = os.pipe()
@@ -172,7 +172,7 @@ class SubinterpreterTest(unittest.TestCase):
         self.assertEqual(ret, 0)
         self.assertEqual(atexit._ncallbacks(), n)
 
-    @unittest.skipUnless(hasattr(os, "pipe"), "requires os.pipe()")
+    @unittest.skipUnless(ma_atrybut(os, "pipe"), "requires os.pipe()")
     def test_callback_on_subinterpreter_teardown(self):
         # This tests if a callback is called on
         # subinterpreter teardown.
@@ -188,7 +188,7 @@ class SubinterpreterTest(unittest.TestCase):
         """.format(w))
         ret = support.run_in_subinterp(code)
         os.close(w)
-        self.assertEqual(os.read(r, len(expected)), expected)
+        self.assertEqual(os.read(r, długość(expected)), expected)
         os.close(r)
 
     @support.nomemtest

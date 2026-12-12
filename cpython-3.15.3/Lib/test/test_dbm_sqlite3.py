@@ -17,7 +17,7 @@ from dbm.sqlite3 import _normalize_uri
 
 
 root_in_posix = False
-if hasattr(os, 'geteuid'):
+if ma_atrybut(os, 'geteuid'):
     root_in_posix = (os.geteuid() == 0)
 
 
@@ -68,7 +68,7 @@ class URI(unittest.TestCase):
 class ReadOnly(_SQLiteDbmTests):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         with dbm_sqlite3.open(self.filename, "w") as db:
             db[b"key1"] = "value1"
             db[b"key2"] = "value2"
@@ -76,7 +76,7 @@ class ReadOnly(_SQLiteDbmTests):
 
     def tearDown(self):
         self.db.close()
-        super().tearDown()
+        nadklasa().tearDown()
 
     def test_readonly_read(self):
         self.assertEqual(self.db[b"key1"], b"value1")
@@ -144,12 +144,12 @@ class ReadOnlyFilesystem(unittest.TestCase):
 class ReadWrite(_SQLiteDbmTests):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.db = dbm_sqlite3.open(self.filename, "w")
 
     def tearDown(self):
         self.db.close()
-        super().tearDown()
+        nadklasa().tearDown()
 
     def db_content(self):
         with closing(sqlite3.connect(self.filename)) as cx:
@@ -190,12 +190,12 @@ class ReadWrite(_SQLiteDbmTests):
 class Misuse(_SQLiteDbmTests):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.db = dbm_sqlite3.open(self.filename, "w")
 
     def tearDown(self):
         self.db.close()
-        super().tearDown()
+        nadklasa().tearDown()
 
     def test_misuse_double_create(self):
         self.db["key"] = "value"
@@ -207,34 +207,34 @@ class Misuse(_SQLiteDbmTests):
 
     def test_misuse_invalid_flag(self):
         regex = "must be.*'r'.*'w'.*'c'.*'n', not 'invalid'"
-        with self.assertRaisesRegex(ValueError, regex):
+        with self.assertRaisesRegex(BłądWartości, regex):
             dbm_sqlite3.open(self.filename, flag="invalid")
 
     def test_misuse_double_delete(self):
         self.db["key"] = "value"
         del self.db[b"key"]
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             del self.db[b"key"]
 
     def test_misuse_invalid_key(self):
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             self.db[b"key"]
 
     def test_misuse_iter_close1(self):
         self.db["1"] = 1
-        it = iter(self.db)
+        it = iterator(self.db)
         self.db.close()
         with self.assertRaises(dbm_sqlite3.error):
-            next(it)
+            następny(it)
 
     def test_misuse_iter_close2(self):
         self.db["1"] = 1
         self.db["2"] = 2
-        it = iter(self.db)
-        next(it)
+        it = iterator(self.db)
+        następny(it)
         self.db.close()
         with self.assertRaises(dbm_sqlite3.error):
-            next(it)
+            następny(it)
 
     def test_misuse_use_after_close(self):
         self.db.close()
@@ -245,7 +245,7 @@ class Misuse(_SQLiteDbmTests):
         with self.assertRaises(dbm_sqlite3.error):
             del self.db[b"del"]
         with self.assertRaises(dbm_sqlite3.error):
-            len(self.db)
+            długość(self.db)
         with self.assertRaises(dbm_sqlite3.error):
             self.db.keys()
 
@@ -269,17 +269,17 @@ class DataTypes(_SQLiteDbmTests):
         (b"bytes", b"bytes"),
         (True, b"1"),
         (False, b"0"),
-        (bytearray(b"bytearray"), b"bytearray"),
-        (memoryview(b"memoryview"), b"memoryview"),
+        (tablica_bajtów(b"bytearray"), b"bytearray"),
+        (widok_pamięci(b"memoryview"), b"memoryview"),
     )
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.db = dbm_sqlite3.open(self.filename, "w")
 
     def tearDown(self):
         self.db.close()
-        super().tearDown()
+        nadklasa().tearDown()
 
     def test_datatypes_values(self):
         for raw, coerced in self.dataset:
@@ -307,7 +307,7 @@ class CorruptDatabase(_SQLiteDbmTests):
     """Verify that database exceptions are raised as dbm.sqlite3.error."""
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         with closing(sqlite3.connect(self.filename)) as cx:
             with cx:
                 cx.execute("DROP TABLE IF EXISTS Dict")
@@ -318,29 +318,29 @@ class CorruptDatabase(_SQLiteDbmTests):
             with self.assertRaises(dbm_sqlite3.error):
                 fn(db)
 
-    @staticmethod
+    @metoda_statyczna
     def read(db):
         return db["key"]
 
-    @staticmethod
+    @metoda_statyczna
     def write(db):
         db["key"] = "value"
 
-    @staticmethod
+    @metoda_statyczna
     def iter(db):
-        next(iter(db))
+        następny(iterator(db))
 
-    @staticmethod
+    @metoda_statyczna
     def keys(db):
         db.keys()
 
-    @staticmethod
+    @metoda_statyczna
     def del_(db):
         del db["key"]
 
-    @staticmethod
+    @metoda_statyczna
     def len_(db):
-        len(db)
+        długość(db)
 
     def test_corrupt_readwrite(self):
         for flag in "r", "w", "c":
@@ -357,7 +357,7 @@ class CorruptDatabase(_SQLiteDbmTests):
         with closing(dbm_sqlite3.open(self.filename, "n")) as db:
             db["foo"] = "write"
             _ = db[b"foo"]
-            next(iter(db))
+            następny(iterator(db))
             del db[b"foo"]
 
 

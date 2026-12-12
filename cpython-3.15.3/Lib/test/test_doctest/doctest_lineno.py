@@ -49,7 +49,7 @@ class MethodWrapper:
         'method_with_doctest'
         """
 
-    @classmethod
+    @metoda_klasowa
     def classmethod_with_doctest(cls):
         """
         This has a doctest!
@@ -57,7 +57,7 @@ class MethodWrapper:
         'classmethod_with_doctest'
         """
 
-    @property
+    @właściwość
     def property_with_doctest(self):
         """
         This has a doctest!
@@ -66,7 +66,7 @@ class MethodWrapper:
         """
 
 # https://github.com/python/cpython/issues/99433
-str_wrapper = object().__str__
+str_wrapper = obiekt().__str__
 
 
 # https://github.com/python/cpython/issues/115392

@@ -10,7 +10,7 @@ requires('gui')
 class TextTest(AbstractTkTest, unittest.TestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.text = tkinter.Text(self.root)
         self.text.pack()
 
@@ -36,8 +36,8 @@ class TextTest(AbstractTkTest, unittest.TestCase):
         # Index past the end of a line is clamped to its end.
         self.assertEqual(text.index('1.100'), '1.11')
         self.assertRaises(TclError, text.index, 'invalid')
-        self.assertRaises(TypeError, text.index)
-        self.assertRaises(TypeError, text.index, '1.0', '2.5')
+        self.assertRaises(BłądTypu, text.index)
+        self.assertRaises(BłądTypu, text.index, '1.0', '2.5')
 
     def test_compare(self):
         text = self.text
@@ -49,8 +49,8 @@ class TextTest(AbstractTkTest, unittest.TestCase):
         self.assertIs(text.compare('2.0', '>=', '2.0'), True)
         self.assertIs(text.compare('1.0', '<=', 'end'), True)
         self.assertRaises(TclError, text.compare, '1.0', 'invalid', '2.0')
-        self.assertRaises(TypeError, text.compare, '1.0', '<')
-        self.assertRaises(TypeError, text.compare, '1.0', '<', '2.0', '3.0')
+        self.assertRaises(BłądTypu, text.compare, '1.0', '<')
+        self.assertRaises(BłądTypu, text.compare, '1.0', '<', '2.0', '3.0')
 
     def test_insert_get_delete(self):
         text = self.text
@@ -67,17 +67,17 @@ class TextTest(AbstractTkTest, unittest.TestCase):
         self.assertEqual(text.get('1.0', 'end'), 'Lorem ipsum\n')
         text.delete('1.5')  # delete a single character
         self.assertEqual(text.get('1.0', 'end'), 'Loremipsum\n')
-        self.assertRaises(TypeError, text.get)
-        self.assertRaises(TypeError, text.get, '1.0', '1.5', 'end')
-        self.assertRaises(TypeError, text.delete, '1.0', '1.5', 'end')
+        self.assertRaises(BłądTypu, text.get)
+        self.assertRaises(BłądTypu, text.get, '1.0', '1.5', 'end')
+        self.assertRaises(BłądTypu, text.delete, '1.0', '1.5', 'end')
 
     def test_insert_with_tags(self):
         text = self.text
         text.insert('1.0', 'hello', 'a', ' ', ('a', 'b'), 'world', 'b')
         self.assertEqual(text.get('1.0', 'end'), 'hello world\n')
-        self.assertEqual([str(i) for i in text.tag_ranges('a')],
+        self.assertEqual([tekst(i) for i in text.tag_ranges('a')],
                          ['1.0', '1.6'])
-        self.assertEqual([str(i) for i in text.tag_ranges('b')],
+        self.assertEqual([tekst(i) for i in text.tag_ranges('b')],
                          ['1.5', '1.11'])
 
     def test_replace(self):
@@ -90,7 +90,7 @@ class TextTest(AbstractTkTest, unittest.TestCase):
         self.assertRaises(TclError, text.replace, 'invalid', '1.5', 'x')
         # The first index must not be after the second.
         self.assertRaises(TclError, text.replace, '1.5', '1.0', 'x')
-        self.assertRaises(TypeError, text.replace, '1.0', '1.5')
+        self.assertRaises(BłądTypu, text.replace, '1.0', '1.5')
 
     def test_mark(self):
         text = self.text
@@ -111,8 +111,8 @@ class TextTest(AbstractTkTest, unittest.TestCase):
         # Unsetting a non-existent mark is not an error.
         text.mark_unset('nonexistent')
         self.assertRaises(TclError, text.mark_set, 'm', 'invalid')
-        self.assertRaises(TypeError, text.mark_set, 'm')
-        self.assertRaises(TypeError, text.mark_set, 'm', '1.0', '2.0')
+        self.assertRaises(BłądTypu, text.mark_set, 'm')
+        self.assertRaises(BłądTypu, text.mark_set, 'm', '1.0', '2.0')
 
     def test_mark_gravity(self):
         text = self.text
@@ -132,8 +132,8 @@ class TextTest(AbstractTkTest, unittest.TestCase):
 
         self.assertRaises(TclError, text.mark_gravity, 'nonexistent')
         self.assertRaises(TclError, text.mark_gravity, 'here', 'invalid')
-        self.assertRaises(TypeError, text.mark_gravity)
-        self.assertRaises(TypeError, text.mark_gravity, 'here', 'left', 'extra')
+        self.assertRaises(BłądTypu, text.mark_gravity)
+        self.assertRaises(BłądTypu, text.mark_gravity, 'here', 'left', 'extra')
 
     def test_mark_next_previous(self):
         text = self.text
@@ -157,10 +157,10 @@ class TextTest(AbstractTkTest, unittest.TestCase):
 
         self.assertRaises(TclError, text.mark_next, 'invalid')
         self.assertRaises(TclError, text.mark_previous, 'invalid')
-        self.assertRaises(TypeError, text.mark_next)
-        self.assertRaises(TypeError, text.mark_previous)
-        self.assertRaises(TypeError, text.mark_next, '1.0', '2.0')
-        self.assertRaises(TypeError, text.mark_previous, '1.0', '2.0')
+        self.assertRaises(BłądTypu, text.mark_next)
+        self.assertRaises(BłądTypu, text.mark_previous)
+        self.assertRaises(BłądTypu, text.mark_next, '1.0', '2.0')
+        self.assertRaises(BłądTypu, text.mark_previous, '1.0', '2.0')
 
     def test_tag_add_remove_ranges(self):
         text = self.text
@@ -168,24 +168,24 @@ class TextTest(AbstractTkTest, unittest.TestCase):
         self.assertEqual(text.tag_ranges('sel'), ())
 
         text.tag_add('big', '1.0', '1.5')
-        self.assertEqual([str(i) for i in text.tag_ranges('big')],
+        self.assertEqual([tekst(i) for i in text.tag_ranges('big')],
                          ['1.0', '1.5'])
         # Add a second, disjoint range.
         text.tag_add('big', '2.0', '2.5')
-        self.assertEqual([str(i) for i in text.tag_ranges('big')],
+        self.assertEqual([tekst(i) for i in text.tag_ranges('big')],
                          ['1.0', '1.5', '2.0', '2.5'])
 
         text.tag_remove('big', '1.0', '1.3')
-        self.assertEqual([str(i) for i in text.tag_ranges('big')],
+        self.assertEqual([tekst(i) for i in text.tag_ranges('big')],
                          ['1.3', '1.5', '2.0', '2.5'])
 
         # tag_ranges of an undefined tag is empty, not an error.
         self.assertEqual(text.tag_ranges('nonexistent'), ())
         self.assertRaises(TclError, text.tag_add, 'big', 'invalid')
-        self.assertRaises(TypeError, text.tag_add, 'big')
+        self.assertRaises(BłądTypu, text.tag_add, 'big')
         self.assertRaises(TclError, text.tag_remove, 'big', 'invalid')
-        self.assertRaises(TypeError, text.tag_remove, 'big', '1.0', '2.0', '3.0')
-        self.assertRaises(TypeError, text.tag_ranges, 'big', 'extra')
+        self.assertRaises(BłądTypu, text.tag_remove, 'big', '1.0', '2.0', '3.0')
+        self.assertRaises(BłądTypu, text.tag_ranges, 'big', 'extra')
 
     def test_tag_names(self):
         text = self.text
@@ -193,13 +193,13 @@ class TextTest(AbstractTkTest, unittest.TestCase):
         text.tag_add('a', '1.0', '1.5')
         text.tag_add('b', '1.3', '1.8')
         # 'sel' always exists; order reflects priority (creation order).
-        self.assertEqual(set(text.tag_names()), {'sel', 'a', 'b'})
+        self.assertEqual(zbiór(text.tag_names()), {'sel', 'a', 'b'})
         # Tags applied to the character at the given index.
-        self.assertEqual(set(text.tag_names('1.4')), {'a', 'b'})
-        self.assertEqual(set(text.tag_names('1.0')), {'a'})
-        self.assertEqual(set(text.tag_names('1.10')), set())
+        self.assertEqual(zbiór(text.tag_names('1.4')), {'a', 'b'})
+        self.assertEqual(zbiór(text.tag_names('1.0')), {'a'})
+        self.assertEqual(zbiór(text.tag_names('1.10')), zbiór())
         self.assertRaises(TclError, text.tag_names, 'invalid')
-        self.assertRaises(TypeError, text.tag_names, '1.0', '2.0')
+        self.assertRaises(BłądTypu, text.tag_names, '1.0', '2.0')
 
     def test_tag_nextrange_prevrange(self):
         text = self.text
@@ -207,15 +207,15 @@ class TextTest(AbstractTkTest, unittest.TestCase):
         text.tag_add('a', '1.0', '1.5')
         text.tag_add('a', '1.12', '1.17')
 
-        self.assertEqual([str(i) for i in text.tag_nextrange('a', '1.0')],
+        self.assertEqual([tekst(i) for i in text.tag_nextrange('a', '1.0')],
                          ['1.0', '1.5'])
-        self.assertEqual([str(i) for i in text.tag_nextrange('a', '1.5')],
+        self.assertEqual([tekst(i) for i in text.tag_nextrange('a', '1.5')],
                          ['1.12', '1.17'])
         self.assertEqual(text.tag_nextrange('a', '1.17'), ())
 
-        self.assertEqual([str(i) for i in text.tag_prevrange('a', 'end')],
+        self.assertEqual([tekst(i) for i in text.tag_prevrange('a', 'end')],
                          ['1.12', '1.17'])
-        self.assertEqual([str(i) for i in text.tag_prevrange('a', '1.12')],
+        self.assertEqual([tekst(i) for i in text.tag_prevrange('a', '1.12')],
                          ['1.0', '1.5'])
         self.assertEqual(text.tag_prevrange('a', '1.0'), ())
 
@@ -223,19 +223,19 @@ class TextTest(AbstractTkTest, unittest.TestCase):
         self.assertEqual(text.tag_nextrange('nonexistent', '1.0'), ())
         self.assertRaises(TclError, text.tag_nextrange, 'a', 'invalid')
         self.assertRaises(TclError, text.tag_prevrange, 'a', 'invalid')
-        self.assertRaises(TypeError, text.tag_nextrange, 'a')
-        self.assertRaises(TypeError, text.tag_prevrange, 'a')
-        self.assertRaises(TypeError, text.tag_nextrange, 'a', '1.0', '2.0', '3.0')
-        self.assertRaises(TypeError, text.tag_prevrange, 'a', '1.0', '2.0', '3.0')
+        self.assertRaises(BłądTypu, text.tag_nextrange, 'a')
+        self.assertRaises(BłądTypu, text.tag_prevrange, 'a')
+        self.assertRaises(BłądTypu, text.tag_nextrange, 'a', '1.0', '2.0', '3.0')
+        self.assertRaises(BłądTypu, text.tag_prevrange, 'a', '1.0', '2.0', '3.0')
 
     def test_tag_delete(self):
         text = self.text
         text.insert('1.0', 'Lorem ipsum')
         text.tag_add('a', '1.0', '1.5')
         text.tag_add('b', '1.6', '1.11')
-        self.assertEqual(set(text.tag_names()), {'sel', 'a', 'b'})
+        self.assertEqual(zbiór(text.tag_names()), {'sel', 'a', 'b'})
         text.tag_delete('a', 'b')
-        self.assertEqual(set(text.tag_names()), {'sel'})
+        self.assertEqual(zbiór(text.tag_names()), {'sel'})
         self.assertEqual(text.tag_ranges('a'), ())
 
     def test_tag_raise_lower(self):
@@ -258,26 +258,26 @@ class TextTest(AbstractTkTest, unittest.TestCase):
         self.assertRaises(TclError, text.tag_raise, 'nonexistent')
         self.assertRaises(TclError, text.tag_lower, 'nonexistent')
         self.assertRaises(TclError, text.tag_raise, 'a', 'nonexistent')
-        self.assertRaises(TypeError, text.tag_raise)
-        self.assertRaises(TypeError, text.tag_raise, 'a', 'b', 'c')
-        self.assertRaises(TypeError, text.tag_lower, 'a', 'b', 'c')
+        self.assertRaises(BłądTypu, text.tag_raise)
+        self.assertRaises(BłądTypu, text.tag_raise, 'a', 'b', 'c')
+        self.assertRaises(BłądTypu, text.tag_lower, 'a', 'b', 'c')
 
     def test_tag_cget_configure(self):
         text = self.text
         text.tag_configure('a', foreground='red', underline=True)
-        self.assertEqual(str(text.tag_cget('a', 'foreground')), 'red')
+        self.assertEqual(tekst(text.tag_cget('a', 'foreground')), 'red')
         self.assertIn(text.tag_cget('a', 'underline'), (1, '1', True))
         # tag_cget normalizes the option name (no leading hyphen needed).
-        self.assertEqual(str(text.tag_cget('a', '-foreground')), 'red')
+        self.assertEqual(tekst(text.tag_cget('a', '-foreground')), 'red')
         # configure() query returns the full option spec.
         self.assertEqual(text.tag_configure('a', 'foreground')[-1], 'red')
         text.tag_configure('a', foreground='blue')
-        self.assertEqual(str(text.tag_cget('a', 'foreground')), 'blue')
+        self.assertEqual(tekst(text.tag_cget('a', 'foreground')), 'blue')
 
         self.assertRaises(TclError, text.tag_cget, 'nonexistent',
                           'foreground')
-        self.assertRaises(TypeError, text.tag_cget, 'a')
-        self.assertRaises(TypeError, text.tag_cget, 'a', 'foreground', 'extra')
+        self.assertRaises(BłądTypu, text.tag_cget, 'a')
+        self.assertRaises(BłądTypu, text.tag_cget, 'a', 'foreground', 'extra')
 
     def test_edit_modified(self):
         text = self.text
@@ -313,10 +313,10 @@ class TextTest(AbstractTkTest, unittest.TestCase):
         text.mark_set('here', '1.2')
 
         dump = text.dump('1.0', 'end')
-        self.assertIsInstance(dump, list)
+        self.assertIsInstance(dump, lista)
         for item in dump:
-            self.assertIsInstance(item, tuple)
-            self.assertEqual(len(item), 3)
+            self.assertIsInstance(item, krotka)
+            self.assertEqual(długość(item), 3)
         kinds = {item[0] for item in dump}
         self.assertIn('text', kinds)
         self.assertIn('tagon', kinds)
@@ -336,20 +336,20 @@ class TextTest(AbstractTkTest, unittest.TestCase):
                                  for key_value_index in collected), 'hello\n')
 
         self.assertRaises(TclError, text.dump, 'invalid')
-        self.assertRaises(TypeError, text.dump)
-        self.assertRaises(TypeError, text.dump, '1.0', 'end', None, 'extra')
+        self.assertRaises(BłądTypu, text.dump)
+        self.assertRaises(BłądTypu, text.dump, '1.0', 'end', None, 'extra')
 
     def test_image(self):
         text = self.text
         image = tkinter.PhotoImage(master=self.root, width=10, height=10)
         text.insert('1.0', 'AB')
         name = text.image_create('1.1', image=image)
-        self.assertIsInstance(name, str)
+        self.assertIsInstance(name, tekst)
         self.assertIn(name, self.root.splitlist(text.image_names()))
-        self.assertEqual(str(text.image_cget(name, 'image')), str(image))
+        self.assertEqual(tekst(text.image_cget(name, 'image')), tekst(image))
 
         text.image_configure(name, align='top')
-        self.assertEqual(str(text.image_cget(name, 'align')), 'top')
+        self.assertEqual(tekst(text.image_cget(name, 'align')), 'top')
 
         # An embedded image occupies a single index position.
         self.assertEqual(text.index('end - 1 char'), '1.3')
@@ -358,8 +358,8 @@ class TextTest(AbstractTkTest, unittest.TestCase):
         self.assertRaises(TclError, text.image_create, '1.0')
         self.assertRaises(TclError, text.image_create, 'invalid',
                           image=image)
-        self.assertRaises(TypeError, text.image_cget, name)
-        self.assertRaises(TypeError, text.image_cget, name, 'image', 'extra')
+        self.assertRaises(BłądTypu, text.image_cget, name)
+        self.assertRaises(BłądTypu, text.image_cget, name, 'image', 'extra')
 
     def test_window(self):
         text = self.text
@@ -367,8 +367,8 @@ class TextTest(AbstractTkTest, unittest.TestCase):
         text.insert('1.0', 'AB')
         text.window_create('1.1', window=button)
         self.assertEqual(self.root.splitlist(text.window_names()),
-                         (str(button),))
-        self.assertEqual(text.window_cget('1.1', 'window'), str(button))
+                         (tekst(button),))
+        self.assertEqual(text.window_cget('1.1', 'window'), tekst(button))
 
         text.window_configure('1.1', padx=5)
         self.assertEqual(text.window_cget('1.1', 'padx'), 5)
@@ -376,8 +376,8 @@ class TextTest(AbstractTkTest, unittest.TestCase):
         # No embedded window at this index, and the index must be valid.
         self.assertRaises(TclError, text.window_cget, '1.0', 'window')
         self.assertRaises(TclError, text.window_cget, 'invalid', 'window')
-        self.assertRaises(TypeError, text.window_cget, '1.1')
-        self.assertRaises(TypeError, text.window_cget, '1.1', 'window', 'extra')
+        self.assertRaises(BłądTypu, text.window_cget, '1.1')
+        self.assertRaises(BłądTypu, text.window_cget, '1.1', 'window', 'extra')
         button.destroy()
 
     def test_tag_configure(self):
@@ -389,22 +389,22 @@ class TextTest(AbstractTkTest, unittest.TestCase):
         # Color options.
         for opt in ('foreground', 'background'):
             text.tag_configure(tag, **{opt: '#ff0000'})
-            self.assertEqual(str(text.tag_cget(tag, opt)), '#ff0000')
+            self.assertEqual(tekst(text.tag_cget(tag, opt)), '#ff0000')
 
         # Stipple (bitmap) options.
         for opt in ('bgstipple', 'fgstipple'):
             text.tag_configure(tag, **{opt: 'gray50'})
-            self.assertEqual(str(text.tag_cget(tag, opt)), 'gray50')
+            self.assertEqual(tekst(text.tag_cget(tag, opt)), 'gray50')
 
         # Enumerated options.
         for opt, value in (('justify', 'center'), ('wrap', 'word'),
                            ('relief', 'raised'), ('tabstyle', 'wordprocessor'),
                            ('offset', '5')):
             text.tag_configure(tag, **{opt: value})
-        self.assertEqual(str(text.tag_cget(tag, 'justify')), 'center')
-        self.assertEqual(str(text.tag_cget(tag, 'wrap')), 'word')
-        self.assertEqual(str(text.tag_cget(tag, 'relief')), 'raised')
-        self.assertEqual(str(text.tag_cget(tag, 'tabstyle')), 'wordprocessor')
+        self.assertEqual(tekst(text.tag_cget(tag, 'justify')), 'center')
+        self.assertEqual(tekst(text.tag_cget(tag, 'wrap')), 'word')
+        self.assertEqual(tekst(text.tag_cget(tag, 'relief')), 'raised')
+        self.assertEqual(tekst(text.tag_cget(tag, 'tabstyle')), 'wordprocessor')
 
         # Boolean options.
         for opt in ('underline', 'overstrike', 'elide'):
@@ -421,9 +421,9 @@ class TextTest(AbstractTkTest, unittest.TestCase):
 
         # Other options.
         text.tag_configure(tag, font='Helvetica 12')
-        self.assertEqual(str(text.tag_cget(tag, 'font')), 'Helvetica 12')
+        self.assertEqual(tekst(text.tag_cget(tag, 'font')), 'Helvetica 12')
         text.tag_configure(tag, tabs=(10.2, '1i'))
-        self.assertEqual([str(x) for x in text.tag_ranges('sel')], [])
+        self.assertEqual([tekst(x) for x in text.tag_ranges('sel')], [])
 
         self.assertRaises(TclError, text.tag_cget, tag, 'spam')
 
@@ -436,17 +436,17 @@ class TextTest(AbstractTkTest, unittest.TestCase):
                     'lmargincolor', 'rmargincolor',
                     'underlinefg', 'overstrikefg'):
             text.tag_configure(tag, **{opt: '#00ff00'})
-            self.assertEqual(str(text.tag_cget(tag, opt)), '#00ff00')
+            self.assertEqual(tekst(text.tag_cget(tag, opt)), '#00ff00')
 
     def test_tag_configure_query(self):
         text = self.text
         tag = 'a'
         # Querying all options returns a dict keyed by option name.
         cnf = text.tag_configure(tag)
-        self.assertIsInstance(cnf, dict)
+        self.assertIsInstance(cnf, słownik)
         self.assertIn('foreground', cnf)
         # The value is the full 5-tuple option specification.
-        self.assertEqual(len(cnf['foreground']), 5)
+        self.assertEqual(długość(cnf['foreground']), 5)
 
         # Querying a single option returns its specification.
         spec = text.tag_configure(tag, 'foreground')
@@ -455,9 +455,9 @@ class TextTest(AbstractTkTest, unittest.TestCase):
 
         # Setting via keyword arguments and via a dict are equivalent.
         text.tag_configure(tag, foreground='red')
-        self.assertEqual(str(text.tag_configure(tag, 'foreground')[-1]), 'red')
+        self.assertEqual(tekst(text.tag_configure(tag, 'foreground')[-1]), 'red')
         text.tag_configure(tag, {'foreground': 'blue'})
-        self.assertEqual(str(text.tag_cget(tag, 'foreground')), 'blue')
+        self.assertEqual(tekst(text.tag_cget(tag, 'foreground')), 'blue')
 
         # tag_config is an alias of tag_configure.
         self.assertEqual(text.tag_config, text.tag_configure)
@@ -469,18 +469,18 @@ class TextTest(AbstractTkTest, unittest.TestCase):
         name = text.image_create('1.1', image=image, name='img')
         self.assertEqual(name, 'img')
 
-        self.assertEqual(str(text.image_cget(name, 'name')), 'img')
-        self.assertEqual(str(text.image_cget(name, 'image')), str(image))
+        self.assertEqual(tekst(text.image_cget(name, 'name')), 'img')
+        self.assertEqual(tekst(text.image_cget(name, 'image')), tekst(image))
         for value in ('top', 'center', 'bottom', 'baseline'):
             text.image_configure(name, align=value)
-            self.assertEqual(str(text.image_cget(name, 'align')), value)
+            self.assertEqual(tekst(text.image_cget(name, 'align')), value)
         text.image_configure(name, padx=3, pady=4)
         self.assertEqual(text.tk.getint(text.image_cget(name, 'padx')), 3)
         self.assertEqual(text.tk.getint(text.image_cget(name, 'pady')), 4)
 
         # Querying returns the full option set.
         cnf = text.image_configure(name)
-        self.assertIsInstance(cnf, dict)
+        self.assertIsInstance(cnf, słownik)
         self.assertIn('align', cnf)
         self.assertRaises(TclError, text.image_cget, name, 'spam')
 
@@ -490,10 +490,10 @@ class TextTest(AbstractTkTest, unittest.TestCase):
         text.insert('1.0', 'AB')
         text.window_create('1.1', window=button)
 
-        self.assertEqual(text.window_cget('1.1', 'window'), str(button))
+        self.assertEqual(text.window_cget('1.1', 'window'), tekst(button))
         for value in ('top', 'center', 'bottom', 'baseline'):
             text.window_configure('1.1', align=value)
-            self.assertEqual(str(text.window_cget('1.1', 'align')), value)
+            self.assertEqual(tekst(text.window_cget('1.1', 'align')), value)
         text.window_configure('1.1', padx=3, pady=4)
         self.assertEqual(text.tk.getint(text.window_cget('1.1', 'padx')), 3)
         self.assertEqual(text.tk.getint(text.window_cget('1.1', 'pady')), 4)
@@ -502,7 +502,7 @@ class TextTest(AbstractTkTest, unittest.TestCase):
                       True)
 
         cnf = text.window_configure('1.1')
-        self.assertIsInstance(cnf, dict)
+        self.assertIsInstance(cnf, słownik)
         self.assertIn('stretch', cnf)
         self.assertRaises(TclError, text.window_cget, '1.1', 'spam')
         self.assertEqual(text.window_config, text.window_configure)
@@ -515,8 +515,8 @@ class TextTest(AbstractTkTest, unittest.TestCase):
 
         text.peer_create('.peer1')
         names = self.root.splitlist(text.tk.call('winfo', 'children', '.'))
-        self.assertIn('.peer1', [str(n) for n in names])
-        self.assertEqual([str(p) for p in text.peer_names()], ['.peer1'])
+        self.assertIn('.peer1', [tekst(n) for n in names])
+        self.assertEqual([tekst(p) for p in text.peer_names()], ['.peer1'])
         # Peers share content.
         self.assertEqual(text.tk.call('.peer1', 'get', '1.0', 'end'),
                          'Lorem ipsum\n')
@@ -527,32 +527,32 @@ class TextTest(AbstractTkTest, unittest.TestCase):
         text.insert('1.0', 'hello')
         text.update()
         bbox = text.bbox('1.0')
-        self.assertIsInstance(bbox, tuple)
-        self.assertEqual(len(bbox), 4)
+        self.assertIsInstance(bbox, krotka)
+        self.assertEqual(długość(bbox), 4)
         for v in bbox:
-            self.assertIsInstance(v, int)
+            self.assertIsInstance(v, liczba_całkowita)
         # A character that is not displayed has no bounding box.
         self.assertIsNone(text.bbox('end'))
         self.assertRaises(TclError, text.bbox, 'invalid')
-        self.assertRaises(TypeError, text.bbox)
-        self.assertRaises(TypeError, text.bbox, '1.0', '2.0')
+        self.assertRaises(BłądTypu, text.bbox)
+        self.assertRaises(BłądTypu, text.bbox, '1.0', '2.0')
 
     def test_dlineinfo(self):
         text = self.text
         text.insert('1.0', 'hello\nworld')
         text.update()
         info = text.dlineinfo('1.0')
-        self.assertIsInstance(info, tuple)
-        self.assertEqual(len(info), 5)
+        self.assertIsInstance(info, krotka)
+        self.assertEqual(długość(info), 5)
         for v in info:
-            self.assertIsInstance(v, int)
+            self.assertIsInstance(v, liczba_całkowita)
         self.assertRaises(TclError, text.dlineinfo, 'invalid')
-        self.assertRaises(TypeError, text.dlineinfo)
-        self.assertRaises(TypeError, text.dlineinfo, '1.0', '2.0')
+        self.assertRaises(BłądTypu, text.dlineinfo)
+        self.assertRaises(BłądTypu, text.dlineinfo, '1.0', '2.0')
 
     def test_see(self):
         text = self.text
-        text.insert('1.0', '\n'.join('line %d' % i for i in range(200)))
+        text.insert('1.0', '\n'.join('line %d' % i for i in zakres(200)))
         text.update()
         # Initially the last line is not visible.
         self.assertIsNone(text.bbox('200.0'))
@@ -560,8 +560,8 @@ class TextTest(AbstractTkTest, unittest.TestCase):
         text.update()
         self.assertIsNotNone(text.bbox('200.0'))
         self.assertRaises(TclError, text.see, 'invalid')
-        self.assertRaises(TypeError, text.see)
-        self.assertRaises(TypeError, text.see, '1.0', '2.0')
+        self.assertRaises(BłądTypu, text.see)
+        self.assertRaises(BłądTypu, text.see, '1.0', '2.0')
 
         # yview_pickplace is a deprecated way to make an index visible.
         text.yview_pickplace('1.0')
@@ -636,7 +636,7 @@ class TextTest(AbstractTkTest, unittest.TestCase):
         self.assertRaises(TclError, text.search_all, None, None)
 
         # Keyword-only arguments
-        self.assertRaises(TypeError, text.search_all, 'a', '1.0', 'end', None)
+        self.assertRaises(BłądTypu, text.search_all, 'a', '1.0', 'end', None)
 
         # Invalid text index.
         self.assertRaises(TclError, text.search_all, '', 0)
@@ -647,8 +647,8 @@ class TextTest(AbstractTkTest, unittest.TestCase):
         self.assertRaises(TclError, text.search_all, '', '1.0', 'invalid')
 
         def eq(res, expected):
-            self.assertIsInstance(res, tuple)
-            self.assertEqual([str(i) for i in res], expected)
+            self.assertIsInstance(res, krotka)
+            self.assertEqual([tekst(i) for i in res], expected)
 
         text.insert('1.0', 'ababa\naba\n64-bit')
 
@@ -700,8 +700,8 @@ class TextTest(AbstractTkTest, unittest.TestCase):
         options = ('chars', 'indices', 'lines',
                    'displaychars', 'displayindices', 'displaylines',
                    'xpixels', 'ypixels')
-        self.assertEqual(len(text.count('1.0', 'end', *options, return_ints=True)), 8)
-        self.assertEqual(len(text.count('1.0', 'end', *options)), 8)
+        self.assertEqual(długość(text.count('1.0', 'end', *options, return_ints=True)), 8)
+        self.assertEqual(długość(text.count('1.0', 'end', *options)), 8)
         self.assertEqual(text.count('1.0', 'end', 'chars', 'lines', return_ints=True),
                          (124, 4))
         self.assertEqual(text.count('1.3', '4.5', 'chars', 'lines'), (92, 3))
@@ -733,10 +733,10 @@ class TextTest(AbstractTkTest, unittest.TestCase):
         # Indices on the same display line have zero vertical distance.
         self.assertEqual(text.count('1.3', '1.5', 'ypixels', return_ints=True), 0)
         self.assertIsNone(text.count('1.3', '1.5', 'ypixels'))
-        self.assertIsInstance(text.count('1.3', '2.5', 'ypixels', return_ints=True), int)
-        self.assertIsInstance(text.count('1.3', '2.5', 'ypixels'), tuple)
-        self.assertIsInstance(text.count('1.3', '2.5', 'update', 'ypixels', return_ints=True), int)
-        self.assertIsInstance(text.count('1.3', '2.5', 'update', 'ypixels'), int)
+        self.assertIsInstance(text.count('1.3', '2.5', 'ypixels', return_ints=True), liczba_całkowita)
+        self.assertIsInstance(text.count('1.3', '2.5', 'ypixels'), krotka)
+        self.assertIsInstance(text.count('1.3', '2.5', 'update', 'ypixels', return_ints=True), liczba_całkowita)
+        self.assertIsInstance(text.count('1.3', '2.5', 'update', 'ypixels'), liczba_całkowita)
         self.assertEqual(text.count('1.3', '1.3', 'update', 'ypixels', return_ints=True), 0)
         self.assertEqual(text.count('1.3', '1.3', 'update', 'ypixels'), None)
         self.assertEqual(text.count('1.3', '1.5', 'update', 'indices', return_ints=True), 2)

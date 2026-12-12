@@ -48,7 +48,7 @@ MISC_LEN = 7
 # Helpers
 def header_length(bytearray):
     """Return the length of s when it is encoded with base64."""
-    groups_of_3, leftover = divmod(len(bytearray), 3)
+    groups_of_3, leftover = dziel_i_reszta(długość(bytearray), 3)
     # 4 bytes out for each 3 bytes (or nonzero fraction thereof) in.
     n = groups_of_3 * 4
     if leftover:
@@ -64,7 +64,7 @@ def header_encode(header_bytes, charset='iso-8859-1'):
     """
     if not header_bytes:
         return ""
-    if isinstance(header_bytes, str):
+    if jest_instancją(header_bytes, tekst):
         header_bytes = header_bytes.encode(charset)
     encoded = b64encode(header_bytes).decode("ascii")
     return '=?%s?b?%s?=' % (charset, encoded)
@@ -102,8 +102,8 @@ def decode(string):
     level email.header class for that functionality.
     """
     if not string:
-        return bytes()
-    elif isinstance(string, str):
+        return bajty()
+    elif jest_instancją(string, tekst):
         return a2b_base64(string.encode('raw-unicode-escape'))
     else:
         return a2b_base64(string)

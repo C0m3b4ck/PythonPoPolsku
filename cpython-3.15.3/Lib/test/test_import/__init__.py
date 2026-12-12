@@ -62,21 +62,21 @@ from test.test_importlib.util import uncache, temporary_pycache_prefix
 from types import ModuleType
 try:
     import _testsinglephase
-except ImportError:
+except BłądImportu:
     _testsinglephase = None
 try:
     import _testmultiphase
-except ImportError:
+except BłądImportu:
     _testmultiphase = None
 try:
     import _interpreters
     import concurrent.interpreters
-except ModuleNotFoundError:
+except NieZnalezionoModułu:
     _interpreters = None
     concurrent = None
 try:
     import _testinternalcapi
-except ImportError:
+except BłądImportu:
     _testinternalcapi = None
 
 
@@ -86,7 +86,7 @@ skip_if_dont_write_bytecode = unittest.skipIf(
 
 
 def _require_loader(module, loader, skip):
-    if isinstance(module, str):
+    if jest_instancją(module, tekst):
         module = __import__(module)
 
     MODULE_KINDS = {
@@ -98,19 +98,19 @@ def _require_loader(module, loader, skip):
     }
 
     expected = loader
-    assert isinstance(expected, type), expected
+    assert jest_instancją(expected, rodzaj), expected
     expected = MODULE_KINDS[expected]
 
     actual = module.__spec__.loader
-    if not isinstance(actual, type):
-        actual = type(actual)
+    if not jest_instancją(actual, rodzaj):
+        actual = rodzaj(actual)
     actual = MODULE_KINDS[actual]
 
     if actual != expected:
         err = f'expected module to be {expected}, got {module.__spec__}'
         if skip:
             raise unittest.SkipTest(err)
-        raise Exception(err)
+        raise Wyjątek(err)
     return module
 
 def require_builtin(module, *, skip=False):
@@ -172,7 +172,7 @@ if _testsinglephase is not None:
 
 def requires_singlephase_init(meth):
     """Decorator to skip if single-phase init modules are not supported."""
-    if not isinstance(meth, type):
+    if not jest_instancją(meth, rodzaj):
         def meth(self, _meth=meth):
             try:
                 return _meth(self)
@@ -210,19 +210,19 @@ class ModuleSnapshot(types.SimpleNamespace):
     In cases where the value is not available (e.g. due to serialization),
     the value will be None.
     """
-    _fields = tuple('id module ns ns_id cached cached_id'.split())
+    _fields = krotka('id module ns ns_id cached cached_id'.split())
 
-    @classmethod
+    @metoda_klasowa
     def from_module(cls, mod):
         name = mod.__spec__.name
         cached = sys.modules.get(name)
         return cls(
-            id=id(mod),
+            id=identyfikator(mod),
             module=mod,
             ns=types.SimpleNamespace(**mod.__dict__),
-            ns_id=id(mod.__dict__),
+            ns_id=identyfikator(mod.__dict__),
             cached=cached,
-            cached_id=id(cached),
+            cached_id=identyfikator(cached),
         )
 
     SCRIPT = textwrap.dedent('''
@@ -264,7 +264,7 @@ class ModuleSnapshot(types.SimpleNamespace):
         sys.modules.pop(name, None)
         ''').strip()
 
-    @classmethod
+    @metoda_klasowa
     def build_script(cls, name, *,
                      prescript=None,
                      import_first=False,
@@ -273,7 +273,7 @@ class ModuleSnapshot(types.SimpleNamespace):
                      ):
         if postcleanup is True:
             postcleanup = cls.CLEANUP_SCRIPT
-        elif isinstance(postcleanup, str):
+        elif jest_instancją(postcleanup, tekst):
             postcleanup = textwrap.dedent(postcleanup).strip()
             postcleanup = cls.CLEANUP_SCRIPT + os.linesep + postcleanup
         else:
@@ -302,7 +302,7 @@ class ModuleSnapshot(types.SimpleNamespace):
             postscript=postscript,
         )
 
-    @classmethod
+    @metoda_klasowa
     def parse(cls, text):
         raw = json.loads(text)
         mod = raw['module']
@@ -310,7 +310,7 @@ class ModuleSnapshot(types.SimpleNamespace):
         raw['module'] = types.SimpleNamespace(**mod)
         return cls(**raw)
 
-    @classmethod
+    @metoda_klasowa
     def from_subinterp(cls, name, interpid=None, *, pipe=None, **script_kwds):
         if pipe is not None:
             return cls._from_subinterp(name, interpid, pipe, script_kwds)
@@ -322,7 +322,7 @@ class ModuleSnapshot(types.SimpleNamespace):
             os.close(r)
             os.close(w)
 
-    @classmethod
+    @metoda_klasowa
     def _from_subinterp(cls, name, interpid, pipe, script_kwargs):
         r, w = pipe
 
@@ -345,7 +345,7 @@ class ModuleSnapshot(types.SimpleNamespace):
         if interpid is None:
             ret = run_in_subinterp(script)
             if ret != 0:
-                raise AssertionError(f'{ret} != 0')
+                raise BłądWarunku(f'{ret} != 0')
         else:
             _interpreters.run_string(interpid, script)
 
@@ -365,94 +365,94 @@ class ImportTests(unittest.TestCase):
         unload(TESTFN)
 
     def test_import_raises_ModuleNotFoundError(self):
-        with self.assertRaises(ModuleNotFoundError):
+        with self.assertRaises(NieZnalezionoModułu):
             import something_that_should_not_exist_anywhere
 
     def test_import_null_byte_in_name_raises_ModuleNotFoundError(self):
         # gh-150633: module names containing null bytes should not
         # lead to duplicates in sys.modules
-        before = set(sys.modules)
-        with self.assertRaises(ModuleNotFoundError):
+        before = zbiór(sys.modules)
+        with self.assertRaises(NieZnalezionoModułu):
             __import__('zipimport\x00junk')
 
-        self.assertEqual(set(sys.modules), before)
+        self.assertEqual(zbiór(sys.modules), before)
 
     def test_from_import_missing_module_raises_ModuleNotFoundError(self):
-        with self.assertRaises(ModuleNotFoundError):
+        with self.assertRaises(NieZnalezionoModułu):
             from something_that_should_not_exist_anywhere import blah
 
     def test_from_import_missing_attr_raises_ImportError(self):
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             from importlib import something_that_should_not_exist_anywhere
 
     def test_from_import_missing_attr_has_name_and_path(self):
         with CleanImport('os'):
             import os
-            with self.assertRaises(ImportError) as cm:
+            with self.assertRaises(BłądImportu) as cm:
                 from os import i_dont_exist
         self.assertEqual(cm.exception.name, 'os')
         self.assertEqual(cm.exception.path, os.__file__)
-        self.assertRegex(str(cm.exception), r"cannot import name 'i_dont_exist' from 'os' \(.*os.py\)")
+        self.assertRegex(tekst(cm.exception), r"cannot import name 'i_dont_exist' from 'os' \(.*os.py\)")
 
     @cpython_only
     def test_from_import_missing_attr_has_name_and_so_path(self):
         _testcapi = import_module("_testcapi")
-        with self.assertRaises(ImportError) as cm:
+        with self.assertRaises(BłądImportu) as cm:
             from _testcapi import i_dont_exist
         self.assertEqual(cm.exception.name, '_testcapi')
-        if hasattr(_testcapi, "__file__"):
+        if ma_atrybut(_testcapi, "__file__"):
             # The path on the exception is strictly the spec origin, not the
             # module's __file__. For most cases, these are the same; but on
             # iOS, the Framework relocation process results in the exception
             # being raised from the spec location.
             self.assertEqual(cm.exception.path, _testcapi.__spec__.origin)
             self.assertRegex(
-                str(cm.exception),
+                tekst(cm.exception),
                 r"cannot import name 'i_dont_exist' from '_testcapi' \(.*(\.(so|pyd))?\)"
             )
         else:
             self.assertEqual(
-                str(cm.exception),
+                tekst(cm.exception),
                 "cannot import name 'i_dont_exist' from '_testcapi' (unknown location)"
             )
 
     def test_from_import_missing_attr_has_name(self):
-        with self.assertRaises(ImportError) as cm:
+        with self.assertRaises(BłądImportu) as cm:
             # _warning has no path as it's a built-in module.
             from _warning import i_dont_exist
         self.assertEqual(cm.exception.name, '_warning')
         self.assertIsNone(cm.exception.path)
 
     def test_from_import_missing_attr_path_is_canonical(self):
-        with self.assertRaises(ImportError) as cm:
+        with self.assertRaises(BłądImportu) as cm:
             from os.path import i_dont_exist
         self.assertIn(cm.exception.name, {'posixpath', 'ntpath'})
         self.assertIsNotNone(cm.exception)
 
     def test_from_import_star_invalid_type(self):
         with ready_to_import() as (name, path):
-            with open(path, 'w', encoding='utf-8') as f:
+            with otwórz(path, 'w', encoding='utf-8') as f:
                 f.write("__all__ = [b'invalid_type']")
             globals = {}
             with self.assertRaisesRegex(
-                TypeError, f"{re.escape(name)}\\.__all__ must be str"
+                BłądTypu, f"{re.escape(name)}\\.__all__ must be str"
             ):
-                exec(f"from {name} import *", globals)
+                wykonaj(f"from {name} import *", globals)
             self.assertNotIn(b"invalid_type", globals)
         with ready_to_import() as (name, path):
-            with open(path, 'w', encoding='utf-8') as f:
+            with otwórz(path, 'w', encoding='utf-8') as f:
                 f.write("globals()[b'invalid_type'] = object()")
             globals = {}
             with self.assertRaisesRegex(
-                TypeError, f"{re.escape(name)}\\.__dict__ must be str"
+                BłądTypu, f"{re.escape(name)}\\.__dict__ must be str"
             ):
-                exec(f"from {name} import *", globals)
+                wykonaj(f"from {name} import *", globals)
             self.assertNotIn(b"invalid_type", globals)
 
     def test_case_sensitivity(self):
         # Brief digression to test that import is case-sensitive:  if we got
         # this far, we know for sure that "random" exists.
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             import RAnDoM
 
     def test_double_const(self):
@@ -469,13 +469,13 @@ class ImportTests(unittest.TestCase):
             source = TESTFN + ext
             pyc = TESTFN + ".pyc"
 
-            with open(source, "w", encoding='utf-8') as f:
-                print("# This tests Python's ability to import a",
+            with otwórz(source, "w", encoding='utf-8') as f:
+                wyświetl("# This tests Python's ability to import a",
                       ext, "file.", file=f)
                 a = random.randrange(1000)
                 b = random.randrange(1000)
-                print("a =", a, file=f)
-                print("b =", b, file=f)
+                wyświetl("a =", a, file=f)
+                wyświetl("b =", b, file=f)
 
             if TESTFN in sys.modules:
                 del sys.modules[TESTFN]
@@ -483,7 +483,7 @@ class ImportTests(unittest.TestCase):
             try:
                 try:
                     mod = __import__(TESTFN)
-                except ImportError as err:
+                except BłądImportu as err:
                     self.fail("import from %s failed: %s" % (ext, err))
 
                 self.assertEqual(mod.a, a,
@@ -510,9 +510,9 @@ class ImportTests(unittest.TestCase):
         filename = module + '.py'
 
         # Create a file with a list of 65000 elements.
-        with open(filename, 'w', encoding='utf-8') as f:
+        with otwórz(filename, 'w', encoding='utf-8') as f:
             f.write('d = [\n')
-            for i in range(65000):
+            for i in zakres(65000):
                 f.write('"",\n')
             f.write(']')
 
@@ -530,7 +530,7 @@ class ImportTests(unittest.TestCase):
         namespace = {}
         try:
             # This used to crash.
-            exec('import ' + module, None, namespace)
+            wykonaj('import ' + module, None, namespace)
         finally:
             # Cleanup.
             del sys.path[-1]
@@ -541,13 +541,13 @@ class ImportTests(unittest.TestCase):
             namespace.clear()
             try:
                 del sys.modules[module]
-            except KeyError:
+            except BłądKlucza:
                 pass
 
     def test_failing_import_sticks(self):
         source = TESTFN + ".py"
-        with open(source, "w", encoding='utf-8') as f:
-            print("a = 1/0", file=f)
+        with otwórz(source, "w", encoding='utf-8') as f:
+            wyświetl("a = 1/0", file=f)
 
         # New in 2.4, we shouldn't be able to import that no matter how often
         # we try.
@@ -557,7 +557,7 @@ class ImportTests(unittest.TestCase):
             del sys.modules[TESTFN]
         try:
             for i in [1, 2, 3]:
-                self.assertRaises(ZeroDivisionError, __import__, TESTFN)
+                self.assertRaises(BłądDzieleniaPrzezZero, __import__, TESTFN)
                 self.assertNotIn(TESTFN, sys.modules,
                                  "damaged module in sys.modules on %i try" % i)
         finally:
@@ -589,13 +589,13 @@ class ImportTests(unittest.TestCase):
             i += 1
 
         # import in a 'for' loop resulted in segmentation fault
-        for i in range(2):
+        for i in zakres(2):
             import test.support.script_helper as x  # noqa: F811
 
     def test_failing_reload(self):
         # A failing reload should leave the module object in sys.modules.
         source = TESTFN + os.extsep + "py"
-        with open(source, "w", encoding='utf-8') as f:
+        with otwórz(source, "w", encoding='utf-8') as f:
             f.write("a = 1\nb=2\n")
 
         sys.path.insert(0, os.curdir)
@@ -612,10 +612,10 @@ class ImportTests(unittest.TestCase):
             remove_files(TESTFN)
 
             # Now damage the module.
-            with open(source, "w", encoding='utf-8') as f:
+            with otwórz(source, "w", encoding='utf-8') as f:
                 f.write("a = 10\nb=20//0\n")
 
-            self.assertRaises(ZeroDivisionError, importlib.reload, mod)
+            self.assertRaises(BłądDzieleniaPrzezZero, importlib.reload, mod)
             # But we still expect the module to be in sys.modules.
             mod = sys.modules.get(TESTFN)
             self.assertIsNotNone(mod, "expected module to be in sys.modules")
@@ -634,7 +634,7 @@ class ImportTests(unittest.TestCase):
     def test_file_to_source(self):
         # check if __file__ points to the source file where available
         source = TESTFN + ".py"
-        with open(source, "w", encoding='utf-8') as f:
+        with otwórz(source, "w", encoding='utf-8') as f:
             f.write("test = None\n")
 
         sys.path.insert(0, os.curdir)
@@ -659,9 +659,9 @@ class ImportTests(unittest.TestCase):
         encoding = sys.getfilesystemencoding()
         try:
             path.encode(encoding)
-        except UnicodeEncodeError:
+        except BłądKodowaniaUnicode:
             self.skipTest('path is not encodable to {}'.format(encoding))
-        with self.assertRaises(ImportError) as c:
+        with self.assertRaises(BłądImportu) as c:
             __import__(path)
 
     def test_import_in_del_does_not_crash(self):
@@ -684,15 +684,15 @@ class ImportTests(unittest.TestCase):
         try:
             source = TESTFN + ".py"
             compiled = importlib.util.cache_from_source(source)
-            with open(source, 'w', encoding='utf-8') as f:
+            with otwórz(source, 'w', encoding='utf-8') as f:
                 pass
             try:
                 os.utime(source, (2 ** 33 - 5, 2 ** 33 - 5))
-            except OverflowError:
+            except BłądPrzepełnienia:
                 self.skipTest("cannot set modification time to large integer")
-            except OSError as e:
-                if e.errno not in (getattr(errno, 'EOVERFLOW', None),
-                                   getattr(errno, 'EINVAL', None)):
+            except BłądSystemuOperacyjnego as e:
+                if e.errno not in (pobierz_atrybut(errno, 'EOVERFLOW', None),
+                                   pobierz_atrybut(errno, 'EINVAL', None)):
                     raise
                 self.skipTest("cannot set modification time to large integer ({})".format(e))
             __import__(TESTFN)
@@ -705,7 +705,7 @@ class ImportTests(unittest.TestCase):
     def test_bogus_fromlist(self):
         try:
             __import__('http', fromlist=['blah'])
-        except ImportError:
+        except BłądImportu:
             self.fail("fromlist must allow bogus names")
 
     @cpython_only
@@ -716,11 +716,11 @@ class ImportTests(unittest.TestCase):
         self.assertIn(b"ImportError", stdout)
 
     def test_from_import_message_for_nonexistent_module(self):
-        with self.assertRaisesRegex(ImportError, "^No module named 'bogus'"):
+        with self.assertRaisesRegex(BłądImportu, "^No module named 'bogus'"):
             from bogus import foo
 
     def test_from_import_message_for_existing_module(self):
-        with self.assertRaisesRegex(ImportError, "^cannot import name 'bogus'"):
+        with self.assertRaisesRegex(BłądImportu, "^cannot import name 'bogus'"):
             from re import bogus
 
     def test_from_import_AttributeError(self):
@@ -728,15 +728,15 @@ class ImportTests(unittest.TestCase):
         # AttributeError should lead to an ImportError.
         class AlwaysAttributeError:
             def __getattr__(self, _):
-                raise AttributeError
+                raise BłądAtrybutu
 
         module_name = 'test_from_import_AttributeError'
         self.addCleanup(unload, module_name)
         sys.modules[module_name] = AlwaysAttributeError()
-        with self.assertRaises(ImportError) as cm:
+        with self.assertRaises(BłądImportu) as cm:
             from test_from_import_AttributeError import does_not_exist
 
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
             "cannot import name 'does_not_exist' from '<unknown module name>' (unknown location)")
 
     @cpython_only
@@ -745,10 +745,10 @@ class ImportTests(unittest.TestCase):
         # from a module with a bad __name__ attribute, or in case of failing
         # to access an attribute of such a module.
         with swap_attr(os, '__name__', None):
-            with self.assertRaises(ImportError):
+            with self.assertRaises(BłądImportu):
                 from os import does_not_exist
 
-            with self.assertRaises(AttributeError):
+            with self.assertRaises(BłądAtrybutu):
                 os.does_not_exist
 
     @threading_helper.requires_working_threading()
@@ -767,14 +767,14 @@ class ImportTests(unittest.TestCase):
                 event.wait()
                 try:
                     import package
-                except BaseException as e:
+                except BłądPodstawowy as e:
                     nonlocal exc
                     exc = e
                 sys.settrace(None)
 
-            for i in range(10):
+            for i in zakres(10):
                 event = threading.Event()
-                threads = [threading.Thread(target=run) for x in range(2)]
+                threads = [threading.Thread(target=run) for x in zakres(2)]
                 try:
                     with threading_helper.start_threads(threads, event.set):
                         time.sleep(0)
@@ -796,10 +796,10 @@ class ImportTests(unittest.TestCase):
         def recurse(_):
             _imp.acquire_lock()
             _imp.release_lock()
-            list(map(recurse, [None]))
+            lista(przekształć(recurse, [None]))
 
         with infinite_recursion(100_000):
-            with self.assertRaisesRegex(RecursionError,
+            with self.assertRaisesRegex(BłądRekurencji,
                                         'acquiring the import lock'):
                 recurse(None)
         self.assertFalse(_imp.lock_held())
@@ -851,23 +851,23 @@ class ImportTests(unittest.TestCase):
 
     def test_issue105979(self):
         # this used to crash
-        with self.assertRaises(ImportError) as cm:
+        with self.assertRaises(BłądImportu) as cm:
             _imp.get_frozen_object("x", b"6\'\xd5Cu\x12")
         self.assertIn("Frozen object named 'x' is invalid",
-                      str(cm.exception))
+                      tekst(cm.exception))
 
     def test_frozen_module_from_import_error(self):
-        with self.assertRaises(ImportError) as cm:
+        with self.assertRaises(BłądImportu) as cm:
             from os import this_will_never_exist
         self.assertIn(
             f"cannot import name 'this_will_never_exist' from 'os' ({os.__file__})",
-            str(cm.exception),
+            tekst(cm.exception),
         )
-        with self.assertRaises(ImportError) as cm:
+        with self.assertRaises(BłądImportu) as cm:
             from sys import this_will_never_exist
         self.assertIn(
             "cannot import name 'this_will_never_exist' from 'sys' (unknown location)",
-            str(cm.exception),
+            tekst(cm.exception),
         )
 
         scripts = [
@@ -936,7 +936,7 @@ from not_a_module import symbol
         ]
         for script, error in script_errors:
             with self.subTest(script=script), os_helper.temp_dir() as tmp:
-                with open(os.path.join(tmp, "fractions.py"), "w", encoding='utf-8') as f:
+                with otwórz(os.path.join(tmp, "fractions.py"), "w", encoding='utf-8') as f:
                     f.write(script)
 
                 expected_error = error + (
@@ -992,11 +992,11 @@ from not_a_module import symbol
         for script, error in script_errors:
             with self.subTest(script=script), os_helper.temp_dir() as tmp:
                 os.mkdir(os.path.join(tmp, "fractions"))
-                with open(
+                with otwórz(
                     os.path.join(tmp, "fractions", "__init__.py"), "w", encoding='utf-8'
                 ) as f:
                     f.write("shadowing_module = True")
-                with open(os.path.join(tmp, "main.py"), "w", encoding='utf-8') as f:
+                with otwórz(os.path.join(tmp, "main.py"), "w", encoding='utf-8') as f:
                     f.write("import fractions; fractions.shadowing_module\n")
                     f.write(script)
 
@@ -1032,7 +1032,7 @@ from not_a_module import symbol
         ]
         for script, error in script_errors:
             with self.subTest(script=script), os_helper.temp_dir() as tmp:
-                with open(os.path.join(tmp, "numpy.py"), "w", encoding='utf-8') as f:
+                with otwórz(os.path.join(tmp, "numpy.py"), "w", encoding='utf-8') as f:
                     f.write(script)
 
                 expected_error = error + (
@@ -1054,7 +1054,7 @@ from not_a_module import symbol
 
     def test_script_maybe_not_shadowing_third_party(self):
         with os_helper.temp_dir() as tmp:
-            with open(os.path.join(tmp, "numpy.py"), "w", encoding='utf-8') as f:
+            with otwórz(os.path.join(tmp, "numpy.py"), "w", encoding='utf-8') as f:
                 f.write("this_script_does_not_attempt_to_import_numpy = True")
 
             expected_error = (
@@ -1073,11 +1073,11 @@ from not_a_module import symbol
 
     def test_script_shadowing_stdlib_edge_cases(self):
         with os_helper.temp_dir() as tmp:
-            with open(os.path.join(tmp, "fractions.py"), "w", encoding='utf-8') as f:
+            with otwórz(os.path.join(tmp, "fractions.py"), "w", encoding='utf-8') as f:
                 f.write("shadowing_module = True")
 
             # Unhashable str subclass
-            with open(os.path.join(tmp, "main.py"), "w", encoding='utf-8') as f:
+            with otwórz(os.path.join(tmp, "main.py"), "w", encoding='utf-8') as f:
                 f.write("""
 import fractions
 fractions.shadowing_module
@@ -1093,7 +1093,7 @@ except TypeError as e:
             stdout, stderr = popen.communicate()
             self.assertIn(b"unhashable type: 'substr'", stdout.rstrip())
 
-            with open(os.path.join(tmp, "main.py"), "w", encoding='utf-8') as f:
+            with otwórz(os.path.join(tmp, "main.py"), "w", encoding='utf-8') as f:
                 f.write("""
 import fractions
 fractions.shadowing_module
@@ -1111,7 +1111,7 @@ except TypeError as e:
             self.assertIn(b"unhashable type: 'substr'", stdout.rstrip())
 
             # Various issues with sys module
-            with open(os.path.join(tmp, "main.py"), "w", encoding='utf-8') as f:
+            with otwórz(os.path.join(tmp, "main.py"), "w", encoding='utf-8') as f:
                 f.write("""
 import fractions
 fractions.shadowing_module
@@ -1138,11 +1138,11 @@ except AttributeError as e:
             popen = script_helper.spawn_python("main.py", cwd=tmp)
             stdout, stderr = popen.communicate()
             lines = stdout.splitlines()
-            self.assertEqual(len(lines), 3)
+            self.assertEqual(długość(lines), 3)
             for line in lines:
                 self.assertEqual(line, b"module 'fractions' has no attribute 'Fraction'")
 
-            with open(os.path.join(tmp, "main.py"), "w", encoding='utf-8') as f:
+            with otwórz(os.path.join(tmp, "main.py"), "w", encoding='utf-8') as f:
                 f.write("""
 import fractions
 fractions.shadowing_module
@@ -1169,12 +1169,12 @@ except ImportError as e:
             popen = script_helper.spawn_python("main.py", cwd=tmp)
             stdout, stderr = popen.communicate()
             lines = stdout.splitlines()
-            self.assertEqual(len(lines), 3)
+            self.assertEqual(długość(lines), 3)
             for line in lines:
                 self.assertRegex(line, rb"cannot import name 'Fraction' from 'fractions' \(.*\)")
 
             # Various issues with origin
-            with open(os.path.join(tmp, "main.py"), "w", encoding='utf-8') as f:
+            with otwórz(os.path.join(tmp, "main.py"), "w", encoding='utf-8') as f:
                 f.write("""
 import fractions
 fractions.shadowing_module
@@ -1194,11 +1194,11 @@ except AttributeError as e:
             popen = script_helper.spawn_python("main.py", cwd=tmp)
             stdout, stderr = popen.communicate()
             lines = stdout.splitlines()
-            self.assertEqual(len(lines), 2)
+            self.assertEqual(długość(lines), 2)
             for line in lines:
                 self.assertEqual(line, b"module 'fractions' has no attribute 'Fraction'")
 
-            with open(os.path.join(tmp, "main.py"), "w", encoding='utf-8') as f:
+            with otwórz(os.path.join(tmp, "main.py"), "w", encoding='utf-8') as f:
                 f.write("""
 import fractions
 fractions.shadowing_module
@@ -1217,7 +1217,7 @@ except ImportError as e:
             popen = script_helper.spawn_python("main.py", cwd=tmp)
             stdout, stderr = popen.communicate()
             lines = stdout.splitlines()
-            self.assertEqual(len(lines), 2)
+            self.assertEqual(długość(lines), 2)
             for line in lines:
                 self.assertRegex(line, rb"cannot import name 'Fraction' from 'fractions' \(.*\)")
 
@@ -1228,7 +1228,7 @@ except ImportError as e:
         with os_helper.temp_dir() as tmp:
             subtmp = os.path.join(tmp, "subtmp")
             os.mkdir(subtmp)
-            with open(os.path.join(subtmp, "main.py"), "w", encoding='utf-8') as f:
+            with otwórz(os.path.join(subtmp, "main.py"), "w", encoding='utf-8') as f:
                 f.write(f"""
 import sys
 assert sys.path[0] == ''
@@ -1258,9 +1258,9 @@ os.does_not_exist
         ]
         for script, error in script_errors:
             with self.subTest(script=script), os_helper.temp_dir() as tmp:
-                with open(os.path.join(tmp, "fractions.py"), "w", encoding='utf-8') as f:
+                with otwórz(os.path.join(tmp, "fractions.py"), "w", encoding='utf-8') as f:
                     f.write("shadowing_module = True")
-                with open(os.path.join(tmp, "main.py"), "w", encoding='utf-8') as f:
+                with otwórz(os.path.join(tmp, "main.py"), "w", encoding='utf-8') as f:
                     f.write('import sys; sys.path.insert(0, "this_folder_does_not_exist")\n')
                     f.write(script)
                 expected_error = error + (
@@ -1274,13 +1274,13 @@ os.does_not_exist
                 self.assertRegex(stdout, expected_error)
 
     def test_create_dynamic_null(self):
-        with self.assertRaisesRegex(ValueError, 'embedded null character'):
+        with self.assertRaisesRegex(BłądWartości, 'embedded null character'):
             class Spec:
                 name = "a\x00b"
                 origin = "abc"
             _imp.create_dynamic(Spec())
 
-        with self.assertRaisesRegex(ValueError, 'embedded null character'):
+        with self.assertRaisesRegex(BłądWartości, 'embedded null character'):
             class Spec2:
                 name = "abc"
                 origin = "a\x00b"
@@ -1299,7 +1299,7 @@ os.does_not_exist
                                   os_helper.TESTFN_UNDECODABLE)
             try:
                 os.mkdir(subdir)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 self.skipTest('undecodable paths are not supported')
             path = os.path.join(subdir, os.fsencode(os.path.basename(origin)))
             shutil.copyfile(origin, path)
@@ -1326,17 +1326,17 @@ os.does_not_exist
         self.assertIs(_imp.create_builtin(spec), sys)
 
         spec.name = None
-        with self.assertRaisesRegex(TypeError, 'name must be string, not NoneType'):
+        with self.assertRaisesRegex(BłądTypu, 'name must be string, not NoneType'):
             _imp.create_builtin(spec)
 
         # gh-142029
         spec.name = "nonexistent_lib"
-        with self.assertRaises(ModuleNotFoundError):
+        with self.assertRaises(NieZnalezionoModułu):
             _imp.create_builtin(spec)
 
         # gh-142029
         spec.name = ""
-        with self.assertRaisesRegex(ValueError, 'name must not be empty'):
+        with self.assertRaisesRegex(BłądWartości, 'name must not be empty'):
             _imp.create_builtin(spec)
 
     def test_filter_syntax_warnings_by_module(self):
@@ -1349,11 +1349,11 @@ os.does_not_exist
             warnings.filterwarnings('always', module=module_re)
             warnings.filterwarnings('error', module='syntax_warnings')
             import test.test_import.data.syntax_warnings
-        self.assertEqual(sorted(wm.lineno for wm in wlog), [4, 7, 10, 13, 14, 21])
+        self.assertEqual(posortuj(wm.lineno for wm in wlog), [4, 7, 10, 13, 14, 21])
         filename = test.test_import.data.syntax_warnings.__file__
         for wm in wlog:
             self.assertEqual(wm.filename, filename)
-            self.assertIs(wm.category, SyntaxWarning)
+            self.assertIs(wm.category, OstrzeżenieSkładni)
 
 
 @skip_if_dont_write_bytecode
@@ -1378,8 +1378,8 @@ class FilePermissionTests(unittest.TestCase):
 
         # Check that the umask is respected, and the executable bits
         # aren't set.
-        self.assertEqual(oct(stat.S_IMODE(stat_info.st_mode)),
-                         oct(0o666 & ~mask))
+        self.assertEqual(ósemkowo(stat.S_IMODE(stat_info.st_mode)),
+                         ósemkowo(0o666 & ~mask))
 
     @unittest.skipUnless(os.name == 'posix',
                          "test meaningful only on posix systems")
@@ -1396,7 +1396,7 @@ class FilePermissionTests(unittest.TestCase):
                           "a .pyc file")
             stat_info = os.stat(cached_path)
 
-        self.assertEqual(oct(stat.S_IMODE(stat_info.st_mode)), oct(mode))
+        self.assertEqual(ósemkowo(stat.S_IMODE(stat_info.st_mode)), ósemkowo(mode))
 
     @unittest.skipUnless(os.name == 'posix',
                          "test meaningful only on posix systems")
@@ -1413,14 +1413,14 @@ class FilePermissionTests(unittest.TestCase):
             stat_info = os.stat(cached_path)
 
         expected = mode | 0o200 # Account for fix for issue #6074
-        self.assertEqual(oct(stat.S_IMODE(stat_info.st_mode)), oct(expected))
+        self.assertEqual(ósemkowo(stat.S_IMODE(stat_info.st_mode)), ósemkowo(expected))
 
     def test_pyc_always_writable(self):
         # Initially read-only .pyc files on Windows used to cause problems
         # with later updates, see issue #6074 for details
         with ready_to_import() as (name, path):
             # Write a Python file, make it read-only and import it
-            with open(path, 'w', encoding='utf-8') as f:
+            with otwórz(path, 'w', encoding='utf-8') as f:
                 f.write("x = 'original'\n")
             # Tweak the mtime of the source to ensure pyc gets updated later
             s = os.stat(path)
@@ -1430,7 +1430,7 @@ class FilePermissionTests(unittest.TestCase):
             self.assertEqual(m.x, 'original')
             # Change the file and then reimport it
             os.chmod(path, 0o600)
-            with open(path, 'w', encoding='utf-8') as f:
+            with otwórz(path, 'w', encoding='utf-8') as f:
                 f.write("x = 'rewritten'\n")
             unload(name)
             importlib.invalidate_caches()
@@ -1465,14 +1465,14 @@ func_filename = func.__code__.co_filename
     file_name = os.path.join(dir_name, module_name) + os.extsep + "py"
     try:
         compiled_name = importlib.util.cache_from_source(file_name)
-    except NotImplementedError:
+    except BłądNiezaimplementowania:
         compiled_name = None
 
     def setUp(self):
         self.sys_path = sys.path[:]
         self.orig_module = sys.modules.pop(self.module_name, None)
         os.mkdir(self.dir_name)
-        with open(self.file_name, "w", encoding='utf-8') as f:
+        with otwórz(self.file_name, "w", encoding='utf-8') as f:
             f.write(self.module_source)
         sys.path.insert(0, self.dir_name)
         importlib.invalidate_caches()
@@ -1489,7 +1489,7 @@ func_filename = func.__code__.co_filename
         rmtree(self.dir_name)
 
     def import_module(self):
-        ns = globals()
+        ns = zmienne_globalne()
         __import__(self.module_name, ns, ns)
         return sys.modules[self.module_name]
 
@@ -1527,15 +1527,15 @@ func_filename = func.__code__.co_filename
     def test_foreign_code(self):
         compiled_name = self.compiled_name or (self.file_name + 'c')
         py_compile.compile(self.file_name, compiled_name)
-        with open(compiled_name, "rb") as f:
+        with otwórz(compiled_name, "rb") as f:
             header = f.read(16)
             code = marshal.load(f)
-        constants = list(code.co_consts)
+        constants = lista(code.co_consts)
         foreign_code = importlib.import_module.__code__
         pos = constants.index(1000)
         constants[pos] = foreign_code
-        code = code.replace(co_consts=tuple(constants))
-        with open(compiled_name, "wb") as f:
+        code = code.replace(co_consts=krotka(constants))
+        with otwórz(compiled_name, "wb") as f:
             f.write(header)
             marshal.dump(code, f)
         if not self.compiled_name:
@@ -1559,7 +1559,7 @@ class PathsTests(unittest.TestCase):
 
     # Regression test for http://bugs.python.org/issue1293.
     def test_trailing_slash(self):
-        with open(os.path.join(self.path, 'test_trailing_slash.py'),
+        with otwórz(os.path.join(self.path, 'test_trailing_slash.py'),
                   'w', encoding='utf-8') as f:
             f.write("testdata = 'test_trailing_slash'")
         sys.path.append(self.path+'/')
@@ -1570,7 +1570,7 @@ class PathsTests(unittest.TestCase):
     # Regression test for http://bugs.python.org/issue3677.
     @unittest.skipUnless(sys.platform == 'win32', 'Windows-specific')
     def test_UNC_path(self):
-        with open(os.path.join(self.path, 'test_unc_path.py'), 'w') as f:
+        with otwórz(os.path.join(self.path, 'test_unc_path.py'), 'w') as f:
             f.write("testdata = 'test_unc_path'")
         importlib.invalidate_caches()
         # Create the UNC path, like \\myhost\c$\foo\bar.
@@ -1582,7 +1582,7 @@ class PathsTests(unittest.TestCase):
         unc += path[2:]
         try:
             os.listdir(unc)
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             if e.errno in (errno.EPERM, errno.EACCES, errno.ENOENT):
                 # See issue #15338
                 self.skipTest("cannot access administrative share %r" % (unc,))
@@ -1590,7 +1590,7 @@ class PathsTests(unittest.TestCase):
         sys.path.insert(0, unc)
         try:
             mod = __import__("test_unc_path")
-        except ImportError as e:
+        except BłądImportu as e:
             self.fail("could not import 'test_unc_path' from %r: %r"
                       % (unc, e))
         self.assertEqual(mod.testdata, 'test_unc_path')
@@ -1616,27 +1616,27 @@ class RelativeImportTests(unittest.TestCase):
         #
         # Regression test for http://bugs.python.org/issue3221.
         def check_relative():
-            exec("from . import relimport", ns)
+            wykonaj("from . import relimport", ns)
 
         # Check relative import OK with __package__ and __name__ correct
-        ns = dict(__package__='test', __name__='test.notarealmodule')
+        ns = słownik(__package__='test', __name__='test.notarealmodule')
         check_relative()
 
         # Check relative import OK with only __name__ wrong
-        ns = dict(__package__='test', __name__='notarealpkg.notarealmodule')
+        ns = słownik(__package__='test', __name__='notarealpkg.notarealmodule')
         check_relative()
 
         # Check relative import fails with only __package__ wrong
-        ns = dict(__package__='foo', __name__='test.notarealmodule')
-        self.assertRaises(ModuleNotFoundError, check_relative)
+        ns = słownik(__package__='foo', __name__='test.notarealmodule')
+        self.assertRaises(NieZnalezionoModułu, check_relative)
 
         # Check relative import fails with __package__ and __name__ wrong
-        ns = dict(__package__='foo', __name__='notarealpkg.notarealmodule')
-        self.assertRaises(ModuleNotFoundError, check_relative)
+        ns = słownik(__package__='foo', __name__='notarealpkg.notarealmodule')
+        self.assertRaises(NieZnalezionoModułu, check_relative)
 
         # Check relative import fails with package set to a non-string
-        ns = dict(__package__=object())
-        self.assertRaises(TypeError, check_relative)
+        ns = słownik(__package__=obiekt())
+        self.assertRaises(BłądTypu, check_relative)
 
     def test_parentless_import_shadowed_by_global(self):
         # Test as if this were done from the REPL where this error most commonly occurs (bpo-37409).
@@ -1647,7 +1647,7 @@ class RelativeImportTests(unittest.TestCase):
         # If explicit relative import syntax is used, then do not try
         # to perform an absolute import in the face of failure.
         # Issue #7902.
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             from .os import sep
             self.fail("explicit relative import triggered an "
                       "implicit absolute import")
@@ -1655,7 +1655,7 @@ class RelativeImportTests(unittest.TestCase):
     def test_import_from_non_package(self):
         path = os.path.join(os.path.dirname(__file__), 'data', 'package2')
         with uncache('submodule1', 'submodule2'), DirsOnSysPath(path):
-            with self.assertRaises(ImportError):
+            with self.assertRaises(BłądImportu):
                 import submodule1
             self.assertNotIn('submodule1', sys.modules)
             self.assertNotIn('submodule2', sys.modules)
@@ -1711,7 +1711,7 @@ class OverridingImportBuiltinTests(unittest.TestCase):
         # Test what happens when we shadow __import__ in globals(); this
         # currently does not impact the import process, but if this changes,
         # other code will need to change, so keep this test as a tripwire.
-        with swap_item(globals(), "__import__", lambda *x: 5):
+        with swap_item(zmienne_globalne(), "__import__", lambda *x: 5):
             self.assertEqual(foo(), os)
 
 
@@ -1731,8 +1731,8 @@ class PycacheTests(unittest.TestCase):
         sys.pycache_prefix = None
         self.source = TESTFN + '.py'
         self._clean()
-        with open(self.source, 'w', encoding='utf-8') as fp:
-            print('# This is a test file written by test_import.py', file=fp)
+        with otwórz(self.source, 'w', encoding='utf-8') as fp:
+            wyświetl('# This is a test file written by test_import.py', file=fp)
         sys.path.insert(0, os.curdir)
         importlib.invalidate_caches()
 
@@ -1779,7 +1779,7 @@ class PycacheTests(unittest.TestCase):
         os.remove(self.source)
         forget(TESTFN)
         importlib.invalidate_caches()
-        self.assertRaises(ImportError, __import__, TESTFN)
+        self.assertRaises(BłądImportu, __import__, TESTFN)
 
     @skip_if_dont_write_bytecode
     def test_missing_source_legacy(self):
@@ -1805,8 +1805,8 @@ class PycacheTests(unittest.TestCase):
         # source size is enough to trigger recomputation of the pyc file.
         __import__(TESTFN)
         unload(TESTFN)
-        with open(self.source, 'a', encoding='utf-8') as fp:
-            print("x = 5", file=fp)
+        with otwórz(self.source, 'a', encoding='utf-8') as fp:
+            wyświetl("x = 5", file=fp)
         m = __import__(TESTFN)
         self.assertEqual(m.x, 5)
 
@@ -1843,7 +1843,7 @@ class TestSymbolicallyLinkedPackage(unittest.TestCase):
 
     # regression test for issue6727
     @unittest.skipUnless(
-        not hasattr(sys, 'getwindowsversion')
+        not ma_atrybut(sys, 'getwindowsversion')
         or sys.getwindowsversion() >= (6, 0),
         "Windows Vista or later required")
     @os_helper.skip_unless_symlink
@@ -1937,7 +1937,7 @@ class ImportTracebackTests(unittest.TestCase):
 
     def create_module(self, mod, contents, ext=".py"):
         fname = os.path.join(TESTFN, mod + ext)
-        with open(fname, "w", encoding='utf-8') as f:
+        with otwórz(fname, "w", encoding='utf-8') as f:
             f.write(contents)
         self.addCleanup(unload, mod)
         importlib.invalidate_caches()
@@ -1951,15 +1951,15 @@ class ImportTracebackTests(unittest.TestCase):
             if not deduped_files or fn != deduped_files[-1]:
                 deduped_files.append(fn)
             tb = tb.tb_next
-        self.assertEqual(len(deduped_files), len(files), deduped_files)
-        for fn, pat in zip(deduped_files, files):
+        self.assertEqual(długość(deduped_files), długość(files), deduped_files)
+        for fn, pat in spakuj(deduped_files, files):
             self.assertIn(pat, fn)
 
     def test_nonexistent_module(self):
         try:
             # assertRaises() clears __traceback__
             import nonexistent_xyzzy
-        except ImportError as e:
+        except BłądImportu as e:
             tb = e.__traceback__
         else:
             self.fail("ImportError should have been raised")
@@ -1969,7 +1969,7 @@ class ImportTracebackTests(unittest.TestCase):
         self.create_module("foo", "import nonexistent_xyzzy")
         try:
             import foo
-        except ImportError as e:
+        except BłądImportu as e:
             tb = e.__traceback__
         else:
             self.fail("ImportError should have been raised")
@@ -1979,7 +1979,7 @@ class ImportTracebackTests(unittest.TestCase):
         self.create_module("foo", "1/0")
         try:
             import foo
-        except ZeroDivisionError as e:
+        except BłądDzieleniaPrzezZero as e:
             tb = e.__traceback__
         else:
             self.fail("ZeroDivisionError should have been raised")
@@ -1990,7 +1990,7 @@ class ImportTracebackTests(unittest.TestCase):
         self.create_module("bar", "1/0")
         try:
             import foo
-        except ZeroDivisionError as e:
+        except BłądDzieleniaPrzezZero as e:
             tb = e.__traceback__
         else:
             self.fail("ZeroDivisionError should have been raised")
@@ -2001,7 +2001,7 @@ class ImportTracebackTests(unittest.TestCase):
         self.create_module("foo", "invalid syntax is invalid")
         try:
             import foo
-        except SyntaxError as e:
+        except BłądSkładni as e:
             tb = e.__traceback__
         else:
             self.fail("SyntaxError should have been raised")
@@ -2014,10 +2014,10 @@ class ImportTracebackTests(unittest.TestCase):
         os.mkdir(pkg_path)
         # Touch the __init__.py
         init_path = os.path.join(pkg_path, '__init__.py')
-        with open(init_path, 'w', encoding='utf-8') as f:
+        with otwórz(init_path, 'w', encoding='utf-8') as f:
             f.write(parent)
         bar_path = os.path.join(pkg_path, 'bar.py')
-        with open(bar_path, 'w', encoding='utf-8') as f:
+        with otwórz(bar_path, 'w', encoding='utf-8') as f:
             f.write(child)
         importlib.invalidate_caches()
         return init_path, bar_path
@@ -2026,7 +2026,7 @@ class ImportTracebackTests(unittest.TestCase):
         init_path, bar_path = self._setup_broken_package("", "1/0")
         try:
             import _parent_foo.bar
-        except ZeroDivisionError as e:
+        except BłądDzieleniaPrzezZero as e:
             tb = e.__traceback__
         else:
             self.fail("ZeroDivisionError should have been raised")
@@ -2036,7 +2036,7 @@ class ImportTracebackTests(unittest.TestCase):
         init_path, bar_path = self._setup_broken_package("", "1/0")
         try:
             from _parent_foo import bar
-        except ZeroDivisionError as e:
+        except BłądDzieleniaPrzezZero as e:
             tb = e.__traceback__
         else:
             self.fail("ImportError should have been raised")
@@ -2046,7 +2046,7 @@ class ImportTracebackTests(unittest.TestCase):
         init_path, bar_path = self._setup_broken_package("1/0", "")
         try:
             import _parent_foo.bar
-        except ZeroDivisionError as e:
+        except BłądDzieleniaPrzezZero as e:
             tb = e.__traceback__
         else:
             self.fail("ZeroDivisionError should have been raised")
@@ -2056,7 +2056,7 @@ class ImportTracebackTests(unittest.TestCase):
         init_path, bar_path = self._setup_broken_package("1/0", "")
         try:
             from _parent_foo import bar
-        except ZeroDivisionError as e:
+        except BłądDzieleniaPrzezZero as e:
             tb = e.__traceback__
         else:
             self.fail("ZeroDivisionError should have been raised")
@@ -2074,7 +2074,7 @@ class ImportTracebackTests(unittest.TestCase):
             importlib.SourceLoader.exec_module = exec_module
             try:
                 import foo
-            except ZeroDivisionError as e:
+            except BłądDzieleniaPrzezZero as e:
                 tb = e.__traceback__
             else:
                 self.fail("ZeroDivisionError should have been raised")
@@ -2102,33 +2102,33 @@ class CircularImportTests(unittest.TestCase):
     def tearDown(self):
         """Make sure no modules pre-exist in sys.modules which are being used to
         test."""
-        for key in list(sys.modules.keys()):
+        for key in lista(sys.modules.keys()):
             if key.startswith('test.test_import.data.circular_imports'):
                 del sys.modules[key]
 
     def test_direct(self):
         try:
             import test.test_import.data.circular_imports.basic
-        except ImportError:
+        except BłądImportu:
             self.fail('circular import through relative imports failed')
 
     def test_indirect(self):
         try:
             import test.test_import.data.circular_imports.indirect
-        except ImportError:
+        except BłądImportu:
             self.fail('relative import in module contributing to circular '
                       'import failed')
 
     def test_subpackage(self):
         try:
             import test.test_import.data.circular_imports.subpackage
-        except ImportError:
+        except BłądImportu:
             self.fail('circular import involving a subpackage failed')
 
     def test_rebinding(self):
         try:
             import test.test_import.data.circular_imports.rebinding as rebinding
-        except ImportError:
+        except BłądImportu:
             self.fail('circular import with rebinding of module attribute failed')
         from test.test_import.data.circular_imports.subpkg import util
         self.assertIs(util.util, rebinding.util)
@@ -2136,7 +2136,7 @@ class CircularImportTests(unittest.TestCase):
     def test_binding(self):
         try:
             import test.test_import.data.circular_imports.binding
-        except ImportError:
+        except BłądImportu:
             self.fail('circular import with binding a submodule to a name failed')
 
     def test_crossreference1(self):
@@ -2144,40 +2144,40 @@ class CircularImportTests(unittest.TestCase):
         import test.test_import.data.circular_imports.source
 
     def test_crossreference2(self):
-        with self.assertRaises(AttributeError) as cm:
+        with self.assertRaises(BłądAtrybutu) as cm:
             import test.test_import.data.circular_imports.source
-        errmsg = str(cm.exception)
+        errmsg = tekst(cm.exception)
         self.assertIn('test.test_import.data.circular_imports.source', errmsg)
         self.assertIn('spam', errmsg)
         self.assertIn('partially initialized module', errmsg)
         self.assertIn('circular import', errmsg)
 
     def test_circular_from_import(self):
-        with self.assertRaises(ImportError) as cm:
+        with self.assertRaises(BłądImportu) as cm:
             import test.test_import.data.circular_imports.from_cycle1
         self.assertIn(
             "cannot import name 'b' from partially initialized module "
             "'test.test_import.data.circular_imports.from_cycle1' "
             "(most likely due to a circular import)",
-            str(cm.exception),
+            tekst(cm.exception),
         )
 
     def test_circular_import(self):
         with self.assertRaisesRegex(
-            AttributeError,
+            BłądAtrybutu,
             r"partially initialized module 'test.test_import.data.circular_imports.import_cycle' "
             r"from '.*' has no attribute 'some_attribute' \(most likely due to a circular import\)"
         ):
             import test.test_import.data.circular_imports.import_cycle
 
     def test_absolute_circular_submodule(self):
-        with self.assertRaises(AttributeError) as cm:
+        with self.assertRaises(BłądAtrybutu) as cm:
             import test.test_import.data.circular_imports.subpkg2.parent
         self.assertIn(
             "cannot access submodule 'parent' of module "
             "'test.test_import.data.circular_imports.subpkg2' "
             "(most likely due to a circular import)",
-            str(cm.exception),
+            tekst(cm.exception),
         )
 
     @requires_singlephase_init
@@ -2216,37 +2216,37 @@ class CircularImportTests(unittest.TestCase):
         self.addCleanup(unload, "test.test_import.data.unwritable.x")
 
         import test.test_import.data.unwritable as unwritable
-        with self.assertWarns(ImportWarning):
+        with self.assertWarns(OstrzeżenieImportu):
             from test.test_import.data.unwritable import x
 
-        self.assertNotEqual(type(unwritable), ModuleType)
-        self.assertEqual(type(x), ModuleType)
-        with self.assertRaises(AttributeError):
+        self.assertNotEqual(rodzaj(unwritable), ModuleType)
+        self.assertEqual(rodzaj(x), ModuleType)
+        with self.assertRaises(BłądAtrybutu):
             unwritable.x = 42
 
 
 class SubinterpImportTests(unittest.TestCase):
 
-    RUN_KWARGS = dict(
+    RUN_KWARGS = słownik(
         allow_fork=False,
         allow_exec=False,
         allow_threads=True,
         allow_daemon_threads=False,
         # Isolation-related config values aren't included here.
     )
-    ISOLATED = dict(
+    ISOLATED = słownik(
         use_main_obmalloc=False,
         gil=2,
     )
     NOT_ISOLATED = {k: not v for k, v in ISOLATED.items()}
     NOT_ISOLATED['gil'] = 1
 
-    @unittest.skipUnless(hasattr(os, "pipe"), "requires os.pipe()")
+    @unittest.skipUnless(ma_atrybut(os, "pipe"), "requires os.pipe()")
     def pipe(self):
         r, w = os.pipe()
         self.addCleanup(os.close, r)
         self.addCleanup(os.close, w)
-        if hasattr(os, 'set_blocking'):
+        if ma_atrybut(os, 'set_blocking'):
             os.set_blocking(r, False)
         return (r, w)
 
@@ -2316,7 +2316,7 @@ class SubinterpImportTests(unittest.TestCase):
         """
         __import__(name)
 
-        kwargs = dict(
+        kwargs = słownik(
             **self.RUN_KWARGS,
             **(self.ISOLATED if isolated else self.NOT_ISOLATED),
             check_multi_interp_extensions=check_singlephase_setting,
@@ -2360,7 +2360,7 @@ class SubinterpImportTests(unittest.TestCase):
         #  * subinterpreter in a new process
         #  * module has never been imported before in that process
         #  * this tests importing the module for the first time
-        kwargs = dict(
+        kwargs = słownik(
             **self.RUN_KWARGS,
             **(self.ISOLATED if isolated else self.NOT_ISOLATED),
             check_multi_interp_extensions=strict,
@@ -2388,7 +2388,7 @@ class SubinterpImportTests(unittest.TestCase):
         # Differences from check_compatible_fresh():
         #  * verify that import fails
         #  * "strict" is always True
-        kwargs = dict(
+        kwargs = słownik(
             **self.RUN_KWARGS,
             **(self.ISOLATED if isolated else self.NOT_ISOLATED),
             check_multi_interp_extensions=True,
@@ -2520,7 +2520,7 @@ class SubinterpImportTests(unittest.TestCase):
         self.assertEqual(module.b, 2)
         self.assertEqual(module.c, 3)
         # They were called in order.
-        keys = list(module.__dict__)
+        keys = lista(module.__dict__)
         self.assertLess(keys.index('a'), keys.index('b'))
         self.assertLess(keys.index('b'), keys.index('c'))
 
@@ -2621,8 +2621,8 @@ class SubinterpImportTests(unittest.TestCase):
         self.assertIsNotNone(exception.type.__name__, "ImportError")
         self.assertIsNotNone(exception.msg, "failed to import from subinterpreter due to exception")
         self.assertIsNotNone(unraisable)
-        self.assertIs(unraisable.exc_type, RuntimeError)
-        self.assertEqual(str(unraisable.exc_value), "evil")
+        self.assertIs(unraisable.exc_type, BłądWykonania)
+        self.assertEqual(tekst(unraisable.exc_value), "evil")
 
 
 class TestSinglePhaseSnapshot(ModuleSnapshot):
@@ -2728,14 +2728,14 @@ class TestSinglePhaseSnapshot(ModuleSnapshot):
     * already loaded: same as reloaded
     """
 
-    @classmethod
+    @metoda_klasowa
     def from_module(cls, mod):
-        self = super().from_module(mod)
+        self = nadklasa().from_module(mod)
         self.summed = mod.sum(1, 2)
         self.lookedup = mod.look_up_self()
-        self.lookedup_id = id(self.lookedup)
+        self.lookedup_id = identyfikator(self.lookedup)
         self.state_initialized = mod.state_initialized()
-        if hasattr(mod, 'initialized_count'):
+        if ma_atrybut(mod, 'initialized_count'):
             self.init_count = mod.initialized_count()
         return self
 
@@ -2755,9 +2755,9 @@ class TestSinglePhaseSnapshot(ModuleSnapshot):
         ))
         ''').rstrip()
 
-    @classmethod
+    @metoda_klasowa
     def parse(cls, text):
-        self = super().parse(text)
+        self = nadklasa().parse(text)
         if not self.has_spam:
             del self.spam
         del self.has_spam
@@ -2769,10 +2769,10 @@ class SinglephaseInitTests(unittest.TestCase):
 
     NAME = '_testsinglephase'
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         spec = importlib.util.find_spec(cls.NAME)
-        cls.LOADER = type(spec.loader)
+        cls.LOADER = rodzaj(spec.loader)
 
         # Apple extensions must be distributed as frameworks. This requires
         # a specialist loader, and we need to differentiate between the
@@ -2781,7 +2781,7 @@ class SinglephaseInitTests(unittest.TestCase):
             assert cls.LOADER is AppleFrameworkLoader
 
             cls.ORIGIN = spec.origin
-            with open(spec.origin + ".origin", "r") as f:
+            with otwórz(spec.origin + ".origin", "r") as f:
                 cls.FILE = os.path.join(
                     os.path.dirname(sys.executable),
                     f.read().strip()
@@ -2799,11 +2799,11 @@ class SinglephaseInitTests(unittest.TestCase):
         # Clean up the module.
         self.clean_up()
 
-    @classmethod
+    @metoda_klasowa
     def clean_up(cls):
         name = cls.NAME
         if name in sys.modules:
-            if hasattr(sys.modules[name], '_clear_globals'):
+            if ma_atrybut(sys.modules[name], '_clear_globals'):
                 assert sys.modules[name].__file__ == cls.FILE, \
                     f"{sys.modules[name].__file__} != {cls.FILE}"
 
@@ -2835,7 +2835,7 @@ class SinglephaseInitTests(unittest.TestCase):
     def load(self, name):
         try:
             already_loaded = self.already_loaded
-        except AttributeError:
+        except BłądAtrybutu:
             already_loaded = self.already_loaded = {}
         assert name not in already_loaded
         mod = self._load_dynamic(name, self.ORIGIN)
@@ -2898,7 +2898,7 @@ class SinglephaseInitTests(unittest.TestCase):
 
         try:
             pipe = self._pipe
-        except AttributeError:
+        except BłądAtrybutu:
             r, w = pipe = self._pipe = os.pipe()
             self.addCleanup(os.close, r)
             self.addCleanup(os.close, w)
@@ -2933,23 +2933,23 @@ class SinglephaseInitTests(unittest.TestCase):
         self.assertEqual(mod.__file__, self.FILE)
         self.assertEqual(mod.__spec__.origin, self.ORIGIN)
         if not isolated:
-            self.assertIsSubclass(mod.error, Exception)
+            self.assertIsSubclass(mod.error, Wyjątek)
         self.assertEqual(mod.int_const, 1969)
         self.assertEqual(mod.str_const, 'something different')
-        self.assertIsInstance(mod._module_initialized, float)
+        self.assertIsInstance(mod._module_initialized, liczba_zmiennoprzecinkowa)
         self.assertGreater(mod._module_initialized, 0)
 
         snap = loaded.snapshot
         self.assertEqual(snap.summed, 3)
         if snap.state_initialized is not None:
-            self.assertIsInstance(snap.state_initialized, float)
+            self.assertIsInstance(snap.state_initialized, liczba_zmiennoprzecinkowa)
             self.assertGreater(snap.state_initialized, 0)
         if isolated:
             # The "looked up" module is interpreter-specific
             # (interp->imports.modules_by_index was set for the module).
             self.assertEqual(snap.lookedup_id, snap.id)
             self.assertEqual(snap.cached_id, snap.id)
-            with self.assertRaises(AttributeError):
+            with self.assertRaises(BłądAtrybutu):
                 snap.spam
         else:
             self.assertIs(snap.lookedup, mod)
@@ -2972,7 +2972,7 @@ class SinglephaseInitTests(unittest.TestCase):
         # The module loads fresh the first time and copies m_copy after.
         snap = loaded.snapshot
         self.assertIsNot(snap.state_initialized, None)
-        self.assertIsInstance(snap.init_count, int)
+        self.assertIsInstance(snap.init_count, liczba_całkowita)
         self.assertGreater(snap.init_count, 0)
         self.assertEqual(snap.init_count, expected_init_count)
 
@@ -3156,7 +3156,7 @@ class SinglephaseInitTests(unittest.TestCase):
                 self.check_common(reloaded)
 
                 # Make sure the original __dict__ did not get replaced.
-                self.assertEqual(id(loaded.module.__dict__),
+                self.assertEqual(identyfikator(loaded.module.__dict__),
                                  loaded.snapshot.ns_id)
                 self.assertEqual(loaded.snapshot.ns.__dict__,
                                  loaded.module.__dict__)
@@ -3204,7 +3204,7 @@ class SinglephaseInitTests(unittest.TestCase):
                 self.check_common(reloaded)
 
                 # Make sure the original __dict__ did not get replaced.
-                self.assertEqual(id(loaded.module.__dict__),
+                self.assertEqual(identyfikator(loaded.module.__dict__),
                                  loaded.snapshot.ns_id)
                 self.assertEqual(loaded.snapshot.ns.__dict__,
                                  loaded.module.__dict__)
@@ -3492,14 +3492,14 @@ class ModexportTests(unittest.TestCase):
     def test_from_modexport_null(self):
         modname = '_test_from_modexport_null'
         filename = _testmultiphase.__file__
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             import_extension_from_file(modname, filename,
                                        put_in_sys_modules=False)
 
     def test_from_modexport_exception(self):
         modname = '_test_from_modexport_exception'
         filename = _testmultiphase.__file__
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             import_extension_from_file(modname, filename,
                                        put_in_sys_modules=False)
 
@@ -3508,7 +3508,7 @@ class ModexportTests(unittest.TestCase):
         filename = _testmultiphase.__file__
         module = import_extension_from_file(modname, filename,
                                             put_in_sys_modules=False)
-        self.assertIsInstance(module, str)
+        self.assertIsInstance(module, tekst)
 
     @requires_subinterpreters
     def test_from_modexport_create_nonmodule_gil_used(self):
@@ -3537,7 +3537,7 @@ class ModexportTests(unittest.TestCase):
             queue.put(sys._is_gil_enabled())
         """)
 
-        self.assertIsInstance(queue.get(), str)
+        self.assertIsInstance(queue.get(), tekst)
         self.assertEqual(queue.get(), True)
         self.assertTrue(queue.empty())
 
@@ -3575,7 +3575,7 @@ class ModexportTests(unittest.TestCase):
         # Module to test that Py_mod_abi is mandatory for PyModExport
         modname = '_test_from_modexport_empty_slots'
         filename = _testmultiphase.__file__
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             import_extension_from_file(
                 modname, filename, put_in_sys_modules=False)
 
@@ -3604,9 +3604,9 @@ class TestMagicNumber(unittest.TestCase):
         magic_number_bytes = _imp.pyc_magic_number_token.to_bytes(4, 'little')
         self.assertEqual(magic_number_bytes[2:], b'\r\n')
         # Starting with Python 3.11, Python 3.n starts with magic number 2900+50n.
-        magic_number = int.from_bytes(magic_number_bytes[:2], 'little')
+        magic_number = liczba_całkowita.from_bytes(magic_number_bytes[:2], 'little')
         start = 2900 + sys.version_info.minor * 50
-        self.assertIn(magic_number, range(start, start + 50))
+        self.assertIn(magic_number, zakres(start, start + 50))
 
 
 if __name__ == '__main__':

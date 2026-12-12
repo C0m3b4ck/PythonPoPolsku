@@ -31,19 +31,19 @@ from test.support import Py_GIL_DISABLED
 from test.support.script_helper import assert_python_failure, assert_python_ok, run_python_until_end
 try:
     import _posixsubprocess
-except ImportError:
+except BłądImportu:
     _posixsubprocess = None
 try:
     import _testmultiphase
-except ImportError:
+except BłądImportu:
     _testmultiphase = None
 try:
     import _testsinglephase
-except ImportError:
+except BłądImportu:
     _testsinglephase = None
 try:
     import _interpreters
-except ModuleNotFoundError:
+except NieZnalezionoModułu:
     _interpreters = None
 
 # Skip this test if the _testcapi module isn't available.
@@ -85,14 +85,14 @@ class CAPITest(unittest.TestCase):
 
     def test_instancemethod(self):
         inst = InstanceMethod()
-        self.assertEqual(id(inst), inst.id())
+        self.assertEqual(identyfikator(inst), inst.id())
         self.assertTrue(inst.testfunction() is inst)
         self.assertEqual(inst.testfunction.__doc__, testfunction.__doc__)
         self.assertEqual(InstanceMethod.testfunction.__doc__, testfunction.__doc__)
 
         InstanceMethod.testfunction.attribute = "test"
         self.assertEqual(testfunction.attribute, "test")
-        self.assertRaises(AttributeError, setattr, inst.testfunction, "attribute", "test")
+        self.assertRaises(BłądAtrybutu, ustaw_atrybut, inst.testfunction, "attribute", "test")
 
     @support.requires_subprocess()
     def test_no_FatalError_infinite_loop(self):
@@ -123,34 +123,34 @@ class CAPITest(unittest.TestCase):
         self.assertStartsWith(err.rstrip(), msg)
 
     def test_memoryview_from_NULL_pointer(self):
-        self.assertRaises(ValueError, _testcapi.make_memoryview_from_NULL_pointer)
+        self.assertRaises(BłądWartości, _testcapi.make_memoryview_from_NULL_pointer)
 
     @unittest.skipUnless(_posixsubprocess, '_posixsubprocess required for this test.')
     def test_seq_bytes_to_charp_array(self):
         # Issue #15732: crash in _PySequence_BytesToCharpArray()
-        class Z(object):
+        class Z(obiekt):
             def __len__(self):
                 return 1
-        with self.assertRaisesRegex(TypeError, 'indexing'):
+        with self.assertRaisesRegex(BłądTypu, 'indexing'):
             _posixsubprocess.fork_exec(
                           1,Z(),True,(1, 2),5,6,7,8,9,10,11,12,13,14,True,True,17,False,19,20,21,22)
         # Issue #15736: overflow in _PySequence_BytesToCharpArray()
-        class Z(object):
+        class Z(obiekt):
             def __len__(self):
                 return sys.maxsize
             def __getitem__(self, i):
                 return b'x'
-        self.assertRaises(MemoryError, _posixsubprocess.fork_exec,
+        self.assertRaises(BłądPamięci, _posixsubprocess.fork_exec,
                           1,Z(),True,(1, 2),5,6,7,8,9,10,11,12,13,14,True,True,17,False,19,20,21,22)
 
     @unittest.skipUnless(_posixsubprocess, '_posixsubprocess required for this test.')
     def test_subprocess_fork_exec(self):
-        class Z(object):
+        class Z(obiekt):
             def __len__(self):
                 return 1
 
         # Issue #15738: crash in subprocess_fork_exec()
-        self.assertRaises(TypeError, _posixsubprocess.fork_exec,
+        self.assertRaises(BłądTypu, _posixsubprocess.fork_exec,
                           Z(),[b'1'],True,(1, 2),5,6,7,8,9,10,11,12,13,14,True,True,17,False,19,20,21,22)
 
     @unittest.skipIf(MISSING_C_DOCSTRINGS,
@@ -243,9 +243,9 @@ class CAPITest(unittest.TestCase):
                 CURRENT_THREAD_REGEX +
                 r'  File .*", line 6 in <module>\n')
         else:
-            with self.assertRaises(SystemError) as cm:
+            with self.assertRaises(BłądSystemowy) as cm:
                 _testcapi.return_null_without_error()
-            self.assertRegex(str(cm.exception),
+            self.assertRegex(tekst(cm.exception),
                              'return_null_without_error.* '
                              'returned NULL without setting an exception')
 
@@ -277,9 +277,9 @@ class CAPITest(unittest.TestCase):
                     CURRENT_THREAD_REGEX +
                     r'  File .*, line 6 in <module>\n')
         else:
-            with self.assertRaises(SystemError) as cm:
+            with self.assertRaises(BłądSystemowy) as cm:
                 _testcapi.return_result_with_error()
-            self.assertRegex(str(cm.exception),
+            self.assertRegex(tekst(cm.exception),
                              'return_result_with_error.* '
                              'returned a result with an exception set')
 
@@ -324,7 +324,7 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(buildvalue('O', 1), 1)
         self.assertEqual(buildvalue('(O)', 1), (1,))
         self.assertEqual(buildvalue('[O]', 1), [1])
-        self.assertRaises(SystemError, buildvalue, '{O}', 1)
+        self.assertRaises(BłądSystemowy, buildvalue, '{O}', 1)
         self.assertEqual(buildvalue('OO', 1, 2), (1, 2))
         self.assertEqual(buildvalue('(OO)', 1, 2), (1, 2))
         self.assertEqual(buildvalue('[OO]', 1, 2), [1, 2])
@@ -356,18 +356,18 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(buildvalue(' { O O O O } ', 1, 2, 3, 4), {1: 2, 3: 4})
         self.assertEqual(buildvalue('\t{\tO\tO\tO\tO\t}\t', 1, 2, 3, 4), {1: 2, 3: 4})
 
-        self.assertRaises(SystemError, buildvalue, 'O', NULL)
-        self.assertRaises(SystemError, buildvalue, '(O)', NULL)
-        self.assertRaises(SystemError, buildvalue, '[O]', NULL)
-        self.assertRaises(SystemError, buildvalue, '{O}', NULL)
-        self.assertRaises(SystemError, buildvalue, 'OO', 1, NULL)
-        self.assertRaises(SystemError, buildvalue, 'OO', NULL, 2)
-        self.assertRaises(SystemError, buildvalue, '(OO)', 1, NULL)
-        self.assertRaises(SystemError, buildvalue, '(OO)', NULL, 2)
-        self.assertRaises(SystemError, buildvalue, '[OO]', 1, NULL)
-        self.assertRaises(SystemError, buildvalue, '[OO]', NULL, 2)
-        self.assertRaises(SystemError, buildvalue, '{OO}', 1, NULL)
-        self.assertRaises(SystemError, buildvalue, '{OO}', NULL, 2)
+        self.assertRaises(BłądSystemowy, buildvalue, 'O', NULL)
+        self.assertRaises(BłądSystemowy, buildvalue, '(O)', NULL)
+        self.assertRaises(BłądSystemowy, buildvalue, '[O]', NULL)
+        self.assertRaises(BłądSystemowy, buildvalue, '{O}', NULL)
+        self.assertRaises(BłądSystemowy, buildvalue, 'OO', 1, NULL)
+        self.assertRaises(BłądSystemowy, buildvalue, 'OO', NULL, 2)
+        self.assertRaises(BłądSystemowy, buildvalue, '(OO)', 1, NULL)
+        self.assertRaises(BłądSystemowy, buildvalue, '(OO)', NULL, 2)
+        self.assertRaises(BłądSystemowy, buildvalue, '[OO]', 1, NULL)
+        self.assertRaises(BłądSystemowy, buildvalue, '[OO]', NULL, 2)
+        self.assertRaises(BłądSystemowy, buildvalue, '{OO}', 1, NULL)
+        self.assertRaises(BłądSystemowy, buildvalue, '{OO}', NULL, 2)
 
     def test_buildvalue_ints(self):
         # Test Py_BuildValue() with integer arguments
@@ -385,21 +385,21 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(buildvalue('b', -128), -128)
         self.assertEqual(buildvalue('B', 255), 255)
 
-        self.assertEqual(buildvalue('c', ord('A')), b'A')
+        self.assertEqual(buildvalue('c', kod_znaku('A')), b'A')
         self.assertEqual(buildvalue('c', 255), b'\xff')
         self.assertEqual(buildvalue('c', 256), b'\x00')
         self.assertEqual(buildvalue('c', -1), b'\xff')
 
-        self.assertEqual(buildvalue('C', 255), chr(255))
-        self.assertEqual(buildvalue('C', 256), chr(256))
-        self.assertEqual(buildvalue('C', sys.maxunicode), chr(sys.maxunicode))
-        self.assertRaises(ValueError, buildvalue, 'C', -1)
-        self.assertRaises(ValueError, buildvalue, 'C', sys.maxunicode+1)
+        self.assertEqual(buildvalue('C', 255), znak(255))
+        self.assertEqual(buildvalue('C', 256), znak(256))
+        self.assertEqual(buildvalue('C', sys.maxunicode), znak(sys.maxunicode))
+        self.assertRaises(BłądWartości, buildvalue, 'C', -1)
+        self.assertRaises(BłądWartości, buildvalue, 'C', sys.maxunicode+1)
 
         # gh-84489
-        self.assertRaises(ValueError, buildvalue, '(C )i', -1, 2)
-        self.assertRaises(ValueError, buildvalue, '[C ]i', -1, 2)
-        self.assertRaises(ValueError, buildvalue, '{Ci }i', -1, 2, 3)
+        self.assertRaises(BłądWartości, buildvalue, '(C )i', -1, 2)
+        self.assertRaises(BłądWartości, buildvalue, '[C ]i', -1, 2)
+        self.assertRaises(BłądWartości, buildvalue, '{Ci }i', -1, 2, 3)
 
     def test_buildvalue_N(self):
         _testcapi.test_buildvalue_N()
@@ -409,14 +409,14 @@ class CAPITest(unittest.TestCase):
         # activated when its tp_dealloc is being called by a subclass
         from _testcapi import MyList
         L = None
-        for i in range(100):
+        for i in zakres(100):
             L = MyList((L,))
 
     @support.requires_resource('cpu')
     @support.skip_emscripten_stack_overflow()
     @support.skip_wasi_stack_overflow()
     def test_trashcan_python_class1(self):
-        self.do_test_trashcan_python_class(list)
+        self.do_test_trashcan_python_class(lista)
 
     @support.requires_resource('cpu')
     @support.skip_emscripten_stack_overflow()
@@ -435,7 +435,7 @@ class CAPITest(unittest.TestCase):
             num = 0
             def __init__(self, *args):
                 __class__.num += 1
-                super().__init__(*args)
+                nadklasa().__init__(*args)
             def __del__(self):
                 __class__.num -= 1
 
@@ -443,7 +443,7 @@ class CAPITest(unittest.TestCase):
             L = None
             # We need in the order of 2**20 iterations here such that a
             # typical 8MB stack would overflow without the trashcan.
-            for i in range(2**20):
+            for i in zakres(2**20):
                 L = PyList((L,))
                 L.attr = i
             if parity:
@@ -466,7 +466,7 @@ class CAPITest(unittest.TestCase):
         class HeapGcCTypeSubclass(_testcapi.HeapGcCType):
             def __init__(self):
                 self.value2 = 20
-                super().__init__()
+                nadklasa().__init__()
 
         subclass_instance = HeapGcCTypeSubclass()
         type_refcnt = sys.getrefcount(HeapGcCTypeSubclass)
@@ -483,11 +483,11 @@ class CAPITest(unittest.TestCase):
         class A(_testcapi.HeapGcCType):
             def __init__(self):
                 self.value2 = 20
-                super().__init__()
+                nadklasa().__init__()
 
         class B(A):
             def __init__(self):
-                super().__init__()
+                nadklasa().__init__()
 
             def __del__(self):
                 self.__class__ = A
@@ -612,7 +612,7 @@ class CAPITest(unittest.TestCase):
 
     def test_heaptype_with_buffer(self):
         inst = _testcapi.HeapCTypeWithBuffer()
-        b = bytes(inst)
+        b = bajty(inst)
         self.assertEqual(b, b"1234")
 
     def test_c_subclass_of_heap_ctype_with_tpdealloc_decrefs_once(self):
@@ -691,41 +691,41 @@ class CAPITest(unittest.TestCase):
 
     def test_heaptype_with_custom_metaclass(self):
         metaclass = _testcapi.HeapCTypeMetaclass
-        self.assertIsSubclass(metaclass, type)
+        self.assertIsSubclass(metaclass, rodzaj)
 
         # Class creation from C
         t = _testcapi.pytype_fromspec_meta(metaclass)
-        self.assertIsInstance(t, type)
+        self.assertIsInstance(t, rodzaj)
         self.assertEqual(t.__name__, "HeapCTypeViaMetaclass")
-        self.assertIs(type(t), metaclass)
+        self.assertIs(rodzaj(t), metaclass)
 
         # Class creation from Python
         t = metaclass("PyClassViaMetaclass", (), {})
-        self.assertIsInstance(t, type)
+        self.assertIsInstance(t, rodzaj)
         self.assertEqual(t.__name__, "PyClassViaMetaclass")
 
     def test_heaptype_with_custom_metaclass_null_new(self):
         metaclass = _testcapi.HeapCTypeMetaclassNullNew
 
-        self.assertIsSubclass(metaclass, type)
+        self.assertIsSubclass(metaclass, rodzaj)
 
         # Class creation from C
         t = _testcapi.pytype_fromspec_meta(metaclass)
-        self.assertIsInstance(t, type)
+        self.assertIsInstance(t, rodzaj)
         self.assertEqual(t.__name__, "HeapCTypeViaMetaclass")
-        self.assertIs(type(t), metaclass)
+        self.assertIs(rodzaj(t), metaclass)
 
         # Class creation from Python
-        with self.assertRaisesRegex(TypeError, "cannot create .* instances"):
+        with self.assertRaisesRegex(BłądTypu, "cannot create .* instances"):
             metaclass("PyClassViaMetaclass", (), {})
 
     def test_heaptype_with_custom_metaclass_custom_new(self):
         metaclass = _testcapi.HeapCTypeMetaclassCustomNew
 
-        self.assertIsSubclass(_testcapi.HeapCTypeMetaclassCustomNew, type)
+        self.assertIsSubclass(_testcapi.HeapCTypeMetaclassCustomNew, rodzaj)
 
         msg = "Metaclasses with custom tp_new are not supported."
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             t = _testcapi.pytype_fromspec_meta(metaclass)
 
     def test_heaptype_base_with_custom_metaclass(self):
@@ -736,7 +736,7 @@ class CAPITest(unittest.TestCase):
 
         # Class creation from C
         msg = "Metaclasses with custom tp_new are not supported."
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             sub = _testcapi.make_type_with_base(Base)
 
     def test_heaptype_with_tp_vectorcall(self):
@@ -754,10 +754,10 @@ class CAPITest(unittest.TestCase):
                              _testlimitedcapi.HeapCTypeWithRelativeDict):
                 with self.subTest(weakref_cls=weakref_cls, dict_cls=dict_cls):
 
-                    with self.assertRaises(TypeError):
+                    with self.assertRaises(BłądTypu):
                         class Both1(weakref_cls, dict_cls):
                             pass
-                    with self.assertRaises(TypeError):
+                    with self.assertRaises(BłądTypu):
                         class Both2(dict_cls, weakref_cls):
                             pass
 
@@ -768,26 +768,26 @@ class CAPITest(unittest.TestCase):
                                 _testlimitedcapi.HeapCTypeWithRelativeWeakref):
                 with self.subTest(dict_cls=dict_cls, weakref_cls=weakref_cls):
 
-                    with self.assertRaises(TypeError):
-                        class C1(dict_cls, list):
+                    with self.assertRaises(BłądTypu):
+                        class C1(dict_cls, lista):
                             pass
 
-                    with self.assertRaises(TypeError):
-                        class C2(weakref_cls, list):
+                    with self.assertRaises(BłądTypu):
+                        class C2(weakref_cls, lista):
                             pass
 
-                    class C3(_testcapi.HeapCTypeWithManagedDict, list):
+                    class C3(_testcapi.HeapCTypeWithManagedDict, lista):
                         pass
-                    class C4(_testcapi.HeapCTypeWithManagedWeakref, list):
+                    class C4(_testcapi.HeapCTypeWithManagedWeakref, lista):
                         pass
 
                     inst = C3()
                     inst.append(0)
-                    str(inst.__dict__)
+                    tekst(inst.__dict__)
 
                     inst = C4()
                     inst.append(0)
-                    str(inst.__weakref__)
+                    tekst(inst.__weakref__)
 
                     for cls in (_testcapi.HeapCTypeWithManagedDict,
                                 _testcapi.HeapCTypeWithManagedWeakref):
@@ -800,15 +800,15 @@ class CAPITest(unittest.TestCase):
                             pass
 
     def test_pytype_fromspec_with_repeated_slots(self):
-        for variant in range(2):
+        for variant in zakres(2):
             with self.subTest(variant=variant):
-                with self.assertRaises(SystemError):
+                with self.assertRaises(BłądSystemowy):
                     _testcapi.create_type_from_repeated_slots(variant)
 
     def test_immutable_type_with_mutable_base(self):
         class MutableBase: ...
 
-        with self.assertRaisesRegex(TypeError, 'Creating immutable type'):
+        with self.assertRaisesRegex(BłądTypu, 'Creating immutable type'):
             _testcapi.make_immutable_type_with_base(MutableBase)
 
     def test_pynumber_tobase(self):
@@ -835,11 +835,11 @@ class CAPITest(unittest.TestCase):
                 self.assertEqual(pynumber_tobase(large_number, base), large_target)
                 self.assertEqual(pynumber_tobase(-large_number, base), '-' + large_target)
                 self.assertEqual(pynumber_tobase(IDX(large_number), base), large_target)
-        self.assertRaises(TypeError, pynumber_tobase, IDX(123.0), 10)
-        self.assertRaises(TypeError, pynumber_tobase, IDX('123'), 10)
-        self.assertRaises(TypeError, pynumber_tobase, 123.0, 10)
-        self.assertRaises(TypeError, pynumber_tobase, '123', 10)
-        self.assertRaises(SystemError, pynumber_tobase, 123, 0)
+        self.assertRaises(BłądTypu, pynumber_tobase, IDX(123.0), 10)
+        self.assertRaises(BłądTypu, pynumber_tobase, IDX('123'), 10)
+        self.assertRaises(BłądTypu, pynumber_tobase, 123.0, 10)
+        self.assertRaises(BłądTypu, pynumber_tobase, '123', 10)
+        self.assertRaises(BłądSystemowy, pynumber_tobase, 123, 0)
 
     def test_pyobject_repr_from_null(self):
         s = _testcapi.pyobject_repr_from_null()
@@ -858,7 +858,7 @@ class CAPITest(unittest.TestCase):
         _compile = _testcapi.Py_CompileString
         code = b"# -*- coding: latin1 -*-\nprint('\xc2\xa4')\n"
         result = _compile(code)
-        expected = compile(code, "<string>", "exec")
+        expected = skompiluj(code, "<string>", "exec")
         self.assertEqual(result.co_consts, expected.co_consts)
 
     def test_export_symbols(self):
@@ -869,7 +869,7 @@ class CAPITest(unittest.TestCase):
         names = []
 
         # Test if the PY_HAVE_THREAD_NATIVE_ID macro is defined
-        if hasattr(_thread, 'get_native_id'):
+        if ma_atrybut(_thread, 'get_native_id'):
             names.append('PyThread_get_thread_native_id')
 
         # Python/frozenmain.c fails to build on Windows when the symbols are
@@ -918,12 +918,12 @@ class CAPITest(unittest.TestCase):
 
     def test_tp_bases_slot(self):
         cls = _testcapi.HeapCTypeWithBasesSlot
-        self.assertEqual(cls.__bases__, (int,))
-        self.assertEqual(cls.__base__, int)
+        self.assertEqual(cls.__bases__, (liczba_całkowita,))
+        self.assertEqual(cls.__base__, liczba_całkowita)
 
     def test_tp_bases_slot_none(self):
         self.assertRaisesRegex(
-            TypeError,
+            BłądTypu,
             "bases must be types",
             _testcapi.create_heapctype_with_none_bases_slot
         )
@@ -956,7 +956,7 @@ class TestHeapTypeRelative(unittest.TestCase):
                     (data_offset + data_size, 'end of reserved subcls data'),
                     (Sub.__basicsize__, 'end of object'),
                 ]
-                ordered_offsets = sorted(offsets, key=operator.itemgetter(0))
+                ordered_offsets = posortuj(offsets, key=operator.itemgetter(0))
                 self.assertEqual(
                     offsets, ordered_offsets,
                     msg=f'Offsets not in expected order, got: {ordered_offsets}')
@@ -972,13 +972,13 @@ class TestHeapTypeRelative(unittest.TestCase):
             self.assertEqual(data_offset % _testlimitedcapi.ALIGNOF_MAX_ALIGN_T, 0)
             self.assertEqual(data_size % _testlimitedcapi.ALIGNOF_MAX_ALIGN_T, 0)
 
-        sizes = sorted({0, 1, 2, 3, 4, 7, 8, 123,
-                        object.__basicsize__,
-                        object.__basicsize__-1,
-                        object.__basicsize__+1})
+        sizes = posortuj({0, 1, 2, 3, 4, 7, 8, 123,
+                        obiekt.__basicsize__,
+                        obiekt.__basicsize__-1,
+                        obiekt.__basicsize__+1})
         for extra_base_size in sizes:
             for extra_size in sizes:
-                args = dict(extra_base_size=extra_base_size,
+                args = słownik(extra_base_size=extra_base_size,
                             extra_size=extra_size)
                 with self.subTest(**args):
                     check(**args)
@@ -986,14 +986,14 @@ class TestHeapTypeRelative(unittest.TestCase):
     def test_HeapCCollection(self):
         """Make sure HeapCCollection works properly by itself"""
         collection = _testcapi.HeapCCollection(1, 2, 3)
-        self.assertEqual(list(collection), [1, 2, 3])
+        self.assertEqual(lista(collection), [1, 2, 3])
 
     def test_heaptype_inherit_itemsize(self):
         """Test HeapCCollection subclasses work properly"""
-        sizes = sorted({0, 1, 2, 3, 4, 7, 8, 123,
-                        object.__basicsize__,
-                        object.__basicsize__-1,
-                        object.__basicsize__+1})
+        sizes = posortuj({0, 1, 2, 3, 4, 7, 8, 123,
+                        obiekt.__basicsize__,
+                        obiekt.__basicsize__-1,
+                        obiekt.__basicsize__+1})
         for extra_size in sizes:
             with self.subTest(extra_size=extra_size):
                 Sub = _testlimitedcapi.subclass_var_heaptype(
@@ -1001,23 +1001,23 @@ class TestHeapTypeRelative(unittest.TestCase):
                 collection = Sub(1, 2, 3)
                 collection.set_data_to_3s()
 
-                self.assertEqual(list(collection), [1, 2, 3])
+                self.assertEqual(lista(collection), [1, 2, 3])
                 mem = collection.get_data()
-                self.assertGreaterEqual(len(mem), extra_size)
-                self.assertTrue(set(mem) <= {3}, f'got {mem!r}')
+                self.assertGreaterEqual(długość(mem), extra_size)
+                self.assertTrue(zbiór(mem) <= {3}, f'got {mem!r}')
 
     def test_heaptype_invalid_inheritance(self):
-        with self.assertRaises(SystemError,
+        with self.assertRaises(BłądSystemowy,
                                msg="Cannot extend variable-size class without "
                                + "Py_TPFLAGS_ITEMS_AT_END"):
-            _testlimitedcapi.subclass_heaptype(int, -8, 0)
+            _testlimitedcapi.subclass_heaptype(liczba_całkowita, -8, 0)
 
     def test_heaptype_relative_members(self):
         """Test HeapCCollection subclasses work properly"""
-        sizes = sorted({0, 1, 2, 3, 4, 7, 8, 123,
-                        object.__basicsize__,
-                        object.__basicsize__-1,
-                        object.__basicsize__+1})
+        sizes = posortuj({0, 1, 2, 3, 4, 7, 8, 123,
+                        obiekt.__basicsize__,
+                        obiekt.__basicsize__-1,
+                        obiekt.__basicsize__+1})
         for extra_base_size in sizes:
             for extra_size in sizes:
                 for offset in sizes:
@@ -1036,51 +1036,51 @@ class TestHeapTypeRelative(unittest.TestCase):
                             self.assertEqual(instance.get_memb(), 14)
                             self.assertGreaterEqual(instance.get_memb_offset(), Base.__basicsize__)
                             self.assertLess(instance.get_memb_offset(), Sub.__basicsize__)
-                            with self.assertRaises(SystemError):
+                            with self.assertRaises(BłądSystemowy):
                                 instance.get_memb_relative()
-                            with self.assertRaises(SystemError):
+                            with self.assertRaises(BłądSystemowy):
                                 instance.set_memb_relative(0)
                         else:
-                            with self.assertRaises(SystemError):
+                            with self.assertRaises(BłądSystemowy):
                                 Sub = _testlimitedcapi.make_heaptype_with_member(
                                     extra_base_size, -extra_size, offset, True)
-                        with self.assertRaises(SystemError):
+                        with self.assertRaises(BłądSystemowy):
                             Sub = _testlimitedcapi.make_heaptype_with_member(
                                 extra_base_size, extra_size, offset, True)
                 with self.subTest(extra_base_size=extra_base_size, extra_size=extra_size):
-                    with self.assertRaises(SystemError):
+                    with self.assertRaises(BłądSystemowy):
                         Sub = _testlimitedcapi.make_heaptype_with_member(
                             extra_base_size, -extra_size, -1, True)
 
     def test_heaptype_relative_members_errors(self):
         with self.assertRaisesRegex(
-                SystemError,
+                BłądSystemowy,
                 r"With Py_RELATIVE_OFFSET, basicsize must be extended"):
             _testlimitedcapi.make_heaptype_with_member(0, 1234, 0, True)
         with self.assertRaisesRegex(
-                SystemError, r"Member offset out of range \(0\.\.extra_basicsize\)"):
+                BłądSystemowy, r"Member offset out of range \(0\.\.extra_basicsize\)"):
             _testlimitedcapi.make_heaptype_with_member(0, -8, 1234, True)
         with self.assertRaisesRegex(
-                SystemError, r"Member offset must not be negative"):
+                BłądSystemowy, r"Member offset must not be negative"):
             _testlimitedcapi.make_heaptype_with_member(0, -8, -1, True)
 
         Sub = _testlimitedcapi.make_heaptype_with_member(0, -8, 0, True)
         instance = Sub()
         with self.assertRaisesRegex(
-                SystemError, r"PyMember_GetOne used with Py_RELATIVE_OFFSET"):
+                BłądSystemowy, r"PyMember_GetOne used with Py_RELATIVE_OFFSET"):
             instance.get_memb_relative()
         with self.assertRaisesRegex(
-                SystemError, r"PyMember_SetOne used with Py_RELATIVE_OFFSET"):
+                BłądSystemowy, r"PyMember_SetOne used with Py_RELATIVE_OFFSET"):
             instance.set_memb_relative(0)
 
     def test_heaptype_relative_special_members_errors(self):
         for member_name in "__vectorcalloffset__", "__dictoffset__", "__weaklistoffset__":
             with self.subTest(member_name=member_name):
                 with self.assertRaisesRegex(
-                        SystemError,
+                        BłądSystemowy,
                         r"With Py_RELATIVE_OFFSET, basicsize must be extended"):
                     _testlimitedcapi.make_heaptype_with_member(
-                        basicsize=sys.getsizeof(object()) + 100,
+                        basicsize=sys.getsizeof(obiekt()) + 100,
                         add_relative_flag=True,
                         member_name=member_name,
                         member_offset=0,
@@ -1088,7 +1088,7 @@ class TestHeapTypeRelative(unittest.TestCase):
                         member_flags=_testlimitedcapi.Py_READONLY,
                         )
                 with self.assertRaisesRegex(
-                        SystemError,
+                        BłądSystemowy,
                         r"Member offset must not be negative"):
                     _testlimitedcapi.make_heaptype_with_member(
                         basicsize=-8,
@@ -1099,7 +1099,7 @@ class TestHeapTypeRelative(unittest.TestCase):
                         member_flags=_testlimitedcapi.Py_READONLY,
                         )
                 with self.assertRaisesRegex(
-                        SystemError,
+                        BłądSystemowy,
                         r"Member offset out of range \(0\.\.extra_basicsize\)"):
                     _testlimitedcapi.make_heaptype_with_member(
                         basicsize=-8,
@@ -1110,7 +1110,7 @@ class TestHeapTypeRelative(unittest.TestCase):
                         member_flags=_testlimitedcapi.Py_READONLY,
                         )
                 with self.assertRaisesRegex(
-                        SystemError,
+                        BłądSystemowy,
                         r"type of %s must be Py_T_PYSSIZET" % member_name):
                     _testlimitedcapi.make_heaptype_with_member(
                         basicsize=-100,
@@ -1120,7 +1120,7 @@ class TestHeapTypeRelative(unittest.TestCase):
                         member_flags=_testlimitedcapi.Py_READONLY,
                         )
                 with self.assertRaisesRegex(
-                        SystemError,
+                        BłądSystemowy,
                         r"flags for %s must be " % member_name):
                     _testlimitedcapi.make_heaptype_with_member(
                         basicsize=-100,
@@ -1133,10 +1133,10 @@ class TestHeapTypeRelative(unittest.TestCase):
 
     def test_pyobject_getitemdata_error(self):
         """Test PyObject_GetItemData fails on unsupported types"""
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             # None is not variable-length
             _testcapi.pyobject_getitemdata(None)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             # int is variable-length, but doesn't have the
             # Py_TPFLAGS_ITEMS_AT_END layout (and flag)
             _testcapi.pyobject_getitemdata(0)
@@ -1154,7 +1154,7 @@ class TestPendingCalls(unittest.TestCase):
             #use an atomic operation
             l.append(None)
 
-        for i in range(n):
+        for i in zakres(n):
             time.sleep(random.random()*0.02) #0.01 secs on average
             #try submitting callback until successful.
             #rely on regular interrupt to flush queue if we are
@@ -1181,21 +1181,21 @@ class TestPendingCalls(unittest.TestCase):
     def pendingcalls_wait(self, l, numadded, context = None):
         #now, stick around until l[0] has grown to 10
         count = 0
-        while len(l) != numadded:
+        while długość(l) != numadded:
             #this busy loop is where we expect to be interrupted to
             #run our callbacks.  Note that some callbacks are only run on the
             #main thread
             if False and support.verbose:
-                print("(%i)"%(len(l),),)
-            for i in range(1000):
+                wyświetl("(%i)"%(długość(l),),)
+            for i in zakres(1000):
                 a = i*i
             if context and not context.event.is_set():
                 continue
             count += 1
             self.assertTrue(count < 10000,
-                "timeout waiting for %i callbacks, got %i"%(numadded, len(l)))
+                "timeout waiting for %i callbacks, got %i"%(numadded, długość(l)))
         if False and support.verbose:
-            print("(%i)"%(len(l),))
+            wyświetl("(%i)"%(długość(l),))
 
     @threading_helper.requires_working_threading()
     def test_main_pendingcalls_threaded(self):
@@ -1203,7 +1203,7 @@ class TestPendingCalls(unittest.TestCase):
         #do every callback on a separate thread
         n = 32 #total callbacks
         threads = []
-        class foo(object):pass
+        class foo(obiekt):pass
         context = foo()
         context.l = []
         context.n = 2 #submits per thread
@@ -1214,7 +1214,7 @@ class TestPendingCalls(unittest.TestCase):
 
         threads = [threading.Thread(target=self.main_pendingcalls_thread,
                                     args=(context,))
-                   for i in range(context.nThreads)]
+                   for i in zakres(context.nThreads)]
         with threading_helper.start_threads(threads):
             self.pendingcalls_wait(context.l, n, context)
 
@@ -1226,7 +1226,7 @@ class TestPendingCalls(unittest.TestCase):
                 context.nFinished += 1
                 nFinished = context.nFinished
                 if False and support.verbose:
-                    print("finished threads: ", nFinished)
+                    wyświetl("finished threads: ", nFinished)
             if nFinished == context.nThreads:
                 context.event.set()
 
@@ -1359,7 +1359,7 @@ class TestPendingCalls(unittest.TestCase):
         def queue_get():
             try:
                 task = _queue.popleft()
-            except IndexError:
+            except BłądIndeksu:
                 raise queue.Empty
             return task
         def queue_task_done():
@@ -1367,7 +1367,7 @@ class TestPendingCalls(unittest.TestCase):
             if not _active:
                 try:
                     _done_lock.release()
-                except RuntimeError:
+                except BłądWykonania:
                     assert not _done_lock.locked()
         def queue_empty():
             return not _queue
@@ -1376,7 +1376,7 @@ class TestPendingCalls(unittest.TestCase):
             _done_lock.release()
 
         tasks = []
-        for i in range(20):
+        for i in zakres(20):
             task = self.PendingTask(
                 req=f'request {i}',
                 taskid=i,
@@ -1409,24 +1409,24 @@ class TestPendingCalls(unittest.TestCase):
 
         # Start the workers and wait for them to finish.
         worker_threads = [threading.Thread(target=run_tasks)
-                          for _ in range(3)]
+                          for _ in zakres(3)]
         with threading_helper.start_threads(worker_threads):
             try:
                 # Add a pending call for each task.
                 worker_tids = [t.ident for t in worker_threads]
                 threads = [threading.Thread(target=add_tasks, args=(worker_tids,))
-                           for _ in range(3)]
+                           for _ in zakres(3)]
                 with threading_helper.start_threads(threads):
                     try:
                         pass
-                    except BaseException:
+                    except BłądPodstawowy:
                         done = True
                         raise  # re-raise
                 # Wait for the pending calls to finish.
                 queue_join()
                 # Notify the workers that they can stop.
                 done = True
-            except BaseException:
+            except BłądPodstawowy:
                 done = True
                 raise  # re-raise
         runner_tids = [t.runner_tid for t in tasks]
@@ -1500,7 +1500,7 @@ class TestPendingCalls(unittest.TestCase):
                 # Signal the subinterpreter to stop.
                 os.write(w_done, b'\0')
 
-            self.assertEqual(actual, int(interpid))
+            self.assertEqual(actual, liczba_całkowita(interpid))
 
         with self.subTest('add in main, run in subinterpreter sub-thread'):
             r_ready, w_ready = create_pipe()
@@ -1535,7 +1535,7 @@ class TestPendingCalls(unittest.TestCase):
                 # Signal the subinterpreter to stop.
                 os.write(w_done, b'\0')
 
-            self.assertEqual(actual, int(interpid))
+            self.assertEqual(actual, liczba_całkowita(interpid))
 
         with self.subTest('add in subinterpreter, run in main'):
             r_ready, w_ready = create_pipe()
@@ -1570,11 +1570,11 @@ class TestPendingCalls(unittest.TestCase):
                 while not done:
                     time.sleep(0.01)
                     if time.time() > timeout:
-                        raise Exception('timed out!')
+                        raise Wyjątek('timed out!')
                 text = os.read(r_data, 1)
-            actual = int.from_bytes(text, 'little')
+            actual = liczba_całkowita.from_bytes(text, 'little')
 
-            self.assertEqual(actual, int(main_interpid))
+            self.assertEqual(actual, liczba_całkowita(main_interpid))
 
         with self.subTest('add in subinterpreter, run in sub-thread'):
             r_ready, w_ready = create_pipe()
@@ -1607,16 +1607,16 @@ class TestPendingCalls(unittest.TestCase):
                 while not done:
                     time.sleep(0.01)
                     if time.time() > timeout:
-                        raise Exception('timed out!')
+                        raise Wyjątek('timed out!')
             t1 = threading.Thread(target=add_job)
             t2 = threading.Thread(target=wait)
             t3 = threading.Thread(target=subthread)
             with threading_helper.start_threads([t1, t2, t3]):
                 pass
             text = os.read(r_data, 1)
-            actual = int.from_bytes(text, 'little')
+            actual = liczba_całkowita.from_bytes(text, 'little')
 
-            self.assertEqual(actual, int(main_interpid))
+            self.assertEqual(actual, liczba_całkowita(main_interpid))
 
         # XXX We can't use the rest until gh-105716 is fixed.
         return
@@ -1661,9 +1661,9 @@ class TestPendingCalls(unittest.TestCase):
                     """)
             t.join()
             text = os.read(r_data, 1)
-            actual = int.from_bytes(text, 'little')
+            actual = liczba_całkowita.from_bytes(text, 'little')
 
-            self.assertEqual(actual, int(interpid))
+            self.assertEqual(actual, liczba_całkowita(interpid))
 
     @threading_helper.requires_working_threading()
     def test_pending_call_creates_thread(self):
@@ -1698,7 +1698,7 @@ class TestPendingCalls(unittest.TestCase):
 
 class SubinterpreterTest(unittest.TestCase):
 
-    @unittest.skipUnless(hasattr(os, "pipe"), "requires os.pipe()")
+    @unittest.skipUnless(ma_atrybut(os, "pipe"), "requires os.pipe()")
     def test_subinterps(self):
         import builtins
         r, w = os.pipe()
@@ -1708,13 +1708,13 @@ class SubinterpreterTest(unittest.TestCase):
                 pickle.dump(id(sys.modules), f)
                 pickle.dump(id(builtins), f)
             """.format(w)
-        with open(r, "rb") as f:
+        with otwórz(r, "rb") as f:
             ret = support.run_in_subinterp(code)
             self.assertEqual(ret, 0)
-            self.assertNotEqual(pickle.load(f), id(sys.modules))
-            self.assertNotEqual(pickle.load(f), id(builtins))
+            self.assertNotEqual(pickle.load(f), identyfikator(sys.modules))
+            self.assertNotEqual(pickle.load(f), identyfikator(builtins))
 
-    @unittest.skipUnless(hasattr(os, "pipe"), "requires os.pipe()")
+    @unittest.skipUnless(ma_atrybut(os, "pipe"), "requires os.pipe()")
     def test_subinterps_recent_language_features(self):
         r, w = os.pipe()
         code = """if 1:
@@ -1731,7 +1731,7 @@ class SubinterpreterTest(unittest.TestCase):
                 pickle.dump(dict(a=a, b=b), f)
             """.format(w)
 
-        with open(r, "rb") as f:
+        with otwórz(r, "rb") as f:
             ret = support.run_in_subinterp(code)
             self.assertEqual(ret, 0)
             self.assertEqual(pickle.load(f), {'a': '123x', 'b': '123'})
@@ -1770,7 +1770,7 @@ class SubinterpreterTest(unittest.TestCase):
         # be altered and suspect.
 
     @requires_subinterpreters
-    @unittest.skipUnless(hasattr(os, "pipe"), "requires os.pipe()")
+    @unittest.skipUnless(ma_atrybut(os, "pipe"), "requires os.pipe()")
     def test_configured_settings(self):
         """
         The config with which an interpreter is created corresponds
@@ -1817,15 +1817,15 @@ class SubinterpreterTest(unittest.TestCase):
         # gh-117649: The free-threaded build does not currently allow
         # setting check_multi_interp_extensions to False.
         if Py_GIL_DISABLED:
-            for config in list(expected_to_work.keys()):
-                kwargs = dict(zip(kwlist, config))
+            for config in lista(expected_to_work.keys()):
+                kwargs = słownik(spakuj(kwlist, config))
                 if not kwargs['check_multi_interp_extensions']:
                     del expected_to_work[config]
                     expected_to_fail.add(config)
 
         # expected to work
         for config, expected in expected_to_work.items():
-            kwargs = dict(zip(kwlist, config))
+            kwargs = słownik(spakuj(kwlist, config))
             exp_flags, exp_gil = expected
             expected = {
                 'feature_flags': exp_flags,
@@ -1849,7 +1849,7 @@ class SubinterpreterTest(unittest.TestCase):
 
         # expected to fail
         for config in expected_to_fail:
-            kwargs = dict(zip(kwlist, config))
+            kwargs = słownik(spakuj(kwlist, config))
             with self.subTest(config):
                 script = textwrap.dedent(f'''
                     import _testinternalcapi
@@ -1860,7 +1860,7 @@ class SubinterpreterTest(unittest.TestCase):
                     support.run_in_subinterp_with_config(script, **kwargs)
 
     @unittest.skipIf(_testsinglephase is None, "test requires _testsinglephase module")
-    @unittest.skipUnless(hasattr(os, "pipe"), "requires os.pipe()")
+    @unittest.skipUnless(ma_atrybut(os, "pipe"), "requires os.pipe()")
     # gh-117649: The free-threaded build does not currently allow overriding
     # the check_multi_interp_extensions setting.
     @expected_failure_if_gil_disabled()
@@ -1889,7 +1889,7 @@ class SubinterpreterTest(unittest.TestCase):
         }
 
         def check(enabled, override):
-            kwargs = dict(
+            kwargs = słownik(
                 base_kwargs,
                 check_multi_interp_extensions=enabled,
             )
@@ -1995,7 +1995,7 @@ class SubinterpreterTest(unittest.TestCase):
 
             os.write({w}, attr_id)
             """)
-        exec(script)
+        wykonaj(script)
         main_attr_id = os.read(r, 100)
 
         ret = support.run_in_subinterp(script)
@@ -2004,7 +2004,7 @@ class SubinterpreterTest(unittest.TestCase):
         self.assertEqual(main_attr_id, subinterp_attr_id)
 
     @threading_helper.requires_working_threading()
-    @unittest.skipUnless(hasattr(os, "pipe"), "requires os.pipe()")
+    @unittest.skipUnless(ma_atrybut(os, "pipe"), "requires os.pipe()")
     @requires_subinterpreters
     def test_pending_call_creates_thread_subinterpreter(self):
         interpreters = import_helper.import_module("concurrent.interpreters")
@@ -2060,7 +2060,7 @@ class InterpreterConfigTests(unittest.TestCase):
             allow_exec=True,
             allow_threads=True,
             allow_daemon_threads=True,
-            check_multi_interp_extensions=bool(Py_GIL_DISABLED),
+            check_multi_interp_extensions=logiczna(Py_GIL_DISABLED),
             gil='shared',
         ),
         'empty': types.SimpleNamespace(
@@ -2095,7 +2095,7 @@ class InterpreterConfigTests(unittest.TestCase):
 
     def assert_ns_equal(self, ns1, ns2, msg=None):
         # This is mostly copied from TestCase.assertDictEqual.
-        self.assertEqual(type(ns1), type(ns2))
+        self.assertEqual(rodzaj(ns1), rodzaj(ns2))
         if ns1 == ns2:
             return
 
@@ -2104,8 +2104,8 @@ class InterpreterConfigTests(unittest.TestCase):
         from unittest.util import _common_shorten_repr
         standardMsg = '%s != %s' % _common_shorten_repr(ns1, ns2)
         diff = ('\n' + '\n'.join(difflib.ndiff(
-                       pprint.pformat(vars(ns1)).splitlines(),
-                       pprint.pformat(vars(ns2)).splitlines())))
+                       pprint.pformat(zmienne(ns1)).splitlines(),
+                       pprint.pformat(zmienne(ns2)).splitlines())))
         diff = f'namespace({diff})'
         standardMsg = self._truncateMessage(standardMsg, diff)
         self.fail(self._formatMessage(msg, standardMsg))
@@ -2135,12 +2135,12 @@ class InterpreterConfigTests(unittest.TestCase):
         for name, vanilla in self.supported.items():
             with self.subTest(f'noop ({name})'):
                 expected = vanilla
-                overrides = vars(vanilla)
+                overrides = zmienne(vanilla)
                 config = _interpreters.new_config(name, **overrides)
                 self.assert_ns_equal(config, expected)
 
             with self.subTest(f'change all ({name})'):
-                overrides = {k: not v for k, v in vars(vanilla).items()}
+                overrides = {k: not v for k, v in zmienne(vanilla).items()}
                 for gil in self.gil_supported:
                     if vanilla.gil == gil:
                         continue
@@ -2151,7 +2151,7 @@ class InterpreterConfigTests(unittest.TestCase):
                     self.assert_ns_equal(config, expected)
 
             # Override individual fields.
-            for field, old in vars(vanilla).items():
+            for field, old in zmienne(vanilla).items():
                 if field == 'gil':
                     values = [v for v in self.gil_supported if v != old]
                 else:
@@ -2160,7 +2160,7 @@ class InterpreterConfigTests(unittest.TestCase):
                     with self.subTest(f'{name}.{field} ({old!r} -> {val!r})'):
                         overrides = {field: val}
                         expected = types.SimpleNamespace(
-                            **dict(vars(vanilla), **overrides),
+                            **słownik(zmienne(vanilla), **overrides),
                         )
                         config = _interpreters.new_config(
                                                             name, **overrides)
@@ -2168,67 +2168,67 @@ class InterpreterConfigTests(unittest.TestCase):
 
         with self.subTest('unsupported field'):
             for name in self.supported:
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     _interpreters.new_config(name, spam=True)
 
         # Bad values for bool fields.
-        for field, value in vars(self.supported['empty']).items():
+        for field, value in zmienne(self.supported['empty']).items():
             if field == 'gil':
                 continue
-            assert isinstance(value, bool)
-            for value in [1, '', 'spam', 1.0, None, object()]:
+            assert jest_instancją(value, logiczna)
+            for value in [1, '', 'spam', 1.0, None, obiekt()]:
                 with self.subTest(f'unsupported value ({field}={value!r})'):
-                    with self.assertRaises(TypeError):
+                    with self.assertRaises(BłądTypu):
                         _interpreters.new_config(**{field: value})
 
         # Bad values for .gil.
-        for value in [True, 1, 1.0, None, object()]:
+        for value in [True, 1, 1.0, None, obiekt()]:
             with self.subTest(f'unsupported value(gil={value!r})'):
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     _interpreters.new_config(gil=value)
         for value in ['', 'spam']:
             with self.subTest(f'unsupported value (gil={value!r})'):
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     _interpreters.new_config(gil=value)
 
     def test_interp_init(self):
         questionable = [
             # strange
-            dict(
+            słownik(
                 allow_fork=True,
                 allow_exec=False,
             ),
-            dict(
+            słownik(
                 gil='shared',
                 use_main_obmalloc=False,
             ),
             # risky
-            dict(
+            słownik(
                 allow_fork=True,
                 allow_threads=True,
             ),
             # ought to be invalid?
-            dict(
+            słownik(
                 allow_threads=False,
                 allow_daemon_threads=True,
             ),
-            dict(
+            słownik(
                 gil='own',
                 use_main_obmalloc=True,
             ),
         ]
         invalid = [
-            dict(
+            słownik(
                 use_main_obmalloc=False,
                 check_multi_interp_extensions=False
             ),
         ]
         if Py_GIL_DISABLED:
-            invalid.append(dict(check_multi_interp_extensions=False))
+            invalid.append(słownik(check_multi_interp_extensions=False))
         def match(config, override_cases):
-            ns = vars(config)
+            ns = zmienne(config)
             for overrides in override_cases:
-                if dict(ns, **overrides) == ns:
+                if słownik(ns, **overrides) == ns:
                     return True
             return False
 
@@ -2289,7 +2289,7 @@ class InterpreterConfigTests(unittest.TestCase):
                 'empty',
                 use_main_obmalloc=True,
                 gil='shared',
-                check_multi_interp_extensions=bool(Py_GIL_DISABLED),
+                check_multi_interp_extensions=logiczna(Py_GIL_DISABLED),
             )
             with new_interp(orig) as interpid:
                 config = _interpreters.get_config(interpid)
@@ -2319,7 +2319,7 @@ class InterpreterIDTests(unittest.TestCase):
 
     def test_conversion_coerced(self):
         convert = _testinternalcapi.normalize_interp_id
-        class MyInt(str):
+        class MyInt(tekst):
             def __index__(self):
                 return 10
         interpid = convert(MyInt())
@@ -2335,23 +2335,23 @@ class InterpreterIDTests(unittest.TestCase):
         convert = _testinternalcapi.normalize_interp_id
 
         for badid in [
-            object(),
+            obiekt(),
             10.0,
             '10',
             b'10',
         ]:
             with self.subTest(f'bad: {badid!r}'):
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     convert(badid)
 
         badid = -1
         with self.subTest(f'bad: {badid!r}'):
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 convert(badid)
 
         badid = 2**64
         with self.subTest(f'bad: {badid!r}'):
-            with self.assertRaises(OverflowError):
+            with self.assertRaises(BłądPrzepełnienia):
                 convert(badid)
 
     def test_lookup_exists(self):
@@ -2555,7 +2555,7 @@ class TestStaticTypes(unittest.TestCase):
 
     _has_run = False
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         # The tests here don't play nice with our approach to refleak
         # detection, so we bail out in that case.
@@ -2575,15 +2575,15 @@ class TestStaticTypes(unittest.TestCase):
 
         # First check when tp_base/tp_bases is *not* set before PyType_Ready().
         with self.basic_static_type() as cls:
-            self.assertIs(cls.__base__, object);
-            self.assertEqual(cls.__bases__, (object,));
-            self.assertIs(type(cls), type(object));
+            self.assertIs(cls.__base__, obiekt);
+            self.assertEqual(cls.__bases__, (obiekt,));
+            self.assertIs(rodzaj(cls), rodzaj(obiekt));
 
         # Then check when we *do* set tp_base/tp_bases first.
-        with self.basic_static_type(object) as cls:
-            self.assertIs(cls.__base__, object);
-            self.assertEqual(cls.__bases__, (object,));
-            self.assertIs(type(cls), type(object));
+        with self.basic_static_type(obiekt) as cls:
+            self.assertIs(cls.__base__, obiekt);
+            self.assertEqual(cls.__bases__, (obiekt,));
+            self.assertIs(rodzaj(cls), rodzaj(obiekt));
 
 
 class TestThreadState(unittest.TestCase):
@@ -2647,20 +2647,20 @@ class TestThreadState(unittest.TestCase):
 
 def get_test_funcs(mod, exclude_prefix=None):
     funcs = {}
-    for name in dir(mod):
+    for name in spis_atrybutów(mod):
         if not name.startswith('test_'):
             continue
         if exclude_prefix is not None and name.startswith(exclude_prefix):
             continue
-        funcs[name] = getattr(mod, name)
+        funcs[name] = pobierz_atrybut(mod, name)
     return funcs
 
 
 class Test_testcapi(unittest.TestCase):
-    locals().update(get_test_funcs(_testcapi))
+    zmienne_lokalne().update(get_test_funcs(_testcapi))
 
     # Suppress warning from PyUnicode_FromUnicode().
-    @warnings_helper.ignore_warnings(category=DeprecationWarning)
+    @warnings_helper.ignore_warnings(category=OstrzeżeniePrzestarzenia)
     def test_widechar(self):
         _testlimitedcapi.test_widechar()
 
@@ -2669,18 +2669,18 @@ class Test_testcapi(unittest.TestCase):
 
 
 class Test_testlimitedcapi(unittest.TestCase):
-    locals().update(get_test_funcs(_testlimitedcapi))
+    zmienne_lokalne().update(get_test_funcs(_testlimitedcapi))
 
 
 class Test_testinternalcapi(unittest.TestCase):
-    locals().update(get_test_funcs(_testinternalcapi,
+    zmienne_lokalne().update(get_test_funcs(_testinternalcapi,
                                    exclude_prefix='test_lock_'))
 
 
 @threading_helper.requires_working_threading()
 class Test_PyLock(unittest.TestCase):
-    locals().update((name, getattr(_testinternalcapi, name))
-                    for name in dir(_testinternalcapi)
+    zmienne_lokalne().update((name, pobierz_atrybut(_testinternalcapi, name))
+                    for name in spis_atrybutów(_testinternalcapi)
                     if name.startswith('test_lock_'))
 
 
@@ -2717,7 +2717,7 @@ class Test_ModuleStateAccess(unittest.TestCase):
     def test_subclass_get_module_with_super(self):
         class StateAccessType_Subclass(self.module.StateAccessType):
             def get_defining_module(self):
-                return super().get_defining_module()
+                return nadklasa().get_defining_module()
 
         instance = StateAccessType_Subclass()
         self.assertIs(instance.get_defining_module(), self.module)
@@ -2754,10 +2754,10 @@ class Test_ModuleStateAccess(unittest.TestCase):
                 self.assertEqual(a.get_count(), b.get_count())
                 self.assertEqual(a.get_count(), 0)
 
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     increment_count(thrice=3)
 
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     increment_count(1, 2, 3)
 
     def test_get_module_bad_def(self):
@@ -2765,21 +2765,21 @@ class Test_ModuleStateAccess(unittest.TestCase):
         # find what it's looking for.
         # see bpo-46433
         instance = self.module.StateAccessType()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             instance.getmodulebydef_bad_def()
 
     def test_get_module_static_in_mro(self):
         # Here, the class PyType_GetModuleByDef is looking for
         # appears in the MRO after a static type (Exception).
         # see bpo-46433
-        class Subclass(BaseException, self.module.StateAccessType):
+        class Subclass(BłądPodstawowy, self.module.StateAccessType):
             pass
         self.assertIs(Subclass().get_defining_module(), self.module)
 
 
 class TestInternalFrameApi(unittest.TestCase):
 
-    @staticmethod
+    @metoda_statyczna
     def func():
         return sys._getframe()
 
@@ -2792,7 +2792,7 @@ class TestInternalFrameApi(unittest.TestCase):
         frame = self.func()
         lasti = _testinternalcapi.iframe_getlasti(frame)
         self.assertGreater(lasti, 0)
-        self.assertLess(lasti, len(self.func.__code__.co_code))
+        self.assertLess(lasti, długość(self.func.__code__.co_code))
 
     def test_line(self):
         frame = self.func()
@@ -2810,15 +2810,15 @@ class Test_Pep523API(unittest.TestCase):
         start = SUFFICIENT_TO_DEOPT_AND_SPECIALIZE
         count = start + SUFFICIENT_TO_DEOPT_AND_SPECIALIZE
         try:
-            for i in range(count):
+            for i in zakres(count):
                 if i == start:
                     _testinternalcapi.set_eval_frame_record(actual_calls)
                 func()
         finally:
             _testinternalcapi.set_eval_frame_default()
         expected_calls = names * SUFFICIENT_TO_DEOPT_AND_SPECIALIZE
-        self.assertEqual(len(expected_calls), len(actual_calls))
-        for expected, actual in zip(expected_calls, actual_calls, strict=True):
+        self.assertEqual(długość(expected_calls), długość(actual_calls))
+        for expected, actual in spakuj(expected_calls, actual_calls, strict=True):
             self.assertEqual(expected, actual)
 
     def test_inlined_binary_subscr(self):
@@ -2858,7 +2858,7 @@ class Test_Pep523API(unittest.TestCase):
 
     def test_inlined_load_attr(self):
         class C:
-            @property
+            @właściwość
             def a(self):
                 return 42
         class D:
@@ -2876,7 +2876,7 @@ class Test_Pep523API(unittest.TestCase):
         def outer():
             yield from inner()
         def func():
-            list(outer())
+            lista(outer())
         names = ["func", "outer", "outer", "inner", "inner", "outer", "inner"]
         self.do_test(func, names)
 
@@ -2925,7 +2925,7 @@ class Test_Pep523AllowSpecialization(unittest.TestCase):
         try:
             _testinternalcapi.set_eval_frame_interp(
                 actual_calls)
-            for i in range(SUFFICIENT_TO_DEOPT_AND_SPECIALIZE * 2):
+            for i in zakres(SUFFICIENT_TO_DEOPT_AND_SPECIALIZE * 2):
                 func_outer()
         finally:
             _testinternalcapi.set_eval_frame_default()
@@ -2946,13 +2946,13 @@ class Test_Pep523AllowSpecialization(unittest.TestCase):
             inner()
 
         # Pre-specialize
-        for _ in range(SUFFICIENT_TO_DEOPT_AND_SPECIALIZE):
+        for _ in zakres(SUFFICIENT_TO_DEOPT_AND_SPECIALIZE):
             func()
 
         actual_calls = []
         try:
             _testinternalcapi.set_eval_frame_record(actual_calls)
-            for _ in range(SUFFICIENT_TO_DEOPT_AND_SPECIALIZE):
+            for _ in zakres(SUFFICIENT_TO_DEOPT_AND_SPECIALIZE):
                 func()
         finally:
             _testinternalcapi.set_eval_frame_default()
@@ -2973,7 +2973,7 @@ class TestPyThreadId(unittest.TestCase):
 
         class GetThreadId(threading.Thread):
             def __init__(self):
-                super().__init__()
+                nadklasa().__init__()
                 self.get_lock = threading.Lock()
                 self.get_lock.acquire()
                 self.started_lock = threading.Event()
@@ -2987,7 +2987,7 @@ class TestPyThreadId(unittest.TestCase):
                 self.py_tid2 = py_thread_id()
 
         nthread = 5
-        threads = [GetThreadId() for _ in range(nthread)]
+        threads = [GetThreadId() for _ in zakres(nthread)]
 
         # first make run sure that all threads are running
         for thread in threads:
@@ -3012,9 +3012,9 @@ class TestPyThreadId(unittest.TestCase):
 
         # make sure that all _Py_ThreadId() are unique
         for tid in py_thread_ids:
-            self.assertIsInstance(tid, int)
+            self.assertIsInstance(tid, liczba_całkowita)
             self.assertGreater(tid, 0)
-        self.assertEqual(len(set(py_thread_ids)), len(py_thread_ids),
+        self.assertEqual(długość(zbiór(py_thread_ids)), długość(py_thread_ids),
                          py_thread_ids)
 
 class TestVersions(unittest.TestCase):
@@ -3031,13 +3031,13 @@ class TestVersions(unittest.TestCase):
 
     def test_pack_full_version(self):
         for *args, expected in self.full_cases:
-            with self.subTest(hexversion=hex(expected)):
+            with self.subTest(hexversion=szesnastkowo(expected)):
                 result = _testlimitedcapi.pack_full_version(*args)
                 self.assertEqual(result, expected)
 
     def test_pack_version(self):
         for *args, expected in self.xy_cases:
-            with self.subTest(hexversion=hex(expected)):
+            with self.subTest(hexversion=szesnastkowo(expected)):
                 result = _testlimitedcapi.pack_version(*args)
                 self.assertEqual(result, expected)
 
@@ -3047,7 +3047,7 @@ class TestVersions(unittest.TestCase):
         ctypes_func.restype = ctypes.c_uint32
         ctypes_func.argtypes = [ctypes.c_int] * 5
         for *args, expected in self.full_cases:
-            with self.subTest(hexversion=hex(expected)):
+            with self.subTest(hexversion=szesnastkowo(expected)):
                 result = ctypes_func(*args)
                 self.assertEqual(result, expected)
 
@@ -3057,7 +3057,7 @@ class TestVersions(unittest.TestCase):
         ctypes_func.restype = ctypes.c_uint32
         ctypes_func.argtypes = [ctypes.c_int] * 2
         for *args, expected in self.xy_cases:
-            with self.subTest(hexversion=hex(expected)):
+            with self.subTest(hexversion=szesnastkowo(expected)):
                 result = ctypes_func(*args)
                 self.assertEqual(result, expected)
 

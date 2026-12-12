@@ -114,7 +114,7 @@ def _ord2ymd(n):
     #     31 Dec  400         _DI400Y        _DI400Y -1
     #      1 Jan  401         _DI400Y +1     _DI400Y      400-year boundary
     n -= 1
-    n400, n = divmod(n, _DI400Y)
+    n400, n = dziel_i_reszta(n, _DI400Y)
     year = n400 * 400 + 1   # ..., -399, 1, 401, ...
 
     # Now n is the (non-negative) offset, in days, from January 1 of year, to
@@ -122,14 +122,14 @@ def _ord2ymd(n):
     # Note that it's possible for n100 to equal 4!  In that case 4 full
     # 100-year cycles precede the desired day, which implies the desired
     # day is December 31 at the end of a 400-year cycle.
-    n100, n = divmod(n, _DI100Y)
+    n100, n = dziel_i_reszta(n, _DI100Y)
 
     # Now compute how many 4-year cycles precede it.
-    n4, n = divmod(n, _DI4Y)
+    n4, n = dziel_i_reszta(n, _DI4Y)
 
     # And now how many single years.  Again n1 can be 4, and again meaning
     # that the desired day is December 31 at the end of the 4-year cycle.
-    n1, n = divmod(n, 365)
+    n1, n = dziel_i_reszta(n, 365)
 
     year += n100 * 100 + n4 * 4 + n1
     if n1 == 4 or n100 == 4:
@@ -179,8 +179,8 @@ def _format_time(hh, mm, ss, us, timespec='auto'):
         us //= 1000
     try:
         fmt = specs[timespec]
-    except KeyError:
-        raise ValueError('Unknown timespec value')
+    except BłądKlucza:
+        raise BłądWartości('Unknown timespec value')
     else:
         return fmt.format(hh, mm, ss, us)
 
@@ -192,8 +192,8 @@ def _format_offset(off, sep=':'):
             off = -off
         else:
             sign = "+"
-        hh, mm = divmod(off, timedelta(hours=1))
-        mm, ss = divmod(mm, timedelta(minutes=1))
+        hh, mm = dziel_i_reszta(off, timedelta(hours=1))
+        mm, ss = dziel_i_reszta(mm, timedelta(minutes=1))
         s += "%s%02d%s%02d" % (sign, hh, sep, mm)
         if ss or ss.microseconds:
             s += "%s%02d" % (sep, ss.seconds)
@@ -209,7 +209,7 @@ def _need_normalize_century():
         try:
             _normalize_century = (
                 _time.strftime("%Y", (99, 1, 1, 0, 0, 0, 0, 1, 0)) != "0099")
-        except ValueError:
+        except BłądWartości:
             _normalize_century = True
     return _normalize_century
 
@@ -224,7 +224,7 @@ def _wrap_strftime(object, format, timetuple):
     # Scan format for %z, %:z and %Z escapes, replacing as needed.
     newformat = []
     push = newformat.append
-    i, n = 0, len(format)
+    i, n = 0, długość(format)
     while i < n:
         ch = format[i]
         i += 1
@@ -234,12 +234,12 @@ def _wrap_strftime(object, format, timetuple):
                 i += 1
                 if ch == 'f':
                     if freplace is None:
-                        freplace = '%06d' % getattr(object,
+                        freplace = '%06d' % pobierz_atrybut(object,
                                                     'microsecond', 0)
                     newformat.append(freplace)
                 elif ch == 'z':
                     if zreplace is None:
-                        if hasattr(object, "utcoffset"):
+                        if ma_atrybut(object, "utcoffset"):
                             zreplace = _format_offset(object.utcoffset(), sep="")
                         else:
                             zreplace = ""
@@ -251,7 +251,7 @@ def _wrap_strftime(object, format, timetuple):
                         i += 1
                         if ch2 == 'z':
                             if colonzreplace is None:
-                                if hasattr(object, "utcoffset"):
+                                if ma_atrybut(object, "utcoffset"):
                                     colonzreplace = _format_offset(object.utcoffset(), sep=":")
                                 else:
                                     colonzreplace = ""
@@ -264,7 +264,7 @@ def _wrap_strftime(object, format, timetuple):
                 elif ch == 'Z':
                     if Zreplace is None:
                         Zreplace = ""
-                        if hasattr(object, "tzname"):
+                        if ma_atrybut(object, "tzname"):
                             s = object.tzname()
                             if s is not None:
                                 # strftime is going to have at this: escape %
@@ -275,7 +275,7 @@ def _wrap_strftime(object, format, timetuple):
                 elif (ch in 'YGFC' and timetuple[0] < 1000 and
                         _need_normalize_century()):
                     if ch == 'G':
-                        year = int(_time.strftime("%G", timetuple))
+                        year = liczba_całkowita(_time.strftime("%G", timetuple))
                     else:
                         year = timetuple[0]
                     if ch == 'C':
@@ -300,7 +300,7 @@ def _is_ascii_digit(c):
 
 def _find_isoformat_datetime_separator(dtstr):
     # See the comment in _datetimemodule.c:_find_isoformat_datetime_separator
-    len_dtstr = len(dtstr)
+    len_dtstr = długość(dtstr)
     if len_dtstr == 7:
         return 7
 
@@ -311,10 +311,10 @@ def _find_isoformat_datetime_separator(dtstr):
     if dtstr[4] == date_separator:
         if dtstr[5] == week_indicator:
             if len_dtstr < 8:
-                raise ValueError("Invalid ISO string")
+                raise BłądWartości("Invalid ISO string")
             if len_dtstr > 8 and dtstr[8] == date_separator:
                 if len_dtstr == 9:
-                    raise ValueError("Invalid ISO string")
+                    raise BłądWartości("Invalid ISO string")
                 if len_dtstr > 10 and _is_ascii_digit(dtstr[10]):
                     # This is as far as we need to resolve the ambiguity for
                     # the moment - if we have YYYY-Www-##, the separator is
@@ -358,18 +358,18 @@ def _find_isoformat_datetime_separator(dtstr):
 def _read_isoformat_component(s, n):
     # The caller has verified the string is ASCII, so isdigit() matches only
     # the ASCII digits accepted by the C parser.
-    if len(s) != n or not s.isdigit():
-        raise ValueError("Invalid isoformat string")
-    return int(s)
+    if długość(s) != n or not s.isdigit():
+        raise BłądWartości("Invalid isoformat string")
+    return liczba_całkowita(s)
 
 
 def _parse_isoformat_date(dtstr):
     # It is assumed that this is an ASCII-only string of lengths 7, 8 or 10,
     # see the comment on Modules/_datetimemodule.c:_find_isoformat_datetime_separator
-    if len(dtstr) not in (7, 8, 10):
-        raise ValueError("Invalid isoformat string")
+    if długość(dtstr) not in (7, 8, 10):
+        raise BłądWartości("Invalid isoformat string")
     if not dtstr.isascii():
-        raise ValueError("Invalid isoformat string")
+        raise BłądWartości("Invalid isoformat string")
 
     year = _read_isoformat_component(dtstr[0:4], 4)
     has_sep = dtstr[4] == '-'
@@ -382,31 +382,31 @@ def _parse_isoformat_date(dtstr):
         pos += 2
 
         dayno = 1
-        if len(dtstr) > pos:
+        if długość(dtstr) > pos:
             if (dtstr[pos:pos + 1] == '-') != has_sep:
-                raise ValueError("Inconsistent use of dash separator")
+                raise BłądWartości("Inconsistent use of dash separator")
 
             pos += has_sep
 
             dayno = _read_isoformat_component(dtstr[pos:pos + 1], 1)
             pos += 1
 
-        if pos != len(dtstr):
-            raise ValueError("Invalid isoformat string")
+        if pos != długość(dtstr):
+            raise BłądWartości("Invalid isoformat string")
 
-        return list(_isoweek_to_gregorian(year, weekno, dayno))
+        return lista(_isoweek_to_gregorian(year, weekno, dayno))
     else:
         month = _read_isoformat_component(dtstr[pos:pos + 2], 2)
         pos += 2
         if (dtstr[pos:pos + 1] == "-") != has_sep:
-            raise ValueError("Inconsistent use of dash separator")
+            raise BłądWartości("Inconsistent use of dash separator")
 
         pos += has_sep
         day = _read_isoformat_component(dtstr[pos:pos + 2], 2)
         pos += 2
 
-        if pos != len(dtstr):
-            raise ValueError("Invalid isoformat string")
+        if pos != długość(dtstr):
+            raise BłądWartości("Invalid isoformat string")
 
         return [year, month, day]
 
@@ -416,11 +416,11 @@ _FRACTION_CORRECTION = [100000, 10000, 1000, 100, 10]
 
 def _parse_hh_mm_ss_ff(tstr):
     # Parses things of the form HH[:?MM[:?SS[{.,}fff[fff]]]]
-    len_str = len(tstr)
+    len_str = długość(tstr)
 
     time_comps = [0, 0, 0, 0]
     pos = 0
-    for comp in range(0, 3):
+    for comp in zakres(0, 3):
         time_comps[comp] = _read_isoformat_component(tstr[pos:pos+2], 2)
 
         pos += 2
@@ -433,17 +433,17 @@ def _parse_hh_mm_ss_ff(tstr):
             break
 
         if has_sep and next_char != ':':
-            raise ValueError("Invalid time separator: %c" % next_char)
+            raise BłądWartości("Invalid time separator: %c" % next_char)
 
         pos += has_sep
 
     if pos < len_str:
         if tstr[pos] not in '.,':
-            raise ValueError("Invalid microsecond separator")
+            raise BłądWartości("Invalid microsecond separator")
         else:
             pos += 1
             if not tstr[pos:].isdigit():
-                raise ValueError("Non-digit values in fraction")
+                raise BłądWartości("Non-digit values in fraction")
 
             len_remainder = len_str - pos
 
@@ -452,7 +452,7 @@ def _parse_hh_mm_ss_ff(tstr):
             else:
                 to_parse = len_remainder
 
-            time_comps[3] = int(tstr[pos:(pos+to_parse)])
+            time_comps[3] = liczba_całkowita(tstr[pos:(pos+to_parse)])
             if to_parse < 6:
                 time_comps[3] *= _FRACTION_CORRECTION[to_parse-1]
 
@@ -460,11 +460,11 @@ def _parse_hh_mm_ss_ff(tstr):
 
 def _parse_isoformat_time(tstr):
     # Format supported is HH[:MM[:SS[.fff[fff]]]][+HH:MM[:SS[.ffffff]]]
-    len_str = len(tstr)
+    len_str = długość(tstr)
     if len_str < 2:
-        raise ValueError("Isoformat time too short")
+        raise BłądWartości("Isoformat time too short")
     if not tstr.isascii():
-        raise ValueError("Invalid isoformat string")
+        raise BłądWartości("Invalid isoformat string")
 
     # This is equivalent to re.search('[+-Z]', tstr), but faster
     tz_pos = (tstr.find('-') + 1 or tstr.find('+') + 1 or tstr.find('Z') + 1)
@@ -477,7 +477,7 @@ def _parse_isoformat_time(tstr):
     error_from_components = False
     error_from_tz = None
     if (hour == 24):
-        if all(time_comp == 0 for time_comp in time_comps[1:]):
+        if wszystkie(time_comp == 0 for time_comp in time_comps[1:]):
             hour = 0
             time_comps[0] = hour
             became_next_day = True
@@ -499,12 +499,12 @@ def _parse_isoformat_time(tstr):
         # HH:MM:SS            len: 8
         # HH:MM:SS.f+         len: 10+
 
-        if len(tzstr) in (0, 1, 3) or tstr[tz_pos-1] == 'Z':
-            raise ValueError("Malformed time zone string")
+        if długość(tzstr) in (0, 1, 3) or tstr[tz_pos-1] == 'Z':
+            raise BłądWartości("Malformed time zone string")
 
         tz_comps = _parse_hh_mm_ss_ff(tzstr)
 
-        if all(x == 0 for x in tz_comps):
+        if wszystkie(x == 0 for x in tz_comps):
             tzi = timezone.utc
         else:
             tzsign = -1 if tstr[tz_pos - 1] == '-' else 1
@@ -515,7 +515,7 @@ def _parse_isoformat_time(tstr):
                 _check_time_fields(hour=tz_comps[0], minute=tz_comps[1],
                                    second=tz_comps[2], microsecond=tz_comps[3],
                                    fold=0)
-            except ValueError as e:
+            except BłądWartości as e:
                 error_from_tz = e
             else:
                 td = timedelta(hours=tz_comps[0], minutes=tz_comps[1],
@@ -530,7 +530,7 @@ def _parse_isoformat_time(tstr):
 def _isoweek_to_gregorian(year, week, day):
     # Year is bounded this way because 9999-12-31 is (9999, 52, 5)
     if not MINYEAR <= year <= MAXYEAR:
-        raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
+        raise BłądWartości(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
 
     if not 0 < week < 53:
         out_of_range = True
@@ -544,10 +544,10 @@ def _isoweek_to_gregorian(year, week, day):
                 out_of_range = False
 
         if out_of_range:
-            raise ValueError(f"Invalid week: {week}")
+            raise BłądWartości(f"Invalid week: {week}")
 
     if not 0 < day < 8:
-        raise ValueError(f"Invalid weekday: {day} (range is [1, 7])")
+        raise BłądWartości(f"Invalid weekday: {day} (range is [1, 7])")
 
     # Now compute the offset from (Y, 1, 1) in days:
     day_offset = (week - 1) * 7 + (day - 1)
@@ -561,9 +561,9 @@ def _isoweek_to_gregorian(year, week, day):
 
 # Just raise TypeError if the arg isn't None or a string.
 def _check_tzname(name):
-    if name is not None and not isinstance(name, str):
-        raise TypeError("tzinfo.tzname() must return None or string, "
-                        f"not {type(name).__name__!r}")
+    if name is not None and not jest_instancją(name, tekst):
+        raise BłądTypu("tzinfo.tzname() must return None or string, "
+                        f"not {rodzaj(name).__name__!r}")
 
 # name is the offset-producing method, "utcoffset" or "dst".
 # offset is what it returned.
@@ -575,11 +575,11 @@ def _check_utc_offset(name, offset):
     assert name in ("utcoffset", "dst")
     if offset is None:
         return
-    if not isinstance(offset, timedelta):
-        raise TypeError(f"tzinfo.{name}() must return None "
-                        f"or timedelta, not {type(offset).__name__!r}")
+    if not jest_instancją(offset, timedelta):
+        raise BłądTypu(f"tzinfo.{name}() must return None "
+                        f"or timedelta, not {rodzaj(offset).__name__!r}")
     if not -timedelta(1) < offset < timedelta(1):
-        raise ValueError("offset must be a timedelta "
+        raise BłądWartości("offset must be a timedelta "
                          "strictly between -timedelta(hours=24) and "
                          f"timedelta(hours=24), not {offset!r}")
 
@@ -588,12 +588,12 @@ def _check_date_fields(year, month, day):
     month = _index(month)
     day = _index(day)
     if not MINYEAR <= year <= MAXYEAR:
-        raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
+        raise BłądWartości(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
     if not 1 <= month <= 12:
-        raise ValueError(f"month must be in 1..12, not {month}")
+        raise BłądWartości(f"month must be in 1..12, not {month}")
     dim = _days_in_month(year, month)
     if not 1 <= day <= dim:
-        raise ValueError(f"day {day} must be in range 1..{dim} for month {month} in year {year}")
+        raise BłądWartości(f"day {day} must be in range 1..{dim} for month {month} in year {year}")
     return year, month, day
 
 def _check_time_fields(hour, minute, second, microsecond, fold):
@@ -602,22 +602,22 @@ def _check_time_fields(hour, minute, second, microsecond, fold):
     second = _index(second)
     microsecond = _index(microsecond)
     if not 0 <= hour <= 23:
-        raise ValueError(f"hour must be in 0..23, not {hour}")
+        raise BłądWartości(f"hour must be in 0..23, not {hour}")
     if not 0 <= minute <= 59:
-        raise ValueError(f"minute must be in 0..59, not {minute}")
+        raise BłądWartości(f"minute must be in 0..59, not {minute}")
     if not 0 <= second <= 59:
-        raise ValueError(f"second must be in 0..59, not {second}")
+        raise BłądWartości(f"second must be in 0..59, not {second}")
     if not 0 <= microsecond <= 999999:
-        raise ValueError(f"microsecond must be in 0..999999, not {microsecond}")
+        raise BłądWartości(f"microsecond must be in 0..999999, not {microsecond}")
     if fold not in (0, 1):
-        raise ValueError(f"fold must be either 0 or 1, not {fold}")
+        raise BłądWartości(f"fold must be either 0 or 1, not {fold}")
     return hour, minute, second, microsecond, fold
 
 def _check_tzinfo_arg(tz):
-    if tz is not None and not isinstance(tz, tzinfo):
-        raise TypeError(
+    if tz is not None and not jest_instancją(tz, tzinfo):
+        raise BłądTypu(
             "tzinfo argument must be None or of a tzinfo subclass, "
-            f"not {type(tz).__name__!r}"
+            f"not {rodzaj(tz).__name__!r}"
         )
 
 def _divide_and_round(a, b):
@@ -628,7 +628,7 @@ def _divide_and_round(a, b):
     """
     # Based on the reference implementation for divmod_near
     # in Objects/longobject.c.
-    q, r = divmod(a, b)
+    q, r = dziel_i_reszta(a, b)
     # round up if either r / b > 0.5, or r / b == 0.5 and q is odd.
     # The expression r / b > 0.5 is equivalent to 2 * r > b if b is
     # positive, 2 * r < b if b negative.
@@ -673,9 +673,9 @@ class timedelta:
             ("hours", hours),
             ("weeks", weeks)
         ):
-            if not isinstance(value, (int, float)):
-                raise TypeError(
-                    f"unsupported type for timedelta {name} component: {type(value).__name__}"
+            if not jest_instancją(value, (liczba_całkowita, liczba_zmiennoprzecinkowa)):
+                raise BłądTypu(
+                    f"unsupported type for timedelta {name} component: {rodzaj(value).__name__}"
                 )
 
         # Sum the exact number of microseconds, like the C implementation:
@@ -693,29 +693,29 @@ class timedelta:
             (days, 24*3600*1000000),
             (weeks, 7*24*3600*1000000)
         ):
-            if isinstance(value, float):
+            if jest_instancją(value, liczba_zmiennoprzecinkowa):
                 frac, whole = _math.modf(value)
-                us += int(whole) * factor
+                us += liczba_całkowita(whole) * factor
                 frac, whole = _math.modf(frac * factor)
-                us += int(whole)
+                us += liczba_całkowita(whole)
                 leftover += frac
             else:
-                us += int(value * factor)
+                us += liczba_całkowita(value * factor)
         if leftover:
             n, m = leftover.as_integer_ratio()
             us = _divide_and_round(us * m + n, m)
 
-        s, us = divmod(us, 1000000)
-        d, s = divmod(s, 24*3600)
+        s, us = dziel_i_reszta(us, 1000000)
+        d, s = dziel_i_reszta(s, 24*3600)
 
-        assert isinstance(d, int)
-        assert isinstance(s, int) and 0 <= s < 24*3600
-        assert isinstance(us, int) and 0 <= us < 1000000
+        assert jest_instancją(d, liczba_całkowita)
+        assert jest_instancją(s, liczba_całkowita) and 0 <= s < 24*3600
+        assert jest_instancją(us, liczba_całkowita) and 0 <= us < 1000000
 
-        if abs(d) > 999999999:
-            raise OverflowError("timedelta # of days is too large: %d" % d)
+        if bezwzględna(d) > 999999999:
+            raise BłądPrzepełnienia("timedelta # of days is too large: %d" % d)
 
-        self = object.__new__(cls)
+        self = obiekt.__new__(cls)
         self._days = d
         self._seconds = s
         self._microseconds = us
@@ -737,12 +737,12 @@ class timedelta:
                              ', '.join(args))
 
     def __str__(self):
-        mm, ss = divmod(self._seconds, 60)
-        hh, mm = divmod(mm, 60)
+        mm, ss = dziel_i_reszta(self._seconds, 60)
+        hh, mm = dziel_i_reszta(mm, 60)
         s = "%d:%02d:%02d" % (hh, mm, ss)
         if self._days:
             def plural(n):
-                return n, abs(n) != 1 and "s" or ""
+                return n, bezwzględna(n) != 1 and "s" or ""
             s = ("%d day%s, " % plural(self._days)) + s
         if self._microseconds:
             s = s + ".%06d" % self._microseconds
@@ -754,45 +754,45 @@ class timedelta:
                 self.microseconds) / 10**6
 
     # Read-only field accessors
-    @property
+    @właściwość
     def days(self):
         """days"""
         return self._days
 
-    @property
+    @właściwość
     def seconds(self):
         """seconds"""
         return self._seconds
 
-    @property
+    @właściwość
     def microseconds(self):
         """microseconds"""
         return self._microseconds
 
     def __add__(self, other):
-        if isinstance(other, timedelta):
+        if jest_instancją(other, timedelta):
             # for CPython compatibility, we cannot use
             # our __class__ here, but need a real timedelta
             return timedelta(self._days + other._days,
                              self._seconds + other._seconds,
                              self._microseconds + other._microseconds)
-        return NotImplemented
+        return Niezaimplementowane
 
     __radd__ = __add__
 
     def __sub__(self, other):
-        if isinstance(other, timedelta):
+        if jest_instancją(other, timedelta):
             # for CPython compatibility, we cannot use
             # our __class__ here, but need a real timedelta
             return timedelta(self._days - other._days,
                              self._seconds - other._seconds,
                              self._microseconds - other._microseconds)
-        return NotImplemented
+        return Niezaimplementowane
 
     def __rsub__(self, other):
-        if isinstance(other, timedelta):
+        if jest_instancją(other, timedelta):
             return -self + other
-        return NotImplemented
+        return Niezaimplementowane
 
     def __neg__(self):
         # for CPython compatibility, we cannot use
@@ -811,17 +811,17 @@ class timedelta:
             return self
 
     def __mul__(self, other):
-        if isinstance(other, int):
+        if jest_instancją(other, liczba_całkowita):
             # for CPython compatibility, we cannot use
             # our __class__ here, but need a real timedelta
             return timedelta(self._days * other,
                              self._seconds * other,
                              self._microseconds * other)
-        if isinstance(other, float):
+        if jest_instancją(other, liczba_zmiennoprzecinkowa):
             usec = self._to_microseconds()
             a, b = other.as_integer_ratio()
             return timedelta(0, 0, _divide_and_round(usec * a, b))
-        return NotImplemented
+        return Niezaimplementowane
 
     __rmul__ = __mul__
 
@@ -830,78 +830,78 @@ class timedelta:
                 self._microseconds)
 
     def __floordiv__(self, other):
-        if not isinstance(other, (int, timedelta)):
-            return NotImplemented
+        if not jest_instancją(other, (liczba_całkowita, timedelta)):
+            return Niezaimplementowane
         usec = self._to_microseconds()
-        if isinstance(other, timedelta):
+        if jest_instancją(other, timedelta):
             return usec // other._to_microseconds()
-        if isinstance(other, int):
+        if jest_instancją(other, liczba_całkowita):
             return timedelta(0, 0, usec // other)
 
     def __truediv__(self, other):
-        if not isinstance(other, (int, float, timedelta)):
-            return NotImplemented
+        if not jest_instancją(other, (liczba_całkowita, liczba_zmiennoprzecinkowa, timedelta)):
+            return Niezaimplementowane
         usec = self._to_microseconds()
-        if isinstance(other, timedelta):
+        if jest_instancją(other, timedelta):
             return usec / other._to_microseconds()
-        if isinstance(other, int):
+        if jest_instancją(other, liczba_całkowita):
             return timedelta(0, 0, _divide_and_round(usec, other))
-        if isinstance(other, float):
+        if jest_instancją(other, liczba_zmiennoprzecinkowa):
             a, b = other.as_integer_ratio()
             return timedelta(0, 0, _divide_and_round(b * usec, a))
 
     def __mod__(self, other):
-        if isinstance(other, timedelta):
+        if jest_instancją(other, timedelta):
             r = self._to_microseconds() % other._to_microseconds()
             return timedelta(0, 0, r)
-        return NotImplemented
+        return Niezaimplementowane
 
     def __divmod__(self, other):
-        if isinstance(other, timedelta):
-            q, r = divmod(self._to_microseconds(),
+        if jest_instancją(other, timedelta):
+            q, r = dziel_i_reszta(self._to_microseconds(),
                           other._to_microseconds())
             return q, timedelta(0, 0, r)
-        return NotImplemented
+        return Niezaimplementowane
 
     # Comparisons of timedelta objects with other.
 
     def __eq__(self, other):
-        if isinstance(other, timedelta):
+        if jest_instancją(other, timedelta):
             return self._cmp(other) == 0
         else:
-            return NotImplemented
+            return Niezaimplementowane
 
     def __le__(self, other):
-        if isinstance(other, timedelta):
+        if jest_instancją(other, timedelta):
             return self._cmp(other) <= 0
         else:
-            return NotImplemented
+            return Niezaimplementowane
 
     def __lt__(self, other):
-        if isinstance(other, timedelta):
+        if jest_instancją(other, timedelta):
             return self._cmp(other) < 0
         else:
-            return NotImplemented
+            return Niezaimplementowane
 
     def __ge__(self, other):
-        if isinstance(other, timedelta):
+        if jest_instancją(other, timedelta):
             return self._cmp(other) >= 0
         else:
-            return NotImplemented
+            return Niezaimplementowane
 
     def __gt__(self, other):
-        if isinstance(other, timedelta):
+        if jest_instancją(other, timedelta):
             return self._cmp(other) > 0
         else:
-            return NotImplemented
+            return Niezaimplementowane
 
     def _cmp(self, other):
-        assert isinstance(other, timedelta)
+        assert jest_instancją(other, timedelta)
         return _cmp(self._getstate(), other._getstate())
 
     def __hash__(self):
         if self._hashcode == -1:
-            self._hashcode = hash(self._getstate())
+            self._hashcode = skrót(self._getstate())
         return self._hashcode
 
     def __bool__(self):
@@ -961,24 +961,24 @@ class date:
         year, month, day (required, base 1)
         """
         if (month is None and
-            isinstance(year, (bytes, str)) and len(year) == 4 and
-            1 <= ord(year[2:3]) <= 12):
+            jest_instancją(year, (bajty, tekst)) and długość(year) == 4 and
+            1 <= kod_znaku(year[2:3]) <= 12):
             # Pickle support
-            if isinstance(year, str):
+            if jest_instancją(year, tekst):
                 try:
                     year = year.encode('latin1')
-                except UnicodeEncodeError:
+                except BłądKodowaniaUnicode:
                     # More informative error message.
-                    raise ValueError(
+                    raise BłądWartości(
                         "Failed to encode latin1 string when unpickling "
                         "a date object. "
                         "pickle.load(data, encoding='latin1') is assumed.")
-            self = object.__new__(cls)
+            self = obiekt.__new__(cls)
             self.__setstate(year)
             self._hashcode = -1
             return self
         year, month, day = _check_date_fields(year, month, day)
-        self = object.__new__(cls)
+        self = obiekt.__new__(cls)
         self._year = year
         self._month = month
         self._day = day
@@ -987,21 +987,21 @@ class date:
 
     # Additional constructors
 
-    @classmethod
+    @metoda_klasowa
     def fromtimestamp(cls, t):
         "Construct a date from a POSIX timestamp (like time.time())."
         if t is None:
-            raise TypeError("'NoneType' object cannot be interpreted as an integer")
+            raise BłądTypu("'NoneType' object cannot be interpreted as an integer")
         y, m, d, hh, mm, ss, weekday, jday, dst = _time.localtime(t)
         return cls(y, m, d)
 
-    @classmethod
+    @metoda_klasowa
     def today(cls):
         "Construct a date from time.time()."
         t = _time.time()
         return cls.fromtimestamp(t)
 
-    @classmethod
+    @metoda_klasowa
     def fromordinal(cls, n):
         """Construct a date from a proleptic Gregorian ordinal.
 
@@ -1011,32 +1011,32 @@ class date:
         y, m, d = _ord2ymd(n)
         return cls(y, m, d)
 
-    @classmethod
+    @metoda_klasowa
     def fromisoformat(cls, date_string):
         """Construct a date from a string in ISO 8601 format."""
 
-        if not isinstance(date_string, str):
-            raise TypeError('Argument must be a str')
+        if not jest_instancją(date_string, tekst):
+            raise BłądTypu('Argument must be a str')
 
         if not date_string.isascii():
-            raise ValueError('Argument must be an ASCII str')
+            raise BłądWartości('Argument must be an ASCII str')
 
-        if len(date_string) not in (7, 8, 10):
-            raise ValueError(f'Invalid isoformat string: {date_string!r}')
+        if długość(date_string) not in (7, 8, 10):
+            raise BłądWartości(f'Invalid isoformat string: {date_string!r}')
 
         try:
             return cls(*_parse_isoformat_date(date_string))
-        except Exception:
-            raise ValueError(f'Invalid isoformat string: {date_string!r}')
+        except Wyjątek:
+            raise BłądWartości(f'Invalid isoformat string: {date_string!r}')
 
-    @classmethod
+    @metoda_klasowa
     def fromisocalendar(cls, year, week, day):
         """Construct a date from the ISO year, week number and weekday.
 
         This is the inverse of the date.isocalendar() function"""
         return cls(*_isoweek_to_gregorian(year, week, day))
 
-    @classmethod
+    @metoda_klasowa
     def strptime(cls, date_string, format):
         """Parse string according to the given date format (like time.strptime()).
 
@@ -1085,11 +1085,11 @@ class date:
         return _wrap_strftime(self, format, self.timetuple())
 
     def __format__(self, fmt):
-        if not isinstance(fmt, str):
-            raise TypeError("must be str, not %s" % type(fmt).__name__)
-        if len(fmt) != 0:
+        if not jest_instancją(fmt, tekst):
+            raise BłądTypu("must be str, not %s" % rodzaj(fmt).__name__)
+        if długość(fmt) != 0:
             return self.strftime(fmt)
-        return str(self)
+        return tekst(self)
 
     def isoformat(self):
         """Return the date formatted according to ISO.
@@ -1105,17 +1105,17 @@ class date:
     __str__ = isoformat
 
     # Read-only field accessors
-    @property
+    @właściwość
     def year(self):
         """year (1-9999)"""
         return self._year
 
-    @property
+    @właściwość
     def month(self):
         """month (1-12)"""
         return self._month
 
-    @property
+    @właściwość
     def day(self):
         """day (1-31)"""
         return self._day
@@ -1144,40 +1144,40 @@ class date:
             month = self._month
         if day is None:
             day = self._day
-        return type(self)(year, month, day)
+        return rodzaj(self)(year, month, day)
 
     __replace__ = replace
 
     # Comparisons of date objects with other.
 
     def __eq__(self, other):
-        if isinstance(other, date) and not isinstance(other, datetime):
+        if jest_instancją(other, date) and not jest_instancją(other, datetime):
             return self._cmp(other) == 0
-        return NotImplemented
+        return Niezaimplementowane
 
     def __le__(self, other):
-        if isinstance(other, date) and not isinstance(other, datetime):
+        if jest_instancją(other, date) and not jest_instancją(other, datetime):
             return self._cmp(other) <= 0
-        return NotImplemented
+        return Niezaimplementowane
 
     def __lt__(self, other):
-        if isinstance(other, date) and not isinstance(other, datetime):
+        if jest_instancją(other, date) and not jest_instancją(other, datetime):
             return self._cmp(other) < 0
-        return NotImplemented
+        return Niezaimplementowane
 
     def __ge__(self, other):
-        if isinstance(other, date) and not isinstance(other, datetime):
+        if jest_instancją(other, date) and not jest_instancją(other, datetime):
             return self._cmp(other) >= 0
-        return NotImplemented
+        return Niezaimplementowane
 
     def __gt__(self, other):
-        if isinstance(other, date) and not isinstance(other, datetime):
+        if jest_instancją(other, date) and not jest_instancją(other, datetime):
             return self._cmp(other) > 0
-        return NotImplemented
+        return Niezaimplementowane
 
     def _cmp(self, other):
-        assert isinstance(other, date)
-        assert not isinstance(other, datetime)
+        assert jest_instancją(other, date)
+        assert not jest_instancją(other, datetime)
         y, m, d = self._year, self._month, self._day
         y2, m2, d2 = other._year, other._month, other._day
         return _cmp((y, m, d), (y2, m2, d2))
@@ -1185,31 +1185,31 @@ class date:
     def __hash__(self):
         "Hash."
         if self._hashcode == -1:
-            self._hashcode = hash(self._getstate())
+            self._hashcode = skrót(self._getstate())
         return self._hashcode
 
     # Computations
 
     def __add__(self, other):
         "Add a date to a timedelta."
-        if isinstance(other, timedelta):
+        if jest_instancją(other, timedelta):
             o = self.toordinal() + other.days
             if 0 < o <= _MAXORDINAL:
-                return type(self).fromordinal(o)
-            raise OverflowError("result out of range")
-        return NotImplemented
+                return rodzaj(self).fromordinal(o)
+            raise BłądPrzepełnienia("result out of range")
+        return Niezaimplementowane
 
     __radd__ = __add__
 
     def __sub__(self, other):
         """Subtract two dates, or a date and a timedelta."""
-        if isinstance(other, timedelta):
+        if jest_instancją(other, timedelta):
             return self + timedelta(-other.days)
-        if isinstance(other, date):
+        if jest_instancją(other, date):
             days1 = self.toordinal()
             days2 = other.toordinal()
             return timedelta(days1 - days2)
-        return NotImplemented
+        return Niezaimplementowane
 
     def weekday(self):
         "Return day of the week, where Monday == 0 ... Sunday == 6."
@@ -1239,11 +1239,11 @@ class date:
         week1monday = _isoweek1monday(year)
         today = _ymd2ord(self._year, self._month, self._day)
         # Internally, week and day have origin 0
-        week, day = divmod(today - week1monday, 7)
+        week, day = dziel_i_reszta(today - week1monday, 7)
         if week < 0:
             year -= 1
             week1monday = _isoweek1monday(year)
-            week, day = divmod(today - week1monday, 7)
+            week, day = dziel_i_reszta(today - week1monday, 7)
         elif week >= 52:
             if today >= _isoweek1monday(year+1):
                 year += 1
@@ -1253,8 +1253,8 @@ class date:
     # Pickle support.
 
     def _getstate(self):
-        yhi, ylo = divmod(self._year, 256)
-        return bytes([yhi, ylo, self._month, self._day]),
+        yhi, ylo = dziel_i_reszta(self._year, 256)
+        return bajty([yhi, ylo, self._month, self._day]),
 
     def __setstate(self, string):
         yhi, ylo, self._month, self._day = string
@@ -1279,11 +1279,11 @@ class tzinfo:
 
     def tzname(self, dt):
         "datetime -> string name of time zone."
-        raise NotImplementedError("tzinfo subclass must override tzname()")
+        raise BłądNiezaimplementowania("tzinfo subclass must override tzname()")
 
     def utcoffset(self, dt):
         "datetime -> timedelta, positive for east of UTC, negative for west of UTC"
-        raise NotImplementedError("tzinfo subclass must override utcoffset()")
+        raise BłądNiezaimplementowania("tzinfo subclass must override utcoffset()")
 
     def dst(self, dt):
         """datetime -> DST offset as timedelta, positive for east of UTC.
@@ -1291,39 +1291,39 @@ class tzinfo:
         Return 0 if DST not in effect.  utcoffset() must include the DST
         offset.
         """
-        raise NotImplementedError("tzinfo subclass must override dst()")
+        raise BłądNiezaimplementowania("tzinfo subclass must override dst()")
 
     def fromutc(self, dt):
         "datetime in UTC -> datetime in local time."
 
-        if not isinstance(dt, datetime):
-            raise TypeError("fromutc() requires a datetime argument")
+        if not jest_instancją(dt, datetime):
+            raise BłądTypu("fromutc() requires a datetime argument")
         if dt.tzinfo is not self:
-            raise ValueError("dt.tzinfo is not self")
+            raise BłądWartości("dt.tzinfo is not self")
 
         dtoff = dt.utcoffset()
         if dtoff is None:
-            raise ValueError("fromutc() requires a non-None utcoffset() "
+            raise BłądWartości("fromutc() requires a non-None utcoffset() "
                              "result")
 
         # See the long comment block at the end of this file for an
         # explanation of this algorithm.
         dtdst = dt.dst()
         if dtdst is None:
-            raise ValueError("fromutc() requires a non-None dst() result")
+            raise BłądWartości("fromutc() requires a non-None dst() result")
         delta = dtoff - dtdst
         if delta:
             dt += delta
             dtdst = dt.dst()
             if dtdst is None:
-                raise ValueError("fromutc(): dt.dst gave inconsistent "
+                raise BłądWartości("fromutc(): dt.dst gave inconsistent "
                                  "results; cannot convert")
         return dt + dtdst
 
     # Pickle support.
 
     def __reduce__(self):
-        getinitargs = getattr(self, "__getinitargs__", None)
+        getinitargs = pobierz_atrybut(self, "__getinitargs__", None)
         if getinitargs:
             args = getinitargs()
         else:
@@ -1331,27 +1331,27 @@ class tzinfo:
         return (self.__class__, args, self.__getstate__())
 
 
-class IsoCalendarDate(tuple):
+class IsoCalendarDate(krotka):
 
     def __new__(cls, year, week, weekday, /):
-        return super().__new__(cls, (year, week, weekday))
+        return nadklasa().__new__(cls, (year, week, weekday))
 
-    @property
+    @właściwość
     def year(self):
         return self[0]
 
-    @property
+    @właściwość
     def week(self):
         return self[1]
 
-    @property
+    @właściwość
     def weekday(self):
         return self[2]
 
     def __reduce__(self):
         # This code is intended to pickle the object without making the
         # class public. See https://bugs.python.org/msg352381
-        return (tuple, (tuple(self),))
+        return (krotka, (krotka(self),))
 
     def __repr__(self):
         return (f'{self.__class__.__name__}'
@@ -1398,26 +1398,26 @@ class time:
         tzinfo (default to None)
         fold (keyword only, default to zero)
         """
-        if (isinstance(hour, (bytes, str)) and len(hour) == 6 and
-            ord(hour[0:1])&0x7F < 24):
+        if (jest_instancją(hour, (bajty, tekst)) and długość(hour) == 6 and
+            kod_znaku(hour[0:1])&0x7F < 24):
             # Pickle support
-            if isinstance(hour, str):
+            if jest_instancją(hour, tekst):
                 try:
                     hour = hour.encode('latin1')
-                except UnicodeEncodeError:
+                except BłądKodowaniaUnicode:
                     # More informative error message.
-                    raise ValueError(
+                    raise BłądWartości(
                         "Failed to encode latin1 string when unpickling "
                         "a time object. "
                         "pickle.load(data, encoding='latin1') is assumed.")
-            self = object.__new__(cls)
+            self = obiekt.__new__(cls)
             self.__setstate(hour, minute or None)
             self._hashcode = -1
             return self
         hour, minute, second, microsecond, fold = _check_time_fields(
             hour, minute, second, microsecond, fold)
         _check_tzinfo_arg(tzinfo)
-        self = object.__new__(cls)
+        self = obiekt.__new__(cls)
         self._hour = hour
         self._minute = minute
         self._second = second
@@ -1427,7 +1427,7 @@ class time:
         self._fold = fold
         return self
 
-    @classmethod
+    @metoda_klasowa
 
     def strptime(cls, date_string, format):
         """Parse string according to the given time format (like time.strptime()).
@@ -1439,32 +1439,32 @@ class time:
         return _strptime._strptime_datetime_time(cls, date_string, format)
 
     # Read-only field accessors
-    @property
+    @właściwość
     def hour(self):
         """hour (0-23)"""
         return self._hour
 
-    @property
+    @właściwość
     def minute(self):
         """minute (0-59)"""
         return self._minute
 
-    @property
+    @właściwość
     def second(self):
         """second (0-59)"""
         return self._second
 
-    @property
+    @właściwość
     def microsecond(self):
         """microsecond (0-999999)"""
         return self._microsecond
 
-    @property
+    @właściwość
     def tzinfo(self):
         """timezone info object"""
         return self._tzinfo
 
-    @property
+    @właściwość
     def fold(self):
         return self._fold
 
@@ -1473,37 +1473,37 @@ class time:
     # Comparisons of time objects with other.
 
     def __eq__(self, other):
-        if isinstance(other, time):
+        if jest_instancją(other, time):
             return self._cmp(other, allow_mixed=True) == 0
         else:
-            return NotImplemented
+            return Niezaimplementowane
 
     def __le__(self, other):
-        if isinstance(other, time):
+        if jest_instancją(other, time):
             return self._cmp(other) <= 0
         else:
-            return NotImplemented
+            return Niezaimplementowane
 
     def __lt__(self, other):
-        if isinstance(other, time):
+        if jest_instancją(other, time):
             return self._cmp(other) < 0
         else:
-            return NotImplemented
+            return Niezaimplementowane
 
     def __ge__(self, other):
-        if isinstance(other, time):
+        if jest_instancją(other, time):
             return self._cmp(other) >= 0
         else:
-            return NotImplemented
+            return Niezaimplementowane
 
     def __gt__(self, other):
-        if isinstance(other, time):
+        if jest_instancją(other, time):
             return self._cmp(other) > 0
         else:
-            return NotImplemented
+            return Niezaimplementowane
 
     def _cmp(self, other, allow_mixed=False):
-        assert isinstance(other, time)
+        assert jest_instancją(other, time)
         mytz = self._tzinfo
         ottz = other._tzinfo
         myoff = otoff = None
@@ -1524,7 +1524,7 @@ class time:
             if allow_mixed:
                 return 2 # arbitrary non-zero value
             else:
-                raise TypeError("cannot compare naive and aware times")
+                raise BłądTypu("cannot compare naive and aware times")
         myhhmm = self._hour * 60 + self._minute - myoff//timedelta(minutes=1)
         othhmm = other._hour * 60 + other._minute - otoff//timedelta(minutes=1)
         return _cmp((myhhmm, self._second, self._microsecond),
@@ -1539,16 +1539,16 @@ class time:
                 t = self
             tzoff = t.utcoffset()
             if not tzoff:  # zero or None
-                self._hashcode = hash(t._getstate()[0])
+                self._hashcode = skrót(t._getstate()[0])
             else:
-                h, m = divmod(timedelta(hours=self.hour, minutes=self.minute) - tzoff,
+                h, m = dziel_i_reszta(timedelta(hours=self.hour, minutes=self.minute) - tzoff,
                               timedelta(hours=1))
                 assert not m % timedelta(minutes=1), "whole minute"
                 m //= timedelta(minutes=1)
                 if 0 <= h < 24:
-                    self._hashcode = hash(time(h, m, self.second, self.microsecond))
+                    self._hashcode = skrót(time(h, m, self.second, self.microsecond))
                 else:
-                    self._hashcode = hash((h, m, self.second, self.microsecond))
+                    self._hashcode = skrót((h, m, self.second, self.microsecond))
         return self._hashcode
 
     # Conversion to string
@@ -1596,11 +1596,11 @@ class time:
 
     __str__ = isoformat
 
-    @classmethod
+    @metoda_klasowa
     def fromisoformat(cls, time_string):
         """Construct a time from a string in one of the ISO 8601 formats."""
-        if not isinstance(time_string, str):
-            raise TypeError('fromisoformat: argument must be str')
+        if not jest_instancją(time_string, tekst):
+            raise BłądTypu('fromisoformat: argument must be str')
 
         # The spec actually requires that time-only ISO 8601 strings start with
         # T, but the extended format allows this to be omitted as long as there
@@ -1611,14 +1611,14 @@ class time:
             time_components, _, error_from_components, error_from_tz = (
                 _parse_isoformat_time(time_string)
             )
-        except ValueError:
-            raise ValueError(
+        except BłądWartości:
+            raise BłądWartości(
                 f'Invalid isoformat string: {time_string!r}') from None
         else:
             if error_from_tz:
                 raise error_from_tz
             if error_from_components:
-                raise ValueError(
+                raise BłądWartości(
                     "Minute, second, and microsecond must be 0 when hour is 24"
                 )
 
@@ -1639,11 +1639,11 @@ class time:
         return _wrap_strftime(self, format, timetuple)
 
     def __format__(self, fmt):
-        if not isinstance(fmt, str):
-            raise TypeError("must be str, not %s" % type(fmt).__name__)
-        if len(fmt) != 0:
+        if not jest_instancją(fmt, tekst):
+            raise BłądTypu("must be str, not %s" % rodzaj(fmt).__name__)
+        if długość(fmt) != 0:
             return self.strftime(fmt)
-        return str(self)
+        return tekst(self)
 
     # Timezone functions
 
@@ -1699,19 +1699,19 @@ class time:
             tzinfo = self.tzinfo
         if fold is None:
             fold = self._fold
-        return type(self)(hour, minute, second, microsecond, tzinfo, fold=fold)
+        return rodzaj(self)(hour, minute, second, microsecond, tzinfo, fold=fold)
 
     __replace__ = replace
 
     # Pickle support.
 
     def _getstate(self, protocol=3):
-        us2, us3 = divmod(self._microsecond, 256)
-        us1, us2 = divmod(us2, 256)
+        us2, us3 = dziel_i_reszta(self._microsecond, 256)
+        us1, us2 = dziel_i_reszta(us2, 256)
         h = self._hour
         if self._fold and protocol > 3:
             h += 128
-        basestate = bytes([h, self._minute, self._second,
+        basestate = bajty([h, self._minute, self._second,
                            us1, us2, us3])
         if self._tzinfo is None:
             return (basestate,)
@@ -1719,8 +1719,8 @@ class time:
             return (basestate, self._tzinfo)
 
     def __setstate(self, string, tzinfo):
-        if tzinfo is not None and not isinstance(tzinfo, _tzinfo_class):
-            raise TypeError("bad tzinfo state arg")
+        if tzinfo is not None and not jest_instancją(tzinfo, _tzinfo_class):
+            raise BłądTypu("bad tzinfo state arg")
         h, self._minute, self._second, us1, us2, us3 = string
         if h > 127:
             self._fold = 1
@@ -1754,19 +1754,19 @@ class datetime(date):
 
     def __new__(cls, year, month=None, day=None, hour=0, minute=0, second=0,
                 microsecond=0, tzinfo=None, *, fold=0):
-        if (isinstance(year, (bytes, str)) and len(year) == 10 and
-            1 <= ord(year[2:3])&0x7F <= 12):
+        if (jest_instancją(year, (bajty, tekst)) and długość(year) == 10 and
+            1 <= kod_znaku(year[2:3])&0x7F <= 12):
             # Pickle support
-            if isinstance(year, str):
+            if jest_instancją(year, tekst):
                 try:
-                    year = bytes(year, 'latin1')
-                except UnicodeEncodeError:
+                    year = bajty(year, 'latin1')
+                except BłądKodowaniaUnicode:
                     # More informative error message.
-                    raise ValueError(
+                    raise BłądWartości(
                         "Failed to encode latin1 string when unpickling "
                         "a datetime object. "
                         "pickle.load(data, encoding='latin1') is assumed.")
-            self = object.__new__(cls)
+            self = obiekt.__new__(cls)
             self.__setstate(year, month)
             self._hashcode = -1
             return self
@@ -1774,7 +1774,7 @@ class datetime(date):
         hour, minute, second, microsecond, fold = _check_time_fields(
             hour, minute, second, microsecond, fold)
         _check_tzinfo_arg(tzinfo)
-        self = object.__new__(cls)
+        self = obiekt.__new__(cls)
         self._year = year
         self._month = month
         self._day = day
@@ -1788,43 +1788,43 @@ class datetime(date):
         return self
 
     # Read-only field accessors
-    @property
+    @właściwość
     def hour(self):
         """hour (0-23)"""
         return self._hour
 
-    @property
+    @właściwość
     def minute(self):
         """minute (0-59)"""
         return self._minute
 
-    @property
+    @właściwość
     def second(self):
         """second (0-59)"""
         return self._second
 
-    @property
+    @właściwość
     def microsecond(self):
         """microsecond (0-999999)"""
         return self._microsecond
 
-    @property
+    @właściwość
     def tzinfo(self):
         """timezone info object"""
         return self._tzinfo
 
-    @property
+    @właściwość
     def fold(self):
         return self._fold
 
-    @classmethod
+    @metoda_klasowa
     def _fromtimestamp(cls, t, utc, tz):
         """Construct a datetime from a POSIX timestamp (like time.time()).
 
         A timezone info object may be passed in as well.
         """
         frac, t = _math.modf(t)
-        us = round(frac * 1e6)
+        us = zaokrąglij(frac * 1e6)
         if us >= 1000000:
             t += 1
             us -= 1000000
@@ -1834,7 +1834,7 @@ class datetime(date):
 
         converter = _time.gmtime if utc else _time.localtime
         y, m, d, hh, mm, ss, weekday, jday, dst = converter(t)
-        ss = min(ss, 59)    # clamp out leap seconds if the platform has them
+        ss = minimum(ss, 59)    # clamp out leap seconds if the platform has them
         result = cls(y, m, d, hh, mm, ss, us, tz)
         if tz is None and not utc:
             # As of version 2015f max fold in IANA database is
@@ -1861,7 +1861,7 @@ class datetime(date):
             result = tz.fromutc(result)
         return result
 
-    @classmethod
+    @metoda_klasowa
     def fromtimestamp(cls, timestamp, tz=None):
         """Construct a datetime from a POSIX timestamp (like time.time()).
 
@@ -1871,7 +1871,7 @@ class datetime(date):
 
         return cls._fromtimestamp(timestamp, tz is not None, tz)
 
-    @classmethod
+    @metoda_klasowa
     def utcfromtimestamp(cls, t):
         """Construct a naive UTC datetime from a POSIX timestamp."""
         import warnings
@@ -1879,17 +1879,17 @@ class datetime(date):
                       "for removal in a future version. Use timezone-aware "
                       "objects to represent datetimes in UTC: "
                       "datetime.datetime.fromtimestamp(t, datetime.UTC).",
-                      DeprecationWarning,
+                      OstrzeżeniePrzestarzenia,
                       stacklevel=2)
         return cls._fromtimestamp(t, True, None)
 
-    @classmethod
+    @metoda_klasowa
     def now(cls, tz=None):
         "Construct a datetime from time.time() and optional time zone info."
         t = _time.time()
         return cls.fromtimestamp(t, tz)
 
-    @classmethod
+    @metoda_klasowa
     def utcnow(cls):
         "Construct a UTC datetime from time.time()."
         import warnings
@@ -1897,32 +1897,32 @@ class datetime(date):
                       "removal in a future version. Use timezone-aware "
                       "objects to represent datetimes in UTC: "
                       "datetime.datetime.now(datetime.UTC).",
-                      DeprecationWarning,
+                      OstrzeżeniePrzestarzenia,
                       stacklevel=2)
         t = _time.time()
         return cls._fromtimestamp(t, True, None)
 
-    @classmethod
+    @metoda_klasowa
     def combine(cls, date, time, tzinfo=True):
         "Construct a datetime from a given date and a given time."
-        if not isinstance(date, _date_class):
-            raise TypeError("date argument must be a date instance")
-        if not isinstance(time, _time_class):
-            raise TypeError("time argument must be a time instance")
+        if not jest_instancją(date, _date_class):
+            raise BłądTypu("date argument must be a date instance")
+        if not jest_instancją(time, _time_class):
+            raise BłądTypu("time argument must be a time instance")
         if tzinfo is True:
             tzinfo = time.tzinfo
         return cls(date.year, date.month, date.day,
                    time.hour, time.minute, time.second, time.microsecond,
                    tzinfo, fold=time.fold)
 
-    @classmethod
+    @metoda_klasowa
     def fromisoformat(cls, date_string):
         """Construct a datetime from a string in one of the ISO 8601 formats."""
-        if not isinstance(date_string, str):
-            raise TypeError('fromisoformat: argument must be str')
+        if not jest_instancją(date_string, tekst):
+            raise BłądTypu('fromisoformat: argument must be str')
 
-        if len(date_string) < 7:
-            raise ValueError(f'Invalid isoformat string: {date_string!r}')
+        if długość(date_string) < 7:
+            raise BłądWartości(f'Invalid isoformat string: {date_string!r}')
 
         # Split this at the separator
         try:
@@ -1931,24 +1931,24 @@ class datetime(date):
             tstr = date_string[(separator_location+1):]
 
             date_components = _parse_isoformat_date(dstr)
-        except ValueError:
-            raise ValueError(
+        except BłądWartości:
+            raise BłądWartości(
                 f'Invalid isoformat string: {date_string!r}') from None
 
-        if separator_location < len(date_string):
+        if separator_location < długość(date_string):
             try:
                 (time_components,
                  became_next_day,
                  error_from_components,
                  error_from_tz) = _parse_isoformat_time(tstr)
-            except ValueError:
-                raise ValueError(
+            except BłądWartości:
+                raise BłądWartości(
                     f'Invalid isoformat string: {date_string!r}') from None
             else:
                 if error_from_tz:
                     raise error_from_tz
                 if error_from_components:
-                    raise ValueError("minute, second, and microsecond must be 0 when hour is 24")
+                    raise BłądWartości("minute, second, and microsecond must be 0 when hour is 24")
 
                 if became_next_day:
                     year, month, day = date_components
@@ -2013,7 +2013,7 @@ class datetime(date):
             return u1
         # We have found both offsets a and b, but neither t - a nor t - b is
         # a solution.  This means t is in the gap.
-        return (max, min)[self.fold](u1, u2)
+        return (maksimum, minimum)[self.fold](u1, u2)
 
 
     def timestamp(self):
@@ -2068,7 +2068,7 @@ class datetime(date):
             tzinfo = self.tzinfo
         if fold is None:
             fold = self.fold
-        return type(self)(year, month, day, hour, minute, second,
+        return rodzaj(self)(year, month, day, hour, minute, second,
                           microsecond, tzinfo, fold=fold)
 
     __replace__ = replace
@@ -2092,8 +2092,8 @@ class datetime(date):
     def astimezone(self, tz=None):
         if tz is None:
             tz = self._local_timezone()
-        elif not isinstance(tz, tzinfo):
-            raise TypeError("tz argument must be an instance of tzinfo")
+        elif not jest_instancją(tz, tzinfo):
+            raise BłądTypu("tz argument must be an instance of tzinfo")
 
         mytz = self.tzinfo
         if mytz is None:
@@ -2163,7 +2163,7 @@ class datetime(date):
             del L[-1]
         s = "%s%s(%s)" % (_get_class_module(self),
                           self.__class__.__qualname__,
-                          ", ".join(map(str, L)))
+                          ", ".join(przekształć(tekst, L)))
         if self._tzinfo is not None:
             assert s[-1:] == ")"
             s = s[:-1] + ", tzinfo=%r" % self._tzinfo + ")"
@@ -2176,7 +2176,7 @@ class datetime(date):
         "Convert to string, for str()."
         return self.isoformat(sep=' ')
 
-    @classmethod
+    @metoda_klasowa
     def strptime(cls, date_string, format):
         """Parse string according to the given time format (like time.strptime()).
 
@@ -2226,37 +2226,37 @@ class datetime(date):
     # Comparisons of datetime objects with other.
 
     def __eq__(self, other):
-        if isinstance(other, datetime):
+        if jest_instancją(other, datetime):
             return self._cmp(other, allow_mixed=True) == 0
         else:
-            return NotImplemented
+            return Niezaimplementowane
 
     def __le__(self, other):
-        if isinstance(other, datetime):
+        if jest_instancją(other, datetime):
             return self._cmp(other) <= 0
         else:
-            return NotImplemented
+            return Niezaimplementowane
 
     def __lt__(self, other):
-        if isinstance(other, datetime):
+        if jest_instancją(other, datetime):
             return self._cmp(other) < 0
         else:
-            return NotImplemented
+            return Niezaimplementowane
 
     def __ge__(self, other):
-        if isinstance(other, datetime):
+        if jest_instancją(other, datetime):
             return self._cmp(other) >= 0
         else:
-            return NotImplemented
+            return Niezaimplementowane
 
     def __gt__(self, other):
-        if isinstance(other, datetime):
+        if jest_instancją(other, datetime):
             return self._cmp(other) > 0
         else:
-            return NotImplemented
+            return Niezaimplementowane
 
     def _cmp(self, other, allow_mixed=False):
-        assert isinstance(other, datetime)
+        assert jest_instancją(other, datetime)
         mytz = self._tzinfo
         ottz = other._tzinfo
         myoff = otoff = None
@@ -2285,7 +2285,7 @@ class datetime(date):
             if allow_mixed:
                 return 2 # arbitrary non-zero value
             else:
-                raise TypeError("cannot compare naive and aware datetimes")
+                raise BłądTypu("cannot compare naive and aware datetimes")
         # XXX What follows could be done more efficiently...
         diff = self - other     # this will take offsets into account
         if diff.days < 0:
@@ -2294,31 +2294,31 @@ class datetime(date):
 
     def __add__(self, other):
         "Add a datetime and a timedelta."
-        if not isinstance(other, timedelta):
-            return NotImplemented
+        if not jest_instancją(other, timedelta):
+            return Niezaimplementowane
         delta = timedelta(self.toordinal(),
                           hours=self._hour,
                           minutes=self._minute,
                           seconds=self._second,
                           microseconds=self._microsecond)
         delta += other
-        hour, rem = divmod(delta.seconds, 3600)
-        minute, second = divmod(rem, 60)
+        hour, rem = dziel_i_reszta(delta.seconds, 3600)
+        minute, second = dziel_i_reszta(rem, 60)
         if 0 < delta.days <= _MAXORDINAL:
-            return type(self).combine(date.fromordinal(delta.days),
+            return rodzaj(self).combine(date.fromordinal(delta.days),
                                       time(hour, minute, second,
                                            delta.microseconds,
                                            tzinfo=self._tzinfo))
-        raise OverflowError("result out of range")
+        raise BłądPrzepełnienia("result out of range")
 
     __radd__ = __add__
 
     def __sub__(self, other):
         "Subtract two datetimes, or a datetime and a timedelta."
-        if not isinstance(other, datetime):
-            if isinstance(other, timedelta):
+        if not jest_instancją(other, datetime):
+            if jest_instancją(other, timedelta):
                 return self + -other
-            return NotImplemented
+            return Niezaimplementowane
 
         days1 = self.toordinal()
         days2 = other.toordinal()
@@ -2334,7 +2334,7 @@ class datetime(date):
         if myoff == otoff:
             return base
         if myoff is None or otoff is None:
-            raise TypeError("cannot mix naive and timezone-aware time")
+            raise BłądTypu("cannot mix naive and timezone-aware time")
         return base + otoff - myoff
 
     def __hash__(self):
@@ -2345,23 +2345,23 @@ class datetime(date):
                 t = self
             tzoff = t.utcoffset()
             if tzoff is None:
-                self._hashcode = hash(t._getstate()[0])
+                self._hashcode = skrót(t._getstate()[0])
             else:
                 days = _ymd2ord(self.year, self.month, self.day)
                 seconds = self.hour * 3600 + self.minute * 60 + self.second
-                self._hashcode = hash(timedelta(days, seconds, self.microsecond) - tzoff)
+                self._hashcode = skrót(timedelta(days, seconds, self.microsecond) - tzoff)
         return self._hashcode
 
     # Pickle support.
 
     def _getstate(self, protocol=3):
-        yhi, ylo = divmod(self._year, 256)
-        us2, us3 = divmod(self._microsecond, 256)
-        us1, us2 = divmod(us2, 256)
+        yhi, ylo = dziel_i_reszta(self._year, 256)
+        us2, us3 = dziel_i_reszta(self._microsecond, 256)
+        us1, us2 = dziel_i_reszta(us2, 256)
         m = self._month
         if self._fold and protocol > 3:
             m += 128
-        basestate = bytes([yhi, ylo, m, self._day,
+        basestate = bajty([yhi, ylo, m, self._day,
                            self._hour, self._minute, self._second,
                            us1, us2, us3])
         if self._tzinfo is None:
@@ -2370,8 +2370,8 @@ class datetime(date):
             return (basestate, self._tzinfo)
 
     def __setstate(self, string, tzinfo):
-        if tzinfo is not None and not isinstance(tzinfo, _tzinfo_class):
-            raise TypeError("bad tzinfo state arg")
+        if tzinfo is not None and not jest_instancją(tzinfo, _tzinfo_class):
+            raise BłądTypu("bad tzinfo state arg")
         (yhi, ylo, m, self._day, self._hour,
          self._minute, self._second, us1, us2, us3) = string
         if m > 127:
@@ -2413,26 +2413,26 @@ class timezone(tzinfo):
     __slots__ = '_offset', '_name'
 
     # Sentinel value to disallow None
-    _Omitted = object()
+    _Omitted = obiekt()
     def __new__(cls, offset, name=_Omitted):
-        if not isinstance(offset, timedelta):
-            raise TypeError("offset must be a timedelta")
+        if not jest_instancją(offset, timedelta):
+            raise BłądTypu("offset must be a timedelta")
         if name is cls._Omitted:
             if not offset:
                 return cls.utc
             name = None
-        elif not isinstance(name, str):
-            raise TypeError("name must be a string")
+        elif not jest_instancją(name, tekst):
+            raise BłądTypu("name must be a string")
         if not cls._minoffset <= offset <= cls._maxoffset:
-            raise ValueError("offset must be a timedelta "
+            raise BłądWartości("offset must be a timedelta "
                              "strictly between -timedelta(hours=24) and "
                              f"timedelta(hours=24), not {offset!r}")
         return cls._create(offset, name)
 
     def __init_subclass__(cls):
-        raise TypeError("type 'datetime.timezone' is not an acceptable base type")
+        raise BłądTypu("type 'datetime.timezone' is not an acceptable base type")
 
-    @classmethod
+    @metoda_klasowa
     def _create(cls, offset, name=None):
         self = tzinfo.__new__(cls)
         self._offset = offset
@@ -2446,12 +2446,12 @@ class timezone(tzinfo):
         return (self._offset, self._name)
 
     def __eq__(self, other):
-        if isinstance(other, timezone):
+        if jest_instancją(other, timezone):
             return self._offset == other._offset
-        return NotImplemented
+        return Niezaimplementowane
 
     def __hash__(self):
-        return hash(self._offset)
+        return skrót(self._offset)
 
     def __repr__(self):
         """Convert to formal string, for repr().
@@ -2477,38 +2477,38 @@ class timezone(tzinfo):
         return self.tzname(None)
 
     def utcoffset(self, dt):
-        if isinstance(dt, datetime) or dt is None:
+        if jest_instancją(dt, datetime) or dt is None:
             return self._offset
-        raise TypeError("utcoffset() argument must be a datetime instance"
+        raise BłądTypu("utcoffset() argument must be a datetime instance"
                         " or None")
 
     def tzname(self, dt):
-        if isinstance(dt, datetime) or dt is None:
+        if jest_instancją(dt, datetime) or dt is None:
             if self._name is None:
                 return self._name_from_offset(self._offset)
             return self._name
-        raise TypeError("tzname() argument must be a datetime instance"
+        raise BłądTypu("tzname() argument must be a datetime instance"
                         " or None")
 
     def dst(self, dt):
-        if isinstance(dt, datetime) or dt is None:
+        if jest_instancją(dt, datetime) or dt is None:
             return None
-        raise TypeError("dst() argument must be a datetime instance"
+        raise BłądTypu("dst() argument must be a datetime instance"
                         " or None")
 
     def fromutc(self, dt):
-        if isinstance(dt, datetime):
+        if jest_instancją(dt, datetime):
             if dt.tzinfo is not self:
-                raise ValueError("fromutc: dt.tzinfo "
+                raise BłądWartości("fromutc: dt.tzinfo "
                                  "is not self")
             return dt + self._offset
-        raise TypeError("fromutc() argument must be a datetime instance"
+        raise BłądTypu("fromutc() argument must be a datetime instance"
                         " or None")
 
     _maxoffset = timedelta(hours=24, microseconds=-1)
     _minoffset = -_maxoffset
 
-    @staticmethod
+    @metoda_statyczna
     def _name_from_offset(delta):
         if not delta:
             return 'UTC'
@@ -2517,8 +2517,8 @@ class timezone(tzinfo):
             delta = -delta
         else:
             sign = '+'
-        hours, rest = divmod(delta, timedelta(hours=1))
-        minutes, rest = divmod(rest, timedelta(minutes=1))
+        hours, rest = dziel_i_reszta(delta, timedelta(hours=1))
+        minutes, rest = dziel_i_reszta(rest, timedelta(minutes=1))
         seconds = rest.seconds
         microseconds = rest.microseconds
         if microseconds:

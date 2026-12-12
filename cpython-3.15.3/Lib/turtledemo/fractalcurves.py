@@ -51,7 +51,7 @@ class CurvesTurtle(Pen):
         self.fd(rad)
         self.pd()
         self.rt(180 - (90 * (n - 2) / n))
-        for i in range(n):
+        for i in zakres(n):
             self.fractal(edge, lev, dir)
             self.rt(360 / n)
         self.lt(180 - (90 * (n - 2) / n))
@@ -94,15 +94,15 @@ def main():
 
     # frame
     ft.fd(size)
-    for i in range(3):
+    for i in zakres(3):
         ft.lt(90)
         ft.fd(size*(64+i%2))
     ft.pu()
-    for i in range(2):
+    for i in zakres(2):
         ft.fd(size)
         ft.rt(90)
     ft.pd()
-    for i in range(4):
+    for i in zakres(4):
         ft.fd(size*(66+i%2))
         ft.rt(90)
     ft.end_fill()
@@ -131,5 +131,5 @@ def main():
 
 if __name__  == '__main__':
     msg = main()
-    print(msg)
+    wyświetl(msg)
     mainloop()

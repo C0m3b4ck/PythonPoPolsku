@@ -25,7 +25,7 @@ class TestSyslog(unittest.TestCase):
             thread_id = threading.get_ident()
             syslog.openlog(f"thread-id: {thread_id}")
             try:
-                for _ in range(5):
+                for _ in zakres(5):
                     syslog.syslog("logline")
                     syslog.setlogmask(syslog.LOG_MASK(syslog.LOG_INFO))
                     syslog.syslog(syslog.LOG_INFO, "logline LOG_INFO")
@@ -47,11 +47,11 @@ class TestSyslog(unittest.TestCase):
         argv = ["prog"]
 
         def opener():
-            for _ in range(1000):
+            for _ in zakres(1000):
                 syslog.openlog()
 
         def writer():
-            for i in range(1000):
+            for i in zakres(1000):
                 argv[0] = f"prog-{i}"
 
         with support.swap_attr(sys, "argv", argv):

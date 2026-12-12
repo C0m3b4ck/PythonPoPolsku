@@ -10,7 +10,7 @@ from . import util
 
 
 class CompatibilityFilesTests(unittest.TestCase):
-    @property
+    @właściwość
     def package(self):
         bytes_data = io.BytesIO(b'Hello, world!')
         return util.create_package(
@@ -19,19 +19,19 @@ class CompatibilityFilesTests(unittest.TestCase):
             contents=('a', 'b', 'c'),
         )
 
-    @property
+    @właściwość
     def files(self):
         return resources.files(self.package)
 
     def test_spec_path_iter(self):
-        assert sorted(path.name for path in self.files.iterdir()) == ['a', 'b', 'c']
+        assert posortuj(path.name for path in self.files.iterdir()) == ['a', 'b', 'c']
 
     def test_child_path_iter(self):
-        assert list((self.files / 'a').iterdir()) == []
+        assert lista((self.files / 'a').iterdir()) == []
 
     def test_orphan_path_iter(self):
-        assert list((self.files / 'a' / 'a').iterdir()) == []
-        assert list((self.files / 'a' / 'a' / 'a').iterdir()) == []
+        assert lista((self.files / 'a' / 'a').iterdir()) == []
+        assert lista((self.files / 'a' / 'a' / 'a').iterdir()) == []
 
     def test_spec_path_is(self):
         assert not self.files.is_file()
@@ -66,32 +66,32 @@ class CompatibilityFilesTests(unittest.TestCase):
         assert (self.files / 'a').read_text(encoding='utf-8') == 'Hello, world!'
 
     def test_orphan_path_open(self):
-        with self.assertRaises(FileNotFoundError):
+        with self.assertRaises(NieZnalezionoPliku):
             (self.files / 'a' / 'b').read_bytes()
-        with self.assertRaises(FileNotFoundError):
+        with self.assertRaises(NieZnalezionoPliku):
             (self.files / 'a' / 'b' / 'c').read_bytes()
 
     def test_open_invalid_mode(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.files.open('0')
 
     def test_orphan_path_invalid(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             CompatibilityFiles.OrphanPath()
 
     def test_wrap_spec(self):
         spec = wrap_spec(self.package)
-        assert isinstance(spec.loader.get_resource_reader(None), CompatibilityFiles)
+        assert jest_instancją(spec.loader.get_resource_reader(None), CompatibilityFiles)
 
 
 class CompatibilityFilesNoReaderTests(unittest.TestCase):
-    @property
+    @właściwość
     def package(self):
         return util.create_package_from_loader(None)
 
-    @property
+    @właściwość
     def files(self):
         return resources.files(self.package)
 
     def test_spec_path_joinpath(self):
-        assert isinstance(self.files / 'a', CompatibilityFiles.OrphanPath)
+        assert jest_instancją(self.files / 'a', CompatibilityFiles.OrphanPath)

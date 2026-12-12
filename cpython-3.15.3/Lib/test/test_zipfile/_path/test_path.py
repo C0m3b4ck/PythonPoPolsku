@@ -121,7 +121,7 @@ class TestPath(unittest.TestCase):
     def test_iterdir_on_file(self, alpharep):
         root = zipfile.Path(alpharep)
         a, n, b, g, j = root.iterdir()
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             a.iterdir()
 
     @pass_alpharep
@@ -174,17 +174,17 @@ class TestPath(unittest.TestCase):
             assert f.read() == "invalid utf-8: \udcff\udcff."
 
         # encoding= both positional and keyword is an error; gh-101144.
-        with self.assertRaisesRegex(TypeError, "encoding"):
+        with self.assertRaisesRegex(BłądTypu, "encoding"):
             data = u16.read_text("utf-8", encoding="utf-8")
 
         # both keyword arguments work.
         with u16.open("r", encoding="utf-8", errors="strict") as f:
             # error during decoding with wrong codec.
-            with self.assertRaises(UnicodeDecodeError):
+            with self.assertRaises(BłądDekodowaniaUnicode):
                 f.read()
 
     @unittest.skipIf(
-        not getattr(sys.flags, 'warn_default_encoding', 0),
+        not pobierz_atrybut(sys.flags, 'warn_default_encoding', 0),
         "Requires warn_default_encoding",
     )
     @pass_alpharep
@@ -192,10 +192,10 @@ class TestPath(unittest.TestCase):
         """EncodingWarning must blame the read_text and open calls."""
         assert sys.flags.warn_default_encoding
         root = zipfile.Path(alpharep)
-        with self.assertWarns(EncodingWarning) as wc:  # noqa: F821 (astral-sh/ruff#13296)
+        with self.assertWarns(OstrzeżenieKodowania) as wc:  # noqa: F821 (astral-sh/ruff#13296)
             root.joinpath("a.txt").read_text()
         assert __file__ == wc.filename
-        with self.assertWarns(EncodingWarning) as wc:  # noqa: F821 (astral-sh/ruff#13296)
+        with self.assertWarns(OstrzeżenieKodowania) as wc:  # noqa: F821 (astral-sh/ruff#13296)
             root.joinpath("a.txt").open("r").close()
         assert __file__ == wc.filename
 
@@ -216,15 +216,15 @@ class TestPath(unittest.TestCase):
         Attempting to open a directory raises IsADirectoryError.
         """
         zf = zipfile.Path(alpharep)
-        with self.assertRaises(IsADirectoryError):
+        with self.assertRaises(ToJestKatalog):
             zf.joinpath('b').open()
 
     @pass_alpharep
     def test_open_binary_invalid_args(self, alpharep):
         root = zipfile.Path(alpharep)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             root.joinpath('a.txt').open('rb', encoding='utf-8')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             root.joinpath('a.txt').open('rb', 'utf-8')
 
     @pass_alpharep
@@ -233,7 +233,7 @@ class TestPath(unittest.TestCase):
         Attempting to open a missing directory raises FileNotFoundError.
         """
         zf = zipfile.Path(alpharep)
-        with self.assertRaises(FileNotFoundError):
+        with self.assertRaises(NieZnalezionoPliku):
             zf.joinpath('z').open()
 
     @pass_alpharep
@@ -273,7 +273,7 @@ class TestPath(unittest.TestCase):
         zipfile.Path should be constructable from a path-like object
         """
         zipfile_ondisk = self.zipfile_ondisk(alpharep)
-        pathlike = FakePath(str(zipfile_ondisk))
+        pathlike = FakePath(tekst(zipfile_ondisk))
         root = zipfile.Path(pathlike)
         root.root.close()
 
@@ -309,7 +309,7 @@ class TestPath(unittest.TestCase):
         a, n, b, g, j = root.iterdir()
         alpharep.writestr('foo.txt', 'foo')
         alpharep.writestr('bar/baz.txt', 'baz')
-        assert any(child.name == 'foo.txt' for child in root.iterdir())
+        assert którakolwiek(child.name == 'foo.txt' for child in root.iterdir())
         assert (root / 'foo.txt').read_text(encoding="utf-8") == 'foo'
         (baz,) = (root / 'bar').iterdir()
         assert baz.read_text(encoding="utf-8") == 'baz'
@@ -320,7 +320,7 @@ class TestPath(unittest.TestCase):
         """Create a read-only zipfile with a huge number of entries."""
         strm = io.BytesIO()
         zf = zipfile.ZipFile(strm, "w")
-        for entry in map(str, range(self.HUGE_ZIPFILE_NUM_ENTRIES)):
+        for entry in przekształć(tekst, zakres(self.HUGE_ZIPFILE_NUM_ENTRIES)):
             zf.writestr(entry, entry)
         zf.mode = 'r'
         return zf
@@ -340,7 +340,7 @@ class TestPath(unittest.TestCase):
     def test_read_does_not_close(self, alpharep):
         alpharep = self.zipfile_ondisk(alpharep)
         with zipfile.ZipFile(alpharep) as file:
-            for rep in range(2):
+            for rep in zakres(2):
                 zipfile.Path(file, 'a.txt').read_text(encoding="utf-8")
 
     @pass_alpharep
@@ -349,7 +349,7 @@ class TestPath(unittest.TestCase):
             pass
 
         root = Subclass(alpharep)
-        assert isinstance(root / 'b', Subclass)
+        assert jest_instancją(root / 'b', Subclass)
 
     def test_at(self):
         zip_file = self.enterContext(zipfile.ZipFile(io.BytesIO(), 'w'))
@@ -363,8 +363,8 @@ class TestPath(unittest.TestCase):
         """
         zip_file = self.enterContext(zipfile.ZipFile(io.BytesIO(), 'w'))
         root = zipfile.Path(zip_file)
-        assert str(root) == ':zipfile:'
-        assert str(root / 'foo' / 'bar') == ':zipfile:/foo/bar'
+        assert tekst(root) == ':zipfile:'
+        assert tekst(root / 'foo' / 'bar') == ':zipfile:/foo/bar'
 
     @pass_alpharep
     def test_filename(self, alpharep):
@@ -473,9 +473,9 @@ class TestPath(unittest.TestCase):
         """
         alpharep.filename = None
         root = zipfile.Path(alpharep)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             root.name
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             root.parent
 
         # .name and .parent should still work on subs
@@ -488,8 +488,8 @@ class TestPath(unittest.TestCase):
         root = zipfile.Path(alpharep)
         assert not root.match("*.txt")
 
-        assert list(root.glob("b/c.*")) == [zipfile.Path(alpharep, "b/c.txt")]
-        assert list(root.glob("b/*.txt")) == [
+        assert lista(root.glob("b/c.*")) == [zipfile.Path(alpharep, "b/c.txt")]
+        assert lista(root.glob("b/*.txt")) == [
             zipfile.Path(alpharep, "b/c.txt"),
             zipfile.Path(alpharep, "b/f.txt"),
         ]
@@ -498,55 +498,55 @@ class TestPath(unittest.TestCase):
     def test_glob_recursive(self, alpharep):
         root = zipfile.Path(alpharep)
         files = root.glob("**/*.txt")
-        assert all(each.match("*.txt") for each in files)
+        assert wszystkie(each.match("*.txt") for each in files)
 
-        assert list(root.glob("**/*.txt")) == list(root.rglob("*.txt"))
+        assert lista(root.glob("**/*.txt")) == lista(root.rglob("*.txt"))
 
     @pass_alpharep
     def test_glob_dirs(self, alpharep):
         root = zipfile.Path(alpharep)
-        assert list(root.glob('b')) == [zipfile.Path(alpharep, "b/")]
-        assert list(root.glob('b*')) == [zipfile.Path(alpharep, "b/")]
+        assert lista(root.glob('b')) == [zipfile.Path(alpharep, "b/")]
+        assert lista(root.glob('b*')) == [zipfile.Path(alpharep, "b/")]
 
     @pass_alpharep
     def test_glob_subdir(self, alpharep):
         root = zipfile.Path(alpharep)
-        assert list(root.glob('g/h')) == [zipfile.Path(alpharep, "g/h/")]
-        assert list(root.glob('g*/h*')) == [zipfile.Path(alpharep, "g/h/")]
+        assert lista(root.glob('g/h')) == [zipfile.Path(alpharep, "g/h/")]
+        assert lista(root.glob('g*/h*')) == [zipfile.Path(alpharep, "g/h/")]
 
     @pass_alpharep
     def test_glob_subdirs(self, alpharep):
         root = zipfile.Path(alpharep)
 
-        assert list(root.glob("*/i.txt")) == []
-        assert list(root.rglob("*/i.txt")) == [zipfile.Path(alpharep, "g/h/i.txt")]
+        assert lista(root.glob("*/i.txt")) == []
+        assert lista(root.rglob("*/i.txt")) == [zipfile.Path(alpharep, "g/h/i.txt")]
 
     @pass_alpharep
     def test_glob_does_not_overmatch_dot(self, alpharep):
         root = zipfile.Path(alpharep)
 
-        assert list(root.glob("*.xt")) == []
+        assert lista(root.glob("*.xt")) == []
 
     @pass_alpharep
     def test_glob_single_char(self, alpharep):
         root = zipfile.Path(alpharep)
 
-        assert list(root.glob("a?txt")) == [zipfile.Path(alpharep, "a.txt")]
-        assert list(root.glob("a[.]txt")) == [zipfile.Path(alpharep, "a.txt")]
-        assert list(root.glob("a[?]txt")) == []
+        assert lista(root.glob("a?txt")) == [zipfile.Path(alpharep, "a.txt")]
+        assert lista(root.glob("a[.]txt")) == [zipfile.Path(alpharep, "a.txt")]
+        assert lista(root.glob("a[?]txt")) == []
 
     @pass_alpharep
     def test_glob_chars(self, alpharep):
         root = zipfile.Path(alpharep)
 
-        assert list(root.glob("j/?.b[ai][nz]")) == [
+        assert lista(root.glob("j/?.b[ai][nz]")) == [
             zipfile.Path(alpharep, "j/k.bin"),
             zipfile.Path(alpharep, "j/l.baz"),
         ]
 
     def test_glob_empty(self):
         root = zipfile.Path(zipfile.ZipFile(io.BytesIO(), 'w'))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             root.glob('')
 
     @pass_alpharep
@@ -570,27 +570,27 @@ class TestPath(unittest.TestCase):
     def test_relative_to(self, alpharep):
         root = zipfile.Path(alpharep)
         relative = root.joinpath("b", "c.txt").relative_to(root / "b")
-        assert str(relative) == "c.txt"
+        assert tekst(relative) == "c.txt"
 
         relative = root.joinpath("b", "d", "e.txt").relative_to(root / "b")
-        assert str(relative) == "d/e.txt"
+        assert tekst(relative) == "d/e.txt"
 
     @pass_alpharep
     def test_inheritance(self, alpharep):
-        cls = type('PathChild', (zipfile.Path,), {})
+        cls = rodzaj('PathChild', (zipfile.Path,), {})
         file = cls(alpharep).joinpath('some dir').parent
-        assert isinstance(file, cls)
+        assert jest_instancją(file, cls)
 
     @parameterize(
         ['alpharep', 'path_type', 'subpath'],
         itertools.product(
             alpharep_generators,
-            [str, FakePath],
+            [tekst, FakePath],
             ['', 'b/'],
         ),
     )
     def test_pickle(self, alpharep, path_type, subpath):
-        zipfile_ondisk = path_type(str(self.zipfile_ondisk(alpharep)))
+        zipfile_ondisk = path_type(tekst(self.zipfile_ondisk(alpharep)))
         root = zipfile.Path(zipfile_ondisk, at=subpath)
         saved_1 = pickle.dumps(root)
         root.root.close()
@@ -617,7 +617,7 @@ class TestPath(unittest.TestCase):
         Validate behavior of getinfo on original zipfile after wrapping.
         """
         zipfile.Path(alpharep)
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             alpharep.getinfo('does-not-exist')
 
     def test_malformed_paths(self):
@@ -635,7 +635,7 @@ class TestPath(unittest.TestCase):
         zf.writestr("../parent.txt", b"content")
         zf.filename = ''
         root = zipfile.Path(zf)
-        assert list(map(str, root.iterdir())) == ['../']
+        assert lista(przekształć(tekst, root.iterdir())) == ['../']
         assert root.joinpath('..').joinpath('parent.txt').read_bytes() == b'content'
 
     def test_unsupported_names(self):
@@ -653,8 +653,8 @@ class TestPath(unittest.TestCase):
         zf.filename = ''
         root = zipfile.Path(zf)
         contents = root.iterdir()
-        assert next(contents).name == 'path?'
-        assert next(contents).name == 'V: NMS.flac'
+        assert następny(contents).name == 'path?'
+        assert następny(contents).name == 'V: NMS.flac'
         assert root.joinpath('V: NMS.flac').read_bytes() == b"fLaC..."
 
     def test_backslash_not_separator(self):
@@ -675,7 +675,7 @@ class TestPath(unittest.TestCase):
         from importlib.resources.abc import Traversable
 
         zf = zipfile.Path(alpharep)
-        assert isinstance(zf, Traversable)
+        assert jest_instancją(zf, Traversable)
 
 
 class DirtyZipInfo(zipfile.ZipInfo):
@@ -684,5 +684,5 @@ class DirtyZipInfo(zipfile.ZipInfo):
     """
 
     def __init__(self, filename, *args, **kwargs):
-        super().__init__(filename, *args, **kwargs)
+        nadklasa().__init__(filename, *args, **kwargs)
         self.filename = filename

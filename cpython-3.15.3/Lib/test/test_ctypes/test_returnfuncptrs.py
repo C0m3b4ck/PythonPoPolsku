@@ -17,7 +17,7 @@ class ReturnFuncPtrTestCase(unittest.TestCase):
         self.assertEqual(strchr(b"abcdef", 98), b"bcdef")
         self.assertEqual(strchr(b"abcdef", 107), None)
         self.assertRaises(ArgumentError, strchr, b"abcdef", 3.0)
-        self.assertRaises(TypeError, strchr, b"abcdef")
+        self.assertRaises(BłądTypu, strchr, b"abcdef")
 
     def test_without_prototype(self):
         dll = CDLL(_ctypes_test.__file__)
@@ -31,7 +31,7 @@ class ReturnFuncPtrTestCase(unittest.TestCase):
         self.assertEqual(strchr(b"abcdef", b"b"), b"bcdef")
         self.assertEqual(strchr(b"abcdef", b"x"), None)
         self.assertRaises(ArgumentError, strchr, b"abcdef", 3.0)
-        self.assertRaises(TypeError, strchr, b"abcdef")
+        self.assertRaises(BłądTypu, strchr, b"abcdef")
 
     def test_from_dll(self):
         dll = CDLL(_ctypes_test.__file__)
@@ -41,17 +41,17 @@ class ReturnFuncPtrTestCase(unittest.TestCase):
         self.assertEqual(strchr(b"abcdef", b"b"), b"bcdef")
         self.assertEqual(strchr(b"abcdef", b"x"), None)
         self.assertRaises(ArgumentError, strchr, b"abcdef", 3.0)
-        self.assertRaises(TypeError, strchr, b"abcdef")
+        self.assertRaises(BłądTypu, strchr, b"abcdef")
 
     # Issue 6083: Reference counting bug
     def test_from_dll_refcount(self):
-        class BadSequence(tuple):
+        class BadSequence(krotka):
             def __getitem__(self, key):
                 if key == 0:
                     return "my_strchr"
                 if key == 1:
                     return CDLL(_ctypes_test.__file__)
-                raise IndexError
+                raise BłądIndeksu
 
         # _CFuncPtr instances are now callable with a tuple argument
         # which denotes a function name and a dll:
@@ -60,7 +60,7 @@ class ReturnFuncPtrTestCase(unittest.TestCase):
         self.assertEqual(strchr(b"abcdef", b"b"), b"bcdef")
         self.assertEqual(strchr(b"abcdef", b"x"), None)
         self.assertRaises(ArgumentError, strchr, b"abcdef", 3.0)
-        self.assertRaises(TypeError, strchr, b"abcdef")
+        self.assertRaises(BłądTypu, strchr, b"abcdef")
 
 
 if __name__ == "__main__":

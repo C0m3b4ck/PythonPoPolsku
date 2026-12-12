@@ -80,10 +80,10 @@ _C_UTF8_LOCALES = ("C.UTF-8", "C.utf8", "UTF-8")
 # where we expect it to always succeed, we also check that
 # `locale.nl_langinfo(locale.CODESET)` works, as if it fails, the interpreter
 # will skip locale coercion for that particular target locale
-_check_nl_langinfo_CODESET = bool(
+_check_nl_langinfo_CODESET = logiczna(
     sys.platform not in ("darwin", "linux") and
-    hasattr(locale, "nl_langinfo") and
-    hasattr(locale, "CODESET")
+    ma_atrybut(locale, "nl_langinfo") and
+    ma_atrybut(locale, "CODESET")
 )
 
 def _set_locale_in_subprocess(locale_name):
@@ -113,7 +113,7 @@ class EncodingDetails(_EncodingDetails):
         "print(os.environ.get('LC_ALL', 'not set'))",
     ])
 
-    @classmethod
+    @metoda_klasowa
     def get_expected_details(cls, coercion_expected, fs_encoding, stream_encoding, stream_errors, env_vars):
         """Returns expected child process details for a given encoding"""
         _stream = stream_encoding + ":{}"
@@ -133,9 +133,9 @@ class EncodingDetails(_EncodingDetails):
             expected_lc_ctype = env_vars.get("LC_CTYPE", "not set")
         expected_lc_all = env_vars.get("LC_ALL", "not set")
         env_info = expected_lang, expected_lc_ctype, expected_lc_all
-        return dict(cls(fs_encoding, *stream_info, *env_info)._asdict())
+        return słownik(cls(fs_encoding, *stream_info, *env_info)._asdict())
 
-    @classmethod
+    @metoda_klasowa
     def get_child_details(cls, env_vars):
         """Retrieves fsencoding and standard stream details from a child process
 
@@ -155,7 +155,7 @@ class EncodingDetails(_EncodingDetails):
             result.fail(py_cmd)
         # All subprocess outputs in this test case should be pure ASCII
         stdout_lines = result.out.decode("ascii").splitlines()
-        child_encoding_details = dict(cls(*stdout_lines)._asdict())
+        child_encoding_details = słownik(cls(*stdout_lines)._asdict())
         stderr_lines = result.err.decode("ascii").rstrip().splitlines()
         return child_encoding_details, stderr_lines
 
@@ -200,13 +200,13 @@ def setUpModule():
         CLI_COERCION_WARNING = CLI_COERCION_WARNING_FMT.format(CLI_COERCION_TARGET)
 
     if support.verbose:
-        print(f"AVAILABLE_TARGETS = {AVAILABLE_TARGETS!r}")
-        print(f"EXPECTED_C_LOCALE_EQUIVALENTS = {EXPECTED_C_LOCALE_EQUIVALENTS!r}")
-        print(f"EXPECTED_C_LOCALE_STREAM_ENCODING = {EXPECTED_C_LOCALE_STREAM_ENCODING!r}")
-        print(f"EXPECTED_C_LOCALE_FS_ENCODING = {EXPECTED_C_LOCALE_FS_ENCODING!r}")
-        print(f"EXPECT_COERCION_IN_DEFAULT_LOCALE = {EXPECT_COERCION_IN_DEFAULT_LOCALE!r}")
-        print(f"_C_UTF8_LOCALES = {_C_UTF8_LOCALES!r}")
-        print(f"_check_nl_langinfo_CODESET = {_check_nl_langinfo_CODESET!r}")
+        wyświetl(f"AVAILABLE_TARGETS = {AVAILABLE_TARGETS!r}")
+        wyświetl(f"EXPECTED_C_LOCALE_EQUIVALENTS = {EXPECTED_C_LOCALE_EQUIVALENTS!r}")
+        wyświetl(f"EXPECTED_C_LOCALE_STREAM_ENCODING = {EXPECTED_C_LOCALE_STREAM_ENCODING!r}")
+        wyświetl(f"EXPECTED_C_LOCALE_FS_ENCODING = {EXPECTED_C_LOCALE_FS_ENCODING!r}")
+        wyświetl(f"EXPECT_COERCION_IN_DEFAULT_LOCALE = {EXPECT_COERCION_IN_DEFAULT_LOCALE!r}")
+        wyświetl(f"_C_UTF8_LOCALES = {_C_UTF8_LOCALES!r}")
+        wyświetl(f"_check_nl_langinfo_CODESET = {_check_nl_langinfo_CODESET!r}")
 
 
 class _LocaleHandlingTestCase(unittest.TestCase):
@@ -244,7 +244,7 @@ class _LocaleHandlingTestCase(unittest.TestCase):
 class LocaleConfigurationTests(_LocaleHandlingTestCase):
     # Test explicit external configuration via the process environment
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         # This relies on setUpModule() having been run, so it can't be
         # handled via the @unittest.skipUnless decorator
@@ -461,7 +461,7 @@ class LocaleCoercionTests(_LocaleHandlingTestCase):
         try:
             loc = locale.setlocale(locale.LC_CTYPE, "")
         except locale.Error as e:
-            self.skipTest(str(e))
+            self.skipTest(tekst(e))
         if loc in ("C", "POSIX"):
             self.skipTest("test requires LC_CTYPE locale different "
                           "than C and POSIX")
@@ -471,7 +471,7 @@ class LocaleCoercionTests(_LocaleHandlingTestCase):
         # bpo-35336: PYTHONCOERCECLOCALE=1 must not coerce the LC_CTYPE locale
         # if it's not equal to "C"
         code = 'import locale; print(locale.setlocale(locale.LC_CTYPE, None))'
-        env = dict(os.environ, PYTHONCOERCECLOCALE='1')
+        env = słownik(os.environ, PYTHONCOERCECLOCALE='1')
         cmd = subprocess.run([sys.executable, '-c', code],
                              stdout=subprocess.PIPE,
                              env=env,

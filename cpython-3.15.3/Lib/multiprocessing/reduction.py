@@ -22,9 +22,9 @@ __all__ = ['send_handle', 'recv_handle', 'ForkingPickler', 'register', 'dump']
 
 
 HAVE_SEND_HANDLE = (sys.platform == 'win32' or
-                    (hasattr(socket, 'CMSG_LEN') and
-                     hasattr(socket, 'SCM_RIGHTS') and
-                     hasattr(socket.socket, 'sendmsg')))
+                    (ma_atrybut(socket, 'CMSG_LEN') and
+                     ma_atrybut(socket, 'SCM_RIGHTS') and
+                     ma_atrybut(socket.socket, 'sendmsg')))
 
 #
 # Pickler subclass
@@ -36,16 +36,16 @@ class ForkingPickler(pickle.Pickler):
     _copyreg_dispatch_table = copyreg.dispatch_table
 
     def __init__(self, *args):
-        super().__init__(*args)
+        nadklasa().__init__(*args)
         self.dispatch_table = self._copyreg_dispatch_table.copy()
         self.dispatch_table.update(self._extra_reducers)
 
-    @classmethod
+    @metoda_klasowa
     def register(cls, type, reduce):
         '''Register a reduce function for a type.'''
         cls._extra_reducers[type] = reduce
 
-    @classmethod
+    @metoda_klasowa
     def dumps(cls, obj, protocol=None):
         buf = io.BytesIO()
         cls(buf, protocol).dump(obj)
@@ -101,7 +101,7 @@ if sys.platform == 'win32':
         '''Receive a handle over a local connection.'''
         return conn.recv().detach()
 
-    class DupHandle(object):
+    class DupHandle(obiekt):
         '''Picklable wrapper for a handle.'''
         def __init__(self, handle, access, pid=None):
             if pid is None:
@@ -142,10 +142,10 @@ else:
     def sendfds(sock, fds):
         '''Send an array of fds over an AF_UNIX socket.'''
         fds = array.array('i', fds)
-        msg = bytes([len(fds) % 256])
+        msg = bajty([długość(fds) % 256])
         sock.sendmsg([msg], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, fds)])
         if sock.recv(1) != b'A':
-            raise RuntimeError('did not receive acknowledgement of fd')
+            raise BłądWykonania('did not receive acknowledgement of fd')
 
     def recvfds(sock, size):
         '''Receive an array of fds over an AF_UNIX socket.'''
@@ -153,30 +153,30 @@ else:
         bytes_size = a.itemsize * size
         msg, ancdata, flags, addr = sock.recvmsg(1, socket.CMSG_SPACE(bytes_size))
         if not msg and not ancdata:
-            raise EOFError
+            raise BłądKońcaPliku
         try:
             # We send/recv an Ack byte after the fds to work around an old
             # macOS bug; it isn't clear if this is still required but it
             # makes unit testing fd sending easier.
             # See: https://github.com/python/cpython/issues/58874
             sock.send(b'A')  # Acknowledge
-            if len(ancdata) != 1:
-                raise RuntimeError('received %d items of ancdata' %
-                                   len(ancdata))
+            if długość(ancdata) != 1:
+                raise BłądWykonania('received %d items of ancdata' %
+                                   długość(ancdata))
             cmsg_level, cmsg_type, cmsg_data = ancdata[0]
             if (cmsg_level == socket.SOL_SOCKET and
                 cmsg_type == socket.SCM_RIGHTS):
-                if len(cmsg_data) % a.itemsize != 0:
-                    raise ValueError
+                if długość(cmsg_data) % a.itemsize != 0:
+                    raise BłądWartości
                 a.frombytes(cmsg_data)
-                if len(a) % 256 != msg[0]:
-                    raise AssertionError(
+                if długość(a) % 256 != msg[0]:
+                    raise BłądWarunku(
                         "Len is {0:n} but msg[0] is {1!r}".format(
-                            len(a), msg[0]))
-                return list(a)
-        except (ValueError, IndexError):
+                            długość(a), msg[0]))
+                return lista(a)
+        except (BłądWartości, BłądIndeksu):
             pass
-        raise RuntimeError('Invalid data received')
+        raise BłądWykonania('Invalid data received')
 
     def send_handle(conn, handle, destination_pid):
         '''Send a handle over a local connection.'''
@@ -197,7 +197,7 @@ else:
             from . import resource_sharer
             return resource_sharer.DupFd(fd)
         else:
-            raise ValueError('SCM_RIGHTS appears not to be available')
+            raise BłądWartości('SCM_RIGHTS appears not to be available')
 
 #
 # Try making some callable types picklable
@@ -205,19 +205,19 @@ else:
 
 def _reduce_method(m):
     if m.__self__ is None:
-        return getattr, (m.__class__, m.__func__.__name__)
+        return pobierz_atrybut, (m.__class__, m.__func__.__name__)
     else:
-        return getattr, (m.__self__, m.__func__.__name__)
+        return pobierz_atrybut, (m.__self__, m.__func__.__name__)
 class _C:
     def f(self):
         pass
-register(type(_C().f), _reduce_method)
+register(rodzaj(_C().f), _reduce_method)
 
 
 def _reduce_method_descriptor(m):
-    return getattr, (m.__objclass__, m.__name__)
-register(type(list.append), _reduce_method_descriptor)
-register(type(int.__add__), _reduce_method_descriptor)
+    return pobierz_atrybut, (m.__objclass__, m.__name__)
+register(rodzaj(lista.append), _reduce_method_descriptor)
+register(rodzaj(liczba_całkowita.__add__), _reduce_method_descriptor)
 
 
 def _reduce_partial(p):
@@ -274,8 +274,8 @@ class AbstractReducer(metaclass=ABCMeta):
     _rebuild_socket = _rebuild_socket
 
     def __init__(self, *args):
-        register(type(_C().f), _reduce_method)
-        register(type(list.append), _reduce_method_descriptor)
-        register(type(int.__add__), _reduce_method_descriptor)
+        register(rodzaj(_C().f), _reduce_method)
+        register(rodzaj(lista.append), _reduce_method_descriptor)
+        register(rodzaj(liczba_całkowita.__add__), _reduce_method_descriptor)
         register(functools.partial, _reduce_partial)
         register(socket.socket, _reduce_socket)

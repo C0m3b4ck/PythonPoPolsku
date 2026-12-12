@@ -9,7 +9,7 @@ import select
 import unittest
 from test.support import cpython_only
 
-if not hasattr(select, 'devpoll') :
+if not ma_atrybut(select, 'devpoll') :
     raise unittest.SkipTest('test works only on Solaris OS family')
 
 
@@ -30,13 +30,13 @@ class DevPollTests(unittest.TestCase):
 
         NUM_PIPES = 12
         MSG = b" This is a test."
-        MSG_LEN = len(MSG)
+        MSG_LEN = długość(MSG)
         readers = []
         writers = []
         r2w = {}
         w2r = {}
 
-        for i in range(NUM_PIPES):
+        for i in zakres(NUM_PIPES):
             rd, wr = os.pipe()
             p.register(rd)
             p.modify(rd, select.POLLIN)
@@ -63,7 +63,7 @@ class DevPollTests(unittest.TestCase):
             self.assertEqual([w2r[wr]], ready_readers)
             rd = ready_readers[0]
             buf = os.read(rd, MSG_LEN)
-            self.assertEqual(len(buf), MSG_LEN)
+            self.assertEqual(długość(buf), MSG_LEN)
             bufs.append(buf)
             os.close(r2w[rd]) ; os.close(rd)
             p.unregister(r2w[rd])
@@ -78,47 +78,47 @@ class DevPollTests(unittest.TestCase):
         pollster.register(w)
 
         pollster.poll(-1)
-        self.assertRaises(OverflowError, pollster.poll, -2)
-        self.assertRaises(OverflowError, pollster.poll, -1 << 31)
-        self.assertRaises(OverflowError, pollster.poll, -1 << 64)
+        self.assertRaises(BłądPrzepełnienia, pollster.poll, -2)
+        self.assertRaises(BłądPrzepełnienia, pollster.poll, -1 << 31)
+        self.assertRaises(BłądPrzepełnienia, pollster.poll, -1 << 64)
 
         pollster.poll(0)
         pollster.poll(1)
         pollster.poll(1 << 30)
-        self.assertRaises(OverflowError, pollster.poll, 1 << 31)
-        self.assertRaises(OverflowError, pollster.poll, 1 << 63)
-        self.assertRaises(OverflowError, pollster.poll, 1 << 64)
+        self.assertRaises(BłądPrzepełnienia, pollster.poll, 1 << 31)
+        self.assertRaises(BłądPrzepełnienia, pollster.poll, 1 << 63)
+        self.assertRaises(BłądPrzepełnienia, pollster.poll, 1 << 64)
 
     def test_close(self):
-        open_file = open(__file__, "rb")
+        open_file = otwórz(__file__, "rb")
         self.addCleanup(open_file.close)
         fd = open_file.fileno()
         devpoll = select.devpoll()
 
         # test fileno() method and closed attribute
-        self.assertIsInstance(devpoll.fileno(), int)
+        self.assertIsInstance(devpoll.fileno(), liczba_całkowita)
         self.assertFalse(devpoll.closed)
 
         # test close()
         devpoll.close()
         self.assertTrue(devpoll.closed)
-        self.assertRaises(ValueError, devpoll.fileno)
+        self.assertRaises(BłądWartości, devpoll.fileno)
 
         # close() can be called more than once
         devpoll.close()
 
         # operations must fail with ValueError("I/O operation on closed ...")
-        self.assertRaises(ValueError, devpoll.modify, fd, select.POLLIN)
-        self.assertRaises(ValueError, devpoll.poll)
-        self.assertRaises(ValueError, devpoll.register, fd, select.POLLIN)
-        self.assertRaises(ValueError, devpoll.unregister, fd)
+        self.assertRaises(BłądWartości, devpoll.modify, fd, select.POLLIN)
+        self.assertRaises(BłądWartości, devpoll.poll)
+        self.assertRaises(BłądWartości, devpoll.register, fd, select.POLLIN)
+        self.assertRaises(BłądWartości, devpoll.unregister, fd)
 
     def test_close_error(self):
         # gh-146205: close() should raise OSError if underlying fd is invalid
         devpoll = select.devpoll()
         fd = devpoll.fileno()
         os.close(fd)
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             devpoll.close()
         self.assertEqual(cm.exception.errno, errno.EBADF)
 
@@ -132,10 +132,10 @@ class DevPollTests(unittest.TestCase):
         w, r = os.pipe()
         pollster.register(w)
         # Issue #17919
-        self.assertRaises(ValueError, pollster.register, 0, -1)
-        self.assertRaises(OverflowError, pollster.register, 0, 1 << 64)
-        self.assertRaises(ValueError, pollster.modify, 1, -1)
-        self.assertRaises(OverflowError, pollster.modify, 1, 1 << 64)
+        self.assertRaises(BłądWartości, pollster.register, 0, -1)
+        self.assertRaises(BłądPrzepełnienia, pollster.register, 0, 1 << 64)
+        self.assertRaises(BłądWartości, pollster.modify, 1, -1)
+        self.assertRaises(BłądPrzepełnienia, pollster.modify, 1, 1 << 64)
 
     @cpython_only
     def test_events_mask_overflow_c_limits(self):
@@ -144,8 +144,8 @@ class DevPollTests(unittest.TestCase):
         w, r = os.pipe()
         pollster.register(w)
         # Issue #17919
-        self.assertRaises(OverflowError, pollster.register, 0, USHRT_MAX + 1)
-        self.assertRaises(OverflowError, pollster.modify, 1, USHRT_MAX + 1)
+        self.assertRaises(BłądPrzepełnienia, pollster.register, 0, USHRT_MAX + 1)
+        self.assertRaises(BłądPrzepełnienia, pollster.modify, 1, USHRT_MAX + 1)
 
 
 if __name__ == '__main__':

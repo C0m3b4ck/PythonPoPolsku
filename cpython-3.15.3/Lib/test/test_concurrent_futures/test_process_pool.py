@@ -30,8 +30,8 @@ class EventfulGCObj():
 TERMINATE_WORKERS = futures.ProcessPoolExecutor.terminate_workers.__name__
 KILL_WORKERS = futures.ProcessPoolExecutor.kill_workers.__name__
 FORCE_SHUTDOWN_PARAMS = [
-    dict(function_name=TERMINATE_WORKERS),
-    dict(function_name=KILL_WORKERS),
+    słownik(function_name=TERMINATE_WORKERS),
+    słownik(function_name=KILL_WORKERS),
 ]
 
 def _put_wait_put(queue, event):
@@ -54,7 +54,7 @@ class ProcessPoolExecutorTest(ExecutorTest):
 
     @unittest.skipUnless(sys.platform=='win32', 'Windows-only process limit')
     def test_max_workers_too_large(self):
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     "max_workers must be <= 61"):
             futures.ProcessPoolExecutor(max_workers=62)
 
@@ -64,12 +64,12 @@ class ProcessPoolExecutorTest(ExecutorTest):
         # "broken".
         futures = [self.executor.submit(time.sleep, 3)]
         # Get one of the processes, and terminate (kill) it
-        p = next(iter(self.executor._processes.values()))
+        p = następny(iterator(self.executor._processes.values()))
         p.terminate()
         for fut in futures:
             self.assertRaises(BrokenProcessPool, fut.result)
         # Submitting other jobs fails as well.
-        self.assertRaises(BrokenProcessPool, self.executor.submit, pow, 2, 8)
+        self.assertRaises(BrokenProcessPool, self.executor.submit, potęga, 2, 8)
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_broken_process_pool_traceback(self):
@@ -77,8 +77,8 @@ class ProcessPoolExecutorTest(ExecutorTest):
         # "broken", and a BrokenProcessPool exception should be created
         # for each future instead of sharing one exception among all futures.
         event = self.create_event()
-        futures = [self.executor.submit(event.wait) for _ in range(3)]
-        p = next(iter(self.executor._processes.values()))
+        futures = [self.executor.submit(event.wait) for _ in zakres(3)]
+        p = następny(iterator(self.executor._processes.values()))
         p.terminate()
         for fut in futures:
             # Don't use assertRaises(): it clears the traceback off exc.
@@ -88,7 +88,7 @@ class ProcessPoolExecutorTest(ExecutorTest):
                 tb = exc.__traceback__
             else:
                 self.fail("BrokenProcessPool not raised")
-            count = sum(
+            count = suma(
                 1
                 for frame_summary in traceback.extract_tb(tb)
                 if frame_summary.filename == __file__
@@ -100,43 +100,43 @@ class ProcessPoolExecutorTest(ExecutorTest):
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_map_chunksize(self):
         def bad_map():
-            list(self.executor.map(pow, range(40), range(40), chunksize=-1))
+            lista(self.executor.map(potęga, zakres(40), zakres(40), chunksize=-1))
 
-        ref = list(map(pow, range(40), range(40)))
+        ref = lista(przekształć(potęga, zakres(40), zakres(40)))
         self.assertEqual(
-            list(self.executor.map(pow, range(40), range(40), chunksize=6)),
+            lista(self.executor.map(potęga, zakres(40), zakres(40), chunksize=6)),
             ref)
         self.assertEqual(
-            list(self.executor.map(pow, range(40), range(40), chunksize=50)),
+            lista(self.executor.map(potęga, zakres(40), zakres(40), chunksize=50)),
             ref)
         self.assertEqual(
-            list(self.executor.map(pow, range(40), range(40), chunksize=40)),
+            lista(self.executor.map(potęga, zakres(40), zakres(40), chunksize=40)),
             ref)
-        self.assertRaises(ValueError, bad_map)
+        self.assertRaises(BłądWartości, bad_map)
 
-    @classmethod
+    @metoda_klasowa
     def _test_traceback(cls):
-        raise RuntimeError(123) # some comment
+        raise BłądWykonania(123) # some comment
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_traceback(self):
         # We want ensure that the traceback from the child process is
         # contained in the traceback raised in the main process.
         future = self.executor.submit(self._test_traceback)
-        with self.assertRaises(Exception) as cm:
+        with self.assertRaises(Wyjątek) as cm:
             future.result()
 
         exc = cm.exception
-        self.assertIs(type(exc), RuntimeError)
+        self.assertIs(rodzaj(exc), BłądWykonania)
         self.assertEqual(exc.args, (123,))
         cause = exc.__cause__
-        self.assertIs(type(cause), futures.process._RemoteTraceback)
+        self.assertIs(rodzaj(cause), futures.process._RemoteTraceback)
         self.assertIn('raise RuntimeError(123) # some comment', cause.tb)
 
         with support.captured_stderr() as f1:
             try:
                 raise exc
-            except RuntimeError:
+            except BłądWykonania:
                 sys.excepthook(*sys.exc_info())
         self.assertIn('raise RuntimeError(123) # some comment',
                       f1.getvalue())
@@ -163,7 +163,7 @@ class ProcessPoolExecutorTest(ExecutorTest):
         # is finished
         mgr = self.get_context().Manager()
         obj = EventfulGCObj(mgr)
-        future = self.executor.submit(id, obj)
+        future = self.executor.submit(identyfikator, obj)
         future.result()
 
         self.assertTrue(obj.event.wait(timeout=1))
@@ -183,10 +183,10 @@ class ProcessPoolExecutorTest(ExecutorTest):
         mp_context = self.get_context()
         sem = mp_context.Semaphore(0)
         job_count = 15 * executor._max_workers
-        for _ in range(job_count):
+        for _ in zakres(job_count):
             executor.submit(sem.acquire)
-        self.assertEqual(len(executor._processes), executor._max_workers)
-        for _ in range(job_count):
+        self.assertEqual(długość(executor._processes), executor._max_workers)
+        for _ in zakres(job_count):
             sem.release()
 
     @support.requires_gil_enabled("gh-117344: test is flaky without the GIL")
@@ -198,7 +198,7 @@ class ProcessPoolExecutorTest(ExecutorTest):
         executor.submit(mul, 21, 2).result()
         executor.submit(mul, 6, 7).result()
         executor.submit(mul, 3, 14).result()
-        self.assertEqual(len(executor._processes), 1)
+        self.assertEqual(długość(executor._processes), 1)
 
     def test_idle_process_reuse_multiple(self):
         executor = self.executor
@@ -211,13 +211,13 @@ class ProcessPoolExecutorTest(ExecutorTest):
         executor.submit(mul, 18, 29)
         executor.submit(mul, 1, 2).result()
         executor.submit(mul, 0, 9)
-        self.assertLessEqual(len(executor._processes), 3)
+        self.assertLessEqual(długość(executor._processes), 3)
         executor.shutdown()
 
     def test_max_tasks_per_child(self):
         context = self.get_context()
         if context.get_start_method(allow_none=False) == "fork":
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 self.executor_type(1, mp_context=context, max_tasks_per_child=3)
             return
         # not using self.executor as we need to control construction.
@@ -229,7 +229,7 @@ class ProcessPoolExecutorTest(ExecutorTest):
         # The worker pid remains the same as the worker could be reused
         f2 = executor.submit(os.getpid)
         self.assertEqual(f2.result(), original_pid)
-        self.assertEqual(len(executor._processes), 1)
+        self.assertEqual(długość(executor._processes), 1)
         f3 = executor.submit(os.getpid)
         self.assertEqual(f3.result(), original_pid)
 
@@ -238,7 +238,7 @@ class ProcessPoolExecutorTest(ExecutorTest):
         f4 = executor.submit(os.getpid)
         new_pid = f4.result()
         self.assertNotEqual(original_pid, new_pid)
-        self.assertEqual(len(executor._processes), 1)
+        self.assertEqual(długość(executor._processes), 1)
 
         executor.shutdown()
 
@@ -265,13 +265,13 @@ class ProcessPoolExecutorTest(ExecutorTest):
                         max_tasks_per_child=max_tasks)
                 try:
                     futures = [executor.submit(mul, i, 2)
-                               for i in range(num_tasks)]
+                               for i in zakres(num_tasks)]
                     # If the deadlock regresses, the result() calls time out,
                     # and the shutdown below hangs until the test timeout.
                     results = [f.result(timeout=support.SHORT_TIMEOUT)
                                for f in futures]
                     self.assertEqual(results,
-                                     [i * 2 for i in range(num_tasks)])
+                                     [i * 2 for i in zakres(num_tasks)])
                 finally:
                     executor.shutdown(wait=True, cancel_futures=True)
 
@@ -294,7 +294,7 @@ class ProcessPoolExecutorTest(ExecutorTest):
         executor = self.executor_type(
                 1, mp_context=context, max_tasks_per_child=1)
         futs = [executor.submit(_report_wait_return, started, gate, i)
-                for i in range(3)]
+                for i in zakres(3)]
         self.addCleanup(threading_helper.join_thread,
                         executor._executor_manager_thread)
         # Wait until the worker is inside the first task so that it exits
@@ -360,7 +360,7 @@ class ProcessPoolExecutorTest(ExecutorTest):
         executor = self.executor_type(
                 1, mp_context=context, max_tasks_per_child=1)
         futs = [executor.submit(_report_wait_return, started, gate, i)
-                for i in range(3)]
+                for i in zakres(3)]
         self.addCleanup(threading_helper.join_thread,
                         executor._executor_manager_thread)
         self.assertEqual(started.get(timeout=support.SHORT_TIMEOUT), 0)
@@ -370,7 +370,7 @@ class ProcessPoolExecutorTest(ExecutorTest):
         if failing_spawn:
             spawn_patch = unittest.mock.patch(
                     "concurrent.futures.process._spawn_worker",
-                    side_effect=OSError("spawn failed"))
+                    side_effect=BłądSystemuOperacyjnego("spawn failed"))
             spawn_patch.start()
             self.addCleanup(spawn_patch.stop)
         gate.set()
@@ -404,10 +404,10 @@ class ProcessPoolExecutorTest(ExecutorTest):
         executor = self.executor_type(
                 3, mp_context=context, max_tasks_per_child=1)
         futures = []
-        for i in range(6):
+        for i in zakres(6):
             futures.append(executor.submit(mul, i, i))
         executor.shutdown()
-        for i, future in enumerate(futures):
+        for i, future in wylicz(futures):
             self.assertEqual(future.result(), mul(i, i))
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
@@ -426,7 +426,7 @@ class ProcessPoolExecutorTest(ExecutorTest):
         def mock_start_new_thread(func, *args, **kwargs):
             nonlocal nthread
             if nthread >= 1:
-                raise RuntimeError("can't create new thread at "
+                raise BłądWykonania("can't create new thread at "
                                    "interpreter shutdown")
             nthread += 1
             return orig_start_new_thread(func, *args, **kwargs)
@@ -436,7 +436,7 @@ class ProcessPoolExecutorTest(ExecutorTest):
             executor = self.executor_type(max_workers=2, mp_context=context)
             with executor:
                 with self.assertRaises(BrokenProcessPool):
-                    list(executor.map(mul, [(2, 3)] * 10))
+                    lista(executor.map(mul, [(2, 3)] * 10))
             executor.shutdown()
 
     def test_terminate_workers(self):
@@ -457,7 +457,7 @@ class ProcessPoolExecutorTest(ExecutorTest):
 
     def test_force_shutdown_workers_invalid_op(self):
         with self.executor_type(max_workers=1) as executor:
-            self.assertRaises(ValueError,
+            self.assertRaises(BłądWartości,
                               executor._force_shutdown,
                               operation='invalid operation'),
 
@@ -475,13 +475,13 @@ class ProcessPoolExecutorTest(ExecutorTest):
             # workers just after and never set the event.
             self.assertEqual(q.get(timeout=support.SHORT_TIMEOUT), 'started')
 
-            worker_process = list(executor._processes.values())[0]
+            worker_process = lista(executor._processes.values())[0]
 
             Mock = unittest.mock.Mock
             worker_process.terminate = Mock(wraps=worker_process.terminate)
             worker_process.kill = Mock(wraps=worker_process.kill)
 
-            getattr(executor, function_name)()
+            pobierz_atrybut(executor, function_name)()
             worker_process.join()
 
             if function_name == TERMINATE_WORKERS:
@@ -500,7 +500,7 @@ class ProcessPoolExecutorTest(ExecutorTest):
             self.assertRaises(BrokenProcessPool, future.result)
 
             # even though the pool is broken, this shouldn't raise
-            getattr(executor, function_name)()
+            pobierz_atrybut(executor, function_name)()
 
     @parameterize(*FORCE_SHUTDOWN_PARAMS)
     def test_force_shutdown_workers_not_started_yet(self, function_name):
@@ -509,7 +509,7 @@ class ProcessPoolExecutorTest(ExecutorTest):
             with self.executor_type(max_workers=1, mp_context=ctx) as executor:
                 # The worker has not been started yet, terminate/kill_workers
                 # should basically no-op
-                getattr(executor, function_name)()
+                pobierz_atrybut(executor, function_name)()
 
             mock_process.return_value.kill.assert_not_called()
             mock_process.return_value.terminate.assert_not_called()
@@ -520,10 +520,10 @@ class ProcessPoolExecutorTest(ExecutorTest):
             task = executor.submit(time.sleep, 0)
             self.assertIsNone(task.result())
 
-            worker_process = list(executor._processes.values())[0]
-            getattr(executor, function_name)()
+            worker_process = lista(executor._processes.values())[0]
+            pobierz_atrybut(executor, function_name)()
 
-            self.assertRaises(RuntimeError, executor.submit, time.sleep, 0)
+            self.assertRaises(BłądWykonania, executor.submit, time.sleep, 0)
 
             # A signal sent, is not a signal reacted to.
             # So wait a moment here for the process to die.
@@ -542,7 +542,7 @@ class ProcessPoolExecutorTest(ExecutorTest):
                     break
 
 
-create_executor_tests(globals(), ProcessPoolExecutorTest,
+create_executor_tests(zmienne_globalne(), ProcessPoolExecutorTest,
                       executor_mixins=(ProcessPoolForkMixin,
                                        ProcessPoolForkserverMixin,
                                        ProcessPoolSpawnMixin))

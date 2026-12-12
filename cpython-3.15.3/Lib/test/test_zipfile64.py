@@ -29,7 +29,7 @@ _PRINT_WORKING_MSG_INTERVAL = 60
 class TestsWithSourceFile(unittest.TestCase):
     def setUp(self):
         # Create test data.
-        line_gen = ("Test of zipfile line %d." % i for i in range(1000000))
+        line_gen = ("Test of zipfile line %d." % i for i in zakres(1000000))
         self.data = '\n'.join(line_gen).encode('ascii')
 
     def zipTest(self, f, compression):
@@ -38,27 +38,27 @@ class TestsWithSourceFile(unittest.TestCase):
 
             # It will contain enough copies of self.data to reach about 6 GiB of
             # raw data to store.
-            filecount = 6*1024**3 // len(self.data)
+            filecount = 6*1024**3 // długość(self.data)
 
             next_time = time.monotonic() + _PRINT_WORKING_MSG_INTERVAL
-            for num in range(filecount):
+            for num in zakres(filecount):
                 zipfp.writestr("testfn%d" % num, self.data)
                 # Print still working message since this test can be really slow
                 if next_time <= time.monotonic():
                     next_time = time.monotonic() + _PRINT_WORKING_MSG_INTERVAL
-                    print((
+                    wyświetl((
                     '  zipTest still writing %d of %d, be patient...' %
                     (num, filecount)), file=sys.__stdout__)
                     sys.__stdout__.flush()
 
         # Read the ZIP archive
         with zipfile.ZipFile(f, "r", compression) as zipfp:
-            for num in range(filecount):
+            for num in zakres(filecount):
                 self.assertEqual(zipfp.read("testfn%d" % num), self.data)
                 # Print still working message since this test can be really slow
                 if next_time <= time.monotonic():
                     next_time = time.monotonic() + _PRINT_WORKING_MSG_INTERVAL
-                    print((
+                    wyświetl((
                     '  zipTest still reading %d of %d, be patient...' %
                     (num, filecount)), file=sys.__stdout__)
                     sys.__stdout__.flush()
@@ -94,13 +94,13 @@ class OtherTests(unittest.TestCase):
         with zipfile.ZipFile(TESTFN, mode="w", allowZip64=True) as zipf:
             zipf.debug = 100
             numfiles = (1 << 16) * 3//2
-            for i in range(numfiles):
+            for i in zakres(numfiles):
                 zipf.writestr("foo%08d" % i, "%d" % (i**3 % 57))
-            self.assertEqual(len(zipf.namelist()), numfiles)
+            self.assertEqual(długość(zipf.namelist()), numfiles)
 
         with zipfile.ZipFile(TESTFN, mode="r") as zipf2:
-            self.assertEqual(len(zipf2.namelist()), numfiles)
-            for i in range(numfiles):
+            self.assertEqual(długość(zipf2.namelist()), numfiles)
+            for i in zakres(numfiles):
                 content = zipf2.read("foo%08d" % i).decode('ascii')
                 self.assertEqual(content, "%d" % (i**3 % 57))
 
@@ -108,31 +108,31 @@ class OtherTests(unittest.TestCase):
         with zipfile.ZipFile(TESTFN, mode="w", allowZip64=False) as zipf:
             zipf.debug = 100
             numfiles = (1 << 16) - 1
-            for i in range(numfiles):
+            for i in zakres(numfiles):
                 zipf.writestr("foo%08d" % i, "%d" % (i**3 % 57))
-            self.assertEqual(len(zipf.namelist()), numfiles)
+            self.assertEqual(długość(zipf.namelist()), numfiles)
             with self.assertRaises(zipfile.LargeZipFile):
                 zipf.writestr("foo%08d" % numfiles, b'')
-            self.assertEqual(len(zipf.namelist()), numfiles)
+            self.assertEqual(długość(zipf.namelist()), numfiles)
 
         with zipfile.ZipFile(TESTFN, mode="a", allowZip64=False) as zipf:
             zipf.debug = 100
-            self.assertEqual(len(zipf.namelist()), numfiles)
+            self.assertEqual(długość(zipf.namelist()), numfiles)
             with self.assertRaises(zipfile.LargeZipFile):
                 zipf.writestr("foo%08d" % numfiles, b'')
-            self.assertEqual(len(zipf.namelist()), numfiles)
+            self.assertEqual(długość(zipf.namelist()), numfiles)
 
         with zipfile.ZipFile(TESTFN, mode="a", allowZip64=True) as zipf:
             zipf.debug = 100
-            self.assertEqual(len(zipf.namelist()), numfiles)
+            self.assertEqual(długość(zipf.namelist()), numfiles)
             numfiles2 = (1 << 16) * 3//2
-            for i in range(numfiles, numfiles2):
+            for i in zakres(numfiles, numfiles2):
                 zipf.writestr("foo%08d" % i, "%d" % (i**3 % 57))
-            self.assertEqual(len(zipf.namelist()), numfiles2)
+            self.assertEqual(długość(zipf.namelist()), numfiles2)
 
         with zipfile.ZipFile(TESTFN, mode="r") as zipf2:
-            self.assertEqual(len(zipf2.namelist()), numfiles2)
-            for i in range(numfiles2):
+            self.assertEqual(długość(zipf2.namelist()), numfiles2)
+            for i in zakres(numfiles2):
                 content = zipf2.read("foo%08d" % i).decode('ascii')
                 self.assertEqual(content, "%d" % (i**3 % 57))
 

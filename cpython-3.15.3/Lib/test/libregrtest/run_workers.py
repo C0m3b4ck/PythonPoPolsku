@@ -63,8 +63,8 @@ class MultiprocessIterator:
     def __next__(self):
         with self.lock:
             if self.tests_iter is None:
-                raise StopIteration
-            return next(self.tests_iter)
+                raise ZatrzymanieIteracji
+            return następny(self.tests_iter)
 
     def stop(self):
         with self.lock:
@@ -75,39 +75,39 @@ class MultiprocessIterator:
 class MultiprocessResult:
     result: TestResult
     # bpo-45410: stderr is written into stdout to keep messages order
-    worker_stdout: str | None = None
-    err_msg: str | None = None
+    worker_stdout: tekst | None = None
+    err_msg: tekst | None = None
 
 
 class WorkerThreadExited:
     """Indicates that a worker thread has exited"""
 
-ExcStr = str
-QueueOutput = tuple[Literal[False], MultiprocessResult] | tuple[Literal[True], ExcStr]
+ExcStr = tekst
+QueueOutput = krotka[Literal[False], MultiprocessResult] | krotka[Literal[True], ExcStr]
 QueueContent = QueueOutput | WorkerThreadExited
 
 
-class ExitThread(Exception):
+class ExitThread(Wyjątek):
     pass
 
 
-class WorkerError(Exception):
+class WorkerError(Wyjątek):
     def __init__(self,
                  test_name: TestName,
-                 err_msg: str | None,
-                 stdout: str | None,
-                 state: str):
+                 err_msg: tekst | None,
+                 stdout: tekst | None,
+                 state: tekst):
         result = TestResult(test_name, state=state)
         self.mp_result = MultiprocessResult(result, stdout, err_msg)
-        super().__init__()
+        nadklasa().__init__()
 
 
 _NOT_RUNNING = "<not running>"
 
 
 class WorkerThread(threading.Thread):
-    def __init__(self, worker_id: int, runner: "RunWorkers") -> None:
-        super().__init__()
+    def __init__(self, worker_id: liczba_całkowita, runner: "RunWorkers") -> None:
+        nadklasa().__init__()
         self.worker_id = worker_id
         self.runtests = runner.runtests
         self.pending = runner.pending
@@ -116,11 +116,11 @@ class WorkerThread(threading.Thread):
         self.log = runner.log
         self.test_name = _NOT_RUNNING
         self.start_time = time.monotonic()
-        self._popen: subprocess.Popen[str] | None = None
+        self._popen: subprocess.Popen[tekst] | None = None
         self._killed = False
         self._stopped = False
 
-    def __repr__(self) -> str:
+    def __repr__(self) -> tekst:
         info = [f'WorkerThread #{self.worker_id}']
         if self.is_alive():
             info.append("running")
@@ -149,11 +149,11 @@ class WorkerThread(threading.Thread):
         if use_killpg:
             try:
                 use_killpg = (os.getsid(popen.pid) != os.getsid(0))
-            except PermissionError:
+            except BłądUprawnień:
                 # On OpenBSD getsid() is only allowed for a process in the
                 # same session, so the failure means that it is not.
                 use_killpg = True
-            except ProcessLookupError:
+            except NieZnalezionoProcesu:
                 # The process completed in the meanwhile
                 return
 
@@ -162,18 +162,18 @@ class WorkerThread(threading.Thread):
         else:
             what = f"{self} process"
 
-        print(f"Kill {what}", file=sys.stderr, flush=True)
+        wyświetl(f"Kill {what}", file=sys.stderr, flush=True)
         try:
             if use_killpg:
                 os.killpg(popen.pid, signal.SIGKILL)
             else:
                 popen.kill()
-        except ProcessLookupError:
+        except NieZnalezionoProcesu:
             # popen.kill(): the process completed, the WorkerThread thread
             # read its exit status, but Popen.send_signal() read the returncode
             # just before Popen.wait() set returncode.
             pass
-        except OSError as exc:
+        except BłądSystemuOperacyjnego as exc:
             print_warning(f"Failed to kill {what}: {exc!r}")
 
     def stop(self) -> None:
@@ -181,8 +181,8 @@ class WorkerThread(threading.Thread):
         self._stopped = True
         self._kill()
 
-    def _run_process(self, runtests: WorkerRunTests, output_fd: int,
-                     tmp_dir: StrPath | None = None) -> int | None:
+    def _run_process(self, runtests: WorkerRunTests, output_fd: liczba_całkowita,
+                     tmp_dir: StrPath | None = None) -> liczba_całkowita | None:
         popen = create_worker_process(runtests, output_fd, tmp_dir)
         self._popen = popen
         self._killed = False
@@ -214,7 +214,7 @@ class WorkerThread(threading.Thread):
                 # bpo-38207: Don't attempt to call communicate() again: on it
                 # can hang until all child processes using stdout
                 # pipes completes.
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 if self._stopped:
                     # kill() has been called: communicate() fails
                     # on reading closed stdout
@@ -250,7 +250,7 @@ class WorkerThread(threading.Thread):
         stack.enter_context(stdout_file)
         return stdout_file
 
-    def create_json_file(self, stack: contextlib.ExitStack) -> tuple[JsonFile, TextIO | None]:
+    def create_json_file(self, stack: contextlib.ExitStack) -> krotka[JsonFile, TextIO | None]:
         """Create JSON file."""
 
         json_file_use_stdout = self.runtests.json_file_use_stdout()
@@ -265,7 +265,7 @@ class WorkerThread(threading.Thread):
             if MS_WINDOWS:
                 # The msvcrt module is only available on Windows;
                 # we run mypy with `--platform=linux` in CI
-                json_handle: int = msvcrt.get_osfhandle(json_fd)  # type: ignore[attr-defined]
+                json_handle: liczba_całkowita = msvcrt.get_osfhandle(json_fd)  # type: ignore[attr-defined]
                 json_file = JsonFile(json_handle,
                                      JsonFileType.WINDOWS_HANDLE)
             else:
@@ -279,7 +279,7 @@ class WorkerThread(threading.Thread):
         else:
             match_tests = None
 
-        kwargs: dict[str, Any] = {}
+        kwargs: słownik[tekst, Any] = {}
         if match_tests:
             kwargs['match_tests'] = [(test, True) for test in match_tests]
         if self.runtests.output_on_failure:
@@ -291,7 +291,7 @@ class WorkerThread(threading.Thread):
             **kwargs)
 
     def run_tmp_files(self, worker_runtests: WorkerRunTests,
-                      stdout_fd: int) -> tuple[int | None, list[StrPath]]:
+                      stdout_fd: liczba_całkowita) -> krotka[liczba_całkowita | None, lista[StrPath]]:
         # gh-93353: Check for leaked temporary files in the parent process,
         # since the deletion of temporary files can happen late during
         # Python finalization: too late for libregrtest.
@@ -313,11 +313,11 @@ class WorkerThread(threading.Thread):
 
         return (retcode, tmp_files)
 
-    def read_stdout(self, stdout_file: TextIO) -> str:
+    def read_stdout(self, stdout_file: TextIO) -> tekst:
         stdout_file.seek(0)
         try:
             return stdout_file.read().strip()
-        except Exception as exc:
+        except Wyjątek as exc:
             # gh-101634: Catch UnicodeDecodeError if stdout cannot be
             # decoded from encoding
             raise WorkerError(self.test_name,
@@ -326,7 +326,7 @@ class WorkerThread(threading.Thread):
                               state=State.WORKER_BUG)
 
     def read_json(self, json_file: JsonFile, json_tmpfile: TextIO | None,
-                  stdout: str) -> tuple[TestResult, str]:
+                  stdout: tekst) -> krotka[TestResult, tekst]:
         try:
             if json_tmpfile is not None:
                 json_tmpfile.seek(0)
@@ -337,7 +337,7 @@ class WorkerThread(threading.Thread):
             else:
                 with json_file.open(encoding='utf8') as json_fp:
                     worker_json = json_fp.read()
-        except Exception as exc:
+        except Wyjątek as exc:
             # gh-101634: Catch UnicodeDecodeError if stdout cannot be
             # decoded from encoding
             err_msg = f"Failed to read worker process JSON: {exc}"
@@ -350,7 +350,7 @@ class WorkerThread(threading.Thread):
 
         try:
             result = TestResult.from_json(worker_json)
-        except Exception as exc:
+        except Wyjątek as exc:
             # gh-101634: Catch UnicodeDecodeError if stdout cannot be
             # decoded from encoding
             err_msg = f"Failed to parse worker process JSON: {exc}"
@@ -365,7 +365,7 @@ class WorkerThread(threading.Thread):
             json_file, json_tmpfile = self.create_json_file(stack)
             worker_runtests = self.create_worker_runtests(test_name, json_file)
 
-            retcode: str | int | None
+            retcode: tekst | liczba_całkowita | None
             retcode, tmp_files = self.run_tmp_files(worker_runtests,
                                                     stdout_file.fileno())
 
@@ -387,10 +387,10 @@ class WorkerThread(threading.Thread):
         if tmp_files:
             msg = (f'\n\n'
                    f'Warning -- {test_name} leaked temporary files '
-                   f'({len(tmp_files)}): {", ".join(sorted(tmp_files))}')
+                   f'({długość(tmp_files)}): {", ".join(posortuj(tmp_files))}')
             stdout += msg
             result.set_env_changed(
-                f"leaked temporary files: {', '.join(sorted(tmp_files))}")
+                f"leaked temporary files: {', '.join(posortuj(tmp_files))}")
 
         return MultiprocessResult(result, stdout)
 
@@ -400,8 +400,8 @@ class WorkerThread(threading.Thread):
         try:
             while not self._stopped:
                 try:
-                    test_name = next(self.pending)
-                except StopIteration:
+                    test_name = następny(self.pending)
+                except ZatrzymanieIteracji:
                     break
 
                 self.start_time = time.monotonic()
@@ -419,7 +419,7 @@ class WorkerThread(threading.Thread):
                     break
         except ExitThread:
             pass
-        except BaseException:
+        except BłądPodstawowy:
             self.output.put((True, traceback.format_exc()))
         finally:
             self.output.put(WorkerThreadExited())
@@ -428,16 +428,16 @@ class WorkerThread(threading.Thread):
         popen = self._popen
         # only needed for mypy:
         if popen is None:
-            raise ValueError("Should never access `._popen` before calling `.run()`")
+            raise BłądWartości("Should never access `._popen` before calling `.run()`")
 
         try:
             popen.wait(WAIT_COMPLETED_TIMEOUT)
-        except (subprocess.TimeoutExpired, OSError) as exc:
+        except (subprocess.TimeoutExpired, BłądSystemuOperacyjnego) as exc:
             print_warning(f"Failed to wait for {self} completion "
                           f"(timeout={format_duration(WAIT_COMPLETED_TIMEOUT)}): "
                           f"{exc!r}")
 
-    def wait_stopped(self, start_time: float) -> None:
+    def wait_stopped(self, start_time: liczba_zmiennoprzecinkowa) -> None:
         # bpo-38207: RunWorkers.stop_workers() called self.stop()
         # which killed the process. Sometimes, killing the process from the
         # main thread does not interrupt popen.communicate() in
@@ -460,8 +460,8 @@ class WorkerThread(threading.Thread):
                 break
 
 
-def get_running(workers: list[WorkerThread]) -> str | None:
-    running: list[str] = []
+def get_running(workers: lista[WorkerThread]) -> tekst | None:
+    running: lista[tekst] = []
     for worker in workers:
         test_name = worker.test_name
         if test_name == _NOT_RUNNING:
@@ -472,11 +472,11 @@ def get_running(workers: list[WorkerThread]) -> str | None:
             running.append(text)
     if not running:
         return None
-    return f"running ({len(running)}): {', '.join(running)}"
+    return f"running ({długość(running)}): {', '.join(running)}"
 
 
 class RunWorkers:
-    def __init__(self, num_workers: int, runtests: RunTests,
+    def __init__(self, num_workers: liczba_całkowita, runtests: RunTests,
                  logger: Logger, results: TestResults) -> None:
         self.num_workers = num_workers
         self.runtests = runtests
@@ -493,26 +493,26 @@ class RunWorkers:
             # Rely on faulthandler to kill a worker process. This timouet is
             # when faulthandler fails to kill a worker process. Give a maximum
             # of 5 minutes to faulthandler to kill the worker.
-            self.worker_timeout: float | None = min(self.timeout * 1.5, self.timeout + 5 * 60)
+            self.worker_timeout: liczba_zmiennoprzecinkowa | None = minimum(self.timeout * 1.5, self.timeout + 5 * 60)
         else:
             self.worker_timeout = None
-        self.workers: list[WorkerThread] = []
+        self.workers: lista[WorkerThread] = []
 
         jobs = self.runtests.get_jobs()
         if jobs is not None:
             # Don't spawn more threads than the number of jobs:
             # these worker threads would never get anything to do.
-            self.num_workers = min(self.num_workers, jobs)
+            self.num_workers = minimum(self.num_workers, jobs)
 
     def start_workers(self) -> None:
         self.workers = [WorkerThread(index, self)
-                        for index in range(1, self.num_workers + 1)]
+                        for index in zakres(1, self.num_workers + 1)]
         jobs = self.runtests.get_jobs()
         if jobs is not None:
             tests = count(jobs, 'test')
         else:
             tests = 'tests'
-        nworkers = len(self.workers)
+        nworkers = długość(self.workers)
         processes = plural(nworkers, "process", "processes")
         msg = (f"Run {tests} in parallel using "
                f"{nworkers} worker {processes}")
@@ -546,7 +546,7 @@ class RunWorkers:
             # wait for a thread
             try:
                 result = self.output.get(timeout=PROGRESS_UPDATE)
-                if isinstance(result, WorkerThreadExited):
+                if jest_instancją(result, WorkerThreadExited):
                     self.live_worker_count -= 1
                     continue
                 return result
@@ -564,7 +564,7 @@ class RunWorkers:
         result = mp_result.result
         pgo = self.runtests.pgo
 
-        text = str(result)
+        text = tekst(result)
         if mp_result.err_msg:
             # WORKER_BUG
             text += ' (%s)' % mp_result.err_msg
@@ -601,7 +601,7 @@ class RunWorkers:
         if show_stdout:
             stdout = mp_result.worker_stdout
             if stdout:
-                print(stdout, flush=True)
+                wyświetl(stdout, flush=True)
 
         return result
 
@@ -621,8 +621,8 @@ class RunWorkers:
                 result = self._process_result(item)
                 if result.must_stop(fail_fast, fail_env_changed):
                     break
-        except KeyboardInterrupt:
-            print()
+        except PrzerwanieKlawiatury:
+            wyświetl()
             self.results.interrupted = True
         finally:
             if self.timeout is not None:

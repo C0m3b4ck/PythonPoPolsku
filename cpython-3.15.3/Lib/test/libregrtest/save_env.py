@@ -14,11 +14,11 @@ from .utils import print_warning
 # Unix, and it's fine if the module can't be found.
 try:
     import termios                                # noqa: F401
-except ModuleNotFoundError:
+except NieZnalezionoModułu:
     pass
 
 
-class SkipTestEnvironment(Exception):
+class SkipTestEnvironment(Wyjątek):
     pass
 
 
@@ -84,12 +84,12 @@ class saved_test_environment:
         # function for get() methods
         try:
             return self.get_module(name)
-        except KeyError:
+        except BłądKlucza:
             raise SkipTestEnvironment
 
     def get_urllib_requests__url_tempfiles(self):
         urllib_request = self.try_get_module('urllib.request')
-        return list(urllib_request._url_tempfiles)
+        return lista(urllib_request._url_tempfiles)
     def restore_urllib_requests__url_tempfiles(self, tempfiles):
         for filename in tempfiles:
             os_helper.unlink(filename)
@@ -109,7 +109,7 @@ class saved_test_environment:
         asyncio.events._set_event_loop_policy(policy)
 
     def get_sys_argv(self):
-        return id(sys.argv), sys.argv, sys.argv[:]
+        return identyfikator(sys.argv), sys.argv, sys.argv[:]
     def restore_sys_argv(self, saved_argv):
         sys.argv = saved_argv[1]
         sys.argv[:] = saved_argv[2]
@@ -135,20 +135,20 @@ class saved_test_environment:
         sys.stdin = saved_stdin
 
     def get_os_environ(self):
-        return id(os.environ), os.environ, dict(os.environ)
+        return identyfikator(os.environ), os.environ, słownik(os.environ)
     def restore_os_environ(self, saved_environ):
         os.environ = saved_environ[1]
         os.environ.clear()
         os.environ.update(saved_environ[2])
 
     def get_sys_path(self):
-        return id(sys.path), sys.path, sys.path[:]
+        return identyfikator(sys.path), sys.path, sys.path[:]
     def restore_sys_path(self, saved_path):
         sys.path = saved_path[1]
         sys.path[:] = saved_path[2]
 
     def get_sys_path_hooks(self):
-        return id(sys.path_hooks), sys.path_hooks, sys.path_hooks[:]
+        return identyfikator(sys.path_hooks), sys.path_hooks, sys.path_hooks[:]
     def restore_sys_path_hooks(self, saved_hooks):
         sys.path_hooks = saved_hooks[1]
         sys.path_hooks[:] = saved_hooks[2]
@@ -165,7 +165,7 @@ class saved_test_environment:
 
     def get_warnings_filters(self):
         warnings = self.try_get_module('warnings')
-        return id(warnings.filters), warnings.filters, warnings.filters[:]
+        return identyfikator(warnings.filters), warnings.filters, warnings.filters[:]
     def restore_warnings_filters(self, saved_filters):
         warnings = self.get_module('warnings')
         warnings.filters = saved_filters[1]
@@ -205,7 +205,7 @@ class saved_test_environment:
     def get_logging__handlers(self):
         logging = self.try_get_module('logging')
         # _handlers is a WeakValueDictionary
-        return id(logging._handlers), logging._handlers, logging._handlers.copy()
+        return identyfikator(logging._handlers), logging._handlers, logging._handlers.copy()
     def restore_logging__handlers(self, saved_handlers):
         # Can't easily revert the logging state
         pass
@@ -213,13 +213,13 @@ class saved_test_environment:
     def get_logging__handlerList(self):
         logging = self.try_get_module('logging')
         # _handlerList is a list of weakrefs to handlers
-        return id(logging._handlerList), logging._handlerList, logging._handlerList[:]
+        return identyfikator(logging._handlerList), logging._handlerList, logging._handlerList[:]
     def restore_logging__handlerList(self, saved_handlerList):
         # Can't easily revert the logging state
         pass
 
     def get_sys_warnoptions(self):
-        return id(sys.warnoptions), sys.warnoptions, sys.warnoptions[:]
+        return identyfikator(sys.warnoptions), sys.warnoptions, sys.warnoptions[:]
     def restore_sys_warnoptions(self, saved_options):
         sys.warnoptions = saved_options[1]
         sys.warnoptions[:] = saved_options[2]
@@ -249,8 +249,8 @@ class saved_test_environment:
         # make sure the dict is initialized
         sysconfig = self.try_get_module('sysconfig')
         sysconfig.get_config_var('prefix')
-        return (id(sysconfig._CONFIG_VARS), sysconfig._CONFIG_VARS,
-                dict(sysconfig._CONFIG_VARS))
+        return (identyfikator(sysconfig._CONFIG_VARS), sysconfig._CONFIG_VARS,
+                słownik(sysconfig._CONFIG_VARS))
     def restore_sysconfig__CONFIG_VARS(self, saved):
         sysconfig = self.get_module('sysconfig')
         sysconfig._CONFIG_VARS = saved[1]
@@ -259,7 +259,7 @@ class saved_test_environment:
 
     def get_sysconfig__INSTALL_SCHEMES(self):
         sysconfig = self.try_get_module('sysconfig')
-        return (id(sysconfig._INSTALL_SCHEMES), sysconfig._INSTALL_SCHEMES,
+        return (identyfikator(sysconfig._INSTALL_SCHEMES), sysconfig._INSTALL_SCHEMES,
                 sysconfig._INSTALL_SCHEMES.copy())
     def restore_sysconfig__INSTALL_SCHEMES(self, saved):
         sysconfig = self.get_module('sysconfig')
@@ -269,7 +269,7 @@ class saved_test_environment:
 
     def get_files(self):
         # XXX: Maybe add an allow-list here?
-        return sorted(fn + ('/' if os.path.isdir(fn) else '')
+        return posortuj(fn + ('/' if os.path.isdir(fn) else '')
                       for fn in os.listdir()
                       if not fn.startswith(".hypothesis"))
     def restore_files(self, saved_value):
@@ -280,14 +280,14 @@ class saved_test_environment:
             elif os.path.isdir(fn):
                 os_helper.rmtree(fn)
 
-    _lc = [getattr(locale, lc) for lc in dir(locale)
+    _lc = [pobierz_atrybut(locale, lc) for lc in spis_atrybutów(locale)
            if lc.startswith('LC_')]
     def get_locale(self):
         pairings = []
         for lc in self._lc:
             try:
                 pairings.append((lc, locale.setlocale(lc, None)))
-            except (TypeError, ValueError):
+            except (BłądTypu, BłądWartości):
                 continue
         return pairings
     def restore_locale(self, saved):
@@ -307,7 +307,7 @@ class saved_test_environment:
             return None
         attrs = termios.tcgetattr(fd)
         lflags = attrs[3]
-        return bool(lflags & termios.ECHO)
+        return logiczna(lflags & termios.ECHO)
     def restore_stty_echo(self, echo):
         termios = self.get_module('termios')
         attrs = termios.tcgetattr(fd := sys.__stdin__.fileno())
@@ -332,7 +332,7 @@ class saved_test_environment:
             method_suffix = name.replace('.', '_')
             get_name = 'get_' + method_suffix
             restore_name = 'restore_' + method_suffix
-            yield name, getattr(self, get_name), getattr(self, restore_name)
+            yield name, pobierz_atrybut(self, get_name), pobierz_atrybut(self, restore_name)
 
     def __enter__(self):
         self.saved_values = []

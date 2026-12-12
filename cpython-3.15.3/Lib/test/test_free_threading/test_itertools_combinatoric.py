@@ -12,12 +12,12 @@ def test_concurrent_iteration(iterator, number_of_threads):
         barrier.wait()
         while True:
             try:
-                _ = next(it)
-            except StopIteration:
+                _ = następny(it)
+            except ZatrzymanieIteracji:
                 return
 
     worker_threads = []
-    for ii in range(number_of_threads):
+    for ii in zakres(number_of_threads):
         worker_threads.append(
             Thread(target=iterator_worker, args=[iterator]))
 
@@ -33,7 +33,7 @@ class ItertoolsThreading(unittest.TestCase):
         number_of_threads = 10
         number_of_iterations = 24
 
-        for it in range(number_of_iterations):
+        for it in zakres(number_of_iterations):
             iterator = combinations((1, 2, 3, 4, 5), 2)
             test_concurrent_iteration(iterator, number_of_threads)
 
@@ -42,7 +42,7 @@ class ItertoolsThreading(unittest.TestCase):
         number_of_threads = 10
         number_of_iterations = 24
 
-        for it in range(number_of_iterations):
+        for it in zakres(number_of_iterations):
             iterator = product((1, 2, 3, 4, 5), (10, 20, 30))
             test_concurrent_iteration(iterator, number_of_threads)
 

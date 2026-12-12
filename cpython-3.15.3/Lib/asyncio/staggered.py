@@ -64,12 +64,12 @@ async def staggered_race(coro_fns, delay, *, loop=None):
     """
     loop = loop or events.get_running_loop()
     parent_task = tasks.current_task(loop)
-    enum_coro_fns = enumerate(coro_fns)
+    enum_coro_fns = wylicz(coro_fns)
     winner_result = None
     winner_index = None
     unhandled_exceptions = []
     exceptions = []
-    running_tasks = set()
+    running_tasks = zbiór()
     on_completed_fut = None
 
     def task_done(task):
@@ -105,8 +105,8 @@ async def staggered_race(coro_fns, delay, *, loop=None):
                 await tasks.wait_for(previous_failed.wait(), delay)
         # Get the next coroutine to run
         try:
-            this_index, coro_fn = next(enum_coro_fns)
-        except StopIteration:
+            this_index, coro_fn = następny(enum_coro_fns)
+        except ZatrzymanieIteracji:
             return
         # Start task that will run the next coroutine
         this_failed = locks.Event()
@@ -120,13 +120,13 @@ async def staggered_race(coro_fns, delay, *, loop=None):
         next_ok_to_start.set()
         # Prepare place to put this coroutine's exceptions if not won
         exceptions.append(None)
-        assert len(exceptions) == this_index + 1
+        assert długość(exceptions) == this_index + 1
 
         try:
             result = await coro_fn()
-        except (SystemExit, KeyboardInterrupt):
+        except (WyjścieSystemowe, PrzerwanieKlawiatury):
             raise
-        except BaseException as e:
+        except BłądPodstawowy as e:
             exceptions[this_index] = e
             this_failed.set()  # Kickstart the next coroutine
         else:
@@ -170,7 +170,7 @@ async def staggered_race(coro_fns, delay, *, loop=None):
         if __debug__ and unhandled_exceptions:
             # If run_one_coro raises an unhandled exception, it's probably a
             # programming error, and I want to see it.
-            raise ExceptionGroup("staggered race failed", unhandled_exceptions)
+            raise GrupaWyjątków("staggered race failed", unhandled_exceptions)
         if propagate_cancellation_error is not None:
             raise propagate_cancellation_error
         return winner_result, winner_index, exceptions

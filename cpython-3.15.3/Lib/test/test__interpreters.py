@@ -27,7 +27,7 @@ def _captured_script(script):
             with contextlib.redirect_stdout(spipe):
                 {indented}
         """)
-    return wrapped, open(r, encoding="utf-8")
+    return wrapped, otwórz(r, encoding="utf-8")
 
 
 def _run_output(interp, request):
@@ -47,7 +47,7 @@ def _wait_for_interp_to_run(interp, timeout=None):
         if _interpreters.is_running(interp):
             break
     else:
-        raise RuntimeError('interp is not running')
+        raise BłądWykonania('interp is not running')
 
 
 @contextlib.contextmanager
@@ -66,7 +66,7 @@ def _running(interp):
 
     yield
 
-    with open(w, 'w', encoding="utf-8") as spipe:
+    with otwórz(w, 'w', encoding="utf-8") as spipe:
         spipe.write('done')
     t.join()
 
@@ -118,25 +118,25 @@ class IsShareableTests(unittest.TestCase):
             def __str__(self):
                 return self.name
 
-        class SubBytes(bytes):
+        class SubBytes(bajty):
             """A subclass of a shareable type."""
 
         not_shareables = [
                 # singletons
-                NotImplemented,
+                Niezaimplementowane,
                 ...,
                 # builtin types and objects
-                type,
-                object,
-                object(),
-                Exception(),
+                rodzaj,
+                obiekt,
+                obiekt(),
+                Wyjątek(),
                 # user-defined types and objects
                 Cheese,
                 Cheese('Wensleydale'),
                 SubBytes(b'spam'),
                 ]
         for obj in not_shareables:
-            with self.subTest(repr(obj)):
+            with self.subTest(reprezentacja(obj)):
                 self.assertFalse(
                     _interpreters.is_shareable(obj))
 
@@ -182,7 +182,7 @@ class GetCurrentTests(TestBase):
         main, *_ = _interpreters.get_main()
         cur, *_ = _interpreters.get_current()
         self.assertEqual(cur, main)
-        self.assertIsInstance(cur, int)
+        self.assertIsInstance(cur, liczba_całkowita)
 
     def test_subinterpreter(self):
         main, *_ = _interpreters.get_main()
@@ -193,7 +193,7 @@ class GetCurrentTests(TestBase):
             print(cur)
             assert isinstance(cur, int)
             """))
-        cur = int(out.strip())
+        cur = liczba_całkowita(out.strip())
         _, expected = [id for id, *_ in _interpreters.list_all()]
         self.assertEqual(cur, expected)
         self.assertNotEqual(cur, main)
@@ -205,7 +205,7 @@ class GetMainTests(TestBase):
         [expected] = [id for id, *_ in _interpreters.list_all()]
         main, *_ = _interpreters.get_main()
         self.assertEqual(main, expected)
-        self.assertIsInstance(main, int)
+        self.assertIsInstance(main, liczba_całkowita)
 
     def test_from_subinterpreter(self):
         [expected] = [id for id, *_ in _interpreters.list_all()]
@@ -216,7 +216,7 @@ class GetMainTests(TestBase):
             print(main)
             assert isinstance(main, int)
             """))
-        main = int(out.strip())
+        main = liczba_całkowita(out.strip())
         self.assertEqual(main, expected)
 
 
@@ -257,7 +257,7 @@ class IsRunningTests(TestBase):
             _interpreters.is_running(1_000_000)
 
     def test_bad_id(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             _interpreters.is_running(-1)
 
 
@@ -265,20 +265,20 @@ class CreateTests(TestBase):
 
     def test_in_main(self):
         id = _interpreters.create()
-        self.assertIsInstance(id, int)
+        self.assertIsInstance(id, liczba_całkowita)
 
         after = [id for id, *_ in _interpreters.list_all()]
         self.assertIn(id, after)
 
     @unittest.skip('enable this test when working on pystate.c')
     def test_unique_id(self):
-        seen = set()
-        for _ in range(100):
+        seen = zbiór()
+        for _ in zakres(100):
             id = _interpreters.create()
             _interpreters.destroy(id)
             seen.add(id)
 
-        self.assertEqual(len(seen), 100)
+        self.assertEqual(długość(seen), 100)
 
     @support.skip_if_sanitizer('gh-129824: race on tp_flags', thread=True)
     def test_in_thread(self):
@@ -294,7 +294,7 @@ class CreateTests(TestBase):
         with lock:
             t.start()
         t.join()
-        after = set(id for id, *_ in _interpreters.list_all())
+        after = zbiór(id for id, *_ in _interpreters.list_all())
         self.assertIn(id, after)
 
     def test_in_subinterpreter(self):
@@ -306,9 +306,9 @@ class CreateTests(TestBase):
             print(id)
             assert isinstance(id, int)
             """))
-        id2 = int(out.strip())
+        id2 = liczba_całkowita(out.strip())
 
-        after = set(id for id, *_ in _interpreters.list_all())
+        after = zbiór(id for id, *_ in _interpreters.list_all())
         self.assertEqual(after, {main, id1, id2})
 
     def test_in_threaded_subinterpreter(self):
@@ -322,20 +322,20 @@ class CreateTests(TestBase):
                 id = _interpreters.create()
                 print(id)
                 """))
-            id2 = int(out.strip())
+            id2 = liczba_całkowita(out.strip())
 
         t = threading.Thread(target=f)
         t.start()
         t.join()
 
-        after = set(id for id, *_ in _interpreters.list_all())
+        after = zbiór(id for id, *_ in _interpreters.list_all())
         self.assertEqual(after, {main, id1, id2})
 
     def test_after_destroy_all(self):
-        before = set(id for id, *_ in _interpreters.list_all())
+        before = zbiór(id for id, *_ in _interpreters.list_all())
         # Create 3 subinterpreters.
         ids = []
-        for _ in range(3):
+        for _ in zakres(3):
             id = _interpreters.create()
             ids.append(id)
         # Now destroy them.
@@ -343,11 +343,11 @@ class CreateTests(TestBase):
             _interpreters.destroy(id)
         # Finally, create another.
         id = _interpreters.create()
-        after = set(id for id, *_ in _interpreters.list_all())
+        after = zbiór(id for id, *_ in _interpreters.list_all())
         self.assertEqual(after, before | {id})
 
     def test_after_destroy_some(self):
-        before = set(id for id, *_ in _interpreters.list_all())
+        before = zbiór(id for id, *_ in _interpreters.list_all())
         # Create 3 subinterpreters.
         id1 = _interpreters.create()
         id2 = _interpreters.create()
@@ -357,7 +357,7 @@ class CreateTests(TestBase):
         _interpreters.destroy(id3)
         # Finally, create another.
         id = _interpreters.create()
-        after = set(id for id, *_ in _interpreters.list_all())
+        after = zbiór(id for id, *_ in _interpreters.list_all())
         self.assertEqual(after, before | {id, id2})
 
 
@@ -367,27 +367,27 @@ class DestroyTests(TestBase):
         id1 = _interpreters.create()
         id2 = _interpreters.create()
         id3 = _interpreters.create()
-        before = set(id for id, *_ in _interpreters.list_all())
+        before = zbiór(id for id, *_ in _interpreters.list_all())
         self.assertIn(id2, before)
 
         _interpreters.destroy(id2)
 
-        after = set(id for id, *_ in _interpreters.list_all())
+        after = zbiór(id for id, *_ in _interpreters.list_all())
         self.assertNotIn(id2, after)
         self.assertIn(id1, after)
         self.assertIn(id3, after)
 
     def test_all(self):
-        initial = set(id for id, *_ in _interpreters.list_all())
-        ids = set()
-        for _ in range(3):
+        initial = zbiór(id for id, *_ in _interpreters.list_all())
+        ids = zbiór()
+        for _ in zakres(3):
             id = _interpreters.create()
             ids.add(id)
-        before = set(id for id, *_ in _interpreters.list_all())
+        before = zbiór(id for id, *_ in _interpreters.list_all())
         self.assertEqual(before, initial | ids)
         for id in ids:
             _interpreters.destroy(id)
-        after = set(id for id, *_ in _interpreters.list_all())
+        after = zbiór(id for id, *_ in _interpreters.list_all())
         self.assertEqual(after, initial)
 
     def test_main(self):
@@ -414,7 +414,7 @@ class DestroyTests(TestBase):
             _interpreters.destroy(1_000_000)
 
     def test_bad_id(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             _interpreters.destroy(-1)
 
     def test_from_current(self):
@@ -429,7 +429,7 @@ class DestroyTests(TestBase):
             """)
 
         _interpreters.run_string(id, script)
-        after = set(id for id, *_ in _interpreters.list_all())
+        after = zbiór(id for id, *_ in _interpreters.list_all())
         self.assertEqual(after, {main, id})
 
     def test_from_sibling(self):
@@ -442,7 +442,7 @@ class DestroyTests(TestBase):
             """)
         _interpreters.run_string(id1, script)
 
-        after = set(id for id, *_ in _interpreters.list_all())
+        after = zbiór(id for id, *_ in _interpreters.list_all())
         self.assertEqual(after, {main, id1})
 
     def test_from_other_thread(self):
@@ -469,54 +469,54 @@ class DestroyTests(TestBase):
 
 class CommonTests(TestBase):
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.id = _interpreters.create()
 
     def test_signatures(self):
         # See https://github.com/python/cpython/issues/126654
         msg = r"exec\(\) argument 'shared' must be dict, not int"
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             _interpreters.exec(self.id, 'a', 1)
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             _interpreters.exec(self.id, 'a', shared=1)
         msg = r"run_string\(\) argument 'shared' must be dict, not int"
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             _interpreters.run_string(self.id, 'a', shared=1)
         msg = r"run_func\(\) argument 'shared' must be dict, not int"
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             _interpreters.run_func(self.id, lambda: None, shared=1)
         # See https://github.com/python/cpython/issues/135855
         msg = r"set___main___attrs\(\) argument 'updates' must be dict, not int"
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             _interpreters.set___main___attrs(self.id, 1)
 
     def test_invalid_shared_none(self):
         msg = r'must be dict, not None'
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             _interpreters.exec(self.id, 'a', shared=None)
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             _interpreters.run_string(self.id, 'a', shared=None)
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             _interpreters.run_func(self.id, lambda: None, shared=None)
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             _interpreters.set___main___attrs(self.id, None)
 
     def test_invalid_shared_encoding(self):
         # See https://github.com/python/cpython/issues/127196
         bad_shared = {"\uD82A": 0}
         msg = 'surrogates not allowed'
-        with self.assertRaisesRegex(UnicodeEncodeError, msg):
+        with self.assertRaisesRegex(BłądKodowaniaUnicode, msg):
             _interpreters.exec(self.id, 'a', shared=bad_shared)
-        with self.assertRaisesRegex(UnicodeEncodeError, msg):
+        with self.assertRaisesRegex(BłądKodowaniaUnicode, msg):
             _interpreters.run_string(self.id, 'a', shared=bad_shared)
-        with self.assertRaisesRegex(UnicodeEncodeError, msg):
+        with self.assertRaisesRegex(BłądKodowaniaUnicode, msg):
             _interpreters.run_func(self.id, lambda: None, shared=bad_shared)
 
 
 class RunStringTests(TestBase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.id = _interpreters.create()
 
     def test_success(self):
@@ -606,7 +606,7 @@ class RunStringTests(TestBase):
         ]
         for obj in objects:
             with self.subTest(obj):
-                _interpreters.set___main___attrs(interp, dict(obj=obj))
+                _interpreters.set___main___attrs(interp, słownik(obj=obj))
                 _interpreters.run_string(
                     interp,
                     f'assert(obj == {obj!r})',
@@ -657,29 +657,29 @@ class RunStringTests(TestBase):
 
     def test_does_not_exist(self):
         id = 0
-        while id in set(id for id, *_ in _interpreters.list_all()):
+        while id in zbiór(id for id, *_ in _interpreters.list_all()):
             id += 1
         with self.assertRaises(InterpreterNotFoundError):
             _interpreters.run_string(id, 'print("spam")')
 
     def test_error_id(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             _interpreters.run_string(-1, 'print("spam")')
 
     def test_bad_id(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _interpreters.run_string('spam', 'print("spam")')
 
     def test_bad_script(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _interpreters.run_string(self.id, 10)
 
     def test_bytes_for_script(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _interpreters.run_string(self.id, b'print("spam")')
 
     def test_str_subclass_string(self):
-        class StrSubclass(str): pass
+        class StrSubclass(tekst): pass
 
         output = _run_output(self.id, StrSubclass('print(1 + 2)'))
         self.assertEqual(output, '3\n')
@@ -705,7 +705,7 @@ class RunStringTests(TestBase):
             """)
         _interpreters.set___main___attrs(self.id, shared)
         _interpreters.run_string(self.id, script)
-        with open(r, 'rb') as chan:
+        with otwórz(r, 'rb') as chan:
             ns = pickle.load(chan)
 
         self.assertEqual(ns['spam'], 42)
@@ -737,7 +737,7 @@ class RunStringTests(TestBase):
                 pickle.dump(ns, chan)
             """)
         _interpreters.run_string(self.id, script)
-        with open(r, 'rb') as chan:
+        with otwórz(r, 'rb') as chan:
             ns = pickle.load(chan)
 
         self.assertEqual(ns['ns1']['spam'], 'eggs')
@@ -759,7 +759,7 @@ class RunStringTests(TestBase):
             """)
         _interpreters.set___main___attrs(self.id, shared)
         _interpreters.run_string(self.id, script)
-        with open(r, 'rb') as chan:
+        with otwórz(r, 'rb') as chan:
             ns = pickle.load(chan)
 
         self.assertEqual(ns['__name__'], b'not __main__')
@@ -776,7 +776,7 @@ class RunStringTests(TestBase):
                 pickle.dump(ns, chan)
             del ns, pickle, chan
             """))
-        with open(r, 'rb') as chan:
+        with otwórz(r, 'rb') as chan:
             ns1 = pickle.load(chan)
 
         r, w = os.pipe()
@@ -789,7 +789,7 @@ class RunStringTests(TestBase):
             with open({w}, 'wb') as chan:
                 pickle.dump(ns, chan)
             """))
-        with open(r, 'rb') as chan:
+        with otwórz(r, 'rb') as chan:
             ns2 = pickle.load(chan)
 
         self.assertIn('spam', ns1)
@@ -810,7 +810,7 @@ class RunStringTests(TestBase):
                 pickle.dump(ns, chan)
             """)
         _interpreters.run_string(self.id, script)
-        with open(r, 'rb') as chan:
+        with otwórz(r, 'rb') as chan:
             ns = pickle.load(chan)
 
         ns.pop('__builtins__')
@@ -852,7 +852,7 @@ class RunStringTests(TestBase):
 class RunFailedTests(TestBase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.id = _interpreters.create()
 
     def add_module(self, modname, text):
@@ -898,7 +898,7 @@ class RunFailedTests(TestBase):
             os.close(w)
 
     def _assert_run_failed(self, exctype, msg, script):
-        if isinstance(exctype, str):
+        if jest_instancją(exctype, tekst):
             exctype_name = exctype
             exctype = None
         else:
@@ -927,31 +927,31 @@ class RunFailedTests(TestBase):
     def test_exit(self):
         with self.subTest('sys.exit(0)'):
             # XXX Should an unhandled SystemExit(0) be handled as not-an-error?
-            self.assert_run_failed(SystemExit, """
+            self.assert_run_failed(WyjścieSystemowe, """
                 sys.exit(0)
                 """)
 
         with self.subTest('sys.exit()'):
-            self.assert_run_failed(SystemExit, """
+            self.assert_run_failed(WyjścieSystemowe, """
                 import sys
                 sys.exit()
                 """)
 
         with self.subTest('sys.exit(42)'):
-            self.assert_run_failed_msg(SystemExit, '42', """
+            self.assert_run_failed_msg(WyjścieSystemowe, '42', """
                 import sys
                 sys.exit(42)
                 """)
 
         with self.subTest('SystemExit'):
-            self.assert_run_failed_msg(SystemExit, '42', """
+            self.assert_run_failed_msg(WyjścieSystemowe, '42', """
                 raise SystemExit(42)
                 """)
 
         # XXX Also check os._exit() (via a subprocess)?
 
     def test_plain_exception(self):
-        self.assert_run_failed_msg(Exception, 'spam', """
+        self.assert_run_failed_msg(Wyjątek, 'spam', """
             raise Exception("spam")
             """)
 
@@ -969,30 +969,30 @@ class RunFailedTests(TestBase):
             """)
 
         with self.subTest('script'):
-            with self.assertRaises(SyntaxError):
+            with self.assertRaises(BłądSkładni):
                 _interpreters.run_string(self.id, script)
 
         with self.subTest('module'):
             modname = 'spam_spam_spam'
             filename = self.add_module(modname, script)
-            self.assert_run_failed(SyntaxError, f"""
+            self.assert_run_failed(BłądSkładni, f"""
                 import {modname}
                 """)
 
     def test_NameError(self):
-        self.assert_run_failed(NameError, """
+        self.assert_run_failed(BłądNazwy, """
             res = spam + eggs
             """)
         # XXX check preserved suggestions
 
     def test_AttributeError(self):
-        self.assert_run_failed(AttributeError, """
+        self.assert_run_failed(BłądAtrybutu, """
             object().spam
             """)
         # XXX check preserved suggestions
 
     def test_ExceptionGroup(self):
-        self.assert_run_failed(ExceptionGroup, """
+        self.assert_run_failed(GrupaWyjątków, """
             raise ExceptionGroup('exceptions', [
                 Exception('spam'),
                 ImportError('eggs'),
@@ -1010,7 +1010,7 @@ class RunFailedTests(TestBase):
 class RunFuncTests(TestBase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.id = _interpreters.create()
 
     def test_success(self):
@@ -1018,13 +1018,13 @@ class RunFuncTests(TestBase):
         def script():
             global w
             import contextlib
-            with open(w, 'w', encoding="utf-8") as spipe:
+            with otwórz(w, 'w', encoding="utf-8") as spipe:
                 with contextlib.redirect_stdout(spipe):
-                    print('it worked!', end='')
-        _interpreters.set___main___attrs(self.id, dict(w=w))
+                    wyświetl('it worked!', end='')
+        _interpreters.set___main___attrs(self.id, słownik(w=w))
         _interpreters.run_func(self.id, script)
 
-        with open(r, encoding="utf-8") as outfile:
+        with otwórz(r, encoding="utf-8") as outfile:
             out = outfile.read()
 
         self.assertEqual(out, 'it worked!')
@@ -1034,24 +1034,24 @@ class RunFuncTests(TestBase):
         def script():
             global w
             import contextlib
-            with open(w, 'w', encoding="utf-8") as spipe:
+            with otwórz(w, 'w', encoding="utf-8") as spipe:
                 with contextlib.redirect_stdout(spipe):
-                    print('it worked!', end='')
+                    wyświetl('it worked!', end='')
         failed = None
         def f():
             nonlocal failed
             try:
-                _interpreters.set___main___attrs(self.id, dict(w=w))
+                _interpreters.set___main___attrs(self.id, słownik(w=w))
                 _interpreters.run_func(self.id, script)
-            except Exception as exc:
+            except Wyjątek as exc:
                 failed = exc
         t = threading.Thread(target=f)
         t.start()
         t.join()
         if failed:
-            raise Exception from failed
+            raise Wyjątek from failed
 
-        with open(r, encoding="utf-8") as outfile:
+        with otwórz(r, encoding="utf-8") as outfile:
             out = outfile.read()
 
         self.assertEqual(out, 'it worked!')
@@ -1062,14 +1062,14 @@ class RunFuncTests(TestBase):
         def script():
             global w
             import contextlib
-            with open(w, 'w', encoding="utf-8") as spipe:
+            with otwórz(w, 'w', encoding="utf-8") as spipe:
                 with contextlib.redirect_stdout(spipe):
-                    print('it worked!', end='')
+                    wyświetl('it worked!', end='')
         code = script.__code__
-        _interpreters.set___main___attrs(self.id, dict(w=w))
+        _interpreters.set___main___attrs(self.id, słownik(w=w))
         _interpreters.run_func(self.id, code)
 
-        with open(r, encoding="utf-8") as outfile:
+        with otwórz(r, encoding="utf-8") as outfile:
             out = outfile.read()
 
         self.assertEqual(out, 'it worked!')
@@ -1078,13 +1078,13 @@ class RunFuncTests(TestBase):
         spam = True
         def script():
             assert spam
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             _interpreters.run_func(self.id, script)
 
     def test_return_value(self):
         def script():
             return 'spam'
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             _interpreters.run_func(self.id, script)
 
 #    @unittest.skip("we're not quite there yet")
@@ -1092,31 +1092,31 @@ class RunFuncTests(TestBase):
         with self.subTest('args'):
             def script(a, b=0):
                 assert a == b
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 _interpreters.run_func(self.id, script)
 
         with self.subTest('*args'):
             def script(*args):
                 assert not args
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 _interpreters.run_func(self.id, script)
 
         with self.subTest('**kwargs'):
             def script(**kwargs):
                 assert not kwargs
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 _interpreters.run_func(self.id, script)
 
         with self.subTest('kwonly'):
             def script(*, spam=True):
                 assert spam
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 _interpreters.run_func(self.id, script)
 
         with self.subTest('posonly'):
             def script(spam, /):
                 assert spam
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 _interpreters.run_func(self.id, script)
 
 

@@ -2,7 +2,7 @@
 
 # ===== SAXEXCEPTION =====
 
-class SAXException(Exception):
+class SAXException(Wyjątek):
     """Encapsulate an XML error or warning. This class can contain
     basic error or warning information from either the XML parser or
     the application: you can subclass it to provide additional
@@ -17,7 +17,7 @@ class SAXException(Exception):
         is optional."""
         self._msg = msg
         self._exception = exception
-        Exception.__init__(self, msg)
+        Wyjątek.__init__(self, msg)
 
     def getMessage(self):
         "Return a message for this exception."
@@ -34,7 +34,7 @@ class SAXException(Exception):
     def __getitem__(self, ix):
         """Avoids weird error messages if someone does exception[ix] by
         mistake, since Exception has __getitem__ defined."""
-        raise AttributeError("__getitem__")
+        raise BłądAtrybutu("__getitem__")
 
 
 # ===== SAXPARSEEXCEPTION =====

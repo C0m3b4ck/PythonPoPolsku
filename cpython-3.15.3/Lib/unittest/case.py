@@ -18,12 +18,12 @@ from .util import (strclass, safe_repr, _count_diff_all_purpose,
 
 __unittest = True
 
-_subtest_msg_sentinel = object()
+_subtest_msg_sentinel = obiekt()
 
 DIFF_OMITTED = ('\nDiff is %s characters long. '
                  'Set self.maxDiff to None to see it.')
 
-class SkipTest(Exception):
+class SkipTest(Wyjątek):
     """
     Raise this exception in a test to skip it.
 
@@ -31,22 +31,22 @@ class SkipTest(Exception):
     instead of raising this directly.
     """
 
-class _ShouldStop(Exception):
+class _ShouldStop(Wyjątek):
     """
     The test should stop.
     """
 
-class _UnexpectedSuccess(Exception):
+class _UnexpectedSuccess(Wyjątek):
     """
     The test was supposed to fail, but it didn't!
     """
 
 
-class _Outcome(object):
+class _Outcome(obiekt):
     def __init__(self, result=None):
         self.expecting_failure = False
         self.result = result
-        self.result_supports_subtests = hasattr(result, "addSubTest")
+        self.result_supports_subtests = ma_atrybut(result, "addSubTest")
         self.success = True
         self.expectedFailure = None
 
@@ -56,11 +56,11 @@ class _Outcome(object):
         self.success = True
         try:
             yield
-        except KeyboardInterrupt:
+        except PrzerwanieKlawiatury:
             raise
         except SkipTest as e:
             self.success = False
-            _addSkip(self.result, test_case, str(e))
+            _addSkip(self.result, test_case, tekst(e))
         except _ShouldStop:
             pass
         except:
@@ -84,17 +84,17 @@ class _Outcome(object):
 
 
 def _addSkip(result, test_case, reason):
-    addSkip = getattr(result, 'addSkip', None)
+    addSkip = pobierz_atrybut(result, 'addSkip', None)
     if addSkip is not None:
         addSkip(test_case, reason)
     else:
         warnings.warn("TestResult has no addSkip method, skips not reported",
-                      RuntimeWarning, 2)
+                      OstrzeżenieWykonania, 2)
         result.addSuccess(test_case)
 
 def _addError(result, test, exc_info):
     if result is not None and exc_info is not None:
-        if issubclass(exc_info[0], test.failureException):
+        if jest_podklasą(exc_info[0], test.failureException):
             result.addFailure(test, exc_info)
         else:
             result.addError(test, exc_info)
@@ -106,22 +106,22 @@ def _id(obj):
 def _enter_context(cm, addcleanup):
     # We look up the special methods on the type to match the with
     # statement.
-    cls = type(cm)
+    cls = rodzaj(cm)
     try:
         enter = cls.__enter__
         exit = cls.__exit__
-    except AttributeError:
+    except BłądAtrybutu:
         msg = (f"'{cls.__module__}.{cls.__qualname__}' object does "
                "not support the context manager protocol")
         try:
             cls.__aenter__
             cls.__aexit__
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         else:
             msg += (" but it supports the asynchronous context manager "
                     "protocol. Did you mean to use enterAsyncContext()?")
-        raise TypeError(msg) from None
+        raise BłądTypu(msg) from None
     result = enter(cm)
     addcleanup(exit, cm, None, None, None)
     return result
@@ -146,10 +146,10 @@ def doModuleCleanups():
         function, args, kwargs = _module_cleanups.pop()
         try:
             function(*args, **kwargs)
-        except Exception as exc:
+        except Wyjątek as exc:
             exceptions.append(exc)
     if exceptions:
-        raise ExceptionGroup('module cleanup failed', exceptions)
+        raise GrupaWyjątków('module cleanup failed', exceptions)
 
 
 def skip(reason):
@@ -157,7 +157,7 @@ def skip(reason):
     Unconditionally skip a test.
     """
     def decorator(test_item):
-        if not isinstance(test_item, type):
+        if not jest_instancją(test_item, rodzaj):
             @functools.wraps(test_item)
             def skip_wrapper(*args, **kwargs):
                 raise SkipTest(reason)
@@ -166,7 +166,7 @@ def skip(reason):
         test_item.__unittest_skip__ = True
         test_item.__unittest_skip_why__ = reason
         return test_item
-    if isinstance(reason, types.FunctionType):
+    if jest_instancją(reason, types.FunctionType):
         test_item = reason
         reason = ''
         return decorator(test_item)
@@ -193,9 +193,9 @@ def expectedFailure(test_item):
     return test_item
 
 def _is_subtype(expected, basetype):
-    if isinstance(expected, tuple):
-        return all(_is_subtype(e, basetype) for e in expected)
-    return isinstance(expected, type) and issubclass(expected, basetype)
+    if jest_instancją(expected, krotka):
+        return wszystkie(_is_subtype(e, basetype) for e in expected)
+    return jest_instancją(expected, rodzaj) and jest_podklasą(expected, basetype)
 
 class _BaseTestCaseContext:
 
@@ -227,20 +227,20 @@ class _AssertRaisesBaseContext(_BaseTestCaseContext):
         """
         try:
             if not _is_subtype(self.expected, self._base_type):
-                raise TypeError('%s() arg 1 must be %s' %
+                raise BłądTypu('%s() arg 1 must be %s' %
                                 (name, self._base_type_str))
             if not args:
                 self.msg = kwargs.pop('msg', None)
                 if kwargs:
-                    raise TypeError('%r is an invalid keyword argument for '
-                                    'this function' % (next(iter(kwargs)),))
+                    raise BłądTypu('%r is an invalid keyword argument for '
+                                    'this function' % (następny(iterator(kwargs)),))
                 return self
 
             callable_obj, *args = args
             try:
                 self.obj_name = callable_obj.__name__
-            except AttributeError:
-                self.obj_name = str(callable_obj)
+            except BłądAtrybutu:
+                self.obj_name = tekst(callable_obj)
             with self:
                 callable_obj(*args, **kwargs)
         finally:
@@ -251,7 +251,7 @@ class _AssertRaisesBaseContext(_BaseTestCaseContext):
 class _AssertRaisesContext(_AssertRaisesBaseContext):
     """A context manager used to implement TestCase.assertRaises* methods."""
 
-    _base_type = BaseException
+    _base_type = BłądPodstawowy
     _base_type_str = 'an exception type or tuple of exception types'
 
     def __enter__(self):
@@ -261,8 +261,8 @@ class _AssertRaisesContext(_AssertRaisesBaseContext):
         if exc_type is None:
             try:
                 exc_name = self.expected.__name__
-            except AttributeError:
-                exc_name = str(self.expected)
+            except BłądAtrybutu:
+                exc_name = tekst(self.expected)
             if self.obj_name:
                 self._raiseFailure("{} not raised by {}".format(exc_name,
                                                                 self.obj_name))
@@ -270,7 +270,7 @@ class _AssertRaisesContext(_AssertRaisesBaseContext):
                 self._raiseFailure("{} not raised".format(exc_name))
         else:
             traceback.clear_frames(tb)
-        if not issubclass(exc_type, self.expected):
+        if not jest_podklasą(exc_type, self.expected):
             # let unexpected exceptions pass through
             return False
         # store exception, without traceback, for later retrieval
@@ -279,25 +279,25 @@ class _AssertRaisesContext(_AssertRaisesBaseContext):
             return True
 
         expected_regex = self.expected_regex
-        if not expected_regex.search(str(exc_value)):
+        if not expected_regex.search(tekst(exc_value)):
             self._raiseFailure('"{}" does not match "{}"'.format(
-                     expected_regex.pattern, str(exc_value)))
+                     expected_regex.pattern, tekst(exc_value)))
         return True
 
-    __class_getitem__ = classmethod(types.GenericAlias)
+    __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
 
 class _AssertWarnsContext(_AssertRaisesBaseContext):
     """A context manager used to implement TestCase.assertWarns* methods."""
 
-    _base_type = Warning
+    _base_type = Ostrzeżenie
     _base_type_str = 'a warning type or tuple of warning types'
 
     def __enter__(self):
         # The __warningregistry__'s need to be in a pristine state for tests
         # to work properly.
-        for v in list(sys.modules.values()):
-            if getattr(v, '__warningregistry__', None):
+        for v in lista(sys.modules.values()):
+            if pobierz_atrybut(v, '__warningregistry__', None):
                 v.__warningregistry__ = {}
         self.warnings_manager = warnings.catch_warnings(record=True)
         self.warnings = self.warnings_manager.__enter__()
@@ -311,20 +311,20 @@ class _AssertWarnsContext(_AssertRaisesBaseContext):
             return
         try:
             exc_name = self.expected.__name__
-        except AttributeError:
-            exc_name = str(self.expected)
+        except BłądAtrybutu:
+            exc_name = tekst(self.expected)
         first_matching = None
         matched = False
         non_matching_warnings = []
         for m in self.warnings:
             w = m.message
-            if not isinstance(w, self.expected):
+            if not jest_instancją(w, self.expected):
                 non_matching_warnings.append(m)
                 continue
             if first_matching is None:
                 first_matching = w
             if (self.expected_regex is not None and
-                not self.expected_regex.search(str(w))):
+                not self.expected_regex.search(tekst(w))):
                 non_matching_warnings.append(m)
                 continue
             if matched:
@@ -340,8 +340,8 @@ class _AssertWarnsContext(_AssertRaisesBaseContext):
             registry = None
             if module is not None:
                 try:
-                    module_globals = vars(sys.modules[module])
-                except (KeyError, TypeError):
+                    module_globals = zmienne(sys.modules[module])
+                except (BłądKlucza, BłądTypu):
                     # module == "<string>" or sys.modules[module] is None
                     pass
                 else:
@@ -356,7 +356,7 @@ class _AssertWarnsContext(_AssertRaisesBaseContext):
         # Now we simply try to choose a helpful failure message
         if first_matching is not None:
             self._raiseFailure('"{}" does not match "{}"'.format(
-                     self.expected_regex.pattern, str(first_matching)))
+                     self.expected_regex.pattern, tekst(first_matching)))
         if self.obj_name:
             self._raiseFailure("{} not triggered by {}".format(exc_name,
                                                                self.obj_name))
@@ -372,17 +372,17 @@ class _AssertNotWarnsContext(_AssertWarnsContext):
             return
         try:
             exc_name = self.expected.__name__
-        except AttributeError:
-            exc_name = str(self.expected)
+        except BłądAtrybutu:
+            exc_name = tekst(self.expected)
         for m in self.warnings:
             w = m.message
-            if isinstance(w, self.expected):
+            if jest_instancją(w, self.expected):
                 self._raiseFailure(f"{exc_name} triggered")
 
 
 class _OrderedChainMap(collections.ChainMap):
     def __iter__(self):
-        seen = set()
+        seen = zbiór()
         for mapping in self.maps:
             for k in mapping:
                 if k not in seen:
@@ -390,7 +390,7 @@ class _OrderedChainMap(collections.ChainMap):
                     yield k
 
 
-class TestCase(object):
+class TestCase(obiekt):
     """A class whose instances are single test cases.
 
     By default, the test code itself should be placed in a method named
@@ -423,7 +423,7 @@ class TestCase(object):
         attribute so can be configured by individual tests if required.
     """
 
-    failureException = AssertionError
+    failureException = BłądWarunku
 
     longMessage = True
 
@@ -437,7 +437,7 @@ class TestCase(object):
         # Attribute used by TestSuite for classSetUp
         cls._classSetupFailed = False
         cls._class_cleanups = []
-        super().__init_subclass__(*args, **kwargs)
+        nadklasa().__init_subclass__(*args, **kwargs)
 
     def __init__(self, methodName='runTest'):
         """Create an instance of the class that will use the named test
@@ -448,12 +448,12 @@ class TestCase(object):
         self._outcome = None
         self._testMethodDoc = 'No test'
         try:
-            testMethod = getattr(self, methodName)
-        except AttributeError:
+            testMethod = pobierz_atrybut(self, methodName)
+        except BłądAtrybutu:
             if methodName != 'runTest':
                 # we allow instantiation with no explicit method name
                 # but not an *incorrect* or missing method name
-                raise ValueError("no such test method in %s: %s" %
+                raise BłądWartości("no such test method in %s: %s" %
                       (self.__class__, methodName))
         else:
             self._testMethodDoc = testMethod.__doc__
@@ -464,12 +464,12 @@ class TestCase(object):
         # instances of said type in more detail to generate a more useful
         # error message.
         self._type_equality_funcs = {}
-        self.addTypeEqualityFunc(dict, 'assertDictEqual')
-        self.addTypeEqualityFunc(list, 'assertListEqual')
-        self.addTypeEqualityFunc(tuple, 'assertTupleEqual')
-        self.addTypeEqualityFunc(set, 'assertSetEqual')
-        self.addTypeEqualityFunc(frozenset, 'assertSetEqual')
-        self.addTypeEqualityFunc(str, 'assertMultiLineEqual')
+        self.addTypeEqualityFunc(słownik, 'assertDictEqual')
+        self.addTypeEqualityFunc(lista, 'assertListEqual')
+        self.addTypeEqualityFunc(krotka, 'assertTupleEqual')
+        self.addTypeEqualityFunc(zbiór, 'assertSetEqual')
+        self.addTypeEqualityFunc(zbiór_stały, 'assertSetEqual')
+        self.addTypeEqualityFunc(tekst, 'assertMultiLineEqual')
 
     def addTypeEqualityFunc(self, typeobj, function):
         """Add a type specific assertEqual style function to compare a type.
@@ -502,13 +502,13 @@ class TestCase(object):
         """
         return _enter_context(cm, self.addCleanup)
 
-    @classmethod
+    @metoda_klasowa
     def addClassCleanup(cls, function, /, *args, **kwargs):
         """Same as addCleanup, except the cleanup items are called even if
         setUpClass fails (unlike tearDownClass)."""
         cls._class_cleanups.append((function, args, kwargs))
 
-    @classmethod
+    @metoda_klasowa
     def enterClassContext(cls, cm):
         """Same as enterContext, but class-wide."""
         return _enter_context(cm, cls.addClassCleanup)
@@ -521,11 +521,11 @@ class TestCase(object):
         "Hook method for deconstructing the test fixture after testing it."
         pass
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         "Hook method for setting up class fixture before running tests in the class."
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         "Hook method for deconstructing the class fixture after running all tests in the class."
 
@@ -550,13 +550,13 @@ class TestCase(object):
         return "%s.%s" % (strclass(self.__class__), self._testMethodName)
 
     def __eq__(self, other):
-        if type(self) is not type(other):
-            return NotImplemented
+        if rodzaj(self) is not rodzaj(other):
+            return Niezaimplementowane
 
         return self._testMethodName == other._testMethodName
 
     def __hash__(self):
-        return hash((type(self), self._testMethodName))
+        return skrót((rodzaj(self), self._testMethodName))
 
     def __str__(self):
         return "%s (%s.%s)" % (self._testMethodName, strclass(self.__class__), self._testMethodName)
@@ -599,9 +599,9 @@ class TestCase(object):
     def _addExpectedFailure(self, result, exc_info):
         try:
             addExpectedFailure = result.addExpectedFailure
-        except AttributeError:
+        except BłądAtrybutu:
             warnings.warn("TestResult has no addExpectedFailure method, reporting as passes",
-                          RuntimeWarning)
+                          OstrzeżenieWykonania)
             result.addSuccess(self)
         else:
             addExpectedFailure(self, exc_info)
@@ -609,9 +609,9 @@ class TestCase(object):
     def _addUnexpectedSuccess(self, result):
         try:
             addUnexpectedSuccess = result.addUnexpectedSuccess
-        except AttributeError:
+        except BłądAtrybutu:
             warnings.warn("TestResult has no addUnexpectedSuccess method, reporting as failure",
-                          RuntimeWarning)
+                          OstrzeżenieWykonania)
             # We need to pass an actual exception and traceback to addFailure,
             # otherwise the legacy result can choke.
             try:
@@ -624,9 +624,9 @@ class TestCase(object):
     def _addDuration(self, result, elapsed):
         try:
             addDuration = result.addDuration
-        except AttributeError:
+        except BłądAtrybutu:
             warnings.warn("TestResult has no addDuration method",
-                          RuntimeWarning)
+                          OstrzeżenieWykonania)
         else:
             addDuration(self, elapsed)
 
@@ -639,13 +639,13 @@ class TestCase(object):
             import inspect
             msg = (
                 f'It is deprecated to return a value that is not None '
-                f'from a test case ({method} returned {type(result).__name__!r})'
+                f'from a test case ({method} returned {rodzaj(result).__name__!r})'
             )
             if inspect.iscoroutine(result):
                 msg += (
                     '. Maybe you forgot to use IsolatedAsyncioTestCase as the base class?'
                 )
-            warnings.warn(msg, DeprecationWarning, stacklevel=3)
+            warnings.warn(msg, OstrzeżeniePrzestarzenia, stacklevel=3)
 
     def _callTearDown(self):
         self.tearDown()
@@ -656,8 +656,8 @@ class TestCase(object):
     def run(self, result=None):
         if result is None:
             result = self.defaultTestResult()
-            startTestRun = getattr(result, 'startTestRun', None)
-            stopTestRun = getattr(result, 'stopTestRun', None)
+            startTestRun = pobierz_atrybut(result, 'startTestRun', None)
+            stopTestRun = pobierz_atrybut(result, 'stopTestRun', None)
             if startTestRun is not None:
                 startTestRun()
         else:
@@ -665,18 +665,18 @@ class TestCase(object):
 
         result.startTest(self)
         try:
-            testMethod = getattr(self, self._testMethodName)
-            if (getattr(self.__class__, "__unittest_skip__", False) or
-                getattr(testMethod, "__unittest_skip__", False)):
+            testMethod = pobierz_atrybut(self, self._testMethodName)
+            if (pobierz_atrybut(self.__class__, "__unittest_skip__", False) or
+                pobierz_atrybut(testMethod, "__unittest_skip__", False)):
                 # If the class or method was skipped.
-                skip_why = (getattr(self.__class__, '__unittest_skip_why__', '')
-                            or getattr(testMethod, '__unittest_skip_why__', ''))
+                skip_why = (pobierz_atrybut(self.__class__, '__unittest_skip_why__', '')
+                            or pobierz_atrybut(testMethod, '__unittest_skip_why__', ''))
                 _addSkip(result, self, skip_why)
                 return result
 
             expecting_failure = (
-                getattr(self, "__unittest_expecting_failure__", False) or
-                getattr(testMethod, "__unittest_expecting_failure__", False)
+                pobierz_atrybut(self, "__unittest_expecting_failure__", False) or
+                pobierz_atrybut(testMethod, "__unittest_expecting_failure__", False)
             )
             outcome = _Outcome(result)
             start_time = time.perf_counter()
@@ -731,7 +731,7 @@ class TestCase(object):
         # even though we no longer use it internally
         return outcome.success
 
-    @classmethod
+    @metoda_klasowa
     def doClassCleanups(cls):
         """Execute all class cleanup functions. Normally called for you after
         tearDownClass."""
@@ -740,7 +740,7 @@ class TestCase(object):
             function, args, kwargs = cls._class_cleanups.pop()
             try:
                 function(*args, **kwargs)
-            except Exception:
+            except Wyjątek:
                 cls.tearDown_exceptions.append(sys.exc_info())
 
     def __call__(self, *args, **kwds):
@@ -748,12 +748,12 @@ class TestCase(object):
 
     def debug(self):
         """Run the test without collecting errors in a TestResult"""
-        testMethod = getattr(self, self._testMethodName)
-        if (getattr(self.__class__, "__unittest_skip__", False) or
-            getattr(testMethod, "__unittest_skip__", False)):
+        testMethod = pobierz_atrybut(self, self._testMethodName)
+        if (pobierz_atrybut(self.__class__, "__unittest_skip__", False) or
+            pobierz_atrybut(testMethod, "__unittest_skip__", False)):
             # If the class or method was skipped.
-            skip_why = (getattr(self.__class__, '__unittest_skip_why__', '')
-                        or getattr(testMethod, '__unittest_skip_why__', ''))
+            skip_why = (pobierz_atrybut(self.__class__, '__unittest_skip_why__', '')
+                        or pobierz_atrybut(testMethod, '__unittest_skip_why__', ''))
             raise SkipTest(skip_why)
 
         self._callSetUp()
@@ -801,7 +801,7 @@ class TestCase(object):
             # don't switch to '{}' formatting in Python 2.X
             # it changes the way unicode input is handled
             return '%s : %s' % (standardMsg, msg)
-        except UnicodeDecodeError:
+        except BłądDekodowaniaUnicode:
             return  '%s : %s' % (safe_repr(standardMsg), safe_repr(msg))
 
     def assertRaises(self, expected_exception, *args, **kwargs):
@@ -925,11 +925,11 @@ class TestCase(object):
         # subclasses if the detailed comparison is desired and appropriate.
         # See the discussion in http://bugs.python.org/issue2578.
         #
-        if type(first) is type(second):
-            asserter = self._type_equality_funcs.get(type(first))
+        if rodzaj(first) is rodzaj(second):
+            asserter = self._type_equality_funcs.get(rodzaj(first))
             if asserter is not None:
-                if isinstance(asserter, str):
-                    asserter = getattr(self, asserter)
+                if jest_instancją(asserter, tekst):
+                    asserter = pobierz_atrybut(self, asserter)
                 return asserter
 
         return self._baseAssertEqual
@@ -975,9 +975,9 @@ class TestCase(object):
             # shortcut
             return
         if delta is not None and places is not None:
-            raise TypeError("specify delta or places not both")
+            raise BłądTypu("specify delta or places not both")
 
-        diff = abs(first - second)
+        diff = bezwzględna(first - second)
         if delta is not None:
             if diff <= delta:
                 return
@@ -991,7 +991,7 @@ class TestCase(object):
             if places is None:
                 places = 7
 
-            if round(diff, places) == 0:
+            if zaokrąglij(diff, places) == 0:
                 return
 
             standardMsg = '%s != %s within %r places (%s difference)' % (
@@ -1015,8 +1015,8 @@ class TestCase(object):
            Objects that are equal automatically fail.
         """
         if delta is not None and places is not None:
-            raise TypeError("specify delta or places not both")
-        diff = abs(first - second)
+            raise BłądTypu("specify delta or places not both")
+        diff = bezwzględna(first - second)
         if delta is not None:
             if not (first == second) and diff > delta:
                 return
@@ -1028,7 +1028,7 @@ class TestCase(object):
         else:
             if places is None:
                 places = 7
-            if not (first == second) and round(diff, places) != 0:
+            if not (first == second) and zaokrąglij(diff, places) != 0:
                 return
             standardMsg = '%s == %s within %r places' % (safe_repr(first),
                                                          safe_repr(second),
@@ -1053,10 +1053,10 @@ class TestCase(object):
         """
         if seq_type is not None:
             seq_type_name = seq_type.__name__
-            if not isinstance(seq1, seq_type):
+            if not jest_instancją(seq1, seq_type):
                 raise self.failureException('First sequence is not a %s: %s'
                                         % (seq_type_name, safe_repr(seq1)))
-            if not isinstance(seq2, seq_type):
+            if not jest_instancją(seq2, seq_type):
                 raise self.failureException('Second sequence is not a %s: %s'
                                         % (seq_type_name, safe_repr(seq2)))
         else:
@@ -1064,15 +1064,15 @@ class TestCase(object):
 
         differing = None
         try:
-            len1 = len(seq1)
-        except (TypeError, NotImplementedError):
+            len1 = długość(seq1)
+        except (BłądTypu, BłądNiezaimplementowania):
             differing = 'First %s has no length.    Non-sequence?' % (
                     seq_type_name)
 
         if differing is None:
             try:
-                len2 = len(seq2)
-            except (TypeError, NotImplementedError):
+                len2 = długość(seq2)
+            except (BłądTypu, BłądNiezaimplementowania):
                 differing = 'Second %s has no length.    Non-sequence?' % (
                         seq_type_name)
 
@@ -1084,17 +1084,17 @@ class TestCase(object):
                     (seq_type_name.capitalize(),) +
                     _common_shorten_repr(seq1, seq2))
 
-            for i in range(min(len1, len2)):
+            for i in zakres(minimum(len1, len2)):
                 try:
                     item1 = seq1[i]
-                except (TypeError, IndexError, NotImplementedError):
+                except (BłądTypu, BłądIndeksu, BłądNiezaimplementowania):
                     differing += ('\nUnable to index element %d of first %s\n' %
                                  (i, seq_type_name))
                     break
 
                 try:
                     item2 = seq2[i]
-                except (TypeError, IndexError, NotImplementedError):
+                except (BłądTypu, BłądIndeksu, BłądNiezaimplementowania):
                     differing += ('\nUnable to index element %d of second %s\n' %
                                  (i, seq_type_name))
                     break
@@ -1105,7 +1105,7 @@ class TestCase(object):
                     break
             else:
                 if (len1 == len2 and seq_type is None and
-                    type(seq1) != type(seq2)):
+                    rodzaj(seq1) != rodzaj(seq2)):
                     # The sequences are the same, but have differing types.
                     return
 
@@ -1115,7 +1115,7 @@ class TestCase(object):
                 try:
                     differing += ('First extra element %d:\n%s\n' %
                                   (len2, safe_repr(seq1[len2])))
-                except (TypeError, IndexError, NotImplementedError):
+                except (BłądTypu, BłądIndeksu, BłądNiezaimplementowania):
                     differing += ('Unable to index element %d '
                                   'of first %s\n' % (len2, seq_type_name))
             elif len1 < len2:
@@ -1124,7 +1124,7 @@ class TestCase(object):
                 try:
                     differing += ('First extra element %d:\n%s\n' %
                                   (len1, safe_repr(seq2[len1])))
-                except (TypeError, IndexError, NotImplementedError):
+                except (BłądTypu, BłądIndeksu, BłądNiezaimplementowania):
                     differing += ('Unable to index element %d '
                                   'of second %s\n' % (len1, seq_type_name))
         standardMsg = differing
@@ -1138,9 +1138,9 @@ class TestCase(object):
 
     def _truncateMessage(self, message, diff):
         max_diff = self.maxDiff
-        if max_diff is None or len(diff) <= max_diff:
+        if max_diff is None or długość(diff) <= max_diff:
             return message + diff
-        return message + (DIFF_OMITTED % len(diff))
+        return message + (DIFF_OMITTED % długość(diff))
 
     def assertListEqual(self, list1, list2, msg=None):
         """A list-specific equality assertion.
@@ -1152,7 +1152,7 @@ class TestCase(object):
                     differences.
 
         """
-        self.assertSequenceEqual(list1, list2, msg, seq_type=list)
+        self.assertSequenceEqual(list1, list2, msg, seq_type=lista)
 
     def assertTupleEqual(self, tuple1, tuple2, msg=None):
         """A tuple-specific equality assertion.
@@ -1163,7 +1163,7 @@ class TestCase(object):
             msg: Optional message to use on failure instead of a list of
                     differences.
         """
-        self.assertSequenceEqual(tuple1, tuple2, msg, seq_type=tuple)
+        self.assertSequenceEqual(tuple1, tuple2, msg, seq_type=krotka)
 
     def assertSetEqual(self, set1, set2, msg=None):
         """A set-specific equality assertion.
@@ -1180,16 +1180,16 @@ class TestCase(object):
         """
         try:
             difference1 = set1.difference(set2)
-        except TypeError as e:
+        except BłądTypu as e:
             self.fail('invalid type when attempting set difference: %s' % e)
-        except AttributeError as e:
+        except BłądAtrybutu as e:
             self.fail('first argument does not support set difference: %s' % e)
 
         try:
             difference2 = set2.difference(set1)
-        except TypeError as e:
+        except BłądTypu as e:
             self.fail('invalid type when attempting set difference: %s' % e)
-        except AttributeError as e:
+        except BłądAtrybutu as e:
             self.fail('second argument does not support set difference: %s' % e)
 
         if not (difference1 or difference2):
@@ -1199,11 +1199,11 @@ class TestCase(object):
         if difference1:
             lines.append('Items in the first set but not the second:')
             for item in difference1:
-                lines.append(repr(item))
+                lines.append(reprezentacja(item))
         if difference2:
             lines.append('Items in the second set but not the first:')
             for item in difference2:
-                lines.append(repr(item))
+                lines.append(reprezentacja(item))
 
         standardMsg = '\n'.join(lines)
         self.fail(self._formatMessage(msg, standardMsg))
@@ -1236,8 +1236,8 @@ class TestCase(object):
             self.fail(self._formatMessage(msg, standardMsg))
 
     def assertDictEqual(self, d1, d2, msg=None):
-        self.assertIsInstance(d1, dict, 'First argument is not a dictionary')
-        self.assertIsInstance(d2, dict, 'Second argument is not a dictionary')
+        self.assertIsInstance(d1, słownik, 'First argument is not a dictionary')
+        self.assertIsInstance(d2, słownik, 'Second argument is not a dictionary')
 
         if d1 != d2:
             standardMsg = '%s != %s' % _common_shorten_repr(d1, d2)
@@ -1259,11 +1259,11 @@ class TestCase(object):
             - [0, 0, 1] and [0, 1] compare unequal.
 
         """
-        first_seq, second_seq = list(first), list(second)
+        first_seq, second_seq = lista(first), lista(second)
         try:
             first = collections.Counter(first_seq)
             second = collections.Counter(second_seq)
-        except TypeError:
+        except BłądTypu:
             # Handle case with unhashable elements
             differences = _count_diff_all_purpose(first_seq, second_seq)
         else:
@@ -1281,13 +1281,13 @@ class TestCase(object):
 
     def assertMultiLineEqual(self, first, second, msg=None):
         """Assert that two multi-line strings are equal."""
-        self.assertIsInstance(first, str, "First argument is not a string")
-        self.assertIsInstance(second, str, "Second argument is not a string")
+        self.assertIsInstance(first, tekst, "First argument is not a string")
+        self.assertIsInstance(second, tekst, "Second argument is not a string")
 
         if first != second:
             # Don't use difflib if the strings are too long
-            if (len(first) > self._diffThreshold or
-                len(second) > self._diffThreshold):
+            if (długość(first) > self._diffThreshold or
+                długość(second) > self._diffThreshold):
                 self._baseAssertEqual(first, second, msg)
 
             # Append \n to both strings if either is missing the \n.
@@ -1353,8 +1353,8 @@ class TestCase(object):
     def assertIsInstance(self, obj, cls, msg=None):
         """Same as self.assertTrue(isinstance(obj, cls)), with a nicer
         default message."""
-        if not isinstance(obj, cls):
-            if isinstance(cls, tuple):
+        if not jest_instancją(obj, cls):
+            if jest_instancją(cls, krotka):
                 standardMsg = f'{safe_repr(obj)} is not an instance of any of {cls!r}'
             else:
                 standardMsg = f'{safe_repr(obj)} is not an instance of {cls!r}'
@@ -1362,10 +1362,10 @@ class TestCase(object):
 
     def assertNotIsInstance(self, obj, cls, msg=None):
         """Included for symmetry with assertIsInstance."""
-        if isinstance(obj, cls):
-            if isinstance(cls, tuple):
+        if jest_instancją(obj, cls):
+            if jest_instancją(cls, krotka):
                 for x in cls:
-                    if isinstance(obj, x):
+                    if jest_instancją(obj, x):
                         cls = x
                         break
             standardMsg = f'{safe_repr(obj)} is an instance of {cls!r}'
@@ -1373,13 +1373,13 @@ class TestCase(object):
 
     def assertIsSubclass(self, cls, superclass, msg=None):
         try:
-            if issubclass(cls, superclass):
+            if jest_podklasą(cls, superclass):
                 return
-        except TypeError:
-            if not isinstance(cls, type):
+        except BłądTypu:
+            if not jest_instancją(cls, rodzaj):
                 self.fail(self._formatMessage(msg, f'{cls!r} is not a class'))
             raise
-        if isinstance(superclass, tuple):
+        if jest_instancją(superclass, krotka):
             standardMsg = f'{cls!r} is not a subclass of any of {superclass!r}'
         else:
             standardMsg = f'{cls!r} is not a subclass of {superclass!r}'
@@ -1387,38 +1387,38 @@ class TestCase(object):
 
     def assertNotIsSubclass(self, cls, superclass, msg=None):
         try:
-            if not issubclass(cls, superclass):
+            if not jest_podklasą(cls, superclass):
                 return
-        except TypeError:
-            if not isinstance(cls, type):
+        except BłądTypu:
+            if not jest_instancją(cls, rodzaj):
                 self.fail(self._formatMessage(msg, f'{cls!r} is not a class'))
             raise
-        if isinstance(superclass, tuple):
+        if jest_instancją(superclass, krotka):
             for x in superclass:
-                if issubclass(cls, x):
+                if jest_podklasą(cls, x):
                     superclass = x
                     break
         standardMsg = f'{cls!r} is a subclass of {superclass!r}'
         self.fail(self._formatMessage(msg, standardMsg))
 
     def assertHasAttr(self, obj, name, msg=None):
-        if not hasattr(obj, name):
-            if isinstance(obj, types.ModuleType):
+        if not ma_atrybut(obj, name):
+            if jest_instancją(obj, types.ModuleType):
                 standardMsg = f'module {obj.__name__!r} has no attribute {name!r}'
-            elif isinstance(obj, type):
+            elif jest_instancją(obj, rodzaj):
                 standardMsg = f'type object {obj.__name__!r} has no attribute {name!r}'
             else:
-                standardMsg = f'{type(obj).__name__!r} object has no attribute {name!r}'
+                standardMsg = f'{rodzaj(obj).__name__!r} object has no attribute {name!r}'
             self.fail(self._formatMessage(msg, standardMsg))
 
     def assertNotHasAttr(self, obj, name, msg=None):
-        if hasattr(obj, name):
-            if isinstance(obj, types.ModuleType):
+        if ma_atrybut(obj, name):
+            if jest_instancją(obj, types.ModuleType):
                 standardMsg = f'module {obj.__name__!r} has unexpected attribute {name!r}'
-            elif isinstance(obj, type):
+            elif jest_instancją(obj, rodzaj):
                 standardMsg = f'type object {obj.__name__!r} has unexpected attribute {name!r}'
             else:
-                standardMsg = f'{type(obj).__name__!r} object has unexpected attribute {name!r}'
+                standardMsg = f'{rodzaj(obj).__name__!r} object has unexpected attribute {name!r}'
             self.fail(self._formatMessage(msg, standardMsg))
 
     def assertRaisesRegex(self, expected_exception, expected_regex,
@@ -1458,7 +1458,7 @@ class TestCase(object):
 
     def assertRegex(self, text, expected_regex, msg=None):
         """Fail the test unless the text matches the regular expression."""
-        if isinstance(expected_regex, (str, bytes)):
+        if jest_instancją(expected_regex, (tekst, bajty)):
             assert expected_regex, "expected_regex must not be empty."
             expected_regex = re.compile(expected_regex)
         if not expected_regex.search(text):
@@ -1470,7 +1470,7 @@ class TestCase(object):
 
     def assertNotRegex(self, text, unexpected_regex, msg=None):
         """Fail the test if the text matches the regular expression."""
-        if isinstance(unexpected_regex, (str, bytes)):
+        if jest_instancją(unexpected_regex, (tekst, bajty)):
             unexpected_regex = re.compile(unexpected_regex)
         match = unexpected_regex.search(text)
         if match:
@@ -1483,28 +1483,28 @@ class TestCase(object):
             raise self.failureException(msg)
 
     def _tail_type_check(self, s, tails, msg):
-        if not isinstance(tails, tuple):
+        if not jest_instancją(tails, krotka):
             tails = (tails,)
         for tail in tails:
-            if isinstance(tail, str):
-                if not isinstance(s, str):
+            if jest_instancją(tail, tekst):
+                if not jest_instancją(s, tekst):
                     self.fail(self._formatMessage(msg,
-                            f'Expected str, not {type(s).__name__}'))
-            elif isinstance(tail, (bytes, bytearray)):
-                if not isinstance(s, (bytes, bytearray)):
+                            f'Expected str, not {rodzaj(s).__name__}'))
+            elif jest_instancją(tail, (bajty, tablica_bajtów)):
+                if not jest_instancją(s, (bajty, tablica_bajtów)):
                     self.fail(self._formatMessage(msg,
-                            f'Expected bytes, not {type(s).__name__}'))
+                            f'Expected bytes, not {rodzaj(s).__name__}'))
 
     def assertStartsWith(self, s, prefix, msg=None):
         try:
             if s.startswith(prefix):
                 return
-        except (AttributeError, TypeError):
+        except (BłądAtrybutu, BłądTypu):
             self._tail_type_check(s, prefix, msg)
             raise
         a = safe_repr(s, short=True)
         b = safe_repr(prefix)
-        if isinstance(prefix, tuple):
+        if jest_instancją(prefix, krotka):
             standardMsg = f"{a} doesn't start with any of {b}"
         else:
             standardMsg = f"{a} doesn't start with {b}"
@@ -1514,10 +1514,10 @@ class TestCase(object):
         try:
             if not s.startswith(prefix):
                 return
-        except (AttributeError, TypeError):
+        except (BłądAtrybutu, BłądTypu):
             self._tail_type_check(s, prefix, msg)
             raise
-        if isinstance(prefix, tuple):
+        if jest_instancją(prefix, krotka):
             for x in prefix:
                 if s.startswith(x):
                     prefix = x
@@ -1530,12 +1530,12 @@ class TestCase(object):
         try:
             if s.endswith(suffix):
                 return
-        except (AttributeError, TypeError):
+        except (BłądAtrybutu, BłądTypu):
             self._tail_type_check(s, suffix, msg)
             raise
         a = safe_repr(s, short=True)
         b = safe_repr(suffix)
-        if isinstance(suffix, tuple):
+        if jest_instancją(suffix, krotka):
             standardMsg = f"{a} doesn't end with any of {b}"
         else:
             standardMsg = f"{a} doesn't end with {b}"
@@ -1545,10 +1545,10 @@ class TestCase(object):
         try:
             if not s.endswith(suffix):
                 return
-        except (AttributeError, TypeError):
+        except (BłądAtrybutu, BłądTypu):
             self._tail_type_check(s, suffix, msg)
             raise
-        if isinstance(suffix, tuple):
+        if jest_instancją(suffix, krotka):
             for x in suffix:
                 if s.endswith(x):
                     suffix = x
@@ -1568,7 +1568,7 @@ class FunctionTestCase(TestCase):
     """
 
     def __init__(self, testFunc, setUp=None, tearDown=None, description=None):
-        super(FunctionTestCase, self).__init__()
+        nadklasa(FunctionTestCase, self).__init__()
         self._setUpFunc = setUp
         self._tearDownFunc = tearDown
         self._testFunc = testFunc
@@ -1589,8 +1589,8 @@ class FunctionTestCase(TestCase):
         return self._testFunc.__name__
 
     def __eq__(self, other):
-        if not isinstance(other, self.__class__):
-            return NotImplemented
+        if not jest_instancją(other, self.__class__):
+            return Niezaimplementowane
 
         return self._setUpFunc == other._setUpFunc and \
                self._tearDownFunc == other._tearDownFunc and \
@@ -1598,7 +1598,7 @@ class FunctionTestCase(TestCase):
                self._description == other._description
 
     def __hash__(self):
-        return hash((type(self), self._setUpFunc, self._tearDownFunc,
+        return skrót((rodzaj(self), self._setUpFunc, self._tearDownFunc,
                      self._testFunc, self._description))
 
     def __str__(self):
@@ -1619,14 +1619,14 @@ class FunctionTestCase(TestCase):
 class _SubTest(TestCase):
 
     def __init__(self, test_case, message, params):
-        super().__init__()
+        nadklasa().__init__()
         self._message = message
         self.test_case = test_case
         self.params = params
         self.failureException = test_case.failureException
 
     def runTest(self):
-        raise NotImplementedError("subtests cannot be run directly")
+        raise BłądNiezaimplementowania("subtests cannot be run directly")
 
     def _subDescription(self):
         parts = []

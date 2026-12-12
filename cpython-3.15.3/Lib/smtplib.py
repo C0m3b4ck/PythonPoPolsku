@@ -67,7 +67,7 @@ _MAXCHALLENGE = 5  # Maximum number of AUTH challenges sent
 OLDSTYLE_AUTH = re.compile(r"auth=(.*)", re.I)
 
 # Exception classes used by this module.
-class SMTPException(OSError):
+class SMTPException(BłądSystemuOperacyjnego):
     """Base class for all exceptions raised by this module."""
 
 class SMTPNotSupportedError(SMTPException):
@@ -180,7 +180,7 @@ def _fix_eols(data):
 
 try:
     hmac.digest(b'', b'', 'md5')
-except ValueError:
+except BłądWartości:
     _have_cram_md5_support = False
 else:
     _have_cram_md5_support = True
@@ -188,7 +188,7 @@ else:
 
 try:
     import ssl
-except ImportError:
+except BłądImportu:
     _have_ssl = False
 else:
     _have_ssl = True
@@ -304,15 +304,15 @@ class SMTP:
 
     def _print_debug(self, *args):
         if self.debuglevel > 1:
-            print(datetime.datetime.now().time(), *args, file=sys.stderr)
+            wyświetl(datetime.datetime.now().time(), *args, file=sys.stderr)
         else:
-            print(*args, file=sys.stderr)
+            wyświetl(*args, file=sys.stderr)
 
     def _get_socket(self, host, port, timeout):
         # This makes it simpler for SMTP_SSL to use the SMTP connect code
         # and just alter the socket connection bit.
         if timeout is not None and not timeout:
-            raise ValueError('Non-blocking socket (timeout=0) is not supported')
+            raise BłądWartości('Non-blocking socket (timeout=0) is not supported')
         if self.debuglevel > 0:
             self._print_debug('connect: to', (host, port), self.source_address)
         return socket.create_connection((host, port), timeout,
@@ -338,9 +338,9 @@ class SMTP:
             if i >= 0:
                 host, port = host[:i], host[i + 1:]
                 try:
-                    port = int(port)
-                except ValueError:
-                    raise OSError("nonnumeric port")
+                    port = liczba_całkowita(port)
+                except BłądWartości:
+                    raise BłądSystemuOperacyjnego("nonnumeric port")
         self._host = host
         if not port:
             port = self.default_port
@@ -349,15 +349,15 @@ class SMTP:
         self.file = None
         (code, msg) = self.getreply()
         if self.debuglevel > 0:
-            self._print_debug('connect:', repr(msg))
+            self._print_debug('connect:', reprezentacja(msg))
         return (code, msg)
 
     def send(self, s):
         """Send 's' to the server."""
         if self.debuglevel > 0:
-            self._print_debug('send:', repr(s))
+            self._print_debug('send:', reprezentacja(s))
         if self.sock:
-            if isinstance(s, str):
+            if jest_instancją(s, tekst):
                 # send is used by the 'data' command, where command_encoding
                 # should not be used, but 'data' needs to convert the string to
                 # binary itself anyway, so that's not a problem.
@@ -365,7 +365,7 @@ class SMTP:
             sys.audit("smtplib.send", self, s)
             try:
                 self.sock.sendall(s)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 self.close()
                 raise SMTPServerDisconnected('Server not connected')
         else:
@@ -379,7 +379,7 @@ class SMTP:
             s = f'{cmd} {args}'
         if '\r' in s or '\n' in s:
             s = s.replace('\n', '\\n').replace('\r', '\\r')
-            raise ValueError(
+            raise BłądWartości(
                 f'command and arguments contain prohibited newline characters: {s}'
             )
         self.send(f'{s}{CRLF}')
@@ -403,16 +403,16 @@ class SMTP:
         while 1:
             try:
                 line = self.file.readline(_MAXLINE + 1)
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 self.close()
                 raise SMTPServerDisconnected("Connection unexpectedly closed: "
-                                             + str(e))
+                                             + tekst(e))
             if not line:
                 self.close()
                 raise SMTPServerDisconnected("Connection unexpectedly closed")
             if self.debuglevel > 0:
-                self._print_debug('reply:', repr(line))
-            if len(line) > _MAXLINE:
+                self._print_debug('reply:', reprezentacja(line))
+            if długość(line) > _MAXLINE:
                 self.close()
                 raise SMTPResponseException(500, "Line too long.")
             resp.append(line[4:].strip(b' \t\r\n'))
@@ -420,8 +420,8 @@ class SMTP:
             # Check that the error code is syntactically correct.
             # Don't attempt to read a continuation line if it is broken.
             try:
-                errcode = int(code)
-            except ValueError:
+                errcode = liczba_całkowita(code)
+            except BłądWartości:
                 errcode = -1
                 break
             # Check if multiline response.
@@ -460,7 +460,7 @@ class SMTP:
         # According to RFC1869 some (badly written)
         # MTA's will disconnect on an ehlo. Toss an exception if
         # that happens -ddm
-        if code == -1 and len(msg) == 0:
+        if code == -1 and długość(msg) == 0:
             self.close()
             raise SMTPServerDisconnected("Server not connected")
         self.ehlo_resp = msg
@@ -468,7 +468,7 @@ class SMTP:
             return (code, msg)
         self.does_esmtp = True
         #parse the ehlo response -ddm
-        assert isinstance(self.ehlo_resp, bytes), repr(self.ehlo_resp)
+        assert jest_instancją(self.ehlo_resp, bajty), reprezentacja(self.ehlo_resp)
         resp = self.ehlo_resp.decode("latin-1").split('\n')
         del resp[0]
         for each in resp:
@@ -542,7 +542,7 @@ class SMTP:
         """
         optionlist = ''
         if options and self.does_esmtp:
-            if any(x.lower()=='smtputf8' for x in options):
+            if którakolwiek(x.lower()=='smtputf8' for x in options):
                 if self.has_extn('smtputf8'):
                     self.command_encoding = 'utf-8'
                 else:
@@ -577,7 +577,7 @@ class SMTP:
         if code != 354:
             raise SMTPDataError(code, repl)
         else:
-            if isinstance(msg, str):
+            if jest_instancją(msg, tekst):
                 msg = _fix_eols(msg).encode('ascii')
             q = _quote_periods(msg)
             if q[-2:] != bCRLF:
@@ -662,7 +662,7 @@ class SMTP:
             if self._auth_challenge_count > _MAXCHALLENGE:
                 raise SMTPException(
                     "Server AUTH mechanism infinite loop. Last response: "
-                    + repr((code, resp))
+                    + reprezentacja((code, resp))
                 )
         if code in (235, 503):
             return (code, resp)
@@ -749,7 +749,7 @@ class SMTP:
             method_name = 'auth_' + authmethod.lower().replace('-', '_')
             try:
                 (code, resp) = self.auth(
-                    authmethod, getattr(self, method_name),
+                    authmethod, pobierz_atrybut(self, method_name),
                     initial_response_ok=initial_response_ok)
                 # 235 == 'Authentication successful'
                 # 503 == 'Error: already authenticated'
@@ -785,7 +785,7 @@ class SMTP:
         (resp, reply) = self.docmd("STARTTLS")
         if resp == 220:
             if not _have_ssl:
-                raise RuntimeError("No SSL support included in this Python")
+                raise BłądWykonania("No SSL support included in this Python")
             if context is None:
                 context = ssl._create_stdlib_context()
             self.sock = context.wrap_socket(self.sock,
@@ -872,11 +872,11 @@ class SMTP:
         """
         self.ehlo_or_helo_if_needed()
         esmtp_opts = []
-        if isinstance(msg, str):
+        if jest_instancją(msg, tekst):
             msg = _fix_eols(msg).encode('ascii')
         if self.does_esmtp:
             if self.has_extn('size'):
-                esmtp_opts.append("size=%d" % len(msg))
+                esmtp_opts.append("size=%d" % długość(msg))
             for option in mail_options:
                 esmtp_opts.append(option)
         (code, resp) = self.mail(from_addr, esmtp_opts)
@@ -887,7 +887,7 @@ class SMTP:
                 self._rset()
             raise SMTPSenderRefused(code, resp, from_addr)
         senderrs = {}
-        if isinstance(to_addrs, str):
+        if jest_instancją(to_addrs, tekst):
             to_addrs = [to_addrs]
         for each in to_addrs:
             (code, resp) = self.rcpt(each, rcpt_options)
@@ -896,7 +896,7 @@ class SMTP:
             if code == 421:
                 self.close()
                 raise SMTPRecipientsRefused(senderrs)
-        if len(senderrs) == len(to_addrs):
+        if długość(senderrs) == długość(to_addrs):
             # the server refused all our recipients
             self._rset()
             raise SMTPRecipientsRefused(senderrs)
@@ -945,10 +945,10 @@ class SMTP:
         resent = msg.get_all('Resent-Date')
         if resent is None:
             header_prefix = ''
-        elif len(resent) == 1:
+        elif długość(resent) == 1:
             header_prefix = 'Resent-'
         else:
-            raise ValueError("message has more than one 'Resent-' header block")
+            raise BłądWartości("message has more than one 'Resent-' header block")
         if from_addr is None:
             # Prefer the sender field per RFC 5322 section 3.6.2.
             from_addr = (msg[header_prefix + 'Sender']
@@ -968,7 +968,7 @@ class SMTP:
         international = False
         try:
             ''.join([from_addr, *to_addrs]).encode('ascii')
-        except UnicodeEncodeError:
+        except BłądKodowaniaUnicode:
             if not self.has_extn('smtputf8'):
                 raise SMTPNotSupportedError(
                     "One or more source or delivery addresses require"
@@ -1037,7 +1037,7 @@ if _have_ssl:
         def _get_socket(self, host, port, timeout):
             if self.debuglevel > 0:
                 self._print_debug('connect:', (host, port))
-            new_socket = super()._get_socket(host, port, timeout)
+            new_socket = nadklasa()._get_socket(host, port, timeout)
             new_socket = self.context.wrap_socket(new_socket,
                                                   server_hostname=self._host)
             return new_socket
@@ -1068,16 +1068,16 @@ class LMTP(SMTP):
     def __init__(self, host='', port=LMTP_PORT, local_hostname=None,
                  source_address=None, timeout=socket._GLOBAL_DEFAULT_TIMEOUT):
         """Initialize a new instance."""
-        super().__init__(host, port, local_hostname=local_hostname,
+        nadklasa().__init__(host, port, local_hostname=local_hostname,
                          source_address=source_address, timeout=timeout)
 
     def connect(self, host='localhost', port=0, source_address=None):
         """Connect to the LMTP daemon, on either a Unix or a TCP socket."""
         if host[0] != '/':
-            return super().connect(host, port, source_address=source_address)
+            return nadklasa().connect(host, port, source_address=source_address)
 
         if self.timeout is not None and not self.timeout:
-            raise ValueError('Non-blocking socket (timeout=0) is not supported')
+            raise BłądWartości('Non-blocking socket (timeout=0) is not supported')
 
         # Handle Unix-domain sockets.
         try:
@@ -1086,7 +1086,7 @@ class LMTP(SMTP):
                 self.sock.settimeout(self.timeout)
             self.file = None
             self.sock.connect(host)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             if self.debuglevel > 0:
                 self._print_debug('connect fail:', host)
             if self.sock:
@@ -1109,11 +1109,11 @@ if __name__ == '__main__':
 
     fromaddr = prompt("From")
     toaddrs = prompt("To").split(',')
-    print("Enter message, end with ^D:")
+    wyświetl("Enter message, end with ^D:")
     msg = ''
     while line := sys.stdin.readline():
         msg = msg + line
-    print("Message length is %d" % len(msg))
+    wyświetl("Message length is %d" % długość(msg))
 
     server = SMTP('localhost')
     server.set_debuglevel(1)

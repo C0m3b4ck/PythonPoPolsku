@@ -12,7 +12,7 @@ from unittest import mock
 
 try:
     import _remote_debugging  # noqa: F401
-except ImportError:
+except BłądImportu:
     raise unittest.SkipTest(
         "Test only runs when _remote_debugging is available"
     )
@@ -66,7 +66,7 @@ except ValueError:
         with tempfile.TemporaryDirectory() as temp_dir:
             script_path = os.path.join(temp_dir, "blocked_handler.py")
             output_path = os.path.join(temp_dir, "output.txt")
-            with open(script_path, "w", encoding="utf-8") as file:
+            with otwórz(script_path, "w", encoding="utf-8") as file:
                 file.write(script)
 
             result = subprocess.run(
@@ -92,7 +92,7 @@ except ValueError:
             )
 
             self.assertEqual(result.returncode, 0, result.stderr)
-            with open(output_path, encoding="utf-8") as file:
+            with otwórz(output_path, encoding="utf-8") as file:
                 output = file.read()
             self.assertIn("blocked_handler.py", output)
 
@@ -264,7 +264,7 @@ except ValueError:
         with (
             mock.patch("sys.argv", test_args),
             mock.patch("sys.stderr", io.StringIO()) as mock_stderr,
-            self.assertRaises(SystemExit) as cm,
+            self.assertRaises(WyjścieSystemowe) as cm,
         ):
             main()
 
@@ -285,7 +285,7 @@ except ValueError:
             main()
 
         # Verify the error is about the non-existent script
-        self.assertIn("12345", str(cm.exception))
+        self.assertIn("12345", tekst(cm.exception))
 
     def test_cli_no_target_specified(self):
         # In new CLI, must specify a subcommand
@@ -294,7 +294,7 @@ except ValueError:
         with (
             mock.patch("sys.argv", test_args),
             mock.patch("sys.stderr", io.StringIO()) as mock_stderr,
-            self.assertRaises(SystemExit) as cm,
+            self.assertRaises(WyjścieSystemowe) as cm,
         ):
             main()
 
@@ -375,7 +375,7 @@ except ValueError:
         with (
             mock.patch("sys.argv", test_args),
             mock.patch("sys.stderr", io.StringIO()) as mock_stderr,
-            self.assertRaises(SystemExit) as cm,
+            self.assertRaises(WyjścieSystemowe) as cm,
         ):
             main()
 
@@ -498,7 +498,7 @@ except ValueError:
                 mock.patch("sys.argv", test_args),
                 mock.patch("sys.stderr", io.StringIO()) as mock_stderr,
                 mock.patch("profiling.sampling.cli.sample"),  # Prevent actual profiling
-                self.assertRaises(SystemExit) as cm,
+                self.assertRaises(WyjścieSystemowe) as cm,
             ):
                 main()
 
@@ -566,7 +566,7 @@ except ValueError:
             mock.patch("sys.argv", ["profiling.sampling.cli"]),
             mock.patch("sys.stderr", io.StringIO()),
         ):
-            with self.assertRaises(SystemExit):
+            with self.assertRaises(WyjścieSystemowe):
                 main()
 
     def test_cli_mutually_exclusive_format_options(self):
@@ -584,7 +584,7 @@ except ValueError:
             ),
             mock.patch("sys.stderr", io.StringIO()),
         ):
-            with self.assertRaises(SystemExit):
+            with self.assertRaises(WyjścieSystemowe):
                 main()
 
     def test_argument_parsing_basic(self):
@@ -633,7 +633,7 @@ except ValueError:
         with (
             mock.patch("sys.argv", argv),
             mock.patch(stream, buf),
-            self.assertRaises(SystemExit) as cm,
+            self.assertRaises(WyjścieSystemowe) as cm,
         ):
             main()
         return cm, buf.getvalue()
@@ -732,11 +732,11 @@ except ValueError:
             self._run_dump_cli("12345", process_running=False)
 
     def test_cli_dump_process_exits_before_snapshot(self):
-        with self.assertRaises(SystemExit) as cm:
-            self._run_dump_cli("12345", dump_side_effect=ProcessLookupError)
+        with self.assertRaises(WyjścieSystemowe) as cm:
+            self._run_dump_cli("12345", dump_side_effect=NieZnalezionoProcesu)
         self.assertIn(
             "No stack dump collected - process 12345 exited",
-            str(cm.exception.code),
+            tekst(cm.exception.code),
         )
 
     @force_not_colorized
@@ -843,7 +843,7 @@ except ValueError:
         with (
             mock.patch("sys.argv", test_args),
             mock.patch("sys.stderr", io.StringIO()),
-            self.assertRaises(SystemExit) as cm,
+            self.assertRaises(WyjścieSystemowe) as cm,
         ):
             main()
 
@@ -856,7 +856,7 @@ except ValueError:
         with (
             mock.patch("sys.argv", test_args),
             mock.patch("sys.stderr", io.StringIO()) as mock_stderr,
-            self.assertRaises(SystemExit) as cm,
+            self.assertRaises(WyjścieSystemowe) as cm,
         ):
             main()
 
@@ -871,7 +871,7 @@ except ValueError:
         with (
             mock.patch("sys.argv", test_args),
             mock.patch("sys.stderr", io.StringIO()) as mock_stderr,
-            self.assertRaises(SystemExit) as cm,
+            self.assertRaises(WyjścieSystemowe) as cm,
         ):
             main()
 
@@ -887,7 +887,7 @@ except ValueError:
         with (
             mock.patch("sys.argv", test_args),
             mock.patch("sys.stderr", io.StringIO()) as mock_stderr,
-            self.assertRaises(SystemExit) as cm,
+            self.assertRaises(WyjścieSystemowe) as cm,
         ):
             main()
 
@@ -903,7 +903,7 @@ except ValueError:
         with (
             mock.patch("sys.argv", test_args),
             mock.patch("sys.stderr", io.StringIO()) as mock_stderr,
-            self.assertRaises(SystemExit) as cm,
+            self.assertRaises(WyjścieSystemowe) as cm,
         ):
             main()
 
@@ -920,7 +920,7 @@ except ValueError:
         with (
             mock.patch("sys.argv", test_args),
             mock.patch("sys.stderr", io.StringIO()) as mock_stderr,
-            self.assertRaises(SystemExit) as cm,
+            self.assertRaises(WyjścieSystemowe) as cm,
         ):
             main()
 
@@ -936,7 +936,7 @@ except ValueError:
         with (
             mock.patch("sys.argv", test_args),
             mock.patch("sys.stderr", io.StringIO()) as mock_stderr,
-            self.assertRaises(SystemExit) as cm,
+            self.assertRaises(WyjścieSystemowe) as cm,
         ):
             main()
 
@@ -953,7 +953,7 @@ except ValueError:
         with (
             mock.patch("sys.argv", test_args),
             mock.patch("sys.stderr", io.StringIO()) as mock_stderr,
-            self.assertRaises(SystemExit) as cm,
+            self.assertRaises(WyjścieSystemowe) as cm,
         ):
             main()
 
@@ -983,40 +983,40 @@ except ValueError:
             with self.assertRaises(SamplingUnknownProcessError) as cm:
                 main()
 
-            self.assertIn(fake_pid, str(cm.exception))
+            self.assertIn(fake_pid, tekst(cm.exception))
 
     def test_cli_replay_rejects_non_binary_profile(self):
         with tempfile.TemporaryDirectory() as tempdir:
             profile = os.path.join(tempdir, "output.prof")
-            with open(profile, "wb") as file:
+            with otwórz(profile, "wb") as file:
                 file.write(b"not a binary sampling profile")
 
             with mock.patch("sys.argv", ["profiling.sampling.cli", "replay", profile]):
-                with self.assertRaises(SystemExit) as cm:
+                with self.assertRaises(WyjścieSystemowe) as cm:
                     main()
 
-        error = str(cm.exception)
+        error = tekst(cm.exception)
         self.assertIn("not a binary sampling profile", error)
         self.assertIn("--binary", error)
 
     def test_cli_replay_reader_errors_exit_cleanly(self):
         with tempfile.TemporaryDirectory() as tempdir:
             profile = os.path.join(tempdir, "output.bin")
-            with open(profile, "wb") as file:
+            with otwórz(profile, "wb") as file:
                 file.write(b"HCAT" + (b"\0" * 60))
 
             with (
                 mock.patch("sys.argv", ["profiling.sampling.cli", "replay", profile]),
                 mock.patch(
                     "profiling.sampling.cli.BinaryReader",
-                    side_effect=ValueError("Unsupported format version 2"),
+                    side_effect=BłądWartości("Unsupported format version 2"),
                 ),
             ):
-                with self.assertRaises(SystemExit) as cm:
+                with self.assertRaises(WyjścieSystemowe) as cm:
                     main()
 
         self.assertEqual(
-            str(cm.exception),
+            tekst(cm.exception),
             "Error: Unsupported format version 2",
         )
 
@@ -1070,7 +1070,7 @@ except ValueError:
             ),
             mock.patch("sys.stderr", io.StringIO()),
         ):
-            with self.assertRaises(SystemExit):
+            with self.assertRaises(WyjścieSystemowe):
                 main()
 
     def test_cli_jsonl_extension_in_format_extensions(self):
@@ -1092,9 +1092,9 @@ except ValueError:
             jsonl_path = f.name
         self.addCleanup(os.unlink, jsonl_path)
         collector.export(jsonl_path)
-        with open(jsonl_path, "r", encoding="utf-8") as f:
+        with otwórz(jsonl_path, "r", encoding="utf-8") as f:
             records = [json.loads(line) for line in f]
-        meta = next(r for r in records if r["type"] == "meta")
+        meta = następny(r for r in records if r["type"] == "meta")
         self.assertEqual(meta["mode"], "cpu")
 
     def test_cli_binary_create_collector_propagates_mode(self):
@@ -1130,7 +1130,7 @@ except ValueError:
             mock.patch("sys.argv", test_args),
             mock.patch("sys.stderr", io.StringIO()) as mock_stderr,
             mock.patch("profiling.sampling.cli.sample"),
-            self.assertRaises(SystemExit) as cm,
+            self.assertRaises(WyjścieSystemowe) as cm,
         ):
             main()
 

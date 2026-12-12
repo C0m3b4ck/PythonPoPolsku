@@ -65,11 +65,11 @@ def _last_version(libnames, sep):
         nums = []
         try:
             while parts:
-                nums.insert(0, int(parts.pop()))
-        except ValueError:
+                nums.insert(0, liczba_całkowita(parts.pop()))
+        except BłądWartości:
             pass
         return nums or [maxsize]
-    return max(reversed(libnames), key=_num_version)
+    return maksimum(odwróć(libnames), key=_num_version)
 
 def get_ld_header(p):
     # "nested-function, but placed at module level
@@ -137,8 +137,8 @@ def get_one_match(expr, lines):
     """
     # member names in the ld_headers output are between square brackets
     expr = rf'\[({expr})\]'
-    matches = list(filter(None, (re.search(expr, line) for line in lines)))
-    if len(matches) == 1:
+    matches = lista(filtruj(None, (re.search(expr, line) for line in lines)))
+    if długość(matches) == 1:
         return matches[0].group(1)
     else:
         return None

@@ -278,12 +278,12 @@ class SequenceMatcher:
         b = self.b
         self.b2j = b2j = {}
 
-        for i, elt in enumerate(b):
+        for i, elt in wylicz(b):
             indices = b2j.setdefault(elt, [])
             indices.append(i)
 
         # Purge junk elements
-        self.bjunk = junk = set()
+        self.bjunk = junk = zbiór()
         isjunk = self.isjunk
         if isjunk:
             for elt in b2j.keys():
@@ -293,12 +293,12 @@ class SequenceMatcher:
                 del b2j[elt]
 
         # Purge popular elements that are not junk
-        self.bpopular = popular = set()
-        n = len(b)
+        self.bpopular = popular = zbiór()
+        n = długość(b)
         if self.autojunk and n >= 200:
             ntest = n // 100 + 1
             for elt, idxs in b2j.items():
-                if len(idxs) > ntest:
+                if długość(idxs) > ntest:
                     popular.add(elt)
             for elt in popular: # ditto; as fast for 1% deletion
                 del b2j[elt]
@@ -363,16 +363,16 @@ class SequenceMatcher:
 
         a, b, b2j, isbjunk = self.a, self.b, self.b2j, self.bjunk.__contains__
         if ahi is None:
-            ahi = len(a)
+            ahi = długość(a)
         if bhi is None:
-            bhi = len(b)
+            bhi = długość(b)
         besti, bestj, bestsize = alo, blo, 0
         # find longest junk-free match
         # during an iteration of the loop, j2len[j] = length of longest
         # junk-free match ending with a[i-1] and b[j]
         j2len = {}
         nothing = []
-        for i in range(alo, ahi):
+        for i in zakres(alo, ahi):
             # look at all instances of a[i] in b; note that because
             # b2j has no junk keys, the loop is skipped if a[i] is junk
             j2lenget = j2len.get
@@ -440,7 +440,7 @@ class SequenceMatcher:
 
         if self.matching_blocks is not None:
             return self.matching_blocks
-        la, lb = len(self.a), len(self.b)
+        la, lb = długość(self.a), długość(self.b)
 
         # This is most naturally expressed as a recursive algorithm, but
         # at least one user bumped into extreme use cases that exceeded
@@ -487,7 +487,7 @@ class SequenceMatcher:
             non_adjacent.append((i1, j1, k1))
 
         non_adjacent.append( (la, lb, 0) )
-        self.matching_blocks = list(map(Match._make, non_adjacent))
+        self.matching_blocks = lista(przekształć(Match._make, non_adjacent))
         return self.matching_blocks
 
     def get_opcodes(self):
@@ -576,10 +576,10 @@ class SequenceMatcher:
         # Fixup leading and trailing groups if they show no changes.
         if codes[0][0] == 'equal':
             tag, i1, i2, j1, j2 = codes[0]
-            codes[0] = tag, max(i1, i2-n), i2, max(j1, j2-n), j2
+            codes[0] = tag, maksimum(i1, i2-n), i2, maksimum(j1, j2-n), j2
         if codes[-1][0] == 'equal':
             tag, i1, i2, j1, j2 = codes[-1]
-            codes[-1] = tag, i1, min(i2, i1+n), j1, min(j2, j1+n)
+            codes[-1] = tag, i1, minimum(i2, i1+n), j1, minimum(j2, j1+n)
 
         nn = n + n
         group = []
@@ -587,12 +587,12 @@ class SequenceMatcher:
             # End the current group and start a new one whenever
             # there is a large range with no changes.
             if tag == 'equal' and i2-i1 > nn:
-                group.append((tag, i1, min(i2, i1+n), j1, min(j2, j1+n)))
+                group.append((tag, i1, minimum(i2, i1+n), j1, minimum(j2, j1+n)))
                 yield group
                 group = []
-                i1, j1 = max(i1, i2-n), max(j1, j2-n)
+                i1, j1 = maksimum(i1, i2-n), maksimum(j1, j2-n)
             group.append((tag, i1, i2, j1 ,j2))
-        if group and not (len(group)==1 and group[0][0] == 'equal'):
+        if group and not (długość(group)==1 and group[0][0] == 'equal'):
             yield group
 
     def ratio(self):
@@ -617,8 +617,8 @@ class SequenceMatcher:
         1.0
         """
 
-        matches = sum(triple[-1] for triple in self.get_matching_blocks())
-        return _calculate_ratio(matches, len(self.a) + len(self.b))
+        matches = suma(triple[-1] for triple in self.get_matching_blocks())
+        return _calculate_ratio(matches, długość(self.a) + długość(self.b))
 
     def quick_ratio(self):
         """Return an upper bound on ratio() relatively quickly.
@@ -647,7 +647,7 @@ class SequenceMatcher:
             avail[elt] = numb - 1
             if numb > 0:
                 matches += 1
-        return _calculate_ratio(matches, len(self.a) + len(self.b))
+        return _calculate_ratio(matches, długość(self.a) + długość(self.b))
 
     def real_quick_ratio(self):
         """Return an upper bound on ratio() very quickly.
@@ -656,12 +656,12 @@ class SequenceMatcher:
         is faster to compute than either .ratio() or .quick_ratio().
         """
 
-        la, lb = len(self.a), len(self.b)
+        la, lb = długość(self.a), długość(self.b)
         # can't have more matches than the number of elements in the
         # shorter sequence
-        return _calculate_ratio(min(la, lb), la + lb)
+        return _calculate_ratio(minimum(la, lb), la + lb)
 
-    __class_getitem__ = classmethod(GenericAlias)
+    __class_getitem__ = metoda_klasowa(GenericAlias)
 
 
 def get_close_matches(word, possibilities, n=3, cutoff=0.6):
@@ -694,9 +694,9 @@ def get_close_matches(word, possibilities, n=3, cutoff=0.6):
     """
 
     if not n >  0:
-        raise ValueError("n must be > 0: %r" % (n,))
+        raise BłądWartości("n must be > 0: %r" % (n,))
     if not 0.0 <= cutoff <= 1.0:
-        raise ValueError("cutoff must be in [0.0, 1.0]: %r" % (cutoff,))
+        raise BłądWartości("cutoff must be in [0.0, 1.0]: %r" % (cutoff,))
     result = []
     s = SequenceMatcher()
     s.set_seq2(word)
@@ -719,7 +719,7 @@ def _keep_original_ws(s, tag_s):
     """Replace whitespace with the original whitespace characters in `s`"""
     return ''.join(
         c if tag_c == " " and c.isspace() else tag_c
-        for c, tag_c in zip(s, tag_s)
+        for c, tag_c in spakuj(s, tag_s)
     )
 
 
@@ -870,13 +870,13 @@ class Differ:
             elif tag == 'equal':
                 g = self._dump(' ', a, alo, ahi)
             else:
-                raise ValueError('unknown tag %r' % (tag,))
+                raise BłądWartości('unknown tag %r' % (tag,))
 
             yield from g
 
     def _dump(self, tag, x, lo, hi):
         """Generate comparison results for a same-tagged range."""
-        for i in range(lo, hi):
+        for i in zakres(lo, hi):
             yield '%s %s' % (tag, x[i])
 
     def _plain_replace(self, a, alo, ahi, b, blo, bhi):
@@ -928,13 +928,13 @@ class Differ:
         WINDOW = 10
         best_i = best_j = None
         dump_i, dump_j = alo, blo # smallest indices not yet resolved
-        for j in range(blo, bhi):
+        for j in zakres(blo, bhi):
             cruncher.set_seq2(b[j])
             # Search the corresponding i's within WINDOW for rhe highest
             # ratio greater than `cutoff`.
             aequiv = alo + (j - blo)
-            arange = range(max(aequiv - WINDOW, dump_i),
-                           min(aequiv + WINDOW + 1, ahi))
+            arange = zakres(maksimum(aequiv - WINDOW, dump_i),
+                           minimum(aequiv + WINDOW + 1, ahi))
             if not arange: # likely exit if `a` is shorter than `b`
                 break
             best_ratio = cutoff
@@ -975,7 +975,7 @@ class Differ:
                         atags += ' ' * la
                         btags += ' ' * lb
                     else:
-                        raise ValueError('unknown tag %r' % (tag,))
+                        raise BłądWartości('unknown tag %r' % (tag,))
                 yield from self._qformat(aelt, belt, atags, btags)
             else:
                 # the synch pair is identical
@@ -1237,7 +1237,7 @@ def context_diff(a, b, fromfile='', tofile='',
     """
 
     _check_types(a, b, fromfile, tofile, fromfiledate, tofiledate, lineterm)
-    prefix = dict(insert='+ ', delete='- ', replace='! ', equal='  ')
+    prefix = słownik(insert='+ ', delete='- ', replace='! ', equal='  ')
     started = False
     for group in SequenceMatcher(None,a,b).get_grouped_opcodes(n):
         if not started:
@@ -1253,7 +1253,7 @@ def context_diff(a, b, fromfile='', tofile='',
         file1_range = _format_range_context(first[1], last[2])
         yield '*** {} ****{}'.format(file1_range, lineterm)
 
-        if any(tag in {'replace', 'delete'} for tag, _, _, _, _ in group):
+        if którakolwiek(tag in {'replace', 'delete'} for tag, _, _, _, _ in group):
             for tag, i1, i2, _, _ in group:
                 if tag != 'insert':
                     for line in a[i1:i2]:
@@ -1262,7 +1262,7 @@ def context_diff(a, b, fromfile='', tofile='',
         file2_range = _format_range_context(first[3], last[4])
         yield '--- {} ----{}'.format(file2_range, lineterm)
 
-        if any(tag in {'replace', 'insert'} for tag, _, _, _, _ in group):
+        if którakolwiek(tag in {'replace', 'insert'} for tag, _, _, _, _ in group):
             for tag, _, _, j1, j2 in group:
                 if tag != 'delete':
                     for line in b[j1:j2]:
@@ -1275,21 +1275,21 @@ def _check_types(a, b, *args):
     #   --- b'oldfile.txt'
     #   +++ b'newfile.txt'
     # because of how str.format() incorporates bytes objects.
-    if a and not isinstance(a[0], str):
-        raise TypeError('lines to compare must be str, not %s (%r)' %
-                        (type(a[0]).__name__, a[0]))
-    if b and not isinstance(b[0], str):
-        raise TypeError('lines to compare must be str, not %s (%r)' %
-                        (type(b[0]).__name__, b[0]))
-    if isinstance(a, str):
-        raise TypeError('input must be a sequence of strings, not %s' %
-                        type(a).__name__)
-    if isinstance(b, str):
-        raise TypeError('input must be a sequence of strings, not %s' %
-                        type(b).__name__)
+    if a and not jest_instancją(a[0], tekst):
+        raise BłądTypu('lines to compare must be str, not %s (%r)' %
+                        (rodzaj(a[0]).__name__, a[0]))
+    if b and not jest_instancją(b[0], tekst):
+        raise BłądTypu('lines to compare must be str, not %s (%r)' %
+                        (rodzaj(b[0]).__name__, b[0]))
+    if jest_instancją(a, tekst):
+        raise BłądTypu('input must be a sequence of strings, not %s' %
+                        rodzaj(a).__name__)
+    if jest_instancją(b, tekst):
+        raise BłądTypu('input must be a sequence of strings, not %s' %
+                        rodzaj(b).__name__)
     for arg in args:
-        if not isinstance(arg, str):
-            raise TypeError('all arguments must be str, not: %r' % (arg,))
+        if not jest_instancją(arg, tekst):
+            raise BłądTypu('all arguments must be str, not: %r' % (arg,))
 
 def diff_bytes(dfunc, a, b, fromfile=b'', tofile=b'',
                fromfiledate=b'', tofiledate=b'', n=3, lineterm=b'\n'):
@@ -1305,12 +1305,12 @@ def diff_bytes(dfunc, a, b, fromfile=b'', tofile=b'',
     def decode(s):
         try:
             return s.decode('ascii', 'surrogateescape')
-        except AttributeError as err:
+        except BłądAtrybutu as err:
             msg = ('all arguments must be bytes, not %s (%r)' %
-                   (type(s).__name__, s))
-            raise TypeError(msg) from err
-    a = list(map(decode, a))
-    b = list(map(decode, b))
+                   (rodzaj(s).__name__, s))
+            raise BłądTypu(msg) from err
+    a = lista(przekształć(decode, a))
+    b = lista(przekształć(decode, b))
     fromfile = decode(fromfile)
     tofile = decode(tofile)
     fromfiledate = decode(fromfiledate)
@@ -1439,7 +1439,7 @@ def _mdiff(fromlines, tolines, context=None, linejunk=None,
             change_re.sub(record_sub_info,markers)
             # process each tuple inserting our special marks that won't be
             # noticed by an xml/html escaper.
-            for key,(begin,end) in reversed(sub_info):
+            for key,(begin,end) in odwróć(sub_info):
                 text = text[0:begin]+'\0'+key+text[begin:end]+'\1'+text[end:]
             text = text[2:]
         # Handle case of add/delete entire line
@@ -1476,8 +1476,8 @@ def _mdiff(fromlines, tolines, context=None, linejunk=None,
             # Load up next 4 lines so we can look ahead, create strings which
             # are a concatenation of the first character of each of the 4 lines
             # so we can do some very readable comparisons.
-            while len(lines) < 4:
-                lines.append(next(diff_lines_iterator, 'X'))
+            while długość(lines) < 4:
+                lines.append(następny(diff_lines_iterator, 'X'))
             s = ''.join([line[0] for line in lines])
             if s.startswith('X'):
                 # When no more lines, pump out any remaining blank lines so the
@@ -1561,10 +1561,10 @@ def _mdiff(fromlines, tolines, context=None, linejunk=None,
         fromlines,tolines=[],[]
         while True:
             # Collecting lines of text until we have a from/to pair
-            while (len(fromlines)==0 or len(tolines)==0):
+            while (długość(fromlines)==0 or długość(tolines)==0):
                 try:
-                    from_line, to_line, found_diff = next(line_iterator)
-                except StopIteration:
+                    from_line, to_line, found_diff = następny(line_iterator)
+                except ZatrzymanieIteracji:
                     return
                 if from_line is not None:
                     fromlines.append((from_line,found_diff))
@@ -1593,8 +1593,8 @@ def _mdiff(fromlines, tolines, context=None, linejunk=None,
             found_diff = False
             while(found_diff is False):
                 try:
-                    from_line, to_line, found_diff = next(line_pair_iterator)
-                except StopIteration:
+                    from_line, to_line, found_diff = następny(line_pair_iterator)
+                except ZatrzymanieIteracji:
                     return
                 i = index % context
                 contextLines[i] = (from_line, to_line, found_diff)
@@ -1616,14 +1616,14 @@ def _mdiff(fromlines, tolines, context=None, linejunk=None,
             lines_to_write = context-1
             try:
                 while(lines_to_write):
-                    from_line, to_line, found_diff = next(line_pair_iterator)
+                    from_line, to_line, found_diff = następny(line_pair_iterator)
                     # If another change within the context, extend the context
                     if found_diff:
                         lines_to_write = context-1
                     else:
                         lines_to_write -= 1
                     yield from_line, to_line, found_diff
-            except StopIteration:
+            except ZatrzymanieIteracji:
                 # Catch exception from next() and return normally
                 return
 
@@ -1715,7 +1715,7 @@ _legend = """
                   </table></td> </tr>
     </table>"""
 
-class HtmlDiff(object):
+class HtmlDiff(obiekt):
     """For producing HTML side by side comparison with change highlights.
 
     This class can be used to create an HTML table (or a complete HTML file
@@ -1773,7 +1773,7 @@ class HtmlDiff(object):
         charset -- charset of the HTML document
         """
 
-        return (self._file_template % dict(
+        return (self._file_template % słownik(
             styles=self._styles,
             legend=self._legend,
             table=self.make_table(fromlines, tolines, fromdesc, todesc,
@@ -1819,7 +1819,7 @@ class HtmlDiff(object):
             return
 
         # if line text doesn't need wrapping, just add it to the output list
-        size = len(text)
+        size = długość(text)
         max = self._wrapcolumn
         if (size <= max) or ((size -(text.count('\0')*3)) <= max):
             data_list.append((line_num,text))
@@ -1901,7 +1901,7 @@ class HtmlDiff(object):
                 # store HTML markup of the lines into the lists
                 fromlist.append(self._format_line(0,flag,*fromdata))
                 tolist.append(self._format_line(1,flag,*todata))
-            except TypeError:
+            except BłądTypu:
                 # exceptions occur for lines where context separators go
                 fromlist.append(None)
                 tolist.append(None)
@@ -1919,7 +1919,7 @@ class HtmlDiff(object):
         try:
             linenum = '%d' % linenum
             id = ' id="%s%s"' % (self._prefix[side],linenum)
-        except TypeError:
+        except BłądTypu:
             # handle blank lines where linenum is '>' or ''
             id = ''
         # replace those things that would get confused with HTML symbols
@@ -1952,11 +1952,11 @@ class HtmlDiff(object):
         toprefix = self._prefix[1]
 
         # process change flags, generating middle column of next anchors/links
-        next_id = ['']*len(flaglist)
-        next_href = ['']*len(flaglist)
+        next_id = ['']*długość(flaglist)
+        next_href = ['']*długość(flaglist)
         num_chg, in_change = 0, False
         last = 0
-        for i,flag in enumerate(flaglist):
+        for i,flag in wylicz(flaglist):
             if flag:
                 if not in_change:
                     in_change = True
@@ -1964,7 +1964,7 @@ class HtmlDiff(object):
                     # at the beginning of a change, drop an anchor a few lines
                     # (the context lines) before the change for the previous
                     # link
-                    i = max([0,i-numlines])
+                    i = maksimum([0,i-numlines])
                     next_id[i] = ' id="difflib_chg_%s_%d"' % (toprefix,num_chg)
                     # at the beginning of a change, drop a link to the next
                     # change
@@ -2042,7 +2042,7 @@ class HtmlDiff(object):
         s = []
         fmt = '            <tr><td class="diff_next"%s>%s</td>%s' + \
               '<td class="diff_next">%s</td>%s</tr>\n'
-        for i in range(len(flaglist)):
+        for i in zakres(długość(flaglist)):
             if flaglist[i] is None:
                 # mdiff yields None on separator lines skip the bogus ones
                 # generated for the first line
@@ -2060,7 +2060,7 @@ class HtmlDiff(object):
         else:
             header_row = ''
 
-        table = self._table_template % dict(
+        table = self._table_template % słownik(
             data_rows=''.join(s),
             header_row=header_row,
             prefix=self._prefix[1])
@@ -2095,9 +2095,9 @@ def restore(delta, which):
     emu
     """
     try:
-        tag = {1: "- ", 2: "+ "}[int(which)]
-    except KeyError:
-        raise ValueError('unknown delta choice (must be 1 or 2): %r'
+        tag = {1: "- ", 2: "+ "}[liczba_całkowita(which)]
+    except BłądKlucza:
+        raise BłądWartości('unknown delta choice (must be 1 or 2): %r'
                            % which) from None
     prefixes = ("  ", tag)
     for line in delta:

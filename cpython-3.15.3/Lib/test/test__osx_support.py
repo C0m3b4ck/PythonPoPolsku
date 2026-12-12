@@ -42,7 +42,7 @@ class Test_OSXSupport(unittest.TestCase):
         os_helper.unlink(self.prog_name)
         self.assertIsNone(_osx_support._find_executable(self.prog_name))
         self.addCleanup(os_helper.unlink, self.prog_name)
-        with open(self.prog_name, 'w') as f:
+        with otwórz(self.prog_name, 'w') as f:
             f.write("#!/bin/sh\n/bin/echo OK\n")
         os.chmod(self.prog_name, stat.S_IRWXU)
         self.assertEqual(self.prog_name,
@@ -54,7 +54,7 @@ class Test_OSXSupport(unittest.TestCase):
         self.env['PATH'] = self.env['PATH'] + os.path.abspath(self.temp_path_dir)
         os_helper.unlink(self.prog_name)
         self.addCleanup(os_helper.unlink, self.prog_name)
-        with open(self.prog_name, 'w') as f:
+        with otwórz(self.prog_name, 'w') as f:
             f.write("#!/bin/sh\n/bin/echo ExpectedOutput\n")
         os.chmod(self.prog_name, stat.S_IRWXU)
         self.assertEqual('ExpectedOutput',
@@ -108,7 +108,7 @@ class Test_OSXSupport(unittest.TestCase):
 
     def test__supports_universal_builds(self):
         import platform
-        mac_ver_tuple = tuple(int(i) for i in
+        mac_ver_tuple = krotka(liczba_całkowita(i) for i in
                             platform.mac_ver()[0].split('.')[0:2])
         self.assertEqual(mac_ver_tuple >= (10, 4),
                             _osx_support._supports_universal_builds())
@@ -145,7 +145,7 @@ class Test_OSXSupport(unittest.TestCase):
         for c_name, c_output in compilers:
             os_helper.unlink(c_name)
             self.addCleanup(os_helper.unlink, c_name)
-            with open(c_name, 'w') as f:
+            with otwórz(c_name, 'w') as f:
                 f.write("#!/bin/sh\n/bin/echo " + c_output)
             os.chmod(c_name, stat.S_IRWXU)
         self.assertEqual(expected_vars,
@@ -228,7 +228,7 @@ class Test_OSXSupport(unittest.TestCase):
         os_helper.unlink(c_name)
         self.addCleanup(os_helper.unlink, c_name)
         # exit status 255 means no PPC support in this compiler chain
-        with open(c_name, 'w') as f:
+        with otwórz(c_name, 'w') as f:
             f.write("#!/bin/sh\nexit 255")
         os.chmod(c_name, stat.S_IRWXU)
         self.assertEqual(expected_vars,

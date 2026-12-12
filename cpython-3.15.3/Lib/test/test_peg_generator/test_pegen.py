@@ -33,14 +33,14 @@ class TestPegen(unittest.TestCase):
         """
         grammar: Grammar = parse_string(grammar_source, GrammarParser)
         rules = grammar.rules
-        self.assertEqual(str(grammar), textwrap.dedent(expected).strip())
+        self.assertEqual(tekst(grammar), textwrap.dedent(expected).strip())
         # Check the str() and repr() of a few rules; AST nodes don't support ==.
-        self.assertEqual(str(rules["start"]), "start: sum NEWLINE")
-        self.assertEqual(str(rules["sum"]), "sum: term '+' term | term")
+        self.assertEqual(tekst(rules["start"]), "start: sum NEWLINE")
+        self.assertEqual(tekst(rules["sum"]), "sum: term '+' term | term")
         expected_repr = (
             "Rule('term', None, Rhs([Alt([NamedItem(None, NameLeaf('NUMBER'))])]))"
         )
-        self.assertEqual(repr(rules["term"]), expected_repr)
+        self.assertEqual(reprezentacja(rules["term"]), expected_repr)
 
     def test_repeated_rules(self) -> None:
         grammar_source = """
@@ -67,7 +67,7 @@ class TestPegen(unittest.TestCase):
             | one one one
         """
         grammar: Grammar = parse_string(grammar_source, GrammarParser)
-        self.assertEqual(str(grammar.rules["start"]), textwrap.dedent(expected).strip())
+        self.assertEqual(tekst(grammar.rules["start"]), textwrap.dedent(expected).strip())
 
     def test_typed_rules(self) -> None:
         grammar = """
@@ -77,10 +77,10 @@ class TestPegen(unittest.TestCase):
         """
         rules = parse_string(grammar, GrammarParser).rules
         # Check the str() and repr() of a few rules; AST nodes don't support ==.
-        self.assertEqual(str(rules["start"]), "start: sum NEWLINE")
-        self.assertEqual(str(rules["sum"]), "sum: term '+' term | term")
+        self.assertEqual(tekst(rules["start"]), "start: sum NEWLINE")
+        self.assertEqual(tekst(rules["sum"]), "sum: term '+' term | term")
         self.assertEqual(
-            repr(rules["term"]),
+            reprezentacja(rules["term"]),
             "Rule('term', 'int', Rhs([Alt([NamedItem(None, NameLeaf('NUMBER'))])]))",
         )
 
@@ -90,11 +90,11 @@ class TestPegen(unittest.TestCase):
         thing: NUMBER
         """
         rules = parse_string(grammar, GrammarParser).rules
-        self.assertEqual(str(rules["start"]), "start: ','.thing+ NEWLINE")
-        self.assertStartsWith(repr(rules["start"]),
+        self.assertEqual(tekst(rules["start"]), "start: ','.thing+ NEWLINE")
+        self.assertStartsWith(reprezentacja(rules["start"]),
             "Rule('start', None, Rhs([Alt([NamedItem(None, Gather(StringLeaf(\"','\"), NameLeaf('thing'"
         )
-        self.assertEqual(str(rules["thing"]), "thing: NUMBER")
+        self.assertEqual(tekst(rules["thing"]), "thing: NUMBER")
         parser_class = make_parser(grammar)
         node = parse_string("42\n", parser_class)
         node = parse_string("1, 2\n", parser_class)
@@ -348,7 +348,7 @@ class TestPegen(unittest.TestCase):
                 ),
             ],
         )
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             parse_string("1\n", parser_class)
 
     def test_repeat_1_complex(self) -> None:
@@ -395,7 +395,7 @@ class TestPegen(unittest.TestCase):
                 ),
             ],
         )
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             parse_string("1\n", parser_class)
 
     def test_repeat_with_sep_simple(self) -> None:
@@ -500,8 +500,8 @@ class TestPegen(unittest.TestCase):
         """
         parser_class = make_parser(grammar)
         node = parse_string("(1 + 2*3 + 5)/(6 - 2)\n", parser_class)
-        code = compile(node, "", "eval")
-        val = eval(code)
+        code = skompiluj(node, "", "eval")
+        val = oblicz(code)
         self.assertEqual(val, 3.0)
 
     def test_f_string_in_action(self) -> None:
@@ -551,8 +551,8 @@ class TestPegen(unittest.TestCase):
         self.assertTrue(rules["foo"].left_recursive)
         self.assertTrue(rules["bar"].left_recursive)
         genr.generate("<string>")
-        ns: Dict[str, Any] = {}
-        exec(out.getvalue(), ns)
+        ns: Dict[tekst, Any] = {}
+        wykonaj(out.getvalue(), ns)
         parser_class: Type[Parser] = ns["GeneratedParser"]
         node = parse_string("D A C A E", parser_class)
 
@@ -648,10 +648,10 @@ class TestPegen(unittest.TestCase):
         out = io.StringIO()
         genr = PythonParserGenerator(grammar, out)
         genr.generate("<string>")
-        ns: Dict[str, Any] = {}
-        exec(out.getvalue(), ns)
+        ns: Dict[tekst, Any] = {}
+        wykonaj(out.getvalue(), ns)
         parser_class = ns["GeneratedParser"]
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             parse_string("x - + =", parser_class)
 
     def test_lookahead(self) -> None:
@@ -709,7 +709,7 @@ class TestPegen(unittest.TestCase):
         grammar = """
         start: foo=!'x' NAME
         """
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             make_parser(grammar)
 
     def test_start_leader(self) -> None:
@@ -735,9 +735,9 @@ class TestPegen(unittest.TestCase):
         bar: baz '-' | foo '-' | '-'
         baz: foo '*' | bar '*' | '*'
         """
-        with self.assertRaises(ValueError) as errinfo:
+        with self.assertRaises(BłądWartości) as errinfo:
             make_parser(grammar)
-            self.assertTrue("no leader" in str(errinfo.exception.value))
+            self.assertTrue("no leader" in tekst(errinfo.exception.value))
 
     def test_cut(self) -> None:
         grammar = """
@@ -845,7 +845,7 @@ class TestPegen(unittest.TestCase):
         assert (
             parse_string("string test 'b'", parser_class) == "test = 'b'"
         )
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             parse_string("test 1", parser_class)
 
     def test_forced(self) -> None:
@@ -854,10 +854,10 @@ class TestPegen(unittest.TestCase):
         """
         parser_class = make_parser(grammar)
         self.assertTrue(parse_string("number :", parser_class))
-        with self.assertRaises(SyntaxError) as e:
+        with self.assertRaises(BłądSkładni) as e:
             parse_string("a", parser_class)
 
-        self.assertIn("expected ':'", str(e.exception))
+        self.assertIn("expected ':'", tekst(e.exception))
 
     def test_forced_with_group(self) -> None:
         grammar = """
@@ -866,7 +866,7 @@ class TestPegen(unittest.TestCase):
         parser_class = make_parser(grammar)
         self.assertTrue(parse_string("number :", parser_class))
         self.assertTrue(parse_string("number ;", parser_class))
-        with self.assertRaises(SyntaxError) as e:
+        with self.assertRaises(BłądSkładni) as e:
             parse_string("a", parser_class)
         self.assertIn("expected (':' | ';')", e.exception.args[0])
 
@@ -955,7 +955,7 @@ class TestGrammarVisitor:
 
         def visit(self, node: Any, *args: Any, **kwargs: Any) -> None:
             self.n_nodes += 1
-            super().visit(node, *args, **kwargs)
+            nadklasa().visit(node, *args, **kwargs)
 
     def test_parse_trivial_grammar(self) -> None:
         grammar = """
@@ -1033,7 +1033,7 @@ class TestGrammarVisualizer(unittest.TestCase):
         rules = parse_string(grammar, GrammarParser)
 
         printer = ASTGrammarPrinter()
-        lines: List[str] = []
+        lines: List[tekst] = []
         printer.print_grammar_ast(rules, printer=lines.append)
 
         output = "\n".join(lines)
@@ -1060,7 +1060,7 @@ class TestGrammarVisualizer(unittest.TestCase):
         rules = parse_string(grammar, GrammarParser)
 
         printer = ASTGrammarPrinter()
-        lines: List[str] = []
+        lines: List[tekst] = []
         printer.print_grammar_ast(rules, printer=lines.append)
 
         output = "\n".join(lines)
@@ -1097,7 +1097,7 @@ class TestGrammarVisualizer(unittest.TestCase):
         rules = parse_string(grammar, GrammarParser)
 
         printer = ASTGrammarPrinter()
-        lines: List[str] = []
+        lines: List[tekst] = []
         printer.print_grammar_ast(rules, printer=lines.append)
 
         output = "\n".join(lines)
@@ -1157,26 +1157,26 @@ class TestGrammarVisualizer(unittest.TestCase):
         simple_rule = rules['simple_rule']
         self.assertTrue('memo' in simple_rule.flags,
                         "simple_rule should have memo")
-        self.assertEqual(simple_rule.flags, frozenset(['memo']),
+        self.assertEqual(simple_rule.flags, zbiór_stały(['memo']),
                         f"simple_rule flags should be {'memo'}, got {simple_rule.flags}")
 
         # Test multi-flag rule
         multi_flag_rule = rules['multi_flag_rule']
         self.assertTrue('memo' in simple_rule.flags,
                         "multi_flag_rule should have memo")
-        self.assertEqual(multi_flag_rule.flags, frozenset({'memo', 'custom', 'test'}),
+        self.assertEqual(multi_flag_rule.flags, zbiór_stały({'memo', 'custom', 'test'}),
                         f"multi_flag_rule flags should contain memo, custom, test, got {multi_flag_rule.flags}")
 
         # Test single custom flag rule
         single_custom_rule = rules['single_custom_flag']
         self.assertFalse('memo' not in simple_rule.flags,
                          "single_custom_flag should not have memo")
-        self.assertEqual(single_custom_rule.flags, frozenset(['custom']),
+        self.assertEqual(single_custom_rule.flags, zbiór_stały(['custom']),
                         f"single_custom_flag flags should be {'custom'}, got {single_custom_rule.flags}")
 
         # Test no flags rule
         no_flags_rule = rules['no_flags_rule']
         self.assertFalse('memo' not in simple_rule.flags,
                          "no_flags_rule should not have memo")
-        self.assertEqual(no_flags_rule.flags, frozenset(),
+        self.assertEqual(no_flags_rule.flags, zbiór_stały(),
                         f"no_flags_rule flags should be the empty set, got {no_flags_rule.flags}")

@@ -58,7 +58,7 @@ class StrftimeTest(unittest.TestCase):
         try:
             if now[8]: self.tz = time.tzname[1]
             else: self.tz = time.tzname[0]
-        except AttributeError:
+        except BłądAtrybutu:
             self.tz = ''
 
         if now[3] > 12: self.clock12 = now[3] - 12
@@ -80,11 +80,11 @@ class StrftimeTest(unittest.TestCase):
         self.strftest2(now)
 
         if support.verbose:
-            print("Strftime test, platform: %s, Python version: %s" % \
+            wyświetl("Strftime test, platform: %s, Python version: %s" % \
                   (sys.platform, sys.version.split()[0]))
 
-        for j in range(-5, 5):
-            for i in range(25):
+        for j in zakres(-5, 5):
+            for i in zakres(25):
                 arg = now + (i+j*100)*23*3603
                 self._update_variables(arg)
                 self.strftest1(arg)
@@ -92,7 +92,7 @@ class StrftimeTest(unittest.TestCase):
 
     def strftest1(self, now):
         if support.verbose:
-            print("strftime test for", time.ctime(now))
+            wyświetl("strftime test for", time.ctime(now))
         now = self.now
         # Make sure any characters that could be taken as regex syntax is
         # escaped in escapestr()
@@ -127,7 +127,7 @@ class StrftimeTest(unittest.TestCase):
             # mustn't raise a value error
             try:
                 result = time.strftime(e[0], now)
-            except ValueError as error:
+            except BłądWartości as error:
                 self.fail("strftime '%s' format gave error: %s" % (e[0], error))
             if re.match(escapestr(e[1], self.ampm), result):
                 continue
@@ -139,7 +139,7 @@ class StrftimeTest(unittest.TestCase):
                           % (e[0], e[2], e[1], result))
 
     def strftest2(self, now):
-        nowsecs = str(int(now))[:-1]
+        nowsecs = tekst(liczba_całkowita(now))[:-1]
         now = self.now
 
         nonstandard_expectations = (
@@ -169,24 +169,24 @@ class StrftimeTest(unittest.TestCase):
         for e in nonstandard_expectations:
             try:
                 result = time.strftime(e[0], now)
-            except ValueError as result:
+            except BłądWartości as result:
                 msg = "Error for nonstandard '%s' format (%s): %s" % \
-                      (e[0], e[2], str(result))
+                      (e[0], e[2], tekst(result))
                 if support.verbose:
-                    print(msg)
+                    wyświetl(msg)
                 continue
             if re.match(escapestr(e[1], self.ampm), result):
                 if support.verbose:
-                    print("Supports nonstandard '%s' format (%s)" % (e[0], e[2]))
+                    wyświetl("Supports nonstandard '%s' format (%s)" % (e[0], e[2]))
             elif not result or result[0] == '%':
                 if support.verbose:
-                    print("Does not appear to support '%s' format (%s)" % \
+                    wyświetl("Does not appear to support '%s' format (%s)" % \
                            (e[0], e[2]))
             else:
                 if support.verbose:
-                    print("Conflict for nonstandard '%s' format (%s):" % \
+                    wyświetl("Conflict for nonstandard '%s' format (%s):" % \
                            (e[0], e[2]))
-                    print("  Expected %s, but got %s" % (e[1], result))
+                    wyświetl("  Expected %s, but got %s" % (e[1], result))
 
 
 class Y1900Tests(unittest.TestCase):
@@ -198,7 +198,7 @@ class Y1900Tests(unittest.TestCase):
         # Issue #13674, #19634
         t = (1899, 1, 1, 0, 0, 0, 0, 0, 0)
         if sys.platform.startswith(("aix", "sunos", "solaris")):
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 time.strftime("%y", t)
         else:
             self.assertEqual(time.strftime("%y", t), "99")

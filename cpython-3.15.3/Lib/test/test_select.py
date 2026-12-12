@@ -20,22 +20,22 @@ class SelectTestCase(unittest.TestCase):
             return 'fileno'
 
     def test_error_conditions(self):
-        self.assertRaises(TypeError, select.select, 1, 2, 3)
-        self.assertRaises(TypeError, select.select, [self.Nope()], [], [])
-        self.assertRaises(TypeError, select.select, [self.Almost()], [], [])
-        self.assertRaises(TypeError, select.select, [], [], [], "not a number")
-        self.assertRaises(ValueError, select.select, [], [], [], -1)
+        self.assertRaises(BłądTypu, select.select, 1, 2, 3)
+        self.assertRaises(BłądTypu, select.select, [self.Nope()], [], [])
+        self.assertRaises(BłądTypu, select.select, [self.Almost()], [], [])
+        self.assertRaises(BłądTypu, select.select, [], [], [], "not a number")
+        self.assertRaises(BłądWartości, select.select, [], [], [], -1)
 
     # Issue #12367: http://www.freebsd.org/cgi/query-pr.cgi?pr=kern/155606
     @unittest.skipIf(sys.platform.startswith('freebsd'),
                      'skip because of a FreeBSD bug: kern/155606')
     def test_errno(self):
-        with open(__file__, 'rb') as fp:
+        with otwórz(__file__, 'rb') as fp:
             fd = fp.fileno()
             fp.close()
             try:
                 select.select([fd], [], [], 0)
-            except OSError as err:
+            except BłądSystemuOperacyjnego as err:
                 self.assertEqual(err.errno, errno.EBADF)
             else:
                 self.fail("exception not raised")
@@ -60,7 +60,7 @@ class SelectTestCase(unittest.TestCase):
             pipe = proc.stdout
             for timeout in (0, 1, 2, 4, 8, 16) + (None,)*10:
                 if support.verbose:
-                    print(f'timeout = {timeout}')
+                    wyświetl(f'timeout = {timeout}')
                 rfd, wfd, xfd = select.select([pipe], [], [], timeout)
                 self.assertEqual(wfd, [])
                 self.assertEqual(xfd, [])
@@ -69,10 +69,10 @@ class SelectTestCase(unittest.TestCase):
                 if rfd == [pipe]:
                     line = pipe.readline()
                     if support.verbose:
-                        print(repr(line))
+                        wyświetl(reprezentacja(line))
                     if not line:
                         if support.verbose:
-                            print('EOF')
+                            wyświetl('EOF')
                         break
                     continue
                 self.fail('Unexpected return values from select():',
@@ -92,10 +92,10 @@ class SelectTestCase(unittest.TestCase):
         self.assertEqual(select.select([], a, []), ([], a[:5], []))
 
     def test_disallow_instantiation(self):
-        support.check_disallow_instantiation(self, type(select.poll()))
+        support.check_disallow_instantiation(self, rodzaj(select.poll()))
 
-        if hasattr(select, 'devpoll'):
-            support.check_disallow_instantiation(self, type(select.devpoll()))
+        if ma_atrybut(select, 'devpoll'):
+            support.check_disallow_instantiation(self, rodzaj(select.devpoll()))
 
 def tearDownModule():
     support.reap_children()

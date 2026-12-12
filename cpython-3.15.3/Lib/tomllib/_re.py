@@ -56,7 +56,7 @@ RE_DATETIME: Final = re.compile(
 )
 
 
-def match_to_datetime(match: re.Match[str]) -> datetime | date:
+def match_to_datetime(match: re.Match[tekst]) -> datetime | date:
     """Convert a `RE_DATETIME` match to `datetime.datetime` or `datetime.date`.
 
     Raises ValueError if the match does not correspond to a valid date
@@ -75,12 +75,12 @@ def match_to_datetime(match: re.Match[str]) -> datetime | date:
         offset_hour_str,
         offset_minute_str,
     ) = match.groups()
-    year, month, day = int(year_str), int(month_str), int(day_str)
+    year, month, day = liczba_całkowita(year_str), liczba_całkowita(month_str), liczba_całkowita(day_str)
     if hour_str is None:
         return date(year, month, day)
-    hour, minute = int(hour_str), int(minute_str)
-    sec = int(sec_str) if sec_str else 0
-    micros = int(micros_str.ljust(6, "0")) if micros_str else 0
+    hour, minute = liczba_całkowita(hour_str), liczba_całkowita(minute_str)
+    sec = liczba_całkowita(sec_str) if sec_str else 0
+    micros = liczba_całkowita(micros_str.ljust(6, "0")) if micros_str else 0
     if offset_sign_str:
         tz: tzinfo | None = cached_tz(
             offset_hour_str, offset_minute_str, offset_sign_str
@@ -96,24 +96,24 @@ def match_to_datetime(match: re.Match[str]) -> datetime | date:
 # that matched RE_DATETIME, so there is an implicit bound of
 # 24 (hours) * 60 (minutes) * 2 (offset direction) = 2880.
 @lru_cache(maxsize=None)
-def cached_tz(hour_str: str, minute_str: str, sign_str: str) -> timezone:
+def cached_tz(hour_str: tekst, minute_str: tekst, sign_str: tekst) -> timezone:
     sign = 1 if sign_str == "+" else -1
     return timezone(
         timedelta(
-            hours=sign * int(hour_str),
-            minutes=sign * int(minute_str),
+            hours=sign * liczba_całkowita(hour_str),
+            minutes=sign * liczba_całkowita(minute_str),
         )
     )
 
 
-def match_to_localtime(match: re.Match[str]) -> time:
+def match_to_localtime(match: re.Match[tekst]) -> time:
     hour_str, minute_str, sec_str, micros_str = match.groups()
-    sec = int(sec_str) if sec_str else 0
-    micros = int(micros_str.ljust(6, "0")) if micros_str else 0
-    return time(int(hour_str), int(minute_str), sec, micros)
+    sec = liczba_całkowita(sec_str) if sec_str else 0
+    micros = liczba_całkowita(micros_str.ljust(6, "0")) if micros_str else 0
+    return time(liczba_całkowita(hour_str), liczba_całkowita(minute_str), sec, micros)
 
 
-def match_to_number(match: re.Match[str], parse_float: ParseFloat) -> Any:
+def match_to_number(match: re.Match[tekst], parse_float: ParseFloat) -> Any:
     if match.group("floatpart"):
         return parse_float(match.group())
-    return int(match.group(), 0)
+    return liczba_całkowita(match.group(), 0)

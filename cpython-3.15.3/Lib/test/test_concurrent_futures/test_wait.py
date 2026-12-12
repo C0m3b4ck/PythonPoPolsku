@@ -18,7 +18,7 @@ def mul(x, y):
 
 def wait_and_raise(e):
     e.wait()
-    raise Exception('this is an exception')
+    raise Wyjątek('this is an exception')
 
 
 class WaitTests:
@@ -29,7 +29,7 @@ class WaitTests:
         done, not_done = futures.wait([future, future],
                             return_when=futures.ALL_COMPLETED)
         self.assertEqual({future}, done)
-        self.assertEqual(set(), not_done)
+        self.assertEqual(zbiór(), not_done)
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_first_completed(self):
@@ -42,8 +42,8 @@ class WaitTests:
                     [CANCELLED_FUTURE, future1, future2],
                      return_when=futures.FIRST_COMPLETED)
 
-            self.assertEqual(set([future1]), done)
-            self.assertEqual(set([CANCELLED_FUTURE, future2]), not_done)
+            self.assertEqual(zbiór([future1]), done)
+            self.assertEqual(zbiór([CANCELLED_FUTURE, future2]), not_done)
         finally:
             event.set()
         future2.result()  # wait for job to finish
@@ -59,9 +59,9 @@ class WaitTests:
                      return_when=futures.FIRST_COMPLETED)
 
             self.assertEqual(
-                    set([CANCELLED_AND_NOTIFIED_FUTURE, SUCCESSFUL_FUTURE]),
+                    zbiór([CANCELLED_AND_NOTIFIED_FUTURE, SUCCESSFUL_FUTURE]),
                     finished)
-            self.assertEqual(set([future1]), pending)
+            self.assertEqual(zbiór([future1]), pending)
         finally:
             event.set()
         future1.result()  # wait for job to finish
@@ -87,8 +87,8 @@ class WaitTests:
                     [future1, future2, future3],
                     return_when=futures.FIRST_EXCEPTION)
 
-            self.assertEqual(set([future1, future2]), finished)
-            self.assertEqual(set([future3]), pending)
+            self.assertEqual(zbiór([future1, future2]), finished)
+            self.assertEqual(zbiór([future3]), pending)
 
             threading_helper.join_thread(t)
         finally:
@@ -99,7 +99,7 @@ class WaitTests:
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_first_exception_some_already_complete(self):
         event = self.create_event()
-        future1 = self.executor.submit(divmod, 21, 0)
+        future1 = self.executor.submit(dziel_i_reszta, 21, 0)
         future2 = self.executor.submit(event.wait)
 
         try:
@@ -110,10 +110,10 @@ class WaitTests:
                      future1, future2],
                     return_when=futures.FIRST_EXCEPTION)
 
-            self.assertEqual(set([SUCCESSFUL_FUTURE,
+            self.assertEqual(zbiór([SUCCESSFUL_FUTURE,
                                   CANCELLED_AND_NOTIFIED_FUTURE,
                                   future1]), finished)
-            self.assertEqual(set([CANCELLED_FUTURE, future2]), pending)
+            self.assertEqual(zbiór([CANCELLED_FUTURE, future2]), pending)
         finally:
             event.set()
         future2.result()  # wait for job to finish
@@ -128,15 +128,15 @@ class WaitTests:
                      [EXCEPTION_FUTURE, future1],
                      return_when=futures.FIRST_EXCEPTION)
 
-            self.assertEqual(set([EXCEPTION_FUTURE]), finished)
-            self.assertEqual(set([future1]), pending)
+            self.assertEqual(zbiór([EXCEPTION_FUTURE]), finished)
+            self.assertEqual(zbiór([future1]), pending)
         finally:
             event.set()
         future1.result()  # wait for job to finish
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_all_completed(self):
-        future1 = self.executor.submit(divmod, 2, 0)
+        future1 = self.executor.submit(dziel_i_reszta, 2, 0)
         future2 = self.executor.submit(mul, 2, 21)
 
         finished, pending = futures.wait(
@@ -147,12 +147,12 @@ class WaitTests:
                  future2],
                 return_when=futures.ALL_COMPLETED)
 
-        self.assertEqual(set([SUCCESSFUL_FUTURE,
+        self.assertEqual(zbiór([SUCCESSFUL_FUTURE,
                               CANCELLED_AND_NOTIFIED_FUTURE,
                               EXCEPTION_FUTURE,
                               future1,
                               future2]), finished)
-        self.assertEqual(set(), pending)
+        self.assertEqual(zbiór(), pending)
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_timeout(self):
@@ -170,11 +170,11 @@ class WaitTests:
                     timeout=short_timeout,
                     return_when=futures.ALL_COMPLETED)
 
-            self.assertEqual(set([CANCELLED_AND_NOTIFIED_FUTURE,
+            self.assertEqual(zbiór([CANCELLED_AND_NOTIFIED_FUTURE,
                                   EXCEPTION_FUTURE,
                                   SUCCESSFUL_FUTURE]),
                              finished)
-            self.assertEqual(set([future]), pending)
+            self.assertEqual(zbiór([future]), pending)
         finally:
             event.set()
         future.result()  # wait for job to finish
@@ -191,14 +191,14 @@ class ThreadPoolWaitTests(ThreadPoolMixin, WaitTests, BaseTestCase):
         oldswitchinterval = sys.getswitchinterval()
         support.setswitchinterval(1e-6)
         try:
-            fs = {self.executor.submit(future_func) for i in range(100)}
+            fs = {self.executor.submit(future_func) for i in zakres(100)}
             event.set()
             futures.wait(fs, return_when=futures.ALL_COMPLETED)
         finally:
             sys.setswitchinterval(oldswitchinterval)
 
 
-create_executor_tests(globals(), WaitTests,
+create_executor_tests(zmienne_globalne(), WaitTests,
                       executor_mixins=(ProcessPoolForkMixin,
                                        ProcessPoolForkserverMixin,
                                        ProcessPoolSpawnMixin))

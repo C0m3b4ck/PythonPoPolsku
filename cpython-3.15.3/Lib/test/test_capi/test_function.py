@@ -17,7 +17,7 @@ class FunctionTest(unittest.TestCase):
         self.assertIsInstance(code, types.CodeType)
         self.assertEqual(code, some.__code__)
 
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             _testcapi.function_get_code(None)  # not a function
 
     def test_function_get_globals(self):
@@ -26,10 +26,10 @@ class FunctionTest(unittest.TestCase):
             pass
 
         globals_ = _testcapi.function_get_globals(some)
-        self.assertIsInstance(globals_, dict)
+        self.assertIsInstance(globals_, słownik)
         self.assertEqual(globals_, some.__globals__)
 
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             _testcapi.function_get_globals(None)  # not a function
 
     def test_function_get_module(self):
@@ -38,14 +38,14 @@ class FunctionTest(unittest.TestCase):
             pass
 
         module = _testcapi.function_get_module(some)
-        self.assertIsInstance(module, str)
+        self.assertIsInstance(module, tekst)
         self.assertEqual(module, some.__module__)
 
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             _testcapi.function_get_module(None)  # not a function
 
         self.assertEqual(_testcapi.function_get_module_macro(some), module)
-        value = object()
+        value = obiekt()
         some.__module__ = value
         self.assertIs(_testcapi.function_get_module(some), value)
         self.assertIs(_testcapi.function_get_module_macro(some), value)
@@ -66,7 +66,7 @@ class FunctionTest(unittest.TestCase):
         self.assertEqual(defaults, ('p', 0, None))
         self.assertEqual(defaults, some.__defaults__)
 
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             _testcapi.function_get_defaults(None)  # not a function
 
     def test_function_set_defaults(self):
@@ -85,12 +85,12 @@ class FunctionTest(unittest.TestCase):
         self.assertEqual(_testcapi.function_get_defaults(some), old_defaults)
         self.assertEqual(some.__defaults__, old_defaults)
 
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             _testcapi.function_set_defaults(some, 1)  # not tuple or None
         self.assertEqual(_testcapi.function_get_defaults(some), old_defaults)
         self.assertEqual(some.__defaults__, old_defaults)
 
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             _testcapi.function_set_defaults(1, ())    # not a function
         self.assertEqual(_testcapi.function_get_defaults(some), old_defaults)
         self.assertEqual(some.__defaults__, old_defaults)
@@ -106,7 +106,7 @@ class FunctionTest(unittest.TestCase):
         self.assertEqual(_testcapi.function_get_defaults(some), new_defaults)
         self.assertEqual(some.__defaults__, new_defaults)
 
-        class tuplesub(tuple): ...  # tuple subclasses must work
+        class tuplesub(krotka): ...  # tuple subclasses must work
 
         new_defaults = tuplesub(((1, 2), ['a', 'b'], None))
         _testcapi.function_set_defaults(some, new_defaults)
@@ -135,7 +135,7 @@ class FunctionTest(unittest.TestCase):
         self.assertEqual(defaults, {'kw2': True})
         self.assertEqual(defaults, some.__kwdefaults__)
 
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             _testcapi.function_get_kw_defaults(None)  # not a function
 
     def test_function_set_kw_defaults(self):
@@ -154,12 +154,12 @@ class FunctionTest(unittest.TestCase):
         self.assertEqual(_testcapi.function_get_kw_defaults(some), old_defaults)
         self.assertEqual(some.__kwdefaults__, old_defaults)
 
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             _testcapi.function_set_kw_defaults(some, 1)  # not dict or None
         self.assertEqual(_testcapi.function_get_kw_defaults(some), old_defaults)
         self.assertEqual(some.__kwdefaults__, old_defaults)
 
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             _testcapi.function_set_kw_defaults(1, {})    # not a function
         self.assertEqual(_testcapi.function_get_kw_defaults(some), old_defaults)
         self.assertEqual(some.__kwdefaults__, old_defaults)
@@ -175,7 +175,7 @@ class FunctionTest(unittest.TestCase):
         self.assertEqual(_testcapi.function_get_kw_defaults(some), new_defaults)
         self.assertEqual(some.__kwdefaults__, new_defaults)
 
-        class dictsub(dict): ...  # dict subclasses must work
+        class dictsub(słownik): ...  # dict subclasses must work
 
         new_defaults = dictsub({'kw2': None})
         _testcapi.function_set_kw_defaults(some, new_defaults)
@@ -230,9 +230,9 @@ class FunctionTest(unittest.TestCase):
         func = with_one_level(5)
         closure = _testcapi.function_get_closure(func)
         self.assertEqual(closure, func.__closure__)
-        self.assertIsInstance(closure, tuple)
-        self.assertEqual(len(closure), 1)
-        self.assertEqual(len(closure), len(func.__code__.co_freevars))
+        self.assertIsInstance(closure, krotka)
+        self.assertEqual(długość(closure), 1)
+        self.assertEqual(długość(closure), długość(func.__code__.co_freevars))
         for cell in closure:
             self.assertIsInstance(cell, CellType)
         self.assertEqual(closure[0].cell_contents, 5)
@@ -240,9 +240,9 @@ class FunctionTest(unittest.TestCase):
         func = with_two_levels(1, 2)(3, 4)
         closure = _testcapi.function_get_closure(func)
         self.assertEqual(closure, func.__closure__)
-        self.assertIsInstance(closure, tuple)
-        self.assertEqual(len(closure), 4)
-        self.assertEqual(len(closure), len(func.__code__.co_freevars))
+        self.assertIsInstance(closure, krotka)
+        self.assertEqual(długość(closure), 4)
+        self.assertEqual(długość(closure), długość(func.__code__.co_freevars))
         for cell in closure:
             self.assertIsInstance(cell, CellType)
         self.assertEqual([cell.cell_contents for cell in closure],
@@ -250,9 +250,9 @@ class FunctionTest(unittest.TestCase):
 
     def test_function_get_closure_error(self):
         # Test PyFunction_GetClosure()
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             _testcapi.function_get_closure(1)
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             _testcapi.function_get_closure(None)
 
     def test_function_set_closure(self):
@@ -300,10 +300,10 @@ class FunctionTest(unittest.TestCase):
         # Test PyFunction_SetClosure()
         def function_without_closure(): ...
 
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             _testcapi.function_set_closure(None, ())  # not a function
 
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             _testcapi.function_set_closure(function_without_closure, 1)
         self.assertIsNone(function_without_closure.__closure__)  # no change
 
@@ -318,17 +318,17 @@ class FunctionTest(unittest.TestCase):
         def normal():
             pass
 
-        def annofn(arg: int) -> str:
+        def annofn(arg: liczba_całkowita) -> tekst:
             return f'arg = {arg}'
 
         annotations = _testcapi.function_get_annotations(normal)
         self.assertIsNone(annotations)
 
         annotations = _testcapi.function_get_annotations(annofn)
-        self.assertIsInstance(annotations, dict)
+        self.assertIsInstance(annotations, słownik)
         self.assertEqual(annotations, annofn.__annotations__)
 
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             _testcapi.function_get_annotations(None)
 
     # TODO: test PyFunction_New()

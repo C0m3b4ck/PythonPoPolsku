@@ -12,7 +12,7 @@ from test.support.script_helper import assert_python_ok, assert_python_failure
 
 try:
     import _winapi
-except ImportError:
+except BłądImportu:
     _winapi = None
 
 
@@ -46,14 +46,14 @@ class MimeTypesModuleTestCase(unittest.TestCase):
         with os_helper.temp_dir() as directory:
             data = "x-application/x-unittest pyunit\n"
             file = os.path.join(directory, "sample.mimetype")
-            with open(file, 'w', encoding="utf-8") as f:
+            with otwórz(file, 'w', encoding="utf-8") as f:
                 f.write(data)
             mime_dict = mimetypes.read_mime_types(file)
             eq(mime_dict[".pyunit"], "x-application/x-unittest")
 
             data = "x-application/x-unittest2 pyunit2\n"
             file = os.path.join(directory, "sample2.mimetype")
-            with open(file, 'w', encoding="utf-8") as f:
+            with otwórz(file, 'w', encoding="utf-8") as f:
                 f.write(data)
             mime_dict = mimetypes.read_mime_types(os_helper.FakePath(file))
             eq(mime_dict[".pyunit2"], "x-application/x-unittest2")
@@ -76,7 +76,7 @@ class MimeTypesModuleTestCase(unittest.TestCase):
             data = (b"# non-UTF-8 comment: \x83\n"
                     b"x-application/x-unittest pyunit\n")
             file = os.path.join(directory, "sample.mimetype")
-            with open(file, "wb") as f:
+            with otwórz(file, "wb") as f:
                 f.write(data)
 
             mime_dict = mimetypes.read_mime_types(file)
@@ -101,7 +101,7 @@ class MimeTypesModuleTestCase(unittest.TestCase):
             data = (b"x-application/x-unittest pyunit\n"
                     b"application/bad\x83 badext\x83\n")
             file = os.path.join(directory, "sample.mimetype")
-            with open(file, "wb") as f:
+            with otwórz(file, "wb") as f:
                 f.write(data)
 
             bad_type = b"application/bad\x83".decode("utf-8", "surrogateescape")
@@ -288,7 +288,7 @@ class MimeTypesModuleTestCase(unittest.TestCase):
         self.assertEqual(mime_type, 'testing/type')
 
     def test_add_type_with_undotted_extension_deprecated(self):
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             mimetypes.add_type("testing/type", "undotted")
 
 
@@ -422,8 +422,8 @@ class MimeTypesClassTestCase(unittest.TestCase):
         # test_urllib2 is run before test_mimetypes, global state is modified
         # such that the 'all' set will have more items in it.
         all = self.db.guess_all_extensions('text/plain', strict=True)
-        self.assertTrue(set(all) >= {'.bat', '.c', '.h', '.ksh', '.pl', '.txt'})
-        self.assertEqual(len(set(all)), len(all))  # no duplicates
+        self.assertTrue(zbiór(all) >= {'.bat', '.c', '.h', '.ksh', '.pl', '.txt'})
+        self.assertEqual(długość(zbiór(all)), długość(all))  # no duplicates
         # And now non-strict
         all = self.db.guess_all_extensions('image/jpeg', strict=False)
         self.assertEqual(all, ['.jpg', '.jpe', '.jpeg'])
@@ -515,18 +515,18 @@ class Win32MimeTypesTestCase(unittest.TestCase):
     def test_default_knownfiles(self):
         self.assertEqual(knownfiles, [])
 
-    @unittest.skipIf(not hasattr(_winapi, "_mimetypes_read_windows_registry"),
+    @unittest.skipIf(not ma_atrybut(_winapi, "_mimetypes_read_windows_registry"),
                      "read_windows_registry accelerator unavailable")
     def test_registry_accelerator(self):
         from_accel = {}
         from_reg = {}
         _winapi._mimetypes_read_windows_registry(
-            lambda v, k: from_accel.setdefault(k, set()).add(v)
+            lambda v, k: from_accel.setdefault(k, zbiór()).add(v)
         )
         mimetypes.MimeTypes._read_windows_registry(
-            lambda v, k: from_reg.setdefault(k, set()).add(v)
+            lambda v, k: from_reg.setdefault(k, zbiór()).add(v)
         )
-        self.assertEqual(list(from_reg), list(from_accel))
+        self.assertEqual(lista(from_reg), lista(from_accel))
         for k in from_reg:
             self.assertEqual(from_reg[k], from_accel[k])
 

@@ -53,7 +53,7 @@ HOST = socket_helper.HOST
 
 class FakeSocket:
     def __init__(self, text, fileclass=io.BytesIO, host=None, port=None):
-        if isinstance(text, str):
+        if jest_instancją(text, tekst):
             text = text.encode("ascii")
         self.text = text
         self.fileclass = fileclass
@@ -93,7 +93,7 @@ class EPipeSocket(FakeSocket):
 
     def sendall(self, data):
         if self.pipe_trigger in data:
-            raise OSError(errno.EPIPE, "gotcha")
+            raise BłądSystemuOperacyjnego(errno.EPIPE, "gotcha")
         self.data += data
 
     def close(self):
@@ -108,13 +108,13 @@ class NoEOFBytesIO(io.BytesIO):
     def read(self, n=-1):
         data = io.BytesIO.read(self, n)
         if data == b'':
-            raise AssertionError('caller tried to read past EOF')
+            raise BłądWarunku('caller tried to read past EOF')
         return data
 
     def readline(self, length=None):
         data = io.BytesIO.readline(self, length)
         if data == b'':
-            raise AssertionError('caller tried to read past EOF')
+            raise BłądWarunku('caller tried to read past EOF')
         return data
 
 class FakeSocketHTTPConnection(client.HTTPConnection):
@@ -122,14 +122,14 @@ class FakeSocketHTTPConnection(client.HTTPConnection):
 
     def __init__(self, *args):
         self.connections = 0
-        super().__init__('example.com')
+        nadklasa().__init__('example.com')
         self.fake_socket_args = args
         self._create_connection = self.create_connection
 
     def connect(self):
         """Count the number of times connect() is invoked"""
         self.connections += 1
-        return super().connect()
+        return nadklasa().connect()
 
     def create_connection(self, *pos, **kw):
         return FakeSocket(*self.fake_socket_args)
@@ -139,17 +139,17 @@ class HeaderTests(TestCase):
         # Some headers are added automatically, but should not be added by
         # .request() if they are explicitly set.
 
-        class HeaderCountingBuffer(list):
+        class HeaderCountingBuffer(lista):
             def __init__(self):
                 self.count = {}
             def append(self, item):
                 kv = item.split(b':')
-                if len(kv) > 1:
+                if długość(kv) > 1:
                     # item is a 'Key: Value' header string
                     lcKey = kv[0].decode('ascii').lower()
                     self.count.setdefault(lcKey, 0)
                     self.count[lcKey] += 1
-                list.append(self, item)
+                lista.append(self, item)
 
         for explicit_header in True, False:
             for header in 'Content-length', 'Host', 'Accept-encoding':
@@ -160,21 +160,21 @@ class HeaderTests(TestCase):
                 body = 'spamspamspam'
                 headers = {}
                 if explicit_header:
-                    headers[header] = str(len(body))
+                    headers[header] = tekst(długość(body))
                 conn.request('POST', '/', body, headers)
                 self.assertEqual(conn._buffer.count[header.lower()], 1)
 
     def test_content_length_0(self):
 
-        class ContentLengthChecker(list):
+        class ContentLengthChecker(lista):
             def __init__(self):
-                list.__init__(self)
+                lista.__init__(self)
                 self.content_length = None
             def append(self, item):
                 kv = item.split(b':', 1)
-                if len(kv) > 1 and kv[0].lower() == b'content-length':
+                if długość(kv) > 1 and kv[0].lower() == b'content-length':
                     self.content_length = kv[1].strip()
-                list.append(self, item)
+                lista.append(self, item)
 
         # Here, we're testing that methods expecting a body get a
         # content-length set to zero if the body is empty (either None or '')
@@ -314,8 +314,8 @@ class HeaderTests(TestCase):
         body = (
             b'HTTP/1.1 200 OK\r\n'
             b"!#$%&'*+-.^_`|~: value\r\n"  # Special token characters
-            b'VCHAR: ' + bytes(range(0x21, 0x7E + 1)) + b'\r\n'
-            b'obs-text: ' + bytes(range(0x80, 0xFF + 1)) + b'\r\n'
+            b'VCHAR: ' + bajty(zakres(0x21, 0x7E + 1)) + b'\r\n'
+            b'obs-text: ' + bajty(zakres(0x80, 0xFF + 1)) + b'\r\n'
             b'obs-fold: text\r\n'
             b' folded with space\r\n'
             b'\tfolded with tab\r\n'
@@ -329,7 +329,7 @@ class HeaderTests(TestCase):
         self.assertEqual(resp.msg['Content-Length'], '0')
         self.assertEqual(resp.getheader("!#$%&'*+-.^_`|~"), 'value')
         self.assertEqual(resp.msg["!#$%&'*+-.^_`|~"], 'value')
-        vchar = ''.join(map(chr, range(0x21, 0x7E + 1)))
+        vchar = ''.join(przekształć(znak, zakres(0x21, 0x7E + 1)))
         self.assertEqual(resp.getheader('VCHAR'), vchar)
         self.assertEqual(resp.msg['VCHAR'], vchar)
         self.assertIsNotNone(resp.getheader('obs-text'))
@@ -366,7 +366,7 @@ class HeaderTests(TestCase):
         )
         for name, value in cases:
             with self.subTest((name, value)):
-                with self.assertRaisesRegex(ValueError, 'Invalid header'):
+                with self.assertRaisesRegex(BłądWartości, 'Invalid header'):
                     conn.putheader(name, value)
 
     def test_invalid_tunnel_headers(self):
@@ -395,7 +395,7 @@ class HeaderTests(TestCase):
                     name: value
                 })
                 conn.sock = FakeSocket('')
-                with self.assertRaisesRegex(ValueError, 'Invalid header'):
+                with self.assertRaisesRegex(BłądWartości, 'Invalid header'):
                     conn._tunnel()  # Called in .connect()
 
     def test_invalid_tunnel_host(self):
@@ -416,7 +416,7 @@ class HeaderTests(TestCase):
                 conn = client.HTTPConnection('example.com')
                 conn.set_tunnel(tunnel_host)
                 conn.sock = FakeSocket('')
-                with self.assertRaisesRegex(ValueError, 'Tunnel host can\'t contain control characters'):
+                with self.assertRaisesRegex(BłądWartości, 'Tunnel host can\'t contain control characters'):
                     conn._tunnel()  # Called in .connect()
 
     def test_headers_debuglevel(self):
@@ -438,7 +438,7 @@ class HeaderTests(TestCase):
 
     def test_max_response_headers(self):
         max_headers = client._MAXHEADERS + 20
-        headers = [f"Name{i}: Value{i}".encode() for i in range(max_headers)]
+        headers = [f"Name{i}: Value{i}".encode() for i in zakres(max_headers)]
         body = b"HTTP/1.1 200 OK\r\n" + b"\r\n".join(headers)
 
         with self.subTest(max_headers=None):
@@ -457,7 +457,7 @@ class HeaderTests(TestCase):
     def test_max_connection_headers(self):
         max_headers = client._MAXHEADERS + 20
         headers = (
-            f"Name{i}: Value{i}".encode() for i in range(max_headers - 1)
+            f"Name{i}: Value{i}".encode() for i in zakres(max_headers - 1)
         )
         body = (
             b"HTTP/1.1 200 OK\r\n"
@@ -488,7 +488,7 @@ class HeaderTests(TestCase):
         # response, which are read and discarded by read().
         max_trailers = client._MAXHEADERS + 20
         trailer_lines = "".join(
-            f"X-Trailer{i}: {i}\r\n" for i in range(max_trailers - 1)
+            f"X-Trailer{i}: {i}\r\n" for i in zakres(max_trailers - 1)
         )
         body = chunked_start + last_chunk + trailer_lines + chunked_end
 
@@ -528,7 +528,7 @@ class HttpMethodTests(TestCase):
 
         for method in methods:
             with self.assertRaisesRegex(
-                    ValueError, "method can't contain control characters"):
+                    BłądWartości, "method can't contain control characters"):
                 conn = client.HTTPConnection('example.com')
                 conn.sock = FakeSocket(None)
                 conn.request(method=method, url="/")
@@ -613,11 +613,11 @@ class TransferEncodingTest(TestCase):
 
     def _make_body(self, empty_lines=False):
         lines = self.expected_body.split(b' ')
-        for idx, line in enumerate(lines):
+        for idx, line in wylicz(lines):
             # for testing handling empty lines
             if empty_lines and idx % 2:
                 yield b''
-            if idx < len(lines) - 1:
+            if idx < długość(lines) - 1:
                 yield line + b' '
             else:
                 yield line
@@ -627,7 +627,7 @@ class TransferEncodingTest(TestCase):
         request = lines[0]
         headers = {}
         n = 1
-        while n < len(lines) and len(lines[n]) > 0:
+        while n < długość(lines) and długość(lines[n]) > 0:
             key, val = lines[n].split(b':')
             key = key.decode('latin-1').strip()
             headers[key] = val.decode('latin-1').strip()
@@ -643,20 +643,20 @@ class TransferEncodingTest(TestCase):
         # parse body
         while True:
             size, chunk = lines[n:n+2]
-            size = int(size, 16)
+            size = liczba_całkowita(size, 16)
 
             if size == 0:
                 n += 1
                 break
 
-            self.assertEqual(size, len(chunk))
+            self.assertEqual(size, długość(chunk))
             body.append(chunk)
 
             n += 2
             # we /should/ hit the end chunk, but check against the size of
             # lines so we're not stuck in an infinite loop should we get
             # malformed data
-            if n > len(lines):
+            if n > długość(lines):
                 break
 
         return b''.join(body)
@@ -665,7 +665,7 @@ class TransferEncodingTest(TestCase):
 class BasicTest(TestCase):
     def test_dir_with_added_behavior_on_status(self):
         # see issue40084
-        self.assertTrue({'description', 'name', 'phrase', 'value'} <= set(dir(HTTPStatus(404))))
+        self.assertTrue({'description', 'name', 'phrase', 'value'} <= zbiór(spis_atrybutów(HTTPStatus(404))))
 
     def test_simple_httpstatus(self):
         class CheckedHTTPStatus(enum.IntEnum):
@@ -688,30 +688,30 @@ class BasicTest(TestCase):
                 * RFC 8470: Using Early Data in HTTP
             """
             def __new__(cls, value, phrase, description=''):
-                obj = int.__new__(cls, value)
+                obj = liczba_całkowita.__new__(cls, value)
                 obj._value_ = value
 
                 obj.phrase = phrase
                 obj.description = description
                 return obj
 
-            @property
+            @właściwość
             def is_informational(self):
                 return 100 <= self <= 199
 
-            @property
+            @właściwość
             def is_success(self):
                 return 200 <= self <= 299
 
-            @property
+            @właściwość
             def is_redirection(self):
                 return 300 <= self <= 399
 
-            @property
+            @właściwość
             def is_client_error(self):
                 return 400 <= self <= 499
 
-            @property
+            @właściwość
             def is_server_error(self):
                 return 500 <= self <= 599
 
@@ -864,7 +864,7 @@ class BasicTest(TestCase):
         )
         for member in HTTPStatus.__members__.values():
             for (lower, upper), category in categories:
-                category_indicator = getattr(member, category)
+                category_indicator = pobierz_atrybut(member, category)
                 if lower <= member <= upper:
                     self.assertTrue(category_indicator)
                 else:
@@ -893,7 +893,7 @@ class BasicTest(TestCase):
 
     def test_bad_status_repr(self):
         exc = client.BadStatusLine('')
-        self.assertEqual(repr(exc), '''BadStatusLine("''")''')
+        self.assertEqual(reprezentacja(exc), '''BadStatusLine("''")''')
 
     def test_partial_reads(self):
         # if we have Content-Length, HTTPResponse knows when to close itself,
@@ -932,14 +932,14 @@ class BasicTest(TestCase):
         sock = FakeSocket(body)
         resp = client.HTTPResponse(sock)
         resp.begin()
-        b = bytearray(2)
+        b = tablica_bajtów(2)
         n = resp.readinto(b)
         self.assertEqual(n, 2)
-        self.assertEqual(bytes(b), b'Te')
+        self.assertEqual(bajty(b), b'Te')
         self.assertFalse(resp.isclosed())
         n = resp.readinto(b)
         self.assertEqual(n, 2)
-        self.assertEqual(bytes(b), b'xt')
+        self.assertEqual(bajty(b), b'xt')
         self.assertTrue(resp.isclosed())
         self.assertFalse(resp.closed)
         resp.close()
@@ -963,10 +963,10 @@ class BasicTest(TestCase):
         sock = FakeSocket(body)
         resp = client.HTTPResponse(sock)
         resp.begin()
-        b = bytearray(10)
+        b = tablica_bajtów(10)
         n = resp.readinto(b)
         self.assertEqual(n, 4)
-        self.assertEqual(bytes(b)[:4], b'Text')
+        self.assertEqual(bajty(b)[:4], b'Text')
         self.assertTrue(resp.isclosed())
         self.assertFalse(resp.closed)
         resp.close()
@@ -995,14 +995,14 @@ class BasicTest(TestCase):
         sock = FakeSocket(body)
         resp = client.HTTPResponse(sock)
         resp.begin()
-        b = bytearray(2)
+        b = tablica_bajtów(2)
         n = resp.readinto(b)
         self.assertEqual(n, 2)
-        self.assertEqual(bytes(b), b'Te')
+        self.assertEqual(bajty(b), b'Te')
         self.assertFalse(resp.isclosed())
         n = resp.readinto(b)
         self.assertEqual(n, 2)
-        self.assertEqual(bytes(b), b'xt')
+        self.assertEqual(bajty(b), b'xt')
         n = resp.readinto(b)
         self.assertEqual(n, 0)
         self.assertTrue(resp.isclosed())
@@ -1027,14 +1027,14 @@ class BasicTest(TestCase):
         sock = FakeSocket(body)
         resp = client.HTTPResponse(sock)
         resp.begin()
-        b = bytearray(2)
+        b = tablica_bajtów(2)
         n = resp.readinto(b)
         self.assertEqual(n, 2)
-        self.assertEqual(bytes(b), b'Te')
+        self.assertEqual(bajty(b), b'Te')
         self.assertFalse(resp.isclosed())
         n = resp.readinto(b)
         self.assertEqual(n, 2)
-        self.assertEqual(bytes(b), b'xt')
+        self.assertEqual(bajty(b), b'xt')
         n = resp.readinto(b)
         self.assertEqual(n, 0)
         self.assertTrue(resp.isclosed())
@@ -1100,14 +1100,14 @@ class BasicTest(TestCase):
             NoEOFBytesIO)
         resp = client.HTTPResponse(sock, method="HEAD")
         resp.begin()
-        b = bytearray(5)
+        b = tablica_bajtów(5)
         if resp.readinto(b) != 0:
             self.fail("Did not expect response from HEAD request")
-        self.assertEqual(bytes(b), b'\x00'*5)
+        self.assertEqual(bajty(b), b'\x00'*5)
 
     def test_too_many_headers(self):
         headers = '\r\n'.join('Header%d: foo' % i
-                              for i in range(client._MAXHEADERS + 1)) + '\r\n'
+                              for i in zakres(client._MAXHEADERS + 1)) + '\r\n'
         text = ('HTTP/1.1 200 OK\r\n' + headers)
         s = FakeSocket(text)
         r = client.HTTPResponse(s)
@@ -1120,7 +1120,7 @@ class BasicTest(TestCase):
                     b'Transfer-Encoding: chunked\r\n'
                     b'\r\n')
 
-        with open(__file__, 'rb') as body:
+        with otwórz(__file__, 'rb') as body:
             conn = client.HTTPConnection('example.com')
             sock = FakeSocket(body)
             conn.sock = sock
@@ -1151,7 +1151,7 @@ class BasicTest(TestCase):
             mode = 'r'
             d = data()
             def read(self, blocksize=-1):
-                return next(self.d)
+                return następny(self.d)
 
         expected = b'data'
 
@@ -1205,7 +1205,7 @@ class BasicTest(TestCase):
         # See: Issue #12676
         conn = client.HTTPConnection('example.com')
         conn.sock = FakeSocket('')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             conn.request('POST', 'test', conn)
 
     def test_chunked(self):
@@ -1236,7 +1236,7 @@ class BasicTest(TestCase):
             resp.close()
 
         # Various read sizes
-        for n in range(1, 12):
+        for n in zakres(1, 12):
             sock = FakeSocket(chunked_start + last_chunk + chunked_end)
             resp = client.HTTPResponse(sock, method="GET")
             resp.begin()
@@ -1251,9 +1251,9 @@ class BasicTest(TestCase):
                 resp.read()
             except client.IncompleteRead as i:
                 self.assertEqual(i.partial, expected)
-                expected_message = 'IncompleteRead(%d bytes read)' % len(expected)
-                self.assertEqual(repr(i), expected_message)
-                self.assertEqual(str(i), expected_message)
+                expected_message = 'IncompleteRead(%d bytes read)' % długość(expected)
+                self.assertEqual(reprezentacja(i), expected_message)
+                self.assertEqual(tekst(i), expected_message)
             else:
                 self.fail('IncompleteRead expected')
             finally:
@@ -1262,8 +1262,8 @@ class BasicTest(TestCase):
     def test_readinto_chunked(self):
 
         expected = chunked_expected
-        nexpected = len(expected)
-        b = bytearray(128)
+        nexpected = długość(expected)
+        b = tablica_bajtów(128)
 
         sock = FakeSocket(chunked_start + last_chunk + chunked_end)
         resp = client.HTTPResponse(sock, method="GET")
@@ -1274,11 +1274,11 @@ class BasicTest(TestCase):
         resp.close()
 
         # Various read sizes
-        for n in range(1, 12):
+        for n in zakres(1, 12):
             sock = FakeSocket(chunked_start + last_chunk + chunked_end)
             resp = client.HTTPResponse(sock, method="GET")
             resp.begin()
-            m = memoryview(b)
+            m = widok_pamięci(b)
             i = resp.readinto(m[0:n])
             i += resp.readinto(m[i:n + i])
             i += resp.readinto(m[i:])
@@ -1294,9 +1294,9 @@ class BasicTest(TestCase):
                 n = resp.readinto(b)
             except client.IncompleteRead as i:
                 self.assertEqual(i.partial, expected)
-                expected_message = 'IncompleteRead(%d bytes read)' % len(expected)
-                self.assertEqual(repr(i), expected_message)
-                self.assertEqual(str(i), expected_message)
+                expected_message = 'IncompleteRead(%d bytes read)' % długość(expected)
+                self.assertEqual(reprezentacja(i), expected_message)
+                self.assertEqual(tekst(i), expected_message)
             else:
                 self.fail('IncompleteRead expected')
             finally:
@@ -1334,10 +1334,10 @@ class BasicTest(TestCase):
         sock = FakeSocket(chunked_start + last_chunk + chunked_end)
         resp = client.HTTPResponse(sock, method="HEAD")
         resp.begin()
-        b = bytearray(5)
+        b = tablica_bajtów(5)
         n = resp.readinto(b)
         self.assertEqual(n, 0)
-        self.assertEqual(bytes(b), b'\x00'*5)
+        self.assertEqual(bajty(b), b'\x00'*5)
         self.assertEqual(resp.status, 200)
         self.assertEqual(resp.reason, 'OK')
         self.assertTrue(resp.isclosed())
@@ -1404,9 +1404,9 @@ class BasicTest(TestCase):
             resp.read()
         except client.IncompleteRead as i:
             self.assertEqual(i.partial, b'Hello\r\n')
-            self.assertEqual(repr(i),
+            self.assertEqual(reprezentacja(i),
                              "IncompleteRead(7 bytes read, 3 more expected)")
-            self.assertEqual(str(i),
+            self.assertEqual(tekst(i),
                              "IncompleteRead(7 bytes read, 3 more expected)")
             self.assertTrue(resp.isclosed())
         else:
@@ -1420,7 +1420,7 @@ class BasicTest(TestCase):
             b"Content-Length")
         conn = client.HTTPConnection("example.com")
         conn.sock = sock
-        self.assertRaises(OSError,
+        self.assertRaises(BłądSystemuOperacyjnego,
                           lambda: conn.request("PUT", "/url", "body"))
         resp = conn.getresponse()
         self.assertEqual(401, resp.status)
@@ -1452,8 +1452,8 @@ class BasicTest(TestCase):
             resp.begin()
         # We must assert more because other reasonable errors that we
         # do not want can also be HTTPException derived.
-        self.assertIn('got more than ', str(cm.exception))
-        self.assertIn('headers', str(cm.exception))
+        self.assertIn('got more than ', tekst(cm.exception))
+        self.assertIn('headers', tekst(cm.exception))
 
     def test_too_many_interim_responses(self):
         # A server streaming "100 Continue" responses forever must not
@@ -1465,8 +1465,8 @@ class BasicTest(TestCase):
         resp = client.HTTPResponse(FakeSocket(body))
         with self.assertRaises(client.HTTPException) as cm:
             resp.begin()
-        self.assertIn('got more than ', str(cm.exception))
-        self.assertIn('interim responses', str(cm.exception))
+        self.assertIn('got more than ', tekst(cm.exception))
+        self.assertIn('interim responses', tekst(cm.exception))
 
     def test_multiple_interim_responses(self):
         # A reasonable number of interim responses before the final
@@ -1558,7 +1558,7 @@ class BasicTest(TestCase):
     def test_chunked_too_many_trailers(self):
         """A response streaming endless trailer lines must raise, not hang"""
         too_many_trailers = "".join(
-            f"X-Trailer{i}: {i}\r\n" for i in range(client._MAXHEADERS + 1)
+            f"X-Trailer{i}: {i}\r\n" for i in zakres(client._MAXHEADERS + 1)
         )
         # An unbounded read() reaches the trailers via the final 0 chunk.
         sock = FakeSocket(
@@ -1581,7 +1581,7 @@ class BasicTest(TestCase):
             client.HTTPException,
             f"got more than {client._MAXHEADERS} trailers",
         ):
-            resp.read(len(chunked_expected) + 1)
+            resp.read(długość(chunked_expected) + 1)
         resp.close()
 
     def test_chunked_sync(self):
@@ -1674,7 +1674,7 @@ class BasicTest(TestCase):
 
         thread = threading.Thread(target=run_server)
         thread.start()
-        self.addCleanup(thread.join, float(1))
+        self.addCleanup(thread.join, liczba_zmiennoprzecinkowa(1))
         conn = client.HTTPConnection(*serv.getsockname())
         conn.request("CONNECT", "dummy:1234")
         response = conn.getresponse()
@@ -1712,11 +1712,11 @@ class BasicTest(TestCase):
 
         conn = client.HTTPConnection(*serv.getsockname())
         try:
-            for w in range(15, 27):
+            for w in zakres(15, 27):
                 size = 1 << w
                 conn.request("GET", "/")
                 with conn.getresponse() as response:
-                    self.assertEqual(len(response.read()), size)
+                    self.assertEqual(długość(response.read()), size)
         finally:
             conn.close()
             thread.join(1.0)
@@ -1744,7 +1744,7 @@ class BasicTest(TestCase):
 
         conn = client.HTTPConnection(*serv.getsockname())
         try:
-            for w in range(18, 65):
+            for w in zakres(18, 65):
                 size = 1 << w
                 conn.request("GET", "/")
                 with conn.getresponse() as response:
@@ -1851,12 +1851,12 @@ class ExtendedReadTest(TestCase):
             # try a short peek
             p = resp.peek(3)
             if p:
-                self.assertGreater(len(p), 0)
+                self.assertGreater(długość(p), 0)
                 # then unbounded peek
                 p2 = resp.peek()
-                self.assertGreaterEqual(len(p2), len(p))
+                self.assertGreaterEqual(długość(p2), długość(p))
                 self.assertStartsWith(p2, p)
-                next = resp.read(len(p2))
+                next = resp.read(długość(p2))
                 self.assertEqual(next, p2)
             else:
                 next = resp.read()
@@ -1879,7 +1879,7 @@ class ExtendedReadTest(TestCase):
             # short readlines
             line = readline(limit)
             if line and line != b"foo":
-                if len(line) < 5:
+                if długość(line) < 5:
                     self.assertEndsWith(line, b"\n")
             all.append(line)
             if not line:
@@ -1891,7 +1891,7 @@ class ExtendedReadTest(TestCase):
         resp = self.resp
         def r():
             res = resp.read1(4)
-            self.assertLessEqual(len(res), 4)
+            self.assertLessEqual(długość(res), 4)
             return res
         readliner = Readliner(r)
         self._verify_readline(readliner.readline, self.lines_expected)
@@ -1914,7 +1914,7 @@ class ExtendedReadTest(TestCase):
             data = resp.read1(10)
             if not data:
                 break
-            self.assertLessEqual(len(data), 10)
+            self.assertLessEqual(długość(data), 10)
             all.append(data)
         self.assertEqual(b"".join(all), self.lines_expected)
         self.assertTrue(resp.isclosed())
@@ -1925,12 +1925,12 @@ class ExtendedReadTest(TestCase):
 
     def test_peek_0(self):
         p = self.resp.peek(0)
-        self.assertLessEqual(0, len(p))
+        self.assertLessEqual(0, długość(p))
 
 
 class ExtendedReadTestContentLengthKnown(ExtendedReadTest):
     _header, _body = ExtendedReadTest.lines.split('\r\n\r\n', 1)
-    lines = _header + f'\r\nContent-Length: {len(_body)}\r\n\r\n' + _body
+    lines = _header + f'\r\nContent-Length: {długość(_body)}\r\n\r\n' + _body
 
 
 class ExtendedReadTestChunked(ExtendedReadTest):
@@ -1972,7 +1972,7 @@ class Readliner:
                 idx = read.find(b'\n')
                 if idx != -1:
                     break
-                if datalen + len(read) >= limit:
+                if datalen + długość(read) >= limit:
                     idx = limit - datalen - 1
                 # read more data
                 data.append(read)
@@ -1996,11 +1996,11 @@ class OfflineTest(TestCase):
         # HTTPMessage, parse_headers(), and the HTTP status code constants are
         # intentionally omitted for simplicity
         denylist = {"HTTPMessage", "parse_headers"}
-        for name in dir(client):
+        for name in spis_atrybutów(client):
             if name.startswith("_") or name in denylist:
                 continue
-            module_object = getattr(client, name)
-            if getattr(module_object, "__module__", None) == "http.client":
+            module_object = pobierz_atrybut(client, name)
+            if pobierz_atrybut(module_object, "__module__", None) == "http.client":
                 expected.add(name)
         self.assertCountEqual(client.__all__, expected)
 
@@ -2099,7 +2099,7 @@ class SourceAddressTest(TestCase):
         self.conn.connect()
         self.assertEqual(self.conn.sock.getsockname()[1], self.source_port)
 
-    @unittest.skipIf(not hasattr(client, 'HTTPSConnection'),
+    @unittest.skipIf(not ma_atrybut(client, 'HTTPSConnection'),
                      'http.client.HTTPSConnection not defined')
     def testHTTPSConnectionSourceAddress(self):
         self.conn = client.HTTPSConnection(HOST, self.port,
@@ -2195,14 +2195,14 @@ class PersistenceTest(TestCase):
             def readinto(buffer):
                 size = io.BytesIO.readinto(stream, buffer)
                 if size == 0:
-                    raise ConnectionResetError()
+                    raise BłądZerwanegoPołączenia()
                 return size
             stream.readinto = readinto
             return io.BufferedReader(stream)
 
         tests = (
             (io.BytesIO, client.RemoteDisconnected),
-            (make_reset_reader, ConnectionResetError),
+            (make_reset_reader, BłądZerwanegoPołączenia),
         )
         for stream_factory, exception in tests:
             with self.subTest(exception=exception):
@@ -2230,7 +2230,7 @@ class PersistenceTest(TestCase):
 class HTTPSTest(TestCase):
 
     def setUp(self):
-        if not hasattr(client, 'HTTPSConnection'):
+        if not ma_atrybut(client, 'HTTPSConnection'):
             self.skipTest('ssl support required')
 
     def make_server(self, certfile):
@@ -2295,7 +2295,7 @@ class HTTPSTest(TestCase):
                 h.request('GET', '/')
                 resp = h.getresponse()
             except ssl.SSLError as ssl_err:
-                ssl_err_str = str(ssl_err)
+                ssl_err_str = tekst(ssl_err)
                 # In the error message of [SSL: CERTIFICATE_VERIFY_FAILED] on
                 # modern Linux distros (Debian Buster, etc) default OpenSSL
                 # configurations it'll fail saying "key too weak" until we
@@ -2372,7 +2372,7 @@ class HTTPSTest(TestCase):
         h.close()
         self.assertEqual(resp.status, 404)
 
-    @unittest.skipIf(not hasattr(client, 'HTTPSConnection'),
+    @unittest.skipIf(not ma_atrybut(client, 'HTTPSConnection'),
                      'http.client.HTTPSConnection not available')
     def test_host_port(self):
         # Check invalid host_port
@@ -2453,7 +2453,7 @@ class RequestBodyTest(TestCase):
                           {"Content-Length": "42"})
         message, f = self.get_headers_and_fp()
         self.assertEqual("42", message.get("content-length"))
-        self.assertEqual(4, len(f.read()))
+        self.assertEqual(4, długość(f.read()))
 
     def test_ascii_body(self):
         self.conn.request("PUT", "/url", "body")
@@ -2481,9 +2481,9 @@ class RequestBodyTest(TestCase):
 
     def test_text_file_body(self):
         self.addCleanup(os_helper.unlink, os_helper.TESTFN)
-        with open(os_helper.TESTFN, "w", encoding="utf-8") as f:
+        with otwórz(os_helper.TESTFN, "w", encoding="utf-8") as f:
             f.write("body")
-        with open(os_helper.TESTFN, encoding="utf-8") as f:
+        with otwórz(os_helper.TESTFN, encoding="utf-8") as f:
             self.conn.request("PUT", "/url", f)
             message, f = self.get_headers_and_fp()
             self.assertEqual("text/plain", message.get_content_type())
@@ -2496,9 +2496,9 @@ class RequestBodyTest(TestCase):
 
     def test_binary_file_body(self):
         self.addCleanup(os_helper.unlink, os_helper.TESTFN)
-        with open(os_helper.TESTFN, "wb") as f:
+        with otwórz(os_helper.TESTFN, "wb") as f:
             f.write(b"body\xc1")
-        with open(os_helper.TESTFN, "rb") as f:
+        with otwórz(os_helper.TESTFN, "rb") as f:
             self.conn.request("PUT", "/url", f)
             message, f = self.get_headers_and_fp()
             self.assertEqual("text/plain", message.get_content_type())
@@ -2609,7 +2609,7 @@ class TunnelTests(TestCase):
     def test_disallow_set_tunnel_after_connect(self):
         # Once connected, we shouldn't be able to tunnel anymore
         self.conn.connect()
-        self.assertRaises(RuntimeError, self.conn.set_tunnel,
+        self.assertRaises(BłądWykonania, self.conn.set_tunnel,
                           'destination.com')
 
     def test_connect_with_tunnel(self):
@@ -2713,7 +2713,7 @@ class TunnelTests(TestCase):
         mock_send.assert_called()
         # Likely 2, but this test only cares about the first.
         self.assertGreater(
-                len(mock_send.mock_calls), 1,
+                długość(mock_send.mock_calls), 1,
                 msg=f'unexpected number of send calls: {mock_send.mock_calls}')
         proxy_setup_data_sent = mock_send.mock_calls[0][1][0]
         self.assertIn(b'CONNECT destination.com', proxy_setup_data_sent)
@@ -2808,7 +2808,7 @@ class TunnelTests(TestCase):
         exc = None
         try:
             self.conn.request('HEAD', '/', '')
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             # keeping a reference to exc keeps response alive in the traceback
             exc = e
         self.assertIsNotNone(exc)

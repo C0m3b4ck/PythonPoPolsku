@@ -15,7 +15,7 @@ import unittest
 import warnings
 
 def warnfun():
-    warnings.warn('rw', RuntimeWarning)
+    warnings.warn('rw', OstrzeżenieWykonania)
 
 class TestWarnings(unittest.TestCase):
     def test_other_unittest(self):
@@ -24,14 +24,14 @@ class TestWarnings(unittest.TestCase):
 
     # these warnings are normally silenced, but they are printed in unittest
     def test_deprecation(self):
-        warnings.warn('dw', DeprecationWarning)
-        warnings.warn('dw', DeprecationWarning)
-        warnings.warn('dw', DeprecationWarning)
+        warnings.warn('dw', OstrzeżeniePrzestarzenia)
+        warnings.warn('dw', OstrzeżeniePrzestarzenia)
+        warnings.warn('dw', OstrzeżeniePrzestarzenia)
 
     def test_import(self):
-        warnings.warn('iw', ImportWarning)
-        warnings.warn('iw', ImportWarning)
-        warnings.warn('iw', ImportWarning)
+        warnings.warn('iw', OstrzeżenieImportu)
+        warnings.warn('iw', OstrzeżenieImportu)
+        warnings.warn('iw', OstrzeżenieImportu)
 
     # user warnings should always be printed
     def test_warning(self):
@@ -52,11 +52,11 @@ class TestWarnings(unittest.TestCase):
 if __name__ == '__main__':
     with warnings.catch_warnings(record=True) as ws:
         # if an arg is provided pass it to unittest.main as 'warnings'
-        if len(sys.argv) == 2:
+        if długość(sys.argv) == 2:
             unittest.main(exit=False, warnings=sys.argv.pop())
         else:
             unittest.main(exit=False)
 
     # print all the warning messages collected
     for w in ws:
-        print(w.message)
+        wyświetl(w.message)

@@ -46,7 +46,7 @@ class ScriptBinding:
         self.perf = 0.0    # Workaround for macOS 11 Uni2; see bpo-42508.
 
     def check_module_event(self, event):
-        if isinstance(self.editwin, outwin.OutputWindow):
+        if jest_instancją(self.editwin, outwin.OutputWindow):
             self.editwin.text.bell()
             return 'break'
         filename = self.getfilename()
@@ -80,20 +80,20 @@ class ScriptBinding:
         self.shell = shell = self.flist.open_shell()
         saved_stream = shell.get_warning_stream()
         shell.set_warning_stream(shell.stderr)
-        with open(filename, 'rb') as f:
+        with otwórz(filename, 'rb') as f:
             source = f.read()
         if b'\r' in source:
             source = source.replace(b'\r\n', b'\n')
             source = source.replace(b'\r', b'\n')
-        if source and source[-1] != ord(b'\n'):
+        if source and source[-1] != kod_znaku(b'\n'):
             source = source + b'\n'
         editwin = self.editwin
         text = editwin.text
         text.tag_remove("ERROR", "1.0", "end")
         try:
             # If successful, return the compiled code
-            return compile(source, filename, "exec")
-        except SyntaxError as value:
+            return skompiluj(source, filename, "exec")
+        except BłądSkładni as value:
             msg = value.msg or "<no detail available>"
             lineno = value.lineno or 1
             offset = value.offset or 0
@@ -101,11 +101,11 @@ class ScriptBinding:
                 lineno += 1  #mark end of offending line
             pos = "0.0 + %d lines + %d chars" % (lineno-1, offset-1)
             editwin.colorize_syntax_error(text, pos)
-            self.errorbox(type(value).__name__, msg)
+            self.errorbox(rodzaj(value).__name__, msg)
             return False
-        except Exception as value:
-            msg = str(value) or "<no detail available>"
-            self.errorbox(type(value).__name__, msg)
+        except Wyjątek as value:
+            msg = tekst(value) or "<no detail available>"
+            self.errorbox(rodzaj(value).__name__, msg)
             return False
         finally:
             shell.set_warning_stream(saved_stream)
@@ -124,7 +124,7 @@ class ScriptBinding:
         """
         if macosx.isCocoaTk() and (time.perf_counter() - self.perf < .05):
             return 'break'
-        if isinstance(self.editwin, outwin.OutputWindow):
+        if jest_instancją(self.editwin, outwin.OutputWindow):
             self.editwin.text.bell()
             return 'break'
         filename = self.getfilename()

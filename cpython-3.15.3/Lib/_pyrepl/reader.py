@@ -57,36 +57,36 @@ from .types import (
     SimpleContextManager,
 )
 
-type CommandClass = type[Command]
-type CommandInput = tuple[CommandName | CommandClass, EventData]
-type PromptCellCacheKey = tuple[str, bool]
+type CommandClass = rodzaj[Command]
+type CommandInput = krotka[CommandName | CommandClass, EventData]
+type PromptCellCacheKey = krotka[tekst, logiczna]
 
 
 # syntax classes
-SYNTAX_WHITESPACE, SYNTAX_WORD, SYNTAX_SYMBOL = range(3)
+SYNTAX_WHITESPACE, SYNTAX_WORD, SYNTAX_SYMBOL = zakres(3)
 
 
-def make_default_syntax_table() -> dict[str, int]:
+def make_default_syntax_table() -> słownik[tekst, liczba_całkowita]:
     # XXX perhaps should use some unicodedata here?
-    st: dict[str, int] = {}
-    for c in map(chr, range(256)):
+    st: słownik[tekst, liczba_całkowita] = {}
+    for c in przekształć(znak, zakres(256)):
         st[c] = SYNTAX_SYMBOL
-    for c in [a for a in map(chr, range(256)) if a.isalnum()]:
+    for c in [a for a in przekształć(znak, zakres(256)) if a.isalnum()]:
         st[c] = SYNTAX_WORD
     st["\n"] = st[" "] = SYNTAX_WHITESPACE
     return st
 
 
-def make_default_commands() -> dict[CommandName, CommandClass]:
-    result: dict[CommandName, CommandClass] = {}
-    for v in vars(commands).values():
-        if isinstance(v, type) and issubclass(v, Command) and v.__name__[0].islower():
+def make_default_commands() -> słownik[CommandName, CommandClass]:
+    result: słownik[CommandName, CommandClass] = {}
+    for v in zmienne(commands).values():
+        if jest_instancją(v, rodzaj) and jest_podklasą(v, Command) and v.__name__[0].islower():
             result[v.__name__] = v
             result[v.__name__.replace("_", "-")] = v
     return result
 
 
-default_keymap: Keymap = tuple(
+default_keymap: Keymap = krotka(
     [
         (r"\C-a", "beginning-of-line"),
         (r"\C-b", "left"),
@@ -131,8 +131,8 @@ default_keymap: Keymap = tuple(
         (r"\x1b[200~", "perform-bracketed-paste"),
         (r"\x03", "ctrl-c"),
     ]
-    + [(c, "self-insert") for c in map(chr, range(32, 127)) if c != "\\"]
-    + [(c, "self-insert") for c in map(chr, range(128, 256)) if c.isalpha()]
+    + [(c, "self-insert") for c in przekształć(znak, zakres(32, 127)) if c != "\\"]
+    + [(c, "self-insert") for c in przekształć(znak, zakres(128, 256)) if c.isalpha()]
     + [
         (r"\<up>", "up"),
         (r"\<down>", "down"),
@@ -160,22 +160,22 @@ default_keymap: Keymap = tuple(
 class RefreshInvalidation:
     """Which parts of the screen need to be recomputed on the next refresh."""
 
-    cursor_only: bool = False
-    buffer_from_pos: int | None = None
-    prompt: bool = False
-    layout: bool = False
-    theme: bool = False
-    message: bool = False
-    overlay: bool = False
-    full: bool = False
+    cursor_only: logiczna = False
+    buffer_from_pos: liczba_całkowita | None = None
+    prompt: logiczna = False
+    layout: logiczna = False
+    theme: logiczna = False
+    message: logiczna = False
+    overlay: logiczna = False
+    full: logiczna = False
 
-    @classmethod
+    @metoda_klasowa
     def empty(cls) -> Self:
         return cls()
 
-    @property
-    def needs_screen_refresh(self) -> bool:
-        return any(
+    @właściwość
+    def needs_screen_refresh(self) -> logiczna:
+        return którakolwiek(
             (
                 self.buffer_from_pos is not None,
                 self.prompt,
@@ -187,12 +187,12 @@ class RefreshInvalidation:
             )
         )
 
-    @property
-    def is_cursor_only(self) -> bool:
+    @właściwość
+    def is_cursor_only(self) -> logiczna:
         return self.cursor_only and not self.needs_screen_refresh
 
-    @property
-    def buffer_rebuild_from_pos(self) -> int | None:
+    @właściwość
+    def buffer_rebuild_from_pos(self) -> liczba_całkowita | None:
         if self.full or self.prompt or self.layout or self.theme:
             return 0
         return self.buffer_from_pos
@@ -202,10 +202,10 @@ class RefreshInvalidation:
             return self
         return replace(self, cursor_only=True)
 
-    def with_buffer(self, from_pos: int) -> Self:
+    def with_buffer(self, from_pos: liczba_całkowita) -> Self:
         current = from_pos
         if self.buffer_from_pos is not None:
-            current = min(current, self.buffer_from_pos)
+            current = minimum(current, self.buffer_from_pos)
         return replace(self, cursor_only=False, buffer_from_pos=current)
 
     def with_prompt(self) -> Self:
@@ -282,30 +282,30 @@ class Reader:
     console: console.Console
 
     ## state
-    buffer: list[str] = field(default_factory=list)
-    pos: int = 0
-    ps1: str = "->> "
-    ps2: str = "/>> "
-    ps3: str = "|.. "
-    ps4: str = R"\__ "
-    kill_ring: list[list[str]] = field(default_factory=list)
-    msg: str = ""
-    arg: int | None = None
-    finished: bool = False
-    paste_mode: bool = False
-    commands: dict[CommandName, CommandClass] = field(default_factory=make_default_commands)
+    buffer: lista[tekst] = field(default_factory=lista)
+    pos: liczba_całkowita = 0
+    ps1: tekst = "->> "
+    ps2: tekst = "/>> "
+    ps3: tekst = "|.. "
+    ps4: tekst = R"\__ "
+    kill_ring: lista[lista[tekst]] = field(default_factory=lista)
+    msg: tekst = ""
+    arg: liczba_całkowita | None = None
+    finished: logiczna = False
+    paste_mode: logiczna = False
+    commands: słownik[CommandName, CommandClass] = field(default_factory=make_default_commands)
     last_command: CommandClass | None = None
-    syntax_table: dict[str, int] = field(default_factory=make_default_syntax_table)
+    syntax_table: słownik[tekst, liczba_całkowita] = field(default_factory=make_default_syntax_table)
     keymap: Keymap = ()
     input_trans: input.KeymapTranslator = field(init=False)
-    input_trans_stack: list[input.KeymapTranslator] = field(default_factory=list)
+    input_trans_stack: lista[input.KeymapTranslator] = field(default_factory=lista)
     rendered_screen: RenderedScreen = field(init=False)
     layout: LayoutMap = field(init=False)
     cxy: CursorXY = field(init=False)
     lxy: CursorXY = field(init=False)
-    scheduled_commands: list[CommandName] = field(default_factory=list)
-    can_colorize: bool = False
-    gen_colors: Callable[[str], Iterator[ColorSpan]] = gen_colors
+    scheduled_commands: lista[CommandName] = field(default_factory=lista)
+    can_colorize: logiczna = False
+    gen_colors: Callable[[tekst], Iterator[ColorSpan]] = gen_colors
     threading_hook: Callback | None = None
     invalidation: RefreshInvalidation = field(init=False)
 
@@ -314,17 +314,17 @@ class Reader:
     class RefreshCache:
         """Previously computed render/layout data for incremental refresh."""
 
-        render_lines: list[RenderLine] = field(default_factory=list)
-        layout_rows: list[LayoutRow] = field(default_factory=list)
-        line_end_offsets: list[int] = field(default_factory=list)
-        pos: int = 0
+        render_lines: lista[RenderLine] = field(default_factory=lista)
+        layout_rows: lista[LayoutRow] = field(default_factory=lista)
+        line_end_offsets: lista[liczba_całkowita] = field(default_factory=lista)
+        pos: liczba_całkowita = 0
         dimensions: Dimensions = (0, 0)
 
         def update_cache(self,
                          reader: Reader,
-                         render_lines: list[RenderLine],
-                         layout_rows: list[LayoutRow],
-                         line_end_offsets: list[int],
+                         render_lines: lista[RenderLine],
+                         layout_rows: lista[LayoutRow],
+                         line_end_offsets: lista[liczba_całkowita],
             ) -> None:
             self.render_lines = render_lines.copy()
             self.layout_rows = layout_rows.copy()
@@ -332,7 +332,7 @@ class Reader:
             self.pos = reader.pos
             self.dimensions = reader.console.width, reader.console.height
 
-        def valid(self, reader: Reader) -> bool:
+        def valid(self, reader: Reader) -> logiczna:
             dimensions = reader.console.width, reader.console.height
             dimensions_changed = dimensions != self.dimensions
             return not dimensions_changed
@@ -340,10 +340,10 @@ class Reader:
         def get_cached_location(
             self,
             reader: Reader,
-            buffer_from_pos: int | None = None,
+            buffer_from_pos: liczba_całkowita | None = None,
             *,
-            reuse_full: bool = False,
-        ) -> tuple[int, int]:
+            reuse_full: logiczna = False,
+        ) -> krotka[liczba_całkowita, liczba_całkowita]:
             """Return (buffer_offset, num_reusable_lines) for incremental refresh.
 
             Three paths:
@@ -354,12 +354,12 @@ class Reader:
             if reuse_full:
                 if self.line_end_offsets:
                     last_offset = self.line_end_offsets[-1]
-                    if last_offset >= len(reader.buffer):
-                        return last_offset, len(self.line_end_offsets)
+                    if last_offset >= długość(reader.buffer):
+                        return last_offset, długość(self.line_end_offsets)
                 return 0, 0
             if buffer_from_pos is None:
-                buffer_from_pos = min(reader.pos, self.pos)
-            num_common_lines = len(self.line_end_offsets)
+                buffer_from_pos = minimum(reader.pos, self.pos)
+            num_common_lines = długość(self.line_end_offsets)
             while num_common_lines > 0:
                 candidate = self.line_end_offsets[num_common_lines - 1]
                 if buffer_from_pos > candidate:
@@ -393,17 +393,17 @@ class Reader:
         self.can_colorize = _colorize.can_colorize()
         self.invalidation = RefreshInvalidation.empty()
 
-        self.last_refresh_cache.layout_rows = list(self.layout.rows)
+        self.last_refresh_cache.layout_rows = lista(self.layout.rows)
         self.last_refresh_cache.pos = self.pos
 
         self.last_refresh_cache.dimensions = (0, 0)
 
-    @property
-    def screen(self) -> list[str]:
-        return list(self.rendered_screen.screen_lines)
+    @właściwość
+    def screen(self) -> lista[tekst]:
+        return lista(self.rendered_screen.screen_lines)
 
-    @property
-    def screeninfo(self) -> list[ScreenInfoRow]:
+    @właściwość
+    def screeninfo(self) -> lista[ScreenInfoRow]:
         return self.layout.screeninfo
 
     def collect_keymap(self) -> Keymap:
@@ -430,7 +430,7 @@ class Reader:
                     reuse_full=True,
                 )
                 assert not self.last_refresh_cache.line_end_offsets or (
-                    self.last_refresh_cache.line_end_offsets[-1] >= len(self.buffer)
+                    self.last_refresh_cache.line_end_offsets[-1] >= długość(self.buffer)
                 ), "Buffer modified without invalidate_buffer() call"
             else:
                 offset, num_common_lines = self.last_refresh_cache.get_cached_location(
@@ -445,14 +445,14 @@ class Reader:
         source_lines = self._build_source_lines(offset, num_common_lines)
         content_lines = self._build_content_lines(
             source_lines,
-            prompt_from_cache=bool(offset and self.buffer[offset - 1] != "\n"),
+            prompt_from_cache=logiczna(offset and self.buffer[offset - 1] != "\n"),
         )
         layout_result = self._layout_content(content_lines, offset)
         base_render_lines.extend(self._render_wrapped_rows(layout_result.wrapped_rows))
         layout_rows.extend(layout_result.layout_map.rows)
         last_refresh_line_end_offsets.extend(layout_result.line_end_offsets)
 
-        self.layout = LayoutMap(tuple(layout_rows))
+        self.layout = LayoutMap(krotka(layout_rows))
         self.cxy = self.pos2xy()
         if not source_lines:
             # reuse_full path: _build_source_lines didn't run,
@@ -464,9 +464,9 @@ class Reader:
             layout_rows,
             last_refresh_line_end_offsets,
         )
-        return RenderedScreen(tuple(base_render_lines), self.cxy)
+        return RenderedScreen(krotka(base_render_lines), self.cxy)
 
-    def _buffer_refresh_from_pos(self) -> int:
+    def _buffer_refresh_from_pos(self) -> liczba_całkowita:
         """Return buffer position from which to rebuild content.
 
         Returns 0 (full rebuild) when no incremental position is known.
@@ -488,24 +488,24 @@ class Reader:
 
     def _build_source_lines(
         self,
-        offset: int,
-        first_lineno: int,
-    ) -> tuple[SourceLine, ...]:
-        if offset == len(self.buffer) and (offset > 0 or first_lineno > 0):
+        offset: liczba_całkowita,
+        first_lineno: liczba_całkowita,
+    ) -> krotka[SourceLine, ...]:
+        if offset == długość(self.buffer) and (offset > 0 or first_lineno > 0):
             return ()
 
         pos = self.pos - offset
         lines = "".join(self.buffer[offset:]).split("\n")
         cursor_found = False
         lines_beyond_cursor = 0
-        source_lines: list[SourceLine] = []
+        source_lines: lista[SourceLine] = []
         current_offset = offset
 
-        for line_index, line in enumerate(lines):
+        for line_index, line in wylicz(lines):
             lineno = first_lineno + line_index
-            has_newline = line_index < len(lines) - 1
-            line_len = len(line)
-            cursor_index: int | None = None
+            has_newline = line_index < długość(lines) - 1
+            line_len = długość(line)
+            cursor_index: liczba_całkowita | None = None
             if 0 <= pos <= line_len:
                 cursor_index = pos
                 self.lxy = pos, lineno
@@ -527,21 +527,21 @@ class Reader:
             pos -= line_len + 1
             current_offset += line_len + (1 if has_newline else 0)
 
-        return tuple(source_lines)
+        return krotka(source_lines)
 
     def _build_content_lines(
         self,
-        source_lines: tuple[SourceLine, ...],
+        source_lines: krotka[SourceLine, ...],
         *,
-        prompt_from_cache: bool,
-    ) -> tuple[ContentLine, ...]:
+        prompt_from_cache: logiczna,
+    ) -> krotka[ContentLine, ...]:
         if self.can_colorize:
-            colors = list(self.gen_colors(self.get_unicode()))
+            colors = lista(self.gen_colors(self.get_unicode()))
         else:
             colors = None
         trace("colors = {colors}", colors=colors)
 
-        content_lines: list[ContentLine] = []
+        content_lines: lista[ContentLine] = []
         for source_line in source_lines:
             if prompt_from_cache:
                 prompt_from_cache = False
@@ -559,19 +559,19 @@ class Reader:
                     ),
                 )
             )
-        return tuple(content_lines)
+        return krotka(content_lines)
 
     def _layout_content(
         self,
-        content_lines: tuple[ContentLine, ...],
-        offset: int,
+        content_lines: krotka[ContentLine, ...],
+        offset: liczba_całkowita,
     ) -> LayoutResult:
         return layout_content_lines(content_lines, self.console.width, offset)
 
     def _render_wrapped_rows(
         self,
-        wrapped_rows: tuple[WrappedRow, ...],
-    ) -> list[RenderLine]:
+        wrapped_rows: krotka[WrappedRow, ...],
+    ) -> lista[RenderLine]:
         return [
             self._render_line(
                 row.prompt_text,
@@ -581,46 +581,46 @@ class Reader:
             for row in wrapped_rows
         ]
 
-    def _render_message_lines(self) -> tuple[RenderLine, ...]:
+    def _render_message_lines(self) -> krotka[RenderLine, ...]:
         if not self.msg:
             return ()
         width = self.console.width
-        render_lines: list[RenderLine] = []
+        render_lines: lista[RenderLine] = []
         for message_line in self.msg.split("\n"):
             # If self.msg is larger than console width, make it fit.
             # TODO: try to split between words?
             if not message_line:
                 render_lines.append(RenderLine.from_rendered_text(""))
                 continue
-            for offset in range(0, len(message_line), width):
+            for offset in zakres(0, długość(message_line), width):
                 render_lines.append(
                     RenderLine.from_rendered_text(message_line[offset : offset + width])
                 )
-        return tuple(render_lines)
+        return krotka(render_lines)
 
-    def get_screen_overlays(self) -> tuple[ScreenOverlay, ...]:
+    def get_screen_overlays(self) -> krotka[ScreenOverlay, ...]:
         return ()
 
     def compose_rendered_screen(self, base_screen: RenderedScreen) -> RenderedScreen:
-        overlays = list(self.get_screen_overlays())
+        overlays = lista(self.get_screen_overlays())
         message_lines = self._render_message_lines()
         if message_lines:
-            overlays.append(ScreenOverlay(len(base_screen.lines), message_lines))
+            overlays.append(ScreenOverlay(długość(base_screen.lines), message_lines))
         if not overlays:
             return base_screen
-        return RenderedScreen(base_screen.lines, base_screen.cursor, tuple(overlays))
+        return RenderedScreen(base_screen.lines, base_screen.cursor, krotka(overlays))
 
-    _prompt_cell_cache: dict[PromptCellCacheKey, tuple[RenderCell, ...]] = field(
-        init=False, default_factory=dict, repr=False
+    _prompt_cell_cache: słownik[PromptCellCacheKey, krotka[RenderCell, ...]] = field(
+        init=False, default_factory=słownik, repr=False
     )
 
     def _render_line(
         self,
-        prefix: str,
-        fragments: tuple[ContentFragment, ...],
-        suffix: str = "",
+        prefix: tekst,
+        fragments: krotka[ContentFragment, ...],
+        suffix: tekst = "",
     ) -> RenderLine:
-        cells: list[RenderCell] = []
+        cells: lista[RenderCell] = []
         if prefix:
             cache_key = (prefix, self.can_colorize)
             cached = self._prompt_cell_cache.get(cache_key)
@@ -628,7 +628,7 @@ class Reader:
                 prompt_cells = RenderLine.from_rendered_text(prefix).cells
                 if self.can_colorize and prompt_cells and not ANSI_ESCAPE_SEQUENCE.search(prefix):
                     prompt_style = StyleRef.from_tag("prompt", THEME()["prompt"])
-                    prompt_cells = tuple(
+                    prompt_cells = krotka(
                         RenderCell(
                             cell.text,
                             cell.width,
@@ -648,8 +648,8 @@ class Reader:
             cells.extend(RenderLine.from_rendered_text(suffix).cells)
         return RenderLine.from_cells(cells)
 
-    @staticmethod
-    def process_prompt(prompt: str) -> tuple[str, int]:
+    @metoda_statyczna
+    def process_prompt(prompt: tekst) -> krotka[tekst, liczba_całkowita]:
         r"""Return a tuple with the prompt string and its visible length.
 
         The prompt string has the zero-width brackets recognized by shells
@@ -659,7 +659,7 @@ class Reader:
         prompt_content = build_prompt_content(prompt)
         return prompt_content.text, prompt_content.width
 
-    def bow(self, p: int | None = None) -> int:
+    def bow(self, p: liczba_całkowita | None = None) -> liczba_całkowita:
         """Return the 0-based index of the word break preceding p most
         immediately.
 
@@ -676,7 +676,7 @@ class Reader:
             p -= 1
         return p + 1
 
-    def eow(self, p: int | None = None) -> int:
+    def eow(self, p: liczba_całkowita | None = None) -> liczba_całkowita:
         """Return the 0-based index of the word break following p most
         immediately.
 
@@ -686,13 +686,13 @@ class Reader:
             p = self.pos
         st = self.syntax_table
         b = self.buffer
-        while p < len(b) and st.get(b[p], SYNTAX_WORD) != SYNTAX_WORD:
+        while p < długość(b) and st.get(b[p], SYNTAX_WORD) != SYNTAX_WORD:
             p += 1
-        while p < len(b) and st.get(b[p], SYNTAX_WORD) == SYNTAX_WORD:
+        while p < długość(b) and st.get(b[p], SYNTAX_WORD) == SYNTAX_WORD:
             p += 1
         return p
 
-    def bol(self, p: int | None = None) -> int:
+    def bol(self, p: liczba_całkowita | None = None) -> liczba_całkowita:
         """Return the 0-based index of the line break preceding p most
         immediately.
 
@@ -705,7 +705,7 @@ class Reader:
             p -= 1
         return p + 1
 
-    def eol(self, p: int | None = None) -> int:
+    def eol(self, p: liczba_całkowita | None = None) -> liczba_całkowita:
         """Return the 0-based index of the line break following p most
         immediately.
 
@@ -713,18 +713,18 @@ class Reader:
         if p is None:
             p = self.pos
         b = self.buffer
-        while p < len(b) and b[p] != "\n":
+        while p < długość(b) and b[p] != "\n":
             p += 1
         return p
 
-    def max_column(self, y: int) -> int:
+    def max_column(self, y: liczba_całkowita) -> liczba_całkowita:
         """Return the last x-offset for line y"""
         return self.layout.max_column(y)
 
-    def max_row(self) -> int:
+    def max_row(self) -> liczba_całkowita:
         return self.layout.max_row()
 
-    def get_arg(self, default: int = 1) -> int:
+    def get_arg(self, default: liczba_całkowita = 1) -> liczba_całkowita:
         """Return any prefix argument that the user has supplied,
         returning 'default' if there is None.  Defaults to 1.
         """
@@ -732,7 +732,7 @@ class Reader:
             return default
         return self.arg
 
-    def get_prompt(self, lineno: int, cursor_on_line: bool) -> str:
+    def get_prompt(self, lineno: liczba_całkowita, cursor_on_line: logiczna) -> tekst:
         """Return what should be in the left-hand margin for line
         'lineno'."""
         if self.arg is not None and cursor_on_line:
@@ -757,26 +757,26 @@ class Reader:
     def pop_input_trans(self) -> None:
         self.input_trans = self.input_trans_stack.pop()
 
-    def setpos_from_xy(self, x: int, y: int) -> None:
+    def setpos_from_xy(self, x: liczba_całkowita, y: liczba_całkowita) -> None:
         """Set pos according to coordinates x, y"""
         self.pos = self.layout.xy_to_pos(x, y)
 
     def pos2xy(self) -> CursorXY:
         """Return the x, y coordinates of position 'pos'."""
-        assert 0 <= self.pos <= len(self.buffer)
+        assert 0 <= self.pos <= długość(self.buffer)
         return self.layout.pos_to_xy(self.pos)
 
-    def insert(self, text: str | list[str]) -> None:
+    def insert(self, text: tekst | lista[tekst]) -> None:
         """Insert 'text' at the insertion point."""
         start = self.pos
-        self.buffer[self.pos : self.pos] = list(text)
-        self.pos += len(text)
+        self.buffer[self.pos : self.pos] = lista(text)
+        self.pos += długość(text)
         self.invalidate_buffer(start)
 
     def invalidate_cursor(self) -> None:
         self.invalidation = self.invalidation.with_cursor()
 
-    def invalidate_buffer(self, from_pos: int) -> None:
+    def invalidate_buffer(self, from_pos: liczba_całkowita) -> None:
         self.invalidation = self.invalidation.with_buffer(from_pos)
 
     def invalidate_prompt(self) -> None:
@@ -810,7 +810,7 @@ class Reader:
 
     def after_command(self, cmd: Command) -> None:
         """This function is called to allow post command cleanup."""
-        if getattr(cmd, "kills_digit_arg", True):
+        if pobierz_atrybut(cmd, "kills_digit_arg", True):
             if self.arg is not None:
                 self.invalidate_prompt()
             self.arg = None
@@ -834,7 +834,7 @@ class Reader:
             base_screen = self.calc_screen()
             self.rendered_screen = self.compose_rendered_screen(base_screen)
             self.invalidation = RefreshInvalidation.empty()
-        except BaseException:
+        except BłądPodstawowy:
             self.restore()
             raise
 
@@ -842,10 +842,10 @@ class Reader:
             cmd = self.scheduled_commands.pop()
             self.do_cmd((cmd, []))
 
-    def last_command_is(self, cls: CommandClass) -> bool:
+    def last_command_is(self, cls: CommandClass) -> logiczna:
         if not self.last_command:
             return False
-        return issubclass(cls, self.last_command)
+        return jest_podklasą(cls, self.last_command)
 
     def restore(self) -> None:
         """Clean up after a run."""
@@ -854,13 +854,13 @@ class Reader:
     @contextmanager
     def suspend(self) -> SimpleContextManager:
         """A context manager to delegate to another reader."""
-        prev_state = {f.name: getattr(self, f.name) for f in fields(self)}
+        prev_state = {f.name: pobierz_atrybut(self, f.name) for f in fields(self)}
         try:
             self.restore()
             yield
         finally:
             for arg in ("msg", "ps1", "ps2", "ps3", "ps4", "paste_mode"):
-                setattr(self, arg, prev_state[arg])
+                ustaw_atrybut(self, arg, prev_state[arg])
             self.prepare()
 
     @contextmanager
@@ -876,7 +876,7 @@ class Reader:
         """Called when a command signals that we're finished."""
         pass
 
-    def error(self, msg: str = "none") -> None:
+    def error(self, msg: tekst = "none") -> None:
         self.msg = "! " + msg + " "
         self.invalidate_message()
         self.console.beep()
@@ -899,7 +899,7 @@ class Reader:
             "reader.refresh cursor={cursor} lines={lines} "
             "dims=({width},{height}) invalidation={invalidation}",
             cursor=self.cxy,
-            lines=len(rendered_screen.composed_lines),
+            lines=długość(rendered_screen.composed_lines),
             width=self.console.width,
             height=self.console.height,
             invalidation=self.invalidation,
@@ -913,9 +913,9 @@ class Reader:
         of single-character strings."""
 
         trace("received command {cmd}", cmd=cmd)
-        if isinstance(cmd[0], str):
+        if jest_instancją(cmd[0], tekst):
             command_type = self.commands.get(cmd[0], commands.invalid_command)
-        elif isinstance(cmd[0], type):
+        elif jest_instancją(cmd[0], rodzaj):
             command_type = cmd[0]
         else:
             return  # nothing to do
@@ -934,7 +934,7 @@ class Reader:
         if command_type is not commands.digit_arg:
             self.last_command = command_type
 
-        self.finished = bool(command.finish)
+        self.finished = logiczna(command.finish)
         if self.finished:
             self.console.finish()
             self.finish()
@@ -947,17 +947,17 @@ class Reader:
         if threading_hook is not None:
             try:
                 threading_hook()
-            except Exception:
+            except Wyjątek:
                 pass
 
         input_hook = self.console.input_hook
         if input_hook:
             try:
                 input_hook()
-            except Exception:
+            except Wyjątek:
                 pass
 
-    def handle1(self, block: bool = True) -> bool:
+    def handle1(self, block: logiczna = True) -> logiczna:
         """Handle a single event.  Wait as long as it takes if block
         is true (the default), otherwise return False if no event is
         pending."""
@@ -1004,11 +1004,11 @@ class Reader:
             self.do_cmd(cmd)
             return True
 
-    def push_char(self, char: int | bytes) -> None:
+    def push_char(self, char: liczba_całkowita | bajty) -> None:
         self.console.push_char(char)
         self.handle1(block=False)
 
-    def readline(self, startup_hook: Callback | None = None) -> str:
+    def readline(self, startup_hook: Callback | None = None) -> tekst:
         """Read a line.  The implementation of this method also shows
         how to drive Reader if you want more control over the event
         loop."""
@@ -1030,6 +1030,6 @@ class Reader:
             self.keymap, invalid_cls="invalid-key", character_cls="self-insert"
         )
 
-    def get_unicode(self) -> str:
+    def get_unicode(self) -> tekst:
         """Return the current buffer as a unicode string."""
         return "".join(self.buffer)

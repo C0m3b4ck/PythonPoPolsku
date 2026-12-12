@@ -48,11 +48,11 @@ def transform_children(child_dict, modname=None):
     obs = []  # Use list since values should already be sorted.
     for key, obj in child_dict.items():
         if modname is None or obj.module == modname:
-            if hasattr(obj, 'super') and obj.super and obj.name == key:
+            if ma_atrybut(obj, 'super') and obj.super and obj.name == key:
                 # If obj.name != key, it has already been suffixed.
                 supers = []
                 for sup in obj.super:
-                    if isinstance(sup, str):
+                    if jest_instancją(sup, tekst):
                         sname = sup
                     else:
                         sname = sup.name
@@ -188,7 +188,7 @@ class ModuleBrowserTreeItem(TreeItem):
         name, _ = os.path.splitext(base)
         try:
             tree = pyclbr.readmodule_ex(name, [dir] + sys.path)
-        except ImportError:
+        except BłądImportu:
             return []
         return transform_children(tree, name)
 
@@ -203,7 +203,7 @@ class ChildBrowserTreeItem(TreeItem):
         "Create a TreeItem for a pyclbr class/function object."
         self.obj = obj
         self.name = obj.name
-        self.isfunction = isinstance(obj, pyclbr.Function)
+        self.isfunction = jest_instancją(obj, pyclbr.Function)
 
     def GetText(self):
         "Return the name of the function/class to display."
@@ -234,12 +234,12 @@ class ChildBrowserTreeItem(TreeItem):
         try:
             edit = file_open(self.obj.file)
             edit.gotoline(self.obj.lineno)
-        except (OSError, AttributeError):
+        except (BłądSystemuOperacyjnego, BłądAtrybutu):
             pass
 
 
 def _module_browser(parent): # htest #
-    if len(sys.argv) > 1:  # If pass file on command line.
+    if długość(sys.argv) > 1:  # If pass file on command line.
         file = sys.argv[1]
     else:
         file = __file__
@@ -252,7 +252,7 @@ def _module_browser(parent): # htest #
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 1:  # If pass file on command line, unittest fails.
+    if długość(sys.argv) == 1:  # If pass file on command line, unittest fails.
         from unittest import main
         main('idlelib.idle_test.test_browser', verbosity=2, exit=False)
 

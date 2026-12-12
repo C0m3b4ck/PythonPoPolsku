@@ -25,7 +25,7 @@ class TestMiscellaneous(unittest.TestCase):
             file_path = Path(tmp_dir_path) / "test.toml"
             file_path.write_text(content)
 
-            with open(file_path, "rb") as bin_f:
+            with otwórz(file_path, "rb") as bin_f:
                 actual = tomllib.load(bin_f)
         self.assertEqual(actual, expected)
 
@@ -35,8 +35,8 @@ class TestMiscellaneous(unittest.TestCase):
             file_path = Path(tmp_dir_path) / "test.toml"
             file_path.write_text(content)
 
-            with open(file_path, "r") as txt_f:
-                with self.assertRaises(TypeError):
+            with otwórz(file_path, "r") as txt_f:
+                with self.assertRaises(BłądTypu):
                     tomllib.load(txt_f)  # type: ignore[arg-type]
 
     def test_parse_float(self):
@@ -127,7 +127,7 @@ class TestMiscellaneous(unittest.TestCase):
         nest_count = tomllib._parser.MAX_KEY_PARTS + 2
         nested_key_toml = "a." * nest_count + "a = 1"
         with self.assertRaisesRegex(
-            RecursionError,
+            BłądRekurencji,
             r"TOML key has more than the allowed [0-9]+ parts",
         ):
             tomllib.loads(nested_key_toml)

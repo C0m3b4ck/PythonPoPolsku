@@ -85,7 +85,7 @@ try:
             _release_lock()
 
     _lock = _Lock()
-except ImportError:
+except BłądImportu:
     _warnings_defaults = False
 
 

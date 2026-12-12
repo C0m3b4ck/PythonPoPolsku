@@ -20,7 +20,7 @@ def randomize( branchlist, angledist, sizedist ):
                      for angle, sizefactor in branchlist ]
 
 def randomfd( t, distance, parts, angledist ):
-    for i in range(parts):
+    for i in zakres(parts):
         t.left(symRandom(angledist))
         t.forward( (1.0 * distance)/parts )
 
@@ -30,7 +30,7 @@ def tree(tlist, size, level, widthfactor, branchlists, angledist=10, sizedist=5)
     if level > 0:
         lst = []
         brs = []
-        for t, branchlist in list(zip(tlist,branchlists)):
+        for t, branchlist in lista(spakuj(tlist,branchlists)):
             t.pensize( size * widthfactor )
             t.pencolor( 255 - (180 - 11 * level + symRandom(15)),
                         180 - 11 * level + symRandom(15),

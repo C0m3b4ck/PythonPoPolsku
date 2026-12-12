@@ -41,9 +41,9 @@ def find_lib(name):
     for dylib in possible:
         try:
             return os.path.realpath(dyld_find(dylib))
-        except ValueError:
+        except BłądWartości:
             pass
-    raise ValueError("%s not found" % (name,))
+    raise BłądWartości("%s not found" % (name,))
 
 
 def d(location=None, name=None, shortname=None, version=None, suffix=None):
@@ -113,10 +113,10 @@ class TestModule(unittest.TestCase):
         import ctypes.macholib
 
         with self.assertWarnsRegex(
-            DeprecationWarning,
+            OstrzeżeniePrzestarzenia,
             "'__version__' is deprecated and slated for removal in Python 3.20",
         ) as cm:
-            getattr(ctypes.macholib, "__version__")
+            pobierz_atrybut(ctypes.macholib, "__version__")
         self.assertEqual(cm.filename, __file__)
 
 

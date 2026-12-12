@@ -1,7 +1,7 @@
 """Common code between queues and channels."""
 
 
-class ItemInterpreterDestroyed(Exception):
+class ItemInterpreterDestroyed(Wyjątek):
     """Raised when trying to get an item whose interpreter was destroyed."""
 
 
@@ -14,17 +14,17 @@ class classonly:
 
     def __init__(self, value):
         self.value = value
-        self.getter = classmethod(value).__get__
+        self.getter = metoda_klasowa(value).__get__
         self.name = None
 
     def __set_name__(self, cls, name):
         if self.name is not None:
-            raise TypeError('already used')
+            raise BłądTypu('already used')
         self.name = name
 
     def __get__(self, obj, cls):
         if obj is not None:
-            raise AttributeError(self.name)
+            raise BłądAtrybutu(self.name)
         # called on the class
         return self.getter(None, cls)
 
@@ -47,7 +47,7 @@ class UnboundItem:
             ).replace(
                 'cross-interpreter', kind,
             )
-        subclass = type(
+        subclass = rodzaj(
             f'Unbound{kind.capitalize()}Item',
             (cls,),
             {
@@ -56,22 +56,22 @@ class UnboundItem:
                 "__doc__": doc,
             },
         )
-        return object.__new__(subclass)
+        return obiekt.__new__(subclass)
 
     _MODULE = __name__
     _NAME = 'UNBOUND'
 
     def __new__(cls):
-        raise Exception(f'use {cls._MODULE}.{cls._NAME}')
+        raise Wyjątek(f'use {cls._MODULE}.{cls._NAME}')
 
     def __repr__(self):
         return f'{self._MODULE}.{self._NAME}'
 #        return f'interpreters._queues.UNBOUND'
 
 
-UNBOUND = object.__new__(UnboundItem)
-UNBOUND_ERROR = object()
-UNBOUND_REMOVE = object()
+UNBOUND = obiekt.__new__(UnboundItem)
+UNBOUND_ERROR = obiekt()
+UNBOUND_REMOVE = obiekt()
 
 _UNBOUND_CONSTANT_TO_FLAG = {
     UNBOUND_REMOVE: 1,
@@ -86,22 +86,22 @@ def serialize_unbound(unbound):
     op = unbound
     try:
         flag = _UNBOUND_CONSTANT_TO_FLAG[op]
-    except KeyError:
-        raise NotImplementedError(f'unsupported unbound replacement op {op!r}')
+    except BłądKlucza:
+        raise BłądNiezaimplementowania(f'unsupported unbound replacement op {op!r}')
     return flag,
 
 
 def resolve_unbound(flag, exctype_destroyed):
     try:
         op = _UNBOUND_FLAG_TO_CONSTANT[flag]
-    except KeyError:
-        raise NotImplementedError(f'unsupported unbound replacement op {flag!r}')
+    except BłądKlucza:
+        raise BłądNiezaimplementowania(f'unsupported unbound replacement op {flag!r}')
     if op is UNBOUND_REMOVE:
         # "remove" not possible here
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
     elif op is UNBOUND_ERROR:
         raise exctype_destroyed("item's original interpreter destroyed")
     elif op is UNBOUND:
         return UNBOUND
     else:
-        raise NotImplementedError(repr(op))
+        raise BłądNiezaimplementowania(reprezentacja(op))

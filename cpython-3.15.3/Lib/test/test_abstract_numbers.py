@@ -9,14 +9,14 @@ from numbers import Complex, Real, Rational, Integral, Number
 
 def concretize(cls):
     def not_implemented(*args, **kwargs):
-        raise NotImplementedError()
+        raise BłądNiezaimplementowania()
 
-    for name in dir(cls):
+    for name in spis_atrybutów(cls):
         try:
-            value = getattr(cls, name)
+            value = pobierz_atrybut(cls, name)
             if value.__isabstractmethod__:
-                setattr(cls, name, not_implemented)
-        except AttributeError:
+                ustaw_atrybut(cls, name, not_implemented)
+        except BłądAtrybutu:
             pass
     abc.update_abstractmethods(cls)
     return cls
@@ -24,46 +24,46 @@ def concretize(cls):
 
 class TestNumbers(unittest.TestCase):
     def test_int(self):
-        self.assertIsSubclass(int, Integral)
-        self.assertIsSubclass(int, Rational)
-        self.assertIsSubclass(int, Real)
-        self.assertIsSubclass(int, Complex)
-        self.assertIsSubclass(int, Number)
+        self.assertIsSubclass(liczba_całkowita, Integral)
+        self.assertIsSubclass(liczba_całkowita, Rational)
+        self.assertIsSubclass(liczba_całkowita, Real)
+        self.assertIsSubclass(liczba_całkowita, Complex)
+        self.assertIsSubclass(liczba_całkowita, Number)
 
-        self.assertEqual(7, int(7).real)
-        self.assertEqual(0, int(7).imag)
-        self.assertEqual(7, int(7).conjugate())
-        self.assertEqual(-7, int(-7).conjugate())
-        self.assertEqual(7, int(7).numerator)
-        self.assertEqual(1, int(7).denominator)
+        self.assertEqual(7, liczba_całkowita(7).real)
+        self.assertEqual(0, liczba_całkowita(7).imag)
+        self.assertEqual(7, liczba_całkowita(7).conjugate())
+        self.assertEqual(-7, liczba_całkowita(-7).conjugate())
+        self.assertEqual(7, liczba_całkowita(7).numerator)
+        self.assertEqual(1, liczba_całkowita(7).denominator)
 
     def test_float(self):
-        self.assertNotIsSubclass(float, Integral)
-        self.assertNotIsSubclass(float, Rational)
-        self.assertIsSubclass(float, Real)
-        self.assertIsSubclass(float, Complex)
-        self.assertIsSubclass(float, Number)
+        self.assertNotIsSubclass(liczba_zmiennoprzecinkowa, Integral)
+        self.assertNotIsSubclass(liczba_zmiennoprzecinkowa, Rational)
+        self.assertIsSubclass(liczba_zmiennoprzecinkowa, Real)
+        self.assertIsSubclass(liczba_zmiennoprzecinkowa, Complex)
+        self.assertIsSubclass(liczba_zmiennoprzecinkowa, Number)
 
-        self.assertEqual(7.3, float(7.3).real)
-        self.assertEqual(0, float(7.3).imag)
-        self.assertEqual(7.3, float(7.3).conjugate())
-        self.assertEqual(-7.3, float(-7.3).conjugate())
+        self.assertEqual(7.3, liczba_zmiennoprzecinkowa(7.3).real)
+        self.assertEqual(0, liczba_zmiennoprzecinkowa(7.3).imag)
+        self.assertEqual(7.3, liczba_zmiennoprzecinkowa(7.3).conjugate())
+        self.assertEqual(-7.3, liczba_zmiennoprzecinkowa(-7.3).conjugate())
 
     def test_complex(self):
-        self.assertNotIsSubclass(complex, Integral)
-        self.assertNotIsSubclass(complex, Rational)
-        self.assertNotIsSubclass(complex, Real)
-        self.assertIsSubclass(complex, Complex)
-        self.assertIsSubclass(complex, Number)
+        self.assertNotIsSubclass(liczba_zespolona, Integral)
+        self.assertNotIsSubclass(liczba_zespolona, Rational)
+        self.assertNotIsSubclass(liczba_zespolona, Real)
+        self.assertIsSubclass(liczba_zespolona, Complex)
+        self.assertIsSubclass(liczba_zespolona, Number)
 
-        c1, c2 = complex(3, 2), complex(4,1)
+        c1, c2 = liczba_zespolona(3, 2), liczba_zespolona(4,1)
         # XXX: This is not ideal, but see the comment in math_trunc().
-        self.assertRaises(TypeError, math.trunc, c1)
-        self.assertRaises(TypeError, operator.mod, c1, c2)
-        self.assertRaises(TypeError, divmod, c1, c2)
-        self.assertRaises(TypeError, operator.floordiv, c1, c2)
-        self.assertRaises(TypeError, float, c1)
-        self.assertRaises(TypeError, int, c1)
+        self.assertRaises(BłądTypu, math.trunc, c1)
+        self.assertRaises(BłądTypu, operator.mod, c1, c2)
+        self.assertRaises(BłądTypu, dziel_i_reszta, c1, c2)
+        self.assertRaises(BłądTypu, operator.floordiv, c1, c2)
+        self.assertRaises(BłądTypu, liczba_zmiennoprzecinkowa, c1)
+        self.assertRaises(BłądTypu, liczba_całkowita, c1)
 
 
 class TestNumbersDefaultMethods(unittest.TestCase):
@@ -74,40 +74,40 @@ class TestNumbersDefaultMethods(unittest.TestCase):
                 self.r = real
                 self.i = imag
 
-            @property
+            @właściwość
             def real(self):
                 return self.r
 
-            @property
+            @właściwość
             def imag(self):
                 return self.i
 
             def __add__(self, other):
-                if isinstance(other, Complex):
+                if jest_instancją(other, Complex):
                     return MyComplex(self.imag + other.imag,
                                      self.real + other.real)
-                raise NotImplementedError
+                raise BłądNiezaimplementowania
 
             def __neg__(self):
                 return MyComplex(-self.real, -self.imag)
 
             def __eq__(self, other):
-                if isinstance(other, Complex):
+                if jest_instancją(other, Complex):
                     return self.imag == other.imag and self.real == other.real
-                if isinstance(other, Number):
+                if jest_instancją(other, Number):
                     return self.imag == 0 and self.real == other.real
 
         # test __bool__
-        self.assertTrue(bool(MyComplex(1, 1)))
-        self.assertTrue(bool(MyComplex(0, 1)))
-        self.assertTrue(bool(MyComplex(1, 0)))
-        self.assertFalse(bool(MyComplex(0, 0)))
+        self.assertTrue(logiczna(MyComplex(1, 1)))
+        self.assertTrue(logiczna(MyComplex(0, 1)))
+        self.assertTrue(logiczna(MyComplex(1, 0)))
+        self.assertFalse(logiczna(MyComplex(0, 0)))
 
         # test __sub__
-        self.assertEqual(MyComplex(2, 3) - complex(1, 2), MyComplex(1, 1))
+        self.assertEqual(MyComplex(2, 3) - liczba_zespolona(1, 2), MyComplex(1, 1))
 
         # test __rsub__
-        self.assertEqual(complex(2, 3) - MyComplex(1, 2), MyComplex(1, 1))
+        self.assertEqual(liczba_zespolona(2, 3) - MyComplex(1, 2), MyComplex(1, 1))
 
     def test_real(self):
         @concretize
@@ -119,7 +119,7 @@ class TestNumbersDefaultMethods(unittest.TestCase):
                 return self.n
 
             def __float__(self):
-                return float(self.n)
+                return liczba_zmiennoprzecinkowa(self.n)
 
             def __floordiv__(self, other):
                 return self.n // other
@@ -134,13 +134,13 @@ class TestNumbersDefaultMethods(unittest.TestCase):
                 return other % self.n
 
         # test __divmod__
-        self.assertEqual(divmod(MyReal(3), 2), (1, 1))
+        self.assertEqual(dziel_i_reszta(MyReal(3), 2), (1, 1))
 
         # test __rdivmod__
-        self.assertEqual(divmod(3, MyReal(2)), (1, 1))
+        self.assertEqual(dziel_i_reszta(3, MyReal(2)), (1, 1))
 
         # test __complex__
-        self.assertEqual(complex(MyReal(1)), 1+0j)
+        self.assertEqual(liczba_zespolona(MyReal(1)), 1+0j)
 
         # test real
         self.assertEqual(MyReal(3).real, 3)
@@ -159,16 +159,16 @@ class TestNumbersDefaultMethods(unittest.TestCase):
                 self.n = numerator
                 self.d = denominator
 
-            @property
+            @właściwość
             def numerator(self):
                 return self.n
 
-            @property
+            @właściwość
             def denominator(self):
                 return self.d
 
         # test__float__
-        self.assertEqual(float(MyRational(5, 2)), 2.5)
+        self.assertEqual(liczba_zmiennoprzecinkowa(MyRational(5, 2)), 2.5)
 
 
     def test_integral(self):
@@ -187,7 +187,7 @@ class TestNumbersDefaultMethods(unittest.TestCase):
         self.assertEqual(operator.index(MyIntegral(123)), 123)
 
         # test __float__
-        self.assertEqual(float(MyIntegral(123)), 123.0)
+        self.assertEqual(liczba_zmiennoprzecinkowa(MyIntegral(123)), 123.0)
 
         # test numerator
         self.assertEqual(MyIntegral(123).numerator, 123)

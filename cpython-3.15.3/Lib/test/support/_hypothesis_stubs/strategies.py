@@ -5,7 +5,7 @@ from ._helpers import StubClass, stub_factory
 
 class StubStrategy(StubClass):
     def __make_trailing_repr(self, transformation_name, func):
-        func_name = func.__name__ or repr(func)
+        func_name = func.__name__ or reprezentacja(func)
         return f"{self!r}.{transformation_name}({func_name})"
 
     def map(self, pack):
@@ -67,7 +67,7 @@ _STRATEGIES = {
     "uuids",
 }
 
-__all__ = sorted(_STRATEGIES)
+__all__ = posortuj(_STRATEGIES)
 
 
 def composite(f):
@@ -82,7 +82,7 @@ def composite(f):
 
 def __getattr__(name):
     if name not in _STRATEGIES:
-        raise AttributeError(f"Unknown attribute {name}")
+        raise BłądAtrybutu(f"Unknown attribute {name}")
 
     return stub_factory(StubStrategy, f"hypothesis.strategies.{name}")
 

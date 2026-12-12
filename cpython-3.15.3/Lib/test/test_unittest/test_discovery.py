@@ -39,7 +39,7 @@ class TestDiscovery(unittest.TestCase):
             # asserts are off
             return
 
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             loader._get_name_from_path('/bar/baz.py')
 
     def test_find_tests(self):
@@ -83,7 +83,7 @@ class TestDiscovery(unittest.TestCase):
 
         top_level = os.path.abspath('/foo')
         loader._top_level_dir = top_level
-        suite = list(loader._find_tests(top_level, 'test*.py'))
+        suite = lista(loader._find_tests(top_level, 'test*.py'))
 
         # The test suites found should be sorted alphabetically for reliable
         # execution order.
@@ -129,7 +129,7 @@ class TestDiscovery(unittest.TestCase):
 
         top_level = os.path.abspath('/foo')
         loader._top_level_dir = top_level
-        suite = list(loader._find_tests(top_level, 'test*.py'))
+        suite = lista(loader._find_tests(top_level, 'test*.py'))
 
         self.assertEqual(suite, [])
 
@@ -157,7 +157,7 @@ class TestDiscovery(unittest.TestCase):
         os.path.isfile = lambda path: os.path.basename(path) not in directories
         self.addCleanup(restore_isfile)
 
-        class Module(object):
+        class Module(obiekt):
             paths = []
             load_tests_args = []
 
@@ -185,7 +185,7 @@ class TestDiscovery(unittest.TestCase):
         loader._top_level_dir = '/foo'
         # this time no '.py' on the pattern so that it can match
         # a test package
-        suite = list(loader._find_tests('/foo', 'test*'))
+        suite = lista(loader._find_tests('/foo', 'test*'))
 
         # We should have loaded tests from the a_directory and test_directory2
         # directly and via load_tests for the test_directory package, which
@@ -231,7 +231,7 @@ class TestDiscovery(unittest.TestCase):
         os.path.isfile = lambda path: os.path.basename(path) not in directories
         self.addCleanup(restore_isfile)
 
-        class Module(object):
+        class Module(obiekt):
             paths = []
             load_tests_args = []
 
@@ -259,7 +259,7 @@ class TestDiscovery(unittest.TestCase):
         loader._top_level_dir = '/foo'
         # this time no '.py' on the pattern so that it can match
         # a test package
-        suite = list(loader._find_tests('/foo', 'test*.py'))
+        suite = lista(loader._find_tests('/foo', 'test*.py'))
 
         # We should have loaded tests from the a_directory and test_directory2
         # directly and via load_tests for the test_directory package, which
@@ -311,12 +311,12 @@ class TestDiscovery(unittest.TestCase):
         vfs = {abspath('/foo'): ['my_package'],
                abspath('/foo/my_package'): ['__init__.py', 'test_module.py']}
         def list_dir(path):
-            return list(vfs[path])
+            return lista(vfs[path])
         os.listdir = list_dir
         os.path.isdir = lambda path: not path.endswith('.py')
         os.path.isfile = lambda path: path.endswith('.py')
 
-        class Module(object):
+        class Module(obiekt):
             paths = []
             load_tests_args = []
 
@@ -349,7 +349,7 @@ class TestDiscovery(unittest.TestCase):
         loader._top_level_dir = abspath('/foo')
         # this time no '.py' on the pattern so that it can match
         # a test package
-        suite = list(loader._find_tests(abspath('/foo'), 'test*.py'))
+        suite = lista(loader._find_tests(abspath('/foo'), 'test*.py'))
 
         # We should have loaded tests from both my_package and
         # my_package.test_module, and also run the load_tests hook in both.
@@ -383,7 +383,7 @@ class TestDiscovery(unittest.TestCase):
         self.addCleanup(restore_path)
 
         full_path = os.path.abspath(os.path.normpath('/foo'))
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             loader.discover('/foo/bar', top_level_dir='/foo')
 
         self.assertEqual(loader._top_level_dir, full_path)
@@ -401,7 +401,7 @@ class TestDiscovery(unittest.TestCase):
             _find_tests_args.append((start_dir, pattern))
             return ['tests']
         loader._find_tests = _find_tests
-        loader.suiteClass = str
+        loader.suiteClass = tekst
 
         suite = loader.discover('/foo/bar/baz', 'pattern', '/foo/bar')
 
@@ -425,7 +425,7 @@ class TestDiscovery(unittest.TestCase):
         os.path.isfile = lambda path: True
         os.path.isdir = lambda path: True
         loader = unittest.TestLoader()
-        loader.suiteClass = str
+        loader.suiteClass = tekst
         dir = '/foo/bar'
         top_level_dir = '/foo'
 
@@ -448,16 +448,16 @@ class TestDiscovery(unittest.TestCase):
         vfs = {abspath('/toplevel'): ['startdir'],
                abspath('/toplevel/startdir'): ['__init__.py']}
         def list_dir(path):
-            return list(vfs[path])
-        self.addCleanup(setattr, os, 'listdir', os.listdir)
+            return lista(vfs[path])
+        self.addCleanup(ustaw_atrybut, os, 'listdir', os.listdir)
         os.listdir = list_dir
-        self.addCleanup(setattr, os.path, 'isfile', os.path.isfile)
+        self.addCleanup(ustaw_atrybut, os.path, 'isfile', os.path.isfile)
         os.path.isfile = lambda path: path.endswith('.py')
-        self.addCleanup(setattr, os.path, 'isdir', os.path.isdir)
+        self.addCleanup(ustaw_atrybut, os.path, 'isdir', os.path.isdir)
         os.path.isdir = lambda path: not path.endswith('.py')
         self.addCleanup(sys.path.remove, abspath('/toplevel'))
 
-        class Module(object):
+        class Module(obiekt):
             paths = []
             load_tests_args = []
 
@@ -494,12 +494,12 @@ class TestDiscovery(unittest.TestCase):
         self.addCleanup(restore)
 
     def setup_import_issue_package_tests(self, vfs):
-        self.addCleanup(setattr, os, 'listdir', os.listdir)
-        self.addCleanup(setattr, os.path, 'isfile', os.path.isfile)
-        self.addCleanup(setattr, os.path, 'isdir', os.path.isdir)
-        self.addCleanup(sys.path.__setitem__, slice(None), list(sys.path))
+        self.addCleanup(ustaw_atrybut, os, 'listdir', os.listdir)
+        self.addCleanup(ustaw_atrybut, os.path, 'isfile', os.path.isfile)
+        self.addCleanup(ustaw_atrybut, os.path, 'isdir', os.path.isdir)
+        self.addCleanup(sys.path.__setitem__, wycinek(None), lista(sys.path))
         def list_dir(path):
-            return list(vfs[path])
+            return lista(vfs[path])
         os.listdir = list_dir
         os.path.isdir = lambda path: not path.endswith('.py')
         os.path.isfile = lambda path: path.endswith('.py')
@@ -514,14 +514,14 @@ class TestDiscovery(unittest.TestCase):
         self.assertEqual(suite.countTestCases(), 1)
         # Errors loading the suite are also captured for introspection.
         self.assertNotEqual([], loader.errors)
-        self.assertEqual(1, len(loader.errors))
+        self.assertEqual(1, długość(loader.errors))
         error = loader.errors[0]
         self.assertTrue(
             'Failed to import test module: test_this_does_not_exist' in error,
             'missing error string in %r' % error)
-        test = list(list(suite)[0])[0] # extract test from suite
+        test = lista(lista(suite)[0])[0] # extract test from suite
 
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             test.test_this_does_not_exist()
 
     def test_discover_with_init_modules_that_fail_to_import(self):
@@ -531,7 +531,7 @@ class TestDiscovery(unittest.TestCase):
         import_calls = []
         def _get_module_from_name(name):
             import_calls.append(name)
-            raise ImportError("Cannot import Name")
+            raise BłądImportu("Cannot import Name")
         loader = unittest.TestLoader()
         loader._get_module_from_name = _get_module_from_name
         suite = loader.discover(abspath('/foo'))
@@ -540,18 +540,18 @@ class TestDiscovery(unittest.TestCase):
         self.assertEqual(suite.countTestCases(), 1)
         # Errors loading the suite are also captured for introspection.
         self.assertNotEqual([], loader.errors)
-        self.assertEqual(1, len(loader.errors))
+        self.assertEqual(1, długość(loader.errors))
         error = loader.errors[0]
         self.assertTrue(
             'Failed to import test module: my_package' in error,
             'missing error string in %r' % error)
-        test = list(list(suite)[0])[0] # extract test from suite
-        with self.assertRaises(ImportError):
+        test = lista(lista(suite)[0])[0] # extract test from suite
+        with self.assertRaises(BłądImportu):
             test.my_package()
         self.assertEqual(import_calls, ['my_package'])
 
         # Check picklability
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             pickle.loads(pickle.dumps(test, proto))
 
     def test_discover_with_module_that_raises_SkipTest_on_import(self):
@@ -571,10 +571,10 @@ class TestDiscovery(unittest.TestCase):
 
         result = unittest.TestResult()
         suite.run(result)
-        self.assertEqual(len(result.skipped), 1)
+        self.assertEqual(długość(result.skipped), 1)
 
         # Check picklability
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             pickle.loads(pickle.dumps(suite, proto))
 
     def test_discover_with_init_module_that_raises_SkipTest_on_import(self):
@@ -596,12 +596,12 @@ class TestDiscovery(unittest.TestCase):
         self.assertEqual(suite.countTestCases(), 1)
         result = unittest.TestResult()
         suite.run(result)
-        self.assertEqual(len(result.skipped), 1)
+        self.assertEqual(długość(result.skipped), 1)
         self.assertEqual(result.testsRun, 1)
         self.assertEqual(import_calls, ['my_package'])
 
         # Check picklability
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             pickle.loads(pickle.dumps(suite, proto))
 
     def test_command_line_handling_parseArgs(self):
@@ -646,7 +646,7 @@ class TestDiscovery(unittest.TestCase):
         program.testLoader = None
 
         with support.captured_stderr() as stderr, \
-             self.assertRaises(SystemExit) as cm:
+             self.assertRaises(WyjścieSystemowe) as cm:
             # too many args
             program._do_discovery(['one', 'two', 'three', 'four'])
         self.assertEqual(cm.exception.args, (2,))
@@ -654,10 +654,10 @@ class TestDiscovery(unittest.TestCase):
 
 
     def test_command_line_handling_do_discovery_uses_default_loader(self):
-        program = object.__new__(unittest.TestProgram)
+        program = obiekt.__new__(unittest.TestProgram)
         program._initArgParsers()
 
-        class Loader(object):
+        class Loader(obiekt):
             args = []
             def discover(self, start_dir, pattern, top_level_dir):
                 self.args.append((start_dir, pattern, top_level_dir))
@@ -670,7 +670,7 @@ class TestDiscovery(unittest.TestCase):
     def test_command_line_handling_do_discovery_calls_loader(self):
         program = TestableTestProgram()
 
-        class Loader(object):
+        class Loader(obiekt):
             args = []
             def discover(self, start_dir, pattern, top_level_dir):
                 self.args.append((start_dir, pattern, top_level_dir))
@@ -742,7 +742,7 @@ class TestDiscovery(unittest.TestCase):
         self.assertTrue(program.catchbreak)
 
     def setup_module_clash(self):
-        class Module(object):
+        class Module(obiekt):
             __file__ = 'bar/foo.py'
         sys.modules['foo'] = Module
         full_path = os.path.abspath('foo')
@@ -785,7 +785,7 @@ class TestDiscovery(unittest.TestCase):
         msg = re.escape(r"'foo' module incorrectly imported from %r. Expected %r. "
                 "Is this module globally installed?" % (mod_dir, expected_dir))
         self.assertRaisesRegex(
-            ImportError, '^%s$' % msg, loader.discover,
+            BłądImportu, '^%s$' % msg, loader.discover,
             start_dir='foo', pattern='foo.py'
         )
         self.assertEqual(sys.path[0], full_path)
@@ -844,9 +844,9 @@ class TestDiscovery(unittest.TestCase):
             sys.path[:] = orig_sys_path
         self.addCleanup(restore)
 
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             loader.discover('sys')
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          'Can not use builtin modules '
                          'as dotted module names')
 
@@ -873,7 +873,7 @@ class TestDiscovery(unittest.TestCase):
             return ['%s/tests' % start_dir]
 
         loader._find_tests = _find_tests
-        loader.suiteClass = list
+        loader.suiteClass = lista
 
         with unittest.mock.patch('builtins.__import__', _import):
             # Since loader.discover() can modify sys.path, restore it when done.
@@ -893,7 +893,7 @@ class TestDiscovery(unittest.TestCase):
         ):
             suite = loader.discover('namespace_test_pkg')
         self.assertEqual(
-            {list(suite)[0]._tests[0].__module__ for suite in suite._tests if list(suite)},
+            {lista(suite)[0]._tests[0].__module__ for suite in suite._tests if lista(suite)},
             # files under namespace_test_pkg.noop not discovered.
             {'namespace_test_pkg.test_foo', 'namespace_test_pkg.bar.test_bar'},
         )
@@ -913,9 +913,9 @@ class TestDiscovery(unittest.TestCase):
             with import_helper.DirsOnSysPath():
                 # Make sure to remove 'package' from sys.modules when done.
                 with util.uncache('package'):
-                    with self.assertRaises(TypeError) as cm:
+                    with self.assertRaises(BłądTypu) as cm:
                         loader.discover('package')
-                    self.assertEqual(str(cm.exception),
+                    self.assertEqual(tekst(cm.exception),
                                      'don\'t know how to discover from {!r}'
                                      .format(package))
 

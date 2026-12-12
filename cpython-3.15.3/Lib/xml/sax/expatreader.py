@@ -12,10 +12,10 @@ from xml.sax.handler import property_xml_string, property_interning_dict
 
 try:
     from xml.parsers import expat
-except ImportError:
+except BłądImportu:
     raise SAXReaderNotAvailable("expat not supported", None)
 else:
-    if not hasattr(expat, "ParserCreate"):
+    if not ma_atrybut(expat, "ParserCreate"):
         raise SAXReaderNotAvailable("expat not supported", None)
 from xml.sax import xmlreader, saxutils, handler
 
@@ -27,7 +27,7 @@ AttributesNSImpl = xmlreader.AttributesNSImpl
 # handler, otherwise we'll just have to pretend.
 try:
     import _weakref
-except ImportError:
+except BłądImportu:
     def _mkproxy(o):
         return o
 else:
@@ -168,7 +168,7 @@ class ExpatParser(xmlreader.IncrementalParser, xmlreader.Locator):
             return self._interning
         elif name == property_xml_string:
             if self._parser:
-                if hasattr(self._parser, "GetInputContext"):
+                if ma_atrybut(self._parser, "GetInputContext"):
                     return self._parser.GetInputContext()
                 else:
                     raise SAXNotRecognizedException(
@@ -239,7 +239,7 @@ class ExpatParser(xmlreader.IncrementalParser, xmlreader.Locator):
 
     def close(self):
         if (self._entity_stack or self._parser is None or
-            isinstance(self._parser, _ClosedParser)):
+            jest_instancją(self._parser, _ClosedParser)):
             # If we are completing an external entity, do nothing here
             return
         try:
@@ -307,7 +307,7 @@ class ExpatParser(xmlreader.IncrementalParser, xmlreader.Locator):
         self._parser.ExternalEntityRefHandler = self.external_entity_ref
         try:
             self._parser.SkippedEntityHandler = self.skipped_entity_handler
-        except AttributeError:
+        except BłądAtrybutu:
             # This pyexpat does not support SkippedEntity
             pass
         self._parser.SetParamEntityParsing(
@@ -343,20 +343,20 @@ class ExpatParser(xmlreader.IncrementalParser, xmlreader.Locator):
 
     def start_element_ns(self, name, attrs):
         pair = name.split()
-        if len(pair) == 1:
+        if długość(pair) == 1:
             # no namespace
             pair = (None, name)
-        elif len(pair) == 3:
+        elif długość(pair) == 3:
             pair = pair[0], pair[1]
         else:
             # default namespace
-            pair = tuple(pair)
+            pair = krotka(pair)
 
         newattrs = {}
         qnames = {}
         for (aname, value) in attrs.items():
             parts = aname.split()
-            length = len(parts)
+            length = długość(parts)
             if length == 1:
                 # no namespace
                 qname = aname
@@ -367,7 +367,7 @@ class ExpatParser(xmlreader.IncrementalParser, xmlreader.Locator):
             else:
                 # default namespace
                 qname = parts[1]
-                apair = tuple(parts)
+                apair = krotka(parts)
 
             newattrs[apair] = value
             qnames[apair] = qname
@@ -377,12 +377,12 @@ class ExpatParser(xmlreader.IncrementalParser, xmlreader.Locator):
 
     def end_element_ns(self, name):
         pair = name.split()
-        if len(pair) == 1:
+        if długość(pair) == 1:
             pair = (None, name)
-        elif len(pair) == 3:
+        elif długość(pair) == 3:
             pair = pair[0], pair[1]
         else:
-            pair = tuple(pair)
+            pair = krotka(pair)
 
         self._cont_handler.endElementNS(pair, None)
 
@@ -450,7 +450,7 @@ def __getattr__(name):
 
         _deprecated("version", remove=(3, 20))
         return "0.20"  # Do not change
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    raise BłądAtrybutu(f"module {__name__!r} has no attribute {name!r}")
 
 # ---
 

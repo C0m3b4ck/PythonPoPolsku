@@ -51,9 +51,9 @@ def func_returnlonglong():
 def func_raiseexception():
     5/0
 def func_memoryerror():
-    raise MemoryError
+    raise BłądPamięci
 def func_overflowerror():
-    raise OverflowError
+    raise BłądPrzepełnienia
 
 class AggrNoStep:
     def __init__(self):
@@ -104,9 +104,9 @@ class AggrCheckType:
         self.val = None
 
     def step(self, whichType, val):
-        theType = {"str": str, "int": int, "float": float, "None": type(None),
-                   "blob": bytes}
-        self.val = int(theType[whichType] is type(val))
+        theType = {"str": tekst, "int": liczba_całkowita, "float": liczba_zmiennoprzecinkowa, "None": rodzaj(None),
+                   "blob": bajty}
+        self.val = liczba_całkowita(theType[whichType] is rodzaj(val))
 
     def finalize(self):
         return self.val
@@ -116,10 +116,10 @@ class AggrCheckTypes:
         self.val = 0
 
     def step(self, whichType, *vals):
-        theType = {"str": str, "int": int, "float": float, "None": type(None),
-                   "blob": bytes}
+        theType = {"str": tekst, "int": liczba_całkowita, "float": liczba_zmiennoprzecinkowa, "None": rodzaj(None),
+                   "blob": bajty}
         for val in vals:
-            self.val += int(theType[whichType] is type(val))
+            self.val += liczba_całkowita(theType[whichType] is rodzaj(val))
 
     def finalize(self):
         return self.val
@@ -155,16 +155,16 @@ class FunctionTests(unittest.TestCase):
         self.con.create_function("returnnull", 0, func_returnnull)
         self.con.create_function("returnblob", 0, func_returnblob)
         self.con.create_function("returnlonglong", 0, func_returnlonglong)
-        self.con.create_function("returnnan", 0, lambda: float("nan"))
+        self.con.create_function("returnnan", 0, lambda: liczba_zmiennoprzecinkowa("nan"))
         self.con.create_function("return_noncont_blob", 0,
-                                 lambda: memoryview(b"blob")[::2])
+                                 lambda: widok_pamięci(b"blob")[::2])
         self.con.create_function("raiseexception", 0, func_raiseexception)
         self.con.create_function("memoryerror", 0, func_memoryerror)
         self.con.create_function("overflowerror", 0, func_overflowerror)
 
-        self.con.create_function("isblob", 1, lambda x: isinstance(x, bytes))
+        self.con.create_function("isblob", 1, lambda x: jest_instancją(x, bajty))
         self.con.create_function("isnone", 1, lambda x: x is None)
-        self.con.create_function("spam", -1, lambda *x: len(x))
+        self.con.create_function("spam", -1, lambda *x: długość(x))
         self.con.execute("create table test(t text)")
 
     def tearDown(self):
@@ -188,7 +188,7 @@ class FunctionTests(unittest.TestCase):
                 return 1
             return f
         f = getfunc()
-        globals()["foo"] = f
+        zmienne_globalne()["foo"] = f
         # self.con.create_function("reftest", 0, getfunc())
         self.con.create_function("reftest", 0, f)
         cur = self.con.cursor()
@@ -198,34 +198,34 @@ class FunctionTests(unittest.TestCase):
         cur = self.con.cursor()
         cur.execute("select returntext()")
         val = cur.fetchone()[0]
-        self.assertEqual(type(val), str)
+        self.assertEqual(rodzaj(val), tekst)
         self.assertEqual(val, "foo")
 
     def test_func_return_text_with_null_char(self):
         cur = self.con.cursor()
         res = cur.execute("select returntextwithnull()").fetchone()[0]
-        self.assertEqual(type(res), str)
+        self.assertEqual(rodzaj(res), tekst)
         self.assertEqual(res, "1\x002")
 
     def test_func_return_unicode(self):
         cur = self.con.cursor()
         cur.execute("select returnunicode()")
         val = cur.fetchone()[0]
-        self.assertEqual(type(val), str)
+        self.assertEqual(rodzaj(val), tekst)
         self.assertEqual(val, "bar")
 
     def test_func_return_int(self):
         cur = self.con.cursor()
         cur.execute("select returnint()")
         val = cur.fetchone()[0]
-        self.assertEqual(type(val), int)
+        self.assertEqual(rodzaj(val), liczba_całkowita)
         self.assertEqual(val, 42)
 
     def test_func_return_float(self):
         cur = self.con.cursor()
         cur.execute("select returnfloat()")
         val = cur.fetchone()[0]
-        self.assertEqual(type(val), float)
+        self.assertEqual(rodzaj(val), liczba_zmiennoprzecinkowa)
         if val < 3.139 or val > 3.141:
             self.fail("wrong value")
 
@@ -233,14 +233,14 @@ class FunctionTests(unittest.TestCase):
         cur = self.con.cursor()
         cur.execute("select returnnull()")
         val = cur.fetchone()[0]
-        self.assertEqual(type(val), type(None))
+        self.assertEqual(rodzaj(val), rodzaj(None))
         self.assertEqual(val, None)
 
     def test_func_return_blob(self):
         cur = self.con.cursor()
         cur.execute("select returnblob()")
         val = cur.fetchone()[0]
-        self.assertEqual(type(val), bytes)
+        self.assertEqual(rodzaj(val), bajty)
         self.assertEqual(val, b"blob")
 
     def test_func_return_long_long(self):
@@ -254,22 +254,22 @@ class FunctionTests(unittest.TestCase):
         cur.execute("select returnnan()")
         self.assertIsNone(cur.fetchone()[0])
 
-    @with_tracebacks(ZeroDivisionError, msg_regex="func_raiseexception")
+    @with_tracebacks(BłądDzieleniaPrzezZero, msg_regex="func_raiseexception")
     def test_func_exception(self):
         cur = self.con.cursor()
         with self.assertRaises(sqlite.OperationalError) as cm:
             cur.execute("select raiseexception()")
             cur.fetchone()
-        self.assertEqual(str(cm.exception), 'user-defined function raised exception')
+        self.assertEqual(tekst(cm.exception), 'user-defined function raised exception')
 
-    @with_tracebacks(MemoryError, msg_regex="func_memoryerror")
+    @with_tracebacks(BłądPamięci, msg_regex="func_memoryerror")
     def test_func_memory_error(self):
         cur = self.con.cursor()
-        with self.assertRaises(MemoryError):
+        with self.assertRaises(BłądPamięci):
             cur.execute("select memoryerror()")
             cur.fetchone()
 
-    @with_tracebacks(OverflowError, msg_regex="func_overflowerror")
+    @with_tracebacks(BłądPrzepełnienia, msg_regex="func_overflowerror")
     def test_func_overflow_error(self):
         cur = self.con.cursor()
         with self.assertRaises(sqlite.DataError):
@@ -287,52 +287,52 @@ class FunctionTests(unittest.TestCase):
         self.assertTrue(cur.fetchone()[0])
 
     def test_nan_float(self):
-        cur = self.con.execute("select isnone(?)", (float("nan"),))
+        cur = self.con.execute("select isnone(?)", (liczba_zmiennoprzecinkowa("nan"),))
         # SQLite has no concept of nan; it is converted to NULL
         self.assertTrue(cur.fetchone()[0])
 
     def test_too_large_int(self):
         err = "Python int too large to convert to SQLite INTEGER"
-        self.assertRaisesRegex(OverflowError, err, self.con.execute,
+        self.assertRaisesRegex(BłądPrzepełnienia, err, self.con.execute,
                                "select spam(?)", (1 << 65,))
 
     def test_non_contiguous_blob(self):
-        self.assertRaisesRegex(BufferError,
+        self.assertRaisesRegex(BłądBufora,
                                "underlying buffer is not C-contiguous",
                                self.con.execute, "select spam(?)",
-                               (memoryview(b"blob")[::2],))
+                               (widok_pamięci(b"blob")[::2],))
 
-    @with_tracebacks(BufferError, regex="buffer.*contiguous")
+    @with_tracebacks(BłądBufora, regex="buffer.*contiguous")
     def test_return_non_contiguous_blob(self):
         with self.assertRaises(sqlite.OperationalError):
             cur = self.con.execute("select return_noncont_blob()")
             cur.fetchone()
 
     def test_param_surrogates(self):
-        self.assertRaisesRegex(UnicodeEncodeError, "surrogates not allowed",
+        self.assertRaisesRegex(BłądKodowaniaUnicode, "surrogates not allowed",
                                self.con.execute, "select spam(?)",
                                ("\ud803\ude6d",))
 
     def test_func_params(self):
         results = []
         def append_result(arg):
-            results.append((arg, type(arg)))
+            results.append((arg, rodzaj(arg)))
         self.con.create_function("test_params", 1, append_result)
 
         dataset = [
-            (42, int),
-            (-1, int),
-            (1234567890123456789, int),
-            (4611686018427387905, int),  # 63-bit int with non-zero low bits
-            (3.14, float),
-            (float('inf'), float),
-            ("text", str),
-            ("1\x002", str),
-            ("\u02e2q\u02e1\u2071\u1d57\u1d49", str),
-            (b"blob", bytes),
-            (bytearray(range(2)), bytes),
-            (memoryview(b"blob"), bytes),
-            (None, type(None)),
+            (42, liczba_całkowita),
+            (-1, liczba_całkowita),
+            (1234567890123456789, liczba_całkowita),
+            (4611686018427387905, liczba_całkowita),  # 63-bit int with non-zero low bits
+            (3.14, liczba_zmiennoprzecinkowa),
+            (liczba_zmiennoprzecinkowa('inf'), liczba_zmiennoprzecinkowa),
+            ("text", tekst),
+            ("1\x002", tekst),
+            ("\u02e2q\u02e1\u2071\u1d57\u1d49", tekst),
+            (b"blob", bajty),
+            (tablica_bajtów(zakres(2)), bajty),
+            (widok_pamięci(b"blob"), bajty),
+            (None, rodzaj(None)),
         ]
         for val, _ in dataset:
             cur = self.con.execute("select test_params(?)", (val,))
@@ -360,8 +360,8 @@ class FunctionTests(unittest.TestCase):
             self.fail("Unexpected failure while creating partial index")
 
     def test_func_deterministic_keyword_only(self):
-        with self.assertRaises(TypeError):
-            self.con.create_function("deterministic", 0, int, True)
+        with self.assertRaises(BłądTypu):
+            self.con.create_function("deterministic", 0, liczba_całkowita, True)
 
     def test_function_destructor_via_gc(self):
         # See bpo-44304: The destructor of the user function can
@@ -380,7 +380,7 @@ class FunctionTests(unittest.TestCase):
             del x,y
             gc_collect()
 
-    @with_tracebacks(OverflowError)
+    @with_tracebacks(BłądPrzepełnienia)
     def test_func_return_too_large_int(self):
         cur = self.con.cursor()
         msg = "string or blob too big"
@@ -389,10 +389,10 @@ class FunctionTests(unittest.TestCase):
             with self.assertRaisesRegex(sqlite.DataError, msg):
                 cur.execute("select largeint()")
 
-    @with_tracebacks(UnicodeEncodeError, "surrogates not allowed")
+    @with_tracebacks(BłądKodowaniaUnicode, "surrogates not allowed")
     def test_func_return_text_with_surrogates(self):
         cur = self.con.cursor()
-        self.con.create_function("pychr", 1, chr)
+        self.con.create_function("pychr", 1, znak)
         for value in 0xd8ff, 0xdcff:
             with self.assertRaises(sqlite.OperationalError):
                 cur.execute("select pychr(?)", (value,))
@@ -422,7 +422,7 @@ class FunctionTests(unittest.TestCase):
                                self.con.execute, "select badreturn()")
 
     def test_func_keyword_args(self):
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 'takes exactly 3 positional arguments'):
             self.con.create_function("noop", 0, func=lambda: None)
 
@@ -443,7 +443,7 @@ class WindowSumInt:
     def finalize(self):
         return self.count
 
-class BadWindow(Exception):
+class BadWindow(Wyjątek):
     pass
 
 
@@ -515,7 +515,7 @@ class WindowFunctionTests(unittest.TestCase):
             self.cur.execute(self.query % name)
             self.cur.fetchall()
 
-    @with_tracebacks(AttributeError)
+    @with_tracebacks(BłądAtrybutu)
     def test_win_missing_method(self):
         class MissingValue:
             def step(self, x): pass
@@ -546,7 +546,7 @@ class WindowFunctionTests(unittest.TestCase):
                     self.cur.execute(self.query % name)
                     self.cur.fetchall()
 
-    @with_tracebacks(AttributeError)
+    @with_tracebacks(BłądAtrybutu)
     def test_win_missing_finalize(self):
         # Note: SQLite does not (as of version 3.38.0) propagate finalize
         # callback errors to sqlite3_step(); this implies that OperationalError
@@ -602,7 +602,7 @@ class AggregateTests(unittest.TestCase):
                 )
             """)
         cur.execute("insert into test(t, i, f, n, b) values (?, ?, ?, ?, ?)",
-            ("foo", 5, 3.14, None, memoryview(b"blob"),))
+            ("foo", 5, 3.14, None, widok_pamięci(b"blob"),))
         cur.close()
 
         self.con.create_aggregate("nostep", 1, AggrNoStep)
@@ -622,12 +622,12 @@ class AggregateTests(unittest.TestCase):
         with self.assertRaisesRegex(sqlite.ProgrammingError, "not -100"):
             self.con.create_function("bla", -100, AggrSum)
 
-    @with_tracebacks(AttributeError, msg_regex="AggrNoStep")
+    @with_tracebacks(BłądAtrybutu, msg_regex="AggrNoStep")
     def test_aggr_no_step(self):
         cur = self.con.cursor()
         with self.assertRaises(sqlite.OperationalError) as cm:
             cur.execute("select nostep(t) from test")
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          "user-defined aggregate's 'step' method not defined")
 
     def test_aggr_no_finalize(self):
@@ -637,33 +637,33 @@ class AggregateTests(unittest.TestCase):
             cur.execute("select nofinalize(t) from test")
             val = cur.fetchone()[0]
 
-    @with_tracebacks(ZeroDivisionError, msg_regex="AggrExceptionInInit")
+    @with_tracebacks(BłądDzieleniaPrzezZero, msg_regex="AggrExceptionInInit")
     def test_aggr_exception_in_init(self):
         cur = self.con.cursor()
         with self.assertRaises(sqlite.OperationalError) as cm:
             cur.execute("select excInit(t) from test")
             val = cur.fetchone()[0]
-        self.assertEqual(str(cm.exception), "user-defined aggregate's '__init__' method raised error")
+        self.assertEqual(tekst(cm.exception), "user-defined aggregate's '__init__' method raised error")
 
-    @with_tracebacks(ZeroDivisionError, msg_regex="AggrExceptionInStep")
+    @with_tracebacks(BłądDzieleniaPrzezZero, msg_regex="AggrExceptionInStep")
     def test_aggr_exception_in_step(self):
         cur = self.con.cursor()
         with self.assertRaises(sqlite.OperationalError) as cm:
             cur.execute("select excStep(t) from test")
             val = cur.fetchone()[0]
-        self.assertEqual(str(cm.exception), "user-defined aggregate's 'step' method raised error")
+        self.assertEqual(tekst(cm.exception), "user-defined aggregate's 'step' method raised error")
 
-    @with_tracebacks(ZeroDivisionError, msg_regex="AggrExceptionInFinalize")
+    @with_tracebacks(BłądDzieleniaPrzezZero, msg_regex="AggrExceptionInFinalize")
     def test_aggr_exception_in_finalize(self):
         cur = self.con.cursor()
         with self.assertRaises(sqlite.OperationalError) as cm:
             cur.execute("select excFinalize(t) from test")
             val = cur.fetchone()[0]
-        self.assertEqual(str(cm.exception), "user-defined aggregate's 'finalize' method raised error")
+        self.assertEqual(tekst(cm.exception), "user-defined aggregate's 'finalize' method raised error")
 
     def test_aggr_check_param_str(self):
         cur = self.con.cursor()
-        cur.execute("select checkTypes('str', ?, ?)", ("foo", str()))
+        cur.execute("select checkTypes('str', ?, ?)", ("foo", tekst()))
         val = cur.fetchone()[0]
         self.assertEqual(val, 2)
 
@@ -693,7 +693,7 @@ class AggregateTests(unittest.TestCase):
 
     def test_aggr_check_param_blob(self):
         cur = self.con.cursor()
-        cur.execute("select checkType('blob', ?)", (memoryview(b"blob"),))
+        cur.execute("select checkType('blob', ?)", (widok_pamięci(b"blob"),))
         val = cur.fetchone()[0]
         self.assertEqual(val, 1)
 
@@ -719,13 +719,13 @@ class AggregateTests(unittest.TestCase):
                 self.assertEqual(val, txt)
 
     def test_agg_keyword_args(self):
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 'takes exactly 3 positional arguments'):
             self.con.create_aggregate("test", 1, aggregate_class=AggrText)
 
 
 class AuthorizerTests(unittest.TestCase):
-    @staticmethod
+    @metoda_statyczna
     def authorizer_cb(action, arg1, arg2, dbname, source):
         if action != sqlite.SQLITE_SELECT:
             return sqlite.SQLITE_DENY
@@ -753,12 +753,12 @@ class AuthorizerTests(unittest.TestCase):
     def test_table_access(self):
         with self.assertRaises(sqlite.DatabaseError) as cm:
             self.con.execute("select * from t2")
-        self.assertIn('prohibited', str(cm.exception))
+        self.assertIn('prohibited', tekst(cm.exception))
 
     def test_column_access(self):
         with self.assertRaises(sqlite.DatabaseError) as cm:
             self.con.execute("select c2 from t1")
-        self.assertIn('prohibited', str(cm.exception))
+        self.assertIn('prohibited', tekst(cm.exception))
 
     def test_clear_authorizer(self):
         self.con.set_authorizer(None)
@@ -766,30 +766,30 @@ class AuthorizerTests(unittest.TestCase):
         self.con.execute("select c2 from t1")
 
     def test_authorizer_keyword_args(self):
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 'takes exactly 1 positional argument'):
             self.con.set_authorizer(authorizer_callback=lambda: None)
 
 
 class AuthorizerRaiseExceptionTests(AuthorizerTests):
-    @staticmethod
+    @metoda_statyczna
     def authorizer_cb(action, arg1, arg2, dbname, source):
         if action != sqlite.SQLITE_SELECT:
-            raise ValueError
+            raise BłądWartości
         if arg2 == 'c2' or arg1 == 't2':
-            raise ValueError
+            raise BłądWartości
         return sqlite.SQLITE_OK
 
-    @with_tracebacks(ValueError, msg_regex="authorizer_cb")
+    @with_tracebacks(BłądWartości, msg_regex="authorizer_cb")
     def test_table_access(self):
-        super().test_table_access()
+        nadklasa().test_table_access()
 
-    @with_tracebacks(ValueError, msg_regex="authorizer_cb")
+    @with_tracebacks(BłądWartości, msg_regex="authorizer_cb")
     def test_column_access(self):
-        super().test_table_access()
+        nadklasa().test_table_access()
 
 class AuthorizerIllegalTypeTests(AuthorizerTests):
-    @staticmethod
+    @metoda_statyczna
     def authorizer_cb(action, arg1, arg2, dbname, source):
         if action != sqlite.SQLITE_SELECT:
             return 0.0
@@ -798,7 +798,7 @@ class AuthorizerIllegalTypeTests(AuthorizerTests):
         return sqlite.SQLITE_OK
 
 class AuthorizerLargeIntegerTests(AuthorizerTests):
-    @staticmethod
+    @metoda_statyczna
     def authorizer_cb(action, arg1, arg2, dbname, source):
         if action != sqlite.SQLITE_SELECT:
             return 2**32

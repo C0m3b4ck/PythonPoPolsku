@@ -2,13 +2,13 @@
 
 def f(): pass
 
-class Other(object):
-    @classmethod
+class Other(obiekt):
+    @metoda_klasowa
     def foo(c): pass
 
     def om(self): pass
 
-class B (object):
+class B (obiekt):
     def bm(self): pass
 
 class C (B):
@@ -28,10 +28,10 @@ class C (B):
 
     def m(self): pass
 
-    @staticmethod
+    @metoda_statyczna
     def sm(self): pass
 
-    @classmethod
+    @metoda_klasowa
     def cm(self): pass
 
 # Check that mangling is correctly handled

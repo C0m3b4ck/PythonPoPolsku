@@ -28,12 +28,12 @@ ICONDIR = "Icons"
 # Look for Icons subdirectory in the same directory as this module
 try:
     _icondir = os.path.join(os.path.dirname(__file__), ICONDIR)
-except NameError:
+except BłądNazwy:
     _icondir = ICONDIR
 if os.path.isdir(_icondir):
     ICONDIR = _icondir
 elif not os.path.isdir(ICONDIR):
-    raise RuntimeError(f"can't find icon directory ({ICONDIR!r})")
+    raise BłądWykonania(f"can't find icon directory ({ICONDIR!r})")
 
 def listicons(icondir=ICONDIR):
     """Utility to display the available icons."""
@@ -81,7 +81,7 @@ class TreeNode:
     def geticonimage(self, name):
         try:
             return self.iconimages[name]
-        except KeyError:
+        except BłądKlucza:
             pass
         file, ext = os.path.splitext(name)
         ext = ext or ".gif"
@@ -154,7 +154,7 @@ class TreeNode:
             fraction = top + height - visible_height
         else:
             fraction = top
-        fraction = float(fraction) / y1
+        fraction = liczba_zmiennoprzecinkowa(fraction) / y1
         self.canvas.yview_moveto(fraction)
 
     def lastvisiblechild(self):
@@ -240,17 +240,17 @@ class TreeNode:
             self.canvas.tag_bind(id, "<1>", self.select)
             self.canvas.tag_bind(id, "<Double-1>", self.flip)
             x0, y0, x1, y1 = self.canvas.bbox(id)
-            textx = max(x1, 200) + 10
+            textx = maksimum(x1, 200) + 10
         text = self.item.GetText() or "<no text>"
         try:
             self.entry
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         else:
             self.edit_finish()
         try:
             self.label
-        except AttributeError:
+        except BłądAtrybutu:
             # padding carefully selected (on Windows) to match Entry widget:
             self.label = Label(self.canvas, text=text, bd=0, padx=2, pady=2)
         theme = idleConf.CurrentTheme()
@@ -268,7 +268,7 @@ class TreeNode:
             # The first row doesn't matter what the dy is, just measure its
             # size to get the value of the subsequent dy
             coords = self.canvas.bbox(id)
-            TreeNode.dy = max(20, coords[3] - coords[1] - 3)
+            TreeNode.dy = maksimum(20, coords[3] - coords[1] - 3)
 
     def select_or_edit(self, event=None):
         if self.selected and self.item.IsEditable():
@@ -289,7 +289,7 @@ class TreeNode:
         try:
             entry = self.entry
             del self.entry
-        except AttributeError:
+        except BłądAtrybutu:
             return
         text = entry.get()
         entry.destroy()
@@ -304,7 +304,7 @@ class TreeNode:
         try:
             entry = self.entry
             del self.entry
-        except AttributeError:
+        except BłądAtrybutu:
             return
         entry.destroy()
         self.drawtext()
@@ -392,7 +392,7 @@ class FileTreeItem(TreeItem):
         try:
             os.rename(self.path, newpath)
             self.path = newpath
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
 
     def GetIconName(self):
@@ -405,7 +405,7 @@ class FileTreeItem(TreeItem):
     def GetSubList(self):
         try:
             names = os.listdir(self.path)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             return []
         names.sort(key = os.path.normcase)
         sublist = []
@@ -463,7 +463,7 @@ class ScrolledCanvas:
 
 def _tree_widget(parent):  # htest #
     top = Toplevel(parent)
-    x, y = map(int, parent.geometry().split('+')[1:])
+    x, y = przekształć(liczba_całkowita, parent.geometry().split('+')[1:])
     top.geometry("+%d+%d" % (x+50, y+175))
     sc = ScrolledCanvas(top, bg="white", highlightthickness=0, takefocus=1)
     sc.frame.pack(expand=1, fill="both", side=LEFT)

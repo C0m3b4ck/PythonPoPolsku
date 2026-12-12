@@ -9,19 +9,19 @@ import _pyio as pyio # Python implementation of io
 
 try:
     import ctypes
-except ImportError:
+except BłądImportu:
     def byteslike(*pos, **kw):
-        return array.array("b", bytes(*pos, **kw))
+        return array.array("b", bajty(*pos, **kw))
 else:
     class EmptyStruct(ctypes.Structure):
         pass
 
     def byteslike(*pos, **kw):
         """Create a bytes-like object having no string or sequence methods"""
-        data = bytes(*pos, **kw)
+        data = bajty(*pos, **kw)
         obj = EmptyStruct()
-        ctypes.resize(obj, len(data))
-        memoryview(obj).cast("B")[:] = data
+        ctypes.resize(obj, długość(data))
+        widok_pamięci(obj).cast("B")[:] = data
         return obj
 
 
@@ -30,14 +30,14 @@ class MockRawIOWithoutRead:
     RawIO.read() which calls readinto()."""
 
     def __init__(self, read_stack=()):
-        self._read_stack = list(read_stack)
+        self._read_stack = lista(read_stack)
         self._write_stack = []
         self._reads = 0
         self._extraneous_reads = 0
 
     def write(self, b):
-        self._write_stack.append(bytes(b))
-        return len(b)
+        self._write_stack.append(bajty(b))
+        return długość(b)
 
     def writable(self):
         return True
@@ -59,17 +59,17 @@ class MockRawIOWithoutRead:
 
     def readinto(self, buf):
         self._reads += 1
-        max_len = len(buf)
+        max_len = długość(buf)
         try:
             data = self._read_stack[0]
-        except IndexError:
+        except BłądIndeksu:
             self._extraneous_reads += 1
             return 0
         if data is None:
             del self._read_stack[0]
             return None
-        n = len(data)
-        if len(data) <= max_len:
+        n = długość(data)
+        if długość(data) <= max_len:
             del self._read_stack[0]
             buf[:n] = data
             return n
@@ -107,10 +107,10 @@ class PyMockRawIO(MockRawIO, pyio.RawIOBase):
 
 class MisbehavedRawIO(MockRawIO):
     def write(self, b):
-        return super().write(b) * 2
+        return nadklasa().write(b) * 2
 
     def read(self, n=None):
-        return super().read(n) * 2
+        return nadklasa().read(n) * 2
 
     def seek(self, pos, whence):
         return -123
@@ -119,8 +119,8 @@ class MisbehavedRawIO(MockRawIO):
         return -456
 
     def readinto(self, buf):
-        super().readinto(buf)
-        return len(buf) * 5
+        nadklasa().readinto(buf)
+        return długość(buf) * 5
 
 class CMisbehavedRawIO(MisbehavedRawIO, io.RawIOBase):
     pass
@@ -131,7 +131,7 @@ class PyMisbehavedRawIO(MisbehavedRawIO, pyio.RawIOBase):
 
 class SlowFlushRawIO(MockRawIO):
     def __init__(self):
-        super().__init__()
+        nadklasa().__init__()
         self.in_flush = threading.Event()
 
     def flush(self):
@@ -151,7 +151,7 @@ class CloseFailureIO(MockRawIO):
     def close(self):
         if not self.closed:
             self.closed = 1
-            raise OSError
+            raise BłądSystemuOperacyjnego
 
 class CCloseFailureIO(CloseFailureIO, io.RawIOBase):
     pass
@@ -164,15 +164,15 @@ class MockFileIO:
 
     def __init__(self, data):
         self.read_history = []
-        super().__init__(data)
+        nadklasa().__init__(data)
 
     def read(self, n=None):
-        res = super().read(n)
-        self.read_history.append(None if res is None else len(res))
+        res = nadklasa().read(n)
+        self.read_history.append(None if res is None else długość(res))
         return res
 
     def readinto(self, b):
-        res = super().readinto(b)
+        res = nadklasa().readinto(b)
         self.read_history.append(res)
         return res
 
@@ -209,7 +209,7 @@ class MockCharPseudoDevFileIO(MockFileIO):
     # appropriate exceptions), so truncate() does not have to be accounted for
     # here.
     def __init__(self, data):
-        super().__init__(data)
+        nadklasa().__init__(data)
 
     def seek(self, *args):
         return 0
@@ -253,12 +253,12 @@ class MockNonBlockWriterIO:
         return True
 
     def write(self, b):
-        b = bytes(b)
+        b = bajty(b)
         n = -1
         if self._blocker_char:
             try:
                 n = b.index(self._blocker_char)
-            except ValueError:
+            except BłądWartości:
                 pass
             else:
                 if n > 0:
@@ -270,7 +270,7 @@ class MockNonBlockWriterIO:
                     self._blocker_char = None
                     return None
         self._write_stack.append(b)
-        return len(b)
+        return długość(b)
 
 class CMockNonBlockWriterIO(MockNonBlockWriterIO, io.RawIOBase):
     BlockingIOError = io.BlockingIOError
@@ -296,7 +296,7 @@ class CTestCase(unittest.TestCase):
 
     # Use the class as a proxy to the io module members.
     def __getattr__(self, name):
-        return getattr(io, name)
+        return pobierz_atrybut(io, name)
 
 
 class PyTestCase(unittest.TestCase):
@@ -315,4 +315,4 @@ class PyTestCase(unittest.TestCase):
 
     # Use the class as a proxy to the _pyio module members.
     def __getattr__(self, name):
-        return getattr(pyio, name)
+        return pobierz_atrybut(pyio, name)

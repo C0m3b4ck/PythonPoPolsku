@@ -9,7 +9,7 @@ from test.test_unittest.support import LoggingResult, TestEquality
 ### Support code for Test_TestSuite
 ################################################################
 
-class Test(object):
+class Test(obiekt):
     class Foo(unittest.TestCase):
         def test_1(self): pass
         def test_2(self): pass
@@ -87,7 +87,7 @@ class Test_TestSuite(unittest.TestCase, TestEquality):
         suite_2 = unittest.TestSuite(suite_1)
         self.assertEqual(suite_2.countTestCases(), 2)
 
-        suite_3 = unittest.TestSuite(set(suite_1))
+        suite_3 = unittest.TestSuite(zbiór(suite_1))
         self.assertEqual(suite_3.countTestCases(), 2)
 
         # countTestCases() still works after tests are run
@@ -126,7 +126,7 @@ class Test_TestSuite(unittest.TestCase, TestEquality):
         test2 = unittest.FunctionTestCase(lambda: None)
         suite = unittest.TestSuite((test1, test2))
 
-        self.assertEqual(list(suite), [test1, test2])
+        self.assertEqual(lista(suite), [test1, test2])
 
     # "Return the number of tests represented by the this test object.
     # ...this method is also implemented by the TestSuite class, which can
@@ -208,7 +208,7 @@ class Test_TestSuite(unittest.TestCase, TestEquality):
 
         try:
             suite.run()
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("Failed to raise TypeError")
@@ -243,7 +243,7 @@ class Test_TestSuite(unittest.TestCase, TestEquality):
         suite.addTest(test)
 
         self.assertEqual(suite.countTestCases(), 1)
-        self.assertEqual(list(suite), [test])
+        self.assertEqual(lista(suite), [test])
         # countTestCases() still works after tests are run
         suite.run(unittest.TestResult())
         self.assertEqual(suite.countTestCases(), 1)
@@ -259,7 +259,7 @@ class Test_TestSuite(unittest.TestCase, TestEquality):
         suite.addTest(suite_2)
 
         self.assertEqual(suite.countTestCases(), 1)
-        self.assertEqual(list(suite), [suite_2])
+        self.assertEqual(lista(suite), [suite_2])
         # countTestCases() still works after tests are run
         suite.run(unittest.TestResult())
         self.assertEqual(suite.countTestCases(), 1)
@@ -286,7 +286,7 @@ class Test_TestSuite(unittest.TestCase, TestEquality):
         suite_1 = unittest.TestSuite()
         suite_1.addTests(gen())
 
-        self.assertEqual(list(suite_1), list(gen()))
+        self.assertEqual(lista(suite_1), lista(gen()))
 
         # "This is equivalent to iterating over tests, calling addTest() for
         # each element"
@@ -305,23 +305,23 @@ class Test_TestSuite(unittest.TestCase, TestEquality):
 
         try:
             suite.addTests(5)
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("Failed to raise TypeError")
 
     def test_addTest__noncallable(self):
         suite = unittest.TestSuite()
-        self.assertRaises(TypeError, suite.addTest, 5)
+        self.assertRaises(BłądTypu, suite.addTest, 5)
 
     def test_addTest__casesuiteclass(self):
         suite = unittest.TestSuite()
-        self.assertRaises(TypeError, suite.addTest, Test_TestSuite)
-        self.assertRaises(TypeError, suite.addTest, unittest.TestSuite)
+        self.assertRaises(BłądTypu, suite.addTest, Test_TestSuite)
+        self.assertRaises(BłądTypu, suite.addTest, unittest.TestSuite)
 
     def test_addTests__string(self):
         suite = unittest.TestSuite()
-        self.assertRaises(TypeError, suite.addTests, "foo")
+        self.assertRaises(BłądTypu, suite.addTests, "foo")
 
     def test_function_in_suite(self):
         def f(_):
@@ -385,23 +385,23 @@ class Test_TestSuite(unittest.TestCase, TestEquality):
         class Test(unittest.TestCase):
             wasSetUp = False
             wasTornDown = False
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
                 cls.wasSetUp = True
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
                 cls.wasTornDown = True
             def testPass(self):
                 pass
             def testFail(self):
                 fail
-        class Module(object):
+        class Module(obiekt):
             wasSetUp = False
             wasTornDown = False
-            @staticmethod
+            @metoda_statyczna
             def setUpModule():
                 Module.wasSetUp = True
-            @staticmethod
+            @metoda_statyczna
             def tearDownModule():
                 Module.wasTornDown = True
 
@@ -419,8 +419,8 @@ class Test_TestSuite(unittest.TestCase, TestEquality):
         self.assertFalse(Module.wasTornDown)
         self.assertFalse(Test.wasSetUp)
         self.assertFalse(Test.wasTornDown)
-        self.assertEqual(len(result.errors), 1)
-        self.assertEqual(len(result.failures), 0)
+        self.assertEqual(długość(result.errors), 1)
+        self.assertEqual(długość(result.failures), 0)
         self.assertEqual(result.testsRun, 2)
         self.assertEqual(suite.countTestCases(), 2)
 

@@ -9,7 +9,7 @@ from test.support import captured_stdout, force_not_colorized_test_class
 from test.test_unittest.support import BufferedWriter
 
 
-class MockTraceback(object):
+class MockTraceback(obiekt):
     class TracebackException:
         def __init__(self, *args, **kwargs):
             self.capture_locals = kwargs.get('capture_locals', False)
@@ -24,13 +24,13 @@ def restore_traceback():
 
 
 def bad_cleanup1():
-    print('do cleanup1')
-    raise TypeError('bad cleanup1')
+    wyświetl('do cleanup1')
+    raise BłądTypu('bad cleanup1')
 
 
 def bad_cleanup2():
-    print('do cleanup2')
-    raise ValueError('bad cleanup2')
+    wyświetl('do cleanup2')
+    raise BłądWartości('bad cleanup2')
 
 
 @force_not_colorized_test_class
@@ -48,8 +48,8 @@ class Test_TestResult(unittest.TestCase):
         result = unittest.TestResult()
 
         self.assertTrue(result.wasSuccessful())
-        self.assertEqual(len(result.errors), 0)
-        self.assertEqual(len(result.failures), 0)
+        self.assertEqual(długość(result.errors), 0)
+        self.assertEqual(długość(result.failures), 0)
         self.assertEqual(result.testsRun, 0)
         self.assertEqual(result.shouldStop, False)
         self.assertIsNone(result._stdout_buffer)
@@ -79,8 +79,8 @@ class Test_TestResult(unittest.TestCase):
         result.startTest(test)
 
         self.assertTrue(result.wasSuccessful())
-        self.assertEqual(len(result.errors), 0)
-        self.assertEqual(len(result.failures), 0)
+        self.assertEqual(długość(result.errors), 0)
+        self.assertEqual(długość(result.failures), 0)
         self.assertEqual(result.testsRun, 1)
         self.assertEqual(result.shouldStop, False)
 
@@ -100,8 +100,8 @@ class Test_TestResult(unittest.TestCase):
         result.startTest(test)
 
         self.assertTrue(result.wasSuccessful())
-        self.assertEqual(len(result.errors), 0)
-        self.assertEqual(len(result.failures), 0)
+        self.assertEqual(długość(result.errors), 0)
+        self.assertEqual(długość(result.failures), 0)
         self.assertEqual(result.testsRun, 1)
         self.assertEqual(result.shouldStop, False)
 
@@ -109,8 +109,8 @@ class Test_TestResult(unittest.TestCase):
 
         # Same tests as above; make sure nothing has changed
         self.assertTrue(result.wasSuccessful())
-        self.assertEqual(len(result.errors), 0)
-        self.assertEqual(len(result.failures), 0)
+        self.assertEqual(długość(result.errors), 0)
+        self.assertEqual(długość(result.failures), 0)
         self.assertEqual(result.testsRun, 1)
         self.assertEqual(result.shouldStop, False)
 
@@ -153,8 +153,8 @@ class Test_TestResult(unittest.TestCase):
         result.stopTest(test)
 
         self.assertTrue(result.wasSuccessful())
-        self.assertEqual(len(result.errors), 0)
-        self.assertEqual(len(result.failures), 0)
+        self.assertEqual(długość(result.errors), 0)
+        self.assertEqual(długość(result.failures), 0)
         self.assertEqual(result.testsRun, 1)
         self.assertEqual(result.shouldStop, False)
 
@@ -186,7 +186,7 @@ class Test_TestResult(unittest.TestCase):
         test = Foo('test_1')
         try:
             test.fail("foo")
-        except AssertionError:
+        except BłądWarunku:
             exc_info_tuple = sys.exc_info()
 
         result = unittest.TestResult()
@@ -196,14 +196,14 @@ class Test_TestResult(unittest.TestCase):
         result.stopTest(test)
 
         self.assertFalse(result.wasSuccessful())
-        self.assertEqual(len(result.errors), 0)
-        self.assertEqual(len(result.failures), 1)
+        self.assertEqual(długość(result.errors), 0)
+        self.assertEqual(długość(result.failures), 1)
         self.assertEqual(result.testsRun, 1)
         self.assertEqual(result.shouldStop, False)
 
         test_case, formatted_exc = result.failures[0]
         self.assertIs(test_case, test)
-        self.assertIsInstance(formatted_exc, str)
+        self.assertIsInstance(formatted_exc, tekst)
 
     def test_addFailure_filter_traceback_frames(self):
         class Foo(unittest.TestCase):
@@ -214,7 +214,7 @@ class Test_TestResult(unittest.TestCase):
         def get_exc_info():
             try:
                 test.fail("foo")
-            except AssertionError:
+            except BłądWarunku:
                 return sys.exc_info()
 
         exc_info_tuple = get_exc_info()
@@ -228,7 +228,7 @@ class Test_TestResult(unittest.TestCase):
 
         formatted_exc = result.failures[0][1]
         dropped = [l for l in full_exc if l not in formatted_exc]
-        self.assertEqual(len(dropped), 1)
+        self.assertEqual(długość(dropped), 1)
         self.assertIn("raise self.failureException(msg)", dropped[0])
 
     def test_addFailure_filter_traceback_frames_context(self):
@@ -241,9 +241,9 @@ class Test_TestResult(unittest.TestCase):
             try:
                 try:
                     test.fail("foo")
-                except AssertionError:
-                    raise ValueError(42)
-            except ValueError:
+                except BłądWarunku:
+                    raise BłądWartości(42)
+            except BłądWartości:
                 return sys.exc_info()
 
         exc_info_tuple = get_exc_info()
@@ -257,7 +257,7 @@ class Test_TestResult(unittest.TestCase):
 
         formatted_exc = result.failures[0][1]
         dropped = [l for l in full_exc if l not in formatted_exc]
-        self.assertEqual(len(dropped), 1)
+        self.assertEqual(długość(dropped), 1)
         self.assertIn("raise self.failureException(msg)", dropped[0])
 
     def test_addFailure_filter_traceback_frames_chained_exception_self_loop(self):
@@ -267,11 +267,11 @@ class Test_TestResult(unittest.TestCase):
 
         def get_exc_info():
             try:
-                loop = Exception("Loop")
+                loop = Wyjątek("Loop")
                 loop.__cause__ = loop
                 loop.__context__ = loop
                 raise loop
-            except Exception:
+            except Wyjątek:
                 return sys.exc_info()
 
         exc_info_tuple = get_exc_info()
@@ -294,13 +294,13 @@ class Test_TestResult(unittest.TestCase):
             try:
                 # Create two directionally opposed cycles
                 # __cause__ in one direction, __context__ in the other
-                A, B, C = Exception("A"), Exception("B"), Exception("C")
+                A, B, C = Wyjątek("A"), Wyjątek("B"), Wyjątek("C")
                 edges = [(C, B), (B, A), (A, C)]
                 for ex1, ex2 in edges:
                     ex1.__cause__ = ex2
                     ex2.__context__ = ex1
                 raise C
-            except Exception:
+            except Wyjątek:
                 return sys.exc_info()
 
         exc_info_tuple = get_exc_info()
@@ -344,8 +344,8 @@ class Test_TestResult(unittest.TestCase):
 
         test = Foo('test_1')
         try:
-            raise TypeError()
-        except TypeError:
+            raise BłądTypu()
+        except BłądTypu:
             exc_info_tuple = sys.exc_info()
 
         result = unittest.TestResult()
@@ -355,14 +355,14 @@ class Test_TestResult(unittest.TestCase):
         result.stopTest(test)
 
         self.assertFalse(result.wasSuccessful())
-        self.assertEqual(len(result.errors), 1)
-        self.assertEqual(len(result.failures), 0)
+        self.assertEqual(długość(result.errors), 1)
+        self.assertEqual(długość(result.failures), 0)
         self.assertEqual(result.testsRun, 1)
         self.assertEqual(result.shouldStop, False)
 
         test_case, formatted_exc = result.errors[0]
         self.assertIs(test_case, test)
-        self.assertIsInstance(formatted_exc, str)
+        self.assertIsInstance(formatted_exc, tekst)
 
     def test_addError_locals(self):
         class Foo(unittest.TestCase):
@@ -379,7 +379,7 @@ class Test_TestResult(unittest.TestCase):
         test.run(result)
         result.stopTestRun()
 
-        self.assertEqual(len(result.errors), 1)
+        self.assertEqual(długość(result.errors), 1)
         test_case, formatted_exc = result.errors[0]
         self.assertEqual('A tracebacklocals', formatted_exc)
 
@@ -391,7 +391,7 @@ class Test_TestResult(unittest.TestCase):
                     subtest = self._subtest
                     try:
                         1/0
-                    except ZeroDivisionError:
+                    except BłądDzieleniaPrzezZero:
                         exc_info_tuple = sys.exc_info()
                     # Register an error by hand (to check the API)
                     result.addSubTest(test, subtest, exc_info_tuple)
@@ -405,8 +405,8 @@ class Test_TestResult(unittest.TestCase):
         test.run(result)
 
         self.assertFalse(result.wasSuccessful())
-        self.assertEqual(len(result.errors), 1)
-        self.assertEqual(len(result.failures), 1)
+        self.assertEqual(długość(result.errors), 1)
+        self.assertEqual(długość(result.failures), 1)
         self.assertEqual(result.testsRun, 1)
         self.assertEqual(result.shouldStop, False)
 
@@ -418,8 +418,8 @@ class Test_TestResult(unittest.TestCase):
         self.assertIn("some recognizable failure", formatted_exc)
 
     def testStackFrameTrimming(self):
-        class Frame(object):
-            class tb_frame(object):
+        class Frame(obiekt):
+            class tb_frame(obiekt):
                 f_globals = {}
         result = unittest.TestResult()
         self.assertFalse(result._is_relevant_tb_level(Frame))
@@ -584,7 +584,7 @@ class Test_TextTestResult(unittest.TestCase):
         def testFail(self):
             self.fail('fail')
         def testError(self):
-            raise Exception('error')
+            raise Wyjątek('error')
         @unittest.expectedFailure
         def testExpectedFailure(self):
             self.fail('fail')
@@ -604,7 +604,7 @@ class Test_TextTestResult(unittest.TestCase):
             with self.subTest('fail', c=3):
                 self.fail('fail')
             with self.subTest('error', d=4):
-                raise Exception('error')
+                raise Wyjątek('error')
 
         tearDownError = None
         def tearDown(self):
@@ -663,35 +663,35 @@ class Test_TextTestResult(unittest.TestCase):
                 f'  testSubTestMixed ({classname}.testSubTestMixed) [error] (d=4) ... ERROR\n')
 
     def testDotsOutputTearDownFail(self):
-        out = self._run_test('testSuccess', 1, AssertionError('fail'))
+        out = self._run_test('testSuccess', 1, BłądWarunku('fail'))
         self.assertEqual(out, 'F')
-        out = self._run_test('testError', 1, AssertionError('fail'))
+        out = self._run_test('testError', 1, BłądWarunku('fail'))
         self.assertEqual(out, 'EF')
-        out = self._run_test('testFail', 1, Exception('error'))
+        out = self._run_test('testFail', 1, Wyjątek('error'))
         self.assertEqual(out, 'FE')
-        out = self._run_test('testSkip', 1, AssertionError('fail'))
+        out = self._run_test('testSkip', 1, BłądWarunku('fail'))
         self.assertEqual(out, 'sF')
 
     def testLongOutputTearDownFail(self):
         classname = f'{__name__}.{self.Test.__qualname__}'
-        out = self._run_test('testSuccess', 2, AssertionError('fail'))
+        out = self._run_test('testSuccess', 2, BłądWarunku('fail'))
         self.assertEqual(out,
                          f'testSuccess ({classname}.testSuccess) ... FAIL\n')
-        out = self._run_test('testError', 2, AssertionError('fail'))
+        out = self._run_test('testError', 2, BłądWarunku('fail'))
         self.assertEqual(out,
                          f'testError ({classname}.testError) ... ERROR\n'
                          f'testError ({classname}.testError) ... FAIL\n')
-        out = self._run_test('testFail', 2, Exception('error'))
+        out = self._run_test('testFail', 2, Wyjątek('error'))
         self.assertEqual(out,
                          f'testFail ({classname}.testFail) ... FAIL\n'
                          f'testFail ({classname}.testFail) ... ERROR\n')
-        out = self._run_test('testSkip', 2, AssertionError('fail'))
+        out = self._run_test('testSkip', 2, BłądWarunku('fail'))
         self.assertEqual(out,
                          f"testSkip ({classname}.testSkip) ... skipped 'skip'\n"
                          f'testSkip ({classname}.testSkip) ... FAIL\n')
 
 
-classDict = dict(unittest.TestResult.__dict__)
+classDict = słownik(unittest.TestResult.__dict__)
 for m in ('addSkip', 'addExpectedFailure', 'addUnexpectedSuccess',
            '__init__'):
     del classDict[m]
@@ -705,16 +705,16 @@ def __init__(self, stream=None, descriptions=None, verbosity=None):
     self.tb_locals = False
 
 classDict['__init__'] = __init__
-OldResult = type('OldResult', (object,), classDict)
+OldResult = rodzaj('OldResult', (obiekt,), classDict)
 
 class Test_OldTestResult(unittest.TestCase):
 
     def assertOldResultWarning(self, test, failures):
         with warnings_helper.check_warnings(
-                ("TestResult has no add.+ method,", RuntimeWarning)):
+                ("TestResult has no add.+ method,", OstrzeżenieWykonania)):
             result = OldResult()
             test.run(result)
-            self.assertEqual(len(result.failures), failures)
+            self.assertEqual(długość(result.failures), failures)
 
     def testOldTestResult(self):
         class Test(unittest.TestCase):
@@ -722,7 +722,7 @@ class Test_OldTestResult(unittest.TestCase):
                 self.skipTest('foobar')
             @unittest.expectedFailure
             def testExpectedFail(self):
-                raise TypeError
+                raise BłądTypu
             @unittest.expectedFailure
             def testUnexpectedSuccess(self):
                 pass
@@ -731,7 +731,7 @@ class Test_OldTestResult(unittest.TestCase):
                                        ('testExpectedFail', True),
                                        ('testUnexpectedSuccess', False)):
             test = Test(test_name)
-            self.assertOldResultWarning(test, int(not should_pass))
+            self.assertOldResultWarning(test, liczba_całkowita(not should_pass))
 
     def testOldTestTesultSetup(self):
         class Test(unittest.TestCase):
@@ -811,8 +811,8 @@ class TestOutputBuffering(unittest.TestCase):
         result._original_stdout = io.StringIO()
         result._original_stderr = io.StringIO()
 
-        print('foo')
-        print('bar', file=sys.stderr)
+        wyświetl('foo')
+        wyświetl('bar', file=sys.stderr)
 
         self.assertEqual(out_stream.getvalue(), 'foo\n')
         self.assertEqual(err_stream.getvalue(), 'bar\n')
@@ -855,17 +855,17 @@ class TestOutputBuffering(unittest.TestCase):
             result._original_stdout = io.StringIO()
             result._original_stderr = io.StringIO()
 
-            print('foo', file=sys.stdout)
+            wyświetl('foo', file=sys.stdout)
             if include_error:
-                print('bar', file=sys.stderr)
+                wyświetl('bar', file=sys.stderr)
 
 
-            addFunction = getattr(result, add_attr)
+            addFunction = pobierz_atrybut(result, add_attr)
             addFunction(self, (None, None, None))
             result.stopTest(self)
 
-            result_list = getattr(result, message_attr)
-            self.assertEqual(len(result_list), 1)
+            result_list = pobierz_atrybut(result, message_attr)
+            self.assertEqual(długość(result_list), 1)
 
             test, message = result_list[0]
             expectedOutMessage = textwrap.dedent("""
@@ -893,7 +893,7 @@ class TestOutputBuffering(unittest.TestCase):
 
         class Foo(unittest.TestCase):
             def setUp(self):
-                print('set up')
+                wyświetl('set up')
                 1/0
             def test_foo(self):
                 pass
@@ -901,10 +901,10 @@ class TestOutputBuffering(unittest.TestCase):
         suite(result)
         expected_out = '\nStdout:\nset up\n'
         self.assertEqual(stdout.getvalue(), expected_out)
-        self.assertEqual(len(result.errors), 1)
+        self.assertEqual(długość(result.errors), 1)
         description = f'test_foo ({strclass(Foo)}.test_foo)'
         test_case, formatted_exc = result.errors[0]
-        self.assertEqual(str(test_case), description)
+        self.assertEqual(tekst(test_case), description)
         self.assertIn('ZeroDivisionError: division by zero', formatted_exc)
         self.assertIn(expected_out, formatted_exc)
 
@@ -915,7 +915,7 @@ class TestOutputBuffering(unittest.TestCase):
 
         class Foo(unittest.TestCase):
             def tearDown(self):
-                print('tear down')
+                wyświetl('tear down')
                 1/0
             def test_foo(self):
                 pass
@@ -923,10 +923,10 @@ class TestOutputBuffering(unittest.TestCase):
         suite(result)
         expected_out = '\nStdout:\ntear down\n'
         self.assertEqual(stdout.getvalue(), expected_out)
-        self.assertEqual(len(result.errors), 1)
+        self.assertEqual(długość(result.errors), 1)
         description = f'test_foo ({strclass(Foo)}.test_foo)'
         test_case, formatted_exc = result.errors[0]
-        self.assertEqual(str(test_case), description)
+        self.assertEqual(tekst(test_case), description)
         self.assertIn('ZeroDivisionError: division by zero', formatted_exc)
         self.assertIn(expected_out, formatted_exc)
 
@@ -937,7 +937,7 @@ class TestOutputBuffering(unittest.TestCase):
 
         class Foo(unittest.TestCase):
             def setUp(self):
-                print('set up')
+                wyświetl('set up')
                 self.addCleanup(bad_cleanup1)
                 self.addCleanup(bad_cleanup2)
             def test_foo(self):
@@ -946,16 +946,16 @@ class TestOutputBuffering(unittest.TestCase):
         suite(result)
         expected_out = '\nStdout:\nset up\ndo cleanup2\ndo cleanup1\n'
         self.assertEqual(stdout.getvalue(), expected_out)
-        self.assertEqual(len(result.errors), 2)
+        self.assertEqual(długość(result.errors), 2)
         description = f'test_foo ({strclass(Foo)}.test_foo)'
         test_case, formatted_exc = result.errors[0]
-        self.assertEqual(str(test_case), description)
+        self.assertEqual(tekst(test_case), description)
         self.assertIn('ValueError: bad cleanup2', formatted_exc)
         self.assertNotIn('TypeError', formatted_exc)
         self.assertIn('\nStdout:\nset up\ndo cleanup2\n', formatted_exc)
         self.assertNotIn('\ndo cleanup1\n', formatted_exc)
         test_case, formatted_exc = result.errors[1]
-        self.assertEqual(str(test_case), description)
+        self.assertEqual(tekst(test_case), description)
         self.assertIn('TypeError: bad cleanup1', formatted_exc)
         self.assertNotIn('ValueError', formatted_exc)
         self.assertIn(expected_out, formatted_exc)
@@ -967,7 +967,7 @@ class TestOutputBuffering(unittest.TestCase):
 
         class Foo(unittest.TestCase):
             def setUp(self):
-                print('set up')
+                wyświetl('set up')
                 self.addCleanup(bad_cleanup1)
                 self.addCleanup(bad_cleanup2)
                 1/0
@@ -977,10 +977,10 @@ class TestOutputBuffering(unittest.TestCase):
         suite(result)
         expected_out = '\nStdout:\nset up\ndo cleanup2\ndo cleanup1\n'
         self.assertEqual(stdout.getvalue(), expected_out)
-        self.assertEqual(len(result.errors), 3)
+        self.assertEqual(długość(result.errors), 3)
         description = f'test_foo ({strclass(Foo)}.test_foo)'
         test_case, formatted_exc = result.errors[0]
-        self.assertEqual(str(test_case), description)
+        self.assertEqual(tekst(test_case), description)
         self.assertIn('ZeroDivisionError: division by zero', formatted_exc)
         self.assertNotIn('ValueError', formatted_exc)
         self.assertNotIn('TypeError', formatted_exc)
@@ -988,14 +988,14 @@ class TestOutputBuffering(unittest.TestCase):
         self.assertNotIn('\ndo cleanup2\n', formatted_exc)
         self.assertNotIn('\ndo cleanup1\n', formatted_exc)
         test_case, formatted_exc = result.errors[1]
-        self.assertEqual(str(test_case), description)
+        self.assertEqual(tekst(test_case), description)
         self.assertIn('ValueError: bad cleanup2', formatted_exc)
         self.assertNotIn('ZeroDivisionError', formatted_exc)
         self.assertNotIn('TypeError', formatted_exc)
         self.assertIn('\nStdout:\nset up\ndo cleanup2\n', formatted_exc)
         self.assertNotIn('\ndo cleanup1\n', formatted_exc)
         test_case, formatted_exc = result.errors[2]
-        self.assertEqual(str(test_case), description)
+        self.assertEqual(tekst(test_case), description)
         self.assertIn('TypeError: bad cleanup1', formatted_exc)
         self.assertNotIn('ZeroDivisionError', formatted_exc)
         self.assertNotIn('ValueError', formatted_exc)
@@ -1008,11 +1008,11 @@ class TestOutputBuffering(unittest.TestCase):
 
         class Foo(unittest.TestCase):
             def setUp(self):
-                print('set up')
+                wyświetl('set up')
                 self.addCleanup(bad_cleanup1)
                 self.addCleanup(bad_cleanup2)
             def tearDown(self):
-                print('tear down')
+                wyświetl('tear down')
                 1/0
             def test_foo(self):
                 pass
@@ -1020,10 +1020,10 @@ class TestOutputBuffering(unittest.TestCase):
         suite(result)
         expected_out = '\nStdout:\nset up\ntear down\ndo cleanup2\ndo cleanup1\n'
         self.assertEqual(stdout.getvalue(), expected_out)
-        self.assertEqual(len(result.errors), 3)
+        self.assertEqual(długość(result.errors), 3)
         description = f'test_foo ({strclass(Foo)}.test_foo)'
         test_case, formatted_exc = result.errors[0]
-        self.assertEqual(str(test_case), description)
+        self.assertEqual(tekst(test_case), description)
         self.assertIn('ZeroDivisionError: division by zero', formatted_exc)
         self.assertNotIn('ValueError', formatted_exc)
         self.assertNotIn('TypeError', formatted_exc)
@@ -1031,14 +1031,14 @@ class TestOutputBuffering(unittest.TestCase):
         self.assertNotIn('\ndo cleanup2\n', formatted_exc)
         self.assertNotIn('\ndo cleanup1\n', formatted_exc)
         test_case, formatted_exc = result.errors[1]
-        self.assertEqual(str(test_case), description)
+        self.assertEqual(tekst(test_case), description)
         self.assertIn('ValueError: bad cleanup2', formatted_exc)
         self.assertNotIn('ZeroDivisionError', formatted_exc)
         self.assertNotIn('TypeError', formatted_exc)
         self.assertIn('\nStdout:\nset up\ntear down\ndo cleanup2\n', formatted_exc)
         self.assertNotIn('\ndo cleanup1\n', formatted_exc)
         test_case, formatted_exc = result.errors[2]
-        self.assertEqual(str(test_case), description)
+        self.assertEqual(tekst(test_case), description)
         self.assertIn('TypeError: bad cleanup1', formatted_exc)
         self.assertNotIn('ZeroDivisionError', formatted_exc)
         self.assertNotIn('ValueError', formatted_exc)
@@ -1050,9 +1050,9 @@ class TestOutputBuffering(unittest.TestCase):
         result.buffer = True
 
         class Foo(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
-                print('set up class')
+                wyświetl('set up class')
                 1/0
             def test_foo(self):
                 pass
@@ -1060,7 +1060,7 @@ class TestOutputBuffering(unittest.TestCase):
         suite(result)
         expected_out = '\nStdout:\nset up class\n'
         self.assertEqual(stdout.getvalue(), expected_out)
-        self.assertEqual(len(result.errors), 1)
+        self.assertEqual(długość(result.errors), 1)
         description = f'setUpClass ({strclass(Foo)})'
         test_case, formatted_exc = result.errors[0]
         self.assertEqual(test_case.description, description)
@@ -1073,9 +1073,9 @@ class TestOutputBuffering(unittest.TestCase):
         result.buffer = True
 
         class Foo(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
-                print('tear down class')
+                wyświetl('tear down class')
                 1/0
             def test_foo(self):
                 pass
@@ -1083,7 +1083,7 @@ class TestOutputBuffering(unittest.TestCase):
         suite(result)
         expected_out = '\nStdout:\ntear down class\n'
         self.assertEqual(stdout.getvalue(), expected_out)
-        self.assertEqual(len(result.errors), 1)
+        self.assertEqual(długość(result.errors), 1)
         description = f'tearDownClass ({strclass(Foo)})'
         test_case, formatted_exc = result.errors[0]
         self.assertEqual(test_case.description, description)
@@ -1096,21 +1096,21 @@ class TestOutputBuffering(unittest.TestCase):
         result.buffer = True
 
         class Foo(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
-                print('set up class')
+                wyświetl('set up class')
                 cls.addClassCleanup(bad_cleanup1)
                 cls.addClassCleanup(bad_cleanup2)
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
-                print('tear down class')
+                wyświetl('tear down class')
             def test_foo(self):
                 pass
         suite = unittest.TestSuite([Foo('test_foo')])
         suite(result)
         expected_out = '\nStdout:\ntear down class\ndo cleanup2\ndo cleanup1\n'
         self.assertEqual(stdout.getvalue(), expected_out)
-        self.assertEqual(len(result.errors), 2)
+        self.assertEqual(długość(result.errors), 2)
         description = f'tearDownClass ({strclass(Foo)})'
         test_case, formatted_exc = result.errors[0]
         self.assertEqual(test_case.description, description)
@@ -1129,9 +1129,9 @@ class TestOutputBuffering(unittest.TestCase):
         result.buffer = True
 
         class Foo(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
-                print('set up class')
+                wyświetl('set up class')
                 cls.addClassCleanup(bad_cleanup1)
                 cls.addClassCleanup(bad_cleanup2)
                 1/0
@@ -1141,7 +1141,7 @@ class TestOutputBuffering(unittest.TestCase):
         suite(result)
         expected_out = '\nStdout:\nset up class\ndo cleanup2\ndo cleanup1\n'
         self.assertEqual(stdout.getvalue(), expected_out)
-        self.assertEqual(len(result.errors), 3)
+        self.assertEqual(długość(result.errors), 3)
         description = f'setUpClass ({strclass(Foo)})'
         test_case, formatted_exc = result.errors[0]
         self.assertEqual(test_case.description, description)
@@ -1168,14 +1168,14 @@ class TestOutputBuffering(unittest.TestCase):
         result.buffer = True
 
         class Foo(unittest.TestCase):
-            @classmethod
+            @metoda_klasowa
             def setUpClass(cls):
-                print('set up class')
+                wyświetl('set up class')
                 cls.addClassCleanup(bad_cleanup1)
                 cls.addClassCleanup(bad_cleanup2)
-            @classmethod
+            @metoda_klasowa
             def tearDownClass(cls):
-                print('tear down class')
+                wyświetl('tear down class')
                 1/0
             def test_foo(self):
                 pass
@@ -1183,7 +1183,7 @@ class TestOutputBuffering(unittest.TestCase):
         suite(result)
         expected_out = '\nStdout:\ntear down class\ndo cleanup2\ndo cleanup1\n'
         self.assertEqual(stdout.getvalue(), expected_out)
-        self.assertEqual(len(result.errors), 3)
+        self.assertEqual(długość(result.errors), 3)
         description = f'tearDownClass ({strclass(Foo)})'
         test_case, formatted_exc = result.errors[0]
         self.assertEqual(test_case.description, description)
@@ -1212,10 +1212,10 @@ class TestOutputBuffering(unittest.TestCase):
         class Foo(unittest.TestCase):
             def test_foo(self):
                 pass
-        class Module(object):
-            @staticmethod
+        class Module(obiekt):
+            @metoda_statyczna
             def setUpModule():
-                print('set up module')
+                wyświetl('set up module')
                 1/0
 
         Foo.__module__ = 'Module'
@@ -1225,7 +1225,7 @@ class TestOutputBuffering(unittest.TestCase):
         suite(result)
         expected_out = '\nStdout:\nset up module\n'
         self.assertEqual(stdout.getvalue(), expected_out)
-        self.assertEqual(len(result.errors), 1)
+        self.assertEqual(długość(result.errors), 1)
         description = 'setUpModule (Module)'
         test_case, formatted_exc = result.errors[0]
         self.assertEqual(test_case.description, description)
@@ -1240,10 +1240,10 @@ class TestOutputBuffering(unittest.TestCase):
         class Foo(unittest.TestCase):
             def test_foo(self):
                 pass
-        class Module(object):
-            @staticmethod
+        class Module(obiekt):
+            @metoda_statyczna
             def tearDownModule():
-                print('tear down module')
+                wyświetl('tear down module')
                 1/0
 
         Foo.__module__ = 'Module'
@@ -1253,7 +1253,7 @@ class TestOutputBuffering(unittest.TestCase):
         suite(result)
         expected_out = '\nStdout:\ntear down module\n'
         self.assertEqual(stdout.getvalue(), expected_out)
-        self.assertEqual(len(result.errors), 1)
+        self.assertEqual(długość(result.errors), 1)
         description = 'tearDownModule (Module)'
         test_case, formatted_exc = result.errors[0]
         self.assertEqual(test_case.description, description)
@@ -1268,10 +1268,10 @@ class TestOutputBuffering(unittest.TestCase):
         class Foo(unittest.TestCase):
             def test_foo(self):
                 pass
-        class Module(object):
-            @staticmethod
+        class Module(obiekt):
+            @metoda_statyczna
             def setUpModule():
-                print('set up module')
+                wyświetl('set up module')
                 unittest.addModuleCleanup(bad_cleanup1)
                 unittest.addModuleCleanup(bad_cleanup2)
 
@@ -1282,7 +1282,7 @@ class TestOutputBuffering(unittest.TestCase):
         suite(result)
         expected_out = '\nStdout:\ndo cleanup2\ndo cleanup1\n'
         self.assertEqual(stdout.getvalue(), expected_out)
-        self.assertEqual(len(result.errors), 2)
+        self.assertEqual(długość(result.errors), 2)
         description = 'tearDownModule (Module)'
         test_case, formatted_exc = result.errors[0]
         self.assertEqual(test_case.description, description)
@@ -1306,10 +1306,10 @@ class TestOutputBuffering(unittest.TestCase):
         class Foo(unittest.TestCase):
             def test_foo(self):
                 pass
-        class Module(object):
-            @staticmethod
+        class Module(obiekt):
+            @metoda_statyczna
             def setUpModule():
-                print('set up module')
+                wyświetl('set up module')
                 unittest.addModuleCleanup(bad_cleanup1)
                 unittest.addModuleCleanup(bad_cleanup2)
                 1/0
@@ -1321,7 +1321,7 @@ class TestOutputBuffering(unittest.TestCase):
         suite(result)
         expected_out = '\nStdout:\nset up module\ndo cleanup2\ndo cleanup1\n'
         self.assertEqual(stdout.getvalue(), expected_out)
-        self.assertEqual(len(result.errors), 3)
+        self.assertEqual(długość(result.errors), 3)
         description = 'setUpModule (Module)'
         test_case, formatted_exc = result.errors[0]
         self.assertEqual(test_case.description, description)
@@ -1357,15 +1357,15 @@ class TestOutputBuffering(unittest.TestCase):
         class Foo(unittest.TestCase):
             def test_foo(self):
                 pass
-        class Module(object):
-            @staticmethod
+        class Module(obiekt):
+            @metoda_statyczna
             def setUpModule():
-                print('set up module')
+                wyświetl('set up module')
                 unittest.addModuleCleanup(bad_cleanup1)
                 unittest.addModuleCleanup(bad_cleanup2)
-            @staticmethod
+            @metoda_statyczna
             def tearDownModule():
-                print('tear down module')
+                wyświetl('tear down module')
                 1/0
 
         Foo.__module__ = 'Module'
@@ -1375,7 +1375,7 @@ class TestOutputBuffering(unittest.TestCase):
         suite(result)
         expected_out = '\nStdout:\ntear down module\ndo cleanup2\ndo cleanup1\n'
         self.assertEqual(stdout.getvalue(), expected_out)
-        self.assertEqual(len(result.errors), 3)
+        self.assertEqual(długość(result.errors), 3)
         description = 'tearDownModule (Module)'
         test_case, formatted_exc = result.errors[0]
         self.assertEqual(test_case.description, description)

@@ -23,7 +23,7 @@ class TestDelayedFreeReentrancy(unittest.TestCase):
             def __del__(self):
                 callback()
 
-        holders = [Holder() for _ in range(count)]
+        holders = [Holder() for _ in zakres(count)]
         for h in holders:
             h.__dict__ = {"f": Finalizer()}
         return holders
@@ -31,29 +31,29 @@ class TestDelayedFreeReentrancy(unittest.TestCase):
     def test_dict_resize(self):
         d = {}
         make_shared(d.get, 0)
-        holders = self.queue_finalizers(lambda: d.__setitem__(object(), 0),
+        holders = self.queue_finalizers(lambda: d.__setitem__(obiekt(), 0),
                                         count=100)
         for h in holders:
             h.__dict__ = {}
-        for _ in range(self.ROUNDS):
-            for k in list(d):
+        for _ in zakres(self.ROUNDS):
+            for k in lista(d):
                 del d[k]
-            for i in range(6):
+            for i in zakres(6):
                 d[i] = i
-            self.assertEqual(len(d), sum(1 for _ in d))
+            self.assertEqual(długość(d), suma(1 for _ in d))
 
     def test_list_resize(self):
         L = []
         make_shared(L.append, 0)
         holders = self.queue_finalizers(L.clear)
-        for n, h in enumerate(holders):
+        for n, h in wylicz(holders):
             h.__dict__ = {}
             if n % 2:
                 h.__dict__ = {}
             L.clear()
-            for i in range(9):
-                L.insert(len(L), i)
-            self.assertEqual(len(L), len(list(L)))
+            for i in zakres(9):
+                L.insert(długość(L), i)
+            self.assertEqual(długość(L), długość(lista(L)))
 
     def test_type_cache_invalidation(self):
         class C:
@@ -63,7 +63,7 @@ class TestDelayedFreeReentrancy(unittest.TestCase):
         for h in holders:
             h.__dict__ = {}
             C.x
-            new = object()
+            new = obiekt()
             C.x = new
             self.assertIs(C.x, new)
 

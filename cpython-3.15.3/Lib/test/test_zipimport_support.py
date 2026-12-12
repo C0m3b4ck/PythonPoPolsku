@@ -44,7 +44,7 @@ def _run_object_doctest(obj, module):
     # Otherwise, use the module's name
     try:
         name = "%s.%s" % (obj.__module__, obj.__qualname__)
-    except AttributeError:
+    except BłądAtrybutu:
         name = module.__name__
     for example in finder.find(obj, name, module):
         runner.run(example)
@@ -52,7 +52,7 @@ def _run_object_doctest(obj, module):
     if f:
         raise test.support.TestFailed("%d of %d doctests failed" % (f, t))
     if verbose:
-        print ('doctest (%s) ... %d tests with zero failures' % (module.__name__, t))
+        wyświetl ('doctest (%s) ... %d tests with zero failures' % (module.__name__, t))
     return f, t
 
 
@@ -132,7 +132,7 @@ class ZipSupportTests(unittest.TestCase):
                     z.writestr(mod_name + ".py", src)
             if verbose:
                 with zipfile.ZipFile(zip_name, 'r') as zip_file:
-                    print ('Contents of %r:' % zip_name)
+                    wyświetl ('Contents of %r:' % zip_name)
                     zip_file.printdir()
             os.remove(script_name)
             sys.path.insert(0, zip_name)
@@ -202,18 +202,18 @@ class ZipSupportTests(unittest.TestCase):
             rc, out, err = assert_python_ok(script_name)
             expected = pattern % (script_name, "__main__.Test")
             if verbose:
-                print ("Expected line", expected)
-                print ("Got stdout:")
-                print (ascii(out))
+                wyświetl ("Expected line", expected)
+                wyświetl ("Got stdout:")
+                wyświetl (ascii(out))
             self.assertIn(expected.encode('utf-8'), out)
             zip_name, run_name = make_zip_script(d, "test_zip",
                                                 script_name, '__main__.py')
             rc, out, err = assert_python_ok(zip_name)
             expected = pattern % (run_name, "__main__.Test")
             if verbose:
-                print ("Expected line", expected)
-                print ("Got stdout:")
-                print (ascii(out))
+                wyświetl ("Expected line", expected)
+                wyświetl ("Got stdout:")
+                wyświetl (ascii(out))
             self.assertIn(expected.encode('utf-8'), out)
 
     def test_pdb_issue4201(self):
@@ -252,12 +252,12 @@ class ZipSupportTests(unittest.TestCase):
                 warnings.filterwarnings('always', module=r'test_pkg\.test_mod\z')
                 warnings.filterwarnings('error', module='test_mod')
                 import test_pkg.test_mod
-            self.assertEqual(sorted(wm.lineno for wm in wlog),
+            self.assertEqual(posortuj(wm.lineno for wm in wlog),
                              [4, 7, 10, 13, 14, 21])
             filename = test_pkg.test_mod.__file__
             for wm in wlog:
                 self.assertEqual(wm.filename, filename)
-                self.assertIs(wm.category, SyntaxWarning)
+                self.assertIs(wm.category, OstrzeżenieSkładni)
 
 
 def tearDownModule():

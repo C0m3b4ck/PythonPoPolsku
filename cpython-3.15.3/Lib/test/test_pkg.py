@@ -48,8 +48,8 @@ class TestPkg(unittest.TestCase):
     def setUp(self):
         self.root = None
         self.pkgname = None
-        self.syspath = list(sys.path)
-        self.modules_to_cleanup = set()  # Populated by mkhier().
+        self.syspath = lista(sys.path)
+        self.modules_to_cleanup = zbiór()  # Populated by mkhier().
 
     def tearDown(self):
         sys.path[:] = self.syspath
@@ -67,7 +67,7 @@ class TestPkg(unittest.TestCase):
                 del sys.modules[name]
 
     def run_code(self, code):
-        exec(textwrap.dedent(code), globals(), {"self": self})
+        wykonaj(textwrap.dedent(code), zmienne_globalne(), {"self": self})
 
     def mkhier(self, descr):
         root = tempfile.mkdtemp()
@@ -83,7 +83,7 @@ class TestPkg(unittest.TestCase):
             if contents is None:
                 os.mkdir(fullname)
             else:
-                with open(fullname, "w") as f:
+                with otwórz(fullname, "w") as f:
                     f.write(contents)
                     if not contents.endswith('\n'):
                         f.write('\n')
@@ -129,7 +129,7 @@ class TestPkg(unittest.TestCase):
         self.assertEqual(subsub.__name__, "t2.sub.subsub")
         self.assertEqual(sub.subsub.__name__, "t2.sub.subsub")
         for name in ['spam', 'sub', 'subsub', 't2']:
-            self.assertTrue(locals()["name"], "Failed to import %s" % name)
+            self.assertTrue(zmienne_lokalne()["name"], "Failed to import %s" % name)
 
         import t2.sub
         import t2.sub.subsub
@@ -197,14 +197,14 @@ class TestPkg(unittest.TestCase):
         self.run_code(s)
 
         import t5
-        self.assertEqual(fixdir(dir(t5)),
+        self.assertEqual(fixdir(spis_atrybutów(t5)),
                          ['__doc__', '__file__', '__loader__', '__name__',
                          '__package__', '__path__', '__spec__', 'foo',
                          'string', 't5'])
-        self.assertEqual(fixdir(dir(t5.foo)),
+        self.assertEqual(fixdir(spis_atrybutów(t5.foo)),
                          ['__doc__', '__file__', '__loader__', '__name__',
                          '__package__', '__spec__', 'string'])
-        self.assertEqual(fixdir(dir(t5.string)),
+        self.assertEqual(fixdir(spis_atrybutów(t5.string)),
                          ['__doc__', '__file__', '__loader__', '__name__',
                          '__package__', '__spec__', 'spam'])
 
@@ -220,7 +220,7 @@ class TestPkg(unittest.TestCase):
         self.mkhier(hier)
 
         import t6
-        self.assertEqual(fixdir(dir(t6)),
+        self.assertEqual(fixdir(spis_atrybutów(t6)),
                          ['__all__', '__doc__', '__file__', '__loader__',
                          '__name__', '__package__', '__path__', '__spec__'])
         s = """
@@ -254,18 +254,18 @@ class TestPkg(unittest.TestCase):
 
         t7, sub, subsub = None, None, None
         import t7 as tas
-        self.assertEqual(fixdir(dir(tas)),
+        self.assertEqual(fixdir(spis_atrybutów(tas)),
                          ['__doc__', '__file__', '__loader__', '__name__',
                           '__package__', '__path__', '__spec__'])
         self.assertFalse(t7)
         from t7 import sub as subpar
-        self.assertEqual(fixdir(dir(subpar)),
+        self.assertEqual(fixdir(spis_atrybutów(subpar)),
                          ['__doc__', '__file__', '__loader__', '__name__',
                           '__package__', '__path__', '__spec__'])
         self.assertFalse(t7)
         self.assertFalse(sub)
         from t7.sub import subsub as subsubsub
-        self.assertEqual(fixdir(dir(subsubsub)),
+        self.assertEqual(fixdir(spis_atrybutów(subsubsub)),
                          ['__doc__', '__file__', '__loader__', '__name__',
                           '__package__', '__path__', '__spec__', 'spam'])
         self.assertFalse(t7)

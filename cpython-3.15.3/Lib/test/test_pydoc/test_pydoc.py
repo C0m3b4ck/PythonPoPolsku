@@ -144,7 +144,7 @@ FILE
     %s
 """.strip()
 
-expected_text_data_docstrings = tuple('\n     |      ' + s if s else ''
+expected_text_data_docstrings = krotka('\n     |      ' + s if s else ''
                                       for s in expected_data_docstrings)
 
 html2text_of_expected = """
@@ -225,7 +225,7 @@ Credits
     Nobody
 """
 
-expected_html_data_docstrings = tuple(s.replace(' ', '&nbsp;')
+expected_html_data_docstrings = krotka(s.replace(' ', '&nbsp;')
                                       for s in expected_data_docstrings)
 
 # output pattern for missing module
@@ -417,7 +417,7 @@ class PydocDocTest(unittest.TestCase):
     def tearDown(self):
         self.assertIs(sys.modules['pydoc'], pydoc)
 
-    @unittest.skipIf(hasattr(sys, 'gettrace') and sys.gettrace(),
+    @unittest.skipIf(ma_atrybut(sys, 'gettrace') and sys.gettrace(),
                      'trace function introduces __locals__ unexpectedly')
     @requires_docstrings
     def test_html_doc(self):
@@ -435,7 +435,7 @@ class PydocDocTest(unittest.TestCase):
         self.assertIn(mod_file, result)
         self.assertIn(doc_loc, result)
 
-    @unittest.skipIf(hasattr(sys, 'gettrace') and sys.gettrace(),
+    @unittest.skipIf(ma_atrybut(sys, 'gettrace') and sys.gettrace(),
                      'trace function introduces __locals__ unexpectedly')
     @requires_docstrings
     def test_text_doc(self):
@@ -460,7 +460,7 @@ class PydocDocTest(unittest.TestCase):
         import dataclasses
         @dataclasses.dataclass(slots=True)
         class My:
-            x: int = dataclasses.field(doc='Docstring for x')
+            x: liczba_całkowita = dataclasses.field(doc='Docstring for x')
         doc = pydoc.render_doc(My)
         self.assertIn('Docstring for x', doc)
 
@@ -522,7 +522,7 @@ class PydocDocTest(unittest.TestCase):
 
     def test_not_here(self):
         missing_module = "test.i_am_not_here"
-        result = str(run_pydoc_fail(missing_module), 'ascii')
+        result = tekst(run_pydoc_fail(missing_module), 'ascii')
         expected = missing_pattern % missing_module
         self.assertEqual(expected, result,
             "documentation for missing module found")
@@ -535,7 +535,7 @@ class PydocDocTest(unittest.TestCase):
 
     def test_input_strip(self):
         missing_module = " test.i_am_not_here "
-        result = str(run_pydoc_fail(missing_module), 'ascii')
+        result = tekst(run_pydoc_fail(missing_module), 'ascii')
         expected = missing_pattern % missing_module.strip()
         self.assertEqual(expected, result)
 
@@ -580,9 +580,9 @@ class PydocDocTest(unittest.TestCase):
             # fail if HeapType was imported before running this test, like
             # when running tests sequentially.)
             from _testcapi import HeapType  # noqa: F401
-        except ImportError:
+        except BłądImportu:
             pass
-        text = doc.docclass(object)
+        text = doc.docclass(obiekt)
         snip = (" |  Built-in subclasses:\n"
                 " |      async_generator\n"
                 " |      BaseException\n"
@@ -611,7 +611,7 @@ class PydocDocTest(unittest.TestCase):
          |      ZeroDivisionError
         """
         doc = pydoc.TextDoc()
-        text = doc.docclass(ArithmeticError)
+        text = doc.docclass(BłądArytmetyczny)
         snip = (" |  Built-in subclasses:\n"
                 " |      FloatingPointError\n"
                 " |      OverflowError\n"
@@ -641,7 +641,7 @@ class PydocDocTest(unittest.TestCase):
          ...
         """
         doc = pydoc.TextDoc()
-        text = doc.docclass(Exception)
+        text = doc.docclass(Wyjątek)
         snip = (" |  Built-in subclasses:\n"
                 " |      ArithmeticError\n"
                 " |      AssertionError\n"
@@ -674,7 +674,7 @@ class PydocDocTest(unittest.TestCase):
          ...
         """
         doc = pydoc.TextDoc()
-        text = doc.docclass(ZeroDivisionError)
+        text = doc.docclass(BłądDzieleniaPrzezZero)
         # Testing that the subclasses section does not appear
         self.assertNotIn('Built-in subclasses', text)
 
@@ -685,7 +685,7 @@ class PydocDocTest(unittest.TestCase):
         should not contain any "Built-in subclasses" section.
         """
         doc = pydoc.TextDoc()
-        text = doc.docclass(type)
+        text = doc.docclass(rodzaj)
         # Testing that the subclasses section does not appear
         self.assertNotIn('Built-in subclasses', text)
 
@@ -704,7 +704,7 @@ class PydocDocTest(unittest.TestCase):
             expected = missing_pattern % "abd"
             self.assertEqual(expected, buf.getvalue().strip().replace('\n', os.linesep))
 
-    @unittest.skipIf(hasattr(sys, 'gettrace') and sys.gettrace(),
+    @unittest.skipIf(ma_atrybut(sys, 'gettrace') and sys.gettrace(),
                      'trace function introduces __locals__ unexpectedly')
     @unittest.mock.patch('pydoc.pager')
     @requires_docstrings
@@ -737,7 +737,7 @@ class PydocDocTest(unittest.TestCase):
 
         pager_mock.assert_not_called()
 
-    @unittest.skipIf(hasattr(sys, 'gettrace') and sys.gettrace(),
+    @unittest.skipIf(ma_atrybut(sys, 'gettrace') and sys.gettrace(),
                      'trace function introduces __locals__ unexpectedly')
     @requires_docstrings
     @unittest.mock.patch('pydoc.pager')
@@ -782,7 +782,7 @@ class PydocDocTest(unittest.TestCase):
         run_pydoc_for_request(pydoc.Helper.help, 'Help on function help in module pydoc:')
         # test for pydoc.Helper() instance skipped because it is always meant to be interactive
 
-    @unittest.skipIf(hasattr(sys, 'gettrace') and sys.gettrace(),
+    @unittest.skipIf(ma_atrybut(sys, 'gettrace') and sys.gettrace(),
                      'trace function introduces __locals__ unexpectedly')
     @requires_docstrings
     def test_help_output_pager(self):
@@ -790,7 +790,7 @@ class PydocDocTest(unittest.TestCase):
             with (captured_stdout() as output,
                   captured_stderr() as err,
                   unittest.mock.patch('pydoc.pager') as pager_mock,
-                  self.subTest(repr(request))):
+                  self.subTest(reprezentacja(request))):
                 helper = pydoc.Helper()
                 helper.help(request)
                 self.assertEqual('', err.getvalue())
@@ -810,20 +810,20 @@ class PydocDocTest(unittest.TestCase):
         run_pydoc_pager(pydoc.Helper.help, 'Helper.help',
                         'Help on function help in module pydoc:')
         run_pydoc_pager('str', 'str', 'Help on class str in module builtins:')
-        run_pydoc_pager(str, 'str', 'Help on class str in module builtins:')
+        run_pydoc_pager(tekst, 'str', 'Help on class str in module builtins:')
         run_pydoc_pager('str.upper', 'str.upper',
                         'Help on method descriptor upper in str:')
-        run_pydoc_pager(str.upper, 'str.upper',
+        run_pydoc_pager(tekst.upper, 'str.upper',
                         'Help on method descriptor upper:')
         run_pydoc_pager(''.upper, 'str.upper',
                         'Help on built-in function upper:')
-        run_pydoc_pager(str.__add__,
+        run_pydoc_pager(tekst.__add__,
                         'str.__add__', 'Help on method descriptor __add__:')
         run_pydoc_pager(''.__add__,
                         'str.__add__', 'Help on method wrapper __add__:')
-        run_pydoc_pager(int.numerator, 'int.numerator',
+        run_pydoc_pager(liczba_całkowita.numerator, 'int.numerator',
                         'Help on getset descriptor builtins.int.numerator:')
-        run_pydoc_pager(list[int], 'list',
+        run_pydoc_pager(lista[liczba_całkowita], 'list',
                         'Help on GenericAlias in module builtins:')
         run_pydoc_pager('sys', 'sys', 'Help on built-in module sys:')
         run_pydoc_pager(sys, 'sys', 'Help on built-in module sys:')
@@ -852,7 +852,7 @@ class PydocDocTest(unittest.TestCase):
 
         pager_mock.assert_not_called()
 
-    @unittest.skipIf(hasattr(sys, 'gettrace') and sys.gettrace(),
+    @unittest.skipIf(ma_atrybut(sys, 'gettrace') and sys.gettrace(),
                      'trace function introduces __locals__ unexpectedly')
     @requires_docstrings
     @unittest.mock.patch('pydoc.pager')
@@ -874,7 +874,7 @@ class PydocDocTest(unittest.TestCase):
 
     def test_lambda_with_return_annotation(self):
         func = lambda a, b, c: 1
-        func.__annotations__ = {"return": int}
+        func.__annotations__ = {"return": liczba_całkowita}
         with captured_stdout() as help_io:
             pydoc.help(func)
         helptext = help_io.getvalue()
@@ -882,7 +882,7 @@ class PydocDocTest(unittest.TestCase):
 
     def test_lambda_without_return_annotation(self):
         func = lambda a, b, c: 1
-        func.__annotations__ = {"a": int, "b": int, "c": int}
+        func.__annotations__ = {"a": liczba_całkowita, "b": liczba_całkowita, "c": liczba_całkowita}
         with captured_stdout() as help_io:
             pydoc.help(func)
         helptext = help_io.getvalue()
@@ -890,7 +890,7 @@ class PydocDocTest(unittest.TestCase):
 
     def test_lambda_with_return_and_params_annotation(self):
         func = lambda a, b, c: 1
-        func.__annotations__ = {"a": int, "b": int, "c": int, "return": int}
+        func.__annotations__ = {"a": liczba_całkowita, "b": liczba_całkowita, "c": liczba_całkowita, "return": liczba_całkowita}
         with captured_stdout() as help_io:
             pydoc.help(func)
         helptext = help_io.getvalue()
@@ -918,17 +918,17 @@ class PydocDocTest(unittest.TestCase):
     def test_synopsis(self):
         self.addCleanup(unlink, TESTFN)
         for encoding in ('ISO-8859-1', 'UTF-8'):
-            with open(TESTFN, 'w', encoding=encoding) as script:
+            with otwórz(TESTFN, 'w', encoding=encoding) as script:
                 if encoding != 'UTF-8':
-                    print('#coding: {}'.format(encoding), file=script)
-                print('"""line 1: h\xe9', file=script)
-                print('line 2: hi"""', file=script)
+                    wyświetl('#coding: {}'.format(encoding), file=script)
+                wyświetl('"""line 1: h\xe9', file=script)
+                wyświetl('line 2: hi"""', file=script)
             synopsis = pydoc.synopsis(TESTFN, {})
             self.assertEqual(synopsis, 'line 1: h\xe9')
 
     def test_source_synopsis(self):
         def check(source, expected, encoding=None):
-            if isinstance(source, str):
+            if jest_instancją(source, tekst):
                 source_file = StringIO(source)
             else:
                 source_file = io.TextIOWrapper(io.BytesIO(source), encoding=encoding)
@@ -1017,7 +1017,7 @@ class PydocDocTest(unittest.TestCase):
         with os_helper.temp_cwd() as test_dir:
             init_path = os.path.join(test_dir, 'foomod42.py')
             cached_path = init_path + 'c'
-            with open(init_path, 'w') as fobj:
+            with otwórz(init_path, 'w') as fobj:
                 fobj.write("foo = 1")
             py_compile.compile(init_path, cached_path)
             synopsis = pydoc.synopsis(init_path, {})
@@ -1034,9 +1034,9 @@ class PydocDocTest(unittest.TestCase):
                                   os_helper.TESTFN_UNDECODABLE)
             try:
                 os.mkdir(subdir)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 self.skipTest('undecodable paths are not supported')
-            with open(os.path.join(subdir, b'undecodable_mod.py'), 'w') as f:
+            with otwórz(os.path.join(subdir, b'undecodable_mod.py'), 'w') as f:
                 f.write('"""Module docstring."""\n')
             with import_helper.DirsOnSysPath(os.fsdecode(subdir)):
                 mod = import_helper.import_fresh_module('undecodable_mod')
@@ -1047,7 +1047,7 @@ class PydocDocTest(unittest.TestCase):
             path = inspect.getabsfile(mod)
             self.assertIn(urllib.request.pathname2url(path), doc)
             # ...and the page can be written and served as UTF-8.
-            with open('undecodable_mod.html', encoding='utf-8') as f:
+            with otwórz('undecodable_mod.html', encoding='utf-8') as f:
                 self.assertIn('undecodable_mod', f.read())
 
     def test_splitdoc_with_description(self):
@@ -1057,15 +1057,15 @@ class PydocDocTest(unittest.TestCase):
 
     def test_is_package_when_not_package(self):
         with os_helper.temp_cwd() as test_dir:
-            with self.assertWarns(DeprecationWarning) as cm:
+            with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
                 self.assertFalse(pydoc.ispackage(test_dir))
             self.assertEqual(cm.filename, __file__)
 
     def test_is_package_when_is_package(self):
         with os_helper.temp_cwd() as test_dir:
             init_path = os.path.join(test_dir, '__init__.py')
-            open(init_path, 'w').close()
-            with self.assertWarns(DeprecationWarning) as cm:
+            otwórz(init_path, 'w').close()
+            with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
                 self.assertTrue(pydoc.ispackage(test_dir))
             os.remove(init_path)
             self.assertEqual(cm.filename, __file__)
@@ -1076,12 +1076,12 @@ class PydocDocTest(unittest.TestCase):
         # but I can't think of a better way to do it without duplicating the
         # logic of the function under test.
 
-        class TestClass(object):
+        class TestClass(obiekt):
             def method_returning_true(self):
                 return True
 
         # What we expect to get back: everything on object...
-        expected = dict(vars(object))
+        expected = słownik(zmienne(obiekt))
         # ...plus our unbound method...
         expected['method_returning_true'] = TestClass.method_returning_true
         # ...but not the non-methods on object.
@@ -1191,9 +1191,9 @@ class B(A)
 
         class A:
             def __init__(self,
-                         arg1: Callable[[int, int, int], str],
+                         arg1: Callable[[liczba_całkowita, liczba_całkowita, liczba_całkowita], tekst],
                          arg2: Literal['some value', 'other value'],
-                         arg3: Annotated[int, 'some docs about this type'],
+                         arg3: Annotated[liczba_całkowita, 'some docs about this type'],
                          ) -> None:
                 ...
 
@@ -1229,9 +1229,9 @@ class A(builtins.object)
       ))
 
         def func(
-            arg1: Callable[[Annotated[int, 'Some doc']], str],
+            arg1: Callable[[Annotated[liczba_całkowita, 'Some doc']], tekst],
             arg2: Literal[1, 2, 3, 4, 5, 6, 7, 8],
-        ) -> Annotated[int, 'Some other']:
+        ) -> Annotated[liczba_całkowita, 'Some other']:
             ...
 
         doc = pydoc.render_doc(func)
@@ -1245,8 +1245,8 @@ func(
 ''' % __name__)
 
         def function_with_really_long_name_so_annotations_can_be_rather_small(
-            arg1: int,
-            arg2: str,
+            arg1: liczba_całkowita,
+            arg2: tekst,
         ):
             ...
 
@@ -1311,7 +1311,7 @@ class PydocImportTest(PydocBaseTest):
 
         sourcefn = os.path.join(TESTFN, modname) + os.extsep + "py"
         for importstring, expectedinmsg in testpairs:
-            with open(sourcefn, 'w') as f:
+            with otwórz(sourcefn, 'w') as f:
                 f.write("import {}\n".format(importstring))
             result = run_pydoc_fail(modname, PYTHONPATH=TESTFN).decode("ascii")
             expected = badimport_pattern % (modname, expectedinmsg)
@@ -1322,7 +1322,7 @@ class PydocImportTest(PydocBaseTest):
         pkgdir = os.path.join(TESTFN, "syntaxerr")
         os.mkdir(pkgdir)
         badsyntax = os.path.join(pkgdir, "__init__") + os.extsep + "py"
-        with open(badsyntax, 'w') as f:
+        with otwórz(badsyntax, 'w') as f:
             f.write("invalid python syntax = $1\n")
         with self.restrict_walk_packages(path=[TESTFN]):
             with captured_stdout() as out:
@@ -1358,7 +1358,7 @@ class PydocImportTest(PydocBaseTest):
         os.mkdir(pkgdir)
         self.addCleanup(rmtree, pkgdir)
         init_path = os.path.join(pkgdir, '__init__.py')
-        with open(init_path, 'w') as fobj:
+        with otwórz(init_path, 'w') as fobj:
             fobj.write("foo = 1")
         with self.restrict_walk_packages(path=[TESTFN]), captured_stdout() as stdout:
             pydoc.apropos('')
@@ -1369,14 +1369,14 @@ class PydocImportTest(PydocBaseTest):
         pkgdir = os.path.join(TESTFN, "test_error_package")
         os.mkdir(pkgdir)
         init = os.path.join(pkgdir, "__init__.py")
-        with open(init, "wt", encoding="ascii") as f:
+        with otwórz(init, "wt", encoding="ascii") as f:
             f.write("""raise ValueError("ouch")\n""")
         with self.restrict_walk_packages(path=[TESTFN]):
             # Package has to be importable for the error to have any effect
-            saved_paths = tuple(sys.path)
+            saved_paths = krotka(sys.path)
             sys.path.insert(0, TESTFN)
             try:
-                with self.assertRaisesRegex(ValueError, "ouch"):
+                with self.assertRaisesRegex(BłądWartości, "ouch"):
                     # Sanity check
                     import test_error_package  # noqa: F401
 
@@ -1401,14 +1401,14 @@ class PydocImportTest(PydocBaseTest):
 
 
 class Rect:
-    @property
+    @właściwość
     def area(self):
         '''Area of the rect'''
         return self.w * self.h
 
 
 class Square(Rect):
-    area = property(lambda self: self.side**2)
+    area = właściwość(lambda self: self.side**2)
 
 
 class TestDescriptions(unittest.TestCase):
@@ -1430,30 +1430,30 @@ class TestDescriptions(unittest.TestCase):
         self.assertIn(expected, pydoc.render_doc(c))
 
     def test_generic_alias(self):
-        self.assertEqual(pydoc.describe(typing.List[int]), '_GenericAlias')
-        doc = pydoc.render_doc(typing.List[int], renderer=pydoc.plaintext)
+        self.assertEqual(pydoc.describe(typing.List[liczba_całkowita]), '_GenericAlias')
+        doc = pydoc.render_doc(typing.List[liczba_całkowita], renderer=pydoc.plaintext)
         self.assertIn('_GenericAlias in module typing', doc)
         self.assertIn('List = class list(object)', doc)
         if not MISSING_C_DOCSTRINGS:
-            self.assertIn(list.__doc__.strip().splitlines()[0], doc)
+            self.assertIn(lista.__doc__.strip().splitlines()[0], doc)
 
-        self.assertEqual(pydoc.describe(list[int]), 'GenericAlias')
-        doc = pydoc.render_doc(list[int], renderer=pydoc.plaintext)
+        self.assertEqual(pydoc.describe(lista[liczba_całkowita]), 'GenericAlias')
+        doc = pydoc.render_doc(lista[liczba_całkowita], renderer=pydoc.plaintext)
         self.assertIn('GenericAlias in module builtins', doc)
         self.assertIn('\nclass list(object)', doc)
         if not MISSING_C_DOCSTRINGS:
-            self.assertIn(list.__doc__.strip().splitlines()[0], doc)
+            self.assertIn(lista.__doc__.strip().splitlines()[0], doc)
 
     def test_union_type(self):
-        self.assertEqual(pydoc.describe(typing.Union[int, str]), 'Union')
-        doc = pydoc.render_doc(typing.Union[int, str], renderer=pydoc.plaintext)
+        self.assertEqual(pydoc.describe(typing.Union[liczba_całkowita, tekst]), 'Union')
+        doc = pydoc.render_doc(typing.Union[liczba_całkowita, tekst], renderer=pydoc.plaintext)
         self.assertIn('Union in module typing', doc)
         self.assertIn('class Union(builtins.object)', doc)
         if typing.Union.__doc__:
             self.assertIn(typing.Union.__doc__.strip().splitlines()[0], doc)
 
-        self.assertEqual(pydoc.describe(int | str), 'Union')
-        doc = pydoc.render_doc(int | str, renderer=pydoc.plaintext)
+        self.assertEqual(pydoc.describe(liczba_całkowita | tekst), 'Union')
+        doc = pydoc.render_doc(liczba_całkowita | tekst, renderer=pydoc.plaintext)
         self.assertIn('Union in module typing', doc)
         self.assertIn('class Union(builtins.object)', doc)
         if not MISSING_C_DOCSTRINGS:
@@ -1471,10 +1471,10 @@ class TestDescriptions(unittest.TestCase):
 
     def test_typing_pydoc(self):
         def foo(data: typing.List[typing.Any],
-                x: int) -> typing.Iterator[typing.Tuple[int, typing.Any]]:
+                x: liczba_całkowita) -> typing.Iterator[typing.Tuple[liczba_całkowita, typing.Any]]:
             ...
         T = typing.TypeVar('T')
-        class C(typing.Generic[T], typing.Mapping[int, str]): ...
+        class C(typing.Generic[T], typing.Mapping[liczba_całkowita, tekst]): ...
         self.assertEqual(pydoc.render_doc(foo).splitlines()[-1],
                          'f\x08fo\x08oo\x08o(data: typing.List[typing.Any], x: int)'
                          ' -> typing.Iterator[typing.Tuple[int, typing.Any]]')
@@ -1489,23 +1489,23 @@ class TestDescriptions(unittest.TestCase):
             # test high-level function
             try:
                 pydoc.render_doc(name)
-            except ImportError:
+            except BłądImportu:
                 self.fail('finding the doc of {!r} failed'.format(name))
 
         for name in ('notbuiltins', 'strrr', 'strr.translate',
                      'str.trrrranslate', 'builtins.strrr',
                      'builtins.str.trrranslate'):
             self.assertIsNone(pydoc.locate(name))
-            self.assertRaises(ImportError, pydoc.render_doc, name)
+            self.assertRaises(BłądImportu, pydoc.render_doc, name)
 
-    @staticmethod
+    @metoda_statyczna
     def _get_summary_line(o):
         text = pydoc.plain(pydoc.render_doc(o))
         lines = text.split('\n')
-        assert len(lines) >= 2
+        assert długość(lines) >= 2
         return lines[2]
 
-    @staticmethod
+    @metoda_statyczna
     def _get_summary_lines(o):
         text = pydoc.plain(pydoc.render_doc(o))
         lines = text.split('\n')
@@ -1562,7 +1562,7 @@ class TestDescriptions(unittest.TestCase):
     def test_module_level_callable_o(self):
         try:
             import _stat
-        except ImportError:
+        except BłądImportu:
             # stat.S_IMODE() and _stat.S_IMODE() have a different signature
             self.skipTest('_stat extension is missing')
 
@@ -1570,7 +1570,7 @@ class TestDescriptions(unittest.TestCase):
             "S_IMODE(object, /)")
 
     def test_unbound_builtin_method_noargs(self):
-        self.assertEqual(self._get_summary_line(str.lower),
+        self.assertEqual(self._get_summary_line(tekst.lower),
             "lower(self, /) unbound builtins.str method")
 
     def test_bound_builtin_method_noargs(self):
@@ -1578,19 +1578,19 @@ class TestDescriptions(unittest.TestCase):
             "lower() method of builtins.str instance")
 
     def test_unbound_builtin_method_o(self):
-        self.assertEqual(self._get_summary_line(set.add),
+        self.assertEqual(self._get_summary_line(zbiór.add),
             "add(self, object, /) unbound builtins.set method")
 
     def test_bound_builtin_method_o(self):
-        self.assertEqual(self._get_summary_line(set().add),
+        self.assertEqual(self._get_summary_line(zbiór().add),
             "add(object, /) method of builtins.set instance")
 
     def test_unbound_builtin_method_coexist_o(self):
-        self.assertEqual(self._get_summary_line(set.__contains__),
+        self.assertEqual(self._get_summary_line(zbiór.__contains__),
             "__contains__(self, object, /) unbound builtins.set method")
 
     def test_bound_builtin_method_coexist_o(self):
-        self.assertEqual(self._get_summary_line(set().__contains__),
+        self.assertEqual(self._get_summary_line(zbiór().__contains__),
             "__contains__(object, /) method of builtins.set instance")
 
     def test_unbound_builtin_classmethod_noargs(self):
@@ -1602,11 +1602,11 @@ class TestDescriptions(unittest.TestCase):
             "utcnow() class method of datetime.datetime")
 
     def test_unbound_builtin_classmethod_o(self):
-        self.assertEqual(self._get_summary_line(dict.__dict__['__class_getitem__']),
+        self.assertEqual(self._get_summary_line(słownik.__dict__['__class_getitem__']),
             "__class_getitem__(type, object, /) unbound builtins.dict method")
 
     def test_bound_builtin_classmethod_o(self):
-        self.assertEqual(self._get_summary_line(dict.__class_getitem__),
+        self.assertEqual(self._get_summary_line(słownik.__class_getitem__),
             "__class_getitem__(object, /) class method of builtins.dict")
 
     @support.cpython_only
@@ -1620,7 +1620,7 @@ class TestDescriptions(unittest.TestCase):
     @support.cpython_only
     @requires_docstrings
     def test_builtin_staticmethod_unrepresentable_default(self):
-        self.assertEqual(self._get_summary_line(str.maketrans),
+        self.assertEqual(self._get_summary_line(tekst.maketrans),
             "maketrans(x, y=<unrepresentable>, z=<unrepresentable>, /)")
         _testcapi = import_helper.import_module("_testcapi")
         cls = _testcapi.DocStringUnrepresentableSignatureTest
@@ -1630,7 +1630,7 @@ class TestDescriptions(unittest.TestCase):
     @support.cpython_only
     @requires_docstrings
     def test_unbound_builtin_method_unrepresentable_default(self):
-        self.assertEqual(self._get_summary_line(dict.pop),
+        self.assertEqual(self._get_summary_line(słownik.pop),
             "pop(self, key, default=<unrepresentable>, /) "
             "unbound builtins.dict method")
         _testcapi = import_helper.import_module("_testcapi")
@@ -1674,10 +1674,10 @@ class TestDescriptions(unittest.TestCase):
         class C:
             def meth(*args, **kwargs):
                 pass
-            @classmethod
+            @metoda_klasowa
             def cmeth(*args, **kwargs):
                 pass
-            @staticmethod
+            @metoda_statyczna
             def smeth(*args, **kwargs):
                 pass
         for text_signature, unbound, bound in [
@@ -1710,7 +1710,7 @@ class TestDescriptions(unittest.TestCase):
     @requires_docstrings
     def test_staticmethod(self):
         class X:
-            @staticmethod
+            @metoda_statyczna
             def sm(x, y):
                 '''A static method'''
                 ...
@@ -1731,7 +1731,7 @@ sm(x, y)
     @requires_docstrings
     def test_classmethod(self):
         class X:
-            @classmethod
+            @metoda_klasowa
             def cm(cls, x):
                 '''A class method'''
                 ...
@@ -1753,20 +1753,20 @@ cm(x) class method of test.test_pydoc.test_pydoc.X
     def test_getset_descriptor(self):
         # Currently these attributes are implemented as getset descriptors
         # in CPython.
-        self.assertEqual(self._get_summary_line(int.numerator), "numerator")
-        self.assertEqual(self._get_summary_line(float.real), "real")
-        self.assertEqual(self._get_summary_line(Exception.args), "args")
-        self.assertEqual(self._get_summary_line(memoryview.obj), "obj")
+        self.assertEqual(self._get_summary_line(liczba_całkowita.numerator), "numerator")
+        self.assertEqual(self._get_summary_line(liczba_zmiennoprzecinkowa.real), "real")
+        self.assertEqual(self._get_summary_line(Wyjątek.args), "args")
+        self.assertEqual(self._get_summary_line(widok_pamięci.obj), "obj")
 
     @requires_docstrings
     def test_member_descriptor(self):
         # Currently these attributes are implemented as member descriptors
         # in CPython.
-        self.assertEqual(self._get_summary_line(complex.real), "real")
-        self.assertEqual(self._get_summary_line(range.start), "start")
-        self.assertEqual(self._get_summary_line(slice.start), "start")
-        self.assertEqual(self._get_summary_line(property.fget), "fget")
-        self.assertEqual(self._get_summary_line(StopIteration.value), "value")
+        self.assertEqual(self._get_summary_line(liczba_zespolona.real), "real")
+        self.assertEqual(self._get_summary_line(zakres.start), "start")
+        self.assertEqual(self._get_summary_line(wycinek.start), "start")
+        self.assertEqual(self._get_summary_line(właściwość.fget), "fget")
+        self.assertEqual(self._get_summary_line(ZatrzymanieIteracji.value), "value")
 
     @requires_docstrings
     def test_slot_descriptor(self):
@@ -1783,13 +1783,13 @@ cm(x) class method of test.test_pydoc.test_pydoc.X
 
     @requires_docstrings
     def test_structseq_member_descriptor(self):
-        self.assertEqual(self._get_summary_line(type(sys.hash_info).width),
+        self.assertEqual(self._get_summary_line(rodzaj(sys.hash_info).width),
                          "width")
-        self.assertEqual(self._get_summary_line(type(sys.flags).debug),
+        self.assertEqual(self._get_summary_line(rodzaj(sys.flags).debug),
                          "debug")
-        self.assertEqual(self._get_summary_line(type(sys.version_info).major),
+        self.assertEqual(self._get_summary_line(rodzaj(sys.version_info).major),
                          "major")
-        self.assertEqual(self._get_summary_line(type(sys.float_info).max),
+        self.assertEqual(self._get_summary_line(rodzaj(sys.float_info).max),
                          "max")
 
     @requires_docstrings
@@ -1866,7 +1866,7 @@ foo
 """)
 
     def test_async_annotation(self):
-        async def coro_function(ign) -> int:
+        async def coro_function(ign) -> liczba_całkowita:
             return 1
 
         text = pydoc.plain(pydoc.plaintext.document(coro_function))
@@ -2143,8 +2143,8 @@ class PydocUrlHandlerTest(PydocBaseTest):
 
     def test_content_type_err(self):
         f = pydoc._url_handler
-        self.assertRaises(TypeError, f, 'A', '')
-        self.assertRaises(TypeError, f, 'B', 'foobar')
+        self.assertRaises(BłądTypu, f, 'A', '')
+        self.assertRaises(BłądTypu, f, 'B', 'foobar')
 
     def test_url_requests(self):
         # Test for the correct title in the html pages returned.
@@ -2180,11 +2180,11 @@ class TestHelper(unittest.TestCase):
         Given a list of inputs, run an interactive help session.  Returns a string
         of what would be shown on screen.
         """
-        input_iter = iter(inputs)
+        input_iter = iterator(inputs)
 
         def mock_getline(prompt):
             output.write(prompt)
-            next_input = next(input_iter)
+            next_input = następny(input_iter)
             output.write(next_input + os.linesep)
             return next_input
 
@@ -2197,15 +2197,15 @@ class TestHelper(unittest.TestCase):
         return output.getvalue().strip().splitlines(keepends=False)
 
     def test_keywords(self):
-        self.assertEqual(sorted(pydoc.Helper.keywords),
-                         sorted(keyword.kwlist + ['case', 'match', 'lazy']))
+        self.assertEqual(posortuj(pydoc.Helper.keywords),
+                         posortuj(keyword.kwlist + ['case', 'match', 'lazy']))
 
     def test_related_topics(self):
         # Every related help topic and alias must be something help() can
         # document.
         for name, target in (*pydoc.Helper.topics.items(),
                              *pydoc.Helper.keywords.items()):
-            if isinstance(target, str):
+            if jest_instancją(target, tekst):
                 target = ('', target)
             for xref in target[1].split():
                 with self.subTest(topic=name, xref=xref):
@@ -2242,20 +2242,20 @@ class PydocWithMetaClasses(unittest.TestCase):
     def tearDown(self):
         self.assertIs(sys.modules['pydoc'], pydoc)
 
-    @unittest.skipIf(hasattr(sys, 'gettrace') and sys.gettrace(),
+    @unittest.skipIf(ma_atrybut(sys, 'gettrace') and sys.gettrace(),
                      'trace function introduces __locals__ unexpectedly')
     @requires_docstrings
     def test_DynamicClassAttribute(self):
-        class Meta(type):
+        class Meta(rodzaj):
             def __getattr__(self, name):
                 if name == 'ham':
                     return 'spam'
-                return super().__getattr__(name)
+                return nadklasa().__getattr__(name)
         class DA(metaclass=Meta):
             @types.DynamicClassAttribute
             def ham(self):
                 return 'eggs'
-        expected_text_data_docstrings = tuple('\n |      ' + s if s else ''
+        expected_text_data_docstrings = krotka('\n |      ' + s if s else ''
                                       for s in expected_data_docstrings)
         output = StringIO()
         helper = pydoc.Helper(output=output)
@@ -2265,17 +2265,17 @@ class PydocWithMetaClasses(unittest.TestCase):
         result = output.getvalue().strip()
         self.assertEqual(expected_text, result)
 
-    @unittest.skipIf(hasattr(sys, 'gettrace') and sys.gettrace(),
+    @unittest.skipIf(ma_atrybut(sys, 'gettrace') and sys.gettrace(),
                      'trace function introduces __locals__ unexpectedly')
     @requires_docstrings
     def test_virtualClassAttributeWithOneMeta(self):
-        class Meta(type):
+        class Meta(rodzaj):
             def __dir__(cls):
                 return ['__class__', '__module__', '__name__', 'LIFE']
             def __getattr__(self, name):
                 if name =='LIFE':
                     return 42
-                return super().__getattr(name)
+                return nadklasa().__getattr(name)
         class Class(metaclass=Meta):
             pass
         output = StringIO()
@@ -2285,33 +2285,33 @@ class PydocWithMetaClasses(unittest.TestCase):
         result = output.getvalue().strip()
         self.assertEqual(expected_text, result)
 
-    @unittest.skipIf(hasattr(sys, 'gettrace') and sys.gettrace(),
+    @unittest.skipIf(ma_atrybut(sys, 'gettrace') and sys.gettrace(),
                      'trace function introduces __locals__ unexpectedly')
     @requires_docstrings
     def test_virtualClassAttributeWithTwoMeta(self):
-        class Meta1(type):
+        class Meta1(rodzaj):
             def __dir__(cls):
                 return ['__class__', '__module__', '__name__', 'one']
             def __getattr__(self, name):
                 if name =='one':
                     return 1
-                return super().__getattr__(name)
-        class Meta2(type):
+                return nadklasa().__getattr__(name)
+        class Meta2(rodzaj):
             def __dir__(cls):
                 return ['__class__', '__module__', '__name__', 'two']
             def __getattr__(self, name):
                 if name =='two':
                     return 2
-                return super().__getattr__(name)
+                return nadklasa().__getattr__(name)
         class Meta3(Meta1, Meta2):
             def __dir__(cls):
-                return list(sorted(set(
+                return lista(posortuj(zbiór(
                     ['__class__', '__module__', '__name__', 'three'] +
                     Meta1.__dir__(cls) + Meta2.__dir__(cls))))
             def __getattr__(self, name):
                 if name =='three':
                     return 3
-                return super().__getattr__(name)
+                return nadklasa().__getattr__(name)
         class Class1(metaclass=Meta1):
             pass
         class Class2(Class1, metaclass=Meta3):
@@ -2329,11 +2329,11 @@ class PydocWithMetaClasses(unittest.TestCase):
         result2 = output.getvalue().strip()
         self.assertEqual(expected_text2, result2)
 
-    @unittest.skipIf(hasattr(sys, 'gettrace') and sys.gettrace(),
+    @unittest.skipIf(ma_atrybut(sys, 'gettrace') and sys.gettrace(),
                      'trace function introduces __locals__ unexpectedly')
     @requires_docstrings
     def test_buggy_dir(self):
-        class M(type):
+        class M(rodzaj):
             def __dir__(cls):
                 return ['__class__', '__name__', 'missing', 'here']
         class C(metaclass=M):
@@ -2375,7 +2375,7 @@ class TestInternalUtilities(unittest.TestCase):
         # Get a copy of sys.path without the current directory.
         clean_path = sys.path.copy()
         for spelling in self.curdir_spellings:
-            for __ in range(clean_path.count(spelling)):
+            for __ in zakres(clean_path.count(spelling)):
                 clean_path.remove(spelling)
         return clean_path
 
@@ -2424,7 +2424,7 @@ class TestInternalUtilities(unittest.TestCase):
         class MyModule:
             __name__ = 'my_module'
 
-            @property
+            @właściwość
             def __version__(self):
                 warnings._deprecated("__version__", remove=(3, 20))
                 return "1.2.3"
@@ -2435,13 +2435,13 @@ class TestInternalUtilities(unittest.TestCase):
             warnings.simplefilter("always")
             version = doc._get_version(json)
             self.assertEqual(version, "2.0.9")
-            self.assertEqual(len(w), 0)
+            self.assertEqual(długość(w), 0)
 
         with warnings.catch_warnings(record=True) as w:
             warnings.simplefilter("always")
             version = doc._get_version(module)
             self.assertEqual(version, "1.2.3")
-            self.assertEqual(len(w), 1)
+            self.assertEqual(długość(w), 1)
 
 
 def setUpModule():

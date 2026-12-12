@@ -7,7 +7,7 @@ from test.support import force_not_colorized
 support.requires_working_socket(module=True)
 
 
-class MyException(Exception):
+class MyException(Wyjątek):
     pass
 
 
@@ -132,17 +132,17 @@ class TestAsyncCase(unittest.TestCase):
         self.assertEqual(result.errors, [])
         self.assertEqual(result.failures, [])
         self.assertEqual(events, expected)
-        self.assertEqual(cvar, tuple(expected))
+        self.assertEqual(cvar, krotka(expected))
 
         events = []
         cvar = ()
         test = Test("test_func")
         test.debug()
         self.assertEqual(events, expected)
-        self.assertEqual(cvar, tuple(expected))
+        self.assertEqual(cvar, krotka(expected))
         test.doCleanups()
         self.assertEqual(events, expected)
-        self.assertEqual(cvar, tuple(expected))
+        self.assertEqual(cvar, krotka(expected))
 
     def test_exception_in_setup(self):
         class Test(unittest.IsolatedAsyncioTestCase):
@@ -309,26 +309,26 @@ class TestAsyncCase(unittest.TestCase):
             async def test3(self):
                 return Nothing()
 
-        with self.assertWarns(DeprecationWarning) as w:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as w:
             Test('test1').run()
-        self.assertIn('It is deprecated to return a value that is not None', str(w.warning))
-        self.assertIn('test1', str(w.warning))
+        self.assertIn('It is deprecated to return a value that is not None', tekst(w.warning))
+        self.assertIn('test1', tekst(w.warning))
         self.assertEqual(w.filename, __file__)
-        self.assertIn("returned 'int'", str(w.warning))
+        self.assertIn("returned 'int'", tekst(w.warning))
 
-        with self.assertWarns(DeprecationWarning) as w:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as w:
             Test('test2').run()
-        self.assertIn('It is deprecated to return a value that is not None', str(w.warning))
-        self.assertIn('test2', str(w.warning))
+        self.assertIn('It is deprecated to return a value that is not None', tekst(w.warning))
+        self.assertIn('test2', tekst(w.warning))
         self.assertEqual(w.filename, __file__)
-        self.assertIn("returned 'async_generator'", str(w.warning))
+        self.assertIn("returned 'async_generator'", tekst(w.warning))
 
-        with self.assertWarns(DeprecationWarning) as w:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as w:
             Test('test3').run()
-        self.assertIn('It is deprecated to return a value that is not None', str(w.warning))
-        self.assertIn('test3', str(w.warning))
+        self.assertIn('It is deprecated to return a value that is not None', tekst(w.warning))
+        self.assertIn('test3', tekst(w.warning))
         self.assertEqual(w.filename, __file__)
-        self.assertIn(f'returned {Nothing.__name__!r}', str(w.warning))
+        self.assertIn(f'returned {Nothing.__name__!r}', tekst(w.warning))
 
     def test_cleanups_interleave_order(self):
         events = []
@@ -358,7 +358,7 @@ class TestAsyncCase(unittest.TestCase):
         class Test(unittest.IsolatedAsyncioTestCase):
             async def test_base(self):
                 events.append("test_base")
-                raise BaseException()
+                raise BłądPodstawowy()
                 events.append("not it")
 
             async def test_no_err(self):
@@ -417,11 +417,11 @@ class TestAsyncCase(unittest.TestCase):
     def test_enterAsyncContext_arg_errors(self):
         class Test(unittest.IsolatedAsyncioTestCase):
             async def test_func(slf):
-                with self.assertRaisesRegex(TypeError, 'asynchronous context manager'):
+                with self.assertRaisesRegex(BłądTypu, 'asynchronous context manager'):
                     await slf.enterAsyncContext(LacksEnterAndExit())
-                with self.assertRaisesRegex(TypeError, 'asynchronous context manager'):
+                with self.assertRaisesRegex(BłądTypu, 'asynchronous context manager'):
                     await slf.enterAsyncContext(LacksEnter())
-                with self.assertRaisesRegex(TypeError, 'asynchronous context manager'):
+                with self.assertRaisesRegex(BłądTypu, 'asynchronous context manager'):
                     await slf.enterAsyncContext(LacksExit())
 
         test = Test('test_func')

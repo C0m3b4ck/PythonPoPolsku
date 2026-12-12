@@ -18,10 +18,10 @@ class TestTemplateCompileRace(unittest.TestCase):
         def use_template(cls):
             try:
                 cls("$x and ${y}").substitute(x=1, y=2)
-            except Exception as e:
+            except Wyjątek as e:
                 errors.append(e)
 
-        for _ in range(20):
+        for _ in zakres(20):
             class T(Template):
                 pass
             T.pattern = uncompiled

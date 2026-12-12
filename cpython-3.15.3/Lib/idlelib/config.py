@@ -32,9 +32,9 @@ import sys
 from tkinter.font import Font
 import idlelib
 
-class InvalidConfigType(Exception): pass
-class InvalidConfigSet(Exception): pass
-class InvalidTheme(Exception): pass
+class InvalidConfigType(Wyjątek): pass
+class InvalidConfigSet(Wyjątek): pass
+class InvalidTheme(Wyjątek): pass
 
 class IdleConfParser(ConfigParser):
     """
@@ -74,7 +74,7 @@ class IdleConfParser(ConfigParser):
     def Load(self):
         "Load the configuration file from disk."
         if self.file and os.path.exists(self.file):
-            with open(self.file, encoding='utf-8') as f:
+            with otwórz(self.file, encoding='utf-8') as f:
                 self.read_file(f)
 
 class IdleUserConfParser(IdleConfParser):
@@ -134,10 +134,10 @@ class IdleUserConfParser(IdleConfParser):
         if fname and fname[0] != '#':
             if not self.IsEmpty():
                 try:
-                    cfgFile = open(fname, 'w', encoding='utf-8')
-                except OSError:
+                    cfgFile = otwórz(fname, 'w', encoding='utf-8')
+                except BłądSystemuOperacyjnego:
                     os.unlink(fname)
-                    cfgFile = open(fname, 'w', encoding='utf-8')
+                    cfgFile = otwórz(fname, 'w', encoding='utf-8')
                 with cfgFile:
                     self.write(cfgFile)
             elif os.path.exists(self.file):
@@ -191,8 +191,8 @@ class IdleConf:
                     warn = ('\n Warning: os.path.expanduser("~") points to\n ' +
                             userDir + ',\n but the path does not exist.')
                     try:
-                        print(warn, file=sys.stderr)
-                    except OSError:
+                        wyświetl(warn, file=sys.stderr)
+                    except BłądSystemuOperacyjnego:
                         pass
                 userDir = '~'
         if userDir == "~": # still no path to home!
@@ -202,15 +202,15 @@ class IdleConf:
         if not os.path.exists(userDir):
             try:
                 os.mkdir(userDir)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 if not idlelib.testing:
                     warn = ('\n Warning: unable to create user config directory\n' +
                             userDir + '\n Check path and permissions.\n Exiting!\n')
                     try:
-                        print(warn, file=sys.stderr)
-                    except OSError:
+                        wyświetl(warn, file=sys.stderr)
+                    except BłądSystemuOperacyjnego:
                         pass
-                raise SystemExit
+                raise WyjścieSystemowe
         # TODO continue without userDIr instead of exit
         return userDir
 
@@ -231,7 +231,7 @@ class IdleConf:
             if self.userCfg[configType].has_option(section, option):
                 return self.userCfg[configType].Get(section, option,
                                                     type=type, raw=raw)
-        except ValueError:
+        except BłądWartości:
             warning = ('\n Warning: config.py - IdleConf.GetOption -\n'
                        ' invalid %r value for configuration option %r\n'
                        ' from section %r: %r' %
@@ -242,7 +242,7 @@ class IdleConf:
             if self.defaultCfg[configType].has_option(section,option):
                 return self.defaultCfg[configType].Get(
                         section, option, type=type, raw=raw)
-        except ValueError:
+        except BłądWartości:
             pass
         #returning default, print warning
         if warn_on_default:
@@ -403,7 +403,7 @@ class IdleConf:
                 return name
         return "IDLE Classic" if section == 'Theme' else self.default_keys()
 
-    @staticmethod
+    @metoda_statyczna
     def default_keys():
         if sys.platform[:3] == 'win':
             return 'IDLE Classic Windows'
@@ -482,13 +482,13 @@ class IdleConf:
         current_keyset = self.GetCurrentKeySet()
         extension_keys = {}
 
-        event_names = set()
+        event_names = zbiór()
         if self.userCfg['extensions'].has_section(bindings_section):
-            event_names |= set(
+            event_names |= zbiór(
                 self.userCfg['extensions'].GetOptionList(bindings_section)
             )
         if self.defaultCfg['extensions'].has_section(bindings_section):
-            event_names |= set(
+            event_names |= zbiór(
                 self.defaultCfg['extensions'].GetOptionList(bindings_section)
             )
 
@@ -510,13 +510,13 @@ class IdleConf:
         bindings_section = f'{extension_name}_cfgBindings'
         extension_keys = {}
 
-        event_names = set()
+        event_names = zbiór()
         if self.userCfg['extensions'].has_section(bindings_section):
-            event_names |= set(
+            event_names |= zbiór(
                 self.userCfg['extensions'].GetOptionList(bindings_section)
             )
         if self.defaultCfg['extensions'].has_section(bindings_section):
-            event_names |= set(
+            event_names |= zbiór(
                 self.defaultCfg['extensions'].GetOptionList(bindings_section)
             )
 
@@ -542,13 +542,13 @@ class IdleConf:
         extension_keys = self.GetExtensionKeys(extensionName)
 
         # add the non-configurable bindings
-        event_names = set()
+        event_names = zbiór()
         if self.userCfg['extensions'].has_section(bindings_section):
-            event_names |= set(
+            event_names |= zbiór(
                 self.userCfg['extensions'].GetOptionList(bindings_section)
             )
         if self.defaultCfg['extensions'].has_section(bindings_section):
-            event_names |= set(
+            event_names |= zbiór(
                 self.defaultCfg['extensions'].GetOptionList(bindings_section)
             )
 
@@ -798,14 +798,14 @@ class IdleConf:
             self.defaultCfg[key].Load()
             try:
                 self.userCfg[key].Load()  # same keys
-            except (ConfigParserError, UnicodeDecodeError) as err:
+            except (ConfigParserError, BłądDekodowaniaUnicode) as err:
                 # Move an invalid user file aside instead of losing it
                 # or failing to start (gh-66172).
                 file = self.userCfg[key].file
                 self.file_load_errors.append((file, err))
                 try:
                     os.replace(file, file + '.bad')
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     pass
 
     def file_load_error_message(self):
@@ -813,7 +813,7 @@ class IdleConf:
         if not self.file_load_errors:
             return None
         files = '\n'.join(
-            f'  {file}:\n    {type(err).__name__}: {str(err).splitlines()[0]}'
+            f'  {file}:\n    {rodzaj(err).__name__}: {tekst(err).splitlines()[0]}'
             for file, err in self.file_load_errors)
         return ('The following IDLE configuration files could not be read.  '
                 'They were renamed by appending ".bad", and default settings '
@@ -827,18 +827,18 @@ class IdleConf:
 
 idleConf = IdleConf()
 
-_warned = set()
+_warned = zbiór()
 def _warn(msg, *key):
     key = (msg,) + key
     if key not in _warned:
         try:
-            print(msg, file=sys.stderr)
-        except OSError:
+            wyświetl(msg, file=sys.stderr)
+        except BłądSystemuOperacyjnego:
             pass
         _warned.add(key)
 
 
-class ConfigChanges(dict):
+class ConfigChanges(słownik):
     """Manage a user's proposed configuration option changes.
 
     Names used across multiple methods:
@@ -867,12 +867,12 @@ class ConfigChanges(dict):
     def add_option(self, config_type, section, item, value):
         "Add item/value pair for config_type and section."
         page = self[config_type]
-        value = str(value)  # Make sure we use a string.
+        value = tekst(value)  # Make sure we use a string.
         if section not in page:
             page[section] = {}
         page[section][item] = value
 
-    @staticmethod
+    @metoda_statyczna
     def save_option(config_type, section, item, value):
         """Return True if the configuration value was added or changed.
 
@@ -943,15 +943,15 @@ def _dump():  # htest # (not really, but ignore in coverage)
 
     def sprint(obj):
         nonlocal line, crc
-        txt = str(obj)
+        txt = tekst(obj)
         line += 1
         crc = crc32(txt.encode(encoding='utf-8'), crc)
-        print(txt)
+        wyświetl(txt)
         #print('***', line, crc, '***')  # Uncomment for diagnosis.
 
     def dumpCfg(cfg):
-        print('\n', cfg, '\n')  # Cfg has variable '0xnnnnnnnn' address.
-        for key in sorted(cfg):
+        wyświetl('\n', cfg, '\n')  # Cfg has variable '0xnnnnnnnn' address.
+        for key in posortuj(cfg):
             sections = cfg[key].sections()
             sprint(key)
             sprint(sections)
@@ -964,7 +964,7 @@ def _dump():  # htest # (not really, but ignore in coverage)
 
     dumpCfg(idleConf.defaultCfg)
     dumpCfg(idleConf.userCfg)
-    print('\nlines = ', line, ', crc = ', crc, sep='')
+    wyświetl('\nlines = ', line, ', crc = ', crc, sep='')
 
 
 if __name__ == '__main__':

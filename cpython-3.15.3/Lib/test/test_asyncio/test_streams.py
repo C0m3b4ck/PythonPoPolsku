@@ -9,7 +9,7 @@ import unittest
 from unittest import mock
 try:
     import ssl
-except ImportError:
+except BłądImportu:
     ssl = None
 
 import asyncio
@@ -27,7 +27,7 @@ class StreamTests(test_utils.TestCase):
     DATA = b'line1\nline2\nline3\n'
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = asyncio.new_event_loop()
         self.set_event_loop(self.loop)
 
@@ -36,7 +36,7 @@ class StreamTests(test_utils.TestCase):
         test_utils.run_briefly(self.loop)
 
         # set_event_loop() takes care of closing self.loop in a safe way
-        super().tearDown()
+        nadklasa().tearDown()
 
     def _basetest_open_connection(self, open_connection_fut):
         messages = []
@@ -103,9 +103,9 @@ class StreamTests(test_utils.TestCase):
         messages = []
         self.loop.set_exception_handler(lambda loop, ctx: messages.append(ctx))
         reader, writer = self.loop.run_until_complete(open_connection_fut)
-        writer._protocol.connection_lost(ZeroDivisionError())
+        writer._protocol.connection_lost(BłądDzieleniaPrzezZero())
         f = reader.read()
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             self.loop.run_until_complete(f)
         writer.close()
         test_utils.run_briefly(self.loop)
@@ -203,15 +203,15 @@ class StreamTests(test_utils.TestCase):
         data = self.loop.run_until_complete(stream.read(2))
         self.assertEqual(b'li', data)
 
-        stream.set_exception(ValueError())
+        stream.set_exception(BłądWartości())
         self.assertRaises(
-            ValueError, self.loop.run_until_complete, stream.read(2))
+            BłądWartości, self.loop.run_until_complete, stream.read(2))
 
     def test_invalid_limit(self):
-        with self.assertRaisesRegex(ValueError, 'imit'):
+        with self.assertRaisesRegex(BłądWartości, 'imit'):
             asyncio.StreamReader(limit=0, loop=self.loop)
 
-        with self.assertRaisesRegex(ValueError, 'imit'):
+        with self.assertRaisesRegex(BłądWartości, 'imit'):
             asyncio.StreamReader(limit=-1, loop=self.loop)
 
     def test_read_limit(self):
@@ -247,7 +247,7 @@ class StreamTests(test_utils.TestCase):
         stream.feed_data(b'ne1\nline2\n')
 
         self.assertRaises(
-            ValueError, self.loop.run_until_complete, stream.readline())
+            BłądWartości, self.loop.run_until_complete, stream.readline())
         # The buffer should contain the remaining data after exception
         self.assertEqual(b'line2\n', stream._buffer)
 
@@ -257,7 +257,7 @@ class StreamTests(test_utils.TestCase):
         stream.feed_data(b'li')
 
         self.assertRaises(
-            ValueError, self.loop.run_until_complete, stream.readline())
+            BłądWartości, self.loop.run_until_complete, stream.readline())
         # No b'\n' at the end. The 'limit' is set to 3. So before
         # waiting for the new data in buffer, 'readline' will consume
         # the entire buffer, and since the length of the consumed data
@@ -293,7 +293,7 @@ class StreamTests(test_utils.TestCase):
         self.loop.call_soon(cb)
 
         self.assertRaises(
-            ValueError, self.loop.run_until_complete, stream.readline())
+            BłądWartości, self.loop.run_until_complete, stream.readline())
         # The buffer had just one line of data, and after raising
         # a ValueError it should be empty.
         self.assertEqual(b'', stream._buffer)
@@ -307,7 +307,7 @@ class StreamTests(test_utils.TestCase):
         self.loop.call_soon(cb)
 
         self.assertRaises(
-            ValueError, self.loop.run_until_complete, stream.readline())
+            BłądWartości, self.loop.run_until_complete, stream.readline())
         self.assertEqual(b'chunk3\n', stream._buffer)
 
         # check strictness of the limit
@@ -318,12 +318,12 @@ class StreamTests(test_utils.TestCase):
         self.assertEqual(b'', stream._buffer)
 
         stream.feed_data(b'12345678\n')
-        with self.assertRaises(ValueError) as cm:
+        with self.assertRaises(BłądWartości) as cm:
             self.loop.run_until_complete(stream.readline())
         self.assertEqual(b'', stream._buffer)
 
         stream.feed_data(b'12345678')
-        with self.assertRaises(ValueError) as cm:
+        with self.assertRaises(BłądWartości) as cm:
             self.loop.run_until_complete(stream.readline())
         self.assertEqual(b'', stream._buffer)
 
@@ -372,18 +372,18 @@ class StreamTests(test_utils.TestCase):
         data = self.loop.run_until_complete(stream.readline())
         self.assertEqual(b'line\n', data)
 
-        stream.set_exception(ValueError())
+        stream.set_exception(BłądWartości())
         self.assertRaises(
-            ValueError, self.loop.run_until_complete, stream.readline())
+            BłądWartości, self.loop.run_until_complete, stream.readline())
         self.assertEqual(b'', stream._buffer)
 
     def test_readuntil_separator(self):
         stream = asyncio.StreamReader(loop=self.loop)
-        with self.assertRaisesRegex(ValueError, 'Separator should be'):
+        with self.assertRaisesRegex(BłądWartości, 'Separator should be'):
             self.loop.run_until_complete(stream.readuntil(separator=b''))
-        with self.assertRaisesRegex(ValueError, 'Separator should be'):
+        with self.assertRaisesRegex(BłądWartości, 'Separator should be'):
             self.loop.run_until_complete(stream.readuntil(separator=(b'',)))
-        with self.assertRaisesRegex(ValueError, 'Separator should contain'):
+        with self.assertRaisesRegex(BłądWartości, 'Separator should contain'):
             self.loop.run_until_complete(stream.readuntil(separator=()))
 
     def test_readuntil_multi_chunks(self):
@@ -513,7 +513,7 @@ class StreamTests(test_utils.TestCase):
     def test_readuntil_bytearray(self):
         stream = asyncio.StreamReader(loop=self.loop)
         stream.feed_data(b'some data\r\n')
-        data = self.loop.run_until_complete(stream.readuntil(bytearray(b'\r\n')))
+        data = self.loop.run_until_complete(stream.readuntil(tablica_bajtów(b'\r\n')))
         self.assertEqual(b'some data\r\n', data)
         self.assertEqual(b'', stream._buffer)
 
@@ -526,7 +526,7 @@ class StreamTests(test_utils.TestCase):
         self.assertEqual(b'', data)
         self.assertEqual(self.DATA, stream._buffer)
 
-        with self.assertRaisesRegex(ValueError, 'less than zero'):
+        with self.assertRaisesRegex(BłądWartości, 'less than zero'):
             self.loop.run_until_complete(stream.readexactly(-1))
         self.assertEqual(self.DATA, stream._buffer)
 
@@ -534,7 +534,7 @@ class StreamTests(test_utils.TestCase):
         # Read exact number of bytes.
         stream = asyncio.StreamReader(loop=self.loop)
 
-        n = 2 * len(self.DATA)
+        n = 2 * długość(self.DATA)
         read_task = self.loop.create_task(stream.readexactly(n))
 
         def cb():
@@ -557,7 +557,7 @@ class StreamTests(test_utils.TestCase):
     def test_readexactly_eof(self):
         # Read exact number of bytes (eof).
         stream = asyncio.StreamReader(loop=self.loop)
-        n = 2 * len(self.DATA)
+        n = 2 * długość(self.DATA)
         read_task = self.loop.create_task(stream.readexactly(n))
 
         def cb():
@@ -569,7 +569,7 @@ class StreamTests(test_utils.TestCase):
             self.loop.run_until_complete(read_task)
         self.assertEqual(cm.exception.partial, self.DATA)
         self.assertEqual(cm.exception.expected, n)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          '18 bytes read on a total of 36 expected bytes')
         self.assertEqual(b'', stream._buffer)
 
@@ -580,15 +580,15 @@ class StreamTests(test_utils.TestCase):
         data = self.loop.run_until_complete(stream.readexactly(2))
         self.assertEqual(b'li', data)
 
-        stream.set_exception(ValueError())
+        stream.set_exception(BłądWartości())
         self.assertRaises(
-            ValueError, self.loop.run_until_complete, stream.readexactly(2))
+            BłądWartości, self.loop.run_until_complete, stream.readexactly(2))
 
     def test_exception(self):
         stream = asyncio.StreamReader(loop=self.loop)
         self.assertIsNone(stream.exception())
 
-        exc = ValueError()
+        exc = BłądWartości()
         stream.set_exception(exc)
         self.assertIs(stream.exception(), exc)
 
@@ -596,14 +596,14 @@ class StreamTests(test_utils.TestCase):
         stream = asyncio.StreamReader(loop=self.loop)
 
         async def set_err():
-            stream.set_exception(ValueError())
+            stream.set_exception(BłądWartości())
 
         t1 = self.loop.create_task(stream.readline())
         t2 = self.loop.create_task(set_err())
 
         self.loop.run_until_complete(asyncio.wait([t1, t2]))
 
-        self.assertRaises(ValueError, t1.result)
+        self.assertRaises(BłądWartości, t1.result)
 
     def test_exception_cancel(self):
         stream = asyncio.StreamReader(loop=self.loop)
@@ -613,7 +613,7 @@ class StreamTests(test_utils.TestCase):
         t.cancel()
         test_utils.run_briefly(self.loop)
         # The following line fails if set_exception() isn't careful.
-        stream.set_exception(RuntimeError('message'))
+        stream.set_exception(BłądWykonania('message'))
         test_utils.run_briefly(self.loop)
         self.assertIs(stream._waiter, None)
 
@@ -873,12 +873,12 @@ class StreamTests(test_utils.TestCase):
             self.assertEqual(line, b"STARTTLS\n")
             client_writer.write(b"go ahead\n")
             await client_writer.drain()
-            with self.assertRaises(ConnectionAbortedError):
+            with self.assertRaises(BłądPrzerwanegoPołączenia):
                 await client_writer.start_tls(
                     test_utils.simple_server_sslcontext(),
                     ssl_handshake_timeout=0.1)
             client_writer.close()
-            with self.assertRaises(ConnectionAbortedError):
+            with self.assertRaises(BłądPrzerwanegoPołączenia):
                 await asyncio.wait_for(client_writer.wait_closed(),
                                        support.SHORT_TIMEOUT)
             handler_done.set()
@@ -941,7 +941,7 @@ class StreamTests(test_utils.TestCase):
         self.assertTrue(protocol._over_ssl)
 
     def test_streamreader_constructor_without_loop(self):
-        with self.assertRaisesRegex(RuntimeError, 'no current event loop'):
+        with self.assertRaisesRegex(BłądWykonania, 'no current event loop'):
             asyncio.StreamReader()
 
     def test_streamreader_constructor_use_running_loop(self):
@@ -965,7 +965,7 @@ class StreamTests(test_utils.TestCase):
 
     def test_streamreaderprotocol_constructor_without_loop(self):
         reader = mock.Mock()
-        with self.assertRaisesRegex(RuntimeError, 'no current event loop'):
+        with self.assertRaisesRegex(BłądWykonania, 'no current event loop'):
             asyncio.StreamReaderProtocol(reader)
 
     def test_streamreaderprotocol_constructor_use_running_loop(self):
@@ -1001,7 +1001,7 @@ class StreamTests(test_utils.TestCase):
             stream = asyncio.streams.FlowControlMixin(loop)
             stream.pause_writing()
             loop.call_later(0.1, stream.resume_writing)
-            await asyncio.gather(*[drainer(stream) for _ in range(10)])
+            await asyncio.gather(*[drainer(stream) for _ in zakres(10)])
             self.assertEqual(drained, 10)
 
         self.loop.run_until_complete(main())
@@ -1040,8 +1040,8 @@ class StreamTests(test_utils.TestCase):
         addr = q.get()
 
         # Should not be stuck in an infinite loop.
-        with self.assertRaises((ConnectionResetError, ConnectionAbortedError,
-                                BrokenPipeError)):
+        with self.assertRaises((BłądZerwanegoPołączenia, BłądPrzerwanegoPołączenia,
+                                BłądPrzerwanegoPotoku)):
             self.loop.run_until_complete(client(*addr))
 
         # Clean up the thread.  (Only on success; on failure, it may
@@ -1051,62 +1051,62 @@ class StreamTests(test_utils.TestCase):
 
     def test___repr__(self):
         stream = asyncio.StreamReader(loop=self.loop)
-        self.assertEqual("<StreamReader>", repr(stream))
+        self.assertEqual("<StreamReader>", reprezentacja(stream))
 
     def test___repr__nondefault_limit(self):
         stream = asyncio.StreamReader(loop=self.loop, limit=123)
-        self.assertEqual("<StreamReader limit=123>", repr(stream))
+        self.assertEqual("<StreamReader limit=123>", reprezentacja(stream))
 
     def test___repr__eof(self):
         stream = asyncio.StreamReader(loop=self.loop)
         stream.feed_eof()
-        self.assertEqual("<StreamReader eof>", repr(stream))
+        self.assertEqual("<StreamReader eof>", reprezentacja(stream))
 
     def test___repr__data(self):
         stream = asyncio.StreamReader(loop=self.loop)
         stream.feed_data(b'data')
-        self.assertEqual("<StreamReader 4 bytes>", repr(stream))
+        self.assertEqual("<StreamReader 4 bytes>", reprezentacja(stream))
 
     def test___repr__exception(self):
         stream = asyncio.StreamReader(loop=self.loop)
-        exc = RuntimeError()
+        exc = BłądWykonania()
         stream.set_exception(exc)
         self.assertEqual("<StreamReader exception=RuntimeError()>",
-                         repr(stream))
+                         reprezentacja(stream))
 
     def test___repr__waiter(self):
         stream = asyncio.StreamReader(loop=self.loop)
         stream._waiter = asyncio.Future(loop=self.loop)
         self.assertRegex(
-            repr(stream),
+            reprezentacja(stream),
             r"<StreamReader waiter=<Future pending[\S ]*>>")
         stream._waiter.set_result(None)
         self.loop.run_until_complete(stream._waiter)
         stream._waiter = None
-        self.assertEqual("<StreamReader>", repr(stream))
+        self.assertEqual("<StreamReader>", reprezentacja(stream))
 
     def test___repr__transport(self):
         stream = asyncio.StreamReader(loop=self.loop)
         stream._transport = mock.Mock()
         stream._transport.__repr__ = mock.Mock()
         stream._transport.__repr__.return_value = "<Transport>"
-        self.assertEqual("<StreamReader transport=<Transport>>", repr(stream))
+        self.assertEqual("<StreamReader transport=<Transport>>", reprezentacja(stream))
 
     def test_IncompleteReadError_pickleable(self):
         e = asyncio.IncompleteReadError(b'abc', 10)
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(pickle_protocol=proto):
                 e2 = pickle.loads(pickle.dumps(e, protocol=proto))
-                self.assertEqual(str(e), str(e2))
+                self.assertEqual(tekst(e), tekst(e2))
                 self.assertEqual(e.partial, e2.partial)
                 self.assertEqual(e.expected, e2.expected)
 
     def test_LimitOverrunError_pickleable(self):
         e = asyncio.LimitOverrunError('message', 10)
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(pickle_protocol=proto):
                 e2 = pickle.loads(pickle.dumps(e, protocol=proto))
-                self.assertEqual(str(e), str(e2))
+                self.assertEqual(tekst(e), tekst(e2))
                 self.assertEqual(e.consumed, e2.consumed)
 
     def test_wait_closed_on_close(self):
@@ -1168,7 +1168,7 @@ class StreamTests(test_utils.TestCase):
             data = await rd.read()
             self.assertEndsWith(data, b'\r\n\r\nTest message')
             wr.close()
-            with self.assertRaises(ConnectionResetError):
+            with self.assertRaises(BłądZerwanegoPołączenia):
                 wr.write(b'data')
                 await wr.drain()
 
@@ -1208,11 +1208,11 @@ class StreamTests(test_utils.TestCase):
             self.assertEqual(data, b'HTTP/1.0 200 OK\r\n')
             data = await rd.read()
             self.assertEndsWith(data, b'\r\n\r\nTest message')
-            with self.assertWarns(ResourceWarning) as cm:
+            with self.assertWarns(OstrzeżenieZasobów) as cm:
                 del wr
                 gc.collect()
-                self.assertEqual(len(cm.warnings), 1)
-                self.assertStartsWith(str(cm.warnings[0].message), "unclosed <StreamWriter")
+                self.assertEqual(długość(cm.warnings), 1)
+                self.assertStartsWith(tekst(cm.warnings[0].message), "unclosed <StreamWriter")
 
         messages = []
         self.loop.set_exception_handler(lambda loop, ctx: messages.append(ctx))
@@ -1238,17 +1238,17 @@ class StreamTests(test_utils.TestCase):
             while not self.loop.is_closed():
                 await asyncio.sleep(0.0)
 
-            with self.assertWarns(ResourceWarning) as cm:
+            with self.assertWarns(OstrzeżenieZasobów) as cm:
                 del wr
                 gc.collect()
-                self.assertEqual(len(cm.warnings), 1)
-                self.assertEqual("loop is closed", str(cm.warnings[0].message))
+                self.assertEqual(długość(cm.warnings), 1)
+                self.assertEqual("loop is closed", tekst(cm.warnings[0].message))
 
         messages = []
         self.loop.set_exception_handler(lambda loop, ctx: messages.append(ctx))
 
         with test_utils.run_test_server() as httpd:
-            with self.assertRaises(RuntimeError):
+            with self.assertRaises(BłądWykonania):
                 # This exception is caused by `self.loop.stop()` as expected.
                 self.loop.run_until_complete(inner(httpd))
             gc.collect()
@@ -1258,11 +1258,11 @@ class StreamTests(test_utils.TestCase):
     def test_unclosed_server_resource_warnings(self):
         async def inner(rd, wr):
             fut.set_result(True)
-            with self.assertWarns(ResourceWarning) as cm:
+            with self.assertWarns(OstrzeżenieZasobów) as cm:
                 del wr
                 gc.collect()
-                self.assertEqual(len(cm.warnings), 1)
-                self.assertStartsWith(str(cm.warnings[0].message), "unclosed <StreamWriter")
+                self.assertEqual(długość(cm.warnings), 1)
+                self.assertStartsWith(tekst(cm.warnings[0].message), "unclosed <StreamWriter")
 
         async def outer():
             srv = await asyncio.start_server(inner, socket_helper.HOSTv4, 0)
@@ -1304,7 +1304,7 @@ class StreamTests(test_utils.TestCase):
 
     def test_unhandled_exception(self):
         async def handle_echo(reader, writer):
-            raise Exception('test')
+            raise Wyjątek('test')
         messages = self._basetest_unhandled_exceptions(handle_echo)
         self.assertEqual(messages[0]['message'],
                     'Unhandled exception in client_connected_cb')
@@ -1332,7 +1332,7 @@ class StreamTests(test_utils.TestCase):
 
         async def main():
             def handle_echo(reader, writer):
-                raise Exception('test')
+                raise Wyjątek('test')
 
             server = await asyncio.start_server(
                 handle_echo, socket_helper.HOSTv4, 0)
@@ -1360,7 +1360,7 @@ class StreamTests(test_utils.TestCase):
             reserved.append(sock6)
             try:
                 sock6.bind((socket_helper.HOSTv6, port))
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 self.skipTest(f'cannot bind {socket_helper.HOSTv6} port {port}')
         if support.is_apple:
             # Apple platforms drop connections to a bound but non-listening
@@ -1376,7 +1376,7 @@ class StreamTests(test_utils.TestCase):
                     port=port,
                     happy_eyeballs_delay=0.25,
                 )
-            except* OSError as excs:
+            except* BłądSystemuOperacyjnego as excs:
                 # can't use assertRaises because that clears frames
                 exc = excs.exceptions[0]
             self.assertIsNotNone(exc)

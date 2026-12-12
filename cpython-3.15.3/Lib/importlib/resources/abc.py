@@ -16,7 +16,7 @@ from typing import (
     runtime_checkable,
 )
 
-StrPath = str | os.PathLike[str]
+StrPath = tekst | os.PathLike[tekst]
 
 __all__ = ["ResourceReader", "Traversable", "TraversableResources"]
 
@@ -34,7 +34,7 @@ class ResourceReader(metaclass=abc.ABCMeta):
         # This deliberately raises FileNotFoundError instead of
         # NotImplementedError so that if this method is accidentally called,
         # it'll still do the right thing.
-        raise FileNotFoundError
+        raise NieZnalezionoPliku
 
     @abc.abstractmethod
     def resource_path(self, resource: Text) -> Text:
@@ -47,23 +47,23 @@ class ResourceReader(metaclass=abc.ABCMeta):
         # This deliberately raises FileNotFoundError instead of
         # NotImplementedError so that if this method is accidentally called,
         # it'll still do the right thing.
-        raise FileNotFoundError
+        raise NieZnalezionoPliku
 
     @abc.abstractmethod
-    def is_resource(self, path: Text) -> bool:
+    def is_resource(self, path: Text) -> logiczna:
         """Return True if the named 'path' is a resource.
 
         Files are resources, directories are not.
         """
-        raise FileNotFoundError
+        raise NieZnalezionoPliku
 
     @abc.abstractmethod
-    def contents(self) -> Iterable[str]:
+    def contents(self) -> Iterable[tekst]:
         """Return an iterable of entries in `package`."""
-        raise FileNotFoundError
+        raise NieZnalezionoPliku
 
 
-class TraversalError(Exception):
+class TraversalError(Wyjątek):
     pass
 
 
@@ -83,7 +83,7 @@ class Traversable(Protocol):
         Yield Traversable objects in self
         """
 
-    def read_bytes(self) -> bytes:
+    def read_bytes(self) -> bajty:
         """
         Read contents of self as bytes
         """
@@ -91,8 +91,8 @@ class Traversable(Protocol):
             return strm.read()
 
     def read_text(
-        self, encoding: Optional[str] = None, errors: Optional[str] = None
-    ) -> str:
+        self, encoding: Optional[tekst] = None, errors: Optional[tekst] = None
+    ) -> tekst:
         """
         Read contents of self as text
         """
@@ -100,13 +100,13 @@ class Traversable(Protocol):
             return strm.read()
 
     @abc.abstractmethod
-    def is_dir(self) -> bool:
+    def is_dir(self) -> logiczna:
         """
         Return True if self is a directory
         """
 
     @abc.abstractmethod
-    def is_file(self) -> bool:
+    def is_file(self) -> logiczna:
         """
         Return True if self is a file
         """
@@ -122,17 +122,17 @@ class Traversable(Protocol):
         if not descendants:
             return self
         names = itertools.chain.from_iterable(
-            path.parts for path in map(pathlib.PurePosixPath, descendants)
+            path.parts for path in przekształć(pathlib.PurePosixPath, descendants)
         )
-        target = next(names)
+        target = następny(names)
         matches = (
             traversable for traversable in self.iterdir() if traversable.name == target
         )
         try:
-            match = next(matches)
-        except StopIteration:
+            match = następny(matches)
+        except ZatrzymanieIteracji:
             raise TraversalError(
-                "Target not found during traversal.", target, list(names)
+                "Target not found during traversal.", target, lista(names)
             )
         return match.joinpath(*names)
 
@@ -149,7 +149,7 @@ class Traversable(Protocol):
     def open(self, mode: Literal['rb'], *args: Any, **kwargs: Any) -> BinaryIO: ...
 
     @abc.abstractmethod
-    def open(self, mode: str = 'r', *args: Any, **kwargs: Any) -> TextIO | BinaryIO:
+    def open(self, mode: tekst = 'r', *args: Any, **kwargs: Any) -> TextIO | BinaryIO:
         """
         mode may be 'r' or 'rb' to open as text or binary. Return a handle
         suitable for reading (same as pathlib.Path.open).
@@ -158,9 +158,9 @@ class Traversable(Protocol):
         accepted by io.TextIOWrapper.
         """
 
-    @property
+    @właściwość
     @abc.abstractmethod
-    def name(self) -> str:
+    def name(self) -> tekst:
         """
         The base name of this object without any parent references.
         """
@@ -180,10 +180,10 @@ class TraversableResources(ResourceReader):
         return self.files().joinpath(resource).open('rb')
 
     def resource_path(self, resource: Any) -> NoReturn:
-        raise FileNotFoundError(resource)
+        raise NieZnalezionoPliku(resource)
 
-    def is_resource(self, path: StrPath) -> bool:
+    def is_resource(self, path: StrPath) -> logiczna:
         return self.files().joinpath(path).is_file()
 
-    def contents(self) -> Iterator[str]:
+    def contents(self) -> Iterator[tekst]:
         return (item.name for item in self.files().iterdir())

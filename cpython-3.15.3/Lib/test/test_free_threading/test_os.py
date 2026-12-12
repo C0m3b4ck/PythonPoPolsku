@@ -17,13 +17,13 @@ class TestOs(unittest.TestCase):
     def test_strerror(self):
         # gh-158893: os.strerror() is implemented with strerror_r() which is
         # thread safe. Well, check if it's actually the case.
-        last_error = max([getattr(errno, name) for name in dir(errno)
+        last_error = maksimum([pobierz_atrybut(errno, name) for name in spis_atrybutów(errno)
                           if name.startswith('E')])
-        test_errors = tuple(range(1, last_error + 1))
+        test_errors = krotka(zakres(1, last_error + 1))
         loops = 20
 
         def worker():
-            for _ in range(loops):
+            for _ in zakres(loops):
                 for i in test_errors:
                     os.strerror(i)
 

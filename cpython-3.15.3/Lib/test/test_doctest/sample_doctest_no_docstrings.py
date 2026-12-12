@@ -4,7 +4,7 @@
 # docstrings.
 
 
-class Foo(object):
+class Foo(obiekt):
 
     # A class with no docstring.
 

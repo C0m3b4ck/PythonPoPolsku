@@ -180,7 +180,7 @@ class IdleUserConfParserTest(unittest.TestCase):
 class IdleConfTest(unittest.TestCase):
     """Test for idleConf"""
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.config_string = {}
 
@@ -191,13 +191,13 @@ class IdleConfTest(unittest.TestCase):
             idle_dir = os.path.abspath(sys.path[0])
         for ctype in conf.config_types:
             config_path = os.path.join(idle_dir, '../config-%s.def' % ctype)
-            with open(config_path) as f:
+            with otwórz(config_path) as f:
                 cls.config_string[ctype] = f.read()
 
         cls.orig_warn = config._warn
         config._warn = Func()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         config._warn = cls.orig_warn
 
@@ -237,8 +237,8 @@ class IdleConfTest(unittest.TestCase):
 
         # Check user dir not exists and created failed should raise SystemExit
         with mock.patch('os.path.join', return_value='/path/not/exists'):
-            with self.assertRaises(SystemExit):
-                with self.assertRaises(FileNotFoundError):
+            with self.assertRaises(WyjścieSystemowe):
+                with self.assertRaises(NieZnalezionoPliku):
                     conf.GetUserCfgDir()
 
     @unittest.skipIf(not sys.platform.startswith('win'), 'this is test for Windows system')
@@ -260,8 +260,8 @@ class IdleConfTest(unittest.TestCase):
 
         # Check user dir not exists and created failed should raise SystemExit
         with mock.patch('os.path.join', return_value='/path/not/exists'):
-            with self.assertRaises(SystemExit):
-                with self.assertRaises(FileNotFoundError):
+            with self.assertRaises(WyjścieSystemowe):
+                with self.assertRaises(NieZnalezionoPliku):
                     conf.GetUserCfgDir()
 
     def test_create_config_handlers(self):
@@ -318,7 +318,7 @@ class IdleConfTest(unittest.TestCase):
         tmpdir = tempfile.TemporaryDirectory()
         self.addCleanup(tmpdir.cleanup)
         confpath = os.path.join(tmpdir.name, 'config-extensions.cfg')
-        with open(confpath, 'w') as f:
+        with otwórz(confpath, 'w') as f:
             f.write('enable=1\n')  # No section header.
         conf.defaultCfg['foo'] = config.IdleConfParser('')  # Empty, valid.
         conf.userCfg['foo'] = config.IdleUserConfParser(confpath)
@@ -326,12 +326,12 @@ class IdleConfTest(unittest.TestCase):
         self.assertIsNone(conf.file_load_error_message())
         conf.LoadCfgFiles()  # Must not raise.
 
-        self.assertEqual(len(conf.file_load_errors), 1)
+        self.assertEqual(długość(conf.file_load_errors), 1)
         file, err = conf.file_load_errors[0]
         self.assertEqual(file, confpath)
         # The bad file is moved aside, not left to be overwritten or deleted.
         self.assertFalse(os.path.exists(confpath))
-        with open(confpath + '.bad') as f:
+        with otwórz(confpath + '.bad') as f:
             self.assertEqual(f.read(), 'enable=1\n')
         message = conf.file_load_error_message()
         self.assertIn(confpath, message)
@@ -343,15 +343,15 @@ class IdleConfTest(unittest.TestCase):
         tmpdir = tempfile.TemporaryDirectory()
         self.addCleanup(tmpdir.cleanup)
         confpath = os.path.join(tmpdir.name, 'config-main.cfg')
-        with open(confpath, 'wb') as f:
+        with otwórz(confpath, 'wb') as f:
             f.write(b'[Section]\nkey = \xff\n')  # Invalid UTF-8.
         conf.defaultCfg['foo'] = config.IdleConfParser('')  # Empty, valid.
         conf.userCfg['foo'] = config.IdleUserConfParser(confpath)
 
         conf.LoadCfgFiles()  # Must not raise.
 
-        self.assertEqual(len(conf.file_load_errors), 1)
-        self.assertIsInstance(conf.file_load_errors[0][1], UnicodeDecodeError)
+        self.assertEqual(długość(conf.file_load_errors), 1)
+        self.assertIsInstance(conf.file_load_errors[0][1], BłądDekodowaniaUnicode)
         self.assertFalse(os.path.exists(confpath))
         self.assertTrue(os.path.exists(confpath + '.bad'))
 
@@ -360,7 +360,7 @@ class IdleConfTest(unittest.TestCase):
 
         with mock.patch('idlelib.config.IdleUserConfParser.Save') as m:
             conf.SaveUserCfgFiles()
-            self.assertEqual(m.call_count, len(conf.userCfg))
+            self.assertEqual(m.call_count, długość(conf.userCfg))
 
     def test_get_option(self):
         conf = self.mock_config()
@@ -841,7 +841,7 @@ class ChangesTest(unittest.TestCase):
         for cfgtype, section in (('main', 'Msec'), ('keys', 'Ksec')):
             testcfg[cfgtype].SetOption(section, 'name', 'value')
             changes.delete_section(cfgtype, section)
-            with self.assertRaises(KeyError):
+            with self.assertRaises(BłądKlucza):
                 changes[cfgtype][section]  # Test section gone from changes
                 testcfg[cfgtype][section]  # and from mock userCfg.
         # TODO test for save call.
@@ -856,7 +856,7 @@ class WarningTest(unittest.TestCase):
 
     def test_warn(self):
         Equal = self.assertEqual
-        config._warned = set()
+        config._warned = zbiór()
         with captured_stderr() as stderr:
             config._warn('warning', 'key')
         Equal(config._warned, {('warning','key')})

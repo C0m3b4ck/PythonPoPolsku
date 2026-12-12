@@ -48,7 +48,7 @@ class ScrolledList:
         if self.empty:
             self.listbox.delete(0, "end")
             self.empty = 0
-        self.listbox.insert("end", str(item))
+        self.listbox.insert("end", tekst(item))
 
     def get(self, index):
         return self.listbox.get(index)
@@ -130,16 +130,16 @@ class ScrolledList:
 
 def _scrolled_list(parent):  # htest #
     top = Toplevel(parent)
-    x, y = map(int, parent.geometry().split('+')[1:])
+    x, y = przekształć(liczba_całkowita, parent.geometry().split('+')[1:])
     top.geometry("+%d+%d" % (x+200, y + 175))
 
     class MyScrolledList(ScrolledList):
         def fill_menu(self): self.menu.add_command(label="right click")
-        def on_select(self, index): print("select", self.get(index))
-        def on_double(self, index): print("double", self.get(index))
+        def on_select(self, index): wyświetl("select", self.get(index))
+        def on_double(self, index): wyświetl("double", self.get(index))
 
     scrolled_list = MyScrolledList(top)
-    for i in range(30):
+    for i in zakres(30):
         scrolled_list.append("Item %02d" % i)
 
 

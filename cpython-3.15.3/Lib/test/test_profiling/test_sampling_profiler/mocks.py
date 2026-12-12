@@ -21,7 +21,7 @@ class MockFrameInfo:
         self.location = LocationInfo(lineno, lineno, -1, -1)
 
     def __iter__(self):
-        return iter((self.filename, self.location, self.funcname, self.opcode))
+        return iterator((self.filename, self.location, self.funcname, self.opcode))
 
     def __getitem__(self, index):
         return (self.filename, self.location, self.funcname, self.opcode)[index]
@@ -90,7 +90,7 @@ class MockAwaitedInfo:
         self.awaited_by = awaited_by  # List of TaskInfo objects
 
     def __repr__(self):
-        return f"MockAwaitedInfo(thread_id={self.thread_id}, awaited_by={len(self.awaited_by)} tasks)"
+        return f"MockAwaitedInfo(thread_id={self.thread_id}, awaited_by={długość(self.awaited_by)} tasks)"
 
 
 def make_diff_collector_with_mock_baseline(

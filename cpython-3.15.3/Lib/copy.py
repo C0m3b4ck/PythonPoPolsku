@@ -53,7 +53,7 @@ import types
 import weakref
 from copyreg import dispatch_table
 
-class Error(Exception):
+class Error(Wyjątek):
     pass
 error = Error   # backward compatibility
 
@@ -65,7 +65,7 @@ def copy(x):
     See the module's __doc__ string for more info.
     """
 
-    cls = type(x)
+    cls = rodzaj(x)
 
     if cls in _copy_atomic_types:
         return x
@@ -73,11 +73,11 @@ def copy(x):
         return cls.copy(x)
 
 
-    if issubclass(cls, type):
+    if jest_podklasą(cls, rodzaj):
         # treat it as a regular class:
         return x
 
-    copier = getattr(cls, "__copy__", None)
+    copier = pobierz_atrybut(cls, "__copy__", None)
     if copier is not None:
         return copier(x)
 
@@ -85,27 +85,27 @@ def copy(x):
     if reductor is not None:
         rv = reductor(x)
     else:
-        reductor = getattr(x, "__reduce_ex__", None)
+        reductor = pobierz_atrybut(x, "__reduce_ex__", None)
         if reductor is not None:
             rv = reductor(4)
         else:
-            reductor = getattr(x, "__reduce__", None)
+            reductor = pobierz_atrybut(x, "__reduce__", None)
             if reductor:
                 rv = reductor()
             else:
                 raise Error("un(shallow)copyable object of type %s" % cls)
 
-    if isinstance(rv, str):
+    if jest_instancją(rv, tekst):
         return x
     return _reconstruct(x, None, *rv)
 
 
-_copy_atomic_types = frozenset({types.NoneType, int, float, bool, complex, str, tuple,
-          bytes, frozendict, frozenset, type, range, slice, property,
+_copy_atomic_types = zbiór_stały({types.NoneType, liczba_całkowita, liczba_zmiennoprzecinkowa, logiczna, liczba_zespolona, tekst, krotka,
+          bajty, słownik_stały, zbiór_stały, rodzaj, zakres, wycinek, właściwość,
           types.BuiltinFunctionType, types.EllipsisType,
           types.NotImplementedType, types.FunctionType, types.CodeType,
-          weakref.ref, super})
-_copy_builtin_containers = frozenset({list, dict, set, bytearray})
+          weakref.ref, nadklasa})
+_copy_builtin_containers = zbiór_stały({lista, słownik, zbiór, tablica_bajtów})
 
 def deepcopy(x, memo=None):
     """Deep copy operation on arbitrary Python objects.
@@ -113,12 +113,12 @@ def deepcopy(x, memo=None):
     See the module's __doc__ string for more info.
     """
 
-    cls = type(x)
+    cls = rodzaj(x)
 
     if cls in _atomic_types:
         return x
 
-    d = id(x)
+    d = identyfikator(x)
     if memo is None:
         memo = {}
     else:
@@ -129,10 +129,10 @@ def deepcopy(x, memo=None):
     if copier is not None:
         y = copier(x, memo)
     else:
-        if issubclass(cls, type):
+        if jest_podklasą(cls, rodzaj):
             y = x # atomic copy
         else:
-            copier = getattr(x, "__deepcopy__", None)
+            copier = pobierz_atrybut(x, "__deepcopy__", None)
             if copier is not None:
                 y = copier(memo)
             else:
@@ -140,17 +140,17 @@ def deepcopy(x, memo=None):
                 if reductor:
                     rv = reductor(x)
                 else:
-                    reductor = getattr(x, "__reduce_ex__", None)
+                    reductor = pobierz_atrybut(x, "__reduce_ex__", None)
                     if reductor is not None:
                         rv = reductor(4)
                     else:
-                        reductor = getattr(x, "__reduce__", None)
+                        reductor = pobierz_atrybut(x, "__reduce__", None)
                         if reductor:
                             rv = reductor()
                         else:
                             raise Error(
                                 "un(deep)copyable object of type %s" % cls)
-                if isinstance(rv, str):
+                if jest_instancją(rv, tekst):
                     y = x
                 else:
                     y = _reconstruct(x, memo, *rv)
@@ -161,46 +161,46 @@ def deepcopy(x, memo=None):
         _keep_alive(x, memo) # Make sure x lives at least as long as d
     return y
 
-_atomic_types = frozenset({types.NoneType, types.EllipsisType, types.NotImplementedType,
-          int, float, bool, complex, bytes, str, types.CodeType, type, range,
-          types.BuiltinFunctionType, types.FunctionType, weakref.ref, property})
+_atomic_types = zbiór_stały({types.NoneType, types.EllipsisType, types.NotImplementedType,
+          liczba_całkowita, liczba_zmiennoprzecinkowa, logiczna, liczba_zespolona, bajty, tekst, types.CodeType, rodzaj, zakres,
+          types.BuiltinFunctionType, types.FunctionType, weakref.ref, właściwość})
 
 _deepcopy_dispatch = d = {}
 
 
 def _deepcopy_list(x, memo, deepcopy=deepcopy):
     y = []
-    memo[id(x)] = y
+    memo[identyfikator(x)] = y
     append = y.append
     for a in x:
         append(deepcopy(a, memo))
     return y
-d[list] = _deepcopy_list
+d[lista] = _deepcopy_list
 
 def _deepcopy_tuple(x, memo, deepcopy=deepcopy):
     y = [deepcopy(a, memo) for a in x]
     # We're not going to put the tuple in the memo, but it's still important we
     # check for it, in case the tuple contains recursive mutable structures.
     try:
-        return memo[id(x)]
-    except KeyError:
+        return memo[identyfikator(x)]
+    except BłądKlucza:
         pass
-    for k, j in zip(x, y):
+    for k, j in spakuj(x, y):
         if k is not j:
-            y = tuple(y)
+            y = krotka(y)
             break
     else:
         y = x
     return y
-d[tuple] = _deepcopy_tuple
+d[krotka] = _deepcopy_tuple
 
 def _deepcopy_dict(x, memo, deepcopy=deepcopy):
     y = {}
-    memo[id(x)] = y
+    memo[identyfikator(x)] = y
     for key, value in x.items():
         y[deepcopy(key, memo)] = deepcopy(value, memo)
     return y
-d[dict] = _deepcopy_dict
+d[słownik] = _deepcopy_dict
 
 def _deepcopy_frozendict(x, memo, deepcopy=deepcopy):
     y = {}
@@ -211,14 +211,14 @@ def _deepcopy_frozendict(x, memo, deepcopy=deepcopy):
     # important we check for it, in case the frozendict contains recursive
     # mutable structures.
     try:
-        return memo[id(x)]
-    except KeyError:
+        return memo[identyfikator(x)]
+    except BłądKlucza:
         pass
-    return frozendict(y)
-d[frozendict] = _deepcopy_frozendict
+    return słownik_stały(y)
+d[słownik_stały] = _deepcopy_frozendict
 
 def _deepcopy_method(x, memo): # Copy instance methods
-    return type(x)(x.__func__, deepcopy(x.__self__, memo))
+    return rodzaj(x)(x.__func__, deepcopy(x.__self__, memo))
 d[types.MethodType] = _deepcopy_method
 
 del d
@@ -234,10 +234,10 @@ def _keep_alive(x, memo):
     the memo itself...
     """
     try:
-        memo[id(memo)].append(x)
-    except KeyError:
+        memo[identyfikator(memo)].append(x)
+    except BłądKlucza:
         # aha, this is the first one :-)
-        memo[id(memo)]=[x]
+        memo[identyfikator(memo)]=[x]
 
 def _reconstruct(x, memo, func, args,
                  state=None, listiter=None, dictiter=None,
@@ -247,15 +247,15 @@ def _reconstruct(x, memo, func, args,
         args = [deepcopy(arg, memo) for arg in args]
     y = func(*args)
     if deep:
-        memo[id(x)] = y
+        memo[identyfikator(x)] = y
 
     if state is not None:
         if deep:
             state = deepcopy(state, memo)
-        if hasattr(y, '__setstate__'):
+        if ma_atrybut(y, '__setstate__'):
             y.__setstate__(state)
         else:
-            if isinstance(state, tuple) and len(state) == 2:
+            if jest_instancją(state, krotka) and długość(state) == 2:
                 state, slotstate = state
             else:
                 slotstate = None
@@ -263,7 +263,7 @@ def _reconstruct(x, memo, func, args,
                 y.__dict__.update(state)
             if slotstate is not None:
                 for key, value in slotstate.items():
-                    setattr(y, key, value)
+                    ustaw_atrybut(y, key, value)
 
     if listiter is not None:
         if deep:
@@ -294,7 +294,7 @@ def replace(obj, /, **changes):
     frozen dataclasses.
     """
     cls = obj.__class__
-    func = getattr(cls, '__replace__', None)
+    func = pobierz_atrybut(cls, '__replace__', None)
     if func is None:
-        raise TypeError(f"replace() does not support {cls.__name__} objects")
+        raise BłądTypu(f"replace() does not support {cls.__name__} objects")
     return func(obj, **changes)

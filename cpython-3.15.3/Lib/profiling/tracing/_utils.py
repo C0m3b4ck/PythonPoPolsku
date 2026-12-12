@@ -11,7 +11,7 @@ class _Utils:
         prof = self.profiler()
         try:
             prof.run(statement)
-        except SystemExit:
+        except WyjścieSystemowe:
             pass
         finally:
             self._show(prof, filename, sort)
@@ -20,7 +20,7 @@ class _Utils:
         prof = self.profiler()
         try:
             prof.runctx(statement, globals, locals)
-        except SystemExit:
+        except WyjścieSystemowe:
             pass
         finally:
             self._show(prof, filename, sort)

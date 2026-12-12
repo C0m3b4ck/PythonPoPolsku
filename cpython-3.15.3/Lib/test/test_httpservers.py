@@ -41,7 +41,7 @@ from test.support.socket_helper import find_unused_port
 
 try:
     import ssl
-except ImportError:
+except BłądImportu:
     ssl = None
 
 support.requires_working_socket(module=True)
@@ -78,7 +78,7 @@ class TestSSLDisabled(unittest.TestCase):
         with import_helper.isolated_modules():
             sys.modules['ssl'] = None
             certfile = certdata_file("keycert.pem")
-            with self.assertRaises(RuntimeError):
+            with self.assertRaises(BłądWykonania):
                 create_https_server(certfile)
 
 
@@ -178,10 +178,10 @@ class BaseHTTPServerTestCase(BaseTestCase):
             self.wfile.write(body)
 
         def do_SEND_ERROR(self):
-            self.send_error(int(self.path[1:]))
+            self.send_error(liczba_całkowita(self.path[1:]))
 
         def do_HEAD(self):
-            self.send_error(int(self.path[1:]))
+            self.send_error(liczba_całkowita(self.path[1:]))
 
     def setUp(self):
         BaseTestCase.setUp(self)
@@ -306,7 +306,7 @@ class BaseHTTPServerTestCase(BaseTestCase):
         self.con.request('EXPLAINERROR', '/')
         res = self.con.getresponse()
         self.assertEqual(res.status, 999)
-        self.assertTrue(int(res.getheader('Content-Length')))
+        self.assertTrue(liczba_całkowita(res.getheader('Content-Length')))
 
     def test_latin1_header(self):
         self.con.request('LATINONEHEADER', '/', headers={
@@ -323,7 +323,7 @@ class BaseHTTPServerTestCase(BaseTestCase):
         self.assertEqual(res.status, HTTPStatus.NOT_FOUND)
 
         data = res.read()
-        self.assertEqual(int(res.getheader('Content-Length')), len(data))
+        self.assertEqual(liczba_całkowita(res.getheader('Content-Length')), długość(data))
 
     def test_send_error(self):
         allow_transfer_encoding_codes = (HTTPStatus.NOT_MODIFIED,
@@ -352,7 +352,7 @@ class BaseHTTPServerTestCase(BaseTestCase):
             res = self.con.getresponse()
             self.assertEqual(code, res.status)
             if code == HTTPStatus.OK:
-                self.assertTrue(int(res.getheader('Content-Length')) > 0)
+                self.assertTrue(liczba_całkowita(res.getheader('Content-Length')) > 0)
                 self.assertIn('text/html', res.getheader('Content-Type'))
             else:
                 self.assertEqual(None, res.getheader('Content-Length'))
@@ -373,7 +373,7 @@ class HTTP09ServerTestCase(BaseTestCase):
             self.wfile.write(f'OK: here is {self.path}\r\n'.encode())
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.sock = self.enterContext(self.sock)
         self.sock.connect((self.HOST, self.PORT))
@@ -397,7 +397,7 @@ class HTTP09ServerTestCase(BaseTestCase):
 
         # Ignore errors if the connection is already closed,
         # as this is the expected behavior of HTTP/0.9.
-        with contextlib.suppress(OSError):
+        with contextlib.suppress(BłądSystemuOperacyjnego):
             self.sock.send(b'GET /bar.html\r\n')
             res = self.sock.recv(1024)
             # The server should not process our request.
@@ -547,7 +547,7 @@ class CustomHeaderSimpleHTTPRequestHandler(SimpleHTTPRequestHandler):
 
     def __init__(self, *args, **kwargs):
         kwargs.setdefault('extra_response_headers', self.extra_response_headers)
-        super().__init__(*args, **kwargs)
+        nadklasa().__init__(*args, **kwargs)
 
 
 class SimpleHTTPServerTestCase(BaseTestCase):
@@ -555,7 +555,7 @@ class SimpleHTTPServerTestCase(BaseTestCase):
         pass
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.cwd = os.getcwd()
         basetempdir = tempfile.gettempdir()
         os.chdir(basetempdir)
@@ -564,7 +564,7 @@ class SimpleHTTPServerTestCase(BaseTestCase):
         self.tempdir_name = os.path.basename(self.tempdir)
         self.base_url = '/' + self.tempdir_name
         tempname = os.path.join(self.tempdir, 'test')
-        with open(tempname, 'wb') as temp:
+        with otwórz(tempname, 'wb') as temp:
             temp.write(self.data)
             temp.flush()
         mtime = os.stat(tempname).st_mtime
@@ -579,7 +579,7 @@ class SimpleHTTPServerTestCase(BaseTestCase):
         try:
             os.chdir(self.cwd)
         finally:
-            super().tearDown()
+            nadklasa().tearDown()
         try:
             shutil.rmtree(self.tempdir)
         except:
@@ -623,7 +623,7 @@ class SimpleHTTPServerTestCase(BaseTestCase):
         fullpath = os.path.join(self.tempdir, dirname)
         try:
             os.mkdir(os.path.join(self.tempdir, dirname))
-        except (OSError, UnicodeEncodeError):
+        except (BłądSystemuOperacyjnego, BłądKodowaniaUnicode):
             self.skipTest(f'Can not create directory {dirname!a} '
                           f'on current file system')
 
@@ -641,9 +641,9 @@ class SimpleHTTPServerTestCase(BaseTestCase):
         fullpath = os.path.join(self.tempdir, filename)
         content = ascii(fullpath).encode() + (os_helper.TESTFN_UNDECODABLE or b'\xff')
         try:
-            with open(fullpath, 'wb') as f:
+            with otwórz(fullpath, 'wb') as f:
                 f.write(content)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             self.skipTest(f'Can not create file {filename!a} '
                           f'on current file system')
 
@@ -819,7 +819,7 @@ class SimpleHTTPServerTestCase(BaseTestCase):
         self.check_status_and_reason(response, HTTPStatus.OK)
 
         data = b"Dummy index file\r\n"
-        with open(os.path.join(self.tempdir_name, 'index.html'), 'wb') as f:
+        with otwórz(os.path.join(self.tempdir_name, 'index.html'), 'wb') as f:
             f.write(data)
         response = self.request(self.base_url + '/')
         self.check_status_and_reason(response, HTTPStatus.OK, data)
@@ -839,7 +839,7 @@ class SimpleHTTPServerTestCase(BaseTestCase):
             self.base_url + '/test', method='HEAD')
         self.check_status_and_reason(response, HTTPStatus.OK)
         self.assertEqual(response.getheader('content-length'),
-                         str(len(self.data)))
+                         tekst(długość(self.data)))
         self.assertEqual(response.getheader('content-type'),
                          'application/octet-stream')
 
@@ -935,7 +935,7 @@ class SimpleHTTPServerTestCase(BaseTestCase):
             ('X-Test1', 'value3'),
         ]):
             data = b"Dummy index file\r\n"
-            with open(os.path.join(self.tempdir_name, 'index.html'), 'wb') as f:
+            with otwórz(os.path.join(self.tempdir_name, 'index.html'), 'wb') as f:
                 f.write(data)
             response = self.request(self.base_url + '/')
             self.check_status_and_headers(response, HTTPStatus.OK, {
@@ -972,7 +972,7 @@ class SimpleHTTPServerTestCase(BaseTestCase):
         with mock.patch.object(self.request_handler, 'extra_response_headers', [
             ('x-test', 'test-value'),
         ]):
-            for _ in range(2):
+            for _ in zakres(2):
                 response = self.request(self.base_url + '/')
                 self.check_status_and_headers(response, HTTPStatus.OK, {
                     "x-test": "test-value",
@@ -983,7 +983,7 @@ class SocketlessRequestHandler(SimpleHTTPRequestHandler):
     def __init__(self, directory=None):
         request = mock.Mock()
         request.makefile.return_value = BytesIO()
-        super().__init__(request, None, None, directory=directory)
+        nadklasa().__init__(request, None, None, directory=directory)
 
         self.get_called = False
         self.protocol_version = "HTTP/1.1"
@@ -1016,9 +1016,9 @@ class AuditableBytesIO:
     def getData(self):
         return b''.join(self.datas)
 
-    @property
+    @właściwość
     def numWrites(self):
-        return len(self.datas)
+        return długość(self.datas)
 
 
 class BaseHTTPRequestHandlerTestCase(unittest.TestCase):
@@ -1046,7 +1046,7 @@ class BaseHTTPRequestHandlerTestCase(unittest.TestCase):
 
     def verify_expected_headers(self, headers):
         for fieldName in b'Server: ', b'Date: ', b'Content-Type: ':
-            self.assertEqual(sum(h.startswith(fieldName) for h in headers), 1)
+            self.assertEqual(suma(h.startswith(fieldName) for h in headers), 1)
 
     def verify_http_server_response(self, response):
         match = self.HTTPResponseMatch.search(response)
@@ -1100,7 +1100,7 @@ class BaseHTTPRequestHandlerTestCase(unittest.TestCase):
 
     def test_http_0_9(self):
         result = self.send_typical_request(b'GET / HTTP/0.9\r\n\r\n')
-        self.assertEqual(len(result), 1)
+        self.assertEqual(długość(result), 1)
         self.assertEqual(result[0], b'<html><body>Data</body></html>\r\n')
         self.verify_get_called()
 
@@ -1230,7 +1230,7 @@ class BaseHTTPRequestHandlerTestCase(unittest.TestCase):
         # The expect handler should short circuit the usual get method by
         # returning false here, so get_called should be false
         self.assertFalse(self.handler.get_called)
-        self.assertEqual(sum(r == b'Connection: close\r\n' for r in result[1:-1]), 1)
+        self.assertEqual(suma(r == b'Connection: close\r\n' for r in result[1:-1]), 1)
         self.handler = usual_handler        # Restore to avoid breaking any subsequent tests.
 
     def test_request_length(self):
@@ -1239,7 +1239,7 @@ class BaseHTTPRequestHandlerTestCase(unittest.TestCase):
         result = self.send_typical_request(b'GET ' + b'x' * 65537)
         self.assertEqual(result[0], b'HTTP/1.1 414 URI Too Long\r\n')
         self.assertFalse(self.handler.get_called)
-        self.assertIsInstance(self.handler.requestline, str)
+        self.assertIsInstance(self.handler.requestline, tekst)
 
     def test_header_length(self):
         # Issue #6791: same for headers
@@ -1267,16 +1267,16 @@ class BaseHTTPRequestHandlerTestCase(unittest.TestCase):
         # handle_one_request() should be repeatedly called until
         # it sets close_connection
         def handle_one_request():
-            self.handler.close_connection = next(close_values)
+            self.handler.close_connection = następny(close_values)
         self.handler.handle_one_request = handle_one_request
 
-        close_values = iter((True,))
+        close_values = iterator((True,))
         self.handler.handle()
-        self.assertRaises(StopIteration, next, close_values)
+        self.assertRaises(ZatrzymanieIteracji, następny, close_values)
 
-        close_values = iter((False, False, True))
+        close_values = iterator((False, False, True))
         self.handler.handle()
-        self.assertRaises(StopIteration, next, close_values)
+        self.assertRaises(ZatrzymanieIteracji, następny, close_values)
 
     def test_date_time_string(self):
         now = time.time()
@@ -1385,11 +1385,11 @@ class MiscTestCase(unittest.TestCase):
     def test_all(self):
         expected = []
         denylist = {'executable', 'nobody_uid', 'test'}
-        for name in dir(server):
+        for name in spis_atrybutów(server):
             if name.startswith('_') or name in denylist:
                 continue
-            module_object = getattr(server, name)
-            if getattr(module_object, '__module__', None) == 'http.server':
+            module_object = pobierz_atrybut(server, name)
+            if pobierz_atrybut(module_object, '__module__', None) == 'http.server':
                 expected.append(name)
         self.assertCountEqual(server.__all__, expected)
 
@@ -1479,9 +1479,9 @@ class CommandLineTestCase(unittest.TestCase):
     }
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.tls_password_file = tempfile.mktemp()
-        with open(self.tls_password_file, 'wb') as f:
+        with otwórz(self.tls_password_file, 'wb') as f:
             f.write(self.tls_password.encode())
         self.addCleanup(os_helper.unlink, self.tls_password_file)
 
@@ -1498,8 +1498,8 @@ class CommandLineTestCase(unittest.TestCase):
         ports = [8000, 65535]
         for port in ports:
             with self.subTest(port=port):
-                self.invoke_httpd(str(port))
-                call_args = self.args | dict(port=port)
+                self.invoke_httpd(tekst(port))
+                call_args = self.args | słownik(port=port)
                 mock_func.assert_called_once_with(**call_args)
                 mock_func.reset_mock()
 
@@ -1525,7 +1525,7 @@ class CommandLineTestCase(unittest.TestCase):
             for bind_address in bind_addresses:
                 with self.subTest(flag=flag, bind_address=bind_address):
                     self.invoke_httpd(flag, bind_address)
-                    call_args = self.args | dict(bind=bind_address)
+                    call_args = self.args | słownik(bind=bind_address)
                     mock_func.assert_called_once_with(**call_args)
                     mock_func.reset_mock()
 
@@ -1537,7 +1537,7 @@ class CommandLineTestCase(unittest.TestCase):
             for protocol in protocols:
                 with self.subTest(flag=flag, protocol=protocol):
                     self.invoke_httpd(flag, protocol)
-                    call_args = self.args | dict(protocol=protocol)
+                    call_args = self.args | słownik(protocol=protocol)
                     mock_func.assert_called_once_with(**call_args)
                     mock_func.reset_mock()
 
@@ -1547,7 +1547,7 @@ class CommandLineTestCase(unittest.TestCase):
         for content_type in content_types:
             with self.subTest(content_type=content_type):
                 self.invoke_httpd('--content-type', content_type)
-                call_args = self.args | dict(content_type=content_type)
+                call_args = self.args | słownik(content_type=content_type)
                 mock_func.assert_called_once_with(**call_args)
                 mock_func.reset_mock()
 
@@ -1559,11 +1559,11 @@ class CommandLineTestCase(unittest.TestCase):
         mock_func.reset_mock()
 
     def test_extra_header_flag_too_few_args(self):
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(WyjścieSystemowe):
             self.invoke_httpd('--header', 'h1')
 
     def test_extra_header_flag_too_many_args(self):
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(WyjścieSystemowe):
             self.invoke_httpd('--header', 'h1', 'v1', 'h2')
 
     @unittest.skipIf(ssl is None, "requires ssl")
@@ -1604,12 +1604,12 @@ class CommandLineTestCase(unittest.TestCase):
     @mock.patch('http.server.test')
     def test_missing_tls_cert_flag(self, mock_func):
         for tls_key_option in self.tls_key_options:
-            with self.assertRaises(SystemExit):
+            with self.assertRaises(WyjścieSystemowe):
                 self.invoke_httpd(tls_key_option, self.tls_key)
             mock_func.reset_mock()
 
         for tls_password_option in self.tls_password_options:
-            with self.assertRaises(SystemExit):
+            with self.assertRaises(WyjścieSystemowe):
                 self.invoke_httpd(tls_password_option, self.tls_password)
             mock_func.reset_mock()
 
@@ -1619,7 +1619,7 @@ class CommandLineTestCase(unittest.TestCase):
         non_existent_file = 'non_existent_file'
         for tls_password_option in self.tls_password_options:
             for tls_cert_option in self.tls_cert_options:
-                with self.assertRaises(SystemExit):
+                with self.assertRaises(WyjścieSystemowe):
                     self.invoke_httpd(tls_cert_option,
                                       self.tls_cert,
                                       tls_password_option,
@@ -1636,7 +1636,7 @@ class CommandLineTestCase(unittest.TestCase):
         options = ['-h', '--help']
         for option in options:
             stdout, stderr = StringIO(), StringIO()
-            with self.assertRaises(SystemExit):
+            with self.assertRaises(WyjścieSystemowe):
                 self.invoke_httpd(option, stdout=stdout, stderr=stderr)
             self.assertIn('usage', stdout.getvalue())
             self.assertEqual(stderr.getvalue(), '')
@@ -1644,7 +1644,7 @@ class CommandLineTestCase(unittest.TestCase):
     @mock.patch('http.server.test')
     def test_unknown_flag(self, _):
         stdout, stderr = StringIO(), StringIO()
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(WyjścieSystemowe):
             self.invoke_httpd('--unknown-flag', stdout=stdout, stderr=stderr)
         self.assertEqual(stdout.getvalue(), '')
         self.assertIn('error', stderr.getvalue())
@@ -1683,12 +1683,12 @@ class CommandLineRunTimeTestCase(unittest.TestCase):
     tls_password_file = 'ssl_key_password'
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         server_dir_context = os_helper.temp_cwd()
         server_dir = self.enterContext(server_dir_context)
-        with open(self.served_filename, 'wb') as f:
+        with otwórz(self.served_filename, 'wb') as f:
             f.write(self.served_data)
-        with open(self.tls_password_file, 'wb') as f:
+        with otwórz(self.tls_password_file, 'wb') as f:
             f.write(self.tls_password)
 
     def fetch_file(self, path, context=None):
@@ -1700,19 +1700,19 @@ class CommandLineRunTimeTestCase(unittest.TestCase):
         match = re.search(r'Serving (HTTP|HTTPS) on (.+) port (\d+)', output)
         if match is None:
             return None, None, None
-        return match.group(1).lower(), match.group(2), int(match.group(3))
+        return match.group(1).lower(), match.group(2), liczba_całkowita(match.group(3))
 
     def wait_for_server(self, proc, protocol, bind, port):
         """Check that the server has been successfully started."""
         line = proc.stdout.readline().strip()
         if support.verbose:
-            print()
-            print('python -m http.server: ', line)
+            wyświetl()
+            wyświetl('python -m http.server: ', line)
         return self.parse_cli_output(line) == (protocol, bind, port)
 
     def test_http_client(self):
         bind, port = '127.0.0.1', find_unused_port()
-        proc = spawn_python('-u', '-m', 'http.server', str(port), '-b', bind,
+        proc = spawn_python('-u', '-m', 'http.server', tekst(port), '-b', bind,
                             bufsize=1, text=True)
         self.addCleanup(kill_python, proc)
         self.addCleanup(proc.terminate)
@@ -1728,7 +1728,7 @@ class CommandLineRunTimeTestCase(unittest.TestCase):
         context.verify_mode = ssl.CERT_NONE
 
         bind, port = '127.0.0.1', find_unused_port()
-        proc = spawn_python('-u', '-m', 'http.server', str(port), '-b', bind,
+        proc = spawn_python('-u', '-m', 'http.server', tekst(port), '-b', bind,
                             '--tls-cert', self.tls_cert,
                             '--tls-key', self.tls_key,
                             '--tls-password-file', self.tls_password_file,
@@ -1744,10 +1744,10 @@ class CommandLineRunTimeTestCase(unittest.TestCase):
 class TestModule(unittest.TestCase):
     def test_deprecated__version__(self):
         with self.assertWarnsRegex(
-            DeprecationWarning,
+            OstrzeżeniePrzestarzenia,
             "'__version__' is deprecated and slated for removal in Python 3.20",
         ) as cm:
-            getattr(http.server, "__version__")
+            pobierz_atrybut(http.server, "__version__")
         self.assertEqual(cm.filename, __file__)
 
 

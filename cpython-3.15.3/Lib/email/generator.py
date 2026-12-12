@@ -196,7 +196,7 @@ class Generator:
             msg.replace_header('content-type', munge_cte[1])
         # Write the headers.  First we see if the message object wants to
         # handle that itself.  If not, we'll do it generically.
-        meth = getattr(msg, '_write_headers', None)
+        meth = pobierz_atrybut(msg, '_write_headers', None)
         if meth is None:
             self._write_headers(msg)
         else:
@@ -211,10 +211,10 @@ class Generator:
         main = msg.get_content_maintype()
         sub = msg.get_content_subtype()
         specific = UNDERSCORE.join((main, sub)).replace('-', '_')
-        meth = getattr(self, '_handle_' + specific, None)
+        meth = pobierz_atrybut(self, '_handle_' + specific, None)
         if meth is None:
             generic = main.replace('-', '_')
-            meth = getattr(self, '_handle_' + generic, None)
+            meth = pobierz_atrybut(self, '_handle_' + generic, None)
             if meth is None:
                 meth = self._writeBody
         meth(msg)
@@ -246,8 +246,8 @@ class Generator:
         payload = msg.get_payload()
         if payload is None:
             return
-        if not isinstance(payload, str):
-            raise TypeError('string payload expected: %s' % type(payload))
+        if not jest_instancją(payload, tekst):
+            raise BłądTypu('string payload expected: %s' % rodzaj(payload))
         if _has_surrogates(msg._payload):
             charset = msg.get_param('charset')
             if charset is not None:
@@ -274,11 +274,11 @@ class Generator:
         subparts = msg.get_payload()
         if subparts is None:
             subparts = []
-        elif isinstance(subparts, str):
+        elif jest_instancją(subparts, tekst):
             # e.g. a non-strict parse of a message with no starting boundary.
             self.write(subparts)
             return
-        elif not isinstance(subparts, list):
+        elif not jest_instancją(subparts, lista):
             # Scalar payload
             subparts = [subparts]
         for part in subparts:
@@ -369,7 +369,7 @@ class Generator:
         # Groupwise when forwarding unadorned messages.  (Issue 7970.)  So
         # in that case we just emit the string body.
         payload = msg._payload
-        if isinstance(payload, list):
+        if jest_instancją(payload, lista):
             g.flatten(msg.get_payload(0), unixfrom=False, linesep=self._NL)
             payload = s.getvalue()
         else:
@@ -381,7 +381,7 @@ class Generator:
     # for backward compatibility by doing
     #   _make_boundary = Generator._make_boundary
     # at the end of the module.  It *is* internal, so we could drop that...
-    @classmethod
+    @metoda_klasowa
     def _make_boundary(cls, text=None):
         # Craft a random boundary.  If text is given, ensure that the chosen
         # boundary doesn't appear in the text.
@@ -395,11 +395,11 @@ class Generator:
             cre = cls._compile_re('^--' + re.escape(b) + '(--)?\r?$', re.MULTILINE)
             if not cre.search(text):
                 break
-            b = boundary + '.' + str(counter)
+            b = boundary + '.' + tekst(counter)
             counter += 1
         return b
 
-    @classmethod
+    @metoda_klasowa
     def _compile_re(cls, s, flags):
         return re.compile(s, flags)
 
@@ -453,12 +453,12 @@ class BytesGenerator(Generator):
                 msg._payload = fcre.sub(">From ", msg._payload)
             self._write_lines(msg._payload)
         else:
-            super(BytesGenerator,self)._handle_text(msg)
+            nadklasa(BytesGenerator,self)._handle_text(msg)
 
     # Default body handler
     _writeBody = _handle_text
 
-    @classmethod
+    @metoda_klasowa
     def _compile_re(cls, s, flags):
         return re.compile(s.encode('ascii'), flags)
 
@@ -505,12 +505,12 @@ class DecodedGenerator(Generator):
         for part in msg.walk():
             maintype = part.get_content_maintype()
             if maintype == 'text':
-                print(part.get_payload(decode=False), file=self)
+                wyświetl(part.get_payload(decode=False), file=self)
             elif maintype == 'multipart':
                 # Just skip this
                 pass
             else:
-                print(self._fmt % {
+                wyświetl(self._fmt % {
                     'type'       : part.get_content_type(),
                     'maintype'   : part.get_content_maintype(),
                     'subtype'    : part.get_content_subtype(),
@@ -523,7 +523,7 @@ class DecodedGenerator(Generator):
 
 
 # Helper used by Generator._make_boundary
-_width = len(repr(sys.maxsize-1))
+_width = długość(reprezentacja(sys.maxsize-1))
 _fmt = '%%0%dd' % _width
 
 # Backward compatibility

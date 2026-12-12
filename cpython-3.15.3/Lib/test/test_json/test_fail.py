@@ -79,7 +79,7 @@ SKIPS = {
 
 class TestFail:
     def test_failures(self):
-        for idx, doc in enumerate(JSONDOCS):
+        for idx, doc in wylicz(JSONDOCS):
             idx = idx + 1
             if idx in SKIPS:
                 self.loads(doc)
@@ -93,30 +93,30 @@ class TestFail:
 
     def test_non_string_keys_dict(self):
         data = {'a' : 1, (1, 2) : 2}
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 'keys must be str, int, float, bool or None, not tuple'):
             self.dumps(data)
 
     def test_not_serializable(self):
         import sys
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 'Object of type module is not JSON serializable') as cm:
             self.dumps(sys)
         self.assertNotHasAttr(cm.exception, '__notes__')
 
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             self.dumps([1, [2, 3, sys]])
         self.assertEqual(cm.exception.__notes__,
                          ['when serializing list item 2',
                           'when serializing list item 1'])
 
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             self.dumps((1, (2, 3, sys)))
         self.assertEqual(cm.exception.__notes__,
                          ['when serializing tuple item 2',
                           'when serializing tuple item 1'])
 
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             self.dumps({'a': {'b': sys}})
         self.assertEqual(cm.exception.__notes__,
                          ["when serializing dict item 'b'",
@@ -159,7 +159,7 @@ class TestFail:
             self.assertEqual(err.pos, idx)
             self.assertEqual(err.lineno, 1)
             self.assertEqual(err.colno, idx + 1)
-            self.assertEqual(str(err),
+            self.assertEqual(tekst(err),
                              '%s: line 1 column %d (char %d)' %
                              (msg, idx + 1, idx))
 
@@ -197,7 +197,7 @@ class TestFail:
             self.assertEqual(err.pos, idx)
             self.assertEqual(err.lineno, 1)
             self.assertEqual(err.colno, idx + 1)
-            self.assertEqual(str(err),
+            self.assertEqual(tekst(err),
                              '%s: line 1 column %d (char %d)' %
                              (msg, idx + 1, idx))
 
@@ -238,7 +238,7 @@ class TestFail:
             self.assertEqual(err.pos, idx)
             self.assertEqual(err.lineno, 1)
             self.assertEqual(err.colno, idx + 1)
-            self.assertEqual(str(err),
+            self.assertEqual(tekst(err),
                              '%s: line 1 column %d (char %d)' %
                              (msg, idx + 1, idx))
 
@@ -257,7 +257,7 @@ class TestFail:
             self.assertEqual(err.pos, idx)
             self.assertEqual(err.lineno, line)
             self.assertEqual(err.colno, col)
-            self.assertEqual(str(err),
+            self.assertEqual(tekst(err),
                              'Expecting value: line %s column %d (char %d)' %
                              (line, col, idx))
 

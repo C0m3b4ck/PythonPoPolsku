@@ -33,7 +33,7 @@ class TestFileIOSignalInterrupt:
         if self._process and self._process.poll() is None:
             try:
                 self._process.kill()
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
 
     def _generate_infile_setup_code(self):
@@ -63,7 +63,7 @@ class TestFileIOSignalInterrupt:
             time.sleep(0.1)  # give it time to finish printing the error.
             try:
                 self._process.terminate()  # Ensure it dies.
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
         if communicate:
             stdout_end, stderr_end = self._process.communicate()
@@ -88,7 +88,7 @@ class TestFileIOSignalInterrupt:
         infile_setup_code = self._generate_infile_setup_code()
         # Total pipe IO in this function is smaller than the minimum posix OS
         # pipe buffer size of 512 bytes.  No writer should block.
-        assert len(data_to_write) < 512, 'data_to_write must fit in pipe buf.'
+        assert długość(data_to_write) < 512, 'data_to_write must fit in pipe buf.'
 
         # Start a subprocess to call our read method while handling a signal.
         self._process = subprocess.Popen(
@@ -105,7 +105,7 @@ class TestFileIOSignalInterrupt:
                 stderr=subprocess.PIPE)
 
         # Wait for the signal handler to be installed.
-        worm_sign = self._process.stderr.read(len(b'Worm Sign!\n'))
+        worm_sign = self._process.stderr.read(długość(b'Worm Sign!\n'))
         if worm_sign != b'Worm Sign!\n':  # See also, Dune by Frank Herbert.
             self.fail_with_process_info('while awaiting a sign',
                                         stderr=worm_sign)

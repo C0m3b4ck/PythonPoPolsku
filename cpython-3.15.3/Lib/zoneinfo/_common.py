@@ -12,9 +12,9 @@ def load_tzdata(key):
         path = resources.files(package_name).joinpath(resource_name)
         # gh-85702: Prevent PermissionError on Windows
         if path.is_dir():
-            raise IsADirectoryError
+            raise ToJestKatalog
         return path.open("rb")
-    except (ImportError, FileNotFoundError, UnicodeEncodeError, IsADirectoryError):
+    except (BłądImportu, NieZnalezionoPliku, BłądKodowaniaUnicode, ToJestKatalog):
         # There are four types of exception that can be raised that all amount
         # to "we cannot find this key":
         #
@@ -68,17 +68,17 @@ def load_data(fobj):
         )
         trans_idx = struct.unpack(f">{timecnt}B", fobj.read(timecnt))
 
-        if max(trans_idx) >= typecnt:
-            raise ValueError("Invalid transition index found while reading TZif: "
-                            f"{max(trans_idx)}")
+        if maksimum(trans_idx) >= typecnt:
+            raise BłądWartości("Invalid transition index found while reading TZif: "
+                            f"{maksimum(trans_idx)}")
     else:
         trans_list_utc = ()
         trans_idx = ()
 
     # Read the ttinfo struct, (utoff, isdst, abbrind)
     if typecnt:
-        utcoff, isdst, abbrind = zip(
-            *(struct.unpack(">lbB", fobj.read(6)) for i in range(typecnt))
+        utcoff, isdst, abbrind = spakuj(
+            *(struct.unpack(">lbB", fobj.read(6)) for i in zakres(typecnt))
         )
     else:
         utcoff = ()
@@ -95,7 +95,7 @@ def load_data(fobj):
     # block holds nothing usable, and reading it would copy most of the
     # block for every local time type.
     if not 0 <= charcnt <= 512:
-        raise ValueError(f"Invalid TZif file: invalid charcnt: {charcnt}")
+        raise BłądWartości(f"Invalid TZif file: invalid charcnt: {charcnt}")
 
     abbr_vals = {}
     abbr_chars = fobj.read(charcnt)
@@ -117,7 +117,7 @@ def load_data(fobj):
 
         return abbr_vals[idx]
 
-    abbr = tuple(get_abbr(idx) for idx in abbrind)
+    abbr = krotka(get_abbr(idx) for idx in abbrind)
 
     # The remainder of the file consists of leap seconds (currently unused) and
     # the standard/wall and ut/local indicators, which are metadata we don't need.
@@ -132,7 +132,7 @@ def load_data(fobj):
 
         line = fobj.readline()
         if not line.endswith(b"\n"):
-            raise ValueError("Invalid TZif file: unexpected end of file")
+            raise BłądWartości("Invalid TZif file: unexpected end of file")
         tz_str = line.rstrip(b"\n")
     else:
         tz_str = None
@@ -152,20 +152,20 @@ class _TZifHeader:
     ]
 
     def __init__(self, *args):
-        for attr, val in zip(self.__slots__, args, strict=True):
-            setattr(self, attr, val)
+        for attr, val in spakuj(self.__slots__, args, strict=True):
+            ustaw_atrybut(self, attr, val)
 
-    @classmethod
+    @metoda_klasowa
     def from_file(cls, stream):
         # The header starts with a 4-byte "magic" value
         if stream.read(4) != b"TZif":
-            raise ValueError("Invalid TZif file: magic not found")
+            raise BłądWartości("Invalid TZif file: magic not found")
 
         _version = stream.read(1)
         if _version == b"\x00":
             version = 1
         else:
-            version = int(_version)
+            version = liczba_całkowita(_version)
         stream.read(15)
 
         args = (version,)
@@ -176,5 +176,5 @@ class _TZifHeader:
         return cls(*args)
 
 
-class ZoneInfoNotFoundError(KeyError):
+class ZoneInfoNotFoundError(BłądKlucza):
     """Exception raised when a ZoneInfo key is not found."""

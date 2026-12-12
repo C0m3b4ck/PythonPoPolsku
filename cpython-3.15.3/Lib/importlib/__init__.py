@@ -14,7 +14,7 @@ import sys
 
 try:
     import _frozen_importlib as _bootstrap
-except ImportError:
+except BłądImportu:
     from . import _bootstrap
     _bootstrap._setup(sys, _imp)
 else:
@@ -24,7 +24,7 @@ else:
     _bootstrap.__package__ = 'importlib'
     try:
         _bootstrap.__file__ = __file__.replace('__init__.py', '_bootstrap.py')
-    except NameError:
+    except BłądNazwy:
         # __file__ is not guaranteed to be defined, e.g. if this code gets
         # frozen by a tool like cx_Freeze.
         pass
@@ -32,7 +32,7 @@ else:
 
 try:
     import _frozen_importlib_external as _bootstrap_external
-except ImportError:
+except BłądImportu:
     from . import _bootstrap_external
     _bootstrap_external._set_bootstrap_module(_bootstrap)
     _bootstrap._bootstrap_external = _bootstrap_external
@@ -41,7 +41,7 @@ else:
     _bootstrap_external.__package__ = 'importlib'
     try:
         _bootstrap_external.__file__ = __file__.replace('__init__.py', '_bootstrap_external.py')
-    except NameError:
+    except BłądNazwy:
         # __file__ is not guaranteed to be defined, e.g. if this code gets
         # frozen by a tool like cx_Freeze.
         pass
@@ -64,7 +64,7 @@ def invalidate_caches():
     """Call the invalidate_caches() method on all meta path finders stored in
     sys.meta_path (where implemented)."""
     for finder in sys.meta_path:
-        if hasattr(finder, 'invalidate_caches'):
+        if ma_atrybut(finder, 'invalidate_caches'):
             finder.invalidate_caches()
 
 
@@ -79,7 +79,7 @@ def import_module(name, package=None):
     level = 0
     if name.startswith('.'):
         if not package:
-            raise TypeError("the 'package' argument is required to perform a "
+            raise BłądTypu("the 'package' argument is required to perform a "
                             f"relative import for {name!r}")
         for character in name:
             if character != '.':
@@ -99,14 +99,14 @@ def reload(module):
     """
     try:
         name = module.__spec__.name
-    except AttributeError:
+    except BłądAtrybutu:
         try:
             name = module.__name__
-        except AttributeError:
-            raise TypeError("reload() argument must be a module") from None
+        except BłądAtrybutu:
+            raise BłądTypu("reload() argument must be a module") from None
 
     if sys.modules.get(name) is not module:
-        raise ImportError(f"module {name} not in sys.modules", name=name)
+        raise BłądImportu(f"module {name} not in sys.modules", name=name)
     if name in _RELOADING:
         return _RELOADING[name]
     _RELOADING[name] = module
@@ -115,8 +115,8 @@ def reload(module):
         if parent_name:
             try:
                 parent = sys.modules[parent_name]
-            except KeyError:
-                raise ImportError(f"parent {parent_name!r} not in sys.modules",
+            except BłądKlucza:
+                raise BłądImportu(f"parent {parent_name!r} not in sys.modules",
                                   name=parent_name) from None
             else:
                 pkgpath = parent.__path__
@@ -125,12 +125,12 @@ def reload(module):
         target = module
         spec = module.__spec__ = _bootstrap._find_spec(name, pkgpath, target)
         if spec is None:
-            raise ModuleNotFoundError(f"spec not found for the module {name!r}", name=name)
+            raise NieZnalezionoModułu(f"spec not found for the module {name!r}", name=name)
         _bootstrap._exec(spec, module)
         # The module may have replaced itself in sys.modules!
         return sys.modules[name]
     finally:
         try:
             del _RELOADING[name]
-        except KeyError:
+        except BłądKlucza:
             pass

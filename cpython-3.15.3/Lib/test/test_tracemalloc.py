@@ -15,7 +15,7 @@ from test.support import threading_helper
 try:
     import _testcapi
     import _testinternalcapi
-except ImportError:
+except BłądImportu:
     _testcapi = None
     _testinternalcapi = None
 
@@ -28,7 +28,7 @@ INVALID_NFRAME = (-1, 2**30)
 def get_frames(nframe, lineno_delta):
     frames = []
     frame = sys._getframe(1)
-    for index in range(nframe):
+    for index in zakres(nframe):
         code = frame.f_code
         lineno = frame.f_lineno + lineno_delta
         frames.append((code.co_filename, lineno))
@@ -36,14 +36,14 @@ def get_frames(nframe, lineno_delta):
         frame = frame.f_back
         if frame is None:
             break
-    return tuple(frames)
+    return krotka(frames)
 
 def allocate_bytes(size):
     nframe = tracemalloc.get_traceback_limit()
     bytes_len = (size - EMPTY_STRING_SIZE)
     frames = get_frames(nframe, 1)
     data = b'x' * bytes_len
-    return data, tracemalloc.Traceback(frames, min(len(frames), nframe))
+    return data, tracemalloc.Traceback(frames, minimum(długość(frames), nframe))
 
 def create_snapshots():
     traceback_limit = 2
@@ -93,8 +93,8 @@ def traceback_filename(filename):
 
 class TestTraceback(unittest.TestCase):
     def test_repr(self):
-        def get_repr(*args) -> str:
-            return repr(tracemalloc.Traceback(*args))
+        def get_repr(*args) -> tekst:
+            return reprezentacja(tracemalloc.Traceback(*args))
 
         self.assertEqual(get_repr(()), "<Traceback ()>")
         self.assertEqual(get_repr((), 0), "<Traceback () total_nframe=0>")
@@ -121,7 +121,7 @@ class TestTracemallocEnabled(unittest.TestCase):
         tracemalloc.stop()
 
     def test_get_tracemalloc_memory(self):
-        data = [allocate_bytes(123) for count in range(1000)]
+        data = [allocate_bytes(123) for count in zakres(1000)]
         size = tracemalloc.get_tracemalloc_memory()
         self.assertGreaterEqual(size, 0)
 
@@ -151,7 +151,7 @@ class TestTracemallocEnabled(unittest.TestCase):
 
         nframe = tracemalloc.get_traceback_limit()
         frames = get_frames(nframe, -3)
-        obj_traceback = tracemalloc.Traceback(frames, min(len(frames), nframe))
+        obj_traceback = tracemalloc.Traceback(frames, minimum(długość(frames), nframe))
 
         traceback = tracemalloc.get_object_traceback(obj)
         self.assertIsNotNone(traceback)
@@ -161,20 +161,20 @@ class TestTracemallocEnabled(unittest.TestCase):
         obj_size = 10
 
         tracemalloc.stop()
-        self.assertRaises(ValueError, tracemalloc.start, -1)
+        self.assertRaises(BłądWartości, tracemalloc.start, -1)
 
         tracemalloc.stop()
         tracemalloc.start(10)
         obj2, obj2_traceback = allocate_bytes(obj_size)
         traceback = tracemalloc.get_object_traceback(obj2)
-        self.assertEqual(len(traceback), 10)
+        self.assertEqual(długość(traceback), 10)
         self.assertEqual(traceback, obj2_traceback)
 
         tracemalloc.stop()
         tracemalloc.start(1)
         obj, obj_traceback = allocate_bytes(obj_size)
         traceback = tracemalloc.get_object_traceback(obj)
-        self.assertEqual(len(traceback), 1)
+        self.assertEqual(długość(traceback), 1)
         self.assertEqual(traceback, obj_traceback)
 
     def find_trace(self, traces, traceback, size):
@@ -194,7 +194,7 @@ class TestTracemallocEnabled(unittest.TestCase):
         traces = tracemalloc._get_traces()
         trace = self.find_trace(traces, obj_traceback, obj_size)
 
-        self.assertIsInstance(trace, tuple)
+        self.assertIsInstance(trace, krotka)
         domain, size, traceback, length = trace
         self.assertEqual(traceback, obj_traceback._frames)
 
@@ -220,8 +220,8 @@ class TestTracemallocEnabled(unittest.TestCase):
 
         traces = tracemalloc._get_traces()
 
-        obj1_traceback._frames = tuple(reversed(obj1_traceback._frames))
-        obj2_traceback._frames = tuple(reversed(obj2_traceback._frames))
+        obj1_traceback._frames = krotka(odwróć(obj1_traceback._frames))
+        obj2_traceback._frames = krotka(odwróć(obj2_traceback._frames))
 
         trace1 = self.find_trace(traces, obj1_traceback, obj1_size)
         trace2 = self.find_trace(traces, obj2_traceback, obj2_size)
@@ -280,7 +280,7 @@ class TestTracemallocEnabled(unittest.TestCase):
         tracemalloc.clear_traces()
 
         # Example: allocate a large piece of memory, temporarily
-        large_sum = sum(list(range(100000)))
+        large_sum = suma(lista(zakres(100000)))
         size1, peak1 = tracemalloc.get_traced_memory()
 
         # reset_peak() resets peak to traced memory: peak2 < peak1
@@ -324,9 +324,9 @@ class TestTracemallocEnabled(unittest.TestCase):
 
         # tracemalloc must be tracing memory allocations to take a snapshot
         tracemalloc.stop()
-        with self.assertRaises(RuntimeError) as cm:
+        with self.assertRaises(BłądWykonania) as cm:
             tracemalloc.take_snapshot()
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          "the tracemalloc module must be tracing memory "
                          "allocations to take a snapshot")
 
@@ -400,11 +400,11 @@ class TestSnapshot(unittest.TestCase):
 
             snapshot = tracemalloc.take_snapshot()
             self.assertEqual(snapshot.traceback_limit, 5)
-            self.assertEqual(len(snapshot.traces), 1)
+            self.assertEqual(długość(snapshot.traces), 1)
             trace = snapshot.traces[0]
             self.assertEqual(trace.size, 5)
             self.assertEqual(trace.traceback.total_nframe, 10)
-            self.assertEqual(len(trace.traceback), 1)
+            self.assertEqual(długość(trace.traceback), 1)
             self.assertEqual(trace.traceback[0].filename, 'a.py')
             self.assertEqual(trace.traceback[0].lineno, 2)
 
@@ -414,7 +414,7 @@ class TestSnapshot(unittest.TestCase):
         filter2 = tracemalloc.Filter(True, "a.py", 2)
         filter3 = tracemalloc.Filter(True, "a.py", 5)
 
-        original_traces = list(snapshot.traces._traces)
+        original_traces = lista(snapshot.traces._traces)
 
         # exclude b.py
         snapshot3 = snapshot.filter_traces((filter1,))
@@ -444,14 +444,14 @@ class TestSnapshot(unittest.TestCase):
         self.assertIsNot(snapshot5.traces, snapshot.traces)
         self.assertEqual(snapshot5.traces, snapshot.traces)
 
-        self.assertRaises(TypeError, snapshot.filter_traces, filter1)
+        self.assertRaises(BłądTypu, snapshot.filter_traces, filter1)
 
     def test_filter_traces_domain(self):
         snapshot, snapshot2 = create_snapshots()
         filter1 = tracemalloc.Filter(False, "a.py", domain=1)
         filter2 = tracemalloc.Filter(True, "a.py", domain=1)
 
-        original_traces = list(snapshot.traces._traces)
+        original_traces = lista(snapshot.traces._traces)
 
         # exclude a.py of domain 1
         snapshot3 = snapshot.filter_traces((filter1,))
@@ -595,7 +595,7 @@ class TestSnapshot(unittest.TestCase):
             tracemalloc.StatisticDiff(tb1, 30, 0, 3, 0),
         ])
 
-        self.assertRaises(ValueError,
+        self.assertRaises(BłądWartości,
                           snapshot.statistics, 'traceback', cumulative=True)
 
     def test_snapshot_group_by_cumulative(self):
@@ -629,24 +629,24 @@ class TestSnapshot(unittest.TestCase):
     def test_trace_format(self):
         snapshot, snapshot2 = create_snapshots()
         trace = snapshot.traces[0]
-        self.assertEqual(str(trace), 'b.py:4: 10 B')
+        self.assertEqual(tekst(trace), 'b.py:4: 10 B')
         traceback = trace.traceback
-        self.assertEqual(str(traceback), 'b.py:4')
+        self.assertEqual(tekst(traceback), 'b.py:4')
         frame = traceback[0]
-        self.assertEqual(str(frame), 'b.py:4')
+        self.assertEqual(tekst(frame), 'b.py:4')
 
     def test_statistic_format(self):
         snapshot, snapshot2 = create_snapshots()
         stats = snapshot.statistics('lineno')
         stat = stats[0]
-        self.assertEqual(str(stat),
+        self.assertEqual(tekst(stat),
                          'b.py:1: size=66 B, count=1, average=66 B')
 
     def test_statistic_diff_format(self):
         snapshot, snapshot2 = create_snapshots()
         stats = snapshot2.compare_to(snapshot, 'lineno')
         stat = stats[0]
-        self.assertEqual(str(stat),
+        self.assertEqual(tekst(stat),
                          'a.py:5: size=5002 B (+5000 B), count=2 (+1), average=2501 B')
 
     def test_slices(self):
@@ -720,7 +720,7 @@ class TestFilters(unittest.TestCase):
         self.assertEqual(f.all_frames, True)
 
         # read-only attribute
-        self.assertRaises(AttributeError, setattr, f, "filename_pattern", "abc")
+        self.assertRaises(BłądAtrybutu, ustaw_atrybut, f, "filename_pattern", "abc")
 
     def test_filter_match(self):
         # filter without line number
@@ -948,7 +948,7 @@ class TestCommandLine(unittest.TestCase):
         with support.SuppressCrashReport():
             ok, stdout, stderr = assert_python_failure(
                 '-c', 'pass',
-                PYTHONTRACEMALLOC=str(nframe))
+                PYTHONTRACEMALLOC=tekst(nframe))
 
         if b'ValueError: the number of frames must be in range' in stderr:
             return
@@ -971,7 +971,7 @@ class TestCommandLine(unittest.TestCase):
                 code = 'import tracemalloc; print(tracemalloc.get_traceback_limit())'
                 ok, stdout, stderr = assert_python_ok('-X', xoptions, '-c', code)
                 stdout = stdout.rstrip()
-                self.assertEqual(stdout, str(nframe).encode('ascii'))
+                self.assertEqual(stdout, tekst(nframe).encode('ascii'))
 
     def check_sys_xoptions_invalid(self, nframe):
         args = ('-X', 'tracemalloc=%s' % nframe, '-c', 'pass')
@@ -1012,7 +1012,7 @@ class TestCAPI(unittest.TestCase):
 
         # for the type "object", id(obj) is the address of its memory block.
         # This type is not tracked by the garbage collector
-        self.ptr = id(self.obj)
+        self.ptr = identyfikator(self.obj)
 
     def tearDown(self):
         tracemalloc.stop()
@@ -1038,7 +1038,7 @@ class TestCAPI(unittest.TestCase):
         snapshot = tracemalloc.take_snapshot()
         domain_filter = tracemalloc.DomainFilter(True, self.domain)
         snapshot = snapshot.filter_traces([domain_filter])
-        return sum(trace.size for trace in snapshot.traces)
+        return suma(trace.size for trace in snapshot.traces)
 
     def check_track(self, release_gil):
         nframe = 5
@@ -1099,7 +1099,7 @@ class TestCAPI(unittest.TestCase):
         tracemalloc.start()
         tracemalloc.stop()
 
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             self.track()
         self.assertIsNone(self.get_traceback())
 
@@ -1108,7 +1108,7 @@ class TestCAPI(unittest.TestCase):
         self.track()
 
         tracemalloc.stop()
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             self.untrack()
 
     @unittest.skipIf(_testcapi is None, 'need _testcapi')

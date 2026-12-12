@@ -56,12 +56,12 @@ class BinaryReader:
                   recorded
         """
         if self._reader is None:
-            raise RuntimeError("Reader not open. Use as context manager.")
+            raise BłądWykonania("Reader not open. Use as context manager.")
         info = self._reader.get_info()
         capture_features = info.pop("capture_features")
         info["capture_config"] = (
             None if capture_features is None else {
-                name: bool(capture_features & bit)
+                name: logiczna(capture_features & bit)
                 for name, bit in CAPTURE_FEATURES.items()
             }
         )
@@ -82,13 +82,13 @@ class BinaryReader:
             int: Number of samples replayed
         """
         if self._reader is None:
-            raise RuntimeError("Reader not open. Use as context manager.")
+            raise BłądWykonania("Reader not open. Use as context manager.")
         return self._reader.replay(collector, progress_callback)
 
-    @property
+    @właściwość
     def sample_count(self):
         if self._reader is None:
-            raise RuntimeError("Reader not open. Use as context manager.")
+            raise BłądWykonania("Reader not open. Use as context manager.")
         return self._reader.get_info()['sample_count']
 
     def get_stats(self):
@@ -99,7 +99,7 @@ class BinaryReader:
                   reconstructed during replay.
         """
         if self._reader is None:
-            raise RuntimeError("Reader not open. Use as context manager.")
+            raise BłądWykonania("Reader not open. Use as context manager.")
         return self._reader.get_stats()
 
 
@@ -133,13 +133,13 @@ def convert_binary_to_format(input_file, output_file, output_format,
         elif output_format == "jsonl":
             collector = JsonlCollector(interval, mode=info.get("mode"))
         else:
-            raise ValueError(f"Unknown output format: {output_format}")
+            raise BłądWartości(f"Unknown output format: {output_format}")
 
         # Replay samples through collector
         count = reader.replay_samples(collector, progress_callback)
-        if hasattr(collector, "set_replay_stats"):
+        if ma_atrybut(collector, "set_replay_stats"):
             collector.set_replay_stats(info)
-        if hasattr(collector, "set_mode"):
+        if ma_atrybut(collector, "set_mode"):
             collector.set_mode(info.get("mode"))
 
         # Export to target format

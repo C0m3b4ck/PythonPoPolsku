@@ -5,6 +5,6 @@
 from typing import Any, Callable, Tuple
 
 # Type annotations
-ParseFloat = Callable[[str], Any]
-Key = Tuple[str, ...]
-Pos = int
+ParseFloat = Callable[[tekst], Any]
+Key = Tuple[tekst, ...]
+Pos = liczba_całkowita

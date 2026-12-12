@@ -33,13 +33,13 @@ def _task_repr(task):
 
 def _task_get_stack(task, limit):
     frames = []
-    if hasattr(task._coro, 'cr_frame'):
+    if ma_atrybut(task._coro, 'cr_frame'):
         # case 1: 'async def' coroutines
         f = task._coro.cr_frame
-    elif hasattr(task._coro, 'gi_frame'):
+    elif ma_atrybut(task._coro, 'gi_frame'):
         # case 2: legacy coroutines
         f = task._coro.gi_frame
-    elif hasattr(task._coro, 'ag_frame'):
+    elif ma_atrybut(task._coro, 'ag_frame'):
         # case 3: async generators
         f = task._coro.ag_frame
     else:
@@ -70,7 +70,7 @@ def _task_print_stack(task, limit, file):
     exc = task._exception
     tb = exc.__traceback__ if exc is not None else None
     extracted_list = []
-    checked = set()
+    checked = zbiór()
     for f in task.get_stack(limit=limit):
         if tb is not None:
             lineno = tb.tb_lineno
@@ -87,13 +87,13 @@ def _task_print_stack(task, limit, file):
         extracted_list.append((filename, lineno, name, line))
 
     if not extracted_list:
-        print(f'No stack for {task!r}', file=file)
+        wyświetl(f'No stack for {task!r}', file=file)
     elif exc is not None:
-        print(f'Traceback for {task!r} (most recent call last):', file=file)
+        wyświetl(f'Traceback for {task!r} (most recent call last):', file=file)
     else:
-        print(f'Stack for {task!r} (most recent call last):', file=file)
+        wyświetl(f'Stack for {task!r} (most recent call last):', file=file)
 
     traceback.print_list(extracted_list, file=file)
     if exc is not None:
         for line in traceback.format_exception_only(exc.__class__, exc):
-            print(line, file=file, end='')
+            wyświetl(line, file=file, end='')

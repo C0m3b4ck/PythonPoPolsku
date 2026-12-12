@@ -52,33 +52,33 @@ EMPTYSTRING = ''
 # space-wise.  Remember that headers and bodies have different sets of safe
 # characters.  Initialize both maps with the full expansion, and then override
 # the safe bytes with the more compact form.
-_QUOPRI_MAP = ['=%02X' % c for c in range(256)]
+_QUOPRI_MAP = ['=%02X' % c for c in zakres(256)]
 _QUOPRI_HEADER_MAP = _QUOPRI_MAP[:]
 _QUOPRI_BODY_MAP = _QUOPRI_MAP[:]
 
 # Safe header bytes which need no encoding.
 for c in b'-!*+/' + ascii_letters.encode('ascii') + digits.encode('ascii'):
-    _QUOPRI_HEADER_MAP[c] = chr(c)
+    _QUOPRI_HEADER_MAP[c] = znak(c)
 # Headers have one other special encoding; spaces become underscores.
-_QUOPRI_HEADER_MAP[ord(' ')] = '_'
+_QUOPRI_HEADER_MAP[kod_znaku(' ')] = '_'
 
 # Safe body bytes which need no encoding.
 for c in (b' !"#$%&\'()*+,-./0123456789:;<>'
           b'?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`'
           b'abcdefghijklmnopqrstuvwxyz{|}~\t'):
-    _QUOPRI_BODY_MAP[c] = chr(c)
+    _QUOPRI_BODY_MAP[c] = znak(c)
 
 
 
 # Helpers
 def header_check(octet):
     """Return True if the octet should be escaped with header quopri."""
-    return chr(octet) != _QUOPRI_HEADER_MAP[octet]
+    return znak(octet) != _QUOPRI_HEADER_MAP[octet]
 
 
 def body_check(octet):
     """Return True if the octet should be escaped with body quopri."""
-    return chr(octet) != _QUOPRI_BODY_MAP[octet]
+    return znak(octet) != _QUOPRI_BODY_MAP[octet]
 
 
 def header_length(bytearray):
@@ -91,7 +91,7 @@ def header_length(bytearray):
     :return: The length in bytes of the byte array when it is encoded with
         quoted-printable for headers.
     """
-    return sum(len(_QUOPRI_HEADER_MAP[octet]) for octet in bytearray)
+    return suma(długość(_QUOPRI_HEADER_MAP[octet]) for octet in bytearray)
 
 
 def body_length(bytearray):
@@ -101,15 +101,15 @@ def body_length(bytearray):
     :return: The length in bytes of the byte array when it is encoded with
         quoted-printable for bodies.
     """
-    return sum(len(_QUOPRI_BODY_MAP[octet]) for octet in bytearray)
+    return suma(długość(_QUOPRI_BODY_MAP[octet]) for octet in bytearray)
 
 
 def _max_append(L, s, maxlen, extra=''):
-    if not isinstance(s, str):
-        s = chr(s)
+    if not jest_instancją(s, tekst):
+        s = znak(s)
     if not L:
         L.append(s.lstrip())
-    elif len(L[-1]) + len(s) <= maxlen:
+    elif długość(L[-1]) + długość(s) <= maxlen:
         L[-1] += extra + s
     else:
         L.append(s.lstrip())
@@ -117,11 +117,11 @@ def _max_append(L, s, maxlen, extra=''):
 
 def unquote(s):
     """Turn a string in the form =AB to the ASCII character with value 0xab"""
-    return chr(int(s[1:3], 16))
+    return znak(liczba_całkowita(s[1:3], 16))
 
 
 def quote(c):
-    return _QUOPRI_MAP[ord(c)]
+    return _QUOPRI_MAP[kod_znaku(c)]
 
 
 def header_encode(header_bytes, charset='iso-8859-1'):
@@ -147,7 +147,7 @@ def header_encode(header_bytes, charset='iso-8859-1'):
 
 _QUOPRI_BODY_ENCODE_MAP = _QUOPRI_BODY_MAP[:]
 for c in b'\r\n':
-    _QUOPRI_BODY_ENCODE_MAP[c] = chr(c)
+    _QUOPRI_BODY_ENCODE_MAP[c] = znak(c)
 del c
 
 def body_encode(body, maxlinelen=76, eol=NL):
@@ -170,7 +170,7 @@ def body_encode(body, maxlinelen=76, eol=NL):
     """
 
     if maxlinelen < 4:
-        raise ValueError("maxlinelen must be at least 4")
+        raise BłądWartości("maxlinelen must be at least 4")
     if not body:
         return body
 
@@ -187,7 +187,7 @@ def body_encode(body, maxlinelen=76, eol=NL):
     for line in body.splitlines():
         # break up the line into pieces no longer than maxlinelen - 1
         start = 0
-        laststart = len(line) - 1 - maxlinelen
+        laststart = długość(line) - 1 - maxlinelen
         while start <= laststart:
             stop = start + maxlinelen1
             # make sure we don't break up an escape sequence
@@ -248,7 +248,7 @@ def decode(encoded, eol=NL):
             continue
 
         i = 0
-        n = len(line)
+        n = długość(line)
         while i < n:
             c = line[i]
             if c != '=':
@@ -272,7 +272,7 @@ def decode(encoded, eol=NL):
                 decoded += eol
     # Special case if original string did not end with eol
     if encoded[-1] not in '\r\n' and decoded.endswith(eol):
-        decoded = decoded[:-len(eol)]
+        decoded = decoded[:-długość(eol)]
     return decoded
 
 

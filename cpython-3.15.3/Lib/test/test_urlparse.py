@@ -112,25 +112,25 @@ class UrlParseTestCase(unittest.TestCase):
             url2 = url
         self.checkRoundtrips1(url, parsed, split, missing_as_none=True)
         empty = url[:0]
-        parsed = tuple(x or empty for x in parsed)
-        split = tuple(x or empty for x in split)
+        parsed = krotka(x or empty for x in parsed)
+        split = krotka(x or empty for x in split)
         self.checkRoundtrips1(url, parsed, split, url2, missing_as_none=False)
 
         result = urlparse(url, missing_as_none=True)
         self.assertEqual(urlunparse(result, keep_empty=False), url2)
-        self.assertEqual(urlunparse(tuple(result), keep_empty=False), url2)
+        self.assertEqual(urlunparse(krotka(result), keep_empty=False), url2)
         result = urlparse(url, missing_as_none=False)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             urlunparse(result, keep_empty=True)
-        urlunparse(tuple(result), keep_empty=True)
+        urlunparse(krotka(result), keep_empty=True)
 
         result = urlsplit(url, missing_as_none=True)
         self.assertEqual(urlunsplit(result, keep_empty=False), url2)
-        self.assertEqual(urlunsplit(tuple(result), keep_empty=False), url2)
+        self.assertEqual(urlunsplit(krotka(result), keep_empty=False), url2)
         result = urlsplit(url, missing_as_none=False)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             urlunsplit(result, keep_empty=True)
-        urlunsplit(tuple(result), keep_empty=True)
+        urlunsplit(krotka(result), keep_empty=True)
 
     def checkRoundtrips1(self, url, parsed, split, url2=None, *, missing_as_none):
         if url2 is None:
@@ -145,7 +145,7 @@ class UrlParseTestCase(unittest.TestCase):
         self.assertEqual(result2, url2)
         self.assertEqual(result2, result.geturl())
         self.assertEqual(urlunparse(result, keep_empty=missing_as_none), url2)
-        self.assertEqual(urlunparse(tuple(result), keep_empty=missing_as_none), result2)
+        self.assertEqual(urlunparse(krotka(result), keep_empty=missing_as_none), result2)
 
         # the result of geturl() is a fixpoint; we can always parse it
         # again to get the same result:
@@ -172,7 +172,7 @@ class UrlParseTestCase(unittest.TestCase):
         result2 = urlunsplit(result)
         self.assertEqual(result2, url2)
         self.assertEqual(result2, result.geturl())
-        self.assertEqual(urlunsplit(tuple(result), keep_empty=missing_as_none), result2)
+        self.assertEqual(urlunsplit(krotka(result), keep_empty=missing_as_none), result2)
 
         # check the fixpoint property of re-parsing the result of geturl()
         result3 = urlsplit(result.geturl(), missing_as_none=missing_as_none)
@@ -192,7 +192,7 @@ class UrlParseTestCase(unittest.TestCase):
     def test_qsl(self, orig, expect):
         result = urllib.parse.parse_qsl(orig, keep_blank_values=True)
         self.assertEqual(result, expect)
-        expect_without_blanks = [v for v in expect if len(v[1])]
+        expect_without_blanks = [v for v in expect if długość(v[1])]
         result = urllib.parse.parse_qsl(orig, keep_blank_values=False)
         self.assertEqual(result, expect_without_blanks)
 
@@ -201,7 +201,7 @@ class UrlParseTestCase(unittest.TestCase):
         result = urllib.parse.parse_qs(orig, keep_blank_values=True)
         self.assertEqual(result, expect)
         expect_without_blanks = {v: expect[v]
-                                 for v in expect if len(expect[v][0])}
+                                 for v in expect if długość(expect[v][0])}
         result = urllib.parse.parse_qs(orig, keep_blank_values=False)
         self.assertEqual(result, expect_without_blanks)
 
@@ -774,7 +774,7 @@ class UrlParseTestCase(unittest.TestCase):
     def test_RFC2732_invalid(self, bytes, invalid_url):
         if bytes:
             invalid_url = str_encode(invalid_url)
-        self.assertRaises(ValueError, urllib.parse.urlparse, invalid_url)
+        self.assertRaises(BłądWartości, urllib.parse.urlparse, invalid_url)
 
     @support.subTests('bytes', (False, True))
     @support.subTests('url,defrag,frag', [
@@ -810,7 +810,7 @@ class UrlParseTestCase(unittest.TestCase):
             frag = str_encode(frag)
         result = urllib.parse.urldefrag(url, missing_as_none=missing_as_none)
         if not missing_as_none:
-            hash = '#' if isinstance(url, str) else b'#'
+            hash = '#' if jest_instancją(url, tekst) else b'#'
             url = url.rstrip(hash)
             if frag is None:
                 frag = url[:0]
@@ -918,7 +918,7 @@ class UrlParseTestCase(unittest.TestCase):
         # Verify an illegal port raises ValueError
         url = b"HTTP://WWW.PYTHON.ORG:65536/doc/#frag"
         p = urllib.parse.urlsplit(url)
-        with self.assertRaisesRegex(ValueError, "out of range"):
+        with self.assertRaisesRegex(BłądWartości, "out of range"):
             p.port
 
     def test_urlsplit_remove_unsafe_bytes(self):
@@ -953,13 +953,13 @@ class UrlParseTestCase(unittest.TestCase):
         # with scheme as cache-key
         url = "http://www.python.org/java\nscript:\talert('msg\r\n')/?query\n=\tsomething#frag\nment"
         scheme = "ht\ntp"
-        for _ in range(2):
+        for _ in zakres(2):
             p = urllib.parse.urlsplit(url, scheme=scheme)
             self.assertEqual(p.scheme, "http")
             self.assertEqual(p.geturl(), "http://www.python.org/javascript:alert('msg')/?query=something#fragment")
 
     def test_urlsplit_strip_url(self):
-        noise = bytes(range(0, 0x20 + 1))
+        noise = bajty(zakres(0, 0x20 + 1))
         base_url = "http://User:Pass@www.python.org:080/doc/?query=yes#frag"
 
         url = noise.decode("utf-8") + base_url
@@ -1012,7 +1012,7 @@ class UrlParseTestCase(unittest.TestCase):
         # with scheme as cache-key
         url = "//www.python.org/"
         scheme = noise.decode("utf-8") + "https" + noise.decode("utf-8")
-        for _ in range(2):
+        for _ in zakres(2):
             p = urllib.parse.urlsplit(url, scheme=scheme)
             self.assertEqual(p.scheme, "https")
             self.assertEqual(p.geturl(), "https://www.python.org/")
@@ -1031,7 +1031,7 @@ class UrlParseTestCase(unittest.TestCase):
             url = str_encode(url)
         p = parse(url)
         self.assertEqual(p.netloc, netloc)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             p.port
 
     @support.subTests('bytes', (False, True))
@@ -1151,7 +1151,7 @@ class UrlParseTestCase(unittest.TestCase):
 
     def test_usingsys(self):
         # Issue 3314: sys module is used in the error
-        self.assertRaises(TypeError, urllib.parse.urlencode, "foo")
+        self.assertRaises(BłądTypu, urllib.parse.urlencode, "foo")
 
     @support.subTests('missing_as_none', (False, True))
     def test_anyscheme(self, missing_as_none):
@@ -1213,20 +1213,20 @@ class UrlParseTestCase(unittest.TestCase):
             attr = "path"
         result = func(url, allow_fragments=False)
         self.assertEqual(result.fragment, "")
-        self.assertEndsWith(getattr(result, attr),
+        self.assertEndsWith(pobierz_atrybut(result, attr),
                             "#" + expected_frag)
         self.assertEqual(func(url, "", False).fragment, "")
 
         result = func(url, allow_fragments=False, missing_as_none=True)
         self.assertIsNone(result.fragment)
         self.assertTrue(
-                getattr(result, attr).endswith("#" + expected_frag))
+                pobierz_atrybut(result, attr).endswith("#" + expected_frag))
         self.assertIsNone(func(url, "", False, missing_as_none=True).fragment)
 
         result = func(url, allow_fragments=True)
         self.assertEqual(result.fragment, expected_frag)
         self.assertFalse(
-                getattr(result, attr).endswith(expected_frag))
+                pobierz_atrybut(result, attr).endswith(expected_frag))
         self.assertEqual(func(url, "", True).fragment,
                             expected_frag)
         self.assertEqual(func(url).fragment, expected_frag)
@@ -1234,25 +1234,25 @@ class UrlParseTestCase(unittest.TestCase):
     def test_mixed_types_rejected(self):
         # Several functions that process either strings or ASCII encoded bytes
         # accept multiple arguments. Check they reject mixed type input
-        with self.assertRaisesRegex(TypeError, "Cannot mix str"):
+        with self.assertRaisesRegex(BłądTypu, "Cannot mix str"):
             urllib.parse.urlparse("www.python.org", b"http")
-        with self.assertRaisesRegex(TypeError, "Cannot mix str"):
+        with self.assertRaisesRegex(BłądTypu, "Cannot mix str"):
             urllib.parse.urlparse(b"www.python.org", "http")
-        with self.assertRaisesRegex(TypeError, "Cannot mix str"):
+        with self.assertRaisesRegex(BłądTypu, "Cannot mix str"):
             urllib.parse.urlsplit("www.python.org", b"http")
-        with self.assertRaisesRegex(TypeError, "Cannot mix str"):
+        with self.assertRaisesRegex(BłądTypu, "Cannot mix str"):
             urllib.parse.urlsplit(b"www.python.org", "http")
-        with self.assertRaisesRegex(TypeError, "Cannot mix str"):
+        with self.assertRaisesRegex(BłądTypu, "Cannot mix str"):
             urllib.parse.urlunparse(( b"http", "www.python.org","","","",""))
-        with self.assertRaisesRegex(TypeError, "Cannot mix str"):
+        with self.assertRaisesRegex(BłądTypu, "Cannot mix str"):
             urllib.parse.urlunparse(("http", b"www.python.org","","","",""))
-        with self.assertRaisesRegex(TypeError, "Cannot mix str"):
+        with self.assertRaisesRegex(BłądTypu, "Cannot mix str"):
             urllib.parse.urlunsplit((b"http", "www.python.org","","",""))
-        with self.assertRaisesRegex(TypeError, "Cannot mix str"):
+        with self.assertRaisesRegex(BłądTypu, "Cannot mix str"):
             urllib.parse.urlunsplit(("http", b"www.python.org","","",""))
-        with self.assertRaisesRegex(TypeError, "Cannot mix str"):
+        with self.assertRaisesRegex(BłądTypu, "Cannot mix str"):
             urllib.parse.urljoin("http://python.org", b"http://python.org")
-        with self.assertRaisesRegex(TypeError, "Cannot mix str"):
+        with self.assertRaisesRegex(BłądTypu, "Cannot mix str"):
             urllib.parse.urljoin(b"http://python.org", "http://python.org")
 
     def _check_result_type(self, str_type, str_args):
@@ -1330,7 +1330,7 @@ class UrlParseTestCase(unittest.TestCase):
 
     def test_result_pickling(self):
         def check(result):
-            for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+            for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
                 pickled = pickle.dumps(result, proto)
                 result2 = pickle.loads(pickled)
                 self.assertEqual(result2, result)
@@ -1468,7 +1468,7 @@ class UrlParseTestCase(unittest.TestCase):
         self.assertEqual(result, [('key', '\u0141-')])
 
     def test_parse_qsl_max_num_fields(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             urllib.parse.parse_qsl('&'.join(['a=a']*11), max_num_fields=10)
         urllib.parse.parse_qsl('&'.join(['a=a']*10), max_num_fields=10)
 
@@ -1510,35 +1510,35 @@ class UrlParseTestCase(unittest.TestCase):
 
     def test_parse_qsl_bytes(self):
         self.assertEqual(urllib.parse.parse_qsl(b'a=b'), [(b'a', b'b')])
-        self.assertEqual(urllib.parse.parse_qsl(bytearray(b'a=b')), [(b'a', b'b')])
-        self.assertEqual(urllib.parse.parse_qsl(memoryview(b'a=b')), [(b'a', b'b')])
+        self.assertEqual(urllib.parse.parse_qsl(tablica_bajtów(b'a=b')), [(b'a', b'b')])
+        self.assertEqual(urllib.parse.parse_qsl(widok_pamięci(b'a=b')), [(b'a', b'b')])
 
     def test_parse_qsl_false_value(self):
-        kwargs = dict(keep_blank_values=True, strict_parsing=True)
-        for x in '', b'', None, memoryview(b''):
+        kwargs = słownik(keep_blank_values=True, strict_parsing=True)
+        for x in '', b'', None, widok_pamięci(b''):
             self.assertEqual(urllib.parse.parse_qsl(x, **kwargs), [])
-            self.assertRaises(ValueError, urllib.parse.parse_qsl, x, separator=1)
+            self.assertRaises(BłądWartości, urllib.parse.parse_qsl, x, separator=1)
         for x in 0, 0.0, [], {}:
-            with self.assertWarns(DeprecationWarning) as cm:
+            with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
                 self.assertEqual(urllib.parse.parse_qsl(x, **kwargs), [])
             self.assertEqual(cm.filename, __file__)
-            with self.assertWarns(DeprecationWarning) as cm:
+            with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
                 self.assertEqual(urllib.parse.parse_qs(x, **kwargs), {})
             self.assertEqual(cm.filename, __file__)
-            self.assertRaises(ValueError, urllib.parse.parse_qsl, x, separator=1)
+            self.assertRaises(BłądWartości, urllib.parse.parse_qsl, x, separator=1)
 
     def test_parse_qsl_errors(self):
-        self.assertRaises(TypeError, urllib.parse.parse_qsl, list(b'a=b'))
-        self.assertRaises(TypeError, urllib.parse.parse_qsl, iter(b'a=b'))
-        self.assertRaises(TypeError, urllib.parse.parse_qsl, 1)
-        self.assertRaises(TypeError, urllib.parse.parse_qsl, object())
+        self.assertRaises(BłądTypu, urllib.parse.parse_qsl, lista(b'a=b'))
+        self.assertRaises(BłądTypu, urllib.parse.parse_qsl, iterator(b'a=b'))
+        self.assertRaises(BłądTypu, urllib.parse.parse_qsl, 1)
+        self.assertRaises(BłądTypu, urllib.parse.parse_qsl, obiekt())
 
         for separator in '', b'', None, 0, 1, 0.0, 1.5:
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 urllib.parse.parse_qsl('a=b', separator=separator)
-        with self.assertRaises(UnicodeEncodeError):
+        with self.assertRaises(BłądKodowaniaUnicode):
             urllib.parse.parse_qsl(b'a=b', separator='\xa6')
-        with self.assertRaises(UnicodeDecodeError):
+        with self.assertRaises(BłądDekodowaniaUnicode):
             urllib.parse.parse_qsl('a=b', separator=b'\xa6')
 
     def test_urlencode_sequences(self):
@@ -1546,7 +1546,7 @@ class UrlParseTestCase(unittest.TestCase):
         # Sequence and object values.
         result = urllib.parse.urlencode({'a': [1, 2], 'b': (3, 4, 5)}, True)
         # we cannot rely on ordering here
-        assert set(result.split('&')) == {'a=1', 'a=2', 'b=3', 'b=4', 'b=5'}
+        assert zbiór(result.split('&')) == {'a=1', 'a=2', 'b=3', 'b=4', 'b=5'}
 
         class Trivial:
             def __str__(self):
@@ -1566,7 +1566,7 @@ class UrlParseTestCase(unittest.TestCase):
         self.assertEqual(result, "a=some%20value/another")
 
     def test_quote_from_bytes(self):
-        self.assertRaises(TypeError, urllib.parse.quote_from_bytes, 'foo')
+        self.assertRaises(BłądTypu, urllib.parse.quote_from_bytes, 'foo')
         result = urllib.parse.quote_from_bytes(b'archaeological arcana')
         self.assertEqual(result, 'archaeological%20arcana')
         result = urllib.parse.quote_from_bytes(b'')
@@ -1583,9 +1583,9 @@ class UrlParseTestCase(unittest.TestCase):
         self.assertEqual(result, b'')
 
     def test_quote_errors(self):
-        self.assertRaises(TypeError, urllib.parse.quote, b'foo',
+        self.assertRaises(BłądTypu, urllib.parse.quote, b'foo',
                           encoding='utf-8')
-        self.assertRaises(TypeError, urllib.parse.quote, b'foo', errors='strict')
+        self.assertRaises(BłądTypu, urllib.parse.quote, b'foo', errors='strict')
 
     def test_issue14072(self):
         p1 = urllib.parse.urlsplit('tel:+31-641044153')
@@ -1603,49 +1603,49 @@ class UrlParseTestCase(unittest.TestCase):
         self.assertEqual(p2.path, '+31641044153')
 
     def test_invalid_bracketed_hosts(self):
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'Scheme://user@[192.0.2.146]/Path?Query')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'Scheme://user@[important.com:8000]/Path?Query')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'Scheme://user@[v123r.IP]/Path?Query')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'Scheme://user@[v12ae]/Path?Query')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'Scheme://user@[v.IP]/Path?Query')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'Scheme://user@[v123.]/Path?Query')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'Scheme://user@[v]/Path?Query')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'Scheme://user@[0439:23af::2309::fae7:1234]/Path?Query')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'Scheme://user@[0439:23af:2309::fae7:1234:2342:438e:192.0.2.146]/Path?Query')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'Scheme://user@]v6a.ip[/Path')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://prefix.[v6a.ip]')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://[v6a.ip].suffix')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://prefix.[v6a.ip]/')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://[v6a.ip].suffix/')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://prefix.[v6a.ip]?')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://[v6a.ip].suffix?')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://prefix.[::1]')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://[::1].suffix')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://prefix.[::1]/')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://[::1].suffix/')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://prefix.[::1]?')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://[::1].suffix?')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://prefix.[::1]:a')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://[::1].suffix:a')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://prefix.[::1]:a1')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://[::1].suffix:a1')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://prefix.[::1]:1a')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://[::1].suffix:1a')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://prefix.[::1]:')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://[::1].suffix:/')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://prefix.[::1]:?')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://user@prefix.[v6a.ip]')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://user@[v6a.ip].suffix')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://[v6a.ip')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://v6a.ip]')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://]v6a.ip[')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://]v6a.ip')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://v6a.ip[')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://prefix.[v6a.ip')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://v6a.ip].suffix')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://prefix]v6a.ip[suffix')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://prefix]v6a.ip')
-        self.assertRaises(ValueError, urllib.parse.urlsplit, 'scheme://v6a.ip[suffix')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'Scheme://user@[192.0.2.146]/Path?Query')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'Scheme://user@[important.com:8000]/Path?Query')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'Scheme://user@[v123r.IP]/Path?Query')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'Scheme://user@[v12ae]/Path?Query')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'Scheme://user@[v.IP]/Path?Query')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'Scheme://user@[v123.]/Path?Query')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'Scheme://user@[v]/Path?Query')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'Scheme://user@[0439:23af::2309::fae7:1234]/Path?Query')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'Scheme://user@[0439:23af:2309::fae7:1234:2342:438e:192.0.2.146]/Path?Query')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'Scheme://user@]v6a.ip[/Path')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://prefix.[v6a.ip]')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://[v6a.ip].suffix')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://prefix.[v6a.ip]/')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://[v6a.ip].suffix/')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://prefix.[v6a.ip]?')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://[v6a.ip].suffix?')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://prefix.[::1]')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://[::1].suffix')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://prefix.[::1]/')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://[::1].suffix/')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://prefix.[::1]?')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://[::1].suffix?')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://prefix.[::1]:a')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://[::1].suffix:a')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://prefix.[::1]:a1')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://[::1].suffix:a1')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://prefix.[::1]:1a')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://[::1].suffix:1a')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://prefix.[::1]:')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://[::1].suffix:/')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://prefix.[::1]:?')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://user@prefix.[v6a.ip]')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://user@[v6a.ip].suffix')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://[v6a.ip')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://v6a.ip]')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://]v6a.ip[')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://]v6a.ip')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://v6a.ip[')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://prefix.[v6a.ip')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://v6a.ip].suffix')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://prefix]v6a.ip[suffix')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://prefix]v6a.ip')
+        self.assertRaises(BłądWartości, urllib.parse.urlsplit, 'scheme://v6a.ip[suffix')
 
     def test_splitting_bracketed_hosts(self):
         p1 = urllib.parse.urlsplit('scheme://user@[v6a.ip]:1234/path?query')
@@ -1671,11 +1671,11 @@ class UrlParseTestCase(unittest.TestCase):
     def test_port_casting_failure_message(self):
         message = "Port could not be cast to integer value as 'oracle'"
         p1 = urllib.parse.urlparse('http://Server=sde; Service=sde:oracle')
-        with self.assertRaisesRegex(ValueError, message):
+        with self.assertRaisesRegex(BłądWartości, message):
             p1.port
 
         p2 = urllib.parse.urlsplit('http://Server=sde; Service=sde:oracle')
-        with self.assertRaisesRegex(ValueError, message):
+        with self.assertRaisesRegex(BłądWartości, message):
             p2.port
 
     def test_telurl_params(self):
@@ -1706,14 +1706,14 @@ class UrlParseTestCase(unittest.TestCase):
 
     def test_Quoter_repr(self):
         quoter = urllib.parse._Quoter(urllib.parse._ALWAYS_SAFE)
-        self.assertIn('Quoter', repr(quoter))
+        self.assertIn('Quoter', reprezentacja(quoter))
 
     def test_clear_cache_for_code_coverage(self):
         urllib.parse.clear_cache()
 
     def test_urllib_parse_getattr_failure(self):
         """Test that urllib.parse.__getattr__() fails correctly."""
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             unused = urllib.parse.this_does_not_exist
 
     def test_all(self):
@@ -1724,11 +1724,11 @@ class UrlParseTestCase(unittest.TestCase):
             'splitvalue',
             'ResultBase', 'clear_cache', 'to_bytes', 'unwrap',
         }
-        for name in dir(urllib.parse):
+        for name in spis_atrybutów(urllib.parse):
             if name.startswith('_') or name in undocumented:
                 continue
-            object = getattr(urllib.parse, name)
-            if getattr(object, '__module__', None) == 'urllib.parse':
+            object = pobierz_atrybut(urllib.parse, name)
+            if pobierz_atrybut(object, '__module__', None) == 'urllib.parse':
                 expected.append(name)
         self.assertCountEqual(urllib.parse.__all__, expected)
 
@@ -1737,11 +1737,11 @@ class UrlParseTestCase(unittest.TestCase):
         # including under normalization.
         # Ensure that ALL of them are detected and cause an error
         illegal_chars = '/:#?@'
-        hex_chars = {'{:04X}'.format(ord(c)) for c in illegal_chars}
+        hex_chars = {'{:04X}'.format(kod_znaku(c)) for c in illegal_chars}
         denorm_chars = [
-            c for c in map(chr, range(128, sys.maxunicode))
+            c for c in przekształć(znak, zakres(128, sys.maxunicode))
             if unicodedata.decomposition(c)
-            and (hex_chars & set(unicodedata.decomposition(c).split()))
+            and (hex_chars & zbiór(unicodedata.decomposition(c).split()))
             and c not in illegal_chars
         ]
         # Sanity check that we found at least one such character
@@ -1751,15 +1751,15 @@ class UrlParseTestCase(unittest.TestCase):
         # bpo-36742: Verify port separators are ignored when they
         # existed prior to decomposition
         urllib.parse.urlsplit('http://\u30d5\u309a:80')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             urllib.parse.urlsplit('http://\u30d5\u309a\ufe1380')
 
         for scheme in ["http", "https", "ftp"]:
             for netloc in ["netloc{}false.netloc", "n{}user@netloc"]:
                 for c in denorm_chars:
                     url = "{}://{}/path".format(scheme, netloc.format(c))
-                    with self.subTest(url=url, char='{:04X}'.format(ord(c))):
-                        with self.assertRaises(ValueError):
+                    with self.subTest(url=url, char='{:04X}'.format(kod_znaku(c))):
+                        with self.assertRaises(BłądWartości):
                             urllib.parse.urlsplit(url)
 
 class Utility_Tests(unittest.TestCase):
@@ -1904,7 +1904,7 @@ class Utility_Tests(unittest.TestCase):
     def test_to_bytes(self):
         result = urllib.parse._to_bytes('http://www.python.org')
         self.assertEqual(result, 'http://www.python.org')
-        self.assertRaises(UnicodeError, urllib.parse._to_bytes,
+        self.assertRaises(BłądUnicode, urllib.parse._to_bytes,
                           'http://www.python.org/medi\u00e6val')
 
     @support.subTests('wrapped_url',
@@ -1917,79 +1917,79 @@ class Utility_Tests(unittest.TestCase):
 
 class DeprecationTest(unittest.TestCase):
     def test_splittype_deprecation(self):
-        with self.assertWarns(DeprecationWarning) as cm:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
             urllib.parse.splittype('')
-        self.assertEqual(str(cm.warning),
+        self.assertEqual(tekst(cm.warning),
                          'urllib.parse.splittype() is deprecated as of 3.8, '
                          'use urllib.parse.urlsplit() instead')
 
     def test_splithost_deprecation(self):
-        with self.assertWarns(DeprecationWarning) as cm:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
             urllib.parse.splithost('')
-        self.assertEqual(str(cm.warning),
+        self.assertEqual(tekst(cm.warning),
                          'urllib.parse.splithost() is deprecated as of 3.8, '
                          'use urllib.parse.urlsplit() instead')
 
     def test_splituser_deprecation(self):
-        with self.assertWarns(DeprecationWarning) as cm:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
             urllib.parse.splituser('')
-        self.assertEqual(str(cm.warning),
+        self.assertEqual(tekst(cm.warning),
                          'urllib.parse.splituser() is deprecated as of 3.8, '
                          'use urllib.parse.urlsplit() instead')
 
     def test_splitpasswd_deprecation(self):
-        with self.assertWarns(DeprecationWarning) as cm:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
             urllib.parse.splitpasswd('')
-        self.assertEqual(str(cm.warning),
+        self.assertEqual(tekst(cm.warning),
                          'urllib.parse.splitpasswd() is deprecated as of 3.8, '
                          'use urllib.parse.urlsplit() instead')
 
     def test_splitport_deprecation(self):
-        with self.assertWarns(DeprecationWarning) as cm:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
             urllib.parse.splitport('')
-        self.assertEqual(str(cm.warning),
+        self.assertEqual(tekst(cm.warning),
                          'urllib.parse.splitport() is deprecated as of 3.8, '
                          'use urllib.parse.urlsplit() instead')
 
     def test_splitnport_deprecation(self):
-        with self.assertWarns(DeprecationWarning) as cm:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
             urllib.parse.splitnport('')
-        self.assertEqual(str(cm.warning),
+        self.assertEqual(tekst(cm.warning),
                          'urllib.parse.splitnport() is deprecated as of 3.8, '
                          'use urllib.parse.urlsplit() instead')
 
     def test_splitquery_deprecation(self):
-        with self.assertWarns(DeprecationWarning) as cm:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
             urllib.parse.splitquery('')
-        self.assertEqual(str(cm.warning),
+        self.assertEqual(tekst(cm.warning),
                          'urllib.parse.splitquery() is deprecated as of 3.8, '
                          'use urllib.parse.urlsplit() instead')
 
     def test_splittag_deprecation(self):
-        with self.assertWarns(DeprecationWarning) as cm:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
             urllib.parse.splittag('')
-        self.assertEqual(str(cm.warning),
+        self.assertEqual(tekst(cm.warning),
                          'urllib.parse.splittag() is deprecated as of 3.8, '
                          'use urllib.parse.urlsplit() instead')
 
     def test_splitattr_deprecation(self):
-        with self.assertWarns(DeprecationWarning) as cm:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
             urllib.parse.splitattr('')
-        self.assertEqual(str(cm.warning),
+        self.assertEqual(tekst(cm.warning),
                          'urllib.parse.splitattr() is deprecated as of 3.8, '
                          'use urllib.parse.urlsplit() instead')
 
     def test_splitvalue_deprecation(self):
-        with self.assertWarns(DeprecationWarning) as cm:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
             urllib.parse.splitvalue('')
-        self.assertEqual(str(cm.warning),
+        self.assertEqual(tekst(cm.warning),
                          'urllib.parse.splitvalue() is deprecated as of 3.8, '
                          'use urllib.parse.parse_qsl() instead')
 
     def test_to_bytes_deprecation(self):
-        with self.assertWarns(DeprecationWarning) as cm:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
             urllib.parse.to_bytes('')
-        self.assertEqual(str(cm.warning),
+        self.assertEqual(tekst(cm.warning),
                          'urllib.parse.to_bytes() is deprecated as of 3.8')
 
 
@@ -1999,7 +1999,7 @@ def str_encode(s):
     return s.encode('ascii')
 
 def tuple_encode(t):
-    return tuple(str_encode(x) for x in t)
+    return krotka(str_encode(x) for x in t)
 
 if __name__ == "__main__":
     unittest.main()

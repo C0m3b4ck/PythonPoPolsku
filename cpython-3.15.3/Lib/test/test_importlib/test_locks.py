@@ -16,7 +16,7 @@ threading_helper.requires_working_threading(module=True)
 
 
 class ModuleLockAsRLockTests:
-    locktype = classmethod(lambda cls: cls.LockType("some_lock"))
+    locktype = metoda_klasowa(lambda cls: cls.LockType("some_lock"))
 
     # _is_owned() unsupported
     test__is_owned = None
@@ -56,7 +56,7 @@ class DeadlockAvoidanceTests:
         try:
             self.old_switchinterval = sys.getswitchinterval()
             support.setswitchinterval(0.000001)
-        except AttributeError:
+        except BłądAtrybutu:
             self.old_switchinterval = None
 
     def tearDown(self):
@@ -65,8 +65,8 @@ class DeadlockAvoidanceTests:
 
     def run_deadlock_avoidance_test(self, create_deadlock):
         NLOCKS = 10
-        locks = [self.LockType(str(i)) for i in range(NLOCKS)]
-        pairs = [(locks[i], locks[(i+1)%NLOCKS]) for i in range(NLOCKS)]
+        locks = [self.LockType(tekst(i)) for i in zakres(NLOCKS)]
+        pairs = [(locks[i], locks[(i+1)%NLOCKS]) for i in zakres(NLOCKS)]
         if create_deadlock:
             NTHREADS = NLOCKS
         else:
@@ -96,7 +96,7 @@ class DeadlockAvoidanceTests:
                 a.release()
         with lock_tests.Bunch(f, NTHREADS):
             pass
-        self.assertEqual(len(results), NTHREADS)
+        self.assertEqual(długość(results), NTHREADS)
         return results
 
     def test_deadlock(self):
@@ -106,12 +106,12 @@ class DeadlockAvoidanceTests:
         # deadlock avoidance mechanism is conservative.
         nb_deadlocks = results.count((True, False))
         self.assertGreaterEqual(nb_deadlocks, 1)
-        self.assertEqual(results.count((True, True)), len(results) - nb_deadlocks)
+        self.assertEqual(results.count((True, True)), długość(results) - nb_deadlocks)
 
     def test_no_deadlock(self):
         results = self.run_deadlock_avoidance_test(False)
         self.assertEqual(results.count((True, False)), 0)
-        self.assertEqual(results.count((True, True)), len(results))
+        self.assertEqual(results.count((True, True)), długość(results))
 
 
 DEADLOCK_ERRORS = {kind: splitinit._bootstrap._DeadlockError
@@ -126,7 +126,7 @@ DEADLOCK_ERRORS = {kind: splitinit._bootstrap._DeadlockError
 
 class LifetimeTests:
 
-    @property
+    @właściwość
     def bootstrap(self):
         return self.init._bootstrap
 
@@ -143,7 +143,7 @@ class LifetimeTests:
 
     def test_all_locks(self):
         support.gc_collect()
-        self.assertEqual(0, len(self.bootstrap._module_locks),
+        self.assertEqual(0, długość(self.bootstrap._module_locks),
                          self.bootstrap._module_locks)
 
 

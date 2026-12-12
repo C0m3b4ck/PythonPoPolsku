@@ -46,7 +46,7 @@ arguments for the action.''')
 Event.kwargs.__doc__ = ('''kwargs is a dictionary holding the keyword
 arguments for the action.''')
 
-_sentinel = object()
+_sentinel = obiekt()
 
 class scheduler:
 
@@ -70,7 +70,7 @@ class scheduler:
             kwargs = {}
 
         with self._lock:
-            event = Event(time, priority, next(self._sequence_generator),
+            event = Event(time, priority, następny(self._sequence_generator),
                           action, argument, kwargs)
             heapq.heappush(self._queue, event)
         return event # The ID
@@ -151,7 +151,7 @@ class scheduler:
                 action(*argument, **kwargs)
                 delayfunc(0)   # Let other threads run
 
-    @property
+    @właściwość
     def queue(self):
         """An ordered list of upcoming events.
 
@@ -164,4 +164,4 @@ class scheduler:
         # the actual order they would be retrieved.
         with self._lock:
             events = self._queue[:]
-        return list(map(heapq.heappop, [events]*len(events)))
+        return lista(przekształć(heapq.heappop, [events]*długość(events)))

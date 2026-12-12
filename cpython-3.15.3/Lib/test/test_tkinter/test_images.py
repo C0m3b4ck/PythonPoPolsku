@@ -13,54 +13,54 @@ class MiscTest(AbstractTkTest, unittest.TestCase):
 
     def test_image_types(self):
         image_types = self.root.image_types()
-        self.assertIsInstance(image_types, tuple)
+        self.assertIsInstance(image_types, krotka)
         self.assertIn('photo', image_types)
         self.assertIn('bitmap', image_types)
 
     def test_image_names(self):
         image_names = self.root.image_names()
-        self.assertIsInstance(image_names, tuple)
+        self.assertIsInstance(image_names, krotka)
 
 
 class DefaultRootTest(AbstractDefaultRootTest, unittest.TestCase):
 
     def test_image_types(self):
-        self.assertRaises(RuntimeError, tkinter.image_types)
+        self.assertRaises(BłądWykonania, tkinter.image_types)
         root = tkinter.Tk()
         image_types = tkinter.image_types()
-        self.assertIsInstance(image_types, tuple)
+        self.assertIsInstance(image_types, krotka)
         self.assertIn('photo', image_types)
         self.assertIn('bitmap', image_types)
         root.destroy()
         tkinter.NoDefaultRoot()
-        self.assertRaises(RuntimeError, tkinter.image_types)
+        self.assertRaises(BłądWykonania, tkinter.image_types)
 
     def test_image_names(self):
-        self.assertRaises(RuntimeError, tkinter.image_names)
+        self.assertRaises(BłądWykonania, tkinter.image_names)
         root = tkinter.Tk()
         image_names = tkinter.image_names()
-        self.assertIsInstance(image_names, tuple)
+        self.assertIsInstance(image_names, krotka)
         root.destroy()
         tkinter.NoDefaultRoot()
-        self.assertRaises(RuntimeError, tkinter.image_names)
+        self.assertRaises(BłądWykonania, tkinter.image_names)
 
     def test_image_create_bitmap(self):
-        self.assertRaises(RuntimeError, tkinter.BitmapImage)
+        self.assertRaises(BłądWykonania, tkinter.BitmapImage)
         root = tkinter.Tk()
         image = tkinter.BitmapImage()
         self.assertIn(image.name, tkinter.image_names())
         root.destroy()
         tkinter.NoDefaultRoot()
-        self.assertRaises(RuntimeError, tkinter.BitmapImage)
+        self.assertRaises(BłądWykonania, tkinter.BitmapImage)
 
     def test_image_create_photo(self):
-        self.assertRaises(RuntimeError, tkinter.PhotoImage)
+        self.assertRaises(BłądWykonania, tkinter.PhotoImage)
         root = tkinter.Tk()
         image = tkinter.PhotoImage()
         self.assertIn(image.name, tkinter.image_names())
         root.destroy()
         tkinter.NoDefaultRoot()
-        self.assertRaises(RuntimeError, tkinter.PhotoImage)
+        self.assertRaises(BłądWykonania, tkinter.PhotoImage)
 
 
 class BaseImageTest:
@@ -71,10 +71,10 @@ class BaseImageTest:
     def test_bug_100814(self):
         # gh-100814: Passing a callable option value causes AttributeError.
         with self.assertRaises(tkinter.TclError):
-            self.image_class('::img::test', master=self.root, spam=print)
+            self.image_class('::img::test', master=self.root, spam=wyświetl)
         image = self.image_class('::img::test', master=self.root)
         with self.assertRaises(tkinter.TclError):
-            image.configure(spam=print)
+            image.configure(spam=wyświetl)
 
     def test_iterable_protocol(self):
         image = self.create()
@@ -82,16 +82,16 @@ class BaseImageTest:
         self.assertNotIsSubclass(self.image_class, collections.abc.Container)
         self.assertNotIsInstance(image, collections.abc.Iterable)
         self.assertNotIsInstance(image, collections.abc.Container)
-        with self.assertRaisesRegex(TypeError, 'is not iterable'):
-            iter(image)
-        with self.assertRaisesRegex(TypeError, 'is not a container or iterable'):
+        with self.assertRaisesRegex(BłądTypu, 'is not iterable'):
+            iterator(image)
+        with self.assertRaisesRegex(BłądTypu, 'is not a container or iterable'):
             image in image
 
 
 class BitmapImageTest(BaseImageTest, AbstractTkTest, unittest.TestCase):
     image_class = tkinter.BitmapImage
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         AbstractTkTest.setUpClass.__func__(cls)
         cls.testfile = support.findfile('python.xbm', subdir='tkinterdata')
@@ -100,7 +100,7 @@ class BitmapImageTest(BaseImageTest, AbstractTkTest, unittest.TestCase):
         image = tkinter.BitmapImage('::img::test', master=self.root,
                                     foreground='yellow', background='blue',
                                     file=self.testfile)
-        self.assertEqual(str(image), '::img::test')
+        self.assertEqual(tekst(image), '::img::test')
         self.assertEqual(image.type(), 'bitmap')
         self.assertEqual(image.width(), 16)
         self.assertEqual(image.height(), 16)
@@ -110,12 +110,12 @@ class BitmapImageTest(BaseImageTest, AbstractTkTest, unittest.TestCase):
         self.assertNotIn('::img::test', self.root.image_names())
 
     def test_create_from_data(self):
-        with open(self.testfile, 'rb') as f:
+        with otwórz(self.testfile, 'rb') as f:
             data = f.read()
         image = tkinter.BitmapImage('::img::test', master=self.root,
                                     foreground='yellow', background='blue',
                                     data=data)
-        self.assertEqual(str(image), '::img::test')
+        self.assertEqual(tekst(image), '::img::test')
         self.assertEqual(image.type(), 'bitmap')
         self.assertEqual(image.width(), 16)
         self.assertEqual(image.height(), 16)
@@ -125,13 +125,13 @@ class BitmapImageTest(BaseImageTest, AbstractTkTest, unittest.TestCase):
         self.assertNotIn('::img::test', self.root.image_names())
 
     def assertEqualStrList(self, actual, expected):
-        self.assertIsInstance(actual, str)
+        self.assertIsInstance(actual, tekst)
         self.assertEqual(self.root.splitlist(actual), expected)
 
     def test_configure_data(self):
         image = tkinter.BitmapImage('::img::test', master=self.root)
         self.assertEqual(image['data'], '-data {} {} {} {}')
-        with open(self.testfile, 'rb') as f:
+        with otwórz(self.testfile, 'rb') as f:
             data = f.read()
         image.configure(data=data)
         self.assertEqualStrList(image['data'],
@@ -176,7 +176,7 @@ class BitmapImageTest(BaseImageTest, AbstractTkTest, unittest.TestCase):
 class PhotoImageTest(BaseImageTest, AbstractTkTest, unittest.TestCase):
     image_class = tkinter.PhotoImage
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         AbstractTkTest.setUpClass.__func__(cls)
         cls.testfile = support.findfile('python.gif', subdir='tkinterdata')
@@ -191,7 +191,7 @@ class PhotoImageTest(BaseImageTest, AbstractTkTest, unittest.TestCase):
         testfile = support.findfile('python.' + ext, subdir='tkinterdata')
         image = tkinter.PhotoImage('::img::test', master=self.root,
                                    file=testfile)
-        self.assertEqual(str(image), '::img::test')
+        self.assertEqual(tekst(image), '::img::test')
         self.assertEqual(image.type(), 'photo')
         self.assertEqual(image.width(), 16)
         self.assertEqual(image.height(), 16)
@@ -204,11 +204,11 @@ class PhotoImageTest(BaseImageTest, AbstractTkTest, unittest.TestCase):
 
     def check_create_from_data(self, ext):
         testfile = support.findfile('python.' + ext, subdir='tkinterdata')
-        with open(testfile, 'rb') as f:
+        with otwórz(testfile, 'rb') as f:
             data = f.read()
         image = tkinter.PhotoImage('::img::test', master=self.root,
                                    data=data)
-        self.assertEqual(str(image), '::img::test')
+        self.assertEqual(tekst(image), '::img::test')
         self.assertEqual(image.type(), 'photo')
         self.assertEqual(image.width(), 16)
         self.assertEqual(image.height(), 16)
@@ -249,7 +249,7 @@ class PhotoImageTest(BaseImageTest, AbstractTkTest, unittest.TestCase):
     def test_configure_data(self):
         image = tkinter.PhotoImage('::img::test', master=self.root)
         self.assertEqual(image['data'], '')
-        with open(self.testfile, 'rb') as f:
+        with otwórz(self.testfile, 'rb') as f:
             data = f.read()
         image.configure(data=data)
         self.assertEqual(image['data'], data if self.wantobjects
@@ -290,8 +290,8 @@ class PhotoImageTest(BaseImageTest, AbstractTkTest, unittest.TestCase):
         self.assertEqual(image['height'], '10')
         self.assertEqual(image.cget('width'), image['width'])
         self.assertEqual(image.cget('height'), image['height'])
-        self.assertRaises(TypeError, image.cget)
-        self.assertRaises(TypeError, image.cget, 'width', 'height')
+        self.assertRaises(BłądTypu, image.cget)
+        self.assertRaises(BłądTypu, image.cget, 'width', 'height')
         self.assertEqual(image.config, image.configure)
         self.assertEqual(image.width(), 20)
         self.assertEqual(image.height(), 10)
@@ -463,8 +463,8 @@ class PhotoImageTest(BaseImageTest, AbstractTkTest, unittest.TestCase):
 
     def checkImgTrans(self, image, expected):
         actual = {(x, y)
-                  for x in range(image.width())
-                  for y in range(image.height())
+                  for x in zakres(image.width())
+                  for y in zakres(image.height())
                   if image.transparency_get(x, y)}
         self.assertEqual(actual, expected)
 
@@ -575,7 +575,7 @@ class PhotoImageTest(BaseImageTest, AbstractTkTest, unittest.TestCase):
         image.write(filename)
         image2 = tkinter.PhotoImage('::img::test2', master=self.root,
                                     format='ppm', file=filename)
-        self.assertEqual(str(image2), '::img::test2')
+        self.assertEqual(tekst(image2), '::img::test2')
         self.assertEqual(image2.type(), 'photo')
         self.assertEqual(image2.width(), 16)
         self.assertEqual(image2.height(), 16)
@@ -585,7 +585,7 @@ class PhotoImageTest(BaseImageTest, AbstractTkTest, unittest.TestCase):
         image.write(filename, format='gif', from_coords=(4, 6, 6, 9))
         image3 = tkinter.PhotoImage('::img::test3', master=self.root,
                                     format='gif', file=filename)
-        self.assertEqual(str(image3), '::img::test3')
+        self.assertEqual(tekst(image3), '::img::test3')
         self.assertEqual(image3.type(), 'photo')
         self.assertEqual(image3.width(), 2)
         self.assertEqual(image3.height(), 3)
@@ -610,18 +610,18 @@ class PhotoImageTest(BaseImageTest, AbstractTkTest, unittest.TestCase):
         image = self.create()
 
         data = image.data()
-        self.assertIsInstance(data, tuple)
+        self.assertIsInstance(data, krotka)
         for row in data:
-            self.assertIsInstance(row, str)
+            self.assertIsInstance(row, tekst)
         c = image.get(4, 6)
         if not self.wantobjects:
-            c = tuple(map(int, c.split()))
+            c = krotka(przekształć(liczba_całkowita, c.split()))
         self.assertEqual(data[6].split()[4], '#%02x%02x%02x' % c)
 
         data = image.data('ppm')
         image2 = tkinter.PhotoImage('::img::test2', master=self.root,
                                     format='ppm', data=data)
-        self.assertEqual(str(image2), '::img::test2')
+        self.assertEqual(tekst(image2), '::img::test2')
         self.assertEqual(image2.type(), 'photo')
         self.assertEqual(image2.width(), 16)
         self.assertEqual(image2.height(), 16)
@@ -631,7 +631,7 @@ class PhotoImageTest(BaseImageTest, AbstractTkTest, unittest.TestCase):
         data = image.data(format='gif', from_coords=(4, 6, 6, 9))
         image3 = tkinter.PhotoImage('::img::test3', master=self.root,
                                     format='gif', data=data)
-        self.assertEqual(str(image3), '::img::test3')
+        self.assertEqual(tekst(image3), '::img::test3')
         self.assertEqual(image3.type(), 'photo')
         self.assertEqual(image3.width(), 2)
         self.assertEqual(image3.height(), 3)
@@ -665,10 +665,10 @@ class PhotoImageTest(BaseImageTest, AbstractTkTest, unittest.TestCase):
         self.assertRaises(tkinter.TclError, image.transparency_get, 16, 0)
         self.assertRaises(tkinter.TclError, image.transparency_set, -1, 0, True)
         self.assertRaises(tkinter.TclError, image.transparency_set, 16, 0, True)
-        self.assertRaises(TypeError, image.transparency_get, 0)
-        self.assertRaises(TypeError, image.transparency_get, 0, 0, 0)
-        self.assertRaises(TypeError, image.transparency_set, 0, 0)
-        self.assertRaises(TypeError, image.transparency_set, 0, 0, True, 0)
+        self.assertRaises(BłądTypu, image.transparency_get, 0)
+        self.assertRaises(BłądTypu, image.transparency_get, 0, 0, 0)
+        self.assertRaises(BłądTypu, image.transparency_set, 0, 0)
+        self.assertRaises(BłądTypu, image.transparency_set, 0, 0, True, 0)
 
 
 if __name__ == "__main__":

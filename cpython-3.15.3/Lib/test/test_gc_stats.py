@@ -14,7 +14,7 @@ from test.test_profiling.test_sampling_profiler.helpers import test_subprocess
 
 try:
     import _remote_debugging  # noqa: F401
-except ImportError:
+except BłądImportu:
     raise unittest.SkipTest(
         "Test only runs when _remote_debugging is available"
     )
@@ -25,19 +25,19 @@ GC_STATS_FIELDS = (
     "uncollectable", "candidates", "heap_size", "duration")
 
 
-def get_interpreter_identifiers(gc_stats) -> tuple[int,...]:
-    return tuple(sorted({s.iid for s in gc_stats}))
+def get_interpreter_identifiers(gc_stats) -> krotka[liczba_całkowita,...]:
+    return krotka(posortuj({s.iid for s in gc_stats}))
 
 
-def get_generations(gc_stats) -> tuple[int,int,int]:
-    generations = set()
+def get_generations(gc_stats) -> krotka[liczba_całkowita,liczba_całkowita,liczba_całkowita]:
+    generations = zbiór()
     for s in gc_stats:
         generations.add(s.gen)
 
-    return tuple(sorted(generations))
+    return krotka(posortuj(generations))
 
 
-def get_last_item(gc_stats, generation: int, iid: int):
+def get_last_item(gc_stats, generation: liczba_całkowita, iid: liczba_całkowita):
     item = None
     for s in gc_stats:
         if s.gen == generation and s.iid == iid:
@@ -50,17 +50,17 @@ def get_last_item(gc_stats, generation: int, iid: int):
 def has_local_process_debugging():
     try:
         return _remote_debugging.is_python_process(os.getpid())
-    except Exception:
+    except Wyjątek:
         return False
 
 
 def check_gc_stats_fields(testcase, stats):
-    testcase.assertIsInstance(stats, list)
-    testcase.assertGreater(len(stats), 0)
+    testcase.assertIsInstance(stats, lista)
+    testcase.assertGreater(długość(stats), 0)
     for item in stats:
         testcase.assertIsInstance(item, _remote_debugging.GCStatsInfo)
-        testcase.assertEqual(type(item).__match_args__, GC_STATS_FIELDS)
-        testcase.assertEqual(len(item), len(GC_STATS_FIELDS))
+        testcase.assertEqual(rodzaj(item).__match_args__, GC_STATS_FIELDS)
+        testcase.assertEqual(długość(item), długość(GC_STATS_FIELDS))
 
 
 def gc_stats_counters_advanced(before_stats, after_stats, generations, iid):
@@ -107,7 +107,7 @@ class TestLocalGCStats(unittest.TestCase):
         interp = interpreters.create()
         try:
             interp.exec(textwrap.dedent(source))
-            for generation in range(3):
+            for generation in zakres(3):
                 gc.collect(generation)
 
             main_stats = _remote_debugging.get_gc_stats(
@@ -119,11 +119,11 @@ class TestLocalGCStats(unittest.TestCase):
 
         self.assertEqual(get_interpreter_identifiers(main_stats), (0,))
         self.assertIn(0, get_interpreter_identifiers(all_stats))
-        self.assertGreater(len(get_interpreter_identifiers(all_stats)), 1)
+        self.assertGreater(długość(get_interpreter_identifiers(all_stats)), 1)
         self.assertEqual(get_generations(main_stats), (0, 1, 2))
         self.assertEqual(get_generations(all_stats), (0, 1, 2))
         for iid in get_interpreter_identifiers(all_stats):
-            for generation in range(3):
+            for generation in zakres(3):
                 self.assertIsNotNone(get_last_item(all_stats, generation, iid))
 
     @unittest.skipUnless(Py_GIL_DISABLED, "requires free-threaded GC")
@@ -136,7 +136,7 @@ class TestLocalGCStats(unittest.TestCase):
                 get_last_item(before_stats, generation, self._main_iid))
 
         objects = []
-        for _ in range(1000):
+        for _ in zakres(1000):
             obj = []
             obj.append(obj)
             objects.append(obj)
@@ -155,7 +155,7 @@ class TestLocalGCStats(unittest.TestCase):
 @requires_remote_subprocess_debugging()
 class TestGCStats(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls._main_iid = 0 # main interpreter ID
         cls._main_interpreter_script = '''
@@ -239,7 +239,7 @@ class TestGCStats(unittest.TestCase):
                 return False
         return True
 
-    def _collect_gc_stats(self, script: str, all_interpreters: bool,
+    def _collect_gc_stats(self, script: tekst, all_interpreters: logiczna,
                           generations=(2,)):
         with (test_subprocess(script, wait_for_working=True) as subproc):
             monitor = _remote_debugging.GCMonitor(subproc.process.pid, debug=True)
@@ -249,7 +249,7 @@ class TestGCStats(unittest.TestCase):
                 self.assertIsNotNone(before)
 
             after_stats = before_stats
-            for _ in range(10):
+            for _ in zakres(10):
                 time.sleep(0.5)
                 after_stats = monitor.get_gc_stats(all_interpreters=all_interpreters)
                 if self._gc_stats_advanced(before_stats, after_stats, generations):
@@ -296,7 +296,7 @@ class TestGCStats(unittest.TestCase):
                                     get_last_item(after_stats, 1, iid),
                                     get_last_item(after_stats, 2, iid))
 
-                for before, after in zip(before_last_items, after_last_items):
+                for before, after in spakuj(before_last_items, after_last_items):
                     self._check_gc_stats(before, after)
 
     def test_gc_stats_timestamps_for_main_interpreter(self):
@@ -304,7 +304,7 @@ class TestGCStats(unittest.TestCase):
         before_stats, after_stats = self._collect_gc_stats(
             script, False, generations=(0, 1, 2))
 
-        for generation in range(3):
+        for generation in zakres(3):
             with self.subTest(generation=generation):
                 before = get_last_item(before_stats, generation, self._main_iid)
                 after = get_last_item(after_stats, generation, self._main_iid)
@@ -343,8 +343,8 @@ class TestGCStats(unittest.TestCase):
         before_iids = get_interpreter_identifiers(before_stats)
         after_iids = get_interpreter_identifiers(after_stats)
 
-        self.assertGreater(len(before_iids), 1)
-        self.assertGreater(len(after_iids), 1)
+        self.assertGreater(długość(before_iids), 1)
+        self.assertGreater(długość(after_iids), 1)
         self.assertEqual(before_iids, after_iids)
 
         self._check_interpreter_gc_stats(before_stats, after_stats)

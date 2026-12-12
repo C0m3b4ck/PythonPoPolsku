@@ -28,14 +28,14 @@ MODNAME = '%s.PTModule' % __name__
 
 
 def _get_proxy(obj, get_only=True):
-    class Proxy(object):
+    class Proxy(obiekt):
         def __getattr__(self, name):
-            return getattr(obj, name)
+            return pobierz_atrybut(obj, name)
     if not get_only:
         def __setattr__(self, name, value):
-            setattr(obj, name, value)
+            ustaw_atrybut(obj, name, value)
         def __delattr__(self, name):
-            delattr(obj, name)
+            usuń_atrybut(obj, name)
         Proxy.__setattr__ = __setattr__
         Proxy.__delattr__ = __delattr__
     return Proxy()
@@ -46,19 +46,19 @@ something  = sentinel.Something
 something_else  = sentinel.SomethingElse
 
 
-class Foo(object):
+class Foo(obiekt):
     def __init__(self, a): pass
     def f(self, a): pass
     def g(self): pass
     foo = 'bar'
 
-    @staticmethod
+    @metoda_statyczna
     def static_method(): pass
 
-    @classmethod
+    @metoda_klasowa
     def class_method(cls): pass
 
-    class Bar(object):
+    class Bar(obiekt):
         def a(self): pass
 
 foo_name = '%s.Foo' % __name__
@@ -67,7 +67,7 @@ foo_name = '%s.Foo' % __name__
 def function(a, b=Foo): pass
 
 
-class Container(object):
+class Container(obiekt):
     def __init__(self):
         self.values = {}
 
@@ -81,7 +81,7 @@ class Container(object):
         del self.values[name]
 
     def __iter__(self):
-        return iter(self.values)
+        return iterator(self.values)
 
 
 
@@ -92,13 +92,13 @@ class PatchTest(unittest.TestCase):
         if not magic:
             MockClass = NonCallableMock
 
-        self.assertRaises(TypeError, obj)
+        self.assertRaises(BłądTypu, obj)
         self.assertTrue(is_instance(obj, MockClass))
         self.assertFalse(is_instance(obj, CallableMixin))
 
 
     def test_single_patchobject(self):
-        class Something(object):
+        class Something(obiekt):
             attribute = sentinel.Original
 
         @patch.object(Something, 'attribute', sentinel.Patched)
@@ -111,11 +111,11 @@ class PatchTest(unittest.TestCase):
 
     def test_patchobject_with_string_as_target(self):
         msg = "'Something' must be the actual object to be patched, not a str"
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             patch.object('Something', 'do_something')
 
     def test_patchobject_with_none(self):
-        class Something(object):
+        class Something(obiekt):
             attribute = sentinel.Original
 
         @patch.object(Something, 'attribute', None)
@@ -128,7 +128,7 @@ class PatchTest(unittest.TestCase):
 
 
     def test_multiple_patchobject(self):
-        class Something(object):
+        class Something(obiekt):
             attribute = sentinel.Original
             next_attribute = sentinel.Original2
 
@@ -197,12 +197,12 @@ class PatchTest(unittest.TestCase):
         mock.return_value = sentinel.Handle
         @patch('%s.open' % builtin_string, mock)
         def test():
-            self.assertEqual(open('filename', 'r'), sentinel.Handle,
+            self.assertEqual(otwórz('filename', 'r'), sentinel.Handle,
                              "open not patched")
         test()
         test()
 
-        self.assertNotEqual(open, mock, "patch not restored")
+        self.assertNotEqual(otwórz, mock, "patch not restored")
 
 
     def test_patch_class_attribute(self):
@@ -218,7 +218,7 @@ class PatchTest(unittest.TestCase):
 
 
     def test_patchobject_with_default_mock(self):
-        class Test(object):
+        class Test(obiekt):
             something = sentinel.Original
             something2 = sentinel.Original2
 
@@ -264,7 +264,7 @@ class PatchTest(unittest.TestCase):
         def test(MockSomeClass):
             self.assertEqual(SomeClass, MockSomeClass)
             self.assertTrue(is_instance(SomeClass.wibble, MagicMock))
-            self.assertRaises(AttributeError, lambda: SomeClass.not_wibble)
+            self.assertRaises(BłądAtrybutu, lambda: SomeClass.not_wibble)
 
         test()
 
@@ -275,7 +275,7 @@ class PatchTest(unittest.TestCase):
             self.assertEqual(SomeClass.class_attribute, MockAttribute)
             self.assertTrue(is_instance(SomeClass.class_attribute.wibble,
                                        MagicMock))
-            self.assertRaises(AttributeError,
+            self.assertRaises(BłądAtrybutu,
                               lambda: SomeClass.class_attribute.not_wibble)
 
         test()
@@ -286,7 +286,7 @@ class PatchTest(unittest.TestCase):
         def test(MockSomeClass):
             self.assertEqual(SomeClass, MockSomeClass)
             self.assertTrue(is_instance(SomeClass.wibble, MagicMock))
-            self.assertRaises(AttributeError, lambda: SomeClass.not_wibble)
+            self.assertRaises(BłądAtrybutu, lambda: SomeClass.not_wibble)
 
         test()
 
@@ -297,7 +297,7 @@ class PatchTest(unittest.TestCase):
             self.assertEqual(SomeClass.class_attribute, MockAttribute)
             self.assertTrue(is_instance(SomeClass.class_attribute.wibble,
                                        MagicMock))
-            self.assertRaises(AttributeError,
+            self.assertRaises(BłądAtrybutu,
                               lambda: SomeClass.class_attribute.not_wibble)
 
         test()
@@ -310,7 +310,7 @@ class PatchTest(unittest.TestCase):
         def test(MockSomeClass, MockOpen):
             self.assertEqual(SomeClass, MockSomeClass)
             self.assertTrue(is_instance(SomeClass.wibble, MagicMock))
-            self.assertRaises(AttributeError, lambda: SomeClass.not_wibble)
+            self.assertRaises(BłądAtrybutu, lambda: SomeClass.not_wibble)
         test()
 
 
@@ -321,7 +321,7 @@ class PatchTest(unittest.TestCase):
             # Should not raise attribute error
             MockSomeClass.wibble
 
-            self.assertRaises(AttributeError, lambda: MockSomeClass.not_wibble)
+            self.assertRaises(BłądAtrybutu, lambda: MockSomeClass.not_wibble)
 
         test()
 
@@ -333,7 +333,7 @@ class PatchTest(unittest.TestCase):
             # Should not raise attribute error
             MockSomeClass.wibble
 
-            self.assertRaises(AttributeError, lambda: MockSomeClass.not_wibble)
+            self.assertRaises(BłądAtrybutu, lambda: MockSomeClass.not_wibble)
 
         test()
 
@@ -347,7 +347,7 @@ class PatchTest(unittest.TestCase):
             # Should not raise attribute error
             instance.wibble
 
-            self.assertRaises(AttributeError, lambda: instance.not_wibble)
+            self.assertRaises(BłądAtrybutu, lambda: instance.not_wibble)
 
         test()
 
@@ -358,7 +358,7 @@ class PatchTest(unittest.TestCase):
             self.assertEqual(frooble, sentinel.Frooble)
 
         test()
-        self.assertRaises(NameError, lambda: frooble)
+        self.assertRaises(BłądNazwy, lambda: frooble)
 
 
     def test_patchobject_with_create_mocks_non_existent_attributes(self):
@@ -371,16 +371,16 @@ class PatchTest(unittest.TestCase):
 
 
     def test_patch_wont_create_by_default(self):
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             @patch('%s.frooble' % builtin_string, sentinel.Frooble)
             def test(): pass
 
             test()
-        self.assertRaises(NameError, lambda: frooble)
+        self.assertRaises(BłądNazwy, lambda: frooble)
 
 
     def test_patchobject_wont_create_by_default(self):
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             @patch.object(SomeClass, 'ord', sentinel.Frooble)
             def test(): pass
             test()
@@ -391,14 +391,14 @@ class PatchTest(unittest.TestCase):
         @patch(__name__+'.ord')
         def test_ord(mock_ord):
             mock_ord.return_value = 101
-            return ord('c')
+            return kod_znaku('c')
 
         @patch(__name__+'.open')
         def test_open(mock_open):
             m = mock_open.return_value
             m.read.return_value = 'abcd'
 
-            fobj = open('doesnotexists.txt')
+            fobj = otwórz('doesnotexists.txt')
             data = fobj.read()
             fobj.close()
             return data
@@ -408,12 +408,12 @@ class PatchTest(unittest.TestCase):
 
 
     def test_patch_with_static_methods(self):
-        class Foo(object):
-            @staticmethod
+        class Foo(obiekt):
+            @metoda_statyczna
             def woot():
                 return sentinel.Static
 
-        @patch.object(Foo, 'woot', staticmethod(lambda: sentinel.Patched))
+        @patch.object(Foo, 'woot', metoda_statyczna(lambda: sentinel.Patched))
         def anonymous():
             self.assertEqual(Foo.woot(), sentinel.Patched)
         anonymous()
@@ -432,7 +432,7 @@ class PatchTest(unittest.TestCase):
 
 
     def test_patch_slots(self):
-        class Foo(object):
+        class Foo(obiekt):
             __slots__ = ('Foo',)
 
         foo = Foo()
@@ -447,10 +447,10 @@ class PatchTest(unittest.TestCase):
 
 
     def test_patchobject_class_decorator(self):
-        class Something(object):
+        class Something(obiekt):
             attribute = sentinel.Original
 
-        class Foo(object):
+        class Foo(obiekt):
             def test_method(other_self):
                 self.assertEqual(Something.attribute, sentinel.Patched,
                                  "unpatched")
@@ -469,10 +469,10 @@ class PatchTest(unittest.TestCase):
 
 
     def test_patch_class_decorator(self):
-        class Something(object):
+        class Something(obiekt):
             attribute = sentinel.Original
 
-        class Foo(object):
+        class Foo(obiekt):
 
             test_class_attr = 'whatever'
 
@@ -495,7 +495,7 @@ class PatchTest(unittest.TestCase):
 
 
     def test_patchobject_twice(self):
-        class Something(object):
+        class Something(obiekt):
             attribute = sentinel.Original
             next_attribute = sentinel.Original2
 
@@ -511,7 +511,7 @@ class PatchTest(unittest.TestCase):
 
 
     def test_patch_dict(self):
-        foo = {'initial': object(), 'other': 'something'}
+        foo = {'initial': obiekt(), 'other': 'something'}
         original = foo.copy()
 
         @patch.dict(foo)
@@ -526,7 +526,7 @@ class PatchTest(unittest.TestCase):
 
         @patch.dict(foo, {'a': 'b'})
         def test():
-            self.assertEqual(len(foo), 3)
+            self.assertEqual(długość(foo), 3)
             self.assertEqual(foo['a'], 'b')
 
         test()
@@ -535,7 +535,7 @@ class PatchTest(unittest.TestCase):
 
         @patch.dict(foo, [('a', 'b')])
         def test():
-            self.assertEqual(len(foo), 3)
+            self.assertEqual(długość(foo), 3)
             self.assertEqual(foo['a'], 'b')
 
         test()
@@ -545,7 +545,7 @@ class PatchTest(unittest.TestCase):
 
     def test_patch_dict_with_container_object(self):
         foo = Container()
-        foo['initial'] = object()
+        foo['initial'] = obiekt()
         foo['other'] =  'something'
 
         original = foo.values.copy()
@@ -562,7 +562,7 @@ class PatchTest(unittest.TestCase):
 
         @patch.dict(foo, {'a': 'b'})
         def test():
-            self.assertEqual(len(foo.values), 3)
+            self.assertEqual(długość(foo.values), 3)
             self.assertEqual(foo['a'], 'b')
 
         test()
@@ -571,7 +571,7 @@ class PatchTest(unittest.TestCase):
 
 
     def test_patch_dict_with_clear(self):
-        foo = {'initial': object(), 'other': 'something'}
+        foo = {'initial': obiekt(), 'other': 'something'}
         original = foo.copy()
 
         @patch.dict(foo, clear=True)
@@ -603,7 +603,7 @@ class PatchTest(unittest.TestCase):
 
     def test_patch_dict_with_container_object_and_clear(self):
         foo = Container()
-        foo['initial'] = object()
+        foo['initial'] = obiekt()
         foo['other'] =  'something'
 
         original = foo.values.copy()
@@ -637,9 +637,9 @@ class PatchTest(unittest.TestCase):
     def test_name_preserved(self):
         foo = {}
 
-        @patch('%s.SomeClass' % __name__, object())
-        @patch('%s.SomeClass' % __name__, object(), autospec=True)
-        @patch.object(SomeClass, object())
+        @patch('%s.SomeClass' % __name__, obiekt())
+        @patch('%s.SomeClass' % __name__, obiekt(), autospec=True)
+        @patch.object(SomeClass, obiekt())
         @patch.dict(foo)
         def some_name(): pass
 
@@ -651,9 +651,9 @@ class PatchTest(unittest.TestCase):
 
         @patch.dict(foo, {'a': 'b'})
         def test():
-            raise NameError('Konrad')
+            raise BłądNazwy('Konrad')
 
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             test()
 
         self.assertEqual(foo, {})
@@ -689,24 +689,24 @@ class PatchTest(unittest.TestCase):
         def test(MockClass):
             MockClass.z = 'foo'
 
-        self.assertRaises(AttributeError, test)
+        self.assertRaises(BłądAtrybutu, test)
 
         @patch.object(support, 'SomeClass', spec=SomeClass, spec_set=True)
         def test(MockClass):
             MockClass.z = 'foo'
 
-        self.assertRaises(AttributeError, test)
+        self.assertRaises(BłądAtrybutu, test)
         @patch('%s.SomeClass' % __name__, spec_set=True)
         def test(MockClass):
             MockClass.z = 'foo'
 
-        self.assertRaises(AttributeError, test)
+        self.assertRaises(BłądAtrybutu, test)
 
         @patch.object(support, 'SomeClass', spec_set=True)
         def test(MockClass):
             MockClass.z = 'foo'
 
-        self.assertRaises(AttributeError, test)
+        self.assertRaises(BłądAtrybutu, test)
 
 
     def test_spec_set_inherit(self):
@@ -715,7 +715,7 @@ class PatchTest(unittest.TestCase):
             instance = MockClass()
             instance.z = 'foo'
 
-        self.assertRaises(AttributeError, test)
+        self.assertRaises(BłądAtrybutu, test)
 
 
     def test_patch_start_stop(self):
@@ -756,7 +756,7 @@ class PatchTest(unittest.TestCase):
         patcher = patch(foo_name, 'bar', 3)
         patcher.start()
         try:
-            self.assertRaises(RuntimeError, patcher.start)
+            self.assertRaises(BłądWykonania, patcher.start)
         finally:
             patcher.stop()
 
@@ -764,7 +764,7 @@ class PatchTest(unittest.TestCase):
     def test_second_enter_failure(self):
         patcher = patch(foo_name, 'bar', 3)
         with patcher:
-            self.assertRaises(RuntimeError, patcher.start)
+            self.assertRaises(BłądWykonania, patcher.start)
 
 
     def test_second_start_after_stop(self):
@@ -834,7 +834,7 @@ class PatchTest(unittest.TestCase):
         d = {'spam': 'eggs'}
         original = d.copy()
 
-        class Test(object):
+        class Test(obiekt):
             def test_first(self):
                 this.assertEqual(d, {'foo': 'bar'})
             def test_second(self):
@@ -861,7 +861,7 @@ class PatchTest(unittest.TestCase):
 
 
     def test_get_only_proxy(self):
-        class Something(object):
+        class Something(obiekt):
             foo = 'foo'
         class SomethingElse:
             foo = 'foo'
@@ -879,7 +879,7 @@ class PatchTest(unittest.TestCase):
 
 
     def test_get_set_delete_proxy(self):
-        class Something(object):
+        class Something(obiekt):
             foo = 'foo'
         class SomethingElse:
             foo = 'foo'
@@ -897,27 +897,27 @@ class PatchTest(unittest.TestCase):
 
 
     def test_patch_keyword_args(self):
-        kwargs = {'side_effect': KeyError, 'foo.bar.return_value': 33,
+        kwargs = {'side_effect': BłądKlucza, 'foo.bar.return_value': 33,
                   'foo': MagicMock()}
 
         patcher = patch(foo_name, **kwargs)
         mock = patcher.start()
         patcher.stop()
 
-        self.assertRaises(KeyError, mock)
+        self.assertRaises(BłądKlucza, mock)
         self.assertEqual(mock.foo.bar(), 33)
         self.assertIsInstance(mock.foo, MagicMock)
 
 
     def test_patch_object_keyword_args(self):
-        kwargs = {'side_effect': KeyError, 'foo.bar.return_value': 33,
+        kwargs = {'side_effect': BłądKlucza, 'foo.bar.return_value': 33,
                   'foo': MagicMock()}
 
         patcher = patch.object(Foo, 'f', **kwargs)
         mock = patcher.start()
         patcher.stop()
 
-        self.assertRaises(KeyError, mock)
+        self.assertRaises(BłądKlucza, mock)
         self.assertEqual(mock.foo.bar(), 33)
         self.assertIsInstance(mock.foo, MagicMock)
 
@@ -930,7 +930,7 @@ class PatchTest(unittest.TestCase):
         patcher.start()
 
         try:
-            self.assertEqual(original, dict(foo=3, bar=4, baz=5))
+            self.assertEqual(original, słownik(foo=3, bar=4, baz=5))
         finally:
             patcher.stop()
 
@@ -938,48 +938,48 @@ class PatchTest(unittest.TestCase):
 
 
     def test_autospec(self):
-        class Boo(object):
+        class Boo(obiekt):
             def __init__(self, a): pass
             def f(self, a): pass
             def g(self): pass
             foo = 'bar'
 
-            class Bar(object):
+            class Bar(obiekt):
                 def a(self): pass
 
         def _test(mock):
             mock(1)
             mock.assert_called_with(1)
-            self.assertRaises(TypeError, mock)
+            self.assertRaises(BłądTypu, mock)
 
         def _test2(mock):
             mock.f(1)
             mock.f.assert_called_with(1)
-            self.assertRaises(TypeError, mock.f)
+            self.assertRaises(BłądTypu, mock.f)
 
             mock.g()
             mock.g.assert_called_with()
-            self.assertRaises(TypeError, mock.g, 1)
+            self.assertRaises(BłądTypu, mock.g, 1)
 
-            self.assertRaises(AttributeError, getattr, mock, 'h')
+            self.assertRaises(BłądAtrybutu, pobierz_atrybut, mock, 'h')
 
             mock.foo.lower()
             mock.foo.lower.assert_called_with()
-            self.assertRaises(AttributeError, getattr, mock.foo, 'bar')
+            self.assertRaises(BłądAtrybutu, pobierz_atrybut, mock.foo, 'bar')
 
             mock.Bar()
             mock.Bar.assert_called_with()
 
             mock.Bar.a()
             mock.Bar.a.assert_called_with()
-            self.assertRaises(TypeError, mock.Bar.a, 1)
+            self.assertRaises(BłądTypu, mock.Bar.a, 1)
 
             mock.Bar().a()
             mock.Bar().a.assert_called_with()
-            self.assertRaises(TypeError, mock.Bar().a, 1)
+            self.assertRaises(BłądTypu, mock.Bar().a, 1)
 
-            self.assertRaises(AttributeError, getattr, mock.Bar, 'b')
-            self.assertRaises(AttributeError, getattr, mock.Bar(), 'b')
+            self.assertRaises(BłądAtrybutu, pobierz_atrybut, mock.Bar, 'b')
+            self.assertRaises(BłądAtrybutu, pobierz_atrybut, mock.Bar(), 'b')
 
         def function(mock):
             _test(mock)
@@ -1008,18 +1008,18 @@ class PatchTest(unittest.TestCase):
         @patch('%s.function' % __name__, autospec=True)
         def test(mock):
             function.assert_not_called()
-            self.assertRaises(AssertionError, function.assert_called)
-            self.assertRaises(AssertionError, function.assert_called_once)
+            self.assertRaises(BłądWarunku, function.assert_called)
+            self.assertRaises(BłądWarunku, function.assert_called_once)
             function(1)
-            self.assertRaises(AssertionError, function.assert_not_called)
+            self.assertRaises(BłądWarunku, function.assert_not_called)
             function.assert_called_with(1)
             function.assert_called()
             function.assert_called_once()
             function(2, 3)
             function.assert_called_with(2, 3)
 
-            self.assertRaises(TypeError, function)
-            self.assertRaises(AttributeError, getattr, function, 'foo')
+            self.assertRaises(BłądTypu, function)
+            self.assertRaises(BłądAtrybutu, pobierz_atrybut, function, 'foo')
 
         test()
 
@@ -1050,40 +1050,40 @@ class PatchTest(unittest.TestCase):
     def test_autospec_staticmethod_signature(self):
         # Patched methods which are decorated with @staticmethod should have the same signature
         class Foo:
-            @staticmethod
+            @metoda_statyczna
             def static_method(a, b=10, *, c): pass
 
         Foo.static_method(1, 2, c=3)
 
         with patch.object(Foo, 'static_method', autospec=True) as method:
             method(1, 2, c=3)
-            self.assertRaises(TypeError, method)
-            self.assertRaises(TypeError, method, 1)
-            self.assertRaises(TypeError, method, 1, 2, 3, c=4)
+            self.assertRaises(BłądTypu, method)
+            self.assertRaises(BłądTypu, method, 1)
+            self.assertRaises(BłądTypu, method, 1, 2, 3, c=4)
 
 
     def test_autospec_classmethod_signature(self):
         # Patched methods which are decorated with @classmethod should have the same signature
         class Foo:
-            @classmethod
+            @metoda_klasowa
             def class_method(cls, a, b=10, *, c): pass
 
         Foo.class_method(1, 2, c=3)
 
         with patch.object(Foo, 'class_method', autospec=True) as method:
             method(1, 2, c=3)
-            self.assertRaises(TypeError, method)
-            self.assertRaises(TypeError, method, 1)
-            self.assertRaises(TypeError, method, 1, 2, 3, c=4)
+            self.assertRaises(BłądTypu, method)
+            self.assertRaises(BłądTypu, method, 1)
+            self.assertRaises(BłądTypu, method, 1, 2, 3, c=4)
 
 
     def test_autospec_with_new(self):
         patcher = patch('%s.function' % __name__, new=3, autospec=True)
-        self.assertRaises(TypeError, patcher.start)
+        self.assertRaises(BłądTypu, patcher.start)
 
         module = sys.modules[__name__]
         patcher = patch.object(module, 'function', new=3, autospec=True)
-        self.assertRaises(TypeError, patcher.start)
+        self.assertRaises(BłądTypu, patcher.start)
 
 
     def test_autospec_with_object(self):
@@ -1094,7 +1094,7 @@ class PatchTest(unittest.TestCase):
         mock = patcher.start()
         try:
             self.assertIsInstance(mock, Bar)
-            self.assertIsInstance(mock.extra, list)
+            self.assertIsInstance(mock.extra, lista)
         finally:
             patcher.stop()
 
@@ -1115,18 +1115,18 @@ class PatchTest(unittest.TestCase):
         mock = patcher.start()
 
         try:
-            self.assertIn(" name='Foo'", repr(mock))
-            self.assertIn(" name='Foo.f'", repr(mock.f))
-            self.assertIn(" name='Foo()'", repr(mock(None)))
-            self.assertIn(" name='Foo().f'", repr(mock(None).f))
+            self.assertIn(" name='Foo'", reprezentacja(mock))
+            self.assertIn(" name='Foo.f'", reprezentacja(mock.f))
+            self.assertIn(" name='Foo()'", reprezentacja(mock(None)))
+            self.assertIn(" name='Foo().f'", reprezentacja(mock(None).f))
         finally:
             patcher.stop()
 
 
     def test_tracebacks(self):
-        @patch.object(Foo, 'f', object())
+        @patch.object(Foo, 'f', obiekt())
         def test():
-            raise AssertionError
+            raise BłądWarunku
         try:
             test()
         except:
@@ -1164,7 +1164,7 @@ class PatchTest(unittest.TestCase):
 
 
     def test_new_callable_keyword_arguments(self):
-        class Bar(object):
+        class Bar(obiekt):
             kwargs = None
             def __init__(self, **kwargs):
                 Bar.kwargs = kwargs
@@ -1172,14 +1172,14 @@ class PatchTest(unittest.TestCase):
         patcher = patch(foo_name, new_callable=Bar, arg1=1, arg2=2)
         m = patcher.start()
         try:
-            self.assertIs(type(m), Bar)
-            self.assertEqual(Bar.kwargs, dict(arg1=1, arg2=2))
+            self.assertIs(rodzaj(m), Bar)
+            self.assertEqual(Bar.kwargs, słownik(arg1=1, arg2=2))
         finally:
             patcher.stop()
 
 
     def test_new_callable_spec(self):
-        class Bar(object):
+        class Bar(obiekt):
             kwargs = None
             def __init__(self, **kwargs):
                 Bar.kwargs = kwargs
@@ -1187,14 +1187,14 @@ class PatchTest(unittest.TestCase):
         patcher = patch(foo_name, new_callable=Bar, spec=Bar)
         patcher.start()
         try:
-            self.assertEqual(Bar.kwargs, dict(spec=Bar))
+            self.assertEqual(Bar.kwargs, słownik(spec=Bar))
         finally:
             patcher.stop()
 
         patcher = patch(foo_name, new_callable=Bar, spec_set=Bar)
         patcher.start()
         try:
-            self.assertEqual(Bar.kwargs, dict(spec_set=Bar))
+            self.assertEqual(Bar.kwargs, słownik(spec_set=Bar))
         finally:
             patcher.stop()
 
@@ -1202,7 +1202,7 @@ class PatchTest(unittest.TestCase):
     def test_new_callable_create(self):
         non_existent_attr = '%s.weeeee' % foo_name
         p = patch(non_existent_attr, new_callable=NonCallableMock)
-        self.assertRaises(AttributeError, p.start)
+        self.assertRaises(BłądAtrybutu, p.start)
 
         p = patch(non_existent_attr, new_callable=NonCallableMock,
                   create=True)
@@ -1215,21 +1215,21 @@ class PatchTest(unittest.TestCase):
 
     def test_new_callable_incompatible_with_new(self):
         self.assertRaises(
-            ValueError, patch, foo_name, new=object(), new_callable=MagicMock
+            BłądWartości, patch, foo_name, new=obiekt(), new_callable=MagicMock
         )
         self.assertRaises(
-            ValueError, patch.object, Foo, 'f', new=object(),
+            BłądWartości, patch.object, Foo, 'f', new=obiekt(),
             new_callable=MagicMock
         )
 
 
     def test_new_callable_incompatible_with_autospec(self):
         self.assertRaises(
-            ValueError, patch, foo_name, new_callable=MagicMock,
+            BłądWartości, patch, foo_name, new_callable=MagicMock,
             autospec=True
         )
         self.assertRaises(
-            ValueError, patch.object, Foo, 'f', new_callable=MagicMock,
+            BłądWartości, patch.object, Foo, 'f', new_callable=MagicMock,
             autospec=True
         )
 
@@ -1248,13 +1248,13 @@ class PatchTest(unittest.TestCase):
                 m = p.start()
                 try:
                     instance = m.return_value
-                    self.assertRaises(AttributeError, getattr, instance, 'x')
+                    self.assertRaises(BłądAtrybutu, pobierz_atrybut, instance, 'x')
                 finally:
                     p.stop()
 
 
     def test_new_callable_inherit_non_mock(self):
-        class NotAMock(object):
+        class NotAMock(obiekt):
             def __init__(self, spec):
                 self.spec = spec
 
@@ -1262,7 +1262,7 @@ class PatchTest(unittest.TestCase):
         m = p.start()
         try:
             self.assertTrue(is_instance(m, NotAMock))
-            self.assertRaises(AttributeError, getattr, m, 'return_value')
+            self.assertRaises(BłądAtrybutu, pobierz_atrybut, m, 'return_value')
         finally:
             p.stop()
 
@@ -1272,7 +1272,7 @@ class PatchTest(unittest.TestCase):
     def test_new_callable_class_decorating(self):
         test = self
         original = Foo
-        class SomeTest(object):
+        class SomeTest(obiekt):
 
             def _test(self, mock_foo):
                 test.assertIsNot(Foo, original)
@@ -1322,8 +1322,8 @@ class PatchTest(unittest.TestCase):
 
 
     def test_patch_multiple_no_kwargs(self):
-        self.assertRaises(ValueError, patch.multiple, foo_name)
-        self.assertRaises(ValueError, patch.multiple, Foo)
+        self.assertRaises(BłądWartości, patch.multiple, foo_name)
+        self.assertRaises(BłądWartości, patch.multiple, Foo)
 
 
     def test_patch_multiple_create_mocks(self):
@@ -1420,7 +1420,7 @@ class PatchTest(unittest.TestCase):
         try:
             f = result['f']
             foo = result['foo']
-            self.assertEqual(set(result), set(['f', 'foo']))
+            self.assertEqual(zbiór(result), zbiór(['f', 'foo']))
 
             self.assertIs(Foo, original_foo)
             self.assertIs(Foo.f, f)
@@ -1440,7 +1440,7 @@ class PatchTest(unittest.TestCase):
         original_f = Foo.f
         original_g = Foo.g
 
-        class SomeTest(object):
+        class SomeTest(obiekt):
 
             def _test(self, f, foo):
                 test.assertIs(Foo, original_foo)
@@ -1469,7 +1469,7 @@ class PatchTest(unittest.TestCase):
 
     def test_patch_multiple_create(self):
         patcher = patch.multiple(Foo, blam='blam')
-        self.assertRaises(AttributeError, patcher.start)
+        self.assertRaises(BłądAtrybutu, patcher.start)
 
         patcher = patch.multiple(Foo, blam='blam', create=True)
         patcher.start()
@@ -1492,13 +1492,13 @@ class PatchTest(unittest.TestCase):
             Foo.foo.b(2)
             Foo.foo.a.assert_called_with(1)
             Foo.foo.b.assert_called_with(2)
-            self.assertRaises(AttributeError, setattr, Foo.foo, 'c', None)
+            self.assertRaises(BłądAtrybutu, ustaw_atrybut, Foo.foo, 'c', None)
         finally:
             patcher.stop()
 
 
     def test_patch_multiple_new_callable(self):
-        class Thing(object):
+        class Thing(obiekt):
             pass
 
         patcher = patch.multiple(
@@ -1535,7 +1535,7 @@ class PatchTest(unittest.TestCase):
         def thing3(): pass
 
         for func in thing1, thing2, thing3:
-            self.assertRaises(AttributeError, func)
+            self.assertRaises(BłądAtrybutu, func)
             self.assertEqual(Foo.f, original_f)
             self.assertEqual(Foo.g, original_g)
 
@@ -1546,7 +1546,7 @@ class PatchTest(unittest.TestCase):
         original_foo = Foo.foo
 
         def crasher():
-            raise NameError('crasher')
+            raise BłądNazwy('crasher')
 
         @patch.object(Foo, 'g', 1)
         @patch.object(Foo, 'foo', new_callable=crasher)
@@ -1564,7 +1564,7 @@ class PatchTest(unittest.TestCase):
         def thing3(): pass
 
         for func in thing1, thing2, thing3:
-            self.assertRaises(NameError, func)
+            self.assertRaises(BłądNazwy, func)
             self.assertEqual(Foo.f, original_f)
             self.assertEqual(Foo.g, original_g)
             self.assertEqual(Foo.foo, original_foo)
@@ -1589,7 +1589,7 @@ class PatchTest(unittest.TestCase):
             @patcher
             def func(): pass
 
-            self.assertRaises(AttributeError, func)
+            self.assertRaises(BłądAtrybutu, func)
             self.assertEqual(Foo.f, original_f)
             self.assertEqual(Foo.g, original_g)
 
@@ -1600,7 +1600,7 @@ class PatchTest(unittest.TestCase):
         original_foo = Foo.foo
 
         def crasher():
-            raise NameError('crasher')
+            raise BłądNazwy('crasher')
 
         patcher = patch.object(Foo, 'f', 1)
         patcher.attribute_name = 'f'
@@ -1617,14 +1617,14 @@ class PatchTest(unittest.TestCase):
             @patcher
             def func(): pass
 
-            self.assertRaises(NameError, func)
+            self.assertRaises(BłądNazwy, func)
             self.assertEqual(Foo.f, original_f)
             self.assertEqual(Foo.g, original_g)
             self.assertEqual(Foo.foo, original_foo)
 
 
     def test_patch_multiple_string_subclasses(self):
-        Foo = type('Foo', (str,), {'fish': 'tasty'})
+        Foo = rodzaj('Foo', (tekst,), {'fish': 'tasty'})
         foo = Foo()
         @patch.multiple(foo, fish='nearly gone')
         def test():
@@ -1636,7 +1636,7 @@ class PatchTest(unittest.TestCase):
 
     @patch('unittest.mock.patch.TEST_PREFIX', 'foo')
     def test_patch_test_prefix(self):
-        class Foo(object):
+        class Foo(obiekt):
             thing = 'original'
 
             def foo_one(self):
@@ -1659,15 +1659,15 @@ class PatchTest(unittest.TestCase):
 
     @patch('unittest.mock.patch.TEST_PREFIX', 'bar')
     def test_patch_dict_test_prefix(self):
-        class Foo(object):
+        class Foo(obiekt):
             def bar_one(self):
-                return dict(the_dict)
+                return słownik(the_dict)
             def bar_two(self):
-                return dict(the_dict)
+                return słownik(the_dict)
             def test_one(self):
-                return dict(the_dict)
+                return słownik(the_dict)
             def test_two(self):
-                return dict(the_dict)
+                return słownik(the_dict)
 
         the_dict = {'key': 'original'}
         Foo = patch.dict(the_dict, key='changed')(Foo)
@@ -1684,12 +1684,12 @@ class PatchTest(unittest.TestCase):
             p = patch('%s.SomeClass' % __name__, **{arg: True})
             m = p.start()
             try:
-                self.assertIn(" name='SomeClass'", repr(m))
+                self.assertIn(" name='SomeClass'", reprezentacja(m))
                 self.assertIn(" name='SomeClass.class_attribute'",
-                              repr(m.class_attribute))
-                self.assertIn(" name='SomeClass()'", repr(m()))
+                              reprezentacja(m.class_attribute))
+                self.assertIn(" name='SomeClass()'", reprezentacja(m()))
                 self.assertIn(" name='SomeClass().class_attribute'",
-                              repr(m().class_attribute))
+                              reprezentacja(m().class_attribute))
             finally:
                 p.stop()
 
@@ -1697,9 +1697,9 @@ class PatchTest(unittest.TestCase):
     def test_patch_nested_autospec_repr(self):
         with patch('test.test_unittest.testmock.support', autospec=True) as m:
             self.assertIn(" name='support.SomeClass.wibble()'",
-                          repr(m.SomeClass.wibble()))
+                          reprezentacja(m.SomeClass.wibble()))
             self.assertIn(" name='support.SomeClass().wibble()'",
-                          repr(m.SomeClass().wibble()))
+                          reprezentacja(m.SomeClass().wibble()))
 
 
 
@@ -1732,7 +1732,7 @@ class PatchTest(unittest.TestCase):
 
     def test_patch_imports_lazily(self):
         p1 = patch('squizz.squozz')
-        self.assertRaises(ImportError, p1.start)
+        self.assertRaises(BłądImportu, p1.start)
 
         with uncache('squizz'):
             squizz = Mock()
@@ -1764,15 +1764,15 @@ class PatchTest(unittest.TestCase):
 
         @with_custom_patch('squizz.squozz')
         def test(mock):
-            raise RuntimeError
+            raise BłądWykonania
 
         with uncache('squizz'):
             squizz = Mock()
             sys.modules['squizz'] = squizz
 
-            self.assertRaises(RuntimeError, test)
+            self.assertRaises(BłądWykonania, test)
 
-        self.assertIs(holder.exc_info[0], RuntimeError)
+        self.assertIs(holder.exc_info[0], BłądWykonania)
         self.assertIsNotNone(holder.exc_info[1],
                             'exception value not propagated')
         self.assertIsNotNone(holder.exc_info[2],
@@ -1791,7 +1791,7 @@ class PatchTest(unittest.TestCase):
             p.stop()
         def check_error(name):
             p = patch(name)
-            self.assertRaises(AttributeError, p.start)
+            self.assertRaises(BłądAtrybutu, p.start)
         with uncache('package3', 'package3.submodule'), DirsOnSysPath(path):
             check('package3.submodule.A.attr')
             check_error('package3.submodule.B.attr')
@@ -1821,7 +1821,7 @@ class PatchTest(unittest.TestCase):
             p.stop()
         def check_error(name):
             p = patch(name)
-            self.assertRaises(AttributeError, p.start)
+            self.assertRaises(BłądAtrybutu, p.start)
         with uncache('package4', 'package4.submodule'), DirsOnSysPath(path):
             check('package4.submodule.A.attr')
             check_error('package4.submodule.B.attr')
@@ -1848,8 +1848,8 @@ class PatchTest(unittest.TestCase):
         for kwarg in ('spec', 'spec_set', 'autospec'):
             p = patch('%s.doesnotexist' % __name__, create=True,
                       **{kwarg: True})
-            self.assertRaises(TypeError, p.start)
-            self.assertRaises(NameError, lambda: doesnotexist)
+            self.assertRaises(BłądTypu, p.start)
+            self.assertRaises(BłądNazwy, lambda: doesnotexist)
 
             # check that spec with create is innocuous if the original exists
             p = patch(MODNAME, create=True, **{kwarg: True})
@@ -1861,17 +1861,17 @@ class PatchTest(unittest.TestCase):
         original = PTModule
         for kwarg in ('spec', 'spec_set'):
             p = patch(MODNAME, autospec=0, **{kwarg: 0})
-            self.assertRaises(TypeError, p.start)
+            self.assertRaises(BłądTypu, p.start)
             self.assertIs(PTModule, original)
 
         for kwarg in ('spec', 'autospec'):
             p = patch(MODNAME, spec_set=0, **{kwarg: 0})
-            self.assertRaises(TypeError, p.start)
+            self.assertRaises(BłądTypu, p.start)
             self.assertIs(PTModule, original)
 
         for kwarg in ('spec_set', 'autospec'):
             p = patch(MODNAME, spec=0, **{kwarg: 0})
-            self.assertRaises(TypeError, p.start)
+            self.assertRaises(BłądTypu, p.start)
             self.assertIs(PTModule, original)
 
 
@@ -1891,7 +1891,7 @@ class PatchTest(unittest.TestCase):
             p = patch(MODNAME, **{kwarg: 0})
             m = p.start()
             try:
-                self.assertRaises(AttributeError, getattr, m, 'doesnotexit')
+                self.assertRaises(BłądAtrybutu, pobierz_atrybut, m, 'doesnotexit')
             finally:
                 p.stop()
 
@@ -1901,9 +1901,9 @@ class PatchTest(unittest.TestCase):
             p = patch(MODNAME, spec_set=True, **{kwarg: True})
             m = p.start()
             try:
-                self.assertRaises(AttributeError, setattr, m,
+                self.assertRaises(BłądAtrybutu, ustaw_atrybut, m,
                                   'doesnotexist', 'something')
-                self.assertRaises(AttributeError, getattr, m, 'doesnotexist')
+                self.assertRaises(BłądAtrybutu, pobierz_atrybut, m, 'doesnotexist')
             finally:
                 p.stop()
 
@@ -1913,7 +1913,7 @@ class PatchTest(unittest.TestCase):
         p = patch(MODNAME, spec=spec)
         m = p.start()
         try:
-            self.assertTrue(callable(m))
+            self.assertTrue(wywoływalny(m))
         finally:
             p.stop()
 
@@ -1923,7 +1923,7 @@ class PatchTest(unittest.TestCase):
         p = patch(MODNAME, spec=spec)
         m = p.start()
         try:
-            self.assertFalse(callable(m))
+            self.assertFalse(wywoływalny(m))
         finally:
             p.stop()
 
@@ -1947,14 +1947,14 @@ class PatchTest(unittest.TestCase):
 
     def test_stopall_lifo(self):
         stopped = []
-        class thing(object):
+        class thing(obiekt):
             one = two = three = None
 
         def get_patch(attribute):
             class mypatch(_patch):
                 def stop(self):
                     stopped.append(attribute)
-                    return super(mypatch, self).stop()
+                    return nadklasa(mypatch, self).stop()
             return mypatch(lambda: thing, attribute, None, None,
                            False, None, None, None, {})
         [get_patch(val).start() for val in ("one", "two", "three")]
@@ -2030,32 +2030,32 @@ class PatchTest(unittest.TestCase):
             self.assertEqual(foo.__module__, "testpatch2")
         self.assertEqual(foo.__module__, __name__)
 
-        with patch.object(foo, '__annotations__', dict([('s', 1, )])):
-            self.assertEqual(foo.__annotations__, dict([('s', 1, )]))
-        self.assertEqual(foo.__annotations__, dict())
+        with patch.object(foo, '__annotations__', słownik([('s', 1, )])):
+            self.assertEqual(foo.__annotations__, słownik([('s', 1, )]))
+        self.assertEqual(foo.__annotations__, słownik())
 
         def foo(*a, x=0):
             return x
-        with patch.object(foo, '__kwdefaults__', dict([('x', 1, )])):
+        with patch.object(foo, '__kwdefaults__', słownik([('x', 1, )])):
             self.assertEqual(foo(), 1)
         self.assertEqual(foo(), 0)
 
     def test_patch_orderdict(self):
         foo = OrderedDict()
-        foo['a'] = object()
+        foo['a'] = obiekt()
         foo['b'] = 'python'
 
         original = foo.copy()
-        update_values = list(zip('cdefghijklmnopqrstuvwxyz', range(26)))
-        patched_values = list(foo.items()) + update_values
+        update_values = lista(spakuj('cdefghijklmnopqrstuvwxyz', zakres(26)))
+        patched_values = lista(foo.items()) + update_values
 
         with patch.dict(foo, OrderedDict(update_values)):
-            self.assertEqual(list(foo.items()), patched_values)
+            self.assertEqual(lista(foo.items()), patched_values)
 
         self.assertEqual(foo, original)
 
         with patch.dict(foo, update_values):
-            self.assertEqual(list(foo.items()), patched_values)
+            self.assertEqual(lista(foo.items()), patched_values)
 
         self.assertEqual(foo, original)
 
@@ -2084,14 +2084,14 @@ class PatchTest(unittest.TestCase):
 
         for target in ['', 12, Foo()]:
             with self.subTest(target=target):
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     patch(target)
 
 
     def test_cant_set_kwargs_when_passing_a_mock(self):
-        @patch('test.test_unittest.testmock.support.X', new=object(), x=1)
+        @patch('test.test_unittest.testmock.support.X', new=obiekt(), x=1)
         def test(): pass
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             test()
 
     def test_patch_proxy_object(self):
@@ -2109,10 +2109,10 @@ class PatchLazyImportTest(unittest.TestCase):
         # imported, so publish the target only once the statement has run.
         self.enterContext(uncache('lazy_patch_user', 'lazy_patch_target'))
         user = ModuleType('lazy_patch_user')
-        exec('lazy from lazy_patch_target import function', user.__dict__)
+        wykonaj('lazy from lazy_patch_target import function', user.__dict__)
         sys.modules['lazy_patch_user'] = user
         target = ModuleType('lazy_patch_target')
-        exec('def function(arg): pass', target.__dict__)
+        wykonaj('def function(arg): pass', target.__dict__)
         sys.modules['lazy_patch_target'] = target
 
         self.assertIsInstance(user.__dict__['function'], LazyImportType)
@@ -2122,7 +2122,7 @@ class PatchLazyImportTest(unittest.TestCase):
         module = self.lazy_module()
         with patch.object(module, 'function', autospec=True) as mock_function:
             mock_function('arg')
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 mock_function('arg', 'extra')
 
     def test_spec(self):

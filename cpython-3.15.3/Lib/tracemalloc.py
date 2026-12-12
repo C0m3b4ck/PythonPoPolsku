@@ -12,13 +12,13 @@ from _tracemalloc import _get_object_traceback, _get_traces
 
 def _format_size(size, sign):
     for unit in ('B', 'KiB', 'MiB', 'GiB', 'TiB'):
-        if abs(size) < 100 and unit != 'B':
+        if bezwzględna(size) < 100 and unit != 'B':
             # 3 digits (xx.x UNIT)
             if sign:
                 return "%+.1f %s" % (size, unit)
             else:
                 return "%.1f %s" % (size, unit)
-        if abs(size) < 10 * 1024 or unit == 'TiB':
+        if bezwzględna(size) < 10 * 1024 or unit == 'TiB':
             # 4 or 5 digits (xxxx UNIT)
             if sign:
                 return "%+.0f %s" % (size, unit)
@@ -40,11 +40,11 @@ class Statistic:
         self.count = count
 
     def __hash__(self):
-        return hash((self.traceback, self.size, self.count))
+        return skrót((self.traceback, self.size, self.count))
 
     def __eq__(self, other):
-        if not isinstance(other, Statistic):
-            return NotImplemented
+        if not jest_instancją(other, Statistic):
+            return Niezaimplementowane
         return (self.traceback == other.traceback
                 and self.size == other.size
                 and self.count == other.count)
@@ -82,12 +82,12 @@ class StatisticDiff:
         self.count_diff = count_diff
 
     def __hash__(self):
-        return hash((self.traceback, self.size, self.size_diff,
+        return skrót((self.traceback, self.size, self.size_diff,
                      self.count, self.count_diff))
 
     def __eq__(self, other):
-        if not isinstance(other, StatisticDiff):
-            return NotImplemented
+        if not jest_instancją(other, StatisticDiff):
+            return Niezaimplementowane
         return (self.traceback == other.traceback
                 and self.size == other.size
                 and self.size_diff == other.size_diff
@@ -112,8 +112,8 @@ class StatisticDiff:
                    self.count, self.count_diff))
 
     def _sort_key(self):
-        return (abs(self.size_diff), self.size,
-                abs(self.count_diff), self.count,
+        return (bezwzględna(self.size_diff), self.size,
+                bezwzględna(self.count_diff), self.count,
                 self.traceback)
 
 
@@ -148,26 +148,26 @@ class Frame:
         # frame is a tuple: (filename: str, lineno: int)
         self._frame = frame
 
-    @property
+    @właściwość
     def filename(self):
         return self._frame[0]
 
-    @property
+    @właściwość
     def lineno(self):
         return self._frame[1]
 
     def __eq__(self, other):
-        if not isinstance(other, Frame):
-            return NotImplemented
+        if not jest_instancją(other, Frame):
+            return Niezaimplementowane
         return (self._frame == other._frame)
 
     def __lt__(self, other):
-        if not isinstance(other, Frame):
-            return NotImplemented
+        if not jest_instancją(other, Frame):
+            return Niezaimplementowane
         return (self._frame < other._frame)
 
     def __hash__(self):
-        return hash(self._frame)
+        return skrót(self._frame)
 
     def __str__(self):
         return "%s:%s" % (self.filename, self.lineno)
@@ -190,19 +190,19 @@ class Traceback(Sequence):
         # format of a frame tuple; it is reversed, because _tracemalloc
         # returns frames sorted from most recent to oldest, but the
         # Python API expects oldest to most recent
-        self._frames = tuple(reversed(frames))
+        self._frames = krotka(odwróć(frames))
         self._total_nframe = total_nframe
 
-    @property
+    @właściwość
     def total_nframe(self):
         return self._total_nframe
 
     def __len__(self):
-        return len(self._frames)
+        return długość(self._frames)
 
     def __getitem__(self, index):
-        if isinstance(index, slice):
-            return tuple(Frame(trace) for trace in self._frames[index])
+        if jest_instancją(index, wycinek):
+            return krotka(Frame(trace) for trace in self._frames[index])
         else:
             return Frame(self._frames[index])
 
@@ -210,23 +210,23 @@ class Traceback(Sequence):
         return frame._frame in self._frames
 
     def __hash__(self):
-        return hash(self._frames)
+        return skrót(self._frames)
 
     def __eq__(self, other):
-        if not isinstance(other, Traceback):
-            return NotImplemented
+        if not jest_instancją(other, Traceback):
+            return Niezaimplementowane
         return (self._frames == other._frames)
 
     def __lt__(self, other):
-        if not isinstance(other, Traceback):
-            return NotImplemented
+        if not jest_instancją(other, Traceback):
+            return Niezaimplementowane
         return (self._frames < other._frames)
 
     def __str__(self):
-        return str(self[0])
+        return tekst(self[0])
 
     def __repr__(self):
-        s = f"<Traceback {tuple(self)}"
+        s = f"<Traceback {krotka(self)}"
         if self._total_nframe is None:
             s += ">"
         else:
@@ -244,7 +244,7 @@ class Traceback(Sequence):
             frame_slice = self
 
         if most_recent_first:
-            frame_slice = reversed(frame_slice)
+            frame_slice = odwróć(frame_slice)
         for frame in frame_slice:
             lines.append('  File "%s", line %s'
                          % (frame.filename, frame.lineno))
@@ -280,25 +280,25 @@ class Trace:
         # See Traceback constructor for the format of the traceback tuple.
         self._trace = trace
 
-    @property
+    @właściwość
     def domain(self):
         return self._trace[0]
 
-    @property
+    @właściwość
     def size(self):
         return self._trace[1]
 
-    @property
+    @właściwość
     def traceback(self):
         return Traceback(*self._trace[2:])
 
     def __eq__(self, other):
-        if not isinstance(other, Trace):
-            return NotImplemented
+        if not jest_instancją(other, Trace):
+            return Niezaimplementowane
         return (self._trace == other._trace)
 
     def __hash__(self):
-        return hash(self._trace)
+        return skrót(self._trace)
 
     def __str__(self):
         return "%s: %s" % (self.traceback, _format_size(self.size, False))
@@ -315,11 +315,11 @@ class _Traces(Sequence):
         self._traces = traces
 
     def __len__(self):
-        return len(self._traces)
+        return długość(self._traces)
 
     def __getitem__(self, index):
-        if isinstance(index, slice):
-            return tuple(Trace(trace) for trace in self._traces[index])
+        if jest_instancją(index, wycinek):
+            return krotka(Trace(trace) for trace in self._traces[index])
         else:
             return Trace(self._traces[index])
 
@@ -327,12 +327,12 @@ class _Traces(Sequence):
         return trace._trace in self._traces
 
     def __eq__(self, other):
-        if not isinstance(other, _Traces):
-            return NotImplemented
+        if not jest_instancją(other, _Traces):
+            return Niezaimplementowane
         return (self._traces == other._traces)
 
     def __repr__(self):
-        return "<Traces len=%s>" % len(self)
+        return "<Traces len=%s>" % długość(self)
 
 
 def _normalize_filename(filename):
@@ -347,20 +347,20 @@ class BaseFilter:
         self.inclusive = inclusive
 
     def _match(self, trace):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
 
 class Filter(BaseFilter):
     def __init__(self, inclusive, filename_pattern,
                  lineno=None, all_frames=False, domain=None):
-        super().__init__(inclusive)
+        nadklasa().__init__(inclusive)
         self.inclusive = inclusive
         self._filename_pattern = _normalize_filename(filename_pattern)
         self.lineno = lineno
         self.all_frames = all_frames
         self.domain = domain
 
-    @property
+    @właściwość
     def filename_pattern(self):
         return self._filename_pattern
 
@@ -378,7 +378,7 @@ class Filter(BaseFilter):
 
     def _match_traceback(self, traceback):
         if self.all_frames:
-            if any(self._match_frame_impl(filename, lineno)
+            if którakolwiek(self._match_frame_impl(filename, lineno)
                    for filename, lineno in traceback):
                 return self.inclusive
             else:
@@ -400,10 +400,10 @@ class Filter(BaseFilter):
 
 class DomainFilter(BaseFilter):
     def __init__(self, inclusive, domain):
-        super().__init__(inclusive)
+        nadklasa().__init__(inclusive)
         self._domain = domain
 
-    @property
+    @właściwość
     def domain(self):
         return self._domain
 
@@ -427,24 +427,24 @@ class Snapshot:
         """
         Write the snapshot into a file.
         """
-        with open(filename, "wb") as fp:
+        with otwórz(filename, "wb") as fp:
             pickle.dump(self, fp, pickle.HIGHEST_PROTOCOL)
 
-    @staticmethod
+    @metoda_statyczna
     def load(filename):
         """
         Load a snapshot from a file.
         """
-        with open(filename, "rb") as fp:
+        with otwórz(filename, "rb") as fp:
             return pickle.load(fp)
 
     def _filter_trace(self, include_filters, exclude_filters, trace):
         if include_filters:
-            if not any(trace_filter._match(trace)
+            if not którakolwiek(trace_filter._match(trace)
                        for trace_filter in include_filters):
                 return False
         if exclude_filters:
-            if any(not trace_filter._match(trace)
+            if którakolwiek(not trace_filter._match(trace)
                    for trace_filter in exclude_filters):
                 return False
         return True
@@ -455,9 +455,9 @@ class Snapshot:
         is a list of Filter or DomainFilter instances.  If filters is an empty
         list, return a new Snapshot instance with a copy of the traces.
         """
-        if not isinstance(filters, Iterable):
-            raise TypeError("filters must be a list of filters, not %s"
-                            % type(filters).__name__)
+        if not jest_instancją(filters, Iterable):
+            raise BłądTypu("filters must be a list of filters, not %s"
+                            % rodzaj(filters).__name__)
         if filters:
             include_filters = []
             exclude_filters = []
@@ -476,9 +476,9 @@ class Snapshot:
 
     def _group_by(self, key_type, cumulative):
         if key_type not in ('traceback', 'filename', 'lineno'):
-            raise ValueError("unknown key_type: %r" % (key_type,))
+            raise BłądWartości("unknown key_type: %r" % (key_type,))
         if cumulative and key_type not in ('lineno', 'filename'):
-            raise ValueError("cumulative mode cannot by used "
+            raise BłądWartości("cumulative mode cannot by used "
                              "with key type %r" % key_type)
 
         stats = {}
@@ -488,7 +488,7 @@ class Snapshot:
                 domain, size, trace_traceback, total_nframe = trace
                 try:
                     traceback = tracebacks[trace_traceback]
-                except KeyError:
+                except BłądKlucza:
                     if key_type == 'traceback':
                         frames = trace_traceback
                     elif key_type == 'lineno':
@@ -501,7 +501,7 @@ class Snapshot:
                     stat = stats[traceback]
                     stat.size += size
                     stat.count += 1
-                except KeyError:
+                except BłądKlucza:
                     stats[traceback] = Statistic(traceback, size, 1)
         else:
             # cumulative statistics
@@ -510,7 +510,7 @@ class Snapshot:
                 for frame in trace_traceback:
                     try:
                         traceback = tracebacks[frame]
-                    except KeyError:
+                    except BłądKlucza:
                         if key_type == 'lineno':
                             frames = (frame,)
                         else: # key_type == 'filename':
@@ -521,7 +521,7 @@ class Snapshot:
                         stat = stats[traceback]
                         stat.size += size
                         stat.count += 1
-                    except KeyError:
+                    except BłądKlucza:
                         stats[traceback] = Statistic(traceback, size, 1)
         return stats
 
@@ -531,7 +531,7 @@ class Snapshot:
         instances.
         """
         grouped = self._group_by(key_type, cumulative)
-        statistics = list(grouped.values())
+        statistics = lista(grouped.values())
         statistics.sort(reverse=True, key=Statistic._sort_key)
         return statistics
 
@@ -553,7 +553,7 @@ def take_snapshot():
     Take a snapshot of traces of memory blocks allocated by Python.
     """
     if not is_tracing():
-        raise RuntimeError("the tracemalloc module must be tracing memory "
+        raise BłądWykonania("the tracemalloc module must be tracing memory "
                            "allocations to take a snapshot")
     traces = _get_traces()
     traceback_limit = get_traceback_limit()

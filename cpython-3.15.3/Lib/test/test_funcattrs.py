@@ -34,13 +34,13 @@ class FuncAttrsTest(unittest.TestCase):
 
     def cannot_set_attr(self, obj, name, value, exceptions):
         try:
-            setattr(obj, name, value)
+            ustaw_atrybut(obj, name, value)
         except exceptions:
             pass
         else:
             self.fail("shouldn't be able to set %s to %r" % (name, value))
         try:
-            delattr(obj, name)
+            usuń_atrybut(obj, name)
         except exceptions:
             pass
         else:
@@ -53,7 +53,7 @@ class FunctionPropertiesTest(FuncAttrsTest):
         self.assertEqual(self.b.__module__, __name__)
 
     def test_qualname_replaced_during_argument_error(self):
-        class Qualname(str):
+        class Qualname(tekst):
             pass
 
         def target(x, /):
@@ -62,8 +62,8 @@ class FunctionPropertiesTest(FuncAttrsTest):
         target.__qualname__ = Qualname('original_qualname')
         ref = weakref.ref(target.__qualname__)
 
-        class Keyword(str):
-            __hash__ = str.__hash__
+        class Keyword(tekst):
+            __hash__ = tekst.__hash__
 
             def __eq__(self, other):
                 # Replacing and freeing the qualname while comparisons
@@ -73,7 +73,7 @@ class FunctionPropertiesTest(FuncAttrsTest):
                 return True
 
         with self.assertRaisesRegex(
-            TypeError,
+            BłądTypu,
             r"new_qualname\(\) got some positional-only arguments "
             r"passed as keyword arguments: 'x'",
         ):
@@ -83,11 +83,11 @@ class FunctionPropertiesTest(FuncAttrsTest):
 
     def test_dir_includes_correct_attrs(self):
         self.b.known_attr = 7
-        self.assertIn('known_attr', dir(self.b),
+        self.assertIn('known_attr', spis_atrybutów(self.b),
             "set attributes not in dir listing of method")
         # Test on underlying function object of method
         self.F.a.known_attr = 7
-        self.assertIn('known_attr', dir(self.fi.a), "set attribute on function "
+        self.assertIn('known_attr', spis_atrybutów(self.fi.a), "set attribute on function "
                      "implementations, should show up in next dir")
 
     def test_duplicate_function_equality(self):
@@ -117,17 +117,17 @@ class FunctionPropertiesTest(FuncAttrsTest):
                 assert src.__code__.co_flags != dst.__code__.co_flags
                 prev = dst.__code__
                 try:
-                    with self.assertWarnsRegex(DeprecationWarning, 'code object of non-matching type'):
+                    with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, 'code object of non-matching type'):
                         dst.__code__ = src.__code__
                 finally:
                     with warnings.catch_warnings():
-                        warnings.filterwarnings('ignore', '', DeprecationWarning)
+                        warnings.filterwarnings('ignore', '', OstrzeżeniePrzestarzenia)
                         dst.__code__ = prev
 
     def test___globals__(self):
-        self.assertIs(self.b.__globals__, globals())
+        self.assertIs(self.b.__globals__, zmienne_globalne())
         self.cannot_set_attr(self.b, '__globals__', 2,
-                             (AttributeError, TypeError))
+                             (BłądAtrybutu, BłądTypu))
 
     def test___builtins__(self):
         if __name__ == "__main__":
@@ -137,13 +137,13 @@ class FunctionPropertiesTest(FuncAttrsTest):
 
         self.assertIs(self.b.__builtins__, builtins_dict)
         self.cannot_set_attr(self.b, '__builtins__', 2,
-                             (AttributeError, TypeError))
+                             (BłądAtrybutu, BłądTypu))
 
         # bpo-42990: If globals is specified and has no "__builtins__" key,
         # a function inherits the current builtins namespace.
-        def func(s): return len(s)
+        def func(s): return długość(s)
         ns = {}
-        func2 = type(func)(func.__code__, ns)
+        func2 = rodzaj(func)(func.__code__, ns)
         self.assertIs(func2.__globals__, ns)
         self.assertIs(func2.__builtins__, builtins_dict)
 
@@ -158,8 +158,8 @@ class FunctionPropertiesTest(FuncAttrsTest):
             func4 = type(func3)(func3.__code__, {})
         """)
         safe_builtins = {'None': None}
-        ns = {'type': type, '__builtins__': safe_builtins}
-        exec(code, ns)
+        ns = {'type': rodzaj, '__builtins__': safe_builtins}
+        wykonaj(code, ns)
         self.assertIs(ns['func3'].__builtins__, safe_builtins)
         self.assertIs(ns['func4'].__builtins__, safe_builtins)
         self.assertIs(ns['func3'].__globals__['__builtins__'], safe_builtins)
@@ -167,13 +167,13 @@ class FunctionPropertiesTest(FuncAttrsTest):
 
     def test___closure__(self):
         a = 12
-        def f(): print(a)
+        def f(): wyświetl(a)
         c = f.__closure__
-        self.assertIsInstance(c, tuple)
-        self.assertEqual(len(c), 1)
+        self.assertIsInstance(c, krotka)
+        self.assertEqual(długość(c), 1)
         # don't have a type object handy
         self.assertEqual(c[0].__class__.__name__, "cell")
-        self.cannot_set_attr(f, "__closure__", c, AttributeError)
+        self.cannot_set_attr(f, "__closure__", c, BłądAtrybutu)
 
     def test_cell_new(self):
         cell_obj = types.CellType(1)
@@ -181,14 +181,14 @@ class FunctionPropertiesTest(FuncAttrsTest):
 
         cell_obj = types.CellType()
         msg = "shouldn't be able to read an empty cell"
-        with self.assertRaises(ValueError, msg=msg):
+        with self.assertRaises(BłądWartości, msg=msg):
             cell_obj.cell_contents
 
     def test_empty_cell(self):
-        def f(): print(a)
+        def f(): wyświetl(a)
         try:
             f.__closure__[0].cell_contents
-        except ValueError:
+        except BłądWartości:
             pass
         else:
             self.fail("shouldn't be able to read an empty cell")
@@ -205,14 +205,14 @@ class FunctionPropertiesTest(FuncAttrsTest):
         del c[0].cell_contents
         try:
             c[0].cell_contents
-        except ValueError:
+        except BłądWartości:
             pass
         else:
             self.fail("shouldn't be able to read an empty cell")
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             f()
-        with self.assertRaises(UnboundLocalError):
-            print(a)
+        with self.assertRaises(BłądNieprzypisanejZmiennejLokalnej):
+            wyświetl(a)
 
     def test___name__(self):
         self.assertEqual(self.b.__name__, 'b')
@@ -221,14 +221,14 @@ class FunctionPropertiesTest(FuncAttrsTest):
         self.b.__name__ = 'd'
         self.assertEqual(self.b.__name__, 'd')
         # __name__ and __name__ must be a string
-        self.cannot_set_attr(self.b, '__name__', 7, TypeError)
+        self.cannot_set_attr(self.b, '__name__', 7, BłądTypu)
         # __name__ must be available when in restricted mode. Exec will raise
         # AttributeError if __name__ is not available on f.
         s = """def f(): pass\nf.__name__"""
-        exec(s, {'__builtins__': {}})
+        wykonaj(s, {'__builtins__': {}})
         # Test on methods, too
         self.assertEqual(self.fi.a.__name__, 'a')
-        self.cannot_set_attr(self.fi.a, "__name__", 'a', AttributeError)
+        self.cannot_set_attr(self.fi.a, "__name__", 'a', BłądAtrybutu)
 
     def test___qualname__(self):
         # PEP 3155
@@ -248,7 +248,7 @@ class FunctionPropertiesTest(FuncAttrsTest):
         self.b.__qualname__ = 'd'
         self.assertEqual(self.b.__qualname__, 'd')
         # __qualname__ must be a string
-        self.cannot_set_attr(self.b, '__qualname__', 7, TypeError)
+        self.cannot_set_attr(self.b, '__qualname__', 7, BłądTypu)
 
     def test___type_params__(self):
         def generic[T](): pass
@@ -260,9 +260,9 @@ class FunctionPropertiesTest(FuncAttrsTest):
         for func in (not_generic, lambda_):
             with self.subTest(func=func):
                 self.assertEqual(func.__type_params__, ())
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     del func.__type_params__
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     func.__type_params__ = 42
                 func.__type_params__ = (T,)
                 self.assertEqual(func.__type_params__, (T,))
@@ -275,7 +275,7 @@ class FunctionPropertiesTest(FuncAttrsTest):
         def d(): return num_two
         def e(): return num_one, num_two
         for func in [a, b, c, d, e]:
-            self.assertEqual(type(func.__code__), types.CodeType)
+            self.assertEqual(rodzaj(func.__code__), types.CodeType)
         self.assertEqual(c(), 7)
         self.assertEqual(d(), 8)
         d.__code__ = c.__code__
@@ -284,14 +284,14 @@ class FunctionPropertiesTest(FuncAttrsTest):
         # self.assertEqual(d(), 7)
         try:
             b.__code__ = c.__code__
-        except ValueError:
+        except BłądWartości:
             pass
         else:
             self.fail("__code__ with different numbers of free vars should "
                       "not be possible")
         try:
             e.__code__ = d.__code__
-        except ValueError:
+        except BłądWartości:
             pass
         else:
             self.fail("__code__ with different numbers of free vars should "
@@ -306,8 +306,8 @@ class FunctionPropertiesTest(FuncAttrsTest):
         self.assertEqual(func(c=5), (1, 4, 5))
         func.__kwdefaults__ = None
         self.assertIsNone(func.__kwdefaults__)
-        self.assertRaises(TypeError, func)
-        with self.assertRaisesRegex(TypeError,
+        self.assertRaises(BłądTypu, func)
+        with self.assertRaisesRegex(BłądTypu,
                                     '__kwdefaults__ must be set to a dict object'):
             func.__kwdefaults__ = [('b', 4)]
         del func.__kwdefaults__
@@ -315,10 +315,10 @@ class FunctionPropertiesTest(FuncAttrsTest):
 
     def test_invalid___code___deletion(self):
         def func(): pass
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                     '__code__ must be set to a code object'):
             func.__code__ = None
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                     '__code__ must be set to a code object'):
             del func.__code__
 
@@ -353,7 +353,7 @@ class FunctionPropertiesTest(FuncAttrsTest):
         self.assertEqual(second_func.__defaults__, None)
         try:
             second_func()
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("__defaults__ does not update; deleting it does not "
@@ -364,30 +364,30 @@ class InstancemethodAttrTest(FuncAttrsTest):
 
     def test___class__(self):
         self.assertEqual(self.fi.a.__self__.__class__, self.F)
-        self.cannot_set_attr(self.fi.a, "__class__", self.F, TypeError)
+        self.cannot_set_attr(self.fi.a, "__class__", self.F, BłądTypu)
 
     def test___func__(self):
         self.assertEqual(self.fi.a.__func__, self.F.a)
-        self.cannot_set_attr(self.fi.a, "__func__", self.F.a, AttributeError)
+        self.cannot_set_attr(self.fi.a, "__func__", self.F.a, BłądAtrybutu)
 
     def test___self__(self):
         self.assertEqual(self.fi.a.__self__, self.fi)
-        self.cannot_set_attr(self.fi.a, "__self__", self.fi, AttributeError)
+        self.cannot_set_attr(self.fi.a, "__self__", self.fi, BłądAtrybutu)
 
     def test___func___non_method(self):
         # Behavior should be the same when a method is added via an attr
         # assignment
-        self.fi.id = types.MethodType(id, self.fi)
-        self.assertEqual(self.fi.id(), id(self.fi))
+        self.fi.id = types.MethodType(identyfikator, self.fi)
+        self.assertEqual(self.fi.id(), identyfikator(self.fi))
         # Test usage
         try:
             self.fi.id.unknown_attr
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         else:
             self.fail("using unknown attributes should raise AttributeError")
         # Test assignment and deletion
-        self.cannot_set_attr(self.fi.id, 'unknown_attr', 2, AttributeError)
+        self.cannot_set_attr(self.fi.id, 'unknown_attr', 2, BłądAtrybutu)
 
 
 class ArbitraryFunctionAttrTest(FuncAttrsTest):
@@ -396,7 +396,7 @@ class ArbitraryFunctionAttrTest(FuncAttrsTest):
         self.assertEqual(self.b.known_attr, 7)
         try:
             self.fi.a.known_attr = 7
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         else:
             self.fail("setting attributes on methods should raise error")
@@ -404,7 +404,7 @@ class ArbitraryFunctionAttrTest(FuncAttrsTest):
     def test_delete_unknown_attr(self):
         try:
             del self.b.unknown_attr
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         else:
             self.fail("deleting unknown attribute should raise TypeError")
@@ -413,7 +413,7 @@ class ArbitraryFunctionAttrTest(FuncAttrsTest):
         for func in [self.b, self.fi.a]:
             try:
                 func.non_existent_attr
-            except AttributeError:
+            except BłądAtrybutu:
                 pass
             else:
                 self.fail("using unknown attributes should raise "
@@ -422,10 +422,10 @@ class ArbitraryFunctionAttrTest(FuncAttrsTest):
 
 class FunctionDictsTest(FuncAttrsTest):
     def test_setting_dict_to_invalid(self):
-        self.cannot_set_attr(self.b, '__dict__', None, TypeError)
+        self.cannot_set_attr(self.b, '__dict__', None, BłądTypu)
         from collections import UserDict
         d = UserDict({'known_attr': 7})
-        self.cannot_set_attr(self.fi.a.__func__, '__dict__', d, TypeError)
+        self.cannot_set_attr(self.fi.a.__func__, '__dict__', d, BłądTypu)
 
     def test_setting_dict_to_valid(self):
         d = {'known_attr': 7}
@@ -446,7 +446,7 @@ class FunctionDictsTest(FuncAttrsTest):
     def test_delete___dict__(self):
         try:
             del self.b.__dict__
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("deleting function dictionary should raise TypeError")
@@ -469,7 +469,7 @@ class FunctionDocstringTest(FuncAttrsTest):
         self.F.a.__doc__ = docstr
         self.assertEqual(self.b.__doc__, docstr)
         self.assertEqual(self.fi.a.__doc__, docstr)
-        self.cannot_set_attr(self.fi.a, "__doc__", docstr, AttributeError)
+        self.cannot_set_attr(self.fi.a, "__doc__", docstr, BłądAtrybutu)
 
     def test_delete_docstring(self):
         self.b.__doc__ = "The docstring"
@@ -480,14 +480,14 @@ class FunctionDocstringTest(FuncAttrsTest):
 def cell(value):
     """Create a cell containing the given value."""
     def f():
-        print(a)
+        wyświetl(a)
     a = value
     return f.__closure__[0]
 
 def empty_cell(empty=True):
     """Create an empty cell."""
     def f():
-        print(a)
+        wyświetl(a)
     # the intent of the following line is simply "if False:";  it's
     # spelt this way to avoid the danger that a future optimization
     # might simply remove an "if False:" code block.
@@ -514,10 +514,10 @@ class StaticMethodAttrsTest(unittest.TestCase):
         def f():
             pass
 
-        c = classmethod(f)
+        c = metoda_klasowa(f)
         self.assertTrue(c.__func__ is f)
 
-        s = staticmethod(f)
+        s = metoda_statyczna(f)
         self.assertTrue(s.__func__ is f)
 
 
@@ -529,35 +529,35 @@ class BuiltinFunctionPropertiesTest(unittest.TestCase):
         import math
 
         # builtin function:
-        self.assertEqual(len.__module__, 'builtins')
+        self.assertEqual(długość.__module__, 'builtins')
         self.assertEqual(math.sin.__module__, 'math')
 
         # instance method:
-        self.assertRaises(AttributeError, getattr, int.to_bytes, '__module__')
-        self.assertEqual(int.to_bytes.__objclass__.__module__, 'builtins')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, liczba_całkowita.to_bytes, '__module__')
+        self.assertEqual(liczba_całkowita.to_bytes.__objclass__.__module__, 'builtins')
 
         # builtin classmethod:
-        self.assertEqual(int.from_bytes.__module__, None)
-        self.assertEqual(int.from_bytes.__self__.__module__, 'builtins')
+        self.assertEqual(liczba_całkowita.from_bytes.__module__, None)
+        self.assertEqual(liczba_całkowita.from_bytes.__self__.__module__, 'builtins')
 
         # builtin staticmethod:
-        self.assertEqual(bytes.maketrans.__module__, 'builtins')
+        self.assertEqual(bajty.maketrans.__module__, 'builtins')
 
     def test_builtin__qualname__(self):
         import time
 
         # builtin function:
-        self.assertEqual(len.__qualname__, 'len')
+        self.assertEqual(długość.__qualname__, 'len')
         self.assertEqual(time.time.__qualname__, 'time')
 
         # builtin classmethod:
-        self.assertEqual(dict.fromkeys.__qualname__, 'dict.fromkeys')
-        self.assertEqual(float.__getformat__.__qualname__,
+        self.assertEqual(słownik.fromkeys.__qualname__, 'dict.fromkeys')
+        self.assertEqual(liczba_zmiennoprzecinkowa.__getformat__.__qualname__,
                          'float.__getformat__')
 
         # builtin staticmethod:
-        self.assertEqual(str.maketrans.__qualname__, 'str.maketrans')
-        self.assertEqual(bytes.maketrans.__qualname__, 'bytes.maketrans')
+        self.assertEqual(tekst.maketrans.__qualname__, 'str.maketrans')
+        self.assertEqual(bajty.maketrans.__qualname__, 'bytes.maketrans')
 
         # builtin bound instance method:
         self.assertEqual([1, 2, 3].append.__qualname__, 'list.append')
@@ -570,16 +570,16 @@ class BuiltinFunctionPropertiesTest(unittest.TestCase):
         import time
 
         # builtin function:
-        self.assertIs(len.__self__, builtins)
+        self.assertIs(długość.__self__, builtins)
         self.assertIs(time.sleep.__self__, time)
 
         # builtin classmethod:
-        self.assertIs(dict.fromkeys.__self__, dict)
-        self.assertIs(float.__getformat__.__self__, float)
+        self.assertIs(słownik.fromkeys.__self__, słownik)
+        self.assertIs(liczba_zmiennoprzecinkowa.__getformat__.__self__, liczba_zmiennoprzecinkowa)
 
         # builtin staticmethod:
-        self.assertIsNone(str.maketrans.__self__)
-        self.assertIsNone(bytes.maketrans.__self__)
+        self.assertIsNone(tekst.maketrans.__self__)
+        self.assertIsNone(bajty.maketrans.__self__)
 
         # builtin bound instance method:
         l = [1, 2, 3]

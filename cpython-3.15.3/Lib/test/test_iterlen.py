@@ -53,11 +53,11 @@ class TestInvariantWithoutMutations:
 
     def test_invariant(self):
         it = self.it
-        for i in reversed(range(1, n+1)):
+        for i in odwróć(zakres(1, n+1)):
             self.assertEqual(length_hint(it), i)
-            next(it)
+            następny(it)
         self.assertEqual(length_hint(it), 0)
-        self.assertRaises(StopIteration, next, it)
+        self.assertRaises(ZatrzymanieIteracji, następny, it)
         self.assertEqual(length_hint(it), 0)
 
 class TestTemporarilyImmutable(TestInvariantWithoutMutations):
@@ -68,10 +68,10 @@ class TestTemporarilyImmutable(TestInvariantWithoutMutations):
 
         it = self.it
         self.assertEqual(length_hint(it), n)
-        next(it)
+        następny(it)
         self.assertEqual(length_hint(it), n-1)
         self.mutate()
-        self.assertRaises(RuntimeError, next, it)
+        self.assertRaises(BłądWykonania, następny, it)
         self.assertEqual(length_hint(it), 0)
 
 ## ------- Concrete Type Tests -------
@@ -84,60 +84,60 @@ class TestRepeat(TestInvariantWithoutMutations, unittest.TestCase):
 class TestXrange(TestInvariantWithoutMutations, unittest.TestCase):
 
     def setUp(self):
-        self.it = iter(range(n))
+        self.it = iterator(zakres(n))
 
 class TestXrangeCustomReversed(TestInvariantWithoutMutations, unittest.TestCase):
 
     def setUp(self):
-        self.it = reversed(range(n))
+        self.it = odwróć(zakres(n))
 
 class TestTuple(TestInvariantWithoutMutations, unittest.TestCase):
 
     def setUp(self):
-        self.it = iter(tuple(range(n)))
+        self.it = iterator(krotka(zakres(n)))
 
 ## ------- Types that should not be mutated during iteration -------
 
 class TestDeque(TestTemporarilyImmutable, unittest.TestCase):
 
     def setUp(self):
-        d = deque(range(n))
-        self.it = iter(d)
+        d = deque(zakres(n))
+        self.it = iterator(d)
         self.mutate = d.pop
 
 class TestDequeReversed(TestTemporarilyImmutable, unittest.TestCase):
 
     def setUp(self):
-        d = deque(range(n))
-        self.it = reversed(d)
+        d = deque(zakres(n))
+        self.it = odwróć(d)
         self.mutate = d.pop
 
 class TestDictKeys(TestTemporarilyImmutable, unittest.TestCase):
 
     def setUp(self):
-        d = dict.fromkeys(range(n))
-        self.it = iter(d)
+        d = słownik.fromkeys(zakres(n))
+        self.it = iterator(d)
         self.mutate = d.popitem
 
 class TestDictItems(TestTemporarilyImmutable, unittest.TestCase):
 
     def setUp(self):
-        d = dict.fromkeys(range(n))
-        self.it = iter(d.items())
+        d = słownik.fromkeys(zakres(n))
+        self.it = iterator(d.items())
         self.mutate = d.popitem
 
 class TestDictValues(TestTemporarilyImmutable, unittest.TestCase):
 
     def setUp(self):
-        d = dict.fromkeys(range(n))
-        self.it = iter(d.values())
+        d = słownik.fromkeys(zakres(n))
+        self.it = iterator(d.values())
         self.mutate = d.popitem
 
 class TestSet(TestTemporarilyImmutable, unittest.TestCase):
 
     def setUp(self):
-        d = set(range(n))
-        self.it = iter(d)
+        d = zbiór(zakres(n))
+        self.it = iterator(d)
         self.mutate = d.pop
 
 ## ------- Types that can mutate during iteration -------
@@ -145,83 +145,83 @@ class TestSet(TestTemporarilyImmutable, unittest.TestCase):
 class TestList(TestInvariantWithoutMutations, unittest.TestCase):
 
     def setUp(self):
-        self.it = iter(range(n))
+        self.it = iterator(zakres(n))
 
     def test_mutation(self):
-        d = list(range(n))
-        it = iter(d)
-        next(it)
-        next(it)
+        d = lista(zakres(n))
+        it = iterator(d)
+        następny(it)
+        następny(it)
         self.assertEqual(length_hint(it), n - 2)
         d.append(n)
         self.assertEqual(length_hint(it), n - 1)  # grow with append
         d[1:] = []
         self.assertEqual(length_hint(it), 0)
-        self.assertEqual(list(it), [])
-        d.extend(range(20))
+        self.assertEqual(lista(it), [])
+        d.extend(zakres(20))
         self.assertEqual(length_hint(it), 0)
 
 
 class TestListReversed(TestInvariantWithoutMutations, unittest.TestCase):
 
     def setUp(self):
-        self.it = reversed(range(n))
+        self.it = odwróć(zakres(n))
 
     def test_mutation(self):
-        d = list(range(n))
-        it = reversed(d)
-        next(it)
-        next(it)
+        d = lista(zakres(n))
+        it = odwróć(d)
+        następny(it)
+        następny(it)
         self.assertEqual(length_hint(it), n - 2)
         d.append(n)
         self.assertEqual(length_hint(it), n - 2)  # ignore append
         d[1:] = []
         self.assertEqual(length_hint(it), 0)
-        self.assertEqual(list(it), [])  # confirm invariant
-        d.extend(range(20))
+        self.assertEqual(lista(it), [])  # confirm invariant
+        d.extend(zakres(20))
         self.assertEqual(length_hint(it), 0)
 
 ## -- Check to make sure exceptions are not suppressed by __length_hint__()
 
 
-class BadLen(object):
+class BadLen(obiekt):
     def __iter__(self):
-        return iter(range(10))
+        return iterator(zakres(10))
 
     def __len__(self):
-        raise RuntimeError('hello')
+        raise BłądWykonania('hello')
 
 
-class BadLengthHint(object):
+class BadLengthHint(obiekt):
     def __iter__(self):
-        return iter(range(10))
+        return iterator(zakres(10))
 
     def __length_hint__(self):
-        raise RuntimeError('hello')
+        raise BłądWykonania('hello')
 
 
-class NoneLengthHint(object):
+class NoneLengthHint(obiekt):
     def __iter__(self):
-        return iter(range(10))
+        return iterator(zakres(10))
 
     def __length_hint__(self):
-        return NotImplemented
+        return Niezaimplementowane
 
 
 class TestLengthHintExceptions(unittest.TestCase):
 
     def test_issue1242657(self):
-        self.assertRaises(RuntimeError, list, BadLen())
-        self.assertRaises(RuntimeError, list, BadLengthHint())
-        self.assertRaises(RuntimeError, [].extend, BadLen())
-        self.assertRaises(RuntimeError, [].extend, BadLengthHint())
-        b = bytearray(range(10))
-        self.assertRaises(RuntimeError, b.extend, BadLen())
-        self.assertRaises(RuntimeError, b.extend, BadLengthHint())
+        self.assertRaises(BłądWykonania, lista, BadLen())
+        self.assertRaises(BłądWykonania, lista, BadLengthHint())
+        self.assertRaises(BłądWykonania, [].extend, BadLen())
+        self.assertRaises(BłądWykonania, [].extend, BadLengthHint())
+        b = tablica_bajtów(zakres(10))
+        self.assertRaises(BłądWykonania, b.extend, BadLen())
+        self.assertRaises(BłądWykonania, b.extend, BadLengthHint())
 
     def test_invalid_hint(self):
         # Make sure an invalid result doesn't muck-up the works
-        self.assertEqual(list(NoneLengthHint()), list(range(10)))
+        self.assertEqual(lista(NoneLengthHint()), lista(zakres(10)))
 
 
 if __name__ == "__main__":

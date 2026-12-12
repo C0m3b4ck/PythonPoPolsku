@@ -30,7 +30,7 @@ from .util import MemoryDatabaseMixin
 
 def dict_factory(cursor, row):
     d = {}
-    for idx, col in enumerate(cursor.description):
+    for idx, col in wylicz(cursor.description):
         d[col[0]] = row[idx]
     return d
 
@@ -60,7 +60,7 @@ class ConnectionFactoryTests(unittest.TestCase):
         class Factory(sqlite.Connection):
             def __init__(self, *args, **kwargs):
                 kwargs["isolation_level"] = None
-                super(Factory, self).__init__(*args, **kwargs)
+                nadklasa(Factory, self).__init__(*args, **kwargs)
 
         with memory_database(factory=Factory) as con:
             self.assertIsNone(con.isolation_level)
@@ -69,9 +69,9 @@ class ConnectionFactoryTests(unittest.TestCase):
     def test_connection_factory_as_positional_arg(self):
         class Factory(sqlite.Connection):
             def __init__(self, *args, **kwargs):
-                super(Factory, self).__init__(*args, **kwargs)
+                nadklasa(Factory, self).__init__(*args, **kwargs)
 
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 r'connect\(\) takes at most 1 positional arguments'):
             memory_database(5.0, 0, None, True, Factory)
 
@@ -88,11 +88,11 @@ class CursorFactoryTests(MemoryDatabaseMixin, unittest.TestCase):
 
     def test_invalid_factory(self):
         # not a callable at all
-        self.assertRaises(TypeError, self.con.cursor, None)
+        self.assertRaises(BłądTypu, self.con.cursor, None)
         # invalid callable with not exact one argument
-        self.assertRaises(TypeError, self.con.cursor, lambda: None)
+        self.assertRaises(BłądTypu, self.con.cursor, lambda: None)
         # invalid callable returning non-cursor
-        self.assertRaises(TypeError, self.con.cursor, lambda con: None)
+        self.assertRaises(BłądTypu, self.con.cursor, lambda con: None)
 
 
 class RowFactoryTestsBackwardsCompat(MemoryDatabaseMixin, unittest.TestCase):
@@ -101,20 +101,20 @@ class RowFactoryTestsBackwardsCompat(MemoryDatabaseMixin, unittest.TestCase):
         cur = self.con.cursor(factory=MyCursor)
         cur.execute("select 4+5 as foo")
         row = cur.fetchone()
-        self.assertIsInstance(row, dict)
+        self.assertIsInstance(row, słownik)
         cur.close()
 
 
 class RowFactoryTests(MemoryDatabaseMixin, unittest.TestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.con.row_factory = sqlite.Row
 
     def test_custom_factory(self):
-        self.con.row_factory = lambda cur, row: list(row)
+        self.con.row_factory = lambda cur, row: lista(row)
         row = self.con.execute("select 1, 2").fetchone()
-        self.assertIsInstance(row, list)
+        self.assertIsInstance(row, lista)
 
     def test_sqlite_row_index(self):
         row = self.con.execute("select 1 as a_1, 2 as b").fetchone()
@@ -131,45 +131,45 @@ class RowFactoryTests(MemoryDatabaseMixin, unittest.TestCase):
         self.assertEqual(row[-1], 2, "by index: wrong result for column -1")
         self.assertEqual(row[-2], 1, "by index: wrong result for column -2")
 
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             row['c']
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             row['a_\x11']
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             row['a\x7f1']
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             row[2]
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             row[-3]
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             row[2**1000]
-        with self.assertRaises(IndexError):
-            row[complex()]  # index must be int or string
+        with self.assertRaises(BłądIndeksu):
+            row[liczba_zespolona()]  # index must be int or string
 
     def test_delete_connection_row_factory(self):
         # gh-149738: deleting row_factory should raise an exception
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del self.con.row_factory
 
     def test_delete_connection_text_factory(self):
         # gh-149738: deleting text_factory should raise an exception
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del self.con.text_factory
 
     def test_delete_cursor_row_factory(self):
         # gh-149738: deleting row_factory should raise an exception
         cur = self.con.cursor()
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del cur.row_factory
         # Executing a query here should succeed.
-        self.assertEqual(tuple(cur.execute("select 1").fetchone()), (1,))
+        self.assertEqual(krotka(cur.execute("select 1").fetchone()), (1,))
 
     def test_sqlite_row_index_unicode(self):
         row = self.con.execute("select 1 as \xff").fetchone()
         self.assertEqual(row["\xff"], 1)
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             row['\u0178']
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             row['\xdf']
 
     def test_sqlite_row_slice(self):
@@ -204,13 +204,13 @@ class RowFactoryTests(MemoryDatabaseMixin, unittest.TestCase):
     def test_sqlite_row_as_tuple(self):
         # Checks if the row object can be converted to a tuple.
         row = self.con.execute("select 1 as a, 2 as b").fetchone()
-        t = tuple(row)
+        t = krotka(row)
         self.assertEqual(t, (row['a'], row['b']))
 
     def test_sqlite_row_as_dict(self):
         # Checks if the row object can be correctly converted to a dictionary.
         row = self.con.execute("select 1 as a, 2 as b").fetchone()
-        d = dict(row)
+        d = słownik(row)
         self.assertEqual(d["a"], row["a"])
         self.assertEqual(d["b"], row["b"])
 
@@ -227,25 +227,25 @@ class RowFactoryTests(MemoryDatabaseMixin, unittest.TestCase):
         self.assertFalse(row_1 == row_3)
         self.assertFalse(row_1 == row_4)
         self.assertFalse(row_1 == row_5)
-        self.assertFalse(row_1 == object())
+        self.assertFalse(row_1 == obiekt())
 
         self.assertFalse(row_1 != row_1)
         self.assertFalse(row_1 != row_2)
         self.assertTrue(row_1 != row_3)
         self.assertTrue(row_1 != row_4)
         self.assertTrue(row_1 != row_5)
-        self.assertTrue(row_1 != object())
+        self.assertTrue(row_1 != obiekt())
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             row_1 > row_2
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             row_1 < row_2
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             row_1 >= row_2
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             row_1 <= row_2
 
-        self.assertEqual(hash(row_1), hash(row_2))
+        self.assertEqual(skrót(row_1), skrót(row_2))
 
     def test_sqlite_row_hash_unhashable(self):
         # An unhashable value must raise TypeError, not SystemError.
@@ -256,14 +256,14 @@ class RowFactoryTests(MemoryDatabaseMixin, unittest.TestCase):
             con.execute("create table t(x LST)")
             con.execute("insert into t values(?)", (b"x",))
             row = con.execute("select x from t").fetchone()
-            self.assertRaisesRegex(TypeError, "unhashable", hash, row)
+            self.assertRaisesRegex(BłądTypu, "unhashable", skrót, row)
 
     def test_sqlite_row_as_sequence(self):
         # Checks if the row object can act like a sequence.
         row = self.con.execute("select 1 as a, 2 as b").fetchone()
 
-        as_tuple = tuple(row)
-        self.assertEqual(list(reversed(row)), list(reversed(as_tuple)))
+        as_tuple = krotka(row)
+        self.assertEqual(lista(odwróć(row)), lista(odwróć(as_tuple)))
         self.assertIsInstance(row, Sequence)
 
     def test_sqlite_row_keys(self):
@@ -275,10 +275,10 @@ class RowFactoryTests(MemoryDatabaseMixin, unittest.TestCase):
         # Issue #24257: Incorrect use of PyObject_IsInstance() caused
         # segmentation fault.
         # Issue #27861: Also applies for cursor factory.
-        class FakeCursor(str):
+        class FakeCursor(tekst):
             __class__ = sqlite.Cursor
-        self.assertRaises(TypeError, self.con.cursor, FakeCursor)
-        self.assertRaises(TypeError, sqlite.Row, FakeCursor(), ())
+        self.assertRaises(BłądTypu, self.con.cursor, FakeCursor)
+        self.assertRaises(BłądTypu, sqlite.Row, FakeCursor(), ())
 
 
 class TextFactoryTests(MemoryDatabaseMixin, unittest.TestCase):
@@ -286,20 +286,20 @@ class TextFactoryTests(MemoryDatabaseMixin, unittest.TestCase):
     def test_unicode(self):
         austria = "Österreich"
         row = self.con.execute("select ?", (austria,)).fetchone()
-        self.assertEqual(type(row[0]), str, "type of row[0] must be unicode")
+        self.assertEqual(rodzaj(row[0]), tekst, "type of row[0] must be unicode")
 
     def test_string(self):
-        self.con.text_factory = bytes
+        self.con.text_factory = bajty
         austria = "Österreich"
         row = self.con.execute("select ?", (austria,)).fetchone()
-        self.assertEqual(type(row[0]), bytes, "type of row[0] must be bytes")
+        self.assertEqual(rodzaj(row[0]), bajty, "type of row[0] must be bytes")
         self.assertEqual(row[0], austria.encode("utf-8"), "column must equal original data in UTF-8")
 
     def test_custom(self):
-        self.con.text_factory = lambda x: str(x, "utf-8", "ignore")
+        self.con.text_factory = lambda x: tekst(x, "utf-8", "ignore")
         austria = "Österreich"
         row = self.con.execute("select ?", (austria,)).fetchone()
-        self.assertEqual(type(row[0]), str, "type of row[0] must be unicode")
+        self.assertEqual(rodzaj(row[0]), tekst, "type of row[0] must be unicode")
         self.assertEndsWith(row[0], "reich", "column must contain original data")
 
 
@@ -316,26 +316,26 @@ class TextFactoryTestsWithEmbeddedZeroBytes(unittest.TestCase):
     def test_string(self):
         # text_factory defaults to str
         row = self.con.execute("select value from test").fetchone()
-        self.assertIs(type(row[0]), str)
+        self.assertIs(rodzaj(row[0]), tekst)
         self.assertEqual(row[0], "a\x00b")
 
     def test_bytes(self):
-        self.con.text_factory = bytes
+        self.con.text_factory = bajty
         row = self.con.execute("select value from test").fetchone()
-        self.assertIs(type(row[0]), bytes)
+        self.assertIs(rodzaj(row[0]), bajty)
         self.assertEqual(row[0], b"a\x00b")
 
     def test_bytearray(self):
-        self.con.text_factory = bytearray
+        self.con.text_factory = tablica_bajtów
         row = self.con.execute("select value from test").fetchone()
-        self.assertIs(type(row[0]), bytearray)
+        self.assertIs(rodzaj(row[0]), tablica_bajtów)
         self.assertEqual(row[0], b"a\x00b")
 
     def test_custom(self):
         # A custom factory should receive a bytes argument
         self.con.text_factory = lambda x: x
         row = self.con.execute("select value from test").fetchone()
-        self.assertIs(type(row[0]), bytes)
+        self.assertIs(rodzaj(row[0]), bajty)
         self.assertEqual(row[0], b"a\x00b")
 
 

@@ -13,7 +13,7 @@ import time
 import unittest
 try:
     import ssl
-except ImportError:
+except BłądImportu:
     ssl = None
 
 from unittest import mock, TestCase, skipUnless
@@ -68,7 +68,7 @@ class DummyDTPHandler(asynchat.async_chat):
     def __init__(self, conn, baseclass):
         asynchat.async_chat.__init__(self, conn)
         self.baseclass = baseclass
-        self.baseclass.last_received_data = bytearray()
+        self.baseclass.last_received_data = tablica_bajtów()
         self.encoding = baseclass.encoding
 
     def handle_read(self):
@@ -90,7 +90,7 @@ class DummyDTPHandler(asynchat.async_chat):
             self.baseclass.next_data = None
         if not what:
             return self.close_when_done()
-        super(DummyDTPHandler, self).push(what.encode(self.encoding))
+        nadklasa(DummyDTPHandler, self).push(what.encode(self.encoding))
 
     def handle_error(self):
         default_error_handler()
@@ -111,7 +111,7 @@ class DummyFTPHandler(asynchat.async_chat):
         self.in_buffer = []
         self.dtp = None
         self.last_received_cmd = None
-        self.last_received_data = bytearray()
+        self.last_received_data = tablica_bajtów()
         self.next_response = ''
         self.next_data = None
         self.rest = None
@@ -139,8 +139,8 @@ class DummyFTPHandler(asynchat.async_chat):
             arg = line[space + 1:]
         else:
             arg = ""
-        if hasattr(self, 'cmd_' + cmd):
-            method = getattr(self, 'cmd_' + cmd)
+        if ma_atrybut(self, 'cmd_' + cmd):
+            method = pobierz_atrybut(self, 'cmd_' + cmd)
             method(arg)
         else:
             self.push('550 command "%s" not understood.' %cmd)
@@ -152,8 +152,8 @@ class DummyFTPHandler(asynchat.async_chat):
         asynchat.async_chat.push(self, data.encode(self.encoding) + b'\r\n')
 
     def cmd_port(self, arg):
-        addr = list(map(int, arg.split(',')))
-        ip = '%d.%d.%d.%d' %tuple(addr[:4])
+        addr = lista(przekształć(liczba_całkowita, arg.split(',')))
+        ip = '%d.%d.%d.%d' %krotka(addr[:4])
         port = (addr[4] * 256) + addr[5]
         s = socket.create_connection((ip, port), timeout=TIMEOUT)
         self.dtp = self.dtp_handler(s, baseclass=self)
@@ -171,7 +171,7 @@ class DummyFTPHandler(asynchat.async_chat):
 
     def cmd_eprt(self, arg):
         af, ip, port = arg.split(arg[0])[1:-1]
-        port = int(port)
+        port = liczba_całkowita(port)
         s = socket.create_connection((ip, port), timeout=TIMEOUT)
         self.dtp = self.dtp_handler(s, baseclass=self)
         self.push('200 active data connection established')
@@ -245,7 +245,7 @@ class DummyFTPHandler(asynchat.async_chat):
     def cmd_retr(self, arg):
         self.push('125 retr ok')
         if self.rest is not None:
-            offset = int(self.rest)
+            offset = liczba_całkowita(self.rest)
         else:
             offset = 0
         self.dtp.push(self.next_retr_data[offset:])
@@ -272,7 +272,7 @@ class DummyFTPHandler(asynchat.async_chat):
 
     def cmd_setlongretr(self, arg):
         # For testing. Next RETR will return long line.
-        self.next_retr_data = 'x' * int(arg)
+        self.next_retr_data = 'x' * liczba_całkowita(arg)
         self.push('125 setlongretr ok')
 
 
@@ -362,7 +362,7 @@ if ssl is not None:
                 elif "SSLV3_ALERT_BAD_CERTIFICATE" in err.args[1]:
                     return self.handle_close()
                 raise
-            except OSError as err:
+            except BłądSystemuOperacyjnego as err:
                 if err.args[0] == errno.ECONNABORTED:
                     return self.handle_close()
             else:
@@ -376,15 +376,15 @@ if ssl is not None:
                 if err.args[0] in (ssl.SSL_ERROR_WANT_READ,
                                    ssl.SSL_ERROR_WANT_WRITE):
                     return
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 # Any "socket error" corresponds to a SSL_ERROR_SYSCALL return
                 # from OpenSSL's SSL_shutdown(), corresponding to a
                 # closed socket condition. See also:
                 # http://www.mail-archive.com/openssl-users@openssl.org/msg60710.html
                 pass
             self._ssl_closing = False
-            if getattr(self, '_ccc', False) is False:
-                super(SSLConnection, self).close()
+            if pobierz_atrybut(self, '_ccc', False) is False:
+                nadklasa(SSLConnection, self).close()
             else:
                 pass
 
@@ -394,7 +394,7 @@ if ssl is not None:
             elif self._ssl_closing:
                 self._do_ssl_shutdown()
             else:
-                super(SSLConnection, self).handle_read_event()
+                nadklasa(SSLConnection, self).handle_read_event()
 
         def handle_write_event(self):
             if self._ssl_accepting:
@@ -402,11 +402,11 @@ if ssl is not None:
             elif self._ssl_closing:
                 self._do_ssl_shutdown()
             else:
-                super(SSLConnection, self).handle_write_event()
+                nadklasa(SSLConnection, self).handle_write_event()
 
         def send(self, data):
             try:
-                return super(SSLConnection, self).send(data)
+                return nadklasa(SSLConnection, self).send(data)
             except ssl.SSLError as err:
                 if err.args[0] in (ssl.SSL_ERROR_EOF, ssl.SSL_ERROR_ZERO_RETURN,
                                    ssl.SSL_ERROR_WANT_READ,
@@ -416,7 +416,7 @@ if ssl is not None:
 
         def recv(self, buffer_size):
             try:
-                return super(SSLConnection, self).recv(buffer_size)
+                return nadklasa(SSLConnection, self).recv(buffer_size)
             except ssl.SSLError as err:
                 if err.args[0] in (ssl.SSL_ERROR_WANT_READ,
                                    ssl.SSL_ERROR_WANT_WRITE):
@@ -430,7 +430,7 @@ if ssl is not None:
             default_error_handler()
 
         def shutdown(self):
-            if (isinstance(self.socket, ssl.SSLSocket) and
+            if (jest_instancją(self.socket, ssl.SSLSocket) and
                     self.socket._sslobj is not None):
                 self._do_ssl_shutdown()
             else:
@@ -506,21 +506,21 @@ class TestFTPClass(TestCase):
         asyncore.close_all(ignore_all=True)
 
     def check_data(self, received, expected):
-        self.assertEqual(len(received), len(expected))
+        self.assertEqual(długość(received), długość(expected))
         self.assertEqual(received, expected)
 
     def test_getwelcome(self):
         self.assertEqual(self.client.getwelcome(), '220 welcome')
 
     def test_sanitize(self):
-        self.assertEqual(self.client.sanitize('foo'), repr('foo'))
-        self.assertEqual(self.client.sanitize('pass 12345'), repr('pass *****'))
-        self.assertEqual(self.client.sanitize('PASS 12345'), repr('PASS *****'))
+        self.assertEqual(self.client.sanitize('foo'), reprezentacja('foo'))
+        self.assertEqual(self.client.sanitize('pass 12345'), reprezentacja('pass *****'))
+        self.assertEqual(self.client.sanitize('PASS 12345'), reprezentacja('PASS *****'))
 
     def test_exceptions(self):
-        self.assertRaises(ValueError, self.client.sendcmd, 'echo 40\r\n0')
-        self.assertRaises(ValueError, self.client.sendcmd, 'echo 40\n0')
-        self.assertRaises(ValueError, self.client.sendcmd, 'echo 40\r0')
+        self.assertRaises(BłądWartości, self.client.sendcmd, 'echo 40\r\n0')
+        self.assertRaises(BłądWartości, self.client.sendcmd, 'echo 40\n0')
+        self.assertRaises(BłądWartości, self.client.sendcmd, 'echo 40\r0')
         self.assertRaises(ftplib.error_temp, self.client.sendcmd, 'echo 400')
         self.assertRaises(ftplib.error_temp, self.client.sendcmd, 'echo 499')
         self.assertRaises(ftplib.error_perm, self.client.sendcmd, 'echo 500')
@@ -529,8 +529,8 @@ class TestFTPClass(TestCase):
 
     def test_all_errors(self):
         exceptions = (ftplib.error_reply, ftplib.error_temp, ftplib.error_perm,
-                      ftplib.error_proto, ftplib.Error, OSError,
-                      EOFError)
+                      ftplib.error_proto, ftplib.Error, BłądSystemuOperacyjnego,
+                      BłądKońcaPliku)
         for x in exceptions:
             try:
                 raise x('exception not included in all_errors set')
@@ -628,7 +628,7 @@ class TestFTPClass(TestCase):
         for r in (30, '30'):
             f.seek(0)
             self.client.storbinary('stor', f, rest=r)
-            self.assertEqual(self.server.handler_instance.rest, str(r))
+            self.assertEqual(self.server.handler_instance.rest, tekst(r))
 
     def test_storlines(self):
         data = RETR_DATA.replace('\r\n', '\n').encode(self.client.encoding)
@@ -644,8 +644,8 @@ class TestFTPClass(TestCase):
 
         f = io.StringIO(RETR_DATA.replace('\r\n', '\n'))
         # storlines() expects a binary file, not a text file
-        with warnings_helper.check_warnings(('', BytesWarning), quiet=True):
-            self.assertRaises(TypeError, self.client.storlines, 'stor foo', f)
+        with warnings_helper.check_warnings(('', OstrzeżenieBajtów), quiet=True):
+            self.assertRaises(BłądTypu, self.client.storlines, 'stor foo', f)
 
     def test_nlst(self):
         self.client.nlst()
@@ -657,14 +657,14 @@ class TestFTPClass(TestCase):
         self.assertEqual(''.join(l), LIST_DATA.replace('\r\n', ''))
 
     def test_mlsd(self):
-        list(self.client.mlsd())
-        list(self.client.mlsd(path='/'))
-        list(self.client.mlsd(path='/', facts=['size', 'type']))
+        lista(self.client.mlsd())
+        lista(self.client.mlsd(path='/'))
+        lista(self.client.mlsd(path='/', facts=['size', 'type']))
 
-        ls = list(self.client.mlsd())
+        ls = lista(self.client.mlsd())
         for name, facts in ls:
-            self.assertIsInstance(name, str)
-            self.assertIsInstance(facts, dict)
+            self.assertIsInstance(name, tekst)
+            self.assertIsInstance(facts, słownik)
             self.assertTrue(name)
             self.assertIn('type', facts)
             self.assertIn('perm', facts)
@@ -679,7 +679,7 @@ class TestFTPClass(TestCase):
             unique = 'unique' if unique is None else unique
             name = 'name' if name is None else name
             set_data(line)
-            _name, facts = next(self.client.mlsd())
+            _name, facts = następny(self.client.mlsd())
             self.assertEqual(_name, name)
             self.assertEqual(facts['type'], type)
             self.assertEqual(facts['perm'], perm)
@@ -704,12 +704,12 @@ class TestFTPClass(TestCase):
         test_entry('type=type;perm=perm;unique=unique; ;;;;\r\n', name=";;;;")
         # case sensitiveness
         set_data('Type=type;TyPe=perm;UNIQUE=unique; name\r\n')
-        _name, facts = next(self.client.mlsd())
+        _name, facts = następny(self.client.mlsd())
         for x in facts:
             self.assertTrue(x.islower())
         # no data (directory empty)
         set_data('')
-        self.assertRaises(StopIteration, next, self.client.mlsd())
+        self.assertRaises(ZatrzymanieIteracji, następny, self.client.mlsd())
         set_data('')
         for x in self.client.mlsd():
             self.fail("unexpected data %s" % x)
@@ -755,7 +755,7 @@ class TestFTPClass(TestCase):
                 return False
             try:
                 self.client.sendcmd('noop')
-            except (OSError, EOFError):
+            except (BłądSystemuOperacyjnego, BłądKońcaPliku):
                 return False
             return True
 
@@ -783,7 +783,7 @@ class TestFTPClass(TestCase):
                 self.client.sendcmd('noop')
                 self.server.handler_instance.next_response = '550 error on quit'
         except ftplib.error_perm as err:
-            self.assertEqual(str(err), '550 error on quit')
+            self.assertEqual(tekst(err), '550 error on quit')
         else:
             self.fail('Exception not raised')
         # needed to give the threaded server some time to set the attribute
@@ -800,7 +800,7 @@ class TestFTPClass(TestCase):
                                 source_address=(HOST, port))
             self.assertEqual(self.client.sock.getsockname()[1], port)
             self.client.quit()
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             if e.errno == errno.EADDRINUSE:
                 self.skipTest("couldn't bind to port %d" % port)
             raise
@@ -811,7 +811,7 @@ class TestFTPClass(TestCase):
         try:
             with self.client.transfercmd('list') as sock:
                 self.assertEqual(sock.getsockname()[1], port)
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             if e.errno == errno.EADDRINUSE:
                 self.skipTest("couldn't bind to port %d" % port)
             raise
@@ -979,18 +979,18 @@ class TestTLS_FTPClass(TestCase):
 
     def test_auth_issued_twice(self):
         self.client.auth()
-        self.assertRaises(ValueError, self.client.auth)
+        self.assertRaises(BłądWartości, self.client.auth)
 
     def test_context(self):
         self.client.quit()
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
         ctx.check_hostname = False
         ctx.verify_mode = ssl.CERT_NONE
-        self.assertRaises(TypeError, ftplib.FTP_TLS, keyfile=CERTFILE,
+        self.assertRaises(BłądTypu, ftplib.FTP_TLS, keyfile=CERTFILE,
                           context=ctx)
-        self.assertRaises(TypeError, ftplib.FTP_TLS, certfile=CERTFILE,
+        self.assertRaises(BłądTypu, ftplib.FTP_TLS, certfile=CERTFILE,
                           context=ctx)
-        self.assertRaises(TypeError, ftplib.FTP_TLS, certfile=CERTFILE,
+        self.assertRaises(BłądTypu, ftplib.FTP_TLS, certfile=CERTFILE,
                           keyfile=CERTFILE, context=ctx)
 
         self.client = ftplib.FTP_TLS(context=ctx, timeout=TIMEOUT)
@@ -1006,11 +1006,11 @@ class TestTLS_FTPClass(TestCase):
             self.assertIsInstance(sock, ssl.SSLSocket)
 
     def test_ccc(self):
-        self.assertRaises(ValueError, self.client.ccc)
+        self.assertRaises(BłądWartości, self.client.ccc)
         self.client.login(secure=True)
         self.assertIsInstance(self.client.sock, ssl.SSLSocket)
         self.client.ccc()
-        self.assertRaises(ValueError, self.client.sock.unwrap)
+        self.assertRaises(BłądWartości, self.client.sock.unwrap)
 
     @skipUnless(False, "FIXME: bpo-32706")
     def test_check_hostname(self):
@@ -1076,7 +1076,7 @@ class TestTimeouts(TestCase):
         self.evt.set()
         try:
             conn, addr = self.sock.accept()
-        except TimeoutError:
+        except PrzekroczonoCzas:
             pass
         else:
             conn.sendall(b"1 Hola mundo\n")
@@ -1119,7 +1119,7 @@ class TestTimeouts(TestCase):
         ftp.close()
 
         # bpo-39259
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ftplib.FTP(HOST, timeout=0)
 
     def testTimeoutConnect(self):
@@ -1194,7 +1194,7 @@ class CommandLineTest(TestCase):
     def test_main_no_arguments_prints_usage(self):
         with mock.patch('sys.argv', ['ftplib']), \
              support.captured_stdout() as stdout:
-            with self.assertRaises(SystemExit) as cm:
+            with self.assertRaises(WyjścieSystemowe) as cm:
                 ftplib.test()
             self.assertEqual(cm.exception.code, 0)
         output = stdout.getvalue()
@@ -1213,7 +1213,7 @@ class CommandLineTest(TestCase):
         self.assertEqual(err, b'')
 
     @mock.patch('ftplib.FTP')
-    @mock.patch('netrc.netrc', side_effect=OSError)
+    @mock.patch('netrc.netrc', side_effect=BłądSystemuOperacyjnego)
     def test_cli_host_and_debugging(self, mock_netrc, mock_ftp_cls):
         mock_ftp = mock_ftp_cls.return_value
         with mock.patch('sys.argv', ['ftplib', '-d', '-d', 'example.com']):
@@ -1224,7 +1224,7 @@ class CommandLineTest(TestCase):
         mock_ftp.quit.assert_called_once()
 
     @mock.patch('ftplib.FTP')
-    @mock.patch('netrc.netrc', side_effect=OSError)
+    @mock.patch('netrc.netrc', side_effect=BłądSystemuOperacyjnego)
     def test_cli_commands(self, mock_netrc, mock_ftp_cls):
         mock_ftp = mock_ftp_cls.return_value
         with mock.patch('sys.argv', ['ftplib', 'example.com', '-l/pub', '-d/incoming', '-p']):
@@ -1236,7 +1236,7 @@ class CommandLineTest(TestCase):
         mock_ftp.quit.assert_called_once()
 
     @mock.patch('ftplib.FTP')
-    @mock.patch('netrc.netrc', side_effect=OSError)
+    @mock.patch('netrc.netrc', side_effect=BłądSystemuOperacyjnego)
     def test_cli_retrieve_file(self, mock_netrc, mock_ftp_cls):
         mock_ftp = mock_ftp_cls.return_value
         with mock.patch('sys.argv', ['ftplib', 'example.com', 'testfile.txt']), \
@@ -1250,7 +1250,7 @@ class CommandLineTest(TestCase):
         mock_ftp.quit.assert_called_once()
 
     @mock.patch('ftplib.FTP')
-    @mock.patch('netrc.netrc', side_effect=OSError)
+    @mock.patch('netrc.netrc', side_effect=BłądSystemuOperacyjnego)
     def test_cli_custom_rcfile_error(self, mock_netrc, mock_ftp_cls):
         with mock.patch('sys.argv', ['ftplib', '-rnonexistent.netrc', 'example.com']), \
              support.captured_stderr() as stderr:

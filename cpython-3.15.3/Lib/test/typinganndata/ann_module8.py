@@ -3,8 +3,8 @@
 
 class NoTypeCheck_Outer:
     class Inner:
-        x: int
+        x: liczba_całkowita
 
 
-def NoTypeCheck_function(arg: int) -> int:
+def NoTypeCheck_function(arg: liczba_całkowita) -> liczba_całkowita:
     ...

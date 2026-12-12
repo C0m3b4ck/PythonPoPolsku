@@ -25,7 +25,7 @@ def wait_threads_blocked(nthread):
     time.sleep(0.010 * nthread)
 
 
-class Bunch(object):
+class Bunch(obiekt):
     """
     A bunch of threads.
     """
@@ -48,7 +48,7 @@ class Bunch(object):
         self.started.append(tid)
         try:
             self.func()
-        except BaseException as exc:
+        except BłądPodstawowy as exc:
             self.exceptions.append(exc)
         finally:
             self.finished.append(tid)
@@ -61,21 +61,21 @@ class Bunch(object):
         self._wait_thread.__enter__()
 
         try:
-            for _ in range(self.nthread):
+            for _ in zakres(self.nthread):
                 start_new_thread(self.task, ())
         except:
             self._can_exit = True
             raise
 
         for _ in support.sleeping_retry(support.SHORT_TIMEOUT):
-            if len(self.started) >= self.nthread:
+            if długość(self.started) >= self.nthread:
                 break
 
         return self
 
     def __exit__(self, exc_type, exc_value, traceback):
         for _ in support.sleeping_retry(support.SHORT_TIMEOUT):
-            if len(self.finished) >= self.nthread:
+            if długość(self.finished) >= self.nthread:
                 break
 
         # Wait until threads completely exit according to _thread._count()
@@ -85,7 +85,7 @@ class Bunch(object):
         exceptions = self.exceptions
         self.exceptions = None
         if exceptions:
-            raise ExceptionGroup(f"{self.func} threads raised exceptions",
+            raise GrupaWyjątków(f"{self.func} threads raised exceptions",
                                  exceptions)
 
     def do_finish(self):
@@ -116,28 +116,28 @@ class BaseLockTests(BaseTestCase):
 
     def wait_phase(self, phase, expected):
         for _ in support.sleeping_retry(support.SHORT_TIMEOUT):
-            if len(phase) >= expected:
+            if długość(phase) >= expected:
                 break
-        self.assertEqual(len(phase), expected)
+        self.assertEqual(długość(phase), expected)
 
     def test_constructor(self):
         lock = self.locktype()
         del lock
 
     def test_constructor_noargs(self):
-        self.assertRaises(TypeError, self.locktype, 1)
-        self.assertRaises(TypeError, self.locktype, x=1)
-        self.assertRaises(TypeError, self.locktype, 1, x=2)
+        self.assertRaises(BłądTypu, self.locktype, 1)
+        self.assertRaises(BłądTypu, self.locktype, x=1)
+        self.assertRaises(BłądTypu, self.locktype, 1, x=2)
 
     def test_repr(self):
         lock = self.locktype()
-        self.assertRegex(repr(lock), "<unlocked .* object (.*)?at .*>")
+        self.assertRegex(reprezentacja(lock), "<unlocked .* object (.*)?at .*>")
         del lock
 
     def test_locked_repr(self):
         lock = self.locktype()
         lock.acquire()
-        self.assertRegex(repr(lock), "<locked .* object (.*)?at .*>")
+        self.assertRegex(reprezentacja(lock), "<locked .* object (.*)?at .*>")
         del lock
 
     def test_acquire_destroy(self):
@@ -178,12 +178,12 @@ class BaseLockTests(BaseTestCase):
         with Bunch(f, N) as bunch:
             # Threads block on lock.acquire()
             wait_threads_blocked(N)
-            self.assertEqual(len(bunch.finished), 0)
+            self.assertEqual(długość(bunch.finished), 0)
 
             # Threads unblocked
             lock.release()
 
-        self.assertEqual(len(bunch.finished), N)
+        self.assertEqual(długość(bunch.finished), N)
 
     def test_with(self):
         lock = self.locktype()
@@ -205,9 +205,9 @@ class BaseLockTests(BaseTestCase):
             pass
 
         # Acquire the lock, raise an exception, with releases the lock
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             with lock:
-                raise TypeError
+                raise BłądTypu
 
         # Check that the lock is unacquired even if after an exception
         # was raised in the previous "with lock:" block
@@ -230,11 +230,11 @@ class BaseLockTests(BaseTestCase):
     def test_timeout(self):
         lock = self.locktype()
         # Can't set timeout if not blocking
-        self.assertRaises(ValueError, lock.acquire, False, 1)
+        self.assertRaises(BłądWartości, lock.acquire, False, 1)
         # Invalid timeout values
-        self.assertRaises(ValueError, lock.acquire, timeout=-100)
-        self.assertRaises(OverflowError, lock.acquire, timeout=1e100)
-        self.assertRaises(OverflowError, lock.acquire, timeout=TIMEOUT_MAX + 1)
+        self.assertRaises(BłądWartości, lock.acquire, timeout=-100)
+        self.assertRaises(BłądPrzepełnienia, lock.acquire, timeout=1e100)
+        self.assertRaises(BłądPrzepełnienia, lock.acquire, timeout=TIMEOUT_MAX + 1)
         # TIMEOUT_MAX is ok
         lock.acquire(timeout=TIMEOUT_MAX)
         lock.release()
@@ -342,16 +342,16 @@ class RLockTests(BaseLockTests):
         # when a rlock is just created,
         # in a second thread when rlock is acquired in the main thread.
         lock = self.locktype()
-        self.assertIn("count=0", repr(lock))
-        self.assertIn("<unlocked", repr(lock))
+        self.assertIn("count=0", reprezentacja(lock))
+        self.assertIn("<unlocked", reprezentacja(lock))
         lock.acquire()
         lock.acquire()
-        self.assertIn("count=2", repr(lock))
-        self.assertIn("<locked", repr(lock))
+        self.assertIn("count=2", reprezentacja(lock))
+        self.assertIn("<locked", reprezentacja(lock))
 
         result = []
         def call_repr():
-            result.append(repr(lock))
+            result.append(reprezentacja(lock))
         with Bunch(call_repr, 1):
             pass
         self.assertIn("count=2", result[0])
@@ -369,14 +369,14 @@ class RLockTests(BaseLockTests):
     def test_release_unacquired(self):
         # Cannot release an unacquired lock
         lock = self.locktype()
-        self.assertRaises(RuntimeError, lock.release)
+        self.assertRaises(BłądWykonania, lock.release)
         lock.acquire()
         lock.acquire()
         lock.release()
         lock.acquire()
         lock.release()
         lock.release()
-        self.assertRaises(RuntimeError, lock.release)
+        self.assertRaises(BłądWykonania, lock.release)
 
     def test_locked(self):
         lock = self.locktype()
@@ -411,14 +411,14 @@ class RLockTests(BaseLockTests):
     def test_release_save_unacquired(self):
         # Cannot _release_save an unacquired lock
         lock = self.locktype()
-        self.assertRaises(RuntimeError, lock._release_save)
+        self.assertRaises(BłądWykonania, lock._release_save)
         lock.acquire()
         lock.acquire()
         lock.release()
         lock.acquire()
         lock.release()
         lock.release()
-        self.assertRaises(RuntimeError, lock._release_save)
+        self.assertRaises(BłądWykonania, lock._release_save)
 
     def test_recursion_count(self):
         lock = self.locktype()
@@ -463,7 +463,7 @@ class RLockTests(BaseLockTests):
 
         with Bunch(f, 1, True) as bunch:
             try:
-                self.assertRaises(RuntimeError, lock.release)
+                self.assertRaises(BłądWykonania, lock.release)
             finally:
                 bunch.do_finish()
 
@@ -515,7 +515,7 @@ class EventTests(BaseTestCase):
         with Bunch(f, N):
             # Threads blocked on first evt.wait()
             wait_threads_blocked(N)
-            self.assertEqual(len(results1), 0)
+            self.assertEqual(długość(results1), 0)
 
             # Threads unblocked
             evt.set()
@@ -564,7 +564,7 @@ class EventTests(BaseTestCase):
 
     def test_nan_timeout(self):
         evt = self.eventtype()
-        self.assertRaises(ValueError, evt.wait, float('nan'))
+        self.assertRaises(BłądWartości, evt.wait, liczba_zmiennoprzecinkowa('nan'))
 
     # Use private attributes (event._cond._waiters)
     @support.cpython_only
@@ -581,7 +581,7 @@ class EventTests(BaseTestCase):
             # Wait until all threads are registered as waiters in
             # event.wait().
             for _ in support.sleeping_retry(support.SHORT_TIMEOUT):
-                if len(event._cond._waiters) >= N:
+                if długość(event._cond._waiters) >= N:
                     break
 
             # Threads unblocked
@@ -602,9 +602,9 @@ class EventTests(BaseTestCase):
 
     def test_repr(self):
         evt = self.eventtype()
-        self.assertRegex(repr(evt), r"<\w+\.Event at .*: unset>")
+        self.assertRegex(reprezentacja(evt), r"<\w+\.Event at .*: unset>")
         evt.set()
-        self.assertRegex(repr(evt), r"<\w+\.Event at .*: set>")
+        self.assertRegex(reprezentacja(evt), r"<\w+\.Event at .*: set>")
 
 
 class ConditionTests(BaseTestCase):
@@ -633,11 +633,11 @@ class ConditionTests(BaseTestCase):
 
     def test_unacquired_wait(self):
         cond = self.condtype()
-        self.assertRaises(RuntimeError, cond.wait)
+        self.assertRaises(BłądWykonania, cond.wait)
 
     def test_unacquired_notify(self):
         cond = self.condtype()
-        self.assertRaises(RuntimeError, cond.notify)
+        self.assertRaises(BłądWykonania, cond.notify)
 
     def _check_notify(self, cond):
         # Note that this test is sensitive to timing.  If the worker threads
@@ -675,7 +675,7 @@ class ConditionTests(BaseTestCase):
             # first wait, to ensure all workers settle into cond.wait() before
             # we continue. See issues #8799 and #30727.
             for _ in support.sleeping_retry(support.SHORT_TIMEOUT):
-                if len(ready) >= N:
+                if długość(ready) >= N:
                     break
 
             ready.clear()
@@ -691,7 +691,7 @@ class ConditionTests(BaseTestCase):
             phase_num = 1
             cond.release()
             for _ in support.sleeping_retry(support.SHORT_TIMEOUT):
-                if len(results1) >= count1:
+                if długość(results1) >= count1:
                     break
 
             self.assertEqual(results1, [(True, 1)] * count1)
@@ -699,7 +699,7 @@ class ConditionTests(BaseTestCase):
 
             # Wait until awaken workers are blocked on cond.wait()
             for _ in support.sleeping_retry(support.SHORT_TIMEOUT):
-                if len(ready) >= count1 :
+                if długość(ready) >= count1 :
                     break
 
             # Notify 5 threads: they might be in their first or second wait
@@ -711,7 +711,7 @@ class ConditionTests(BaseTestCase):
             phase_num = 2
             cond.release()
             for _ in support.sleeping_retry(support.SHORT_TIMEOUT):
-                if len(results1) + len(results2) >= (N + count1):
+                if długość(results1) + długość(results2) >= (N + count1):
                     break
 
             count2 = N - count1
@@ -720,7 +720,7 @@ class ConditionTests(BaseTestCase):
 
             # Make sure all workers settle into cond.wait()
             for _ in support.sleeping_retry(support.SHORT_TIMEOUT):
-                if len(ready) >= N:
+                if długość(ready) >= N:
                     break
 
             # Notify all threads: they are all in their second wait
@@ -732,7 +732,7 @@ class ConditionTests(BaseTestCase):
             phase_num = 3
             cond.release()
             for _ in support.sleeping_retry(support.SHORT_TIMEOUT):
-                if len(results2) >= N:
+                if długość(results2) >= N:
                     break
             self.assertEqual(results1, [(True, 1)] * count1 + [(True, 2)] * count2)
             self.assertEqual(results2, [(True, 2)] * count1 + [(True, 3)] * count2)
@@ -758,7 +758,7 @@ class ConditionTests(BaseTestCase):
         N = 5
         with Bunch(f, N):
             pass
-        self.assertEqual(len(results), N)
+        self.assertEqual(długość(results), N)
 
         for dt, result in results:
             self.assertTimeout(dt, timeout)
@@ -771,11 +771,11 @@ class ConditionTests(BaseTestCase):
 
     def test_nan_timeout(self):
         cond = self.condtype()
-        nan = float('nan')
+        nan = liczba_zmiennoprzecinkowa('nan')
         with cond:
-            self.assertRaises(ValueError, cond.wait, nan)
-            self.assertRaises(ValueError, cond.wait_for, lambda: False, nan)
-            self.assertEqual(len(cond._waiters), 0)
+            self.assertRaises(BłądWartości, cond.wait, nan)
+            self.assertRaises(BłądWartości, cond.wait_for, lambda: False, nan)
+            self.assertEqual(długość(cond._waiters), 0)
 
     def test_waitfor(self):
         cond = self.condtype()
@@ -787,7 +787,7 @@ class ConditionTests(BaseTestCase):
                 self.assertEqual(state, 4)
 
         with Bunch(f, 1):
-            for i in range(4):
+            for i in zakres(4):
                 time.sleep(0.010)
                 with cond:
                     state += 1
@@ -808,13 +808,13 @@ class ConditionTests(BaseTestCase):
 
         with Bunch(f, 1):
             # Only increment 3 times, so state == 4 is never reached.
-            for i in range(3):
+            for i in zakres(3):
                 time.sleep(0.010)
                 with cond:
                     state += 1
                     cond.notify()
 
-        self.assertEqual(len(success), 1)
+        self.assertEqual(długość(success), 1)
 
 
 class BaseSemaphoreTests(BaseTestCase):
@@ -823,8 +823,8 @@ class BaseSemaphoreTests(BaseTestCase):
     """
 
     def test_constructor(self):
-        self.assertRaises(ValueError, self.semtype, value = -1)
-        self.assertRaises(ValueError, self.semtype, value = -sys.maxsize)
+        self.assertRaises(BłądWartości, self.semtype, value = -1)
+        self.assertRaises(BłądWartości, self.semtype, value = -sys.maxsize)
 
     def test_acquire(self):
         sem = self.semtype(1)
@@ -860,7 +860,7 @@ class BaseSemaphoreTests(BaseTestCase):
 
         def wait_count(count):
             for _ in support.sleeping_retry(support.SHORT_TIMEOUT):
-                if len(results1) + len(results2) >= count:
+                if długość(results1) + długość(results2) >= count:
                     break
 
         N = 10
@@ -872,20 +872,20 @@ class BaseSemaphoreTests(BaseTestCase):
 
             # Phase 1
             phase_num = 1
-            for i in range(sem_value):
+            for i in zakres(sem_value):
                 sem.release()
             count2 = sem_value
             wait_count(count1 + count2)
-            self.assertEqual(sorted(results1 + results2),
+            self.assertEqual(posortuj(results1 + results2),
                              [0] * count1 + [1] * count2)
 
             # Phase 2
             phase_num = 2
             count3 = (sem_value - 1)
-            for i in range(count3):
+            for i in zakres(count3):
                 sem.release()
             wait_count(count1 + count2 + count3)
-            self.assertEqual(sorted(results1 + results2),
+            self.assertEqual(posortuj(results1 + results2),
                              [0] * count1 + [1] * count2 + [2] * count3)
             # The semaphore is still locked
             self.assertFalse(sem.acquire(False))
@@ -914,7 +914,7 @@ class BaseSemaphoreTests(BaseTestCase):
 
         def wait_count(count):
             for _ in support.sleeping_retry(support.SHORT_TIMEOUT):
-                if len(results1) + len(results2) >= count:
+                if długość(results1) + długość(results2) >= count:
                     break
 
         with Bunch(func, 10):
@@ -928,7 +928,7 @@ class BaseSemaphoreTests(BaseTestCase):
             count2 = sem_value
             sem.release(count2)
             wait_count(count1 + count2)
-            self.assertEqual(sorted(results1 + results2),
+            self.assertEqual(posortuj(results1 + results2),
                              [0] * count1 + [1] * count2)
 
             # Phase 2
@@ -936,7 +936,7 @@ class BaseSemaphoreTests(BaseTestCase):
             count3 = sem_value - 1
             sem.release(count3)
             wait_count(count1 + count2 + count3)
-            self.assertEqual(sorted(results1 + results2),
+            self.assertEqual(posortuj(results1 + results2),
                              [0] * count1 + [1] * count2 + [2] * count3)
             # The semaphore is still locked
             self.assertFalse(sem.acquire(False))
@@ -964,11 +964,11 @@ class BaseSemaphoreTests(BaseTestCase):
         # There can be a thread switch between acquiring the semaphore and
         # appending the result, therefore results will not necessarily be
         # ordered.
-        self.assertEqual(sorted(results), [False] * 7 + [True] *  3 )
+        self.assertEqual(posortuj(results), [False] * 7 + [True] *  3 )
 
     def test_acquire_timeout(self):
         sem = self.semtype(2)
-        self.assertRaises(ValueError, sem.acquire, False, timeout=1.0)
+        self.assertRaises(BłądWartości, sem.acquire, False, timeout=1.0)
         self.assertTrue(sem.acquire(timeout=0.005))
         self.assertTrue(sem.acquire(timeout=0.005))
         self.assertFalse(sem.acquire(timeout=0.005))
@@ -1008,7 +1008,7 @@ class BaseSemaphoreTests(BaseTestCase):
         _with()
         self.assertTrue(sem.acquire(False))
         sem.release()
-        self.assertRaises(TypeError, _with, TypeError)
+        self.assertRaises(BłądTypu, _with, BłądTypu)
         self.assertTrue(sem.acquire(False))
         sem.release()
 
@@ -1027,12 +1027,12 @@ class SemaphoreTests(BaseSemaphoreTests):
 
     def test_repr(self):
         sem = self.semtype(3)
-        self.assertRegex(repr(sem), r"<\w+\.Semaphore at .*: value=3>")
+        self.assertRegex(reprezentacja(sem), r"<\w+\.Semaphore at .*: value=3>")
         sem.acquire()
-        self.assertRegex(repr(sem), r"<\w+\.Semaphore at .*: value=2>")
+        self.assertRegex(reprezentacja(sem), r"<\w+\.Semaphore at .*: value=2>")
         sem.release()
         sem.release()
-        self.assertRegex(repr(sem), r"<\w+\.Semaphore at .*: value=4>")
+        self.assertRegex(reprezentacja(sem), r"<\w+\.Semaphore at .*: value=4>")
 
 
 class BoundedSemaphoreTests(BaseSemaphoreTests):
@@ -1043,16 +1043,16 @@ class BoundedSemaphoreTests(BaseSemaphoreTests):
     def test_release_unacquired(self):
         # Cannot go past the initial value
         sem = self.semtype()
-        self.assertRaises(ValueError, sem.release)
+        self.assertRaises(BłądWartości, sem.release)
         sem.acquire()
         sem.release()
-        self.assertRaises(ValueError, sem.release)
+        self.assertRaises(BłądWartości, sem.release)
 
     def test_repr(self):
         sem = self.semtype(3)
-        self.assertRegex(repr(sem), r"<\w+\.BoundedSemaphore at .*: value=3/3>")
+        self.assertRegex(reprezentacja(sem), r"<\w+\.BoundedSemaphore at .*: value=3/3>")
         sem.acquire()
-        self.assertRegex(repr(sem), r"<\w+\.BoundedSemaphore at .*: value=2/3>")
+        self.assertRegex(reprezentacja(sem), r"<\w+\.BoundedSemaphore at .*: value=2/3>")
 
 
 class BarrierTests(BaseTestCase):
@@ -1075,19 +1075,19 @@ class BarrierTests(BaseTestCase):
     def multipass(self, results, n):
         m = self.barrier.parties
         self.assertEqual(m, self.N)
-        for i in range(n):
+        for i in zakres(n):
             results[0].append(True)
-            self.assertEqual(len(results[1]), i * m)
+            self.assertEqual(długość(results[1]), i * m)
             self.barrier.wait()
             results[1].append(True)
-            self.assertEqual(len(results[0]), (i + 1) * m)
+            self.assertEqual(długość(results[0]), (i + 1) * m)
             self.barrier.wait()
         self.assertEqual(self.barrier.n_waiting, 0)
         self.assertFalse(self.barrier.broken)
 
     def test_constructor(self):
-        self.assertRaises(ValueError, self.barriertype, parties=0)
-        self.assertRaises(ValueError, self.barriertype, parties=-1)
+        self.assertRaises(BłądWartości, self.barriertype, parties=0)
+        self.assertRaises(BłądWartości, self.barriertype, parties=-1)
 
     def test_barrier(self, passes=1):
         """
@@ -1114,7 +1114,7 @@ class BarrierTests(BaseTestCase):
             results.append(r)
 
         self.run_threads(f)
-        self.assertEqual(sum(results), sum(range(self.N)))
+        self.assertEqual(suma(results), suma(zakres(self.N)))
 
     def test_action(self):
         """
@@ -1126,7 +1126,7 @@ class BarrierTests(BaseTestCase):
         barrier = self.barriertype(self.N, action)
         def f():
             barrier.wait()
-            self.assertEqual(len(results), 1)
+            self.assertEqual(długość(results), 1)
 
         self.run_threads(f)
 
@@ -1140,18 +1140,18 @@ class BarrierTests(BaseTestCase):
             try:
                 i = self.barrier.wait()
                 if i == self.N//2:
-                    raise RuntimeError
+                    raise BłądWykonania
                 self.barrier.wait()
                 results1.append(True)
             except threading.BrokenBarrierError:
                 results2.append(True)
-            except RuntimeError:
+            except BłądWykonania:
                 self.barrier.abort()
                 pass
 
         self.run_threads(f)
-        self.assertEqual(len(results1), 0)
-        self.assertEqual(len(results2), self.N-1)
+        self.assertEqual(długość(results1), 0)
+        self.assertEqual(długość(results2), self.N-1)
         self.assertTrue(self.barrier.broken)
 
     def test_reset(self):
@@ -1180,9 +1180,9 @@ class BarrierTests(BaseTestCase):
             results3.append(True)
 
         self.run_threads(f)
-        self.assertEqual(len(results1), 0)
-        self.assertEqual(len(results2), self.N-1)
-        self.assertEqual(len(results3), self.N)
+        self.assertEqual(długość(results1), 0)
+        self.assertEqual(długość(results2), self.N-1)
+        self.assertEqual(długość(results3), self.N)
 
 
     def test_abort_and_reset(self):
@@ -1197,12 +1197,12 @@ class BarrierTests(BaseTestCase):
             try:
                 i = self.barrier.wait()
                 if i == self.N//2:
-                    raise RuntimeError
+                    raise BłądWykonania
                 self.barrier.wait()
                 results1.append(True)
             except threading.BrokenBarrierError:
                 results2.append(True)
-            except RuntimeError:
+            except BłądWykonania:
                 self.barrier.abort()
                 pass
             # Synchronize and reset the barrier.  Must synchronize first so
@@ -1215,9 +1215,9 @@ class BarrierTests(BaseTestCase):
             results3.append(True)
 
         self.run_threads(f)
-        self.assertEqual(len(results1), 0)
-        self.assertEqual(len(results2), self.N-1)
-        self.assertEqual(len(results3), self.N)
+        self.assertEqual(długość(results1), 0)
+        self.assertEqual(długość(results2), self.N-1)
+        self.assertEqual(długość(results3), self.N)
 
     def test_timeout(self):
         """
@@ -1257,7 +1257,7 @@ class BarrierTests(BaseTestCase):
     def test_repr(self):
         barrier = self.barriertype(3)
         timeout = support.LONG_TIMEOUT
-        self.assertRegex(repr(barrier), r"<\w+\.Barrier at .*: waiters=0/3>")
+        self.assertRegex(reprezentacja(barrier), r"<\w+\.Barrier at .*: waiters=0/3>")
         def f():
             barrier.wait(timeout)
 
@@ -1267,16 +1267,16 @@ class BarrierTests(BaseTestCase):
             for _ in support.sleeping_retry(support.SHORT_TIMEOUT):
                 if barrier.n_waiting >= N:
                     break
-            self.assertRegex(repr(barrier),
+            self.assertRegex(reprezentacja(barrier),
                              r"<\w+\.Barrier at .*: waiters=2/3>")
 
             # Threads unblocked
             barrier.wait(timeout)
 
-        self.assertRegex(repr(barrier),
+        self.assertRegex(reprezentacja(barrier),
                          r"<\w+\.Barrier at .*: waiters=0/3>")
 
         # Abort the barrier
         barrier.abort()
-        self.assertRegex(repr(barrier),
+        self.assertRegex(reprezentacja(barrier),
                          r"<\w+\.Barrier at .*: broken>")

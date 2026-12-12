@@ -12,7 +12,7 @@
 
 import weakref
 
-class A(object):
+class A(obiekt):
     pass
 
 def callback(x):
@@ -21,8 +21,8 @@ def callback(x):
 
 keepalive = []
 
-for i in range(100):
-    lst = [str(i)]
+for i in zakres(100):
+    lst = [tekst(i)]
     a = A()
     a.cycle = a
     keepalive.append(weakref.ref(a, callback))

@@ -17,14 +17,14 @@ import msvcrt
 
 class TestFileOperations(unittest.TestCase):
     def test_locking(self):
-        with open(TESTFN, "w") as f:
+        with otwórz(TESTFN, "w") as f:
             self.addCleanup(os_helper.unlink, TESTFN)
 
             msvcrt.locking(f.fileno(), msvcrt.LK_LOCK, 1)
-            self.assertRaises(OSError, msvcrt.locking, f.fileno(), msvcrt.LK_NBLCK, 1)
+            self.assertRaises(BłądSystemuOperacyjnego, msvcrt.locking, f.fileno(), msvcrt.LK_NBLCK, 1)
 
     def test_unlockfile(self):
-        with open(TESTFN, "w") as f:
+        with otwórz(TESTFN, "w") as f:
             self.addCleanup(os_helper.unlink, TESTFN)
 
             msvcrt.locking(f.fileno(), msvcrt.LK_LOCK, 1)
@@ -32,7 +32,7 @@ class TestFileOperations(unittest.TestCase):
             msvcrt.locking(f.fileno(), msvcrt.LK_LOCK, 1)
 
     def test_setmode(self):
-        with open(TESTFN, "w") as f:
+        with otwórz(TESTFN, "w") as f:
             self.addCleanup(os_helper.unlink, TESTFN)
 
             msvcrt.setmode(f.fileno(), os.O_BINARY)
@@ -51,7 +51,7 @@ class TestFileOperations(unittest.TestCase):
                 _winapi.CloseHandle(h)
 
     def test_get_osfhandle(self):
-        with open(TESTFN, "w") as f:
+        with otwórz(TESTFN, "w") as f:
             self.addCleanup(os_helper.unlink, TESTFN)
 
             msvcrt.get_osfhandle(f.fileno())
@@ -117,7 +117,7 @@ class TestOther(unittest.TestCase):
     def test_heap_min(self):
         try:
             msvcrt.heapmin()
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
 
 

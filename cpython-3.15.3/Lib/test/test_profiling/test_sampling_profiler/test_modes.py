@@ -15,7 +15,7 @@ try:
         THREAD_STATUS_HAS_GIL,
         THREAD_STATUS_ON_CPU,
     )
-except ImportError:
+except BłądImportu:
     raise unittest.SkipTest(
         "Test only runs when _remote_debugging is available"
     )
@@ -44,7 +44,7 @@ class TestCpuModeFiltering(unittest.TestCase):
         with (
             mock.patch("sys.argv", test_args),
             mock.patch("sys.stderr", io.StringIO()) as mock_stderr,
-            self.assertRaises(SystemExit) as cm,
+            self.assertRaises(WyjścieSystemowe) as cm,
         ):
             main()
 
@@ -251,7 +251,7 @@ class TestGilModeFiltering(unittest.TestCase):
         ):
             try:
                 main()
-            except (SystemExit, OSError, RuntimeError):
+            except (WyjścieSystemowe, BłądSystemuOperacyjnego, BłądWykonania):
                 pass  # Expected due to invalid PID
 
         # Should have attempted to call sample with mode=2 (GIL mode)
@@ -312,7 +312,7 @@ class TestGilModeFiltering(unittest.TestCase):
         ):
             try:
                 main()
-            except (SystemExit, OSError, RuntimeError):
+            except (WyjścieSystemowe, BłądSystemuOperacyjnego, BłądWykonania):
                 pass  # Expected due to invalid PID
 
         # Verify all arguments were parsed correctly
@@ -404,7 +404,7 @@ cpu_thread.join()
         self.assertEqual(_parse_mode("exception"), 4)
 
         # Test invalid mode raises KeyError
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             _parse_mode("invalid")
 
 
@@ -430,7 +430,7 @@ class TestExceptionModeFiltering(unittest.TestCase):
         ):
             try:
                 main()
-            except (SystemExit, OSError, RuntimeError):
+            except (WyjścieSystemowe, BłądSystemuOperacyjnego, BłądWykonania):
                 pass  # Expected due to invalid PID
 
         # Should have attempted to call sample with mode=4 (exception mode)
@@ -491,7 +491,7 @@ class TestExceptionModeFiltering(unittest.TestCase):
         ):
             try:
                 main()
-            except (SystemExit, OSError, RuntimeError):
+            except (WyjścieSystemowe, BłądSystemuOperacyjnego, BłądWykonania):
                 pass  # Expected due to invalid PID
 
         # Verify all arguments were parsed correctly

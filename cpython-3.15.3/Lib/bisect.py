@@ -32,9 +32,9 @@ def bisect_right(a, x, lo=0, hi=None, *, key=None):
     """
 
     if lo < 0:
-        raise ValueError('lo must be non-negative')
+        raise BłądWartości('lo must be non-negative')
     if hi is None:
-        hi = len(a)
+        hi = długość(a)
     # Note, the comparison uses "<" to match the
     # __lt__() logic in list.sort() and in heapq.
     if key is None:
@@ -85,9 +85,9 @@ def bisect_left(a, x, lo=0, hi=None, *, key=None):
     """
 
     if lo < 0:
-        raise ValueError('lo must be non-negative')
+        raise BłądWartości('lo must be non-negative')
     if hi is None:
-        hi = len(a)
+        hi = długość(a)
     # Note, the comparison uses "<" to match the
     # __lt__() logic in list.sort() and in heapq.
     if key is None:
@@ -110,7 +110,7 @@ def bisect_left(a, x, lo=0, hi=None, *, key=None):
 # Overwrite above definitions with a fast C implementation
 try:
     from _bisect import *
-except ImportError:
+except BłądImportu:
     pass
 
 # Create aliases

@@ -48,7 +48,7 @@ class TextLogStream(io.TextIOWrapper):
         kwargs.setdefault("encoding", "UTF-8")
         kwargs.setdefault("errors", "backslashreplace")
 
-        super().__init__(BinaryLogStream(prio, tag, fileno), **kwargs)
+        nadklasa().__init__(BinaryLogStream(prio, tag, fileno), **kwargs)
         self._lock = RLock()
         self._pending_bytes = []
         self._pending_bytes_count = 0
@@ -57,13 +57,13 @@ class TextLogStream(io.TextIOWrapper):
         return f"<TextLogStream {self.buffer.tag!r}>"
 
     def write(self, s):
-        if not isinstance(s, str):
-            raise TypeError(
-                f"write() argument must be str, not {type(s).__name__}")
+        if not jest_instancją(s, tekst):
+            raise BłądTypu(
+                f"write() argument must be str, not {rodzaj(s).__name__}")
 
         # In case `s` is a str subclass that writes itself to stdout or stderr
         # when we call its methods, convert it to an actual str.
-        s = str.__str__(s)
+        s = tekst.__str__(s)
 
         # We want to emit one log message per line wherever possible, so split
         # the string into lines first. Note that "".splitlines() == [], so
@@ -75,17 +75,17 @@ class TextLogStream(io.TextIOWrapper):
                     line = line[MAX_CHARS_PER_WRITE:]
                     self._write_chunk(chunk)
 
-        return len(s)
+        return długość(s)
 
     # The size and behavior of TextIOWrapper's buffer is not part of its public
     # API, so we handle buffering ourselves to avoid truncation.
     def _write_chunk(self, s):
         b = s.encode(self.encoding, self.errors)
-        if self._pending_bytes_count + len(b) > MAX_BYTES_PER_WRITE:
+        if self._pending_bytes_count + długość(b) > MAX_BYTES_PER_WRITE:
             self.flush()
 
         self._pending_bytes.append(b)
-        self._pending_bytes_count += len(b)
+        self._pending_bytes_count += długość(b)
         if (
             self.write_through
             or b.endswith(b"\n")
@@ -101,7 +101,7 @@ class TextLogStream(io.TextIOWrapper):
 
     # Since this is a line-based logging system, line buffering cannot be turned
     # off, i.e. a newline always causes a flush.
-    @property
+    @właściwość
     def line_buffering(self):
         return True
 
@@ -119,18 +119,18 @@ class BinaryLogStream(io.RawIOBase):
         return True
 
     def write(self, b):
-        if type(b) is not bytes:
+        if rodzaj(b) is not bajty:
             try:
-                b = bytes(memoryview(b))
-            except TypeError:
-                raise TypeError(
-                    f"write() argument must be bytes-like, not {type(b).__name__}"
+                b = bajty(widok_pamięci(b))
+            except BłądTypu:
+                raise BłądTypu(
+                    f"write() argument must be bytes-like, not {rodzaj(b).__name__}"
                 ) from None
 
         # Writing an empty string to the stream should have no effect.
         if b:
             logcat.write(self.prio, self.tag, b)
-        return len(b)
+        return długość(b)
 
     # This is needed by the test suite --timeout option, which uses faulthandler.
     def fileno(self):
@@ -182,10 +182,10 @@ class Logcat:
 
             # If the bucket level is still below zero, the clock must have gone
             # backwards, so reset it to zero and continue.
-            self._bucket_level = max(0, min(self._bucket_level, BUCKET_SIZE))
+            self._bucket_level = maksimum(0, minimum(self._bucket_level, BUCKET_SIZE))
             self._prev_write_time = now
 
-            self._bucket_level -= PER_MESSAGE_OVERHEAD + len(tag) + len(message)
+            self._bucket_level -= PER_MESSAGE_OVERHEAD + długość(tag) + długość(message)
             if self._bucket_level < 0:
                 sleep(-self._bucket_level / MAX_BYTES_PER_SECOND)
 

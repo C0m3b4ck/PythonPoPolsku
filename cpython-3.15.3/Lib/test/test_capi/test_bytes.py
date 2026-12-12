@@ -11,7 +11,7 @@ from _testcapi import PY_SSIZE_T_MIN, PY_SSIZE_T_MAX
 
 NULL = None
 
-class BytesSubclass(bytes):
+class BytesSubclass(bajty):
     pass
 
 class BytesLike:
@@ -28,12 +28,12 @@ class CAPITest(unittest.TestCase):
         self.assertTrue(check(b'abc'))
         self.assertTrue(check(b''))
         self.assertFalse(check('abc'))
-        self.assertFalse(check(bytearray(b'abc')))
+        self.assertFalse(check(tablica_bajtów(b'abc')))
         self.assertTrue(check(BytesSubclass(b'abc')))
         self.assertFalse(check(BytesLike(b'abc')))
         self.assertFalse(check(3))
         self.assertFalse(check([]))
-        self.assertFalse(check(object()))
+        self.assertFalse(check(obiekt()))
 
         # CRASHES check(NULL)
 
@@ -43,12 +43,12 @@ class CAPITest(unittest.TestCase):
         self.assertTrue(check(b'abc'))
         self.assertTrue(check(b''))
         self.assertFalse(check('abc'))
-        self.assertFalse(check(bytearray(b'abc')))
+        self.assertFalse(check(tablica_bajtów(b'abc')))
         self.assertFalse(check(BytesSubclass(b'abc')))
         self.assertFalse(check(BytesLike(b'abc')))
         self.assertFalse(check(3))
         self.assertFalse(check([]))
-        self.assertFalse(check(object()))
+        self.assertFalse(check(obiekt()))
 
         # CRASHES check(NULL)
 
@@ -65,14 +65,14 @@ class CAPITest(unittest.TestCase):
         self.assertIs(fromstringandsize(NULL, 0), b'')
         self.assertIs(fromstringandsize(b'a', 1), b'a')
 
-        self.assertEqual(len(fromstringandsize(NULL, 3)), 3)
-        self.assertRaises((MemoryError, OverflowError),
+        self.assertEqual(długość(fromstringandsize(NULL, 3)), 3)
+        self.assertRaises((BłądPamięci, BłądPrzepełnienia),
                           fromstringandsize, NULL, PY_SSIZE_T_MAX)
 
-        self.assertRaises(SystemError, fromstringandsize, b'abc', -1)
-        self.assertRaises(SystemError, fromstringandsize, b'abc', PY_SSIZE_T_MIN)
-        self.assertRaises(SystemError, fromstringandsize, NULL, -1)
-        self.assertRaises(SystemError, fromstringandsize, NULL, PY_SSIZE_T_MIN)
+        self.assertRaises(BłądSystemowy, fromstringandsize, b'abc', -1)
+        self.assertRaises(BłądSystemowy, fromstringandsize, b'abc', PY_SSIZE_T_MIN)
+        self.assertRaises(BłądSystemowy, fromstringandsize, NULL, -1)
+        self.assertRaises(BłądSystemowy, fromstringandsize, NULL, PY_SSIZE_T_MIN)
 
     def test_fromstring(self):
         # Test PyBytes_FromString()
@@ -92,14 +92,14 @@ class CAPITest(unittest.TestCase):
 
         self.assertEqual(fromobject(b''), b'')
         self.assertEqual(fromobject(b'abc'), b'abc')
-        self.assertEqual(fromobject(bytearray(b'abc')), b'abc')
+        self.assertEqual(fromobject(tablica_bajtów(b'abc')), b'abc')
         self.assertEqual(fromobject(BytesSubclass(b'abc')), b'abc')
         self.assertEqual(fromobject([97, 98, 99]), b'abc')
-        self.assertRaises(TypeError, fromobject, 3)
-        self.assertRaises(TypeError, fromobject, BytesLike(b'abc'))
-        self.assertRaises(TypeError, fromobject, 'abc')
-        self.assertRaises(TypeError, fromobject, object())
-        self.assertRaises(SystemError, fromobject, NULL)
+        self.assertRaises(BłądTypu, fromobject, 3)
+        self.assertRaises(BłądTypu, fromobject, BytesLike(b'abc'))
+        self.assertRaises(BłądTypu, fromobject, 'abc')
+        self.assertRaises(BłądTypu, fromobject, obiekt())
+        self.assertRaises(BłądSystemowy, fromobject, NULL)
 
     def test_size(self):
         # Test PyBytes_Size()
@@ -108,9 +108,9 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(size(b''), 0)
         self.assertEqual(size(b'abc'), 3)
         self.assertEqual(size(BytesSubclass(b'abc')), 3)
-        self.assertRaises(TypeError, size, bytearray(b'abc'))
-        self.assertRaises(TypeError, size, 'abc')
-        self.assertRaises(TypeError, size, object())
+        self.assertRaises(BłądTypu, size, tablica_bajtów(b'abc'))
+        self.assertRaises(BłądTypu, size, 'abc')
+        self.assertRaises(BłądTypu, size, obiekt())
 
         # CRASHES size(NULL)
 
@@ -121,8 +121,8 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(asstring(b'abc', 4), b'abc\0')
         self.assertEqual(asstring(b'abc\0def', 8), b'abc\0def\0')
         self.assertEqual(asstring(b'', 1), b'\0')
-        self.assertRaises(TypeError, asstring, 'abc', 0)
-        self.assertRaises(TypeError, asstring, object(), 0)
+        self.assertRaises(BłądTypu, asstring, 'abc', 0)
+        self.assertRaises(BłądTypu, asstring, obiekt(), 0)
 
         # CRASHES asstring(NULL, 0)
 
@@ -135,11 +135,11 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(asstringandsize(b'abc\0def', 8), (b'abc\0def\0', 7))
         self.assertEqual(asstringandsize(b'', 1), (b'\0', 0))
         self.assertEqual(asstringandsize_null(b'abc', 4), b'abc\0')
-        self.assertRaises(ValueError, asstringandsize_null, b'abc\0def', 8)
-        self.assertRaises(TypeError, asstringandsize, 'abc', 0)
-        self.assertRaises(TypeError, asstringandsize_null, 'abc', 0)
-        self.assertRaises(TypeError, asstringandsize, object(), 0)
-        self.assertRaises(TypeError, asstringandsize_null, object(), 0)
+        self.assertRaises(BłądWartości, asstringandsize_null, b'abc\0def', 8)
+        self.assertRaises(BłądTypu, asstringandsize, 'abc', 0)
+        self.assertRaises(BłądTypu, asstringandsize_null, 'abc', 0)
+        self.assertRaises(BłądTypu, asstringandsize, obiekt(), 0)
+        self.assertRaises(BłądTypu, asstringandsize_null, obiekt(), 0)
 
         # CRASHES asstringandsize(NULL, 0)
         # CRASHES asstringandsize_null(NULL, 0)
@@ -172,33 +172,33 @@ class CAPITest(unittest.TestCase):
 
         self.assertEqual(concat(b'abc', b'def'), b'abcdef')
         self.assertEqual(concat(b'a\0b', b'c\0d'), b'a\0bc\0d')
-        self.assertEqual(concat(bytearray(b'abc'), b'def'), b'abcdef')
-        self.assertEqual(concat(b'abc', bytearray(b'def')), b'abcdef')
-        self.assertEqual(concat(bytearray(b'abc'), b''), b'abc')
-        self.assertEqual(concat(b'', bytearray(b'def')), b'def')
-        self.assertEqual(concat(memoryview(b'xabcy')[1:4], b'def'), b'abcdef')
-        self.assertEqual(concat(b'abc', memoryview(b'xdefy')[1:4]), b'abcdef')
+        self.assertEqual(concat(tablica_bajtów(b'abc'), b'def'), b'abcdef')
+        self.assertEqual(concat(b'abc', tablica_bajtów(b'def')), b'abcdef')
+        self.assertEqual(concat(tablica_bajtów(b'abc'), b''), b'abc')
+        self.assertEqual(concat(b'', tablica_bajtów(b'def')), b'def')
+        self.assertEqual(concat(widok_pamięci(b'xabcy')[1:4], b'def'), b'abcdef')
+        self.assertEqual(concat(b'abc', widok_pamięci(b'xdefy')[1:4]), b'abcdef')
         self.assertEqual(concat(b'', b''), b'')
 
         self.assertEqual(concat(b'abc', b'def', True), b'abcdef')
-        self.assertEqual(concat(b'abc', bytearray(b'def'), True), b'abcdef')
+        self.assertEqual(concat(b'abc', tablica_bajtów(b'def'), True), b'abcdef')
         # Check that it does not change the singleton
-        self.assertEqual(concat(bytes(), b'def', True), b'def')
-        self.assertEqual(len(bytes()), 0)
+        self.assertEqual(concat(bajty(), b'def', True), b'def')
+        self.assertEqual(długość(bajty()), 0)
 
-        self.assertRaises(TypeError, concat, memoryview(b'axbycz')[::2], b'def')
-        self.assertRaises(TypeError, concat, b'abc', memoryview(b'dxeyfz')[::2])
-        self.assertRaises(TypeError, concat, b'abc', 'def')
-        self.assertRaises(TypeError, concat, 'abc', b'def')
-        self.assertRaises(TypeError, concat, 'abc', 'def')
-        self.assertRaises(TypeError, concat, [], b'def')
-        self.assertRaises(TypeError, concat, b'abc', [])
-        self.assertRaises(TypeError, concat, [], [])
+        self.assertRaises(BłądTypu, concat, widok_pamięci(b'axbycz')[::2], b'def')
+        self.assertRaises(BłądTypu, concat, b'abc', widok_pamięci(b'dxeyfz')[::2])
+        self.assertRaises(BłądTypu, concat, b'abc', 'def')
+        self.assertRaises(BłądTypu, concat, 'abc', b'def')
+        self.assertRaises(BłądTypu, concat, 'abc', 'def')
+        self.assertRaises(BłądTypu, concat, [], b'def')
+        self.assertRaises(BłądTypu, concat, b'abc', [])
+        self.assertRaises(BłądTypu, concat, [], [])
 
         self.assertEqual(concat(NULL, b'def'), NULL)
         self.assertEqual(concat(b'abc', NULL), NULL)
-        self.assertEqual(concat(NULL, object()), NULL)
-        self.assertEqual(concat(object(), NULL), NULL)
+        self.assertEqual(concat(NULL, obiekt()), NULL)
+        self.assertEqual(concat(obiekt(), NULL), NULL)
 
     def test_concatanddel(self):
         """Test PyBytes_ConcatAndDel()"""
@@ -216,23 +216,23 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(decodeescape(br'\xa1\xa2'), b'\xa1\xa2')
         self.assertEqual(decodeescape(br'\2\24\241'), b'\x02\x14\xa1')
         self.assertEqual(decodeescape(b'\xa1\xa2'), b'\xa1\xa2')
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(decodeescape(br'\u4f60'), br'\u4f60')
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(decodeescape(br'\z'), br'\z')
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(decodeescape(br'\541'), b'a')
 
         for b in b'\\', br'\x', br'\xa', br'\xz', br'\xaz':
-            self.assertRaises(ValueError, decodeescape, b)
-            self.assertRaises(ValueError, decodeescape, b, 'strict')
+            self.assertRaises(BłądWartości, decodeescape, b)
+            self.assertRaises(BłądWartości, decodeescape, b, 'strict')
         self.assertEqual(decodeescape(br'x\xa', 'replace'), b'x?')
         self.assertEqual(decodeescape(br'x\xay', 'replace'), b'x?y')
         self.assertEqual(decodeescape(br'x\xa\xy', 'replace'), b'x??y')
         self.assertEqual(decodeescape(br'x\xa\xy', 'ignore'), b'xy')
-        self.assertRaises(ValueError, decodeescape, b'\\', 'spam')
-        self.assertRaises(OverflowError, decodeescape, b'abc', NULL, PY_SSIZE_T_MAX)
-        self.assertRaises(OverflowError, decodeescape, NULL, NULL, PY_SSIZE_T_MAX)
+        self.assertRaises(BłądWartości, decodeescape, b'\\', 'spam')
+        self.assertRaises(BłądPrzepełnienia, decodeescape, b'abc', NULL, PY_SSIZE_T_MAX)
+        self.assertRaises(BłądPrzepełnienia, decodeescape, NULL, NULL, PY_SSIZE_T_MAX)
 
         # INVALID decodeescape(NULL)
         # CRASHES decodeescape(b'abc', NULL, -1)
@@ -248,7 +248,7 @@ class CAPITest(unittest.TestCase):
             self.assertFalse(sys._is_immortal(result))
 
         def resize(obj, size, new, compute_hash=False):
-            old_size = len(obj)
+            old_size = długość(obj)
             result, refcnt, is_new_obj = _resize(obj, size, new,
                                                  compute_hash=compute_hash)
 
@@ -284,21 +284,21 @@ class CAPITest(unittest.TestCase):
                     self.assertEqual(resize(b'abc', 3, new, compute_hash), b'abc')
 
                     b = resize(b'abc', 4, new, compute_hash)
-                    self.assertEqual(len(b), 4)
+                    self.assertEqual(długość(b), 4)
                     self.assertEqual(b[:3], b'abc')
 
                     self.assertEqual(resize(b'a', 0, new, compute_hash), b'')
                     self.assertEqual(resize(b'a', 1, new, compute_hash), b'a')
                     b = resize(b'a', 2, new, compute_hash)
-                    self.assertEqual(len(b), 2)
+                    self.assertEqual(długość(b), 2)
                     self.assertEqual(b[:1], b'a')
 
                     self.assertEqual(resize(b'', 0, new, compute_hash), b'')
-                    self.assertEqual(len(resize(b'', 1, new, compute_hash)), 1)
-                    self.assertEqual(len(resize(b'', 2, new, compute_hash)), 2)
+                    self.assertEqual(długość(resize(b'', 1, new, compute_hash)), 1)
+                    self.assertEqual(długość(resize(b'', 2, new, compute_hash)), 2)
 
-        self.assertRaises(SystemError, resize, b'abc', -1, False)
-        self.assertRaises(SystemError, resize, bytearray(b'abc'), 3, False)
+        self.assertRaises(BłądSystemowy, resize, b'abc', -1, False)
+        self.assertRaises(BłądSystemowy, resize, tablica_bajtów(b'abc'), 3, False)
 
         # CRASHES resize(NULL, 0, False)
         # CRASHES resize(NULL, 3, False)
@@ -313,52 +313,52 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(bytes_join(b'', [b'a', b'b', b'c']), b'abc')
         self.assertEqual(bytes_join(b'-', [b'a', b'b', b'c']), b'a-b-c')
         self.assertEqual(bytes_join(b' - ', [b'a', b'b', b'c']), b'a - b - c')
-        self.assertEqual(bytes_join(b'-', [bytearray(b'abc'),
-                                           memoryview(b'def')]),
+        self.assertEqual(bytes_join(b'-', [tablica_bajtów(b'abc'),
+                                           widok_pamięci(b'def')]),
                          b'abc-def')
 
-        self.assertEqual(bytes_join(b'-', iter([b'a', b'b', b'c'])), b'a-b-c')
+        self.assertEqual(bytes_join(b'-', iterator([b'a', b'b', b'c'])), b'a-b-c')
 
         # invalid 'sep' argument
-        with self.assertRaises(TypeError):
-            bytes_join(bytearray(b'sep'), [])
-        with self.assertRaises(TypeError):
-            bytes_join(memoryview(b'sep'), [])
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
+            bytes_join(tablica_bajtów(b'sep'), [])
+        with self.assertRaises(BłądTypu):
+            bytes_join(widok_pamięci(b'sep'), [])
+        with self.assertRaises(BłądTypu):
             bytes_join('', [])  # empty Unicode string
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             bytes_join('unicode', [])
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             bytes_join(123, [])
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             self.assertEqual(bytes_join(NULL, [b'a', b'b', b'c']), b'abc')
 
         # invalid 'iterable' argument
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             bytes_join(b'', [b'bytes', 'unicode'])
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             bytes_join(b'', [b'bytes', 123])
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             bytes_join(b'', 123)
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             bytes_join(b'', NULL)
 
 
 class BaseWriterTest:
-    RESULT_TYPE = NotImplementedError
+    RESULT_TYPE = BłądNiezaimplementowania
     SMALL_BUFFER = 11  # bytes
     assert SMALL_BUFFER < _testcapi.PyBytesWriter_small_buffer
     LARGE_BUFFER = _testcapi.PyBytesWriter_small_buffer + 17  # bytes
     NEW_BYTE = b'\xff'
 
     def create_writer(self, alloc=0, string=b''):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def bytes_equal(self, result, expected):
         # Similar to assertEqual(), but check also that the result type
         # is RESULT_TYPE.
         self.assertEqual(result, expected)
-        self.assertEqual(type(result), self.RESULT_TYPE)
+        self.assertEqual(rodzaj(result), self.RESULT_TYPE)
 
     def test_create(self):
         # Test PyBytesWriter_Create()
@@ -414,13 +414,13 @@ class BaseWriterTest:
         # Error if the size is negative
         writer = self.create_writer(3, )
         writer.write(0, b'abc')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             writer.finish_with_size(-3)
 
         # Error if the requested size is larger than the allocated size
         writer = self.create_writer(3)
         writer.write(0, b'abc')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             writer.finish_with_size(4)
 
     def test_write_bytes(self):
@@ -437,19 +437,19 @@ class BaseWriterTest:
     def test_resize(self):
         # Test PyBytesWriter_Resize()
         writer = self.create_writer()
-        writer.resize(len(b'hello'))
+        writer.resize(długość(b'hello'))
         writer.write(0, b'hello')
         self.bytes_equal(writer.finish(), b'hello')
 
         writer = self.create_writer()
         writer.resize(0)  # noop
-        writer.resize(len(b'number'))
+        writer.resize(długość(b'number'))
         writer.write(0, b'number')
-        writer.resize(len(b'number='))
-        writer.write(len(b'number'), b'=')
-        writer.resize(len(b'number=123'), )
-        writer.write(len(b'number='), b'123')
-        writer.resize(len(b'number=123'))  # noop
+        writer.resize(długość(b'number='))
+        writer.write(długość(b'number'), b'=')
+        writer.resize(długość(b'number=123'), )
+        writer.write(długość(b'number='), b'123')
+        writer.resize(długość(b'number=123'))  # noop
         self.bytes_equal(writer.finish(), b'number=123')
 
         # Switch from small buffer to large buffer
@@ -475,9 +475,9 @@ class BaseWriterTest:
             with self.subTest(size=size):
                 writer = self.create_writer()
                 writer.write_bytes(b'x' * size, -1)
-                with self.assertRaisesRegex(ValueError, 'size must be >= 0'):
+                with self.assertRaisesRegex(BłądWartości, 'size must be >= 0'):
                     writer.resize(-1)
-                with self.assertRaises((MemoryError, OverflowError)):
+                with self.assertRaises((BłądPamięci, BłądPrzepełnienia)):
                     writer.resize(_testcapi.PY_SSIZE_T_MAX)
                 self.bytes_equal(writer.finish(), b'x' * size)
 
@@ -485,10 +485,10 @@ class BaseWriterTest:
     def test_resize_error(self):
         # Test PyBytesWriter_Resize() error
         init = b'x' * self.LARGE_BUFFER
-        writer = self.create_writer(len(init))
+        writer = self.create_writer(długość(init))
         writer.write(0, init)
-        size = len(init) + 100
-        with self.assertRaises(MemoryError):
+        size = długość(init) + 100
+        with self.assertRaises(BłądPamięci):
             with support.inject_memory_error_cm():
                 writer.resize(size)
         suffix = b'still working'
@@ -501,18 +501,18 @@ class BaseWriterTest:
     def test_grow(self):
         # Test PyBytesWriter_Grow()
         writer = self.create_writer(0)
-        writer.grow(len(b'number=123'))
+        writer.grow(długość(b'number=123'))
         writer.write(0, b'number=123')
         self.bytes_equal(writer.finish(), b'number=123')
 
         writer = self.create_writer()
         writer.grow(0)  # noop
-        writer.grow(len(b'number'))
+        writer.grow(długość(b'number'))
         writer.write(0, b'number')
-        writer.grow(len(b'='))
-        writer.write(len(b'number'), b'=')
-        writer.grow(len(b'123'), )
-        writer.write(len(b'number='), b'123')
+        writer.grow(długość(b'='))
+        writer.write(długość(b'number'), b'=')
+        writer.grow(długość(b'123'), )
+        writer.write(długość(b'number='), b'123')
         writer.grow(0)  # noop
         self.bytes_equal(writer.finish(), b'number=123')
 
@@ -531,9 +531,9 @@ class BaseWriterTest:
             with self.subTest(size=size):
                 writer = self.create_writer()
                 writer.write_bytes(b'x' * size, -1)
-                with self.assertRaisesRegex(ValueError, 'invalid size'):
+                with self.assertRaisesRegex(BłądWartości, 'invalid size'):
                     writer.grow(-size - 1)
-                with self.assertRaises(MemoryError):
+                with self.assertRaises(BłądPamięci):
                     writer.grow(_testcapi.PY_SSIZE_T_MAX)
                 self.bytes_equal(writer.finish(), b'x' * size)
 
@@ -541,9 +541,9 @@ class BaseWriterTest:
     def test_grow_error(self):
         # Test PyBytesWriter_Grow() error
         init = b'x' * self.LARGE_BUFFER
-        writer = self.create_writer(len(init))
+        writer = self.create_writer(długość(init))
         writer.write(0, init)
-        with self.assertRaises(MemoryError):
+        with self.assertRaises(BłądPamięci):
             with support.inject_memory_error_cm():
                 writer.grow(100)
         suffix = b'still working'
@@ -588,7 +588,7 @@ class BaseWriterTest:
     def test_format_s_memory_error(self):
         writer = self.create_writer()
         s = b'x' * self.LARGE_BUFFER
-        with self.assertRaises(MemoryError):
+        with self.assertRaises(BłądPamięci):
             _testcapi.call_with_nomemory(0, 0, writer.format_s, b's=%s', s)
         writer.write_bytes(b'after', -1)
         self.bytes_equal(writer.finish(), b'after')
@@ -625,7 +625,7 @@ class BaseWriterTest:
 
 
 class BytesWriterTest(BaseWriterTest, unittest.TestCase):
-    RESULT_TYPE = bytes
+    RESULT_TYPE = bajty
 
     def create_writer(self, size=0):
         # Test PyBytesWriter_Create()
@@ -634,7 +634,7 @@ class BytesWriterTest(BaseWriterTest, unittest.TestCase):
     # Only PyBytesWriter_Create() returns singletons
     def test_singletons(self):
         empty = b''
-        singletons = {ch: bytes((ch,)) for ch in range(256)}
+        singletons = {ch: bajty((ch,)) for ch in zakres(256)}
 
         writer = self.create_writer()
         self.assertIs(writer.finish(), empty)
@@ -642,21 +642,21 @@ class BytesWriterTest(BaseWriterTest, unittest.TestCase):
         # Large buffer
         writer = self.create_writer()
         unused_text = b'x' * self.LARGE_BUFFER
-        writer.write_bytes(unused_text, len(unused_text))
+        writer.write_bytes(unused_text, długość(unused_text))
         self.assertIs(writer.finish_with_size(0), empty)
 
         # Large buffer with resize
         writer = self.create_writer()
         unused_text = b'x' * self.LARGE_BUFFER
-        writer.write_bytes(unused_text, len(unused_text))
+        writer.write_bytes(unused_text, długość(unused_text))
         writer.resize(0)
         self.assertIs(writer.finish(), empty)
 
-        for ch in range(256):
-            byte = bytes((ch,))
+        for ch in zakres(256):
+            byte = bajty((ch,))
 
             writer = self.create_writer()
-            writer.write_bytes(byte, len(byte))
+            writer.write_bytes(byte, długość(byte))
             self.assertIs(writer.finish(), singletons[ch])
 
     def test_example_abc(self):
@@ -670,7 +670,7 @@ class BytesWriterTest(BaseWriterTest, unittest.TestCase):
 
 
 class ByteArrayWriterTest(BaseWriterTest, unittest.TestCase):
-    RESULT_TYPE = bytearray
+    RESULT_TYPE = tablica_bajtów
 
     def create_writer(self, size=0):
         # Test private _PyBytesWriter_CreateByteArray()

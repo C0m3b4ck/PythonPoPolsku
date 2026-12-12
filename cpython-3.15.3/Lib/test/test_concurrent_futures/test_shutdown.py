@@ -17,16 +17,16 @@ from .util import (
 
 def sleep_and_print(t, msg):
     time.sleep(t)
-    print(msg)
+    wyświetl(msg)
     sys.stdout.flush()
 
 
 class ExecutorShutdownTest:
     def test_run_after_shutdown(self):
         self.executor.shutdown()
-        self.assertRaises(RuntimeError,
+        self.assertRaises(BłądWykonania,
                           self.executor.submit,
-                          pow, 2, 5)
+                          potęga, 2, 5)
 
     def test_interpreter_shutdown(self):
         # Test the atexit hook for shutdown of worker threads and processes
@@ -44,7 +44,7 @@ class ExecutorShutdownTest:
                     t = {executor_type}(5, mp_context=context)
                 t.submit(sleep_and_print, 1.0, "apple")
             """.format(executor_type=self.executor_type.__name__,
-                       context=getattr(self, "ctx", "")))
+                       context=pobierz_atrybut(self, "ctx", "")))
         # Errors in atexit hooks don't change the process exit code, check
         # stderr manually.
         self.assertFalse(err)
@@ -73,7 +73,7 @@ class ExecutorShutdownTest:
                     t = {executor_type}(5, mp_context=context)
                     t.submit(id, 42).result()
             """.format(executor_type=self.executor_type.__name__,
-                       context=getattr(self, "ctx", "")))
+                       context=pobierz_atrybut(self, "ctx", "")))
         # Errors in atexit hooks don't change the process exit code, check
         # stderr manually.
         self.assertIn("RuntimeError: cannot schedule new futures", err.decode())
@@ -81,7 +81,7 @@ class ExecutorShutdownTest:
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_hang_issue12364(self):
-        fs = [self.executor.submit(time.sleep, 0.1) for _ in range(50)]
+        fs = [self.executor.submit(time.sleep, 0.1) for _ in zakres(50)]
         self.executor.shutdown()
         for f in fs:
             f.result()
@@ -89,13 +89,13 @@ class ExecutorShutdownTest:
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_cancel_futures(self):
         assert self.worker_count <= 5, "test needs few workers"
-        fs = [self.executor.submit(time.sleep, .1) for _ in range(50)]
+        fs = [self.executor.submit(time.sleep, .1) for _ in zakres(50)]
         self.executor.shutdown(cancel_futures=True)
         # We can't guarantee the exact number of cancellations, but we can
         # guarantee that *some* were cancelled. With few workers, many of
         # the submitted futures should have been cancelled.
         cancelled = [fut for fut in fs if fut.cancelled()]
-        self.assertGreater(len(cancelled), 20)
+        self.assertGreater(długość(cancelled), 20)
 
         # Ensure the other futures were able to finish.
         # Use "not fut.cancelled()" instead of "fut.done()" to include futures
@@ -108,7 +108,7 @@ class ExecutorShutdownTest:
         # Similar to the number of cancelled futures, we can't guarantee the
         # exact number that completed. But, we can guarantee that at least
         # one finished.
-        self.assertGreater(len(others), 0)
+        self.assertGreater(długość(others), 0)
 
     def test_hang_gh83386(self):
         """shutdown(wait=False) doesn't hang at exit with running futures.
@@ -129,7 +129,7 @@ class ExecutorShutdownTest:
                 t.submit(sleep_and_print, 1.0, "apple")
                 t.shutdown(wait=False)
             """.format(executor_type=self.executor_type.__name__,
-                       context=getattr(self, 'ctx', '')))
+                       context=pobierz_atrybut(self, 'ctx', '')))
         self.assertFalse(err)
         self.assertEqual(out.strip(), b"apple")
 
@@ -140,22 +140,22 @@ class ExecutorShutdownTest:
 
         See https://github.com/python/cpython/issues/94440.
         """
-        if not hasattr(signal, 'alarm'):
+        if not ma_atrybut(signal, 'alarm'):
             raise unittest.SkipTest(
                 "Tested platform does not support the alarm signal")
 
         def timeout(_signum, _frame):
-            raise RuntimeError("timed out waiting for shutdown")
+            raise BłądWykonania("timed out waiting for shutdown")
 
         kwargs = {}
-        if getattr(self, 'ctx', None):
+        if pobierz_atrybut(self, 'ctx', None):
             kwargs['mp_context'] = self.get_context()
         executor = self.executor_type(max_workers=1, **kwargs)
-        executor.submit(int).result()
+        executor.submit(liczba_całkowita).result()
         old_handler = signal.signal(signal.SIGALRM, timeout)
         try:
             signal.alarm(5)
-            executor.submit(int).cancel()
+            executor.submit(liczba_całkowita).cancel()
             executor.shutdown(wait=True)
         finally:
             signal.alarm(0)
@@ -168,10 +168,10 @@ class ThreadPoolShutdownTest(ThreadPoolMixin, ExecutorShutdownTest, BaseTestCase
             lock.acquire()
 
         sem = threading.Semaphore(0)
-        for i in range(3):
+        for i in zakres(3):
             self.executor.submit(acquire_lock, sem)
-        self.assertEqual(len(self.executor._threads), 3)
-        for i in range(3):
+        self.assertEqual(długość(self.executor._threads), 3)
+        for i in zakres(3):
             sem.release()
         self.executor.shutdown()
         for t in self.executor._threads:
@@ -181,7 +181,7 @@ class ThreadPoolShutdownTest(ThreadPoolMixin, ExecutorShutdownTest, BaseTestCase
     def test_context_manager_shutdown(self):
         with futures.ThreadPoolExecutor(max_workers=5) as e:
             executor = e
-            self.assertEqual(list(e.map(abs, range(-5, 5))),
+            self.assertEqual(lista(e.map(bezwzględna, zakres(-5, 5))),
                              [5, 4, 3, 2, 1, 0, 1, 2, 3, 4])
 
         for t in executor._threads:
@@ -190,7 +190,7 @@ class ThreadPoolShutdownTest(ThreadPoolMixin, ExecutorShutdownTest, BaseTestCase
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_del_shutdown(self):
         executor = futures.ThreadPoolExecutor(max_workers=5)
-        res = executor.map(abs, range(-5, 5))
+        res = executor.map(bezwzględna, zakres(-5, 5))
         threads = executor._threads
         del executor
 
@@ -199,14 +199,14 @@ class ThreadPoolShutdownTest(ThreadPoolMixin, ExecutorShutdownTest, BaseTestCase
 
         # Make sure the results were all computed before the
         # executor got shutdown.
-        assert all([r == abs(v) for r, v in zip(res, range(-5, 5))])
+        assert wszystkie([r == bezwzględna(v) for r, v in spakuj(res, zakres(-5, 5))])
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_shutdown_no_wait(self):
         # Ensure that the executor cleans up the threads when calling
         # shutdown with wait=False
         executor = futures.ThreadPoolExecutor(max_workers=5)
-        res = executor.map(abs, range(-5, 5))
+        res = executor.map(bezwzględna, zakres(-5, 5))
         threads = executor._threads
         executor.shutdown(wait=False)
         for t in threads:
@@ -214,13 +214,13 @@ class ThreadPoolShutdownTest(ThreadPoolMixin, ExecutorShutdownTest, BaseTestCase
 
         # Make sure the results were all computed before the
         # executor got shutdown.
-        assert all([r == abs(v) for r, v in zip(res, range(-5, 5))])
+        assert wszystkie([r == bezwzględna(v) for r, v in spakuj(res, zakres(-5, 5))])
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_thread_names_assigned(self):
         executor = futures.ThreadPoolExecutor(
             max_workers=5, thread_name_prefix='SpecialPool')
-        executor.map(abs, range(-5, 5))
+        executor.map(bezwzględna, zakres(-5, 5))
         threads = executor._threads
         del executor
         support.gc_collect()  # For PyPy or other GCs.
@@ -232,7 +232,7 @@ class ThreadPoolShutdownTest(ThreadPoolMixin, ExecutorShutdownTest, BaseTestCase
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_thread_names_default(self):
         executor = futures.ThreadPoolExecutor(max_workers=5)
-        executor.map(abs, range(-5, 5))
+        executor.map(bezwzględna, zakres(-5, 5))
         threads = executor._threads
         del executor
         support.gc_collect()  # For PyPy or other GCs.
@@ -274,10 +274,10 @@ class ProcessPoolShutdownTest(ExecutorShutdownTest):
             expected_num_processes = 3
 
         sem = mp_context.Semaphore(0)
-        for _ in range(3):
+        for _ in zakres(3):
             self.executor.submit(acquire_lock, sem)
-        self.assertEqual(len(self.executor._processes), expected_num_processes)
-        for _ in range(3):
+        self.assertEqual(długość(self.executor._processes), expected_num_processes)
+        for _ in zakres(3):
             sem.release()
         processes = self.executor._processes
         self.executor.shutdown()
@@ -290,7 +290,7 @@ class ProcessPoolShutdownTest(ExecutorShutdownTest):
         with futures.ProcessPoolExecutor(
                 max_workers=5, mp_context=self.get_context()) as e:
             processes = e._processes
-            self.assertEqual(list(e.map(abs, range(-5, 5))),
+            self.assertEqual(lista(e.map(bezwzględna, zakres(-5, 5))),
                              [5, 4, 3, 2, 1, 0, 1, 2, 3, 4])
 
         for p in processes.values():
@@ -300,7 +300,7 @@ class ProcessPoolShutdownTest(ExecutorShutdownTest):
     def test_del_shutdown(self):
         executor = futures.ProcessPoolExecutor(
                 max_workers=5, mp_context=self.get_context())
-        res = executor.map(abs, range(-5, 5))
+        res = executor.map(bezwzględna, zakres(-5, 5))
         executor_manager_thread = executor._executor_manager_thread
         processes = executor._processes
         call_queue = executor._call_queue
@@ -317,7 +317,7 @@ class ProcessPoolShutdownTest(ExecutorShutdownTest):
 
         # Make sure the results were all computed before the
         # executor got shutdown.
-        assert all([r == abs(v) for r, v in zip(res, range(-5, 5))])
+        assert wszystkie([r == bezwzględna(v) for r, v in spakuj(res, zakres(-5, 5))])
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_shutdown_no_wait(self):
@@ -325,7 +325,7 @@ class ProcessPoolShutdownTest(ExecutorShutdownTest):
         # shutdown with wait=False
         executor = futures.ProcessPoolExecutor(
                 max_workers=5, mp_context=self.get_context())
-        res = executor.map(abs, range(-5, 5))
+        res = executor.map(bezwzględna, zakres(-5, 5))
         processes = executor._processes
         call_queue = executor._call_queue
         executor_manager_thread = executor._executor_manager_thread
@@ -340,13 +340,13 @@ class ProcessPoolShutdownTest(ExecutorShutdownTest):
 
         # Make sure the results were all computed before the executor got
         # shutdown.
-        assert all([r == abs(v) for r, v in zip(res, range(-5, 5))])
+        assert wszystkie([r == bezwzględna(v) for r, v in spakuj(res, zakres(-5, 5))])
 
-    @classmethod
+    @metoda_klasowa
     def _failing_task_gh_132969(cls, n):
-        raise ValueError("failing task")
+        raise BłądWartości("failing task")
 
-    @classmethod
+    @metoda_klasowa
     def _good_task_gh_132969(cls, n):
         time.sleep(0.1 * n)
         return n
@@ -375,7 +375,7 @@ class ProcessPoolShutdownTest(ExecutorShutdownTest):
             result += f1.result()
             result += f2.result()
             result += f3.result()
-        except ValueError:
+        except BłądWartości:
             # stop processing results upon first exception
             pass
 
@@ -401,7 +401,7 @@ class ProcessPoolShutdownTest(ExecutorShutdownTest):
         self.assertEqual(result, 1)
 
 
-create_executor_tests(globals(), ProcessPoolShutdownTest,
+create_executor_tests(zmienne_globalne(), ProcessPoolShutdownTest,
                       executor_mixins=(ProcessPoolForkMixin,
                                        ProcessPoolForkserverMixin,
                                        ProcessPoolSpawnMixin))

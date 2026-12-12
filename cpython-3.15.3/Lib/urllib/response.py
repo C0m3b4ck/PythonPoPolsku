@@ -17,17 +17,17 @@ class addbase(tempfile._TemporaryFileWrapper):
     # XXX Add a method to expose the timeout on the underlying socket?
 
     def __init__(self, fp):
-        super(addbase,  self).__init__(fp, '<urllib response>', delete=False)
+        nadklasa(addbase,  self).__init__(fp, '<urllib response>', delete=False)
         # Keep reference around as this was part of the original API.
         self.fp = fp
 
     def __repr__(self):
         return '<%s at %r whose fp = %r>' % (self.__class__.__name__,
-                                             id(self), self.file)
+                                             identyfikator(self), self.file)
 
     def __enter__(self):
         if self.fp.closed:
-            raise ValueError("I/O operation on closed file")
+            raise BłądWartości("I/O operation on closed file")
         return self
 
     def __exit__(self, type, value, traceback):
@@ -38,7 +38,7 @@ class addclosehook(addbase):
     """Class to add a close hook to an open file."""
 
     def __init__(self, fp, closehook, *hookargs):
-        super(addclosehook, self).__init__(fp)
+        nadklasa(addclosehook, self).__init__(fp)
         self.closehook = closehook
         self.hookargs = hookargs
 
@@ -51,14 +51,14 @@ class addclosehook(addbase):
                 self.hookargs = None
                 closehook(*hookargs)
         finally:
-            super(addclosehook, self).close()
+            nadklasa(addclosehook, self).close()
 
 
 class addinfo(addbase):
     """class to add an info() method to an open file."""
 
     def __init__(self, fp, headers):
-        super(addinfo, self).__init__(fp)
+        nadklasa(addinfo, self).__init__(fp)
         self.headers = headers
 
     def info(self):
@@ -69,11 +69,11 @@ class addinfourl(addinfo):
     """class to add info() and geturl() methods to an open file."""
 
     def __init__(self, fp, headers, url, code=None):
-        super(addinfourl, self).__init__(fp, headers)
+        nadklasa(addinfourl, self).__init__(fp, headers)
         self.url = url
         self.code = code
 
-    @property
+    @właściwość
     def status(self):
         return self.code
 

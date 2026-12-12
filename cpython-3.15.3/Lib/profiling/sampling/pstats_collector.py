@@ -12,15 +12,15 @@ class PstatsCollector(Collector):
 
     def __init__(self, sample_interval_usec, *, skip_idle=False):
         self.result = collections.defaultdict(
-            lambda: dict(total_rec_calls=0, direct_calls=0, cumulative_calls=0)
+            lambda: słownik(total_rec_calls=0, direct_calls=0, cumulative_calls=0)
         )
         self.stats = {}
         self.sample_interval_usec = sample_interval_usec
         self.callers = collections.defaultdict(
-            lambda: collections.defaultdict(int)
+            lambda: collections.defaultdict(liczba_całkowita)
         )
         self.skip_idle = skip_idle
-        self._seen_locations = set()
+        self._seen_locations = zbiór()
 
     def _process_frames(self, frames, weight=1):
         """Process a single thread's frame stack."""
@@ -43,7 +43,7 @@ class PstatsCollector(Collector):
         self.result[top_location]["direct_calls"] += weight
 
         # Track caller-callee relationships for call graph
-        for i in range(1, len(frames)):
+        for i in zakres(1, długość(frames)):
             callee_frame = frames[i - 1]
             caller_frame = frames[i]
 
@@ -55,7 +55,7 @@ class PstatsCollector(Collector):
             self.callers[callee][caller] += weight
 
     def collect(self, stack_frames, timestamps_us=None):
-        weight = len(timestamps_us) if timestamps_us else 1
+        weight = długość(timestamps_us) if timestamps_us else 1
         for frames, _ in self._iter_stacks(stack_frames, skip_idle=self.skip_idle):
             self._process_frames(frames, weight=weight)
 
@@ -65,9 +65,9 @@ class PstatsCollector(Collector):
         return True
 
     def _dump_stats(self, file):
-        stats_with_marker = dict(self.stats)
+        stats_with_marker = słownik(self.stats)
         stats_with_marker[("__sampled__",)] = True
-        with open(file, "wb") as f:
+        with otwórz(file, "wb") as f:
             marshal.dump(stats_with_marker, f)
 
     # Needed for compatibility with pstats.Stats
@@ -78,7 +78,7 @@ class PstatsCollector(Collector):
             total = call_counts["direct_calls"] * sample_interval_sec
             cumulative_calls = call_counts["cumulative_calls"]
             cumulative = cumulative_calls * sample_interval_sec
-            callers = dict(self.callers.get(fname, {}))
+            callers = słownik(self.callers.get(fname, {}))
             self.stats[fname] = (
                 call_counts["direct_calls"],  # cc = direct calls for sample percentage
                 cumulative_calls,  # nc = cumulative calls for cumulative percentage
@@ -92,9 +92,9 @@ class PstatsCollector(Collector):
         # Create stats object
         stats = pstats.SampledStats(self).strip_dirs()
         if not stats.stats:
-            print("No samples were collected.")
+            wyświetl("No samples were collected.")
             if mode == PROFILING_MODE_CPU:
-                print("This can happen in CPU mode when all threads are idle.")
+                wyświetl("This can happen in CPU mode when all threads are idle.")
             return
 
         # Get the stats data
@@ -118,14 +118,14 @@ class PstatsCollector(Collector):
             )
 
         # Calculate total samples for percentage calculations (using direct_calls)
-        total_samples = sum(
+        total_samples = suma(
             direct_calls for _, direct_calls, _, _, _, _ in stats_list
         )
 
         # Sort based on the requested field
         sort_field = sort
         if sort_field == -1:  # stdname
-            stats_list.sort(key=lambda x: str(x[0]))
+            stats_list.sort(key=lambda x: tekst(x[0]))
         elif sort_field == 0:  # nsamples (direct samples)
             stats_list.sort(key=lambda x: x[1], reverse=True)  # direct_calls
         elif sort_field == 1:  # tottime
@@ -154,10 +154,10 @@ class PstatsCollector(Collector):
             stats_list = stats_list[:limit]
 
         # Determine the best unit for time columns based on maximum values
-        max_total_time = max(
+        max_total_time = maksimum(
             (total_time for _, _, _, total_time, _, _ in stats_list), default=0
         )
-        max_cumulative_time = max(
+        max_cumulative_time = maksimum(
             (cumulative_time for _, _, _, _, cumulative_time, _ in stats_list),
             default=0,
         )
@@ -171,15 +171,15 @@ class PstatsCollector(Collector):
         col_widths = {
             "nsamples": 15,  # "nsamples" column (inline/cumulative format)
             "sample_pct": 8,  # "sample%" column
-            "tottime": max(12, len(f"tottime ({total_time_unit})")),
+            "tottime": maksimum(12, długość(f"tottime ({total_time_unit})")),
             "cum_pct": 8,  # "cumul%" column
-            "cumtime": max(12, len(f"cumtime ({cumulative_time_unit})")),
+            "cumtime": maksimum(12, długość(f"cumtime ({cumulative_time_unit})")),
         }
 
         # Print header with colors and proper alignment
         ANSIColors = get_colors()
 
-        print(f"{ANSIColors.BOLD_BLUE}Profile Stats:{ANSIColors.RESET}")
+        wyświetl(f"{ANSIColors.BOLD_BLUE}Profile Stats:{ANSIColors.RESET}")
 
         header_nsamples = f"{ANSIColors.BOLD_BLUE}{'nsamples':>{col_widths['nsamples']}}{ANSIColors.RESET}"
         header_sample_pct = f"{ANSIColors.BOLD_BLUE}{'sample%':>{col_widths['sample_pct']}}{ANSIColors.RESET}"
@@ -190,7 +190,7 @@ class PstatsCollector(Collector):
             f"{ANSIColors.BOLD_BLUE}filename:lineno(function){ANSIColors.RESET}"
         )
 
-        print(
+        wyświetl(
             f"{header_nsamples}  {header_sample_pct}  {header_tottime}  {header_cum_pct}  {header_cumtime}  {header_filename}"
         )
 
@@ -229,28 +229,28 @@ class PstatsCollector(Collector):
             )
 
             # Print the formatted line with consistent spacing
-            print(
+            wyświetl(
                 f"{nsamples_str}  {sample_pct_str}  {tottime}  {cum_pct_str}  {cumtime}  {func_name}"
             )
 
         # Print legend
-        print(f"\n{ANSIColors.BOLD_BLUE}Legend:{ANSIColors.RESET}")
-        print(
+        wyświetl(f"\n{ANSIColors.BOLD_BLUE}Legend:{ANSIColors.RESET}")
+        wyświetl(
             f"  {ANSIColors.YELLOW}nsamples{ANSIColors.RESET}: Direct/Cumulative samples (direct executing / on call stack)"
         )
-        print(
+        wyświetl(
             f"  {ANSIColors.YELLOW}sample%{ANSIColors.RESET}: Percentage of total samples this function was directly executing"
         )
-        print(
+        wyświetl(
             f"  {ANSIColors.YELLOW}tottime{ANSIColors.RESET}: Estimated total time spent directly in this function"
         )
-        print(
+        wyświetl(
             f"  {ANSIColors.YELLOW}cumul%{ANSIColors.RESET}: Percentage of total samples when this function was on the call stack"
         )
-        print(
+        wyświetl(
             f"  {ANSIColors.YELLOW}cumtime{ANSIColors.RESET}: Estimated cumulative time (including time in called functions)"
         )
-        print(
+        wyświetl(
             f"  {ANSIColors.YELLOW}filename:lineno(function){ANSIColors.RESET}: Function location and name"
         )
 
@@ -258,7 +258,7 @@ class PstatsCollector(Collector):
         if show_summary and stats_list:
             self._print_summary(stats_list, total_samples)
 
-    @staticmethod
+    @metoda_statyczna
     def _determine_best_unit(max_value):
         """Determine the best unit (s, ms, μs) and scale factor for a maximum value."""
         if max_value >= 1.0:
@@ -266,13 +266,13 @@ class PstatsCollector(Collector):
         elif max_value >= 0.001:
             return "ms", 1000.0
         else:
-            return "μs", float(MICROSECONDS_PER_SECOND)
+            return "μs", liczba_zmiennoprzecinkowa(MICROSECONDS_PER_SECOND)
 
     def _print_summary(self, stats_list, total_samples):
         """Print summary of interesting functions."""
         ANSIColors = get_colors()
 
-        print(
+        wyświetl(
             f"\n{ANSIColors.BOLD_BLUE}Summary of Interesting Functions:{ANSIColors.RESET}"
         )
 
@@ -327,11 +327,11 @@ class PstatsCollector(Collector):
             )
 
         # Determine best units for summary metrics
-        max_total_time = max(
+        max_total_time = maksimum(
             (total_time for _, _, _, total_time, _, _ in aggregated_stats),
             default=0,
         )
-        max_cumulative_time = max(
+        max_cumulative_time = maksimum(
             (
                 cumulative_time
                 for _, _, _, _, cumulative_time, _ in aggregated_stats
@@ -354,11 +354,11 @@ class PstatsCollector(Collector):
 
         def _print_top_functions(stats_list, title, key_func, format_line, n=3):
             """Print top N functions sorted by key_func with formatted output."""
-            print(f"\n{ANSIColors.BOLD_BLUE}{title}:{ANSIColors.RESET}")
-            sorted_stats = sorted(stats_list, key=key_func, reverse=True)
+            wyświetl(f"\n{ANSIColors.BOLD_BLUE}{title}:{ANSIColors.RESET}")
+            sorted_stats = posortuj(stats_list, key=key_func, reverse=True)
             for stat in sorted_stats[:n]:
                 if line := format_line(stat):
-                    print(f"  {line}")
+                    wyświetl(f"  {line}")
 
         # Functions with highest direct/cumulative ratio (hot spots)
         def format_hotspots(stat):

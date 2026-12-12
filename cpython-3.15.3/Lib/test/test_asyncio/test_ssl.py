@@ -18,7 +18,7 @@ import unittest
 
 try:
     import ssl
-except ImportError:
+except BłądImportu:
     ssl = None
 
 from test import support
@@ -55,7 +55,7 @@ class MyBaseProto(asyncio.Protocol):
 
     def data_received(self, data):
         assert self.state == 'CONNECTED', self.state
-        self.nbytes += len(data)
+        self.nbytes += długość(data)
 
     def eof_received(self):
         assert self.state == 'CONNECTED', self.state
@@ -85,7 +85,7 @@ class TestSSL(test_utils.TestCase):
     TIMEOUT = support.LONG_TIMEOUT
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = asyncio.new_event_loop()
         self.set_event_loop(self.loop)
         self.addCleanup(self.loop.close)
@@ -97,7 +97,7 @@ class TestSSL(test_utils.TestCase):
 
         self.doCleanups()
         support.gc_collect()
-        super().tearDown()
+        nadklasa().tearDown()
 
     def tcp_server(self, server_prog, *,
                    family=socket.AF_INET,
@@ -107,7 +107,7 @@ class TestSSL(test_utils.TestCase):
                    max_clients=10):
 
         if addr is None:
-            if family == getattr(socket, "AF_UNIX", None):
+            if family == pobierz_atrybut(socket, "AF_UNIX", None):
                 with tempfile.NamedTemporaryFile() as tmp:
                     addr = tmp.name
             else:
@@ -116,15 +116,15 @@ class TestSSL(test_utils.TestCase):
         sock = socket.socket(family, socket.SOCK_STREAM)
 
         if timeout is None:
-            raise RuntimeError('timeout is required')
+            raise BłądWykonania('timeout is required')
         if timeout <= 0:
-            raise RuntimeError('only blocking sockets are supported')
+            raise BłądWykonania('only blocking sockets are supported')
         sock.settimeout(timeout)
 
         try:
             sock.bind(addr)
             sock.listen(backlog)
-        except OSError as ex:
+        except BłądSystemuOperacyjnego as ex:
             sock.close()
             raise ex
 
@@ -138,9 +138,9 @@ class TestSSL(test_utils.TestCase):
         sock = socket.socket(family, socket.SOCK_STREAM)
 
         if timeout is None:
-            raise RuntimeError('timeout is required')
+            raise BłądWykonania('timeout is required')
         if timeout <= 0:
-            raise RuntimeError('only blocking sockets are supported')
+            raise BłądWykonania('only blocking sockets are supported')
         sock.settimeout(timeout)
 
         return TestThreadedClient(
@@ -189,11 +189,11 @@ class TestSSL(test_utils.TestCase):
         return asyncio.DefaultEventLoopPolicy()
 
     async def wait_closed(self, obj):
-        if not isinstance(obj, asyncio.StreamWriter):
+        if not jest_instancją(obj, asyncio.StreamWriter):
             return
         try:
             await obj.wait_closed()
-        except (BrokenPipeError, ConnectionError):
+        except (BłądPrzerwanegoPotoku, BłądPołączenia):
             pass
 
     @support.bigmemtest(size=25, memuse=90*2**20, dry_run=False)
@@ -215,13 +215,13 @@ class TestSSL(test_utils.TestCase):
         async def handle_client(reader, writer):
             nonlocal CNT
 
-            data = await reader.readexactly(len(A_DATA))
+            data = await reader.readexactly(długość(A_DATA))
             self.assertEqual(data, A_DATA)
             writer.write(b'OK')
 
-            data = await reader.readexactly(len(B_DATA))
+            data = await reader.readexactly(długość(B_DATA))
             self.assertEqual(data, B_DATA)
-            writer.writelines([b'SP', bytearray(b'A'), memoryview(b'M')])
+            writer.writelines([b'SP', tablica_bajtów(b'A'), widok_pamięci(b'M')])
 
             await writer.drain()
             writer.close()
@@ -246,7 +246,7 @@ class TestSSL(test_utils.TestCase):
 
                     sock.close()
 
-                except Exception as ex:
+                except Wyjątek as ex:
                     self.loop.call_soon_threadsafe(fut.set_exception, ex)
                 else:
                     self.loop.call_soon_threadsafe(fut.set_result, None)
@@ -272,7 +272,7 @@ class TestSSL(test_utils.TestCase):
                 addr = srv_socks[0].getsockname()
 
                 tasks = []
-                for _ in range(TOTAL_CNT):
+                for _ in zakres(TOTAL_CNT):
                     tasks.append(test_client(addr))
 
                 await asyncio.wait_for(asyncio.gather(*tasks), TIMEOUT)
@@ -309,11 +309,11 @@ class TestSSL(test_utils.TestCase):
                 sslctx,
                 server_side=True)
 
-            data = sock.recv_all(len(A_DATA))
+            data = sock.recv_all(długość(A_DATA))
             self.assertEqual(data, A_DATA)
             sock.send(b'OK')
 
-            data = sock.recv_all(len(B_DATA))
+            data = sock.recv_all(długość(B_DATA))
             self.assertEqual(data, B_DATA)
             sock.send(b'SPAM')
 
@@ -372,7 +372,7 @@ class TestSSL(test_utils.TestCase):
                                  max_clients=TOTAL_CNT,
                                  backlog=TOTAL_CNT) as srv:
                 tasks = []
-                for _ in range(TOTAL_CNT):
+                for _ in zakres(TOTAL_CNT):
                     tasks.append(coro(srv.addr))
 
                 self.loop.run_until_complete(_gather(*tasks))
@@ -394,7 +394,7 @@ class TestSSL(test_utils.TestCase):
         def server(sock):
             try:
                 sock.recv_all(1024 * 1024)
-            except ConnectionAbortedError:
+            except BłądPrzerwanegoPołączenia:
                 pass
             finally:
                 sock.close()
@@ -413,7 +413,7 @@ class TestSSL(test_utils.TestCase):
                              backlog=1) as srv:
 
             with self.assertRaisesRegex(
-                    ConnectionAbortedError,
+                    BłądPrzerwanegoPołączenia,
                     r'SSL handshake.*is taking longer'):
 
                 self.loop.run_until_complete(client(srv.addr))
@@ -434,7 +434,7 @@ class TestSSL(test_utils.TestCase):
                     sslctx,
                     server_side=True)
                 sock.connect()
-            except (ssl.SSLError, OSError):
+            except (ssl.SSLError, BłądSystemuOperacyjnego):
                 pass
             finally:
                 sock.close()
@@ -470,7 +470,7 @@ class TestSSL(test_utils.TestCase):
             nonlocal server_side_aborted
             try:
                 sock.recv_all(1024 * 1024)
-            except ConnectionAbortedError:
+            except BłądPrzerwanegoPołączenia:
                 server_side_aborted = True
             finally:
                 sock.close()
@@ -535,7 +535,7 @@ class TestSSL(test_utils.TestCase):
                              max_clients=1,
                              backlog=1) as srv:
 
-            with self.assertRaises(ConnectionResetError):
+            with self.assertRaises(BłądZerwanegoPołączenia):
                 self.loop.run_until_complete(client(srv.addr))
 
         if connection_lost_called:
@@ -551,12 +551,12 @@ class TestSSL(test_utils.TestCase):
         proto = ssl.PROTOCOL_TLS_SERVER
         server_context = ssl.SSLContext(proto)
         server_context.load_cert_chain(test_utils.ONLYCERT, test_utils.ONLYKEY)
-        if hasattr(server_context, 'check_hostname'):
+        if ma_atrybut(server_context, 'check_hostname'):
             server_context.check_hostname = False
         server_context.verify_mode = ssl.CERT_NONE
 
         client_context = ssl.SSLContext(proto)
-        if hasattr(server_context, 'check_hostname'):
+        if ma_atrybut(server_context, 'check_hostname'):
             client_context.check_hostname = False
         client_context.verify_mode = ssl.CERT_NONE
 
@@ -566,11 +566,11 @@ class TestSSL(test_utils.TestCase):
         class MyProto(MyBaseProto):
 
             def connection_lost(self, exc):
-                super().connection_lost(exc)
+                nadklasa().connection_lost(exc)
                 loop.call_soon(loop.stop)
 
             def data_received(self, data):
-                super().data_received(data)
+                nadklasa().data_received(data)
                 self.transport.write(expected_response)
 
         lsock = socket.socket(socket.AF_INET)
@@ -592,8 +592,8 @@ class TestSSL(test_utils.TestCase):
                 csock.sendall(message)
                 response = csock.recv(99)
                 csock.close()
-            except Exception as exc:
-                print(
+            except Wyjątek as exc:
+                wyświetl(
                     "Failure in client thread in test_connect_accepted_socket",
                     exc)
 
@@ -606,7 +606,7 @@ class TestSSL(test_utils.TestCase):
 
         extras = {}
         if server_ssl:
-            extras = dict(ssl_handshake_timeout=HANDSHAKE_TIMEOUT)
+            extras = słownik(ssl_handshake_timeout=HANDSHAKE_TIMEOUT)
 
         f = loop.create_task(
             loop.connect_accepted_socket(
@@ -619,7 +619,7 @@ class TestSSL(test_utils.TestCase):
         thread.join(1)
         self.assertFalse(thread.is_alive())
         self.assertEqual(proto.state, 'CLOSED')
-        self.assertEqual(proto.nbytes, len(message))
+        self.assertEqual(proto.nbytes, długość(message))
         self.assertEqual(response, expected_response)
         tr, _ = f.result()
 
@@ -686,14 +686,14 @@ class TestSSL(test_utils.TestCase):
         def serve(sock):
             sock.settimeout(self.TIMEOUT)
 
-            data = sock.recv_all(len(HELLO_MSG))
-            self.assertEqual(len(data), len(HELLO_MSG))
+            data = sock.recv_all(długość(HELLO_MSG))
+            self.assertEqual(długość(data), długość(HELLO_MSG))
 
             sock.starttls(server_context, server_side=True)
 
             sock.sendall(b'O')
-            data = sock.recv_all(len(HELLO_MSG))
-            self.assertEqual(len(data), len(HELLO_MSG))
+            data = sock.recv_all(długość(HELLO_MSG))
+            self.assertEqual(długość(data), długość(HELLO_MSG))
 
             sock.unwrap()
             sock.close()
@@ -751,8 +751,8 @@ class TestSSL(test_utils.TestCase):
             sock.starttls(server_context, server_side=True)
 
             sock.sendall(b'O')
-            data = sock.recv_all(len(HELLO_MSG))
-            self.assertEqual(len(data), len(HELLO_MSG))
+            data = sock.recv_all(długość(HELLO_MSG))
+            self.assertEqual(długość(data), długość(HELLO_MSG))
 
             sock.unwrap()
             sock.close()
@@ -818,18 +818,18 @@ class TestSSL(test_utils.TestCase):
         def serve(sock):
             sock.settimeout(self.TIMEOUT)
 
-            data = sock.recv_all(len(HELLO_MSG))
-            self.assertEqual(len(data), len(HELLO_MSG))
+            data = sock.recv_all(długość(HELLO_MSG))
+            self.assertEqual(długość(data), długość(HELLO_MSG))
 
             sock.starttls(server_context, server_side=True)
 
             sock.sendall(b'O')
-            data = sock.recv_all(len(HELLO_MSG))
-            self.assertEqual(len(data), len(HELLO_MSG))
+            data = sock.recv_all(długość(HELLO_MSG))
+            self.assertEqual(długość(data), długość(HELLO_MSG))
 
             sock.sendall(b'2')
-            data = sock.recv_all(len(HELLO_MSG))
-            self.assertEqual(len(data), len(HELLO_MSG))
+            data = sock.recv_all(długość(HELLO_MSG))
+            self.assertEqual(długość(data), długość(HELLO_MSG))
 
             sock.unwrap()
             sock.close()
@@ -837,7 +837,7 @@ class TestSSL(test_utils.TestCase):
         class ClientProtoFirst(asyncio.BufferedProtocol):
             def __init__(self, on_data):
                 self.on_data = on_data
-                self.buf = bytearray(1)
+                self.buf = tablica_bajtów(1)
 
             def connection_made(self, tr):
                 nonlocal client_con_made_calls
@@ -848,7 +848,7 @@ class TestSSL(test_utils.TestCase):
 
             def buffer_updated(self, nsize):
                 assert nsize == 1
-                self.on_data.set_result(bytes(self.buf[:nsize]))
+                self.on_data.set_result(bajty(self.buf[:nsize]))
 
             def eof_received(self):
                 pass
@@ -911,14 +911,14 @@ class TestSSL(test_utils.TestCase):
         def serve(sock):
             sock.settimeout(self.TIMEOUT)
 
-            data = sock.recv_all(len(HELLO_MSG))
-            self.assertEqual(len(data), len(HELLO_MSG))
+            data = sock.recv_all(długość(HELLO_MSG))
+            self.assertEqual(długość(data), długość(HELLO_MSG))
 
             try:
                 self.loop.call_soon_threadsafe(
                     server_waits_on_handshake.set_result, None)
                 data = sock.recv_all(1024 * 1024)
-            except ConnectionAbortedError:
+            except BłądPrzerwanegoPołączenia:
                 pass
             finally:
                 sock.close()
@@ -973,8 +973,8 @@ class TestSSL(test_utils.TestCase):
             sock.settimeout(self.TIMEOUT)
 
             sock.connect(addr)
-            data = sock.recv_all(len(HELLO_MSG))
-            self.assertEqual(len(data), len(HELLO_MSG))
+            data = sock.recv_all(długość(HELLO_MSG))
+            self.assertEqual(długość(data), długość(HELLO_MSG))
 
             sock.starttls(client_context)
             sock.sendall(HELLO_MSG)
@@ -1062,13 +1062,13 @@ class TestSSL(test_utils.TestCase):
         async def handle_client(reader, writer):
             nonlocal CNT
 
-            data = await reader.readexactly(len(A_DATA))
+            data = await reader.readexactly(długość(A_DATA))
             self.assertEqual(data, A_DATA)
             writer.write(b'OK')
 
-            data = await reader.readexactly(len(B_DATA))
+            data = await reader.readexactly(długość(B_DATA))
             self.assertEqual(data, B_DATA)
-            writer.writelines([b'SP', bytearray(b'A'), memoryview(b'M')])
+            writer.writelines([b'SP', tablica_bajtów(b'A'), widok_pamięci(b'M')])
 
             await writer.drain()
             writer.close()
@@ -1077,7 +1077,7 @@ class TestSSL(test_utils.TestCase):
 
         class ServerProtocol(asyncio.StreamReaderProtocol):
             def connection_made(self, transport):
-                super_ = super()
+                super_ = nadklasa()
                 transport.pause_reading()
                 fut = self._loop.create_task(self._loop.start_tls(
                     transport, self, sslctx_2, server_side=True))
@@ -1085,7 +1085,7 @@ class TestSSL(test_utils.TestCase):
                 def cb(_):
                     try:
                         tr = fut.result()
-                    except Exception as ex:
+                    except Wyjątek as ex:
                         super_.connection_lost(ex)
                     else:
                         super_.connection_made(tr)
@@ -1141,7 +1141,7 @@ class TestSSL(test_utils.TestCase):
                     do(sslobj.unwrap)
                     sock.close()
 
-                except Exception as ex:
+                except Wyjątek as ex:
                     self.loop.call_soon_threadsafe(fut.set_exception, ex)
                     sock.close()
                 else:
@@ -1167,7 +1167,7 @@ class TestSSL(test_utils.TestCase):
                 addr = srv_socks[0].getsockname()
 
                 tasks = []
-                for _ in range(TOTAL_CNT):
+                for _ in zakres(TOTAL_CNT):
                     tasks.append(test_client(addr))
 
                 await asyncio.wait_for(asyncio.gather(*tasks), TIMEOUT)
@@ -1199,7 +1199,7 @@ class TestSSL(test_utils.TestCase):
                 sslctx,
                 server_side=True)
 
-            data = sock.recv_all(len(A_DATA))
+            data = sock.recv_all(długość(A_DATA))
             self.assertEqual(data, A_DATA)
             sock.send(b'OK')
 
@@ -1236,7 +1236,7 @@ class TestSSL(test_utils.TestCase):
                                  max_clients=TOTAL_CNT,
                                  backlog=TOTAL_CNT) as srv:
                 tasks = []
-                for _ in range(TOTAL_CNT):
+                for _ in zakres(TOTAL_CNT):
                     tasks.append(coro(srv.addr))
 
                 self.loop.run_until_complete(
@@ -1263,14 +1263,14 @@ class TestSSL(test_utils.TestCase):
             sock.send(b'pong')
             time.sleep(0.5)  # hopefully stuck the TCP buffer
             data = sock.recv_all(CHUNK * SIZE)
-            self.assertEqual(len(data), CHUNK * SIZE)
+            self.assertEqual(długość(data), CHUNK * SIZE)
             sock.close()
 
         def run(meth):
             def wrapper(sock):
                 try:
                     meth(sock)
-                except Exception as ex:
+                except Wyjątek as ex:
                     self.loop.call_soon_threadsafe(future.set_exception, ex)
                 else:
                     self.loop.call_soon_threadsafe(future.set_result, None)
@@ -1290,7 +1290,7 @@ class TestSSL(test_utils.TestCase):
             self.assertEqual(data, b'pong')
 
             sslprotocol.pause_writing()
-            for _ in range(SIZE):
+            for _ in zakres(SIZE):
                 writer.write(b'x' * CHUNK)
 
             writer.close()
@@ -1300,7 +1300,7 @@ class TestSSL(test_utils.TestCase):
             try:
                 data = await reader.read()
                 self.assertEqual(data, b'')
-            except ConnectionResetError:
+            except BłądZerwanegoPołączenia:
                 pass
             await future
 
@@ -1358,7 +1358,7 @@ class TestSSL(test_utils.TestCase):
             data_len = 0
             while True:
                 try:
-                    chunk = len(sslobj.read(16384))
+                    chunk = długość(sslobj.read(16384))
                     data_len += chunk
                 except ssl.SSLWantReadError:
                     incoming.write(sock.recv(16384))
@@ -1384,7 +1384,7 @@ class TestSSL(test_utils.TestCase):
 
             # should receive all data
             data = sock.recv_all(CHUNK * SIZE)
-            self.assertEqual(len(data), CHUNK * SIZE)
+            self.assertEqual(długość(data), CHUNK * SIZE)
 
             sock.close()
 
@@ -1402,13 +1402,13 @@ class TestSSL(test_utils.TestCase):
             self.assertEqual(data, b'pong')
 
             # fill write backlog in a hacky way - renegotiation won't help
-            for _ in range(SIZE):
+            for _ in zakres(SIZE):
                 writer.transport._test__append_write_backlog(b'x' * CHUNK)
 
             try:
                 data = await reader.read()
                 self.assertEqual(data, b'')
-            except (BrokenPipeError, ConnectionResetError):
+            except (BłądPrzerwanegoPotoku, BłądZerwanegoPołączenia):
                 pass
 
             await future
@@ -1420,7 +1420,7 @@ class TestSSL(test_utils.TestCase):
             def wrapper(sock):
                 try:
                     meth(sock)
-                except Exception as ex:
+                except Wyjątek as ex:
                     self.loop.call_soon_threadsafe(future.set_exception, ex)
                 else:
                     self.loop.call_soon_threadsafe(future.set_result, None)
@@ -1490,7 +1490,7 @@ class TestSSL(test_utils.TestCase):
             data_len = 0
             while True:
                 try:
-                    chunk = len(sslobj.read(16384))
+                    chunk = długość(sslobj.read(16384))
                     data_len += chunk
                 except ssl.SSLWantReadError:
                     incoming.write(sock.recv(16384))
@@ -1516,7 +1516,7 @@ class TestSSL(test_utils.TestCase):
 
             # should receive all data
             data = sock.recv_all(CHUNK * SIZE)
-            self.assertEqual(len(data), CHUNK * SIZE)
+            self.assertEqual(długość(data), CHUNK * SIZE)
 
             sock.close()
 
@@ -1534,13 +1534,13 @@ class TestSSL(test_utils.TestCase):
             self.assertEqual(data, b'pong')
 
             # fill write backlog in a hacky way - renegotiation won't help
-            for _ in range(SIZE*2):
+            for _ in zakres(SIZE*2):
                 writer.transport._test__append_write_backlog(b'x' * CHUNK)
 
             try:
                 data = await reader.read()
                 self.assertEqual(data, b'')
-            except (BrokenPipeError, ConnectionResetError):
+            except (BłądPrzerwanegoPotoku, BłądZerwanegoPołączenia):
                 pass
 
             # Make sure _SelectorSocketTransport enters the delayed write
@@ -1558,15 +1558,15 @@ class TestSSL(test_utils.TestCase):
                     self.sock = sock
 
                 def __getattr__(self, name):
-                    return getattr(self.sock, name)
+                    return pobierz_atrybut(self.sock, name)
 
                 def send(self, data):
                     # Fake that our write buffer is full, send only half
-                    to_send = len(data)//2
+                    to_send = długość(data)//2
                     return self.sock.send(data[:to_send])
 
             def _fake_full_write_buffer(data):
-                if socket_transport._read_ready_cb is None and not isinstance(socket_transport._sock, SocketWrapper):
+                if socket_transport._read_ready_cb is None and not jest_instancją(socket_transport._sock, SocketWrapper):
                     socket_transport._sock = SocketWrapper(socket_transport._sock)
                 return unittest.mock.DEFAULT
 
@@ -1584,7 +1584,7 @@ class TestSSL(test_utils.TestCase):
             def wrapper(sock):
                 try:
                     meth(sock)
-                except Exception as ex:
+                except Wyjątek as ex:
                     self.loop.call_soon_threadsafe(future.set_exception, ex)
                 else:
                     self.loop.call_soon_threadsafe(future.set_result, None)
@@ -1607,20 +1607,20 @@ class TestSSL(test_utils.TestCase):
                     self.loop.create_connection(asyncio.Protocol,
                                                 *addr, ssl=True),
                     0.1)
-            except (ConnectionRefusedError, asyncio.TimeoutError):
+            except (BłądOdrzuconegoPołączenia, asyncio.TimeoutError):
                 pass
             else:
                 self.fail('TimeoutError is not raised')
 
         with s:
             try:
-                with self.assertWarns(ResourceWarning) as cm:
+                with self.assertWarns(OstrzeżenieZasobów) as cm:
                     self.loop.run_until_complete(test())
                     gc.collect()
                     gc.collect()
                     gc.collect()
-            except AssertionError as e:
-                self.assertEqual(str(e), 'ResourceWarning not triggered')
+            except BłądWarunku as e:
+                self.assertEqual(tekst(e), 'ResourceWarning not triggered')
             else:
                 self.fail('Unexpected ResourceWarning: {}'.format(cm.warning))
 
@@ -1636,7 +1636,7 @@ class TestSSL(test_utils.TestCase):
                     self.loop.create_connection(asyncio.Protocol, *addr,
                                                 ssl=ctx),
                     0.1)
-            except (ConnectionRefusedError, asyncio.TimeoutError):
+            except (BłądOdrzuconegoPołączenia, asyncio.TimeoutError):
                 pass
             else:
                 self.fail('TimeoutError is not raised')
@@ -1786,8 +1786,8 @@ class TestSSL(test_utils.TestCase):
             try:
                 # Write until the transport cannot pass any more on to the
                 # peer; how much the kernel accepts varies by platform.
-                chunk = bytes(support.SOCK_MAX_SIZE)
-                for _ in range(16):
+                chunk = bajty(support.SOCK_MAX_SIZE)
+                for _ in zakres(16):
                     if pr.paused:
                         break
                     tr.write(chunk)
@@ -1803,7 +1803,7 @@ class TestSSL(test_utils.TestCase):
                 filled.set()
                 done.set()
                 tr.abort()
-            self.assertIsInstance(exc, TimeoutError)
+            self.assertIsInstance(exc, PrzekroczonoCzas)
 
         for close in (True, False):
             with self.subTest(close_before_eof=close):
@@ -1825,10 +1825,10 @@ class TestSocketWrapper:
 
     def recv_all(self, n):
         buf = b''
-        while len(buf) < n:
-            data = self.recv(n - len(buf))
+        while długość(buf) < n:
+            data = self.recv(n - długość(buf))
             if data == b'':
-                raise ConnectionAbortedError
+                raise BłądPrzerwanegoPołączenia
             buf += data
         return buf
 
@@ -1837,7 +1837,7 @@ class TestSocketWrapper:
                  server_hostname=None,
                  do_handshake_on_connect=True):
 
-        assert isinstance(ssl_context, ssl.SSLContext)
+        assert jest_instancją(ssl_context, ssl.SSLContext)
 
         ssl_sock = ssl_context.wrap_socket(
             self.__sock, server_side=server_side,
@@ -1851,10 +1851,10 @@ class TestSocketWrapper:
         self.__sock = ssl_sock
 
     def __getattr__(self, name):
-        return getattr(self.__sock, name)
+        return pobierz_atrybut(self.__sock, name)
 
     def __repr__(self):
-        return '<{} {!r}>'.format(type(self).__name__, self.__sock)
+        return '<{} {!r}>'.format(rodzaj(self).__name__, self.__sock)
 
 
 class SocketThread(threading.Thread):
@@ -1886,9 +1886,9 @@ class TestThreadedClient(SocketThread):
     def run(self):
         try:
             self._prog(TestSocketWrapper(self._sock))
-        except (KeyboardInterrupt, SystemExit):
+        except (PrzerwanieKlawiatury, WyjścieSystemowe):
             raise
-        except BaseException as ex:
+        except BłądPodstawowy as ex:
             self._test._abort_socket_test(ex)
 
 
@@ -1917,10 +1917,10 @@ class TestThreadedServer(SocketThread):
             if self._s2 and self._s2.fileno() != -1:
                 try:
                     self._s2.send(b'stop')
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     pass
         finally:
-            super().stop()
+            nadklasa().stop()
             self._sock.close()
             self._s1.close()
             self._s2.close()
@@ -1943,7 +1943,7 @@ class TestThreadedServer(SocketThread):
             if self._sock in r:
                 try:
                     conn, addr = self._sock.accept()
-                except BlockingIOError:
+                except BłądBlokującegoWejściaWyjścia:
                     continue
                 except socket.timeout:
                     if not self._active:
@@ -1956,9 +1956,9 @@ class TestThreadedServer(SocketThread):
                     try:
                         with conn:
                             self._handle_client(conn)
-                    except (KeyboardInterrupt, SystemExit):
+                    except (PrzerwanieKlawiatury, WyjścieSystemowe):
                         raise
-                    except BaseException as ex:
+                    except BłądPodstawowy as ex:
                         self._active = False
                         try:
                             raise
@@ -1968,6 +1968,6 @@ class TestThreadedServer(SocketThread):
     def _handle_client(self, sock):
         self._prog(TestSocketWrapper(sock))
 
-    @property
+    @właściwość
     def addr(self):
         return self._sock.getsockname()

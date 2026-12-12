@@ -141,8 +141,8 @@ PYTHON2_EXCEPTIONS = (
 )
 
 try:
-    WindowsError
-except NameError:
+    BłądSystemuOperacyjnego
+except BłądNazwy:
     pass
 else:
     PYTHON2_EXCEPTIONS += ("WindowsError",)
@@ -161,10 +161,10 @@ for excname in MULTIPROCESSING_EXCEPTIONS:
     NAME_MAPPING[("multiprocessing", excname)] = ("multiprocessing.context", excname)
 
 # Same, but for 3.x to 2.x
-REVERSE_IMPORT_MAPPING = dict((v, k) for (k, v) in IMPORT_MAPPING.items())
-assert len(REVERSE_IMPORT_MAPPING) == len(IMPORT_MAPPING)
-REVERSE_NAME_MAPPING = dict((v, k) for (k, v) in NAME_MAPPING.items())
-assert len(REVERSE_NAME_MAPPING) == len(NAME_MAPPING)
+REVERSE_IMPORT_MAPPING = słownik((v, k) for (k, v) in IMPORT_MAPPING.items())
+assert długość(REVERSE_IMPORT_MAPPING) == długość(IMPORT_MAPPING)
+REVERSE_NAME_MAPPING = słownik((v, k) for (k, v) in NAME_MAPPING.items())
+assert długość(REVERSE_NAME_MAPPING) == długość(NAME_MAPPING)
 
 # Non-mutual mappings.
 

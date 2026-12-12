@@ -66,7 +66,7 @@ class TestForwardRefFormat(unittest.TestCase):
         fwdref = anno["arg"]
         self.assertIsInstance(fwdref, ForwardRef)
         self.assertEqual(fwdref.__forward_arg__, "x")
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             fwdref.evaluate()
 
         x = 1
@@ -82,33 +82,33 @@ class TestForwardRefFormat(unittest.TestCase):
         fwdref = get_annotations(inner, format=Format.FORWARDREF)["arg"]
         self.assertIsInstance(fwdref, ForwardRef)
         self.assertEqual(fwdref.__forward_arg__, "x[y]")
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             fwdref.evaluate()
 
-        y = str
+        y = tekst
         fwdref = get_annotations(inner, format=Format.FORWARDREF)["arg"]
         self.assertIsInstance(fwdref, ForwardRef)
-        extra_name, extra_val = next(iter(fwdref.__extra_names__.items()))
+        extra_name, extra_val = następny(iterator(fwdref.__extra_names__.items()))
         self.assertEqual(fwdref.__forward_arg__.replace(extra_name, extra_val.__name__), "x[str]")
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             fwdref.evaluate()
 
-        x = list
+        x = lista
         self.assertEqual(fwdref.evaluate(), x[y])
 
         fwdref = get_annotations(inner, format=Format.FORWARDREF)["arg"]
         self.assertEqual(fwdref, x[y])
 
     def test_function(self):
-        def f(x: int, y: doesntexist):
+        def f(x: liczba_całkowita, y: doesntexist):
             pass
 
         anno = get_annotations(f, format=Format.FORWARDREF)
-        self.assertIs(anno["x"], int)
+        self.assertIs(anno["x"], liczba_całkowita)
         fwdref = anno["y"]
         self.assertIsInstance(fwdref, ForwardRef)
         self.assertEqual(fwdref.__forward_arg__, "doesntexist")
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             fwdref.evaluate()
         self.assertEqual(fwdref.evaluate(globals={"doesntexist": 1}), 1)
 
@@ -173,12 +173,12 @@ class TestForwardRefFormat(unittest.TestCase):
         # global types with defined values. This partially evaluates by putting
         # those globals into `fwdref.__extra_names__`.
         def f(
-            x: obj | int,
-            y: container[int:obj, int],
-            z: dict_val | {str: int},
-            alpha: set_val | {str, int},
-            beta: obj | bool | int,
-            gamma: obj | call_func(int, kwd=bool),
+            x: obj | liczba_całkowita,
+            y: container[liczba_całkowita:obj, liczba_całkowita],
+            z: dict_val | {tekst: liczba_całkowita},
+            alpha: set_val | {tekst, liczba_całkowita},
+            beta: obj | logiczna | liczba_całkowita,
+            gamma: obj | call_func(liczba_całkowita, kwd=logiczna),
         ):
             pass
 
@@ -187,52 +187,52 @@ class TestForwardRefFormat(unittest.TestCase):
 
         anno = get_annotations(f, format=Format.FORWARDREF)
         globals_ = {
-            "obj": str, "container": list, "dict_val": {1: 2}, "set_val": {1, 2},
+            "obj": tekst, "container": lista, "dict_val": {1: 2}, "set_val": {1, 2},
             "call_func": func
         }
 
         x_anno = anno["x"]
         self.assertIsInstance(x_anno, ForwardRef)
-        self.assertEqual(x_anno.evaluate(globals=globals_), str | int)
+        self.assertEqual(x_anno.evaluate(globals=globals_), tekst | liczba_całkowita)
 
         y_anno = anno["y"]
         self.assertIsInstance(y_anno, ForwardRef)
-        self.assertEqual(y_anno.evaluate(globals=globals_), list[int:str, int])
+        self.assertEqual(y_anno.evaluate(globals=globals_), lista[liczba_całkowita:tekst, liczba_całkowita])
 
         z_anno = anno["z"]
         self.assertIsInstance(z_anno, ForwardRef)
-        self.assertEqual(z_anno.evaluate(globals=globals_), {1: 2} | {str: int})
+        self.assertEqual(z_anno.evaluate(globals=globals_), {1: 2} | {tekst: liczba_całkowita})
 
         alpha_anno = anno["alpha"]
         self.assertIsInstance(alpha_anno, ForwardRef)
-        self.assertEqual(alpha_anno.evaluate(globals=globals_), {1, 2} | {str, int})
+        self.assertEqual(alpha_anno.evaluate(globals=globals_), {1, 2} | {tekst, liczba_całkowita})
 
         beta_anno = anno["beta"]
         self.assertIsInstance(beta_anno, ForwardRef)
-        self.assertEqual(beta_anno.evaluate(globals=globals_), str | bool | int)
+        self.assertEqual(beta_anno.evaluate(globals=globals_), tekst | logiczna | liczba_całkowita)
 
         gamma_anno = anno["gamma"]
         self.assertIsInstance(gamma_anno, ForwardRef)
-        self.assertEqual(gamma_anno.evaluate(globals=globals_), str | func(int, kwd=bool))
+        self.assertEqual(gamma_anno.evaluate(globals=globals_), tekst | func(liczba_całkowita, kwd=logiczna))
 
     def test_partially_nonexistent_union(self):
         # Test unions with '|' syntax equal unions with typing.Union[] with some forwardrefs
         class UnionForwardrefs:
-            pipe: str | undefined
-            union: Union[str, undefined]
+            pipe: tekst | undefined
+            union: Union[tekst, undefined]
 
         annos = get_annotations(UnionForwardrefs, format=Format.FORWARDREF)
 
         pipe = annos["pipe"]
         self.assertIsInstance(pipe, ForwardRef)
         self.assertEqual(
-            pipe.evaluate(globals={"undefined": int}),
-            str | int,
+            pipe.evaluate(globals={"undefined": liczba_całkowita}),
+            tekst | liczba_całkowita,
         )
         union = annos["union"]
         self.assertIsInstance(union, Union)
         arg1, arg2 = typing.get_args(union)
-        self.assertIs(arg1, str)
+        self.assertIs(arg1, tekst)
         self.assertEqual(
             arg2, support.EqualToForwardRef("undefined", is_class=True, owner=UnionForwardrefs)
         )
@@ -259,7 +259,7 @@ class TestStringFormat(unittest.TestCase):
         self.assertEqual(anno, {"arg": "x"})
 
     def test_function(self):
-        def f(x: int, y: doesntexist):
+        def f(x: liczba_całkowita, y: doesntexist):
             pass
 
         anno = get_annotations(f, format=Format.STRING)
@@ -370,7 +370,7 @@ class TestStringFormat(unittest.TestCase):
     def test_template_str(self):
         def f(
             x: t"{a}",
-            y: list[t"{a}"],
+            y: lista[t"{a}"],
             z: t"{a:b} {c!r} {d!s:t}",
             a: t"a{b}c{d}e{f}g",
             b: t"{a:{1}}",
@@ -399,7 +399,7 @@ class TestStringFormat(unittest.TestCase):
         # Template and Interpolation don't have __eq__ so we have to compare manually
         self.assertIsInstance(templ, Template)
         self.assertEqual(templ.strings, ("", ""))
-        self.assertEqual(len(templ.interpolations), 1)
+        self.assertEqual(długość(templ.interpolations), 1)
         interp = templ.interpolations[0]
         self.assertEqual(interp.value, support.EqualToForwardRef("a", owner=g))
         self.assertEqual(interp.expression, "a")
@@ -407,7 +407,7 @@ class TestStringFormat(unittest.TestCase):
         self.assertEqual(interp.format_spec, "")
 
     def test_getitem(self):
-        def f(x: undef1[str, undef2]):
+        def f(x: undef1[tekst, undef2]):
             pass
         anno = get_annotations(f, format=Format.STRING)
         self.assertEqual(anno, {"x": "undef1[str, undef2]"})
@@ -416,7 +416,7 @@ class TestStringFormat(unittest.TestCase):
         fwdref = anno["x"]
         self.assertIsInstance(fwdref, ForwardRef)
         self.assertEqual(
-            fwdref.evaluate(globals={"undef1": dict, "undef2": float}), dict[str, float]
+            fwdref.evaluate(globals={"undef1": słownik, "undef2": liczba_zmiennoprzecinkowa}), słownik[tekst, liczba_zmiennoprzecinkowa]
         )
 
     def test_slice(self):
@@ -430,7 +430,7 @@ class TestStringFormat(unittest.TestCase):
         anno = get_annotations(f, format=Format.STRING)
         self.assertEqual(anno, {"x": "a[b:c, d:e]"})
 
-        obj = slice(1, 1, 1)
+        obj = wycinek(1, 1, 1)
         def f(x: obj):
             pass
         anno = get_annotations(f, format=Format.STRING)
@@ -466,16 +466,16 @@ class TestStringFormat(unittest.TestCase):
 
     def test_displays(self):
         # Simple case first
-        def f(x: a[[int, str], float]):
+        def f(x: a[[liczba_całkowita, tekst], liczba_zmiennoprzecinkowa]):
             pass
         anno = get_annotations(f, format=Format.STRING)
         self.assertEqual(anno, {"x": "a[[int, str], float]"})
 
         def g(
-            w: a[[int, str], float],
-            x: a[{int}, 3],
-            y: a[{int: str}, 4],
-            z: a[(int, str), 5],
+            w: a[[liczba_całkowita, tekst], liczba_zmiennoprzecinkowa],
+            x: a[{liczba_całkowita}, 3],
+            y: a[{liczba_całkowita: tekst}, 4],
+            z: a[(liczba_całkowita, tekst), 5],
         ):
             pass
         anno = get_annotations(g, format=Format.STRING)
@@ -491,7 +491,7 @@ class TestStringFormat(unittest.TestCase):
 
     def test_nested_expressions(self):
         def f(
-            nested: list[Annotated[set[int], "set of ints", 4j]],
+            nested: lista[Annotated[zbiór[liczba_całkowita], "set of ints", 4j]],
             set: {a + b},  # single element because order is not guaranteed
             dict: {a + b: c + d, "key": e + g},
             list: [a, b, c],
@@ -525,13 +525,13 @@ class TestStringFormat(unittest.TestCase):
         def f(fstring: f"{a}"):
             pass
 
-        with self.assertRaisesRegex(TypeError, format_msg):
+        with self.assertRaisesRegex(BłądTypu, format_msg):
             get_annotations(f, format=Format.STRING)
 
         def f(fstring_format: f"{a:02d}"):
             pass
 
-        with self.assertRaisesRegex(TypeError, format_msg):
+        with self.assertRaisesRegex(BłądTypu, format_msg):
             get_annotations(f, format=Format.STRING)
 
     def test_shenanigans(self):
@@ -548,42 +548,42 @@ class TestStringFormat(unittest.TestCase):
 
 class TestGetAnnotations(unittest.TestCase):
     def test_builtin_type(self):
-        self.assertEqual(get_annotations(int), {})
-        self.assertEqual(get_annotations(object), {})
+        self.assertEqual(get_annotations(liczba_całkowita), {})
+        self.assertEqual(get_annotations(obiekt), {})
 
     def test_custom_metaclass(self):
-        class Meta(type):
+        class Meta(rodzaj):
             pass
 
         class C(metaclass=Meta):
-            x: int
+            x: liczba_całkowita
 
-        self.assertEqual(get_annotations(C), {"x": int})
+        self.assertEqual(get_annotations(C), {"x": liczba_całkowita})
 
     def test_missing_dunder_dict(self):
-        class NoDict(type):
-            @property
+        class NoDict(rodzaj):
+            @właściwość
             def __dict__(cls):
-                raise AttributeError
+                raise BłądAtrybutu
 
-            b: str
+            b: tekst
 
         class C1(metaclass=NoDict):
-            a: int
+            a: liczba_całkowita
 
-        self.assertEqual(get_annotations(C1), {"a": int})
+        self.assertEqual(get_annotations(C1), {"a": liczba_całkowita})
         self.assertEqual(
             get_annotations(C1, format=Format.FORWARDREF),
-            {"a": int},
+            {"a": liczba_całkowita},
         )
         self.assertEqual(
             get_annotations(C1, format=Format.STRING),
             {"a": "int"},
         )
-        self.assertEqual(get_annotations(NoDict), {"b": str})
+        self.assertEqual(get_annotations(NoDict), {"b": tekst})
         self.assertEqual(
             get_annotations(NoDict, format=Format.FORWARDREF),
-            {"b": str},
+            {"b": tekst},
         )
         self.assertEqual(
             get_annotations(NoDict, format=Format.STRING),
@@ -591,7 +591,7 @@ class TestGetAnnotations(unittest.TestCase):
         )
 
     def test_format(self):
-        def f1(a: int):
+        def f1(a: liczba_całkowita):
             pass
 
         def f2(a: undefined):
@@ -599,9 +599,9 @@ class TestGetAnnotations(unittest.TestCase):
 
         self.assertEqual(
             get_annotations(f1, format=Format.VALUE),
-            {"a": int},
+            {"a": liczba_całkowita},
         )
-        self.assertEqual(get_annotations(f1, format=1), {"a": int})
+        self.assertEqual(get_annotations(f1, format=1), {"a": liczba_całkowita})
 
         fwd = support.EqualToForwardRef("undefined", owner=f2)
         self.assertEqual(
@@ -616,17 +616,17 @@ class TestGetAnnotations(unittest.TestCase):
         )
         self.assertEqual(get_annotations(f1, format=4), {"a": "int"})
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             get_annotations(f1, format=42)
 
         with self.assertRaisesRegex(
-            ValueError,
+            BłądWartości,
             r"The VALUE_WITH_FAKE_GLOBALS format is for internal use only",
         ):
             get_annotations(f1, format=Format.VALUE_WITH_FAKE_GLOBALS)
 
         with self.assertRaisesRegex(
-            ValueError,
+            BłądWartości,
             r"The VALUE_WITH_FAKE_GLOBALS format is for internal use only",
         ):
             get_annotations(f1, format=2)
@@ -634,15 +634,15 @@ class TestGetAnnotations(unittest.TestCase):
     def test_custom_object_with_annotations(self):
         class C:
             def __init__(self):
-                self.__annotations__ = {"x": int, "y": str}
+                self.__annotations__ = {"x": liczba_całkowita, "y": tekst}
 
-        self.assertEqual(get_annotations(C()), {"x": int, "y": str})
+        self.assertEqual(get_annotations(C()), {"x": liczba_całkowita, "y": tekst})
 
     def test_custom_format_eval_str(self):
         def foo():
             pass
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             get_annotations(foo, format=Format.FORWARDREF, eval_str=True)
             get_annotations(foo, format=Format.STRING, eval_str=True)
 
@@ -652,14 +652,14 @@ class TestGetAnnotations(unittest.TestCase):
         f.__wrapped__ = f
         # Cycle is detected and broken; globals from f itself are used.
         result = get_annotations(f, eval_str=True)
-        self.assertEqual(result, {'x': int, 'return': str})
+        self.assertEqual(result, {'x': liczba_całkowita, 'return': tekst})
 
     def test_eval_str_wrapped_partial_cycle_self(self):
         def f(x: 'int') -> 'str': ...
         f.__wrapped__ = functools.partial(f, 0)
         # Cycle is detected and broken; globals from f itself are used.
         result = get_annotations(f, eval_str=True)
-        self.assertEqual(result, {'x': int, 'return': str})
+        self.assertEqual(result, {'x': liczba_całkowita, 'return': tekst})
 
     def test_eval_str_wrapped_cycle_mutual(self):
         # gh-146556: mutual __wrapped__ cycle (a -> b -> a) must not hang.
@@ -668,7 +668,7 @@ class TestGetAnnotations(unittest.TestCase):
         a.__wrapped__ = b
         b.__wrapped__ = a
         result = get_annotations(a, eval_str=True)
-        self.assertEqual(result, {'x': int})
+        self.assertEqual(result, {'x': liczba_całkowita})
 
     def test_eval_str_wrapped_chain_no_cycle(self):
         # gh-146556: a valid (non-cyclic) __wrapped__ chain must still work.
@@ -676,17 +676,17 @@ class TestGetAnnotations(unittest.TestCase):
         def outer(x: 'int'): ...
         outer.__wrapped__ = inner
         result = get_annotations(outer, eval_str=True)
-        self.assertEqual(result, {'x': int})
+        self.assertEqual(result, {'x': liczba_całkowita})
 
     def test_stock_annotations(self):
-        def foo(a: int, b: str):
+        def foo(a: liczba_całkowita, b: tekst):
             pass
 
         for format in (Format.VALUE, Format.FORWARDREF):
             with self.subTest(format=format):
                 self.assertEqual(
                     get_annotations(foo, format=format),
-                    {"a": int, "b": str},
+                    {"a": liczba_całkowita, "b": tekst},
                 )
         self.assertEqual(
             get_annotations(foo, format=Format.STRING),
@@ -704,12 +704,12 @@ class TestGetAnnotations(unittest.TestCase):
                 )
 
         self.assertEqual(
-            get_annotations(foo, eval_str=True, locals=locals()),
-            {"a": foo, "b": str},
+            get_annotations(foo, eval_str=True, locals=zmienne_lokalne()),
+            {"a": foo, "b": tekst},
         )
         self.assertEqual(
-            get_annotations(foo, eval_str=True, globals=locals()),
-            {"a": foo, "b": str},
+            get_annotations(foo, eval_str=True, globals=zmienne_lokalne()),
+            {"a": foo, "b": tekst},
         )
 
     def test_stock_annotations_in_module(self):
@@ -724,18 +724,18 @@ class TestGetAnnotations(unittest.TestCase):
             {"format": Format.FORWARDREF, "eval_str": False},
         ]:
             with self.subTest(**kwargs):
-                self.assertEqual(get_annotations(isa, **kwargs), {"a": int, "b": str})
+                self.assertEqual(get_annotations(isa, **kwargs), {"a": liczba_całkowita, "b": tekst})
                 self.assertEqual(
                     get_annotations(isa.MyClass, **kwargs),
-                    {"a": int, "b": str},
+                    {"a": liczba_całkowita, "b": tekst},
                 )
                 self.assertEqual(
                     get_annotations(isa.function, **kwargs),
-                    {"a": int, "b": str, "return": isa.MyClass},
+                    {"a": liczba_całkowita, "b": tekst, "return": isa.MyClass},
                 )
                 self.assertEqual(
                     get_annotations(isa.function2, **kwargs),
-                    {"a": int, "b": "str", "c": isa.MyClass, "return": isa.MyClass},
+                    {"a": liczba_całkowita, "b": "str", "c": isa.MyClass, "return": isa.MyClass},
                 )
                 self.assertEqual(
                     get_annotations(isa.function3, **kwargs),
@@ -755,22 +755,22 @@ class TestGetAnnotations(unittest.TestCase):
             {"format": Format.VALUE, "eval_str": True},
         ]:
             with self.subTest(**kwargs):
-                self.assertEqual(get_annotations(isa, **kwargs), {"a": int, "b": str})
+                self.assertEqual(get_annotations(isa, **kwargs), {"a": liczba_całkowita, "b": tekst})
                 self.assertEqual(
                     get_annotations(isa.MyClass, **kwargs),
-                    {"a": int, "b": str},
+                    {"a": liczba_całkowita, "b": tekst},
                 )
                 self.assertEqual(
                     get_annotations(isa.function, **kwargs),
-                    {"a": int, "b": str, "return": isa.MyClass},
+                    {"a": liczba_całkowita, "b": tekst, "return": isa.MyClass},
                 )
                 self.assertEqual(
                     get_annotations(isa.function2, **kwargs),
-                    {"a": int, "b": str, "c": isa.MyClass, "return": isa.MyClass},
+                    {"a": liczba_całkowita, "b": tekst, "c": isa.MyClass, "return": isa.MyClass},
                 )
                 self.assertEqual(
                     get_annotations(isa.function3, **kwargs),
-                    {"a": int, "b": str, "c": isa.MyClass},
+                    {"a": liczba_całkowita, "b": tekst, "c": isa.MyClass},
                 )
                 self.assertEqual(get_annotations(annotationlib, **kwargs), {})
                 self.assertEqual(get_annotations(isa.UnannotatedClass, **kwargs), {})
@@ -820,11 +820,11 @@ class TestGetAnnotations(unittest.TestCase):
         self.assertIsNot(wrapped.__globals__, isa.function.__globals__)
         self.assertEqual(
             get_annotations(wrapped),
-            {"a": int, "b": str, "return": isa.MyClass},
+            {"a": liczba_całkowita, "b": tekst, "return": isa.MyClass},
         )
         self.assertEqual(
             get_annotations(wrapped, format=Format.FORWARDREF),
-            {"a": int, "b": str, "return": isa.MyClass},
+            {"a": liczba_całkowita, "b": tekst, "return": isa.MyClass},
         )
         self.assertEqual(
             get_annotations(wrapped, format=Format.STRING),
@@ -832,11 +832,11 @@ class TestGetAnnotations(unittest.TestCase):
         )
         self.assertEqual(
             get_annotations(wrapped, eval_str=True),
-            {"a": int, "b": str, "return": isa.MyClass},
+            {"a": liczba_całkowita, "b": tekst, "return": isa.MyClass},
         )
         self.assertEqual(
             get_annotations(wrapped, eval_str=False),
-            {"a": int, "b": str, "return": isa.MyClass},
+            {"a": liczba_całkowita, "b": tekst, "return": isa.MyClass},
         )
 
     def test_stringized_annotations_in_module(self):
@@ -885,18 +885,18 @@ class TestGetAnnotations(unittest.TestCase):
             {"format": Format.VALUE, "eval_str": True},
         ]:
             with self.subTest(**kwargs):
-                self.assertEqual(get_annotations(isa, **kwargs), {"a": int, "b": str})
+                self.assertEqual(get_annotations(isa, **kwargs), {"a": liczba_całkowita, "b": tekst})
                 self.assertEqual(
                     get_annotations(isa.MyClass, **kwargs),
-                    {"a": int, "b": str},
+                    {"a": liczba_całkowita, "b": tekst},
                 )
                 self.assertEqual(
                     get_annotations(isa.function, **kwargs),
-                    {"a": int, "b": str, "return": isa.MyClass},
+                    {"a": liczba_całkowita, "b": tekst, "return": isa.MyClass},
                 )
                 self.assertEqual(
                     get_annotations(isa.function2, **kwargs),
-                    {"a": int, "b": "str", "c": isa.MyClass, "return": isa.MyClass},
+                    {"a": liczba_całkowita, "b": "str", "c": isa.MyClass, "return": isa.MyClass},
                 )
                 self.assertEqual(
                     get_annotations(isa.function3, **kwargs),
@@ -917,10 +917,10 @@ class TestGetAnnotations(unittest.TestCase):
     def test_stringized_annotations_with_star_unpack(self):
         def f(*args: "*tuple[int, ...]"): ...
         self.assertEqual(get_annotations(f, eval_str=True),
-                         {'args': (*tuple[int, ...],)[0]})
+                         {'args': (*krotka[liczba_całkowita, ...],)[0]})
         def f(*args: " *tuple[int, ...]"): ...
         self.assertEqual(get_annotations(f, eval_str=True),
-                         {'args': (*tuple[int, ...],)[0]})
+                         {'args': (*krotka[liczba_całkowita, ...],)[0]})
 
 
     def test_stringized_annotations_on_wrapper(self):
@@ -934,7 +934,7 @@ class TestGetAnnotations(unittest.TestCase):
         )
         self.assertEqual(
             get_annotations(wrapped, eval_str=True),
-            {"a": int, "b": str, "return": isa.MyClass},
+            {"a": liczba_całkowita, "b": tekst, "return": isa.MyClass},
         )
         self.assertEqual(
             get_annotations(wrapped, eval_str=False),
@@ -944,7 +944,7 @@ class TestGetAnnotations(unittest.TestCase):
     def test_stringized_annotations_on_partial_wrapper(self):
         isa = inspect_stringized_annotations
 
-        def times_three_str(fn: typing.Callable[[str], isa.MyClass]):
+        def times_three_str(fn: typing.Callable[[tekst], isa.MyClass]):
             @functools.wraps(fn)
             def wrapper(b: "str") -> "MyClass":
                 return fn(b * 3)
@@ -956,7 +956,7 @@ class TestGetAnnotations(unittest.TestCase):
         self.assertIsNot(wrapped.__globals__, isa.function.__globals__)
         self.assertEqual(
             get_annotations(wrapped, eval_str=True),
-            {"b": str, "return": isa.MyClass},
+            {"b": tekst, "return": isa.MyClass},
         )
         self.assertEqual(
             get_annotations(wrapped, eval_str=False),
@@ -970,7 +970,7 @@ class TestGetAnnotations(unittest.TestCase):
 
         self.assertEqual(
             get_annotations(wrapped, eval_str=True),
-            {"b": str, "return": MyClass},
+            {"b": tekst, "return": MyClass},
         )
         self.assertEqual(
             get_annotations(wrapped, eval_str=False),
@@ -988,18 +988,18 @@ class TestGetAnnotations(unittest.TestCase):
         )
         self.assertEqual(
             get_annotations(isa.MyClassWithLocalAnnotations, eval_str=True),
-            {"x": int},
+            {"x": liczba_całkowita},
         )
 
     def test_stringized_annotations_on_custom_object(self):
         class HasAnnotations:
-            @property
+            @właściwość
             def __annotations__(self):
                 return {"x": "int"}
 
         ha = HasAnnotations()
         self.assertEqual(get_annotations(ha), {"x": "int"})
-        self.assertEqual(get_annotations(ha, eval_str=True), {"x": int})
+        self.assertEqual(get_annotations(ha, eval_str=True), {"x": liczba_całkowita})
 
     def test_stringized_annotation_permutations(self):
         def define_class(name, has_future, has_annos, base_text, extra_names=None):
@@ -1020,7 +1020,7 @@ class TestGetAnnotations(unittest.TestCase):
                 if has_future:
                     anno = "int"
                 else:
-                    anno = int
+                    anno = liczba_całkowita
                 self.assertEqual(get_annotations(cls), {f"{cls.__name__}_attr": anno})
             else:
                 self.assertEqual(get_annotations(cls), {})
@@ -1066,22 +1066,22 @@ class TestGetAnnotations(unittest.TestCase):
                 check_annotations(child, child_future, child_has_annos)
 
     def test_modify_annotations(self):
-        def f(x: int):
+        def f(x: liczba_całkowita):
             pass
 
-        self.assertEqual(get_annotations(f), {"x": int})
+        self.assertEqual(get_annotations(f), {"x": liczba_całkowita})
         self.assertEqual(
             get_annotations(f, format=Format.FORWARDREF),
-            {"x": int},
+            {"x": liczba_całkowita},
         )
 
-        f.__annotations__["x"] = str
+        f.__annotations__["x"] = tekst
         # The modification is reflected in VALUE (the default)
-        self.assertEqual(get_annotations(f), {"x": str})
+        self.assertEqual(get_annotations(f), {"x": tekst})
         # ... and also in FORWARDREF, which tries __annotations__ if available
         self.assertEqual(
             get_annotations(f, format=Format.FORWARDREF),
-            {"x": str},
+            {"x": tekst},
         )
         # ... but not in STRING which always uses __annotate__
         self.assertEqual(
@@ -1091,7 +1091,7 @@ class TestGetAnnotations(unittest.TestCase):
 
     def test_non_dict_annotations(self):
         class WeirdAnnotations:
-            @property
+            @właściwość
             def __annotations__(self):
                 return "not a dict"
 
@@ -1102,67 +1102,67 @@ class TestGetAnnotations(unittest.TestCase):
             with (
                 self.subTest(format=format),
                 self.assertRaisesRegex(
-                    ValueError, r".*__annotations__ is neither a dict nor None"
+                    BłądWartości, r".*__annotations__ is neither a dict nor None"
                 ),
             ):
                 get_annotations(wa, format=format)
 
     def test_annotations_on_custom_object(self):
         class HasAnnotations:
-            @property
+            @właściwość
             def __annotations__(self):
-                return {"x": int}
+                return {"x": liczba_całkowita}
 
         ha = HasAnnotations()
-        self.assertEqual(get_annotations(ha, format=Format.VALUE), {"x": int})
-        self.assertEqual(get_annotations(ha, format=Format.FORWARDREF), {"x": int})
+        self.assertEqual(get_annotations(ha, format=Format.VALUE), {"x": liczba_całkowita})
+        self.assertEqual(get_annotations(ha, format=Format.FORWARDREF), {"x": liczba_całkowita})
 
         self.assertEqual(get_annotations(ha, format=Format.STRING), {"x": "int"})
 
     def test_raising_annotations_on_custom_object(self):
         class HasRaisingAnnotations:
-            @property
+            @właściwość
             def __annotations__(self):
                 return {"x": undefined}
 
         hra = HasRaisingAnnotations()
 
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             get_annotations(hra, format=Format.VALUE)
 
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             get_annotations(hra, format=Format.FORWARDREF)
 
-        undefined = float
-        self.assertEqual(get_annotations(hra, format=Format.VALUE), {"x": float})
+        undefined = liczba_zmiennoprzecinkowa
+        self.assertEqual(get_annotations(hra, format=Format.VALUE), {"x": liczba_zmiennoprzecinkowa})
 
     def test_forwardref_prefers_annotations(self):
         class HasBoth:
-            @property
+            @właściwość
             def __annotations__(self):
-                return {"x": int}
+                return {"x": liczba_całkowita}
 
-            @property
+            @właściwość
             def __annotate__(self):
-                return lambda format: {"x": str}
+                return lambda format: {"x": tekst}
 
         hb = HasBoth()
-        self.assertEqual(get_annotations(hb, format=Format.VALUE), {"x": int})
-        self.assertEqual(get_annotations(hb, format=Format.FORWARDREF), {"x": int})
-        self.assertEqual(get_annotations(hb, format=Format.STRING), {"x": str})
+        self.assertEqual(get_annotations(hb, format=Format.VALUE), {"x": liczba_całkowita})
+        self.assertEqual(get_annotations(hb, format=Format.FORWARDREF), {"x": liczba_całkowita})
+        self.assertEqual(get_annotations(hb, format=Format.STRING), {"x": tekst})
 
     def test_only_annotate(self):
-        def f(x: int):
+        def f(x: liczba_całkowita):
             pass
 
         class OnlyAnnotate:
-            @property
+            @właściwość
             def __annotate__(self):
                 return f.__annotate__
 
         oa = OnlyAnnotate()
-        self.assertEqual(get_annotations(oa, format=Format.VALUE), {"x": int})
-        self.assertEqual(get_annotations(oa, format=Format.FORWARDREF), {"x": int})
+        self.assertEqual(get_annotations(oa, format=Format.VALUE), {"x": liczba_całkowita})
+        self.assertEqual(get_annotations(oa, format=Format.FORWARDREF), {"x": liczba_całkowita})
         self.assertEqual(
             get_annotations(oa, format=Format.STRING),
             {"x": "int"},
@@ -1180,7 +1180,7 @@ class TestGetAnnotations(unittest.TestCase):
             with (
                 self.subTest(format=format),
                 self.assertRaisesRegex(
-                    ValueError, r".*__annotate__ returned a non-dict"
+                    BłądWartości, r".*__annotate__ returned a non-dict"
                 ),
             ):
                 get_annotations(wa, format=format)
@@ -1196,13 +1196,13 @@ class TestGetAnnotations(unittest.TestCase):
         for format in Format:
             if format == Format.VALUE_WITH_FAKE_GLOBALS:
                 continue
-            for obj in (None, 1, object(), CustomClass()):
+            for obj in (None, 1, obiekt(), CustomClass()):
                 with self.subTest(format=format, obj=obj):
-                    with self.assertRaises(TypeError):
+                    with self.assertRaises(BłądTypu):
                         get_annotations(obj, format=format)
 
             # Callables and types with no annotations return an empty dict
-            for obj in (int, len, MyCallable()):
+            for obj in (liczba_całkowita, długość, MyCallable()):
                 with self.subTest(format=format, obj=obj):
                     self.assertEqual(get_annotations(obj, format=format), {})
 
@@ -1218,7 +1218,7 @@ class TestGetAnnotations(unittest.TestCase):
         B_annotations = get_annotations(
             inspect_stringized_annotations_pep695.B, eval_str=True
         )
-        self.assertEqual(B_annotations, {"x": int, "y": str, "z": bytes})
+        self.assertEqual(B_annotations, {"x": liczba_całkowita, "y": tekst, "z": bajty})
 
     def test_pep695_generic_class_with_future_annotations_name_clash_with_global_vars(
         self,
@@ -1226,7 +1226,7 @@ class TestGetAnnotations(unittest.TestCase):
         ann_module695 = inspect_stringized_annotations_pep695
         C_annotations = get_annotations(ann_module695.C, eval_str=True)
         self.assertEqual(
-            set(C_annotations.values()), set(ann_module695.C.__type_params__)
+            zbiór(C_annotations.values()), zbiór(ann_module695.C.__type_params__)
         )
 
     def test_pep_695_generic_function_with_future_annotations(self):
@@ -1247,13 +1247,13 @@ class TestGetAnnotations(unittest.TestCase):
         self,
     ):
         self.assertEqual(
-            set(
+            zbiór(
                 get_annotations(
                     inspect_stringized_annotations_pep695.generic_function_2,
                     eval_str=True,
                 ).values()
             ),
-            set(
+            zbiór(
                 inspect_stringized_annotations_pep695.generic_function_2.__type_params__
             ),
         )
@@ -1276,13 +1276,13 @@ class TestGetAnnotations(unittest.TestCase):
         self,
     ):
         self.assertEqual(
-            set(
+            zbiór(
                 get_annotations(
                     inspect_stringized_annotations_pep695.D.generic_method_2,
                     eval_str=True,
                 ).values()
             ),
-            set(
+            zbiór(
                 inspect_stringized_annotations_pep695.D.generic_method_2.__type_params__
             ),
         )
@@ -1292,41 +1292,41 @@ class TestGetAnnotations(unittest.TestCase):
     ):
         self.assertEqual(
             get_annotations(inspect_stringized_annotations_pep695.E, eval_str=True),
-            {"x": str},
+            {"x": tekst},
         )
 
     def test_pep_695_generics_with_future_annotations_nested_in_function(self):
         results = inspect_stringized_annotations_pep695.nested()
 
         self.assertEqual(
-            set(results.F_annotations.values()), set(results.F.__type_params__)
+            zbiór(results.F_annotations.values()), zbiór(results.F.__type_params__)
         )
         self.assertEqual(
-            set(results.F_meth_annotations.values()),
-            set(results.F.generic_method.__type_params__),
+            zbiór(results.F_meth_annotations.values()),
+            zbiór(results.F.generic_method.__type_params__),
         )
         self.assertNotEqual(
-            set(results.F_meth_annotations.values()), set(results.F.__type_params__)
+            zbiór(results.F_meth_annotations.values()), zbiór(results.F.__type_params__)
         )
         self.assertEqual(
-            set(results.F_meth_annotations.values()).intersection(
+            zbiór(results.F_meth_annotations.values()).intersection(
                 results.F.__type_params__
             ),
-            set(),
+            zbiór(),
         )
 
-        self.assertEqual(results.G_annotations, {"x": str})
+        self.assertEqual(results.G_annotations, {"x": tekst})
 
         self.assertEqual(
-            set(results.generic_func_annotations.values()),
-            set(results.generic_func.__type_params__),
+            zbiór(results.generic_func_annotations.values()),
+            zbiór(results.generic_func.__type_params__),
         )
 
     def test_partial_evaluation(self):
         def f(
             x: builtins.undef,
-            y: list[int],
-            z: 1 + int,
+            y: lista[liczba_całkowita],
+            z: 1 + liczba_całkowita,
             a: builtins.int,
             b: [builtins.undef, builtins.int],
         ):
@@ -1336,9 +1336,9 @@ class TestGetAnnotations(unittest.TestCase):
             get_annotations(f, format=Format.FORWARDREF),
             {
                 "x": support.EqualToForwardRef("builtins.undef", owner=f),
-                "y": list[int],
+                "y": lista[liczba_całkowita],
                 "z": support.EqualToForwardRef("1 + int", owner=f),
-                "a": int,
+                "a": liczba_całkowita,
                 "b": [
                     support.EqualToForwardRef("builtins.undef", owner=f),
                     # We can't resolve this because we have to evaluate the whole annotation
@@ -1359,10 +1359,10 @@ class TestGetAnnotations(unittest.TestCase):
         )
 
     def test_partial_evaluation_error(self):
-        def f(x: range[1]):
+        def f(x: zakres[1]):
             pass
         with self.assertRaisesRegex(
-            TypeError, "type 'range' is not subscriptable"
+            BłądTypu, "type 'range' is not subscriptable"
         ):
             f.__annotations__
 
@@ -1374,7 +1374,7 @@ class TestGetAnnotations(unittest.TestCase):
         )
 
     def test_partial_evaluation_cell(self):
-        obj = object()
+        obj = obiekt()
 
         class RaisesAttributeError:
             attriberr: obj.missing
@@ -1393,27 +1393,27 @@ class TestGetAnnotations(unittest.TestCase):
         class Demo:
             nonlocal sequence_b
             x: sequence_b
-            y: sequence_b[int]
+            y: sequence_b[liczba_całkowita]
 
         fwdrefs = get_annotations(Demo, format=Format.FORWARDREF)
 
         self.assertIsInstance(fwdrefs["x"], ForwardRef)
         self.assertIsInstance(fwdrefs["y"], ForwardRef)
 
-        sequence_b = list
-        self.assertIs(fwdrefs["x"].evaluate(), list)
-        self.assertEqual(fwdrefs["y"].evaluate(), list[int])
+        sequence_b = lista
+        self.assertIs(fwdrefs["x"].evaluate(), lista)
+        self.assertEqual(fwdrefs["y"].evaluate(), lista[liczba_całkowita])
 
     def test_raises_error_from_value(self):
         # test that if VALUE is the only supported format, but raises an error
         # that error is propagated from get_annotations
-        class DemoException(Exception): ...
+        class DemoException(Wyjątek): ...
 
         def annotate(format, /):
             if format == Format.VALUE:
                 raise DemoException()
             else:
-                raise NotImplementedError(format)
+                raise BłądNiezaimplementowania(format)
 
         def f(): ...
 
@@ -1426,12 +1426,12 @@ class TestGetAnnotations(unittest.TestCase):
 
 class TestCallEvaluateFunction(unittest.TestCase):
     def test_evaluation(self):
-        def evaluate(format, exc=NotImplementedError):
+        def evaluate(format, exc=BłądNiezaimplementowania):
             if format > 2:
                 raise exc
             return undefined
 
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             annotationlib.call_evaluate_function(evaluate, Format.VALUE)
         self.assertEqual(
             annotationlib.call_evaluate_function(evaluate, Format.FORWARDREF),
@@ -1444,10 +1444,10 @@ class TestCallEvaluateFunction(unittest.TestCase):
 
     def test_fake_global_evaluation(self):
         # This will raise an AttributeError
-        def evaluate_union(format, exc=NotImplementedError):
+        def evaluate_union(format, exc=BłądNiezaimplementowania):
             if format == Format.VALUE_WITH_FAKE_GLOBALS:
                 # Return a ForwardRef
-                return builtins.undefined | list[int]
+                return builtins.undefined | lista[liczba_całkowita]
             raise exc
 
         self.assertEqual(
@@ -1456,7 +1456,7 @@ class TestCallEvaluateFunction(unittest.TestCase):
         )
 
         # This will raise an AttributeError
-        def evaluate_intermediate(format, exc=NotImplementedError):
+        def evaluate_intermediate(format, exc=BłądNiezaimplementowania):
             if format == Format.VALUE_WITH_FAKE_GLOBALS:
                 intermediate = builtins.undefined
                 # Return a literal
@@ -1480,26 +1480,26 @@ class TestCallAnnotateFunction(unittest.TestCase):
     def test_user_annotate_value(self):
         def annotate(format, /):
             if format == Format.VALUE:
-                return {"x": str}
+                return {"x": tekst}
             else:
-                raise NotImplementedError(format)
+                raise BłądNiezaimplementowania(format)
 
         annotations = annotationlib.call_annotate_function(
             annotate,
             Format.VALUE,
         )
 
-        self.assertEqual(annotations, {"x": str})
+        self.assertEqual(annotations, {"x": tekst})
 
     def test_user_annotate_forwardref_supported(self):
         # If Format.FORWARDREF is supported prefer it over Format.VALUE
-        def annotate(format, /, __Format=Format, __NotImplementedError=NotImplementedError):
+        def annotate(format, /, __Format=Format, __NotImplementedError=BłądNiezaimplementowania):
             if format == __Format.VALUE:
-                return {'x': str}
+                return {'x': tekst}
             elif format == __Format.VALUE_WITH_FAKE_GLOBALS:
-                return {'x': int}
+                return {'x': liczba_całkowita}
             elif format == __Format.FORWARDREF:
-                return {'x': float}
+                return {'x': liczba_zmiennoprzecinkowa}
             else:
                 raise __NotImplementedError(format)
 
@@ -1508,16 +1508,16 @@ class TestCallAnnotateFunction(unittest.TestCase):
             Format.FORWARDREF
         )
 
-        self.assertEqual(annotations, {"x": float})
+        self.assertEqual(annotations, {"x": liczba_zmiennoprzecinkowa})
 
     def test_user_annotate_forwardref_fakeglobals(self):
         # If Format.FORWARDREF is not supported, use Format.VALUE_WITH_FAKE_GLOBALS
         # before falling back to Format.VALUE
-        def annotate(format, /, __Format=Format, __NotImplementedError=NotImplementedError):
+        def annotate(format, /, __Format=Format, __NotImplementedError=BłądNiezaimplementowania):
             if format == __Format.VALUE:
-                return {'x': str}
+                return {'x': tekst}
             elif format == __Format.VALUE_WITH_FAKE_GLOBALS:
-                return {'x': int}
+                return {'x': liczba_całkowita}
             else:
                 raise __NotImplementedError(format)
 
@@ -1526,14 +1526,14 @@ class TestCallAnnotateFunction(unittest.TestCase):
             Format.FORWARDREF
         )
 
-        self.assertEqual(annotations, {"x": int})
+        self.assertEqual(annotations, {"x": liczba_całkowita})
 
     def test_user_annotate_forwardref_value_fallback(self):
         # If Format.FORWARDREF and Format.VALUE_WITH_FAKE_GLOBALS are not supported
         # use Format.VALUE
-        def annotate(format, /, __Format=Format, __NotImplementedError=NotImplementedError):
+        def annotate(format, /, __Format=Format, __NotImplementedError=BłądNiezaimplementowania):
             if format == __Format.VALUE:
-                return {"x": str}
+                return {"x": tekst}
             else:
                 raise __NotImplementedError(format)
 
@@ -1542,15 +1542,15 @@ class TestCallAnnotateFunction(unittest.TestCase):
             Format.FORWARDREF,
         )
 
-        self.assertEqual(annotations, {"x": str})
+        self.assertEqual(annotations, {"x": tekst})
 
     def test_user_annotate_string_supported(self):
         # If Format.STRING is supported prefer it over Format.VALUE
-        def annotate(format, /, __Format=Format, __NotImplementedError=NotImplementedError):
+        def annotate(format, /, __Format=Format, __NotImplementedError=BłądNiezaimplementowania):
             if format == __Format.VALUE:
-                return {'x': str}
+                return {'x': tekst}
             elif format == __Format.VALUE_WITH_FAKE_GLOBALS:
-                return {'x': int}
+                return {'x': liczba_całkowita}
             elif format == __Format.STRING:
                 return {'x': "float"}
             else:
@@ -1566,11 +1566,11 @@ class TestCallAnnotateFunction(unittest.TestCase):
     def test_user_annotate_string_fakeglobals(self):
         # If Format.STRING is not supported but Format.VALUE_WITH_FAKE_GLOBALS is
         # prefer that over Format.VALUE
-        def annotate(format, /, __Format=Format, __NotImplementedError=NotImplementedError):
+        def annotate(format, /, __Format=Format, __NotImplementedError=BłądNiezaimplementowania):
             if format == __Format.VALUE:
-                return {'x': str}
+                return {'x': tekst}
             elif format == __Format.VALUE_WITH_FAKE_GLOBALS:
-                return {'x': int}
+                return {'x': liczba_całkowita}
             else:
                 raise __NotImplementedError(format)
 
@@ -1584,9 +1584,9 @@ class TestCallAnnotateFunction(unittest.TestCase):
     def test_user_annotate_string_value_fallback(self):
         # If Format.STRING and Format.VALUE_WITH_FAKE_GLOBALS are not
         # supported fall back to Format.VALUE and convert to strings
-        def annotate(format, /, __Format=Format, __NotImplementedError=NotImplementedError):
+        def annotate(format, /, __Format=Format, __NotImplementedError=BłądNiezaimplementowania):
             if format == __Format.VALUE:
-                return {"x": str}
+                return {"x": tekst}
             else:
                 raise __NotImplementedError(format)
 
@@ -1602,50 +1602,50 @@ class TestCallAnnotateFunction(unittest.TestCase):
         # to a _Stringifier
         def annotate(format, /):
             if format == Format.FORWARDREF:
-                return {"x": str}
+                return {"x": tekst}
             else:
-                raise NotImplementedError(format)
+                raise BłądNiezaimplementowania(format)
 
-        with self.assertRaises(NotImplementedError):
+        with self.assertRaises(BłądNiezaimplementowania):
             annotationlib.call_annotate_function(annotate, Format.STRING)
 
     def test_unsupported_formats(self):
         def annotate(format, /):
             if format == Format.FORWARDREF:
-                return {"x": str}
+                return {"x": tekst}
             else:
-                raise NotImplementedError(format)
+                raise BłądNiezaimplementowania(format)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             annotationlib.call_annotate_function(annotate, Format.VALUE_WITH_FAKE_GLOBALS)
 
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             annotationlib.call_annotate_function(annotate, Format.VALUE)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             # Some non-Format value
             annotationlib.call_annotate_function(annotate, 7)
 
     def test_basic_non_function_annotate(self):
         class Annotate:
             def __call__(self, format, /, __Format=Format,
-                         __NotImplementedError=NotImplementedError):
+                         __NotImplementedError=BłądNiezaimplementowania):
                 if format == __Format.VALUE:
-                    return {'x': str}
+                    return {'x': tekst}
                 elif format == __Format.VALUE_WITH_FAKE_GLOBALS:
-                    return {'x': int}
+                    return {'x': liczba_całkowita}
                 elif format == __Format.STRING:
                     return {'x': "float"}
                 else:
                     raise __NotImplementedError(format)
 
         annotations = annotationlib.call_annotate_function(Annotate(), Format.VALUE)
-        self.assertEqual(annotations, {"x": str})
+        self.assertEqual(annotations, {"x": tekst})
 
         annotations = annotationlib.call_annotate_function(Annotate(), Format.STRING)
         self.assertEqual(annotations, {"x": "float"})
 
-        with self.assertRaises(AttributeError) as cm:
+        with self.assertRaises(BłądAtrybutu) as cm:
             annotations = annotationlib.call_annotate_function(
                 Annotate(), Format.FORWARDREF
             )
@@ -1655,7 +1655,7 @@ class TestCallAnnotateFunction(unittest.TestCase):
 
     def test_full_non_function_annotate(self):
         def outer():
-            local = str
+            local = tekst
 
             class Annotate:
                 called_formats = []
@@ -1667,18 +1667,18 @@ class TestCallAnnotateFunction(unittest.TestCase):
 
                     self.called_formats.append(format)
                     if format == 1:  # VALUE
-                        return {"x": MyClass, "y": int, "z": local}
+                        return {"x": MyClass, "y": liczba_całkowita, "z": local}
                     if format == 2:  # VALUE_WITH_FAKE_GLOBALS
-                        return {"w": unknown, "x": MyClass, "y": int, "z": local}
-                    raise NotImplementedError
+                        return {"w": unknown, "x": MyClass, "y": liczba_całkowita, "z": local}
+                    raise BłądNiezaimplementowania
 
                 __globals__ = {"MyClass": MyClass}
-                __builtins__ = {"int": int}
-                __closure__ = (types.CellType(str),)
+                __builtins__ = {"int": liczba_całkowita}
+                __closure__ = (types.CellType(tekst),)
                 __defaults__ = (None,)
 
-                __kwdefaults__ = property(lambda self: dict(_self=self))
-                __code__ = property(lambda self: self.__call__.__code__)
+                __kwdefaults__ = właściwość(lambda self: słownik(_self=self))
+                __code__ = właściwość(lambda self: self.__call__.__code__)
 
             return Annotate()
 
@@ -1686,7 +1686,7 @@ class TestCallAnnotateFunction(unittest.TestCase):
 
         self.assertEqual(
             annotationlib.call_annotate_function(annotate, Format.VALUE),
-            {"x": MyClass, "y": int, "z": str}
+            {"x": MyClass, "y": liczba_całkowita, "z": tekst}
         )
         self.assertEqual(annotate.called_formats[-1], Format.VALUE)
 
@@ -1699,7 +1699,7 @@ class TestCallAnnotateFunction(unittest.TestCase):
 
         self.assertEqual(
             annotationlib.call_annotate_function(annotate, Format.FORWARDREF),
-            {"w": support.EqualToForwardRef("unknown"), "x": MyClass, "y": int, "z": str}
+            {"w": support.EqualToForwardRef("unknown"), "x": MyClass, "y": liczba_całkowita, "z": tekst}
         )
         self.assertIn(Format.FORWARDREF, annotate.called_formats)
         self.assertEqual(annotate.called_formats[-1], Format.VALUE_WITH_FAKE_GLOBALS)
@@ -1708,13 +1708,13 @@ class TestCallAnnotateFunction(unittest.TestCase):
         # Test that the error from format.VALUE is raised
         # if all formats fail
 
-        class DemoException(Exception): ...
+        class DemoException(Wyjątek): ...
 
         def annotate(format, /):
             if format == Format.VALUE:
                 raise DemoException()
             else:
-                raise NotImplementedError(format)
+                raise BłądNiezaimplementowania(format)
 
         for fmt in [Format.VALUE, Format.FORWARDREF, Format.STRING]:
             with self.assertRaises(DemoException):
@@ -1723,30 +1723,30 @@ class TestCallAnnotateFunction(unittest.TestCase):
 
 class MetaclassTests(unittest.TestCase):
     def test_annotated_meta(self):
-        class Meta(type):
-            a: int
+        class Meta(rodzaj):
+            a: liczba_całkowita
 
         class X(metaclass=Meta):
             pass
 
         class Y(metaclass=Meta):
-            b: float
+            b: liczba_zmiennoprzecinkowa
 
-        self.assertEqual(get_annotations(Meta), {"a": int})
-        self.assertEqual(Meta.__annotate__(Format.VALUE), {"a": int})
+        self.assertEqual(get_annotations(Meta), {"a": liczba_całkowita})
+        self.assertEqual(Meta.__annotate__(Format.VALUE), {"a": liczba_całkowita})
 
         self.assertEqual(get_annotations(X), {})
         self.assertIs(X.__annotate__, None)
 
-        self.assertEqual(get_annotations(Y), {"b": float})
-        self.assertEqual(Y.__annotate__(Format.VALUE), {"b": float})
+        self.assertEqual(get_annotations(Y), {"b": liczba_zmiennoprzecinkowa})
+        self.assertEqual(Y.__annotate__(Format.VALUE), {"b": liczba_zmiennoprzecinkowa})
 
     def test_unannotated_meta(self):
-        class Meta(type):
+        class Meta(rodzaj):
             pass
 
         class X(metaclass=Meta):
-            a: str
+            a: tekst
 
         class Y(X):
             pass
@@ -1757,25 +1757,25 @@ class MetaclassTests(unittest.TestCase):
         self.assertEqual(get_annotations(Y), {})
         self.assertIs(Y.__annotate__, None)
 
-        self.assertEqual(get_annotations(X), {"a": str})
-        self.assertEqual(X.__annotate__(Format.VALUE), {"a": str})
+        self.assertEqual(get_annotations(X), {"a": tekst})
+        self.assertEqual(X.__annotate__(Format.VALUE), {"a": tekst})
 
     def test_ordering(self):
         # Based on a sample by David Ellis
         # https://discuss.python.org/t/pep-749-implementing-pep-649/54974/38
 
         def make_classes():
-            class Meta(type):
-                a: int
-                expected_annotations = {"a": int}
+            class Meta(rodzaj):
+                a: liczba_całkowita
+                expected_annotations = {"a": liczba_całkowita}
 
-            class A(type, metaclass=Meta):
-                b: float
-                expected_annotations = {"b": float}
+            class A(rodzaj, metaclass=Meta):
+                b: liczba_zmiennoprzecinkowa
+                expected_annotations = {"b": liczba_zmiennoprzecinkowa}
 
             class B(metaclass=A):
-                c: str
-                expected_annotations = {"c": str}
+                c: tekst
+                expected_annotations = {"c": tekst}
 
             class C(B):
                 expected_annotations = {}
@@ -1786,8 +1786,8 @@ class MetaclassTests(unittest.TestCase):
             return Meta, A, B, C, D
 
         classes = make_classes()
-        class_count = len(classes)
-        for order in itertools.permutations(range(class_count), class_count):
+        class_count = długość(classes)
+        for order in itertools.permutations(zakres(class_count), class_count):
             names = ", ".join(classes[i].__name__ for i in order)
             with self.subTest(names=names):
                 classes = make_classes()  # Regenerate classes
@@ -1796,7 +1796,7 @@ class MetaclassTests(unittest.TestCase):
                 for c in classes:
                     with self.subTest(c=c):
                         self.assertEqual(get_annotations(c), c.expected_annotations)
-                        annotate_func = getattr(c, "__annotate__", None)
+                        annotate_func = pobierz_atrybut(c, "__annotate__", None)
                         if c.expected_annotations:
                             self.assertEqual(
                                 annotate_func(Format.VALUE), c.expected_annotations
@@ -1807,7 +1807,7 @@ class MetaclassTests(unittest.TestCase):
 
 class TestGetAnnotateFromClassNamespace(unittest.TestCase):
     def test_with_metaclass(self):
-        class Meta(type):
+        class Meta(rodzaj):
             def __new__(mcls, name, bases, ns):
                 annotate = annotationlib.get_annotate_from_class_namespace(ns)
                 expected = ns["expected_annotate"]
@@ -1816,11 +1816,11 @@ class TestGetAnnotateFromClassNamespace(unittest.TestCase):
                         self.assertIsNotNone(annotate)
                     else:
                         self.assertIsNone(annotate)
-                return super().__new__(mcls, name, bases, ns)
+                return nadklasa().__new__(mcls, name, bases, ns)
 
         class HasAnnotations(metaclass=Meta):
             expected_annotate = True
-            a: int
+            a: liczba_całkowita
 
         class NoAnnotations(metaclass=Meta):
             expected_annotate = False
@@ -1837,7 +1837,7 @@ class TestGetAnnotateFromClassNamespace(unittest.TestCase):
                 expected_annotate = False
                 a: int
         """
-        exec(textwrap.dedent(code), {"Meta": Meta})
+        wykonaj(textwrap.dedent(code), {"Meta": Meta})
 
 
 class TestTypeRepr(unittest.TestCase):
@@ -1848,7 +1848,7 @@ class TestTypeRepr(unittest.TestCase):
         def nested():
             pass
 
-        self.assertEqual(type_repr(int), "int")
+        self.assertEqual(type_repr(liczba_całkowita), "int")
         self.assertEqual(type_repr(MyClass), f"{__name__}.MyClass")
         self.assertEqual(
             type_repr(Nested), f"{__name__}.TestTypeRepr.test_type_repr.<locals>.Nested"
@@ -1856,11 +1856,11 @@ class TestTypeRepr(unittest.TestCase):
         self.assertEqual(
             type_repr(nested), f"{__name__}.TestTypeRepr.test_type_repr.<locals>.nested"
         )
-        self.assertEqual(type_repr(len), "len")
+        self.assertEqual(type_repr(długość), "len")
         # gh-152692: built-in methods have __module__ set to None
         self.assertEqual(type_repr([].append), "list.append")
         self.assertEqual(type_repr((1).bit_length), "int.bit_length")
-        self.assertEqual(type_repr(dict.fromkeys), "dict.fromkeys")
+        self.assertEqual(type_repr(słownik.fromkeys), "dict.fromkeys")
         # Methods of extension types also have __module__ set to None, but
         # are not in the builtins module.
         import datetime
@@ -1875,7 +1875,7 @@ class TestTypeRepr(unittest.TestCase):
         self.assertEqual(type_repr(None), "None")
         self.assertEqual(type_repr(1), "1")
         self.assertEqual(type_repr("1"), "'1'")
-        self.assertEqual(type_repr(Format.VALUE), repr(Format.VALUE))
+        self.assertEqual(type_repr(Format.VALUE), reprezentacja(Format.VALUE))
         self.assertEqual(type_repr(MyClass()), "my repr")
         # gh138558 tests
         self.assertEqual(type_repr(t'''{ 0
@@ -1904,41 +1904,41 @@ class TestTypeRepr(unittest.TestCase):
 class TestAnnotationsToString(unittest.TestCase):
     def test_annotations_to_string(self):
         self.assertEqual(annotations_to_string({}), {})
-        self.assertEqual(annotations_to_string({"x": int}), {"x": "int"})
+        self.assertEqual(annotations_to_string({"x": liczba_całkowita}), {"x": "int"})
         self.assertEqual(annotations_to_string({"x": "int"}), {"x": "int"})
         self.assertEqual(
-            annotations_to_string({"x": int, "y": str}), {"x": "int", "y": "str"}
+            annotations_to_string({"x": liczba_całkowita, "y": tekst}), {"x": "int", "y": "str"}
         )
 
 
 class A:
     pass
 
-TypeParamsAlias1 = int
+TypeParamsAlias1 = liczba_całkowita
 
 class TypeParamsSample[TypeParamsAlias1, TypeParamsAlias2]:
-    TypeParamsAlias2 = str
+    TypeParamsAlias2 = tekst
 
 
 class TestForwardRefClass(unittest.TestCase):
     def test_forwardref_instance_type_error(self):
         fr = ForwardRef("int")
-        with self.assertRaises(TypeError):
-            isinstance(42, fr)
+        with self.assertRaises(BłądTypu):
+            jest_instancją(42, fr)
 
     def test_forwardref_subclass_type_error(self):
         fr = ForwardRef("int")
-        with self.assertRaises(TypeError):
-            issubclass(int, fr)
+        with self.assertRaises(BłądTypu):
+            jest_podklasą(liczba_całkowita, fr)
 
     def test_forwardref_only_str_arg(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ForwardRef(1)  # only `str` type is allowed
 
     def test_forward_equality(self):
         fr = ForwardRef("int")
         self.assertEqual(fr, ForwardRef("int"))
-        self.assertNotEqual(List["int"], List[int])
+        self.assertNotEqual(List["int"], List[liczba_całkowita])
         self.assertNotEqual(fr, ForwardRef("int", module=__name__))
         frm = ForwardRef("int", module=__name__)
         self.assertEqual(frm, ForwardRef("int", module=__name__))
@@ -1956,7 +1956,7 @@ class TestForwardRefClass(unittest.TestCase):
         def foo(a: c1_gth, b: c2_gth):
             pass
 
-        self.assertEqual(get_type_hints(foo, globals(), locals()), {"a": C, "b": C})
+        self.assertEqual(get_type_hints(foo, zmienne_globalne(), zmienne_lokalne()), {"a": C, "b": C})
         self.assertEqual(c1, c2)
         self.assertEqual(c1, c1_gth)
         self.assertEqual(c1_gth, c2_gth)
@@ -1964,7 +1964,7 @@ class TestForwardRefClass(unittest.TestCase):
         self.assertNotEqual(List[c1], List[C])
         self.assertNotEqual(List[c1_gth], List[C])
         self.assertEqual(Union[c1, c1_gth], Union[c1])
-        self.assertEqual(Union[c1, c1_gth, int], Union[c1, int])
+        self.assertEqual(Union[c1, c1_gth, liczba_całkowita], Union[c1, liczba_całkowita])
 
     def test_forward_equality_hash(self):
         c1 = ForwardRef("int")
@@ -1975,19 +1975,19 @@ class TestForwardRefClass(unittest.TestCase):
         def foo(a: c1_gth, b: c2_gth):
             pass
 
-        get_type_hints(foo, globals(), locals())
+        get_type_hints(foo, zmienne_globalne(), zmienne_lokalne())
 
-        self.assertEqual(hash(c1), hash(c2))
-        self.assertEqual(hash(c1_gth), hash(c2_gth))
-        self.assertEqual(hash(c1), hash(c1_gth))
+        self.assertEqual(skrót(c1), skrót(c2))
+        self.assertEqual(skrót(c1_gth), skrót(c2_gth))
+        self.assertEqual(skrót(c1), skrót(c1_gth))
 
         c3 = ForwardRef("int", module=__name__)
         c4 = ForwardRef("int", module="__other_name__")
 
-        self.assertNotEqual(hash(c3), hash(c1))
-        self.assertNotEqual(hash(c3), hash(c1_gth))
-        self.assertNotEqual(hash(c3), hash(c4))
-        self.assertEqual(hash(c3), hash(ForwardRef("int", module=__name__)))
+        self.assertNotEqual(skrót(c3), skrót(c1))
+        self.assertNotEqual(skrót(c3), skrót(c1_gth))
+        self.assertNotEqual(skrót(c3), skrót(c4))
+        self.assertEqual(skrót(c3), skrót(ForwardRef("int", module=__name__)))
 
     def test_forward_equality_and_hash_with_cells(self):
         """Regression test for GH-143831."""
@@ -2007,20 +2007,20 @@ class TestForwardRefClass(unittest.TestCase):
             two_f_ga1 = get_annotations(two, format=Format.FORWARDREF)["return"]
             two_f_ga2 = get_annotations(two, format=Format.FORWARDREF)["return"]
             self.assertIsNot(two_f_ga1.__cell__, two_f_ga2.__cell__)
-            self.assertIsInstance(two_f_ga1.__cell__, dict)
-            self.assertIsInstance(two_f_ga2.__cell__, dict)
+            self.assertIsInstance(two_f_ga1.__cell__, słownik)
+            self.assertIsInstance(two_f_ga2.__cell__, słownik)
 
         type C1 = None
         type C2 = None
 
         self.assertNotEqual(A.one_f, A.one_f_ga1)
-        self.assertNotEqual(hash(A.one_f), hash(A.one_f_ga1))
+        self.assertNotEqual(skrót(A.one_f), skrót(A.one_f_ga1))
 
         self.assertEqual(A.one_f_ga1, A.one_f_ga2)
-        self.assertEqual(hash(A.one_f_ga1), hash(A.one_f_ga2))
+        self.assertEqual(skrót(A.one_f_ga1), skrót(A.one_f_ga2))
 
         self.assertEqual(A.two_f_ga1, A.two_f_ga2)
-        self.assertEqual(hash(A.two_f_ga1), hash(A.two_f_ga2))
+        self.assertEqual(skrót(A.two_f_ga1), skrót(A.two_f_ga2))
 
     def test_forward_equality_namespace(self):
         def namespace1():
@@ -2029,7 +2029,7 @@ class TestForwardRefClass(unittest.TestCase):
             def fun(x: a):
                 pass
 
-            get_type_hints(fun, globals(), locals())
+            get_type_hints(fun, zmienne_globalne(), zmienne_lokalne())
             return a
 
         def namespace2():
@@ -2041,34 +2041,34 @@ class TestForwardRefClass(unittest.TestCase):
             def fun(x: a):
                 pass
 
-            get_type_hints(fun, globals(), locals())
+            get_type_hints(fun, zmienne_globalne(), zmienne_lokalne())
             return a
 
         self.assertEqual(namespace1(), namespace1())
         self.assertEqual(namespace1(), namespace2())
 
     def test_forward_repr(self):
-        self.assertEqual(repr(List["int"]), "typing.List[ForwardRef('int')]")
+        self.assertEqual(reprezentacja(List["int"]), "typing.List[ForwardRef('int')]")
         self.assertEqual(
-            repr(List[ForwardRef("int", module="mod")]),
+            reprezentacja(List[ForwardRef("int", module="mod")]),
             "typing.List[ForwardRef('int', module='mod')]",
         )
         self.assertEqual(
-            repr(List[ForwardRef("int", module="mod", is_class=True)]),
+            reprezentacja(List[ForwardRef("int", module="mod", is_class=True)]),
             "typing.List[ForwardRef('int', module='mod', is_class=True)]",
         )
         self.assertEqual(
-            repr(List[ForwardRef("int", owner="class")]),
+            reprezentacja(List[ForwardRef("int", owner="class")]),
             "typing.List[ForwardRef('int', owner='class')]",
         )
 
     def test_forward_repr_extra_names(self):
-        def f(a: undefined | str): ...
+        def f(a: undefined | tekst): ...
 
         annos = get_annotations(f, format=Format.FORWARDREF)
 
         self.assertRegex(
-            repr(annos['a']), r"ForwardRef\('undefined \| str'.*\)"
+            reprezentacja(annos['a']), r"ForwardRef\('undefined \| str'.*\)"
         )
 
     def test_forward_recursion_actually(self):
@@ -2079,7 +2079,7 @@ class TestForwardRefClass(unittest.TestCase):
             def fun(x: a):
                 pass
 
-            ret = get_type_hints(fun, globals(), locals())
+            ret = get_type_hints(fun, zmienne_globalne(), zmienne_lokalne())
             return a
 
         def namespace2():
@@ -2089,7 +2089,7 @@ class TestForwardRefClass(unittest.TestCase):
             def fun(x: a):
                 pass
 
-            ret = get_type_hints(fun, globals(), locals())
+            ret = get_type_hints(fun, zmienne_globalne(), zmienne_lokalne())
             return a
 
         r1 = namespace1()
@@ -2099,7 +2099,7 @@ class TestForwardRefClass(unittest.TestCase):
 
     def test_syntax_error(self):
 
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             typing.Generic["/T"]
 
     def test_delayed_syntax_error(self):
@@ -2107,13 +2107,13 @@ class TestForwardRefClass(unittest.TestCase):
         def foo(a: "Node[T"):
             pass
 
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             get_type_hints(foo)
 
     def test_syntax_error_empty_string(self):
         for form in [typing.List, typing.Set, typing.Type, typing.Deque]:
             with self.subTest(form=form):
-                with self.assertRaises(SyntaxError):
+                with self.assertRaises(BłądSkładni):
                     form[""]
 
     def test_or(self):
@@ -2139,8 +2139,8 @@ class TestForwardRefClass(unittest.TestCase):
         self.assertEqual(fr.__module__, "annotationlib")
         # Forward refs are currently unpicklable once they contain a code object.
         fr.__forward_code__  # fill the cache
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
-            with self.assertRaises(TypeError):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
+            with self.assertRaises(BłądTypu):
                 pickle.dumps(fr, proto)
 
     def test_evaluate_string_format(self):
@@ -2149,7 +2149,7 @@ class TestForwardRefClass(unittest.TestCase):
 
     def test_evaluate_string_format_extra_names(self):
         # Test that internal extra_names are replaced when evaluating as strings
-        def f(a: unknown | str | int | list[str] | tuple[int, ...]): ...
+        def f(a: unknown | tekst | liczba_całkowita | lista[tekst] | krotka[liczba_całkowita, ...]): ...
 
         fr = get_annotations(f, format=Format.FORWARDREF)['a']
         # Test the cache is not populated before access
@@ -2172,7 +2172,7 @@ class TestForwardRefClass(unittest.TestCase):
         evaluated = fr.evaluate(format=Format.FORWARDREF)
         self.assertEqual(
             evaluated,
-            set[support.EqualToForwardRef("undefined")],
+            zbiór[support.EqualToForwardRef("undefined")],
         )
 
         fr = ForwardRef("a + b")
@@ -2193,7 +2193,7 @@ class TestForwardRefClass(unittest.TestCase):
 
     def test_evaluate_lazy_import(self):
         ns = {}
-        exec(
+        wykonaj(
             textwrap.dedent(
                 """
                 lazy from test.test_lazy_import.data.basic2 import x
@@ -2214,8 +2214,8 @@ class TestForwardRefClass(unittest.TestCase):
         self.addCleanup(
             import_helper.unload, "test.test_lazy_import.data.broken_module"
         )
-        self.assertIs(type(ns["x"]), types.LazyImportType)
-        self.assertIs(type(ns["y"]), types.LazyImportType)
+        self.assertIs(rodzaj(ns["x"]), types.LazyImportType)
+        self.assertIs(rodzaj(ns["y"]), types.LazyImportType)
 
         # The lazy import resolves successfully:
         for format in (Format.VALUE, Format.FORWARDREF):
@@ -2232,9 +2232,9 @@ class TestForwardRefClass(unittest.TestCase):
 
         # The lazy import fails to resolve:
         fr = ForwardRef("y")
-        with self.assertRaisesRegex(ValueError, "always fails to import"):
+        with self.assertRaisesRegex(BłądWartości, "always fails to import"):
             fr.evaluate(globals=ns, format=Format.VALUE)
-        with self.assertRaisesRegex(ValueError, "always fails to import"):
+        with self.assertRaisesRegex(BłądWartości, "always fails to import"):
             fr.evaluate(locals=ns, format=Format.VALUE)
         self.assertIs(fr.evaluate(globals=ns, format=Format.FORWARDREF), fr)
         self.assertIs(fr.evaluate(locals=ns, format=Format.FORWARDREF), fr)
@@ -2244,14 +2244,14 @@ class TestForwardRefClass(unittest.TestCase):
             annos,
             {"b": support.EqualToForwardRef("y", is_class=True, owner=ns["B"])},
         )
-        with self.assertRaisesRegex(ValueError, "always fails to import"):
+        with self.assertRaisesRegex(BłądWartości, "always fails to import"):
             annos["b"].evaluate(format=Format.VALUE)
-        with self.assertRaisesRegex(ValueError, "always fails to import"):
+        with self.assertRaisesRegex(BłądWartości, "always fails to import"):
             get_annotations(ns["B"], format=Format.VALUE)
 
     def test_get_annotations_lazy_import(self):
         ns = {}
-        exec(
+        wykonaj(
             textwrap.dedent(
                 """
                 lazy from test.test_lazy_import.data.basic2 import x
@@ -2274,8 +2274,8 @@ class TestForwardRefClass(unittest.TestCase):
         self.addCleanup(
             import_helper.unload, "test.test_lazy_import.data.broken_module"
         )
-        self.assertIs(type(ns["x"]), types.LazyImportType)
-        self.assertIs(type(ns["y"]), types.LazyImportType)
+        self.assertIs(rodzaj(ns["x"]), types.LazyImportType)
+        self.assertIs(rodzaj(ns["y"]), types.LazyImportType)
 
         annos = get_annotations(ns["A"], format=Format.FORWARDREF)
         self.assertEqual(
@@ -2300,7 +2300,7 @@ class TestForwardRefClass(unittest.TestCase):
                 ),
             },
         )
-        with self.assertRaisesRegex(ValueError, "always fails to import"):
+        with self.assertRaisesRegex(BłądWartości, "always fails to import"):
             annos["b"].evaluate(format=Format.VALUE)
 
     def test_evaluate_notimplemented_format(self):
@@ -2309,37 +2309,37 @@ class TestForwardRefClass(unittest.TestCase):
 
         fwdref = get_annotations(C, format=Format.FORWARDREF)["x"]
 
-        with self.assertRaises(NotImplementedError):
+        with self.assertRaises(BłądNiezaimplementowania):
             fwdref.evaluate(format=Format.VALUE_WITH_FAKE_GLOBALS)
 
-        with self.assertRaises(NotImplementedError):
+        with self.assertRaises(BłądNiezaimplementowania):
             # Some other unsupported value
             fwdref.evaluate(format=7)
 
     def test_evaluate_with_type_params(self):
         class Gen[T]:
-            alias = int
+            alias = liczba_całkowita
 
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             ForwardRef("T").evaluate()
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             ForwardRef("T").evaluate(type_params=())
-        with self.assertRaises(NameError):
-            ForwardRef("T").evaluate(owner=int)
+        with self.assertRaises(BłądNazwy):
+            ForwardRef("T").evaluate(owner=liczba_całkowita)
 
         (T,) = Gen.__type_params__
         self.assertIs(ForwardRef("T").evaluate(type_params=Gen.__type_params__), T)
         self.assertIs(ForwardRef("T").evaluate(owner=Gen), T)
 
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             ForwardRef("alias").evaluate(type_params=Gen.__type_params__)
-        self.assertIs(ForwardRef("alias").evaluate(owner=Gen), int)
+        self.assertIs(ForwardRef("alias").evaluate(owner=Gen), liczba_całkowita)
         # If you pass custom locals, we don't look at the owner's locals
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             ForwardRef("alias").evaluate(owner=Gen, locals={})
         # But if the name exists in the locals, it works
         self.assertIs(
-            ForwardRef("alias").evaluate(owner=Gen, locals={"alias": str}), str
+            ForwardRef("alias").evaluate(owner=Gen, locals={"alias": tekst}), tekst
         )
 
     def test_evaluate_with_type_params_and_scope_conflict(self):
@@ -2364,53 +2364,53 @@ class TestForwardRefClass(unittest.TestCase):
         )
         self.assertEqual(
             ForwardRef("Counter[int]", module="collections").evaluate(),
-            collections.Counter[int],
+            collections.Counter[liczba_całkowita],
         )
 
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             # If globals are passed explicitly, we don't look at the module dict
             ForwardRef("Format", module="annotationlib").evaluate(globals={})
 
     def test_fwdref_to_builtin(self):
-        self.assertIs(ForwardRef("int").evaluate(), int)
-        self.assertIs(ForwardRef("int", module="collections").evaluate(), int)
-        self.assertIs(ForwardRef("int", owner=str).evaluate(), int)
+        self.assertIs(ForwardRef("int").evaluate(), liczba_całkowita)
+        self.assertIs(ForwardRef("int", module="collections").evaluate(), liczba_całkowita)
+        self.assertIs(ForwardRef("int", owner=tekst).evaluate(), liczba_całkowita)
 
         # builtins are still searched with explicit globals
-        self.assertIs(ForwardRef("int").evaluate(globals={}), int)
+        self.assertIs(ForwardRef("int").evaluate(globals={}), liczba_całkowita)
 
         # explicit values in globals have precedence
-        obj = object()
+        obj = obiekt()
         self.assertIs(ForwardRef("int").evaluate(globals={"int": obj}), obj)
 
     def test_fwdref_value_is_not_cached(self):
         fr = ForwardRef("hello")
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             fr.evaluate()
-        self.assertIs(fr.evaluate(globals={"hello": str}), str)
-        with self.assertRaises(NameError):
+        self.assertIs(fr.evaluate(globals={"hello": tekst}), tekst)
+        with self.assertRaises(BłądNazwy):
             fr.evaluate()
 
     def test_fwdref_with_owner(self):
         self.assertEqual(
             ForwardRef("Counter[int]", owner=collections).evaluate(),
-            collections.Counter[int],
+            collections.Counter[liczba_całkowita],
         )
 
     def test_name_lookup_without_eval(self):
         # test the codepath where we look up simple names directly in the
         # namespaces without going through eval()
-        self.assertIs(ForwardRef("int").evaluate(), int)
-        self.assertIs(ForwardRef("int").evaluate(locals={"int": str}), str)
+        self.assertIs(ForwardRef("int").evaluate(), liczba_całkowita)
+        self.assertIs(ForwardRef("int").evaluate(locals={"int": tekst}), tekst)
         self.assertIs(
-            ForwardRef("int").evaluate(locals={"int": float}, globals={"int": str}),
-            float,
+            ForwardRef("int").evaluate(locals={"int": liczba_zmiennoprzecinkowa}, globals={"int": tekst}),
+            liczba_zmiennoprzecinkowa,
         )
-        self.assertIs(ForwardRef("int").evaluate(globals={"int": str}), str)
-        with support.swap_attr(builtins, "int", dict):
-            self.assertIs(ForwardRef("int").evaluate(), dict)
+        self.assertIs(ForwardRef("int").evaluate(globals={"int": tekst}), tekst)
+        with support.swap_attr(builtins, "int", słownik):
+            self.assertIs(ForwardRef("int").evaluate(), słownik)
 
-        with self.assertRaises(NameError, msg="name 'doesntexist' is not defined") as exc:
+        with self.assertRaises(BłądNazwy, msg="name 'doesntexist' is not defined") as exc:
             ForwardRef("doesntexist").evaluate()
 
         self.assertEqual(exc.exception.name, "doesntexist")
@@ -2418,35 +2418,35 @@ class TestForwardRefClass(unittest.TestCase):
     def test_evaluate_undefined_generic(self):
         # Test the codepath where have to eval() with undefined variables.
         class C:
-            x: alias[int, undef]
+            x: alias[liczba_całkowita, undef]
 
         generic = get_annotations(C, format=Format.FORWARDREF)["x"].evaluate(
             format=Format.FORWARDREF,
-            globals={"alias": dict}
+            globals={"alias": słownik}
         )
         self.assertNotIsInstance(generic, ForwardRef)
-        self.assertIs(generic.__origin__, dict)
-        self.assertEqual(len(generic.__args__), 2)
-        self.assertIs(generic.__args__[0], int)
+        self.assertIs(generic.__origin__, słownik)
+        self.assertEqual(długość(generic.__args__), 2)
+        self.assertIs(generic.__args__[0], liczba_całkowita)
         self.assertIsInstance(generic.__args__[1], ForwardRef)
 
         generic = get_annotations(C, format=Format.FORWARDREF)["x"].evaluate(
             format=Format.FORWARDREF,
             globals={"alias": Union},
-            locals={"alias": dict}
+            locals={"alias": słownik}
         )
         self.assertNotIsInstance(generic, ForwardRef)
-        self.assertIs(generic.__origin__, dict)
-        self.assertEqual(len(generic.__args__), 2)
-        self.assertIs(generic.__args__[0], int)
+        self.assertIs(generic.__origin__, słownik)
+        self.assertEqual(długość(generic.__args__), 2)
+        self.assertIs(generic.__args__[0], liczba_całkowita)
         self.assertIsInstance(generic.__args__[1], ForwardRef)
 
     def test_fwdref_invalid_syntax(self):
         fr = ForwardRef("if")
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             fr.evaluate()
         fr = ForwardRef("1+")
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             fr.evaluate()
 
     def test_re_evaluate_generics(self):
@@ -2454,11 +2454,11 @@ class TestForwardRefClass(unittest.TestCase):
 
         # If we've already run this test before,
         # ensure the variable is still undefined
-        if "global_alias" in globals():
+        if "global_alias" in zmienne_globalne():
             del global_alias
 
         class C:
-            x: global_alias[int]
+            x: global_alias[liczba_całkowita]
 
         # Evaluate the ForwardRef once
         evaluated = get_annotations(C, format=Format.FORWARDREF)["x"].evaluate(
@@ -2466,8 +2466,8 @@ class TestForwardRefClass(unittest.TestCase):
         )
 
         # Now define the global and ensure that the ForwardRef evaluates
-        global_alias = list
-        self.assertEqual(evaluated.evaluate(), list[int])
+        global_alias = lista
+        self.assertEqual(evaluated.evaluate(), lista[liczba_całkowita])
 
     def test_fwdref_evaluate_argument_mutation(self):
         class C[T]:
@@ -2475,9 +2475,9 @@ class TestForwardRefClass(unittest.TestCase):
             x: alias[T]
 
         # Mutable arguments
-        globals_ = globals()
+        globals_ = zmienne_globalne()
         globals_copy = globals_.copy()
-        locals_ = locals()
+        locals_ = zmienne_lokalne()
         locals_copy = locals_.copy()
 
         # Evaluate the ForwardRef, ensuring we use __cell__ and type params
@@ -2492,10 +2492,10 @@ class TestForwardRefClass(unittest.TestCase):
         self.assertEqual(globals_, globals_copy)
         self.assertEqual(locals_, locals_copy)
 
-        alias = list
+        alias = lista
 
     def test_fwdref_final_class(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class C(ForwardRef):
                 pass
 

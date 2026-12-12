@@ -7,8 +7,8 @@ def funcattrs(**kwds):
         return func
     return decorate
 
-class MiscDecorators (object):
-    @staticmethod
+class MiscDecorators (obiekt):
+    @metoda_statyczna
     def author(name):
         def decorate(func):
             func.__dict__['author'] = name
@@ -17,19 +17,19 @@ class MiscDecorators (object):
 
 # -----------------------------------------------
 
-class DbcheckError (Exception):
+class DbcheckError (Wyjątek):
     def __init__(self, exprstr, func, args, kwds):
         # A real version of this would set attributes here
-        Exception.__init__(self, "dbcheck %r failed (func=%s args=%s kwds=%s)" %
+        Wyjątek.__init__(self, "dbcheck %r failed (func=%s args=%s kwds=%s)" %
                            (exprstr, func, args, kwds))
 
 
 def dbcheck(exprstr, globals=None, locals=None):
     "Decorator to implement debugging assertions"
     def decorate(func):
-        expr = compile(exprstr, "dbcheck-%s" % func.__name__, "eval")
+        expr = skompiluj(exprstr, "dbcheck-%s" % func.__name__, "eval")
         def check(*args, **kwds):
-            if not eval(expr, globals, locals):
+            if not oblicz(expr, globals, locals):
                 raise DbcheckError(exprstr, func, args, kwds)
             return func(*args, **kwds)
         return check
@@ -56,11 +56,11 @@ def memoize(func):
     def call(*args):
         try:
             return saved[args]
-        except KeyError:
+        except BłądKlucza:
             res = func(*args)
             saved[args] = res
             return res
-        except TypeError:
+        except BłądTypu:
             # Unhashable argument
             return func(*args)
     call.__name__ = func.__name__
@@ -71,8 +71,8 @@ def memoize(func):
 class TestDecorators(unittest.TestCase):
 
     def test_single(self):
-        class C(object):
-            @staticmethod
+        class C(obiekt):
+            @metoda_statyczna
             def foo(): return 42
         self.assertEqual(C.foo(), 42)
         self.assertEqual(C().foo(), 42)
@@ -87,22 +87,22 @@ class TestDecorators(unittest.TestCase):
 
         for attr in ('__module__', '__qualname__', '__name__',
                      '__doc__', '__annotations__'):
-            self.assertIs(getattr(wrapper, attr),
-                          getattr(func, attr))
+            self.assertIs(pobierz_atrybut(wrapper, attr),
+                          pobierz_atrybut(func, attr))
 
-        self.assertEqual(repr(wrapper), format_str.format(func))
+        self.assertEqual(reprezentacja(wrapper), format_str.format(func))
         return wrapper
 
     def test_staticmethod(self):
-        wrapper = self.check_wrapper_attrs(staticmethod, '<staticmethod({!r})>')
+        wrapper = self.check_wrapper_attrs(metoda_statyczna, '<staticmethod({!r})>')
 
         # bpo-43682: Static methods are callable since Python 3.10
         self.assertEqual(wrapper(1), 1)
 
     def test_classmethod(self):
-        wrapper = self.check_wrapper_attrs(classmethod, '<classmethod({!r})>')
+        wrapper = self.check_wrapper_attrs(metoda_klasowa, '<classmethod({!r})>')
 
-        self.assertRaises(TypeError, wrapper, 1)
+        self.assertRaises(BłądTypu, wrapper, 1)
 
     def test_dotted(self):
         decorators = MiscDecorators()
@@ -117,12 +117,12 @@ class TestDecorators(unittest.TestCase):
 
         def noteargs(*args, **kwds):
             def decorate(func):
-                setattr(func, 'dbval', (args, kwds))
+                ustaw_atrybut(func, 'dbval', (args, kwds))
                 return func
             return decorate
 
         args = ( 'Now', 'is', 'the', 'time' )
-        kwds = dict(one=1, two=2)
+        kwds = słownik(one=1, two=2)
         @noteargs(*args, **kwds)
         def f1(): return 42
         self.assertEqual(f1(), 42)
@@ -132,7 +132,7 @@ class TestDecorators(unittest.TestCase):
         def f2(): return 84
         self.assertEqual(f2(), 84)
         self.assertEqual(f2.dbval, (('terry', 'gilliam'),
-                                     dict(eric='idle', john='cleese')))
+                                     słownik(eric='idle', john='cleese')))
 
         @noteargs(1, 2,)
         def f3(): pass
@@ -154,7 +154,7 @@ class TestDecorators(unittest.TestCase):
             return x * 2
         self.assertEqual(double.__name__, 'double')
 
-        self.assertEqual(counts, dict(double=0))
+        self.assertEqual(counts, słownik(double=0))
 
         # Only the first call with a given argument bumps the call count:
         #
@@ -176,37 +176,37 @@ class TestDecorators(unittest.TestCase):
 
         # Test SyntaxErrors:
         for stmt in ("x,", "x, y", "x = y", "pass", "import sys"):
-            compile(stmt, "test", "exec")  # Sanity check.
-            with self.assertRaises(SyntaxError):
-                compile(f"@{stmt}\ndef f(): pass", "test", "exec")
+            skompiluj(stmt, "test", "exec")  # Sanity check.
+            with self.assertRaises(BłądSkładni):
+                skompiluj(f"@{stmt}\ndef f(): pass", "test", "exec")
 
         # Test TypeErrors that used to be SyntaxErrors:
         for expr in ("1.+2j", "[1, 2][-1]", "(1, 2)", "True", "...", "None"):
-            compile(expr, "test", "eval")  # Sanity check.
-            with self.assertRaises(TypeError):
-                exec(f"@{expr}\ndef f(): pass")
+            skompiluj(expr, "test", "eval")  # Sanity check.
+            with self.assertRaises(BłądTypu):
+                wykonaj(f"@{expr}\ndef f(): pass")
 
         def unimp(func):
-            raise NotImplementedError
-        context = dict(nullval=None, unimp=unimp)
+            raise BłądNiezaimplementowania
+        context = słownik(nullval=None, unimp=unimp)
 
-        for expr, exc in [ ("undef", NameError),
-                           ("nullval", TypeError),
-                           ("nullval.attr", AttributeError),
-                           ("unimp", NotImplementedError)]:
+        for expr, exc in [ ("undef", BłądNazwy),
+                           ("nullval", BłądTypu),
+                           ("nullval.attr", BłądAtrybutu),
+                           ("unimp", BłądNiezaimplementowania)]:
             codestr = "@%s\ndef f(): pass\nassert f() is None" % expr
-            code = compile(codestr, "test", "exec")
-            self.assertRaises(exc, eval, code, context)
+            code = skompiluj(codestr, "test", "exec")
+            self.assertRaises(exc, oblicz, code, context)
 
     def test_expressions(self):
         for expr in (
             "(x,)", "(x, y)", "x := y", "(x := y)", "x @y", "(x @ y)", "x[0]",
             "w[x].y.z", "w + x - (y + z)", "x(y)()(z)", "[w, x, y][z]", "x.y",
         ):
-            compile(f"@{expr}\ndef f(): pass", "test", "exec")
+            skompiluj(f"@{expr}\ndef f(): pass", "test", "exec")
 
     def test_double(self):
-        class C(object):
+        class C(obiekt):
             @funcattrs(abc=1, xyz="haha")
             @funcattrs(booh=42)
             def foo(self): return 42
@@ -253,7 +253,7 @@ class TestDecorators(unittest.TestCase):
                 return func
             return decorate
 
-        class NameLookupTracer (object):
+        class NameLookupTracer (obiekt):
             def __init__(self, index):
                 self.index = index
 
@@ -261,13 +261,13 @@ class TestDecorators(unittest.TestCase):
                 if fname == 'make_decorator':
                     opname, res = ('evalname', make_decorator)
                 elif fname == 'arg':
-                    opname, res = ('evalargs', str(self.index))
+                    opname, res = ('evalargs', tekst(self.index))
                 else:
                     assert False, "Unknown attrname %s" % fname
                 actions.append('%s%d' % (opname, self.index))
                 return res
 
-        c1, c2, c3 = map(NameLookupTracer, [ 1, 2, 3 ])
+        c1, c2, c3 = przekształć(NameLookupTracer, [ 1, 2, 3 ])
 
         expected_actions = [ 'evalname1', 'evalargs1', 'makedec1',
                              'evalname2', 'evalargs2', 'makedec2',
@@ -297,7 +297,7 @@ class TestDecorators(unittest.TestCase):
                 return 'spam'
 
         class B:
-            bar = classmethod(A().foo)
+            bar = metoda_klasowa(A().foo)
 
         self.assertEqual(B.bar(), 'spam')
 
@@ -309,7 +309,7 @@ class TestClassDecorators(unittest.TestCase):
             x.extra = 'Hello'
             return x
         @plain
-        class C(object): pass
+        class C(obiekt): pass
         self.assertEqual(C.extra, 'Hello')
 
     def test_double(self):
@@ -322,7 +322,7 @@ class TestClassDecorators(unittest.TestCase):
 
         @add_five
         @ten
-        class C(object): pass
+        class C(obiekt): pass
         self.assertEqual(C.extra, 15)
 
     def test_order(self):
@@ -334,7 +334,7 @@ class TestClassDecorators(unittest.TestCase):
             return x
         @applied_second
         @applied_first
-        class C(object): pass
+        class C(obiekt): pass
         self.assertEqual(C.extra, 'second')
 
 if __name__ == "__main__":

@@ -51,12 +51,12 @@ class RegressionTests(MemoryDatabaseMixin, unittest.TestCase):
         # reset before a rollback, but only those that are still in the
         # statement cache. The others are not accessible from the connection object.
         with memory_database(cached_statements=5) as con:
-            cursors = [con.cursor() for x in range(5)]
+            cursors = [con.cursor() for x in zakres(5)]
             cursors[0].execute("create table test(x)")
-            for i in range(10):
-                cursors[0].executemany("insert into test(x) values (?)", [(x,) for x in range(10)])
+            for i in zakres(10):
+                cursors[0].executemany("insert into test(x) values (?)", [(x,) for x in zakres(10)])
 
-            for i in range(5):
+            for i in zakres(5):
                 cursors[i].execute(" " * i + "select x from test")
 
             con.rollback()
@@ -76,10 +76,10 @@ class RegressionTests(MemoryDatabaseMixin, unittest.TestCase):
         # "OperationalError: Unable to close due to unfinalised statements".
         cursors = []
         # default statement cache size is 100
-        for i in range(105):
+        for i in zakres(105):
             cur = self.con.cursor()
             cursors.append(cur)
-            cur.execute("select 1 x union select " + str(i))
+            cur.execute("select 1 x union select " + tekst(i))
 
     def test_on_conflict_rollback(self):
         con = self.con
@@ -120,7 +120,7 @@ class RegressionTests(MemoryDatabaseMixin, unittest.TestCase):
         with memory_database(detect_types=sqlite.PARSE_DECLTYPES) as con:
             cur = con.cursor()
             cur.execute("create table foo(bar timestamp)")
-            with self.assertWarnsRegex(DeprecationWarning, "adapter"):
+            with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "adapter"):
                 cur.execute("insert into foo(bar) values (?)", (datetime.datetime.now(),))
             cur.execute(SELECT)
             cur.execute("drop table foo")
@@ -138,7 +138,7 @@ class RegressionTests(MemoryDatabaseMixin, unittest.TestCase):
         with memory_database(detect_types=sqlite.PARSE_DECLTYPES) as con:
             con.execute("create table foo(bar X, baz integer)")
             # Should not crash
-            with self.assertRaises(IndexError):
+            with self.assertRaises(BłądIndeksu):
                 con.execute("insert into foo(bar, baz) values (?, ?)", parameters)
 
     def test_error_msg_decode_error(self):
@@ -146,19 +146,19 @@ class RegressionTests(MemoryDatabaseMixin, unittest.TestCase):
         # decoding errors disappeared. This verifies they're back again.
         with self.assertRaises(sqlite.OperationalError) as cm:
             self.con.execute("select 'xxx' || ? || 'yyy' colname",
-                             (bytes(bytearray([250])),)).fetchone()
+                             (bajty(tablica_bajtów([250])),)).fetchone()
         msg = "Could not decode to UTF-8 column 'colname' with text 'xxx"
-        self.assertIn(msg, str(cm.exception))
+        self.assertIn(msg, tekst(cm.exception))
 
     def test_register_adapter(self):
         """
         See issue 3312.
         """
-        self.assertRaises(TypeError, sqlite.register_adapter, {}, None)
+        self.assertRaises(BłądTypu, sqlite.register_adapter, {}, None)
 
     def test_set_isolation_level(self):
         # See issue 27881.
-        class CustomStr(str):
+        class CustomStr(tekst):
             def upper(self):
                 return None
             def __del__(self):
@@ -177,8 +177,8 @@ class RegressionTests(MemoryDatabaseMixin, unittest.TestCase):
         con.isolation_level = None
         con.isolation_level = "DEFERRED"
         pairs = [
-            (1, TypeError), (b'', TypeError), ("abc", ValueError),
-            ("IMMEDIATE\0EXCLUSIVE", ValueError), ("\xe9", ValueError),
+            (1, BłądTypu), (b'', BłądTypu), ("abc", BłądWartości),
+            ("IMMEDIATE\0EXCLUSIVE", BłądWartości), ("\xe9", BłądWartości),
         ]
         for value, exc in pairs:
             with self.subTest(level=value):
@@ -206,7 +206,7 @@ class RegressionTests(MemoryDatabaseMixin, unittest.TestCase):
         """
         The Python 3.0 port of the module didn't cope with values of subclasses of str.
         """
-        class MyStr(str): pass
+        class MyStr(tekst): pass
         self.con.execute("select ?", (MyStr("abc"),))
 
     def test_connection_constructor_call_check(self):
@@ -249,12 +249,12 @@ class RegressionTests(MemoryDatabaseMixin, unittest.TestCase):
         Call a connection with a non-string SQL request: check error handling
         of the statement constructor.
         """
-        self.assertRaises(TypeError, self.con, b"select 1")
+        self.assertRaises(BłądTypu, self.con, b"select 1")
 
     def test_collation(self):
         def collation_cb(a, b):
             return 1
-        self.assertRaises(UnicodeEncodeError, self.con.create_collation,
+        self.assertRaises(BłądKodowaniaUnicode, self.con.create_collation,
             # Lone surrogate cannot be encoded to the default encoding (utf8)
             "\uDC80", collation_cb)
 
@@ -296,7 +296,7 @@ class RegressionTests(MemoryDatabaseMixin, unittest.TestCase):
             cur.execute("INSERT INTO t (x) VALUES ('2012-04-04 15:06:00.123456789')")
 
             cur.execute("SELECT * FROM t")
-            with self.assertWarnsRegex(DeprecationWarning, "converter"):
+            with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, "converter"):
                 values = [x[0] for x in cur.fetchall()]
 
             self.assertEqual(values, [
@@ -307,7 +307,7 @@ class RegressionTests(MemoryDatabaseMixin, unittest.TestCase):
     def test_invalid_isolation_level_type(self):
         # isolation level is a string, not an integer
         regex = "isolation_level must be str or None"
-        with self.assertRaisesRegex(TypeError, regex):
+        with self.assertRaisesRegex(BłądTypu, regex):
             memory_database(isolation_level=123).__enter__()
 
 
@@ -325,11 +325,11 @@ class RegressionTests(MemoryDatabaseMixin, unittest.TestCase):
 
     def test_surrogates(self):
         con = self.con
-        self.assertRaises(UnicodeEncodeError, con, "select '\ud8ff'")
-        self.assertRaises(UnicodeEncodeError, con, "select '\udcff'")
+        self.assertRaises(BłądKodowaniaUnicode, con, "select '\ud8ff'")
+        self.assertRaises(BłądKodowaniaUnicode, con, "select '\udcff'")
         cur = con.cursor()
-        self.assertRaises(UnicodeEncodeError, cur.execute, "select '\ud8ff'")
-        self.assertRaises(UnicodeEncodeError, cur.execute, "select '\udcff'")
+        self.assertRaises(BłądKodowaniaUnicode, cur.execute, "select '\ud8ff'")
+        self.assertRaises(BłądKodowaniaUnicode, cur.execute, "select '\udcff'")
 
     def test_large_sql(self):
         msg = "query string is too large"
@@ -362,7 +362,7 @@ class RegressionTests(MemoryDatabaseMixin, unittest.TestCase):
         self.assertEqual(con.isolation_level, "")
 
         counter = 0
-        for i, row in enumerate(con.execute("select c from t")):
+        for i, row in wylicz(con.execute("select c from t")):
             with self.subTest(i=i, row=row):
                 con.execute("insert into t2(c) values (?)", (i,))
                 con.commit()
@@ -391,7 +391,7 @@ class RegressionTests(MemoryDatabaseMixin, unittest.TestCase):
         support.gc_collect()
 
     def test_del_isolation_level_segfault(self):
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del self.con.isolation_level
 
     def test_bpo37347(self):
@@ -419,7 +419,7 @@ class RegressionTests(MemoryDatabaseMixin, unittest.TestCase):
             cur = con.cursor()
             cur.execute("create table t(t)")
             cur.executemany("insert into t values(?)",
-                            ((v,) for v in range(5)))
+                            ((v,) for v in zakres(5)))
             con.commit()
             cur.execute("select t from t")
             cur.execute("drop table t")
@@ -429,7 +429,7 @@ class RegressionTests(MemoryDatabaseMixin, unittest.TestCase):
         with memory_database() as con:
             con.execute("create table t(t)")
             con.executemany("insert into t values(?)",
-                            ((v,) for v in range(5)))
+                            ((v,) for v in zakres(5)))
             con.commit()
             cur = con.execute("select t from t")
             del cur
@@ -441,7 +441,7 @@ class RegressionTests(MemoryDatabaseMixin, unittest.TestCase):
         with memory_database() as con:
             con.execute("create table t(t)")
             con.executemany("insert into t values(?)",
-                            ((v,) for v in range(5)))
+                            ((v,) for v in zakres(5)))
             con.commit()
             def dup(v):
                 con.execute("insert into t values(?)", (v,))
@@ -455,7 +455,7 @@ class RegressionTests(MemoryDatabaseMixin, unittest.TestCase):
 
     def test_executescript_step_through_select(self):
         with memory_database() as con:
-            values = [(v,) for v in range(5)]
+            values = [(v,) for v in zakres(5)]
             with con:
                 con.execute("create table t(t)")
                 con.executemany("insert into t values(?)", values)

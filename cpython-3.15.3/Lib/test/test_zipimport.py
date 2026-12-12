@@ -25,7 +25,7 @@ import io
 from traceback import extract_tb, extract_stack, print_tb
 try:
     import zlib
-except ImportError:
+except BłądImportu:
     zlib = None
 
 test_src = """\
@@ -34,21 +34,21 @@ def get_name():
 def get_file():
     return __file__
 """
-test_co = compile(test_src, "<???>", "exec")
+test_co = skompiluj(test_src, "<???>", "exec")
 raise_src = 'def do_raise(): raise TypeError\n'
 
 def make_pyc(co, mtime, size):
     data = marshal.dumps(co)
     pyc = (importlib.util.MAGIC_NUMBER +
         struct.pack("<iLL", 0,
-                    int(mtime) & 0xFFFF_FFFF, size & 0xFFFF_FFFF) + data)
+                    liczba_całkowita(mtime) & 0xFFFF_FFFF, size & 0xFFFF_FFFF) + data)
     return pyc
 
 def module_path_to_dotted_name(path):
     return path.replace(os.sep, '.')
 
 NOW = time.time()
-test_pyc = make_pyc(test_co, NOW, len(test_src))
+test_pyc = make_pyc(test_co, NOW, długość(test_src))
 
 
 TESTMOD = "ziptestmodule"
@@ -98,7 +98,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
         self.addCleanup(os_helper.rmtree, dirName)
 
         for name, data in files.items():
-            if isinstance(data, tuple):
+            if jest_instancją(data, krotka):
                 mtime, data = data
             path = os.path.join(dirName, *name.split('/'))
             if path[-1] == os.sep:
@@ -108,7 +108,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
                 dname = os.path.dirname(path)
                 if not os.path.isdir(dname):
                     os.makedirs(dname)
-                with open(path, 'wb') as fp:
+                with otwórz(path, 'wb') as fp:
                     fp.write(data)
 
     def makeZip(self, files, zipName=TEMP_ZIP, *,
@@ -125,15 +125,15 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
 
         if stuff is not None:
             # Prepend 'stuff' to the start of the zipfile
-            with open(zipName, "rb") as f:
+            with otwórz(zipName, "rb") as f:
                 data = f.read()
-            with open(zipName, "wb") as f:
+            with otwórz(zipName, "wb") as f:
                 f.write(stuff)
                 f.write(data)
 
     def writeZip(self, z, files, *, file_comment=None, prefix=''):
         for name, data in files.items():
-            if isinstance(data, tuple):
+            if jest_instancją(data, krotka):
                 mtime, data = data
             else:
                 mtime = NOW
@@ -151,7 +151,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
 
     def getZip64Files(self):
         # This is the simplest way to make zipfile generate the zip64 EOCD block
-        return {f"f{n}.py": test_src for n in range(65537)}
+        return {f"f{n}.py": test_src for n in zakres(65537)}
 
     def doTest(self, expected_ext, files, *modules, **kw):
         if 'prefix' not in kw:
@@ -213,7 +213,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
         files = {f"{mod_name}.py": test_src}
         try:
             self.doTest(".py", files, mod_name)
-        except ImportError:
+        except BłądImportu:
             if self.compression != ZIP_STORED:
                 # Expected - fake compression module can't decompress
                 pass
@@ -236,7 +236,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
         zi = zipimport.zipimporter(TEMP_ZIP)
 
         with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always", SyntaxWarning)
+            warnings.simplefilter("always", OstrzeżenieSkładni)
             spec = zi.find_spec(TESTMOD)
             self.assertIsNotNone(spec)
             self.assertEqual(caught, [])
@@ -244,8 +244,8 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
             mod = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(mod)
 
-        self.assertEqual(len(caught), 1)
-        self.assertIsInstance(caught[0].message, SyntaxWarning)
+        self.assertEqual(długość(caught), 1)
+        self.assertIsInstance(caught[0].message, OstrzeżenieSkładni)
 
     def test_syntax_error_defers_to_exec(self):
         files = {TESTMOD + ".py": "x =\n"}
@@ -259,7 +259,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
         self.assertEqual(zi.get_filename(TESTMOD), expected_path)
 
         mod = importlib.util.module_from_spec(spec)
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             spec.loader.exec_module(mod)
 
     def test_get_filename_no_warnings(self):
@@ -268,7 +268,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
         zi = zipimport.zipimporter(TEMP_ZIP)
 
         with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always", SyntaxWarning)
+            warnings.simplefilter("always", OstrzeżenieSkładni)
             zi.get_filename(TESTMOD)
 
         self.assertEqual(caught, [])
@@ -276,7 +276,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
     def test_syntax_error_in_source_with_valid_pyc(self):
         bad_src = "x =\n"
         files = {TESTMOD + ".py": bad_src,
-                 TESTMOD + pyc_ext: make_pyc(test_co, NOW, len(bad_src))}
+                 TESTMOD + pyc_ext: make_pyc(test_co, NOW, długość(bad_src))}
         self.makeZip(files)
         zi = zipimport.zipimporter(TEMP_ZIP)
         expected_path = os.path.join(TEMP_ZIP, TESTMOD + pyc_ext)
@@ -302,7 +302,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
         self.assertEqual(spec.origin, expected_path)
 
         mod = importlib.util.module_from_spec(spec)
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             spec.loader.exec_module(mod)
 
     def testPyc(self):
@@ -318,7 +318,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
         source = b"state = 'old'"
         source_hash = importlib.util.source_hash(source)
         bytecode = importlib._bootstrap_external._code_to_hash_pyc(
-            compile(source, "???", "exec"),
+            skompiluj(source, "???", "exec"),
             source_hash,
             False, # unchecked
         )
@@ -333,7 +333,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
         source = b"state = 'old'"
         source_hash = importlib.util.source_hash(source)
         bytecode = importlib._bootstrap_external._code_to_hash_pyc(
-            compile(source, "???", "exec"),
+            skompiluj(source, "???", "exec"),
             source_hash,
             False,
         )
@@ -349,7 +349,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
 
     def testBadMagic(self):
         # make pyc magic word invalid, forcing loading from .py
-        badmagic_pyc = bytearray(test_pyc)
+        badmagic_pyc = tablica_bajtów(test_pyc)
         badmagic_pyc[0] ^= 0x04  # flip an arbitrary bit
         files = {TESTMOD + ".py": test_src,
                  TESTMOD + pyc_ext: badmagic_pyc}
@@ -357,18 +357,18 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
 
     def testBadMagic2(self):
         # make pyc magic word invalid, causing an ImportError
-        badmagic_pyc = bytearray(test_pyc)
+        badmagic_pyc = tablica_bajtów(test_pyc)
         badmagic_pyc[0] ^= 0x04  # flip an arbitrary bit
         files = {TESTMOD + pyc_ext: badmagic_pyc}
         try:
             self.doTest(".py", files, TESTMOD)
             self.fail("This should not be reached")
         except zipimport.ZipImportError as exc:
-            self.assertIsInstance(exc.__cause__, ImportError)
+            self.assertIsInstance(exc.__cause__, BłądImportu)
             self.assertIn("magic number", exc.__cause__.msg)
 
     def testBadMTime(self):
-        badtime_pyc = bytearray(test_pyc)
+        badtime_pyc = tablica_bajtów(test_pyc)
         # flip the second bit -- not the first as that one isn't stored in the
         # .py's mtime in the zip archive.
         badtime_pyc[11] ^= 0x02
@@ -379,7 +379,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
     def test2038MTime(self):
         # Make sure we can handle mtimes larger than what a 32-bit signed number
         # can hold.
-        twenty_thirty_eight_pyc = make_pyc(test_co, 2**32 - 1, len(test_src))
+        twenty_thirty_eight_pyc = make_pyc(test_co, 2**32 - 1, długość(test_src))
         files = {TESTMOD + ".py": test_src,
                  TESTMOD + pyc_ext: twenty_thirty_eight_pyc}
         self.doTest(".py", files, TESTMOD)
@@ -475,7 +475,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
         else:
             self.assertEqual(mod.__file__,
                              os.path.join(TEMP_ZIP, 'a', 'b', initfile))
-        self.assertEqual(len(mod.__path__), 1, mod.__path__)
+        self.assertEqual(długość(mod.__path__), 1, mod.__path__)
         self.assertEqual(mod.__path__[0], os.path.join(TEMP_ZIP, 'a', 'b'))
 
         mod2 = importlib.import_module(f'a.b.c.d')
@@ -520,7 +520,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
         # if TESTPACK is functioning as a namespace pkg then
         # there should be two entries in the __path__.
         # First should be path2 and second path1.
-        self.assertEqual(2, len(mod.__path__))
+        self.assertEqual(2, długość(mod.__path__))
         p1, p2 = mod.__path__
         self.assertEqual(os.path.basename(TEMP_DIR), p1.split(os.sep)[-2])
         self.assertEqual("path1.zip", p2.split(os.sep)[-2])
@@ -528,8 +528,8 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
         # packdir3 should import as a namespace package.
         # Its __path__ is an iterable of 1 element from zip1.
         mod = importlib.import_module(packdir3.replace(os.sep, '.')[:-1])
-        self.assertEqual(1, len(mod.__path__))
-        mpath = list(mod.__path__)[0].split('path1.zip' + os.sep)[1]
+        self.assertEqual(1, długość(mod.__path__))
+        mpath = lista(mod.__path__)[0].split('path1.zip' + os.sep)[1]
         self.assertEqual(packdir3[:-1], mpath)
 
         # TESTPACK/TESTMOD only exists in path1.
@@ -544,7 +544,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
         # One level deeper...
         subpkg = '.'.join((TESTPACK, TESTPACK2))
         mod = importlib.import_module(subpkg)
-        self.assertEqual(2, len(mod.__path__))
+        self.assertEqual(2, długość(mod.__path__))
         p1, p2 = mod.__path__
         self.assertEqual(os.path.basename(TEMP_DIR), p1.split(os.sep)[-3])
         self.assertEqual("path1.zip", p2.split(os.sep)[-3])
@@ -596,7 +596,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
         # if TESTPACK is functioning as a namespace pkg then
         # there should be two entries in the __path__.
         # First should be path2 and second path1.
-        self.assertEqual(2, len(mod.__path__))
+        self.assertEqual(2, długość(mod.__path__))
         p1, p2 = mod.__path__
         self.assertEqual("path2.zip", p1.split(os.sep)[-2])
         self.assertEqual("path1.zip", p2.split(os.sep)[-2])
@@ -604,8 +604,8 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
         # packdir3 should import as a namespace package.
         # Tts __path__ is an iterable of 1 element from zip1.
         mod = importlib.import_module(packdir3.replace(os.sep, '.')[:-1])
-        self.assertEqual(1, len(mod.__path__))
-        mpath = list(mod.__path__)[0].split('path1.zip' + os.sep)[1]
+        self.assertEqual(1, długość(mod.__path__))
+        mpath = lista(mod.__path__)[0].split('path1.zip' + os.sep)[1]
         self.assertEqual(packdir3[:-1], mpath)
 
         # TESTPACK/TESTMOD only exists in path1.
@@ -619,7 +619,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
         # One level deeper...
         subpkg = '.'.join((TESTPACK, TESTPACK2))
         mod = importlib.import_module(subpkg)
-        self.assertEqual(2, len(mod.__path__))
+        self.assertEqual(2, długość(mod.__path__))
         p1, p2 = mod.__path__
         self.assertEqual("path2.zip", p1.split(os.sep)[-3])
         self.assertEqual("path1.zip", p2.split(os.sep)[-3])
@@ -702,10 +702,10 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
         self.makeZip(files, file_comment=b"spam")
 
         zi = zipimport.zipimporter(TEMP_ZIP)
-        self.assertEqual(sorted(zi._get_files()), sorted([*files, *extra_files]))
+        self.assertEqual(posortuj(zi._get_files()), posortuj([*files, *extra_files]))
         # Check that the file information remains accurate after reloading
         zi.invalidate_caches()
-        self.assertEqual(sorted(zi._get_files()), sorted([*files, *extra_files]))
+        self.assertEqual(posortuj(zi._get_files()), posortuj([*files, *extra_files]))
         # Add a new file to the ZIP archive
         newfile = {"spam2" + pyc_ext: test_pyc}
         files.update(newfile)
@@ -713,7 +713,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
             self.writeZip(z, newfile, file_comment=b"spam")
         # Check that we can detect the new file after invalidating the cache
         zi.invalidate_caches()
-        self.assertEqual(sorted(zi._get_files()), sorted([*files, *extra_files]))
+        self.assertEqual(posortuj(zi._get_files()), posortuj([*files, *extra_files]))
         spec = zi.find_spec('spam2')
         self.assertIsNotNone(spec)
         self.assertIsInstance(spec.loader, zipimport.zipimporter)
@@ -735,10 +735,10 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
         self.makeZip(files, file_comment=b"spam")
 
         zi = zipimport.zipimporter(TEMP_ZIP)
-        self.assertEqual(sorted(zi._get_files()), sorted([*files, *extra_files]))
+        self.assertEqual(posortuj(zi._get_files()), posortuj([*files, *extra_files]))
         # Zipimporter for the same path.
         zi2 = zipimport.zipimporter(TEMP_ZIP)
-        self.assertEqual(sorted(zi2._get_files()), sorted([*files, *extra_files]))
+        self.assertEqual(posortuj(zi2._get_files()), posortuj([*files, *extra_files]))
         # Add a new file to the ZIP archive to make the cache wrong.
         newfile = {"spam2" + pyc_ext: test_pyc}
         files.update(newfile)
@@ -747,7 +747,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
         # Invalidate the cache of the first zipimporter.
         zi.invalidate_caches()
         # Check that the second zipimporter detects the new file and isn't using a stale cache.
-        self.assertEqual(sorted(zi2._get_files()), sorted([*files, *extra_files]))
+        self.assertEqual(posortuj(zi2._get_files()), posortuj([*files, *extra_files]))
         spec = zi2.find_spec('spam2')
         self.assertIsNotNone(spec)
         self.assertIsInstance(spec.loader, zipimport.zipimporter)
@@ -807,27 +807,27 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
             z.mkdir('a')
             z.mkdir('a/b')
             z.mkdir('a/b/c')
-            data = bytes(range(256))
+            data = bajty(zakres(256))
             z.writestr('a/b/c/testdata.dat', data)
         self._testGetData()
 
     def testGetDataImplicitDirectories(self):
         self.addCleanup(os_helper.unlink, TEMP_ZIP)
         with ZipFile(TEMP_ZIP, 'w', compression=self.compression) as z:
-            data = bytes(range(256))
+            data = bajty(zakres(256))
             z.writestr('a/b/c/testdata.dat', data)
         self._testGetData()
 
     def _testGetData(self):
         zi = zipimport.zipimporter(os.path.join(TEMP_ZIP, 'ignored'))
         pathname = os.path.join('a', 'b', 'c', 'testdata.dat')
-        data = bytes(range(256))
+        data = bajty(zakres(256))
         self.assertEqual(zi.get_data(pathname), data)
         self.assertEqual(zi.get_data(os.path.join(TEMP_ZIP, pathname)), data)
         self.assertEqual(zi.get_data(os.path.join('a', 'b', '')), b'')
         self.assertEqual(zi.get_data(os.path.join(TEMP_ZIP, 'a', 'b', '')), b'')
-        self.assertRaises(OSError, zi.get_data, os.path.join('a', 'b'))
-        self.assertRaises(OSError, zi.get_data, os.path.join(TEMP_ZIP, 'a', 'b'))
+        self.assertRaises(BłądSystemuOperacyjnego, zi.get_data, os.path.join('a', 'b'))
+        self.assertRaises(BłądSystemuOperacyjnego, zi.get_data, os.path.join(TEMP_ZIP, 'a', 'b'))
 
     def testImporterAttr(self):
         src = """if 1:  # indent hack
@@ -835,7 +835,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
             return __file__
         if __loader__.get_data("some.data") != b"some data":
             raise AssertionError("bad data")\n"""
-        pyc = make_pyc(compile(src, "<???>", "exec"), NOW, len(src))
+        pyc = make_pyc(skompiluj(src, "<???>", "exec"), NOW, długość(src))
         files = {TESTMOD + pyc_ext: pyc,
                  "some.data": "some data"}
         self.doTest(pyc_ext, files, TESTMOD, prefix='')
@@ -852,7 +852,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
         mod = importlib.import_module(TESTMOD)
         self.assertEqual(mod.test(1), 1)
         if __debug__:
-            self.assertRaises(AssertionError, mod.test, False)
+            self.assertRaises(BłądWarunku, mod.test, False)
         else:
             self.assertEqual(mod.test(0), 0)
 
@@ -871,7 +871,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
         self.doTest(".py", files, TESTMOD, call=self.assertModuleSource)
 
     def testGetCompiledSource(self):
-        pyc = make_pyc(compile(test_src, "<???>", "exec"), NOW, len(test_src))
+        pyc = make_pyc(skompiluj(test_src, "<???>", "exec"), NOW, długość(test_src))
         files = {TESTMOD + ".py": test_src,
                  TESTMOD + pyc_ext: pyc}
         self.doTest(pyc_ext, files, TESTMOD, call=self.assertModuleSource)
@@ -887,7 +887,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
         try:
             doctest.testfile(
                 'xyz.txt', package=module, module_relative=True,
-                globs=locals()
+                globs=zmienne_lokalne()
             )
         finally:
             doctest.master = old_master
@@ -900,7 +900,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
         log = []
         doctest.DocFileTest(
             'xyz.txt', package=module, module_relative=True,
-            globs=locals()
+            globs=zmienne_lokalne()
         ).run()
         self.assertEqual(log,[True])
 
@@ -910,7 +910,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
     def doTraceback(self, module):
         try:
             module.do_raise()
-        except Exception as e:
+        except Wyjątek as e:
             tb = e.__traceback__.tb_next
 
             f,lno,n,line = extract_tb(tb, 1)[0]
@@ -927,7 +927,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
                 '                    ^^^^^^^^^^^^^^^\n'
             )
         else:
-            raise AssertionError("This ought to be impossible")
+            raise BłądWarunku("This ought to be impossible")
 
     def testTraceback(self):
         files = {TESTMOD + ".py": raise_src}
@@ -947,12 +947,12 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
         self.makeZip({TESTMOD + ".py": test_src}, filename)
 
         zipimport.zipimporter(filename)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             zipimport.zipimporter(os.fsencode(filename))
-        with self.assertRaises(TypeError):
-            zipimport.zipimporter(bytearray(os.fsencode(filename)))
-        with self.assertRaises(TypeError):
-            zipimport.zipimporter(memoryview(os.fsencode(filename)))
+        with self.assertRaises(BłądTypu):
+            zipimport.zipimporter(tablica_bajtów(os.fsencode(filename)))
+        with self.assertRaises(BłądTypu):
+            zipimport.zipimporter(widok_pamięci(os.fsencode(filename)))
 
     def testComment(self):
         files = {TESTMOD + ".py": test_src}
@@ -1006,7 +1006,7 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
                     "test requires a lot of CPU for compression."
                 )
             self.addCleanup(os_helper.unlink, os_helper.TESTFN)
-            with open(os_helper.TESTFN, "wb") as f:
+            with otwórz(os_helper.TESTFN, "wb") as f:
                 f.write(b"data")
                 f.write(os.linesep.encode())
                 f.seek(0xffff_ffff, os.SEEK_CUR)
@@ -1029,12 +1029,12 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
             # the correct length file.
             def make_sparse_zip_parts(name):
                 empty_page = b"\0" * 4096
-                with open(name, "rb") as f:
+                with otwórz(name, "rb") as f:
                     part = None
                     try:
                         while True:
                             offset = f.tell()
-                            data = f.read(len(empty_page))
+                            data = f.read(długość(empty_page))
                             if not data:
                                 break
                             if data != empty_page:
@@ -1048,8 +1048,8 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
                                         os.path.dirname(part_fullname),
                                         exist_ok=True
                                     )
-                                    part = open(part_fullname, "wb")
-                                    print("Created", part_fullname)
+                                    part = otwórz(part_fullname, "wb")
+                                    wyświetl("Created", part_fullname)
                                 part.write(data)
                             else:
                                 if part:
@@ -1060,18 +1060,18 @@ class UncompressedZipImportTestCase(ImportHooksBaseTestCase):
                             part.close()
 
             if self.compression == ZIP_STORED:
-                print(f"Creating sparse parts to check in into {TEST_DATA_DIR}:")
+                wyświetl(f"Creating sparse parts to check in into {TEST_DATA_DIR}:")
                 make_sparse_zip_parts(TEMP_ZIP)
 
         else:
             def extract_offset(name):
                 if m := re.search(r"-(0x[0-9a-f]{9})\.part$", name):
-                    return int(m.group(1), base=16)
-                raise ValueError(f"{name=} does not fit expected pattern.")
+                    return liczba_całkowita(m.group(1), base=16)
+                raise BłądWartości(f"{name=} does not fit expected pattern.")
             offset_parts = [(extract_offset(n), n) for n in pre_built_zip_parts]
-            with open(TEMP_ZIP, "wb") as f:
-                for offset, part_fn in sorted(offset_parts):
-                    with open(part_fn, "rb") as part:
+            with otwórz(TEMP_ZIP, "wb") as f:
+                for offset, part_fn in posortuj(offset_parts):
+                    with otwórz(part_fn, "rb") as part:
                         f.seek(offset, os.SEEK_SET)
                         f.write(part.read())
             # Confirm that the reconstructed zip file works and looks right.
@@ -1108,7 +1108,7 @@ class ZStdCompressedZipImportTestCase(UncompressedZipImportTestCase):
 
         class ConcatenatedFrameCompressor:
             def compress(self, data):
-                return b"".join(zstd.compress(bytes([byte])) for byte in data)
+                return b"".join(zstd.compress(bajty([byte])) for byte in data)
 
             def flush(self):
                 return b""
@@ -1134,10 +1134,10 @@ class ZStdCompressedZipImportTestCase(UncompressedZipImportTestCase):
                 self._decompressor = decompressor_class()
 
             def __getattr__(self, name):
-                return getattr(self._decompressor, name)
+                return pobierz_atrybut(self._decompressor, name)
 
             def decompress(self, data, max_length=-1):
-                input_sizes.append(memoryview(data).nbytes)
+                input_sizes.append(widok_pamięci(data).nbytes)
                 return self._decompressor.decompress(data, max_length)
 
         with unittest.mock.patch.object(
@@ -1147,7 +1147,7 @@ class ZStdCompressedZipImportTestCase(UncompressedZipImportTestCase):
                 zipimport._zstd_decompress(compressed), b"x" * frame_count
             )
 
-        self.assertEqual(sum(input_sizes), len(compressed))
+        self.assertEqual(suma(input_sizes), długość(compressed))
 
     def test_truncated_frame(self):
         from compression import zstd
@@ -1171,10 +1171,10 @@ class BadFileZipImportTestCase(unittest.TestCase):
         self.assertZipFailure('')
 
     def testBadArgs(self):
-        self.assertRaises(TypeError, zipimport.zipimporter, None)
-        self.assertRaises(TypeError, zipimport.zipimporter, TESTMOD, kwd=None)
-        self.assertRaises(TypeError, zipimport.zipimporter,
-                          list(os.fsencode(TESTMOD)))
+        self.assertRaises(BłądTypu, zipimport.zipimporter, None)
+        self.assertRaises(BłądTypu, zipimport.zipimporter, TESTMOD, kwd=None)
+        self.assertRaises(BłądTypu, zipimport.zipimporter,
+                          lista(os.fsencode(TESTMOD)))
 
     def testFilenameTooLong(self):
         self.assertZipFailure('A' * 33000)
@@ -1201,7 +1201,7 @@ class BadFileZipImportTestCase(unittest.TestCase):
 
     def testNotZipFile(self):
         os_helper.unlink(TESTMOD)
-        fp = open(TESTMOD, 'w+')
+        fp = otwórz(TESTMOD, 'w+')
         fp.write('a' * 22)
         fp.close()
         self.assertZipFailure(TESTMOD)
@@ -1213,39 +1213,39 @@ class BadFileZipImportTestCase(unittest.TestCase):
         cdh = b'PK\x01\x02' + struct.pack(
             '<HHHHHHIIIHHHHHII',
             20, 20, UTF8_FLAG, 0, 0, 0, 0, 50, 100,
-            len(name), 0, 0, 0, 0, 0, 0)
+            długość(name), 0, 0, 0, 0, 0, 0)
         cdh += name
         eocd = b'PK\x05\x06' + struct.pack(
-            '<HHHHIIH', 0, 0, 1, 1, len(cdh), 0, 0)
+            '<HHHHIIH', 0, 0, 1, 1, długość(cdh), 0, 0)
         os_helper.unlink(TESTMOD)
-        with open(TESTMOD, 'wb') as fp:
+        with otwórz(TESTMOD, 'wb') as fp:
             fp.write(cdh + eocd)
         with self.assertRaises(zipimport.ZipImportError) as cm:
             zipimport.zipimporter(TESTMOD)
-        self.assertIsInstance(cm.exception.__cause__, UnicodeDecodeError)
+        self.assertIsInstance(cm.exception.__cause__, BłądDekodowaniaUnicode)
 
     # XXX: disabled until this works on Big-endian machines
     def _testBogusZipFile(self):
         os_helper.unlink(TESTMOD)
-        fp = open(TESTMOD, 'w+')
+        fp = otwórz(TESTMOD, 'w+')
         fp.write(struct.pack('=I', 0x06054B50))
         fp.write('a' * 18)
         fp.close()
         z = zipimport.zipimporter(TESTMOD)
 
         try:
-            self.assertRaises(TypeError, z.find_module, None)
-            self.assertRaises(TypeError, z.find_spec, None)
-            self.assertRaises(TypeError, z.exec_module, None)
-            self.assertRaises(TypeError, z.is_package, None)
-            self.assertRaises(TypeError, z.get_code, None)
-            self.assertRaises(TypeError, z.get_data, None)
-            self.assertRaises(TypeError, z.get_source, None)
+            self.assertRaises(BłądTypu, z.find_module, None)
+            self.assertRaises(BłądTypu, z.find_spec, None)
+            self.assertRaises(BłądTypu, z.exec_module, None)
+            self.assertRaises(BłądTypu, z.is_package, None)
+            self.assertRaises(BłądTypu, z.get_code, None)
+            self.assertRaises(BłądTypu, z.get_data, None)
+            self.assertRaises(BłądTypu, z.get_source, None)
 
             error = zipimport.ZipImportError
             self.assertIsNone(z.find_spec('abc'))
             self.assertRaises(error, z.get_code, 'abc')
-            self.assertRaises(OSError, z.get_data, 'abc')
+            self.assertRaises(BłądSystemuOperacyjnego, z.get_data, 'abc')
             self.assertRaises(error, z.get_source, 'abc')
             self.assertRaises(error, z.is_package, 'abc')
         finally:

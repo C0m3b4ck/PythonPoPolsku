@@ -19,7 +19,7 @@ class TestCopy(unittest.TestCase):
 
     def test_exceptions(self):
         self.assertIs(copy.Error, copy.error)
-        self.assertIsSubclass(copy.Error, Exception)
+        self.assertIsSubclass(copy.Error, Wyjątek)
 
     # The copy() method
 
@@ -29,7 +29,7 @@ class TestCopy(unittest.TestCase):
         self.assertEqual(x, y)
 
     def test_copy_copy(self):
-        class C(object):
+        class C(obiekt):
             def __init__(self, foo):
                 self.foo = foo
             def __copy__(self):
@@ -40,23 +40,23 @@ class TestCopy(unittest.TestCase):
         self.assertEqual(y.foo, x.foo)
 
     def test_copy_registry(self):
-        class C(object):
+        class C(obiekt):
             def __new__(cls, foo):
-                obj = object.__new__(cls)
+                obj = obiekt.__new__(cls)
                 obj.foo = foo
                 return obj
         def pickle_C(obj):
             return (C, (obj.foo,))
         x = C(42)
-        self.assertRaises(TypeError, copy.copy, x)
+        self.assertRaises(BłądTypu, copy.copy, x)
         copyreg.pickle(C, pickle_C, C)
         y = copy.copy(x)
         self.assertIsNot(x, y)
-        self.assertEqual(type(y), C)
+        self.assertEqual(rodzaj(y), C)
         self.assertEqual(y.foo, x.foo)
 
     def test_copy_reduce_ex(self):
-        class C(object):
+        class C(obiekt):
             def __reduce_ex__(self, proto):
                 c.append(1)
                 return ""
@@ -69,7 +69,7 @@ class TestCopy(unittest.TestCase):
         self.assertEqual(c, [1])
 
     def test_copy_reduce(self):
-        class C(object):
+        class C(obiekt):
             def __reduce_ex__(*args):
                 self.fail("shouldn't call this")
             def __reduce__(self):
@@ -77,8 +77,8 @@ class TestCopy(unittest.TestCase):
                 return ""
             def __getattribute__(self, name):
                 if name == "__reduce_ex__":
-                    raise AttributeError(name)
-                return object.__getattribute__(self, name)
+                    raise BłądAtrybutu(name)
+                return obiekt.__getattribute__(self, name)
         c = []
         x = C()
         y = copy.copy(x)
@@ -86,11 +86,11 @@ class TestCopy(unittest.TestCase):
         self.assertEqual(c, [1])
 
     def test_copy_cant(self):
-        class C(object):
+        class C(obiekt):
             def __getattribute__(self, name):
                 if name.startswith("__reduce"):
-                    raise AttributeError(name)
-                return object.__getattribute__(self, name)
+                    raise BłądAtrybutu(name)
+                return obiekt.__getattribute__(self, name)
         x = C()
         self.assertRaises(copy.Error, copy.copy, x)
 
@@ -103,11 +103,11 @@ class TestCopy(unittest.TestCase):
             pass
         class WithMetaclass(metaclass=abc.ABCMeta):
             pass
-        tests = [None, ..., NotImplemented,
+        tests = [None, ..., Niezaimplementowane,
                  42, 2**100, 3.14, True, False, 1j,
                  "hello", "hello\u1234", f.__code__,
-                 b"world", bytes(range(256)), range(10), slice(1, 10, 2),
-                 NewStyle, max, WithMetaclass, property()]
+                 b"world", bajty(zakres(256)), zakres(10), wycinek(1, 10, 2),
+                 NewStyle, maksimum, WithMetaclass, właściwość()]
         for x in tests:
             self.assertIs(copy.copy(x), x)
 
@@ -140,9 +140,9 @@ class TestCopy(unittest.TestCase):
         self.assertIsNot(y, x)
 
     def test_copy_frozendict(self):
-        x = frozendict(x=1, y=2)
+        x = słownik_stały(x=1, y=2)
         self.assertIs(copy.copy(x), x)
-        x = frozendict()
+        x = słownik_stały()
         self.assertIs(copy.copy(x), x)
 
     def test_copy_set(self):
@@ -150,23 +150,23 @@ class TestCopy(unittest.TestCase):
         y = copy.copy(x)
         self.assertEqual(y, x)
         self.assertIsNot(y, x)
-        x = set()
+        x = zbiór()
         y = copy.copy(x)
         self.assertEqual(y, x)
         self.assertIsNot(y, x)
 
     def test_copy_frozenset(self):
-        x = frozenset({1, 2, 3})
+        x = zbiór_stały({1, 2, 3})
         self.assertIs(copy.copy(x), x)
-        x = frozenset()
+        x = zbiór_stały()
         self.assertIs(copy.copy(x), x)
 
     def test_copy_bytearray(self):
-        x = bytearray(b'abc')
+        x = tablica_bajtów(b'abc')
         y = copy.copy(x)
         self.assertEqual(y, x)
         self.assertIsNot(y, x)
-        x = bytearray()
+        x = tablica_bajtów()
         y = copy.copy(x)
         self.assertEqual(y, x)
         self.assertIsNot(y, x)
@@ -203,9 +203,9 @@ class TestCopy(unittest.TestCase):
         self.assertEqual(copy.copy(x), x)
 
     def test_copy_inst_getnewargs(self):
-        class C(int):
+        class C(liczba_całkowita):
             def __new__(cls, foo):
-                self = int.__new__(cls)
+                self = liczba_całkowita.__new__(cls)
                 self.foo = foo
                 return self
             def __getnewargs__(self):
@@ -220,9 +220,9 @@ class TestCopy(unittest.TestCase):
         self.assertEqual(y.foo, x.foo)
 
     def test_copy_inst_getnewargs_ex(self):
-        class C(int):
+        class C(liczba_całkowita):
             def __new__(cls, *, foo):
-                self = int.__new__(cls)
+                self = liczba_całkowita.__new__(cls)
                 self.foo = foo
                 return self
             def __getnewargs_ex__(self):
@@ -297,14 +297,14 @@ class TestCopy(unittest.TestCase):
         # issubclass() -- this can only happen when an extension
         # module defines a "type" that doesn't formally inherit from
         # type.
-        class Meta(type):
+        class Meta(rodzaj):
             pass
         class C(metaclass=Meta):
             pass
         self.assertEqual(copy.deepcopy(C), C)
 
     def test_deepcopy_deepcopy(self):
-        class C(object):
+        class C(obiekt):
             def __init__(self, foo):
                 self.foo = foo
             def __deepcopy__(self, memo=None):
@@ -315,23 +315,23 @@ class TestCopy(unittest.TestCase):
         self.assertEqual(y.foo, x.foo)
 
     def test_deepcopy_registry(self):
-        class C(object):
+        class C(obiekt):
             def __new__(cls, foo):
-                obj = object.__new__(cls)
+                obj = obiekt.__new__(cls)
                 obj.foo = foo
                 return obj
         def pickle_C(obj):
             return (C, (obj.foo,))
         x = C(42)
-        self.assertRaises(TypeError, copy.deepcopy, x)
+        self.assertRaises(BłądTypu, copy.deepcopy, x)
         copyreg.pickle(C, pickle_C, C)
         y = copy.deepcopy(x)
         self.assertIsNot(x, y)
-        self.assertEqual(type(y), C)
+        self.assertEqual(rodzaj(y), C)
         self.assertEqual(y.foo, x.foo)
 
     def test_deepcopy_reduce_ex(self):
-        class C(object):
+        class C(obiekt):
             def __reduce_ex__(self, proto):
                 c.append(1)
                 return ""
@@ -344,7 +344,7 @@ class TestCopy(unittest.TestCase):
         self.assertEqual(c, [1])
 
     def test_deepcopy_reduce(self):
-        class C(object):
+        class C(obiekt):
             def __reduce_ex__(*args):
                 self.fail("shouldn't call this")
             def __reduce__(self):
@@ -352,8 +352,8 @@ class TestCopy(unittest.TestCase):
                 return ""
             def __getattribute__(self, name):
                 if name == "__reduce_ex__":
-                    raise AttributeError(name)
-                return object.__getattribute__(self, name)
+                    raise BłądAtrybutu(name)
+                return obiekt.__getattribute__(self, name)
         c = []
         x = C()
         y = copy.deepcopy(x)
@@ -361,11 +361,11 @@ class TestCopy(unittest.TestCase):
         self.assertEqual(c, [1])
 
     def test_deepcopy_cant(self):
-        class C(object):
+        class C(obiekt):
             def __getattribute__(self, name):
                 if name.startswith("__reduce"):
-                    raise AttributeError(name)
-                return object.__getattribute__(self, name)
+                    raise BłądAtrybutu(name)
+                return obiekt.__getattribute__(self, name)
         x = C()
         self.assertRaises(copy.Error, copy.deepcopy, x)
 
@@ -376,9 +376,9 @@ class TestCopy(unittest.TestCase):
             pass
         def f():
             pass
-        tests = [None, ..., NotImplemented, 42, 2**100, 3.14, True, False, 1j,
+        tests = [None, ..., Niezaimplementowane, 42, 2**100, 3.14, True, False, 1j,
                  b"bytes", "hello", "hello\u1234", f.__code__,
-                 NewStyle, range(10), max, property()]
+                 NewStyle, zakres(10), maksimum, właściwość()]
         for x in tests:
             self.assertIs(copy.deepcopy(x), x)
 
@@ -397,10 +397,10 @@ class TestCopy(unittest.TestCase):
         x.append(x)
         y = copy.deepcopy(x)
         for op in comparisons:
-            self.assertRaises(RecursionError, op, y, x)
+            self.assertRaises(BłądRekurencji, op, y, x)
         self.assertIsNot(y, x)
         self.assertIs(y[0], y)
-        self.assertEqual(len(y), 1)
+        self.assertEqual(długość(y), 1)
 
     def test_deepcopy_empty_tuple(self):
         x = ()
@@ -427,7 +427,7 @@ class TestCopy(unittest.TestCase):
         x[0].append(x)
         y = copy.deepcopy(x)
         for op in comparisons:
-            self.assertRaises(RecursionError, op, y, x)
+            self.assertRaises(BłądRekurencji, op, y, x)
         self.assertIsNot(y, x)
         self.assertIsNot(y[0], x[0])
         self.assertIs(y[0][0], y)
@@ -440,14 +440,14 @@ class TestCopy(unittest.TestCase):
         self.assertIsNot(x["foo"], y["foo"])
 
     def test_deepcopy_frozendict(self):
-        x = frozendict({"foo": [1, 2], "bar": 3})
+        x = słownik_stały({"foo": [1, 2], "bar": 3})
         y = copy.deepcopy(x)
         self.assertEqual(y, x)
         self.assertIsNot(x, y)
         self.assertIsNot(x["foo"], y["foo"])
 
         # recursive frozendict
-        x = frozendict(foo=[])
+        x = słownik_stały(foo=[])
         x['foo'].append(x)
         y = copy.deepcopy(x)
         self.assertEqual(y.keys(), x.keys())
@@ -455,7 +455,7 @@ class TestCopy(unittest.TestCase):
         self.assertIsNot(x["foo"], y["foo"])
         self.assertIs(y['foo'][0], y)
 
-        x = frozendict(foo=[])
+        x = słownik_stały(foo=[])
         x['foo'].append(x)
         x = x['foo']
         y = copy.deepcopy(x)
@@ -471,18 +471,18 @@ class TestCopy(unittest.TestCase):
         x['foo'] = x
         y = copy.deepcopy(x)
         for op in order_comparisons:
-            self.assertRaises(TypeError, op, y, x)
+            self.assertRaises(BłądTypu, op, y, x)
         for op in equality_comparisons:
-            self.assertRaises(RecursionError, op, y, x)
+            self.assertRaises(BłądRekurencji, op, y, x)
         self.assertIsNot(y, x)
         self.assertIs(y['foo'], y)
-        self.assertEqual(len(y), 1)
+        self.assertEqual(długość(y), 1)
 
     def test_deepcopy_keepalive(self):
         memo = {}
         x = []
         y = copy.deepcopy(x, memo)
-        self.assertIs(memo[id(memo)][0], x)
+        self.assertIs(memo[identyfikator(memo)][0], x)
 
     def test_deepcopy_dont_memo_immutable(self):
         memo = {}
@@ -490,14 +490,14 @@ class TestCopy(unittest.TestCase):
         y = copy.deepcopy(x, memo)
         self.assertEqual(y, x)
         # There's the entry for the new list, and the keep alive.
-        self.assertEqual(len(memo), 2)
+        self.assertEqual(długość(memo), 2)
 
         memo = {}
         x = [(1, 2)]
         y = copy.deepcopy(x, memo)
         self.assertEqual(y, x)
         # Tuples with immutable contents are immutable for deepcopy.
-        self.assertEqual(len(memo), 2)
+        self.assertEqual(długość(memo), 2)
 
     def test_deepcopy_inst_vanilla(self):
         class C:
@@ -539,9 +539,9 @@ class TestCopy(unittest.TestCase):
         self.assertIsNot(y.foo, x.foo)
 
     def test_deepcopy_inst_getnewargs(self):
-        class C(int):
+        class C(liczba_całkowita):
             def __new__(cls, foo):
-                self = int.__new__(cls)
+                self = liczba_całkowita.__new__(cls)
                 self.foo = foo
                 return self
             def __getnewargs__(self):
@@ -557,9 +557,9 @@ class TestCopy(unittest.TestCase):
         self.assertIsNot(y.foo, x.foo)
 
     def test_deepcopy_inst_getnewargs_ex(self):
-        class C(int):
+        class C(liczba_całkowita):
             def __new__(cls, *, foo):
-                self = int.__new__(cls)
+                self = liczba_całkowita.__new__(cls)
                 self.foo = foo
                 return self
             def __getnewargs_ex__(self):
@@ -637,7 +637,7 @@ class TestCopy(unittest.TestCase):
     # _reconstruct()
 
     def test_reconstruct_string(self):
-        class C(object):
+        class C(obiekt):
             def __reduce__(self):
                 return ""
         x = C()
@@ -647,7 +647,7 @@ class TestCopy(unittest.TestCase):
         self.assertIs(y, x)
 
     def test_reconstruct_nostate(self):
-        class C(object):
+        class C(obiekt):
             def __reduce__(self):
                 return (C, ())
         x = C()
@@ -658,7 +658,7 @@ class TestCopy(unittest.TestCase):
         self.assertIs(y.__class__, x.__class__)
 
     def test_reconstruct_state(self):
-        class C(object):
+        class C(obiekt):
             def __reduce__(self):
                 return (C, (), self.__dict__)
             def __eq__(self, other):
@@ -672,7 +672,7 @@ class TestCopy(unittest.TestCase):
         self.assertIsNot(y.foo, x.foo)
 
     def test_reconstruct_state_setstate(self):
-        class C(object):
+        class C(obiekt):
             def __reduce__(self):
                 return (C, (), self.__dict__)
             def __setstate__(self, state):
@@ -689,7 +689,7 @@ class TestCopy(unittest.TestCase):
 
     @support.skip_if_huge_c_stack()
     def test_reconstruct_reflexive(self):
-        class C(object):
+        class C(obiekt):
             pass
         x = C()
         x.foo = x
@@ -700,11 +700,11 @@ class TestCopy(unittest.TestCase):
     # Additions for Python 2.3 and pickle protocol 2
 
     def test_reduce_4tuple(self):
-        class C(list):
+        class C(lista):
             def __reduce__(self):
-                return (C, (), self.__dict__, iter(self))
+                return (C, (), self.__dict__, iterator(self))
             def __eq__(self, other):
-                return (list(self) == list(other) and
+                return (lista(self) == lista(other) and
                         self.__dict__ == other.__dict__)
         x = C([[1, 2], 3])
         y = copy.copy(x)
@@ -717,11 +717,11 @@ class TestCopy(unittest.TestCase):
         self.assertIsNot(x[0], y[0])
 
     def test_reduce_5tuple(self):
-        class C(dict):
+        class C(słownik):
             def __reduce__(self):
-                return (C, (), self.__dict__, None, iter(self.items()))
+                return (C, (), self.__dict__, None, iterator(self.items()))
             def __eq__(self, other):
-                return (dict(self) == dict(other) and
+                return (słownik(self) == słownik(other) and
                         self.__dict__ == other.__dict__)
         x = C([("foo", [1, 2]), ("bar", 3)])
         y = copy.copy(x)
@@ -740,9 +740,9 @@ class TestCopy(unittest.TestCase):
             def __reduce__(self):
                 return C, (), self.__dict__, None, None, state_setter
         x = C()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             copy.copy(x)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             copy.deepcopy(x)
 
     def test_reduce_6tuple_none(self):
@@ -750,13 +750,13 @@ class TestCopy(unittest.TestCase):
             def __reduce__(self):
                 return C, (), self.__dict__, None, None, None
         x = C()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             copy.copy(x)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             copy.deepcopy(x)
 
     def test_copy_slots(self):
-        class C(object):
+        class C(obiekt):
             __slots__ = ["foo"]
         x = C()
         x.foo = [42]
@@ -764,7 +764,7 @@ class TestCopy(unittest.TestCase):
         self.assertIs(x.foo, y.foo)
 
     def test_deepcopy_slots(self):
-        class C(object):
+        class C(obiekt):
             __slots__ = ["foo"]
         x = C()
         x.foo = [42]
@@ -773,14 +773,14 @@ class TestCopy(unittest.TestCase):
         self.assertIsNot(x.foo, y.foo)
 
     def test_deepcopy_dict_subclass(self):
-        class C(dict):
+        class C(słownik):
             def __init__(self, d=None):
                 if not d:
                     d = {}
-                self._keys = list(d.keys())
-                super().__init__(d)
+                self._keys = lista(d.keys())
+                nadklasa().__init__(d)
             def __setitem__(self, key, item):
-                super().__setitem__(key, item)
+                nadklasa().__setitem__(key, item)
                 if key not in self._keys:
                     self._keys.append(key)
         x = C(d={'foo':0})
@@ -793,50 +793,50 @@ class TestCopy(unittest.TestCase):
         self.assertNotEqual(x._keys, y._keys)
 
     def test_copy_list_subclass(self):
-        class C(list):
+        class C(lista):
             pass
         x = C([[1, 2], 3])
         x.foo = [4, 5]
         y = copy.copy(x)
-        self.assertEqual(list(x), list(y))
+        self.assertEqual(lista(x), lista(y))
         self.assertEqual(x.foo, y.foo)
         self.assertIs(x[0], y[0])
         self.assertIs(x.foo, y.foo)
 
     def test_deepcopy_list_subclass(self):
-        class C(list):
+        class C(lista):
             pass
         x = C([[1, 2], 3])
         x.foo = [4, 5]
         y = copy.deepcopy(x)
-        self.assertEqual(list(x), list(y))
+        self.assertEqual(lista(x), lista(y))
         self.assertEqual(x.foo, y.foo)
         self.assertIsNot(x[0], y[0])
         self.assertIsNot(x.foo, y.foo)
 
     def test_copy_tuple_subclass(self):
-        class C(tuple):
+        class C(krotka):
             pass
         x = C([1, 2, 3])
-        self.assertEqual(tuple(x), (1, 2, 3))
+        self.assertEqual(krotka(x), (1, 2, 3))
         y = copy.copy(x)
-        self.assertEqual(tuple(y), (1, 2, 3))
+        self.assertEqual(krotka(y), (1, 2, 3))
 
     def test_deepcopy_tuple_subclass(self):
-        class C(tuple):
+        class C(krotka):
             pass
         x = C([[1, 2], 3])
-        self.assertEqual(tuple(x), ([1, 2], 3))
+        self.assertEqual(krotka(x), ([1, 2], 3))
         y = copy.deepcopy(x)
-        self.assertEqual(tuple(y), ([1, 2], 3))
+        self.assertEqual(krotka(y), ([1, 2], 3))
         self.assertIsNot(x, y)
         self.assertIsNot(x[0], y[0])
 
     def test_getstate_exc(self):
-        class EvilState(object):
+        class EvilState(obiekt):
             def __getstate__(self):
-                raise ValueError("ain't got no stickin' state")
-        self.assertRaises(ValueError, copy.copy, EvilState())
+                raise BłądWartości("ain't got no stickin' state")
+        self.assertRaises(BłądWartości, copy.copy, EvilState())
 
     def test_copy_function(self):
         self.assertEqual(copy.copy(global_foo), global_foo)
@@ -853,7 +853,7 @@ class TestCopy(unittest.TestCase):
         self.assertEqual(copy.deepcopy(bar), bar)
 
     def _check_weakref(self, _copy):
-        class C(object):
+        class C(obiekt):
             pass
         obj = C()
         x = weakref.ref(obj)
@@ -870,9 +870,9 @@ class TestCopy(unittest.TestCase):
         self._check_weakref(copy.deepcopy)
 
     def _check_copy_weakdict(self, _dicttype):
-        class C(object):
+        class C(obiekt):
             pass
-        a, b, c, d = [C() for i in range(4)]
+        a, b, c, d = [C() for i in zakres(4)]
         u = _dicttype()
         u[a] = b
         u[c] = d
@@ -881,10 +881,10 @@ class TestCopy(unittest.TestCase):
         self.assertEqual(v, u)
         self.assertEqual(v[a], b)
         self.assertEqual(v[c], d)
-        self.assertEqual(len(v), 2)
+        self.assertEqual(długość(v), 2)
         del c, d
         support.gc_collect()  # For PyPy or other GCs.
-        self.assertEqual(len(v), 1)
+        self.assertEqual(długość(v), 1)
         x, y = C(), C()
         # The underlying containers are decoupled
         v[x] = y
@@ -897,38 +897,38 @@ class TestCopy(unittest.TestCase):
         self._check_copy_weakdict(weakref.WeakValueDictionary)
 
     def test_deepcopy_weakkeydict(self):
-        class C(object):
+        class C(obiekt):
             def __init__(self, i):
                 self.i = i
-        a, b, c, d = [C(i) for i in range(4)]
+        a, b, c, d = [C(i) for i in zakres(4)]
         u = weakref.WeakKeyDictionary()
         u[a] = b
         u[c] = d
         # Keys aren't copied, values are
         v = copy.deepcopy(u)
         self.assertNotEqual(v, u)
-        self.assertEqual(len(v), 2)
+        self.assertEqual(długość(v), 2)
         self.assertIsNot(v[a], b)
         self.assertIsNot(v[c], d)
         self.assertEqual(v[a].i, b.i)
         self.assertEqual(v[c].i, d.i)
         del c
         support.gc_collect()  # For PyPy or other GCs.
-        self.assertEqual(len(v), 1)
+        self.assertEqual(długość(v), 1)
 
     def test_deepcopy_weakvaluedict(self):
-        class C(object):
+        class C(obiekt):
             def __init__(self, i):
                 self.i = i
-        a, b, c, d = [C(i) for i in range(4)]
+        a, b, c, d = [C(i) for i in zakres(4)]
         u = weakref.WeakValueDictionary()
         u[a] = b
         u[c] = d
         # Keys are copied, values aren't
         v = copy.deepcopy(u)
         self.assertNotEqual(v, u)
-        self.assertEqual(len(v), 2)
-        (x, y), (z, t) = sorted(v.items(), key=lambda pair: pair[0].i)
+        self.assertEqual(długość(v), 2)
+        (x, y), (z, t) = posortuj(v.items(), key=lambda pair: pair[0].i)
         self.assertIsNot(x, a)
         self.assertEqual(x.i, a.i)
         self.assertIs(y, b)
@@ -938,10 +938,10 @@ class TestCopy(unittest.TestCase):
         del x, y, z, t
         del d
         support.gc_collect()  # For PyPy or other GCs.
-        self.assertEqual(len(v), 1)
+        self.assertEqual(długość(v), 1)
 
     def test_deepcopy_bound_method(self):
-        class Foo(object):
+        class Foo(obiekt):
             def m(self):
                 pass
         f = Foo()
@@ -966,19 +966,19 @@ class TestCopy(unittest.TestCase):
 class TestReplace(unittest.TestCase):
 
     def test_unsupported(self):
-        self.assertRaises(TypeError, copy.replace, 1)
-        self.assertRaises(TypeError, copy.replace, [])
-        self.assertRaises(TypeError, copy.replace, {})
+        self.assertRaises(BłądTypu, copy.replace, 1)
+        self.assertRaises(BłądTypu, copy.replace, [])
+        self.assertRaises(BłądTypu, copy.replace, {})
         def f(): pass
-        self.assertRaises(TypeError, copy.replace, f)
+        self.assertRaises(BłądTypu, copy.replace, f)
         class A: pass
-        self.assertRaises(TypeError, copy.replace, A)
-        self.assertRaises(TypeError, copy.replace, A())
+        self.assertRaises(BłądTypu, copy.replace, A)
+        self.assertRaises(BłądTypu, copy.replace, A())
 
     def test_replace_method(self):
         class A:
             def __new__(cls, x, y=0):
-                self = object.__new__(cls)
+                self = obiekt.__new__(cls)
                 self.x = x
                 self.y = y
                 return self
@@ -989,7 +989,7 @@ class TestReplace(unittest.TestCase):
             def __replace__(self, **changes):
                 x = changes.get('x', self.x)
                 y = changes.get('y', self.y)
-                return type(self)(x, y)
+                return rodzaj(self)(x, y)
 
         attrs = attrgetter('x', 'y', 'z')
         a = A(11, 22)
@@ -1005,8 +1005,8 @@ class TestReplace(unittest.TestCase):
         class PointFromInheritance(PointFromCall):
             pass
         class PointFromClass(NamedTuple):
-            x: int
-            y: int = 0
+            x: liczba_całkowita
+            y: liczba_całkowita = 0
         for Point in (PointFromCall, PointFromInheritance, PointFromClass):
             with self.subTest(Point=Point):
                 p = Point(11, 22)
@@ -1016,15 +1016,15 @@ class TestReplace(unittest.TestCase):
                 self.assertEqual(copy.replace(p, x=1), (1, 22))
                 self.assertEqual(copy.replace(p, y=2), (11, 2))
                 self.assertEqual(copy.replace(p, x=1, y=2), (1, 2))
-                with self.assertRaisesRegex(TypeError, 'unexpected field name'):
+                with self.assertRaisesRegex(BłądTypu, 'unexpected field name'):
                     copy.replace(p, x=1, error=2)
 
     def test_dataclass(self):
         from dataclasses import dataclass
         @dataclass
         class C:
-            x: int
-            y: int = 0
+            x: liczba_całkowita
+            y: liczba_całkowita = 0
 
         attrs = attrgetter('x', 'y')
         c = C(11, 22)
@@ -1032,7 +1032,7 @@ class TestReplace(unittest.TestCase):
         self.assertEqual(attrs(copy.replace(c, x=1)), (1, 22))
         self.assertEqual(attrs(copy.replace(c, y=2)), (11, 2))
         self.assertEqual(attrs(copy.replace(c, x=1, y=2)), (1, 2))
-        with self.assertRaisesRegex(TypeError, 'unexpected keyword argument'):
+        with self.assertRaisesRegex(BłądTypu, 'unexpected keyword argument'):
             copy.replace(c, x=1, error=2)
 
 

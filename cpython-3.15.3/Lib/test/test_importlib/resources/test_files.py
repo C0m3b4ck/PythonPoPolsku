@@ -16,7 +16,7 @@ from . import util
 @contextlib.contextmanager
 def suppress_known_deprecation():
     with warnings.catch_warnings(record=True) as ctx:
-        warnings.simplefilter('default', category=DeprecationWarning)
+        warnings.simplefilter('default', category=OstrzeżeniePrzestarzenia)
         yield ctx
 
 
@@ -32,7 +32,7 @@ class FilesTests:
         assert actual == 'Hello, UTF-8 world!\n'
 
     def test_traversable(self):
-        assert isinstance(resources.files(self.data), Traversable)
+        assert jest_instancją(resources.files(self.data), Traversable)
 
     def test_joinpath_with_multiple_args(self):
         files = resources.files(self.data)

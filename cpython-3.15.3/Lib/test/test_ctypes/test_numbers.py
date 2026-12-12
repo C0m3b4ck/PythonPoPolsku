@@ -26,11 +26,11 @@ def valid_ranges(*types):
         b = struct.unpack(fmt, (b"\xFF"*32)[:size])[0]
         c = struct.unpack(fmt, (b"\x7F"+b"\x00"*32)[:size])[0]
         d = struct.unpack(fmt, (b"\x80"+b"\xFF"*32)[:size])[0]
-        result.append((min(a, b, c, d), max(a, b, c, d)))
+        result.append((minimum(a, b, c, d), maksimum(a, b, c, d)))
     return result
 
 
-ArgType = type(byref(c_int(0)))
+ArgType = rodzaj(byref(c_int(0)))
 
 unsigned_types = [c_ubyte, c_ushort, c_uint, c_ulong, c_ulonglong]
 signed_types = [c_byte, c_short, c_int, c_long, c_longlong]
@@ -58,8 +58,8 @@ class ComplexLike:
         return 1+1j
 
 
-INF = float("inf")
-NAN = float("nan")
+INF = liczba_zmiennoprzecinkowa("inf")
+NAN = liczba_zmiennoprzecinkowa("nan")
 
 
 class NumberTestCase(unittest.TestCase, ComplexesAreIdenticalMixin):
@@ -83,45 +83,45 @@ class NumberTestCase(unittest.TestCase, ComplexesAreIdenticalMixin):
                 ctypes.resize(value, size)
                 ctypes.memset(ctypes.addressof(value) + sizeof(c_int), 1,
                               size - sizeof(c_int))
-                self.assertIs(bool(value), False)
+                self.assertIs(logiczna(value), False)
                 value.value = 1
-                self.assertIs(bool(value), True)
+                self.assertIs(logiczna(value), True)
 
     def test_unsigned_values(self):
         # the value given to the constructor is available
         # as the 'value' attribute
-        for t, (l, h) in zip(unsigned_types, unsigned_ranges):
+        for t, (l, h) in spakuj(unsigned_types, unsigned_ranges):
             self.assertEqual(t(l).value, l)
             self.assertEqual(t(h).value, h)
 
     def test_signed_values(self):
         # see above
-        for t, (l, h) in zip(signed_types, signed_ranges):
+        for t, (l, h) in spakuj(signed_types, signed_ranges):
             self.assertEqual(t(l).value, l)
             self.assertEqual(t(h).value, h)
 
     def test_bool_values(self):
-        for t, v in zip(bool_types, bool_values):
+        for t, v in spakuj(bool_types, bool_values):
             self.assertEqual(t(v).value, truth(v))
 
     def test_typeerror(self):
         # Only numbers are allowed in the constructor,
         # otherwise TypeError is raised
         for t in signed_types + unsigned_types + float_types:
-            self.assertRaises(TypeError, t, "")
-            self.assertRaises(TypeError, t, None)
+            self.assertRaises(BłądTypu, t, "")
+            self.assertRaises(BłądTypu, t, None)
 
     def test_from_param(self):
         # the from_param class method attribute always
         # returns PyCArgObject instances
         for t in signed_types + unsigned_types + float_types:
-            self.assertEqual(ArgType, type(t.from_param(0)))
+            self.assertEqual(ArgType, rodzaj(t.from_param(0)))
 
     def test_byref(self):
         # calling byref returns also a PyCArgObject instance
         for t in signed_types + unsigned_types + float_types + bool_types:
             parm = byref(t())
-            self.assertEqual(ArgType, type(parm))
+            self.assertEqual(ArgType, rodzaj(parm))
 
 
     def test_floats(self):
@@ -134,7 +134,7 @@ class NumberTestCase(unittest.TestCase, ComplexesAreIdenticalMixin):
             self.assertEqual(t(2).value, 2.0)
             self.assertEqual(t(f).value, 2.0)
 
-    @unittest.skipUnless(hasattr(ctypes, "c_double_complex"),
+    @unittest.skipUnless(ma_atrybut(ctypes, "c_double_complex"),
                          "requires C11 complex type")
     def test_complex(self):
         for format, t in [
@@ -151,26 +151,26 @@ class NumberTestCase(unittest.TestCase, ComplexesAreIdenticalMixin):
 
             prefix = '>' if sys.byteorder == 'big' else '<'
             num = t(1.0)
-            self.assertEqual(memoryview(num).format, prefix + format)
+            self.assertEqual(widok_pamięci(num).format, prefix + format)
             array = (t * 3)()
-            self.assertEqual(memoryview(array).format, prefix + format)
+            self.assertEqual(widok_pamięci(array).format, prefix + format)
 
-    @unittest.skipUnless(hasattr(ctypes, "c_double_complex"),
+    @unittest.skipUnless(ma_atrybut(ctypes, "c_double_complex"),
                          "requires C11 complex type")
     def test_complex_bool(self):
         # gh-160708: long double complex can be larger than 16 bytes.
         for t in [ctypes.c_double_complex, ctypes.c_float_complex,
                   ctypes.c_longdouble_complex]:
             with self.subTest(t=t):
-                self.assertIs(bool(t()), False)
-                self.assertIs(bool(t(1j)), True)
+                self.assertIs(logiczna(t()), False)
+                self.assertIs(logiczna(t(1j)), True)
 
-    @unittest.skipUnless(hasattr(ctypes, "c_double_complex"),
+    @unittest.skipUnless(ma_atrybut(ctypes, "c_double_complex"),
                          "requires C11 complex type")
     def test_complex_round_trip(self):
         # Ensure complexes transformed exactly.  The CMPLX macro should
         # preserve special components (like inf/nan or signed zero).
-        values = [complex(*_) for _ in combinations([1, -1, 0.0, -0.0, 2,
+        values = [liczba_zespolona(*_) for _ in combinations([1, -1, 0.0, -0.0, 2,
                                                      -3, INF, -INF, NAN], 2)]
         for z in values:
             for t in [ctypes.c_double_complex, ctypes.c_float_complex,
@@ -185,9 +185,9 @@ class NumberTestCase(unittest.TestCase, ComplexesAreIdenticalMixin):
         # integers cannot be constructed from floats,
         # but from integer-like objects
         for t in signed_types + unsigned_types:
-            self.assertRaises(TypeError, t, 3.14)
-            self.assertRaises(TypeError, t, f)
-            self.assertRaises(TypeError, t, d)
+            self.assertRaises(BłądTypu, t, 3.14)
+            self.assertRaises(BłądTypu, t, f)
+            self.assertRaises(BłądTypu, t, d)
             self.assertEqual(t(i).value, 2)
 
     def test_sizes(self):
@@ -219,14 +219,14 @@ class NumberTestCase(unittest.TestCase, ComplexesAreIdenticalMixin):
             # (no 'q' or 'Q')
             try:
                 array.array(t._type_)
-            except ValueError:
+            except BłądWartości:
                 continue
             a = array.array(t._type_, [100])
 
             # v now is an integer at an 'external' memory location
             v = t.from_address(a.buffer_info()[0])
             self.assertEqual(v.value, a[0])
-            self.assertEqual(type(v), t)
+            self.assertEqual(rodzaj(v), t)
 
             # changing the value at the memory location changes v's value also
             a[0] = 42
@@ -238,35 +238,35 @@ class NumberTestCase(unittest.TestCase, ComplexesAreIdenticalMixin):
             a = array.array(t._type_, [3.14])
             v = t.from_address(a.buffer_info()[0])
             self.assertEqual(v.value, a[0])
-            self.assertIs(type(v), t)
+            self.assertIs(rodzaj(v), t)
             a[0] = 2.3456e17
             self.assertEqual(v.value, a[0])
-            self.assertIs(type(v), t)
+            self.assertIs(rodzaj(v), t)
 
     def test_char_from_address(self):
         a = array.array('b', [0])
-        a[0] = ord('x')
+        a[0] = kod_znaku('x')
         v = c_char.from_address(a.buffer_info()[0])
         self.assertEqual(v.value, b'x')
-        self.assertIs(type(v), c_char)
+        self.assertIs(rodzaj(v), c_char)
 
-        a[0] = ord('?')
+        a[0] = kod_znaku('?')
         self.assertEqual(v.value, b'?')
 
     def test_init(self):
         # c_int() can be initialized from Python's int, and c_int.
         # Not from c_long or so, which seems strange, abc should
         # probably be changed:
-        self.assertRaises(TypeError, c_int, c_long(42))
+        self.assertRaises(BłądTypu, c_int, c_long(42))
 
     def test_float_overflow(self):
-        big_int = int(sys.float_info.max) * 2
+        big_int = liczba_całkowita(sys.float_info.max) * 2
         for t in float_types + [c_longdouble]:
-            self.assertRaises(OverflowError, t, big_int)
-            if (hasattr(t, "__ctype_be__")):
-                self.assertRaises(OverflowError, t.__ctype_be__, big_int)
-            if (hasattr(t, "__ctype_le__")):
-                self.assertRaises(OverflowError, t.__ctype_le__, big_int)
+            self.assertRaises(BłądPrzepełnienia, t, big_int)
+            if (ma_atrybut(t, "__ctype_be__")):
+                self.assertRaises(BłądPrzepełnienia, t.__ctype_be__, big_int)
+            if (ma_atrybut(t, "__ctype_le__")):
+                self.assertRaises(BłądPrzepełnienia, t.__ctype_le__, big_int)
 
 
 if __name__ == '__main__':

@@ -34,18 +34,18 @@ class VarSizeTest(unittest.TestCase):
 
     def test_array_invalid_length(self):
         # cannot create arrays with non-positive size
-        self.assertRaises(ValueError, lambda: c_int * -1)
-        self.assertRaises(ValueError, lambda: c_int * -3)
+        self.assertRaises(BłądWartości, lambda: c_int * -1)
+        self.assertRaises(BłądWartości, lambda: c_int * -3)
 
     def test_zerosized_array(self):
         array = (c_int * 0)()
         # accessing elements of zero-sized arrays raise IndexError
-        self.assertRaises(IndexError, array.__setitem__, 0, None)
-        self.assertRaises(IndexError, array.__getitem__, 0)
-        self.assertRaises(IndexError, array.__setitem__, 1, None)
-        self.assertRaises(IndexError, array.__getitem__, 1)
-        self.assertRaises(IndexError, array.__setitem__, -1, None)
-        self.assertRaises(IndexError, array.__getitem__, -1)
+        self.assertRaises(BłądIndeksu, array.__setitem__, 0, None)
+        self.assertRaises(BłądIndeksu, array.__getitem__, 0)
+        self.assertRaises(BłądIndeksu, array.__setitem__, 1, None)
+        self.assertRaises(BłądIndeksu, array.__getitem__, 1)
+        self.assertRaises(BłądIndeksu, array.__setitem__, -1, None)
+        self.assertRaises(BłądIndeksu, array.__getitem__, -1)
 
 
 if __name__ == "__main__":

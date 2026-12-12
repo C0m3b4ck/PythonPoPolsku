@@ -12,7 +12,7 @@ from .. import util
 class FixUpModuleTests:
 
     def test_no_loader_but_spec(self):
-        loader = object()
+        loader = obiekt()
         name = "hello"
         path = "hello.py"
         spec = machinery.ModuleSpec(name, loader)
@@ -106,7 +106,7 @@ class TestBlessMyLoader(unittest.TestCase):
         del bar.__loader__
         bar.__spec__ = None
         self.assertRaises(
-            ValueError,
+            BłądWartości,
             _bootstrap_external._bless_my_loader, bar.__dict__)
 
     def test_gh86298_loader_is_none_and_spec_is_none(self):
@@ -114,7 +114,7 @@ class TestBlessMyLoader(unittest.TestCase):
         bar.__loader__ = None
         bar.__spec__ = None
         self.assertRaises(
-            ValueError,
+            BłądWartości,
             _bootstrap_external._bless_my_loader, bar.__dict__)
 
     def test_gh86298_loader_is_none_and_spec_loader_is_none(self):
@@ -122,43 +122,43 @@ class TestBlessMyLoader(unittest.TestCase):
         bar.__loader__ = None
         bar.__spec__ = SimpleNamespace(loader=None)
         self.assertRaises(
-            ValueError,
+            BłądWartości,
             _bootstrap_external._bless_my_loader, bar.__dict__)
 
     def test_gh86298_no_spec(self):
         bar = ModuleType('bar')
-        bar.__loader__ = object()
+        bar.__loader__ = obiekt()
         del bar.__spec__
         with warnings.catch_warnings():
             self.assertWarns(
-                DeprecationWarning,
+                OstrzeżeniePrzestarzenia,
                 _bootstrap_external._bless_my_loader, bar.__dict__)
 
     def test_gh86298_spec_is_none(self):
         bar = ModuleType('bar')
-        bar.__loader__ = object()
+        bar.__loader__ = obiekt()
         bar.__spec__ = None
         with warnings.catch_warnings():
             self.assertWarns(
-                DeprecationWarning,
+                OstrzeżeniePrzestarzenia,
                 _bootstrap_external._bless_my_loader, bar.__dict__)
 
     def test_gh86298_no_spec_loader(self):
         bar = ModuleType('bar')
-        bar.__loader__ = object()
+        bar.__loader__ = obiekt()
         bar.__spec__ = SimpleNamespace()
         with warnings.catch_warnings():
             self.assertWarns(
-                DeprecationWarning,
+                OstrzeżeniePrzestarzenia,
                 _bootstrap_external._bless_my_loader, bar.__dict__)
 
     def test_gh86298_loader_and_spec_loader_disagree(self):
         bar = ModuleType('bar')
-        bar.__loader__ = object()
-        bar.__spec__ = SimpleNamespace(loader=object())
+        bar.__loader__ = obiekt()
+        bar.__spec__ = SimpleNamespace(loader=obiekt())
         with warnings.catch_warnings():
             self.assertWarns(
-                DeprecationWarning,
+                OstrzeżeniePrzestarzenia,
                 _bootstrap_external._bless_my_loader, bar.__dict__)
 
     def test_gh86298_no_loader_and_no_spec_loader(self):
@@ -166,13 +166,13 @@ class TestBlessMyLoader(unittest.TestCase):
         del bar.__loader__
         bar.__spec__ = SimpleNamespace()
         self.assertRaises(
-            AttributeError,
+            BłądAtrybutu,
             _bootstrap_external._bless_my_loader, bar.__dict__)
 
     def test_gh86298_no_loader_with_spec_loader_okay(self):
         bar = ModuleType('bar')
         del bar.__loader__
-        loader = object()
+        loader = obiekt()
         bar.__spec__ = SimpleNamespace(loader=loader)
         self.assertEqual(
             _bootstrap_external._bless_my_loader(bar.__dict__),

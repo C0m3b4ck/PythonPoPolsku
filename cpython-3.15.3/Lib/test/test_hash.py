@@ -15,12 +15,12 @@ IS_64BIT = sys.maxsize > 2**32
 def lcg(x, length=16):
     """Linear congruential generator"""
     if x == 0:
-        return bytes(length)
-    out = bytearray(length)
-    for i in range(length):
+        return bajty(length)
+    out = tablica_bajtów(length)
+    for i in zakres(length):
         x = (214013 * x + 2531011) & 0x7fffffff
         out[i] = (x >> 16) & 0xff
-    return bytes(out)
+    return bajty(out)
 
 def pysiphash(uint64):
     """Convert SipHash24 output to Py_hash_t
@@ -52,7 +52,7 @@ class HashEqualityTestCase(unittest.TestCase):
     def same_hash(self, *objlist):
         # Hash each object given and fail if
         # the hash values are not all the same.
-        hashed = list(map(hash, objlist))
+        hashed = lista(przekształć(skrót, objlist))
         for h in hashed[1:]:
             if h != hashed[0]:
                 self.fail("hashed values differ: %r" % (objlist,))
@@ -64,55 +64,55 @@ class HashEqualityTestCase(unittest.TestCase):
         self.same_hash(-2, -2.0, -2.0+0.0j)
 
     def test_coerced_integers(self):
-        self.same_hash(int(1), int(1), float(1), complex(1),
-                       int('1'), float('1.0'))
-        self.same_hash(int(-2**31), float(-2**31))
-        self.same_hash(int(1-2**31), float(1-2**31))
-        self.same_hash(int(2**31-1), float(2**31-1))
+        self.same_hash(liczba_całkowita(1), liczba_całkowita(1), liczba_zmiennoprzecinkowa(1), liczba_zespolona(1),
+                       liczba_całkowita('1'), liczba_zmiennoprzecinkowa('1.0'))
+        self.same_hash(liczba_całkowita(-2**31), liczba_zmiennoprzecinkowa(-2**31))
+        self.same_hash(liczba_całkowita(1-2**31), liczba_zmiennoprzecinkowa(1-2**31))
+        self.same_hash(liczba_całkowita(2**31-1), liczba_zmiennoprzecinkowa(2**31-1))
         # for 64-bit platforms
-        self.same_hash(int(2**31), float(2**31))
-        self.same_hash(int(-2**63), float(-2**63))
-        self.same_hash(int(2**63), float(2**63))
+        self.same_hash(liczba_całkowita(2**31), liczba_zmiennoprzecinkowa(2**31))
+        self.same_hash(liczba_całkowita(-2**63), liczba_zmiennoprzecinkowa(-2**63))
+        self.same_hash(liczba_całkowita(2**63), liczba_zmiennoprzecinkowa(2**63))
 
     def test_coerced_floats(self):
-        self.same_hash(int(1.23e300), float(1.23e300))
-        self.same_hash(float(0.5), complex(0.5, 0.0))
+        self.same_hash(liczba_całkowita(1.23e300), liczba_zmiennoprzecinkowa(1.23e300))
+        self.same_hash(liczba_zmiennoprzecinkowa(0.5), liczba_zespolona(0.5, 0.0))
 
     def test_unaligned_buffers(self):
         # The hash function for bytes-like objects shouldn't have
         # alignment-dependent results (example in issue #16427).
         b = b"123456789abcdefghijklmnopqrstuvwxyz" * 128
-        for i in range(16):
-            for j in range(16):
+        for i in zakres(16):
+            for j in zakres(16):
                 aligned = b[i:128+j]
-                unaligned = memoryview(b)[i:128+j]
-                self.assertEqual(hash(aligned), hash(unaligned))
+                unaligned = widok_pamięci(b)[i:128+j]
+                self.assertEqual(skrót(aligned), skrót(unaligned))
 
 
-_default_hash = object.__hash__
-class DefaultHash(object): pass
+_default_hash = obiekt.__hash__
+class DefaultHash(obiekt): pass
 
 _FIXED_HASH_VALUE = 42
-class FixedHash(object):
+class FixedHash(obiekt):
     def __hash__(self):
         return _FIXED_HASH_VALUE
 
-class OnlyEquality(object):
+class OnlyEquality(obiekt):
     def __eq__(self, other):
         return self is other
 
-class OnlyInequality(object):
+class OnlyInequality(obiekt):
     def __ne__(self, other):
         return self is not other
 
 class InheritedHashWithEquality(FixedHash, OnlyEquality): pass
 class InheritedHashWithInequality(FixedHash, OnlyInequality): pass
 
-class NoHash(object):
+class NoHash(obiekt):
     __hash__ = None
 
 class HashInheritanceTestCase(unittest.TestCase):
-    default_expected = [object(),
+    default_expected = [obiekt(),
                         DefaultHash(),
                         OnlyInequality(),
                        ]
@@ -126,15 +126,15 @@ class HashInheritanceTestCase(unittest.TestCase):
 
     def test_default_hash(self):
         for obj in self.default_expected:
-            self.assertEqual(hash(obj), _default_hash(obj))
+            self.assertEqual(skrót(obj), _default_hash(obj))
 
     def test_fixed_hash(self):
         for obj in self.fixed_expected:
-            self.assertEqual(hash(obj), _FIXED_HASH_VALUE)
+            self.assertEqual(skrót(obj), _FIXED_HASH_VALUE)
 
     def test_error_hash(self):
         for obj in self.error_expected:
-            self.assertRaises(TypeError, hash, obj)
+            self.assertRaises(BłądTypu, skrót, obj)
 
     def test_hashable(self):
         objects = (self.default_expected +
@@ -148,23 +148,23 @@ class HashInheritanceTestCase(unittest.TestCase):
 
 
 # Issue #4701: Check that some builtin types are correctly hashable
-class DefaultIterSeq(object):
-    seq = range(10)
+class DefaultIterSeq(obiekt):
+    seq = zakres(10)
     def __len__(self):
-        return len(self.seq)
+        return długość(self.seq)
     def __getitem__(self, index):
         return self.seq[index]
 
 class HashBuiltinsTestCase(unittest.TestCase):
-    hashes_to_check = [enumerate(range(10)),
-                       iter(DefaultIterSeq()),
-                       iter(lambda: 0, 0),
+    hashes_to_check = [wylicz(zakres(10)),
+                       iterator(DefaultIterSeq()),
+                       iterator(lambda: 0, 0),
                       ]
 
     def test_hashes(self):
-        _default_hash = object.__hash__
+        _default_hash = obiekt.__hash__
         for obj in self.hashes_to_check:
-            self.assertEqual(hash(obj), _default_hash(obj))
+            self.assertEqual(skrót(obj), _default_hash(obj))
 
 class HashRandomizationTests:
 
@@ -179,14 +179,14 @@ class HashRandomizationTests:
         env['__cleanenv'] = True  # signal to assert_python not to do a copy
                                   # of os.environ on its own
         if seed is not None:
-            env['PYTHONHASHSEED'] = str(seed)
+            env['PYTHONHASHSEED'] = tekst(seed)
         else:
             env.pop('PYTHONHASHSEED', None)
         out = assert_python_ok(
             '-c', self.get_hash_command(repr_),
             **env)
         stdout = out[1].strip()
-        return int(stdout)
+        return liczba_całkowita(stdout)
 
     def test_randomized_hash(self):
         # two runs should return different hashes
@@ -290,13 +290,13 @@ class StringlikeHashRandomizationTests(HashRandomizationTests):
 
 class StrHashRandomizationTests(StringlikeHashRandomizationTests,
                                 unittest.TestCase):
-    repr_ = repr('abc')
-    repr_long = repr('abcdefghijk')
-    repr_ucs2 = repr('äú∑ℇ')
+    repr_ = reprezentacja('abc')
+    repr_long = reprezentacja('abcdefghijk')
+    repr_ucs2 = reprezentacja('äú∑ℇ')
 
     @skip_unless_internalhash
     def test_empty_string(self):
-        self.assertEqual(hash(""), 0)
+        self.assertEqual(skrót(""), 0)
 
     @skip_unless_internalhash
     def test_ucs2_string(self):
@@ -307,12 +307,12 @@ class StrHashRandomizationTests(StringlikeHashRandomizationTests,
 
 class BytesHashRandomizationTests(StringlikeHashRandomizationTests,
                                   unittest.TestCase):
-    repr_ = repr(b'abc')
-    repr_long = repr(b'abcdefghijk')
+    repr_ = reprezentacja(b'abc')
+    repr_long = reprezentacja(b'abcdefghijk')
 
     @skip_unless_internalhash
     def test_empty_string(self):
-        self.assertEqual(hash(b""), 0)
+        self.assertEqual(skrót(b""), 0)
 
 class MemoryviewHashRandomizationTests(StringlikeHashRandomizationTests,
                                        unittest.TestCase):
@@ -321,20 +321,20 @@ class MemoryviewHashRandomizationTests(StringlikeHashRandomizationTests,
 
     @skip_unless_internalhash
     def test_empty_string(self):
-        self.assertEqual(hash(memoryview(b"")), 0)
+        self.assertEqual(skrót(widok_pamięci(b"")), 0)
 
 class DatetimeTests(HashRandomizationTests):
     def get_hash_command(self, repr_):
         return 'import datetime; print(hash(%s))' % repr_
 
 class DatetimeDateTests(DatetimeTests, unittest.TestCase):
-    repr_ = repr(datetime.date(1066, 10, 14))
+    repr_ = reprezentacja(datetime.date(1066, 10, 14))
 
 class DatetimeDatetimeTests(DatetimeTests, unittest.TestCase):
-    repr_ = repr(datetime.datetime(1, 2, 3, 4, 5, 6, 7))
+    repr_ = reprezentacja(datetime.datetime(1, 2, 3, 4, 5, 6, 7))
 
 class DatetimeTimeTests(DatetimeTests, unittest.TestCase):
-    repr_ = repr(datetime.time(0))
+    repr_ = reprezentacja(datetime.time(0))
 
 
 class HashDistributionTestCase(unittest.TestCase):
@@ -342,18 +342,18 @@ class HashDistributionTestCase(unittest.TestCase):
     def test_hash_distribution(self):
         # check for hash collision
         base = "abcdefghabcdefg"
-        for i in range(1, len(base)):
+        for i in zakres(1, długość(base)):
             prefix = base[:i]
             with self.subTest(prefix=prefix):
-                s15 = set()
-                s255 = set()
-                for c in range(256):
-                    h = hash(prefix + chr(c))
+                s15 = zbiór()
+                s255 = zbiór()
+                for c in zakres(256):
+                    h = skrót(prefix + znak(c))
                     s15.add(h & 0xf)
                     s255.add(h & 0xff)
                 # SipHash24 distribution depends on key, usually > 60%
-                self.assertGreater(len(s15), 8, prefix)
-                self.assertGreater(len(s255), 128, prefix)
+                self.assertGreater(długość(s15), 8, prefix)
+                self.assertGreater(długość(s255), 128, prefix)
 
 if __name__ == "__main__":
     unittest.main()

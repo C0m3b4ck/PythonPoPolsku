@@ -16,7 +16,7 @@ from winreg import *
 
 try:
     REMOTE_NAME = sys.argv[sys.argv.index("--remote")+1]
-except (IndexError, ValueError):
+except (BłądIndeksu, BłądWartości):
     REMOTE_NAME = None
 
 # tuple of (major, minor)
@@ -58,7 +58,7 @@ class HeapTypeTests(unittest.TestCase):
         self.assertTrue(gc.is_tracked(HKEYType))
 
     def test_immutable(self):
-        with self.assertRaisesRegex(TypeError, "immutable"):
+        with self.assertRaisesRegex(BłądTypu, "immutable"):
             HKEYType.foo = "bar"
 
 
@@ -72,13 +72,13 @@ class BaseWinregTests(unittest.TestCase):
     def delete_tree(self, root, subkey):
         try:
             hkey = OpenKey(root, subkey, 0, KEY_ALL_ACCESS)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             # subkey does not exist
             return
         while True:
             try:
                 subsubkey = EnumKey(hkey, 0)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 # no more subkeys
                 break
             self.delete_tree(hkey, subsubkey)
@@ -104,27 +104,27 @@ class BaseWinregTests(unittest.TestCase):
         self.assertEqual(nvalues, 1, "Not the correct number of values")
         nkeys, nvalues, since_mod = QueryInfoKey(sub_key)
         self.assertEqual(nkeys, 0, "Not the correct number of sub keys")
-        self.assertEqual(nvalues, len(test_data),
+        self.assertEqual(nvalues, długość(test_data),
                          "Not the correct number of values")
         # Close this key this way...
         # (but before we do, copy the key as an integer - this allows
         # us to test that the key really gets closed).
-        int_sub_key = int(sub_key)
+        int_sub_key = liczba_całkowita(sub_key)
         CloseKey(sub_key)
         try:
             QueryInfoKey(int_sub_key)
             self.fail("It appears the CloseKey() function does "
                       "not close the actual key!")
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
         # ... and close that key that way :-)
-        int_key = int(key)
+        int_key = liczba_całkowita(key)
         key.Close()
         try:
             QueryInfoKey(int_key)
             self.fail("It appears the key.Close() function "
                       "does not close the actual key!")
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
     def _read_test_data(self, root_key, subkeystr="sub_key", OpenKey=OpenKey):
         # Check we can get default value for this key.
@@ -140,12 +140,12 @@ class BaseWinregTests(unittest.TestCase):
             while 1:
                 try:
                     data = EnumValue(sub_key, index)
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     break
                 self.assertEqual(data in test_data, True,
                                  "Didn't read back the correct test data")
                 index = index + 1
-            self.assertEqual(index, len(test_data),
+            self.assertEqual(index, długość(test_data),
                              "Didn't read the correct number of items")
             # Check I can directly access each item
             for value_name, value_data, value_type in test_data:
@@ -161,7 +161,7 @@ class BaseWinregTests(unittest.TestCase):
         try:
             EnumKey(key, 1)
             self.fail("Was able to get a second key when I only have one!")
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
 
         key.Close()
@@ -185,7 +185,7 @@ class BaseWinregTests(unittest.TestCase):
             # Shouldn't be able to delete it twice!
             DeleteKey(key, subkeystr)
             self.fail("Deleting the key twice succeeded")
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
         key.Close()
         DeleteKey(root_key, test_key_name)
@@ -193,7 +193,7 @@ class BaseWinregTests(unittest.TestCase):
         try:
             key = OpenKey(root_key, test_key_name)
             self.fail("Could open the non-existent key")
-        except OSError: # Use this error name this time
+        except BłądSystemuOperacyjnego: # Use this error name this time
             pass
 
     def _test_all(self, root_key, subkeystr="sub_key"):
@@ -271,11 +271,11 @@ class LocalWinregTests(BaseWinregTests):
 
     def test_nonexistent_remote_registry(self):
         connect = lambda: ConnectRegistry("abcdefghijkl", HKEY_CURRENT_USER)
-        self.assertRaises(OSError, connect)
+        self.assertRaises(BłądSystemuOperacyjnego, connect)
 
     def testExpandEnvironmentStrings(self):
         r = ExpandEnvironmentStrings("%windir%\\test")
-        self.assertEqual(type(r), str)
+        self.assertEqual(rodzaj(r), tekst)
         self.assertEqual(r, os.environ["windir"] + "\\test")
 
     def test_context_manager(self):
@@ -283,8 +283,8 @@ class LocalWinregTests(BaseWinregTests):
         try:
             with ConnectRegistry(None, HKEY_LOCAL_MACHINE) as h:
                 self.assertNotEqual(h.handle, 0)
-                raise OSError
-        except OSError:
+                raise BłądSystemuOperacyjnego
+        except BłądSystemuOperacyjnego:
             self.assertEqual(h.handle, 0)
 
     def test_changing_value(self):
@@ -308,9 +308,9 @@ class LocalWinregTests(BaseWinregTests):
         try:
             with CreateKey(HKEY_CURRENT_USER,
                            test_key_name+'\\changing_value') as key:
-                for _ in range(1000):
+                for _ in zakres(1000):
                     num_subkeys, num_values, t = QueryInfoKey(key)
-                    for i in range(num_values):
+                    for i in zakres(num_values):
                         name = EnumValue(key, i)
                         QueryValue(key, name[0])
         finally:
@@ -331,7 +331,7 @@ class LocalWinregTests(BaseWinregTests):
                 with CreateKey(HKEY_CURRENT_USER, test_key_name) as key:
                     values_iter = itertools.cycle(values)
                     while not done:
-                        val = next(values_iter)
+                        val = następny(values_iter)
                         SetValueEx(key, 'test_value', 0, REG_BINARY, val)
                         ready.set()
 
@@ -340,7 +340,7 @@ class LocalWinregTests(BaseWinregTests):
         try:
             ready.wait()
             with CreateKey(HKEY_CURRENT_USER, test_key_name) as key:
-                for _ in range(1000):
+                for _ in zakres(1000):
                     result, typ = QueryValueEx(key, 'test_value')
                     # The result must be one of the written values,
                     # not garbage data from uninitialized buffer
@@ -369,7 +369,7 @@ class LocalWinregTests(BaseWinregTests):
         # raise "WindowsError: More data is available" in 2.6 and 3.1
         try:
             EnumValue(HKEY_PERFORMANCE_DATA, 0)
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             if e.errno in (errno.EPERM, errno.EACCES):
                 self.skipTest("access denied to registry key "
                               "(are you running in a non-interactive session?)")
@@ -387,13 +387,13 @@ class LocalWinregTests(BaseWinregTests):
             key = OpenKey(HKEY_CURRENT_USER, test_key_name)
             self.assertNotEqual(key.handle, 0)
 
-            with self.assertRaises(NotImplementedError):
+            with self.assertRaises(BłądNiezaimplementowania):
                 DisableReflectionKey(key)
-            with self.assertRaises(NotImplementedError):
+            with self.assertRaises(BłądNiezaimplementowania):
                 EnableReflectionKey(key)
-            with self.assertRaises(NotImplementedError):
+            with self.assertRaises(BłądNiezaimplementowania):
                 QueryReflectionKey(key)
-            with self.assertRaises(NotImplementedError):
+            with self.assertRaises(BłądNiezaimplementowania):
                 DeleteKeyEx(HKEY_CURRENT_USER, test_key_name)
         finally:
             DeleteKey(HKEY_CURRENT_USER, test_key_name)
@@ -418,11 +418,11 @@ class LocalWinregTests(BaseWinregTests):
         # the value set was not -1.
         try:
             with CreateKey(HKEY_CURRENT_USER, test_key_name) as ck:
-                with self.assertRaises(OverflowError):
+                with self.assertRaises(BłądPrzepełnienia):
                     SetValueEx(ck, "test_name_dword", None, REG_DWORD, -1)
                     SetValueEx(ck, "test_name_qword", None, REG_QWORD, -1)
-                self.assertRaises(FileNotFoundError, QueryValueEx, ck, "test_name_dword")
-                self.assertRaises(FileNotFoundError, QueryValueEx, ck, "test_name_qword")
+                self.assertRaises(NieZnalezionoPliku, QueryValueEx, ck, "test_name_dword")
+                self.assertRaises(NieZnalezionoPliku, QueryValueEx, ck, "test_name_qword")
 
         finally:
             DeleteKey(HKEY_CURRENT_USER, test_key_name)
@@ -522,7 +522,7 @@ class Win64WinregTests(BaseWinregTests):
                 open_fail = lambda: OpenKey(HKEY_CURRENT_USER,
                                             test_reflect_key_name, 0,
                                             KEY_READ | KEY_WOW64_64KEY)
-                self.assertRaises(OSError, open_fail)
+                self.assertRaises(BłądSystemuOperacyjnego, open_fail)
 
             # Now explicitly open the 64-bit version of the key
             with OpenKey(HKEY_CURRENT_USER, test_reflect_key_name, 0,
@@ -550,7 +550,7 @@ class Win64WinregTests(BaseWinregTests):
                              KEY_ALL_ACCESS | KEY_WOW64_32KEY) as created_key:
                 # QueryReflectionKey returns whether or not the key is disabled
                 disabled = QueryReflectionKey(created_key)
-                self.assertEqual(type(disabled), bool)
+                self.assertEqual(rodzaj(disabled), logiczna)
                 # HKCU\Software\Classes is reflected by default
                 self.assertFalse(disabled)
 
@@ -562,7 +562,7 @@ class Win64WinregTests(BaseWinregTests):
             open_fail = lambda: OpenKeyEx(HKEY_CURRENT_USER,
                                           test_reflect_key_name, 0,
                                           KEY_READ | KEY_WOW64_64KEY)
-            self.assertRaises(OSError, open_fail)
+            self.assertRaises(BłądSystemuOperacyjnego, open_fail)
 
             # Make sure the 32-bit key is actually there
             with OpenKeyEx(HKEY_CURRENT_USER, test_reflect_key_name, 0,
@@ -573,7 +573,7 @@ class Win64WinregTests(BaseWinregTests):
                         KEY_WOW64_32KEY, 0)
 
     def test_exception_numbers(self):
-        with self.assertRaises(FileNotFoundError) as ctx:
+        with self.assertRaises(NieZnalezionoPliku) as ctx:
             QueryValue(HKEY_CLASSES_ROOT, 'some_value_that_does_not_exist')
 
     def test_delete_tree(self):
@@ -588,12 +588,12 @@ class Win64WinregTests(BaseWinregTests):
 
         DeleteTree(HKEY_CURRENT_USER, test_key_name)
 
-        with self.assertRaises(OSError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             OpenKey(HKEY_CURRENT_USER, test_key_name)
 
 
 if __name__ == "__main__":
     if not REMOTE_NAME:
-        print("Remote registry calls can be tested using",
+        wyświetl("Remote registry calls can be tested using",
               "'test_winreg.py --remote \\\\machine_name'")
     unittest.main()

@@ -37,27 +37,27 @@ class TestWeakSet(unittest.TestCase):
         self.def_weakset = WeakSet(self.def_items)
         self.letters = [ustr(c) for c in string.ascii_letters]
         self.s = WeakSet(self.items)
-        self.d = dict.fromkeys(self.items)
+        self.d = słownik.fromkeys(self.items)
         self.obj = ustr('F')
         self.fs = WeakSet([self.obj])
 
     def test_methods(self):
-        weaksetmethods = dir(WeakSet)
-        for method in dir(set):
+        weaksetmethods = spis_atrybutów(WeakSet)
+        for method in spis_atrybutów(zbiór):
             if method.startswith('_'):
                 continue
             self.assertIn(method, weaksetmethods,
                          "WeakSet missing method " + method)
 
     def test_new_or_init(self):
-        self.assertRaises(TypeError, WeakSet, [], 2)
+        self.assertRaises(BłądTypu, WeakSet, [], 2)
 
     def test_len(self):
-        self.assertEqual(len(self.s), len(self.d))
-        self.assertEqual(len(self.fs), 1)
+        self.assertEqual(długość(self.s), długość(self.d))
+        self.assertEqual(długość(self.fs), 1)
         del self.obj
         support.gc_collect()  # For PyPy or other GCs.
-        self.assertEqual(len(self.fs), 0)
+        self.assertEqual(długość(self.fs), 0)
 
     def test_contains(self):
         for c in self.letters:
@@ -74,22 +74,22 @@ class TestWeakSet(unittest.TestCase):
         for c in self.letters:
             self.assertEqual(c in u, c in self.d or c in self.items2)
         self.assertEqual(self.s, WeakSet(self.items))
-        self.assertEqual(type(u), WeakSet)
-        self.assertRaises(TypeError, self.s.union, [[]])
-        for C in set, frozenset, dict.fromkeys, list, tuple:
+        self.assertEqual(rodzaj(u), WeakSet)
+        self.assertRaises(BłądTypu, self.s.union, [[]])
+        for C in zbiór, zbiór_stały, słownik.fromkeys, lista, krotka:
             x = WeakSet(self.items + self.items2)
             c = C(self.items2)
             self.assertEqual(self.s.union(c), x)
             del c
-        self.assertEqual(len(u), len(self.items) + len(self.items2))
+        self.assertEqual(długość(u), długość(self.items) + długość(self.items2))
         self.items2.pop()
         gc.collect()
-        self.assertEqual(len(u), len(self.items) + len(self.items2))
+        self.assertEqual(długość(u), długość(self.items) + długość(self.items2))
 
     def test_or(self):
         i = self.s.union(self.items2)
-        self.assertEqual(self.s | set(self.items2), i)
-        self.assertEqual(self.s | frozenset(self.items2), i)
+        self.assertEqual(self.s | zbiór(self.items2), i)
+        self.assertEqual(self.s | zbiór_stały(self.items2), i)
 
     def test_intersection(self):
         s = WeakSet(self.letters)
@@ -97,14 +97,14 @@ class TestWeakSet(unittest.TestCase):
         for c in self.letters:
             self.assertEqual(c in i, c in self.items2 and c in self.letters)
         self.assertEqual(s, WeakSet(self.letters))
-        self.assertEqual(type(i), WeakSet)
-        for C in set, frozenset, dict.fromkeys, list, tuple:
+        self.assertEqual(rodzaj(i), WeakSet)
+        for C in zbiór, zbiór_stały, słownik.fromkeys, lista, krotka:
             x = WeakSet([])
             self.assertEqual(i.intersection(C(self.items)), x)
-        self.assertEqual(len(i), len(self.items2))
+        self.assertEqual(długość(i), długość(self.items2))
         self.items2.pop()
         gc.collect()
-        self.assertEqual(len(i), len(self.items2))
+        self.assertEqual(długość(i), długość(self.items2))
 
     def test_isdisjoint(self):
         self.assertTrue(self.s.isdisjoint(WeakSet(self.items2)))
@@ -112,38 +112,38 @@ class TestWeakSet(unittest.TestCase):
 
     def test_and(self):
         i = self.s.intersection(self.items2)
-        self.assertEqual(self.s & set(self.items2), i)
-        self.assertEqual(self.s & frozenset(self.items2), i)
+        self.assertEqual(self.s & zbiór(self.items2), i)
+        self.assertEqual(self.s & zbiór_stały(self.items2), i)
 
     def test_difference(self):
         i = self.s.difference(self.items2)
         for c in self.letters:
             self.assertEqual(c in i, c in self.d and c not in self.items2)
         self.assertEqual(self.s, WeakSet(self.items))
-        self.assertEqual(type(i), WeakSet)
-        self.assertRaises(TypeError, self.s.difference, [[]])
+        self.assertEqual(rodzaj(i), WeakSet)
+        self.assertRaises(BłądTypu, self.s.difference, [[]])
 
     def test_sub(self):
         i = self.s.difference(self.items2)
-        self.assertEqual(self.s - set(self.items2), i)
-        self.assertEqual(self.s - frozenset(self.items2), i)
+        self.assertEqual(self.s - zbiór(self.items2), i)
+        self.assertEqual(self.s - zbiór_stały(self.items2), i)
 
     def test_symmetric_difference(self):
         i = self.s.symmetric_difference(self.items2)
         for c in self.letters:
             self.assertEqual(c in i, (c in self.d) ^ (c in self.items2))
         self.assertEqual(self.s, WeakSet(self.items))
-        self.assertEqual(type(i), WeakSet)
-        self.assertRaises(TypeError, self.s.symmetric_difference, [[]])
-        self.assertEqual(len(i), len(self.items) + len(self.items2))
+        self.assertEqual(rodzaj(i), WeakSet)
+        self.assertRaises(BłądTypu, self.s.symmetric_difference, [[]])
+        self.assertEqual(długość(i), długość(self.items) + długość(self.items2))
         self.items2.pop()
         gc.collect()
-        self.assertEqual(len(i), len(self.items) + len(self.items2))
+        self.assertEqual(długość(i), długość(self.items) + długość(self.items2))
 
     def test_xor(self):
         i = self.s.symmetric_difference(self.items2)
-        self.assertEqual(self.s ^ set(self.items2), i)
-        self.assertEqual(self.s ^ frozenset(self.items2), i)
+        self.assertEqual(self.s ^ zbiór(self.items2), i)
+        self.assertEqual(self.s ^ zbiór_stały(self.items2), i)
 
     def test_sub_and_super(self):
         self.assertTrue(self.ab_weakset <= self.abcde_weakset)
@@ -151,10 +151,10 @@ class TestWeakSet(unittest.TestCase):
         self.assertTrue(self.abcde_weakset >= self.ab_weakset)
         self.assertFalse(self.abcde_weakset <= self.def_weakset)
         self.assertFalse(self.abcde_weakset >= self.def_weakset)
-        self.assertTrue(set('a').issubset('abc'))
-        self.assertTrue(set('abc').issuperset('a'))
-        self.assertFalse(set('a').issubset('cbs'))
-        self.assertFalse(set('cbs').issuperset('a'))
+        self.assertTrue(zbiór('a').issubset('abc'))
+        self.assertTrue(zbiór('abc').issuperset('a'))
+        self.assertFalse(zbiór('a').issubset('cbs'))
+        self.assertFalse(zbiór('cbs').issuperset('a'))
 
     def test_lt(self):
         self.assertTrue(self.ab_weakset < self.abcde_weakset)
@@ -170,7 +170,7 @@ class TestWeakSet(unittest.TestCase):
 
     def test_gc(self):
         # Create a nest of cycles to exercise overall ref count check
-        s = WeakSet(Foo() for i in range(1000))
+        s = WeakSet(Foo() for i in zakres(1000))
         for elem in s:
             elem.cycle = s
             elem.sub = elem
@@ -180,9 +180,9 @@ class TestWeakSet(unittest.TestCase):
         # Bug #1257731
         class H(WeakSet):
             def __hash__(self):
-                return int(id(self) & 0x7fffffff)
+                return liczba_całkowita(identyfikator(self) & 0x7fffffff)
         s=H()
-        f=set()
+        f=zbiór()
         f.add(s)
         self.assertIn(s, f)
         f.remove(s)
@@ -195,26 +195,26 @@ class TestWeakSet(unittest.TestCase):
         self.assertEqual(s, self.s)
         s.__init__(self.items2)
         self.assertEqual(s, WeakSet(self.items2))
-        self.assertRaises(TypeError, s.__init__, s, 2);
-        self.assertRaises(TypeError, s.__init__, 1);
+        self.assertRaises(BłądTypu, s.__init__, s, 2);
+        self.assertRaises(BłądTypu, s.__init__, 1);
 
     def test_constructor_identity(self):
         s = WeakSet(self.items)
         t = WeakSet(s)
-        self.assertNotEqual(id(s), id(t))
+        self.assertNotEqual(identyfikator(s), identyfikator(t))
 
     def test_hash(self):
-        self.assertRaises(TypeError, hash, self.s)
+        self.assertRaises(BłądTypu, skrót, self.s)
 
     def test_clear(self):
         self.s.clear()
         self.assertEqual(self.s, WeakSet([]))
-        self.assertEqual(len(self.s), 0)
+        self.assertEqual(długość(self.s), 0)
 
     def test_copy(self):
         dup = self.s.copy()
         self.assertEqual(self.s, dup)
-        self.assertNotEqual(id(self.s), id(dup))
+        self.assertNotEqual(identyfikator(self.s), identyfikator(dup))
 
     def test_add(self):
         x = ustr('Q')
@@ -223,47 +223,47 @@ class TestWeakSet(unittest.TestCase):
         dup = self.s.copy()
         self.s.add(x)
         self.assertEqual(self.s, dup)
-        self.assertRaises(TypeError, self.s.add, [])
+        self.assertRaises(BłądTypu, self.s.add, [])
         self.fs.add(Foo())
         support.gc_collect()  # For PyPy or other GCs.
-        self.assertTrue(len(self.fs) == 1)
+        self.assertTrue(długość(self.fs) == 1)
         self.fs.add(self.obj)
-        self.assertTrue(len(self.fs) == 1)
+        self.assertTrue(długość(self.fs) == 1)
 
     def test_remove(self):
         x = ustr('a')
         self.s.remove(x)
         self.assertNotIn(x, self.s)
-        self.assertRaises(KeyError, self.s.remove, x)
-        self.assertRaises(TypeError, self.s.remove, [])
+        self.assertRaises(BłądKlucza, self.s.remove, x)
+        self.assertRaises(BłądTypu, self.s.remove, [])
 
     def test_discard(self):
         a, q = ustr('a'), ustr('Q')
         self.s.discard(a)
         self.assertNotIn(a, self.s)
         self.s.discard(q)
-        self.assertRaises(TypeError, self.s.discard, [])
+        self.assertRaises(BłądTypu, self.s.discard, [])
 
     def test_pop(self):
-        for i in range(len(self.s)):
+        for i in zakres(długość(self.s)):
             elem = self.s.pop()
             self.assertNotIn(elem, self.s)
-        self.assertRaises(KeyError, self.s.pop)
+        self.assertRaises(BłądKlucza, self.s.pop)
 
     def test_update(self):
         retval = self.s.update(self.items2)
         self.assertEqual(retval, None)
         for c in (self.items + self.items2):
             self.assertIn(c, self.s)
-        self.assertRaises(TypeError, self.s.update, [[]])
+        self.assertRaises(BłądTypu, self.s.update, [[]])
 
     def test_update_set(self):
-        self.s.update(set(self.items2))
+        self.s.update(zbiór(self.items2))
         for c in (self.items + self.items2):
             self.assertIn(c, self.s)
 
     def test_ior(self):
-        self.s |= set(self.items2)
+        self.s |= zbiór(self.items2)
         for c in (self.items + self.items2):
             self.assertIn(c, self.s)
 
@@ -275,10 +275,10 @@ class TestWeakSet(unittest.TestCase):
                 self.assertIn(c, self.s)
             else:
                 self.assertNotIn(c, self.s)
-        self.assertRaises(TypeError, self.s.intersection_update, [[]])
+        self.assertRaises(BłądTypu, self.s.intersection_update, [[]])
 
     def test_iand(self):
-        self.s &= set(self.items2)
+        self.s &= zbiór(self.items2)
         for c in (self.items + self.items2):
             if c in self.items2 and c in self.items:
                 self.assertIn(c, self.s)
@@ -293,11 +293,11 @@ class TestWeakSet(unittest.TestCase):
                 self.assertIn(c, self.s)
             else:
                 self.assertNotIn(c, self.s)
-        self.assertRaises(TypeError, self.s.difference_update, [[]])
-        self.assertRaises(TypeError, self.s.symmetric_difference_update, [[]])
+        self.assertRaises(BłądTypu, self.s.difference_update, [[]])
+        self.assertRaises(BłądTypu, self.s.symmetric_difference_update, [[]])
 
     def test_isub(self):
-        self.s -= set(self.items2)
+        self.s -= zbiór(self.items2)
         for c in (self.items + self.items2):
             if c in self.items and c not in self.items2:
                 self.assertIn(c, self.s)
@@ -312,10 +312,10 @@ class TestWeakSet(unittest.TestCase):
                 self.assertIn(c, self.s)
             else:
                 self.assertNotIn(c, self.s)
-        self.assertRaises(TypeError, self.s.symmetric_difference_update, [[]])
+        self.assertRaises(BłądTypu, self.s.symmetric_difference_update, [[]])
 
     def test_ixor(self):
-        self.s ^= set(self.items2)
+        self.s ^= zbiór(self.items2)
         for c in (self.items + self.items2):
             if (c in self.items) ^ (c in self.items2):
                 self.assertIn(c, self.s)
@@ -338,14 +338,14 @@ class TestWeakSet(unittest.TestCase):
         # issue 5964
         self.assertTrue(self.s == self.s)
         self.assertTrue(self.s == WeakSet(self.items))
-        self.assertFalse(self.s == set(self.items))
-        self.assertFalse(self.s == list(self.items))
-        self.assertFalse(self.s == tuple(self.items))
+        self.assertFalse(self.s == zbiór(self.items))
+        self.assertFalse(self.s == lista(self.items))
+        self.assertFalse(self.s == krotka(self.items))
         self.assertFalse(self.s == WeakSet([Foo]))
         self.assertFalse(self.s == 1)
 
     def test_ne(self):
-        self.assertTrue(self.s != set(self.items))
+        self.assertTrue(self.s != zbiór(self.items))
         s1 = WeakSet()
         s2 = WeakSet()
         self.assertFalse(s1 != s2)
@@ -355,16 +355,16 @@ class TestWeakSet(unittest.TestCase):
         # Create new items to be sure no-one else holds a reference
         items = [ustr(c) for c in ('a', 'b', 'c')]
         s = WeakSet(items)
-        it = iter(s)
-        next(it)             # Trigger internal iteration
+        it = iterator(s)
+        następny(it)             # Trigger internal iteration
         # Destroy an item
         del items[-1]
         gc.collect()    # just in case
         # We have removed either the first consumed items, or another one
-        self.assertIn(len(list(it)), [len(items), len(items) - 1])
+        self.assertIn(długość(lista(it)), [długość(items), długość(items) - 1])
         del it
         # The removal has been committed
-        self.assertEqual(len(s), len(items))
+        self.assertEqual(długość(s), długość(items))
 
     def test_weak_destroy_and_mutate_while_iterating(self):
         # Issue #7105: iterators shouldn't crash when a key is implicitly removed
@@ -373,15 +373,15 @@ class TestWeakSet(unittest.TestCase):
         @contextlib.contextmanager
         def testcontext():
             try:
-                it = iter(s)
+                it = iterator(s)
                 # Start iterator
-                yielded = ustr(str(next(it)))
+                yielded = ustr(tekst(następny(it)))
                 # Schedule an item for removal and recreate it
-                u = ustr(str(items.pop()))
+                u = ustr(tekst(items.pop()))
                 if yielded == u:
                     # The iterator still has a reference to the removed item,
                     # advance it (issue #20006).
-                    next(it)
+                    następny(it)
                 gc.collect()      # just in case
                 yield u
             finally:
@@ -390,7 +390,7 @@ class TestWeakSet(unittest.TestCase):
         with testcontext() as u:
             self.assertNotIn(u, s)
         with testcontext() as u:
-            self.assertRaises(KeyError, s.remove, u)
+            self.assertRaises(BłądKlucza, s.remove, u)
         self.assertNotIn(u, s)
         with testcontext() as u:
             s.add(u)
@@ -398,27 +398,27 @@ class TestWeakSet(unittest.TestCase):
         t = s.copy()
         with testcontext() as u:
             s.update(t)
-        self.assertEqual(len(s), len(t))
+        self.assertEqual(długość(s), długość(t))
         with testcontext() as u:
             s.clear()
-        self.assertEqual(len(s), 0)
+        self.assertEqual(długość(s), 0)
 
     def test_len_cycles(self):
         N = 20
-        items = [RefCycle() for i in range(N)]
+        items = [RefCycle() for i in zakres(N)]
         s = WeakSet(items)
         del items
-        it = iter(s)
+        it = iterator(s)
         try:
-            next(it)
-        except StopIteration:
+            następny(it)
+        except ZatrzymanieIteracji:
             pass
         gc.collect()
-        n1 = len(s)
+        n1 = długość(s)
         del it
         gc.collect()
         gc.collect()  # For PyPy or other GCs.
-        n2 = len(s)
+        n2 = długość(s)
         # one item may be kept alive inside the iterator
         self.assertIn(n1, (0, 1))
         self.assertEqual(n2, 0)
@@ -426,29 +426,29 @@ class TestWeakSet(unittest.TestCase):
     def test_len_race(self):
         # Extended sanity checks for len() in the face of cyclic collection
         self.addCleanup(gc.set_threshold, *gc.get_threshold())
-        for th in range(1, 100):
+        for th in zakres(1, 100):
             N = 20
             gc.collect(0)
             gc.set_threshold(th, th, th)
-            items = [RefCycle() for i in range(N)]
+            items = [RefCycle() for i in zakres(N)]
             s = WeakSet(items)
             del items
             # All items will be collected at next garbage collection pass
-            it = iter(s)
+            it = iterator(s)
             try:
-                next(it)
-            except StopIteration:
+                następny(it)
+            except ZatrzymanieIteracji:
                 pass
-            n1 = len(s)
+            n1 = długość(s)
             del it
-            n2 = len(s)
+            n2 = długość(s)
             self.assertGreaterEqual(n1, 0)
             self.assertLessEqual(n1, N)
             self.assertGreaterEqual(n2, 0)
             self.assertLessEqual(n2, n1)
 
     def test_repr(self):
-        assert repr(self.s) == repr(self.s.data)
+        assert reprezentacja(self.s) == reprezentacja(self.s.data)
 
     def test_abc(self):
         self.assertIsInstance(self.s, Set)

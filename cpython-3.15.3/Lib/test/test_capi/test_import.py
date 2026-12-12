@@ -17,7 +17,7 @@ class ImportTests(unittest.TestCase):
         # Test PyImport_GetMagicNumber()
         magic = _testlimitedcapi.PyImport_GetMagicNumber()
         self.assertEqual(magic,
-                         int.from_bytes(importlib.util.MAGIC_NUMBER, 'little'))
+                         liczba_całkowita.from_bytes(importlib.util.MAGIC_NUMBER, 'little'))
 
     def test_getmagictag(self):
         # Test PyImport_GetMagicTag()
@@ -39,7 +39,7 @@ class ImportTests(unittest.TestCase):
                 self.assertIs(module, old_module)
 
     def check_import_fresh_module(self, import_module):
-        old_modules = dict(sys.modules)
+        old_modules = słownik(sys.modules)
         try:
             for name in ('colorsys', 'math'):
                 with self.subTest(name=name):
@@ -59,11 +59,11 @@ class ImportTests(unittest.TestCase):
 
         nonexistent = 'nonexistent'
         self.assertNotIn(nonexistent, sys.modules)
-        self.assertIs(getmodule(nonexistent), KeyError)
-        self.assertIs(getmodule(''), KeyError)
-        self.assertIs(getmodule(object()), KeyError)
+        self.assertIs(getmodule(nonexistent), BłądKlucza)
+        self.assertIs(getmodule(''), BłądKlucza)
+        self.assertIs(getmodule(obiekt()), BłądKlucza)
 
-        self.assertRaises(TypeError, getmodule, [])  # unhashable
+        self.assertRaises(BłądTypu, getmodule, [])  # unhashable
         # CRASHES getmodule(NULL)
 
     def check_addmodule(self, add_module, accept_nonstr=False):
@@ -72,7 +72,7 @@ class ImportTests(unittest.TestCase):
         if accept_nonstr:
             names.append(b'\xff')  # non-UTF-8
             # PyImport_AddModuleObject() accepts non-string names
-            names.append(tuple(['hashable non-string']))
+            names.append(krotka(['hashable non-string']))
         for name in names:
             with self.subTest(name=name):
                 self.assertNotIn(name, sys.modules)
@@ -92,7 +92,7 @@ class ImportTests(unittest.TestCase):
         addmoduleobject = _testlimitedcapi.PyImport_AddModuleObject
         self.check_addmodule(addmoduleobject, accept_nonstr=True)
 
-        self.assertRaises(TypeError, addmoduleobject, [])  # unhashable
+        self.assertRaises(BłądTypu, addmoduleobject, [])  # unhashable
         # CRASHES addmoduleobject(NULL)
 
     def test_addmodule(self):
@@ -100,7 +100,7 @@ class ImportTests(unittest.TestCase):
         addmodule = _testlimitedcapi.PyImport_AddModule
         self.check_addmodule(addmodule)
 
-        self.assertRaises(UnicodeDecodeError, addmodule, b'\xff')
+        self.assertRaises(BłądDekodowaniaUnicode, addmodule, b'\xff')
         # CRASHES addmodule(NULL)
 
     def test_addmoduleref(self):
@@ -108,37 +108,37 @@ class ImportTests(unittest.TestCase):
         addmoduleref = _testlimitedcapi.PyImport_AddModuleRef
         self.check_addmodule(addmoduleref)
 
-        self.assertRaises(UnicodeDecodeError, addmoduleref, b'\xff')
+        self.assertRaises(BłądDekodowaniaUnicode, addmoduleref, b'\xff')
         # CRASHES addmoduleref(NULL)
 
     def check_import_func(self, import_module):
         self.check_import_loaded_module(import_module)
         self.check_import_fresh_module(import_module)
-        self.assertRaises(ModuleNotFoundError, import_module, 'nonexistent')
-        self.assertRaises(ValueError, import_module, '')
+        self.assertRaises(NieZnalezionoModułu, import_module, 'nonexistent')
+        self.assertRaises(BłądWartości, import_module, '')
 
     def test_import(self):
         # Test PyImport_Import()
         import_ = _testlimitedcapi.PyImport_Import
         self.check_import_func(import_)
 
-        self.assertRaises(TypeError, import_, b'os')
-        self.assertRaises(SystemError, import_, NULL)
+        self.assertRaises(BłądTypu, import_, b'os')
+        self.assertRaises(BłądSystemowy, import_, NULL)
 
     def test_importmodule(self):
         # Test PyImport_ImportModule()
         importmodule = _testlimitedcapi.PyImport_ImportModule
         self.check_import_func(importmodule)
 
-        self.assertRaises(UnicodeDecodeError, importmodule, b'\xff')
+        self.assertRaises(BłądDekodowaniaUnicode, importmodule, b'\xff')
         # CRASHES importmodule(NULL)
 
     def test_importmodulenoblock(self):
         # Test deprecated (stable ABI only) PyImport_ImportModuleNoBlock()
         importmodulenoblock = _testlimitedcapi.PyImport_ImportModuleNoBlock
-        with check_warnings(('', DeprecationWarning)):
+        with check_warnings(('', OstrzeżeniePrzestarzenia)):
             self.check_import_func(importmodulenoblock)
-            self.assertRaises(UnicodeDecodeError, importmodulenoblock, b'\xff')
+            self.assertRaises(BłądDekodowaniaUnicode, importmodulenoblock, b'\xff')
 
         # CRASHES importmodulenoblock(NULL)
 
@@ -164,7 +164,7 @@ class ImportTests(unittest.TestCase):
         importfrozenmodule = _testlimitedcapi.PyImport_ImportFrozenModule
         self.check_frozen_import(importfrozenmodule)
 
-        self.assertRaises(UnicodeDecodeError, importfrozenmodule, b'\xff')
+        self.assertRaises(BłądDekodowaniaUnicode, importfrozenmodule, b'\xff')
         # CRASHES importfrozenmodule(NULL)
 
     def test_importfrozenmoduleobject(self):
@@ -179,33 +179,33 @@ class ImportTests(unittest.TestCase):
         importmoduleex = _testlimitedcapi.PyImport_ImportModuleEx
         self.check_import_func(lambda name: importmoduleex(name, NULL, NULL, NULL))
 
-        self.assertRaises(ModuleNotFoundError, importmoduleex, 'nonexistent', NULL, NULL, NULL)
-        self.assertRaises(ValueError, importmoduleex, '', NULL, NULL, NULL)
-        self.assertRaises(UnicodeDecodeError, importmoduleex, b'\xff', NULL, NULL, NULL)
+        self.assertRaises(NieZnalezionoModułu, importmoduleex, 'nonexistent', NULL, NULL, NULL)
+        self.assertRaises(BłądWartości, importmoduleex, '', NULL, NULL, NULL)
+        self.assertRaises(BłądDekodowaniaUnicode, importmoduleex, b'\xff', NULL, NULL, NULL)
         # CRASHES importmoduleex(NULL, NULL, NULL, NULL)
 
     def check_importmodulelevel(self, importmodulelevel):
         self.check_import_func(lambda name: importmodulelevel(name, NULL, NULL, NULL, 0))
 
-        self.assertRaises(ModuleNotFoundError, importmodulelevel, 'nonexistent', NULL, NULL, NULL, 0)
-        self.assertRaises(ValueError, importmodulelevel, '', NULL, NULL, NULL, 0)
+        self.assertRaises(NieZnalezionoModułu, importmodulelevel, 'nonexistent', NULL, NULL, NULL, 0)
+        self.assertRaises(BłądWartości, importmodulelevel, '', NULL, NULL, NULL, 0)
 
         if __package__:
-            self.assertIs(importmodulelevel('test_import', globals(), NULL, NULL, 1),
+            self.assertIs(importmodulelevel('test_import', zmienne_globalne(), NULL, NULL, 1),
                           sys.modules['test.test_capi.test_import'])
-            self.assertIs(importmodulelevel('test_capi', globals(), NULL, NULL, 2),
+            self.assertIs(importmodulelevel('test_capi', zmienne_globalne(), NULL, NULL, 2),
                           sys.modules['test.test_capi'])
-        self.assertRaises(ValueError, importmodulelevel, 'os', NULL, NULL, NULL, -1)
-        with self.assertWarns(ImportWarning):
-            self.assertRaises(KeyError, importmodulelevel, 'test_import', {}, NULL, NULL, 1)
-        self.assertRaises(TypeError, importmodulelevel, 'test_import', [], NULL, NULL, 1)
+        self.assertRaises(BłądWartości, importmodulelevel, 'os', NULL, NULL, NULL, -1)
+        with self.assertWarns(OstrzeżenieImportu):
+            self.assertRaises(BłądKlucza, importmodulelevel, 'test_import', {}, NULL, NULL, 1)
+        self.assertRaises(BłądTypu, importmodulelevel, 'test_import', [], NULL, NULL, 1)
 
     def test_importmodulelevel(self):
         # Test PyImport_ImportModuleLevel()
         importmodulelevel = _testlimitedcapi.PyImport_ImportModuleLevel
         self.check_importmodulelevel(importmodulelevel)
 
-        self.assertRaises(UnicodeDecodeError, importmodulelevel, b'\xff', NULL, NULL, NULL, 0)
+        self.assertRaises(BłądDekodowaniaUnicode, importmodulelevel, b'\xff', NULL, NULL, NULL, 0)
         # CRASHES importmodulelevel(NULL, NULL, NULL, NULL, 0)
 
     def test_importmodulelevelobject(self):
@@ -213,8 +213,8 @@ class ImportTests(unittest.TestCase):
         importmodulelevel = _testlimitedcapi.PyImport_ImportModuleLevelObject
         self.check_importmodulelevel(importmodulelevel)
 
-        self.assertRaises(TypeError, importmodulelevel, b'os', NULL, NULL, NULL, 0)
-        self.assertRaises(ValueError, importmodulelevel, NULL, NULL, NULL, NULL, 0)
+        self.assertRaises(BłądTypu, importmodulelevel, b'os', NULL, NULL, NULL, 0)
+        self.assertRaises(BłądWartości, importmodulelevel, NULL, NULL, NULL, NULL, 0)
 
     def check_executecodemodule(self, execute_code, *args):
         name = 'test_import_executecode'
@@ -225,7 +225,7 @@ class ImportTests(unittest.TestCase):
             self.assertNotHasAttr(module, 'attr')
 
             # Execute the code
-            code = compile('attr = 1', '<test>', 'exec')
+            code = skompiluj('attr = 1', '<test>', 'exec')
             module2 = execute_code(name, code, *args)
             self.assertIs(module2, module)
 
@@ -240,8 +240,8 @@ class ImportTests(unittest.TestCase):
         execcodemodule = _testlimitedcapi.PyImport_ExecCodeModule
         self.check_executecodemodule(execcodemodule)
 
-        code = compile('attr = 1', '<test>', 'exec')
-        self.assertRaises(UnicodeDecodeError, execcodemodule, b'\xff', code)
+        code = skompiluj('attr = 1', '<test>', 'exec')
+        self.assertRaises(BłądDekodowaniaUnicode, execcodemodule, b'\xff', code)
         # CRASHES execcodemodule(NULL, code)
         # CRASHES execcodemodule(name, NULL)
 
@@ -262,8 +262,8 @@ class ImportTests(unittest.TestCase):
             origin = self.check_executecodemodule(execcodemoduleex, pathname)
             self.assertEqual(origin, os.path.abspath(os.fsdecode(pathname)))
 
-        code = compile('attr = 1', '<test>', 'exec')
-        self.assertRaises(UnicodeDecodeError, execcodemoduleex, b'\xff', code, NULL)
+        code = skompiluj('attr = 1', '<test>', 'exec')
+        self.assertRaises(BłądDekodowaniaUnicode, execcodemoduleex, b'\xff', code, NULL)
         # CRASHES execcodemoduleex(NULL, code, NULL)
         # CRASHES execcodemoduleex(name, NULL, NULL)
 
@@ -291,7 +291,7 @@ class ImportTests(unittest.TestCase):
         # Test NULL pathname and non-NULL cpathname
         try:
             pyc_filename = importlib.util.cache_from_source(__file__)
-        except NotImplementedError:
+        except BłądNiezaimplementowania:
             return
         py_filename = importlib.util.source_from_cache(pyc_filename)
         origin = self.check_executecodemodule(execute_code_func, NULL, pyc_filename)
@@ -303,8 +303,8 @@ class ImportTests(unittest.TestCase):
         execute_code_func = _testlimitedcapi.PyImport_ExecCodeModuleWithPathnames
         self.check_executecode_pathnames(execute_code_func)
 
-        code = compile('attr = 1', '<test>', 'exec')
-        self.assertRaises(UnicodeDecodeError, execute_code_func, b'\xff', code, NULL, NULL)
+        code = skompiluj('attr = 1', '<test>', 'exec')
+        self.assertRaises(BłądDekodowaniaUnicode, execute_code_func, b'\xff', code, NULL, NULL)
         # CRASHES execute_code_func(NULL, code, NULL, NULL)
         # CRASHES execute_code_func(name, NULL, NULL, NULL)
 
@@ -313,10 +313,10 @@ class ImportTests(unittest.TestCase):
         execute_code_func = _testlimitedcapi.PyImport_ExecCodeModuleObject
         self.check_executecode_pathnames(execute_code_func, object=True)
 
-        code = compile('attr = 1', '<test>', 'exec')
-        self.assertRaises(TypeError, execute_code_func, [], code, NULL, NULL)
-        nonstring = tuple(['hashable non-string'])
-        self.assertRaises(AttributeError, execute_code_func, nonstring, code, NULL, NULL)
+        code = skompiluj('attr = 1', '<test>', 'exec')
+        self.assertRaises(BłądTypu, execute_code_func, [], code, NULL, NULL)
+        nonstring = krotka(['hashable non-string'])
+        self.assertRaises(BłądAtrybutu, execute_code_func, nonstring, code, NULL, NULL)
         sys.modules.pop(nonstring, None)
         # CRASHES execute_code_func(NULL, code, NULL, NULL)
         # CRASHES execute_code_func(name, NULL, NULL, NULL)
@@ -330,13 +330,13 @@ class ImportTests(unittest.TestCase):
         from email.message import Message
         self.assertIs(attr, Message)
 
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             # nonexistent module
             importmoduleattr('nonexistentmodule', 'attr')
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             # nonexistent attribute
             importmoduleattr('sys', 'nonexistentattr')
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             # attribute name containing a dot
             importmoduleattr('sys', 'implementation.name')
 
@@ -346,18 +346,18 @@ class ImportTests(unittest.TestCase):
         self.check_importmoduleattr(importmoduleattr)
 
         # Invalid module name type
-        for mod_name in (object(), 123, b'bytes'):
+        for mod_name in (obiekt(), 123, b'bytes'):
             with self.subTest(mod_name=mod_name):
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     importmoduleattr(mod_name, "attr")
 
         # Invalid attribute name type
-        for attr_name in (object(), 123, b'bytes'):
+        for attr_name in (obiekt(), 123, b'bytes'):
             with self.subTest(attr_name=attr_name):
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     importmoduleattr("sys", attr_name)
 
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             importmoduleattr(NULL, "argv")
         # CRASHES importmoduleattr("sys", NULL)
 
@@ -366,9 +366,9 @@ class ImportTests(unittest.TestCase):
         importmoduleattr = _testcapi.PyImport_ImportModuleAttrString
         self.check_importmoduleattr(importmoduleattr)
 
-        with self.assertRaises(UnicodeDecodeError):
+        with self.assertRaises(BłądDekodowaniaUnicode):
             importmoduleattr(b"sys\xff", "argv")
-        with self.assertRaises(UnicodeDecodeError):
+        with self.assertRaises(BłądDekodowaniaUnicode):
             importmoduleattr("sys", b"argv\xff")
 
         # CRASHES importmoduleattr(NULL, "argv")

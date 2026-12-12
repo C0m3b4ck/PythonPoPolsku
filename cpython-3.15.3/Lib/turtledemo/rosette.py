@@ -17,13 +17,13 @@ from time import perf_counter as clock, sleep
 def mn_eck(p, ne,sz):
     turtlelist = [p]
     #create ne-1 additional turtles
-    for i in range(1,ne):
+    for i in zakres(1,ne):
         q = p.clone()
         q.rt(360.0/ne)
         turtlelist.append(q)
         p = q
-    for i in range(ne):
-        c = abs(ne/2.0-i)/(ne*.7)
+    for i in zakres(ne):
+        c = bezwzględna(ne/2.0-i)/(ne*.7)
         # let those ne turtles make a step
         # in parallel:
         for t in turtlelist:
@@ -50,7 +50,7 @@ def main():
     sleep(1)
 
     at = clock()
-    while any(t.undobufferentries() for t in s.turtles()):
+    while którakolwiek(t.undobufferentries() for t in s.turtles()):
         for t in s.turtles():
             t.undo()
     et = clock()
@@ -59,5 +59,5 @@ def main():
 
 if __name__ == '__main__':
     msg = main()
-    print(msg)
+    wyświetl(msg)
     mainloop()

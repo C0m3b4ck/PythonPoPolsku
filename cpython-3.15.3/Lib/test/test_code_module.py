@@ -42,7 +42,7 @@ class TestInteractiveConsole(unittest.TestCase, MockSys):
         self.infunc.side_effect = [
             "import code",
             "code.sys.ps1",
-            EOFError('Finished')
+            BłądKońcaPliku('Finished')
         ]
         self.console.interact()
         output = ''.join(''.join(call[1]) for call in self.stdout.method_calls)
@@ -52,7 +52,7 @@ class TestInteractiveConsole(unittest.TestCase, MockSys):
         self.infunc.side_effect = [
             "import code",
             "code.sys.ps1",
-            EOFError('Finished')
+            BłądKońcaPliku('Finished')
         ]
         self.sysmod.ps1 = 'custom1> '
         self.console.interact()
@@ -64,7 +64,7 @@ class TestInteractiveConsole(unittest.TestCase, MockSys):
         self.infunc.side_effect = [
             "import code",
             "code.sys.ps2",
-            EOFError('Finished')
+            BłądKońcaPliku('Finished')
         ]
         self.console.interact()
         output = ''.join(''.join(call[1]) for call in self.stdout.method_calls)
@@ -74,7 +74,7 @@ class TestInteractiveConsole(unittest.TestCase, MockSys):
         self.infunc.side_effect = [
             "import code",
             "code.sys.ps2",
-            EOFError('Finished')
+            BłądKońcaPliku('Finished')
         ]
         self.sysmod.ps2 = 'custom2> '
         self.console.interact()
@@ -83,19 +83,19 @@ class TestInteractiveConsole(unittest.TestCase, MockSys):
         self.assertEqual(self.sysmod.ps2, 'custom2> ')
 
     def test_console_stderr(self):
-        self.infunc.side_effect = ["'antioch'", "", EOFError('Finished')]
+        self.infunc.side_effect = ["'antioch'", "", BłądKońcaPliku('Finished')]
         self.console.interact()
-        for call in list(self.stdout.method_calls):
+        for call in lista(self.stdout.method_calls):
             if 'antioch' in ''.join(call[1]):
                 break
         else:
-            raise AssertionError("no console stdout")
+            raise BłądWarunku("no console stdout")
 
     def test_syntax_error(self):
         self.infunc.side_effect = ["def f():",
                                    "    x = ?",
                                    "",
-                                    EOFError('Finished')]
+                                    BłądKońcaPliku('Finished')]
         self.console.interact()
         output = ''.join(''.join(call[1]) for call in self.stderr.method_calls)
         output = output[output.index('(InteractiveConsole)'):]
@@ -105,14 +105,14 @@ class TestInteractiveConsole(unittest.TestCase, MockSys):
             '    x = ?',
             '        ^',
             'SyntaxError: invalid syntax'])
-        self.assertIs(self.sysmod.last_type, SyntaxError)
-        self.assertIs(type(self.sysmod.last_value), SyntaxError)
+        self.assertIs(self.sysmod.last_type, BłądSkładni)
+        self.assertIs(rodzaj(self.sysmod.last_value), BłądSkładni)
         self.assertIsNone(self.sysmod.last_traceback)
         self.assertIsNone(self.sysmod.last_value.__traceback__)
         self.assertIs(self.sysmod.last_exc, self.sysmod.last_value)
 
     def test_indentation_error(self):
-        self.infunc.side_effect = ["  1", EOFError('Finished')]
+        self.infunc.side_effect = ["  1", BłądKońcaPliku('Finished')]
         self.console.interact()
         output = ''.join(''.join(call[1]) for call in self.stderr.method_calls)
         output = output[output.index('(InteractiveConsole)'):]
@@ -121,34 +121,34 @@ class TestInteractiveConsole(unittest.TestCase, MockSys):
             '  File "<console>", line 1',
             '    1',
             'IndentationError: unexpected indent'])
-        self.assertIs(self.sysmod.last_type, IndentationError)
-        self.assertIs(type(self.sysmod.last_value), IndentationError)
+        self.assertIs(self.sysmod.last_type, BłądWcięcia)
+        self.assertIs(rodzaj(self.sysmod.last_value), BłądWcięcia)
         self.assertIsNone(self.sysmod.last_traceback)
         self.assertIsNone(self.sysmod.last_value.__traceback__)
         self.assertIs(self.sysmod.last_exc, self.sysmod.last_value)
 
     def test_unicode_error(self):
-        self.infunc.side_effect = ["'\ud800'", EOFError('Finished')]
+        self.infunc.side_effect = ["'\ud800'", BłądKońcaPliku('Finished')]
         self.console.interact()
         output = ''.join(''.join(call[1]) for call in self.stderr.method_calls)
         output = output[output.index('(InteractiveConsole)'):]
         output = output[output.index('\n') + 1:]
         self.assertStartsWith(output, 'UnicodeEncodeError: ')
-        self.assertIs(self.sysmod.last_type, UnicodeEncodeError)
-        self.assertIs(type(self.sysmod.last_value), UnicodeEncodeError)
+        self.assertIs(self.sysmod.last_type, BłądKodowaniaUnicode)
+        self.assertIs(rodzaj(self.sysmod.last_value), BłądKodowaniaUnicode)
         self.assertIsNone(self.sysmod.last_traceback)
         self.assertIsNone(self.sysmod.last_value.__traceback__)
         self.assertIs(self.sysmod.last_exc, self.sysmod.last_value)
 
     def test_compile_error(self):
         # Any error raised by compile() must be reported (gh-69919).
-        self.infunc.side_effect = ['-' * 100_000 + '1', EOFError('Finished')]
+        self.infunc.side_effect = ['-' * 100_000 + '1', BłądKońcaPliku('Finished')]
         self.console.interact()
         output = ''.join(''.join(call[1]) for call in self.stderr.method_calls)
         output = output[output.index('(InteractiveConsole)'):]
         output = output[output.index('\n') + 1:]
         self.assertRegex(output, r'^(MemoryError|RecursionError): ')
-        self.assertIn(self.sysmod.last_type, (MemoryError, RecursionError))
+        self.assertIn(self.sysmod.last_type, (BłądPamięci, BłądRekurencji))
         self.assertIs(self.sysmod.last_exc, self.sysmod.last_value)
 
     def test_sysexcepthook(self):
@@ -156,7 +156,7 @@ class TestInteractiveConsole(unittest.TestCase, MockSys):
                                    "    raise ValueError('BOOM!')",
                                    "",
                                    "f()",
-                                    EOFError('Finished')]
+                                    BłądKońcaPliku('Finished')]
         hook = mock.Mock()
         self.sysmod.excepthook = hook
         self.console.interact()
@@ -164,8 +164,8 @@ class TestInteractiveConsole(unittest.TestCase, MockSys):
         hook.assert_called_with(self.sysmod.last_type,
                                 self.sysmod.last_value,
                                 self.sysmod.last_traceback)
-        self.assertIs(self.sysmod.last_type, ValueError)
-        self.assertIs(type(self.sysmod.last_value), ValueError)
+        self.assertIs(self.sysmod.last_type, BłądWartości)
+        self.assertIs(rodzaj(self.sysmod.last_value), BłądWartości)
         self.assertIs(self.sysmod.last_traceback, self.sysmod.last_value.__traceback__)
         self.assertIs(self.sysmod.last_exc, self.sysmod.last_value)
         self.assertEqual(traceback.format_exception(self.sysmod.last_exc), [
@@ -178,7 +178,7 @@ class TestInteractiveConsole(unittest.TestCase, MockSys):
         self.infunc.side_effect = ["def f():",
                                    "    x = ?",
                                    "",
-                                    EOFError('Finished')]
+                                    BłądKońcaPliku('Finished')]
         hook = mock.Mock()
         self.sysmod.excepthook = hook
         self.console.interact()
@@ -186,8 +186,8 @@ class TestInteractiveConsole(unittest.TestCase, MockSys):
         hook.assert_called_with(self.sysmod.last_type,
                                 self.sysmod.last_value,
                                 self.sysmod.last_traceback)
-        self.assertIs(self.sysmod.last_type, SyntaxError)
-        self.assertIs(type(self.sysmod.last_value), SyntaxError)
+        self.assertIs(self.sysmod.last_type, BłądSkładni)
+        self.assertIs(rodzaj(self.sysmod.last_value), BłądSkładni)
         self.assertIsNone(self.sysmod.last_traceback)
         self.assertIsNone(self.sysmod.last_value.__traceback__)
         self.assertIs(self.sysmod.last_exc, self.sysmod.last_value)
@@ -198,7 +198,7 @@ class TestInteractiveConsole(unittest.TestCase, MockSys):
             'SyntaxError: invalid syntax\n'])
 
     def test_sysexcepthook_indentation_error(self):
-        self.infunc.side_effect = ["  1", EOFError('Finished')]
+        self.infunc.side_effect = ["  1", BłądKońcaPliku('Finished')]
         hook = mock.Mock()
         self.sysmod.excepthook = hook
         self.console.interact()
@@ -206,8 +206,8 @@ class TestInteractiveConsole(unittest.TestCase, MockSys):
         hook.assert_called_with(self.sysmod.last_type,
                                 self.sysmod.last_value,
                                 self.sysmod.last_traceback)
-        self.assertIs(self.sysmod.last_type, IndentationError)
-        self.assertIs(type(self.sysmod.last_value), IndentationError)
+        self.assertIs(self.sysmod.last_type, BłądWcięcia)
+        self.assertIs(rodzaj(self.sysmod.last_value), BłądWcięcia)
         self.assertIsNone(self.sysmod.last_traceback)
         self.assertIsNone(self.sysmod.last_value.__traceback__)
         self.assertIs(self.sysmod.last_exc, self.sysmod.last_value)
@@ -217,7 +217,7 @@ class TestInteractiveConsole(unittest.TestCase, MockSys):
             'IndentationError: unexpected indent\n'])
 
     def test_sysexcepthook_crashing_doesnt_close_repl(self):
-        self.infunc.side_effect = ["1/0", "a = 123", "print(a)", EOFError('Finished')]
+        self.infunc.side_effect = ["1/0", "a = 123", "print(a)", BłądKońcaPliku('Finished')]
         self.sysmod.excepthook = 1
         self.console.interact()
         self.assertEqual(['write', ('123', ), {}], self.stdout.method_calls[0])
@@ -228,10 +228,10 @@ class TestInteractiveConsole(unittest.TestCase, MockSys):
         self.assertIn("division by zero", error)
 
     def test_sysexcepthook_raising_BaseException(self):
-        self.infunc.side_effect = ["1/0", "a = 123", "print(a)", EOFError('Finished')]
+        self.infunc.side_effect = ["1/0", "a = 123", "print(a)", BłądKońcaPliku('Finished')]
         s = "not so fast"
         def raise_base(*args, **kwargs):
-            raise BaseException(s)
+            raise BłądPodstawowy(s)
         self.sysmod.excepthook = raise_base
         self.console.interact()
         self.assertEqual(['write', ('123', ), {}], self.stdout.method_calls[0])
@@ -244,48 +244,48 @@ class TestInteractiveConsole(unittest.TestCase, MockSys):
     def test_sysexcepthook_raising_SystemExit_gets_through(self):
         self.infunc.side_effect = ["1/0"]
         def raise_base(*args, **kwargs):
-            raise SystemExit
+            raise WyjścieSystemowe
         self.sysmod.excepthook = raise_base
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(WyjścieSystemowe):
             self.console.interact()
 
     def test_banner(self):
         # with banner
-        self.infunc.side_effect = EOFError('Finished')
+        self.infunc.side_effect = BłądKońcaPliku('Finished')
         self.console.interact(banner='Foo')
-        self.assertEqual(len(self.stderr.method_calls), 3)
+        self.assertEqual(długość(self.stderr.method_calls), 3)
         banner_call = self.stderr.method_calls[0]
         self.assertEqual(banner_call, ['write', ('Foo\n',), {}])
 
         # no banner
         self.stderr.reset_mock()
-        self.infunc.side_effect = EOFError('Finished')
+        self.infunc.side_effect = BłądKońcaPliku('Finished')
         self.console.interact(banner='')
-        self.assertEqual(len(self.stderr.method_calls), 2)
+        self.assertEqual(długość(self.stderr.method_calls), 2)
 
     def test_exit_msg(self):
         # default exit message
-        self.infunc.side_effect = EOFError('Finished')
+        self.infunc.side_effect = BłądKońcaPliku('Finished')
         self.console.interact(banner='')
-        self.assertEqual(len(self.stderr.method_calls), 2)
+        self.assertEqual(długość(self.stderr.method_calls), 2)
         err_msg = self.stderr.method_calls[1]
         expected = 'now exiting InteractiveConsole...\n'
         self.assertEqual(err_msg, ['write', (expected,), {}])
 
         # no exit message
         self.stderr.reset_mock()
-        self.infunc.side_effect = EOFError('Finished')
+        self.infunc.side_effect = BłądKońcaPliku('Finished')
         self.console.interact(banner='', exitmsg='')
-        self.assertEqual(len(self.stderr.method_calls), 1)
+        self.assertEqual(długość(self.stderr.method_calls), 1)
 
         # custom exit message
         self.stderr.reset_mock()
         message = (
             'bye! \N{GREEK SMALL LETTER ZETA}\N{CYRILLIC SMALL LETTER ZHE}'
             )
-        self.infunc.side_effect = EOFError('Finished')
+        self.infunc.side_effect = BłądKońcaPliku('Finished')
         self.console.interact(banner='', exitmsg=message)
-        self.assertEqual(len(self.stderr.method_calls), 2)
+        self.assertEqual(długość(self.stderr.method_calls), 2)
         err_msg = self.stderr.method_calls[1]
         expected = message + '\n'
         self.assertEqual(err_msg, ['write', (expected,), {}])
@@ -293,7 +293,7 @@ class TestInteractiveConsole(unittest.TestCase, MockSys):
 
     def test_cause_tb(self):
         self.infunc.side_effect = ["raise ValueError('') from AttributeError",
-                                    EOFError('Finished')]
+                                    BłądKońcaPliku('Finished')]
         self.console.interact()
         output = ''.join(''.join(call[1]) for call in self.stderr.method_calls)
         expected = dedent("""
@@ -306,15 +306,15 @@ class TestInteractiveConsole(unittest.TestCase, MockSys):
         ValueError
         """)
         self.assertIn(expected, output)
-        self.assertIs(self.sysmod.last_type, ValueError)
-        self.assertIs(type(self.sysmod.last_value), ValueError)
+        self.assertIs(self.sysmod.last_type, BłądWartości)
+        self.assertIs(rodzaj(self.sysmod.last_value), BłądWartości)
         self.assertIs(self.sysmod.last_traceback, self.sysmod.last_value.__traceback__)
         self.assertIsNotNone(self.sysmod.last_traceback)
         self.assertIs(self.sysmod.last_exc, self.sysmod.last_value)
 
     def test_context_tb(self):
         self.infunc.side_effect = ["try: ham\nexcept: eggs\n",
-                                    EOFError('Finished')]
+                                    BłądKońcaPliku('Finished')]
         self.console.interact()
         output = ''.join(''.join(call[1]) for call in self.stderr.method_calls)
         expected = dedent("""
@@ -329,8 +329,8 @@ class TestInteractiveConsole(unittest.TestCase, MockSys):
         NameError: name 'eggs' is not defined
         """)
         self.assertIn(expected, output)
-        self.assertIs(self.sysmod.last_type, NameError)
-        self.assertIs(type(self.sysmod.last_value), NameError)
+        self.assertIs(self.sysmod.last_type, BłądNazwy)
+        self.assertIs(rodzaj(self.sysmod.last_value), BłądNazwy)
         self.assertIs(self.sysmod.last_traceback, self.sysmod.last_value.__traceback__)
         self.assertIsNotNone(self.sysmod.last_traceback)
         self.assertIs(self.sysmod.last_exc, self.sysmod.last_value)
@@ -347,7 +347,7 @@ class TestInteractiveConsoleLocalExit(unittest.TestCase, MockSys):
         # default exit message
         self.infunc.side_effect = ["exit()"]
         self.console.interact(banner='')
-        self.assertEqual(len(self.stderr.method_calls), 2)
+        self.assertEqual(długość(self.stderr.method_calls), 2)
         err_msg = self.stderr.method_calls[1]
         expected = 'now exiting InteractiveConsole...\n'
         self.assertEqual(err_msg, ['write', (expected,), {}])

@@ -25,7 +25,7 @@ class TestAbstractAsyncContextManager(unittest.TestCase):
     async def test_enter(self):
         class DefaultEnter(AbstractAsyncContextManager):
             async def __aexit__(self, *args):
-                await super().__aexit__(*args)
+                await nadklasa().__aexit__(*args)
 
         manager = DefaultEnter()
         self.assertIs(await manager.__aenter__(), manager)
@@ -39,9 +39,9 @@ class TestAbstractAsyncContextManager(unittest.TestCase):
             __slots__ = ()
 
             async def __aexit__(self, *args):
-                await super().__aexit__(*args)
+                await nadklasa().__aexit__(*args)
 
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             manager = DefaultAsyncContextManager()
             manager.var = 42
 
@@ -67,7 +67,7 @@ class TestAbstractAsyncContextManager(unittest.TestCase):
         class MissingAexit(AbstractAsyncContextManager):
             pass
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             MissingAexit()
 
     def test_structural_subclassing(self):
@@ -81,7 +81,7 @@ class TestAbstractAsyncContextManager(unittest.TestCase):
 
         class DefaultEnter(AbstractAsyncContextManager):
             async def __aexit__(self, *args):
-                await super().__aexit__(*args)
+                await nadklasa().__aexit__(*args)
 
         self.assertIsSubclass(DefaultEnter, AbstractAsyncContextManager)
 
@@ -122,12 +122,12 @@ class AsyncContextManagerTestCase(unittest.TestCase):
                 yield 42
             finally:
                 state.append(999)
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             async with woohoo() as x:
                 self.assertEqual(state, [1])
                 self.assertEqual(x, 42)
                 state.append(x)
-                raise ZeroDivisionError()
+                raise BłądDzieleniaPrzezZero()
         self.assertEqual(state, [1, 42, 999])
 
     @_async_test
@@ -139,15 +139,15 @@ class AsyncContextManagerTestCase(unittest.TestCase):
         try:
             async with f():
                 1/0
-        except ZeroDivisionError as e:
+        except BłądDzieleniaPrzezZero as e:
             frames = traceback.extract_tb(e.__traceback__)
 
-        self.assertEqual(len(frames), 1)
+        self.assertEqual(długość(frames), 1)
         self.assertEqual(frames[0].name, 'test_contextmanager_traceback')
         self.assertEqual(frames[0].line, '1/0')
 
         # Repeat with RuntimeError (which goes through a different code path)
-        class RuntimeErrorSubclass(RuntimeError):
+        class RuntimeErrorSubclass(BłądWykonania):
             pass
 
         try:
@@ -156,33 +156,33 @@ class AsyncContextManagerTestCase(unittest.TestCase):
         except RuntimeErrorSubclass as e:
             frames = traceback.extract_tb(e.__traceback__)
 
-        self.assertEqual(len(frames), 1)
+        self.assertEqual(długość(frames), 1)
         self.assertEqual(frames[0].name, 'test_contextmanager_traceback')
         self.assertEqual(frames[0].line, 'raise RuntimeErrorSubclass(42)')
 
-        class StopIterationSubclass(StopIteration):
+        class StopIterationSubclass(ZatrzymanieIteracji):
             pass
 
-        class StopAsyncIterationSubclass(StopAsyncIteration):
+        class StopAsyncIterationSubclass(ZatrzymanieAsynchronicznejIteracji):
             pass
 
         for stop_exc in (
-            StopIteration('spam'),
-            StopAsyncIteration('ham'),
+            ZatrzymanieIteracji('spam'),
+            ZatrzymanieAsynchronicznejIteracji('ham'),
             StopIterationSubclass('spam'),
             StopAsyncIterationSubclass('spam')
         ):
-            with self.subTest(type=type(stop_exc)):
+            with self.subTest(type=rodzaj(stop_exc)):
                 try:
                     async with f():
                         raise stop_exc
-                except type(stop_exc) as e:
+                except rodzaj(stop_exc) as e:
                     self.assertIs(e, stop_exc)
                     frames = traceback.extract_tb(e.__traceback__)
                 else:
                     self.fail(f'{stop_exc} was suppressed')
 
-                self.assertEqual(len(frames), 1)
+                self.assertEqual(długość(frames), 1)
                 self.assertEqual(frames[0].name, 'test_contextmanager_traceback')
                 self.assertEqual(frames[0].line, 'raise stop_exc')
 
@@ -194,7 +194,7 @@ class AsyncContextManagerTestCase(unittest.TestCase):
         ctx = whee()
         await ctx.__aenter__()
         # Calling __aexit__ should not result in an exception
-        self.assertFalse(await ctx.__aexit__(TypeError, TypeError("foo"), None))
+        self.assertFalse(await ctx.__aexit__(BłądTypu, BłądTypu("foo"), None))
 
     @_async_test
     async def test_contextmanager_trap_yield_after_throw(self):
@@ -206,8 +206,8 @@ class AsyncContextManagerTestCase(unittest.TestCase):
                 yield
         ctx = whoo()
         await ctx.__aenter__()
-        with self.assertRaises(RuntimeError):
-            await ctx.__aexit__(TypeError, TypeError('foo'), None)
+        with self.assertRaises(BłądWykonania):
+            await ctx.__aexit__(BłądTypu, BłądTypu('foo'), None)
         if support.check_impl_detail(cpython=True):
             # The "gen" attribute is an implementation detail.
             self.assertFalse(ctx.gen.ag_suspended)
@@ -219,7 +219,7 @@ class AsyncContextManagerTestCase(unittest.TestCase):
             if False:
                 yield
         ctx = whoo()
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             await ctx.__aenter__()
 
     @_async_test
@@ -230,7 +230,7 @@ class AsyncContextManagerTestCase(unittest.TestCase):
             yield
         ctx = whoo()
         await ctx.__aenter__()
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             await ctx.__aexit__(None, None, None)
         if support.check_impl_detail(cpython=True):
             # The "gen" attribute is an implementation detail.
@@ -242,13 +242,13 @@ class AsyncContextManagerTestCase(unittest.TestCase):
         async def whoo():
             try:
                 yield
-            except RuntimeError:
-                raise SyntaxError
+            except BłądWykonania:
+                raise BłądSkładni
 
         ctx = whoo()
         await ctx.__aenter__()
-        with self.assertRaises(SyntaxError):
-            await ctx.__aexit__(RuntimeError, None, None)
+        with self.assertRaises(BłądSkładni):
+            await ctx.__aexit__(BłądWykonania, None, None)
 
     @_async_test
     async def test_contextmanager_except(self):
@@ -258,14 +258,14 @@ class AsyncContextManagerTestCase(unittest.TestCase):
             state.append(1)
             try:
                 yield 42
-            except ZeroDivisionError as e:
+            except BłądDzieleniaPrzezZero as e:
                 state.append(e.args[0])
                 self.assertEqual(state, [1, 42, 999])
         async with woohoo() as x:
             self.assertEqual(state, [1])
             self.assertEqual(x, 42)
             state.append(x)
-            raise ZeroDivisionError(999)
+            raise BłądDzieleniaPrzezZero(999)
         self.assertEqual(state, [1, 42, 999])
 
     @_async_test
@@ -274,23 +274,23 @@ class AsyncContextManagerTestCase(unittest.TestCase):
         async def woohoo():
             yield
 
-        class StopIterationSubclass(StopIteration):
+        class StopIterationSubclass(ZatrzymanieIteracji):
             pass
 
-        class StopAsyncIterationSubclass(StopAsyncIteration):
+        class StopAsyncIterationSubclass(ZatrzymanieAsynchronicznejIteracji):
             pass
 
         for stop_exc in (
-            StopIteration('spam'),
-            StopAsyncIteration('ham'),
+            ZatrzymanieIteracji('spam'),
+            ZatrzymanieAsynchronicznejIteracji('ham'),
             StopIterationSubclass('spam'),
             StopAsyncIterationSubclass('spam')
         ):
-            with self.subTest(type=type(stop_exc)):
+            with self.subTest(type=rodzaj(stop_exc)):
                 try:
                     async with woohoo():
                         raise stop_exc
-                except Exception as ex:
+                except Wyjątek as ex:
                     self.assertIs(ex, stop_exc)
                 else:
                     self.fail(f'{stop_exc} was suppressed')
@@ -301,25 +301,25 @@ class AsyncContextManagerTestCase(unittest.TestCase):
         async def woohoo():
             try:
                 yield
-            except Exception as exc:
-                raise RuntimeError(f'caught {exc}') from exc
+            except Wyjątek as exc:
+                raise BłądWykonania(f'caught {exc}') from exc
 
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             async with woohoo():
                 1 / 0
 
         # If the context manager wrapped StopAsyncIteration in a RuntimeError,
         # we also unwrap it, because we can't tell whether the wrapping was
         # done by the generator machinery or by the generator itself.
-        with self.assertRaises(StopAsyncIteration):
+        with self.assertRaises(ZatrzymanieAsynchronicznejIteracji):
             async with woohoo():
-                raise StopAsyncIteration
+                raise ZatrzymanieAsynchronicznejIteracji
 
     def _create_contextmanager_attribs(self):
         def attribs(**kw):
             def decorate(func):
                 for k,v in kw.items():
-                    setattr(func,k,v)
+                    ustaw_atrybut(func,k,v)
                 return func
             return decorate
         @asynccontextmanager
@@ -474,9 +474,9 @@ class AsyncContextManagerTestCase(unittest.TestCase):
         async def test():
             state.append("body")
             yield
-            raise ZeroDivisionError
+            raise BłądDzieleniaPrzezZero
 
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             async for _ in test():
                 pass
         self.assertEqual(state, ["enter", "body", "exit"])
@@ -521,7 +521,7 @@ class AsyncContextManagerTestCase(unittest.TestCase):
                 received = yield "first"
                 state.append(("received", received))
                 yield "second"
-            except ValueError:
+            except BłądWartości:
                 state.append("inner saw ValueError")
                 raise
             finally:
@@ -535,8 +535,8 @@ class AsyncContextManagerTestCase(unittest.TestCase):
         self.assertEqual(await agen.asend("VALUE"), "second")
         # The inner generator received None, not "VALUE".
         self.assertEqual(state, [("received", None)])
-        with self.assertRaises(ValueError):
-            await agen.athrow(ValueError)
+        with self.assertRaises(BłądWartości):
+            await agen.athrow(BłądWartości)
         # The inner generator was closed, not thrown into.
         self.assertEqual(state, [("received", None), "inner closed"])
 
@@ -556,10 +556,10 @@ class AsyncContextManagerTestCase(unittest.TestCase):
         @context()
         async def test():
             self.assertTrue(entered)
-            raise NameError('foo')
+            raise BłądNazwy('foo')
 
         self.assertFalse(entered)
-        with self.assertRaisesRegex(NameError, 'foo'):
+        with self.assertRaisesRegex(BłądNazwy, 'foo'):
             await test()
         self.assertFalse(entered)
 
@@ -571,7 +571,7 @@ class AsyncContextManagerTestCase(unittest.TestCase):
             yield
 
 
-        class Test(object):
+        class Test(obiekt):
 
             @context()
             async def method(self, a, b, c=None):
@@ -626,7 +626,7 @@ class AclosingTestCase(unittest.TestCase):
                 state.append(1)
         x = C()
         self.assertEqual(state, [])
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             async with aclosing(x) as y:
                 self.assertEqual(x, y)
                 1 / 0
@@ -650,7 +650,7 @@ class AclosingTestCase(unittest.TestCase):
 
         x = agenfunc()
         self.assertEqual(state, [])
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             async with aclosing(x) as y:
                 self.assertEqual(x, y)
                 self.assertEqual(-1, await x.__anext__())
@@ -684,9 +684,9 @@ class TestAsyncExitStack(TestBaseExitStack, unittest.TestCase):
             ((), {}),
             ((1,), {}),
             ((1,2), {}),
-            ((), dict(example=1)),
-            ((1,), dict(example=1)),
-            ((1,2), dict(example=1)),
+            ((), słownik(example=1)),
+            ((1,), słownik(example=1)),
+            ((1,2), słownik(example=1)),
         ]
         result = []
         async def _exit(*args, **kwds):
@@ -694,7 +694,7 @@ class TestAsyncExitStack(TestBaseExitStack, unittest.TestCase):
             result.append((args, kwds))
 
         async with AsyncExitStack() as stack:
-            for args, kwds in reversed(expected):
+            for args, kwds in odwróć(expected):
                 if args and kwds:
                     f = stack.push_async_callback(_exit, *args, **kwds)
                 elif args:
@@ -713,17 +713,17 @@ class TestAsyncExitStack(TestBaseExitStack, unittest.TestCase):
 
         result = []
         async with AsyncExitStack() as stack:
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 stack.push_async_callback(arg=1)
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 self.exit_stack.push_async_callback(arg=2)
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 stack.push_async_callback(callback=_exit, arg=3)
         self.assertEqual(result, [])
 
     @_async_test
     async def test_async_push(self):
-        exc_raised = ZeroDivisionError
+        exc_raised = BłądDzieleniaPrzezZero
         async def _expect_exc(exc_type, exc, exc_tb):
             self.assertIs(exc_type, exc_raised)
         async def _suppress_exc(*exc_details):
@@ -732,7 +732,7 @@ class TestAsyncExitStack(TestBaseExitStack, unittest.TestCase):
             self.assertIsNone(exc_type)
             self.assertIsNone(exc)
             self.assertIsNone(exc_tb)
-        class ExitCM(object):
+        class ExitCM(obiekt):
             def __init__(self, check_exc):
                 self.check_exc = check_exc
             async def __aenter__(self):
@@ -759,7 +759,7 @@ class TestAsyncExitStack(TestBaseExitStack, unittest.TestCase):
 
     @_async_test
     async def test_enter_async_context(self):
-        class TestCM(object):
+        class TestCM(obiekt):
             async def __aenter__(self):
                 result.append(1)
             async def __aexit__(self, *exc_details):
@@ -782,10 +782,10 @@ class TestAsyncExitStack(TestBaseExitStack, unittest.TestCase):
     @_async_test
     async def test_enter_async_context_classmethod(self):
         class TestCM:
-            @classmethod
+            @metoda_klasowa
             async def __aenter__(cls):
                 result.append(('enter', cls))
-            @classmethod
+            @metoda_klasowa
             async def __aexit__(cls, *exc_details):
                 result.append(('exit', cls, *exc_details))
 
@@ -806,10 +806,10 @@ class TestAsyncExitStack(TestBaseExitStack, unittest.TestCase):
     @_async_test
     async def test_enter_async_context_staticmethod(self):
         class TestCM:
-            @staticmethod
+            @metoda_statyczna
             async def __aenter__():
                 result.append('enter')
-            @staticmethod
+            @metoda_statyczna
             async def __aexit__(*exc_details):
                 result.append(('exit', *exc_details))
 
@@ -863,11 +863,11 @@ class TestAsyncExitStack(TestBaseExitStack, unittest.TestCase):
                 pass
 
         async with self.exit_stack() as stack:
-            with self.assertRaisesRegex(TypeError, 'asynchronous context manager'):
+            with self.assertRaisesRegex(BłądTypu, 'asynchronous context manager'):
                 await stack.enter_async_context(LacksEnterAndExit())
-            with self.assertRaisesRegex(TypeError, 'asynchronous context manager'):
+            with self.assertRaisesRegex(BłądTypu, 'asynchronous context manager'):
                 await stack.enter_async_context(LacksEnter())
-            with self.assertRaisesRegex(TypeError, 'asynchronous context manager'):
+            with self.assertRaisesRegex(BłądTypu, 'asynchronous context manager'):
                 await stack.enter_async_context(LacksExit())
             self.assertFalse(stack._exit_callbacks)
 
@@ -885,37 +885,37 @@ class TestAsyncExitStack(TestBaseExitStack, unittest.TestCase):
 
         try:
             async with self.exit_stack() as stack:
-                stack.push_async_callback(raise_exc, IndexError)
-                stack.push_async_callback(raise_exc, KeyError)
-                stack.push_async_callback(raise_exc, AttributeError)
+                stack.push_async_callback(raise_exc, BłądIndeksu)
+                stack.push_async_callback(raise_exc, BłądKlucza)
+                stack.push_async_callback(raise_exc, BłądAtrybutu)
                 stack.push_async_exit(suppress_exc)
-                stack.push_async_callback(raise_exc, ValueError)
+                stack.push_async_callback(raise_exc, BłądWartości)
                 1 / 0
-        except IndexError as exc:
-            self.assertIsInstance(exc.__context__, KeyError)
-            self.assertIsInstance(exc.__context__.__context__, AttributeError)
+        except BłądIndeksu as exc:
+            self.assertIsInstance(exc.__context__, BłądKlucza)
+            self.assertIsInstance(exc.__context__.__context__, BłądAtrybutu)
             # Inner exceptions were suppressed
             self.assertIsNone(exc.__context__.__context__.__context__)
         else:
             self.fail("Expected IndexError, but no exception was raised")
         # Check the inner exceptions
         inner_exc = saved_details[1]
-        self.assertIsInstance(inner_exc, ValueError)
-        self.assertIsInstance(inner_exc.__context__, ZeroDivisionError)
+        self.assertIsInstance(inner_exc, BłądWartości)
+        self.assertIsInstance(inner_exc.__context__, BłądDzieleniaPrzezZero)
 
     @_async_test
     async def test_async_exit_exception_explicit_none_context(self):
         # Ensure AsyncExitStack chaining matches actual nested `with` statements
         # regarding explicit __context__ = None.
 
-        class MyException(Exception):
+        class MyException(Wyjątek):
             pass
 
         @asynccontextmanager
         async def my_cm():
             try:
                 yield
-            except BaseException:
+            except BłądPodstawowy:
                 exc = MyException()
                 try:
                     raise exc
@@ -932,7 +932,7 @@ class TestAsyncExitStack(TestBaseExitStack, unittest.TestCase):
             with self.subTest():
                 try:
                     async with cm():
-                        raise IndexError()
+                        raise BłądIndeksu()
                 except MyException as exc:
                     self.assertIsNone(exc.__context__)
                 else:
@@ -940,12 +940,12 @@ class TestAsyncExitStack(TestBaseExitStack, unittest.TestCase):
 
     @_async_test
     async def test_instance_bypass_async(self):
-        class Example(object): pass
+        class Example(obiekt): pass
         cm = Example()
-        cm.__aenter__ = object()
-        cm.__aexit__ = object()
+        cm.__aenter__ = obiekt()
+        cm.__aexit__ = obiekt()
         stack = self.exit_stack()
-        with self.assertRaisesRegex(TypeError, 'asynchronous context manager'):
+        with self.assertRaisesRegex(BłądTypu, 'asynchronous context manager'):
             await stack.enter_async_context(cm)
         stack.push_async_exit(cm)
         self.assertIs(stack._exit_callbacks[-1][1], cm)

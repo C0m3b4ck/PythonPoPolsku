@@ -47,10 +47,10 @@ class PythonAPITestCase(unittest.TestCase):
 
     @support.refcount_test
     def test_PyObj_FromPtr(self):
-        s = object()
+        s = obiekt()
         ref = sys.getrefcount(s)
         # id(python-object) is the address
-        pyobj = _ctypes.PyObj_FromPtr(id(s))
+        pyobj = _ctypes.PyObj_FromPtr(identyfikator(s))
         self.assertIs(s, pyobj)
 
         self.assertEqual(sys.getrefcount(s), ref + 1)
@@ -69,12 +69,12 @@ class PythonAPITestCase(unittest.TestCase):
         self.assertEqual(buf.value, b"Hello from ctypes (1, 2, 3)")
 
         # not enough arguments
-        self.assertRaises(TypeError, PyOS_snprintf, buf)
+        self.assertRaises(BłądTypu, PyOS_snprintf, buf)
 
     def test_pyobject_repr(self):
-        self.assertEqual(repr(py_object()), "py_object(<NULL>)")
-        self.assertEqual(repr(py_object(42)), "py_object(42)")
-        self.assertEqual(repr(py_object(object)), "py_object(%r)" % object)
+        self.assertEqual(reprezentacja(py_object()), "py_object(<NULL>)")
+        self.assertEqual(reprezentacja(py_object(42)), "py_object(42)")
+        self.assertEqual(reprezentacja(py_object(obiekt)), "py_object(%r)" % obiekt)
 
 
 if __name__ == "__main__":

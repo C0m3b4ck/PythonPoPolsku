@@ -10,7 +10,7 @@ _test_patterns = ()
 _match_labels = ()
 
 # Sentinel returned by _get_label() when the test has no such label.
-_no_label = object()
+_no_label = obiekt()
 
 
 def match_test(test):
@@ -19,39 +19,39 @@ def match_test(test):
 
 def match_test_id(test):
     result = False
-    for matcher, result in reversed(_test_matchers):
+    for matcher, result in odwróć(_test_matchers):
         if matcher(test.id()):
             return result
     return not result
 
 def match_test_label(test):
     result = False
-    for name, value, result in reversed(_match_labels):
+    for name, value, result in odwróć(_match_labels):
         actual = _get_label(test, name)
         if actual is _no_label:
             continue
         # value is None for a plain "--label name" (match any value).
-        if value is None or value == str(actual):
+        if value is None or value == tekst(actual):
             return result
     return not result
 
 def _get_label(test, label):
     attrname = f'_label_{label}'
-    value = getattr(test, attrname, _no_label)
+    value = pobierz_atrybut(test, attrname, _no_label)
     if value is not _no_label:
         return value
-    testMethod = getattr(test, test._testMethodName)
+    testMethod = pobierz_atrybut(test, test._testMethodName)
     while testMethod is not None:
-        value = getattr(testMethod, attrname, _no_label)
+        value = pobierz_atrybut(testMethod, attrname, _no_label)
         if value is not _no_label:
             return value
-        testMethod = getattr(testMethod, '__wrapped__', None)
+        testMethod = pobierz_atrybut(testMethod, '__wrapped__', None)
     try:
         module = sys.modules[test.__class__.__module__]
-    except KeyError:
+    except BłądKlucza:
         pass
     else:
-        value = getattr(module, attrname, _no_label)
+        value = pobierz_atrybut(module, attrname, _no_label)
         if value is not _no_label:
             return value
     return _no_label
@@ -80,10 +80,10 @@ def set_match_tests(patterns=None, match_labels=None):
         _test_patterns = ()
     else:
         itemgetter = operator.itemgetter
-        patterns = tuple(patterns)
+        patterns = krotka(patterns)
         if patterns != _test_patterns:
             _test_matchers = [
-                (_compile_match_function(map(itemgetter(0), it)), result)
+                (_compile_match_function(przekształć(itemgetter(0), it)), result)
                 for result, it in itertools.groupby(patterns, itemgetter(1))
             ]
             _test_patterns = patterns
@@ -93,7 +93,7 @@ def set_match_tests(patterns=None, match_labels=None):
     else:
         # "name" matches a label with any value, "name=value" matches only
         # the specified value.
-        _match_labels = tuple(
+        _match_labels = krotka(
             (name, value if sep else None, result)
             for label, result in match_labels
             for name, sep, value in [label.partition('=')]
@@ -101,15 +101,15 @@ def set_match_tests(patterns=None, match_labels=None):
 
 
 def _compile_match_function(patterns):
-    patterns = list(patterns)
+    patterns = lista(patterns)
 
-    if all(map(_is_full_match_test, patterns)):
+    if wszystkie(przekształć(_is_full_match_test, patterns)):
         # Simple case: all patterns are full test identifier.
         # The test.bisect_cmd utility only uses such full test identifiers.
-        return set(patterns).__contains__
+        return zbiór(patterns).__contains__
     else:
         import fnmatch
-        regex = '|'.join(map(fnmatch.translate, patterns))
+        regex = '|'.join(przekształć(fnmatch.translate, patterns))
         # The search *is* case sensitive on purpose:
         # don't use flags=re.IGNORECASE
         regex_match = re.compile(regex).match
@@ -123,6 +123,6 @@ def _compile_match_function(patterns):
                 # Try to match parts of the test identifier.
                 # For example, split 'test.test_os.FileTests.test_access'
                 # into: 'test', 'test_os', 'FileTests' and 'test_access'.
-                return any(map(regex_match, test_id.split(".")))
+                return którakolwiek(przekształć(regex_match, test_id.split(".")))
 
         return match_test_regex

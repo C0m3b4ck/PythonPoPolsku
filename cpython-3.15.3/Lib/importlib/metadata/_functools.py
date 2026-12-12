@@ -78,7 +78,7 @@ def method_cache(method, cache_wrapper=None):
         # it's the first call, replace the method with a cached, bound method
         bound_method = types.MethodType(method, self)
         cached_method = cache_wrapper(bound_method)
-        setattr(self, method.__name__, cached_method)
+        ustaw_atrybut(self, method.__name__, cached_method)
         return cached_method(*args, **kwargs)
 
     # Support cache clear even before cache has been created.
@@ -119,7 +119,7 @@ _T = TypeVar('_T')
 
 
 # From jaraco.functools 4.4
-def passthrough(func: Callable[..., object]) -> Callable[[_T], _T]:
+def passthrough(func: Callable[..., obiekt]) -> Callable[[_T], _T]:
     """
     Wrap the function to always return the first parameter.
 

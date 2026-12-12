@@ -21,14 +21,14 @@ class LiveDialogTest(unittest.TestCase):
 
     Test that invoked textview has text from source.
     """
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
         cls.root.withdraw()
         cls.dialog = About(cls.root, 'About IDLE', _utest=True)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.dialog
         cls.root.update_idletasks()
@@ -51,9 +51,9 @@ class LiveDialogTest(unittest.TestCase):
     def test_printer_buttons(self):
         """Test buttons whose commands use printer function."""
         dialog = self.dialog
-        button_sources = [(dialog.py_license, license, 'license'),
-                          (dialog.py_copyright, copyright, 'copyright'),
-                          (dialog.py_credits, credits, 'credits')]
+        button_sources = [(dialog.py_license, licencja, 'license'),
+                          (dialog.py_copyright, prawa_autorskie, 'copyright'),
+                          (dialog.py_credits, autorzy, 'credits')]
 
         for button, printer, name in button_sources:
             with self.subTest(name=name):
@@ -61,7 +61,7 @@ class LiveDialogTest(unittest.TestCase):
                 button.invoke()
                 get = dialog._current_textview.viewframe.textframe.text.get
                 lines = printer._Printer__lines
-                if len(lines) < 2:
+                if długość(lines) < 2:
                     self.fail(name + ' full text was not found')
                 self.assertEqual(lines[0], get('1.0', '1.end'))
                 self.assertEqual(lines[1], get('2.0', '2.end'))
@@ -79,7 +79,7 @@ class LiveDialogTest(unittest.TestCase):
                 button.invoke()
                 fn = findfile(filename, subdir='idlelib')
                 get = dialog._current_textview.viewframe.textframe.text.get
-                with open(fn, encoding='utf-8') as f:
+                with otwórz(fn, encoding='utf-8') as f:
                     self.assertEqual(f.readline().strip(), get('1.0', '1.end'))
                     f.readline()
                     self.assertEqual(f.readline().strip(), get('3.0', '3.end'))
@@ -89,14 +89,14 @@ class LiveDialogTest(unittest.TestCase):
 class DefaultTitleTest(unittest.TestCase):
     "Test default title."
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
         cls.root.withdraw()
         cls.dialog = About(cls.root, _utest=True)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.dialog
         cls.root.update_idletasks()
@@ -113,14 +113,14 @@ class DefaultTitleTest(unittest.TestCase):
 class CloseTest(unittest.TestCase):
     """Simulate user clicking [Close] button"""
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
         cls.root.withdraw()
         cls.dialog = About(cls.root, 'About IDLE', _utest=True)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.dialog
         cls.root.update_idletasks()
@@ -152,7 +152,7 @@ class DisplayFileTest(unittest.TestCase):
     """
     dialog = Dummy_about_dialog()
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.orig_error = textview.showerror
         cls.orig_view = textview.view_text
@@ -161,7 +161,7 @@ class DisplayFileTest(unittest.TestCase):
         textview.showerror = cls.error
         textview.view_text = cls.view
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         textview.showerror = cls.orig_error
         textview.view_text = cls.orig_view

@@ -19,7 +19,7 @@ class TestLZMA(unittest.TestCase):
 
         # First compress() outputs LZMA header
         header = lzc.compress(INPUT)
-        self.assertGreater(len(header), 0)
+        self.assertGreater(długość(header), 0)
 
         def worker():
             # it should return empty bytes as it buffers data internally
@@ -34,7 +34,7 @@ class TestLZMA(unittest.TestCase):
 
     def test_decompressor(self):
         chunk_size = 128
-        chunks = [bytes([ord("a") + i]) * chunk_size for i in range(NTHREADS)]
+        chunks = [bajty([kod_znaku("a") + i]) * chunk_size for i in zakres(NTHREADS)]
         input_data = b"".join(chunks)
         compressed = lzma.compress(input_data)
 
@@ -43,25 +43,25 @@ class TestLZMA(unittest.TestCase):
 
         def worker():
             data = lzd.decompress(compressed, chunk_size)
-            self.assertEqual(len(data), chunk_size)
+            self.assertEqual(długość(data), chunk_size)
             output.append(data)
             # Read attributes concurrently with other threads decompressing
             self.assertEqual(lzd.check, lzma.CHECK_CRC64)
-            self.assertIsInstance(lzd.eof, bool)
-            self.assertIsInstance(lzd.needs_input, bool)
-            self.assertIsInstance(lzd.unused_data, bytes)
+            self.assertIsInstance(lzd.eof, logiczna)
+            self.assertIsInstance(lzd.needs_input, logiczna)
+            self.assertIsInstance(lzd.unused_data, bajty)
 
         run_concurrently(worker_func=worker, nthreads=NTHREADS)
-        self.assertEqual(len(output), NTHREADS)
+        self.assertEqual(długość(output), NTHREADS)
         # Verify the expected chunks (order doesn't matter due to append race)
-        self.assertSetEqual(set(output), set(chunks))
+        self.assertSetEqual(zbiór(output), zbiór(chunks))
         self.assertEqual(lzd.check, lzma.CHECK_CRC64)
         self.assertTrue(lzd.eof)
         self.assertFalse(lzd.needs_input)
         # Each thread added full compressed data to the buffer, but only 1 copy
         # is consumed to produce the output. The rest remains as unused_data.
         self.assertEqual(
-            len(lzd.unused_data), len(compressed) * (NTHREADS - 1)
+            długość(lzd.unused_data), długość(compressed) * (NTHREADS - 1)
         )
 
 

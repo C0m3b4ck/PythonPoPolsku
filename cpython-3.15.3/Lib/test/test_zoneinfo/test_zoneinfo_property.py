@@ -26,7 +26,7 @@ def _valid_keys():
     """Get available time zones, including posix/ and right/ directories."""
     from importlib import resources
 
-    available_zones = sorted(zoneinfo.available_timezones())
+    available_zones = posortuj(zoneinfo.available_timezones())
     TZPATH = zoneinfo.TZPATH
 
     def valid_key(key):
@@ -41,7 +41,7 @@ def _valid_keys():
 
         try:
             return resources.files(package_name).joinpath(resource_name).is_file()
-        except ModuleNotFoundError:
+        except NieZnalezionoModułu:
             return False
 
     # This relies on the fact that dictionaries maintain insertion order — for
@@ -101,7 +101,7 @@ class ZoneInfoTest(ZoneInfoTestBase):
     @add_key_examples
     def test_str(self, key):
         zi = self.klass(key)
-        self.assertEqual(str(zi), key)
+        self.assertEqual(tekst(zi), key)
 
     @hypothesis.given(key=valid_keys())
     @add_key_examples
@@ -143,13 +143,13 @@ class ZoneInfoPickleTest(ZoneInfoTestBase):
             stack.enter_context(test_support.set_zoneinfo_module(self.module))
             self.addCleanup(stack.pop_all().close)
 
-        super().setUp()
+        nadklasa().setUp()
 
     @hypothesis.given(key=valid_keys())
     @add_key_examples
     def test_pickle_unpickle_cache(self, key):
         zi = self.klass(key)
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             pkl_str = pickle.dumps(zi, proto)
             zi_rt = pickle.loads(pkl_str)
 
@@ -159,12 +159,12 @@ class ZoneInfoPickleTest(ZoneInfoTestBase):
     @add_key_examples
     def test_pickle_unpickle_no_cache(self, key):
         zi = self.klass.no_cache(key)
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             pkl_str = pickle.dumps(zi, proto)
             zi_rt = pickle.loads(pkl_str)
 
             self.assertIsNot(zi, zi_rt)
-            self.assertEqual(str(zi), str(zi_rt))
+            self.assertEqual(tekst(zi), tekst(zi_rt))
 
     @hypothesis.given(key=valid_keys())
     @add_key_examples
@@ -253,7 +253,7 @@ class PythonCConsistencyTest(unittest.TestCase):
         py_dt = dt.replace(tzinfo=py_zoneinfo.ZoneInfo(key))
         c_dt = dt.replace(tzinfo=c_zoneinfo.ZoneInfo(key))
 
-        self.assertEqual(str(py_dt), str(c_dt))
+        self.assertEqual(tekst(py_dt), tekst(c_dt))
 
     @hypothesis.given(dt=hypothesis.strategies.datetimes(), key=valid_keys())
     @hypothesis.example(dt=datetime.datetime(1970, 1, 1), key="America/New_York")
@@ -293,12 +293,12 @@ class PythonCConsistencyTest(unittest.TestCase):
         c_overflow_exc = None
         try:
             py_dt = dt.astimezone(py_zi)
-        except OverflowError as e:
+        except BłądPrzepełnienia as e:
             py_overflow_exc = e
 
         try:
             c_dt = dt.astimezone(c_zi)
-        except OverflowError as e:
+        except BłądPrzepełnienia as e:
             c_overflow_exc = e
 
         if (py_overflow_exc is not None) != (c_overflow_exc is not None):
@@ -334,12 +334,12 @@ class PythonCConsistencyTest(unittest.TestCase):
         c_overflow_exc = None
         try:
             py_utc = py_dt.astimezone(UTC)
-        except OverflowError as e:
+        except BłądPrzepełnienia as e:
             py_overflow_exc = e
 
         try:
             c_utc = c_dt.astimezone(UTC)
-        except OverflowError as e:
+        except BłądPrzepełnienia as e:
             c_overflow_exc = e
 
         if (py_overflow_exc is not None) != (c_overflow_exc is not None):

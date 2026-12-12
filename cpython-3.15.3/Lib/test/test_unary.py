@@ -25,9 +25,9 @@ class UnaryOpTestCase(unittest.TestCase):
 
     def test_no_overflow(self):
         nines = "9" * 32
-        self.assertTrue(eval("+" + nines) == 10**32-1)
-        self.assertTrue(eval("-" + nines) == -(10**32-1))
-        self.assertTrue(eval("~" + nines) == ~(10**32-1))
+        self.assertTrue(oblicz("+" + nines) == 10**32-1)
+        self.assertTrue(oblicz("-" + nines) == -(10**32-1))
+        self.assertTrue(oblicz("~" + nines) == ~(10**32-1))
 
     def test_negation_of_exponentiation(self):
         # Make sure '**' does the right thing; these form a
@@ -39,11 +39,11 @@ class UnaryOpTestCase(unittest.TestCase):
 
     def test_bad_types(self):
         for op in '+', '-', '~':
-            self.assertRaises(TypeError, eval, op + "b'a'")
-            self.assertRaises(TypeError, eval, op + "'a'")
+            self.assertRaises(BłądTypu, oblicz, op + "b'a'")
+            self.assertRaises(BłądTypu, oblicz, op + "'a'")
 
-        self.assertRaises(TypeError, eval, "~2j")
-        self.assertRaises(TypeError, eval, "~2.0")
+        self.assertRaises(BłądTypu, oblicz, "~2j")
+        self.assertRaises(BłądTypu, oblicz, "~2.0")
 
 
 if __name__ == "__main__":

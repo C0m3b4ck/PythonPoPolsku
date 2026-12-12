@@ -68,9 +68,9 @@ def get_layout(cls, input_fields, is_struct, base):
 
     # For clarity, variables that count bits have `bit` in their names.
 
-    pack = getattr(cls, '_pack_', None)
+    pack = pobierz_atrybut(cls, '_pack_', None)
 
-    layout = getattr(cls, '_layout_', None)
+    layout = pobierz_atrybut(cls, '_layout_', None)
     if layout is None:
         if sys.platform == 'win32':
             gcc_layout = False
@@ -96,19 +96,19 @@ def get_layout(cls, input_fields, is_struct, base):
     elif layout == 'gcc-sysv':
         gcc_layout = True
     else:
-        raise ValueError(f'unknown _layout_: {layout!r}')
+        raise BłądWartości(f'unknown _layout_: {layout!r}')
 
-    align = getattr(cls, '_align_', 1)
+    align = pobierz_atrybut(cls, '_align_', 1)
     if align < 0:
-        raise ValueError('_align_ must be a non-negative integer')
+        raise BłądWartości('_align_ must be a non-negative integer')
     elif align == 0:
         # Setting `_align_ = 0` amounts to using the default alignment
         align = 1
 
     if base:
-        align = max(ctypes.alignment(base), align)
+        align = maksimum(ctypes.alignment(base), align)
 
-    swapped_bytes = hasattr(cls, '_swappedbytes_')
+    swapped_bytes = ma_atrybut(cls, '_swappedbytes_')
     if swapped_bytes:
         big_endian = sys.byteorder == 'little'
     else:
@@ -116,15 +116,15 @@ def get_layout(cls, input_fields, is_struct, base):
 
     if pack is not None:
         try:
-            pack = int(pack)
-        except (TypeError, ValueError):
-            raise ValueError("_pack_ must be an integer")
+            pack = liczba_całkowita(pack)
+        except (BłądTypu, BłądWartości):
+            raise BłądWartości("_pack_ must be an integer")
         if pack < 0:
-            raise ValueError("_pack_ must be a non-negative integer")
+            raise BłądWartości("_pack_ must be a non-negative integer")
         if pack > _INT_MAX:
-            raise ValueError("_pack_ too big")
+            raise BłądWartości("_pack_ too big")
         if gcc_layout:
-            raise ValueError('_pack_ is not compatible with gcc-sysv layout')
+            raise BłądWartości('_pack_ is not compatible with gcc-sysv layout')
 
     result_fields = []
 
@@ -153,7 +153,7 @@ def get_layout(cls, input_fields, is_struct, base):
             next_byte_offset = struct_size
 
     last_size = struct_size
-    for i, field in enumerate(input_fields):
+    for i, field in wylicz(input_fields):
         if not is_struct:
             # Unions start fresh each time
             last_field_bit_size = 0
@@ -161,23 +161,23 @@ def get_layout(cls, input_fields, is_struct, base):
             next_byte_offset = 0
 
         # Unpack the field
-        field = tuple(field)
+        field = krotka(field)
         try:
             name, ctype = field
-        except (ValueError, TypeError):
+        except (BłądWartości, BłądTypu):
             try:
                 name, ctype, bit_size = field
-            except (ValueError, TypeError) as exc:
-                raise ValueError(
+            except (BłądWartości, BłądTypu) as exc:
+                raise BłądWartości(
                     '_fields_ must be a sequence of (name, C type) pairs '
                     + 'or (name, C type, bit size) triples') from exc
             is_bitfield = True
             if bit_size <= 0:
-                raise ValueError(
+                raise BłądWartości(
                     f'number of bits invalid for bit field {name!r}')
             type_size = ctypes.sizeof(ctype)
             if bit_size > type_size * 8:
-                raise ValueError(
+                raise BłądWartości(
                     f'number of bits invalid for bit field {name!r}')
         else:
             is_bitfield = False
@@ -217,7 +217,7 @@ def get_layout(cls, input_fields, is_struct, base):
             struct_size = round_up(next_bit_offset, 8) // 8
         else:
             if pack:
-                type_align = min(pack, type_align)
+                type_align = minimum(pack, type_align)
 
             # next_byte_offset points to end of current bitfield.
             # next_bit_offset is generally non-positive,
@@ -267,16 +267,16 @@ def get_layout(cls, input_fields, is_struct, base):
             if bf_shape:
                 format_spec_parts.extend((
                     "(",
-                    ','.join(str(n) for n in bf_shape),
+                    ','.join(tekst(n) for n in bf_shape),
                     ")",
                 ))
 
             if fieldfmt is None:
                 fieldfmt = "B"
-            if isinstance(name, bytes):
+            if jest_instancją(name, bajty):
                 # a bytes name would be rejected later, but we check early
                 # to avoid a BytesWarning with `python -bb`
-                raise TypeError(
+                raise BłądTypu(
                     f"field {name!r}: name must be a string, not bytes")
             format_spec_parts.append(f"{fieldfmt}:{name}:")
 
@@ -296,10 +296,10 @@ def get_layout(cls, input_fields, is_struct, base):
         if is_bitfield and not gcc_layout:
             assert type_bit_size > 0
 
-        align = max(align, type_align)
+        align = maksimum(align, type_align)
         last_size = struct_size
         if not is_struct:
-            union_size = max(struct_size, union_size)
+            union_size = maksimum(struct_size, union_size)
 
     if is_struct:
         total_size = struct_size

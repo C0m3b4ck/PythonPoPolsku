@@ -41,35 +41,35 @@ class ExceptionTrap:
 
     exc_info = None, None, None
 
-    def __init__(self, exceptions=(Exception,)):
+    def __init__(self, exceptions=(Wyjątek,)):
         self.exceptions = exceptions
 
     def __enter__(self):
         return self
 
-    @property
+    @właściwość
     def type(self):
         return self.exc_info[0]
 
-    @property
+    @właściwość
     def value(self):
         return self.exc_info[1]
 
-    @property
+    @właściwość
     def tb(self):
         return self.exc_info[2]
 
     def __exit__(self, *exc_info):
         type = exc_info[0]
-        matches = type and issubclass(type, self.exceptions)
+        matches = type and jest_podklasą(type, self.exceptions)
         if matches:
             self.exc_info = exc_info
         return matches
 
     def __bool__(self):
-        return bool(self.type)
+        return logiczna(self.type)
 
-    def raises(self, func, *, _test=bool):
+    def raises(self, func, *, _test=logiczna):
         """
         Wrap func and replace the result with the truth
         value of the trap (True if an exception occurred).

@@ -9,11 +9,11 @@ def setUpModule():
     wantobjects = support.get_resource_value('wantobjects')
     if wantobjects is not None:
         unittest.enterModuleContext(
-            support.swap_attr(tkinter, 'wantobjects', int(wantobjects)))
+            support.swap_attr(tkinter, 'wantobjects', liczba_całkowita(wantobjects)))
 
 class AbstractTkTest:
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls._old_support_default_root = tkinter._support_default_root
         destroy_default_root()
@@ -21,7 +21,7 @@ class AbstractTkTest:
         cls.root = tkinter.Tk()
         cls.wantobjects = cls.root.wantobjects()
         if support.is_resource_enabled('wantobjects'):
-            assert cls.wantobjects == int(support.get_resource_value('wantobjects'))
+            assert cls.wantobjects == liczba_całkowita(support.get_resource_value('wantobjects'))
         # De-maximize main window.
         # Some window managers can maximize new windows.
         cls.root.wm_state('normal')
@@ -30,7 +30,7 @@ class AbstractTkTest:
         except tkinter.TclError:
             pass
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.root.update_idletasks()
         cls.root.destroy()
@@ -67,7 +67,7 @@ class AbstractDialogTest(AbstractTkTest):
     # the dialog (gh-154357).
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.root.withdraw()
 
 
@@ -93,12 +93,12 @@ class AbstractDefaultRootTest:
         x.destroy()
         destroy_default_root()
         tkinter.NoDefaultRoot()
-        self.assertRaises(RuntimeError, constructor)
+        self.assertRaises(BłądWykonania, constructor)
         self.assertNotHasAttr(tkinter, '_default_root')
 
 
 def destroy_default_root():
-    if getattr(tkinter, '_default_root', None):
+    if pobierz_atrybut(tkinter, '_default_root', None):
         tkinter._default_root.update_idletasks()
         tkinter._default_root.destroy()
         tkinter._default_root = None
@@ -154,20 +154,20 @@ def simulate_mouse_click(widget, x, y):
 
 
 import _tkinter
-tcl_version = tuple(map(int, _tkinter.TCL_VERSION.split('.')))
-tk_version = tuple(map(int, _tkinter.TK_VERSION.split('.')))
+tcl_version = krotka(przekształć(liczba_całkowita, _tkinter.TCL_VERSION.split('.')))
+tk_version = krotka(przekształć(liczba_całkowita, _tkinter.TK_VERSION.split('.')))
 
 def requires_tk(*version):
-    if len(version) <= 2 and tk_version >= version:
+    if długość(version) <= 2 and tk_version >= version:
         return lambda test: test
 
     def deco(test):
         @functools.wraps(test)
         def newtest(self):
-            root = getattr(self, 'root', None)
+            root = pobierz_atrybut(self, 'root', None)
             if get_tk_patchlevel(root) < version:
                 self.skipTest('requires Tk version >= ' +
-                                '.'.join(map(str, version)))
+                                '.'.join(przekształć(tekst, version)))
             test(self)
         return newtest
     return deco
@@ -187,25 +187,25 @@ units = {
 }
 
 def pixels_conv(value):
-    return float(value[:-1]) * units[value[-1:]]
+    return liczba_zmiennoprzecinkowa(value[:-1]) * units[value[-1:]]
 
 def tcl_obj_eq(actual, expected):
     if actual == expected:
         return True
-    if isinstance(actual, _tkinter.Tcl_Obj):
-        if isinstance(expected, str):
-            return str(actual) == expected
-    if isinstance(actual, tuple):
-        if isinstance(expected, tuple):
-            return (len(actual) == len(expected) and
-                    all(tcl_obj_eq(act, exp)
-                        for act, exp in zip(actual, expected)))
+    if jest_instancją(actual, _tkinter.Tcl_Obj):
+        if jest_instancją(expected, tekst):
+            return tekst(actual) == expected
+    if jest_instancją(actual, krotka):
+        if jest_instancją(expected, krotka):
+            return (długość(actual) == długość(expected) and
+                    wszystkie(tcl_obj_eq(act, exp)
+                        for act, exp in spakuj(actual, expected)))
     return False
 
 def widget_eq(actual, expected):
     if actual == expected:
         return True
-    if isinstance(actual, (str, tkinter.Widget)):
-        if isinstance(expected, (str, tkinter.Widget)):
-            return str(actual) == str(expected)
+    if jest_instancją(actual, (tekst, tkinter.Widget)):
+        if jest_instancją(expected, (tekst, tkinter.Widget)):
+            return tekst(actual) == tekst(expected)
     return False

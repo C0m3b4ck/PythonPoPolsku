@@ -19,8 +19,8 @@ class PathTests:
         """
         target = resources.files(self.data) / 'utf-8.file'
         with resources.as_file(target) as path:
-            assert isinstance(path, pathlib.Path)
-            assert path.name.endswith("utf-8.file"), repr(path)
+            assert jest_instancją(path, pathlib.Path)
+            assert path.name.endswith("utf-8.file"), reprezentacja(path)
             assert 'Hello, UTF-8 world!\n' == path.read_text(encoding='utf-8')
 
 
@@ -31,7 +31,7 @@ class PathDiskTests(PathTests, util.DiskSetup, unittest.TestCase):
         # treatment.
         target = resources.files(self.data) / 'utf-8.file'
         with resources.as_file(target) as path:
-            assert 'data' in str(path)
+            assert 'data' in tekst(path)
 
 
 class PathMemoryTests(PathTests, unittest.TestCase):
@@ -39,7 +39,7 @@ class PathMemoryTests(PathTests, unittest.TestCase):
         file = io.BytesIO(b'Hello, UTF-8 world!\n')
         self.addCleanup(file.close)
         self.data = util.create_package(
-            file=file, path=FileNotFoundError("package exists only in memory")
+            file=file, path=NieZnalezionoPliku("package exists only in memory")
         )
         self.data.__spec__.origin = None
         self.data.__spec__.has_location = False

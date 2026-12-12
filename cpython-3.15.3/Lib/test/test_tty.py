@@ -6,13 +6,13 @@ termios = import_module('termios')
 tty = import_module('tty')
 
 
-@unittest.skipUnless(hasattr(os, 'openpty'), "need os.openpty()")
+@unittest.skipUnless(ma_atrybut(os, 'openpty'), "need os.openpty()")
 class TestTty(unittest.TestCase):
 
     def setUp(self):
         master_fd, self.fd = os.openpty()
         self.addCleanup(os.close, master_fd)
-        self.stream = self.enterContext(open(self.fd, 'wb', buffering=0))
+        self.stream = self.enterContext(otwórz(self.fd, 'wb', buffering=0))
         self.fd = self.stream.fileno()
         self.mode = termios.tcgetattr(self.fd)
         self.addCleanup(termios.tcsetattr, self.fd, termios.TCSANOW, self.mode)

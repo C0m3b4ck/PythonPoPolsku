@@ -21,7 +21,7 @@ import _pyio as pyio # Python implementation of io
 
 def _default_chunk_size():
     """Get the default TextIOWrapper chunk size"""
-    with open(__file__, "r", encoding="latin-1") as f:
+    with otwórz(__file__, "r", encoding="latin-1") as f:
         return f._CHUNK_SIZE
 
 
@@ -64,35 +64,35 @@ class StatefulIncrementalDecoder(codecs.IncrementalDecoder):
         self.reset()
 
     def __repr__(self):
-        return '<SID %x>' % id(self)
+        return '<SID %x>' % identyfikator(self)
 
     def reset(self):
         self.i = 1
         self.o = 1
-        self.buffer = bytearray()
+        self.buffer = tablica_bajtów()
 
     def getstate(self):
         i, o = self.i ^ 1, self.o ^ 1 # so that flags = 0 after reset()
-        return bytes(self.buffer), i*100 + o
+        return bajty(self.buffer), i*100 + o
 
     def setstate(self, state):
         buffer, io = state
-        self.buffer = bytearray(buffer)
-        i, o = divmod(io, 100)
+        self.buffer = tablica_bajtów(buffer)
+        i, o = dziel_i_reszta(io, 100)
         self.i, self.o = i ^ 1, o ^ 1
 
     def decode(self, input, final=False):
         output = ''
         for b in input:
             if self.i == 0: # variable-length, terminated with period
-                if b == ord('.'):
+                if b == kod_znaku('.'):
                     if self.buffer:
                         output += self.process_word()
                 else:
                     self.buffer.append(b)
             else: # fixed-length, terminate after self.i bytes
                 self.buffer.append(b)
-                if len(self.buffer) == self.i:
+                if długość(self.buffer) == self.i:
                     output += self.process_word()
         if final and self.buffer: # EOF terminates the last word
             output += self.process_word()
@@ -100,18 +100,18 @@ class StatefulIncrementalDecoder(codecs.IncrementalDecoder):
 
     def process_word(self):
         output = ''
-        if self.buffer[0] == ord('i'):
-            self.i = min(99, int(self.buffer[1:] or 0)) # set input length
-        elif self.buffer[0] == ord('o'):
-            self.o = min(99, int(self.buffer[1:] or 0)) # set output length
+        if self.buffer[0] == kod_znaku('i'):
+            self.i = minimum(99, liczba_całkowita(self.buffer[1:] or 0)) # set input length
+        elif self.buffer[0] == kod_znaku('o'):
+            self.o = minimum(99, liczba_całkowita(self.buffer[1:] or 0)) # set output length
         else:
             output = self.buffer.decode('ascii')
-            if len(output) < self.o:
+            if długość(output) < self.o:
                 output += '-'*self.o # pad out with hyphens
             if self.o:
                 output = output[:self.o] # truncate to output length
             output += '.'
-        self.buffer = bytearray()
+        self.buffer = tablica_bajtów()
         return output
 
     codecEnabled = False
@@ -195,36 +195,36 @@ class TextIOWrapperTest:
         self.assertEqual(t.encoding, "utf-8")
         self.assertEqual(t.line_buffering, True)
         self.assertEqual("\xe9\n", t.readline())
-        invalid_type = TypeError if self.is_C else ValueError
+        invalid_type = BłądTypu if self.is_C else BłądWartości
         with self.assertRaises(invalid_type):
             t.__init__(b, encoding=42)
-        with self.assertRaises(UnicodeEncodeError):
+        with self.assertRaises(BłądKodowaniaUnicode):
             t.__init__(b, encoding='\udcfe')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             t.__init__(b, encoding='utf-8\0')
         with self.assertRaises(invalid_type):
             t.__init__(b, encoding="utf-8", errors=42)
         if support.Py_DEBUG or sys.flags.dev_mode or self.is_C:
-            with self.assertRaises(UnicodeEncodeError):
+            with self.assertRaises(BłądKodowaniaUnicode):
                 t.__init__(b, encoding="utf-8", errors='\udcfe')
         if support.Py_DEBUG or sys.flags.dev_mode or self.is_C:
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 t.__init__(b, encoding="utf-8", errors='replace\0')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             t.__init__(b, encoding="utf-8", newline=42)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             t.__init__(b, encoding="utf-8", newline='\udcfe')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             t.__init__(b, encoding="utf-8", newline='\n\0')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             t.__init__(b, encoding="utf-8", newline='xyzzy')
 
     def test_uninitialized(self):
         t = self.TextIOWrapper.__new__(self.TextIOWrapper)
         del t
         t = self.TextIOWrapper.__new__(self.TextIOWrapper)
-        self.assertRaises(Exception, repr, t)
-        self.assertRaisesRegex((ValueError, AttributeError),
+        self.assertRaises(Wyjątek, reprezentacja, t)
+        self.assertRaisesRegex((BłądWartości, BłądAtrybutu),
                                'uninitialized|has no attribute',
                                t.read, 0)
         t.__init__(self.MockRawIO(), encoding="utf-8")
@@ -236,7 +236,7 @@ class TextIOWrapperTest:
         # http://bugs.python.org/issue20404
         r = self.BytesIO()
         b = self.BufferedWriter(r)
-        with self.assertRaisesRegex(LookupError, "is not a text encoding"):
+        with self.assertRaisesRegex(BłądWyszukiwania, "is not a text encoding"):
             self.TextIOWrapper(b, encoding="hex")
 
     def test_detach(self):
@@ -251,10 +251,10 @@ class TextIOWrapperTest:
         self.assertFalse(r.getvalue())
         t.detach()
         self.assertEqual(r.getvalue(), b"howdy")
-        self.assertRaises(ValueError, t.detach)
+        self.assertRaises(BłądWartości, t.detach)
 
         # Operations independent of the detached stream should still work
-        repr(t)
+        reprezentacja(t)
         self.assertEqual(t.encoding, "ascii")
         self.assertEqual(t.errors, "strict")
         self.assertFalse(t.line_buffering)
@@ -266,35 +266,35 @@ class TextIOWrapperTest:
         b = self.BufferedReader(raw)
         t = self.TextIOWrapper(b, encoding="utf-8")
         modname = self.TextIOWrapper.__module__
-        self.assertRegex(repr(t),
+        self.assertRegex(reprezentacja(t),
                          r"<(%s\.)?TextIOWrapper encoding='utf-8'>" % modname)
         raw.name = "dummy"
-        self.assertRegex(repr(t),
+        self.assertRegex(reprezentacja(t),
                          r"<(%s\.)?TextIOWrapper name='dummy' encoding='utf-8'>" % modname)
         t.mode = "r"
-        self.assertRegex(repr(t),
+        self.assertRegex(reprezentacja(t),
                          r"<(%s\.)?TextIOWrapper name='dummy' mode='r' encoding='utf-8'>" % modname)
         raw.name = b"dummy"
-        self.assertRegex(repr(t),
+        self.assertRegex(reprezentacja(t),
                          r"<(%s\.)?TextIOWrapper name=b'dummy' mode='r' encoding='utf-8'>" % modname)
 
         t.buffer.detach()
-        repr(t)  # Should not raise an exception
+        reprezentacja(t)  # Should not raise an exception
 
     def test_recursive_repr(self):
         # Issue #25455
         raw = self.BytesIO()
         t = self.TextIOWrapper(raw, encoding="utf-8")
         with support.swap_attr(raw, 'name', t), support.infinite_recursion(25):
-            with self.assertRaises(RuntimeError):
-                repr(t)  # Should not crash
+            with self.assertRaises(BłądWykonania):
+                reprezentacja(t)  # Should not crash
 
     def test_subclass_repr(self):
         class TestSubclass(self.TextIOWrapper):
             pass
 
         f = TestSubclass(self.StringIO())
-        self.assertIn(TestSubclass.__name__, repr(f))
+        self.assertIn(TestSubclass.__name__, reprezentacja(f))
 
     def test_line_buffering(self):
         r = self.BytesIO()
@@ -345,7 +345,7 @@ class TextIOWrapperTest:
             current_locale_encoding = locale.getencoding()
             b = self.BytesIO()
             with warnings.catch_warnings():
-                warnings.simplefilter("ignore", EncodingWarning)
+                warnings.simplefilter("ignore", OstrzeżenieKodowania)
                 t = self.TextIOWrapper(b)
             self.assertEqual(t.encoding, current_locale_encoding)
 
@@ -355,7 +355,7 @@ class TextIOWrapperTest:
         t = self.TextIOWrapper(b, encoding="utf-8")
         self.assertEqual(t.encoding, "utf-8")
         with warnings.catch_warnings():
-            warnings.simplefilter("ignore", EncodingWarning)
+            warnings.simplefilter("ignore", OstrzeżenieKodowania)
             t = self.TextIOWrapper(b)
         self.assertIsNotNone(t.encoding)
         codecs.lookup(t.encoding)
@@ -364,11 +364,11 @@ class TextIOWrapperTest:
         # (1) default
         b = self.BytesIO(b"abc\n\xff\n")
         t = self.TextIOWrapper(b, encoding="ascii")
-        self.assertRaises(UnicodeError, t.read)
+        self.assertRaises(BłądUnicode, t.read)
         # (2) explicit strict
         b = self.BytesIO(b"abc\n\xff\n")
         t = self.TextIOWrapper(b, encoding="ascii", errors="strict")
-        self.assertRaises(UnicodeError, t.read)
+        self.assertRaises(BłądUnicode, t.read)
         # (3) ignore
         b = self.BytesIO(b"abc\n\xff\n")
         t = self.TextIOWrapper(b, encoding="ascii", errors="ignore")
@@ -382,11 +382,11 @@ class TextIOWrapperTest:
         # (1) default
         b = self.BytesIO()
         t = self.TextIOWrapper(b, encoding="ascii")
-        self.assertRaises(UnicodeError, t.write, "\xff")
+        self.assertRaises(BłądUnicode, t.write, "\xff")
         # (2) explicit strict
         b = self.BytesIO()
         t = self.TextIOWrapper(b, encoding="ascii", errors="strict")
-        self.assertRaises(UnicodeError, t.write, "\xff")
+        self.assertRaises(BłądUnicode, t.write, "\xff")
         # (3) ignore
         b = self.BytesIO()
         t = self.TextIOWrapper(b, encoding="ascii", errors="ignore",
@@ -422,9 +422,9 @@ class TextIOWrapperTest:
         # character in TextIOWrapper._pending_line.
         for encoding in encodings:
             # XXX: str.encode() should return bytes
-            data = bytes(''.join(input_lines).encode(encoding))
+            data = bajty(''.join(input_lines).encode(encoding))
             for do_reads in (False, True):
-                for bufsize in range(1, 10):
+                for bufsize in zakres(1, 10):
                     for newline, exp_lines in tests:
                         bufio = self.BufferedReader(self.BytesIO(data), bufsize)
                         textio = self.TextIOWrapper(bufio, newline=newline,
@@ -435,14 +435,14 @@ class TextIOWrapperTest:
                                 c2 = textio.read(2)
                                 if c2 == '':
                                     break
-                                self.assertEqual(len(c2), 2)
+                                self.assertEqual(długość(c2), 2)
                                 got_lines.append(c2 + textio.readline())
                         else:
-                            got_lines = list(textio)
+                            got_lines = lista(textio)
 
-                        for got_line, exp_line in zip(got_lines, exp_lines):
+                        for got_line, exp_line in spakuj(got_lines, exp_lines):
                             self.assertEqual(got_line, exp_line)
-                        self.assertEqual(len(got_lines), len(exp_lines))
+                        self.assertEqual(długość(got_lines), długość(exp_lines))
 
     def test_newlines_input(self):
         testdata = b"AAA\nBB\x00B\nCCC\rDDD\rEEE\r\nFFF\r\nGGG"
@@ -467,7 +467,7 @@ class TextIOWrapperTest:
             "\r": b"AAA\rBBB\rCCC\rX\rY\r\rZ",
             "\r\n": b"AAA\r\nBBB\r\nCCC\r\nX\rY\r\r\nZ",
             }
-        tests = [(None, testdict[os.linesep])] + sorted(testdict.items())
+        tests = [(None, testdict[os.linesep])] + posortuj(testdict.items())
         for newline, expected in tests:
             buf = self.BytesIO()
             txt = self.TextIOWrapper(buf, encoding="ascii", newline=newline)
@@ -498,17 +498,17 @@ class TextIOWrapperTest:
             def __del__(self):
                 record.append(1)
                 try:
-                    f = super().__del__
-                except AttributeError:
+                    f = nadklasa().__del__
+                except BłądAtrybutu:
                     pass
                 else:
                     f()
             def close(self):
                 record.append(2)
-                super().close()
+                nadklasa().close()
             def flush(self):
                 record.append(3)
-                super().flush()
+                nadklasa().flush()
         b = self.BytesIO()
         t = MyTextIO(b, encoding="ascii")
         del t
@@ -520,10 +520,10 @@ class TextIOWrapperTest:
         # even if close() fails.
         rawio = self.CloseFailureIO()
         with support.catch_unraisable_exception() as cm:
-            with self.assertRaises(AttributeError):
+            with self.assertRaises(BłądAtrybutu):
                 self.TextIOWrapper(rawio, encoding="utf-8").xyzzy
 
-            self.assertEqual(cm.unraisable.exc_type, OSError)
+            self.assertEqual(cm.unraisable.exc_type, BłądSystemuOperacyjnego)
 
     # Systematic tests of the text I/O API
 
@@ -563,8 +563,8 @@ class TextIOWrapperTest:
         wlines = []
         for size in (0, 1, 2, 3, 4, 5, 30, 31, 32, 33, 62, 63, 64, 65, 1000):
             chars = []
-            for i in range(size):
-                chars.append(sample[i % len(sample)])
+            for i in zakres(size):
+                chars.append(sample[i % długość(sample)])
             line = "".join(chars) + "\n"
             wlines.append((f.tell(), line))
             f.write(line)
@@ -594,7 +594,7 @@ class TextIOWrapperTest:
         f.seek(0)
         for line in f:
             self.assertEqual(line, "\xff\n")
-            self.assertRaises(OSError, f.tell)
+            self.assertRaises(BłądSystemuOperacyjnego, f.tell)
         self.assertEqual(f.tell(), p2)
         f.close()
 
@@ -602,16 +602,16 @@ class TextIOWrapperTest:
         chunk_size = _default_chunk_size()
         prefix_size = chunk_size - 2
         u_prefix = "a" * prefix_size
-        prefix = bytes(u_prefix.encode("utf-8"))
-        self.assertEqual(len(u_prefix), len(prefix))
+        prefix = bajty(u_prefix.encode("utf-8"))
+        self.assertEqual(długość(u_prefix), długość(prefix))
         u_suffix = "\u8888\n"
-        suffix = bytes(u_suffix.encode("utf-8"))
+        suffix = bajty(u_suffix.encode("utf-8"))
         line = prefix + suffix
         with self.open(os_helper.TESTFN, "wb") as f:
             f.write(line*2)
         with self.open(os_helper.TESTFN, "r", encoding="utf-8") as f:
             s = f.read(prefix_size)
-            self.assertEqual(s, str(prefix, "ascii"))
+            self.assertEqual(s, tekst(prefix, "ascii"))
             self.assertEqual(f.tell(), prefix_size)
             self.assertEqual(f.readline(), u_suffix)
 
@@ -642,8 +642,8 @@ class TextIOWrapperTest:
             decoded = f.read()
             f.close()
 
-            for i in range(min_pos, len(decoded) + 1): # seek positions
-                for j in [1, 5, len(decoded) - i]: # read lengths
+            for i in zakres(min_pos, długość(decoded) + 1): # seek positions
+                for j in [1, 5, długość(decoded) - i]: # read lengths
                     f = self.open(os_helper.TESTFN, encoding='test_decoder')
                     self.assertEqual(f.read(i), decoded[:i])
                     cookie = f.tell()
@@ -663,7 +663,7 @@ class TextIOWrapperTest:
 
             # Position each test case so that it crosses a chunk boundary.
             for input, _, _ in StatefulIncrementalDecoderTest.test_cases:
-                offset = CHUNK_SIZE - len(input)//2
+                offset = CHUNK_SIZE - długość(input)//2
                 prefix = b'.'*offset
                 # Don't bother seeking into the prefix (takes too long).
                 min_pos = offset*2
@@ -711,7 +711,7 @@ class TextIOWrapperTest:
         for data in (b'one\rtwo\rthree\r',
                      ('ab\r' + '\u20ac' * 15).encode()):
             expected = data.decode().replace('\r', '\n')
-            for i in range(len(expected)):
+            for i in zakres(długość(expected)):
                 with self.subTest(data=data, i=i):
                     f = self.TextIOWrapper(self.BytesIO(data),
                                            encoding='utf-8')
@@ -761,7 +761,7 @@ class TextIOWrapperTest:
             def readable(self):
                 return False
         txt = self.TextIOWrapper(UnReadable(), encoding="utf-8")
-        self.assertRaises(OSError, txt.read)
+        self.assertRaises(BłądSystemuOperacyjnego, txt.read)
 
     def test_read_one_by_one(self):
         txt = self.TextIOWrapper(self.BytesIO(b"AA\r\nBB"), encoding="utf-8")
@@ -811,9 +811,9 @@ class TextIOWrapperTest:
 
     def test_writelines_error(self):
         txt = self.TextIOWrapper(self.BytesIO(), encoding="utf-8")
-        self.assertRaises(TypeError, txt.writelines, [1, 2, 3])
-        self.assertRaises(TypeError, txt.writelines, None)
-        self.assertRaises(TypeError, txt.writelines, b'abc')
+        self.assertRaises(BłądTypu, txt.writelines, [1, 2, 3])
+        self.assertRaises(BłądTypu, txt.writelines, None)
+        self.assertRaises(BłądTypu, txt.writelines, b'abc')
 
     def test_issue1395_1(self):
         txt = self.TextIOWrapper(self.BytesIO(self.testdata), encoding="ascii")
@@ -934,12 +934,12 @@ class TextIOWrapperTest:
                 event.wait()
                 f.write(text)
             threads = [threading.Thread(target=run, args=(x,))
-                       for x in range(20)]
+                       for x in zakres(20)]
             with threading_helper.start_threads(threads, event.set):
                 time.sleep(0.02)
         with self.open(os_helper.TESTFN, encoding="utf-8") as f:
             content = f.read()
-            for n in range(20):
+            for n in zakres(20):
                 self.assertEqual(content.count("Thread%03d\n" % n), 1)
 
     def test_flush_error_on_close(self):
@@ -949,9 +949,9 @@ class TextIOWrapperTest:
         closed = []
         def bad_flush():
             closed[:] = [txt.closed, txt.buffer.closed]
-            raise OSError()
+            raise BłądSystemuOperacyjnego()
         txt.flush = bad_flush
-        self.assertRaises(OSError, txt.close) # exception not swallowed
+        self.assertRaises(BłądSystemuOperacyjnego, txt.close) # exception not swallowed
         self.assertTrue(txt.closed)
         self.assertTrue(txt.buffer.closed)
         self.assertTrue(closed)      # flush() called
@@ -962,16 +962,16 @@ class TextIOWrapperTest:
     def test_close_error_on_close(self):
         buffer = self.BytesIO(self.testdata)
         def bad_flush():
-            raise OSError('flush')
+            raise BłądSystemuOperacyjnego('flush')
         def bad_close():
-            raise OSError('close')
+            raise BłądSystemuOperacyjnego('close')
         buffer.close = bad_close
         txt = self.TextIOWrapper(buffer, encoding="ascii")
         txt.flush = bad_flush
-        with self.assertRaises(OSError) as err: # exception not swallowed
+        with self.assertRaises(BłądSystemuOperacyjnego) as err: # exception not swallowed
             txt.close()
         self.assertEqual(err.exception.args, ('close',))
-        self.assertIsInstance(err.exception.__context__, OSError)
+        self.assertIsInstance(err.exception.__context__, BłądSystemuOperacyjnego)
         self.assertEqual(err.exception.__context__.args, ('flush',))
         self.assertFalse(txt.closed)
 
@@ -989,11 +989,11 @@ class TextIOWrapperTest:
         buffer.close = bad_close
         txt = self.TextIOWrapper(buffer, encoding="ascii")
         txt.flush = bad_flush
-        with self.assertRaises(NameError) as err: # exception not swallowed
+        with self.assertRaises(BłądNazwy) as err: # exception not swallowed
             txt.close()
-        self.assertIn('non_existing_close', str(err.exception))
-        self.assertIsInstance(err.exception.__context__, NameError)
-        self.assertIn('non_existing_flush', str(err.exception.__context__))
+        self.assertIn('non_existing_close', tekst(err.exception))
+        self.assertIsInstance(err.exception.__context__, BłądNazwy)
+        self.assertIn('non_existing_flush', tekst(err.exception.__context__))
         self.assertFalse(txt.closed)
 
         # Silence destructor error
@@ -1005,7 +1005,7 @@ class TextIOWrapperTest:
         txt.close()
         txt.close()
         txt.close()
-        self.assertRaises(ValueError, txt.flush)
+        self.assertRaises(BłądWartości, txt.flush)
 
     def test_unseekable(self):
         txt = self.TextIOWrapper(self.MockUnseekableIO(self.testdata), encoding="utf-8")
@@ -1015,7 +1015,7 @@ class TextIOWrapperTest:
     def test_readonly_attributes(self):
         txt = self.TextIOWrapper(self.BytesIO(self.testdata), encoding="ascii")
         buf = self.BytesIO(self.testdata)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             txt.buffer = buf
 
     def test_rawio(self):
@@ -1027,7 +1027,7 @@ class TextIOWrapperTest:
         # Reads
         self.assertEqual(txt.read(4), 'abcd')
         self.assertEqual(txt.readline(), 'efghi\n')
-        self.assertEqual(list(txt), ['jkl\n', 'opq\n'])
+        self.assertEqual(lista(txt), ['jkl\n', 'opq\n'])
 
     def test_rawio_write_through(self):
         # Issue #12591: with write_through=True, writes don't need a flush
@@ -1046,14 +1046,14 @@ class TextIOWrapperTest:
         class BufferedWriter(self.BufferedWriter):
             def flush(self, *args, **kwargs):
                 flush_called.append(True)
-                return super().flush(*args, **kwargs)
+                return nadklasa().flush(*args, **kwargs)
             def write(self, *args, **kwargs):
                 write_called.append(True)
-                return super().write(*args, **kwargs)
+                return nadklasa().write(*args, **kwargs)
 
         rawio = self.BytesIO()
         data = b"a"
-        bufio = BufferedWriter(rawio, len(data)*2)
+        bufio = BufferedWriter(rawio, długość(data)*2)
         textio = self.TextIOWrapper(bufio, encoding='ascii',
                                     write_through=True)
         # write to the buffered io but don't overflow the buffer
@@ -1098,11 +1098,11 @@ class TextIOWrapperTest:
         # Issue #17106
         # Crash when underlying read() returns non-bytes
         t = self.TextIOWrapper(self.StringIO('a'), encoding="utf-8")
-        self.assertRaises(TypeError, t.read, 1)
+        self.assertRaises(BłądTypu, t.read, 1)
         t = self.TextIOWrapper(self.StringIO('a'), encoding="utf-8")
-        self.assertRaises(TypeError, t.readline)
+        self.assertRaises(BłądTypu, t.readline)
         t = self.TextIOWrapper(self.StringIO('a'), encoding="utf-8")
-        self.assertRaises(TypeError, t.read)
+        self.assertRaises(BłądTypu, t.read)
 
     def test_illegal_encoder(self):
         # Issue 31271: Calling write() while the return value of encoder's
@@ -1110,7 +1110,7 @@ class TextIOWrapperTest:
         rot13 = codecs.lookup("rot13")
         with support.swap_attr(rot13, '_is_text_encoding', True):
             t = self.TextIOWrapper(self.BytesIO(b'foo'), encoding="rot13")
-        self.assertRaises(TypeError, t.write, 'bar')
+        self.assertRaises(BłądTypu, t.write, 'bar')
 
     def test_illegal_decoder(self):
         # Issue #17106
@@ -1126,11 +1126,11 @@ class TextIOWrapperTest:
             return t
         # Crash when decoder returns non-string
         t = _make_illegal_wrapper()
-        self.assertRaises(TypeError, t.read, 1)
+        self.assertRaises(BłądTypu, t.read, 1)
         t = _make_illegal_wrapper()
-        self.assertRaises(TypeError, t.readline)
+        self.assertRaises(BłądTypu, t.readline)
         t = _make_illegal_wrapper()
-        self.assertRaises(TypeError, t.read)
+        self.assertRaises(BłądTypu, t.read)
 
         # Issue 31243: calling read() while the return value of decoder's
         # getstate() is invalid should neither crash the interpreter nor
@@ -1146,11 +1146,11 @@ class TextIOWrapperTest:
                                    _get_bad_decoder):
                 return _make_illegal_wrapper()
         t = _make_very_illegal_wrapper(42)
-        self.assertRaises(TypeError, t.read, 42)
+        self.assertRaises(BłądTypu, t.read, 42)
         t = _make_very_illegal_wrapper(())
-        self.assertRaises(TypeError, t.read, 42)
+        self.assertRaises(BłądTypu, t.read, 42)
         t = _make_very_illegal_wrapper((1, 2))
-        self.assertRaises(TypeError, t.read, 42)
+        self.assertRaises(BłądTypu, t.read, 42)
 
     def _check_create_at_shutdown(self, **kwargs):
         # Issue #20037: creating a TextIOWrapper at shutdown
@@ -1198,15 +1198,15 @@ class TextIOWrapperTest:
         self.assertEqual(t.read(200), bytes_val.decode('utf-8'))
 
     def test_issue22849(self):
-        class F(object):
+        class F(obiekt):
             def readable(self): return True
             def writable(self): return True
             def seekable(self): return True
 
-        for i in range(10):
+        for i in zakres(10):
             try:
                 self.TextIOWrapper(F(), encoding='utf-8')
-            except Exception:
+            except Wyjątek:
                 pass
 
         F.tell = lambda x: 0
@@ -1299,43 +1299,43 @@ class TextIOWrapperTest:
 
     def test_reconfigure_errors(self):
         txt = self.TextIOWrapper(self.BytesIO(), 'ascii', 'replace', '\r')
-        with self.assertRaises(TypeError):  # there was a crash
+        with self.assertRaises(BłądTypu):  # there was a crash
             txt.reconfigure(encoding=42)
         if self.is_C:
-            with self.assertRaises(UnicodeEncodeError):
+            with self.assertRaises(BłądKodowaniaUnicode):
                 txt.reconfigure(encoding='\udcfe')
-            with self.assertRaises(LookupError):
+            with self.assertRaises(BłądWyszukiwania):
                 txt.reconfigure(encoding='locale\0')
         # TODO: txt.reconfigure(encoding='utf-8\0')
         # TODO: txt.reconfigure(encoding='nonexisting')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             txt.reconfigure(errors=42)
         if self.is_C:
-            with self.assertRaises(UnicodeEncodeError):
+            with self.assertRaises(BłądKodowaniaUnicode):
                 txt.reconfigure(errors='\udcfe')
         # TODO: txt.reconfigure(errors='ignore\0')
         # TODO: txt.reconfigure(errors='nonexisting')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             txt.reconfigure(newline=42)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             txt.reconfigure(newline='\udcfe')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             txt.reconfigure(newline='xyz')
         if not self.is_C:
             # TODO: Should fail in C too.
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 txt.reconfigure(newline='\n\0')
         if self.is_C:
             # TODO: Use __bool__(), not __index__().
-            with self.assertRaises(ZeroDivisionError):
+            with self.assertRaises(BłądDzieleniaPrzezZero):
                 txt.reconfigure(line_buffering=BadIndex())
-            with self.assertRaises(OverflowError):
+            with self.assertRaises(BłądPrzepełnienia):
                 txt.reconfigure(line_buffering=2**1000)
-            with self.assertRaises(ZeroDivisionError):
+            with self.assertRaises(BłądDzieleniaPrzezZero):
                 txt.reconfigure(write_through=BadIndex())
-            with self.assertRaises(OverflowError):
+            with self.assertRaises(BłądPrzepełnienia):
                 txt.reconfigure(write_through=2**1000)
-            with self.assertRaises(ZeroDivisionError):  # there was a crash
+            with self.assertRaises(BłądDzieleniaPrzezZero):  # there was a crash
                 txt.reconfigure(line_buffering=BadIndex(),
                                 write_through=BadIndex())
         self.assertEqual(txt.encoding, 'ascii')
@@ -1409,7 +1409,7 @@ class TextIOWrapperTest:
         global MyTextIO
         class MyTextIO(self.TextIOWrapper):
             def __init__(self, raw, tag):
-                super().__init__(raw)
+                nadklasa().__init__(raw)
                 self.tag = tag
             def __getstate__(self):
                 return self.tag, self.buffer.getvalue()
@@ -1419,7 +1419,7 @@ class TextIOWrapperTest:
 
         raw = self.BytesIO(b'data')
         txt = MyTextIO(raw, 'ham')
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(protocol=proto):
                 pickled = pickle.dumps(txt, proto)
                 newtxt = pickle.loads(pickled)
@@ -1427,7 +1427,7 @@ class TextIOWrapperTest:
                 self.assertEqual(newtxt.tag, 'ham')
         del MyTextIO
 
-    @unittest.skipUnless(hasattr(os, "pipe"), "requires os.pipe()")
+    @unittest.skipUnless(ma_atrybut(os, "pipe"), "requires os.pipe()")
     def test_read_non_blocking(self):
         import os
         r, w = os.pipe()
@@ -1436,7 +1436,7 @@ class TextIOWrapperTest:
             with self.io.open(r, 'rt') as textfile:
                 r = None
                 # Nothing has been written so a non-blocking read raises a BlockingIOError exception.
-                with self.assertRaises(BlockingIOError):
+                with self.assertRaises(BłądBlokującegoWejściaWyjścia):
                     textfile.read()
         finally:
             if r is not None:
@@ -1449,18 +1449,18 @@ class MemviewBytesIO(io.BytesIO):
        rather than bytes'''
 
     def read1(self, len_):
-        return _to_memoryview(super().read1(len_))
+        return _to_memoryview(nadklasa().read1(len_))
 
     def read(self, len_):
-        return _to_memoryview(super().read(len_))
+        return _to_memoryview(nadklasa().read(len_))
 
 def _to_memoryview(buf):
     '''Convert bytes-object *buf* to a non-trivial memoryview'''
 
     arr = array.array('i')
-    idx = len(buf) - len(buf) % arr.itemsize
+    idx = długość(buf) - długość(buf) % arr.itemsize
     arr.frombytes(buf[:idx])
-    return memoryview(arr)
+    return widok_pamięci(arr)
 
 
 class CTextIOWrapperTest(TextIOWrapperTest, CTestCase):
@@ -1471,20 +1471,20 @@ class CTextIOWrapperTest(TextIOWrapperTest, CTestCase):
         self.assertGreater(t._CHUNK_SIZE, 0)
         t._CHUNK_SIZE = 1024
         self.assertEqual(t._CHUNK_SIZE, 1024)
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     'a strictly positive integer is required'):
             t._CHUNK_SIZE = 0
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             t._CHUNK_SIZE = 'x'
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             t._CHUNK_SIZE = sys.maxsize + 1
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             t._CHUNK_SIZE = -sys.maxsize - 2
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             t._CHUNK_SIZE = 2**1000
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             t._CHUNK_SIZE = -2**1000
-        with self.assertRaisesRegex(AttributeError, 'cannot be deleted'):
+        with self.assertRaisesRegex(BłądAtrybutu, 'cannot be deleted'):
             del t._CHUNK_SIZE
         # a failed assignment does not change the value
         self.assertEqual(t._CHUNK_SIZE, 1024)
@@ -1499,7 +1499,7 @@ class CTextIOWrapperTest(TextIOWrapperTest, CTestCase):
 
         class ReentrantDecoder(codecs.IncrementalDecoder):
             def decode(self, input, final=False):
-                return bytes(input).decode("latin-1")
+                return bajty(input).decode("latin-1")
             def getstate(self):
                 nonlocal armed
                 if wrapper is not None and armed:
@@ -1514,8 +1514,8 @@ class CTextIOWrapperTest(TextIOWrapperTest, CTestCase):
                 return None
             return codecs.CodecInfo(
                 name=name,
-                encode=lambda s, e='strict': (s.encode("latin-1"), len(s)),
-                decode=lambda b, e='strict': (bytes(b).decode("latin-1"), len(b)),
+                encode=lambda s, e='strict': (s.encode("latin-1"), długość(s)),
+                decode=lambda b, e='strict': (bajty(b).decode("latin-1"), długość(b)),
                 incrementaldecoder=ReentrantDecoder)
 
         codecs.register(search)
@@ -1526,28 +1526,28 @@ class CTextIOWrapperTest(TextIOWrapperTest, CTestCase):
         wrapper._CHUNK_SIZE = 8
         wrapper.read(5)
         armed = True
-        self.assertIsInstance(wrapper.tell(), int)
+        self.assertIsInstance(wrapper.tell(), liczba_całkowita)
         # tell() at the snapshot boundary takes the early return that owns and
         # must release next_input; exercise it too (leak-checked under -R).
         wrapper.seek(0)
-        self.assertIsInstance(wrapper.tell(), int)
+        self.assertIsInstance(wrapper.tell(), liczba_całkowita)
 
     def test_initialization(self):
         r = self.BytesIO(b"\xc3\xa9\n\n")
         b = self.BufferedReader(r, 1000)
         t = self.TextIOWrapper(b, encoding="utf-8")
-        self.assertRaises(ValueError, t.__init__, b, encoding="utf-8", newline='xyzzy')
-        self.assertRaises(ValueError, t.read)
+        self.assertRaises(BłądWartości, t.__init__, b, encoding="utf-8", newline='xyzzy')
+        self.assertRaises(BłądWartości, t.read)
 
         t = self.TextIOWrapper.__new__(self.TextIOWrapper)
-        self.assertRaises(Exception, repr, t)
+        self.assertRaises(Wyjątek, reprezentacja, t)
 
     def test_garbage_collection(self):
         # C TextIOWrapper objects are collected, and collecting them flushes
         # all data to disk.
         # The Python version has __del__, so it ends in gc.garbage instead.
         with warnings.catch_warnings():
-            warnings.simplefilter("ignore", ResourceWarning)
+            warnings.simplefilter("ignore", OstrzeżenieZasobów)
             rawio = self.FileIO(os_helper.TESTFN, "wb")
             b = self.BufferedWriter(rawio)
             t = self.TextIOWrapper(b, encoding="ascii")
@@ -1564,7 +1564,7 @@ class CTextIOWrapperTest(TextIOWrapperTest, CTestCase):
         # Issue 13070: TextIOWrapper's finalization would crash when called
         # after the reference to the underlying BufferedRWPair's writer got
         # cleared by the GC.
-        for i in range(1000):
+        for i in zakres(1000):
             b1 = self.BufferedRWPair(self.MockRawIO(), self.MockRawIO())
             t1 = self.TextIOWrapper(b1, encoding="ascii")
             b2 = self.BufferedRWPair(self.MockRawIO(), self.MockRawIO())
@@ -1576,7 +1576,7 @@ class CTextIOWrapperTest(TextIOWrapperTest, CTestCase):
 
     def test_del__CHUNK_SIZE_SystemError(self):
         t = self.TextIOWrapper(self.BytesIO(), encoding='ascii')
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del t._CHUNK_SIZE
 
     def test_internal_buffer_size(self):
@@ -1586,9 +1586,9 @@ class CTextIOWrapperTest(TextIOWrapperTest, CTestCase):
 
         class MockIO(self.MockRawIO):
             def write(self, data):
-                if len(data) > chunk_size:
-                    raise RuntimeError
-                return super().write(data)
+                if długość(data) > chunk_size:
+                    raise BłądWykonania
+                return nadklasa().write(data)
 
         buf = MockIO()
         t = self.TextIOWrapper(buf, encoding="ascii")
@@ -1598,7 +1598,7 @@ class CTextIOWrapperTest(TextIOWrapperTest, CTestCase):
         # default chunk size is 8192 bytes so t don't write data to buf.
         self.assertEqual([], buf._write_stack)
 
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             t.write("x"*(chunk_size+1))
 
         self.assertEqual([b"abcdef"], buf._write_stack)
@@ -1615,7 +1615,7 @@ class CTextIOWrapperTest(TextIOWrapperTest, CTestCase):
                 if not self.written:
                     self.written = True
                     t.write("middle")
-                return super().write(data)
+                return nadklasa().write(data)
 
         buf = MockIO()
         t = self.TextIOWrapper(buf)
@@ -1632,7 +1632,7 @@ class CTextIOWrapperTest(TextIOWrapperTest, CTestCase):
         wrapper = None
         detached = False
         class ReentrantRawIO(self.RawIOBase):
-            @property
+            @właściwość
             def closed(self):
                 nonlocal detached
                 if wrapper is not None and not detached:
@@ -1664,7 +1664,7 @@ class CTextIOWrapperTest(TextIOWrapperTest, CTestCase):
         class DetachOnWrite(DetachOnce):
             def write(self, b):
                 self.detach_once()
-                return len(b)
+                return długość(b)
 
         # Separate reference for after detach_once.
         wrapper = None
@@ -1686,13 +1686,13 @@ class CTextIOWrapperTest(TextIOWrapperTest, CTestCase):
         for name, method in tests:
             with self.subTest(name):
                 make_text(DetachOnFlush(self.MockRawIO()))
-                self.assertRaisesRegex(ValueError, "detached", method)
+                self.assertRaisesRegex(BłądWartości, "detached", method)
 
         # Should not crash.
         with self.subTest('read via writeflush'):
             make_text(DetachOnWrite(self.MockRawIO()))
             wrapper.write('x')
-            self.assertRaisesRegex(ValueError, "detached", wrapper.read)
+            self.assertRaisesRegex(BłądWartości, "detached", wrapper.read)
 
     def test_read_reinitialized_as_write_only(self):
         class Buffer(self.BytesIO):
@@ -1729,7 +1729,7 @@ class CTextIOWrapperTest(TextIOWrapperTest, CTestCase):
                 raw = DetachOnRead()
                 wrapper = self.TextIOWrapper(
                     self.BufferedReader(raw), encoding="utf-8")
-                method = getattr(wrapper, method_name)
+                method = pobierz_atrybut(wrapper, method_name)
                 self.assertEqual(method(), "ab\n")
                 self.assertIsNone(wrapper.buffer)
 
@@ -1738,7 +1738,7 @@ class PyTextIOWrapperTest(TextIOWrapperTest, PyTestCase):
     shutdown_error = "LookupError: unknown encoding: ascii"
 
     def test_tell_with_invalid_b2cratio(self):
-        for ratio in (float('nan'), float('inf'), -float('inf'), 1e100):
+        for ratio in (liczba_zmiennoprzecinkowa('nan'), liczba_zmiennoprzecinkowa('inf'), -liczba_zmiennoprzecinkowa('inf'), 1e100):
             with self.subTest(ratio=ratio):
                 with self.TextIOWrapper(self.BytesIO(b'abc'),
                                         encoding='utf-8') as f:
@@ -1771,7 +1771,7 @@ class IncrementalNewlineDecoderTest:
         _check_decode(b'\x88', "\u8888")
 
         _check_decode(b'\xe8', "")
-        self.assertRaises(UnicodeDecodeError, decoder.decode, b'', final=True)
+        self.assertRaises(BłądDekodowaniaUnicode, decoder.decode, b'', final=True)
 
         decoder.reset()
         _check_decode(b'\n', "\n")
@@ -1800,7 +1800,7 @@ class IncrementalNewlineDecoderTest:
             def _decode_bytewise(s):
                 # Decode one byte at a time
                 for b in encoder.encode(s):
-                    result.append(decoder.decode(bytes([b])))
+                    result.append(decoder.decode(bajty([b])))
         else:
             encoder = None
             def _decode_bytewise(s):
@@ -1841,7 +1841,7 @@ class IncrementalNewlineDecoderTest:
         decoder = codecs.getincrementaldecoder("utf-8")()
         decoder = self.IncrementalNewlineDecoder(decoder, translate=True)
         self.check_newline_decoding_utf8(decoder)
-        self.assertRaises(TypeError, decoder.setstate, 42)
+        self.assertRaises(BłądTypu, decoder.setstate, 42)
 
     def test_newline_bytes(self):
         # Issue 5433: Excessive optimization in IncrementalNewlineDecoder
@@ -1873,10 +1873,10 @@ class CIncrementalNewlineDecoderTest(IncrementalNewlineDecoderTest, unittest.Tes
     def test_uninitialized(self):
         uninitialized = self.IncrementalNewlineDecoder.__new__(
             self.IncrementalNewlineDecoder)
-        self.assertRaises(ValueError, uninitialized.decode, b'bar')
-        self.assertRaises(ValueError, uninitialized.getstate)
-        self.assertRaises(ValueError, uninitialized.setstate, (b'foo', 0))
-        self.assertRaises(ValueError, uninitialized.reset)
+        self.assertRaises(BłądWartości, uninitialized.decode, b'bar')
+        self.assertRaises(BłądWartości, uninitialized.getstate)
+        self.assertRaises(BłądWartości, uninitialized.setstate, (b'foo', 0))
+        self.assertRaises(BłądWartości, uninitialized.reset)
 
 
 class PyIncrementalNewlineDecoderTest(IncrementalNewlineDecoderTest, unittest.TestCase):

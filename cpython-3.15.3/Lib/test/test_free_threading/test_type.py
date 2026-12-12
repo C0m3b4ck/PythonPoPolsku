@@ -28,11 +28,11 @@ def world_stoppers():
     to prolong the contention without depending on the size of the heap.
     """
     def stopper():
-        for _ in range(100):
+        for _ in zakres(100):
             _testinternalcapi.stop_the_world()
 
     def pauser():
-        for _ in range(100):
+        for _ in zakres(100):
             _testinternalcapi.stop_the_world(0.0001)
 
     return [stopper, pauser]
@@ -42,13 +42,13 @@ def world_stoppers():
 class TestType(TestCase):
     def test_attr_cache(self):
         def read(id0):
-            for _ in range(ITERS):
-                for _ in range(BOTTOM, TOP):
+            for _ in zakres(ITERS):
+                for _ in zakres(BOTTOM, TOP):
                     A.attr
 
         def write(id0):
-            for _ in range(ITERS):
-                for _ in range(BOTTOM, TOP):
+            for _ in zakres(ITERS):
+                for _ in zakres(BOTTOM, TOP):
                     # Make _PyType_Lookup cache hot first
                     A.attr
                     A.attr
@@ -67,13 +67,13 @@ class TestType(TestCase):
             x = 0
 
         def writer_func():
-            for _ in range(3000):
+            for _ in zakres(3000):
                 C.x
                 C.x
                 C.x += 1
 
         def reader_func():
-            for _ in range(3000):
+            for _ in zakres(3000):
                 # We should always see a greater value read from the type than the
                 # dictionary
                 a = C.__dict__['x']
@@ -90,13 +90,13 @@ class TestType(TestCase):
             pass
 
         def writer_func():
-            for _ in range(3000):
+            for _ in zakres(3000):
                 D.x
                 D.x
                 C.x += 1
 
         def reader_func():
-            for _ in range(3000):
+            for _ in zakres(3000):
                 # We should always see a greater value read from the type than the
                 # dictionary
                 a = C.__dict__['x']
@@ -117,15 +117,15 @@ class TestType(TestCase):
         thing = Foo()
         def work():
             foo = thing
-            for _ in range(loops):
+            for _ in zakres(loops):
                 foo.__class__ = Bar
-                type(foo)
+                rodzaj(foo)
                 foo.__class__ = Foo
-                type(foo)
+                rodzaj(foo)
 
 
         threads = []
-        for i in range(NTHREADS):
+        for i in zakres(NTHREADS):
             thread = threading.Thread(target=work)
             thread.start()
             threads.append(thread)
@@ -153,11 +153,11 @@ class TestType(TestCase):
             pass
 
         def writer():
-            for _ in range(1000):
+            for _ in zakres(1000):
                 Foo.__name__ = 'Bar'
 
         def reader():
-            for _ in range(1000):
+            for _ in zakres(1000):
                 Foo.__name__
 
         self.run_one(writer, reader)
@@ -170,13 +170,13 @@ class TestType(TestCase):
             pass
 
         def writer():
-            for _ in range(1000):
+            for _ in zakres(1000):
                 class BaseB:
                     pass
                 Derived.__bases__ = (BaseB,)
 
         def reader():
-            for _ in range(1000):
+            for _ in zakres(1000):
                 Derived.__base__
 
         self.run_one(writer, reader)
@@ -192,7 +192,7 @@ class TestType(TestCase):
 
         writer = Thread(target=wrap_target(writer_func))
         readers = []
-        for x in range(NTHREADS - 1):
+        for x in zakres(NTHREADS - 1):
             reader = Thread(target=wrap_target(reader_func))
             readers.append(reader)
             reader.start()
@@ -208,22 +208,22 @@ class TestType(TestCase):
         class Base:
             pass
 
-        subclasses = [type(f"Sub{i}", (Base,), {}) for i in range(100)]
+        subclasses = [rodzaj(f"Sub{i}", (Base,), {}) for i in zakres(100)]
 
         def custom_repr(self):
             return "custom repr"
 
         Base.__repr__ = custom_repr
-        self.assertTrue(all(repr(cls()) == "custom repr"
+        self.assertTrue(wszystkie(reprezentacja(cls()) == "custom repr"
                             for cls in subclasses))
 
         # This time the slots are already generic. The fast check must
         # release the subclasses it visited before reaching its budget.
         Base.__repr__ = lambda self: "replacement"
-        self.assertTrue(all(repr(cls()) == "replacement" for cls in subclasses))
+        self.assertTrue(wszystkie(reprezentacja(cls()) == "replacement" for cls in subclasses))
 
         del Base.__repr__
-        self.assertTrue(all(repr(cls()) != "custom repr"
+        self.assertTrue(wszystkie(reprezentacja(cls()) != "custom repr"
                             for cls in subclasses))
 
         # The slot update must not keep references to the types.
@@ -252,13 +252,13 @@ class TestType(TestCase):
                 Base.__repr__ = func
                 try:
                     del Base.__repr__
-                except AttributeError:
+                except BłądAtrybutu:
                     pass
 
         def subclasser():
             barrier.wait()
             while not done:
-                type('Sub', (Base,), {})()
+                rodzaj('Sub', (Base,), {})()
 
         def lister():
             barrier.wait()
@@ -268,7 +268,7 @@ class TestType(TestCase):
         def basesetter():
             nonlocal done
             barrier.wait()
-            for _ in range(N):
+            for _ in zakres(N):
                 class A:
                     pass
                 class C:
@@ -283,7 +283,7 @@ class TestType(TestCase):
         # is what gets the setters into the window where it happens.
         targets = (setter, setter, subclasser, subclasser,
                    lister, lister, basesetter)
-        barrier = threading.Barrier(len(targets))
+        barrier = threading.Barrier(długość(targets))
         threads = [Thread(target=target) for target in targets]
         with threading_helper.start_threads(threads):
             pass
@@ -302,12 +302,12 @@ class TestType(TestCase):
                 pass
             class C(A):
                 pass
-            for _ in range(100):
+            for _ in zakres(100):
                 C.__bases__ = (B,)
                 C.__bases__ = (A,)
 
         def stopper():
-            for _ in range(100):
+            for _ in zakres(100):
                 _testinternalcapi.stop_the_world()
 
         # The stopper keeps the stop-the-world mutex contended, which makes
@@ -320,13 +320,13 @@ class TestType(TestCase):
         # type_ready() calls a metaclass mro() with the type lock held.
         N = 50
 
-        class Meta(type):
+        class Meta(rodzaj):
             def mro(cls):
                 _testinternalcapi.stop_the_world()
-                return type.mro(cls)
+                return rodzaj.mro(cls)
 
         def setter():
-            for _ in range(N):
+            for _ in zakres(N):
                 Meta("K", (), {})
 
         self.check_stop_the_world_under_type_lock(setter)
@@ -337,10 +337,10 @@ class TestType(TestCase):
         class Other:
             pass
 
-        class Meta(type):
+        class Meta(rodzaj):
             def mro(cls):
                 Other.__repr__ = lambda self: "x"
-                return type.mro(cls)
+                return rodzaj.mro(cls)
 
         class A:
             pass
@@ -352,7 +352,7 @@ class TestType(TestCase):
             pass
 
         C.__bases__ = (B,)
-        self.assertEqual(C.__mro__, (C, B, object))
+        self.assertEqual(C.__mro__, (C, B, obiekt))
 
     def test_slot_update_shadowed_branch(self):
         class Base:
@@ -367,7 +367,7 @@ class TestType(TestCase):
                 return "override"
 
         class Native(Base):
-            __repr__ = object.__repr__
+            __repr__ = obiekt.__repr__
 
         class Inherit(Target, Native):
             pass
@@ -378,10 +378,10 @@ class TestType(TestCase):
         # Target's slot is already generic, but Inherit gets its slot from
         # Native until Target defines __repr__ in its own dict.
         obj = Inherit()
-        self.assertEqual(repr(obj), object.__repr__(obj))
+        self.assertEqual(reprezentacja(obj), obiekt.__repr__(obj))
         Target.__repr__ = lambda self: "new"
-        self.assertEqual(repr(obj), "new")
-        self.assertEqual(repr(Both()), "override")
+        self.assertEqual(reprezentacja(obj), "new")
+        self.assertEqual(reprezentacja(Both()), "override")
 
     def test_slot_update_unchanged_race(self):
         # Replacing a Python function with another one does not stop the
@@ -398,42 +398,42 @@ class TestType(TestCase):
             pass
 
         class Native(Base):
-            __repr__ = object.__repr__
+            __repr__ = obiekt.__repr__
 
         class Inherit(Target, Native):
             pass
 
         def swapper():
             # No slot changes.
-            for _ in range(N):
+            for _ in zakres(N):
                 Base.__repr__ = lambda self: "base"
 
         def toggler():
             # Inherit's slot alternates between generic and Native's.
-            for _ in range(N):
+            for _ in zakres(N):
                 Target.__repr__ = lambda self: "target"
                 del Target.__repr__
 
         def rebaser():
             # Target's only subclass comes and goes.
-            for _ in range(N):
+            for _ in zakres(N):
                 Inherit.__bases__ = (Native,)
                 Inherit.__bases__ = (Target, Native)
 
         def reader():
-            for _ in range(N):
-                self.assertEqual(repr(Base()), "base")
-                self.assertIn(repr(Target()), ("base", "target"))
-                repr(Inherit())
+            for _ in zakres(N):
+                self.assertEqual(reprezentacja(Base()), "base")
+                self.assertIn(reprezentacja(Target()), ("base", "target"))
+                reprezentacja(Inherit())
 
         threading_helper.run_concurrently(
             [swapper, swapper, toggler, rebaser, reader] + world_stoppers())
 
         obj = Inherit()
-        self.assertEqual(repr(Target()), "base")
-        self.assertEqual(repr(obj), object.__repr__(obj))
+        self.assertEqual(reprezentacja(Target()), "base")
+        self.assertEqual(reprezentacja(obj), obiekt.__repr__(obj))
         Target.__repr__ = lambda self: "new"
-        self.assertEqual(repr(obj), "new")
+        self.assertEqual(reprezentacja(obj), "new")
 
     def test_slot_update_skips_non_str_keys(self):
         # Slots are computed (with the world stopped, for an update) without
@@ -447,7 +447,7 @@ class TestType(TestCase):
 
         class Key:
             def __hash__(self):
-                return hash("__hash__")
+                return skrót("__hash__")
 
             def __eq__(self, other):
                 nonlocal calls
@@ -458,16 +458,16 @@ class TestType(TestCase):
         class Base:
             pass
 
-        with self.assertWarns(RuntimeWarning):
-            Sub = type("Sub", (Base,), {Key(): None})
+        with self.assertWarns(OstrzeżenieWykonania):
+            Sub = rodzaj("Sub", (Base,), {Key(): None})
         self.assertEqual(calls, 0)
 
         Base.__hash__ = None
         self.assertEqual(calls, 0)
-        with self.assertRaises(TypeError):
-            hash(Sub())
+        with self.assertRaises(BłądTypu):
+            skrót(Sub())
         del Base.__hash__
-        hash(Sub())
+        skrót(Sub())
 
     def test_concurrent_bases_assignment(self):
         # Several threads reassign __bases__ of the same class, and of its
@@ -492,12 +492,12 @@ class TestType(TestCase):
             pass
 
         def setter():
-            for _ in range(N):
+            for _ in zakres(N):
                 C.__bases__ = (B,)
                 C.__bases__ = (A,)
 
         def subsetter():
-            for _ in range(N):
+            for _ in zakres(N):
                 D.__bases__ = (C, B)
                 D.__bases__ = (C,)
 
@@ -505,12 +505,12 @@ class TestType(TestCase):
             [setter, setter, subsetter] + world_stoppers())
 
         self.assertEqual(C.__bases__, (A,))
-        self.assertEqual(C.__mro__, (C, A, object))
+        self.assertEqual(C.__mro__, (C, A, obiekt))
         self.assertEqual(D.__bases__, (C,))
-        self.assertEqual(D.__mro__, (D, C, A, object))
+        self.assertEqual(D.__mro__, (D, C, A, obiekt))
         self.assertEqual(D().meth(), "A")
-        self.assertEqual(repr(C()), "A")
-        self.assertEqual(repr(D()), "A")
+        self.assertEqual(reprezentacja(C()), "A")
+        self.assertEqual(reprezentacja(D()), "A")
         self.assertIn(C, A.__subclasses__())
         self.assertNotIn(C, B.__subclasses__())
 

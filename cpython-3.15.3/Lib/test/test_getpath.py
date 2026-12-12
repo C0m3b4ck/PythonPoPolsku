@@ -9,7 +9,7 @@ from test.support import verbose
 try:
     # If we are in a source tree, use the original source file for tests
     SOURCE = (pathlib.Path(__file__).absolute().parent.parent.parent / "Modules/getpath.py").read_bytes()
-except FileNotFoundError:
+except NieZnalezionoPliku:
     # Try from _testcapimodule instead
     from _testinternalcapi import get_getpath_codeobject
     SOURCE = get_getpath_codeobject()
@@ -17,7 +17,7 @@ except FileNotFoundError:
 
 class MockGetPathTests(unittest.TestCase):
     def __init__(self, *a, **kw):
-        super().__init__(*a, **kw)
+        nadklasa().__init__(*a, **kw)
         self.maxDiff = None
 
     def test_normal_win32(self):
@@ -29,7 +29,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_xfile(r"C:\Python\python.exe")
         ns.add_known_file(r"C:\Python\Lib\os.py")
         ns.add_known_dir(r"C:\Python\DLLs")
-        expected = dict(
+        expected = słownik(
             executable=r"C:\Python\python.exe",
             base_executable=r"C:\Python\python.exe",
             prefix=r"C:\Python",
@@ -54,7 +54,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_xfile(r"C:\CPython\PCbuild\amd64\python.exe")
         ns.add_known_file(r"C:\CPython\Lib\os.py")
         ns.add_known_file(r"C:\CPython\PCbuild\amd64\pybuilddir.txt", [""])
-        expected = dict(
+        expected = słownik(
             executable=r"C:\CPython\PCbuild\amd64\python.exe",
             base_executable=r"C:\CPython\PCbuild\amd64\python.exe",
             prefix=r"C:\CPython",
@@ -90,7 +90,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_file(r"C:\venv\pyvenv.cfg", [
             r"home = C:\Python"
         ])
-        expected = dict(
+        expected = słownik(
             executable=r"C:\venv\Scripts\python.exe",
             prefix=r"C:\venv",
             exec_prefix=r"C:\venv",
@@ -128,7 +128,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_xfile(r"C:\Python\python.exe")
         ns.add_known_file(r"C:\Python\Lib\os.py")
         ns.add_known_dir(r"C:\Python\DLLs")
-        expected = dict(
+        expected = słownik(
             module_search_paths_set=1,
             module_search_paths=[
                 r"C:\Python\python98.zip",
@@ -145,7 +145,7 @@ class MockGetPathTests(unittest.TestCase):
         ns["config"]["use_environment"] = 0
         ns["config"]["module_search_paths_set"] = 0
         ns["config"]["module_search_paths"] = None
-        expected = dict(
+        expected = słownik(
             module_search_paths_set=1,
             module_search_paths=[
                 r"C:\Python\python98.zip",
@@ -168,7 +168,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_link(r"C:\LinkedFrom\python.exe", r"C:\Python\python.exe")
         ns.add_known_file(r"C:\Python\Lib\os.py")
         ns.add_known_dir(r"C:\Python\DLLs")
-        expected = dict(
+        expected = słownik(
             executable=r"C:\LinkedFrom\python.exe",
             base_executable=r"C:\LinkedFrom\python.exe",
             prefix=r"C:\Python",
@@ -195,7 +195,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_link(r"C:\LinkedFrom\python.exe", r"C:\CPython\PCbuild\amd64\python.exe")
         ns.add_known_file(r"C:\CPython\Lib\os.py")
         ns.add_known_file(r"C:\CPython\PCbuild\amd64\pybuilddir.txt", [""])
-        expected = dict(
+        expected = słownik(
             executable=r"C:\LinkedFrom\python.exe",
             base_executable=r"C:\LinkedFrom\python.exe",
             prefix=r"C:\CPython",
@@ -222,7 +222,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_xfile(r"C:\Out\python.exe")
         ns.add_known_file(r"C:\CPython\Lib\os.py")
         ns.add_known_file(r"C:\Out\pybuilddir.txt", [""])
-        expected = dict(
+        expected = słownik(
             executable=r"C:\Out\python.exe",
             base_executable=r"C:\Out\python.exe",
             prefix=r"C:\CPython",
@@ -250,7 +250,7 @@ class MockGetPathTests(unittest.TestCase):
         )
         ns.add_known_xfile(r"C:\Python\python.exe")
         ns.add_known_file(r"C:\Python\Lib\os.py")
-        expected = dict(
+        expected = słownik(
             executable=r"C:\Python\python.exe",
             base_executable=r"C:\Python\python.exe",
             prefix=r"C:\Python",
@@ -275,7 +275,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_xfile("/usr/bin/python")
         ns.add_known_file("/usr/lib/python9.8/os.py")
         ns.add_known_dir("/usr/lib/python9.8/lib-dynload")
-        expected = dict(
+        expected = słownik(
             executable="/usr/bin/python",
             base_executable="/usr/bin/python",
             prefix="/usr",
@@ -306,7 +306,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_file("/home/cpython/pybuilddir.txt", ["build/lib.linux-x86_64-9.8"])
         ns.add_known_file("/home/cpython/Lib/os.py")
         ns.add_known_dir("/home/cpython/lib-dynload")
-        expected = dict(
+        expected = słownik(
             executable="/home/cpython/python",
             prefix="/usr/local",
             exec_prefix="/usr/local",
@@ -337,7 +337,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_file("/venv/pyvenv.cfg", [
             r"home = /usr/bin"
         ])
-        expected = dict(
+        expected = słownik(
             executable="/venv/bin/python",
             prefix="/venv",
             exec_prefix="/venv",
@@ -367,7 +367,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_file("/venv/pyvenv.cfg", [
             # home = key intentionally omitted
         ])
-        expected = dict(
+        expected = słownik(
             executable="/venv/bin/python3",
             prefix="/venv",
             base_prefix="/usr",
@@ -390,7 +390,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_file("/venv/pyvenv.cfg", [
             r"home = /usr/bin"
         ])
-        expected = dict(
+        expected = słownik(
             executable="/venv/bin/python",
             prefix="/venv",
             exec_prefix="/venv",
@@ -423,7 +423,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_file("/venv/pyvenv.cfg", [
             "home = /public/bin",
         ])
-        expected = dict(
+        expected = słownik(
             executable="/venv/bin/python",
             prefix="/venv",
             exec_prefix="/venv",
@@ -458,7 +458,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_file("/venv/pyvenv.cfg", [
             "home = /public/bin",
         ])
-        expected = dict(
+        expected = słownik(
             executable="/venv/bin/python",
             prefix="/venv",
             exec_prefix="/venv",
@@ -491,7 +491,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_file("/venv/pyvenv.cfg", [
             "home = /runtime/bin",
         ])
-        expected = dict(
+        expected = słownik(
             executable="/venv/bin/python",
             prefix="/venv",
             exec_prefix="/venv",
@@ -525,7 +525,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_file("/venv/pyvenv.cfg", [
             "home = /runtime/bin",
         ])
-        expected = dict(
+        expected = słownik(
             executable="/venv/bin/python",
             prefix="/venv",
             exec_prefix="/venv",
@@ -561,7 +561,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_file("/venv/pyvenv.cfg", [
             "home = /public/bin",
         ])
-        expected = dict(
+        expected = słownik(
             executable="/venv/bin/python",
             prefix="/venv",
             exec_prefix="/venv",
@@ -594,7 +594,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_file("/venv/pyvenv.cfg", [
             r"home = /path/to/non-installed"
         ])
-        expected = dict(
+        expected = słownik(
             executable="/venv/bin/python",
             prefix="/venv",
             exec_prefix="/venv",
@@ -625,7 +625,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_file("/venv/pyvenv.cfg", [
             r"home = /usr/bin"
         ])
-        expected = dict(
+        expected = słownik(
             executable="/venv/bin/python",
             prefix="/venv",
             exec_prefix="/venv",
@@ -653,7 +653,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_link("/linkfrom/python", "/usr/bin/python")
         ns.add_known_file("/usr/lib/python9.8/os.py")
         ns.add_known_dir("/usr/lib/python9.8/lib-dynload")
-        expected = dict(
+        expected = słownik(
             executable="/linkfrom/python",
             base_executable="/linkfrom/python",
             prefix="/usr",
@@ -686,7 +686,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_file("/home/cpython/pybuilddir.txt", ["build/lib.linux-x86_64-9.8"])
         ns.add_known_file("/home/cpython/Lib/os.py")
         ns.add_known_dir("/home/cpython/lib-dynload")
-        expected = dict(
+        expected = słownik(
             executable="/linkfrom/python",
             prefix="/usr/local",
             exec_prefix="/usr/local",
@@ -713,7 +713,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_xfile("/usr/bin/python")
         ns.add_known_file("/usr/lib64/python9.8/os.py")
         ns.add_known_dir("/usr/lib64/python9.8/lib-dynload")
-        expected = dict(
+        expected = słownik(
             executable="/linkfrom/python",
             base_executable="/linkfrom/python",
             prefix="/usr",
@@ -752,7 +752,7 @@ class MockGetPathTests(unittest.TestCase):
         # This is definitely not the stdlib (see discussion in bpo-46890)
         #ns.add_known_file("/Library/Frameworks/lib/python98.zip")
 
-        expected = dict(
+        expected = słownik(
             executable="/Library/Frameworks/Python.framework/Versions/9.8/bin/python9.8",
             prefix="/Library/Frameworks/Python.framework/Versions/9.8",
             exec_prefix="/Library/Frameworks/Python.framework/Versions/9.8",
@@ -799,7 +799,7 @@ class MockGetPathTests(unittest.TestCase):
 
         # This is definitely not the stdlib (see discussion in bpo-46890)
         #ns.add_known_xfile("/Library/lib/python98.zip")
-        expected = dict(
+        expected = słownik(
             executable="/Library/Frameworks/DebugPython.framework/Versions/9.8/bin/python9.8",
             prefix="/Library/Frameworks/DebugPython.framework/Versions/9.8",
             exec_prefix="/Library/Frameworks/DebugPython.framework/Versions/9.8",
@@ -842,7 +842,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_file(f"{venv_path}/pyvenv.cfg", [
             "home = /Library/Frameworks/Python.framework/Versions/9.8/bin"
         ])
-        expected = dict(
+        expected = słownik(
             executable=f"{venv_path}/bin/python",
             prefix=venv_path,
             exec_prefix=venv_path,
@@ -887,7 +887,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_file(f"{venv_path}/pyvenv.cfg", [
             "home = /Library/Frameworks/DebugPython.framework/Versions/9.8/bin"
         ])
-        expected = dict(
+        expected = słownik(
             executable=f"{venv_path}/bin/python",
             prefix=venv_path,
             exec_prefix=venv_path,
@@ -924,7 +924,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_file("/framework/Python9.8/pyvenv.cfg", [
             "home = /usr/bin"
         ])
-        expected = dict(
+        expected = słownik(
             executable="/framework/Python9.8/python",
             prefix="/framework/Python9.8",
             exec_prefix="/framework/Python9.8",
@@ -956,7 +956,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_link("/linkfrom/python", "/usr/bin/python")
         ns.add_known_file("/usr/lib/python9.8/os.py")
         ns.add_known_dir("/usr/lib/python9.8/lib-dynload")
-        expected = dict(
+        expected = słownik(
             executable="/linkfrom/python",
             base_executable="/linkfrom/python",
             prefix="/usr",
@@ -993,7 +993,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_file("/home/cpython/pybuilddir.txt", ["build/lib.macos-9.8"])
         ns.add_known_file("/home/cpython/Lib/os.py")
         ns.add_known_dir("/home/cpython/lib-dynload")
-        expected = dict(
+        expected = słownik(
             executable="/linkfrom/python",
             prefix="/usr/local",
             exec_prefix="/usr/local",
@@ -1018,7 +1018,7 @@ class MockGetPathTests(unittest.TestCase):
             ENV_PATH="/usr/bin",
         )
         ns["config"]["stdlib_dir"] = "/custom_stdlib_dir"
-        expected = dict(
+        expected = słownik(
             stdlib_dir="/custom_stdlib_dir",
         )
         actual = getpath(ns, expected)
@@ -1040,7 +1040,7 @@ class MockGetPathTests(unittest.TestCase):
         ns.add_known_file("/pythonhome/lib/python9.8/os.py")
         ns.add_known_dir("/pythonhome/lib/python9.8/lib-dynload")
 
-        expected = dict(
+        expected = słownik(
             executable="/venv/bin/python",
             prefix="/venv",
             exec_prefix="/venv",
@@ -1058,7 +1058,7 @@ class MockGetPathTests(unittest.TestCase):
 
 # ******************************************************************************
 
-DEFAULT_NAMESPACE = dict(
+DEFAULT_NAMESPACE = słownik(
     PREFIX="",
     EXEC_PREFIX="",
     PYTHONPATH="",
@@ -1085,7 +1085,7 @@ DEFAULT_NAMESPACE = dict(
     venv_prefix=None,
 )
 
-DEFAULT_CONFIG = dict(
+DEFAULT_CONFIG = słownik(
     home=None,
     platlibdir=None,
     pythonpath=None,
@@ -1109,7 +1109,7 @@ DEFAULT_CONFIG = dict(
     use_site=1,
 )
 
-class MockNTNamespace(dict):
+class MockNTNamespace(słownik):
     def __init__(self, *a, argv0=None, config=None, **kw):
         self.update(DEFAULT_NAMESPACE)
         self["config"] = DEFAULT_CONFIG.copy()
@@ -1117,18 +1117,18 @@ class MockNTNamespace(dict):
         self["PLATLIBDIR"] = "DLLs"
         self["PYWINVER"] = "9.8-XY"
         self["VPATH"] = r"..\.."
-        super().__init__(*a, **kw)
+        nadklasa().__init__(*a, **kw)
         if argv0:
             self["config"]["orig_argv"] = [argv0]
         if config:
             self["config"].update(config)
         self._files = {}
         self._links = {}
-        self._dirs = set()
+        self._dirs = zbiór()
         self._warnings = []
 
     def add_known_file(self, path, lines=None):
-        self._files[path.casefold()] = list(lines or ())
+        self._files[path.casefold()] = lista(lines or ())
         self.add_known_dir(path.rpartition("\\")[0])
 
     def add_known_xfile(self, path):
@@ -1145,9 +1145,9 @@ class MockNTNamespace(dict):
 
     def __missing__(self, key):
         try:
-            return getattr(self, key)
-        except AttributeError:
-            raise KeyError(key) from None
+            return pobierz_atrybut(self, key)
+        except BłądAtrybutu:
+            raise BłądKlucza(key) from None
 
     def abspath(self, path):
         if self.isabs(path):
@@ -1171,23 +1171,23 @@ class MockNTNamespace(dict):
 
     def isdir(self, path):
         if verbose:
-            print("Check if", path, "is a dir")
+            wyświetl("Check if", path, "is a dir")
         return path.casefold() in self._dirs
 
     def isfile(self, path):
         if verbose:
-            print("Check if", path, "is a file")
+            wyświetl("Check if", path, "is a file")
         return path.casefold() in self._files
 
     def ismodule(self, path):
         if verbose:
-            print("Check if", path, "is a module")
+            wyświetl("Check if", path, "is a module")
         path = path.casefold()
         return path in self._files and path.rpartition(".")[2] == "py".casefold()
 
     def isxfile(self, path):
         if verbose:
-            print("Check if", path, "is a executable")
+            wyświetl("Check if", path, "is a executable")
         path = path.casefold()
         return path in self._files and path.rpartition(".")[2] == "exe".casefold()
 
@@ -1197,27 +1197,27 @@ class MockNTNamespace(dict):
     def readlines(self, path):
         try:
             return self._files[path.casefold()]
-        except KeyError:
-            raise FileNotFoundError(path) from None
+        except BłądKlucza:
+            raise NieZnalezionoPliku(path) from None
 
     def realpath(self, path, _trail=None):
         if verbose:
-            print("Read link from", path)
+            wyświetl("Read link from", path)
         try:
             link = self._links[path.casefold()]
-        except KeyError:
+        except BłądKlucza:
             return path
         if _trail is None:
-            _trail = set()
+            _trail = zbiór()
         elif link.casefold() in _trail:
-            raise OSError("circular link")
+            raise BłądSystemuOperacyjnego("circular link")
         _trail.add(link.casefold())
         return self.realpath(link, _trail)
 
     def warn(self, message):
         self._warnings.append(message)
         if verbose:
-            print(message)
+            wyświetl(message)
 
 
 class MockWinreg:
@@ -1232,79 +1232,79 @@ class MockWinreg:
         return "<MockWinreg>"
 
     def __eq__(self, other):
-        return isinstance(other, type(self))
+        return jest_instancją(other, rodzaj(self))
 
     def open_keys(self):
-        return list(self.open)
+        return lista(self.open)
 
     def OpenKeyEx(self, hkey, subkey):
         if verbose:
-            print(f"OpenKeyEx({hkey}, {subkey})")
+            wyświetl(f"OpenKeyEx({hkey}, {subkey})")
         key = f"{hkey}\\{subkey}".casefold()
         if key in self.keys:
             self.open[key] = self.open.get(key, 0) + 1
             return key
-        raise FileNotFoundError()
+        raise NieZnalezionoPliku()
 
     def CloseKey(self, hkey):
         if verbose:
-            print(f"CloseKey({hkey})")
+            wyświetl(f"CloseKey({hkey})")
         hkey = hkey.casefold()
         if hkey not in self.open:
-            raise RuntimeError("key is not open")
+            raise BłądWykonania("key is not open")
         self.open[hkey] -= 1
         if not self.open[hkey]:
             del self.open[hkey]
 
     def EnumKey(self, hkey, i):
         if verbose:
-            print(f"EnumKey({hkey}, {i})")
+            wyświetl(f"EnumKey({hkey}, {i})")
         hkey = hkey.casefold()
         if hkey not in self.open:
-            raise RuntimeError("key is not open")
+            raise BłądWykonania("key is not open")
         prefix = f'{hkey}\\'
-        subkeys = [k[len(prefix):] for k in sorted(self.keys) if k.startswith(prefix)]
+        subkeys = [k[długość(prefix):] for k in posortuj(self.keys) if k.startswith(prefix)]
         subkeys[:] = [k for k in subkeys if '\\' not in k]
-        for j, n in enumerate(subkeys):
+        for j, n in wylicz(subkeys):
             if j == i:
                 return n.removeprefix(prefix)
-        raise OSError("end of enumeration")
+        raise BłądSystemuOperacyjnego("end of enumeration")
 
     def QueryValue(self, hkey, subkey):
         if verbose:
-            print(f"QueryValue({hkey}, {subkey})")
+            wyświetl(f"QueryValue({hkey}, {subkey})")
         hkey = hkey.casefold()
         if hkey not in self.open:
-            raise RuntimeError("key is not open")
+            raise BłądWykonania("key is not open")
         if subkey:
             subkey = subkey.casefold()
             hkey = f'{hkey}\\{subkey}'
         try:
             return self.keys[hkey]
-        except KeyError:
-            raise OSError()
+        except BłądKlucza:
+            raise BłądSystemuOperacyjnego()
 
 
-class MockPosixNamespace(dict):
+class MockPosixNamespace(słownik):
     def __init__(self, *a, argv0=None, config=None, **kw):
         self.update(DEFAULT_NAMESPACE)
         self["config"] = DEFAULT_CONFIG.copy()
         self["os_name"] = "posix"
         self["PLATLIBDIR"] = "lib"
         self["WITH_NEXT_FRAMEWORK"] = 0
-        super().__init__(*a, **kw)
+        nadklasa().__init__(*a, **kw)
         if argv0:
             self["config"]["orig_argv"] = [argv0]
         if config:
             self["config"].update(config)
         self._files = {}
-        self._xfiles = set()
+        self._xfiles = zbiór()
         self._links = {}
-        self._dirs = set()
+        self._dirs = zbiór()
         self._warnings = []
 
     def add_known_file(self, path, lines=None):
-        self._files[path] = list(lines or ())
+        self._files[path] = lista(lines or ())
         self.add_known_dir(path.rpartition("/")[0])
 
     def add_known_xfile(self, path):
@@ -1322,9 +1322,9 @@ class MockPosixNamespace(dict):
 
     def __missing__(self, key):
         try:
-            return getattr(self, key)
-        except AttributeError:
-            raise KeyError(key) from None
+            return pobierz_atrybut(self, key)
+        except BłądAtrybutu:
+            raise BłądKlucza(key) from None
 
     def abspath(self, path):
         if self.isabs(path):
@@ -1345,22 +1345,22 @@ class MockPosixNamespace(dict):
 
     def isdir(self, path):
         if verbose:
-            print("Check if", path, "is a dir")
+            wyświetl("Check if", path, "is a dir")
         return path in self._dirs
 
     def isfile(self, path):
         if verbose:
-            print("Check if", path, "is a file")
+            wyświetl("Check if", path, "is a file")
         return path in self._files
 
     def ismodule(self, path):
         if verbose:
-            print("Check if", path, "is a module")
+            wyświetl("Check if", path, "is a module")
         return path in self._files and path.rpartition(".")[2] == "py"
 
     def isxfile(self, path):
         if verbose:
-            print("Check if", path, "is an xfile")
+            wyświetl("Check if", path, "is an xfile")
         return path in self._xfiles
 
     def joinpath(self, *path):
@@ -1369,32 +1369,32 @@ class MockPosixNamespace(dict):
     def readlines(self, path):
         try:
             return self._files[path]
-        except KeyError:
-            raise FileNotFoundError(path) from None
+        except BłądKlucza:
+            raise NieZnalezionoPliku(path) from None
 
     def realpath(self, path, _trail=None):
         if verbose:
-            print("Read link from", path)
+            wyświetl("Read link from", path)
         try:
             link = self._links[path]
-        except KeyError:
+        except BłądKlucza:
             return path
         if _trail is None:
-            _trail = set()
+            _trail = zbiór()
         elif link in _trail:
-            raise OSError("circular link")
+            raise BłądSystemuOperacyjnego("circular link")
         _trail.add(link)
         return self.realpath(link, _trail)
 
     def warn(self, message):
         self._warnings.append(message)
         if verbose:
-            print(message)
+            wyświetl(message)
 
 
 def diff_dict(before, after, prefix="global"):
     diff = []
-    for k in sorted(before):
+    for k in posortuj(before):
         if k[:2] == "__":
             continue
         if k == "config":
@@ -1404,21 +1404,21 @@ def diff_dict(before, after, prefix="global"):
             diff.append((k, before[k], after[k]))
     if not diff:
         return
-    max_k = max(len(k) for k, _, _ in diff)
-    indent = " " * (len(prefix) + 1 + max_k)
+    max_k = maksimum(długość(k) for k, _, _ in diff)
+    indent = " " * (długość(prefix) + 1 + max_k)
     if verbose:
         for k, b, a in diff:
             if b:
-                print("{}.{} -{!r}\n{} +{!r}".format(prefix, k.ljust(max_k), b, indent, a))
+                wyświetl("{}.{} -{!r}\n{} +{!r}".format(prefix, k.ljust(max_k), b, indent, a))
             else:
-                print("{}.{} +{!r}".format(prefix, k.ljust(max_k), a))
+                wyświetl("{}.{} +{!r}".format(prefix, k.ljust(max_k), a))
 
 
 def dump_dict(before, after, prefix="global"):
     if not verbose or not after:
         return
-    max_k = max(len(k) for k in after)
-    for k, v in sorted(after.items(), key=lambda i: i[0]):
+    max_k = maksimum(długość(k) for k in after)
+    for k, v in posortuj(after.items(), key=lambda i: i[0]):
         if k[:2] == "__":
             continue
         if k == "config":
@@ -1426,18 +1426,18 @@ def dump_dict(before, after, prefix="global"):
             continue
         try:
             if v != before[k]:
-                print("{}.{} {!r} (was {!r})".format(prefix, k.ljust(max_k), v, before[k]))
+                wyświetl("{}.{} {!r} (was {!r})".format(prefix, k.ljust(max_k), v, before[k]))
                 continue
-        except KeyError:
+        except BłądKlucza:
             pass
-        print("{}.{} {!r}".format(prefix, k.ljust(max_k), v))
+        wyświetl("{}.{} {!r}".format(prefix, k.ljust(max_k), v))
 
 
 def getpath(ns, keys):
     before = copy.deepcopy(ns)
     failed = True
     try:
-        exec(SOURCE, ns)
+        wykonaj(SOURCE, ns)
         failed = False
     finally:
         if failed:

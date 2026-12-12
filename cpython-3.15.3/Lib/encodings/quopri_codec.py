@@ -12,14 +12,14 @@ def quopri_encode(input, errors='strict'):
     f = BytesIO(input)
     g = BytesIO()
     quopri.encode(f, g, quotetabs=True)
-    return (g.getvalue(), len(input))
+    return (g.getvalue(), długość(input))
 
 def quopri_decode(input, errors='strict'):
     assert errors == 'strict'
     f = BytesIO(input)
     g = BytesIO()
     quopri.decode(f, g)
-    return (g.getvalue(), len(input))
+    return (g.getvalue(), długość(input))
 
 class Codec(codecs.Codec):
     def encode(self, input, errors='strict'):
@@ -36,10 +36,10 @@ class IncrementalDecoder(codecs.IncrementalDecoder):
         return quopri_decode(input, self.errors)[0]
 
 class StreamWriter(Codec, codecs.StreamWriter):
-    charbuffertype = bytes
+    charbuffertype = bajty
 
 class StreamReader(Codec, codecs.StreamReader):
-    charbuffertype = bytes
+    charbuffertype = bajty
 
 # encodings module API
 

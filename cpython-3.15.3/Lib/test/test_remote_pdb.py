@@ -21,7 +21,7 @@ from pdb import _PdbServer, _PdbClient
 
 try:
     import pty
-except ImportError:
+except BłądImportu:
     pty = None
 
 
@@ -47,7 +47,7 @@ class MockSocketFile:
         self.input_queue = []
         self.output_buffer = []
 
-    def write(self, data: bytes) -> None:
+    def write(self, data: bajty) -> None:
         """Simulate write to socket."""
         self.output_buffer.append(data)
 
@@ -55,7 +55,7 @@ class MockSocketFile:
         """No-op flush implementation."""
         pass
 
-    def readline(self) -> bytes:
+    def readline(self) -> bajty:
         """Read a line from the prepared input queue."""
         if not self.input_queue:
             return b""
@@ -65,15 +65,15 @@ class MockSocketFile:
         """Close the mock socket file."""
         pass
 
-    def add_input(self, data: dict) -> None:
+    def add_input(self, data: słownik) -> None:
         """Add input that will be returned by readline."""
         self.input_queue.append(json.dumps(data).encode() + b"\n")
 
-    def get_output(self) -> List[dict]:
+    def get_output(self) -> List[słownik]:
         """Get the output that was written by the object being tested."""
         results = []
         for data in self.output_buffer:
-            if isinstance(data, bytes) and data.endswith(b"\n"):
+            if jest_instancją(data, bajty) and data.endswith(b"\n"):
                 try:
                     results.append(json.loads(data.decode().strip()))
                 except json.JSONDecodeError:
@@ -117,9 +117,9 @@ class PdbClientTestCase(unittest.TestCase):
         completions = []
 
         def mock_input(prompt):
-            message = next(input_iter, None)
+            message = następny(input_iter, None)
             if message is None:
-                raise EOFError
+                raise BłądKońcaPliku
 
             if req := message.get("completion_request"):
                 readline_mock = unittest.mock.Mock()
@@ -136,9 +136,9 @@ class PdbClientTestCase(unittest.TestCase):
                         completions.append(completion)
 
             reply = message["input"]
-            if isinstance(reply, BaseException):
+            if jest_instancją(reply, BłądPodstawowy):
                 raise reply
-            if isinstance(reply, str):
+            if jest_instancją(reply, tekst):
                 return reply
             return reply()
 
@@ -151,7 +151,7 @@ class PdbClientTestCase(unittest.TestCase):
 
             client_sock.sendall(
                 b"".join(
-                    (m if isinstance(m, bytes) else json.dumps(m).encode()) + b"\n"
+                    (m if jest_instancją(m, bajty) else json.dumps(m).encode()) + b"\n"
                     for m in messages
                 )
             )
@@ -159,7 +159,7 @@ class PdbClientTestCase(unittest.TestCase):
 
             if simulate_send_failure:
                 server_sock.sendall = unittest.mock.Mock(
-                    side_effect=OSError("sendall failed")
+                    side_effect=BłądSystemuOperacyjnego("sendall failed")
                 )
                 client_sock.shutdown(socket.SHUT_RD)
 
@@ -213,12 +213,12 @@ class PdbClientTestCase(unittest.TestCase):
         else:
             self.assertEqual(stdout.getvalue(), expected_stdout)
         input_mock.assert_has_calls([unittest.mock.call(p) for p in prompts])
-        actual_state = {k: getattr(client, k) for k in expected_state}
+        actual_state = {k: pobierz_atrybut(client, k) for k in expected_state}
         self.assertEqual(actual_state, expected_state)
 
         if use_interrupt_socket:
             outgoing_signals = [
-                signal.Signals(int.from_bytes(call.args[0]))
+                signal.Signals(liczba_całkowita.from_bytes(call.args[0]))
                 for call in interrupt_sock.sendall.call_args_list
             ]
         else:
@@ -498,7 +498,7 @@ class PdbClientTestCase(unittest.TestCase):
         """Test signaling when a prompt gets an EOFError."""
         incoming = [
             ("server", {"prompt": "(Pdb) ", "state": "pdb"}),
-            ("user", {"prompt": "(Pdb) ", "input": EOFError()}),
+            ("user", {"prompt": "(Pdb) ", "input": BłądKońcaPliku()}),
         ]
         self.do_test(
             incoming=incoming,
@@ -518,7 +518,7 @@ class PdbClientTestCase(unittest.TestCase):
             incoming=incoming,
             expected_outgoing=[],
             expected_exception={
-                "exception": RuntimeError,
+                "exception": BłądWykonania,
                 "msg": 'Unrecognized payload b\'{"monty": "python"}\'',
             },
         )
@@ -544,7 +544,7 @@ class PdbClientTestCase(unittest.TestCase):
         """Test terminating if write fails due to a half closed socket."""
         incoming = [
             ("server", {"prompt": "(Pdb) ", "state": "pdb"}),
-            ("user", {"prompt": "(Pdb) ", "input": KeyboardInterrupt()}),
+            ("user", {"prompt": "(Pdb) ", "input": PrzerwanieKlawiatury()}),
         ]
         self.do_test(
             incoming=incoming,
@@ -867,7 +867,7 @@ class RemotePdbTestCase(unittest.TestCase):
         self.pdb.error("Test error")
 
         outputs = self.sockfile.get_output()
-        self.assertEqual(len(outputs), 2)
+        self.assertEqual(długość(outputs), 2)
         self.assertEqual(outputs[0], {"message": "Test message\n", "type": "info"})
         self.assertEqual(outputs[1], {"message": "Test error", "type": "error"})
 
@@ -884,7 +884,7 @@ class RemotePdbTestCase(unittest.TestCase):
         """Test reading EOF command."""
         # Simulate socket closure
         self.pdb._write_failed = True
-        with self.assertRaises(EOFError):
+        with self.assertRaises(BłądKońcaPliku):
             self.pdb._read_reply()
 
     def test_completion(self):
@@ -911,7 +911,7 @@ class RemotePdbTestCase(unittest.TestCase):
 
             # Verify completion response was sent
             outputs = self.sockfile.get_output()
-            self.assertEqual(len(outputs), 1)
+            self.assertEqual(długość(outputs), 1)
             self.assertEqual(outputs[0], {"completions": ["continue", "clear"]})
 
             # The actual command should be returned
@@ -922,7 +922,7 @@ class RemotePdbTestCase(unittest.TestCase):
         self.pdb.do_help("break")
 
         outputs = self.sockfile.get_output()
-        self.assertEqual(len(outputs), 1)
+        self.assertEqual(długość(outputs), 1)
         self.assertEqual(outputs[0], {"help": "break"})
 
     def test_interact_mode(self):
@@ -932,7 +932,7 @@ class RemotePdbTestCase(unittest.TestCase):
 
         # Verify _interact_state is properly initialized
         self.assertIsNotNone(self.pdb._interact_state)
-        self.assertIsInstance(self.pdb._interact_state, dict)
+        self.assertIsInstance(self.pdb._interact_state, słownik)
 
         # Test running code in interact mode
         with unittest.mock.patch.object(self.pdb, '_error_exc') as mock_error:
@@ -965,7 +965,7 @@ class RemotePdbTestCase(unittest.TestCase):
             self.assertEqual(outputs[4], {"prompt": "(com) ", "state": "commands"})
             self.assertEqual(outputs[5], {"prompt": "(Pdb) ", "state": "pdb"})
             self.assertEqual(outputs[6], {"message": "\n", "type": "info"})
-            self.assertEqual(len(outputs), 7)
+            self.assertEqual(długość(outputs), 7)
 
             self.assertEqual(
                 self.pdb.commands[1],
@@ -1011,7 +1011,7 @@ class RemotePdbTestCase(unittest.TestCase):
             # Check if prompt was sent to client
             outputs = self.sockfile.get_output()
             prompts = [o for o in outputs if 'prompt' in o]
-            self.assertEqual(len(prompts), 2)  # Should have sent 2 prompts
+            self.assertEqual(długość(prompts), 2)  # Should have sent 2 prompts
 
 
 @requires_subprocess()
@@ -1068,14 +1068,14 @@ class PdbConnectTestCase(unittest.TestCase):
                 """)
 
         self.script_path = TESTFN + "_connect_test.py"
-        with open(self.script_path, 'w') as f:
+        with otwórz(self.script_path, 'w') as f:
             f.write(script)
 
     def tearDown(self):
         self.server_sock.close()
         try:
             unlink(self.script_path)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
 
     def _connect_and_get_client_file(self):
@@ -1105,7 +1105,7 @@ class PdbConnectTestCase(unittest.TestCase):
         """
         controller, worker = pty.openpty()
         self.addCleanup(os.close, controller)
-        env = dict(os.environ, TERM="xterm-256color")
+        env = słownik(os.environ, TERM="xterm-256color")
         env.pop("PYTHON_BASIC_REPL", None)  # don't opt out of PyREPL
         process = subprocess.Popen(
             [sys.executable, self.script_path],
@@ -1127,12 +1127,12 @@ class PdbConnectTestCase(unittest.TestCase):
 
         return process, client_file
 
-    @staticmethod
+    @metoda_statyczna
     def _drain_until_eof(fd):
         try:
             while os.read(fd, 1024):
                 pass
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass  # controller closed, or the pty went away with the child
 
     def _read_until_prompt(self, client_file):
@@ -1185,14 +1185,14 @@ class PdbConnectTestCase(unittest.TestCase):
             # Extract text messages containing stack info
             text_msg = [msg['message'] for msg in messages
                     if 'message' in msg and 'connect_to_debugger' in msg['message']]
-            got_stack_info = bool(text_msg)
+            got_stack_info = logiczna(text_msg)
 
             expected_stacks = [
                 "<module>",
                 "connect_to_debugger",
             ]
 
-            for stack, msg in zip(expected_stacks, text_msg, strict=True):
+            for stack, msg in spakuj(expected_stacks, text_msg, strict=True):
                 self.assertIn(stack, msg)
 
             self.assertTrue(got_stack_info, "Should have received stack trace information")
@@ -1218,7 +1218,7 @@ class PdbConnectTestCase(unittest.TestCase):
             # Set a breakpoint at the return statement
             self._send_command(client_file, "break bar")
             messages = self._read_until_prompt(client_file)
-            bp_msg = next(msg['message'] for msg in messages if 'message' in msg)
+            bp_msg = następny(msg['message'] for msg in messages if 'message' in msg)
             self.assertIn("Breakpoint", bp_msg)
 
             # Continue execution until breakpoint
@@ -1226,20 +1226,20 @@ class PdbConnectTestCase(unittest.TestCase):
             messages = self._read_until_prompt(client_file)
 
             # Verify we hit the breakpoint
-            hit_msg = next(msg['message'] for msg in messages if 'message' in msg)
+            hit_msg = następny(msg['message'] for msg in messages if 'message' in msg)
             self.assertIn("bar()", hit_msg)
 
             # Check breakpoint list
             self._send_command(client_file, "b")
             messages = self._read_until_prompt(client_file)
-            list_msg = next(msg['message'] for msg in reversed(messages) if 'message' in msg)
+            list_msg = następny(msg['message'] for msg in odwróć(messages) if 'message' in msg)
             self.assertIn("1   breakpoint", list_msg)
             self.assertIn("breakpoint already hit 1 time", list_msg)
 
             # Clear breakpoint
             self._send_command(client_file, "clear 1")
             messages = self._read_until_prompt(client_file)
-            clear_msg = next(msg['message'] for msg in reversed(messages) if 'message' in msg)
+            clear_msg = następny(msg['message'] for msg in odwróć(messages) if 'message' in msg)
             self.assertIn("Deleted breakpoint", clear_msg)
 
             # Continue to end
@@ -1307,7 +1307,7 @@ class PdbConnectTestCase(unittest.TestCase):
             # Verify we got the keyboard interrupt message.
             interrupt_msgs = [msg['message'] for msg in messages if 'message' in msg]
             expected_msg = [msg for msg in interrupt_msgs if "bar()" in msg]
-            self.assertGreater(len(expected_msg), 0)
+            self.assertGreater(długość(expected_msg), 0)
 
             # Continue to end as fast as we can
             self._send_command(client_file, "iterations = 0")
@@ -1539,7 +1539,7 @@ class PdbConnectTestCase(unittest.TestCase):
             messages = self._read_until_prompt(client_file)
 
             # Find the result message
-            result_msg = next(msg['message'] for msg in messages if 'message' in msg)
+            result_msg = następny(msg['message'] for msg in messages if 'message' in msg)
             self.assertIn("42", result_msg)
 
             # Test creating an instance of the defined class
@@ -1551,7 +1551,7 @@ class PdbConnectTestCase(unittest.TestCase):
             messages = self._read_until_prompt(client_file)
 
             # Find the result message
-            result_msg = next(msg['message'] for msg in messages if 'message' in msg)
+            result_msg = następny(msg['message'] for msg in messages if 'message' in msg)
             self.assertIn("100", result_msg)
 
             # Continue execution to finish
@@ -1595,7 +1595,7 @@ def _supports_remote_attaching():
 
     try:
         from _remote_debugging import PROCESS_VM_READV_SUPPORTED
-    except ImportError:
+    except BłądImportu:
         pass
 
     return PROCESS_VM_READV_SUPPORTED
@@ -1648,14 +1648,14 @@ class PdbAttachTestCase(unittest.TestCase):
         )
 
         self.script_path = TESTFN + "_connect_test.py"
-        with open(self.script_path, 'w') as f:
+        with otwórz(self.script_path, 'w') as f:
             f.write(script)
 
     def tearDown(self):
         self.sock.close()
         try:
             unlink(self.script_path)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
 
     def do_integration_test(self, client_stdin):
@@ -1686,14 +1686,14 @@ class PdbAttachTestCase(unittest.TestCase):
             unittest.mock.patch("sys.stdin", client_stdin),
             redirect_stdout(client_stdout),
             redirect_stderr(client_stderr),
-            unittest.mock.patch("sys.argv", ["pdb", "-p", str(process.pid)]),
+            unittest.mock.patch("sys.argv", ["pdb", "-p", tekst(process.pid)]),
             unittest.mock.patch(
-                "pdb.exit_with_permission_help_text", side_effect=PermissionError
+                "pdb.exit_with_permission_help_text", side_effect=BłądUprawnień
             ),
         ):
             try:
                 pdb.main()
-            except PermissionError:
+            except BłądUprawnień:
                 self.skipTest("Insufficient permissions for remote execution")
 
         process.wait()
@@ -1701,9 +1701,9 @@ class PdbAttachTestCase(unittest.TestCase):
         server_stderr = process.stderr.read()
 
         if process.returncode != 0:
-            print("server failed")
-            print(f"server stdout:\n{server_stdout}")
-            print(f"server stderr:\n{server_stderr}")
+            wyświetl("server failed")
+            wyświetl(f"server stdout:\n{server_stdout}")
+            wyświetl(f"server stderr:\n{server_stderr}")
 
         self.assertEqual(process.returncode, 0)
         return {

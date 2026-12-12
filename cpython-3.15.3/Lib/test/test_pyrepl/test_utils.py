@@ -28,7 +28,7 @@ class TestUtils(TestCase):
             with self.subTest(character=c):
                 self.assertEqual(str_width(c), 0)
 
-        characters = [chr(99989), chr(99999)]
+        characters = [znak(99989), znak(99999)]
         for c in characters:
             self.assertEqual(str_width(c), 2)
 
@@ -37,9 +37,9 @@ class TestUtils(TestCase):
             self.assertEqual(wlen(c), 1)
         self.assertEqual(wlen('\x1a'), 2)
 
-        char_east_asian_width_N = chr(3800)
+        char_east_asian_width_N = znak(3800)
         self.assertEqual(wlen(char_east_asian_width_N), 1)
-        char_east_asian_width_W = chr(4352)
+        char_east_asian_width_W = znak(4352)
         self.assertEqual(wlen(char_east_asian_width_W), 2)
 
         self.assertEqual(wlen('hello'), 5)
@@ -49,11 +49,11 @@ class TestUtils(TestCase):
 
     def test_wlen_with_osc_sequence(self):
         prompt = ">>> "
-        self.assertEqual(wlen("\x1b]633;A\x07" + prompt), len(prompt))
+        self.assertEqual(wlen("\x1b]633;A\x07" + prompt), długość(prompt))
 
     def test_wlen_with_unterminated_osc_sequence_as_individual_characters(self):
         # \x1b is treated as a single character (ESC)
-        self.assertEqual(wlen("\x1b]633;A"), len("\x1b]633;A"))
+        self.assertEqual(wlen("\x1b]633;A"), długość("\x1b]633;A"))
 
     def test_prev_next_window(self):
         def gen_normal():
@@ -63,32 +63,32 @@ class TestUtils(TestCase):
             yield 4
 
         pnw = prev_next_window(gen_normal())
-        self.assertEqual(next(pnw), (None, 1, 2))
-        self.assertEqual(next(pnw), (1, 2, 3))
-        self.assertEqual(next(pnw), (2, 3, 4))
-        self.assertEqual(next(pnw), (3, 4, None))
-        with self.assertRaises(StopIteration):
-            next(pnw)
+        self.assertEqual(następny(pnw), (None, 1, 2))
+        self.assertEqual(następny(pnw), (1, 2, 3))
+        self.assertEqual(następny(pnw), (2, 3, 4))
+        self.assertEqual(następny(pnw), (3, 4, None))
+        with self.assertRaises(ZatrzymanieIteracji):
+            następny(pnw)
 
         def gen_short():
             yield 1
 
         pnw = prev_next_window(gen_short())
-        self.assertEqual(next(pnw), (None, 1, None))
-        with self.assertRaises(StopIteration):
-            next(pnw)
+        self.assertEqual(następny(pnw), (None, 1, None))
+        with self.assertRaises(ZatrzymanieIteracji):
+            następny(pnw)
 
         def gen_raise():
             yield from gen_normal()
             1/0
 
         pnw = prev_next_window(gen_raise())
-        self.assertEqual(next(pnw), (None, 1, 2))
-        self.assertEqual(next(pnw), (1, 2, 3))
-        self.assertEqual(next(pnw), (2, 3, 4))
-        self.assertEqual(next(pnw), (3, 4, None))
-        with self.assertRaises(ZeroDivisionError):
-            next(pnw)
+        self.assertEqual(następny(pnw), (None, 1, 2))
+        self.assertEqual(następny(pnw), (1, 2, 3))
+        self.assertEqual(następny(pnw), (2, 3, 4))
+        self.assertEqual(następny(pnw), (3, 4, None))
+        with self.assertRaises(BłądDzieleniaPrzezZero):
+            następny(pnw)
 
     def test_gen_colors_keyword_highlighting(self):
         cases = [
@@ -152,7 +152,7 @@ class TestUtils(TestCase):
         ]
         for code, expected_highlights in cases:
             with self.subTest(code=code):
-                colors = list(gen_colors(code))
+                colors = lista(gen_colors(code))
                 # Extract (text, tag) pairs for comparison
                 actual_highlights = []
                 for color in colors:

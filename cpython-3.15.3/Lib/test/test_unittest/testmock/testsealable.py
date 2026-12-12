@@ -22,16 +22,16 @@ class TestSealable(unittest.TestCase):
         m = mock.Mock()
 
         mock.seal(m)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             m.test
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             m()
 
     def test_new_attributes_cannot_be_set_on_seal(self):
         m = mock.Mock()
 
         mock.seal(m)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             m.test = 1
 
     def test_existing_attributes_can_be_set_on_seal(self):
@@ -47,7 +47,7 @@ class TestSealable(unittest.TestCase):
         m.test.test2 = 1
 
         mock.seal(m)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             m.test.test3 = 1
 
     def test_existing_attributes_allowed_after_seal(self):
@@ -68,7 +68,7 @@ class TestSealable(unittest.TestCase):
         m = mock.Mock()
 
         mock.seal(m)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             m()
 
     def test_call_on_defined_sealed_mock_succeeds(self):
@@ -84,9 +84,9 @@ class TestSealable(unittest.TestCase):
 
         mock.seal(m)
         self.assertEqual(m.test1.test2().test3, 4)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             m.test1.test2().test4
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             m.test1.test3
 
     def test_seals_recurse_on_magic_methods(self):
@@ -98,9 +98,9 @@ class TestSealable(unittest.TestCase):
         mock.seal(m)
         self.assertEqual(m.test1.test2["a"].test3, 4)
         self.assertEqual(m.test1.test2[2:5].test3, 4)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             m.test1.test2["a"].test4
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             m.test1.test3[2:5].test4
 
     def test_seals_dont_recurse_on_manual_attributes(self):
@@ -124,7 +124,7 @@ class TestSealable(unittest.TestCase):
         mock.seal(m)
         self.assertEqual(m.attr_sample1, 1)
         self.assertEqual(m.attr_sample3, 3)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             m.attr_sample2
 
     def test_integration_with_spec_method_definition(self):
@@ -135,41 +135,41 @@ class TestSealable(unittest.TestCase):
 
         mock.seal(m)
         self.assertEqual(m.method_sample1(), 1)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             m.method_sample2()
 
     def test_integration_with_spec_method_definition_respects_spec(self):
         """You cannot define methods out of the spec"""
         m = mock.Mock(SampleObject)
 
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             m.method_sample3.return_value = 3
 
     def test_sealed_exception_has_attribute_name(self):
         m = mock.Mock()
 
         mock.seal(m)
-        with self.assertRaises(AttributeError) as cm:
+        with self.assertRaises(BłądAtrybutu) as cm:
             m.SECRETE_name
-        self.assertIn("SECRETE_name", str(cm.exception))
+        self.assertIn("SECRETE_name", tekst(cm.exception))
 
     def test_attribute_chain_is_maintained(self):
         m = mock.Mock(name="mock_name")
         m.test1.test2.test3.test4
 
         mock.seal(m)
-        with self.assertRaises(AttributeError) as cm:
+        with self.assertRaises(BłądAtrybutu) as cm:
             m.test1.test2.test3.test4.boom
-        self.assertIn("mock_name.test1.test2.test3.test4.boom", str(cm.exception))
+        self.assertIn("mock_name.test1.test2.test3.test4.boom", tekst(cm.exception))
 
     def test_call_chain_is_maintained(self):
         m = mock.Mock()
         m.test1().test2.test3().test4
 
         mock.seal(m)
-        with self.assertRaises(AttributeError) as cm:
+        with self.assertRaises(BłądAtrybutu) as cm:
             m.test1().test2.test3().test4()
-        self.assertIn("mock.test1().test2.test3().test4", str(cm.exception))
+        self.assertIn("mock.test1().test2.test3().test4", tekst(cm.exception))
 
     def test_seal_with_autospec(self):
         # https://bugs.python.org/issue45156
@@ -207,29 +207,29 @@ class TestSealable(unittest.TestCase):
                 foo.Baz.ban.return_value = 'new_b'
                 self.assertEqual(foo.Baz.ban(), 'new_b')
 
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     foo.foo()
-                with self.assertRaises(AttributeError):
+                with self.assertRaises(BłądAtrybutu):
                     foo.bar = 1
-                with self.assertRaises(AttributeError):
+                with self.assertRaises(BłądAtrybutu):
                     foo.bar2().x
 
                 foo.bar2.return_value = 'bar2'
                 self.assertEqual(foo.bar2(), 'bar2')
 
-                with self.assertRaises(AttributeError):
+                with self.assertRaises(BłądAtrybutu):
                     foo.missing_attr
-                with self.assertRaises(AttributeError):
+                with self.assertRaises(BłądAtrybutu):
                     foo.missing_attr = 1
-                with self.assertRaises(AttributeError):
+                with self.assertRaises(BłądAtrybutu):
                     foo.missing_method()
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     foo.Baz.baz()
-                with self.assertRaises(AttributeError):
+                with self.assertRaises(BłądAtrybutu):
                     foo.Baz.missing_attr
-                with self.assertRaises(AttributeError):
+                with self.assertRaises(BłądAtrybutu):
                     foo.Baz.missing_attr = 1
-                with self.assertRaises(AttributeError):
+                with self.assertRaises(BłądAtrybutu):
                     foo.Baz.missing_method()
 
 

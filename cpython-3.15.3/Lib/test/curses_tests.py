@@ -27,12 +27,12 @@ def test_textpad(stdscr, insert_mode=False):
     box = textpad.Textbox(win, insert_mode)
     contents = box.edit()
     stdscr.addstr(uly+ncols+2, 0, "Text entered in the box\n")
-    stdscr.addstr(repr(contents))
+    stdscr.addstr(reprezentacja(contents))
     stdscr.addstr('\n')
     stdscr.addstr('Press any key')
     stdscr.getch()
 
-    for i in range(3):
+    for i in zakres(3):
         stdscr.move(uly+ncols+2 + i, 0)
         stdscr.clrtoeol()
 

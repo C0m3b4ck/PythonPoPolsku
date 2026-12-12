@@ -57,39 +57,39 @@ from .unix_eventqueue import EventQueue
 posix: types.ModuleType | None
 try:
     import posix
-except ImportError:
+except BłądImportu:
     posix = None
 
 # types
 if TYPE_CHECKING:
     from typing import AbstractSet, IO, Literal
 
-type _MoveFunc = Callable[[int, int], None]
-type _PendingWrite = tuple[str | bytes, bool]
+type _MoveFunc = Callable[[liczba_całkowita, liczba_całkowita], None]
+type _PendingWrite = krotka[tekst | bajty, logiczna]
 
 
-class InvalidTerminal(RuntimeError):
-    def __init__(self, message: str) -> None:
-        super().__init__(errno.EIO, message)
+class InvalidTerminal(BłądWykonania):
+    def __init__(self, message: tekst) -> None:
+        nadklasa().__init__(errno.EIO, message)
 
 
 _error = (termios.error, InvalidTerminal)
-_error_codes_to_ignore = frozenset([errno.EIO, errno.ENXIO, errno.EPERM])
+_error_codes_to_ignore = zbiór_stały([errno.EIO, errno.ENXIO, errno.EPERM])
 
 SIGWINCH_EVENT = "repaint"
 
-FIONREAD = getattr(termios, "FIONREAD", None)
-TIOCGWINSZ = getattr(termios, "TIOCGWINSZ", None)
+FIONREAD = pobierz_atrybut(termios, "FIONREAD", None)
+TIOCGWINSZ = pobierz_atrybut(termios, "TIOCGWINSZ", None)
 
 # ------------ start of baudrate definitions ------------
 
 # Add (possibly) missing baudrates (check termios man page) to termios
 
 
-def add_baudrate_if_supported(dictionary: dict[int, int], rate: int) -> None:
+def add_baudrate_if_supported(dictionary: słownik[liczba_całkowita, liczba_całkowita], rate: liczba_całkowita) -> None:
     baudrate_name = "B%d" % rate
-    if hasattr(termios, baudrate_name):
-        dictionary[getattr(termios, baudrate_name)] = rate
+    if ma_atrybut(termios, baudrate_name):
+        dictionary[pobierz_atrybut(termios, baudrate_name)] = rate
 
 
 # Check the termios man page (Line speed) to know where these
@@ -117,7 +117,7 @@ potential_baudrates = [
     9600,
 ]
 
-ratedict: dict[int, int] = {}
+ratedict: słownik[liczba_całkowita, liczba_całkowita] = {}
 for rate in potential_baudrates:
     add_baudrate_if_supported(ratedict, rate)
 
@@ -129,8 +129,8 @@ del rate, add_baudrate_if_supported
 delayprog = re.compile(b"\\$<([0-9]+)((?:/|\\*){0,2})>")
 
 try:
-    poll: type[select.poll] = select.poll
-except AttributeError:
+    poll: rodzaj[select.poll] = select.poll
+except BłądAtrybutu:
     # this is exactly the minimum necessary to support what we
     # do with poll objects
     class MinimalPoll:
@@ -141,7 +141,7 @@ except AttributeError:
             self.fd = fd
 
         # note: The 'timeout' argument is received as *milliseconds*
-        def poll(self, timeout: float | None = None) -> list[int]:
+        def poll(self, timeout: liczba_zmiennoprzecinkowa | None = None) -> lista[liczba_całkowita]:
             if timeout is None:
                 r, w, e = select.select([self.fd], [], [])
             else:
@@ -168,36 +168,36 @@ class UnixRefreshPlan:
     are skipped entirely.
     """
 
-    grow_lines: int
+    grow_lines: liczba_całkowita
     """Number of blank lines to append at the bottom to accommodate new content."""
-    use_tall_mode: bool
+    use_tall_mode: logiczna
     """Use absolute cursor addressing via ``cup`` instead of relative moves.
     Activated when content exceeds one screen height."""
-    offset: int
+    offset: liczba_całkowita
     """Vertical scroll offset: the buffer row displayed at the top of the terminal window."""
-    reverse_scroll: int
+    reverse_scroll: liczba_całkowita
     """Number of lines to scroll backwards (content moves down)."""
-    forward_scroll: int
+    forward_scroll: liczba_całkowita
     """Number of lines to scroll forwards (content moves up)."""
-    line_updates: tuple[LineUpdate, ...]
-    cleared_lines: tuple[int, ...]
+    line_updates: krotka[LineUpdate, ...]
+    cleared_lines: krotka[liczba_całkowita, ...]
     """Row indices to erase (old content with no replacement)."""
     rendered_screen: RenderedScreen
-    cursor: tuple[int, int]
+    cursor: krotka[liczba_całkowita, liczba_całkowita]
 
 
 class UnixConsole(Console):
-    __buffer: list[_PendingWrite]
-    __gone_tall: bool
+    __buffer: lista[_PendingWrite]
+    __gone_tall: logiczna
     __move: _MoveFunc
-    __offset: int
+    __offset: liczba_całkowita
 
     def __init__(
         self,
-        f_in: IO[bytes] | int = 0,
-        f_out: IO[bytes] | int = 1,
-        term: str = "",
-        encoding: str = "",
+        f_in: IO[bajty] | liczba_całkowita = 0,
+        f_out: IO[bajty] | liczba_całkowita = 1,
+        term: tekst = "",
+        encoding: tekst = "",
     ):
         """
         Initialize the UnixConsole.
@@ -208,7 +208,7 @@ class UnixConsole(Console):
         - term (str): Terminal name.
         - encoding (str): Encoding to use for I/O operations.
         """
-        super().__init__(f_in, f_out, term, encoding)
+        nadklasa().__init__(f_in, f_out, term, encoding)
 
         self.pollob = poll()
         self.pollob.register(self.input_fd, select.POLLIN)
@@ -220,19 +220,19 @@ class UnixConsole(Console):
         )
 
         try:
-            self.__input_fd_set(tcgetattr(self.input_fd), ignore=frozenset())
+            self.__input_fd_set(tcgetattr(self.input_fd), ignore=zbiór_stały())
         except _error as e:
-            raise RuntimeError(f"termios failure ({e.args[1]})")
+            raise BłądWykonania(f"termios failure ({e.args[1]})")
 
         @overload
         def _my_getstr(
-            cap: str, optional: Literal[False] = False
-        ) -> bytes: ...
+            cap: tekst, optional: Literal[False] = False
+        ) -> bajty: ...
 
         @overload
-        def _my_getstr(cap: str, optional: bool) -> bytes | None: ...
+        def _my_getstr(cap: tekst, optional: logiczna) -> bajty | None: ...
 
-        def _my_getstr(cap: str, optional: bool = False) -> bytes | None:
+        def _my_getstr(cap: tekst, optional: logiczna = False) -> bajty | None:
             r = self.terminfo.get(cap)
             if not optional and r is None:
                 raise InvalidTerminal(
@@ -278,10 +278,10 @@ class UnixConsole(Console):
         self.restore()
         self.prepare()
 
-    def __read(self, n: int) -> bytes:
+    def __read(self, n: liczba_całkowita) -> bajty:
         return os.read(self.input_fd, n)
 
-    def change_encoding(self, encoding: str) -> None:
+    def change_encoding(self, encoding: tekst) -> None:
         """
         Change the encoding used for I/O operations.
 
@@ -302,8 +302,8 @@ class UnixConsole(Console):
             "unix.refresh start cursor={cursor} lines={lines} prev_lines={prev_lines} "
             "offset={offset} posxy={posxy}",
             cursor=c_xy,
-            lines=len(rendered_screen.composed_lines),
-            prev_lines=len(self._rendered_screen.composed_lines),
+            lines=długość(rendered_screen.composed_lines),
+            prev_lines=długość(self._rendered_screen.composed_lines),
             offset=self.__offset,
             posxy=self.posxy,
         )
@@ -313,25 +313,25 @@ class UnixConsole(Console):
     def __plan_refresh(
         self,
         rendered_screen: RenderedScreen,
-        c_xy: tuple[int, int],
+        c_xy: krotka[liczba_całkowita, liczba_całkowita],
     ) -> UnixRefreshPlan:
         cx, cy = c_xy
         height = self.height
         old_offset = offset = self.__offset
         prev_composed = self._rendered_screen.composed_lines
-        previous_lines = list(prev_composed)
-        next_lines = list(rendered_screen.composed_lines)
-        line_count = len(next_lines)
+        previous_lines = lista(prev_composed)
+        next_lines = lista(rendered_screen.composed_lines)
+        line_count = długość(next_lines)
 
         grow_lines = 0
         if not self.__gone_tall:
-            grow_lines = max(
-                min(line_count, height) - len(prev_composed),
+            grow_lines = maksimum(
+                minimum(line_count, height) - długość(prev_composed),
                 0,
             )
             previous_lines.extend([EMPTY_RENDER_LINE] * grow_lines)
-        elif len(previous_lines) < line_count:
-            previous_lines.extend([EMPTY_RENDER_LINE] * (line_count - len(previous_lines)))
+        elif długość(previous_lines) < line_count:
+            previous_lines.extend([EMPTY_RENDER_LINE] * (line_count - długość(previous_lines)))
 
         use_tall_mode = self.__gone_tall or line_count > height
 
@@ -342,7 +342,7 @@ class UnixConsole(Console):
         elif cy >= offset + height:
             offset = cy - height + 1
         elif offset > 0 and line_count < offset + height:
-            offset = max(line_count - height, 0)
+            offset = maksimum(line_count - height, 0)
             next_lines.append(EMPTY_RENDER_LINE)
 
         oldscr = previous_lines[old_offset : old_offset + height]
@@ -352,26 +352,26 @@ class UnixConsole(Console):
         forward_scroll = 0
         if old_offset > offset and self._ri:
             reverse_scroll = old_offset - offset
-            for _ in range(reverse_scroll):
+            for _ in zakres(reverse_scroll):
                 if oldscr:
                     oldscr.pop(-1)
                 oldscr.insert(0, EMPTY_RENDER_LINE)
         elif old_offset < offset and self._ind:
             forward_scroll = offset - old_offset
-            for _ in range(forward_scroll):
+            for _ in zakres(forward_scroll):
                 if oldscr:
                     oldscr.pop(0)
                 oldscr.append(EMPTY_RENDER_LINE)
 
-        line_updates: list[LineUpdate] = []
+        line_updates: lista[LineUpdate] = []
         px, _ = self.posxy
-        for y, oldline, newline in zip(range(offset, offset + height), oldscr, newscr):
+        for y, oldline, newline in spakuj(zakres(offset, offset + height), oldscr, newscr):
             update = self.__plan_changed_line(y, oldline, newline, px)
             if update is not None:
                 line_updates.append(update)
 
-        cleared_lines = tuple(range(offset + len(newscr), offset + len(oldscr)))
-        console_rendered_screen = RenderedScreen(tuple(next_lines), c_xy)
+        cleared_lines = krotka(zakres(offset + długość(newscr), offset + długość(oldscr)))
+        console_rendered_screen = RenderedScreen(krotka(next_lines), c_xy)
         trace(
             "unix.refresh plan grow={grow} tall={tall} offset={offset} "
             "reverse_scroll={reverse_scroll} forward_scroll={forward_scroll} "
@@ -381,8 +381,8 @@ class UnixConsole(Console):
             offset=offset,
             reverse_scroll=reverse_scroll,
             forward_scroll=forward_scroll,
-            updates=len(line_updates),
-            clears=len(cleared_lines),
+            updates=długość(line_updates),
+            clears=długość(cleared_lines),
         )
         return UnixRefreshPlan(
             grow_lines=grow_lines,
@@ -390,7 +390,7 @@ class UnixConsole(Console):
             offset=offset,
             reverse_scroll=reverse_scroll,
             forward_scroll=forward_scroll,
-            line_updates=tuple(line_updates),
+            line_updates=krotka(line_updates),
             cleared_lines=cleared_lines,
             rendered_screen=console_rendered_screen,
             cursor=(cx, cy),
@@ -401,13 +401,13 @@ class UnixConsole(Console):
         trace(
             "unix.refresh apply cursor={cursor} updates={updates} clears={clears}",
             cursor=plan.cursor,
-            updates=len(plan.line_updates),
-            clears=len(plan.cleared_lines),
+            updates=długość(plan.line_updates),
+            clears=długość(plan.cleared_lines),
         )
         visual_style = self.begin_redraw_visualization()
-        screen_line_count = len(self._rendered_screen.composed_lines)
+        screen_line_count = długość(self._rendered_screen.composed_lines)
 
-        for _ in range(plan.grow_lines):
+        for _ in zakres(plan.grow_lines):
             self.__hide_cursor()
             if screen_line_count:
                 self.__move(0, screen_line_count - 1)
@@ -424,13 +424,13 @@ class UnixConsole(Console):
             self.__hide_cursor()
             self.__write_code(self._cup, 0, 0)
             self.posxy = 0, old_offset
-            for _ in range(plan.reverse_scroll):
+            for _ in zakres(plan.reverse_scroll):
                 self.__write_code(self._ri)
         elif plan.forward_scroll:
             self.__hide_cursor()
             self.__write_code(self._cup, self.height - 1, 0)
             self.posxy = 0, old_offset + self.height - 1
-            for _ in range(plan.forward_scroll):
+            for _ in zakres(plan.forward_scroll):
                 self.__write_code(self._ind)
 
         self.__offset = plan.offset
@@ -449,7 +449,7 @@ class UnixConsole(Console):
         self.flushoutput()
         self.sync_rendered_screen(plan.rendered_screen, self.posxy)
 
-    def move_cursor(self, x: int, y: int) -> None:
+    def move_cursor(self, x: liczba_całkowita, y: liczba_całkowita) -> None:
         """
         Move the cursor to the specified position on the screen.
 
@@ -510,7 +510,7 @@ class UnixConsole(Console):
 
         try:
             self.old_sigwinch = signal.signal(signal.SIGWINCH, self.__sigwinch)
-        except ValueError:
+        except BłądWartości:
             pass
 
         self.__enable_bracketed_paste()
@@ -529,23 +529,23 @@ class UnixConsole(Console):
         if self.is_apple_terminal:
             os.write(self.output_fd, b"\033[?7h")
 
-        if hasattr(self, "old_sigwinch"):
+        if ma_atrybut(self, "old_sigwinch"):
             try:
                 signal.signal(signal.SIGWINCH, self.old_sigwinch)
-            except ValueError as e:
+            except BłądWartości as e:
                 import threading
                 if threading.current_thread() is threading.main_thread():
                     raise e
             del self.old_sigwinch
 
-    def push_char(self, char: int | bytes) -> None:
+    def push_char(self, char: liczba_całkowita | bajty) -> None:
         """
         Push a character to the console event queue.
         """
         trace("push char {char!r}", char=char)
         self.event_queue.push(char)
 
-    def get_event(self, block: bool = True) -> Event | None:
+    def get_event(self, block: logiczna = True) -> Event | None:
         """
         Get an event from the console event queue.
 
@@ -562,30 +562,30 @@ class UnixConsole(Console):
             while True:
                 try:
                     self.push_char(self.__read(1))
-                except OSError as err:
+                except BłądSystemuOperacyjnego as err:
                     if err.errno == errno.EINTR:
                         if not self.event_queue.empty():
                             return self.event_queue.get()
                         else:
                             continue
                     elif err.errno == errno.EIO:
-                        raise SystemExit(errno.EIO)
+                        raise WyjścieSystemowe(errno.EIO)
                     else:
                         raise
                 else:
                     break
         return self.event_queue.get()
 
-    def wait(self, timeout: float | None = None) -> bool:
+    def wait(self, timeout: liczba_zmiennoprzecinkowa | None = None) -> logiczna:
         """
         Wait for events on the console.
         """
         return (
             not self.event_queue.empty()
-            or bool(self.pollob.poll(timeout))
+            or logiczna(self.pollob.poll(timeout))
         )
 
-    def set_cursor_vis(self, visible: bool) -> None:
+    def set_cursor_vis(self, visible: logiczna) -> None:
         """
         Set the visibility of the cursor.
 
@@ -607,11 +607,11 @@ class UnixConsole(Console):
             - tuple: Height and width of the console.
             """
             try:
-                return int(os.environ["LINES"]), int(os.environ["COLUMNS"])
-            except (KeyError, TypeError, ValueError):
+                return liczba_całkowita(os.environ["LINES"]), liczba_całkowita(os.environ["COLUMNS"])
+            except (BłądKlucza, BłądTypu, BłądWartości):
                 try:
                     size = ioctl(self.input_fd, TIOCGWINSZ, b"\000" * 8)
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     return 25, 80
                 height, width = struct.unpack("hhhh", size)[0:2]
                 if not height:
@@ -628,8 +628,8 @@ class UnixConsole(Console):
             - tuple: Height and width of the console.
             """
             try:
-                return int(os.environ["LINES"]), int(os.environ["COLUMNS"])
-            except (KeyError, TypeError, ValueError):
+                return liczba_całkowita(os.environ["LINES"]), liczba_całkowita(os.environ["COLUMNS"])
+            except (BłądKlucza, BłądTypu, BłądWartości):
                 return 25, 80
 
     def forgetinput(self):
@@ -654,10 +654,10 @@ class UnixConsole(Console):
         Finish console operations and flush the output buffer.
         """
         rendered_lines = self._rendered_screen.composed_lines
-        y = len(rendered_lines) - 1
+        y = długość(rendered_lines) - 1
         while y >= 0 and not rendered_lines[y].text:
             y -= 1
-        self.__move(0, min(y, self.height + self.__offset - 1))
+        self.__move(0, minimum(y, self.height + self.__offset - 1))
         self.__write(ANSIColors.RESET)
         self.__write("\n\r")
         self.flushoutput()
@@ -688,7 +688,7 @@ class UnixConsole(Console):
             amount = struct.unpack("i", ioctl(self.input_fd, FIONREAD, b"\0\0\0\0"))[0]
             trace("getpending({a})", a=amount)
             raw = self.__read(amount)
-            data = str(raw, self.encoding, "replace")
+            data = tekst(raw, self.encoding, "replace")
             e.data += data
             e.raw += raw
             return e
@@ -711,7 +711,7 @@ class UnixConsole(Console):
 
             amount = 10000
             raw = self.__read(amount)
-            data = str(raw, self.encoding, "replace")
+            data = tekst(raw, self.encoding, "replace")
             e.data += data
             e.raw += raw
             return e
@@ -727,7 +727,7 @@ class UnixConsole(Console):
         self.posxy = 0, 0
         self.sync_rendered_screen(RenderedScreen.empty(), self.posxy)
 
-    @property
+    @właściwość
     def input_hook(self):
         # avoid inline imports here so the repl doesn't get flooded
         # with import logging from -X importtime=2
@@ -763,14 +763,14 @@ class UnixConsole(Console):
         elif self._cub1 and self._cuf1:
             self.__move_x = self.__move_x_cub1_cuf1
         else:
-            raise RuntimeError("insufficient terminal (horizontal)")
+            raise BłądWykonania("insufficient terminal (horizontal)")
 
         if self._cuu and self._cud:
             self.__move_y = self.__move_y_cuu_cud
         elif self._cuu1 and self._cud1:
             self.__move_y = self.__move_y_cuu1_cud1
         else:
-            raise RuntimeError("insufficient terminal (vertical)")
+            raise BłądWykonania("insufficient terminal (vertical)")
 
         if self._dch1:
             self.dch1 = self._dch1
@@ -788,21 +788,21 @@ class UnixConsole(Console):
 
         self.__move = self.__move_short
 
-    @staticmethod
-    def __cell_index_from_x(line: RenderLine, x_coord: int) -> int:
+    @metoda_statyczna
+    def __cell_index_from_x(line: RenderLine, x_coord: liczba_całkowita) -> liczba_całkowita:
         width = 0
         index = 0
-        while index < len(line.cells) and width < x_coord:
+        while index < długość(line.cells) and width < x_coord:
             width += line.cells[index].width
             index += 1
         return index
 
     def __plan_changed_line(
         self,
-        y: int,
+        y: liczba_całkowita,
         oldline: RenderLine,
         newline: RenderLine,
-        px_coord: int,
+        px_coord: liczba_całkowita,
     ) -> LineUpdate | None:
         # NOTE: The shared replace_char / replace_span / rewrite_suffix logic
         # is duplicated in WindowsConsole.__plan_changed_line. Keep changes to
@@ -821,11 +821,11 @@ class UnixConsole(Console):
         if (
             self.ich1
             and not diff.old_cells
-            and (visible_new_cells := tuple(
+            and (visible_new_cells := krotka(
                 cell for cell in diff.new_cells if cell.width
             ))
-            and len(visible_new_cells) == 1
-            and all(cell.width == 0 for cell in diff.new_cells[1:])
+            and długość(visible_new_cells) == 1
+            and wszystkie(cell.width == 0 for cell in diff.new_cells[1:])
             and oldline.cells[start_cell:] == newline.cells[start_cell + 1 :]
         ):
             px_cell = self.__cell_index_from_x(oldline, px_coord)
@@ -850,8 +850,8 @@ class UnixConsole(Console):
             )
 
         if (
-            len(diff.old_cells) == 1
-            and len(diff.new_cells) == 1
+            długość(diff.old_cells) == 1
+            and długość(diff.new_cells) == 1
             and diff.old_cells[0].width == diff.new_cells[0].width
         ):
             planned_cells = diff.new_cells
@@ -904,7 +904,7 @@ class UnixConsole(Console):
             start_cell=start_cell,
             start_x=start_x,
             cells=suffix_cells,
-            char_width=sum(cell.width for cell in suffix_cells),
+            char_width=suma(cell.width for cell in suffix_cells),
             clear_eol=oldline.width > newline.width,
             reset_to_margin=requires_cursor_resync(suffix_cells),
         )
@@ -912,7 +912,7 @@ class UnixConsole(Console):
     def __apply_line_update(
         self,
         update: LineUpdate,
-        visual_style: str | None = None,
+        visual_style: tekst | None = None,
     ) -> None:
         text = render_cells(update.cells, visual_style) if visual_style else update.text
         trace(
@@ -981,11 +981,11 @@ class UnixConsole(Console):
         elif dy < 0:
             self.__write_code(self._cuu, -dy)
 
-    def __move_x_hpa(self, x: int) -> None:
+    def __move_x_hpa(self, x: liczba_całkowita) -> None:
         if x != self.posxy[0]:
             self.__write_code(self._hpa, x)
 
-    def __move_x_cub1_cuf1(self, x: int) -> None:
+    def __move_x_cub1_cuf1(self, x: liczba_całkowita) -> None:
         assert self._cuf1 is not None
         assert self._cub1 is not None
         dx = x - self.posxy[0]
@@ -994,7 +994,7 @@ class UnixConsole(Console):
         elif dx < 0:
             self.__write_code(self._cub1 * (-dx))
 
-    def __move_x_cub_cuf(self, x: int) -> None:
+    def __move_x_cub_cuf(self, x: liczba_całkowita) -> None:
         dx = x - self.posxy[0]
         if dx > 0:
             self.__write_code(self._cuf, dx)
@@ -1027,13 +1027,13 @@ class UnixConsole(Console):
         trace(
             "unix.repaint gone_tall={gone_tall} screen_lines={lines} offset={offset}",
             gone_tall=self.__gone_tall,
-            lines=len(composed),
+            lines=długość(composed),
             offset=self.__offset,
         )
         if not self.__gone_tall:
             self.posxy = 0, self.posxy[1]
             self.__write("\r")
-            ns = len(composed) * ["\000" * self.width]
+            ns = długość(composed) * ["\000" * self.width]
         else:
             self.posxy = 0, self.__offset
             self.__move(0, self.__offset)
@@ -1061,20 +1061,20 @@ class UnixConsole(Console):
             x, y = m.span()
             os.write(self.output_fd, fmt[:x])
             fmt = fmt[y:]
-            delay = int(m.group(1))
+            delay = liczba_całkowita(m.group(1))
             if b"*" in m.group(2):
                 delay *= self.height
             if self._pad and bps is not None:
                 nchars = (bps * delay) / 1000
                 os.write(self.output_fd, self._pad * nchars)
             else:
-                time.sleep(float(delay) / 1000.0)
+                time.sleep(liczba_zmiennoprzecinkowa(delay) / 1000.0)
 
     def __input_fd_set(
         self,
         state: TermState,
-        ignore: AbstractSet[int] = _error_codes_to_ignore,
-    ) -> bool:
+        ignore: AbstractSet[liczba_całkowita] = _error_codes_to_ignore,
+    ) -> logiczna:
         try:
             tcsetattr(self.input_fd, termios.TCSADRAIN, state)
         except termios.error as te:

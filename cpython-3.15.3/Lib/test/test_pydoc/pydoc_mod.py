@@ -16,11 +16,11 @@ class A:
         """Wow, I have no function!"""
         pass
 
-class B(object):
-    NO_MEANING: str = "eggs"
+class B(obiekt):
+    NO_MEANING: tekst = "eggs"
     pass
 
-class C(object):
+class C(obiekt):
     def say_no(self):
         return "no"
     def get_answer(self):
@@ -44,8 +44,8 @@ def nodoc_func():
     pass
 
 
-list_alias1 = typing.List[int]
-list_alias2 = list[int]
-c_alias = C[int]
-type_union1 = typing.Union[int, str]
-type_union2 = int | str
+list_alias1 = typing.List[liczba_całkowita]
+list_alias2 = lista[liczba_całkowita]
+c_alias = C[liczba_całkowita]
+type_union1 = typing.Union[liczba_całkowita, tekst]
+type_union2 = liczba_całkowita | tekst

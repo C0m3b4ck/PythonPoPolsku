@@ -63,8 +63,8 @@ __always_supported = ('md5', 'sha1', 'sha224', 'sha256', 'sha384', 'sha512',
                       'shake_128', 'shake_256')
 
 
-algorithms_guaranteed = set(__always_supported)
-algorithms_available = set(__always_supported)
+algorithms_guaranteed = zbiór(__always_supported)
+algorithms_available = zbiór(__always_supported)
 
 __all__ = __always_supported + ('new', 'algorithms_guaranteed',
                                 'algorithms_available', 'file_digest')
@@ -82,11 +82,11 @@ __block_openssl_constructor = {
 }
 
 def __get_builtin_constructor(name):
-    if not isinstance(name, str):
+    if not jest_instancją(name, tekst):
         # Since this function is only used by new(), we use the same
         # exception as _hashlib.new() when 'name' is of incorrect type.
-        err = f"new() argument 'name' must be str, not {type(name).__name__}"
-        raise TypeError(err)
+        err = f"new() argument 'name' must be str, not {rodzaj(name).__name__}"
+        raise BłądTypu(err)
     cache = __builtin_constructor_cache
     constructor = cache.get(name)
     if constructor is not None:
@@ -120,7 +120,7 @@ def __get_builtin_constructor(name):
             import _sha3
             cache['shake_128'] = _sha3.shake_128
             cache['shake_256'] = _sha3.shake_256
-    except ImportError:
+    except BłądImportu:
         pass  # no extension module, this hash is unsupported.
 
     constructor = cache.get(name)
@@ -128,19 +128,19 @@ def __get_builtin_constructor(name):
         return constructor
 
     # Keep the message in sync with hashlib.h::HASHLIB_UNSUPPORTED_ALGORITHM.
-    raise ValueError(f'unsupported hash algorithm {name}')
+    raise BłądWartości(f'unsupported hash algorithm {name}')
 
 
 def __get_openssl_constructor(name):
     # This function is only used until the module has been initialized.
-    assert isinstance(name, str), "invalid call to __get_openssl_constructor()"
+    assert jest_instancją(name, tekst), "invalid call to __get_openssl_constructor()"
     if name in __block_openssl_constructor:
         # Prefer our builtin blake2 implementation.
         return __get_builtin_constructor(name)
     try:
         # Fetch the OpenSSL hash function if it exists,
         # independently of the context security policy.
-        f = getattr(_hashlib, 'openssl_' + name)
+        f = pobierz_atrybut(_hashlib, 'openssl_' + name)
         # Check if the context security policy blocks the digest or not
         # by allowing the C module to raise a ValueError. The function
         # will be defined but the hash will not be available at runtime.
@@ -157,7 +157,7 @@ def __get_openssl_constructor(name):
         f(usedforsecurity=False)
         # Use the C function directly (very fast)
         return f
-    except (AttributeError, ValueError):
+    except (BłądAtrybutu, BłądWartości):
         return __get_builtin_constructor(name)
 
 
@@ -175,12 +175,12 @@ def __hash_new(name, *args, **kwargs):
     """
     if name in __block_openssl_constructor:
         # __block_openssl_constructor is expected to contain strings only
-        assert isinstance(name, str), f"unexpected name: {name}"
+        assert jest_instancją(name, tekst), f"unexpected name: {name}"
         # Prefer our builtin blake2 implementation.
         return __get_builtin_constructor(name)(*args, **kwargs)
     try:
         return _hashlib.new(name, *args, **kwargs)
-    except ValueError:
+    except BłądWartości:
         # If the _hashlib module (OpenSSL) doesn't support the named
         # hash, try using our builtin implementations.
         # This allows for SHA224/256 and SHA384/512 support even though
@@ -194,7 +194,7 @@ try:
     __get_hash = __get_openssl_constructor
     algorithms_available = algorithms_available.union(
             _hashlib.openssl_md_meth_names)
-except ImportError:
+except BłądImportu:
     _hashlib = None
     new = __py_new
     __get_hash = __get_builtin_constructor
@@ -203,7 +203,7 @@ try:
     # OpenSSL's PKCS5_PBKDF2_HMAC requires OpenSSL 1.0+ with HMAC and SHA
     from _hashlib import pbkdf2_hmac
     __all__ += ('pbkdf2_hmac',)
-except ImportError:
+except BłądImportu:
     pass
 
 
@@ -211,7 +211,7 @@ try:
     # OpenSSL's scrypt requires OpenSSL 1.1+
     from _hashlib import scrypt
     __all__ += ('scrypt',)
-except ImportError:
+except BłądImportu:
     pass
 
 
@@ -228,12 +228,12 @@ def file_digest(fileobj, digest, /, *, _bufsize=2**18):
     """
     # On Linux we could use AF_ALG sockets and sendfile() to achieve zero-copy
     # hashing with hardware acceleration.
-    if isinstance(digest, str):
+    if jest_instancją(digest, tekst):
         digestobj = new(digest)
     else:
         digestobj = digest()
 
-    if isinstance(fileobj, io.BytesIO):
+    if jest_instancją(fileobj, io.BytesIO):
         # io.BytesIO object, use zero-copy buffer
         with fileobj.getbuffer() as buf:
             digestobj.update(buf[fileobj.tell():])
@@ -241,22 +241,22 @@ def file_digest(fileobj, digest, /, *, _bufsize=2**18):
 
     # Only binary files implement readinto().
     if not (
-        hasattr(fileobj, "readinto")
-        and hasattr(fileobj, "readable")
+        ma_atrybut(fileobj, "readinto")
+        and ma_atrybut(fileobj, "readable")
         and fileobj.readable()
     ):
-        raise ValueError(
+        raise BłądWartości(
             f"'{fileobj!r}' is not a file-like object in binary reading mode."
         )
 
     # binary file, socket.SocketIO object
     # Note: socket I/O uses different syscalls than file I/O.
-    buf = bytearray(_bufsize)  # Reusable buffer to reduce allocations.
-    view = memoryview(buf)
+    buf = tablica_bajtów(_bufsize)  # Reusable buffer to reduce allocations.
+    view = widok_pamięci(buf)
     while True:
         size = fileobj.readinto(buf)
         if size is None:
-            raise BlockingIOError("I/O operation would block.")
+            raise BłądBlokującegoWejściaWyjścia("I/O operation would block.")
         if size == 0:
             break  # EOF
         digestobj.update(view[:size])
@@ -268,8 +268,8 @@ for __func_name in __always_supported:
     # try them all, some may not work due to the OpenSSL
     # version not supporting that algorithm.
     try:
-        globals()[__func_name] = __get_hash(__func_name)
-    except ValueError:
+        zmienne_globalne()[__func_name] = __get_hash(__func_name)
+    except BłądWartości:
         # Don't log here: logging at import time has global side effects and
         # would tell the wrong audience; code that uses a missing algorithm
         # gets a ValueError from the stub installed below.
@@ -291,8 +291,8 @@ def {__func_name}(data=__UNSET, *, usedforsecurity=True, string=__UNSET):
                         "is slated for removal in a future version.")
     raise ValueError("unsupported hash algorithm {__func_name}")
 '''
-        exec(__code, {"__UNSET": object()}, __locals := {})
-        globals()[__func_name] = __locals[__func_name]
+        wykonaj(__code, {"__UNSET": obiekt()}, __locals := {})
+        zmienne_globalne()[__func_name] = __locals[__func_name]
         del __code, __locals
 
 # Cleanup locals()

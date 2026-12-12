@@ -69,7 +69,7 @@ from gettext import gettext as _, ngettext
 
 
 def _repr(self):
-    return "<%s at 0x%x: %s>" % (self.__class__.__name__, id(self), self)
+    return "<%s at 0x%x: %s>" % (self.__class__.__name__, identyfikator(self), self)
 
 
 # This file was generated from:
@@ -79,7 +79,7 @@ def _repr(self):
 #   Id: errors.py 509 2006-04-20 00:58:24Z gward
 
 
-class OptParseError (Exception):
+class OptParseError (Wyjątek):
     def __init__(self, msg):
         self.msg = msg
 
@@ -95,7 +95,7 @@ class OptionError (OptParseError):
 
     def __init__(self, msg, option):
         self.msg = msg
-        self.option_id = str(option)
+        self.option_id = tekst(option)
 
     def __str__(self):
         if self.option_id:
@@ -191,13 +191,13 @@ class HelpFormatter:
         self.indent_increment = indent_increment
         if width is None:
             try:
-                width = int(os.environ['COLUMNS'])
-            except (KeyError, ValueError):
+                width = liczba_całkowita(os.environ['COLUMNS'])
+            except (BłądKlucza, BłądWartości):
                 width = 80
             width -= 2
         self.width = width
         self.help_position = self.max_help_position = \
-                min(max_help_position, max(width - 20, indent_increment * 2))
+                minimum(max_help_position, maksimum(width - 20, indent_increment * 2))
         self.current_indent = 0
         self.level = 0
         self.help_width = None          # computed later
@@ -212,13 +212,13 @@ class HelpFormatter:
 
     def set_short_opt_delimiter(self, delim):
         if delim not in ("", " "):
-            raise ValueError(
+            raise BłądWartości(
                 "invalid metavar delimiter for short options: %r" % delim)
         self._short_opt_fmt = "%s" + delim + "%s"
 
     def set_long_opt_delimiter(self, delim):
         if delim not in ("=", " "):
-            raise ValueError(
+            raise BłądWartości(
                 "invalid metavar delimiter for long options: %r" % delim)
         self._long_opt_fmt = "%s" + delim + "%s"
 
@@ -232,10 +232,10 @@ class HelpFormatter:
         self.level -= 1
 
     def format_usage(self, usage):
-        raise NotImplementedError("subclasses must implement")
+        raise BłądNiezaimplementowania("subclasses must implement")
 
     def format_heading(self, heading):
-        raise NotImplementedError("subclasses must implement")
+        raise BłądNiezaimplementowania("subclasses must implement")
 
     def _format_text(self, text):
         """
@@ -243,7 +243,7 @@ class HelpFormatter:
         help output at the current indentation level.
         """
         import textwrap
-        text_width = max(self.width - self.current_indent, 11)
+        text_width = maksimum(self.width - self.current_indent, 11)
         indent = " "*self.current_indent
         return textwrap.fill(text,
                              text_width,
@@ -271,7 +271,7 @@ class HelpFormatter:
         if default_value is NO_DEFAULT or default_value is None:
             default_value = self.NO_DEFAULT_VALUE
 
-        return option.help.replace(self.default_tag, str(default_value))
+        return option.help.replace(self.default_tag, tekst(default_value))
 
     def format_option(self, option):
         # The help for each option consists of two parts:
@@ -291,7 +291,7 @@ class HelpFormatter:
         result = []
         opts = self.option_strings[option]
         opt_width = self.help_position - self.current_indent - 2
-        if len(opts) > opt_width:
+        if długość(opts) > opt_width:
             opts = "%*s%s\n" % (self.current_indent, "", opts)
             indent_first = self.help_position
         else:                       # start help on same line as opts
@@ -315,17 +315,17 @@ class HelpFormatter:
         for opt in parser.option_list:
             strings = self.format_option_strings(opt)
             self.option_strings[opt] = strings
-            max_len = max(max_len, len(strings) + self.current_indent)
+            max_len = maksimum(max_len, długość(strings) + self.current_indent)
         self.indent()
         for group in parser.option_groups:
             for opt in group.option_list:
                 strings = self.format_option_strings(opt)
                 self.option_strings[opt] = strings
-                max_len = max(max_len, len(strings) + self.current_indent)
+                max_len = maksimum(max_len, długość(strings) + self.current_indent)
         self.dedent()
         self.dedent()
-        self.help_position = min(max_len + 2, self.max_help_position)
-        self.help_width = max(self.width - self.help_position, 11)
+        self.help_position = minimum(max_len + 2, self.max_help_position)
+        self.help_width = maksimum(self.width - self.help_position, 11)
 
     def format_option_strings(self, option):
         """Return a comma-separated list of option strings & metavariables."""
@@ -381,7 +381,7 @@ class TitledHelpFormatter (HelpFormatter):
         return "%s  %s\n" % (self.format_heading(_("Usage")), usage)
 
     def format_heading(self, heading):
-        return "%s\n%s\n" % (heading, "=-"[self.level] * len(heading))
+        return "%s\n%s\n" % (heading, "=-"[self.level] * długość(heading))
 
 
 def _parse_num(val, type):
@@ -398,20 +398,20 @@ def _parse_num(val, type):
     return type(val, radix)
 
 def _parse_int(val):
-    return _parse_num(val, int)
+    return _parse_num(val, liczba_całkowita)
 
-_builtin_cvt = frozendict({
+_builtin_cvt = słownik_stały({
     "int": (_parse_int, _("integer")),
     "long": (_parse_int, _("integer")),
-    "float": (float, _("floating-point")),
-    "complex": (complex, _("complex")),
+    "float": (liczba_zmiennoprzecinkowa, _("floating-point")),
+    "complex": (liczba_zespolona, _("complex")),
 })
 
 def check_builtin(option, opt, value):
     (cvt, what) = _builtin_cvt[option.type]
     try:
         return cvt(value)
-    except ValueError:
+    except BłądWartości:
         raise OptionValueError(
             _("option %s: invalid %s value: %r") % (opt, what, value))
 
@@ -419,7 +419,7 @@ def check_choice(option, opt, value):
     if value in option.choices:
         return value
     else:
-        choices = ", ".join(map(repr, option.choices))
+        choices = ", ".join(przekształć(reprezentacja, option.choices))
         raise OptionValueError(
             _("option %s: invalid choice: %r (choose from %s)")
             % (opt, value, choices))
@@ -569,16 +569,16 @@ class Option:
         # could be None.
         opts = [opt for opt in opts if opt]
         if not opts:
-            raise TypeError("at least one option string must be supplied")
+            raise BłądTypu("at least one option string must be supplied")
         return opts
 
     def _set_opt_strings(self, opts):
         for opt in opts:
-            if len(opt) < 2:
+            if długość(opt) < 2:
                 raise OptionError(
                     "invalid option string %r: "
                     "must be at least two characters long" % opt, self)
-            elif len(opt) == 2:
+            elif długość(opt) == 2:
                 if not (opt[0] == "-" and opt[1] != "-"):
                     raise OptionError(
                         "invalid short option string %r: "
@@ -596,15 +596,15 @@ class Option:
     def _set_attrs(self, attrs):
         for attr in self.ATTRS:
             if attr in attrs:
-                setattr(self, attr, attrs[attr])
+                ustaw_atrybut(self, attr, attrs[attr])
                 del attrs[attr]
             else:
                 if attr == 'default':
-                    setattr(self, attr, NO_DEFAULT)
+                    ustaw_atrybut(self, attr, NO_DEFAULT)
                 else:
-                    setattr(self, attr, None)
+                    ustaw_atrybut(self, attr, None)
         if attrs:
-            attrs = sorted(attrs.keys())
+            attrs = posortuj(attrs.keys())
             raise OptionError(
                 "invalid keyword arguments: %s" % ", ".join(attrs),
                 self)
@@ -630,7 +630,7 @@ class Option:
         else:
             # Allow type objects or builtin type conversion functions
             # (int, str, etc.) as an alternative to their names.
-            if isinstance(self.type, type):
+            if jest_instancją(self.type, rodzaj):
                 self.type = self.type.__name__
 
             if self.type == "str":
@@ -647,10 +647,10 @@ class Option:
             if self.choices is None:
                 raise OptionError(
                     "must supply a list of choices for type 'choice'", self)
-            elif not isinstance(self.choices, (tuple, list)):
+            elif not jest_instancją(self.choices, (krotka, lista)):
                 raise OptionError(
                     "choices must be a list of strings ('%s' supplied)"
-                    % str(type(self.choices)).split("'")[1], self)
+                    % tekst(rodzaj(self.choices)).split("'")[1], self)
         elif self.choices is not None:
             raise OptionError(
                 "must not supply choices for type %r" % self.type, self)
@@ -687,16 +687,16 @@ class Option:
 
     def _check_callback(self):
         if self.action == "callback":
-            if not callable(self.callback):
+            if not wywoływalny(self.callback):
                 raise OptionError(
                     "callback not callable: %r" % self.callback, self)
             if (self.callback_args is not None and
-                not isinstance(self.callback_args, tuple)):
+                not jest_instancją(self.callback_args, krotka)):
                 raise OptionError(
                     "callback_args, if supplied, must be a tuple: not %r"
                     % self.callback_args, self)
             if (self.callback_kwargs is not None and
-                not isinstance(self.callback_kwargs, dict)):
+                not jest_instancją(self.callback_kwargs, słownik)):
                 raise OptionError(
                     "callback_kwargs, if supplied, must be a dict: not %r"
                     % self.callback_kwargs, self)
@@ -753,7 +753,7 @@ class Option:
             if self.nargs == 1:
                 return self.check_value(opt, value)
             else:
-                return tuple([self.check_value(opt, v) for v in value])
+                return krotka([self.check_value(opt, v) for v in value])
 
     def process(self, opt, value, values, parser):
 
@@ -769,19 +769,19 @@ class Option:
 
     def take_action(self, action, dest, opt, value, values, parser):
         if action == "store":
-            setattr(values, dest, value)
+            ustaw_atrybut(values, dest, value)
         elif action == "store_const":
-            setattr(values, dest, self.const)
+            ustaw_atrybut(values, dest, self.const)
         elif action == "store_true":
-            setattr(values, dest, True)
+            ustaw_atrybut(values, dest, True)
         elif action == "store_false":
-            setattr(values, dest, False)
+            ustaw_atrybut(values, dest, False)
         elif action == "append":
             values.ensure_value(dest, []).append(value)
         elif action == "append_const":
             values.ensure_value(dest, []).append(self.const)
         elif action == "count":
-            setattr(values, dest, values.ensure_value(dest, 0) + 1)
+            ustaw_atrybut(values, dest, values.ensure_value(dest, 0) + 1)
         elif action == "callback":
             args = self.callback_args or ()
             kwargs = self.callback_kwargs or {}
@@ -793,7 +793,7 @@ class Option:
             parser.print_version()
             parser.exit()
         else:
-            raise ValueError("unknown action %r" % self.action)
+            raise BłądWartości("unknown action %r" % self.action)
 
         return 1
 
@@ -808,20 +808,20 @@ class Values:
     def __init__(self, defaults=None):
         if defaults:
             for (attr, val) in defaults.items():
-                setattr(self, attr, val)
+                ustaw_atrybut(self, attr, val)
 
     def __str__(self):
-        return str(self.__dict__)
+        return tekst(self.__dict__)
 
     __repr__ = _repr
 
     def __eq__(self, other):
-        if isinstance(other, Values):
+        if jest_instancją(other, Values):
             return self.__dict__ == other.__dict__
-        elif isinstance(other, dict):
+        elif jest_instancją(other, słownik):
             return self.__dict__ == other
         else:
-            return NotImplemented
+            return Niezaimplementowane
 
     def _update_careful(self, dict):
         """
@@ -830,11 +830,11 @@ class Values:
         in self.  Any keys in dict without a corresponding attribute
         are silently ignored.
         """
-        for attr in dir(self):
+        for attr in spis_atrybutów(self):
             if attr in dict:
                 dval = dict[attr]
                 if dval is not None:
-                    setattr(self, attr, dval)
+                    ustaw_atrybut(self, attr, dval)
 
     def _update_loose(self, dict):
         """
@@ -850,22 +850,22 @@ class Values:
         elif mode == "loose":
             self._update_loose(dict)
         else:
-            raise ValueError("invalid update mode: %r" % mode)
+            raise BłądWartości("invalid update mode: %r" % mode)
 
     def read_module(self, modname, mode="careful"):
         __import__(modname)
         mod = sys.modules[modname]
-        self._update(vars(mod), mode)
+        self._update(zmienne(mod), mode)
 
     def read_file(self, filename, mode="careful"):
         vars = {}
-        exec(open(filename).read(), vars)
+        wykonaj(otwórz(filename).read(), vars)
         self._update(vars, mode)
 
     def ensure_value(self, attr, value):
-        if not hasattr(self, attr) or getattr(self, attr) is None:
-            setattr(self, attr, value)
-        return getattr(self, attr)
+        if not ma_atrybut(self, attr) or pobierz_atrybut(self, attr) is None:
+            ustaw_atrybut(self, attr, value)
+        return pobierz_atrybut(self, attr)
 
 
 class OptionContainer:
@@ -929,7 +929,7 @@ class OptionContainer:
 
     def set_conflict_handler(self, handler):
         if handler not in ("error", "resolve"):
-            raise ValueError("invalid conflict_resolution value %r" % handler)
+            raise BłądWartości("invalid conflict_resolution value %r" % handler)
         self.conflict_handler = handler
 
     def set_description(self, description):
@@ -979,14 +979,14 @@ class OptionContainer:
         """add_option(Option)
            add_option(opt_str, ..., kwarg=val, ...)
         """
-        if isinstance(args[0], str):
+        if jest_instancją(args[0], tekst):
             option = self.option_class(*args, **kwargs)
-        elif len(args) == 1 and not kwargs:
+        elif długość(args) == 1 and not kwargs:
             option = args[0]
-            if not isinstance(option, Option):
-                raise TypeError("not an Option instance: %r" % option)
+            if not jest_instancją(option, Option):
+                raise BłądTypu("not an Option instance: %r" % option)
         else:
-            raise TypeError("invalid arguments")
+            raise BłądTypu("invalid arguments")
 
         self._check_conflict(option)
 
@@ -1024,7 +1024,7 @@ class OptionContainer:
         if option is None:
             option = self._long_opt.get(opt_str)
         if option is None:
-            raise ValueError("no such option %r" % opt_str)
+            raise BłądWartości("no such option %r" % opt_str)
 
         for opt in option._short_opts:
             del self._short_opt[opt]
@@ -1294,7 +1294,7 @@ class OptionParser (OptionContainer):
         defaults = self.defaults.copy()
         for option in self._get_all_options():
             default = defaults.get(option.dest)
-            if isinstance(default, str):
+            if jest_instancją(default, tekst):
                 opt_str = option.get_opt_string()
                 defaults[option.dest] = option.check_value(opt_str, default)
 
@@ -1305,16 +1305,16 @@ class OptionParser (OptionContainer):
 
     def add_option_group(self, *args, **kwargs):
         # XXX lots of overlap with OptionContainer.add_option()
-        if isinstance(args[0], str):
+        if jest_instancją(args[0], tekst):
             group = OptionGroup(self, *args, **kwargs)
-        elif len(args) == 1 and not kwargs:
+        elif długość(args) == 1 and not kwargs:
             group = args[0]
-            if not isinstance(group, OptionGroup):
-                raise TypeError("not an OptionGroup instance: %r" % group)
+            if not jest_instancją(group, OptionGroup):
+                raise BłądTypu("not an OptionGroup instance: %r" % group)
             if group.parser is not self:
-                raise ValueError("invalid OptionGroup (wrong parser)")
+                raise BłądWartości("invalid OptionGroup (wrong parser)")
         else:
-            raise TypeError("invalid arguments")
+            raise BłądTypu("invalid arguments")
 
         self.option_groups.append(group)
         return group
@@ -1369,7 +1369,7 @@ class OptionParser (OptionContainer):
         try:
             self._process_args(largs, rargs, values)
         except (BadOptionError, OptionValueError) as err:
-            self.error(str(err))
+            self.error(tekst(err))
 
         args = largs + rargs
         return self.check_values(values, args)
@@ -1408,7 +1408,7 @@ class OptionParser (OptionContainer):
             elif arg[0:2] == "--":
                 # process a single long option (possibly with value(s))
                 self._process_long_opt(rargs, values)
-            elif arg[:1] == "-" and len(arg) > 1:
+            elif arg[:1] == "-" and długość(arg) > 1:
                 # process a cluster of short options (possibly with
                 # value(s) for the last one only)
                 self._process_short_opts(rargs, values)
@@ -1464,7 +1464,7 @@ class OptionParser (OptionContainer):
         option = self._long_opt[opt]
         if option.takes_value():
             nargs = option.nargs
-            if len(rargs) < nargs:
+            if długość(rargs) < nargs:
                 self.error(ngettext(
                     "%(option)s option requires %(number)d argument",
                     "%(option)s option requires %(number)d arguments",
@@ -1472,7 +1472,7 @@ class OptionParser (OptionContainer):
             elif nargs == 1:
                 value = rargs.pop(0)
             else:
-                value = tuple(rargs[0:nargs])
+                value = krotka(rargs[0:nargs])
                 del rargs[0:nargs]
 
         elif had_explicit_value:
@@ -1497,12 +1497,12 @@ class OptionParser (OptionContainer):
             if option.takes_value():
                 # Any characters left in arg?  Pretend they're the
                 # next arg, and stop consuming characters of arg.
-                if i < len(arg):
+                if i < długość(arg):
                     rargs.insert(0, arg[i:])
                     stop = True
 
                 nargs = option.nargs
-                if len(rargs) < nargs:
+                if długość(rargs) < nargs:
                     self.error(ngettext(
                         "%(option)s option requires %(number)d argument",
                         "%(option)s option requires %(number)d arguments",
@@ -1510,7 +1510,7 @@ class OptionParser (OptionContainer):
                 elif nargs == 1:
                     value = rargs.pop(0)
                 else:
-                    value = tuple(rargs[0:nargs])
+                    value = krotka(rargs[0:nargs])
                     del rargs[0:nargs]
 
             else:                       # option doesn't take a value
@@ -1568,7 +1568,7 @@ class OptionParser (OptionContainer):
         or not defined.
         """
         if self.usage:
-            print(self.get_usage(), file=file)
+            wyświetl(self.get_usage(), file=file)
 
     def get_version(self):
         if self.version:
@@ -1585,7 +1585,7 @@ class OptionParser (OptionContainer):
         name.  Does nothing if self.version is empty or undefined.
         """
         if self.version:
-            print(self.get_version(), file=file)
+            wyświetl(self.get_version(), file=file)
 
     def format_option_help(self, formatter=None):
         if formatter is None:
@@ -1647,7 +1647,7 @@ def _match_abbrev(s, wordmap):
         possibilities = [word for word in wordmap.keys()
                          if word.startswith(s)]
         # No exact match, so there had better be just one possibility.
-        if len(possibilities) == 1:
+        if długość(possibilities) == 1:
             return possibilities[0]
         elif not possibilities:
             raise BadOptionError(s)
@@ -1670,4 +1670,4 @@ def __getattr__(name):
 
         _deprecated("__version__", remove=(3, 20))
         return "1.5.3"  # Do not change
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    raise BłądAtrybutu(f"module {__name__!r} has no attribute {name!r}")

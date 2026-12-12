@@ -23,11 +23,11 @@ import io # readline
 TEST_STRING_1 = b"I wish to buy a fish license.\n"
 TEST_STRING_2 = b"For my pet fish, Eric.\n"
 
-_HAVE_WINSZ = hasattr(tty, "TIOCGWINSZ") and hasattr(tty, "TIOCSWINSZ")
+_HAVE_WINSZ = ma_atrybut(tty, "TIOCGWINSZ") and ma_atrybut(tty, "TIOCSWINSZ")
 
 if verbose:
     def debug(msg):
-        print(msg)
+        wyświetl(msg)
 else:
     def debug(msg):
         pass
@@ -80,9 +80,9 @@ def expectedFailureIfStdinIsTTY(fun):
 
 def write_all(fd, data):
     written = os.write(fd, data)
-    if written != len(data):
+    if written != długość(data):
         # gh-73256, gh-110673: It should never happen, but check just in case
-        raise Exception(f"short write: os.write({fd}, {len(data)} bytes) "
+        raise Wyjątek(f"short write: os.write({fd}, {długość(data)} bytes) "
                         f"wrote {written} bytes")
 
 
@@ -103,7 +103,7 @@ class PtyTest(unittest.TestCase):
             except tty.error:
                 pass
 
-    @staticmethod
+    @metoda_statyczna
     def handle_sighup(signum, frame):
         pass
 
@@ -133,7 +133,7 @@ class PtyTest(unittest.TestCase):
                 new_dim = tty.tcgetwinsize(pty.STDIN_FILENO)
                 self.assertEqual(new_dim, target_dim,
                                  "pty.STDIN_FILENO window size unchanged")
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 logging.getLogger(__name__).warning(
                     "Failed to set pty.STDIN_FILENO window size.", exc_info=e,
                 )
@@ -144,11 +144,11 @@ class PtyTest(unittest.TestCase):
             try:
                 master_fd, slave_fd, slave_name = pty.openpty(mode, new_dim,
                                                               True)
-            except TypeError:
+            except BłądTypu:
                 master_fd, slave_fd = pty.openpty()
                 slave_name = None
             debug(f"Got {master_fd=}, {slave_fd=}, {slave_name=}")
-        except OSError:
+        except BłądSystemuOperacyjnego:
             # " An optional feature could not be imported " ... ?
             raise unittest.SkipTest("Pseudo-terminals (seemingly) not functional.")
 
@@ -174,7 +174,7 @@ class PtyTest(unittest.TestCase):
             try:
                 s1 = os.read(master_fd, 1024)
                 self.assertEqual(b'', s1)
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 if e.errno != errno.EAGAIN:
                     raise
         finally:
@@ -209,11 +209,11 @@ class PtyTest(unittest.TestCase):
             debug("In child, calling os.setsid()")
             try:
                 os.setsid()
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 # Good, we already were session leader
                 debug("Good: OSError was raised.")
                 pass
-            except AttributeError:
+            except BłądAtrybutu:
                 # Have pty, but not setsid()?
                 debug("No setsid() available?")
                 pass
@@ -244,11 +244,11 @@ class PtyTest(unittest.TestCase):
             while True:
                 try:
                     data = os.read(master_fd, 80)
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     break
                 if not data:
                     break
-                sys.stdout.write(str(data.replace(b'\r\n', b'\n'),
+                sys.stdout.write(tekst(data.replace(b'\r\n', b'\n'),
                                      encoding='ascii'))
 
             ##line = os.read(master_fd, 80)
@@ -291,7 +291,7 @@ class PtyTest(unittest.TestCase):
         debug("Reading from master_fd")
         try:
             data = os.read(master_fd, 1)
-        except OSError: # Linux
+        except BłądSystemuOperacyjnego: # Linux
             data = b""
 
         self.assertEqual(data, b"")
@@ -306,11 +306,11 @@ class PtyTest(unittest.TestCase):
             os._exit(0)
 
         try:
-            buf = bytearray()
+            buf = tablica_bajtów()
             try:
                 while (data := os.read(fd, 1024)) != b'':
                     buf.extend(data)
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 if e.errno != errno.EIO:
                     raise
 
@@ -354,12 +354,12 @@ class SmallPtyTests(unittest.TestCase):
         for file in self.files:
             try:
                 file.close()
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
         for fd in self.fds:
             try:
                 os.close(fd)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
 
     def _pipe(self):
@@ -406,7 +406,7 @@ class SmallPtyTests(unittest.TestCase):
         self.select_output.append(([], [mock_stdout_fd, masters[0]], []))
         self.select_input.append(([mock_stdin_fd, masters[0]], [], []))
 
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             pty._copy(masters[0])
 
         # Test that the right data went to the right places.
@@ -422,13 +422,13 @@ class SmallPtyTests(unittest.TestCase):
         # of code
         pty.fork = self._make_mock_fork(1)
 
-        status_sentinel = object()
+        status_sentinel = obiekt()
         pty.waitpid = lambda _1, _2: [None, status_sentinel]
         pty.close = lambda _: None
 
         pty._copy = lambda _1, _2, _3: None
 
-        mode_sentinel = object()
+        mode_sentinel = obiekt()
         pty.tcgetattr = lambda fd: mode_sentinel
         pty.tcsetattr = self._mock_tcsetattr
         pty.setraw = lambda _: None

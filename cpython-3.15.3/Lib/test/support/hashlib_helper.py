@@ -21,7 +21,7 @@ def _parse_fullname(fullname, *, strict=False):
     if fullname is None:
         assert not strict
         return None, None
-    assert isinstance(fullname, str), fullname
+    assert jest_instancją(fullname, tekst), fullname
     assert fullname.count(".") >= 1, fullname
     module_name, member_name = fullname.rsplit(".", maxsplit=1)
     return module_name, member_name
@@ -35,11 +35,11 @@ def _import_module(module_name, *, strict=False):
     if module_name is None:
         # To prevent a TypeError in importlib.import_module
         if strict:
-            raise ImportError("no module to import")
+            raise BłądImportu("no module to import")
         return None
     try:
         return importlib.import_module(module_name)
-    except ImportError as exc:
+    except BłądImportu as exc:
         if strict:
             raise exc
         return None
@@ -52,12 +52,12 @@ def _import_member(module_name, member_name, *, strict=False):
     """
     if member_name is None:
         if strict:
-            raise ImportError(f"no member to import from {module_name}")
+            raise BłądImportu(f"no member to import from {module_name}")
         return None
     module = _import_module(module_name, strict=strict)
     if strict:
-        return getattr(module, member_name)
-    return getattr(module, member_name, None)
+        return pobierz_atrybut(module, member_name)
+    return pobierz_atrybut(module, member_name, None)
 
 
 class Implementation(enum.StrEnum):
@@ -96,21 +96,21 @@ class _HashId(enum.StrEnum):
     blake2b = enum.auto()
 
     def __repr__(self):
-        return str(self)
+        return tekst(self)
 
-    @property
+    @właściwość
     def is_xof(self):
         """Indicate whether the hash is an extendable-output hash function."""
         return self.startswith("shake_")
 
-    @property
+    @właściwość
     def is_keyed(self):
         """Indicate whether the hash is a keyed hash function."""
         return self.startswith("blake2")
 
 
-CANONICAL_DIGEST_NAMES = frozenset(map(str, _HashId.__members__))
-NON_HMAC_DIGEST_NAMES = frozenset((
+CANONICAL_DIGEST_NAMES = zbiór_stały(przekształć(tekst, _HashId.__members__))
+NON_HMAC_DIGEST_NAMES = zbiór_stały((
     _HashId.shake_128, _HashId.shake_256,
     _HashId.blake2s, _HashId.blake2b,
 ))
@@ -162,27 +162,27 @@ class _HashInfoBase:
     """
 
     def __init__(self, canonical_name):
-        assert isinstance(canonical_name, _HashId), canonical_name
+        assert jest_instancją(canonical_name, _HashId), canonical_name
         self.canonical_name = canonical_name
 
     def __getitem__(self, implementation):
         try:
             attrname = Implementation(implementation)
-        except ValueError:
+        except BłądWartości:
             raise self.invalid_implementation_error(implementation) from None
 
         try:
-            provider = getattr(self, attrname)
-        except AttributeError:
+            provider = pobierz_atrybut(self, attrname)
+        except BłądAtrybutu:
             raise self.invalid_implementation_error(implementation) from None
 
-        if not isinstance(provider, _HashInfoItem):
-            raise KeyError(implementation)
+        if not jest_instancją(provider, _HashInfoItem):
+            raise BłądKlucza(implementation)
         return provider
 
     def invalid_implementation_error(self, implementation):
         msg = f"no implementation {implementation} for {self.canonical_name}"
-        return AssertionError(msg)
+        return BłądWarunku(msg)
 
 
 class _HashTypeInfo(_HashInfoBase):
@@ -198,7 +198,7 @@ class _HashTypeInfo(_HashInfoBase):
     """
 
     def __init__(self, canonical_name, builtin, openssl):
-        super().__init__(canonical_name)
+        nadklasa().__init__(canonical_name)
         self.builtin = _HashInfoItem(builtin, strict=True)
         self.openssl = _HashInfoItem(openssl, strict=True)
 
@@ -261,7 +261,7 @@ class _HashFuncInfo(_HashInfoBase):
     """
 
     def __init__(self, canonical_name, builtin, openssl=None, hashlib=None):
-        super().__init__(canonical_name)
+        nadklasa().__init__(canonical_name)
         self.builtin = _HashInfoItem(builtin, strict=True)
         self.openssl = _HashInfoItem(openssl, strict=False)
         self.hashlib = _HashInfoItem(hashlib, strict=False)
@@ -335,7 +335,7 @@ class _HashInfo:
           of the "hashlib"  module method for the explicit hash
           constructor function, e.g., "hashlib.md5".
         """
-        assert isinstance(canonical_name, _HashId), canonical_name
+        assert jest_instancją(canonical_name, _HashId), canonical_name
         self.canonical_name = canonical_name
         self.type = _HashTypeInfo(
             canonical_name,
@@ -350,7 +350,7 @@ class _HashInfo:
         )
 
 
-_HASHINFO_DATABASE = frozendict({
+_HASHINFO_DATABASE = słownik_stały({
     _HashId.md5: _HashInfo(
         _HashId.md5,
         "_md5.MD5Type",
@@ -469,13 +469,13 @@ assert _HASHINFO_DATABASE.keys() == CANONICAL_DIGEST_NAMES
 
 def get_hash_type_info(name):
     info = _HASHINFO_DATABASE[name]
-    assert isinstance(info, _HashInfo), info
+    assert jest_instancją(info, _HashInfo), info
     return info.type
 
 
 def get_hash_func_info(name):
     info = _HASHINFO_DATABASE[name]
-    assert isinstance(info, _HashInfo), info
+    assert jest_instancją(info, _HashInfo), info
     return info.func
 
 
@@ -499,30 +499,30 @@ _HMACINFO_DATABASE[_HashId.shake_256] = _HashInfoItem()
 # keyed hash function. However, as it's exposed by HACL*, we test it.
 _HMACINFO_DATABASE[_HashId.blake2s] = _HashInfoItem('_hmac.compute_blake2s_32')
 _HMACINFO_DATABASE[_HashId.blake2b] = _HashInfoItem('_hmac.compute_blake2b_32')
-_HMACINFO_DATABASE = frozendict(_HMACINFO_DATABASE)
+_HMACINFO_DATABASE = słownik_stały(_HMACINFO_DATABASE)
 assert _HMACINFO_DATABASE.keys() == CANONICAL_DIGEST_NAMES
 
 
 def get_hmac_item_info(name):
     info = _HMACINFO_DATABASE[name]
-    assert isinstance(info, _HashInfoItem), info
+    assert jest_instancją(info, _HashInfoItem), info
     return info
 
 
 def _decorate_func_or_class(decorator_func, func_or_class):
-    if not isinstance(func_or_class, type):
+    if not jest_instancją(func_or_class, rodzaj):
         return decorator_func(func_or_class)
 
     decorated_class = func_or_class
     setUpClass = decorated_class.__dict__.get('setUpClass')
     if setUpClass is None:
         def setUpClass(cls):
-            super(decorated_class, cls).setUpClass()
+            nadklasa(decorated_class, cls).setUpClass()
         setUpClass.__qualname__ = decorated_class.__qualname__ + '.setUpClass'
         setUpClass.__module__ = decorated_class.__module__
     else:
         setUpClass = setUpClass.__func__
-    setUpClass = classmethod(decorator_func(setUpClass))
+    setUpClass = metoda_klasowa(decorator_func(setUpClass))
     decorated_class.setUpClass = setUpClass
     return decorated_class
 
@@ -545,13 +545,13 @@ def _ensure_wrapper_signature(wrapper, wrapped):
     """
     try:
         wrapped_sig = inspect.signature(wrapped)
-    except ValueError:  # built-in signature cannot be found
+    except BłądWartości:  # built-in signature cannot be found
         return
 
     wrapper_sig = inspect.signature(wrapper)
     if wrapped_sig != wrapper_sig:
         fullname = f"{wrapped.__module__}.{wrapped.__qualname__}"
-        raise AssertionError(
+        raise BłądWarunku(
             f"signature for {fullname}() is incorrect:\n"
             f"  expect: {wrapped_sig}\n"
             f"  actual: {wrapper_sig}"
@@ -585,13 +585,13 @@ class SkipNoHash(unittest.SkipTest):
         parts = ["missing", implementation, f"hash algorithm {digestname!r}"]
         if reason is not None:
             parts.insert(0, f"{reason}: ")
-        super().__init__(" ".join(filter(None, parts)))
+        nadklasa().__init__(" ".join(filtruj(None, parts)))
 
 
 class SkipNoHashInCall(SkipNoHash):
 
     def __init__(self, func, digestname, implementation=None):
-        super().__init__(digestname, implementation, f"cannot use {func}")
+        nadklasa().__init__(digestname, implementation, f"cannot use {func}")
 
 
 def _hashlib_new(digestname, openssl, /, **kwargs):
@@ -603,7 +603,7 @@ def _hashlib_new(digestname, openssl, /, **kwargs):
     The constructor function is returned (without binding **kwargs),
     or SkipTest is raised if none exists.
     """
-    assert isinstance(digestname, str), digestname
+    assert jest_instancją(digestname, tekst), digestname
     # Re-import 'hashlib' in case it was mocked, but propagate
     # exceptions as it should be unconditionally available.
     hashlib = importlib.import_module("hashlib")
@@ -612,7 +612,7 @@ def _hashlib_new(digestname, openssl, /, **kwargs):
     module = _hashlib if openssl and _hashlib is not None else hashlib
     try:
         module.new(digestname, **kwargs)
-    except ValueError as exc:
+    except BłądWartości as exc:
         raise SkipNoHashInCall(f"{module.__name__}.new", digestname) from exc
     return functools.partial(module.new, digestname)
 
@@ -625,20 +625,20 @@ def _builtin_hash(module_name, digestname, /, **kwargs):
 
     The constructor function is returned, or SkipTest is raised if none exists.
     """
-    assert isinstance(module_name, str), module_name
-    assert isinstance(digestname, str), digestname
+    assert jest_instancją(module_name, tekst), module_name
+    assert jest_instancją(digestname, tekst), digestname
     fullname = f'{module_name}.{digestname}'
     try:
         builtin_module = importlib.import_module(module_name)
-    except ImportError as exc:
+    except BłądImportu as exc:
         raise SkipNoHash(fullname, "builtin") from exc
     try:
-        constructor = getattr(builtin_module, digestname)
-    except AttributeError as exc:
+        constructor = pobierz_atrybut(builtin_module, digestname)
+    except BłądAtrybutu as exc:
         raise SkipNoHash(fullname, "builtin") from exc
     try:
         constructor(**kwargs)
-    except ValueError as exc:
+    except BłądWartości as exc:
         raise SkipNoHash(fullname, "builtin") from exc
     return constructor
 
@@ -649,15 +649,15 @@ def _openssl_new(digestname, /, **kwargs):
     The constructor function is returned (without binding **kwargs),
     or SkipTest is raised if none exists.
     """
-    assert isinstance(digestname, str), digestname
+    assert jest_instancją(digestname, tekst), digestname
     try:
         # re-import '_hashlib' in case it was mocked
         _hashlib = importlib.import_module("_hashlib")
-    except ImportError as exc:
+    except BłądImportu as exc:
         raise SkipNoHash(digestname, "openssl") from exc
     try:
         _hashlib.new(digestname, **kwargs)
-    except ValueError as exc:
+    except BłądWartości as exc:
         raise SkipNoHashInCall("_hashlib.new", digestname) from exc
     return functools.partial(_hashlib.new, digestname)
 
@@ -668,21 +668,21 @@ def _openssl_hash(digestname, /, **kwargs):
     The constructor function is returned (without binding **kwargs),
     or SkipTest is raised if none exists.
     """
-    assert isinstance(digestname, str), digestname
+    assert jest_instancją(digestname, tekst), digestname
     method_name = f"openssl_{digestname}"
     fullname = f"_hashlib.{method_name}"
     try:
         # re-import '_hashlib' in case it was mocked
         _hashlib = importlib.import_module("_hashlib")
-    except ImportError as exc:
+    except BłądImportu as exc:
         raise SkipNoHash(fullname, "openssl") from exc
     try:
-        constructor = getattr(_hashlib, method_name)
-    except AttributeError as exc:
+        constructor = pobierz_atrybut(_hashlib, method_name)
+    except BłądAtrybutu as exc:
         raise SkipNoHash(fullname, "openssl") from exc
     try:
         constructor(**kwargs)
-    except ValueError as exc:
+    except BłądWartości as exc:
         raise SkipNoHash(fullname, "openssl") from exc
     return constructor
 
@@ -720,7 +720,7 @@ def requires_openssl_hashdigest(digestname, *, usedforsecurity=True):
 
 
 def _make_requires_builtin_hashdigest_decorator(item, *, usedforsecurity=True):
-    assert isinstance(item, _HashInfoItem), item
+    assert jest_instancją(item, _HashInfoItem), item
     return _make_conditional_decorator(
         _builtin_hash,
         item.module_name,
@@ -772,18 +772,18 @@ class HashFunctionsTrait:
         self.is_valid_digest_name(digestname)
         self.skipTest(f"missing hash function: {digestname}")
 
-    md5 = property(lambda self: self._find_constructor("md5"))
-    sha1 = property(lambda self: self._find_constructor("sha1"))
+    md5 = właściwość(lambda self: self._find_constructor("md5"))
+    sha1 = właściwość(lambda self: self._find_constructor("sha1"))
 
-    sha224 = property(lambda self: self._find_constructor("sha224"))
-    sha256 = property(lambda self: self._find_constructor("sha256"))
-    sha384 = property(lambda self: self._find_constructor("sha384"))
-    sha512 = property(lambda self: self._find_constructor("sha512"))
+    sha224 = właściwość(lambda self: self._find_constructor("sha224"))
+    sha256 = właściwość(lambda self: self._find_constructor("sha256"))
+    sha384 = właściwość(lambda self: self._find_constructor("sha384"))
+    sha512 = właściwość(lambda self: self._find_constructor("sha512"))
 
-    sha3_224 = property(lambda self: self._find_constructor("sha3_224"))
-    sha3_256 = property(lambda self: self._find_constructor("sha3_256"))
-    sha3_384 = property(lambda self: self._find_constructor("sha3_384"))
-    sha3_512 = property(lambda self: self._find_constructor("sha3_512"))
+    sha3_224 = właściwość(lambda self: self._find_constructor("sha3_224"))
+    sha3_256 = właściwość(lambda self: self._find_constructor("sha3_256"))
+    sha3_384 = właściwość(lambda self: self._find_constructor("sha3_384"))
+    sha3_512 = właściwość(lambda self: self._find_constructor("sha3_512"))
 
 
 class NamedHashFunctionsTrait(HashFunctionsTrait):
@@ -794,7 +794,7 @@ class NamedHashFunctionsTrait(HashFunctionsTrait):
 
     def _find_constructor(self, digestname):
         self.is_valid_digest_name(digestname)
-        return str(digestname)  # ensure that we are an exact string
+        return tekst(digestname)  # ensure that we are an exact string
 
 
 class OpenSSLHashFunctionsTrait(HashFunctionsTrait):
@@ -841,13 +841,13 @@ def find_gil_minsize(modules_names, default=2048):
     for module_name in modules_names:
         module = _import_module(module_name)
         if module is not None:
-            sizes.append(getattr(module, '_GIL_MINSIZE', default))
-    return max(sizes, default=default)
+            sizes.append(pobierz_atrybut(module, '_GIL_MINSIZE', default))
+    return maksimum(sizes, default=default)
 
 
 def _block_openssl_hash_new(blocked_name):
     """Block OpenSSL implementation of _hashlib.new()."""
-    assert isinstance(blocked_name, str), blocked_name
+    assert jest_instancją(blocked_name, tekst), blocked_name
 
     # re-import '_hashlib' in case it was mocked
     if (_hashlib := _import_module("_hashlib")) is None:
@@ -866,7 +866,7 @@ def _block_openssl_hash_new(blocked_name):
 
 def _block_openssl_hmac_new(blocked_name):
     """Block OpenSSL HMAC-HASH implementation."""
-    assert isinstance(blocked_name, str), blocked_name
+    assert jest_instancją(blocked_name, tekst), blocked_name
 
     # re-import '_hashlib' in case it was mocked
     if (_hashlib := _import_module("_hashlib")) is None:
@@ -884,7 +884,7 @@ def _block_openssl_hmac_new(blocked_name):
 
 def _block_openssl_hmac_digest(blocked_name):
     """Block OpenSSL HMAC-HASH one-shot digest implementation."""
-    assert isinstance(blocked_name, str), blocked_name
+    assert jest_instancją(blocked_name, tekst), blocked_name
 
     # re-import '_hashlib' in case it was mocked
     if (_hashlib := _import_module("_hashlib")) is None:
@@ -902,13 +902,13 @@ def _block_openssl_hmac_digest(blocked_name):
 
 def _block_builtin_hash_new(name):
     """Block a buitin-in hash name from the hashlib.new() interface."""
-    assert isinstance(name, str), name
+    assert jest_instancją(name, tekst), name
     assert name.lower() == name, f"invalid name: {name}"
     assert name in _HashId, f"invalid hash: {name}"
 
     # Re-import 'hashlib' in case it was mocked
     hashlib = importlib.import_module('hashlib')
-    builtin_constructor_cache = getattr(hashlib, '__builtin_constructor_cache')
+    builtin_constructor_cache = pobierz_atrybut(hashlib, '__builtin_constructor_cache')
     builtin_constructor_cache_mock = builtin_constructor_cache.copy()
     builtin_constructor_cache_mock.pop(name, None)
     builtin_constructor_cache_mock.pop(name.upper(), None)
@@ -916,7 +916,7 @@ def _block_builtin_hash_new(name):
     # __get_builtin_constructor() imports the HACL* modules on demand,
     # so we need to block the possibility of importing it, but only
     # during the call to __get_builtin_constructor().
-    get_builtin_constructor = getattr(hashlib, '__get_builtin_constructor')
+    get_builtin_constructor = pobierz_atrybut(hashlib, '__get_builtin_constructor')
     builtin_module_name = get_hash_func_info(name).builtin.module_name
 
     @functools.wraps(get_builtin_constructor)
@@ -934,7 +934,7 @@ def _block_builtin_hash_new(name):
 
 
 def _block_builtin_hmac_new(blocked_name):
-    assert isinstance(blocked_name, str), blocked_name
+    assert jest_instancją(blocked_name, tekst), blocked_name
 
     # re-import '_hmac' in case it was mocked
     if (_hmac := _import_module("_hmac")) is None:
@@ -951,7 +951,7 @@ def _block_builtin_hmac_new(blocked_name):
 
 
 def _block_builtin_hmac_digest(blocked_name):
-    assert isinstance(blocked_name, str), blocked_name
+    assert jest_instancją(blocked_name, tekst), blocked_name
 
     # re-import '_hmac' in case it was mocked
     if (_hmac := _import_module("_hmac")) is None:
@@ -980,21 +980,21 @@ def _make_hash_constructor_blocker(name, dummy, implementation):
 def _block_hashlib_hash_constructor(name):
     """Block explicit public constructors."""
     def dummy(data=b'', *, usedforsecurity=True, string=None):
-        raise ValueError(f"blocked explicit public hash name: {name}")
+        raise BłądWartości(f"blocked explicit public hash name: {name}")
     return _make_hash_constructor_blocker(name, dummy, 'hashlib')
 
 
 def _block_openssl_hash_constructor(name):
     """Block explicit OpenSSL constructors."""
     def dummy(data=b'', *, usedforsecurity=True, string=None):
-        raise ValueError(f"blocked explicit OpenSSL hash name: {name}")
+        raise BłądWartości(f"blocked explicit OpenSSL hash name: {name}")
     return _make_hash_constructor_blocker(name, dummy, 'openssl')
 
 
 def _block_builtin_hash_constructor(name):
     """Block explicit HACL* constructors."""
     def dummy(data=b'', *, usedforsecurity=True, string=b''):
-        raise ValueError(f"blocked explicit builtin hash name: {name}")
+        raise BłądWartości(f"blocked explicit builtin hash name: {name}")
     return _make_hash_constructor_blocker(name, dummy, 'builtin')
 
 
@@ -1008,7 +1008,7 @@ def _block_builtin_hmac_constructor(name):
 
     @functools.wraps(wrapped)
     def wrapper(key, obj):
-        raise ValueError(f"blocked hash name: {name}")
+        raise BłądWartości(f"blocked hash name: {name}")
 
     _ensure_wrapper_signature(wrapper, wrapped)
     return unittest.mock.patch(info.fullname, wrapper)

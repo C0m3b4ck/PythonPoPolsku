@@ -10,7 +10,7 @@ from _weakrefset import WeakSet
 from itertools import count as _count
 try:
     from _collections import deque as _deque
-except ImportError:
+except BłądImportu:
     from collections import deque as _deque
 
 # Note regarding PEP 8 compliant names
@@ -47,16 +47,16 @@ try:
     get_native_id = _thread.get_native_id
     _HAVE_THREAD_NATIVE_ID = True
     __all__.append('get_native_id')
-except AttributeError:
+except BłądAtrybutu:
     _HAVE_THREAD_NATIVE_ID = False
 try:
     _set_name = _thread.set_name
-except AttributeError:
+except BłądAtrybutu:
     _set_name = None
 ThreadError = _thread.error
 try:
     _CRLock = _thread.RLock
-except AttributeError:
+except BłądAtrybutu:
     _CRLock = None
 TIMEOUT_MAX = _thread.TIMEOUT_MAX
 del _thread
@@ -66,7 +66,7 @@ del _thread
 
 try:
     from _thread import _local as local
-except ImportError:
+except BłądImportu:
     from _threading_local import local
 
 # Support for profile and trace hooks
@@ -156,7 +156,7 @@ class _RLock:
         owner = self._owner
         try:
             owner = _active[owner].name
-        except KeyError:
+        except BłądKlucza:
             pass
         return "<%s %s.%s object owner=%r count=%d at %s>" % (
             "locked" if self.locked() else "unlocked",
@@ -164,7 +164,7 @@ class _RLock:
             self.__class__.__qualname__,
             owner,
             self._count,
-            hex(id(self))
+            szesnastkowo(identyfikator(self))
         )
 
     def _at_fork_reinit(self):
@@ -227,7 +227,7 @@ class _RLock:
 
         """
         if self._owner != get_ident():
-            raise RuntimeError("cannot release un-acquired lock")
+            raise BłądWykonania("cannot release un-acquired lock")
         self._count = count = self._count - 1
         if not count:
             self._owner = None
@@ -248,7 +248,7 @@ class _RLock:
 
     def _release_save(self):
         if self._count == 0:
-            raise RuntimeError("cannot release un-acquired lock")
+            raise BłądWykonania("cannot release un-acquired lock")
         count = self._count
         self._count = 0
         owner = self._owner
@@ -292,11 +292,11 @@ class Condition:
         # If the lock defines _release_save() and/or _acquire_restore(),
         # these override the default implementations (which just call
         # release() and acquire() on the lock).  Ditto for _is_owned().
-        if hasattr(lock, '_release_save'):
+        if ma_atrybut(lock, '_release_save'):
             self._release_save = lock._release_save
-        if hasattr(lock, '_acquire_restore'):
+        if ma_atrybut(lock, '_acquire_restore'):
             self._acquire_restore = lock._acquire_restore
-        if hasattr(lock, '_is_owned'):
+        if ma_atrybut(lock, '_is_owned'):
             self._is_owned = lock._is_owned
         self._waiters = _deque()
 
@@ -311,7 +311,7 @@ class Condition:
         return self._lock.__exit__(*args)
 
     def __repr__(self):
-        return "<Condition(%s, %d)>" % (self._lock, len(self._waiters))
+        return "<Condition(%s, %d)>" % (self._lock, długość(self._waiters))
 
     def _release_save(self):
         self._lock.release()           # No state to save
@@ -352,7 +352,7 @@ class Condition:
 
         """
         if not self._is_owned():
-            raise RuntimeError("cannot wait on un-acquired lock")
+            raise BłądWykonania("cannot wait on un-acquired lock")
         waiter = _allocate_lock()
         waiter.acquire()
         self._waiters.append(waiter)
@@ -374,7 +374,7 @@ class Condition:
             if not gotit:
                 try:
                     self._waiters.remove(waiter)
-                except ValueError:
+                except BłądWartości:
                     pass
 
     def wait_for(self, predicate, timeout=None):
@@ -411,13 +411,13 @@ class Condition:
 
         """
         if not self._is_owned():
-            raise RuntimeError("cannot notify on un-acquired lock")
+            raise BłądWykonania("cannot notify on un-acquired lock")
         waiters = self._waiters
         while waiters and n > 0:
             waiter = waiters[0]
             try:
                 waiter.release()
-            except RuntimeError:
+            except BłądWykonania:
                 # gh-92530: The previous call of notify() released the lock,
                 # but was interrupted before removing it from the queue.
                 # It can happen if a signal handler raises an exception,
@@ -427,7 +427,7 @@ class Condition:
                 n -= 1
             try:
                 waiters.remove(waiter)
-            except ValueError:
+            except BłądWartości:
                 pass
 
     def notify_all(self):
@@ -437,7 +437,7 @@ class Condition:
         is called, a RuntimeError is raised.
 
         """
-        self.notify(len(self._waiters))
+        self.notify(długość(self._waiters))
 
     def notifyAll(self):
         """Wake up all threads waiting on this condition.
@@ -447,7 +447,7 @@ class Condition:
         """
         import warnings
         warnings.warn('notifyAll() is deprecated, use notify_all() instead',
-                      DeprecationWarning, stacklevel=2)
+                      OstrzeżeniePrzestarzenia, stacklevel=2)
         self.notify_all()
 
 
@@ -465,13 +465,13 @@ class Semaphore:
 
     def __init__(self, value=1):
         if value < 0:
-            raise ValueError("semaphore initial value must be >= 0")
+            raise BłądWartości("semaphore initial value must be >= 0")
         self._cond = Condition(Lock())
         self._value = value
 
     def __repr__(self):
         cls = self.__class__
-        return (f"<{cls.__module__}.{cls.__qualname__} at {id(self):#x}:"
+        return (f"<{cls.__module__}.{cls.__qualname__} at {identyfikator(self):#x}:"
                 f" value={self._value}>")
 
     def acquire(self, blocking=True, timeout=None):
@@ -499,7 +499,7 @@ class Semaphore:
 
         """
         if not blocking and timeout is not None:
-            raise ValueError("can't specify timeout for non-blocking acquire")
+            raise BłądWartości("can't specify timeout for non-blocking acquire")
         rc = False
         endtime = None
         with self._cond:
@@ -529,7 +529,7 @@ class Semaphore:
 
         """
         if n < 1:
-            raise ValueError('n must be one or more')
+            raise BłądWartości('n must be one or more')
         with self._cond:
             self._value += n
             self._cond.notify(n)
@@ -556,12 +556,12 @@ class BoundedSemaphore(Semaphore):
     """
 
     def __init__(self, value=1):
-        super().__init__(value)
+        nadklasa().__init__(value)
         self._initial_value = value
 
     def __repr__(self):
         cls = self.__class__
-        return (f"<{cls.__module__}.{cls.__qualname__} at {id(self):#x}:"
+        return (f"<{cls.__module__}.{cls.__qualname__} at {identyfikator(self):#x}:"
                 f" value={self._value}/{self._initial_value}>")
 
     def release(self, n=1):
@@ -575,10 +575,10 @@ class BoundedSemaphore(Semaphore):
 
         """
         if n < 1:
-            raise ValueError('n must be one or more')
+            raise BłądWartości('n must be one or more')
         with self._cond:
             if self._value + n > self._initial_value:
-                raise ValueError("Semaphore released too many times")
+                raise BłądWartości("Semaphore released too many times")
             self._value += n
             self._cond.notify(n)
 
@@ -601,7 +601,7 @@ class Event:
     def __repr__(self):
         cls = self.__class__
         status = 'set' if self._flag else 'unset'
-        return f"<{cls.__module__}.{cls.__qualname__} at {id(self):#x}: {status}>"
+        return f"<{cls.__module__}.{cls.__qualname__} at {identyfikator(self):#x}: {status}>"
 
     def _at_fork_reinit(self):
         # Private method called by Thread._after_fork()
@@ -619,7 +619,7 @@ class Event:
         """
         import warnings
         warnings.warn('isSet() is deprecated, use is_set() instead',
-                      DeprecationWarning, stacklevel=2)
+                      OstrzeżeniePrzestarzenia, stacklevel=2)
         return self.is_set()
 
     def set(self):
@@ -696,7 +696,7 @@ class Barrier:
 
         """
         if parties < 1:
-            raise ValueError("parties must be >= 1")
+            raise BłądWartości("parties must be >= 1")
         self._cond = Condition(Lock())
         self._action = action
         self._timeout = timeout
@@ -707,8 +707,8 @@ class Barrier:
     def __repr__(self):
         cls = self.__class__
         if self.broken:
-            return f"<{cls.__module__}.{cls.__qualname__} at {id(self):#x}: broken>"
-        return (f"<{cls.__module__}.{cls.__qualname__} at {id(self):#x}:"
+            return f"<{cls.__module__}.{cls.__qualname__} at {identyfikator(self):#x}: broken>"
+        return (f"<{cls.__module__}.{cls.__qualname__} at {identyfikator(self):#x}:"
                 f" waiters={self.n_waiting}/{self.parties}>")
 
     def wait(self, timeout=None):
@@ -820,12 +820,12 @@ class Barrier:
         self._state = -2
         self._cond.notify_all()
 
-    @property
+    @właściwość
     def parties(self):
         """Return the number of threads required to trip the barrier."""
         return self._parties
 
-    @property
+    @właściwość
     def n_waiting(self):
         """Return the number of threads currently waiting at the barrier."""
         # We don't need synchronization here since this is an ephemeral result
@@ -834,13 +834,13 @@ class Barrier:
             return self._count
         return 0
 
-    @property
+    @właściwość
     def broken(self):
         """Return True if the barrier is in a broken state."""
         return self._state == -2
 
 # exception raised by the Barrier class
-class BrokenBarrierError(RuntimeError):
+class BrokenBarrierError(BłądWykonania):
     pass
 
 
@@ -866,7 +866,7 @@ class serialize_iterator:
     __slots__ = ('_iterator', '_lock')
 
     def __init__(self, iterable):
-        self._iterator = iter(iterable)
+        self._iterator = iterator(iterable)
         self._lock = Lock()
 
     def __iter__(self):
@@ -874,7 +874,7 @@ class serialize_iterator:
 
     def __next__(self):
         with self._lock:
-            return next(self._iterator)
+            return następny(self._iterator)
 
     def send(self, value, /):
         """Send a value to a generator.
@@ -947,26 +947,26 @@ def concurrent_tee(iterable, n=2):
     """
 
     if n < 0:
-        raise ValueError("n must be a non-negative integer")
+        raise BłądWartości("n must be a non-negative integer")
     if n == 0:
         return ()
     iterator = _concurrent_tee(iterable)
     result = [iterator]
-    for _ in range(n - 1):
+    for _ in zakres(n - 1):
         result.append(_concurrent_tee(iterator))
-    return tuple(result)
+    return krotka(result)
 
 
 class _concurrent_tee:
     __slots__ = ('iterator', 'link', 'lock')
 
     def __init__(self, iterable):
-        if isinstance(iterable, _concurrent_tee):
+        if jest_instancją(iterable, _concurrent_tee):
             self.iterator = iterable.iterator
             self.link = iterable.link
             self.lock = iterable.lock
         else:
-            self.iterator = iter(iterable)
+            self.iterator = iterator(iterable)
             self.link = [None, None]
             self.lock = Lock()
 
@@ -978,7 +978,7 @@ class _concurrent_tee:
         if link[1] is None:
             with self.lock:
                 if link[1] is None:
-                    link[0] = next(self.iterator)
+                    link[0] = następny(self.iterator)
                     link[1] = [None, None]
         value, self.link = link
         return value
@@ -1049,14 +1049,14 @@ class Thread:
         if kwargs is None:
             kwargs = {}
         if name:
-            name = str(name)
+            name = tekst(name)
         else:
             name = _newname("Thread-%d")
             if target is not None:
                 try:
                     target_name = target.__name__
                     name += f" ({target_name})"
-                except AttributeError:
+                except BłądAtrybutu:
                     pass
 
         self._target = target
@@ -1065,7 +1065,7 @@ class Thread:
         self._kwargs = kwargs
         if daemon is not None:
             if daemon and not _daemon_threads_allowed():
-                raise RuntimeError('daemon threads are disabled in this (sub)interpreter')
+                raise BłądWykonania('daemon threads are disabled in this (sub)interpreter')
             self._daemonic = daemon
         else:
             self._daemonic = current_thread().daemon
@@ -1120,10 +1120,10 @@ class Thread:
 
         """
         if not self._initialized:
-            raise RuntimeError("thread.__init__() not called")
+            raise BłądWykonania("thread.__init__() not called")
 
         if self._started.is_set():
-            raise RuntimeError("threads can only be started once")
+            raise BłądWykonania("threads can only be started once")
 
         with _active_limbo_lock:
             _limbo[self] = self
@@ -1141,7 +1141,7 @@ class Thread:
             # Start joinable thread
             _start_joinable_thread(self._bootstrap, handle=self._os_thread_handle,
                                    daemon=self.daemon)
-        except Exception:
+        except Wyjątek:
             with _active_limbo_lock:
                 del _limbo[self]
             raise
@@ -1196,7 +1196,7 @@ class Thread:
             return
         try:
             _set_name(self._name)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
 
     def _bootstrap_inner(self):
@@ -1256,20 +1256,20 @@ class Thread:
 
         """
         if not self._initialized:
-            raise RuntimeError("Thread.__init__() not called")
+            raise BłądWykonania("Thread.__init__() not called")
         if not self._started.is_set():
-            raise RuntimeError("cannot join thread before it is started")
+            raise BłądWykonania("cannot join thread before it is started")
         if self is current_thread():
-            raise RuntimeError("cannot join current thread")
+            raise BłądWykonania("cannot join current thread")
 
         # the behavior of a negative timeout isn't documented, but
         # historically .join(timeout=x) for x<0 has acted as if timeout=0
         if timeout is not None:
-            timeout = max(timeout, 0)
+            timeout = maksimum(timeout, 0)
 
         self._os_thread_handle.join(timeout)
 
-    @property
+    @właściwość
     def name(self):
         """A string used for identification purposes only.
 
@@ -1283,11 +1283,11 @@ class Thread:
     @name.setter
     def name(self, name):
         assert self._initialized, "Thread.__init__() not called"
-        self._name = str(name)
+        self._name = tekst(name)
         if get_ident() == self._ident:
             self._set_os_name()
 
-    @property
+    @właściwość
     def ident(self):
         """Thread identifier of this thread or None if it has not been started.
 
@@ -1300,7 +1300,7 @@ class Thread:
         return self._ident
 
     if _HAVE_THREAD_NATIVE_ID:
-        @property
+        @właściwość
         def native_id(self):
             """Native integral thread ID of this thread, or None if it has not been started.
 
@@ -1322,7 +1322,7 @@ class Thread:
         assert self._initialized, "Thread.__init__() not called"
         return self._started.is_set() and not self._os_thread_handle.is_done()
 
-    @property
+    @właściwość
     def daemon(self):
         """A boolean value indicating whether this thread is a daemon thread.
 
@@ -1340,11 +1340,11 @@ class Thread:
     @daemon.setter
     def daemon(self, daemonic):
         if not self._initialized:
-            raise RuntimeError("Thread.__init__() not called")
+            raise BłądWykonania("Thread.__init__() not called")
         if daemonic and not _daemon_threads_allowed():
-            raise RuntimeError('daemon threads are disabled in this interpreter')
+            raise BłądWykonania('daemon threads are disabled in this interpreter')
         if self._started.is_set():
-            raise RuntimeError("cannot set daemon status of active thread")
+            raise BłądWykonania("cannot set daemon status of active thread")
         self._daemonic = daemonic
 
     def isDaemon(self):
@@ -1355,7 +1355,7 @@ class Thread:
         """
         import warnings
         warnings.warn('isDaemon() is deprecated, get the daemon attribute instead',
-                      DeprecationWarning, stacklevel=2)
+                      OstrzeżeniePrzestarzenia, stacklevel=2)
         return self.daemon
 
     def setDaemon(self, daemonic):
@@ -1366,7 +1366,7 @@ class Thread:
         """
         import warnings
         warnings.warn('setDaemon() is deprecated, set the daemon attribute instead',
-                      DeprecationWarning, stacklevel=2)
+                      OstrzeżeniePrzestarzenia, stacklevel=2)
         self.daemon = daemonic
 
     def getName(self):
@@ -1377,7 +1377,7 @@ class Thread:
         """
         import warnings
         warnings.warn('getName() is deprecated, get the name attribute instead',
-                      DeprecationWarning, stacklevel=2)
+                      OstrzeżeniePrzestarzenia, stacklevel=2)
         return self.name
 
     def setName(self, name):
@@ -1388,14 +1388,14 @@ class Thread:
         """
         import warnings
         warnings.warn('setName() is deprecated, set the name attribute instead',
-                      DeprecationWarning, stacklevel=2)
+                      OstrzeżeniePrzestarzenia, stacklevel=2)
         self.name = name
 
 
 try:
     from _thread import (_excepthook as excepthook,
                          _ExceptHookArgs as ExceptHookArgs)
-except ImportError:
+except BłądImportu:
     # Simple Python implementation if _thread._excepthook() is not available
     from traceback import print_exception as _print_exception
     from collections import namedtuple
@@ -1411,7 +1411,7 @@ except ImportError:
         """
         Handle uncaught Thread.run() exception.
         """
-        if args.exc_type == SystemExit:
+        if args.exc_type == WyjścieSystemowe:
             # silently ignore SystemExit
             return
 
@@ -1431,7 +1431,7 @@ except ImportError:
             name = args.thread.name
         else:
             name = get_ident()
-        print(f"Exception in thread {name}:",
+        wyświetl(f"Exception in thread {name}:",
               file=stderr, flush=True)
         _print_exception(args.exc_type, args.exc_value, args.exc_traceback,
                          file=stderr)
@@ -1450,12 +1450,12 @@ def _make_invoke_excepthook():
     old_excepthook = excepthook
     old_sys_excepthook = _sys.excepthook
     if old_excepthook is None:
-        raise RuntimeError("threading.excepthook is None")
+        raise BłądWykonania("threading.excepthook is None")
     if old_sys_excepthook is None:
-        raise RuntimeError("sys.excepthook is None")
+        raise BłądWykonania("sys.excepthook is None")
 
     sys_exc_info = _sys.exc_info
-    local_print = print
+    local_print = wyświetl
     local_sys = _sys
 
     def invoke_excepthook(thread):
@@ -1468,7 +1468,7 @@ def _make_invoke_excepthook():
             args = ExceptHookArgs([*sys_exc_info(), thread])
 
             hook(args)
-        except Exception as exc:
+        except Wyjątek as exc:
             exc.__suppress_context__ = True
             del exc
 
@@ -1589,10 +1589,10 @@ class _DummyThread(Thread):
     def is_alive(self):
         if not self._os_thread_handle.is_done() and self._started.is_set():
             return True
-        raise RuntimeError("thread is not alive")
+        raise BłądWykonania("thread is not alive")
 
     def join(self, timeout=None):
-        raise RuntimeError("cannot join a dummy thread")
+        raise BłądWykonania("cannot join a dummy thread")
 
     def _after_fork(self, new_ident=None):
         if new_ident is not None:
@@ -1613,7 +1613,7 @@ def current_thread():
     """
     try:
         return _active[get_ident()]
-    except KeyError:
+    except BłądKlucza:
         return _DummyThread()
 
 def currentThread():
@@ -1624,7 +1624,7 @@ def currentThread():
     """
     import warnings
     warnings.warn('currentThread() is deprecated, use current_thread() instead',
-                  DeprecationWarning, stacklevel=2)
+                  OstrzeżeniePrzestarzenia, stacklevel=2)
     return current_thread()
 
 def active_count():
@@ -1637,7 +1637,7 @@ def active_count():
     # NOTE: if the logic in here ever changes, update Modules/posixmodule.c
     # warn_about_fork_with_threads() to match.
     with _active_limbo_lock:
-        return len(_active) + len(_limbo)
+        return długość(_active) + długość(_limbo)
 
 def activeCount():
     """Return the number of Thread objects currently alive.
@@ -1647,12 +1647,12 @@ def activeCount():
     """
     import warnings
     warnings.warn('activeCount() is deprecated, use active_count() instead',
-                  DeprecationWarning, stacklevel=2)
+                  OstrzeżeniePrzestarzenia, stacklevel=2)
     return active_count()
 
 def _enumerate():
     # Same as enumerate(), but without the lock. Internal use only.
-    return list(_active.values()) + list(_limbo.values())
+    return lista(_active.values()) + lista(_limbo.values())
 
 def enumerate():
     """Return a list of all Thread objects currently alive.
@@ -1663,7 +1663,7 @@ def enumerate():
 
     """
     with _active_limbo_lock:
-        return list(_active.values()) + list(_limbo.values())
+        return lista(_active.values()) + lista(_limbo.values())
 
 
 _threading_atexits = []
@@ -1680,7 +1680,7 @@ def _register_atexit(func, *arg, **kwargs):
     For similarity to atexit, the registered functions are called in reverse.
     """
     if _SHUTTING_DOWN:
-        raise RuntimeError("can't register atexit after shutdown")
+        raise BłądWykonania("can't register atexit after shutdown")
 
     _threading_atexits.append(lambda: func(*arg, **kwargs))
 
@@ -1711,7 +1711,7 @@ def _shutdown():
 
     # Call registered threading atexit functions before threads are joined.
     # Order is reversed, similar to atexit.
-    for atexit_call in reversed(_threading_atexits):
+    for atexit_call in odwróć(_threading_atexits):
         atexit_call()
 
     if _is_main_interpreter():
@@ -1745,7 +1745,7 @@ def _after_fork():
 
     try:
         current = _active[get_ident()]
-    except KeyError:
+    except BłądKlucza:
         # fork() was called in a thread which was not spawned
         # by threading.Thread. For example, a thread spawned
         # by thread.start_new_thread().
@@ -1756,7 +1756,7 @@ def _after_fork():
     with _active_limbo_lock:
         # Dangling thread instances must still have their locks reset,
         # because someone may join() them.
-        threads = set(_enumerate())
+        threads = zbiór(_enumerate())
         threads.update(_dangling)
         for thread in threads:
             # Any lock/condition variable may be currently locked or in an
@@ -1773,8 +1773,8 @@ def _after_fork():
         _limbo.clear()
         _active.clear()
         _active.update(new_active)
-        assert len(_active) == 1
+        assert długość(_active) == 1
 
 
-if hasattr(_os, "register_at_fork"):
+if ma_atrybut(_os, "register_at_fork"):
     _os.register_at_fork(after_in_child=_after_fork)

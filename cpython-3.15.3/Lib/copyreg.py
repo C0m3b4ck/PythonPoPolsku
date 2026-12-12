@@ -10,8 +10,8 @@ __all__ = ["pickle", "constructor",
 dispatch_table = {}
 
 def pickle(ob_type, pickle_function, constructor_ob=None):
-    if not callable(pickle_function):
-        raise TypeError("reduction functions must be callable")
+    if not wywoływalny(pickle_function):
+        raise BłądTypu("reduction functions must be callable")
     dispatch_table[ob_type] = pickle_function
 
     # The constructor_ob function is a vestige of safe for unpickling.
@@ -20,40 +20,40 @@ def pickle(ob_type, pickle_function, constructor_ob=None):
         constructor(constructor_ob)
 
 def constructor(object):
-    if not callable(object):
-        raise TypeError("constructors must be callable")
+    if not wywoływalny(object):
+        raise BłądTypu("constructors must be callable")
 
 # Example: provide pickling support for complex numbers.
 
 def pickle_complex(c):
-    return complex, (c.real, c.imag)
+    return liczba_zespolona, (c.real, c.imag)
 
-pickle(complex, pickle_complex, complex)
+pickle(liczba_zespolona, pickle_complex, liczba_zespolona)
 
 def pickle_union(obj):
     import typing, operator
     return operator.getitem, (typing.Union, obj.__args__)
 
-pickle(type(int | str), pickle_union)
+pickle(rodzaj(liczba_całkowita | tekst), pickle_union)
 
 def pickle_super(obj):
-    return super, (obj.__thisclass__, obj.__self__)
+    return nadklasa, (obj.__thisclass__, obj.__self__)
 
-pickle(super, pickle_super)
+pickle(nadklasa, pickle_super)
 
 # Support for pickling new-style objects
 
 def _reconstructor(cls, base, state):
-    if base is object:
-        obj = object.__new__(cls)
+    if base is obiekt:
+        obj = obiekt.__new__(cls)
     else:
         obj = base.__new__(cls, state)
-        if base.__init__ != object.__init__:
+        if base.__init__ != obiekt.__init__:
             base.__init__(obj, state)
     return obj
 
 _HEAPTYPE = 1<<9
-_new_type = type(int.__new__)
+_new_type = rodzaj(liczba_całkowita.__new__)
 
 # Python code for object.__reduce_ex__ for protocols 0 and 1
 
@@ -61,36 +61,36 @@ def _reduce_ex(self, proto):
     assert proto < 2
     cls = self.__class__
     for base in cls.__mro__:
-        if hasattr(base, '__flags__') and not base.__flags__ & _HEAPTYPE:
+        if ma_atrybut(base, '__flags__') and not base.__flags__ & _HEAPTYPE:
             break
         new = base.__new__
-        if isinstance(new, _new_type) and new.__self__ is base:
+        if jest_instancją(new, _new_type) and new.__self__ is base:
             break
     else:
-        base = object # not really reachable
-    if base is object:
+        base = obiekt # not really reachable
+    if base is obiekt:
         state = None
     else:
         if base is cls:
-            raise TypeError(f"cannot pickle {cls.__name__!r} object")
+            raise BłądTypu(f"cannot pickle {cls.__name__!r} object")
         state = base(self)
     args = (cls, base, state)
     try:
         getstate = self.__getstate__
-    except AttributeError:
-        if getattr(self, "__slots__", None):
-            raise TypeError(f"cannot pickle {cls.__name__!r} object: "
+    except BłądAtrybutu:
+        if pobierz_atrybut(self, "__slots__", None):
+            raise BłądTypu(f"cannot pickle {cls.__name__!r} object: "
                             f"a class that defines __slots__ without "
                             f"defining __getstate__ cannot be pickled "
                             f"with protocol {proto}") from None
         try:
             dict = self.__dict__
-        except AttributeError:
+        except BłądAtrybutu:
             dict = None
     else:
-        if (type(self).__getstate__ is object.__getstate__ and
-            getattr(self, "__slots__", None)):
-            raise TypeError("a class that defines __slots__ without "
+        if (rodzaj(self).__getstate__ is obiekt.__getstate__ and
+            pobierz_atrybut(self, "__slots__", None)):
+            raise BłądTypu("a class that defines __slots__ without "
                             "defining __getstate__ cannot be pickled")
         dict = getstate()
     if dict:
@@ -127,7 +127,7 @@ def _slotnames(cls):
 
     # Not cached -- calculate the value
     names = []
-    if not hasattr(cls, "__slots__"):
+    if not ma_atrybut(cls, "__slots__"):
         # This class has no slots
         pass
     else:
@@ -136,7 +136,7 @@ def _slotnames(cls):
             if "__slots__" in c.__dict__:
                 slots = c.__dict__['__slots__']
                 # if class has a single slot, it can be given as a string
-                if isinstance(slots, str):
+                if jest_instancją(slots, tekst):
                     slots = (slots,)
                 for name in slots:
                     # special descriptors
@@ -177,18 +177,18 @@ _extension_cache = {}                   # code -> object
 
 def add_extension(module, name, code):
     """Register an extension code."""
-    code = int(code)
+    code = liczba_całkowita(code)
     if not 1 <= code <= 0x7fffffff:
-        raise ValueError("code out of range")
+        raise BłądWartości("code out of range")
     key = (module, name)
     if (_extension_registry.get(key) == code and
         _inverted_registry.get(code) == key):
         return # Redundant registrations are benign
     if key in _extension_registry:
-        raise ValueError("key %s is already registered with code %s" %
+        raise BłądWartości("key %s is already registered with code %s" %
                          (key, _extension_registry[key]))
     if code in _inverted_registry:
-        raise ValueError("code %s is already in use for key %s" %
+        raise BłądWartości("code %s is already in use for key %s" %
                          (code, _inverted_registry[code]))
     _extension_registry[key] = code
     _inverted_registry[code] = key
@@ -198,7 +198,7 @@ def remove_extension(module, name, code):
     key = (module, name)
     if (_extension_registry.get(key) != code or
         _inverted_registry.get(code) != key):
-        raise ValueError("key %s is not registered with code %s" %
+        raise BłądWartości("key %s is not registered with code %s" %
                          (key, code))
     del _extension_registry[key]
     del _inverted_registry[code]

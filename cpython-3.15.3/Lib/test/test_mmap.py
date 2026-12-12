@@ -43,14 +43,14 @@ class MmapTests(unittest.TestCase):
     def tearDown(self):
         try:
             os.unlink(TESTFN)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
 
     def test_basic(self):
         # Test mmap module on Unix systems and Windows
 
         # Create a file to be mmap'ed.
-        f = open(TESTFN, 'bw+')
+        f = otwórz(TESTFN, 'bw+')
         try:
             # Write 2 pages worth of data to the file
             f.write(b'\0'* PAGESIZE)
@@ -64,17 +64,17 @@ class MmapTests(unittest.TestCase):
 
         # Simple sanity checks
 
-        tp = str(type(m))  # SF bug 128713:  segfaulted on Linux
+        tp = tekst(rodzaj(m))  # SF bug 128713:  segfaulted on Linux
         self.assertEqual(m.find(b'foo'), PAGESIZE)
 
-        self.assertEqual(len(m), 2*PAGESIZE)
+        self.assertEqual(długość(m), 2*PAGESIZE)
 
         self.assertEqual(m[0], 0)
         self.assertEqual(m[0:3], b'\0\0\0')
 
         # Shouldn't crash on boundary (Issue #5292)
-        self.assertRaises(IndexError, m.__getitem__, len(m))
-        self.assertRaises(IndexError, m.__setitem__, len(m), 0)
+        self.assertRaises(BłądIndeksu, m.__getitem__, długość(m))
+        self.assertRaises(BłądIndeksu, m.__setitem__, długość(m), 0)
 
         # Modify the file's content
         m[0] = b'3'[0]
@@ -104,22 +104,22 @@ class MmapTests(unittest.TestCase):
         self.assertEqual(m.tell(), 0)
         self.assertEqual(m.seek(42, 1), 42)
         self.assertEqual(m.tell(), 42)
-        self.assertEqual(m.seek(0, 2), len(m))
-        self.assertEqual(m.tell(), len(m))
+        self.assertEqual(m.seek(0, 2), długość(m))
+        self.assertEqual(m.tell(), długość(m))
 
         # Try to seek to negative position...
-        self.assertRaises(ValueError, m.seek, -1)
+        self.assertRaises(BłądWartości, m.seek, -1)
 
         # Try to seek beyond end of mmap...
-        self.assertRaises(ValueError, m.seek, 1, 2)
+        self.assertRaises(BłądWartości, m.seek, 1, 2)
 
         # Try to seek to negative position...
-        self.assertRaises(ValueError, m.seek, -len(m)-1, 2)
+        self.assertRaises(BłądWartości, m.seek, -długość(m)-1, 2)
 
-    @unittest.skipUnless(hasattr(mmap.mmap, 'resize'), 'requires mmap.resize')
+    @unittest.skipUnless(ma_atrybut(mmap.mmap, 'resize'), 'requires mmap.resize')
     def test_resize(self):
         # Create a file to be mmap'ed.
-        with open(TESTFN, 'bw+') as f:
+        with otwórz(TESTFN, 'bw+') as f:
             # Write 2 pages worth of data to the file
             f.write(b'\0'* 2 * PAGESIZE)
             f.flush()
@@ -128,13 +128,13 @@ class MmapTests(unittest.TestCase):
 
         # Try resizing map
         m.resize(512)
-        self.assertEqual(len(m), 512)
+        self.assertEqual(długość(m), 512)
         # Check that we can no longer seek beyond the new size.
-        self.assertRaises(ValueError, m.seek, 513, 0)
+        self.assertRaises(BłądWartości, m.seek, 513, 0)
 
         # Check that the underlying file is truncated too
         # (bug #728515)
-        with open(TESTFN, 'rb') as f:
+        with otwórz(TESTFN, 'rb') as f:
             f.seek(0, 2)
             self.assertEqual(f.tell(), 512)
         self.assertEqual(m.size(), 512)
@@ -142,16 +142,16 @@ class MmapTests(unittest.TestCase):
     def test_access_parameter(self):
         # Test for "access" keyword parameter
         mapsize = 10
-        with open(TESTFN, "wb") as fp:
+        with otwórz(TESTFN, "wb") as fp:
             fp.write(b"a"*mapsize)
-        with open(TESTFN, "rb") as f:
+        with otwórz(TESTFN, "rb") as f:
             m = mmap.mmap(f.fileno(), mapsize, access=mmap.ACCESS_READ)
             self.assertEqual(m[:], b'a'*mapsize, "Readonly memory map data incorrect.")
 
             # Ensuring that readonly mmap can't be slice assigned
             try:
                 m[:] = b'b'*mapsize
-            except TypeError:
+            except BłądTypu:
                 pass
             else:
                 self.fail("Able to write to readonly memory map")
@@ -159,7 +159,7 @@ class MmapTests(unittest.TestCase):
             # Ensuring that readonly mmap can't be item assigned
             try:
                 m[0] = b'b'
-            except TypeError:
+            except BłądTypu:
                 pass
             else:
                 self.fail("Able to write to readonly memory map")
@@ -168,7 +168,7 @@ class MmapTests(unittest.TestCase):
             try:
                 m.seek(0, 0)
                 m.write(b'abc')
-            except TypeError:
+            except BłądTypu:
                 pass
             else:
                 self.fail("Able to write to readonly memory map")
@@ -177,24 +177,24 @@ class MmapTests(unittest.TestCase):
             try:
                 m.seek(0, 0)
                 m.write_byte(b'd')
-            except TypeError:
+            except BłądTypu:
                 pass
             else:
                 self.fail("Able to write to readonly memory map")
 
-            if hasattr(m, 'resize'):
+            if ma_atrybut(m, 'resize'):
                 # Ensuring that readonly mmap can't be resized
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     m.resize(2 * mapsize)
-            with open(TESTFN, "rb") as fp:
+            with otwórz(TESTFN, "rb") as fp:
                 self.assertEqual(fp.read(), b'a'*mapsize,
                                  "Readonly memory map data file was modified")
 
         # Opening mmap with size too big
-        with open(TESTFN, "r+b") as f:
+        with otwórz(TESTFN, "r+b") as f:
             try:
                 m = mmap.mmap(f.fileno(), mapsize+1)
-            except ValueError:
+            except BłądWartości:
                 # we do not expect a ValueError on Windows
                 # CAUTION:  This also changes the size of the file on disk, and
                 # later tests assume that the length hasn't changed.  We need to
@@ -208,11 +208,11 @@ class MmapTests(unittest.TestCase):
                 m.close()
             if sys.platform.startswith('win'):
                 # Repair damage from the resizing test.
-                with open(TESTFN, 'r+b') as f:
+                with otwórz(TESTFN, 'r+b') as f:
                     f.truncate(mapsize)
 
         # Opening mmap with access=ACCESS_WRITE
-        with open(TESTFN, "r+b") as f:
+        with otwórz(TESTFN, "r+b") as f:
             m = mmap.mmap(f.fileno(), mapsize, access=mmap.ACCESS_WRITE)
             # Modifying write-through memory map
             m[:] = b'c'*mapsize
@@ -220,83 +220,83 @@ class MmapTests(unittest.TestCase):
                    "Write-through memory map memory not updated properly.")
             m.flush()
             m.close()
-        with open(TESTFN, 'rb') as f:
+        with otwórz(TESTFN, 'rb') as f:
             stuff = f.read()
         self.assertEqual(stuff, b'c'*mapsize,
                "Write-through memory map data file not updated properly.")
 
         # Opening mmap with access=ACCESS_COPY
-        with open(TESTFN, "r+b") as f:
+        with otwórz(TESTFN, "r+b") as f:
             m = mmap.mmap(f.fileno(), mapsize, access=mmap.ACCESS_COPY)
             # Modifying copy-on-write memory map
             m[:] = b'd'*mapsize
             self.assertEqual(m[:], b'd' * mapsize,
                              "Copy-on-write memory map data not written correctly.")
             m.flush()
-            with open(TESTFN, "rb") as fp:
+            with otwórz(TESTFN, "rb") as fp:
                 self.assertEqual(fp.read(), b'c'*mapsize,
                                  "Copy-on-write test data file should not be modified.")
-            if hasattr(m, 'resize'):
+            if ma_atrybut(m, 'resize'):
                 # Ensuring copy-on-write maps cannot be resized
-                self.assertRaises(TypeError, m.resize, 2 * mapsize)
+                self.assertRaises(BłądTypu, m.resize, 2 * mapsize)
             m.close()
 
         # Ensuring invalid access parameter raises exception
-        with open(TESTFN, "r+b") as f:
-            self.assertRaises(ValueError, mmap.mmap, f.fileno(), mapsize, access=4)
+        with otwórz(TESTFN, "r+b") as f:
+            self.assertRaises(BłądWartości, mmap.mmap, f.fileno(), mapsize, access=4)
 
         if os.name == "posix":
             # Try incompatible flags, prot and access parameters.
-            with open(TESTFN, "r+b") as f:
-                self.assertRaises(ValueError, mmap.mmap, f.fileno(), mapsize,
+            with otwórz(TESTFN, "r+b") as f:
+                self.assertRaises(BłądWartości, mmap.mmap, f.fileno(), mapsize,
                                   flags=mmap.MAP_PRIVATE,
                                   prot=mmap.PROT_READ, access=mmap.ACCESS_WRITE)
 
             # Try writing with PROT_EXEC and without PROT_WRITE
-            prot = mmap.PROT_READ | getattr(mmap, 'PROT_EXEC', 0)
-            with open(TESTFN, "r+b") as f:
+            prot = mmap.PROT_READ | pobierz_atrybut(mmap, 'PROT_EXEC', 0)
+            with otwórz(TESTFN, "r+b") as f:
                 try:
                     m = mmap.mmap(f.fileno(), mapsize, prot=prot)
-                except PermissionError:
+                except BłądUprawnień:
                     # on macOS 14, PROT_READ | PROT_EXEC is not allowed
                     pass
                 else:
-                    self.assertRaises(TypeError, m.write, b"abcdef")
-                    self.assertRaises(TypeError, m.write_byte, 0)
+                    self.assertRaises(BłądTypu, m.write, b"abcdef")
+                    self.assertRaises(BłądTypu, m.write_byte, 0)
                     m.close()
 
     @support.subTests('close_original_fd', (True, False))
     def test_trackfd_parameter(self, close_original_fd):
         size = 64
-        with open(TESTFN, "wb") as f:
+        with otwórz(TESTFN, "wb") as f:
             f.write(b"a"*size)
-        with open(TESTFN, "r+b") as f:
+        with otwórz(TESTFN, "r+b") as f:
             with mmap.mmap(f.fileno(), size, trackfd=False) as m:
                 if close_original_fd:
                     f.close()
-                self.assertEqual(len(m), size)
-                with self.assertRaises(ValueError):
+                self.assertEqual(długość(m), size)
+                with self.assertRaises(BłądWartości):
                     m.size()
-                if hasattr(m, 'resize'):
-                    with self.assertRaises(ValueError):
+                if ma_atrybut(m, 'resize'):
+                    with self.assertRaises(BłądWartości):
                         m.resize(size * 2)
-                    with self.assertRaises(ValueError):
+                    with self.assertRaises(BłądWartości):
                         m.resize(size // 2)
                 self.assertIs(m.closed, False)
 
                 # Smoke-test other API
-                m.write_byte(ord('X'))
-                m[2] = ord('Y')
+                m.write_byte(kod_znaku('X'))
+                m[2] = kod_znaku('Y')
                 m.flush()
-                with open(TESTFN, "rb") as f:
+                with otwórz(TESTFN, "rb") as f:
                     self.assertEqual(f.read(4), b'XaYa')
                 self.assertEqual(m.tell(), 1)
                 m.seek(0)
                 self.assertEqual(m.tell(), 0)
-                self.assertEqual(m.read_byte(), ord('X'))
+                self.assertEqual(m.read_byte(), kod_znaku('X'))
 
                 if os.name == 'nt' and not close_original_fd:
-                    self.assertRaises(PermissionError, os.rename, TESTFN, TESTFN+'1')
+                    self.assertRaises(BłądUprawnień, os.rename, TESTFN, TESTFN+'1')
                 else:
                     os.rename(TESTFN, TESTFN+'1')
                     os.rename(TESTFN+'1', TESTFN)
@@ -307,32 +307,32 @@ class MmapTests(unittest.TestCase):
     def test_trackfd_neg1(self):
         size = 64
         with mmap.mmap(-1, size, trackfd=False) as m:
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 m.size()
-            if hasattr(m, 'resize'):
-                with self.assertRaises(ValueError):
+            if ma_atrybut(m, 'resize'):
+                with self.assertRaises(BłądWartości):
                     m.resize(size // 2)
-            self.assertEqual(len(m), size)
-            m[0] = ord('a')
-            assert m[0] == ord('a')
+            self.assertEqual(długość(m), size)
+            m[0] = kod_znaku('a')
+            assert m[0] == kod_znaku('a')
 
     def test_bad_file_desc(self):
         # Try opening a bad file descriptor...
-        self.assertRaises(OSError, mmap.mmap, -2, 4096)
+        self.assertRaises(BłądSystemuOperacyjnego, mmap.mmap, -2, 4096)
 
     def test_tougher_find(self):
         # Do a tougher .find() test.  SF bug 515943 pointed out that, in 2.2,
         # searching for data with embedded \0 bytes didn't work.
-        with open(TESTFN, 'wb+') as f:
+        with otwórz(TESTFN, 'wb+') as f:
 
             data = b'aabaac\x00deef\x00\x00aa\x00'
-            n = len(data)
+            n = długość(data)
             f.write(data)
             f.flush()
             m = mmap.mmap(f.fileno(), n)
 
-        for start in range(n+1):
-            for finish in range(start, n+1):
+        for start in zakres(n+1):
+            for finish in zakres(start, n+1):
                 slice = data[start : finish]
                 self.assertEqual(m.find(slice), data.find(slice))
                 self.assertEqual(m.find(slice + b'x'), -1)
@@ -340,9 +340,9 @@ class MmapTests(unittest.TestCase):
 
     def test_find_end(self):
         # test the new 'end' parameter works as expected
-        with open(TESTFN, 'wb+') as f:
+        with otwórz(TESTFN, 'wb+') as f:
             data = b'one two ones'
-            n = len(data)
+            n = długość(data)
             f.write(data)
             f.flush()
             m = mmap.mmap(f.fileno(), n)
@@ -353,12 +353,12 @@ class MmapTests(unittest.TestCase):
         self.assertEqual(m.find(b'one', 1), 8)
         self.assertEqual(m.find(b'one', 1, -1), 8)
         self.assertEqual(m.find(b'one', 1, -2), -1)
-        self.assertEqual(m.find(bytearray(b'one')), 0)
+        self.assertEqual(m.find(tablica_bajtów(b'one')), 0)
         self.assertEqual(m.find(b'', n + 1), -1)
         self.assertEqual(m.rfind(b'', n + 1), -1)
 
-        for i in range(-n-1, n+1):
-            for j in range(-n-1, n+1):
+        for i in zakres(-n-1, n+1):
+            for j in zakres(-n-1, n+1):
                 for p in [b"o", b"on", b"two", b"ones", b"s"]:
                     expected = data.find(p, i, j)
                     self.assertEqual(m.find(p, i, j), expected, (p, i, j))
@@ -369,9 +369,9 @@ class MmapTests(unittest.TestCase):
             PAGESIZE = mmap.PAGESIZE
             PROT_NONE = 0
             PROT_READ = mmap.PROT_READ
-        except AttributeError as e:
+        except BłądAtrybutu as e:
             raise unittest.SkipTest("mmap flags unavailable") from e
-        for i in range(0, 2049):
+        for i in zakres(0, 2049):
             with mmap.mmap(-1, PAGESIZE * (i + 1),
                            flags=flags, prot=PROT_NONE) as guard:
                 with mmap.mmap(-1, PAGESIZE * (i + 2048),
@@ -381,9 +381,9 @@ class MmapTests(unittest.TestCase):
 
     def test_rfind(self):
         # test the new 'end' parameter works as expected
-        with open(TESTFN, 'wb+') as f:
+        with otwórz(TESTFN, 'wb+') as f:
             data = b'one two ones'
-            n = len(data)
+            n = długość(data)
             f.write(data)
             f.flush()
             m = mmap.mmap(f.fileno(), n)
@@ -394,27 +394,27 @@ class MmapTests(unittest.TestCase):
         self.assertEqual(m.rfind(b'one', 0, -2), 0)
         self.assertEqual(m.rfind(b'one', 1, -1), 8)
         self.assertEqual(m.rfind(b'one', 1, -2), -1)
-        self.assertEqual(m.rfind(bytearray(b'one')), 8)
+        self.assertEqual(m.rfind(tablica_bajtów(b'one')), 8)
 
 
     def test_double_close(self):
         # make sure a double close doesn't crash on Solaris (Bug# 665913)
-        with open(TESTFN, 'wb+') as f:
+        with otwórz(TESTFN, 'wb+') as f:
             f.write(2**16 * b'a') # Arbitrary character
 
-        with open(TESTFN, 'rb') as f:
+        with otwórz(TESTFN, 'rb') as f:
             mf = mmap.mmap(f.fileno(), 2**16, access=mmap.ACCESS_READ)
             mf.close()
             mf.close()
 
     def test_entire_file(self):
         # test mapping of entire file by passing 0 for map length
-        with open(TESTFN, "wb+") as f:
+        with otwórz(TESTFN, "wb+") as f:
             f.write(2**16 * b'm') # Arbitrary character
 
-        with open(TESTFN, "rb+") as f, \
+        with otwórz(TESTFN, "rb+") as f, \
              mmap.mmap(f.fileno(), 0) as mf:
-            self.assertEqual(len(mf), 2**16, "Map size should equal file size.")
+            self.assertEqual(długość(mf), 2**16, "Map size should equal file size.")
             self.assertEqual(mf.read(2**16), 2**16 * b"m")
 
     def test_length_0_offset(self):
@@ -422,26 +422,26 @@ class MmapTests(unittest.TestCase):
         # map length with an offset doesn't cause a segfault.
         # NOTE: allocation granularity is currently 65536 under Win64,
         # and therefore the minimum offset alignment.
-        with open(TESTFN, "wb") as f:
+        with otwórz(TESTFN, "wb") as f:
             f.write((65536 * 2) * b'm') # Arbitrary character
 
-        with open(TESTFN, "rb") as f:
+        with otwórz(TESTFN, "rb") as f:
             with mmap.mmap(f.fileno(), 0, offset=65536, access=mmap.ACCESS_READ) as mf:
-                self.assertRaises(IndexError, mf.__getitem__, 80000)
+                self.assertRaises(BłądIndeksu, mf.__getitem__, 80000)
 
     def test_length_0_large_offset(self):
         # Issue #10959: test mapping of a file by passing 0 for
         # map length with a large offset doesn't cause a segfault.
-        with open(TESTFN, "wb") as f:
+        with otwórz(TESTFN, "wb") as f:
             f.write(115699 * b'm') # Arbitrary character
 
-        with open(TESTFN, "w+b") as f:
-            self.assertRaises(ValueError, mmap.mmap, f.fileno(), 0,
+        with otwórz(TESTFN, "w+b") as f:
+            self.assertRaises(BłądWartości, mmap.mmap, f.fileno(), 0,
                               offset=2147418112)
 
     def test_move(self):
         # make move works everywhere (64-bit format problem earlier)
-        with open(TESTFN, 'wb+') as f:
+        with otwórz(TESTFN, 'wb+') as f:
 
             f.write(b"ABCDEabcde") # Arbitrary character
             f.flush()
@@ -453,11 +453,11 @@ class MmapTests(unittest.TestCase):
 
         # more excessive test
         data = b"0123456789"
-        for dest in range(len(data)):
-            for src in range(len(data)):
-                for count in range(len(data) - max(dest, src)):
+        for dest in zakres(długość(data)):
+            for src in zakres(długość(data)):
+                for count in zakres(długość(data) - maksimum(dest, src)):
                     expected = data[:dest] + data[src:src+count] + data[dest+count:]
-                    m = mmap.mmap(-1, len(data))
+                    m = mmap.mmap(-1, długość(data))
                     m[:] = data
                     m.move(dest, src, count)
                     self.assertEqual(m[:], expected)
@@ -469,31 +469,31 @@ class MmapTests(unittest.TestCase):
         for source, dest, size in itertools.product(offsets, offsets, offsets):
             try:
                 m.move(source, dest, size)
-            except ValueError:
+            except BłądWartości:
                 pass
 
         offsets = [(-1, -1, -1), (-1, -1, 0), (-1, 0, -1), (0, -1, -1),
                    (-1, 0, 0), (0, -1, 0), (0, 0, -1)]
         for source, dest, size in offsets:
-            self.assertRaises(ValueError, m.move, source, dest, size)
+            self.assertRaises(BłądWartości, m.move, source, dest, size)
 
         m.close()
 
         m = mmap.mmap(-1, 1) # single byte
-        self.assertRaises(ValueError, m.move, 0, 0, 2)
-        self.assertRaises(ValueError, m.move, 1, 0, 1)
-        self.assertRaises(ValueError, m.move, 0, 1, 1)
+        self.assertRaises(BłądWartości, m.move, 0, 0, 2)
+        self.assertRaises(BłądWartości, m.move, 1, 0, 1)
+        self.assertRaises(BłądWartości, m.move, 0, 1, 1)
         m.move(0, 0, 1)
         m.move(0, 0, 0)
 
     def test_anonymous(self):
         # anonymous mmap.mmap(-1, PAGE)
         m = mmap.mmap(-1, PAGESIZE)
-        for x in range(PAGESIZE):
+        for x in zakres(PAGESIZE):
             self.assertEqual(m[x], 0,
                              "anonymously mmap'ed contents should be zero")
 
-        for x in range(PAGESIZE):
+        for x in zakres(PAGESIZE):
             b = x & 0xff
             m[x] = b
             self.assertEqual(m[x], b)
@@ -504,34 +504,34 @@ class MmapTests(unittest.TestCase):
         self.addCleanup(m.close)
 
         # With no parameters, or None or a negative argument, reads all
-        m.write(bytes(range(16)))
+        m.write(bajty(zakres(16)))
         m.seek(0)
-        self.assertEqual(m.read(), bytes(range(16)))
+        self.assertEqual(m.read(), bajty(zakres(16)))
         m.seek(8)
-        self.assertEqual(m.read(), bytes(range(8, 16)))
+        self.assertEqual(m.read(), bajty(zakres(8, 16)))
         m.seek(16)
         self.assertEqual(m.read(), b'')
         m.seek(3)
-        self.assertEqual(m.read(None), bytes(range(3, 16)))
+        self.assertEqual(m.read(None), bajty(zakres(3, 16)))
         m.seek(4)
-        self.assertEqual(m.read(-1), bytes(range(4, 16)))
+        self.assertEqual(m.read(-1), bajty(zakres(4, 16)))
         m.seek(5)
-        self.assertEqual(m.read(-2), bytes(range(5, 16)))
+        self.assertEqual(m.read(-2), bajty(zakres(5, 16)))
         m.seek(9)
-        self.assertEqual(m.read(-42), bytes(range(9, 16)))
+        self.assertEqual(m.read(-42), bajty(zakres(9, 16)))
 
     def test_read_invalid_arg(self):
         m = mmap.mmap(-1, 16)
         self.addCleanup(m.close)
 
-        self.assertRaises(TypeError, m.read, 'foo')
-        self.assertRaises(TypeError, m.read, 5.5)
-        self.assertRaises(TypeError, m.read, [1, 2, 3])
+        self.assertRaises(BłądTypu, m.read, 'foo')
+        self.assertRaises(BłądTypu, m.read, 5.5)
+        self.assertRaises(BłądTypu, m.read, [1, 2, 3])
 
     def test_extended_getslice(self):
         # Test extended slicing by comparing with list slicing.
-        s = bytes(reversed(range(256)))
-        m = mmap.mmap(-1, len(s))
+        s = bajty(odwróć(zakres(256)))
+        m = mmap.mmap(-1, długość(s))
         m[:] = s
         self.assertEqual(m[:], s)
         indices = (0, None, 1, 3, 19, 300, sys.maxsize, -1, -2, -31, -300)
@@ -544,8 +544,8 @@ class MmapTests(unittest.TestCase):
 
     def test_extended_set_del_slice(self):
         # Test extended slicing by comparing with list slicing.
-        s = bytes(reversed(range(256)))
-        m = mmap.mmap(-1, len(s))
+        s = bajty(odwróć(zakres(256)))
+        m = mmap.mmap(-1, długość(s))
         indices = (0, None, 1, 3, 19, 300, sys.maxsize, -1, -2, -31, -300)
         for start in indices:
             for stop in indices:
@@ -553,14 +553,14 @@ class MmapTests(unittest.TestCase):
                 for step in indices[1:]:
                     m[:] = s
                     self.assertEqual(m[:], s)
-                    L = list(s)
+                    L = lista(s)
                     # Make sure we have a slice of exactly the right length,
                     # but with different data.
                     data = L[start:stop:step]
-                    data = bytes(reversed(data))
+                    data = bajty(odwróć(data))
                     L[start:stop:step] = data
                     m[start:stop:step] = data
-                    self.assertEqual(m[:], bytes(L))
+                    self.assertEqual(m[:], bajty(L))
 
     def make_mmap_file (self, f, halfsize):
         # Write 2 pages worth of data to the file
@@ -571,16 +571,16 @@ class MmapTests(unittest.TestCase):
         return mmap.mmap (f.fileno(), 0)
 
     def test_empty_file (self):
-        f = open (TESTFN, 'w+b')
+        f = otwórz (TESTFN, 'w+b')
         f.close()
-        with open(TESTFN, "rb") as f :
-            self.assertRaisesRegex(ValueError,
+        with otwórz(TESTFN, "rb") as f :
+            self.assertRaisesRegex(BłądWartości,
                                    "cannot mmap an empty file",
                                    mmap.mmap, f.fileno(), 0,
                                    access=mmap.ACCESS_READ)
 
     def test_offset (self):
-        f = open (TESTFN, 'w+b')
+        f = otwórz (TESTFN, 'w+b')
 
         try: # unlink TESTFN no matter what
             halfsize = mmap.ALLOCATIONGRANULARITY
@@ -590,34 +590,34 @@ class MmapTests(unittest.TestCase):
 
             mapsize = halfsize * 2
             # Try invalid offset
-            f = open(TESTFN, "r+b")
+            f = otwórz(TESTFN, "r+b")
             for offset in [-2, -1, None]:
                 try:
                     m = mmap.mmap(f.fileno(), mapsize, offset=offset)
                     self.assertEqual(0, 1)
-                except (ValueError, TypeError, OverflowError):
+                except (BłądWartości, BłądTypu, BłądPrzepełnienia):
                     pass
                 else:
                     self.assertEqual(0, 0)
             f.close()
 
             # Try valid offset, hopefully 8192 works on all OSes
-            f = open(TESTFN, "r+b")
+            f = otwórz(TESTFN, "r+b")
             m = mmap.mmap(f.fileno(), mapsize - halfsize, offset=halfsize)
             self.assertEqual(m[0:3], b'foo')
             f.close()
 
-            if hasattr(m, 'resize'):
+            if ma_atrybut(m, 'resize'):
                 # Try resizing map
                 m.resize(512)
-                self.assertEqual(len(m), 512)
+                self.assertEqual(długość(m), 512)
                 # Check that we can no longer seek beyond the new size.
-                self.assertRaises(ValueError, m.seek, 513, 0)
+                self.assertRaises(BłądWartości, m.seek, 513, 0)
                 # Check that the content is not changed
                 self.assertEqual(m[0:3], b'foo')
 
                 # Check that the underlying file is truncated too
-                f = open(TESTFN, 'rb')
+                f = otwórz(TESTFN, 'rb')
                 f.seek(0, 2)
                 self.assertEqual(f.tell(), halfsize + 512)
                 f.close()
@@ -629,7 +629,7 @@ class MmapTests(unittest.TestCase):
             f.close()
             try:
                 os.unlink(TESTFN)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
 
     def test_subclass(self):
@@ -638,38 +638,38 @@ class MmapTests(unittest.TestCase):
                 return mmap.mmap.__new__(klass, -1, *args, **kwargs)
         anon_mmap(PAGESIZE)
 
-    @unittest.skipUnless(hasattr(mmap, 'PROT_READ'), "needs mmap.PROT_READ")
+    @unittest.skipUnless(ma_atrybut(mmap, 'PROT_READ'), "needs mmap.PROT_READ")
     def test_prot_readonly(self):
         mapsize = 10
-        with open(TESTFN, "wb") as fp:
+        with otwórz(TESTFN, "wb") as fp:
             fp.write(b"a"*mapsize)
-        with open(TESTFN, "rb") as f:
+        with otwórz(TESTFN, "rb") as f:
             m = mmap.mmap(f.fileno(), mapsize, prot=mmap.PROT_READ)
-            self.assertRaises(TypeError, m.write, "foo")
+            self.assertRaises(BłądTypu, m.write, "foo")
 
     def test_error(self):
-        self.assertIs(mmap.error, OSError)
+        self.assertIs(mmap.error, BłądSystemuOperacyjnego)
 
     def test_io_methods(self):
         data = b"0123456789"
-        with open(TESTFN, "wb") as fp:
-            fp.write(b"x"*len(data))
-        with open(TESTFN, "r+b") as f:
-            m = mmap.mmap(f.fileno(), len(data))
+        with otwórz(TESTFN, "wb") as fp:
+            fp.write(b"x"*długość(data))
+        with otwórz(TESTFN, "r+b") as f:
+            m = mmap.mmap(f.fileno(), długość(data))
         # Test write_byte()
-        for i in range(len(data)):
+        for i in zakres(długość(data)):
             self.assertEqual(m.tell(), i)
             m.write_byte(data[i])
             self.assertEqual(m.tell(), i+1)
-        self.assertRaises(ValueError, m.write_byte, b"x"[0])
+        self.assertRaises(BłądWartości, m.write_byte, b"x"[0])
         self.assertEqual(m[:], data)
         # Test read_byte()
         m.seek(0)
-        for i in range(len(data)):
+        for i in zakres(długość(data)):
             self.assertEqual(m.tell(), i)
             self.assertEqual(m.read_byte(), data[i])
             self.assertEqual(m.tell(), i+1)
-        self.assertRaises(ValueError, m.read_byte)
+        self.assertRaises(BłądWartości, m.read_byte)
         # Test read()
         m.seek(3)
         self.assertEqual(m.read(3), b"345")
@@ -679,10 +679,10 @@ class MmapTests(unittest.TestCase):
         m.write(b"bar")
         self.assertEqual(m.tell(), 6)
         self.assertEqual(m[:], b"012bar6789")
-        m.write(bytearray(b"baz"))
+        m.write(tablica_bajtów(b"baz"))
         self.assertEqual(m.tell(), 9)
         self.assertEqual(m[:], b"012barbaz9")
-        self.assertRaises(ValueError, m.write, b"ba")
+        self.assertRaises(BłądWartości, m.write, b"ba")
 
     def test_non_ascii_byte(self):
         for b in (129, 200, 255): # > 128
@@ -697,14 +697,14 @@ class MmapTests(unittest.TestCase):
     def test_tagname(self):
         data1 = b"0123456789"
         data2 = b"abcdefghij"
-        assert len(data1) == len(data2)
+        assert długość(data1) == długość(data2)
         tagname1 = random_tagname()
         tagname2 = random_tagname()
 
         # Test same tag
-        m1 = mmap.mmap(-1, len(data1), tagname=tagname1)
+        m1 = mmap.mmap(-1, długość(data1), tagname=tagname1)
         m1[:] = data1
-        m2 = mmap.mmap(-1, len(data2), tagname=tagname1)
+        m2 = mmap.mmap(-1, długość(data2), tagname=tagname1)
         m2[:] = data2
         self.assertEqual(m1[:], data2)
         self.assertEqual(m2[:], data2)
@@ -712,16 +712,16 @@ class MmapTests(unittest.TestCase):
         m1.close()
 
         # Test different tag
-        m1 = mmap.mmap(-1, len(data1), tagname=tagname1)
+        m1 = mmap.mmap(-1, długość(data1), tagname=tagname1)
         m1[:] = data1
-        m2 = mmap.mmap(-1, len(data2), tagname=tagname2)
+        m2 = mmap.mmap(-1, długość(data2), tagname=tagname2)
         m2[:] = data2
         self.assertEqual(m1[:], data1)
         self.assertEqual(m2[:], data2)
         m2.close()
         m1.close()
 
-        with self.assertRaisesRegex(TypeError, 'tagname'):
+        with self.assertRaisesRegex(BłądTypu, 'tagname'):
             mmap.mmap(-1, 8, tagname=1)
 
     @cpython_only
@@ -744,9 +744,9 @@ class MmapTests(unittest.TestCase):
         m.close()
 
         # Should not crash (Issue 5385)
-        with open(TESTFN, "wb") as fp:
+        with otwórz(TESTFN, "wb") as fp:
             fp.write(b"x"*10)
-        f = open(TESTFN, "r+b")
+        f = otwórz(TESTFN, "r+b")
         m = mmap.mmap(f.fileno(), 0)
         f.close()
         try:
@@ -766,7 +766,7 @@ class MmapTests(unittest.TestCase):
         # parameters to _get_osfhandle.
         s = socket.socket()
         try:
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 m = mmap.mmap(s.fileno(), 10)
         finally:
             s.close()
@@ -778,10 +778,10 @@ class MmapTests(unittest.TestCase):
 
     def test_context_manager_exception(self):
         # Test that the OSError gets passed through
-        with self.assertRaises(Exception) as exc:
+        with self.assertRaises(Wyjątek) as exc:
             with mmap.mmap(-1, 10) as m:
-                raise OSError
-        self.assertIsInstance(exc.exception, OSError,
+                raise BłądSystemuOperacyjnego
+        self.assertIsInstance(exc.exception, BłądSystemuOperacyjnego,
                               "wrong exception raised in context manager")
         self.assertTrue(m.closed, "context manager failed")
 
@@ -801,22 +801,22 @@ class MmapTests(unittest.TestCase):
         self.assertEqual(mm.write(b"yz"), 2)
         self.assertEqual(mm.write(b"python"), 6)
 
-    @unittest.skipUnless(hasattr(mmap.mmap, 'resize'), 'requires mmap.resize')
+    @unittest.skipUnless(ma_atrybut(mmap.mmap, 'resize'), 'requires mmap.resize')
     def test_resize_past_pos(self):
         m = mmap.mmap(-1, 8192)
         self.addCleanup(m.close)
         m.read(5000)
         m.resize(4096)
         self.assertEqual(m.read(14), b'')
-        self.assertRaises(ValueError, m.read_byte)
-        self.assertRaises(ValueError, m.write_byte, 42)
-        self.assertRaises(ValueError, m.write, b'abc')
+        self.assertRaises(BłądWartości, m.read_byte)
+        self.assertRaises(BłądWartości, m.write_byte, 42)
+        self.assertRaises(BłądWartości, m.write, b'abc')
 
     def test_concat_repeat_exception(self):
         m = mmap.mmap(-1, 16)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             m + m
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             m * 2
 
     def test_flush_return_value(self):
@@ -831,7 +831,7 @@ class MmapTests(unittest.TestCase):
             and not in_systemd_nspawn_sync_suppressed()):
             # 'offset' must be a multiple of mmap.PAGESIZE on Linux.
             # See bpo-34754 for details.
-            self.assertRaises(OSError, mm.flush, 1, len(b'python'))
+            self.assertRaises(BłądSystemuOperacyjnego, mm.flush, 1, długość(b'python'))
 
     def test_repr(self):
         open_mmap_repr_pat = re.compile(
@@ -842,34 +842,34 @@ class MmapTests(unittest.TestCase):
             r"offset=(?P<offset>\d+)>")
         closed_mmap_repr_pat = re.compile(r"<mmap.mmap closed=True>")
         mapsizes = (50, 100, 1_000, 1_000_000, 10_000_000)
-        offsets = tuple((mapsize // 2 // mmap.ALLOCATIONGRANULARITY)
+        offsets = krotka((mapsize // 2 // mmap.ALLOCATIONGRANULARITY)
                         * mmap.ALLOCATIONGRANULARITY for mapsize in mapsizes)
-        for offset, mapsize in zip(offsets, mapsizes):
+        for offset, mapsize in spakuj(offsets, mapsizes):
             data = b'a' * mapsize
             length = mapsize - offset
             accesses = ('ACCESS_DEFAULT', 'ACCESS_READ',
                         'ACCESS_COPY', 'ACCESS_WRITE')
             positions = (0, length//10, length//5, length//4)
-            with open(TESTFN, "wb+") as fp:
+            with otwórz(TESTFN, "wb+") as fp:
                 fp.write(data)
                 fp.flush()
                 for access, pos in itertools.product(accesses, positions):
-                    accint = getattr(mmap, access)
+                    accint = pobierz_atrybut(mmap, access)
                     with mmap.mmap(fp.fileno(),
                                    length,
                                    access=accint,
                                    offset=offset) as mm:
                         mm.seek(pos)
-                        match = open_mmap_repr_pat.match(repr(mm))
+                        match = open_mmap_repr_pat.match(reprezentacja(mm))
                         self.assertIsNotNone(match)
                         self.assertEqual(match.group('access'), access)
-                        self.assertEqual(match.group('length'), str(length))
-                        self.assertEqual(match.group('pos'), str(pos))
-                        self.assertEqual(match.group('offset'), str(offset))
-                    match = closed_mmap_repr_pat.match(repr(mm))
+                        self.assertEqual(match.group('length'), tekst(length))
+                        self.assertEqual(match.group('pos'), tekst(pos))
+                        self.assertEqual(match.group('offset'), tekst(offset))
+                    match = closed_mmap_repr_pat.match(reprezentacja(mm))
                     self.assertIsNotNone(match)
 
-    @unittest.skipUnless(hasattr(mmap.mmap, 'madvise'), 'needs madvise')
+    @unittest.skipUnless(ma_atrybut(mmap.mmap, 'madvise'), 'needs madvise')
     def test_madvise(self):
         size = 2 * PAGESIZE
         m = mmap.mmap(-1, size)
@@ -878,16 +878,16 @@ class MmapTests(unittest.TestCase):
             def __index__(self):
                 return 2
 
-        with self.assertRaisesRegex(ValueError, "madvise start out of bounds"):
+        with self.assertRaisesRegex(BłądWartości, "madvise start out of bounds"):
             m.madvise(mmap.MADV_NORMAL, size)
-        with self.assertRaisesRegex(ValueError, "madvise start out of bounds"):
+        with self.assertRaisesRegex(BłądWartości, "madvise start out of bounds"):
             m.madvise(mmap.MADV_NORMAL, -1)
-        with self.assertRaisesRegex(ValueError, "madvise length invalid"):
+        with self.assertRaisesRegex(BłądWartości, "madvise length invalid"):
             m.madvise(mmap.MADV_NORMAL, 0, -1)
-        with self.assertRaisesRegex(OverflowError, "madvise length too large"):
+        with self.assertRaisesRegex(BłądPrzepełnienia, "madvise length too large"):
             m.madvise(mmap.MADV_NORMAL, PAGESIZE, sys.maxsize)
         with self.assertRaisesRegex(
-                TypeError, "'str' object cannot be interpreted as an integer"):
+                BłądTypu, "'str' object cannot be interpreted as an integer"):
             m.madvise(mmap.MADV_NORMAL, PAGESIZE, "Not a Number")
         self.assertEqual(m.madvise(mmap.MADV_NORMAL), None)
         self.assertEqual(m.madvise(mmap.MADV_NORMAL, PAGESIZE), None)
@@ -896,7 +896,7 @@ class MmapTests(unittest.TestCase):
         self.assertEqual(m.madvise(mmap.MADV_NORMAL, 0, Number()), None)
         self.assertEqual(m.madvise(mmap.MADV_NORMAL, 0, size), None)
 
-    @unittest.skipUnless(hasattr(mmap.mmap, 'resize'), 'requires mmap.resize')
+    @unittest.skipUnless(ma_atrybut(mmap.mmap, 'resize'), 'requires mmap.resize')
     def test_resize_up_anonymous_mapping(self):
         """If the mmap is backed by the pagefile ensure a resize up can happen
         and that the original data is still in place
@@ -911,16 +911,16 @@ class MmapTests(unittest.TestCase):
                 # Can't expand a shared anonymous mapping on Linux
                 # (see https://bugzilla.kernel.org/show_bug.cgi?id=8691)
                 # or NetBSD.
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     m.resize(new_size)
             else:
                 m.resize(new_size)
-                self.assertEqual(len(m), new_size)
+                self.assertEqual(długość(m), new_size)
                 self.assertEqual(m[:start_size], data)
                 self.assertEqual(m[start_size:], b'\0' * (new_size - start_size))
 
     @unittest.skipUnless(os.name == 'posix', 'requires Posix')
-    @unittest.skipUnless(hasattr(mmap.mmap, 'resize'), 'requires mmap.resize')
+    @unittest.skipUnless(ma_atrybut(mmap.mmap, 'resize'), 'requires mmap.resize')
     def test_resize_up_private_anonymous_mapping(self):
         start_size = PAGESIZE
         new_size = 2 * start_size
@@ -929,11 +929,11 @@ class MmapTests(unittest.TestCase):
         with mmap.mmap(-1, start_size, flags=mmap.MAP_PRIVATE) as m:
             m[:] = data
             m.resize(new_size)
-            self.assertEqual(len(m), new_size)
+            self.assertEqual(długość(m), new_size)
             self.assertEqual(m[:start_size], data)
             self.assertEqual(m[start_size:], b'\0' * (new_size - start_size))
 
-    @unittest.skipUnless(hasattr(mmap.mmap, 'resize'), 'requires mmap.resize')
+    @unittest.skipUnless(ma_atrybut(mmap.mmap, 'resize'), 'requires mmap.resize')
     def test_resize_down_anonymous_mapping(self):
         """If the mmap is backed by the pagefile ensure a resize down up can happen
         and that a truncated form of the original data is still in place
@@ -945,14 +945,14 @@ class MmapTests(unittest.TestCase):
         with mmap.mmap(-1, start_size) as m:
             m[:] = data
             m.resize(new_size)
-            self.assertEqual(len(m), new_size)
+            self.assertEqual(długość(m), new_size)
             self.assertEqual(m[:], data[:new_size])
             if sys.platform.startswith(('linux', 'android')):
                 # Can't expand to its original size.
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     m.resize(start_size)
 
-    @unittest.skipUnless(hasattr(mmap.mmap, 'resize'), 'requires mmap.resize')
+    @unittest.skipUnless(ma_atrybut(mmap.mmap, 'resize'), 'requires mmap.resize')
     def test_setitem_resize_reentrancy(self):
         """Resizing the mmap from inside __index__ while assigning to a
         single item must not access memory past the new bounds (gh-157335).
@@ -968,11 +968,11 @@ class MmapTests(unittest.TestCase):
                 return 0
 
         with mmap.mmap(-1, size) as m:
-            with self.assertRaises(IndexError):
+            with self.assertRaises(BłądIndeksu):
                 m[size - 1] = ResizeOnIndex(m)
-            self.assertEqual(len(m), new_size)
+            self.assertEqual(długość(m), new_size)
 
-    @unittest.skipUnless(hasattr(mmap.mmap, 'resize'), 'requires mmap.resize')
+    @unittest.skipUnless(ma_atrybut(mmap.mmap, 'resize'), 'requires mmap.resize')
     def test_setitem_slice_resize_reentrancy(self):
         """Resizing the mmap from inside a value's buffer-protocol
         callback while assigning to a slice must not access memory past
@@ -987,13 +987,13 @@ class MmapTests(unittest.TestCase):
                 self.data = data
             def __buffer__(self, flags):
                 self.m.resize(new_size)
-                return memoryview(self.data)
+                return widok_pamięci(self.data)
 
         with mmap.mmap(-1, size) as m:
-            value = ResizeOnBuffer(m, bytes(size))
-            with self.assertRaises(IndexError):
+            value = ResizeOnBuffer(m, bajty(size))
+            with self.assertRaises(BłądIndeksu):
                 m[0:size] = value
-            self.assertEqual(len(m), new_size)
+            self.assertEqual(długość(m), new_size)
 
     @unittest.skipUnless(os.name == 'nt', 'requires Windows')
     def test_resize_fails_if_mapping_held_elsewhere(self):
@@ -1003,14 +1003,14 @@ class MmapTests(unittest.TestCase):
         start_size = 2 * PAGESIZE
         reduced_size = PAGESIZE
 
-        f = open(TESTFN, 'wb+')
+        f = otwórz(TESTFN, 'wb+')
         f.truncate(start_size)
         try:
             m1 = mmap.mmap(f.fileno(), start_size)
             m2 = mmap.mmap(f.fileno(), start_size)
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 m1.resize(reduced_size)
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 m2.resize(reduced_size)
             m2.close()
             m1.resize(reduced_size)
@@ -1028,13 +1028,13 @@ class MmapTests(unittest.TestCase):
         reduced_size = PAGESIZE
         tagname =  random_tagname()
         data_length = 8
-        data = bytes(random.getrandbits(8) for _ in range(data_length))
+        data = bajty(random.getrandbits(8) for _ in zakres(data_length))
 
         m1 = mmap.mmap(-1, start_size, tagname=tagname)
         m2 = mmap.mmap(-1, start_size, tagname=tagname)
         m1[:data_length] = data
         self.assertEqual(m2[:data_length], data)
-        with self.assertRaises(OSError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             m1.resize(reduced_size)
         self.assertEqual(m1.size(), start_size)
         self.assertEqual(m1[:data_length], data)
@@ -1051,7 +1051,7 @@ class MmapTests(unittest.TestCase):
                 self.access = access
 
             def __enter__(self):
-                self.f = open(TESTFN, "w+b")
+                self.f = otwórz(TESTFN, "w+b")
                 self.f.write(random.randbytes(100))
                 self.f.flush()
 
@@ -1082,52 +1082,52 @@ class MmapTests(unittest.TestCase):
 
         for access in read_access_modes:
             with MmapClosedByIntContext(access) as (m, X):
-                with self.assertRaisesRegex(ValueError, "mmap closed or invalid"):
+                with self.assertRaisesRegex(BłądWartości, "mmap closed or invalid"):
                     m[X()]
 
             with MmapClosedByIntContext(access) as (m, X):
-                with self.assertRaisesRegex(ValueError, "mmap closed or invalid"):
+                with self.assertRaisesRegex(BłądWartości, "mmap closed or invalid"):
                     m[X() : 20]
 
             with MmapClosedByIntContext(access) as (m, X):
-                with self.assertRaisesRegex(ValueError, "mmap closed or invalid"):
+                with self.assertRaisesRegex(BłądWartości, "mmap closed or invalid"):
                     m[X() : 20 : 2]
 
             with MmapClosedByIntContext(access) as (m, X):
-                with self.assertRaisesRegex(ValueError, "mmap closed or invalid"):
+                with self.assertRaisesRegex(BłądWartości, "mmap closed or invalid"):
                     m[20 : X() : -2]
 
             with MmapClosedByIntContext(access) as (m, X):
-                with self.assertRaisesRegex(ValueError, "mmap closed or invalid"):
+                with self.assertRaisesRegex(BłądWartości, "mmap closed or invalid"):
                     m.read(X())
 
             with MmapClosedByIntContext(access) as (m, X):
-                with self.assertRaisesRegex(ValueError, "mmap closed or invalid"):
+                with self.assertRaisesRegex(BłądWartości, "mmap closed or invalid"):
                     m.find(b"1", 1, X())
 
         for access in write_access_modes:
             with MmapClosedByIntContext(access) as (m, X):
-                with self.assertRaisesRegex(ValueError, "mmap closed or invalid"):
+                with self.assertRaisesRegex(BłądWartości, "mmap closed or invalid"):
                     m[X() : 20] = b"1" * 10
 
             with MmapClosedByIntContext(access) as (m, X):
-                with self.assertRaisesRegex(ValueError, "mmap closed or invalid"):
+                with self.assertRaisesRegex(BłądWartości, "mmap closed or invalid"):
                     m[X() : 20 : 2] = b"1" * 5
 
             with MmapClosedByIntContext(access) as (m, X):
-                with self.assertRaisesRegex(ValueError, "mmap closed or invalid"):
+                with self.assertRaisesRegex(BłądWartości, "mmap closed or invalid"):
                     m[20 : X() : -2] = b"1" * 5
 
             with MmapClosedByIntContext(access) as (m, X):
-                with self.assertRaisesRegex(ValueError, "mmap closed or invalid"):
+                with self.assertRaisesRegex(BłądWartości, "mmap closed or invalid"):
                     m.move(1, 2, X())
 
             with MmapClosedByIntContext(access) as (m, X):
-                with self.assertRaisesRegex(ValueError, "mmap closed or invalid"):
+                with self.assertRaisesRegex(BłądWartości, "mmap closed or invalid"):
                     m.write_byte(X())
 
     @unittest.skipUnless(os.name == 'nt', 'requires Windows')
-    @unittest.skipUnless(hasattr(mmap.mmap, '_protect'), 'test needs debug build')
+    @unittest.skipUnless(ma_atrybut(mmap.mmap, '_protect'), 'test needs debug build')
     def test_access_violations(self):
         from test.support.os_helper import TESTFN
 
@@ -1201,7 +1201,7 @@ class MmapTests(unittest.TestCase):
         self.assertEqual(stderr.strip(), b'')
 
     def test_flush_parameters(self):
-        with open(TESTFN, 'wb+') as f:
+        with otwórz(TESTFN, 'wb+') as f:
             f.write(b'x' * PAGESIZE * 3)
             f.flush()
 
@@ -1212,16 +1212,16 @@ class MmapTests(unittest.TestCase):
             m.flush(PAGESIZE)
             m.flush(PAGESIZE, PAGESIZE)
 
-            if hasattr(mmap, 'MS_SYNC'):
+            if ma_atrybut(mmap, 'MS_SYNC'):
                 m.flush(0, PAGESIZE, flags=mmap.MS_SYNC)
-            if hasattr(mmap, 'MS_ASYNC'):
+            if ma_atrybut(mmap, 'MS_ASYNC'):
                 m.flush(flags=mmap.MS_ASYNC)
-            if hasattr(mmap, 'MS_INVALIDATE'):
+            if ma_atrybut(mmap, 'MS_INVALIDATE'):
                 m.flush(PAGESIZE * 2, flags=mmap.MS_INVALIDATE)
-            if hasattr(mmap, 'MS_ASYNC') and hasattr(mmap, 'MS_INVALIDATE'):
+            if ma_atrybut(mmap, 'MS_ASYNC') and ma_atrybut(mmap, 'MS_INVALIDATE'):
                 if sys.platform.startswith(('freebsd', 'dragonfly')):
                     # FreeBSD and DragonFly don't support this combination
-                    with self.assertRaises(OSError) as cm:
+                    with self.assertRaises(BłądSystemuOperacyjnego) as cm:
                         m.flush(0, PAGESIZE, flags=mmap.MS_ASYNC | mmap.MS_INVALIDATE)
                     self.assertEqual(cm.exception.errno, errno.EINVAL)
                 else:
@@ -1236,7 +1236,7 @@ class MmapTests(unittest.TestCase):
         self.addCleanup(m.close)
         try:
             result = m.set_name('test_mapping')
-        except OSError as exc:
+        except BłądSystemuOperacyjnego as exc:
             if exc.errno == errno.EINVAL:
                 # gh-142419: On Fedora, prctl(PR_SET_VMA_ANON_NAME) fails with
                 # EINVAL because the kernel option CONFIG_ANON_VMA_NAME is
@@ -1255,17 +1255,17 @@ class MmapTests(unittest.TestCase):
 
         # Test name too long
         too_long_name = 'x' * 67
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             m.set_name(too_long_name)
 
         # Test that file-backed mmap raises error
-        with open(TESTFN, 'wb+') as f:
+        with otwórz(TESTFN, 'wb+') as f:
             f.write(b'x' * PAGESIZE)
             f.flush()
             m2 = mmap.mmap(f.fileno(), PAGESIZE)
             self.addCleanup(m2.close)
 
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 m2.set_name('should_fail')
 
 
@@ -1280,16 +1280,16 @@ class LargeMmapTests(unittest.TestCase):
     def _make_test_file(self, num_zeroes, tail):
         if sys.platform[:3] == 'win' or is_apple:
             requires('largefile',
-                'test requires %s bytes and a long time to run' % str(0x180000000))
-        f = open(TESTFN, 'w+b')
+                'test requires %s bytes and a long time to run' % tekst(0x180000000))
+        f = otwórz(TESTFN, 'w+b')
         try:
             f.seek(num_zeroes)
             f.write(tail)
             f.flush()
-        except (OSError, OverflowError, ValueError):
+        except (BłądSystemuOperacyjnego, BłądPrzepełnienia, BłądWartości):
             try:
                 f.close()
-            except (OSError, OverflowError):
+            except (BłądSystemuOperacyjnego, BłądPrzepełnienia):
                 pass
             raise unittest.SkipTest("filesystem does not have largefile support")
         return f
@@ -1304,9 +1304,9 @@ class LargeMmapTests(unittest.TestCase):
             if sys.maxsize < 0x180000000:
                 # On 32 bit platforms the file is larger than sys.maxsize so
                 # mapping the whole file should fail -- Issue #16743
-                with self.assertRaises(OverflowError):
+                with self.assertRaises(BłądPrzepełnienia):
                     mmap.mmap(f.fileno(), 0x180000000, access=mmap.ACCESS_READ)
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
             with mmap.mmap(f.fileno(), 0x10000, access=mmap.ACCESS_READ) as m:
                 self.assertEqual(m.size(), 0x180000000)
@@ -1315,8 +1315,8 @@ class LargeMmapTests(unittest.TestCase):
 
     def _test_around_boundary(self, boundary):
         tail = b'  DEARdear  '
-        start = boundary - len(tail) // 2
-        end = start + len(tail)
+        start = boundary - długość(tail) // 2
+        end = start + długość(tail)
         with self._make_test_file(start, tail) as f:
             with mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as m:
                 self.assertEqual(m[start:end], tail)

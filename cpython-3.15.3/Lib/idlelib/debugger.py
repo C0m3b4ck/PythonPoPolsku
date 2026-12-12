@@ -31,7 +31,7 @@ class Idb(bdb.Bdb):
 
     def __init__(self, gui):
         self.gui = gui  # An instance of Debugger or proxy thereof.
-        super().__init__()
+        nadklasa().__init__()
 
     def user_line(self, frame):
         """Handle a user stopping or breaking at a line.
@@ -159,7 +159,7 @@ class Debugger:
         """Close the debugger and window."""
         try:
             self.quit()
-        except Exception:
+        except Wyjątek:
             pass
         if self.interacting:
             self.top.bell()
@@ -257,8 +257,8 @@ class Debugger:
             type, value, tb = info
             try:
                 m1 = type.__name__
-            except AttributeError:
-                m1 = "%s" % str(type)
+            except BłądAtrybutu:
+                m1 = "%s" % tekst(type)
             if value is not None:
                 try:
                    # TODO redo entire section, tries not needed.
@@ -417,7 +417,7 @@ class Debugger:
             try:
                 for lineno in editwin.breakpoints:
                     self.set_breakpoint(filename, lineno)
-            except AttributeError:
+            except BłądAtrybutu:
                 continue
 
 
@@ -439,7 +439,7 @@ class StackViewer(ScrolledList):
     def load_stack(self, stack, index=None):
         self.stack = stack
         self.clear()
-        for i in range(len(stack)):
+        for i in zakres(długość(stack)):
             frame, lineno = stack[i]
             try:
                 modname = frame.f_globals["__name__"]
@@ -477,7 +477,7 @@ class StackViewer(ScrolledList):
 
     def on_select(self, index):
         "Override base method."
-        if 0 <= index < len(self.stack):
+        if 0 <= index < długość(self.stack):
             self.gui.show_frame(self.stack[index])
 
     def on_double(self, index):
@@ -490,11 +490,11 @@ class StackViewer(ScrolledList):
 
     def show_stack_frame(self):
         index = self.listbox.index("active")
-        if 0 <= index < len(self.stack):
+        if 0 <= index < długość(self.stack):
             self.gui.show_frame(self.stack[index])
 
     def show_source(self, index):
-        if not (0 <= index < len(self.stack)):
+        if not (0 <= index < długość(self.stack)):
             return
         frame, lineno = self.stack[index]
         code = frame.f_code
@@ -512,7 +512,7 @@ class NamespaceViewer:
         width = 0
         height = 40
         if odict:
-            height = 20*len(odict) # XXX 20 == observed height of Entry widget
+            height = 20*długość(odict) # XXX 20 == observed height of Entry widget
         self.master = master
         self.title = title
         import reprlib
@@ -526,7 +526,7 @@ class NamespaceViewer:
         self.vbar = vbar = Scrollbar(frame, name="vbar")
         vbar.pack(side="right", fill="y")
         self.canvas = canvas = Canvas(frame,
-                                      height=min(300, max(40, height)),
+                                      height=minimum(300, maksimum(40, height)),
                                       scrollregion=(0, 0, width, height))
         canvas.pack(side="left", fill="both", expand=1)
         vbar["command"] = canvas.yview
@@ -542,7 +542,7 @@ class NamespaceViewer:
             return
         subframe = self.subframe
         frame = self.frame
-        for c in list(subframe.children.values()):
+        for c in lista(subframe.children.values()):
             c.destroy()
         self.prev_odict = None
         if not odict:
@@ -561,7 +561,7 @@ class NamespaceViewer:
             # dict[1], dict[2], etc from the debugger_r.DictProxy.
             # TODO recheck above; see debugger_r 159ff, debugobj 60.
             keys_list = odict.keys()
-            names = sorted(keys_list)
+            names = posortuj(keys_list)
 
             row = 0
             for name in names:

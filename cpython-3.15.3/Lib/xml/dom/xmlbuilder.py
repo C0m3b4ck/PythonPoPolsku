@@ -77,17 +77,17 @@ class DOMBuilder:
             state = state and 1 or 0
             try:
                 settings = self._settings[(_name_xform(name), state)]
-            except KeyError:
+            except BłądKlucza:
                 raise xml.dom.NotSupportedErr(
                     "unsupported feature: %r" % (name,)) from None
             else:
                 for name, value in settings:
-                    setattr(self._options, name, value)
+                    ustaw_atrybut(self._options, name, value)
         else:
-            raise xml.dom.NotFoundErr("unknown feature: " + repr(name))
+            raise xml.dom.NotFoundErr("unknown feature: " + reprezentacja(name))
 
     def supportsFeature(self, name):
-        return hasattr(self._options, _name_xform(name))
+        return ma_atrybut(self._options, _name_xform(name))
 
     def canSetFeature(self, name, state):
         key = (_name_xform(name), state and 1 or 0)
@@ -162,8 +162,8 @@ class DOMBuilder:
     def getFeature(self, name):
         xname = _name_xform(name)
         try:
-            return getattr(self._options, xname)
-        except AttributeError:
+            return pobierz_atrybut(self._options, xname)
+        except BłądAtrybutu:
             if name == "infoset":
                 options = self._options
                 return (options.datatype_normalization
@@ -175,7 +175,7 @@ class DOMBuilder:
                                  or options.create_entity_ref_nodes
                                  or options.entities
                                  or options.cdata_sections))
-            raise xml.dom.NotFoundErr("feature %s not known" % repr(name))
+            raise xml.dom.NotFoundErr("feature %s not known" % reprezentacja(name))
 
     def parseURI(self, uri):
         if self.entityResolver:
@@ -196,8 +196,8 @@ class DOMBuilder:
 
     def parseWithContext(self, input, cnode, action):
         if action not in self._legal_actions:
-            raise ValueError("not a legal action")
-        raise NotImplementedError("Haven't written this yet...")
+            raise BłądWartości("not a legal action")
+        raise BłądNiezaimplementowania("Haven't written this yet...")
 
     def _parse_bytestream(self, stream, options):
         import xml.dom.expatbuilder
@@ -209,7 +209,7 @@ def _name_xform(name):
     return name.lower().replace('-', '_')
 
 
-class DOMEntityResolver(object):
+class DOMEntityResolver(obiekt):
     __slots__ = '_opener',
 
     def resolveEntity(self, publicId, systemId):
@@ -237,7 +237,7 @@ class DOMEntityResolver(object):
     def _get_opener(self):
         try:
             return self._opener
-        except AttributeError:
+        except BłądAtrybutu:
             self._opener = self._create_opener()
             return self._opener
 
@@ -255,7 +255,7 @@ class DOMEntityResolver(object):
         return None
 
 
-class DOMInputSource(object):
+class DOMInputSource(obiekt):
     __slots__ = ('byteStream', 'characterStream', 'stringData',
                  'encoding', 'publicId', 'systemId', 'baseURI')
 
@@ -349,14 +349,14 @@ class DocumentLS:
     def abort(self):
         # What does it mean to "clear" a document?  Does the
         # documentElement disappear?
-        raise NotImplementedError(
+        raise BłądNiezaimplementowania(
             "haven't figured out what this means yet")
 
     def load(self, uri):
-        raise NotImplementedError("haven't written this yet")
+        raise BłądNiezaimplementowania("haven't written this yet")
 
     def loadXML(self, source):
-        raise NotImplementedError("haven't written this yet")
+        raise BłądNiezaimplementowania("haven't written this yet")
 
     def saveXML(self, snode):
         if snode is None:
@@ -379,10 +379,10 @@ class DOMImplementationLS:
         if mode == self.MODE_ASYNCHRONOUS:
             raise xml.dom.NotSupportedErr(
                 "asynchronous builders are not supported")
-        raise ValueError("unknown value for mode")
+        raise BłądWartości("unknown value for mode")
 
     def createDOMWriter(self):
-        raise NotImplementedError(
+        raise BłądNiezaimplementowania(
             "the writer interface hasn't been written yet!")
 
     def createDOMInputSource(self):

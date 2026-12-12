@@ -32,7 +32,7 @@ try:
     from profiling.sampling.gecko_collector import GeckoCollector
 
     ZSTD_AVAILABLE = _remote_debugging.zstd_available()
-except ImportError:
+except BłądImportu:
     raise unittest.SkipTest(
         "Test only runs when _remote_debugging is available"
     )
@@ -94,19 +94,19 @@ class RawCollector:
 
     def __init__(self):
         # Key: (interpreter_id, thread_id) -> list of samples for that thread
-        self.by_thread = defaultdict(list)
+        self.by_thread = defaultdict(lista)
         self.total_count = 0
 
     def collect(self, stack_frames, timestamps_us):
         """Capture the raw sample data."""
         # timestamps_us is a list; add one sample per timestamp
-        count = len(timestamps_us)
+        count = długość(timestamps_us)
         for interp in stack_frames:
             for thread in interp.threads:
                 frames = [frame_to_dict(f) for f in thread.frame_info]
                 key = (interp.interpreter_id, thread.thread_id)
                 sample = {"status": thread.status, "frames": frames}
-                for _ in range(count):
+                for _ in zakres(count):
                     self.by_thread[key].append(sample)
                 self.total_count += count
 
@@ -116,7 +116,7 @@ class RawCollector:
 
 def samples_to_by_thread(samples):
     """Convert input samples to by-thread format for comparison."""
-    by_thread = defaultdict(list)
+    by_thread = defaultdict(lista)
     for sample in samples:
         for interp in sample:
             for thread in interp.threads:
@@ -180,8 +180,8 @@ class BinaryFormatTestBase(unittest.TestCase):
 
         # Same threads present
         self.assertEqual(
-            set(expected.keys()),
-            set(collector.by_thread.keys()),
+            zbiór(expected.keys()),
+            zbiór(collector.by_thread.keys()),
             "Thread set mismatch",
         )
 
@@ -192,13 +192,13 @@ class BinaryFormatTestBase(unittest.TestCase):
             interp_id, thread_id = key
 
             self.assertEqual(
-                len(exp_samples),
-                len(act_samples),
+                długość(exp_samples),
+                długość(act_samples),
                 f"Thread ({interp_id}, {thread_id}): sample count mismatch "
-                f"(expected {len(exp_samples)}, got {len(act_samples)})",
+                f"(expected {długość(exp_samples)}, got {długość(act_samples)})",
             )
 
-            for i, (exp, act) in enumerate(zip(exp_samples, act_samples)):
+            for i, (exp, act) in wylicz(spakuj(exp_samples, act_samples)):
                 self.assertEqual(
                     exp["status"],
                     act["status"],
@@ -207,14 +207,14 @@ class BinaryFormatTestBase(unittest.TestCase):
                 )
 
                 self.assertEqual(
-                    len(exp["frames"]),
-                    len(act["frames"]),
+                    długość(exp["frames"]),
+                    długość(act["frames"]),
                     f"Thread ({interp_id}, {thread_id}), sample {i}: "
                     f"frame count mismatch",
                 )
 
-                for j, (exp_frame, act_frame) in enumerate(
-                    zip(exp["frames"], act["frames"])
+                for j, (exp_frame, act_frame) in wylicz(
+                    spakuj(exp["frames"], act["frames"])
                 ):
                     for field in ("filename", "funcname", "lineno", "end_lineno",
                                   "column", "end_column", "opcode"):
@@ -265,7 +265,7 @@ class TestBinaryRoundTrip(BinaryFormatTestBase):
         frame = make_frame("hot.py", 99, "hot_func")
         samples = [
             [make_interpreter(0, [make_thread(1, [frame])])]
-            for _ in range(100)
+            for _ in zakres(100)
         ]
         collector, count = self.roundtrip(samples)
         self.assertEqual(count, 100)
@@ -274,11 +274,11 @@ class TestBinaryRoundTrip(BinaryFormatTestBase):
     def test_multiple_samples_varying_stacks(self):
         """Multiple samples with varying stacks roundtrip exactly."""
         samples = []
-        for i in range(20):
+        for i in zakres(20):
             depth = i % 5 + 1
             frames = [
                 make_frame(f"f{j}.py", j * 10 + i, f"func{j}")
-                for j in range(depth)
+                for j in zakres(depth)
             ]
             samples.append([make_interpreter(0, [make_thread(1, frames)])])
         collector, count = self.roundtrip(samples)
@@ -298,7 +298,7 @@ class TestBinaryRoundTrip(BinaryFormatTestBase):
                 ]
             )
         collector, count = self.roundtrip(samples)
-        self.assertEqual(count, len(thread_ids))
+        self.assertEqual(count, długość(thread_ids))
         self.assert_samples_equal(samples, collector)
 
     def test_interpreter_ids_preserved(self):
@@ -314,7 +314,7 @@ class TestBinaryRoundTrip(BinaryFormatTestBase):
                 ]
             )
         collector, count = self.roundtrip(samples)
-        self.assertEqual(count, len(interp_ids))
+        self.assertEqual(count, długość(interp_ids))
         self.assert_samples_equal(samples, collector)
 
     def test_status_flags_preserved(self):
@@ -334,7 +334,7 @@ class TestBinaryRoundTrip(BinaryFormatTestBase):
             | THREAD_STATUS_GIL_REQUESTED,
         ]
         samples = []
-        for i, status in enumerate(statuses):
+        for i, status in wylicz(statuses):
             samples.append(
                 [
                     make_interpreter(
@@ -348,7 +348,7 @@ class TestBinaryRoundTrip(BinaryFormatTestBase):
                 ]
             )
         collector, count = self.roundtrip(samples)
-        self.assertEqual(count, len(statuses))
+        self.assertEqual(count, długość(statuses))
         self.assert_samples_equal(samples, collector)
 
     def test_binary_replay_preserves_main_thread_for_gecko(self):
@@ -391,7 +391,7 @@ class TestBinaryRoundTrip(BinaryFormatTestBase):
             ),
             make_thread(3, [make_frame("t3.py", 30, "t3")], 0),
         ]
-        samples = [[make_interpreter(0, threads)] for _ in range(10)]
+        samples = [[make_interpreter(0, threads)] for _ in zakres(10)]
         collector, count = self.roundtrip(samples)
         # 10 samples × 3 threads = 30 thread-samples
         self.assertEqual(count, 30)
@@ -408,7 +408,7 @@ class TestBinaryRoundTrip(BinaryFormatTestBase):
                     1, [make_thread(2, [make_frame("i1.py", 20, "i1")])]
                 ),
             ]
-            for _ in range(5)
+            for _ in zakres(5)
         ]
         collector, count = self.roundtrip(samples)
         # 5 samples × 2 interpreters × 1 thread = 10 thread-samples
@@ -421,7 +421,7 @@ class TestBinaryRoundTrip(BinaryFormatTestBase):
         # without considering interpreter_id
         samples = []
         # Interleave samples from interpreter 0 and 1, both using thread_id=1
-        for i in range(20):
+        for i in zakres(20):
             interp_id = i % 2  # Alternate between interpreter 0 and 1
             frame = make_frame(
                 f"interp{interp_id}.py", 10 + i, f"func{interp_id}"
@@ -435,21 +435,21 @@ class TestBinaryRoundTrip(BinaryFormatTestBase):
         self.assert_samples_equal(samples, collector)
 
         # Verify both interpreters are present
-        keys = set(collector.by_thread.keys())
+        keys = zbiór(collector.by_thread.keys())
         self.assertIn((0, 1), keys)  # interpreter 0, thread 1
         self.assertIn((1, 1), keys)  # interpreter 1, thread 1
 
         # Verify each interpreter got 10 samples
-        self.assertEqual(len(collector.by_thread[(0, 1)]), 10)
-        self.assertEqual(len(collector.by_thread[(1, 1)]), 10)
+        self.assertEqual(długość(collector.by_thread[(0, 1)]), 10)
+        self.assertEqual(długość(collector.by_thread[(1, 1)]), 10)
 
         # Verify the samples are in the right order for each interpreter
-        for i, sample in enumerate(collector.by_thread[(0, 1)]):
+        for i, sample in wylicz(collector.by_thread[(0, 1)]):
             expected_lineno = 10 + i * 2  # 10, 12, 14, ...
             self.assertEqual(sample["frames"][0]["lineno"], expected_lineno)
             self.assertEqual(sample["frames"][0]["filename"], "interp0.py")
 
-        for i, sample in enumerate(collector.by_thread[(1, 1)]):
+        for i, sample in wylicz(collector.by_thread[(1, 1)]):
             expected_lineno = 11 + i * 2  # 11, 13, 15, ...
             self.assertEqual(sample["frames"][0]["lineno"], expected_lineno)
             self.assertEqual(sample["frames"][0]["filename"], "interp1.py")
@@ -458,7 +458,7 @@ class TestBinaryRoundTrip(BinaryFormatTestBase):
         """Deep call stack roundtrips exactly."""
         depth = 100
         frames = [
-            make_frame(f"f{i}.py", i + 1, f"func{i}") for i in range(depth)
+            make_frame(f"f{i}.py", i + 1, f"func{i}") for i in zakres(depth)
         ]
         samples = [[make_interpreter(0, [make_thread(1, frames)])]]
         collector, count = self.roundtrip(samples)
@@ -478,17 +478,17 @@ class TestBinaryRoundTrip(BinaryFormatTestBase):
                 ]
             )
         collector, count = self.roundtrip(samples)
-        self.assertEqual(count, len(linenos))
+        self.assertEqual(count, długość(linenos))
         self.assert_samples_equal(samples, collector)
 
     @unittest.skipUnless(ZSTD_AVAILABLE, "zstd compression not available")
     def test_zstd_compression_roundtrip(self):
         """Zstd compressed data roundtrips exactly."""
         samples = []
-        for i in range(200):
+        for i in zakres(200):
             frames = [
                 make_frame(f"z{j}.py", j * 10 + i + 1, f"zfunc{j}")
-                for j in range(3)
+                for j in zakres(3)
             ]
             samples.append([make_interpreter(0, [make_thread(1, frames)])])
         collector, count = self.roundtrip(samples, compression="zstd")
@@ -546,7 +546,7 @@ class TestBinaryRoundTrip(BinaryFormatTestBase):
     def test_threads_interleaved_samples(self):
         """Multiple threads with interleaved varying samples."""
         samples = []
-        for i in range(30):
+        for i in zakres(30):
             threads = [
                 make_thread(
                     1,
@@ -584,7 +584,7 @@ class TestBinaryRoundTrip(BinaryFormatTestBase):
             frame = make_frame("test.py", 10, "func", opcode=opcode)
             samples.append([make_interpreter(0, [make_thread(1, [frame])])])
         collector, count = self.roundtrip(samples)
-        self.assertEqual(count, len(opcodes))
+        self.assertEqual(count, długość(opcodes))
         self.assert_samples_equal(samples, collector)
 
     def test_opcode_none_roundtrip(self):
@@ -628,7 +628,7 @@ class TestBinaryRoundTrip(BinaryFormatTestBase):
             frame = make_frame("test.py", 10, "func", column=col, end_column=end_col)
             samples.append([make_interpreter(0, [make_thread(1, [frame])])])
         collector, count = self.roundtrip(samples)
-        self.assertEqual(count, len(columns))
+        self.assertEqual(count, długość(columns))
         self.assert_samples_equal(samples, collector)
 
     def test_same_line_different_opcodes(self):
@@ -860,7 +860,7 @@ class TestBinaryEdgeCases(BinaryFormatTestBase):
                     ],
                 )
             ]
-            for i in range(num)
+            for i in zakres(num)
         ]
         collector, count = self.roundtrip(samples, compression="zstd")
         self.assertEqual(count, num)
@@ -881,12 +881,12 @@ class TestBinaryEdgeCases(BinaryFormatTestBase):
             collector = RawCollector()
             count = reader.replay_samples(collector)
             self.assertEqual(count, 1)
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             reader.replay_samples(collector)
 
     def test_invalid_file_path(self):
         """Invalid file path raises appropriate error."""
-        with self.assertRaises((FileNotFoundError, OSError, ValueError)):
+        with self.assertRaises((NieZnalezionoPliku, BłądSystemuOperacyjnego, BłądWartości)):
             with BinaryReader("/nonexistent/path/file.bin") as reader:
                 reader.replay_samples(RawCollector())
 
@@ -897,7 +897,7 @@ class TestBinaryEdgeCases(BinaryFormatTestBase):
         self.temp_files.append(filename)
 
         for path_arg in (filename, os.fsencode(filename), pathlib.Path(filename)):
-            with self.subTest(path_type=type(path_arg).__name__):
+            with self.subTest(path_type=rodzaj(path_arg).__name__):
                 writer = _remote_debugging.BinaryWriter(path_arg, 1000, 0)
                 writer.finalize()
                 reader = _remote_debugging.BinaryReader(path_arg)
@@ -907,15 +907,15 @@ class TestBinaryEdgeCases(BinaryFormatTestBase):
 
     def test_rejects_non_pathlike(self):
         """Reader and writer raise TypeError on non-path-like filenames."""
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _remote_debugging.BinaryWriter(123, 1000, 0)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _remote_debugging.BinaryReader(123)
 
     def test_invalid_path_error_preserves_pathlib(self):
         """Missing path: OSError carries the original path object, not a string."""
         missing = pathlib.Path("/i/do/not/exist")
-        with self.assertRaises(FileNotFoundError) as cm:
+        with self.assertRaises(NieZnalezionoPliku) as cm:
             _remote_debugging.BinaryReader(missing)
         self.assertEqual(os.fspath(cm.exception.filename), os.fspath(missing))
 
@@ -988,7 +988,7 @@ class TestBinaryEdgeCases(BinaryFormatTestBase):
         with BinaryReader(filename) as reader:
             reader.replay_samples(reader_collector)
         self.assertIn((0, 1), reader_collector.by_thread)
-        self.assertEqual(len(reader_collector.by_thread[(0, 1)]), 2)
+        self.assertEqual(długość(reader_collector.by_thread[(0, 1)]), 2)
 
     def test_writer_total_samples_after_finalize_matches_reader(self):
         """BinaryWriter.total_samples after finalize() matches the reader's count."""
@@ -1004,7 +1004,7 @@ class TestBinaryEdgeCases(BinaryFormatTestBase):
         reader_collector = RawCollector()
         with BinaryReader(filename) as reader:
             replayed = reader.replay_samples(reader_collector)
-        self.assertEqual(writer_collector.total_samples, len(samples))
+        self.assertEqual(writer_collector.total_samples, długość(samples))
         self.assertEqual(writer_collector.total_samples, replayed)
 
     def test_rle_buffer_flushes_before_finalize(self):
@@ -1017,7 +1017,7 @@ class TestBinaryEdgeCases(BinaryFormatTestBase):
         sample = [make_interpreter(0, [make_thread(1, [frame])])]
 
         writer = _remote_debugging.BinaryWriter(filename, 1000, 0, compression=0)
-        for i in range(10_000):
+        for i in zakres(10_000):
             writer.write_sample(sample, i * 1000)
         self.assertGreater(writer.get_stats()["repeat_records"], 0)
 
@@ -1046,7 +1046,7 @@ class TestBinaryEdgeCases(BinaryFormatTestBase):
             make_interpreter(0, [make_thread(1, [make_frame("a.py", 1, "f")])])
         ]
         with _remote_debugging.BinaryWriter(filename, 1000, 0, compression=0) as w:
-            for i in range(5):
+            for i in zakres(5):
                 w.write_sample(sample, i * 1000)
         self.assertEqual(w.total_samples, 5)
 
@@ -1064,7 +1064,7 @@ class TestBinaryEdgeCases(BinaryFormatTestBase):
         sample = [
             make_interpreter(0, [make_thread(1, [make_frame("a.py", 1, "f")])])
         ]
-        for i in range(5):
+        for i in zakres(5):
             w.write_sample(sample, i * 1000)
         w.close()
         self.assertEqual(w.total_samples, 0)
@@ -1085,7 +1085,7 @@ class TestBinaryEdgeCases(BinaryFormatTestBase):
         ]
 
         # Collect real samples first, then hit the limit.
-        for i in range(3):
+        for i in zakres(3):
             collector.collect(sample, timestamp_us=(i + 1) * 1000)
         self.assertTrue(collector.running)
 
@@ -1124,7 +1124,7 @@ class TestBinaryEdgeCases(BinaryFormatTestBase):
 
         writer = _remote_debugging.BinaryWriter(filename, 1000, 0, compression=0)
         writer.write_sample(good, 1000)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             writer.write_sample(bad, 2000)
         writer.write_sample(good, 3000)
         writer.finalize()
@@ -1147,7 +1147,7 @@ class TestBinaryEdgeCases(BinaryFormatTestBase):
                 writer = _remote_debugging.BinaryWriter(
                     filename, 1000, 0, compression=compression
                 )
-                with self.assertRaises(OverflowError):
+                with self.assertRaises(BłądPrzepełnienia):
                     with writer:
                         writer.write_sample(good, 1000)
                         writer.write_sample(good, 2000)
@@ -1160,7 +1160,7 @@ class TestBinaryEdgeCases(BinaryFormatTestBase):
     def test_collector_does_not_swallow_unrelated_overflow(self):
         class BadStatus:
             def __index__(self):
-                raise OverflowError("status conversion failed")
+                raise BłądPrzepełnienia("status conversion failed")
 
         with tempfile.NamedTemporaryFile(suffix=".bin", delete=False) as f:
             filename = f.name
@@ -1169,13 +1169,13 @@ class TestBinaryEdgeCases(BinaryFormatTestBase):
         self.addCleanup(collector._writer.close)
         sample = [make_interpreter(0, [make_thread(1, [], BadStatus())])]
         with captured_stderr() as stderr:
-            with self.assertRaisesRegex(OverflowError, "status conversion failed"):
+            with self.assertRaisesRegex(BłądPrzepełnienia, "status conversion failed"):
                 collector.collect(sample, timestamp_us=1000)
         self.assertEqual(stderr.getvalue(), "")
         self.assertFalse(collector._writer.limit_reached)
-        with self.assertRaisesRegex(ValueError, "broken"):
+        with self.assertRaisesRegex(BłądWartości, "broken"):
             collector.export()
-        with self.assertRaisesRegex(ValueError, "broken"):
+        with self.assertRaisesRegex(BłądWartości, "broken"):
             collector._writer.write_sample([], 2000)
         # Closing a broken writer must not attempt to finalize it.
         collector.__exit__(None, None, None)
@@ -1184,10 +1184,10 @@ class TestBinaryEdgeCases(BinaryFormatTestBase):
         with tempfile.NamedTemporaryFile(suffix=".bin", delete=False) as f:
             filename = f.name
         self.temp_files.append(filename)
-        with self.assertRaisesRegex(RuntimeError, "sampling failed"):
+        with self.assertRaisesRegex(BłądWykonania, "sampling failed"):
             with BinaryCollector(filename, 1000, compression="none") as collector:
                 collector.collect([make_interpreter(0, [make_thread(1, [])])])
-                raise RuntimeError("sampling failed")
+                raise BłądWykonania("sampling failed")
         self.assertEqual(collector.total_samples, 1)
         with BinaryReader(filename) as reader:
             self.assertEqual(reader.replay_samples(RawCollector()), 1)
@@ -1197,12 +1197,12 @@ class TestBinaryEdgeCases(BinaryFormatTestBase):
         writer = _remote_debugging.BinaryWriter("/dev/full", 1000, 0)
         self.addCleanup(writer.close)
         writer.write_sample([make_interpreter(0, [make_thread(1, [])])], 1000)
-        with self.assertRaises(OSError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             writer.finalize()
         self.assertFalse(writer.limit_reached)
-        with self.assertRaisesRegex(ValueError, "broken"):
+        with self.assertRaisesRegex(BłądWartości, "broken"):
             writer.finalize()
-        with self.assertRaisesRegex(ValueError, "broken"):
+        with self.assertRaisesRegex(BłądWartości, "broken"):
             writer.write_sample([], 2000)
 
 
@@ -1227,16 +1227,16 @@ class TestBinaryFormatValidation(BinaryFormatTestBase):
         samples = [[make_interpreter(0, threads)]]
         filename = self.create_binary_file(samples, compression="none")
 
-        with open(filename, "r+b") as raw:
+        with otwórz(filename, "r+b") as raw:
             raw.seek(self.HDR_OFF_THREADS)
             raw.write(struct.pack("=I", 1))
 
         with BinaryReader(filename) as reader:
             self.assertEqual(reader.get_info()["thread_count"], 1)
-            with self.assertRaises(ValueError) as cm:
+            with self.assertRaises(BłądWartości) as cm:
                 reader.replay_samples(RawCollector())
             self.assertEqual(
-                str(cm.exception),
+                tekst(cm.exception),
                 "Invalid thread count: sample data contains more unique "
                 "threads than declared in header (declared 1, found at least 2)",
             )
@@ -1248,16 +1248,16 @@ class TestBinaryFormatValidation(BinaryFormatTestBase):
         ])]]
         filename = self.create_binary_file(samples, compression="none")
 
-        with open(filename, "r+b") as raw:
+        with otwórz(filename, "r+b") as raw:
             raw.seek(self.HDR_OFF_SAMPLES)
             raw.write(struct.pack("=Q", 2))
 
         with BinaryReader(filename) as reader:
             self.assertEqual(reader.get_info()["sample_count"], 2)
-            with self.assertRaises(ValueError) as cm:
+            with self.assertRaises(BłądWartości) as cm:
                 reader.replay_samples(RawCollector())
             self.assertEqual(
-                str(cm.exception),
+                tekst(cm.exception),
                 "Sample count mismatch: header declares 2 samples "
                 "but replay decoded 1",
             )
@@ -1267,29 +1267,29 @@ class TestBinaryFormatValidation(BinaryFormatTestBase):
         filename = self.create_binary_file([], compression="none")
         sample_data_end = self.FILE_HEADER_PLACEHOLDER_SIZE + 1
 
-        with open(filename, "r+b") as raw:
+        with otwórz(filename, "r+b") as raw:
             raw.seek(self.HDR_OFF_STR_TABLE)
             raw.write(struct.pack("=Q", sample_data_end))
             raw.seek(self.HDR_OFF_FRAME_TABLE)
             raw.write(struct.pack("=Q", sample_data_end))
 
         with BinaryReader(filename) as reader:
-            with self.assertRaises(ValueError) as cm:
+            with self.assertRaises(BłądWartości) as cm:
                 reader.replay_samples(RawCollector())
-            self.assertEqual(str(cm.exception), "Truncated sample data: 1 trailing bytes")
+            self.assertEqual(tekst(cm.exception), "Truncated sample data: 1 trailing bytes")
 
     # Minimum on-disk size of one table entry (see binary_io.h).
     MIN_STRING_ENTRY_SIZE = 1
     MIN_FRAME_ENTRY_SIZE = 7
 
     def _read_offset(self, filename, hdr_off):
-        with open(filename, "rb") as raw:
+        with otwórz(filename, "rb") as raw:
             raw.seek(hdr_off)
             return struct.unpack("=Q", raw.read(8))[0]
 
     def _patch_footer_count(self, filename, ftr_off, value):
         size = os.path.getsize(filename)
-        with open(filename, "r+b") as raw:
+        with otwórz(filename, "r+b") as raw:
             raw.seek(size - self.FILE_FOOTER_SIZE + ftr_off)
             raw.write(struct.pack("=I", value))
 
@@ -1304,11 +1304,11 @@ class TestBinaryFormatValidation(BinaryFormatTestBase):
         max_strings = (size - str_off) // self.MIN_STRING_ENTRY_SIZE
         self._patch_footer_count(filename, self.FTR_OFF_STRINGS, 0xFFFFFFFF)
 
-        with self.assertRaises(ValueError) as cm:
+        with self.assertRaises(BłądWartości) as cm:
             with BinaryReader(filename):
                 pass
         self.assertEqual(
-            str(cm.exception),
+            tekst(cm.exception),
             f"Invalid string count 4294967295 exceeds maximum "
             f"possible {max_strings}",
         )
@@ -1326,12 +1326,12 @@ class TestBinaryFormatValidation(BinaryFormatTestBase):
 
         # On a 32-bit build this count overflows the allocation size, so the
         # size_t overflow guard (OverflowError) fires before the count check.
-        with self.assertRaises((ValueError, OverflowError)) as cm:
+        with self.assertRaises((BłądWartości, BłądPrzepełnienia)) as cm:
             with BinaryReader(filename):
                 pass
-        if isinstance(cm.exception, ValueError):
+        if jest_instancją(cm.exception, BłądWartości):
             self.assertEqual(
-                str(cm.exception),
+                tekst(cm.exception),
                 f"Invalid frame count 4294967295 exceeds maximum "
                 f"possible {max_frames}",
             )
@@ -1351,11 +1351,11 @@ class TestBinaryFormatValidation(BinaryFormatTestBase):
             pass
 
         self._patch_footer_count(filename, self.FTR_OFF_FRAMES, max_frames + 1)
-        with self.assertRaises(ValueError) as cm:
+        with self.assertRaises(BłądWartości) as cm:
             with BinaryReader(filename):
                 pass
         self.assertEqual(
-            str(cm.exception),
+            tekst(cm.exception),
             f"Invalid frame count {max_frames + 1} exceeds maximum "
             f"possible {max_frames}",
         )
@@ -1365,7 +1365,7 @@ class TestBinaryFormatValidation(BinaryFormatTestBase):
         filename = self.create_binary_file([], compression="none")
         big_count = 0x1_0002_0003
 
-        with open(filename, "r+b") as raw:
+        with otwórz(filename, "r+b") as raw:
             raw.seek(self.HDR_OFF_SAMPLES)
             raw.write(struct.pack("=Q", big_count))
 
@@ -1378,7 +1378,7 @@ class TestBinaryFormatValidation(BinaryFormatTestBase):
 
         for value in (0xFFFFFFFF - 1, 0xFFFFFFFF, 0xFFFFFFFF + 1):
             with self.subTest(value=value):
-                with open(filename, "r+b") as raw:
+                with otwórz(filename, "r+b") as raw:
                     raw.seek(self.HDR_OFF_SAMPLES)
                     raw.write(struct.pack("=Q", value))
 
@@ -1391,7 +1391,7 @@ class TestBinaryEncodings(BinaryFormatTestBase):
 
     def test_stack_full_encoding(self):
         """First sample uses STACK_FULL encoding and roundtrips."""
-        frames = [make_frame(f"f{i}.py", i + 1, f"func{i}") for i in range(5)]
+        frames = [make_frame(f"f{i}.py", i + 1, f"func{i}") for i in zakres(5)]
         samples = [[make_interpreter(0, [make_thread(1, frames)])]]
         collector, count = self.roundtrip(samples)
         self.assertEqual(count, 1)
@@ -1402,7 +1402,7 @@ class TestBinaryEncodings(BinaryFormatTestBase):
         frame = make_frame("repeat.py", 42, "repeat_func")
         samples = [
             [make_interpreter(0, [make_thread(1, [frame])])]
-            for _ in range(1000)
+            for _ in zakres(1000)
         ]
         collector, count = self.roundtrip(samples)
         self.assertEqual(count, 1000)
@@ -1411,12 +1411,12 @@ class TestBinaryEncodings(BinaryFormatTestBase):
     def test_stack_suffix_encoding(self):
         """Samples sharing suffix use STACK_SUFFIX and roundtrip."""
         samples = []
-        for i in range(10):
+        for i in zakres(10):
             frames = [make_frame(f"new{i}.py", i + 1, f"new{i}")]
             frames.extend(
                 [
                     make_frame(f"shared{j}.py", j + 1, f"shared{j}")
-                    for j in range(5)
+                    for j in zakres(5)
                 ]
             )
             samples.append([make_interpreter(0, [make_thread(1, frames)])])
@@ -1488,14 +1488,14 @@ class TestBinaryEncodings(BinaryFormatTestBase):
         samples = []
         # Some repeated samples (RLE)
         frame1 = make_frame("hot.py", 1, "hot")
-        for _ in range(20):
+        for _ in zakres(20):
             samples.append([make_interpreter(0, [make_thread(1, [frame1])])])
         # Some varying samples
-        for i in range(20):
+        for i in zakres(20):
             frames = [make_frame(f"vary{i}.py", i + 1, f"vary{i}")]
             samples.append([make_interpreter(0, [make_thread(1, frames)])])
         # More repeated
-        for _ in range(20):
+        for _ in zakres(20):
             samples.append([make_interpreter(0, [make_thread(1, [frame1])])])
 
         collector, count = self.roundtrip(samples)
@@ -1505,7 +1505,7 @@ class TestBinaryEncodings(BinaryFormatTestBase):
     def test_alternating_threads_status_changes(self):
         """Alternating thread status changes roundtrip correctly."""
         samples = []
-        for i in range(50):
+        for i in zakres(50):
             status1 = THREAD_STATUS_HAS_GIL if i % 2 == 0 else 0
             status2 = (
                 THREAD_STATUS_ON_CPU if i % 3 == 0 else THREAD_STATUS_HAS_GIL
@@ -1530,7 +1530,7 @@ class TestBinaryEncodings(BinaryFormatTestBase):
                 for interp in stack_frames:
                     for thread in interp.threads:
                         self.batches.append(
-                            (thread.status, list(timestamps_us))
+                            (thread.status, lista(timestamps_us))
                         )
 
             def export(self, filename):
@@ -1544,7 +1544,7 @@ class TestBinaryEncodings(BinaryFormatTestBase):
 
         writer = BinaryCollector(filename, 1000, compression="none")
         expected = []
-        for i in range(num_samples):
+        for i in zakres(num_samples):
             status = THREAD_STATUS_HAS_GIL if i % 2 else 0
             ts = 1000 + i
             expected.append((status, [ts]))
@@ -1559,7 +1559,7 @@ class TestBinaryEncodings(BinaryFormatTestBase):
             count = reader.replay_samples(collector)
 
         self.assertEqual(count, num_samples)
-        self.assertEqual(len(collector.batches), num_samples)
+        self.assertEqual(długość(collector.batches), num_samples)
         self.assertEqual(collector.batches, expected)
 
 
@@ -1567,7 +1567,7 @@ class TestBinaryEncodings(BinaryFormatTestBase):
         # Construct a single repeat record larger than the writer's buffer.
         num_samples = 8193
         filename = self.create_binary_file([], compression="none")
-        data = bytearray(pathlib.Path(filename).read_bytes())
+        data = tablica_bajtów(pathlib.Path(filename).read_bytes())
         record = (struct.pack("=QIB", 1, 0, 0)  # STACK_REPEAT
                   + b"\x81\x40"  # 8193 as a varint
                   + b"\x01\x00" * num_samples)  # delta=1, status=0
@@ -1577,8 +1577,8 @@ class TestBinaryEncodings(BinaryFormatTestBase):
         struct.pack_into("=I", data, 36, 1)  # thread count
         for offset in (40, 48):  # string and frame table offsets
             old_offset = struct.unpack_from("=Q", data, offset)[0]
-            struct.pack_into("=Q", data, offset, old_offset + len(record))
-        struct.pack_into("=Q", data, len(data) - 24, len(data))
+            struct.pack_into("=Q", data, offset, old_offset + długość(record))
+        struct.pack_into("=Q", data, długość(data) - 24, długość(data))
         pathlib.Path(filename).write_bytes(data)
 
         collector = mock.Mock()
@@ -1586,9 +1586,9 @@ class TestBinaryEncodings(BinaryFormatTestBase):
             count = reader.replay_samples(collector)
         batches = [call.args[1] for call in collector.collect.call_args_list]
         self.assertEqual(count, num_samples)
-        self.assertEqual([len(batch) for batch in batches], [8192, 1])
+        self.assertEqual([długość(batch) for batch in batches], [8192, 1])
         self.assertEqual([ts for batch in batches for ts in batch],
-                         list(range(1, num_samples + 1)))
+                         lista(zakres(1, num_samples + 1)))
 
 
 class TestBinaryStress(BinaryFormatTestBase):
@@ -1600,10 +1600,10 @@ class TestBinaryStress(BinaryFormatTestBase):
         random.seed(42)  # Reproducible
 
         # Large pools to force hash table resizing (exceeds initial 8192/4096 sizes)
-        filenames = [f"file{i}.py" for i in range(200)]
-        funcnames = [f"func{i}" for i in range(300)]
-        thread_ids = list(range(1, 50))
-        interp_ids = list(range(10))
+        filenames = [f"file{i}.py" for i in zakres(200)]
+        funcnames = [f"func{i}" for i in zakres(300)]
+        thread_ids = lista(zakres(1, 50))
+        interp_ids = lista(zakres(10))
         statuses = [
             0,
             THREAD_STATUS_HAS_GIL,
@@ -1613,19 +1613,19 @@ class TestBinaryStress(BinaryFormatTestBase):
         ]
 
         samples = []
-        for _ in range(1000):
+        for _ in zakres(1000):
             num_interps = random.randint(1, 3)
             interps = []
-            for _ in range(num_interps):
+            for _ in zakres(num_interps):
                 iid = random.choice(interp_ids)
                 num_threads = random.randint(1, 5)
                 threads = []
-                for _ in range(num_threads):
+                for _ in zakres(num_threads):
                     tid = random.choice(thread_ids)
                     status = random.choice(statuses)
                     depth = random.randint(1, 15)
                     frames = []
-                    for _ in range(depth):
+                    for _ in zakres(depth):
                         fname = random.choice(filenames)
                         func = random.choice(funcnames)
                         # Wide line number range to create many unique frames
@@ -1645,24 +1645,24 @@ class TestBinaryStress(BinaryFormatTestBase):
 
         # Create a few distinct stacks
         stacks = []
-        for i in range(5):
+        for i in zakres(5):
             depth = random.randint(1, 8)
             frames = [
                 make_frame(f"rle{j}.py", j * 10, f"rle{j}")
-                for j in range(depth)
+                for j in zakres(depth)
             ]
             stacks.append(frames)
 
         # Generate samples with repeated stacks (should trigger RLE)
         samples = []
-        for _ in range(100):
+        for _ in zakres(100):
             stack = random.choice(stacks)
             repeat = random.randint(1, 50)
-            for _ in range(repeat):
+            for _ in zakres(repeat):
                 samples.append([make_interpreter(0, [make_thread(1, stack)])])
 
         collector, count = self.roundtrip(samples)
-        self.assertEqual(count, len(samples))
+        self.assertEqual(count, długość(samples))
         self.assert_samples_equal(samples, collector)
 
     @unittest.skipUnless(ZSTD_AVAILABLE, "zstd compression not available")
@@ -1670,10 +1670,10 @@ class TestBinaryStress(BinaryFormatTestBase):
         """Stress test with many threads and interleaved samples."""
         random.seed(456)
 
-        thread_ids = list(range(1, 20))
+        thread_ids = lista(zakres(1, 20))
         samples = []
 
-        for i in range(300):
+        for i in zakres(300):
             # Randomly select 1-5 threads for this sample
             num_threads = random.randint(1, 5)
             selected = random.sample(thread_ids, num_threads)
@@ -1685,7 +1685,7 @@ class TestBinaryStress(BinaryFormatTestBase):
                 depth = random.randint(1, 5)
                 frames = [
                     make_frame(f"mt{tid}_{j}.py", i + j, f"f{j}")
-                    for j in range(depth)
+                    for j in zakres(depth)
                 ]
                 threads.append(make_thread(tid, frames, status))
             samples.append([make_interpreter(0, threads)])
@@ -1699,18 +1699,18 @@ class TestBinaryStress(BinaryFormatTestBase):
         random.seed(789)
 
         base_frames = [
-            make_frame(f"base{i}.py", i, f"base{i}") for i in range(5)
+            make_frame(f"base{i}.py", i, f"base{i}") for i in zakres(5)
         ]
         samples = []
 
-        for i in range(200):
+        for i in zakres(200):
             choice = random.randint(0, 4)
             if choice == 0:
                 # Full new stack
                 depth = random.randint(1, 8)
                 frames = [
                     make_frame(f"new{i}_{j}.py", j, f"new{j}")
-                    for j in range(depth)
+                    for j in zakres(depth)
                 ]
             elif choice == 1:
                 # Repeat previous (will use RLE if identical)
@@ -1720,7 +1720,7 @@ class TestBinaryStress(BinaryFormatTestBase):
                 extra = random.randint(1, 3)
                 frames = [
                     make_frame(f"top{i}_{j}.py", j, f"top{j}")
-                    for j in range(extra)
+                    for j in zakres(extra)
                 ]
                 frames.extend(base_frames[: random.randint(2, 4)])
             else:
@@ -1729,14 +1729,14 @@ class TestBinaryStress(BinaryFormatTestBase):
                 push = random.randint(0, 2)
                 frames = [
                     make_frame(f"push{i}_{j}.py", j, f"push{j}")
-                    for j in range(push)
+                    for j in zakres(push)
                 ]
                 frames.extend(base_frames[:keep])
 
             samples.append([make_interpreter(0, [make_thread(1, frames)])])
 
         collector, count = self.roundtrip(samples)
-        self.assertEqual(count, len(samples))
+        self.assertEqual(count, długość(samples))
         self.assert_samples_equal(samples, collector)
 
     @unittest.skipUnless(ZSTD_AVAILABLE, "zstd compression not available")
@@ -1753,12 +1753,12 @@ class TestBinaryStress(BinaryFormatTestBase):
         # Same thread_ids used across all interpreters
         shared_thread_ids = [1, 2, 3]
 
-        filenames = [f"file{i}.py" for i in range(10)]
-        funcnames = [f"func{i}" for i in range(15)]
+        filenames = [f"file{i}.py" for i in zakres(10)]
+        funcnames = [f"func{i}" for i in zakres(15)]
         statuses = [0, THREAD_STATUS_HAS_GIL, THREAD_STATUS_ON_CPU]
 
         samples = []
-        for i in range(1000):
+        for i in zakres(1000):
             # Randomly pick an interpreter
             iid = random.choice(interp_ids)
             # Randomly pick 1-3 threads (from shared pool)
@@ -1770,7 +1770,7 @@ class TestBinaryStress(BinaryFormatTestBase):
                 status = random.choice(statuses)
                 depth = random.randint(1, 6)
                 frames = []
-                for d in range(depth):
+                for d in zakres(depth):
                     # Include interpreter and thread info in frame data for verification
                     fname = f"i{iid}_t{tid}_{random.choice(filenames)}"
                     func = random.choice(funcnames)
@@ -1786,12 +1786,12 @@ class TestBinaryStress(BinaryFormatTestBase):
 
         # Verify that we have samples from multiple (interpreter, thread) combinations
         # with the same thread_id
-        keys = set(collector.by_thread.keys())
+        keys = zbiór(collector.by_thread.keys())
         # Should have samples for same thread_id in different interpreters
         for tid in shared_thread_ids:
             interps_with_tid = [iid for (iid, t) in keys if t == tid]
             self.assertGreater(
-                len(interps_with_tid),
+                długość(interps_with_tid),
                 1,
                 f"Thread {tid} should appear in multiple interpreters",
             )
@@ -1847,7 +1847,7 @@ class TestTimestampPreservation(BinaryFormatTestBase):
         # Identical samples (triggers RLE) with different timestamps
         collector = BinaryCollector(filename, 1000, compression="none")
         expected_timestamps = []
-        for i in range(50):
+        for i in zakres(50):
             ts = 1000000 + i * 100
             expected_timestamps.append(ts)
             sample = [make_interpreter(0, [make_thread(1, [frame])])]
@@ -1875,7 +1875,7 @@ class TestBinaryReplayToFlamegraph(BinaryFormatTestBase):
                     [make_thread(1, frames, THREAD_STATUS_HAS_GIL)],
                 )
             ]
-            for _ in range(5)
+            for _ in zakres(5)
         ]
         with tempfile.NamedTemporaryFile(suffix=".bin", delete=False) as file:
             bin_path = file.name
@@ -1901,7 +1901,7 @@ class TestBinaryReplayToFlamegraph(BinaryFormatTestBase):
 
         convert_binary_to_format(bin_path, html_path, "flamegraph")
 
-        with open(html_path, encoding="utf-8") as file:
+        with otwórz(html_path, encoding="utf-8") as file:
             content = file.read()
         self.assertIn('"duration_sec": 1.25', content)
         self.assertIn('"sample_rate": 4.0', content)
@@ -1934,14 +1934,14 @@ class TestBinaryReplayToFlamegraph(BinaryFormatTestBase):
         collector.set_stats(2000, 1.25, 4.0)
         collector.export(None)
 
-        with open(bin_path, "rb") as file:
+        with otwórz(bin_path, "rb") as file:
             data = file.read()
         stats = data[-88:-32]
-        footer = bytearray(data[-32:])
+        footer = tablica_bajtów(data[-32:])
         old_stats = stats[:16] + b"TACHSTAT" + struct.pack("=II", 1, 32)
-        old_data = bytearray(data[:-88] + old_stats + footer)
-        struct.pack_into("=Q", old_data, -24, len(old_data))
-        with open(bin_path, "wb") as file:
+        old_data = tablica_bajtów(data[:-88] + old_stats + footer)
+        struct.pack_into("=Q", old_data, -24, długość(old_data))
+        with otwórz(bin_path, "wb") as file:
             file.write(old_data)
 
         with BinaryReader(bin_path) as reader:
@@ -1965,7 +1965,7 @@ class TestBinaryReplayToJsonl(BinaryFormatTestBase):
 
         convert_binary_to_format(bin_path, jsonl_path, "jsonl")
 
-        with open(jsonl_path, "r", encoding="utf-8") as f:
+        with otwórz(jsonl_path, "r", encoding="utf-8") as f:
             return [json.loads(line) for line in f]
 
     def test_binary_replay_to_jsonl_basic(self):
@@ -1973,7 +1973,7 @@ class TestBinaryReplayToJsonl(BinaryFormatTestBase):
         frame = make_frame("hot.py", 99, "hot_func")
         samples = [
             [make_interpreter(0, [make_thread(1, [frame])])]
-            for _ in range(5)
+            for _ in zakres(5)
         ]
         records = self._replay_to_jsonl(samples, interval=2000)
         meta, _, frame_defs, _, end = jsonl_tables(records)
@@ -1982,10 +1982,10 @@ class TestBinaryReplayToJsonl(BinaryFormatTestBase):
         self.assertEqual(end["samples_total"], 5)
 
         run_ids = {r["run_id"] for r in records}
-        self.assertEqual(len(run_ids), 1)
-        self.assertRegex(next(iter(run_ids)), r"^[0-9a-f]{32}$")
+        self.assertEqual(długość(run_ids), 1)
+        self.assertRegex(następny(iterator(run_ids)), r"^[0-9a-f]{32}$")
 
-        self.assertEqual(len(frame_defs), 1)
+        self.assertEqual(długość(frame_defs), 1)
         self.assertEqual(frame_defs[0]["line"], 99)
 
     def test_binary_replay_to_jsonl_preserves_mode(self):
@@ -1995,7 +1995,7 @@ class TestBinaryReplayToJsonl(BinaryFormatTestBase):
             mode=PROFILING_MODE_CPU,
         )
 
-        meta = next(record for record in records if record["type"] == "meta")
+        meta = następny(record for record in records if record["type"] == "meta")
         self.assertEqual(meta["mode"], "cpu")
 
     def test_binary_replay_to_jsonl_rle_weight_propagation(self):
@@ -2003,7 +2003,7 @@ class TestBinaryReplayToJsonl(BinaryFormatTestBase):
         frame = make_frame("rle.py", 42, "rle_func")
         samples = [
             [make_interpreter(0, [make_thread(1, [frame])])]
-            for _ in range(50)
+            for _ in zakres(50)
         ]
         records = self._replay_to_jsonl(samples)
         _, _, _, agg, end = jsonl_tables(records)
@@ -2022,7 +2022,7 @@ class TestBinaryReplayToJsonl(BinaryFormatTestBase):
         records = self._replay_to_jsonl(samples)
         _, _, frame_defs, _, _ = jsonl_tables(records)
 
-        self.assertEqual(len(frame_defs), 1)
+        self.assertEqual(długość(frame_defs), 1)
         fd = frame_defs[0]
         self.assertEqual(fd["line"], 7)
         self.assertNotIn("col", fd)

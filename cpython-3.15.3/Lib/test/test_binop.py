@@ -12,20 +12,20 @@ def gcd(a, b):
 
 def isint(x):
     """Test whether an object is an instance of int."""
-    return isinstance(x, int)
+    return jest_instancją(x, liczba_całkowita)
 
 def isnum(x):
     """Test whether an object is an instance of a built-in numeric type."""
-    for T in int, float, complex:
-        if isinstance(x, T):
+    for T in liczba_całkowita, liczba_zmiennoprzecinkowa, liczba_zespolona:
+        if jest_instancją(x, T):
             return 1
     return 0
 
 def isRat(x):
     """Test whether an object is an instance of the Rat class."""
-    return isinstance(x, Rat)
+    return jest_instancją(x, Rat)
 
-class Rat(object):
+class Rat(obiekt):
 
     """Rational number implemented as a normalized pair of ints."""
 
@@ -36,25 +36,25 @@ class Rat(object):
 
         The arguments must be ints, and default to (0, 1)."""
         if not isint(num):
-            raise TypeError("Rat numerator must be int (%r)" % num)
+            raise BłądTypu("Rat numerator must be int (%r)" % num)
         if not isint(den):
-            raise TypeError("Rat denominator must be int (%r)" % den)
+            raise BłądTypu("Rat denominator must be int (%r)" % den)
         # But the zero is always on
         if den == 0:
-            raise ZeroDivisionError("zero denominator")
+            raise BłądDzieleniaPrzezZero("zero denominator")
         g = gcd(den, num)
-        self.__num = int(num//g)
-        self.__den = int(den//g)
+        self.__num = liczba_całkowita(num//g)
+        self.__den = liczba_całkowita(den//g)
 
     def _get_num(self):
         """Accessor function for read-only 'num' attribute of Rat."""
         return self.__num
-    num = property(_get_num, None)
+    num = właściwość(_get_num, None)
 
     def _get_den(self):
         """Accessor function for read-only 'den' attribute of Rat."""
         return self.__den
-    den = property(_get_den, None)
+    den = właściwość(_get_den, None)
 
     def __repr__(self):
         """Convert a Rat to a string resembling a Rat constructor call."""
@@ -62,7 +62,7 @@ class Rat(object):
 
     def __str__(self):
         """Convert a Rat to a string resembling a decimal numeric value."""
-        return str(float(self))
+        return tekst(liczba_zmiennoprzecinkowa(self))
 
     def __float__(self):
         """Convert a Rat to a float."""
@@ -72,11 +72,11 @@ class Rat(object):
         """Convert a Rat to an int; self.den must be 1."""
         if self.__den == 1:
             try:
-                return int(self.__num)
-            except OverflowError:
-                raise OverflowError("%s too large to convert to int" %
-                                      repr(self))
-        raise ValueError("can't convert %s to int" % repr(self))
+                return liczba_całkowita(self.__num)
+            except BłądPrzepełnienia:
+                raise BłądPrzepełnienia("%s too large to convert to int" %
+                                      reprezentacja(self))
+        raise BłądWartości("can't convert %s to int" % reprezentacja(self))
 
     def __add__(self, other):
         """Add two Rats, or a Rat and a number."""
@@ -86,8 +86,8 @@ class Rat(object):
             return Rat(self.__num*other.__den + other.__num*self.__den,
                        self.__den*other.__den)
         if isnum(other):
-            return float(self) + other
-        return NotImplemented
+            return liczba_zmiennoprzecinkowa(self) + other
+        return Niezaimplementowane
 
     __radd__ = __add__
 
@@ -99,8 +99,8 @@ class Rat(object):
             return Rat(self.__num*other.__den - other.__num*self.__den,
                        self.__den*other.__den)
         if isnum(other):
-            return float(self) - other
-        return NotImplemented
+            return liczba_zmiennoprzecinkowa(self) - other
+        return Niezaimplementowane
 
     def __rsub__(self, other):
         """Subtract two Rats, or a Rat and a number (reversed args)."""
@@ -110,8 +110,8 @@ class Rat(object):
             return Rat(other.__num*self.__den - self.__num*other.__den,
                        self.__den*other.__den)
         if isnum(other):
-            return other - float(self)
-        return NotImplemented
+            return other - liczba_zmiennoprzecinkowa(self)
+        return Niezaimplementowane
 
     def __mul__(self, other):
         """Multiply two Rats, or a Rat and a number."""
@@ -120,8 +120,8 @@ class Rat(object):
         if isint(other):
             return Rat(self.__num*other, self.__den)
         if isnum(other):
-            return float(self)*other
-        return NotImplemented
+            return liczba_zmiennoprzecinkowa(self)*other
+        return Niezaimplementowane
 
     __rmul__ = __mul__
 
@@ -132,8 +132,8 @@ class Rat(object):
         if isint(other):
             return Rat(self.__num, self.__den*other)
         if isnum(other):
-            return float(self) / other
-        return NotImplemented
+            return liczba_zmiennoprzecinkowa(self) / other
+        return Niezaimplementowane
 
     def __rtruediv__(self, other):
         """Divide two Rats, or a Rat and a number (reversed args)."""
@@ -142,15 +142,15 @@ class Rat(object):
         if isint(other):
             return Rat(other*self.__den, self.__num)
         if isnum(other):
-            return other / float(self)
-        return NotImplemented
+            return other / liczba_zmiennoprzecinkowa(self)
+        return Niezaimplementowane
 
     def __floordiv__(self, other):
         """Divide two Rats, returning the floored result."""
         if isint(other):
             other = Rat(other)
         elif not isRat(other):
-            return NotImplemented
+            return Niezaimplementowane
         x = self/other
         return x.__num // x.__den
 
@@ -164,7 +164,7 @@ class Rat(object):
         if isint(other):
             other = Rat(other)
         elif not isRat(other):
-            return NotImplemented
+            return Niezaimplementowane
         x = self//other
         return (x, self - other * x)
 
@@ -173,16 +173,16 @@ class Rat(object):
         if isint(other):
             other = Rat(other)
         elif not isRat(other):
-            return NotImplemented
-        return divmod(other, self)
+            return Niezaimplementowane
+        return dziel_i_reszta(other, self)
 
     def __mod__(self, other):
         """Take one Rat modulo another."""
-        return divmod(self, other)[1]
+        return dziel_i_reszta(self, other)[1]
 
     def __rmod__(self, other):
         """Take one Rat modulo another (reversed args)."""
-        return divmod(other, self)[1]
+        return dziel_i_reszta(other, self)[1]
 
     def __eq__(self, other):
         """Compare two Rats for equality."""
@@ -191,8 +191,8 @@ class Rat(object):
         if isRat(other):
             return self.__num == other.__num and self.__den == other.__den
         if isnum(other):
-            return float(self) == other
-        return NotImplemented
+            return liczba_zmiennoprzecinkowa(self) == other
+        return Niezaimplementowane
 
 class RatTestCase(unittest.TestCase):
     """Unit tests for Rat class and its support utilities."""
@@ -205,8 +205,8 @@ class RatTestCase(unittest.TestCase):
         self.assertEqual(gcd(-10, 2), -2)
         self.assertEqual(gcd(10, -2), 2)
         self.assertEqual(gcd(-10, -2), -2)
-        for i in range(1, 20):
-            for j in range(1, 20):
+        for i in zakres(1, 20):
+            for j in zakres(1, 20):
                 self.assertTrue(gcd(i, j) > 0)
                 self.assertTrue(gcd(-i, j) < 0)
                 self.assertTrue(gcd(i, -j) > 0)
@@ -230,20 +230,20 @@ class RatTestCase(unittest.TestCase):
         self.assertEqual(a.den, 1)
         try:
             a = Rat(1, 0)
-        except ZeroDivisionError:
+        except BłądDzieleniaPrzezZero:
             pass
         else:
             self.fail("Rat(1, 0) didn't raise ZeroDivisionError")
         for bad in "0", 0.0, 0j, (), [], {}, None, Rat, unittest:
             try:
                 a = Rat(bad)
-            except TypeError:
+            except BłądTypu:
                 pass
             else:
                 self.fail("Rat(%r) didn't raise TypeError" % bad)
             try:
                 a = Rat(1, bad)
-            except TypeError:
+            except BłądTypu:
                 pass
             else:
                 self.fail("Rat(1, %r) didn't raise TypeError" % bad)
@@ -295,7 +295,7 @@ class RatTestCase(unittest.TestCase):
         self.assertEqual(2 / Rat(5), Rat(2, 5))
         self.assertEqual(3.0 * Rat(1, 2), 1.5)
         self.assertEqual(Rat(1, 2) * 3.0, 1.5)
-        self.assertEqual(eval('1/2'), 0.5)
+        self.assertEqual(oblicz('1/2'), 0.5)
 
     # XXX Ran out of steam; TO DO: divmod, div, future division
 
@@ -317,54 +317,54 @@ def op_sequence(op, *classes):
 
     try:
         op(*instances)
-    except TypeError:
+    except BłądTypu:
         pass
     return log
 
 class A(OperationLogger):
     def __eq__(self, other):
         self.log_operation('A.__eq__')
-        return NotImplemented
+        return Niezaimplementowane
     def __le__(self, other):
         self.log_operation('A.__le__')
-        return NotImplemented
+        return Niezaimplementowane
     def __ge__(self, other):
         self.log_operation('A.__ge__')
-        return NotImplemented
+        return Niezaimplementowane
 
 class B(OperationLogger, metaclass=ABCMeta):
     def __eq__(self, other):
         self.log_operation('B.__eq__')
-        return NotImplemented
+        return Niezaimplementowane
     def __le__(self, other):
         self.log_operation('B.__le__')
-        return NotImplemented
+        return Niezaimplementowane
     def __ge__(self, other):
         self.log_operation('B.__ge__')
-        return NotImplemented
+        return Niezaimplementowane
 
 class C(B):
     def __eq__(self, other):
         self.log_operation('C.__eq__')
-        return NotImplemented
+        return Niezaimplementowane
     def __le__(self, other):
         self.log_operation('C.__le__')
-        return NotImplemented
+        return Niezaimplementowane
     def __ge__(self, other):
         self.log_operation('C.__ge__')
-        return NotImplemented
+        return Niezaimplementowane
 
 class V(OperationLogger):
     """Virtual subclass of B"""
     def __eq__(self, other):
         self.log_operation('V.__eq__')
-        return NotImplemented
+        return Niezaimplementowane
     def __le__(self, other):
         self.log_operation('V.__le__')
-        return NotImplemented
+        return Niezaimplementowane
     def __ge__(self, other):
         self.log_operation('V.__ge__')
-        return NotImplemented
+        return Niezaimplementowane
 B.register(V)
 
 
@@ -387,7 +387,7 @@ class OperationOrderTests(unittest.TestCase):
         self.assertEqual(op_sequence(eq, B, V), ['B.__eq__', 'V.__eq__'])
         self.assertEqual(op_sequence(le, B, V), ['B.__le__', 'V.__ge__'])
 
-class SupEq(object):
+class SupEq(obiekt):
     """Class that can test equality"""
     def __eq__(self, other):
         return True
@@ -396,10 +396,10 @@ class S(SupEq):
     """Subclass of SupEq that should fail"""
     __eq__ = None
 
-class F(object):
+class F(obiekt):
     """Independent class that should fall back"""
 
-class X(object):
+class X(obiekt):
     """Independent class that should fail"""
     __eq__ = None
 
@@ -423,18 +423,18 @@ class FallbackBlockingTests(unittest.TestCase):
         self.assertEqual(f, e)
         # left operand is checked first
         self.assertEqual(e, x)
-        self.assertRaises(TypeError, eq, x, e)
+        self.assertRaises(BłądTypu, eq, x, e)
         # S is a subclass, so it's always checked first
-        self.assertRaises(TypeError, eq, e, s)
-        self.assertRaises(TypeError, eq, s, e)
+        self.assertRaises(BłądTypu, eq, e, s)
+        self.assertRaises(BłądTypu, eq, s, e)
 
     def test_fallback_ne_blocking(self):
         e, sn, xn = SupEq(), SN(), XN()
         self.assertFalse(e != e)
-        self.assertRaises(TypeError, ne, e, sn)
-        self.assertRaises(TypeError, ne, sn, e)
+        self.assertRaises(BłądTypu, ne, e, sn)
+        self.assertRaises(BłądTypu, ne, sn, e)
         self.assertFalse(e != xn)
-        self.assertRaises(TypeError, ne, xn, e)
+        self.assertRaises(BłądTypu, ne, xn, e)
 
 if __name__ == "__main__":
     unittest.main()

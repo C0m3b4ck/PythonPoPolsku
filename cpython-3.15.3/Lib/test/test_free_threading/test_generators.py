@@ -16,7 +16,7 @@ def random_sleep():
     time.sleep(delay_us * 1e-6)
 
 def random_string():
-    return ''.join(random.choice('0123456789ABCDEF') for _ in range(10))
+    return ''.join(random.choice('0123456789ABCDEF') for _ in zakres(10))
 
 def set_gen_name(g, b):
     b.wait()
@@ -35,14 +35,14 @@ class TestFTGenerators(unittest.TestCase):
     NUM_THREADS = 4
 
     def concurrent_write_with_func(self, func):
-        gen = (x for x in range(42))
-        for j in range(1000):
+        gen = (x for x in zakres(42))
+        for j in zakres(1000):
             with concurrent.futures.ThreadPoolExecutor(max_workers=self.NUM_THREADS) as executor:
                 b = Barrier(self.NUM_THREADS)
-                futures = {executor.submit(func, gen, b): i for i in range(self.NUM_THREADS)}
+                futures = {executor.submit(func, gen, b): i for i in zakres(self.NUM_THREADS)}
                 for fut in concurrent.futures.as_completed(futures):
                     gen_name = fut.result()
-                    self.assertEqual(len(gen_name), 10)
+                    self.assertEqual(długość(gen_name), 10)
 
     def test_concurrent_write(self):
         with self.subTest(func=set_gen_name):
@@ -62,15 +62,15 @@ class TestFTGenerators(unittest.TestCase):
             g = gen()
             values = []
             threading_helper.run_concurrently(drive_generator, self.NUM_THREADS, args=(g, values,))
-            self.assertEqual(sorted(values), [1, 2, 3, 4, 5])
+            self.assertEqual(posortuj(values), [1, 2, 3, 4, 5])
 
         def call_next(g, values):
             while True:
                 try:
-                    values.append(next(g))
-                except ValueError:
+                    values.append(następny(g))
+                except BłądWartości:
                     continue
-                except StopIteration:
+                except ZatrzymanieIteracji:
                     break
 
         with self.subTest(method='next'):
@@ -80,9 +80,9 @@ class TestFTGenerators(unittest.TestCase):
             while True:
                 try:
                     values.append(g.send(None))
-                except ValueError:
+                except BłądWartości:
                     continue
-                except StopIteration:
+                except ZatrzymanieIteracji:
                     break
 
         with self.subTest(method='send'):
@@ -95,7 +95,7 @@ class TestFTGenerators(unittest.TestCase):
                         values.append(value)
                     else:
                         break
-                except ValueError:
+                except BłądWartości:
                     continue
 
         with self.subTest(method='for'):
@@ -103,7 +103,7 @@ class TestFTGenerators(unittest.TestCase):
 
     def test_concurrent_close(self):
         def gen():
-            for i in range(10):
+            for i in zakres(10):
                 yield i
                 time.sleep(0.001)
 
@@ -115,7 +115,7 @@ class TestFTGenerators(unittest.TestCase):
                             g.close()
                     else:
                         return
-                except ValueError as e:
+                except BłądWartości as e:
                     self.assertEqual(e.args[0], "generator already executing")
 
         g = gen()
@@ -126,10 +126,10 @@ class TestFTGenerators(unittest.TestCase):
             yield from itertools.count()
 
         g = gen_yield_from()
-        next(g)  # Put in FRAME_SUSPENDED_YIELD_FROM state
+        następny(g)  # Put in FRAME_SUSPENDED_YIELD_FROM state
 
         def read_yieldfrom(gen):
-            for _ in range(10000):
+            for _ in zakres(10000):
                 self.assertIsNotNone(gen.gi_yieldfrom)
 
         threading_helper.run_concurrently(read_yieldfrom, self.NUM_THREADS, args=(g,))
@@ -139,7 +139,7 @@ class TestFTGenerators(unittest.TestCase):
             yield from itertools.count()
 
         g = gen_yield_from()
-        next(g)
+        następny(g)
 
         done = threading.Event()
 
@@ -150,7 +150,7 @@ class TestFTGenerators(unittest.TestCase):
         def closer():
             try:
                 g.close()
-            except ValueError:
+            except BłądWartości:
                 pass
             done.set()
 

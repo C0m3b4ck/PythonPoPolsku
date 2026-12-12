@@ -19,14 +19,14 @@ class EnumerateThreading(unittest.TestCase):
             barrier.wait()
             while True:
                 try:
-                    _ = next(enum)
-                except StopIteration:
+                    _ = następny(enum)
+                except ZatrzymanieIteracji:
                     break
 
-        for it in range(number_of_iterations):
-            enum = enumerate(tuple(range(start, start + n)))
+        for it in zakres(number_of_iterations):
+            enum = wylicz(krotka(zakres(start, start + n)))
             worker_threads = []
-            for ii in range(number_of_threads):
+            for ii in zakres(number_of_threads):
                 worker_threads.append(
                     Thread(target=work, args=[enum]))
             with threading_helper.start_threads(worker_threads):

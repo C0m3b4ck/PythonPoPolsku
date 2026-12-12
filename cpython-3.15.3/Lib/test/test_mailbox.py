@@ -36,8 +36,8 @@ class TestBase:
         for key, value in _sample_headers:
             self.assertIn(value, msg.get_all(key))
         self.assertTrue(msg.is_multipart())
-        self.assertEqual(len(msg.get_payload()), len(_sample_payloads))
-        for i, payload in enumerate(_sample_payloads):
+        self.assertEqual(długość(msg.get_payload()), długość(_sample_payloads))
+        for i, payload in wylicz(_sample_payloads):
             part = msg.get_payload(i)
             self.assertIsInstance(part, email.message.Message)
             self.assertNotIsInstance(part, mailbox.Message)
@@ -71,21 +71,21 @@ class TestMailbox(TestBase):
         # Add copies of a sample message
         keys = []
         keys.append(self._box.add(self._template % 0))
-        self.assertEqual(len(self._box), 1)
+        self.assertEqual(długość(self._box), 1)
         keys.append(self._box.add(mailbox.Message(_sample_message)))
-        self.assertEqual(len(self._box), 2)
+        self.assertEqual(długość(self._box), 2)
         keys.append(self._box.add(email.message_from_string(_sample_message)))
-        self.assertEqual(len(self._box), 3)
+        self.assertEqual(długość(self._box), 3)
         keys.append(self._box.add(io.BytesIO(_bytes_sample_message)))
-        self.assertEqual(len(self._box), 4)
+        self.assertEqual(długość(self._box), 4)
         keys.append(self._box.add(_sample_message))
-        self.assertEqual(len(self._box), 5)
+        self.assertEqual(długość(self._box), 5)
         keys.append(self._box.add(_bytes_sample_message))
-        self.assertEqual(len(self._box), 6)
-        with self.assertWarns(DeprecationWarning):
+        self.assertEqual(długość(self._box), 6)
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             keys.append(self._box.add(
                 io.TextIOWrapper(io.BytesIO(_bytes_sample_message), encoding="utf-8")))
-        self.assertEqual(len(self._box), 7)
+        self.assertEqual(długość(self._box), 7)
         self.assertEqual(self._box.get_string(keys[0]), self._template % 0)
         for i in (1, 2, 3, 4, 5, 6):
             self._check_sample(self._box[keys[i]])
@@ -99,7 +99,7 @@ class TestMailbox(TestBase):
 
     def test_add_invalid_8bit_bytes_header(self):
         key = self._box.add(self._nonascii_msg.encode('latin-1'))
-        self.assertEqual(len(self._box), 1)
+        self.assertEqual(długość(self._box), 1)
         self.assertEqual(self._box.get_bytes(key),
             self._nonascii_msg.encode('latin-1'))
 
@@ -111,14 +111,14 @@ class TestMailbox(TestBase):
             'YWwuIE3hciByZW5kZWx06Ww/?=\n\n')
 
     def test_add_nonascii_string_header_raises(self):
-        with self.assertRaisesRegex(ValueError, "ASCII-only"):
+        with self.assertRaisesRegex(BłądWartości, "ASCII-only"):
             self._box.add(self._nonascii_msg)
         self._box.flush()
-        self.assertEqual(len(self._box), 0)
+        self.assertEqual(długość(self._box), 0)
         self.assertMailboxEmpty()
 
     def test_add_that_raises_leaves_mailbox_empty(self):
-        class CustomError(Exception): ...
+        class CustomError(Wyjątek): ...
         exc_msg = "a fake error"
 
         def raiser(*args, **kw):
@@ -126,7 +126,7 @@ class TestMailbox(TestBase):
         support.patch(self, email.generator.BytesGenerator, 'flatten', raiser)
         with self.assertRaisesRegex(CustomError, exc_msg):
             self._box.add(email.message_from_string("From: Alphöso"))
-        self.assertEqual(len(self._box), 0)
+        self.assertEqual(długość(self._box), 0)
         self._box.close()
         self.assertMailboxEmpty()
 
@@ -173,21 +173,21 @@ class TestMailbox(TestBase):
         with tempfile.TemporaryFile('w+', encoding='utf-8') as f:
             f.write(_sample_message)
             f.seek(0)
-            with self.assertWarns(DeprecationWarning):
+            with self.assertWarns(OstrzeżeniePrzestarzenia):
                 key = self._box.add(f)
         self.assertEqual(self._box.get_bytes(key).split(b'\n'),
             _bytes_sample_message.split(b'\n'))
 
     def test_add_StringIO_warns(self):
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             key = self._box.add(io.StringIO(self._template % "0"))
         self.assertEqual(self._box.get_string(key), self._template % "0")
 
     def test_add_nonascii_StringIO_raises(self):
-        with self.assertWarns(DeprecationWarning):
-            with self.assertRaisesRegex(ValueError, "ASCII-only"):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
+            with self.assertRaisesRegex(BłądWartości, "ASCII-only"):
                 self._box.add(io.StringIO(self._nonascii_msg))
-        self.assertEqual(len(self._box), 0)
+        self.assertEqual(długość(self._box), 0)
         self._box.close()
         self.assertMailboxEmpty()
 
@@ -203,35 +203,35 @@ class TestMailbox(TestBase):
         # (Used by test_remove() and test_delitem().)
         key0 = self._box.add(self._template % 0)
         key1 = self._box.add(self._template % 1)
-        self.assertEqual(len(self._box), 2)
+        self.assertEqual(długość(self._box), 2)
         method(key0)
-        self.assertEqual(len(self._box), 1)
-        self.assertRaises(KeyError, lambda: self._box[key0])
-        self.assertRaises(KeyError, lambda: method(key0))
+        self.assertEqual(długość(self._box), 1)
+        self.assertRaises(BłądKlucza, lambda: self._box[key0])
+        self.assertRaises(BłądKlucza, lambda: method(key0))
         self.assertEqual(self._box.get_string(key1), self._template % 1)
         key2 = self._box.add(self._template % 2)
-        self.assertEqual(len(self._box), 2)
+        self.assertEqual(długość(self._box), 2)
         method(key2)
-        self.assertEqual(len(self._box), 1)
-        self.assertRaises(KeyError, lambda: self._box[key2])
-        self.assertRaises(KeyError, lambda: method(key2))
+        self.assertEqual(długość(self._box), 1)
+        self.assertRaises(BłądKlucza, lambda: self._box[key2])
+        self.assertRaises(BłądKlucza, lambda: method(key2))
         self.assertEqual(self._box.get_string(key1), self._template % 1)
         method(key1)
-        self.assertEqual(len(self._box), 0)
-        self.assertRaises(KeyError, lambda: self._box[key1])
-        self.assertRaises(KeyError, lambda: method(key1))
+        self.assertEqual(długość(self._box), 0)
+        self.assertRaises(BłądKlucza, lambda: self._box[key1])
+        self.assertRaises(BłądKlucza, lambda: method(key1))
 
     def test_discard(self, repetitions=10):
         # Discard messages
         key0 = self._box.add(self._template % 0)
         key1 = self._box.add(self._template % 1)
-        self.assertEqual(len(self._box), 2)
+        self.assertEqual(długość(self._box), 2)
         self._box.discard(key0)
-        self.assertEqual(len(self._box), 1)
-        self.assertRaises(KeyError, lambda: self._box[key0])
+        self.assertEqual(długość(self._box), 1)
+        self.assertRaises(BłądKlucza, lambda: self._box[key0])
         self._box.discard(key0)
-        self.assertEqual(len(self._box), 1)
-        self.assertRaises(KeyError, lambda: self._box[key0])
+        self.assertEqual(długość(self._box), 1)
+        self.assertRaises(BłądKlucza, lambda: self._box[key0])
 
     def test_get(self):
         # Retrieve messages using get()
@@ -254,9 +254,9 @@ class TestMailbox(TestBase):
         msg = self._box[key0]
         self.assertEqual(msg['from'], 'foo')
         self.assertEqual(msg.get_payload(), '0\n')
-        self.assertRaises(KeyError, lambda: self._box['foo'])
+        self.assertRaises(BłądKlucza, lambda: self._box['foo'])
         self._box.discard(key0)
-        self.assertRaises(KeyError, lambda: self._box[key0])
+        self.assertRaises(BłądKlucza, lambda: self._box[key0])
 
     def test_get_message(self):
         # Get Message representations of messages
@@ -339,28 +339,28 @@ class TestMailbox(TestBase):
         for value in method():
             self.fail("Not empty")
         keys, values = [], []
-        for i in range(repetitions):
+        for i in zakres(repetitions):
             keys.append(self._box.add(self._template % i))
             values.append(self._template % i)
         if do_keys and not do_values:
-            returned_keys = list(method())
+            returned_keys = lista(method())
         elif do_values and not do_keys:
-            returned_values = list(method())
+            returned_values = lista(method())
         else:
             returned_keys, returned_values = [], []
             for key, value in method():
                 returned_keys.append(key)
                 returned_values.append(value)
         if do_keys:
-            self.assertEqual(len(keys), len(returned_keys))
-            self.assertEqual(set(keys), set(returned_keys))
+            self.assertEqual(długość(keys), długość(returned_keys))
+            self.assertEqual(zbiór(keys), zbiór(returned_keys))
         if do_values:
             count = 0
             for value in returned_values:
                 self.assertEqual(value['from'], 'foo')
-                self.assertLess(int(value.get_payload()), repetitions)
+                self.assertLess(liczba_całkowita(value.get_payload()), repetitions)
                 count += 1
-            self.assertEqual(len(values), count)
+            self.assertEqual(długość(values), count)
 
     def test_contains(self):
         # Check existence of keys using __contains__()
@@ -384,14 +384,14 @@ class TestMailbox(TestBase):
     def test_len(self, repetitions=10):
         # Get message count
         keys = []
-        for i in range(repetitions):
-            self.assertEqual(len(self._box), i)
+        for i in zakres(repetitions):
+            self.assertEqual(długość(self._box), i)
             keys.append(self._box.add(self._template % i))
-            self.assertEqual(len(self._box), i + 1)
-        for i in range(repetitions):
-            self.assertEqual(len(self._box), repetitions - i)
+            self.assertEqual(długość(self._box), i + 1)
+        for i in zakres(repetitions):
+            self.assertEqual(długość(self._box), repetitions - i)
             self._box.remove(keys[i])
-            self.assertEqual(len(self._box), repetitions - i - 1)
+            self.assertEqual(długość(self._box), repetitions - i - 1)
 
     def test_set_item(self):
         # Modify messages using __setitem__()
@@ -415,22 +415,22 @@ class TestMailbox(TestBase):
         self.assertEqual(self._box.get_string(key0),
                      self._template % 'original 0')
         self._check_sample(self._box[key1])
-        self.assertRaises(KeyError,
+        self.assertRaises(BłądKlucza,
                           lambda: self._box.__setitem__('foo', 'bar'))
-        self.assertRaises(KeyError, lambda: self._box['foo'])
-        self.assertEqual(len(self._box), 2)
+        self.assertRaises(BłądKlucza, lambda: self._box['foo'])
+        self.assertEqual(długość(self._box), 2)
 
     def test_clear(self, iterations=10):
         # Remove all messages using clear()
         keys = []
-        for i in range(iterations):
+        for i in zakres(iterations):
             self._box.add(self._template % i)
-        for i, key in enumerate(keys):
+        for i, key in wylicz(keys):
             self.assertEqual(self._box.get_string(key), self._template % i)
         self._box.clear()
-        self.assertEqual(len(self._box), 0)
-        for i, key in enumerate(keys):
-            self.assertRaises(KeyError, lambda: self._box.get_string(key))
+        self.assertEqual(długość(self._box), 0)
+        for i, key in wylicz(keys):
+            self.assertRaises(BłądKlucza, lambda: self._box.get_string(key))
 
     def test_pop(self):
         # Get and remove a message using pop()
@@ -448,23 +448,23 @@ class TestMailbox(TestBase):
         self.assertIn(key1, self._box)
         self.assertEqual(self._box.pop(key1).get_payload(), '1\n')
         self.assertNotIn(key1, self._box)
-        self.assertEqual(len(self._box), 0)
+        self.assertEqual(długość(self._box), 0)
 
     def test_popitem(self, iterations=10):
         # Get and remove an arbitrary (key, message) using popitem()
         keys = []
-        for i in range(10):
+        for i in zakres(10):
             keys.append(self._box.add(self._template % i))
         seen = []
-        for i in range(10):
+        for i in zakres(10):
             key, msg = self._box.popitem()
             self.assertIn(key, keys)
             self.assertNotIn(key, seen)
             seen.append(key)
-            self.assertEqual(int(msg.get_payload()), keys.index(key))
-        self.assertEqual(len(self._box), 0)
+            self.assertEqual(liczba_całkowita(msg.get_payload()), keys.index(key))
+        self.assertEqual(długość(self._box), 0)
         for key in keys:
-            self.assertRaises(KeyError, lambda: self._box[key])
+            self.assertRaises(BłądKlucza, lambda: self._box[key])
 
     def test_update(self):
         # Modify multiple messages using update()
@@ -473,7 +473,7 @@ class TestMailbox(TestBase):
         key2 = self._box.add(self._template % 'original 2')
         self._box.update({key0: self._template % 'changed 0',
                           key2: _sample_message})
-        self.assertEqual(len(self._box), 3)
+        self.assertEqual(długość(self._box), 3)
         self.assertEqual(self._box.get_string(key0),
                      self._template % 'changed 0')
         self.assertEqual(self._box.get_string(key1),
@@ -482,17 +482,17 @@ class TestMailbox(TestBase):
         self._box.update([(key2, self._template % 'changed 2'),
                     (key1, self._template % 'changed 1'),
                     (key0, self._template % 'original 0')])
-        self.assertEqual(len(self._box), 3)
+        self.assertEqual(długość(self._box), 3)
         self.assertEqual(self._box.get_string(key0),
                      self._template % 'original 0')
         self.assertEqual(self._box.get_string(key1),
                      self._template % 'changed 1')
         self.assertEqual(self._box.get_string(key2),
                      self._template % 'changed 2')
-        self.assertRaises(KeyError,
+        self.assertRaises(BłądKlucza,
                           lambda: self._box.update({'foo': 'bar',
                                           key0: self._template % "changed 0"}))
-        self.assertEqual(len(self._box), 3)
+        self.assertEqual(długość(self._box), 3)
         self.assertEqual(self._box.get_string(key0),
                      self._template % "changed 0")
         self.assertEqual(self._box.get_string(key1),
@@ -528,7 +528,7 @@ class TestMailbox(TestBase):
         self._test_flush_or_close(self._box.close, False)
 
     def _test_flush_or_close(self, method, should_call_close):
-        contents = [self._template % i for i in range(3)]
+        contents = [self._template % i for i in zakres(3)]
         self._box.add(contents[0])
         self._box.add(contents[1])
         self._box.add(contents[2])
@@ -538,7 +538,7 @@ class TestMailbox(TestBase):
             self._box.close()
         self._box = self._factory(self._path)
         keys = self._box.keys()
-        self.assertEqual(len(keys), 3)
+        self.assertEqual(długość(keys), 3)
         for key in keys:
             self.assertIn(self._box.get_string(key), contents)
         oldbox.close()
@@ -557,7 +557,7 @@ class TestMailbox(TestBase):
             self.assertEqual(output.getvalue(),
                 _bytes_sample_message.replace(b'\n', os.linesep.encode()))
         output = io.BytesIO()
-        self.assertRaises(TypeError,
+        self.assertRaises(BłądTypu,
                           lambda: self._box._dump_message(None, output))
 
     def _get_lock_path(self):
@@ -570,35 +570,35 @@ class TestMailboxSuperclass(TestBase, unittest.TestCase):
     def test_notimplemented(self):
         # Test that all Mailbox methods raise NotImplementedException.
         box = mailbox.Mailbox('path')
-        self.assertRaises(NotImplementedError, lambda: box.add(''))
-        self.assertRaises(NotImplementedError, lambda: box.remove(''))
-        self.assertRaises(NotImplementedError, lambda: box.__delitem__(''))
-        self.assertRaises(NotImplementedError, lambda: box.discard(''))
-        self.assertRaises(NotImplementedError, lambda: box.__setitem__('', ''))
-        self.assertRaises(NotImplementedError, lambda: box.iterkeys())
-        self.assertRaises(NotImplementedError, lambda: box.keys())
-        self.assertRaises(NotImplementedError, lambda: box.itervalues().__next__())
-        self.assertRaises(NotImplementedError, lambda: box.__iter__().__next__())
-        self.assertRaises(NotImplementedError, lambda: box.values())
-        self.assertRaises(NotImplementedError, lambda: box.iteritems().__next__())
-        self.assertRaises(NotImplementedError, lambda: box.items())
-        self.assertRaises(NotImplementedError, lambda: box.get(''))
-        self.assertRaises(NotImplementedError, lambda: box.__getitem__(''))
-        self.assertRaises(NotImplementedError, lambda: box.get_message(''))
-        self.assertRaises(NotImplementedError, lambda: box.get_string(''))
-        self.assertRaises(NotImplementedError, lambda: box.get_bytes(''))
-        self.assertRaises(NotImplementedError, lambda: box.get_file(''))
-        self.assertRaises(NotImplementedError, lambda: '' in box)
-        self.assertRaises(NotImplementedError, lambda: box.__contains__(''))
-        self.assertRaises(NotImplementedError, lambda: box.__len__())
-        self.assertRaises(NotImplementedError, lambda: box.clear())
-        self.assertRaises(NotImplementedError, lambda: box.pop(''))
-        self.assertRaises(NotImplementedError, lambda: box.popitem())
-        self.assertRaises(NotImplementedError, lambda: box.update((('', ''),)))
-        self.assertRaises(NotImplementedError, lambda: box.flush())
-        self.assertRaises(NotImplementedError, lambda: box.lock())
-        self.assertRaises(NotImplementedError, lambda: box.unlock())
-        self.assertRaises(NotImplementedError, lambda: box.close())
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.add(''))
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.remove(''))
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.__delitem__(''))
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.discard(''))
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.__setitem__('', ''))
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.iterkeys())
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.keys())
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.itervalues().__next__())
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.__iter__().__next__())
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.values())
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.iteritems().__next__())
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.items())
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.get(''))
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.__getitem__(''))
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.get_message(''))
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.get_string(''))
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.get_bytes(''))
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.get_file(''))
+        self.assertRaises(BłądNiezaimplementowania, lambda: '' in box)
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.__contains__(''))
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.__len__())
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.clear())
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.pop(''))
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.popitem())
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.update((('', ''),)))
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.flush())
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.lock())
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.unlock())
+        self.assertRaises(BłądNiezaimplementowania, lambda: box.close())
 
 
 class TestMaildir(TestMailbox, unittest.TestCase):
@@ -694,13 +694,13 @@ class TestMaildir(TestMailbox, unittest.TestCase):
             os.mkdir(os.path.normpath(os.path.join(self._path, subdir)))
         for subdir in 'tmp', 'new', 'cur':
             fname = os.path.join(self._path, subdir, '.foo' + subdir)
-            with open(fname, 'wb') as f:
+            with otwórz(fname, 'wb') as f:
                 f.write(b"@")
         self._box = mailbox.Maildir(self._path)
         self.assertNotIn('.footmp', self._box)
         self.assertNotIn('.foonew', self._box)
         self.assertNotIn('.foocur', self._box)
-        self.assertEqual(list(self._box.iterkeys()), [])
+        self.assertEqual(lista(self._box.iterkeys()), [])
 
     def _check_basics(self, factory=None):
         # (Used by test_open_new() and test_open_existing().)
@@ -715,9 +715,9 @@ class TestMaildir(TestMailbox, unittest.TestCase):
         self._box.add_folder('one')
         self._box.add_folder('two')
         self._box.add_folder('three')
-        self.assertEqual(len(self._box.list_folders()), 3)
-        self.assertEqual(set(self._box.list_folders()),
-                     set(('one', 'two', 'three')))
+        self.assertEqual(długość(self._box.list_folders()), 3)
+        self.assertEqual(zbiór(self._box.list_folders()),
+                     zbiór(('one', 'two', 'three')))
 
     def test_get_folder(self):
         # Open folders
@@ -733,28 +733,28 @@ class TestMaildir(TestMailbox, unittest.TestCase):
         # Delete folders
         self._box.add_folder('one')
         self._box.add_folder('two')
-        self.assertEqual(len(self._box.list_folders()), 2)
-        self.assertEqual(set(self._box.list_folders()), set(('one', 'two')))
+        self.assertEqual(długość(self._box.list_folders()), 2)
+        self.assertEqual(zbiór(self._box.list_folders()), zbiór(('one', 'two')))
         self._box.remove_folder('one')
-        self.assertEqual(len(self._box.list_folders()), 1)
-        self.assertEqual(set(self._box.list_folders()), set(('two',)))
+        self.assertEqual(długość(self._box.list_folders()), 1)
+        self.assertEqual(zbiór(self._box.list_folders()), zbiór(('two',)))
         self._box.add_folder('three')
-        self.assertEqual(len(self._box.list_folders()), 2)
-        self.assertEqual(set(self._box.list_folders()), set(('two', 'three')))
+        self.assertEqual(długość(self._box.list_folders()), 2)
+        self.assertEqual(zbiór(self._box.list_folders()), zbiór(('two', 'three')))
         self._box.remove_folder('three')
-        self.assertEqual(len(self._box.list_folders()), 1)
-        self.assertEqual(set(self._box.list_folders()), set(('two',)))
+        self.assertEqual(długość(self._box.list_folders()), 1)
+        self.assertEqual(zbiór(self._box.list_folders()), zbiór(('two',)))
         self._box.remove_folder('two')
-        self.assertEqual(len(self._box.list_folders()), 0)
+        self.assertEqual(długość(self._box.list_folders()), 0)
         self.assertEqual(self._box.list_folders(), [])
 
     def test_clean(self):
         # Remove old files from 'tmp'
         foo_path = os.path.join(self._path, 'tmp', 'foo')
         bar_path = os.path.join(self._path, 'tmp', 'bar')
-        with open(foo_path, 'w', encoding='utf-8') as f:
+        with otwórz(foo_path, 'w', encoding='utf-8') as f:
             f.write("@")
-        with open(bar_path, 'w', encoding='utf-8') as f:
+        with otwórz(bar_path, 'w', encoding='utf-8') as f:
             f.write("@")
         self._box.clean()
         self.assertTrue(os.path.exists(foo_path))
@@ -777,7 +777,7 @@ class TestMaildir(TestMailbox, unittest.TestCase):
         pattern = re.compile(r"(?P<time>\d+)\.M(?P<M>\d{1,6})P(?P<P>\d+)"
                              r"Q(?P<Q>\d+)\.(?P<host>[^:/]*)")
         previous_groups = None
-        for x in range(repetitions):
+        for x in zakres(repetitions):
             tmp_file = self._box._create_tmp()
             head, tail = os.path.split(tmp_file.name)
             self.assertEqual(head, os.path.abspath(os.path.join(self._path,
@@ -787,17 +787,17 @@ class TestMaildir(TestMailbox, unittest.TestCase):
             self.assertIsNotNone(match, "Invalid file name: '%s'" % tail)
             groups = match.groups()
             if previous_groups is not None:
-                self.assertGreaterEqual(int(groups[0]), int(previous_groups[0]),
+                self.assertGreaterEqual(liczba_całkowita(groups[0]), liczba_całkowita(previous_groups[0]),
                              "Non-monotonic seconds: '%s' before '%s'" %
                              (previous_groups[0], groups[0]))
-                if int(groups[0]) == int(previous_groups[0]):
-                    self.assertGreaterEqual(int(groups[1]), int(previous_groups[1]),
+                if liczba_całkowita(groups[0]) == liczba_całkowita(previous_groups[0]):
+                    self.assertGreaterEqual(liczba_całkowita(groups[1]), liczba_całkowita(previous_groups[1]),
                                 "Non-monotonic milliseconds: '%s' before '%s'" %
                                 (previous_groups[1], groups[1]))
-                self.assertEqual(int(groups[2]), pid,
+                self.assertEqual(liczba_całkowita(groups[2]), pid,
                              "Process ID mismatch: '%s' should be '%s'" %
                              (groups[2], pid))
-                self.assertEqual(int(groups[3]), int(previous_groups[3]) + 1,
+                self.assertEqual(liczba_całkowita(groups[3]), liczba_całkowita(previous_groups[3]) + 1,
                              "Non-sequential counter: '%s' before '%s'" %
                              (previous_groups[3], groups[3]))
                 self.assertEqual(groups[4], hostname,
@@ -808,7 +808,7 @@ class TestMaildir(TestMailbox, unittest.TestCase):
             tmp_file.seek(0)
             self.assertEqual(tmp_file.read(), _bytes_sample_message)
             tmp_file.close()
-        file_count = len(os.listdir(os.path.join(self._path, "tmp")))
+        file_count = długość(os.listdir(os.path.join(self._path, "tmp")))
         self.assertEqual(file_count, repetitions,
                      "Wrong file count: '%s' should be '%s'" %
                      (file_count, repetitions))
@@ -847,11 +847,11 @@ class TestMaildir(TestMailbox, unittest.TestCase):
         self._box._skewfactor = -3
 
         self._box._refresh()
-        self.assertEqual(sorted(self._box._toc.keys()), sorted([key0, key1]))
+        self.assertEqual(posortuj(self._box._toc.keys()), posortuj([key0, key1]))
 
     def test_lookup(self):
         # Look up message subpaths in the TOC
-        self.assertRaises(KeyError, lambda: self._box._lookup('foo'))
+        self.assertRaises(BłądKlucza, lambda: self._box._lookup('foo'))
         key0 = self._box.add(self._template % 0)
         self.assertEqual(self._box._lookup(key0), os.path.join('new', key0))
         os.remove(os.path.join(self._path, 'new', key0))
@@ -859,7 +859,7 @@ class TestMaildir(TestMailbox, unittest.TestCase):
         # Be sure that the TOC is read back from disk (see issue #6896
         # about bad mtime behaviour on some systems).
         self._box.flush()
-        self.assertRaises(KeyError, lambda: self._box._lookup(key0))
+        self.assertRaises(BłądKlucza, lambda: self._box._lookup(key0))
         self.assertEqual(self._box._toc, {})
 
     def test_lock_unlock(self):
@@ -968,7 +968,7 @@ class TestMaildir(TestMailbox, unittest.TestCase):
     def test_directory_in_folder (self):
         # Test that mailboxes still work if there's a stray extra directory
         # in a folder.
-        for i in range(10):
+        for i in zakres(10):
             self._box.add(mailbox.Message(_sample_message))
 
         # Create a stray directory
@@ -978,7 +978,7 @@ class TestMaildir(TestMailbox, unittest.TestCase):
         for msg in self._box:
             pass
 
-    @unittest.skipUnless(hasattr(os, 'umask'), 'test needs os.umask()')
+    @unittest.skipUnless(ma_atrybut(os, 'umask'), 'test needs os.umask()')
     def test_file_permissions(self):
         # Verify that message files are created without execute permissions
         msg = mailbox.MaildirMessage(self._template % 0)
@@ -991,7 +991,7 @@ class TestMaildir(TestMailbox, unittest.TestCase):
         mode = os.stat(path).st_mode
         self.assertFalse(mode & 0o111)
 
-    @unittest.skipUnless(hasattr(os, 'umask'), 'test needs os.umask()')
+    @unittest.skipUnless(ma_atrybut(os, 'umask'), 'test needs os.umask()')
     def test_folder_file_perms(self):
         # From bug #3228, we want to verify that the file created inside a Maildir
         # subfolder isn't marked as executable.
@@ -1068,7 +1068,7 @@ class _TestSingleFile(TestMailbox):
         # Make sure the message was really added
         self._box.close()
         self._box = self._factory(self._path)
-        self.assertEqual(len(self._box), 1)
+        self.assertEqual(długość(self._box), 1)
 
     def test_permissions_after_flush(self):
         # See issue #5346
@@ -1088,7 +1088,7 @@ class _TestSingleFile(TestMailbox):
         self.assertEqual(os.stat(self._path).st_mode, mode)
 
     @requires_root_user
-    @unittest.skipUnless(hasattr(os, 'chown'), 'requires os.chown')
+    @unittest.skipUnless(ma_atrybut(os, 'chown'), 'requires os.chown')
     def test_ownership_after_flush(self):
         # See issue gh-117467
 
@@ -1140,14 +1140,14 @@ class _TestSingleFile(TestMailbox):
 class _TestMboxMMDF(_TestSingleFile):
 
     def tearDown(self):
-        super().tearDown()
+        nadklasa().tearDown()
         self._box.close()
         self._delete_recursively(self._path)
         for lock_remnant in glob.glob(glob.escape(self._path) + '.*'):
             os_helper.unlink(lock_remnant)
 
     def assertMailboxEmpty(self):
-        with open(self._path, 'rb') as f:
+        with otwórz(self._path, 'rb') as f:
             self.assertEqual(f.readlines(), [])
 
     def test_get_bytes_from(self):
@@ -1200,13 +1200,13 @@ class _TestMboxMMDF(_TestSingleFile):
 
     def test_open_close_open(self):
         # Open and inspect previously-created mailbox
-        values = [self._template % i for i in range(3)]
+        values = [self._template % i for i in zakres(3)]
         for value in values:
             self._box.add(value)
         self._box.close()
         mtime = os.path.getmtime(self._path)
         self._box = self._factory(self._path)
-        self.assertEqual(len(self._box), 3)
+        self.assertEqual(długość(self._box), 3)
         for key in self._box.iterkeys():
             self.assertIn(self._box.get_string(key), values)
         self._box.close()
@@ -1215,20 +1215,20 @@ class _TestMboxMMDF(_TestSingleFile):
     def test_add_and_close(self):
         # Verifying that closing a mailbox doesn't change added items
         self._box.add(_sample_message)
-        for i in range(3):
+        for i in zakres(3):
             self._box.add(self._template % i)
         self._box.add(_sample_message)
         self._box._file.flush()
         self._box._file.seek(0)
         contents = self._box._file.read()
         self._box.close()
-        with open(self._path, 'rb') as f:
+        with otwórz(self._path, 'rb') as f:
             self.assertEqual(contents, f.read())
         self._box = self._factory(self._path)
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     @support.requires_fork()
-    @unittest.skipUnless(hasattr(socket, 'socketpair'), "Test needs socketpair().")
+    @unittest.skipUnless(ma_atrybut(socket, 'socketpair'), "Test needs socketpair().")
     def test_lock_conflict(self):
         # Fork off a child process that will lock the mailbox temporarily,
         # unlock it and exit.
@@ -1284,7 +1284,7 @@ class TestMbox(_TestMboxMMDF, unittest.TestCase):
 
     _factory = lambda self, path, factory=None: mailbox.mbox(path, factory)
 
-    @unittest.skipUnless(hasattr(os, 'umask'), 'test needs os.umask()')
+    @unittest.skipUnless(ma_atrybut(os, 'umask'), 'test needs os.umask()')
     def test_file_perms(self):
         # From bug #3228, we want to verify that the mailbox file isn't executable,
         # even if the umask is set to something that would leave executable bits set.
@@ -1316,12 +1316,12 @@ class TestMbox(_TestMboxMMDF, unittest.TestCase):
     def test_message_separator(self):
         # Check there's always a single blank line after each message
         self._box.add('From: foo\n\n0')  # No newline at the end
-        with open(self._path, encoding='utf-8') as f:
+        with otwórz(self._path, encoding='utf-8') as f:
             data = f.read()
             self.assertEndsWith(data, '0\n\n')
 
         self._box.add('From: foo\n\n0\n')  # Newline at the end
-        with open(self._path, encoding='utf-8') as f:
+        with otwórz(self._path, encoding='utf-8') as f:
             data = f.read()
             self.assertEndsWith(data, '0\n\n')
 
@@ -1343,9 +1343,9 @@ class TestMH(TestMailbox, unittest.TestCase):
         self._box.add_folder('one')
         self._box.add_folder('two')
         self._box.add_folder('three')
-        self.assertEqual(len(self._box.list_folders()), 3)
-        self.assertEqual(set(self._box.list_folders()),
-                     set(('one', 'two', 'three')))
+        self.assertEqual(długość(self._box.list_folders()), 3)
+        self.assertEqual(zbiór(self._box.list_folders()),
+                     zbiór(('one', 'two', 'three')))
 
     def test_get_folder(self):
         # Open folders
@@ -1370,19 +1370,19 @@ class TestMH(TestMailbox, unittest.TestCase):
         # Delete folders
         self._box.add_folder('one')
         self._box.add_folder('two')
-        self.assertEqual(len(self._box.list_folders()), 2)
-        self.assertEqual(set(self._box.list_folders()), set(('one', 'two')))
+        self.assertEqual(długość(self._box.list_folders()), 2)
+        self.assertEqual(zbiór(self._box.list_folders()), zbiór(('one', 'two')))
         self._box.remove_folder('one')
-        self.assertEqual(len(self._box.list_folders()), 1)
-        self.assertEqual(set(self._box.list_folders()), set(('two',)))
+        self.assertEqual(długość(self._box.list_folders()), 1)
+        self.assertEqual(zbiór(self._box.list_folders()), zbiór(('two',)))
         self._box.add_folder('three')
-        self.assertEqual(len(self._box.list_folders()), 2)
-        self.assertEqual(set(self._box.list_folders()), set(('two', 'three')))
+        self.assertEqual(długość(self._box.list_folders()), 2)
+        self.assertEqual(zbiór(self._box.list_folders()), zbiór(('two', 'three')))
         self._box.remove_folder('three')
-        self.assertEqual(len(self._box.list_folders()), 1)
-        self.assertEqual(set(self._box.list_folders()), set(('two',)))
+        self.assertEqual(długość(self._box.list_folders()), 1)
+        self.assertEqual(zbiór(self._box.list_folders()), zbiór(('two',)))
         self._box.remove_folder('two')
-        self.assertEqual(len(self._box.list_folders()), 0)
+        self.assertEqual(długość(self._box.list_folders()), 0)
         self.assertEqual(self._box.list_folders(), [])
 
     def test_sequences(self):
@@ -1493,11 +1493,11 @@ class TestBabyl(_TestSingleFile, unittest.TestCase):
     _factory = lambda self, path, factory=None: mailbox.Babyl(path, factory)
 
     def assertMailboxEmpty(self):
-        with open(self._path, 'rb') as f:
+        with otwórz(self._path, 'rb') as f:
             self.assertEqual(f.readlines(), [])
 
     def tearDown(self):
-        super().tearDown()
+        nadklasa().tearDown()
         self._box.close()
         self._delete_recursively(self._path)
         for lock_remnant in glob.glob(glob.escape(self._path) + '.*'):
@@ -1513,13 +1513,13 @@ class TestBabyl(_TestSingleFile, unittest.TestCase):
         msg1 = mailbox.BabylMessage(self._template % 1)
         msg1.set_labels(['bar', 'answered', 'foo'])
         key1 = self._box.add(msg1)
-        self.assertEqual(set(self._box.get_labels()), set(['foo', 'bar']))
+        self.assertEqual(zbiór(self._box.get_labels()), zbiór(['foo', 'bar']))
         msg0.set_labels(['blah', 'filed'])
         self._box[key0] = msg0
-        self.assertEqual(set(self._box.get_labels()),
-                     set(['foo', 'bar', 'blah']))
+        self.assertEqual(zbiór(self._box.get_labels()),
+                     zbiór(['foo', 'bar', 'blah']))
         self._box.remove(key1)
-        self.assertEqual(set(self._box.get_labels()), set(['blah']))
+        self.assertEqual(zbiór(self._box.get_labels()), zbiór(['blah']))
 
     def test_visible_headers(self):
         # gh-157880: visible headers are written to the file and read back
@@ -1560,7 +1560,7 @@ class FakeMailBox(mailbox.Mailbox):
 
     def __init__(self):
         mailbox.Mailbox.__init__(self, '', lambda file: None)
-        self.files = [FakeFileLikeObject() for i in range(10)]
+        self.files = [FakeFileLikeObject() for i in zakres(10)]
 
     def get_file(self, key):
         return self.files[key]
@@ -1570,11 +1570,11 @@ class TestFakeMailBox(unittest.TestCase):
 
     def test_closing_fd(self):
         box = FakeMailBox()
-        for i in range(10):
+        for i in zakres(10):
             self.assertFalse(box.files[i].closed)
-        for i in range(10):
+        for i in zakres(10):
             box[i]
-        for i in range(10):
+        for i in zakres(10):
             self.assertTrue(box.files[i].closed)
 
 
@@ -1603,7 +1603,7 @@ class TestMessage(TestBase, unittest.TestCase):
 
     def test_initialize_with_file(self):
         # Initialize based on contents of file
-        with open(self._path, 'w+', encoding='utf-8') as f:
+        with otwórz(self._path, 'w+', encoding='utf-8') as f:
             f.write(_sample_message)
             f.seek(0)
             msg = self._factory(f)
@@ -1612,7 +1612,7 @@ class TestMessage(TestBase, unittest.TestCase):
 
     def test_initialize_with_binary_file(self):
         # Initialize based on contents of binary file
-        with open(self._path, 'wb+') as f:
+        with otwórz(self._path, 'wb+') as f:
             f.write(_bytes_sample_message)
             f.seek(0)
             msg = self._factory(f)
@@ -1632,7 +1632,7 @@ class TestMessage(TestBase, unittest.TestCase):
 
     def test_initialize_incorrectly(self):
         # Initialize with invalid argument
-        self.assertRaises(TypeError, lambda: self._factory(object()))
+        self.assertRaises(BłądTypu, lambda: self._factory(obiekt()))
 
     def test_all_eMM_attributes_exist(self):
         # Issue 12537
@@ -1657,7 +1657,7 @@ class TestMessage(TestBase, unittest.TestCase):
             other_msg = class_()
             msg._explain_to(other_msg)
         other_msg = email.message.Message()
-        self.assertRaises(TypeError, lambda: msg._explain_to(other_msg))
+        self.assertRaises(BłądTypu, lambda: msg._explain_to(other_msg))
 
     def _post_initialize_hook(self, msg):
         # Overridden by subclasses to check extra things after initialization
@@ -1680,7 +1680,7 @@ class TestMaildirMessage(TestMessage, unittest.TestCase):
         self.assertEqual(msg.get_subdir(), 'cur')
         msg.set_subdir('new')
         self.assertEqual(msg.get_subdir(), 'new')
-        self.assertRaises(ValueError, lambda: msg.set_subdir('tmp'))
+        self.assertRaises(BłądWartości, lambda: msg.set_subdir('tmp'))
         self.assertEqual(msg.get_subdir(), 'new')
         msg.set_subdir('new')
         self.assertEqual(msg.get_subdir(), 'new')
@@ -1706,7 +1706,7 @@ class TestMaildirMessage(TestMessage, unittest.TestCase):
     def test_date(self):
         # Use get_date() and set_date()
         msg = mailbox.MaildirMessage(_sample_message)
-        self.assertLess(abs(msg.get_date() - time.time()), 60)
+        self.assertLess(bezwzględna(msg.get_date() - time.time()), 60)
         msg.set_date(0.0)
         self.assertEqual(msg.get_date(), 0.0)
 
@@ -1716,7 +1716,7 @@ class TestMaildirMessage(TestMessage, unittest.TestCase):
         self.assertEqual(msg.get_info(), '')
         msg.set_info('1,foo=bar')
         self.assertEqual(msg.get_info(), '1,foo=bar')
-        self.assertRaises(TypeError, lambda: msg.set_info(None))
+        self.assertRaises(BłądTypu, lambda: msg.set_info(None))
         self._check_sample(msg)
 
     def test_info_and_flags(self):
@@ -1912,7 +1912,7 @@ class TestMessageConversion(TestBase, unittest.TestCase):
     def test_x_to_invalid(self):
         # Convert all formats to an invalid format
         for class_ in self.all_mailbox_types:
-            self.assertRaises(TypeError, lambda: class_(False))
+            self.assertRaises(BłądTypu, lambda: class_(False))
 
     def test_type_specific_attributes_removed_on_conversion(self):
         reference = {class_: class_(_sample_message).__dict__
@@ -2180,9 +2180,9 @@ class TestProxyFileBase(TestBase):
         self.assertEqual(proxy.readline(), b'bob')
         proxy.seek(2)
         self.assertEqual(proxy.readline(), b'o' + linesep)
-        proxy.seek(6 + 2 * len(os.linesep))
+        proxy.seek(6 + 2 * długość(os.linesep))
         self.assertEqual(proxy.readline(), b'fred' + linesep)
-        proxy.seek(6 + 2 * len(os.linesep))
+        proxy.seek(6 + 2 * długość(os.linesep))
         self.assertEqual(proxy.readline(2), b'fr')
         self.assertEqual(proxy.readline(-10), b'ed' + linesep)
 
@@ -2195,8 +2195,8 @@ class TestProxyFileBase(TestBase):
                                            b'fred' + linesep, b'bob'])
         proxy.seek(0)
         self.assertEqual(proxy.readlines(2), [b'foo' + linesep])
-        proxy.seek(3 + len(linesep))
-        self.assertEqual(proxy.readlines(4 + len(linesep)),
+        proxy.seek(3 + długość(linesep))
+        self.assertEqual(proxy.readlines(4 + długość(linesep)),
                      [b'bar' + linesep, b'fred' + linesep])
         proxy.seek(3)
         self.assertEqual(proxy.readlines(1000), [linesep, b'bar' + linesep,
@@ -2206,22 +2206,22 @@ class TestProxyFileBase(TestBase):
         # Iterate by line
         linesep = os.linesep.encode()
         proxy.seek(0)
-        iterator = iter(proxy)
-        self.assertEqual(next(iterator), b'foo' + linesep)
-        self.assertEqual(next(iterator), b'bar' + linesep)
-        self.assertEqual(next(iterator), b'fred' + linesep)
-        self.assertEqual(next(iterator), b'bob')
-        self.assertRaises(StopIteration, next, iterator)
+        iterator = iterator(proxy)
+        self.assertEqual(następny(iterator), b'foo' + linesep)
+        self.assertEqual(następny(iterator), b'bar' + linesep)
+        self.assertEqual(następny(iterator), b'fred' + linesep)
+        self.assertEqual(następny(iterator), b'bob')
+        self.assertRaises(ZatrzymanieIteracji, następny, iterator)
 
     def _test_seek_and_tell(self, proxy):
         # Seek and use tell to check position
         linesep = os.linesep.encode()
         proxy.seek(3)
         self.assertEqual(proxy.tell(), 3)
-        self.assertEqual(proxy.read(len(linesep)), linesep)
+        self.assertEqual(proxy.read(długość(linesep)), linesep)
         proxy.seek(2, 1)
-        self.assertEqual(proxy.read(1 + len(linesep)), b'r' + linesep)
-        proxy.seek(-3 - len(linesep), 2)
+        self.assertEqual(proxy.read(1 + długość(linesep)), b'r' + linesep)
+        proxy.seek(-3 - długość(linesep), 2)
         self.assertEqual(proxy.read(3), b'bar')
         proxy.seek(2, 0)
         self.assertEqual(proxy.read(), b'o' + linesep + b'bar' + linesep)
@@ -2242,7 +2242,7 @@ class TestProxyFile(TestProxyFileBase, unittest.TestCase):
 
     def setUp(self):
         self._path = os_helper.TESTFN
-        self._file = open(self._path, 'wb+')
+        self._file = otwórz(self._path, 'wb+')
 
     def tearDown(self):
         self._file.close()
@@ -2264,26 +2264,26 @@ class TestProxyFile(TestProxyFileBase, unittest.TestCase):
         self._test_read(mailbox._ProxyFile(self._file))
 
     def test_readline(self):
-        self._file.write(bytes('foo%sbar%sfred%sbob' % (os.linesep, os.linesep,
+        self._file.write(bajty('foo%sbar%sfred%sbob' % (os.linesep, os.linesep,
                                                   os.linesep), 'ascii'))
         self._test_readline(mailbox._ProxyFile(self._file))
 
     def test_readlines(self):
-        self._file.write(bytes('foo%sbar%sfred%sbob' % (os.linesep, os.linesep,
+        self._file.write(bajty('foo%sbar%sfred%sbob' % (os.linesep, os.linesep,
                                                   os.linesep), 'ascii'))
         self._test_readlines(mailbox._ProxyFile(self._file))
 
     def test_iteration(self):
-        self._file.write(bytes('foo%sbar%sfred%sbob' % (os.linesep, os.linesep,
+        self._file.write(bajty('foo%sbar%sfred%sbob' % (os.linesep, os.linesep,
                                                   os.linesep), 'ascii'))
         self._test_iteration(mailbox._ProxyFile(self._file))
 
     def test_seek_and_tell(self):
-        self._file.write(bytes('foo%sbar%s' % (os.linesep, os.linesep), 'ascii'))
+        self._file.write(bajty('foo%sbar%s' % (os.linesep, os.linesep), 'ascii'))
         self._test_seek_and_tell(mailbox._ProxyFile(self._file))
 
     def test_close(self):
-        self._file.write(bytes('foo%sbar%s' % (os.linesep, os.linesep), 'ascii'))
+        self._file.write(bajty('foo%sbar%s' % (os.linesep, os.linesep), 'ascii'))
         self._test_close(mailbox._ProxyFile(self._file))
 
 
@@ -2291,7 +2291,7 @@ class TestPartialFile(TestProxyFileBase, unittest.TestCase):
 
     def setUp(self):
         self._path = os_helper.TESTFN
-        self._file = open(self._path, 'wb+')
+        self._file = otwórz(self._path, 'wb+')
 
     def tearDown(self):
         self._file.close()
@@ -2299,43 +2299,43 @@ class TestPartialFile(TestProxyFileBase, unittest.TestCase):
 
     def test_initialize(self):
         # Initialize and check position
-        self._file.write(bytes('foo' + os.linesep + 'bar', 'ascii'))
+        self._file.write(bajty('foo' + os.linesep + 'bar', 'ascii'))
         pos = self._file.tell()
         proxy = mailbox._PartialFile(self._file, 2, 5)
         self.assertEqual(proxy.tell(), 0)
         self.assertEqual(self._file.tell(), pos)
 
     def test_read(self):
-        self._file.write(bytes('***bar***', 'ascii'))
+        self._file.write(bajty('***bar***', 'ascii'))
         self._test_read(mailbox._PartialFile(self._file, 3, 6))
 
     def test_readline(self):
-        self._file.write(bytes('!!!!!foo%sbar%sfred%sbob!!!!!' %
+        self._file.write(bajty('!!!!!foo%sbar%sfred%sbob!!!!!' %
                          (os.linesep, os.linesep, os.linesep), 'ascii'))
         self._test_readline(mailbox._PartialFile(self._file, 5,
-                                                 18 + 3 * len(os.linesep)))
+                                                 18 + 3 * długość(os.linesep)))
 
     def test_readlines(self):
-        self._file.write(bytes('foo%sbar%sfred%sbob?????' %
+        self._file.write(bajty('foo%sbar%sfred%sbob?????' %
                          (os.linesep, os.linesep, os.linesep), 'ascii'))
         self._test_readlines(mailbox._PartialFile(self._file, 0,
-                                                  13 + 3 * len(os.linesep)))
+                                                  13 + 3 * długość(os.linesep)))
 
     def test_iteration(self):
-        self._file.write(bytes('____foo%sbar%sfred%sbob####' %
+        self._file.write(bajty('____foo%sbar%sfred%sbob####' %
                          (os.linesep, os.linesep, os.linesep), 'ascii'))
         self._test_iteration(mailbox._PartialFile(self._file, 4,
-                                                  17 + 3 * len(os.linesep)))
+                                                  17 + 3 * długość(os.linesep)))
 
     def test_seek_and_tell(self):
-        self._file.write(bytes('(((foo%sbar%s$$$' % (os.linesep, os.linesep), 'ascii'))
+        self._file.write(bajty('(((foo%sbar%s$$$' % (os.linesep, os.linesep), 'ascii'))
         self._test_seek_and_tell(mailbox._PartialFile(self._file, 3,
-                                                      9 + 2 * len(os.linesep)))
+                                                      9 + 2 * długość(os.linesep)))
 
     def test_close(self):
-        self._file.write(bytes('&foo%sbar%s^' % (os.linesep, os.linesep), 'ascii'))
+        self._file.write(bajty('&foo%sbar%s^' % (os.linesep, os.linesep), 'ascii'))
         self._test_close(mailbox._PartialFile(self._file, 1,
-                                              6 + 3 * len(os.linesep)))
+                                              6 + 3 * długość(os.linesep)))
 
 
 ## Start: tests from the original module (for backward compatibility).
@@ -2366,28 +2366,28 @@ class MaildirTestCase(unittest.TestCase):
         self._msgfiles = []
 
     def tearDown(self):
-        list(map(os.unlink, self._msgfiles))
+        lista(przekształć(os.unlink, self._msgfiles))
         os_helper.rmdir(os.path.join(self._dir, "cur"))
         os_helper.rmdir(os.path.join(self._dir, "tmp"))
         os_helper.rmdir(os.path.join(self._dir, "new"))
         os_helper.rmdir(self._dir)
 
     def createMessage(self, dir, mbox=False):
-        t = int(time.time() % 1000000)
+        t = liczba_całkowita(time.time() % 1000000)
         pid = self._counter
         self._counter += 1
-        filename = ".".join((str(t), str(pid), "myhostname", "mydomain"))
+        filename = ".".join((tekst(t), tekst(pid), "myhostname", "mydomain"))
         tmpname = os.path.join(self._dir, "tmp", filename)
         newname = os.path.join(self._dir, dir, filename)
-        with open(tmpname, "w", encoding="utf-8") as fp:
+        with otwórz(tmpname, "w", encoding="utf-8") as fp:
             self._msgfiles.append(tmpname)
             if mbox:
                 fp.write(FROM_)
             fp.write(DUMMY_MESSAGE)
         try:
             os.link(tmpname, newname)
-        except (AttributeError, PermissionError):
-            with open(newname, "w") as fp:
+        except (BłądAtrybutu, BłądUprawnień):
+            with otwórz(newname, "w") as fp:
                 fp.write(DUMMY_MESSAGE)
         self._msgfiles.append(newname)
         return tmpname

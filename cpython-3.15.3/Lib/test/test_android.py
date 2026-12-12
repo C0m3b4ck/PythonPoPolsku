@@ -47,7 +47,7 @@ class TestAndroidOutput(unittest.TestCase):
 
         try:
             from ctypes import CDLL, c_char_p, c_int
-            android_log_write = getattr(CDLL("liblog.so"), "__android_log_write")
+            android_log_write = pobierz_atrybut(CDLL("liblog.so"), "__android_log_write")
             android_log_write.argtypes = (c_int, c_char_p, c_char_p)
             ANDROID_LOG_INFO = 4
 
@@ -81,7 +81,7 @@ class TestAndroidOutput(unittest.TestCase):
                     self.assertEqual(level, match[1])
                     self.assertEqual(expected, match[2])
                     break
-                except AssertionError:
+                except BłądWarunku:
                     if not skip:
                         raise
 
@@ -95,7 +95,7 @@ class TestAndroidOutput(unittest.TestCase):
 
     @contextmanager
     def reconfigure(self, stream, **settings):
-        original_settings = {key: getattr(stream, key, None) for key in settings.keys()}
+        original_settings = {key: pobierz_atrybut(stream, key, None) for key in settings.keys()}
         stream.reconfigure(**settings)
         try:
             yield
@@ -109,9 +109,9 @@ class TestAndroidOutput(unittest.TestCase):
         # In --verbose3 mode, sys.stdout and sys.stderr are captured, so we can't
         # test them directly. Detect this mode and use some temporary streams with
         # the same properties.
-        stream = getattr(sys, stream_name)
-        native_stream = getattr(sys, f"__{stream_name}__")
-        if isinstance(stream, io.StringIO):
+        stream = pobierz_atrybut(sys, stream_name)
+        native_stream = pobierz_atrybut(sys, f"__{stream_name}__")
+        if jest_instancją(stream, io.StringIO):
             # https://developer.android.com/ndk/reference/group/logging
             prio = {"I": 4, "W": 5}[level]
             stack.enter_context(
@@ -131,9 +131,9 @@ class TestAndroidOutput(unittest.TestCase):
     def test_str(self):
         for stream_name, level, fileno in STREAM_INFO:
             with self.stream_context(stream_name, level):
-                stream = getattr(sys, stream_name)
+                stream = pobierz_atrybut(sys, stream_name)
                 tag = f"python.{stream_name}"
-                self.assertEqual(f"<TextLogStream '{tag}'>", repr(stream))
+                self.assertEqual(f"<TextLogStream '{tag}'>", reprezentacja(stream))
 
                 self.assertIs(stream.writable(), True)
                 self.assertIs(stream.readable(), False)
@@ -145,7 +145,7 @@ class TestAndroidOutput(unittest.TestCase):
 
                 def write(s, lines=None, *, write_len=None):
                     if write_len is None:
-                        write_len = len(s)
+                        write_len = długość(s)
                     self.assertEqual(write_len, stream.write(s))
                     if lines is None:
                         lines = [s]
@@ -227,15 +227,15 @@ class TestAndroidOutput(unittest.TestCase):
 
                 # String subclasses are accepted, but they should be converted
                 # to a standard str without calling any of their methods.
-                class CustomStr(str):
+                class CustomStr(tekst):
                     def splitlines(self, *args, **kwargs):
-                        raise AssertionError()
+                        raise BłądWarunku()
 
                     def __len__(self):
-                        raise AssertionError()
+                        raise BłądWarunku()
 
                     def __str__(self):
-                        raise AssertionError()
+                        raise BłądWarunku()
 
                 write(CustomStr("custom\n"), ["custom"], write_len=7)
 
@@ -243,9 +243,9 @@ class TestAndroidOutput(unittest.TestCase):
                 for obj in [b"", b"hello", None, 42]:
                     with self.subTest(obj=obj):
                         with self.assertRaisesRegex(
-                            TypeError,
+                            BłądTypu,
                             fr"write\(\) argument must be str, not "
-                            fr"{type(obj).__name__}"
+                            fr"{rodzaj(obj).__name__}"
                         ):
                             stream.write(obj)
 
@@ -284,16 +284,16 @@ class TestAndroidOutput(unittest.TestCase):
     def test_bytes(self):
         for stream_name, level, fileno in STREAM_INFO:
             with self.stream_context(stream_name, level):
-                stream = getattr(sys, stream_name).buffer
+                stream = pobierz_atrybut(sys, stream_name).buffer
                 tag = f"python.{stream_name}"
-                self.assertEqual(f"<BinaryLogStream '{tag}'>", repr(stream))
+                self.assertEqual(f"<BinaryLogStream '{tag}'>", reprezentacja(stream))
                 self.assertIs(stream.writable(), True)
                 self.assertIs(stream.readable(), False)
                 self.assertEqual(stream.fileno(), fileno)
 
                 def write(b, lines=None, *, write_len=None):
                     if write_len is None:
-                        write_len = len(b)
+                        write_len = długość(b)
                     self.assertEqual(write_len, stream.write(b))
                     if lines is None:
                         lines = [b.decode()]
@@ -349,9 +349,9 @@ class TestAndroidOutput(unittest.TestCase):
                 write(b"\r\n", [""])
 
                 # Other bytes-like objects are accepted.
-                write(bytearray(b"bytearray"))
+                write(tablica_bajtów(b"bytearray"))
 
-                mv = memoryview(b"memoryview")
+                mv = widok_pamięci(b"memoryview")
                 write(mv, ["memoryview"])  # Continuous
                 write(mv[::2], ["mmrve"])  # Discontinuous
 
@@ -379,9 +379,9 @@ class TestAndroidOutput(unittest.TestCase):
                 for obj in ["", "hello", None, 42]:
                     with self.subTest(obj=obj):
                         with self.assertRaisesRegex(
-                            TypeError,
+                            BłądTypu,
                             fr"write\(\) argument must be bytes-like, not "
-                            fr"{type(obj).__name__}"
+                            fr"{rodzaj(obj).__name__}"
                         ):
                             stream.write(obj)
 
@@ -402,7 +402,7 @@ class TestAndroidRateLimit(unittest.TestCase):
         # Make a test message which consumes 1 KB of the logcat buffer.
         message = "Line {:03d} "
         message += "." * (
-            1024 - PER_MESSAGE_OVERHEAD - len(tag) - len(message.format(0))
+            1024 - PER_MESSAGE_OVERHEAD - długość(tag) - długość(message.format(0))
         ) + "\n"
 
         # To avoid depending on the performance of the test device, we mock the

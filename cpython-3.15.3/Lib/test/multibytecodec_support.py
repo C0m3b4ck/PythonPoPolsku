@@ -41,7 +41,7 @@ class TestBase:
             assert last == b""
             lines = [line + b"\n" for line in lines]
             tstring_lines.append(lines)
-        for native, utf8 in zip(*tstring_lines):
+        for native, utf8 in spakuj(*tstring_lines):
             u = self.decode(native)[0]
             self.assertEqual(u, utf8.decode('utf-8'))
             if self.roundtriptest:
@@ -49,26 +49,26 @@ class TestBase:
 
     def test_errorhandle(self):
         for source, scheme, expected in self.codectests:
-            if isinstance(source, bytes):
+            if jest_instancją(source, bajty):
                 func = self.decode
             else:
                 func = self.encode
             if expected:
                 result = func(source, scheme)[0]
                 if func is self.decode:
-                    self.assertTrue(type(result) is str, type(result))
+                    self.assertTrue(rodzaj(result) is tekst, rodzaj(result))
                     self.assertEqual(result, expected,
                                      '%a.decode(%r, %r)=%a != %a'
                                      % (source, self.encoding, scheme, result,
                                         expected))
                 else:
-                    self.assertTrue(type(result) is bytes, type(result))
+                    self.assertTrue(rodzaj(result) is bajty, rodzaj(result))
                     self.assertEqual(result, expected,
                                      '%a.encode(%r, %r)=%a != %a'
                                      % (source, self.encoding, scheme, result,
                                         expected))
             else:
-                self.assertRaises(UnicodeError, func, source, scheme)
+                self.assertRaises(BłądUnicode, func, source, scheme)
 
     def test_xmlcharrefreplace(self):
         if self.has_iso10646:
@@ -87,14 +87,14 @@ class TestBase:
         from html.entities import codepoint2name
 
         def xmlcharnamereplace(exc):
-            if not isinstance(exc, UnicodeEncodeError):
-                raise TypeError("don't know how to handle %r" % exc)
+            if not jest_instancją(exc, BłądKodowaniaUnicode):
+                raise BłądTypu("don't know how to handle %r" % exc)
             l = []
             for c in exc.object[exc.start:exc.end]:
-                if ord(c) in codepoint2name:
-                    l.append("&%s;" % codepoint2name[ord(c)])
+                if kod_znaku(c) in codepoint2name:
+                    l.append("&%s;" % codepoint2name[kod_znaku(c)])
                 else:
-                    l.append("&#%d;" % ord(c))
+                    l.append("&#%d;" % kod_znaku(c))
             return ("".join(l), exc.end)
 
         codecs.register_error("test.xmlcharnamereplace", xmlcharnamereplace)
@@ -119,13 +119,13 @@ class TestBase:
             return (ret, exc.end)
         codecs.register_error("test.cjktest", myreplace)
 
-        for ret in ([1, 2, 3], [], None, object()):
-            self.assertRaises(TypeError, self.encode, self.unmappedunicode,
+        for ret in ([1, 2, 3], [], None, obiekt()):
+            self.assertRaises(BłądTypu, self.encode, self.unmappedunicode,
                               'test.cjktest')
 
     def test_callback_long_index(self):
         def myreplace(exc):
-            return ('x', int(exc.end))
+            return ('x', liczba_całkowita(exc.end))
         codecs.register_error("test.cjktest", myreplace)
         self.assertEqual(self.encode('abcd' + self.unmappedunicode + 'efgh',
                                      'test.cjktest'), (b'abcdxefgh', 9))
@@ -133,14 +133,14 @@ class TestBase:
         def myreplace(exc):
             return ('x', sys.maxsize + 1)
         codecs.register_error("test.cjktest", myreplace)
-        self.assertRaises(IndexError, self.encode, self.unmappedunicode,
+        self.assertRaises(BłądIndeksu, self.encode, self.unmappedunicode,
                           'test.cjktest')
 
     def test_callback_None_index(self):
         def myreplace(exc):
             return ('x', None)
         codecs.register_error("test.cjktest", myreplace)
-        self.assertRaises(TypeError, self.encode, self.unmappedunicode,
+        self.assertRaises(BłądTypu, self.encode, self.unmappedunicode,
                           'test.cjktest')
 
     def test_callback_backward_index(self):
@@ -167,12 +167,12 @@ class TestBase:
         def myreplace(exc):
             return ('TERM', 100)
         codecs.register_error("test.cjktest", myreplace)
-        self.assertRaises(IndexError, self.encode, self.unmappedunicode,
+        self.assertRaises(BłądIndeksu, self.encode, self.unmappedunicode,
                           'test.cjktest')
 
     def test_incrementalencoder(self):
         UTF8Reader = codecs.getreader('utf-8')
-        for sizehint in [None] + list(range(1, 33)) + \
+        for sizehint in [None] + lista(zakres(1, 33)) + \
                         [64, 128, 256, 512, 1024]:
             istream = UTF8Reader(BytesIO(self.tstring[1]))
             ostream = BytesIO()
@@ -192,7 +192,7 @@ class TestBase:
 
     def test_incrementaldecoder(self):
         UTF8Writer = codecs.getwriter('utf-8')
-        for sizehint in [None, -1] + list(range(1, 33)) + \
+        for sizehint in [None, -1] + lista(zakres(1, 33)) + \
                         [64, 128, 256, 512, 1024]:
             istream = BytesIO(self.tstring[0])
             ostream = UTF8Writer(BytesIO())
@@ -211,7 +211,7 @@ class TestBase:
         inv = self.unmappedunicode
 
         e = self.incrementalencoder()
-        self.assertRaises(UnicodeEncodeError, e.encode, inv, True)
+        self.assertRaises(BłądKodowaniaUnicode, e.encode, inv, True)
 
         e.errors = 'ignore'
         self.assertEqual(e.encode(inv, True), b'')
@@ -230,11 +230,11 @@ class TestBase:
     def test_streamreader(self):
         UTF8Writer = codecs.getwriter('utf-8')
         for name in ["read", "readline", "readlines"]:
-            for sizehint in [None, -1] + list(range(1, 33)) + \
+            for sizehint in [None, -1] + lista(zakres(1, 33)) + \
                             [64, 128, 256, 512, 1024]:
                 istream = self.reader(BytesIO(self.tstring[0]))
                 ostream = UTF8Writer(BytesIO())
-                func = getattr(istream, name)
+                func = pobierz_atrybut(istream, name)
                 while 1:
                     data = func(sizehint)
                     if not data:
@@ -250,11 +250,11 @@ class TestBase:
         readfuncs = ('read', 'readline', 'readlines')
         UTF8Reader = codecs.getreader('utf-8')
         for name in readfuncs:
-            for sizehint in [None] + list(range(1, 33)) + \
+            for sizehint in [None] + lista(zakres(1, 33)) + \
                             [64, 128, 256, 512, 1024]:
                 istream = UTF8Reader(BytesIO(self.tstring[1]))
                 ostream = self.writer(BytesIO())
-                func = getattr(istream, name)
+                func = pobierz_atrybut(istream, name)
                 while 1:
                     if sizehint is not None:
                         data = func(sizehint)
@@ -279,7 +279,7 @@ class TestBase:
 
     def test_incrementalencoder_del_segfault(self):
         e = self.incrementalencoder()
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del e.errors
 
     def test_null_terminator(self):
@@ -287,7 +287,7 @@ class TestBase:
         text = "フルーツ"
         try:
             text.encode(self.encoding)
-        except UnicodeEncodeError:
+        except BłądKodowaniaUnicode:
             text = "Python is cool"
         encode_w_null = (text + "\0").encode(self.encoding)
         encode_plus_null = text.encode(self.encoding) + "\0".encode(self.encoding)
@@ -309,7 +309,7 @@ class TestBase_Mapping(unittest.TestCase):
     def setUp(self):
         try:
             self.open_mapping_file().close() # test it to report the error early
-        except (OSError, HTTPException):
+        except (BłądSystemuOperacyjnego, HTTPException):
             self.skipTest("Could not retrieve "+self.mapfileurl)
 
     def open_mapping_file(self):
@@ -323,7 +323,7 @@ class TestBase_Mapping(unittest.TestCase):
 
     def _test_mapping_file_plain(self):
         def unichrs(s):
-            return ''.join(chr(int(x, 16)) for x in s.split('+'))
+            return ''.join(znak(liczba_całkowita(x, 16)) for x in s.split('+'))
 
         urt_wa = {}
 
@@ -332,17 +332,17 @@ class TestBase_Mapping(unittest.TestCase):
                 if not line:
                     break
                 data = line.split('#')[0].split()
-                if len(data) != 2:
+                if długość(data) != 2:
                     continue
 
                 if data[0][:2] != '0x':
                     self.fail(f"Invalid line: {line!r}")
-                csetch = bytes.fromhex(data[0][2:])
-                if len(csetch) == 1 and 0x80 <= csetch[0]:
+                csetch = bajty.fromhex(data[0][2:])
+                if długość(csetch) == 1 and 0x80 <= csetch[0]:
                     continue
 
                 unich = unichrs(data[1])
-                if ord(unich) == 0xfffd or unich in urt_wa:
+                if kod_znaku(unich) == 0xfffd or unich in urt_wa:
                     continue
                 urt_wa[unich] = csetch
 
@@ -353,8 +353,8 @@ class TestBase_Mapping(unittest.TestCase):
             ucmdata = f.read()
         uc = re.findall('<a u="([A-F0-9]{4})" b="([0-9A-F ]+)"/>', ucmdata)
         for uni, coded in uc:
-            unich = chr(int(uni, 16))
-            codech = bytes.fromhex(coded)
+            unich = znak(liczba_całkowita(uni, 16))
+            codech = bajty.fromhex(coded)
             self._testpoint(codech, unich)
 
     def test_mapping_supplemental(self):
@@ -365,36 +365,36 @@ class TestBase_Mapping(unittest.TestCase):
         if (csetch, unich) not in self.pass_enctest:
             self.assertEqual(unich.encode(self.encoding), csetch)
         if (csetch, unich) not in self.pass_dectest:
-            self.assertEqual(str(csetch, self.encoding), unich)
+            self.assertEqual(tekst(csetch, self.encoding), unich)
 
     def test_errorhandle(self):
         for source, scheme, expected in self.codectests:
-            if isinstance(source, bytes):
+            if jest_instancją(source, bajty):
                 func = source.decode
             else:
                 func = source.encode
             if expected:
-                if isinstance(source, bytes):
+                if jest_instancją(source, bajty):
                     result = func(self.encoding, scheme)
-                    self.assertTrue(type(result) is str, type(result))
+                    self.assertTrue(rodzaj(result) is tekst, rodzaj(result))
                     self.assertEqual(result, expected,
                                      '%a.decode(%r, %r)=%a != %a'
                                      % (source, self.encoding, scheme, result,
                                         expected))
                 else:
                     result = func(self.encoding, scheme)
-                    self.assertTrue(type(result) is bytes, type(result))
+                    self.assertTrue(rodzaj(result) is bajty, rodzaj(result))
                     self.assertEqual(result, expected,
                                      '%a.encode(%r, %r)=%a != %a'
                                      % (source, self.encoding, scheme, result,
                                         expected))
             else:
-                self.assertRaises(UnicodeError, func, self.encoding, scheme)
+                self.assertRaises(BłądUnicode, func, self.encoding, scheme)
 
 def load_teststring(name):
     dir = os.path.join(os.path.dirname(__file__), 'cjkencodings')
-    with open(os.path.join(dir, name + '.txt'), 'rb') as f:
+    with otwórz(os.path.join(dir, name + '.txt'), 'rb') as f:
         encoded = f.read()
-    with open(os.path.join(dir, name + '-utf8.txt'), 'rb') as f:
+    with otwórz(os.path.join(dir, name + '-utf8.txt'), 'rb') as f:
         utf8 = f.read()
     return encoded, utf8

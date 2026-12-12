@@ -14,7 +14,7 @@ class FileWrapper:
     def __init__(self, filelike, blksize=8192):
         self.filelike = filelike
         self.blksize = blksize
-        if hasattr(filelike,'close'):
+        if ma_atrybut(filelike,'close'):
             self.close = filelike.close
 
     def __iter__(self):
@@ -24,7 +24,7 @@ class FileWrapper:
         data = self.filelike.read(self.blksize)
         if data:
             return data
-        raise StopIteration
+        raise ZatrzymanieIteracji
 
 def guess_scheme(environ):
     """Return a guess for whether 'wsgi.url_scheme' should be 'http' or 'https'

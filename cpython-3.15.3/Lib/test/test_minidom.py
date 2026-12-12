@@ -65,13 +65,13 @@ class MinidomTest(unittest.TestCase):
         self.assertFalse(Document.async_)
 
     def testParseFromBinaryFile(self):
-        with open(tstfile, 'rb') as file:
+        with otwórz(tstfile, 'rb') as file:
             dom = parse(file)
             dom.unlink()
             self.assertIsInstance(dom, Document)
 
     def testParseFromTextFile(self):
-        with open(tstfile, 'r', encoding='iso-8859-1') as file:
+        with otwórz(tstfile, 'r', encoding='iso-8859-1') as file:
             dom = parse(file)
             dom.unlink()
             self.assertIsInstance(dom, Document)
@@ -102,7 +102,7 @@ class MinidomTest(unittest.TestCase):
         elem = root.childNodes[0]
         nelem = dom.createElement("element")
         root.insertBefore(nelem, elem)
-        self.assertEqual(len(root.childNodes), 2)
+        self.assertEqual(długość(root.childNodes), 2)
         self.assertEqual(root.childNodes.length, 2)
         self.assertIs(root.childNodes[0], nelem)
         self.assertIs(root.childNodes.item(0), nelem)
@@ -113,7 +113,7 @@ class MinidomTest(unittest.TestCase):
         self.assertEqual(root.toxml(), "<doc><element/><foo/></doc>")
         nelem = dom.createElement("element")
         root.insertBefore(nelem, None)
-        self.assertEqual(len(root.childNodes), 3)
+        self.assertEqual(długość(root.childNodes), 3)
         self.assertEqual(root.childNodes.length, 3)
         self.assertIs(root.childNodes[1], elem)
         self.assertIs(root.childNodes.item(1), elem)
@@ -124,7 +124,7 @@ class MinidomTest(unittest.TestCase):
         self.assertEqual(root.toxml(), "<doc><element/><foo/><element/></doc>")
         nelem2 = dom.createElement("bar")
         root.insertBefore(nelem2, nelem)
-        self.assertEqual(len(root.childNodes), 4)
+        self.assertEqual(długość(root.childNodes), 4)
         self.assertEqual(root.childNodes.length, 4)
         self.assertIs(root.childNodes[2], nelem2)
         self.assertIs(root.childNodes.item(2), nelem2)
@@ -152,7 +152,7 @@ class MinidomTest(unittest.TestCase):
     def testInsertBeforeFragment(self):
         dom, orig, c1, c2, c3, frag = self._create_fragment_test_nodes()
         dom.documentElement.insertBefore(frag, None)
-        self.assertTupleEqual(tuple(dom.documentElement.childNodes),
+        self.assertTupleEqual(krotka(dom.documentElement.childNodes),
                      (orig, c1, c2, c3),
                      "insertBefore(<fragment>, None)")
         frag.unlink()
@@ -160,7 +160,7 @@ class MinidomTest(unittest.TestCase):
 
         dom, orig, c1, c2, c3, frag = self._create_fragment_test_nodes()
         dom.documentElement.insertBefore(frag, orig)
-        self.assertTupleEqual(tuple(dom.documentElement.childNodes),
+        self.assertTupleEqual(krotka(dom.documentElement.childNodes),
                      (c1, c2, c3, orig),
                      "insertBefore(<fragment>, orig)")
         frag.unlink()
@@ -186,10 +186,10 @@ class MinidomTest(unittest.TestCase):
             def getattribute_counter(self, attr):
                 nonlocal total_calls
                 total_calls += 1
-                return object.__getattribute__(self, attr)
+                return obiekt.__getattribute__(self, attr)
 
             with support.swap_attr(Element, "__getattribute__", getattribute_counter):
-                for _ in range(n):
+                for _ in zakres(n):
                     child = doc.createElement("child")
                     element.appendChild(child)
                     element = child
@@ -204,7 +204,7 @@ class MinidomTest(unittest.TestCase):
         r1 = w2 / w1
         r2 = w3 / w2
         self.assertLess(
-            max(r1, r2), 3.2,
+            maksimum(r1, r2), 3.2,
             msg=f"Possible quadratic behavior: work={w1,w2,w3} ratios={r1,r2}"
         )
 
@@ -219,7 +219,7 @@ class MinidomTest(unittest.TestCase):
     def testAppendChildFragment(self):
         dom, orig, c1, c2, c3, frag = self._create_fragment_test_nodes()
         dom.documentElement.appendChild(frag)
-        self.assertTupleEqual(tuple(dom.documentElement.childNodes),
+        self.assertTupleEqual(krotka(dom.documentElement.childNodes),
                      (orig, c1, c2, c3),
                      "appendChild(<fragment>)")
         frag.unlink()
@@ -229,7 +229,7 @@ class MinidomTest(unittest.TestCase):
         dom, orig, c1, c2, c3, frag = self._create_fragment_test_nodes()
         dom.documentElement.replaceChild(frag, orig)
         orig.unlink()
-        self.assertTupleEqual(tuple(dom.documentElement.childNodes), (c1, c2, c3),
+        self.assertTupleEqual(krotka(dom.documentElement.childNodes), (c1, c2, c3),
                 "replaceChild(<fragment>)")
         frag.unlink()
         dom.unlink()
@@ -328,24 +328,24 @@ class MinidomTest(unittest.TestCase):
         self.assertEqual(child.getAttribute("jkl"), "mno")
         self.assertEqual(child.attributes["jkl"].value, "mno")
 
-        self.assertEqual(len(child.attributes), 2)
+        self.assertEqual(długość(child.attributes), 2)
 
         child.setAttribute("def", "newval")
         self.assertEqual(child.getAttribute("def"), "newval")
         self.assertEqual(child.attributes["def"].value, "newval")
 
-        self.assertEqual(len(child.attributes), 2)
+        self.assertEqual(długość(child.attributes), 2)
         dom.unlink()
 
     def testDeleteAttr(self):
         dom = Document()
         child = dom.appendChild(dom.createElement("abc"))
 
-        self.assertEqual(len(child.attributes), 0)
+        self.assertEqual(długość(child.attributes), 0)
         child.setAttribute("def", "ghi")
-        self.assertEqual(len(child.attributes), 1)
+        self.assertEqual(długość(child.attributes), 1)
         del child.attributes["def"]
-        self.assertEqual(len(child.attributes), 0)
+        self.assertEqual(długość(child.attributes), 0)
         dom.unlink()
 
     def testRemoveAttr(self):
@@ -353,10 +353,10 @@ class MinidomTest(unittest.TestCase):
         child = dom.appendChild(dom.createElement("abc"))
 
         child.setAttribute("def", "ghi")
-        self.assertEqual(len(child.attributes), 1)
+        self.assertEqual(długość(child.attributes), 1)
         self.assertRaises(xml.dom.NotFoundErr, child.removeAttribute, "foo")
         child.removeAttribute("def")
-        self.assertEqual(len(child.attributes), 0)
+        self.assertEqual(długość(child.attributes), 0)
         dom.unlink()
 
     def testRemoveAttrNS(self):
@@ -368,21 +368,21 @@ class MinidomTest(unittest.TestCase):
         child.setAttributeNS("http://www.python.org", "python:abcattr", "foo")
         self.assertRaises(xml.dom.NotFoundErr, child.removeAttributeNS,
             "foo", "http://www.python.org")
-        self.assertEqual(len(child.attributes), 2)
+        self.assertEqual(długość(child.attributes), 2)
         child.removeAttributeNS("http://www.python.org", "abcattr")
-        self.assertEqual(len(child.attributes), 1)
+        self.assertEqual(długość(child.attributes), 1)
         dom.unlink()
 
     def testRemoveAttributeNode(self):
         dom = Document()
         child = dom.appendChild(dom.createElement("foo"))
         child.setAttribute("spam", "jam")
-        self.assertEqual(len(child.attributes), 1)
+        self.assertEqual(długość(child.attributes), 1)
         node = child.getAttributeNode("spam")
         self.assertRaises(xml.dom.NotFoundErr, child.removeAttributeNode,
             None)
         self.assertIs(node, child.removeAttributeNode(node))
-        self.assertEqual(len(child.attributes), 0)
+        self.assertEqual(długość(child.attributes), 0)
         self.assertIsNone(child.getAttributeNode("spam"))
         dom2 = Document()
         child2 = dom2.appendChild(dom2.createElement("foo"))
@@ -401,24 +401,24 @@ class MinidomTest(unittest.TestCase):
         dom = parseString("<abc/>")
         el = dom.documentElement
         el.setAttribute("spam", "jam")
-        self.assertEqual(len(el.attributes), 1)
+        self.assertEqual(długość(el.attributes), 1)
         el.setAttribute("spam", "bam")
         # Set this attribute to be an ID and make sure that doesn't change
         # when changing the value:
         el.setIdAttribute("spam")
-        self.assertEqual(len(el.attributes), 1)
+        self.assertEqual(długość(el.attributes), 1)
         self.assertEqual(el.attributes["spam"].value, "bam")
         self.assertEqual(el.attributes["spam"].nodeValue, "bam")
         self.assertEqual(el.getAttribute("spam"), "bam")
         self.assertTrue(el.getAttributeNode("spam").isId)
         el.attributes["spam"] = "ham"
-        self.assertEqual(len(el.attributes), 1)
+        self.assertEqual(długość(el.attributes), 1)
         self.assertEqual(el.attributes["spam"].value, "ham")
         self.assertEqual(el.attributes["spam"].nodeValue, "ham")
         self.assertEqual(el.getAttribute("spam"), "ham")
         self.assertTrue(el.attributes["spam"].isId)
         el.setAttribute("spam2", "bam")
-        self.assertEqual(len(el.attributes), 2)
+        self.assertEqual(długość(el.attributes), 2)
         self.assertEqual(el.attributes["spam"].value, "ham")
         self.assertEqual(el.attributes["spam"].nodeValue, "ham")
         self.assertEqual(el.getAttribute("spam"), "ham")
@@ -427,7 +427,7 @@ class MinidomTest(unittest.TestCase):
         self.assertEqual(el.getAttribute("spam2"), "bam")
         el.attributes["spam2"] = "bam2"
 
-        self.assertEqual(len(el.attributes), 2)
+        self.assertEqual(długość(el.attributes), 2)
         self.assertEqual(el.attributes["spam"].value, "ham")
         self.assertEqual(el.attributes["spam"].nodeValue, "ham")
         self.assertEqual(el.getAttribute("spam"), "ham")
@@ -441,10 +441,10 @@ class MinidomTest(unittest.TestCase):
         self.addCleanup(dom.unlink)
         el = dom.documentElement
         el.setAttribute("spam", "jam")
-        self.assertEqual(len(el.attributes.items()), 1)
+        self.assertEqual(długość(el.attributes.items()), 1)
         el.setAttribute("foo", "bar")
         items = el.attributes.items()
-        self.assertEqual(len(items), 2)
+        self.assertEqual(długość(items), 2)
         self.assertIn(('spam', 'jam'), items)
         self.assertIn(('foo', 'bar'), items)
 
@@ -497,7 +497,7 @@ class MinidomTest(unittest.TestCase):
         dom = parseString(d)
         elems = dom.getElementsByTagNameNS("http://pyxml.sf.net/minidom",
                                            "myelem")
-        self.assertEqual(len(elems), 1)
+        self.assertEqual(długość(elems), 1)
         self.assertEqual(elems[0].namespaceURI, "http://pyxml.sf.net/minidom")
         self.assertEqual(elems[0].localName, "myelem")
         self.assertEqual(elems[0].prefix, "minidom")
@@ -508,7 +508,7 @@ class MinidomTest(unittest.TestCase):
     def get_empty_nodelist_from_elements_by_tagName_ns_helper(self, doc, nsuri,
                                                               lname):
         nodelist = doc.getElementsByTagNameNS(nsuri, lname)
-        self.assertEqual(len(nodelist), 0)
+        self.assertEqual(długość(nodelist), 0)
 
     def testGetEmptyNodeListFromElementsByTagNameNS(self):
         doc = parseString('<doc/>')
@@ -530,16 +530,16 @@ class MinidomTest(unittest.TestCase):
     def testElementReprAndStr(self):
         dom = Document()
         el = dom.appendChild(dom.createElement("abc"))
-        string1 = repr(el)
-        string2 = str(el)
+        string1 = reprezentacja(el)
+        string2 = tekst(el)
         self.assertEqual(string1, string2)
         dom.unlink()
 
     def testElementReprAndStrUnicode(self):
         dom = Document()
         el = dom.appendChild(dom.createElement("abc"))
-        string1 = repr(el)
-        string2 = str(el)
+        string1 = reprezentacja(el)
+        string2 = tekst(el)
         self.assertEqual(string1, string2)
         dom.unlink()
 
@@ -547,8 +547,8 @@ class MinidomTest(unittest.TestCase):
         dom = Document()
         el = dom.appendChild(
             dom.createElementNS("http://www.slashdot.org", "slash:abc"))
-        string1 = repr(el)
-        string2 = str(el)
+        string1 = reprezentacja(el)
+        string2 = tekst(el)
         self.assertEqual(string1, string2)
         self.assertIn("slash:abc", string1)
         dom.unlink()
@@ -557,7 +557,7 @@ class MinidomTest(unittest.TestCase):
         dom = Document()
         el = dom.appendChild(dom.createElement("abc"))
         node = el.setAttribute("abc", "def")
-        self.assertEqual(str(node), repr(node))
+        self.assertEqual(tekst(node), reprezentacja(node))
         dom.unlink()
 
     def testWriteXML(self):
@@ -681,7 +681,7 @@ class MinidomTest(unittest.TestCase):
         self.assertEqual(pi.nodeType, Node.PROCESSING_INSTRUCTION_NODE)
         self.assertIsNone(pi.attributes)
         self.assertFalse(pi.hasChildNodes())
-        self.assertEqual(len(pi.childNodes), 0)
+        self.assertEqual(długość(pi.childNodes), 0)
         self.assertIsNone(pi.firstChild)
         self.assertIsNone(pi.lastChild)
         self.assertIsNone(pi.localName)
@@ -690,7 +690,7 @@ class MinidomTest(unittest.TestCase):
     def testProcessingInstructionRepr(self):
         dom = parseString('<e><?mypi \t\n data \t\n ?></e>')
         pi = dom.documentElement.firstChild
-        self.assertEqual(str(pi.nodeType), repr(pi.nodeType))
+        self.assertEqual(tekst(pi.nodeType), reprezentacja(pi.nodeType))
 
     def testTextRepr(self):
         dom = Document()
@@ -698,8 +698,8 @@ class MinidomTest(unittest.TestCase):
         elem = dom.createElement("elem")
         elem.appendChild(dom.createTextNode("foo"))
         el = elem.firstChild
-        self.assertEqual(str(el), repr(el))
-        self.assertEqual('<DOM Text node "\'foo\'">', str(el))
+        self.assertEqual(tekst(el), reprezentacja(el))
+        self.assertEqual('<DOM Text node "\'foo\'">', tekst(el))
 
     def testWriteText(self):
         dom = parseString("<doc><a>text</a><b>&lt;&amp;&gt;</b></doc>")
@@ -845,14 +845,14 @@ class MinidomTest(unittest.TestCase):
     def testAttrListKeys(self):
         dom = parseString("<doc a='1' b='2'/>")
         attrs = dom.documentElement.attributes
-        self.assertEqual(list(attrs.keys()), ["a", "b"])
+        self.assertEqual(lista(attrs.keys()), ["a", "b"])
         dom.unlink()
 
     def testAttrListKeysNS(self):
         dom = parseString("<doc xmlns:p='http://xml.python.org/ns' "
                           "p:a='1' b='2'/>")
         attrs = dom.documentElement.attributes
-        self.assertEqual(list(attrs.keysNS()), [
+        self.assertEqual(lista(attrs.keysNS()), [
             (xml.dom.XMLNS_NAMESPACE, "p"),
             ("http://xml.python.org/ns", "a"),
             (None, "b"),
@@ -889,7 +889,7 @@ class MinidomTest(unittest.TestCase):
         dom = parseString("<doc a='1' b='2'/>")
         attrs = dom.documentElement.attributes
         self.assertEqual(attrs.length, 2)
-        self.assertEqual(len(attrs), 2)
+        self.assertEqual(długość(attrs), 2)
         dom.unlink()
 
         dom = parseString("<doc/>")
@@ -902,8 +902,8 @@ class MinidomTest(unittest.TestCase):
         attrs = dom.documentElement.attributes
         self.assertEqual(attrs["b"].value, "2")
         self.assertEqual(attrs[("http://xml.python.org/ns", "a")].value, "1")
-        self.assertRaises(KeyError, attrs.__getitem__, "missing")
-        self.assertRaises(KeyError, attrs.__getitem__, (None, "missing"))
+        self.assertRaises(BłądKlucza, attrs.__getitem__, "missing")
+        self.assertRaises(BłądKlucza, attrs.__getitem__, (None, "missing"))
         dom.unlink()
 
     def testAttrList__setitem__(self):
@@ -1007,7 +1007,7 @@ class MinidomTest(unittest.TestCase):
     def testChildNodes(self):
         dom = parseString("<doc>text<child/><!--comment--></doc>")
         children = dom.documentElement.childNodes
-        self.assertEqual(len(children), 3)
+        self.assertEqual(długość(children), 3)
         self.assertEqual([child.nodeType for child in children],
                          [Node.TEXT_NODE, Node.ELEMENT_NODE, Node.COMMENT_NODE])
         for child in children:
@@ -1015,7 +1015,7 @@ class MinidomTest(unittest.TestCase):
         dom.unlink()
 
         dom = parseString("<doc/>")
-        self.assertEqual(len(dom.documentElement.childNodes), 0)
+        self.assertEqual(długość(dom.documentElement.childNodes), 0)
         dom.unlink()
 
     def testFirstChild(self):
@@ -1045,12 +1045,12 @@ class MinidomTest(unittest.TestCase):
     def _testCloneElementCopiesAttributes(self, e1, e2, test):
         attrs1 = e1.attributes
         attrs2 = e2.attributes
-        keys1 = list(attrs1.keys())
-        keys2 = list(attrs2.keys())
+        keys1 = lista(attrs1.keys())
+        keys2 = lista(attrs2.keys())
         keys1.sort()
         keys2.sort()
         self.assertEqual(keys1, keys2)
-        for i in range(len(keys1)):
+        for i in zakres(długość(keys1)):
             a1 = attrs1.item(i)
             a2 = attrs2.item(i)
             self.assertIsNot(a1, a2)
@@ -1074,7 +1074,7 @@ class MinidomTest(unittest.TestCase):
 
     def testCloneElementShallow(self):
         dom, clone = self._setupCloneElement(0)
-        self.assertEqual(len(clone.childNodes), 0)
+        self.assertEqual(długość(clone.childNodes), 0)
         self.assertEqual(clone.childNodes.length, 0)
         self.assertIsNone(clone.parentNode)
         self.assertEqual(clone.toxml(), '<doc attr="value"/>')
@@ -1083,7 +1083,7 @@ class MinidomTest(unittest.TestCase):
 
     def testCloneElementDeep(self):
         dom, clone = self._setupCloneElement(1)
-        self.assertEqual(len(clone.childNodes), 1)
+        self.assertEqual(długość(clone.childNodes), 1)
         self.assertEqual(clone.childNodes.length, 1)
         self.assertIsNone(clone.parentNode)
         self.assertEqual(clone.toxml(), '<doc attr="value"><foo/></doc>')
@@ -1111,7 +1111,7 @@ class MinidomTest(unittest.TestCase):
         doc2 = doc.cloneNode(1)
         self.assertFalse((doc.isSameNode(doc2) or doc2.isSameNode(doc)),
                 "testCloneDocumentDeep: document objects not distinct")
-        self.assertEqual(len(doc.childNodes), len(doc2.childNodes),
+        self.assertEqual(długość(doc.childNodes), długość(doc2.childNodes),
                 "testCloneDocumentDeep: wrong number of Document children")
         self.assertEqual(doc2.documentElement.nodeType, Node.ELEMENT_NODE,
                 "testCloneDocumentDeep: documentElement not an ELEMENT_NODE")
@@ -1134,12 +1134,12 @@ class MinidomTest(unittest.TestCase):
                 and clone.name == doctype.name
                 and clone.publicId == doctype.publicId
                 and clone.systemId == doctype.systemId
-                and len(clone.entities) == len(doctype.entities)
-                and clone.entities.item(len(clone.entities)) is None
-                and len(clone.notations) == len(doctype.notations)
-                and clone.notations.item(len(clone.notations)) is None
-                and len(clone.childNodes) == 0)
-        for i in range(len(doctype.entities)):
+                and długość(clone.entities) == długość(doctype.entities)
+                and clone.entities.item(długość(clone.entities)) is None
+                and długość(clone.notations) == długość(doctype.notations)
+                and clone.notations.item(długość(clone.notations)) is None
+                and długość(clone.childNodes) == 0)
+        for i in zakres(długość(doctype.entities)):
             se = doctype.entities.item(i)
             ce = clone.entities.item(i)
             self.confirm((not se.isSameNode(ce))
@@ -1151,7 +1151,7 @@ class MinidomTest(unittest.TestCase):
                     and ce.encoding == se.encoding
                     and ce.actualEncoding == se.actualEncoding
                     and ce.version == se.version)
-        for i in range(len(doctype.notations)):
+        for i in zakres(długość(doctype.notations)):
             sn = doctype.notations.item(i)
             cn = clone.notations.item(i)
             self.confirm((not sn.isSameNode(cn))
@@ -1173,11 +1173,11 @@ class MinidomTest(unittest.TestCase):
                 and clone.name == doctype.name
                 and clone.publicId == doctype.publicId
                 and clone.systemId == doctype.systemId
-                and len(clone.entities) == 0
+                and długość(clone.entities) == 0
                 and clone.entities.item(0) is None
-                and len(clone.notations) == 0
+                and długość(clone.notations) == 0
                 and clone.notations.item(0) is None
-                and len(clone.childNodes) == 0)
+                and długość(clone.childNodes) == 0)
 
     def testCloneDocumentTypeShallowNotOk(self):
         doc = create_doc_with_doctype()
@@ -1299,11 +1299,11 @@ class MinidomTest(unittest.TestCase):
         root = doc.documentElement
         root.appendChild(doc.createTextNode("first"))
         root.appendChild(doc.createTextNode("second"))
-        self.confirm(len(root.childNodes) == 2
+        self.confirm(długość(root.childNodes) == 2
                 and root.childNodes.length == 2,
                 "testNormalize -- preparation")
         doc.normalize()
-        self.confirm(len(root.childNodes) == 1
+        self.confirm(długość(root.childNodes) == 1
                 and root.childNodes.length == 1
                 and root.firstChild is root.lastChild
                 and root.firstChild.data == "firstsecond"
@@ -1314,7 +1314,7 @@ class MinidomTest(unittest.TestCase):
         root = doc.documentElement
         root.appendChild(doc.createTextNode(""))
         doc.normalize()
-        self.confirm(len(root.childNodes) == 0
+        self.confirm(długość(root.childNodes) == 0
                 and root.childNodes.length == 0,
                 "testNormalize -- single empty node removed")
         doc.unlink()
@@ -1325,11 +1325,11 @@ class MinidomTest(unittest.TestCase):
         root.appendChild(doc.createTextNode("first"))
         root.appendChild(doc.createTextNode("second"))
         root.appendChild(doc.createElement("i"))
-        self.confirm(len(root.childNodes) == 3
+        self.confirm(długość(root.childNodes) == 3
                 and root.childNodes.length == 3,
                 "testNormalizeCombineAndNextSibling -- preparation")
         doc.normalize()
-        self.confirm(len(root.childNodes) == 2
+        self.confirm(długość(root.childNodes) == 2
                 and root.childNodes.length == 2
                 and root.firstChild.data == "firstsecond"
                 and root.firstChild is not root.lastChild
@@ -1345,11 +1345,11 @@ class MinidomTest(unittest.TestCase):
         root = doc.documentElement
         root.appendChild(doc.createTextNode("first"))
         root.appendChild(doc.createTextNode(""))
-        self.confirm(len(root.childNodes) == 2
+        self.confirm(długość(root.childNodes) == 2
                 and root.childNodes.length == 2,
                 "testNormalizeDeleteWithPrevSibling -- preparation")
         doc.normalize()
-        self.confirm(len(root.childNodes) == 1
+        self.confirm(długość(root.childNodes) == 1
                 and root.childNodes.length == 1
                 and root.firstChild.data == "first"
                 and root.firstChild is root.lastChild
@@ -1363,11 +1363,11 @@ class MinidomTest(unittest.TestCase):
         root = doc.documentElement
         root.appendChild(doc.createTextNode(""))
         root.appendChild(doc.createTextNode("second"))
-        self.confirm(len(root.childNodes) == 2
+        self.confirm(długość(root.childNodes) == 2
                 and root.childNodes.length == 2,
                 "testNormalizeDeleteWithNextSibling -- preparation")
         doc.normalize()
-        self.confirm(len(root.childNodes) == 1
+        self.confirm(długość(root.childNodes) == 1
                 and root.childNodes.length == 1
                 and root.firstChild.data == "second"
                 and root.firstChild is root.lastChild
@@ -1382,11 +1382,11 @@ class MinidomTest(unittest.TestCase):
         root.appendChild(doc.createElement("i"))
         root.appendChild(doc.createTextNode(""))
         root.appendChild(doc.createElement("i"))
-        self.confirm(len(root.childNodes) == 3
+        self.confirm(długość(root.childNodes) == 3
                 and root.childNodes.length == 3,
                 "testNormalizeDeleteWithTwoSiblings -- preparation")
         doc.normalize()
-        self.confirm(len(root.childNodes) == 2
+        self.confirm(długość(root.childNodes) == 2
                 and root.childNodes.length == 2
                 and root.firstChild is not root.lastChild
                 and root.firstChild.nextSibling is root.lastChild
@@ -1404,11 +1404,11 @@ class MinidomTest(unittest.TestCase):
         root.appendChild(doc.createTextNode(""))
         root.appendChild(doc.createTextNode("fourth"))
         root.appendChild(doc.createTextNode(""))
-        self.confirm(len(root.childNodes) == 5
+        self.confirm(długość(root.childNodes) == 5
                 and root.childNodes.length == 5,
                 "testNormalizeDeleteAndCombine -- preparation")
         doc.normalize()
-        self.confirm(len(root.childNodes) == 1
+        self.confirm(długość(root.childNodes) == 1
                 and root.childNodes.length == 1
                 and root.firstChild is root.lastChild
                 and root.firstChild.data == "secondfourth"
@@ -1441,23 +1441,23 @@ class MinidomTest(unittest.TestCase):
         root.childNodes[1].childNodes[0].appendChild(doc.createTextNode("x2"))
         root.childNodes[1].appendChild(doc.createTextNode("x3"))
         root.appendChild(doc.createTextNode(""))
-        self.confirm(len(root.childNodes) == 3
+        self.confirm(długość(root.childNodes) == 3
                 and root.childNodes.length == 3
-                and len(root.childNodes[0].childNodes) == 4
+                and długość(root.childNodes[0].childNodes) == 4
                 and root.childNodes[0].childNodes.length == 4
-                and len(root.childNodes[1].childNodes) == 3
+                and długość(root.childNodes[1].childNodes) == 3
                 and root.childNodes[1].childNodes.length == 3
-                and len(root.childNodes[1].childNodes[0].childNodes) == 2
+                and długość(root.childNodes[1].childNodes[0].childNodes) == 2
                 and root.childNodes[1].childNodes[0].childNodes.length == 2
                 , "testNormalize2 -- preparation")
         doc.normalize()
-        self.confirm(len(root.childNodes) == 2
+        self.confirm(długość(root.childNodes) == 2
                 and root.childNodes.length == 2
-                and len(root.childNodes[0].childNodes) == 2
+                and długość(root.childNodes[0].childNodes) == 2
                 and root.childNodes[0].childNodes.length == 2
-                and len(root.childNodes[1].childNodes) == 2
+                and długość(root.childNodes[1].childNodes) == 2
                 and root.childNodes[1].childNodes.length == 2
-                and len(root.childNodes[1].childNodes[0].childNodes) == 1
+                and długość(root.childNodes[1].childNodes[0].childNodes) == 1
                 and root.childNodes[1].childNodes[0].childNodes.length == 1
                 , "testNormalize2 -- childNodes lengths")
         self.confirm(root.childNodes[0].childNodes[1].data == "tx"
@@ -1553,7 +1553,7 @@ class MinidomTest(unittest.TestCase):
 
         # Verify that character decoding errors raise exceptions instead
         # of crashing
-        with self.assertRaises((UnicodeDecodeError, ExpatError)):
+        with self.assertRaises((BłądDekodowaniaUnicode, ExpatError)):
             parseString(
                 b'<fran\xe7ais>Comment \xe7a va ? Tr\xe8s bien ?</fran\xe7ais>'
             )
@@ -1805,19 +1805,19 @@ class MinidomTest(unittest.TestCase):
         text = text1.replaceWholeText("new content")
         self.checkWholeText(text, "new content")
         self.checkWholeText(text2, "d")
-        self.assertEqual(len(elem.childNodes), 3)
+        self.assertEqual(długość(elem.childNodes), 3)
 
         doc, elem, text1, splitter, text2 = setup()
         text = text2.replaceWholeText("new content")
         self.checkWholeText(text, "new content")
         self.checkWholeText(text1, "cab")
-        self.assertEqual(len(elem.childNodes), 5)
+        self.assertEqual(długość(elem.childNodes), 5)
 
         doc, elem, text1, splitter, text2 = setup()
         text = text1.replaceWholeText("")
         self.checkWholeText(text2, "d")
         self.confirm(text is None
-                and len(elem.childNodes) == 2)
+                and długość(elem.childNodes) == 2)
 
     def testSchemaType(self):
         doc = parseString(
@@ -1849,7 +1849,7 @@ class MinidomTest(unittest.TestCase):
         for name in names:
             a = elem.getAttributeNode(name)
             t = a.schemaType
-            self.confirm(hasattr(t, "name")
+            self.confirm(ma_atrybut(t, "name")
                     and t.namespace == xml.dom.EMPTY_NAMESPACE)
 
     def testSetIdAttribute(self):
@@ -1960,18 +1960,18 @@ class MinidomTest(unittest.TestCase):
         while stack:
             n1, n2 = stack.pop()
             self.assertEqual(n1.nodeType, n2.nodeType)
-            self.assertEqual(len(n1.childNodes), len(n2.childNodes))
+            self.assertEqual(długość(n1.childNodes), długość(n2.childNodes))
             self.assertEqual(n1.nodeName, n2.nodeName)
             self.assertFalse(n1.isSameNode(n2))
             self.assertFalse(n2.isSameNode(n1))
             if n1.nodeType == Node.DOCUMENT_TYPE_NODE:
-                len(n1.entities)
-                len(n2.entities)
-                len(n1.notations)
-                len(n2.notations)
-                self.assertEqual(len(n1.entities), len(n2.entities))
-                self.assertEqual(len(n1.notations), len(n2.notations))
-                for i in range(len(n1.notations)):
+                długość(n1.entities)
+                długość(n2.entities)
+                długość(n1.notations)
+                długość(n2.notations)
+                self.assertEqual(długość(n1.entities), długość(n2.entities))
+                self.assertEqual(długość(n1.notations), długość(n2.notations))
+                for i in zakres(długość(n1.notations)):
                     # XXX this loop body doesn't seem to be executed?
                     no1 = n1.notations.item(i)
                     no2 = n1.notations.item(i)
@@ -1979,7 +1979,7 @@ class MinidomTest(unittest.TestCase):
                     self.assertEqual(no1.publicId, no2.publicId)
                     self.assertEqual(no1.systemId, no2.systemId)
                     stack.append((no1, no2))
-                for i in range(len(n1.entities)):
+                for i in zakres(długość(n1.entities)):
                     e1 = n1.entities.item(i)
                     e2 = n2.entities.item(i)
                     self.assertEqual(e1.notationName, e2.notationName)
@@ -1989,12 +1989,12 @@ class MinidomTest(unittest.TestCase):
             if n1.nodeType != Node.DOCUMENT_NODE:
                 self.assertTrue(n1.ownerDocument.isSameNode(doc))
                 self.assertTrue(n2.ownerDocument.isSameNode(doc2))
-            for i in range(len(n1.childNodes)):
+            for i in zakres(długość(n1.childNodes)):
                 stack.append((n1.childNodes[i], n2.childNodes[i]))
 
     def testPickledDocument(self):
         doc = parseString(sample)
-        for proto in range(2, pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(2, pickle.HIGHEST_PROTOCOL + 1):
             s = pickle.dumps(doc, proto)
             doc2 = pickle.loads(s)
             self.assert_recursive_equal(doc, doc2)
@@ -2017,16 +2017,16 @@ class MinidomTest(unittest.TestCase):
         self.assertEqual(serialize("it's", "sys'tem"),
                          '<!DOCTYPE r  PUBLIC "it\'s"  "sys\'tem"><r/>')
         # a system literal cannot contain both quotes
-        with self.assertRaisesRegex(ValueError, "both quotes"):
+        with self.assertRaisesRegex(BłądWartości, "both quotes"):
             serialize(None, 'a"b\'c')
         # a public identifier can only contain PubidChars
         for publicId in ['pub"lic', 'p>', 'p<', 'p&', 'p[', '\xe9']:
             with self.subTest(publicId=publicId):
-                with self.assertRaisesRegex(ValueError,
+                with self.assertRaisesRegex(BłądWartości,
                                             "invalid public identifier"):
                     serialize(publicId, "s")
         # a public identifier is meaningless without a system identifier
-        with self.assertRaisesRegex(ValueError, "requires a system"):
+        with self.assertRaisesRegex(BłądWartości, "requires a system"):
             serialize("p", None)
 
     def testSerializeComment(self):
@@ -2038,10 +2038,10 @@ class MinidomTest(unittest.TestCase):
         self.assertEqual(serialize("foo"), "<r><!--foo--></r>")
         self.assertEqual(serialize(""), "<r><!----></r>")
         self.assertEqual(serialize("-foo"), "<r><!---foo--></r>")
-        with self.assertRaisesRegex(ValueError, "'--' is not allowed"):
+        with self.assertRaisesRegex(BłądWartości, "'--' is not allowed"):
             serialize("foo--bar")
         # a trailing hyphen would be fused with the closing "-->"
-        with self.assertRaisesRegex(ValueError, "cannot end with"):
+        with self.assertRaisesRegex(BłądWartości, "cannot end with"):
             serialize("foo-")
 
     def testSerializeProcessingInstruction(self):
@@ -2056,12 +2056,12 @@ class MinidomTest(unittest.TestCase):
         self.assertEqual(serialize("xml-stylesheet", 'href="a"'),
                          '<r><?xml-stylesheet href="a"?></r>')
         # "?>" would close the processing instruction
-        with self.assertRaisesRegex(ValueError, "'\\?>' is not allowed"):
+        with self.assertRaisesRegex(BłądWartości, "'\\?>' is not allowed"):
             serialize("p", "a?>b")
         # the target "xml" is reserved
         for target in ["xml", "XML", "XmL"]:
             with self.subTest(target=target):
-                with self.assertRaisesRegex(ValueError, "reserved"):
+                with self.assertRaisesRegex(BłądWartości, "reserved"):
                     serialize(target, "a")
         # the target is a name
         doc = impl.createDocument(None, "r", None)
@@ -2078,7 +2078,7 @@ class MinidomTest(unittest.TestCase):
         self.assertEqual(doc2.namespaceURI, xml.dom.EMPTY_NAMESPACE)
 
     def testExceptionOnSpacesInXMLNSValue(self):
-        with self.assertRaises((ValueError, ExpatError)):
+        with self.assertRaises((BłądWartości, ExpatError)):
             parseString(
                 '<element xmlns:abc="http:abc.com/de f g/hi/j k">' +
                 '<abc:foo /></element>'
@@ -2088,9 +2088,9 @@ class MinidomTest(unittest.TestCase):
         doc = parse(tstfile)
         title_tag = doc.documentElement.getElementsByTagName("TITLE")[0]
         self.assertRaises( xml.dom.NotFoundErr, doc.removeChild, title_tag)
-        num_children_before = len(doc.childNodes)
+        num_children_before = długość(doc.childNodes)
         doc.removeChild(doc.childNodes[0])
-        num_children_after = len(doc.childNodes)
+        num_children_after = długość(doc.childNodes)
         self.assertEqual(num_children_after, num_children_before - 1)
 
     def testProcessingInstructionNameError(self):

@@ -11,20 +11,20 @@ SUBMOD_NAME = 'fine.bogus'
 
 
 class BadSpecFinderLoader:
-    @classmethod
+    @metoda_klasowa
     def find_spec(cls, fullname, path=None, target=None):
         if fullname == SUBMOD_NAME:
             spec = machinery.ModuleSpec(fullname, cls)
             return spec
 
-    @staticmethod
+    @metoda_statyczna
     def create_module(spec):
         return None
 
-    @staticmethod
+    @metoda_statyczna
     def exec_module(module):
         if module.__name__ == SUBMOD_NAME:
-            raise ImportError('I cannot be loaded!')
+            raise BłądImportu('I cannot be loaded!')
 
 
 class APITest:
@@ -33,20 +33,20 @@ class APITest:
     exception when passing in an int for the module name)."""
 
     def test_raises_ModuleNotFoundError(self):
-        with self.assertRaises(ModuleNotFoundError):
+        with self.assertRaises(NieZnalezionoModułu):
             util.import_importlib('some module that does not exist')
 
     def test_name_requires_rparition(self):
         # Raise TypeError if a non-string is passed in for the module name.
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.__import__(42)
 
     def test_negative_level(self):
         # Raise ValueError when a negative level is specified.
         # PEP 328 did away with sys.module None entries and the ambiguity of
         # absolute/relative imports.
-        with self.assertRaises(ValueError):
-            self.__import__('os', globals(), level=-1)
+        with self.assertRaises(BłądWartości):
+            self.__import__('os', zmienne_globalne(), level=-1)
 
     def test_nonexistent_fromlist_entry(self):
         # If something in fromlist doesn't exist, that's okay.
@@ -67,7 +67,7 @@ class APITest:
         with util.import_state(meta_path=[self.bad_finder_loader]):
             with util.uncache(PKG_NAME):
                 sys.modules[PKG_NAME] = mod
-                with self.assertRaises(ImportError):
+                with self.assertRaises(BłądImportu):
                     self.__import__(PKG_NAME,
                                     fromlist=[SUBMOD_NAME.rpartition('.')[-1]])
 
@@ -80,7 +80,7 @@ class APITest:
             with util.uncache(PKG_NAME, SUBMOD_NAME):
                 sys.modules[PKG_NAME] = mod
                 sys.modules[SUBMOD_NAME] = None
-                with self.assertRaises(ModuleNotFoundError) as cm:
+                with self.assertRaises(NieZnalezionoModułu) as cm:
                     self.__import__(PKG_NAME,
                                     fromlist=[SUBMOD_NAME.rpartition('.')[-1]])
                 self.assertEqual(cm.exception.name, SUBMOD_NAME)

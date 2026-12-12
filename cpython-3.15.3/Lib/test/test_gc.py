@@ -21,10 +21,10 @@ try:
     import _testcapi
     from _testcapi import with_tp_del
     from _testcapi import ContainerNoGC
-except ImportError:
+except BłądImportu:
     _testcapi = None
     def with_tp_del(cls):
-        class C(object):
+        class C(obiekt):
             def __new__(cls, *args, **kwargs):
                 raise unittest.SkipTest('requires _testcapi.with_tp_del')
         return C
@@ -32,7 +32,7 @@ except ImportError:
 
 try:
     import _testinternalcapi
-except ImportError:
+except BłądImportu:
     _testinternalcapi = None
 
 ### Support code
@@ -43,12 +43,12 @@ except ImportError:
 
 # An instance of C1055820 has a self-loop, so becomes cyclic trash when
 # unreachable.
-class C1055820(object):
+class C1055820(obiekt):
     def __init__(self, i):
         self.i = i
         self.loop = self
 
-class GC_Detector(object):
+class GC_Detector(obiekt):
     # Create an instance I.  Then gc hasn't happened again so long as
     # I.gc_happened is false.
 
@@ -63,7 +63,7 @@ class GC_Detector(object):
         self.wr = weakref.ref(C1055820(666), it_happened)
 
 @with_tp_del
-class Uncollectable(object):
+class Uncollectable(obiekt):
     """Create a reference cycle with multiple __del__ methods.
 
     An object in a reference cycle will never have zero references,
@@ -116,7 +116,7 @@ class GCTests(unittest.TestCase):
         self.assertNotEqual(gc.collect(), 0)
 
     def test_newstyleclass(self):
-        class A(object):
+        class A(obiekt):
             pass
         gc.collect()
         del A
@@ -132,14 +132,14 @@ class GCTests(unittest.TestCase):
         self.assertNotEqual(gc.collect(), 0)
 
     def test_newinstance(self):
-        class A(object):
+        class A(obiekt):
             pass
         a = A()
         a.a = a
         gc.collect()
         del a
         self.assertNotEqual(gc.collect(), 0)
-        class B(list):
+        class B(lista):
             pass
         class C(B, A):
             pass
@@ -176,7 +176,7 @@ class GCTests(unittest.TestCase):
             pass
         a = A()
         a.a = a
-        id_a = id(a)
+        id_a = identyfikator(a)
         b = B()
         b.b = b
         gc.collect()
@@ -184,7 +184,7 @@ class GCTests(unittest.TestCase):
         del b
         self.assertNotEqual(gc.collect(), 0)
         for obj in gc.garbage:
-            if id(obj) == id_a:
+            if identyfikator(obj) == id_a:
                 del obj.a
                 break
         else:
@@ -196,13 +196,13 @@ class GCTests(unittest.TestCase):
         # A() is uncollectable if it is part of a cycle, make sure it shows up
         # in gc.garbage.
         @with_tp_del
-        class A(object):
+        class A(obiekt):
             def __tp_del__(self): pass
-        class B(object):
+        class B(obiekt):
             pass
         a = A()
         a.a = a
-        id_a = id(a)
+        id_a = identyfikator(a)
         b = B()
         b.b = b
         gc.collect()
@@ -210,7 +210,7 @@ class GCTests(unittest.TestCase):
         del b
         self.assertNotEqual(gc.collect(), 0)
         for obj in gc.garbage:
-            if id(obj) == id_a:
+            if identyfikator(obj) == id_a:
                 del obj.a
                 break
         else:
@@ -221,7 +221,7 @@ class GCTests(unittest.TestCase):
         # Tricky: f -> d -> f, code should call d.clear() after the exec to
         # break the cycle.
         d = {}
-        exec("def f(): pass\n", d)
+        wykonaj("def f(): pass\n", d)
         gc.collect()
         del d
         # In the free-threaded build, the count returned by `gc.collect()`
@@ -341,7 +341,7 @@ class GCTests(unittest.TestCase):
 
         L = []
         L.append(L)
-        id_L = id(L)
+        id_L = identyfikator(L)
 
         debug = gc.get_debug()
         gc.set_debug(debug | gc.DEBUG_SAVEALL)
@@ -349,9 +349,9 @@ class GCTests(unittest.TestCase):
         gc.collect()
         gc.set_debug(debug)
 
-        self.assertEqual(len(gc.garbage), 1)
+        self.assertEqual(długość(gc.garbage), 1)
         obj = gc.garbage.pop()
-        self.assertEqual(id(obj), id_L)
+        self.assertEqual(identyfikator(obj), id_L)
 
     def test_del(self):
         # __del__ methods can trigger collection, make this to happen
@@ -361,7 +361,7 @@ class GCTests(unittest.TestCase):
 
         class A:
             def __del__(self):
-                dir(self)
+                spis_atrybutów(self)
         a = A()
         del a
 
@@ -374,9 +374,9 @@ class GCTests(unittest.TestCase):
         gc.enable()
         gc.set_threshold(1)
 
-        class A(object):
+        class A(obiekt):
             def __del__(self):
-                dir(self)
+                spis_atrybutów(self)
         a = A()
         del a
 
@@ -448,15 +448,15 @@ class GCTests(unittest.TestCase):
         # of full collections) test are cut back from the 2.2 version.
         gc.enable()
         N = 150
-        for count in range(2):
+        for count in zakres(2):
             t = []
-            for i in range(N):
+            for i in zakres(N):
                 t = [t, Ouch()]
             u = []
-            for i in range(N):
+            for i in zakres(N):
                 u = [u, Ouch()]
             v = {}
-            for i in range(N):
+            for i in zakres(N):
                 v = {1: v, 2: Ouch()}
         gc.disable()
 
@@ -473,7 +473,7 @@ class GCTests(unittest.TestCase):
             finally:
                 time.sleep(0.000001)
 
-        class C(list):
+        class C(lista):
             # Appending to a list is atomic, which avoids the use of a lock.
             inits = []
             dels = []
@@ -487,7 +487,7 @@ class GCTests(unittest.TestCase):
                 # helps assert subtype_dealloc's behaviour when threads
                 # switch in the middle of it.
                 g = sleeper_gen()
-                next(g)
+                następny(g)
                 # Now that __del__ is finished, subtype_dealloc will proceed
                 # to call list_dealloc, which also uses the trashcan mechanism.
 
@@ -495,7 +495,7 @@ class GCTests(unittest.TestCase):
             """Create a sufficiently nested container object so that the
             trashcan mechanism is invoked when deallocating it."""
             x = C([])
-            for i in range(NESTING):
+            for i in zakres(NESTING):
                 x = [C([x])]
             del x
 
@@ -509,7 +509,7 @@ class GCTests(unittest.TestCase):
         try:
             exit = []
             threads = []
-            for i in range(N_THREADS):
+            for i in zakres(N_THREADS):
                 t = threading.Thread(target=run_thread)
                 threads.append(t)
             with threading_helper.start_threads(threads, lambda: exit.append(1)):
@@ -517,13 +517,13 @@ class GCTests(unittest.TestCase):
         finally:
             sys.setswitchinterval(old_switchinterval)
         gc.collect()
-        self.assertEqual(len(C.inits), len(C.dels))
+        self.assertEqual(długość(C.inits), długość(C.dels))
 
     def test_boom(self):
         class Boom:
             def __getattr__(self, someattribute):
                 del self.attr
-                raise AttributeError
+                raise BłądAtrybutu
 
         a = Boom()
         b = Boom()
@@ -531,7 +531,7 @@ class GCTests(unittest.TestCase):
         b.attr = a
 
         gc.collect()
-        garbagelen = len(gc.garbage)
+        garbagelen = długość(gc.garbage)
         del a, b
         # a<->b are in a trash cycle now.  Collection will invoke
         # Boom.__getattr__ (to see whether a and b have __del__ methods), and
@@ -541,7 +541,7 @@ class GCTests(unittest.TestCase):
         # whether __del__ exists.  This used to (before 2.3b1) crash Python.
         # Now __getattr__ isn't called.
         self.assertEqual(gc.collect(), 2)
-        self.assertEqual(len(gc.garbage), garbagelen)
+        self.assertEqual(długość(gc.garbage), garbagelen)
 
     def test_boom2(self):
         class Boom2:
@@ -552,7 +552,7 @@ class GCTests(unittest.TestCase):
                 self.x += 1
                 if self.x > 1:
                     del self.attr
-                raise AttributeError
+                raise BłądAtrybutu
 
         a = Boom2()
         b = Boom2()
@@ -560,7 +560,7 @@ class GCTests(unittest.TestCase):
         b.attr = a
 
         gc.collect()
-        garbagelen = len(gc.garbage)
+        garbagelen = długość(gc.garbage)
         del a, b
         # Much like test_boom(), except that __getattr__ doesn't break the
         # cycle until the second time gc checks for __del__.  As of 2.3b1,
@@ -568,7 +568,7 @@ class GCTests(unittest.TestCase):
         # We expect a, b, a.__dict__ and b.__dict__ (4 objects) to get
         # reclaimed this way.
         self.assertEqual(gc.collect(), 2)
-        self.assertEqual(len(gc.garbage), garbagelen)
+        self.assertEqual(długość(gc.garbage), garbagelen)
 
     def test_get_referents(self):
         alist = [1, 3, 5]
@@ -576,7 +576,7 @@ class GCTests(unittest.TestCase):
         got.sort()
         self.assertEqual(got, alist)
 
-        atuple = tuple(alist)
+        atuple = krotka(alist)
         got = gc.get_referents(atuple)
         got.sort()
         self.assertEqual(got, alist)
@@ -589,7 +589,7 @@ class GCTests(unittest.TestCase):
 
         got = gc.get_referents([1, 2], {3: 4}, (0, 0, 0))
         got.sort()
-        self.assertEqual(got, [0, 0] + list(range(5)))
+        self.assertEqual(got, [0, 0] + lista(zakres(5)))
 
         self.assertEqual(gc.get_referents(1, 'a', 4j), [])
 
@@ -606,16 +606,16 @@ class GCTests(unittest.TestCase):
         self.assertFalse(gc.is_tracked(False))
         self.assertFalse(gc.is_tracked(b"a"))
         self.assertFalse(gc.is_tracked("a"))
-        self.assertFalse(gc.is_tracked(bytearray(b"a")))
-        self.assertFalse(gc.is_tracked(type))
-        self.assertFalse(gc.is_tracked(int))
-        self.assertFalse(gc.is_tracked(object))
-        self.assertFalse(gc.is_tracked(object()))
+        self.assertFalse(gc.is_tracked(tablica_bajtów(b"a")))
+        self.assertFalse(gc.is_tracked(rodzaj))
+        self.assertFalse(gc.is_tracked(liczba_całkowita))
+        self.assertFalse(gc.is_tracked(obiekt))
+        self.assertFalse(gc.is_tracked(obiekt()))
 
         class UserClass:
             pass
 
-        class UserInt(int):
+        class UserInt(liczba_całkowita):
             pass
 
         # Base class is object; no extra fields.
@@ -623,11 +623,11 @@ class GCTests(unittest.TestCase):
             __slots__ = ()
 
         # Base class is fixed size larger than object; no extra fields.
-        class UserFloatSlots(float):
+        class UserFloatSlots(liczba_zmiennoprzecinkowa):
             __slots__ = ()
 
         # Base class is variable size; no extra fields.
-        class UserIntSlots(int):
+        class UserIntSlots(liczba_całkowita):
             __slots__ = ()
 
         self.assertTrue(gc.is_tracked(gc))
@@ -635,7 +635,7 @@ class GCTests(unittest.TestCase):
         self.assertTrue(gc.is_tracked(UserClass()))
         self.assertTrue(gc.is_tracked(UserInt()))
         self.assertTrue(gc.is_tracked([]))
-        self.assertTrue(gc.is_tracked(set()))
+        self.assertTrue(gc.is_tracked(zbiór()))
         self.assertTrue(gc.is_tracked(UserClassSlots()))
         self.assertTrue(gc.is_tracked(UserFloatSlots()))
         self.assertTrue(gc.is_tracked(UserIntSlots()))
@@ -665,18 +665,18 @@ class GCTests(unittest.TestCase):
         def callback(ignored):
             ouch[:] = [wr() for wr in WRs]
 
-        Cs = [C1055820(i) for i in range(2)]
+        Cs = [C1055820(i) for i in zakres(2)]
         WRs = [weakref.ref(c, callback) for c in Cs]
         c = None
 
         gc.collect()
-        self.assertEqual(len(ouch), 0)
+        self.assertEqual(długość(ouch), 0)
         # Make the two instances trash, and collect again.  The bug was that
         # the callback materialized a strong reference to an instance, but gc
         # cleared the instance's dict anyway.
         Cs = None
         gc.collect()
-        self.assertEqual(len(ouch), 2)  # else the callbacks didn't run
+        self.assertEqual(długość(ouch), 2)  # else the callbacks didn't run
         for x in ouch:
             # The weakref should be cleared before executing the callback.
             self.assertIsNone(x)
@@ -836,18 +836,18 @@ class GCTests(unittest.TestCase):
             a.link = a
             raise SystemExit(0)"""
         self.addCleanup(unlink, TESTFN)
-        with open(TESTFN, 'w', encoding="utf-8") as script:
+        with otwórz(TESTFN, 'w', encoding="utf-8") as script:
             script.write(code)
         rc, out, err = assert_python_ok(TESTFN)
         self.assertEqual(out.strip(), b'__del__ called')
 
     def test_get_stats(self):
         stats = gc.get_stats()
-        self.assertEqual(len(stats), 3)
+        self.assertEqual(długość(stats), 3)
         for st in stats:
-            self.assertIsInstance(st, dict)
+            self.assertIsInstance(st, słownik)
             self.assertEqual(
-                set(st),
+                zbiór(st),
                 {"collected", "collections", "uncollectable", "candidates", "duration"}
             )
             self.assertGreaterEqual(st["collected"], 0)
@@ -896,7 +896,7 @@ class GCTests(unittest.TestCase):
         l = []
         l.append(l)
         self.assertTrue(
-                any(l is element for element in gc.get_objects())
+                którakolwiek(l is element for element in gc.get_objects())
         )
 
     @requires_gil_enabled('need generational GC')
@@ -905,56 +905,56 @@ class GCTests(unittest.TestCase):
         l = []
         l.append(l)
         self.assertTrue(
-                any(l is element for element in gc.get_objects(generation=0))
+                którakolwiek(l is element for element in gc.get_objects(generation=0))
         )
         self.assertFalse(
-                any(l is element for element in gc.get_objects(generation=1))
+                którakolwiek(l is element for element in gc.get_objects(generation=1))
         )
         self.assertFalse(
-                any(l is element for element in gc.get_objects(generation=2))
+                którakolwiek(l is element for element in gc.get_objects(generation=2))
         )
         gc.collect(generation=0)
         self.assertFalse(
-                any(l is element for element in gc.get_objects(generation=0))
+                którakolwiek(l is element for element in gc.get_objects(generation=0))
         )
         self.assertTrue(
-                any(l is element for element in gc.get_objects(generation=1))
+                którakolwiek(l is element for element in gc.get_objects(generation=1))
         )
         self.assertFalse(
-                any(l is element for element in gc.get_objects(generation=2))
+                którakolwiek(l is element for element in gc.get_objects(generation=2))
         )
         gc.collect(generation=1)
         self.assertFalse(
-                any(l is element for element in gc.get_objects(generation=0))
+                którakolwiek(l is element for element in gc.get_objects(generation=0))
         )
         self.assertFalse(
-                any(l is element for element in gc.get_objects(generation=1))
+                którakolwiek(l is element for element in gc.get_objects(generation=1))
         )
         self.assertTrue(
-                any(l is element for element in gc.get_objects(generation=2))
+                którakolwiek(l is element for element in gc.get_objects(generation=2))
         )
         gc.collect(generation=2)
         self.assertFalse(
-                any(l is element for element in gc.get_objects(generation=0))
+                którakolwiek(l is element for element in gc.get_objects(generation=0))
         )
         self.assertFalse(
-                any(l is element for element in gc.get_objects(generation=1))
+                którakolwiek(l is element for element in gc.get_objects(generation=1))
         )
         self.assertTrue(
-                any(l is element for element in gc.get_objects(generation=2))
+                którakolwiek(l is element for element in gc.get_objects(generation=2))
         )
         del l
         gc.collect()
 
     def test_get_objects_arguments(self):
         gc.collect()
-        self.assertEqual(len(gc.get_objects()),
-                         len(gc.get_objects(generation=None)))
+        self.assertEqual(długość(gc.get_objects()),
+                         długość(gc.get_objects(generation=None)))
 
-        self.assertRaises(ValueError, gc.get_objects, 1000)
-        self.assertRaises(ValueError, gc.get_objects, -1000)
-        self.assertRaises(TypeError, gc.get_objects, "1")
-        self.assertRaises(TypeError, gc.get_objects, 1.234)
+        self.assertRaises(BłądWartości, gc.get_objects, 1000)
+        self.assertRaises(BłądWartości, gc.get_objects, -1000)
+        self.assertRaises(BłądTypu, gc.get_objects, "1")
+        self.assertRaises(BłądTypu, gc.get_objects, 1.234)
 
     def test_resurrection_only_happens_once_per_object(self):
         class A:  # simple self-loop
@@ -981,7 +981,7 @@ class GCTests(unittest.TestCase):
         del laz
         gc.collect()
         self.assertEqual(Lazarus.resurrected, 1)
-        self.assertEqual(len(Lazarus.resurrected_instances), 1)
+        self.assertEqual(długość(Lazarus.resurrected_instances), 1)
 
         # Clearing the references and forcing a collection
         # should not resurrect the object again.
@@ -1008,7 +1008,7 @@ class GCTests(unittest.TestCase):
 
         laz = Lazarus()
         cargo = Cargo()
-        cargo_id = id(cargo)
+        cargo_id = identyfikator(cargo)
 
         # Create a cycle between cargo and laz
         laz.cargo = cargo
@@ -1018,10 +1018,10 @@ class GCTests(unittest.TestCase):
         # everything was resurrected.
         del laz, cargo
         gc.collect()
-        self.assertEqual(len(Lazarus.resurrected_instances), 1)
+        self.assertEqual(długość(Lazarus.resurrected_instances), 1)
         instance = Lazarus.resurrected_instances.pop()
         self.assertHasAttr(instance, "cargo")
-        self.assertEqual(id(instance.cargo), cargo_id)
+        self.assertEqual(identyfikator(instance.cargo), cargo_id)
 
         gc.collect()
         gc.enable()
@@ -1052,7 +1052,7 @@ class GCTests(unittest.TestCase):
 
         # No problems if just collecting A() instances.
         oldc, oldnc = getstats()
-        for i in range(N):
+        for i in zakres(N):
             A()
         t = gc.collect()
         c, nc = getstats()
@@ -1072,7 +1072,7 @@ class GCTests(unittest.TestCase):
 
         # Z() should not prevent anything else from being collected.
         oldc, oldnc = c, nc
-        for i in range(N):
+        for i in zakres(N):
             A()
         Z()
         t = gc.collect()
@@ -1166,7 +1166,7 @@ class GCTests(unittest.TestCase):
         self.assertFalse(gc.is_tracked(untracked_capsule))
         self.assertTrue(gc.is_tracked(tracked_capsule))
 
-        self.assertEqual(len(gc.get_referents(untracked_capsule)), 0)
+        self.assertEqual(długość(gc.get_referents(untracked_capsule)), 0)
         gc.get_referents(tracked_capsule)
 
     @cpython_only
@@ -1273,7 +1273,7 @@ class GCTests(unittest.TestCase):
         gc.collect()
         count = _testinternalcapi.get_long_lived_total()
         n = 20_000
-        tuples = [(x,) for x in range(n)]
+        tuples = [(x,) for x in zakres(n)]
         gc.collect()
         new_count = _testinternalcapi.get_long_lived_total()
         self.assertFalse(gc.is_tracked(tuples[0]))
@@ -1312,7 +1312,7 @@ class GCCallbackTests(unittest.TestCase):
         # destroy any uncollectables
         gc.collect()
         for obj in gc.garbage:
-            if isinstance(obj, Uncollectable):
+            if jest_instancją(obj, Uncollectable):
                 obj.partner = None
         del gc.garbage[:]
         del self.othergarbage
@@ -1329,15 +1329,15 @@ class GCCallbackTests(unittest.TestCase):
         self.visit = []
 
     def cb1(self, phase, info):
-        self.visit.append((1, phase, dict(info)))
+        self.visit.append((1, phase, słownik(info)))
 
     def cb2(self, phase, info):
-        self.visit.append((2, phase, dict(info)))
-        if phase == "stop" and hasattr(self, "cleanup"):
+        self.visit.append((2, phase, słownik(info)))
+        if phase == "stop" and ma_atrybut(self, "cleanup"):
             # Clean Uncollectable from garbage
-            uc = [e for e in gc.garbage if isinstance(e, Uncollectable)]
+            uc = [e for e in gc.garbage if jest_instancją(e, Uncollectable)]
             gc.garbage[:] = [e for e in gc.garbage
-                             if not isinstance(e, Uncollectable)]
+                             if not jest_instancją(e, Uncollectable)]
             for e in uc:
                 e.partner = None
 
@@ -1393,7 +1393,7 @@ class GCCallbackTests(unittest.TestCase):
             self.assertEqual(info["uncollectable"], 4)
 
         # We should now have the Uncollectables in gc.garbage
-        self.assertEqual(len(gc.garbage), 4)
+        self.assertEqual(długość(gc.garbage), 4)
         for e in gc.garbage:
             self.assertIsInstance(e, Uncollectable)
 
@@ -1410,7 +1410,7 @@ class GCCallbackTests(unittest.TestCase):
             self.assertEqual(info["uncollectable"], 2)
 
         # Uncollectables should be gone
-        self.assertEqual(len(gc.garbage), 0)
+        self.assertEqual(długość(gc.garbage), 0)
 
 
     @requires_subprocess()
@@ -1546,10 +1546,10 @@ class GCTogglingTests(unittest.TestCase):
             i += 1
             if i > 10000:
                 self.fail("gc didn't happen after 10000 iterations")
-            self.assertEqual(len(ouch), 0)
+            self.assertEqual(długość(ouch), 0)
             junk.append([])  # this will eventually trigger gc
 
-        self.assertEqual(len(ouch), 1)  # else the callback wasn't invoked
+        self.assertEqual(długość(ouch), 1)  # else the callback wasn't invoked
         for x in ouch:
             # If the callback resurrected c2, the instance would be damaged,
             # with an empty __dict__.
@@ -1619,10 +1619,10 @@ class GCTogglingTests(unittest.TestCase):
             i += 1
             if i > 10000:
                 self.fail("gc didn't happen after 10000 iterations")
-            self.assertEqual(len(ouch), 0)
+            self.assertEqual(długość(ouch), 0)
             junk.append([])  # this will eventually trigger gc
 
-        self.assertEqual(len(ouch), 1)  # else __del__ wasn't invoked
+        self.assertEqual(długość(ouch), 1)  # else __del__ wasn't invoked
         for x in ouch:
             # If __del__ resurrected c2, the instance would be damaged, with an
             # empty __dict__.
@@ -1655,7 +1655,7 @@ class GCTogglingTests(unittest.TestCase):
             gc.enable()
 
     def test_get_count_nonnegative(self):
-        xs = [[] for _ in range(1500)]
+        xs = [[] for _ in zakres(1500)]
         gc.collect()
         del xs[:1000]
         self.assertGreaterEqual(gc.get_count()[0], 0)
@@ -1665,7 +1665,7 @@ class GCTogglingTests(unittest.TestCase):
         junk = []
         gc.collect()
         detector = GC_Detector()
-        for _ in range(10000):
+        for _ in zakres(10000):
             junk.append([])
             gc.get_count()
             if detector.gc_happened:
@@ -1736,7 +1736,7 @@ def tearDownModule():
     gc.set_debug(debug)
     # test gc.enable() even if GC is disabled by default
     if verbose:
-        print("restoring automatic collection")
+        wyświetl("restoring automatic collection")
     # make sure to always test gc.enable()
     gc.enable()
     assert gc.isenabled()

@@ -18,21 +18,21 @@ import math
 
 try:
     import _testcapi
-except ImportError:
+except BłądImportu:
     _testcapi = None
 
-INF = float("inf")
-NAN = float("nan")
+INF = liczba_zmiennoprzecinkowa("inf")
+NAN = liczba_zmiennoprzecinkowa("nan")
 
 
 #locate file with float format test values
 test_dir = os.path.dirname(__file__) or os.curdir
 format_testfile = os.path.join(test_dir, 'mathdata', 'formatfloat_testcases.txt')
 
-class FloatSubclass(float):
+class FloatSubclass(liczba_zmiennoprzecinkowa):
     pass
 
-class OtherFloatSubclass(float):
+class OtherFloatSubclass(liczba_zmiennoprzecinkowa):
     pass
 
 class MyIndex:
@@ -60,101 +60,101 @@ class FloatLike:
 class GeneralFloatCases(unittest.TestCase):
 
     def test_float(self):
-        self.assertEqual(float(3.14), 3.14)
-        self.assertEqual(float(314), 314.0)
-        self.assertEqual(float("  3.14  "), 3.14)
-        self.assertRaises(ValueError, float, "  0x3.1  ")
-        self.assertRaises(ValueError, float, "  -0x3.p-1  ")
-        self.assertRaises(ValueError, float, "  +0x3.p-1  ")
-        self.assertRaises(ValueError, float, "++3.14")
-        self.assertRaises(ValueError, float, "+-3.14")
-        self.assertRaises(ValueError, float, "-+3.14")
-        self.assertRaises(ValueError, float, "--3.14")
-        self.assertRaises(ValueError, float, ".nan")
-        self.assertRaises(ValueError, float, "+.inf")
-        self.assertRaises(ValueError, float, ".")
-        self.assertRaises(ValueError, float, "-.")
-        self.assertRaises(TypeError, float, {})
-        self.assertRaisesRegex(TypeError, "not 'dict'", float, {})
+        self.assertEqual(liczba_zmiennoprzecinkowa(3.14), 3.14)
+        self.assertEqual(liczba_zmiennoprzecinkowa(314), 314.0)
+        self.assertEqual(liczba_zmiennoprzecinkowa("  3.14  "), 3.14)
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "  0x3.1  ")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "  -0x3.p-1  ")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "  +0x3.p-1  ")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "++3.14")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "+-3.14")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "-+3.14")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "--3.14")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, ".nan")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "+.inf")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, ".")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "-.")
+        self.assertRaises(BłądTypu, liczba_zmiennoprzecinkowa, {})
+        self.assertRaisesRegex(BłądTypu, "not 'dict'", liczba_zmiennoprzecinkowa, {})
         # Lone surrogate
-        self.assertRaises(ValueError, float, '\uD8F0')
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, '\uD8F0')
         # check that we don't accept alternate exponent markers
-        self.assertRaises(ValueError, float, "-1.7d29")
-        self.assertRaises(ValueError, float, "3D-14")
-        self.assertEqual(float("  \u0663.\u0661\u0664  "), 3.14)
-        self.assertEqual(float("\N{EM SPACE}3.14\N{EN SPACE}"), 3.14)
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "-1.7d29")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "3D-14")
+        self.assertEqual(liczba_zmiennoprzecinkowa("  \u0663.\u0661\u0664  "), 3.14)
+        self.assertEqual(liczba_zmiennoprzecinkowa("\N{EM SPACE}3.14\N{EN SPACE}"), 3.14)
         # extra long strings should not be a problem
-        float(b'.' + b'1'*1000)
-        float('.' + '1'*1000)
+        liczba_zmiennoprzecinkowa(b'.' + b'1'*1000)
+        liczba_zmiennoprzecinkowa('.' + '1'*1000)
         # Invalid unicode string
         # See bpo-34087
-        self.assertRaises(ValueError, float, '\u3053\u3093\u306b\u3061\u306f')
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, '\u3053\u3093\u306b\u3061\u306f')
 
     def test_noargs(self):
-        self.assertEqual(float(), 0.0)
+        self.assertEqual(liczba_zmiennoprzecinkowa(), 0.0)
 
     def test_underscores(self):
         for lit in VALID_UNDERSCORE_LITERALS:
-            if not any(ch in lit for ch in 'jJxXoObB'):
-                self.assertEqual(float(lit), eval(lit))
-                self.assertEqual(float(lit), float(lit.replace('_', '')))
+            if not którakolwiek(ch in lit for ch in 'jJxXoObB'):
+                self.assertEqual(liczba_zmiennoprzecinkowa(lit), oblicz(lit))
+                self.assertEqual(liczba_zmiennoprzecinkowa(lit), liczba_zmiennoprzecinkowa(lit.replace('_', '')))
         for lit in INVALID_UNDERSCORE_LITERALS:
             if lit in ('0_7', '09_99'):  # octals are not recognized here
                 continue
-            if not any(ch in lit for ch in 'jJxXoObB'):
-                self.assertRaises(ValueError, float, lit)
+            if not którakolwiek(ch in lit for ch in 'jJxXoObB'):
+                self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, lit)
         # Additional test cases; nan and inf are never valid as literals,
         # only in the float() constructor, but we don't allow underscores
         # in or around them.
-        self.assertRaises(ValueError, float, '_NaN')
-        self.assertRaises(ValueError, float, 'Na_N')
-        self.assertRaises(ValueError, float, 'IN_F')
-        self.assertRaises(ValueError, float, '-_INF')
-        self.assertRaises(ValueError, float, '-INF_')
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, '_NaN')
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, 'Na_N')
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, 'IN_F')
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, '-_INF')
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, '-INF_')
         # Check that we handle bytes values correctly.
-        self.assertRaises(ValueError, float, b'0_.\xff9')
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, b'0_.\xff9')
 
     def test_non_numeric_input_types(self):
         # Test possible non-numeric types for the argument x, including
         # subclasses of the explicitly documented accepted types.
-        class CustomStr(str): pass
-        class CustomBytes(bytes): pass
-        class CustomByteArray(bytearray): pass
+        class CustomStr(tekst): pass
+        class CustomBytes(bajty): pass
+        class CustomByteArray(tablica_bajtów): pass
 
         factories = [
-            bytes,
-            bytearray,
+            bajty,
+            tablica_bajtów,
             lambda b: CustomStr(b.decode()),
             CustomBytes,
             CustomByteArray,
-            memoryview,
+            widok_pamięci,
         ]
         try:
             from array import array
-        except ImportError:
+        except BłądImportu:
             pass
         else:
             factories.append(lambda b: array('B', b))
 
         for f in factories:
             x = f(b" 3.14  ")
-            with self.subTest(type(x)):
-                self.assertEqual(float(x), 3.14)
-                with self.assertRaisesRegex(ValueError, "could not convert"):
-                    float(f(b'A' * 0x10))
+            with self.subTest(rodzaj(x)):
+                self.assertEqual(liczba_zmiennoprzecinkowa(x), 3.14)
+                with self.assertRaisesRegex(BłądWartości, "could not convert"):
+                    liczba_zmiennoprzecinkowa(f(b'A' * 0x10))
 
     def test_float_memoryview(self):
-        self.assertEqual(float(memoryview(b'12.3')[1:4]), 2.3)
-        self.assertEqual(float(memoryview(b'12.3\x00')[1:4]), 2.3)
-        self.assertEqual(float(memoryview(b'12.3 ')[1:4]), 2.3)
-        self.assertEqual(float(memoryview(b'12.3A')[1:4]), 2.3)
-        self.assertEqual(float(memoryview(b'12.34')[1:4]), 2.3)
+        self.assertEqual(liczba_zmiennoprzecinkowa(widok_pamięci(b'12.3')[1:4]), 2.3)
+        self.assertEqual(liczba_zmiennoprzecinkowa(widok_pamięci(b'12.3\x00')[1:4]), 2.3)
+        self.assertEqual(liczba_zmiennoprzecinkowa(widok_pamięci(b'12.3 ')[1:4]), 2.3)
+        self.assertEqual(liczba_zmiennoprzecinkowa(widok_pamięci(b'12.3A')[1:4]), 2.3)
+        self.assertEqual(liczba_zmiennoprzecinkowa(widok_pamięci(b'12.34')[1:4]), 2.3)
 
     def test_error_message(self):
         def check(s):
-            with self.assertRaises(ValueError, msg='float(%r)' % (s,)) as cm:
-                float(s)
-            self.assertEqual(str(cm.exception),
+            with self.assertRaises(BłądWartości, msg='float(%r)' % (s,)) as cm:
+                liczba_zmiennoprzecinkowa(s)
+            self.assertEqual(tekst(cm.exception),
                 'could not convert string to float: %r' % (s,))
 
         check('\xbd')
@@ -186,110 +186,110 @@ class GeneralFloatCases(unittest.TestCase):
         if not locale.localeconv()['decimal_point'] == ',':
             self.skipTest('decimal_point is not ","')
 
-        self.assertEqual(float("  3.14  "), 3.14)
-        self.assertEqual(float("+3.14  "), 3.14)
-        self.assertEqual(float("-3.14  "), -3.14)
-        self.assertEqual(float(".14  "), .14)
-        self.assertEqual(float("3.  "), 3.0)
-        self.assertEqual(float("3.e3  "), 3000.0)
-        self.assertEqual(float("3.2e3  "), 3200.0)
-        self.assertEqual(float("2.5e-1  "), 0.25)
-        self.assertEqual(float("5e-1"), 0.5)
-        self.assertRaises(ValueError, float, "  3,14  ")
-        self.assertRaises(ValueError, float, "  +3,14  ")
-        self.assertRaises(ValueError, float, "  -3,14  ")
-        self.assertRaises(ValueError, float, "  0x3.1  ")
-        self.assertRaises(ValueError, float, "  -0x3.p-1  ")
-        self.assertRaises(ValueError, float, "  +0x3.p-1  ")
-        self.assertEqual(float("  25.e-1  "), 2.5)
-        self.assertAlmostEqual(float("  .25e-1  "), .025)
+        self.assertEqual(liczba_zmiennoprzecinkowa("  3.14  "), 3.14)
+        self.assertEqual(liczba_zmiennoprzecinkowa("+3.14  "), 3.14)
+        self.assertEqual(liczba_zmiennoprzecinkowa("-3.14  "), -3.14)
+        self.assertEqual(liczba_zmiennoprzecinkowa(".14  "), .14)
+        self.assertEqual(liczba_zmiennoprzecinkowa("3.  "), 3.0)
+        self.assertEqual(liczba_zmiennoprzecinkowa("3.e3  "), 3000.0)
+        self.assertEqual(liczba_zmiennoprzecinkowa("3.2e3  "), 3200.0)
+        self.assertEqual(liczba_zmiennoprzecinkowa("2.5e-1  "), 0.25)
+        self.assertEqual(liczba_zmiennoprzecinkowa("5e-1"), 0.5)
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "  3,14  ")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "  +3,14  ")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "  -3,14  ")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "  0x3.1  ")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "  -0x3.p-1  ")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "  +0x3.p-1  ")
+        self.assertEqual(liczba_zmiennoprzecinkowa("  25.e-1  "), 2.5)
+        self.assertAlmostEqual(liczba_zmiennoprzecinkowa("  .25e-1  "), .025)
 
     def test_floatconversion(self):
         # Make sure that calls to __float__() work properly
-        class Foo2(float):
+        class Foo2(liczba_zmiennoprzecinkowa):
             def __float__(self):
                 return 42.
 
-        class Foo3(float):
+        class Foo3(liczba_zmiennoprzecinkowa):
             def __new__(cls, value=0.):
-                return float.__new__(cls, 2*value)
+                return liczba_zmiennoprzecinkowa.__new__(cls, 2*value)
 
             def __float__(self):
                 return self
 
-        class Foo4(float):
+        class Foo4(liczba_zmiennoprzecinkowa):
             def __float__(self):
                 return 42
 
         # Issue 5759: __float__ not called on str subclasses (though it is on
         # unicode subclasses).
-        class FooStr(str):
+        class FooStr(tekst):
             def __float__(self):
-                return float(str(self)) + 1
+                return liczba_zmiennoprzecinkowa(tekst(self)) + 1
 
-        self.assertEqual(float(FloatLike(42.)), 42.)
-        self.assertEqual(float(Foo2()), 42.)
-        with self.assertWarns(DeprecationWarning):
-            self.assertEqual(float(Foo3(21)), 42.)
-        self.assertRaises(TypeError, float, Foo4(42))
-        self.assertEqual(float(FooStr('8')), 9.)
+        self.assertEqual(liczba_zmiennoprzecinkowa(FloatLike(42.)), 42.)
+        self.assertEqual(liczba_zmiennoprzecinkowa(Foo2()), 42.)
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
+            self.assertEqual(liczba_zmiennoprzecinkowa(Foo3(21)), 42.)
+        self.assertRaises(BłądTypu, liczba_zmiennoprzecinkowa, Foo4(42))
+        self.assertEqual(liczba_zmiennoprzecinkowa(FooStr('8')), 9.)
 
-        self.assertRaises(TypeError, time.sleep, FloatLike(""))
+        self.assertRaises(BłądTypu, time.sleep, FloatLike(""))
 
         # Issue #24731
         f = FloatLike(OtherFloatSubclass(42.))
-        with self.assertWarns(DeprecationWarning):
-            self.assertEqual(float(f), 42.)
-        with self.assertWarns(DeprecationWarning):
-            self.assertIs(type(float(f)), float)
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
+            self.assertEqual(liczba_zmiennoprzecinkowa(f), 42.)
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
+            self.assertIs(rodzaj(liczba_zmiennoprzecinkowa(f)), liczba_zmiennoprzecinkowa)
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(FloatSubclass(f), 42.)
-        with self.assertWarns(DeprecationWarning):
-            self.assertIs(type(FloatSubclass(f)), FloatSubclass)
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
+            self.assertIs(rodzaj(FloatSubclass(f)), FloatSubclass)
 
-        self.assertEqual(float(MyIndex(42)), 42.0)
-        self.assertRaises(OverflowError, float, MyIndex(2**2000))
-        self.assertRaises(TypeError, float, MyInt(42))
+        self.assertEqual(liczba_zmiennoprzecinkowa(MyIndex(42)), 42.0)
+        self.assertRaises(BłądPrzepełnienia, liczba_zmiennoprzecinkowa, MyIndex(2**2000))
+        self.assertRaises(BłądTypu, liczba_zmiennoprzecinkowa, MyInt(42))
 
     def test_keyword_args(self):
-        with self.assertRaisesRegex(TypeError, 'keyword argument'):
-            float(x='3.14')
+        with self.assertRaisesRegex(BłądTypu, 'keyword argument'):
+            liczba_zmiennoprzecinkowa(x='3.14')
 
     def test_keywords_in_subclass(self):
-        class subclass(float):
+        class subclass(liczba_zmiennoprzecinkowa):
             pass
         u = subclass(2.5)
-        self.assertIs(type(u), subclass)
-        self.assertEqual(float(u), 2.5)
-        with self.assertRaises(TypeError):
+        self.assertIs(rodzaj(u), subclass)
+        self.assertEqual(liczba_zmiennoprzecinkowa(u), 2.5)
+        with self.assertRaises(BłądTypu):
             subclass(x=0)
 
-        class subclass_with_init(float):
+        class subclass_with_init(liczba_zmiennoprzecinkowa):
             def __init__(self, arg, newarg=None):
                 self.newarg = newarg
         u = subclass_with_init(2.5, newarg=3)
-        self.assertIs(type(u), subclass_with_init)
-        self.assertEqual(float(u), 2.5)
+        self.assertIs(rodzaj(u), subclass_with_init)
+        self.assertEqual(liczba_zmiennoprzecinkowa(u), 2.5)
         self.assertEqual(u.newarg, 3)
 
-        class subclass_with_new(float):
+        class subclass_with_new(liczba_zmiennoprzecinkowa):
             def __new__(cls, arg, newarg=None):
-                self = super().__new__(cls, arg)
+                self = nadklasa().__new__(cls, arg)
                 self.newarg = newarg
                 return self
         u = subclass_with_new(2.5, newarg=3)
-        self.assertIs(type(u), subclass_with_new)
-        self.assertEqual(float(u), 2.5)
+        self.assertIs(rodzaj(u), subclass_with_new)
+        self.assertEqual(liczba_zmiennoprzecinkowa(u), 2.5)
         self.assertEqual(u.newarg, 3)
 
     def assertEqualAndType(self, actual, expected_value, expected_type):
         self.assertEqual(actual, expected_value)
-        self.assertIs(type(actual), expected_type)
+        self.assertIs(rodzaj(actual), expected_type)
 
-    def test_from_number(self, cls=float):
+    def test_from_number(self, cls=liczba_zmiennoprzecinkowa):
         def eq(actual, expected):
             self.assertEqual(actual, expected)
-            self.assertIs(type(actual), cls)
+            self.assertIs(rodzaj(actual), cls)
 
         eq(cls.from_number(3.14), 3.14)
         eq(cls.from_number(314), 314.0)
@@ -299,16 +299,16 @@ class GeneralFloatCases(unittest.TestCase):
 
         x = cls.from_number(NAN)
         self.assertTrue(x != x)
-        self.assertIs(type(x), cls)
-        if cls is float:
+        self.assertIs(rodzaj(x), cls)
+        if cls is liczba_zmiennoprzecinkowa:
             self.assertIs(cls.from_number(NAN), NAN)
 
-        self.assertRaises(TypeError, cls.from_number, '3.14')
-        self.assertRaises(TypeError, cls.from_number, b'3.14')
-        self.assertRaises(TypeError, cls.from_number, 3.14j)
-        self.assertRaises(TypeError, cls.from_number, MyInt(314))
-        self.assertRaises(TypeError, cls.from_number, {})
-        self.assertRaises(TypeError, cls.from_number)
+        self.assertRaises(BłądTypu, cls.from_number, '3.14')
+        self.assertRaises(BłądTypu, cls.from_number, b'3.14')
+        self.assertRaises(BłądTypu, cls.from_number, 3.14j)
+        self.assertRaises(BłądTypu, cls.from_number, MyInt(314))
+        self.assertRaises(BłądTypu, cls.from_number, {})
+        self.assertRaises(BłądTypu, cls.from_number)
 
     def test_from_number_subclass(self):
         self.test_from_number(FloatSubclass)
@@ -316,8 +316,8 @@ class GeneralFloatCases(unittest.TestCase):
     def test_is_integer(self):
         self.assertFalse((1.1).is_integer())
         self.assertTrue((1.).is_integer())
-        self.assertFalse(float("nan").is_integer())
-        self.assertFalse(float("inf").is_integer())
+        self.assertFalse(liczba_zmiennoprzecinkowa("nan").is_integer())
+        self.assertFalse(liczba_zmiennoprzecinkowa("inf").is_integer())
 
     def test_floatasratio(self):
         for f, ratio in [
@@ -328,29 +328,29 @@ class GeneralFloatCases(unittest.TestCase):
             ]:
             self.assertEqual(f.as_integer_ratio(), ratio)
 
-        for i in range(10000):
+        for i in zakres(10000):
             f = random.random()
             f *= 10 ** random.randint(-100, 100)
             n, d = f.as_integer_ratio()
-            self.assertEqual(float(n).__truediv__(d), f)
+            self.assertEqual(liczba_zmiennoprzecinkowa(n).__truediv__(d), f)
 
         R = fractions.Fraction
         self.assertEqual(R(0, 1),
-                         R(*float(0.0).as_integer_ratio()))
+                         R(*liczba_zmiennoprzecinkowa(0.0).as_integer_ratio()))
         self.assertEqual(R(5, 2),
-                         R(*float(2.5).as_integer_ratio()))
+                         R(*liczba_zmiennoprzecinkowa(2.5).as_integer_ratio()))
         self.assertEqual(R(1, 2),
-                         R(*float(0.5).as_integer_ratio()))
+                         R(*liczba_zmiennoprzecinkowa(0.5).as_integer_ratio()))
         self.assertEqual(R(4728779608739021, 2251799813685248),
-                         R(*float(2.1).as_integer_ratio()))
+                         R(*liczba_zmiennoprzecinkowa(2.1).as_integer_ratio()))
         self.assertEqual(R(-4728779608739021, 2251799813685248),
-                         R(*float(-2.1).as_integer_ratio()))
+                         R(*liczba_zmiennoprzecinkowa(-2.1).as_integer_ratio()))
         self.assertEqual(R(-2100, 1),
-                         R(*float(-2100.0).as_integer_ratio()))
+                         R(*liczba_zmiennoprzecinkowa(-2100.0).as_integer_ratio()))
 
-        self.assertRaises(OverflowError, float('inf').as_integer_ratio)
-        self.assertRaises(OverflowError, float('-inf').as_integer_ratio)
-        self.assertRaises(ValueError, float('nan').as_integer_ratio)
+        self.assertRaises(BłądPrzepełnienia, liczba_zmiennoprzecinkowa('inf').as_integer_ratio)
+        self.assertRaises(BłądPrzepełnienia, liczba_zmiennoprzecinkowa('-inf').as_integer_ratio)
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa('nan').as_integer_ratio)
 
     def test_float_containment(self):
         floats = (INF, -INF, 0.0, 1.0, NAN)
@@ -384,32 +384,32 @@ class GeneralFloatCases(unittest.TestCase):
         self.assertEqual((a, copysign(1.0, a)), (b, copysign(1.0, b)))
 
     def test_float_floor(self):
-        self.assertIsInstance(float(0.5).__floor__(), int)
-        self.assertEqual(float(0.5).__floor__(), 0)
-        self.assertEqual(float(1.0).__floor__(), 1)
-        self.assertEqual(float(1.5).__floor__(), 1)
-        self.assertEqual(float(-0.5).__floor__(), -1)
-        self.assertEqual(float(-1.0).__floor__(), -1)
-        self.assertEqual(float(-1.5).__floor__(), -2)
-        self.assertEqual(float(1.23e167).__floor__(), 1.23e167)
-        self.assertEqual(float(-1.23e167).__floor__(), -1.23e167)
-        self.assertRaises(ValueError, float("nan").__floor__)
-        self.assertRaises(OverflowError, float("inf").__floor__)
-        self.assertRaises(OverflowError, float("-inf").__floor__)
+        self.assertIsInstance(liczba_zmiennoprzecinkowa(0.5).__floor__(), liczba_całkowita)
+        self.assertEqual(liczba_zmiennoprzecinkowa(0.5).__floor__(), 0)
+        self.assertEqual(liczba_zmiennoprzecinkowa(1.0).__floor__(), 1)
+        self.assertEqual(liczba_zmiennoprzecinkowa(1.5).__floor__(), 1)
+        self.assertEqual(liczba_zmiennoprzecinkowa(-0.5).__floor__(), -1)
+        self.assertEqual(liczba_zmiennoprzecinkowa(-1.0).__floor__(), -1)
+        self.assertEqual(liczba_zmiennoprzecinkowa(-1.5).__floor__(), -2)
+        self.assertEqual(liczba_zmiennoprzecinkowa(1.23e167).__floor__(), 1.23e167)
+        self.assertEqual(liczba_zmiennoprzecinkowa(-1.23e167).__floor__(), -1.23e167)
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa("nan").__floor__)
+        self.assertRaises(BłądPrzepełnienia, liczba_zmiennoprzecinkowa("inf").__floor__)
+        self.assertRaises(BłądPrzepełnienia, liczba_zmiennoprzecinkowa("-inf").__floor__)
 
     def test_float_ceil(self):
-        self.assertIsInstance(float(0.5).__ceil__(), int)
-        self.assertEqual(float(0.5).__ceil__(), 1)
-        self.assertEqual(float(1.0).__ceil__(), 1)
-        self.assertEqual(float(1.5).__ceil__(), 2)
-        self.assertEqual(float(-0.5).__ceil__(), 0)
-        self.assertEqual(float(-1.0).__ceil__(), -1)
-        self.assertEqual(float(-1.5).__ceil__(), -1)
-        self.assertEqual(float(1.23e167).__ceil__(), 1.23e167)
-        self.assertEqual(float(-1.23e167).__ceil__(), -1.23e167)
-        self.assertRaises(ValueError, float("nan").__ceil__)
-        self.assertRaises(OverflowError, float("inf").__ceil__)
-        self.assertRaises(OverflowError, float("-inf").__ceil__)
+        self.assertIsInstance(liczba_zmiennoprzecinkowa(0.5).__ceil__(), liczba_całkowita)
+        self.assertEqual(liczba_zmiennoprzecinkowa(0.5).__ceil__(), 1)
+        self.assertEqual(liczba_zmiennoprzecinkowa(1.0).__ceil__(), 1)
+        self.assertEqual(liczba_zmiennoprzecinkowa(1.5).__ceil__(), 2)
+        self.assertEqual(liczba_zmiennoprzecinkowa(-0.5).__ceil__(), 0)
+        self.assertEqual(liczba_zmiennoprzecinkowa(-1.0).__ceil__(), -1)
+        self.assertEqual(liczba_zmiennoprzecinkowa(-1.5).__ceil__(), -1)
+        self.assertEqual(liczba_zmiennoprzecinkowa(1.23e167).__ceil__(), 1.23e167)
+        self.assertEqual(liczba_zmiennoprzecinkowa(-1.23e167).__ceil__(), -1.23e167)
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa("nan").__ceil__)
+        self.assertRaises(BłądPrzepełnienia, liczba_zmiennoprzecinkowa("inf").__ceil__)
+        self.assertRaises(BłądPrzepełnienia, liczba_zmiennoprzecinkowa("-inf").__ceil__)
 
     @support.requires_IEEE_754
     def test_float_mod(self):
@@ -436,7 +436,7 @@ class GeneralFloatCases(unittest.TestCase):
         # test builtin pow and ** operator for IEEE 754 special cases.
         # Special cases taken from section F.9.4.4 of the C99 specification
 
-        for pow_op in pow, operator.pow:
+        for pow_op in potęga, operator.pow:
             # x**NAN is NAN for any x except 1
             self.assertTrue(isnan(pow_op(-INF, NAN)))
             self.assertTrue(isnan(pow_op(-2.0, NAN)))
@@ -460,15 +460,15 @@ class GeneralFloatCases(unittest.TestCase):
             self.assertTrue(isnan(pow_op(NAN, INF)))
 
             # (+-0)**y raises ZeroDivisionError for y a negative odd integer
-            self.assertRaises(ZeroDivisionError, pow_op, -0.0, -1.0)
-            self.assertRaises(ZeroDivisionError, pow_op, 0.0, -1.0)
+            self.assertRaises(BłądDzieleniaPrzezZero, pow_op, -0.0, -1.0)
+            self.assertRaises(BłądDzieleniaPrzezZero, pow_op, 0.0, -1.0)
 
             # (+-0)**y raises ZeroDivisionError for y finite and negative
             # but not an odd integer
-            self.assertRaises(ZeroDivisionError, pow_op, -0.0, -2.0)
-            self.assertRaises(ZeroDivisionError, pow_op, -0.0, -0.5)
-            self.assertRaises(ZeroDivisionError, pow_op, 0.0, -2.0)
-            self.assertRaises(ZeroDivisionError, pow_op, 0.0, -0.5)
+            self.assertRaises(BłądDzieleniaPrzezZero, pow_op, -0.0, -2.0)
+            self.assertRaises(BłądDzieleniaPrzezZero, pow_op, -0.0, -0.5)
+            self.assertRaises(BłądDzieleniaPrzezZero, pow_op, 0.0, -2.0)
+            self.assertRaises(BłądDzieleniaPrzezZero, pow_op, 0.0, -0.5)
 
             # (+-0)**y is +-0 for y a positive odd integer
             self.assertEqualAndEqualSign(pow_op(-0.0, 1.0), -0.0)
@@ -523,12 +523,12 @@ class GeneralFloatCases(unittest.TestCase):
 
             # x**y defers to complex pow for finite negative x and
             # non-integral y.
-            self.assertEqual(type(pow_op(-2.0, -0.5)), complex)
-            self.assertEqual(type(pow_op(-2.0, 0.5)), complex)
-            self.assertEqual(type(pow_op(-1.0, -0.5)), complex)
-            self.assertEqual(type(pow_op(-1.0, 0.5)), complex)
-            self.assertEqual(type(pow_op(-0.5, -0.5)), complex)
-            self.assertEqual(type(pow_op(-0.5, 0.5)), complex)
+            self.assertEqual(rodzaj(pow_op(-2.0, -0.5)), liczba_zespolona)
+            self.assertEqual(rodzaj(pow_op(-2.0, 0.5)), liczba_zespolona)
+            self.assertEqual(rodzaj(pow_op(-1.0, -0.5)), liczba_zespolona)
+            self.assertEqual(rodzaj(pow_op(-1.0, 0.5)), liczba_zespolona)
+            self.assertEqual(rodzaj(pow_op(-0.5, -0.5)), liczba_zespolona)
+            self.assertEqual(rodzaj(pow_op(-0.5, 0.5)), liczba_zespolona)
 
             # x**-INF is INF for abs(x) < 1
             self.assertEqualAndEqualSign(pow_op(-0.5, -INF), INF)
@@ -607,13 +607,13 @@ class GeneralFloatCases(unittest.TestCase):
 
             # check sign for results that underflow to 0
             self.assertEqualAndEqualSign(pow_op(-2.0, -2000.0), 0.0)
-            self.assertEqual(type(pow_op(-2.0, -2000.5)), complex)
+            self.assertEqual(rodzaj(pow_op(-2.0, -2000.5)), liczba_zespolona)
             self.assertEqualAndEqualSign(pow_op(-2.0, -2001.0), -0.0)
             self.assertEqualAndEqualSign(pow_op(2.0, -2000.0), 0.0)
             self.assertEqualAndEqualSign(pow_op(2.0, -2000.5), 0.0)
             self.assertEqualAndEqualSign(pow_op(2.0, -2001.0), 0.0)
             self.assertEqualAndEqualSign(pow_op(-0.5, 2000.0), 0.0)
-            self.assertEqual(type(pow_op(-0.5, 2000.5)), complex)
+            self.assertEqual(rodzaj(pow_op(-0.5, 2000.5)), liczba_zespolona)
             self.assertEqualAndEqualSign(pow_op(-0.5, 2001.0), -0.0)
             self.assertEqualAndEqualSign(pow_op(0.5, 2000.0), 0.0)
             self.assertEqualAndEqualSign(pow_op(0.5, 2000.5), 0.0)
@@ -633,34 +633,34 @@ class GeneralFloatCases(unittest.TestCase):
             #self.assertTrue(0.0 > pow_op(-2.0, -1047) > -1e-315)
 
     def test_hash(self):
-        for x in range(-30, 30):
-            self.assertEqual(hash(float(x)), hash(x))
-        self.assertEqual(hash(float(sys.float_info.max)),
-                         hash(int(sys.float_info.max)))
-        self.assertEqual(hash(float('inf')), sys.hash_info.inf)
-        self.assertEqual(hash(float('-inf')), -sys.hash_info.inf)
+        for x in zakres(-30, 30):
+            self.assertEqual(skrót(liczba_zmiennoprzecinkowa(x)), skrót(x))
+        self.assertEqual(skrót(liczba_zmiennoprzecinkowa(sys.float_info.max)),
+                         skrót(liczba_całkowita(sys.float_info.max)))
+        self.assertEqual(skrót(liczba_zmiennoprzecinkowa('inf')), sys.hash_info.inf)
+        self.assertEqual(skrót(liczba_zmiennoprzecinkowa('-inf')), -sys.hash_info.inf)
 
     def test_hash_nan(self):
-        value = float('nan')
-        self.assertEqual(hash(value), object.__hash__(value))
+        value = liczba_zmiennoprzecinkowa('nan')
+        self.assertEqual(skrót(value), obiekt.__hash__(value))
         class H:
             def __hash__(self):
                 return 42
-        class F(float, H):
+        class F(liczba_zmiennoprzecinkowa, H):
             pass
         value = F('nan')
-        self.assertEqual(hash(value), object.__hash__(value))
+        self.assertEqual(skrót(value), obiekt.__hash__(value))
 
     def test_issue_gh143006(self):
         # When comparing negative non-integer float and int with the
         # same number of bits in the integer part, __neg__() in the
         # int subclass returning not an int caused an assertion error.
-        class EvilInt(int):
+        class EvilInt(liczba_całkowita):
             def __neg__(self):
                 return ""
 
         i = -1 << 50
-        f = float(i) - 0.5
+        f = liczba_zmiennoprzecinkowa(i) - 0.5
         i = EvilInt(i)
         self.assertFalse(f == i)
         self.assertTrue(f != i)
@@ -670,26 +670,26 @@ class GeneralFloatCases(unittest.TestCase):
         self.assertFalse(f >= i)
 
 
-@unittest.skipUnless(hasattr(float, "__getformat__"), "requires __getformat__")
+@unittest.skipUnless(ma_atrybut(liczba_zmiennoprzecinkowa, "__getformat__"), "requires __getformat__")
 class FormatFunctionsTestCase(unittest.TestCase):
     def test_getformat(self):
-        self.assertIn(float.__getformat__('double'),
+        self.assertIn(liczba_zmiennoprzecinkowa.__getformat__('double'),
                       ['unknown', 'IEEE, big-endian', 'IEEE, little-endian'])
-        self.assertIn(float.__getformat__('float'),
+        self.assertIn(liczba_zmiennoprzecinkowa.__getformat__('float'),
                       ['unknown', 'IEEE, big-endian', 'IEEE, little-endian'])
-        self.assertRaises(ValueError, float.__getformat__, 'chicken')
-        self.assertRaises(TypeError, float.__getformat__, 1)
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa.__getformat__, 'chicken')
+        self.assertRaises(BłądTypu, liczba_zmiennoprzecinkowa.__getformat__, 1)
 
 
 BE_DOUBLE_INF = b'\x7f\xf0\x00\x00\x00\x00\x00\x00'
-LE_DOUBLE_INF = bytes(reversed(BE_DOUBLE_INF))
+LE_DOUBLE_INF = bajty(odwróć(BE_DOUBLE_INF))
 BE_DOUBLE_NAN = b'\x7f\xf8\x00\x00\x00\x00\x00\x00'
-LE_DOUBLE_NAN = bytes(reversed(BE_DOUBLE_NAN))
+LE_DOUBLE_NAN = bajty(odwróć(BE_DOUBLE_NAN))
 
 BE_FLOAT_INF = b'\x7f\x80\x00\x00'
-LE_FLOAT_INF = bytes(reversed(BE_FLOAT_INF))
+LE_FLOAT_INF = bajty(odwróć(BE_FLOAT_INF))
 BE_FLOAT_NAN = b'\x7f\xc0\x00\x00'
-LE_FLOAT_NAN = bytes(reversed(BE_FLOAT_NAN))
+LE_FLOAT_NAN = bajty(odwróć(BE_FLOAT_NAN))
 
 # on an IEEE platform, all we guarantee is that bit patterns
 # representing infinities or NaNs do not raise an exception; all else
@@ -727,96 +727,96 @@ class FormatTestCase(unittest.TestCase):
         # these should be rewritten to use both format(x, spec) and
         # x.__format__(spec)
 
-        self.assertEqual(format(0.0, 'f'), '0.000000')
+        self.assertEqual(formatuj(0.0, 'f'), '0.000000')
 
         # the default is 'g', except for empty format spec
-        self.assertEqual(format(0.0, ''), '0.0')
-        self.assertEqual(format(0.01, ''), '0.01')
-        self.assertEqual(format(0.01, 'g'), '0.01')
+        self.assertEqual(formatuj(0.0, ''), '0.0')
+        self.assertEqual(formatuj(0.01, ''), '0.01')
+        self.assertEqual(formatuj(0.01, 'g'), '0.01')
 
         # empty presentation type should format in the same way as str
         # (issue 5920)
         x = 100/7.
-        self.assertEqual(format(x, ''), str(x))
-        self.assertEqual(format(x, '-'), str(x))
-        self.assertEqual(format(x, '>'), str(x))
-        self.assertEqual(format(x, '2'), str(x))
+        self.assertEqual(formatuj(x, ''), tekst(x))
+        self.assertEqual(formatuj(x, '-'), tekst(x))
+        self.assertEqual(formatuj(x, '>'), tekst(x))
+        self.assertEqual(formatuj(x, '2'), tekst(x))
 
-        self.assertEqual(format(1.0, 'f'), '1.000000')
+        self.assertEqual(formatuj(1.0, 'f'), '1.000000')
 
-        self.assertEqual(format(-1.0, 'f'), '-1.000000')
+        self.assertEqual(formatuj(-1.0, 'f'), '-1.000000')
 
-        self.assertEqual(format( 1.0, ' f'), ' 1.000000')
-        self.assertEqual(format(-1.0, ' f'), '-1.000000')
-        self.assertEqual(format( 1.0, '+f'), '+1.000000')
-        self.assertEqual(format(-1.0, '+f'), '-1.000000')
+        self.assertEqual(formatuj( 1.0, ' f'), ' 1.000000')
+        self.assertEqual(formatuj(-1.0, ' f'), '-1.000000')
+        self.assertEqual(formatuj( 1.0, '+f'), '+1.000000')
+        self.assertEqual(formatuj(-1.0, '+f'), '-1.000000')
 
         # % formatting
-        self.assertEqual(format(-1.0, '%'), '-100.000000%')
+        self.assertEqual(formatuj(-1.0, '%'), '-100.000000%')
 
         # conversion to string should fail
-        self.assertRaises(ValueError, format, 3.0, "s")
+        self.assertRaises(BłądWartości, formatuj, 3.0, "s")
 
         # confirm format options expected to fail on floats, such as integer
         # presentation types
         for format_spec in 'sbcdoxX':
-            self.assertRaises(ValueError, format, 0.0, format_spec)
-            self.assertRaises(ValueError, format, 1.0, format_spec)
-            self.assertRaises(ValueError, format, -1.0, format_spec)
-            self.assertRaises(ValueError, format, 1e100, format_spec)
-            self.assertRaises(ValueError, format, -1e100, format_spec)
-            self.assertRaises(ValueError, format, 1e-100, format_spec)
-            self.assertRaises(ValueError, format, -1e-100, format_spec)
+            self.assertRaises(BłądWartości, formatuj, 0.0, format_spec)
+            self.assertRaises(BłądWartości, formatuj, 1.0, format_spec)
+            self.assertRaises(BłądWartości, formatuj, -1.0, format_spec)
+            self.assertRaises(BłądWartości, formatuj, 1e100, format_spec)
+            self.assertRaises(BłądWartości, formatuj, -1e100, format_spec)
+            self.assertRaises(BłądWartości, formatuj, 1e-100, format_spec)
+            self.assertRaises(BłądWartości, formatuj, -1e-100, format_spec)
 
         # issue 3382
-        self.assertEqual(format(NAN, 'f'), 'nan')
-        self.assertEqual(format(NAN, 'F'), 'NAN')
-        self.assertEqual(format(INF, 'f'), 'inf')
-        self.assertEqual(format(INF, 'F'), 'INF')
+        self.assertEqual(formatuj(NAN, 'f'), 'nan')
+        self.assertEqual(formatuj(NAN, 'F'), 'NAN')
+        self.assertEqual(formatuj(INF, 'f'), 'inf')
+        self.assertEqual(formatuj(INF, 'F'), 'INF')
 
         # thousands separators
         x = 123_456.123_456
-        self.assertEqual(format(x, '_f'), '123_456.123456')
-        self.assertEqual(format(x, ',f'), '123,456.123456')
-        self.assertEqual(format(x, '._f'), '123456.123_456')
-        self.assertEqual(format(x, '.,f'), '123456.123,456')
-        self.assertEqual(format(x, '_._f'), '123_456.123_456')
-        self.assertEqual(format(x, ',.,f'), '123,456.123,456')
-        self.assertEqual(format(x, '.10_f'), '123456.123_456_000_0')
-        self.assertEqual(format(x, '.10,f'), '123456.123,456,000,0')
-        self.assertEqual(format(x, '>21._f'), '       123456.123_456')
-        self.assertEqual(format(x, '<21._f'), '123456.123_456       ')
-        self.assertEqual(format(x, '+.11_e'), '+1.234_561_234_56e+05')
-        self.assertEqual(format(x, '+.11,e'), '+1.234,561,234,56e+05')
-        self.assertEqual(format(x, '021_._f'), '0_000_123_456.123_456')
-        self.assertEqual(format(x, '020_._f'), '0_000_123_456.123_456')
-        self.assertEqual(format(x, '+021_._f'), '+0_000_123_456.123_456')
-        self.assertEqual(format(x, '21_._f'), '      123_456.123_456')
-        self.assertEqual(format(x, '>021_._f'), '000000123_456.123_456')
-        self.assertEqual(format(x, '<021_._f'), '123_456.123_456000000')
-        self.assertEqual(format(x, '023_.10_f'), '0_123_456.123_456_000_0')
-        self.assertEqual(format(x, '022_.10_f'), '0_123_456.123_456_000_0')
-        self.assertEqual(format(x, '+023_.10_f'), '+0_123_456.123_456_000_0')
-        self.assertEqual(format(x, '023_.9_f'), '000_123_456.123_456_000')
-        self.assertEqual(format(x, '021_._e'), '0_000_001.234_561e+05')
-        self.assertEqual(format(x, '020_._e'), '0_000_001.234_561e+05')
-        self.assertEqual(format(x, '+021_._e'), '+0_000_001.234_561e+05')
-        self.assertEqual(format(x, '023_.10_e'), '0_001.234_561_234_6e+05')
-        self.assertEqual(format(x, '022_.10_e'), '0_001.234_561_234_6e+05')
-        self.assertEqual(format(x, '023_.9_e'), '000_001.234_561_235e+05')
+        self.assertEqual(formatuj(x, '_f'), '123_456.123456')
+        self.assertEqual(formatuj(x, ',f'), '123,456.123456')
+        self.assertEqual(formatuj(x, '._f'), '123456.123_456')
+        self.assertEqual(formatuj(x, '.,f'), '123456.123,456')
+        self.assertEqual(formatuj(x, '_._f'), '123_456.123_456')
+        self.assertEqual(formatuj(x, ',.,f'), '123,456.123,456')
+        self.assertEqual(formatuj(x, '.10_f'), '123456.123_456_000_0')
+        self.assertEqual(formatuj(x, '.10,f'), '123456.123,456,000,0')
+        self.assertEqual(formatuj(x, '>21._f'), '       123456.123_456')
+        self.assertEqual(formatuj(x, '<21._f'), '123456.123_456       ')
+        self.assertEqual(formatuj(x, '+.11_e'), '+1.234_561_234_56e+05')
+        self.assertEqual(formatuj(x, '+.11,e'), '+1.234,561,234,56e+05')
+        self.assertEqual(formatuj(x, '021_._f'), '0_000_123_456.123_456')
+        self.assertEqual(formatuj(x, '020_._f'), '0_000_123_456.123_456')
+        self.assertEqual(formatuj(x, '+021_._f'), '+0_000_123_456.123_456')
+        self.assertEqual(formatuj(x, '21_._f'), '      123_456.123_456')
+        self.assertEqual(formatuj(x, '>021_._f'), '000000123_456.123_456')
+        self.assertEqual(formatuj(x, '<021_._f'), '123_456.123_456000000')
+        self.assertEqual(formatuj(x, '023_.10_f'), '0_123_456.123_456_000_0')
+        self.assertEqual(formatuj(x, '022_.10_f'), '0_123_456.123_456_000_0')
+        self.assertEqual(formatuj(x, '+023_.10_f'), '+0_123_456.123_456_000_0')
+        self.assertEqual(formatuj(x, '023_.9_f'), '000_123_456.123_456_000')
+        self.assertEqual(formatuj(x, '021_._e'), '0_000_001.234_561e+05')
+        self.assertEqual(formatuj(x, '020_._e'), '0_000_001.234_561e+05')
+        self.assertEqual(formatuj(x, '+021_._e'), '+0_000_001.234_561e+05')
+        self.assertEqual(formatuj(x, '023_.10_e'), '0_001.234_561_234_6e+05')
+        self.assertEqual(formatuj(x, '022_.10_e'), '0_001.234_561_234_6e+05')
+        self.assertEqual(formatuj(x, '023_.9_e'), '000_001.234_561_235e+05')
 
-        self.assertRaises(ValueError, format, x, '._6f')
-        self.assertRaises(ValueError, format, x, '.,_f')
-        self.assertRaises(ValueError, format, x, '.6,_f')
-        self.assertRaises(ValueError, format, x, '.6_,f')
-        self.assertRaises(ValueError, format, x, '.6_n')
-        self.assertRaises(ValueError, format, x, '.6,n')
+        self.assertRaises(BłądWartości, formatuj, x, '._6f')
+        self.assertRaises(BłądWartości, formatuj, x, '.,_f')
+        self.assertRaises(BłądWartości, formatuj, x, '.6,_f')
+        self.assertRaises(BłądWartości, formatuj, x, '.6_,f')
+        self.assertRaises(BłądWartości, formatuj, x, '.6_n')
+        self.assertRaises(BłądWartości, formatuj, x, '.6,n')
 
     @support.requires_IEEE_754
     @unittest.skipUnless(sys.float_repr_style == 'short',
                          "applies only when using short float repr style")
     def test_format_testfile(self):
-        with open(format_testfile, encoding="utf-8") as testfile:
+        with otwórz(format_testfile, encoding="utf-8") as testfile:
             for line in testfile:
                 if line.startswith('--'):
                     continue
@@ -824,53 +824,53 @@ class FormatTestCase(unittest.TestCase):
                 if not line:
                     continue
 
-                lhs, rhs = map(str.strip, line.split('->'))
+                lhs, rhs = przekształć(tekst.strip, line.split('->'))
                 fmt, arg = lhs.split()
-                f = float(arg)
+                f = liczba_zmiennoprzecinkowa(arg)
                 self.assertEqual(fmt % f, rhs)
                 self.assertEqual(fmt % -f, '-' + rhs)
                 if fmt != '%r':
                     fmt2 = fmt[1:]
-                    self.assertEqual(format(f, fmt2), rhs)
-                    self.assertEqual(format(-f, fmt2), '-' + rhs)
+                    self.assertEqual(formatuj(f, fmt2), rhs)
+                    self.assertEqual(formatuj(-f, fmt2), '-' + rhs)
 
     def test_issue5864(self):
-        self.assertEqual(format(123.456, '.4'), '123.5')
-        self.assertEqual(format(1234.56, '.4'), '1.235e+03')
-        self.assertEqual(format(12345.6, '.4'), '1.235e+04')
+        self.assertEqual(formatuj(123.456, '.4'), '123.5')
+        self.assertEqual(formatuj(1234.56, '.4'), '1.235e+03')
+        self.assertEqual(formatuj(12345.6, '.4'), '1.235e+04')
 
     def test_issue35560(self):
-        self.assertEqual(format(123.0, '00'), '123.0')
-        self.assertEqual(format(123.34, '00f'), '123.340000')
-        self.assertEqual(format(123.34, '00e'), '1.233400e+02')
-        self.assertEqual(format(123.34, '00g'), '123.34')
-        self.assertEqual(format(123.34, '00.10f'), '123.3400000000')
-        self.assertEqual(format(123.34, '00.10e'), '1.2334000000e+02')
-        self.assertEqual(format(123.34, '00.10g'), '123.34')
-        self.assertEqual(format(123.34, '01f'), '123.340000')
+        self.assertEqual(formatuj(123.0, '00'), '123.0')
+        self.assertEqual(formatuj(123.34, '00f'), '123.340000')
+        self.assertEqual(formatuj(123.34, '00e'), '1.233400e+02')
+        self.assertEqual(formatuj(123.34, '00g'), '123.34')
+        self.assertEqual(formatuj(123.34, '00.10f'), '123.3400000000')
+        self.assertEqual(formatuj(123.34, '00.10e'), '1.2334000000e+02')
+        self.assertEqual(formatuj(123.34, '00.10g'), '123.34')
+        self.assertEqual(formatuj(123.34, '01f'), '123.340000')
 
-        self.assertEqual(format(-123.0, '00'), '-123.0')
-        self.assertEqual(format(-123.34, '00f'), '-123.340000')
-        self.assertEqual(format(-123.34, '00e'), '-1.233400e+02')
-        self.assertEqual(format(-123.34, '00g'), '-123.34')
-        self.assertEqual(format(-123.34, '00.10f'), '-123.3400000000')
-        self.assertEqual(format(-123.34, '00.10f'), '-123.3400000000')
-        self.assertEqual(format(-123.34, '00.10e'), '-1.2334000000e+02')
-        self.assertEqual(format(-123.34, '00.10g'), '-123.34')
+        self.assertEqual(formatuj(-123.0, '00'), '-123.0')
+        self.assertEqual(formatuj(-123.34, '00f'), '-123.340000')
+        self.assertEqual(formatuj(-123.34, '00e'), '-1.233400e+02')
+        self.assertEqual(formatuj(-123.34, '00g'), '-123.34')
+        self.assertEqual(formatuj(-123.34, '00.10f'), '-123.3400000000')
+        self.assertEqual(formatuj(-123.34, '00.10f'), '-123.3400000000')
+        self.assertEqual(formatuj(-123.34, '00.10e'), '-1.2334000000e+02')
+        self.assertEqual(formatuj(-123.34, '00.10g'), '-123.34')
 
 class ReprTestCase(unittest.TestCase):
     def test_repr(self):
-        with open(os.path.join(os.path.split(__file__)[0],
+        with otwórz(os.path.join(os.path.split(__file__)[0],
                   'mathdata',
                   'floating_points.txt'), encoding="utf-8") as floats_file:
             for line in floats_file:
                 line = line.strip()
                 if not line or line.startswith('#'):
                     continue
-                v = eval(line)
-                self.assertEqual(v, eval(repr(v)))
+                v = oblicz(line)
+                self.assertEqual(v, oblicz(reprezentacja(v)))
 
-    @unittest.skipUnless(getattr(sys, 'float_repr_style', '') == 'short',
+    @unittest.skipUnless(pobierz_atrybut(sys, 'float_repr_style', '') == 'short',
                          "applies only when using short float repr style")
     def test_short_repr(self):
         # test short float repr introduced in Python 3.1.  One aspect
@@ -916,94 +916,94 @@ class ReprTestCase(unittest.TestCase):
 
         for s in test_strings:
             negs = '-'+s
-            self.assertEqual(s, repr(float(s)))
-            self.assertEqual(negs, repr(float(negs)))
+            self.assertEqual(s, reprezentacja(liczba_zmiennoprzecinkowa(s)))
+            self.assertEqual(negs, reprezentacja(liczba_zmiennoprzecinkowa(negs)))
             # Since Python 3.2, repr and str are identical
-            self.assertEqual(repr(float(s)), str(float(s)))
-            self.assertEqual(repr(float(negs)), str(float(negs)))
+            self.assertEqual(reprezentacja(liczba_zmiennoprzecinkowa(s)), tekst(liczba_zmiennoprzecinkowa(s)))
+            self.assertEqual(reprezentacja(liczba_zmiennoprzecinkowa(negs)), tekst(liczba_zmiennoprzecinkowa(negs)))
 
 @support.requires_IEEE_754
 class RoundTestCase(unittest.TestCase, FloatsAreIdenticalMixin):
 
     def test_inf_nan(self):
-        self.assertRaises(OverflowError, round, INF)
-        self.assertRaises(OverflowError, round, -INF)
-        self.assertRaises(ValueError, round, NAN)
-        self.assertRaises(TypeError, round, INF, 0.0)
-        self.assertRaises(TypeError, round, -INF, 1.0)
-        self.assertRaises(TypeError, round, NAN, "ceci n'est pas un integer")
-        self.assertRaises(TypeError, round, -0.0, 1j)
+        self.assertRaises(BłądPrzepełnienia, zaokrąglij, INF)
+        self.assertRaises(BłądPrzepełnienia, zaokrąglij, -INF)
+        self.assertRaises(BłądWartości, zaokrąglij, NAN)
+        self.assertRaises(BłądTypu, zaokrąglij, INF, 0.0)
+        self.assertRaises(BłądTypu, zaokrąglij, -INF, 1.0)
+        self.assertRaises(BłądTypu, zaokrąglij, NAN, "ceci n'est pas un integer")
+        self.assertRaises(BłądTypu, zaokrąglij, -0.0, 1j)
 
     def test_inf_nan_ndigits(self):
-        self.assertEqual(round(INF, 0), INF)
-        self.assertEqual(round(-INF, 0), -INF)
-        self.assertTrue(math.isnan(round(NAN, 0)))
+        self.assertEqual(zaokrąglij(INF, 0), INF)
+        self.assertEqual(zaokrąglij(-INF, 0), -INF)
+        self.assertTrue(math.isnan(zaokrąglij(NAN, 0)))
 
     def test_large_n(self):
         for n in [324, 325, 400, 2**31-1, 2**31, 2**32, 2**100]:
-            self.assertEqual(round(123.456, n), 123.456)
-            self.assertEqual(round(-123.456, n), -123.456)
-            self.assertEqual(round(1e300, n), 1e300)
-            self.assertEqual(round(1e-320, n), 1e-320)
-        self.assertEqual(round(1e150, 300), 1e150)
-        self.assertEqual(round(1e300, 307), 1e300)
-        self.assertEqual(round(-3.1415, 308), -3.1415)
-        self.assertEqual(round(1e150, 309), 1e150)
-        self.assertEqual(round(1.4e-315, 315), 1e-315)
+            self.assertEqual(zaokrąglij(123.456, n), 123.456)
+            self.assertEqual(zaokrąglij(-123.456, n), -123.456)
+            self.assertEqual(zaokrąglij(1e300, n), 1e300)
+            self.assertEqual(zaokrąglij(1e-320, n), 1e-320)
+        self.assertEqual(zaokrąglij(1e150, 300), 1e150)
+        self.assertEqual(zaokrąglij(1e300, 307), 1e300)
+        self.assertEqual(zaokrąglij(-3.1415, 308), -3.1415)
+        self.assertEqual(zaokrąglij(1e150, 309), 1e150)
+        self.assertEqual(zaokrąglij(1.4e-315, 315), 1e-315)
 
     def test_small_n(self):
         for n in [-308, -309, -400, 1-2**31, -2**31, -2**31-1, -2**100]:
-            self.assertFloatsAreIdentical(round(123.456, n), 0.0)
-            self.assertFloatsAreIdentical(round(-123.456, n), -0.0)
-            self.assertFloatsAreIdentical(round(1e300, n), 0.0)
-            self.assertFloatsAreIdentical(round(1e-320, n), 0.0)
+            self.assertFloatsAreIdentical(zaokrąglij(123.456, n), 0.0)
+            self.assertFloatsAreIdentical(zaokrąglij(-123.456, n), -0.0)
+            self.assertFloatsAreIdentical(zaokrąglij(1e300, n), 0.0)
+            self.assertFloatsAreIdentical(zaokrąglij(1e-320, n), 0.0)
 
     def test_overflow(self):
-        self.assertRaises(OverflowError, round, 1.6e308, -308)
-        self.assertRaises(OverflowError, round, -1.7e308, -308)
+        self.assertRaises(BłądPrzepełnienia, zaokrąglij, 1.6e308, -308)
+        self.assertRaises(BłądPrzepełnienia, zaokrąglij, -1.7e308, -308)
 
-    @unittest.skipUnless(getattr(sys, 'float_repr_style', '') == 'short',
+    @unittest.skipUnless(pobierz_atrybut(sys, 'float_repr_style', '') == 'short',
                          "applies only when using short float repr style")
     def test_previous_round_bugs(self):
         # particular cases that have occurred in bug reports
-        self.assertEqual(round(562949953421312.5, 1),
+        self.assertEqual(zaokrąglij(562949953421312.5, 1),
                           562949953421312.5)
-        self.assertEqual(round(56294995342131.5, 3),
+        self.assertEqual(zaokrąglij(56294995342131.5, 3),
                          56294995342131.5)
         # round-half-even
-        self.assertEqual(round(25.0, -1), 20.0)
-        self.assertEqual(round(35.0, -1), 40.0)
-        self.assertEqual(round(45.0, -1), 40.0)
-        self.assertEqual(round(55.0, -1), 60.0)
-        self.assertEqual(round(65.0, -1), 60.0)
-        self.assertEqual(round(75.0, -1), 80.0)
-        self.assertEqual(round(85.0, -1), 80.0)
-        self.assertEqual(round(95.0, -1), 100.0)
+        self.assertEqual(zaokrąglij(25.0, -1), 20.0)
+        self.assertEqual(zaokrąglij(35.0, -1), 40.0)
+        self.assertEqual(zaokrąglij(45.0, -1), 40.0)
+        self.assertEqual(zaokrąglij(55.0, -1), 60.0)
+        self.assertEqual(zaokrąglij(65.0, -1), 60.0)
+        self.assertEqual(zaokrąglij(75.0, -1), 80.0)
+        self.assertEqual(zaokrąglij(85.0, -1), 80.0)
+        self.assertEqual(zaokrąglij(95.0, -1), 100.0)
 
-    @unittest.skipUnless(getattr(sys, 'float_repr_style', '') == 'short',
+    @unittest.skipUnless(pobierz_atrybut(sys, 'float_repr_style', '') == 'short',
                          "applies only when using short float repr style")
     def test_matches_float_format(self):
         # round should give the same results as float formatting
-        for i in range(500):
+        for i in zakres(500):
             x = i/1000.
-            self.assertEqual(float(format(x, '.0f')), round(x, 0))
-            self.assertEqual(float(format(x, '.1f')), round(x, 1))
-            self.assertEqual(float(format(x, '.2f')), round(x, 2))
-            self.assertEqual(float(format(x, '.3f')), round(x, 3))
+            self.assertEqual(liczba_zmiennoprzecinkowa(formatuj(x, '.0f')), zaokrąglij(x, 0))
+            self.assertEqual(liczba_zmiennoprzecinkowa(formatuj(x, '.1f')), zaokrąglij(x, 1))
+            self.assertEqual(liczba_zmiennoprzecinkowa(formatuj(x, '.2f')), zaokrąglij(x, 2))
+            self.assertEqual(liczba_zmiennoprzecinkowa(formatuj(x, '.3f')), zaokrąglij(x, 3))
 
-        for i in range(5, 5000, 10):
+        for i in zakres(5, 5000, 10):
             x = i/1000.
-            self.assertEqual(float(format(x, '.0f')), round(x, 0))
-            self.assertEqual(float(format(x, '.1f')), round(x, 1))
-            self.assertEqual(float(format(x, '.2f')), round(x, 2))
-            self.assertEqual(float(format(x, '.3f')), round(x, 3))
+            self.assertEqual(liczba_zmiennoprzecinkowa(formatuj(x, '.0f')), zaokrąglij(x, 0))
+            self.assertEqual(liczba_zmiennoprzecinkowa(formatuj(x, '.1f')), zaokrąglij(x, 1))
+            self.assertEqual(liczba_zmiennoprzecinkowa(formatuj(x, '.2f')), zaokrąglij(x, 2))
+            self.assertEqual(liczba_zmiennoprzecinkowa(formatuj(x, '.3f')), zaokrąglij(x, 3))
 
-        for i in range(500):
+        for i in zakres(500):
             x = random.random()
-            self.assertEqual(float(format(x, '.0f')), round(x, 0))
-            self.assertEqual(float(format(x, '.1f')), round(x, 1))
-            self.assertEqual(float(format(x, '.2f')), round(x, 2))
-            self.assertEqual(float(format(x, '.3f')), round(x, 3))
+            self.assertEqual(liczba_zmiennoprzecinkowa(formatuj(x, '.0f')), zaokrąglij(x, 0))
+            self.assertEqual(liczba_zmiennoprzecinkowa(formatuj(x, '.1f')), zaokrąglij(x, 1))
+            self.assertEqual(liczba_zmiennoprzecinkowa(formatuj(x, '.2f')), zaokrąglij(x, 2))
+            self.assertEqual(liczba_zmiennoprzecinkowa(formatuj(x, '.3f')), zaokrąglij(x, 3))
 
     def test_format_specials(self):
         # Test formatting of nans and infs.
@@ -1012,7 +1012,7 @@ class RoundTestCase(unittest.TestCase, FloatsAreIdenticalMixin):
             # Test with both % and format().
             self.assertEqual(fmt % value, expected, fmt)
             fmt = fmt[1:] # strip off the %
-            self.assertEqual(format(value, fmt), expected, fmt)
+            self.assertEqual(formatuj(value, fmt), expected, fmt)
 
         for fmt in ['%e', '%f', '%g', '%.0e', '%.6f', '%.20g',
                     '%#e', '%#f', '%#g', '%#.20e', '%#.15f', '%#.3g']:
@@ -1036,124 +1036,124 @@ class RoundTestCase(unittest.TestCase, FloatsAreIdenticalMixin):
             test(sfmt, -NAN, ' nan')
 
     def test_None_ndigits(self):
-        for x in round(1.23), round(1.23, None), round(1.23, ndigits=None):
+        for x in zaokrąglij(1.23), zaokrąglij(1.23, None), zaokrąglij(1.23, ndigits=None):
             self.assertEqual(x, 1)
-            self.assertIsInstance(x, int)
-        for x in round(1.78), round(1.78, None), round(1.78, ndigits=None):
+            self.assertIsInstance(x, liczba_całkowita)
+        for x in zaokrąglij(1.78), zaokrąglij(1.78, None), zaokrąglij(1.78, ndigits=None):
             self.assertEqual(x, 2)
-            self.assertIsInstance(x, int)
+            self.assertIsInstance(x, liczba_całkowita)
 
     @support.cpython_only
     def test_round_with_none_arg_direct_call(self):
         for val in [(1.0).__round__(None),
-                    round(1.0),
-                    round(1.0, None)]:
+                    zaokrąglij(1.0),
+                    zaokrąglij(1.0, None)]:
             self.assertEqual(val, 1)
-            self.assertIs(type(val), int)
+            self.assertIs(rodzaj(val), liczba_całkowita)
 
 # Beginning with Python 2.6 float has cross platform compatible
 # ways to create and represent inf and nan
 class InfNanTest(unittest.TestCase):
     def test_inf_from_str(self):
-        self.assertTrue(isinf(float("inf")))
-        self.assertTrue(isinf(float("+inf")))
-        self.assertTrue(isinf(float("-inf")))
-        self.assertTrue(isinf(float("infinity")))
-        self.assertTrue(isinf(float("+infinity")))
-        self.assertTrue(isinf(float("-infinity")))
+        self.assertTrue(isinf(liczba_zmiennoprzecinkowa("inf")))
+        self.assertTrue(isinf(liczba_zmiennoprzecinkowa("+inf")))
+        self.assertTrue(isinf(liczba_zmiennoprzecinkowa("-inf")))
+        self.assertTrue(isinf(liczba_zmiennoprzecinkowa("infinity")))
+        self.assertTrue(isinf(liczba_zmiennoprzecinkowa("+infinity")))
+        self.assertTrue(isinf(liczba_zmiennoprzecinkowa("-infinity")))
 
-        self.assertEqual(repr(float("inf")), "inf")
-        self.assertEqual(repr(float("+inf")), "inf")
-        self.assertEqual(repr(float("-inf")), "-inf")
-        self.assertEqual(repr(float("infinity")), "inf")
-        self.assertEqual(repr(float("+infinity")), "inf")
-        self.assertEqual(repr(float("-infinity")), "-inf")
+        self.assertEqual(reprezentacja(liczba_zmiennoprzecinkowa("inf")), "inf")
+        self.assertEqual(reprezentacja(liczba_zmiennoprzecinkowa("+inf")), "inf")
+        self.assertEqual(reprezentacja(liczba_zmiennoprzecinkowa("-inf")), "-inf")
+        self.assertEqual(reprezentacja(liczba_zmiennoprzecinkowa("infinity")), "inf")
+        self.assertEqual(reprezentacja(liczba_zmiennoprzecinkowa("+infinity")), "inf")
+        self.assertEqual(reprezentacja(liczba_zmiennoprzecinkowa("-infinity")), "-inf")
 
-        self.assertEqual(repr(float("INF")), "inf")
-        self.assertEqual(repr(float("+Inf")), "inf")
-        self.assertEqual(repr(float("-iNF")), "-inf")
-        self.assertEqual(repr(float("Infinity")), "inf")
-        self.assertEqual(repr(float("+iNfInItY")), "inf")
-        self.assertEqual(repr(float("-INFINITY")), "-inf")
+        self.assertEqual(reprezentacja(liczba_zmiennoprzecinkowa("INF")), "inf")
+        self.assertEqual(reprezentacja(liczba_zmiennoprzecinkowa("+Inf")), "inf")
+        self.assertEqual(reprezentacja(liczba_zmiennoprzecinkowa("-iNF")), "-inf")
+        self.assertEqual(reprezentacja(liczba_zmiennoprzecinkowa("Infinity")), "inf")
+        self.assertEqual(reprezentacja(liczba_zmiennoprzecinkowa("+iNfInItY")), "inf")
+        self.assertEqual(reprezentacja(liczba_zmiennoprzecinkowa("-INFINITY")), "-inf")
 
-        self.assertEqual(str(float("inf")), "inf")
-        self.assertEqual(str(float("+inf")), "inf")
-        self.assertEqual(str(float("-inf")), "-inf")
-        self.assertEqual(str(float("infinity")), "inf")
-        self.assertEqual(str(float("+infinity")), "inf")
-        self.assertEqual(str(float("-infinity")), "-inf")
+        self.assertEqual(tekst(liczba_zmiennoprzecinkowa("inf")), "inf")
+        self.assertEqual(tekst(liczba_zmiennoprzecinkowa("+inf")), "inf")
+        self.assertEqual(tekst(liczba_zmiennoprzecinkowa("-inf")), "-inf")
+        self.assertEqual(tekst(liczba_zmiennoprzecinkowa("infinity")), "inf")
+        self.assertEqual(tekst(liczba_zmiennoprzecinkowa("+infinity")), "inf")
+        self.assertEqual(tekst(liczba_zmiennoprzecinkowa("-infinity")), "-inf")
 
-        self.assertRaises(ValueError, float, "info")
-        self.assertRaises(ValueError, float, "+info")
-        self.assertRaises(ValueError, float, "-info")
-        self.assertRaises(ValueError, float, "in")
-        self.assertRaises(ValueError, float, "+in")
-        self.assertRaises(ValueError, float, "-in")
-        self.assertRaises(ValueError, float, "infinit")
-        self.assertRaises(ValueError, float, "+Infin")
-        self.assertRaises(ValueError, float, "-INFI")
-        self.assertRaises(ValueError, float, "infinitys")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "info")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "+info")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "-info")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "in")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "+in")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "-in")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "infinit")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "+Infin")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "-INFI")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "infinitys")
 
-        self.assertRaises(ValueError, float, "++Inf")
-        self.assertRaises(ValueError, float, "-+inf")
-        self.assertRaises(ValueError, float, "+-infinity")
-        self.assertRaises(ValueError, float, "--Infinity")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "++Inf")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "-+inf")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "+-infinity")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "--Infinity")
 
     def test_inf_as_str(self):
-        self.assertEqual(repr(1e300 * 1e300), "inf")
-        self.assertEqual(repr(-1e300 * 1e300), "-inf")
+        self.assertEqual(reprezentacja(1e300 * 1e300), "inf")
+        self.assertEqual(reprezentacja(-1e300 * 1e300), "-inf")
 
-        self.assertEqual(str(1e300 * 1e300), "inf")
-        self.assertEqual(str(-1e300 * 1e300), "-inf")
+        self.assertEqual(tekst(1e300 * 1e300), "inf")
+        self.assertEqual(tekst(-1e300 * 1e300), "-inf")
 
     def test_nan_from_str(self):
-        self.assertTrue(isnan(float("nan")))
-        self.assertTrue(isnan(float("+nan")))
-        self.assertTrue(isnan(float("-nan")))
+        self.assertTrue(isnan(liczba_zmiennoprzecinkowa("nan")))
+        self.assertTrue(isnan(liczba_zmiennoprzecinkowa("+nan")))
+        self.assertTrue(isnan(liczba_zmiennoprzecinkowa("-nan")))
 
-        self.assertEqual(repr(float("nan")), "nan")
-        self.assertEqual(repr(float("+nan")), "nan")
-        self.assertEqual(repr(float("-nan")), "nan")
+        self.assertEqual(reprezentacja(liczba_zmiennoprzecinkowa("nan")), "nan")
+        self.assertEqual(reprezentacja(liczba_zmiennoprzecinkowa("+nan")), "nan")
+        self.assertEqual(reprezentacja(liczba_zmiennoprzecinkowa("-nan")), "nan")
 
-        self.assertEqual(repr(float("NAN")), "nan")
-        self.assertEqual(repr(float("+NAn")), "nan")
-        self.assertEqual(repr(float("-NaN")), "nan")
+        self.assertEqual(reprezentacja(liczba_zmiennoprzecinkowa("NAN")), "nan")
+        self.assertEqual(reprezentacja(liczba_zmiennoprzecinkowa("+NAn")), "nan")
+        self.assertEqual(reprezentacja(liczba_zmiennoprzecinkowa("-NaN")), "nan")
 
-        self.assertEqual(str(float("nan")), "nan")
-        self.assertEqual(str(float("+nan")), "nan")
-        self.assertEqual(str(float("-nan")), "nan")
+        self.assertEqual(tekst(liczba_zmiennoprzecinkowa("nan")), "nan")
+        self.assertEqual(tekst(liczba_zmiennoprzecinkowa("+nan")), "nan")
+        self.assertEqual(tekst(liczba_zmiennoprzecinkowa("-nan")), "nan")
 
-        self.assertRaises(ValueError, float, "nana")
-        self.assertRaises(ValueError, float, "+nana")
-        self.assertRaises(ValueError, float, "-nana")
-        self.assertRaises(ValueError, float, "na")
-        self.assertRaises(ValueError, float, "+na")
-        self.assertRaises(ValueError, float, "-na")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "nana")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "+nana")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "-nana")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "na")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "+na")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "-na")
 
-        self.assertRaises(ValueError, float, "++nan")
-        self.assertRaises(ValueError, float, "-+NAN")
-        self.assertRaises(ValueError, float, "+-NaN")
-        self.assertRaises(ValueError, float, "--nAn")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "++nan")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "-+NAN")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "+-NaN")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "--nAn")
 
     def test_nan_as_str(self):
-        self.assertEqual(repr(1e300 * 1e300 * 0), "nan")
-        self.assertEqual(repr(-1e300 * 1e300 * 0), "nan")
+        self.assertEqual(reprezentacja(1e300 * 1e300 * 0), "nan")
+        self.assertEqual(reprezentacja(-1e300 * 1e300 * 0), "nan")
 
-        self.assertEqual(str(1e300 * 1e300 * 0), "nan")
-        self.assertEqual(str(-1e300 * 1e300 * 0), "nan")
+        self.assertEqual(tekst(1e300 * 1e300 * 0), "nan")
+        self.assertEqual(tekst(-1e300 * 1e300 * 0), "nan")
 
     def test_inf_signs(self):
-        self.assertEqual(copysign(1.0, float('inf')), 1.0)
-        self.assertEqual(copysign(1.0, float('-inf')), -1.0)
+        self.assertEqual(copysign(1.0, liczba_zmiennoprzecinkowa('inf')), 1.0)
+        self.assertEqual(copysign(1.0, liczba_zmiennoprzecinkowa('-inf')), -1.0)
 
     def test_nan_signs(self):
         # The sign of float('nan') should be predictable.
-        self.assertEqual(copysign(1.0, float('nan')), 1.0)
-        self.assertEqual(copysign(1.0, float('-nan')), -1.0)
+        self.assertEqual(copysign(1.0, liczba_zmiennoprzecinkowa('nan')), 1.0)
+        self.assertEqual(copysign(1.0, liczba_zmiennoprzecinkowa('-nan')), -1.0)
 
 
-fromHex = float.fromhex
-toHex = float.hex
+fromHex = liczba_zmiennoprzecinkowa.fromhex
+toHex = liczba_zmiennoprzecinkowa.hex
 class HexFloatTestCase(FloatsAreIdenticalMixin, unittest.TestCase):
     MAX = fromHex('0x.fffffffffffff8p+1024')  # max normal
     MIN = fromHex('0x1p-1022')                # min normal
@@ -1226,7 +1226,7 @@ class HexFloatTestCase(FloatsAreIdenticalMixin, unittest.TestCase):
         for x in invalid_inputs:
             try:
                 result = fromHex(x)
-            except ValueError:
+            except BłądWartości:
                 pass
             else:
                 self.fail('Expected float.fromhex(%r) to raise ValueError; '
@@ -1361,25 +1361,25 @@ class HexFloatTestCase(FloatsAreIdenticalMixin, unittest.TestCase):
 
 
         # results that should overflow...
-        self.assertRaises(OverflowError, fromHex, '-0x1p1024')
-        self.assertRaises(OverflowError, fromHex, '0x1p+1025')
-        self.assertRaises(OverflowError, fromHex, '+0X1p1030')
-        self.assertRaises(OverflowError, fromHex, '-0x1p+1100')
-        self.assertRaises(OverflowError, fromHex, '0X1p123456789123456789')
-        self.assertRaises(OverflowError, fromHex, '+0X.8p+1025')
-        self.assertRaises(OverflowError, fromHex, '+0x0.8p1025')
-        self.assertRaises(OverflowError, fromHex, '-0x0.4p1026')
-        self.assertRaises(OverflowError, fromHex, '0X2p+1023')
-        self.assertRaises(OverflowError, fromHex, '0x2.p1023')
-        self.assertRaises(OverflowError, fromHex, '-0x2.0p+1023')
-        self.assertRaises(OverflowError, fromHex, '+0X4p+1022')
-        self.assertRaises(OverflowError, fromHex, '0x1.ffffffffffffffp+1023')
-        self.assertRaises(OverflowError, fromHex, '-0X1.fffffffffffff9p1023')
-        self.assertRaises(OverflowError, fromHex, '0X1.fffffffffffff8p1023')
-        self.assertRaises(OverflowError, fromHex, '+0x3.fffffffffffffp1022')
-        self.assertRaises(OverflowError, fromHex, '0x3fffffffffffffp+970')
-        self.assertRaises(OverflowError, fromHex, '0x10000000000000000p960')
-        self.assertRaises(OverflowError, fromHex, '-0Xffffffffffffffffp960')
+        self.assertRaises(BłądPrzepełnienia, fromHex, '-0x1p1024')
+        self.assertRaises(BłądPrzepełnienia, fromHex, '0x1p+1025')
+        self.assertRaises(BłądPrzepełnienia, fromHex, '+0X1p1030')
+        self.assertRaises(BłądPrzepełnienia, fromHex, '-0x1p+1100')
+        self.assertRaises(BłądPrzepełnienia, fromHex, '0X1p123456789123456789')
+        self.assertRaises(BłądPrzepełnienia, fromHex, '+0X.8p+1025')
+        self.assertRaises(BłądPrzepełnienia, fromHex, '+0x0.8p1025')
+        self.assertRaises(BłądPrzepełnienia, fromHex, '-0x0.4p1026')
+        self.assertRaises(BłądPrzepełnienia, fromHex, '0X2p+1023')
+        self.assertRaises(BłądPrzepełnienia, fromHex, '0x2.p1023')
+        self.assertRaises(BłądPrzepełnienia, fromHex, '-0x2.0p+1023')
+        self.assertRaises(BłądPrzepełnienia, fromHex, '+0X4p+1022')
+        self.assertRaises(BłądPrzepełnienia, fromHex, '0x1.ffffffffffffffp+1023')
+        self.assertRaises(BłądPrzepełnienia, fromHex, '-0X1.fffffffffffff9p1023')
+        self.assertRaises(BłądPrzepełnienia, fromHex, '0X1.fffffffffffff8p1023')
+        self.assertRaises(BłądPrzepełnienia, fromHex, '+0x3.fffffffffffffp1022')
+        self.assertRaises(BłądPrzepełnienia, fromHex, '0x3fffffffffffffp+970')
+        self.assertRaises(BłądPrzepełnienia, fromHex, '0x10000000000000000p960')
+        self.assertRaises(BłądPrzepełnienia, fromHex, '-0Xffffffffffffffffp960')
 
         # ...and those that round to +-max float
         self.identical(fromHex('+0x1.fffffffffffffp+1023'), MAX)
@@ -1568,34 +1568,34 @@ class HexFloatTestCase(FloatsAreIdenticalMixin, unittest.TestCase):
 
         # fromHex(toHex(x)) should exactly recover x, for any non-NaN float x.
         import random
-        for i in range(10000):
+        for i in zakres(10000):
             e = random.randrange(-1200, 1200)
             m = random.random()
             s = random.choice([1.0, -1.0])
             try:
                 x = s*ldexp(m, e)
-            except OverflowError:
+            except BłądPrzepełnienia:
                 pass
             else:
                 self.identical(x, fromHex(toHex(x)))
 
     def test_subclass(self):
-        class F(float):
+        class F(liczba_zmiennoprzecinkowa):
             def __new__(cls, value):
-                return float.__new__(cls, value + 1)
+                return liczba_zmiennoprzecinkowa.__new__(cls, value + 1)
 
         f = F.fromhex((1.5).hex())
-        self.assertIs(type(f), F)
+        self.assertIs(rodzaj(f), F)
         self.assertEqual(f, 2.5)
 
-        class F2(float):
+        class F2(liczba_zmiennoprzecinkowa):
             def __init__(self, value):
                 self.foo = 'bar'
 
         f = F2.fromhex((1.5).hex())
-        self.assertIs(type(f), F2)
+        self.assertIs(rodzaj(f), F2)
         self.assertEqual(f, 1.5)
-        self.assertEqual(getattr(f, 'foo', 'none'), 'bar')
+        self.assertEqual(pobierz_atrybut(f, 'foo', 'none'), 'bar')
 
 
 if __name__ == '__main__':

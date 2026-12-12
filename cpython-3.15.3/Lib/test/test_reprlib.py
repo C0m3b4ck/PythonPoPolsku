@@ -21,7 +21,7 @@ from reprlib import recursive_repr
 
 def nestedTuple(nesting):
     t = ()
-    for i in range(nesting):
+    for i in zakres(nesting):
         t = (t,)
     return t
 
@@ -45,10 +45,10 @@ class ReprTests(unittest.TestCase):
         }
         r1 = Repr()
         for attr, val in example_kwargs.items():
-            setattr(r1, attr, val)
+            ustaw_atrybut(r1, attr, val)
         r2 = Repr(**example_kwargs)
         for attr in example_kwargs:
-            self.assertEqual(getattr(r1, attr), getattr(r2, attr), msg=attr)
+            self.assertEqual(pobierz_atrybut(r1, attr), pobierz_atrybut(r2, attr), msg=attr)
 
     def test_string(self):
         eq = self.assertEqual
@@ -56,12 +56,12 @@ class ReprTests(unittest.TestCase):
         eq(r("abcdefghijklmnop"),"'abcdefghijklmnop'")
 
         s = "a"*30+"b"*30
-        expected = repr(s)[:13] + "..." + repr(s)[-14:]
+        expected = reprezentacja(s)[:13] + "..." + reprezentacja(s)[-14:]
         eq(r(s), expected)
 
-        eq(r("\"'"), repr("\"'"))
+        eq(r("\"'"), reprezentacja("\"'"))
         s = "\""*30+"'"*100
-        expected = repr(s)[:13] + "..." + repr(s)[-14:]
+        expected = reprezentacja(s)[:13] + "..." + reprezentacja(s)[-14:]
         eq(r(s), expected)
 
     def test_tuple(self):
@@ -73,14 +73,14 @@ class ReprTests(unittest.TestCase):
 
         r2 = Repr()
         r2.maxtuple = 2
-        expected = repr(t3)[:-2] + "...)"
+        expected = reprezentacja(t3)[:-2] + "...)"
         eq(r2.repr(t3), expected)
 
         # modified fillvalue:
         r3 = Repr()
         r3.fillvalue = '+++'
         r3.maxtuple = 2
-        expected = repr(t3)[:-2] + "+++)"
+        expected = reprezentacja(t3)[:-2] + "+++)"
         eq(r3.repr(t3), expected)
 
     def test_container(self):
@@ -103,18 +103,18 @@ class ReprTests(unittest.TestCase):
         eq(r([1, 2, 3, 4, 5, 6, 7]), "[1, 2, 3, 4, 5, 6, ...]")
 
         # Sets give up after 6 as well
-        eq(r(set([])), "set()")
-        eq(r(set([1])), "{1}")
-        eq(r(set([1, 2, 3])), "{1, 2, 3}")
-        eq(r(set([1, 2, 3, 4, 5, 6])), "{1, 2, 3, 4, 5, 6}")
-        eq(r(set([1, 2, 3, 4, 5, 6, 7])), "{1, 2, 3, 4, 5, 6, ...}")
+        eq(r(zbiór([])), "set()")
+        eq(r(zbiór([1])), "{1}")
+        eq(r(zbiór([1, 2, 3])), "{1, 2, 3}")
+        eq(r(zbiór([1, 2, 3, 4, 5, 6])), "{1, 2, 3, 4, 5, 6}")
+        eq(r(zbiór([1, 2, 3, 4, 5, 6, 7])), "{1, 2, 3, 4, 5, 6, ...}")
 
         # Frozensets give up after 6 as well
-        eq(r(frozenset([])), "frozenset()")
-        eq(r(frozenset([1])), "frozenset({1})")
-        eq(r(frozenset([1, 2, 3])), "frozenset({1, 2, 3})")
-        eq(r(frozenset([1, 2, 3, 4, 5, 6])), "frozenset({1, 2, 3, 4, 5, 6})")
-        eq(r(frozenset([1, 2, 3, 4, 5, 6, 7])), "frozenset({1, 2, 3, 4, 5, 6, ...})")
+        eq(r(zbiór_stały([])), "frozenset()")
+        eq(r(zbiór_stały([1])), "frozenset({1})")
+        eq(r(zbiór_stały([1, 2, 3])), "frozenset({1, 2, 3})")
+        eq(r(zbiór_stały([1, 2, 3, 4, 5, 6])), "frozenset({1, 2, 3, 4, 5, 6})")
+        eq(r(zbiór_stały([1, 2, 3, 4, 5, 6, 7])), "frozenset({1, 2, 3, 4, 5, 6, ...})")
 
         # collections.deque after 6
         eq(r(deque([1, 2, 3, 4, 5, 6, 7])), "deque([1, 2, 3, 4, 5, 6, ...])")
@@ -145,20 +145,20 @@ class ReprTests(unittest.TestCase):
 
     def test_frozenset(self):
         eq = self.assertEqual
-        eq(r(frozenset({1})), "frozenset({1})")
-        eq(r(frozenset({1, 2, 3})), "frozenset({1, 2, 3})")
-        eq(r(frozenset({1, 2, 3, 4, 5, 6})), "frozenset({1, 2, 3, 4, 5, 6})")
-        eq(r(frozenset({1, 2, 3, 4, 5, 6, 7})), "frozenset({1, 2, 3, 4, 5, 6, ...})")
+        eq(r(zbiór_stały({1})), "frozenset({1})")
+        eq(r(zbiór_stały({1, 2, 3})), "frozenset({1, 2, 3})")
+        eq(r(zbiór_stały({1, 2, 3, 4, 5, 6})), "frozenset({1, 2, 3, 4, 5, 6})")
+        eq(r(zbiór_stały({1, 2, 3, 4, 5, 6, 7})), "frozenset({1, 2, 3, 4, 5, 6, ...})")
 
     def test_numbers(self):
         for x in [123, 1.0 / 3]:
-            self.assertEqual(r(x), repr(x))
+            self.assertEqual(r(x), reprezentacja(x))
 
         max_digits = sys.get_int_max_str_digits()
         for k in [100, max_digits - 1]:
             with self.subTest(f'10 ** {k}', k=k):
                 n = 10 ** k
-                expected = repr(n)[:18] + "..." + repr(n)[-19:]
+                expected = reprezentacja(n)[:18] + "..." + reprezentacja(n)[-19:]
                 self.assertEqual(r(n), expected)
 
         def re_msg(n, d):
@@ -168,33 +168,33 @@ class ReprTests(unittest.TestCase):
         k = max_digits
         with self.subTest(f'10 ** {k}', k=k):
             n = 10 ** k
-            self.assertRaises(ValueError, repr, n)
+            self.assertRaises(BłądWartości, reprezentacja, n)
             self.assertRegex(r(n), re_msg(n, k + 1))
 
         for k in [max_digits + 1, 2 * max_digits]:
             self.assertGreater(k, 100)
             with self.subTest(f'10 ** {k}', k=k):
                 n = 10 ** k
-                self.assertRaises(ValueError, repr, n)
+                self.assertRaises(BłądWartości, reprezentacja, n)
                 self.assertRegex(r(n), re_msg(n, k + 1))
             with self.subTest(f'10 ** {k} - 1', k=k):
                 n = 10 ** k - 1
                 # Here, since math.log10(n) == math.log10(n-1),
                 # the number of digits of n - 1 is overestimated.
-                self.assertRaises(ValueError, repr, n)
+                self.assertRaises(BłądWartości, reprezentacja, n)
                 self.assertRegex(r(n), re_msg(n, k + 1))
 
     def test_instance(self):
         eq = self.assertEqual
         i1 = ClassWithRepr("a")
-        eq(r(i1), repr(i1))
+        eq(r(i1), reprezentacja(i1))
 
         i2 = ClassWithRepr("x"*1000)
-        expected = repr(i2)[:13] + "..." + repr(i2)[-14:]
+        expected = reprezentacja(i2)[:13] + "..." + reprezentacja(i2)[-14:]
         eq(r(i2), expected)
 
         i3 = ClassWithFailingRepr()
-        eq(r(i3), ("<ClassWithFailingRepr instance at %#x>"%id(i3)))
+        eq(r(i3), ("<ClassWithFailingRepr instance at %#x>"%identyfikator(i3)))
 
         s = r(ClassWithFailingRepr)
         self.assertStartsWith(s, "<class ")
@@ -202,23 +202,23 @@ class ReprTests(unittest.TestCase):
         self.assertIn(s.find("..."), [12, 13])
 
     def test_lambda(self):
-        r = repr(lambda x: x)
+        r = reprezentacja(lambda x: x)
         self.assertStartsWith(r, "<function ReprTests.test_lambda.<locals>.<lambda")
         # XXX anonymous functions?  see func_repr
 
     def test_builtin_function(self):
         eq = self.assertEqual
         # Functions
-        eq(repr(hash), '<built-in function hash>')
+        eq(reprezentacja(skrót), '<built-in function hash>')
         # Methods
-        self.assertStartsWith(repr(''.split),
+        self.assertStartsWith(reprezentacja(''.split),
             '<built-in method split of str object at 0x')
 
     def test_range(self):
         eq = self.assertEqual
-        eq(repr(range(1)), 'range(0, 1)')
-        eq(repr(range(1, 2)), 'range(1, 2)')
-        eq(repr(range(1, 4, 3)), 'range(1, 4, 3)')
+        eq(reprezentacja(zakres(1)), 'range(0, 1)')
+        eq(reprezentacja(zakres(1, 2)), 'range(1, 2)')
+        eq(reprezentacja(zakres(1, 4, 3)), 'range(1, 4, 3)')
 
     def test_nesting(self):
         eq = self.assertEqual
@@ -244,30 +244,30 @@ class ReprTests(unittest.TestCase):
                 return x
             return inner
         x = get_cell().__closure__[0]
-        self.assertRegex(repr(x), r'<cell at 0x[0-9A-Fa-f]+: '
+        self.assertRegex(reprezentacja(x), r'<cell at 0x[0-9A-Fa-f]+: '
                                   r'int object at 0x[0-9A-Fa-f]+>')
         self.assertRegex(r(x), r'<cell at 0x.*\.\.\..*>')
 
     def test_descriptors(self):
         eq = self.assertEqual
         # method descriptors
-        eq(repr(dict.items), "<method 'items' of 'dict' objects>")
+        eq(reprezentacja(słownik.items), "<method 'items' of 'dict' objects>")
         # XXX member descriptors
         # XXX attribute descriptors
         # XXX slot descriptors
         # static and class methods
         class C:
             def foo(cls): pass
-        x = staticmethod(C.foo)
-        self.assertEqual(repr(x), f'<staticmethod({C.foo!r})>')
-        x = classmethod(C.foo)
-        self.assertEqual(repr(x), f'<classmethod({C.foo!r})>')
+        x = metoda_statyczna(C.foo)
+        self.assertEqual(reprezentacja(x), f'<staticmethod({C.foo!r})>')
+        x = metoda_klasowa(C.foo)
+        self.assertEqual(reprezentacja(x), f'<classmethod({C.foo!r})>')
 
     def test_unsortable(self):
         # Repr.repr() used to call sorted() on sets, frozensets and dicts
         # without taking into account that not all objects are comparable
-        x = set([1j, 2j, 3j])
-        y = frozenset(x)
+        x = zbiór([1j, 2j, 3j])
+        y = zbiór_stały(x)
         z = {1j: 1, 2j: 2}
         r(x)
         r(y)
@@ -278,39 +278,39 @@ class ReprTests(unittest.TestCase):
             {
                 'object': (),
                 'tests': (
-                    (dict(indent=None), '()'),
-                    (dict(indent=False), '()'),
-                    (dict(indent=True), '()'),
-                    (dict(indent=0), '()'),
-                    (dict(indent=1), '()'),
-                    (dict(indent=4), '()'),
-                    (dict(indent=4, maxlevel=2), '()'),
-                    (dict(indent=''), '()'),
-                    (dict(indent='-->'), '()'),
-                    (dict(indent='....'), '()'),
+                    (słownik(indent=None), '()'),
+                    (słownik(indent=False), '()'),
+                    (słownik(indent=True), '()'),
+                    (słownik(indent=0), '()'),
+                    (słownik(indent=1), '()'),
+                    (słownik(indent=4), '()'),
+                    (słownik(indent=4, maxlevel=2), '()'),
+                    (słownik(indent=''), '()'),
+                    (słownik(indent='-->'), '()'),
+                    (słownik(indent='....'), '()'),
                 ),
             },
             {
                 'object': '',
                 'tests': (
-                    (dict(indent=None), "''"),
-                    (dict(indent=False), "''"),
-                    (dict(indent=True), "''"),
-                    (dict(indent=0), "''"),
-                    (dict(indent=1), "''"),
-                    (dict(indent=4), "''"),
-                    (dict(indent=4, maxlevel=2), "''"),
-                    (dict(indent=''), "''"),
-                    (dict(indent='-->'), "''"),
-                    (dict(indent='....'), "''"),
+                    (słownik(indent=None), "''"),
+                    (słownik(indent=False), "''"),
+                    (słownik(indent=True), "''"),
+                    (słownik(indent=0), "''"),
+                    (słownik(indent=1), "''"),
+                    (słownik(indent=4), "''"),
+                    (słownik(indent=4, maxlevel=2), "''"),
+                    (słownik(indent=''), "''"),
+                    (słownik(indent='-->'), "''"),
+                    (słownik(indent='....'), "''"),
                 ),
             },
             {
                 'object': [1, 'spam', {'eggs': True, 'ham': []}],
                 'tests': (
-                    (dict(indent=None), '''\
+                    (słownik(indent=None), '''\
                         [1, 'spam', {'eggs': True, 'ham': []}]'''),
-                    (dict(indent=False), '''\
+                    (słownik(indent=False), '''\
                         [
                         1,
                         'spam',
@@ -319,7 +319,7 @@ class ReprTests(unittest.TestCase):
                         'ham': [],
                         },
                         ]'''),
-                    (dict(indent=True), '''\
+                    (słownik(indent=True), '''\
                         [
                          1,
                          'spam',
@@ -328,7 +328,7 @@ class ReprTests(unittest.TestCase):
                           'ham': [],
                          },
                         ]'''),
-                    (dict(indent=0), '''\
+                    (słownik(indent=0), '''\
                         [
                         1,
                         'spam',
@@ -337,7 +337,7 @@ class ReprTests(unittest.TestCase):
                         'ham': [],
                         },
                         ]'''),
-                    (dict(indent=1), '''\
+                    (słownik(indent=1), '''\
                         [
                          1,
                          'spam',
@@ -346,7 +346,7 @@ class ReprTests(unittest.TestCase):
                           'ham': [],
                          },
                         ]'''),
-                    (dict(indent=4), '''\
+                    (słownik(indent=4), '''\
                         [
                             1,
                             'spam',
@@ -355,7 +355,7 @@ class ReprTests(unittest.TestCase):
                                 'ham': [],
                             },
                         ]'''),
-                    (dict(indent=4, maxlevel=2), '''\
+                    (słownik(indent=4, maxlevel=2), '''\
                         [
                             1,
                             'spam',
@@ -364,7 +364,7 @@ class ReprTests(unittest.TestCase):
                                 'ham': [],
                             },
                         ]'''),
-                    (dict(indent=''), '''\
+                    (słownik(indent=''), '''\
                         [
                         1,
                         'spam',
@@ -373,7 +373,7 @@ class ReprTests(unittest.TestCase):
                         'ham': [],
                         },
                         ]'''),
-                    (dict(indent='-->'), '''\
+                    (słownik(indent='-->'), '''\
                         [
                         -->1,
                         -->'spam',
@@ -382,7 +382,7 @@ class ReprTests(unittest.TestCase):
                         -->-->'ham': [],
                         -->},
                         ]'''),
-                    (dict(indent='....'), '''\
+                    (słownik(indent='....'), '''\
                         [
                         ....1,
                         ....'spam',
@@ -398,13 +398,13 @@ class ReprTests(unittest.TestCase):
                     1: 'two',
                     b'three': [
                         (4.5, 6.25),
-                        [set((8, 9)), frozenset((10, 11))],
+                        [zbiór((8, 9)), zbiór_stały((10, 11))],
                     ],
                 },
                 'tests': (
-                    (dict(indent=None), '''\
+                    (słownik(indent=None), '''\
                         {1: 'two', b'three': [(4.5, 6.25), [{8, 9}, frozenset({10, 11})]]}'''),
-                    (dict(indent=False), '''\
+                    (słownik(indent=False), '''\
                         {
                         1: 'two',
                         b'three': [
@@ -424,7 +424,7 @@ class ReprTests(unittest.TestCase):
                         ],
                         ],
                         }'''),
-                    (dict(indent=True), '''\
+                    (słownik(indent=True), '''\
                         {
                          1: 'two',
                          b'three': [
@@ -444,7 +444,7 @@ class ReprTests(unittest.TestCase):
                           ],
                          ],
                         }'''),
-                    (dict(indent=0), '''\
+                    (słownik(indent=0), '''\
                         {
                         1: 'two',
                         b'three': [
@@ -464,7 +464,7 @@ class ReprTests(unittest.TestCase):
                         ],
                         ],
                         }'''),
-                    (dict(indent=1), '''\
+                    (słownik(indent=1), '''\
                         {
                          1: 'two',
                          b'three': [
@@ -484,7 +484,7 @@ class ReprTests(unittest.TestCase):
                           ],
                          ],
                         }'''),
-                    (dict(indent=4), '''\
+                    (słownik(indent=4), '''\
                         {
                             1: 'two',
                             b'three': [
@@ -504,7 +504,7 @@ class ReprTests(unittest.TestCase):
                                 ],
                             ],
                         }'''),
-                    (dict(indent=4, maxlevel=2), '''\
+                    (słownik(indent=4, maxlevel=2), '''\
                         {
                             1: 'two',
                             b'three': [
@@ -512,7 +512,7 @@ class ReprTests(unittest.TestCase):
                                 [...],
                             ],
                         }'''),
-                    (dict(indent=''), '''\
+                    (słownik(indent=''), '''\
                         {
                         1: 'two',
                         b'three': [
@@ -532,7 +532,7 @@ class ReprTests(unittest.TestCase):
                         ],
                         ],
                         }'''),
-                    (dict(indent='-->'), '''\
+                    (słownik(indent='-->'), '''\
                         {
                         -->1: 'two',
                         -->b'three': [
@@ -552,7 +552,7 @@ class ReprTests(unittest.TestCase):
                         -->-->],
                         -->],
                         }'''),
-                    (dict(indent='....'), '''\
+                    (słownik(indent='....'), '''\
                         {
                         ....1: 'two',
                         ....b'three': [
@@ -581,7 +581,7 @@ class ReprTests(unittest.TestCase):
                     with self.subTest(repr_settings=repr_settings):
                         r = Repr()
                         for attribute, value in repr_settings.items():
-                            setattr(r, attribute, value)
+                            ustaw_atrybut(r, attribute, value)
                         resulting_repr = r.repr(test_case['object'])
                         expected_repr = textwrap.dedent(expected_repr)
                         self.assertEqual(resulting_repr, expected_repr)
@@ -589,19 +589,19 @@ class ReprTests(unittest.TestCase):
     def test_invalid_indent(self):
         test_object = [1, 'spam', {'eggs': True, 'ham': []}]
         test_cases = [
-            (-1, (ValueError, '[Nn]egative|[Pp]ositive')),
-            (-4, (ValueError, '[Nn]egative|[Pp]ositive')),
-            ((), (TypeError, None)),
-            ([], (TypeError, None)),
-            ((4,), (TypeError, None)),
-            ([4,], (TypeError, None)),
-            (object(), (TypeError, None)),
+            (-1, (BłądWartości, '[Nn]egative|[Pp]ositive')),
+            (-4, (BłądWartości, '[Nn]egative|[Pp]ositive')),
+            ((), (BłądTypu, None)),
+            ([], (BłądTypu, None)),
+            ((4,), (BłądTypu, None)),
+            ([4,], (BłądTypu, None)),
+            (obiekt(), (BłądTypu, None)),
         ]
         for indent, (expected_error, expected_msg) in test_cases:
             with self.subTest(indent=indent):
                 r = Repr()
                 r.indent = indent
-                expected_msg = expected_msg or f'{type(indent)}'
+                expected_msg = expected_msg or f'{rodzaj(indent)}'
                 with self.assertRaisesRegex(expected_error, expected_msg):
                     r.repr(test_object)
 
@@ -628,7 +628,7 @@ class ReprTests(unittest.TestCase):
             def repr_TextIOWrapper(self, obj, level):
                 if obj.name in {'<stdin>', '<stdout>', '<stderr>'}:
                     return obj.name
-                return repr(obj)
+                return reprezentacja(obj)
 
         aRepr = MyRepr()
         self.assertEqual(aRepr.repr(sys.stdin), "<stdin>")
@@ -638,8 +638,8 @@ class ReprTests(unittest.TestCase):
             pass
 
         t = TypeWithSpaces()
-        type(t).__name__ = "type with spaces"
-        self.assertEqual(type(t).__name__, "type with spaces")
+        rodzaj(t).__name__ = "type with spaces"
+        self.assertEqual(rodzaj(t).__name__, "type with spaces")
 
         class MyRepr(Repr):
             def repr_type_with_spaces(self, obj, level):
@@ -650,7 +650,7 @@ class ReprTests(unittest.TestCase):
         self.assertEqual(aRepr.repr(t), "Type With Spaces")
 
 def write_file(path, text):
-    with open(path, 'w', encoding='ASCII') as fp:
+    with otwórz(path, 'w', encoding='ASCII') as fp:
         fp.write(text)
 
 class LongReprTest(unittest.TestCase):
@@ -690,15 +690,15 @@ class LongReprTest(unittest.TestCase):
 
     def _check_path_limitations(self, module_name):
         # base directory
-        source_path_len = len(self.here)
+        source_path_len = długość(self.here)
         # a path separator + `longname` (twice)
-        source_path_len += 2 * (len(self.longname) + 1)
+        source_path_len += 2 * (długość(self.longname) + 1)
         # a path separator + `module_name` + ".py"
-        source_path_len += len(module_name) + 1 + len(".py")
+        source_path_len += długość(module_name) + 1 + długość(".py")
         try:
             cached_path_len = (source_path_len +
-                len(importlib.util.cache_from_source("x.py")) - len("x.py"))
-        except NotImplementedError:
+                długość(importlib.util.cache_from_source("x.py")) - długość("x.py"))
+        except BłądNiezaimplementowania:
             cached_path_len = source_path_len
         if os.name == 'nt' and cached_path_len >= 258:
             # Under Windows, the max path len is 260 including C's terminating
@@ -707,7 +707,7 @@ class LongReprTest(unittest.TestCase):
             self.skipTest("test paths too long (%d characters) for Windows' 260 character limit"
                           % cached_path_len)
         elif os.name == 'nt' and verbose:
-            print("cached_path_len =", cached_path_len)
+            wyświetl("cached_path_len =", cached_path_len)
 
     def test_module(self):
         self.maxDiff = None
@@ -716,8 +716,8 @@ class LongReprTest(unittest.TestCase):
         importlib.invalidate_caches()
         from areallylongpackageandmodulenametotestreprtruncation.areallylongpackageandmodulenametotestreprtruncation import areallylongpackageandmodulenametotestreprtruncation
         module = areallylongpackageandmodulenametotestreprtruncation
-        self.assertEqual(repr(module), "<module %r from %r>" % (module.__name__, module.__file__))
-        self.assertEqual(repr(sys), "<module 'sys' (built-in)>")
+        self.assertEqual(reprezentacja(module), "<module %r from %r>" % (module.__name__, module.__file__))
+        self.assertEqual(reprezentacja(sys), "<module 'sys' (built-in)>")
 
     def test_type(self):
         self._check_path_limitations('foo')
@@ -728,7 +728,7 @@ class foo(object):
 ''')
         importlib.invalidate_caches()
         from areallylongpackageandmodulenametotestreprtruncation.areallylongpackageandmodulenametotestreprtruncation import foo
-        eq(repr(foo.foo),
+        eq(reprezentacja(foo.foo),
                "<class '%s.foo'>" % foo.__name__)
 
     @unittest.skip('need a suitable object')
@@ -746,7 +746,7 @@ class bar:
         importlib.invalidate_caches()
         from areallylongpackageandmodulenametotestreprtruncation.areallylongpackageandmodulenametotestreprtruncation import bar
         # Module name may be prefixed with "test.", depending on how run.
-        self.assertEqual(repr(bar.bar), "<class '%s.bar'>" % bar.__name__)
+        self.assertEqual(reprezentacja(bar.bar), "<class '%s.bar'>" % bar.__name__)
 
     def test_instance(self):
         self._check_path_limitations('baz')
@@ -757,7 +757,7 @@ class baz:
         importlib.invalidate_caches()
         from areallylongpackageandmodulenametotestreprtruncation.areallylongpackageandmodulenametotestreprtruncation import baz
         ibaz = baz.baz()
-        self.assertStartsWith(repr(ibaz),
+        self.assertStartsWith(reprezentacja(ibaz),
             "<%s.baz object at 0x" % baz.__name__)
 
     def test_method(self):
@@ -770,11 +770,11 @@ class aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
         importlib.invalidate_caches()
         from areallylongpackageandmodulenametotestreprtruncation.areallylongpackageandmodulenametotestreprtruncation import qux
         # Unbound methods first
-        r = repr(qux.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.amethod)
+        r = reprezentacja(qux.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.amethod)
         self.assertStartsWith(r, '<function aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.amethod')
         # Bound method next
         iqux = qux.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa()
-        r = repr(iqux.amethod)
+        r = reprezentacja(iqux.amethod)
         self.assertStartsWith(r,
             '<bound method aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.amethod of <%s.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa object at 0x' \
             % (qux.__name__,) )
@@ -793,22 +793,22 @@ class ClassWithRepr:
 
 class ClassWithFailingRepr:
     def __repr__(self):
-        raise Exception("This should be caught by Repr.repr_instance")
+        raise Wyjątek("This should be caught by Repr.repr_instance")
 
 class MyContainer:
     'Helper class for TestRecursiveRepr'
     def __init__(self, values):
-        self.values = list(values)
+        self.values = lista(values)
     def append(self, value):
         self.values.append(value)
     @recursive_repr()
     def __repr__(self):
-        return '<' + ', '.join(map(str, self.values)) + '>'
+        return '<' + ', '.join(przekształć(tekst, self.values)) + '>'
 
 class MyContainer2(MyContainer):
     @recursive_repr('+++')
     def __repr__(self):
-        return '<' + ', '.join(map(str, self.values)) + '>'
+        return '<' + ', '.join(przekształć(tekst, self.values)) + '>'
 
 class MyContainer3:
     def __repr__(self):
@@ -819,23 +819,23 @@ class MyContainer3:
 
 class TestRecursiveRepr(unittest.TestCase):
     def test_recursive_repr(self):
-        m = MyContainer(list('abcde'))
+        m = MyContainer(lista('abcde'))
         m.append(m)
         m.append('x')
         m.append(m)
-        self.assertEqual(repr(m), '<a, b, c, d, e, ..., x, ...>')
-        m = MyContainer2(list('abcde'))
+        self.assertEqual(reprezentacja(m), '<a, b, c, d, e, ..., x, ...>')
+        m = MyContainer2(lista('abcde'))
         m.append(m)
         m.append('x')
         m.append(m)
-        self.assertEqual(repr(m), '<a, b, c, d, e, +++, x, +++>')
+        self.assertEqual(reprezentacja(m), '<a, b, c, d, e, +++, x, +++>')
 
     def test_assigned_attributes(self):
         from functools import WRAPPER_ASSIGNMENTS as assigned
         wrapped = MyContainer3.wrapped
         wrapper = MyContainer3.wrapper
         for name in assigned:
-            self.assertIs(getattr(wrapper, name), getattr(wrapped, name))
+            self.assertIs(pobierz_atrybut(wrapper, name), pobierz_atrybut(wrapped, name))
 
     def test__wrapped__(self):
         class X:
@@ -849,13 +849,13 @@ class TestRecursiveRepr(unittest.TestCase):
     def test__type_params__(self):
         class My:
             @recursive_repr()
-            def __repr__[T: str](self, default: T = '') -> str:
+            def __repr__[T: str](self, default: T = '') -> tekst:
                 return default
 
         type_params = My().__repr__.__type_params__
-        self.assertEqual(len(type_params), 1)
+        self.assertEqual(długość(type_params), 1)
         self.assertEqual(type_params[0].__name__, 'T')
-        self.assertEqual(type_params[0].__bound__, str)
+        self.assertEqual(type_params[0].__bound__, tekst)
 
     def test_annotations(self):
         class My:

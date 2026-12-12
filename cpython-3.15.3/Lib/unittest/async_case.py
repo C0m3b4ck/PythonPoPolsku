@@ -37,7 +37,7 @@ class IsolatedAsyncioTestCase(TestCase):
     loop_factory = None
 
     def __init__(self, methodName='runTest'):
-        super().__init__(methodName)
+        nadklasa().__init__(methodName)
         self._asyncioRunner = None
         self._asyncioTestContext = contextvars.copy_context()
 
@@ -70,22 +70,22 @@ class IsolatedAsyncioTestCase(TestCase):
         """
         # We look up the special methods on the type to match the with
         # statement.
-        cls = type(cm)
+        cls = rodzaj(cm)
         try:
             enter = cls.__aenter__
             exit = cls.__aexit__
-        except AttributeError:
+        except BłądAtrybutu:
             msg = (f"'{cls.__module__}.{cls.__qualname__}' object does "
                    "not support the asynchronous context manager protocol")
             try:
                 cls.__enter__
                 cls.__exit__
-            except AttributeError:
+            except BłądAtrybutu:
                 pass
             else:
                 msg += (" but it supports the context manager protocol. "
                         "Did you mean to use enterContext()?")
-            raise TypeError(msg) from None
+            raise BłądTypu(msg) from None
         result = await enter(cm)
         self.addAsyncCleanup(exit, cm, None, None, None)
         return result
@@ -103,9 +103,9 @@ class IsolatedAsyncioTestCase(TestCase):
         if result is not None:
             msg = (
                 f'It is deprecated to return a value that is not None '
-                f'from a test case ({method} returned {type(result).__name__!r})',
+                f'from a test case ({method} returned {rodzaj(result).__name__!r})',
             )
-            warnings.warn(msg, DeprecationWarning, stacklevel=4)
+            warnings.warn(msg, OstrzeżeniePrzestarzenia, stacklevel=4)
 
     def _callTearDown(self):
         self._callAsync(self.asyncTearDown)
@@ -144,13 +144,13 @@ class IsolatedAsyncioTestCase(TestCase):
     def run(self, result=None):
         self._setupAsyncioRunner()
         try:
-            return super().run(result)
+            return nadklasa().run(result)
         finally:
             self._tearDownAsyncioRunner()
 
     def debug(self):
         self._setupAsyncioRunner()
-        super().debug()
+        nadklasa().debug()
         self._tearDownAsyncioRunner()
 
     def __del__(self):

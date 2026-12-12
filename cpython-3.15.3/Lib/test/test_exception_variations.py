@@ -8,7 +8,7 @@ class ExceptTestCases(unittest.TestCase):
         hit_finally = False
 
         try:
-            raise Exception('nyaa!')
+            raise Wyjątek('nyaa!')
         except:
             hit_except = True
         else:
@@ -43,7 +43,7 @@ class ExceptTestCases(unittest.TestCase):
         hit_finally = False
 
         try:
-            raise Exception('yarr!')
+            raise Wyjątek('yarr!')
         except:
             hit_except = True
         finally:
@@ -70,7 +70,7 @@ class ExceptTestCases(unittest.TestCase):
         hit_except = False
 
         try:
-            raise Exception('ahoy!')
+            raise Wyjątek('ahoy!')
         except:
             hit_except = True
 
@@ -91,7 +91,7 @@ class ExceptTestCases(unittest.TestCase):
         hit_else = False
 
         try:
-            raise Exception('foo!')
+            raise Wyjątek('foo!')
         except:
             hit_except = True
         else:
@@ -131,7 +131,7 @@ class ExceptTestCases(unittest.TestCase):
 
         try:
             try:
-                raise Exception('inner exception')
+                raise Wyjątek('inner exception')
             except:
                 hit_inner_except = True
             finally:
@@ -158,7 +158,7 @@ class ExceptTestCases(unittest.TestCase):
             else:
                 hit_inner_else = True
 
-            raise Exception('outer exception')
+            raise Wyjątek('outer exception')
         except:
             hit_except = True
         else:
@@ -181,10 +181,10 @@ class ExceptTestCases(unittest.TestCase):
 
         try:
             try:
-                raise Exception('inner exception')
+                raise Wyjątek('inner exception')
             except:
                 hit_inner_except = True
-                raise Exception('outer exception')
+                raise Wyjątek('outer exception')
             else:
                 hit_inner_else = True
         except:
@@ -214,7 +214,7 @@ class ExceptTestCases(unittest.TestCase):
                 hit_inner_except = True
             else:
                 hit_inner_else = True
-                raise Exception('outer exception')
+                raise Wyjątek('outer exception')
         except:
             hit_except = True
         else:
@@ -245,7 +245,7 @@ class ExceptTestCases(unittest.TestCase):
                 hit_inner_else = True
             finally:
                 hit_inner_finally = True
-                raise Exception('outer exception')
+                raise Wyjątek('outer exception')
         except:
             hit_except = True
         else:
@@ -270,14 +270,14 @@ class ExceptTestCases(unittest.TestCase):
 
         try:
             try:
-                raise Exception('inner exception')
+                raise Wyjątek('inner exception')
             except:
                 hit_inner_except = True
             else:
                 hit_inner_else = True
             finally:
                 hit_inner_finally = True
-                raise Exception('outer exception')
+                raise Wyjątek('outer exception')
         except:
             hit_except = True
         else:
@@ -301,8 +301,8 @@ class ExceptStarTestCases(unittest.TestCase):
         hit_finally = False
 
         try:
-            raise Exception('nyaa!')
-        except* BaseException:
+            raise Wyjątek('nyaa!')
+        except* BłądPodstawowy:
             hit_except = True
         else:
             hit_else = True
@@ -320,7 +320,7 @@ class ExceptStarTestCases(unittest.TestCase):
 
         try:
             pass
-        except* BaseException:
+        except* BłądPodstawowy:
             hit_except = True
         else:
             hit_else = True
@@ -336,8 +336,8 @@ class ExceptStarTestCases(unittest.TestCase):
         hit_finally = False
 
         try:
-            raise Exception('yarr!')
-        except* BaseException:
+            raise Wyjątek('yarr!')
+        except* BłądPodstawowy:
             hit_except = True
         finally:
             hit_finally = True
@@ -351,7 +351,7 @@ class ExceptStarTestCases(unittest.TestCase):
 
         try:
             pass
-        except* BaseException:
+        except* BłądPodstawowy:
             hit_except = True
         finally:
             hit_finally = True
@@ -363,8 +363,8 @@ class ExceptStarTestCases(unittest.TestCase):
         hit_except = False
 
         try:
-            raise Exception('ahoy!')
-        except* BaseException:
+            raise Wyjątek('ahoy!')
+        except* BłądPodstawowy:
             hit_except = True
 
         self.assertTrue(hit_except)
@@ -374,7 +374,7 @@ class ExceptStarTestCases(unittest.TestCase):
 
         try:
             pass
-        except* BaseException:
+        except* BłądPodstawowy:
             hit_except = True
 
         self.assertFalse(hit_except)
@@ -384,8 +384,8 @@ class ExceptStarTestCases(unittest.TestCase):
         hit_else = False
 
         try:
-            raise Exception('foo!')
-        except* BaseException:
+            raise Wyjątek('foo!')
+        except* BłądPodstawowy:
             hit_except = True
         else:
             hit_else = True
@@ -399,7 +399,7 @@ class ExceptStarTestCases(unittest.TestCase):
 
         try:
             pass
-        except* BaseException:
+        except* BłądPodstawowy:
             hit_except = True
         else:
             hit_else = True
@@ -424,8 +424,8 @@ class ExceptStarTestCases(unittest.TestCase):
 
         try:
             try:
-                raise Exception('inner exception')
-            except* BaseException:
+                raise Wyjątek('inner exception')
+            except* BłądPodstawowy:
                 hit_inner_except = True
             finally:
                 hit_inner_finally = True
@@ -446,13 +446,13 @@ class ExceptStarTestCases(unittest.TestCase):
         try:
             try:
                 pass
-            except* BaseException:
+            except* BłądPodstawowy:
                 hit_inner_except = True
             else:
                 hit_inner_else = True
 
-            raise Exception('outer exception')
-        except* BaseException:
+            raise Wyjątek('outer exception')
+        except* BłądPodstawowy:
             hit_except = True
         else:
             hit_else = True
@@ -473,8 +473,8 @@ class ExceptStarTestCases(unittest.TestCase):
 
         try:
             try:
-                raise Exception('inner exception')
-            except* BaseException:
+                raise Wyjątek('inner exception')
+            except* BłądPodstawowy:
                 hit_inner_except = True
             finally:
                 hit_inner_finally = True
@@ -496,12 +496,12 @@ class ExceptStarTestCases(unittest.TestCase):
 
         try:
             try:
-                raise Exception('inner exception')
+                raise Wyjątek('inner exception')
             except:
                 hit_inner_except = True
             finally:
                 hit_inner_finally = True
-        except* BaseException:
+        except* BłądPodstawowy:
             hit_except = True
         finally:
             hit_finally = True
@@ -522,12 +522,12 @@ class ExceptStarTestCases(unittest.TestCase):
         try:
             try:
                 pass
-            except* BaseException:
+            except* BłądPodstawowy:
                 hit_inner_except = True
             else:
                 hit_inner_else = True
 
-            raise Exception('outer exception')
+            raise Wyjątek('outer exception')
         except:
             hit_except = True
         else:
@@ -556,8 +556,8 @@ class ExceptStarTestCases(unittest.TestCase):
             else:
                 hit_inner_else = True
 
-            raise Exception('outer exception')
-        except* BaseException:
+            raise Wyjątek('outer exception')
+        except* BłądPodstawowy:
             hit_except = True
         else:
             hit_else = True

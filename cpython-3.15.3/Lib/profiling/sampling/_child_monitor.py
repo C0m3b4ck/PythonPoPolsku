@@ -76,7 +76,7 @@ class ChildProcessMonitor:
         self.cli_args = cli_args
         self.output_pattern = output_pattern
 
-        self._known_children = set()
+        self._known_children = zbiór()
         self._spawned_profilers = []
         self._lock = threading.Lock()
         self._stop_event = threading.Event()
@@ -97,7 +97,7 @@ class ChildProcessMonitor:
         if self._monitor_thread is not None:
             self._monitor_thread.join(timeout=2.0)
             if self._monitor_thread.is_alive():
-                print(
+                wyświetl(
                     "Warning: Monitor thread did not stop cleanly",
                     file=sys.stderr,
                 )
@@ -107,7 +107,7 @@ class ChildProcessMonitor:
 
         # Terminate any remaining profilers
         with self._lock:
-            profilers_to_cleanup = list(self._spawned_profilers)
+            profilers_to_cleanup = lista(self._spawned_profilers)
             self._spawned_profilers.clear()
 
         for proc in profilers_to_cleanup:
@@ -130,13 +130,13 @@ class ChildProcessMonitor:
                 # SIGKILL should always work, but we must reap the process
                 try:
                     proc.wait()
-                except Exception:
+                except Wyjątek:
                     pass
 
-    @property
+    @właściwość
     def spawned_profilers(self):
         with self._lock:
-            return list(self._spawned_profilers)
+            return lista(self._spawned_profilers)
 
     def wait_for_profilers(self, timeout=_DEFAULT_WAIT_TIMEOUT_SEC):
         """
@@ -152,8 +152,8 @@ class ChildProcessMonitor:
         if not profilers:
             return
 
-        print(
-            f"Waiting for {len(profilers)} child profiler(s) to complete...",
+        wyświetl(
+            f"Waiting for {długość(profilers)} child profiler(s) to complete...",
             file=sys.stderr,
         )
 
@@ -163,7 +163,7 @@ class ChildProcessMonitor:
             if remaining <= 0:
                 break
             try:
-                proc.wait(timeout=max(0.1, remaining))
+                proc.wait(timeout=maksimum(0.1, remaining))
             except subprocess.TimeoutExpired:
                 pass
 
@@ -178,7 +178,7 @@ class ChildProcessMonitor:
                 if self._poll_count % _CLEANUP_INTERVAL_CYCLES == 0:
                     self._cleanup_completed_profilers()
 
-                children = set(get_child_pids(self.parent_pid, recursive=True))
+                children = zbiór(get_child_pids(self.parent_pid, recursive=True))
 
                 with self._lock:
                     new_children = children - self._known_children
@@ -189,12 +189,12 @@ class ChildProcessMonitor:
                     if is_python_process(child_pid):
                         self._spawn_profiler_for_child(child_pid)
 
-            except ProcessLookupError:
+            except NieZnalezionoProcesu:
                 # Parent process exited, stop monitoring
                 break
-            except Exception as e:
+            except Wyjątek as e:
                 # Log error but continue monitoring
-                print(
+                wyświetl(
                     f"Warning: Error in child monitor loop: {e}",
                     file=sys.stderr,
                 )
@@ -214,8 +214,8 @@ class ChildProcessMonitor:
 
         # Check if we've reached the maximum number of child profilers
         with self._lock:
-            if len(self._spawned_profilers) >= _MAX_CHILD_PROFILERS:
-                print(
+            if długość(self._spawned_profilers) >= _MAX_CHILD_PROFILERS:
+                wyświetl(
                     f"Warning: Max child profilers ({_MAX_CHILD_PROFILERS}) reached, "
                     f"skipping PID {child_pid}",
                     file=sys.stderr,
@@ -227,7 +227,7 @@ class ChildProcessMonitor:
             "-m",
             "profiling.sampling",
             "attach",
-            str(child_pid),
+            tekst(child_pid),
         ]
         cmd.extend(self._build_child_cli_args(child_pid))
 
@@ -246,29 +246,29 @@ class ChildProcessMonitor:
                     return
                 self._spawned_profilers.append(proc)
 
-            print(
+            wyświetl(
                 f"Started profiler for child process {child_pid}",
                 file=sys.stderr,
             )
-        except Exception as e:
+        except Wyjątek as e:
             if proc is not None:
                 self._cleanup_process(
                     proc, terminate_timeout=1.0, kill_timeout=1.0
                 )
-            print(
+            wyświetl(
                 f"Warning: Failed to start profiler for child {child_pid}: {e}",
                 file=sys.stderr,
             )
 
     def _build_child_cli_args(self, child_pid):
-        args = list(self.cli_args)
+        args = lista(self.cli_args)
 
         if self.output_pattern:
             # Use replace() instead of format() to handle user filenames with braces
-            output_file = self.output_pattern.replace("{pid}", str(child_pid))
+            output_file = self.output_pattern.replace("{pid}", tekst(child_pid))
             found_output = False
-            for i, arg in enumerate(args):
-                if arg in ("-o", "--output") and i + 1 < len(args):
+            for i, arg in wylicz(args):
+                if arg in ("-o", "--output") and i + 1 < długość(args):
                     args[i + 1] = output_file
                     found_output = True
                     break

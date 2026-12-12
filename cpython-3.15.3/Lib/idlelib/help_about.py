@@ -105,7 +105,7 @@ class AboutDialog(Toplevel):
               height=2, bg=self.bg).grid(row=8, column=0, sticky=EW,
                                          columnspan=3, padx=5, pady=5)
 
-        tclver = str(self.info_patchlevel())
+        tclver = tekst(self.info_patchlevel())
         tkver = ' and ' + tkpatch if tkpatch != tclver else ''
         versions = f"Python {pyver} with tcl/tk {tclver}{tkver}"
         vers = Label(frame_background, text=versions, fg=self.fg, bg=self.bg)
@@ -149,15 +149,15 @@ class AboutDialog(Toplevel):
     # License, copyright, and credits are of type _sitebuiltins._Printer
     def show_py_license(self):
         "Handle License button event."
-        self.display_printer_text('About - License', license)
+        self.display_printer_text('About - License', licencja)
 
     def show_py_copyright(self):
         "Handle Copyright button event."
-        self.display_printer_text('About - Copyright', copyright)
+        self.display_printer_text('About - Copyright', prawa_autorskie)
 
     def show_py_credits(self):
         "Handle Python Credits button event."
-        self.display_printer_text('About - Python Credits', credits)
+        self.display_printer_text('About - Python Credits', autorzy)
 
     # Encode CREDITS.txt to utf-8 for proper version of Loewis.
     # Specify others as ascii until need utf-8, so catch errors.

@@ -39,13 +39,13 @@ def __getattr__(name):
         warnings.warn('importlib.machinery.DEBUG_BYTECODE_SUFFIXES is '
                       'deprecated; use importlib.machinery.BYTECODE_SUFFIXES '
                       'instead.',
-                      DeprecationWarning, stacklevel=2)
+                      OstrzeżeniePrzestarzenia, stacklevel=2)
         return _DEBUG_BYTECODE_SUFFIXES
     elif name == 'OPTIMIZED_BYTECODE_SUFFIXES':
         warnings.warn('importlib.machinery.OPTIMIZED_BYTECODE_SUFFIXES is '
                       'deprecated; use importlib.machinery.BYTECODE_SUFFIXES '
                       'instead.',
-                      DeprecationWarning, stacklevel=2)
+                      OstrzeżeniePrzestarzenia, stacklevel=2)
         return _OPTIMIZED_BYTECODE_SUFFIXES
 
-    raise AttributeError(f'module {__name__!r} has no attribute {name!r}')
+    raise BłądAtrybutu(f'module {__name__!r} has no attribute {name!r}')

@@ -108,7 +108,7 @@ from urllib.response import addinfourl, addclosehook
 # check for SSL
 try:
     import ssl  # noqa: F401
-except ImportError:
+except BłądImportu:
     _have_ssl = False
 else:
     _have_ssl = True
@@ -219,7 +219,7 @@ def urlretrieve(url, filename=None, reporthook=None, data=None):
 
         # Handle temporary file setup.
         if filename:
-            tfp = open(filename, 'wb')
+            tfp = otwórz(filename, 'wb')
         else:
             tfp = tempfile.NamedTemporaryFile(delete=False)
             filename = tfp.name
@@ -232,13 +232,13 @@ def urlretrieve(url, filename=None, reporthook=None, data=None):
             read = 0
             blocknum = 0
             if "content-length" in headers:
-                size = int(headers["Content-Length"])
+                size = liczba_całkowita(headers["Content-Length"])
 
             if reporthook:
                 reporthook(blocknum, bs, size)
 
             while block := fp.read(bs):
-                read += len(block)
+                read += długość(block)
                 tfp.write(block)
                 blocknum += 1
                 if reporthook:
@@ -256,7 +256,7 @@ def urlcleanup():
     for temp_file in _url_tempfiles:
         try:
             os.unlink(temp_file)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
 
     del _url_tempfiles[:]
@@ -302,7 +302,7 @@ class Request:
         if method:
             self.method = method
 
-    @property
+    @właściwość
     def full_url(self):
         if self.fragment:
             return '{}#{}'.format(self._full_url, self.fragment)
@@ -321,7 +321,7 @@ class Request:
         self.fragment = None
         self.selector = ''
 
-    @property
+    @właściwość
     def data(self):
         return self._data
 
@@ -342,7 +342,7 @@ class Request:
     def _parse(self):
         self.type, rest = _splittype(self._full_url)
         if self.type is None:
-            raise ValueError("unknown url type: %r" % self.full_url)
+            raise BłądWartości("unknown url type: %r" % self.full_url)
         self.host, self.selector = _splithost(rest)
         if self.host:
             self.host = unquote(self.host)
@@ -350,7 +350,7 @@ class Request:
     def get_method(self):
         """Return a string indicating the HTTP request method."""
         default_method = "POST" if self.data is not None else "GET"
-        return getattr(self, 'method', default_method)
+        return pobierz_atrybut(self, 'method', default_method)
 
     def get_full_url(self):
         return self.full_url
@@ -389,7 +389,7 @@ class Request:
 
     def header_items(self):
         hdrs = {**self.unredirected_hdrs, **self.headers}
-        return list(hdrs.items())
+        return lista(hdrs.items())
 
 class OpenerDirector:
     def __init__(self):
@@ -404,12 +404,12 @@ class OpenerDirector:
         self.process_request = {}
 
     def add_handler(self, handler):
-        if not hasattr(handler, "add_parent"):
-            raise TypeError("expected BaseHandler instance, got %r" %
-                            type(handler))
+        if not ma_atrybut(handler, "add_parent"):
+            raise BłądTypu("expected BaseHandler instance, got %r" %
+                            rodzaj(handler))
 
         added = False
-        for meth in dir(handler):
+        for meth in spis_atrybutów(handler):
             if meth in ["redirect_request", "do_open", "proxy_open"]:
                 # oops, coincidental match
                 continue
@@ -424,8 +424,8 @@ class OpenerDirector:
                 j = condition.find("_") + i + 1
                 kind = meth[j+1:]
                 try:
-                    kind = int(kind)
-                except ValueError:
+                    kind = liczba_całkowita(kind)
+                except BłądWartości:
                     pass
                 lookup = self.handle_error.get(protocol, {})
                 self.handle_error[protocol] = lookup
@@ -462,14 +462,14 @@ class OpenerDirector:
         # could.  Otherwise, they return the response.
         handlers = chain.get(kind, ())
         for handler in handlers:
-            func = getattr(handler, meth_name)
+            func = pobierz_atrybut(handler, meth_name)
             result = func(*args)
             if result is not None:
                 return result
 
     def open(self, fullurl, data=None, timeout=socket._GLOBAL_DEFAULT_TIMEOUT):
         # accept a URL or a Request object
-        if isinstance(fullurl, str):
+        if jest_instancją(fullurl, tekst):
             req = Request(fullurl, data)
         else:
             req = fullurl
@@ -482,7 +482,7 @@ class OpenerDirector:
         # pre-process request
         meth_name = protocol+"_request"
         for processor in self.process_request.get(protocol, []):
-            meth = getattr(processor, meth_name)
+            meth = pobierz_atrybut(processor, meth_name)
             req = meth(req)
 
         sys.audit('urllib.Request', req.full_url, req.data, req.headers, req.get_method())
@@ -491,7 +491,7 @@ class OpenerDirector:
         # post-process response
         meth_name = protocol+"_response"
         for processor in self.process_response.get(protocol, []):
-            meth = getattr(processor, meth_name)
+            meth = pobierz_atrybut(processor, meth_name)
             response = meth(req, response)
 
         return response
@@ -550,15 +550,15 @@ def build_opener(*handlers):
                        HTTPDefaultErrorHandler, HTTPRedirectHandler,
                        FTPHandler, FileHandler, HTTPErrorProcessor,
                        DataHandler]
-    if hasattr(http.client, "HTTPSConnection"):
+    if ma_atrybut(http.client, "HTTPSConnection"):
         default_classes.append(HTTPSHandler)
-    skip = set()
+    skip = zbiór()
     for klass in default_classes:
         for check in handlers:
-            if isinstance(check, type):
-                if issubclass(check, klass):
+            if jest_instancją(check, rodzaj):
+                if jest_podklasą(check, klass):
                     skip.add(klass)
-            elif isinstance(check, klass):
+            elif jest_instancją(check, klass):
                 skip.add(klass)
     for klass in skip:
         default_classes.remove(klass)
@@ -567,7 +567,7 @@ def build_opener(*handlers):
         opener.add_handler(klass())
 
     for h in handlers:
-        if isinstance(h, type):
+        if jest_instancją(h, rodzaj):
             h = h()
         opener.add_handler(h)
     return opener
@@ -583,7 +583,7 @@ class BaseHandler:
         pass
 
     def __lt__(self, other):
-        if not hasattr(other, "handler_order"):
+        if not ma_atrybut(other, "handler_order"):
             # Try to preserve the old behavior of having custom classes
             # inserted after default ones (works only for custom user
             # classes which are not aware of handler_order).
@@ -682,7 +682,7 @@ class HTTPRedirectHandler(BaseHandler):
                 headers, fp)
 
         if not urlparts.path and urlparts.netloc:
-            urlparts = list(urlparts)
+            urlparts = lista(urlparts)
             urlparts[2] = "/"
         newurl = urlunparse(urlparts)
 
@@ -702,10 +702,10 @@ class HTTPRedirectHandler(BaseHandler):
 
         # loop detection
         # .redirect_dict has a key url if url was previously visited.
-        if hasattr(req, 'redirect_dict'):
+        if ma_atrybut(req, 'redirect_dict'):
             visited = new.redirect_dict = req.redirect_dict
             if (visited.get(newurl, 0) >= self.max_repeats or
-                len(visited) >= self.max_redirections):
+                długość(visited) >= self.max_redirections):
                 raise HTTPError(req.full_url, code,
                                 self.inf_msg + msg, headers, fp)
         else:
@@ -741,7 +741,7 @@ def _parse_proxy(proxy):
     else:
         # URL
         if not r_scheme.startswith("//"):
-            raise ValueError("proxy URL with no authority: %r" % proxy)
+            raise BłądWartości("proxy URL with no authority: %r" % proxy)
         # We have an authority, so for RFC 3986-compliant URLs (by ss 3.
         # and 3.3.), path is empty or starts with '/'
         if '@' in r_scheme:
@@ -766,11 +766,11 @@ class ProxyHandler(BaseHandler):
     def __init__(self, proxies=None):
         if proxies is None:
             proxies = getproxies()
-        assert hasattr(proxies, 'keys'), "proxies must be a mapping"
+        assert ma_atrybut(proxies, 'keys'), "proxies must be a mapping"
         self.proxies = proxies
         for type, url in proxies.items():
             type = type.lower()
-            setattr(self, '%s_open' % type,
+            ustaw_atrybut(self, '%s_open' % type,
                     lambda r, proxy=url, type=type, meth=self.proxy_open:
                         meth(r, proxy, type))
 
@@ -809,12 +809,12 @@ class HTTPPasswordMgr:
 
     def add_password(self, realm, uri, user, passwd):
         # uri could be a single URI or a sequence
-        if isinstance(uri, str):
+        if jest_instancją(uri, tekst):
             uri = [uri]
         if realm not in self.passwd:
             self.passwd[realm] = {}
         for default_port in True, False:
-            reduced_uri = tuple(
+            reduced_uri = krotka(
                 self._reduce_uri_with_scheme(u, default_port) for u in uri)
             self.passwd[realm][reduced_uri] = (user, passwd)
 
@@ -892,18 +892,18 @@ class HTTPPasswordMgrWithPriorAuth(HTTPPasswordMgrWithDefaultRealm):
 
     def __init__(self):
         self.authenticated = {}
-        super().__init__()
+        nadklasa().__init__()
 
     def add_password(self, realm, uri, user, passwd, is_authenticated=False):
         self.update_authenticated(uri, is_authenticated)
         # Add a default for prior auth requests
         if realm is not None:
-            super().add_password(None, uri, user, passwd)
-        super().add_password(realm, uri, user, passwd)
+            nadklasa().add_password(None, uri, user, passwd)
+        nadklasa().add_password(realm, uri, user, passwd)
 
     def update_authenticated(self, uri, is_authenticated=False):
         # uri could be a single URI or a sequence
-        if isinstance(uri, str):
+        if jest_instancją(uri, tekst):
             uri = [uri]
 
         for default_port in True, False:
@@ -955,7 +955,7 @@ class AbstractBasicAuthHandler:
             if quote not in ['"', "'"]:
                 import warnings
                 warnings.warn("Basic Auth Realm was unquoted",
-                              UserWarning, 3)
+                              OstrzeżenieUżytkownika, 3)
 
             yield (scheme, realm)
 
@@ -990,7 +990,7 @@ class AbstractBasicAuthHandler:
                     return self.retry_http_basic_auth(host, req, realm)
 
         if unsupported is not None:
-            raise ValueError("AbstractBasicAuthHandler does not "
+            raise BłądWartości("AbstractBasicAuthHandler does not "
                              "support the following scheme: %r"
                              % (scheme,))
 
@@ -1007,7 +1007,7 @@ class AbstractBasicAuthHandler:
             return None
 
     def http_request(self, req):
-        if (not hasattr(self.passwd, 'is_authenticated') or
+        if (not ma_atrybut(self.passwd, 'is_authenticated') or
            not self.passwd.is_authenticated(req.full_url)):
             return req
 
@@ -1020,7 +1020,7 @@ class AbstractBasicAuthHandler:
         return req
 
     def http_response(self, req, response):
-        if hasattr(self.passwd, 'is_authenticated'):
+        if ma_atrybut(self.passwd, 'is_authenticated'):
             if 200 <= response.code < 300:
                 self.passwd.update_authenticated(req.full_url, True)
             else:
@@ -1108,7 +1108,7 @@ class AbstractDigestAuthHandler:
         elements = []
         start = 0
         quote = escape = False
-        for i, c in enumerate(header):
+        for i, c in wylicz(header):
             if escape:
                 escape = False
             elif quote:
@@ -1121,14 +1121,14 @@ class AbstractDigestAuthHandler:
             elif c == ',':
                 elements.append((start, i))
                 start = i + 1
-        elements.append((start, len(header)))
+        elements.append((start, długość(header)))
 
         scheme = begin = end = None
         for elt_start, elt_end in elements:
             words = header[elt_start:elt_end].split(None, 1)
             if not words:
                 continue
-            rest = words[1] if len(words) > 1 else ''
+            rest = words[1] if długość(words) > 1 else ''
             if '=' not in words[0] and not rest.startswith('='):
                 if scheme is not None:
                     yield scheme, header[begin:end].strip()
@@ -1167,12 +1167,12 @@ class AbstractDigestAuthHandler:
                 elif unsupported is None:
                     unsupported = scheme
         if unsupported is not None and not basic_found:
-            raise ValueError("AbstractDigestAuthHandler does not support"
+            raise BłądWartości("AbstractDigestAuthHandler does not support"
                              " the following scheme: '%s'" % unsupported)
 
     def retry_http_digest_auth(self, req, auth):
         token, challenge = auth.split(' ', 1)
-        chal = parse_keqv_list(filter(None, parse_http_list(challenge)))
+        chal = parse_keqv_list(filtruj(None, parse_http_list(challenge)))
         auth = self.get_authorization(req, chal)
         if auth:
             auth_val = 'Digest %s' % auth
@@ -1202,7 +1202,7 @@ class AbstractDigestAuthHandler:
             # mod_digest doesn't send an opaque, even though it isn't
             # supposed to be optional
             opaque = chal.get('opaque', None)
-        except KeyError:
+        except BłądKlucza:
             return None
 
         H, KD = self.get_algorithm_impls(algorithm)
@@ -1276,7 +1276,7 @@ class AbstractDigestAuthHandler:
             H = lambda x: hashlib.sha256(x.encode("ascii")).hexdigest()
         # XXX MD5-sess
         else:
-            raise ValueError("Unsupported digest authentication "
+            raise BłądWartości("Unsupported digest authentication "
                              "algorithm %r" % algorithm)
         KD = lambda s, d: H("%s:%s" % (s, d))
         return H, KD
@@ -1339,10 +1339,10 @@ class AbstractHTTPHandler(BaseHandler):
 
         if request.data is not None:  # POST
             data = request.data
-            if isinstance(data, str):
+            if jest_instancją(data, tekst):
                 msg = "POST data should be bytes, an iterable of bytes, " \
                       "or a file object. It cannot be of type str."
-                raise TypeError(msg)
+                raise BłądTypu(msg)
             if not request.has_header('Content-type'):
                 request.add_unredirected_header(
                     'Content-type',
@@ -1352,7 +1352,7 @@ class AbstractHTTPHandler(BaseHandler):
                 content_length = self._get_content_length(request)
                 if content_length is not None:
                     request.add_unredirected_header(
-                            'Content-length', str(content_length))
+                            'Content-length', tekst(content_length))
                 else:
                     request.add_unredirected_header(
                             'Transfer-encoding', 'chunked')
@@ -1383,7 +1383,7 @@ class AbstractHTTPHandler(BaseHandler):
         h = http_class(host, timeout=req.timeout, **http_conn_args)
         h.set_debuglevel(self._debuglevel)
 
-        headers = dict(req.unredirected_hdrs)
+        headers = słownik(req.unredirected_hdrs)
         headers.update(req.headers)
 
         # TODO(jhylton): Should this be redesigned to handle
@@ -1412,7 +1412,7 @@ class AbstractHTTPHandler(BaseHandler):
             try:
                 h.request(req.get_method(), req.selector, req.data, headers,
                           encode_chunked=req.has_header('Transfer-encoding'))
-            except OSError as err: # timeout error
+            except BłądSystemuOperacyjnego as err: # timeout error
                 raise URLError(err)
             r = h.getresponse()
         except:
@@ -1443,7 +1443,7 @@ class HTTPHandler(AbstractHTTPHandler):
 
     http_request = AbstractHTTPHandler.do_request_
 
-if hasattr(http.client, 'HTTPSConnection'):
+if ma_atrybut(http.client, 'HTTPSConnection'):
 
     class HTTPSHandler(AbstractHTTPHandler):
 
@@ -1547,7 +1547,7 @@ class FileHandler(BaseHandler):
     def get_names(self):
         if FileHandler.names is None:
             try:
-                FileHandler.names = tuple(
+                FileHandler.names = krotka(
                     socket.gethostbyname_ex('localhost')[2] +
                     socket.gethostbyname_ex(socket.gethostname())[2])
             except socket.gaierror:
@@ -1568,8 +1568,8 @@ class FileHandler(BaseHandler):
                 'Content-type: %s\nContent-length: %d\nLast-modified: %s\n' %
                 (mtype or 'text/plain', size, modified))
             origurl = pathname2url(localfile, add_scheme=True)
-            return addinfourl(open(localfile, 'rb'), headers, origurl)
-        except OSError as exp:
+            return addinfourl(otwórz(localfile, 'rb'), headers, origurl)
+        except BłądSystemuOperacyjnego as exp:
             raise URLError(exp, exp.filename)
 
     file_open = open_local_file
@@ -1580,7 +1580,7 @@ def _is_local_authority(authority, resolve):
         return True
     try:
         hostname = socket.gethostname()
-    except (socket.gaierror, AttributeError):
+    except (socket.gaierror, BłądAtrybutu):
         pass
     else:
         if authority == hostname:
@@ -1590,7 +1590,7 @@ def _is_local_authority(authority, resolve):
         return False
     try:
         address = socket.gethostbyname(authority)
-    except (socket.gaierror, AttributeError, UnicodeEncodeError):
+    except (socket.gaierror, BłądAtrybutu, BłądKodowaniaUnicode):
         return False
     return address in FileHandler().get_names()
 
@@ -1605,7 +1605,7 @@ class FTPHandler(BaseHandler):
         if port is None:
             port = ftplib.FTP_PORT
         else:
-            port = int(port)
+            port = liczba_całkowita(port)
 
         # username/password handling
         user, host = _splituser(host)
@@ -1619,11 +1619,11 @@ class FTPHandler(BaseHandler):
 
         try:
             host = socket.gethostbyname(host)
-        except OSError as msg:
+        except BłądSystemuOperacyjnego as msg:
             raise URLError(msg)
         path, attrs = _splitattr(req.selector)
         dirs = path.split('/')
-        dirs = list(map(unquote, dirs))
+        dirs = lista(przekształć(unquote, dirs))
         dirs, file = dirs[:-1], dirs[-1]
         if dirs and not dirs[0]:
             dirs = dirs[1:]
@@ -1645,10 +1645,10 @@ class FTPHandler(BaseHandler):
                 headers += "Content-length: %d\n" % retrlen
             headers = email.message_from_string(headers)
             return addinfourl(fp, headers, req.full_url)
-        except Exception as exp:
+        except Wyjątek as exp:
             if fw is not None and not fw.keepalive:
                 fw.close()
-            if isinstance(exp, ftplib.all_errors):
+            if jest_instancją(exp, ftplib.all_errors):
                 raise URLError(f"ftp error: {exp}") from exp
             raise
 
@@ -1688,21 +1688,21 @@ class CacheFTPHandler(FTPHandler):
         # first check for old ones
         t = time.time()
         if self.soonest <= t:
-            for k, v in list(self.timeout.items()):
+            for k, v in lista(self.timeout.items()):
                 if v < t:
                     self.cache[k].close()
                     del self.cache[k]
                     del self.timeout[k]
-        self.soonest = min(list(self.timeout.values()))
+        self.soonest = minimum(lista(self.timeout.values()))
 
         # then check the size
-        if len(self.cache) == self.max_conns:
-            for k, v in list(self.timeout.items()):
+        if długość(self.cache) == self.max_conns:
+            for k, v in lista(self.timeout.items()):
                 if v == self.soonest:
                     del self.cache[k]
                     del self.timeout[k]
                     break
-            self.soonest = min(list(self.timeout.values()))
+            self.soonest = minimum(lista(self.timeout.values()))
 
     def clear_cache(self):
         for conn in self.cache.values():
@@ -1728,7 +1728,7 @@ class DataHandler(BaseHandler):
 
         # Disallow control characters within mediatype.
         if re.search(r"[\x00-\x1F\x7F]", mediatype):
-            raise ValueError(
+            raise BłądWartości(
                 "Control characters not allowed in data: mediatype")
 
         # even base64 encoded data URLs might be quoted so unquote in any case:
@@ -1741,7 +1741,7 @@ class DataHandler(BaseHandler):
             mediatype = "text/plain;charset=US-ASCII"
 
         headers = email.message_from_string("Content-type: %s\nContent-length: %d\n" %
-            (mediatype, len(data)))
+            (mediatype, długość(data)))
 
         return addinfourl(io.BytesIO(data), headers, url)
 
@@ -1838,9 +1838,9 @@ def thishost():
     global _thishost
     if _thishost is None:
         try:
-            _thishost = tuple(socket.gethostbyname_ex(socket.gethostname())[2])
+            _thishost = krotka(socket.gethostbyname_ex(socket.gethostname())[2])
         except socket.gaierror:
-            _thishost = tuple(socket.gethostbyname_ex('localhost')[2])
+            _thishost = krotka(socket.gethostbyname_ex('localhost')[2])
     return _thishost
 
 _ftperrors = None
@@ -1908,7 +1908,7 @@ class ftpwrapper:
                 cmd = 'RETR ' + file
                 conn, retrlen = self.ftp.ntransfercmd(cmd)
             except ftplib.error_perm as reason:
-                if str(reason)[:3] != '550':
+                if tekst(reason)[:3] != '550':
                     raise URLError(f'ftp error: {reason}') from reason
         if not conn:
             # Set transfer mode to ASCII!
@@ -1977,7 +1977,7 @@ def getproxies_environment():
     environment = []
     for name in os.environ:
         # fast screen underscore position before more expensive case-folding
-        if len(name) > 5 and name[-6] == "_" and name[-5:].lower() == "proxy":
+        if długość(name) > 5 and name[-6] == "_" and name[-5:].lower() == "proxy":
             value = os.environ[name]
             proxy_name = name[:-6].lower()
             environment.append((name, value, proxy_name))
@@ -2010,7 +2010,7 @@ def proxy_bypass_environment(host, proxies=None):
     # don't bypass, if no_proxy isn't specified
     try:
         no_proxy = proxies['no']
-    except KeyError:
+    except BłądKlucza:
         return False
     # '*' is special case for always bypass
     if no_proxy == '*':
@@ -2054,8 +2054,8 @@ def _proxy_bypass_macosx_sysconf(host, proxy_settings):
 
     def ip2num(ipAddr):
         parts = ipAddr.split('.')
-        parts = list(map(int, parts))
-        if len(parts) != 4:
+        parts = lista(przekształć(liczba_całkowita, parts))
+        if długość(parts) != 4:
             parts = (parts + [0, 0, 0, 0])[:4]
         return (parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]
 
@@ -2066,7 +2066,7 @@ def _proxy_bypass_macosx_sysconf(host, proxy_settings):
 
     hostIP = None
     try:
-        hostIP = int(IPv4Address(hostonly))
+        hostIP = liczba_całkowita(IPv4Address(hostonly))
     except AddressValueError:
         pass
 
@@ -2081,7 +2081,7 @@ def _proxy_bypass_macosx_sysconf(host, proxy_settings):
             if mask is None:
                 mask = 8 * (m.group(1).count('.') + 1)
             else:
-                mask = int(mask[1:])
+                mask = liczba_całkowita(mask[1:])
 
             if mask < 0 or mask > 32:
                 # System libraries ignore invalid prefix lengths
@@ -2167,7 +2167,7 @@ elif os.name == 'nt':
         proxies = {}
         try:
             import winreg
-        except ImportError:
+        except BłądImportu:
             # Std module, so should be around - but you never know!
             return proxies
         try:
@@ -2177,7 +2177,7 @@ elif os.name == 'nt':
                                                'ProxyEnable')[0]
             if proxyEnable:
                 # Returned as Unicode but problems if not converted to ASCII
-                proxyServer = str(winreg.QueryValueEx(internetSettings,
+                proxyServer = tekst(winreg.QueryValueEx(internetSettings,
                                                        'ProxyServer')[0])
                 if '=' not in proxyServer and ';' not in proxyServer:
                     # Use one setting for all protocols.
@@ -2200,7 +2200,7 @@ elif os.name == 'nt':
                     proxies['http'] = proxies.get('http') or address
                     proxies['https'] = proxies.get('https') or address
             internetSettings.Close()
-        except (OSError, ValueError, TypeError):
+        except (BłądSystemuOperacyjnego, BłądWartości, BłądTypu):
             # Either registry key not found etc, or the value in an
             # unexpected format.
             # proxies already set up to be empty so nothing to do
@@ -2219,7 +2219,7 @@ elif os.name == 'nt':
     def proxy_bypass_registry(host):
         try:
             import winreg
-        except ImportError:
+        except BłądImportu:
             # Std modules, so should be around - but you never know!
             return False
         try:
@@ -2227,10 +2227,10 @@ elif os.name == 'nt':
                 r'Software\Microsoft\Windows\CurrentVersion\Internet Settings')
             proxyEnable = winreg.QueryValueEx(internetSettings,
                                                'ProxyEnable')[0]
-            proxyOverride = str(winreg.QueryValueEx(internetSettings,
+            proxyOverride = tekst(winreg.QueryValueEx(internetSettings,
                                                      'ProxyOverride')[0])
             # ^^^^ Returned as Unicode but problems if not converted to ASCII
-        except OSError:
+        except BłądSystemuOperacyjnego:
             return False
         if not proxyEnable or not proxyOverride:
             return False

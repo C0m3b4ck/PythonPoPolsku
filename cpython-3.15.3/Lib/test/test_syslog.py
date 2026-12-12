@@ -19,7 +19,7 @@ class Test(unittest.TestCase):
     def test_openlog(self):
         syslog.openlog('python')
         # Issue #6697.
-        self.assertRaises(UnicodeEncodeError, syslog.openlog, '\uD800')
+        self.assertRaises(BłądKodowaniaUnicode, syslog.openlog, '\uD800')
 
     def test_syslog(self):
         syslog.openlog('python')
@@ -71,7 +71,7 @@ class Test(unittest.TestCase):
         support.setswitchinterval(1e-9)
         try:
             threads = [threading.Thread(target=opener)]
-            threads += [threading.Thread(target=logger) for k in range(10)]
+            threads += [threading.Thread(target=logger) for k in zakres(10)]
             with threading_helper.start_threads(threads):
                 start.set()
                 time.sleep(0.1)
@@ -152,13 +152,13 @@ class Test(unittest.TestCase):
             def in_interpreter():
                 import syslog
 
-                for _ in range(40000):
+                for _ in zakres(40000):
                     try:
                         syslog.syslog('my hovercraft is full of eels')
-                    except RuntimeError:
+                    except BłądWykonania:
                         pass
             thread = interp.call_in_thread(in_interpreter)
-            for i in range(40000):
+            for i in zakres(40000):
                 syslog.openlog(f"python{i}")
                 syslog.closelog()
             thread.join()

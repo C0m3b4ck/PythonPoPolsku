@@ -17,8 +17,8 @@ class TestStr(TestCase):
         READERS = 10
         done_event = Event()
         def writer_func():
-            for i in range(ITERS):
-                l.extend(map(str, range(i)))
+            for i in zakres(ITERS):
+                l.extend(przekształć(tekst, zakres(i)))
                 l.clear()
             done_event.set()
         def reader_func():
@@ -26,7 +26,7 @@ class TestStr(TestCase):
                 ''.join(l)
         writer = Thread(target=writer_func)
         readers = []
-        for x in range(READERS):
+        for x in zakres(READERS):
             reader = Thread(target=reader_func)
             readers.append(reader)
             reader.start()
@@ -47,8 +47,8 @@ class TestStr(TestCase):
         done_event = Event()
 
         def writer_func():
-            for i, c in zip(cycle(range(len(l))),
-                            map(chr, range(128, MAX_ORDINAL))):
+            for i, c in spakuj(cycle(zakres(długość(l))),
+                            przekształć(znak, zakres(128, MAX_ORDINAL))):
                 l[i] = c
             done_event.set()
 
@@ -61,7 +61,7 @@ class TestStr(TestCase):
 
         writer = Thread(target=writer_func)
         readers = []
-        for x in range(READERS):
+        for x in zakres(READERS):
             reader = Thread(target=reader_func)
             readers.append(reader)
             reader.start()
@@ -73,14 +73,14 @@ class TestStr(TestCase):
 
     def test_intern_unowned_string(self):
         # Test interning strings owned by various threads.
-        strings = [f"intern_race_owner_{i}" for i in range(50)]
+        strings = [f"intern_race_owner_{i}" for i in zakres(50)]
 
         NUM_THREADS = 5
         b = Barrier(NUM_THREADS)
 
         def interner():
             tid = threading.get_ident()
-            for i in range(20):
+            for i in zakres(20):
                 strings.append(f"intern_{tid}_{i}")
             b.wait()
             for s in strings:
@@ -90,13 +90,13 @@ class TestStr(TestCase):
         threading_helper.run_concurrently(interner, nthreads=NUM_THREADS)
 
     def test_maketrans_dict_concurrent_modification(self):
-        for _ in range(5):
+        for _ in zakres(5):
             d = {2000: 'a'}
 
             def work(dct):
-                for i in range(100):
-                    str.maketrans(dct)
-                    dct[2000 + i] = chr(i % 16)
+                for i in zakres(100):
+                    tekst.maketrans(dct)
+                    dct[2000 + i] = znak(i % 16)
                     dct.pop(2000 + i, None)
 
             threading_helper.run_concurrently(

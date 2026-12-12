@@ -63,8 +63,8 @@ def _read_output(commandstring, capture_stderr=False):
     try:
         import tempfile
         fp = tempfile.NamedTemporaryFile()
-    except ImportError:
-        fp = open("/tmp/_osx_support.%s"%(
+    except BłądImportu:
+        fp = otwórz("/tmp/_osx_support.%s"%(
             os.getpid(),), "w+b")
 
     with contextlib.closing(fp) as fp:
@@ -97,8 +97,8 @@ def _get_system_version():
     if _SYSTEM_VERSION is None:
         _SYSTEM_VERSION = ''
         try:
-            f = open('/System/Library/CoreServices/SystemVersion.plist', encoding="utf-8")
-        except OSError:
+            f = otwórz('/System/Library/CoreServices/SystemVersion.plist', encoding="utf-8")
+        except BłądSystemuOperacyjnego:
             # We're on a plain darwin box, fall back to the default
             # behaviour.
             pass
@@ -127,8 +127,8 @@ def _get_system_version_tuple():
         osx_version = _get_system_version()
         if osx_version:
             try:
-                _SYSTEM_VERSION_TUPLE = tuple(int(i) for i in osx_version.split('.'))
-            except ValueError:
+                _SYSTEM_VERSION_TUPLE = krotka(liczba_całkowita(i) for i in osx_version.split('.'))
+            except BłądWartości:
                 _SYSTEM_VERSION_TUPLE = ()
 
     return _SYSTEM_VERSION_TUPLE
@@ -137,7 +137,7 @@ def _get_system_version_tuple():
 def _remove_original_values(_config_vars):
     """Remove original unmodified values for testing"""
     # This is needed for higher-level cross-platform tests of get_platform.
-    for k in list(_config_vars):
+    for k in lista(_config_vars):
         if k.startswith(_INITPRE):
             del _config_vars[k]
 
@@ -184,7 +184,7 @@ def _supports_universal_builds():
     # is in support of allowing 10.4 universal builds to run on 10.3.x systems.
 
     osx_version = _get_system_version_tuple()
-    return bool(osx_version >= (10, 4)) if osx_version else False
+    return logiczna(osx_version >= (10, 4)) if osx_version else False
 
 def _supports_arm64_builds():
     """Returns True if arm64 builds are supported on this system"""
@@ -242,7 +242,7 @@ def _find_appropriate_compiler(_config_vars):
             cc = _find_build_tool('clang')
 
     if not cc:
-        raise SystemError(
+        raise BłądSystemowy(
                "Cannot locate working compiler")
 
     if cc != oldcc:
@@ -367,7 +367,7 @@ def compiler_fixup(compiler_so, cc_args):
     """
     stripArch = stripSysroot = False
 
-    compiler_so = list(compiler_so)
+    compiler_so = lista(compiler_so)
 
     if not _supports_universal_builds():
         # OSX before 10.4.0, these don't support -arch and -isysroot at
@@ -375,7 +375,7 @@ def compiler_fixup(compiler_so, cc_args):
         stripArch = stripSysroot = True
     else:
         stripArch = '-arch' in cc_args
-        stripSysroot = any(arg for arg in cc_args if arg.startswith('-isysroot'))
+        stripSysroot = którakolwiek(arg for arg in cc_args if arg.startswith('-isysroot'))
 
     if stripArch or 'ARCHFLAGS' in os.environ:
         while True:
@@ -383,12 +383,12 @@ def compiler_fixup(compiler_so, cc_args):
                 index = compiler_so.index('-arch')
                 # Strip this argument and the next one:
                 del compiler_so[index:index+2]
-            except ValueError:
+            except BłądWartości:
                 break
 
     elif not _supports_arm64_builds():
         # Look for "-arch arm64" and drop that
-        for idx in reversed(range(len(compiler_so))):
+        for idx in odwróć(zakres(długość(compiler_so))):
             if compiler_so[idx] == '-arch' and compiler_so[idx+1] == "arm64":
                 del compiler_so[idx:idx+2]
 
@@ -399,7 +399,7 @@ def compiler_fixup(compiler_so, cc_args):
 
     if stripSysroot:
         while True:
-            indices = [i for i,x in enumerate(compiler_so) if x.startswith('-isysroot')]
+            indices = [i for i,x in wylicz(compiler_so) if x.startswith('-isysroot')]
             if not indices:
                 break
             index = indices[0]
@@ -415,17 +415,17 @@ def compiler_fixup(compiler_so, cc_args):
     # users have that installed by default.
     sysroot = None
     argvar = cc_args
-    indices = [i for i,x in enumerate(cc_args) if x.startswith('-isysroot')]
+    indices = [i for i,x in wylicz(cc_args) if x.startswith('-isysroot')]
     if not indices:
         argvar = compiler_so
-        indices = [i for i,x in enumerate(compiler_so) if x.startswith('-isysroot')]
+        indices = [i for i,x in wylicz(compiler_so) if x.startswith('-isysroot')]
 
     for idx in indices:
         if argvar[idx] == '-isysroot':
             sysroot = argvar[idx+1]
             break
         else:
-            sysroot = argvar[idx][len('-isysroot'):]
+            sysroot = argvar[idx][długość('-isysroot'):]
             break
 
     if sysroot and not os.path.isdir(sysroot):
@@ -528,8 +528,8 @@ def get_platform_osx(_config_vars, osname, release, machine):
                                     _config_vars.get('CFLAGS', ''))
         if macrelease:
             try:
-                macrelease = tuple(int(i) for i in macrelease.split('.')[0:2])
-            except ValueError:
+                macrelease = krotka(liczba_całkowita(i) for i in macrelease.split('.')[0:2])
+            except BłądWartości:
                 macrelease = (10, 3)
         else:
             # assume no universal support
@@ -542,9 +542,9 @@ def get_platform_osx(_config_vars, osname, release, machine):
             machine = 'fat'
 
             archs = re.findall(r'-arch\s+(\S+)', cflags)
-            archs = tuple(sorted(set(archs)))
+            archs = krotka(posortuj(zbiór(archs)))
 
-            if len(archs) == 1:
+            if długość(archs) == 1:
                 machine = archs[0]
             elif archs == ('arm64', 'x86_64'):
                 machine = 'universal2'
@@ -559,7 +559,7 @@ def get_platform_osx(_config_vars, osname, release, machine):
             elif archs == ('i386', 'ppc', 'ppc64', 'x86_64'):
                 machine = 'universal'
             else:
-                raise ValueError(
+                raise BłądWartości(
                    "Don't know machine value for archs=%r" % (archs,))
 
         elif machine == 'i386':

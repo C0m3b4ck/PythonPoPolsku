@@ -25,7 +25,7 @@ def resolve_name(name, package):
     if not name.startswith('.'):
         return name
     elif not package:
-        raise ImportError(f'no package specified for {repr(name)} '
+        raise BłądImportu(f'no package specified for {reprezentacja(name)} '
                           '(required for relative module names)')
     level = 0
     for character in name:
@@ -58,11 +58,11 @@ def _find_spec_from_path(name, path=None):
             return None
         try:
             spec = module.__spec__
-        except AttributeError:
-            raise ValueError(f'{name}.__spec__ is not set') from None
+        except BłądAtrybutu:
+            raise BłądWartości(f'{name}.__spec__ is not set') from None
         else:
             if spec is None:
-                raise ValueError(f'{name}.__spec__ is None')
+                raise BłądWartości(f'{name}.__spec__ is None')
             return spec
 
 
@@ -90,8 +90,8 @@ def find_spec(name, package=None):
             parent = __import__(parent_name, fromlist=['__path__'])
             try:
                 parent_path = parent.__path__
-            except AttributeError as e:
-                raise ModuleNotFoundError(
+            except BłądAtrybutu as e:
+                raise NieZnalezionoModułu(
                     f"__path__ attribute not found on {parent_name!r} "
                     f"while trying to find {fullname!r}", name=fullname) from e
         else:
@@ -103,11 +103,11 @@ def find_spec(name, package=None):
             return None
         try:
             spec = module.__spec__
-        except AttributeError:
-            raise ValueError(f'{name}.__spec__ is not set') from None
+        except BłądAtrybutu:
+            raise BłądWartości(f'{name}.__spec__ is not set') from None
         else:
             if spec is None:
-                raise ValueError(f'{name}.__spec__ is None')
+                raise BłądWartości(f'{name}.__spec__ is None')
             return spec
 
 
@@ -148,7 +148,7 @@ class _incompatible_extension_module_restrictions:
     """
 
     def __init__(self, *, disable_check):
-        self.disable_check = bool(disable_check)
+        self.disable_check = logiczna(disable_check)
 
     def __enter__(self):
         self.old = _imp._override_multi_interp_extensions_check(self.override)
@@ -159,7 +159,7 @@ class _incompatible_extension_module_restrictions:
         del self.old
         _imp._override_multi_interp_extensions_check(old)
 
-    @property
+    @właściwość
     def override(self):
         return -1 if self.disable_check else 1
 
@@ -170,12 +170,12 @@ class _LazyModule(types.ModuleType):
 
     def __getattribute__(self, attr):
         """Trigger the load of the module and return the attribute."""
-        __spec__ = object.__getattribute__(self, '__spec__')
+        __spec__ = obiekt.__getattribute__(self, '__spec__')
         loader_state = __spec__.loader_state
         with loader_state['lock']:
             # Only the first thread to get the lock should trigger the load
             # and reset the module's class. The rest can now getattr().
-            if object.__getattribute__(self, '__class__') is _LazyModule:
+            if obiekt.__getattribute__(self, '__class__') is _LazyModule:
                 __class__ = loader_state['__class__']
 
                 # Reentrant calls from the same thread must be allowed to proceed without
@@ -203,14 +203,14 @@ class _LazyModule(types.ModuleType):
                     # assigned object, making identity more important than equality.
                     if key not in attrs_then:
                         attrs_updated[key] = value
-                    elif id(attrs_now[key]) != id(attrs_then[key]):
+                    elif identyfikator(attrs_now[key]) != identyfikator(attrs_then[key]):
                         attrs_updated[key] = value
                 __spec__.loader.exec_module(self)
                 # If exec_module() was used directly there is no guarantee the module
                 # object was put into sys.modules.
                 if original_name in sys.modules:
-                    if id(self) != id(sys.modules[original_name]):
-                        raise ValueError(f"module object for {original_name!r} "
+                    if identyfikator(self) != identyfikator(sys.modules[original_name]):
+                        raise BłądWartości(f"module object for {original_name!r} "
                                           "substituted in sys.modules during a lazy "
                                           "load")
                 # Update after loading since that's what would happen in an eager
@@ -218,29 +218,29 @@ class _LazyModule(types.ModuleType):
                 __dict__.update(attrs_updated)
                 # Finally, stop triggering this method, if the module did not
                 # already update its own __class__.
-                if isinstance(self, _LazyModule):
-                    object.__setattr__(self, '__class__', __class__)
+                if jest_instancją(self, _LazyModule):
+                    obiekt.__setattr__(self, '__class__', __class__)
 
-        return getattr(self, attr)
+        return pobierz_atrybut(self, attr)
 
     def __delattr__(self, attr):
         """Trigger the load and then perform the deletion."""
         # To trigger the load and raise an exception if the attribute
         # doesn't exist.
         self.__getattribute__(attr)
-        delattr(self, attr)
+        usuń_atrybut(self, attr)
 
 
 class LazyLoader(Loader):
 
     """A loader that creates a module which defers loading until attribute access."""
 
-    @staticmethod
+    @metoda_statyczna
     def __check_eager_loader(loader):
-        if not hasattr(loader, 'exec_module'):
-            raise TypeError('loader must define exec_module()')
+        if not ma_atrybut(loader, 'exec_module'):
+            raise BłądTypu('loader must define exec_module()')
 
-    @classmethod
+    @metoda_klasowa
     def factory(cls, loader):
         """Construct a callable which returns the eager loader made lazy."""
         cls.__check_eager_loader(loader)

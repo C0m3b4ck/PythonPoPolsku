@@ -97,7 +97,7 @@ Make sure that None is a valid return value
 
 class ListComprehensionTest(unittest.TestCase):
     def _check_in_scopes(self, code, outputs=None, ns=None, scopes=None, raises=(),
-                         exec_func=exec):
+                         exec_func=wykonaj):
         code = textwrap.dedent(code)
         scopes = scopes or ["module", "class", "function"]
         for scope in scopes:
@@ -108,7 +108,7 @@ class ListComprehensionTest(unittest.TestCase):
                             {code}
                     """).format(code=textwrap.indent(code, "    "))
                     def get_output(moddict, name):
-                        return getattr(moddict["_C"], name)
+                        return pobierz_atrybut(moddict["_C"], name)
                 elif scope == "function":
                     newcode = textwrap.dedent("""
                         def _f():
@@ -127,7 +127,7 @@ class ListComprehensionTest(unittest.TestCase):
                     exec_func(newcode, newns)
                 except raises as e:
                     # We care about e.g. NameError vs UnboundLocalError
-                    self.assertIs(type(e), raises)
+                    self.assertIs(rodzaj(e), raises)
                 else:
                     for k, v in (outputs or {}).items():
                         self.assertEqual(get_output(newns, k), v, k)
@@ -151,9 +151,9 @@ class ListComprehensionTest(unittest.TestCase):
     def test_class_scope_free_var_with_class_cell(self):
         class C:
             def method(self):
-                super()
+                nadklasa()
                 return __class__
-            items = [(lambda: i) for i in range(5)]
+            items = [(lambda: i) for i in zakres(5)]
             y = [x() for x in items]
 
         self.assertEqual(C.y, [4, 4, 4, 4, 4])
@@ -163,19 +163,19 @@ class ListComprehensionTest(unittest.TestCase):
         code = """
             res = [super for x in [1]]
         """
-        self._check_in_scopes(code, outputs={"res": [super]})
+        self._check_in_scopes(code, outputs={"res": [nadklasa]})
 
     def test_references___class__(self):
         code = """
             res = [__class__ for x in [1]]
         """
-        self._check_in_scopes(code, raises=NameError)
+        self._check_in_scopes(code, raises=BłądNazwy)
 
     def test_references___class___nested(self):
         code = """
             res = [(lambda: __class__)() for _ in [1]]
         """
-        self._check_in_scopes(code, raises=NameError)
+        self._check_in_scopes(code, raises=BłądNazwy)
 
     def test_references___class___nested_used(self):
         class _C:
@@ -189,7 +189,7 @@ class ListComprehensionTest(unittest.TestCase):
         """
         self._check_in_scopes(
                 code, outputs={"res": [2]}, scopes=["module", "function"])
-        self._check_in_scopes(code, raises=NameError, scopes=["class"])
+        self._check_in_scopes(code, raises=BłądNazwy, scopes=["class"])
 
     def test_references___class___defined_nested(self):
         code = """
@@ -198,13 +198,13 @@ class ListComprehensionTest(unittest.TestCase):
         """
         self._check_in_scopes(
                 code, outputs={"res": [2]}, scopes=["module", "function"])
-        self._check_in_scopes(code, raises=NameError, scopes=["class"])
+        self._check_in_scopes(code, raises=BłądNazwy, scopes=["class"])
 
     def test_references___classdict__(self):
         code = """
             class i: [__classdict__ for x in y]
         """
-        self._check_in_scopes(code, raises=NameError)
+        self._check_in_scopes(code, raises=BłądNazwy)
 
     def test_references___classdict___nested(self):
         class _C:
@@ -215,13 +215,13 @@ class ListComprehensionTest(unittest.TestCase):
         code = """
             class i: [__conditional_annotations__ for x in y]
         """
-        self._check_in_scopes(code, raises=NameError)
+        self._check_in_scopes(code, raises=BłądNazwy)
 
     def test_references___conditional_annotations___nested(self):
         code = """
             class i: [lambda: __conditional_annotations__ for x in y]
         """
-        self._check_in_scopes(code, raises=NameError)
+        self._check_in_scopes(code, raises=BłądNazwy)
 
     def test_references___class___enclosing(self):
         code = """
@@ -230,14 +230,14 @@ class ListComprehensionTest(unittest.TestCase):
                 res = [__class__ for x in [1]]
             res = C.res
         """
-        self._check_in_scopes(code, raises=NameError)
+        self._check_in_scopes(code, raises=BłądNazwy)
 
     def test_super_and_class_cell_in_sibling_comps(self):
         code = """
             [super for _ in [1]]
             [__class__ for _ in [1]]
         """
-        self._check_in_scopes(code, raises=NameError)
+        self._check_in_scopes(code, raises=BłądNazwy)
 
     def test_inner_cell_shadows_outer(self):
         code = """
@@ -286,7 +286,7 @@ class ListComprehensionTest(unittest.TestCase):
         """
         outputs = {"y": [2]}
         self._check_in_scopes(code, outputs, scopes=["module", "function"])
-        self._check_in_scopes(code, scopes=["class"], raises=NameError)
+        self._check_in_scopes(code, scopes=["class"], raises=BłądNazwy)
 
     def test_inner_cell_shadows_outer_redefined(self):
         code = """
@@ -415,7 +415,7 @@ class ListComprehensionTest(unittest.TestCase):
         """
         outputs = {"y": [3, 3, 3]}
         self._check_in_scopes(code, outputs, scopes=["module", "function"])
-        self._check_in_scopes(code, scopes=["class"], raises=NameError)
+        self._check_in_scopes(code, scopes=["class"], raises=BłądNazwy)
 
     def test_nested_3(self):
         code = """
@@ -439,7 +439,7 @@ class ListComprehensionTest(unittest.TestCase):
             x
         """
 
-        self._check_in_scopes(code, raises=NameError)
+        self._check_in_scopes(code, raises=BłądNazwy)
 
     def test_dunder_name(self):
         code = """
@@ -455,7 +455,7 @@ class ListComprehensionTest(unittest.TestCase):
             [x for x in [1]]
             return x
 
-        with self.assertRaises(UnboundLocalError):
+        with self.assertRaises(BłądNieprzypisanejZmiennejLokalnej):
             f()
 
     def test_unbound_local_inside_comprehension(self):
@@ -463,7 +463,7 @@ class ListComprehensionTest(unittest.TestCase):
             l = [None]
             return [1 for (l[0], l) in [[1, 2]]]
 
-        with self.assertRaises(UnboundLocalError):
+        with self.assertRaises(BłądNieprzypisanejZmiennejLokalnej):
             f()
 
     def test_global_outside_cellvar_inside_plus_freevar(self):
@@ -477,7 +477,7 @@ class ListComprehensionTest(unittest.TestCase):
         self._check_in_scopes(
             code, {"x": (2, 1)}, ns={"b": 2}, scopes=["function", "module"])
         # inside a class, the `a = 1` assignment is not visible
-        self._check_in_scopes(code, raises=NameError, scopes=["class"])
+        self._check_in_scopes(code, raises=BłądNazwy, scopes=["class"])
 
     def test_cell_in_nested_comprehension(self):
         code = """
@@ -490,14 +490,14 @@ class ListComprehensionTest(unittest.TestCase):
         self._check_in_scopes(
             code, {"x": (2, 2, 1)}, ns={"b": 2}, scopes=["function", "module"])
         # inside a class, the `a = 1` assignment is not visible
-        self._check_in_scopes(code, raises=NameError, scopes=["class"])
+        self._check_in_scopes(code, raises=BłądNazwy, scopes=["class"])
 
     def test_name_error_in_class_scope(self):
         code = """
             y = 1
             [x + y for x in range(2)]
         """
-        self._check_in_scopes(code, raises=NameError, scopes=["class"])
+        self._check_in_scopes(code, raises=BłądNazwy, scopes=["class"])
 
     def test_global_in_class_scope(self):
         code = """
@@ -622,7 +622,7 @@ class ListComprehensionTest(unittest.TestCase):
         """
         self._check_in_scopes(code, {"x": True, "y": []}, scopes=["module"])
         self._check_in_scopes(code, {"x": True, "y": ["b"]}, scopes=["function"])
-        self._check_in_scopes(code, raises=NameError, scopes=["class"])
+        self._check_in_scopes(code, raises=BłądNazwy, scopes=["class"])
 
     def test_iter_var_available_in_locals(self):
         code = """
@@ -662,7 +662,7 @@ class ListComprehensionTest(unittest.TestCase):
         # Handles exception.
         code = template.format(func='int')
         self._check_in_scopes(code, {"value": ["ab"], "result": None, "snapshot": ["ab"]},
-                              raises=ValueError)
+                              raises=BłądWartości)
 
     def test_comp_in_try_finally(self):
         template = """
@@ -679,7 +679,7 @@ class ListComprehensionTest(unittest.TestCase):
         # Handles exception.
         code = template.format(func='int')
         self._check_in_scopes(code, {"value": ["ab"], "result": None, "snapshot": ["ab"]},
-                              raises=ValueError)
+                              raises=BłądWartości)
 
     def test_exception_in_post_comp_call(self):
         code = """
@@ -704,16 +704,16 @@ class ListComprehensionTest(unittest.TestCase):
         self._check_in_scopes(code, {"val": 0}, ns={"sys": sys})
 
     def _recursive_replace(self, maybe_code):
-        if not isinstance(maybe_code, types.CodeType):
+        if not jest_instancją(maybe_code, types.CodeType):
             return maybe_code
-        return maybe_code.replace(co_consts=tuple(
+        return maybe_code.replace(co_consts=krotka(
             self._recursive_replace(c) for c in maybe_code.co_consts
         ))
 
     def _replacing_exec(self, code_string, ns):
-        co = compile(code_string, "<string>", "exec")
+        co = skompiluj(code_string, "<string>", "exec")
         co = self._recursive_replace(co)
-        exec(co, ns)
+        wykonaj(co, ns)
 
     def test_code_replace(self):
         code = """
@@ -727,11 +727,11 @@ class ListComprehensionTest(unittest.TestCase):
 
     def test_code_replace_extended_arg(self):
         num_names = 300
-        assignments = "; ".join(f"x{i} = {i}" for i in range(num_names))
-        name_list = ", ".join(f"x{i}" for i in range(num_names))
+        assignments = "; ".join(f"x{i} = {i}" for i in zakres(num_names))
+        name_list = ", ".join(f"x{i}" for i in zakres(num_names))
         expected = {
-            "y": list(range(num_names)),
-            **{f"x{i}": i for i in range(num_names)}
+            "y": lista(zakres(num_names)),
+            **{f"x{i}": i for i in zakres(num_names)}
         }
         code = f"""
             {assignments}
@@ -764,19 +764,19 @@ class ListComprehensionTest(unittest.TestCase):
         def init_raises():
             try:
                 [x for x in BrokenIter(init_raises=True)]
-            except Exception as e:
+            except Wyjątek as e:
                 return e
 
         def next_raises():
             try:
                 [x for x in BrokenIter(next_raises=True)]
-            except Exception as e:
+            except Wyjątek as e:
                 return e
 
         def iter_raises():
             try:
                 [x for x in BrokenIter(iter_raises=True)]
-            except Exception as e:
+            except Wyjątek as e:
                 return e
 
         for func, expected in [(init_raises, "BrokenIter(init_raises=True)"),

@@ -47,7 +47,7 @@ try:
         THREAD_STATUS_HAS_EXCEPTION,
         THREAD_STATUS_MAIN_THREAD,
     )
-except ImportError:
+except BłądImportu:
     # Fallback for tests or when module is not available
     THREAD_STATUS_HAS_GIL = (1 << 0)
     THREAD_STATUS_ON_CPU = (1 << 1)

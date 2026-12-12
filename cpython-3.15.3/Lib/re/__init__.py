@@ -151,8 +151,8 @@ class RegexFlag:
     VERBOSE = X = _compiler.SRE_FLAG_VERBOSE # ignore whitespace and comments
     # sre extensions (experimental, don't rely on these)
     DEBUG = _compiler.SRE_FLAG_DEBUG # dump pattern after compilation
-    __str__ = object.__str__
-    _numeric_repr_ = hex
+    __str__ = obiekt.__str__
+    _numeric_repr_ = szesnastkowo
 
 # sre exception
 PatternError = error = _compiler.PatternError
@@ -178,7 +178,7 @@ def search(pattern, string, flags=0):
     a Match object, or None if no match was found."""
     return _compile(pattern, flags).search(string)
 
-class _ZeroSentinel(int):
+class _ZeroSentinel(liczba_całkowita):
     pass
 _zero_sentinel = _ZeroSentinel()
 
@@ -191,20 +191,20 @@ def sub(pattern, repl, string, *args, count=_zero_sentinel, flags=_zero_sentinel
     a replacement string to be used."""
     if args:
         if count is not _zero_sentinel:
-            raise TypeError("sub() got multiple values for argument 'count'")
+            raise BłądTypu("sub() got multiple values for argument 'count'")
         count, *args = args
         if args:
             if flags is not _zero_sentinel:
-                raise TypeError("sub() got multiple values for argument 'flags'")
+                raise BłądTypu("sub() got multiple values for argument 'flags'")
             flags, *args = args
             if args:
-                raise TypeError("sub() takes from 3 to 5 positional arguments "
-                                "but %d were given" % (5 + len(args)))
+                raise BłądTypu("sub() takes from 3 to 5 positional arguments "
+                                "but %d were given" % (5 + długość(args)))
 
         import warnings
         warnings.warn(
             "'count' is passed as positional argument",
-            DeprecationWarning, stacklevel=2
+            OstrzeżeniePrzestarzenia, stacklevel=2
         )
 
     return _compile(pattern, flags).sub(repl, string, count)
@@ -221,20 +221,20 @@ def subn(pattern, repl, string, *args, count=_zero_sentinel, flags=_zero_sentine
     return a replacement string to be used."""
     if args:
         if count is not _zero_sentinel:
-            raise TypeError("subn() got multiple values for argument 'count'")
+            raise BłądTypu("subn() got multiple values for argument 'count'")
         count, *args = args
         if args:
             if flags is not _zero_sentinel:
-                raise TypeError("subn() got multiple values for argument 'flags'")
+                raise BłądTypu("subn() got multiple values for argument 'flags'")
             flags, *args = args
             if args:
-                raise TypeError("subn() takes from 3 to 5 positional arguments "
-                                "but %d were given" % (5 + len(args)))
+                raise BłądTypu("subn() takes from 3 to 5 positional arguments "
+                                "but %d were given" % (5 + długość(args)))
 
         import warnings
         warnings.warn(
             "'count' is passed as positional argument",
-            DeprecationWarning, stacklevel=2
+            OstrzeżeniePrzestarzenia, stacklevel=2
         )
 
     return _compile(pattern, flags).subn(repl, string, count)
@@ -250,20 +250,20 @@ def split(pattern, string, *args, maxsplit=_zero_sentinel, flags=_zero_sentinel)
     of the list."""
     if args:
         if maxsplit is not _zero_sentinel:
-            raise TypeError("split() got multiple values for argument 'maxsplit'")
+            raise BłądTypu("split() got multiple values for argument 'maxsplit'")
         maxsplit, *args = args
         if args:
             if flags is not _zero_sentinel:
-                raise TypeError("split() got multiple values for argument 'flags'")
+                raise BłądTypu("split() got multiple values for argument 'flags'")
             flags, *args = args
             if args:
-                raise TypeError("split() takes from 2 to 4 positional arguments "
-                                "but %d were given" % (4 + len(args)))
+                raise BłądTypu("split() takes from 2 to 4 positional arguments "
+                                "but %d were given" % (4 + długość(args)))
 
         import warnings
         warnings.warn(
             "'maxsplit' is passed as positional argument",
-            DeprecationWarning, stacklevel=2
+            OstrzeżeniePrzestarzenia, stacklevel=2
         )
 
     return _compile(pattern, flags).split(string, maxsplit)
@@ -302,20 +302,20 @@ def purge():
 # '-' (a range in character set)
 # '&', '~', (extended character set operations)
 # '#' (comment) and WHITESPACE (ignored) in verbose mode
-_special_chars_map = {i: '\\' + chr(i) for i in b'()[]{}?*+-|^$\\.&~# \t\n\r\v\f'}
+_special_chars_map = {i: '\\' + znak(i) for i in b'()[]{}?*+-|^$\\.&~# \t\n\r\v\f'}
 
 def escape(pattern):
     """
     Escape special characters in a string.
     """
-    if isinstance(pattern, str):
+    if jest_instancją(pattern, tekst):
         return pattern.translate(_special_chars_map)
     else:
-        pattern = str(pattern, 'latin1')
+        pattern = tekst(pattern, 'latin1')
         return pattern.translate(_special_chars_map).encode('latin1')
 
-Pattern = type(_compiler.compile('', 0))
-Match = type(_compiler.compile('', 0).prefixmatch(''))
+Pattern = rodzaj(_compiler.compile('', 0))
+Match = rodzaj(_compiler.compile('', 0).prefixmatch(''))
 
 # --------------------------------------------------------------------
 # internals
@@ -331,44 +331,44 @@ assert _MAXCACHE2 < _MAXCACHE
 
 def _compile(pattern, flags):
     # internal: compile pattern
-    if isinstance(flags, RegexFlag):
+    if jest_instancją(flags, RegexFlag):
         flags = flags.value
     try:
-        return _cache2[type(pattern), pattern, flags]
-    except KeyError:
+        return _cache2[rodzaj(pattern), pattern, flags]
+    except BłądKlucza:
         pass
 
-    key = (type(pattern), pattern, flags)
+    key = (rodzaj(pattern), pattern, flags)
     # Item in _cache should be moved to the end if found.
     p = _cache.pop(key, None)
     if p is None:
-        if isinstance(pattern, Pattern):
+        if jest_instancją(pattern, Pattern):
             if flags:
-                raise ValueError(
+                raise BłądWartości(
                     "cannot process flags argument with a compiled pattern")
             return pattern
         if not _compiler.isstring(pattern):
-            raise TypeError("first argument must be string or compiled pattern")
+            raise BłądTypu("first argument must be string or compiled pattern")
         p = _compiler.compile(pattern, flags)
         if flags & DEBUG:
             return p
-        if len(_cache) >= _MAXCACHE:
+        if długość(_cache) >= _MAXCACHE:
             # Drop the least recently used item.
             # next(iter(_cache)) is known to have linear amortized time,
             # but it is used here to avoid a dependency from using OrderedDict.
             # For the small _MAXCACHE value it doesn't make much of a difference.
             try:
-                del _cache[next(iter(_cache))]
-            except (StopIteration, RuntimeError, KeyError):
+                del _cache[następny(iterator(_cache))]
+            except (ZatrzymanieIteracji, BłądWykonania, BłądKlucza):
                 pass
     # Append to the end.
     _cache[key] = p
 
-    if len(_cache2) >= _MAXCACHE2:
+    if długość(_cache2) >= _MAXCACHE2:
         # Drop the oldest item.
         try:
-            del _cache2[next(iter(_cache2))]
-        except (StopIteration, RuntimeError, KeyError):
+            del _cache2[następny(iterator(_cache2))]
+        except (ZatrzymanieIteracji, BłądWykonania, BłądKlucza):
             pass
     _cache2[key] = p
     return p
@@ -393,7 +393,7 @@ copyreg.pickle(Pattern, _pickle, _compile)
 class Scanner:
     def __init__(self, lexicon, flags=0):
         from ._constants import BRANCH, SUBPATTERN
-        if isinstance(flags, RegexFlag):
+        if jest_instancją(flags, RegexFlag):
             flags = flags.value
         self.lexicon = lexicon
         # combine phrases into a compound pattern
@@ -403,7 +403,7 @@ class Scanner:
         for phrase, action in lexicon:
             sub_pattern = _parser.parse(phrase, flags)
             if sub_pattern.state.groups != 1:
-                raise ValueError("Cannot use capturing groups in re.Scanner")
+                raise BłądWartości("Cannot use capturing groups in re.Scanner")
             gid = s.opengroup()
             p.append(_parser.SubPattern(s, [
                 (SUBPATTERN, (gid, 0, 0, sub_pattern)),
@@ -424,7 +424,7 @@ class Scanner:
             if i == j:
                 break
             action = self.lexicon[m.lastindex-1][1]
-            if callable(action):
+            if wywoływalny(action):
                 self.match = m
                 action = action(self, m.group())
             if action is not None:
@@ -439,4 +439,4 @@ def __getattr__(name):
 
         _deprecated("__version__", remove=(3, 20))
         return "2.2.1"  # Do not change
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    raise BłądAtrybutu(f"module {__name__!r} has no attribute {name!r}")

@@ -27,36 +27,36 @@ class SetAttributeTest(unittest.TestCase):
         self.assertIs(self.parser.buffer_text, False)
         for x in 0, 1, 2, 0:
             self.parser.buffer_text = x
-            self.assertIs(self.parser.buffer_text, bool(x))
+            self.assertIs(self.parser.buffer_text, logiczna(x))
 
     def test_namespace_prefixes(self):
         self.assertIs(self.parser.namespace_prefixes, False)
         for x in 0, 1, 2, 0:
             self.parser.namespace_prefixes = x
-            self.assertIs(self.parser.namespace_prefixes, bool(x))
+            self.assertIs(self.parser.namespace_prefixes, logiczna(x))
 
     def test_ordered_attributes(self):
         self.assertIs(self.parser.ordered_attributes, False)
         for x in 0, 1, 2, 0:
             self.parser.ordered_attributes = x
-            self.assertIs(self.parser.ordered_attributes, bool(x))
+            self.assertIs(self.parser.ordered_attributes, logiczna(x))
 
     def test_specified_attributes(self):
         self.assertIs(self.parser.specified_attributes, False)
         for x in 0, 1, 2, 0:
             self.parser.specified_attributes = x
-            self.assertIs(self.parser.specified_attributes, bool(x))
+            self.assertIs(self.parser.specified_attributes, logiczna(x))
 
     def test_invalid_attributes(self):
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             self.parser.returns_unicode = 1
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             self.parser.returns_unicode
 
         # Issue #25019
-        self.assertRaises(TypeError, setattr, self.parser, range(0xF), 0)
-        self.assertRaises(TypeError, self.parser.__setattr__, range(0xF), 0)
-        self.assertRaises(TypeError, getattr, self.parser, range(0xF))
+        self.assertRaises(BłądTypu, ustaw_atrybut, self.parser, zakres(0xF), 0)
+        self.assertRaises(BłądTypu, self.parser.__setattr__, zakres(0xF), 0)
+        self.assertRaises(BłądTypu, pobierz_atrybut, self.parser, zakres(0xF))
 
 
 data = b'''\
@@ -92,25 +92,25 @@ class ParseTest(unittest.TestCase):
             self.out = []
 
         def StartElementHandler(self, name, attrs):
-            self.out.append('Start element: ' + repr(name) + ' ' +
+            self.out.append('Start element: ' + reprezentacja(name) + ' ' +
                             sortdict(attrs))
 
         def EndElementHandler(self, name):
-            self.out.append('End element: ' + repr(name))
+            self.out.append('End element: ' + reprezentacja(name))
 
         def CharacterDataHandler(self, data):
             data = data.strip()
             if data:
-                self.out.append('Character data: ' + repr(data))
+                self.out.append('Character data: ' + reprezentacja(data))
 
         def ProcessingInstructionHandler(self, target, data):
-            self.out.append('PI: ' + repr(target) + ' ' + repr(data))
+            self.out.append('PI: ' + reprezentacja(target) + ' ' + reprezentacja(data))
 
         def StartNamespaceDeclHandler(self, prefix, uri):
-            self.out.append('NS decl: ' + repr(prefix) + ' ' + repr(uri))
+            self.out.append('NS decl: ' + reprezentacja(prefix) + ' ' + reprezentacja(uri))
 
         def EndNamespaceDeclHandler(self, prefix):
-            self.out.append('End of NS decl: ' + repr(prefix))
+            self.out.append('End of NS decl: ' + reprezentacja(prefix))
 
         def StartCdataSectionHandler(self):
             self.out.append('Start of CDATA section')
@@ -119,7 +119,7 @@ class ParseTest(unittest.TestCase):
             self.out.append('End of CDATA section')
 
         def CommentHandler(self, text):
-            self.out.append('Comment: ' + repr(text))
+            self.out.append('Comment: ' + reprezentacja(text))
 
         def NotationDeclHandler(self, *args):
             name, base, sysid, pubid = args
@@ -190,7 +190,7 @@ class ParseTest(unittest.TestCase):
         self.handler_names on the given parser.
         """
         for name in self.handler_names:
-            setattr(parser, name, getattr(handler, name))
+            ustaw_atrybut(parser, name, pobierz_atrybut(handler, name))
 
     def _verify_parse_output(self, operations):
         expected_operations = [
@@ -239,7 +239,7 @@ class ParseTest(unittest.TestCase):
         operations = out.out
         self._verify_parse_output(operations)
         # Issue #6697.
-        self.assertRaises(AttributeError, getattr, parser, '\uD800')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, parser, '\uD800')
 
     def test_parse_str(self):
         out = self.Outputter()
@@ -287,9 +287,9 @@ class ParseTest(unittest.TestCase):
 
         payload = "<a>x".encode(encoding)
         msg = re.escape("cannot call Parse() from within a handler")
-        with self.assertRaisesRegex(RuntimeError, msg):
-            for i in range(len(payload)):
-                parser.Parse(payload[i:i+1], i == len(payload) - 1)
+        with self.assertRaisesRegex(BłądWykonania, msg):
+            for i in zakres(długość(payload)):
+                parser.Parse(payload[i:i+1], i == długość(payload) - 1)
         CharacterDataHandler.assert_called_once_with("x")
 
     @support.subTests("encoding", ("utf-8", "utf-16"))
@@ -305,7 +305,7 @@ class ParseTest(unittest.TestCase):
         payload = "<a>x".encode(encoding)
         payload_buffer = BytesIO(payload)
         msg = re.escape("cannot call ParseFile() from within a handler")
-        with self.assertRaisesRegex(RuntimeError, msg):
+        with self.assertRaisesRegex(BłądWykonania, msg):
             parser.ParseFile(payload_buffer)
         CharacterDataHandler.assert_called_once_with("x")
 
@@ -329,8 +329,8 @@ class ParseTest(unittest.TestCase):
         """).encode(encoding)
 
         # Check that external parsers be called from parent's handlers.
-        for i in range(len(payload)):
-            parser.Parse(payload[i:i+1], i == len(payload) - 1)
+        for i in zakres(długość(payload)):
+            parser.Parse(payload[i:i+1], i == długość(payload) - 1)
         external_ref_args = ('ext', None, 'entity.file', None)
         ExternalEntityRefHandler.assert_called_once_with(*external_ref_args)
 
@@ -421,13 +421,13 @@ class ParseTest(unittest.TestCase):
         parser = expat.ParserCreate()
         data = (f'<?xml version="1.0" encoding="{encoding}"?>\n'
                 '<root></root>').encode(encoding)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             parser.Parse(data, True)
 
         parser = expat.ParserCreate()
         data = (f'<?xml version="1.0" encoding="{encoding}"?>\n'
                 '<root></root>').encode()
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             parser.Parse(data, True)
 
     @support.subTests('encoding', [
@@ -455,19 +455,19 @@ class ParseTest(unittest.TestCase):
         parser = expat.ParserCreate()
         data = (f'<?xml version="1.0" encoding="{encoding}"?>\n'
                 '<root></root>').encode()
-        with self.assertRaises(LookupError):
+        with self.assertRaises(BłądWyszukiwania):
             parser.Parse(data, True)
 
     def test_undefined_encoding(self):
         parser = expat.ParserCreate()
         data = b'<?xml version="1.0" encoding="undefined"?>\n<root></root>'
-        with self.assertRaises(UnicodeError):
+        with self.assertRaises(BłądUnicode):
             parser.Parse(data, True)
 
     def test_unknown_encoding(self):
         parser = expat.ParserCreate()
         data = b'<?xml version="1.0" encoding="xyz"?>\n<root></root>'
-        with self.assertRaises(LookupError):
+        with self.assertRaises(BłądWyszukiwania):
             parser.Parse(data, True)
 
 
@@ -480,7 +480,7 @@ class NamespaceSeparatorTest(unittest.TestCase):
         expat.ParserCreate(namespace_separator=' ')
 
     def test_illegal(self):
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 r"ParserCreate\(\) argument (2|'namespace_separator') "
                 r"must be str or None, not int"):
             expat.ParserCreate(namespace_separator=42)
@@ -488,8 +488,8 @@ class NamespaceSeparatorTest(unittest.TestCase):
         try:
             expat.ParserCreate(namespace_separator='too long')
             self.fail()
-        except ValueError as e:
-            self.assertEqual(str(e),
+        except BłądWartości as e:
+            self.assertEqual(tekst(e),
                 'namespace_separator must be at most one character, omitted, or None')
 
     def test_zero_length(self):
@@ -515,7 +515,7 @@ class InterningTest(unittest.TestCase):
         p.EndElementHandler = collector
         p.Parse(b"<e> <e/> <e></e> </e>", True)
         tag = L[0]
-        self.assertEqual(len(L), 6)
+        self.assertEqual(długość(L), 6)
         for entry in L:
             # L should have the same string repeated over and over.
             self.assertTrue(tag is entry)
@@ -550,7 +550,7 @@ class BufferTextTest(unittest.TestCase):
     def check(self, expected, label):
         self.assertEqual(self.stuff, expected,
                 "%s\nstuff    = %r\nexpected = %r"
-                % (label, self.stuff, map(str, expected)))
+                % (label, self.stuff, przekształć(tekst, expected)))
 
     def CharacterDataHandler(self, text):
         self.stuff.append(text)
@@ -571,7 +571,7 @@ class BufferTextTest(unittest.TestCase):
 
     def setHandlers(self, handlers=[]):
         for name in handlers:
-            setattr(self.parser, name, getattr(self, name))
+            ustaw_atrybut(self.parser, name, pobierz_atrybut(self, name))
 
     def test_default_to_disabled(self):
         parser = expat.ParserCreate()
@@ -651,7 +651,7 @@ class BufferTextTest(unittest.TestCase):
 # Test handling of exception from callback:
 class HandlerExceptionTest(unittest.TestCase):
     def StartElementHandler(self, name, attrs):
-        raise RuntimeError(f'StartElementHandler: <{name}>')
+        raise BłądWykonania(f'StartElementHandler: <{name}>')
 
     def check_traceback_entry(self, entry, filename, funcname):
         self.assertEqual(os.path.basename(entry.filename), filename)
@@ -685,11 +685,11 @@ class HandlerExceptionTest(unittest.TestCase):
             parser.Parse(b"<a><b><c/></b></a>", True)
 
             self.fail("the parser did not raise RuntimeError")
-        except RuntimeError as exc:
+        except BłądWykonania as exc:
             self.assertEqual(exc.args[0], 'StartElementHandler: <a>', exc)
             entries = traceback.extract_tb(exc.__traceback__)
 
-        self.assertEqual(len(entries), 3, entries)
+        self.assertEqual(długość(entries), 3, entries)
         self.check_traceback_entry(entries[0],
                                    "test_pyexpat.py", "_test_exception")
         self.check_traceback_entry(entries[1],
@@ -713,7 +713,7 @@ class HandlerExceptionTest(unittest.TestCase):
         payload = b"""\
 <!DOCTYPE quotations SYSTEM "quotations.dtd" [<!ELEMENT root ANY>]><root/>
 """
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             parser.Parse(payload, True)
         parser.NotStandaloneHandler.assert_called_once()
 
@@ -726,7 +726,7 @@ class HandlerExceptionTest(unittest.TestCase):
         parser.SetParamEntityParsing(expat.XML_PARAM_ENTITY_PARSING_ALWAYS)
         parser.ExternalEntityRefHandler = mock.Mock(return_value=None)
 
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             parser.Parse(b"<?xml version='1.0'?><element/>", True)
         parser.ExternalEntityRefHandler.assert_called_once()
 
@@ -747,7 +747,7 @@ class PositionTest(unittest.TestCase):
                self.parser.CurrentByteIndex,
                self.parser.CurrentLineNumber,
                self.parser.CurrentColumnNumber)
-        self.assertTrue(self.upto < len(self.expected_list),
+        self.assertTrue(self.upto < długość(self.expected_list),
                         'too many parser events')
         expected = self.expected_list[self.upto]
         self.assertEqual(pos, expected,
@@ -774,7 +774,7 @@ class sf1296433Test(unittest.TestCase):
         # this one doesn't crash
         #xml = "<?xml version='1.0'?><s>%s</s>" % ('a' * 10000)
 
-        class SpecificException(Exception):
+        class SpecificException(Wyjątek):
             pass
 
         def handler(text):
@@ -794,7 +794,7 @@ class DefaultHandlerExceptionTest(unittest.TestCase):
     xml = ("<?xml version='1.0' encoding='iso8859'?><s><!--%s--></s>"
            % ('a' * 2000)).encode('iso8859')
 
-    class SpecificException(Exception):
+    class SpecificException(Wyjątek):
         pass
 
     def check(self, name):
@@ -803,7 +803,7 @@ class DefaultHandlerExceptionTest(unittest.TestCase):
                 raise self.SpecificException
 
         parser = expat.ParserCreate()
-        setattr(parser, name, handler)
+        ustaw_atrybut(parser, name, handler)
         self.assertRaises(self.SpecificException, parser.Parse, self.xml, True)
 
     def test_DefaultHandler(self):
@@ -818,8 +818,8 @@ class DefaultHandlerExceptionTest(unittest.TestCase):
         def handler(text):
             calls.append(text)
             if text.startswith('<!--'):
-                setattr(parser, name, None)
-        setattr(parser, name, handler)
+                ustaw_atrybut(parser, name, None)
+        ustaw_atrybut(parser, name, handler)
         parser.Parse(self.xml, True)
         self.assertTrue(calls[-1].startswith('<!--'), calls)
 
@@ -835,13 +835,13 @@ class DefaultHandlerExceptionTest(unittest.TestCase):
         parser = expat.ParserCreate()
         class Result:
             def __del__(self):
-                setattr(parser, name, None)
+                ustaw_atrybut(parser, name, None)
         calls = []
         def handler(text):
             calls.append(text)
             if text.startswith('<!--'):
                 return Result()
-        setattr(parser, name, handler)
+        ustaw_atrybut(parser, name, handler)
         parser.Parse(self.xml, True)
         self.assertTrue(calls[-1].startswith('<!--'), calls)
 
@@ -896,13 +896,13 @@ class ChardataBufferTest(unittest.TestCase):
     def test_wrong_size(self):
         parser = expat.ParserCreate()
         parser.buffer_text = 1
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             parser.buffer_size = -1
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             parser.buffer_size = 0
-        with self.assertRaises((ValueError, OverflowError)):
+        with self.assertRaises((BłądWartości, BłądPrzepełnienia)):
             parser.buffer_size = sys.maxsize + 1
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             parser.buffer_size = 512.0
 
     def test_unchanged_size(self):
@@ -948,7 +948,7 @@ class ChardataBufferTest(unittest.TestCase):
         parser.buffer_text = 0
         self.assertFalse(parser.buffer_text)
         self.assertEqual(parser.buffer_size, 1024)
-        for i in range(10):
+        for i in zakres(10):
             parser.Parse(xml2, False)
         self.assertEqual(self.n, 11)
 
@@ -966,7 +966,7 @@ class ChardataBufferTest(unittest.TestCase):
 
         def consume(text):
             seen.append(text)
-            if len(seen) == 1:
+            if długość(seen) == 1:
                 parser.buffer_text = False
 
         parser.CharacterDataHandler = consume
@@ -1061,7 +1061,7 @@ class ElementDeclHandlerTest(unittest.TestCase):
         parser = expat.ParserCreate()
         parser.NotStandaloneHandler = lambda: 1.234  # arbitrary float
         parser.ElementDeclHandler = lambda _1, _2: None
-        self.assertRaises(TypeError, parser.Parse, data, True)
+        self.assertRaises(BłądTypu, parser.Parse, data, True)
 
     @support.run_with_limited_c_stack(800_000)
     @support.skip_emscripten_stack_overflow()
@@ -1079,7 +1079,7 @@ class ElementDeclHandlerTest(unittest.TestCase):
         parser = expat.ParserCreate()
         parser.ElementDeclHandler = lambda _1, _2: None
         with support.infinite_recursion():
-            with self.assertRaises(RecursionError):
+            with self.assertRaises(BłądRekurencji):
                 parser.Parse(data)
 
 class MalformedInputTest(unittest.TestCase):
@@ -1090,7 +1090,7 @@ class MalformedInputTest(unittest.TestCase):
             parser.Parse(xml, True)
             self.fail()
         except expat.ExpatError as e:
-            self.assertEqual(str(e), 'unclosed token: line 2, column 0')
+            self.assertEqual(tekst(e), 'unclosed token: line 2, column 0')
 
     def test2(self):
         # \xc2\x85 is UTF-8 encoded U+0085 (NEXT LINE)
@@ -1222,7 +1222,7 @@ class ExternalEntityParserCreateErrorTest(unittest.TestCase):
     See https://github.com/python/cpython/issues/144984.
     """
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.testcapi = import_helper.import_module('_testcapi')
 
@@ -1236,7 +1236,7 @@ class ExternalEntityParserCreateErrorTest(unittest.TestCase):
         parser.buffer_text = True
         rc_before = sys.getrefcount(parser)
 
-        with self.assertRaises(MemoryError):
+        with self.assertRaises(BłądPamięci):
             with support.inject_memory_error_cm(1, 10):
                 parser.ExternalEntityParserCreate(None)
 
@@ -1307,7 +1307,7 @@ class AttackProtectionTestBase(abc.ABC):
     that leverage disproportionate amplification from small inputs.
     """
 
-    @staticmethod
+    @metoda_statyczna
     def exponential_expansion_payload(*, nrows, ncols, text='.'):
         """Create a billion laughs attack payload.
 
@@ -1326,7 +1326,7 @@ class AttackProtectionTestBase(abc.ABC):
 
         body = '\n'.join(
             f'<!ENTITY row{i + 1} "{f"&row{i};" * ncols}">'
-            for i in range(nrows)
+            for i in zakres(nrows)
         )
         body = textwrap.indent(body, ' ' * 4)
         return template.format(body=body)
@@ -1379,16 +1379,16 @@ class AttackProtectionTestBase(abc.ABC):
         parser = expat.ParserCreate()
         setter = functools.partial(self.set_activation_threshold, parser)
 
-        self.assertRaises(TypeError, setter, 1.0)
-        self.assertRaises(TypeError, setter, -1.5)
-        self.assertRaises(ValueError, setter, -5)
+        self.assertRaises(BłądTypu, setter, 1.0)
+        self.assertRaises(BłądTypu, setter, -1.5)
+        self.assertRaises(BłądWartości, setter, -5)
 
     def test_set_activation_threshold__invalid_threshold_range(self):
         _testcapi = import_helper.import_module("_testcapi")
         parser = expat.ParserCreate()
         setter = functools.partial(self.set_activation_threshold, parser)
 
-        self.assertRaises(OverflowError, setter, _testcapi.ULLONG_MAX + 1)
+        self.assertRaises(BłądPrzepełnienia, setter, _testcapi.ULLONG_MAX + 1)
 
     def test_set_activation_threshold__fail_for_subparser(self):
         parser = expat.ParserCreate()
@@ -1405,7 +1405,7 @@ class AttackProtectionTestBase(abc.ABC):
         """Test when the amplification factor is not exceeded."""
 
     def test_set_maximum_amplification__infinity(self):
-        inf = float('inf')  # an 'inf' threshold is allowed by Expat
+        inf = liczba_zmiennoprzecinkowa('inf')  # an 'inf' threshold is allowed by Expat
         parser = expat.ParserCreate()
         self.assertIsNone(self.set_maximum_amplification(parser, inf))
 
@@ -1413,15 +1413,15 @@ class AttackProtectionTestBase(abc.ABC):
         parser = expat.ParserCreate()
         setter = functools.partial(self.set_maximum_amplification, parser)
 
-        self.assertRaises(TypeError, setter, None)
-        self.assertRaises(TypeError, setter, 'abc')
+        self.assertRaises(BłądTypu, setter, None)
+        self.assertRaises(BłądTypu, setter, 'abc')
 
     def test_set_maximum_amplification__invalid_max_factor_range(self):
         parser = expat.ParserCreate()
         setter = functools.partial(self.set_maximum_amplification, parser)
 
         msg = re.escape("'max_factor' must be at least 1.0")
-        self.assertRaisesRegex(expat.ExpatError, msg, setter, float('nan'))
+        self.assertRaisesRegex(expat.ExpatError, msg, setter, liczba_zmiennoprzecinkowa('nan'))
         self.assertRaisesRegex(expat.ExpatError, msg, setter, 0.99)
 
     def test_set_maximum_amplification__fail_for_subparser(self):
@@ -1461,7 +1461,7 @@ class ExpansionProtectionTest(AttackProtectionTestBase, unittest.TestCase):
     def test_set_activation_threshold__threshold_not_reached(self):
         parser = expat.ParserCreate()
         # Choose a threshold expected to be never reached.
-        self.set_activation_threshold(parser, pow(10, 5))
+        self.set_activation_threshold(parser, potęga(10, 5))
         # Check that the threshold is reached by choosing a small factor
         # and a payload whose peak amplification factor exceeds it.
         self.assertIsNone(self.set_maximum_amplification(parser, 1.0))
@@ -1489,7 +1489,7 @@ class ExpansionProtectionTest(AttackProtectionTestBase, unittest.TestCase):
         self.assertIsNotNone(parser.Parse(payload, True))
 
 
-@unittest.skipIf(not hasattr(expat.XMLParserType,
+@unittest.skipIf(not ma_atrybut(expat.XMLParserType,
                              "SetAllocTrackerMaximumAmplification"),
                  "requires Python compiled with Expat >= 2.7.2")
 class MemoryProtectionTest(AttackProtectionTestBase, unittest.TestCase):
@@ -1524,7 +1524,7 @@ class MemoryProtectionTest(AttackProtectionTestBase, unittest.TestCase):
     def test_set_activation_threshold__threshold_not_reached(self):
         parser = expat.ParserCreate()
         # Choose a threshold expected to be never reached.
-        self.set_activation_threshold(parser, pow(10, 5))
+        self.set_activation_threshold(parser, potęga(10, 5))
         # Check that the threshold is reached by choosing a small factor
         # and a payload whose peak amplification factor exceeds it.
         self.assertIsNone(self.set_maximum_amplification(parser, 1.0))

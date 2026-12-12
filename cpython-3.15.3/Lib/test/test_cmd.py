@@ -157,45 +157,45 @@ class samplecmdclass(cmd.Cmd):
     """
 
     def preloop(self):
-        print("Hello from preloop")
+        wyświetl("Hello from preloop")
 
     def postloop(self):
-        print("Hello from postloop")
+        wyświetl("Hello from postloop")
 
     def completedefault(self, *ignored):
-        print("This is the completedefault method")
+        wyświetl("This is the completedefault method")
 
     def complete_command(self):
-        print("complete command")
+        wyświetl("complete command")
 
     def do_shell(self, s):
         pass
 
     def do_add(self, s):
         l = s.split()
-        if len(l) != 2:
-            print("*** invalid number of arguments")
+        if długość(l) != 2:
+            wyświetl("*** invalid number of arguments")
             return
         try:
-            l = [int(i) for i in l]
-        except ValueError:
-            print("*** arguments should be numbers")
+            l = [liczba_całkowita(i) for i in l]
+        except BłądWartości:
+            wyświetl("*** arguments should be numbers")
             return
-        print(l[0]+l[1])
+        wyświetl(l[0]+l[1])
 
     def help_add(self):
-        print("help text for add")
+        wyświetl("help text for add")
         return
 
     def help_meaning(self):
-        print("Try and be nice to people, avoid eating fat, read a "
+        wyświetl("Try and be nice to people, avoid eating fat, read a "
               "good book every now and then, get some walking in, "
               "and try to live together in peace and harmony with "
               "people of all creeds and nations.")
         return
 
     def help_life(self):
-        print("Always look on the bright side of life")
+        wyświetl("Always look on the bright side of life")
         return
 
     def do_exit(self, arg):
@@ -207,7 +207,7 @@ class TestAlternateInput(unittest.TestCase):
     class simplecmd(cmd.Cmd):
 
         def do_print(self, args):
-            print(args, file=self.stdout)
+            wyświetl(args, file=self.stdout)
 
         def do_EOF(self, args):
             return True
@@ -216,7 +216,7 @@ class TestAlternateInput(unittest.TestCase):
     class simplecmd2(simplecmd):
 
         def do_EOF(self, args):
-            print('*** Unknown syntax: EOF', file=self.stdout)
+            wyświetl('*** Unknown syntax: EOF', file=self.stdout)
             return True
 
 
@@ -266,7 +266,7 @@ class CmdPrintExceptionClass(cmd.Cmd):
     """
 
     def default(self, line):
-        print(sys.exc_info()[:2])
+        wyświetl(sys.exc_info()[:2])
 
 
 @support.requires_subprocess()

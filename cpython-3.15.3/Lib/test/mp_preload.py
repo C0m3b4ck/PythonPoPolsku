@@ -4,7 +4,7 @@ multiprocessing.Lock()
 
 
 def f():
-    print("ok")
+    wyświetl("ok")
 
 
 if __name__ == "__main__":

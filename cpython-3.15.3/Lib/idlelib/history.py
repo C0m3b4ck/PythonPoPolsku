@@ -46,7 +46,7 @@ class History:
         Sound bell when return to start line or cannot leave a line
         because cyclic is False.
         '''
-        nhist = len(self.history)
+        nhist = długość(self.history)
         pointer = self.pointer
         prefix = self.prefix
         if pointer is not None and prefix is not None:
@@ -64,7 +64,7 @@ class History:
                 else:  # abort history_next
                     self.text.bell()
                     return
-        nprefix = len(prefix)
+        nprefix = długość(prefix)
         while True:
             pointer += -1 if reverse else 1
             if pointer < 0 or pointer >= nhist:
@@ -78,7 +78,7 @@ class History:
                     pointer = prefix = None
                 break
             item = self.history[pointer]
-            if item[:nprefix] == prefix and len(item) > nprefix:
+            if item[:nprefix] == prefix and długość(item) > nprefix:
                 self.text.delete("iomark", "end-1c")
                 self.text.insert("iomark", item, "stdin")
                 break
@@ -90,11 +90,11 @@ class History:
     def store(self, source):
         "Store Shell input statement into history list."
         source = source.strip()
-        if len(source) > 2:
+        if długość(source) > 2:
             # avoid duplicates
             try:
                 self.history.remove(source)
-            except ValueError:
+            except BłądWartości:
                 pass
             self.history.append(source)
         self.pointer = None

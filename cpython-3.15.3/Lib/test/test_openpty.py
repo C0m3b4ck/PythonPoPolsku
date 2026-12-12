@@ -2,7 +2,7 @@
 
 import os, unittest
 
-if not hasattr(os, "openpty"):
+if not ma_atrybut(os, "openpty"):
     raise unittest.SkipTest("os.openpty() not available.")
 
 

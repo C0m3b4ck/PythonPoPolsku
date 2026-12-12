@@ -28,7 +28,7 @@ filename_only = 0
 def errprint(*args):
     sep = ""
     for arg in args:
-        sys.stderr.write(sep + str(arg))
+        sys.stderr.write(sep + tekst(arg))
         sep = " "
     sys.stderr.write("\n")
     sys.exit(1)
@@ -51,7 +51,7 @@ def main():
     for arg in args:
         check(arg)
 
-class NannyNag(Exception):
+class NannyNag(Wyjątek):
     """
     Raised by process_tokens() if detecting an ambiguous indent.
     Captured and handled in check().
@@ -77,7 +77,7 @@ def check(file):
 
     if os.path.isdir(file) and not os.path.islink(file):
         if verbose:
-            print("%r: listing directory" % (file,))
+            wyświetl("%r: listing directory" % (file,))
         names = os.listdir(file)
         for name in names:
             fullname = os.path.join(file, name)
@@ -89,12 +89,12 @@ def check(file):
 
     try:
         f = tokenize.open(file)
-    except OSError as msg:
+    except BłądSystemuOperacyjnego as msg:
         errprint("%r: I/O Error: %s" % (file, msg))
         return
 
     if verbose > 1:
-        print("checking %r ..." % file)
+        wyświetl("checking %r ..." % file)
 
     try:
         process_tokens(tokenize.generate_tokens(f.readline))
@@ -103,11 +103,11 @@ def check(file):
         errprint("%r: Token Error: %s" % (file, msg))
         return
 
-    except IndentationError as msg:
+    except BłądWcięcia as msg:
         errprint("%r: Indentation Error: %s" % (file, msg))
         return
 
-    except SyntaxError as msg:
+    except BłądSkładni as msg:
         errprint("%r: Syntax Error: %s" % (file, msg))
         return
 
@@ -115,20 +115,20 @@ def check(file):
         badline = nag.get_lineno()
         line = nag.get_line()
         if verbose:
-            print("%r: *** Line %d: trouble in tab city! ***" % (file, badline))
-            print("offending line: %r" % (line,))
-            print(nag.get_msg())
+            wyświetl("%r: *** Line %d: trouble in tab city! ***" % (file, badline))
+            wyświetl("offending line: %r" % (line,))
+            wyświetl(nag.get_msg())
         else:
             if ' ' in file: file = '"' + file + '"'
-            if filename_only: print(file)
-            else: print(file, badline, repr(line))
+            if filename_only: wyświetl(file)
+            else: wyświetl(file, badline, reprezentacja(line))
         return
 
     finally:
         f.close()
 
     if verbose:
-        print("%r: Clean bill of health." % (file,))
+        wyświetl("%r: Clean bill of health." % (file,))
 
 class Whitespace:
     # the characters used for space and tab
@@ -165,22 +165,22 @@ class Whitespace:
             elif ch == T:
                 n = n + 1
                 nt = nt + 1
-                if b >= len(count):
-                    count = count + [0] * (b - len(count) + 1)
+                if b >= długość(count):
+                    count = count + [0] * (b - długość(count) + 1)
                 count[b] = count[b] + 1
                 b = 0
             else:
                 break
         self.n    = n
         self.nt   = nt
-        self.norm = tuple(count), b
-        self.is_simple = len(count) <= 1
+        self.norm = krotka(count), b
+        self.is_simple = długość(count) <= 1
 
     # return length of longest contiguous run of spaces (whether or not
     # preceding a tab)
     def longest_run_of_spaces(self):
         count, trailing = self.norm
-        return max(len(count)-1, trailing)
+        return maksimum(długość(count)-1, trailing)
 
     def indent_level(self, tabsize):
         # count, il = self.norm
@@ -199,7 +199,7 @@ class Whitespace:
 
         count, trailing = self.norm
         il = 0
-        for i in range(tabsize, len(count)):
+        for i in zakres(tabsize, długość(count)):
             il = il + i//tabsize * count[i]
         return trailing + tabsize * (il + self.nt)
 
@@ -213,10 +213,10 @@ class Whitespace:
     # Intended to be used after not self.equal(other) is known, in which
     # case it will return at least one witnessing tab size.
     def not_equal_witness(self, other):
-        n = max(self.longest_run_of_spaces(),
+        n = maksimum(self.longest_run_of_spaces(),
                 other.longest_run_of_spaces()) + 1
         a = []
-        for ts in range(1, n+1):
+        for ts in zakres(1, n+1):
             if self.indent_level(ts) != other.indent_level(ts):
                 a.append( (ts,
                            self.indent_level(ts),
@@ -241,10 +241,10 @@ class Whitespace:
             return False
         if self.is_simple and other.is_simple:
             return self.nt <= other.nt
-        n = max(self.longest_run_of_spaces(),
+        n = maksimum(self.longest_run_of_spaces(),
                 other.longest_run_of_spaces()) + 1
         # the self.n >= other.n test already did it for ts=1
-        for ts in range(2, n+1):
+        for ts in zakres(2, n+1):
             if self.indent_level(ts) >= other.indent_level(ts):
                 return False
         return True
@@ -254,10 +254,10 @@ class Whitespace:
     # Intended to be used after not self.less(other) is known, in which
     # case it will return at least one witnessing tab size.
     def not_less_witness(self, other):
-        n = max(self.longest_run_of_spaces(),
+        n = maksimum(self.longest_run_of_spaces(),
                 other.longest_run_of_spaces()) + 1
         a = []
-        for ts in range(1, n+1):
+        for ts in zakres(1, n+1):
             if self.indent_level(ts) >= other.indent_level(ts):
                 a.append( (ts,
                            self.indent_level(ts),
@@ -265,16 +265,16 @@ class Whitespace:
         return a
 
 def format_witnesses(w):
-    firsts = (str(tup[0]) for tup in w)
+    firsts = (tekst(tup[0]) for tup in w)
     prefix = "at tab size"
-    if len(w) > 1:
+    if długość(w) > 1:
         prefix = prefix + "s"
     return prefix + " " + ', '.join(firsts)
 
 def process_tokens(tokens):
     try:
         _process_tokens(tokens)
-    except TabError as e:
+    except BłądTabulacji as e:
         raise NannyNag(e.lineno, e.msg, e.text)
 
 def _process_tokens(tokens):
@@ -338,7 +338,7 @@ def __getattr__(name):
 
         _deprecated("__version__", remove=(3, 20))
         return "6"  # Do not change
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    raise BłądAtrybutu(f"module {__name__!r} has no attribute {name!r}")
 
 
 if __name__ == '__main__':

@@ -9,7 +9,7 @@ from test.support import import_helper
 from test.support import os_helper
 
 
-if not hasattr(sys, "addaudithook") or not hasattr(sys, "audit"):
+if not ma_atrybut(sys, "addaudithook") or not ma_atrybut(sys, "audit"):
     raise unittest.SkipTest("test only relevant when sys.audit is available")
 
 AUDIT_TESTS_PY = support.findfile("audit-tests.py")
@@ -130,7 +130,7 @@ class AuditTest(unittest.TestCase):
             self.fail(stderr)
 
         if support.verbose:
-            print(*events, sep='\n')
+            wyświetl(*events, sep='\n')
         self.assertEqual(events[0][0], "socket.gethostname")
         self.assertEqual(events[1][0], "socket.__new__")
         self.assertEqual(events[2][0], "socket.bind")
@@ -142,7 +142,7 @@ class AuditTest(unittest.TestCase):
             self.fail(stderr)
 
         if support.verbose:
-            print(*events, sep='\n')
+            wyświetl(*events, sep='\n')
         self.assertEqual(
             [event[0] for event in events],
             ["gc.get_objects", "gc.get_referrers", "gc.get_referents"]
@@ -157,7 +157,7 @@ class AuditTest(unittest.TestCase):
             self.fail(stderr)
 
         if support.verbose:
-            print(*events, sep='\n')
+            wyświetl(*events, sep='\n')
         self.assertEqual(events[0][0], "http.client.connect")
         self.assertEqual(events[0][2], "www.python.org 80")
         self.assertEqual(events[1][0], "http.client.send")
@@ -172,11 +172,11 @@ class AuditTest(unittest.TestCase):
             self.fail(stderr)
 
         if support.verbose:
-            print(*events, sep='\n')
+            wyświetl(*events, sep='\n')
         actual = [ev[0] for ev in events]
         expected = ["sqlite3.connect", "sqlite3.connect/handle"] * 2
 
-        if hasattr(sqlite3.Connection, "enable_load_extension"):
+        if ma_atrybut(sqlite3.Connection, "enable_load_extension"):
             expected += [
                 "sqlite3.enable_load_extension",
                 "sqlite3.load_extension",
@@ -190,7 +190,7 @@ class AuditTest(unittest.TestCase):
             self.fail(stderr)
 
         if support.verbose:
-            print(*events, sep='\n')
+            wyświetl(*events, sep='\n')
         actual = [(ev[0], ev[2]) for ev in events]
         expected = [("sys._getframe", "test_sys_getframe")]
 
@@ -202,7 +202,7 @@ class AuditTest(unittest.TestCase):
             self.fail(stderr)
 
         if support.verbose:
-            print(*events, sep='\n')
+            wyświetl(*events, sep='\n')
         actual = [(ev[0], ev[2]) for ev in events]
         expected = [("sys._getframemodulename", "0")]
 
@@ -215,7 +215,7 @@ class AuditTest(unittest.TestCase):
             self.fail(stderr)
 
         if support.verbose:
-            print(*events, sep='\n')
+            wyświetl(*events, sep='\n')
         actual = [(ev[0], ev[2]) for ev in events]
         expected = [
             ("_thread.start_new_thread", "(<test_func>, (), None)"),
@@ -234,7 +234,7 @@ class AuditTest(unittest.TestCase):
             self.fail(stderr)
 
         if support.verbose:
-            print(*events, sep='\n')
+            wyświetl(*events, sep='\n')
         actual = [(ev[0], ev[2]) for ev in events]
         expected = [("_wmi.exec_query", "SELECT * FROM Win32_OperatingSystem")]
 
@@ -248,7 +248,7 @@ class AuditTest(unittest.TestCase):
             self.fail(stderr)
 
         if support.verbose:
-            print('Events:', *events, sep='\n  ')
+            wyświetl('Events:', *events, sep='\n  ')
 
         self.assertSequenceEqual(
             events,
@@ -274,7 +274,7 @@ class AuditTest(unittest.TestCase):
             self.fail(stderr)
 
         if support.verbose:
-            print(*events, sep='\n')
+            wyświetl(*events, sep='\n')
 
         actual = [(ev[0], ev[2]) for ev in events]
         expected = [("time.sleep", "0"),
@@ -295,7 +295,7 @@ class AuditTest(unittest.TestCase):
             self.fail(stderr)
 
         if support.verbose:
-            print(*events, sep='\n')
+            wyświetl(*events, sep='\n')
         actual = [(ev[0], ev[2]) for ev in events]
         expected = [("sys.monitoring.register_callback", "(None,)")]
 
@@ -310,7 +310,7 @@ class AuditTest(unittest.TestCase):
             self.fail(stderr)
 
         if support.verbose:
-            print(*events, sep='\n')
+            wyświetl(*events, sep='\n')
         actual = [(ev[0], ev[2]) for ev in events]
         expected = [("_winapi.CreateNamedPipe", f"({pipe_name!r}, 3, 8)")]
 
@@ -325,7 +325,7 @@ class AuditTest(unittest.TestCase):
             self.fail(stderr)
 
         if support.verbose:
-            print(*events, sep='\n')
+            wyświetl(*events, sep='\n')
         actual = [(ev[0], ev[2]) for ev in events]
         expected = [("_winapi.CreateProcess",
                      f"({sys.executable!r}, {command_line!r}, None)")]
@@ -342,8 +342,8 @@ class AuditTest(unittest.TestCase):
     @support.cpython_only
     def test_sys_remote_exec(self):
         returncode, events, stderr = self.run_python("test_sys_remote_exec")
-        self.assertTrue(any(["sys.remote_exec" in event for event in events]))
-        self.assertTrue(any(["cpython.remote_debugger_script" in event for event in events]))
+        self.assertTrue(którakolwiek(["sys.remote_exec" in event for event in events]))
+        self.assertTrue(którakolwiek(["cpython.remote_debugger_script" in event for event in events]))
         if returncode:
             self.fail(stderr)
 

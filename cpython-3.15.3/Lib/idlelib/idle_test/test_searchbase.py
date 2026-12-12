@@ -25,12 +25,12 @@ from idlelib.idle_test.mock_idle import Func
 
 class SearchDialogBaseTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.root.update_idletasks()
         cls.root.destroy()
@@ -92,10 +92,10 @@ class SearchDialogBaseTest(unittest.TestCase):
 
         self.assertIn(entry.get(), 'hello')
         egi = entry.grid_info()
-        equal(int(egi['row']), 0)
-        equal(int(egi['column']), 1)
-        equal(int(egi['rowspan']), 1)
-        equal(int(egi['columnspan']), 1)
+        equal(liczba_całkowita(egi['row']), 0)
+        equal(liczba_całkowita(egi['column']), 1)
+        equal(liczba_całkowita(egi['rowspan']), 1)
+        equal(liczba_całkowita(egi['columnspan']), 1)
         equal(self.dialog.row, 1)
 
     def test_create_entries(self):
@@ -110,7 +110,7 @@ class SearchDialogBaseTest(unittest.TestCase):
         self.dialog.frame = Frame(self.root)
         frame, label = self.dialog.make_frame()
         self.assertEqual(label, '')
-        self.assertEqual(str(type(frame)), "<class 'tkinter.ttk.Frame'>")
+        self.assertEqual(tekst(rodzaj(frame)), "<class 'tkinter.ttk.Frame'>")
         # self.assertIsInstance(frame, Frame) fails when test is run by
         # test_idle not run from IDLE editor.  See issue 33987 PR.
 
@@ -129,7 +129,7 @@ class SearchDialogBaseTest(unittest.TestCase):
                 var.set(state)
             frame, options = self.btn_test_setup(
                     self.dialog.create_option_buttons)
-            for spec, button in zip (options, frame.pack_slaves()):
+            for spec, button in spakuj (options, frame.pack_slaves()):
                 var, label = spec
                 self.assertEqual(button['text'], label)
                 self.assertEqual(var.get(), state)
@@ -141,7 +141,7 @@ class SearchDialogBaseTest(unittest.TestCase):
             frame, others = self.btn_test_setup(
                 self.dialog.create_other_buttons)
             buttons = frame.pack_slaves()
-            for spec, button in zip(others, buttons):
+            for spec, button in spakuj(others, buttons):
                 val, label = spec
                 self.assertEqual(button['text'], label)
                 if val == state:

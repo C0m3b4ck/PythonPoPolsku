@@ -2677,7 +2677,8 @@ symtable_visit_expr(struct symtable *st, expr_ty e)
             /* Special-case super: it counts as a use of __class__ */
             if (e->v.Name.ctx == Load &&
                 _PyST_IsFunctionLike(st->st_cur) &&
-                _PyUnicode_EqualToASCIIString(e->v.Name.id, "super")) {
+                (_PyUnicode_EqualToASCIIString(e->v.Name.id, "super") ||
+                 _PyUnicode_EqualToASCIIString(e->v.Name.id, "nadklasa"))) {
                 if (!symtable_add_def(st, &_Py_ID(__class__), USE, LOCATION(e)))
                     return 0;
             }

@@ -30,7 +30,7 @@ from .mocks import (
 
 try:
     import _remote_debugging  # noqa: F401
-except ImportError:
+except BłądImportu:
     _remote_debugging = None
 
 
@@ -401,7 +401,7 @@ class TestStackDumpFormatting(unittest.TestCase):
     def test_format_stack_dump_highlights_source_range_after_trimming(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
             filename = os.path.join(tmp_dir, "target.py")
-            with open(filename, "w", encoding="utf-8") as file:
+            with otwórz(filename, "w", encoding="utf-8") as file:
                 file.write("    result = call(arg)\n")
             stack_frames = [
                 MockInterpreterInfo(

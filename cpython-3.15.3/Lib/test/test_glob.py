@@ -58,7 +58,7 @@ class GlobTests(unittest.TestCase):
         shutil.rmtree(self.tempdir)
 
     def glob(self, *parts, **kwargs):
-        if len(parts) == 1:
+        if długość(parts) == 1:
             pattern = parts[0]
         else:
             pattern = os.path.join(*parts)
@@ -108,10 +108,10 @@ class GlobTests(unittest.TestCase):
         return res
 
     def assertSequencesEqual_noorder(self, l1, l2):
-        l1 = list(l1)
-        l2 = list(l2)
-        self.assertEqual(set(l1), set(l2))
-        self.assertEqual(sorted(l1), sorted(l2))
+        l1 = lista(l1)
+        l2 = lista(l2)
+        self.assertEqual(zbiór(l1), zbiór(l2))
+        self.assertEqual(posortuj(l1), posortuj(l2))
 
     def test_glob_literal(self):
         eq = self.assertSequencesEqual_noorder
@@ -121,14 +121,14 @@ class GlobTests(unittest.TestCase):
         eq(self.glob('zymurgy'), [])
 
         res = glob.glob('*')
-        self.assertEqual({type(r) for r in res}, {str})
+        self.assertEqual({rodzaj(r) for r in res}, {tekst})
         res = glob.glob(os.path.join(os.curdir, '*'))
-        self.assertEqual({type(r) for r in res}, {str})
+        self.assertEqual({rodzaj(r) for r in res}, {tekst})
 
         res = glob.glob(b'*')
-        self.assertEqual({type(r) for r in res}, {bytes})
+        self.assertEqual({rodzaj(r) for r in res}, {bajty})
         res = glob.glob(os.path.join(os.fsencode(os.curdir), b'*'))
-        self.assertEqual({type(r) for r in res}, {bytes})
+        self.assertEqual({rodzaj(r) for r in res}, {bajty})
 
     def test_glob_empty_pattern(self):
         self.assertEqual(glob.glob(''), [])
@@ -140,12 +140,12 @@ class GlobTests(unittest.TestCase):
 
     def test_glob_one_directory(self):
         eq = self.assertSequencesEqual_noorder
-        eq(self.glob('a*'), map(self.norm, ['a', 'aab', 'aaa']))
-        eq(self.glob('*a'), map(self.norm, ['a', 'aaa']))
-        eq(self.glob('.*'), map(self.norm, ['.aa', '.bb']))
-        eq(self.glob('?aa'), map(self.norm, ['aaa']))
-        eq(self.glob('aa?'), map(self.norm, ['aaa', 'aab']))
-        eq(self.glob('aa[ab]'), map(self.norm, ['aaa', 'aab']))
+        eq(self.glob('a*'), przekształć(self.norm, ['a', 'aab', 'aaa']))
+        eq(self.glob('*a'), przekształć(self.norm, ['a', 'aaa']))
+        eq(self.glob('.*'), przekształć(self.norm, ['.aa', '.bb']))
+        eq(self.glob('?aa'), przekształć(self.norm, ['aaa']))
+        eq(self.glob('aa?'), przekształć(self.norm, ['aaa', 'aab']))
+        eq(self.glob('aa[ab]'), przekształć(self.norm, ['aaa', 'aab']))
         eq(self.glob('*q'), [])
 
     def test_glob_nested_directory(self):
@@ -357,7 +357,7 @@ class GlobTests(unittest.TestCase):
         eq(self.rglob('nonexistent', '*'), [])
         eq(self.rglob('nonexistent', '**'), [])
 
-    @unittest.skipUnless(hasattr(os, "mkfifo"), 'requires os.mkfifo()')
+    @unittest.skipUnless(ma_atrybut(os, "mkfifo"), 'requires os.mkfifo()')
     @unittest.skipIf(sys.platform == "vxworks",
                     "fifo requires special path on VxWorks")
     def test_glob_named_pipe(self):
@@ -381,16 +381,16 @@ class GlobTests(unittest.TestCase):
         p = os.path.join(base, *(['d']*depth))
         os.makedirs(p)
         pattern = os.path.join(base, *(['*']*depth))
-        iters = [glob.iglob(pattern, recursive=True) for j in range(100)]
+        iters = [glob.iglob(pattern, recursive=True) for j in zakres(100)]
         for it in iters:
-            self.assertEqual(next(it), p)
+            self.assertEqual(następny(it), p)
         pattern = os.path.join(base, '**', 'd')
-        iters = [glob.iglob(pattern, recursive=True) for j in range(100)]
+        iters = [glob.iglob(pattern, recursive=True) for j in zakres(100)]
         p = base
-        for i in range(depth):
+        for i in zakres(depth):
             p = os.path.join(p, 'd')
             for it in iters:
-                self.assertEqual(next(it), p)
+                self.assertEqual(następny(it), p)
 
     def test_translate_matching(self):
         match = re.compile(glob.translate('*')).match

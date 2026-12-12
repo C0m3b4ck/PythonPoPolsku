@@ -55,14 +55,14 @@ def signature(part):
     """ return the signature of a partial object """
     return (part.func, part.args, part.keywords, part.__dict__)
 
-class MyTuple(tuple):
+class MyTuple(krotka):
     pass
 
-class BadTuple(tuple):
+class BadTuple(krotka):
     def __add__(self, other):
-        return list(self) + list(other)
+        return lista(self) + lista(other)
 
-class MyDict(dict):
+class MyDict(słownik):
     pass
 
 class TestImportTime(unittest.TestCase):
@@ -78,24 +78,24 @@ class TestPartial:
 
     def test_basic_examples(self):
         p = self.partial(capture, 1, 2, a=10, b=20)
-        self.assertTrue(callable(p))
+        self.assertTrue(wywoływalny(p))
         self.assertEqual(p(3, 4, b=30, c=40),
-                         ((1, 2, 3, 4), dict(a=10, b=30, c=40)))
-        p = self.partial(map, lambda x: x*10)
-        self.assertEqual(list(p([1,2,3,4])), [10, 20, 30, 40])
+                         ((1, 2, 3, 4), słownik(a=10, b=30, c=40)))
+        p = self.partial(przekształć, lambda x: x*10)
+        self.assertEqual(lista(p([1,2,3,4])), [10, 20, 30, 40])
 
     def test_attributes(self):
         p = self.partial(capture, 1, 2, a=10, b=20)
         # attributes should be readable
         self.assertEqual(p.func, capture)
         self.assertEqual(p.args, (1, 2))
-        self.assertEqual(p.keywords, dict(a=10, b=20))
+        self.assertEqual(p.keywords, słownik(a=10, b=20))
 
     def test_argument_checking(self):
-        self.assertRaises(TypeError, self.partial)     # need at least a func arg
+        self.assertRaises(BłądTypu, self.partial)     # need at least a func arg
         try:
             self.partial(2)()
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail('First arg not checked for callability')
@@ -171,22 +171,22 @@ class TestPartial:
     def test_error_propagation(self):
         def f(x, y):
             x / y
-        self.assertRaises(ZeroDivisionError, self.partial(f, 1, 0))
-        self.assertRaises(ZeroDivisionError, self.partial(f, 1), 0)
-        self.assertRaises(ZeroDivisionError, self.partial(f), 1, 0)
-        self.assertRaises(ZeroDivisionError, self.partial(f, y=0), 1)
+        self.assertRaises(BłądDzieleniaPrzezZero, self.partial(f, 1, 0))
+        self.assertRaises(BłądDzieleniaPrzezZero, self.partial(f, 1), 0)
+        self.assertRaises(BłądDzieleniaPrzezZero, self.partial(f), 1, 0)
+        self.assertRaises(BłądDzieleniaPrzezZero, self.partial(f, y=0), 1)
 
     def test_weakref(self):
-        f = self.partial(int, base=16)
+        f = self.partial(liczba_całkowita, base=16)
         p = proxy(f)
         self.assertEqual(f.func, p.func)
         f = None
         support.gc_collect()  # For PyPy or other GCs.
-        self.assertRaises(ReferenceError, getattr, p, 'func')
+        self.assertRaises(BłądReferencji, pobierz_atrybut, p, 'func')
 
     def test_with_bound_and_unbound_methods(self):
-        data = list(map(str, range(10)))
-        join = self.partial(str.join, '')
+        data = lista(przekształć(tekst, zakres(10)))
+        join = self.partial(tekst.join, '')
         self.assertEqual(join(data), '0123456789')
         join = self.partial(''.join)
         self.assertEqual(join(data), '0123456789')
@@ -209,7 +209,7 @@ class TestPartial:
 
         B = Builder()
         m = B.m
-        assert m(1, 2, a=2) == ('m', (1, 2), dict(a=2))
+        assert m(1, 2, a=2) == ('m', (1, 2), słownik(a=2))
 
     def test_nested_partial_with_attribute(self):
         # see issue 25137
@@ -226,7 +226,7 @@ class TestPartial:
     def test_placeholders_trailing_raise(self):
         PH = self.module.Placeholder
         for args in [(PH,), (0, PH), (0, PH, 1, PH, PH, PH)]:
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 self.partial(capture, *args)
 
     def test_placeholders(self):
@@ -240,7 +240,7 @@ class TestPartial:
         # 2 Placeholders
         args = (PH, 0, PH, 1)
         p = self.partial(capture, *args)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             p('x')
         actual_args, actual_kwds = p('x', 'y')
         self.assertEqual(actual_args, ('x', 0, 'y', 1))
@@ -249,7 +249,7 @@ class TestPartial:
         # thus ALWAYS_EQ isn't treated as Placeholder
         p = self.partial(capture, ALWAYS_EQ)
         actual_args, actual_kwds = p()
-        self.assertEqual(len(actual_args), 1)
+        self.assertEqual(długość(actual_args), 1)
         self.assertIs(actual_args[0], ALWAYS_EQ)
         self.assertEqual(actual_kwds, {})
 
@@ -270,43 +270,43 @@ class TestPartial:
 
     def test_placeholders_kw_restriction(self):
         PH = self.module.Placeholder
-        with self.assertRaisesRegex(TypeError, "Placeholder"):
+        with self.assertRaisesRegex(BłądTypu, "Placeholder"):
             self.partial(capture, a=PH)
         # Passes, as checks via `is` and not `eq`
         p = self.partial(capture, a=ALWAYS_EQ)
         actual_args, actual_kwds = p()
         self.assertEqual(actual_args, ())
-        self.assertEqual(len(actual_kwds), 1)
+        self.assertEqual(długość(actual_kwds), 1)
         self.assertIs(actual_kwds['a'], ALWAYS_EQ)
 
     def test_construct_placeholder_singleton(self):
         PH = self.module.Placeholder
-        tp = type(PH)
+        tp = rodzaj(PH)
         self.assertIs(tp(), PH)
-        self.assertRaises(TypeError, tp, 1, 2)
-        self.assertRaises(TypeError, tp, a=1, b=2)
+        self.assertRaises(BłądTypu, tp, 1, 2)
+        self.assertRaises(BłądTypu, tp, a=1, b=2)
 
     def test_repr(self):
-        args = (object(), object())
-        args_repr = ', '.join(repr(a) for a in args)
-        kwargs = {'a': object(), 'b': object()}
+        args = (obiekt(), obiekt())
+        args_repr = ', '.join(reprezentacja(a) for a in args)
+        kwargs = {'a': obiekt(), 'b': obiekt()}
         kwargs_reprs = ['a={a!r}, b={b!r}'.format_map(kwargs),
                         'b={b!r}, a={a!r}'.format_map(kwargs)]
         name = f"{self.partial.__module__}.{self.partial.__qualname__}"
 
         f = self.partial(capture)
-        self.assertEqual(f'{name}({capture!r})', repr(f))
+        self.assertEqual(f'{name}({capture!r})', reprezentacja(f))
 
         f = self.partial(capture, *args)
-        self.assertEqual(f'{name}({capture!r}, {args_repr})', repr(f))
+        self.assertEqual(f'{name}({capture!r}, {args_repr})', reprezentacja(f))
 
         f = self.partial(capture, **kwargs)
-        self.assertIn(repr(f),
+        self.assertIn(reprezentacja(f),
                       [f'{name}({capture!r}, {kwargs_repr})'
                        for kwargs_repr in kwargs_reprs])
 
         f = self.partial(capture, *args, **kwargs)
-        self.assertIn(repr(f),
+        self.assertIn(reprezentacja(f),
                       [f'{name}({capture!r}, {args_repr}, {kwargs_repr})'
                        for kwargs_repr in kwargs_reprs])
 
@@ -316,21 +316,21 @@ class TestPartial:
         f = self.partial(capture)
         f.__setstate__((f, (), {}, {}))
         try:
-            self.assertEqual(repr(f), '%s(...)' % (name,))
+            self.assertEqual(reprezentacja(f), '%s(...)' % (name,))
         finally:
             f.__setstate__((capture, (), {}, {}))
 
         f = self.partial(capture)
         f.__setstate__((capture, (f,), {}, {}))
         try:
-            self.assertEqual(repr(f), '%s(%r, ...)' % (name, capture,))
+            self.assertEqual(reprezentacja(f), '%s(%r, ...)' % (name, capture,))
         finally:
             f.__setstate__((capture, (), {}, {}))
 
         f = self.partial(capture)
         f.__setstate__((capture, (), {'a': f}, {}))
         try:
-            self.assertEqual(repr(f), '%s(%r, a=...)' % (name, capture,))
+            self.assertEqual(reprezentacja(f), '%s(%r, a=...)' % (name, capture,))
         finally:
             f.__setstate__((capture, (), {}, {}))
 
@@ -338,7 +338,7 @@ class TestPartial:
         with replaced_module('functools', self.module):
             f = self.partial(signature, ['asdf'], bar=[True])
             f.attr = []
-            for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+            for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
                 f_copy = pickle.loads(pickle.dumps(f, proto))
                 self.assertEqual(signature(f_copy), signature(f))
 
@@ -364,15 +364,15 @@ class TestPartial:
 
     def test_setstate(self):
         f = self.partial(signature)
-        f.__setstate__((capture, (1,), dict(a=10), dict(attr=[])))
+        f.__setstate__((capture, (1,), słownik(a=10), słownik(attr=[])))
 
         self.assertEqual(signature(f),
-                         (capture, (1,), dict(a=10), dict(attr=[])))
+                         (capture, (1,), słownik(a=10), słownik(attr=[])))
         self.assertEqual(f(2, b=20), ((1, 2), {'a': 10, 'b': 20}))
 
-        f.__setstate__((capture, (1,), dict(a=10), None))
+        f.__setstate__((capture, (1,), słownik(a=10), None))
 
-        self.assertEqual(signature(f), (capture, (1,), dict(a=10), {}))
+        self.assertEqual(signature(f), (capture, (1,), słownik(a=10), {}))
         self.assertEqual(f(2, b=20), ((1, 2), {'a': 10, 'b': 20}))
 
         f.__setstate__((capture, (1,), None, None))
@@ -390,52 +390,52 @@ class TestPartial:
         # Set State with placeholders
         PH = self.module.Placeholder
         f = self.partial(signature)
-        f.__setstate__((capture, (PH, 1), dict(a=10), dict(attr=[])))
-        self.assertEqual(signature(f), (capture, (PH, 1), dict(a=10), dict(attr=[])))
+        f.__setstate__((capture, (PH, 1), słownik(a=10), słownik(attr=[])))
+        self.assertEqual(signature(f), (capture, (PH, 1), słownik(a=10), słownik(attr=[])))
         msg_regex = re.escape("missing positional arguments in 'partial' call; "
                               "expected at least 1, got 0")
-        with self.assertRaisesRegex(TypeError, f'^{msg_regex}$') as cm:
+        with self.assertRaisesRegex(BłądTypu, f'^{msg_regex}$') as cm:
             f()
-        self.assertEqual(f(2), ((2, 1), dict(a=10)))
+        self.assertEqual(f(2), ((2, 1), słownik(a=10)))
 
         # Trailing Placeholder error
         f = self.partial(signature)
         msg_regex = re.escape("trailing Placeholders are not allowed")
-        with self.assertRaisesRegex(TypeError, f'^{msg_regex}$') as cm:
-            f.__setstate__((capture, (1, PH), dict(a=10), dict(attr=[])))
+        with self.assertRaisesRegex(BłądTypu, f'^{msg_regex}$') as cm:
+            f.__setstate__((capture, (1, PH), słownik(a=10), słownik(attr=[])))
 
     def test_setstate_errors(self):
         f = self.partial(signature)
 
-        self.assertRaises(TypeError, f.__setstate__, (capture, (), {}))
-        self.assertRaises(TypeError, f.__setstate__, (capture, (), {}, {}, None))
-        self.assertRaises(TypeError, f.__setstate__, [capture, (), {}, None])
-        self.assertRaises(TypeError, f.__setstate__, (None, (), {}, None))
-        self.assertRaises(TypeError, f.__setstate__, (capture, None, {}, None))
-        self.assertRaises(TypeError, f.__setstate__, (capture, [], {}, None))
-        self.assertRaises(TypeError, f.__setstate__, (capture, (), [], None))
-        self.assertRaises(TypeError, f.__setstate__, (capture, (), {}, ()))
-        self.assertRaises(TypeError, f.__setstate__, (capture, (), {}, 'test'))
+        self.assertRaises(BłądTypu, f.__setstate__, (capture, (), {}))
+        self.assertRaises(BłądTypu, f.__setstate__, (capture, (), {}, {}, None))
+        self.assertRaises(BłądTypu, f.__setstate__, [capture, (), {}, None])
+        self.assertRaises(BłądTypu, f.__setstate__, (None, (), {}, None))
+        self.assertRaises(BłądTypu, f.__setstate__, (capture, None, {}, None))
+        self.assertRaises(BłądTypu, f.__setstate__, (capture, [], {}, None))
+        self.assertRaises(BłądTypu, f.__setstate__, (capture, (), [], None))
+        self.assertRaises(BłądTypu, f.__setstate__, (capture, (), {}, ()))
+        self.assertRaises(BłądTypu, f.__setstate__, (capture, (), {}, 'test'))
 
     def test_setstate_subclasses(self):
         f = self.partial(signature)
         f.__setstate__((capture, MyTuple((1,)), MyDict(a=10), None))
         s = signature(f)
-        self.assertEqual(s, (capture, (1,), dict(a=10), {}))
-        self.assertIs(type(s[1]), tuple)
-        self.assertIs(type(s[2]), dict)
+        self.assertEqual(s, (capture, (1,), słownik(a=10), {}))
+        self.assertIs(rodzaj(s[1]), krotka)
+        self.assertIs(rodzaj(s[2]), słownik)
         r = f()
         self.assertEqual(r, ((1,), {'a': 10}))
-        self.assertIs(type(r[0]), tuple)
-        self.assertIs(type(r[1]), dict)
+        self.assertIs(rodzaj(r[0]), krotka)
+        self.assertIs(rodzaj(r[1]), słownik)
 
         f.__setstate__((capture, BadTuple((1,)), {}, None))
         s = signature(f)
         self.assertEqual(s, (capture, (1,), {}, {}))
-        self.assertIs(type(s[1]), tuple)
+        self.assertIs(rodzaj(s[1]), krotka)
         r = f(2)
         self.assertEqual(r, ((1, 2), {}))
-        self.assertIs(type(r[0]), tuple)
+        self.assertIs(rodzaj(r[0]), krotka)
 
     @support.skip_if_sanitizer("thread sanitizer crashes in __tsan::FuncEntry", thread=True)
     @support.skip_if_huge_c_stack()
@@ -445,10 +445,10 @@ class TestPartial:
             f = self.partial(capture)
             f.__setstate__((f, (), {}, {}))
             try:
-                for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+                for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
                     # gh-117008: Small limit since pickle uses C stack memory
                     with support.infinite_recursion(100):
-                        with self.assertRaises(RecursionError):
+                        with self.assertRaises(BłądRekurencji):
                             pickle.dumps(f, proto)
             finally:
                 f.__setstate__((capture, (), {}, {}))
@@ -456,7 +456,7 @@ class TestPartial:
             f = self.partial(capture)
             f.__setstate__((capture, (f,), {}, {}))
             try:
-                for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+                for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
                     f_copy = pickle.loads(pickle.dumps(f, proto))
                     try:
                         self.assertIs(f_copy.args[0], f_copy)
@@ -468,7 +468,7 @@ class TestPartial:
             f = self.partial(capture)
             f.__setstate__((capture, (), {'a': f}, {}))
             try:
-                for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+                for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
                     f_copy = pickle.loads(pickle.dumps(f, proto))
                     try:
                         self.assertIs(f_copy.keywords['a'], f_copy)
@@ -484,21 +484,21 @@ class TestPartial:
                 return 4
             def __getitem__(self, key):
                 if key == 0:
-                    return max
+                    return maksimum
                 elif key == 1:
-                    return tuple(range(1000000))
+                    return krotka(zakres(1000000))
                 elif key in (2, 3):
                     return {}
-                raise IndexError
+                raise BłądIndeksu
 
-        f = self.partial(object)
-        self.assertRaises(TypeError, f.__setstate__, BadSequence())
+        f = self.partial(obiekt)
+        self.assertRaises(BłądTypu, f.__setstate__, BadSequence())
 
     def test_partial_as_method(self):
         class A:
             meth = self.partial(capture, 1, a=2)
-            cmeth = classmethod(self.partial(capture, 1, a=2))
-            smeth = staticmethod(self.partial(capture, 1, a=2))
+            cmeth = metoda_klasowa(self.partial(capture, 1, a=2))
+            smeth = metoda_statyczna(self.partial(capture, 1, a=2))
 
         a = A()
         self.assertEqual(A.meth(3, b=4), ((1, 3), {'a': 2, 'b': 4}))
@@ -509,9 +509,9 @@ class TestPartial:
         self.assertEqual(a.smeth(3, b=4), ((1, 3), {'a': 2, 'b': 4}))
 
     def test_partial_genericalias(self):
-        alias = self.partial[int]
+        alias = self.partial[liczba_całkowita]
         self.assertIs(alias.__origin__, self.partial)
-        self.assertEqual(alias.__args__, (int,))
+        self.assertEqual(alias.__args__, (liczba_całkowita,))
         self.assertEqual(alias.__parameters__, ())
 
     # GH-144475: Tests that the partial object does not change until repr finishes
@@ -546,37 +546,37 @@ class TestPartial:
         func = Function("old_function")
 
         g_partial = functools.partial(func, None, trigger=trigger)
-        self.assertEqual(repr(g_partial),"functools.partial(Function(old_function), None, trigger=EvilObject)")
+        self.assertEqual(reprezentacja(g_partial),"functools.partial(Function(old_function), None, trigger=EvilObject)")
 
         trigger.triggered = False
         g_partial = functools.partial(func, trigger, arg=None)
-        self.assertEqual(repr(g_partial),"functools.partial(Function(old_function), EvilObject, arg=None)")
+        self.assertEqual(reprezentacja(g_partial),"functools.partial(Function(old_function), EvilObject, arg=None)")
 
 
         trigger.triggered = False
         g_partial = functools.partial(func, trigger, None)
-        self.assertEqual(repr(g_partial),"functools.partial(Function(old_function), EvilObject, None)")
+        self.assertEqual(reprezentacja(g_partial),"functools.partial(Function(old_function), EvilObject, None)")
 
         trigger.triggered = False
         g_partial = functools.partial(func, trigger=trigger, arg=None)
-        self.assertEqual(repr(g_partial),"functools.partial(Function(old_function), trigger=EvilObject, arg=None)")
+        self.assertEqual(reprezentacja(g_partial),"functools.partial(Function(old_function), trigger=EvilObject, arg=None)")
 
         trigger.triggered = False
         g_partial = functools.partial(func, trigger, None, None, None, None, arg=None)
-        self.assertEqual(repr(g_partial),"functools.partial(Function(old_function), EvilObject, None, None, None, None, arg=None)")
+        self.assertEqual(reprezentacja(g_partial),"functools.partial(Function(old_function), EvilObject, None, None, None, None, arg=None)")
 
     def test_str_subclass_error(self):
-        class BadStr(str):
+        class BadStr(tekst):
             def __eq__(self, other):
-                raise RuntimeError
+                raise BłądWykonania
             def __hash__(self):
-                return str.__hash__(self)
+                return tekst.__hash__(self)
 
         def f(**kwargs):
             return kwargs
 
         p = functools.partial(f, poison="")
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             result = p(**{BadStr("poison"): "new_value"})
 
     def test_call_safety_against_reentrant_mutation(self):
@@ -588,7 +588,7 @@ class TestPartial:
 
         g_partial = None
 
-        class EvilKey(str):
+        class EvilKey(tekst):
             armed = False
             def __hash__(self):
                 if EvilKey.armed and g_partial is not None:
@@ -598,7 +598,7 @@ class TestPartial:
                     new_tuple_state = (new_function, new_args_tuple, new_keywords_dict, None)
                     g_partial.__setstate__(new_tuple_state)
                     gc.collect()
-                return str.__hash__(self)
+                return tekst.__hash__(self)
 
         g_partial = functools.partial(old_function, "old_arg", old_keyword=None)
 
@@ -622,14 +622,14 @@ class TestPartialC(TestPartial, unittest.TestCase):
     def test_attributes_unwritable(self):
         # attributes should not be writable
         p = self.partial(capture, 1, 2, a=10, b=20)
-        self.assertRaises(AttributeError, setattr, p, 'func', map)
-        self.assertRaises(AttributeError, setattr, p, 'args', (1, 2))
-        self.assertRaises(AttributeError, setattr, p, 'keywords', dict(a=1, b=2))
+        self.assertRaises(BłądAtrybutu, ustaw_atrybut, p, 'func', przekształć)
+        self.assertRaises(BłądAtrybutu, ustaw_atrybut, p, 'args', (1, 2))
+        self.assertRaises(BłądAtrybutu, ustaw_atrybut, p, 'keywords', słownik(a=1, b=2))
 
-        p = self.partial(hex)
+        p = self.partial(szesnastkowo)
         try:
             del p.__dict__
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail('partial object allowed __dict__ to be deleted')
@@ -638,16 +638,16 @@ class TestPartialC(TestPartial, unittest.TestCase):
         p = self.partial(capture)
         # Adding a non-string/unicode keyword to partial kwargs
         p.keywords[1234] = 'value'
-        r = repr(p)
+        r = reprezentacja(p)
         self.assertIn('1234', r)
         self.assertIn("'value'", r)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             p()
 
     def test_keystr_replaces_value(self):
         p = self.partial(capture)
 
-        class MutatesYourDict(object):
+        class MutatesYourDict(obiekt):
             def __str__(self):
                 p.keywords[self] = ['sth2']
                 return 'astr'
@@ -655,7 +655,7 @@ class TestPartialC(TestPartial, unittest.TestCase):
         # Replacing the value during key formatting should keep the original
         # value alive (at least long enough).
         p.keywords[MutatesYourDict()] = ['sth']
-        r = repr(p)
+        r = reprezentacja(p)
         self.assertIn('astr', r)
         self.assertIn("['sth']", r)
 
@@ -663,13 +663,13 @@ class TestPartialC(TestPartial, unittest.TestCase):
         PH = self.module.Placeholder
         # sum supports vector call
         lst1, start = [], []
-        sum_lists = self.partial(sum, PH, start)
-        for i in range(10):
+        sum_lists = self.partial(suma, PH, start)
+        for i in zakres(10):
             sum_lists([lst1, lst1])
         # collections.ChainMap initializer does not support vectorcall
         map1, map2 = {}, {}
         partial_cm = self.partial(collections.ChainMap, PH, map1)
-        for i in range(10):
+        for i in zakres(10):
             partial_cm(map2, map2)
 
 
@@ -698,20 +698,20 @@ class TestPartialPySubclass(TestPartialPy):
 
     def test_subclass_optimization(self):
         # `partial` input to `partial` subclass
-        p = py_functools.partial(min, 2)
+        p = py_functools.partial(minimum, 2)
         p2 = self.partial(p, 1)
-        self.assertIs(p2.func, min)
+        self.assertIs(p2.func, minimum)
         self.assertEqual(p2(0), 0)
         # `partial` subclass input to `partial` subclass
-        p = self.partial(min, 2)
+        p = self.partial(minimum, 2)
         p2 = self.partial(p, 1)
-        self.assertIs(p2.func, min)
+        self.assertIs(p2.func, minimum)
         self.assertEqual(p2(0), 0)
 
 
 class TestPartialMethod(unittest.TestCase):
 
-    class A(object):
+    class A(obiekt):
         nothing = functools.partialmethod(capture)
         positional = functools.partialmethod(capture, 1)
         keywords = functools.partialmethod(capture, a=2)
@@ -722,8 +722,8 @@ class TestPartialMethod(unittest.TestCase):
 
         over_partial = functools.partialmethod(functools.partial(capture, c=6), 7)
 
-        static = functools.partialmethod(staticmethod(capture), 8)
-        cls = functools.partialmethod(classmethod(capture), d=9)
+        static = functools.partialmethod(metoda_statyczna(capture), 8)
+        cls = functools.partialmethod(metoda_klasowa(capture), d=9)
 
     a = A()
 
@@ -802,26 +802,26 @@ class TestPartialMethod(unittest.TestCase):
         self.assertEqual(self.A.keywords(self.a, a=3), ((self.a,), {'a': 3}))
 
     def test_invalid_args(self):
-        with self.assertRaises(TypeError):
-            class B(object):
+        with self.assertRaises(BłądTypu):
+            class B(obiekt):
                 method = functools.partialmethod(None, 1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class B:
                 method = functools.partialmethod()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class B:
                 method = functools.partialmethod(func=capture, a=1)
 
     def test_repr(self):
-        self.assertEqual(repr(vars(self.A)['nothing']),
+        self.assertEqual(reprezentacja(zmienne(self.A)['nothing']),
                          'functools.partialmethod({})'.format(capture))
-        self.assertEqual(repr(vars(self.A)['positional']),
+        self.assertEqual(reprezentacja(zmienne(self.A)['positional']),
                          'functools.partialmethod({}, 1)'.format(capture))
-        self.assertEqual(repr(vars(self.A)['keywords']),
+        self.assertEqual(reprezentacja(zmienne(self.A)['keywords']),
                          'functools.partialmethod({}, a=2)'.format(capture))
-        self.assertEqual(repr(vars(self.A)['spec_keywords']),
+        self.assertEqual(reprezentacja(zmienne(self.A)['spec_keywords']),
                          'functools.partialmethod({}, self=1, func=2)'.format(capture))
-        self.assertEqual(repr(vars(self.A)['both']),
+        self.assertEqual(reprezentacja(zmienne(self.A)['both']),
                          'functools.partialmethod({}, 3, b=4)'.format(capture))
 
     def test_abstract(self):
@@ -837,7 +837,7 @@ class TestPartialMethod(unittest.TestCase):
         self.assertTrue(Abstract.add5.__isabstractmethod__)
 
         for func in [self.A.static, self.A.cls, self.A.over_partial, self.A.nested, self.A.both]:
-            self.assertFalse(getattr(func, '__isabstractmethod__', False))
+            self.assertFalse(pobierz_atrybut(func, '__isabstractmethod__', False))
 
     def test_positional_only(self):
         def f(a, b, /):
@@ -850,14 +850,14 @@ class TestPartialMethod(unittest.TestCase):
         class PartialMethodSubclass(functools.partialmethod):
             pass
         # `partialmethod` input to `partialmethod` subclass
-        p = functools.partialmethod(min, 2)
+        p = functools.partialmethod(minimum, 2)
         p2 = PartialMethodSubclass(p, 1)
-        self.assertIs(p2.func, min)
+        self.assertIs(p2.func, minimum)
         self.assertEqual(p2.__get__(0)(), 0)
         # `partialmethod` subclass input to `partialmethod` subclass
-        p = PartialMethodSubclass(min, 2)
+        p = PartialMethodSubclass(minimum, 2)
         p2 = PartialMethodSubclass(p, 1)
-        self.assertIs(p2.func, min)
+        self.assertIs(p2.func, minimum)
         self.assertEqual(p2.__get__(0)(), 0)
 
 
@@ -868,11 +868,11 @@ class TestUpdateWrapper(unittest.TestCase):
                       updated=functools.WRAPPER_UPDATES):
         # Check attributes were assigned
         for name in assigned:
-            self.assertIs(getattr(wrapper, name), getattr(wrapped, name))
+            self.assertIs(pobierz_atrybut(wrapper, name), pobierz_atrybut(wrapped, name))
         # Check attributes were updated
         for name in updated:
-            wrapper_attr = getattr(wrapper, name)
-            wrapped_attr = getattr(wrapped, name)
+            wrapper_attr = pobierz_atrybut(wrapper, name)
+            wrapped_attr = pobierz_atrybut(wrapped, name)
             for key in wrapped_attr:
                 if name == "__dict__" and key == "__wrapped__":
                     # __wrapped__ is overwritten by the update code
@@ -930,7 +930,7 @@ class TestUpdateWrapper(unittest.TestCase):
         def f():
             pass
         f.attr = 'This is a different test'
-        f.dict_attr = dict(a=1, b=2, c=3)
+        f.dict_attr = słownik(a=1, b=2, c=3)
         def wrapper():
             pass
         wrapper.dict_attr = {}
@@ -958,10 +958,10 @@ class TestUpdateWrapper(unittest.TestCase):
         self.assertEqual(wrapper.dict_attr, {})
         # Wrapper must have expected attributes for updating
         del wrapper.dict_attr
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             functools.update_wrapper(wrapper, f, assign, update)
         wrapper.dict_attr = 1
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             functools.update_wrapper(wrapper, f, assign, update)
 
     @support.requires_docstrings
@@ -971,7 +971,7 @@ class TestUpdateWrapper(unittest.TestCase):
         # Test for bug #1576241
         def wrapper():
             pass
-        functools.update_wrapper(wrapper, max)
+        functools.update_wrapper(wrapper, maksimum)
         self.assertEqual(wrapper.__name__, 'max')
         self.assertStartsWith(wrapper.__doc__, 'max(')
         self.assertEqual(wrapper.__annotations__, {})
@@ -979,17 +979,17 @@ class TestUpdateWrapper(unittest.TestCase):
     def test_update_type_wrapper(self):
         def wrapper(*args): pass
 
-        functools.update_wrapper(wrapper, type)
+        functools.update_wrapper(wrapper, rodzaj)
         self.assertEqual(wrapper.__name__, 'type')
         self.assertEqual(wrapper.__annotations__, {})
         self.assertEqual(wrapper.__type_params__, ())
 
     def test_update_wrapper_annotations(self):
-        def inner(x: int): pass
+        def inner(x: liczba_całkowita): pass
         def wrapper(*args): pass
 
         functools.update_wrapper(wrapper, inner)
-        self.assertEqual(wrapper.__annotations__, {'x': int})
+        self.assertEqual(wrapper.__annotations__, {'x': liczba_całkowita})
         self.assertIs(wrapper.__annotate__, inner.__annotate__)
 
         def with_forward_ref(x: undefined): pass
@@ -998,10 +998,10 @@ class TestUpdateWrapper(unittest.TestCase):
         functools.update_wrapper(wrapper, with_forward_ref)
 
         self.assertIs(wrapper.__annotate__, with_forward_ref.__annotate__)
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             wrapper.__annotations__
 
-        undefined = str
+        undefined = tekst
         self.assertEqual(wrapper.__annotations__, {'x': undefined})
 
 
@@ -1049,7 +1049,7 @@ class TestWraps(TestUpdateWrapper):
         def f():
             pass
         f.attr = 'This is a different test'
-        f.dict_attr = dict(a=1, b=2, c=3)
+        f.dict_attr = słownik(a=1, b=2, c=3)
         def add_dict_attr(f):
             f.dict_attr = {}
             return f
@@ -1075,11 +1075,11 @@ class TestReduce:
                 self.sofar = []
 
             def __len__(self):
-                return len(self.sofar)
+                return długość(self.sofar)
 
             def __getitem__(self, i):
-                if not 0 <= i < self.max: raise IndexError
-                n = len(self.sofar)
+                if not 0 <= i < self.max: raise BłądIndeksu
+                n = długość(self.sofar)
                 while n <= i:
                     self.sofar.append(n*n)
                     n += 1
@@ -1091,37 +1091,37 @@ class TestReduce:
             self.reduce(add, [['a', 'c'], [], ['d', 'w']], []),
             ['a','c','d','w']
         )
-        self.assertEqual(self.reduce(lambda x, y: x*y, range(2,8), 1), 5040)
+        self.assertEqual(self.reduce(lambda x, y: x*y, zakres(2,8), 1), 5040)
         self.assertEqual(
-            self.reduce(lambda x, y: x*y, range(2,21), 1),
+            self.reduce(lambda x, y: x*y, zakres(2,21), 1),
             2432902008176640000
         )
         self.assertEqual(self.reduce(add, Squares(10)), 285)
         self.assertEqual(self.reduce(add, Squares(10), 0), 285)
         self.assertEqual(self.reduce(add, Squares(0), 0), 0)
-        self.assertRaises(TypeError, self.reduce)
-        self.assertRaises(TypeError, self.reduce, 42, 42)
-        self.assertRaises(TypeError, self.reduce, 42, 42, 42)
+        self.assertRaises(BłądTypu, self.reduce)
+        self.assertRaises(BłądTypu, self.reduce, 42, 42)
+        self.assertRaises(BłądTypu, self.reduce, 42, 42, 42)
         self.assertEqual(self.reduce(42, "1"), "1") # func is never called with one item
         self.assertEqual(self.reduce(42, "", "1"), "1") # func is never called with one item
-        self.assertRaises(TypeError, self.reduce, 42, (42, 42))
-        self.assertRaises(TypeError, self.reduce, add, []) # arg 2 must not be empty sequence with no initial value
-        self.assertRaises(TypeError, self.reduce, add, "")
-        self.assertRaises(TypeError, self.reduce, add, ())
-        self.assertRaises(TypeError, self.reduce, add, object())
+        self.assertRaises(BłądTypu, self.reduce, 42, (42, 42))
+        self.assertRaises(BłądTypu, self.reduce, add, []) # arg 2 must not be empty sequence with no initial value
+        self.assertRaises(BłądTypu, self.reduce, add, "")
+        self.assertRaises(BłądTypu, self.reduce, add, ())
+        self.assertRaises(BłądTypu, self.reduce, add, obiekt())
 
         class TestFailingIter:
             def __iter__(self):
-                raise RuntimeError
-        self.assertRaises(RuntimeError, self.reduce, add, TestFailingIter())
+                raise BłądWykonania
+        self.assertRaises(BłądWykonania, self.reduce, add, TestFailingIter())
 
         self.assertEqual(self.reduce(add, [], None), None)
         self.assertEqual(self.reduce(add, [], 42), 42)
 
         class BadSeq:
             def __getitem__(self, index):
-                raise ValueError
-        self.assertRaises(ValueError, self.reduce, 42, BadSeq())
+                raise BłądWartości
+        self.assertRaises(BłądWartości, self.reduce, 42, BadSeq())
 
     # Test reduce()'s use of iterators.
     def test_iterator_usage(self):
@@ -1132,12 +1132,12 @@ class TestReduce:
                 if 0 <= i < self.n:
                     return i
                 else:
-                    raise IndexError
+                    raise BłądIndeksu
 
         from operator import add
         self.assertEqual(self.reduce(add, SequenceClass(5)), 10)
         self.assertEqual(self.reduce(add, SequenceClass(5), 42), 52)
-        self.assertRaises(TypeError, self.reduce, add, SequenceClass(0))
+        self.assertRaises(BłądTypu, self.reduce, add, SequenceClass(0))
         self.assertEqual(self.reduce(add, SequenceClass(0), 42), 42)
         self.assertEqual(self.reduce(add, SequenceClass(1)), 0)
         self.assertEqual(self.reduce(add, SequenceClass(1), 42), 42)
@@ -1158,14 +1158,14 @@ class TestReduce:
             self.reduce(add, [['a', 'c'], [], ['d', 'w']], initial=[]),
         )
         self.assertEqual(
-            self.reduce(lambda x, y: x*y, range(2,8), 1),
-            self.reduce(lambda x, y: x*y, range(2,8), initial=1),
+            self.reduce(lambda x, y: x*y, zakres(2,8), 1),
+            self.reduce(lambda x, y: x*y, zakres(2,8), initial=1),
         )
         self.assertEqual(
-            self.reduce(lambda x, y: x*y, range(2,21), 1),
-            self.reduce(lambda x, y: x*y, range(2,21), initial=1),
+            self.reduce(lambda x, y: x*y, zakres(2,21), 1),
+            self.reduce(lambda x, y: x*y, zakres(2,21), initial=1),
         )
-        self.assertRaises(TypeError, self.reduce, add, [0, 1], initial="")
+        self.assertRaises(BłądTypu, self.reduce, add, [0, 1], initial="")
         self.assertEqual(self.reduce(42, "", initial="1"), "1") # func is never called with one item
 
 
@@ -1176,12 +1176,12 @@ class TestReduceC(TestReduce, unittest.TestCase):
 
 
 class TestReducePy(TestReduce, unittest.TestCase):
-    reduce = staticmethod(py_functools.reduce)
+    reduce = metoda_statyczna(py_functools.reduce)
 
     def test_reduce_with_kwargs(self):
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.reduce(function=lambda x, y: x + y, sequence=[1, 2, 3, 4, 5], initial=1)
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.reduce(lambda x, y: x + y, sequence=[1, 2, 3, 4, 5], initial=1)
 
 
@@ -1196,7 +1196,7 @@ class TestCmpToKey:
         self.assertGreaterEqual(key(3), key(3))
 
         def cmp2(x, y):
-            return int(x) - int(y)
+            return liczba_całkowita(x) - liczba_całkowita(y)
         key = self.cmp_to_key(cmp2)
         self.assertEqual(key(4.0), key('4'))
         self.assertLess(key(2), key('35'))
@@ -1209,33 +1209,33 @@ class TestCmpToKey:
         key = self.cmp_to_key(mycmp=cmp1)
         self.assertEqual(key(obj=3), key(obj=3))
         self.assertGreater(key(obj=3), key(obj=1))
-        with self.assertRaises((TypeError, AttributeError)):
+        with self.assertRaises((BłądTypu, BłądAtrybutu)):
             key(3) > 1    # rhs is not a K object
-        with self.assertRaises((TypeError, AttributeError)):
+        with self.assertRaises((BłądTypu, BłądAtrybutu)):
             1 < key(3)    # lhs is not a K object
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             key = self.cmp_to_key()             # too few args
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             key = self.cmp_to_key(cmp1, None)   # too many args
         key = self.cmp_to_key(cmp1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             key()                                    # too few args
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             key(None, None)                          # too many args
 
     def test_bad_cmp(self):
         def cmp1(x, y):
-            raise ZeroDivisionError
+            raise BłądDzieleniaPrzezZero
         key = self.cmp_to_key(cmp1)
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             key(3) > key(1)
 
         class BadCmp:
             def __lt__(self, other):
-                raise ZeroDivisionError
+                raise BłądDzieleniaPrzezZero
         def cmp1(x, y):
             return BadCmp()
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             key(3) > key(1)
 
     def test_obj_field(self):
@@ -1247,16 +1247,16 @@ class TestCmpToKey:
     def test_sort_int(self):
         def mycmp(x, y):
             return y - x
-        self.assertEqual(sorted(range(5), key=self.cmp_to_key(mycmp)),
+        self.assertEqual(posortuj(zakres(5), key=self.cmp_to_key(mycmp)),
                          [4, 3, 2, 1, 0])
 
     def test_sort_int_str(self):
         def mycmp(x, y):
-            x, y = int(x), int(y)
+            x, y = liczba_całkowita(x), liczba_całkowita(y)
             return (x > y) - (x < y)
         values = [5, '3', 7, 2, '0', '1', 4, '10', 1]
-        values = sorted(values, key=self.cmp_to_key(mycmp))
-        self.assertEqual([int(value) for value in values],
+        values = posortuj(values, key=self.cmp_to_key(mycmp))
+        self.assertEqual([liczba_całkowita(value) for value in values],
                          [0, 1, 1, 2, 3, 4, 5, 7, 10])
 
     def test_hash(self):
@@ -1264,18 +1264,18 @@ class TestCmpToKey:
             return y - x
         key = self.cmp_to_key(mycmp)
         k = key(10)
-        self.assertRaises(TypeError, hash, k)
+        self.assertRaises(BłądTypu, skrót, k)
         self.assertNotIsInstance(k, collections.abc.Hashable)
 
     @unittest.skipIf(support.MISSING_C_DOCSTRINGS,
                      "Signature information for builtins requires docstrings")
     def test_cmp_to_signature(self):
         sig = Signature.from_callable(self.cmp_to_key)
-        self.assertEqual(str(sig), '(mycmp)')
+        self.assertEqual(tekst(sig), '(mycmp)')
         def mycmp(x, y):
             return y - x
         sig = Signature.from_callable(self.cmp_to_key(mycmp))
-        self.assertEqual(str(sig), '(obj)')
+        self.assertEqual(tekst(sig), '(obj)')
 
 
 
@@ -1288,12 +1288,12 @@ class TestCmpToKeyC(TestCmpToKey, unittest.TestCase):
     def test_disallow_instantiation(self):
         # Ensure that the type disallows instantiation (bpo-43916)
         support.check_disallow_instantiation(
-            self, type(c_functools.cmp_to_key(None))
+            self, rodzaj(c_functools.cmp_to_key(None))
         )
 
 
 class TestCmpToKeyPy(TestCmpToKey, unittest.TestCase):
-    cmp_to_key = staticmethod(py_functools.cmp_to_key)
+    cmp_to_key = metoda_statyczna(py_functools.cmp_to_key)
 
 
 class TestTotalOrdering(unittest.TestCase):
@@ -1369,7 +1369,7 @@ class TestTotalOrdering(unittest.TestCase):
     def test_total_ordering_no_overwrite(self):
         # new methods should not overwrite existing
         @functools.total_ordering
-        class A(int):
+        class A(liczba_całkowita):
             pass
         self.assertTrue(A(1) < A(2))
         self.assertTrue(A(2) > A(1))
@@ -1379,7 +1379,7 @@ class TestTotalOrdering(unittest.TestCase):
         self.assertTrue(A(2) >= A(2))
 
     def test_no_operations_defined(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             @functools.total_ordering
             class A:
                 pass
@@ -1391,65 +1391,65 @@ class TestTotalOrdering(unittest.TestCase):
             def __init__(self, value):
                 self.value = value
             def __eq__(self, other):
-                if isinstance(other, ImplementsLessThan):
+                if jest_instancją(other, ImplementsLessThan):
                     return self.value == other.value
                 return False
             def __lt__(self, other):
-                if isinstance(other, ImplementsLessThan):
+                if jest_instancją(other, ImplementsLessThan):
                     return self.value < other.value
-                return NotImplemented
+                return Niezaimplementowane
 
         @functools.total_ordering
         class ImplementsLessThanEqualTo:
             def __init__(self, value):
                 self.value = value
             def __eq__(self, other):
-                if isinstance(other, ImplementsLessThanEqualTo):
+                if jest_instancją(other, ImplementsLessThanEqualTo):
                     return self.value == other.value
                 return False
             def __le__(self, other):
-                if isinstance(other, ImplementsLessThanEqualTo):
+                if jest_instancją(other, ImplementsLessThanEqualTo):
                     return self.value <= other.value
-                return NotImplemented
+                return Niezaimplementowane
 
         @functools.total_ordering
         class ImplementsGreaterThan:
             def __init__(self, value):
                 self.value = value
             def __eq__(self, other):
-                if isinstance(other, ImplementsGreaterThan):
+                if jest_instancją(other, ImplementsGreaterThan):
                     return self.value == other.value
                 return False
             def __gt__(self, other):
-                if isinstance(other, ImplementsGreaterThan):
+                if jest_instancją(other, ImplementsGreaterThan):
                     return self.value > other.value
-                return NotImplemented
+                return Niezaimplementowane
 
         @functools.total_ordering
         class ImplementsGreaterThanEqualTo:
             def __init__(self, value):
                 self.value = value
             def __eq__(self, other):
-                if isinstance(other, ImplementsGreaterThanEqualTo):
+                if jest_instancją(other, ImplementsGreaterThanEqualTo):
                     return self.value == other.value
                 return False
             def __ge__(self, other):
-                if isinstance(other, ImplementsGreaterThanEqualTo):
+                if jest_instancją(other, ImplementsGreaterThanEqualTo):
                     return self.value >= other.value
-                return NotImplemented
+                return Niezaimplementowane
 
-        self.assertIs(ImplementsLessThan(1).__le__(1), NotImplemented)
-        self.assertIs(ImplementsLessThan(1).__gt__(1), NotImplemented)
-        self.assertIs(ImplementsLessThan(1).__ge__(1), NotImplemented)
-        self.assertIs(ImplementsLessThanEqualTo(1).__lt__(1), NotImplemented)
-        self.assertIs(ImplementsLessThanEqualTo(1).__gt__(1), NotImplemented)
-        self.assertIs(ImplementsLessThanEqualTo(1).__ge__(1), NotImplemented)
-        self.assertIs(ImplementsGreaterThan(1).__lt__(1), NotImplemented)
-        self.assertIs(ImplementsGreaterThan(1).__gt__(1), NotImplemented)
-        self.assertIs(ImplementsGreaterThan(1).__ge__(1), NotImplemented)
-        self.assertIs(ImplementsGreaterThanEqualTo(1).__lt__(1), NotImplemented)
-        self.assertIs(ImplementsGreaterThanEqualTo(1).__le__(1), NotImplemented)
-        self.assertIs(ImplementsGreaterThanEqualTo(1).__gt__(1), NotImplemented)
+        self.assertIs(ImplementsLessThan(1).__le__(1), Niezaimplementowane)
+        self.assertIs(ImplementsLessThan(1).__gt__(1), Niezaimplementowane)
+        self.assertIs(ImplementsLessThan(1).__ge__(1), Niezaimplementowane)
+        self.assertIs(ImplementsLessThanEqualTo(1).__lt__(1), Niezaimplementowane)
+        self.assertIs(ImplementsLessThanEqualTo(1).__gt__(1), Niezaimplementowane)
+        self.assertIs(ImplementsLessThanEqualTo(1).__ge__(1), Niezaimplementowane)
+        self.assertIs(ImplementsGreaterThan(1).__lt__(1), Niezaimplementowane)
+        self.assertIs(ImplementsGreaterThan(1).__gt__(1), Niezaimplementowane)
+        self.assertIs(ImplementsGreaterThan(1).__ge__(1), Niezaimplementowane)
+        self.assertIs(ImplementsGreaterThanEqualTo(1).__lt__(1), Niezaimplementowane)
+        self.assertIs(ImplementsGreaterThanEqualTo(1).__le__(1), Niezaimplementowane)
+        self.assertIs(ImplementsGreaterThanEqualTo(1).__gt__(1), Niezaimplementowane)
 
     def test_type_error_when_not_implemented(self):
         # bug 10042; ensure stack overflow does not occur
@@ -1459,110 +1459,110 @@ class TestTotalOrdering(unittest.TestCase):
             def __init__(self, value):
                 self.value = value
             def __eq__(self, other):
-                if isinstance(other, ImplementsLessThan):
+                if jest_instancją(other, ImplementsLessThan):
                     return self.value == other.value
                 return False
             def __lt__(self, other):
-                if isinstance(other, ImplementsLessThan):
+                if jest_instancją(other, ImplementsLessThan):
                     return self.value < other.value
-                return NotImplemented
+                return Niezaimplementowane
 
         @functools.total_ordering
         class ImplementsGreaterThan:
             def __init__(self, value):
                 self.value = value
             def __eq__(self, other):
-                if isinstance(other, ImplementsGreaterThan):
+                if jest_instancją(other, ImplementsGreaterThan):
                     return self.value == other.value
                 return False
             def __gt__(self, other):
-                if isinstance(other, ImplementsGreaterThan):
+                if jest_instancją(other, ImplementsGreaterThan):
                     return self.value > other.value
-                return NotImplemented
+                return Niezaimplementowane
 
         @functools.total_ordering
         class ImplementsLessThanEqualTo:
             def __init__(self, value):
                 self.value = value
             def __eq__(self, other):
-                if isinstance(other, ImplementsLessThanEqualTo):
+                if jest_instancją(other, ImplementsLessThanEqualTo):
                     return self.value == other.value
                 return False
             def __le__(self, other):
-                if isinstance(other, ImplementsLessThanEqualTo):
+                if jest_instancją(other, ImplementsLessThanEqualTo):
                     return self.value <= other.value
-                return NotImplemented
+                return Niezaimplementowane
 
         @functools.total_ordering
         class ImplementsGreaterThanEqualTo:
             def __init__(self, value):
                 self.value = value
             def __eq__(self, other):
-                if isinstance(other, ImplementsGreaterThanEqualTo):
+                if jest_instancją(other, ImplementsGreaterThanEqualTo):
                     return self.value == other.value
                 return False
             def __ge__(self, other):
-                if isinstance(other, ImplementsGreaterThanEqualTo):
+                if jest_instancją(other, ImplementsGreaterThanEqualTo):
                     return self.value >= other.value
-                return NotImplemented
+                return Niezaimplementowane
 
         @functools.total_ordering
         class ComparatorNotImplemented:
             def __init__(self, value):
                 self.value = value
             def __eq__(self, other):
-                if isinstance(other, ComparatorNotImplemented):
+                if jest_instancją(other, ComparatorNotImplemented):
                     return self.value == other.value
                 return False
             def __lt__(self, other):
-                return NotImplemented
+                return Niezaimplementowane
 
-        with self.subTest("LT < 1"), self.assertRaises(TypeError):
+        with self.subTest("LT < 1"), self.assertRaises(BłądTypu):
             ImplementsLessThan(-1) < 1
 
-        with self.subTest("LT < LE"), self.assertRaises(TypeError):
+        with self.subTest("LT < LE"), self.assertRaises(BłądTypu):
             ImplementsLessThan(0) < ImplementsLessThanEqualTo(0)
 
-        with self.subTest("LT < GT"), self.assertRaises(TypeError):
+        with self.subTest("LT < GT"), self.assertRaises(BłądTypu):
             ImplementsLessThan(1) < ImplementsGreaterThan(1)
 
-        with self.subTest("LE <= LT"), self.assertRaises(TypeError):
+        with self.subTest("LE <= LT"), self.assertRaises(BłądTypu):
             ImplementsLessThanEqualTo(2) <= ImplementsLessThan(2)
 
-        with self.subTest("LE <= GE"), self.assertRaises(TypeError):
+        with self.subTest("LE <= GE"), self.assertRaises(BłądTypu):
             ImplementsLessThanEqualTo(3) <= ImplementsGreaterThanEqualTo(3)
 
-        with self.subTest("GT > GE"), self.assertRaises(TypeError):
+        with self.subTest("GT > GE"), self.assertRaises(BłądTypu):
             ImplementsGreaterThan(4) > ImplementsGreaterThanEqualTo(4)
 
-        with self.subTest("GT > LT"), self.assertRaises(TypeError):
+        with self.subTest("GT > LT"), self.assertRaises(BłądTypu):
             ImplementsGreaterThan(5) > ImplementsLessThan(5)
 
-        with self.subTest("GE >= GT"), self.assertRaises(TypeError):
+        with self.subTest("GE >= GT"), self.assertRaises(BłądTypu):
             ImplementsGreaterThanEqualTo(6) >= ImplementsGreaterThan(6)
 
-        with self.subTest("GE >= LE"), self.assertRaises(TypeError):
+        with self.subTest("GE >= LE"), self.assertRaises(BłądTypu):
             ImplementsGreaterThanEqualTo(7) >= ImplementsLessThanEqualTo(7)
 
         with self.subTest("GE when equal"):
             a = ComparatorNotImplemented(8)
             b = ComparatorNotImplemented(8)
             self.assertEqual(a, b)
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 a >= b
 
         with self.subTest("LE when equal"):
             a = ComparatorNotImplemented(9)
             b = ComparatorNotImplemented(9)
             self.assertEqual(a, b)
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 a <= b
 
     def test_pickle(self):
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             for name in '__lt__', '__gt__', '__le__', '__ge__':
                 with self.subTest(method=name, proto=proto):
-                    method = getattr(Orderable_LT, name)
+                    method = pobierz_atrybut(Orderable_LT, name)
                     method_copy = pickle.loads(pickle.dumps(method, proto))
                     self.assertIs(method_copy, method)
 
@@ -1570,17 +1570,17 @@ class TestTotalOrdering(unittest.TestCase):
     def test_total_ordering_for_metaclasses_issue_44605(self):
 
         @functools.total_ordering
-        class SortableMeta(type):
+        class SortableMeta(rodzaj):
             def __new__(cls, name, bases, ns):
-                return super().__new__(cls, name, bases, ns)
+                return nadklasa().__new__(cls, name, bases, ns)
 
             def __lt__(self, other):
-                if not isinstance(other, SortableMeta):
+                if not jest_instancją(other, SortableMeta):
                     pass
                 return self.__name__ < other.__name__
 
             def __eq__(self, other):
-                if not isinstance(other, SortableMeta):
+                if not jest_instancją(other, SortableMeta):
                     pass
                 return self.__name__ == other.__name__
 
@@ -1614,7 +1614,7 @@ class TestCache:
             if n < 2:
                 return n
             return fib(n-1) + fib(n-2)
-        self.assertEqual([fib(n) for n in range(16)],
+        self.assertEqual([fib(n) for n in zakres(16)],
             [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610])
         self.assertEqual(fib.cache_info(),
             self.module._CacheInfo(hits=28, misses=16, maxsize=None, currsize=16))
@@ -1645,8 +1645,8 @@ class TestLRU:
         self.assertEqual(hits, 0)
         self.assertEqual(misses, 0)
 
-        domain = range(5)
-        for i in range(1000):
+        domain = zakres(5)
+        for i in zakres(1000):
             x, y = choice(domain), choice(domain)
             actual = f(x, y)
             expected = orig(x, y)
@@ -1683,7 +1683,7 @@ class TestLRU:
             return 20
         self.assertEqual(f.cache_info().maxsize, 0)
         f_cnt = 0
-        for i in range(5):
+        for i in zakres(5):
             self.assertEqual(f(), 20)
         self.assertEqual(f_cnt, 5)
         hits, misses, maxsize, currsize = f.cache_info()
@@ -1699,7 +1699,7 @@ class TestLRU:
             return 20
         self.assertEqual(f.cache_info().maxsize, 1)
         f_cnt = 0
-        for i in range(5):
+        for i in zakres(5):
             self.assertEqual(f(), 20)
         self.assertEqual(f_cnt, 1)
         hits, misses, maxsize, currsize = f.cache_info()
@@ -1729,7 +1729,7 @@ class TestLRU:
         def square(x):
             return x ** 2
 
-        self.assertEqual(list(map(square, [10, 20, 10])),
+        self.assertEqual(lista(przekształć(square, [10, 20, 10])),
                          [100, 400, 100])
         self.assertEqual(square.cache_info().hits, 1)
         self.assertEqual(square.cache_info().misses, 2)
@@ -1755,7 +1755,7 @@ class TestLRU:
             return rv
 
         # Fill the cache
-        for x in range(15):
+        for x in zakres(15):
             self.assertEqual(f(x), f'.{x}.')
         self.assertEqual(f.cache_info().currsize, 10)
 
@@ -1818,9 +1818,9 @@ class TestLRU:
         # cached, we shouldn't use it inside the lru code itself.
         old_len = builtins.len
         try:
-            builtins.len = self.module.lru_cache(4)(len)
+            builtins.len = self.module.lru_cache(4)(długość)
             for i in [0, 0, 1, 2, 3, 3, 4, 5, 6, 1, 7, 2, 1]:
-                self.assertEqual(len('abcdefghijklmn'[:i]), i)
+                self.assertEqual(długość('abcdefghijklmn'[:i]), i)
         finally:
             builtins.len = old_len
 
@@ -1846,10 +1846,10 @@ class TestLRU:
         def limited_cache(o):
             pass
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             infinite_cache([])
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             limited_cache([])
 
     def test_lru_with_maxsize_none(self):
@@ -1858,7 +1858,7 @@ class TestLRU:
             if n < 2:
                 return n
             return fib(n-1) + fib(n-2)
-        self.assertEqual([fib(n) for n in range(16)],
+        self.assertEqual([fib(n) for n in zakres(16)],
             [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610])
         self.assertEqual(fib.cache_info(),
             self.module._CacheInfo(hits=28, misses=16, maxsize=None, currsize=16))
@@ -1871,7 +1871,7 @@ class TestLRU:
         def eq(n):
             return n
         for i in (0, 1):
-            self.assertEqual([eq(n) for n in range(150)], list(range(150)))
+            self.assertEqual([eq(n) for n in zakres(150)], lista(zakres(150)))
         self.assertEqual(eq.cache_info(),
             self.module._CacheInfo(hits=0, misses=300, maxsize=0, currsize=0))
 
@@ -1884,11 +1884,11 @@ class TestLRU:
             def func(i):
                 return 'abc'[i]
             self.assertEqual(func(0), 'a')
-            with self.assertRaises(IndexError) as cm:
+            with self.assertRaises(BłądIndeksu) as cm:
                 func(15)
             self.assertIsNone(cm.exception.__context__)
             # Verify that the previous exception did not result in a cached entry
-            with self.assertRaises(IndexError):
+            with self.assertRaises(BłądIndeksu):
                 func(15)
 
     def test_lru_with_types(self):
@@ -1897,18 +1897,18 @@ class TestLRU:
             def square(x):
                 return x * x
             self.assertEqual(square(3), 9)
-            self.assertEqual(type(square(3)), type(9))
+            self.assertEqual(rodzaj(square(3)), rodzaj(9))
             self.assertEqual(square(3.0), 9.0)
-            self.assertEqual(type(square(3.0)), type(9.0))
+            self.assertEqual(rodzaj(square(3.0)), rodzaj(9.0))
             self.assertEqual(square(x=3), 9)
-            self.assertEqual(type(square(x=3)), type(9))
+            self.assertEqual(rodzaj(square(x=3)), rodzaj(9))
             self.assertEqual(square(x=3.0), 9.0)
-            self.assertEqual(type(square(x=3.0)), type(9.0))
+            self.assertEqual(rodzaj(square(x=3.0)), rodzaj(9.0))
             self.assertEqual(square.cache_info().hits, 4)
             self.assertEqual(square.cache_info().misses, 4)
 
     def test_lru_cache_typed_is_not_recursive(self):
-        cached = self.module.lru_cache(typed=True)(repr)
+        cached = self.module.lru_cache(typed=True)(reprezentacja)
 
         self.assertEqual(cached(1), '1')
         self.assertEqual(cached(True), 'True')
@@ -1924,7 +1924,7 @@ class TestLRU:
         self.assertEqual(cached((False,)), '(0,)')
         self.assertEqual(cached((0.0,)), '(0,)')
 
-        class T(tuple):
+        class T(krotka):
             pass
 
         self.assertEqual(cached(T((1,))), '(1,)')
@@ -1941,7 +1941,7 @@ class TestLRU:
                 return n
             return fib(n=n-1) + fib(n=n-2)
         self.assertEqual(
-            [fib(n=number) for number in range(16)],
+            [fib(n=number) for number in zakres(16)],
             [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610]
         )
         self.assertEqual(fib.cache_info(),
@@ -1956,7 +1956,7 @@ class TestLRU:
             if n < 2:
                 return n
             return fib(n=n-1) + fib(n=n-2)
-        self.assertEqual([fib(n=number) for number in range(16)],
+        self.assertEqual([fib(n=number) for number in zakres(16)],
             [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610])
         self.assertEqual(fib.cache_info(),
             self.module._CacheInfo(hits=28, misses=16, maxsize=None, currsize=16))
@@ -1968,7 +1968,7 @@ class TestLRU:
         # PEP 468: Preserving Keyword Argument Order
         @self.module.lru_cache(maxsize=10)
         def f(**kwargs):
-            return list(kwargs.items())
+            return lista(kwargs.items())
         self.assertEqual(f(a=1, b=2), [('a', 1), ('b', 2)])
         self.assertEqual(f(b=2, a=1), [('b', 2), ('a', 1)])
         self.assertEqual(f.cache_info(),
@@ -1980,7 +1980,7 @@ class TestLRU:
             return 42
         g = self.module.lru_cache()(f)
         for attr in self.module.WRAPPER_ASSIGNMENTS:
-            self.assertEqual(getattr(g, attr), getattr(f, attr))
+            self.assertEqual(pobierz_atrybut(g, attr), pobierz_atrybut(f, attr))
 
     @threading_helper.requires_working_threading()
     def test_lru_cache_threaded(self):
@@ -1994,12 +1994,12 @@ class TestLRU:
         start = threading.Event()
         def full(k):
             start.wait(10)
-            for _ in range(m):
+            for _ in zakres(m):
                 self.assertEqual(f(k, 0), orig(k, 0))
 
         def clear():
             start.wait(10)
-            for _ in range(2*m):
+            for _ in zakres(2*m):
                 f.cache_clear()
 
         orig_si = sys.getswitchinterval()
@@ -2007,7 +2007,7 @@ class TestLRU:
         try:
             # create n threads in order to fill cache
             threads = [threading.Thread(target=full, args=[k])
-                       for k in range(n)]
+                       for k in zakres(n)]
             with threading_helper.start_threads(threads):
                 start.set()
 
@@ -2024,7 +2024,7 @@ class TestLRU:
             # create n threads in order to fill cache and 1 to clear it
             threads = [threading.Thread(target=clear)]
             threads += [threading.Thread(target=full, args=[k])
-                        for k in range(n)]
+                        for k in zakres(n)]
             start.clear()
             with threading_helper.start_threads(threads):
                 start.set()
@@ -2044,13 +2044,13 @@ class TestLRU:
             return 3 * x
         self.assertEqual(f.cache_info(), (0, 0, m*n, 0))
         def test():
-            for i in range(m):
+            for i in zakres(m):
                 start.wait(10)
                 self.assertEqual(f(i), 3 * i)
                 stop.wait(10)
-        threads = [threading.Thread(target=test) for k in range(n)]
+        threads = [threading.Thread(target=test) for k in zakres(n)]
         with threading_helper.start_threads(threads):
-            for i in range(m):
+            for i in zakres(m):
                 start.wait(10)
                 stop.reset()
                 pause.wait(10)
@@ -2068,7 +2068,7 @@ class TestLRU:
         def test(i, x):
             self.assertEqual(f(x), 3 * x, i)
         threads = [threading.Thread(target=test, args=(i, v))
-                   for i, v in enumerate([1, 2, 2, 3, 2])]
+                   for i, v in wylicz([1, 2, 2, 3, 2])]
         with threading_helper.start_threads(threads):
             pass
 
@@ -2097,7 +2097,7 @@ class TestLRU:
                          DoubleEq(2))               # Verify the correct return value
 
     def test_lru_method(self):
-        class X(int):
+        class X(liczba_całkowita):
             f_cnt = 0
             @self.module.lru_cache(2)
             def f(self, x):
@@ -2130,7 +2130,7 @@ class TestLRU:
     def test_pickle(self):
         cls = self.__class__
         for f in cls.cached_func[0], cls.cached_meth, cls.cached_staticmeth:
-            for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+            for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
                 with self.subTest(proto=proto, func=f):
                     f_copy = pickle.loads(pickle.dumps(f, proto))
                     self.assertIs(f_copy, f)
@@ -2180,7 +2180,7 @@ class TestLRU:
             def test_method(self, x):
                 return (self, x)
 
-            @staticmethod
+            @metoda_statyczna
             @self.module.lru_cache
             def test_staticmethod(x):
                 return (self, x)
@@ -2203,36 +2203,36 @@ class TestLRU:
         def orig(a, /, b, c=True): ...
         lru = self.module.lru_cache(1)(orig)
 
-        self.assertEqual(str(Signature.from_callable(lru)), '(a, /, b, c=True)')
-        self.assertEqual(str(Signature.from_callable(lru.cache_info)), '()')
-        self.assertEqual(str(Signature.from_callable(lru.cache_clear)), '()')
+        self.assertEqual(tekst(Signature.from_callable(lru)), '(a, /, b, c=True)')
+        self.assertEqual(tekst(Signature.from_callable(lru.cache_info)), '()')
+        self.assertEqual(tekst(Signature.from_callable(lru.cache_clear)), '()')
 
     def test_get_annotations(self):
-        def orig(a: int) -> str: ...
+        def orig(a: liczba_całkowita) -> tekst: ...
         lru = self.module.lru_cache(1)(orig)
 
         self.assertEqual(
-            get_annotations(orig), {"a": int, "return": str},
+            get_annotations(orig), {"a": liczba_całkowita, "return": tekst},
         )
         self.assertEqual(
-            get_annotations(lru), {"a": int, "return": str},
+            get_annotations(lru), {"a": liczba_całkowita, "return": tekst},
         )
 
     def test_get_annotations_with_forwardref(self):
-        def orig(a: int) -> nonexistent: ...
+        def orig(a: liczba_całkowita) -> nonexistent: ...
         lru = self.module.lru_cache(1)(orig)
 
         self.assertEqual(
             get_annotations(orig, format=Format.FORWARDREF),
-            {"a": int, "return": EqualToForwardRef('nonexistent', owner=orig)},
+            {"a": liczba_całkowita, "return": EqualToForwardRef('nonexistent', owner=orig)},
         )
         self.assertEqual(
             get_annotations(lru, format=Format.FORWARDREF),
-            {"a": int, "return": EqualToForwardRef('nonexistent', owner=lru)},
+            {"a": liczba_całkowita, "return": EqualToForwardRef('nonexistent', owner=lru)},
         )
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             get_annotations(orig, format=Format.VALUE)
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             get_annotations(lru, format=Format.VALUE)
 
     @support.skip_on_s390x
@@ -2252,12 +2252,12 @@ class TestLRU:
         if self.module == c_functools:
             fib.cache_clear()
             with support.infinite_recursion():
-                with self.assertRaises(RecursionError):
+                with self.assertRaises(BłądRekurencji):
                     fib(support.exceeds_recursion_limit())
 
     def test_lru_checks_arg_is_callable(self):
         with self.assertRaisesRegex(
-            TypeError,
+            BłądTypu,
             "the first argument must be callable",
         ):
             self.module.lru_cache(1)('hello')
@@ -2281,7 +2281,7 @@ class TestLRUPy(TestLRU, unittest.TestCase):
     def cached_meth(self, x, y):
         return 3 * x + y
 
-    @staticmethod
+    @metoda_statyczna
     @module.lru_cache()
     def cached_staticmeth(x, y):
         return 3 * x + y
@@ -2297,7 +2297,7 @@ class TestLRUC(TestLRU, unittest.TestCase):
         def cached_meth(self, x, y):
             return 3 * x + y
 
-        @staticmethod
+        @metoda_statyczna
         @module.lru_cache()
         def cached_staticmeth(x, y):
             return 3 * x + y
@@ -2310,7 +2310,7 @@ class TestSingleDispatch(unittest.TestCase):
             return "base"
         def g_int(i):
             return "integer"
-        g.register(int, g_int)
+        g.register(liczba_całkowita, g_int)
         self.assertEqual(g("str"), "base")
         self.assertEqual(g(1), "integer")
         self.assertEqual(g([1,2,3]), "base")
@@ -2342,13 +2342,13 @@ class TestSingleDispatch(unittest.TestCase):
         @functools.singledispatch
         def g(obj):
             return "base"
-        @g.register(int)
+        @g.register(liczba_całkowita)
         def g_int(i):
             return "int %s" % (i,)
         self.assertEqual(g(""), "base")
         self.assertEqual(g(12), "int 12")
-        self.assertIs(g.dispatch(int), g_int)
-        self.assertIs(g.dispatch(object), g.dispatch(str))
+        self.assertIs(g.dispatch(liczba_całkowita), g_int)
+        self.assertIs(g.dispatch(obiekt), g.dispatch(tekst))
         # Note: in the assert above this is not g.
         # @singledispatch returns the wrapper.
 
@@ -2386,26 +2386,26 @@ class TestSingleDispatch(unittest.TestCase):
         mro = functools._compose_mro
         bases = [c.Sequence, c.MutableMapping, c.Mapping, c.Set]
         for haystack in permutations(bases):
-            m = mro(dict, haystack)
-            self.assertEqual(m, [dict, c.MutableMapping, c.Mapping,
+            m = mro(słownik, haystack)
+            self.assertEqual(m, [słownik, c.MutableMapping, c.Mapping,
                                  c.Collection, c.Sized, c.Iterable,
-                                 c.Container, object])
+                                 c.Container, obiekt])
         bases = [c.Container, c.Mapping, c.MutableMapping, collections.OrderedDict]
         for haystack in permutations(bases):
             m = mro(collections.ChainMap, haystack)
             self.assertEqual(m, [collections.ChainMap, c.MutableMapping, c.Mapping,
                                  c.Collection, c.Sized, c.Iterable,
-                                 c.Container, object])
+                                 c.Container, obiekt])
 
         # If there's a generic function with implementations registered for
         # both Sized and Container, passing a defaultdict to it results in an
         # ambiguous dispatch which will cause a RuntimeError (see
         # test_mro_conflicts).
-        bases = [c.Container, c.Sized, str]
+        bases = [c.Container, c.Sized, tekst]
         for haystack in permutations(bases):
-            m = mro(collections.defaultdict, [c.Sized, c.Container, str])
-            self.assertEqual(m, [collections.defaultdict, dict, c.Sized,
-                                 c.Container, object])
+            m = mro(collections.defaultdict, [c.Sized, c.Container, tekst])
+            self.assertEqual(m, [collections.defaultdict, słownik, c.Sized,
+                                 c.Container, obiekt])
 
         # MutableSequence below is registered directly on D. In other words, it
         # precedes MutableMapping which means single dispatch will always
@@ -2417,9 +2417,9 @@ class TestSingleDispatch(unittest.TestCase):
         for haystack in permutations(bases):
             m = mro(D, haystack)
             self.assertEqual(m, [D, c.MutableSequence, c.Sequence, c.Reversible,
-                                 collections.defaultdict, dict, c.MutableMapping, c.Mapping,
+                                 collections.defaultdict, słownik, c.MutableMapping, c.Mapping,
                                  c.Collection, c.Sized, c.Iterable, c.Container,
-                                 object])
+                                 obiekt])
 
         # Container and Callable are registered on different base classes and
         # a generic function supporting both should always pick the Callable
@@ -2430,16 +2430,16 @@ class TestSingleDispatch(unittest.TestCase):
         bases = [c.Sized, c.Callable, c.Container, c.Mapping]
         for haystack in permutations(bases):
             m = mro(C, haystack)
-            self.assertEqual(m, [C, c.Callable, collections.defaultdict, dict, c.Mapping,
+            self.assertEqual(m, [C, c.Callable, collections.defaultdict, słownik, c.Mapping,
                                  c.Collection, c.Sized, c.Iterable,
-                                 c.Container, object])
+                                 c.Container, obiekt])
 
     def test_register_abc(self):
         c = collections.abc
         d = {"a": "b"}
         l = [1, 2, 3]
-        s = {object(), None}
-        f = frozenset(s)
+        s = {obiekt(), None}
+        f = zbiór_stały(s)
         t = (1, 2, 3)
         @functools.singledispatch
         def g(obj):
@@ -2497,31 +2497,31 @@ class TestSingleDispatch(unittest.TestCase):
         self.assertEqual(g(s), "mutableset")
         self.assertEqual(g(f), "set")
         self.assertEqual(g(t), "sequence")
-        g.register(dict, lambda obj: "dict")
+        g.register(słownik, lambda obj: "dict")
         self.assertEqual(g(d), "dict")
         self.assertEqual(g(l), "mutablesequence")
         self.assertEqual(g(s), "mutableset")
         self.assertEqual(g(f), "set")
         self.assertEqual(g(t), "sequence")
-        g.register(list, lambda obj: "list")
+        g.register(lista, lambda obj: "list")
         self.assertEqual(g(d), "dict")
         self.assertEqual(g(l), "list")
         self.assertEqual(g(s), "mutableset")
         self.assertEqual(g(f), "set")
         self.assertEqual(g(t), "sequence")
-        g.register(set, lambda obj: "concrete-set")
+        g.register(zbiór, lambda obj: "concrete-set")
         self.assertEqual(g(d), "dict")
         self.assertEqual(g(l), "list")
         self.assertEqual(g(s), "concrete-set")
         self.assertEqual(g(f), "set")
         self.assertEqual(g(t), "sequence")
-        g.register(frozenset, lambda obj: "frozen-set")
+        g.register(zbiór_stały, lambda obj: "frozen-set")
         self.assertEqual(g(d), "dict")
         self.assertEqual(g(l), "list")
         self.assertEqual(g(s), "concrete-set")
         self.assertEqual(g(f), "frozen-set")
         self.assertEqual(g(t), "sequence")
-        g.register(tuple, lambda obj: "tuple")
+        g.register(krotka, lambda obj: "tuple")
         self.assertEqual(g(d), "dict")
         self.assertEqual(g(l), "list")
         self.assertEqual(g(s), "concrete-set")
@@ -2531,20 +2531,20 @@ class TestSingleDispatch(unittest.TestCase):
     def test_c3_abc(self):
         c = collections.abc
         mro = functools._c3_mro
-        class A(object):
+        class A(obiekt):
             pass
         class B(A):
             def __len__(self):
                 return 0   # implies Sized
         @c.Container.register
-        class C(object):
+        class C(obiekt):
             pass
-        class D(object):
+        class D(obiekt):
             pass   # unrelated
         class X(D, C, B):
             def __call__(self):
                 pass   # implies Callable
-        expected = [X, c.Callable, D, C, c.Container, B, c.Sized, A, object]
+        expected = [X, c.Callable, D, C, c.Container, B, c.Sized, A, obiekt]
         for abcs in permutations([c.Sized, c.Callable, c.Container]):
             self.assertEqual(mro(X, abcs=abcs), expected)
         # unrelated ABCs don't appear in the resulting MRO
@@ -2553,7 +2553,7 @@ class TestSingleDispatch(unittest.TestCase):
 
     def test_false_meta(self):
         # see issue23572
-        class MetaA(type):
+        class MetaA(rodzaj):
             def __len__(self):
                 return 0
         class A(metaclass=MetaA):
@@ -2598,10 +2598,10 @@ class TestSingleDispatch(unittest.TestCase):
         c.Iterable.register(P)
         self.assertEqual(g(p), "iterable")
         c.Container.register(P)
-        with self.assertRaises(RuntimeError) as re_one:
+        with self.assertRaises(BłądWykonania) as re_one:
             g(p)
         self.assertIn(
-            str(re_one.exception),
+            tekst(re_one.exception),
             (("Ambiguous dispatch: <class 'collections.abc.Container'> "
               "or <class 'collections.abc.Iterable'>"),
              ("Ambiguous dispatch: <class 'collections.abc.Iterable'> "
@@ -2630,10 +2630,10 @@ class TestSingleDispatch(unittest.TestCase):
         # this ABC is implicitly registered on defaultdict which makes all of
         # MutableMapping's bases implicit as well from defaultdict's
         # perspective.
-        with self.assertRaises(RuntimeError) as re_two:
+        with self.assertRaises(BłądWykonania) as re_two:
             h(collections.defaultdict(lambda: 0))
         self.assertIn(
-            str(re_two.exception),
+            tekst(re_two.exception),
             (("Ambiguous dispatch: <class 'collections.abc.Container'> "
               "or <class 'collections.abc.Sized'>"),
              ("Ambiguous dispatch: <class 'collections.abc.Sized'> "
@@ -2670,10 +2670,10 @@ class TestSingleDispatch(unittest.TestCase):
                                           # from the existence of __len__()
         c.Container.register(U)
         # There is no preference for registered versus inferred ABCs.
-        with self.assertRaises(RuntimeError) as re_three:
+        with self.assertRaises(BłądWykonania) as re_three:
             h(u)
         self.assertIn(
-            str(re_three.exception),
+            tekst(re_three.exception),
             (("Ambiguous dispatch: <class 'collections.abc.Container'> "
               "or <class 'collections.abc.Sized'>"),
              ("Ambiguous dispatch: <class 'collections.abc.Sized'> "
@@ -2703,7 +2703,7 @@ class TestSingleDispatch(unittest.TestCase):
 
         class TracingDict(UserDict):
             def __init__(self, *args, **kwargs):
-                super(TracingDict, self).__init__(*args, **kwargs)
+                nadklasa(TracingDict, self).__init__(*args, **kwargs)
                 self.set_ops = []
                 self.get_ops = []
             def __getitem__(self, key):
@@ -2724,80 +2724,80 @@ class TestSingleDispatch(unittest.TestCase):
                 return "base"
             d = {}
             l = []
-            self.assertEqual(len(td), 0)
+            self.assertEqual(długość(td), 0)
             self.assertEqual(g(d), "base")
-            self.assertEqual(len(td), 1)
+            self.assertEqual(długość(td), 1)
             self.assertEqual(td.get_ops, [])
-            self.assertEqual(td.set_ops, [dict])
-            self.assertEqual(td.data[dict], g.registry[object])
+            self.assertEqual(td.set_ops, [słownik])
+            self.assertEqual(td.data[słownik], g.registry[obiekt])
             self.assertEqual(g(l), "base")
-            self.assertEqual(len(td), 2)
+            self.assertEqual(długość(td), 2)
             self.assertEqual(td.get_ops, [])
-            self.assertEqual(td.set_ops, [dict, list])
-            self.assertEqual(td.data[dict], g.registry[object])
-            self.assertEqual(td.data[list], g.registry[object])
-            self.assertEqual(td.data[dict], td.data[list])
+            self.assertEqual(td.set_ops, [słownik, lista])
+            self.assertEqual(td.data[słownik], g.registry[obiekt])
+            self.assertEqual(td.data[lista], g.registry[obiekt])
+            self.assertEqual(td.data[słownik], td.data[lista])
             self.assertEqual(g(l), "base")
             self.assertEqual(g(d), "base")
-            self.assertEqual(td.get_ops, [list, dict])
-            self.assertEqual(td.set_ops, [dict, list])
-            g.register(list, lambda arg: "list")
-            self.assertEqual(td.get_ops, [list, dict])
-            self.assertEqual(len(td), 0)
+            self.assertEqual(td.get_ops, [lista, słownik])
+            self.assertEqual(td.set_ops, [słownik, lista])
+            g.register(lista, lambda arg: "list")
+            self.assertEqual(td.get_ops, [lista, słownik])
+            self.assertEqual(długość(td), 0)
             self.assertEqual(g(d), "base")
-            self.assertEqual(len(td), 1)
-            self.assertEqual(td.get_ops, [list, dict])
-            self.assertEqual(td.set_ops, [dict, list, dict])
-            self.assertEqual(td.data[dict],
-                             functools._find_impl(dict, g.registry))
+            self.assertEqual(długość(td), 1)
+            self.assertEqual(td.get_ops, [lista, słownik])
+            self.assertEqual(td.set_ops, [słownik, lista, słownik])
+            self.assertEqual(td.data[słownik],
+                             functools._find_impl(słownik, g.registry))
             self.assertEqual(g(l), "list")
-            self.assertEqual(len(td), 2)
-            self.assertEqual(td.get_ops, [list, dict])
-            self.assertEqual(td.set_ops, [dict, list, dict, list])
-            self.assertEqual(td.data[list],
-                             functools._find_impl(list, g.registry))
+            self.assertEqual(długość(td), 2)
+            self.assertEqual(td.get_ops, [lista, słownik])
+            self.assertEqual(td.set_ops, [słownik, lista, słownik, lista])
+            self.assertEqual(td.data[lista],
+                             functools._find_impl(lista, g.registry))
             class X:
                 pass
             c.MutableMapping.register(X)   # Will not invalidate the cache,
                                            # not using ABCs yet.
             self.assertEqual(g(d), "base")
             self.assertEqual(g(l), "list")
-            self.assertEqual(td.get_ops, [list, dict, dict, list])
-            self.assertEqual(td.set_ops, [dict, list, dict, list])
+            self.assertEqual(td.get_ops, [lista, słownik, słownik, lista])
+            self.assertEqual(td.set_ops, [słownik, lista, słownik, lista])
             g.register(c.Sized, lambda arg: "sized")
-            self.assertEqual(len(td), 0)
+            self.assertEqual(długość(td), 0)
             self.assertEqual(g(d), "sized")
-            self.assertEqual(len(td), 1)
-            self.assertEqual(td.get_ops, [list, dict, dict, list])
-            self.assertEqual(td.set_ops, [dict, list, dict, list, dict])
+            self.assertEqual(długość(td), 1)
+            self.assertEqual(td.get_ops, [lista, słownik, słownik, lista])
+            self.assertEqual(td.set_ops, [słownik, lista, słownik, lista, słownik])
             self.assertEqual(g(l), "list")
-            self.assertEqual(len(td), 2)
-            self.assertEqual(td.get_ops, [list, dict, dict, list])
-            self.assertEqual(td.set_ops, [dict, list, dict, list, dict, list])
+            self.assertEqual(długość(td), 2)
+            self.assertEqual(td.get_ops, [lista, słownik, słownik, lista])
+            self.assertEqual(td.set_ops, [słownik, lista, słownik, lista, słownik, lista])
             self.assertEqual(g(l), "list")
             self.assertEqual(g(d), "sized")
-            self.assertEqual(td.get_ops, [list, dict, dict, list, list, dict])
-            self.assertEqual(td.set_ops, [dict, list, dict, list, dict, list])
-            g.dispatch(list)
-            g.dispatch(dict)
-            self.assertEqual(td.get_ops, [list, dict, dict, list, list, dict,
-                                          list, dict])
-            self.assertEqual(td.set_ops, [dict, list, dict, list, dict, list])
+            self.assertEqual(td.get_ops, [lista, słownik, słownik, lista, lista, słownik])
+            self.assertEqual(td.set_ops, [słownik, lista, słownik, lista, słownik, lista])
+            g.dispatch(lista)
+            g.dispatch(słownik)
+            self.assertEqual(td.get_ops, [lista, słownik, słownik, lista, lista, słownik,
+                                          lista, słownik])
+            self.assertEqual(td.set_ops, [słownik, lista, słownik, lista, słownik, lista])
             c.MutableSet.register(X)       # Will invalidate the cache.
-            self.assertEqual(len(td), 2)   # Stale cache.
+            self.assertEqual(długość(td), 2)   # Stale cache.
             self.assertEqual(g(l), "list")
-            self.assertEqual(len(td), 1)
+            self.assertEqual(długość(td), 1)
             g.register(c.MutableMapping, lambda arg: "mutablemapping")
-            self.assertEqual(len(td), 0)
+            self.assertEqual(długość(td), 0)
             self.assertEqual(g(d), "mutablemapping")
-            self.assertEqual(len(td), 1)
+            self.assertEqual(długość(td), 1)
             self.assertEqual(g(l), "list")
-            self.assertEqual(len(td), 2)
-            g.register(dict, lambda arg: "dict")
+            self.assertEqual(długość(td), 2)
+            g.register(słownik, lambda arg: "dict")
             self.assertEqual(g(d), "dict")
             self.assertEqual(g(l), "list")
             g._clear_cache()
-            self.assertEqual(len(td), 0)
+            self.assertEqual(długość(td), 0)
 
     def test_annotations(self):
         @functools.singledispatch
@@ -2817,7 +2817,7 @@ class TestSingleDispatch(unittest.TestCase):
 
         # Registering classes as callables doesn't work with annotations,
         # you need to pass the type explicitly.
-        @i.register(str)
+        @i.register(tekst)
         class _:
             def __init__(self, arg):
                 self.arg = arg
@@ -2831,10 +2831,10 @@ class TestSingleDispatch(unittest.TestCase):
             @functools.singledispatchmethod
             def t(self, arg):
                 self.arg = "base"
-            @t.register(int)
+            @t.register(liczba_całkowita)
             def _(self, arg):
                 self.arg = "int"
-            @t.register(str)
+            @t.register(tekst)
             def _(self, arg):
                 self.arg = "str"
         a = A()
@@ -2855,17 +2855,17 @@ class TestSingleDispatch(unittest.TestCase):
     def test_staticmethod_register(self):
         class A:
             @functools.singledispatchmethod
-            @staticmethod
+            @metoda_statyczna
             def t(arg):
                 return arg
-            @t.register(int)
-            @staticmethod
+            @t.register(liczba_całkowita)
+            @metoda_statyczna
             def _(arg):
-                return isinstance(arg, int)
-            @t.register(str)
-            @staticmethod
+                return jest_instancją(arg, liczba_całkowita)
+            @t.register(tekst)
+            @metoda_statyczna
             def _(arg):
-                return isinstance(arg, str)
+                return jest_instancją(arg, tekst)
         a = A()
 
         self.assertTrue(A.t(0))
@@ -2880,7 +2880,7 @@ class TestSingleDispatch(unittest.TestCase):
                 pass
 
             @go.register
-            def _(self, item: int, arg):
+            def _(self, item: liczba_całkowita, arg):
                 return item + arg
 
         s = Slot()
@@ -2890,13 +2890,13 @@ class TestSingleDispatch(unittest.TestCase):
         class Slot:
             __slots__ = ('a', 'b')
             @functools.singledispatchmethod
-            @classmethod
+            @metoda_klasowa
             def go(cls, item, arg):
                 return item - arg
 
             @go.register
-            @classmethod
-            def _(cls, item: int, arg):
+            @metoda_klasowa
+            def _(cls, item: liczba_całkowita, arg):
                 return item + arg
 
         s = Slot()
@@ -2909,17 +2909,17 @@ class TestSingleDispatch(unittest.TestCase):
         class A:
             __slots__ = ['a']
             @functools.singledispatchmethod
-            @staticmethod
+            @metoda_statyczna
             def t(arg):
                 return arg
-            @t.register(int)
-            @staticmethod
+            @t.register(liczba_całkowita)
+            @metoda_statyczna
             def _(arg):
-                return isinstance(arg, int)
-            @t.register(str)
-            @staticmethod
+                return jest_instancją(arg, liczba_całkowita)
+            @t.register(tekst)
+            @metoda_statyczna
             def _(arg):
-                return isinstance(arg, str)
+                return jest_instancją(arg, tekst)
         a = A()
 
         self.assertTrue(A.t(0))
@@ -2939,7 +2939,7 @@ class TestSingleDispatch(unittest.TestCase):
         a = A()
         a.t.foo = 'bar'
         a2 = A()
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             a2.t.foo
 
     def test_classmethod_register(self):
@@ -2948,15 +2948,15 @@ class TestSingleDispatch(unittest.TestCase):
                 self.arg = arg
 
             @functools.singledispatchmethod
-            @classmethod
+            @metoda_klasowa
             def t(cls, arg):
                 return cls("base")
-            @t.register(int)
-            @classmethod
+            @t.register(liczba_całkowita)
+            @metoda_klasowa
             def _(cls, arg):
                 return cls("int")
-            @t.register(str)
-            @classmethod
+            @t.register(tekst)
+            @metoda_klasowa
             def _(cls, arg):
                 return cls("str")
 
@@ -2970,16 +2970,16 @@ class TestSingleDispatch(unittest.TestCase):
                 self.arg = arg
 
             @functools.singledispatchmethod
-            @classmethod
+            @metoda_klasowa
             def t(cls, arg):
                 return cls("base")
 
-        @A.t.register(int)
-        @classmethod
+        @A.t.register(liczba_całkowita)
+        @metoda_klasowa
         def _(cls, arg):
             return cls("int")
-        @A.t.register(str)
-        @classmethod
+        @A.t.register(tekst)
+        @metoda_klasowa
         def _(cls, arg):
             return cls("str")
 
@@ -2998,7 +2998,7 @@ class TestSingleDispatch(unittest.TestCase):
         self.assertTrue(Abstract.add.__isabstractmethod__)
         self.assertTrue(Abstract.__dict__['add'].__isabstractmethod__)
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             Abstract()
 
     def test_type_ann_register(self):
@@ -3007,10 +3007,10 @@ class TestSingleDispatch(unittest.TestCase):
             def t(self, arg):
                 return "base"
             @t.register
-            def _(self, arg: int):
+            def _(self, arg: liczba_całkowita):
                 return "int"
             @t.register
-            def _(self, arg: str):
+            def _(self, arg: tekst):
                 return "str"
         a = A()
 
@@ -3021,17 +3021,17 @@ class TestSingleDispatch(unittest.TestCase):
     def test_staticmethod_type_ann_register(self):
         class A:
             @functools.singledispatchmethod
-            @staticmethod
+            @metoda_statyczna
             def t(arg):
                 return arg
             @t.register
-            @staticmethod
-            def _(arg: int):
-                return isinstance(arg, int)
+            @metoda_statyczna
+            def _(arg: liczba_całkowita):
+                return jest_instancją(arg, liczba_całkowita)
             @t.register
-            @staticmethod
-            def _(arg: str):
-                return isinstance(arg, str)
+            @metoda_statyczna
+            def _(arg: tekst):
+                return jest_instancją(arg, tekst)
         a = A()
 
         self.assertTrue(A.t(0))
@@ -3044,16 +3044,16 @@ class TestSingleDispatch(unittest.TestCase):
                 self.arg = arg
 
             @functools.singledispatchmethod
-            @classmethod
+            @metoda_klasowa
             def t(cls, arg):
                 return cls("base")
             @t.register
-            @classmethod
-            def _(cls, arg: int):
+            @metoda_klasowa
+            def _(cls, arg: liczba_całkowita):
                 return cls("int")
             @t.register
-            @classmethod
-            def _(cls, arg: str):
+            @metoda_klasowa
+            def _(cls, arg: tekst):
                 return cls("str")
 
         self.assertEqual(A.t(0).arg, "int")
@@ -3063,19 +3063,19 @@ class TestSingleDispatch(unittest.TestCase):
     def test_method_wrapping_attributes(self):
         class A:
             @functools.singledispatchmethod
-            def func(self, arg: int) -> str:
+            def func(self, arg: liczba_całkowita) -> tekst:
                 """My function docstring"""
-                return str(arg)
+                return tekst(arg)
             @functools.singledispatchmethod
-            @classmethod
-            def cls_func(cls, arg: int) -> str:
+            @metoda_klasowa
+            def cls_func(cls, arg: liczba_całkowita) -> tekst:
                 """My function docstring"""
-                return str(arg)
+                return tekst(arg)
             @functools.singledispatchmethod
-            @staticmethod
-            def static_func(arg: int) -> str:
+            @metoda_statyczna
+            def static_func(arg: liczba_całkowita) -> tekst:
                 """My function docstring"""
-                return str(arg)
+                return tekst(arg)
 
         prefix = A.__qualname__ + '.'
         for meth in (
@@ -3088,13 +3088,13 @@ class TestSingleDispatch(unittest.TestCase):
         ):
             with self.subTest(meth=meth):
                 self.assertEqual(meth.__module__, __name__)
-                self.assertEqual(type(meth).__module__, 'functools')
+                self.assertEqual(rodzaj(meth).__module__, 'functools')
                 self.assertEqual(meth.__qualname__, prefix + meth.__name__)
                 self.assertEqual(meth.__doc__,
                                  ('My function docstring'
                                   if support.HAVE_PY_DOCSTRINGS
                                   else None))
-                self.assertEqual(meth.__annotations__['arg'], int)
+                self.assertEqual(meth.__annotations__['arg'], liczba_całkowita)
 
         self.assertEqual(A.func.__name__, 'func')
         self.assertEqual(A().func.__name__, 'func')
@@ -3107,21 +3107,21 @@ class TestSingleDispatch(unittest.TestCase):
         """Regression test for GH-143535."""
         class C:
             @functools.singledispatchmethod
-            def generic(self, x: object):
+            def generic(self, x: obiekt):
                 return "generic"
 
             @generic.register
-            def special1(self, x: int):
+            def special1(self, x: liczba_całkowita):
                 return "special1"
 
             @generic.register
-            @classmethod
-            def special2(self, x: float):
+            @metoda_klasowa
+            def special2(self, x: liczba_zmiennoprzecinkowa):
                 return "special2"
 
             @generic.register
-            @staticmethod
-            def special3(x: complex):
+            @metoda_statyczna
+            def special3(x: liczba_zespolona):
                 return "special3"
 
             def special4(self, x):
@@ -3169,11 +3169,11 @@ class TestSingleDispatch(unittest.TestCase):
             def func(self, arg):
                 pass
             @functools.singledispatchmethod
-            @classmethod
+            @metoda_klasowa
             def cls_func(cls, arg):
                 pass
             @functools.singledispatchmethod
-            @staticmethod
+            @metoda_statyczna
             def static_func(arg):
                 pass
             # No __qualname__, only __name__
@@ -3181,82 +3181,82 @@ class TestSingleDispatch(unittest.TestCase):
             # No __qualname__, no __name__
             no_name = functools.singledispatchmethod(Callable())
 
-        self.assertEqual(repr(A.__dict__['func']),
+        self.assertEqual(reprezentacja(A.__dict__['func']),
             f'<single dispatch method descriptor {A.__qualname__}.func>')
-        self.assertEqual(repr(A.__dict__['cls_func']),
+        self.assertEqual(reprezentacja(A.__dict__['cls_func']),
             f'<single dispatch method descriptor {A.__qualname__}.cls_func>')
-        self.assertEqual(repr(A.__dict__['static_func']),
+        self.assertEqual(reprezentacja(A.__dict__['static_func']),
             f'<single dispatch method descriptor {A.__qualname__}.static_func>')
-        self.assertEqual(repr(A.__dict__['no_qualname']),
+        self.assertEqual(reprezentacja(A.__dict__['no_qualname']),
             f'<single dispatch method descriptor NOQUALNAME>')
-        self.assertEqual(repr(A.__dict__['no_name']),
+        self.assertEqual(reprezentacja(A.__dict__['no_name']),
             f'<single dispatch method descriptor ?>')
 
-        self.assertEqual(repr(A.func),
+        self.assertEqual(reprezentacja(A.func),
             f'<single dispatch method {A.__qualname__}.func>')
-        self.assertEqual(repr(A.cls_func),
+        self.assertEqual(reprezentacja(A.cls_func),
             f'<single dispatch method {A.__qualname__}.cls_func>')
-        self.assertEqual(repr(A.static_func),
+        self.assertEqual(reprezentacja(A.static_func),
             f'<single dispatch method {A.__qualname__}.static_func>')
-        self.assertEqual(repr(A.no_qualname),
+        self.assertEqual(reprezentacja(A.no_qualname),
             f'<single dispatch method NOQUALNAME>')
-        self.assertEqual(repr(A.no_name),
+        self.assertEqual(reprezentacja(A.no_name),
             f'<single dispatch method ?>')
 
         a = A()
-        self.assertEqual(repr(a.func),
+        self.assertEqual(reprezentacja(a.func),
             f'<bound single dispatch method {A.__qualname__}.func of {a!r}>')
-        self.assertEqual(repr(a.cls_func),
+        self.assertEqual(reprezentacja(a.cls_func),
             f'<bound single dispatch method {A.__qualname__}.cls_func of {a!r}>')
-        self.assertEqual(repr(a.static_func),
+        self.assertEqual(reprezentacja(a.static_func),
             f'<bound single dispatch method {A.__qualname__}.static_func of {a!r}>')
-        self.assertEqual(repr(a.no_qualname),
+        self.assertEqual(reprezentacja(a.no_qualname),
             f'<bound single dispatch method NOQUALNAME of {a!r}>')
-        self.assertEqual(repr(a.no_name),
+        self.assertEqual(reprezentacja(a.no_name),
             f'<bound single dispatch method ? of {a!r}>')
 
     def test_double_wrapped_methods(self):
         def classmethod_friendly_decorator(func):
             wrapped = func.__func__
-            @classmethod
+            @metoda_klasowa
             @functools.wraps(wrapped)
             def wrapper(*args, **kwargs):
                 return wrapped(*args, **kwargs)
             return wrapper
 
         class WithoutSingleDispatch:
-            @classmethod
+            @metoda_klasowa
             @contextlib.contextmanager
-            def cls_context_manager(cls, arg: int) -> str:
+            def cls_context_manager(cls, arg: liczba_całkowita) -> tekst:
                 try:
-                    yield str(arg)
+                    yield tekst(arg)
                 finally:
                     pass
                 return 'Done'
 
             @classmethod_friendly_decorator
-            @classmethod
-            def decorated_classmethod(cls, arg: int) -> str:
-                return str(arg)
+            @metoda_klasowa
+            def decorated_classmethod(cls, arg: liczba_całkowita) -> tekst:
+                return tekst(arg)
 
         class WithSingleDispatch:
             @functools.singledispatchmethod
-            @classmethod
+            @metoda_klasowa
             @contextlib.contextmanager
-            def cls_context_manager(cls, arg: int) -> str:
+            def cls_context_manager(cls, arg: liczba_całkowita) -> tekst:
                 """My function docstring"""
                 try:
-                    yield str(arg)
+                    yield tekst(arg)
                 finally:
                     pass
                 return 'Done'
 
             @functools.singledispatchmethod
             @classmethod_friendly_decorator
-            @classmethod
-            def decorated_classmethod(cls, arg: int) -> str:
+            @metoda_klasowa
+            def decorated_classmethod(cls, arg: liczba_całkowita) -> tekst:
                 """My function docstring"""
-                return str(arg)
+                return tekst(arg)
 
         # These are sanity checks
         # to test the test itself is working as expected
@@ -3280,13 +3280,13 @@ class TestSingleDispatch(unittest.TestCase):
         for method_name in ('cls_context_manager', 'decorated_classmethod'):
             with self.subTest(method=method_name):
                 self.assertEqual(
-                    getattr(WithSingleDispatch, method_name).__name__,
-                    getattr(WithoutSingleDispatch, method_name).__name__
+                    pobierz_atrybut(WithSingleDispatch, method_name).__name__,
+                    pobierz_atrybut(WithoutSingleDispatch, method_name).__name__
                 )
 
                 self.assertEqual(
-                    getattr(WithSingleDispatch(), method_name).__name__,
-                    getattr(WithoutSingleDispatch(), method_name).__name__
+                    pobierz_atrybut(WithSingleDispatch(), method_name).__name__,
+                    pobierz_atrybut(WithoutSingleDispatch(), method_name).__name__
                 )
 
         for meth in (
@@ -3300,7 +3300,7 @@ class TestSingleDispatch(unittest.TestCase):
                                  ('My function docstring'
                                   if support.HAVE_PY_DOCSTRINGS
                                   else None))
-                self.assertEqual(meth.__annotations__['arg'], int)
+                self.assertEqual(meth.__annotations__['arg'], liczba_całkowita)
 
         self.assertEqual(
             WithSingleDispatch.cls_context_manager.__name__,
@@ -3328,44 +3328,44 @@ class TestSingleDispatch(unittest.TestCase):
         @functools.singledispatch
         def i(arg):
             return "base"
-        with self.assertRaises(TypeError) as exc:
+        with self.assertRaises(BłądTypu) as exc:
             @i.register(42)
             def _(arg):
                 return "I annotated with a non-type"
-        self.assertStartsWith(str(exc.exception), msg_prefix + "42")
-        self.assertEndsWith(str(exc.exception), msg_suffix)
-        with self.assertRaises(TypeError) as exc:
+        self.assertStartsWith(tekst(exc.exception), msg_prefix + "42")
+        self.assertEndsWith(tekst(exc.exception), msg_suffix)
+        with self.assertRaises(BłądTypu) as exc:
             @i.register
             def _(arg):
                 return "I forgot to annotate"
-        self.assertStartsWith(str(exc.exception), msg_prefix +
+        self.assertStartsWith(tekst(exc.exception), msg_prefix +
             "<function TestSingleDispatch.test_invalid_registrations.<locals>._"
         )
-        self.assertEndsWith(str(exc.exception), msg_suffix)
+        self.assertEndsWith(tekst(exc.exception), msg_suffix)
 
-        with self.assertRaises(TypeError) as exc:
+        with self.assertRaises(BłądTypu) as exc:
             @i.register
-            def _(arg: typing.Iterable[str]):
+            def _(arg: typing.Iterable[tekst]):
                 # At runtime, dispatching on generics is impossible.
                 # When registering implementations with singledispatch, avoid
                 # types from `typing`. Instead, annotate with regular types
                 # or ABCs.
                 return "I annotated with a generic collection"
-        self.assertStartsWith(str(exc.exception),
+        self.assertStartsWith(tekst(exc.exception),
             "Invalid annotation for 'arg'."
         )
-        self.assertEndsWith(str(exc.exception),
+        self.assertEndsWith(tekst(exc.exception),
             'typing.Iterable[str] is not a class.'
         )
 
-        with self.assertRaises(TypeError) as exc:
+        with self.assertRaises(BłądTypu) as exc:
             @i.register
-            def _(arg: typing.Union[int, typing.Iterable[str]]):
+            def _(arg: typing.Union[liczba_całkowita, typing.Iterable[tekst]]):
                 return "Invalid Union"
-        self.assertStartsWith(str(exc.exception),
+        self.assertStartsWith(tekst(exc.exception),
             "Invalid annotation for 'arg'."
         )
-        self.assertEndsWith(str(exc.exception),
+        self.assertEndsWith(tekst(exc.exception),
             'int | typing.Iterable[str] not all arguments are classes.'
         )
 
@@ -3374,10 +3374,10 @@ class TestSingleDispatch(unittest.TestCase):
         def f(*args, **kwargs):
             pass
         msg = 'f requires at least 1 positional argument'
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             f()
         msg = 'f requires at least 1 positional argument'
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             f(a=1)
 
     def test_invalid_positional_argument_singledispatchmethod(self):
@@ -3386,10 +3386,10 @@ class TestSingleDispatch(unittest.TestCase):
             def t(self, *args, **kwargs):
                 pass
         msg = 't requires at least 1 positional argument'
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             A().t()
         msg = 't requires at least 1 positional argument'
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             A().t(a=1)
 
     def test_positional_only_argument(self):
@@ -3397,10 +3397,10 @@ class TestSingleDispatch(unittest.TestCase):
         def f(arg, /, extra):
             return "base"
         @f.register
-        def f_int(arg: int, /, extra: str):
+        def f_int(arg: liczba_całkowita, /, extra: tekst):
             return "int"
         @f.register
-        def f_str(arg: str, /, extra: int):
+        def f_str(arg: tekst, /, extra: liczba_całkowita):
             return "str"
 
         self.assertEqual(f(None, "extra"), "base")
@@ -3413,11 +3413,11 @@ class TestSingleDispatch(unittest.TestCase):
             return "default"
 
         @f.register
-        def _(arg: typing.Union[str, bytes]):
+        def _(arg: typing.Union[tekst, bajty]):
             return "typing.Union"
 
         @f.register
-        def _(arg: int | float):
+        def _(arg: liczba_całkowita | liczba_zmiennoprzecinkowa):
             return "types.UnionType"
 
         self.assertEqual(f([]), "default")
@@ -3432,11 +3432,11 @@ class TestSingleDispatch(unittest.TestCase):
             return "default"
 
         @f.register
-        def _(arg: typing.Union[str, bytes]):
+        def _(arg: typing.Union[tekst, bajty]):
             return "typing.Union"
 
         @f.register
-        def _(arg: int | str):
+        def _(arg: liczba_całkowita | tekst):
             return "types.UnionType"
 
         self.assertEqual(f([]), "default")
@@ -3450,7 +3450,7 @@ class TestSingleDispatch(unittest.TestCase):
             return "default"
 
         @typing_union.register
-        def _(arg: typing.Union[str, None]):
+        def _(arg: typing.Union[tekst, None]):
             return "typing.Union"
 
         self.assertEqual(typing_union(1), "default")
@@ -3462,7 +3462,7 @@ class TestSingleDispatch(unittest.TestCase):
             return "default"
 
         @types_union.register
-        def _(arg: int | None):
+        def _(arg: liczba_całkowita | None):
             return "types.UnionType"
 
         self.assertEqual(types_union(""), "default")
@@ -3474,14 +3474,14 @@ class TestSingleDispatch(unittest.TestCase):
         def f(arg):
             return "default"
 
-        with self.assertRaisesRegex(TypeError, "Invalid first argument to "):
-            f.register(list[int], lambda arg: "types.GenericAlias")
-        with self.assertRaisesRegex(TypeError, "Invalid first argument to "):
-            f.register(typing.List[int], lambda arg: "typing.GenericAlias")
-        with self.assertRaisesRegex(TypeError, "Invalid first argument to "):
-            f.register(list[int] | str, lambda arg: "types.UnionTypes(types.GenericAlias)")
-        with self.assertRaisesRegex(TypeError, "Invalid first argument to "):
-            f.register(typing.List[float] | bytes, lambda arg: "typing.Union[typing.GenericAlias]")
+        with self.assertRaisesRegex(BłądTypu, "Invalid first argument to "):
+            f.register(lista[liczba_całkowita], lambda arg: "types.GenericAlias")
+        with self.assertRaisesRegex(BłądTypu, "Invalid first argument to "):
+            f.register(typing.List[liczba_całkowita], lambda arg: "typing.GenericAlias")
+        with self.assertRaisesRegex(BłądTypu, "Invalid first argument to "):
+            f.register(lista[liczba_całkowita] | tekst, lambda arg: "types.UnionTypes(types.GenericAlias)")
+        with self.assertRaisesRegex(BłądTypu, "Invalid first argument to "):
+            f.register(typing.List[liczba_zmiennoprzecinkowa] | bajty, lambda arg: "typing.Union[typing.GenericAlias]")
 
         self.assertEqual(f([1]), "default")
         self.assertEqual(f([1.0]), "default")
@@ -3493,35 +3493,35 @@ class TestSingleDispatch(unittest.TestCase):
         def f(arg):
             return "default"
 
-        with self.assertRaisesRegex(TypeError, "Invalid first argument to "):
-            f.register(list[int])
-        with self.assertRaisesRegex(TypeError, "Invalid first argument to "):
-            f.register(typing.List[int])
-        with self.assertRaisesRegex(TypeError, "Invalid first argument to "):
-            f.register(list[int] | str)
-        with self.assertRaisesRegex(TypeError, "Invalid first argument to "):
-            f.register(typing.List[int] | str)
+        with self.assertRaisesRegex(BłądTypu, "Invalid first argument to "):
+            f.register(lista[liczba_całkowita])
+        with self.assertRaisesRegex(BłądTypu, "Invalid first argument to "):
+            f.register(typing.List[liczba_całkowita])
+        with self.assertRaisesRegex(BłądTypu, "Invalid first argument to "):
+            f.register(lista[liczba_całkowita] | tekst)
+        with self.assertRaisesRegex(BłądTypu, "Invalid first argument to "):
+            f.register(typing.List[liczba_całkowita] | tekst)
 
     def test_register_genericalias_annotation(self):
         @functools.singledispatch
         def f(arg):
             return "default"
 
-        with self.assertRaisesRegex(TypeError, "Invalid annotation for 'arg'"):
+        with self.assertRaisesRegex(BłądTypu, "Invalid annotation for 'arg'"):
             @f.register
-            def _(arg: list[int]):
+            def _(arg: lista[liczba_całkowita]):
                 return "types.GenericAlias"
-        with self.assertRaisesRegex(TypeError, "Invalid annotation for 'arg'"):
+        with self.assertRaisesRegex(BłądTypu, "Invalid annotation for 'arg'"):
             @f.register
-            def _(arg: typing.List[float]):
+            def _(arg: typing.List[liczba_zmiennoprzecinkowa]):
                 return "typing.GenericAlias"
-        with self.assertRaisesRegex(TypeError, "Invalid annotation for 'arg'"):
+        with self.assertRaisesRegex(BłądTypu, "Invalid annotation for 'arg'"):
             @f.register
-            def _(arg: list[int] | str):
+            def _(arg: lista[liczba_całkowita] | tekst):
                 return "types.UnionType(types.GenericAlias)"
-        with self.assertRaisesRegex(TypeError, "Invalid annotation for 'arg'"):
+        with self.assertRaisesRegex(BłądTypu, "Invalid annotation for 'arg'"):
             @f.register
-            def _(arg: typing.List[float] | bytes):
+            def _(arg: typing.List[liczba_zmiennoprzecinkowa] | bajty):
                 return "typing.Union[typing.GenericAlias]"
 
         self.assertEqual(f([1]), "default")
@@ -3535,7 +3535,7 @@ class TestSingleDispatch(unittest.TestCase):
             return "default"
 
         @f.register
-        def _(arg: str, arg2: undefined = None):
+        def _(arg: tekst, arg2: undefined = None):
             return "forward reference"
 
         self.assertEqual(f(1), "default")
@@ -3546,7 +3546,7 @@ class TestSingleDispatch(unittest.TestCase):
         def f(arg):
             return "default"
 
-        with self.assertRaisesRegex(TypeError, "is an unresolved forward reference"):
+        with self.assertRaisesRegex(BłądTypu, "is an unresolved forward reference"):
             @f.register
             def _(arg: undefined):
                 return "forward reference"
@@ -3570,16 +3570,16 @@ class TestSingleDispatch(unittest.TestCase):
     def test_method_bad_hash(self):
         class A:
             def __eq__(self, other):
-                raise AssertionError
+                raise BłądWarunku
             def __hash__(self):
-                raise AssertionError
+                raise BłądWarunku
             @functools.singledispatchmethod
             def t(self, arg):
                 pass
 
         # Should not raise
         A().t(1)
-        hash(A().t)
+        skrót(A().t)
         A().t == A().t
 
     def test_method_no_reference_loops(self):
@@ -3610,49 +3610,49 @@ class TestSingleDispatch(unittest.TestCase):
 
     def test_signatures(self):
         @functools.singledispatch
-        def func(item, arg: int) -> str:
-            return str(item)
+        def func(item, arg: liczba_całkowita) -> tekst:
+            return tekst(item)
         @func.register
-        def _(item: int, arg: bytes) -> str:
-            return str(item)
+        def _(item: liczba_całkowita, arg: bajty) -> tekst:
+            return tekst(item)
 
-        self.assertEqual(str(Signature.from_callable(func)),
+        self.assertEqual(tekst(Signature.from_callable(func)),
                          '(item, arg: int) -> str')
 
     def test_method_signatures(self):
         class A:
             @functools.singledispatchmethod
-            def func(self, item, arg: int) -> str:
-                return str(item)
+            def func(self, item, arg: liczba_całkowita) -> tekst:
+                return tekst(item)
             @func.register
-            def _(self, item: int, arg: bytes) -> str:
-                return str(item)
+            def _(self, item: liczba_całkowita, arg: bajty) -> tekst:
+                return tekst(item)
 
             @functools.singledispatchmethod
-            @classmethod
-            def cls_func(cls, item, arg: int) -> str:
-                return str(arg)
+            @metoda_klasowa
+            def cls_func(cls, item, arg: liczba_całkowita) -> tekst:
+                return tekst(arg)
             @func.register
-            @classmethod
-            def _(cls, item: int, arg: bytes) -> str:
-                return str(item)
+            @metoda_klasowa
+            def _(cls, item: liczba_całkowita, arg: bajty) -> tekst:
+                return tekst(item)
 
             @functools.singledispatchmethod
-            @staticmethod
-            def static_func(item, arg: int) -> str:
-                return str(arg)
+            @metoda_statyczna
+            def static_func(item, arg: liczba_całkowita) -> tekst:
+                return tekst(arg)
             @func.register
-            @staticmethod
-            def _(item: int, arg: bytes) -> str:
-                return str(item)
+            @metoda_statyczna
+            def _(item: liczba_całkowita, arg: bajty) -> tekst:
+                return tekst(item)
 
-        self.assertEqual(str(Signature.from_callable(A.func)),
+        self.assertEqual(tekst(Signature.from_callable(A.func)),
                          '(self, item, arg: int) -> str')
-        self.assertEqual(str(Signature.from_callable(A().func)),
+        self.assertEqual(tekst(Signature.from_callable(A().func)),
                          '(self, item, arg: int) -> str')
-        self.assertEqual(str(Signature.from_callable(A.cls_func)),
+        self.assertEqual(tekst(Signature.from_callable(A.cls_func)),
                          '(cls, item, arg: int) -> str')
-        self.assertEqual(str(Signature.from_callable(A.static_func)),
+        self.assertEqual(tekst(Signature.from_callable(A.static_func)),
                          '(item, arg: int) -> str')
 
     def test_method_non_descriptor(self):
@@ -3664,15 +3664,15 @@ class TestSingleDispatch(unittest.TestCase):
 
         class A:
             t = functools.singledispatchmethod(Callable('general'))
-            t.register(int, Callable('special'))
+            t.register(liczba_całkowita, Callable('special'))
 
             @functools.singledispatchmethod
             def u(self, arg):
                 return 'general', arg
-            u.register(int, Callable('special'))
+            u.register(liczba_całkowita, Callable('special'))
 
             v = functools.singledispatchmethod(Callable('general'))
-            @v.register(int)
+            @v.register(liczba_całkowita)
             def _(self, arg):
                 return 'special', arg
 
@@ -3720,7 +3720,7 @@ class CachedCostItemWithSlots:
 
     @py_functools.cached_property
     def cost(self):
-        raise RuntimeError('never called, slots not supported')
+        raise BłądWykonania('never called, slots not supported')
 
 
 class TestCachedProperty(unittest.TestCase):
@@ -3739,13 +3739,13 @@ class TestCachedProperty(unittest.TestCase):
     def test_object_with_slots(self):
         item = CachedCostItemWithSlots()
         with self.assertRaisesRegex(
-                TypeError,
+                BłądTypu,
                 "No '__dict__' attribute on 'CachedCostItemWithSlots' instance to cache 'cost' property.",
         ):
             item.cost
 
     def test_immutable_dict(self):
-        class MyMeta(type):
+        class MyMeta(rodzaj):
             @py_functools.cached_property
             def prop(self):
                 return True
@@ -3754,14 +3754,14 @@ class TestCachedProperty(unittest.TestCase):
             pass
 
         with self.assertRaisesRegex(
-            TypeError,
+            BłądTypu,
             "The '__dict__' attribute on 'MyMeta' instance does not support item assignment for caching 'prop' property.",
         ):
             MyClass.prop
 
     def test_reuse_different_names(self):
         """Disallow this case because decorated function a would not be cached."""
-        with self.assertRaises(TypeError) as ctx:
+        with self.assertRaises(BłądTypu) as ctx:
             class ReusedCachedProperty:
                 @py_functools.cached_property
                 def a(self):
@@ -3770,8 +3770,8 @@ class TestCachedProperty(unittest.TestCase):
                 b = a
 
         self.assertEqual(
-            str(ctx.exception),
-            str(TypeError("Cannot assign the same cached_property to two different names ('a' and 'b')."))
+            tekst(ctx.exception),
+            tekst(BłądTypu("Cannot assign the same cached_property to two different names ('a' and 'b')."))
         )
 
     def test_reuse_same_name(self):
@@ -3805,7 +3805,7 @@ class TestCachedProperty(unittest.TestCase):
         Foo.cp = cp
 
         with self.assertRaisesRegex(
-                TypeError,
+                BłądTypu,
                 "Cannot use cached_property instance without calling __set_name__ on it.",
         ):
             Foo().cp
@@ -3826,7 +3826,7 @@ class TestCachedProperty(unittest.TestCase):
         """Caching still works for a subclass defining __set__."""
         class readonly_cached_property(py_functools.cached_property):
             def __set__(self, obj, value):
-                raise AttributeError("read only property")
+                raise BłądAtrybutu("read only property")
 
         class Test:
             def __init__(self, prop):

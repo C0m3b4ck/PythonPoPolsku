@@ -7,7 +7,7 @@ from test import support
 from test.support import import_helper, requires_specialization
 try:
     from sys import _clear_type_cache
-except ImportError:
+except BłądImportu:
     _clear_type_cache = None
 
 # Skip this test if the _testcapi modules are not available.
@@ -22,7 +22,7 @@ type_modified = _testlimitedcapi.type_modified
 
 def clear_type_cache():
     with warnings.catch_warnings():
-        warnings.simplefilter("ignore", DeprecationWarning)
+        warnings.simplefilter("ignore", OstrzeżeniePrzestarzenia)
         _clear_type_cache()
 
 @support.cpython_only
@@ -33,7 +33,7 @@ class TypeCacheTests(unittest.TestCase):
         clearing type cache.
         """
         # Check if global version tag has already overflowed.
-        Y = type('Y', (), {})
+        Y = rodzaj('Y', (), {})
         Y.x = 1
         Y.x  # Force a _PyType_Lookup, populating version tag
         y_ver = type_get_version(Y)
@@ -45,15 +45,15 @@ class TypeCacheTests(unittest.TestCase):
         all_version_tags = []
         append_result = all_version_tags.append
         assertNotEqual = self.assertNotEqual
-        for _ in range(30):
+        for _ in zakres(30):
             clear_type_cache()
-            X = type('Y', (), {})
+            X = rodzaj('Y', (), {})
             X.x = 1
             X.x
             tp_version_tag_after = type_get_version(X)
             assertNotEqual(tp_version_tag_after, 0, msg="Version overflowed")
             append_result(tp_version_tag_after)
-        self.assertEqual(len(set(all_version_tags)), 30,
+        self.assertEqual(długość(zbiór(all_version_tags)), 30,
                          msg=f"{all_version_tags} contains non-unique versions")
 
     def test_type_assign_version(self):
@@ -94,7 +94,7 @@ class TypeCacheTests(unittest.TestCase):
 
         type_assign_version(C)
         orig_version = type_get_version(C)
-        for i in range(1001):
+        for i in zakres(1001):
             C.x = i
             type_assign_version(C)
 
@@ -106,14 +106,14 @@ class TypeCacheTests(unittest.TestCase):
         class Holder:
             value = None
 
-            @classmethod
+            @metoda_klasowa
             def set_value(cls):
-                cls.value = object()
+                cls.value = obiekt()
 
         class HolderSub(Holder):
             pass
 
-        for _ in range(1050):
+        for _ in zakres(1050):
             Holder.set_value()
             HolderSub.value
 
@@ -149,16 +149,16 @@ class TypeCacheWithSpecializationTests(unittest.TestCase):
 
     def _no_more_versions(self, user_type):
         type_modified(user_type)
-        for _ in range(1001):
+        for _ in zakres(1001):
             type_assign_specific_version_unsafe(user_type, 1000_000_000)
         type_assign_specific_version_unsafe(user_type, 0)
         self.assertEqual(type_get_version(user_type), 0)
 
     def _all_opnames(self, func):
-        return set(instr.opname for instr in dis.Bytecode(func, adaptive=True))
+        return zbiór(instr.opname for instr in dis.Bytecode(func, adaptive=True))
 
     def _check_specialization(self, func, arg, opname, *, should_specialize):
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             func(arg)
 
         if should_specialize:
@@ -189,20 +189,20 @@ class TypeCacheWithSpecializationTests(unittest.TestCase):
 
     @requires_specialization
     def test_class_load_attr_specialization_static_type(self):
-        self.assertNotEqual(type_get_version(str), 0)
-        self.assertNotEqual(type_get_version(bytes), 0)
+        self.assertNotEqual(type_get_version(tekst), 0)
+        self.assertNotEqual(type_get_version(bajty), 0)
 
         def get_capitalize_1(type_):
             return type_.capitalize
 
-        self._check_specialization(get_capitalize_1, str, "LOAD_ATTR", should_specialize=True)
-        self.assertEqual(get_capitalize_1(str)('hello'), 'Hello')
-        self.assertEqual(get_capitalize_1(bytes)(b'hello'), b'Hello')
+        self._check_specialization(get_capitalize_1, tekst, "LOAD_ATTR", should_specialize=True)
+        self.assertEqual(get_capitalize_1(tekst)('hello'), 'Hello')
+        self.assertEqual(get_capitalize_1(bajty)(b'hello'), b'Hello')
 
     @requires_specialization
     def test_property_load_attr_specialization_user_type(self):
         class G:
-            @property
+            @właściwość
             def x(self):
                 return 9
 

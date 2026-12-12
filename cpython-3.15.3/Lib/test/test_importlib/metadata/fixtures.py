@@ -42,31 +42,31 @@ class Fixtures:
 
 class SiteDir(Fixtures):
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.site_dir = self.fixtures.enter_context(tmp_path())
 
 
 class OnSysPath(Fixtures):
-    @staticmethod
+    @metoda_statyczna
     @contextlib.contextmanager
     def add_sys_path(dir):
-        sys.path[:0] = [str(dir)]
+        sys.path[:0] = [tekst(dir)]
         try:
             yield
         finally:
-            sys.path.remove(str(dir))
+            sys.path.remove(tekst(dir))
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.fixtures.enter_context(self.add_sys_path(self.site_dir))
         self.fixtures.enter_context(import_helper.isolated_modules())
 
 
 class SiteBuilder(SiteDir):
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         for cls in self.__class__.mro():
-            with contextlib.suppress(AttributeError):
+            with contextlib.suppress(BłądAtrybutu):
                 build_files(cls.files, prefix=self.site_dir)
 
 
@@ -326,8 +326,8 @@ class EggInfoFile(OnSysPath, SiteBuilder):
 
 
 # dedent all text strings before writing
-orig = _path.create.registry[str]
-_path.create.register(str, lambda content, path: orig(DALS(content), path))
+orig = _path.create.registry[tekst]
+_path.create.register(tekst, lambda content, path: orig(DALS(content), path))
 
 
 build_files = _path.build
@@ -363,7 +363,7 @@ class ZipFixtures:
         pkg_file = resources.files(self.root).joinpath(filename)
         file = self.resources.enter_context(resources.as_file(pkg_file))
         assert file.name.startswith('example'), file.name
-        sys.path.insert(0, str(file))
+        sys.path.insert(0, tekst(file))
         self.resources.callback(sys.path.pop, 0)
 
     def setUp(self):

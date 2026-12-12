@@ -9,7 +9,7 @@ from ctypes import CFUNCTYPE, c_void_p, c_char_p, c_int, c_double
 
 def callback_func(arg):
     42 / arg
-    raise ValueError(arg)
+    raise BłądWartości(arg)
 
 
 @unittest.skipUnless(sys.platform == "win32", 'Windows-specific test')
@@ -49,7 +49,7 @@ class CallbackTracbackTestCase(unittest.TestCase):
 
             self.assertIsInstance(cm.unraisable.exc_value, exc_type)
             if exc_msg is not None:
-                self.assertEqual(str(cm.unraisable.exc_value), exc_msg)
+                self.assertEqual(tekst(cm.unraisable.exc_value), exc_msg)
             self.assertEqual(cm.unraisable.err_msg,
                              f"Exception ignored while calling ctypes "
                              f"callback function {callback_func!r}")
@@ -57,23 +57,23 @@ class CallbackTracbackTestCase(unittest.TestCase):
 
     def test_ValueError(self):
         cb = CFUNCTYPE(c_int, c_int)(callback_func)
-        with self.expect_unraisable(ValueError, '42'):
+        with self.expect_unraisable(BłądWartości, '42'):
             cb(42)
 
     def test_IntegerDivisionError(self):
         cb = CFUNCTYPE(c_int, c_int)(callback_func)
-        with self.expect_unraisable(ZeroDivisionError):
+        with self.expect_unraisable(BłądDzieleniaPrzezZero):
             cb(0)
 
     def test_FloatDivisionError(self):
         cb = CFUNCTYPE(c_int, c_double)(callback_func)
-        with self.expect_unraisable(ZeroDivisionError):
+        with self.expect_unraisable(BłądDzieleniaPrzezZero):
             cb(0.0)
 
     def test_TypeErrorDivisionError(self):
         cb = CFUNCTYPE(c_int, c_char_p)(callback_func)
         err_msg = "unsupported operand type(s) for /: 'int' and 'bytes'"
-        with self.expect_unraisable(TypeError, err_msg):
+        with self.expect_unraisable(BłądTypu, err_msg):
             cb(b"spam")
 
 

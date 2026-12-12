@@ -34,8 +34,8 @@ class LazyLoaderFactoryTests(unittest.TestCase):
 
     def test_validation(self):
         # No exec_module(), no lazy loading.
-        with self.assertRaises(TypeError):
-            util.LazyLoader.factory(object)
+        with self.assertRaises(BłądTypu):
+            util.LazyLoader.factory(obiekt)
 
 
 class TestingImporter(abc.MetaPathFinder, abc.Loader):
@@ -53,7 +53,7 @@ class TestingImporter(abc.MetaPathFinder, abc.Loader):
 
     def exec_module(self, module):
         time.sleep(0.01)  # Simulate a slow load.
-        exec(self.source_code, module.__dict__)
+        wykonaj(self.source_code, module.__dict__)
         self.loaded = module
         self.load_count += 1
 
@@ -61,9 +61,9 @@ class TestingImporter(abc.MetaPathFinder, abc.Loader):
 class LazyLoaderTests(unittest.TestCase):
 
     def test_init(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             # Classes that don't define exec_module() trigger TypeError.
-            util.LazyLoader(object)
+            util.LazyLoader(obiekt)
 
     def new_module(self, source_code=None, loader=None):
         if loader is None:
@@ -137,7 +137,7 @@ class LazyLoaderTests(unittest.TestCase):
             fresh_module = types.ModuleType(TestingImporter.module_name)
             sys.modules[TestingImporter.module_name] = fresh_module
             module = self.new_module()
-            with self.assertRaisesRegex(ValueError, "substituted"):
+            with self.assertRaisesRegex(BłądWartości, "substituted"):
                 module.__name__
 
     def test_module_already_in_sys(self):
@@ -158,15 +158,15 @@ class LazyLoaderTests(unittest.TestCase):
                 exc = None
                 def run(self):
                     try:
-                        super().run()
-                    except Exception as exc:
+                        nadklasa().run()
+                    except Wyjątek as exc:
                         self.exc = exc
 
             def access_module():
                 return module.attr
 
             threads = []
-            for _ in range(2):
+            for _ in zakres(2):
                 threads.append(thread := RaisingThread(target=access_module))
                 thread.start()
 
@@ -219,9 +219,9 @@ sys.modules[__name__].__class__ = ImmutableModule
         sys.modules[TestingImporter.module_name] = module
         self.assertIsInstance(module, util._LazyModule)
         self.assertEqual(module.CONSTANT, 3.14)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             module.CONSTANT = 2.71
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del module.CONSTANT
 
 

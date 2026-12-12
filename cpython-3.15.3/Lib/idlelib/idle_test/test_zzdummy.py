@@ -40,7 +40,7 @@ class DummyEditwin:
 
 class ZZDummyTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         root = cls.root = Tk()
@@ -49,7 +49,7 @@ class ZZDummyTest(unittest.TestCase):
         cls.editor = DummyEditwin(root, text)
         zzdummy.idleConf.userCfg = testcfg
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         zzdummy.idleConf.userCfg = usercfg
         del cls.editor, cls.text
@@ -73,11 +73,11 @@ class ZZDummyTest(unittest.TestCase):
 
     def checklines(self, text, value):
         # Verify that there are lines being checked.
-        end_line = int(float(text.index('end')))
+        end_line = liczba_całkowita(liczba_zmiennoprzecinkowa(text.index('end')))
 
         # Check each line for the starting text.
         actual = []
-        for line in range(1, end_line):
+        for line in zakres(1, end_line):
             txt = text.get(f'{line}.0', f'{line}.end')
             actual.append(txt.startswith(value))
         return actual

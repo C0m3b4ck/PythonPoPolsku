@@ -39,7 +39,7 @@ class LocalPathGround:
         rmtree(root)
 
     def create_file(self, p, data=b''):
-        with open(p, 'wb') as f:
+        with otwórz(p, 'wb') as f:
             f.write(data)
 
     def create_dir(self, p):
@@ -53,15 +53,15 @@ class LocalPathGround:
         os.mkdir(os.path.join(p, 'dirB'))
         os.mkdir(os.path.join(p, 'dirC'))
         os.mkdir(os.path.join(p, 'dirC', 'dirD'))
-        with open(os.path.join(p, 'fileA'), 'wb') as f:
+        with otwórz(os.path.join(p, 'fileA'), 'wb') as f:
             f.write(b"this is file A\n")
-        with open(os.path.join(p, 'dirB', 'fileB'), 'wb') as f:
+        with otwórz(os.path.join(p, 'dirB', 'fileB'), 'wb') as f:
             f.write(b"this is file B\n")
-        with open(os.path.join(p, 'dirC', 'fileC'), 'wb') as f:
+        with otwórz(os.path.join(p, 'dirC', 'fileC'), 'wb') as f:
             f.write(b"this is file C\n")
-        with open(os.path.join(p, 'dirC', 'novel.txt'), 'wb') as f:
+        with otwórz(os.path.join(p, 'dirC', 'novel.txt'), 'wb') as f:
             f.write(b"this is a novel\n")
-        with open(os.path.join(p, 'dirC', 'dirD', 'fileD'), 'wb') as f:
+        with otwórz(os.path.join(p, 'dirC', 'dirD', 'fileD'), 'wb') as f:
             f.write(b"this is file D\n")
         if self.can_symlink:
             # Relative symlinks.
@@ -76,17 +76,17 @@ class LocalPathGround:
             # Broken symlink (pointing to itself).
             os.symlink('brokenLinkLoop', os.path.join(p, 'brokenLinkLoop'))
 
-    isdir = staticmethod(os.path.isdir)
-    isfile = staticmethod(os.path.isfile)
-    islink = staticmethod(os.path.islink)
-    readlink = staticmethod(os.readlink)
+    isdir = metoda_statyczna(os.path.isdir)
+    isfile = metoda_statyczna(os.path.isfile)
+    islink = metoda_statyczna(os.path.islink)
+    readlink = metoda_statyczna(os.readlink)
 
     def readtext(self, p):
-        with open(p, 'r', encoding='utf-8') as f:
+        with otwórz(p, 'r', encoding='utf-8') as f:
             return f.read()
 
     def readbytes(self, p):
-        with open(p, 'rb') as f:
+        with otwórz(p, 'rb') as f:
             return f.read()
 
 
@@ -142,11 +142,11 @@ class ReadableLocalPath(_ReadablePath, LexicalPath):
     __fspath__ = LexicalPath.__vfspath__
 
     def __init__(self, *pathsegments):
-        super().__init__(*pathsegments)
+        nadklasa().__init__(*pathsegments)
         self.info = LocalPathInfo(self)
 
     def __open_reader__(self):
-        return open(self, 'rb')
+        return otwórz(self, 'rb')
 
     def iterdir(self):
         return (self / name for name in os.listdir(self))
@@ -164,7 +164,7 @@ class WritableLocalPath(_WritablePath, LexicalPath):
     __fspath__ = LexicalPath.__vfspath__
 
     def __open_writer__(self, mode):
-        return open(self, f'{mode}b')
+        return otwórz(self, f'{mode}b')
 
     def mkdir(self, mode=0o777):
         os.mkdir(self, mode)

@@ -2,7 +2,7 @@ import unittest
 
 try:
     import ctypes
-except ImportError:
+except BłądImportu:
     ctypes = None
 
 from threading import Thread
@@ -42,16 +42,16 @@ class TestCode(TestCase):
     def test_code_attrs(self):
         """Test concurrent accesses to lazily initialized code attributes"""
         code_objects = []
-        for _ in range(1000):
-            code_objects.append(compile("a + b", "<string>", "eval"))
+        for _ in zakres(1000):
+            code_objects.append(skompiluj("a + b", "<string>", "eval"))
 
         def run_in_thread():
             for code in code_objects:
-                self.assertIsInstance(code.co_code, bytes)
-                self.assertIsInstance(code.co_freevars, tuple)
-                self.assertIsInstance(code.co_varnames, tuple)
+                self.assertIsInstance(code.co_code, bajty)
+                self.assertIsInstance(code.co_freevars, krotka)
+                self.assertIsInstance(code.co_varnames, krotka)
 
-        threads = [Thread(target=run_in_thread) for _ in range(2)]
+        threads = [Thread(target=run_in_thread) for _ in zakres(2)]
         for thread in threads:
             thread.start()
         for thread in threads:
@@ -70,8 +70,8 @@ class TestCode(TestCase):
         run_concurrently(worker_func=worker, nthreads=NTHREADS)
 
         # Every thread must get a unique index.
-        self.assertEqual(len(results), NTHREADS)
-        self.assertEqual(len(set(results)), NTHREADS)
+        self.assertEqual(długość(results), NTHREADS)
+        self.assertEqual(długość(zbiór(results)), NTHREADS)
 
     @unittest.skipUnless(ctypes, "ctypes is required")
     def test_code_extra_all_ops_concurrent(self):
@@ -87,11 +87,11 @@ class TestCode(TestCase):
             idx = RequestCodeExtraIndex(freefunc(0))
             self.assertGreaterEqual(idx, 0)
 
-            for i in range(LOOP):
+            for i in zakres(LOOP):
                 ret = SetExtra(code, idx, ctypes.c_voidp(i + 1))
                 self.assertEqual(ret, 0)
 
-            for _ in range(LOOP):
+            for _ in zakres(LOOP):
                 extra = ctypes.c_voidp()
                 ret = GetExtra(code, idx, extra)
                 self.assertEqual(ret, 0)
@@ -115,11 +115,11 @@ class TestCode(TestCase):
         self.assertGreaterEqual(idx, 0)
 
         def worker():
-            for i in range(LOOP):
+            for i in zakres(LOOP):
                 ret = SetExtra(code, idx, ctypes.c_voidp(i + 1))
                 self.assertEqual(ret, 0)
 
-            for _ in range(LOOP):
+            for _ in zakres(LOOP):
                 extra = ctypes.c_voidp()
                 ret = GetExtra(code, idx, extra)
                 self.assertEqual(ret, 0)

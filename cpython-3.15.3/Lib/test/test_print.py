@@ -4,7 +4,7 @@ from io import StringIO
 
 from test import support
 
-NotDefined = object()
+NotDefined = obiekt()
 
 # A dispatch table all 8 combinations of providing
 # sep, end, and file.
@@ -13,21 +13,21 @@ NotDefined = object()
 # arguments.
 dispatch = {
     (False, False, False):
-        lambda args, sep, end, file: print(*args),
+        lambda args, sep, end, file: wyświetl(*args),
     (False, False, True):
-        lambda args, sep, end, file: print(file=file, *args),
+        lambda args, sep, end, file: wyświetl(file=file, *args),
     (False, True,  False):
-        lambda args, sep, end, file: print(end=end, *args),
+        lambda args, sep, end, file: wyświetl(end=end, *args),
     (False, True,  True):
-        lambda args, sep, end, file: print(end=end, file=file, *args),
+        lambda args, sep, end, file: wyświetl(end=end, file=file, *args),
     (True,  False, False):
-        lambda args, sep, end, file: print(sep=sep, *args),
+        lambda args, sep, end, file: wyświetl(sep=sep, *args),
     (True,  False, True):
-        lambda args, sep, end, file: print(sep=sep, file=file, *args),
+        lambda args, sep, end, file: wyświetl(sep=sep, file=file, *args),
     (True,  True,  False):
-        lambda args, sep, end, file: print(sep=sep, end=end, *args),
+        lambda args, sep, end, file: wyświetl(sep=sep, end=end, *args),
     (True,  True,  True):
-        lambda args, sep, end, file: print(sep=sep, end=end, file=file, *args),
+        lambda args, sep, end, file: wyświetl(sep=sep, end=end, file=file, *args),
 }
 
 
@@ -96,9 +96,9 @@ class TestPrint(unittest.TestCase):
         x('abc 1\n', (ClassWith__str__('abc'), 1))
 
         # errors
-        self.assertRaises(TypeError, print, '', sep=3)
-        self.assertRaises(TypeError, print, '', end=3)
-        self.assertRaises(AttributeError, print, '', file='')
+        self.assertRaises(BłądTypu, wyświetl, '', sep=3)
+        self.assertRaises(BłądTypu, wyświetl, '', end=3)
+        self.assertRaises(BłądAtrybutu, wyświetl, '', file='')
 
     def test_print_flush(self):
         # operation of the flush flag
@@ -114,9 +114,9 @@ class TestPrint(unittest.TestCase):
                 self.flushed += 1
 
         f = filelike()
-        print(1, file=f, end='', flush=True)
-        print(2, file=f, end='', flush=True)
-        print(3, file=f, flush=False)
+        wyświetl(1, file=f, end='', flush=True)
+        wyświetl(2, file=f, end='', flush=True)
+        wyświetl(3, file=f, flush=False)
         self.assertEqual(f.written, '123\n')
         self.assertEqual(f.flushed, 2)
 
@@ -126,8 +126,8 @@ class TestPrint(unittest.TestCase):
                 pass
 
             def flush(self):
-                raise RuntimeError
-        self.assertRaises(RuntimeError, print, 1, file=noflush(), flush=True)
+                raise BłądWykonania
+        self.assertRaises(BłądWykonania, wyświetl, 1, file=noflush(), flush=True)
 
     def test_gh130163(self):
         class X:
@@ -138,7 +138,7 @@ class TestPrint(unittest.TestCase):
 
         with support.swap_attr(sys, 'stdout', None):
             sys.stdout = StringIO()  # the only reference
-            print(X())  # should not crash
+            wyświetl(X())  # should not crash
 
 
 class TestPy2MigrationHint(unittest.TestCase):
@@ -148,56 +148,56 @@ class TestPy2MigrationHint(unittest.TestCase):
 
     def test_normal_string(self):
         python2_print_str = 'print "Hello World"'
-        with self.assertRaises(SyntaxError) as context:
-            exec(python2_print_str)
+        with self.assertRaises(BłądSkładni) as context:
+            wykonaj(python2_print_str)
 
         self.assertIn("Missing parentheses in call to 'print'. Did you mean print(...)",
-                str(context.exception))
+                tekst(context.exception))
 
     def test_string_with_soft_space(self):
         python2_print_str = 'print "Hello World",'
-        with self.assertRaises(SyntaxError) as context:
-            exec(python2_print_str)
+        with self.assertRaises(BłądSkładni) as context:
+            wykonaj(python2_print_str)
 
         self.assertIn("Missing parentheses in call to 'print'. Did you mean print(...)",
-                str(context.exception))
+                tekst(context.exception))
 
     def test_string_with_excessive_whitespace(self):
         python2_print_str = 'print  "Hello World", '
-        with self.assertRaises(SyntaxError) as context:
-            exec(python2_print_str)
+        with self.assertRaises(BłądSkładni) as context:
+            wykonaj(python2_print_str)
 
         self.assertIn("Missing parentheses in call to 'print'. Did you mean print(...)",
-                str(context.exception))
+                tekst(context.exception))
 
     def test_string_with_leading_whitespace(self):
         python2_print_str = '''if 1:
             print "Hello World"
         '''
-        with self.assertRaises(SyntaxError) as context:
-            exec(python2_print_str)
+        with self.assertRaises(BłądSkładni) as context:
+            wykonaj(python2_print_str)
 
         self.assertIn("Missing parentheses in call to 'print'. Did you mean print(...)",
-                str(context.exception))
+                tekst(context.exception))
 
     # bpo-32685: Suggestions for print statement should be proper when
     # it is in the same line as the header of a compound statement
     # and/or followed by a semicolon
     def test_string_with_semicolon(self):
         python2_print_str = 'print p;'
-        with self.assertRaises(SyntaxError) as context:
-            exec(python2_print_str)
+        with self.assertRaises(BłądSkładni) as context:
+            wykonaj(python2_print_str)
 
         self.assertIn("Missing parentheses in call to 'print'. Did you mean print(...)",
-                str(context.exception))
+                tekst(context.exception))
 
     def test_string_in_loop_on_same_line(self):
         python2_print_str = 'for i in s: print i'
-        with self.assertRaises(SyntaxError) as context:
-            exec(python2_print_str)
+        with self.assertRaises(BłądSkładni) as context:
+            wykonaj(python2_print_str)
 
         self.assertIn("Missing parentheses in call to 'print'. Did you mean print(...)",
-                str(context.exception))
+                tekst(context.exception))
 
 
 if __name__ == "__main__":

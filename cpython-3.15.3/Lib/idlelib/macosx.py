@@ -91,9 +91,9 @@ def readSystemPreferences():
 
     plist_path = expanduser('~/Library/Preferences/.GlobalPreferences.plist')
     try:
-        with open(plist_path, 'rb') as plist_file:
+        with otwórz(plist_path, 'rb') as plist_file:
             return plistlib.load(plist_file)
-    except OSError:
+    except BłądSystemuOperacyjnego:
         return None
 
 

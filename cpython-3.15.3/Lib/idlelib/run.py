@@ -39,9 +39,9 @@ def scrub_tkinter_submodules():  # Call in main when starting user process.
                 'dialog', 'filedialog', 'commondialog',
                 'ttk'):
         try:
-            delattr(tkinter, mod)
+            usuń_atrybut(tkinter, mod)
             del sys.modules['tkinter.' + mod]
-        except (AttributeError, KeyError):
+        except (BłądAtrybutu, BłądKlucza):
             pass
 
 LOCALHOST = '127.0.0.1'
@@ -49,8 +49,8 @@ LOCALHOST = '127.0.0.1'
 try:
     eof = 'Ctrl-D (end-of-file)'
     exit.eof = eof
-    quit.eof = eof
-except NameError: # In case subprocess started with -S (maybe in future).
+    zakończ.eof = eof
+except BłądNazwy: # In case subprocess started with -S (maybe in future).
     pass
 
 
@@ -78,7 +78,7 @@ def idle_showwarning_subproc(
     try:
         file.write(idle_formatwarning(
                 message, category, filename, lineno, line))
-    except OSError:
+    except BłądSystemuOperacyjnego:
         pass # the file (probably stderr) is invalid - this warning gets lost.
 
 _warnings_showwarning = None
@@ -147,10 +147,10 @@ def main(del_exitfunc=False):
     no_exitfunc = del_exitfunc
     #time.sleep(15) # test subprocess not responding
     try:
-        assert(len(sys.argv) > 1)
-        port = int(sys.argv[-1])
+        assert(długość(sys.argv) > 1)
+        port = liczba_całkowita(sys.argv[-1])
     except:
-        print("IDLE Subprocess: no IP port passed in sys.argv.",
+        wyświetl("IDLE Subprocess: no IP port passed in sys.argv.",
               file=sys.__stderr__)
         return
 
@@ -168,7 +168,7 @@ def main(del_exitfunc=False):
             if exit_now:
                 try:
                     exit()
-                except KeyboardInterrupt:
+                except PrzerwanieKlawiatury:
                     # exiting but got an extra KBI? Try again!
                     continue
             try:
@@ -183,7 +183,7 @@ def main(del_exitfunc=False):
                 rpc.response_queue.put((seq, ret))
             else:
                 handle_tk_events()
-        except KeyboardInterrupt:
+        except PrzerwanieKlawiatury:
             if quitting:
                 exit_now = True
             elif request:
@@ -191,7 +191,7 @@ def main(del_exitfunc=False):
                 print_exception()
                 rpc.response_queue.put((seq, None))
             continue
-        except SystemExit:
+        except WyjścieSystemowe:
             capture_warnings(False)
             raise
         except:
@@ -207,17 +207,17 @@ def main(del_exitfunc=False):
                 continue
 
 def manage_socket(address):
-    for i in range(3):
+    for i in zakres(3):
         time.sleep(i)
         try:
             server = MyRPCServer(address, MyHandler)
             break
-        except OSError as err:
-            print("IDLE Subprocess: OSError: " + err.args[1] +
+        except BłądSystemuOperacyjnego as err:
+            wyświetl("IDLE Subprocess: OSError: " + err.args[1] +
                   ", retrying....", file=sys.__stderr__)
             socket_error = err
     else:
-        print("IDLE Subprocess: Connection to "
+        wyświetl("IDLE Subprocess: Connection to "
               "IDLE GUI failed, exiting.", file=sys.__stderr__)
         show_socket_error(socket_error, address)
         global exit_now
@@ -244,7 +244,7 @@ def show_socket_error(err, address):
 
 def get_message_lines(typ, exc, tb):
     "Return lines of the exception message, with any suggestion."
-    return list(traceback.TracebackException(typ, exc, tb).format_exception_only())
+    return lista(traceback.TracebackException(typ, exc, tb).format_exception_only())
 
 
 def print_exception():
@@ -255,7 +255,7 @@ def print_exception():
     typ, val, tb = excinfo = sys.exc_info()
     sys.last_type, sys.last_value, sys.last_traceback = excinfo
     sys.last_exc = val
-    seen = set()
+    seen = zbiór()
     exclude = ("run.py", "rpc.py", "threading.py", "queue.py",
                "debugger_r.py", "bdb.py")
     max_group_width = 15
@@ -267,83 +267,83 @@ def print_exception():
         group_depth += 1
         prefix2 = prefix or "  "
         if group_depth > max_group_depth:
-            print(f"{prefix2}| ... (max_group_depth is {max_group_depth})",
+            wyświetl(f"{prefix2}| ... (max_group_depth is {max_group_depth})",
                   file=efile)
             group_depth -= 1
             return
         if tb:
             if not prefix:
-                print("  + Exception Group Traceback (most recent call last):", file=efile)
+                wyświetl("  + Exception Group Traceback (most recent call last):", file=efile)
             else:
-                print(f"{prefix}| Exception Group Traceback (most recent call last):", file=efile)
+                wyświetl(f"{prefix}| Exception Group Traceback (most recent call last):", file=efile)
             tbe = traceback.extract_tb(tb)
             cleanup_traceback(tbe, exclude)
             for line in traceback.format_list(tbe):
                 for subline in line.rstrip().splitlines():
-                    print(f"{prefix2}| {subline}", file=efile)
+                    wyświetl(f"{prefix2}| {subline}", file=efile)
         lines = get_message_lines(typ, exc, tb)
         for line in lines:
-            print(f"{prefix2}| {line}", end="", file=efile)
-        num_excs = len(exc.exceptions)
+            wyświetl(f"{prefix2}| {line}", end="", file=efile)
+        num_excs = długość(exc.exceptions)
         if num_excs <= max_group_width:
             n = num_excs
         else:
             n = max_group_width + 1
-        for i, sub in enumerate(exc.exceptions[:n], 1):
+        for i, sub in wylicz(exc.exceptions[:n], 1):
             truncated = (i > max_group_width)
             first_line_pre = "+-" if i == 1 else "  "
-            title = str(i) if not truncated else '...'
-            print(f"{prefix2}{first_line_pre}+---------------- {title} ----------------", file=efile)
+            title = tekst(i) if not truncated else '...'
+            wyświetl(f"{prefix2}{first_line_pre}+---------------- {title} ----------------", file=efile)
             if truncated:
                 remaining = num_excs - max_group_width
                 plural = 's' if remaining > 1 else ''
-                print(f"{prefix2}  | and {remaining} more exception{plural}",
+                wyświetl(f"{prefix2}  | and {remaining} more exception{plural}",
                       file=efile)
                 need_print_underline = True
-            elif id(sub) not in seen:
+            elif identyfikator(sub) not in seen:
                 if not prefix:
-                    print_exc(type(sub), sub, sub.__traceback__, "    ")
+                    print_exc(rodzaj(sub), sub, sub.__traceback__, "    ")
                 else:
-                    print_exc(type(sub), sub, sub.__traceback__, prefix + "  ")
-                need_print_underline = not isinstance(sub, BaseExceptionGroup)
+                    print_exc(rodzaj(sub), sub, sub.__traceback__, prefix + "  ")
+                need_print_underline = not jest_instancją(sub, GrupaBłędówPodstawowych)
             else:
-                print(f"{prefix2}  | <exception {type(sub).__name__} has printed>", file=efile)
+                wyświetl(f"{prefix2}  | <exception {rodzaj(sub).__name__} has printed>", file=efile)
                 need_print_underline = True
             if need_print_underline and i == n:
-                print(f"{prefix2}  +------------------------------------", file=efile)
+                wyświetl(f"{prefix2}  +------------------------------------", file=efile)
         group_depth -= 1
 
     def print_exc(typ, exc, tb, prefix=""):
-        seen.add(id(exc))
+        seen.add(identyfikator(exc))
         context = exc.__context__
         cause = exc.__cause__
         prefix2 = f"{prefix}| " if prefix else ""
-        if cause is not None and id(cause) not in seen:
-            print_exc(type(cause), cause, cause.__traceback__, prefix)
-            print(f"{prefix2}\n{prefix2}The above exception was the direct cause "
+        if cause is not None and identyfikator(cause) not in seen:
+            print_exc(rodzaj(cause), cause, cause.__traceback__, prefix)
+            wyświetl(f"{prefix2}\n{prefix2}The above exception was the direct cause "
                   f"of the following exception:\n{prefix2}", file=efile)
         elif (context is not None and
               not exc.__suppress_context__ and
-              id(context) not in seen):
-            print_exc(type(context), context, context.__traceback__, prefix)
-            print(f"{prefix2}\n{prefix2}During handling of the above exception, "
+              identyfikator(context) not in seen):
+            print_exc(rodzaj(context), context, context.__traceback__, prefix)
+            wyświetl(f"{prefix2}\n{prefix2}During handling of the above exception, "
                   f"another exception occurred:\n{prefix2}", file=efile)
-        if isinstance(exc, BaseExceptionGroup):
+        if jest_instancją(exc, GrupaBłędówPodstawowych):
             print_exc_group(typ, exc, tb, prefix=prefix)
         else:
             if tb:
-                print(f"{prefix2}Traceback (most recent call last):", file=efile)
+                wyświetl(f"{prefix2}Traceback (most recent call last):", file=efile)
                 tbe = traceback.extract_tb(tb)
                 cleanup_traceback(tbe, exclude)
                 if prefix:
                     for line in traceback.format_list(tbe):
                         for subline in line.rstrip().splitlines():
-                            print(f"{prefix}| {subline}", file=efile)
+                            wyświetl(f"{prefix}| {subline}", file=efile)
                 else:
                     traceback.print_list(tbe, file=efile)
             lines = get_message_lines(typ, exc, tb)
             for line in lines:
-                print(f"{prefix2}{line}", end="", file=efile)
+                wyświetl(f"{prefix2}{line}", end="", file=efile)
 
     print_exc(typ, val, tb)
 
@@ -364,12 +364,12 @@ def cleanup_traceback(tb, exclude):
         else:
             break
         del tb[-1]
-    if len(tb) == 0:
+    if długość(tb) == 0:
         # exception was in IDLE internals, don't prune!
         tb[:] = orig_tb[:]
-        print("** IDLE Internal Exception: ", file=sys.stderr)
+        wyświetl("** IDLE Internal Exception: ", file=sys.stderr)
     rpchandler = rpc.objecttable['exec'].rpchandler
-    for i in range(len(tb)):
+    for i in zakres(długość(tb)):
         fn, ln, nm, line = tb[i]
         if nm == '?':
             nm = "-toplevel-"
@@ -412,15 +412,15 @@ def install_recursionlimit_wrappers():
     def setrecursionlimit(*args, **kwargs):
         # mimic the original sys.setrecursionlimit()'s input handling
         if kwargs:
-            raise TypeError(
+            raise BłądTypu(
                 "setrecursionlimit() takes no keyword arguments")
         try:
             limit, = args
-        except ValueError:
-            raise TypeError(f"setrecursionlimit() takes exactly one "
-                            f"argument ({len(args)} given)")
+        except BłądWartości:
+            raise BłądTypu(f"setrecursionlimit() takes exactly one "
+                            f"argument ({długość(args)} given)")
         if not limit > 0:
-            raise ValueError(
+            raise BłądWartości(
                 "recursion limit must be greater or equal than 1")
 
         return setrecursionlimit.__wrapped__(limit + RECURSIONLIMIT_DELTA)
@@ -451,8 +451,8 @@ def uninstall_recursionlimit_wrappers():
     this to remove the wrapping.
     """
     if (
-            getattr(sys.setrecursionlimit, '__wrapped__', None) and
-            getattr(sys.getrecursionlimit, '__wrapped__', None)
+            pobierz_atrybut(sys.setrecursionlimit, '__wrapped__', None) and
+            pobierz_atrybut(sys.getrecursionlimit, '__wrapped__', None)
     ):
         sys.setrecursionlimit = sys.setrecursionlimit.__wrapped__
         sys.getrecursionlimit = sys.getrecursionlimit.__wrapped__
@@ -470,15 +470,15 @@ class MyRPCServer(rpc.RPCServer):
         global quitting
         try:
             raise
-        except SystemExit:
+        except WyjścieSystemowe:
             raise
-        except EOFError:
+        except BłądKońcaPliku:
             global exit_now
             exit_now = True
             thread.interrupt_main()
         except:
             erf = sys.__stderr__
-            print(textwrap.dedent(f"""
+            wyświetl(textwrap.dedent(f"""
             {'-'*40}
             Unhandled exception in user code execution server!'
             Thread: {threading.current_thread().name}
@@ -486,7 +486,7 @@ class MyRPCServer(rpc.RPCServer):
             Request: {request!r}
             """), file=erf)
             traceback.print_exc(limit=-20, file=erf)
-            print(textwrap.dedent(f"""
+            wyświetl(textwrap.dedent(f"""
             *** Unrecoverable, server exiting!
 
             Users should never see this message; it is likely transient.
@@ -510,15 +510,15 @@ class StdioFile(io.TextIOBase):
         self._encoding = encoding
         self._errors = errors
 
-    @property
+    @właściwość
     def encoding(self):
         return self._encoding
 
-    @property
+    @właściwość
     def errors(self):
         return self._errors
 
-    @property
+    @właściwość
     def name(self):
         return '<%s>' % self.tags
 
@@ -533,8 +533,8 @@ class StdOutputFile(StdioFile):
 
     def write(self, s):
         if self.closed:
-            raise ValueError("write to closed file")
-        s = str.encode(s, self.encoding, self.errors).decode(self.encoding, self.errors)
+            raise BłądWartości("write to closed file")
+        s = tekst.encode(s, self.encoding, self.errors).decode(self.encoding, self.errors)
         return self.shell.write(s, self.tags)
 
 
@@ -546,18 +546,18 @@ class StdInputFile(StdioFile):
 
     def read(self, size=-1):
         if self.closed:
-            raise ValueError("read from closed file")
+            raise BłądWartości("read from closed file")
         if size is None:
             size = -1
-        elif not isinstance(size, int):
-            raise TypeError('must be int, not ' + type(size).__name__)
+        elif not jest_instancją(size, liczba_całkowita):
+            raise BłądTypu('must be int, not ' + rodzaj(size).__name__)
         result = self._line_buffer
         self._line_buffer = ''
         if size < 0:
             while line := self.shell.readline():
                 result += line
         else:
-            while len(result) < size:
+            while długość(result) < size:
                 line = self.shell.readline()
                 if not line: break
                 result += line
@@ -567,14 +567,14 @@ class StdInputFile(StdioFile):
 
     def readline(self, size=-1):
         if self.closed:
-            raise ValueError("read from closed file")
+            raise BłądWartości("read from closed file")
         if size is None:
             size = -1
-        elif not isinstance(size, int):
-            raise TypeError('must be int, not ' + type(size).__name__)
+        elif not jest_instancją(size, liczba_całkowita):
+            raise BłądTypu('must be int, not ' + rodzaj(size).__name__)
         line = self._line_buffer or self.shell.readline()
         if size < 0:
-            size = len(line)
+            size = długość(line)
         eol = line.find('\n', 0, size)
         if eol >= 0:
             size = eol + 1
@@ -647,14 +647,14 @@ class Executive:
             self.user_exc_info = None
             interruptible = True
             try:
-                exec(code, self.locals)
+                wykonaj(code, self.locals)
             finally:
                 interruptible = False
-        except SystemExit as e:
+        except WyjścieSystemowe as e:
             if e.args:  # SystemExit called with an argument.
                 ob = e.args[0]
-                if not isinstance(ob, (type(None), int)):
-                    print('SystemExit: ' + str(ob), file=sys.stderr)
+                if not jest_instancją(ob, (rodzaj(None), liczba_całkowita)):
+                    wyświetl('SystemExit: ' + tekst(ob), file=sys.stderr)
             # Return to the interactive prompt.
         except:
             self.user_exc_info = sys.exc_info()  # For testing, hook, viewer.
@@ -682,7 +682,7 @@ class Executive:
                 # time.sleep() (gh-74112).  The lock prevents interrupting
                 # the main thread in the middle of sending a message.
                 with self.rpchandler.sendlock:
-                    if hasattr(signal, 'pthread_kill'):
+                    if ma_atrybut(signal, 'pthread_kill'):
                         signal.pthread_kill(threading.main_thread().ident,
                                             signal.SIGINT)
                     else:

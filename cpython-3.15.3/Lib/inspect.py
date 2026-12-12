@@ -167,7 +167,7 @@ from _weakref import ref as make_weakref
 
 # Create constants for the compiler flags in Include/cpython/code.h
 # We try to get them from dis to avoid duplication
-mod_dict = globals()
+mod_dict = zmienne_globalne()
 for k, v in dis.COMPILER_FLAG_NAMES.items():
     mod_dict["CO_" + v] = k
 del k, v, mod_dict
@@ -179,19 +179,19 @@ TPFLAGS_IS_ABSTRACT = 1 << 20
 # ----------------------------------------------------------- type-checking
 def ismodule(object):
     """Return true if the object is a module."""
-    return isinstance(object, types.ModuleType)
+    return jest_instancją(object, types.ModuleType)
 
 def isclass(object):
     """Return true if the object is a class."""
-    return isinstance(object, type)
+    return jest_instancją(object, rodzaj)
 
 def ismethod(object):
     """Return true if the object is an instance method."""
-    return isinstance(object, types.MethodType)
+    return jest_instancją(object, types.MethodType)
 
 def ispackage(object):
     """Return true if the object is a package."""
-    return ismodule(object) and hasattr(object, "__path__")
+    return ismodule(object) and ma_atrybut(object, "__path__")
 
 def ismethoddescriptor(object):
     """Return true if the object is a method descriptor.
@@ -211,10 +211,10 @@ def ismethoddescriptor(object):
     if isclass(object) or ismethod(object) or isfunction(object):
         # mutual exclusion
         return False
-    tp = type(object)
-    return (hasattr(tp, "__get__")
-            and not hasattr(tp, "__set__")
-            and not hasattr(tp, "__delete__"))
+    tp = rodzaj(object)
+    return (ma_atrybut(tp, "__get__")
+            and not ma_atrybut(tp, "__set__")
+            and not ma_atrybut(tp, "__delete__"))
 
 def isdatadescriptor(object):
     """Return true if the object is a data descriptor.
@@ -232,17 +232,17 @@ def isdatadescriptor(object):
     if isclass(object) or ismethod(object) or isfunction(object):
         # mutual exclusion
         return False
-    tp = type(object)
-    return hasattr(tp, "__set__") or hasattr(tp, "__delete__")
+    tp = rodzaj(object)
+    return ma_atrybut(tp, "__set__") or ma_atrybut(tp, "__delete__")
 
-if hasattr(types, 'MemberDescriptorType'):
+if ma_atrybut(types, 'MemberDescriptorType'):
     # CPython and equivalent
     def ismemberdescriptor(object):
         """Return true if the object is a member descriptor.
 
         Member descriptors are specialized descriptors defined in extension
         modules."""
-        return isinstance(object, types.MemberDescriptorType)
+        return jest_instancją(object, types.MemberDescriptorType)
 else:
     # Other implementations
     def ismemberdescriptor(object):
@@ -252,14 +252,14 @@ else:
         modules."""
         return False
 
-if hasattr(types, 'GetSetDescriptorType'):
+if ma_atrybut(types, 'GetSetDescriptorType'):
     # CPython and equivalent
     def isgetsetdescriptor(object):
         """Return true if the object is a getset descriptor.
 
         getset descriptors are specialized descriptors defined in extension
         modules."""
-        return isinstance(object, types.GetSetDescriptorType)
+        return jest_instancją(object, types.GetSetDescriptorType)
 else:
     # Other implementations
     def isgetsetdescriptor(object):
@@ -285,7 +285,7 @@ def isfunction(object):
         __dict__        namespace which is supporting arbitrary function attributes
         __closure__     a tuple of cells or None
         __type_params__ tuple of type parameters"""
-    return isinstance(object, types.FunctionType)
+    return jest_instancją(object, types.FunctionType)
 
 def _has_code_flag(f, flag):
     """Return true if ``f`` is a function (or a method or functools.partial
@@ -300,7 +300,7 @@ def _has_code_flag(f, flag):
         return False
     # If it's a pure Python function, or an object that is duck type
     # of a Python function (Cython and Mock functions, for instance), then:
-    return bool(f.__code__.co_flags & flag)
+    return logiczna(f.__code__.co_flags & flag)
 
 def isgeneratorfunction(obj):
     """Return true if the object is a user-defined generator function.
@@ -310,19 +310,19 @@ def isgeneratorfunction(obj):
     return _has_code_flag(obj, CO_GENERATOR)
 
 # A marker for markcoroutinefunction and iscoroutinefunction.
-_is_coroutine_mark = object()
+_is_coroutine_mark = obiekt()
 
 def _has_coroutine_mark(f):
     while ismethod(f):
         f = f.__func__
     f = functools._unwrap_partial(f)
-    return getattr(f, "_is_coroutine_marker", None) is _is_coroutine_mark
+    return pobierz_atrybut(f, "_is_coroutine_marker", None) is _is_coroutine_mark
 
 def markcoroutinefunction(func):
     """
     Decorator to ensure callable is recognised as a coroutine function.
     """
-    if hasattr(func, '__func__'):
+    if ma_atrybut(func, '__func__'):
         func = func.__func__
     func._is_coroutine_marker = _is_coroutine_mark
     return func
@@ -345,7 +345,7 @@ def isasyncgenfunction(obj):
 
 def isasyncgen(object):
     """Return true if the object is an asynchronous generator."""
-    return isinstance(object, types.AsyncGeneratorType)
+    return jest_instancją(object, types.AsyncGeneratorType)
 
 def isgenerator(object):
     """Return true if the object is a generator.
@@ -364,18 +364,18 @@ def isgenerator(object):
         send()          resumes the generator and "sends" a value that becomes
                         the result of the current yield-expression
         throw()         used to raise an exception inside the generator"""
-    return isinstance(object, types.GeneratorType)
+    return jest_instancją(object, types.GeneratorType)
 
 def iscoroutine(object):
     """Return true if the object is a coroutine."""
-    return isinstance(object, types.CoroutineType)
+    return jest_instancją(object, types.CoroutineType)
 
 def isawaitable(object):
     """Return true if object can be passed to an ``await`` expression."""
-    return (isinstance(object, types.CoroutineType) or
-            isinstance(object, types.GeneratorType) and
-                bool(object.gi_code.co_flags & CO_ITERABLE_COROUTINE) or
-            isinstance(object, collections.abc.Awaitable))
+    return (jest_instancją(object, types.CoroutineType) or
+            jest_instancją(object, types.GeneratorType) and
+                logiczna(object.gi_code.co_flags & CO_ITERABLE_COROUTINE) or
+            jest_instancją(object, collections.abc.Awaitable))
 
 def istraceback(object):
     """Return true if the object is a traceback.
@@ -385,7 +385,7 @@ def istraceback(object):
         tb_lasti        index of last attempted instruction in bytecode
         tb_lineno       current line number in Python source code
         tb_next         next inner traceback object (called by this level)"""
-    return isinstance(object, types.TracebackType)
+    return jest_instancją(object, types.TracebackType)
 
 def isframe(object):
     """Return true if the object is a frame object.
@@ -403,7 +403,7 @@ def isframe(object):
         f_trace_opcodes are per-opcode events being requested?
 
         clear()          used to clear all references to local variables"""
-    return isinstance(object, types.FrameType)
+    return jest_instancją(object, types.FrameType)
 
 def iscode(object):
     """Return true if the object is a code object.
@@ -433,7 +433,7 @@ def iscode(object):
         co_lines()          returns an iterator that yields successive bytecode ranges
         co_positions()      returns an iterator of source code positions for each bytecode instruction
         replace()           returns a copy of the code object with a new values"""
-    return isinstance(object, types.CodeType)
+    return jest_instancją(object, types.CodeType)
 
 def isbuiltin(object):
     """Return true if the object is a built-in function or method.
@@ -443,11 +443,11 @@ def isbuiltin(object):
         __name__        original name of this function or method
         __self__        instance to which a method is bound, or module object
                         a function was defined in, or None"""
-    return isinstance(object, types.BuiltinFunctionType)
+    return jest_instancją(object, types.BuiltinFunctionType)
 
 def ismethodwrapper(object):
     """Return true if the object is a method wrapper."""
-    return isinstance(object, types.MethodWrapperType)
+    return jest_instancją(object, types.MethodWrapperType)
 
 def isroutine(object):
     """Return true if the object is any kind of function or method."""
@@ -456,36 +456,36 @@ def isroutine(object):
             or ismethod(object)
             or ismethoddescriptor(object)
             or ismethodwrapper(object)
-            or isinstance(object, functools._singledispatchmethod_get))
+            or jest_instancją(object, functools._singledispatchmethod_get))
 
 def isabstract(object):
     """Return true if the object is an abstract base class (ABC)."""
-    if not isinstance(object, type):
+    if not jest_instancją(object, rodzaj):
         return False
     if object.__flags__ & TPFLAGS_IS_ABSTRACT:
         return True
-    if not issubclass(type(object), abc.ABCMeta):
+    if not jest_podklasą(rodzaj(object), abc.ABCMeta):
         return False
-    if hasattr(object, '__abstractmethods__'):
+    if ma_atrybut(object, '__abstractmethods__'):
         # It looks like ABCMeta.__new__ has finished running;
         # TPFLAGS_IS_ABSTRACT should have been accurate.
         return False
     # It looks like ABCMeta.__new__ has not finished running yet; we're
     # probably in __init_subclass__. We'll look for abstractmethods manually.
     for name, value in object.__dict__.items():
-        if getattr(value, "__isabstractmethod__", False):
+        if pobierz_atrybut(value, "__isabstractmethod__", False):
             return True
     for base in object.__bases__:
-        for name in getattr(base, "__abstractmethods__", ()):
-            value = getattr(object, name, None)
-            if getattr(value, "__isabstractmethod__", False):
+        for name in pobierz_atrybut(base, "__abstractmethods__", ()):
+            value = pobierz_atrybut(object, name, None)
+            if pobierz_atrybut(value, "__isabstractmethod__", False):
                 return True
     return False
 
 def _getmembers(object, predicate, getter):
     results = []
-    processed = set()
-    names = dir(object)
+    processed = zbiór()
+    names = spis_atrybutów(object)
     if isclass(object):
         mro = getmro(object)
         # add any DynamicClassAttributes to the list of names if object is a class;
@@ -494,9 +494,9 @@ def _getmembers(object, predicate, getter):
         try:
             for base in object.__bases__:
                 for k, v in base.__dict__.items():
-                    if isinstance(v, types.DynamicClassAttribute):
+                    if jest_instancją(v, types.DynamicClassAttribute):
                         names.append(k)
-        except AttributeError:
+        except BłądAtrybutu:
             pass
     else:
         mro = ()
@@ -508,8 +508,8 @@ def _getmembers(object, predicate, getter):
             value = getter(object, key)
             # handle the duplicate key
             if key in processed:
-                raise AttributeError
-        except AttributeError:
+                raise BłądAtrybutu
+        except BłądAtrybutu:
             for base in mro:
                 if key in base.__dict__:
                     value = base.__dict__[key]
@@ -527,7 +527,7 @@ def _getmembers(object, predicate, getter):
 def getmembers(object, predicate=None):
     """Return all members of an object as (name, value) pairs sorted by name.
     Optionally, only return members that satisfy a given predicate."""
-    return _getmembers(object, predicate, getattr)
+    return _getmembers(object, predicate, pobierz_atrybut)
 
 def getmembers_static(object, predicate=None):
     """Return all members of an object as (name, value) pairs sorted by name
@@ -573,20 +573,20 @@ def classify_class_attrs(cls):
     """
 
     mro = getmro(cls)
-    metamro = getmro(type(cls)) # for attributes stored in the metaclass
-    metamro = tuple(cls for cls in metamro if cls not in (type, object))
+    metamro = getmro(rodzaj(cls)) # for attributes stored in the metaclass
+    metamro = krotka(cls for cls in metamro if cls not in (rodzaj, obiekt))
     class_bases = (cls,) + mro
     all_bases = class_bases + metamro
-    names = dir(cls)
+    names = spis_atrybutów(cls)
     # :dd any DynamicClassAttributes to the list of names;
     # this may result in duplicate entries if, for example, a virtual
     # attribute with the same name as a DynamicClassAttribute exists.
     for base in mro:
         for k, v in base.__dict__.items():
-            if isinstance(v, types.DynamicClassAttribute) and v.fget is not None:
+            if jest_instancją(v, types.DynamicClassAttribute) and v.fget is not None:
                 names.append(k)
     result = []
-    processed = set()
+    processed = zbiór()
 
     for name in names:
         # Get the object associated with the name, and where it was defined.
@@ -604,12 +604,12 @@ def classify_class_attrs(cls):
         if name not in processed:
             try:
                 if name == '__dict__':
-                    raise Exception("__dict__ is special, don't want the proxy")
-                get_obj = getattr(cls, name)
-            except Exception:
+                    raise Wyjątek("__dict__ is special, don't want the proxy")
+                get_obj = pobierz_atrybut(cls, name)
+            except Wyjątek:
                 pass
             else:
-                homecls = getattr(get_obj, "__objclass__", homecls)
+                homecls = pobierz_atrybut(get_obj, "__objclass__", homecls)
                 if homecls not in class_bases:
                     # if the resulting object does not live somewhere in the
                     # mro, drop it and search the mro manually
@@ -617,14 +617,14 @@ def classify_class_attrs(cls):
                     last_cls = None
                     # first look in the classes
                     for srch_cls in class_bases:
-                        srch_obj = getattr(srch_cls, name, None)
+                        srch_obj = pobierz_atrybut(srch_cls, name, None)
                         if srch_obj is get_obj:
                             last_cls = srch_cls
                     # then check the metaclasses
                     for srch_cls in metamro:
                         try:
                             srch_obj = srch_cls.__getattr__(cls, name)
-                        except AttributeError:
+                        except BłądAtrybutu:
                             continue
                         if srch_obj is get_obj:
                             last_cls = srch_cls
@@ -642,13 +642,13 @@ def classify_class_attrs(cls):
             continue
         obj = get_obj if get_obj is not None else dict_obj
         # Classify the object or its descriptor.
-        if isinstance(dict_obj, (staticmethod, types.BuiltinMethodType)):
+        if jest_instancją(dict_obj, (metoda_statyczna, types.BuiltinMethodType)):
             kind = "static method"
             obj = dict_obj
-        elif isinstance(dict_obj, (classmethod, types.ClassMethodDescriptorType)):
+        elif jest_instancją(dict_obj, (metoda_klasowa, types.ClassMethodDescriptorType)):
             kind = "class method"
             obj = dict_obj
-        elif isinstance(dict_obj, property):
+        elif jest_instancją(dict_obj, właściwość):
             kind = "property"
             obj = dict_obj
         elif isroutine(obj):
@@ -686,15 +686,15 @@ def unwrap(func, *, stop=None):
     f = func  # remember the original func for error reporting
     # Memoise by id to tolerate non-hashable objects, but store objects to
     # ensure they aren't destroyed, which would allow their IDs to be reused.
-    memo = {id(f): f}
+    memo = {identyfikator(f): f}
     recursion_limit = sys.getrecursionlimit()
-    while not isinstance(func, type) and hasattr(func, '__wrapped__'):
+    while not jest_instancją(func, rodzaj) and ma_atrybut(func, '__wrapped__'):
         if stop is not None and stop(func):
             break
         func = func.__wrapped__
-        id_func = id(func)
-        if (id_func in memo) or (len(memo) >= recursion_limit):
-            raise ValueError('wrapper loop when unwrapping {!r}'.format(f))
+        id_func = identyfikator(func)
+        if (id_func in memo) or (długość(memo) >= recursion_limit):
+            raise BłądWartości('wrapper loop when unwrapping {!r}'.format(f))
         memo[id_func] = func
     return func
 
@@ -702,14 +702,14 @@ def unwrap(func, *, stop=None):
 def indentsize(line):
     """Return the indent size, in spaces, at the start of a line of text."""
     expline = line.expandtabs()
-    return len(expline) - len(expline.lstrip())
+    return długość(expline) - długość(expline.lstrip())
 
 def _findclass(func):
     cls = sys.modules.get(func.__module__)
     if cls is None:
         return None
     for name in func.__qualname__.split('.')[:-1]:
-        cls = getattr(cls, name)
+        cls = pobierz_atrybut(cls, name)
     if not isclass(cls):
         return None
     return cls
@@ -717,10 +717,10 @@ def _findclass(func):
 def _finddoc(obj, *, search_in_class=True):
     if search_in_class and isclass(obj):
         for base in obj.__mro__:
-            if base is not object:
+            if base is not obiekt:
                 try:
                     doc = base.__doc__
-                except AttributeError:
+                except BłądAtrybutu:
                     continue
                 if doc is not None:
                     return doc
@@ -730,7 +730,7 @@ def _finddoc(obj, *, search_in_class=True):
         name = obj.__func__.__name__
         self = obj.__self__
         if (isclass(self) and
-            getattr(getattr(self, name, None), '__func__') is obj.__func__):
+            pobierz_atrybut(pobierz_atrybut(self, name, None), '__func__') is obj.__func__):
             # classmethod
             cls = self
         else:
@@ -738,7 +738,7 @@ def _finddoc(obj, *, search_in_class=True):
     elif isfunction(obj):
         name = obj.__name__
         cls = _findclass(obj)
-        if cls is None or getattr(cls, name) is not obj:
+        if cls is None or pobierz_atrybut(cls, name) is not obj:
             return None
     elif isbuiltin(obj):
         name = obj.__name__
@@ -750,32 +750,32 @@ def _finddoc(obj, *, search_in_class=True):
         else:
             cls = self.__class__
     # Should be tested before isdatadescriptor().
-    elif isinstance(obj, property):
+    elif jest_instancją(obj, właściwość):
         name = obj.__name__
         cls = _findclass(obj.fget)
-        if cls is None or getattr(cls, name) is not obj:
+        if cls is None or pobierz_atrybut(cls, name) is not obj:
             return None
     # Should be tested before ismethoddescriptor()
-    elif isinstance(obj, functools.cached_property):
+    elif jest_instancją(obj, functools.cached_property):
         name = obj.attrname
         cls = _findclass(obj.func)
-        if cls is None or getattr(cls, name) is not obj:
+        if cls is None or pobierz_atrybut(cls, name) is not obj:
             return None
     elif ismethoddescriptor(obj) or isdatadescriptor(obj):
         name = obj.__name__
         cls = obj.__objclass__
-        if getattr(cls, name) is not obj:
+        if pobierz_atrybut(cls, name) is not obj:
             return None
         if ismemberdescriptor(obj):
-            slots = getattr(cls, '__slots__', None)
-            if isinstance(slots, dict) and name in slots:
+            slots = pobierz_atrybut(cls, '__slots__', None)
+            if jest_instancją(slots, słownik) and name in slots:
                 return slots[name]
     else:
         return None
     for base in cls.__mro__:
         try:
-            doc = getattr(base, name).__doc__
-        except AttributeError:
+            doc = pobierz_atrybut(base, name).__doc__
+        except BłądAtrybutu:
             continue
         if doc is not None:
             return doc
@@ -785,15 +785,15 @@ def _getowndoc(obj):
     """Get the documentation string for an object if it is not
     inherited from its class."""
     try:
-        doc = object.__getattribute__(obj, '__doc__')
+        doc = obiekt.__getattribute__(obj, '__doc__')
         if doc is None:
             return None
-        if obj is not type:
-            typedoc = type(obj).__doc__
-            if isinstance(typedoc, str) and typedoc == doc:
+        if obj is not rodzaj:
+            typedoc = rodzaj(obj).__doc__
+            if jest_instancją(typedoc, tekst) and typedoc == doc:
                 return None
         return doc
-    except AttributeError:
+    except BłądAtrybutu:
         return None
 
 def getdoc(object, *, fallback_to_class_doc=True, inherit_class_doc=True):
@@ -805,16 +805,16 @@ def getdoc(object, *, fallback_to_class_doc=True, inherit_class_doc=True):
     if fallback_to_class_doc:
         try:
             doc = object.__doc__
-        except AttributeError:
+        except BłądAtrybutu:
             return None
     else:
         doc = _getowndoc(object)
     if doc is None:
         try:
             doc = _finddoc(object, search_in_class=inherit_class_doc)
-        except (AttributeError, TypeError):
+        except (BłądAtrybutu, BłądTypu):
             return None
-    if not isinstance(doc, str):
+    if not jest_instancją(doc, tekst):
         return None
     return cleandoc(doc)
 
@@ -828,15 +828,15 @@ def cleandoc(doc):
     # Find minimum indentation of any non-blank lines after first line.
     margin = sys.maxsize
     for line in lines[1:]:
-        content = len(line.lstrip(' '))
+        content = długość(line.lstrip(' '))
         if content:
-            indent = len(line) - content
-            margin = min(margin, indent)
+            indent = długość(line) - content
+            margin = minimum(margin, indent)
     # Remove indentation.
     if lines:
         lines[0] = lines[0].lstrip(' ')
     if margin < sys.maxsize:
-        for i in range(1, len(lines)):
+        for i in zakres(1, długość(lines)):
             lines[i] = lines[i][margin:]
     # Remove any trailing or leading blank lines.
     while lines and not lines[-1]:
@@ -849,17 +849,17 @@ def cleandoc(doc):
 def getfile(object):
     """Work out which source or compiled file an object was defined in."""
     if ismodule(object):
-        if getattr(object, '__file__', None):
+        if pobierz_atrybut(object, '__file__', None):
             return object.__file__
-        raise TypeError('{!r} is a built-in module'.format(object))
+        raise BłądTypu('{!r} is a built-in module'.format(object))
     if isclass(object):
-        if hasattr(object, '__module__'):
+        if ma_atrybut(object, '__module__'):
             module = sys.modules.get(object.__module__)
-            if getattr(module, '__file__', None):
+            if pobierz_atrybut(module, '__file__', None):
                 return module.__file__
             if object.__module__ == '__main__':
-                raise OSError('source code not available')
-        raise TypeError('{!r} is a built-in class'.format(object))
+                raise BłądSystemuOperacyjnego('source code not available')
+        raise BłądTypu('{!r} is a built-in class'.format(object))
     if ismethod(object):
         object = object.__func__
     if isfunction(object):
@@ -870,15 +870,15 @@ def getfile(object):
         object = object.f_code
     if iscode(object):
         return object.co_filename
-    raise TypeError('module, class, method, function, traceback, frame, or '
+    raise BłądTypu('module, class, method, function, traceback, frame, or '
                     'code object was expected, got {}'.format(
-                    type(object).__name__))
+                    rodzaj(object).__name__))
 
 def getmodulename(path):
     """Return the module name for a given file, or None."""
     fname = os.path.basename(path)
     # Check for paths that look like an actual module file
-    suffixes = [(-len(suffix), suffix)
+    suffixes = [(-długość(suffix), suffix)
                     for suffix in importlib.machinery.all_suffixes()]
     suffixes.sort() # try longest suffixes first, in case they overlap
     for neglen, suffix in suffixes:
@@ -892,10 +892,10 @@ def getsourcefile(object):
     """
     filename = getfile(object)
     all_bytecode_suffixes = importlib.machinery.BYTECODE_SUFFIXES[:]
-    if any(filename.endswith(s) for s in all_bytecode_suffixes):
+    if którakolwiek(filename.endswith(s) for s in all_bytecode_suffixes):
         filename = (os.path.splitext(filename)[0] +
                     importlib.machinery.SOURCE_SUFFIXES[0])
-    elif any(filename.endswith(s) for s in
+    elif którakolwiek(filename.endswith(s) for s in
                  importlib.machinery.EXTENSION_SUFFIXES):
         return None
     elif filename.endswith(".fwork"):
@@ -909,9 +909,9 @@ def getsourcefile(object):
         return filename
     # only return a non-existent filename if the module has a PEP 302 loader
     module = getmodule(object, filename)
-    if getattr(module, '__loader__', None) is not None:
+    if pobierz_atrybut(module, '__loader__', None) is not None:
         return filename
-    elif getattr(getattr(module, "__spec__", None), "loader", None) is not None:
+    elif pobierz_atrybut(pobierz_atrybut(module, "__spec__", None), "loader", None) is not None:
         return filename
 
 def getabsfile(object, _filename=None):
@@ -930,7 +930,7 @@ def getmodule(object, _filename=None):
     """Return the module an object was defined in, or None if not found."""
     if ismodule(object):
         return object
-    if hasattr(object, '__module__'):
+    if ma_atrybut(object, '__module__'):
         return sys.modules.get(object.__module__)
 
     # Try the filename to modulename cache
@@ -939,14 +939,14 @@ def getmodule(object, _filename=None):
     # Try the cache again with the absolute file name
     try:
         file = getabsfile(object, _filename)
-    except (TypeError, FileNotFoundError):
+    except (BłądTypu, NieZnalezionoPliku):
         return None
     if file in modulesbyfile:
         return sys.modules.get(modulesbyfile[file])
     # Update the filename to module name cache and check yet again
     # Copy sys.modules in order to cope with changes while iterating
     for modname, module in sys.modules.copy().items():
-        if ismodule(module) and hasattr(module, '__file__'):
+        if ismodule(module) and ma_atrybut(module, '__file__'):
             f = module.__file__
             if f == _filesbymodname.get(modname, None):
                 # Have already mapped this module, so skip it
@@ -960,21 +960,21 @@ def getmodule(object, _filename=None):
         return sys.modules.get(modulesbyfile[file])
     # Check the main module
     main = sys.modules['__main__']
-    if not hasattr(object, '__name__'):
+    if not ma_atrybut(object, '__name__'):
         return None
-    if hasattr(main, object.__name__):
-        mainobject = getattr(main, object.__name__)
+    if ma_atrybut(main, object.__name__):
+        mainobject = pobierz_atrybut(main, object.__name__)
         if mainobject is object:
             return main
     # Check builtins
     builtin = sys.modules['builtins']
-    if hasattr(builtin, object.__name__):
-        builtinobject = getattr(builtin, object.__name__)
+    if ma_atrybut(builtin, object.__name__):
+        builtinobject = pobierz_atrybut(builtin, object.__name__)
         if builtinobject is object:
             return builtin
 
 
-class ClassFoundException(Exception):
+class ClassFoundException(Wyjątek):
     pass
 
 
@@ -996,28 +996,28 @@ def findsource(object):
         # `doctest` monkeypatches `linecache` module to enable
         # inspection, so let `linecache.getlines` to be called.
         if (not (file.startswith('<') and file.endswith('>'))) or file.endswith('.fwork'):
-            raise OSError('source code not available')
+            raise BłądSystemuOperacyjnego('source code not available')
 
     module = getmodule(object, file)
     if module:
         lines = linecache.getlines(file, module.__dict__)
-        if not lines and file.startswith('<') and hasattr(object, "__code__"):
+        if not lines and file.startswith('<') and ma_atrybut(object, "__code__"):
             lines = linecache._getlines_from_code(object.__code__)
     else:
         lines = linecache.getlines(file)
     if not lines:
-        raise OSError('could not get source code')
+        raise BłądSystemuOperacyjnego('could not get source code')
 
     if ismodule(object):
         return lines, 0
 
     if isclass(object):
         try:
-            lnum = vars(object)['__firstlineno__'] - 1
-        except (TypeError, KeyError):
-            raise OSError('source code not available')
-        if lnum >= len(lines):
-            raise OSError('lineno is out of bounds')
+            lnum = zmienne(object)['__firstlineno__'] - 1
+        except (BłądTypu, BłądKlucza):
+            raise BłądSystemuOperacyjnego('source code not available')
+        if lnum >= długość(lines):
+            raise BłądSystemuOperacyjnego('lineno is out of bounds')
         return lines, lnum
 
     if ismethod(object):
@@ -1029,13 +1029,13 @@ def findsource(object):
     if isframe(object):
         object = object.f_code
     if iscode(object):
-        if not hasattr(object, 'co_firstlineno'):
-            raise OSError('could not find function definition')
+        if not ma_atrybut(object, 'co_firstlineno'):
+            raise BłądSystemuOperacyjnego('could not find function definition')
         lnum = object.co_firstlineno - 1
-        if lnum >= len(lines):
-            raise OSError('lineno is out of bounds')
+        if lnum >= długość(lines):
+            raise BłądSystemuOperacyjnego('lineno is out of bounds')
         return lines, lnum
-    raise OSError('could not find code object')
+    raise BłądSystemuOperacyjnego('could not find code object')
 
 def getcomments(object):
     """Get lines of comments immediately preceding an object's source code.
@@ -1044,19 +1044,19 @@ def getcomments(object):
     """
     try:
         lines, lnum = findsource(object)
-    except (OSError, TypeError):
+    except (BłądSystemuOperacyjnego, BłądTypu):
         return None
 
     if ismodule(object):
         # Look for a comment block at the top of the file.
         start = 0
         if lines and lines[0][:2] == '#!': start = 1
-        while start < len(lines) and lines[start].strip() in ('', '#'):
+        while start < długość(lines) and lines[start].strip() in ('', '#'):
             start = start + 1
-        if start < len(lines) and lines[start][:1] == '#':
+        if start < długość(lines) and lines[start][:1] == '#':
             comments = []
             end = start
-            while end < len(lines) and lines[end][:1] == '#':
+            while end < długość(lines) and lines[end][:1] == '#':
                 comments.append(lines[end].expandtabs())
                 end = end + 1
             return ''.join(comments)
@@ -1082,7 +1082,7 @@ def getcomments(object):
                 comments[-1:] = []
             return ''.join(comments)
 
-class EndOfBlock(Exception): pass
+class EndOfBlock(Wyjątek): pass
 
 class BlockFinder:
     """Provide a tokeneater() method to detect the end of a code block."""
@@ -1147,18 +1147,18 @@ def getblock(lines):
     """Extract the block of code at the top of the given list of lines."""
     blockfinder = BlockFinder()
     try:
-        tokens = tokenize.generate_tokens(iter(lines).__next__)
+        tokens = tokenize.generate_tokens(iterator(lines).__next__)
         for _token in tokens:
             blockfinder.tokeneater(*_token)
-    except (EndOfBlock, IndentationError):
+    except (EndOfBlock, BłądWcięcia):
         pass
-    except SyntaxError as e:
+    except BłądSkładni as e:
         if "unmatched" not in e.msg:
             raise e from None
         _, *_token_info = _token
         try:
             blockfinder.tokeneater(tokenize.NEWLINE, *_token_info)
-        except (EndOfBlock, IndentationError):
+        except (EndOfBlock, BłądWcięcia):
             pass
     return lines[:blockfinder.last]
 
@@ -1240,13 +1240,13 @@ def getargs(co):
     appended. 'varargs' and 'varkw' are the names of the * and **
     arguments or None."""
     if not iscode(co):
-        raise TypeError('{!r} is not a code object'.format(co))
+        raise BłądTypu('{!r} is not a code object'.format(co))
 
     names = co.co_varnames
     nargs = co.co_argcount
     nkwargs = co.co_kwonlyargcount
-    args = list(names[:nargs])
-    kwonlyargs = list(names[nargs:nargs+nkwargs])
+    args = lista(names[:nargs])
+    kwonlyargs = lista(names[nargs:nargs+nkwargs])
 
     nargs += nkwargs
     varargs = None
@@ -1303,12 +1303,12 @@ def getfullargspec(func, *, annotation_format=Format.VALUE):
                                        sigcls=Signature,
                                        eval_str=False,
                                        annotation_format=annotation_format)
-    except Exception as ex:
+    except Wyjątek as ex:
         # Most of the times 'signature' will raise ValueError.
         # But, it can also raise AttributeError, and, maybe something
         # else. So to be fully backwards compatible, we catch all
         # possible exceptions here, and reraise a TypeError.
-        raise TypeError('unsupported callable') from ex
+        raise BłądTypu('unsupported callable') from ex
 
     args = []
     varargs = None
@@ -1371,35 +1371,35 @@ def getargvalues(frame):
     return ArgInfo(args, varargs, varkw, frame.f_locals)
 
 def formatannotation(annotation, base_module=None, *, quote_annotation_strings=True):
-    if not quote_annotation_strings and isinstance(annotation, str):
+    if not quote_annotation_strings and jest_instancją(annotation, tekst):
         return annotation
-    if getattr(annotation, '__module__', None) == 'typing':
+    if pobierz_atrybut(annotation, '__module__', None) == 'typing':
         def repl(match):
             text = match.group()
             return text.removeprefix('typing.')
-        return re.sub(r'[\w\.]+', repl, repr(annotation))
-    if isinstance(annotation, types.GenericAlias):
-        return str(annotation)
-    if isinstance(annotation, type):
+        return re.sub(r'[\w\.]+', repl, reprezentacja(annotation))
+    if jest_instancją(annotation, types.GenericAlias):
+        return tekst(annotation)
+    if jest_instancją(annotation, rodzaj):
         if annotation.__module__ in ('builtins', base_module):
             return annotation.__qualname__
         return annotation.__module__+'.'+annotation.__qualname__
-    if isinstance(annotation, ForwardRef):
+    if jest_instancją(annotation, ForwardRef):
         return annotation.__forward_arg__
-    return repr(annotation)
+    return reprezentacja(annotation)
 
 def formatannotationrelativeto(object):
-    module = getattr(object, '__module__', None)
+    module = pobierz_atrybut(object, '__module__', None)
     def _formatannotation(annotation):
         return formatannotation(annotation, module)
     return _formatannotation
 
 
 def formatargvalues(args, varargs, varkw, locals,
-                    formatarg=str,
+                    formatarg=tekst,
                     formatvarargs=lambda name: '*' + name,
                     formatvarkw=lambda name: '**' + name,
-                    formatvalue=lambda value: '=' + repr(value)):
+                    formatvalue=lambda value: '=' + reprezentacja(value)):
     """Format an argument spec from the 4 values returned by getargvalues.
 
     The first four arguments are (args, varargs, varkw, locals).  The
@@ -1410,7 +1410,7 @@ def formatargvalues(args, varargs, varkw, locals,
                 formatarg=formatarg, formatvalue=formatvalue):
         return formatarg(name) + formatvalue(locals[name])
     specs = []
-    for i in range(len(args)):
+    for i in zakres(długość(args)):
         specs.append(convert(args[i]))
     if varargs:
         specs.append(formatvarargs(varargs) + formatvalue(locals[varargs]))
@@ -1419,8 +1419,8 @@ def formatargvalues(args, varargs, varkw, locals,
     return '(' + ', '.join(specs) + ')'
 
 def _missing_arguments(f_name, argnames, pos, values):
-    names = [repr(name) for name in argnames if name not in values]
-    missing = len(names)
+    names = [reprezentacja(name) for name in argnames if name not in values]
+    missing = długość(names)
     if missing == 1:
         s = names[0]
     elif missing == 2:
@@ -1429,29 +1429,29 @@ def _missing_arguments(f_name, argnames, pos, values):
         tail = ", {} and {}".format(*names[-2:])
         del names[-2:]
         s = ", ".join(names) + tail
-    raise TypeError("%s() missing %i required %s argument%s: %s" %
+    raise BłądTypu("%s() missing %i required %s argument%s: %s" %
                     (f_name, missing,
                       "positional" if pos else "keyword-only",
                       "" if missing == 1 else "s", s))
 
 def _too_many(f_name, args, kwonly, varargs, defcount, given, values):
-    atleast = len(args) - defcount
-    kwonly_given = len([arg for arg in kwonly if arg in values])
+    atleast = długość(args) - defcount
+    kwonly_given = długość([arg for arg in kwonly if arg in values])
     if varargs:
         plural = atleast != 1
         sig = "at least %d" % (atleast,)
     elif defcount:
         plural = True
-        sig = "from %d to %d" % (atleast, len(args))
+        sig = "from %d to %d" % (atleast, długość(args))
     else:
-        plural = len(args) != 1
-        sig = str(len(args))
+        plural = długość(args) != 1
+        sig = tekst(długość(args))
     kwonly_sig = ""
     if kwonly_given:
         msg = " positional argument%s (and %d keyword-only argument%s)"
         kwonly_sig = (msg % ("s" if given != 1 else "", kwonly_given,
                              "s" if kwonly_given != 1 else ""))
-    raise TypeError("%s() takes %s positional argument%s but %d%s %s given" %
+    raise BłądTypu("%s() takes %s positional argument%s but %d%s %s given" %
             (f_name, sig, "s" if plural else "", given, kwonly_sig,
              "was" if given == 1 and not kwonly_given else "were"))
 
@@ -1470,27 +1470,27 @@ def getcallargs(func, /, *positional, **named):
     if ismethod(func) and func.__self__ is not None:
         # implicit 'self' (or 'cls' for classmethods) argument
         positional = (func.__self__,) + positional
-    num_pos = len(positional)
-    num_args = len(args)
-    num_defaults = len(defaults) if defaults else 0
+    num_pos = długość(positional)
+    num_args = długość(args)
+    num_defaults = długość(defaults) if defaults else 0
 
-    n = min(num_pos, num_args)
-    for i in range(n):
+    n = minimum(num_pos, num_args)
+    for i in zakres(n):
         arg2value[args[i]] = positional[i]
     if varargs:
-        arg2value[varargs] = tuple(positional[n:])
-    possible_kwargs = set(args + kwonlyargs)
+        arg2value[varargs] = krotka(positional[n:])
+    possible_kwargs = zbiór(args + kwonlyargs)
     if varkw:
         arg2value[varkw] = {}
     for kw, value in named.items():
         if kw not in possible_kwargs:
             if not varkw:
-                raise TypeError("%s() got an unexpected keyword argument %r" %
+                raise BłądTypu("%s() got an unexpected keyword argument %r" %
                                 (f_name, kw))
             arg2value[varkw][kw] = value
             continue
         if kw in arg2value:
-            raise TypeError("%s() got multiple values for argument %r" %
+            raise BłądTypu("%s() got multiple values for argument %r" %
                             (f_name, kw))
         arg2value[kw] = value
     if num_pos > num_args and not varargs:
@@ -1501,7 +1501,7 @@ def getcallargs(func, /, *positional, **named):
         for arg in req:
             if arg not in arg2value:
                 _missing_arguments(f_name, req, True, arg2value)
-        for i, arg in enumerate(args[num_args - num_defaults:]):
+        for i, arg in wylicz(args[num_args - num_defaults:]):
             if arg not in arg2value:
                 arg2value[arg] = defaults[i]
     missing = 0
@@ -1530,7 +1530,7 @@ def getclosurevars(func):
         func = func.__func__
 
     if not isfunction(func):
-        raise TypeError("{!r} is not a Python function".format(func))
+        raise BłądTypu("{!r} is not a Python function".format(func))
 
     code = func.__code__
     # Nonlocal references are named in co_freevars and resolved
@@ -1540,7 +1540,7 @@ def getclosurevars(func):
     else:
         nonlocal_vars = {
             var : cell.cell_contents
-            for var, cell in zip(code.co_freevars, func.__closure__)
+            for var, cell in spakuj(code.co_freevars, func.__closure__)
        }
 
     # Global and builtin references are named in co_names and resolved
@@ -1551,8 +1551,8 @@ def getclosurevars(func):
         builtin_ns = builtin_ns.__dict__
     global_vars = {}
     builtin_vars = {}
-    unbound_names = set()
-    global_names = set()
+    unbound_names = zbiór()
+    global_names = zbiór()
     for instruction in dis.get_instructions(code):
         opname = instruction.opname
         name = instruction.argval
@@ -1563,10 +1563,10 @@ def getclosurevars(func):
     for name in global_names:
         try:
             global_vars[name] = global_ns[name]
-        except KeyError:
+        except BłądKlucza:
             try:
                 builtin_vars[name] = builtin_ns[name]
-            except KeyError:
+            except BłądKlucza:
                 unbound_names.add(name)
 
     return ClosureVars(nonlocal_vars, global_vars,
@@ -1578,7 +1578,7 @@ _Traceback = namedtuple('_Traceback', 'filename lineno function code_context ind
 
 class Traceback(_Traceback):
     def __new__(cls, filename, lineno, function, code_context, index, *, positions=None):
-        instance = super().__new__(cls, filename, lineno, function, code_context, index)
+        instance = nadklasa().__new__(cls, filename, lineno, function, code_context, index)
         instance.positions = positions
         return instance
 
@@ -1597,7 +1597,7 @@ def _get_code_position(code, instruction_index):
         return (None, None, None, None)
     positions_gen = code.co_positions()
     # The nth entry in code.co_positions() corresponds to instruction (2*n)th since Python 3.10+
-    return next(itertools.islice(positions_gen, instruction_index // 2, None))
+    return następny(itertools.islice(positions_gen, instruction_index // 2, None))
 
 def getframeinfo(frame, context=1):
     """Get information about a frame or traceback object.
@@ -1623,17 +1623,17 @@ def getframeinfo(frame, context=1):
     lineno = positions[0]
 
     if not isframe(frame):
-        raise TypeError('{!r} is not a frame or traceback object'.format(frame))
+        raise BłądTypu('{!r} is not a frame or traceback object'.format(frame))
 
     filename = getsourcefile(frame) or getfile(frame)
     if context > 0:
         start = lineno - 1 - context//2
         try:
             lines, lnum = findsource(frame)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             lines = index = None
         else:
-            start = max(0, min(start, len(lines) - context))
+            start = maksimum(0, minimum(start, długość(lines) - context))
             lines = lines[start:start+context]
             index = lineno - 1 - start
     else:
@@ -1649,7 +1649,7 @@ def getlineno(frame):
 _FrameInfo = namedtuple('_FrameInfo', ('frame',) + Traceback._fields)
 class FrameInfo(_FrameInfo):
     def __new__(cls, frame, filename, lineno, function, code_context, index, *, positions=None):
-        instance = super().__new__(cls, frame, filename, lineno, function, code_context, index)
+        instance = nadklasa().__new__(cls, frame, filename, lineno, function, code_context, index)
         instance.positions = positions
         return instance
 
@@ -1687,7 +1687,7 @@ def getinnerframes(tb, context=1):
 
 def currentframe():
     """Return the frame of the caller or None if this is not possible."""
-    return sys._getframe(1) if hasattr(sys, "_getframe") else None
+    return sys._getframe(1) if ma_atrybut(sys, "_getframe") else None
 
 def stack(context=1):
     """Return a list of records for the stack above the caller's frame."""
@@ -1702,23 +1702,23 @@ def trace(context=1):
 
 # ------------------------------------------------ static version of getattr
 
-_sentinel = object()
-_static_getmro = type.__dict__['__mro__'].__get__
-_get_dunder_dict_of_class = type.__dict__["__dict__"].__get__
+_sentinel = obiekt()
+_static_getmro = rodzaj.__dict__['__mro__'].__get__
+_get_dunder_dict_of_class = rodzaj.__dict__["__dict__"].__get__
 
 
 def _check_instance(obj, attr):
     instance_dict = {}
     try:
-        instance_dict = object.__getattribute__(obj, "__dict__")
-    except AttributeError:
+        instance_dict = obiekt.__getattribute__(obj, "__dict__")
+    except BłądAtrybutu:
         pass
-    return dict.get(instance_dict, attr, _sentinel)
+    return słownik.get(instance_dict, attr, _sentinel)
 
 
 def _check_class(klass, attr):
     for entry in _static_getmro(klass):
-        if _shadowed_dict(type(entry)) is _sentinel and attr in entry.__dict__:
+        if _shadowed_dict(rodzaj(entry)) is _sentinel and attr in entry.__dict__:
             return entry.__dict__[attr]
     return _sentinel
 
@@ -1735,9 +1735,9 @@ def _shadowed_dict_from_weakref_mro_tuple(*weakref_mro):
         dunder_dict = _get_dunder_dict_of_class(entry)
         if '__dict__' in dunder_dict:
             class_dict = dunder_dict['__dict__']
-            if not (type(class_dict) is types.GetSetDescriptorType and
+            if not (rodzaj(class_dict) is types.GetSetDescriptorType and
                     class_dict.__name__ == "__dict__" and
-                    (class_dict.__objclass__ is object or
+                    (class_dict.__objclass__ is obiekt or
                      class_dict.__objclass__ is entry)):
                 return class_dict
     return _sentinel
@@ -1769,12 +1769,12 @@ def getattr_static(obj, attr, default=_sentinel):
     """
     instance_result = _sentinel
 
-    objtype = type(obj)
-    if type not in _static_getmro(objtype):
+    objtype = rodzaj(obj)
+    if rodzaj not in _static_getmro(objtype):
         klass = objtype
         dict_attr = _shadowed_dict(klass)
         if (dict_attr is _sentinel or
-            type(dict_attr) is types.MemberDescriptorType):
+            rodzaj(dict_attr) is types.MemberDescriptorType):
             instance_result = _check_instance(obj, attr)
     else:
         klass = obj
@@ -1782,9 +1782,9 @@ def getattr_static(obj, attr, default=_sentinel):
     klass_result = _check_class(klass, attr)
 
     if instance_result is not _sentinel and klass_result is not _sentinel:
-        if _check_class(type(klass_result), "__get__") is not _sentinel and (
-            _check_class(type(klass_result), "__set__") is not _sentinel
-            or _check_class(type(klass_result), "__delete__") is not _sentinel
+        if _check_class(rodzaj(klass_result), "__get__") is not _sentinel and (
+            _check_class(rodzaj(klass_result), "__set__") is not _sentinel
+            or _check_class(rodzaj(klass_result), "__delete__") is not _sentinel
         ):
             return klass_result
 
@@ -1795,15 +1795,15 @@ def getattr_static(obj, attr, default=_sentinel):
 
     if obj is klass:
         # for types we check the metaclass too
-        for entry in _static_getmro(type(klass)):
+        for entry in _static_getmro(rodzaj(klass)):
             if (
-                _shadowed_dict(type(entry)) is _sentinel
+                _shadowed_dict(rodzaj(entry)) is _sentinel
                 and attr in entry.__dict__
             ):
                 return entry.__dict__[attr]
     if default is not _sentinel:
         return default
-    raise AttributeError(attr)
+    raise BłądAtrybutu(attr)
 
 
 # ------------------------------------------------ generator introspection
@@ -1833,9 +1833,9 @@ def getgeneratorlocals(generator):
     bound values."""
 
     if not isgenerator(generator):
-        raise TypeError("{!r} is not a Python generator".format(generator))
+        raise BłądTypu("{!r} is not a Python generator".format(generator))
 
-    frame = getattr(generator, "gi_frame", None)
+    frame = pobierz_atrybut(generator, "gi_frame", None)
     if frame is not None:
         return generator.gi_frame.f_locals
     else:
@@ -1867,7 +1867,7 @@ def getcoroutinelocals(coroutine):
 
     A dict is returned, with the keys the local variable names and values the
     bound values."""
-    frame = getattr(coroutine, "cr_frame", None)
+    frame = pobierz_atrybut(coroutine, "cr_frame", None)
     if frame is not None:
         return frame.f_locals
     else:
@@ -1903,9 +1903,9 @@ def getasyncgenlocals(agen):
     bound values."""
 
     if not isasyncgen(agen):
-        raise TypeError(f"{agen!r} is not a Python async generator")
+        raise BłądTypu(f"{agen!r} is not a Python async generator")
 
-    frame = getattr(agen, "ag_frame", None)
+    frame = pobierz_atrybut(agen, "ag_frame", None)
     if frame is not None:
         return agen.ag_frame.f_locals
     else:
@@ -1929,7 +1929,7 @@ def _signature_get_user_defined_method(cls, method_name, *, follow_wrapper_chain
     pure python function.
     """
     if method_name == '__new__':
-        meth = getattr(cls, method_name, None)
+        meth = pobierz_atrybut(cls, method_name, None)
     else:
         meth = getattr_static(cls, method_name, None)
     if meth is None:
@@ -1940,11 +1940,11 @@ def _signature_get_user_defined_method(cls, method_name, *, follow_wrapper_chain
     # (e.g. cls.__new__ generated by @warnings.deprecated)
     unwrapped_meth = None
     if follow_wrapper_chains:
-        unwrapped_meth = unwrap(meth, stop=(lambda m: hasattr(m, "__signature__")
+        unwrapped_meth = unwrap(meth, stop=(lambda m: ma_atrybut(m, "__signature__")
                                   or _signature_is_builtin(m)))
 
-    if (isinstance(meth, _NonUserDefinedCallables)
-          or isinstance(unwrapped_meth, _NonUserDefinedCallables)):
+    if (jest_instancją(meth, _NonUserDefinedCallables)
+          or jest_instancją(unwrapped_meth, _NonUserDefinedCallables)):
         # Once '__signature__' will be added to 'C'-level
         # callables, this check won't be necessary
         return None
@@ -1970,16 +1970,16 @@ def _signature_get_partial(wrapped_sig, partial, extra_args=()):
 
     try:
         ba = wrapped_sig.bind_partial(*partial_args, **partial_keywords)
-    except TypeError as ex:
+    except BłądTypu as ex:
         msg = 'partial object {!r} has incorrect arguments'.format(partial)
-        raise ValueError(msg) from ex
+        raise BłądWartości(msg) from ex
 
 
     transform_to_kwonly = False
     for param_name, param in old_params.items():
         try:
             arg_value = ba.arguments[param_name]
-        except KeyError:
+        except BłądKlucza:
             pass
         else:
             if param.kind is _POSITIONAL_ONLY:
@@ -2049,10 +2049,10 @@ def _signature_bound_method(sig):
     functions to bound methods.
     """
 
-    params = tuple(sig.parameters.values())
+    params = krotka(sig.parameters.values())
 
     if not params or params[0].kind in (_VAR_KEYWORD, _KEYWORD_ONLY):
-        raise ValueError('invalid method signature')
+        raise BłądWartości('invalid method signature')
 
     kind = params[0].kind
     if kind in (_POSITIONAL_OR_KEYWORD, _POSITIONAL_ONLY):
@@ -2063,7 +2063,7 @@ def _signature_bound_method(sig):
         if kind is not _VAR_POSITIONAL:
             # Unless we add a new parameter type we never
             # get here
-            raise ValueError('invalid argument type')
+            raise BłądWartości('invalid argument type')
         # It's a var-positional parameter.
         # Do nothing. '(*args[, ...])' -> '(*args[, ...])'
 
@@ -2076,12 +2076,12 @@ def _signature_is_builtin(obj):
     """
     return (isbuiltin(obj) or
             ismethoddescriptor(obj) or
-            isinstance(obj, _NonUserDefinedCallables) or
+            jest_instancją(obj, _NonUserDefinedCallables) or
             # Can't test 'isinstance(type)' here, as it would
             # also be True for regular python classes.
             # Can't use the `in` operator here, as it would
             # invoke the custom __eq__ method.
-            obj is type or obj is object)
+            obj is rodzaj or obj is obiekt)
 
 
 def _signature_is_functionlike(obj):
@@ -2091,20 +2091,20 @@ def _signature_is_functionlike(obj):
     would have, but have their code statically compiled.
     """
 
-    if not callable(obj) or isclass(obj):
+    if not wywoływalny(obj) or isclass(obj):
         # All function-like objects are obviously callables,
         # and not classes.
         return False
 
-    name = getattr(obj, '__name__', None)
-    code = getattr(obj, '__code__', None)
-    defaults = getattr(obj, '__defaults__', _void) # Important to use _void ...
-    kwdefaults = getattr(obj, '__kwdefaults__', _void) # ... and not None here
+    name = pobierz_atrybut(obj, '__name__', None)
+    code = pobierz_atrybut(obj, '__code__', None)
+    defaults = pobierz_atrybut(obj, '__defaults__', _void) # Important to use _void ...
+    kwdefaults = pobierz_atrybut(obj, '__kwdefaults__', _void) # ... and not None here
 
-    return (isinstance(code, types.CodeType) and
-            isinstance(name, str) and
-            (defaults is None or isinstance(defaults, tuple)) and
-            (kwdefaults is None or isinstance(kwdefaults, dict)))
+    return (jest_instancją(code, types.CodeType) and
+            jest_instancją(name, tekst) and
+            (defaults is None or jest_instancją(defaults, krotka)) and
+            (kwdefaults is None or jest_instancją(kwdefaults, słownik)))
 
 
 def _signature_strip_non_python_syntax(signature):
@@ -2124,7 +2124,7 @@ def _signature_strip_non_python_syntax(signature):
     self_parameter = None
 
     lines = [l.encode('ascii') for l in signature.split('\n') if l]
-    generator = iter(lines).__next__
+    generator = iterator(lines).__next__
     token_stream = tokenize.tokenize(generator)
 
     text = []
@@ -2134,7 +2134,7 @@ def _signature_strip_non_python_syntax(signature):
     OP = token.OP
 
     # token stream always starts with ENCODING token, skip it
-    t = next(token_stream)
+    t = następny(token_stream)
     assert t.type == tokenize.ENCODING
 
     for t in token_stream:
@@ -2168,11 +2168,11 @@ def _signature_fromstr(cls, obj, s, skip_bound_arg=True):
 
     try:
         module = ast.parse(program)
-    except SyntaxError:
+    except BłądSkładni:
         module = None
 
-    if not isinstance(module, ast.Module):
-        raise ValueError("{!r} builtin has invalid signature".format(obj))
+    if not jest_instancją(module, ast.Module):
+        raise BłądWartości("{!r} builtin has invalid signature".format(obj))
 
     f = module.body[0]
 
@@ -2182,10 +2182,10 @@ def _signature_fromstr(cls, obj, s, skip_bound_arg=True):
     module = None
     module_dict = {}
 
-    module_name = getattr(obj, '__module__', None)
+    module_name = pobierz_atrybut(obj, '__module__', None)
     if not module_name:
-        objclass = getattr(obj, '__objclass__', None)
-        module_name = getattr(objclass, '__module__', None)
+        objclass = pobierz_atrybut(obj, '__objclass__', None)
+        module_name = pobierz_atrybut(objclass, '__module__', None)
 
     if module_name:
         module = sys.modules.get(module_name, None)
@@ -2194,41 +2194,41 @@ def _signature_fromstr(cls, obj, s, skip_bound_arg=True):
     sys_module_dict = sys.modules.copy()
 
     def parse_name(node):
-        assert isinstance(node, ast.arg)
+        assert jest_instancją(node, ast.arg)
         if node.annotation is not None:
-            raise ValueError("Annotations are not currently supported")
+            raise BłądWartości("Annotations are not currently supported")
         return node.arg
 
     def wrap_value(s):
         try:
-            value = eval(s, module_dict)
-        except NameError:
+            value = oblicz(s, module_dict)
+        except BłądNazwy:
             try:
-                value = eval(s, sys_module_dict)
-            except NameError:
-                raise ValueError
+                value = oblicz(s, sys_module_dict)
+            except BłądNazwy:
+                raise BłądWartości
 
-        if isinstance(value, (str, int, float, bytes, bool, type(None),
-                              sentinel)):
+        if jest_instancją(value, (tekst, liczba_całkowita, liczba_zmiennoprzecinkowa, bajty, logiczna, rodzaj(None),
+                              wartownik)):
             return ast.Constant(value)
-        raise ValueError
+        raise BłądWartości
 
     class RewriteSymbolics(ast.NodeTransformer):
         def visit_Attribute(self, node):
             a = []
             n = node
-            while isinstance(n, ast.Attribute):
+            while jest_instancją(n, ast.Attribute):
                 a.append(n.attr)
                 n = n.value
-            if not isinstance(n, ast.Name):
-                raise ValueError
+            if not jest_instancją(n, ast.Name):
+                raise BłądWartości
             a.append(n.id)
-            value = ".".join(reversed(a))
+            value = ".".join(odwróć(a))
             return wrap_value(value)
 
         def visit_Name(self, node):
-            if not isinstance(node.ctx, ast.Load):
-                raise ValueError()
+            if not jest_instancją(node.ctx, ast.Load):
+                raise BłądWartości()
             return wrap_value(node.id)
 
         def visit_BinOp(self, node):
@@ -2236,15 +2236,15 @@ def _signature_fromstr(cls, obj, s, skip_bound_arg=True):
             # commonly used to define default values in text signatures
             left = self.visit(node.left)
             right = self.visit(node.right)
-            if not isinstance(left, ast.Constant) or not isinstance(right, ast.Constant):
-                raise ValueError
-            if isinstance(node.op, ast.Add):
+            if not jest_instancją(left, ast.Constant) or not jest_instancją(right, ast.Constant):
+                raise BłądWartości
+            if jest_instancją(node.op, ast.Add):
                 return ast.Constant(left.value + right.value)
-            elif isinstance(node.op, ast.Sub):
+            elif jest_instancją(node.op, ast.Sub):
                 return ast.Constant(left.value - right.value)
-            elif isinstance(node.op, ast.BitOr):
+            elif jest_instancją(node.op, ast.BitOr):
                 return ast.Constant(left.value | right.value)
-            raise ValueError
+            raise BłądWartości
 
     def p(name_node, default_node, default=empty):
         name = parse_name(name_node)
@@ -2252,21 +2252,21 @@ def _signature_fromstr(cls, obj, s, skip_bound_arg=True):
             try:
                 default_node = RewriteSymbolics().visit(default_node)
                 default = ast.literal_eval(default_node)
-            except ValueError:
-                raise ValueError("{!r} builtin has invalid signature".format(obj)) from None
+            except BłądWartości:
+                raise BłądWartości("{!r} builtin has invalid signature".format(obj)) from None
         parameters.append(Parameter(name, kind, default=default, annotation=empty))
 
     # non-keyword-only parameters
-    total_non_kw_args = len(f.args.posonlyargs) + len(f.args.args)
-    required_non_kw_args = total_non_kw_args - len(f.args.defaults)
+    total_non_kw_args = długość(f.args.posonlyargs) + długość(f.args.args)
+    required_non_kw_args = total_non_kw_args - długość(f.args.defaults)
     defaults = itertools.chain(itertools.repeat(None, required_non_kw_args), f.args.defaults)
 
     kind = Parameter.POSITIONAL_ONLY
-    for (name, default) in zip(f.args.posonlyargs, defaults):
+    for (name, default) in spakuj(f.args.posonlyargs, defaults):
         p(name, default)
 
     kind = Parameter.POSITIONAL_OR_KEYWORD
-    for (name, default) in zip(f.args.args, defaults):
+    for (name, default) in spakuj(f.args.args, defaults):
         p(name, default)
 
     # *args
@@ -2276,7 +2276,7 @@ def _signature_fromstr(cls, obj, s, skip_bound_arg=True):
 
     # keyword-only arguments
     kind = Parameter.KEYWORD_ONLY
-    for name, default in zip(f.args.kwonlyargs, f.args.kw_defaults):
+    for name, default in spakuj(f.args.kwonlyargs, f.args.kw_defaults):
         p(name, default)
 
     # **kwargs
@@ -2291,7 +2291,7 @@ def _signature_fromstr(cls, obj, s, skip_bound_arg=True):
         #    - We don't strip first bound argument if
         #      skip_bound_arg is False.
         assert parameters
-        _self = getattr(obj, '__self__', None)
+        _self = pobierz_atrybut(obj, '__self__', None)
         self_isbound = _self is not None
         self_ismodule = ismodule(_self)
         if self_isbound and (self_ismodule or skip_bound_arg):
@@ -2310,12 +2310,12 @@ def _signature_from_builtin(cls, func, skip_bound_arg=True):
     """
 
     if not _signature_is_builtin(func):
-        raise TypeError("{!r} is not a Python builtin "
+        raise BłądTypu("{!r} is not a Python builtin "
                         "function".format(func))
 
-    s = getattr(func, "__text_signature__", None)
+    s = pobierz_atrybut(func, "__text_signature__", None)
     if not s:
-        raise ValueError("no signature found for builtin {!r}".format(func))
+        raise BłądWartości("no signature found for builtin {!r}".format(func))
 
     return _signature_fromstr(cls, func, s, skip_bound_arg)
 
@@ -2332,9 +2332,9 @@ def _signature_from_function(cls, func, skip_bound_arg=True,
         else:
             # If it's not a pure Python function, and not a duck type
             # of pure function (Cython and Mock functions, for instance), then:
-            raise TypeError('{!r} is not a Python function'.format(func))
+            raise BłądTypu('{!r} is not a Python function'.format(func))
 
-    s = getattr(func, "__text_signature__", None)
+    s = pobierz_atrybut(func, "__text_signature__", None)
     if s:
         return _signature_fromstr(cls, func, s, skip_bound_arg)
 
@@ -2354,7 +2354,7 @@ def _signature_from_function(cls, func, skip_bound_arg=True,
     kwdefaults = func.__kwdefaults__
 
     if defaults:
-        pos_default_count = len(defaults)
+        pos_default_count = długość(defaults)
     else:
         pos_default_count = 0
 
@@ -2373,7 +2373,7 @@ def _signature_from_function(cls, func, skip_bound_arg=True,
             posonly_left -= 1
 
     # ... w/ defaults.
-    for offset, name in enumerate(positional[non_default_count:]):
+    for offset, name in wylicz(positional[non_default_count:]):
         kind = _POSITIONAL_ONLY if posonly_left else _POSITIONAL_OR_KEYWORD
         annotation = annotations.get(name, _empty)
         parameters.append(Parameter(name, annotation=annotation,
@@ -2420,10 +2420,10 @@ def _signature_from_function(cls, func, skip_bound_arg=True,
 def _descriptor_get(descriptor, obj):
     if isclass(descriptor):
         return descriptor
-    get = getattr(type(descriptor), '__get__', _sentinel)
+    get = pobierz_atrybut(rodzaj(descriptor), '__get__', _sentinel)
     if get is _sentinel:
         return descriptor
-    return get(descriptor, obj, type(obj))
+    return get(descriptor, obj, rodzaj(obj))
 
 
 def _signature_from_callable(obj, *,
@@ -2448,10 +2448,10 @@ def _signature_from_callable(obj, *,
                                 eval_str=eval_str,
                                 annotation_format=annotation_format)
 
-    if not callable(obj):
-        raise TypeError('{!r} is not a callable object'.format(obj))
+    if not wywoływalny(obj):
+        raise BłądTypu('{!r} is not a callable object'.format(obj))
 
-    if isinstance(obj, types.MethodType):
+    if jest_instancją(obj, types.MethodType):
         # In this case we skip the first parameter of the underlying
         # function (usually `self` or `cls`).
         sig = _get_signature_of(obj.__func__)
@@ -2465,9 +2465,9 @@ def _signature_from_callable(obj, *,
     if follow_wrapper_chains:
         # Unwrap until we find an explicit signature or a MethodType (which will be
         # handled explicitly below).
-        obj = unwrap(obj, stop=(lambda f: hasattr(f, "__signature__")
-                                or isinstance(f, types.MethodType)))
-        if isinstance(obj, types.MethodType):
+        obj = unwrap(obj, stop=(lambda f: ma_atrybut(f, "__signature__")
+                                or jest_instancją(f, types.MethodType)))
+        if jest_instancją(obj, types.MethodType):
             # If the unwrapped object is a *method*, we might want to
             # skip its first parameter (self).
             # See test_signature_wrapped_bound_method for details.
@@ -2475,22 +2475,22 @@ def _signature_from_callable(obj, *,
 
     try:
         sig = obj.__signature__
-    except AttributeError:
+    except BłądAtrybutu:
         pass
     else:
         if sig is not None:
-            if not isinstance(sig, Signature):
-                raise TypeError(
+            if not jest_instancją(sig, Signature):
+                raise BłądTypu(
                     'unexpected object {!r} in __signature__ '
                     'attribute'.format(sig))
             return sig
 
     try:
         partialmethod = obj.__partialmethod__
-    except AttributeError:
+    except BłądAtrybutu:
         pass
     else:
-        if isinstance(partialmethod, functools.partialmethod):
+        if jest_instancją(partialmethod, functools.partialmethod):
             # Unbound partialmethod (see functools.partialmethod)
             # This means, that we need to calculate the signature
             # as if it's a regular partial object, but taking into
@@ -2501,13 +2501,13 @@ def _signature_from_callable(obj, *,
             wrapped_sig = _get_signature_of(partialmethod.func)
 
             sig = _signature_get_partial(wrapped_sig, partialmethod, (None,))
-            first_wrapped_param = tuple(wrapped_sig.parameters.values())[0]
+            first_wrapped_param = krotka(wrapped_sig.parameters.values())[0]
             if first_wrapped_param.kind is Parameter.VAR_POSITIONAL:
                 # First argument of the wrapped callable is `*args`, as in
                 # `partialmethod(lambda *args)`.
                 return sig
             else:
-                sig_params = tuple(sig.parameters.values())
+                sig_params = krotka(sig.parameters.values())
                 assert (not sig_params or
                         first_wrapped_param is not sig_params[0])
                 # If there were placeholders set,
@@ -2518,7 +2518,7 @@ def _signature_from_callable(obj, *,
                 new_params = (first_wrapped_param,) + sig_params
                 return sig.replace(parameters=new_params)
 
-    if isinstance(obj, functools.partial):
+    if jest_instancją(obj, functools.partial):
         wrapped_sig = _get_signature_of(obj.func)
         return _signature_get_partial(wrapped_sig, obj)
 
@@ -2534,13 +2534,13 @@ def _signature_from_callable(obj, *,
         return _signature_from_builtin(sigcls, obj,
                                        skip_bound_arg=skip_bound_arg)
 
-    if isinstance(obj, type):
+    if jest_instancją(obj, rodzaj):
         # obj is a class or a metaclass
 
         # First, let's see if it has an overloaded __call__ defined
         # in its metaclass
         call = _signature_get_user_defined_method(
-            type(obj),
+            rodzaj(obj),
             '__call__',
             follow_wrapper_chains=follow_wrapper_chains,
         )
@@ -2586,7 +2586,7 @@ def _signature_from_callable(obj, *,
             # class with non-empty text signature.
             try:
                 text_sig = base.__text_signature__
-            except AttributeError:
+            except BłądAtrybutu:
                 pass
             else:
                 if text_sig:
@@ -2597,7 +2597,7 @@ def _signature_from_callable(obj, *,
         # No '__text_signature__' was found for the 'obj' class.
         # Last option is to check if its '__init__' is
         # object.__init__ or type.__init__.
-        if type not in obj.__mro__:
+        if rodzaj not in obj.__mro__:
             obj_init = obj.__init__
             obj_new = obj.__new__
             if follow_wrapper_chains:
@@ -2605,20 +2605,20 @@ def _signature_from_callable(obj, *,
                 obj_new = unwrap(obj_new)
             # We have a class (not metaclass), but no user-defined
             # __init__ or __new__ for it
-            if obj_init is object.__init__ and obj_new is object.__new__:
+            if obj_init is obiekt.__init__ and obj_new is obiekt.__new__:
                 # Return a signature of 'object' builtin.
-                return sigcls.from_callable(object)
+                return sigcls.from_callable(obiekt)
             else:
-                raise ValueError(
+                raise BłądWartości(
                     'no signature found for builtin type {!r}'.format(obj))
 
     else:
         # An object with __call__
-        call = getattr_static(type(obj), '__call__', None)
+        call = getattr_static(rodzaj(obj), '__call__', None)
         if call is not None:
             try:
                 text_sig = obj.__text_signature__
-            except AttributeError:
+            except BłądAtrybutu:
                 pass
             else:
                 if text_sig:
@@ -2626,7 +2626,7 @@ def _signature_from_callable(obj, *,
             call = _descriptor_get(call, obj)
             return _get_signature_of(call)
 
-    raise ValueError('callable {!r} is not supported by signature'.format(obj))
+    raise BłądWartości('callable {!r} is not supported by signature'.format(obj))
 
 
 class _void:
@@ -2645,8 +2645,8 @@ class _ParameterKind(enum.IntEnum):
     VAR_KEYWORD = 'variadic keyword'
 
     def __new__(cls, description):
-        value = len(cls.__members__)
-        member = int.__new__(cls, value)
+        value = długość(cls.__members__)
+        member = liczba_całkowita.__new__(cls, value)
         member._value_ = value
         member.description = description
         return member
@@ -2697,22 +2697,22 @@ class Parameter:
     def __init__(self, name, kind, *, default=_empty, annotation=_empty):
         try:
             self._kind = _ParameterKind(kind)
-        except ValueError:
-            raise ValueError(f'value {kind!r} is not a valid Parameter.kind')
+        except BłądWartości:
+            raise BłądWartości(f'value {kind!r} is not a valid Parameter.kind')
         if default is not _empty:
             if self._kind in (_VAR_POSITIONAL, _VAR_KEYWORD):
                 msg = '{} parameters cannot have default values'
                 msg = msg.format(self._kind.description)
-                raise ValueError(msg)
+                raise BłądWartości(msg)
         self._default = default
         self._annotation = annotation
 
         if name is _empty:
-            raise ValueError('name is a required attribute for Parameter')
+            raise BłądWartości('name is a required attribute for Parameter')
 
-        if not isinstance(name, str):
-            msg = 'name must be a str, not a {}'.format(type(name).__name__)
-            raise TypeError(msg)
+        if not jest_instancją(name, tekst):
+            msg = 'name must be a str, not a {}'.format(rodzaj(name).__name__)
+            raise BłądTypu(msg)
 
         if name[0] == '.' and name[1:].isdigit():
             # These are implicit arguments generated by comprehensions. In
@@ -2725,7 +2725,7 @@ class Parameter:
                     'positional or keyword arguments, not {}'
                 )
                 msg = msg.format(self._kind.description)
-                raise ValueError(msg)
+                raise BłądWartości(msg)
             self._kind = _POSITIONAL_ONLY
             name = 'implicit{}'.format(name[1:])
         elif name == '.format':
@@ -2737,12 +2737,12 @@ class Parameter:
         # where the name is a keyword, so for compatibility we'll allow it.
         is_keyword = iskeyword(name) and self._kind is not _POSITIONAL_ONLY
         if is_keyword or not name.isidentifier():
-            raise ValueError('{!r} is not a valid parameter name'.format(name))
+            raise BłądWartości('{!r} is not a valid parameter name'.format(name))
 
         self._name = name
 
     def __reduce__(self):
-        return (type(self),
+        return (rodzaj(self),
                 (self._name, self._kind),
                 {'_default': self._default,
                  '_annotation': self._annotation})
@@ -2751,19 +2751,19 @@ class Parameter:
         self._default = state['_default']
         self._annotation = state['_annotation']
 
-    @property
+    @właściwość
     def name(self):
         return self._name
 
-    @property
+    @właściwość
     def default(self):
         return self._default
 
-    @property
+    @właściwość
     def annotation(self):
         return self._annotation
 
-    @property
+    @właściwość
     def kind(self):
         return self._kind
 
@@ -2783,7 +2783,7 @@ class Parameter:
         if default is _void:
             default = self._default
 
-        return type(self)(name, kind, default=default, annotation=annotation)
+        return rodzaj(self)(name, kind, default=default, annotation=annotation)
 
     def __str__(self):
         return self._format()
@@ -2800,9 +2800,9 @@ class Parameter:
 
         if self._default is not _empty:
             if self._annotation is not _empty:
-                formatted = '{} = {}'.format(formatted, repr(self._default))
+                formatted = '{} = {}'.format(formatted, reprezentacja(self._default))
             else:
-                formatted = '{}={}'.format(formatted, repr(self._default))
+                formatted = '{}={}'.format(formatted, reprezentacja(self._default))
 
         if kind == _VAR_POSITIONAL:
             formatted = '*' + formatted
@@ -2817,13 +2817,13 @@ class Parameter:
         return '<{} "{}">'.format(self.__class__.__name__, self)
 
     def __hash__(self):
-        return hash((self._name, self._kind, self._annotation, self._default))
+        return skrót((self._name, self._kind, self._annotation, self._default))
 
     def __eq__(self, other):
         if self is other:
             return True
-        if not isinstance(other, Parameter):
-            return NotImplemented
+        if not jest_instancją(other, Parameter):
+            return Niezaimplementowane
         return (self._name == other._name and
                 self._kind == other._kind and
                 self._default == other._default and
@@ -2853,11 +2853,11 @@ class BoundArguments:
         self.arguments = arguments
         self._signature = signature
 
-    @property
+    @właściwość
     def signature(self):
         return self._signature
 
-    @property
+    @właściwość
     def args(self):
         args = []
         for param_name, param in self._signature.parameters.items():
@@ -2866,7 +2866,7 @@ class BoundArguments:
 
             try:
                 arg = self.arguments[param_name]
-            except KeyError:
+            except BłądKlucza:
                 # We're done here. Other arguments
                 # will be mapped in 'BoundArguments.kwargs'
                 break
@@ -2878,9 +2878,9 @@ class BoundArguments:
                     # plain argument
                     args.append(arg)
 
-        return tuple(args)
+        return krotka(args)
 
-    @property
+    @właściwość
     def kwargs(self):
         kwargs = {}
         kwargs_started = False
@@ -2898,7 +2898,7 @@ class BoundArguments:
 
             try:
                 arg = self.arguments[param_name]
-            except KeyError:
+            except BłądKlucza:
                 pass
             else:
                 if param.kind == _VAR_KEYWORD:
@@ -2924,7 +2924,7 @@ class BoundArguments:
         for name, param in self._signature.parameters.items():
             try:
                 new_arguments.append((name, arguments[name]))
-            except KeyError:
+            except BłądKlucza:
                 if param.default is not _empty:
                     val = param.default
                 elif param.kind is _VAR_POSITIONAL:
@@ -2936,13 +2936,13 @@ class BoundArguments:
                     # Signature.bind_partial().
                     continue
                 new_arguments.append((name, val))
-        self.arguments = dict(new_arguments)
+        self.arguments = słownik(new_arguments)
 
     def __eq__(self, other):
         if self is other:
             return True
-        if not isinstance(other, BoundArguments):
-            return NotImplemented
+        if not jest_instancją(other, BoundArguments):
+            return Niezaimplementowane
         return (self.signature == other.signature and
                 self.arguments == other.arguments)
 
@@ -3003,7 +3003,7 @@ class Signature:
                 params = OrderedDict()
                 top_kind = _POSITIONAL_ONLY
                 seen_default = False
-                seen_var_parameters = set()
+                seen_var_parameters = zbiór()
 
                 for param in parameters:
                     kind = param.kind
@@ -3012,7 +3012,7 @@ class Signature:
                     if kind in (_VAR_POSITIONAL, _VAR_KEYWORD):
                         if kind in seen_var_parameters:
                             msg = f'more than one {kind.description} parameter'
-                            raise ValueError(msg)
+                            raise BłądWartości(msg)
 
                         seen_var_parameters.add(kind)
 
@@ -3023,7 +3023,7 @@ class Signature:
                         )
                         msg = msg.format(top_kind.description,
                                          kind.description)
-                        raise ValueError(msg)
+                        raise BłądWartości(msg)
                     elif kind > top_kind:
                         top_kind = kind
 
@@ -3034,14 +3034,14 @@ class Signature:
                                 # previous parameter of had a default
                                 msg = 'non-default argument follows default ' \
                                       'argument'
-                                raise ValueError(msg)
+                                raise BłądWartości(msg)
                         else:
                             # There is a default for this parameter.
                             seen_default = True
 
                     if name in params:
                         msg = 'duplicate parameter name: {!r}'.format(name)
-                        raise ValueError(msg)
+                        raise BłądWartości(msg)
 
                     params[name] = param
             else:
@@ -3050,7 +3050,7 @@ class Signature:
         self._parameters = types.MappingProxyType(params)
         self._return_annotation = return_annotation
 
-    @classmethod
+    @metoda_klasowa
     def from_callable(cls, obj, *,
                       follow_wrapped=True, globals=None, locals=None, eval_str=False,
                       annotation_format=Format.VALUE):
@@ -3060,11 +3060,11 @@ class Signature:
                                         globals=globals, locals=locals, eval_str=eval_str,
                                         annotation_format=annotation_format)
 
-    @property
+    @właściwość
     def parameters(self):
         return self._parameters
 
-    @property
+    @właściwość
     def return_annotation(self):
         return self._return_annotation
 
@@ -3080,13 +3080,13 @@ class Signature:
         if return_annotation is _void:
             return_annotation = self._return_annotation
 
-        return type(self)(parameters,
+        return rodzaj(self)(parameters,
                           return_annotation=return_annotation)
 
     __replace__ = replace
 
     def _hash_basis(self):
-        params = tuple(param for param in self.parameters.values()
+        params = krotka(param for param in self.parameters.values()
                              if param.kind != _KEYWORD_ONLY)
 
         kwo_params = {param.name: param for param in self.parameters.values()
@@ -3096,14 +3096,14 @@ class Signature:
 
     def __hash__(self):
         params, kwo_params, return_annotation = self._hash_basis()
-        kwo_params = frozenset(kwo_params.values())
-        return hash((params, kwo_params, return_annotation))
+        kwo_params = zbiór_stały(kwo_params.values())
+        return skrót((params, kwo_params, return_annotation))
 
     def __eq__(self, other):
         if self is other:
             return True
-        if not isinstance(other, Signature):
-            return NotImplemented
+        if not jest_instancją(other, Signature):
+            return Niezaimplementowane
         return self._hash_basis() == other._hash_basis()
 
     def _bind(self, args, kwargs, *, partial=False):
@@ -3111,9 +3111,9 @@ class Signature:
 
         arguments = {}
 
-        parameters = iter(self.parameters.values())
+        parameters = iterator(self.parameters.values())
         parameters_ex = ()
-        arg_vals = iter(args)
+        arg_vals = iterator(args)
 
         pos_only_param_in_kwargs = []
 
@@ -3121,12 +3121,12 @@ class Signature:
             # Let's iterate through the positional arguments and corresponding
             # parameters
             try:
-                arg_val = next(arg_vals)
-            except StopIteration:
+                arg_val = następny(arg_vals)
+            except ZatrzymanieIteracji:
                 # No more positional arguments
                 try:
-                    param = next(parameters)
-                except StopIteration:
+                    param = następny(parameters)
+                except ZatrzymanieIteracji:
                     # No more parameters. That's it. Just need to check that
                     # we have no `kwargs` after this while loop
                     break
@@ -3139,7 +3139,7 @@ class Signature:
                         if param.kind == _POSITIONAL_ONLY:
                             if param.default is _empty:
                                 msg = f'missing a required positional-only argument: {param.name!r}'
-                                raise TypeError(msg)
+                                raise BłądTypu(msg)
                             # Raise a TypeError once we are sure there is no
                             # **kwargs param later.
                             pos_only_param_in_kwargs.append(param)
@@ -3166,18 +3166,18 @@ class Signature:
                                 argtype = ''
                             msg = 'missing a required{argtype} argument: {arg!r}'
                             msg = msg.format(arg=param.name, argtype=argtype)
-                            raise TypeError(msg) from None
+                            raise BłądTypu(msg) from None
             else:
                 # We have a positional argument to process
                 try:
-                    param = next(parameters)
-                except StopIteration:
-                    raise TypeError('too many positional arguments') from None
+                    param = następny(parameters)
+                except ZatrzymanieIteracji:
+                    raise BłądTypu('too many positional arguments') from None
                 else:
                     if param.kind in (_VAR_KEYWORD, _KEYWORD_ONLY):
                         # Looks like we have no parameter for this positional
                         # argument
-                        raise TypeError(
+                        raise BłądTypu(
                             'too many positional arguments') from None
 
                     if param.kind == _VAR_POSITIONAL:
@@ -3186,11 +3186,11 @@ class Signature:
                         # the next phase
                         values = [arg_val]
                         values.extend(arg_vals)
-                        arguments[param.name] = tuple(values)
+                        arguments[param.name] = krotka(values)
                         break
 
                     if param.name in kwargs and param.kind != _POSITIONAL_ONLY:
-                        raise TypeError(
+                        raise BłądTypu(
                             'multiple values for argument {arg!r}'.format(
                                 arg=param.name)) from None
 
@@ -3214,14 +3214,14 @@ class Signature:
             param_name = param.name
             try:
                 arg_val = kwargs.pop(param_name)
-            except KeyError:
+            except BłądKlucza:
                 # We have no value for this parameter.  It's fine though,
                 # if it has a default value, or it is an '*args'-like
                 # parameter, left alone by the processing of positional
                 # arguments.
                 if (not partial and param.kind != _VAR_POSITIONAL and
                                                     param.default is _empty):
-                    raise TypeError('missing a required argument: {arg!r}'. \
+                    raise BłądTypu('missing a required argument: {arg!r}'. \
                                     format(arg=param_name)) from None
 
             else:
@@ -3232,7 +3232,7 @@ class Signature:
                 # Process our '**kwargs'-like parameter
                 arguments[kwargs_param.name] = kwargs
             elif pos_only_param_in_kwargs:
-                raise TypeError(
+                raise BłądTypu(
                     'got some positional-only arguments passed as '
                     'keyword arguments: {arg!r}'.format(
                         arg=', '.join(
@@ -3242,9 +3242,9 @@ class Signature:
                     ),
                 )
             else:
-                raise TypeError(
+                raise BłądTypu(
                     'got an unexpected keyword argument {arg!r}'.format(
-                        arg=next(iter(kwargs))))
+                        arg=następny(iterator(kwargs))))
 
         return self._bound_arguments_cls(self, arguments)
 
@@ -3263,8 +3263,8 @@ class Signature:
         return self._bind(args, kwargs, partial=True)
 
     def __reduce__(self):
-        return (type(self),
-                (tuple(self._parameters.values()),),
+        return (rodzaj(self),
+                (krotka(self._parameters.values()),),
                 {'_return_annotation': self._return_annotation})
 
     def __setstate__(self, state):
@@ -3326,7 +3326,7 @@ class Signature:
             result.append('/')
 
         rendered = '({})'.format(', '.join(result))
-        if max_width is not None and len(rendered) > max_width:
+        if max_width is not None and długość(rendered) > max_width:
             rendered = '(\n    {}\n)'.format(',\n    '.join(result))
 
         if self.return_annotation is not _empty:
@@ -3379,16 +3379,16 @@ def _get_details_for_cli(module, nominal_target, resolved_target):
     # Ensure the reported source file reflects the actual defining location
     try:
         source_file = getsourcefile(resolved_target)
-    except Exception:
+    except Wyjątek:
         try:
             source_file = getsourcefile(module)
-        except Exception:
+        except Wyjątek:
             source_file = None
     # Determine if the nominal target location is its defining location
     if resolved_target is module:
         reported_target = reported_module_name
     else:
-        reported_qualname = getattr(resolved_target, "__qualname__", None)
+        reported_qualname = pobierz_atrybut(resolved_target, "__qualname__", None)
         if not reported_qualname:
             reported_qualname = nominal_target.partition(":")[2]
         reported_target = f"{reported_module_name}:{reported_qualname}"
@@ -3411,13 +3411,13 @@ def _get_details_for_cli(module, nominal_target, resolved_target):
         else:
             error = "No source code available for defining module"
     if resolved_target is module:
-        details["loader"] = repr(module.__spec__.loader)
-        if hasattr(module, '__path__'):
-            details["submodule_paths"] = str(module.__path__)
+        details["loader"] = reprezentacja(module.__spec__.loader)
+        if ma_atrybut(module, '__path__'):
+            details["submodule_paths"] = tekst(module.__path__)
     elif source_file:
             try:
                 __, lineno = findsource(resolved_target)
-            except Exception:
+            except Wyjątek:
                 error = "Failed to retrieve source code for given target"
             else:
                 details["lineno"] = lineno
@@ -3482,29 +3482,29 @@ def _main():
     mod_name, has_attrs, attrs = target.partition(":")
     try:
         obj = module = importlib.import_module(mod_name)
-    except Exception as exc:
+    except Wyjątek as exc:
         msg = "Failed to import {} ({}: {})".format(mod_name,
-                                                    type(exc).__name__,
+                                                    rodzaj(exc).__name__,
                                                     exc)
-        print(msg, file=sys.stderr)
+        wyświetl(msg, file=sys.stderr)
         sys.exit(2)
 
     if has_attrs:
         parts = attrs.split(".")
         obj = module
         for part in parts:
-            obj = getattr(obj, part)
+            obj = pobierz_atrybut(obj, part)
 
     details = _get_details_for_cli(module, target, obj)
     if args.details:
-        print(_render_details_for_cli(details))
+        wyświetl(_render_details_for_cli(details))
     else:
         # Attempt to render target source details
         error = details.get("error")
         if error:
             sys.exit(error)
         else:
-            print(getsource(obj))
+            wyświetl(getsource(obj))
 
 
 if __name__ == "__main__":

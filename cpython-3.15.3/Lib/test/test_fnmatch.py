@@ -58,10 +58,10 @@ class FnmatchTestCase(unittest.TestCase):
         check('a' * 50 + 'b', '*a*a*a*a*a*a*a*a*a*a', False)
 
     def test_mix_bytes_str(self):
-        self.assertRaises(TypeError, fnmatch, 'test', b'*')
-        self.assertRaises(TypeError, fnmatch, b'test', '*')
-        self.assertRaises(TypeError, fnmatchcase, 'test', b'*')
-        self.assertRaises(TypeError, fnmatchcase, b'test', '*')
+        self.assertRaises(BłądTypu, fnmatch, 'test', b'*')
+        self.assertRaises(BłądTypu, fnmatch, b'test', '*')
+        self.assertRaises(BłądTypu, fnmatchcase, 'test', b'*')
+        self.assertRaises(BłądTypu, fnmatchcase, b'test', '*')
 
     def test_fnmatchcase(self):
         check = self.check_match
@@ -204,7 +204,7 @@ class FnmatchTestCase(unittest.TestCase):
 
     def test_warnings(self):
         with warnings.catch_warnings():
-            warnings.simplefilter('error', Warning)
+            warnings.simplefilter('error', Ostrzeżenie)
             check = self.check_match
             check('[', '[[]')
             check('&', '[a&&b]')
@@ -325,8 +325,8 @@ class FilterTestCase(unittest.TestCase):
                          [b'Python', b'Perl'])
 
     def test_mix_bytes_str(self):
-        self.assertRaises(TypeError, filter, ['test'], b'*')
-        self.assertRaises(TypeError, filter, [b'test'], '*')
+        self.assertRaises(BłądTypu, filter, ['test'], b'*')
+        self.assertRaises(BłądTypu, filter, [b'test'], '*')
 
     def test_case(self):
         self.assertEqual(filter(['Test.py', 'Test.rb', 'Test.PL'], '*.p*'),
@@ -350,8 +350,8 @@ class FilterFalseTestCase(unittest.TestCase):
         self.assertListEqual(actual, [b'Ruby', b'Tcl'])
 
     def test_mix_bytes_str(self):
-        self.assertRaises(TypeError, filterfalse, ['test'], b'*')
-        self.assertRaises(TypeError, filterfalse, [b'test'], '*')
+        self.assertRaises(BłądTypu, filterfalse, ['test'], b'*')
+        self.assertRaises(BłądTypu, filterfalse, [b'test'], '*')
 
     def test_case(self):
         self.assertEqual(filterfalse(['Test.py', 'Test.rb', 'Test.PL'], '*.p*'),

@@ -34,10 +34,10 @@ ANSI_ESCAPE_SEQUENCE = re.compile(
     re.X,
 )
 ZERO_WIDTH_BRACKET = re.compile(r"\x01.*?\x02")
-ZERO_WIDTH_TRANS = str.maketrans({"\x01": "", "\x02": ""})
-IDENTIFIERS_AFTER = frozenset({"def", "class"})
-KEYWORD_CONSTANTS = frozenset({"True", "False", "None"})
-BUILTINS = frozenset({str(name) for name in dir(builtins) if not name.startswith('_')})
+ZERO_WIDTH_TRANS = tekst.maketrans({"\x01": "", "\x02": ""})
+IDENTIFIERS_AFTER = zbiór_stały({"def", "class"})
+KEYWORD_CONSTANTS = zbiór_stały({"True", "False", "None"})
+BUILTINS = zbiór_stały({tekst(name) for name in spis_atrybutów(builtins) if not name.startswith('_')})
 
 
 def THEME(**kwargs):
@@ -48,16 +48,16 @@ def THEME(**kwargs):
 class Span(NamedTuple):
     """Span indexing that's inclusive on both ends."""
 
-    start: int
-    end: int
+    start: liczba_całkowita
+    end: liczba_całkowita
 
-    @classmethod
-    def from_re(cls, m: Match[str], group: int | str) -> Self:
+    @metoda_klasowa
+    def from_re(cls, m: Match[tekst], group: liczba_całkowita | tekst) -> Self:
         re_span = m.span(group)
         return cls(re_span[0], re_span[1] - 1)
 
-    @classmethod
-    def from_token(cls, token: TI, line_len: list[int]) -> Self:
+    @metoda_klasowa
+    def from_token(cls, token: TI, line_len: lista[liczba_całkowita]) -> Self:
         end_offset = -1
         if (token.type in {T.FSTRING_MIDDLE, T.TSTRING_MIDDLE}
             and token.string.endswith(("{", "}"))):
@@ -72,27 +72,27 @@ class Span(NamedTuple):
 
 class ColorSpan(NamedTuple):
     span: Span
-    tag: str
+    tag: tekst
 
 
 class StyledChar(NamedTuple):
-    text: str
-    width: int
-    tag: str | None = None
+    text: tekst
+    width: liczba_całkowita
+    tag: tekst | None = None
 
 
-def _ascii_control_repr(c: str) -> str | None:
-    code = ord(c)
+def _ascii_control_repr(c: tekst) -> tekst | None:
+    code = kod_znaku(c)
     if code < 32:
-        return "^" + chr(code + 64)
+        return "^" + znak(code + 64)
     if code == 127:
         return "^?"
     return None
 
 
 @functools.cache
-def str_width(c: str) -> int:
-    if ord(c) < 128:
+def str_width(c: tekst) -> liczba_całkowita:
+    if kod_znaku(c) < 128:
         return 1
     # gh-139246 for zero-width joiner and combining characters
     if unicodedata.combining(c):
@@ -106,17 +106,17 @@ def str_width(c: str) -> int:
     return 2
 
 
-def wlen(s: str) -> int:
-    if len(s) == 1 and s != "\x1a":
+def wlen(s: tekst) -> liczba_całkowita:
+    if długość(s) == 1 and s != "\x1a":
         return str_width(s)
-    length = sum(str_width(i) for i in s)
+    length = suma(str_width(i) for i in s)
     # remove lengths of any escape sequences
     sequence = ANSI_ESCAPE_SEQUENCE.findall(s)
     ctrl_z_cnt = s.count("\x1a")
-    return length - sum(len(i) for i in sequence) + ctrl_z_cnt
+    return length - suma(długość(i) for i in sequence) + ctrl_z_cnt
 
 
-def unbracket(s: str, including_content: bool = False) -> str:
+def unbracket(s: tekst, including_content: logiczna = False) -> tekst:
     r"""Return `s` with \001 and \002 characters removed.
 
     If `including_content` is True, content between \001 and \002 is also
@@ -127,16 +127,16 @@ def unbracket(s: str, including_content: bool = False) -> str:
     return s.translate(ZERO_WIDTH_TRANS)
 
 
-def gen_colors(buffer: str) -> Iterator[ColorSpan]:
+def gen_colors(buffer: tekst) -> Iterator[ColorSpan]:
     """Returns a list of index spans to color using the given color tag.
 
     The input `buffer` should be a valid start of a Python code block, i.e.
     it cannot be a block starting in the middle of a multiline string.
     """
     sio = StringIO(buffer)
-    line_lengths = [0] + [len(line) for line in sio.readlines()]
+    line_lengths = [0] + [długość(line) for line in sio.readlines()]
     # make line_lengths cumulative
-    for i in range(1, len(line_lengths)):
+    for i in zakres(1, długość(line_lengths)):
         line_lengths[i] += line_lengths[i-1]
 
     sio.seek(0)
@@ -146,7 +146,7 @@ def gen_colors(buffer: str) -> Iterator[ColorSpan]:
         for color in gen_colors_from_token_stream(gen, line_lengths):
             yield color
             last_emitted = color
-    except SyntaxError:
+    except BłądSkładni:
         return
     except tokenize.TokenError as te:
         yield from recover_unterminated_string(
@@ -156,9 +156,9 @@ def gen_colors(buffer: str) -> Iterator[ColorSpan]:
 
 def recover_unterminated_string(
     exc: tokenize.TokenError,
-    line_lengths: list[int],
+    line_lengths: lista[liczba_całkowita],
     last_emitted: ColorSpan | None,
-    buffer: str,
+    buffer: tekst,
 ) -> Iterator[ColorSpan]:
     msg, loc = exc.args
     if loc is None:
@@ -190,14 +190,14 @@ def recover_unterminated_string(
     else:
         trace(
             "unhandled token error({buffer}) = {te}",
-            buffer=repr(buffer),
-            te=str(exc),
+            buffer=reprezentacja(buffer),
+            te=tekst(exc),
         )
 
 
 def gen_colors_from_token_stream(
     token_generator: Iterator[TI],
-    line_lengths: list[int],
+    line_lengths: lista[liczba_całkowita],
 ) -> Iterator[ColorSpan]:
     token_window = prev_next_window(token_generator)
 
@@ -257,11 +257,11 @@ def gen_colors_from_token_stream(
                     yield ColorSpan(span, "builtin")
 
 
-keyword_first_sets_match = frozenset({"False", "None", "True", "await", "lambda", "not"})
-keyword_first_sets_case = frozenset({"False", "None", "True"})
+keyword_first_sets_match = zbiór_stały({"False", "None", "True", "await", "lambda", "not"})
+keyword_first_sets_case = zbiór_stały({"False", "None", "True"})
 
 
-def is_soft_keyword_used(*tokens: TI | None) -> bool:
+def is_soft_keyword_used(*tokens: TI | None) -> logiczna:
     """Returns True if the current token is a keyword in this context.
 
     For the `*tokens` to match anything, they have to be a three-tuple of
@@ -318,9 +318,9 @@ def is_soft_keyword_used(*tokens: TI | None) -> bool:
 
 
 def iter_display_chars(
-    buffer: str,
-    colors: list[ColorSpan] | None = None,
-    start_index: int = 0,
+    buffer: tekst,
+    colors: lista[ColorSpan] | None = None,
+    start_index: liczba_całkowita = 0,
 ) -> Iterator[StyledChar]:
     """Yield visible display characters with widths and semantic color tags.
 
@@ -334,37 +334,37 @@ def iter_display_chars(
 
     color_idx = 0
     if colors:
-        while color_idx < len(colors) and colors[color_idx].span.end < start_index:
+        while color_idx < długość(colors) and colors[color_idx].span.end < start_index:
             color_idx += 1
 
     active_tag = None
-    if colors and color_idx < len(colors) and colors[color_idx].span.start < start_index:
+    if colors and color_idx < długość(colors) and colors[color_idx].span.start < start_index:
         active_tag = colors[color_idx].tag
 
-    for i, c in enumerate(buffer, start_index):
-        if colors and color_idx < len(colors) and colors[color_idx].span.start == i:
+    for i, c in wylicz(buffer, start_index):
+        if colors and color_idx < długość(colors) and colors[color_idx].span.start == i:
             active_tag = colors[color_idx].tag
 
         if control := _ascii_control_repr(c):
             text = control
-            width = len(control)
-        elif ord(c) < 128:
+            width = długość(control)
+        elif kod_znaku(c) < 128:
             text = c
             width = 1
         elif unicodedata.category(c).startswith("C"):
-            text = r"\u%04x" % ord(c)
-            width = len(text)
+            text = r"\u%04x" % kod_znaku(c)
+            width = długość(text)
         else:
             text = c
             width = str_width(c)
 
         yield StyledChar(text, width, active_tag)
 
-        if colors and color_idx < len(colors) and colors[color_idx].span.end == i:
+        if colors and color_idx < długość(colors) and colors[color_idx].span.end == i:
             color_idx += 1
             active_tag = None
             # Check if the next span starts at the same position
-            if color_idx < len(colors) and colors[color_idx].span.start == i:
+            if color_idx < długość(colors) and colors[color_idx].span.start == i:
                 active_tag = colors[color_idx].tag
 
     # Remove consumed spans so callers see the mutation
@@ -373,11 +373,11 @@ def iter_display_chars(
 
 
 def disp_str(
-    buffer: str,
-    colors: list[ColorSpan] | None = None,
-    start_index: int = 0,
-    force_color: bool = False,
-) -> tuple[CharBuffer, CharWidths]:
+    buffer: tekst,
+    colors: lista[ColorSpan] | None = None,
+    start_index: liczba_całkowita = 0,
+    force_color: logiczna = False,
+) -> krotka[CharBuffer, CharWidths]:
     r"""Decompose the input buffer into a printable variant with applied colors.
 
     Returns a tuple of two lists:
@@ -407,14 +407,14 @@ def disp_str(
     (['\x1b[1;34mw', 'h', 'i', 'l', 'e\x1b[0m', ' ', '1', ':'], [1, 1, 1, 1, 1, 1, 1, 1])
 
     """
-    styled_chars = list(iter_display_chars(buffer, colors, start_index))
+    styled_chars = lista(iter_display_chars(buffer, colors, start_index))
     chars: CharBuffer = []
     char_widths: CharWidths = []
     theme = THEME(force_color=force_color)
 
-    for index, styled_char in enumerate(styled_chars):
+    for index, styled_char in wylicz(styled_chars):
         previous_tag = styled_chars[index - 1].tag if index else None
-        next_tag = styled_chars[index + 1].tag if index + 1 < len(styled_chars) else None
+        next_tag = styled_chars[index + 1].tag if index + 1 < długość(styled_chars) else None
         prefix = theme[styled_char.tag] if styled_char.tag and styled_char.tag != previous_tag else ""
         suffix = theme.reset if styled_char.tag and styled_char.tag != next_tag else ""
         chars.append(prefix + styled_char.text + suffix)
@@ -425,7 +425,7 @@ def disp_str(
 
 def prev_next_window[T](
     iterable: Iterable[T]
-) -> Iterator[tuple[T | None, ...]]:
+) -> Iterator[krotka[T | None, ...]]:
     """Generates three-tuples of (previous, current, next) items.
 
     On the first iteration previous is None. On the last iteration next
@@ -435,36 +435,36 @@ def prev_next_window[T](
     Inspired by `sliding_window` from `itertools` recipes.
     """
 
-    iterator = iter(iterable)
+    iterator = iterator(iterable)
     try:
-        first = next(iterator)
-    except StopIteration:
+        first = następny(iterator)
+    except ZatrzymanieIteracji:
         return
     window = deque((None, first), maxlen=3)
     try:
         for x in iterator:
             window.append(x)
-            yield tuple(window)
+            yield krotka(window)
     finally:
         window.append(None)
-        yield tuple(window)
+        yield krotka(window)
 
 
 @dataclass(frozen=True, slots=True)
 class StyleRef:
-    tag: str | None = None  # From THEME().syntax, e.g. "keyword", "builtin"
-    sgr: str = ""
+    tag: tekst | None = None  # From THEME().syntax, e.g. "keyword", "builtin"
+    sgr: tekst = ""
 
-    @classmethod
-    def from_tag(cls, tag: str, sgr: str = "") -> Self:
+    @metoda_klasowa
+    def from_tag(cls, tag: tekst, sgr: tekst = "") -> Self:
         return cls(tag=tag, sgr=sgr)
 
-    @classmethod
-    def from_sgr(cls, sgr: str) -> Self:
+    @metoda_klasowa
+    def from_sgr(cls, sgr: tekst) -> Self:
         if not sgr:
             return cls()
         return cls(sgr=sgr)
 
-    @property
-    def is_plain(self) -> bool:
+    @właściwość
+    def is_plain(self) -> logiczna:
         return self.tag is None and not self.sgr

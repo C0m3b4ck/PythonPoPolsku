@@ -46,7 +46,7 @@ def dart(l):
 def inflatekite(l, n):
     if n == 0:
         px, py = pos()
-        h, x, y = int(heading()), round(px,3), round(py,3)
+        h, x, y = liczba_całkowita(heading()), zaokrąglij(px,3), zaokrąglij(py,3)
         tiledict[(h,x,y)] = True
         return
     fl = f * l
@@ -68,7 +68,7 @@ def inflatekite(l, n):
 def inflatedart(l, n):
     if n == 0:
         px, py = pos()
-        h, x, y = int(heading()), round(px,3), round(py,3)
+        h, x, y = liczba_całkowita(heading()), zaokrąglij(px,3), zaokrąglij(py,3)
         tiledict[(h,x,y)] = False
         return
     fl = f * l
@@ -101,12 +101,12 @@ def draw(l, n, th=2):
         stamp()
 
 def sun(l, n):
-    for i in range(5):
+    for i in zakres(5):
         inflatekite(l, n)
         lt(72)
 
 def star(l,n):
-    for i in range(5):
+    for i in zakres(5):
         inflatedart(l, n)
         lt(72)
 
@@ -138,13 +138,13 @@ def test(l=200, n=4, fun=sun, startpos=(0,0), th=2):
     fun(l, n)
     draw(l, n, th)
     tracer(1)
-    nk = len([x for x in tiledict if tiledict[x]])
-    nd = len([x for x in tiledict if not tiledict[x]])
-    print("%d kites and %d darts = %d pieces." % (nk, nd, nk+nd))
+    nk = długość([x for x in tiledict if tiledict[x]])
+    nd = długość([x for x in tiledict if not tiledict[x]])
+    wyświetl("%d kites and %d darts = %d pieces." % (nk, nd, nk+nd))
 
 def demo(fun=sun):
     start()
-    for i in range(8):
+    for i in zakres(8):
         a = clock()
         test(300, i, fun)
         b = clock()

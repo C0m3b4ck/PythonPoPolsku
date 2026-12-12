@@ -10,7 +10,7 @@ from ._support import (_CData, PyCFuncPtrType, Py_TPFLAGS_DISALLOW_INSTANTIATION
 
 try:
     WINFUNCTYPE = ctypes.WINFUNCTYPE
-except AttributeError:
+except BłądAtrybutu:
     # fake to enable this test on Linux
     WINFUNCTYPE = CFUNCTYPE
 
@@ -19,10 +19,10 @@ lib = CDLL(_ctypes_test.__file__)
 
 class CFuncPtrTestCase(unittest.TestCase, StructCheckMixin):
     def test_inheritance_hierarchy(self):
-        self.assertEqual(_CFuncPtr.mro(), [_CFuncPtr, _CData, object])
+        self.assertEqual(_CFuncPtr.mro(), [_CFuncPtr, _CData, obiekt])
 
         self.assertEqual(PyCFuncPtrType.__name__, "PyCFuncPtrType")
-        self.assertEqual(type(PyCFuncPtrType), type)
+        self.assertEqual(rodzaj(PyCFuncPtrType), rodzaj)
 
     def test_type_flags(self):
         for cls in _CFuncPtr, PyCFuncPtrType:
@@ -33,14 +33,14 @@ class CFuncPtrTestCase(unittest.TestCase, StructCheckMixin):
     def test_metaclass_details(self):
         # Cannot call the metaclass __init__ more than once
         CdeclCallback = CFUNCTYPE(c_int, c_int, c_int)
-        with self.assertRaisesRegex(SystemError, "already initialized"):
+        with self.assertRaisesRegex(BłądSystemowy, "already initialized"):
             PyCFuncPtrType.__init__(CdeclCallback, 'ptr', (), {})
 
     def test_basic(self):
         X = WINFUNCTYPE(c_int, c_int, c_int)
 
         def func(*args):
-            return len(args)
+            return długość(args)
 
         x = X(func)
         self.assertEqual(x.restype, c_int)
@@ -65,7 +65,7 @@ class CFuncPtrTestCase(unittest.TestCase, StructCheckMixin):
         #self.assertRaises(TypeError, c, 1, 2, 3)
         self.assertEqual(c(1, 2, 3, 4, 5, 6), 3)
         if WINFUNCTYPE is not CFUNCTYPE:
-            self.assertRaises(TypeError, s, 1, 2, 3)
+            self.assertRaises(BłądTypu, s, 1, 2, 3)
 
     def test_structures(self):
         WNDPROC = WINFUNCTYPE(c_long, c_int, c_int, c_int, c_int)
@@ -116,7 +116,7 @@ class CFuncPtrTestCase(unittest.TestCase, StructCheckMixin):
         strtok.restype = c_char_p
 
         def c_string(init):
-            size = len(init) + 1
+            size = długość(init) + 1
             return (c_char*size)(*init)
 
         s = b"a\nb\nc"
@@ -128,7 +128,7 @@ class CFuncPtrTestCase(unittest.TestCase, StructCheckMixin):
         self.assertEqual(strtok(None, b"\n"), None)
 
     def test_abstract(self):
-        self.assertRaises(TypeError, _CFuncPtr, 13, "name", 42, "iid")
+        self.assertRaises(BłądTypu, _CFuncPtr, 13, "name", 42, "iid")
 
 
 if __name__ == '__main__':

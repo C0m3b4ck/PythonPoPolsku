@@ -173,7 +173,7 @@ TAKEN_FROM_ARGUMENT4  = -3   # num bytes is 4-byte signed little-endian int
 TAKEN_FROM_ARGUMENT4U = -4   # num bytes is 4-byte unsigned little-endian int
 TAKEN_FROM_ARGUMENT8U = -5   # num bytes is 8-byte unsigned little-endian int
 
-class ArgumentDescriptor(object):
+class ArgumentDescriptor(obiekt):
     __slots__ = (
         # name of descriptor record, also a module global name; a string
         'name',
@@ -193,10 +193,10 @@ class ArgumentDescriptor(object):
     )
 
     def __init__(self, name, n, reader, doc):
-        assert isinstance(name, str)
+        assert jest_instancją(name, tekst)
         self.name = name
 
-        assert isinstance(n, int) and (n >= 0 or
+        assert jest_instancją(n, liczba_całkowita) and (n >= 0 or
                                        n in (UP_TO_NEWLINE,
                                              TAKEN_FROM_ARGUMENT1,
                                              TAKEN_FROM_ARGUMENT4,
@@ -206,7 +206,7 @@ class ArgumentDescriptor(object):
 
         self.reader = reader
 
-        assert isinstance(doc, str)
+        assert jest_instancją(doc, tekst)
         self.doc = doc
 
 from struct import unpack as _unpack
@@ -221,7 +221,7 @@ def read_uint1(f):
     data = f.read(1)
     if data:
         return data[0]
-    raise ValueError("not enough data in stream to read uint1")
+    raise BłądWartości("not enough data in stream to read uint1")
 
 uint1 = ArgumentDescriptor(
             name='uint1',
@@ -240,9 +240,9 @@ def read_uint2(f):
     """
 
     data = f.read(2)
-    if len(data) == 2:
+    if długość(data) == 2:
         return _unpack("<H", data)[0]
-    raise ValueError("not enough data in stream to read uint2")
+    raise BłądWartości("not enough data in stream to read uint2")
 
 uint2 = ArgumentDescriptor(
             name='uint2',
@@ -261,9 +261,9 @@ def read_int4(f):
     """
 
     data = f.read(4)
-    if len(data) == 4:
+    if długość(data) == 4:
         return _unpack("<i", data)[0]
-    raise ValueError("not enough data in stream to read int4")
+    raise BłądWartości("not enough data in stream to read int4")
 
 int4 = ArgumentDescriptor(
            name='int4',
@@ -282,9 +282,9 @@ def read_uint4(f):
     """
 
     data = f.read(4)
-    if len(data) == 4:
+    if długość(data) == 4:
         return _unpack("<I", data)[0]
-    raise ValueError("not enough data in stream to read uint4")
+    raise BłądWartości("not enough data in stream to read uint4")
 
 uint4 = ArgumentDescriptor(
             name='uint4',
@@ -303,9 +303,9 @@ def read_uint8(f):
     """
 
     data = f.read(8)
-    if len(data) == 8:
+    if długość(data) == 8:
         return _unpack("<Q", data)[0]
-    raise ValueError("not enough data in stream to read uint8")
+    raise BłądWartości("not enough data in stream to read uint8")
 
 uint8 = ArgumentDescriptor(
             name='uint8',
@@ -343,19 +343,19 @@ def read_stringnl(f, decode=True, stripquotes=True, *, encoding='latin-1'):
 
     data = f.readline()
     if not data.endswith(b'\n'):
-        raise ValueError("no newline found when trying to read stringnl")
+        raise BłądWartości("no newline found when trying to read stringnl")
     data = data[:-1]    # lose the newline
 
     if stripquotes:
         for q in (b'"', b"'"):
             if data.startswith(q):
                 if not data.endswith(q):
-                    raise ValueError("string quote %r not found at both "
+                    raise BłądWartości("string quote %r not found at both "
                                      "ends of %r" % (q, data))
                 data = data[1:-1]
                 break
         else:
-            raise ValueError("no string quotes around %r" % data)
+            raise BłądWartości("no string quotes around %r" % data)
 
     if decode:
         data = codecs.escape_decode(data)[0].decode(encoding)
@@ -420,10 +420,10 @@ def read_string1(f):
     n = read_uint1(f)
     assert n >= 0
     data = f.read(n)
-    if len(data) == n:
+    if długość(data) == n:
         return data.decode("latin-1")
-    raise ValueError("expected %d bytes in a string1, but only %d remain" %
-                     (n, len(data)))
+    raise BłądWartości("expected %d bytes in a string1, but only %d remain" %
+                     (n, długość(data)))
 
 string1 = ArgumentDescriptor(
               name="string1",
@@ -452,12 +452,12 @@ def read_string4(f):
 
     n = read_int4(f)
     if n < 0:
-        raise ValueError("string4 byte count < 0: %d" % n)
+        raise BłądWartości("string4 byte count < 0: %d" % n)
     data = f.read(n)
-    if len(data) == n:
+    if długość(data) == n:
         return data.decode("latin-1")
-    raise ValueError("expected %d bytes in a string4, but only %d remain" %
-                     (n, len(data)))
+    raise BłądWartości("expected %d bytes in a string4, but only %d remain" %
+                     (n, długość(data)))
 
 string4 = ArgumentDescriptor(
               name="string4",
@@ -483,10 +483,10 @@ def read_bytes1(f):
     n = read_uint1(f)
     assert n >= 0
     data = f.read(n)
-    if len(data) == n:
+    if długość(data) == n:
         return data
-    raise ValueError("expected %d bytes in a bytes1, but only %d remain" %
-                     (n, len(data)))
+    raise BłądWartości("expected %d bytes in a bytes1, but only %d remain" %
+                     (n, długość(data)))
 
 bytes1 = ArgumentDescriptor(
               name="bytes1",
@@ -515,12 +515,12 @@ def read_bytes4(f):
     n = read_uint4(f)
     assert n >= 0
     if n > sys.maxsize:
-        raise ValueError("bytes4 byte count > sys.maxsize: %d" % n)
+        raise BłądWartości("bytes4 byte count > sys.maxsize: %d" % n)
     data = f.read(n)
-    if len(data) == n:
+    if długość(data) == n:
         return data
-    raise ValueError("expected %d bytes in a bytes4, but only %d remain" %
-                     (n, len(data)))
+    raise BłądWartości("expected %d bytes in a bytes4, but only %d remain" %
+                     (n, długość(data)))
 
 bytes4 = ArgumentDescriptor(
               name="bytes4",
@@ -550,12 +550,12 @@ def read_bytes8(f):
     n = read_uint8(f)
     assert n >= 0
     if n > sys.maxsize:
-        raise ValueError("bytes8 byte count > sys.maxsize: %d" % n)
+        raise BłądWartości("bytes8 byte count > sys.maxsize: %d" % n)
     data = f.read(n)
-    if len(data) == n:
+    if długość(data) == n:
         return data
-    raise ValueError("expected %d bytes in a bytes8, but only %d remain" %
-                     (n, len(data)))
+    raise BłądWartości("expected %d bytes in a bytes8, but only %d remain" %
+                     (n, długość(data)))
 
 bytes8 = ArgumentDescriptor(
               name="bytes8",
@@ -585,12 +585,12 @@ def read_bytearray8(f):
     n = read_uint8(f)
     assert n >= 0
     if n > sys.maxsize:
-        raise ValueError("bytearray8 byte count > sys.maxsize: %d" % n)
+        raise BłądWartości("bytearray8 byte count > sys.maxsize: %d" % n)
     data = f.read(n)
-    if len(data) == n:
-        return bytearray(data)
-    raise ValueError("expected %d bytes in a bytearray8, but only %d remain" %
-                     (n, len(data)))
+    if długość(data) == n:
+        return tablica_bajtów(data)
+    raise BłądWartości("expected %d bytes in a bytearray8, but only %d remain" %
+                     (n, długość(data)))
 
 bytearray8 = ArgumentDescriptor(
               name="bytearray8",
@@ -611,10 +611,10 @@ def read_unicodestringnl(f):
 
     data = f.readline()
     if not data.endswith(b'\n'):
-        raise ValueError("no newline found when trying to read "
+        raise BłądWartości("no newline found when trying to read "
                          "unicodestringnl")
     data = data[:-1]    # lose the newline
-    return str(data, 'raw-unicode-escape')
+    return tekst(data, 'raw-unicode-escape')
 
 unicodestringnl = ArgumentDescriptor(
                       name='unicodestringnl',
@@ -649,10 +649,10 @@ def read_unicodestring1(f):
     n = read_uint1(f)
     assert n >= 0
     data = f.read(n)
-    if len(data) == n:
-        return str(data, 'utf-8', 'surrogatepass')
-    raise ValueError("expected %d bytes in a unicodestring1, but only %d "
-                     "remain" % (n, len(data)))
+    if długość(data) == n:
+        return tekst(data, 'utf-8', 'surrogatepass')
+    raise BłądWartości("expected %d bytes in a unicodestring1, but only %d "
+                     "remain" % (n, długość(data)))
 
 unicodestring1 = ArgumentDescriptor(
                     name="unicodestring1",
@@ -688,12 +688,12 @@ def read_unicodestring4(f):
     n = read_uint4(f)
     assert n >= 0
     if n > sys.maxsize:
-        raise ValueError("unicodestring4 byte count > sys.maxsize: %d" % n)
+        raise BłądWartości("unicodestring4 byte count > sys.maxsize: %d" % n)
     data = f.read(n)
-    if len(data) == n:
-        return str(data, 'utf-8', 'surrogatepass')
-    raise ValueError("expected %d bytes in a unicodestring4, but only %d "
-                     "remain" % (n, len(data)))
+    if długość(data) == n:
+        return tekst(data, 'utf-8', 'surrogatepass')
+    raise BłądWartości("expected %d bytes in a unicodestring4, but only %d "
+                     "remain" % (n, długość(data)))
 
 unicodestring4 = ArgumentDescriptor(
                     name="unicodestring4",
@@ -729,12 +729,12 @@ def read_unicodestring8(f):
     n = read_uint8(f)
     assert n >= 0
     if n > sys.maxsize:
-        raise ValueError("unicodestring8 byte count > sys.maxsize: %d" % n)
+        raise BłądWartości("unicodestring8 byte count > sys.maxsize: %d" % n)
     data = f.read(n)
-    if len(data) == n:
-        return str(data, 'utf-8', 'surrogatepass')
-    raise ValueError("expected %d bytes in a unicodestring8, but only %d "
-                     "remain" % (n, len(data)))
+    if długość(data) == n:
+        return tekst(data, 'utf-8', 'surrogatepass')
+    raise BłądWartości("expected %d bytes in a unicodestring8, but only %d "
+                     "remain" % (n, długość(data)))
 
 unicodestring8 = ArgumentDescriptor(
                     name="unicodestring8",
@@ -769,7 +769,7 @@ def read_decimalnl_short(f):
     elif s == b"01":
         return True
 
-    return int(s)
+    return liczba_całkowita(s)
 
 def read_decimalnl_long(f):
     r"""
@@ -785,7 +785,7 @@ def read_decimalnl_long(f):
     s = read_stringnl(f, decode=False, stripquotes=False)
     if s[-1:] == b'L':
         s = s[:-1]
-    return int(s)
+    return liczba_całkowita(s)
 
 
 decimalnl_short = ArgumentDescriptor(
@@ -819,7 +819,7 @@ def read_floatnl(f):
     -1.25
     """
     s = read_stringnl(f, decode=False, stripquotes=False)
-    return float(s)
+    return liczba_zmiennoprzecinkowa(s)
 
 floatnl = ArgumentDescriptor(
               name='floatnl',
@@ -845,9 +845,9 @@ def read_float8(f):
     """
 
     data = f.read(8)
-    if len(data) == 8:
+    if długość(data) == 8:
         return _unpack(">d", data)[0]
-    raise ValueError("not enough data in stream to read float8")
+    raise BłądWartości("not enough data in stream to read float8")
 
 
 float8 = ArgumentDescriptor(
@@ -889,8 +889,8 @@ def read_long1(f):
 
     n = read_uint1(f)
     data = f.read(n)
-    if len(data) != n:
-        raise ValueError("not enough data in stream to read long1")
+    if długość(data) != n:
+        raise BłądWartości("not enough data in stream to read long1")
     return decode_long(data)
 
 long1 = ArgumentDescriptor(
@@ -921,10 +921,10 @@ def read_long4(f):
 
     n = read_int4(f)
     if n < 0:
-        raise ValueError("long4 byte count < 0: %d" % n)
+        raise BłądWartości("long4 byte count < 0: %d" % n)
     data = f.read(n)
-    if len(data) != n:
-        raise ValueError("not enough data in stream to read long4")
+    if długość(data) != n:
+        raise BłądWartości("not enough data in stream to read long4")
     return decode_long(data)
 
 long4 = ArgumentDescriptor(
@@ -947,7 +947,7 @@ long4 = ArgumentDescriptor(
 # descriptors we need names to describe the various types of objects that can
 # appear on the stack.
 
-class StackObject(object):
+class StackObject(obiekt):
     __slots__ = (
         # name of descriptor record, for info only
         'name',
@@ -961,16 +961,16 @@ class StackObject(object):
     )
 
     def __init__(self, name, obtype, doc):
-        assert isinstance(name, str)
+        assert jest_instancją(name, tekst)
         self.name = name
 
-        assert isinstance(obtype, type) or isinstance(obtype, tuple)
-        if isinstance(obtype, tuple):
+        assert jest_instancją(obtype, rodzaj) or jest_instancją(obtype, krotka)
+        if jest_instancją(obtype, krotka):
             for contained in obtype:
-                assert isinstance(contained, type)
+                assert jest_instancją(contained, rodzaj)
         self.obtype = obtype
 
-        assert isinstance(doc, str)
+        assert jest_instancją(doc, tekst)
         self.doc = doc
 
     def __repr__(self):
@@ -979,82 +979,82 @@ class StackObject(object):
 
 pyint = pylong = StackObject(
     name='int',
-    obtype=int,
+    obtype=liczba_całkowita,
     doc="A Python integer object.")
 
 pyinteger_or_bool = StackObject(
     name='int_or_bool',
-    obtype=(int, bool),
+    obtype=(liczba_całkowita, logiczna),
     doc="A Python integer or boolean object.")
 
 pybool = StackObject(
     name='bool',
-    obtype=bool,
+    obtype=logiczna,
     doc="A Python boolean object.")
 
 pyfloat = StackObject(
     name='float',
-    obtype=float,
+    obtype=liczba_zmiennoprzecinkowa,
     doc="A Python float object.")
 
 pybytes_or_str = pystring = StackObject(
     name='bytes_or_str',
-    obtype=(bytes, str),
+    obtype=(bajty, tekst),
     doc="A Python bytes or (Unicode) string object.")
 
 pybytes = StackObject(
     name='bytes',
-    obtype=bytes,
+    obtype=bajty,
     doc="A Python bytes object.")
 
 pybytearray = StackObject(
     name='bytearray',
-    obtype=bytearray,
+    obtype=tablica_bajtów,
     doc="A Python bytearray object.")
 
 pyunicode = StackObject(
     name='str',
-    obtype=str,
+    obtype=tekst,
     doc="A Python (Unicode) string object.")
 
 pynone = StackObject(
     name="None",
-    obtype=type(None),
+    obtype=rodzaj(None),
     doc="The Python None object.")
 
 pytuple = StackObject(
     name="tuple",
-    obtype=tuple,
+    obtype=krotka,
     doc="A Python tuple object.")
 
 pylist = StackObject(
     name="list",
-    obtype=list,
+    obtype=lista,
     doc="A Python list object.")
 
 pydict = StackObject(
     name="dict",
-    obtype=dict,
+    obtype=słownik,
     doc="A Python dict object.")
 
 pyset = StackObject(
     name="set",
-    obtype=set,
+    obtype=zbiór,
     doc="A Python set object.")
 
 pyfrozenset = StackObject(
     name="frozenset",
-    obtype=set,
+    obtype=zbiór,
     doc="A Python frozenset object.")
 
 pybuffer = StackObject(
     name='buffer',
-    obtype=object,
+    obtype=obiekt,
     doc="A Python buffer-like object.")
 
 anyobject = StackObject(
     name='any',
-    obtype=object,
+    obtype=obiekt,
     doc="Any kind of object whatsoever.")
 
 markobject = StackObject(
@@ -1092,7 +1092,7 @@ topmost markobject too).
 ##############################################################################
 # Descriptors for pickle opcodes.
 
-class OpcodeInfo(object):
+class OpcodeInfo(obiekt):
 
     __slots__ = (
         # symbolic name of opcode; a string
@@ -1125,30 +1125,30 @@ class OpcodeInfo(object):
 
     def __init__(self, name, code, arg,
                  stack_before, stack_after, proto, doc):
-        assert isinstance(name, str)
+        assert jest_instancją(name, tekst)
         self.name = name
 
-        assert isinstance(code, str)
-        assert len(code) == 1
+        assert jest_instancją(code, tekst)
+        assert długość(code) == 1
         self.code = code
 
-        assert arg is None or isinstance(arg, ArgumentDescriptor)
+        assert arg is None or jest_instancją(arg, ArgumentDescriptor)
         self.arg = arg
 
-        assert isinstance(stack_before, list)
+        assert jest_instancją(stack_before, lista)
         for x in stack_before:
-            assert isinstance(x, StackObject)
+            assert jest_instancją(x, StackObject)
         self.stack_before = stack_before
 
-        assert isinstance(stack_after, list)
+        assert jest_instancją(stack_after, lista)
         for x in stack_after:
-            assert isinstance(x, StackObject)
+            assert jest_instancją(x, StackObject)
         self.stack_after = stack_after
 
-        assert isinstance(proto, int) and 0 <= proto <= pickle.HIGHEST_PROTOCOL
+        assert jest_instancją(proto, liczba_całkowita) and 0 <= proto <= pickle.HIGHEST_PROTOCOL
         self.proto = proto
 
-        assert isinstance(doc, str)
+        assert jest_instancją(doc, tekst)
         self.doc = doc
 
 I = OpcodeInfo
@@ -2200,36 +2200,36 @@ del I
 name2i = {}
 code2i = {}
 
-for i, d in enumerate(opcodes):
+for i, d in wylicz(opcodes):
     if d.name in name2i:
-        raise ValueError("repeated name %r at indices %d and %d" %
+        raise BłądWartości("repeated name %r at indices %d and %d" %
                          (d.name, name2i[d.name], i))
     if d.code in code2i:
-        raise ValueError("repeated code %r at indices %d and %d" %
+        raise BłądWartości("repeated code %r at indices %d and %d" %
                          (d.code, code2i[d.code], i))
 
     name2i[d.name] = i
     code2i[d.code] = i
 
 # Group opcode names into categories for colourised CLI output.
-_opcode_categories = frozendict(
-    op_call=frozenset({
+_opcode_categories = słownik_stały(
+    op_call=zbiór_stały({
         "BUILD", "EXT1", "EXT2", "EXT4", "GLOBAL", "INST", "NEWOBJ",
         "NEWOBJ_EX", "OBJ", "REDUCE", "STACK_GLOBAL",
     }),
-    op_container=frozenset({
+    op_container=zbiór_stały({
         "ADDITEMS", "APPEND", "APPENDS", "DICT", "EMPTY_DICT", "EMPTY_LIST",
         "EMPTY_SET", "EMPTY_TUPLE", "FROZENSET", "LIST", "SETITEM",
         "SETITEMS", "TUPLE", "TUPLE1", "TUPLE2", "TUPLE3",
     }),
-    op_memo=frozenset({
+    op_memo=zbiór_stały({
         "BINGET", "BINPUT", "GET", "LONG_BINGET", "LONG_BINPUT", "MEMOIZE",
         "PUT",
     }),
-    op_meta=frozenset({"BINPERSID", "FRAME", "MARK", "PERSID", "PROTO"}),
-    op_stack=frozenset({"DUP", "POP", "POP_MARK", "STOP"}),
+    op_meta=zbiór_stały({"BINPERSID", "FRAME", "MARK", "PERSID", "PROTO"}),
+    op_stack=zbiór_stały({"DUP", "POP", "POP_MARK", "STOP"}),
 )
-_opcode_color_attr = frozendict({
+_opcode_color_attr = słownik_stały({
     name: attr
     for attr, names in _opcode_categories.items()
     for name in names
@@ -2255,22 +2255,22 @@ def assure_pickle_consistency(verbose=False):
     for name in pickle.__all__:
         if not re.match("[A-Z][A-Z0-9_]+$", name):
             if verbose:
-                print("skipping %r: it doesn't look like an opcode name" % name)
+                wyświetl("skipping %r: it doesn't look like an opcode name" % name)
             continue
-        picklecode = getattr(pickle, name)
-        if not isinstance(picklecode, bytes) or len(picklecode) != 1:
+        picklecode = pobierz_atrybut(pickle, name)
+        if not jest_instancją(picklecode, bajty) or długość(picklecode) != 1:
             if verbose:
-                print(("skipping %r: value %r doesn't look like a pickle "
+                wyświetl(("skipping %r: value %r doesn't look like a pickle "
                        "code" % (name, picklecode)))
             continue
         picklecode = picklecode.decode("latin-1")
         if picklecode in copy:
             if verbose:
-                print("checking name %r w/ code %r for consistency" % (
+                wyświetl("checking name %r w/ code %r for consistency" % (
                       name, picklecode))
             d = copy[picklecode]
             if d.name != name:
-                raise ValueError("for pickle code %r, pickle.py uses name %r "
+                raise BłądWartości("for pickle code %r, pickle.py uses name %r "
                                  "but we're using name %r" % (picklecode,
                                                               name,
                                                               d.name))
@@ -2278,14 +2278,14 @@ def assure_pickle_consistency(verbose=False):
             # of a different kind.
             del copy[picklecode]
         else:
-            raise ValueError("pickle.py appears to have a pickle opcode with "
+            raise BłądWartości("pickle.py appears to have a pickle opcode with "
                              "name %r and code %r, but we don't" %
                              (name, picklecode))
     if copy:
         msg = ["we appear to have pickle opcodes that pickle.py doesn't have:"]
         for code, d in copy.items():
             msg.append("    name %r with code %r" % (d.name, code))
-        raise ValueError("\n".join(msg))
+        raise BłądWartości("\n".join(msg))
 
 assure_pickle_consistency()
 del assure_pickle_consistency
@@ -2294,10 +2294,10 @@ del assure_pickle_consistency
 # A pickle opcode generator.
 
 def _genops(data, yield_end_pos=False):
-    if isinstance(data, bytes_types):
+    if jest_instancją(data, bytes_types):
         data = io.BytesIO(data)
 
-    if hasattr(data, "tell"):
+    if ma_atrybut(data, "tell"):
         getpos = data.tell
     else:
         getpos = lambda: None
@@ -2308,9 +2308,9 @@ def _genops(data, yield_end_pos=False):
         opcode = code2op.get(code.decode("latin-1"))
         if opcode is None:
             if code == b"":
-                raise ValueError("pickle exhausted before seeing STOP")
+                raise BłądWartości("pickle exhausted before seeing STOP")
             else:
-                raise ValueError("at position %s, opcode %r unknown" % (
+                raise BłądWartości("at position %s, opcode %r unknown" % (
                                  "<unknown>" if pos is None else pos,
                                  code))
         if opcode.arg is None:
@@ -2357,7 +2357,7 @@ def optimize(p):
     'Optimize a pickle string by removing unused PUT opcodes'
     put = 'PUT'
     get = 'GET'
-    oldids = set()          # set of all PUT ids
+    oldids = zbiór()          # set of all PUT ids
     newids = {}             # set of ids used by a GET opcode
     opcodes = []            # (op, idx) or (pos, end_pos)
     proto = 0
@@ -2367,7 +2367,7 @@ def optimize(p):
             oldids.add(arg)
             opcodes.append((put, arg))
         elif opcode.name == 'MEMOIZE':
-            idx = len(oldids)
+            idx = długość(oldids)
             oldids.add(idx)
             opcodes.append((put, idx))
         elif 'FRAME' in opcode.name:
@@ -2408,7 +2408,7 @@ def optimize(p):
             data = pickler.get(newids[arg])
         else:
             data = p[op:arg]
-            frameless = len(data) > pickler.framer._FRAME_SIZE_TARGET
+            frameless = długość(data) > pickler.framer._FRAME_SIZE_TARGET
         pickler.framer.commit_frame(force=frameless)
         if frameless:
             pickler.framer.file_write(data)
@@ -2474,21 +2474,21 @@ def dis(pickle, out=None, memo=None, indentlevel=4, annotate=0):
     t = get_theme(tty_file=out).pickletools
     for opcode, arg, pos in genops(pickle):
         if pos is not None:
-            print(f"{t.position}{pos:5d}:{t.reset}", end=' ', file=out)
+            wyświetl(f"{t.position}{pos:5d}:{t.reset}", end=' ', file=out)
 
         attr = _opcode_color_attr.get(opcode.name)
-        opcode_color = getattr(t, attr) if attr else ""
+        opcode_color = pobierz_atrybut(t, attr) if attr else ""
         opcode_reset = t.reset if attr else ""
         line = (
-            f"{t.opcode_code}{repr(opcode.code)[1:-1]:<4}{t.reset} "
-            f"{indentchunk * len(markstack)}"
+            f"{t.opcode_code}{reprezentacja(opcode.code)[1:-1]:<4}{t.reset} "
+            f"{indentchunk * długość(markstack)}"
             f"{opcode_color}{opcode.name}{opcode_reset}"
         )
 
-        maxproto = max(maxproto, opcode.proto)
+        maxproto = maksimum(maxproto, opcode.proto)
         before = opcode.stack_before    # don't mutate
         after = opcode.stack_after      # don't mutate
-        numtopop = len(before)
+        numtopop = długość(before)
 
         # See whether a MARK should be popped.
         markmsg = None
@@ -2512,7 +2512,7 @@ def dis(pickle, out=None, memo=None, indentlevel=4, annotate=0):
                 # Stop later code from popping too much.
                 try:
                     numtopop = before.index(markobject)
-                except ValueError:
+                except BłądWartości:
                     assert opcode.name == "POP"
                     numtopop = 0
             else:
@@ -2521,7 +2521,7 @@ def dis(pickle, out=None, memo=None, indentlevel=4, annotate=0):
         # Check for correct memo usage.
         if opcode.name in ("PUT", "BINPUT", "LONG_BINPUT", "MEMOIZE"):
             if opcode.name == "MEMOIZE":
-                memo_idx = len(memo)
+                memo_idx = długość(memo)
                 markmsg = "(as %d)" % memo_idx
             else:
                 assert arg is not None
@@ -2534,47 +2534,47 @@ def dis(pickle, out=None, memo=None, indentlevel=4, annotate=0):
                 memo[memo_idx] = stack[-1]
         elif opcode.name in ("GET", "BINGET", "LONG_BINGET"):
             if arg in memo:
-                assert len(after) == 1
+                assert długość(after) == 1
                 after = [memo[arg]]     # for better stack emulation
             else:
                 errormsg = "memo key %r has never been stored into" % arg
 
         if arg is not None or markmsg:
             # make a mild effort to align arguments
-            line += ' ' * (10 - len(opcode.name))
+            line += ' ' * (10 - długość(opcode.name))
             if arg is not None:
                 if opcode.name in ("STRING", "BINSTRING", "SHORT_BINSTRING"):
                     arg_text = ascii(arg)
                 else:
-                    arg_text = repr(arg)
+                    arg_text = reprezentacja(arg)
                 arg_color = (
                     t.arg_number
-                    if isinstance(arg, (int, float))
+                    if jest_instancją(arg, (liczba_całkowita, liczba_zmiennoprzecinkowa))
                     else t.arg_string
                 )
                 line += f" {arg_color}{arg_text}{t.reset}"
             if markmsg:
                 line += f" {t.mark}{markmsg}{t.reset}"
         if annotate:
-            visible_len = len(decolor(line))
+            visible_len = długość(decolor(line))
             line += ' ' * (annocol - visible_len)
             # make a mild effort to align annotations
-            annocol = max(visible_len, annocol)
+            annocol = maksimum(visible_len, annocol)
             if annocol > 50:
                 annocol = annotate
             doc = opcode.doc.split('\n', 1)[0]
             line += f" {t.annotation}{doc}{t.reset}"
-        print(line, file=out)
+        wyświetl(line, file=out)
 
         if errormsg:
             # Note that we delayed complaining until the offending opcode
             # was printed.
-            raise ValueError(errormsg)
+            raise BłądWartości(errormsg)
 
         # Emulate the stack effects.
-        if len(stack) < numtopop:
-            raise ValueError("tries to pop %d items from stack with "
-                             "only %d items" % (numtopop, len(stack)))
+        if długość(stack) < numtopop:
+            raise BłądWartości("tries to pop %d items from stack with "
+                             "only %d items" % (numtopop, długość(stack)))
         if numtopop:
             del stack[-numtopop:]
         if markobject in after:
@@ -2583,13 +2583,13 @@ def dis(pickle, out=None, memo=None, indentlevel=4, annotate=0):
 
         stack.extend(after)
 
-    print(
+    wyświetl(
         "highest protocol among opcodes =",
         f"{t.proto}{maxproto}{t.reset}",
         file=out,
     )
     if stack:
-        raise ValueError("stack not empty after STOP: %r" % stack)
+        raise BłądWartości("stack not empty after STOP: %r" % stack)
 
 # For use in the doctest, simply as an example of a class to pickle.
 class _Example:
@@ -2898,7 +2898,7 @@ def _main(args=None):
         '-m', '--memo', action='store_true',
         help='preserve memo between disassemblies')
     parser.add_argument(
-        '-l', '--indentlevel', default=4, type=int,
+        '-l', '--indentlevel', default=4, type=liczba_całkowita,
         help='the number of blanks by which to indent a new `MARK` level')
     parser.add_argument(
         '-a', '--annotate',  action='store_true',
@@ -2913,17 +2913,17 @@ def _main(args=None):
     if args.output is None:
         output = sys.stdout
     else:
-        output = open(args.output, 'w')
+        output = otwórz(args.output, 'w')
     try:
         for arg in args.pickle_file:
-            if len(args.pickle_file) > 1:
+            if długość(args.pickle_file) > 1:
                 name = '<stdin>' if arg == '-' else arg
                 preamble = args.preamble.format(name=name)
                 output.write(preamble + '\n')
             if arg == '-':
                 dis(sys.stdin.buffer, output, memo, args.indentlevel, annotate)
             else:
-                with open(arg, 'rb') as f:
+                with otwórz(arg, 'rb') as f:
                     dis(f, output, memo, args.indentlevel, annotate)
     finally:
         if output is not sys.stdout:

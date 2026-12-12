@@ -120,13 +120,13 @@ class Cmd:
                 else:
                     command_string = f"{self.completekey}: complete"
                 readline.parse_and_bind(command_string)
-            except ImportError:
+            except BłądImportu:
                 pass
         try:
             if intro is not None:
                 self.intro = intro
             if self.intro:
-                self.stdout.write(str(self.intro)+"\n")
+                self.stdout.write(tekst(self.intro)+"\n")
             stop = None
             while not stop:
                 if self.cmdqueue:
@@ -134,14 +134,14 @@ class Cmd:
                 else:
                     if self.use_rawinput:
                         try:
-                            line = input(self.prompt)
-                        except EOFError:
+                            line = wprowadź(self.prompt)
+                        except BłądKońcaPliku:
                             line = 'EOF'
                     else:
                         self.stdout.write(self.prompt)
                         self.stdout.flush()
                         line = self.stdin.readline()
-                        if not len(line):
+                        if not długość(line):
                             line = 'EOF'
                         else:
                             line = line.rstrip('\r\n')
@@ -154,7 +154,7 @@ class Cmd:
                 try:
                     import readline
                     readline.set_completer(self.old_completer)
-                except ImportError:
+                except BłądImportu:
                     pass
 
 
@@ -191,11 +191,11 @@ class Cmd:
         elif line[0] == '?':
             line = 'help ' + line[1:]
         elif line[0] == '!':
-            if hasattr(self, 'do_shell'):
+            if ma_atrybut(self, 'do_shell'):
                 line = 'shell ' + line[1:]
             else:
                 return None, None, line
-        i, n = 0, len(line)
+        i, n = 0, długość(line)
         while i < n and line[i] in self.identchars: i = i+1
         cmd, arg = line[:i], line[i:].strip()
         return cmd, arg, line
@@ -221,7 +221,7 @@ class Cmd:
         if cmd == '':
             return self.default(line)
         else:
-            func = getattr(self, 'do_' + cmd, None)
+            func = pobierz_atrybut(self, 'do_' + cmd, None)
             if func is None:
                 return self.default(line)
             return func(arg)
@@ -268,7 +268,7 @@ class Cmd:
             import readline
             origline = readline.get_line_buffer()
             line = origline.lstrip()
-            stripped = len(origline) - len(line)
+            stripped = długość(origline) - długość(line)
             begidx = readline.get_begidx() - stripped
             endidx = readline.get_endidx() - stripped
             if begidx>0:
@@ -277,53 +277,53 @@ class Cmd:
                     compfunc = self.completedefault
                 else:
                     try:
-                        compfunc = getattr(self, 'complete_' + cmd)
-                    except AttributeError:
+                        compfunc = pobierz_atrybut(self, 'complete_' + cmd)
+                    except BłądAtrybutu:
                         compfunc = self.completedefault
             else:
                 compfunc = self.completenames
             self.completion_matches = compfunc(text, line, begidx, endidx)
         try:
             return self.completion_matches[state]
-        except IndexError:
+        except BłądIndeksu:
             return None
 
     def get_names(self):
         # This method used to pull in base class attributes
         # at a time dir() didn't do it yet.
-        return dir(self.__class__)
+        return spis_atrybutów(self.__class__)
 
     def complete_help(self, *args):
-        commands = set(self.completenames(*args))
-        topics = set(a[5:] for a in self.get_names()
+        commands = zbiór(self.completenames(*args))
+        topics = zbiór(a[5:] for a in self.get_names()
                      if a.startswith('help_' + args[0]))
-        return list(commands | topics)
+        return lista(commands | topics)
 
     def do_help(self, arg):
         'List available commands with "help" or detailed help with "help cmd".'
         if arg:
             # XXX check arg syntax
             try:
-                func = getattr(self, 'help_' + arg)
-            except AttributeError:
+                func = pobierz_atrybut(self, 'help_' + arg)
+            except BłądAtrybutu:
                 from inspect import cleandoc
 
                 try:
-                    doc=getattr(self, 'do_' + arg).__doc__
+                    doc=pobierz_atrybut(self, 'do_' + arg).__doc__
                     doc = cleandoc(doc)
                     if doc:
-                        self.stdout.write("%s\n"%str(doc))
+                        self.stdout.write("%s\n"%tekst(doc))
                         return
-                except AttributeError:
+                except BłądAtrybutu:
                     pass
-                self.stdout.write("%s\n"%str(self.nohelp % (arg,)))
+                self.stdout.write("%s\n"%tekst(self.nohelp % (arg,)))
                 return
             func()
         else:
             names = self.get_names()
             cmds_doc = []
             cmds_undoc = []
-            topics = set()
+            topics = zbiór()
             for name in names:
                 if name[:5] == 'help_':
                     topics.add(name[5:])
@@ -339,20 +339,20 @@ class Cmd:
                     if cmd in topics:
                         cmds_doc.append(cmd)
                         topics.remove(cmd)
-                    elif getattr(self, name).__doc__:
+                    elif pobierz_atrybut(self, name).__doc__:
                         cmds_doc.append(cmd)
                     else:
                         cmds_undoc.append(cmd)
-            self.stdout.write("%s\n"%str(self.doc_leader))
+            self.stdout.write("%s\n"%tekst(self.doc_leader))
             self.print_topics(self.doc_header,   cmds_doc,   15,80)
-            self.print_topics(self.misc_header,  sorted(topics),15,80)
+            self.print_topics(self.misc_header,  posortuj(topics),15,80)
             self.print_topics(self.undoc_header, cmds_undoc, 15,80)
 
     def print_topics(self, header, cmds, cmdlen, maxcol):
         if cmds:
-            self.stdout.write("%s\n"%str(header))
+            self.stdout.write("%s\n"%tekst(header))
             if self.ruler:
-                self.stdout.write("%s\n"%str(self.ruler * len(header)))
+                self.stdout.write("%s\n"%tekst(self.ruler * długość(header)))
             self.columnize(cmds, maxcol-1)
             self.stdout.write("\n")
 
@@ -366,28 +366,28 @@ class Cmd:
             self.stdout.write("<empty>\n")
             return
 
-        nonstrings = [i for i in range(len(list))
-                        if not isinstance(list[i], str)]
+        nonstrings = [i for i in zakres(długość(list))
+                        if not jest_instancją(list[i], tekst)]
         if nonstrings:
-            raise TypeError("list[i] not a string for i in %s"
-                            % ", ".join(map(str, nonstrings)))
-        size = len(list)
+            raise BłądTypu("list[i] not a string for i in %s"
+                            % ", ".join(przekształć(tekst, nonstrings)))
+        size = długość(list)
         if size == 1:
-            self.stdout.write('%s\n'%str(list[0]))
+            self.stdout.write('%s\n'%tekst(list[0]))
             return
         # Try every row count from 1 upwards
-        for nrows in range(1, len(list)):
+        for nrows in zakres(1, długość(list)):
             ncols = (size+nrows-1) // nrows
             colwidths = []
             totwidth = -2
-            for col in range(ncols):
+            for col in zakres(ncols):
                 colwidth = 0
-                for row in range(nrows):
+                for row in zakres(nrows):
                     i = row + nrows*col
                     if i >= size:
                         break
                     x = list[i]
-                    colwidth = max(colwidth, len(x))
+                    colwidth = maksimum(colwidth, długość(x))
                 colwidths.append(colwidth)
                 totwidth += colwidth + 2
                 if totwidth > displaywidth:
@@ -395,12 +395,12 @@ class Cmd:
             if totwidth <= displaywidth:
                 break
         else:
-            nrows = len(list)
+            nrows = długość(list)
             ncols = 1
             colwidths = [0]
-        for row in range(nrows):
+        for row in zakres(nrows):
             texts = []
-            for col in range(ncols):
+            for col in zakres(ncols):
                 i = row + nrows*col
                 if i >= size:
                     x = ""
@@ -409,6 +409,6 @@ class Cmd:
                 texts.append(x)
             while texts and not texts[-1]:
                 del texts[-1]
-            for col in range(len(texts)):
+            for col in zakres(długość(texts)):
                 texts[col] = texts[col].ljust(colwidths[col])
-            self.stdout.write("%s\n"%str("  ".join(texts)))
+            self.stdout.write("%s\n"%tekst("  ".join(texts)))

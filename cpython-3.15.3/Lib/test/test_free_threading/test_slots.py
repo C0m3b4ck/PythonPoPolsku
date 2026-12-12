@@ -33,13 +33,13 @@ class TestSlots(TestCase):
         iters = 20_000
 
         def writer():
-            for _ in range(iters):
+            for _ in zakres(iters):
                 spam.eggs += 1
 
         def reader():
-            for _ in range(iters):
+            for _ in zakres(iters):
                 eggs = spam.eggs
-                assert type(eggs) is int
+                assert rodzaj(eggs) is liczba_całkowita
                 assert 0 <= eggs <= iters
 
         run_in_threads([writer, reader, reader, reader])
@@ -53,21 +53,21 @@ class TestSlots(TestCase):
             try:
                 del spam.eggs
                 successes.append(True)
-            except AttributeError:
+            except BłądAtrybutu:
                 successes.append(False)
 
-        for _ in range(10):
+        for _ in zakres(10):
             spam = Spam(0)
             successes = []
             threading_helper.run_concurrently(deleter, nthreads=4, args=(spam, successes))
-            self.assertEqual(sum(successes), 1)
+            self.assertEqual(suma(successes), 1)
 
     def test_T_BOOL(self):
         spam_old = _testcapi._test_structmembersType_OldAPI()
         spam_new = _testcapi._test_structmembersType_NewAPI()
 
         def writer():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 # different code paths for True and False
                 spam_old.T_BOOL = True
                 spam_new.T_BOOL = True
@@ -75,7 +75,7 @@ class TestSlots(TestCase):
                 spam_new.T_BOOL = False
 
         def reader():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_BOOL
                 spam_new.T_BOOL
 
@@ -86,12 +86,12 @@ class TestSlots(TestCase):
         spam_new = _testcapi._test_structmembersType_NewAPI()
 
         def writer():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_BYTE = 0
                 spam_new.T_BYTE = 0
 
         def reader():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_BYTE
                 spam_new.T_BYTE
 
@@ -102,12 +102,12 @@ class TestSlots(TestCase):
         spam_new = _testcapi._test_structmembersType_NewAPI()
 
         def writer():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_UBYTE = 0
                 spam_new.T_UBYTE = 0
 
         def reader():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_UBYTE
                 spam_new.T_UBYTE
 
@@ -118,12 +118,12 @@ class TestSlots(TestCase):
         spam_new = _testcapi._test_structmembersType_NewAPI()
 
         def writer():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_SHORT = 0
                 spam_new.T_SHORT = 0
 
         def reader():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_SHORT
                 spam_new.T_SHORT
 
@@ -134,12 +134,12 @@ class TestSlots(TestCase):
         spam_new = _testcapi._test_structmembersType_NewAPI()
 
         def writer():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_USHORT = 0
                 spam_new.T_USHORT = 0
 
         def reader():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_USHORT
                 spam_new.T_USHORT
 
@@ -150,12 +150,12 @@ class TestSlots(TestCase):
         spam_new = _testcapi._test_structmembersType_NewAPI()
 
         def writer():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_INT = 0
                 spam_new.T_INT = 0
 
         def reader():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_INT
                 spam_new.T_INT
 
@@ -166,12 +166,12 @@ class TestSlots(TestCase):
         spam_new = _testcapi._test_structmembersType_NewAPI()
 
         def writer():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_UINT = 0
                 spam_new.T_UINT = 0
 
         def reader():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_UINT
                 spam_new.T_UINT
 
@@ -182,12 +182,12 @@ class TestSlots(TestCase):
         spam_new = _testcapi._test_structmembersType_NewAPI()
 
         def writer():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_LONG = 0
                 spam_new.T_LONG = 0
 
         def reader():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_LONG
                 spam_new.T_LONG
 
@@ -198,12 +198,12 @@ class TestSlots(TestCase):
         spam_new = _testcapi._test_structmembersType_NewAPI()
 
         def writer():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_ULONG = 0
                 spam_new.T_ULONG = 0
 
         def reader():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_ULONG
                 spam_new.T_ULONG
 
@@ -214,12 +214,12 @@ class TestSlots(TestCase):
         spam_new = _testcapi._test_structmembersType_NewAPI()
 
         def writer():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_PYSSIZET = 0
                 spam_new.T_PYSSIZET = 0
 
         def reader():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_PYSSIZET
                 spam_new.T_PYSSIZET
 
@@ -230,12 +230,12 @@ class TestSlots(TestCase):
         spam_new = _testcapi._test_structmembersType_NewAPI()
 
         def writer():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_FLOAT = 0.0
                 spam_new.T_FLOAT = 0.0
 
         def reader():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_FLOAT
                 spam_new.T_FLOAT
 
@@ -246,12 +246,12 @@ class TestSlots(TestCase):
         spam_new = _testcapi._test_structmembersType_NewAPI()
 
         def writer():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_DOUBLE = 0.0
                 spam_new.T_DOUBLE = 0.0
 
         def reader():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_DOUBLE
                 spam_new.T_DOUBLE
 
@@ -262,12 +262,12 @@ class TestSlots(TestCase):
         spam_new = _testcapi._test_structmembersType_NewAPI()
 
         def writer():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_LONGLONG = 0
                 spam_new.T_LONGLONG = 0
 
         def reader():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_LONGLONG
                 spam_new.T_LONGLONG
 
@@ -278,12 +278,12 @@ class TestSlots(TestCase):
         spam_new = _testcapi._test_structmembersType_NewAPI()
 
         def writer():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_ULONGLONG = 0
                 spam_new.T_ULONGLONG = 0
 
         def reader():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_ULONGLONG
                 spam_new.T_ULONGLONG
 
@@ -294,12 +294,12 @@ class TestSlots(TestCase):
         spam_new = _testcapi._test_structmembersType_NewAPI()
 
         def writer():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_CHAR = "c"
                 spam_new.T_CHAR = "c"
 
         def reader():
-            for _ in range(1_000):
+            for _ in zakres(1_000):
                 spam_old.T_CHAR
                 spam_new.T_CHAR
 

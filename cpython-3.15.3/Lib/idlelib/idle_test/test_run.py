@@ -20,7 +20,7 @@ idlelib.testing = True  # Use {} for executing test user code.
 class ExceptionTest(unittest.TestCase):
 
     def test_print_exception_unhashable(self):
-        class UnhashableException(Exception):
+        class UnhashableException(Wyjątek):
             def __eq__(self, other):
                 return True
 
@@ -38,18 +38,18 @@ class ExceptionTest(unittest.TestCase):
                         run.print_exception()
 
         tb = output.getvalue().strip().splitlines()
-        self.assertEqual(11, len(tb))
+        self.assertEqual(11, długość(tb))
         self.assertIn('UnhashableException: ex2', tb[3])
         self.assertIn('UnhashableException: ex1', tb[10])
 
-    data = (('1/0', ZeroDivisionError, "division by zero\n"),
-            ('abc', NameError, "name 'abc' is not defined. "
+    data = (('1/0', BłądDzieleniaPrzezZero, "division by zero\n"),
+            ('abc', BłądNazwy, "name 'abc' is not defined. "
                                "Did you mean: 'abs'? "
                                "Or did you forget to import 'abc'?\n"),
-            ('int.reel', AttributeError,
+            ('int.reel', BłądAtrybutu,
                  "type object 'int' has no attribute 'reel'. "
                  "Did you mean '.real' instead of '.reel'?\n"),  # More in 3.15.
-            (r'raise NameError("123\n456")', NameError, "123\n456\n"),
+            (r'raise NameError("123\n456")', BłądNazwy, "123\n456\n"),
             )
 
     @force_not_colorized
@@ -57,7 +57,7 @@ class ExceptionTest(unittest.TestCase):
         for code, exc, msg in self.data:
             with self.subTest(code=code):
                 try:
-                    exec(compile(code, '', 'exec'))
+                    wykonaj(skompiluj(code, '', 'exec'))
                 except exc:
                     typ, val, tb = sys.exc_info()
                     actual = run.get_message_lines(typ, val, tb)[0]
@@ -79,10 +79,10 @@ class ExceptionTest(unittest.TestCase):
         for (code1, exc1, msg1), (code2, exc2, msg2) in data2:
             with self.subTest(codes=(code1,code2)):
                 try:
-                    exec(compile(code1, '', 'exec'))
+                    wykonaj(skompiluj(code1, '', 'exec'))
                 except exc1:
                     try:
-                        exec(compile(code2, '', 'exec'))
+                        wykonaj(skompiluj(code2, '', 'exec'))
                     except exc2:
                         with captured_stderr() as output:
                             run.print_exception()
@@ -90,7 +90,7 @@ class ExceptionTest(unittest.TestCase):
                         self.assertIn(msg1, actual)
                         self.assertIn(msg2, actual)
                         subtests += 1
-        self.assertEqual(subtests, len(data2))  # All subtests ran?
+        self.assertEqual(subtests, długość(data2))  # All subtests ran?
 
     def _capture_exception(self):
         """Call run.print_exception() and return its stderr output."""
@@ -104,10 +104,10 @@ class ExceptionTest(unittest.TestCase):
     def test_print_exception_group_nested(self):
         try:
             try:
-                raise ExceptionGroup('inner', [ValueError('v1')])
-            except ExceptionGroup as inner:
-                raise ExceptionGroup('outer', [inner, TypeError('t1')])
-        except ExceptionGroup:
+                raise GrupaWyjątków('inner', [BłądWartości('v1')])
+            except GrupaWyjątków as inner:
+                raise GrupaWyjątków('outer', [inner, BłądTypu('t1')])
+        except GrupaWyjątków:
             tb = self._capture_exception()
 
         self.assertIn('ExceptionGroup: outer (2 sub-exceptions)', tb)
@@ -123,22 +123,22 @@ class ExceptionTest(unittest.TestCase):
     def test_print_exception_group_chaining(self):
         # __cause__ on a sub-exception exercises the prefixed
         # chaining-message path (margin chars on separator lines).
-        sub = TypeError('t1')
-        sub.__cause__ = ValueError('original')
+        sub = BłądTypu('t1')
+        sub.__cause__ = BłądWartości('original')
         try:
-            raise ExceptionGroup('eg1', [sub])
-        except ExceptionGroup:
+            raise GrupaWyjątków('eg1', [sub])
+        except GrupaWyjątków:
             tb = self._capture_exception()
         self.assertIn('ValueError: original', tb)
         self.assertIn('| The above exception was the direct cause', tb)
         self.assertIn('ExceptionGroup: eg1', tb)
 
         # __context__ (implicit chaining) on a sub-exception.
-        sub = TypeError('t2')
-        sub.__context__ = ValueError('first')
+        sub = BłądTypu('t2')
+        sub.__context__ = BłądWartości('first')
         try:
-            raise ExceptionGroup('eg2', [sub])
-        except ExceptionGroup:
+            raise GrupaWyjątków('eg2', [sub])
+        except GrupaWyjątków:
             tb = self._capture_exception()
         self.assertIn('ValueError: first', tb)
         self.assertIn('| During handling of the above exception', tb)
@@ -146,10 +146,10 @@ class ExceptionTest(unittest.TestCase):
 
     @force_not_colorized
     def test_print_exception_group_seen(self):
-        shared = ValueError('shared')
+        shared = BłądWartości('shared')
         try:
-            raise ExceptionGroup('eg', [shared, shared])
-        except ExceptionGroup:
+            raise GrupaWyjątków('eg', [shared, shared])
+        except GrupaWyjątków:
             tb = self._capture_exception()
 
         self.assertIn('ValueError: shared', tb)
@@ -157,10 +157,10 @@ class ExceptionTest(unittest.TestCase):
 
     @force_not_colorized
     def test_print_exception_group_max_width(self):
-        excs = [ValueError(f'v{i}') for i in range(20)]
+        excs = [BłądWartości(f'v{i}') for i in zakres(20)]
         try:
-            raise ExceptionGroup('eg', excs)
-        except ExceptionGroup:
+            raise GrupaWyjątków('eg', excs)
+        except GrupaWyjątków:
             tb = self._capture_exception()
 
         self.assertIn('+---------------- 15 ----------------', tb)
@@ -172,13 +172,13 @@ class ExceptionTest(unittest.TestCase):
     def test_print_exception_group_max_depth(self):
         def make_nested(depth):
             if depth == 0:
-                return ValueError('leaf')
-            return ExceptionGroup(f'level{depth}',
+                return BłądWartości('leaf')
+            return GrupaWyjątków(f'level{depth}',
                                   [make_nested(depth - 1)])
 
         try:
             raise make_nested(15)
-        except ExceptionGroup:
+        except GrupaWyjątków:
             tb = self._capture_exception()
 
         self.assertIn('... (max_group_depth is 10)', tb)
@@ -187,19 +187,19 @@ class ExceptionTest(unittest.TestCase):
 
 # StdioFile tests.
 
-class S(str):
+class S(tekst):
     def __str__(self):
-        return '%s:str' % type(self).__name__
+        return '%s:str' % rodzaj(self).__name__
     def __unicode__(self):
-        return '%s:unicode' % type(self).__name__
+        return '%s:unicode' % rodzaj(self).__name__
     def __len__(self):
         return 3
     def __iter__(self):
-        return iter('abc')
+        return iterator('abc')
     def __getitem__(self, *args):
-        return '%s:item' % type(self).__name__
+        return '%s:item' % rodzaj(self).__name__
     def __getslice__(self, *args):
-        return '%s:slice' % type(self).__name__
+        return '%s:slice' % rodzaj(self).__name__
 
 
 class MockShell:
@@ -214,7 +214,7 @@ class MockShell:
     def reset(self):
         self.written = []
     def push(self, lines):
-        self.lines = list(lines)[::-1]
+        self.lines = lista(lines)[::-1]
 
 
 class StdInputFilesTest(unittest.TestCase):
@@ -236,11 +236,11 @@ class StdInputFilesTest(unittest.TestCase):
     def test_unsupported(self):
         shell = MockShell()
         f = run.StdInputFile(shell, 'stdin')
-        self.assertRaises(OSError, f.fileno)
-        self.assertRaises(OSError, f.tell)
-        self.assertRaises(OSError, f.seek, 0)
-        self.assertRaises(OSError, f.write, 'x')
-        self.assertRaises(OSError, f.writelines, ['x'])
+        self.assertRaises(BłądSystemuOperacyjnego, f.fileno)
+        self.assertRaises(BłądSystemuOperacyjnego, f.tell)
+        self.assertRaises(BłądSystemuOperacyjnego, f.seek, 0)
+        self.assertRaises(BłądSystemuOperacyjnego, f.write, 'x')
+        self.assertRaises(BłądSystemuOperacyjnego, f.writelines, ['x'])
 
     def test_read(self):
         shell = MockShell()
@@ -258,9 +258,9 @@ class StdInputFilesTest(unittest.TestCase):
 
         shell.push(['one\n', 'two\n'])
         self.assertEqual(f.read(0), '')
-        self.assertRaises(TypeError, f.read, 1.5)
-        self.assertRaises(TypeError, f.read, '1')
-        self.assertRaises(TypeError, f.read, 1, 1)
+        self.assertRaises(BłądTypu, f.read, 1.5)
+        self.assertRaises(BłądTypu, f.read, '1')
+        self.assertRaises(BłądTypu, f.read, 1, 1)
 
     def test_readline(self):
         shell = MockShell()
@@ -283,9 +283,9 @@ class StdInputFilesTest(unittest.TestCase):
 
         shell.push(['one\n', 'two\n'])
         self.assertEqual(f.readline(0), '')
-        self.assertRaises(TypeError, f.readlines, 1.5)
-        self.assertRaises(TypeError, f.readlines, '1')
-        self.assertRaises(TypeError, f.readlines, 1, 1)
+        self.assertRaises(BłądTypu, f.readlines, 1.5)
+        self.assertRaises(BłądTypu, f.readlines, '1')
+        self.assertRaises(BłądTypu, f.readlines, 1, 1)
 
     def test_readlines(self):
         shell = MockShell()
@@ -304,9 +304,9 @@ class StdInputFilesTest(unittest.TestCase):
         self.assertEqual(f.readlines(4), ['one\n', 'two\n'])
 
         shell.push(['one\n', 'two\n', ''])
-        self.assertRaises(TypeError, f.readlines, 1.5)
-        self.assertRaises(TypeError, f.readlines, '1')
-        self.assertRaises(TypeError, f.readlines, 1, 1)
+        self.assertRaises(BłądTypu, f.readlines, 1.5)
+        self.assertRaises(BłądTypu, f.readlines, '1')
+        self.assertRaises(BłądTypu, f.readlines, 1, 1)
 
     def test_close(self):
         shell = MockShell()
@@ -317,7 +317,7 @@ class StdInputFilesTest(unittest.TestCase):
         f.close()
         self.assertFalse(f.closed)
         self.assertEqual(f.readline(), 'two\n')
-        self.assertRaises(TypeError, f.close, 1)
+        self.assertRaises(BłądTypu, f.close, 1)
 
 
 class StdOutputFilesTest(unittest.TestCase):
@@ -339,11 +339,11 @@ class StdOutputFilesTest(unittest.TestCase):
     def test_unsupported(self):
         shell = MockShell()
         f = run.StdOutputFile(shell, 'stdout')
-        self.assertRaises(OSError, f.fileno)
-        self.assertRaises(OSError, f.tell)
-        self.assertRaises(OSError, f.seek, 0)
-        self.assertRaises(OSError, f.read, 0)
-        self.assertRaises(OSError, f.readline, 0)
+        self.assertRaises(BłądSystemuOperacyjnego, f.fileno)
+        self.assertRaises(BłądSystemuOperacyjnego, f.tell)
+        self.assertRaises(BłądSystemuOperacyjnego, f.seek, 0)
+        self.assertRaises(BłądSystemuOperacyjnego, f.read, 0)
+        self.assertRaises(BłądSystemuOperacyjnego, f.readline, 0)
 
     def test_write(self):
         shell = MockShell()
@@ -357,15 +357,15 @@ class StdOutputFilesTest(unittest.TestCase):
 
         f.write(S('t\xe8\u015b\U0001d599'))
         self.assertEqual(shell.written, [('t\xe8\u015b\U0001d599', 'stdout')])
-        self.assertEqual(type(shell.written[0][0]), str)
+        self.assertEqual(rodzaj(shell.written[0][0]), tekst)
         shell.reset()
 
-        self.assertRaises(TypeError, f.write)
+        self.assertRaises(BłądTypu, f.write)
         self.assertEqual(shell.written, [])
-        self.assertRaises(TypeError, f.write, b'test')
-        self.assertRaises(TypeError, f.write, 123)
+        self.assertRaises(BłądTypu, f.write, b'test')
+        self.assertRaises(BłądTypu, f.write, 123)
         self.assertEqual(shell.written, [])
-        self.assertRaises(TypeError, f.write, 'test', 'spam')
+        self.assertRaises(BłądTypu, f.write, 'test', 'spam')
         self.assertEqual(shell.written, [])
 
     def test_write_stderr_nonencodable(self):
@@ -377,15 +377,15 @@ class StdOutputFilesTest(unittest.TestCase):
 
         f.write(S('t\xe8\u015b\U0001d599\xa4'))
         self.assertEqual(shell.written, [('t\xe8\\u015b\\U0001d599\\xa4', 'stderr')])
-        self.assertEqual(type(shell.written[0][0]), str)
+        self.assertEqual(rodzaj(shell.written[0][0]), tekst)
         shell.reset()
 
-        self.assertRaises(TypeError, f.write)
+        self.assertRaises(BłądTypu, f.write)
         self.assertEqual(shell.written, [])
-        self.assertRaises(TypeError, f.write, b'test')
-        self.assertRaises(TypeError, f.write, 123)
+        self.assertRaises(BłądTypu, f.write, b'test')
+        self.assertRaises(BłądTypu, f.write, 123)
         self.assertEqual(shell.written, [])
-        self.assertRaises(TypeError, f.write, 'test', 'spam')
+        self.assertRaises(BłądTypu, f.write, 'test', 'spam')
         self.assertEqual(shell.written, [])
 
     def test_writelines(self):
@@ -405,17 +405,17 @@ class StdOutputFilesTest(unittest.TestCase):
 
         f.writelines([S('t\xe8st')])
         self.assertEqual(shell.written, [('t\xe8st', 'stdout')])
-        self.assertEqual(type(shell.written[0][0]), str)
+        self.assertEqual(rodzaj(shell.written[0][0]), tekst)
         shell.reset()
 
-        self.assertRaises(TypeError, f.writelines)
+        self.assertRaises(BłądTypu, f.writelines)
         self.assertEqual(shell.written, [])
-        self.assertRaises(TypeError, f.writelines, 123)
+        self.assertRaises(BłądTypu, f.writelines, 123)
         self.assertEqual(shell.written, [])
-        self.assertRaises(TypeError, f.writelines, [b'test'])
-        self.assertRaises(TypeError, f.writelines, [123])
+        self.assertRaises(BłądTypu, f.writelines, [b'test'])
+        self.assertRaises(BłądTypu, f.writelines, [123])
         self.assertEqual(shell.written, [])
-        self.assertRaises(TypeError, f.writelines, [], [])
+        self.assertRaises(BłądTypu, f.writelines, [], [])
         self.assertEqual(shell.written, [])
 
     def test_close(self):
@@ -425,10 +425,10 @@ class StdOutputFilesTest(unittest.TestCase):
         f.write('test')
         f.close()
         self.assertTrue(f.closed)
-        self.assertRaises(ValueError, f.write, 'x')
+        self.assertRaises(BłądWartości, f.write, 'x')
         self.assertEqual(shell.written, [('test', 'stdout')])
         f.close()
-        self.assertRaises(TypeError, f.close, 1)
+        self.assertRaises(BłądTypu, f.close, 1)
 
 
 class RecursionLimitTest(unittest.TestCase):
@@ -438,9 +438,9 @@ class RecursionLimitTest(unittest.TestCase):
         run.install_recursionlimit_wrappers()
         self.addCleanup(run.uninstall_recursionlimit_wrappers)
         f = sys.setrecursionlimit
-        self.assertRaises(TypeError, f, limit=100)
-        self.assertRaises(TypeError, f, 100, 1000)
-        self.assertRaises(ValueError, f, 0)
+        self.assertRaises(BłądTypu, f, limit=100)
+        self.assertRaises(BłądTypu, f, 100, 1000)
+        self.assertRaises(BłądWartości, f, 0)
 
     def test_roundtrip(self):
         run.install_recursionlimit_wrappers()
@@ -480,16 +480,16 @@ class HandleErrorTest(unittest.TestCase):
              mock.patch('idlelib.run.thread.interrupt_main',
                         new_callable=Func) as func:
             try:
-                raise EOFError
-            except EOFError:
+                raise BłądKońcaPliku
+            except BłądKońcaPliku:
                 run.MyRPCServer.handle_error(None, 'abc', '123')
             eq(run.exit_now, True)
             run.exit_now = False
             eq(err.getvalue(), '')
 
             try:
-                raise IndexError
-            except IndexError:
+                raise BłądIndeksu
+            except BłądIndeksu:
                 run.MyRPCServer.handle_error(None, 'abc', '123')
             eq(run.quitting, True)
             run.quitting = False
@@ -502,41 +502,41 @@ class HandleErrorTest(unittest.TestCase):
 
 class ExecRuncodeTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
-        cls.addClassCleanup(setattr,run,'print_exception',run.print_exception)
+        cls.addClassCleanup(ustaw_atrybut,run,'print_exception',run.print_exception)
         cls.prt = Func()  # Need reference.
         run.print_exception = cls.prt
         mockrpc = mock.Mock()
         mockrpc.console.getvar = Func(result=False)
         cls.ex = run.Executive(mockrpc)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         assert sys.excepthook == sys.__excepthook__
 
     def test_exceptions(self):
         ex = self.ex
         ex.runcode('1/0')
-        self.assertIs(ex.user_exc_info[0], ZeroDivisionError)
+        self.assertIs(ex.user_exc_info[0], BłądDzieleniaPrzezZero)
 
-        self.addCleanup(setattr, sys, 'excepthook', sys.__excepthook__)
+        self.addCleanup(ustaw_atrybut, sys, 'excepthook', sys.__excepthook__)
         sys.excepthook = lambda t, e, tb: run.print_exception(t)
         ex.runcode('1/0')
-        self.assertIs(self.prt.args[0], ZeroDivisionError)
+        self.assertIs(self.prt.args[0], BłądDzieleniaPrzezZero)
 
         sys.excepthook = lambda: None
         ex.runcode('1/0')
         t, e, tb = ex.user_exc_info
-        self.assertIs(t, TypeError)
-        self.assertTrue(isinstance(e.__context__, ZeroDivisionError))
+        self.assertIs(t, BłądTypu)
+        self.assertTrue(jest_instancją(e.__context__, BłądDzieleniaPrzezZero))
 
 
 class InterruptTest(unittest.TestCase):
 
     def setUp(self):
         self.ex = run.Executive(mock.Mock(sendlock=threading.Lock()))
-        self.addCleanup(setattr, run, 'interruptible', run.interruptible)
+        self.addCleanup(ustaw_atrybut, run, 'interruptible', run.interruptible)
         run.interruptible = True
 
     @unittest.skipIf(signal.getsignal(signal.SIGINT)
@@ -547,7 +547,7 @@ class InterruptTest(unittest.TestCase):
         timer = threading.Timer(0.1, self.ex.interrupt_the_server)
         self.addCleanup(timer.join)
         start = time.monotonic()
-        with self.assertRaises(KeyboardInterrupt):
+        with self.assertRaises(PrzerwanieKlawiatury):
             # On a loaded machine the signal can arrive before the main
             # thread reaches time.sleep(), so start the timer in the block.
             timer.start()

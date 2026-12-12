@@ -24,23 +24,23 @@ from test import support
 try:
     import _testcapi
     from _testcapi import INT_MAX
-except ImportError:
+except BłądImportu:
     _testcapi = None
     INT_MAX = 2**31 - 1
 
 
-class NaiveException(Exception):
+class NaiveException(Wyjątek):
     def __init__(self, x):
         self.x = x
 
-class SlottedNaiveException(Exception):
+class SlottedNaiveException(Wyjątek):
     __slots__ = ('x',)
     def __init__(self, x):
         self.x = x
 
-class BrokenStrException(Exception):
+class BrokenStrException(Wyjątek):
     def __str__(self):
-        raise Exception("str() is broken")
+        raise Wyjątek("str() is broken")
 
 # XXX This is not really enough, each *operation* should be tested!
 
@@ -52,97 +52,97 @@ class ExceptionTests(unittest.TestCase):
             try:
                 raise exc("spam")
             except exc as err:
-                buf1 = str(err)
+                buf1 = tekst(err)
             try:
                 raise exc("spam")
             except exc as err:
-                buf2 = str(err)
+                buf2 = tekst(err)
             self.assertEqual(buf1, buf2)
             self.assertEqual(exc.__name__, excname)
 
     def testRaising(self):
-        self.raise_catch(AttributeError, "AttributeError")
-        self.assertRaises(AttributeError, getattr, sys, "undefined_attribute")
+        self.raise_catch(BłądAtrybutu, "AttributeError")
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, sys, "undefined_attribute")
 
-        self.raise_catch(EOFError, "EOFError")
-        fp = open(TESTFN, 'w', encoding="utf-8")
+        self.raise_catch(BłądKońcaPliku, "EOFError")
+        fp = otwórz(TESTFN, 'w', encoding="utf-8")
         fp.close()
-        fp = open(TESTFN, 'r', encoding="utf-8")
+        fp = otwórz(TESTFN, 'r', encoding="utf-8")
         savestdin = sys.stdin
         try:
             try:
                 import marshal
                 marshal.loads(b'')
-            except EOFError:
+            except BłądKońcaPliku:
                 pass
         finally:
             sys.stdin = savestdin
             fp.close()
             unlink(TESTFN)
 
-        self.raise_catch(OSError, "OSError")
-        self.assertRaises(OSError, open, 'this file does not exist', 'r')
+        self.raise_catch(BłądSystemuOperacyjnego, "OSError")
+        self.assertRaises(BłądSystemuOperacyjnego, otwórz, 'this file does not exist', 'r')
 
-        self.raise_catch(ImportError, "ImportError")
-        self.assertRaises(ImportError, __import__, "undefined_module")
+        self.raise_catch(BłądImportu, "ImportError")
+        self.assertRaises(BłądImportu, __import__, "undefined_module")
 
-        self.raise_catch(IndexError, "IndexError")
+        self.raise_catch(BłądIndeksu, "IndexError")
         x = []
-        self.assertRaises(IndexError, x.__getitem__, 10)
+        self.assertRaises(BłądIndeksu, x.__getitem__, 10)
 
-        self.raise_catch(KeyError, "KeyError")
+        self.raise_catch(BłądKlucza, "KeyError")
         x = {}
-        self.assertRaises(KeyError, x.__getitem__, 'key')
+        self.assertRaises(BłądKlucza, x.__getitem__, 'key')
 
-        self.raise_catch(KeyboardInterrupt, "KeyboardInterrupt")
+        self.raise_catch(PrzerwanieKlawiatury, "KeyboardInterrupt")
 
-        self.raise_catch(MemoryError, "MemoryError")
+        self.raise_catch(BłądPamięci, "MemoryError")
 
-        self.raise_catch(NameError, "NameError")
+        self.raise_catch(BłądNazwy, "NameError")
         try: x = undefined_variable
-        except NameError: pass
+        except BłądNazwy: pass
 
-        self.raise_catch(OverflowError, "OverflowError")
+        self.raise_catch(BłądPrzepełnienia, "OverflowError")
         x = 1
-        for dummy in range(128):
+        for dummy in zakres(128):
             x += x  # this simply shouldn't blow up
 
-        self.raise_catch(RuntimeError, "RuntimeError")
-        self.raise_catch(RecursionError, "RecursionError")
+        self.raise_catch(BłądWykonania, "RuntimeError")
+        self.raise_catch(BłądRekurencji, "RecursionError")
 
-        self.raise_catch(SyntaxError, "SyntaxError")
-        try: exec('/\n')
-        except SyntaxError: pass
+        self.raise_catch(BłądSkładni, "SyntaxError")
+        try: wykonaj('/\n')
+        except BłądSkładni: pass
 
-        self.raise_catch(IndentationError, "IndentationError")
+        self.raise_catch(BłądWcięcia, "IndentationError")
 
-        self.raise_catch(TabError, "TabError")
-        try: compile("try:\n\t1/0\n    \t1/0\nfinally:\n pass\n",
+        self.raise_catch(BłądTabulacji, "TabError")
+        try: skompiluj("try:\n\t1/0\n    \t1/0\nfinally:\n pass\n",
                      '<string>', 'exec')
-        except TabError: pass
+        except BłądTabulacji: pass
         else: self.fail("TabError not raised")
 
-        self.raise_catch(SystemError, "SystemError")
+        self.raise_catch(BłądSystemowy, "SystemError")
 
-        self.raise_catch(SystemExit, "SystemExit")
-        self.assertRaises(SystemExit, sys.exit, 0)
+        self.raise_catch(WyjścieSystemowe, "SystemExit")
+        self.assertRaises(WyjścieSystemowe, sys.exit, 0)
 
-        self.raise_catch(TypeError, "TypeError")
+        self.raise_catch(BłądTypu, "TypeError")
         try: [] + ()
-        except TypeError: pass
+        except BłądTypu: pass
 
-        self.raise_catch(ValueError, "ValueError")
-        self.assertRaises(ValueError, chr, 17<<16)
+        self.raise_catch(BłądWartości, "ValueError")
+        self.assertRaises(BłądWartości, znak, 17<<16)
 
-        self.raise_catch(ZeroDivisionError, "ZeroDivisionError")
+        self.raise_catch(BłądDzieleniaPrzezZero, "ZeroDivisionError")
         try: x = 1/0
-        except ZeroDivisionError: pass
+        except BłądDzieleniaPrzezZero: pass
 
-        self.raise_catch(Exception, "Exception")
+        self.raise_catch(Wyjątek, "Exception")
         try: x = 1/0
-        except Exception as e: pass
+        except Wyjątek as e: pass
 
-        self.raise_catch(StopAsyncIteration, "StopAsyncIteration")
+        self.raise_catch(ZatrzymanieAsynchronicznejIteracji, "StopAsyncIteration")
 
     def testSyntaxErrorMessage(self):
         # make sure the right exception message is raised for each of
@@ -151,8 +151,8 @@ class ExceptionTests(unittest.TestCase):
         def ckmsg(src, msg):
             with self.subTest(src=src, msg=msg):
                 try:
-                    compile(src, '<fragment>', 'exec')
-                except SyntaxError as e:
+                    skompiluj(src, '<fragment>', 'exec')
+                except BłądSkładni as e:
                     if e.msg != msg:
                         self.fail("expected %s, got %s" % (msg, e.msg))
                 else:
@@ -169,9 +169,9 @@ class ExceptionTests(unittest.TestCase):
         ckmsg("f'{6 0}'", "invalid syntax. Perhaps you forgot a comma?")
 
     def testSyntaxErrorMissingParens(self):
-        def ckmsg(src, msg, exception=SyntaxError):
+        def ckmsg(src, msg, exception=BłądSkładni):
             try:
-                compile(src, '<fragment>', 'exec')
+                skompiluj(src, '<fragment>', 'exec')
             except exception as e:
                 if e.msg != msg:
                     self.fail("expected %s, got %s" % (msg, e.msg))
@@ -204,15 +204,15 @@ class ExceptionTests(unittest.TestCase):
 
         # should not apply to subclasses, see issue #31161
         s = '''if True:\nprint "No indent"'''
-        ckmsg(s, "expected an indented block after 'if' statement on line 1", IndentationError)
+        ckmsg(s, "expected an indented block after 'if' statement on line 1", BłądWcięcia)
 
         s = '''if True:\n        print()\n\texec "mixed tabs and spaces"'''
-        ckmsg(s, "inconsistent use of tabs and spaces in indentation", TabError)
+        ckmsg(s, "inconsistent use of tabs and spaces in indentation", BłądTabulacji)
 
     def check(self, src, lineno, offset, end_lineno=None, end_offset=None, encoding='utf-8'):
         with self.subTest(source=src, lineno=lineno, offset=offset):
-            with self.assertRaises(SyntaxError) as cm:
-                compile(src, '<fragment>', 'exec')
+            with self.assertRaises(BłądSkładni) as cm:
+                skompiluj(src, '<fragment>', 'exec')
             self.assertEqual(cm.exception.lineno, lineno)
             self.assertEqual(cm.exception.offset, offset)
             if end_lineno is not None:
@@ -221,7 +221,7 @@ class ExceptionTests(unittest.TestCase):
                 self.assertEqual(cm.exception.end_offset, end_offset)
 
             if cm.exception.text is not None:
-                if not isinstance(src, str):
+                if not jest_instancją(src, tekst):
                     src = src.decode(encoding, 'replace')
                 line = src.split('\n')[lineno-1]
                 if lineno == 1:
@@ -244,8 +244,8 @@ class ExceptionTests(unittest.TestCase):
             ("a\u0301b\u0308c\u20d7d\u1ab0 = ub'a'", 12, 14),
         ]:
             with self.subTest(source=source):
-                with self.assertRaises(SyntaxError) as cm:
-                    compile(source, '<testcase>', 'exec')
+                with self.assertRaises(BłądSkładni) as cm:
+                    skompiluj(source, '<testcase>', 'exec')
                 self.assertEqual(cm.exception.offset, offset)
                 self.assertEqual(cm.exception.end_offset, end_offset)
 
@@ -374,17 +374,17 @@ class ExceptionTests(unittest.TestCase):
     @support.bigmemtest(INT_MAX, memuse=2, dry_run=False)
     def testMemoryErrorBigSource(self, size):
         src = b"if True:\n%*s" % (size, b"pass")
-        with self.assertRaisesRegex(OverflowError, "Parser column offset overflow"):
-            compile(src, '<fragment>', 'exec')
+        with self.assertRaisesRegex(BłądPrzepełnienia, "Parser column offset overflow"):
+            skompiluj(src, '<fragment>', 'exec')
 
     @cpython_only
     def testSettingException(self):
         # test that setting an exception at the C level works even if the
         # exception object can't be constructed.
 
-        class BadException(Exception):
+        class BadException(Wyjątek):
             def __init__(self_):
-                raise RuntimeError("can't instantiate BadException")
+                raise BłądWykonania("can't instantiate BadException")
 
         class InvalidException:
             pass
@@ -393,7 +393,7 @@ class ExceptionTests(unittest.TestCase):
         def test_capi1():
             try:
                 _testcapi.raise_exception(BadException, 1)
-            except TypeError as err:
+            except BłądTypu as err:
                 co = err.__traceback__.tb_frame.f_code
                 self.assertEqual(co.co_name, "test_capi1")
                 self.assertEndsWith(co.co_filename, 'test_exceptions.py')
@@ -404,7 +404,7 @@ class ExceptionTests(unittest.TestCase):
         def test_capi2():
             try:
                 _testcapi.raise_exception(BadException, 0)
-            except RuntimeError as err:
+            except BłądWykonania as err:
                 tb = err.__traceback__.tb_next
                 co = tb.tb_frame.f_code
                 self.assertEqual(co.co_name, "__init__")
@@ -416,7 +416,7 @@ class ExceptionTests(unittest.TestCase):
 
         @unittest.skipIf(_testcapi is None, "requires _testcapi")
         def test_capi3():
-            self.assertRaises(SystemError, _testcapi.raise_exception,
+            self.assertRaises(BłądSystemowy, _testcapi.raise_exception,
                               InvalidException, 1)
 
         test_capi1()
@@ -425,37 +425,37 @@ class ExceptionTests(unittest.TestCase):
 
     def test_WindowsError(self):
         try:
-            WindowsError
-        except NameError:
+            BłądSystemuOperacyjnego
+        except BłądNazwy:
             pass
         else:
-            self.assertIs(WindowsError, OSError)
-            self.assertEqual(str(OSError(1001)), "1001")
-            self.assertEqual(str(OSError(1001, "message")),
+            self.assertIs(BłądSystemuOperacyjnego, BłądSystemuOperacyjnego)
+            self.assertEqual(tekst(BłądSystemuOperacyjnego(1001)), "1001")
+            self.assertEqual(tekst(BłądSystemuOperacyjnego(1001, "message")),
                              "[Errno 1001] message")
             # POSIX errno (9 aka EBADF) is untranslated
-            w = OSError(9, 'foo', 'bar')
+            w = BłądSystemuOperacyjnego(9, 'foo', 'bar')
             self.assertEqual(w.errno, 9)
             self.assertEqual(w.winerror, None)
-            self.assertEqual(str(w), "[Errno 9] foo: 'bar'")
+            self.assertEqual(tekst(w), "[Errno 9] foo: 'bar'")
             # ERROR_PATH_NOT_FOUND (win error 3) becomes ENOENT (2)
-            w = OSError(0, 'foo', 'bar', 3)
+            w = BłądSystemuOperacyjnego(0, 'foo', 'bar', 3)
             self.assertEqual(w.errno, 2)
             self.assertEqual(w.winerror, 3)
             self.assertEqual(w.strerror, 'foo')
             self.assertEqual(w.filename, 'bar')
             self.assertEqual(w.filename2, None)
-            self.assertEqual(str(w), "[WinError 3] foo: 'bar'")
+            self.assertEqual(tekst(w), "[WinError 3] foo: 'bar'")
             # Unknown win error becomes EINVAL (22)
-            w = OSError(0, 'foo', None, 1001)
+            w = BłądSystemuOperacyjnego(0, 'foo', None, 1001)
             self.assertEqual(w.errno, 22)
             self.assertEqual(w.winerror, 1001)
             self.assertEqual(w.strerror, 'foo')
             self.assertEqual(w.filename, None)
             self.assertEqual(w.filename2, None)
-            self.assertEqual(str(w), "[WinError 1001] foo")
+            self.assertEqual(tekst(w), "[WinError 1001] foo")
             # Non-numeric "errno"
-            w = OSError('bar', 'foo')
+            w = BłądSystemuOperacyjnego('bar', 'foo')
             self.assertEqual(w.errno, 'bar')
             self.assertEqual(w.winerror, None)
             self.assertEqual(w.strerror, 'foo')
@@ -469,51 +469,51 @@ class ExceptionTests(unittest.TestCase):
         ctypes = import_module('ctypes')
         # this error code has no message, Python formats it as hexadecimal
         code = 3765269347
-        with self.assertRaisesRegex(OSError, 'Windows Error 0x%x' % code):
+        with self.assertRaisesRegex(BłądSystemuOperacyjnego, 'Windows Error 0x%x' % code):
             ctypes.pythonapi.PyErr_SetFromWindowsErr(code)
 
     def testAttributes(self):
         # test that exception attributes are happy
 
         exceptionList = [
-            (BaseException, (), {}, {'args' : ()}),
-            (BaseException, (1, ), {}, {'args' : (1,)}),
-            (BaseException, ('foo',), {},
+            (BłądPodstawowy, (), {}, {'args' : ()}),
+            (BłądPodstawowy, (1, ), {}, {'args' : (1,)}),
+            (BłądPodstawowy, ('foo',), {},
                 {'args' : ('foo',)}),
-            (BaseException, ('foo', 1), {},
+            (BłądPodstawowy, ('foo', 1), {},
                 {'args' : ('foo', 1)}),
-            (SystemExit, ('foo',), {},
+            (WyjścieSystemowe, ('foo',), {},
                 {'args' : ('foo',), 'code' : 'foo'}),
-            (OSError, ('foo',), {},
+            (BłądSystemuOperacyjnego, ('foo',), {},
                 {'args' : ('foo',), 'filename' : None, 'filename2' : None,
                  'errno' : None, 'strerror' : None}),
-            (OSError, ('foo', 'bar'), {},
+            (BłądSystemuOperacyjnego, ('foo', 'bar'), {},
                 {'args' : ('foo', 'bar'),
                  'filename' : None, 'filename2' : None,
                  'errno' : 'foo', 'strerror' : 'bar'}),
-            (OSError, ('foo', 'bar', 'baz'), {},
+            (BłądSystemuOperacyjnego, ('foo', 'bar', 'baz'), {},
                 {'args' : ('foo', 'bar'),
                  'filename' : 'baz', 'filename2' : None,
                  'errno' : 'foo', 'strerror' : 'bar'}),
-            (OSError, ('foo', 'bar', 'baz', None, 'quux'), {},
+            (BłądSystemuOperacyjnego, ('foo', 'bar', 'baz', None, 'quux'), {},
                 {'args' : ('foo', 'bar'), 'filename' : 'baz', 'filename2': 'quux'}),
-            (OSError, ('errnoStr', 'strErrorStr', 'filenameStr'), {},
+            (BłądSystemuOperacyjnego, ('errnoStr', 'strErrorStr', 'filenameStr'), {},
                 {'args' : ('errnoStr', 'strErrorStr'),
                  'strerror' : 'strErrorStr', 'errno' : 'errnoStr',
                  'filename' : 'filenameStr'}),
-            (OSError, (1, 'strErrorStr', 'filenameStr'), {},
+            (BłądSystemuOperacyjnego, (1, 'strErrorStr', 'filenameStr'), {},
                 {'args' : (1, 'strErrorStr'), 'errno' : 1,
                  'strerror' : 'strErrorStr',
                  'filename' : 'filenameStr', 'filename2' : None}),
-            (SyntaxError, (), {}, {'msg' : None, 'text' : None,
+            (BłądSkładni, (), {}, {'msg' : None, 'text' : None,
                 'filename' : None, 'lineno' : None, 'offset' : None,
                 'end_offset': None, 'print_file_and_line' : None}),
-            (SyntaxError, ('msgStr',), {},
+            (BłądSkładni, ('msgStr',), {},
                 {'args' : ('msgStr',), 'text' : None,
                  'print_file_and_line' : None, 'msg' : 'msgStr',
                  'filename' : None, 'lineno' : None, 'offset' : None,
                  'end_offset': None}),
-            (SyntaxError, ('msgStr', ('filenameStr', 'linenoStr', 'offsetStr',
+            (BłądSkładni, ('msgStr', ('filenameStr', 'linenoStr', 'offsetStr',
                            'textStr', 'endLinenoStr', 'endOffsetStr')), {},
                 {'offset' : 'offsetStr', 'text' : 'textStr',
                  'args' : ('msgStr', ('filenameStr', 'linenoStr',
@@ -522,7 +522,7 @@ class ExceptionTests(unittest.TestCase):
                  'print_file_and_line' : None, 'msg' : 'msgStr',
                  'filename' : 'filenameStr', 'lineno' : 'linenoStr',
                  'end_lineno': 'endLinenoStr', 'end_offset': 'endOffsetStr'}),
-            (SyntaxError, ('msgStr', 'filenameStr', 'linenoStr', 'offsetStr',
+            (BłądSkładni, ('msgStr', 'filenameStr', 'linenoStr', 'offsetStr',
                            'textStr', 'endLinenoStr', 'endOffsetStr',
                            'print_file_and_lineStr'), {},
                 {'text' : None,
@@ -532,26 +532,26 @@ class ExceptionTests(unittest.TestCase):
                  'print_file_and_line' : None, 'msg' : 'msgStr',
                  'filename' : None, 'lineno' : None, 'offset' : None,
                  'end_lineno': None, 'end_offset': None}),
-            (UnicodeError, (), {}, {'args' : (),}),
-            (UnicodeEncodeError, ('ascii', 'a', 0, 1,
+            (BłądUnicode, (), {}, {'args' : (),}),
+            (BłądKodowaniaUnicode, ('ascii', 'a', 0, 1,
                                   'ordinal not in range'), {},
                 {'args' : ('ascii', 'a', 0, 1,
                                            'ordinal not in range'),
                  'encoding' : 'ascii', 'object' : 'a',
                  'start' : 0, 'reason' : 'ordinal not in range'}),
-            (UnicodeDecodeError, ('ascii', bytearray(b'\xff'), 0, 1,
+            (BłądDekodowaniaUnicode, ('ascii', tablica_bajtów(b'\xff'), 0, 1,
                                   'ordinal not in range'), {},
-                {'args' : ('ascii', bytearray(b'\xff'), 0, 1,
+                {'args' : ('ascii', tablica_bajtów(b'\xff'), 0, 1,
                                            'ordinal not in range'),
                  'encoding' : 'ascii', 'object' : b'\xff',
                  'start' : 0, 'reason' : 'ordinal not in range'}),
-            (UnicodeDecodeError, ('ascii', b'\xff', 0, 1,
+            (BłądDekodowaniaUnicode, ('ascii', b'\xff', 0, 1,
                                   'ordinal not in range'), {},
                 {'args' : ('ascii', b'\xff', 0, 1,
                                            'ordinal not in range'),
                  'encoding' : 'ascii', 'object' : b'\xff',
                  'start' : 0, 'reason' : 'ordinal not in range'}),
-            (UnicodeTranslateError, ("\u3042", 0, 1, "ouch"), {},
+            (BłądTłumaczeniaUnicode, ("\u3042", 0, 1, "ouch"), {},
                 {'args' : ('\u3042', 0, 1, 'ouch'),
                  'object' : '\u3042', 'reason' : 'ouch',
                  'start' : 0, 'end' : 1}),
@@ -559,65 +559,65 @@ class ExceptionTests(unittest.TestCase):
                 {'args': ('foo',), 'x': 'foo'}),
             (SlottedNaiveException, ('foo',), {},
                 {'args': ('foo',), 'x': 'foo'}),
-            (AttributeError, ('foo',), dict(name='name', obj='obj'),
-                dict(args=('foo',), name='name', obj='obj')),
+            (BłądAtrybutu, ('foo',), słownik(name='name', obj='obj'),
+                słownik(args=('foo',), name='name', obj='obj')),
         ]
         try:
             # More tests are in test_WindowsError
             exceptionList.append(
-                (WindowsError, (1, 'strErrorStr', 'filenameStr'), {},
+                (BłądSystemuOperacyjnego, (1, 'strErrorStr', 'filenameStr'), {},
                     {'args' : (1, 'strErrorStr'),
                      'strerror' : 'strErrorStr', 'winerror' : None,
                      'errno' : 1,
                      'filename' : 'filenameStr', 'filename2' : None})
             )
-        except NameError:
+        except BłądNazwy:
             pass
 
         for exc, args, kwargs, expected in exceptionList:
             try:
                 e = exc(*args, **kwargs)
             except:
-                print(f"\nexc={exc!r}, args={args!r}", file=sys.stderr)
+                wyświetl(f"\nexc={exc!r}, args={args!r}", file=sys.stderr)
                 # raise
             else:
                 # Verify module name
-                if not type(e).__name__.endswith('NaiveException'):
-                    self.assertEqual(type(e).__module__, 'builtins')
+                if not rodzaj(e).__name__.endswith('NaiveException'):
+                    self.assertEqual(rodzaj(e).__module__, 'builtins')
                 # Verify no ref leaks in Exc_str()
-                s = str(e)
+                s = tekst(e)
                 for checkArgName in expected:
-                    value = getattr(e, checkArgName)
-                    self.assertEqual(repr(value),
-                                     repr(expected[checkArgName]),
+                    value = pobierz_atrybut(e, checkArgName)
+                    self.assertEqual(reprezentacja(value),
+                                     reprezentacja(expected[checkArgName]),
                                      '%r.%s == %r, expected %r' % (
                                      e, checkArgName,
                                      value, expected[checkArgName]))
 
                 # test for pickling support
                 for p in [pickle]:
-                    for protocol in range(p.HIGHEST_PROTOCOL + 1):
+                    for protocol in zakres(p.HIGHEST_PROTOCOL + 1):
                         s = p.dumps(e, protocol)
                         new = p.loads(s)
                         for checkArgName in expected:
-                            got = repr(getattr(new, checkArgName))
-                            if exc == AttributeError and checkArgName == 'obj':
+                            got = reprezentacja(pobierz_atrybut(new, checkArgName))
+                            if exc == BłądAtrybutu and checkArgName == 'obj':
                                 # See GH-103352, we're not pickling
                                 # obj at this point. So verify it's None.
-                                want = repr(None)
+                                want = reprezentacja(None)
                             else:
-                                want = repr(expected[checkArgName])
+                                want = reprezentacja(expected[checkArgName])
                             self.assertEqual(got, want,
                                              'pickled "%r", attribute "%s' %
                                              (e, checkArgName))
 
     def test_setstate(self):
-        e = Exception(42)
+        e = Wyjątek(42)
         e.blah = 53
         self.assertEqual(e.args, (42,))
         self.assertEqual(e.blah, 53)
-        self.assertRaises(AttributeError, getattr, e, 'a')
-        self.assertRaises(AttributeError, getattr, e, 'b')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, e, 'a')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, e, 'b')
         e.__setstate__({'a': 1 , 'b': 2})
         self.assertEqual(e.args, (42,))
         self.assertEqual(e.blah, 53)
@@ -630,18 +630,18 @@ class ExceptionTests(unittest.TestCase):
         self.assertEqual(e.b, 2)
 
     def test_invalid_setstate(self):
-        e = Exception(42)
-        with self.assertRaisesRegex(TypeError, "state is not a dictionary"):
+        e = Wyjątek(42)
+        with self.assertRaisesRegex(BłądTypu, "state is not a dictionary"):
             e.__setstate__(42)
 
     def test_notes(self):
-        for e in [BaseException(1), Exception(2), ValueError(3)]:
+        for e in [BłądPodstawowy(1), Wyjątek(2), BłądWartości(3)]:
             with self.subTest(e=e):
                 self.assertNotHasAttr(e, '__notes__')
                 e.add_note("My Note")
                 self.assertEqual(e.__notes__, ["My Note"])
 
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     e.add_note(42)
                 self.assertEqual(e.__notes__, ["My Note"])
 
@@ -657,25 +657,25 @@ class ExceptionTests(unittest.TestCase):
                 e.__notes__ = 42
                 self.assertEqual(e.__notes__, 42)
 
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     e.add_note("will not work")
                 self.assertEqual(e.__notes__, 42)
 
     def testWithTraceback(self):
         try:
-            raise IndexError(4)
-        except Exception as e:
+            raise BłądIndeksu(4)
+        except Wyjątek as e:
             tb = e.__traceback__
 
-        e = BaseException().with_traceback(tb)
-        self.assertIsInstance(e, BaseException)
+        e = BłądPodstawowy().with_traceback(tb)
+        self.assertIsInstance(e, BłądPodstawowy)
         self.assertEqual(e.__traceback__, tb)
 
-        e = IndexError(5).with_traceback(tb)
-        self.assertIsInstance(e, IndexError)
+        e = BłądIndeksu(5).with_traceback(tb)
+        self.assertIsInstance(e, BłądIndeksu)
         self.assertEqual(e.__traceback__, tb)
 
-        class MyException(Exception):
+        class MyException(Wyjątek):
             pass
 
         e = MyException().with_traceback(tb)
@@ -684,96 +684,96 @@ class ExceptionTests(unittest.TestCase):
 
     def testInvalidTraceback(self):
         try:
-            Exception().__traceback__ = 5
-        except TypeError as e:
-            self.assertIn("__traceback__ must be a traceback", str(e))
+            Wyjątek().__traceback__ = 5
+        except BłądTypu as e:
+            self.assertIn("__traceback__ must be a traceback", tekst(e))
         else:
             self.fail("No exception raised")
 
     def test_invalid_setattr(self):
-        TE = TypeError
-        exc = Exception()
+        TE = BłądTypu
+        exc = Wyjątek()
         msg = "'int' object is not iterable"
-        self.assertRaisesRegex(TE, msg, setattr, exc, 'args', 1)
+        self.assertRaisesRegex(TE, msg, ustaw_atrybut, exc, 'args', 1)
         msg = "__traceback__ must be a traceback or None"
-        self.assertRaisesRegex(TE, msg, setattr, exc, '__traceback__', 1)
+        self.assertRaisesRegex(TE, msg, ustaw_atrybut, exc, '__traceback__', 1)
         msg = "exception cause must be None or derive from BaseException"
-        self.assertRaisesRegex(TE, msg, setattr, exc, '__cause__', 1)
+        self.assertRaisesRegex(TE, msg, ustaw_atrybut, exc, '__cause__', 1)
         msg = "exception context must be None or derive from BaseException"
-        self.assertRaisesRegex(TE, msg, setattr, exc, '__context__', 1)
+        self.assertRaisesRegex(TE, msg, ustaw_atrybut, exc, '__context__', 1)
 
     def test_object_attributes(self):
         # These attributes are implemented as plain object members:
         # they accept any object and are reset to None when deleted.
         cases = [
-            (SyntaxError('msgStr'), 'msg'),
-            (SyntaxError('msgStr'), 'filename'),
-            (SyntaxError('msgStr'), 'lineno'),
-            (SyntaxError('msgStr'), 'offset'),
-            (SyntaxError('msgStr'), 'end_lineno'),
-            (SyntaxError('msgStr'), 'end_offset'),
-            (SyntaxError('msgStr'), 'text'),
-            (SyntaxError('msgStr'), 'print_file_and_line'),
-            (SyntaxError('msgStr'), '_metadata'),
-            (ImportError('msgStr'), 'msg'),
-            (ImportError('msgStr'), 'name'),
-            (ImportError('msgStr'), 'path'),
-            (ImportError('msgStr'), 'name_from'),
-            (SystemExit(1), 'code'),
-            (StopIteration(), 'value'),
-            (NameError('msgStr'), 'name'),
-            (AttributeError('msgStr'), 'name'),
-            (AttributeError('msgStr'), 'obj'),
-            (OSError(2, 'msgStr'), 'errno'),
-            (OSError(2, 'msgStr'), 'strerror'),
-            (OSError(2, 'msgStr'), 'filename'),
-            (OSError(2, 'msgStr'), 'filename2'),
-            (UnicodeDecodeError('utf-8', b'\xff', 0, 1, 'reasonStr'), 'reason'),
+            (BłądSkładni('msgStr'), 'msg'),
+            (BłądSkładni('msgStr'), 'filename'),
+            (BłądSkładni('msgStr'), 'lineno'),
+            (BłądSkładni('msgStr'), 'offset'),
+            (BłądSkładni('msgStr'), 'end_lineno'),
+            (BłądSkładni('msgStr'), 'end_offset'),
+            (BłądSkładni('msgStr'), 'text'),
+            (BłądSkładni('msgStr'), 'print_file_and_line'),
+            (BłądSkładni('msgStr'), '_metadata'),
+            (BłądImportu('msgStr'), 'msg'),
+            (BłądImportu('msgStr'), 'name'),
+            (BłądImportu('msgStr'), 'path'),
+            (BłądImportu('msgStr'), 'name_from'),
+            (WyjścieSystemowe(1), 'code'),
+            (ZatrzymanieIteracji(), 'value'),
+            (BłądNazwy('msgStr'), 'name'),
+            (BłądAtrybutu('msgStr'), 'name'),
+            (BłądAtrybutu('msgStr'), 'obj'),
+            (BłądSystemuOperacyjnego(2, 'msgStr'), 'errno'),
+            (BłądSystemuOperacyjnego(2, 'msgStr'), 'strerror'),
+            (BłądSystemuOperacyjnego(2, 'msgStr'), 'filename'),
+            (BłądSystemuOperacyjnego(2, 'msgStr'), 'filename2'),
+            (BłądDekodowaniaUnicode('utf-8', b'\xff', 0, 1, 'reasonStr'), 'reason'),
         ]
         if sys.platform == 'win32':
-            cases.append((OSError(2, 'msgStr'), 'winerror'))
+            cases.append((BłądSystemuOperacyjnego(2, 'msgStr'), 'winerror'))
         for exc, name in cases:
-            with self.subTest(exc=type(exc).__name__, name=name):
+            with self.subTest(exc=rodzaj(exc).__name__, name=name):
                 for value in 'strValue', 42, [1, 2], None:
-                    setattr(exc, name, value)
-                    self.assertEqual(getattr(exc, name), value)
-                delattr(exc, name)
-                self.assertIsNone(getattr(exc, name))
+                    ustaw_atrybut(exc, name, value)
+                    self.assertEqual(pobierz_atrybut(exc, name), value)
+                usuń_atrybut(exc, name)
+                self.assertIsNone(pobierz_atrybut(exc, name))
 
     def test_invalid_delattr(self):
-        TE = TypeError
+        TE = BłądTypu
         try:
-            raise IndexError(4)
-        except Exception as e:
+            raise BłądIndeksu(4)
+        except Wyjątek as e:
             exc = e
 
         msg = "may not be deleted"
-        self.assertRaisesRegex(TE, msg, delattr, exc, 'args')
-        self.assertRaisesRegex(TE, msg, delattr, exc, '__traceback__')
-        self.assertRaisesRegex(TE, msg, delattr, exc, '__cause__')
-        self.assertRaisesRegex(TE, msg, delattr, exc, '__context__')
+        self.assertRaisesRegex(TE, msg, usuń_atrybut, exc, 'args')
+        self.assertRaisesRegex(TE, msg, usuń_atrybut, exc, '__traceback__')
+        self.assertRaisesRegex(TE, msg, usuń_atrybut, exc, '__cause__')
+        self.assertRaisesRegex(TE, msg, usuń_atrybut, exc, '__context__')
 
     def testNoneClearsTracebackAttr(self):
         try:
-            raise IndexError(4)
-        except Exception as e:
+            raise BłądIndeksu(4)
+        except Wyjątek as e:
             tb = e.__traceback__
 
-        e = Exception()
+        e = Wyjątek()
         e.__traceback__ = tb
         e.__traceback__ = None
         self.assertEqual(e.__traceback__, None)
 
     def testChainingAttrs(self):
-        e = Exception()
+        e = Wyjątek()
         self.assertIsNone(e.__context__)
         self.assertIsNone(e.__cause__)
 
-        e = TypeError()
+        e = BłądTypu()
         self.assertIsNone(e.__context__)
         self.assertIsNone(e.__cause__)
 
-        class MyException(OSError):
+        class MyException(BłądSystemuOperacyjnego):
             pass
 
         e = MyException()
@@ -782,25 +782,25 @@ class ExceptionTests(unittest.TestCase):
 
     def testChainingDescriptors(self):
         try:
-            raise Exception()
-        except Exception as exc:
+            raise Wyjątek()
+        except Wyjątek as exc:
             e = exc
 
         self.assertIsNone(e.__context__)
         self.assertIsNone(e.__cause__)
         self.assertFalse(e.__suppress_context__)
 
-        e.__context__ = NameError()
+        e.__context__ = BłądNazwy()
         e.__cause__ = None
-        self.assertIsInstance(e.__context__, NameError)
+        self.assertIsInstance(e.__context__, BłądNazwy)
         self.assertIsNone(e.__cause__)
         self.assertTrue(e.__suppress_context__)
         e.__suppress_context__ = False
         self.assertFalse(e.__suppress_context__)
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                     'attribute value type must be bool'):
             e.__suppress_context__ = 1
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                     "can't delete numeric/char attribute"):
             del e.__suppress_context__
         self.assertFalse(e.__suppress_context__)
@@ -808,11 +808,11 @@ class ExceptionTests(unittest.TestCase):
     def testKeywordArgs(self):
         # test that builtin exception don't take keyword args,
         # but user-defined subclasses can if they want
-        self.assertRaises(TypeError, BaseException, a=1)
+        self.assertRaises(BłądTypu, BłądPodstawowy, a=1)
 
-        class DerivedException(BaseException):
+        class DerivedException(BłądPodstawowy):
             def __init__(self, fancy_arg):
-                BaseException.__init__(self)
+                BłądPodstawowy.__init__(self)
                 self.fancy_arg = fancy_arg
 
         x = DerivedException(fancy_arg=42)
@@ -822,48 +822,48 @@ class ExceptionTests(unittest.TestCase):
     def testInfiniteRecursion(self):
         def f():
             return f()
-        self.assertRaises(RecursionError, f)
+        self.assertRaises(BłądRekurencji, f)
 
         def g():
             try:
                 return g()
-            except ValueError:
+            except BłądWartości:
                 return -1
-        self.assertRaises(RecursionError, g)
+        self.assertRaises(BłądRekurencji, g)
 
     def test_str(self):
         # Make sure both instances and classes have a str representation.
-        self.assertTrue(str(Exception))
-        self.assertTrue(str(Exception('a')))
-        self.assertTrue(str(Exception('a', 'b')))
+        self.assertTrue(tekst(Wyjątek))
+        self.assertTrue(tekst(Wyjątek('a')))
+        self.assertTrue(tekst(Wyjątek('a', 'b')))
 
     def test_exception_cleanup_names(self):
         # Make sure the local variable bound to the exception instance by
         # an "except" statement is only visible inside the except block.
         try:
-            raise Exception()
-        except Exception as e:
-            self.assertIsInstance(e, Exception)
-        self.assertNotIn('e', locals())
-        with self.assertRaises(UnboundLocalError):
+            raise Wyjątek()
+        except Wyjątek as e:
+            self.assertIsInstance(e, Wyjątek)
+        self.assertNotIn('e', zmienne_lokalne())
+        with self.assertRaises(BłądNieprzypisanejZmiennejLokalnej):
             e
 
     def test_exception_cleanup_names2(self):
         # Make sure the cleanup doesn't break if the variable is explicitly deleted.
         try:
-            raise Exception()
-        except Exception as e:
-            self.assertIsInstance(e, Exception)
+            raise Wyjątek()
+        except Wyjątek as e:
+            self.assertIsInstance(e, Wyjątek)
             del e
-        self.assertNotIn('e', locals())
-        with self.assertRaises(UnboundLocalError):
+        self.assertNotIn('e', zmienne_lokalne())
+        with self.assertRaises(BłądNieprzypisanejZmiennejLokalnej):
             e
 
     def testExceptionCleanupState(self):
         # Make sure exception state is cleaned up as soon as the except
         # block is left. See #2507
 
-        class MyException(Exception):
+        class MyException(Wyjątek):
             def __init__(self, obj):
                 self.obj = obj
         class MyObj:
@@ -930,8 +930,8 @@ class ExceptionTests(unittest.TestCase):
             try:
                 inner_raising_func()
             except:
-                raise KeyError
-        except KeyError as e:
+                raise BłądKlucza
+        except BłądKlucza as e:
             # We want to test that the except block above got rid of
             # the exception raised in inner_raising_func(), but it
             # also ends up in the __context__ of the KeyError, so we
@@ -987,7 +987,7 @@ class ExceptionTests(unittest.TestCase):
             e
         try:
             something
-        except Exception as e:
+        except Wyjątek as e:
             print_error()
             # implicit "del e" here
 
@@ -996,43 +996,43 @@ class ExceptionTests(unittest.TestCase):
         # frame
         def yield_raise():
             try:
-                raise KeyError("caught")
-            except KeyError:
+                raise BłądKlucza("caught")
+            except BłądKlucza:
                 yield sys.exception()
                 yield sys.exception()
             yield sys.exception()
         g = yield_raise()
-        self.assertIsInstance(next(g), KeyError)
+        self.assertIsInstance(następny(g), BłądKlucza)
         self.assertIsNone(sys.exception())
-        self.assertIsInstance(next(g), KeyError)
+        self.assertIsInstance(następny(g), BłądKlucza)
         self.assertIsNone(sys.exception())
-        self.assertIsNone(next(g))
+        self.assertIsNone(następny(g))
 
         # Same test, but inside an exception handler
         try:
-            raise TypeError("foo")
-        except TypeError:
+            raise BłądTypu("foo")
+        except BłądTypu:
             g = yield_raise()
-            self.assertIsInstance(next(g), KeyError)
-            self.assertIsInstance(sys.exception(), TypeError)
-            self.assertIsInstance(next(g), KeyError)
-            self.assertIsInstance(sys.exception(), TypeError)
-            self.assertIsInstance(next(g), TypeError)
+            self.assertIsInstance(następny(g), BłądKlucza)
+            self.assertIsInstance(sys.exception(), BłądTypu)
+            self.assertIsInstance(następny(g), BłądKlucza)
+            self.assertIsInstance(sys.exception(), BłądTypu)
+            self.assertIsInstance(następny(g), BłądTypu)
             del g
-            self.assertIsInstance(sys.exception(), TypeError)
+            self.assertIsInstance(sys.exception(), BłądTypu)
 
     def test_generator_leaking2(self):
         # See issue 12475.
         def g():
             yield
         try:
-            raise RuntimeError
-        except RuntimeError:
+            raise BłądWykonania
+        except BłądWykonania:
             it = g()
-            next(it)
+            następny(it)
         try:
-            next(it)
-        except StopIteration:
+            następny(it)
+        except ZatrzymanieIteracji:
             pass
         self.assertIsNone(sys.exception())
 
@@ -1042,13 +1042,13 @@ class ExceptionTests(unittest.TestCase):
         def g():
             try:
                 yield
-            except ZeroDivisionError:
+            except BłądDzieleniaPrzezZero:
                 yield sys.exception()
         it = g()
-        next(it)
+        następny(it)
         try:
             1/0
-        except ZeroDivisionError as e:
+        except BłądDzieleniaPrzezZero as e:
             self.assertIs(sys.exception(), e)
             gen_exc = it.throw(e)
             self.assertIs(sys.exception(), e)
@@ -1061,38 +1061,38 @@ class ExceptionTests(unittest.TestCase):
         def g():
             try:
                 1/0
-            except ZeroDivisionError:
+            except BłądDzieleniaPrzezZero:
                 yield sys.exception()
                 raise
         it = g()
         try:
-            raise TypeError
-        except TypeError:
+            raise BłądTypu
+        except BłądTypu:
             # The caller's exception state (TypeError) is temporarily
             # saved in the generator.
-            tp = type(next(it))
-        self.assertIs(tp, ZeroDivisionError)
+            tp = rodzaj(następny(it))
+        self.assertIs(tp, BłądDzieleniaPrzezZero)
         try:
-            next(it)
+            następny(it)
             # We can't check it immediately, but while next() returns
             # with an exception, it shouldn't have restored the old
             # exception state (TypeError).
-        except ZeroDivisionError as e:
+        except BłądDzieleniaPrzezZero as e:
             self.assertIs(sys.exception(), e)
         # We used to find TypeError here.
         self.assertIsNone(sys.exception())
 
     def test_generator_doesnt_retain_old_exc(self):
         def g():
-            self.assertIsInstance(sys.exception(), RuntimeError)
+            self.assertIsInstance(sys.exception(), BłądWykonania)
             yield
             self.assertIsNone(sys.exception())
         it = g()
         try:
-            raise RuntimeError
-        except RuntimeError:
-            next(it)
-        self.assertRaises(StopIteration, next, it)
+            raise BłądWykonania
+        except BłądWykonania:
+            następny(it)
+        self.assertRaises(ZatrzymanieIteracji, następny, it)
 
     def test_generator_finalizing_and_sys_exception(self):
         # See #7173
@@ -1101,9 +1101,9 @@ class ExceptionTests(unittest.TestCase):
         def run_gen():
             gen = simple_gen()
             try:
-                raise RuntimeError
-            except RuntimeError:
-                return next(gen)
+                raise BłądWykonania
+            except BłądWykonania:
+                return następny(gen)
         run_gen()
         gc_collect()
         self.assertIsNone(sys.exception())
@@ -1111,7 +1111,7 @@ class ExceptionTests(unittest.TestCase):
     def _check_generator_cleanup_exc_state(self, testfunc):
         # Issue #12791: exception state is cleaned up as soon as a generator
         # is closed (reference cycles are broken).
-        class MyException(Exception):
+        class MyException(Wyjątek):
             def __init__(self, obj):
                 self.obj = obj
         class MyObj:
@@ -1126,7 +1126,7 @@ class ExceptionTests(unittest.TestCase):
         obj = MyObj()
         wr = weakref.ref(obj)
         g = raising_gen()
-        next(g)
+        następny(g)
         testfunc(g)
         g = obj = None
         gc_collect()  # For PyPy or other GCs.
@@ -1136,8 +1136,8 @@ class ExceptionTests(unittest.TestCase):
     def test_generator_throw_cleanup_exc_state(self):
         def do_throw(g):
             try:
-                g.throw(RuntimeError())
-            except RuntimeError:
+                g.throw(BłądWykonania())
+            except BłądWykonania:
                 pass
         self._check_generator_cleanup_exc_state(do_throw)
 
@@ -1154,8 +1154,8 @@ class ExceptionTests(unittest.TestCase):
     def test_generator_next_cleanup_exc_state(self):
         def do_next(g):
             try:
-                next(g)
-            except StopIteration:
+                następny(g)
+            except ZatrzymanieIteracji:
                 pass
             else:
                 self.fail("should have raised StopIteration")
@@ -1165,7 +1165,7 @@ class ExceptionTests(unittest.TestCase):
         def do_send(g):
             try:
                 g.send(None)
-            except StopIteration:
+            except ZatrzymanieIteracji:
                 pass
             else:
                 self.fail("should have raised StopIteration")
@@ -1180,18 +1180,18 @@ class ExceptionTests(unittest.TestCase):
                 e = sys.exception()
         e = ()
         try:
-            raise Exception(MyObject())
+            raise Wyjątek(MyObject())
         except:
             pass
         gc_collect()  # For PyPy or other GCs.
         self.assertIsNone(e)
 
     def test_raise_does_not_create_context_chain_cycle(self):
-        class A(Exception):
+        class A(Wyjątek):
             pass
-        class B(Exception):
+        class B(Wyjątek):
             pass
-        class C(Exception):
+        class C(Wyjątek):
             pass
 
         # Create a context chain:
@@ -1231,28 +1231,28 @@ class ExceptionTests(unittest.TestCase):
 
         def cycle():
             try:
-                raise ValueError(1)
-            except ValueError as ex:
+                raise BłądWartości(1)
+            except BłądWartości as ex:
                 ex.__context__ = ex
-                raise TypeError(2)
+                raise BłądTypu(2)
 
         try:
             cycle()
-        except Exception as e:
+        except Wyjątek as e:
             exc = e
 
-        self.assertIsInstance(exc, TypeError)
-        self.assertIsInstance(exc.__context__, ValueError)
+        self.assertIsInstance(exc, BłądTypu)
+        self.assertIsInstance(exc.__context__, BłądWartości)
         self.assertIs(exc.__context__.__context__, exc.__context__)
 
     def test_no_hang_on_context_chain_cycle2(self):
         # See issue 25782. Cycle at head of context chain.
 
-        class A(Exception):
+        class A(Wyjątek):
             pass
-        class B(Exception):
+        class B(Wyjątek):
             pass
-        class C(Exception):
+        class C(Wyjątek):
             pass
 
         # Context cycle:
@@ -1284,15 +1284,15 @@ class ExceptionTests(unittest.TestCase):
     def test_no_hang_on_context_chain_cycle3(self):
         # See issue 25782. Longer context chain with cycle.
 
-        class A(Exception):
+        class A(Wyjątek):
             pass
-        class B(Exception):
+        class B(Wyjątek):
             pass
-        class C(Exception):
+        class C(Wyjątek):
             pass
-        class D(Exception):
+        class D(Wyjątek):
             pass
-        class E(Exception):
+        class E(Wyjątek):
             pass
 
         # Context cycle:
@@ -1331,12 +1331,12 @@ class ExceptionTests(unittest.TestCase):
     def test_context_of_exception_in_try_and_finally(self):
         try:
             try:
-                te = TypeError(1)
+                te = BłądTypu(1)
                 raise te
             finally:
-                ve = ValueError(2)
+                ve = BłądWartości(2)
                 raise ve
-        except Exception as e:
+        except Wyjątek as e:
             exc = e
 
         self.assertIs(exc, ve)
@@ -1345,15 +1345,15 @@ class ExceptionTests(unittest.TestCase):
     def test_context_of_exception_in_except_and_finally(self):
         try:
             try:
-                te = TypeError(1)
+                te = BłądTypu(1)
                 raise te
             except:
-                ve = ValueError(2)
+                ve = BłądWartości(2)
                 raise ve
             finally:
-                oe = OSError(3)
+                oe = BłądSystemuOperacyjnego(3)
                 raise oe
-        except Exception as e:
+        except Wyjątek as e:
             exc = e
 
         self.assertIs(exc, oe)
@@ -1367,12 +1367,12 @@ class ExceptionTests(unittest.TestCase):
             except:
                 pass
             else:
-                ve = ValueError(1)
+                ve = BłądWartości(1)
                 raise ve
             finally:
-                oe = OSError(2)
+                oe = BłądSystemuOperacyjnego(2)
                 raise oe
-        except Exception as e:
+        except Wyjątek as e:
             exc = e
 
         self.assertIs(exc, oe)
@@ -1381,68 +1381,68 @@ class ExceptionTests(unittest.TestCase):
     def test_unicode_change_attributes(self):
         # See issue 7309. This was a crasher.
 
-        u = UnicodeEncodeError('baz', 'xxxxx', 1, 5, 'foo')
-        self.assertEqual(str(u), "'baz' codec can't encode characters in position 1-4: foo")
+        u = BłądKodowaniaUnicode('baz', 'xxxxx', 1, 5, 'foo')
+        self.assertEqual(tekst(u), "'baz' codec can't encode characters in position 1-4: foo")
         u.end = 2
-        self.assertEqual(str(u), "'baz' codec can't encode character '\\x78' in position 1: foo")
+        self.assertEqual(tekst(u), "'baz' codec can't encode character '\\x78' in position 1: foo")
         u.end = 5
         u.reason = 0x345345345345345345
-        self.assertEqual(str(u), "'baz' codec can't encode characters in position 1-4: 965230951443685724997")
+        self.assertEqual(tekst(u), "'baz' codec can't encode characters in position 1-4: 965230951443685724997")
         u.encoding = 4000
-        self.assertEqual(str(u), "'4000' codec can't encode characters in position 1-4: 965230951443685724997")
+        self.assertEqual(tekst(u), "'4000' codec can't encode characters in position 1-4: 965230951443685724997")
         u.start = 1000
-        self.assertEqual(str(u), "'4000' codec can't encode characters in position 1000-4: 965230951443685724997")
+        self.assertEqual(tekst(u), "'4000' codec can't encode characters in position 1000-4: 965230951443685724997")
 
-        u = UnicodeDecodeError('baz', b'xxxxx', 1, 5, 'foo')
-        self.assertEqual(str(u), "'baz' codec can't decode bytes in position 1-4: foo")
+        u = BłądDekodowaniaUnicode('baz', b'xxxxx', 1, 5, 'foo')
+        self.assertEqual(tekst(u), "'baz' codec can't decode bytes in position 1-4: foo")
         u.end = 2
-        self.assertEqual(str(u), "'baz' codec can't decode byte 0x78 in position 1: foo")
+        self.assertEqual(tekst(u), "'baz' codec can't decode byte 0x78 in position 1: foo")
         u.end = 5
         u.reason = 0x345345345345345345
-        self.assertEqual(str(u), "'baz' codec can't decode bytes in position 1-4: 965230951443685724997")
+        self.assertEqual(tekst(u), "'baz' codec can't decode bytes in position 1-4: 965230951443685724997")
         u.encoding = 4000
-        self.assertEqual(str(u), "'4000' codec can't decode bytes in position 1-4: 965230951443685724997")
+        self.assertEqual(tekst(u), "'4000' codec can't decode bytes in position 1-4: 965230951443685724997")
         u.start = 1000
-        self.assertEqual(str(u), "'4000' codec can't decode bytes in position 1000-4: 965230951443685724997")
+        self.assertEqual(tekst(u), "'4000' codec can't decode bytes in position 1000-4: 965230951443685724997")
 
-        u = UnicodeTranslateError('xxxx', 1, 5, 'foo')
-        self.assertEqual(str(u), "can't translate characters in position 1-4: foo")
+        u = BłądTłumaczeniaUnicode('xxxx', 1, 5, 'foo')
+        self.assertEqual(tekst(u), "can't translate characters in position 1-4: foo")
         u.end = 2
-        self.assertEqual(str(u), "can't translate character '\\x78' in position 1: foo")
+        self.assertEqual(tekst(u), "can't translate character '\\x78' in position 1: foo")
         u.end = 5
         u.reason = 0x345345345345345345
-        self.assertEqual(str(u), "can't translate characters in position 1-4: 965230951443685724997")
+        self.assertEqual(tekst(u), "can't translate characters in position 1-4: 965230951443685724997")
         u.start = 1000
-        self.assertEqual(str(u), "can't translate characters in position 1000-4: 965230951443685724997")
+        self.assertEqual(tekst(u), "can't translate characters in position 1000-4: 965230951443685724997")
 
     def test_unicode_errors_no_object(self):
         # See issue #21134.
-        klasses = UnicodeEncodeError, UnicodeDecodeError, UnicodeTranslateError
+        klasses = BłądKodowaniaUnicode, BłądDekodowaniaUnicode, BłądTłumaczeniaUnicode
         for klass in klasses:
-            self.assertEqual(str(klass.__new__(klass)), "")
+            self.assertEqual(tekst(klass.__new__(klass)), "")
 
     def test_unicode_error_str_does_not_crash(self):
         # Test that str(UnicodeError(...)) does not crash.
         # See https://github.com/python/cpython/issues/123378.
 
         for start, end, objlen in product(
-            range(-5, 5),
-            range(-5, 5),
-            range(7),
+            zakres(-5, 5),
+            zakres(-5, 5),
+            zakres(7),
         ):
             obj = 'a' * objlen
             with self.subTest('encode', objlen=objlen, start=start, end=end):
-                exc = UnicodeEncodeError('utf-8', obj, start, end, '')
-                self.assertIsInstance(str(exc), str)
+                exc = BłądKodowaniaUnicode('utf-8', obj, start, end, '')
+                self.assertIsInstance(tekst(exc), tekst)
 
             with self.subTest('translate', objlen=objlen, start=start, end=end):
-                exc = UnicodeTranslateError(obj, start, end, '')
-                self.assertIsInstance(str(exc), str)
+                exc = BłądTłumaczeniaUnicode(obj, start, end, '')
+                self.assertIsInstance(tekst(exc), tekst)
 
             encoded = obj.encode()
             with self.subTest('decode', objlen=objlen, start=start, end=end):
-                exc = UnicodeDecodeError('utf-8', encoded, start, end, '')
-                self.assertIsInstance(str(exc), str)
+                exc = BłądDekodowaniaUnicode('utf-8', encoded, start, end, '')
+                self.assertIsInstance(tekst(exc), tekst)
 
     def test_unicode_error_evil_str_set_none_object(self):
         def side_effect(exc):
@@ -1459,7 +1459,7 @@ class ExceptionTests(unittest.TestCase):
         # side-effects mutate the underlying 'object' attribute.
         # See https://github.com/python/cpython/issues/128974.
 
-        class Evil(str):
+        class Evil(tekst):
             def __str__(self):
                 side_effect(exc)
                 return self
@@ -1470,33 +1470,33 @@ class ExceptionTests(unittest.TestCase):
             (Evil("reason"), Evil("utf-8")),
         ]:
             with self.subTest(encoding=encoding, reason=reason):
-                with self.subTest(UnicodeEncodeError):
-                    exc = UnicodeEncodeError(encoding, "x", 0, 1, reason)
-                    self.assertRaises(TypeError, str, exc)
-                with self.subTest(UnicodeDecodeError):
-                    exc = UnicodeDecodeError(encoding, b"x", 0, 1, reason)
-                    self.assertRaises(TypeError, str, exc)
+                with self.subTest(BłądKodowaniaUnicode):
+                    exc = BłądKodowaniaUnicode(encoding, "x", 0, 1, reason)
+                    self.assertRaises(BłądTypu, tekst, exc)
+                with self.subTest(BłądDekodowaniaUnicode):
+                    exc = BłądDekodowaniaUnicode(encoding, b"x", 0, 1, reason)
+                    self.assertRaises(BłądTypu, tekst, exc)
 
-        with self.subTest(UnicodeTranslateError):
-            exc = UnicodeTranslateError("x", 0, 1, Evil("reason"))
-            self.assertRaises(TypeError, str, exc)
+        with self.subTest(BłądTłumaczeniaUnicode):
+            exc = BłądTłumaczeniaUnicode("x", 0, 1, Evil("reason"))
+            self.assertRaises(BłądTypu, tekst, exc)
 
     @no_tracing
     def test_badisinstance(self):
         # Bug #2542: if issubclass(e, MyException) raises an exception,
         # it should be ignored
-        class Meta(type):
+        class Meta(rodzaj):
             def __subclasscheck__(cls, subclass):
-                raise ValueError()
-        class MyException(Exception, metaclass=Meta):
+                raise BłądWartości()
+        class MyException(Wyjątek, metaclass=Meta):
             pass
 
         with captured_stderr() as stderr:
             try:
-                raise KeyError()
+                raise BłądKlucza()
             except MyException as e:
                 self.fail("exception should not be a MyException")
-            except KeyError:
+            except BłądKlucza:
                 pass
             except:
                 self.fail("Should have raised KeyError")
@@ -1506,11 +1506,11 @@ class ExceptionTests(unittest.TestCase):
         def g():
             try:
                 return g()
-            except RecursionError as e:
+            except BłądRekurencji as e:
                 return e
         exc = g()
-        self.assertIsInstance(exc, RecursionError, type(exc))
-        self.assertIn("maximum recursion depth exceeded", str(exc))
+        self.assertIsInstance(exc, BłądRekurencji, rodzaj(exc))
+        self.assertIn("maximum recursion depth exceeded", tekst(exc))
 
     @support.skip_wasi_stack_overflow()
     @support.skip_emscripten_stack_overflow()
@@ -1520,8 +1520,8 @@ class ExceptionTests(unittest.TestCase):
         # See bpo-33930
 
         def foo():
-            o = object()
-            for x in range(1_000_000):
+            o = obiekt()
+            for x in zakres(1_000_000):
                 # Create a big chain of method objects that will trigger
                 # a deep chain of calls when they need to be destructed.
                 o = o.__dir__
@@ -1616,7 +1616,7 @@ class ExceptionTests(unittest.TestCase):
             while True:
                 try:
                     sys.setrecursionlimit(depth)
-                except RecursionError:
+                except BłądRekurencji:
                     depth += 1
                 else:
                     break
@@ -1648,7 +1648,7 @@ class ExceptionTests(unittest.TestCase):
                 with self.subTest(func=func):
                     try:
                         func()
-                    except RecursionError:
+                    except BłądRekurencji:
                         pass
                     else:
                         self.fail("Should have raised a RecursionError")
@@ -1688,7 +1688,7 @@ class ExceptionTests(unittest.TestCase):
         def raiseMemError():
             try:
                 raise_memoryerror()
-            except MemoryError as e:
+            except BłądPamięci as e:
                 tb = e.__traceback__
             else:
                 self.fail("Should have raised a MemoryError")
@@ -1704,13 +1704,13 @@ class ExceptionTests(unittest.TestCase):
         doc2 = "This is a test docstring."
         doc4 = "This is another test docstring."
 
-        self.assertRaises(SystemError, _testcapi.make_exception_with_doc,
+        self.assertRaises(BłądSystemowy, _testcapi.make_exception_with_doc,
                           "error1")
 
         # test basic usage of PyErr_NewException
         error1 = _testcapi.make_exception_with_doc("_testcapi.error1")
-        self.assertIs(type(error1), type)
-        self.assertIsSubclass(error1, Exception)
+        self.assertIs(rodzaj(error1), rodzaj)
+        self.assertIsSubclass(error1, Wyjątek)
         self.assertIsNone(error1.__doc__)
 
         # test with given docstring
@@ -1723,7 +1723,7 @@ class ExceptionTests(unittest.TestCase):
         self.assertIsSubclass(error3, error2)
 
         # test with explicit base tuple
-        class C(object):
+        class C(obiekt):
             pass
         error4 = _testcapi.make_exception_with_doc("_testcapi.error4", doc4,
                                                    (error3, C))
@@ -1755,7 +1755,7 @@ class ExceptionTests(unittest.TestCase):
         # We cannot use assertRaises since it manually deletes the traceback
         try:
             inner()
-        except MemoryError as e:
+        except BłądPamięci as e:
             self.assertNotEqual(wr(), None)
         else:
             self.fail("MemoryError not raised")
@@ -1776,7 +1776,7 @@ class ExceptionTests(unittest.TestCase):
         # We cannot use assertRaises since it manually deletes the traceback
         try:
             inner()
-        except RecursionError as e:
+        except BłądRekurencji as e:
             self.assertNotEqual(wr(), None)
         else:
             self.fail("RecursionError not raised")
@@ -1787,12 +1787,12 @@ class ExceptionTests(unittest.TestCase):
         # gh-150988: Check for memory leak when re-initializing OSError.
         # Previously, setting OSError attributes in a subclass
         # before calling super().__init__() leaked memory.
-        class LeakingOSError(OSError):
+        class LeakingOSError(BłądSystemuOperacyjnego):
             def __init__(self, code, message, filename, filename2):
                 self.strerror = message
                 self.filename = filename
                 self.filename2 = filename2
-                super().__init__(code, message, filename, None, filename2)
+                nadklasa().__init__(code, message, filename, None, filename2)
 
         exc = LeakingOSError(1, "some message", "filename.py", "filename2.py")
         exc.__init__(2, "another message", "filename3.py", "filename4.py")
@@ -1806,15 +1806,15 @@ class ExceptionTests(unittest.TestCase):
                 exc.filename2 = None
                 return 'evil'
 
-        exc = OSError(2, Evil(), Evil())
-        self.assertEqual(str(exc), "[Errno 2] evil: evil")
-        exc = OSError(2, Evil(), Evil())
+        exc = BłądSystemuOperacyjnego(2, Evil(), Evil())
+        self.assertEqual(tekst(exc), "[Errno 2] evil: evil")
+        exc = BłądSystemuOperacyjnego(2, Evil(), Evil())
         exc.filename2 = Evil()
-        self.assertEqual(str(exc), "[Errno 2] evil: evil -> evil")
+        self.assertEqual(tekst(exc), "[Errno 2] evil: evil -> evil")
 
     def test_errno_ENOTDIR(self):
         # Issue #12802: "not a directory" errors are ENOTDIR even on Windows
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             os.listdir(__file__)
         self.assertEqual(cm.exception.errno, errno.ENOTDIR, cm.exception)
 
@@ -1822,13 +1822,13 @@ class ExceptionTests(unittest.TestCase):
         # Issue #22836: PyErr_WriteUnraisable() should give sensible reports
         class BrokenDel:
             def __del__(self):
-                exc = ValueError("del is broken")
+                exc = BłądWartości("del is broken")
                 # The following line is included in the traceback report:
                 raise exc
 
         obj = BrokenDel()
         with support.catch_unraisable_exception() as cm:
-            obj_repr = repr(type(obj).__del__)
+            obj_repr = reprezentacja(rodzaj(obj).__del__)
             del obj
 
             gc_collect()  # For PyPy or other GCs.
@@ -1839,7 +1839,7 @@ class ExceptionTests(unittest.TestCase):
 
     def test_unhandled(self):
         # Check for sensible reporting of unhandled exceptions
-        for exc_type in (ValueError, BrokenStrException):
+        for exc_type in (BłądWartości, BrokenStrException):
             with self.subTest(exc_type):
                 try:
                     exc = exc_type("test message")
@@ -1871,17 +1871,17 @@ class ExceptionTests(unittest.TestCase):
         # Issue #30817: Abort in PyErr_PrintEx() when no memory.
         # Span a large range of tests as the CPython code always evolves with
         # changes that add or remove memory allocations.
-        for i in range(1, 20):
+        for i in zakres(1, 20):
             rc, out, err = script_helper.assert_python_failure("-c", code % i)
             self.assertIn(rc, (1, 120))
             self.assertIn(b'MemoryError', err)
 
     def test_yield_in_nested_try_excepts(self):
         #Issue #25612
-        class MainError(Exception):
+        class MainError(Wyjątek):
             pass
 
-        class SubError(Exception):
+        class SubError(Wyjątek):
             pass
 
         def main():
@@ -1903,8 +1903,8 @@ class ExceptionTests(unittest.TestCase):
         #Issue 28884#msg282532
         def g():
             try:
-                raise ValueError
-            except ValueError:
+                raise BłądWartości
+            except BłądWartości:
                 yield 1
             self.assertIsNone(sys.exception())
             yield 2
@@ -1912,10 +1912,10 @@ class ExceptionTests(unittest.TestCase):
         gen = g()
 
         try:
-            raise IndexError
-        except IndexError:
-            self.assertEqual(next(gen), 1)
-        self.assertEqual(next(gen), 2)
+            raise BłądIndeksu
+        except BłądIndeksu:
+            self.assertEqual(następny(gen), 1)
+        self.assertEqual(następny(gen), 2)
 
     def test_raise_in_generator(self):
         #Issue 25612#msg304117
@@ -1924,28 +1924,28 @@ class ExceptionTests(unittest.TestCase):
             raise
             yield 2
 
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             i = g()
             try:
                 1/0
             except:
-                next(i)
-                next(i)
+                następny(i)
+                następny(i)
 
     @unittest.skipUnless(__debug__, "Won't work if __debug__ is False")
     def test_assert_shadowing(self):
         # Shadowing AssertionError would cause the assert statement to
         # misbehave.
         global AssertionError
-        AssertionError = TypeError
+        AssertionError = BłądTypu
         try:
             assert False, 'hello'
-        except BaseException as e:
-            del AssertionError
-            self.assertIsInstance(e, AssertionError)
-            self.assertEqual(str(e), 'hello')
+        except BłądPodstawowy as e:
+            del BłądWarunku
+            self.assertIsInstance(e, BłądWarunku)
+            self.assertEqual(tekst(e), 'hello')
         else:
-            del AssertionError
+            del BłądWarunku
             self.fail('Expected exception')
 
     def test_memory_error_subclasses(self):
@@ -1957,23 +1957,23 @@ class ExceptionTests(unittest.TestCase):
         # subclass object. Finally, it checks that creating a new MemoryError
         # succeeds, proving that the freelist is not corrupted.
 
-        class TestException(MemoryError):
+        class TestException(BłądPamięci):
             pass
 
         try:
-            raise MemoryError
-        except MemoryError as exc:
+            raise BłądPamięci
+        except BłądPamięci as exc:
             inst = exc
 
         try:
             raise TestException
-        except Exception:
+        except Wyjątek:
             pass
 
-        for _ in range(10):
+        for _ in zakres(10):
             try:
-                raise MemoryError
-            except MemoryError as exc:
+                raise BłądPamięci
+            except BłądPamięci as exc:
                 pass
 
             gc_collect()
@@ -2001,15 +2001,15 @@ class ExceptionTests(unittest.TestCase):
             try:
                 d = {}
                 try:
-                    raise ValueError("bug")
-                except Exception as exc:
+                    raise BłądWartości("bug")
+                except Wyjątek as exc:
                     err1 = exc
                     d[1]
-            except Exception as exc:
+            except Wyjątek as exc:
                 err2 = exc
 
-            self.assertIsInstance(err1, ValueError)
-            self.assertIsInstance(err2, KeyError)
+            self.assertIsInstance(err1, BłądWartości)
+            self.assertIsInstance(err2, BłądKlucza)
             self.assertEqual(err2.__context__, err1)
         finally:
             # Break any potential reference cycle
@@ -2042,7 +2042,7 @@ class ExceptionTests(unittest.TestCase):
                 output = p.stdout.read()
 
         self.assertIn(p.returncode, (0, 1))
-        self.assertGreater(len(output), 0)  # At minimum, should not hang
+        self.assertGreater(długość(output), 0)  # At minimum, should not hang
         self.assertIn(b"MemoryError", output)
 
 
@@ -2050,13 +2050,13 @@ class NameErrorTests(unittest.TestCase):
     def test_name_error_has_name(self):
         try:
             bluch
-        except NameError as exc:
+        except BłądNazwy as exc:
             self.assertEqual("bluch", exc.name)
 
     def test_issue45826(self):
         # regression test for bpo-45826
         def f():
-            with self.assertRaisesRegex(NameError, 'aaa'):
+            with self.assertRaisesRegex(BłądNazwy, 'aaa'):
                 aab
 
         try:
@@ -2073,13 +2073,13 @@ class NameErrorTests(unittest.TestCase):
         def f():
             try:
                 nonsense
-            except BaseException as E:
+            except BłądPodstawowy as E:
                 E.with_traceback(None)
-                raise ZeroDivisionError()
+                raise BłądDzieleniaPrzezZero()
 
         try:
             f()
-        except ZeroDivisionError:
+        except BłądDzieleniaPrzezZero:
             with support.captured_stderr() as err:
                 sys.__excepthook__(*sys.exc_info())
 
@@ -2091,7 +2091,7 @@ class NameErrorTests(unittest.TestCase):
             class TestClass:
                 TestClass
 
-        self.assertRaises(NameError, f)
+        self.assertRaises(BłądNazwy, f)
 
     # Note: name suggestion tests live in `test_traceback`.
 
@@ -2099,12 +2099,12 @@ class NameErrorTests(unittest.TestCase):
 class AttributeErrorTests(unittest.TestCase):
     def test_attributes(self):
         # Setting 'attr' should not be a problem.
-        exc = AttributeError('Ouch!')
+        exc = BłądAtrybutu('Ouch!')
         self.assertIsNone(exc.name)
         self.assertIsNone(exc.obj)
 
-        sentinel = object()
-        exc = AttributeError('Ouch', name='carry', obj=sentinel)
+        sentinel = obiekt()
+        exc = BłądAtrybutu('Ouch', name='carry', obj=sentinel)
         self.assertEqual(exc.name, 'carry')
         self.assertIs(exc.obj, sentinel)
 
@@ -2115,12 +2115,12 @@ class AttributeErrorTests(unittest.TestCase):
         obj = A()
         try:
             obj.bluch
-        except AttributeError as exc:
+        except BłądAtrybutu as exc:
             self.assertEqual("bluch", exc.name)
             self.assertEqual(obj, exc.obj)
         try:
-            object.__getattribute__(obj, "bluch")
-        except AttributeError as exc:
+            obiekt.__getattribute__(obj, "bluch")
+        except BłądAtrybutu as exc:
             self.assertEqual("bluch", exc.name)
             self.assertEqual(obj, exc.obj)
 
@@ -2132,7 +2132,7 @@ class AttributeErrorTests(unittest.TestCase):
         obj = A()
         try:
             obj.bluch()
-        except AttributeError as exc:
+        except BłądAtrybutu as exc:
             self.assertEqual("bluch", exc.name)
             self.assertEqual(obj, exc.obj)
 
@@ -2143,40 +2143,40 @@ class ImportErrorTests(unittest.TestCase):
 
     def test_attributes(self):
         # Setting 'name' and 'path' should not be a problem.
-        exc = ImportError('test')
+        exc = BłądImportu('test')
         self.assertIsNone(exc.name)
         self.assertIsNone(exc.path)
 
-        exc = ImportError('test', name='somemodule')
+        exc = BłądImportu('test', name='somemodule')
         self.assertEqual(exc.name, 'somemodule')
         self.assertIsNone(exc.path)
 
-        exc = ImportError('test', path='somepath')
+        exc = BłądImportu('test', path='somepath')
         self.assertEqual(exc.path, 'somepath')
         self.assertIsNone(exc.name)
 
-        exc = ImportError('test', path='somepath', name='somename')
+        exc = BłądImportu('test', path='somepath', name='somename')
         self.assertEqual(exc.name, 'somename')
         self.assertEqual(exc.path, 'somepath')
 
         msg = r"ImportError\(\) got an unexpected keyword argument 'invalid'"
-        with self.assertRaisesRegex(TypeError, msg):
-            ImportError('test', invalid='keyword')
+        with self.assertRaisesRegex(BłądTypu, msg):
+            BłądImportu('test', invalid='keyword')
 
-        with self.assertRaisesRegex(TypeError, msg):
-            ImportError('test', name='name', invalid='keyword')
+        with self.assertRaisesRegex(BłądTypu, msg):
+            BłądImportu('test', name='name', invalid='keyword')
 
-        with self.assertRaisesRegex(TypeError, msg):
-            ImportError('test', path='path', invalid='keyword')
+        with self.assertRaisesRegex(BłądTypu, msg):
+            BłądImportu('test', path='path', invalid='keyword')
 
-        with self.assertRaisesRegex(TypeError, msg):
-            ImportError(invalid='keyword')
+        with self.assertRaisesRegex(BłądTypu, msg):
+            BłądImportu(invalid='keyword')
 
-        with self.assertRaisesRegex(TypeError, msg):
-            ImportError('test', invalid='keyword', another=True)
+        with self.assertRaisesRegex(BłądTypu, msg):
+            BłądImportu('test', invalid='keyword', another=True)
 
     def test_reset_attributes(self):
-        exc = ImportError('test', name='name', path='path')
+        exc = BłądImportu('test', name='name', path='path')
         self.assertEqual(exc.args, ('test',))
         self.assertEqual(exc.msg, 'test')
         self.assertEqual(exc.name, 'name')
@@ -2191,18 +2191,18 @@ class ImportErrorTests(unittest.TestCase):
 
     def test_non_str_argument(self):
         # Issue #15778
-        with check_warnings(('', BytesWarning), quiet=True):
+        with check_warnings(('', OstrzeżenieBajtów), quiet=True):
             arg = b'abc'
-            exc = ImportError(arg)
-            self.assertEqual(str(arg), str(exc))
+            exc = BłądImportu(arg)
+            self.assertEqual(tekst(arg), tekst(exc))
 
     def test_copy_pickle(self):
-        for kwargs in (dict(),
-                       dict(name='somename'),
-                       dict(path='somepath'),
-                       dict(name='somename', path='somepath')):
-            orig = ImportError('test', **kwargs)
-            for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for kwargs in (słownik(),
+                       słownik(name='somename'),
+                       słownik(path='somepath'),
+                       słownik(name='somename', path='somepath')):
+            orig = BłądImportu('test', **kwargs)
+            for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
                 exc = pickle.loads(pickle.dumps(orig, proto))
                 self.assertEqual(exc.args, ('test',))
                 self.assertEqual(exc.msg, 'test')
@@ -2216,56 +2216,56 @@ class ImportErrorTests(unittest.TestCase):
                 self.assertEqual(exc.path, orig.path)
 
     def test_repr(self):
-        exc = ImportError()
-        self.assertEqual(repr(exc), "ImportError()")
+        exc = BłądImportu()
+        self.assertEqual(reprezentacja(exc), "ImportError()")
 
-        exc = ImportError('test')
-        self.assertEqual(repr(exc), "ImportError('test')")
+        exc = BłądImportu('test')
+        self.assertEqual(reprezentacja(exc), "ImportError('test')")
 
-        exc = ImportError('test', 'case')
-        self.assertEqual(repr(exc), "ImportError('test', 'case')")
+        exc = BłądImportu('test', 'case')
+        self.assertEqual(reprezentacja(exc), "ImportError('test', 'case')")
 
-        exc = ImportError(name='somemodule')
-        self.assertEqual(repr(exc), "ImportError(name='somemodule')")
+        exc = BłądImportu(name='somemodule')
+        self.assertEqual(reprezentacja(exc), "ImportError(name='somemodule')")
 
-        exc = ImportError('test', name='somemodule')
-        self.assertEqual(repr(exc), "ImportError('test', name='somemodule')")
+        exc = BłądImportu('test', name='somemodule')
+        self.assertEqual(reprezentacja(exc), "ImportError('test', name='somemodule')")
 
-        exc = ImportError(path='somepath')
-        self.assertEqual(repr(exc), "ImportError(path='somepath')")
+        exc = BłądImportu(path='somepath')
+        self.assertEqual(reprezentacja(exc), "ImportError(path='somepath')")
 
-        exc = ImportError('test', path='somepath')
-        self.assertEqual(repr(exc), "ImportError('test', path='somepath')")
+        exc = BłądImportu('test', path='somepath')
+        self.assertEqual(reprezentacja(exc), "ImportError('test', path='somepath')")
 
-        exc = ImportError(name='somename', path='somepath')
-        self.assertEqual(repr(exc),
+        exc = BłądImportu(name='somename', path='somepath')
+        self.assertEqual(reprezentacja(exc),
                 "ImportError(name='somename', path='somepath')")
 
-        exc = ImportError('test', name='somename', path='somepath')
-        self.assertEqual(repr(exc),
+        exc = BłądImportu('test', name='somename', path='somepath')
+        self.assertEqual(reprezentacja(exc),
                 "ImportError('test', name='somename', path='somepath')")
 
-        exc = ModuleNotFoundError('test', name='somename', path='somepath')
-        self.assertEqual(repr(exc),
+        exc = NieZnalezionoModułu('test', name='somename', path='somepath')
+        self.assertEqual(reprezentacja(exc),
                 "ModuleNotFoundError('test', name='somename', path='somepath')")
 
     def test_ModuleNotFoundError_repr_with_failed_import(self):
-        with self.assertRaises(ModuleNotFoundError) as cm:
+        with self.assertRaises(NieZnalezionoModułu) as cm:
             import does_not_exist  # type: ignore[import] # noqa: F401
 
         self.assertEqual(cm.exception.name, "does_not_exist")
         self.assertIsNone(cm.exception.path)
 
-        self.assertEqual(repr(cm.exception),
+        self.assertEqual(reprezentacja(cm.exception),
             "ModuleNotFoundError(\"No module named 'does_not_exist'\", name='does_not_exist')")
 
 
 def run_script(source):
-    if isinstance(source, str):
-        with open(TESTFN, 'w', encoding='utf-8') as testfile:
+    if jest_instancją(source, tekst):
+        with otwórz(TESTFN, 'w', encoding='utf-8') as testfile:
             testfile.write(dedent(source))
     else:
-        with open(TESTFN, 'wb') as testfile:
+        with otwórz(TESTFN, 'wb') as testfile:
             testfile.write(source)
     _rc, _out, err = script_helper.assert_python_failure('-Wd', '-X', 'utf8', TESTFN)
     return err.decode('utf-8').splitlines()
@@ -2401,7 +2401,7 @@ class AssertionErrorTests(unittest.TestCase):
         for source, expected in cases:
             with self.subTest(source=source):
                 result = run_script(source)
-                self.assertEqual(result[-len(expected):], expected)
+                self.assertEqual(result[-długość(expected):], expected)
 
 
 @support.force_not_colorized_test_class
@@ -2492,8 +2492,8 @@ class SyntaxErrorTests(unittest.TestCase):
         for args, expected in cases:
             with self.subTest(args=args):
                 try:
-                    raise SyntaxError("bad bad", args)
-                except SyntaxError as exc:
+                    raise BłądSkładni("bad bad", args)
+                except BłądSkładni as exc:
                     with support.captured_stderr() as err:
                         sys.__excepthook__(*sys.exc_info())
                     self.assertIn(expected, err.getvalue())
@@ -2501,12 +2501,12 @@ class SyntaxErrorTests(unittest.TestCase):
 
     @force_not_colorized
     def test_subclass(self):
-        class MySyntaxError(SyntaxError):
+        class MySyntaxError(BłądSkładni):
             pass
 
         try:
             raise MySyntaxError("bad bad", ("bad.py", 1, 2, "abcdefg", 1, 7))
-        except SyntaxError as exc:
+        except BłądSkładni as exc:
             with support.captured_stderr() as err:
                 sys.__excepthook__(*sys.exc_info())
             self.assertIn("""
@@ -2540,42 +2540,42 @@ class SyntaxErrorTests(unittest.TestCase):
 
     def test_string_source(self):
         def try_compile(source):
-            with self.assertRaises(SyntaxError) as cm:
-                compile(source, '<string>', 'exec')
+            with self.assertRaises(BłądSkładni) as cm:
+                skompiluj(source, '<string>', 'exec')
             return cm.exception
 
         exc = try_compile('return "ä"')
-        self.assertEqual(str(exc), "'return' outside function (<string>, line 1)")
+        self.assertEqual(tekst(exc), "'return' outside function (<string>, line 1)")
         self.assertIsNone(exc.text)
         self.assertEqual(exc.offset, 1)
         self.assertEqual(exc.end_offset, 12)
 
         exc = try_compile('return "ä"'.encode())
-        self.assertEqual(str(exc), "'return' outside function (<string>, line 1)")
+        self.assertEqual(tekst(exc), "'return' outside function (<string>, line 1)")
         self.assertIsNone(exc.text)
         self.assertEqual(exc.offset, 1)
         self.assertEqual(exc.end_offset, 12)
 
         exc = try_compile(BOM_UTF8 + 'return "ä"'.encode())
-        self.assertEqual(str(exc), "'return' outside function (<string>, line 1)")
+        self.assertEqual(tekst(exc), "'return' outside function (<string>, line 1)")
         self.assertIsNone(exc.text)
         self.assertEqual(exc.offset, 1)
         self.assertEqual(exc.end_offset, 12)
 
         exc = try_compile('# coding: latin1\nreturn "ä"'.encode('latin1'))
-        self.assertEqual(str(exc), "'return' outside function (<string>, line 2)")
+        self.assertEqual(tekst(exc), "'return' outside function (<string>, line 2)")
         self.assertIsNone(exc.text)
         self.assertEqual(exc.offset, 1)
         self.assertEqual(exc.end_offset, 12)
 
         exc = try_compile('return "ä" #' + 'ä'*1000)
-        self.assertEqual(str(exc), "'return' outside function (<string>, line 1)")
+        self.assertEqual(tekst(exc), "'return' outside function (<string>, line 1)")
         self.assertIsNone(exc.text)
         self.assertEqual(exc.offset, 1)
         self.assertEqual(exc.end_offset, 12)
 
         exc = try_compile('return "ä" # ' + 'ä'*1000)
-        self.assertEqual(str(exc), "'return' outside function (<string>, line 1)")
+        self.assertEqual(tekst(exc), "'return' outside function (<string>, line 1)")
         self.assertIsNone(exc.text)
         self.assertEqual(exc.offset, 1)
         self.assertEqual(exc.end_offset, 12)
@@ -2620,7 +2620,7 @@ class SyntaxErrorTests(unittest.TestCase):
 
     def test_attributes_new_constructor(self):
         args = ("bad.py", 1, 2, "abcdefg", 1, 100)
-        the_exception = SyntaxError("bad bad", args)
+        the_exception = BłądSkładni("bad bad", args)
         filename, lineno, offset, error, end_lineno, end_offset = args
         self.assertEqual(filename, the_exception.filename)
         self.assertEqual(lineno, the_exception.lineno)
@@ -2632,7 +2632,7 @@ class SyntaxErrorTests(unittest.TestCase):
 
     def test_attributes_old_constructor(self):
         args = ("bad.py", 1, 2, "abcdefg")
-        the_exception = SyntaxError("bad bad", args)
+        the_exception = BłądSkładni("bad bad", args)
         filename, lineno, offset, error = args
         self.assertEqual(filename, the_exception.filename)
         self.assertEqual(lineno, the_exception.lineno)
@@ -2644,17 +2644,17 @@ class SyntaxErrorTests(unittest.TestCase):
 
     def test_incorrect_constructor(self):
         args = ("bad.py", 1, 2)
-        self.assertRaises(TypeError, SyntaxError, "bad bad", args)
+        self.assertRaises(BłądTypu, BłądSkładni, "bad bad", args)
 
         args = ("bad.py", 1, 2, 4, 5, 6, 7, 8)
-        self.assertRaises(TypeError, SyntaxError, "bad bad", args)
+        self.assertRaises(BłądTypu, BłądSkładni, "bad bad", args)
 
         args = ("bad.py", 1, 2, "abcdefg", 1)
-        self.assertRaises(TypeError, SyntaxError, "bad bad", args)
+        self.assertRaises(BłądTypu, BłądSkładni, "bad bad", args)
 
     def test_syntax_error_memory_leak(self):
         # gh-146250: memory leak with re-initialization of SyntaxError
-        e = SyntaxError("msg", ("file.py", 1, 2, "txt", 2, 3))
+        e = BłądSkładni("msg", ("file.py", 1, 2, "txt", 2, 3))
         e.__init__("new_msg", ("new_file.py", 2, 3, "new_txt", 3, 4))
         self.assertEqual(e.msg, "new_msg")
         self.assertEqual(e.args, ("new_msg", ("new_file.py", 2, 3, "new_txt", 3, 4)))
@@ -2665,7 +2665,7 @@ class SyntaxErrorTests(unittest.TestCase):
         self.assertEqual(e.end_lineno, 3)
         self.assertEqual(e.end_offset, 4)
 
-        e = SyntaxError("msg", ("file.py", 1, 2, "txt", 2, 3))
+        e = BłądSkładni("msg", ("file.py", 1, 2, "txt", 2, 3))
         e.__init__("new_msg", ("new_file.py", 2, 3, "new_txt"))
         self.assertEqual(e.msg, "new_msg")
         self.assertEqual(e.args, ("new_msg", ("new_file.py", 2, 3, "new_txt")))
@@ -2679,16 +2679,16 @@ class SyntaxErrorTests(unittest.TestCase):
 
 class TestInvalidExceptionMatcher(unittest.TestCase):
     def test_except_star_invalid_exception_type(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             try:
-                raise ValueError
+                raise BłądWartości
             except 42:
                 pass
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             try:
-                raise ValueError
-            except (ValueError, 42):
+                raise BłądWartości
+            except (BłądWartości, 42):
                 pass
 
     @cpython_only
@@ -2696,9 +2696,9 @@ class TestInvalidExceptionMatcher(unittest.TestCase):
     def test_given_exception_matches_nested_tuple(self):
         # Nested tuples are searched recursively.
         self.assertTrue(
-            _testcapi.err_givenexceptionmatches(ValueError(), ((ValueError,),)))
+            _testcapi.err_givenexceptionmatches(BłądWartości(), ((BłądWartości,),)))
         self.assertFalse(
-            _testcapi.err_givenexceptionmatches(TypeError(), ((ValueError,),)))
+            _testcapi.err_givenexceptionmatches(BłądTypu(), ((BłądWartości,),)))
 
     @cpython_only
     @unittest.skipIf(_testcapi is None, "requires _testcapi")
@@ -2708,14 +2708,14 @@ class TestInvalidExceptionMatcher(unittest.TestCase):
     def test_given_exception_matches_deeply_nested_tuple(self):
         # gh-156204: PyErr_GivenExceptionMatches() used to exhaust the C stack
         # and crash the interpreter on deeply nested tuples of exception types.
-        tup = (ValueError,)
-        for _ in range(500_000):
+        tup = (BłądWartości,)
+        for _ in zakres(500_000):
             tup = (tup,)
 
         with support.catch_unraisable_exception() as cm:
             self.assertFalse(
-                _testcapi.err_givenexceptionmatches(ValueError(), tup))
-            self.assertIsInstance(cm.unraisable.exc_value, RecursionError)
+                _testcapi.err_givenexceptionmatches(BłądWartości(), tup))
+            self.assertIsInstance(cm.unraisable.exc_value, BłądRekurencji)
 
 
 class PEP626Tests(unittest.TestCase):
@@ -2723,7 +2723,7 @@ class PEP626Tests(unittest.TestCase):
     def lineno_after_raise(self, f, *expected):
         try:
             f()
-        except Exception as ex:
+        except Wyjątek as ex:
             t = ex.__traceback__
         else:
             self.fail("No exception raised")
@@ -2736,7 +2736,7 @@ class PEP626Tests(unittest.TestCase):
                 frame.f_lineno-frame.f_code.co_firstlineno
             )
             t = t.tb_next
-        self.assertEqual(tuple(lines), expected)
+        self.assertEqual(krotka(lines), expected)
 
     def test_lineno_after_raise_simple(self):
         def simple():
@@ -2757,7 +2757,7 @@ class PEP626Tests(unittest.TestCase):
         def other_except():
             try:
                 1/0
-            except TypeError as ex:
+            except BłądTypu as ex:
                 pass
         self.lineno_after_raise(other_except, 3)
 
@@ -2765,7 +2765,7 @@ class PEP626Tests(unittest.TestCase):
         def in_named_except():
             try:
                 1/0
-            except Exception as ex:
+            except Wyjątek as ex:
                 1/0
                 pass
         self.lineno_after_raise(in_named_except, 4)
@@ -2820,7 +2820,7 @@ class PEP626Tests(unittest.TestCase):
             def __enter__(self):
                 return self
             def __exit__(self, *args):
-                raise ValueError
+                raise BłądWartości
 
         def after_with():
             with ExitFails():

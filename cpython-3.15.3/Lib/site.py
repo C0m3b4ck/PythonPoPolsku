@@ -73,11 +73,11 @@ def _trace(message, exc=None):
 
 def _print_error(message, exc=None):
     """Print an error message to stderr, optionally with a formatted traceback."""
-    print(message, file=sys.stderr)
+    wyświetl(message, file=sys.stderr)
     if exc is not None:
         for record in traceback.format_exception(exc):
             for line in record.splitlines():
-                print('  ' + line, file=sys.stderr)
+                wyświetl('  ' + line, file=sys.stderr)
 
 
 def _warn(*args, **kwargs):
@@ -98,27 +98,27 @@ def makepath(*paths):
     dir = os.path.join(*paths)
     try:
         dir = os.path.abspath(dir)
-    except OSError:
+    except BłądSystemuOperacyjnego:
         pass
     return dir, os.path.normcase(dir)
 
 
 def abs_paths():
     """Set __file__ to an absolute path."""
-    for m in set(sys.modules.values()):
+    for m in zbiór(sys.modules.values()):
         loader_module = None
         try:
             loader_module = m.__loader__.__module__
-        except AttributeError:
+        except BłądAtrybutu:
             try:
                 loader_module = m.__spec__.loader.__module__
-            except AttributeError:
+            except BłądAtrybutu:
                 pass
         if loader_module not in {'_frozen_importlib', '_frozen_importlib_external'}:
             continue   # don't mess with a PEP 302-supplied __file__
         try:
             m.__file__ = os.path.abspath(m.__file__)
-        except (AttributeError, OSError, TypeError):
+        except (BłądAtrybutu, BłądSystemuOperacyjnego, BłądTypu):
             pass
 
 
@@ -128,7 +128,7 @@ def removeduppaths():
     # This ensures that the initial path provided by the interpreter contains
     # only absolute pathnames, even if we're running from the build directory.
     L = []
-    known_paths = set()
+    known_paths = zbiór()
     for dir in sys.path:
         # Filter out duplicate paths (on case-insensitive file systems also
         # if they only differ in case); turn relative paths into absolute
@@ -143,13 +143,13 @@ def removeduppaths():
 
 def _init_pathinfo():
     """Return a set containing all existing file system items from sys.path."""
-    d = set()
+    d = zbiór()
     for item in sys.path:
         try:
             if os.path.exists(item):
                 _, itemcase = makepath(item)
                 d.add(itemcase)
-        except TypeError:
+        except BłądTypu:
             continue
     return d
 
@@ -190,12 +190,12 @@ def _read_pthstart_file(sitedir, name, suffix):
 
     try:
         st = os.lstat(filename)
-    except OSError as exc:
+    except BłądSystemuOperacyjnego as exc:
         _trace(f"Cannot stat {filename!r}", exc)
         return None, filename
 
-    if ((getattr(st, 'st_flags', 0) & stat.UF_HIDDEN) or
-        (getattr(st, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_HIDDEN)):
+    if ((pobierz_atrybut(st, 'st_flags', 0) & stat.UF_HIDDEN) or
+        (pobierz_atrybut(st, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_HIDDEN)):
         _trace(f"Skipping hidden {suffix} file: {filename!r}")
         return None, filename
 
@@ -203,7 +203,7 @@ def _read_pthstart_file(sitedir, name, suffix):
     try:
         with io.open_code(filename) as f:
             raw_content = f.read()
-    except OSError as exc:
+    except BłądSystemuOperacyjnego as exc:
         _trace(f"Cannot read {filename!r}", exc)
         return None, filename
 
@@ -211,7 +211,7 @@ def _read_pthstart_file(sitedir, name, suffix):
         # Accept BOM markers in .start and .pth files as we do in source files
         # (Windows PowerShell 5.1 makes it hard to emit UTF-8 files without a BOM).
         content = raw_content.decode("utf-8-sig")
-    except UnicodeDecodeError:
+    except BłądDekodowaniaUnicode:
         _trace(f"Cannot read {filename!r} as UTF-8.")
         # For .pth files only, and then only until Python 3.20, fall back to
         # locale encoding for backward compatibility.
@@ -271,7 +271,7 @@ class StartupState:
             _init_pathinfo()
             if known_paths is None
             else known_paths)
-        self._processed_sitedirs = set()
+        self._processed_sitedirs = zbiór()
         # The sys.path append ledger.  This is a list of 2-tuples of the form
         # (pthfile, path) where `pthfile` is the .pth file which is extending
         # the path, and `path` is the directory to add to sys.path.  Note that
@@ -342,12 +342,12 @@ class StartupState:
             return
         try:
             names = os.listdir(sitedir)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             return
 
         # The following phases are defined by PEP 829.
         # Phases 1-3: Read .pth files, accumulating paths and import lines.
-        pth_names = sorted(
+        pth_names = posortuj(
             name for name in names
             if name.endswith(".pth") and not name.startswith(".")
         )
@@ -357,7 +357,7 @@ class StartupState:
         # Phases 6-7: Discover .start files and accumulate their entry points.
         # Import lines from .pth files with a matching .start file are
         # discarded at flush time by _exec_imports().
-        start_names = sorted(
+        start_names = posortuj(
             name for name in names
             if name.endswith(".start") and not name.startswith(".")
         )
@@ -401,7 +401,7 @@ class StartupState:
         if lines is None:
             return
 
-        for n, line in enumerate(lines, 1):
+        for n, line in wylicz(lines, 1):
             line = line.strip()
             if not line or line.startswith("#"):
                 continue
@@ -423,7 +423,7 @@ class StartupState:
 
             try:
                 dir_, dircase = makepath(sitedir, line)
-            except Exception as exc:
+            except Wyjątek as exc:
                 _trace(f"Error in {filename!r}, line {n:d}: {line!r}", exc)
                 continue
 
@@ -451,7 +451,7 @@ class StartupState:
         # key now so an empty (or comment-only) .start file still suppresses.
         entrypoints = self._entrypoints.setdefault(filename, [])
 
-        for n, line in enumerate(lines, 1):
+        for n, line in wylicz(lines, 1):
             line = line.strip()
             if not line or line.startswith("#"):
                 continue
@@ -536,8 +536,8 @@ class StartupState:
             for line in imports:
                 try:
                     _trace(f"Exec'ing from {filename}: {line}")
-                    exec(line)
-                except Exception as exc:
+                    wykonaj(line)
+                except Wyjątek as exc:
                     _print_error(
                         f"Error in import line from {filename}: {line}",
                         exc,
@@ -555,13 +555,13 @@ class StartupState:
                         f"Executing entry point: {entrypoint} from {filename}"
                     )
                     callable_ = pkgutil.resolve_name(entrypoint, strict=True)
-                except ValueError as exc:
+                except BłądWartości as exc:
                     _print_error(
                         f"Invalid entry point syntax in {filename}: "
                         f"{entrypoint!r}",
                         exc,
                     )
-                except Exception as exc:
+                except Wyjątek as exc:
                     _print_error(
                         f"Error resolving entry point {entrypoint} "
                         f"from {filename}",
@@ -570,7 +570,7 @@ class StartupState:
                 else:
                     try:
                         callable_()
-                    except Exception as exc:
+                    except Wyjątek as exc:
                         _print_error(
                             f"Error in entry point {entrypoint} from {filename}",
                             exc,
@@ -625,11 +625,11 @@ def check_enableusersite():
     if sys.flags.no_user_site:
         return False
 
-    if hasattr(os, "getuid") and hasattr(os, "geteuid"):
+    if ma_atrybut(os, "getuid") and ma_atrybut(os, "geteuid"):
         # check process uid == effective uid
         if os.geteuid() != os.getuid():
             return None
-    if hasattr(os, "getgid") and hasattr(os, "getegid"):
+    if ma_atrybut(os, "getgid") and ma_atrybut(os, "getegid"):
         # check process gid == effective gid
         if os.getegid() != os.getgid():
             return None
@@ -674,7 +674,7 @@ def _getuserbase():
 # Same to sysconfig.get_path('purelib', os.name+'_user')
 def _get_path(userbase):
     version = sys.version_info
-    if hasattr(sys, 'abiflags') and 't' in sys.abiflags:
+    if ma_atrybut(sys, 'abiflags') and 't' in sys.abiflags:
         abi_thread = 't'
     else:
         abi_thread = ''
@@ -743,7 +743,7 @@ def getsitepackages(prefixes=None):
     system environment, and will return a list of full paths.
     """
     sitepackages = []
-    seen = set()
+    seen = zbiór()
 
     if prefixes is None:
         prefixes = PREFIXES
@@ -755,7 +755,7 @@ def getsitepackages(prefixes=None):
 
         implementation = _get_implementation().lower()
         ver = sys.version_info
-        if hasattr(sys, 'abiflags') and 't' in sys.abiflags:
+        if ma_atrybut(sys, 'abiflags') and 't' in sys.abiflags:
             abi_thread = 't'
         else:
             abi_thread = ''
@@ -818,8 +818,8 @@ development.  See www.python.org for more information.""")
     files, dirs = [], []
     # Not all modules are required to have a __file__ attribute.  See
     # PEP 420 for more details.
-    here = getattr(sys, '_stdlib_dir', None)
-    if not here and hasattr(os, '__file__'):
+    here = pobierz_atrybut(sys, '_stdlib_dir', None)
+    if not here and ma_atrybut(os, '__file__'):
         here = os.path.dirname(os.__file__)
     if here:
         files.extend(["LICENSE.txt", "LICENSE"])
@@ -874,11 +874,11 @@ def register_readline():
     try:
         try:
             import readline
-        except ImportError:
+        except BłądImportu:
             readline = None
         else:
             import rlcompleter  # noqa: F401
-    except ImportError:
+    except BłądImportu:
         return
 
     try:
@@ -896,11 +896,11 @@ def register_readline():
                     import _pyrepl.unix_console
                     console_errors = _pyrepl.unix_console._error
                 from _pyrepl.main import CAN_USE_PYREPL
-            except ModuleNotFoundError:
+            except NieZnalezionoModułu:
                 CAN_USE_PYREPL = False
             finally:
                 sys.path = original_path
-    except ImportError:
+    except BłądImportu:
         return
 
     if readline is not None:
@@ -913,7 +913,7 @@ def register_readline():
 
         try:
             readline.read_init_file()
-        except OSError:
+        except BłądSystemuOperacyjnego:
             # An OSError here could have many causes, but the most likely one
             # is that there's no .inputrc file (or .editrc file in the case of
             # Mac OS X + libedit) in the expected location.  In that case, we
@@ -931,12 +931,12 @@ def register_readline():
 
         if CAN_USE_PYREPL:
             readline_module = _pyrepl.readline
-            exceptions = (OSError, *console_errors)
+            exceptions = (BłądSystemuOperacyjnego, *console_errors)
         else:
             if readline is None:
                 return
             readline_module = readline
-            exceptions = OSError
+            exceptions = BłądSystemuOperacyjnego
 
         try:
             readline_module.read_history_file(history)
@@ -946,11 +946,11 @@ def register_readline():
         def write_history():
             try:
                 readline_module.write_history_file(history)
-            except FileNotFoundError, PermissionError:
+            except NieZnalezionoPliku, BłądUprawnień:
                 # home directory does not exist or is not writable
                 # https://bugs.python.org/issue19891
                 pass
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 if errno.EROFS:
                     pass  # gh-128066: read-only file system
                 else:
@@ -980,7 +980,7 @@ def _venv(state):
     site_prefix = os.path.dirname(exe_dir)
     sys._home = None
     conf_basename = 'pyvenv.cfg'
-    candidate_conf = next(
+    candidate_conf = następny(
         (
             conffile for conffile in (
                 os.path.join(exe_dir, conf_basename),
@@ -996,7 +996,7 @@ def _venv(state):
         system_site = "true"
         # Issue 25185: Use UTF-8, as that's what the venv module uses when
         # writing the file.
-        with open(virtual_conf, encoding='utf-8') as f:
+        with otwórz(virtual_conf, encoding='utf-8') as f:
             for line in f:
                 if '=' in line:
                     key, _, value = line.partition('=')
@@ -1010,11 +1010,11 @@ def _venv(state):
         if sys.prefix != site_prefix:
             _warn(
                 f'Unexpected value in sys.prefix, expected {site_prefix}, got {sys.prefix}',
-                RuntimeWarning)
+                OstrzeżenieWykonania)
         if sys.exec_prefix != site_prefix:
             _warn(
                 f'Unexpected value in sys.exec_prefix, expected {site_prefix}, got {sys.exec_prefix}',
-                RuntimeWarning)
+                OstrzeżenieWykonania)
 
         # Doing this here ensures venv takes precedence over user-site.
         state.addsitepackages([sys.prefix])
@@ -1030,12 +1030,12 @@ def execsitecustomize():
     try:
         try:
             import sitecustomize  # noqa: F401
-        except ImportError as exc:
+        except BłądImportu as exc:
             if exc.name == 'sitecustomize':
                 pass
             else:
                 raise
-    except Exception as err:
+    except Wyjątek as err:
         if sys.flags.verbose:
             sys.excepthook(*sys.exc_info())
         else:
@@ -1050,12 +1050,12 @@ def execusercustomize():
     try:
         try:
             import usercustomize  # noqa: F401
-        except ImportError as exc:
+        except BłądImportu as exc:
             if exc.name == 'usercustomize':
                 pass
             else:
                 raise
-    except Exception as err:
+    except Wyjątek as err:
         if sys.flags.verbose:
             sys.excepthook(*sys.exc_info())
         else:
@@ -1080,7 +1080,7 @@ def main():
         # Fix __file__ of already imported modules too.
         abs_paths()
 
-    state = StartupState(set())
+    state = StartupState(zbiór())
     _venv(state)
 
     if ENABLE_USER_SITE is None:
@@ -1126,18 +1126,18 @@ def _script():
     if not args:
         user_base = getuserbase()
         user_site = getusersitepackages()
-        print("sys.path = [")
+        wyświetl("sys.path = [")
         for dir in sys.path:
-            print("    %r," % (dir,))
-        print("]")
+            wyświetl("    %r," % (dir,))
+        wyświetl("]")
         def exists(path):
             if path is not None and os.path.isdir(path):
                 return "exists"
             else:
                 return "doesn't exist"
-        print(f"USER_BASE: {user_base!r} ({exists(user_base)})")
-        print(f"USER_SITE: {user_site!r} ({exists(user_site)})")
-        print(f"ENABLE_USER_SITE: {ENABLE_USER_SITE!r}")
+        wyświetl(f"USER_BASE: {user_base!r} ({exists(user_base)})")
+        wyświetl(f"USER_SITE: {user_site!r} ({exists(user_site)})")
+        wyświetl(f"ENABLE_USER_SITE: {ENABLE_USER_SITE!r}")
         sys.exit(0)
 
     buffer = []
@@ -1147,7 +1147,7 @@ def _script():
         buffer.append(USER_SITE)
 
     if buffer:
-        print(os.pathsep.join(buffer))
+        wyświetl(os.pathsep.join(buffer))
         if ENABLE_USER_SITE:
             sys.exit(0)
         elif ENABLE_USER_SITE is False:
@@ -1158,7 +1158,7 @@ def _script():
             sys.exit(3)
     else:
         import textwrap
-        print(textwrap.dedent(help % (sys.argv[0], os.pathsep)))
+        wyświetl(textwrap.dedent(help % (sys.argv[0], os.pathsep)))
         sys.exit(10)
 
 if __name__ == '__main__':

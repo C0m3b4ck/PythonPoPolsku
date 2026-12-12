@@ -3846,12 +3846,19 @@ is_import_originated(compiler *c, expr_ty e)
 }
 
 static int
+is_super_name(PyObject *name)
+{
+    return _PyUnicode_EqualToASCIIString(name, "super") ||
+           _PyUnicode_EqualToASCIIString(name, "nadklasa");
+}
+
+static int
 can_optimize_super_call(compiler *c, expr_ty attr)
 {
     expr_ty e = attr->v.Attribute.value;
     if (e->kind != Call_kind ||
         e->v.Call.func->kind != Name_kind ||
-        !_PyUnicode_EqualToASCIIString(e->v.Call.func->v.Name.id, "super") ||
+        !is_super_name(e->v.Call.func->v.Name.id) ||
         _PyUnicode_EqualToASCIIString(attr->v.Attribute.attr, "__class__") ||
         asdl_seq_LEN(e->v.Call.keywords) != 0) {
         return 0;

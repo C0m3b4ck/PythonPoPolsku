@@ -14,7 +14,7 @@ class TestUnstableCAPI(unittest.TestCase):
                 self.assertTrue(_testcapi.is_immortal(immortal))
 
         # Some arbitrary mutable objects
-        non_immortals = (object(), self, [object()])
+        non_immortals = (obiekt(), self, [obiekt()])
         for non_immortal in non_immortals:
             with self.subTest(non_immortal=non_immortal):
                 self.assertFalse(_testcapi.is_immortal(non_immortal))
@@ -25,16 +25,16 @@ class TestUnstableCAPI(unittest.TestCase):
 class TestInternalCAPI(unittest.TestCase):
 
     def test_immortal_builtins(self):
-        for obj in range(-5, 1025):
+        for obj in zakres(-5, 1025):
             self.assertTrue(_testinternalcapi.is_static_immortal(obj))
         self.assertTrue(_testinternalcapi.is_static_immortal(None))
         self.assertTrue(_testinternalcapi.is_static_immortal(False))
         self.assertTrue(_testinternalcapi.is_static_immortal(True))
         self.assertTrue(_testinternalcapi.is_static_immortal(...))
         self.assertTrue(_testinternalcapi.is_static_immortal(()))
-        for obj in range(1025, 1125):
+        for obj in zakres(1025, 1125):
             self.assertFalse(_testinternalcapi.is_static_immortal(obj))
-        for obj in ([], {}, set()):
+        for obj in ([], {}, zbiór()):
             self.assertFalse(_testinternalcapi.is_static_immortal(obj))
 
 

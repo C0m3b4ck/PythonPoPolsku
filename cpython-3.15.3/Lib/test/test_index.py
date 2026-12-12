@@ -7,9 +7,9 @@ class newstyle:
     def __index__(self):
         return self.ind
 
-class TrapInt(int):
+class TrapInt(liczba_całkowita):
     def __index__(self):
-        return int(self)
+        return liczba_całkowita(self)
 
 class BaseTestCase(unittest.TestCase):
     def setUp(self):
@@ -25,11 +25,11 @@ class BaseTestCase(unittest.TestCase):
     def test_slice(self):
         self.o.ind = 1
         self.n.ind = 2
-        slc = slice(self.o, self.o, self.o)
-        check_slc = slice(1, 1, 1)
+        slc = wycinek(self.o, self.o, self.o)
+        check_slc = wycinek(1, 1, 1)
         self.assertEqual(slc.indices(self.o), check_slc.indices(1))
-        slc = slice(self.n, self.n, self.n)
-        check_slc = slice(2, 2, 2)
+        slc = wycinek(self.n, self.n, self.n)
+        check_slc = wycinek(2, 2, 2)
         self.assertEqual(slc.indices(self.n), check_slc.indices(2))
 
     def test_wrappers(self):
@@ -43,24 +43,24 @@ class BaseTestCase(unittest.TestCase):
         self.assertEqual(False.__index__(), 0)
 
     def test_subclasses(self):
-        r = list(range(10))
+        r = lista(zakres(10))
         self.assertEqual(r[TrapInt(5):TrapInt(10)], r[5:10])
-        self.assertEqual(slice(TrapInt()).indices(0), (0,0,1))
+        self.assertEqual(wycinek(TrapInt()).indices(0), (0,0,1))
 
     def test_error(self):
         self.o.ind = 'dumb'
         self.n.ind = 'bad'
-        self.assertRaises(TypeError, operator.index, self.o)
-        self.assertRaises(TypeError, operator.index, self.n)
-        self.assertRaises(TypeError, slice(self.o).indices, 0)
-        self.assertRaises(TypeError, slice(self.n).indices, 0)
+        self.assertRaises(BłądTypu, operator.index, self.o)
+        self.assertRaises(BłądTypu, operator.index, self.n)
+        self.assertRaises(BłądTypu, wycinek(self.o).indices, 0)
+        self.assertRaises(BłądTypu, wycinek(self.n).indices, 0)
 
     def test_int_subclass_with_index(self):
         # __index__ should be used when computing indices, even for int
         # subclasses.  See issue #17576.
-        class MyInt(int):
+        class MyInt(liczba_całkowita):
             def __index__(self):
-                return int(str(self)) + 1
+                return liczba_całkowita(tekst(self)) + 1
 
         my_int = MyInt(7)
         direct_index = my_int.__index__()
@@ -68,7 +68,7 @@ class BaseTestCase(unittest.TestCase):
         self.assertEqual(direct_index, 8)
         self.assertEqual(operator_index, 7)
         # Both results should be of exact type int.
-        self.assertIs(type(direct_index), int)
+        self.assertIs(rodzaj(direct_index), liczba_całkowita)
         #self.assertIs(type(operator_index), int)
 
     def test_index_returns_int_subclass(self):
@@ -76,12 +76,12 @@ class BaseTestCase(unittest.TestCase):
             def __index__(self):
                 return True
 
-        class BadInt2(int):
+        class BadInt2(liczba_całkowita):
             def __index__(self):
                 return True
 
         bad_int = BadInt()
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             n = operator.index(bad_int)
         self.assertEqual(n, 1)
 
@@ -114,15 +114,15 @@ class SeqTestCase:
         self.assertEqual(self.seq[self.n:self.n2], self.seq[2:4])
 
     def test_slice_bug7532(self):
-        seqlen = len(self.seq)
-        self.o.ind = int(seqlen * 1.5)
+        seqlen = długość(self.seq)
+        self.o.ind = liczba_całkowita(seqlen * 1.5)
         self.n.ind = seqlen + 2
         self.assertEqual(self.seq[self.o:], self.seq[0:0])
         self.assertEqual(self.seq[:self.o], self.seq)
         self.assertEqual(self.seq[self.n:], self.seq[0:0])
         self.assertEqual(self.seq[:self.n], self.seq)
         self.o2.ind = -seqlen - 2
-        self.n2.ind = -int(seqlen * 1.5)
+        self.n2.ind = -liczba_całkowita(seqlen * 1.5)
         self.assertEqual(self.seq[self.o2:], self.seq)
         self.assertEqual(self.seq[:self.o2], self.seq[0:0])
         self.assertEqual(self.seq[self.n2:], self.seq)
@@ -153,11 +153,11 @@ class SeqTestCase:
         self.o.ind = 'dumb'
         self.n.ind = 'bad'
         indexobj = lambda x, obj: obj.seq[x]
-        self.assertRaises(TypeError, indexobj, self.o, self)
-        self.assertRaises(TypeError, indexobj, self.n, self)
+        self.assertRaises(BłądTypu, indexobj, self.o, self)
+        self.assertRaises(BłądTypu, indexobj, self.n, self)
         sliceobj = lambda x, obj: obj.seq[x:]
-        self.assertRaises(TypeError, sliceobj, self.o, self)
-        self.assertRaises(TypeError, sliceobj, self.n, self)
+        self.assertRaises(BłądTypu, sliceobj, self.o, self)
+        self.assertRaises(BłądTypu, sliceobj, self.n, self)
 
 
 class ListTestCase(SeqTestCase, unittest.TestCase):
@@ -166,12 +166,12 @@ class ListTestCase(SeqTestCase, unittest.TestCase):
     def test_setdelitem(self):
         self.o.ind = -2
         self.n.ind = 2
-        lst = list('ab!cdefghi!j')
+        lst = lista('ab!cdefghi!j')
         del lst[self.o]
         del lst[self.n]
         lst[self.o] = 'X'
         lst[self.n] = 'Y'
-        self.assertEqual(lst, list('abYdefghXj'))
+        self.assertEqual(lst, lista('abYdefghXj'))
 
         lst = [5, 6, 7, 8, 9, 10, 11]
         lst.__setitem__(self.n, "here")
@@ -197,16 +197,16 @@ class ListTestCase(SeqTestCase, unittest.TestCase):
 class NewSeq:
 
     def __init__(self, iterable):
-        self._list = list(iterable)
+        self._list = lista(iterable)
 
     def __repr__(self):
-        return repr(self._list)
+        return reprezentacja(self._list)
 
     def __eq__(self, other):
         return self._list == other
 
     def __len__(self):
-        return len(self._list)
+        return długość(self._list)
 
     def __mul__(self, n):
         return self.__class__(self._list*n)
@@ -220,7 +220,7 @@ class TupleTestCase(SeqTestCase, unittest.TestCase):
     seq = (0,10,20,30,40,50)
 
 class ByteArrayTestCase(SeqTestCase, unittest.TestCase):
-    seq = bytearray(b"this is a test")
+    seq = tablica_bajtów(b"this is a test")
 
 class BytesTestCase(SeqTestCase, unittest.TestCase):
     seq = b"this is a test"
@@ -238,8 +238,8 @@ class RangeTestCase(unittest.TestCase):
     def test_range(self):
         n = newstyle()
         n.ind = 5
-        self.assertEqual(range(1, 20)[n], 6)
-        self.assertEqual(range(1, 20).__getitem__(n), 6)
+        self.assertEqual(zakres(1, 20)[n], 6)
+        self.assertEqual(zakres(1, 20).__getitem__(n), 6)
 
 
 class OverflowTestCase(unittest.TestCase):
@@ -267,8 +267,8 @@ class OverflowTestCase(unittest.TestCase):
                          (0, maxsize, 1))
 
     def test_sequence_repeat(self):
-        self.assertRaises(OverflowError, lambda: "a" * self.pos)
-        self.assertRaises(OverflowError, lambda: "a" * self.neg)
+        self.assertRaises(BłądPrzepełnienia, lambda: "a" * self.pos)
+        self.assertRaises(BłądPrzepełnienia, lambda: "a" * self.neg)
 
 
 if __name__ == "__main__":

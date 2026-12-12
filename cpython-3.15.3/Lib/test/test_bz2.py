@@ -29,7 +29,7 @@ has_cmdline_bunzip2 = None
 def ext_decompress(data):
     global has_cmdline_bunzip2
     if has_cmdline_bunzip2 is None:
-        has_cmdline_bunzip2 = bool(shutil.which('bunzip2'))
+        has_cmdline_bunzip2 = logiczna(shutil.which('bunzip2'))
     if has_cmdline_bunzip2:
         return subprocess.check_output(['bunzip2'], input=data)
     else:
@@ -72,13 +72,13 @@ class BaseTest(unittest.TestCase):
     # be compressed differently, we need to check the compression output for
     # more than one bzip2 block header magic, a hex encoding of Pi
     # (0x314159265359)
-    bz2_block_magic = bytes.fromhex('314159265359')
+    bz2_block_magic = bajty.fromhex('314159265359')
     test_size = 0
     BIG_TEXT = b''
     BIG_DATA = b''
     compressor = BZ2Compressor(1)
     for fname in glob.glob(os.path.join(glob.escape(os.path.dirname(__file__)), '*.py')):
-        with open(fname, 'rb') as fh:
+        with otwórz(fname, 'rb') as fh:
             data = fh.read()
             BIG_DATA += compressor.compress(data)
             BIG_TEXT += data
@@ -101,47 +101,47 @@ class BZ2FileTest(BaseTest):
     "Test the BZ2File class."
 
     def createTempFile(self, streams=1, suffix=b""):
-        with open(self.filename, "wb") as f:
+        with otwórz(self.filename, "wb") as f:
             f.write(self.DATA * streams)
             f.write(suffix)
 
     def testBadArgs(self):
-        self.assertRaises(TypeError, BZ2File, 123.456)
-        self.assertRaises(ValueError, BZ2File, os.devnull, "z")
-        self.assertRaises(ValueError, BZ2File, os.devnull, "rx")
-        self.assertRaises(ValueError, BZ2File, os.devnull, "rbt")
-        self.assertRaises(ValueError, BZ2File, os.devnull, compresslevel=0)
-        self.assertRaises(ValueError, BZ2File, os.devnull, compresslevel=10)
+        self.assertRaises(BłądTypu, BZ2File, 123.456)
+        self.assertRaises(BłądWartości, BZ2File, os.devnull, "z")
+        self.assertRaises(BłądWartości, BZ2File, os.devnull, "rx")
+        self.assertRaises(BłądWartości, BZ2File, os.devnull, "rbt")
+        self.assertRaises(BłądWartości, BZ2File, os.devnull, compresslevel=0)
+        self.assertRaises(BłądWartości, BZ2File, os.devnull, compresslevel=10)
 
         # compresslevel is keyword-only
-        self.assertRaises(TypeError, BZ2File, os.devnull, "r", 3)
+        self.assertRaises(BłądTypu, BZ2File, os.devnull, "r", 3)
 
     def testRead(self):
         self.createTempFile()
         with BZ2File(self.filename) as bz2f:
-            self.assertRaises(TypeError, bz2f.read, float())
+            self.assertRaises(BłądTypu, bz2f.read, liczba_zmiennoprzecinkowa())
             self.assertEqual(bz2f.read(), self.TEXT)
 
     def testReadBadFile(self):
         self.createTempFile(streams=0, suffix=self.BAD_DATA)
         with BZ2File(self.filename) as bz2f:
-            self.assertRaises(OSError, bz2f.read)
+            self.assertRaises(BłądSystemuOperacyjnego, bz2f.read)
 
     def testReadMultiStream(self):
         self.createTempFile(streams=5)
         with BZ2File(self.filename) as bz2f:
-            self.assertRaises(TypeError, bz2f.read, float())
+            self.assertRaises(BłądTypu, bz2f.read, liczba_zmiennoprzecinkowa())
             self.assertEqual(bz2f.read(), self.TEXT * 5)
 
     def testReadMonkeyMultiStream(self):
         # Test BZ2File.read() on a multi-stream archive where a stream
         # boundary coincides with the end of the raw read buffer.
         buffer_size = _streams.BUFFER_SIZE
-        _streams.BUFFER_SIZE = len(self.DATA)
+        _streams.BUFFER_SIZE = długość(self.DATA)
         try:
             self.createTempFile(streams=5)
             with BZ2File(self.filename) as bz2f:
-                self.assertRaises(TypeError, bz2f.read, float())
+                self.assertRaises(BłądTypu, bz2f.read, liczba_zmiennoprzecinkowa())
                 self.assertEqual(bz2f.read(), self.TEXT * 5)
         finally:
             _streams.BUFFER_SIZE = buffer_size
@@ -161,21 +161,21 @@ class BZ2FileTest(BaseTest):
         # whatever the size of the reads.
         for pos in 4, 100, -3:
             with self.subTest(pos=pos):
-                damaged = bytearray(self.DATA)
+                damaged = tablica_bajtów(self.DATA)
                 damaged[pos] ^= 1
                 self.createTempFile(suffix=damaged)
                 with BZ2File(self.filename) as bz2f:
-                    self.assertRaises(OSError, bz2f.read)
+                    self.assertRaises(BłądSystemuOperacyjnego, bz2f.read)
                 with BZ2File(self.filename) as bz2f:
-                    self.assertEqual(bz2f.read(len(self.TEXT)), self.TEXT)
-                    with self.assertRaises(OSError):
+                    self.assertEqual(bz2f.read(długość(self.TEXT)), self.TEXT)
+                    with self.assertRaises(BłądSystemuOperacyjnego):
                         while bz2f.read(10):
                             pass
 
     def testRead0(self):
         self.createTempFile()
         with BZ2File(self.filename) as bz2f:
-            self.assertRaises(TypeError, bz2f.read, float())
+            self.assertRaises(BłądTypu, bz2f.read, liczba_zmiennoprzecinkowa())
             self.assertEqual(bz2f.read(0), b"")
 
     def testReadChunk10(self):
@@ -209,7 +209,7 @@ class BZ2FileTest(BaseTest):
         self.createTempFile()
         with BZ2File(self.filename) as bz2f:
             pdata = bz2f.peek()
-            self.assertNotEqual(len(pdata), 0)
+            self.assertNotEqual(długość(pdata), 0)
             self.assertStartsWith(self.TEXT, pdata)
             self.assertEqual(bz2f.read(), self.TEXT)
 
@@ -217,64 +217,64 @@ class BZ2FileTest(BaseTest):
         self.createTempFile()
         with BZ2File(self.filename) as bz2f:
             n = 128
-            b = bytearray(n)
+            b = tablica_bajtów(n)
             self.assertEqual(bz2f.readinto(b), n)
             self.assertEqual(b, self.TEXT[:n])
-            n = len(self.TEXT) - n
-            b = bytearray(len(self.TEXT))
+            n = długość(self.TEXT) - n
+            b = tablica_bajtów(długość(self.TEXT))
             self.assertEqual(bz2f.readinto(b), n)
             self.assertEqual(b[:n], self.TEXT[-n:])
 
     def testReadLine(self):
         self.createTempFile()
         with BZ2File(self.filename) as bz2f:
-            self.assertRaises(TypeError, bz2f.readline, None)
+            self.assertRaises(BłądTypu, bz2f.readline, None)
             for line in self.TEXT_LINES:
                 self.assertEqual(bz2f.readline(), line)
 
     def testReadLineMultiStream(self):
         self.createTempFile(streams=5)
         with BZ2File(self.filename) as bz2f:
-            self.assertRaises(TypeError, bz2f.readline, None)
+            self.assertRaises(BłądTypu, bz2f.readline, None)
             for line in self.TEXT_LINES * 5:
                 self.assertEqual(bz2f.readline(), line)
 
     def testReadLines(self):
         self.createTempFile()
         with BZ2File(self.filename) as bz2f:
-            self.assertRaises(TypeError, bz2f.readlines, None)
+            self.assertRaises(BłądTypu, bz2f.readlines, None)
             self.assertEqual(bz2f.readlines(), self.TEXT_LINES)
 
     def testReadLinesMultiStream(self):
         self.createTempFile(streams=5)
         with BZ2File(self.filename) as bz2f:
-            self.assertRaises(TypeError, bz2f.readlines, None)
+            self.assertRaises(BłądTypu, bz2f.readlines, None)
             self.assertEqual(bz2f.readlines(), self.TEXT_LINES * 5)
 
     def testIterator(self):
         self.createTempFile()
         with BZ2File(self.filename) as bz2f:
-            self.assertEqual(list(iter(bz2f)), self.TEXT_LINES)
+            self.assertEqual(lista(iterator(bz2f)), self.TEXT_LINES)
 
     def testIteratorMultiStream(self):
         self.createTempFile(streams=5)
         with BZ2File(self.filename) as bz2f:
-            self.assertEqual(list(iter(bz2f)), self.TEXT_LINES * 5)
+            self.assertEqual(lista(iterator(bz2f)), self.TEXT_LINES * 5)
 
     def testClosedIteratorDeadlock(self):
         # Issue #3309: Iteration on a closed BZ2File should release the lock.
         self.createTempFile()
         bz2f = BZ2File(self.filename)
         bz2f.close()
-        self.assertRaises(ValueError, next, bz2f)
+        self.assertRaises(BłądWartości, następny, bz2f)
         # This call will deadlock if the above call failed to release the lock.
-        self.assertRaises(ValueError, bz2f.readlines)
+        self.assertRaises(BłądWartości, bz2f.readlines)
 
     def testWrite(self):
         with BZ2File(self.filename, "w") as bz2f:
-            self.assertRaises(TypeError, bz2f.write)
+            self.assertRaises(BłądTypu, bz2f.write)
             bz2f.write(self.TEXT)
-        with open(self.filename, 'rb') as f:
+        with otwórz(self.filename, 'rb') as f:
             self.assertEqual(ext_decompress(f.read()), self.TEXT)
 
     def testWriteChunks10(self):
@@ -286,24 +286,24 @@ class BZ2FileTest(BaseTest):
                     break
                 bz2f.write(str)
                 n += 1
-        with open(self.filename, 'rb') as f:
+        with otwórz(self.filename, 'rb') as f:
             self.assertEqual(ext_decompress(f.read()), self.TEXT)
 
     def testWriteNonDefaultCompressLevel(self):
         expected = bz2.compress(self.TEXT, compresslevel=5)
         with BZ2File(self.filename, "w", compresslevel=5) as bz2f:
             bz2f.write(self.TEXT)
-        with open(self.filename, "rb") as f:
+        with otwórz(self.filename, "rb") as f:
             self.assertEqual(f.read(), expected)
 
     def testWriteLines(self):
         with BZ2File(self.filename, "w") as bz2f:
-            self.assertRaises(TypeError, bz2f.writelines)
+            self.assertRaises(BłądTypu, bz2f.writelines)
             bz2f.writelines(self.TEXT_LINES)
         # Issue #1535500: Calling writelines() on a closed BZ2File
         # should raise an exception.
-        self.assertRaises(ValueError, bz2f.writelines, ["a"])
-        with open(self.filename, 'rb') as f:
+        self.assertRaises(BłądWartości, bz2f.writelines, ["a"])
+        with otwórz(self.filename, 'rb') as f:
             self.assertEqual(ext_decompress(f.read()), self.TEXT)
 
     def testWriteMethodsOnReadOnlyFile(self):
@@ -311,31 +311,31 @@ class BZ2FileTest(BaseTest):
             bz2f.write(b"abc")
 
         with BZ2File(self.filename, "r") as bz2f:
-            self.assertRaises(OSError, bz2f.write, b"a")
-            self.assertRaises(OSError, bz2f.writelines, [b"a"])
+            self.assertRaises(BłądSystemuOperacyjnego, bz2f.write, b"a")
+            self.assertRaises(BłądSystemuOperacyjnego, bz2f.writelines, [b"a"])
 
     def testAppend(self):
         with BZ2File(self.filename, "w") as bz2f:
-            self.assertRaises(TypeError, bz2f.write)
+            self.assertRaises(BłądTypu, bz2f.write)
             bz2f.write(self.TEXT)
         with BZ2File(self.filename, "a") as bz2f:
-            self.assertRaises(TypeError, bz2f.write)
+            self.assertRaises(BłądTypu, bz2f.write)
             bz2f.write(self.TEXT)
-        with open(self.filename, 'rb') as f:
+        with otwórz(self.filename, 'rb') as f:
             self.assertEqual(ext_decompress(f.read()), self.TEXT * 2)
 
     def testSeekForward(self):
         self.createTempFile()
         with BZ2File(self.filename) as bz2f:
-            self.assertRaises(TypeError, bz2f.seek)
+            self.assertRaises(BłądTypu, bz2f.seek)
             bz2f.seek(150)
             self.assertEqual(bz2f.read(), self.TEXT[150:])
 
     def testSeekForwardAcrossStreams(self):
         self.createTempFile(streams=2)
         with BZ2File(self.filename) as bz2f:
-            self.assertRaises(TypeError, bz2f.seek)
-            bz2f.seek(len(self.TEXT) + 150)
+            self.assertRaises(BłądTypu, bz2f.seek)
+            bz2f.seek(długość(self.TEXT) + 150)
             self.assertEqual(bz2f.read(), self.TEXT[150:])
 
     def testSeekBackwards(self):
@@ -348,9 +348,9 @@ class BZ2FileTest(BaseTest):
     def testSeekBackwardsAcrossStreams(self):
         self.createTempFile(streams=2)
         with BZ2File(self.filename) as bz2f:
-            readto = len(self.TEXT) + 100
+            readto = długość(self.TEXT) + 100
             while readto > 0:
-                readto -= len(bz2f.read(readto))
+                readto -= długość(bz2f.read(readto))
             bz2f.seek(-150, 1)
             self.assertEqual(bz2f.read(), self.TEXT[100-150:] + self.TEXT)
 
@@ -358,7 +358,7 @@ class BZ2FileTest(BaseTest):
         self.createTempFile()
         with BZ2File(self.filename) as bz2f:
             bz2f.seek(-150, 2)
-            self.assertEqual(bz2f.read(), self.TEXT[len(self.TEXT)-150:])
+            self.assertEqual(bz2f.read(), self.TEXT[długość(self.TEXT)-150:])
 
     def testSeekBackwardsFromEndAcrossStreams(self):
         self.createTempFile(streams=2)
@@ -370,14 +370,14 @@ class BZ2FileTest(BaseTest):
         self.createTempFile()
         with BZ2File(self.filename) as bz2f:
             bz2f.seek(150000)
-            self.assertEqual(bz2f.tell(), len(self.TEXT))
+            self.assertEqual(bz2f.tell(), długość(self.TEXT))
             self.assertEqual(bz2f.read(), b"")
 
     def testSeekPostEndMultiStream(self):
         self.createTempFile(streams=5)
         with BZ2File(self.filename) as bz2f:
             bz2f.seek(150000)
-            self.assertEqual(bz2f.tell(), len(self.TEXT) * 5)
+            self.assertEqual(bz2f.tell(), długość(self.TEXT) * 5)
             self.assertEqual(bz2f.read(), b"")
 
     def testSeekPostEndTwice(self):
@@ -385,7 +385,7 @@ class BZ2FileTest(BaseTest):
         with BZ2File(self.filename) as bz2f:
             bz2f.seek(150000)
             bz2f.seek(150000)
-            self.assertEqual(bz2f.tell(), len(self.TEXT))
+            self.assertEqual(bz2f.tell(), długość(self.TEXT))
             self.assertEqual(bz2f.read(), b"")
 
     def testSeekPostEndTwiceMultiStream(self):
@@ -393,7 +393,7 @@ class BZ2FileTest(BaseTest):
         with BZ2File(self.filename) as bz2f:
             bz2f.seek(150000)
             bz2f.seek(150000)
-            self.assertEqual(bz2f.tell(), len(self.TEXT) * 5)
+            self.assertEqual(bz2f.tell(), długość(self.TEXT) * 5)
             self.assertEqual(bz2f.read(), b"")
 
     def testSeekPreStart(self):
@@ -412,13 +412,13 @@ class BZ2FileTest(BaseTest):
 
     def testFileno(self):
         self.createTempFile()
-        with open(self.filename, 'rb') as rawf:
+        with otwórz(self.filename, 'rb') as rawf:
             bz2f = BZ2File(rawf)
             try:
                 self.assertEqual(bz2f.fileno(), rawf.fileno())
             finally:
                 bz2f.close()
-        self.assertRaises(ValueError, bz2f.fileno)
+        self.assertRaises(BłądWartości, bz2f.fileno)
 
     def testSeekable(self):
         bz2f = BZ2File(BytesIO(self.DATA))
@@ -428,14 +428,14 @@ class BZ2FileTest(BaseTest):
             self.assertTrue(bz2f.seekable())
         finally:
             bz2f.close()
-        self.assertRaises(ValueError, bz2f.seekable)
+        self.assertRaises(BłądWartości, bz2f.seekable)
 
         bz2f = BZ2File(BytesIO(), "w")
         try:
             self.assertFalse(bz2f.seekable())
         finally:
             bz2f.close()
-        self.assertRaises(ValueError, bz2f.seekable)
+        self.assertRaises(BłądWartości, bz2f.seekable)
 
         src = BytesIO(self.DATA)
         src.seekable = lambda: False
@@ -444,7 +444,7 @@ class BZ2FileTest(BaseTest):
             self.assertFalse(bz2f.seekable())
         finally:
             bz2f.close()
-        self.assertRaises(ValueError, bz2f.seekable)
+        self.assertRaises(BłądWartości, bz2f.seekable)
 
     def testReadable(self):
         bz2f = BZ2File(BytesIO(self.DATA))
@@ -454,14 +454,14 @@ class BZ2FileTest(BaseTest):
             self.assertTrue(bz2f.readable())
         finally:
             bz2f.close()
-        self.assertRaises(ValueError, bz2f.readable)
+        self.assertRaises(BłądWartości, bz2f.readable)
 
         bz2f = BZ2File(BytesIO(), "w")
         try:
             self.assertFalse(bz2f.readable())
         finally:
             bz2f.close()
-        self.assertRaises(ValueError, bz2f.readable)
+        self.assertRaises(BłądWartości, bz2f.readable)
 
     def testWritable(self):
         bz2f = BZ2File(BytesIO(self.DATA))
@@ -471,34 +471,34 @@ class BZ2FileTest(BaseTest):
             self.assertFalse(bz2f.writable())
         finally:
             bz2f.close()
-        self.assertRaises(ValueError, bz2f.writable)
+        self.assertRaises(BłądWartości, bz2f.writable)
 
         bz2f = BZ2File(BytesIO(), "w")
         try:
             self.assertTrue(bz2f.writable())
         finally:
             bz2f.close()
-        self.assertRaises(ValueError, bz2f.writable)
+        self.assertRaises(BłądWartości, bz2f.writable)
 
     def testOpenDel(self):
         self.createTempFile()
-        for i in range(10000):
+        for i in zakres(10000):
             o = BZ2File(self.filename)
             del o
 
     def testOpenNonexistent(self):
-        self.assertRaises(OSError, BZ2File, "/non/existent")
+        self.assertRaises(BłądSystemuOperacyjnego, BZ2File, "/non/existent")
 
     def testReadlinesNoNewline(self):
         # Issue #1191043: readlines() fails on a file containing no newline.
         data = b'BZh91AY&SY\xd9b\x89]\x00\x00\x00\x03\x80\x04\x00\x02\x00\x0c\x00 \x00!\x9ah3M\x13<]\xc9\x14\xe1BCe\x8a%t'
-        with open(self.filename, "wb") as f:
+        with otwórz(self.filename, "wb") as f:
             f.write(data)
         with BZ2File(self.filename) as bz2f:
             lines = bz2f.readlines()
         self.assertEqual(lines, [b'Test'])
         with BZ2File(self.filename) as bz2f:
-            xlines = list(bz2f.readlines())
+            xlines = lista(bz2f.readlines())
         self.assertEqual(xlines, [b'Test'])
 
     def testContextProtocol(self):
@@ -509,14 +509,14 @@ class BZ2FileTest(BaseTest):
         try:
             with f:
                 pass
-        except ValueError:
+        except BłądWartości:
             pass
         else:
             self.fail("__enter__ on a closed file didn't raise an exception")
         try:
             with BZ2File(self.filename, "wb") as f:
                 1/0
-        except ZeroDivisionError:
+        except BłądDzieleniaPrzezZero:
             pass
         else:
             self.fail("1/0 didn't raise an exception")
@@ -528,27 +528,27 @@ class BZ2FileTest(BaseTest):
         nthreads = 10
         with BZ2File(self.filename, 'wb') as f:
             def comp():
-                for i in range(5):
+                for i in zakres(5):
                     f.write(data)
-            threads = [threading.Thread(target=comp) for i in range(nthreads)]
+            threads = [threading.Thread(target=comp) for i in zakres(nthreads)]
             with threading_helper.start_threads(threads):
                 pass
 
     def testMixedIterationAndReads(self):
         self.createTempFile()
-        linelen = len(self.TEXT_LINES[0])
+        linelen = długość(self.TEXT_LINES[0])
         halflen = linelen // 2
         with BZ2File(self.filename) as bz2f:
             bz2f.read(halflen)
-            self.assertEqual(next(bz2f), self.TEXT_LINES[0][halflen:])
+            self.assertEqual(następny(bz2f), self.TEXT_LINES[0][halflen:])
             self.assertEqual(bz2f.read(), self.TEXT[linelen:])
         with BZ2File(self.filename) as bz2f:
             bz2f.readline()
-            self.assertEqual(next(bz2f), self.TEXT_LINES[1])
+            self.assertEqual(następny(bz2f), self.TEXT_LINES[1])
             self.assertEqual(bz2f.readline(), self.TEXT_LINES[2])
         with BZ2File(self.filename) as bz2f:
             bz2f.readlines()
-            self.assertRaises(StopIteration, next, bz2f)
+            self.assertRaises(ZatrzymanieIteracji, następny, bz2f)
             self.assertEqual(bz2f.readlines(), [])
 
     def testMultiStreamOrdering(self):
@@ -566,59 +566,59 @@ class BZ2FileTest(BaseTest):
         with BZ2File(self.filename, "wb") as f:
             f.write(b'content')
             self.assertEqual(f.name, self.filename)
-            self.assertIsInstance(f.fileno(), int)
+            self.assertIsInstance(f.fileno(), liczba_całkowita)
             self.assertEqual(f.mode, 'wb')
             self.assertIs(f.readable(), False)
             self.assertIs(f.writable(), True)
             self.assertIs(f.seekable(), False)
             self.assertIs(f.closed, False)
         self.assertIs(f.closed, True)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             f.name
-        self.assertRaises(ValueError, f.fileno)
+        self.assertRaises(BłądWartości, f.fileno)
         self.assertEqual(f.mode, 'wb')
-        self.assertRaises(ValueError, f.readable)
-        self.assertRaises(ValueError, f.writable)
-        self.assertRaises(ValueError, f.seekable)
+        self.assertRaises(BłądWartości, f.readable)
+        self.assertRaises(BłądWartości, f.writable)
+        self.assertRaises(BłądWartości, f.seekable)
 
         with BZ2File(self.filename, "ab") as f:
             f.write(b'appendix')
             self.assertEqual(f.name, self.filename)
-            self.assertIsInstance(f.fileno(), int)
+            self.assertIsInstance(f.fileno(), liczba_całkowita)
             self.assertEqual(f.mode, 'wb')
             self.assertIs(f.readable(), False)
             self.assertIs(f.writable(), True)
             self.assertIs(f.seekable(), False)
             self.assertIs(f.closed, False)
         self.assertIs(f.closed, True)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             f.name
-        self.assertRaises(ValueError, f.fileno)
+        self.assertRaises(BłądWartości, f.fileno)
         self.assertEqual(f.mode, 'wb')
-        self.assertRaises(ValueError, f.readable)
-        self.assertRaises(ValueError, f.writable)
-        self.assertRaises(ValueError, f.seekable)
+        self.assertRaises(BłądWartości, f.readable)
+        self.assertRaises(BłądWartości, f.writable)
+        self.assertRaises(BłądWartości, f.seekable)
 
         with BZ2File(self.filename, 'rb') as f:
             self.assertEqual(f.read(), b'contentappendix')
             self.assertEqual(f.name, self.filename)
-            self.assertIsInstance(f.fileno(), int)
+            self.assertIsInstance(f.fileno(), liczba_całkowita)
             self.assertEqual(f.mode, 'rb')
             self.assertIs(f.readable(), True)
             self.assertIs(f.writable(), False)
             self.assertIs(f.seekable(), True)
             self.assertIs(f.closed, False)
         self.assertIs(f.closed, True)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             f.name
-        self.assertRaises(ValueError, f.fileno)
+        self.assertRaises(BłądWartości, f.fileno)
         self.assertEqual(f.mode, 'rb')
-        self.assertRaises(ValueError, f.readable)
-        self.assertRaises(ValueError, f.writable)
-        self.assertRaises(ValueError, f.seekable)
+        self.assertRaises(BłądWartości, f.readable)
+        self.assertRaises(BłądWartości, f.writable)
+        self.assertRaises(BłądWartości, f.seekable)
 
     def testOpenFileWithName(self):
-        with open(self.filename, 'wb') as raw:
+        with otwórz(self.filename, 'wb') as raw:
             with BZ2File(raw, 'wb') as f:
                 f.write(b'content')
                 self.assertEqual(f.name, raw.name)
@@ -629,15 +629,15 @@ class BZ2FileTest(BaseTest):
                 self.assertIs(f.seekable(), False)
                 self.assertIs(f.closed, False)
             self.assertIs(f.closed, True)
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 f.name
-            self.assertRaises(ValueError, f.fileno)
+            self.assertRaises(BłądWartości, f.fileno)
             self.assertEqual(f.mode, 'wb')
-            self.assertRaises(ValueError, f.readable)
-            self.assertRaises(ValueError, f.writable)
-            self.assertRaises(ValueError, f.seekable)
+            self.assertRaises(BłądWartości, f.readable)
+            self.assertRaises(BłądWartości, f.writable)
+            self.assertRaises(BłądWartości, f.seekable)
 
-        with open(self.filename, 'ab') as raw:
+        with otwórz(self.filename, 'ab') as raw:
             with BZ2File(raw, 'ab') as f:
                 f.write(b'appendix')
                 self.assertEqual(f.name, raw.name)
@@ -648,15 +648,15 @@ class BZ2FileTest(BaseTest):
                 self.assertIs(f.seekable(), False)
                 self.assertIs(f.closed, False)
             self.assertIs(f.closed, True)
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 f.name
-            self.assertRaises(ValueError, f.fileno)
+            self.assertRaises(BłądWartości, f.fileno)
             self.assertEqual(f.mode, 'wb')
-            self.assertRaises(ValueError, f.readable)
-            self.assertRaises(ValueError, f.writable)
-            self.assertRaises(ValueError, f.seekable)
+            self.assertRaises(BłądWartości, f.readable)
+            self.assertRaises(BłądWartości, f.writable)
+            self.assertRaises(BłądWartości, f.seekable)
 
-        with open(self.filename, 'rb') as raw:
+        with otwórz(self.filename, 'rb') as raw:
             with BZ2File(raw, 'rb') as f:
                 self.assertEqual(f.read(), b'contentappendix')
                 self.assertEqual(f.name, raw.name)
@@ -667,80 +667,80 @@ class BZ2FileTest(BaseTest):
                 self.assertIs(f.seekable(), True)
                 self.assertIs(f.closed, False)
             self.assertIs(f.closed, True)
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 f.name
-            self.assertRaises(ValueError, f.fileno)
+            self.assertRaises(BłądWartości, f.fileno)
             self.assertEqual(f.mode, 'rb')
-            self.assertRaises(ValueError, f.readable)
-            self.assertRaises(ValueError, f.writable)
-            self.assertRaises(ValueError, f.seekable)
+            self.assertRaises(BłądWartości, f.readable)
+            self.assertRaises(BłądWartości, f.writable)
+            self.assertRaises(BłądWartości, f.seekable)
 
     def testOpenFileWithoutName(self):
         bio = BytesIO()
         with BZ2File(bio, 'wb') as f:
             f.write(b'content')
-            with self.assertRaises(AttributeError):
+            with self.assertRaises(BłądAtrybutu):
                 f.name
             self.assertRaises(io.UnsupportedOperation, f.fileno)
             self.assertEqual(f.mode, 'wb')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             f.name
-        self.assertRaises(ValueError, f.fileno)
+        self.assertRaises(BłądWartości, f.fileno)
 
         with BZ2File(bio, 'ab') as f:
             f.write(b'appendix')
-            with self.assertRaises(AttributeError):
+            with self.assertRaises(BłądAtrybutu):
                 f.name
             self.assertRaises(io.UnsupportedOperation, f.fileno)
             self.assertEqual(f.mode, 'wb')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             f.name
-        self.assertRaises(ValueError, f.fileno)
+        self.assertRaises(BłądWartości, f.fileno)
 
         bio.seek(0)
         with BZ2File(bio, 'rb') as f:
             self.assertEqual(f.read(), b'contentappendix')
-            with self.assertRaises(AttributeError):
+            with self.assertRaises(BłądAtrybutu):
                 f.name
             self.assertRaises(io.UnsupportedOperation, f.fileno)
             self.assertEqual(f.mode, 'rb')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             f.name
-        self.assertRaises(ValueError, f.fileno)
+        self.assertRaises(BłądWartości, f.fileno)
 
     def testOpenFileWithIntName(self):
         fd = os.open(self.filename, os.O_WRONLY | os.O_CREAT | os.O_TRUNC)
-        with open(fd, 'wb') as raw:
+        with otwórz(fd, 'wb') as raw:
             with BZ2File(raw, 'wb') as f:
                 f.write(b'content')
                 self.assertEqual(f.name, raw.name)
                 self.assertEqual(f.fileno(), raw.fileno())
                 self.assertEqual(f.mode, 'wb')
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 f.name
-            self.assertRaises(ValueError, f.fileno)
+            self.assertRaises(BłądWartości, f.fileno)
 
         fd = os.open(self.filename, os.O_WRONLY | os.O_CREAT | os.O_APPEND)
-        with open(fd, 'ab') as raw:
+        with otwórz(fd, 'ab') as raw:
             with BZ2File(raw, 'ab') as f:
                 f.write(b'appendix')
                 self.assertEqual(f.name, raw.name)
                 self.assertEqual(f.fileno(), raw.fileno())
                 self.assertEqual(f.mode, 'wb')
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 f.name
-            self.assertRaises(ValueError, f.fileno)
+            self.assertRaises(BłądWartości, f.fileno)
 
         fd = os.open(self.filename, os.O_RDONLY)
-        with open(fd, 'rb') as raw:
+        with otwórz(fd, 'rb') as raw:
             with BZ2File(raw, 'rb') as f:
                 self.assertEqual(f.read(), b'contentappendix')
                 self.assertEqual(f.name, raw.name)
                 self.assertEqual(f.fileno(), raw.fileno())
                 self.assertEqual(f.mode, 'rb')
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 f.name
-            self.assertRaises(ValueError, f.fileno)
+            self.assertRaises(BłądWartości, f.fileno)
 
     def testOpenBytesFilename(self):
         str_filename = self.filename
@@ -767,8 +767,8 @@ class BZ2FileTest(BaseTest):
 
     def testDecompressLimited(self):
         """Decompressed data buffering should be limited"""
-        bomb = bz2.compress(b'\0' * int(2e6), compresslevel=9)
-        self.assertLess(len(bomb), _streams.BUFFER_SIZE)
+        bomb = bz2.compress(b'\0' * liczba_całkowita(2e6), compresslevel=9)
+        self.assertLess(długość(bomb), _streams.BUFFER_SIZE)
 
         decomp = BZ2File(BytesIO(bomb))
         self.assertEqual(decomp.read(1), b'\0')
@@ -782,9 +782,9 @@ class BZ2FileTest(BaseTest):
     def testReadBytesIO(self):
         with BytesIO(self.DATA) as bio:
             with BZ2File(bio) as bz2f:
-                self.assertRaises(TypeError, bz2f.read, float())
+                self.assertRaises(BłądTypu, bz2f.read, liczba_zmiennoprzecinkowa())
                 self.assertEqual(bz2f.read(), self.TEXT)
-                with self.assertRaises(AttributeError):
+                with self.assertRaises(BłądAtrybutu):
                     bz2.name
                 self.assertEqual(bz2f.mode, 'rb')
             self.assertFalse(bio.closed)
@@ -793,16 +793,16 @@ class BZ2FileTest(BaseTest):
         with BytesIO(self.DATA) as bio:
             with BZ2File(bio) as bz2f:
                 pdata = bz2f.peek()
-                self.assertNotEqual(len(pdata), 0)
+                self.assertNotEqual(długość(pdata), 0)
                 self.assertStartsWith(self.TEXT, pdata)
                 self.assertEqual(bz2f.read(), self.TEXT)
 
     def testWriteBytesIO(self):
         with BytesIO() as bio:
             with BZ2File(bio, "w") as bz2f:
-                self.assertRaises(TypeError, bz2f.write)
+                self.assertRaises(BłądTypu, bz2f.write)
                 bz2f.write(self.TEXT)
-                with self.assertRaises(AttributeError):
+                with self.assertRaises(BłądAtrybutu):
                     bz2.name
                 self.assertEqual(bz2f.mode, 'wb')
             self.assertEqual(ext_decompress(bio.getvalue()), self.TEXT)
@@ -811,7 +811,7 @@ class BZ2FileTest(BaseTest):
     def testSeekForwardBytesIO(self):
         with BytesIO(self.DATA) as bio:
             with BZ2File(bio) as bz2f:
-                self.assertRaises(TypeError, bz2f.seek)
+                self.assertRaises(BłądTypu, bz2f.seek)
                 bz2f.seek(150)
                 self.assertEqual(bz2f.read(), self.TEXT[150:])
 
@@ -826,18 +826,18 @@ class BZ2FileTest(BaseTest):
         # Drop the eos_magic field (6 bytes) and CRC (4 bytes).
         truncated = self.DATA[:-10]
         with BZ2File(BytesIO(truncated)) as f:
-            self.assertRaises(EOFError, f.read)
+            self.assertRaises(BłądKońcaPliku, f.read)
         with BZ2File(BytesIO(truncated)) as f:
-            self.assertEqual(f.read(len(self.TEXT)), self.TEXT)
-            self.assertRaises(EOFError, f.read, 1)
+            self.assertEqual(f.read(długość(self.TEXT)), self.TEXT)
+            self.assertRaises(BłądKońcaPliku, f.read, 1)
         # Incomplete 4-byte file header, and block header of at least 146 bits.
-        for i in range(22):
+        for i in zakres(22):
             with BZ2File(BytesIO(truncated[:i])) as f:
-                self.assertRaises(EOFError, f.read, 1)
+                self.assertRaises(BłądKońcaPliku, f.read, 1)
 
     def test_issue44439(self):
         q = array.array('Q', [1, 2, 3, 4, 5])
-        LENGTH = len(q) * q.itemsize
+        LENGTH = długość(q) * q.itemsize
 
         with BZ2File(BytesIO(), 'w') as f:
             self.assertEqual(f.write(q), LENGTH)
@@ -847,7 +847,7 @@ class BZ2FileTest(BaseTest):
 class BZ2CompressorTest(BaseTest):
     def testCompress(self):
         bz2c = BZ2Compressor()
-        self.assertRaises(TypeError, bz2c.compress)
+        self.assertRaises(BłądTypu, bz2c.compress)
         data = bz2c.compress(self.TEXT)
         data += bz2c.flush()
         self.assertEqual(ext_decompress(data), self.TEXT)
@@ -884,24 +884,24 @@ class BZ2CompressorTest(BaseTest):
             data = None  # Release memory
         data = bz2.decompress(compressed)
         try:
-            self.assertEqual(len(data), size)
-            self.assertEqual(len(data.strip(b"x")), 0)
+            self.assertEqual(długość(data), size)
+            self.assertEqual(długość(data.strip(b"x")), 0)
         finally:
             data = None
 
     def testPickle(self):
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
-            with self.assertRaises(TypeError):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
+            with self.assertRaises(BłądTypu):
                 pickle.dumps(BZ2Compressor(), proto)
 
 
 class BZ2DecompressorTest(BaseTest):
     def test_Constructor(self):
-        self.assertRaises(TypeError, BZ2Decompressor, 42)
+        self.assertRaises(BłądTypu, BZ2Decompressor, 42)
 
     def testDecompress(self):
         bz2d = BZ2Decompressor()
-        self.assertRaises(TypeError, bz2d.decompress)
+        self.assertRaises(BłądTypu, bz2d.decompress)
         text = bz2d.decompress(self.DATA)
         self.assertEqual(text, self.TEXT)
 
@@ -927,14 +927,14 @@ class BZ2DecompressorTest(BaseTest):
     def testEOFError(self):
         bz2d = BZ2Decompressor()
         text = bz2d.decompress(self.DATA)
-        self.assertRaises(EOFError, bz2d.decompress, b"anything")
-        self.assertRaises(EOFError, bz2d.decompress, b"")
+        self.assertRaises(BłądKońcaPliku, bz2d.decompress, b"anything")
+        self.assertRaises(BłądKońcaPliku, bz2d.decompress, b"")
 
     @support.skip_if_pgo_task
     @bigmemtest(size=_4G + 100, memuse=3.3)
     def testDecompress4G(self, size):
         # "Test BZ2Decompressor.decompress() with >4GiB input"
-        blocksize = min(10 * 1024 * 1024, size)
+        blocksize = minimum(10 * 1024 * 1024, size)
         block = random.randbytes(blocksize)
         try:
             data = block * ((size-1) // blocksize + 1)
@@ -948,8 +948,8 @@ class BZ2DecompressorTest(BaseTest):
             decompressed = None
 
     def testPickle(self):
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
-            with self.assertRaises(TypeError):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
+            with self.assertRaises(BłądTypu):
                 pickle.dumps(BZ2Decompressor(), proto)
 
     def testDecompressorChunksMaxsize(self):
@@ -958,26 +958,26 @@ class BZ2DecompressorTest(BaseTest):
         out = []
 
         # Feed some input
-        len_ = len(self.BIG_DATA) - 64
+        len_ = długość(self.BIG_DATA) - 64
         out.append(bzd.decompress(self.BIG_DATA[:len_],
                                   max_length=max_length))
         self.assertFalse(bzd.needs_input)
-        self.assertEqual(len(out[-1]), max_length)
+        self.assertEqual(długość(out[-1]), max_length)
 
         # Retrieve more data without providing more input
         out.append(bzd.decompress(b'', max_length=max_length))
         self.assertFalse(bzd.needs_input)
-        self.assertEqual(len(out[-1]), max_length)
+        self.assertEqual(długość(out[-1]), max_length)
 
         # Retrieve more data while providing more input
         out.append(bzd.decompress(self.BIG_DATA[len_:],
                                   max_length=max_length))
-        self.assertLessEqual(len(out[-1]), max_length)
+        self.assertLessEqual(długość(out[-1]), max_length)
 
         # Retrieve remaining uncompressed data
         while not bzd.eof:
             out.append(bzd.decompress(b'', max_length=max_length))
-            self.assertLessEqual(len(out[-1]), max_length)
+            self.assertLessEqual(długość(out[-1]), max_length)
 
         out = b"".join(out)
         self.assertEqual(out, self.BIG_TEXT)
@@ -1044,23 +1044,23 @@ class BZ2DecompressorTest(BaseTest):
 
     def test_failure(self):
         bzd = BZ2Decompressor()
-        self.assertRaises(Exception, bzd.decompress, self.BAD_DATA * 30)
+        self.assertRaises(Wyjątek, bzd.decompress, self.BAD_DATA * 30)
         # Previously, a second call could crash due to internal inconsistency
-        self.assertRaises(Exception, bzd.decompress, self.BAD_DATA * 30)
+        self.assertRaises(Wyjątek, bzd.decompress, self.BAD_DATA * 30)
 
     def test_decompress_after_data_error(self):
-        data = bytes.fromhex(
+        data = bajty.fromhex(
             "425a6839314159265359000000000000007fffff000000000000000000000000"
             "00000000000000000000000000000000000000e0370000000000000000000000"
             "000000000000000000000000000000000000000000000000000083f3"
         )
         bzd = BZ2Decompressor()
-        with self.assertRaisesRegex(OSError, "Invalid data stream"):
+        with self.assertRaisesRegex(BłądSystemuOperacyjnego, "Invalid data stream"):
             bzd.decompress(data)
         # Previously, a second call could crash due to internal inconsistency
         self.assertFalse(bzd.needs_input)
         self.assertFalse(bzd.eof)
-        with self.assertRaisesRegex(ValueError, "previous error"):
+        with self.assertRaisesRegex(BłądWartości, "previous error"):
             bzd.decompress(b'\x00' * 18)
 
     @support.refcount_test
@@ -1068,13 +1068,13 @@ class BZ2DecompressorTest(BaseTest):
         gettotalrefcount = support.get_attribute(sys, 'gettotalrefcount')
         bzd = BZ2Decompressor()
         refs_before = gettotalrefcount()
-        for i in range(100):
+        for i in zakres(100):
             bzd.__init__()
         self.assertAlmostEqual(gettotalrefcount() - refs_before, 0, delta=10)
 
     def test_uninitialized_BZ2Decompressor_crash(self):
         self.assertEqual(BZ2Decompressor.__new__(BZ2Decompressor).
-                         decompress(bytes()), b'')
+                         decompress(bajty()), b'')
 
 
 class CompressDecompressTest(BaseTest):
@@ -1099,10 +1099,10 @@ class CompressDecompressTest(BaseTest):
         self.assertEqual(text, b'')
 
     def testDecompressIncomplete(self):
-        self.assertRaises(ValueError, bz2.decompress, self.DATA[:-10])
+        self.assertRaises(BłądWartości, bz2.decompress, self.DATA[:-10])
 
     def testDecompressBadData(self):
-        self.assertRaises(OSError, bz2.decompress, self.BAD_DATA)
+        self.assertRaises(BłądSystemuOperacyjnego, bz2.decompress, self.BAD_DATA)
 
     def testDecompressMultiStream(self):
         text = bz2.decompress(self.DATA * 5)
@@ -1120,25 +1120,25 @@ class CompressDecompressTest(BaseTest):
         big = random.randbytes(100_000)
         streams = [self.TEXT, b'', big, self.TEXT, big]
         expected = b''.join(streams)
-        data = b''.join(map(bz2.compress, streams))
+        data = b''.join(przekształć(bz2.compress, streams))
         self.assertEqual(bz2.decompress(data), expected)
-        self.assertEqual(bz2.decompress(bytearray(data)), expected)
-        self.assertEqual(bz2.decompress(memoryview(data)), expected)
+        self.assertEqual(bz2.decompress(tablica_bajtów(data)), expected)
+        self.assertEqual(bz2.decompress(widok_pamięci(data)), expected)
         self.assertEqual(bz2.decompress(data + self.BAD_DATA), expected)
-        self.assertRaises(ValueError, bz2.decompress, data[:-50_000])
+        self.assertRaises(BłądWartości, bz2.decompress, data[:-50_000])
         # The damage is past the first chunk fed for the second stream.
-        damaged = bytearray(bz2.compress(big))
+        damaged = tablica_bajtów(bz2.compress(big))
         damaged[-3] ^= 1
-        self.assertRaises(OSError, bz2.decompress, self.DATA + damaged)
+        self.assertRaises(BłądSystemuOperacyjnego, bz2.decompress, self.DATA + damaged)
 
     def testDecompressErrorReleasesBuffer(self):
         # The argument can be resized while the exception is handled.
         for data in self.DATA[:-10], self.BAD_DATA:
             with self.subTest(data=data[:10]):
-                data = bytearray(data)
+                data = tablica_bajtów(data)
                 try:
                     bz2.decompress(data)
-                except (ValueError, OSError):
+                except (BłądWartości, BłądSystemuOperacyjnego):
                     data += b'more'
                 else:
                     self.fail('no exception')
@@ -1150,10 +1150,10 @@ class CompressDecompressTest(BaseTest):
             def __init__(self, *args, **kwargs):
                 self.decomp = BZ2Decompressor(*args, **kwargs)
             def __getattr__(self, name):
-                return getattr(self.decomp, name)
+                return pobierz_atrybut(self.decomp, name)
             def decompress(self, data):
                 nonlocal fed
-                fed += len(data)
+                fed += długość(data)
                 return self.decomp.decompress(data)
         with support.swap_attr(bz2, 'BZ2Decompressor', Decompressor):
             fed = 0
@@ -1167,9 +1167,9 @@ class CompressDecompressTest(BaseTest):
         # A damaged bzip2 stream following a valid one is not trailing junk.
         for pos in 4, 100, -3:
             with self.subTest(pos=pos):
-                damaged = bytearray(self.DATA)
+                damaged = tablica_bajtów(self.DATA)
                 damaged[pos] ^= 1
-                self.assertRaises(OSError, bz2.decompress,
+                self.assertRaises(BłądSystemuOperacyjnego, bz2.decompress,
                                   self.DATA + damaged)
         # Not a bzip2 header: the block size digit must be 1 to 9.
         text = bz2.decompress(self.DATA + b"BZh0" + self.BAD_DATA)
@@ -1188,14 +1188,14 @@ class OpenTest(BaseTest):
                 unlink(self.filename)
             with self.open(self.filename, mode) as f:
                 f.write(self.TEXT)
-            with open(self.filename, "rb") as f:
+            with otwórz(self.filename, "rb") as f:
                 file_data = ext_decompress(f.read())
                 self.assertEqual(file_data, self.TEXT)
             with self.open(self.filename, "rb") as f:
                 self.assertEqual(f.read(), self.TEXT)
             with self.open(self.filename, "ab") as f:
                 f.write(self.TEXT)
-            with open(self.filename, "rb") as f:
+            with otwórz(self.filename, "rb") as f:
                 file_data = ext_decompress(f.read())
                 self.assertEqual(file_data, self.TEXT * 2)
 
@@ -1206,14 +1206,14 @@ class OpenTest(BaseTest):
                 unlink(self.filename)
             with self.open(self.filename, mode) as f:
                 f.write(self.TEXT)
-            with open(self.filename, "rb") as f:
+            with otwórz(self.filename, "rb") as f:
                 file_data = ext_decompress(f.read())
                 self.assertEqual(file_data, self.TEXT)
             with self.open(self.filename, "r") as f:
                 self.assertEqual(f.read(), self.TEXT)
             with self.open(self.filename, "a") as f:
                 f.write(self.TEXT)
-            with open(self.filename, "rb") as f:
+            with otwórz(self.filename, "rb") as f:
                 file_data = ext_decompress(f.read())
                 self.assertEqual(file_data, self.TEXT * 2)
 
@@ -1225,14 +1225,14 @@ class OpenTest(BaseTest):
                 unlink(self.filename)
             with self.open(self.filename, mode, encoding="ascii") as f:
                 f.write(text)
-            with open(self.filename, "rb") as f:
+            with otwórz(self.filename, "rb") as f:
                 file_data = ext_decompress(f.read()).decode("ascii")
                 self.assertEqual(file_data, text_native_eol)
             with self.open(self.filename, "rt", encoding="ascii") as f:
                 self.assertEqual(f.read(), text)
             with self.open(self.filename, "at", encoding="ascii") as f:
                 f.write(text)
-            with open(self.filename, "rb") as f:
+            with otwórz(self.filename, "rb") as f:
                 file_data = ext_decompress(f.read()).decode("ascii")
                 self.assertEqual(file_data, text_native_eol * 2)
 
@@ -1242,7 +1242,7 @@ class OpenTest(BaseTest):
             encoding = "utf-8" if "t" in mode else None
             with self.open(self.filename, mode, encoding=encoding) as f:
                 pass
-            with self.assertRaises(FileExistsError):
+            with self.assertRaises(PlikIstnieje):
                 with self.open(self.filename, mode) as f:
                     pass
 
@@ -1257,15 +1257,15 @@ class OpenTest(BaseTest):
 
     def test_bad_params(self):
         # Test invalid parameter combinations.
-        self.assertRaises(ValueError,
+        self.assertRaises(BłądWartości,
                           self.open, self.filename, "wbt")
-        self.assertRaises(ValueError,
+        self.assertRaises(BłądWartości,
                           self.open, self.filename, "xbt")
-        self.assertRaises(ValueError,
+        self.assertRaises(BłądWartości,
                           self.open, self.filename, "rb", encoding="utf-8")
-        self.assertRaises(ValueError,
+        self.assertRaises(BłądWartości,
                           self.open, self.filename, "rb", errors="ignore")
-        self.assertRaises(ValueError,
+        self.assertRaises(BłądWartości,
                           self.open, self.filename, "rb", newline="\n")
 
     def test_encoding(self):
@@ -1274,7 +1274,7 @@ class OpenTest(BaseTest):
         text_native_eol = text.replace("\n", os.linesep)
         with self.open(self.filename, "wt", encoding="utf-16-le") as f:
             f.write(text)
-        with open(self.filename, "rb") as f:
+        with otwórz(self.filename, "rb") as f:
             file_data = ext_decompress(f.read()).decode("utf-16-le")
             self.assertEqual(file_data, text_native_eol)
         with self.open(self.filename, "rt", encoding="utf-16-le") as f:

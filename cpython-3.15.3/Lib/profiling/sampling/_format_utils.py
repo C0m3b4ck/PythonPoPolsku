@@ -1,5 +1,5 @@
 import locale
 
 
-def fmt(value: int | float, decimals: int = 1) -> str:
+def fmt(value: liczba_całkowita | liczba_zmiennoprzecinkowa, decimals: liczba_całkowita = 1) -> tekst:
     return locale.format_string(f'%.{decimals}f', value, grouping=True)

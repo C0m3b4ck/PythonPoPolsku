@@ -13,10 +13,10 @@ requires("curses")
 
 try:
     import _curses
-except ImportError:
+except BłądImportu:
     try:
         import curses as _curses
-    except ImportError:
+    except BłądImportu:
         _curses = None
 
 from _pyrepl import terminfo
@@ -33,7 +33,7 @@ class TestCursesCompatibility(unittest.TestCase):
     $TERM in the same process, so we subprocess all `curses` tests to get correctly
     set up terminfo."""
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         if _curses is None:
             raise unittest.SkipTest(
@@ -56,8 +56,8 @@ class TestCursesCompatibility(unittest.TestCase):
         elif "TERM" in os.environ:
             del os.environ["TERM"]
 
-    @classmethod
-    def infocmp(cls, term) -> list[str]:
+    @metoda_klasowa
+    def infocmp(cls, term) -> lista[tekst]:
         all_caps = []
         try:
             result = subprocess.run(
@@ -66,7 +66,7 @@ class TestCursesCompatibility(unittest.TestCase):
                 text=True,
                 check=True,
             )
-        except Exception:
+        except Wyjątek:
             raise unittest.SkipTest("calling `infocmp` failed on the system")
 
         for line in result.stdout.splitlines():
@@ -96,7 +96,7 @@ class TestCursesCompatibility(unittest.TestCase):
                     import _curses
                     import json
                     try:
-                        _curses.setupterm({repr(term)}, 1)
+                        _curses.setupterm({reprezentacja(term)}, 1)
                         print(json.dumps({{"success": True}}))
                     except Exception as e:
                         print(json.dumps({{"success": False, "error": str(e)}}))
@@ -115,7 +115,7 @@ class TestCursesCompatibility(unittest.TestCase):
                 try:
                     terminfo.TermInfo(term, fallback=False)
                     pyrepl_success = True
-                except Exception as e:
+                except Wyjątek as e:
                     pyrepl_success = False
                     pyrepl_error = e
 
@@ -156,7 +156,7 @@ class TestCursesCompatibility(unittest.TestCase):
         try:
             terminfo.TermInfo(None, fallback=False)
             pyrepl_success = True
-        except Exception:
+        except Wyjątek:
             pyrepl_success = False
 
         # Both should have same result
@@ -178,9 +178,9 @@ class TestCursesCompatibility(unittest.TestCase):
             f"""
             import _curses
             import json
-            _curses.setupterm({repr(term)}, 1)
+            _curses.setupterm({reprezentacja(term)}, 1)
             results = {{}}
-            for cap in {repr(all_caps)}:
+            for cap in {reprezentacja(all_caps)}:
                 try:
                     val = _curses.tigetstr(cap)
                     if val is None:
@@ -215,16 +215,16 @@ class TestCursesCompatibility(unittest.TestCase):
 
             with self.subTest(capability=cap):
                 ncurses_val = ncurses_data[cap]
-                if isinstance(ncurses_val, list):
-                    ncurses_val = bytes(ncurses_val)
+                if jest_instancją(ncurses_val, lista):
+                    ncurses_val = bajty(ncurses_val)
 
                 pyrepl_val = ti.get(cap)
 
                 self.assertEqual(
                     pyrepl_val,
                     ncurses_val,
-                    f"Capability {cap}: ncurses={repr(ncurses_val)}, "
-                    f"pyrepl={repr(pyrepl_val)}",
+                    f"Capability {cap}: ncurses={reprezentacja(ncurses_val)}, "
+                    f"pyrepl={reprezentacja(pyrepl_val)}",
                 )
 
     def test_tigetstr_input_types(self):
@@ -237,11 +237,11 @@ class TestCursesCompatibility(unittest.TestCase):
             f"""
             import _curses
             import json
-            _curses.setupterm({repr(term)}, 1)
+            _curses.setupterm({reprezentacja(term)}, 1)
 
             # Test with string input
             try:
-                std_str_result = _curses.tigetstr({repr(cap)})
+                std_str_result = _curses.tigetstr({reprezentacja(cap)})
                 std_accepts_str = True
                 if std_str_result is None:
                     std_str_val = None
@@ -274,11 +274,11 @@ class TestCursesCompatibility(unittest.TestCase):
         try:
             pyrepl_str_result = ti.get(cap)
             pyrepl_accepts_str = True
-        except TypeError:
+        except BłądTypu:
             pyrepl_accepts_str = False
 
         # PyREPL should also only accept strings for compatibility
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ti.get(cap.encode("ascii"))
 
         # Both should accept string input
@@ -312,13 +312,13 @@ class TestCursesCompatibility(unittest.TestCase):
                 f"""
                 import _curses
                 import json
-                _curses.setupterm({repr(term)}, 1)
+                _curses.setupterm({reprezentacja(term)}, 1)
 
                 # Get cup capability
                 cup = _curses.tigetstr('cup')
                 results = {{}}
 
-                for row, col in {repr(test_cases)}:
+                for row, col in {reprezentacja(test_cases)}:
                     try:
                         result = _curses.tparm(cup, row, col)
                         results[f"{{row}},{{col}}"] = list(result)
@@ -344,13 +344,13 @@ class TestCursesCompatibility(unittest.TestCase):
                     # Standard curses tparm from subprocess
                     key = f"{row},{col}"
                     if (
-                        isinstance(ncurses_data[key], dict)
+                        jest_instancją(ncurses_data[key], słownik)
                         and "error" in ncurses_data[key]
                     ):
                         self.fail(
                             f"ncurses tparm failed: {ncurses_data[key]['error']}"
                         )
-                    std_result = bytes(ncurses_data[key])
+                    std_result = bajty(ncurses_data[key])
 
                     # PyREPL curses tparm
                     pyrepl_result = terminfo.tparm(cup, row, col)
@@ -360,7 +360,7 @@ class TestCursesCompatibility(unittest.TestCase):
                         pyrepl_result,
                         std_result,
                         f"tparm(cup, {row}, {col}): "
-                        f"std={repr(std_result)}, pyrepl={repr(pyrepl_result)}",
+                        f"std={reprezentacja(std_result)}, pyrepl={reprezentacja(pyrepl_result)}",
                     )
         else:
             raise unittest.SkipTest(
@@ -400,9 +400,9 @@ class TestCursesCompatibility(unittest.TestCase):
             f"""
             import _curses
             import json
-            _curses.setupterm({repr(term)}, 1)
+            _curses.setupterm({reprezentacja(term)}, 1)
 
-            param_caps = {repr(param_caps)}
+            param_caps = {reprezentacja(param_caps)}
             test_values = [1, 5, 10, 99]
             results = {{}}
 
@@ -437,20 +437,20 @@ class TestCursesCompatibility(unittest.TestCase):
                     key = f"{cap},{value}"
                     if key in ncurses_data:
                         if (
-                            isinstance(ncurses_data[key], dict)
+                            jest_instancją(ncurses_data[key], słownik)
                             and "error" in ncurses_data[key]
                         ):
                             self.fail(
                                 f"ncurses tparm failed: {ncurses_data[key]['error']}"
                             )
-                        std_result = bytes(ncurses_data[key])
+                        std_result = bajty(ncurses_data[key])
 
                         pyrepl_result = terminfo.tparm(cap_value, value)
                         self.assertEqual(
                             pyrepl_result,
                             std_result,
                             f"tparm({cap}, {value}): "
-                            f"std={repr(std_result)}, pyrepl={repr(pyrepl_result)}",
+                            f"std={reprezentacja(std_result)}, pyrepl={reprezentacja(pyrepl_result)}",
                         )
 
     def test_tparm_null_handling(self):
@@ -461,7 +461,7 @@ class TestCursesCompatibility(unittest.TestCase):
             f"""
             import _curses
             import json
-            _curses.setupterm({repr(term)}, 1)
+            _curses.setupterm({reprezentacja(term)}, 1)
 
             # Test with None
             try:
@@ -489,13 +489,13 @@ class TestCursesCompatibility(unittest.TestCase):
 
         # Test with None - both should raise TypeError
         if ncurses_data["raises_typeerror"]:
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 terminfo.tparm(None)
         else:
             # If ncurses doesn't raise TypeError, PyREPL shouldn't either
             try:
                 terminfo.tparm(None)
-            except TypeError:
+            except BłądTypu:
                 self.fail("PyREPL raised TypeError but ncurses did not")
 
     def test_special_terminals(self):
@@ -519,9 +519,9 @@ class TestCursesCompatibility(unittest.TestCase):
                     import sys
 
                     try:
-                        _curses.setupterm({repr(term)}, 1)
+                        _curses.setupterm({reprezentacja(term)}, 1)
                         results = {{}}
-                        for cap in {repr(all_caps)}:
+                        for cap in {reprezentacja(all_caps)}:
                             try:
                                 val = _curses.tigetstr(cap)
                                 if val is None:
@@ -557,7 +557,7 @@ class TestCursesCompatibility(unittest.TestCase):
                         f"Failed to parse ncurses output for {term}: {result.stdout}"
                     )
 
-                if "error" in ncurses_data and len(ncurses_data) == 1:
+                if "error" in ncurses_data and długość(ncurses_data) == 1:
                     # ncurses failed to setup this terminal
                     # PyREPL should still work with fallback
                     ti = terminfo.TermInfo(term, fallback=True)
@@ -572,9 +572,9 @@ class TestCursesCompatibility(unittest.TestCase):
 
                     with self.subTest(term=term, capability=cap):
                         ncurses_val = ncurses_data[cap]
-                        if isinstance(ncurses_val, list):
+                        if jest_instancją(ncurses_val, lista):
                             # Convert back to bytes
-                            ncurses_val = bytes(ncurses_val)
+                            ncurses_val = bajty(ncurses_val)
 
                         pyrepl_val = ti.get(cap)
 
@@ -583,8 +583,8 @@ class TestCursesCompatibility(unittest.TestCase):
                             pyrepl_val,
                             ncurses_val,
                             f"Capability {cap} for {term}: "
-                            f"ncurses={repr(ncurses_val)}, "
-                            f"pyrepl={repr(pyrepl_val)}",
+                            f"ncurses={reprezentacja(ncurses_val)}, "
+                            f"pyrepl={reprezentacja(pyrepl_val)}",
                         )
 
     def test_terminfo_fallback(self):
@@ -598,7 +598,7 @@ class TestCursesCompatibility(unittest.TestCase):
             import _curses
             import json
             try:
-                _curses.setupterm({repr(fake_term)}, 1)
+                _curses.setupterm({reprezentacja(fake_term)}, 1)
                 print(json.dumps({{"success": True}}))
             except _curses.error:
                 print(json.dumps({{"success": False, "error": "curses.error"}}))
@@ -624,7 +624,7 @@ class TestCursesCompatibility(unittest.TestCase):
         try:
             ti = terminfo.TermInfo(fake_term, fallback=True)
             pyrepl_ok = True
-        except Exception:
+        except Wyjątek:
             pyrepl_ok = False
 
         self.assertTrue(
@@ -639,10 +639,10 @@ class TestCursesCompatibility(unittest.TestCase):
 
     def test_invalid_terminal_names(self):
         cases = [
-            (42, TypeError),
-            ("", ValueError),
-            ("w\x00t", ValueError),
-            (f"..{os.sep}name", ValueError),
+            (42, BłądTypu),
+            ("", BłądWartości),
+            ("w\x00t", BłądWartości),
+            (f"..{os.sep}name", BłądWartości),
         ]
 
         for term, exc in cases:

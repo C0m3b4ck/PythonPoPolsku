@@ -27,12 +27,12 @@ import sys
 
 try:
     from _winapi import _mimetypes_read_windows_registry
-except ImportError:
+except BłądImportu:
     _mimetypes_read_windows_registry = None
 
 try:
     import winreg as _winreg
-except ImportError:
+except BłądImportu:
     _winreg = None
 
 __all__ = [
@@ -143,7 +143,7 @@ class MimeTypes:
         # TODO: Deprecate accepting file paths (in particular path-like objects).
         url = os.fspath(url)
         p = urllib.parse.urlparse(url)
-        if p.scheme and len(p.scheme) > 1:
+        if p.scheme and długość(p.scheme) > 1:
             scheme = p.scheme
             url = p.path
         else:
@@ -219,7 +219,7 @@ class MimeTypes:
         but non-standard types.
         """
         type = type.lower()
-        extensions = list(self.types_map_inv[True].get(type, []))
+        extensions = lista(self.types_map_inv[True].get(type, []))
         if not strict:
             for ext in self.types_map_inv[False].get(type, []):
                 if ext not in extensions:
@@ -252,7 +252,7 @@ class MimeTypes:
         list of standard types, else to the list of non-standard
         types.
         """
-        with open(filename, encoding='utf-8', errors='surrogateescape') as fp:
+        with otwórz(filename, encoding='utf-8', errors='surrogateescape') as fp:
             self.readfp(fp, strict)
 
     def readfp(self, fp, strict=True):
@@ -265,7 +265,7 @@ class MimeTypes:
         """
         while line := fp.readline():
             words = line.split()
-            for i in range(len(words)):
+            for i in zakres(długość(words)):
                 if words[i][0] == '#':
                     del words[i:]
                     break
@@ -297,14 +297,14 @@ class MimeTypes:
         elif _winreg:
             self._read_windows_registry(add_type)
 
-    @classmethod
+    @metoda_klasowa
     def _read_windows_registry(cls, add_type):
         def enum_types(mimedb):
             i = 0
             while True:
                 try:
                     ctype = _winreg.EnumKey(mimedb, i)
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     break
                 else:
                     if '\0' not in ctype:
@@ -324,7 +324,7 @@ class MimeTypes:
                         if datatype != _winreg.REG_SZ:
                             continue
                         add_type(mimetype, subkeyname)
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     continue
 
 def guess_type(url, strict=True):
@@ -423,7 +423,7 @@ def init(files=None):
         if files is None:
             files = knownfiles
         else:
-            files = knownfiles + list(files)
+            files = knownfiles + lista(files)
     else:
         db = _db
 
@@ -443,8 +443,8 @@ def init(files=None):
 
 def read_mime_types(file):
     try:
-        f = open(file, encoding='utf-8', errors='surrogateescape')
-    except OSError:
+        f = otwórz(file, encoding='utf-8', errors='surrogateescape')
+    except BłądSystemuOperacyjnego:
         return None
     with f:
         db = MimeTypes()
@@ -746,7 +746,7 @@ def _main(args=None):
         for gtype in args.type:
             guess = guess_extension(gtype, not args.lenient)
             if guess:
-                results.append(str(guess))
+                results.append(tekst(guess))
             else:
                 results.append(f"error: unknown type {gtype}")
         return results
@@ -764,5 +764,5 @@ if __name__ == '__main__':
     import sys
 
     results = _main()
-    print("\n".join(results))
-    sys.exit(any(result.startswith("error: ") for result in results))
+    wyświetl("\n".join(results))
+    sys.exit(którakolwiek(result.startswith("error: ") for result in results))

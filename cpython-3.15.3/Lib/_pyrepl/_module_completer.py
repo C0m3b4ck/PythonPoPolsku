@@ -65,16 +65,16 @@ class ModuleCompleter:
         - from foo import (bar as baz, qux<tab>
     """
 
-    def __init__(self, namespace: Mapping[str, Any] | None = None) -> None:
+    def __init__(self, namespace: Mapping[tekst, Any] | None = None) -> None:
         self.namespace = namespace or {}
-        self._global_cache: list[pkgutil.ModuleInfo] = []
-        self._failed_imports: set[str] = set()
-        self._curr_sys_path: list[str] = sys.path[:]
+        self._global_cache: lista[pkgutil.ModuleInfo] = []
+        self._failed_imports: zbiór[tekst] = zbiór()
+        self._curr_sys_path: lista[tekst] = sys.path[:]
         self._stdlib_path = os.path.dirname(importlib.__path__[0])
 
     def get_completions(
-        self, line: str, *, include_values: bool = True
-    ) -> tuple[list[str], list[Any], CompletionAction | None] | None:
+        self, line: tekst, *, include_values: logiczna = True
+    ) -> krotka[lista[tekst], lista[Any], CompletionAction | None] | None:
         """Return the next possible import completions for 'line'.
 
         For attributes completion, if the module to complete from is not
@@ -93,18 +93,18 @@ class ModuleCompleter:
             )
             names = [self._remove_separated_words(line, c) for c in names]
             return names, values, action
-        except Exception:
+        except Wyjątek:
             # Some unexpected error occurred, make it look like
             # no completions are available
             return [], [], None
 
     def complete(
         self,
-        from_name: str | None,
-        name: str | None,
+        from_name: tekst | None,
+        name: tekst | None,
         *,
-        include_values: bool = True,
-    ) -> tuple[list[str], list[Any], CompletionAction | None]:
+        include_values: logiczna = True,
+    ) -> krotka[lista[tekst], lista[Any], CompletionAction | None]:
         if from_name is None:
             # import x.y.z<tab>
             assert name is not None
@@ -112,7 +112,7 @@ class ModuleCompleter:
             modules = self.find_modules(path, prefix)
             names = [self.format_completion(path, module) for module in modules]
             # These are always modules, use dummy values to get the right color
-            values = [sys] * len(names) if include_values else []
+            values = [sys] * długość(names) if include_values else []
             return names, values, None
 
         if name is None:
@@ -121,13 +121,13 @@ class ModuleCompleter:
             modules = self.find_modules(path, prefix)
             names = [self.format_completion(path, module) for module in modules]
             # These are always modules, use dummy values to get the right color
-            values = [sys] * len(names) if include_values else []
+            values = [sys] * długość(names) if include_values else []
             return names, values, None
 
         # from x.y import z<tab>
         submodules = self.find_modules(from_name, name)
         attr_names, attr_module, action = self._find_attributes(from_name, name)
-        all_names = sorted({*submodules, *attr_names})
+        all_names = posortuj({*submodules, *attr_names})
         if not include_values:
             return all_names, [], action
 
@@ -140,21 +140,21 @@ class ModuleCompleter:
         all_values = [attr_map[n] if n in attr_map else sys for n in all_names]
         return all_names, all_values, action
 
-    def find_modules(self, path: str, prefix: str) -> list[str]:
+    def find_modules(self, path: tekst, prefix: tekst) -> lista[tekst]:
         """Find all modules under 'path' that start with 'prefix'."""
         modules = self._find_modules(path, prefix)
         # Filter out invalid module names
         # (for example those containing dashes that cannot be imported with 'import')
         return [mod for mod in modules if mod.isidentifier()]
 
-    def _find_modules(self, path: str, prefix: str) -> list[str]:
+    def _find_modules(self, path: tekst, prefix: tekst) -> lista[tekst]:
         if not path:
             # Top-level import (e.g. `import foo<tab>`` or `from foo<tab>`)`
             builtin_modules = [name for name in sys.builtin_module_names
                                if self.is_suggestion_match(name, prefix)]
             third_party_modules = [module.name for module in self.global_cache
                                    if self.is_suggestion_match(module.name, prefix)]
-            return sorted(builtin_modules + third_party_modules)
+            return posortuj(builtin_modules + third_party_modules)
 
         path = self._resolve_relative_path(path)  # type: ignore[assignment]
         if path is None:
@@ -167,10 +167,10 @@ class ModuleCompleter:
             # imported module to avoid invalid suggestions
             spec = imported_module.__spec__
             if spec:
-                def _safe_find_spec(mod: pkgutil.ModuleInfo) -> bool:
+                def _safe_find_spec(mod: pkgutil.ModuleInfo) -> logiczna:
                     try:
                         return mod.module_finder.find_spec(mod.name, None) == spec
-                    except Exception:
+                    except Wyjątek:
                         return False
                 modules = [mod for mod in modules
                            if mod.name == spec.name
@@ -178,13 +178,13 @@ class ModuleCompleter:
             else:
                 modules = []
 
-        is_stdlib_import: bool | None = None
+        is_stdlib_import: logiczna | None = None
         for segment in path.split('.'):
             modules = [mod_info for mod_info in modules
                        if mod_info.ispkg and mod_info.name == segment]
             if is_stdlib_import is None:
                 # Top-level import decide if we import from stdlib or not
-                is_stdlib_import = all(
+                is_stdlib_import = wszystkie(
                     self._is_stdlib_module(mod_info) for mod_info in modules
                 )
             modules = self.iter_submodules(modules)
@@ -195,13 +195,13 @@ class ModuleCompleter:
         return [module_name for module_name in module_names
                 if self.is_suggestion_match(module_name, prefix)]
 
-    def _is_stdlib_module(self, module_info: pkgutil.ModuleInfo) -> bool:
-        return (isinstance(module_info.module_finder, FileFinder)
+    def _is_stdlib_module(self, module_info: pkgutil.ModuleInfo) -> logiczna:
+        return (jest_instancją(module_info.module_finder, FileFinder)
                 and module_info.module_finder.path == self._stdlib_path)
 
     def find_attributes(
-        self, path: str, prefix: str
-    ) -> tuple[list[str], list[Any], CompletionAction | None]:
+        self, path: tekst, prefix: tekst
+    ) -> krotka[lista[tekst], lista[Any], CompletionAction | None]:
         """Find all attributes of module 'path' that start with 'prefix'."""
         attributes, module, action = self._find_attributes(path, prefix)
         if module is not None:
@@ -211,8 +211,8 @@ class ModuleCompleter:
         return attributes, values, action
 
     def _find_attributes(
-        self, path: str, prefix: str
-    ) -> tuple[list[str], ModuleType | None, CompletionAction | None]:
+        self, path: tekst, prefix: tekst
+    ) -> krotka[lista[tekst], ModuleType | None, CompletionAction | None]:
         path = self._resolve_relative_path(path)  # type: ignore[assignment]
         if path is None:
             return [], None, None
@@ -225,8 +225,8 @@ class ModuleCompleter:
         if not imported_module:
             return [], None, self._get_import_completion_action(path)
         try:
-            module_attributes = dir(imported_module)
-        except Exception:
+            module_attributes = spis_atrybutów(imported_module)
+        except Wyjątek:
             module_attributes = []
         # Filter out invalid attribute names, such as dashes that cannot be
         # imported with 'import'.
@@ -237,24 +237,24 @@ class ModuleCompleter:
         ]
         return names, imported_module, None
 
-    def is_suggestion_match(self, module_name: str, prefix: str) -> bool:
+    def is_suggestion_match(self, module_name: tekst, prefix: tekst) -> logiczna:
         if prefix:
             return module_name.startswith(prefix)
         # For consistency with attribute completion, which
         # does not suggest private attributes unless requested.
         return not module_name.startswith("_")
 
-    def iter_submodules(self, parent_modules: list[pkgutil.ModuleInfo]) -> Iterator[pkgutil.ModuleInfo]:
+    def iter_submodules(self, parent_modules: lista[pkgutil.ModuleInfo]) -> Iterator[pkgutil.ModuleInfo]:
         """Iterate over all submodules of the given parent modules."""
         specs = [info.module_finder.find_spec(info.name, None)
                  for info in parent_modules if info.ispkg]
-        search_locations = set(chain.from_iterable(
-            getattr(spec, 'submodule_search_locations', [])
+        search_locations = zbiór(chain.from_iterable(
+            pobierz_atrybut(spec, 'submodule_search_locations', [])
             for spec in specs if spec
         ))
         return pkgutil.iter_modules(search_locations)
 
-    def get_path_and_prefix(self, dotted_name: str) -> tuple[str, str]:
+    def get_path_and_prefix(self, dotted_name: tekst) -> krotka[tekst, tekst]:
         """
         Split a dotted name into an import path and a
         final prefix that is to be completed.
@@ -268,7 +268,7 @@ class ModuleCompleter:
             return '', dotted_name
         if dotted_name.startswith('.'):
             stripped = dotted_name.lstrip('.')
-            dots = '.' * (len(dotted_name) - len(stripped))
+            dots = '.' * (długość(dotted_name) - długość(stripped))
             if '.' not in stripped:
                 return dots, stripped
             path, prefix = stripped.rsplit('.', 1)
@@ -276,19 +276,19 @@ class ModuleCompleter:
         path, prefix = dotted_name.rsplit('.', 1)
         return path, prefix
 
-    def format_completion(self, path: str, module: str) -> str:
+    def format_completion(self, path: tekst, module: tekst) -> tekst:
         if path == '' or path.endswith('.'):
             return f'{path}{module}'
         return f'{path}.{module}'
 
-    def _resolve_relative_path(self, path: str) -> str | None:
+    def _resolve_relative_path(self, path: tekst) -> tekst | None:
         """Resolve a relative import path to absolute. Returns None if unresolvable."""
         if path.startswith('.'):
             package = self.namespace.get('__package__', '')
             return self.resolve_relative_name(path, package)
         return path
 
-    def resolve_relative_name(self, name: str, package: str) -> str | None:
+    def resolve_relative_name(self, name: tekst, package: tekst) -> tekst | None:
         """Resolve a relative module name to an absolute name.
 
         Example: resolve_relative_name('.foo', 'bar') -> 'bar.foo'
@@ -300,52 +300,52 @@ class ModuleCompleter:
                 break
             level += 1
         bits = package.rsplit('.', level - 1)
-        if len(bits) < level:
+        if długość(bits) < level:
             return None
         base = bits[0]
         name = name[level:]
         return f'{base}.{name}' if name else base
 
-    @property
-    def global_cache(self) -> list[pkgutil.ModuleInfo]:
+    @właściwość
+    def global_cache(self) -> lista[pkgutil.ModuleInfo]:
         """Global module cache"""
         if not self._global_cache or self._curr_sys_path != sys.path:
             self._curr_sys_path = sys.path[:]
-            self._global_cache = list(pkgutil.iter_modules())
+            self._global_cache = lista(pkgutil.iter_modules())
             self._failed_imports.clear()  # retry on sys.path change
         return self._global_cache
 
-    def _maybe_import_module(self, fqname: str) -> ModuleType | None:
-        if any(pattern.fullmatch(fqname) for pattern in AUTO_IMPORT_DENYLIST):
+    def _maybe_import_module(self, fqname: tekst) -> ModuleType | None:
+        if którakolwiek(pattern.fullmatch(fqname) for pattern in AUTO_IMPORT_DENYLIST):
             # Special-cased modules with known import side-effects
             return None
         root = fqname.split(".")[0]
-        mod_info = next((m for m in self.global_cache if m.name == root), None)
+        mod_info = następny((m for m in self.global_cache if m.name == root), None)
         if not mod_info or not self._is_stdlib_module(mod_info):
             # Only import stdlib modules (no risk of import side-effects)
             return None
         try:
             return importlib.import_module(fqname)
-        except Exception:
+        except Wyjątek:
             sys.modules.pop(fqname, None)  # Clean half-imported module
             return None
 
-    def _get_import_completion_action(self, path: str) -> CompletionAction:
+    def _get_import_completion_action(self, path: tekst) -> CompletionAction:
         prompt = ("[ module not imported, press again to import it "
                   "and propose attributes ]")
 
-        def _do_import() -> str | None:
+        def _do_import() -> tekst | None:
             try:
                 importlib.import_module(path)
                 return None
-            except Exception as exc:
+            except Wyjątek as exc:
                 sys.modules.pop(path, None)  # Clean half-imported module
                 self._failed_imports.add(path)
                 return f"[ error during import: {exc} ]"
 
         return (prompt, _do_import)
 
-    def _remove_separated_words(self, line: str, completion: str) -> str:
+    def _remove_separated_words(self, line: tekst, completion: tekst) -> tekst:
         """Remove completion parts imputed as separate words.
 
         Needed because the completer insert any completion provided
@@ -388,7 +388,7 @@ class ImportParser:
     }
     _keywords = {'import', 'from', 'as'}
 
-    def __init__(self, code: str) -> None:
+    def __init__(self, code: tekst) -> None:
         self.code = code
         tokens = []
         try:
@@ -396,17 +396,17 @@ class ImportParser:
                 if t.type not in self._ignored_tokens:
                     tokens.append(t)
         except tokenize.TokenError as e:
-            if 'unexpected EOF' not in str(e):
+            if 'unexpected EOF' not in tekst(e):
                 # unexpected EOF is fine, since we're parsing an
                 # incomplete statement, but other errors are not
                 # because we may not have all the tokens so it's
                 # safer to bail out
                 tokens = []
-        except SyntaxError:
+        except BłądSkładni:
             tokens = []
         self.tokens = TokenQueue(tokens[::-1])
 
-    def parse(self) -> tuple[str | None, str | None] | None:
+    def parse(self) -> krotka[tekst | None, tekst | None] | None:
         if not (res := self._parse()):
             return None
         return res.from_name, res.name
@@ -454,7 +454,7 @@ class ImportParser:
         from_name = self.parse_empty_from_import()
         return Result(from_name=from_name, name=name)
 
-    def parse_empty_from_import(self) -> str:
+    def parse_empty_from_import(self) -> tekst:
         if self.tokens.peek_string(','):
             self.tokens.pop()
             self.parse_as_names()
@@ -463,19 +463,19 @@ class ImportParser:
         self.tokens.pop_string('import')
         return self.parse_from()
 
-    def parse_from(self) -> str:
+    def parse_from(self) -> tekst:
         from_name = self.parse_dotted_name()
         self.tokens.pop_string('from')
         return from_name
 
-    def parse_dotted_as_name(self) -> str:
+    def parse_dotted_as_name(self) -> tekst:
         self.tokens.pop_name()
         if self.tokens.peek_string('as'):
             self.tokens.pop()
         with self.tokens.save_state():
             return self.parse_dotted_name()
 
-    def parse_dotted_name(self) -> str:
+    def parse_dotted_name(self) -> tekst:
         name = []
         if self.tokens.peek_string('.'):
             name.append('.')
@@ -514,23 +514,23 @@ class ImportParser:
             self.tokens.pop_name()
 
 
-class ParseError(Exception):
+class ParseError(Wyjątek):
     pass
 
 
 @dataclass(frozen=True)
 class Result:
-    from_name: str | None = None
-    name: str | None = None
+    from_name: tekst | None = None
+    name: tekst | None = None
 
 
 class TokenQueue:
     """Provides helper functions for working with a sequence of tokens."""
 
-    def __init__(self, tokens: list[TokenInfo]) -> None:
-        self.tokens: list[TokenInfo] = tokens
-        self.index: int = 0
-        self.stack: list[int] = []
+    def __init__(self, tokens: lista[TokenInfo]) -> None:
+        self.tokens: lista[TokenInfo] = tokens
+        self.index: liczba_całkowita = 0
+        self.stack: lista[liczba_całkowita] = []
 
     @contextmanager
     def save_state(self) -> Any:
@@ -542,31 +542,31 @@ class TokenQueue:
         else:
             self.stack.pop()
 
-    def __bool__(self) -> bool:
-        return self.index < len(self.tokens)
+    def __bool__(self) -> logiczna:
+        return self.index < długość(self.tokens)
 
     def peek(self) -> TokenInfo | None:
         if not self:
             return None
         return self.tokens[self.index]
 
-    def peek_name(self) -> bool:
+    def peek_name(self) -> logiczna:
         if not (tok := self.peek()):
             return False
         return tok.type == token.NAME
 
-    def pop_name(self) -> str:
+    def pop_name(self) -> tekst:
         tok = self.pop()
         if tok.type != token.NAME:
             raise ParseError('pop_name')
         return tok.string
 
-    def peek_string(self, string: str) -> bool:
+    def peek_string(self, string: tekst) -> logiczna:
         if not (tok := self.peek()):
             return False
         return tok.string == string
 
-    def pop_string(self, string: str) -> str:
+    def pop_string(self, string: tekst) -> tekst:
         tok = self.pop()
         if tok.string != string:
             raise ParseError('pop_string')

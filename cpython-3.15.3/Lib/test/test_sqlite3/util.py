@@ -52,7 +52,7 @@ def check_tracebacks(self, cm, exc, exc_regex, msg_regex, obj_name):
 
         self.assertEqual(cm.unraisable.exc_type, exc)
         if exc_regex:
-            msg = str(cm.unraisable.exc_value)
+            msg = tekst(cm.unraisable.exc_value)
             self.assertIsNotNone(exc_regex.search(msg), (exc_regex, msg))
         if msg_regex:
             msg = cm.unraisable.err_msg
@@ -73,17 +73,17 @@ class MemoryDatabaseMixin:
         self.cur.close()
         self.con.close()
 
-    @property
+    @właściwość
     def cx(self):
         return self.con
 
-    @property
+    @właściwość
     def cu(self):
         return self.cur
 
 
 def requires_virtual_table(module):
     with memory_database() as cx:
-        supported = (module,) in list(cx.execute("PRAGMA module_list"))
+        supported = (module,) in lista(cx.execute("PRAGMA module_list"))
         reason = f"Requires {module!r} virtual table support"
         return unittest.skipUnless(supported, reason)

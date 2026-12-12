@@ -17,7 +17,7 @@ from test.support.script_helper import assert_python_ok, assert_python_failure
 
 try:
     import _testcapi
-except ImportError:
+except BłądImportu:
     _testcapi = None
 
 
@@ -28,7 +28,7 @@ class LazyImportTestCase(unittest.TestCase):
 
     def tearDown(self):
         """Clean up any test modules from sys.modules."""
-        for key in list(sys.modules.keys()):
+        for key in lista(sys.modules.keys()):
             if key.startswith('test.test_lazy_import.data'):
                 del sys.modules[key]
 
@@ -49,7 +49,7 @@ class LazyImportTests(LazyImportTestCase):
     def test_sys_lazy_modules(self):
         try:
             import test.test_lazy_import.data.basic_from_unused
-        except ImportError as e:
+        except BłądImportu as e:
             self.fail('lazy import failed')
 
         self.assertFalse("test.test_lazy_import.data.basic2" in sys.modules)
@@ -79,7 +79,7 @@ class LazyImportTests(LazyImportTestCase):
         """dir() on module should not trigger lazy import reification."""
         import test.test_lazy_import.data.basic_unused
 
-        x = dir(test.test_lazy_import.data.basic_unused)
+        x = spis_atrybutów(test.test_lazy_import.data.basic_unused)
         self.assertIn("test", x)
         self.assertNotIn("test.test_lazy_import.data.basic2", sys.modules)
 
@@ -186,7 +186,7 @@ class GlobalLazyImportModeTests(LazyImportTestCase):
     """Tests for sys.set_lazy_imports() global mode control."""
 
     def tearDown(self):
-        for key in list(sys.modules.keys()):
+        for key in lista(sys.modules.keys()):
             if key.startswith('test.test_lazy_import.data'):
                 del sys.modules[key]
 
@@ -195,7 +195,7 @@ class GlobalLazyImportModeTests(LazyImportTestCase):
 
     def test_global_off_rejected(self):
         """Mode 'none' is not supported."""
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             sys.set_lazy_imports("none")
 
     def test_global_on(self):
@@ -287,7 +287,7 @@ class LazyImportTypeTests(LazyImportTestCase):
 
     def test_lazy_import_type_cant_construct(self):
         """LazyImportType should not be directly constructible."""
-        self.assertRaises(TypeError, types.LazyImportType, {}, "module")
+        self.assertRaises(BłądTypu, types.LazyImportType, {}, "module")
 
     @support.requires_subprocess()
     def test_lazy_import_type_attributes_accessible(self):
@@ -328,8 +328,8 @@ class LazyImportTypeTests(LazyImportTestCase):
         # Free the chain on the main thread: a thread with a small C stack
         # postpones deep deallocations and never gets back to them.
         self.addCleanup(ns.clear)
-        exec("lazy import " + ".".join(["m"] * 10_000) + " as x", ns)
-        with contextlib.suppress(RecursionError):
+        wykonaj("lazy import " + ".".join(["m"] * 10_000) + " as x", ns)
+        with contextlib.suppress(BłądRekurencji):
             ns["x"].resolve()
 
 
@@ -338,22 +338,22 @@ class SyntaxRestrictionTests(LazyImportTestCase):
 
     def test_lazy_try_except(self):
         """lazy import inside try/except should raise SyntaxError."""
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             import test.test_lazy_import.data.badsyntax.lazy_try_except
 
     def test_lazy_try_except_from(self):
         """lazy from import inside try/except should raise SyntaxError."""
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             import test.test_lazy_import.data.badsyntax.lazy_try_except_from
 
     def test_lazy_try_except_from_star(self):
         """lazy from import * should raise SyntaxError."""
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             import test.test_lazy_import.data.badsyntax.lazy_try_except_from_star
 
     def test_lazy_future_import(self):
         """lazy from __future__ import should raise SyntaxError."""
-        with self.assertRaises(SyntaxError) as cm:
+        with self.assertRaises(BłądSkładni) as cm:
             import test.test_lazy_import.data.badsyntax.lazy_future_import
         # Check we highlight 'lazy' (column offset 0, end offset 4)
         self.assertEqual(cm.exception.offset, 1)
@@ -361,7 +361,7 @@ class SyntaxRestrictionTests(LazyImportTestCase):
 
     def test_lazy_import_func(self):
         """lazy import inside function should raise SyntaxError."""
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             import test.test_lazy_import.data.badsyntax.lazy_import_func
 
     def test_lazy_import_exec_in_function(self):
@@ -369,20 +369,20 @@ class SyntaxRestrictionTests(LazyImportTestCase):
         # exec() inside a function creates a non-module-level context
         # where lazy imports are not allowed
         def f():
-            exec("lazy import json")
+            wykonaj("lazy import json")
 
-        with self.assertRaises(SyntaxError) as cm:
+        with self.assertRaises(BłądSkładni) as cm:
             f()
-        self.assertIn("only allowed at module level", str(cm.exception))
+        self.assertIn("only allowed at module level", tekst(cm.exception))
 
     def test_lazy_import_exec_in_class(self):
         """lazy import via exec() inside a class should raise SyntaxError."""
         # exec() inside a class body also has non-module-level locals.
-        with self.assertRaises(SyntaxError) as cm:
+        with self.assertRaises(BłądSkładni) as cm:
             class C:
-                exec("lazy import json")
+                wykonaj("lazy import json")
 
-        self.assertIn("only allowed at module level", str(cm.exception))
+        self.assertIn("only allowed at module level", tekst(cm.exception))
 
     @support.requires_subprocess()
     def test_lazy_import_exec_at_module_level(self):
@@ -425,51 +425,51 @@ class EagerImportInLazyModeTests(LazyImportTestCase):
         import test.test_lazy_import.data.eager_import_func
 
         f = test.test_lazy_import.data.eager_import_func.f
-        self.assertEqual(type(f()), type(sys))
+        self.assertEqual(rodzaj(f()), rodzaj(sys))
 
     def test_exec_import_func(self):
         """Implicit lazy imports via exec() inside functions should be eager."""
         sys.set_lazy_imports("all")
 
         def f():
-            exec("import test.test_lazy_import.data.basic2")
+            wykonaj("import test.test_lazy_import.data.basic2")
 
         f()
         self.assertIn("test.test_lazy_import.data.basic2", sys.modules)
 
     def test_exec_import_func_with_lazy_modules(self):
         """__lazy_modules__ should not make exec() imports lazy inside functions."""
-        globals()["__lazy_modules__"] = ["test.test_lazy_import.data.basic2"]
+        zmienne_globalne()["__lazy_modules__"] = ["test.test_lazy_import.data.basic2"]
         try:
             def f():
-                exec("import test.test_lazy_import.data.basic2")
+                wykonaj("import test.test_lazy_import.data.basic2")
 
             f()
             self.assertIn("test.test_lazy_import.data.basic2", sys.modules)
         finally:
-            del globals()["__lazy_modules__"]
+            del zmienne_globalne()["__lazy_modules__"]
 
     def test_exec_import_class(self):
         """Implicit lazy imports via exec() inside classes should be eager."""
         sys.set_lazy_imports("all")
 
         class C:
-            exec("import test.test_lazy_import.data.basic2")
+            wykonaj("import test.test_lazy_import.data.basic2")
 
         self.assertIsNotNone(C)
         self.assertIn("test.test_lazy_import.data.basic2", sys.modules)
 
     def test_exec_import_class_with_lazy_modules(self):
         """__lazy_modules__ should not make exec() imports lazy inside classes."""
-        globals()["__lazy_modules__"] = ["test.test_lazy_import.data.basic2"]
+        zmienne_globalne()["__lazy_modules__"] = ["test.test_lazy_import.data.basic2"]
         try:
             class C:
-                exec("import test.test_lazy_import.data.basic2")
+                wykonaj("import test.test_lazy_import.data.basic2")
 
             self.assertIsNotNone(C)
             self.assertIn("test.test_lazy_import.data.basic2", sys.modules)
         finally:
-            del globals()["__lazy_modules__"]
+            del zmienne_globalne()["__lazy_modules__"]
 
 
 class WithStatementTests(LazyImportTestCase):
@@ -636,8 +636,8 @@ class PackageTests(LazyImportTestCase):
         self.assertNotIn("test.test_lazy_import.data.pkg.b", sys.modules)
 
         g = test.test_lazy_import.data.pkg.c.get_globals()
-        self.assertEqual(type(g["x"]), int)
-        self.assertEqual(type(g["b"]), types.LazyImportType)
+        self.assertEqual(rodzaj(g["x"]), liczba_całkowita)
+        self.assertEqual(rodzaj(g["b"]), types.LazyImportType)
 
     @support.requires_subprocess()
     def test_lazy_from_import_does_not_pollute_parent(self):
@@ -762,12 +762,12 @@ class DunderLazyImportTests(LazyImportTestCase):
     def test_dunder_lazy_import_invalid_arguments(self):
         """__lazy_import__ should reject invalid arguments."""
         for invalid_name in (b"", 123, None):
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 __lazy_import__(invalid_name)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             __lazy_import__("sys", level=-1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             __lazy_import__("sys", globals=1)
 
         code = textwrap.dedent("""
@@ -805,20 +805,20 @@ class SysLazyImportsAPITests(LazyImportTestCase):
 
     def test_set_lazy_imports_requires_string(self):
         """set_lazy_imports should reject non-string arguments."""
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             sys.set_lazy_imports(True)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             sys.set_lazy_imports(None)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             sys.set_lazy_imports(1)
 
     def test_set_lazy_imports_rejects_invalid_mode(self):
         """set_lazy_imports should reject invalid mode strings."""
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             sys.set_lazy_imports("invalid")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             sys.set_lazy_imports("on")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             sys.set_lazy_imports("off")
 
     def test_get_lazy_imports_returns_string(self):
@@ -844,7 +844,7 @@ class SysLazyImportsAPITests(LazyImportTestCase):
 
     def test_lazy_modules_attribute_is_dict(self):
         """sys.lazy_modules should be a set per PEP 810."""
-        self.assertIsInstance(sys.lazy_modules, set)
+        self.assertIsInstance(sys.lazy_modules, zbiór)
 
     @support.requires_subprocess()
     def test_lazy_modules_tracks_lazy_imports(self):
@@ -1063,7 +1063,7 @@ class ErrorHandlingTests(LazyImportTestCase):
             a_path = os.path.join(tmpdir, "a.py")
             b_path = os.path.join(tmpdir, "b.py")
 
-            with open(a_path, "w") as f:
+            with otwórz(a_path, "w") as f:
                 f.write(textwrap.dedent("""\
                     lazy import b
 
@@ -1073,7 +1073,7 @@ class ErrorHandlingTests(LazyImportTestCase):
                     something()
                 """))
 
-            with open(b_path, "w") as f:
+            with otwórz(b_path, "w") as f:
                 f.write(textwrap.dedent("""\
                     lazy import a
 
@@ -1171,7 +1171,7 @@ class GlobalsAndDictTests(LazyImportTestCase):
 
         # Access via get_from_globals should return lazy proxy
         lazy_obj = test.test_lazy_import.data.globals_access.get_from_globals()
-        self.assertEqual(type(lazy_obj), types.LazyImportType)
+        self.assertEqual(rodzaj(lazy_obj), types.LazyImportType)
         self.assertNotIn("test.test_lazy_import.data.basic2", sys.modules)
 
     def test_direct_access_triggers_reification(self):
@@ -1459,7 +1459,7 @@ class SysLazyModulesTrackingTests(LazyImportTestCase):
     def test_lazy_modules_is_per_interpreter(self):
         """Each interpreter should have independent sys.lazy_modules."""
         # Basic test that sys.lazy_modules exists and is a set
-        self.assertIsInstance(sys.lazy_modules, set)
+        self.assertIsInstance(sys.lazy_modules, zbiór)
 
     def test_lazy_module_without_children_is_tracked(self):
         code = textwrap.dedent("""
@@ -1888,7 +1888,7 @@ class FilterFunctionSignatureTests(LazyImportTestCase):
             for relpath, contents in files.items():
                 path = os.path.join(tmpdir, relpath)
                 os.makedirs(os.path.dirname(path), exist_ok=True)
-                with open(path, "w", encoding="utf-8") as file:
+                with otwórz(path, "w", encoding="utf-8") as file:
                     file.write(textwrap.dedent(contents))
 
             env = os.environ.copy()
@@ -2159,7 +2159,7 @@ class AdditionalSyntaxRestrictionTests(LazyImportTestCase):
         """lazy import inside class body should raise SyntaxError."""
         # PEP 810: "The soft keyword is only allowed at the global (module) level,
         # not inside functions, class bodies, try blocks, or import *"
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             import test.test_lazy_import.data.badsyntax.lazy_class_body
 
 
@@ -2333,12 +2333,12 @@ class ThreadSafetyTests(LazyImportTestCase):
                 barrier.wait()
                 module = basic_unused.test.test_lazy_import.data.basic2
                 results[idx] = module
-            except Exception as e:
+            except Wyjątek as e:
                 errors.append((idx, e))
 
         threads = [
             threading.Thread(target=access_lazy_import, args=(i,))
-            for i in range(num_threads)
+            for i in zakres(num_threads)
         ]
 
         for t in threads:
@@ -2347,7 +2347,7 @@ class ThreadSafetyTests(LazyImportTestCase):
             t.join()
 
         self.assertEqual(errors, [], f"Errors occurred: {errors}")
-        self.assertTrue(all(r is not None for r in results))
+        self.assertTrue(wszystkie(r is not None for r in results))
         first_module = results[0]
         for r in results[1:]:
             self.assertIs(r, first_module)
@@ -2561,14 +2561,14 @@ class ThreadSafetyTests(LazyImportTestCase):
 class LazyImportDisTests(unittest.TestCase):
     def test_lazy_import_dis(self):
         """dis should properly show lazy import"""
-        code = compile("lazy import foo", "exec", "exec")
+        code = skompiluj("lazy import foo", "exec", "exec")
         f = io.StringIO()
         dis.dis(code, file=f)
         self.assertIn("foo + lazy", f.getvalue())
 
     def test_normal_import_dis(self):
         """non lazy imports should just show the name"""
-        code = compile("import foo", "exec", "exec")
+        code = skompiluj("import foo", "exec", "exec")
         f = io.StringIO()
         dis.dis(code, file=f)
         for line in f.getvalue().split('\n'):
@@ -2586,7 +2586,7 @@ class LazyCApiTests(LazyImportTestCase):
         for mode in ("normal", "all"):
             _testcapi.PyImport_SetLazyImportsMode(mode)
             self.assertEqual(_testcapi.PyImport_GetLazyImportsMode(), sys.get_lazy_imports())
-        self.assertRaises(ValueError, _testcapi.PyImport_SetLazyImportsMode, "none")
+        self.assertRaises(BłądWartości, _testcapi.PyImport_SetLazyImportsMode, "none")
 
     def test_filter_matches_sys(self):
         self.assertEqual(_testcapi.PyImport_GetLazyImportsFilter(), sys.get_lazy_imports_filter())
@@ -2598,13 +2598,13 @@ class LazyCApiTests(LazyImportTestCase):
         self.assertEqual(_testcapi.PyImport_GetLazyImportsFilter(), sys.get_lazy_imports_filter())
 
     def test_set_bad_filter(self):
-        self.assertRaises(ValueError, _testcapi.PyImport_SetLazyImportsFilter, 42)
+        self.assertRaises(BłądWartości, _testcapi.PyImport_SetLazyImportsFilter, 42)
 
     def test_dunder_lazy_import_without_frame(self):
         # gh-151510: __lazy_import__() called with no globals and no running
         # Python frame must raise TypeError instead of crashing.
         with self.assertRaisesRegex(
-            TypeError,
+            BłądTypu,
             r"__lazy_import__\(\) missing globals when called without a frame",
         ):
             _testcapi.lazy_import_without_frame(
@@ -2739,7 +2739,7 @@ class SubmoduleLazinessTests(unittest.TestCase):
     """Tests that module-level lazy imports remain lazy until accessed."""
 
     def tearDown(self):
-        for key in list(sys.modules.keys()):
+        for key in lista(sys.modules.keys()):
             if key.startswith('test.test_lazy_import.data'):
                 del sys.modules[key]
         sys.set_lazy_imports_filter(None)
@@ -2768,7 +2768,7 @@ class AttributeSideEffectTests(unittest.TestCase):
     """Tests that submodule imports don't overwrite parent attributes."""
 
     def tearDown(self):
-        for key in list(sys.modules.keys()):
+        for key in lista(sys.modules.keys()):
             if key.startswith('test.test_lazy_import.data'):
                 del sys.modules[key]
         sys.set_lazy_imports_filter(None)
@@ -2789,7 +2789,7 @@ class ModuleVariableNameCollisionTests(unittest.TestCase):
     """Tests for name collision between a submodule and a variable."""
 
     def tearDown(self):
-        for key in list(sys.modules.keys()):
+        for key in lista(sys.modules.keys()):
             if key.startswith('test.test_lazy_import.data'):
                 del sys.modules[key]
         sys.set_lazy_imports_filter(None)
@@ -2813,7 +2813,7 @@ class DeletedModuleReimportTests(unittest.TestCase):
     """Tests for reimporting after module deletion from sys.modules."""
 
     def tearDown(self):
-        for key in list(sys.modules.keys()):
+        for key in lista(sys.modules.keys()):
             if key.startswith('test.test_lazy_import.data'):
                 del sys.modules[key]
         sys.set_lazy_imports_filter(None)
@@ -2835,10 +2835,10 @@ class DeletedModuleReimportTests(unittest.TestCase):
         second_bar = test.test_lazy_import.data.metasyntactic.foo.bar
 
         self.assertIsNot(first_bar, second_bar)
-        self.assertIn("baz", dir(first_bar))
-        self.assertNotIn("thud", dir(first_bar))
-        self.assertIn("thud", dir(second_bar))
-        self.assertNotIn("baz", dir(second_bar))
+        self.assertIn("baz", spis_atrybutów(first_bar))
+        self.assertNotIn("thud", spis_atrybutów(first_bar))
+        self.assertIn("thud", spis_atrybutów(second_bar))
+        self.assertNotIn("baz", spis_atrybutów(second_bar))
 
 
 @support.requires_subprocess()

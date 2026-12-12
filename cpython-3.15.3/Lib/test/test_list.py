@@ -8,19 +8,19 @@ import pickle
 import unittest
 
 class ListTest(list_tests.CommonTest):
-    type2test = list
+    type2test = lista
 
     def test_basic(self):
-        self.assertEqual(list([]), [])
+        self.assertEqual(lista([]), [])
         l0_3 = [0, 1, 2, 3]
-        l0_3_bis = list(l0_3)
+        l0_3_bis = lista(l0_3)
         self.assertEqual(l0_3, l0_3_bis)
         self.assertTrue(l0_3 is not l0_3_bis)
-        self.assertEqual(list(()), [])
-        self.assertEqual(list((0, 1, 2, 3)), [0, 1, 2, 3])
-        self.assertEqual(list(''), [])
-        self.assertEqual(list('spam'), ['s', 'p', 'a', 'm'])
-        self.assertEqual(list(x for x in range(10) if x % 2),
+        self.assertEqual(lista(()), [])
+        self.assertEqual(lista((0, 1, 2, 3)), [0, 1, 2, 3])
+        self.assertEqual(lista(''), [])
+        self.assertEqual(lista('spam'), ['s', 'p', 'a', 'm'])
+        self.assertEqual(lista(x for x in zakres(10) if x % 2),
                          [1, 3, 5, 7, 9])
 
         if sys.maxsize == 0x7fffffff:
@@ -38,7 +38,7 @@ class ListTest(list_tests.CommonTest):
             # thread for the details:
 
             #     http://sources.redhat.com/ml/newlib/2002/msg00369.html
-            self.assertRaises(MemoryError, list, range(sys.maxsize // 2))
+            self.assertRaises(BłądPamięci, lista, zakres(sys.maxsize // 2))
 
         # This code used to segfault in Py2.4a3
         x = []
@@ -46,39 +46,39 @@ class ListTest(list_tests.CommonTest):
         self.assertEqual(x, [])
 
     def test_keyword_args(self):
-        with self.assertRaisesRegex(TypeError, 'keyword argument'):
-            list(sequence=[])
+        with self.assertRaisesRegex(BłądTypu, 'keyword argument'):
+            lista(sequence=[])
 
     def test_keywords_in_subclass(self):
-        class subclass(list):
+        class subclass(lista):
             pass
         u = subclass([1, 2])
-        self.assertIs(type(u), subclass)
-        self.assertEqual(list(u), [1, 2])
-        with self.assertRaises(TypeError):
+        self.assertIs(rodzaj(u), subclass)
+        self.assertEqual(lista(u), [1, 2])
+        with self.assertRaises(BłądTypu):
             subclass(sequence=())
 
-        class subclass_with_init(list):
+        class subclass_with_init(lista):
             def __init__(self, seq, newarg=None):
-                super().__init__(seq)
+                nadklasa().__init__(seq)
                 self.newarg = newarg
         u = subclass_with_init([1, 2], newarg=3)
-        self.assertIs(type(u), subclass_with_init)
-        self.assertEqual(list(u), [1, 2])
+        self.assertIs(rodzaj(u), subclass_with_init)
+        self.assertEqual(lista(u), [1, 2])
         self.assertEqual(u.newarg, 3)
 
-        class subclass_with_new(list):
+        class subclass_with_new(lista):
             def __new__(cls, seq, newarg=None):
-                self = super().__new__(cls, seq)
+                self = nadklasa().__new__(cls, seq)
                 self.newarg = newarg
                 return self
         u = subclass_with_new([1, 2], newarg=3)
-        self.assertIs(type(u), subclass_with_new)
-        self.assertEqual(list(u), [1, 2])
+        self.assertIs(rodzaj(u), subclass_with_new)
+        self.assertEqual(lista(u), [1, 2])
         self.assertEqual(u.newarg, 3)
 
     def test_truth(self):
-        super().test_truth()
+        nadklasa().test_truth()
         self.assertTrue(not [])
         self.assertTrue([42])
 
@@ -86,18 +86,18 @@ class ListTest(list_tests.CommonTest):
         self.assertTrue([] is not [])
 
     def test_len(self):
-        super().test_len()
-        self.assertEqual(len([]), 0)
-        self.assertEqual(len([0]), 1)
-        self.assertEqual(len([0, 1, 2]), 3)
+        nadklasa().test_len()
+        self.assertEqual(długość([]), 0)
+        self.assertEqual(długość([0]), 1)
+        self.assertEqual(długość([0, 1, 2]), 3)
 
     def test_overflow(self):
         lst = [4, 5, 6, 7]
-        n = int((sys.maxsize*2+2) // len(lst))
+        n = liczba_całkowita((sys.maxsize*2+2) // długość(lst))
         def mul(a, b): return a * b
         def imul(a, b): a *= b
-        self.assertRaises((MemoryError, OverflowError), mul, lst, n)
-        self.assertRaises((MemoryError, OverflowError), imul, lst, n)
+        self.assertRaises((BłądPamięci, BłądPrzepełnienia), mul, lst, n)
+        self.assertRaises((BłądPamięci, BłądPrzepełnienia), imul, lst, n)
 
     def test_empty_slice(self):
         x = []
@@ -109,32 +109,32 @@ class ListTest(list_tests.CommonTest):
         # check in list_resize()
         lst = [0] * 65
         del lst[1:]
-        self.assertEqual(len(lst), 1)
+        self.assertEqual(długość(lst), 1)
 
         size = sys.maxsize
-        with self.assertRaises((MemoryError, OverflowError)):
+        with self.assertRaises((BłądPamięci, BłądPrzepełnienia)):
             lst * size
-        with self.assertRaises((MemoryError, OverflowError)):
+        with self.assertRaises((BłądPamięci, BłądPrzepełnienia)):
             lst *= size
 
     def test_repr_mutate(self):
         class Obj:
-            @staticmethod
+            @metoda_statyczna
             def __repr__():
                 try:
                     mylist.pop()
-                except IndexError:
+                except BłądIndeksu:
                     pass
                 return 'obj'
 
-        mylist = [Obj() for _ in range(5)]
-        self.assertEqual(repr(mylist), '[obj, obj, obj]')
+        mylist = [Obj() for _ in zakres(5)]
+        self.assertEqual(reprezentacja(mylist), '[obj, obj, obj]')
 
     def test_repr_large(self):
         # Check the repr of large list objects
         def check(n):
             l = [0] * n
-            s = repr(l)
+            s = reprezentacja(l)
             self.assertEqual(s,
                 '[' + ', '.join(['0'] * n) + ']')
         check(10)       # check our checking code
@@ -143,74 +143,74 @@ class ListTest(list_tests.CommonTest):
     def test_iterator_pickle(self):
         orig = self.type2test([4, 5, 6, 7])
         data = [10, 11, 12, 13, 14, 15]
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             # initial iterator
-            itorig = iter(orig)
+            itorig = iterator(orig)
             d = pickle.dumps((itorig, orig), proto)
             it, a = pickle.loads(d)
             a[:] = data
-            self.assertEqual(type(it), type(itorig))
-            self.assertEqual(list(it), data)
+            self.assertEqual(rodzaj(it), rodzaj(itorig))
+            self.assertEqual(lista(it), data)
 
             # running iterator
-            next(itorig)
+            następny(itorig)
             d = pickle.dumps((itorig, orig), proto)
             it, a = pickle.loads(d)
             a[:] = data
-            self.assertEqual(type(it), type(itorig))
-            self.assertEqual(list(it), data[1:])
+            self.assertEqual(rodzaj(it), rodzaj(itorig))
+            self.assertEqual(lista(it), data[1:])
 
             # empty iterator
-            for i in range(1, len(orig)):
-                next(itorig)
+            for i in zakres(1, długość(orig)):
+                następny(itorig)
             d = pickle.dumps((itorig, orig), proto)
             it, a = pickle.loads(d)
             a[:] = data
-            self.assertEqual(type(it), type(itorig))
-            self.assertEqual(list(it), data[len(orig):])
+            self.assertEqual(rodzaj(it), rodzaj(itorig))
+            self.assertEqual(lista(it), data[długość(orig):])
 
             # exhausted iterator
-            self.assertRaises(StopIteration, next, itorig)
+            self.assertRaises(ZatrzymanieIteracji, następny, itorig)
             d = pickle.dumps((itorig, orig), proto)
             it, a = pickle.loads(d)
             a[:] = data
-            self.assertEqual(list(it), [])
+            self.assertEqual(lista(it), [])
 
     def test_reversed_pickle(self):
         orig = self.type2test([4, 5, 6, 7])
         data = [10, 11, 12, 13, 14, 15]
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             # initial iterator
-            itorig = reversed(orig)
+            itorig = odwróć(orig)
             d = pickle.dumps((itorig, orig), proto)
             it, a = pickle.loads(d)
             a[:] = data
-            self.assertEqual(type(it), type(itorig))
-            self.assertEqual(list(it), data[len(orig)-1::-1])
+            self.assertEqual(rodzaj(it), rodzaj(itorig))
+            self.assertEqual(lista(it), data[długość(orig)-1::-1])
 
             # running iterator
-            next(itorig)
+            następny(itorig)
             d = pickle.dumps((itorig, orig), proto)
             it, a = pickle.loads(d)
             a[:] = data
-            self.assertEqual(type(it), type(itorig))
-            self.assertEqual(list(it), data[len(orig)-2::-1])
+            self.assertEqual(rodzaj(it), rodzaj(itorig))
+            self.assertEqual(lista(it), data[długość(orig)-2::-1])
 
             # empty iterator
-            for i in range(1, len(orig)):
-                next(itorig)
+            for i in zakres(1, długość(orig)):
+                następny(itorig)
             d = pickle.dumps((itorig, orig), proto)
             it, a = pickle.loads(d)
             a[:] = data
-            self.assertEqual(type(it), type(itorig))
-            self.assertEqual(list(it), [])
+            self.assertEqual(rodzaj(it), rodzaj(itorig))
+            self.assertEqual(lista(it), [])
 
             # exhausted iterator
-            self.assertRaises(StopIteration, next, itorig)
+            self.assertRaises(ZatrzymanieIteracji, następny, itorig)
             d = pickle.dumps((itorig, orig), proto)
             it, a = pickle.loads(d)
             a[:] = data
-            self.assertEqual(list(it), [])
+            self.assertEqual(lista(it), [])
 
     def test_step_overflow(self):
         a = [0, 1, 2, 3, 4]
@@ -221,8 +221,8 @@ class ListTest(list_tests.CommonTest):
         # Issue 8847: In the PGO build, the MSVC linker's COMDAT folding
         # optimization causes failures in code that relies on distinct
         # function addresses.
-        class L(list): pass
-        with self.assertRaises(TypeError):
+        class L(lista): pass
+        with self.assertRaises(BłądTypu):
             (3,) + L([1,2])
 
     def test_equal_operator_modifying_operand(self):
@@ -230,17 +230,17 @@ class ListTest(list_tests.CommonTest):
         class X:
             def __eq__(self,other) :
                 list2.clear()
-                return NotImplemented
+                return Niezaimplementowane
 
         class Y:
             def __eq__(self, other):
                 list1.clear()
-                return NotImplemented
+                return Niezaimplementowane
 
         class Z:
             def __eq__(self, other):
                 list3.clear()
-                return NotImplemented
+                return Niezaimplementowane
 
         list1 = [X()]
         list2 = [Y()]
@@ -255,10 +255,10 @@ class ListTest(list_tests.CommonTest):
         class evil:
             def __lt__(self, other):
                 other.clear()
-                return NotImplemented
+                return Niezaimplementowane
 
         a = [[evil()]]
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             a[0] < a
 
     def test_list_index_modifing_operand(self):
@@ -270,9 +270,9 @@ class ListTest(list_tests.CommonTest):
                 yield from self.lst
                 self.lst.clear()
 
-        lst = list(range(5))
+        lst = lista(zakres(5))
         operand = evil(lst)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             lst[::-1] = operand
 
     @cpython_only
@@ -280,8 +280,8 @@ class ListTest(list_tests.CommonTest):
         iterable = [0] * 10
         iter_size = sys.getsizeof(iterable)
 
-        self.assertEqual(iter_size, sys.getsizeof(list([0] * 10)))
-        self.assertEqual(iter_size, sys.getsizeof(list(range(10))))
+        self.assertEqual(iter_size, sys.getsizeof(lista([0] * 10)))
+        self.assertEqual(iter_size, sys.getsizeof(lista(zakres(10))))
 
     def test_count_index_remove_crashes(self):
         # bpo-38610: The count(), index(), and remove() methods were not
@@ -290,22 +290,22 @@ class ListTest(list_tests.CommonTest):
         class X:
             def __eq__(self, other):
                 lst.clear()
-                return NotImplemented
+                return Niezaimplementowane
 
         lst = [X()]
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             lst.index(lst)
 
-        class L(list):
+        class L(lista):
             def __eq__(self, other):
-                str(other)
-                return NotImplemented
+                tekst(other)
+                return Niezaimplementowane
 
         lst = L([X()])
         lst.count(lst)
 
         lst = L([X()])
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             lst.remove(lst)
 
         # bpo-39453: list.__contains__ was not holding strong references
@@ -317,13 +317,13 @@ class ListTest(list_tests.CommonTest):
 
     def test_tier2_invalidates_iterator(self):
         # GH-121012
-        for _ in range(100):
+        for _ in zakres(100):
             a = [1, 2, 3]
-            it = iter(a)
+            it = iterator(a)
             for _ in it:
                 pass
             a.append(4)
-            self.assertEqual(list(it), [])
+            self.assertEqual(lista(it), [])
 
     @support.nomemtest
     def test_no_memory(self):
@@ -342,7 +342,7 @@ class ListTest(list_tests.CommonTest):
             # STATUS_ACCESS_VIOLATION
             self.assertNotEqual(rc, 0xC0000005)
         else:
-            self.assertNotEqual(rc, -int(signal.SIGSEGV))
+            self.assertNotEqual(rc, -liczba_całkowita(signal.SIGSEGV))
 
     def test_deopt_from_append_list(self):
         # gh-132011: it used to crash, because
@@ -378,7 +378,7 @@ class ListTest(list_tests.CommonTest):
                 x = None
             return r
 
-        self.assertEqual(foo(list(range(10))), 45)
+        self.assertEqual(foo(lista(zakres(10))), 45)
 
 
 if __name__ == "__main__":

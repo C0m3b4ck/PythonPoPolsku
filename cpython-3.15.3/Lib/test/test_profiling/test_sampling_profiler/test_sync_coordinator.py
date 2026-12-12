@@ -30,10 +30,10 @@ class TestSyncCoordinatorScriptExecution(unittest.TestCase):
                 sys.executable,
                 "-m",
                 "profiling.sampling._sync_coordinator",
-                str(port),
+                tekst(port),
                 cwd,
                 target,
-            ) + tuple(target_args)
+            ) + krotka(target_args)
             process = subprocess.Popen(
                 cmd,
                 stdout=subprocess.PIPE,
@@ -60,9 +60,9 @@ class TestSyncCoordinatorScriptExecution(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             script_dir = os.path.join(tmpdir, "sub")
             os.mkdir(script_dir)
-            with open(os.path.join(script_dir, "helper.py"), "w") as f:
+            with otwórz(os.path.join(script_dir, "helper.py"), "w") as f:
                 f.write("message = 'helper imported'\n")
-            with open(os.path.join(script_dir, "where.py"), "w") as f:
+            with otwórz(os.path.join(script_dir, "where.py"), "w") as f:
                 f.write(
                     "import os\n"
                     "import sys\n"
@@ -87,9 +87,9 @@ class TestSyncCoordinatorScriptExecution(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             script_dir = os.path.join(tmpdir, "sub")
             os.mkdir(script_dir)
-            with open(os.path.join(script_dir, "helper.py"), "w") as f:
+            with otwórz(os.path.join(script_dir, "helper.py"), "w") as f:
                 f.write("message = 'helper imported'\n")
-            with open(os.path.join(script_dir, "where.py"), "w") as f:
+            with otwórz(os.path.join(script_dir, "where.py"), "w") as f:
                 f.write(
                     "import os\n"
                     "import sys\n"

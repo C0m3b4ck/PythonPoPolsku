@@ -42,11 +42,11 @@ if TYPE_CHECKING:
 
 
 class Command:
-    finish: bool = False
-    kills_digit_arg: bool = True
+    finish: logiczna = False
+    kills_digit_arg: logiczna = True
 
     def __init__(
-        self, reader: HistoricalReader, event_name: str, event: list[str]
+        self, reader: HistoricalReader, event_name: tekst, event: lista[tekst]
     ) -> None:
         # Reader should really be "any reader" but there's too much usage of
         # HistoricalReader methods and fields in the code below for us to
@@ -61,7 +61,7 @@ class Command:
 
 
 class KillCommand(Command):
-    def kill_range(self, start: int, end: int) -> None:
+    def kill_range(self, start: liczba_całkowita, end: liczba_całkowita) -> None:
         if start == end:
             return
         r = self.reader
@@ -96,12 +96,12 @@ class FinishCommand(Command):
     pass
 
 
-def is_kill(command: type[Command] | None) -> bool:
-    return command is not None and issubclass(command, KillCommand)
+def is_kill(command: rodzaj[Command] | None) -> logiczna:
+    return command is not None and jest_podklasą(command, KillCommand)
 
 
-def is_yank(command: type[Command] | None) -> bool:
-    return command is not None and issubclass(command, YankCommand)
+def is_yank(command: rodzaj[Command] | None) -> logiczna:
+    return command is not None and jest_podklasą(command, YankCommand)
 
 
 # etc
@@ -119,7 +119,7 @@ class digit_arg(Command):
             else:
                 r.arg = -1
         else:
-            d = int(c)
+            d = liczba_całkowita(c)
             if r.arg is None:
                 r.arg = d
             else:
@@ -173,21 +173,21 @@ class unix_line_discard(KillCommand):
 class unix_word_rubout(KillCommand):
     def do(self) -> None:
         r = self.reader
-        for i in range(r.get_arg()):
+        for i in zakres(r.get_arg()):
             self.kill_range(r.bow(), r.pos)
 
 
 class kill_word(KillCommand):
     def do(self) -> None:
         r = self.reader
-        for i in range(r.get_arg()):
+        for i in zakres(r.get_arg()):
             self.kill_range(r.pos, r.eow())
 
 
 class backward_kill_word(KillCommand):
     def do(self) -> None:
         r = self.reader
-        for i in range(r.get_arg()):
+        for i in zakres(r.get_arg()):
             self.kill_range(r.bow(), r.pos)
 
 
@@ -210,12 +210,12 @@ class yank_pop(YankCommand):
         if not is_yank(r.last_command):
             r.error("previous command was not a yank")
             return
-        repl = len(r.kill_ring[-1])
+        repl = długość(r.kill_ring[-1])
         r.kill_ring.insert(0, r.kill_ring.pop())
         t = r.kill_ring[-1]
         start = r.pos - repl
         b[r.pos - repl : r.pos] = t
-        r.pos = r.pos - repl + len(t)
+        r.pos = r.pos - repl + długość(t)
         r.invalidate_buffer(start)
 
 
@@ -232,7 +232,7 @@ class ctrl_c(Command):
     def do(self) -> None:
         self.reader.console.finish()
         self.reader.finish()
-        raise KeyboardInterrupt
+        raise PrzerwanieKlawiatury
 
 
 class suspend(Command):
@@ -256,7 +256,7 @@ class suspend(Command):
 class up(MotionCommand):
     def do(self) -> None:
         r = self.reader
-        for _ in range(r.get_arg()):
+        for _ in zakres(r.get_arg()):
             x, y = r.pos2xy()
             new_y = y - 1
 
@@ -274,7 +274,7 @@ class up(MotionCommand):
                     new_x := r.max_column(new_y)
                 )  # we're past the end of the previous line
                 or x == r.max_column(y)
-                and any(
+                and którakolwiek(
                     not i.isspace() for i in r.buffer[r.bol() :]
                 )  # move between eols
             ):
@@ -287,16 +287,16 @@ class down(MotionCommand):
     def do(self) -> None:
         r = self.reader
         b = r.buffer
-        for _ in range(r.get_arg()):
+        for _ in zakres(r.get_arg()):
             x, y = r.pos2xy()
             new_y = y + 1
 
-            if r.eol() == len(b):
-                if r.historyi < len(r.history):
+            if r.eol() == długość(b):
+                if r.historyi < długość(r.history):
                     r.select_item(r.historyi + 1)
                     r.pos = r.eol(0)
                     return
-                r.pos = len(b)
+                r.pos = długość(b)
                 r.error("end of buffer")
                 return
 
@@ -306,7 +306,7 @@ class down(MotionCommand):
                     new_x := r.max_column(new_y)
                 )  # we're past the end of the previous line
                 or x == r.max_column(y)
-                and any(
+                and którakolwiek(
                     not i.isspace() for i in r.buffer[r.bol() :]
                 )  # move between eols
             ):
@@ -318,7 +318,7 @@ class down(MotionCommand):
 class left(MotionCommand):
     def do(self) -> None:
         r = self.reader
-        for _ in range(r.get_arg()):
+        for _ in zakres(r.get_arg()):
             p = r.pos - 1
             if p >= 0:
                 r.pos = p
@@ -330,9 +330,9 @@ class right(MotionCommand):
     def do(self) -> None:
         r = self.reader
         b = r.buffer
-        for _ in range(r.get_arg()):
+        for _ in zakres(r.get_arg()):
             p = r.pos + 1
-            if p <= len(b):
+            if p <= długość(b):
                 r.pos = p
             else:
                 self.reader.error("end of buffer")
@@ -355,20 +355,20 @@ class home(MotionCommand):
 
 class end(MotionCommand):
     def do(self) -> None:
-        self.reader.pos = len(self.reader.buffer)
+        self.reader.pos = długość(self.reader.buffer)
 
 
 class forward_word(MotionCommand):
     def do(self) -> None:
         r = self.reader
-        for i in range(r.get_arg()):
+        for i in zakres(r.get_arg()):
             r.pos = r.eow()
 
 
 class backward_word(MotionCommand):
     def do(self) -> None:
         r = self.reader
-        for i in range(r.get_arg()):
+        for i in zakres(r.get_arg()):
             r.pos = r.bow()
 
 
@@ -401,9 +401,9 @@ class transpose_characters(EditCommand):
         if s < 0:
             r.error("cannot transpose at start of buffer")
         else:
-            if s == len(b):
+            if s == długość(b):
                 s -= 1
-            t = min(s + r.get_arg(), len(b) - 1)
+            t = minimum(s + r.get_arg(), długość(b) - 1)
             c = b[s]
             del b[s]
             b.insert(t, c)
@@ -415,12 +415,12 @@ class backspace(EditCommand):
     def do(self) -> None:
         r = self.reader
         b = r.buffer
-        changed_from: int | None = None
-        for i in range(r.get_arg()):
+        changed_from: liczba_całkowita | None = None
+        for i in zakres(r.get_arg()):
             if r.pos > 0:
                 r.pos -= 1
                 del b[r.pos]
-                changed_from = r.pos if changed_from is None else min(changed_from, r.pos)
+                changed_from = r.pos if changed_from is None else minimum(changed_from, r.pos)
             else:
                 self.reader.error("can't backspace at start")
         if changed_from is not None:
@@ -436,17 +436,17 @@ class delete(EditCommand):
                 self.finish = True
             elif (
                 r.pos == 0
-                and len(b) == 0  # this is something of a hack
+                and długość(b) == 0  # this is something of a hack
             ):
                 r.update_screen()
                 r.console.finish()
-                raise EOFError
+                raise BłądKońcaPliku
 
-        changed_from: int | None = None
-        for i in range(r.get_arg()):
-            if r.pos != len(b):
+        changed_from: liczba_całkowita | None = None
+        for i in zakres(r.get_arg()):
+            if r.pos != długość(b):
                 del b[r.pos]
-                changed_from = r.pos if changed_from is None else min(changed_from, r.pos)
+                changed_from = r.pos if changed_from is None else minimum(changed_from, r.pos)
             else:
                 self.reader.error("end of buffer")
         if changed_from is not None:
@@ -515,7 +515,7 @@ class perform_bracketed_paste(Command):
             data += ev.data
         trace(
             "bracketed pasting of {l} chars done in {s:.2f}s",
-            l=len(data),
+            l=długość(data),
             s=time.time() - start,
         )
         self.reader.insert(data.replace(done, ""))

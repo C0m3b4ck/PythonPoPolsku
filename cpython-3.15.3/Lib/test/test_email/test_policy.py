@@ -68,16 +68,16 @@ class PolicyAPITests(unittest.TestCase):
         for policy, expected in self.policies.items():
             for attr, value in expected.items():
                 with self.subTest(policy=policy, attr=attr):
-                    self.assertEqual(getattr(policy, attr), value,
+                    self.assertEqual(pobierz_atrybut(policy, attr), value,
                                     ("change {} docs/docstrings if defaults have "
                                     "changed").format(policy))
 
     def test_all_attributes_covered(self):
         for policy, expected in self.policies.items():
-            for attr in dir(policy):
+            for attr in spis_atrybutów(policy):
                 with self.subTest(policy=policy, attr=attr):
                     if (attr.startswith('_') or
-                            isinstance(getattr(email.policy.EmailPolicy, attr),
+                            jest_instancją(pobierz_atrybut(email.policy.EmailPolicy, attr),
                                   types.FunctionType)):
                         continue
                     else:
@@ -85,9 +85,9 @@ class PolicyAPITests(unittest.TestCase):
                                       "{} is not fully tested".format(attr))
 
     def test_abc(self):
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             email.policy.Policy()
-        msg = str(cm.exception)
+        msg = tekst(cm.exception)
         abstract_methods = ('fold',
                             'fold_binary',
                             'header_fetch_parse',
@@ -99,9 +99,9 @@ class PolicyAPITests(unittest.TestCase):
     def test_policy_is_immutable(self):
         for policy, defaults in self.policies.items():
             for attr in defaults:
-                with self.assertRaisesRegex(AttributeError, attr+".*read-only"):
-                    setattr(policy, attr, None)
-            with self.assertRaisesRegex(AttributeError, 'no attribute.*foo'):
+                with self.assertRaisesRegex(BłądAtrybutu, attr+".*read-only"):
+                    ustaw_atrybut(policy, attr, None)
+            with self.assertRaisesRegex(BłądAtrybutu, 'no attribute.*foo'):
                 policy.foo = None
 
     def test_set_policy_attrs_when_cloned(self):
@@ -111,13 +111,13 @@ class PolicyAPITests(unittest.TestCase):
             testattrdict = {attr: None for attr in defaults}
             policy = policyclass.clone(**testattrdict)
             for attr in defaults:
-                self.assertIsNone(getattr(policy, attr))
+                self.assertIsNone(pobierz_atrybut(policy, attr))
 
     def test_reject_non_policy_keyword_when_called(self):
         for policyclass in self.policies:
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 policyclass(this_keyword_should_not_be_valid=None)
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 policyclass(newtline=None)
 
     def test_policy_addition(self):
@@ -127,14 +127,14 @@ class PolicyAPITests(unittest.TestCase):
         added = p1 + p2
         expected.update(max_line_length=50)
         for attr, value in expected.items():
-            self.assertEqual(getattr(added, attr), value)
+            self.assertEqual(pobierz_atrybut(added, attr), value)
         added = p2 + p1
         expected.update(max_line_length=100)
         for attr, value in expected.items():
-            self.assertEqual(getattr(added, attr), value)
+            self.assertEqual(pobierz_atrybut(added, attr), value)
         added = added + email.policy.default
         for attr, value in expected.items():
-            self.assertEqual(getattr(added, attr), value)
+            self.assertEqual(pobierz_atrybut(added, attr), value)
 
     def test_fold_utf8(self):
         expected_ascii = 'Subject: =?utf-8?q?=C3=A1?=\n'
@@ -170,11 +170,11 @@ class PolicyAPITests(unittest.TestCase):
             def __init__(self):
                 self.defects = []
         obj = Dummy()
-        defect = object()
+        defect = obiekt()
         policy = email.policy.EmailPolicy()
         policy.register_defect(obj, defect)
         self.assertEqual(obj.defects, [defect])
-        defect2 = object()
+        defect2 = obiekt()
         policy.register_defect(obj, defect2)
         self.assertEqual(obj.defects, [defect, defect2])
 
@@ -182,7 +182,7 @@ class PolicyAPITests(unittest.TestCase):
         def __init__(self):
             self.defects = []
 
-    class MyDefect(Exception):
+    class MyDefect(Wyjątek):
         pass
 
     def test_handle_defect_raises_on_strict(self):
@@ -203,7 +203,7 @@ class PolicyAPITests(unittest.TestCase):
     class MyPolicy(email.policy.EmailPolicy):
         defects = None
         def __init__(self, *args, **kw):
-            super().__init__(*args, defects=[], **kw)
+            nadklasa().__init__(*args, defects=[], **kw)
         def register_defect(self, obj, defect):
             self.defects.append(defect)
 
@@ -307,7 +307,7 @@ class PolicyAPITests(unittest.TestCase):
                     "Header: Value\r\n\r\nBody",
                     policy=policy,
                 )
-                class LiteralHeader(str):
+                class LiteralHeader(tekst):
                     name = 'Header'
                     def fold(self, **kwargs):
                         return self
@@ -329,7 +329,7 @@ class PolicyAPITests(unittest.TestCase):
     # wins), but that the order still works (right overrides left).
 
 
-class TestException(Exception):
+class TestException(Wyjątek):
     pass
 
 class TestPolicyPropagation(unittest.TestCase):
@@ -424,7 +424,7 @@ class TestConcretePolicies(unittest.TestCase):
 
     def test_header_store_parse_rejects_newlines(self):
         instance = email.policy.EmailPolicy()
-        self.assertRaises(ValueError,
+        self.assertRaises(BłądWartości,
                           instance.header_store_parse,
                           'From', 'spam\negg@foo.py')
 

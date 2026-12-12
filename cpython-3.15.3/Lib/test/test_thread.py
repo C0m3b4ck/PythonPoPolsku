@@ -21,7 +21,7 @@ def verbose_print(arg):
     """Helper function for printing out debugging output."""
     if support.verbose:
         with _print_mutex:
-            print(arg)
+            wyświetl(arg)
 
 
 class BasicThreadTest(unittest.TestCase):
@@ -52,7 +52,7 @@ class ThreadRunningTests(BasicThreadTest):
     def task(self, ident):
         with self.random_mutex:
             delay = random.random() / 10000.0
-        verbose_print("task %s will run for %sus" % (ident, round(delay*1e6)))
+        verbose_print("task %s will run for %sus" % (ident, zaokrąglij(delay*1e6)))
         time.sleep(delay)
         verbose_print("task %s done" % ident)
         with self.running_mutex:
@@ -63,7 +63,7 @@ class ThreadRunningTests(BasicThreadTest):
     def test_starting_threads(self):
         with threading_helper.wait_threads_exit():
             # Basic test for thread creation.
-            for i in range(NUMTASKS):
+            for i in zakres(NUMTASKS):
                 self.newtask()
             verbose_print("waiting for tasks to complete...")
             self.done_mutex.acquire()
@@ -76,11 +76,11 @@ class ThreadRunningTests(BasicThreadTest):
         thread.stack_size(0)
         self.assertEqual(thread.stack_size(), 0, "stack_size not reset to default")
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             # 123 bytes is too small
             thread.stack_size(123)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             # size must be positive
             thread.stack_size(-4096)
 
@@ -88,7 +88,7 @@ class ThreadRunningTests(BasicThreadTest):
     def test_nt_and_posix_stack_size(self):
         try:
             thread.stack_size(4096)
-        except ValueError:
+        except BłądWartości:
             verbose_print("caught expected ValueError setting "
                             "stack_size(4096)")
         except thread.error:
@@ -106,7 +106,7 @@ class ThreadRunningTests(BasicThreadTest):
             self.next_ident = 0
             self.created = 0
             with threading_helper.wait_threads_exit():
-                for i in range(NUMTASKS):
+                for i in zakres(NUMTASKS):
                     self.newtask()
 
                 verbose_print("waiting for all tasks to complete")
@@ -153,7 +153,7 @@ class ThreadRunningTests(BasicThreadTest):
     def test_unraisable_exception(self):
         def task():
             started.release()
-            raise ValueError("task failed")
+            raise BłądWartości("task failed")
 
         started = thread.allocate_lock()
         with support.catch_unraisable_exception() as cm:
@@ -162,7 +162,7 @@ class ThreadRunningTests(BasicThreadTest):
                 thread.start_new_thread(task, ())
                 started.acquire()
 
-            self.assertEqual(str(cm.unraisable.exc_value), "task failed")
+            self.assertEqual(tekst(cm.unraisable.exc_value), "task failed")
             self.assertIsNone(cm.unraisable.object)
             self.assertEqual(cm.unraisable.err_msg,
                              f"Exception ignored in thread started by {task!r}")
@@ -178,7 +178,7 @@ class ThreadRunningTests(BasicThreadTest):
         with threading_helper.wait_threads_exit():
             handle = thread.start_joinable_thread(task)
             handle.join()
-            self.assertEqual(len(finished), 1)
+            self.assertEqual(długość(finished), 1)
             self.assertEqual(handle.ident, finished[0])
 
     def test_join_thread_already_exited(self):
@@ -224,7 +224,7 @@ class ThreadRunningTests(BasicThreadTest):
             start_joinable_thread_returned.acquire()
             try:
                 handles[0].join()
-            except Exception as e:
+            except Wyjątek as e:
                 errors.append(e)
             finally:
                 task_tried_to_join.release()
@@ -237,8 +237,8 @@ class ThreadRunningTests(BasicThreadTest):
             task_tried_to_join.acquire()
             handle.join()
 
-        assert len(errors) == 1
-        with self.assertRaisesRegex(RuntimeError, "Cannot join current thread"):
+        assert długość(errors) == 1
+        with self.assertRaisesRegex(BłądWykonania, "Cannot join current thread"):
             raise errors[0]
 
     def test_join_then_self_join(self):
@@ -265,7 +265,7 @@ class ThreadRunningTests(BasicThreadTest):
 
             try:
                 self_joiner_handle.join()
-            except Exception as e:
+            except Wyjątek as e:
                 error = e
 
         joiner_started = make_lock()
@@ -294,7 +294,7 @@ class ThreadRunningTests(BasicThreadTest):
             self_joiner_handle.join()
             joiner_handle.join()
 
-            with self.assertRaisesRegex(RuntimeError, "Cannot join current thread"):
+            with self.assertRaisesRegex(BłądWykonania, "Cannot join current thread"):
                 raise error
 
     def test_join_with_timeout(self):
@@ -314,12 +314,12 @@ class ThreadRunningTests(BasicThreadTest):
 
     def test_join_unstarted(self):
         handle = thread._ThreadHandle()
-        with self.assertRaisesRegex(RuntimeError, "thread not started"):
+        with self.assertRaisesRegex(BłądWykonania, "thread not started"):
             handle.join()
 
     def test_set_done_unstarted(self):
         handle = thread._ThreadHandle()
-        with self.assertRaisesRegex(RuntimeError, "thread not started"):
+        with self.assertRaisesRegex(BłądWykonania, "thread not started"):
             handle._set_done()
 
     def test_start_duplicate_handle(self):
@@ -332,7 +332,7 @@ class ThreadRunningTests(BasicThreadTest):
         handle = thread._ThreadHandle()
         with threading_helper.wait_threads_exit():
             thread.start_joinable_thread(func, handle=handle)
-            with self.assertRaisesRegex(RuntimeError, "thread already started"):
+            with self.assertRaisesRegex(BłądWykonania, "thread already started"):
                 thread.start_joinable_thread(func, handle=handle)
             lock.release()
             handle.join()
@@ -377,14 +377,14 @@ class BarrierTest(BasicThreadTest):
         with threading_helper.wait_threads_exit():
             self.bar = Barrier(NUMTASKS)
             self.running = NUMTASKS
-            for i in range(NUMTASKS):
+            for i in zakres(NUMTASKS):
                 thread.start_new_thread(self.task2, (i,))
             verbose_print("waiting for tasks to end")
             self.done_mutex.acquire()
             verbose_print("tasks done")
 
     def task2(self, ident):
-        for i in range(NUMTRIPS):
+        for i in zakres(NUMTRIPS):
             if ident == 0:
                 # give it a good chance to enter the next
                 # barrier before the others are all out
@@ -394,7 +394,7 @@ class BarrierTest(BasicThreadTest):
                 with self.random_mutex:
                     delay = random.random() / 10000.0
             verbose_print("task %s will run for %sus" %
-                          (ident, round(delay * 1e6)))
+                          (ident, zaokrąglij(delay * 1e6)))
             time.sleep(delay)
             verbose_print("task %s entering %s" % (ident, i))
             self.bar.enter()
@@ -425,7 +425,7 @@ class TestForkInThread(unittest.TestCase):
             nonlocal pid
 
             # Ignore the warning about fork with threads.
-            with warnings.catch_warnings(category=DeprecationWarning,
+            with warnings.catch_warnings(category=OstrzeżeniePrzestarzenia,
                                          action="ignore"):
                 # fork in a thread (DANGER, undefined per POSIX)
                 if (pid := os.fork()):
@@ -450,12 +450,12 @@ class TestForkInThread(unittest.TestCase):
     def tearDown(self):
         try:
             os.close(self.read_fd)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
 
         try:
             os.close(self.write_fd)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
 
 

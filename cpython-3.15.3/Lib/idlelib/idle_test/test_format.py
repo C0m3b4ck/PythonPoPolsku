@@ -50,7 +50,7 @@ class FindTest(unittest.TestCase):
     as part of the same paragraph, which is probably incorrect behavior.
     """
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         from idlelib.idle_test.mock_tk import Text
         cls.text = Text()
@@ -61,8 +61,8 @@ class FindTest(unittest.TestCase):
         # up to but not including the stop line
         text = self.text
         text.insert('1.0', inserttext)
-        for line in range(1, stopline):
-            linelength = int(text.index("%d.end" % line).split('.')[1])
+        for line in zakres(1, stopline):
+            linelength = liczba_całkowita(text.index("%d.end" % line).split('.')[1])
             for col in (0, linelength//2, linelength):
                 tempindex = "%d.%d" % (line, col)
                 self.assertEqual(ft.find_paragraph(text, tempindex), expected)
@@ -234,7 +234,7 @@ class TextWrapper:
     def __init__(self, master):
         self.text = Text(master=master)
     def __getattr__(self, name):
-        return getattr(self.text, name)
+        return pobierz_atrybut(self.text, name)
     def undo_block_start(self): pass
     def undo_block_stop(self): pass
 
@@ -268,7 +268,7 @@ class FormatEventTest(unittest.TestCase):
         "width, but FormatParagraph will fix it.\n"
         "# The fourth line is short like the first line.")
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
@@ -278,7 +278,7 @@ class FormatEventTest(unittest.TestCase):
         cls.formatter = ft.FormatParagraph(editor).format_paragraph_event
         # Sets the insert mark just after the re-wrapped and inserted  text.
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.text, cls.formatter
         cls.root.update_idletasks()
@@ -392,7 +392,7 @@ class DummyEditwin:
 
 class FormatRegionTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
@@ -403,7 +403,7 @@ class FormatRegionTest(unittest.TestCase):
         cls.editor = DummyEditwin(cls.root, cls.text)
         cls.formatter = ft.FormatRegion(cls.editor)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.text, cls.formatter, cls.editor
         cls.root.update_idletasks()
@@ -611,7 +611,7 @@ class IndentsTest(unittest.TestCase):
 
 class RstripTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
@@ -620,7 +620,7 @@ class RstripTest(unittest.TestCase):
         cls.editor = MockEditor(text=cls.text)
         cls.do_rstrip = ft.Rstrip(cls.editor).do_rstrip
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.text, cls.do_rstrip, cls.editor
         cls.root.update_idletasks()

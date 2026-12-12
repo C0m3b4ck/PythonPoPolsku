@@ -45,17 +45,17 @@ class ExecutionFailed(InterpreterError):
                 msg = f'{excinfo.type.__name__}: {excinfo.msg}'
             else:
                 msg = excinfo.type.__name__ or excinfo.msg
-        super().__init__(msg)
+        nadklasa().__init__(msg)
         self.excinfo = excinfo
 
     def __str__(self):
         try:
             formatted = self.excinfo.errdisplay
-        except Exception:
-            return super().__str__()
+        except Wyjątek:
+            return nadklasa().__str__()
         else:
             return _EXEC_FAILURE_STR.format(
-                superstr=super().__str__(),
+                superstr=nadklasa().__str__(),
                 formatted=formatted,
             )
 
@@ -87,7 +87,7 @@ def get_current():
 def get_main():
     """Return the main interpreter."""
     id, whence = _interpreters.get_main()
-    assert whence == _interpreters.WHENCE_RUNTIME, repr(whence)
+    assert whence == _interpreters.WHENCE_RUNTIME, reprezentacja(whence)
     return Interpreter(id, _whence=whence)
 
 
@@ -117,22 +117,22 @@ class Interpreter:
 
     def __new__(cls, id, /, _whence=None, _ownsref=None):
         # There is only one instance for any given ID.
-        if not isinstance(id, int):
-            raise TypeError(f'id must be an int, got {id!r}')
-        id = int(id)
+        if not jest_instancją(id, liczba_całkowita):
+            raise BłądTypu(f'id must be an int, got {id!r}')
+        id = liczba_całkowita(id)
         if _whence is None:
             if _ownsref:
                 _whence = _interpreters.WHENCE_STDLIB
             else:
                 _whence = _interpreters.whence(id)
-        assert _whence in cls._WHENCE_TO_STR, repr(_whence)
+        assert _whence in cls._WHENCE_TO_STR, reprezentacja(_whence)
         if _ownsref is None:
             _ownsref = (_whence == _interpreters.WHENCE_STDLIB)
         try:
             self = _known[id]
-            assert hasattr(self, '_ownsref')
-        except KeyError:
-            self = super().__new__(cls)
+            assert ma_atrybut(self, '_ownsref')
+        except BłądKlucza:
+            self = nadklasa().__new__(cls)
             _known[id] = self
             self._id = id
             self._whence = _whence
@@ -143,17 +143,17 @@ class Interpreter:
         return self
 
     def __repr__(self):
-        return f'{type(self).__name__}({self.id})'
+        return f'{rodzaj(self).__name__}({self.id})'
 
     def __hash__(self):
-        return hash(self._id)
+        return skrót(self._id)
 
     def __del__(self):
         self._decref()
 
     # for pickling:
     def __reduce__(self):
-        return (type(self), (self._id,))
+        return (rodzaj(self), (self._id,))
 
     # gh-135729: Globals might be destroyed by the time this is called, so we
     # need to keep references ourself
@@ -169,11 +169,11 @@ class Interpreter:
         except InterpreterNotFoundError:
             pass
 
-    @property
+    @właściwość
     def id(self):
         return self._id
 
-    @property
+    @właściwość
     def whence(self):
         return self._WHENCE_TO_STR[self._whence]
 
@@ -197,7 +197,7 @@ class Interpreter:
 
         The values must be shareable.
         """
-        ns = dict(ns, **kwargs) if ns is not None else kwargs
+        ns = słownik(ns, **kwargs) if ns is not None else kwargs
         _interpreters.set___main___attrs(self._id, ns, restrict=True)
 
     def exec(self, code, /):

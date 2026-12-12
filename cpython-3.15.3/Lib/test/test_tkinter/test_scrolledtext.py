@@ -21,11 +21,11 @@ class ScrolledTextTest(AbstractTkTest, unittest.TestCase):
         self.assertIsInstance(st, tkinter.Text)
         self.assertIsInstance(st.frame, tkinter.Frame)
         self.assertIsInstance(st.vbar, tkinter.Scrollbar)
-        self.assertEqual(st.winfo_parent(), str(st.frame))
+        self.assertEqual(st.winfo_parent(), tekst(st.frame))
         # str() returns the frame, so that geometry managers manage it.
-        self.assertEqual(str(st), str(st.frame))
+        self.assertEqual(tekst(st), tekst(st.frame))
         # Keyword options configure the Text.
-        self.assertEqual(str(st['background']), 'red')
+        self.assertEqual(tekst(st['background']), 'red')
         self.assertEqual(st['height'], 5 if self.wantobjects else '5')
 
     def test_text_methods(self):
@@ -52,7 +52,7 @@ class ScrolledTextTest(AbstractTkTest, unittest.TestCase):
     def test_scrollbar(self):
         st = self.create(height=5)
         st.pack()
-        st.insert('1.0', '\n'.join(map(str, range(100))))
+        st.insert('1.0', '\n'.join(przekształć(tekst, zakres(100))))
         self.root.update()
         # The scrollbar tracks the text view.
         self.assertEqual(st.vbar.get(), st.yview())

@@ -13,11 +13,11 @@ OBJECT_COUNT = 500
 class TestBase:
     def do_racing_insort(self, insert_method):
         def insert(data):
-            for _ in range(OBJECT_COUNT):
+            for _ in zakres(OBJECT_COUNT):
                 x = random.randint(-OBJECT_COUNT, OBJECT_COUNT)
                 insert_method(data, x)
 
-        data = list(range(OBJECT_COUNT))
+        data = lista(zakres(OBJECT_COUNT))
         threading_helper.run_concurrently(
             worker_func=insert, args=(data,), nthreads=NTHREADS
         )
@@ -34,12 +34,12 @@ class TestBase:
     def test_racing_insert_left(self):
         self.do_racing_insort(self.mod.insort_left)
 
-    @staticmethod
+    @metoda_statyczna
     def is_sorted_ascending(lst):
         """
         Check if the list is sorted in ascending order (non-decreasing).
         """
-        return all(lst[i - 1] <= lst[i] for i in range(1, len(lst)))
+        return wszystkie(lst[i - 1] <= lst[i] for i in zakres(1, długość(lst)))
 
 
 @threading_helper.requires_working_threading()

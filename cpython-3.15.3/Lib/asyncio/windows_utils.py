@@ -3,7 +3,7 @@
 import sys
 
 if sys.platform != 'win32':  # pragma: no cover
-    raise ImportError('win32 only')
+    raise BłądImportu('win32 only')
 
 import _winapi
 import itertools
@@ -54,13 +54,13 @@ def pipe(*, duplex=False, overlapped=(True, True), bufsize=BUFSIZE):
     try:
         for attempts in itertools.count():
             address = r'\\.\pipe\python-pipe-{:d}-{:d}-{}'.format(
-                os.getpid(), next(_mmap_counter), os.urandom(8).hex())
+                os.getpid(), następny(_mmap_counter), os.urandom(8).hex())
             try:
                 h1 = _winapi.CreateNamedPipe(
                     address, openmode, _winapi.PIPE_WAIT,
                     1, obsize, ibsize, _winapi.NMPWAIT_WAIT_FOREVER, _winapi.NULL)
                 break
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 if attempts >= _MAX_PIPE_ATTEMPTS:
                     raise
                 if e.winerror not in (_winapi.ERROR_PIPE_BUSY,
@@ -100,13 +100,13 @@ class PipeHandle:
             handle = 'closed'
         return f'<{self.__class__.__name__} {handle}>'
 
-    @property
+    @właściwość
     def handle(self):
         return self._handle
 
     def fileno(self):
         if self._handle is None:
-            raise ValueError("I/O operation on closed pipe")
+            raise BłądWartości("I/O operation on closed pipe")
         return self._handle
 
     def close(self, *, CloseHandle=_winapi.CloseHandle):
@@ -117,7 +117,7 @@ class PipeHandle:
 
     def __del__(self, _warn=warnings.warn):
         if self._handle is not None:
-            _warn(f"unclosed {self!r}", ResourceWarning, source=self)
+            _warn(f"unclosed {self!r}", OstrzeżenieZasobów, source=self)
             self.close()
 
     def __enter__(self):
@@ -158,7 +158,7 @@ class Popen(subprocess.Popen):
         else:
             stderr_wfd = stderr
         try:
-            super().__init__(args, stdin=stdin_rfd, stdout=stdout_wfd,
+            nadklasa().__init__(args, stdin=stdin_rfd, stdout=stdout_wfd,
                              stderr=stderr_wfd, **kwds)
         except:
             for h in (stdin_wh, stdout_rh, stderr_rh):

@@ -33,8 +33,8 @@ from collections.abc import Buffer
 class TestUserObjects(unittest.TestCase):
     def _superset_test(self, a, b):
         self.assertGreaterEqual(
-            set(dir(a)),
-            set(dir(b)),
+            zbiór(spis_atrybutów(a)),
+            zbiór(spis_atrybutów(b)),
             '{a} should have all the methods of {b}'.format(
                 a=a.__name__,
                 b=b.__name__,
@@ -55,13 +55,13 @@ class TestUserObjects(unittest.TestCase):
         self.assertIs(obj.test, obj_copy.test)
 
     def test_str_protocol(self):
-        self._superset_test(UserString, str)
+        self._superset_test(UserString, tekst)
 
     def test_list_protocol(self):
-        self._superset_test(UserList, list)
+        self._superset_test(UserList, lista)
 
     def test_dict_protocol(self):
-        self._superset_test(UserDict, dict)
+        self._superset_test(UserDict, słownik)
 
     def test_list_copy(self):
         obj = UserList()
@@ -96,24 +96,24 @@ class TestChainMap(unittest.TestCase):
         d['b'] = 20
         d['c'] = 30
         self.assertEqual(d.maps, [{'b':20, 'c':30}, {'a':1, 'b':2}])  # check internal state
-        self.assertEqual(d.items(), dict(a=1, b=20, c=30).items())    # check items/iter/getitem
-        self.assertEqual(len(d), 3)                                   # check len
+        self.assertEqual(d.items(), słownik(a=1, b=20, c=30).items())    # check items/iter/getitem
+        self.assertEqual(długość(d), 3)                                   # check len
         for key in 'abc':                                             # check contains
             self.assertIn(key, d)
-        for k, v in dict(a=1, b=20, c=30, z=100).items():             # check get
+        for k, v in słownik(a=1, b=20, c=30, z=100).items():             # check get
             self.assertEqual(d.get(k, 100), v)
 
         del d['b']                                                    # unmask a value
         self.assertEqual(d.maps, [{'c':30}, {'a':1, 'b':2}])          # check internal state
-        self.assertEqual(d.items(), dict(a=1, b=2, c=30).items())     # check items/iter/getitem
-        self.assertEqual(len(d), 3)                                   # check len
+        self.assertEqual(d.items(), słownik(a=1, b=2, c=30).items())     # check items/iter/getitem
+        self.assertEqual(długość(d), 3)                                   # check len
         for key in 'abc':                                             # check contains
             self.assertIn(key, d)
-        for k, v in dict(a=1, b=2, c=30, z=100).items():              # check get
+        for k, v in słownik(a=1, b=2, c=30, z=100).items():              # check get
             self.assertEqual(d.get(k, 100), v)
-        self.assertIn(repr(d), [                                      # check repr
-            type(d).__name__ + "({'c': 30}, {'a': 1, 'b': 2})",
-            type(d).__name__ + "({'c': 30}, {'b': 2, 'a': 1})"
+        self.assertIn(reprezentacja(d), [                                      # check repr
+            rodzaj(d).__name__ + "({'c': 30}, {'a': 1, 'b': 2})",
+            rodzaj(d).__name__ + "({'c': 30}, {'b': 2, 'a': 1})"
         ])
 
         for e in d.copy(), copy.copy(d):                               # check shallow copies
@@ -121,24 +121,24 @@ class TestChainMap(unittest.TestCase):
             self.assertEqual(d.maps, e.maps)
             self.assertIsNot(d, e)
             self.assertIsNot(d.maps[0], e.maps[0])
-            for m1, m2 in zip(d.maps[1:], e.maps[1:]):
+            for m1, m2 in spakuj(d.maps[1:], e.maps[1:]):
                 self.assertIs(m1, m2)
 
         # check deep copies
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             e = pickle.loads(pickle.dumps(d, proto))
             self.assertEqual(d, e)
             self.assertEqual(d.maps, e.maps)
             self.assertIsNot(d, e)
-            for m1, m2 in zip(d.maps, e.maps):
+            for m1, m2 in spakuj(d.maps, e.maps):
                 self.assertIsNot(m1, m2, e)
         for e in [copy.deepcopy(d),
-                  eval(repr(d))
+                  oblicz(reprezentacja(d))
                 ]:
             self.assertEqual(d, e)
             self.assertEqual(d.maps, e.maps)
             self.assertIsNot(d, e)
-            for m1, m2 in zip(d.maps, e.maps):
+            for m1, m2 in spakuj(d.maps, e.maps):
                 self.assertIsNot(m1, m2, e)
 
         f = d.new_child()
@@ -160,7 +160,7 @@ class TestChainMap(unittest.TestCase):
         combined = baseline.copy()
         combined.update(adjustments)
 
-        self.assertEqual(list(combined.items()), list(cm.items()))
+        self.assertEqual(lista(combined.items()), lista(cm.items()))
 
     def test_constructor(self):
         self.assertEqual(ChainMap().maps, [{}])                        # no-args --> one new dict
@@ -176,17 +176,17 @@ class TestChainMap(unittest.TestCase):
         class DefaultChainMap(ChainMap):
             def __missing__(self, key):
                 return 999
-        d = DefaultChainMap(dict(a=1, b=2), dict(b=20, c=30))
-        for k, v in dict(a=1, b=2, c=30, d=999).items():
+        d = DefaultChainMap(słownik(a=1, b=2), słownik(b=20, c=30))
+        for k, v in słownik(a=1, b=2, c=30, d=999).items():
             self.assertEqual(d[k], v)                                  # check __getitem__ w/missing
-        for k, v in dict(a=1, b=2, c=30, d=77).items():
+        for k, v in słownik(a=1, b=2, c=30, d=77).items():
             self.assertEqual(d.get(k, 77), v)                          # check get() w/ missing
-        for k, v in dict(a=True, b=True, c=True, d=False).items():
+        for k, v in słownik(a=True, b=True, c=True, d=False).items():
             self.assertEqual(k in d, v)                                # check __contains__ w/missing
         self.assertEqual(d.pop('a', 1001), 1, d)
         self.assertEqual(d.pop('a', 1002), 1002)                       # check pop() w/missing
         self.assertEqual(d.popitem(), ('b', 2))                        # check popitem() w/missing
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             d.popitem()
 
     def test_order_preservation(self):
@@ -201,7 +201,7 @@ class TestChainMap(unittest.TestCase):
                 OrderedDict(),
             )
         self.assertEqual(''.join(d), 'abcdefghij')
-        self.assertEqual(list(d.items()),
+        self.assertEqual(lista(d.items()),
             [('a', 1), ('b', 222), ('c', 3333), ('d', 4444),
              ('e', 55), ('f', 666), ('g', 777), ('h', 88888),
              ('i', 9999), ('j', 0)])
@@ -219,13 +219,13 @@ class TestChainMap(unittest.TestCase):
         c = ChainMap(d)
         d.called = False
 
-        set(c)  # iterate over chain map
+        zbiór(c)  # iterate over chain map
         self.assertFalse(d.called, '__getitem__ was called')
 
     def test_dict_coercion(self):
-        d = ChainMap(dict(a=1, b=2), dict(b=20, c=30))
-        self.assertEqual(dict(d), dict(a=1, b=2, c=30))
-        self.assertEqual(dict(d.items()), dict(a=1, b=2, c=30))
+        d = ChainMap(słownik(a=1, b=2), słownik(b=20, c=30))
+        self.assertEqual(słownik(d), słownik(a=1, b=2, c=30))
+        self.assertEqual(słownik(d.items()), słownik(a=1, b=2, c=30))
 
     def test_new_child(self):
         'Tests for changes for issue #16613.'
@@ -238,15 +238,15 @@ class TestChainMap(unittest.TestCase):
         self.assertIs(m, d.maps[0])
 
         # Use a different map than a dict
-        class lowerdict(dict):
+        class lowerdict(słownik):
             def __getitem__(self, key):
-                if isinstance(key, str):
+                if jest_instancją(key, tekst):
                     key = key.lower()
-                return dict.__getitem__(self, key)
+                return słownik.__getitem__(self, key)
             def __contains__(self, key):
-                if isinstance(key, str):
+                if jest_instancją(key, tekst):
                     key = key.lower()
-                return dict.__contains__(self, key)
+                return słownik.__contains__(self, key)
 
         c = ChainMap()
         c['a'] = 1
@@ -256,7 +256,7 @@ class TestChainMap(unittest.TestCase):
         self.assertIs(m, d.maps[0])
         for key in 'abc':                                             # check contains
             self.assertIn(key, d)
-        for k, v in dict(a=1, B=20, C=30, z=100).items():             # check get
+        for k, v in słownik(a=1, B=20, C=30, z=100).items():             # check get
             self.assertEqual(d.get(k, 100), v)
 
         c = ChainMap({'a': 1, 'b': 2})
@@ -264,29 +264,29 @@ class TestChainMap(unittest.TestCase):
         self.assertEqual(d.maps, [{'b': 20, 'c': 30}, {'a': 1, 'b': 2}])
 
     def test_union_operators(self):
-        cm1 = ChainMap(dict(a=1, b=2), dict(c=3, d=4))
-        cm2 = ChainMap(dict(a=10, e=5), dict(b=20, d=4))
+        cm1 = ChainMap(słownik(a=1, b=2), słownik(c=3, d=4))
+        cm2 = ChainMap(słownik(a=10, e=5), słownik(b=20, d=4))
         cm3 = cm1.copy()
-        d = dict(a=10, c=30)
+        d = słownik(a=10, c=30)
         pairs = [('c', 3), ('p',0)]
 
         tmp = cm1 | cm2 # testing between chainmaps
-        self.assertEqual(tmp.maps, [cm1.maps[0] | dict(cm2), *cm1.maps[1:]])
+        self.assertEqual(tmp.maps, [cm1.maps[0] | słownik(cm2), *cm1.maps[1:]])
         cm1 |= cm2
         self.assertEqual(tmp, cm1)
 
         tmp = cm2 | d # testing between chainmap and mapping
         self.assertEqual(tmp.maps, [cm2.maps[0] | d, *cm2.maps[1:]])
-        self.assertEqual((d | cm2).maps, [d | dict(cm2)])
+        self.assertEqual((d | cm2).maps, [d | słownik(cm2)])
         cm2 |= d
         self.assertEqual(tmp, cm2)
 
         # testing behavior between chainmap and iterable key-value pairs
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             cm3 | pairs
         tmp = cm3.copy()
         cm3 |= pairs
-        self.assertEqual(cm3.maps, [tmp.maps[0] | dict(pairs), *tmp.maps[1:]])
+        self.assertEqual(cm3.maps, [tmp.maps[0] | słownik(pairs), *tmp.maps[1:]])
 
         # testing proper return types for ChainMap and it's subclasses
         class Subclass(ChainMap):
@@ -294,20 +294,20 @@ class TestChainMap(unittest.TestCase):
 
         class SubclassRor(ChainMap):
             def __ror__(self, other):
-                return super().__ror__(other)
+                return nadklasa().__ror__(other)
 
         tmp = ChainMap() | ChainMap()
-        self.assertIs(type(tmp), ChainMap)
-        self.assertIs(type(tmp.maps[0]), dict)
+        self.assertIs(rodzaj(tmp), ChainMap)
+        self.assertIs(rodzaj(tmp.maps[0]), słownik)
         tmp = ChainMap() | Subclass()
-        self.assertIs(type(tmp), ChainMap)
-        self.assertIs(type(tmp.maps[0]), dict)
+        self.assertIs(rodzaj(tmp), ChainMap)
+        self.assertIs(rodzaj(tmp.maps[0]), słownik)
         tmp = Subclass() | ChainMap()
-        self.assertIs(type(tmp), Subclass)
-        self.assertIs(type(tmp.maps[0]), dict)
+        self.assertIs(rodzaj(tmp), Subclass)
+        self.assertIs(rodzaj(tmp.maps[0]), słownik)
         tmp = ChainMap() | SubclassRor()
-        self.assertIs(type(tmp), SubclassRor)
-        self.assertIs(type(tmp.maps[0]), dict)
+        self.assertIs(rodzaj(tmp), SubclassRor)
+        self.assertIs(rodzaj(tmp.maps[0]), słownik)
 
 
 ################################################################################
@@ -323,29 +323,29 @@ class TestNamedTuple(unittest.TestCase):
         self.assertEqual(Point.__name__, 'Point')
         self.assertEqual(Point.__slots__, ())
         self.assertEqual(Point.__module__, __name__)
-        self.assertEqual(Point.__getitem__, tuple.__getitem__)
+        self.assertEqual(Point.__getitem__, krotka.__getitem__)
         self.assertEqual(Point._fields, ('x', 'y'))
 
-        self.assertRaises(ValueError, namedtuple, 'abc%', 'efg ghi')       # type has non-alpha char
-        self.assertRaises(ValueError, namedtuple, 'class', 'efg ghi')      # type has keyword
-        self.assertRaises(ValueError, namedtuple, '9abc', 'efg ghi')       # type starts with digit
+        self.assertRaises(BłądWartości, namedtuple, 'abc%', 'efg ghi')       # type has non-alpha char
+        self.assertRaises(BłądWartości, namedtuple, 'class', 'efg ghi')      # type has keyword
+        self.assertRaises(BłądWartości, namedtuple, '9abc', 'efg ghi')       # type starts with digit
 
-        self.assertRaises(ValueError, namedtuple, 'abc', 'efg g%hi')       # field with non-alpha char
-        self.assertRaises(ValueError, namedtuple, 'abc', 'abc class')      # field has keyword
-        self.assertRaises(ValueError, namedtuple, 'abc', '8efg 9ghi')      # field starts with digit
-        self.assertRaises(ValueError, namedtuple, 'abc', '_efg ghi')       # field with leading underscore
-        self.assertRaises(ValueError, namedtuple, 'abc', 'efg efg ghi')    # duplicate field
+        self.assertRaises(BłądWartości, namedtuple, 'abc', 'efg g%hi')       # field with non-alpha char
+        self.assertRaises(BłądWartości, namedtuple, 'abc', 'abc class')      # field has keyword
+        self.assertRaises(BłądWartości, namedtuple, 'abc', '8efg 9ghi')      # field starts with digit
+        self.assertRaises(BłądWartości, namedtuple, 'abc', '_efg ghi')       # field with leading underscore
+        self.assertRaises(BłądWartości, namedtuple, 'abc', 'efg efg ghi')    # duplicate field
 
         namedtuple('Point0', 'x1 y2')   # Verify that numbers are allowed in names
         namedtuple('_', 'a b c')        # Test leading underscores in a typename
 
         nt = namedtuple('nt', 'the quick brown fox')                       # check unicode input
-        self.assertNotIn("u'", repr(nt._fields))
+        self.assertNotIn("u'", reprezentacja(nt._fields))
         nt = namedtuple('nt', ('the', 'quick'))                           # check unicode input
-        self.assertNotIn("u'", repr(nt._fields))
+        self.assertNotIn("u'", reprezentacja(nt._fields))
 
-        self.assertRaises(TypeError, Point._make, [11])                     # catch too few args
-        self.assertRaises(TypeError, Point._make, [11, 22, 33])             # catch too many args
+        self.assertRaises(BłądTypu, Point._make, [11])                     # catch too few args
+        self.assertRaises(BłądTypu, Point._make, [11, 22, 33])             # catch too many args
 
     def test_defaults(self):
         Point = namedtuple('Point', 'x y', defaults=(10, 20))              # 2 defaults
@@ -362,25 +362,25 @@ class TestNamedTuple(unittest.TestCase):
         Point = namedtuple('Point', 'x y', defaults=())                     # 0 defaults
         self.assertEqual(Point._field_defaults, {})
         self.assertEqual(Point(1, 2), (1, 2))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             Point(1)
 
-        with self.assertRaises(TypeError):                                  # catch too few args
+        with self.assertRaises(BłądTypu):                                  # catch too few args
             Point()
-        with self.assertRaises(TypeError):                                  # catch too many args
+        with self.assertRaises(BłądTypu):                                  # catch too many args
             Point(1, 2, 3)
-        with self.assertRaises(TypeError):                                  # too many defaults
+        with self.assertRaises(BłądTypu):                                  # too many defaults
             Point = namedtuple('Point', 'x y', defaults=(10, 20, 30))
-        with self.assertRaises(TypeError):                                  # non-iterable defaults
+        with self.assertRaises(BłądTypu):                                  # non-iterable defaults
             Point = namedtuple('Point', 'x y', defaults=10)
-        with self.assertRaises(TypeError):                                  # another non-iterable default
+        with self.assertRaises(BłądTypu):                                  # another non-iterable default
             Point = namedtuple('Point', 'x y', defaults=False)
 
         Point = namedtuple('Point', 'x y', defaults=None)                   # default is None
         self.assertEqual(Point._field_defaults, {})
         self.assertIsNone(Point.__new__.__defaults__, None)
         self.assertEqual(Point(10, 20), (10, 20))
-        with self.assertRaises(TypeError):                                  # catch too few args
+        with self.assertRaises(BłądTypu):                                  # catch too few args
             Point(10)
 
         Point = namedtuple('Point', 'x y', defaults=[10, 20])               # allow non-tuple iterable
@@ -390,7 +390,7 @@ class TestNamedTuple(unittest.TestCase):
         self.assertEqual(Point(1), (1, 20))
         self.assertEqual(Point(), (10, 20))
 
-        Point = namedtuple('Point', 'x y', defaults=iter([10, 20]))         # allow plain iterator
+        Point = namedtuple('Point', 'x y', defaults=iterator([10, 20]))         # allow plain iterator
         self.assertEqual(Point._field_defaults, {'x': 10, 'y': 20})
         self.assertEqual(Point.__new__.__defaults__, (10, 20))
         self.assertEqual(Point(1, 2), (1, 2))
@@ -400,13 +400,13 @@ class TestNamedTuple(unittest.TestCase):
     def test_readonly(self):
         Point = namedtuple('Point', 'x y')
         p = Point(11, 22)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             p.x = 33
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del p.x
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             p[0] = 33
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             del p[0]
         self.assertEqual(p.x, 11)
         self.assertEqual(p[0], 11)
@@ -445,14 +445,14 @@ class TestNamedTuple(unittest.TestCase):
     @support.cpython_only
     def test_field_repr(self):
         Point = namedtuple('Point', 'x y')
-        self.assertEqual(repr(Point.x), "_tuplegetter(0, 'Alias for field number 0')")
-        self.assertEqual(repr(Point.y), "_tuplegetter(1, 'Alias for field number 1')")
+        self.assertEqual(reprezentacja(Point.x), "_tuplegetter(0, 'Alias for field number 0')")
+        self.assertEqual(reprezentacja(Point.y), "_tuplegetter(1, 'Alias for field number 1')")
 
         Point.x.__doc__ = 'The x-coordinate'
         Point.y.__doc__ = 'The y-coordinate'
 
-        self.assertEqual(repr(Point.x), "_tuplegetter(0, 'The x-coordinate')")
-        self.assertEqual(repr(Point.y), "_tuplegetter(1, 'The y-coordinate')")
+        self.assertEqual(reprezentacja(Point.x), "_tuplegetter(0, 'The x-coordinate')")
+        self.assertEqual(reprezentacja(Point.y), "_tuplegetter(1, 'The y-coordinate')")
 
     def test_name_fixer(self):
         for spec, renamed in [
@@ -476,61 +476,61 @@ class TestNamedTuple(unittest.TestCase):
         self.assertEqual(p, Point(11, y=22))
         self.assertEqual(p, Point(y=22, x=11))
         self.assertEqual(p, Point(*(11, 22)))
-        self.assertEqual(p, Point(**dict(x=11, y=22)))
-        self.assertRaises(TypeError, Point, 1)          # too few args
-        self.assertRaises(TypeError, Point, 1, 2, 3)    # too many args
-        with self.assertRaises(TypeError):              # wrong keyword argument
+        self.assertEqual(p, Point(**słownik(x=11, y=22)))
+        self.assertRaises(BłądTypu, Point, 1)          # too few args
+        self.assertRaises(BłądTypu, Point, 1, 2, 3)    # too many args
+        with self.assertRaises(BłądTypu):              # wrong keyword argument
             Point(XXX=1, y=2)
-        with self.assertRaises(TypeError):              # missing keyword argument
+        with self.assertRaises(BłądTypu):              # missing keyword argument
             Point(x=1)
-        self.assertEqual(repr(p), 'Point(x=11, y=22)')
-        self.assertNotIn('__weakref__', dir(p))
+        self.assertEqual(reprezentacja(p), 'Point(x=11, y=22)')
+        self.assertNotIn('__weakref__', spis_atrybutów(p))
         self.assertEqual(p, Point._make([11, 22]))      # test _make classmethod
         self.assertEqual(p._fields, ('x', 'y'))         # test _fields attribute
         self.assertEqual(p._replace(x=1), (1, 22))      # test _replace method
-        self.assertEqual(p._asdict(), dict(x=11, y=22)) # test _asdict method
+        self.assertEqual(p._asdict(), słownik(x=11, y=22)) # test _asdict method
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             p._replace(x=1, error=2)
 
         # verify that field string can have commas
         Point = namedtuple('Point', 'x, y')
         p = Point(x=11, y=22)
-        self.assertEqual(repr(p), 'Point(x=11, y=22)')
+        self.assertEqual(reprezentacja(p), 'Point(x=11, y=22)')
 
         # verify that fieldspec can be a non-string sequence
         Point = namedtuple('Point', ('x', 'y'))
         p = Point(x=11, y=22)
-        self.assertEqual(repr(p), 'Point(x=11, y=22)')
+        self.assertEqual(reprezentacja(p), 'Point(x=11, y=22)')
 
     def test_tupleness(self):
         Point = namedtuple('Point', 'x y')
         p = Point(11, 22)
 
-        self.assertIsInstance(p, tuple)
+        self.assertIsInstance(p, krotka)
         self.assertEqual(p, (11, 22))                                       # matches a real tuple
-        self.assertEqual(tuple(p), (11, 22))                                # coercible to a real tuple
-        self.assertEqual(list(p), [11, 22])                                 # coercible to a list
-        self.assertEqual(max(p), 22)                                        # iterable
-        self.assertEqual(max(*p), 22)                                       # star-able
+        self.assertEqual(krotka(p), (11, 22))                                # coercible to a real tuple
+        self.assertEqual(lista(p), [11, 22])                                 # coercible to a list
+        self.assertEqual(maksimum(p), 22)                                        # iterable
+        self.assertEqual(maksimum(*p), 22)                                       # star-able
         x, y = p
         self.assertEqual(p, (x, y))                                         # unpacks like a tuple
         self.assertEqual((p[0], p[1]), (11, 22))                            # indexable like a tuple
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             p[3]
         self.assertEqual(p[-1], 22)
-        self.assertEqual(hash(p), hash((11, 22)))
+        self.assertEqual(skrót(p), skrót((11, 22)))
 
         self.assertEqual(p.x, x)
         self.assertEqual(p.y, y)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             p.z
 
     def test_odd_sizes(self):
         Zero = namedtuple('Zero', '')
         self.assertEqual(Zero(), ())
         self.assertEqual(Zero._make([]), ())
-        self.assertEqual(repr(Zero()), 'Zero()')
+        self.assertEqual(reprezentacja(Zero()), 'Zero()')
         self.assertEqual(Zero()._asdict(), {})
         self.assertEqual(Zero()._fields, ())
 
@@ -538,7 +538,7 @@ class TestNamedTuple(unittest.TestCase):
         self.assertEqual(Dot(1), (1,))
         self.assertEqual(Dot._make([1]), (1,))
         self.assertEqual(Dot(1).d, 1)
-        self.assertEqual(repr(Dot(1)), 'Dot(d=1)')
+        self.assertEqual(reprezentacja(Dot(1)), 'Dot(d=1)')
         self.assertEqual(Dot(1)._asdict(), {'d':1})
         self.assertEqual(Dot(1)._replace(d=999), (999,))
         self.assertEqual(Dot(1)._fields, ('d',))
@@ -546,32 +546,32 @@ class TestNamedTuple(unittest.TestCase):
     @support.requires_resource('cpu')
     def test_large_size(self):
         n = support.exceeds_recursion_limit()
-        names = list(set(''.join([choice(string.ascii_letters)
-                                  for j in range(10)]) for i in range(n)))
-        n = len(names)
+        names = lista(zbiór(''.join([choice(string.ascii_letters)
+                                  for j in zakres(10)]) for i in zakres(n)))
+        n = długość(names)
         Big = namedtuple('Big', names)
-        b = Big(*range(n))
-        self.assertEqual(b, tuple(range(n)))
-        self.assertEqual(Big._make(range(n)), tuple(range(n)))
-        for pos, name in enumerate(names):
-            self.assertEqual(getattr(b, name), pos)
-        repr(b)                                 # make sure repr() doesn't blow-up
+        b = Big(*zakres(n))
+        self.assertEqual(b, krotka(zakres(n)))
+        self.assertEqual(Big._make(zakres(n)), krotka(zakres(n)))
+        for pos, name in wylicz(names):
+            self.assertEqual(pobierz_atrybut(b, name), pos)
+        reprezentacja(b)                                 # make sure repr() doesn't blow-up
         d = b._asdict()
-        d_expected = dict(zip(names, range(n)))
+        d_expected = słownik(spakuj(names, zakres(n)))
         self.assertEqual(d, d_expected)
-        b2 = b._replace(**dict([(names[1], 999),(names[-5], 42)]))
-        b2_expected = list(range(n))
+        b2 = b._replace(**słownik([(names[1], 999),(names[-5], 42)]))
+        b2_expected = lista(zakres(n))
         b2_expected[1] = 999
         b2_expected[-5] = 42
-        self.assertEqual(b2, tuple(b2_expected))
-        self.assertEqual(b._fields, tuple(names))
+        self.assertEqual(b2, krotka(b2_expected))
+        self.assertEqual(b._fields, krotka(names))
 
     def test_pickle(self):
         p = TestNT(x=10, y=20, z=30)
         for module in (pickle,):
-            loads = getattr(module, 'loads')
-            dumps = getattr(module, 'dumps')
-            for protocol in range(-1, module.HIGHEST_PROTOCOL + 1):
+            loads = pobierz_atrybut(module, 'loads')
+            dumps = pobierz_atrybut(module, 'dumps')
+            for protocol in zakres(-1, module.HIGHEST_PROTOCOL + 1):
                 q = loads(dumps(p, protocol))
                 self.assertEqual(p, q)
                 self.assertEqual(p._fields, q._fields)
@@ -626,44 +626,44 @@ class TestNamedTuple(unittest.TestCase):
         'which', 'work', 'x', 'y', 'z', 'zip'}
         T = namedtuple('T', words)
         # test __new__
-        values = tuple(range(len(words)))
+        values = krotka(zakres(długość(words)))
         t = T(*values)
         self.assertEqual(t, values)
-        t = T(**dict(zip(T._fields, values)))
+        t = T(**słownik(spakuj(T._fields, values)))
         self.assertEqual(t, values)
         # test _make
         t = T._make(values)
         self.assertEqual(t, values)
         # exercise __repr__
-        repr(t)
+        reprezentacja(t)
         # test _asdict
-        self.assertEqual(t._asdict(), dict(zip(T._fields, values)))
+        self.assertEqual(t._asdict(), słownik(spakuj(T._fields, values)))
         # test _replace
         t = T._make(values)
-        newvalues = tuple(v*10 for v in values)
-        newt = t._replace(**dict(zip(T._fields, newvalues)))
+        newvalues = krotka(v*10 for v in values)
+        newt = t._replace(**słownik(spakuj(T._fields, newvalues)))
         self.assertEqual(newt, newvalues)
         # test _fields
-        self.assertEqual(T._fields, tuple(words))
+        self.assertEqual(T._fields, krotka(words))
         # test __getnewargs__
         self.assertEqual(t.__getnewargs__(), values)
 
     def test_repr(self):
         A = namedtuple('A', 'x')
-        self.assertEqual(repr(A(1)), 'A(x=1)')
+        self.assertEqual(reprezentacja(A(1)), 'A(x=1)')
         # repr should show the name of the subclass
         class B(A):
             pass
-        self.assertEqual(repr(B(1)), 'B(x=1)')
+        self.assertEqual(reprezentacja(B(1)), 'B(x=1)')
 
     def test_keyword_only_arguments(self):
         # See issue 25628
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             NT = namedtuple('NT', ['x', 'y'], True)
 
         NT = namedtuple('NT', ['abc', 'def'], rename=True)
         self.assertEqual(NT._fields, ('abc', '_1'))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             NT = namedtuple('NT', ['abc', 'def'], False, True)
 
     def test_namedtuple_subclass_issue_24931(self):
@@ -682,12 +682,12 @@ class TestNamedTuple(unittest.TestCase):
         p = Point(11, 22)
         self.assertTrue(inspect.isdatadescriptor(Point.x))
         self.assertEqual(Point.x.__get__(p), 11)
-        self.assertRaises(AttributeError, Point.x.__set__, p, 33)
-        self.assertRaises(AttributeError, Point.x.__delete__, p)
+        self.assertRaises(BłądAtrybutu, Point.x.__set__, p, 33)
+        self.assertRaises(BłądAtrybutu, Point.x.__delete__, p)
 
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(proto=proto):
-                class NewPoint(tuple):
+                class NewPoint(krotka):
                     x = pickle.loads(pickle.dumps(Point.x, proto))
                     y = pickle.loads(pickle.dumps(Point.y, proto))
 
@@ -710,12 +710,12 @@ class TestNamedTuple(unittest.TestCase):
         # For backward compatibility, subscription works
         # on arbitrary named tuple types.
         Group = collections.namedtuple('Group', 'key group')
-        A = Group[int, list[int]]
+        A = Group[liczba_całkowita, lista[liczba_całkowita]]
         self.assertEqual(A.__origin__, Group)
         self.assertEqual(A.__parameters__, ())
-        self.assertEqual(A.__args__, (int, list[int]))
+        self.assertEqual(A.__args__, (liczba_całkowita, lista[liczba_całkowita]))
         a = A(1, [2])
-        self.assertIs(type(a), Group)
+        self.assertIs(rodzaj(a), Group)
         self.assertEqual(a, (1, [2]))
 
 
@@ -726,28 +726,28 @@ class TestNamedTuple(unittest.TestCase):
 class ABCTestCase(unittest.TestCase):
 
     def validate_abstract_methods(self, abc, *names):
-        methodstubs = dict.fromkeys(names, lambda s, *args: 0)
+        methodstubs = słownik.fromkeys(names, lambda s, *args: 0)
 
         # everything should work will all required methods are present
-        C = type('C', (abc,), methodstubs)
+        C = rodzaj('C', (abc,), methodstubs)
         C()
 
         # instantiation should fail if a required method is missing
         for name in names:
             stubs = methodstubs.copy()
             del stubs[name]
-            C = type('C', (abc,), stubs)
-            self.assertRaises(TypeError, C)
+            C = rodzaj('C', (abc,), stubs)
+            self.assertRaises(BłądTypu, C)
 
     def validate_isinstance(self, abc, name):
         stub = lambda s, *args: 0
 
-        C = type('C', (object,), {'__hash__': None})
-        setattr(C, name, stub)
+        C = rodzaj('C', (obiekt,), {'__hash__': None})
+        ustaw_atrybut(C, name, stub)
         self.assertIsInstance(C(), abc)
         self.assertIsSubclass(C, abc)
 
-        C = type('C', (object,), {'__hash__': None})
+        C = rodzaj('C', (obiekt,), {'__hash__': None})
         self.assertNotIsInstance(C(), abc)
         self.assertNotIsSubclass(C, abc)
 
@@ -756,7 +756,7 @@ class ABCTestCase(unittest.TestCase):
         operators = {}
         for op in ops:
             name = '__' + op + '__'
-            operators[name] = getattr(operator, name)
+            operators[name] = pobierz_atrybut(operator, name)
 
         class Other:
             def __init__(self):
@@ -775,12 +775,12 @@ class ABCTestCase(unittest.TestCase):
             __rsub__ = __eq__
 
         for name, op in operators.items():
-            if not hasattr(instance, name):
+            if not ma_atrybut(instance, name):
                 continue
             other = Other()
             op(instance, other)
             self.assertTrue(other.right_side,'Right side not called for %s.%s'
-                            % (type(instance), name))
+                            % (rodzaj(instance), name))
 
 def _test_gen():
     yield
@@ -806,21 +806,21 @@ class TestOneTrickPonyABCs(ABCTestCase):
             def send(self, value):
                 return value
             def throw(self, typ, val=None, tb=None):
-                super().throw(typ, val, tb)
+                nadklasa().throw(typ, val, tb)
             def __await__(self):
                 yield
 
         self.validate_abstract_methods(Awaitable, '__await__')
 
-        non_samples = [None, int(), gen(), object()]
+        non_samples = [None, liczba_całkowita(), gen(), obiekt()]
         for x in non_samples:
             self.assertNotIsInstance(x, Awaitable)
-            self.assertNotIsSubclass(type(x), Awaitable)
+            self.assertNotIsSubclass(rodzaj(x), Awaitable)
 
         samples = [Bar(), MinimalCoro()]
         for x in samples:
             self.assertIsInstance(x, Awaitable)
-            self.assertIsSubclass(type(x), Awaitable)
+            self.assertIsSubclass(rodzaj(x), Awaitable)
 
         c = coro()
         # Iterable coroutines (generators with CO_ITERABLE_COROUTINE
@@ -858,21 +858,21 @@ class TestOneTrickPonyABCs(ABCTestCase):
             def send(self, value):
                 return value
             def throw(self, typ, val=None, tb=None):
-                super().throw(typ, val, tb)
+                nadklasa().throw(typ, val, tb)
             def __await__(self):
                 yield
 
         self.validate_abstract_methods(Coroutine, '__await__', 'send', 'throw')
 
-        non_samples = [None, int(), gen(), object(), Bar()]
+        non_samples = [None, liczba_całkowita(), gen(), obiekt(), Bar()]
         for x in non_samples:
             self.assertNotIsInstance(x, Coroutine)
-            self.assertNotIsSubclass(type(x), Coroutine)
+            self.assertNotIsSubclass(rodzaj(x), Coroutine)
 
         samples = [MinimalCoro()]
         for x in samples:
             self.assertIsInstance(x, Awaitable)
-            self.assertIsSubclass(type(x), Awaitable)
+            self.assertIsSubclass(rodzaj(x), Awaitable)
 
         c = coro()
         # Iterable coroutines (generators with CO_ITERABLE_COROUTINE
@@ -908,27 +908,27 @@ class TestOneTrickPonyABCs(ABCTestCase):
 
     def test_Hashable(self):
         # Check some non-hashables
-        non_samples = [bytearray(), list(), set(), dict()]
+        non_samples = [tablica_bajtów(), lista(), zbiór(), słownik()]
         for x in non_samples:
             self.assertNotIsInstance(x, Hashable)
-            self.assertNotIsSubclass(type(x), Hashable)
+            self.assertNotIsSubclass(rodzaj(x), Hashable)
         # Check some hashables
         samples = [None,
-                   int(), float(), complex(),
-                   str(),
-                   tuple(), frozenset(),
-                   int, list, object, type, bytes()
+                   liczba_całkowita(), liczba_zmiennoprzecinkowa(), liczba_zespolona(),
+                   tekst(),
+                   krotka(), zbiór_stały(),
+                   liczba_całkowita, lista, obiekt, rodzaj, bajty()
                    ]
         for x in samples:
             self.assertIsInstance(x, Hashable)
-            self.assertIsSubclass(type(x), Hashable)
-        self.assertRaises(TypeError, Hashable)
+            self.assertIsSubclass(rodzaj(x), Hashable)
+        self.assertRaises(BłądTypu, Hashable)
         # Check direct subclassing
         class H(Hashable):
             def __hash__(self):
-                return super().__hash__()
-        self.assertEqual(hash(H()), 0)
-        self.assertNotIsSubclass(int, H)
+                return nadklasa().__hash__()
+        self.assertEqual(skrót(H()), 0)
+        self.assertNotIsSubclass(liczba_całkowita, H)
         self.validate_abstract_methods(Hashable, '__hash__')
         self.validate_isinstance(Hashable, '__hash__')
 
@@ -939,10 +939,10 @@ class TestOneTrickPonyABCs(ABCTestCase):
         self.assertIsInstance(AI(), AsyncIterable)
         self.assertIsSubclass(AI, AsyncIterable)
         # Check some non-iterables
-        non_samples = [None, object, []]
+        non_samples = [None, obiekt, []]
         for x in non_samples:
             self.assertNotIsInstance(x, AsyncIterable)
-            self.assertNotIsSubclass(type(x), AsyncIterable)
+            self.assertNotIsSubclass(rodzaj(x), AsyncIterable)
         self.validate_abstract_methods(AsyncIterable, '__aiter__')
         self.validate_isinstance(AsyncIterable, '__aiter__')
 
@@ -951,18 +951,18 @@ class TestOneTrickPonyABCs(ABCTestCase):
             def __aiter__(self):
                 return self
             async def __anext__(self):
-                raise StopAsyncIteration
+                raise ZatrzymanieAsynchronicznejIteracji
         self.assertIsInstance(AI(), AsyncIterator)
         self.assertIsSubclass(AI, AsyncIterator)
-        non_samples = [None, object, []]
+        non_samples = [None, obiekt, []]
         # Check some non-iterables
         for x in non_samples:
             self.assertNotIsInstance(x, AsyncIterator)
-            self.assertNotIsSubclass(type(x), AsyncIterator)
+            self.assertNotIsSubclass(rodzaj(x), AsyncIterator)
         # Similarly to regular iterators (see issue 10565)
         class AnextOnly:
             async def __anext__(self):
-                raise StopAsyncIteration
+                raise ZatrzymanieAsynchronicznejIteracji
         self.assertNotIsInstance(AnextOnly(), AsyncIterator)
         self.validate_abstract_methods(AsyncIterator, '__anext__')
 
@@ -971,28 +971,28 @@ class TestOneTrickPonyABCs(ABCTestCase):
         non_samples = [None, 42, 3.14, 1j]
         for x in non_samples:
             self.assertNotIsInstance(x, Iterable)
-            self.assertNotIsSubclass(type(x), Iterable)
+            self.assertNotIsSubclass(rodzaj(x), Iterable)
         # Check some iterables
-        samples = [bytes(), str(),
-                   tuple(), list(), set(), frozenset(), dict(),
-                   dict().keys(), dict().items(), dict().values(),
+        samples = [bajty(), tekst(),
+                   krotka(), lista(), zbiór(), zbiór_stały(), słownik(),
+                   słownik().keys(), słownik().items(), słownik().values(),
                    _test_gen(),
                    (x for x in []),
                    ]
         for x in samples:
             self.assertIsInstance(x, Iterable)
-            self.assertIsSubclass(type(x), Iterable)
+            self.assertIsSubclass(rodzaj(x), Iterable)
         # Check direct subclassing
         class I(Iterable):
             def __iter__(self):
-                return super().__iter__()
-        self.assertEqual(list(I()), [])
-        self.assertNotIsSubclass(str, I)
+                return nadklasa().__iter__()
+        self.assertEqual(lista(I()), [])
+        self.assertNotIsSubclass(tekst, I)
         self.validate_abstract_methods(Iterable, '__iter__')
         self.validate_isinstance(Iterable, '__iter__')
         # Check None blocking
         class It:
-            def __iter__(self): return iter([])
+            def __iter__(self): return iterator([])
         class ItBlocked(It):
             __iter__ = None
         self.assertIsSubclass(It, Iterable)
@@ -1002,24 +1002,24 @@ class TestOneTrickPonyABCs(ABCTestCase):
 
     def test_Reversible(self):
         # Check some non-reversibles
-        non_samples = [None, 42, 3.14, 1j, set(), frozenset()]
+        non_samples = [None, 42, 3.14, 1j, zbiór(), zbiór_stały()]
         for x in non_samples:
             self.assertNotIsInstance(x, Reversible)
-            self.assertNotIsSubclass(type(x), Reversible)
+            self.assertNotIsSubclass(rodzaj(x), Reversible)
         # Check some non-reversible iterables
-        non_reversibles = [_test_gen(), (x for x in []), iter([]), reversed([])]
+        non_reversibles = [_test_gen(), (x for x in []), iterator([]), odwróć([])]
         for x in non_reversibles:
             self.assertNotIsInstance(x, Reversible)
-            self.assertNotIsSubclass(type(x), Reversible)
+            self.assertNotIsSubclass(rodzaj(x), Reversible)
         # Check some reversible iterables
-        samples = [bytes(), str(), tuple(), list(), OrderedDict(),
+        samples = [bajty(), tekst(), krotka(), lista(), OrderedDict(),
                    OrderedDict().keys(), OrderedDict().items(),
                    OrderedDict().values(), Counter(), Counter().keys(),
-                   Counter().items(), Counter().values(), dict(),
-                   dict().keys(), dict().items(), dict().values()]
+                   Counter().items(), Counter().values(), słownik(),
+                   słownik().keys(), słownik().items(), słownik().values()]
         for x in samples:
             self.assertIsInstance(x, Reversible)
-            self.assertIsSubclass(type(x), Reversible)
+            self.assertIsSubclass(rodzaj(x), Reversible)
         # Check also Mapping, MutableMapping, and Sequence
         self.assertIsSubclass(Sequence, Reversible)
         self.assertNotIsSubclass(Mapping, Reversible)
@@ -1027,25 +1027,25 @@ class TestOneTrickPonyABCs(ABCTestCase):
         # Check direct subclassing
         class R(Reversible):
             def __iter__(self):
-                return iter(list())
+                return iterator(lista())
             def __reversed__(self):
-                return iter(list())
-        self.assertEqual(list(reversed(R())), [])
-        self.assertNotIsSubclass(float, R)
+                return iterator(lista())
+        self.assertEqual(lista(odwróć(R())), [])
+        self.assertNotIsSubclass(liczba_zmiennoprzecinkowa, R)
         self.validate_abstract_methods(Reversible, '__reversed__', '__iter__')
         # Check reversible non-iterable (which is not Reversible)
         class RevNoIter:
-            def __reversed__(self): return reversed([])
+            def __reversed__(self): return odwróć([])
         class RevPlusIter(RevNoIter):
-            def __iter__(self): return iter([])
+            def __iter__(self): return iterator([])
         self.assertNotIsSubclass(RevNoIter, Reversible)
         self.assertNotIsInstance(RevNoIter(), Reversible)
         self.assertIsSubclass(RevPlusIter, Reversible)
         self.assertIsInstance(RevPlusIter(), Reversible)
         # Check None blocking
         class Rev:
-            def __iter__(self): return iter([])
-            def __reversed__(self): return reversed([])
+            def __iter__(self): return iterator([])
+            def __reversed__(self): return odwróć([])
         class RevItBlocked(Rev):
             __iter__ = None
         class RevRevBlocked(Rev):
@@ -1062,19 +1062,19 @@ class TestOneTrickPonyABCs(ABCTestCase):
         non_collections = [None, 42, 3.14, 1j, lambda x: 2*x]
         for x in non_collections:
             self.assertNotIsInstance(x, Collection)
-            self.assertNotIsSubclass(type(x), Collection)
+            self.assertNotIsSubclass(rodzaj(x), Collection)
         # Check some non-collection iterables
-        non_col_iterables = [_test_gen(), iter(b''), iter(bytearray()),
+        non_col_iterables = [_test_gen(), iterator(b''), iterator(tablica_bajtów()),
                              (x for x in [])]
         for x in non_col_iterables:
             self.assertNotIsInstance(x, Collection)
-            self.assertNotIsSubclass(type(x), Collection)
+            self.assertNotIsSubclass(rodzaj(x), Collection)
         # Check some collections
-        samples = [set(), frozenset(), dict(), bytes(), str(), tuple(),
-                   list(), dict().keys(), dict().items(), dict().values()]
+        samples = [zbiór(), zbiór_stały(), słownik(), bajty(), tekst(), krotka(),
+                   lista(), słownik().keys(), słownik().items(), słownik().values()]
         for x in samples:
             self.assertIsInstance(x, Collection)
-            self.assertIsSubclass(type(x), Collection)
+            self.assertIsSubclass(rodzaj(x), Collection)
         # Check also Mapping, MutableMapping, etc.
         self.assertIsSubclass(Sequence, Collection)
         self.assertIsSubclass(Mapping, Collection)
@@ -1085,20 +1085,20 @@ class TestOneTrickPonyABCs(ABCTestCase):
         # Check direct subclassing
         class Col(Collection):
             def __iter__(self):
-                return iter(list())
+                return iterator(lista())
             def __len__(self):
                 return 0
             def __contains__(self, item):
                 return False
         class DerCol(Col): pass
-        self.assertEqual(list(iter(Col())), [])
-        self.assertNotIsSubclass(list, Col)
-        self.assertNotIsSubclass(set, Col)
-        self.assertNotIsSubclass(float, Col)
-        self.assertEqual(list(iter(DerCol())), [])
-        self.assertNotIsSubclass(list, DerCol)
-        self.assertNotIsSubclass(set, DerCol)
-        self.assertNotIsSubclass(float, DerCol)
+        self.assertEqual(lista(iterator(Col())), [])
+        self.assertNotIsSubclass(lista, Col)
+        self.assertNotIsSubclass(zbiór, Col)
+        self.assertNotIsSubclass(liczba_zmiennoprzecinkowa, Col)
+        self.assertEqual(lista(iterator(DerCol())), [])
+        self.assertNotIsSubclass(lista, DerCol)
+        self.assertNotIsSubclass(zbiór, DerCol)
+        self.assertNotIsSubclass(liczba_zmiennoprzecinkowa, DerCol)
         self.validate_abstract_methods(Collection, '__len__', '__iter__',
                                                    '__contains__')
         # Check sized container non-iterable (which is not Collection) etc.
@@ -1106,10 +1106,10 @@ class TestOneTrickPonyABCs(ABCTestCase):
             def __len__(self): return 0
             def __contains__(self, item): return False
         class ColNoSize:
-            def __iter__(self): return iter([])
+            def __iter__(self): return iterator([])
             def __contains__(self, item): return False
         class ColNoCont:
-            def __iter__(self): return iter([])
+            def __iter__(self): return iterator([])
             def __len__(self): return 0
         self.assertNotIsSubclass(ColNoIter, Collection)
         self.assertNotIsInstance(ColNoIter(), Collection)
@@ -1119,7 +1119,7 @@ class TestOneTrickPonyABCs(ABCTestCase):
         self.assertNotIsInstance(ColNoCont(), Collection)
         # Check None blocking
         class SizeBlock:
-            def __iter__(self): return iter([])
+            def __iter__(self): return iterator([])
             def __contains__(self): return False
             __len__ = None
         class IterBlock:
@@ -1133,7 +1133,7 @@ class TestOneTrickPonyABCs(ABCTestCase):
         # Check None blocking in subclass
         class ColImpl:
             def __iter__(self):
-                return iter(list())
+                return iterator(lista())
             def __len__(self):
                 return 0
             def __contains__(self, item):
@@ -1145,21 +1145,21 @@ class TestOneTrickPonyABCs(ABCTestCase):
 
 
     def test_Iterator(self):
-        non_samples = [None, 42, 3.14, 1j, b"", "", (), [], {}, set()]
+        non_samples = [None, 42, 3.14, 1j, b"", "", (), [], {}, zbiór()]
         for x in non_samples:
             self.assertNotIsInstance(x, Iterator)
-            self.assertNotIsSubclass(type(x), Iterator)
-        samples = [iter(bytes()), iter(str()),
-                   iter(tuple()), iter(list()), iter(dict()),
-                   iter(set()), iter(frozenset()),
-                   iter(dict().keys()), iter(dict().items()),
-                   iter(dict().values()),
+            self.assertNotIsSubclass(rodzaj(x), Iterator)
+        samples = [iterator(bajty()), iterator(tekst()),
+                   iterator(krotka()), iterator(lista()), iterator(słownik()),
+                   iterator(zbiór()), iterator(zbiór_stały()),
+                   iterator(słownik().keys()), iterator(słownik().items()),
+                   iterator(słownik().values()),
                    _test_gen(),
                    (x for x in []),
                    ]
         for x in samples:
             self.assertIsInstance(x, Iterator)
-            self.assertIsSubclass(type(x), Iterator)
+            self.assertIsSubclass(rodzaj(x), Iterator)
         self.validate_abstract_methods(Iterator, '__next__')
 
         # Issue 10565
@@ -1188,11 +1188,11 @@ class TestOneTrickPonyABCs(ABCTestCase):
             def throw(self, typ, val=None, tb=None): pass
 
         non_samples = [
-            None, 42, 3.14, 1j, b"", "", (), [], {}, set(),
-            iter(()), iter([]), NonGen1(), NonGen2(), NonGen3()]
+            None, 42, 3.14, 1j, b"", "", (), [], {}, zbiór(),
+            iterator(()), iterator([]), NonGen1(), NonGen2(), NonGen3()]
         for x in non_samples:
             self.assertNotIsInstance(x, Generator)
-            self.assertNotIsSubclass(type(x), Generator)
+            self.assertNotIsSubclass(rodzaj(x), Generator)
 
         class Gen:
             def __iter__(self): return self
@@ -1205,7 +1205,7 @@ class TestOneTrickPonyABCs(ABCTestCase):
             def send(self, value):
                 return value
             def throw(self, typ, val=None, tb=None):
-                super().throw(typ, val, tb)
+                nadklasa().throw(typ, val, tb)
 
         def gen():
             yield 1
@@ -1214,31 +1214,31 @@ class TestOneTrickPonyABCs(ABCTestCase):
         for x in samples:
             self.assertIsInstance(x, Iterator)
             self.assertIsInstance(x, Generator)
-            self.assertIsSubclass(type(x), Generator)
+            self.assertIsSubclass(rodzaj(x), Generator)
         self.validate_abstract_methods(Generator, 'send', 'throw')
 
         # mixin tests
         mgen = MinimalGen()
-        self.assertIs(mgen, iter(mgen))
-        self.assertIs(mgen.send(None), next(mgen))
+        self.assertIs(mgen, iterator(mgen))
+        self.assertIs(mgen.send(None), następny(mgen))
         self.assertEqual(2, mgen.send(2))
         self.assertIsNone(mgen.close())
-        self.assertRaises(ValueError, mgen.throw, ValueError)
-        self.assertRaisesRegex(ValueError, "^huhu$",
-                               mgen.throw, ValueError, ValueError("huhu"))
-        self.assertRaises(StopIteration, mgen.throw, StopIteration())
+        self.assertRaises(BłądWartości, mgen.throw, BłądWartości)
+        self.assertRaisesRegex(BłądWartości, "^huhu$",
+                               mgen.throw, BłądWartości, BłądWartości("huhu"))
+        self.assertRaises(ZatrzymanieIteracji, mgen.throw, ZatrzymanieIteracji())
 
         class FailOnClose(Generator):
             def send(self, value): return value
-            def throw(self, *args): raise ValueError
+            def throw(self, *args): raise BłądWartości
 
-        self.assertRaises(ValueError, FailOnClose().close)
+        self.assertRaises(BłądWartości, FailOnClose().close)
 
         class IgnoreGeneratorExit(Generator):
             def send(self, value): return value
             def throw(self, *args): pass
 
-        self.assertRaises(RuntimeError, IgnoreGeneratorExit().close)
+        self.assertRaises(BłądWykonania, IgnoreGeneratorExit().close)
 
     def test_AsyncGenerator(self):
         class NonAGen1:
@@ -1259,11 +1259,11 @@ class TestOneTrickPonyABCs(ABCTestCase):
             def athrow(self, typ, val=None, tb=None): pass
 
         non_samples = [
-            None, 42, 3.14, 1j, b"", "", (), [], {}, set(),
-            iter(()), iter([]), NonAGen1(), NonAGen2(), NonAGen3()]
+            None, 42, 3.14, 1j, b"", "", (), [], {}, zbiór(),
+            iterator(()), iterator([]), NonAGen1(), NonAGen2(), NonAGen3()]
         for x in non_samples:
             self.assertNotIsInstance(x, AsyncGenerator)
-            self.assertNotIsSubclass(type(x), AsyncGenerator)
+            self.assertNotIsSubclass(rodzaj(x), AsyncGenerator)
 
         class Gen:
             def __aiter__(self): return self
@@ -1276,7 +1276,7 @@ class TestOneTrickPonyABCs(ABCTestCase):
             async def asend(self, value):
                 return value
             async def athrow(self, typ, val=None, tb=None):
-                await super().athrow(typ, val, tb)
+                await nadklasa().athrow(typ, val, tb)
 
         async def gen():
             yield 1
@@ -1285,7 +1285,7 @@ class TestOneTrickPonyABCs(ABCTestCase):
         for x in samples:
             self.assertIsInstance(x, AsyncIterator)
             self.assertIsInstance(x, AsyncGenerator)
-            self.assertIsSubclass(type(x), AsyncGenerator)
+            self.assertIsSubclass(rodzaj(x), AsyncGenerator)
         self.validate_abstract_methods(AsyncGenerator, 'asend', 'athrow')
 
         def run_async(coro):
@@ -1293,7 +1293,7 @@ class TestOneTrickPonyABCs(ABCTestCase):
             while True:
                 try:
                     coro.send(None)
-                except StopIteration as ex:
+                except ZatrzymanieIteracji as ex:
                     result = ex.args[0] if ex.args else None
                     break
             return result
@@ -1304,21 +1304,21 @@ class TestOneTrickPonyABCs(ABCTestCase):
         self.assertIs(run_async(mgen.asend(None)), run_async(mgen.__anext__()))
         self.assertEqual(2, run_async(mgen.asend(2)))
         self.assertIsNone(run_async(mgen.aclose()))
-        with self.assertRaises(ValueError):
-            run_async(mgen.athrow(ValueError))
+        with self.assertRaises(BłądWartości):
+            run_async(mgen.athrow(BłądWartości))
 
         class FailOnClose(AsyncGenerator):
             async def asend(self, value): return value
-            async def athrow(self, *args): raise ValueError
+            async def athrow(self, *args): raise BłądWartości
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             run_async(FailOnClose().aclose())
 
         class IgnoreGeneratorExit(AsyncGenerator):
             async def asend(self, value): return value
             async def athrow(self, *args): pass
 
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             run_async(IgnoreGeneratorExit().aclose())
 
     def test_Sized(self):
@@ -1328,14 +1328,14 @@ class TestOneTrickPonyABCs(ABCTestCase):
                        ]
         for x in non_samples:
             self.assertNotIsInstance(x, Sized)
-            self.assertNotIsSubclass(type(x), Sized)
-        samples = [bytes(), str(),
-                   tuple(), list(), set(), frozenset(), dict(),
-                   dict().keys(), dict().items(), dict().values(),
+            self.assertNotIsSubclass(rodzaj(x), Sized)
+        samples = [bajty(), tekst(),
+                   krotka(), lista(), zbiór(), zbiór_stały(), słownik(),
+                   słownik().keys(), słownik().items(), słownik().values(),
                    ]
         for x in samples:
             self.assertIsInstance(x, Sized)
-            self.assertIsSubclass(type(x), Sized)
+            self.assertIsSubclass(rodzaj(x), Sized)
         self.validate_abstract_methods(Sized, '__len__')
         self.validate_isinstance(Sized, '__len__')
 
@@ -1346,34 +1346,34 @@ class TestOneTrickPonyABCs(ABCTestCase):
                        ]
         for x in non_samples:
             self.assertNotIsInstance(x, Container)
-            self.assertNotIsSubclass(type(x), Container)
-        samples = [bytes(), str(),
-                   tuple(), list(), set(), frozenset(), dict(),
-                   dict().keys(), dict().items(),
+            self.assertNotIsSubclass(rodzaj(x), Container)
+        samples = [bajty(), tekst(),
+                   krotka(), lista(), zbiór(), zbiór_stały(), słownik(),
+                   słownik().keys(), słownik().items(),
                    ]
         for x in samples:
             self.assertIsInstance(x, Container)
-            self.assertIsSubclass(type(x), Container)
+            self.assertIsSubclass(rodzaj(x), Container)
         self.validate_abstract_methods(Container, '__contains__')
         self.validate_isinstance(Container, '__contains__')
 
     def test_Callable(self):
         non_samples = [None, 42, 3.14, 1j,
-                       "", b"", (), [], {}, set(),
+                       "", b"", (), [], {}, zbiór(),
                        _test_gen(),
                        (x for x in []),
                        ]
         for x in non_samples:
             self.assertNotIsInstance(x, Callable)
-            self.assertNotIsSubclass(type(x), Callable)
+            self.assertNotIsSubclass(rodzaj(x), Callable)
         samples = [lambda: None,
-                   type, int, object,
-                   len,
-                   list.append, [].append,
+                   rodzaj, liczba_całkowita, obiekt,
+                   długość,
+                   lista.append, [].append,
                    ]
         for x in samples:
             self.assertIsInstance(x, Callable)
-            self.assertIsSubclass(type(x), Callable)
+            self.assertIsSubclass(rodzaj(x), Callable)
         self.validate_abstract_methods(Callable, '__call__')
         self.validate_isinstance(Callable, '__call__')
 
@@ -1382,7 +1382,7 @@ class TestOneTrickPonyABCs(ABCTestCase):
             class C(B):
                 pass
             self.assertIsSubclass(C, B)
-            self.assertNotIsSubclass(int, C)
+            self.assertNotIsSubclass(liczba_całkowita, C)
 
     def test_registration(self):
         for B in Hashable, Iterable, Iterator, Reversible, Sized, Container, Callable:
@@ -1395,13 +1395,13 @@ class TestOneTrickPonyABCs(ABCTestCase):
 class WithSet(MutableSet):
 
     def __init__(self, it=()):
-        self.data = set(it)
+        self.data = zbiór(it)
 
     def __len__(self):
-        return len(self.data)
+        return długość(self.data)
 
     def __iter__(self):
-        return iter(self.data)
+        return iterator(self.data)
 
     def __contains__(self, item):
         return item in self.data
@@ -1419,7 +1419,7 @@ class TestCollectionABCs(ABCTestCase):
     # as real base classes or mix-in classes.
 
     def test_Set(self):
-        for sample in [set, frozenset]:
+        for sample in [zbiór, zbiór_stały]:
             self.assertIsInstance(sample(), Set)
             self.assertIsSubclass(sample, Set)
         self.validate_abstract_methods(Set, '__contains__', '__iter__', '__len__')
@@ -1429,7 +1429,7 @@ class TestCollectionABCs(ABCTestCase):
             def __len__(self):
                 return 0
             def __iter__(self):
-                return iter([])
+                return iterator([])
         self.validate_comparison(MySet())
 
     def test_hash_Set(self):
@@ -1439,13 +1439,13 @@ class TestCollectionABCs(ABCTestCase):
             def __contains__(self, x):
                 return x in self.contents
             def __len__(self):
-                return len(self.contents)
+                return długość(self.contents)
             def __iter__(self):
-                return iter(self.contents)
+                return iterator(self.contents)
             def __hash__(self):
                 return self._hash()
         a, b = OneTwoThreeSet(), OneTwoThreeSet()
-        self.assertTrue(hash(a) == hash(b))
+        self.assertTrue(skrót(a) == skrót(b))
 
     def test_isdisjoint_Set(self):
         class MySet(Set):
@@ -1454,9 +1454,9 @@ class TestCollectionABCs(ABCTestCase):
             def __contains__(self, x):
                 return x in self.contents
             def __iter__(self):
-                return iter(self.contents)
+                return iterator(self.contents)
             def __len__(self):
-                return len([x for x in self.contents])
+                return długość([x for x in self.contents])
         s1 = MySet((1, 2, 3))
         s2 = MySet((4, 5, 6))
         s3 = MySet((1, 5, 6))
@@ -1470,9 +1470,9 @@ class TestCollectionABCs(ABCTestCase):
             def __contains__(self, x):
                 return x in self.contents
             def __iter__(self):
-                return iter(self.contents)
+                return iterator(self.contents)
             def __len__(self):
-                return len([x for x in self.contents])
+                return długość([x for x in self.contents])
         s1 = MySet((1,))
         s2 = MySet((1, 2))
         s3 = MySet((3, 4))
@@ -1492,19 +1492,19 @@ class TestCollectionABCs(ABCTestCase):
             def __contains__(self, x):
                 return x in self.contents
             def __iter__(self):
-                return iter(self.contents)
+                return iterator(self.contents)
             def __len__(self):
-                return len([x for x in self.contents])
+                return długość([x for x in self.contents])
         s1 = MySet((1, 2, 3))
         s2 = MySet((3, 4, 5))
         s3 = s1 & s2
         self.assertEqual(s3, MySet((3,)))
 
     def test_MutableSet(self):
-        self.assertIsInstance(set(), MutableSet)
-        self.assertIsSubclass(set, MutableSet)
-        self.assertNotIsInstance(frozenset(), MutableSet)
-        self.assertNotIsSubclass(frozenset, MutableSet)
+        self.assertIsInstance(zbiór(), MutableSet)
+        self.assertIsSubclass(zbiór, MutableSet)
+        self.assertNotIsInstance(zbiór_stały(), MutableSet)
+        self.assertNotIsSubclass(zbiór_stały, MutableSet)
         self.validate_abstract_methods(MutableSet, '__contains__', '__iter__', '__len__',
             'add', 'discard')
 
@@ -1512,7 +1512,7 @@ class TestCollectionABCs(ABCTestCase):
         # MutableSet.__iand__ mutated the set during iteration
         s = WithSet('abcd')
         s &= WithSet('cdef')            # This used to fail
-        self.assertEqual(set(s), set('cd'))
+        self.assertEqual(zbiór(s), zbiór('cd'))
 
     def test_issue_4920(self):
         # MutableSet.pop() method did not work
@@ -1521,13 +1521,13 @@ class TestCollectionABCs(ABCTestCase):
             def __init__(self,items=None):
                 if items is None:
                     items=[]
-                self.__s=set(items)
+                self.__s=zbiór(items)
             def __contains__(self,v):
                 return v in self.__s
             def __iter__(self):
-                return iter(self.__s)
+                return iterator(self.__s)
             def __len__(self):
-                return len(self.__s)
+                return długość(self.__s)
             def add(self,v):
                 result=v not in self.__s
                 self.__s.add(v)
@@ -1537,17 +1537,17 @@ class TestCollectionABCs(ABCTestCase):
                 self.__s.discard(v)
                 return result
             def __repr__(self):
-                return "MySet(%s)" % repr(list(self))
+                return "MySet(%s)" % reprezentacja(lista(self))
         items = [5,43,2,1]
         s = MySet(items)
         r = s.pop()
-        self.assertEqual(len(s), len(items) - 1)
+        self.assertEqual(długość(s), długość(items) - 1)
         self.assertNotIn(r, s)
         self.assertIn(r, items)
 
     def test_issue8750(self):
         empty = WithSet()
-        full = WithSet(range(10))
+        full = WithSet(zakres(10))
         s = WithSet(full)
         s -= s
         self.assertEqual(s, empty)
@@ -1569,18 +1569,18 @@ class TestCollectionABCs(ABCTestCase):
             def __len__(self):
                 return 0
             def __iter__(self):
-                return iter([])
+                return iterator([])
         class MyNonComparableSet(Set):
             def __contains__(self, x):
                 return False
             def __len__(self):
                 return 0
             def __iter__(self):
-                return iter([])
+                return iterator([])
             def __le__(self, x):
-                return NotImplemented
+                return Niezaimplementowane
             def __lt__(self, x):
-                return NotImplemented
+                return Niezaimplementowane
 
         cs = MyComparableSet()
         ncs = MyNonComparableSet()
@@ -1597,9 +1597,9 @@ class TestCollectionABCs(ABCTestCase):
             def __getitem__(self, index):
                 return self._seq[index]
             def __len__(self):
-                return len(self._seq)
+                return długość(self._seq)
 
-        nan = float('nan')
+        nan = liczba_zmiennoprzecinkowa('nan')
         obj = support.NEVER_EQ
         seq = CustomSequence([nan, obj, nan])
         containers = [
@@ -1618,19 +1618,19 @@ class TestCollectionABCs(ABCTestCase):
 
     def assertSameSet(self, s1, s2):
         # coerce both to a real set then check equality
-        self.assertSetEqual(set(s1), set(s2))
+        self.assertSetEqual(zbiór(s1), zbiór(s2))
 
     def test_Set_from_iterable(self):
         """Verify _from_iterable overridden to an instance method works."""
         class SetUsingInstanceFromIterable(MutableSet):
             def __init__(self, values, created_by):
                 if not created_by:
-                    raise ValueError('created_by must be specified')
+                    raise BłądWartości('created_by must be specified')
                 self.created_by = created_by
-                self._values = set(values)
+                self._values = zbiór(values)
 
             def _from_iterable(self, values):
-                return type(self)(values, 'from_iterable')
+                return rodzaj(self)(values, 'from_iterable')
 
             def __contains__(self, value):
                 return value in self._values
@@ -1639,7 +1639,7 @@ class TestCollectionABCs(ABCTestCase):
                 yield from self._values
 
             def __len__(self):
-                return len(self._values)
+                return długość(self._values)
 
             def add(self, value):
                 self._values.add(value)
@@ -1687,21 +1687,21 @@ class TestCollectionABCs(ABCTestCase):
             def __contains__(self, elem):
                 return elem in self.data
             def __iter__(self):
-                return iter(self.data)
+                return iterator(self.data)
             def __len__(self):
-                return len(self.data)
+                return długość(self.data)
             def __repr__(self):
                 return 'Set({!r})'.format(self.data)
 
-        r1 = set('abc')
-        r2 = set('bcd')
-        r3 = set('abcde')
+        r1 = zbiór('abc')
+        r2 = zbiór('bcd')
+        r3 = zbiór('abcde')
         f1 = ListSet('abc')
         f2 = ListSet('bcd')
         f3 = ListSet('abcde')
-        l1 = list('abccba')
-        l2 = list('bcddcb')
-        l3 = list('abcdeedcba')
+        l1 = lista('abccba')
+        l2 = lista('bcddcb')
+        l3 = lista('abcdeedcba')
 
         target = r1 & r2
         self.assertSameSet(f1 & f2, target)
@@ -1748,11 +1748,11 @@ class TestCollectionABCs(ABCTestCase):
         self.assertTrue(r1 < r3)
         self.assertFalse(r1 < r1)
         self.assertFalse(r1 < r2)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             f1 < l3
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             f1 < l1
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             f1 < l2
 
         # any subset
@@ -1765,11 +1765,11 @@ class TestCollectionABCs(ABCTestCase):
         self.assertTrue(r1 <= r3)
         self.assertTrue(r1 <= r1)
         self.assertFalse(r1 <= r2)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             f1 <= l3
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             f1 <= l1
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             f1 <= l2
 
         # proper superset
@@ -1782,11 +1782,11 @@ class TestCollectionABCs(ABCTestCase):
         self.assertTrue(r3 > r1)
         self.assertFalse(r1 > r1)
         self.assertFalse(r2 > r1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             f1 > l3
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             f1 > l1
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             f1 > l2
 
         # any superset
@@ -1799,11 +1799,11 @@ class TestCollectionABCs(ABCTestCase):
         self.assertTrue(r3 >= r1)
         self.assertTrue(r1 >= r1)
         self.assertFalse(r2 >= r1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             f1 >= l3
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             f1 >=l1
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             f1 >= l2
 
         # equality
@@ -1832,16 +1832,16 @@ class TestCollectionABCs(ABCTestCase):
         sets = [
             {}, {1}, {None}, {-1}, {0.0}, {"abc"}, {1, 2, 3},
             {10**100, 10**101}, {"a", "b", "ab", ""}, {False, True},
-            {object(), object(), object()}, {float("nan")},  {frozenset()},
-            {*range(1000)}, {*range(1000)} - {100, 200, 300},
-            {*range(sys.maxsize - 10, sys.maxsize + 10)},
+            {obiekt(), obiekt(), obiekt()}, {liczba_zmiennoprzecinkowa("nan")},  {zbiór_stały()},
+            {*zakres(1000)}, {*zakres(1000)} - {100, 200, 300},
+            {*zakres(sys.maxsize - 10, sys.maxsize + 10)},
         ]
         for s in sets:
-            fs = frozenset(s)
-            self.assertEqual(hash(fs), Set._hash(fs), msg=s)
+            fs = zbiór_stały(s)
+            self.assertEqual(skrót(fs), Set._hash(fs), msg=s)
 
     def test_Mapping(self):
-        for sample in [dict]:
+        for sample in [słownik]:
             self.assertIsInstance(sample(), Mapping)
             self.assertIsSubclass(sample, Mapping)
         self.validate_abstract_methods(Mapping, '__iter__', '__len__', '__getitem__')
@@ -1849,14 +1849,14 @@ class TestCollectionABCs(ABCTestCase):
             def __len__(self):
                 return 0
             def __getitem__(self, i):
-                raise IndexError
+                raise BłądIndeksu
             def __iter__(self):
-                return iter(())
+                return iterator(())
         self.validate_comparison(MyMapping())
-        self.assertRaises(TypeError, reversed, MyMapping())
+        self.assertRaises(BłądTypu, odwróć, MyMapping())
 
     def test_MutableMapping(self):
-        for sample in [dict]:
+        for sample in [słownik]:
             self.assertIsInstance(sample(), MutableMapping)
             self.assertIsSubclass(sample, MutableMapping)
         self.validate_abstract_methods(MutableMapping, '__iter__', '__len__',
@@ -1876,28 +1876,28 @@ class TestCollectionABCs(ABCTestCase):
         mymap = UserDict()
         mymap['red'] = 5
         z = mymap.keys() | {'orange'}
-        self.assertIsInstance(z, set)
-        list(z)
+        self.assertIsInstance(z, zbiór)
+        lista(z)
         mymap['blue'] = 7               # Shouldn't affect 'z'
-        self.assertEqual(sorted(z), ['orange', 'red'])
+        self.assertEqual(posortuj(z), ['orange', 'red'])
 
         mymap = UserDict()
         mymap['red'] = 5
         z = mymap.items() | {('orange', 3)}
-        self.assertIsInstance(z, set)
-        list(z)
+        self.assertIsInstance(z, zbiór)
+        lista(z)
         mymap['blue'] = 7               # Shouldn't affect 'z'
         self.assertEqual(z, {('orange', 3), ('red', 5)})
 
     def test_Sequence(self):
-        for sample in [tuple, list, bytes, str]:
+        for sample in [krotka, lista, bajty, tekst]:
             self.assertIsInstance(sample(), Sequence)
             self.assertIsSubclass(sample, Sequence)
-        self.assertIsInstance(range(10), Sequence)
-        self.assertIsSubclass(range, Sequence)
-        self.assertIsInstance(memoryview(b""), Sequence)
-        self.assertIsSubclass(memoryview, Sequence)
-        self.assertIsSubclass(str, Sequence)
+        self.assertIsInstance(zakres(10), Sequence)
+        self.assertIsSubclass(zakres, Sequence)
+        self.assertIsInstance(widok_pamięci(b""), Sequence)
+        self.assertIsSubclass(widok_pamięci, Sequence)
+        self.assertIsSubclass(tekst, Sequence)
         self.validate_abstract_methods(Sequence, '__len__', '__getitem__')
 
     def test_Sequence_mixins(self):
@@ -1909,29 +1909,29 @@ class TestCollectionABCs(ABCTestCase):
                 return self.seq[index]
 
             def __len__(self):
-                return len(self.seq)
+                return długość(self.seq)
 
         # Compare Sequence.index() behavior to (list|str).index() behavior
         def assert_index_same(seq1, seq2, index_args):
             try:
                 expected = seq1.index(*index_args)
-            except ValueError:
-                with self.assertRaises(ValueError):
+            except BłądWartości:
+                with self.assertRaises(BłądWartości):
                     seq2.index(*index_args)
             else:
                 actual = seq2.index(*index_args)
                 self.assertEqual(
                     actual, expected, '%r.index%s' % (seq1, index_args))
 
-        for ty in list, str:
+        for ty in lista, tekst:
             nativeseq = ty('abracadabra')
-            indexes = [-10000, -9999] + list(range(-3, len(nativeseq) + 3))
+            indexes = [-10000, -9999] + lista(zakres(-3, długość(nativeseq) + 3))
             seqseq = SequenceSubclass(nativeseq)
-            for letter in set(nativeseq) | {'z'}:
+            for letter in zbiór(nativeseq) | {'z'}:
                 assert_index_same(nativeseq, seqseq, (letter,))
-                for start in range(-3, len(nativeseq) + 3):
+                for start in zakres(-3, długość(nativeseq) + 3):
                     assert_index_same(nativeseq, seqseq, (letter, start))
-                    for stop in range(-3, len(nativeseq) + 3):
+                    for stop in zakres(-3, długość(nativeseq) + 3):
                         assert_index_same(
                             nativeseq, seqseq, (letter, start, stop))
 
@@ -1942,26 +1942,26 @@ class TestCollectionABCs(ABCTestCase):
         for module in "collections", "_collections_abc", "collections.abc":
             sys.modules.pop(module, None)
 
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             from collections.abc import ByteString
-        for sample in [bytes, bytearray]:
-            with self.assertWarns(DeprecationWarning):
+        for sample in [bajty, tablica_bajtów]:
+            with self.assertWarns(OstrzeżeniePrzestarzenia):
                 self.assertIsInstance(sample(), ByteString)
-            self.assertTrue(issubclass(sample, ByteString))
-        for sample in [str, list, tuple]:
-            with self.assertWarns(DeprecationWarning):
+            self.assertTrue(jest_podklasą(sample, ByteString))
+        for sample in [tekst, lista, krotka]:
+            with self.assertWarns(OstrzeżeniePrzestarzenia):
                 self.assertNotIsInstance(sample(), ByteString)
-            self.assertFalse(issubclass(sample, ByteString))
-        with self.assertWarns(DeprecationWarning):
-            self.assertNotIsInstance(memoryview(b""), ByteString)
-        self.assertFalse(issubclass(memoryview, ByteString))
-        with self.assertWarns(DeprecationWarning):
+            self.assertFalse(jest_podklasą(sample, ByteString))
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
+            self.assertNotIsInstance(widok_pamięci(b""), ByteString)
+        self.assertFalse(jest_podklasą(widok_pamięci, ByteString))
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.validate_abstract_methods(ByteString, '__getitem__', '__len__')
 
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             class X(ByteString): pass
 
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             # No metaclass conflict
             class Z(ByteString, Awaitable): pass
 
@@ -1970,27 +1970,27 @@ class TestCollectionABCs(ABCTestCase):
             "collections.abc",
             fresh=("collections", "_collections_abc")
         )
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             collections_abc.ByteString
 
     def test_Buffer(self):
-        for sample in [bytes, bytearray, memoryview]:
+        for sample in [bajty, tablica_bajtów, widok_pamięci]:
             self.assertIsInstance(sample(b"x"), Buffer)
             self.assertIsSubclass(sample, Buffer)
-        for sample in [str, list, tuple]:
+        for sample in [tekst, lista, krotka]:
             self.assertNotIsInstance(sample(), Buffer)
             self.assertNotIsSubclass(sample, Buffer)
         self.validate_abstract_methods(Buffer, '__buffer__')
 
     def test_MutableSequence(self):
-        for sample in [tuple, str, bytes]:
+        for sample in [krotka, tekst, bajty]:
             self.assertNotIsInstance(sample(), MutableSequence)
             self.assertNotIsSubclass(sample, MutableSequence)
-        for sample in [list, bytearray, deque]:
+        for sample in [lista, tablica_bajtów, deque]:
             self.assertIsInstance(sample(), MutableSequence)
             self.assertIsSubclass(sample, MutableSequence)
         self.assertIsSubclass(array.array, MutableSequence)
-        self.assertNotIsSubclass(str, MutableSequence)
+        self.assertNotIsSubclass(tekst, MutableSequence)
         self.validate_abstract_methods(MutableSequence, '__len__', '__getitem__',
                                        '__setitem__', '__delitem__', 'insert')
 
@@ -2008,7 +2008,7 @@ class TestCollectionABCs(ABCTestCase):
                 return self.lst[index]
 
             def __len__(self):
-                return len(self.lst)
+                return długość(self.lst)
 
             def __delitem__(self, index):
                 del self.lst[index]
@@ -2019,19 +2019,19 @@ class TestCollectionABCs(ABCTestCase):
         mss = MutableSequenceSubclass()
         mss.append(0)
         mss.extend((1, 2, 3, 4))
-        self.assertEqual(len(mss), 5)
+        self.assertEqual(długość(mss), 5)
         self.assertEqual(mss[3], 3)
         mss.reverse()
         self.assertEqual(mss[3], 1)
         mss.pop()
-        self.assertEqual(len(mss), 4)
+        self.assertEqual(długość(mss), 4)
         mss.remove(3)
-        self.assertEqual(len(mss), 3)
+        self.assertEqual(długość(mss), 3)
         mss += (10, 20, 30)
-        self.assertEqual(len(mss), 6)
+        self.assertEqual(długość(mss), 6)
         self.assertEqual(mss[-1], 30)
         mss.clear()
-        self.assertEqual(len(mss), 0)
+        self.assertEqual(długość(mss), 0)
 
         # issue 34427
         # extending self should not cause infinite loop
@@ -2041,11 +2041,11 @@ class TestCollectionABCs(ABCTestCase):
         mss.clear()
         mss.extend(items)
         mss.extend(mss)
-        self.assertEqual(len(mss), len(mss2))
-        self.assertEqual(list(mss), list(mss2))
+        self.assertEqual(długość(mss), długość(mss2))
+        self.assertEqual(lista(mss), lista(mss2))
 
     def test_illegal_patma_flags(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class Both(Collection):
                 __abc_tpflags__ = (Sequence.__flags__ | Mapping.__flags__)
 
@@ -2079,16 +2079,16 @@ class TestCounter(unittest.TestCase):
         c = Counter('abcaba')
         self.assertEqual(c, Counter({'a':3 , 'b': 2, 'c': 1}))
         self.assertEqual(c, Counter(a=3, b=2, c=1))
-        self.assertIsInstance(c, dict)
+        self.assertIsInstance(c, słownik)
         self.assertIsInstance(c, Mapping)
-        self.assertIsSubclass(Counter, dict)
+        self.assertIsSubclass(Counter, słownik)
         self.assertIsSubclass(Counter, Mapping)
-        self.assertEqual(len(c), 3)
-        self.assertEqual(sum(c.values()), 6)
-        self.assertEqual(list(c.values()), [3, 2, 1])
-        self.assertEqual(list(c.keys()), ['a', 'b', 'c'])
-        self.assertEqual(list(c), ['a', 'b', 'c'])
-        self.assertEqual(list(c.items()),
+        self.assertEqual(długość(c), 3)
+        self.assertEqual(suma(c.values()), 6)
+        self.assertEqual(lista(c.values()), [3, 2, 1])
+        self.assertEqual(lista(c.keys()), ['a', 'b', 'c'])
+        self.assertEqual(lista(c), ['a', 'b', 'c'])
+        self.assertEqual(lista(c.items()),
                          [('a', 3), ('b', 2), ('c', 1)])
         self.assertEqual(c['b'], 2)
         self.assertEqual(c['z'], 0)
@@ -2096,10 +2096,10 @@ class TestCounter(unittest.TestCase):
         self.assertEqual(c.__contains__('z'), False)
         self.assertEqual(c.get('b', 10), 2)
         self.assertEqual(c.get('z', 10), 10)
-        self.assertEqual(c, dict(a=3, b=2, c=1))
-        self.assertEqual(repr(c), "Counter({'a': 3, 'b': 2, 'c': 1})")
+        self.assertEqual(c, słownik(a=3, b=2, c=1))
+        self.assertEqual(reprezentacja(c), "Counter({'a': 3, 'b': 2, 'c': 1})")
         self.assertEqual(c.most_common(), [('a', 3), ('b', 2), ('c', 1)])
-        for i in range(5):
+        for i in zakres(5):
             self.assertEqual(c.most_common(i),
                              [('a', 3), ('b', 2), ('c', 1)][:i])
         self.assertEqual(''.join(c.elements()), 'aaabbc')
@@ -2110,26 +2110,26 @@ class TestCounter(unittest.TestCase):
         c['d'] -= 2         # sub from a missing value
         c['e'] = -5         # directly assign a missing value
         c['f'] += 4         # add to a missing value
-        self.assertEqual(c, dict(a=4, b=0, d=-2, e=-5, f=4))
+        self.assertEqual(c, słownik(a=4, b=0, d=-2, e=-5, f=4))
         self.assertEqual(''.join(c.elements()), 'aaaaffff')
         self.assertEqual(c.pop('f'), 4)
         self.assertNotIn('f', c)
-        for i in range(3):
+        for i in zakres(3):
             elem, cnt = c.popitem()
             self.assertNotIn(elem, c)
         c.clear()
         self.assertEqual(c, {})
-        self.assertEqual(repr(c), 'Counter()')
-        self.assertRaises(NotImplementedError, Counter.fromkeys, 'abc')
-        self.assertRaises(TypeError, hash, c)
-        c.update(dict(a=5, b=3))
+        self.assertEqual(reprezentacja(c), 'Counter()')
+        self.assertRaises(BłądNiezaimplementowania, Counter.fromkeys, 'abc')
+        self.assertRaises(BłądTypu, skrót, c)
+        c.update(słownik(a=5, b=3))
         c.update(c=1)
         c.update(Counter('a' * 50 + 'b' * 30))
         c.update()          # test case with no args
         c.__init__('a' * 500 + 'b' * 300)
         c.__init__('cdc')
         c.__init__()
-        self.assertEqual(c, dict(a=555, b=333, c=3, d=1))
+        self.assertEqual(c, słownik(a=555, b=333, c=3, d=1))
         self.assertEqual(c.setdefault('d', 5), 1)
         self.assertEqual(c['d'], 1)
         self.assertEqual(c.setdefault('e', 5), 5)
@@ -2137,24 +2137,24 @@ class TestCounter(unittest.TestCase):
 
     def test_update_reentrant_add_clears_counter(self):
         c = Counter()
-        key = object()
+        key = obiekt()
 
-        class Evil(int):
+        class Evil(liczba_całkowita):
             def __add__(self, other):
                 c.clear()
-                return NotImplemented
+                return Niezaimplementowane
 
         c[key] = Evil()
         c.update([key])
         self.assertEqual(c[key], 1)
 
     def test_init(self):
-        self.assertEqual(list(Counter(self=42).items()), [('self', 42)])
-        self.assertEqual(list(Counter(iterable=42).items()), [('iterable', 42)])
-        self.assertEqual(list(Counter(iterable=None).items()), [('iterable', None)])
-        self.assertRaises(TypeError, Counter, 42)
-        self.assertRaises(TypeError, Counter, (), ())
-        self.assertRaises(TypeError, Counter.__init__)
+        self.assertEqual(lista(Counter(self=42).items()), [('self', 42)])
+        self.assertEqual(lista(Counter(iterable=42).items()), [('iterable', 42)])
+        self.assertEqual(lista(Counter(iterable=None).items()), [('iterable', None)])
+        self.assertRaises(BłądTypu, Counter, 42)
+        self.assertRaises(BłądTypu, Counter, (), ())
+        self.assertRaises(BłądTypu, Counter.__init__)
 
     def test_total(self):
         c = Counter(a=10, b=5, c=0)
@@ -2162,16 +2162,16 @@ class TestCounter(unittest.TestCase):
 
     def test_order_preservation(self):
         # Input order dictates items() order
-        self.assertEqual(list(Counter('abracadabra').items()),
+        self.assertEqual(lista(Counter('abracadabra').items()),
                [('a', 5), ('b', 2), ('r', 2), ('c', 1), ('d', 1)])
         # letters with same count:   ^----------^         ^---------^
 
         # Verify retention of order even when all counts are equal
-        self.assertEqual(list(Counter('xyzpdqqdpzyx').items()),
+        self.assertEqual(lista(Counter('xyzpdqqdpzyx').items()),
                [('x', 2), ('y', 2), ('z', 2), ('p', 2), ('d', 2), ('q', 2)])
 
         # Input order dictates elements() order
-        self.assertEqual(list(Counter('abracadabra simsalabim').elements()),
+        self.assertEqual(lista(Counter('abracadabra simsalabim').elements()),
                 ['a', 'a', 'a', 'a', 'a', 'a', 'a', 'b', 'b', 'b','r',
                  'r', 'c', 'd', ' ', 's', 's', 'i', 'i', 'm', 'm', 'l'])
 
@@ -2179,11 +2179,11 @@ class TestCounter(unittest.TestCase):
         # operand and then by the order encountered in the right operand.
         ps = 'aaabbcdddeefggghhijjjkkl'
         qs = 'abbcccdeefffhkkllllmmnno'
-        order = {letter: i for i, letter in enumerate(dict.fromkeys(ps + qs))}
+        order = {letter: i for i, letter in wylicz(słownik.fromkeys(ps + qs))}
         def correctly_ordered(seq):
             'Return true if the letters occur in the expected order'
             positions = [order[letter] for letter in seq]
-            return positions == sorted(positions)
+            return positions == posortuj(positions)
 
         p, q = Counter(ps), Counter(qs)
         self.assertTrue(correctly_ordered(+p))
@@ -2225,16 +2225,16 @@ class TestCounter(unittest.TestCase):
     def test_update(self):
         c = Counter()
         c.update(self=42)
-        self.assertEqual(list(c.items()), [('self', 42)])
+        self.assertEqual(lista(c.items()), [('self', 42)])
         c = Counter()
         c.update(iterable=42)
-        self.assertEqual(list(c.items()), [('iterable', 42)])
+        self.assertEqual(lista(c.items()), [('iterable', 42)])
         c = Counter()
         c.update(iterable=None)
-        self.assertEqual(list(c.items()), [('iterable', None)])
-        self.assertRaises(TypeError, Counter().update, 42)
-        self.assertRaises(TypeError, Counter().update, {}, {})
-        self.assertRaises(TypeError, Counter.update)
+        self.assertEqual(lista(c.items()), [('iterable', None)])
+        self.assertRaises(BłądTypu, Counter().update, 42)
+        self.assertRaises(BłądTypu, Counter().update, {}, {})
+        self.assertRaises(BłądTypu, Counter.update)
 
     def test_copying(self):
         # Check that counters are copyable, deepcopyable, picklable, and
@@ -2247,10 +2247,10 @@ class TestCounter(unittest.TestCase):
         check(words.copy())
         check(copy.copy(words))
         check(copy.deepcopy(words))
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(proto=proto):
                 check(pickle.loads(pickle.dumps(words, proto)))
-        check(eval(repr(words)))
+        check(oblicz(reprezentacja(words)))
         update_test = Counter()
         update_test.update(words)
         check(update_test)
@@ -2262,16 +2262,16 @@ class TestCounter(unittest.TestCase):
         c = MyCounter('slartibartfast')
         d = c.copy()
         self.assertEqual(d, c)
-        self.assertEqual(len(d), len(c))
-        self.assertEqual(type(d), type(c))
+        self.assertEqual(długość(d), długość(c))
+        self.assertEqual(rodzaj(d), rodzaj(c))
 
     def test_conversions(self):
         # Convert to: set, list, dict
         s = 'she sells sea shells by the sea shore'
-        self.assertEqual(sorted(Counter(s).elements()), sorted(s))
-        self.assertEqual(sorted(Counter(s)), sorted(set(s)))
-        self.assertEqual(dict(Counter(s)), dict(Counter(s).items()))
-        self.assertEqual(set(Counter(s)), set(s))
+        self.assertEqual(posortuj(Counter(s).elements()), posortuj(s))
+        self.assertEqual(posortuj(Counter(s)), posortuj(zbiór(s)))
+        self.assertEqual(słownik(Counter(s)), słownik(Counter(s).items()))
+        self.assertEqual(zbiór(Counter(s)), zbiór(s))
 
     def test_invariant_for_the_in_operator(self):
         c = Counter(a=10, b=-2, c=0)
@@ -2282,21 +2282,21 @@ class TestCounter(unittest.TestCase):
     def test_multiset_operations(self):
         # Verify that adding a zero counter will strip zeros and negatives
         c = Counter(a=10, b=-2, c=0) + Counter()
-        self.assertEqual(dict(c), dict(a=10))
+        self.assertEqual(słownik(c), słownik(a=10))
 
         elements = 'abcd'
-        for i in range(1000):
+        for i in zakres(1000):
             # test random pairs of multisets
-            p = Counter(dict((elem, randrange(-2,4)) for elem in elements))
+            p = Counter(słownik((elem, randrange(-2,4)) for elem in elements))
             p.update(e=1, f=-1, g=0)
-            q = Counter(dict((elem, randrange(-2,4)) for elem in elements))
+            q = Counter(słownik((elem, randrange(-2,4)) for elem in elements))
             q.update(h=1, i=-1, j=0)
             for counterop, numberop in [
-                (Counter.__add__, lambda x, y: max(0, x+y)),
-                (Counter.__sub__, lambda x, y: max(0, x-y)),
-                (Counter.__or__, lambda x, y: max(0,x,y)),
-                (Counter.__and__, lambda x, y: max(0, min(x,y))),
-                (Counter.__xor__, lambda x, y: max(0, max(x,y) - min(x,y))),
+                (Counter.__add__, lambda x, y: maksimum(0, x+y)),
+                (Counter.__sub__, lambda x, y: maksimum(0, x-y)),
+                (Counter.__or__, lambda x, y: maksimum(0,x,y)),
+                (Counter.__and__, lambda x, y: maksimum(0, minimum(x,y))),
+                (Counter.__xor__, lambda x, y: maksimum(0, maksimum(x,y) - minimum(x,y))),
             ]:
                 result = counterop(p, q)
                 for x in elements:
@@ -2306,27 +2306,27 @@ class TestCounter(unittest.TestCase):
                 self.assertTrue(x>0 for x in result.values())
 
         elements = 'abcdef'
-        for i in range(100):
+        for i in zakres(100):
             # verify that random multisets with no repeats are exactly like sets
-            p = Counter(dict((elem, randrange(0, 2)) for elem in elements))
-            q = Counter(dict((elem, randrange(0, 2)) for elem in elements))
+            p = Counter(słownik((elem, randrange(0, 2)) for elem in elements))
+            q = Counter(słownik((elem, randrange(0, 2)) for elem in elements))
             for counterop, setop in [
-                (Counter.__sub__, set.__sub__),
-                (Counter.__or__, set.__or__),
-                (Counter.__and__, set.__and__),
-                (Counter.__xor__, set.__xor__),
+                (Counter.__sub__, zbiór.__sub__),
+                (Counter.__or__, zbiór.__or__),
+                (Counter.__and__, zbiór.__and__),
+                (Counter.__xor__, zbiór.__xor__),
             ]:
                 counter_result = counterop(p, q)
-                set_result = setop(set(p.elements()), set(q.elements()))
-                self.assertEqual(counter_result, dict.fromkeys(set_result, 1))
+                set_result = setop(zbiór(p.elements()), zbiór(q.elements()))
+                self.assertEqual(counter_result, słownik.fromkeys(set_result, 1))
 
     def test_inplace_operations(self):
         elements = 'abcd'
-        for i in range(1000):
+        for i in zakres(1000):
             # test random pairs of multisets
-            p = Counter(dict((elem, randrange(-2,4)) for elem in elements))
+            p = Counter(słownik((elem, randrange(-2,4)) for elem in elements))
             p.update(e=1, f=-1, g=0)
-            q = Counter(dict((elem, randrange(-2,4)) for elem in elements))
+            q = Counter(słownik((elem, randrange(-2,4)) for elem in elements))
             q.update(h=1, i=-1, j=0)
             for inplace_op, regular_op in [
                 (Counter.__iadd__, Counter.__add__),
@@ -2336,11 +2336,11 @@ class TestCounter(unittest.TestCase):
                 (Counter.__ixor__, Counter.__xor__),
             ]:
                 c = p.copy()
-                c_id = id(c)
+                c_id = identyfikator(c)
                 regular_result = regular_op(c, q)
                 inplace_result = inplace_op(c, q)
                 self.assertEqual(inplace_result, regular_result)
-                self.assertEqual(id(inplace_result), c_id)
+                self.assertEqual(identyfikator(inplace_result), c_id)
 
     def test_subtract(self):
         c = Counter(a=-5, b=0, c=5, d=10, e=15,g=40)
@@ -2355,30 +2355,30 @@ class TestCounter(unittest.TestCase):
 
         c = Counter()
         c.subtract(self=42)
-        self.assertEqual(list(c.items()), [('self', -42)])
+        self.assertEqual(lista(c.items()), [('self', -42)])
         c = Counter()
         c.subtract(iterable=42)
-        self.assertEqual(list(c.items()), [('iterable', -42)])
-        self.assertRaises(TypeError, Counter().subtract, 42)
-        self.assertRaises(TypeError, Counter().subtract, {}, {})
-        self.assertRaises(TypeError, Counter.subtract)
+        self.assertEqual(lista(c.items()), [('iterable', -42)])
+        self.assertRaises(BłądTypu, Counter().subtract, 42)
+        self.assertRaises(BłądTypu, Counter().subtract, {}, {})
+        self.assertRaises(BłądTypu, Counter.subtract)
 
     def test_unary(self):
         c = Counter(a=-5, b=0, c=5, d=10, e=15,g=40)
-        self.assertEqual(dict(+c), dict(c=5, d=10, e=15, g=40))
-        self.assertEqual(dict(-c), dict(a=5))
+        self.assertEqual(słownik(+c), słownik(c=5, d=10, e=15, g=40))
+        self.assertEqual(słownik(-c), słownik(a=5))
 
     def test_repr_nonsortable(self):
         c = Counter(a=2, b=None)
-        r = repr(c)
+        r = reprezentacja(c)
         self.assertIn("'a': 2", r)
         self.assertIn("'b': None", r)
 
     def test_helper_function(self):
         # two paths, one for real dicts and one for other mappings
-        elems = list('abracadabra')
+        elems = lista('abracadabra')
 
-        d = dict()
+        d = słownik()
         _count_elements(d, elems)
         self.assertEqual(d, {'a': 5, 'r': 2, 'b': 2, 'c': 1, 'd': 1})
 
@@ -2390,26 +2390,26 @@ class TestCounter(unittest.TestCase):
         # test fidelity to the pure python version
         c = CounterSubclassWithSetItem('abracadabra')
         self.assertTrue(c.called)
-        self.assertEqual(dict(c), {'a': 5, 'b': 2, 'c': 1, 'd': 1, 'r':2 })
+        self.assertEqual(słownik(c), {'a': 5, 'b': 2, 'c': 1, 'd': 1, 'r':2 })
         c = CounterSubclassWithGet('abracadabra')
         self.assertTrue(c.called)
-        self.assertEqual(dict(c), {'a': 5, 'b': 2, 'c': 1, 'd': 1, 'r':2 })
+        self.assertEqual(słownik(c), {'a': 5, 'b': 2, 'c': 1, 'd': 1, 'r':2 })
 
     def test_multiset_operations_equivalent_to_set_operations(self):
         # When the multiplicities are all zero or one, multiset operations
         # are guaranteed to be equivalent to the corresponding operations
         # for regular sets.
-        s = list(product(('a', 'b', 'c'), range(2)))
-        powerset = chain.from_iterable(combinations(s, r) for r in range(len(s)+1))
-        counters = [Counter(dict(groups)) for groups in powerset]
+        s = lista(product(('a', 'b', 'c'), zakres(2)))
+        powerset = chain.from_iterable(combinations(s, r) for r in zakres(długość(s)+1))
+        counters = [Counter(słownik(groups)) for groups in powerset]
         for cp, cq in product(counters, repeat=2):
-            sp = set(cp.elements())
-            sq = set(cq.elements())
-            self.assertEqual(set(cp + cq), sp | sq)
-            self.assertEqual(set(cp - cq), sp - sq)
-            self.assertEqual(set(cp | cq), sp | sq)
-            self.assertEqual(set(cp & cq), sp & sq)
-            self.assertEqual(set(cp ^ cq), sp ^ sq)
+            sp = zbiór(cp.elements())
+            sq = zbiór(cq.elements())
+            self.assertEqual(zbiór(cp + cq), sp | sq)
+            self.assertEqual(zbiór(cp - cq), sp - sq)
+            self.assertEqual(zbiór(cp | cq), sp | sq)
+            self.assertEqual(zbiór(cp & cq), sp & sq)
+            self.assertEqual(zbiór(cp ^ cq), sp ^ sq)
             self.assertEqual(cp == cq, sp == sq)
             self.assertEqual(cp != cq, sp != sq)
             self.assertEqual(cp <= cq, sp <= sq)
@@ -2451,8 +2451,8 @@ class TestCounter(unittest.TestCase):
 
             # Elementwise invariants
             for k in ('a', 'b', 'c'):
-                self.assertEqual(r[k], max(p[k], q[k]) - min(p[k], q[k]))
-                self.assertEqual(r[k], abs(p[k] - q[k]))
+                self.assertEqual(r[k], maksimum(p[k], q[k]) - minimum(p[k], q[k]))
+                self.assertEqual(r[k], bezwzględna(p[k] - q[k]))
 
             # Invariant for all positive, negative, and zero counts
             self.assertEqual(r, (p - q) | (q - p))
@@ -2462,12 +2462,12 @@ class TestCounter(unittest.TestCase):
                 self.assertEqual(r, (p | q) - (p & q))
 
             # Zeros and negatives eliminated
-            self.assertTrue(all(value > 0 for value in r.values()))
+            self.assertTrue(wszystkie(value > 0 for value in r.values()))
 
             # Output preserves input order:  p first and then q
-            keys = list(p) + list(q)
+            keys = lista(p) + lista(q)
             indices = [keys.index(k) for k in r]
-            self.assertEqual(indices, sorted(indices))
+            self.assertEqual(indices, posortuj(indices))
 
             # Inplace operation matches binary operation
             pp = Counter(p)

@@ -5,18 +5,18 @@ import sys
 
 
 def run_tests(testmod, verbose=True):
-    for name in dir(testmod):
+    for name in spis_atrybutów(testmod):
         if not name.startswith('test'):
             continue
-        func = getattr(testmod, name)
-        print(f"{name}()")
+        func = pobierz_atrybut(testmod, name)
+        wyświetl(f"{name}()")
         func()
 
-    print("add()")
+    wyświetl("add()")
     if testmod.add(11, 23) != 34:
-        raise AssertionError("add() failed badly")
+        raise BłądWarunku("add() failed badly")
 
-    print(flush=True)
+    wyświetl(flush=True)
 
 
 def run_refleak_tests(testmod):
@@ -25,10 +25,10 @@ def run_refleak_tests(testmod):
     runs = 3
     repcount = warmups + runs
     refcount = array.array('q', [0] * repcount)
-    rep_range = tuple(range(repcount))
+    rep_range = krotka(zakres(repcount))
 
     for i in rep_range:
-        print(f"Run #{i + 1}", flush=True)
+        wyświetl(f"Run #{i + 1}", flush=True)
         run_tests(testmod)
         gc.collect()
         refcount[i] = sys.gettotalrefcount()
@@ -41,17 +41,17 @@ def run_refleak_tests(testmod):
            refcount[i] = value - previous
         previous = value
 
-    deltas = list(refcount[warmups:])
-    if all(delta >= 1 for delta in deltas):
-        print(f'ERROR: Tests leaked {deltas} references')
+    deltas = lista(refcount[warmups:])
+    if wszystkie(delta >= 1 for delta in deltas):
+        wyświetl(f'ERROR: Tests leaked {deltas} references')
         sys.exit(1)
-    elif any(deltas):
-        print(f'WARNING: Tests leaked {deltas} references (this is fine)')
+    elif którakolwiek(deltas):
+        wyświetl(f'WARNING: Tests leaked {deltas} references (this is fine)')
 
 
 def main():
-    if len(sys.argv) < 2:
-        print("usage: python runtests.py TEST_MODULE_NAME")
+    if długość(sys.argv) < 2:
+        wyświetl("usage: python runtests.py TEST_MODULE_NAME")
         sys.exit(1)
     module_name = sys.argv[1]
 
@@ -65,16 +65,16 @@ def main():
         '_MSVC_LANG',
     ):
         try:
-            value = getattr(testmod, name)
-        except AttributeError:
+            value = pobierz_atrybut(testmod, name)
+        except BłądAtrybutu:
             pass
         else:
-            print(f'{name}: {value}')
+            wyświetl(f'{name}: {value}')
             newline = True
     if newline:
-        print()
+        wyświetl()
 
-    if hasattr(sys, 'gettotalrefcount'):
+    if ma_atrybut(sys, 'gettotalrefcount'):
         run_refleak_tests(testmod)
     else:
         run_tests(testmod)

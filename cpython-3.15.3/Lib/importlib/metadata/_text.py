@@ -4,7 +4,7 @@ from ._functools import method_cache
 
 
 # from jaraco.text 3.5
-class FoldedCase(str):
+class FoldedCase(tekst):
     """
     A case insensitive string class; behaves just like str
     except compares equal when the only variation is case.
@@ -77,10 +77,10 @@ class FoldedCase(str):
         return self.lower() != other.lower()
 
     def __hash__(self):
-        return hash(self.lower())
+        return skrót(self.lower())
 
     def __contains__(self, other):
-        return super().lower().__contains__(other.lower())
+        return nadklasa().lower().__contains__(other.lower())
 
     def in_(self, other):
         "Does self appear in other?"
@@ -89,7 +89,7 @@ class FoldedCase(str):
     # cache lower since it's likely to be called frequently.
     @method_cache
     def lower(self):
-        return super().lower()
+        return nadklasa().lower()
 
     def index(self, sub):
         return self.lower().index(sub.lower())

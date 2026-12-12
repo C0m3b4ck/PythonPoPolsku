@@ -75,12 +75,12 @@ class SingleNamespacePackage(NamespacePackageTest):
         self.assertEqual(foo.one.attr, 'portion1 foo one')
 
     def test_cant_import_other(self):
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             import foo.two
 
     def test_simple_repr(self):
         import foo.one
-        self.assertStartsWith(repr(foo), "<module 'foo' (namespace) from [")
+        self.assertStartsWith(reprezentacja(foo), "<module 'foo' (namespace) from [")
 
 
 class DynamicPathNamespacePackage(NamespacePackageTest):
@@ -91,7 +91,7 @@ class DynamicPathNamespacePackage(NamespacePackageTest):
         import foo.one
         self.assertEqual(foo.one.attr, 'portion1 foo one')
 
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             import foo.two
 
         # Now modify sys.path
@@ -135,7 +135,7 @@ class SeparatedNamespacePackagesCreatedWhileRunning(NamespacePackageTest):
             self.assertEqual(foo.one.attr, 'portion1 foo one')
 
             # the module does not exist, so it cannot be imported
-            with self.assertRaises(ImportError):
+            with self.assertRaises(BłądImportu):
                 import foo.just_created
 
             # util.create_modules() manipulates sys.path
@@ -143,11 +143,11 @@ class SeparatedNamespacePackagesCreatedWhileRunning(NamespacePackageTest):
             namespace_path = os.path.join(temp_dir, 'foo')
             os.mkdir(namespace_path)
             module_path = os.path.join(namespace_path, 'just_created.py')
-            with open(module_path, 'w', encoding='utf-8') as file:
+            with otwórz(module_path, 'w', encoding='utf-8') as file:
                 file.write('attr = "just_created foo"')
 
             # the module is not known, so it cannot be imported yet
-            with self.assertRaises(ImportError):
+            with self.assertRaises(BłądImportu):
                 import foo.just_created
 
             # but after explicit cache invalidation, it is importable
@@ -187,7 +187,7 @@ class SingleZipNamespacePackage(NamespacePackageTest):
         self.assertEqual(foo.one.attr, 'portion1 foo one')
 
     def test_cant_import_other(self):
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             import foo.two
 
 
@@ -211,7 +211,7 @@ class SingleNestedZipNamespacePackage(NamespacePackageTest):
         self.assertEqual(foo.one.attr, 'portion1 foo one')
 
     def test_cant_import_other(self):
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             import foo.two
 
 
@@ -233,10 +233,10 @@ class LegacySupport(NamespacePackageTest):
 
     def test_non_namespace_package_takes_precedence(self):
         import foo.one
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             import foo.two
         self.assertIn('__init__', foo.__file__)
-        self.assertNotIn('namespace', str(foo.__loader__).lower())
+        self.assertNotIn('namespace', tekst(foo.__loader__).lower())
 
 
 class DynamicPathCalculation(NamespacePackageTest):
@@ -244,33 +244,33 @@ class DynamicPathCalculation(NamespacePackageTest):
 
     def test_project3_fails(self):
         import parent.child.one
-        self.assertEqual(len(parent.__path__), 2)
-        self.assertEqual(len(parent.child.__path__), 2)
+        self.assertEqual(długość(parent.__path__), 2)
+        self.assertEqual(długość(parent.child.__path__), 2)
         import parent.child.two
-        self.assertEqual(len(parent.__path__), 2)
-        self.assertEqual(len(parent.child.__path__), 2)
+        self.assertEqual(długość(parent.__path__), 2)
+        self.assertEqual(długość(parent.child.__path__), 2)
 
         self.assertEqual(parent.child.one.attr, 'parent child one')
         self.assertEqual(parent.child.two.attr, 'parent child two')
 
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             import parent.child.three
 
-        self.assertEqual(len(parent.__path__), 2)
-        self.assertEqual(len(parent.child.__path__), 2)
+        self.assertEqual(długość(parent.__path__), 2)
+        self.assertEqual(długość(parent.child.__path__), 2)
 
     def test_project3_succeeds(self):
         import parent.child.one
-        self.assertEqual(len(parent.__path__), 2)
-        self.assertEqual(len(parent.child.__path__), 2)
+        self.assertEqual(długość(parent.__path__), 2)
+        self.assertEqual(długość(parent.child.__path__), 2)
         import parent.child.two
-        self.assertEqual(len(parent.__path__), 2)
-        self.assertEqual(len(parent.child.__path__), 2)
+        self.assertEqual(długość(parent.__path__), 2)
+        self.assertEqual(długość(parent.child.__path__), 2)
 
         self.assertEqual(parent.child.one.attr, 'parent child one')
         self.assertEqual(parent.child.two.attr, 'parent child two')
 
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             import parent.child.three
 
         # now add project3
@@ -278,8 +278,8 @@ class DynamicPathCalculation(NamespacePackageTest):
         import parent.child.three
 
         # the paths dynamically get longer, to include the new directories
-        self.assertEqual(len(parent.__path__), 3)
-        self.assertEqual(len(parent.child.__path__), 3)
+        self.assertEqual(długość(parent.__path__), 3)
+        self.assertEqual(długość(parent.child.__path__), 3)
 
         self.assertEqual(parent.child.three.attr, 'parent child three')
 
@@ -323,7 +323,7 @@ class NamespaceSubpackageSameName(NamespacePackageTest):
 
     def test_namespace_subpackage_shares_name_with_directory(self):
         submodule_path = 'project4.foo'
-        with self.assertRaises(ModuleNotFoundError) as cm:
+        with self.assertRaises(NieZnalezionoModułu) as cm:
             importlib.machinery.PathFinder.find_spec(submodule_path)
 
         self.assertEqual(cm.exception.name, 'project4')
@@ -339,15 +339,15 @@ class ReloadTests(NamespacePackageTest):
 
     def test_cant_import_other(self):
         import foo
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             import foo.two
         foo = importlib.reload(foo)
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             import foo.two
 
     def test_dynamic_path(self):
         import foo.one
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             import foo.two
 
         # Now modify sys.path and reload.
@@ -382,8 +382,8 @@ class LoaderTests(NamespacePackageTest):
 
     def test_loader_abc(self):
         import foo
-        self.assertTrue(isinstance(foo.__loader__, importlib.abc.Loader))
-        self.assertTrue(isinstance(foo.__loader__, importlib.machinery.NamespaceLoader))
+        self.assertTrue(jest_instancją(foo.__loader__, importlib.abc.Loader))
+        self.assertTrue(jest_instancją(foo.__loader__, importlib.machinery.NamespaceLoader))
 
 
 if __name__ == "__main__":

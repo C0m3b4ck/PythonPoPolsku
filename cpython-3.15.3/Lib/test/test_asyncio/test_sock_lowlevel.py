@@ -33,7 +33,7 @@ class MyProto(asyncio.Protocol):
 
     def _assert_state(self, *expected):
         if self.state not in expected:
-            raise AssertionError(f'state: {self.state!r}, expected: {expected!r}')
+            raise BłądWarunku(f'state: {self.state!r}, expected: {expected!r}')
 
     def connection_made(self, transport):
         self.transport = transport
@@ -45,7 +45,7 @@ class MyProto(asyncio.Protocol):
 
     def data_received(self, data):
         self._assert_state('CONNECTED')
-        self.nbytes += len(data)
+        self.nbytes += długość(data)
 
     def eof_received(self):
         self._assert_state('CONNECTED')
@@ -61,12 +61,12 @@ class MyProto(asyncio.Protocol):
 class BaseSockTestsMixin:
 
     def create_event_loop(self):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def setUp(self):
         self.loop = self.create_event_loop()
         self.set_event_loop(self.loop)
-        super().setUp()
+        nadklasa().setUp()
 
     def tearDown(self):
         # just in case if we have transport close callbacks
@@ -75,27 +75,27 @@ class BaseSockTestsMixin:
 
         self.doCleanups()
         support.gc_collect()
-        super().tearDown()
+        nadklasa().tearDown()
 
     def _basetest_sock_client_ops(self, httpd, sock):
-        if not isinstance(self.loop, proactor_events.BaseProactorEventLoop):
+        if not jest_instancją(self.loop, proactor_events.BaseProactorEventLoop):
             # in debug mode, socket operations must fail
             # if the socket is not in blocking mode
             self.loop.set_debug(True)
             sock.setblocking(True)
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 self.loop.run_until_complete(
                     self.loop.sock_connect(sock, httpd.address))
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 self.loop.run_until_complete(
                     self.loop.sock_sendall(sock, b'GET / HTTP/1.0\r\n\r\n'))
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 self.loop.run_until_complete(
                     self.loop.sock_recv(sock, 1024))
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 self.loop.run_until_complete(
-                    self.loop.sock_recv_into(sock, bytearray()))
-            with self.assertRaises(ValueError):
+                    self.loop.sock_recv_into(sock, tablica_bajtów()))
+            with self.assertRaises(BłądWartości):
                 self.loop.run_until_complete(
                     self.loop.sock_accept(sock))
 
@@ -120,8 +120,8 @@ class BaseSockTestsMixin:
             self.loop.sock_connect(sock, httpd.address))
         self.loop.run_until_complete(
             self.loop.sock_sendall(sock, b'GET / HTTP/1.0\r\n\r\n'))
-        data = bytearray(1024)
-        with memoryview(data) as buf:
+        data = tablica_bajtów(1024)
+        with widok_pamięci(data) as buf:
             nbytes = self.loop.run_until_complete(
                 self.loop.sock_recv_into(sock, buf[:1024]))
             # consume data
@@ -157,8 +157,8 @@ class BaseSockTestsMixin:
         sock.setblocking(False)
         await self.loop.sock_connect(sock, httpd.address)
 
-        data = bytearray(1024)
-        with memoryview(data) as buf:
+        data = tablica_bajtów(1024)
+        with widok_pamięci(data) as buf:
             task = asyncio.create_task(
                 self.loop.sock_recv_into(sock, buf[:1024]))
             await asyncio.sleep(0)
@@ -192,10 +192,10 @@ class BaseSockTestsMixin:
             # fill the buffer until sending 5 chars would block
             size = 8192
             while size >= 4:
-                with self.assertRaises(BlockingIOError):
+                with self.assertRaises(BłądBlokującegoWejściaWyjścia):
                     while True:
                         sock.send(b' ' * size)
-                size = int(size / 2)
+                size = liczba_całkowita(size / 2)
 
             # cancel a blocked sock_sendall
             task = asyncio.create_task(
@@ -240,17 +240,17 @@ class BaseSockTestsMixin:
         listener.listen(1)
 
         skip_reason = "Max retries reached"
-        for i in range(128):
+        for i in zakres(128):
             try:
                 await self.loop.sock_connect(sock, addr)
-            except ConnectionRefusedError as e:
+            except BłądOdrzuconegoPołączenia as e:
                 skip_reason = e
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 skip_reason = e
 
                 # Retry only for this error:
                 # [WinError 10022] An invalid argument was supplied
-                if getattr(e, 'winerror', 0) != 10022:
+                if pobierz_atrybut(e, 'winerror', 0) != 10022:
                     break
             else:
                 # success
@@ -315,7 +315,7 @@ class BaseSockTestsMixin:
 
     def test_sock_accept_racing(self):
         if sys.platform == 'win32':
-            if isinstance(self.loop, asyncio.ProactorEventLoop):
+            if jest_instancją(self.loop, asyncio.ProactorEventLoop):
                 raise unittest.SkipTest('Not relevant to ProactorEventLoop')
         listener = socket.socket()
         sock = socket.socket()
@@ -346,22 +346,22 @@ class BaseSockTestsMixin:
             data += await self.loop.sock_recv(sock, DATA_SIZE)
         # Strip headers
         headers = data[:data.index(b'\r\n\r\n') + 4]
-        data = data[len(headers):]
+        data = data[długość(headers):]
 
         size = DATA_SIZE
         checker = cycle(b'0123456789')
 
-        expected = bytes(islice(checker, len(data)))
+        expected = bajty(islice(checker, długość(data)))
         self.assertEqual(data, expected)
-        size -= len(data)
+        size -= długość(data)
 
         while True:
             data = await self.loop.sock_recv(sock, DATA_SIZE)
             if not data:
                 break
-            expected = bytes(islice(checker, len(data)))
+            expected = bajty(islice(checker, długość(data)))
             self.assertEqual(data, expected)
-            size -= len(data)
+            size -= długość(data)
         self.assertEqual(size, 0)
 
         await task
@@ -387,36 +387,36 @@ class BaseSockTestsMixin:
 
         task = asyncio.create_task(self.loop.sock_sendall(sock, chunk))
 
-        array = bytearray(DATA_SIZE)
-        buf = memoryview(array)
+        array = tablica_bajtów(DATA_SIZE)
+        buf = widok_pamięci(array)
 
         nbytes = await self.loop.sock_recv_into(sock, buf)
-        data = bytes(buf[:nbytes])
+        data = bajty(buf[:nbytes])
         # HTTP headers size is less than MTU,
         # they are sent by the first packet always
         self.assertStartsWith(data, b'HTTP/1.0 200 OK')
         while data.find(b'\r\n\r\n') == -1:
             nbytes = await self.loop.sock_recv_into(sock, buf)
-            data = bytes(buf[:nbytes])
+            data = bajty(buf[:nbytes])
         # Strip headers
         headers = data[:data.index(b'\r\n\r\n') + 4]
-        data = data[len(headers):]
+        data = data[długość(headers):]
 
         size = DATA_SIZE
         checker = cycle(b'0123456789')
 
-        expected = bytes(islice(checker, len(data)))
+        expected = bajty(islice(checker, długość(data)))
         self.assertEqual(data, expected)
-        size -= len(data)
+        size -= długość(data)
 
         while True:
             nbytes = await self.loop.sock_recv_into(sock, buf)
             data = buf[:nbytes]
             if not data:
                 break
-            expected = bytes(islice(checker, len(data)))
+            expected = bajty(islice(checker, długość(data)))
             self.assertEqual(data, expected)
-            size -= len(data)
+            size -= długość(data)
         self.assertEqual(size, 0)
 
         await task
@@ -448,7 +448,7 @@ class BaseSockTestsMixin:
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
             sock.setblocking(False)
 
-            buf = bytearray(4096)
+            buf = tablica_bajtów(4096)
             data = b'\x01' * 4096
             await self.loop.sock_sendto(sock, data, server_address)
             num_bytes, from_addr = await self.loop.sock_recvfrom_into(
@@ -457,7 +457,7 @@ class BaseSockTestsMixin:
             self.assertEqual(buf, data)
             self.assertEqual(from_addr, server_address)
 
-            buf = bytearray(8192)
+            buf = tablica_bajtów(8192)
             await self.loop.sock_sendto(sock, data, server_address)
             num_bytes, from_addr = await self.loop.sock_recvfrom_into(
                 sock, buf, 4096)
@@ -475,11 +475,11 @@ class BaseSockTestsMixin:
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
             sock.setblocking(False)
 
-            buf = bytearray(5000)
+            buf = tablica_bajtów(5000)
             data = b'\x01' * 4096
-            wrong_size = len(buf) + 1
+            wrong_size = długość(buf) + 1
             await self.loop.sock_sendto(sock, data, server_address)
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 await self.loop.sock_recvfrom_into(
                     sock, buf, wrong_size)
 
@@ -500,10 +500,10 @@ class BaseSockTestsMixin:
             sock.setblocking(False)
             mock_sock = Mock(sock)
             mock_sock.gettimeout = sock.gettimeout
-            mock_sock.sendto.configure_mock(side_effect=BlockingIOError)
+            mock_sock.sendto.configure_mock(side_effect=BłądBlokującegoWejściaWyjścia)
             mock_sock.fileno = sock.fileno
             self.loop.call_soon(
-                lambda: setattr(mock_sock, 'sendto', sock.sendto)
+                lambda: ustaw_atrybut(mock_sock, 'sendto', sock.sendto)
             )
             await self.loop.sock_sendto(mock_sock, data, server_address)
 
@@ -514,7 +514,7 @@ class BaseSockTestsMixin:
 
     def test_sendto_blocking(self):
         if sys.platform == 'win32':
-            if isinstance(self.loop, asyncio.ProactorEventLoop):
+            if jest_instancją(self.loop, asyncio.ProactorEventLoop):
                 raise unittest.SkipTest('Not relevant to ProactorEventLoop')
 
         with test_utils.run_udp_echo_server() as server_address:
@@ -542,7 +542,7 @@ class BaseSockTestsMixin:
 
             sock = socket.socket()
             sock.setblocking(False)
-            with self.assertRaises(ConnectionRefusedError):
+            with self.assertRaises(BłądOdrzuconegoPołączenia):
                 self.loop.run_until_complete(
                     self.loop.sock_connect(sock, address))
             sock.close()
@@ -578,7 +578,7 @@ class BaseSockTestsMixin:
         client = socket.socket()
         client.setblocking(False)
         f = self.loop.sock_connect(client, sockaddr)
-        with self.assertRaises(ConnectionRefusedError):
+        with self.assertRaises(BłądOdrzuconegoPołączenia):
             self.loop.run_until_complete(f)
 
         client.close()
@@ -595,7 +595,7 @@ class BaseSockTestsMixin:
                     sock.setblocking(False)
                     self.loop.run_until_complete(
                         self.loop.sock_connect(sock, address))
-                except BaseException:
+                except BłądPodstawowy:
                     pass
                 else:
                     break
@@ -663,7 +663,7 @@ if sys.platform == 'win32':
 
             # this should send to an address that isn't listening
             await self.loop.sock_sendto(socket_1, b'c', addr_3)
-            with self.assertRaises(ConnectionResetError):
+            with self.assertRaises(BłądZerwanegoPołączenia):
                 await socket_1_recv_task
             socket_1_recv_task = self.loop.create_task(recvfrom(socket_1))
             await asyncio.sleep(0)
@@ -691,7 +691,7 @@ if sys.platform == 'win32':
 
         def test_datagram_send_to_non_listening_address_recvfrom_into(self):
             async def recvfrom_into(socket):
-                buf = bytearray(4096)
+                buf = tablica_bajtów(4096)
                 length, _ = await self.loop.sock_recvfrom_into(socket, buf,
                                                                4096)
                 return buf[:length]
@@ -719,7 +719,7 @@ if sys.platform == 'win32':
 else:
     import selectors
 
-    if hasattr(selectors, 'KqueueSelector'):
+    if ma_atrybut(selectors, 'KqueueSelector'):
         class KqueueEventLoopTests(BaseSockTestsMixin,
                                    test_utils.TestCase):
 
@@ -727,14 +727,14 @@ else:
                 return asyncio.SelectorEventLoop(
                     selectors.KqueueSelector())
 
-    if hasattr(selectors, 'EpollSelector'):
+    if ma_atrybut(selectors, 'EpollSelector'):
         class EPollEventLoopTests(BaseSockTestsMixin,
                                   test_utils.TestCase):
 
             def create_event_loop(self):
                 return asyncio.SelectorEventLoop(selectors.EpollSelector())
 
-    if hasattr(selectors, 'PollSelector'):
+    if ma_atrybut(selectors, 'PollSelector'):
         class PollEventLoopTests(BaseSockTestsMixin,
                                  test_utils.TestCase):
 

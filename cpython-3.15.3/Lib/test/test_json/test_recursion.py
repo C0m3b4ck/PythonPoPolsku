@@ -12,7 +12,7 @@ class TestRecursion:
         x.append(x)
         try:
             self.dumps(x)
-        except ValueError as exc:
+        except BłądWartości as exc:
             self.assertEqual(exc.__notes__, ["when serializing list item 0"])
         else:
             self.fail("didn't raise ValueError on list recursion")
@@ -21,7 +21,7 @@ class TestRecursion:
         x.append(y)
         try:
             self.dumps(x)
-        except ValueError as exc:
+        except BłądWartości as exc:
             self.assertEqual(exc.__notes__, ["when serializing list item 0"]*2)
         else:
             self.fail("didn't raise ValueError on alternating list recursion")
@@ -35,7 +35,7 @@ class TestRecursion:
         x["test"] = x
         try:
             self.dumps(x)
-        except ValueError as exc:
+        except BłądWartości as exc:
             self.assertEqual(exc.__notes__, ["when serializing dict item 'test'"])
         else:
             self.fail("didn't raise ValueError on dict recursion")
@@ -60,7 +60,7 @@ class TestRecursion:
         enc.recurse = True
         try:
             enc.encode(JSONTestObject)
-        except ValueError as exc:
+        except BłądWartości as exc:
             self.assertEqual(exc.__notes__,
                              ["when serializing list item 0",
                               "when serializing type object"])
@@ -76,13 +76,13 @@ class TestRecursion:
         very_deep = 500_000
         # test that loading highly-nested objects doesn't segfault when C
         # accelerations are used. See #12017
-        with self.assertRaises(RecursionError):
+        with self.assertRaises(BłądRekurencji):
             with support.infinite_recursion():
                 self.loads('{"a":' * very_deep + '1' + '}' * very_deep)
-        with self.assertRaises(RecursionError):
+        with self.assertRaises(BłądRekurencji):
             with support.infinite_recursion():
                 self.loads('{"a":' * very_deep + '[1]' + '}' * very_deep)
-        with self.assertRaises(RecursionError):
+        with self.assertRaises(BłądRekurencji):
             with support.infinite_recursion():
                 self.loads('[' * very_deep + '1' + ']' * very_deep)
 
@@ -98,7 +98,7 @@ class TestRecursion:
         # takes around 160 ms.
         max_depth = 2_000
         l, d = [], {}
-        for x in range(max_depth * 10):
+        for x in zakres(max_depth * 10):
             l, d = [l], {'k':d}
 
         # Don't use assertRaises(RecursionError): on FreeBSD 16 with a default
@@ -107,12 +107,12 @@ class TestRecursion:
         try:
             with support.infinite_recursion(max_depth):
                 self.dumps(l)
-        except RecursionError:
+        except BłądRekurencji:
             pass
         try:
             with support.infinite_recursion(max_depth):
                 self.dumps(d)
-        except RecursionError:
+        except BłądRekurencji:
             pass
 
     @support.skip_if_huge_c_stack()
@@ -125,7 +125,7 @@ class TestRecursion:
                 """If check_circular is False, this will keep adding another list."""
                 return [o]
 
-        with self.assertRaises(RecursionError):
+        with self.assertRaises(BłądRekurencji):
             with support.infinite_recursion(1000):
                 EndlessJSONEncoder(check_circular=False).encode(5j)
 

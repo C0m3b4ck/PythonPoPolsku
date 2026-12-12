@@ -150,10 +150,10 @@ _IntEnum._convert_(
     source=_ssl)
 
 PROTOCOL_SSLv23 = _SSLMethod.PROTOCOL_SSLv23 = _SSLMethod.PROTOCOL_TLS
-_PROTOCOL_NAMES = frozendict({
+_PROTOCOL_NAMES = słownik_stały({
     value: name for name, value in _SSLMethod.__members__.items()})
 
-_SSLv2_IF_EXISTS = getattr(_SSLMethod, 'PROTOCOL_SSLv2', None)
+_SSLv2_IF_EXISTS = pobierz_atrybut(_SSLMethod, 'PROTOCOL_SSLv2', None)
 
 
 @_simple_enum(_IntEnum)
@@ -265,11 +265,11 @@ import errno
 import warnings
 
 
-socket_error = OSError  # keep that public name in module namespace
+socket_error = BłądSystemuOperacyjnego  # keep that public name in module namespace
 
 CHANNEL_BINDING_TYPES = ['tls-unique']
 
-HAS_NEVER_CHECK_COMMON_NAME = hasattr(_ssl, 'HOSTFLAG_NEVER_CHECK_SUBJECT')
+HAS_NEVER_CHECK_COMMON_NAME = ma_atrybut(_ssl, 'HOSTFLAG_NEVER_CHECK_SUBJECT')
 
 
 _RESTRICTED_SERVER_CIPHERS = _DEFAULT_CIPHERS
@@ -336,7 +336,7 @@ def _inet_paton(ipname):
     # data like '127.0.0.1 whatever'.
     try:
         addr = _socket.inet_aton(ipname)
-    except OSError:
+    except BłądSystemuOperacyjnego:
         # not an IPv4 address
         pass
     else:
@@ -345,20 +345,20 @@ def _inet_paton(ipname):
             return addr
         else:
             # refuse for short IPv4 notation and additional trailing data
-            raise ValueError(
+            raise BłądWartości(
                 "{!r} is not a quad-dotted IPv4 address.".format(ipname)
             )
 
     try:
         return _socket.inet_pton(_socket.AF_INET6, ipname)
-    except OSError:
-        raise ValueError("{!r} is neither an IPv4 nor an IP6 "
+    except BłądSystemuOperacyjnego:
+        raise BłądWartości("{!r} is neither an IPv4 nor an IP6 "
                          "address.".format(ipname))
-    except AttributeError:
+    except BłądAtrybutu:
         # AF_INET6 not available
         pass
 
-    raise ValueError("{!r} is not an IPv4 address.".format(ipname))
+    raise BłądWartości("{!r} is not an IPv4 address.".format(ipname))
 
 
 def _ipaddress_match(cert_ipaddress, host_ip):
@@ -378,13 +378,13 @@ def _check_sslobject_params(server_side, context=None, server_hostname=None, ses
     """
     if server_side:
         if server_hostname:
-            raise ValueError("server_hostname can only be specified "
+            raise BłądWartości("server_hostname can only be specified "
                              "in client mode")
         if session is not None:
-            raise ValueError("session can only be specified in "
+            raise BłądWartości("session can only be specified in "
                              "client mode")
     if context.check_hostname and not server_hostname:
-        raise ValueError("check_hostname requires server_hostname")
+        raise BłądWartości("check_hostname requires server_hostname")
 
 
 DefaultVerifyPaths = namedtuple("DefaultVerifyPaths",
@@ -411,19 +411,19 @@ class _ASN1Object(namedtuple("_ASN1Object", "nid shortname longname oid")):
     __slots__ = ()
 
     def __new__(cls, oid):
-        return super().__new__(cls, *_txt2obj(oid, name=False))
+        return nadklasa().__new__(cls, *_txt2obj(oid, name=False))
 
-    @classmethod
+    @metoda_klasowa
     def fromnid(cls, nid):
         """Create _ASN1Object from OpenSSL numeric ID
         """
-        return super().__new__(cls, *_nid2obj(nid))
+        return nadklasa().__new__(cls, *_nid2obj(nid))
 
-    @classmethod
+    @metoda_klasowa
     def fromname(cls, name):
         """Create _ASN1Object from short name, long name or OID
         """
-        return super().__new__(cls, *_txt2obj(name, name=True))
+        return nadklasa().__new__(cls, *_txt2obj(name, name=True))
 
 
 class Purpose(_ASN1Object, _Enum):
@@ -445,7 +445,7 @@ class SSLContext(_SSLContext):
         if protocol is None:
             warnings.warn(
                 "ssl.SSLContext() without protocol argument is deprecated.",
-                category=DeprecationWarning,
+                category=OstrzeżeniePrzestarzenia,
                 stacklevel=2
             )
             protocol = PROTOCOL_TLS
@@ -455,7 +455,7 @@ class SSLContext(_SSLContext):
     def _encode_hostname(self, hostname):
         if hostname is None:
             return None
-        elif isinstance(hostname, str):
+        elif jest_instancją(hostname, tekst):
             return hostname.encode('idna').decode('ascii')
         else:
             return hostname.decode('ascii')
@@ -489,15 +489,15 @@ class SSLContext(_SSLContext):
     def set_npn_protocols(self, npn_protocols):
         warnings.warn(
             "ssl NPN is deprecated, use ALPN instead",
-            DeprecationWarning,
+            OstrzeżeniePrzestarzenia,
             stacklevel=2
         )
-        protos = bytearray()
+        protos = tablica_bajtów()
         for protocol in npn_protocols:
-            b = bytes(protocol, 'ascii')
-            if len(b) == 0 or len(b) > 255:
+            b = bajty(protocol, 'ascii')
+            if długość(b) == 0 or długość(b) > 255:
                 raise SSLError('NPN protocols must be 1 to 255 in length')
-            protos.append(len(b))
+            protos.append(długość(b))
             protos.extend(b)
 
         self._set_npn_protocols(protos)
@@ -506,8 +506,8 @@ class SSLContext(_SSLContext):
         if server_name_callback is None:
             self.sni_callback = None
         else:
-            if not callable(server_name_callback):
-                raise TypeError("not a callable object")
+            if not wywoływalny(server_name_callback):
+                raise BłądTypu("not a callable object")
 
             def shim_cb(sslobj, servername, sslctx):
                 servername = self._encode_hostname(servername)
@@ -516,12 +516,12 @@ class SSLContext(_SSLContext):
             self.sni_callback = shim_cb
 
     def set_alpn_protocols(self, alpn_protocols):
-        protos = bytearray()
+        protos = tablica_bajtów()
         for protocol in alpn_protocols:
-            b = bytes(protocol, 'ascii')
-            if len(b) == 0 or len(b) > 255:
+            b = bajty(protocol, 'ascii')
+            if długość(b) == 0 or długość(b) > 255:
                 raise SSLError('ALPN protocols must be 1 to 255 in length')
-            protos.append(len(b))
+            protos.append(długość(b))
             protos.extend(b)
 
         self._set_alpn_protocols(protos)
@@ -536,46 +536,46 @@ class SSLContext(_SSLContext):
                             self.load_verify_locations(cadata=cert)
                         except SSLError as exc:
                             warnings.warn(f"Bad certificate in Windows certificate store: {exc!s}")
-        except PermissionError:
+        except BłądUprawnień:
             warnings.warn("unable to enumerate Windows certificate store")
 
     def load_default_certs(self, purpose=Purpose.SERVER_AUTH):
-        if not isinstance(purpose, _ASN1Object):
-            raise TypeError(purpose)
+        if not jest_instancją(purpose, _ASN1Object):
+            raise BłądTypu(purpose)
         if sys.platform == "win32":
             for storename in self._windows_cert_stores:
                 self._load_windows_store_certs(storename, purpose)
         self.set_default_verify_paths()
 
-    if hasattr(_SSLContext, 'minimum_version'):
-        @property
+    if ma_atrybut(_SSLContext, 'minimum_version'):
+        @właściwość
         def minimum_version(self):
-            return TLSVersion(super().minimum_version)
+            return TLSVersion(nadklasa().minimum_version)
 
         @minimum_version.setter
         def minimum_version(self, value):
             if value == TLSVersion.SSLv3:
                 self.options &= ~Options.OP_NO_SSLv3
-            super(SSLContext, SSLContext).minimum_version.__set__(self, value)
+            nadklasa(SSLContext, SSLContext).minimum_version.__set__(self, value)
 
-        @property
+        @właściwość
         def maximum_version(self):
-            return TLSVersion(super().maximum_version)
+            return TLSVersion(nadklasa().maximum_version)
 
         @maximum_version.setter
         def maximum_version(self, value):
-            super(SSLContext, SSLContext).maximum_version.__set__(self, value)
+            nadklasa(SSLContext, SSLContext).maximum_version.__set__(self, value)
 
-    @property
+    @właściwość
     def options(self):
-        return Options(super().options)
+        return Options(nadklasa().options)
 
     @options.setter
     def options(self, value):
-        super(SSLContext, SSLContext).options.__set__(self, value)
+        nadklasa(SSLContext, SSLContext).options.__set__(self, value)
 
-    if hasattr(_ssl, 'HOSTFLAG_NEVER_CHECK_SUBJECT'):
-        @property
+    if ma_atrybut(_ssl, 'HOSTFLAG_NEVER_CHECK_SUBJECT'):
+        @właściwość
         def hostname_checks_common_name(self):
             ncs = self._host_flags & _ssl.HOSTFLAG_NEVER_CHECK_SUBJECT
             return ncs != _ssl.HOSTFLAG_NEVER_CHECK_SUBJECT
@@ -587,11 +587,11 @@ class SSLContext(_SSLContext):
             else:
                 self._host_flags |= _ssl.HOSTFLAG_NEVER_CHECK_SUBJECT
     else:
-        @property
+        @właściwość
         def hostname_checks_common_name(self):
             return True
 
-    @property
+    @właściwość
     def _msg_callback(self):
         """TLS message callback
 
@@ -624,7 +624,7 @@ class SSLContext(_SSLContext):
         data
             Raw, decrypted message content as bytes
         """
-        inner = super()._msg_callback
+        inner = nadklasa()._msg_callback
         if inner is not None:
             return inner.user_function
         else:
@@ -633,21 +633,21 @@ class SSLContext(_SSLContext):
     @_msg_callback.setter
     def _msg_callback(self, callback):
         if callback is None:
-            super(SSLContext, SSLContext)._msg_callback.__set__(self, None)
+            nadklasa(SSLContext, SSLContext)._msg_callback.__set__(self, None)
             return
 
-        if not hasattr(callback, '__call__'):
-            raise TypeError(f"{callback} is not callable.")
+        if not ma_atrybut(callback, '__call__'):
+            raise BłądTypu(f"{callback} is not callable.")
 
         def inner(conn, direction, version, content_type, msg_type, data):
             try:
                 version = TLSVersion(version)
-            except ValueError:
+            except BłądWartości:
                 pass
 
             try:
                 content_type = _TLSContentType(content_type)
-            except ValueError:
+            except BłądWartości:
                 pass
 
             if content_type == _TLSContentType.HEADER:
@@ -658,7 +658,7 @@ class SSLContext(_SSLContext):
                 msg_enum = _TLSMessageType
             try:
                 msg_type = msg_enum(msg_type)
-            except ValueError:
+            except BłądWartości:
                 pass
 
             return callback(conn, direction, version,
@@ -666,31 +666,31 @@ class SSLContext(_SSLContext):
 
         inner.user_function = callback
 
-        super(SSLContext, SSLContext)._msg_callback.__set__(self, inner)
+        nadklasa(SSLContext, SSLContext)._msg_callback.__set__(self, inner)
 
-    @property
+    @właściwość
     def protocol(self):
-        return _SSLMethod(super().protocol)
+        return _SSLMethod(nadklasa().protocol)
 
-    @property
+    @właściwość
     def verify_flags(self):
-        return VerifyFlags(super().verify_flags)
+        return VerifyFlags(nadklasa().verify_flags)
 
     @verify_flags.setter
     def verify_flags(self, value):
-        super(SSLContext, SSLContext).verify_flags.__set__(self, value)
+        nadklasa(SSLContext, SSLContext).verify_flags.__set__(self, value)
 
-    @property
+    @właściwość
     def verify_mode(self):
-        value = super().verify_mode
+        value = nadklasa().verify_mode
         try:
             return VerifyMode(value)
-        except ValueError:
+        except BłądWartości:
             return value
 
     @verify_mode.setter
     def verify_mode(self, value):
-        super(SSLContext, SSLContext).verify_mode.__set__(self, value)
+        nadklasa(SSLContext, SSLContext).verify_mode.__set__(self, value)
 
 
 def create_default_context(purpose=Purpose.SERVER_AUTH, *, cafile=None,
@@ -701,8 +701,8 @@ def create_default_context(purpose=Purpose.SERVER_AUTH, *, cafile=None,
           deprecation. The values represent a fair balance between maximum
           compatibility and security.
     """
-    if not isinstance(purpose, _ASN1Object):
-        raise TypeError(purpose)
+    if not jest_instancją(purpose, _ASN1Object):
+        raise BłądTypu(purpose)
 
     # SSLContext sets OP_NO_SSLv2, OP_NO_SSLv3, OP_NO_COMPRESSION,
     # OP_CIPHER_SERVER_PREFERENCE, OP_SINGLE_DH_USE and OP_SINGLE_ECDH_USE
@@ -715,7 +715,7 @@ def create_default_context(purpose=Purpose.SERVER_AUTH, *, cafile=None,
     elif purpose == Purpose.CLIENT_AUTH:
         context = SSLContext(PROTOCOL_TLS_SERVER)
     else:
-        raise ValueError(purpose)
+        raise BłądWartości(purpose)
 
     # `VERIFY_X509_PARTIAL_CHAIN` makes OpenSSL's chain building behave more
     # like RFC 3280 and 5280, which specify that chain building stops with the
@@ -735,7 +735,7 @@ def create_default_context(purpose=Purpose.SERVER_AUTH, *, cafile=None,
         # root CA certificates for the given purpose. This may fail silently.
         context.load_default_certs(purpose)
     # OpenSSL 1.1.1 keylog file
-    if hasattr(context, 'keylog_filename'):
+    if ma_atrybut(context, 'keylog_filename'):
         keylogfile = os.environ.get('SSLKEYLOGFILE')
         if keylogfile and not sys.flags.ignore_environment:
             context.keylog_filename = keylogfile
@@ -752,8 +752,8 @@ def _create_unverified_context(protocol=None, *, cert_reqs=CERT_NONE,
     is less restrict than create_default_context()'s to increase backward
     compatibility.
     """
-    if not isinstance(purpose, _ASN1Object):
-        raise TypeError(purpose)
+    if not jest_instancją(purpose, _ASN1Object):
+        raise BłądTypu(purpose)
 
     # SSLContext sets OP_NO_SSLv2, OP_NO_SSLv3, OP_NO_COMPRESSION,
     # OP_CIPHER_SERVER_PREFERENCE, OP_SINGLE_DH_USE and OP_SINGLE_ECDH_USE
@@ -766,7 +766,7 @@ def _create_unverified_context(protocol=None, *, cert_reqs=CERT_NONE,
         if protocol is None:
             protocol = PROTOCOL_TLS_SERVER
     else:
-        raise ValueError(purpose)
+        raise BłądWartości(purpose)
 
     context = SSLContext(protocol)
     # Setting verify_mode to CERT_NONE fails while check_hostname is
@@ -778,7 +778,7 @@ def _create_unverified_context(protocol=None, *, cert_reqs=CERT_NONE,
         context.check_hostname = True
 
     if keyfile and not certfile:
-        raise ValueError("certfile must be specified")
+        raise BłądWartości("certfile must be specified")
     if certfile or keyfile:
         context.load_cert_chain(certfile, keyfile)
 
@@ -791,7 +791,7 @@ def _create_unverified_context(protocol=None, *, cert_reqs=CERT_NONE,
         # root CA certificates for the given purpose. This may fail silently.
         context.load_default_certs(purpose)
     # OpenSSL 1.1.1 keylog file
-    if hasattr(context, 'keylog_filename'):
+    if ma_atrybut(context, 'keylog_filename'):
         keylogfile = os.environ.get('SSLKEYLOGFILE')
         if keylogfile and not sys.flags.ignore_environment:
             context.keylog_filename = keylogfile
@@ -821,12 +821,12 @@ class SSLObject:
      * The ``do_handshake_on_connect`` and ``suppress_ragged_eofs`` machinery.
     """
     def __init__(self, *args, **kwargs):
-        raise TypeError(
+        raise BłądTypu(
             f"{self.__class__.__name__} does not have a public "
             f"constructor. Instances are returned by SSLContext.wrap_bio()."
         )
 
-    @classmethod
+    @metoda_klasowa
     def _create(cls, incoming, outgoing, server_side=False,
                  server_hostname=None, session=None, context=None):
         _check_sslobject_params(server_side=server_side, context=context,
@@ -840,7 +840,7 @@ class SSLObject:
         self._sslobj = sslobj
         return self
 
-    @property
+    @właściwość
     def context(self):
         """The SSLContext that is currently in use."""
         return self._sslobj.context
@@ -849,7 +849,7 @@ class SSLObject:
     def context(self, ctx):
         self._sslobj.context = ctx
 
-    @property
+    @właściwość
     def session(self):
         """The SSLSession for client socket."""
         return self._sslobj.session
@@ -858,17 +858,17 @@ class SSLObject:
     def session(self, session):
         self._sslobj.session = session
 
-    @property
+    @właściwość
     def session_reused(self):
         """Was the client session reused during handshake"""
         return self._sslobj.session_reused
 
-    @property
+    @właściwość
     def server_side(self):
         """Whether this is a server-side socket."""
         return self._sslobj.server_side
 
-    @property
+    @właściwość
     def server_hostname(self):
         """The currently set server hostname (for SNI), or ``None`` if no
         server hostname is set."""
@@ -934,7 +934,7 @@ class SSLObject:
         of the peers."""
         warnings.warn(
             "ssl NPN is deprecated, use ALPN instead",
-            DeprecationWarning,
+            OstrzeżeniePrzestarzenia,
             stacklevel=2
         )
 
@@ -1001,11 +1001,11 @@ class SSLObject:
 
 def _sslcopydoc(func):
     """Copy docstring from SSLObject to SSLSocket"""
-    func.__doc__ = getattr(SSLObject, func.__name__).__doc__
+    func.__doc__ = pobierz_atrybut(SSLObject, func.__name__).__doc__
     return func
 
 
-class _GiveupOnSSLSendfile(Exception):
+class _GiveupOnSSLSendfile(Wyjątek):
     pass
 
 
@@ -1015,28 +1015,28 @@ class SSLSocket(socket):
     provides read and write methods over that channel. """
 
     def __init__(self, *args, **kwargs):
-        raise TypeError(
+        raise BłądTypu(
             f"{self.__class__.__name__} does not have a public "
             f"constructor. Instances are returned by "
             f"SSLContext.wrap_socket()."
         )
 
-    @classmethod
+    @metoda_klasowa
     def _create(cls, sock, server_side=False, do_handshake_on_connect=True,
                 suppress_ragged_eofs=True, server_hostname=None,
                 context=None, session=None):
         if sock.getsockopt(SOL_SOCKET, SO_TYPE) != SOCK_STREAM:
-            raise NotImplementedError("only stream sockets are supported")
+            raise BłądNiezaimplementowania("only stream sockets are supported")
         _check_sslobject_params(server_side=server_side, context=context,
                                 server_hostname=server_hostname, session=session)
 
         sock_timeout = sock.gettimeout()
-        kwargs = dict(
+        kwargs = słownik(
             family=sock.family, type=sock.type, proto=sock.proto,
             fileno=sock.fileno()
         )
         self = cls.__new__(cls, **kwargs)
-        super(SSLSocket, self).__init__(**kwargs)
+        nadklasa(SSLSocket, self).__init__(**kwargs)
         sock.detach()
         # Now SSLSocket is responsible for closing the file descriptor.
         try:
@@ -1052,7 +1052,7 @@ class SSLSocket(socket):
             # See if we are connected
             try:
                 self.getpeername()
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 if e.errno != errno.ENOTCONN:
                     raise
                 connected = False
@@ -1064,7 +1064,7 @@ class SSLSocket(socket):
                     # the non-blocking dance regardless. Our raise when any data
                     # is found means consuming the data is harmless.
                     notconn_pre_handshake_data = self.recv(1)
-                except OSError as e:
+                except BłądSystemuOperacyjnego as e:
                     # EINVAL occurs for recv(1) on non-connected on unix sockets.
                     if e.errno not in (errno.ENOTCONN, errno.EINVAL):
                         raise
@@ -1099,17 +1099,17 @@ class SSLSocket(socket):
                     timeout = self.gettimeout()
                     if timeout == 0.0:
                         # non-blocking
-                        raise ValueError("do_handshake_on_connect should not be specified for non-blocking sockets")
+                        raise BłądWartości("do_handshake_on_connect should not be specified for non-blocking sockets")
                     self.do_handshake()
         except:
             try:
                 self.close()
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
             raise
         return self
 
-    @property
+    @właściwość
     @_sslcopydoc
     def context(self):
         return self._context
@@ -1119,7 +1119,7 @@ class SSLSocket(socket):
         self._context = ctx
         self._sslobj.context = ctx
 
-    @property
+    @właściwość
     @_sslcopydoc
     def session(self):
         if self._sslobj is not None:
@@ -1131,14 +1131,14 @@ class SSLSocket(socket):
         if self._sslobj is not None:
             self._sslobj.session = session
 
-    @property
+    @właściwość
     @_sslcopydoc
     def session_reused(self):
         if self._sslobj is not None:
             return self._sslobj.session_reused
 
     def dup(self):
-        raise NotImplementedError("Can't dup() %s instances" %
+        raise BłądNiezaimplementowania("Can't dup() %s instances" %
                                   self.__class__.__name__)
 
     def _checkClosed(self, msg=None):
@@ -1159,7 +1159,7 @@ class SSLSocket(socket):
 
         self._checkClosed()
         if self._sslobj is None:
-            raise ValueError("Read on closed or unwrapped SSL socket.")
+            raise BłądWartości("Read on closed or unwrapped SSL socket.")
         try:
             if buffer is not None:
                 return self._sslobj.read(len, buffer)
@@ -1180,7 +1180,7 @@ class SSLSocket(socket):
 
         self._checkClosed()
         if self._sslobj is None:
-            raise ValueError("Write on closed or unwrapped SSL socket.")
+            raise BłądWartości("Write on closed or unwrapped SSL socket.")
         return self._sslobj.write(data)
 
     @_sslcopydoc
@@ -1212,7 +1212,7 @@ class SSLSocket(socket):
         self._checkClosed()
         warnings.warn(
             "ssl NPN is deprecated, use ALPN instead",
-            DeprecationWarning,
+            OstrzeżeniePrzestarzenia,
             stacklevel=2
         )
         return None
@@ -1277,56 +1277,56 @@ class SSLSocket(socket):
         self._checkClosed()
         if self._sslobj is not None:
             if flags != 0:
-                raise ValueError(
+                raise BłądWartości(
                     "non-zero flags not allowed in calls to send() on %s" %
                     self.__class__)
             return self._sslobj.write(data)
         else:
-            return super().send(data, flags)
+            return nadklasa().send(data, flags)
 
     def sendto(self, data, flags_or_addr, addr=None):
         self._checkClosed()
         if self._sslobj is not None:
-            raise ValueError("sendto not allowed on instances of %s" %
+            raise BłądWartości("sendto not allowed on instances of %s" %
                              self.__class__)
         elif addr is None:
-            return super().sendto(data, flags_or_addr)
+            return nadklasa().sendto(data, flags_or_addr)
         else:
-            return super().sendto(data, flags_or_addr, addr)
+            return nadklasa().sendto(data, flags_or_addr, addr)
 
     def sendmsg(self, *args, **kwargs):
         # Ensure programs don't send data unencrypted if they try to
         # use this method.
-        raise NotImplementedError("sendmsg not allowed on instances of %s" %
+        raise BłądNiezaimplementowania("sendmsg not allowed on instances of %s" %
                                   self.__class__)
 
     def sendall(self, data, flags=0):
         self._checkClosed()
         if self._sslobj is not None:
             if flags != 0:
-                raise ValueError(
+                raise BłądWartości(
                     "non-zero flags not allowed in calls to sendall() on %s" %
                     self.__class__)
             count = 0
-            with memoryview(data) as view, view.cast("B") as byte_view:
-                amount = len(byte_view)
+            with widok_pamięci(data) as view, view.cast("B") as byte_view:
+                amount = długość(byte_view)
                 while count < amount:
                     v = self.send(byte_view[count:])
                     count += v
         else:
-            return super().sendall(data, flags)
+            return nadklasa().sendall(data, flags)
 
     def sendfile(self, file, offset=0, count=None):
         """Send a file, possibly by using an efficient sendfile() call if
         the system supports it.  Return the total number of bytes sent.
         """
         if self._sslobj is None:
-            return super().sendfile(file, offset, count)
+            return nadklasa().sendfile(file, offset, count)
 
         if not self._sslobj.uses_ktls_for_send():
             return self._sendfile_use_send(file, offset, count)
 
-        sendfile = getattr(self._sslobj, "sendfile", None)
+        sendfile = pobierz_atrybut(self._sslobj, "sendfile", None)
         if sendfile is None:
             return self._sendfile_use_send(file, offset, count)
 
@@ -1341,18 +1341,18 @@ class SSLSocket(socket):
         self._checkClosed()
         if self._sslobj is not None:
             if flags != 0:
-                raise ValueError(
+                raise BłądWartości(
                     "non-zero flags not allowed in calls to recv() on %s" %
                     self.__class__)
             return self.read(buflen)
         else:
-            return super().recv(buflen, flags)
+            return nadklasa().recv(buflen, flags)
 
     def recv_into(self, buffer, nbytes=None, flags=0):
         self._checkClosed()
         if nbytes is None:
             if buffer is not None:
-                with memoryview(buffer) as view:
+                with widok_pamięci(buffer) as view:
                     nbytes = view.nbytes
                 if not nbytes:
                     nbytes = 1024
@@ -1360,35 +1360,35 @@ class SSLSocket(socket):
                 nbytes = 1024
         if self._sslobj is not None:
             if flags != 0:
-                raise ValueError(
+                raise BłądWartości(
                   "non-zero flags not allowed in calls to recv_into() on %s" %
                   self.__class__)
             return self.read(nbytes, buffer)
         else:
-            return super().recv_into(buffer, nbytes, flags)
+            return nadklasa().recv_into(buffer, nbytes, flags)
 
     def recvfrom(self, buflen=1024, flags=0):
         self._checkClosed()
         if self._sslobj is not None:
-            raise ValueError("recvfrom not allowed on instances of %s" %
+            raise BłądWartości("recvfrom not allowed on instances of %s" %
                              self.__class__)
         else:
-            return super().recvfrom(buflen, flags)
+            return nadklasa().recvfrom(buflen, flags)
 
     def recvfrom_into(self, buffer, nbytes=None, flags=0):
         self._checkClosed()
         if self._sslobj is not None:
-            raise ValueError("recvfrom_into not allowed on instances of %s" %
+            raise BłądWartości("recvfrom_into not allowed on instances of %s" %
                              self.__class__)
         else:
-            return super().recvfrom_into(buffer, nbytes, flags)
+            return nadklasa().recvfrom_into(buffer, nbytes, flags)
 
     def recvmsg(self, *args, **kwargs):
-        raise NotImplementedError("recvmsg not allowed on instances of %s" %
+        raise BłądNiezaimplementowania("recvmsg not allowed on instances of %s" %
                                   self.__class__)
 
     def recvmsg_into(self, *args, **kwargs):
-        raise NotImplementedError("recvmsg_into not allowed on instances of "
+        raise BłądNiezaimplementowania("recvmsg_into not allowed on instances of "
                                   "%s" % self.__class__)
 
     @_sslcopydoc
@@ -1402,7 +1402,7 @@ class SSLSocket(socket):
     def shutdown(self, how):
         self._checkClosed()
         self._sslobj = None
-        super().shutdown(how)
+        nadklasa().shutdown(how)
 
     @_sslcopydoc
     def unwrap(self):
@@ -1411,18 +1411,18 @@ class SSLSocket(socket):
             self._sslobj = None
             return s
         else:
-            raise ValueError("No SSL wrapper around " + str(self))
+            raise BłądWartości("No SSL wrapper around " + tekst(self))
 
     @_sslcopydoc
     def verify_client_post_handshake(self):
         if self._sslobj:
             return self._sslobj.verify_client_post_handshake()
         else:
-            raise ValueError("No SSL wrapper around " + str(self))
+            raise BłądWartości("No SSL wrapper around " + tekst(self))
 
     def _real_close(self):
         self._sslobj = None
-        super()._real_close()
+        nadklasa()._real_close()
 
     @_sslcopydoc
     def do_handshake(self, block=False):
@@ -1437,27 +1437,27 @@ class SSLSocket(socket):
 
     def _real_connect(self, addr, connect_ex):
         if self.server_side:
-            raise ValueError("can't connect in server-side mode")
+            raise BłądWartości("can't connect in server-side mode")
         # Here we assume that the socket is client-side, and not
         # connected at the time of the call.  We connect it, then wrap it.
         if self._connected or self._sslobj is not None:
-            raise ValueError("attempt to connect already-connected SSLSocket!")
+            raise BłądWartości("attempt to connect already-connected SSLSocket!")
         self._sslobj = self.context._wrap_socket(
             self, False, self.server_hostname,
             owner=self, session=self._session
         )
         try:
             if connect_ex:
-                rc = super().connect_ex(addr)
+                rc = nadklasa().connect_ex(addr)
             else:
                 rc = None
-                super().connect(addr)
+                nadklasa().connect(addr)
             if not rc:
                 self._connected = True
                 if self.do_handshake_on_connect:
                     self.do_handshake()
             return rc
-        except (OSError, ValueError):
+        except (BłądSystemuOperacyjnego, BłądWartości):
             self._sslobj = None
             raise
 
@@ -1476,7 +1476,7 @@ class SSLSocket(socket):
         a tuple containing that new connection wrapped with a server-side
         SSL channel, and the address of the remote client."""
 
-        newsock, addr = super().accept()
+        newsock, addr = nadklasa().accept()
         newsock = self.context.wrap_socket(newsock,
                     do_handshake_on_connect=self.do_handshake_on_connect,
                     suppress_ragged_eofs=self.suppress_ragged_eofs,
@@ -1489,7 +1489,7 @@ class SSLSocket(socket):
             return self._sslobj.get_channel_binding(cb_type)
         else:
             if cb_type not in CHANNEL_BINDING_TYPES:
-                raise ValueError(
+                raise BłądWartości(
                     "{0} channel binding type not implemented".format(cb_type)
                 )
             return None
@@ -1529,8 +1529,8 @@ def cert_time_to_seconds(cert_time):
     time_format = ' %d %H:%M:%S %Y GMT' # NOTE: no month, fixed GMT
     try:
         month_number = months.index(cert_time[:3].title()) + 1
-    except ValueError:
-        raise ValueError('time data %r does not match '
+    except BłądWartości:
+        raise BłądWartości('time data %r does not match '
                          'format "%%b%s"' % (cert_time, time_format))
     else:
         # found valid month
@@ -1546,7 +1546,7 @@ def DER_cert_to_PEM_cert(der_cert_bytes):
     """Takes a certificate in binary DER format and returns the
     PEM version of it as a string."""
 
-    f = str(base64.b64encode(der_cert_bytes, wrapcol=64), 'ASCII')
+    f = tekst(base64.b64encode(der_cert_bytes, wrapcol=64), 'ASCII')
     return f'{PEM_HEADER}\n{f}\n{PEM_FOOTER}\n'
 
 def PEM_cert_to_DER_cert(pem_cert_string):
@@ -1554,12 +1554,12 @@ def PEM_cert_to_DER_cert(pem_cert_string):
     DER-encoded version of it as a byte sequence"""
 
     if not pem_cert_string.startswith(PEM_HEADER):
-        raise ValueError("Invalid PEM encoding; must start with %s"
+        raise BłądWartości("Invalid PEM encoding; must start with %s"
                          % PEM_HEADER)
     if not pem_cert_string.strip().endswith(PEM_FOOTER):
-        raise ValueError("Invalid PEM encoding; must end with %s"
+        raise BłądWartości("Invalid PEM encoding; must end with %s"
                          % PEM_FOOTER)
-    d = pem_cert_string.strip()[len(PEM_HEADER):-len(PEM_FOOTER)]
+    d = pem_cert_string.strip()[długość(PEM_HEADER):-długość(PEM_FOOTER)]
     return base64.decodebytes(d.encode('ASCII', 'strict'))
 
 def get_server_certificate(addr, ssl_version=PROTOCOL_TLS_CLIENT,

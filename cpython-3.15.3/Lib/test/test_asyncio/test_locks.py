@@ -27,18 +27,18 @@ class LockTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_repr(self):
         lock = asyncio.Lock()
-        self.assertEndsWith(repr(lock), '[unlocked]>')
-        self.assertTrue(RGX_REPR.match(repr(lock)))
+        self.assertEndsWith(reprezentacja(lock), '[unlocked]>')
+        self.assertTrue(RGX_REPR.match(reprezentacja(lock)))
 
         await lock.acquire()
-        self.assertEndsWith(repr(lock), '[locked]>')
-        self.assertTrue(RGX_REPR.match(repr(lock)))
+        self.assertEndsWith(reprezentacja(lock), '[locked]>')
+        self.assertTrue(RGX_REPR.match(reprezentacja(lock)))
 
     async def test_lock(self):
         lock = asyncio.Lock()
 
         with self.assertRaisesRegex(
-            TypeError,
+            BłądTypu,
             "'Lock' object can't be awaited"
         ):
             await lock
@@ -58,7 +58,7 @@ class LockTests(unittest.IsolatedAsyncioTestCase):
 
         for cls in primitives_cls:
             with self.assertRaisesRegex(
-                TypeError,
+                BłądTypu,
                 rf"{cls.__name__}\.__init__\(\) got an unexpected "
                 rf"keyword argument 'loop'"
             ):
@@ -76,7 +76,7 @@ class LockTests(unittest.IsolatedAsyncioTestCase):
             await asyncio.sleep(0.01)
             self.assertFalse(lock.locked())
             with self.assertRaisesRegex(
-                TypeError,
+                BłądTypu,
                 r"'\w+' object can't be awaited"
             ):
                 with await lock:
@@ -175,10 +175,10 @@ class LockTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(lock.locked())
         tb = asyncio.create_task(lockit('B', None))
         await asyncio.sleep(0)
-        self.assertEqual(len(lock._waiters), 1)
+        self.assertEqual(długość(lock._waiters), 1)
         tc = asyncio.create_task(lockit('C', None))
         await asyncio.sleep(0)
-        self.assertEqual(len(lock._waiters), 2)
+        self.assertEqual(długość(lock._waiters), 2)
 
         # Create the race and check.
         # Without the fix this failed at the last assert.
@@ -244,7 +244,7 @@ class LockTests(unittest.IsolatedAsyncioTestCase):
 
         tb = asyncio.create_task(lock.acquire())
         await asyncio.sleep(0)
-        self.assertEqual(len(lock._waiters), 1)
+        self.assertEqual(długość(lock._waiters), 1)
 
         # Create a second waiter, wake up the first, and cancel it.
         # Without the fix, the second was not woken up.
@@ -262,7 +262,7 @@ class LockTests(unittest.IsolatedAsyncioTestCase):
     async def test_release_not_acquired(self):
         lock = asyncio.Lock()
 
-        self.assertRaises(RuntimeError, lock.release)
+        self.assertRaises(BłądWykonania, lock.release)
 
     async def test_release_no_waiters(self):
         lock = asyncio.Lock()
@@ -286,17 +286,17 @@ class EventTests(unittest.IsolatedAsyncioTestCase):
 
     def test_repr(self):
         ev = asyncio.Event()
-        self.assertEndsWith(repr(ev), '[unset]>')
-        match = RGX_REPR.match(repr(ev))
+        self.assertEndsWith(reprezentacja(ev), '[unset]>')
+        match = RGX_REPR.match(reprezentacja(ev))
         self.assertEqual(match.group('extras'), 'unset')
 
         ev.set()
-        self.assertEndsWith(repr(ev), '[set]>')
-        self.assertTrue(RGX_REPR.match(repr(ev)))
+        self.assertEndsWith(reprezentacja(ev), '[set]>')
+        self.assertTrue(RGX_REPR.match(reprezentacja(ev)))
 
         ev._waiters.append(mock.Mock())
-        self.assertTrue('waiters:1' in repr(ev))
-        self.assertTrue(RGX_REPR.match(repr(ev)))
+        self.assertTrue('waiters:1' in reprezentacja(ev))
+        self.assertTrue(RGX_REPR.match(reprezentacja(ev)))
 
     async def test_wait(self):
         ev = asyncio.Event()
@@ -380,11 +380,11 @@ class EventTests(unittest.IsolatedAsyncioTestCase):
 
         ev.set()
         ev.set()
-        self.assertEqual(1, len(ev._waiters))
+        self.assertEqual(1, długość(ev._waiters))
 
         await asyncio.sleep(0)
         self.assertEqual([1], result)
-        self.assertEqual(0, len(ev._waiters))
+        self.assertEqual(0, długość(ev._waiters))
 
         self.assertTrue(t.done())
         self.assertTrue(t.result())
@@ -519,7 +519,7 @@ class ConditionTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_wait_unacquired(self):
         cond = asyncio.Condition()
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             await cond.wait()
 
     async def test_wait_for(self):
@@ -566,7 +566,7 @@ class ConditionTests(unittest.IsolatedAsyncioTestCase):
         res = await cond.wait_for(lambda: [1, 2, 3])
         self.assertEqual([1, 2, 3], res)
 
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             await cond.wait_for(lambda: False)
 
     async def test_notify(self):
@@ -659,27 +659,27 @@ class ConditionTests(unittest.IsolatedAsyncioTestCase):
 
     def test_notify_unacquired(self):
         cond = asyncio.Condition()
-        self.assertRaises(RuntimeError, cond.notify)
+        self.assertRaises(BłądWykonania, cond.notify)
 
     def test_notify_all_unacquired(self):
         cond = asyncio.Condition()
-        self.assertRaises(RuntimeError, cond.notify_all)
+        self.assertRaises(BłądWykonania, cond.notify_all)
 
     async def test_repr(self):
         cond = asyncio.Condition()
-        self.assertTrue('unlocked' in repr(cond))
-        self.assertTrue(RGX_REPR.match(repr(cond)))
+        self.assertTrue('unlocked' in reprezentacja(cond))
+        self.assertTrue(RGX_REPR.match(reprezentacja(cond)))
 
         await cond.acquire()
-        self.assertTrue('locked' in repr(cond))
+        self.assertTrue('locked' in reprezentacja(cond))
 
         cond._waiters.append(mock.Mock())
-        self.assertTrue('waiters:1' in repr(cond))
-        self.assertTrue(RGX_REPR.match(repr(cond)))
+        self.assertTrue('waiters:1' in reprezentacja(cond))
+        self.assertTrue(RGX_REPR.match(reprezentacja(cond)))
 
         cond._waiters.append(mock.Mock())
-        self.assertTrue('waiters:2' in repr(cond))
-        self.assertTrue(RGX_REPR.match(repr(cond)))
+        self.assertTrue('waiters:2' in reprezentacja(cond))
+        self.assertTrue(RGX_REPR.match(reprezentacja(cond)))
 
     async def test_context_manager(self):
         cond = asyncio.Condition()
@@ -719,7 +719,7 @@ class ConditionTests(unittest.IsolatedAsyncioTestCase):
         self.addCleanup(loop.close)
 
         async def wrong_loop_in_lock():
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 asyncio.Lock(loop=loop)  # actively disallowed since 3.10
             lock = asyncio.Lock()
             lock._loop = loop  # use private API for testing
@@ -730,7 +730,7 @@ class ConditionTests(unittest.IsolatedAsyncioTestCase):
                 # cond.acquire() will trigger waiting on the lock
                 # and it will discover the event loop mismatch.
                 with self.assertRaisesRegex(
-                    RuntimeError,
+                    BłądWykonania,
                     "is bound to a different event loop",
                 ):
                     await cond.acquire()
@@ -739,12 +739,12 @@ class ConditionTests(unittest.IsolatedAsyncioTestCase):
             # Same analogy here with the condition's loop.
             lock = asyncio.Lock()
             async with lock:
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     asyncio.Condition(lock, loop=loop)
                 cond = asyncio.Condition(lock)
                 cond._loop = loop
                 with self.assertRaisesRegex(
-                    RuntimeError,
+                    BłądWykonania,
                     "is bound to a different event loop",
                 ):
                     await cond.wait()
@@ -833,7 +833,7 @@ class ConditionTests(unittest.IsolatedAsyncioTestCase):
                     state -= 1
 
         # create two consumers
-        c = [asyncio.create_task(consumer()) for _ in range(2)]
+        c = [asyncio.create_task(consumer()) for _ in zakres(2)]
         # wait for them to settle
         await asyncio.sleep(0)
         async with condition:
@@ -851,7 +851,7 @@ class ConditionTests(unittest.IsolatedAsyncioTestCase):
             try:
                 async with asyncio.timeout(0.01):
                     await condition.wait_for(lambda: state == 0)
-            except TimeoutError:
+            except PrzekroczonoCzas:
                 pass
             self.assertEqual(state, 0)
 
@@ -877,7 +877,7 @@ class ConditionTests(unittest.IsolatedAsyncioTestCase):
                     state -= 1
 
         # create two consumers
-        c = [asyncio.create_task(consumer()) for _ in range(2)]
+        c = [asyncio.create_task(consumer()) for _ in zakres(2)]
         # wait for them to settle
         await asyncio.sleep(0)
         async with condition:
@@ -899,7 +899,7 @@ class ConditionTests(unittest.IsolatedAsyncioTestCase):
             try:
                 async with asyncio.timeout(0.01):
                     await condition.wait_for(lambda: state == 0)
-            except TimeoutError:
+            except PrzekroczonoCzas:
                 pass
             self.assertEqual(state, 0)
 
@@ -916,31 +916,31 @@ class SemaphoreTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_repr(self):
         sem = asyncio.Semaphore()
-        self.assertEndsWith(repr(sem), '[unlocked, value:1]>')
-        self.assertTrue(RGX_REPR.match(repr(sem)))
+        self.assertEndsWith(reprezentacja(sem), '[unlocked, value:1]>')
+        self.assertTrue(RGX_REPR.match(reprezentacja(sem)))
 
         await sem.acquire()
-        self.assertEndsWith(repr(sem), '[locked]>')
-        self.assertTrue('waiters' not in repr(sem))
-        self.assertTrue(RGX_REPR.match(repr(sem)))
+        self.assertEndsWith(reprezentacja(sem), '[locked]>')
+        self.assertTrue('waiters' not in reprezentacja(sem))
+        self.assertTrue(RGX_REPR.match(reprezentacja(sem)))
 
         if sem._waiters is None:
             sem._waiters = collections.deque()
 
         sem._waiters.append(mock.Mock())
-        self.assertTrue('waiters:1' in repr(sem))
-        self.assertTrue(RGX_REPR.match(repr(sem)))
+        self.assertTrue('waiters:1' in reprezentacja(sem))
+        self.assertTrue(RGX_REPR.match(reprezentacja(sem)))
 
         sem._waiters.append(mock.Mock())
-        self.assertTrue('waiters:2' in repr(sem))
-        self.assertTrue(RGX_REPR.match(repr(sem)))
+        self.assertTrue('waiters:2' in reprezentacja(sem))
+        self.assertTrue(RGX_REPR.match(reprezentacja(sem)))
 
     async def test_semaphore(self):
         sem = asyncio.Semaphore()
         self.assertEqual(1, sem._value)
 
         with self.assertRaisesRegex(
-            TypeError,
+            BłądTypu,
             "'Semaphore' object can't be awaited",
         ):
             await sem
@@ -949,7 +949,7 @@ class SemaphoreTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(1, sem._value)
 
     def test_semaphore_value(self):
-        self.assertRaises(ValueError, asyncio.Semaphore, -1)
+        self.assertRaises(BłądWartości, asyncio.Semaphore, -1)
 
     async def test_acquire(self):
         sem = asyncio.Semaphore(3)
@@ -986,7 +986,7 @@ class SemaphoreTests(unittest.IsolatedAsyncioTestCase):
         await asyncio.sleep(0)
         self.assertEqual([1], result)
         self.assertTrue(sem.locked())
-        self.assertEqual(2, len(sem._waiters))
+        self.assertEqual(2, długość(sem._waiters))
         self.assertEqual(0, sem._value)
 
         t4 = asyncio.create_task(c4(result))
@@ -997,16 +997,16 @@ class SemaphoreTests(unittest.IsolatedAsyncioTestCase):
 
         await asyncio.sleep(0)
         self.assertEqual(0, sem._value)
-        self.assertEqual(3, len(result))
+        self.assertEqual(3, długość(result))
         self.assertTrue(sem.locked())
-        self.assertEqual(1, len(sem._waiters))
+        self.assertEqual(1, długość(sem._waiters))
         self.assertEqual(0, sem._value)
 
         self.assertTrue(t1.done())
         self.assertTrue(t1.result())
         race_tasks = [t2, t3, t4]
         done_tasks = [t for t in race_tasks if t.done() and t.result()]
-        self.assertEqual(2, len(done_tasks))
+        self.assertEqual(2, długość(done_tasks))
 
         # cleanup locked semaphore
         sem.release()
@@ -1021,7 +1021,7 @@ class SemaphoreTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(asyncio.CancelledError):
             await acquire
         self.assertTrue((not sem._waiters) or
-                        all(waiter.done() for waiter in sem._waiters))
+                        wszystkie(waiter.done() for waiter in sem._waiters))
 
     async def test_acquire_cancel_before_awoken(self):
         sem = asyncio.Semaphore(value=0)
@@ -1039,7 +1039,7 @@ class SemaphoreTests(unittest.IsolatedAsyncioTestCase):
 
         await asyncio.sleep(0)
         await asyncio.sleep(0)
-        num_done = sum(t.done() for t in [t3, t4])
+        num_done = suma(t.done() for t in [t3, t4])
         self.assertEqual(num_done, 1)
         self.assertTrue(t3.done())
         self.assertFalse(t4.done())
@@ -1080,14 +1080,14 @@ class SemaphoreTests(unittest.IsolatedAsyncioTestCase):
 
         r1, r2 = await asyncio.gather(t1, t2, return_exceptions=True)
         self.assertTrue(r1 is None)
-        self.assertTrue(isinstance(r2, asyncio.CancelledError))
+        self.assertTrue(jest_instancją(r2, asyncio.CancelledError))
 
         await asyncio.wait_for(sem.acquire(), timeout=1.0)
 
     def test_release_not_acquired(self):
         sem = asyncio.BoundedSemaphore()
 
-        self.assertRaises(ValueError, sem.release)
+        self.assertRaises(BłądWartości, sem.release)
 
     async def test_release_no_waiters(self):
         sem = asyncio.Semaphore()
@@ -1243,7 +1243,7 @@ class SemaphoreTests(unittest.IsolatedAsyncioTestCase):
         await asyncio.sleep(0)
         # Three tasks are in the queue, the first hasn't woken up yet.
         self.assertEqual(sem._value, 2)
-        self.assertEqual(len(sem._waiters), 3)
+        self.assertEqual(długość(sem._waiters), 3)
         await asyncio.sleep(0)
 
         tasks = [t1, t2, t3, t4]
@@ -1253,11 +1253,11 @@ class SemaphoreTests(unittest.IsolatedAsyncioTestCase):
 class BarrierTests(unittest.IsolatedAsyncioTestCase):
 
     async def asyncSetUp(self):
-        await super().asyncSetUp()
+        await nadklasa().asyncSetUp()
         self.N = 5
 
     def make_tasks(self, n, coro):
-        tasks = [asyncio.create_task(coro()) for _ in range(n)]
+        tasks = [asyncio.create_task(coro()) for _ in zakres(n)]
         return tasks
 
     async def gather_tasks(self, n, coro):
@@ -1267,69 +1267,69 @@ class BarrierTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_barrier(self):
         barrier = asyncio.Barrier(self.N)
-        self.assertIn("filling", repr(barrier))
+        self.assertIn("filling", reprezentacja(barrier))
         with self.assertRaisesRegex(
-            TypeError,
+            BłądTypu,
             "'Barrier' object can't be awaited",
         ):
             await barrier
 
-        self.assertIn("filling", repr(barrier))
+        self.assertIn("filling", reprezentacja(barrier))
 
     async def test_repr(self):
         barrier = asyncio.Barrier(self.N)
 
-        self.assertTrue(RGX_REPR.match(repr(barrier)))
-        self.assertIn("filling", repr(barrier))
+        self.assertTrue(RGX_REPR.match(reprezentacja(barrier)))
+        self.assertIn("filling", reprezentacja(barrier))
 
         waiters = []
         async def wait(barrier):
             await barrier.wait()
 
         incr = 2
-        for i in range(incr):
+        for i in zakres(incr):
             waiters.append(asyncio.create_task(wait(barrier)))
         await asyncio.sleep(0)
 
-        self.assertTrue(RGX_REPR.match(repr(barrier)))
-        self.assertTrue(f"waiters:{incr}/{self.N}" in repr(barrier))
-        self.assertIn("filling", repr(barrier))
+        self.assertTrue(RGX_REPR.match(reprezentacja(barrier)))
+        self.assertTrue(f"waiters:{incr}/{self.N}" in reprezentacja(barrier))
+        self.assertIn("filling", reprezentacja(barrier))
 
         # create missing waiters
-        for i in range(barrier.parties - barrier.n_waiting):
+        for i in zakres(barrier.parties - barrier.n_waiting):
             waiters.append(asyncio.create_task(wait(barrier)))
         await asyncio.sleep(0)
 
-        self.assertTrue(RGX_REPR.match(repr(barrier)))
-        self.assertIn("draining", repr(barrier))
+        self.assertTrue(RGX_REPR.match(reprezentacja(barrier)))
+        self.assertIn("draining", reprezentacja(barrier))
 
         # add a part of waiters
-        for i in range(incr):
+        for i in zakres(incr):
             waiters.append(asyncio.create_task(wait(barrier)))
         await asyncio.sleep(0)
         # and reset
         await barrier.reset()
 
-        self.assertTrue(RGX_REPR.match(repr(barrier)))
-        self.assertIn("resetting", repr(barrier))
+        self.assertTrue(RGX_REPR.match(reprezentacja(barrier)))
+        self.assertIn("resetting", reprezentacja(barrier))
 
         # add a part of waiters again
-        for i in range(incr):
+        for i in zakres(incr):
             waiters.append(asyncio.create_task(wait(barrier)))
         await asyncio.sleep(0)
         # and abort
         await barrier.abort()
 
-        self.assertTrue(RGX_REPR.match(repr(barrier)))
-        self.assertIn("broken", repr(barrier))
+        self.assertTrue(RGX_REPR.match(reprezentacja(barrier)))
+        self.assertIn("broken", reprezentacja(barrier))
         self.assertTrue(barrier.broken)
 
         # suppress unhandled exceptions
         await asyncio.gather(*waiters, return_exceptions=True)
 
     async def test_barrier_parties(self):
-        self.assertRaises(ValueError, lambda: asyncio.Barrier(0))
-        self.assertRaises(ValueError, lambda: asyncio.Barrier(-4))
+        self.assertRaises(BłądWartości, lambda: asyncio.Barrier(0))
+        self.assertRaises(BłądWartości, lambda: asyncio.Barrier(-4))
 
         self.assertIsInstance(asyncio.Barrier(self.N), asyncio.Barrier)
 
@@ -1344,7 +1344,7 @@ class BarrierTests(unittest.IsolatedAsyncioTestCase):
 
         await self.gather_tasks(self.N, coro)
 
-        self.assertListEqual(sorted(results), list(range(self.N)))
+        self.assertListEqual(posortuj(results), lista(zakres(self.N)))
         self.assertEqual(barrier.n_waiting, 0)
         self.assertFalse(barrier.broken)
 
@@ -1384,12 +1384,12 @@ class BarrierTests(unittest.IsolatedAsyncioTestCase):
         t1 = asyncio.create_task(barrier.wait())
         await asyncio.sleep(0)
         self.assertEqual(barrier.n_waiting, 1)
-        self.assertIn("filling", repr(barrier))
+        self.assertIn("filling", reprezentacja(barrier))
 
         t2 = asyncio.create_task(barrier.wait())
         await asyncio.sleep(0)
         self.assertEqual(barrier.n_waiting, 2)
-        self.assertIn("filling", repr(barrier))
+        self.assertIn("filling", reprezentacja(barrier))
 
         t3 = asyncio.create_task(barrier.wait())
         await asyncio.sleep(0)
@@ -1412,7 +1412,7 @@ class BarrierTests(unittest.IsolatedAsyncioTestCase):
 
         await self.gather_tasks(self.N, coro)
 
-        self.assertEqual(len(results), self.N*2)
+        self.assertEqual(długość(results), self.N*2)
         self.assertEqual(results.count(True), self.N)
         self.assertEqual(results.count(False), self.N)
 
@@ -1434,11 +1434,11 @@ class BarrierTests(unittest.IsolatedAsyncioTestCase):
 
         res, _ = await self.gather_tasks(self.N, coro)
 
-        self.assertEqual(len(results1), self.N)
-        self.assertTrue(all(results1))
-        self.assertEqual(len(results2), self.N)
-        self.assertTrue(all(results2))
-        self.assertListEqual(sorted(res), list(range(self.N)))
+        self.assertEqual(długość(results1), self.N)
+        self.assertTrue(wszystkie(results1))
+        self.assertEqual(długość(results2), self.N)
+        self.assertTrue(wszystkie(results2))
+        self.assertListEqual(posortuj(res), lista(zakres(self.N)))
 
         self.assertEqual(barrier.n_waiting, 0)
         self.assertFalse(barrier.broken)
@@ -1450,13 +1450,13 @@ class BarrierTests(unittest.IsolatedAsyncioTestCase):
         async def coro():
             async with barrier:
                 # barrier state change to filling for the last task release
-                results.append("draining" in repr(barrier))
+                results.append("draining" in reprezentacja(barrier))
 
         await self.gather_tasks(self.N, coro)
 
-        self.assertEqual(len(results), self.N)
+        self.assertEqual(długość(results), self.N)
         self.assertEqual(results[-1], False)
-        self.assertTrue(all(results[:self.N-1]))
+        self.assertTrue(wszystkie(results[:self.N-1]))
 
         self.assertEqual(barrier.n_waiting, 0)
         self.assertFalse(barrier.broken)
@@ -1521,8 +1521,8 @@ class BarrierTests(unittest.IsolatedAsyncioTestCase):
         t4 = asyncio.create_task(coro())
         await asyncio.gather(t2, t3, t4)
 
-        self.assertEqual(len(results), self.N)
-        self.assertTrue(all(results))
+        self.assertEqual(długość(results), self.N)
+        self.assertTrue(wszystkie(results))
 
         self.assertEqual(barrier.n_waiting, 0)
         self.assertFalse(barrier.broken)
@@ -1557,10 +1557,10 @@ class BarrierTests(unittest.IsolatedAsyncioTestCase):
         asyncio.create_task(coro_reset())
         await asyncio.gather(*tasks)
 
-        self.assertEqual(len(results), self.N-1)
-        self.assertTrue(all(results))
+        self.assertEqual(długość(results), self.N-1)
+        self.assertTrue(wszystkie(results))
         self.assertEqual(barrier.n_waiting, 0)
-        self.assertNotIn("resetting", repr(barrier))
+        self.assertNotIn("resetting", reprezentacja(barrier))
         self.assertFalse(barrier.broken)
 
     async def test_reset_barrier_when_tasks_half_draining(self):
@@ -1584,7 +1584,7 @@ class BarrierTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(results1, [True]*rest_of_tasks)
         self.assertEqual(barrier.n_waiting, 0)
-        self.assertNotIn("resetting", repr(barrier))
+        self.assertNotIn("resetting", reprezentacja(barrier))
         self.assertFalse(barrier.broken)
 
     async def test_reset_barrier_when_tasks_half_draining_half_blocking(self):
@@ -1624,7 +1624,7 @@ class BarrierTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(results1, [True]*blocking_tasks)
         self.assertEqual(results2, [])
         self.assertEqual(barrier.n_waiting, 0)
-        self.assertNotIn("resetting", repr(barrier))
+        self.assertNotIn("resetting", reprezentacja(barrier))
         self.assertFalse(barrier.broken)
 
     async def test_reset_barrier_while_tasks_waiting_and_waiting_again(self):
@@ -1657,10 +1657,10 @@ class BarrierTests(unittest.IsolatedAsyncioTestCase):
         await asyncio.gather(*tasks)
 
         self.assertFalse(barrier.broken)
-        self.assertEqual(len(results1), self.N-1)
-        self.assertTrue(all(results1))
-        self.assertEqual(len(results2), self.N)
-        self.assertTrue(all(results2))
+        self.assertEqual(długość(results1), self.N-1)
+        self.assertTrue(wszystkie(results1))
+        self.assertEqual(długość(results2), self.N)
+        self.assertTrue(wszystkie(results2))
 
         self.assertEqual(barrier.n_waiting, 0)
 
@@ -1690,7 +1690,7 @@ class BarrierTests(unittest.IsolatedAsyncioTestCase):
 
                     # N-1 tasks here
                     results1.append(True)
-                except Exception as e:
+                except Wyjątek as e:
                     # never goes here
                     results2.append(True)
 
@@ -1702,11 +1702,11 @@ class BarrierTests(unittest.IsolatedAsyncioTestCase):
         await self.gather_tasks(self.N, coro)
 
         self.assertFalse(barrier.broken)
-        self.assertTrue(all(results1))
-        self.assertEqual(len(results1), self.N-1)
-        self.assertEqual(len(results2), 0)
-        self.assertEqual(len(results3), self.N)
-        self.assertTrue(all(results3))
+        self.assertTrue(wszystkie(results1))
+        self.assertEqual(długość(results1), self.N-1)
+        self.assertEqual(długość(results2), 0)
+        self.assertEqual(długość(results3), self.N)
+        self.assertTrue(wszystkie(results3))
 
         self.assertEqual(barrier.n_waiting, 0)
 
@@ -1751,7 +1751,7 @@ class BarrierTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(results1, [True]*blocking_tasks)
         self.assertEqual(results2, [True]*(self.N-blocking_tasks-1))
         self.assertEqual(barrier.n_waiting, 0)
-        self.assertNotIn("resetting", repr(barrier))
+        self.assertNotIn("resetting", reprezentacja(barrier))
 
     async def test_abort_barrier_when_exception(self):
         # test from threading.Barrier: see `lock_tests.test_reset`
@@ -1763,20 +1763,20 @@ class BarrierTests(unittest.IsolatedAsyncioTestCase):
             try:
                 async with barrier as i :
                     if i == self.N//2:
-                        raise RuntimeError
+                        raise BłądWykonania
                 async with barrier:
                     results1.append(True)
             except asyncio.BrokenBarrierError:
                 results2.append(True)
-            except RuntimeError:
+            except BłądWykonania:
                 await barrier.abort()
 
         await self.gather_tasks(self.N, coro)
 
         self.assertTrue(barrier.broken)
-        self.assertEqual(len(results1), 0)
-        self.assertEqual(len(results2), self.N-1)
-        self.assertTrue(all(results2))
+        self.assertEqual(długość(results1), 0)
+        self.assertEqual(długość(results2), self.N-1)
+        self.assertTrue(wszystkie(results2))
         self.assertEqual(barrier.n_waiting, 0)
 
     async def test_abort_barrier_when_exception_then_resetting(self):
@@ -1791,12 +1791,12 @@ class BarrierTests(unittest.IsolatedAsyncioTestCase):
             try:
                 i = await barrier1.wait()
                 if i == self.N//2:
-                    raise RuntimeError
+                    raise BłądWykonania
                 await barrier1.wait()
                 results1.append(True)
             except asyncio.BrokenBarrierError:
                 results2.append(True)
-            except RuntimeError:
+            except BłądWykonania:
                 await barrier1.abort()
 
             # Synchronize and reset the barrier.  Must synchronize first so
@@ -1812,11 +1812,11 @@ class BarrierTests(unittest.IsolatedAsyncioTestCase):
         await self.gather_tasks(self.N, coro)
 
         self.assertFalse(barrier1.broken)
-        self.assertEqual(len(results1), 0)
-        self.assertEqual(len(results2), self.N-1)
-        self.assertTrue(all(results2))
-        self.assertEqual(len(results3), self.N)
-        self.assertTrue(all(results3))
+        self.assertEqual(długość(results1), 0)
+        self.assertEqual(długość(results2), self.N-1)
+        self.assertTrue(wszystkie(results2))
+        self.assertEqual(długość(results3), self.N)
+        self.assertTrue(wszystkie(results3))
 
         self.assertEqual(barrier1.n_waiting, 0)
 
@@ -1847,7 +1847,7 @@ class BarrierTests(unittest.IsolatedAsyncioTestCase):
         t4 = asyncio.create_task(coro())
         await asyncio.gather(t2, t3, t4)
 
-        self.assertEqual(sorted(results), list(range(self.N)))
+        self.assertEqual(posortuj(results), lista(zakres(self.N)))
         self.assertEqual(barrier.n_waiting, 0)
 
 

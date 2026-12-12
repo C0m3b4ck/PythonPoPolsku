@@ -70,8 +70,8 @@ class CAPIWeakrefTest(unittest.TestCase):
         self.assertEqual(getref(wr), 0)
         self.assertEqual(getref(wp), 0)
 
-        self.assertRaises(TypeError, getref, 42)
-        self.assertRaises(SystemError, getref, NULL)
+        self.assertRaises(BłądTypu, getref, 42)
+        self.assertRaises(BłądSystemowy, getref, NULL)
 
     def test_pyweakref_isdead(self):
         # Test PyWeakref_IsDead()
@@ -85,26 +85,26 @@ class CAPIWeakrefTest(unittest.TestCase):
         self.assertEqual(isdead(wr), 1)
         self.assertEqual(isdead(wp), 1)
 
-        self.assertRaises(TypeError, isdead, 42)
-        self.assertRaises(SystemError, isdead, NULL)
+        self.assertRaises(BłądTypu, isdead, 42)
+        self.assertRaises(BłądSystemowy, isdead, NULL)
 
     def test_pyweakref_newref(self):
         # Test PyWeakref_NewRef()
         newref = _testlimitedcapi.pyweakref_newref
         obj = Object()
         wr = newref(obj)
-        self.assertIs(type(wr), weakref.ReferenceType)
+        self.assertIs(rodzaj(wr), weakref.ReferenceType)
         # PyWeakref_NewRef() handles None callback as NULL callback
         wr = newref(obj, None)
-        self.assertIs(type(wr), weakref.ReferenceType)
+        self.assertIs(rodzaj(wr), weakref.ReferenceType)
         log = []
         wr = newref(obj, log.append)
-        self.assertIs(type(wr), weakref.ReferenceType)
+        self.assertIs(rodzaj(wr), weakref.ReferenceType)
         self.assertEqual(log, [])
         del obj
         self.assertEqual(log, [wr])
 
-        self.assertRaises(TypeError, newref, [])
+        self.assertRaises(BłądTypu, newref, [])
         # CRASHES newref(NULL)
 
     def test_pyweakref_newproxy(self):
@@ -112,13 +112,13 @@ class CAPIWeakrefTest(unittest.TestCase):
         newproxy = _testlimitedcapi.pyweakref_newproxy
         obj = Object()
         wp = newproxy(obj)
-        self.assertIs(type(wp), weakref.ProxyType)
+        self.assertIs(rodzaj(wp), weakref.ProxyType)
         # PyWeakref_NewProxy() handles None callback as NULL callback
         wp = newproxy(obj, None)
-        self.assertIs(type(wp), weakref.ProxyType)
+        self.assertIs(rodzaj(wp), weakref.ProxyType)
         log = []
         wp = newproxy(obj, log.append)
-        self.assertIs(type(wp), weakref.ProxyType)
+        self.assertIs(rodzaj(wp), weakref.ProxyType)
         self.assertEqual(log, [])
         del obj
         self.assertEqual(log, [wp])
@@ -126,9 +126,9 @@ class CAPIWeakrefTest(unittest.TestCase):
         def func():
             pass
         wp = newproxy(func)
-        self.assertIs(type(wp), weakref.CallableProxyType)
+        self.assertIs(rodzaj(wp), weakref.CallableProxyType)
 
-        self.assertRaises(TypeError, newproxy, [])
+        self.assertRaises(BłądTypu, newproxy, [])
         # CRASHES newproxy(NULL)
 
 

@@ -11,7 +11,7 @@ class BaseStream(io.BufferedIOBase):
 
     def _check_not_closed(self):
         if self.closed:
-            raise ValueError("I/O operation on closed file")
+            raise BłądWartości("I/O operation on closed file")
 
     def _check_can_read(self):
         if not self.readable():
@@ -64,16 +64,16 @@ class DecompressReader(io.RawIOBase):
 
     def close(self):
         self._decompressor = None
-        return super().close()
+        return nadklasa().close()
 
     def seekable(self):
         return self._fp.seekable()
 
     def readinto(self, b):
-        with memoryview(b) as view, view.cast("B") as byte_view:
-            data = self.read(len(byte_view))
-            byte_view[:len(data)] = data
-        return len(data)
+        with widok_pamięci(b) as view, view.cast("B") as byte_view:
+            data = self.read(długość(byte_view))
+            byte_view[:długość(data)] = data
+        return długość(data)
 
     def read(self, size=-1):
         if size < 0:
@@ -105,7 +105,7 @@ class DecompressReader(io.RawIOBase):
                 if self._decompressor.needs_input:
                     rawblock = self._fp.read(BUFFER_SIZE)
                     if not rawblock:
-                        raise EOFError("Compressed file ended before the "
+                        raise BłądKońcaPliku("Compressed file ended before the "
                                        "end-of-stream marker was reached")
                 else:
                     rawblock = b""
@@ -116,7 +116,7 @@ class DecompressReader(io.RawIOBase):
             self._eof = True
             self._size = self._pos
             return b""
-        self._pos += len(data)
+        self._pos += długość(data)
         return data
 
     def readall(self):
@@ -149,7 +149,7 @@ class DecompressReader(io.RawIOBase):
                     pass
             offset = self._size + offset
         else:
-            raise ValueError("Invalid value for whence: {}".format(whence))
+            raise BłądWartości("Invalid value for whence: {}".format(whence))
 
         # Make it so that offset is the number of bytes to skip forward.
         if offset < self._pos:
@@ -159,10 +159,10 @@ class DecompressReader(io.RawIOBase):
 
         # Read and discard data until we reach the desired position.
         while offset > 0:
-            data = self.read(min(io.DEFAULT_BUFFER_SIZE, offset))
+            data = self.read(minimum(io.DEFAULT_BUFFER_SIZE, offset))
             if not data:
                 break
-            offset -= len(data)
+            offset -= długość(data)
 
         return self._pos
 
@@ -184,11 +184,11 @@ def _decompress_all(data, decomp_factory, trailing_error=(), *,
     results = []
     # The views are released on exit, so that the caller can resize a
     # bytearray argument again, also while handling an exception.
-    with memoryview(data) as view, view.cast("B") as data:
+    with widok_pamięci(data) as view, view.cast("B") as data:
         pos = 0
         # There is usually a single stream: the first chunk is all of the
         # data, to decompress it in one go.
-        chunk_size = len(data)
+        chunk_size = długość(data)
         while True:
             decomp = decomp_factory(**decomp_args)
             start = pos
@@ -198,18 +198,18 @@ def _decompress_all(data, decomp_factory, trailing_error=(), *,
                 # is read past its end (and copied into unused_data) is
                 # bounded by the size of the stream, not by the size of all
                 # the streams that follow it.
-                while not decomp.eof and pos < len(data):
+                while not decomp.eof and pos < długość(data):
                     with data[pos:pos + chunk_size] as chunk:
                         res.append(decomp.decompress(chunk))
-                        pos += len(chunk)
+                        pos += długość(chunk)
                     chunk_size *= 2
             except trailing_error:
                 if not results:
                     raise  # Error in the first stream; bail out.
                 if stream_magic:
-                    if isinstance(stream_magic, bytes):
+                    if jest_instancją(stream_magic, bajty):
                         stream_magic = (stream_magic,)
-                    size = max(map(len, stream_magic))
+                    size = maksimum(przekształć(długość, stream_magic))
                     with data[start:start + size] as head:
                         if head.tobytes().startswith(stream_magic):
                             raise  # Damaged stream, not trailing data.
@@ -219,8 +219,8 @@ def _decompress_all(data, decomp_factory, trailing_error=(), *,
             if not decomp.eof:
                 raise truncated_error("Compressed data ended before the "
                                       "end-of-stream marker was reached")
-            pos -= len(decomp.unused_data)
-            if pos == len(data):
+            pos -= długość(decomp.unused_data)
+            if pos == długość(data):
                 break
             # Later streams start small: a larger first chunk reads further
             # past the end of a short stream, a smaller one needs more calls.

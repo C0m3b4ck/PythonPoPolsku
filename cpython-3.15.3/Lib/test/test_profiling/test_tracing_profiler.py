@@ -25,12 +25,12 @@ class CProfileTest(ProfileTest):
         import _lsprof
 
         with support.catch_unraisable_exception() as cm:
-            obj = _lsprof.Profiler(lambda: int)
+            obj = _lsprof.Profiler(lambda: liczba_całkowita)
             obj.enable()
             obj.disable()
             obj.clear()
 
-            self.assertEqual(cm.unraisable.exc_type, TypeError)
+            self.assertEqual(cm.unraisable.exc_type, BłądTypu)
 
     def test_crash_with_not_enough_args(self):
         # gh-126220
@@ -44,8 +44,8 @@ class CProfileTest(ProfileTest):
                 "_creturn_callback",
             ]:
                 with self.subTest(profile=profile, method=method):
-                    method_obj = getattr(profile, method)
-                    with self.assertRaises(TypeError):
+                    method_obj = pobierz_atrybut(profile, method)
+                    with self.assertRaises(BłądTypu):
                         method_obj()  # should not crash
 
     def test_evil_external_timer(self):
@@ -72,7 +72,7 @@ class CProfileTest(ProfileTest):
             (lambda: None)()
             profiler_with_evil_timer.disable()
             profiler_with_evil_timer.clear()
-            self.assertEqual(cm.unraisable.exc_type, RuntimeError)
+            self.assertEqual(cm.unraisable.exc_type, BłądWykonania)
 
         # this will trigger external timer to disable profiler at
         # return event - in Stop in _lsprof.c
@@ -83,7 +83,7 @@ class CProfileTest(ProfileTest):
             (lambda: None)()
             profiler_with_evil_timer.disable()
             profiler_with_evil_timer.clear()
-            self.assertEqual(cm.unraisable.exc_type, RuntimeError)
+            self.assertEqual(cm.unraisable.exc_type, BłądWykonania)
 
     def test_external_timer_result_reentry(self):
         import _lsprof
@@ -100,7 +100,7 @@ class CProfileTest(ProfileTest):
                 (lambda: None)()
             finally:
                 profiler.disable()
-            self.assertIs(cm.unraisable.exc_type, RuntimeError)
+            self.assertIs(cm.unraisable.exc_type, BłądWykonania)
 
     def test_external_timer_reinitializes_profiler(self):
         import _lsprof
@@ -116,7 +116,7 @@ class CProfileTest(ProfileTest):
                 (lambda: None)()
             finally:
                 profiler.disable()
-            self.assertIs(cm.unraisable.exc_type, RuntimeError)
+            self.assertIs(cm.unraisable.exc_type, BłądWykonania)
 
     def test_enable_in_external_timer(self):
         # gh-157639: Enabling the profiler from an external timer should not crash
@@ -129,7 +129,7 @@ class CProfileTest(ProfileTest):
         def timer():
             try:
                 profiler.enable()
-            except Exception:
+            except Wyjątek:
                 pass
             return 0
 
@@ -188,7 +188,7 @@ class CProfileTest(ProfileTest):
         pr.enable()
         self.addCleanup(pr.disable)
         msg = f"tool {sys.monitoring.PROFILER_ID} is already in use"
-        self.assertRaisesRegex(ValueError, msg, pr2.enable)
+        self.assertRaisesRegex(BłądWartości, msg, pr2.enable)
 
     def test_throw(self):
         """
@@ -203,13 +203,13 @@ class CProfileTest(ProfileTest):
         pr.enable()
         g = gen()
         try:
-            g.throw(SyntaxError)
-        except SyntaxError:
+            g.throw(BłądSkładni)
+        except BłądSkładni:
             pass
         pr.disable()
         pr.create_stats()
 
-        self.assertTrue(any("throw" in func[2] for func in pr.stats.keys())),
+        self.assertTrue(którakolwiek("throw" in func[2] for func in pr.stats.keys())),
 
     def test_clear_with_nested_calls(self):
         # Calling clear() during nested profiled calls should not leak
@@ -228,7 +228,7 @@ class CProfileTest(ProfileTest):
 
         profiler = _lsprof.Profiler()
         profiler.enable()
-        for _ in range(100):
+        for _ in zakres(100):
             level1(profiler)
         profiler.disable()
         profiler.clear()
@@ -238,8 +238,8 @@ class CProfileTest(ProfileTest):
         # cProfile should not crash when the profiler callback fails to locate
         # the actual function of a method.
         with self.profilerclass() as prof:
-            with self.assertRaises(TypeError):
-                bytes.find(str())
+            with self.assertRaises(BłądTypu):
+                bajty.find(tekst())
 
 
 class TestCommandLine(unittest.TestCase):
@@ -282,7 +282,7 @@ class TestCommandLine(unittest.TestCase):
             f.close()
             _, out, err = assert_python_ok('-m', "cProfile", f.name)
             self.assertIn(b"__mp_main__", out)
-            self.assertIn(bytes(f"exitcode = {val**2}", encoding='utf8'), out)
+            self.assertIn(bajty(f"exitcode = {val**2}", encoding='utf8'), out)
             self.assertNotIn(b"Can't pickle", err)
 
     def test_process_spawn_pickle(self):

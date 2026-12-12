@@ -6,23 +6,23 @@ __email__ = "seojiwon at gmail dot com"
 import unittest
 
 def posonly_sum(pos_arg1, *arg, **kwarg):
-    return pos_arg1 + sum(arg) + sum(kwarg.values())
+    return pos_arg1 + suma(arg) + suma(kwarg.values())
 def keywordonly_sum(*, k1=0, k2):
     return k1 + k2
 def keywordonly_nodefaults_sum(*, k1, k2):
     return k1 + k2
 def keywordonly_and_kwarg_sum(*, k1, k2, **kwarg):
-    return k1 + k2 + sum(kwarg.values())
+    return k1 + k2 + suma(kwarg.values())
 def mixedargs_sum(a, b=0, *arg, k1, k2=0):
-    return a + b + k1 + k2 + sum(arg)
+    return a + b + k1 + k2 + suma(arg)
 def mixedargs_sum2(a, b=0, *arg, k1, k2=0, **kwargs):
-    return a + b + k1 + k2 + sum(arg) + sum(kwargs.values())
+    return a + b + k1 + k2 + suma(arg) + suma(kwargs.values())
 
 def sortnum(*nums, reverse=False):
-    return sorted(list(nums), reverse=reverse)
+    return posortuj(lista(nums), reverse=reverse)
 
 def sortwords(*words, reverse=False, **kwargs):
-    return sorted(list(words), reverse=reverse)
+    return posortuj(lista(words), reverse=reverse)
 
 class Foo:
     def __init__(self, *, k1, k2=0):
@@ -37,8 +37,8 @@ class Foo:
 class KeywordOnlyArgTestCase(unittest.TestCase):
     def assertRaisesSyntaxError(self, codestr):
         def shouldRaiseSyntaxError(s):
-            compile(s, "<test>", "single")
-        self.assertRaises(SyntaxError, shouldRaiseSyntaxError, codestr)
+            skompiluj(s, "<test>", "single")
+        self.assertRaises(BłądSkładni, shouldRaiseSyntaxError, codestr)
 
     def testSyntaxErrorForFunctionDefinition(self):
         self.assertRaisesSyntaxError("def f(p, *):\n  pass\n")
@@ -52,38 +52,38 @@ class KeywordOnlyArgTestCase(unittest.TestCase):
 
     def testSyntaxForManyArguments(self):
         # more than 255 positional arguments, should compile ok
-        fundef = "def f(%s):\n  pass\n" % ', '.join('i%d' % i for i in range(300))
-        compile(fundef, "<test>", "single")
+        fundef = "def f(%s):\n  pass\n" % ', '.join('i%d' % i for i in zakres(300))
+        skompiluj(fundef, "<test>", "single")
         # more than 255 keyword-only arguments, should compile ok
-        fundef = "def f(*, %s):\n  pass\n" % ', '.join('i%d' % i for i in range(300))
-        compile(fundef, "<test>", "single")
+        fundef = "def f(*, %s):\n  pass\n" % ', '.join('i%d' % i for i in zakres(300))
+        skompiluj(fundef, "<test>", "single")
 
     def testTooManyPositionalErrorMessage(self):
         def f(a, b=None, *, c=None):
             pass
-        with self.assertRaises(TypeError) as exc:
+        with self.assertRaises(BłądTypu) as exc:
             f(1, 2, 3)
         expected = (f"{f.__qualname__}() takes from 1 to 2 "
                     "positional arguments but 3 were given")
-        self.assertEqual(str(exc.exception), expected)
+        self.assertEqual(tekst(exc.exception), expected)
 
     def testSyntaxErrorForFunctionCall(self):
         self.assertRaisesSyntaxError("f(p, k=1, p2)")
         self.assertRaisesSyntaxError("f(p, k1=50, *(1,2), k1=100)")
 
     def testRaiseErrorFuncallWithUnexpectedKeywordArgument(self):
-        self.assertRaises(TypeError, keywordonly_sum, ())
-        self.assertRaises(TypeError, keywordonly_nodefaults_sum, ())
-        self.assertRaises(TypeError, Foo, ())
+        self.assertRaises(BłądTypu, keywordonly_sum, ())
+        self.assertRaises(BłądTypu, keywordonly_nodefaults_sum, ())
+        self.assertRaises(BłądTypu, Foo, ())
         try:
             keywordonly_sum(k2=100, non_existing_arg=200)
             self.fail("should raise TypeError")
-        except TypeError:
+        except BłądTypu:
             pass
         try:
             keywordonly_nodefaults_sum(k2=2)
             self.fail("should raise TypeError")
-        except TypeError:
+        except BłądTypu:
             pass
 
     def testFunctionCall(self):
@@ -136,7 +136,7 @@ class KeywordOnlyArgTestCase(unittest.TestCase):
         try:
             foo(1,k1=10)
             self.fail("__kwdefaults__ is not properly changed")
-        except TypeError:
+        except BłądTypu:
             pass
 
     def test_kwonly_methods(self):
@@ -146,7 +146,7 @@ class KeywordOnlyArgTestCase(unittest.TestCase):
 
         self.assertEqual(Example().f(k1=1, k2=2), (1, 2))
         self.assertEqual(Example.f(Example(), k1=1, k2=2), (1, 2))
-        self.assertRaises(TypeError, Example.f, k1=1, k2=2)
+        self.assertRaises(BłądTypu, Example.f, k1=1, k2=2)
 
     def test_issue13343(self):
         # The Python compiler must scan all symbols of a function to
@@ -165,13 +165,13 @@ class KeywordOnlyArgTestCase(unittest.TestCase):
     def test_default_evaluation_order(self):
         # See issue 16967
         a = 42
-        with self.assertRaises(NameError) as err:
+        with self.assertRaises(BłądNazwy) as err:
             def f(v=a, x=b, *, y=c, z=d):
                 pass
-        self.assertEqual(str(err.exception), "name 'b' is not defined")
-        with self.assertRaises(NameError) as err:
+        self.assertEqual(tekst(err.exception), "name 'b' is not defined")
+        with self.assertRaises(BłądNazwy) as err:
             g = lambda v=a, x=b, *, y=c, z=d: None
-        self.assertEqual(str(err.exception), "name 'b' is not defined")
+        self.assertEqual(tekst(err.exception), "name 'b' is not defined")
 
 
 if __name__ == "__main__":

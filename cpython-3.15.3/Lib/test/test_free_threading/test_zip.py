@@ -5,12 +5,12 @@ from test.support import threading_helper
 
 
 class ZipThreading(unittest.TestCase):
-    @staticmethod
+    @metoda_statyczna
     def work(enum):
         while True:
             try:
-                next(enum)
-            except StopIteration:
+                następny(enum)
+            except ZatrzymanieIteracji:
                 break
 
     @threading_helper.reap_threads
@@ -19,10 +19,10 @@ class ZipThreading(unittest.TestCase):
         number_of_threads = 8
         number_of_iterations = 8
         n = 40_000
-        enum = zip(range(n), range(n))
-        for _ in range(number_of_iterations):
+        enum = spakuj(zakres(n), zakres(n))
+        for _ in zakres(number_of_iterations):
             worker_threads = []
-            for ii in range(number_of_threads):
+            for ii in zakres(number_of_threads):
                 worker_threads.append(
                     Thread(
                         target=self.work,

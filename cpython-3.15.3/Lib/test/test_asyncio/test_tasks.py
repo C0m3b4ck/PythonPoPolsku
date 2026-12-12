@@ -59,7 +59,7 @@ def get_innermost_context(exc):
         exc = context
         depth += 1
 
-    return (type(exc), exc.args, depth)
+    return (rodzaj(exc), exc.args, depth)
 
 
 class Dummy:
@@ -73,7 +73,7 @@ class Dummy:
 
 class CoroLikeObject:
     def send(self, v):
-        raise StopIteration(42)
+        raise ZatrzymanieIteracji(42)
 
     def throw(self, *exc):
         pass
@@ -98,14 +98,14 @@ class BaseTaskTests:
         return self.__class__.Future(loop=loop)
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = self.new_test_loop()
         self.loop.set_task_factory(self.new_task)
         self.loop.create_future = lambda: self.new_future(self.loop)
 
     def test_generic_alias(self):
-        task = self.__class__.Task[str]
-        self.assertEqual(task.__args__, (str,))
+        task = self.__class__.Task[tekst]
+        self.assertEqual(task.__args__, (tekst,))
         self.assertIsInstance(task, GenericAlias)
 
     def test_task_cancel_message_getter(self):
@@ -146,7 +146,7 @@ class BaseTaskTests:
 
         self.loop.run_until_complete(
             asyncio.gather(*[
-                self.new_task(self.loop, run()) for _ in range(100)
+                self.new_task(self.loop, run()) for _ in zakres(100)
             ]))
 
     def test_other_loop_future(self):
@@ -157,7 +157,7 @@ class BaseTaskTests:
             await fut
 
         try:
-            with self.assertRaisesRegex(RuntimeError,
+            with self.assertRaisesRegex(BłądWykonania,
                                         r'Task .* got Future .* attached'):
                 self.loop.run_until_complete(run(fut))
         finally:
@@ -170,7 +170,7 @@ class BaseTaskTests:
 
         task = asyncio.ensure_future(test(), loop=self.loop)
 
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                                     'Task cannot await on itself'):
             self.loop.run_until_complete(task)
 
@@ -202,7 +202,7 @@ class BaseTaskTests:
 
         a = notmuch()
         self.addCleanup(a.close)
-        with self.assertRaisesRegex(RuntimeError, 'no current event loop'):
+        with self.assertRaisesRegex(BłądWykonania, 'no current event loop'):
             asyncio.ensure_future(a)
 
         async def test():
@@ -235,7 +235,7 @@ class BaseTaskTests:
         loop = asyncio.new_event_loop()
         self.set_event_loop(loop)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             f = asyncio.ensure_future(f_orig, loop=loop)
 
         loop.close()
@@ -256,7 +256,7 @@ class BaseTaskTests:
         loop = asyncio.new_event_loop()
         self.set_event_loop(loop)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             t = asyncio.ensure_future(t_orig, loop=loop)
 
         loop.close()
@@ -295,13 +295,13 @@ class BaseTaskTests:
         loop.close()
 
     def test_ensure_future_neither(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             asyncio.ensure_future('ok')
 
     def test_ensure_future_error_msg(self):
         loop = asyncio.new_event_loop()
         f = self.new_future(self.loop)
-        with self.assertRaisesRegex(ValueError, 'The future belongs to a '
+        with self.assertRaisesRegex(BłądWartości, 'The future belongs to a '
                                     'different loop than the one specified as '
                                     'the loop argument'):
             asyncio.ensure_future(f, loop=loop)
@@ -377,12 +377,12 @@ class BaseTaskTests:
 
         coro = format_coroutine(coro_qualname, 'running', src,
                                 t._source_traceback, generator=True)
-        self.assertEqual(repr(t),
+        self.assertEqual(reprezentacja(t),
                          "<Task pending name='TestTask' %s cb=[<Dummy>()]>" % coro)
 
         # test cancelling Task
         t.cancel()  # Does not take immediate effect!
-        self.assertEqual(repr(t),
+        self.assertEqual(reprezentacja(t),
                          "<Task cancelling name='TestTask' %s cb=[<Dummy>()]>" % coro)
 
         # test cancelled Task
@@ -390,7 +390,7 @@ class BaseTaskTests:
                           self.loop.run_until_complete, t)
         coro = format_coroutine(coro_qualname, 'done', src,
                                 t._source_traceback)
-        self.assertEqual(repr(t),
+        self.assertEqual(reprezentacja(t),
                          "<Task cancelled name='TestTask' %s>" % coro)
 
         # test finished Task
@@ -398,7 +398,7 @@ class BaseTaskTests:
         self.loop.run_until_complete(t)
         coro = format_coroutine(coro_qualname, 'done', src,
                                 t._source_traceback)
-        self.assertEqual(repr(t),
+        self.assertEqual(reprezentacja(t),
                          "<Task finished name='TestTask' %s result='abc'>" % coro)
 
     def test_task_repr_autogenerated(self):
@@ -407,15 +407,15 @@ class BaseTaskTests:
 
         t1 = self.new_task(self.loop, notmuch(), None)
         t2 = self.new_task(self.loop, notmuch(), None)
-        self.assertNotEqual(repr(t1), repr(t2))
+        self.assertNotEqual(reprezentacja(t1), reprezentacja(t2))
 
-        match1 = re.match(r"^<Task pending name='Task-(\d+)'", repr(t1))
+        match1 = re.match(r"^<Task pending name='Task-(\d+)'", reprezentacja(t1))
         self.assertIsNotNone(match1)
-        match2 = re.match(r"^<Task pending name='Task-(\d+)'", repr(t2))
+        match2 = re.match(r"^<Task pending name='Task-(\d+)'", reprezentacja(t2))
         self.assertIsNotNone(match2)
 
         # Autogenerated task names should have monotonically increasing numbers
-        self.assertLess(int(match1.group(1)), int(match2.group(1)))
+        self.assertLess(liczba_całkowita(match1.group(1)), liczba_całkowita(match2.group(1)))
         self.loop.run_until_complete(t1)
         self.loop.run_until_complete(t2)
 
@@ -450,7 +450,7 @@ class BaseTaskTests:
             def __del__(self):
                 observed['inner'] = task.get_name()
                 # Reuse the memory of a counter that was freed too early.
-                keep.extend(10**9 + i for i in range(8))
+                keep.extend(10**9 + i for i in zakres(8))
 
         async def notmuch():
             pass
@@ -468,7 +468,7 @@ class BaseTaskTests:
             del scratch
 
         # Names are only freeable once the counter is past the small ints.
-        for _ in range(1100):
+        for _ in zakres(1100):
             loop.run_until_complete(self.new_task(loop, notmuch(), name=None))
         task = self.new_task(loop, scenario(), name=None)
         loop.run_until_complete(task)
@@ -495,8 +495,8 @@ class BaseTaskTests:
         fut = self.new_future(self.loop)
         task = self.new_task(self.loop, wait_for(fut))
         test_utils.run_briefly(self.loop)
-        self.assertRegex(repr(task),
-                         '<Task .* wait_for=%s>' % re.escape(repr(fut)))
+        self.assertRegex(reprezentacja(task),
+                         '<Task .* wait_for=%s>' % re.escape(reprezentacja(fut)))
 
         fut.set_result(None)
         self.loop.run_until_complete(task)
@@ -525,20 +525,20 @@ class BaseTaskTests:
         self.set_event_loop(loop)
 
         async def raise_error():
-            raise ValueError
+            raise BłądWartości
 
         async def run():
             try:
-                raise KeyError(3)
-            except Exception as exc:
+                raise BłądKlucza(3)
+            except Wyjątek as exc:
                 task = self.new_task(loop, raise_error())
                 try:
                     await task
-                except Exception as exc:
-                    self.assertEqual(type(exc), ValueError)
+                except Wyjątek as exc:
+                    self.assertEqual(rodzaj(exc), BłądWartości)
                     chained = exc.__context__
-                    self.assertEqual((type(chained), chained.args),
-                        (KeyError, (3,)))
+                    self.assertEqual((rodzaj(chained), chained.args),
+                        (BłądKlucza, (3,)))
 
         try:
             task = self.new_task(loop, run())
@@ -559,12 +559,12 @@ class BaseTaskTests:
         async def run():
             nonlocal has_cycle
             try:
-                raise KeyError('a')
-            except Exception as exc:
+                raise BłądKlucza('a')
+            except Wyjątek as exc:
                 task = self.new_task(loop, process_exc(exc))
                 try:
                     await task
-                except BaseException as exc:
+                except BłądPodstawowy as exc:
                     has_cycle = (exc is exc.__context__)
                     # Prevent a hang if has_cycle is True.
                     exc.__context__ = None
@@ -587,10 +587,10 @@ class BaseTaskTests:
         try:
             t = self.new_task(loop, task())
             self.assertFalse(t.cancelling())
-            self.assertNotIn(" cancelling ", repr(t))
+            self.assertNotIn(" cancelling ", reprezentacja(t))
             self.assertTrue(t.cancel())
             self.assertTrue(t.cancelling())
-            self.assertIn(" cancelling ", repr(t))
+            self.assertIn(" cancelling ", reprezentacja(t))
 
             # Since we commented out two lines from Task.cancel(),
             # this t.cancel() call now returns True.
@@ -618,13 +618,13 @@ class BaseTaskTests:
 
             # Cancel first sleep
             self.assertTrue(t.cancel())
-            self.assertIn(" cancelling ", repr(t))
+            self.assertIn(" cancelling ", reprezentacja(t))
             self.assertEqual(t.cancelling(), 1)
             self.assertFalse(t.cancelled())  # Task is still not complete
             loop.run_until_complete(asyncio.sleep(0.01))
 
             # after .uncancel()
-            self.assertNotIn(" cancelling ", repr(t))
+            self.assertNotIn(" cancelling ", reprezentacja(t))
             self.assertEqual(t.cancelling(), 0)
             self.assertFalse(t.cancelled())  # Task is still not complete
 
@@ -660,7 +660,7 @@ class BaseTaskTests:
 
         loop = asyncio.new_event_loop()
 
-        async def make_request_with_timeout(*, sleep: float, timeout: float):
+        async def make_request_with_timeout(*, sleep: liczba_zmiennoprzecinkowa, timeout: liczba_zmiennoprzecinkowa):
             task = self.current_task()
             loop = task.get_loop()
 
@@ -684,7 +684,7 @@ class BaseTaskTests:
                     if (
                         timed_out
                         and task.uncancel() == 0
-                        and type(sys.exception()) is asyncio.CancelledError
+                        and rodzaj(sys.exception()) is asyncio.CancelledError
                     ):
                         # Note the five rules that are needed here to satisfy proper
                         # uncancellation:
@@ -715,8 +715,8 @@ class BaseTaskTests:
                         # needs to be unscheduled to avoid re-cancelling the task later.
                         # Here we do it by cancelling `timeout_handle` in the `finally:`
                         # block.
-                        raise TimeoutError
-            except TimeoutError:
+                        raise PrzekroczonoCzas
+            except PrzekroczonoCzas:
                 self.assertTrue(timed_out)
 
             # Outer code not affected by the timeout:
@@ -878,10 +878,10 @@ class BaseTaskTests:
             try:
                 await inner_task
             except asyncio.CancelledError as ex:
-                raise ValueError("cancelled") from ex
+                raise BłądWartości("cancelled") from ex
 
         task = self.new_task(loop, coro())
-        with self.assertRaises(ValueError) as cm:
+        with self.assertRaises(BłądWartości) as cm:
             loop.run_until_complete(task)
         exc = cm.exception
         self.assertEqual(exc.args, ('cancelled',))
@@ -1094,7 +1094,7 @@ class BaseTaskTests:
 
     def assert_text_contains(self, text, substr):
         if substr not in text:
-            raise RuntimeError(f'text {substr!r} not found in:\n>>>{text}<<<')
+            raise BłądWykonania(f'text {substr!r} not found in:\n>>>{text}<<<')
 
     def test_cancel_traceback_for_future_result(self):
         # When calling Future.result() on a cancelled task, check that the
@@ -1176,9 +1176,9 @@ class BaseTaskTests:
                     loop.stop()
 
         t = self.new_task(loop, task())
-        with self.assertRaises(RuntimeError) as cm:
+        with self.assertRaises(BłądWykonania) as cm:
             loop.run_until_complete(t)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          'Event loop stopped before Future completed.')
         self.assertFalse(t.done())
         self.assertEqual(x, 2)
@@ -1192,7 +1192,7 @@ class BaseTaskTests:
             pass
 
         task = self.new_task(self.loop, coro())
-        with self.assertRaisesRegex(ValueError, 'can only be set to False'):
+        with self.assertRaisesRegex(BłądWartości, 'can only be set to False'):
             task._log_traceback = True
         self.loop.run_until_complete(task)
 
@@ -1212,8 +1212,8 @@ class BaseTaskTests:
 
         async def foo():
             done, pending = await asyncio.wait([b, a])
-            self.assertEqual(done, set([a, b]))
-            self.assertEqual(pending, set())
+            self.assertEqual(done, zbiór([a, b]))
+            self.assertEqual(pending, zbiór())
             return 42
 
         res = loop.run_until_complete(self.new_task(loop, foo()))
@@ -1237,17 +1237,17 @@ class BaseTaskTests:
         done, pending = self.loop.run_until_complete(task)
 
         self.assertFalse(pending)
-        self.assertEqual(set(f.result() for f in done), {'test', 'spam'})
+        self.assertEqual(zbiór(f.result() for f in done), {'test', 'spam'})
 
     def test_wait_errors(self):
         self.assertRaises(
-            ValueError, self.loop.run_until_complete,
-            asyncio.wait(set()))
+            BłądWartości, self.loop.run_until_complete,
+            asyncio.wait(zbiór()))
 
         # -1 is an invalid return_when value
         sleep_coro = asyncio.sleep(10.0)
         wait_coro = asyncio.wait([sleep_coro], return_when=-1)
-        self.assertRaises(ValueError,
+        self.assertRaises(BłądWartości,
                           self.loop.run_until_complete, wait_coro)
 
         sleep_coro.close()
@@ -1298,7 +1298,7 @@ class BaseTaskTests:
         async def coro():
             task = self.new_task(self.loop, asyncio.sleep(0))
             try:
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     asyncio.gather(task, None)
                 self.assertFalse(task._asyncio_awaited_by)
             finally:
@@ -1309,14 +1309,14 @@ class BaseTaskTests:
     def test_gather_discards_awaited_by_for_pending(self):
         # gh-157213: a child outliving gather() must lose the awaited-by edge
         async def fail():
-            raise ValueError
+            raise BłądWartości
 
         async def survivor():
             await asyncio.Future()
 
         async def coro():
             t = self.new_task(self.loop, survivor())
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 await asyncio.gather(t, fail())
             self.assertFalse(t._asyncio_awaited_by)
             t.cancel()
@@ -1393,7 +1393,7 @@ class BaseTaskTests:
         a = self.new_task(loop, asyncio.sleep(10.0))
 
         async def exc():
-            raise ZeroDivisionError('err')
+            raise BłądDzieleniaPrzezZero('err')
 
         b = self.new_task(loop, exc())
         task = self.new_task(
@@ -1425,7 +1425,7 @@ class BaseTaskTests:
 
         async def exc():
             await asyncio.sleep(0.01)
-            raise ZeroDivisionError('err')
+            raise BłądDzieleniaPrzezZero('err')
 
         b = self.new_task(loop, exc())
         task = asyncio.wait([b, a], return_when=asyncio.FIRST_EXCEPTION)
@@ -1454,16 +1454,16 @@ class BaseTaskTests:
 
         async def sleeper():
             await asyncio.sleep(0.15)
-            raise ZeroDivisionError('really')
+            raise BłądDzieleniaPrzezZero('really')
 
         b = self.new_task(loop, sleeper())
 
         async def foo():
             done, pending = await asyncio.wait([b, a])
-            self.assertEqual(len(done), 2)
-            self.assertEqual(pending, set())
-            errors = set(f for f in done if f.exception() is not None)
-            self.assertEqual(len(errors), 1)
+            self.assertEqual(długość(done), 2)
+            self.assertEqual(pending, zbiór())
+            errors = zbiór(f for f in done if f.exception() is not None)
+            self.assertEqual(długość(errors), 1)
 
         loop.run_until_complete(self.new_task(loop, foo()))
         self.assertAlmostEqual(0.15, loop.time())
@@ -1489,8 +1489,8 @@ class BaseTaskTests:
 
         async def foo():
             done, pending = await asyncio.wait([b, a], timeout=0.11)
-            self.assertEqual(done, set([a]))
-            self.assertEqual(pending, set([b]))
+            self.assertEqual(done, zbiór([a]))
+            self.assertEqual(pending, zbiór([b]))
 
         loop.run_until_complete(self.new_task(loop, foo()))
         self.assertAlmostEqual(0.11, loop.time())
@@ -1518,8 +1518,8 @@ class BaseTaskTests:
         done, pending = loop.run_until_complete(
             asyncio.wait([b, a], timeout=0.1))
 
-        self.assertEqual(done, set([a]))
-        self.assertEqual(pending, set([b]))
+        self.assertEqual(done, zbiór([a]))
+        self.assertEqual(pending, zbiór([b]))
         self.assertAlmostEqual(0.1, loop.time())
 
         # move forward to close generator
@@ -1541,9 +1541,9 @@ class BaseTaskTests:
         b = self.new_task(loop, asyncio.sleep(0.15))
 
         async def foo():
-            done, pending = await asyncio.wait(iter([b, a]))
-            self.assertEqual(done, set([a, b]))
-            self.assertEqual(pending, set())
+            done, pending = await asyncio.wait(iterator([b, a]))
+            self.assertEqual(done, zbiór([a, b]))
+            self.assertEqual(pending, zbiór())
             return 42
 
         res = loop.run_until_complete(self.new_task(loop, foo()))
@@ -1558,10 +1558,10 @@ class BaseTaskTests:
         loop = self.new_test_loop()
 
         async def main():
-            tasks = (self.new_task(loop, func(i)) for i in range(10))
+            tasks = (self.new_task(loop, func(i)) for i in zakres(10))
             done, pending = await asyncio.wait(tasks, return_when=asyncio.ALL_COMPLETED)
-            self.assertEqual(len(done), 10)
-            self.assertEqual(len(pending), 0)
+            self.assertEqual(długość(done), 10)
+            self.assertEqual(długość(pending), 0)
 
         loop.run_until_complete(main())
 
@@ -1601,7 +1601,7 @@ class BaseTaskTests:
                 # disable "slow callback" warning
                 loop.slow_callback_duration = 1.0
 
-                completed = set()
+                completed = zbiór()
                 time_shifted = False
 
                 a = sleeper(0.01, 'a')
@@ -1619,7 +1619,7 @@ class BaseTaskTests:
         # yields awaitables are the same awaitables that were passed in when
         # those awaitables are futures.
         async def try_async_iterator(awaitables):
-            awaitables_out = set()
+            awaitables_out = zbiór()
             async for out_aw in asyncio.as_completed(awaitables):
                 awaitables_out.add(out_aw)
             return awaitables_out
@@ -1630,7 +1630,7 @@ class BaseTaskTests:
         with contextlib.closing(asyncio.new_event_loop()) as loop:
             # Coroutines shouldn't be yielded back as finished coroutines
             # can't be re-used.
-            awaitables_in = frozenset(
+            awaitables_in = zbiór_stały(
                 (coro(0), coro(1), coro(2), coro(3))
             )
             awaitables_out = loop.run_until_complete(
@@ -1645,7 +1645,7 @@ class BaseTaskTests:
             task_b = loop.create_task(coro('b'))
             coro_obj_c = coro('c')
             task_d = loop.create_task(coro('d'))
-            awaitables_in = frozenset(
+            awaitables_in = zbiór_stały(
                 (coro_obj_a, task_b, coro_obj_c, task_d)
             )
             awaitables_out = loop.run_until_complete(
@@ -1694,7 +1694,7 @@ class BaseTaskTests:
                 b = loop.create_task(asyncio.sleep(0.15, 'b'))
 
                 res = loop.run_until_complete(self.new_task(loop, foo()))
-                self.assertEqual(len(res), 2, res)
+                self.assertEqual(długość(res), 2, res)
                 self.assertEqual(res[0], (1, 'a'))
                 self.assertEqual(res[1][0], 2)
                 self.assertIsInstance(res[1][1], asyncio.TimeoutError)
@@ -1741,7 +1741,7 @@ class BaseTaskTests:
                 iterations += 1
                 if iterations == 2:
                     break
-            self.assertEqual(len(collected), 2)
+            self.assertEqual(długość(collected), 2)
 
             # Resume same iterator:
             for f in iterator:
@@ -1757,7 +1757,7 @@ class BaseTaskTests:
                 iterations += 1
                 if iterations == 2:
                     break
-            self.assertEqual(len(collected), 2)
+            self.assertEqual(długość(collected), 2)
 
             # Resume same iterator:
             async for f in iterator:
@@ -1782,7 +1782,7 @@ class BaseTaskTests:
             b = loop.create_future()
             iterator = asyncio.as_completed([a, b])
 
-            waiter = asyncio.create_task(anext(iterator))
+            waiter = asyncio.create_task(następny_asynchroniczny(iterator))
             await asyncio.sleep(0)
             waiter.cancel()
             with self.assertRaises(asyncio.CancelledError):
@@ -1802,7 +1802,7 @@ class BaseTaskTests:
             b = loop.create_future()
             iterator = asyncio.as_completed([a, b])
 
-            waiter = asyncio.create_task(next(iterator))
+            waiter = asyncio.create_task(następny(iterator))
             await asyncio.sleep(0)
             waiter.cancel()
             with self.assertRaises(asyncio.CancelledError):
@@ -1832,8 +1832,8 @@ class BaseTaskTests:
         fs = {a, b}
 
         async def test():
-            futs = list(asyncio.as_completed(fs))
-            self.assertEqual(len(futs), 2)
+            futs = lista(asyncio.as_completed(fs))
+            self.assertEqual(długość(futs), 2)
 
             x = await futs[1]
             self.assertEqual(x, 'a')
@@ -1856,7 +1856,7 @@ class BaseTaskTests:
             yield 0.05
 
         async def try_iterator(fs):
-            return list(asyncio.as_completed(fs))
+            return lista(asyncio.as_completed(fs))
 
         async def try_async_iterator(fs):
             return [f async for f in asyncio.as_completed(fs)]
@@ -1869,11 +1869,11 @@ class BaseTaskTests:
 
                 async def test():
                     futs = await runner(fs)
-                    self.assertEqual(len(futs), 2)
+                    self.assertEqual(długość(futs), 2)
                     done, pending = await asyncio.wait(
                         [asyncio.ensure_future(fut) for fut in futs]
                     )
-                    self.assertEqual(set(f.result() for f in done), {'a', 'b'})
+                    self.assertEqual(zbiór(f.result() for f in done), {'a', 'b'})
 
                 loop = self.new_test_loop(gen)
                 loop.run_until_complete(test())
@@ -1902,8 +1902,8 @@ class BaseTaskTests:
                 fut = self.new_task(self.loop, runner())
                 self.loop.run_until_complete(fut)
                 result = fut.result()
-                self.assertEqual(set(result), {'ham', 'spam'})
-                self.assertEqual(len(result), 2)
+                self.assertEqual(zbiór(result), {'ham', 'spam'})
+                self.assertEqual(długość(result), 2)
 
     def test_as_completed_coroutine_without_loop(self):
         async def coro():
@@ -1912,9 +1912,9 @@ class BaseTaskTests:
         a = coro()
         self.addCleanup(a.close)
 
-        with self.assertRaisesRegex(RuntimeError, 'no current event loop'):
+        with self.assertRaisesRegex(BłądWykonania, 'no current event loop'):
             futs = asyncio.as_completed([a])
-            list(futs)
+            lista(futs)
 
     def test_as_completed_outside_running_loop(self):
         # gh-157856: as_completed() must not require a running event loop
@@ -1930,7 +1930,7 @@ class BaseTaskTests:
         tasks = [loop.create_task(coro(v)) for v in (1, 2)]
         futs = asyncio.as_completed(tasks)
         results = [loop.run_until_complete(f) for f in futs]
-        self.assertEqual(sorted(results), [1, 2])
+        self.assertEqual(posortuj(results), [1, 2])
 
     def test_as_completed_coroutine_use_running_loop(self):
         loop = self.new_test_loop()
@@ -1939,8 +1939,8 @@ class BaseTaskTests:
             return 42
 
         async def test():
-            futs = list(asyncio.as_completed([coro()]))
-            self.assertEqual(len(futs), 1)
+            futs = lista(asyncio.as_completed([coro()]))
+            self.assertEqual(długość(futs), 1)
             self.assertEqual(await futs[0], 42)
 
         loop.run_until_complete(test())
@@ -1975,11 +1975,11 @@ class BaseTaskTests:
         loop = self.new_test_loop(gen)
 
         async def sleeper():
-            await asyncio.sleep(float("nan"))
+            await asyncio.sleep(liczba_zmiennoprzecinkowa("nan"))
 
         t = self.new_task(loop, sleeper())
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             loop.run_until_complete(t)
 
     def test_sleep_cancel(self):
@@ -2062,11 +2062,11 @@ class BaseTaskTests:
         gen = notmuch()
         task = self.new_task(self.loop, gen)
 
-        with self.assertRaisesRegex(RuntimeError, 'not support set_result'):
+        with self.assertRaisesRegex(BłądWykonania, 'not support set_result'):
             task.set_result('ok')
 
-        with self.assertRaisesRegex(RuntimeError, 'not support set_exception'):
-            task.set_exception(ValueError())
+        with self.assertRaisesRegex(BłądWykonania, 'not support set_exception'):
+            task.set_exception(BłądWartości())
 
         self.assertEqual(
             self.loop.run_until_complete(task),
@@ -2078,11 +2078,11 @@ class BaseTaskTests:
         class Fut(asyncio.Future):
             def __init__(self, *args, **kwds):
                 self.cb_added = False
-                super().__init__(*args, **kwds)
+                nadklasa().__init__(*args, **kwds)
 
             def add_done_callback(self, *args, **kwargs):
                 self.cb_added = True
-                super().add_done_callback(*args, **kwargs)
+                nadklasa().add_done_callback(*args, **kwargs)
 
         fut = Fut(loop=self.loop)
         result = None
@@ -2095,7 +2095,7 @@ class BaseTaskTests:
         test_utils.run_briefly(self.loop)
         self.assertTrue(fut.cb_added)
 
-        res = object()
+        res = obiekt()
         fut.set_result(res)
         test_utils.run_briefly(self.loop)
         self.assertIs(res, result)
@@ -2114,7 +2114,7 @@ class BaseTaskTests:
         async def sleeper():
             await asyncio.sleep(10)
 
-        base_exc = SystemExit()
+        base_exc = WyjścieSystemowe()
 
         async def notmutch():
             try:
@@ -2128,13 +2128,13 @@ class BaseTaskTests:
         task.cancel()
         self.assertFalse(task.done())
 
-        self.assertRaises(SystemExit, test_utils.run_briefly, loop)
+        self.assertRaises(WyjścieSystemowe, test_utils.run_briefly, loop)
 
         self.assertTrue(task.done())
         self.assertFalse(task.cancelled())
         self.assertIs(task.exception(), base_exc)
 
-    @ignore_warnings(category=DeprecationWarning)
+    @ignore_warnings(category=OstrzeżeniePrzestarzenia)
     def test_iscoroutinefunction(self):
         def fn():
             pass
@@ -2152,7 +2152,7 @@ class BaseTaskTests:
         self.assertFalse(asyncio.iscoroutinefunction(mock.Mock()))
         self.assertTrue(asyncio.iscoroutinefunction(mock.AsyncMock()))
 
-    @ignore_warnings(category=DeprecationWarning)
+    @ignore_warnings(category=OstrzeżeniePrzestarzenia)
     def test_coroutine_non_gen_function(self):
         async def func():
             return 'test'
@@ -2264,7 +2264,7 @@ class BaseTaskTests:
 
         async def outer():
             nonlocal proof
-            with self.assertWarns(DeprecationWarning):
+            with self.assertWarns(OstrzeżeniePrzestarzenia):
                 d, p = await asyncio.wait([asyncio.create_task(inner())])
             proof += 100
 
@@ -2288,7 +2288,7 @@ class BaseTaskTests:
         inner = self.new_future(self.loop)
         outer = asyncio.shield(inner)
         test_utils.run_briefly(self.loop)
-        exc = RuntimeError('expected')
+        exc = BłądWykonania('expected')
         inner.set_exception(exc)
         test_utils.run_briefly(self.loop)
         self.assertIs(outer.exception(), exc)
@@ -2308,7 +2308,7 @@ class BaseTaskTests:
         outer.cancel()
         test_utils.run_briefly(self.loop)
         self.assertTrue(outer.cancelled())
-        self.assertEqual(0, 0 if outer._callbacks is None else len(outer._callbacks))
+        self.assertEqual(0, 0 if outer._callbacks is None else długość(outer._callbacks))
         self.assertFalse(inner._asyncio_awaited_by)
         self.assertFalse(inner._callbacks)
 
@@ -2334,10 +2334,10 @@ class BaseTaskTests:
         test_utils.run_briefly(self.loop)
         outer.cancel()
         test_utils.run_briefly(self.loop)
-        inner.set_exception(Exception('foo'))
+        inner.set_exception(Wyjątek('foo'))
         test_utils.run_briefly(self.loop)
         mock_handler.assert_not_called()
-        self.assertIsInstance(inner.exception(), Exception)
+        self.assertIsInstance(inner.exception(), Wyjątek)
 
     def test_shield_cancel_outer_exception_never_retrieved(self):
         # gh-156321: an exception nobody retrieves is reported by the inner
@@ -2349,7 +2349,7 @@ class BaseTaskTests:
         test_utils.run_briefly(self.loop)
         outer.cancel()
         test_utils.run_briefly(self.loop)
-        inner.set_exception(Exception('foo'))
+        inner.set_exception(Wyjątek('foo'))
         test_utils.run_briefly(self.loop)
         mock_handler.assert_not_called()
         inner = None
@@ -2358,14 +2358,14 @@ class BaseTaskTests:
         mock_handler.assert_called_once()
         context = mock_handler.call_args[0][1]
         self.assertEndsWith(context['message'], 'exception was never retrieved')
-        self.assertIsInstance(context['exception'], Exception)
+        self.assertIsInstance(context['exception'], Wyjątek)
 
     def test_shield_cancel_outer_in_task(self):
         inner = self.new_future(self.loop)
 
         async def coro():
             outer = asyncio.shield(inner)
-            self.assertNotEqual(0, len(inner._callbacks))
+            self.assertNotEqual(0, długość(inner._callbacks))
             outer.cancel()
             await asyncio.sleep(0)
             self.assertTrue(outer.cancelled())
@@ -2388,10 +2388,10 @@ class BaseTaskTests:
         outer.cancel()
         test_utils.run_briefly(self.loop)
         self.assertFalse(inner._callbacks)
-        inner.set_exception(Exception('foo'))
+        inner.set_exception(Wyjątek('foo'))
         test_utils.run_briefly(self.loop)
         mock_handler.assert_not_called()
-        self.assertIsInstance(inner.exception(), Exception)
+        self.assertIsInstance(inner.exception(), Wyjątek)
 
     def test_shield_shortcut(self):
         fut = self.new_future(self.loop)
@@ -2460,7 +2460,7 @@ class BaseTaskTests:
 
         inner = coro()
         self.addCleanup(inner.close)
-        with self.assertRaisesRegex(RuntimeError, 'no current event loop'):
+        with self.assertRaisesRegex(BłądWykonania, 'no current event loop'):
             asyncio.shield(inner)
 
     def test_shield_coroutine_use_running_loop(self):
@@ -2493,13 +2493,13 @@ class BaseTaskTests:
 
         # Plain iterator
         fut = self.new_future(self.loop)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             iterator = asyncio.as_completed(fut)
-            next(iterator)
+            następny(iterator)
         coro = coroutine_function()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             iterator = asyncio.as_completed(coro)
-            next(iterator)
+            następny(iterator)
         coro.close()
 
         # Async iterator
@@ -2508,10 +2508,10 @@ class BaseTaskTests:
                 break
 
         fut = self.new_future(self.loop)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.loop.run_until_complete(try_async_iterator(fut))
         coro = coroutine_function()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.loop.run_until_complete(try_async_iterator(coro))
         coro.close()
 
@@ -2519,15 +2519,15 @@ class BaseTaskTests:
         fut = self.new_future(self.loop)
 
         # wait() expects a list of futures, not a future instance
-        self.assertRaises(TypeError, self.loop.run_until_complete,
+        self.assertRaises(BłądTypu, self.loop.run_until_complete,
             asyncio.wait(fut))
         coro = coroutine_function()
-        self.assertRaises(TypeError, self.loop.run_until_complete,
+        self.assertRaises(BłądTypu, self.loop.run_until_complete,
             asyncio.wait(coro))
         coro.close()
 
         # wait() expects at least a future
-        self.assertRaises(ValueError, self.loop.run_until_complete,
+        self.assertRaises(BłądWartości, self.loop.run_until_complete,
             asyncio.wait([]))
 
     def test_log_destroyed_pending_task(self):
@@ -2537,7 +2537,7 @@ class BaseTaskTests:
             await future
             # at this point, the only reference to kill_me() task is
             # the Task._wakeup() method in future._callbacks
-            raise Exception("code never reached")
+            raise Wyjątek("code never reached")
 
         mock_handler = mock.Mock()
         self.loop.set_debug(True)
@@ -2551,7 +2551,7 @@ class BaseTaskTests:
 
         # execute the task so it waits for future
         self.loop.run_until_complete(asyncio.sleep(0))
-        self.assertEqual(len(self.loop._ready), 0)
+        self.assertEqual(długość(self.loop._ready), 0)
 
         coro = None
         source_traceback = task._source_traceback
@@ -2569,7 +2569,7 @@ class BaseTaskTests:
         # task got resurrected by the exception handler
         support.gc_collect()
 
-        self.assertEqual(self.all_tasks(loop=self.loop), set())
+        self.assertEqual(self.all_tasks(loop=self.loop), zbiór())
 
     def test_task_not_crash_without_finalization(self):
         Task = self.__class__.Task
@@ -2597,7 +2597,7 @@ class BaseTaskTests:
         self.set_event_loop(loop)
 
         async def coro():
-            raise TypeError
+            raise BłądTypu
 
         async def runner():
             task = self.new_task(loop, coro())
@@ -2613,7 +2613,7 @@ class BaseTaskTests:
 
         task = self.new_task(self.loop, coroutine_function())
         lineno = sys._getframe().f_lineno - 1
-        self.assertIsInstance(task._source_traceback, list)
+        self.assertIsInstance(task._source_traceback, lista)
         self.assertEqual(task._source_traceback[-2][:3],
                          (__file__,
                           lineno,
@@ -2711,7 +2711,7 @@ class BaseTaskTests:
     @mock.patch('asyncio.base_events.logger')
     def test_error_in_call_soon(self, m_log):
         def call_soon(callback, *args, **kwargs):
-            raise ValueError
+            raise BłądWartości
         self.loop.call_soon = call_soon
 
         async def coro():
@@ -2719,7 +2719,7 @@ class BaseTaskTests:
 
         self.assertFalse(m_log.error.called)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             gen = coro()
             try:
                 self.new_task(self.loop, gen)
@@ -2731,16 +2731,16 @@ class BaseTaskTests:
         message = m_log.error.call_args[0][0]
         self.assertIn('Task was destroyed but it is pending', message)
 
-        self.assertEqual(self.all_tasks(self.loop), set())
+        self.assertEqual(self.all_tasks(self.loop), zbiór())
 
     def test_create_task_with_noncoroutine(self):
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                     "a coroutine was expected, got 123"):
             self.new_task(self.loop, 123)
 
         # test it for the second time to ensure that caching
         # in asyncio.iscoroutine() doesn't break things.
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                     "a coroutine was expected, got 123"):
             self.new_task(self.loop, 123)
 
@@ -2826,7 +2826,7 @@ class BaseTaskTests:
         loop = asyncio.new_event_loop()
         c = coro()
         try:
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 self.new_task(loop, c, context='not a context')
         finally:
             c.close()
@@ -2840,7 +2840,7 @@ class BaseTaskTests:
         async def main():
             c = coro()
             try:
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     self.new_task(loop, c, context='not a context',
                                   eager_start=True)
             finally:
@@ -2865,7 +2865,7 @@ class BaseTaskTests:
             def inside():
                 c = coro()
                 try:
-                    with self.assertRaises(RuntimeError):
+                    with self.assertRaises(BłądWykonania):
                         self.new_task(loop, c, context=ctx, eager_start=True)
                 finally:
                     c.close()
@@ -2891,7 +2891,7 @@ class BaseTaskTests:
 
             self.assertEqual(cvar.get(), 'nope')
 
-            for j in range(2):
+            for j in zakres(2):
                 fut = self.new_future(loop)
                 fut.add_done_callback(fut_on_done)
                 cvar.set(f'yes{j}')
@@ -2899,7 +2899,7 @@ class BaseTaskTests:
                 await fut
                 self.assertEqual(cvar.get(), f'yes{j}')
 
-                for i in range(3):
+                for i in zakres(3):
                     # Test that task passed its context to add_done_callback:
                     cvar.set(f'yes{i}-{j}')
                     await asyncio.sleep(0.001)
@@ -2920,14 +2920,14 @@ class BaseTaskTests:
         cvar = contextvars.ContextVar('cvar', default=-1)
 
         async def sub(num):
-            for i in range(10):
+            for i in zakres(10):
                 cvar.set(num + i)
                 await asyncio.sleep(random.uniform(0.001, 0.05))
                 self.assertEqual(cvar.get(), num + i)
 
         async def main():
             tasks = []
-            for i in range(100):
+            for i in zakres(100):
                 task = loop.create_task(sub(random.randint(0, 10)))
                 tasks.append(task)
 
@@ -3096,7 +3096,7 @@ class BaseTaskTests:
         task = self.new_task(self.loop, coro)
         task._log_destroy_pending = False
 
-        with self.assertRaises(RuntimeError, msg="is already initialized"):
+        with self.assertRaises(BłądWykonania, msg="is already initialized"):
             task.__init__(coro, loop=self.loop)
 
 def add_subclass_tests(cls):
@@ -3109,11 +3109,11 @@ def add_subclass_tests(cls):
     class CommonFuture:
         def __init__(self, *args, **kwargs):
             self.calls = collections.defaultdict(lambda: 0)
-            super().__init__(*args, **kwargs)
+            nadklasa().__init__(*args, **kwargs)
 
         def add_done_callback(self, *args, **kwargs):
             self.calls['add_done_callback'] += 1
-            return super().add_done_callback(*args, **kwargs)
+            return nadklasa().add_done_callback(*args, **kwargs)
 
     class Task(CommonFuture, BaseTask):
         pass
@@ -3135,11 +3135,11 @@ def add_subclass_tests(cls):
         self.assertEqual(result, 'spam')
 
         self.assertEqual(
-            dict(task.calls),
+            słownik(task.calls),
             {'add_done_callback': 1})
 
         self.assertEqual(
-            dict(fut.calls),
+            słownik(fut.calls),
             {'add_done_callback': 1})
 
     # Add patched Task & Future back to the test case
@@ -3160,7 +3160,7 @@ def add_subclass_tests(cls):
 class SetMethodsTest:
 
     def test_set_result_causes_invalid_state(self):
-        Future = type(self).Future
+        Future = rodzaj(self).Future
         self.loop.call_exception_handler = exc_handler = mock.Mock()
 
         async def foo():
@@ -3184,10 +3184,10 @@ class SetMethodsTest:
         coro.close()
 
     def test_set_exception_causes_invalid_state(self):
-        class MyExc(Exception):
+        class MyExc(Wyjątek):
             pass
 
-        Future = type(self).Future
+        Future = rodzaj(self).Future
         self.loop.call_exception_handler = exc_handler = mock.Mock()
 
         async def foo():
@@ -3210,16 +3210,16 @@ class SetMethodsTest:
         coro.close()
 
 
-@unittest.skipUnless(hasattr(futures, '_CFuture') and
-                     hasattr(tasks, '_CTask'),
+@unittest.skipUnless(ma_atrybut(futures, '_CFuture') and
+                     ma_atrybut(tasks, '_CTask'),
                      'requires the C _asyncio module')
 class CTask_CFuture_Tests(BaseTaskTests, SetMethodsTest,
                           test_utils.TestCase):
 
-    Task = getattr(tasks, '_CTask', None)
-    Future = getattr(futures, '_CFuture', None)
-    all_tasks = getattr(tasks, '_c_all_tasks', None)
-    current_task = staticmethod(getattr(tasks, '_c_current_task', None))
+    Task = pobierz_atrybut(tasks, '_CTask', None)
+    Future = pobierz_atrybut(futures, '_CFuture', None)
+    all_tasks = pobierz_atrybut(tasks, '_c_all_tasks', None)
+    current_task = metoda_statyczna(pobierz_atrybut(tasks, '_c_current_task', None))
 
     @threading_helper.requires_working_threading()
     def test_task_created_during_thread_state_clear(self):
@@ -3259,7 +3259,7 @@ class CTask_CFuture_Tests(BaseTaskTests, SetMethodsTest,
             pass
         task = self.new_task(self.loop, coro())
         self.loop.run_until_complete(task)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del task._log_destroy_pending
 
     def test_get_context_uninitialized_segfault(self):
@@ -3273,58 +3273,58 @@ class CTask_CFuture_Tests(BaseTaskTests, SetMethodsTest,
         self.assertIsNone(task.get_context())
 
 
-@unittest.skipUnless(hasattr(futures, '_CFuture') and
-                     hasattr(tasks, '_CTask'),
+@unittest.skipUnless(ma_atrybut(futures, '_CFuture') and
+                     ma_atrybut(tasks, '_CTask'),
                      'requires the C _asyncio module')
 @add_subclass_tests
 class CTask_CFuture_SubclassTests(BaseTaskTests, test_utils.TestCase):
 
-    Task = getattr(tasks, '_CTask', None)
-    Future = getattr(futures, '_CFuture', None)
-    all_tasks = getattr(tasks, '_c_all_tasks', None)
-    current_task = staticmethod(getattr(tasks, '_c_current_task', None))
+    Task = pobierz_atrybut(tasks, '_CTask', None)
+    Future = pobierz_atrybut(futures, '_CFuture', None)
+    all_tasks = pobierz_atrybut(tasks, '_c_all_tasks', None)
+    current_task = metoda_statyczna(pobierz_atrybut(tasks, '_c_current_task', None))
 
 
-@unittest.skipUnless(hasattr(tasks, '_CTask'),
+@unittest.skipUnless(ma_atrybut(tasks, '_CTask'),
                      'requires the C _asyncio module')
 @add_subclass_tests
 class CTaskSubclass_PyFuture_Tests(BaseTaskTests, test_utils.TestCase):
 
-    Task = getattr(tasks, '_CTask', None)
+    Task = pobierz_atrybut(tasks, '_CTask', None)
     Future = futures._PyFuture
-    all_tasks = getattr(tasks, '_c_all_tasks', None)
-    current_task = staticmethod(getattr(tasks, '_c_current_task', None))
+    all_tasks = pobierz_atrybut(tasks, '_c_all_tasks', None)
+    current_task = metoda_statyczna(pobierz_atrybut(tasks, '_c_current_task', None))
 
 
-@unittest.skipUnless(hasattr(futures, '_CFuture'),
+@unittest.skipUnless(ma_atrybut(futures, '_CFuture'),
                      'requires the C _asyncio module')
 @add_subclass_tests
 class PyTask_CFutureSubclass_Tests(BaseTaskTests, test_utils.TestCase):
 
-    Future = getattr(futures, '_CFuture', None)
+    Future = pobierz_atrybut(futures, '_CFuture', None)
     Task = tasks._PyTask
-    all_tasks = staticmethod(tasks._py_all_tasks)
-    current_task = staticmethod(tasks._py_current_task)
+    all_tasks = metoda_statyczna(tasks._py_all_tasks)
+    current_task = metoda_statyczna(tasks._py_current_task)
 
 
-@unittest.skipUnless(hasattr(tasks, '_CTask'),
+@unittest.skipUnless(ma_atrybut(tasks, '_CTask'),
                      'requires the C _asyncio module')
 class CTask_PyFuture_Tests(BaseTaskTests, test_utils.TestCase):
 
-    Task = getattr(tasks, '_CTask', None)
+    Task = pobierz_atrybut(tasks, '_CTask', None)
     Future = futures._PyFuture
-    all_tasks = getattr(tasks, '_c_all_tasks', None)
-    current_task = staticmethod(getattr(tasks, '_c_current_task', None))
+    all_tasks = pobierz_atrybut(tasks, '_c_all_tasks', None)
+    current_task = metoda_statyczna(pobierz_atrybut(tasks, '_c_current_task', None))
 
 
-@unittest.skipUnless(hasattr(futures, '_CFuture'),
+@unittest.skipUnless(ma_atrybut(futures, '_CFuture'),
                      'requires the C _asyncio module')
 class PyTask_CFuture_Tests(BaseTaskTests, test_utils.TestCase):
 
     Task = tasks._PyTask
-    Future = getattr(futures, '_CFuture', None)
-    all_tasks = staticmethod(tasks._py_all_tasks)
-    current_task = staticmethod(tasks._py_current_task)
+    Future = pobierz_atrybut(futures, '_CFuture', None)
+    all_tasks = metoda_statyczna(tasks._py_all_tasks)
+    current_task = metoda_statyczna(tasks._py_current_task)
 
 
 class PyTask_PyFuture_Tests(BaseTaskTests, SetMethodsTest,
@@ -3332,26 +3332,26 @@ class PyTask_PyFuture_Tests(BaseTaskTests, SetMethodsTest,
 
     Task = tasks._PyTask
     Future = futures._PyFuture
-    all_tasks = staticmethod(tasks._py_all_tasks)
-    current_task = staticmethod(tasks._py_current_task)
+    all_tasks = metoda_statyczna(tasks._py_all_tasks)
+    current_task = metoda_statyczna(tasks._py_current_task)
 
 
 @add_subclass_tests
 class PyTask_PyFuture_SubclassTests(BaseTaskTests, test_utils.TestCase):
     Task = tasks._PyTask
     Future = futures._PyFuture
-    all_tasks = staticmethod(tasks._py_all_tasks)
-    current_task = staticmethod(tasks._py_current_task)
+    all_tasks = metoda_statyczna(tasks._py_all_tasks)
+    current_task = metoda_statyczna(tasks._py_current_task)
 
-@unittest.skipUnless(hasattr(tasks, '_CTask'),
+@unittest.skipUnless(ma_atrybut(tasks, '_CTask'),
                      'requires the C _asyncio module')
 class CTask_Future_Tests(test_utils.TestCase):
 
     def test_foobar(self):
         class Fut(asyncio.Future):
-            @property
+            @właściwość
             def get_loop(self):
-                raise AttributeError
+                raise BłądAtrybutu
 
         async def coro():
             await fut
@@ -3392,13 +3392,13 @@ class BaseTaskIntrospectionTests:
         coro = coro_fn()
         self.addCleanup(coro.close)
         loop = EvilLoop()
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             self.Task(coro, loop=loop)
 
 
     def test__register_task_1(self):
         class TaskLike:
-            @property
+            @właściwość
             def _loop(self):
                 return loop
 
@@ -3408,7 +3408,7 @@ class BaseTaskIntrospectionTests:
         task = TaskLike()
         loop = mock.Mock()
 
-        self.assertEqual(self.all_tasks(loop), set())
+        self.assertEqual(self.all_tasks(loop), zbiór())
         self._register_task(task)
         self.assertEqual(self.all_tasks(loop), {task})
         self._unregister_task(task)
@@ -3424,7 +3424,7 @@ class BaseTaskIntrospectionTests:
         task = TaskLike()
         loop = mock.Mock()
 
-        self.assertEqual(self.all_tasks(loop), set())
+        self.assertEqual(self.all_tasks(loop), zbiór())
         self._register_task(task)
         self.assertEqual(self.all_tasks(loop), {task})
         self._unregister_task(task)
@@ -3440,9 +3440,9 @@ class BaseTaskIntrospectionTests:
         task = TaskLike()
         loop = mock.Mock()
 
-        self.assertEqual(self.all_tasks(loop), set())
+        self.assertEqual(self.all_tasks(loop), zbiór())
         self._register_task(task)
-        self.assertEqual(self.all_tasks(loop), set())
+        self.assertEqual(self.all_tasks(loop), zbiór())
         self._unregister_task(task)
 
     def test__enter_task(self):
@@ -3464,7 +3464,7 @@ class BaseTaskIntrospectionTests:
         loop = mock.Mock()
         asyncio._set_running_loop(loop)
         self._enter_task(loop, task1)
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             self._enter_task(loop, task2)
         self.assertIs(self.current_task(loop), task1)
         self._leave_task(loop, task1)
@@ -3488,7 +3488,7 @@ class BaseTaskIntrospectionTests:
         # for a more realistic test.
         asyncio._set_running_loop(loop)
         self._enter_task(loop, task1)
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             self._leave_task(loop, task2)
         self.assertIs(self.current_task(loop), task1)
         self._leave_task(loop, task1)
@@ -3498,7 +3498,7 @@ class BaseTaskIntrospectionTests:
         task = mock.Mock()
         loop = mock.Mock()
         asyncio._set_running_loop(loop)
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             self._leave_task(loop, task)
         self.assertIsNone(self.current_task(loop))
         asyncio._set_running_loop(None)
@@ -3509,35 +3509,35 @@ class BaseTaskIntrospectionTests:
         task.get_loop = lambda: loop
         self._register_task(task)
         self._unregister_task(task)
-        self.assertEqual(self.all_tasks(loop), set())
+        self.assertEqual(self.all_tasks(loop), zbiór())
 
     def test__unregister_task_not_registered(self):
         task = mock.Mock()
         loop = mock.Mock()
         self._unregister_task(task)
-        self.assertEqual(self.all_tasks(loop), set())
+        self.assertEqual(self.all_tasks(loop), zbiór())
 
 
 class PyIntrospectionTests(test_utils.TestCase, BaseTaskIntrospectionTests):
-    _register_task = staticmethod(tasks._py_register_task)
-    _unregister_task = staticmethod(tasks._py_unregister_task)
-    _enter_task = staticmethod(tasks._py_enter_task)
-    _leave_task = staticmethod(tasks._py_leave_task)
-    all_tasks = staticmethod(tasks._py_all_tasks)
-    current_task = staticmethod(tasks._py_current_task)
+    _register_task = metoda_statyczna(tasks._py_register_task)
+    _unregister_task = metoda_statyczna(tasks._py_unregister_task)
+    _enter_task = metoda_statyczna(tasks._py_enter_task)
+    _leave_task = metoda_statyczna(tasks._py_leave_task)
+    all_tasks = metoda_statyczna(tasks._py_all_tasks)
+    current_task = metoda_statyczna(tasks._py_current_task)
     Task = tasks._PyTask
 
 
-@unittest.skipUnless(hasattr(tasks, '_c_register_task'),
+@unittest.skipUnless(ma_atrybut(tasks, '_c_register_task'),
                      'requires the C _asyncio module')
 class CIntrospectionTests(test_utils.TestCase, BaseTaskIntrospectionTests):
-    if hasattr(tasks, '_c_register_task'):
-        _register_task = staticmethod(tasks._c_register_task)
-        _unregister_task = staticmethod(tasks._c_unregister_task)
-        _enter_task = staticmethod(tasks._c_enter_task)
-        _leave_task = staticmethod(tasks._c_leave_task)
-        all_tasks = staticmethod(tasks._c_all_tasks)
-        current_task = staticmethod(tasks._c_current_task)
+    if ma_atrybut(tasks, '_c_register_task'):
+        _register_task = metoda_statyczna(tasks._c_register_task)
+        _unregister_task = metoda_statyczna(tasks._c_unregister_task)
+        _enter_task = metoda_statyczna(tasks._c_enter_task)
+        _leave_task = metoda_statyczna(tasks._c_leave_task)
+        all_tasks = metoda_statyczna(tasks._c_all_tasks)
+        current_task = metoda_statyczna(tasks._c_current_task)
         Task = tasks._CTask
     else:
         _register_task = _unregister_task = _enter_task = _leave_task = None
@@ -3548,18 +3548,18 @@ class BaseCurrentLoopTests:
     current_task = None
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = asyncio.new_event_loop()
         self.set_event_loop(self.loop)
 
     def new_task(self, coro):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def test_current_task_no_running_loop(self):
         self.assertIsNone(self.current_task(loop=self.loop))
 
     def test_current_task_no_running_loop_implicit(self):
-        with self.assertRaisesRegex(RuntimeError, 'no running event loop'):
+        with self.assertRaisesRegex(BłądWykonania, 'no running event loop'):
             self.current_task()
 
     def test_current_task_with_implicit_loop(self):
@@ -3575,23 +3575,23 @@ class BaseCurrentLoopTests:
 
 
 class PyCurrentLoopTests(BaseCurrentLoopTests, test_utils.TestCase):
-    current_task = staticmethod(tasks._py_current_task)
+    current_task = metoda_statyczna(tasks._py_current_task)
 
     def new_task(self, coro):
         return tasks._PyTask(coro, loop=self.loop)
 
 
-@unittest.skipUnless(hasattr(tasks, '_CTask') and
-                     hasattr(tasks, '_c_current_task'),
+@unittest.skipUnless(ma_atrybut(tasks, '_CTask') and
+                     ma_atrybut(tasks, '_c_current_task'),
                      'requires the C _asyncio module')
 class CCurrentLoopTests(BaseCurrentLoopTests, test_utils.TestCase):
-    if hasattr(tasks, '_c_current_task'):
-        current_task = staticmethod(tasks._c_current_task)
+    if ma_atrybut(tasks, '_c_current_task'):
+        current_task = metoda_statyczna(tasks._c_current_task)
     else:
         current_task = None
 
     def new_task(self, coro):
-        return getattr(tasks, '_CTask')(coro, loop=self.loop)
+        return pobierz_atrybut(tasks, '_CTask')(coro, loop=self.loop)
 
 
 class GenericTaskTests(test_utils.TestCase):
@@ -3609,19 +3609,19 @@ class GenericTaskTests(test_utils.TestCase):
             import _functools  # noqa: F401
             import _json       # noqa: F401
             import _pickle     # noqa: F401
-        except ImportError:
+        except BłądImportu:
             self.skipTest('C modules are not available')
         else:
             try:
                 import _asyncio  # noqa: F401
-            except ImportError:
+            except BłądImportu:
                 self.fail('_asyncio module is missing')
 
 
 class GatherTestsBase:
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.one_loop = self.new_test_loop()
         self.other_loop = self.new_test_loop()
         self.set_event_loop(self.one_loop, cleanup=False)
@@ -3631,7 +3631,7 @@ class GatherTestsBase:
             test_utils.run_briefly(loop)
 
     def _check_success(self, **kwargs):
-        a, b, c = [self.one_loop.create_future() for i in range(3)]
+        a, b, c = [self.one_loop.create_future() for i in zakres(3)]
         fut = self._gather(*self.wrap_futures(a, b, c), **kwargs)
         cb = test_utils.MockCallback()
         fut.add_done_callback(cb)
@@ -3653,11 +3653,11 @@ class GatherTestsBase:
         self._check_success(return_exceptions=True)
 
     def test_one_exception(self):
-        a, b, c, d, e = [self.one_loop.create_future() for i in range(5)]
+        a, b, c, d, e = [self.one_loop.create_future() for i in zakres(5)]
         fut = self._gather(*self.wrap_futures(a, b, c, d, e))
         cb = test_utils.MockCallback()
         fut.add_done_callback(cb)
-        exc = ZeroDivisionError()
+        exc = BłądDzieleniaPrzezZero()
         a.set_result(1)
         b.set_exception(exc)
         self._run_loop(self.one_loop)
@@ -3667,17 +3667,17 @@ class GatherTestsBase:
         # Does nothing
         c.set_result(3)
         d.cancel()
-        e.set_exception(RuntimeError())
+        e.set_exception(BłądWykonania())
         e.exception()
 
     def test_return_exceptions(self):
-        a, b, c, d = [self.one_loop.create_future() for i in range(4)]
+        a, b, c, d = [self.one_loop.create_future() for i in zakres(4)]
         fut = self._gather(*self.wrap_futures(a, b, c, d),
                            return_exceptions=True)
         cb = test_utils.MockCallback()
         fut.add_done_callback(cb)
-        exc = ZeroDivisionError()
-        exc2 = RuntimeError()
+        exc = BłądDzieleniaPrzezZero()
+        exc2 = BłądWykonania()
         b.set_result(1)
         c.set_exception(exc)
         a.set_result(3)
@@ -3729,7 +3729,7 @@ class FutureGatherTests(GatherTestsBase, test_utils.TestCase):
         return asyncio.gather(*args, **kwargs)
 
     def test_constructor_empty_sequence_without_loop(self):
-        with self.assertRaisesRegex(RuntimeError, 'no current event loop'):
+        with self.assertRaisesRegex(BłądWykonania, 'no current event loop'):
             asyncio.gather()
 
     def test_constructor_empty_sequence_use_running_loop(self):
@@ -3756,11 +3756,11 @@ class FutureGatherTests(GatherTestsBase, test_utils.TestCase):
     def test_constructor_heterogenous_futures(self):
         fut1 = self.one_loop.create_future()
         fut2 = self.other_loop.create_future()
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             asyncio.gather(fut1, fut2)
 
     def test_constructor_homogenous_futures(self):
-        children = [self.other_loop.create_future() for i in range(3)]
+        children = [self.other_loop.create_future() for i in zakres(3)]
         fut = asyncio.gather(*children)
         self.assertIs(fut._loop, self.other_loop)
         self._run_loop(self.other_loop)
@@ -3771,7 +3771,7 @@ class FutureGatherTests(GatherTestsBase, test_utils.TestCase):
         self.assertFalse(fut.done())
 
     def test_one_cancellation(self):
-        a, b, c, d, e = [self.one_loop.create_future() for i in range(5)]
+        a, b, c, d, e = [self.one_loop.create_future() for i in zakres(5)]
         fut = asyncio.gather(a, b, c, d, e)
         cb = test_utils.MockCallback()
         fut.add_done_callback(cb)
@@ -3785,24 +3785,24 @@ class FutureGatherTests(GatherTestsBase, test_utils.TestCase):
         # Does nothing
         c.set_result(3)
         d.cancel()
-        e.set_exception(RuntimeError())
+        e.set_exception(BłądWykonania())
         e.exception()
 
     def test_result_exception_one_cancellation(self):
         a, b, c, d, e, f = [self.one_loop.create_future()
-                            for i in range(6)]
+                            for i in zakres(6)]
         fut = asyncio.gather(a, b, c, d, e, f, return_exceptions=True)
         cb = test_utils.MockCallback()
         fut.add_done_callback(cb)
         a.set_result(1)
-        zde = ZeroDivisionError()
+        zde = BłądDzieleniaPrzezZero()
         b.set_exception(zde)
         c.cancel()
         self._run_loop(self.one_loop)
         self.assertFalse(fut.done())
         d.set_result(3)
         e.cancel()
-        rte = RuntimeError()
+        rte = BłądWykonania()
         f.set_exception(rte)
         res = self.one_loop.run_until_complete(fut)
         self.assertIsInstance(res[2], asyncio.CancelledError)
@@ -3834,7 +3834,7 @@ class CoroutineGatherTests(GatherTestsBase, test_utils.TestCase):
         self.addCleanup(gen1.close)
         gen2 = coro()
         self.addCleanup(gen2.close)
-        with self.assertRaisesRegex(RuntimeError, 'no current event loop'):
+        with self.assertRaisesRegex(BłądWykonania, 'no current event loop'):
             asyncio.gather(gen1, gen2)
 
     def test_constructor_use_running_loop(self):
@@ -3905,7 +3905,7 @@ class CoroutineGatherTests(GatherTestsBase, test_utils.TestCase):
 
         async def inner(f):
             await f
-            raise RuntimeError('should not be ignored')
+            raise BłądWykonania('should not be ignored')
 
         a = self.one_loop.create_future()
         b = self.one_loop.create_future()
@@ -3919,7 +3919,7 @@ class CoroutineGatherTests(GatherTestsBase, test_utils.TestCase):
         test_utils.run_briefly(self.one_loop)
         b.set_result(None)
         test_utils.run_briefly(self.one_loop)
-        self.assertIsInstance(f.exception(), RuntimeError)
+        self.assertIsInstance(f.exception(), BłądWykonania)
 
     def test_issue46672(self):
         with mock.patch(
@@ -3929,7 +3929,7 @@ class CoroutineGatherTests(GatherTestsBase, test_utils.TestCase):
                 return s
             c = coro('abc')
 
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 self._gather(c, {})
             self._run_loop(self.one_loop)
             # NameError should not happen:
@@ -3940,7 +3940,7 @@ class RunCoroutineThreadsafeTests(test_utils.TestCase):
     """Test case for asyncio.run_coroutine_threadsafe."""
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = asyncio.new_event_loop()
         self.set_event_loop(self.loop) # Will cleanup properly
 
@@ -3948,7 +3948,7 @@ class RunCoroutineThreadsafeTests(test_utils.TestCase):
         """Wait 0.05 second and return a + b."""
         await asyncio.sleep(0.05)
         if fail:
-            raise RuntimeError("Fail!")
+            raise BłądWykonania("Fail!")
         if cancel:
             asyncio.current_task(self.loop).cancel()
             await asyncio.sleep(0)
@@ -3981,7 +3981,7 @@ class RunCoroutineThreadsafeTests(test_utils.TestCase):
         """Test coroutine submission from a thread to an event loop
         when an exception is raised."""
         future = self.loop.run_in_executor(None, self.target, True)
-        with self.assertRaises(RuntimeError) as exc_context:
+        with self.assertRaises(BłądWykonania) as exc_context:
             self.loop.run_until_complete(future)
         self.assertIn("Fail!", exc_context.exception.args)
 
@@ -4010,7 +4010,7 @@ class RunCoroutineThreadsafeTests(test_utils.TestCase):
         when the task factory raise an exception."""
 
         def task_factory(loop, coro):
-            raise NameError
+            raise BłądNazwy
 
         run = self.loop.run_in_executor(
             None, lambda: self.target(advance_coro=True))
@@ -4025,11 +4025,11 @@ class RunCoroutineThreadsafeTests(test_utils.TestCase):
         self.loop.set_task_factory(task_factory)
 
         # Run event loop
-        with self.assertRaises(NameError) as exc_context:
+        with self.assertRaises(BłądNazwy) as exc_context:
             self.loop.run_until_complete(run)
 
         # Check exceptions
-        self.assertEqual(len(callback.call_args_list), 1)
+        self.assertEqual(długość(callback.call_args_list), 1)
         (loop, context), kwargs = callback.call_args
         self.assertEqual(context['exception'], exc_context.exception)
 
@@ -4060,14 +4060,14 @@ class RunCoroutineThreadsafeTests(test_utils.TestCase):
 
 class SleepTests(test_utils.TestCase):
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = asyncio.new_event_loop()
         self.set_event_loop(self.loop)
 
     def tearDown(self):
         self.loop.close()
         self.loop = None
-        super().tearDown()
+        nadklasa().tearDown()
 
     def test_sleep_zero(self):
         result = 0
@@ -4092,14 +4092,14 @@ class CompatibilityTests(test_utils.TestCase):
     # and async/await syntax
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = asyncio.new_event_loop()
         self.set_event_loop(self.loop)
 
     def tearDown(self):
         self.loop.close()
         self.loop = None
-        super().tearDown()
+        nadklasa().tearDown()
 
 
 if __name__ == '__main__':

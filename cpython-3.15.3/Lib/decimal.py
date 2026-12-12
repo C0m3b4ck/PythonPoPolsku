@@ -102,7 +102,7 @@ try:
     from _decimal import *
     from _decimal import __libmpdec_version__  # noqa: F401
     from _decimal import __getattr__  # noqa: F401
-except ImportError:
+except BłądImportu:
     import _pydecimal
     import sys
     _pydecimal.__doc__ = __doc__

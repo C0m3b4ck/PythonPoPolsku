@@ -8,12 +8,12 @@ class OpcodeTest(unittest.TestCase):
 
     def test_try_inside_for_loop(self):
         n = 0
-        for i in range(10):
+        for i in zakres(10):
             n = n+i
             try: 1/0
-            except NameError: pass
-            except ZeroDivisionError: pass
-            except TypeError: pass
+            except BłądNazwy: pass
+            except BłądDzieleniaPrzezZero: pass
+            except BłądTypu: pass
             try: pass
             except: pass
             try: pass
@@ -25,11 +25,11 @@ class OpcodeTest(unittest.TestCase):
     def test_setup_annotations_line(self):
         # check that SETUP_ANNOTATIONS does not create spurious line numbers
         try:
-            with open(ann_module.__file__, encoding="utf-8") as f:
+            with otwórz(ann_module.__file__, encoding="utf-8") as f:
                 txt = f.read()
-            co = compile(txt, ann_module.__file__, 'exec')
+            co = skompiluj(txt, ann_module.__file__, 'exec')
             self.assertEqual(co.co_firstlineno, 1)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
 
     def test_default_annotations_exist(self):
@@ -38,26 +38,26 @@ class OpcodeTest(unittest.TestCase):
 
     def test_use_existing_annotations(self):
         ns = {'__annotations__': {1: 2}}
-        exec('x: int', ns)
+        wykonaj('x: int', ns)
         self.assertEqual(ns['__annotations__'], {1: 2})
 
     def test_do_not_recreate_annotations(self):
         # Don't rely on the existence of the '__annotations__' global.
-        with support.swap_item(globals(), '__annotations__', {}):
-            globals().pop('__annotations__', None)
+        with support.swap_item(zmienne_globalne(), '__annotations__', {}):
+            zmienne_globalne().pop('__annotations__', None)
             class C:
                 try:
                     del __annotations__
-                except NameError:
+                except BłądNazwy:
                     pass
-                x: int
-            self.assertEqual(C.__annotations__, {"x": int})
+                x: liczba_całkowita
+            self.assertEqual(C.__annotations__, {"x": liczba_całkowita})
 
     def test_raise_class_exceptions(self):
 
-        class AClass(Exception): pass
+        class AClass(Wyjątek): pass
         class BClass(AClass): pass
-        class CClass(Exception): pass
+        class CClass(Wyjątek): pass
         class DClass(AClass):
             def __init__(self, ignore):
                 pass
@@ -98,40 +98,40 @@ class OpcodeTest(unittest.TestCase):
 
     def test_compare_function_objects(self):
 
-        f = eval('lambda: None')
-        g = eval('lambda: None')
+        f = oblicz('lambda: None')
+        g = oblicz('lambda: None')
         self.assertNotEqual(f, g)
 
-        f = eval('lambda a: a')
-        g = eval('lambda a: a')
+        f = oblicz('lambda a: a')
+        g = oblicz('lambda a: a')
         self.assertNotEqual(f, g)
 
-        f = eval('lambda a=1: a')
-        g = eval('lambda a=1: a')
+        f = oblicz('lambda a=1: a')
+        g = oblicz('lambda a=1: a')
         self.assertNotEqual(f, g)
 
-        f = eval('lambda: 0')
-        g = eval('lambda: 1')
+        f = oblicz('lambda: 0')
+        g = oblicz('lambda: 1')
         self.assertNotEqual(f, g)
 
-        f = eval('lambda: None')
-        g = eval('lambda a: None')
+        f = oblicz('lambda: None')
+        g = oblicz('lambda a: None')
         self.assertNotEqual(f, g)
 
-        f = eval('lambda a: None')
-        g = eval('lambda b: None')
+        f = oblicz('lambda a: None')
+        g = oblicz('lambda b: None')
         self.assertNotEqual(f, g)
 
-        f = eval('lambda a: None')
-        g = eval('lambda a=None: None')
+        f = oblicz('lambda a: None')
+        g = oblicz('lambda a=None: None')
         self.assertNotEqual(f, g)
 
-        f = eval('lambda a=0: None')
-        g = eval('lambda a=1: None')
+        f = oblicz('lambda a=0: None')
+        g = oblicz('lambda a=1: None')
         self.assertNotEqual(f, g)
 
     def test_modulo_of_string_subclasses(self):
-        class MyString(str):
+        class MyString(tekst):
             def __mod__(self, value):
                 return 42
         self.assertEqual(MyString() % 3, 42)

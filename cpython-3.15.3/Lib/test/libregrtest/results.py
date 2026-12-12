@@ -32,36 +32,36 @@ class TestResults:
         self.resource_denied: TestList = []
         self.env_changed: TestList = []
         # test name => how the test altered the execution environment
-        self.env_changed_reasons: dict[TestName, list[str]] = {}
+        self.env_changed_reasons: słownik[TestName, lista[tekst]] = {}
         self.run_no_tests: TestList = []
         self.rerun: TestList = []
-        self.rerun_results: list[TestResult] = []
+        self.rerun_results: lista[TestResult] = []
 
-        self.interrupted: bool = False
-        self.worker_bug: bool = False
-        self.test_times: list[tuple[float, TestName]] = []
+        self.interrupted: logiczna = False
+        self.worker_bug: logiczna = False
+        self.test_times: lista[krotka[liczba_zmiennoprzecinkowa, TestName]] = []
         self.stats = TestStats()
         # used by --junit-xml
-        self.testsuite_xml: list['Element'] = []
+        self.testsuite_xml: lista['Element'] = []
         # used by -T with -j
-        self.covered_lines: set[Location] = set()
+        self.covered_lines: zbiór[Location] = zbiór()
 
-    def is_all_good(self) -> bool:
+    def is_all_good(self) -> logiczna:
         return (not self.bad
                 and not self.skipped
                 and not self.interrupted
                 and not self.worker_bug)
 
-    def get_executed(self) -> set[TestName]:
-        return (set(self.good) | set(self.bad) | set(self.skipped)
-                | set(self.resource_denied) | set(self.env_changed)
-                | set(self.run_no_tests))
+    def get_executed(self) -> zbiór[TestName]:
+        return (zbiór(self.good) | zbiór(self.bad) | zbiór(self.skipped)
+                | zbiór(self.resource_denied) | zbiór(self.env_changed)
+                | zbiór(self.run_no_tests))
 
-    def no_tests_run(self) -> bool:
-        return not any((self.good, self.bad, self.skipped, self.interrupted,
+    def no_tests_run(self) -> logiczna:
+        return not którakolwiek((self.good, self.bad, self.skipped, self.interrupted,
                         self.env_changed))
 
-    def get_state(self, fail_env_changed: bool) -> str:
+    def get_state(self, fail_env_changed: logiczna) -> tekst:
         state = []
         ansi = get_colors()
         green = ansi.GREEN
@@ -84,7 +84,7 @@ class TestResults:
 
         return ', '.join(state)
 
-    def get_exitcode(self, fail_env_changed: bool, fail_rerun: bool) -> int:
+    def get_exitcode(self, fail_env_changed: logiczna, fail_rerun: logiczna) -> liczba_całkowita:
         exitcode = 0
         if self.bad:
             exitcode = EXITCODE_BAD_TEST
@@ -127,14 +127,14 @@ class TestResults:
                     self.bad.append(test_name)
                     self.rerun_results.append(result)
                 else:
-                    raise ValueError(f"invalid test state: {result.state!r}")
+                    raise BłądWartości(f"invalid test state: {result.state!r}")
 
         if result.state == State.WORKER_BUG:
             self.worker_bug = True
 
         if result.has_meaningful_duration() and not rerun:
             if result.duration is None:
-                raise ValueError("result.duration is None")
+                raise BłądWartości("result.duration is None")
             self.test_times.append((result.duration, test_name))
         if result.stats is not None:
             self.stats.accumulate(result.stats)
@@ -151,10 +151,10 @@ class TestResults:
         counts = {loc: 1 for loc in self.covered_lines}
         return trace.CoverageResults(counts=counts)
 
-    def need_rerun(self) -> bool:
-        return bool(self.rerun_results)
+    def need_rerun(self) -> logiczna:
+        return logiczna(self.rerun_results)
 
-    def prepare_rerun(self, *, clear: bool = True) -> tuple[TestTuple, FilterDict]:
+    def prepare_rerun(self, *, clear: logiczna = True) -> krotka[TestTuple, FilterDict]:
         tests: TestList = []
         match_tests_dict = {}
         for result in self.rerun_results:
@@ -173,15 +173,15 @@ class TestResults:
             self.rerun_results.clear()
             self.worker_bug = False
 
-        return (tuple(tests), match_tests_dict)
+        return (krotka(tests), match_tests_dict)
 
-    def add_junit(self, xml_data: list[str]) -> None:
+    def add_junit(self, xml_data: lista[tekst]) -> None:
         import xml.etree.ElementTree as ET
         for e in xml_data:
             try:
                 self.testsuite_xml.append(ET.fromstring(e))
             except ET.ParseError:
-                print(xml_data, file=sys.__stderr__)
+                wyświetl(xml_data, file=sys.__stderr__)
                 raise
 
     def write_junit(self, filename: StrPath) -> None:
@@ -198,14 +198,14 @@ class TestResults:
             root.append(suite)
             for k in totals:
                 try:
-                    totals[k] += int(suite.get(k, 0))
-                except ValueError:
+                    totals[k] += liczba_całkowita(suite.get(k, 0))
+                except BłądWartości:
                     pass
 
         for k, v in totals.items():
-            root.set(k, str(v))
+            root.set(k, tekst(v))
 
-        with open(filename, 'wb') as f:
+        with otwórz(filename, 'wb') as f:
             for s in ET.tostringlist(root):
                 f.write(s)
 
@@ -219,8 +219,8 @@ class TestResults:
                 skipped.append(name)
         return (skipped, expected)
 
-    def display_result(self, tests: TestTuple, quiet: bool, print_slowest: bool) -> None:
-        tests = tuple(cleanup_test_name(name) for name in tests)
+    def display_result(self, tests: TestTuple, quiet: logiczna, print_slowest: logiczna) -> None:
+        tests = krotka(cleanup_test_name(name) for name in tests)
 
         ansi = get_colors()
         green = ansi.GREEN
@@ -230,24 +230,24 @@ class TestResults:
 
         if print_slowest:
             self.test_times.sort(reverse=True)
-            print()
-            print(f"{yellow}10 slowest tests:{reset}")
+            wyświetl()
+            wyświetl(f"{yellow}10 slowest tests:{reset}")
             for test_time, test in self.test_times[:10]:
-                print(f"- {test}: {format_duration(test_time)}")
+                wyświetl(f"- {test}: {format_duration(test_time)}")
 
         all_tests = []
-        omitted = set(tests) - self.get_executed()
+        omitted = zbiór(tests) - self.get_executed()
 
         # Filter tests expected to be skipped
         skipped, expected_skip = self.split_expected_skip(self.skipped)
         if expected_skip:
-            print()
-            count_text = count(len(expected_skip), "test")
-            print(f"{count_text} expected to be skipped (not listed)")
+            wyświetl()
+            count_text = count(długość(expected_skip), "test")
+            wyświetl(f"{count_text} expected to be skipped (not listed)")
 
         # less important
         all_tests.append(
-            (sorted(omitted), "test", f"{yellow}{{}} omitted:{reset}")
+            (posortuj(omitted), "test", f"{yellow}{{}} omitted:{reset}")
         )
         if not quiet:
             all_tests.append(
@@ -277,35 +277,35 @@ class TestResults:
 
         for tests_list, count_text, title_format in all_tests:
             if tests_list:
-                print()
-                count_text = count(len(tests_list), count_text)
-                print(title_format.format(count_text))
+                wyświetl()
+                count_text = count(długość(tests_list), count_text)
+                wyświetl(title_format.format(count_text))
                 if tests_list is self.env_changed:
                     # List every test and every reason on a separate line.
-                    for test_name in sorted(tests_list):
+                    for test_name in posortuj(tests_list):
                         reasons = self.env_changed_reasons.get(test_name)
                         if reasons:
-                            print(f"    {test_name}:")
+                            wyświetl(f"    {test_name}:")
                             for reason in reasons:
-                                print(f"        {reason}")
+                                wyświetl(f"        {reason}")
                         else:
-                            print(f"    {test_name}")
+                            wyświetl(f"    {test_name}")
                 else:
                     printlist(tests_list)
 
         if self.good and not quiet:
-            print()
-            text = count(len(self.good), "test")
+            wyświetl()
+            text = count(długość(self.good), "test")
             text = f"{green}{text} OK.{reset}"
-            if self.is_all_good() and len(self.good) > 1:
+            if self.is_all_good() and długość(self.good) > 1:
                 text = f"All {text}"
-            print(text)
+            wyświetl(text)
 
         if self.interrupted:
-            print()
-            print(f"{yellow}Test suite interrupted by signal SIGINT.{reset}")
+            wyświetl()
+            wyświetl(f"{yellow}Test suite interrupted by signal SIGINT.{reset}")
 
-    def display_summary(self, first_runtests: RunTests, filtered: bool) -> None:
+    def display_summary(self, first_runtests: RunTests, filtered: logiczna) -> None:
         # Total tests
         ansi = get_colors()
         red, reset, yellow = ansi.RED, ansi.RESET, ansi.YELLOW
@@ -319,16 +319,16 @@ class TestResults:
             report.append(f'{red}failures={stats.failures:,}{reset}')
         if stats.skipped:
             report.append(f'{yellow}skipped={stats.skipped:,}{reset}')
-        print(f"Total tests: {' '.join(report)}")
+        wyświetl(f"Total tests: {' '.join(report)}")
 
         # Total test files
         all_tests = [self.good, self.bad, self.rerun,
                      self.skipped,
                      self.env_changed, self.run_no_tests]
-        run = sum(map(len, all_tests))
+        run = suma(przekształć(długość, all_tests))
         text = f'run={run}'
         if not first_runtests.forever:
-            ntest = len(first_runtests.tests)
+            ntest = długość(first_runtests.tests)
             text = f"{text}/{ntest}"
         if filtered:
             text = f"{text} (filtered)"
@@ -342,5 +342,5 @@ class TestResults:
             ('run_no_tests', self.run_no_tests, yellow),
         ):
             if tests:
-                report.append(f'{color}{name}={len(tests)}{reset}')
-        print(f"Total test files: {' '.join(report)}")
+                report.append(f'{color}{name}={długość(tests)}{reset}')
+        wyświetl(f"Total test files: {' '.join(report)}")

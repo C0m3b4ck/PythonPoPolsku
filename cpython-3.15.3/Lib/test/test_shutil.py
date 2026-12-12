@@ -25,7 +25,7 @@ import tarfile
 import zipfile
 try:
     import posix
-except ImportError:
+except BłądImportu:
     posix = None
 
 from test import support
@@ -42,20 +42,20 @@ try:
     import grp
     import pwd
     UID_GID_SUPPORT = True
-except ImportError:
+except BłądImportu:
     UID_GID_SUPPORT = False
 
 try:
     import _winapi
-except ImportError:
+except BłądImportu:
     _winapi = None
 
 no_chdir = unittest.mock.patch('os.chdir',
-        side_effect=AssertionError("shouldn't call os.chdir()"))
+        side_effect=BłądWarunku("shouldn't call os.chdir()"))
 
 def _fake_rename(*args, **kwargs):
     # Pretend the destination path is on a different filesystem.
-    raise OSError(getattr(errno, 'EXDEV', 18), "Invalid cross-device link")
+    raise BłądSystemuOperacyjnego(pobierz_atrybut(errno, 'EXDEV', 18), "Invalid cross-device link")
 
 def mock_rename(func):
     @functools.wraps(func)
@@ -74,11 +74,11 @@ def create_file(path, content=b''):
     If *path* is a tuple instead of a string, os.path.join will be used to
     make a path.
     """
-    if isinstance(path, tuple):
+    if jest_instancją(path, krotka):
         path = os.path.join(*path)
-    if isinstance(content, str):
+    if jest_instancją(content, tekst):
         content = content.encode()
-    with open(path, 'xb') as fp:
+    with otwórz(path, 'xb') as fp:
         fp.write(content)
 
 def write_test_file(path, size):
@@ -91,10 +91,10 @@ def write_test_file(path, size):
         if total:
             yield total
 
-    bufsize = min(size, 8192)
+    bufsize = minimum(size, 8192)
     chunk = b"".join([random.choice(string.ascii_letters).encode()
-                      for i in range(bufsize)])
-    with open(path, 'wb') as f:
+                      for i in zakres(bufsize)])
+    with otwórz(path, 'wb') as f:
         for csize in chunks(size, bufsize):
             f.write(chunk)
     assert os.path.getsize(path) == size
@@ -106,16 +106,16 @@ def read_file(path, binary=False):
     make a path.  If *binary* is true, the file will be opened in binary
     mode.
     """
-    if isinstance(path, tuple):
+    if jest_instancją(path, krotka):
         path = os.path.join(*path)
     mode = 'rb' if binary else 'r'
     encoding = None if binary else "utf-8"
-    with open(path, mode, encoding=encoding) as fp:
+    with otwórz(path, mode, encoding=encoding) as fp:
         return fp.read()
 
 def rlistdir(path):
     res = []
-    for name in sorted(os.listdir(path)):
+    for name in posortuj(os.listdir(path)):
         p = os.path.join(path, name)
         if os.path.isdir(p) and not os.path.islink(p):
             res.append(name + '/')
@@ -127,7 +127,7 @@ def rlistdir(path):
 
 def supports_file2file_sendfile():
     # ...apparently Linux and Solaris are the only ones
-    if not hasattr(os, "sendfile"):
+    if not ma_atrybut(os, "sendfile"):
         return False
     srcname = None
     dstname = None
@@ -136,14 +136,14 @@ def supports_file2file_sendfile():
             srcname = f.name
             f.write(b"0123456789")
 
-        with open(srcname, "rb") as src:
+        with otwórz(srcname, "rb") as src:
             with tempfile.NamedTemporaryFile("wb", dir=os.getcwd(), delete=False) as dst:
                 dstname = dst.name
                 infd = src.fileno()
                 outfd = dst.fileno()
                 try:
                     os.sendfile(outfd, infd, 0, 2)
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     return False
                 else:
                     return True
@@ -164,7 +164,7 @@ def _maxdataOK():
     if AIX and sys.maxsize == 2147483647:
         hdrs=subprocess.getoutput("/usr/bin/dump -o %s" % sys.executable)
         maxdata=hdrs.split("\n")[-1].split()[1]
-        return int(maxdata,16) >= 0x20000000
+        return liczba_całkowita(maxdata,16) >= 0x20000000
     else:
         return True
 
@@ -189,7 +189,7 @@ class TestRmTree(BaseTest, unittest.TestCase):
         os.mkdir(victim)
         create_file(os.path.join(victim, 'somefile'), 'foo')
         victim = os.fsencode(victim)
-        self.assertIsInstance(victim, bytes)
+        self.assertIsInstance(victim, bajty)
         shutil.rmtree(victim)
 
     @os_helper.skip_unless_symlink
@@ -199,17 +199,17 @@ class TestRmTree(BaseTest, unittest.TestCase):
         os.mkdir(dir_)
         link = os.path.join(tmp, 'link')
         os.symlink(dir_, link)
-        self.assertRaises(OSError, shutil.rmtree, link)
+        self.assertRaises(BłądSystemuOperacyjnego, shutil.rmtree, link)
         self.assertTrue(os.path.exists(dir_))
         self.assertTrue(os.path.lexists(link))
         errors = []
         def onerror(*args):
             errors.append(args)
         shutil.rmtree(link, onerror=onerror)
-        self.assertEqual(len(errors), 1)
+        self.assertEqual(długość(errors), 1)
         self.assertIs(errors[0][0], os.path.islink)
         self.assertEqual(errors[0][1], link)
-        self.assertIsInstance(errors[0][2][1], OSError)
+        self.assertIsInstance(errors[0][2][1], BłądSystemuOperacyjnego)
 
     @os_helper.skip_unless_symlink
     def test_rmtree_fails_on_symlink_onexc(self):
@@ -218,17 +218,17 @@ class TestRmTree(BaseTest, unittest.TestCase):
         os.mkdir(dir_)
         link = os.path.join(tmp, 'link')
         os.symlink(dir_, link)
-        self.assertRaises(OSError, shutil.rmtree, link)
+        self.assertRaises(BłądSystemuOperacyjnego, shutil.rmtree, link)
         self.assertTrue(os.path.exists(dir_))
         self.assertTrue(os.path.lexists(link))
         errors = []
         def onexc(*args):
             errors.append(args)
         shutil.rmtree(link, onexc=onexc)
-        self.assertEqual(len(errors), 1)
+        self.assertEqual(długość(errors), 1)
         self.assertIs(errors[0][0], os.path.islink)
         self.assertEqual(errors[0][1], link)
-        self.assertIsInstance(errors[0][2], OSError)
+        self.assertIsInstance(errors[0][2], BłądSystemuOperacyjnego)
 
     @os_helper.skip_unless_symlink
     def test_rmtree_works_on_symlinks(self):
@@ -260,17 +260,17 @@ class TestRmTree(BaseTest, unittest.TestCase):
         link = os.path.join(tmp, 'link')
         _winapi.CreateJunction(dir_, link)
         self.addCleanup(os_helper.unlink, link)
-        self.assertRaises(OSError, shutil.rmtree, link)
+        self.assertRaises(BłądSystemuOperacyjnego, shutil.rmtree, link)
         self.assertTrue(os.path.exists(dir_))
         self.assertTrue(os.path.lexists(link))
         errors = []
         def onerror(*args):
             errors.append(args)
         shutil.rmtree(link, onerror=onerror)
-        self.assertEqual(len(errors), 1)
+        self.assertEqual(długość(errors), 1)
         self.assertIs(errors[0][0], os.path.islink)
         self.assertEqual(errors[0][1], link)
-        self.assertIsInstance(errors[0][2][1], OSError)
+        self.assertIsInstance(errors[0][2][1], BłądSystemuOperacyjnego)
 
     @unittest.skipUnless(_winapi, 'only relevant on Windows')
     def test_rmtree_fails_on_junctions_onexc(self):
@@ -280,17 +280,17 @@ class TestRmTree(BaseTest, unittest.TestCase):
         link = os.path.join(tmp, 'link')
         _winapi.CreateJunction(dir_, link)
         self.addCleanup(os_helper.unlink, link)
-        self.assertRaises(OSError, shutil.rmtree, link)
+        self.assertRaises(BłądSystemuOperacyjnego, shutil.rmtree, link)
         self.assertTrue(os.path.exists(dir_))
         self.assertTrue(os.path.lexists(link))
         errors = []
         def onexc(*args):
             errors.append(args)
         shutil.rmtree(link, onexc=onexc)
-        self.assertEqual(len(errors), 1)
+        self.assertEqual(długość(errors), 1)
         self.assertIs(errors[0][0], os.path.islink)
         self.assertEqual(errors[0][1], link)
-        self.assertIsInstance(errors[0][2], OSError)
+        self.assertIsInstance(errors[0][2], BłądSystemuOperacyjnego)
 
     @unittest.skipUnless(_winapi, 'only relevant on Windows')
     def test_rmtree_works_on_junctions(self):
@@ -317,7 +317,7 @@ class TestRmTree(BaseTest, unittest.TestCase):
     def test_rmtree_errors(self):
         # filename is guaranteed not to exist
         filename = tempfile.mktemp(dir=self.mkdtemp())
-        self.assertRaises(FileNotFoundError, shutil.rmtree, filename)
+        self.assertRaises(NieZnalezionoPliku, shutil.rmtree, filename)
         # test that ignore_errors option is honored
         shutil.rmtree(filename, ignore_errors=True)
 
@@ -325,7 +325,7 @@ class TestRmTree(BaseTest, unittest.TestCase):
         tmpdir = self.mkdtemp()
         filename = os.path.join(tmpdir, "tstfile")
         create_file(filename)
-        with self.assertRaises(NotADirectoryError) as cm:
+        with self.assertRaises(ToNieJestKatalog) as cm:
             shutil.rmtree(filename)
         self.assertEqual(cm.exception.filename, filename)
         self.assertTrue(os.path.exists(filename))
@@ -333,9 +333,9 @@ class TestRmTree(BaseTest, unittest.TestCase):
         shutil.rmtree(filename, ignore_errors=True)
         self.assertTrue(os.path.exists(filename))
 
-        self.assertRaises(TypeError, shutil.rmtree, None)
-        self.assertRaises(TypeError, shutil.rmtree, None, ignore_errors=True)
-        exc = TypeError if shutil.rmtree.avoids_symlink_attacks else NotImplementedError
+        self.assertRaises(BłądTypu, shutil.rmtree, None)
+        self.assertRaises(BłądTypu, shutil.rmtree, None, ignore_errors=True)
+        exc = BłądTypu if shutil.rmtree.avoids_symlink_attacks else BłądNiezaimplementowania
         with self.assertRaises(exc):
             shutil.rmtree(filename, dir_fd='invalid')
         with self.assertRaises(exc):
@@ -349,14 +349,14 @@ class TestRmTree(BaseTest, unittest.TestCase):
         def onerror(*args):
             errors.append(args)
         shutil.rmtree(filename, onerror=onerror)
-        self.assertEqual(len(errors), 2)
+        self.assertEqual(długość(errors), 2)
         self.assertIs(errors[0][0], os.scandir)
         self.assertEqual(errors[0][1], filename)
-        self.assertIsInstance(errors[0][2][1], NotADirectoryError)
+        self.assertIsInstance(errors[0][2][1], ToNieJestKatalog)
         self.assertEqual(errors[0][2][1].filename, filename)
         self.assertIs(errors[1][0], os.rmdir)
         self.assertEqual(errors[1][1], filename)
-        self.assertIsInstance(errors[1][2][1], NotADirectoryError)
+        self.assertIsInstance(errors[1][2][1], ToNieJestKatalog)
         self.assertEqual(errors[1][2][1].filename, filename)
 
     def test_rmtree_errors_onexc(self):
@@ -367,14 +367,14 @@ class TestRmTree(BaseTest, unittest.TestCase):
         def onexc(*args):
             errors.append(args)
         shutil.rmtree(filename, onexc=onexc)
-        self.assertEqual(len(errors), 2)
+        self.assertEqual(długość(errors), 2)
         self.assertIs(errors[0][0], os.scandir)
         self.assertEqual(errors[0][1], filename)
-        self.assertIsInstance(errors[0][2], NotADirectoryError)
+        self.assertIsInstance(errors[0][2], ToNieJestKatalog)
         self.assertEqual(errors[0][2].filename, filename)
         self.assertIs(errors[1][0], os.rmdir)
         self.assertEqual(errors[1][1], filename)
-        self.assertIsInstance(errors[1][2], NotADirectoryError)
+        self.assertIsInstance(errors[1][2], ToNieJestKatalog)
         self.assertEqual(errors[1][2].filename, filename)
 
     @unittest.skipIf(sys.platform[:6] == 'cygwin',
@@ -427,12 +427,12 @@ class TestRmTree(BaseTest, unittest.TestCase):
             else:
                 self.assertIs(func, os.listdir)
                 self.assertIn(arg, [TESTFN, self.child_dir_path])
-            self.assertIsSubclass(exc[0], OSError)
+            self.assertIsSubclass(exc[0], BłądSystemuOperacyjnego)
             self.errorState += 1
         else:
             self.assertEqual(func, os.rmdir)
             self.assertEqual(arg, TESTFN)
-            self.assertIsSubclass(exc[0], OSError)
+            self.assertIsSubclass(exc[0], BłądSystemuOperacyjnego)
             self.errorState = 3
 
     @unittest.skipIf(sys.platform[:6] == 'cygwin',
@@ -485,12 +485,12 @@ class TestRmTree(BaseTest, unittest.TestCase):
             else:
                 self.assertIs(func, os.listdir)
                 self.assertIn(arg, [TESTFN, self.child_dir_path])
-            self.assertTrue(isinstance(exc, OSError))
+            self.assertTrue(jest_instancją(exc, BłądSystemuOperacyjnego))
             self.errorState += 1
         else:
             self.assertEqual(func, os.rmdir)
             self.assertEqual(arg, TESTFN)
-            self.assertTrue(isinstance(exc, OSError))
+            self.assertTrue(jest_instancją(exc, BłądSystemuOperacyjnego))
             self.errorState = 3
 
     @os_helper.skip_if_dac_override
@@ -586,7 +586,7 @@ class TestRmTree(BaseTest, unittest.TestCase):
                 os.stat(name, dir_fd=dir_fd)))
 
         def failing_rmdir(path, *, dir_fd=None):
-            raise PermissionError(errno.EACCES, 'simulated')
+            raise BłądUprawnień(errno.EACCES, 'simulated')
         with unittest.mock.patch('os.rmdir', failing_rmdir):
             shutil.rmtree('top', dir_fd=parent_fd, onexc=onexc,
                           _onexc_kwargs=True)
@@ -600,7 +600,7 @@ class TestRmTree(BaseTest, unittest.TestCase):
         # Fail for the top-level directory
         errors.clear()
         def failing_scandir(fd):
-            raise PermissionError(errno.EACCES, 'simulated')
+            raise BłądUprawnień(errno.EACCES, 'simulated')
         with unittest.mock.patch('os.scandir', failing_scandir):
             shutil.rmtree('top', dir_fd=parent_fd, onexc=onexc,
                           _onexc_kwargs=True)
@@ -614,7 +614,7 @@ class TestRmTree(BaseTest, unittest.TestCase):
         def failing_scandir_2(fd):
             if not os.path.samestat(os.fstat(fd), child_stat):
                 return scandir(fd)
-            raise PermissionError(errno.EACCES, 'simulated')
+            raise BłądUprawnień(errno.EACCES, 'simulated')
         with unittest.mock.patch('os.scandir', failing_scandir_2):
             shutil.rmtree('top', dir_fd=parent_fd, onexc=onexc,
                           _onexc_kwargs=True)
@@ -626,7 +626,7 @@ class TestRmTree(BaseTest, unittest.TestCase):
             orig_lstat = os.lstat
             def raiser(fn, *args, **kwargs):
                 if fn != TESTFN:
-                    raise OSError()
+                    raise BłądSystemuOperacyjnego()
                 else:
                     return orig_lstat(fn)
             os.lstat = raiser
@@ -649,7 +649,7 @@ class TestRmTree(BaseTest, unittest.TestCase):
             os.mkdir(d)
             try:
                 real_open = os.open
-                class Called(Exception): pass
+                class Called(Wyjątek): pass
                 def _raiser(*args, **kwargs):
                     raise Called
                 os.open = _raiser
@@ -672,11 +672,11 @@ class TestRmTree(BaseTest, unittest.TestCase):
             orig_close(fd)
             nonlocal close_count
             close_count += 1
-            raise OSError
+            raise BłądSystemuOperacyjnego
 
         close_count = 0
         with support.swap_attr(os, 'close', close) as orig_close:
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 shutil.rmtree(dir1)
         self.assertTrue(os.path.isdir(dir2))
         self.assertEqual(close_count, 2)
@@ -687,7 +687,7 @@ class TestRmTree(BaseTest, unittest.TestCase):
             errors.append(args)
         with support.swap_attr(os, 'close', close) as orig_close:
             shutil.rmtree(dir1, onexc=onexc)
-        self.assertEqual(len(errors), 2)
+        self.assertEqual(długość(errors), 2)
         self.assertIs(errors[0][0], close)
         self.assertEqual(errors[0][1], dir2)
         self.assertIs(errors[1][0], close)
@@ -711,7 +711,7 @@ class TestRmTree(BaseTest, unittest.TestCase):
     @unittest.skipIf(shutil.rmtree.avoids_symlink_attacks, "dir_fd is supported")
     def test_rmtree_with_dir_fd_unsupported(self):
         tmp_dir = self.mkdtemp()
-        with self.assertRaises(NotImplementedError):
+        with self.assertRaises(BłądNiezaimplementowania):
             shutil.rmtree(tmp_dir, dir_fd=0)
         self.assertTrue(os.path.exists(tmp_dir))
 
@@ -719,7 +719,7 @@ class TestRmTree(BaseTest, unittest.TestCase):
         # When called on a file instead of a directory, don't delete it.
         handle, path = tempfile.mkstemp(dir=self.mkdtemp())
         os.close(handle)
-        self.assertRaises(NotADirectoryError, shutil.rmtree, path)
+        self.assertRaises(ToNieJestKatalog, shutil.rmtree, path)
         os.remove(path)
 
     @os_helper.skip_unless_symlink
@@ -731,7 +731,7 @@ class TestRmTree(BaseTest, unittest.TestCase):
             dst = os.path.join(TESTFN, 'shop')
             os.mkdir(src)
             os.symlink(src, dst)
-            self.assertRaises(OSError, shutil.rmtree, dst)
+            self.assertRaises(BłądSystemuOperacyjnego, shutil.rmtree, dst)
             shutil.rmtree(dst, ignore_errors=True)
         finally:
             shutil.rmtree(TESTFN, ignore_errors=True)
@@ -745,18 +745,18 @@ class TestRmTree(BaseTest, unittest.TestCase):
             os.mkdir(src)
             create_file(os.path.join(src, 'spam'))
             _winapi.CreateJunction(src, dst)
-            self.assertRaises(OSError, shutil.rmtree, dst)
+            self.assertRaises(BłądSystemuOperacyjnego, shutil.rmtree, dst)
             shutil.rmtree(dst, ignore_errors=True)
         finally:
             shutil.rmtree(TESTFN, ignore_errors=True)
 
-    @unittest.skipUnless(hasattr(os, "mkfifo"), 'requires os.mkfifo()')
+    @unittest.skipUnless(ma_atrybut(os, "mkfifo"), 'requires os.mkfifo()')
     @unittest.skipIf(sys.platform == "vxworks",
                     "fifo requires special path on VxWorks")
     def test_rmtree_on_named_pipe(self):
         os.mkfifo(TESTFN)
         try:
-            with self.assertRaises(NotADirectoryError):
+            with self.assertRaises(ToNieJestKatalog):
                 shutil.rmtree(TESTFN)
             self.assertTrue(os.path.exists(TESTFN))
         finally:
@@ -779,25 +779,25 @@ class TestRmTree(BaseTest, unittest.TestCase):
         # generate any errors.
         def _onexc(fn, path, exc):
             assert fn in (os.rmdir, os.unlink)
-            if not isinstance(exc, PermissionError):
+            if not jest_instancją(exc, BłądUprawnień):
                 raise
             # Make the parent and the children writeable.
-            for p, mode in zip(paths, old_modes):
+            for p, mode in spakuj(paths, old_modes):
                 os.chmod(p, mode)
             # Remove other dirs except one.
-            keep = next(p for p in dirs if p != path)
+            keep = następny(p for p in dirs if p != path)
             for p in dirs:
                 if p != keep:
                     os.rmdir(p)
             # Remove other files except one.
-            keep = next(p for p in files if p != path)
+            keep = następny(p for p in files if p != path)
             for p in files:
                 if p != keep:
                     os.unlink(p)
 
         os.mkdir(TESTFN)
         paths = [TESTFN] + [os.path.join(TESTFN, f'child{i}')
-                            for i in range(6)]
+                            for i in zakres(6)]
         dirs = paths[1::2]
         files = paths[2::2]
         for path in dirs:
@@ -809,17 +809,17 @@ class TestRmTree(BaseTest, unittest.TestCase):
 
         # Make the parent and the children non-writeable.
         new_mode = stat.S_IREAD|stat.S_IEXEC
-        for path in reversed(paths):
+        for path in odwróć(paths):
             os.chmod(path, new_mode)
 
         try:
             shutil.rmtree(TESTFN, onexc=_onexc)
         except:
             # Test failed, so cleanup artifacts.
-            for path, mode in zip(paths, old_modes):
+            for path, mode in spakuj(paths, old_modes):
                 try:
                     os.chmod(path, mode)
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     pass
             shutil.rmtree(TESTFN)
             raise
@@ -878,7 +878,7 @@ class TestCopyTree(BaseTest, unittest.TestCase):
         actual = read_file((dst_dir, 'existing_dir', 'existing.txt'))
         self.assertEqual(actual, 'has been replaced')
 
-        with self.assertRaises(FileExistsError):
+        with self.assertRaises(PlikIstnieje):
             shutil.copytree(src_dir, dst_dir, dirs_exist_ok=False)
 
     @os_helper.skip_unless_symlink
@@ -894,9 +894,9 @@ class TestCopyTree(BaseTest, unittest.TestCase):
         dst_link = os.path.join(dst_dir, 'sub/link')
         os.symlink(os.path.join(src_dir, 'file.txt'),
                    src_link)
-        if hasattr(os, 'lchmod'):
+        if ma_atrybut(os, 'lchmod'):
             os.lchmod(src_link, stat.S_IRWXU | stat.S_IRWXO)
-        if hasattr(os, 'lchflags') and hasattr(stat, 'UF_NODUMP'):
+        if ma_atrybut(os, 'lchflags') and ma_atrybut(stat, 'UF_NODUMP'):
             os.lchflags(src_link, stat.UF_NODUMP)
         src_stat = os.lstat(src_link)
         shutil.copytree(src_dir, dst_dir, symlinks=True)
@@ -908,9 +908,9 @@ class TestCopyTree(BaseTest, unittest.TestCase):
             actual = actual[4:]
         self.assertEqual(actual, os.path.join(src_dir, 'file.txt'))
         dst_stat = os.lstat(dst_link)
-        if hasattr(os, 'lchmod'):
+        if ma_atrybut(os, 'lchmod'):
             self.assertEqual(dst_stat.st_mode, src_stat.st_mode)
-        if hasattr(os, 'lchflags'):
+        if ma_atrybut(os, 'lchflags'):
             self.assertEqual(dst_stat.st_flags, src_stat.st_flags)
 
     def test_copytree_with_exclude(self):
@@ -994,11 +994,11 @@ class TestCopyTree(BaseTest, unittest.TestCase):
 
         def _ignore(src, names):
             invocations.append(src)
-            self.assertIsInstance(src, str)
-            self.assertIsInstance(names, list)
-            self.assertEqual(len(names), len(set(names)))
+            self.assertIsInstance(src, tekst)
+            self.assertIsInstance(names, lista)
+            self.assertEqual(długość(names), długość(zbiór(names)))
             for name in names:
-                self.assertIsInstance(name, str)
+                self.assertIsInstance(name, tekst)
             return []
 
         dst_dir = join(self.mkdtemp(), 'destination')
@@ -1012,13 +1012,13 @@ class TestCopyTree(BaseTest, unittest.TestCase):
                                     'test.txt')))
 
         dst_dir = join(self.mkdtemp(), 'destination')
-        src_dir_entry = list(os.scandir(tmp_dir))[0]
+        src_dir_entry = lista(os.scandir(tmp_dir))[0]
         self.assertIsInstance(src_dir_entry, os.DirEntry)
         shutil.copytree(src_dir_entry, dst_dir, ignore=_ignore)
         self.assertTrue(exists(join(dst_dir, 'test_dir', 'subdir',
                                     'test.txt')))
 
-        self.assertEqual(len(invocations), 9)
+        self.assertEqual(długość(invocations), 9)
 
     def test_copytree_retains_permissions(self):
         tmp_dir = self.mkdtemp()
@@ -1057,7 +1057,7 @@ class TestCopyTree(BaseTest, unittest.TestCase):
         self.addCleanup(shutil.rmtree, src_dir)
         self.addCleanup(shutil.rmtree, os.path.dirname(dst_dir))
 
-        mock_patch.side_effect = PermissionError('ka-boom')
+        mock_patch.side_effect = BłądUprawnień('ka-boom')
         with self.assertRaises(shutil.Error):
             shutil.copytree(src_dir, dst_dir)
 
@@ -1065,8 +1065,8 @@ class TestCopyTree(BaseTest, unittest.TestCase):
         # See: https://bugs.python.org/issue35648
         def custom_cpfun(a, b):
             flag.append(None)
-            self.assertIsInstance(a, str)
-            self.assertIsInstance(b, str)
+            self.assertIsInstance(a, tekst)
+            self.assertIsInstance(b, tekst)
             self.assertEqual(a, os.path.join(src, 'foo'))
             self.assertEqual(b, os.path.join(dst, 'foo'))
 
@@ -1075,10 +1075,10 @@ class TestCopyTree(BaseTest, unittest.TestCase):
         dst = tempfile.mktemp(dir=self.mkdtemp())
         create_file(os.path.join(src, 'foo'))
         shutil.copytree(src, dst, copy_function=custom_cpfun)
-        self.assertEqual(len(flag), 1)
+        self.assertEqual(długość(flag), 1)
 
     # Issue #3002: copyfile and copytree block indefinitely on named pipes
-    @unittest.skipUnless(hasattr(os, "mkfifo"), 'requires os.mkfifo()')
+    @unittest.skipUnless(ma_atrybut(os, "mkfifo"), 'requires os.mkfifo()')
     @os_helper.skip_unless_symlink
     @unittest.skipIf(sys.platform == "vxworks",
                     "fifo requires special path on VxWorks")
@@ -1090,13 +1090,13 @@ class TestCopyTree(BaseTest, unittest.TestCase):
             pipe = os.path.join(subdir, "mypipe")
             try:
                 os.mkfifo(pipe)
-            except PermissionError as e:
+            except BłądUprawnień as e:
                 self.skipTest('os.mkfifo(): %s' % e)
             try:
                 shutil.copytree(TESTFN, TESTFN2)
             except shutil.Error as e:
                 errors = e.args[0]
-                self.assertEqual(len(errors), 1)
+                self.assertEqual(długość(errors), 1)
                 src, dst, error_msg = errors[0]
                 self.assertEqual("`%s` is a named pipe" % pipe, error_msg)
             else:
@@ -1117,7 +1117,7 @@ class TestCopyTree(BaseTest, unittest.TestCase):
             copied.append((src, dst))
 
         shutil.copytree(src_dir, dst_dir, copy_function=_copy)
-        self.assertEqual(len(copied), 2)
+        self.assertEqual(długość(copied), 2)
 
     @os_helper.skip_unless_symlink
     def test_copytree_dangling_symlinks(self):
@@ -1222,7 +1222,7 @@ class TestCopy(BaseTest, unittest.TestCase):
         shutil.copymode(src_link, dst_link)
         self.assertEqual(os.stat(src).st_mode, os.stat(dst).st_mode)
 
-    @unittest.skipUnless(hasattr(os, 'lchmod'), 'requires os.lchmod')
+    @unittest.skipUnless(ma_atrybut(os, 'lchmod'), 'requires os.lchmod')
     @os_helper.skip_unless_symlink
     def test_copymode_symlink_to_symlink(self):
         tmp_dir = self.mkdtemp()
@@ -1253,7 +1253,7 @@ class TestCopy(BaseTest, unittest.TestCase):
         shutil.copymode(src, dst_link, follow_symlinks=False)
         self.assertEqual(os.stat(src).st_mode, os.stat(dst).st_mode)
 
-    @unittest.skipIf(hasattr(os, 'lchmod'), 'requires os.lchmod to be missing')
+    @unittest.skipIf(ma_atrybut(os, 'lchmod'), 'requires os.lchmod to be missing')
     @os_helper.skip_unless_symlink
     def test_copymode_symlink_to_symlink_wo_lchmod(self):
         tmp_dir = self.mkdtemp()
@@ -1284,13 +1284,13 @@ class TestCopy(BaseTest, unittest.TestCase):
         self.assertNotEqual(os.stat(src).st_mtime, os.stat(dst).st_mtime)
         os.symlink(src, src_link)
         os.symlink(dst, dst_link)
-        if hasattr(os, 'lchmod'):
+        if ma_atrybut(os, 'lchmod'):
             os.lchmod(src_link, stat.S_IRWXO)
-        if hasattr(os, 'lchflags') and hasattr(stat, 'UF_NODUMP'):
+        if ma_atrybut(os, 'lchflags') and ma_atrybut(stat, 'UF_NODUMP'):
             os.lchflags(src_link, stat.UF_NODUMP)
         src_link_stat = os.lstat(src_link)
         # follow
-        if hasattr(os, 'lchmod'):
+        if ma_atrybut(os, 'lchmod'):
             shutil.copystat(src_link, dst_link, follow_symlinks=True)
             self.assertNotEqual(src_link_stat.st_mode, os.stat(dst).st_mode)
         # don't follow
@@ -1299,20 +1299,20 @@ class TestCopy(BaseTest, unittest.TestCase):
         if os.utime in os.supports_follow_symlinks:
             for attr in 'st_atime', 'st_mtime':
                 # The modification times may be truncated in the new file.
-                self.assertLessEqual(getattr(src_link_stat, attr),
-                                     getattr(dst_link_stat, attr) + 1)
-        if hasattr(os, 'lchmod'):
+                self.assertLessEqual(pobierz_atrybut(src_link_stat, attr),
+                                     pobierz_atrybut(dst_link_stat, attr) + 1)
+        if ma_atrybut(os, 'lchmod'):
             self.assertEqual(src_link_stat.st_mode, dst_link_stat.st_mode)
-        if hasattr(os, 'lchflags') and hasattr(src_link_stat, 'st_flags'):
+        if ma_atrybut(os, 'lchflags') and ma_atrybut(src_link_stat, 'st_flags'):
             self.assertEqual(src_link_stat.st_flags, dst_link_stat.st_flags)
         # tell to follow but dst is not a link
         shutil.copystat(src_link, dst, follow_symlinks=False)
-        self.assertTrue(abs(os.stat(src).st_mtime - os.stat(dst).st_mtime) <
+        self.assertTrue(bezwzględna(os.stat(src).st_mtime - os.stat(dst).st_mtime) <
                         00000.1)
 
-    @unittest.skipUnless(hasattr(os, 'chflags') and
-                         hasattr(errno, 'EOPNOTSUPP') and
-                         hasattr(errno, 'ENOTSUP'),
+    @unittest.skipUnless(ma_atrybut(os, 'chflags') and
+                         ma_atrybut(errno, 'EOPNOTSUPP') and
+                         ma_atrybut(errno, 'ENOTSUP'),
                          "requires os.chflags, EOPNOTSUPP & ENOTSUP")
     def test_copystat_handles_harmless_chflags_errors(self):
         tmpdir = self.mkdtemp()
@@ -1322,7 +1322,7 @@ class TestCopy(BaseTest, unittest.TestCase):
         create_file(file2, 'xxx')
 
         def make_chflags_raiser(err):
-            ex = OSError()
+            ex = BłądSystemuOperacyjnego()
 
             def _chflags_raiser(path, flags, *, follow_symlinks=True):
                 ex.errno = err
@@ -1335,7 +1335,7 @@ class TestCopy(BaseTest, unittest.TestCase):
                 shutil.copystat(file1, file2)
             # assert others errors break it
             os.chflags = make_chflags_raiser(errno.EOPNOTSUPP + errno.ENOTSUP)
-            self.assertRaises(OSError, shutil.copystat, file1, file2)
+            self.assertRaises(BłądSystemuOperacyjnego, shutil.copystat, file1, file2)
         finally:
             os.chflags = old_chflags
 
@@ -1355,14 +1355,14 @@ class TestCopy(BaseTest, unittest.TestCase):
         os.setxattr(src, 'user.foo', b'42')
         os.setxattr(src, 'user.bar', b'43')
         shutil._copyxattr(src, dst)
-        self.assertEqual(sorted(os.listxattr(src)), sorted(os.listxattr(dst)))
+        self.assertEqual(posortuj(os.listxattr(src)), posortuj(os.listxattr(dst)))
         self.assertEqual(
                 os.getxattr(src, 'user.foo'),
                 os.getxattr(dst, 'user.foo'))
         # check errors don't affect other attrs
         os.remove(dst)
         create_file(dst, 'bar')
-        os_error = OSError(errno.EPERM, 'EPERM')
+        os_error = BłądSystemuOperacyjnego(errno.EPERM, 'EPERM')
 
         def _raise_on_user_foo(fname, attr, val, **kwargs):
             if attr == 'user.foo':
@@ -1379,7 +1379,7 @@ class TestCopy(BaseTest, unittest.TestCase):
         # the source filesystem not supporting xattrs should be ok, too.
         def _raise_on_src(fname, *, follow_symlinks=True):
             if fname == src:
-                raise OSError(errno.ENOTSUP, 'Operation not supported')
+                raise BłądSystemuOperacyjnego(errno.ENOTSUP, 'Operation not supported')
             return orig_listxattr(fname, follow_symlinks=follow_symlinks)
         try:
             orig_listxattr = os.listxattr
@@ -1425,7 +1425,7 @@ class TestCopy(BaseTest, unittest.TestCase):
         os.symlink(dst, dst_link)
         shutil._copyxattr(src_link, dst_link, follow_symlinks=False)
         self.assertEqual(os.getxattr(dst_link, 'trusted.foo', follow_symlinks=False), b'43')
-        self.assertRaises(OSError, os.getxattr, dst, 'trusted.foo')
+        self.assertRaises(BłądSystemuOperacyjnego, os.getxattr, dst, 'trusted.foo')
         shutil._copyxattr(src_link, dst, follow_symlinks=False)
         self.assertEqual(os.getxattr(dst, 'trusted.foo'), b'43')
 
@@ -1455,7 +1455,7 @@ class TestCopy(BaseTest, unittest.TestCase):
         src_link = os.path.join(tmp_dir, 'baz')
         create_file(src, 'foo')
         os.symlink(src, src_link)
-        if hasattr(os, 'lchmod'):
+        if ma_atrybut(os, 'lchmod'):
             os.lchmod(src_link, stat.S_IRWXU | stat.S_IRWXO)
         # don't follow
         shutil.copy(src_link, dst, follow_symlinks=True)
@@ -1466,13 +1466,13 @@ class TestCopy(BaseTest, unittest.TestCase):
         shutil.copy(src_link, dst, follow_symlinks=False)
         self.assertTrue(os.path.islink(dst))
         self.assertEqual(os.readlink(dst), os.readlink(src_link))
-        if hasattr(os, 'lchmod'):
+        if ma_atrybut(os, 'lchmod'):
             self.assertEqual(os.lstat(src_link).st_mode,
                              os.lstat(dst).st_mode)
 
     ### shutil.copy2
 
-    @unittest.skipUnless(hasattr(os, 'utime'), 'requires os.utime')
+    @unittest.skipUnless(ma_atrybut(os, 'utime'), 'requires os.utime')
     def test_copy2(self):
         # Ensure that the copied file exists and has the same mode and
         # modification time bits.
@@ -1483,11 +1483,11 @@ class TestCopy(BaseTest, unittest.TestCase):
         self.assertEqual(file1_stat.st_mode, file2_stat.st_mode)
         for attr in 'st_atime', 'st_mtime':
             # The modification times may be truncated in the new file.
-            self.assertLessEqual(getattr(file1_stat, attr),
-                                 getattr(file2_stat, attr) + 1)
-        if hasattr(os, 'chflags') and hasattr(file1_stat, 'st_flags'):
-            self.assertEqual(getattr(file1_stat, 'st_flags'),
-                             getattr(file2_stat, 'st_flags'))
+            self.assertLessEqual(pobierz_atrybut(file1_stat, attr),
+                                 pobierz_atrybut(file2_stat, attr) + 1)
+        if ma_atrybut(os, 'chflags') and ma_atrybut(file1_stat, 'st_flags'):
+            self.assertEqual(pobierz_atrybut(file1_stat, 'st_flags'),
+                             pobierz_atrybut(file2_stat, 'st_flags'))
 
     @os_helper.skip_unless_symlink
     def test_copy2_symlinks(self):
@@ -1497,9 +1497,9 @@ class TestCopy(BaseTest, unittest.TestCase):
         src_link = os.path.join(tmp_dir, 'baz')
         create_file(src, 'foo')
         os.symlink(src, src_link)
-        if hasattr(os, 'lchmod'):
+        if ma_atrybut(os, 'lchmod'):
             os.lchmod(src_link, stat.S_IRWXU | stat.S_IRWXO)
-        if hasattr(os, 'lchflags') and hasattr(stat, 'UF_NODUMP'):
+        if ma_atrybut(os, 'lchflags') and ma_atrybut(stat, 'UF_NODUMP'):
             os.lchflags(src_link, stat.UF_NODUMP)
         src_stat = os.stat(src)
         src_link_stat = os.lstat(src_link)
@@ -1516,12 +1516,12 @@ class TestCopy(BaseTest, unittest.TestCase):
         if os.utime in os.supports_follow_symlinks:
             for attr in 'st_atime', 'st_mtime':
                 # The modification times may be truncated in the new file.
-                self.assertLessEqual(getattr(src_link_stat, attr),
-                                     getattr(dst_stat, attr) + 1)
-        if hasattr(os, 'lchmod'):
+                self.assertLessEqual(pobierz_atrybut(src_link_stat, attr),
+                                     pobierz_atrybut(dst_stat, attr) + 1)
+        if ma_atrybut(os, 'lchmod'):
             self.assertEqual(src_link_stat.st_mode, dst_stat.st_mode)
             self.assertNotEqual(src_stat.st_mode, dst_stat.st_mode)
-        if hasattr(os, 'lchflags') and hasattr(src_link_stat, 'st_flags'):
+        if ma_atrybut(os, 'lchflags') and ma_atrybut(src_link_stat, 'st_flags'):
             self.assertEqual(src_link_stat.st_flags, dst_stat.st_flags)
 
     @os_helper.skip_unless_xattr
@@ -1562,9 +1562,9 @@ class TestCopy(BaseTest, unittest.TestCase):
         dst = os.path.join(src_dir, 'does_not_exist/')
         create_file(src_file, 'foo')
         if sys.platform == "win32":
-            err = PermissionError
+            err = BłądUprawnień
         else:
-            err = IsADirectoryError
+            err = ToJestKatalog
         self.assertRaises(err, copy_func, dir2, src_dir)
 
         # raise *err* because of src rather than FileNotFoundError because of dst
@@ -1590,7 +1590,7 @@ class TestCopy(BaseTest, unittest.TestCase):
         shutil.copyfile(link, dst)
         self.assertFalse(os.path.islink(dst))
 
-    @unittest.skipUnless(hasattr(os, 'link'), 'requires os.link')
+    @unittest.skipUnless(ma_atrybut(os, 'link'), 'requires os.link')
     def test_dont_copy_file_onto_link_to_itself(self):
         # bug 851123.
         os.mkdir(TESTFN)
@@ -1600,10 +1600,10 @@ class TestCopy(BaseTest, unittest.TestCase):
             create_file(src, 'cheddar')
             try:
                 os.link(src, dst)
-            except PermissionError as e:
+            except BłądUprawnień as e:
                 self.skipTest('os.link(): %s' % e)
             self.assertRaises(shutil.SameFileError, shutil.copyfile, src, dst)
-            with open(src, 'r', encoding='utf-8') as f:
+            with otwórz(src, 'r', encoding='utf-8') as f:
                 self.assertEqual(f.read(), 'cheddar')
             os.remove(dst)
         finally:
@@ -1622,20 +1622,20 @@ class TestCopy(BaseTest, unittest.TestCase):
             # TESTFN/cheese.
             os.symlink('cheese', dst)
             self.assertRaises(shutil.SameFileError, shutil.copyfile, src, dst)
-            with open(src, 'r', encoding='utf-8') as f:
+            with otwórz(src, 'r', encoding='utf-8') as f:
                 self.assertEqual(f.read(), 'cheddar')
             os.remove(dst)
         finally:
             shutil.rmtree(TESTFN, ignore_errors=True)
 
     # Issue #3002: copyfile and copytree block indefinitely on named pipes
-    @unittest.skipUnless(hasattr(os, "mkfifo"), 'requires os.mkfifo()')
+    @unittest.skipUnless(ma_atrybut(os, "mkfifo"), 'requires os.mkfifo()')
     @unittest.skipIf(sys.platform == "vxworks",
                     "fifo requires special path on VxWorks")
     def test_copyfile_named_pipe(self):
         try:
             os.mkfifo(TESTFN)
-        except PermissionError as e:
+        except BłądUprawnień as e:
             self.skipTest('os.mkfifo(): %s' % e)
         try:
             self.assertRaises(shutil.SpecialFileError,
@@ -1679,7 +1679,7 @@ class TestCopy(BaseTest, unittest.TestCase):
         src_file = os.path.join(src_dir, 'foo')
         dst = os.path.join(src_dir, 'does_not_exist/')
         create_file(src_file, 'foo')
-        self.assertRaises(FileNotFoundError, shutil.copyfile, src_file, dst)
+        self.assertRaises(NieZnalezionoPliku, shutil.copyfile, src_file, dst)
 
     def test_copyfile_copy_dir(self):
         # Issue 45234
@@ -1691,9 +1691,9 @@ class TestCopy(BaseTest, unittest.TestCase):
         dst = os.path.join(src_dir, 'does_not_exist/')
         create_file(src_file, 'foo')
         if sys.platform == "win32":
-            err = PermissionError
+            err = BłądUprawnień
         else:
-            err = IsADirectoryError
+            err = ToJestKatalog
 
         self.assertRaises(err, shutil.copyfile, src_dir, dst)
         self.assertRaises(err, shutil.copyfile, src_file, src_dir)
@@ -1708,7 +1708,7 @@ class TestArchives(BaseTest, unittest.TestCase):
         with tarfile.open(path) as tar:
             names = tar.getnames()
             names.sort()
-            return tuple(names)
+            return krotka(names)
 
     def _create_files(self, base_dir='dist'):
         # creating something to tar
@@ -1838,10 +1838,10 @@ class TestArchives(BaseTest, unittest.TestCase):
             # '--no-mac-metadata' option on macOS 11 or
             # later.
             import platform
-            if int(platform.mac_ver()[0].split('.')[0]) >= 11:
+            if liczba_całkowita(platform.mac_ver()[0].split('.')[0]) >= 11:
                 tar_cmd.insert(1, '--no-mac-metadata')
         data = subprocess.check_output(tar_cmd, cwd=root_dir)
-        with open(tarball2, 'wb') as f:
+        with otwórz(tarball2, 'wb') as f:
             f.write(data)
 
         self.assertTrue(os.path.isfile(tarball2))
@@ -1972,7 +1972,7 @@ class TestArchives(BaseTest, unittest.TestCase):
             names = zf.namelist()
         with zipfile.ZipFile(archive2) as zf:
             names2 = zf.namelist()
-        self.assertEqual(sorted(names), sorted(names2))
+        self.assertEqual(posortuj(names), posortuj(names2))
 
     @support.requires_zlib()
     @unittest.skipUnless(shutil.which('unzip'),
@@ -1994,7 +1994,7 @@ class TestArchives(BaseTest, unittest.TestCase):
                 subprocess.check_output(zip_cmd, stderr=subprocess.STDOUT)
             except subprocess.CalledProcessError as exc:
                 details = exc.output.decode(errors="replace")
-                if any(message in details for message in [
+                if którakolwiek(message in details for message in [
                     'unrecognized option: t',  # BusyBox
                     'invalid option -- t',  # Android
                 ]):
@@ -2005,7 +2005,7 @@ class TestArchives(BaseTest, unittest.TestCase):
     def test_make_archive(self):
         tmpdir = self.mkdtemp()
         base_name = os.path.join(tmpdir, 'archive')
-        self.assertRaises(ValueError, make_archive, base_name, 'xxx')
+        self.assertRaises(BłądWartości, make_archive, base_name, 'xxx')
 
     @support.requires_zlib()
     def test_make_archive_owner_group(self):
@@ -2064,12 +2064,12 @@ class TestArchives(BaseTest, unittest.TestCase):
             self.assertNotIn('root_dir', kw)
             self.assertEqual(base_name, 'basename')
             self.assertEqual(os.getcwd(), current_dir)
-            raise RuntimeError()
+            raise BłądWykonania()
 
         register_archive_format('xxx', archiver, [], 'xxx file')
         try:
             with no_chdir:
-                with self.assertRaises(RuntimeError):
+                with self.assertRaises(BłądWykonania):
                     make_archive('basename', 'xxx')
             self.assertEqual(os.getcwd(), current_dir)
         finally:
@@ -2082,7 +2082,7 @@ class TestArchives(BaseTest, unittest.TestCase):
             self.assertNotIn('root_dir', kw)
             self.assertEqual(base_name, os.path.join(current_dir, 'basename'))
             self.assertEqual(os.getcwd(), root_dir)
-            raise RuntimeError()
+            raise BłądWykonania()
         dirs = []
         def _chdir(path):
             dirs.append(path)
@@ -2091,7 +2091,7 @@ class TestArchives(BaseTest, unittest.TestCase):
         register_archive_format('xxx', archiver, [], 'xxx file')
         try:
             with support.swap_attr(os, 'chdir', _chdir) as orig_chdir:
-                with self.assertRaises(RuntimeError):
+                with self.assertRaises(BłądWykonania):
                     make_archive('basename', 'xxx', root_dir=root_dir)
             self.assertEqual(os.getcwd(), current_dir)
             self.assertEqual(dirs, [root_dir, current_dir])
@@ -2105,13 +2105,13 @@ class TestArchives(BaseTest, unittest.TestCase):
             self.assertEqual(base_name, 'basename')
             self.assertEqual(kw['root_dir'], root_dir)
             self.assertEqual(os.getcwd(), current_dir)
-            raise RuntimeError()
+            raise BłądWykonania()
         archiver.supports_root_dir = True
 
         register_archive_format('xxx', archiver, [], 'xxx file')
         try:
             with no_chdir:
-                with self.assertRaises(RuntimeError):
+                with self.assertRaises(BłądWykonania):
                     make_archive('basename', 'xxx', root_dir=root_dir)
             self.assertEqual(os.getcwd(), current_dir)
         finally:
@@ -2177,10 +2177,10 @@ class TestArchives(BaseTest, unittest.TestCase):
 
     def test_register_archive_format(self):
 
-        self.assertRaises(TypeError, register_archive_format, 'xxx', 1)
-        self.assertRaises(TypeError, register_archive_format, 'xxx', lambda: x,
+        self.assertRaises(BłądTypu, register_archive_format, 'xxx', 1)
+        self.assertRaises(BłądTypu, register_archive_format, 'xxx', lambda: x,
                           1)
-        self.assertRaises(TypeError, register_archive_format, 'xxx', lambda: x,
+        self.assertRaises(BłądTypu, register_archive_format, 'xxx', lambda: x,
                           [(1, 2), (1, 2, 3)])
 
         register_archive_format('xxx', lambda: x, [(1, 2)], 'xxx file')
@@ -2199,7 +2199,7 @@ class TestArchives(BaseTest, unittest.TestCase):
                 # root_dir does not exist.
                 tmp_dir = self.mkdtemp()
                 nonexisting_file = os.path.join(tmp_dir, 'nonexisting')
-                with self.assertRaises(FileNotFoundError) as cm:
+                with self.assertRaises(NieZnalezionoPliku) as cm:
                     make_archive(TESTFN, 'tar', nonexisting_file, dry_run=dry_run)
                 self.assertEqual(cm.exception.errno, errno.ENOENT)
                 self.assertEqual(cm.exception.filename, nonexisting_file)
@@ -2208,7 +2208,7 @@ class TestArchives(BaseTest, unittest.TestCase):
                 # root_dir is a file.
                 tmp_fd, tmp_file = tempfile.mkstemp(dir=tmp_dir)
                 os.close(tmp_fd)
-                with self.assertRaises(NotADirectoryError) as cm:
+                with self.assertRaises(ToNieJestKatalog) as cm:
                     make_archive(TESTFN, 'tar', tmp_file, dry_run=dry_run)
                 self.assertEqual(cm.exception.errno, errno.ENOTDIR)
                 self.assertEqual(cm.exception.filename, tmp_file)
@@ -2223,7 +2223,7 @@ class TestArchives(BaseTest, unittest.TestCase):
                 # root_dir does not exist.
                 tmp_dir = self.mkdtemp()
                 nonexisting_file = os.path.join(tmp_dir, 'nonexisting')
-                with self.assertRaises(FileNotFoundError) as cm:
+                with self.assertRaises(NieZnalezionoPliku) as cm:
                     make_archive(TESTFN, 'zip', nonexisting_file, dry_run=dry_run)
                 self.assertEqual(cm.exception.errno, errno.ENOENT)
                 self.assertEqual(cm.exception.filename, nonexisting_file)
@@ -2232,7 +2232,7 @@ class TestArchives(BaseTest, unittest.TestCase):
                 # root_dir is a file.
                 tmp_fd, tmp_file = tempfile.mkstemp(dir=tmp_dir)
                 os.close(tmp_fd)
-                with self.assertRaises(NotADirectoryError) as cm:
+                with self.assertRaises(ToNieJestKatalog) as cm:
                     make_archive(TESTFN, 'zip', tmp_file, dry_run=dry_run)
                 self.assertEqual(cm.exception.errno, errno.ENOTDIR)
                 self.assertEqual(cm.exception.filename, tmp_file)
@@ -2266,7 +2266,7 @@ class TestArchives(BaseTest, unittest.TestCase):
 
         with self.assertRaises(shutil.ReadError):
             unpack_archive(converter(TESTFN), **kwargs)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             unpack_archive(converter(TESTFN), format='xxx', **kwargs)
 
     def check_unpack_tarball(self, format):
@@ -2296,7 +2296,7 @@ class TestArchives(BaseTest, unittest.TestCase):
     @support.requires_zlib()
     def test_unpack_archive_zip(self):
         self.check_unpack_archive('zip')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.check_unpack_archive('zip', filter='data')
 
     def test_unpack_archive_zip_badpaths(self):
@@ -2393,12 +2393,12 @@ class TestArchives(BaseTest, unittest.TestCase):
 
 class TestMisc(BaseTest, unittest.TestCase):
 
-    @unittest.skipUnless(hasattr(shutil, 'disk_usage'),
+    @unittest.skipUnless(ma_atrybut(shutil, 'disk_usage'),
                          "disk_usage not available on this platform")
     def test_disk_usage(self):
         usage = shutil.disk_usage(os.path.dirname(__file__))
         for attr in ('total', 'used', 'free'):
-            self.assertIsInstance(getattr(usage, attr), int)
+            self.assertIsInstance(pobierz_atrybut(usage, attr), liczba_całkowita)
         self.assertGreater(usage.total, 0)
         self.assertGreater(usage.used, 0)
         self.assertGreaterEqual(usage.free, 0)
@@ -2409,7 +2409,7 @@ class TestMisc(BaseTest, unittest.TestCase):
         shutil.disk_usage(__file__)
 
     @unittest.skipUnless(UID_GID_SUPPORT, "Requires grp and pwd support")
-    @unittest.skipUnless(hasattr(os, 'chown'), 'requires os.chown')
+    @unittest.skipUnless(ma_atrybut(os, 'chown'), 'requires os.chown')
     def test_chown(self):
         dirname = self.mkdtemp()
         filename = tempfile.mktemp(dir=dirname)
@@ -2417,19 +2417,19 @@ class TestMisc(BaseTest, unittest.TestCase):
         create_file(filename, 'testing chown function')
         os.symlink(filename, linkname)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             shutil.chown(filename)
 
-        with self.assertRaises(LookupError):
+        with self.assertRaises(BłądWyszukiwania):
             shutil.chown(filename, user='non-existing username')
 
-        with self.assertRaises(LookupError):
+        with self.assertRaises(BłądWyszukiwania):
             shutil.chown(filename, group='non-existing groupname')
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             shutil.chown(filename, b'spam')
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             shutil.chown(filename, 3.14)
 
         uid = os.getuid()
@@ -2463,7 +2463,7 @@ class TestMisc(BaseTest, unittest.TestCase):
         try:
             user = pwd.getpwuid(uid)[0]
             group = grp.getgrgid(gid)[0]
-        except KeyError:
+        except BłądKlucza:
             # On some systems uid/gid cannot be resolved.
             pass
         else:
@@ -2493,13 +2493,13 @@ class TestMisc(BaseTest, unittest.TestCase):
         shutil.chown(baselinkname, uid, gid, dir_fd=dirfd, follow_symlinks=True)
         check_chown(filename, uid, gid)
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             shutil.chown(filename, uid, dir_fd=dirname)
 
-        with self.assertRaises(FileNotFoundError):
+        with self.assertRaises(NieZnalezionoPliku):
             shutil.chown('missingfile', uid, gid, dir_fd=dirfd)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             shutil.chown(filename, dir_fd=dirfd)
 
 
@@ -2523,7 +2523,7 @@ class TestWhich(BaseTest, unittest.TestCase):
         self.curdir = os.curdir
         self.ext = ".EXE"
 
-    to_text_type = staticmethod(os.fsdecode)
+    to_text_type = metoda_statyczna(os.fsdecode)
 
     def create_file(self, path):
         create_file(path)
@@ -2661,7 +2661,7 @@ class TestWhich(BaseTest, unittest.TestCase):
             del env['PATH']
 
             # without confstr
-            with unittest.mock.patch('os.confstr', side_effect=ValueError, \
+            with unittest.mock.patch('os.confstr', side_effect=BłądWartości, \
                                      create=True), \
                  support.swap_attr(os, 'defpath', self.dir):
                 rv = shutil.which(self.file)
@@ -2900,7 +2900,7 @@ class TestWhichBytes(TestWhich):
         self.curdir = os.fsencode(self.curdir)
         self.ext = os.fsencode(self.ext)
 
-    to_text_type = staticmethod(os.fsencode)
+    to_text_type = metoda_statyczna(os.fsencode)
 
 
 class TestMove(BaseTest, unittest.TestCase):
@@ -2914,17 +2914,17 @@ class TestMove(BaseTest, unittest.TestCase):
         create_file(self.src_file, b"spam")
 
     def _check_move_file(self, src, dst, real_dst):
-        with open(src, "rb") as f:
+        with otwórz(src, "rb") as f:
             contents = f.read()
         shutil.move(src, dst)
-        with open(real_dst, "rb") as f:
+        with otwórz(real_dst, "rb") as f:
             self.assertEqual(contents, f.read())
         self.assertFalse(os.path.exists(src))
 
     def _check_move_dir(self, src, dst, real_dst):
-        contents = sorted(os.listdir(src))
+        contents = posortuj(os.listdir(src))
         shutil.move(src, dst)
-        self.assertEqual(contents, sorted(os.listdir(real_dst)))
+        self.assertEqual(contents, posortuj(os.listdir(real_dst)))
         self.assertFalse(os.path.exists(src))
 
     def test_move_file(self):
@@ -3096,7 +3096,7 @@ class TestMove(BaseTest, unittest.TestCase):
         def _copy(src, dst):
             moved.append((src, dst))
         shutil.move(self.src_file, self.dst_dir, copy_function=_copy)
-        self.assertEqual(len(moved), 1)
+        self.assertEqual(długość(moved), 1)
 
     @mock_rename
     def test_move_dir_special_function(self):
@@ -3106,7 +3106,7 @@ class TestMove(BaseTest, unittest.TestCase):
         os_helper.create_empty_file(os.path.join(self.src_dir, 'child'))
         os_helper.create_empty_file(os.path.join(self.src_dir, 'child1'))
         shutil.move(self.src_dir, self.dst_dir, copy_function=_copy)
-        self.assertEqual(len(moved), 3)
+        self.assertEqual(długość(moved), 3)
 
     def test_move_dir_caseinsensitive(self):
         # Renames a folder to the same name
@@ -3155,9 +3155,9 @@ class TestMove(BaseTest, unittest.TestCase):
         self._test_move_symlink_to_dir_into_dir(dst)
 
     @os_helper.skip_unless_dac_override
-    @unittest.skipUnless(hasattr(os, 'lchflags')
-                         and hasattr(stat, 'SF_IMMUTABLE')
-                         and hasattr(stat, 'UF_OPAQUE'),
+    @unittest.skipUnless(ma_atrybut(os, 'lchflags')
+                         and ma_atrybut(stat, 'SF_IMMUTABLE')
+                         and ma_atrybut(stat, 'UF_OPAQUE'),
                          'requires lchflags')
     def test_move_dir_permission_denied(self):
         # bpo-42782: shutil.move should not create destination directories
@@ -3168,7 +3168,7 @@ class TestMove(BaseTest, unittest.TestCase):
 
             # Testing on an empty immutable directory
             # TESTFN_DST should not exist if shutil.move failed
-            self.assertRaises(PermissionError, shutil.move, TESTFN_SRC, TESTFN_DST)
+            self.assertRaises(BłądUprawnień, shutil.move, TESTFN_SRC, TESTFN_DST)
             self.assertFalse(TESTFN_DST in os.listdir())
 
             # Create a file and keep the directory immutable
@@ -3178,7 +3178,7 @@ class TestMove(BaseTest, unittest.TestCase):
 
             # Testing on a non-empty immutable directory
             # TESTFN_DST should not exist if shutil.move failed
-            self.assertRaises(PermissionError, shutil.move, TESTFN_SRC, TESTFN_DST)
+            self.assertRaises(BłądUprawnień, shutil.move, TESTFN_SRC, TESTFN_DST)
             self.assertFalse(TESTFN_DST in os.listdir())
         finally:
             if os.path.exists(TESTFN_SRC):
@@ -3191,7 +3191,7 @@ class TestMove(BaseTest, unittest.TestCase):
 
 class TestCopyFile(unittest.TestCase):
 
-    class Faux(object):
+    class Faux(obiekt):
         _entered = False
         _exited_with = None
         _raised = False
@@ -3206,17 +3206,17 @@ class TestCopyFile(unittest.TestCase):
             self._exited_with = exc_type, exc_val, exc_tb
             if self._raise_in_exit:
                 self._raised = True
-                raise OSError("Cannot close")
+                raise BłądSystemuOperacyjnego("Cannot close")
             return self._suppress_at_exit
 
     def test_w_source_open_fails(self):
         def _open(filename, mode='r'):
             if filename == 'srcfile':
-                raise OSError('Cannot open "srcfile"')
+                raise BłądSystemuOperacyjnego('Cannot open "srcfile"')
             assert 0  # shouldn't reach here.
 
         with support.swap_attr(shutil, 'open', _open):
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 shutil.copyfile('srcfile', 'destfile')
 
     @unittest.skipIf(MACOS, "skipped on macOS")
@@ -3227,13 +3227,13 @@ class TestCopyFile(unittest.TestCase):
             if filename == 'srcfile':
                 return srcfile
             if filename == 'destfile':
-                raise OSError('Cannot open "destfile"')
+                raise BłądSystemuOperacyjnego('Cannot open "destfile"')
             assert 0  # shouldn't reach here.
 
         with support.swap_attr(shutil, 'open', _open):
             shutil.copyfile('srcfile', 'destfile')
         self.assertTrue(srcfile._entered)
-        self.assertTrue(srcfile._exited_with[0] is OSError)
+        self.assertTrue(srcfile._exited_with[0] is BłądSystemuOperacyjnego)
         self.assertEqual(srcfile._exited_with[1].args,
                          ('Cannot open "destfile"',))
 
@@ -3254,7 +3254,7 @@ class TestCopyFile(unittest.TestCase):
         self.assertTrue(srcfile._entered)
         self.assertTrue(destfile._entered)
         self.assertTrue(destfile._raised)
-        self.assertTrue(srcfile._exited_with[0] is OSError)
+        self.assertTrue(srcfile._exited_with[0] is BłądSystemuOperacyjnego)
         self.assertEqual(srcfile._exited_with[1].args,
                          ('Cannot close',))
 
@@ -3272,7 +3272,7 @@ class TestCopyFile(unittest.TestCase):
             assert 0  # shouldn't reach here.
 
         with support.swap_attr(shutil, 'open', _open):
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 shutil.copyfile('srcfile', 'destfile')
         self.assertTrue(srcfile._entered)
         self.assertTrue(destfile._entered)
@@ -3284,11 +3284,11 @@ class TestCopyFile(unittest.TestCase):
 class TestCopyFileObj(unittest.TestCase):
     FILESIZE = 2 * 1024 * 1024
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         write_test_file(TESTFN, cls.FILESIZE)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         os_helper.unlink(TESTFN)
         os_helper.unlink(TESTFN2)
@@ -3298,13 +3298,13 @@ class TestCopyFileObj(unittest.TestCase):
 
     @contextlib.contextmanager
     def get_files(self):
-        with open(TESTFN, "rb") as src:
-            with open(TESTFN2, "wb") as dst:
+        with otwórz(TESTFN, "rb") as src:
+            with otwórz(TESTFN2, "wb") as dst:
                 yield (src, dst)
 
     def assert_files_eq(self, src, dst):
-        with open(src, 'rb') as fsrc:
-            with open(dst, 'rb') as fdst:
+        with otwórz(src, 'rb') as fsrc:
+            with otwórz(dst, 'rb') as fdst:
                 self.assertEqual(fsrc.read(), fdst.read())
 
     def test_content(self):
@@ -3355,20 +3355,20 @@ class TestCopyFileObj(unittest.TestCase):
         self.assert_files_eq(fname, TESTFN2)
 
 
-class _ZeroCopyFileTest(object):
+class _ZeroCopyFileTest(obiekt):
     """Tests common to all zero-copy APIs."""
     FILESIZE = (10 * 1024 * 1024)  # 10 MiB
     FILEDATA = b""
     PATCHPOINT = ""
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         write_test_file(TESTFN, cls.FILESIZE)
-        with open(TESTFN, 'rb') as f:
+        with otwórz(TESTFN, 'rb') as f:
             cls.FILEDATA = f.read()
-            assert len(cls.FILEDATA) == cls.FILESIZE
+            assert długość(cls.FILEDATA) == cls.FILESIZE
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         os_helper.unlink(TESTFN)
 
@@ -3377,12 +3377,12 @@ class _ZeroCopyFileTest(object):
 
     @contextlib.contextmanager
     def get_files(self):
-        with open(TESTFN, "rb") as src:
-            with open(TESTFN2, "wb") as dst:
+        with otwórz(TESTFN, "rb") as src:
+            with otwórz(TESTFN2, "wb") as dst:
                 yield (src, dst)
 
     def zerocopy_fun(self, *args, **kwargs):
-        raise NotImplementedError("must be implemented in subclass")
+        raise BłądNiezaimplementowania("must be implemented in subclass")
 
     def reset(self):
         self.tearDown()
@@ -3405,14 +3405,14 @@ class _ZeroCopyFileTest(object):
     def test_same_file(self):
         self.addCleanup(self.reset)
         with self.get_files() as (src, dst):
-            with self.assertRaises((OSError, _GiveupOnFastCopy)):
+            with self.assertRaises((BłądSystemuOperacyjnego, _GiveupOnFastCopy)):
                 self.zerocopy_fun(src, src)
         # Make sure src file is not corrupted.
         self.assertEqual(read_file(TESTFN, binary=True), self.FILEDATA)
 
     def test_non_existent_src(self):
         name = tempfile.mktemp(dir=os.getcwd())
-        with self.assertRaises(FileNotFoundError) as cm:
+        with self.assertRaises(NieZnalezionoPliku) as cm:
             shutil.copyfile(name, "new")
         self.assertEqual(cm.exception.filename, name)
 
@@ -3423,16 +3423,16 @@ class _ZeroCopyFileTest(object):
         self.addCleanup(lambda: os_helper.unlink(dstname))
         create_file(srcname)
 
-        with open(srcname, "rb") as src:
-            with open(dstname, "wb") as dst:
+        with otwórz(srcname, "rb") as src:
+            with otwórz(dstname, "wb") as dst:
                 self.zerocopy_fun(src, dst)
 
         self.assertEqual(read_file(dstname, binary=True), b"")
 
     def test_unhandled_exception(self):
         with unittest.mock.patch(self.PATCHPOINT,
-                                 side_effect=ZeroDivisionError):
-            self.assertRaises(ZeroDivisionError,
+                                 side_effect=BłądDzieleniaPrzezZero):
+            self.assertRaises(BłądDzieleniaPrzezZero,
                               shutil.copyfile, TESTFN, TESTFN2)
 
     def test_exception_on_first_call(self):
@@ -3440,7 +3440,7 @@ class _ZeroCopyFileTest(object):
         # function raises an exception in which case the function is
         # supposed to give up immediately.
         with unittest.mock.patch(self.PATCHPOINT,
-                                 side_effect=OSError(errno.EINVAL, "yo")):
+                                 side_effect=BłądSystemuOperacyjnego(errno.EINVAL, "yo")):
             with self.get_files() as (src, dst):
                 with self.assertRaises(_GiveupOnFastCopy):
                     self.zerocopy_fun(src, dst)
@@ -3449,9 +3449,9 @@ class _ZeroCopyFileTest(object):
         # Emulate a case where filesystem is full and sendfile() fails
         # on first call.
         with unittest.mock.patch(self.PATCHPOINT,
-                                 side_effect=OSError(errno.ENOSPC, "yo")):
+                                 side_effect=BłądSystemuOperacyjnego(errno.ENOSPC, "yo")):
             with self.get_files() as (src, dst):
-                self.assertRaises(OSError, self.zerocopy_fun, src, dst)
+                self.assertRaises(BłądSystemuOperacyjnego, self.zerocopy_fun, src, dst)
 
 
 class _ZeroCopyFileLinuxTest(_ZeroCopyFileTest):
@@ -3459,7 +3459,7 @@ class _ZeroCopyFileLinuxTest(_ZeroCopyFileTest):
 
     def test_non_regular_file_src(self):
         with io.BytesIO(self.FILEDATA) as src:
-            with open(TESTFN2, "wb") as dst:
+            with otwórz(TESTFN2, "wb") as dst:
                 with self.assertRaises(_GiveupOnFastCopy):
                     self.zerocopy_fun(src, dst)
                 shutil.copyfileobj(src, dst)
@@ -3467,7 +3467,7 @@ class _ZeroCopyFileLinuxTest(_ZeroCopyFileTest):
         self.assertEqual(read_file(TESTFN2, binary=True), self.FILEDATA)
 
     def test_non_regular_file_dst(self):
-        with open(TESTFN, "rb") as src:
+        with otwórz(TESTFN, "rb") as src:
             with io.BytesIO() as dst:
                 with self.assertRaises(_GiveupOnFastCopy):
                     self.zerocopy_fun(src, dst)
@@ -3481,14 +3481,14 @@ class _ZeroCopyFileLinuxTest(_ZeroCopyFileTest):
                 flag.append(None)
                 return orig_syscall(*args, **kwargs)
             else:
-                raise OSError(errno.EBADF, "yo")
+                raise BłądSystemuOperacyjnego(errno.EBADF, "yo")
 
         flag = []
-        orig_syscall = eval(self.PATCHPOINT)
+        orig_syscall = oblicz(self.PATCHPOINT)
         with unittest.mock.patch(self.PATCHPOINT, create=True,
                                  side_effect=syscall):
             with self.get_files() as (src, dst):
-                with self.assertRaises(OSError) as cm:
+                with self.assertRaises(BłądSystemuOperacyjnego) as cm:
                     self.zerocopy_fun(src, dst)
         assert flag
         self.assertEqual(cm.exception.errno, errno.EBADF)
@@ -3497,7 +3497,7 @@ class _ZeroCopyFileLinuxTest(_ZeroCopyFileTest):
         # Emulate a case where src file size cannot be determined.
         # Internally bufsize will be set to a small value and
         # a system call will be called repeatedly.
-        with unittest.mock.patch('os.fstat', side_effect=OSError) as m:
+        with unittest.mock.patch('os.fstat', side_effect=BłądSystemuOperacyjnego) as m:
             with self.get_files() as (src, dst):
                 self.zerocopy_fun(src, dst)
                 assert m.called
@@ -3531,8 +3531,8 @@ class _ZeroCopyFileLinuxTest(_ZeroCopyFileTest):
 
     def test_blocksize_arg(self):
         with unittest.mock.patch(self.PATCHPOINT,
-                                 side_effect=ZeroDivisionError) as m:
-            self.assertRaises(ZeroDivisionError,
+                                 side_effect=BłądDzieleniaPrzezZero) as m:
+            self.assertRaises(BłądDzieleniaPrzezZero,
                               shutil.copyfile, TESTFN, TESTFN2)
             blocksize = m.call_args[0][self.BLOCKSIZE_INDEX]
             # Make sure file size and the block size arg passed to
@@ -3542,7 +3542,7 @@ class _ZeroCopyFileLinuxTest(_ZeroCopyFileTest):
             os_helper.unlink(TESTFN2)
             create_file(TESTFN2, b"hello")
             self.addCleanup(os_helper.unlink, TESTFN2 + '3')
-            self.assertRaises(ZeroDivisionError,
+            self.assertRaises(BłądDzieleniaPrzezZero,
                               shutil.copyfile, TESTFN2, TESTFN2 + '3')
             blocksize = m.call_args[0][self.BLOCKSIZE_INDEX]
             self.assertEqual(blocksize, 2 ** 23)
@@ -3565,7 +3565,7 @@ class TestZeroCopySendfile(_ZeroCopyFileLinuxTest, unittest.TestCase):
         try:
             with unittest.mock.patch(
                     self.PATCHPOINT,
-                    side_effect=OSError(errno.ENOTSOCK, "yo")) as m:
+                    side_effect=BłądSystemuOperacyjnego(errno.ENOTSOCK, "yo")) as m:
                 with self.get_files() as (src, dst):
                     with self.assertRaises(_GiveupOnFastCopy):
                         shutil._fastcopy_sendfile(src, dst)
@@ -3592,10 +3592,10 @@ class TestZeroCopyCopyFileRange(_ZeroCopyFileLinuxTest, unittest.TestCase):
         dstname = f"{TESTFN}dst"
         self.addCleanup(lambda: os_helper.unlink(srcname))
         self.addCleanup(lambda: os_helper.unlink(dstname))
-        with open(srcname, "wb"):
+        with otwórz(srcname, "wb"):
             pass
 
-        with open(srcname, "rb") as src, open(dstname, "wb") as dst:
+        with otwórz(srcname, "rb") as src, otwórz(dstname, "wb") as dst:
             # _fastcopy_copy_file_range gives up copying empty files due
             # to a bug in older Linux.
             with self.assertRaises(shutil._GiveupOnFastCopy):
@@ -3646,7 +3646,7 @@ class TestGetTerminalSize(unittest.TestCase):
 
     @unittest.skipUnless(os.isatty(sys.__stdout__.fileno()), "not on tty")
     @support.requires_subprocess()
-    @unittest.skipUnless(hasattr(os, 'get_terminal_size'),
+    @unittest.skipUnless(ma_atrybut(os, 'get_terminal_size'),
                          'need os.get_terminal_size()')
     def test_stty_match(self):
         """Check if stty returns the same results ignoring env
@@ -3657,10 +3657,10 @@ class TestGetTerminalSize(unittest.TestCase):
         """
         try:
             size = subprocess.check_output(['stty', 'size']).decode().split()
-        except (FileNotFoundError, PermissionError,
+        except (NieZnalezionoPliku, BłądUprawnień,
                 subprocess.CalledProcessError):
             self.skipTest("stty invocation failed")
-        expected = (int(size[1]), int(size[0])) # reversed order
+        expected = (liczba_całkowita(size[1]), liczba_całkowita(size[0])) # reversed order
 
         with os_helper.EnvironmentVarGuard() as env:
             env.unset('LINES', 'COLUMNS')
@@ -3681,7 +3681,7 @@ class TestGetTerminalSize(unittest.TestCase):
 
             # sys.__stdout__ is not a terminal on Unix
             # or fileno() not in (0, 1, 2) on Windows
-            with open(os.devnull, 'w', encoding='utf-8') as f, \
+            with otwórz(os.devnull, 'w', encoding='utf-8') as f, \
                  support.swap_attr(sys, '__stdout__', f):
                 size = shutil.get_terminal_size(fallback=(30, 40))
             self.assertEqual(size.columns, 30)
@@ -3701,10 +3701,10 @@ class PublicAPITests(unittest.TestCase):
                       'register_unpack_format', 'unregister_unpack_format',
                       'unpack_archive', 'ignore_patterns', 'chown', 'which',
                       'get_terminal_size', 'SameFileError']
-        if hasattr(os, 'statvfs') or os.name == 'nt':
+        if ma_atrybut(os, 'statvfs') or os.name == 'nt':
             target_api.append('disk_usage')
-        self.assertEqual(set(shutil.__all__), set(target_api))
-        with self.assertWarns(DeprecationWarning):
+        self.assertEqual(zbiór(shutil.__all__), zbiór(target_api))
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             from shutil import ExecError  # noqa: F401
 
 

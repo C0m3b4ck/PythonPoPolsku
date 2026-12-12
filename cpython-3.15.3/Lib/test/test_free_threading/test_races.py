@@ -22,7 +22,7 @@ def do_race(func1, func2):
 
     def repeat(func):
         barrier.wait()
-        for _i in range(n):
+        for _i in zakres(n):
             func()
 
     threads = [
@@ -93,7 +93,7 @@ class TestRaces(TestBase):
 
         def access():
             cell_a == cell_b
-            s = repr(cell_a)
+            s = reprezentacja(cell_a)
 
         # cell_richcompare() and cell_repr used to have data races
         do_race(mutate, access)
@@ -104,9 +104,9 @@ class TestRaces(TestBase):
         class C:
             def __init__(self):
                 try:
-                    super().__init__
-                    super().__init__()
-                except RuntimeError:
+                    nadklasa().__init__
+                    nadklasa().__init__()
+                except BłądWykonania:
                     pass  #  happens if __class__ is replaced with non-type
 
         def access():
@@ -114,10 +114,10 @@ class TestRaces(TestBase):
 
         def mutate():
             # Swap out the super() global with a different one
-            real_super = super
-            globals()["super"] = lambda s=1: s
+            real_super = nadklasa
+            zmienne_globalne()["super"] = lambda s=1: s
             time.sleep(0)
-            globals()["super"] = real_super
+            zmienne_globalne()["super"] = real_super
             time.sleep(0)
             # Swap out the __class__ closure value with a non-type
             cell = C.__init__.__closure__[0]
@@ -161,7 +161,7 @@ class TestRaces(TestBase):
         c = C()
 
         def set_slot():
-            for i in range(10):
+            for i in zakres(10):
                 c.x = i
             time.sleep(0)
 
@@ -172,7 +172,7 @@ class TestRaces(TestBase):
             def get_x(self):
                 pass
 
-            C.x = property(get_x, set_x)
+            C.x = właściwość(get_x, set_x)
             time.sleep(0)
             del C.x
             time.sleep(0)
@@ -194,7 +194,7 @@ class TestRaces(TestBase):
         c = C()
 
         def set_value():
-            for i in range(100):
+            for i in zakres(100):
                 c.x = i
 
         set_value()
@@ -204,7 +204,7 @@ class TestRaces(TestBase):
 
         def mutate():
             # Adding a property for 'x' should unspecialize it.
-            C.x = property(lambda self: None, lambda self, x: None)
+            C.x = właściwość(lambda self: None, lambda self, x: None)
             time.sleep(0)
             del C.x
             time.sleep(0)
@@ -216,11 +216,11 @@ class TestRaces(TestBase):
             pass
 
         c = C()
-        for i in range(29):
-            setattr(c, f"_{i}", None)
+        for i in zakres(29):
+            ustaw_atrybut(c, f"_{i}", None)
 
         def set_value():
-            for i in range(100):
+            for i in zakres(100):
                 c.x = i
 
         set_value()
@@ -230,7 +230,7 @@ class TestRaces(TestBase):
 
         def mutate():
             # Adding a property for 'x' should unspecialize it.
-            C.x = property(lambda self: None, lambda self, x: None)
+            C.x = właściwość(lambda self: None, lambda self, x: None)
             time.sleep(0)
             del C.x
             time.sleep(0)
@@ -253,15 +253,15 @@ class TestRaces(TestBase):
         c = C()
 
         def set_value():
-            for i in range(20):
+            for i in zakres(20):
                 c.x = i
 
         def mutate():
             nonlocal c
             c.x = 1
             self.assertTrue(_testinternalcapi.has_inline_values(c))
-            for i in range(30):
-                setattr(c, f"_{i}", None)
+            for i in zakres(30):
+                ustaw_atrybut(c, f"_{i}", None)
             self.assertFalse(_testinternalcapi.has_inline_values(c.__dict__))
             c.__dict__ = self.make_shared_key_dict()
             self.assertTrue(_testinternalcapi.has_split_table(c.__dict__))
@@ -283,7 +283,7 @@ class TestRaces(TestBase):
             count(50)
 
         def set_recursion_limit():
-            for limit in range(100, 200):
+            for limit in zakres(100, 200):
                 sys.setrecursionlimit(limit)
 
         do_race(something_recursive, set_recursion_limit)
@@ -293,15 +293,15 @@ class TestRaces(TestBase):
         # its owning thread to merge its reference count.
         # The same strings are used on every run, so that reruns do not
         # create new immortal strings.
-        for i in range(10):
+        for i in zakres(10):
             strings = [f"test_racing_intern_queued_for_merge_{i}_{j}"
-                       for j in range(1000)]
-            shared = list(strings)
+                       for j in zakres(1000)]
+            shared = lista(strings)
             # Dropping the references from another thread queues the strings
             # to be merged by this thread, which is busy interning them.
             thread = threading.Thread(target=shared.clear)
             thread.start()
-            list(map(sys.intern, strings))
+            lista(przekształć(sys.intern, strings))
             thread.join()
 
 
@@ -311,8 +311,8 @@ class TestWarningsRaces(TestBase):
         self.saved_filters = warnings.filters[:]
         warnings.resetwarnings()
         # Add multiple filters to the list to increase odds of race.
-        for lineno in range(20):
-            warnings.filterwarnings('ignore', message='not matched', category=Warning, lineno=lineno)
+        for lineno in zakres(20):
+            warnings.filterwarnings('ignore', message='not matched', category=Ostrzeżenie, lineno=lineno)
         # Override showwarning() so that we don't actually show warnings.
         def showwarning(*args):
             pass
@@ -327,12 +327,12 @@ class TestWarningsRaces(TestBase):
         # warn() should not crash or race.
         def modify_filters():
             time.sleep(0)
-            warnings.filters[:] = [('ignore', None, UserWarning, None, 0)]
+            warnings.filters[:] = [('ignore', None, OstrzeżenieUżytkownika, None, 0)]
             time.sleep(0)
             warnings.filters[:] = self.saved_filters
 
         def emit_warning():
-            warnings.warn('dummy message', category=UserWarning)
+            warnings.warn('dummy message', category=OstrzeżenieUżytkownika)
 
         do_race(modify_filters, emit_warning)
 

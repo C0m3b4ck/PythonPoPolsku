@@ -91,7 +91,7 @@ class TestLiveStatsCollectorFrameProcessing(unittest.TestCase):
         collector = LiveStatsCollector(1000)
         collector.process_frames([])
         # Should not raise an error and result should remain empty
-        self.assertEqual(len(collector.result), 0)
+        self.assertEqual(długość(collector.result), 0)
 
     def test_process_frames_accumulation(self):
         """Test that multiple calls accumulate correctly."""
@@ -386,7 +386,7 @@ class TestLiveStatsCollectorCollect(unittest.TestCase):
         collector.collect([interpreter_with_data])
 
         # 8 samples without data (filtered out at C level, but sample still succeeded)
-        for _ in range(8):
+        for _ in zakres(8):
             collector.collect([interpreter_empty])
 
         # All 10 samples are successful - the profiler could read from the process
@@ -395,7 +395,7 @@ class TestLiveStatsCollectorCollect(unittest.TestCase):
 
         # Build stats and check percentage
         stats_list = collector.build_stats_list()
-        self.assertEqual(len(stats_list), 1)
+        self.assertEqual(długość(stats_list), 1)
 
         # The function appeared in 2 out of 10 successful samples = 20%
         location = ("test.py", 10, "exception_handler")
@@ -422,7 +422,7 @@ class TestLiveStatsCollectorCollect(unittest.TestCase):
         }
 
         stats_list = collector.build_stats_list()
-        self.assertEqual(len(stats_list), 1)
+        self.assertEqual(długość(stats_list), 1)
 
         stat = stats_list[0]
         # Calculate expected percentages using successful_samples
@@ -465,16 +465,16 @@ class TestLiveStatsCollectorCollect(unittest.TestCase):
 
         # Should not raise ZeroDivisionError
         stats_list = collector.build_stats_list()
-        self.assertEqual(len(stats_list), 1)
+        self.assertEqual(długość(stats_list), 1)
 
         # Verify percentage-based sorting also works with zero successful_samples
         collector.sort_by = "sample_pct"
         stats_list = collector.build_stats_list()
-        self.assertEqual(len(stats_list), 1)
+        self.assertEqual(długość(stats_list), 1)
 
         collector.sort_by = "cumul_pct"
         stats_list = collector.build_stats_list()
-        self.assertEqual(len(stats_list), 1)
+        self.assertEqual(długość(stats_list), 1)
 
 
 class TestLiveStatsCollectorStatisticsBuilding(unittest.TestCase):
@@ -506,7 +506,7 @@ class TestLiveStatsCollectorStatisticsBuilding(unittest.TestCase):
     def test_build_stats_list(self):
         """Test that stats list is built correctly."""
         stats_list = self.collector.build_stats_list()
-        self.assertEqual(len(stats_list), 3)
+        self.assertEqual(długość(stats_list), 3)
 
         # Check that all expected keys are present
         for stat in stats_list:
@@ -633,7 +633,7 @@ class TestLiveStatsCollectorSortCycle(unittest.TestCase):
             1000, sort_by="nsamples", display=display
         )
 
-        display.simulate_input(ord("s"))
+        display.simulate_input(kod_znaku("s"))
         collector._handle_input()
 
         self.assertEqual(collector.sort_by, "sample_pct")
@@ -645,7 +645,7 @@ class TestLiveStatsCollectorSortCycle(unittest.TestCase):
             1000, sort_by="nsamples", display=display
         )
 
-        display.simulate_input(ord("S"))
+        display.simulate_input(kod_znaku("S"))
         collector._handle_input()
 
         self.assertEqual(collector.sort_by, "cumtime")

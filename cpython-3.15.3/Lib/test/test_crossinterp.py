@@ -20,17 +20,17 @@ from test import _crossinterp_definitions as defs
 @contextlib.contextmanager
 def ignore_byteswarning():
     with warnings.catch_warnings():
-        warnings.filterwarnings('ignore', category=BytesWarning)
+        warnings.filterwarnings('ignore', category=OstrzeżenieBajtów)
         yield
 
 
 # builtin types
 
-BUILTINS_TYPES = [o for _, o in __builtins__.items() if isinstance(o, type)]
+BUILTINS_TYPES = [o for _, o in __builtins__.items() if jest_instancją(o, rodzaj)]
 EXCEPTION_TYPES = [cls for cls in BUILTINS_TYPES
-                   if issubclass(cls, BaseException)]
-OTHER_TYPES = [o for n, o in vars(types).items()
-               if (isinstance(o, type) and
+                   if jest_podklasą(cls, BłądPodstawowy)]
+OTHER_TYPES = [o for n, o in zmienne(types).items()
+               if (jest_instancją(o, rodzaj) and
                    n not in ('DynamicClassAttribute', '_GeneratorWrapper'))]
 BUILTIN_TYPES = [
     *BUILTINS_TYPES,
@@ -40,16 +40,16 @@ BUILTIN_TYPES = [
 # builtin exceptions
 
 try:
-    raise Exception
-except Exception as exc:
+    raise Wyjątek
+except Wyjątek as exc:
     CAUGHT = exc
 EXCEPTIONS_WITH_SPECIAL_SIG = {
-    BaseExceptionGroup: (lambda msg: (msg, [CAUGHT])),
-    ExceptionGroup: (lambda msg: (msg, [CAUGHT])),
-    UnicodeError: (lambda msg: (None, msg, None, None, None)),
-    UnicodeEncodeError: (lambda msg: ('utf-8', '', 1, 3, msg)),
-    UnicodeDecodeError: (lambda msg: ('utf-8', b'', 1, 3, msg)),
-    UnicodeTranslateError: (lambda msg: ('', 1, 3, msg)),
+    GrupaBłędówPodstawowych: (lambda msg: (msg, [CAUGHT])),
+    GrupaWyjątków: (lambda msg: (msg, [CAUGHT])),
+    BłądUnicode: (lambda msg: (None, msg, None, None, None)),
+    BłądKodowaniaUnicode: (lambda msg: ('utf-8', '', 1, 3, msg)),
+    BłądDekodowaniaUnicode: (lambda msg: ('utf-8', b'', 1, 3, msg)),
+    BłądTłumaczeniaUnicode: (lambda msg: ('', 1, 3, msg)),
 }
 BUILTIN_EXCEPTIONS = [
     *(cls(*sig('error!')) for cls, sig in EXCEPTIONS_WITH_SPECIAL_SIG.items()),
@@ -61,25 +61,25 @@ BUILTIN_EXCEPTIONS = [
 
 METHOD = defs.SpamOkay().okay
 BUILTIN_METHOD = [].append
-METHOD_DESCRIPTOR_WRAPPER = str.join
-METHOD_WRAPPER = object().__str__
-WRAPPER_DESCRIPTOR = object.__init__
+METHOD_DESCRIPTOR_WRAPPER = tekst.join
+METHOD_WRAPPER = obiekt().__str__
+WRAPPER_DESCRIPTOR = obiekt.__init__
 BUILTIN_WRAPPERS = {
     METHOD: types.MethodType,
     BUILTIN_METHOD: types.BuiltinMethodType,
-    dict.__dict__['fromkeys']: types.ClassMethodDescriptorType,
+    słownik.__dict__['fromkeys']: types.ClassMethodDescriptorType,
     types.FunctionType.__code__: types.GetSetDescriptorType,
     types.FunctionType.__globals__: types.MemberDescriptorType,
     METHOD_DESCRIPTOR_WRAPPER: types.MethodDescriptorType,
     METHOD_WRAPPER: types.MethodWrapperType,
     WRAPPER_DESCRIPTOR: types.WrapperDescriptorType,
-    staticmethod(defs.SpamOkay.okay): None,
-    classmethod(defs.SpamOkay.okay): None,
-    property(defs.SpamOkay.okay): None,
+    metoda_statyczna(defs.SpamOkay.okay): None,
+    metoda_klasowa(defs.SpamOkay.okay): None,
+    właściwość(defs.SpamOkay.okay): None,
 }
 BUILTIN_FUNCTIONS = [
     # types.BuiltinFunctionType
-    len,
+    długość,
     sys.is_finalizing,
     sys.exit,
     _testinternalcapi.get_crossinterp_data,
@@ -93,8 +93,8 @@ MODULES = [
     unittest,
     EMPTYMOD,
 ]
-OBJECT = object()
-EXCEPTION = Exception()
+OBJECT = obiekt()
+EXCEPTION = Wyjątek()
 LAMBDA = (lambda: None)
 BUILTIN_SIMPLE = [
     OBJECT,
@@ -102,11 +102,11 @@ BUILTIN_SIMPLE = [
     None,
     True,
     False,
-    Ellipsis,
-    NotImplemented,
+    Wielokropek,
+    Niezaimplementowane,
     # bytes
     *(i.to_bytes(2, 'little', signed=True)
-      for i in range(-1, 258)),
+      for i in zakres(-1, 258)),
     # str
     'hello world',
     '你好世界',
@@ -116,7 +116,7 @@ BUILTIN_SIMPLE = [
     sys.maxsize,
     -sys.maxsize - 1,
     -sys.maxsize - 2,
-    *range(-1, 258),
+    *zakres(-1, 258),
     2**1000,
     # float
     0.0,
@@ -129,8 +129,8 @@ TUPLE_EXCEPTION = (0, 1.0, EXCEPTION)
 TUPLE_OBJECT = (0, 1.0, OBJECT)
 TUPLE_NESTED_EXCEPTION = (0, 1.0, (EXCEPTION,))
 TUPLE_NESTED_OBJECT = (0, 1.0, (OBJECT,))
-MEMORYVIEW_EMPTY = memoryview(b'')
-MEMORYVIEW_NOT_EMPTY = memoryview(b'spam'*42)
+MEMORYVIEW_EMPTY = widok_pamięci(b'')
+MEMORYVIEW_NOT_EMPTY = widok_pamięci(b'spam'*42)
 MAPPING_PROXY_EMPTY = types.MappingProxyType({})
 BUILTIN_CONTAINERS = [
     # tuple (flat)
@@ -158,24 +158,24 @@ BUILTIN_CONTAINERS = [
     {1: 7, 2: 8, 3: 9},
     {1: [1], 2: (2,), 3: {3: 4}},
     # frozendict
-    frozendict(),
-    frozendict({1: 7, 2: 8, 3: 9}),
-    frozendict({1: [1], 2: (2,), 3: {3: 4}, 4: frozendict({5: 6})}),
+    słownik_stały(),
+    słownik_stały({1: 7, 2: 8, 3: 9}),
+    słownik_stały({1: [1], 2: (2,), 3: {3: 4}, 4: słownik_stały({5: 6})}),
     # set
-    set(),
+    zbiór(),
     {1, 2, 3},
-    {frozenset({1}), (2,)},
+    {zbiór_stały({1}), (2,)},
     # frozenset
-    frozenset([]),
-    frozenset({frozenset({1}), (2,)}),
+    zbiór_stały([]),
+    zbiór_stały({zbiór_stały({1}), (2,)}),
     # bytearray
-    bytearray(b''),
+    tablica_bajtów(b''),
     # other
     MAPPING_PROXY_EMPTY,
     types.SimpleNamespace(),
 ]
 ns = {}
-exec("""
+wykonaj("""
 try:
     raise Exception
 except Exception as exc:
@@ -213,8 +213,8 @@ TUPLES_WITHOUT_EQUALITY = [
     TUPLE_NESTED_OBJECT,
 ]
 _UNSHAREABLE_SIMPLE = [
-    Ellipsis,
-    NotImplemented,
+    Wielokropek,
+    Niezaimplementowane,
     OBJECT,
     sys.maxsize + 1,
     -sys.maxsize - 2,
@@ -224,9 +224,9 @@ with ignore_byteswarning():
     _SHAREABLE_SIMPLE = [o for o in BUILTIN_SIMPLE
                          if o not in _UNSHAREABLE_SIMPLE]
     _SHAREABLE_CONTAINERS = [
-        *(o for o in BUILTIN_CONTAINERS if type(o) is memoryview),
+        *(o for o in BUILTIN_CONTAINERS if rodzaj(o) is widok_pamięci),
         *(o for o in BUILTIN_CONTAINERS
-          if type(o) is tuple and o not in TUPLES_WITHOUT_EQUALITY),
+          if rodzaj(o) is krotka and o not in TUPLES_WITHOUT_EQUALITY),
     ]
     _UNSHAREABLE_CONTAINERS = [o for o in BUILTIN_CONTAINERS
                                if o not in _SHAREABLE_CONTAINERS]
@@ -268,7 +268,7 @@ PICKLEABLE = [
         MEMORYVIEW_EMPTY,
         MEMORYVIEW_NOT_EMPTY,
         MAPPING_PROXY_EMPTY,
-    ] or type(o) is dict),
+    ] or rodzaj(o) is słownik),
     *BUILTINS_TYPES,
     *BUILTIN_EXCEPTIONS,
     *BUILTIN_FUNCTIONS,
@@ -292,15 +292,15 @@ PICKLEABLE = [
     METHOD_WRAPPER,
     WRAPPER_DESCRIPTOR,
 ]
-assert not any(isinstance(o, types.MappingProxyType) for o in PICKLEABLE)
+assert not którakolwiek(jest_instancją(o, types.MappingProxyType) for o in PICKLEABLE)
 
 
 # helpers
 
 DEFS = defs
-with open(code_defs.__file__) as infile:
+with otwórz(code_defs.__file__) as infile:
     _code_defs_text = infile.read()
-with open(DEFS.__file__) as infile:
+with otwórz(DEFS.__file__) as infile:
     _defs_text = infile.read()
     _defs_text = _defs_text.replace('from ', '# from ')
 DEFS_TEXT = f"""
@@ -330,7 +330,7 @@ def load_defs(module=None):
     """
     if module is None:
         modname = DEFS.__name__
-    elif isinstance(module, str):
+    elif jest_instancją(module, tekst):
         modname = module
         module = None
     else:
@@ -338,14 +338,14 @@ def load_defs(module=None):
     # Create the new module and populate it.
     defs = import_helper.create_module(modname)
     defs.__file__ = DEFS.__file__
-    exec(DEFS_TEXT, defs.__dict__)
+    wykonaj(DEFS_TEXT, defs.__dict__)
     # Copy the defs into the module arg, if any.
     if module is not None:
         for name, value in defs.__dict__.items():
             if name.startswith('_'):
                 continue
-            assert not hasattr(module, name), (name, getattr(module, name))
-            setattr(module, name, value)
+            assert not ma_atrybut(module, name), (name, pobierz_atrybut(module, name))
+            ustaw_atrybut(module, name, value)
     return defs
 
 
@@ -385,8 +385,8 @@ class _GetXIDataTests(unittest.TestCase):
     MODE = None
 
     def assert_functions_equal(self, func1, func2):
-        assert type(func1) is types.FunctionType, repr(func1)
-        assert type(func2) is types.FunctionType, repr(func2)
+        assert rodzaj(func1) is types.FunctionType, reprezentacja(func1)
+        assert rodzaj(func2) is types.FunctionType, reprezentacja(func2)
         self.assertEqual(func1.__name__, func2.__name__)
         self.assertEqual(func1.__code__, func2.__code__)
         self.assertEqual(func1.__defaults__, func2.__defaults__)
@@ -396,26 +396,26 @@ class _GetXIDataTests(unittest.TestCase):
     def assert_exc_args_equal(self, exc1, exc2):
         args1 = exc1.args
         args2 = exc2.args
-        if isinstance(exc1, ExceptionGroup):
-            self.assertIs(type(args1), type(args2))
-            self.assertEqual(len(args1), 2)
-            self.assertEqual(len(args1), len(args2))
+        if jest_instancją(exc1, GrupaWyjątków):
+            self.assertIs(rodzaj(args1), rodzaj(args2))
+            self.assertEqual(długość(args1), 2)
+            self.assertEqual(długość(args1), długość(args2))
             self.assertEqual(args1[0], args2[0])
             group1 = args1[1]
             group2 = args2[1]
-            self.assertEqual(len(group1), len(group2))
-            for grouped1, grouped2 in zip(group1, group2):
+            self.assertEqual(długość(group1), długość(group2))
+            for grouped1, grouped2 in spakuj(group1, group2):
                 # Currently the "extra" attrs are not preserved
                 # (via __reduce__).
-                self.assertIs(type(exc1), type(exc2))
+                self.assertIs(rodzaj(exc1), rodzaj(exc2))
                 self.assert_exc_equal(grouped1, grouped2)
         else:
             self.assertEqual(args1, args2)
 
     def assert_exc_equal(self, exc1, exc2):
-        self.assertIs(type(exc1), type(exc2))
+        self.assertIs(rodzaj(exc1), rodzaj(exc2))
 
-        if type(exc1).__eq__ is not object.__eq__:
+        if rodzaj(exc1).__eq__ is not obiekt.__eq__:
             self.assertEqual(exc1, exc2)
 
         self.assert_exc_args_equal(exc1, exc2)
@@ -423,8 +423,8 @@ class _GetXIDataTests(unittest.TestCase):
         if exc1.__traceback__ is not None:
             self.assertEqual(exc1.__traceback__, exc2.__traceback__)
         self.assertEqual(
-            getattr(exc1, '__notes__', None),
-            getattr(exc2, '__notes__', None),
+            pobierz_atrybut(exc1, '__notes__', None),
+            pobierz_atrybut(exc2, '__notes__', None),
         )
         # We assume there are no cycles.
         if exc1.__cause__ is None:
@@ -437,23 +437,23 @@ class _GetXIDataTests(unittest.TestCase):
             self.assert_exc_equal(exc1.__context__, exc2.__context__)
 
     def assert_equal_or_equalish(self, obj, expected):
-        cls = type(expected)
-        if cls.__eq__ is not object.__eq__:
+        cls = rodzaj(expected)
+        if cls.__eq__ is not obiekt.__eq__:
             self.assertEqual(obj, expected)
         elif cls is types.FunctionType:
             self.assert_functions_equal(obj, expected)
-        elif isinstance(expected, BaseException):
+        elif jest_instancją(expected, BłądPodstawowy):
             self.assert_exc_equal(obj, expected)
         elif cls is types.MethodType:
-            raise NotImplementedError(cls)
+            raise BłądNiezaimplementowania(cls)
         elif cls is types.BuiltinMethodType:
-            raise NotImplementedError(cls)
+            raise BłądNiezaimplementowania(cls)
         elif cls is types.MethodWrapperType:
-            raise NotImplementedError(cls)
-        elif cls.__bases__ == (object,):
+            raise BłądNiezaimplementowania(cls)
+        elif cls.__bases__ == (obiekt,):
             self.assertEqual(obj.__dict__, expected.__dict__)
         else:
-            raise NotImplementedError(cls)
+            raise BłądNiezaimplementowania(cls)
 
     def get_xidata(self, obj, *, mode=None):
         mode = self._resolve_mode(mode)
@@ -470,47 +470,47 @@ class _GetXIDataTests(unittest.TestCase):
     def assert_roundtrip_identical(self, values, *, mode=None):
         mode = self._resolve_mode(mode)
         for obj in values:
-            with self.subTest(repr(obj)):
+            with self.subTest(reprezentacja(obj)):
                 got = self._get_roundtrip(obj, mode)
                 self.assertIs(got, obj)
 
     def assert_roundtrip_equal(self, values, *, mode=None, expecttype=None):
         mode = self._resolve_mode(mode)
         for obj in values:
-            with self.subTest(repr(obj)):
+            with self.subTest(reprezentacja(obj)):
                 got = self._get_roundtrip(obj, mode)
                 if got is obj:
                     continue
-                self.assertIs(type(got),
-                              type(obj) if expecttype is None else expecttype)
+                self.assertIs(rodzaj(got),
+                              rodzaj(obj) if expecttype is None else expecttype)
                 self.assert_equal_or_equalish(got, obj)
 
     def assert_roundtrip_equal_not_identical(self, values, *,
                                              mode=None, expecttype=None):
         mode = self._resolve_mode(mode)
         for obj in values:
-            with self.subTest(repr(obj)):
+            with self.subTest(reprezentacja(obj)):
                 got = self._get_roundtrip(obj, mode)
                 self.assertIsNot(got, obj)
-                self.assertIs(type(got),
-                              type(obj) if expecttype is None else expecttype)
+                self.assertIs(rodzaj(got),
+                              rodzaj(obj) if expecttype is None else expecttype)
                 self.assert_equal_or_equalish(got, obj)
 
     def assert_roundtrip_not_equal(self, values, *,
                                    mode=None, expecttype=None):
         mode = self._resolve_mode(mode)
         for obj in values:
-            with self.subTest(repr(obj)):
+            with self.subTest(reprezentacja(obj)):
                 got = self._get_roundtrip(obj, mode)
                 self.assertIsNot(got, obj)
-                self.assertIs(type(got),
-                              type(obj) if expecttype is None else expecttype)
+                self.assertIs(rodzaj(got),
+                              rodzaj(obj) if expecttype is None else expecttype)
                 self.assertNotEqual(got, obj)
 
     def assert_not_shareable(self, values, exctype=None, *, mode=None):
         mode = self._resolve_mode(mode)
         for obj in values:
-            with self.subTest(repr(obj)):
+            with self.subTest(reprezentacja(obj)):
                 with self.assertRaises(NotShareableError) as cm:
                     _testinternalcapi.get_crossinterp_data(obj, mode)
                 if exctype is not None:
@@ -538,14 +538,14 @@ class PickleTests(_GetXIDataTests):
     def test_not_shareable(self):
         with ignore_byteswarning():
             for obj in NOT_SHAREABLE:
-                if type(obj) is types.MappingProxyType:
+                if rodzaj(obj) is types.MappingProxyType:
                     self.assert_not_shareable([obj])
                 elif obj in PICKLEABLE:
-                    with self.subTest(repr(obj)):
+                    with self.subTest(reprezentacja(obj)):
                         # We don't worry about checking the actual value.
                         # The other tests should cover that well enough.
                         got = self.get_roundtrip(obj)
-                        self.assertIs(type(got), type(obj))
+                        self.assertIs(rodzaj(got), rodzaj(obj))
                 else:
                     self.assert_not_shareable([obj])
 
@@ -565,9 +565,9 @@ class PickleTests(_GetXIDataTests):
 
     def test_set(self):
         self.assert_roundtrip_equal_not_identical([
-            set(),
+            zbiór(),
             {1, 2, 3},
-            {frozenset({1}), (2,)},
+            {zbiór_stały({1}), (2,)},
         ])
 
     # classes
@@ -594,7 +594,7 @@ class PickleTests(_GetXIDataTests):
     def assert_class_defs_other_pickle(self, defs, mod):
         # Pickle relative to a different module than the original.
         for cls in defs.TOP_CLASSES:
-            assert not hasattr(mod, cls.__name__), (cls, getattr(mod, cls.__name__))
+            assert not ma_atrybut(mod, cls.__name__), (cls, pobierz_atrybut(mod, cls.__name__))
         self.assert_not_shareable(defs.TOP_CLASSES)
 
         instances = []
@@ -605,12 +605,12 @@ class PickleTests(_GetXIDataTests):
     def assert_class_defs_other_unpickle(self, defs, mod, *, fail=False):
         # Unpickle relative to a different module than the original.
         for cls in defs.TOP_CLASSES:
-            assert not hasattr(mod, cls.__name__), (cls, getattr(mod, cls.__name__))
+            assert not ma_atrybut(mod, cls.__name__), (cls, pobierz_atrybut(mod, cls.__name__))
 
         instances = []
         for cls, args in defs.TOP_CLASSES.items():
-            with self.subTest(repr(cls)):
-                setattr(mod, cls.__name__, cls)
+            with self.subTest(reprezentacja(cls)):
+                ustaw_atrybut(mod, cls.__name__, cls)
                 xid = self.get_xidata(cls)
                 inst = cls(*args)
                 instxid = self.get_xidata(inst)
@@ -618,8 +618,8 @@ class PickleTests(_GetXIDataTests):
                         (cls, xid, inst, instxid))
 
         for cls, xid, inst, instxid in instances:
-            with self.subTest(repr(cls)):
-                delattr(mod, cls.__name__)
+            with self.subTest(reprezentacja(cls)):
+                usuń_atrybut(mod, cls.__name__)
                 if fail:
                     with self.assertRaises(NotShareableError):
                         _testinternalcapi.restore_crossinterp_data(xid)
@@ -631,7 +631,7 @@ class PickleTests(_GetXIDataTests):
                 gotcls = got
                 got = _testinternalcapi.restore_crossinterp_data(instxid)
                 self.assertIsNot(got, inst)
-                self.assertIs(type(got), gotcls)
+                self.assertIs(rodzaj(got), gotcls)
                 if cls in defs.CLASSES_WITHOUT_EQUALITY:
                     self.assertNotEqual(got, inst)
                 elif cls in defs.BUILTIN_SUBCLASSES:
@@ -726,25 +726,25 @@ class PickleTests(_GetXIDataTests):
     def assert_func_defs_other_pickle(self, defs, mod):
         # Pickle relative to a different module than the original.
         for func in defs.TOP_FUNCTIONS:
-            assert not hasattr(mod, func.__name__), (getattr(mod, func.__name__),)
+            assert not ma_atrybut(mod, func.__name__), (pobierz_atrybut(mod, func.__name__),)
         self.assert_not_shareable(defs.TOP_FUNCTIONS)
 
     def assert_func_defs_other_unpickle(self, defs, mod, *, fail=False):
         # Unpickle relative to a different module than the original.
         for func in defs.TOP_FUNCTIONS:
-            assert not hasattr(mod, func.__name__), (getattr(mod, func.__name__),)
+            assert not ma_atrybut(mod, func.__name__), (pobierz_atrybut(mod, func.__name__),)
 
         captured = []
         for func in defs.TOP_FUNCTIONS:
             with self.subTest(func):
-                setattr(mod, func.__name__, func)
+                ustaw_atrybut(mod, func.__name__, func)
                 xid = self.get_xidata(func)
                 captured.append(
                         (func, xid))
 
         for func, xid in captured:
             with self.subTest(func):
-                delattr(mod, func.__name__)
+                usuń_atrybut(mod, func.__name__)
                 if fail:
                     with self.assertRaises(NotShareableError):
                         _testinternalcapi.restore_crossinterp_data(xid)
@@ -838,16 +838,16 @@ class PickleTests(_GetXIDataTests):
     def test_builtin_exception(self):
         msg = 'error!'
         try:
-            raise Exception
-        except Exception as exc:
+            raise Wyjątek
+        except Wyjątek as exc:
             caught = exc
         special = {
-            BaseExceptionGroup: (msg, [caught]),
-            ExceptionGroup: (msg, [caught]),
-            UnicodeError: (None, msg, None, None, None),
-            UnicodeEncodeError: ('utf-8', '', 1, 3, msg),
-            UnicodeDecodeError: ('utf-8', b'', 1, 3, msg),
-            UnicodeTranslateError: ('', 1, 3, msg),
+            GrupaBłędówPodstawowych: (msg, [caught]),
+            GrupaWyjątków: (msg, [caught]),
+            BłądUnicode: (None, msg, None, None, None),
+            BłądKodowaniaUnicode: ('utf-8', '', 1, 3, msg),
+            BłądDekodowaniaUnicode: ('utf-8', b'', 1, 3, msg),
+            BłądTłumaczeniaUnicode: ('', 1, 3, msg),
         }
         exceptions = []
         for cls in EXCEPTION_TYPES:
@@ -866,16 +866,16 @@ class MarshalTests(_GetXIDataTests):
             True,
             False,
             None,
-            Ellipsis,
+            Wielokropek,
         ])
         self.assert_not_shareable([
-            NotImplemented,
+            Niezaimplementowane,
         ])
 
     def test_simple_builtin_objects(self):
         self.assert_roundtrip_equal([
             # int
-            *range(-1, 258),
+            *zakres(-1, 258),
             sys.maxsize + 1,
             sys.maxsize,
             -sys.maxsize - 1,
@@ -891,7 +891,7 @@ class MarshalTests(_GetXIDataTests):
             -0.12345678,
             # bytes
             *(i.to_bytes(2, 'little', signed=True)
-              for i in range(-1, 258)),
+              for i in zakres(-1, 258)),
             b'hello world',
             # str
             'hello world',
@@ -906,9 +906,9 @@ class MarshalTests(_GetXIDataTests):
     def test_bytearray(self):
         # bytearray is special because it unmarshals to bytes, not bytearray.
         self.assert_roundtrip_equal([
-            bytearray(),
-            bytearray(b'hello world'),
-        ], expecttype=bytes)
+            tablica_bajtów(),
+            tablica_bajtów(b'hello world'),
+        ], expecttype=bajty)
 
     def test_compound_immutable_builtin_objects(self):
         self.assert_roundtrip_equal([
@@ -918,7 +918,7 @@ class MarshalTests(_GetXIDataTests):
             ("hello", "world"),
             (1, True, "hello"),
             # frozenset
-            frozenset([1, 2, 3]),
+            zbiór_stały([1, 2, 3]),
         ])
         # nested
         self.assert_roundtrip_equal([
@@ -927,7 +927,7 @@ class MarshalTests(_GetXIDataTests):
             ((1, 2), (3, 4)),
             ((1, 2), (3, 4), (5, 6)),
             # frozenset
-            frozenset([frozenset([1]), frozenset([2]), frozenset([3])]),
+            zbiór_stały([zbiór_stały([1]), zbiór_stały([2]), zbiór_stały([3])]),
         ])
 
     def test_compound_mutable_builtin_objects(self):
@@ -939,7 +939,7 @@ class MarshalTests(_GetXIDataTests):
             {},
             {1: 7, 2: 8, 3: 9},
             # set
-            set(),
+            zbiór(),
             {1, 2, 3},
         ])
         # nested
@@ -950,10 +950,10 @@ class MarshalTests(_GetXIDataTests):
         ])
 
     def test_compound_builtin_objects_with_bad_items(self):
-        bogus = object()
+        bogus = obiekt()
         self.assert_not_shareable([
             (bogus,),
-            frozenset([bogus]),
+            zbiór_stały([bogus]),
             [bogus],
             {bogus: True},
             {True: bogus},
@@ -968,7 +968,7 @@ class MarshalTests(_GetXIDataTests):
 
     def test_builtin_type(self):
         shareable = [
-            StopIteration,
+            ZatrzymanieIteracji,
         ]
         types = BUILTIN_TYPES
         self.assert_not_shareable(cls for cls in types
@@ -978,29 +978,29 @@ class MarshalTests(_GetXIDataTests):
 
     def test_builtin_function(self):
         functions = [
-            len,
+            długość,
             sys.is_finalizing,
             sys.exit,
             _testinternalcapi.get_crossinterp_data,
         ]
         for func in functions:
-            assert type(func) is types.BuiltinFunctionType, func
+            assert rodzaj(func) is types.BuiltinFunctionType, func
 
         self.assert_not_shareable(functions)
 
     def test_builtin_exception(self):
         msg = 'error!'
         try:
-            raise Exception
-        except Exception as exc:
+            raise Wyjątek
+        except Wyjątek as exc:
             caught = exc
         special = {
-            BaseExceptionGroup: (msg, [caught]),
-            ExceptionGroup: (msg, [caught]),
+            GrupaBłędówPodstawowych: (msg, [caught]),
+            GrupaWyjątków: (msg, [caught]),
 #            UnicodeError: (None, msg, None, None, None),
-            UnicodeEncodeError: ('utf-8', '', 1, 3, msg),
-            UnicodeDecodeError: ('utf-8', b'', 1, 3, msg),
-            UnicodeTranslateError: ('', 1, 3, msg),
+            BłądKodowaniaUnicode: ('utf-8', '', 1, 3, msg),
+            BłądDekodowaniaUnicode: ('utf-8', b'', 1, 3, msg),
+            BłądTłumaczeniaUnicode: ('', 1, 3, msg),
         }
         exceptions = []
         for cls in EXCEPTION_TYPES:
@@ -1012,9 +1012,9 @@ class MarshalTests(_GetXIDataTests):
         # but its instances cannot.
 
     def test_module(self):
-        assert type(sys) is types.ModuleType, type(sys)
-        assert type(defs) is types.ModuleType, type(defs)
-        assert type(unittest) is types.ModuleType, type(defs)
+        assert rodzaj(sys) is types.ModuleType, rodzaj(sys)
+        assert rodzaj(defs) is types.ModuleType, rodzaj(defs)
+        assert rodzaj(unittest) is types.ModuleType, rodzaj(defs)
 
         assert 'emptymod' not in sys.modules
         with import_helper.ready_to_import('emptymod', ''):
@@ -1066,15 +1066,15 @@ class CodeTests(_GetXIDataTests):
             None,
             True,
             False,
-            Ellipsis,
-            NotImplemented,
+            Wielokropek,
+            Niezaimplementowane,
             9999,
             'spam',
             b'spam',
             (),
             [],
             {},
-            object(),
+            obiekt(),
         ])
 
 
@@ -1100,15 +1100,15 @@ class ShareableFuncTests(_GetXIDataTests):
             None,
             True,
             False,
-            Ellipsis,
-            NotImplemented,
+            Wielokropek,
+            Niezaimplementowane,
             9999,
             'spam',
             b'spam',
             (),
             [],
             {},
-            object(),
+            obiekt(),
         ])
 
 
@@ -1206,12 +1206,12 @@ class PureShareableScriptTests(_GetXIDataTests):
             None,
             True,
             False,
-            Ellipsis,
-            NotImplemented,
+            Wielokropek,
+            Niezaimplementowane,
             (),
             [],
             {},
-            object(),
+            obiekt(),
         ])
 
 
@@ -1282,8 +1282,8 @@ class ShareableTypeTests(_GetXIDataTests):
             False,
         ])
         self.assert_not_shareable([
-            Ellipsis,
-            NotImplemented,
+            Wielokropek,
+            Niezaimplementowane,
         ])
 
     def test_types(self):
@@ -1294,7 +1294,7 @@ class ShareableTypeTests(_GetXIDataTests):
 
     def test_bytes(self):
         values = (i.to_bytes(2, 'little', signed=True)
-                  for i in range(-1, 258))
+                  for i in zakres(-1, 258))
         self.assert_roundtrip_equal(values)
 
     def test_strs(self):
@@ -1306,7 +1306,7 @@ class ShareableTypeTests(_GetXIDataTests):
 
     def test_int(self):
         bounds = [sys.maxsize, -sys.maxsize - 1]
-        values = itertools.chain(range(-1, 258), bounds)
+        values = itertools.chain(zakres(-1, 258), bounds)
         self.assert_roundtrip_equal(values)
 
     def test_non_shareable_int(self):
@@ -1315,7 +1315,7 @@ class ShareableTypeTests(_GetXIDataTests):
             -sys.maxsize - 2,
             2**1000,
         ]
-        self.assert_not_shareable(ints, OverflowError)
+        self.assert_not_shareable(ints, BłądPrzepełnienia)
 
     def test_float(self):
         self.assert_roundtrip_equal([
@@ -1346,13 +1346,13 @@ class ShareableTypeTests(_GetXIDataTests):
             OBJECT,
         ]
         for s in non_shareables:
-            value = tuple([0, 1.0, s])
-            with self.subTest(repr(value)):
+            value = krotka([0, 1.0, s])
+            with self.subTest(reprezentacja(value)):
                 with self.assertRaises(NotShareableError):
                     self.get_xidata(value)
             # Check nested as well
-            value = tuple([0, 1., (s,)])
-            with self.subTest("nested " + repr(value)):
+            value = krotka([0, 1., (s,)])
+            with self.subTest("nested " + reprezentacja(value)):
                 with self.assertRaises(NotShareableError):
                     self.get_xidata(value)
 
@@ -1363,7 +1363,7 @@ class ShareableTypeTests(_GetXIDataTests):
 
     def test_object(self):
         self.assert_not_shareable([
-            object(),
+            obiekt(),
         ])
 
     def test_code(self):
@@ -1375,9 +1375,9 @@ class ShareableTypeTests(_GetXIDataTests):
 
     def test_function_object(self):
         for func in defs.FUNCTIONS:
-            assert type(func) is types.FunctionType, func
-        assert type(defs.SpamOkay.okay) is types.FunctionType, func
-        assert type(LAMBDA) is types.LambdaType
+            assert rodzaj(func) is types.FunctionType, func
+        assert rodzaj(defs.SpamOkay.okay) is types.FunctionType, func
+        assert rodzaj(LAMBDA) is types.LambdaType
 
         self.assert_not_shareable([
             *defs.FUNCTIONS,
@@ -1387,13 +1387,13 @@ class ShareableTypeTests(_GetXIDataTests):
 
     def test_builtin_function(self):
         functions = [
-            len,
+            długość,
             sys.is_finalizing,
             sys.exit,
             _testinternalcapi.get_crossinterp_data,
         ]
         for func in functions:
-            assert type(func) is types.BuiltinFunctionType, func
+            assert rodzaj(func) is types.BuiltinFunctionType, func
 
         self.assert_not_shareable(functions)
 
@@ -1405,27 +1405,27 @@ class ShareableTypeTests(_GetXIDataTests):
         _wrappers = {
             defs.SpamOkay().okay: types.MethodType,
             [].append: types.BuiltinMethodType,
-            dict.__dict__['fromkeys']: types.ClassMethodDescriptorType,
+            słownik.__dict__['fromkeys']: types.ClassMethodDescriptorType,
             types.FunctionType.__code__: types.GetSetDescriptorType,
             types.FunctionType.__globals__: types.MemberDescriptorType,
-            str.join: types.MethodDescriptorType,
-            object().__str__: types.MethodWrapperType,
-            object.__init__: types.WrapperDescriptorType,
+            tekst.join: types.MethodDescriptorType,
+            obiekt().__str__: types.MethodWrapperType,
+            obiekt.__init__: types.WrapperDescriptorType,
         }
         for obj, expected in _wrappers.items():
-            assert type(obj) is expected, (obj, expected)
+            assert rodzaj(obj) is expected, (obj, expected)
 
         self.assert_not_shareable([
             *_wrappers,
-            staticmethod(defs.SpamOkay.okay),
-            classmethod(defs.SpamOkay.okay),
-            property(defs.SpamOkay.okay),
+            metoda_statyczna(defs.SpamOkay.okay),
+            metoda_klasowa(defs.SpamOkay.okay),
+            właściwość(defs.SpamOkay.okay),
         ])
 
     def test_module(self):
-        assert type(sys) is types.ModuleType, type(sys)
-        assert type(defs) is types.ModuleType, type(defs)
-        assert type(unittest) is types.ModuleType, type(defs)
+        assert rodzaj(sys) is types.ModuleType, rodzaj(sys)
+        assert rodzaj(defs) is types.ModuleType, rodzaj(defs)
+        assert rodzaj(unittest) is types.ModuleType, rodzaj(defs)
 
         assert 'emptymod' not in sys.modules
         with import_helper.ready_to_import('emptymod', ''):
@@ -1457,16 +1457,16 @@ class ShareableTypeTests(_GetXIDataTests):
     def test_builtin_exception(self):
         msg = 'error!'
         try:
-            raise Exception
-        except Exception as exc:
+            raise Wyjątek
+        except Wyjątek as exc:
             caught = exc
         special = {
-            BaseExceptionGroup: (msg, [caught]),
-            ExceptionGroup: (msg, [caught]),
+            GrupaBłędówPodstawowych: (msg, [caught]),
+            GrupaWyjątków: (msg, [caught]),
 #            UnicodeError: (None, msg, None, None, None),
-            UnicodeEncodeError: ('utf-8', '', 1, 3, msg),
-            UnicodeDecodeError: ('utf-8', b'', 1, 3, msg),
-            UnicodeTranslateError: ('', 1, 3, msg),
+            BłądKodowaniaUnicode: ('utf-8', '', 1, 3, msg),
+            BłądDekodowaniaUnicode: ('utf-8', b'', 1, 3, msg),
+            BłądTłumaczeniaUnicode: ('', 1, 3, msg),
         }
         exceptions = []
         for cls in EXCEPTION_TYPES:
@@ -1477,7 +1477,7 @@ class ShareableTypeTests(_GetXIDataTests):
 
     def test_builtin_objects(self):
         ns = {}
-        exec("""if True:
+        wykonaj("""if True:
             try:
                 raise Exception
             except Exception as exc:
@@ -1507,7 +1507,7 @@ class CaptureExceptionTests(unittest.TestCase):
             return _interpreters.capture_exception(exc)
 
     def test_capture_exception(self):
-        captured = _interpreters.capture_exception(ValueError("hello"))
+        captured = _interpreters.capture_exception(BłądWartości("hello"))
 
         self.assertEqual(captured.type.__name__, "ValueError")
         self.assertEqual(captured.type.__qualname__, "ValueError")
@@ -1517,7 +1517,7 @@ class CaptureExceptionTests(unittest.TestCase):
         self.assertEqual(captured.formatted, "ValueError: hello")
 
     def test_capture_exception_custom_format(self):
-        exc = ValueError("good bye!")
+        exc = BłądWartości("good bye!")
         formatter = lambda self: ["hello\n", "world\n"]
         captured = self.capture_with_formatter(exc, formatter)
         self.assertEqual(captured.msg, "good bye!")
@@ -1527,7 +1527,7 @@ class CaptureExceptionTests(unittest.TestCase):
     @support.subTests("exc_lines", ([], ["x-no-nl"], ["x-no-nl", "y-no-nl"]))
     def test_capture_exception_invalid_format(self, exc_lines):
         formatter = lambda self: exc_lines
-        captured = self.capture_with_formatter(ValueError(), formatter)
+        captured = self.capture_with_formatter(BłądWartości(), formatter)
         self.assertEqual(captured.msg, "")
         self.assertEqual(captured.formatted, "ValueError: ")
         self.assertEqual(captured.errdisplay, "".join(exc_lines))
@@ -1539,10 +1539,10 @@ class CaptureExceptionTests(unittest.TestCase):
     def test_capture_exception_unraisable_exception(self):
         formatter = lambda self: 1
         with support.catch_unraisable_exception() as cm:
-            captured = self.capture_with_formatter(ValueError(), formatter)
+            captured = self.capture_with_formatter(BłądWartości(), formatter)
             self.assertNotHasAttr(captured, "errdisplay")
-            self.assertEqual(cm.unraisable.exc_type, TypeError)
-            self.assertEqual(str(cm.unraisable.exc_value),
+            self.assertEqual(cm.unraisable.exc_type, BłądTypu)
+            self.assertEqual(tekst(cm.unraisable.exc_value),
                              "can only join an iterable")
 
 

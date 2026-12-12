@@ -20,23 +20,23 @@ if TYPE_CHECKING:
 def safe_getattr(obj, name):
     # Mirror rlcompleter's safeguards so completion does not
     # call properties or reify lazy module attributes.
-    if isinstance(getattr(type(obj), name, None), property):
+    if jest_instancją(pobierz_atrybut(rodzaj(obj), name, None), właściwość):
         return None
-    if (isinstance(obj, types.ModuleType)
-        and isinstance(obj.__dict__.get(name), types.LazyImportType)
+    if (jest_instancją(obj, types.ModuleType)
+        and jest_instancją(obj.__dict__.get(name), types.LazyImportType)
     ):
         return obj.__dict__.get(name)
-    return getattr(obj, name, None)
+    return pobierz_atrybut(obj, name, None)
 
 
-def colorize_matches(names: list[str], values: list[Any], theme: Theme) -> list[str]:
+def colorize_matches(names: lista[tekst], values: lista[Any], theme: Theme) -> lista[tekst]:
     return [
         _color_for_obj(name, obj, theme)
-        for name, obj in zip(names, values)
+        for name, obj in spakuj(names, values)
     ]
 
-def _color_for_obj(name: str, value: Any, theme: Theme) -> str:
-    t = type(value)
+def _color_for_obj(name: tekst, value: Any, theme: Theme) -> tekst:
+    t = rodzaj(value)
     color = _color_by_type(t, theme)
     return f"{color}{name}{ANSIColors.RESET}"
 
@@ -47,7 +47,7 @@ def _color_by_type(t, theme):
     # because if we want _colorize.FancyCompleter to be "dataclassable"
     # our keys need to be valid identifiers.
     typename = typename.replace('-', '_').replace('.', '_')
-    return getattr(theme.fancycompleter, typename, ANSIColors.RESET)
+    return pobierz_atrybut(theme.fancycompleter, typename, ANSIColors.RESET)
 
 
 class Completer(rlcompleter.Completer):
@@ -118,8 +118,8 @@ class Completer(rlcompleter.Completer):
                 values.append(None)
             else:
                 try:
-                    values.append(eval(name, self.namespace))
-                except Exception:
+                    values.append(oblicz(name, self.namespace))
+                except Wyjątek:
                     values.append(None)
         if self.use_colors and names:
             return self.colorize_matches(names, values)
@@ -128,13 +128,13 @@ class Completer(rlcompleter.Completer):
     def attr_matches(self, text):
         try:
             expr, attr, names, values = self._attr_matches(text)
-        except ValueError:
+        except BłądWartości:
             return []
 
         if not names:
             return []
 
-        if len(names) == 1:
+        if długość(names) == 1:
             # No coloring: when returning a single completion, readline
             # inserts it directly into the prompt, so ANSI codes would
             # appear as literal characters.
@@ -154,19 +154,19 @@ class Completer(rlcompleter.Completer):
         if '(' in expr or ')' in expr:  # don't call functions
             return expr, attr, [], []
         try:
-            thisobject = eval(expr, self.namespace)
-        except Exception:
+            thisobject = oblicz(expr, self.namespace)
+        except Wyjątek:
             return expr, attr, [], []
 
         # get the content of the object, except __builtins__
-        words = set(dir(thisobject)) - {'__builtins__'}
+        words = zbiór(spis_atrybutów(thisobject)) - {'__builtins__'}
 
-        if hasattr(thisobject, '__class__'):
+        if ma_atrybut(thisobject, '__class__'):
             words.add('__class__')
             words.update(rlcompleter.get_class_members(thisobject.__class__))
         names = []
         values = []
-        n = len(attr)
+        n = długość(attr)
         if attr == '':
             noprefix = '_'
         elif attr == '_':
@@ -178,7 +178,7 @@ class Completer(rlcompleter.Completer):
         # alphabetical order. It's easier to do it now, else we would need to
         # sort 'names' later but make sure that 'values' in kept in sync,
         # which is annoying.
-        words = sorted(words)
+        words = posortuj(words)
         while True:
             for word in words:
                 if (
@@ -205,9 +205,9 @@ def commonprefix(names):
     """Return the common prefix of all 'names'"""
     if not names:
         return ''
-    s1 = min(names)
-    s2 = max(names)
-    for i, c in enumerate(s1):
+    s1 = minimum(names)
+    s2 = maksimum(names)
+    for i, c in wylicz(s1):
         if c != s2[i]:
             return s1[:i]
     return s1

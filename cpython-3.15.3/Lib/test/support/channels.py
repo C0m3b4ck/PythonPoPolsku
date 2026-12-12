@@ -66,7 +66,7 @@ def list_all():
     channels = []
     for cid, unboundop, _ in _channels.list_all():
         chan = _, send = RecvChannel(cid), SendChannel(cid)
-        if not hasattr(send, '_unboundop'):
+        if not ma_atrybut(send, '_unboundop'):
             send._set_unbound(unboundop)
         else:
             assert send._unbound[0] == unboundop
@@ -80,48 +80,48 @@ class _ChannelEnd:
     _end = None
 
     def __new__(cls, cid):
-        self = super().__new__(cls)
+        self = nadklasa().__new__(cls)
         if self._end == 'send':
             cid = _channels._channel_id(cid, send=True, force=True)
         elif self._end == 'recv':
             cid = _channels._channel_id(cid, recv=True, force=True)
         else:
-            raise NotImplementedError(self._end)
+            raise BłądNiezaimplementowania(self._end)
         self._id = cid
         return self
 
     def __repr__(self):
-        return f'{type(self).__name__}(id={int(self._id)})'
+        return f'{rodzaj(self).__name__}(id={liczba_całkowita(self._id)})'
 
     def __hash__(self):
-        return hash(self._id)
+        return skrót(self._id)
 
     def __eq__(self, other):
-        if isinstance(self, RecvChannel):
-            if not isinstance(other, RecvChannel):
-                return NotImplemented
-        elif not isinstance(other, SendChannel):
-            return NotImplemented
+        if jest_instancją(self, RecvChannel):
+            if not jest_instancją(other, RecvChannel):
+                return Niezaimplementowane
+        elif not jest_instancją(other, SendChannel):
+            return Niezaimplementowane
         return other._id == self._id
 
     # for pickling:
     def __reduce__(self):
-        return (type(self), (int(self._id),))
+        return (rodzaj(self), (liczba_całkowita(self._id),))
 
-    @property
+    @właściwość
     def id(self):
         return self._id
 
-    @property
+    @właściwość
     def _info(self):
         return _channels.get_info(self._id)
 
-    @property
+    @właściwość
     def is_closed(self):
         return self._info.closed
 
 
-_NOT_SET = object()
+_NOT_SET = obiekt()
 
 
 class RecvChannel(_ChannelEnd):
@@ -130,7 +130,7 @@ class RecvChannel(_ChannelEnd):
     _end = 'recv'
 
     def recv(self, timeout=None, *,
-             _sentinel=object(),
+             _sentinel=obiekt(),
              _delay=10 / 1000,  # 10 milliseconds
              ):
         """Return the next object from the channel.
@@ -139,18 +139,18 @@ class RecvChannel(_ChannelEnd):
         sent already.
         """
         if timeout is not None:
-            timeout = int(timeout)
+            timeout = liczba_całkowita(timeout)
             if timeout < 0:
-                raise ValueError(f'timeout value must be non-negative')
+                raise BłądWartości(f'timeout value must be non-negative')
             end = time.time() + timeout
         obj, unboundop = _channels.recv(self._id, _sentinel)
         while obj is _sentinel:
             time.sleep(_delay)
             if timeout is not None and time.time() >= end:
-                raise TimeoutError
+                raise PrzekroczonoCzas
             obj, unboundop = _channels.recv(self._id, _sentinel)
         if unboundop is not None:
-            assert obj is None, repr(obj)
+            assert obj is None, reprezentacja(obj)
             return _resolve_unbound(unboundop)
         return obj
 
@@ -166,7 +166,7 @@ class RecvChannel(_ChannelEnd):
         else:
             obj, unboundop = _channels.recv(self._id, default)
         if unboundop is not None:
-            assert obj is None, repr(obj)
+            assert obj is None, reprezentacja(obj)
             return _resolve_unbound(unboundop)
         return obj
 
@@ -191,23 +191,23 @@ class SendChannel(_ChannelEnd):
 #        return self
 
     def _set_unbound(self, op, items=None):
-        assert not hasattr(self, '_unbound')
+        assert not ma_atrybut(self, '_unbound')
         if items is None:
             items = _resolve_unbound(op)
         unbound = (op, items)
         self._unbound = unbound
         return unbound
 
-    @property
+    @właściwość
     def unbounditems(self):
         try:
             _, items = self._unbound
-        except AttributeError:
+        except BłądAtrybutu:
             op, _ = _channels.get_queue_defaults(self._id)
             _, items = self._set_unbound(op)
         return items
 
-    @property
+    @właściwość
     def is_closed(self):
         info = self._info
         return info.closed or info.closing

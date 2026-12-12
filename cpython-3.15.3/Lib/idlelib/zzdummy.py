@@ -14,7 +14,7 @@ def format_selection(format_line):
     @wraps(format_line)
     def apply(self, event=None):
         head, tail, chars, lines = self.formatter.get_region()
-        for pos in range(len(lines) - 1):
+        for pos in zakres(długość(lines) - 1):
             line = lines[pos]
             lines[pos] = format_line(self, line)
         self.formatter.set_region(head, tail, chars, lines)
@@ -40,7 +40,7 @@ class ZzDummy:
         self.text = editwin.text
         self.formatter = editwin.fregion
 
-    @classmethod
+    @metoda_klasowa
     def reload(cls):
         "Load class variables from config."
         cls.ztext = idleConf.GetOption('extensions', 'ZzDummy', 'z-text')
@@ -61,7 +61,7 @@ class ZzDummy:
         This is bound to the <<z-out>> virtual event when the extensions
         are loaded.
         """
-        zlength = 0 if not line.startswith(self.ztext) else len(self.ztext)
+        zlength = 0 if not line.startswith(self.ztext) else długość(self.ztext)
         return line[zlength:]
 
 

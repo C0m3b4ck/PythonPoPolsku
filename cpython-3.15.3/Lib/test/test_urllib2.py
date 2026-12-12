@@ -47,7 +47,7 @@ class TrivialTests(unittest.TestCase):
         # Verify which names are exposed
         for module in 'request', 'response', 'parse', 'error', 'robotparser':
             context = {}
-            exec('from urllib.%s import *' % module, context)
+            wykonaj('from urllib.%s import *' % module, context)
             del context['__builtins__']
             for k, v in context.items():
                 self.assertEqual(v.__module__, 'urllib.%s' % module,
@@ -60,7 +60,7 @@ class TrivialTests(unittest.TestCase):
         # clear _opener global variable
         self.addCleanup(urllib.request.urlcleanup)
 
-        self.assertRaises(ValueError, urllib.request.urlopen, 'bogus url')
+        self.assertRaises(BłądWartości, urllib.request.urlopen, 'bogus url')
 
         # XXX Name hacking to get this to work on Windows.
         fname = os.path.abspath(urllib.request.__file__).replace(os.sep, '/')
@@ -86,7 +86,7 @@ class TrivialTests(unittest.TestCase):
 
     def test_URLError_reasonstr(self):
         err = urllib.error.URLError('reason')
-        self.assertIn(err.reason, str(err))
+        self.assertIn(err.reason, tekst(err))
 
 
 class RequestHdrsTests(unittest.TestCase):
@@ -133,7 +133,7 @@ class RequestHdrsTests(unittest.TestCase):
         self.assertEqual(req.header_items(), [('Spam-eggs', 'blah')])
 
         req.add_header("Foo-Bar", "baz")
-        self.assertEqual(sorted(req.header_items()),
+        self.assertEqual(posortuj(req.header_items()),
                          [('Foo-bar', 'baz'), ('Spam-eggs', 'blah')])
         self.assertFalse(req.has_header("Not-there"))
         self.assertIsNone(req.get_header("Not-there"))
@@ -341,9 +341,9 @@ class MockFile:
         pass
 
 
-class MockHeaders(dict):
+class MockHeaders(słownik):
     def getheaders(self, name):
-        return list(self.values())
+        return lista(self.values())
 
 
 class MockResponse(io.StringIO):
@@ -430,7 +430,7 @@ class MockHTTPClass:
             self.data = body
         self.encode_chunked = encode_chunked
         if self.raise_on_endheaders:
-            raise OSError()
+            raise BłądSystemuOperacyjnego()
 
     def getresponse(self):
         return MockHTTPResponse(MockFile(), {}, 200, "OK")
@@ -449,12 +449,12 @@ class MockHandler:
 
     def _define_methods(self, methods):
         for spec in methods:
-            if len(spec) == 2:
+            if długość(spec) == 2:
                 name, action = spec
             else:
                 name, action = spec, None
             meth = FakeMethod(name, action, self.handle)
-            setattr(self.__class__, name, meth)
+            ustaw_atrybut(self.__class__, name, meth)
 
     def handle(self, fn_name, action, *args, **kwds):
         self.parent.calls.append((self, fn_name, args, kwds))
@@ -470,8 +470,8 @@ class MockHandler:
         elif action.startswith("error"):
             code = action[action.rfind(" ")+1:]
             try:
-                code = int(code)
-            except ValueError:
+                code = liczba_całkowita(code)
+            except BłądWartości:
                 pass
             res = MockResponse(200, "OK", {}, "")
             return self.parent.error("http", args[0], res, code, "", {})
@@ -487,7 +487,7 @@ class MockHandler:
         self.parent.calls = []
 
     def __lt__(self, other):
-        if not hasattr(other, "handler_order"):
+        if not ma_atrybut(other, "handler_order"):
             # No handler_order, leave in original order.  Yuck.
             return True
         return self.handler_order < other.handler_order
@@ -538,7 +538,7 @@ class MockHTTPHandler(urllib.request.HTTPHandler):
     # Very simple mock HTTP handler with no special behavior other than using a mock HTTP connection
 
     def __init__(self, debuglevel=None):
-        super(MockHTTPHandler, self).__init__(debuglevel=debuglevel)
+        nadklasa(MockHTTPHandler, self).__init__(debuglevel=debuglevel)
         self.httpconn = MockHTTPClass()
 
     def http_open(self, req):
@@ -573,13 +573,13 @@ class MockHTTPHandlerRedirect(urllib.request.BaseHandler):
             return MockResponse(200, "OK", msg, "", req.get_full_url())
 
 
-if hasattr(http.client, 'HTTPSConnection'):
+if ma_atrybut(http.client, 'HTTPSConnection'):
     class MockHTTPSHandler(urllib.request.HTTPSHandler):
         # Useful for testing the Proxy-Authorization request by verifying the
         # properties of httpcon
 
         def __init__(self, debuglevel=None, context=None, check_hostname=None):
-            super(MockHTTPSHandler, self).__init__(debuglevel, context, check_hostname)
+            nadklasa(MockHTTPSHandler, self).__init__(debuglevel, context, check_hostname)
             self.httpconn = MockHTTPClass()
 
         def https_open(self, req):
@@ -621,9 +621,9 @@ class MockPasswordManager:
 class OpenerDirectorTests(unittest.TestCase):
 
     def test_add_non_handler(self):
-        class NonHandler(object):
+        class NonHandler(obiekt):
             pass
-        self.assertRaises(TypeError,
+        self.assertRaises(BłądTypu,
                           OpenerDirector().add_handler, NonHandler())
 
     def test_no_protocol_methods(self):
@@ -640,8 +640,8 @@ class OpenerDirectorTests(unittest.TestCase):
 
         add_ordered_mock_handlers(o, meth_spec)
 
-        self.assertEqual(len(o.handle_open), 0)
-        self.assertEqual(len(o.handle_error), 0)
+        self.assertEqual(długość(o.handle_open), 0)
+        self.assertEqual(długość(o.handle_error), 0)
 
     def test_badly_named_methods(self):
         # test work-around for three methods that accidentally follow the
@@ -685,7 +685,7 @@ class OpenerDirectorTests(unittest.TestCase):
         # value.
         self.assertEqual(r, handlers[2])
         calls = [(handlers[0], "http_open"), (handlers[2], "http_open")]
-        for expected, got in zip(calls, o.calls):
+        for expected, got in spakuj(calls, o.calls):
             handler, name, args, kwds = got
             self.assertEqual((handler, name), expected)
             self.assertEqual(args, (req,))
@@ -735,11 +735,11 @@ class OpenerDirectorTests(unittest.TestCase):
         handlers = add_ordered_mock_handlers(o, meth_spec)
         req = Request("http://example.com/")
         o.open(req)
-        assert len(o.calls) == 2
+        assert długość(o.calls) == 2
         calls = [(handlers[0], "http_open", (req,)),
                  (handlers[2], "http_error_302",
                   (req, support.ALWAYS_EQ, 302, "", {}))]
-        for expected, got in zip(calls, o.calls):
+        for expected, got in spakuj(calls, o.calls):
             handler, method_name, args = expected
             self.assertEqual((handler, method_name), got[:2])
             self.assertEqual(args, got[2])
@@ -763,16 +763,16 @@ class OpenerDirectorTests(unittest.TestCase):
             (handlers[0], "http_request"), (handlers[1], "http_request"),
             (handlers[0], "http_response"), (handlers[1], "http_response")]
 
-        for i, (handler, name, args, kwds) in enumerate(o.calls):
+        for i, (handler, name, args, kwds) in wylicz(o.calls):
             if i < 2:
                 # *_request
                 self.assertEqual((handler, name), calls[i])
-                self.assertEqual(len(args), 1)
+                self.assertEqual(długość(args), 1)
                 self.assertIsInstance(args[0], Request)
             else:
                 # *_response
                 self.assertEqual((handler, name), calls[i])
-                self.assertEqual(len(args), 2)
+                self.assertEqual(długość(args), 2)
                 self.assertIsInstance(args[0], Request)
                 # response from opener.open is None, because there's no
                 # handler that defines http_open to handle it
@@ -789,7 +789,7 @@ class HandlerTests(unittest.TestCase):
 
             def retrfile(self, filename, filetype):
                 self.filename, self.filetype = filename, filetype
-                return io.StringIO(self.data), len(self.data)
+                return io.StringIO(self.data), długość(self.data)
 
             def close(self):
                 pass
@@ -843,7 +843,7 @@ class HandlerTests(unittest.TestCase):
             self.assertEqual(h.ftpwrapper.filetype, type_)
             headers = r.info()
             self.assertEqual(headers.get("Content-type"), mimetype)
-            self.assertEqual(int(headers["Content-length"]), len(data))
+            self.assertEqual(liczba_całkowita(headers["Content-length"]), długość(data))
             r.close()
 
     @support.requires_resource("network")
@@ -892,7 +892,7 @@ class HandlerTests(unittest.TestCase):
             urls.append(parsed._replace(netloc=localaddr).geturl())
 
         for url in urls:
-            f = open(TESTFN, "wb")
+            f = otwórz(TESTFN, "wb")
             try:
                 try:
                     f.write(towrite)
@@ -926,7 +926,7 @@ class HandlerTests(unittest.TestCase):
             (os.getcwd(), TESTFN),
             ]:
             try:
-                f = open(TESTFN, "wb")
+                f = otwórz(TESTFN, "wb")
                 try:
                     f.write(towrite)
                 finally:
@@ -999,7 +999,7 @@ class HandlerTests(unittest.TestCase):
 
         # Check for TypeError on POST data which is str.
         req = Request("http://example.com/","badpost")
-        self.assertRaises(TypeError, h.do_request_, req)
+        self.assertRaises(BłądTypu, h.do_request_, req)
 
         # check adding of standard headers
         o.addheaders = [("Spam", "eggs")]
@@ -1052,11 +1052,11 @@ class HandlerTests(unittest.TestCase):
             http = MockHTTPClass()
             h.do_open(http, req)
 
-            sent_headers = dict(http.req_headers)
+            sent_headers = słownik(http.req_headers)
             self.assertEqual(sent_headers[key], regular)
             # key is capitalized by add_header() and add_unredirected_header() calls
             self.assertEqual(req.get_header(key.capitalize()), regular)
-            self.assertEqual(dict(req.header_items())[key.capitalize()], regular)
+            self.assertEqual(słownik(req.header_items())[key.capitalize()], regular)
 
     def test_http_body_file(self):
         # A regular file - chunked encoding is used unless Content Length is
@@ -1070,17 +1070,17 @@ class HandlerTests(unittest.TestCase):
         file_obj.close()
         self.addCleanup(os.unlink, file_path)
 
-        with open(file_path, "rb") as f:
+        with otwórz(file_path, "rb") as f:
             req = Request("http://example.com/", f, {})
             newreq = h.do_request_(req)
             te = newreq.get_header('Transfer-encoding')
             self.assertEqual(te, "chunked")
             self.assertFalse(newreq.has_header('Content-length'))
 
-        with open(file_path, "rb") as f:
+        with otwórz(file_path, "rb") as f:
             req = Request("http://example.com/", f, {"Content-Length": 30})
             newreq = h.do_request_(req)
-            self.assertEqual(int(newreq.get_header('Content-length')), 30)
+            self.assertEqual(liczba_całkowita(newreq.get_header('Content-length')), 30)
             self.assertFalse(newreq.has_header("Transfer-encoding"))
 
     def test_http_body_fileobj(self):
@@ -1101,7 +1101,7 @@ class HandlerTests(unittest.TestCase):
         headers = {"Content-Length": 30}
         req = Request("http://example.com/", file_obj, headers)
         newreq = h.do_request_(req)
-        self.assertEqual(int(newreq.get_header('Content-length')), 30)
+        self.assertEqual(liczba_całkowita(newreq.get_header('Content-length')), 30)
         self.assertFalse(newreq.has_header("Transfer-encoding"))
 
         file_obj.close()
@@ -1126,7 +1126,7 @@ class HandlerTests(unittest.TestCase):
                     self.assertEqual(newreq.get_header('Transfer-encoding'),
                                      'chunked')
                 else:
-                    self.assertEqual(int(newreq.get_header('Content-length')),
+                    self.assertEqual(liczba_całkowita(newreq.get_header('Content-length')),
                                      30)
 
     def test_http_body_iterable(self):
@@ -1147,7 +1147,7 @@ class HandlerTests(unittest.TestCase):
                 self.assertEqual(newreq.get_header('Transfer-encoding'),
                                  'chunked')
             else:
-                self.assertEqual(int(newreq.get_header('Content-length')), 11)
+                self.assertEqual(liczba_całkowita(newreq.get_header('Content-length')), 11)
 
     def test_http_body_empty_seq(self):
         # Zero-length iterable body should be treated like any other iterable
@@ -1168,7 +1168,7 @@ class HandlerTests(unittest.TestCase):
         for headers in {}, {"Content-Length": 16}:
             req = Request("http://example.com/", iterable_array, headers)
             newreq = h.do_request_(req)
-            self.assertEqual(int(newreq.get_header('Content-length')),16)
+            self.assertEqual(liczba_całkowita(newreq.get_header('Content-length')),16)
 
     def test_http_handler_global_debuglevel(self):
         with mock.patch.object(http.client.HTTPConnection, 'debuglevel', 6):
@@ -1185,7 +1185,7 @@ class HandlerTests(unittest.TestCase):
         o.open("http://www.example.com")
         self.assertEqual(h._debuglevel, 5)
 
-    @unittest.skipUnless(hasattr(http.client, 'HTTPSConnection'), 'HTTPSConnection required for HTTPS tests.')
+    @unittest.skipUnless(ma_atrybut(http.client, 'HTTPSConnection'), 'HTTPSConnection required for HTTPS tests.')
     def test_https_handler_global_debuglevel(self):
         with mock.patch.object(http.client.HTTPSConnection, 'debuglevel', 7):
             o = OpenerDirector()
@@ -1194,7 +1194,7 @@ class HandlerTests(unittest.TestCase):
             o.open("https://www.example.com")
             self.assertEqual(h._debuglevel, 7)
 
-    @unittest.skipUnless(hasattr(http.client, 'HTTPSConnection'), 'HTTPSConnection required for HTTPS tests.')
+    @unittest.skipUnless(ma_atrybut(http.client, 'HTTPSConnection'), 'HTTPSConnection required for HTTPS tests.')
     def test_https_handler_local_debuglevel(self):
         o = OpenerDirector()
         h = MockHTTPSHandler(debuglevel=4)
@@ -1329,12 +1329,12 @@ class HandlerTests(unittest.TestCase):
         # ordinary redirect behaviour
         for code in 301, 302, 303, 307, 308:
             for data in None, "blah\nblah\n":
-                method = getattr(h, "http_error_%s" % code)
+                method = pobierz_atrybut(h, "http_error_%s" % code)
                 req = Request(from_url, data)
                 req.timeout = socket._GLOBAL_DEFAULT_TIMEOUT
                 req.add_header("Nonsense", "viking=withhold")
                 if data is not None:
-                    req.add_header("Content-Length", str(len(data)))
+                    req.add_header("Content-Length", tekst(długość(data)))
                 req.add_unredirected_header("Spam", "spam")
                 try:
                     method(req, MockFile(), code, "Blah",
@@ -1347,7 +1347,7 @@ class HandlerTests(unittest.TestCase):
                 self.assertEqual(o.req.get_full_url(), to_url)
                 try:
                     self.assertEqual(o.req.get_method(), "GET")
-                except AttributeError:
+                except BłądAtrybutu:
                     self.assertFalse(o.req.data)
 
                 # now it's a GET, there should not be headers regarding content
@@ -1474,10 +1474,10 @@ class HandlerTests(unittest.TestCase):
         real_class = http.client.HTTPConnection
         response1 = b"HTTP/1.1 302 Found\r\nLocation: ?query\r\n\r\n"
         http.client.HTTPConnection = test_urllib.fakehttp(response1)
-        self.addCleanup(setattr, http.client, "HTTPConnection", real_class)
-        urls = iter(("/path", "/path?query"))
+        self.addCleanup(ustaw_atrybut, http.client, "HTTPConnection", real_class)
+        urls = iterator(("/path", "/path?query"))
         def request(conn, method, url, *pos, **kw):
-            self.assertEqual(url, next(urls))
+            self.assertEqual(url, następny(urls))
             real_class.request(conn, method, url, *pos, **kw)
             # Change response for subsequent connection
             conn.__class__.fakedata = b"HTTP/1.1 200 OK\r\n\r\nHello!"
@@ -1510,7 +1510,7 @@ class HandlerTests(unittest.TestCase):
             (b'/?p\xC3\xA5-dansk', b'/?p%C3%A5-dansk'),
         )
         for [location, result] in tests:
-            with self.subTest(repr(location)):
+            with self.subTest(reprezentacja(location)):
                 handler.connection = test_urllib.fakehttp(
                     b'HTTP/1.1 302 Redirect\r\n'
                     b'Location: ' + location + b'\r\n'
@@ -1532,7 +1532,7 @@ class HandlerTests(unittest.TestCase):
 
     def test_proxy(self):
         u = "proxy.example.com:3128"
-        for d in dict(http=u), dict(HTTP=u):
+        for d in słownik(http=u), słownik(HTTP=u):
             o = OpenerDirector()
             ph = urllib.request.ProxyHandler(d)
             o.add_handler(ph)
@@ -1552,7 +1552,7 @@ class HandlerTests(unittest.TestCase):
         env = self.enterContext(os_helper.EnvironmentVarGuard())
         env['no_proxy'] = 'python.org'
         o = OpenerDirector()
-        ph = urllib.request.ProxyHandler(dict(http="proxy.example.com"))
+        ph = urllib.request.ProxyHandler(słownik(http="proxy.example.com"))
         o.add_handler(ph)
         req = Request("http://www.perl.org/")
         self.assertEqual(req.host, "www.perl.org")
@@ -1567,7 +1567,7 @@ class HandlerTests(unittest.TestCase):
         env = self.enterContext(os_helper.EnvironmentVarGuard())
         env['no_proxy'] = '*'
         o = OpenerDirector()
-        ph = urllib.request.ProxyHandler(dict(http="proxy.example.com"))
+        ph = urllib.request.ProxyHandler(słownik(http="proxy.example.com"))
         o.add_handler(ph)
         req = Request("http://www.python.org")
         self.assertEqual(req.host, "www.python.org")
@@ -1576,7 +1576,7 @@ class HandlerTests(unittest.TestCase):
 
     def test_proxy_https(self):
         o = OpenerDirector()
-        ph = urllib.request.ProxyHandler(dict(https="proxy.example.com:3128"))
+        ph = urllib.request.ProxyHandler(słownik(https="proxy.example.com:3128"))
         o.add_handler(ph)
         meth_spec = [
             [("https_open", "return response")]
@@ -1590,10 +1590,10 @@ class HandlerTests(unittest.TestCase):
         self.assertEqual([(handlers[0], "https_open")],
                          [tup[0:2] for tup in o.calls])
 
-    @unittest.skipUnless(hasattr(http.client, 'HTTPSConnection'), 'HTTPSConnection required for HTTPS tests.')
+    @unittest.skipUnless(ma_atrybut(http.client, 'HTTPSConnection'), 'HTTPSConnection required for HTTPS tests.')
     def test_proxy_https_proxy_authorization(self):
         o = OpenerDirector()
-        ph = urllib.request.ProxyHandler(dict(https='proxy.example.com:3128'))
+        ph = urllib.request.ProxyHandler(słownik(https='proxy.example.com:3128'))
         o.add_handler(ph)
         https_handler = MockHTTPSHandler()
         o.add_handler(https_handler)
@@ -1724,7 +1724,7 @@ class HandlerTests(unittest.TestCase):
 
         # no quote: expect a warning
         with warnings_helper.check_warnings(("Basic Auth Realm was unquoted",
-                                     UserWarning)):
+                                     OstrzeżenieUżytkownika)):
             headers = [f'WWW-Authenticate: Basic realm={realm}']
             self.check_basic_auth(headers, realm)
 
@@ -1741,7 +1741,7 @@ class HandlerTests(unittest.TestCase):
 
     def test_proxy_basic_auth(self):
         opener = OpenerDirector()
-        ph = urllib.request.ProxyHandler(dict(http="proxy.example.com:3128"))
+        ph = urllib.request.ProxyHandler(słownik(http="proxy.example.com:3128"))
         opener.add_handler(ph)
         password_manager = MockPasswordManager()
         auth_handler = urllib.request.ProxyBasicAuthHandler(password_manager)
@@ -1761,7 +1761,7 @@ class HandlerTests(unittest.TestCase):
         # gh-60299: ProxyDigestAuthHandler must look up credentials using
         # the proxy's authority
         opener = OpenerDirector()
-        ph = urllib.request.ProxyHandler(dict(http="proxy.example.com:3128"))
+        ph = urllib.request.ProxyHandler(słownik(http="proxy.example.com:3128"))
         opener.add_handler(ph)
         password_manager = MockPasswordManager()
         digest_handler = urllib.request.ProxyDigestAuthHandler(password_manager)
@@ -1786,7 +1786,7 @@ class HandlerTests(unittest.TestCase):
         self.assertEqual(password_manager.target_realm, realm)
         self.assertEqual(password_manager.target_url, proxy_authority)
 
-        self.assertEqual(len(http_handler.requests), 2)
+        self.assertEqual(długość(http_handler.requests), 2)
         self.assertFalse(
             http_handler.requests[0].has_header("Proxy-authorization"))
         self.assertTrue(
@@ -1799,7 +1799,7 @@ class HandlerTests(unittest.TestCase):
         # The digest-uri of a request sent through an HTTP proxy is the
         # absolute URL, matching the absolute-form request line
         opener = OpenerDirector()
-        ph = urllib.request.ProxyHandler(dict(http="proxy.example.com:3128"))
+        ph = urllib.request.ProxyHandler(słownik(http="proxy.example.com:3128"))
         opener.add_handler(ph)
         password_manager = urllib.request.HTTPPasswordMgr()
         digest_handler = urllib.request.ProxyDigestAuthHandler(password_manager)
@@ -1816,7 +1816,7 @@ class HandlerTests(unittest.TestCase):
                                     "wile", "coyote")
         opener.open(request_url)
 
-        self.assertEqual(len(http_handler.requests), 2)
+        self.assertEqual(długość(http_handler.requests), 2)
         auth = http_handler.requests[1].get_header("Proxy-authorization")
         self.assertIn('uri="%s"' % request_url, auth)
 
@@ -1889,7 +1889,7 @@ class HandlerTests(unittest.TestCase):
                     "victim-user", "victim-secret")
                 opener.open("http://example.com/resource")
 
-                self.assertEqual(len(http_handler.requests), 1)
+                self.assertEqual(długość(http_handler.requests), 1)
                 self.assertFalse(
                     http_handler.requests[0].has_header(
                         "Proxy-authorization"))
@@ -1952,7 +1952,7 @@ class HandlerTests(unittest.TestCase):
             401, 'WWW-Authenticate: Kerberos\r\n\r\n')
         opener.add_handler(digest_auth_handler)
         opener.add_handler(http_handler)
-        self.assertRaises(ValueError, opener.open, "http://www.example.com")
+        self.assertRaises(BłądWartości, opener.open, "http://www.example.com")
 
     def check_digest_auth(self, headers, realm):
         with self.subTest(headers=headers):
@@ -2021,22 +2021,22 @@ class HandlerTests(unittest.TestCase):
 
     def test_digest_auth_parse_challenges(self):
         parse = AbstractDigestAuthHandler()._parse_challenges
-        self.assertEqual(list(parse('')), [])
-        self.assertEqual(list(parse('Digest realm="a"')),
+        self.assertEqual(lista(parse('')), [])
+        self.assertEqual(lista(parse('Digest realm="a"')),
                          [('Digest', 'Digest realm="a"')])
         # Commas and quotes inside a quoted string do not split challenges.
         self.assertEqual(
-            list(parse(r'Digest realm="a, Basic realm=\"b\"", nonce="n", '
+            lista(parse(r'Digest realm="a, Basic realm=\"b\"", nonce="n", '
                        r'Basic realm="c"')),
             [('Digest', r'Digest realm="a, Basic realm=\"b\"", nonce="n"'),
              ('Basic', 'Basic realm="c"')])
         # Whitespace around "=" does not start a new challenge.
         self.assertEqual(
-            list(parse('Digest realm = "a", nonce = "n", Basic realm="b"')),
+            lista(parse('Digest realm = "a", nonce = "n", Basic realm="b"')),
             [('Digest', 'Digest realm = "a", nonce = "n"'),
              ('Basic', 'Basic realm="b"')])
         self.assertEqual(
-            list(parse('Negotiate, Bearer abc==, Digest realm="a",, ')),
+            lista(parse('Negotiate, Bearer abc==, Digest realm="a",, ')),
             [('Negotiate', 'Negotiate'), ('Bearer', 'Bearer abc=='),
              ('Digest', 'Digest realm="a"')])
 
@@ -2054,7 +2054,7 @@ class HandlerTests(unittest.TestCase):
             with self.subTest(headers=headers):
                 opener = OpenerDirector()
                 opener.add_handler(urllib.request.ProxyHandler(
-                    dict(http="proxy.example.com:3128")))
+                    słownik(http="proxy.example.com:3128")))
                 password_manager = MockPasswordManager()
                 auth_handler = urllib.request.ProxyDigestAuthHandler(
                     password_manager)
@@ -2097,7 +2097,7 @@ class HandlerTests(unittest.TestCase):
             401, 'WWW-Authenticate: NTLM\r\n\r\n')
         opener.add_handler(basic_auth_handler)
         opener.add_handler(http_handler)
-        self.assertRaises(ValueError, opener.open, "http://www.example.com")
+        self.assertRaises(BłądWartości, opener.open, "http://www.example.com")
 
     def _test_basic_auth(self, opener, auth_handler, auth_header,
                          realm, http_handler, password_manager,
@@ -2119,9 +2119,9 @@ class HandlerTests(unittest.TestCase):
         self.assertEqual(password_manager.target_url, protected_url)
 
         # expect one request without authorization, then one with
-        self.assertEqual(len(http_handler.requests), 2)
+        self.assertEqual(długość(http_handler.requests), 2)
         self.assertFalse(http_handler.requests[0].has_header(auth_header))
-        userpass = bytes('%s:%s' % (user, password), "ascii")
+        userpass = bajty('%s:%s' % (user, password), "ascii")
         auth_hdr_value = ('Basic ' +
             base64.encodebytes(userpass).strip().decode())
         self.assertEqual(http_handler.requests[1].get_header(auth_header),
@@ -2133,7 +2133,7 @@ class HandlerTests(unittest.TestCase):
         password_manager.user = password_manager.password = None
         http_handler.reset()
         opener.open(request_url)
-        self.assertEqual(len(http_handler.requests), 1)
+        self.assertEqual(długość(http_handler.requests), 1)
         self.assertFalse(http_handler.requests[0].has_header(auth_header))
 
     def test_basic_prior_auth_auto_send(self):
@@ -2246,7 +2246,7 @@ class HandlerTests(unittest.TestCase):
 class MiscTests(unittest.TestCase):
 
     def opener_has_handler(self, opener, handler_class):
-        self.assertTrue(any(h.__class__ == handler_class
+        self.assertTrue(którakolwiek(h.__class__ == handler_class
                             for h in opener.handlers))
 
     def test_build_opener(self):
@@ -2307,15 +2307,15 @@ class MiscTests(unittest.TestCase):
         self.assertHasAttr(err, 'headers')
         self.assertEqual(err.headers, 'Content-Length: 42')
         expected_errmsg = 'HTTP Error %s: %s' % (err.code, err.msg)
-        self.assertEqual(str(err), expected_errmsg)
+        self.assertEqual(tekst(err), expected_errmsg)
         expected_errmsg = '<HTTPError %s: %r>' % (err.code, err.msg)
-        self.assertEqual(repr(err), expected_errmsg)
+        self.assertEqual(reprezentacja(err), expected_errmsg)
         err.close()
 
     def test_gh_98778(self):
         x = urllib.error.HTTPError("url", 405, "METHOD NOT ALLOWED", None, None)
-        self.assertEqual(getattr(x, "__notes__", ()), ())
-        self.assertIsInstance(x.fp.read(), bytes)
+        self.assertEqual(pobierz_atrybut(x, "__notes__", ()), ())
+        self.assertIsInstance(x.fp.read(), bajty)
         x.close()
 
     def test_parse_proxy(self):
@@ -2361,7 +2361,7 @@ class MiscTests(unittest.TestCase):
         for tc, expected in parse_proxy_test_cases:
             self.assertEqual(_parse_proxy(tc), expected)
 
-        self.assertRaises(ValueError, _parse_proxy, 'file:/ftp.example.com'),
+        self.assertRaises(BłądWartości, _parse_proxy, 'file:/ftp.example.com'),
 
 
 class TestDigestAuthAlgorithms(unittest.TestCase):
@@ -2387,10 +2387,10 @@ class TestDigestAuthAlgorithms(unittest.TestCase):
         self.assertEqual(KD("foo", "bar"), "a765a8beaa9d561d4c5cbed29d8f4e30870297fdfa9cb7d6e9848a95fec9f937")
 
     def test_invalid_algorithm(self):
-        with self.assertRaises(ValueError) as exc:
+        with self.assertRaises(BłądWartości) as exc:
             self.handler.get_algorithm_impls('invalid')
         self.assertEqual(
-            str(exc.exception),
+            tekst(exc.exception),
             "Unsupported digest authentication algorithm 'invalid'"
         )
 

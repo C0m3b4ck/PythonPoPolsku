@@ -8,20 +8,20 @@ def encode_json_helper(
 ):
     worker_threads = []
     barrier = Barrier(number_of_threads)
-    for index in range(number_of_threads):
+    for index in zakres(number_of_threads):
         worker_threads.append(
             Thread(target=worker, args=[barrier, data, index])
         )
     for t in worker_threads:
         t.start()
-    for ii in range(number_of_json_encodings):
+    for ii in zakres(number_of_json_encodings):
         json.dumps(data)
     data.clear()
     for t in worker_threads:
         t.join()
 
 
-class MyMapping(dict):
+class MyMapping(słownik):
     def __init__(self):
         self.mapping = []
 
@@ -40,7 +40,7 @@ class TestJsonEncoding(CTest):
             barrier.wait()
             while data:
                 for d in data:
-                    if len(d) > 5:
+                    if długość(d) > 5:
                         d.clear()
                     else:
                         d.append(index)
@@ -54,11 +54,11 @@ class TestJsonEncoding(CTest):
             barrier.wait()
             while data:
                 for d in data:
-                    if len(d) > 5:
+                    if długość(d) > 5:
                         try:
-                            key = list(d)[0]
+                            key = lista(d)[0]
                             d.pop(key)
-                        except (KeyError, IndexError):
+                        except (BłądKlucza, BłądIndeksu):
                             pass
                     else:
                         d[index] = index
@@ -72,7 +72,7 @@ class TestJsonEncoding(CTest):
             barrier.wait()
             while data:
                 for d in data:
-                    if len(d.mapping) > 3:
+                    if długość(d.mapping) > 3:
                         d.mapping.clear()
                     else:
                         d.mapping.append((index, index))

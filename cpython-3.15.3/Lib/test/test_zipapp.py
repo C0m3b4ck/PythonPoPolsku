@@ -28,7 +28,7 @@ class ZipAppTest(unittest.TestCase):
         source.mkdir()
         (source / '__main__.py').touch()
         target = self.tmpdir / 'source.pyz'
-        zipapp.create_archive(str(source), str(target))
+        zipapp.create_archive(tekst(source), tekst(target))
         self.assertTrue(target.is_file())
 
     def test_create_archive_with_pathlib(self):
@@ -49,7 +49,7 @@ class ZipAppTest(unittest.TestCase):
         (source / 'bar').mkdir()
         (source / 'foo' / '__init__.py').touch()
         target = io.BytesIO()
-        zipapp.create_archive(str(source), target)
+        zipapp.create_archive(tekst(source), target)
         target.seek(0)
         with zipfile.ZipFile(target, 'r') as z:
             self.assertIn('foo/', z.namelist())
@@ -65,7 +65,7 @@ class ZipAppTest(unittest.TestCase):
         (source / 'bin' / 'baz').touch()
         (source / '__main__.py').touch()
         target = io.BytesIO()
-        zipapp.create_archive(str(source), target)
+        zipapp.create_archive(tekst(source), target)
         target.seek(0)
         with zipfile.ZipFile(target, 'r') as zf:
             self.assertEqual(zf.namelist(),
@@ -99,7 +99,7 @@ class ZipAppTest(unittest.TestCase):
 
         zipapp.create_archive(source, target)
         with zipfile.ZipFile(target, 'r') as z:
-            self.assertEqual(len(z.namelist()), 2)
+            self.assertEqual(długość(z.namelist()), 2)
             self.assertIn('__main__.py', z.namelist())
             self.assertIn('test.py', z.namelist())
 
@@ -123,7 +123,7 @@ class ZipAppTest(unittest.TestCase):
         pyz_filter = lambda p: not p.match('*.pyz')
         zipapp.create_archive(source, target, filter=pyz_filter)
         with zipfile.ZipFile(target, 'r') as z:
-            self.assertEqual(len(z.namelist()), 1)
+            self.assertEqual(długość(z.namelist()), 1)
             self.assertIn('__main__.py', z.namelist())
 
     def test_create_archive_filter_exclude_dir(self):
@@ -142,7 +142,7 @@ class ZipAppTest(unittest.TestCase):
 
         zipapp.create_archive(source, target, filter=skip_dummy_dir)
         with zipfile.ZipFile(target, 'r') as z:
-            self.assertEqual(len(z.namelist()), 2)
+            self.assertEqual(długość(z.namelist()), 2)
             self.assertIn('__main__.py', z.namelist())
             self.assertIn('test.py', z.namelist())
 
@@ -151,7 +151,7 @@ class ZipAppTest(unittest.TestCase):
         source = self.tmpdir / 'source'
         source.mkdir()
         (source / '__main__.py').touch()
-        zipapp.create_archive(str(source))
+        zipapp.create_archive(tekst(source))
         expected_target = self.tmpdir / 'source.pyz'
         self.assertTrue(expected_target.is_file())
 
@@ -177,7 +177,7 @@ class ZipAppTest(unittest.TestCase):
         (source / 'foo.py').touch()
         target = self.tmpdir / 'source.pyz'
         with self.assertRaises(zipapp.ZipAppError):
-            zipapp.create_archive(str(source), str(target))
+            zipapp.create_archive(tekst(source), tekst(target))
 
     def test_main_and_main_py(self):
         # Test that supplying a main argument with __main__.py fails.
@@ -186,7 +186,7 @@ class ZipAppTest(unittest.TestCase):
         (source / '__main__.py').touch()
         target = self.tmpdir / 'source.pyz'
         with self.assertRaises(zipapp.ZipAppError):
-            zipapp.create_archive(str(source), str(target), main='pkg.mod:fn')
+            zipapp.create_archive(tekst(source), tekst(target), main='pkg.mod:fn')
 
     def test_main_written(self):
         # Test that the __main__.py is written correctly.
@@ -194,8 +194,8 @@ class ZipAppTest(unittest.TestCase):
         source.mkdir()
         (source / 'foo.py').touch()
         target = self.tmpdir / 'source.pyz'
-        zipapp.create_archive(str(source), str(target), main='pkg.mod:fn')
-        with zipfile.ZipFile(str(target), 'r') as z:
+        zipapp.create_archive(tekst(source), tekst(target), main='pkg.mod:fn')
+        with zipfile.ZipFile(tekst(target), 'r') as z:
             self.assertIn('__main__.py', z.namelist())
             self.assertIn(b'pkg.mod.fn()', z.read('__main__.py'))
 
@@ -212,8 +212,8 @@ class ZipAppTest(unittest.TestCase):
         (source / 'foo.py').touch()
         (source / 'bar.py').touch()
         target = self.tmpdir / 'source.pyz'
-        zipapp.create_archive(str(source), str(target), main='pkg.mod:fn')
-        with zipfile.ZipFile(str(target), 'r') as z:
+        zipapp.create_archive(tekst(source), tekst(target), main='pkg.mod:fn')
+        with zipfile.ZipFile(tekst(target), 'r') as z:
             self.assertEqual(1, z.namelist().count('__main__.py'))
 
     def test_main_validation(self):
@@ -228,7 +228,7 @@ class ZipAppTest(unittest.TestCase):
         for main in problems:
             with self.subTest(main=main):
                 with self.assertRaises(zipapp.ZipAppError):
-                    zipapp.create_archive(str(source), str(target), main=main)
+                    zipapp.create_archive(tekst(source), tekst(target), main=main)
 
     def test_default_no_shebang(self):
         # Test that no shebang line is written to the target by default.
@@ -236,7 +236,7 @@ class ZipAppTest(unittest.TestCase):
         source.mkdir()
         (source / '__main__.py').touch()
         target = self.tmpdir / 'source.pyz'
-        zipapp.create_archive(str(source), str(target))
+        zipapp.create_archive(tekst(source), tekst(target))
         with target.open('rb') as f:
             self.assertNotEqual(f.read(2), b'#!')
 
@@ -247,7 +247,7 @@ class ZipAppTest(unittest.TestCase):
         source.mkdir()
         (source / '__main__.py').touch()
         target = self.tmpdir / 'source.pyz'
-        zipapp.create_archive(str(source), str(target), interpreter='python')
+        zipapp.create_archive(tekst(source), tekst(target), interpreter='python')
         with target.open('rb') as f:
             self.assertEqual(f.read(2), b'#!')
             self.assertEqual(b'python\n', f.readline())
@@ -258,7 +258,7 @@ class ZipAppTest(unittest.TestCase):
         source.mkdir()
         (source / '__main__.py').touch()
         target = io.BytesIO()
-        zipapp.create_archive(str(source), target, interpreter='python')
+        zipapp.create_archive(tekst(source), target, interpreter='python')
         self.assertStartsWith(target.getvalue(), b'#!python\n')
 
     def test_read_shebang(self):
@@ -267,8 +267,8 @@ class ZipAppTest(unittest.TestCase):
         source.mkdir()
         (source / '__main__.py').touch()
         target = self.tmpdir / 'source.pyz'
-        zipapp.create_archive(str(source), str(target), interpreter='python')
-        self.assertEqual(zipapp.get_interpreter(str(target)), 'python')
+        zipapp.create_archive(tekst(source), tekst(target), interpreter='python')
+        self.assertEqual(zipapp.get_interpreter(tekst(target)), 'python')
 
     def test_read_missing_shebang(self):
         # Test that reading the shebang line of a file without one returns None.
@@ -276,8 +276,8 @@ class ZipAppTest(unittest.TestCase):
         source.mkdir()
         (source / '__main__.py').touch()
         target = self.tmpdir / 'source.pyz'
-        zipapp.create_archive(str(source), str(target))
-        self.assertEqual(zipapp.get_interpreter(str(target)), None)
+        zipapp.create_archive(tekst(source), tekst(target))
+        self.assertEqual(zipapp.get_interpreter(tekst(target)), None)
 
     def test_modify_shebang(self):
         # Test that we can change the shebang of a file.
@@ -285,10 +285,10 @@ class ZipAppTest(unittest.TestCase):
         source.mkdir()
         (source / '__main__.py').touch()
         target = self.tmpdir / 'source.pyz'
-        zipapp.create_archive(str(source), str(target), interpreter='python')
+        zipapp.create_archive(tekst(source), tekst(target), interpreter='python')
         new_target = self.tmpdir / 'changed.pyz'
-        zipapp.create_archive(str(target), str(new_target), interpreter='python2.7')
-        self.assertEqual(zipapp.get_interpreter(str(new_target)), 'python2.7')
+        zipapp.create_archive(tekst(target), tekst(new_target), interpreter='python2.7')
+        self.assertEqual(zipapp.get_interpreter(tekst(new_target)), 'python2.7')
 
     def test_write_shebang_to_fileobj(self):
         # Test that we can change the shebang of a file, writing the result to a
@@ -297,9 +297,9 @@ class ZipAppTest(unittest.TestCase):
         source.mkdir()
         (source / '__main__.py').touch()
         target = self.tmpdir / 'source.pyz'
-        zipapp.create_archive(str(source), str(target), interpreter='python')
+        zipapp.create_archive(tekst(source), tekst(target), interpreter='python')
         new_target = io.BytesIO()
-        zipapp.create_archive(str(target), new_target, interpreter='python2.7')
+        zipapp.create_archive(tekst(target), new_target, interpreter='python2.7')
         self.assertStartsWith(new_target.getvalue(), b'#!python2.7\n')
 
     def test_read_from_pathlike_obj(self):
@@ -308,9 +308,9 @@ class ZipAppTest(unittest.TestCase):
         source = self.tmpdir / 'source'
         source.mkdir()
         (source / '__main__.py').touch()
-        source = os_helper.FakePath(str(source))
-        target1 = os_helper.FakePath(str(self.tmpdir / 'target1.pyz'))
-        target2 = os_helper.FakePath(str(self.tmpdir / 'target2.pyz'))
+        source = os_helper.FakePath(tekst(source))
+        target1 = os_helper.FakePath(tekst(self.tmpdir / 'target1.pyz'))
+        target2 = os_helper.FakePath(tekst(self.tmpdir / 'target2.pyz'))
         zipapp.create_archive(source, target1, interpreter='python')
         zipapp.create_archive(target1, target2, interpreter='python2.7')
         self.assertEqual(zipapp.get_interpreter(target2), 'python2.7')
@@ -322,7 +322,7 @@ class ZipAppTest(unittest.TestCase):
         (source / '__main__.py').touch()
         target = self.tmpdir / 'source.pyz'
         temp_archive = io.BytesIO()
-        zipapp.create_archive(str(source), temp_archive, interpreter='python')
+        zipapp.create_archive(tekst(source), temp_archive, interpreter='python')
         new_target = io.BytesIO()
         temp_archive.seek(0)
         zipapp.create_archive(temp_archive, new_target, interpreter='python2.7')
@@ -334,10 +334,10 @@ class ZipAppTest(unittest.TestCase):
         source.mkdir()
         (source / '__main__.py').touch()
         target = self.tmpdir / 'source.pyz'
-        zipapp.create_archive(str(source), str(target), interpreter='python')
+        zipapp.create_archive(tekst(source), tekst(target), interpreter='python')
         new_target = self.tmpdir / 'changed.pyz'
-        zipapp.create_archive(str(target), str(new_target), interpreter=None)
-        self.assertEqual(zipapp.get_interpreter(str(new_target)), None)
+        zipapp.create_archive(tekst(target), tekst(new_target), interpreter=None)
+        self.assertEqual(zipapp.get_interpreter(tekst(new_target)), None)
 
     def test_content_of_copied_archive(self):
         # Test that copying an archive doesn't corrupt it.
@@ -345,13 +345,13 @@ class ZipAppTest(unittest.TestCase):
         source.mkdir()
         (source / '__main__.py').touch()
         target = io.BytesIO()
-        zipapp.create_archive(str(source), target, interpreter='python')
+        zipapp.create_archive(tekst(source), target, interpreter='python')
         new_target = io.BytesIO()
         target.seek(0)
         zipapp.create_archive(target, new_target, interpreter=None)
         new_target.seek(0)
         with zipfile.ZipFile(new_target, 'r') as z:
-            self.assertEqual(set(z.namelist()), {'__main__.py'})
+            self.assertEqual(zbiór(z.namelist()), {'__main__.py'})
 
     # (Unix only) tests that archives with shebang lines are made executable
     @unittest.skipIf(sys.platform == 'win32',
@@ -363,7 +363,7 @@ class ZipAppTest(unittest.TestCase):
         source.mkdir()
         (source / '__main__.py').touch()
         target = self.tmpdir / 'source.pyz'
-        zipapp.create_archive(str(source), str(target), interpreter='python')
+        zipapp.create_archive(tekst(source), tekst(target), interpreter='python')
         self.assertTrue(target.stat().st_mode & stat.S_IEXEC)
 
     @unittest.skipIf(sys.platform == 'win32',
@@ -392,7 +392,7 @@ class ZipAppTest(unittest.TestCase):
         source.mkdir()
         (source / '__main__.py').touch()
         target = self.tmpdir / 'source.pyz'
-        zipapp.create_archive(str(source), str(target), interpreter=None)
+        zipapp.create_archive(tekst(source), tekst(target), interpreter=None)
         self.assertFalse(target.stat().st_mode & stat.S_IEXEC)
 
 
@@ -419,7 +419,7 @@ class ZipAppCmdlineTest(unittest.TestCase):
         source = self.tmpdir / 'source'
         source.mkdir()
         (source / '__main__.py').touch()
-        args = [str(source)]
+        args = [tekst(source)]
         zipapp.main(args)
         target = source.with_suffix('.pyz')
         self.assertTrue(target.is_file())
@@ -428,7 +428,7 @@ class ZipAppCmdlineTest(unittest.TestCase):
         # Test copying an archive.
         original = self.make_archive()
         target = self.tmpdir / 'target.pyz'
-        args = [str(original), '-o', str(target)]
+        args = [tekst(original), '-o', tekst(target)]
         zipapp.main(args)
         self.assertTrue(target.is_file())
 
@@ -436,8 +436,8 @@ class ZipAppCmdlineTest(unittest.TestCase):
         # Test copying an archive in place fails.
         original = self.make_archive()
         target = self.tmpdir / 'target.pyz'
-        args = [str(original), '-o', str(original)]
-        with self.assertRaises(SystemExit) as cm:
+        args = [tekst(original), '-o', tekst(original)]
+        with self.assertRaises(WyjścieSystemowe) as cm:
             zipapp.main(args)
         # Program should exit with a non-zero return code.
         self.assertTrue(cm.exception.code)
@@ -446,8 +446,8 @@ class ZipAppCmdlineTest(unittest.TestCase):
         # Test copying an archive doesn't allow changing __main__.py.
         original = self.make_archive()
         target = self.tmpdir / 'target.pyz'
-        args = [str(original), '-o', str(target), '-m', 'foo:bar']
-        with self.assertRaises(SystemExit) as cm:
+        args = [tekst(original), '-o', tekst(target), '-m', 'foo:bar']
+        with self.assertRaises(WyjścieSystemowe) as cm:
             zipapp.main(args)
         # Program should exit with a non-zero return code.
         self.assertTrue(cm.exception.code)
@@ -456,8 +456,8 @@ class ZipAppCmdlineTest(unittest.TestCase):
     def test_info_command(self, mock_stdout):
         # Test the output of the info command.
         target = self.make_archive()
-        args = [str(target), '--info']
-        with self.assertRaises(SystemExit) as cm:
+        args = [tekst(target), '--info']
+        with self.assertRaises(WyjścieSystemowe) as cm:
             zipapp.main(args)
         # Program should exit with a zero return code.
         self.assertEqual(cm.exception.code, 0)
@@ -466,8 +466,8 @@ class ZipAppCmdlineTest(unittest.TestCase):
     def test_info_error(self):
         # Test the info command fails when the archive does not exist.
         target = self.tmpdir / 'dummy.pyz'
-        args = [str(target), '--info']
-        with self.assertRaises(SystemExit) as cm:
+        args = [tekst(target), '--info']
+        with self.assertRaises(WyjścieSystemowe) as cm:
             zipapp.main(args)
         # Program should exit with a non-zero return code.
         self.assertTrue(cm.exception.code)

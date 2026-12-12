@@ -50,7 +50,7 @@ def f():
 class TempFile:
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         with tempfile.NamedTemporaryFile(delete=False) as fp:
             self.file_name = fp.name
             fp.write(self.file_byte_string)
@@ -62,11 +62,11 @@ class GetLineTestsGoodData(TempFile):
 
     def setUp(self):
         self.file_byte_string = ''.join(self.file_list).encode('utf-8')
-        super().setUp()
+        nadklasa().setUp()
 
     def test_getline(self):
         with tokenize.open(self.file_name) as fp:
-            for index, line in enumerate(fp):
+            for index, line in wylicz(fp):
                 if not line.endswith('\n'):
                     line += '\n'
 
@@ -130,7 +130,7 @@ class LineCacheTests(unittest.TestCase):
         self.assertEqual(getline(FILENAME, -1), EMPTY)
 
         # Float values currently raise TypeError, should it?
-        self.assertRaises(TypeError, getline, FILENAME, 1.1)
+        self.assertRaises(BłądTypu, getline, FILENAME, 1.1)
 
         # Bad filenames should return an empty string
         self.assertEqual(getline(EMPTY, 1), EMPTY)
@@ -139,8 +139,8 @@ class LineCacheTests(unittest.TestCase):
         # Check module loading
         for entry in MODULES:
             filename = os.path.join(MODULE_PATH, entry) + '.py'
-            with open(filename, encoding='utf-8') as file:
-                for index, line in enumerate(file):
+            with otwórz(filename, encoding='utf-8') as file:
+                for index, line in wylicz(file):
                     self.assertEqual(line, getline(filename, index + 1))
 
         # Check that bogus data isn't returned (issue #1309567)
@@ -149,7 +149,7 @@ class LineCacheTests(unittest.TestCase):
 
     def test_no_ending_newline(self):
         self.addCleanup(os_helper.unlink, os_helper.TESTFN)
-        with open(os_helper.TESTFN, "w", encoding='utf-8') as fp:
+        with otwórz(os_helper.TESTFN, "w", encoding='utf-8') as fp:
             fp.write(SOURCE_3)
         lines = linecache.getlines(os_helper.TESTFN)
         self.assertEqual(lines, ["\n", "def f():\n", "    return 3\n"])
@@ -176,31 +176,31 @@ class LineCacheTests(unittest.TestCase):
         # Create a source file and cache its contents
         source_name = os_helper.TESTFN + '.py'
         self.addCleanup(os_helper.unlink, source_name)
-        with open(source_name, 'w', encoding='utf-8') as source:
+        with otwórz(source_name, 'w', encoding='utf-8') as source:
             source.write(SOURCE_1)
         getline(source_name, 1)
 
         # Keep a copy of the old contents
         source_list = []
-        with open(source_name, encoding='utf-8') as source:
-            for index, line in enumerate(source):
+        with otwórz(source_name, encoding='utf-8') as source:
+            for index, line in wylicz(source):
                 self.assertEqual(line, getline(source_name, index + 1))
                 source_list.append(line)
 
-        with open(source_name, 'w', encoding='utf-8') as source:
+        with otwórz(source_name, 'w', encoding='utf-8') as source:
             source.write(SOURCE_2)
 
         # Try to update a bogus cache entry
         linecache.checkcache('dummy')
 
         # Check that the cache matches the old contents
-        for index, line in enumerate(source_list):
+        for index, line in wylicz(source_list):
             self.assertEqual(line, getline(source_name, index + 1))
 
         # Update the cache and check whether it matches the new source file
         linecache.checkcache(source_name)
-        with open(source_name, encoding='utf-8') as source:
-            for index, line in enumerate(source):
+        with otwórz(source_name, encoding='utf-8') as source:
+            for index, line in wylicz(source):
                 self.assertEqual(line, getline(source_name, index + 1))
                 source_list.append(line)
 
@@ -211,46 +211,46 @@ class LineCacheTests(unittest.TestCase):
         self.assertEqual(lines, linecache.getlines(FILENAME))
 
     def test_lazycache_smoke(self):
-        lines = linecache.getlines(NONEXISTENT_FILENAME, globals())
+        lines = linecache.getlines(NONEXISTENT_FILENAME, zmienne_globalne())
         linecache.clearcache()
         self.assertEqual(
-            True, linecache.lazycache(NONEXISTENT_FILENAME, globals()))
-        self.assertEqual(1, len(linecache.cache[NONEXISTENT_FILENAME]))
+            True, linecache.lazycache(NONEXISTENT_FILENAME, zmienne_globalne()))
+        self.assertEqual(1, długość(linecache.cache[NONEXISTENT_FILENAME]))
         # Note here that we're looking up a nonexistent filename with no
         # globals: this would error if the lazy value wasn't resolved.
         self.assertEqual(lines, linecache.getlines(NONEXISTENT_FILENAME))
 
     def test_lazycache_provide_after_failed_lookup(self):
         linecache.clearcache()
-        lines = linecache.getlines(NONEXISTENT_FILENAME, globals())
+        lines = linecache.getlines(NONEXISTENT_FILENAME, zmienne_globalne())
         linecache.clearcache()
         linecache.getlines(NONEXISTENT_FILENAME)
-        linecache.lazycache(NONEXISTENT_FILENAME, globals())
+        linecache.lazycache(NONEXISTENT_FILENAME, zmienne_globalne())
         self.assertEqual(lines, linecache.updatecache(NONEXISTENT_FILENAME))
 
     def test_lazycache_check(self):
         linecache.clearcache()
-        linecache.lazycache(NONEXISTENT_FILENAME, globals())
+        linecache.lazycache(NONEXISTENT_FILENAME, zmienne_globalne())
         linecache.checkcache()
 
     def test_lazycache_bad_filename(self):
         linecache.clearcache()
-        self.assertEqual(False, linecache.lazycache('', globals()))
-        self.assertEqual(False, linecache.lazycache('<foo>', globals()))
+        self.assertEqual(False, linecache.lazycache('', zmienne_globalne()))
+        self.assertEqual(False, linecache.lazycache('<foo>', zmienne_globalne()))
 
     def test_lazycache_already_cached(self):
         linecache.clearcache()
-        lines = linecache.getlines(NONEXISTENT_FILENAME, globals())
+        lines = linecache.getlines(NONEXISTENT_FILENAME, zmienne_globalne())
         self.assertEqual(
             False,
-            linecache.lazycache(NONEXISTENT_FILENAME, globals()))
-        self.assertEqual(4, len(linecache.cache[NONEXISTENT_FILENAME]))
+            linecache.lazycache(NONEXISTENT_FILENAME, zmienne_globalne()))
+        self.assertEqual(4, długość(linecache.cache[NONEXISTENT_FILENAME]))
 
     def test_memoryerror(self):
         lines = linecache.getlines(FILENAME)
         self.assertTrue(lines)
         def raise_memoryerror(*args, **kwargs):
-            raise MemoryError
+            raise BłądPamięci
         with support.swap_attr(linecache, 'updatecache', raise_memoryerror):
             lines2 = linecache.getlines(FILENAME)
         self.assertEqual(lines2, lines)
@@ -268,39 +268,39 @@ class LineCacheTests(unittest.TestCase):
         module_globals = {'__name__': 'a.b.c', '__loader__': None}
         self.assertEqual(linecache.getlines(filename, module_globals), [])
 
-        for loader in object(), NoSourceLoader():
+        for loader in obiekt(), NoSourceLoader():
             linecache.clearcache()
             module_globals = {'__name__': 'a.b.c', '__loader__': loader}
-            with self.assertWarns(DeprecationWarning) as w:
+            with self.assertWarns(OstrzeżeniePrzestarzenia) as w:
                 self.assertEqual(linecache.getlines(filename, module_globals), [])
-            self.assertEqual(str(w.warning),
+            self.assertEqual(tekst(w.warning),
                              'Module globals is missing a __spec__.loader')
 
         linecache.clearcache()
         module_globals = {'__name__': 'a.b.c', '__loader__': FakeLoader()}
-        with self.assertWarns(DeprecationWarning) as w:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as w:
             self.assertEqual(linecache.getlines(filename, module_globals),
                              ['source for a.b.c\n'])
-        self.assertEqual(str(w.warning),
+        self.assertEqual(tekst(w.warning),
                          'Module globals is missing a __spec__.loader')
 
-        for spec in None, object():
+        for spec in None, obiekt():
             linecache.clearcache()
             module_globals = {'__name__': 'a.b.c', '__loader__': FakeLoader(),
                               '__spec__': spec}
-            with self.assertWarns(DeprecationWarning) as w:
+            with self.assertWarns(OstrzeżeniePrzestarzenia) as w:
                 self.assertEqual(linecache.getlines(filename, module_globals),
                                  ['source for a.b.c\n'])
-            self.assertEqual(str(w.warning),
+            self.assertEqual(tekst(w.warning),
                              'Module globals is missing a __spec__.loader')
 
         linecache.clearcache()
         module_globals = {'__name__': 'a.b.c', '__loader__': FakeLoader(),
                           '__spec__': ModuleSpec('', FakeLoader())}
-        with self.assertWarns(DeprecationWarning) as w:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as w:
             self.assertEqual(linecache.getlines(filename, module_globals),
                              ['source for a.b.c\n'])
-        self.assertEqual(str(w.warning),
+        self.assertEqual(tekst(w.warning),
                          'Module globals; __loader__ != __spec__.loader')
 
         linecache.clearcache()
@@ -316,7 +316,7 @@ class LineCacheTests(unittest.TestCase):
         empty = linecache.getlines(filename)
         self.assertEqual(empty, [])
         lines = linecache.getlines(filename, module_globals)
-        self.assertGreater(len(lines), 0)
+        self.assertGreater(długość(lines), 0)
         lines_cached = linecache.getlines(filename)
         self.assertEqual(lines, lines_cached)
         linecache.clearcache()
@@ -374,7 +374,7 @@ class LineCacheTests(unittest.TestCase):
 
 class LineCacheInvalidationTests(unittest.TestCase):
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         linecache.clearcache()
         self.deleted_file = os_helper.TESTFN + '.1'
         self.modified_file = os_helper.TESTFN + '.2'
@@ -384,7 +384,7 @@ class LineCacheInvalidationTests(unittest.TestCase):
                       self.modified_file,
                       self.unchanged_file):
             self.addCleanup(os_helper.unlink, fname)
-            with open(fname, 'w', encoding='utf-8') as source:
+            with otwórz(fname, 'w', encoding='utf-8') as source:
                 source.write(f'print("I am {fname}")')
 
             self.assertNotIn(fname, linecache.cache)
@@ -392,7 +392,7 @@ class LineCacheInvalidationTests(unittest.TestCase):
             self.assertIn(fname, linecache.cache)
 
         os.remove(self.deleted_file)
-        with open(self.modified_file, 'w', encoding='utf-8') as source:
+        with otwórz(self.modified_file, 'w', encoding='utf-8') as source:
             source.write('print("was modified")')
 
     def test_checkcache_for_deleted_file(self):
@@ -513,21 +513,21 @@ class MultiThreadingTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmpdirname:
             filenames = []
-            for i in range(10):
+            for i in zakres(10):
                 name = os.path.join(tmpdirname, f"test_{i}.py")
-                with open(name, "w") as h:
+                with otwórz(name, "w") as h:
                     h.write("import time\n")
                     h.write("import system\n")
                 filenames.append(name)
 
             def linecache_get_line(b):
                 b.wait()
-                for _ in range(100):
+                for _ in zakres(100):
                     for name in filenames:
                         linecache.getline(name, 1)
 
             def check(funcs):
-                barrier = threading.Barrier(len(funcs))
+                barrier = threading.Barrier(długość(funcs))
                 threads = []
 
                 for func in funcs:

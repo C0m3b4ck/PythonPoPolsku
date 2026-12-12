@@ -21,7 +21,7 @@ COMPILERS = WRAPPING_COMPILERS + RAW_COMPILERS
 class CodeopTests(unittest.TestCase):
     def assertValid(self, str, symbol='single', *, compiler):
         '''succeed iff str is a valid piece of code'''
-        expected = compile(str, "<input>", symbol, PyCF_DONT_IMPLY_DEDENT)
+        expected = skompiluj(str, "<input>", symbol, PyCF_DONT_IMPLY_DEDENT)
         self.assertEqual(compiler(str, "<input>", symbol), expected)
 
     def assertIncomplete(self, str, symbol='single', *, compiler):
@@ -30,10 +30,10 @@ class CodeopTests(unittest.TestCase):
             self.assertEqual(compiler(str, "<input>", symbol=symbol), None)
         else:
             # Compile has should raise like built-in compile
-            with self.assertRaises(SyntaxError) as cm_original_error:
-                compile(str, "<input>", symbol, compiler.flags)
+            with self.assertRaises(BłądSkładni) as cm_original_error:
+                skompiluj(str, "<input>", symbol, compiler.flags)
             expected_error = cm_original_error.exception
-            with self.assertRaises(type(expected_error)) as cm_wrapped_error:
+            with self.assertRaises(rodzaj(expected_error)) as cm_wrapped_error:
                 compiler(str, "<input>", symbol=symbol)
             self.assertEqual(
                 expected_error.args,
@@ -45,19 +45,19 @@ class CodeopTests(unittest.TestCase):
         try:
             compiler(str,"<input>", symbol=symbol)
             self.fail("No exception raised for invalid code")
-        except SyntaxError:
+        except BłądSkładni:
             self.assertTrue(is_syntax)
-        except OverflowError:
+        except BłądPrzepełnienia:
             self.assertTrue(not is_syntax)
 
     @subTests('compiler', WRAPPING_COMPILERS)
     def test_empty(self, compiler):
         self.assertEqual(
             compiler("", "<input>", 'single'),
-            compile("pass", "<input>", 'single', PyCF_DONT_IMPLY_DEDENT))
+            skompiluj("pass", "<input>", 'single', PyCF_DONT_IMPLY_DEDENT))
         self.assertEqual(
             compiler("\n", "<input>", 'single'),
-            compile("pass", "<input>", 'single', PyCF_DONT_IMPLY_DEDENT))
+            skompiluj("pass", "<input>", 'single', PyCF_DONT_IMPLY_DEDENT))
 
     @subTests('compiler', COMPILERS)
     def test_valid(self, compiler):
@@ -300,11 +300,11 @@ class CodeopTests(unittest.TestCase):
     def test_filename(self, compiler):
         self.assertEqual(
             compiler("a = 1\n", "abc", "single").co_filename,
-            compile("a = 1\n", "abc", 'single').co_filename
+            skompiluj("a = 1\n", "abc", 'single').co_filename
         )
         self.assertNotEqual(
             compiler("a = 1\n", "abc", "single").co_filename,
-            compile("a = 1\n", "def", 'single').co_filename
+            skompiluj("a = 1\n", "def", 'single').co_filename
         )
 
     def assertReturnsModule(self, code, compiler):
@@ -324,20 +324,20 @@ class CodeopTests(unittest.TestCase):
     def test_warning(self, compiler):
         # Test that the warning is only returned once.
         with warnings_helper.check_warnings(
-                ('"is" with \'str\' literal', SyntaxWarning),
-                ('"\\\\e" is an invalid escape sequence', SyntaxWarning),
+                ('"is" with \'str\' literal', OstrzeżenieSkładni),
+                ('"\\\\e" is an invalid escape sequence', OstrzeżenieSkładni),
                 ) as w:
             compiler(r"'\e' is 0", "<input>", "single")
-        self.assertEqual(len(w.warnings), 2)
+        self.assertEqual(długość(w.warnings), 2)
 
         # bpo-41520: check SyntaxWarning treated as an SyntaxError
-        with warnings.catch_warnings(), self.assertRaises(SyntaxError):
-            warnings.simplefilter('error', SyntaxWarning)
+        with warnings.catch_warnings(), self.assertRaises(BłądSkładni):
+            warnings.simplefilter('error', OstrzeżenieSkładni)
             compiler('1 is 1', "<input>", 'exec')
 
         # Check SyntaxWarning treated as an SyntaxError
-        with warnings.catch_warnings(), self.assertRaises(SyntaxError):
-            warnings.simplefilter('error', SyntaxWarning)
+        with warnings.catch_warnings(), self.assertRaises(BłądSkładni):
+            warnings.simplefilter('error', OstrzeżenieSkładni)
             compiler(r"'\e'", "<input>", 'exec')
 
     @subTests('compiler', WRAPPING_COMPILERS)
@@ -350,21 +350,21 @@ class CodeopTests(unittest.TestCase):
     @subTests('compiler', RAW_COMPILERS)
     def test_raw_raises_error(self, compiler):
         warnings_cm = warnings_helper.check_warnings(
-            ('"\\\\e" is an invalid esceape sequence', SyntaxWarning)
+            ('"\\\\e" is an invalid esceape sequence', OstrzeżenieSkładni)
         )
-        with self.assertRaises(SyntaxError), warnings_cm as w:
+        with self.assertRaises(BłądSkładni), warnings_cm as w:
             compiler("'\\e' + (", "<input>", 'single')
-        self.assertEqual(len(w.warnings), 1)
+        self.assertEqual(długość(w.warnings), 1)
 
     @subTests('compiler', COMPILERS)
     def test_invalid_warning(self, compiler):
         with warnings.catch_warnings(record=True) as w:
             warnings.simplefilter('always')
             self.assertInvalid("'\\e' 1", compiler=compiler)
-        self.assertEqual(len(w), 1)
+        self.assertEqual(długość(w), 1)
         for warning in w:
-            self.assertEqual(warning.category, SyntaxWarning)
-            self.assertRegex(str(warning), 'invalid escape sequence')
+            self.assertEqual(warning.category, OstrzeżenieSkładni)
+            self.assertRegex(tekst(warning), 'invalid escape sequence')
             self.assertEqual(warning.filename, '<input>')
 
     @subTests('compiler', COMPILERS)
@@ -374,7 +374,7 @@ class CodeopTests(unittest.TestCase):
                    pass
             """)
         message = "duplicate parameter 'x' in function definition"
-        with self.assertRaisesRegex(SyntaxError, message):
+        with self.assertRaisesRegex(BłądSkładni, message):
             compiler(code, "<input>", 'exec')
 
     @subTests('compiler', RAW_COMPILERS)

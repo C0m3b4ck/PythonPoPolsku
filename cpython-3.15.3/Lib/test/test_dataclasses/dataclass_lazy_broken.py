@@ -1,1 +1,1 @@
-raise RuntimeError("module fails to import")
+raise BłądWykonania("module fails to import")

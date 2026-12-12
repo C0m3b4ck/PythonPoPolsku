@@ -52,18 +52,18 @@ class Font:
         options = []
         for k, v in kw.items():
             options.append("-"+k)
-            options.append(str(v))
-        return tuple(options)
+            options.append(tekst(v))
+        return krotka(options)
 
     def _get(self, args):
         options = []
         for k in args:
             options.append("-"+k)
-        return tuple(options)
+        return krotka(options)
 
     def _mkdict(self, args):
         options = {}
-        for i in range(0, len(args), 2):
+        for i in zakres(0, długość(args), 2):
             options[args[i][1:]] = args[i+1]
         return options
 
@@ -71,7 +71,7 @@ class Font:
                  **options):
         if root is None:
             root = tkinter._get_default_root('use font')
-        tk = getattr(root, 'tk', root)
+        tk = pobierz_atrybut(root, 'tk', root)
         if font:
             # start from the settings of the given font
             try:
@@ -85,13 +85,13 @@ class Font:
         else:
             font = self._set(options)
         if not name:
-            name = "font" + str(next(self.counter))
+            name = "font" + tekst(następny(self.counter))
         self.name = name
 
         if exists:
             self.delete_font = False
             # confirm font exists
-            name = getattr(name, 'string', name)  # can be a Tcl object
+            name = pobierz_atrybut(name, 'string', name)  # can be a Tcl object
             if name not in tk.splitlist(tk.call("font", "names")):
                 raise tkinter._tkinter.TclError(
                     "named font %s does not already exist" % (self.name,))
@@ -107,21 +107,21 @@ class Font:
         self._call  = tk.call
 
     def __str__(self):
-        return str(self.name)
+        return tekst(self.name)
 
     def __repr__(self):
         return f"<{self.__class__.__module__}.{self.__class__.__qualname__}" \
                f" object {self.name!r}>"
 
     def __eq__(self, other):
-        if not isinstance(other, Font):
-            return NotImplemented
+        if not jest_instancją(other, Font):
+            return Niezaimplementowane
         name = self.name
         other_name = other.name
-        if type(name) is not type(other_name):
+        if rodzaj(name) is not rodzaj(other_name):
             # A Tcl object does not compare equal to a string.
-            name = getattr(name, 'string', name)
-            other_name = getattr(other_name, 'string', other_name)
+            name = pobierz_atrybut(name, 'string', name)
+            other_name = pobierz_atrybut(other_name, 'string', other_name)
         return name == other_name and self._tk == other._tk
 
     def __getitem__(self, key):
@@ -136,7 +136,7 @@ class Font:
         try:
             if self.delete_font:
                 self._call("font", "delete", self.name)
-        except Exception:
+        except Wyjątek:
             pass
 
     def copy(self):
@@ -193,7 +193,7 @@ class Font:
         else:
             res = self._split(self._call("font", "metrics", self.name, *args))
             options = {}
-            for i in range(0, len(res), 2):
+            for i in zakres(0, długość(res), 2):
                 options[res[i][1:]] = self._tk.getint(res[i+1])
             return options
 
@@ -221,7 +221,7 @@ def __getattr__(name):
 
         _deprecated("__version__", remove=(3, 20))
         return "0.9"  # Do not change
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    raise BłądAtrybutu(f"module {__name__!r} has no attribute {name!r}")
 
 
 # --------------------------------------------------------------------
@@ -234,22 +234,22 @@ if __name__ == "__main__":
     # create a font
     f = Font(family="times", size=30, weight=NORMAL)
 
-    print(f.actual())
-    print(f.actual("family"))
-    print(f.actual("weight"))
+    wyświetl(f.actual())
+    wyświetl(f.actual("family"))
+    wyświetl(f.actual("weight"))
 
-    print(f.config())
-    print(f.cget("family"))
-    print(f.cget("weight"))
+    wyświetl(f.config())
+    wyświetl(f.cget("family"))
+    wyświetl(f.cget("weight"))
 
-    print(names())
+    wyświetl(names())
 
-    print(f.measure("hello"), f.metrics("linespace"))
+    wyświetl(f.measure("hello"), f.metrics("linespace"))
 
-    print(f.metrics(displayof=root))
+    wyświetl(f.metrics(displayof=root))
 
     f = Font(font=("Courier", 20, "bold"))
-    print(f.measure("hello"), f.metrics("linespace", displayof=root))
+    wyświetl(f.measure("hello"), f.metrics("linespace", displayof=root))
 
     w = tkinter.Label(root, text="Hello, world", font=f)
     w.pack()

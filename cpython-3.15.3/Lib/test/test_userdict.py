@@ -55,20 +55,20 @@ class UserDictTest(mapping_tests.TestHashMappingProtocol):
         self.assertIsInstance(u2.fromkeys('one two'.split()), collections.UserDict)
 
         # Test __repr__
-        self.assertEqual(str(u0), str(d0))
-        self.assertEqual(repr(u1), repr(d1))
-        self.assertIn(repr(u2), ("{'one': 1, 'two': 2}",
+        self.assertEqual(tekst(u0), tekst(d0))
+        self.assertEqual(reprezentacja(u1), reprezentacja(d1))
+        self.assertIn(reprezentacja(u2), ("{'one': 1, 'two': 2}",
                                  "{'two': 2, 'one': 1}"))
 
         # Test rich comparison and __len__
         all = [d0, d1, d2, u, u0, u1, u2, uu, uu0, uu1, uu2]
         for a in all:
             for b in all:
-                self.assertEqual(a == b, len(a) == len(b))
+                self.assertEqual(a == b, długość(a) == długość(b))
 
         # Test __getitem__
         self.assertEqual(u2["one"], 1)
-        self.assertRaises(KeyError, u1.__getitem__, "two")
+        self.assertRaises(BłądKlucza, u1.__getitem__, "two")
 
         # Test __setitem__
         u3 = collections.UserDict(u2)
@@ -77,7 +77,7 @@ class UserDictTest(mapping_tests.TestHashMappingProtocol):
 
         # Test __delitem__
         del u3["three"]
-        self.assertRaises(KeyError, u3.__delitem__, "three")
+        self.assertRaises(BłądKlucza, u3.__delitem__, "three")
 
         # Test clear
         u3.clear()
@@ -91,7 +91,7 @@ class UserDictTest(mapping_tests.TestHashMappingProtocol):
         self.assertEqual(u2b, u2c)
 
         class MyUserDict(collections.UserDict):
-            def display(self): print(self)
+            def display(self): wyświetl(self)
 
         m2 = MyUserDict(u2)
         m2a = m2.copy()
@@ -102,9 +102,9 @@ class UserDictTest(mapping_tests.TestHashMappingProtocol):
         self.assertNotEqual(m2a, m2)
 
         # Test keys, items, values
-        self.assertEqual(sorted(u2.keys()), sorted(d2.keys()))
-        self.assertEqual(sorted(u2.items()), sorted(d2.items()))
-        self.assertEqual(sorted(u2.values()), sorted(d2.values()))
+        self.assertEqual(posortuj(u2.keys()), posortuj(d2.keys()))
+        self.assertEqual(posortuj(u2.items()), posortuj(d2.items()))
+        self.assertEqual(posortuj(u2.values()), posortuj(d2.values()))
 
         # Test "in".
         for i in u2.keys():
@@ -124,13 +124,13 @@ class UserDictTest(mapping_tests.TestHashMappingProtocol):
             self.assertEqual(u0.get(i), d0.get(i))
 
         # Test "in" iteration.
-        for i in range(20):
-            u2[i] = str(i)
+        for i in zakres(20):
+            u2[i] = tekst(i)
         ikeys = []
         for k in u2:
             ikeys.append(k)
         keys = u2.keys()
-        self.assertEqual(set(ikeys), set(keys))
+        self.assertEqual(zbiór(ikeys), zbiór(keys))
 
         # Test setdefault
         t = collections.UserDict()
@@ -141,7 +141,7 @@ class UserDictTest(mapping_tests.TestHashMappingProtocol):
         # Test pop
         t = collections.UserDict(x=42)
         self.assertEqual(t.pop("x"), 42)
-        self.assertRaises(KeyError, t.pop, "x")
+        self.assertRaises(BłądKlucza, t.pop, "x")
         self.assertEqual(t.pop("x", 1), 1)
         t["x"] = 42
         self.assertEqual(t.pop("x", 1), 42)
@@ -149,49 +149,49 @@ class UserDictTest(mapping_tests.TestHashMappingProtocol):
         # Test popitem
         t = collections.UserDict(x=42)
         self.assertEqual(t.popitem(), ("x", 42))
-        self.assertRaises(KeyError, t.popitem)
+        self.assertRaises(BłądKlucza, t.popitem)
 
     def test_init(self):
         for kw in 'self', 'other', 'iterable':
-            self.assertEqual(list(collections.UserDict(**{kw: 42}).items()),
+            self.assertEqual(lista(collections.UserDict(**{kw: 42}).items()),
                              [(kw, 42)])
-        self.assertEqual(list(collections.UserDict({}, dict=42).items()),
+        self.assertEqual(lista(collections.UserDict({}, dict=42).items()),
                          [('dict', 42)])
-        self.assertEqual(list(collections.UserDict({}, dict=None).items()),
+        self.assertEqual(lista(collections.UserDict({}, dict=None).items()),
                          [('dict', None)])
-        self.assertEqual(list(collections.UserDict(dict={'a': 42}).items()),
+        self.assertEqual(lista(collections.UserDict(dict={'a': 42}).items()),
                          [('dict', {'a': 42})])
-        self.assertRaises(TypeError, collections.UserDict, 42)
-        self.assertRaises(TypeError, collections.UserDict, (), ())
-        self.assertRaises(TypeError, collections.UserDict.__init__)
+        self.assertRaises(BłądTypu, collections.UserDict, 42)
+        self.assertRaises(BłądTypu, collections.UserDict, (), ())
+        self.assertRaises(BłądTypu, collections.UserDict.__init__)
 
     def test_data(self):
         u = UserDict()
         self.assertEqual(u.data, {})
-        self.assertIs(type(u.data), dict)
+        self.assertIs(rodzaj(u.data), słownik)
         d = {'a': 1, 'b': 2}
         u = UserDict(d)
         self.assertEqual(u.data, d)
         self.assertIsNot(u.data, d)
-        self.assertIs(type(u.data), dict)
+        self.assertIs(rodzaj(u.data), słownik)
         u = UserDict(u)
         self.assertEqual(u.data, d)
-        self.assertIs(type(u.data), dict)
+        self.assertIs(rodzaj(u.data), słownik)
         u = UserDict([('a', 1), ('b', 2)])
         self.assertEqual(u.data, d)
-        self.assertIs(type(u.data), dict)
+        self.assertIs(rodzaj(u.data), słownik)
         u = UserDict(a=1, b=2)
         self.assertEqual(u.data, d)
-        self.assertIs(type(u.data), dict)
+        self.assertIs(rodzaj(u.data), słownik)
 
     def test_update(self):
         for kw in 'self', 'dict', 'other', 'iterable':
             d = collections.UserDict()
             d.update(**{kw: 42})
-            self.assertEqual(list(d.items()), [(kw, 42)])
-        self.assertRaises(TypeError, collections.UserDict().update, 42)
-        self.assertRaises(TypeError, collections.UserDict().update, {}, {})
-        self.assertRaises(TypeError, collections.UserDict.update)
+            self.assertEqual(lista(d.items()), [(kw, 42)])
+        self.assertRaises(BłądTypu, collections.UserDict().update, 42)
+        self.assertRaises(BłądTypu, collections.UserDict().update, {}, {})
+        self.assertRaises(BłądTypu, collections.UserDict.update)
 
     def test_missing(self):
         # Make sure UserDict doesn't have a __missing__ method
@@ -212,11 +212,11 @@ class UserDictTest(mapping_tests.TestHashMappingProtocol):
         self.assertEqual(d[2], 42)
         class E(collections.UserDict):
             def __missing__(self, key):
-                raise RuntimeError(key)
+                raise BłądWykonania(key)
         e = E()
         try:
             e[42]
-        except RuntimeError as err:
+        except BłądWykonania as err:
             self.assertEqual(err.args, (42,))
         else:
             self.fail("e[42] didn't raise RuntimeError")
@@ -228,7 +228,7 @@ class UserDictTest(mapping_tests.TestHashMappingProtocol):
         f = F()
         try:
             f[42]
-        except KeyError as err:
+        except BłądKlucza as err:
             self.assertEqual(err.args, (42,))
         else:
             self.fail("f[42] didn't raise KeyError")
@@ -237,7 +237,7 @@ class UserDictTest(mapping_tests.TestHashMappingProtocol):
         g = G()
         try:
             g[42]
-        except KeyError as err:
+        except BłądKlucza as err:
             self.assertEqual(err.args, (42,))
         else:
             self.fail("g[42] didn't raise KeyError")
@@ -245,66 +245,66 @@ class UserDictTest(mapping_tests.TestHashMappingProtocol):
     test_repr_deep = mapping_tests.TestHashMappingProtocol.test_repr_deep
 
     def test_mixed_or(self):
-        for t in UserDict, dict, frozendict, types.MappingProxyType:
+        for t in UserDict, słownik, słownik_stały, types.MappingProxyType:
             with self.subTest(t.__name__):
                 u = UserDict({0: 'a', 1: 'b'}) | t({1: 'c', 2: 'd'})
                 self.assertEqual(u, {0: 'a', 1: 'c', 2: 'd'})
-                self.assertIs(type(u), UserDict)
+                self.assertIs(rodzaj(u), UserDict)
 
                 u = t({0: 'a', 1: 'b'}) | UserDict({1: 'c', 2: 'd'})
                 self.assertEqual(u, {0: 'a', 1: 'c', 2: 'd'})
-                self.assertIs(type(u), UserDict)
+                self.assertIs(rodzaj(u), UserDict)
 
         u = UserDict({0: 'a', 1: 'b'}) | UserDictSubclass({1: 'c', 2: 'd'})
         self.assertEqual(u, {0: 'a', 1: 'c', 2: 'd'})
-        self.assertIs(type(u), UserDict)
+        self.assertIs(rodzaj(u), UserDict)
 
         u = UserDictSubclass({0: 'a', 1: 'b'}) | UserDict({1: 'c', 2: 'd'})
         self.assertEqual(u, {0: 'a', 1: 'c', 2: 'd'})
-        self.assertIs(type(u), UserDictSubclass)
+        self.assertIs(rodzaj(u), UserDictSubclass)
 
         u = UserDictSubclass({0: 'a', 1: 'b'}) |  UserDictSubclass2({1: 'c', 2: 'd'})
         self.assertEqual(u, {0: 'a', 1: 'c', 2: 'd'})
-        self.assertIs(type(u), UserDictSubclass)
+        self.assertIs(rodzaj(u), UserDictSubclass)
 
         u = UserDict({1: 'c', 2: 'd'}).__ror__(UserDict({0: 'a', 1: 'b'}))
         self.assertEqual(u, {0: 'a', 1: 'c', 2: 'd'})
-        self.assertIs(type(u), UserDict)
+        self.assertIs(rodzaj(u), UserDict)
 
         u = UserDictSubclass({1: 'c', 2: 'd'}).__ror__(UserDictSubclass2({0: 'a', 1: 'b'}))
         self.assertEqual(u, {0: 'a', 1: 'c', 2: 'd'})
-        self.assertIs(type(u), UserDictSubclass)
+        self.assertIs(rodzaj(u), UserDictSubclass)
 
     def test_mixed_ior(self):
-        for t in UserDict, dict, frozendict, types.MappingProxyType:
+        for t in UserDict, słownik, słownik_stały, types.MappingProxyType:
             with self.subTest(t.__name__):
                 u = u2 = UserDict({0: 'a', 1: 'b'})
                 u |= t({1: 'c', 2: 'd'})
                 self.assertEqual(u, {0: 'a', 1: 'c', 2: 'd'})
-                self.assertIs(type(u), UserDict)
+                self.assertIs(rodzaj(u), UserDict)
                 self.assertIs(u, u2)
 
-        u = dict({0: 'a', 1: 'b'})
+        u = słownik({0: 'a', 1: 'b'})
         u |= UserDict({1: 'c', 2: 'd'})
         self.assertEqual(u, {0: 'a', 1: 'c', 2: 'd'})
-        self.assertIs(type(u), dict)
+        self.assertIs(rodzaj(u), słownik)
 
         u = u2 = UserDict({0: 'a', 1: 'b'})
         u |= UserDictSubclass({1: 'c', 2: 'd'})
         self.assertEqual(u, {0: 'a', 1: 'c', 2: 'd'})
-        self.assertIs(type(u), UserDict)
+        self.assertIs(rodzaj(u), UserDict)
         self.assertIs(u, u2)
 
         u = u2 = UserDictSubclass({0: 'a', 1: 'b'})
         u |= UserDict({1: 'c', 2: 'd'})
         self.assertEqual(u, {0: 'a', 1: 'c', 2: 'd'})
-        self.assertIs(type(u), UserDictSubclass)
+        self.assertIs(rodzaj(u), UserDictSubclass)
         self.assertIs(u, u2)
 
         u = u2 = UserDictSubclass({0: 'a', 1: 'b'})
         u |= UserDictSubclass2({1: 'c', 2: 'd'})
         self.assertEqual(u, {0: 'a', 1: 'c', 2: 'd'})
-        self.assertIs(type(u), UserDictSubclass)
+        self.assertIs(rodzaj(u), UserDictSubclass)
         self.assertIs(u, u2)
 
 

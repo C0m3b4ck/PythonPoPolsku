@@ -94,23 +94,23 @@ def bind_port(sock, host=HOST):
     """
 
     if sock.family == socket.AF_INET and sock.type == socket.SOCK_STREAM:
-        if hasattr(socket, 'SO_REUSEADDR'):
+        if ma_atrybut(socket, 'SO_REUSEADDR'):
             if sock.getsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR) == 1:
                 raise support.TestFailed("tests should never set the "
                                          "SO_REUSEADDR socket option on "
                                          "TCP/IP sockets!")
-        if hasattr(socket, 'SO_REUSEPORT'):
+        if ma_atrybut(socket, 'SO_REUSEPORT'):
             try:
                 if sock.getsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT) == 1:
                     raise support.TestFailed("tests should never set the "
                                              "SO_REUSEPORT socket option on "
                                              "TCP/IP sockets!")
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 # Python's socket module was compiled using modern headers
                 # thus defining SO_REUSEPORT but this process is running
                 # under an older kernel that does not support SO_REUSEPORT.
                 pass
-        if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+        if ma_atrybut(socket, 'SO_EXCLUSIVEADDRUSE'):
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
 
     sock.bind((host, 0))
@@ -122,7 +122,7 @@ def bind_unix_socket(sock, addr):
     assert sock.family == socket.AF_UNIX
     try:
         sock.bind(addr)
-    except PermissionError:
+    except BłądUprawnień:
         sock.close()
         raise unittest.SkipTest('cannot bind AF_UNIX sockets')
 
@@ -134,7 +134,7 @@ def _is_ipv6_enabled():
             sock = socket.socket(socket.AF_INET6, socket.SOCK_STREAM)
             sock.bind((HOSTv6, 0))
             return True
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
         finally:
             if sock:
@@ -148,7 +148,7 @@ _bind_nix_socket_error = None
 def skip_unless_bind_unix_socket(test):
     """Decorator for tests requiring a functional bind() for unix sockets."""
     test = support.mark('requires_unix_sockets')(test)
-    if not hasattr(socket, 'AF_UNIX'):
+    if not ma_atrybut(socket, 'AF_UNIX'):
         return unittest.skip('No UNIX Sockets')(test)
     global _bind_nix_socket_error
     if _bind_nix_socket_error is None:
@@ -158,7 +158,7 @@ def skip_unless_bind_unix_socket(test):
             try:
                 sock.bind(path)
                 _bind_nix_socket_error = False
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 _bind_nix_socket_error = e
             finally:
                 unlink(path)
@@ -175,14 +175,14 @@ def get_socket_conn_refused_errs():
     when a connection is refused.
     """
     errors = [errno.ECONNREFUSED]
-    if hasattr(errno, 'ENETUNREACH'):
+    if ma_atrybut(errno, 'ENETUNREACH'):
         # On Solaris, ENETUNREACH is returned sometimes instead of ECONNREFUSED
         errors.append(errno.ENETUNREACH)
-    if hasattr(errno, 'EADDRNOTAVAIL'):
+    if ma_atrybut(errno, 'EADDRNOTAVAIL'):
         # bpo-31910: socket.create_connection() fails randomly
         # with EADDRNOTAVAIL on Travis CI
         errors.append(errno.EADDRNOTAVAIL)
-    if hasattr(errno, 'EHOSTUNREACH'):
+    if ma_atrybut(errno, 'EHOSTUNREACH'):
         # bpo-37583: The destination host cannot be reached
         errors.append(errno.EHOSTUNREACH)
     if not IPV6_ENABLED:
@@ -190,7 +190,7 @@ def get_socket_conn_refused_errs():
     return errors
 
 
-_NOT_SET = object()
+_NOT_SET = obiekt()
 
 @contextlib.contextmanager
 def transient_internet(resource_name, *, timeout=_NOT_SET, errnos=()):
@@ -223,18 +223,18 @@ def transient_internet(resource_name, *, timeout=_NOT_SET, errnos=()):
     captured_errnos = errnos
     gai_errnos = []
     if not captured_errnos:
-        captured_errnos = [getattr(errno, name, num)
+        captured_errnos = [pobierz_atrybut(errno, name, num)
                            for (name, num) in default_errnos]
-        gai_errnos = [getattr(socket, name, num)
+        gai_errnos = [pobierz_atrybut(socket, name, num)
                       for (name, num) in default_gai_errnos]
 
     def filter_error(err):
-        n = getattr(err, 'errno', None)
-        if (isinstance(err, TimeoutError) or
-            (isinstance(err, socket.gaierror) and n in gai_errnos) or
-            (isinstance(err, urllib.error.HTTPError) and
+        n = pobierz_atrybut(err, 'errno', None)
+        if (jest_instancją(err, PrzekroczonoCzas) or
+            (jest_instancją(err, socket.gaierror) and n in gai_errnos) or
+            (jest_instancją(err, urllib.error.HTTPError) and
              500 <= err.code <= 599) or
-            (isinstance(err, urllib.error.URLError) and
+            (jest_instancją(err, urllib.error.URLError) and
                  (("ConnectionRefusedError" in err.reason) or
                   ("TimeoutError" in err.reason) or
                   ("EOFError" in err.reason))) or
@@ -248,21 +248,21 @@ def transient_internet(resource_name, *, timeout=_NOT_SET, errnos=()):
         if timeout is not None:
             socket.setdefaulttimeout(timeout)
         yield
-    except OSError as err:
+    except BłądSystemuOperacyjnego as err:
         # urllib can wrap original socket errors multiple times (!), we must
         # unwrap to get at the original error.
         while True:
             a = err.args
-            if len(a) >= 1 and isinstance(a[0], OSError):
+            if długość(a) >= 1 and jest_instancją(a[0], BłądSystemuOperacyjnego):
                 err = a[0]
             # The error can also be wrapped as args[1]:
             #    except socket.error as msg:
             #        raise OSError('socket error', msg) from msg
-            elif len(a) >= 2 and isinstance(a[1], OSError):
+            elif długość(a) >= 2 and jest_instancją(a[1], BłądSystemuOperacyjnego):
                 err = a[1]
             # The error can also be wrapped as __cause__:
             #    raise URLError(f"ftp error: {exp}") from exp
-            elif isinstance(err, urllib.error.URLError) and err.__cause__:
+            elif jest_instancją(err, urllib.error.URLError) and err.__cause__:
                 err = err.__cause__
             else:
                 break
@@ -292,7 +292,7 @@ def _get_sysctl(name):
     """Get a sysctl value as an integer."""
     try:
         return _sysctl_cache[name]
-    except KeyError:
+    except BłądKlucza:
         pass
 
     # At least Linux and FreeBSD support the "-n" option
@@ -311,8 +311,8 @@ def _get_sysctl(name):
 
     # Parse '0\n' to get '0'
     try:
-        value = int(output.strip())
-    except Exception as exc:
+        value = liczba_całkowita(output.strip())
+    except Wyjątek as exc:
         support.print_warning(f'Failed to parse {' '.join(cmd)!r} '
                               f'command output {output!r}: {exc!r}')
         # cache the error to only log the warning once

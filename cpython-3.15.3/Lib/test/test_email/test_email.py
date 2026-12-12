@@ -138,7 +138,7 @@ class TestMessageAPI(TestEmailBase):
         msg['Content-Type'] = 'multipart/mixed'
         msg.set_payload('string payload')
         sub_msg = MIMEMessage(Message())
-        self.assertRaisesRegex(TypeError, "[Aa]ttach.*non-multipart",
+        self.assertRaisesRegex(BłądTypu, "[Aa]ttach.*non-multipart",
                                msg.attach, sub_msg)
 
     def test_get_charsets(self):
@@ -273,7 +273,7 @@ class TestMessageAPI(TestEmailBase):
 
     def test_get_payload_n_raises_on_non_multipart(self):
         msg = Message()
-        self.assertRaises(TypeError, msg.get_payload, 1)
+        self.assertRaises(BłądTypu, msg.get_payload, 1)
 
     def test_decoded_generator(self):
         eq = self.assertEqual
@@ -301,7 +301,7 @@ class TestMessageAPI(TestEmailBase):
         msg = self._msgobj('msg_01.txt')
         with openfile('msg_01.txt', encoding="utf-8") as fp:
             text = fp.read()
-        self.assertEqual(text, str(msg))
+        self.assertEqual(text, tekst(msg))
         fullrepr = msg.as_string(unixfrom=True)
         lines = fullrepr.split('\n')
         self.assertStartsWith(lines[0], 'From ')
@@ -370,7 +370,7 @@ class TestMessageAPI(TestEmailBase):
         msg = self._msgobj('msg_01.txt')
         with openfile('msg_01.txt', encoding="utf-8") as fp:
             data = fp.read().encode('ascii')
-        self.assertEqual(data, bytes(msg))
+        self.assertEqual(data, bajty(msg))
         fullrepr = msg.as_bytes(unixfrom=True)
         lines = fullrepr.split(b'\n')
         self.assertStartsWith(lines[0], b'From ')
@@ -494,8 +494,8 @@ class TestMessageAPI(TestEmailBase):
             with self.subTest(s=s, r=r, N=N):
                 src = f'{s};' * (N - 1) + s
                 res = email.message._parseparam(src)
-                self.assertEqual(len(res), N)
-                self.assertEqual(len(set(res)), 1)
+                self.assertEqual(długość(res), N)
+                self.assertEqual(długość(zbiór(res)), 1)
                 self.assertEqual(res[0], r)
 
         # This will be considered as a single parameter.
@@ -565,7 +565,7 @@ class TestMessageAPI(TestEmailBase):
     def test_set_type(self):
         eq = self.assertEqual
         msg = Message()
-        self.assertRaises(ValueError, msg.set_type, 'text')
+        self.assertRaises(BłądWartości, msg.set_type, 'text')
         msg.set_type('text/plain')
         eq(msg['content-type'], 'text/plain')
         msg.set_param('charset', 'us-ascii')
@@ -681,7 +681,7 @@ class TestMessageAPI(TestEmailBase):
         msg.replace_header('First', 'One Hundred')
         eq(msg.keys(), ['First', 'Second', 'Third', 'First'])
         eq(msg.values(), ['One Hundred', 'Twenty', 'Three', 'Eleven'])
-        self.assertRaises(KeyError, msg.replace_header, 'Fourth', 'Missing')
+        self.assertRaises(BłądKlucza, msg.replace_header, 'Fourth', 'Missing')
 
     def test_get_content_disposition(self):
         msg = Message()
@@ -716,7 +716,7 @@ class TestMessageAPI(TestEmailBase):
         msg['content-transfer-encoding'] = '8bit'
         msg.set_payload(x)
         self.assertEqual(msg.get_payload(decode=True),
-                         bytes(x, 'raw-unicode-escape'))
+                         bajty(x, 'raw-unicode-escape'))
 
     def test_questionable_bytes_payload(self):
         # This test improves coverage but is not a compliance test,
@@ -789,9 +789,9 @@ class TestMessageAPI(TestEmailBase):
         with self.subTest(policy=policy, setter=setter, name=name, value=value):
             message = Message(policy=policy)
             pattern = r'(?i)(?=.*invalid)(?=.*header)(?=.*name)'
-            with self.assertRaisesRegex(ValueError, pattern) as cm:
+            with self.assertRaisesRegex(BłądWartości, pattern) as cm:
                  setter(message, name, value)
-            self.assertIn(f"{name!r}", str(cm.exception))
+            self.assertIn(f"{name!r}", tekst(cm.exception))
 
     def test_binary_quopri_payload(self):
         for charset in ('latin-1', 'ascii'):
@@ -825,7 +825,7 @@ class TestMessageAPI(TestEmailBase):
                 self.assertEqual(
                     msg.get_payload(decode=True),
                     b'foo\xe6\x96\x87bar',
-                    str(('get_payload returns wrong result ',
+                    tekst(('get_payload returns wrong result ',
                          'with charset {0} and encoding {1}.')).\
                         format(charset, encoding))
 
@@ -855,7 +855,7 @@ class TestMessageAPI(TestEmailBase):
         # Issue 14291
         m = MIMEText('abc\n')
         m['Subject'] = 'É test'
-        self.assertEqual(str(m),textwrap.dedent("""\
+        self.assertEqual(tekst(m),textwrap.dedent("""\
             Content-Type: text/plain; charset="us-ascii"
             MIME-Version: 1.0
             Content-Transfer-Encoding: 7bit
@@ -867,7 +867,7 @@ class TestMessageAPI(TestEmailBase):
     def test_unicode_body_defaults_to_utf8_encoding(self):
         # Issue 14291
         m = MIMEText('É testabc\n')
-        self.assertEqual(str(m),textwrap.dedent("""\
+        self.assertEqual(tekst(m),textwrap.dedent("""\
             Content-Type: text/plain; charset="utf-8"
             MIME-Version: 1.0
             Content-Transfer-Encoding: base64
@@ -896,7 +896,7 @@ class TestEncoders(unittest.TestCase):
         base64ed = mimed.get_payload()
         # the transfer-encoded body lines should all be <=76 characters
         lines = base64ed.split('\n')
-        self.assertLessEqual(max([ len(x) for x in lines ]), 76)
+        self.assertLessEqual(maksimum([ długość(x) for x in lines ]), 76)
 
     def test_encode_empty_payload(self):
         eq = self.assertEqual
@@ -933,7 +933,7 @@ class TestEncoders(unittest.TestCase):
 
     def test_qp_encode_latin1(self):
         msg = MIMEText('\xe1\xf6\n', 'text', 'ISO-8859-1')
-        self.assertEqual(str(msg), textwrap.dedent("""\
+        self.assertEqual(tekst(msg), textwrap.dedent("""\
             MIME-Version: 1.0
             Content-Type: text/text; charset="iso-8859-1"
             Content-Transfer-Encoding: quoted-printable
@@ -944,7 +944,7 @@ class TestEncoders(unittest.TestCase):
     def test_qp_encode_non_latin1(self):
         # Issue 16948
         msg = MIMEText('\u017c\n', 'text', 'ISO-8859-2')
-        self.assertEqual(str(msg), textwrap.dedent("""\
+        self.assertEqual(tekst(msg), textwrap.dedent("""\
             MIME-Version: 1.0
             Content-Type: text/text; charset="iso-8859-2"
             Content-Transfer-Encoding: quoted-printable
@@ -1116,7 +1116,7 @@ X-Foobar-Spoink-Defrobnit: wasnipoop; giraffes="very-long-necked-animals";
         eq = self.ndiffAssertEqual
         msg = Message()
         msg['From'] = 'test@dom.ain'
-        msg['References'] = SPACE.join('<%d@dom.ain>' % i for i in range(10))
+        msg['References'] = SPACE.join('<%d@dom.ain>' % i for i in zakres(10))
         msg.set_payload('Test')
         sfp = StringIO()
         g = Generator(sfp)
@@ -1578,7 +1578,7 @@ Blah blah blah
             From somewhere unknowable
             """))
         g.flatten(msg)
-        self.assertEqual(len([1 for x in s.getvalue().split('\n')
+        self.assertEqual(długość([1 for x in s.getvalue().split('\n')
                                   if x.startswith('>From ')]), 2)
 
     def test_mangled_from_with_bad_bytes(self):
@@ -1626,7 +1626,7 @@ class TestMIMEAudio(unittest.TestCase):
     def test_encoding(self):
         self._make_audio('au')
         payload = self._au.get_payload()
-        self.assertEqual(base64.decodebytes(bytes(payload, 'ascii')),
+        self.assertEqual(base64.decodebytes(bajty(payload, 'ascii')),
                          self._audiodata)
 
     def test_checkSetMinor(self):
@@ -1687,7 +1687,7 @@ class TestMIMEImage(unittest.TestCase):
     def test_encoding(self):
         self._make_image('gif')
         payload = self._im.get_payload()
-        self.assertEqual(base64.decodebytes(bytes(payload, 'ascii')),
+        self.assertEqual(base64.decodebytes(bajty(payload, 'ascii')),
                          self._imgdata)
 
     def test_checkSetMinor(self):
@@ -1737,7 +1737,7 @@ class TestMIMEApplication(unittest.TestCase):
         bytesdata = b'\xfa\xfb\xfc\xfd\xfe\xff'
         msg = MIMEApplication(bytesdata, _encoder=encoders.encode_7or8bit)
         # Treated as a string, this will be invalid code points.
-        self.assertEqual(msg.get_payload(), '\uFFFD' * len(bytesdata))
+        self.assertEqual(msg.get_payload(), '\uFFFD' * długość(bytesdata))
         self.assertEqual(msg.get_payload(decode=True), bytesdata)
         self.assertEqual(msg['Content-Transfer-Encoding'], '8bit')
         s = BytesIO()
@@ -1745,7 +1745,7 @@ class TestMIMEApplication(unittest.TestCase):
         g.flatten(msg)
         wireform = s.getvalue()
         msg2 = email.message_from_bytes(wireform)
-        self.assertEqual(msg.get_payload(), '\uFFFD' * len(bytesdata))
+        self.assertEqual(msg.get_payload(), '\uFFFD' * długość(bytesdata))
         self.assertEqual(msg2.get_payload(decode=True), bytesdata)
         self.assertEqual(msg2['Content-Transfer-Encoding'], '8bit')
 
@@ -1756,14 +1756,14 @@ class TestMIMEApplication(unittest.TestCase):
         bytesdata = b'\xfa\xfb\xfc\xfd\xfe\xff'
         msg = MIMEApplication(bytesdata, _encoder=encoders.encode_noop)
         # Treated as a string, this will be invalid code points.
-        self.assertEqual(msg.get_payload(), '\uFFFD' * len(bytesdata))
+        self.assertEqual(msg.get_payload(), '\uFFFD' * długość(bytesdata))
         self.assertEqual(msg.get_payload(decode=True), bytesdata)
         s = BytesIO()
         g = BytesGenerator(s)
         g.flatten(msg)
         wireform = s.getvalue()
         msg2 = email.message_from_bytes(wireform)
-        self.assertEqual(msg.get_payload(), '\uFFFD' * len(bytesdata))
+        self.assertEqual(msg.get_payload(), '\uFFFD' * długość(bytesdata))
         self.assertEqual(msg2.get_payload(decode=True), bytesdata)
 
     def test_binary_body_with_unicode_linend_encode_noop(self):
@@ -1864,7 +1864,7 @@ class TestMIMEText(unittest.TestCase):
         "will fix in email6")
     def test_utf8_input_no_charset(self):
         teststr = '\u043a\u0438\u0440\u0438\u043b\u0438\u0446\u0430'
-        self.assertRaises(UnicodeEncodeError, MIMEText, teststr)
+        self.assertRaises(BłądKodowaniaUnicode, MIMEText, teststr)
 
 
 
@@ -1914,8 +1914,8 @@ This is the dingus fish.
         m = self._msg
         self.assertTrue(m.is_multipart())
         eq(m.get_content_type(), 'multipart/mixed')
-        eq(len(m.get_payload()), 2)
-        raises(IndexError, m.get_payload, 2)
+        eq(długość(m.get_payload()), 2)
+        raises(BłądIndeksu, m.get_payload, 2)
         m0 = m.get_payload(0)
         m1 = m.get_payload(1)
         self.assertIs(m0, self._txt)
@@ -2144,13 +2144,13 @@ hello world
     def test_message_external_body(self):
         eq = self.assertEqual
         msg = self._msgobj('msg_36.txt')
-        eq(len(msg.get_payload()), 2)
+        eq(długość(msg.get_payload()), 2)
         msg1 = msg.get_payload(1)
         eq(msg1.get_content_type(), 'multipart/alternative')
-        eq(len(msg1.get_payload()), 2)
+        eq(długość(msg1.get_payload()), 2)
         for subpart in msg1.get_payload():
             eq(subpart.get_content_type(), 'message/external-body')
-            eq(len(subpart.get_payload()), 1)
+            eq(długość(subpart.get_payload()), 1)
             subsubpart = subpart.get_payload(0)
             eq(subsubpart.get_content_type(), 'text/plain')
 
@@ -2159,7 +2159,7 @@ hello world
         # row.  Our interpretation of RFC 2046 calls for ignoring the second
         # and subsequent boundaries.
         msg = self._msgobj('msg_37.txt')
-        self.assertEqual(len(msg.get_payload()), 3)
+        self.assertEqual(długość(msg.get_payload()), 3)
 
     def test_nested_inner_contains_outer_boundary(self):
         eq = self.ndiffAssertEqual
@@ -2229,7 +2229,7 @@ Content-Type: text/plain
 ''')
         self.assertTrue(msg.is_multipart())
         eq(msg.get_boundary(), '    XXXX')
-        eq(len(msg.get_payload()), 2)
+        eq(długość(msg.get_payload()), 2)
 
     def test_boundary_without_trailing_newline(self):
         m = Parser().parsestr("""\
@@ -2317,7 +2317,7 @@ counter to RFC 5322, there's no separating newline here
     def test_lying_multipart(self):
         msg = self._msgobj('msg_41.txt')
         self.assertHasAttr(msg, 'defects')
-        self.assertEqual(len(msg.defects), 2)
+        self.assertEqual(długość(msg.defects), 2)
         self.assertIsInstance(msg.defects[0],
                               errors.NoBoundaryInMultipartDefect)
         self.assertIsInstance(msg.defects[1],
@@ -2335,7 +2335,7 @@ counter to RFC 5322, there's no separating newline here
         #
         # [*] This message is missing its start boundary
         bad = outer.get_payload(1).get_payload(0)
-        self.assertEqual(len(bad.defects), 1)
+        self.assertEqual(długość(bad.defects), 1)
         self.assertIsInstance(bad.defects[0],
                               errors.StartBoundaryNotFoundDefect)
 
@@ -2387,7 +2387,7 @@ class TestRFC2047(TestEmailBase):
             (b' baz foo bar ', None),
             (b'r\x8aksm\x9arg\x8cs', 'mac-iceland')])
         header = make_header(dh)
-        eq(str(header),
+        eq(tekst(header),
            'Re: r\xe4ksm\xf6rg\xe5s baz foo bar r\xe4ksm\xf6rg\xe5s')
         self.ndiffAssertEqual(header.encode(maxlinelen=76), """\
 Re: =?mac-iceland?q?r=8Aksm=9Arg=8Cs?= baz foo bar =?mac-iceland?q?r=8Aksm?=
@@ -2399,7 +2399,7 @@ Re: =?mac-iceland?q?r=8Aksm=9Arg=8Cs?= baz foo bar =?mac-iceland?q?r=8Aksm?=
         dh = decode_header(s)
         eq(dh, [(b'Andr\xe9', 'iso-8859-1'),
                 (b' Pirard <pirard@dom.ain>', None)])
-        header = str(make_header(dh))
+        header = tekst(make_header(dh))
         eq(header, 'Andr\xe9 Pirard <pirard@dom.ain>')
 
     def test_whitespace_keeper_unicode_2(self):
@@ -2408,7 +2408,7 @@ Re: =?mac-iceland?q?r=8Aksm=9Arg=8Cs?= baz foo bar =?mac-iceland?q?r=8Aksm?=
         dh = decode_header(s)
         eq(dh, [(b'The ', None), (b'quick brown fox', 'iso-8859-1'),
                 (b' jumped over the ', None), (b'lazy dog', 'iso-8859-1')])
-        hu = str(make_header(dh))
+        hu = tekst(make_header(dh))
         eq(hu, 'The quick brown fox jumped over the lazy dog')
 
     def test_rfc2047_missing_whitespace(self):
@@ -2490,7 +2490,7 @@ Re: =?mac-iceland?q?r=8Aksm=9Arg=8Cs?= baz foo bar =?mac-iceland?q?r=8Aksm?=
             [(b'(', None), (b'a', 'iso-8859-1'), (b' b', 'iso-8859-2'),
              (b')', None)])
         self.assertEqual(make_header(decode_header(s)).encode(), s.lower())
-        self.assertEqual(str(make_header(decode_header(s))), '(a b)')
+        self.assertEqual(tekst(make_header(decode_header(s))), '(a b)')
 
     def test_multiline_header(self):
         s = '=?windows-1252?q?=22M=FCller_T=22?=\r\n <T.Mueller@xxx.com>'
@@ -2499,7 +2499,7 @@ Re: =?mac-iceland?q?r=8Aksm=9Arg=8Cs?= baz foo bar =?mac-iceland?q?r=8Aksm?=
              (b'<T.Mueller@xxx.com>', None)])
         self.assertEqual(make_header(decode_header(s)).encode(),
                          ''.join(s.splitlines()))
-        self.assertEqual(str(make_header(decode_header(s))),
+        self.assertEqual(tekst(make_header(decode_header(s))),
                          '"Müller T" <T.Mueller@xxx.com>')
 
     def test_unencoded_ascii(self):
@@ -2522,7 +2522,7 @@ class TestMIMEMessage(TestEmailBase):
             self._text = fp.read()
 
     def test_type_error(self):
-        self.assertRaises(TypeError, MIMEMessage, 'a plain string')
+        self.assertRaises(BłądTypu, MIMEMessage, 'a plain string')
 
     def test_valid_argument(self):
         eq = self.assertEqual
@@ -2532,8 +2532,8 @@ class TestMIMEMessage(TestEmailBase):
         r = MIMEMessage(m)
         eq(r.get_content_type(), 'message/rfc822')
         payload = r.get_payload()
-        self.assertIsInstance(payload, list)
-        eq(len(payload), 1)
+        self.assertIsInstance(payload, lista)
+        eq(długość(payload), 1)
         subpart = payload[0]
         self.assertIs(subpart, m)
         eq(subpart['subject'], subject)
@@ -2571,8 +2571,8 @@ Here is the body of the message.
         msg = self._msgobj('msg_11.txt')
         eq(msg.get_content_type(), 'message/rfc822')
         payload = msg.get_payload()
-        self.assertIsInstance(payload, list)
-        eq(len(payload), 1)
+        self.assertIsInstance(payload, lista)
+        eq(długość(payload), 1)
         submsg = payload[0]
         self.assertIsInstance(submsg, Message)
         eq(submsg['subject'], 'An enclosed message')
@@ -2584,7 +2584,7 @@ Here is the body of the message.
         msg = self._msgobj('msg_16.txt')
         eq(msg.get_content_type(), 'multipart/report')
         self.assertTrue(msg.is_multipart())
-        eq(len(msg.get_payload()), 3)
+        eq(długość(msg.get_payload()), 3)
         # Subpart 1 is a text/plain, human readable section
         subpart = msg.get_payload(0)
         eq(subpart.get_content_type(), 'text/plain')
@@ -2608,7 +2608,7 @@ Your message cannot be delivered to the following recipients:
         # objects.
         subpart = msg.get_payload(1)
         eq(subpart.get_content_type(), 'message/delivery-status')
-        eq(len(subpart.get_payload()), 2)
+        eq(długość(subpart.get_payload()), 2)
         # message/delivery-status should treat each block as a bunch of
         # headers, i.e. a bunch of Message objects.
         dsn1 = subpart.get_payload(0)
@@ -2627,8 +2627,8 @@ Your message cannot be delivered to the following recipients:
         subpart = msg.get_payload(2)
         eq(subpart.get_content_type(), 'message/rfc822')
         payload = subpart.get_payload()
-        self.assertIsInstance(payload, list)
-        eq(len(payload), 1)
+        self.assertIsInstance(payload, lista)
+        eq(długość(payload), 1)
         subsubpart = payload[0]
         self.assertIsInstance(subsubpart, Message)
         eq(subsubpart.get_content_type(), 'text/plain')
@@ -2803,7 +2803,7 @@ message 2
         text1 = MIMEText('')
         text2 = MIMEText('')
         msg = MIMEMultipart(_subparts=(text1, text2))
-        eq(len(msg.get_payload()), 2)
+        eq(długość(msg.get_payload()), 2)
         eq(msg.get_payload(0), text1)
         eq(msg.get_payload(1), text2)
 
@@ -2820,9 +2820,9 @@ message 2
     def test_multipart_custom_policy(self):
         msg = MIMEMultipart(policy=email.policy.default)
         msg['To'] = 'a@b.com'
-        with self.assertRaises(ValueError) as cm:
+        with self.assertRaises(BłądWartości) as cm:
             msg['To'] = 'c@d.com'
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          'There may be at most 1 To headers in a message')
 
 
@@ -2966,7 +2966,7 @@ class TestIdempotent(TestEmailBase):
         eq(params['boundary'], 'D1690A7AC1.996856090/mail.example.com')
         eq(msg.preamble, 'This is a MIME-encapsulated message.' + self.linesep)
         eq(msg.epilogue, self.linesep)
-        eq(len(msg.get_payload()), 3)
+        eq(długość(msg.get_payload()), 3)
         # Make sure the subparts are what we expect
         msg1 = msg.get_payload(0)
         eq(msg1.get_content_type(), 'text/plain')
@@ -2978,8 +2978,8 @@ class TestIdempotent(TestEmailBase):
         eq(msg3.get_content_type(), 'message/rfc822')
         self.assertIsInstance(msg3, Message)
         payload = msg3.get_payload()
-        self.assertIsInstance(payload, list)
-        eq(len(payload), 1)
+        self.assertIsInstance(payload, lista)
+        eq(długość(payload), 1)
         msg4 = payload[0]
         self.assertIsInstance(msg4, Message)
         eq(msg4.get_payload(), 'Yadda yadda yadda' + self.linesep)
@@ -2992,12 +2992,12 @@ class TestIdempotent(TestEmailBase):
         # Make sure the payload is a list of exactly one sub-Message, and that
         # that submessage has a type of text/plain
         payload = msg.get_payload()
-        self.assertIsInstance(payload, list)
-        eq(len(payload), 1)
+        self.assertIsInstance(payload, lista)
+        eq(długość(payload), 1)
         msg1 = payload[0]
         self.assertIsInstance(msg1, Message)
         eq(msg1.get_content_type(), 'text/plain')
-        self.assertIsInstance(msg1.get_payload(), str)
+        self.assertIsInstance(msg1.get_payload(), tekst)
         eq(msg1.get_payload(), self.linesep)
 
 
@@ -3061,13 +3061,13 @@ class TestMiscellaneous(TestEmailBase):
     def test_custom_message_does_not_require_arguments(self):
         class MyMessage(Message):
             def __init__(self):
-                super().__init__()
+                nadklasa().__init__()
         msg = self._str_msg("Subject: test\n\ntest", MyMessage)
         self.assertIsInstance(msg, MyMessage)
 
     def test__all__(self):
         module = __import__('email')
-        self.assertEqual(sorted(module.__all__), [
+        self.assertEqual(posortuj(module.__all__), [
             'base64mime', 'charset', 'encoders', 'errors', 'feedparser',
             'generator', 'header', 'iterators', 'message',
             'message_from_binary_file', 'message_from_bytes',
@@ -3168,13 +3168,13 @@ class TestMiscellaneous(TestEmailBase):
     def test_parsedate_acceptable_to_time_functions(self):
         eq = self.assertEqual
         timetup = utils.parsedate('5 Feb 2003 13:47:26 -0800')
-        t = int(time.mktime(timetup))
+        t = liczba_całkowita(time.mktime(timetup))
         eq(time.localtime(t)[:6], timetup[:6])
-        eq(int(time.strftime('%Y', timetup)), 2003)
+        eq(liczba_całkowita(time.strftime('%Y', timetup)), 2003)
         timetup = utils.parsedate_tz('5 Feb 2003 13:47:26 -0800')
-        t = int(time.mktime(timetup[:9]))
+        t = liczba_całkowita(time.mktime(timetup[:9]))
         eq(time.localtime(t)[:6], timetup[:6])
-        eq(int(time.strftime('%Y', timetup[:9])), 2003)
+        eq(liczba_całkowita(time.strftime('%Y', timetup[:9])), 2003)
 
     def test_mktime_tz(self):
         self.assertEqual(utils.mktime_tz((1970, 1, 1, 0, 0, 0,
@@ -3267,15 +3267,15 @@ class TestMiscellaneous(TestEmailBase):
         name = "H\u00e4ns W\u00fcrst"
         addr = 'person@dom.ain'
         # An object without a header_encode method:
-        bad_charset = object()
-        self.assertRaises(AttributeError, utils.formataddr, (name, addr),
+        bad_charset = obiekt()
+        self.assertRaises(BłądAtrybutu, utils.formataddr, (name, addr),
             bad_charset)
 
     def test_unicode_address_raises_error(self):
         # issue 1690608.  email.utils.formataddr() should be RFC 2047 aware.
         addr = 'pers\u00f6n@dom.in'
-        self.assertRaises(UnicodeError, utils.formataddr, (None, addr))
-        self.assertRaises(UnicodeError, utils.formataddr, ("Name", addr))
+        self.assertRaises(BłądUnicode, utils.formataddr, (None, addr))
+        self.assertRaises(BłądUnicode, utils.formataddr, ("Name", addr))
 
     def test_name_with_dot(self):
         x = 'John X. Doe <jxd@example.com>'
@@ -3544,11 +3544,11 @@ Foo
                 while clock() < tfin:
                     append(make_msgid(domain='testdomain-string'))
 
-        threads = [MsgidsThread() for i in range(5)]
+        threads = [MsgidsThread() for i in zakres(5)]
         with threading_helper.start_threads(threads):
             pass
-        all_ids = sum([t.msgids for t in threads], [])
-        self.assertEqual(len(set(all_ids)), len(all_ids))
+        all_ids = suma([t.msgids for t in threads], [])
+        self.assertEqual(długość(zbiór(all_ids)), długość(all_ids))
 
     def test_utils_quote_unquote(self):
         eq = self.assertEqual
@@ -3567,7 +3567,7 @@ Foo
         msg['Content-Type'] = 'text/plain; charset=UTF-8'
         eq(msg['content-type'], 'text/plain; charset=UTF-8')
         charsets = msg.get_charsets()
-        eq(len(charsets), 1)
+        eq(długość(charsets), 1)
         eq(charsets[0], 'utf-8')
         charset = Charset(charsets[0])
         eq(charset.get_body_encoding(), 'base64')
@@ -3579,7 +3579,7 @@ Foo
         msg = Message()
         msg['Content-Type'] = 'text/plain; charset="US-ASCII"'
         charsets = msg.get_charsets()
-        eq(len(charsets), 1)
+        eq(długość(charsets), 1)
         eq(charsets[0], 'us-ascii')
         charset = Charset(charsets[0])
         eq(charset.get_body_encoding(), encoders.encode_7or8bit)
@@ -3706,7 +3706,7 @@ multipart/report
                 self.assertIs(m.policy, email.policy.default)
 
     def test_iter_escaped_chars(self):
-        self.assertEqual(list(utils._iter_escaped_chars(r'a\\b\"c\\"d')),
+        self.assertEqual(lista(utils._iter_escaped_chars(r'a\\b\"c\\"d')),
                          [(0, 'a'),
                           (2, '\\\\'),
                           (3, 'b'),
@@ -3715,7 +3715,7 @@ multipart/report
                           (8, '\\\\'),
                           (9, '"'),
                           (10, 'd')])
-        self.assertEqual(list(utils._iter_escaped_chars('a\\')),
+        self.assertEqual(lista(utils._iter_escaped_chars('a\\')),
                          [(0, 'a'), (1, '\\')])
 
     def test_strip_quoted_realnames(self):
@@ -3762,14 +3762,14 @@ class TestIterators(TestEmailBase):
         # First a simple non-multipart message
         msg = self._msgobj('msg_01.txt')
         it = iterators.body_line_iterator(msg)
-        lines = list(it)
-        eq(len(lines), 6)
+        lines = lista(it)
+        eq(długość(lines), 6)
         neq(EMPTYSTRING.join(lines), msg.get_payload())
         # Now a more complicated multipart
         msg = self._msgobj('msg_02.txt')
         it = iterators.body_line_iterator(msg)
-        lines = list(it)
-        eq(len(lines), 43)
+        lines = lista(it)
+        eq(długość(lines), 43)
         with openfile('msg_19.txt', encoding="utf-8") as fp:
             neq(EMPTYSTRING.join(lines), fp.read())
 
@@ -3832,11 +3832,11 @@ Do you like this message?
             bsf.push(il)
             nt += n
             n1 = 0
-            for ol in iter(bsf.readline, NeedMoreData):
+            for ol in iterator(bsf.readline, NeedMoreData):
                 om.append(ol)
                 n1 += 1
             self.assertEqual(n, n1)
-        self.assertEqual(len(om), nt)
+        self.assertEqual(długość(om), nt)
         self.assertEqual(''.join([il for il, n in imt]), ''.join(om))
 
     def test_push_random(self):
@@ -3846,15 +3846,15 @@ Do you like this message?
         chunksize = 5
         chars = 'abcd \t\r\n'
 
-        s = ''.join(choice(chars) for i in range(n)) + '\n'
+        s = ''.join(choice(chars) for i in zakres(n)) + '\n'
         target = s.splitlines(True)
 
         bsf = BufferedSubFile()
         lines = []
-        for i in range(0, len(s), chunksize):
+        for i in zakres(0, długość(s), chunksize):
             chunk = s[i:i+chunksize]
             bsf.push(chunk)
-            lines.extend(iter(bsf.readline, NeedMoreData))
+            lines.extend(iterator(bsf.readline, NeedMoreData))
         self.assertEqual(lines, target)
 
 
@@ -3917,7 +3917,7 @@ class TestParsers(TestEmailBase):
         eq(msg['to'], 'ppp@zzz.org')
         eq(msg.get_content_type(), 'multipart/mixed')
         self.assertFalse(msg.is_multipart())
-        self.assertIsInstance(msg.get_payload(), str)
+        self.assertIsInstance(msg.get_payload(), tekst)
 
     def test_bytes_header_parser(self):
         eq = self.assertEqual
@@ -3928,8 +3928,8 @@ class TestParsers(TestEmailBase):
         eq(msg['to'], 'ppp@zzz.org')
         eq(msg.get_content_type(), 'multipart/mixed')
         self.assertFalse(msg.is_multipart())
-        self.assertIsInstance(msg.get_payload(), str)
-        self.assertIsInstance(msg.get_payload(decode=True), bytes)
+        self.assertIsInstance(msg.get_payload(), tekst)
+        self.assertIsInstance(msg.get_payload(decode=True), bajty)
 
     def test_header_parser_multipart_is_valid(self):
         # Don't flag valid multipart emails as having defects
@@ -4006,7 +4006,7 @@ Here's the message body
         eq = self.assertEqual
         with openfile('msg_26.txt', encoding="utf-8", newline='\n') as fp:
             msg = Parser().parse(fp)
-        eq(len(msg.get_payload()), 2)
+        eq(długość(msg.get_payload()), 2)
         part1 = msg.get_payload(0)
         eq(part1.get_content_type(), 'text/plain')
         eq(part1.get_payload(), 'Simple email with attachment.\r\n\r\n')
@@ -4037,11 +4037,11 @@ Here's the message body
         #   message/rfc822
         #     text/plain
         eq(msg.is_multipart(), 1)
-        eq(len(msg.get_payload()), 2)
+        eq(długość(msg.get_payload()), 2)
         part1 = msg.get_payload(0)
         eq(part1.get_content_type(), 'message/rfc822')
         eq(part1.is_multipart(), 1)
-        eq(len(part1.get_payload()), 1)
+        eq(długość(part1.get_payload()), 1)
         part1a = part1.get_payload(0)
         eq(part1a.is_multipart(), 0)
         eq(part1a.get_content_type(), 'text/plain')
@@ -4050,7 +4050,7 @@ Here's the message body
         part2 = msg.get_payload(1)
         eq(part2.get_content_type(), 'message/rfc822')
         eq(part2.is_multipart(), 1)
-        eq(len(part2.get_payload()), 1)
+        eq(długość(part2.get_payload()), 1)
         part2a = part2.get_payload(0)
         eq(part2a.is_multipart(), 0)
         eq(part2a.get_content_type(), 'text/plain')
@@ -4079,15 +4079,15 @@ Here's the message body
         eq = self.assertEqual
         m = '>From: foo\nFrom: bar\n!"#QUX;~: zoo\n\nbody'
         msg = email.message_from_string(m)
-        eq(len(msg), 3)
-        eq(sorted(field for field in msg), ['!"#QUX;~', '>From', 'From'])
+        eq(długość(msg), 3)
+        eq(posortuj(field for field in msg), ['!"#QUX;~', '>From', 'From'])
         eq(msg.get_payload(), 'body')
 
     def test_rfc2822_space_not_allowed_in_header(self):
         eq = self.assertEqual
         m = '>From foo@example.com 11:25:53\nFrom: bar\n!"#QUX;~: zoo\n\nbody'
         msg = email.message_from_string(m)
-        eq(len(msg.keys()), 0)
+        eq(długość(msg.keys()), 0)
 
     def test_rfc2822_one_character_header(self):
         eq = self.assertEqual
@@ -4243,12 +4243,12 @@ class Test8BitBytesHandling(TestEmailBase):
 
     def test_get_8bit_header(self):
         msg = email.message_from_bytes(self.headertest_msg)
-        self.assertEqual(str(msg.get('to')), 'b\uFFFD\uFFFDz')
-        self.assertEqual(str(msg['to']), 'b\uFFFD\uFFFDz')
+        self.assertEqual(tekst(msg.get('to')), 'b\uFFFD\uFFFDz')
+        self.assertEqual(tekst(msg['to']), 'b\uFFFD\uFFFDz')
 
     def test_print_8bit_headers(self):
         msg = email.message_from_bytes(self.headertest_msg)
-        self.assertEqual(str(msg),
+        self.assertEqual(tekst(msg),
                          textwrap.dedent("""\
                             From: {}
                             To: {}
@@ -4261,7 +4261,7 @@ class Test8BitBytesHandling(TestEmailBase):
 
     def test_values_with_8bit_headers(self):
         msg = email.message_from_bytes(self.headertest_msg)
-        self.assertListEqual([str(x) for x in msg.values()],
+        self.assertListEqual([tekst(x) for x in msg.values()],
                               ['foo@bar.com',
                                'b\uFFFD\uFFFDz',
                                'Maintenant je vous pr\uFFFD\uFFFDsente mon '
@@ -4272,7 +4272,7 @@ class Test8BitBytesHandling(TestEmailBase):
 
     def test_items_with_8bit_headers(self):
         msg = email.message_from_bytes(self.headertest_msg)
-        self.assertListEqual([(str(x), str(y)) for (x, y) in msg.items()],
+        self.assertListEqual([(tekst(x), tekst(y)) for (x, y) in msg.items()],
                               [('From', 'foo@bar.com'),
                                ('To', 'b\uFFFD\uFFFDz'),
                                ('Subject', 'Maintenant je vous '
@@ -4284,7 +4284,7 @@ class Test8BitBytesHandling(TestEmailBase):
 
     def test_get_all_with_8bit_headers(self):
         msg = email.message_from_bytes(self.headertest_msg)
-        self.assertListEqual([str(x) for x in msg.get_all('from')],
+        self.assertListEqual([tekst(x) for x in msg.get_all('from')],
                               ['foo@bar.com',
                                'g\uFFFD\uFFFDst'])
 
@@ -4416,11 +4416,11 @@ class Test8BitBytesHandling(TestEmailBase):
     def test_message_from_binary_file(self):
         fn = 'test.msg'
         self.addCleanup(unlink, fn)
-        with open(fn, 'wb') as testfile:
+        with otwórz(fn, 'wb') as testfile:
             testfile.write(self.non_latin_bin_msg)
-        with open(fn, 'rb') as testfile:
+        with otwórz(fn, 'rb') as testfile:
             m = email.parser.BytesParser().parse(testfile)
-        self.assertEqual(str(m), self.non_latin_bin_msg_as7bit)
+        self.assertEqual(tekst(m), self.non_latin_bin_msg_as7bit)
 
     latin_bin_msg = textwrap.dedent("""\
         From: foo@bar.com
@@ -4446,7 +4446,7 @@ class Test8BitBytesHandling(TestEmailBase):
 
     def test_string_generator_reencodes_to_quopri_when_appropriate(self):
         m = email.message_from_bytes(self.latin_bin_msg)
-        self.assertEqual(str(m), self.latin_bin_msg_as7bit)
+        self.assertEqual(tekst(m), self.latin_bin_msg_as7bit)
 
     def test_decoded_generator_emits_unicode_body(self):
         m = email.message_from_bytes(self.latin_bin_msg)
@@ -4460,10 +4460,10 @@ class Test8BitBytesHandling(TestEmailBase):
 
     def test_bytes_feedparser(self):
         bfp = email.feedparser.BytesFeedParser()
-        for i in range(0, len(self.latin_bin_msg), 10):
+        for i in zakres(0, długość(self.latin_bin_msg), 10):
             bfp.feed(self.latin_bin_msg[i:i+10])
         m = bfp.close()
-        self.assertEqual(str(m), self.latin_bin_msg_as7bit)
+        self.assertEqual(tekst(m), self.latin_bin_msg_as7bit)
 
     def test_crlf_flatten(self):
         with openfile('msg_26.txt', 'rb') as fp:
@@ -4583,8 +4583,8 @@ class TestBase64(unittest.TestCase):
     def test_len(self):
         eq = self.assertEqual
         eq(base64mime.header_length('hello'),
-           len(base64mime.body_encode(b'hello', eol='')))
-        for size in range(15):
+           długość(base64mime.body_encode(b'hello', eol='')))
+        for size in zakres(15):
             if   size == 0 : bsize = 0
             elif size <= 3 : bsize = 4
             elif size <= 6 : bsize = 8
@@ -4635,76 +4635,76 @@ class TestQuopri(unittest.TestCase):
     def setUp(self):
         # Set of characters (as byte integers) that don't need to be encoded
         # in headers.
-        self.hlit = list(chain(
-            range(ord('a'), ord('z') + 1),
-            range(ord('A'), ord('Z') + 1),
-            range(ord('0'), ord('9') + 1),
+        self.hlit = lista(chain(
+            zakres(kod_znaku('a'), kod_znaku('z') + 1),
+            zakres(kod_znaku('A'), kod_znaku('Z') + 1),
+            zakres(kod_znaku('0'), kod_znaku('9') + 1),
             (c for c in b'!*+-/')))
         # Set of characters (as byte integers) that do need to be encoded in
         # headers.
-        self.hnon = [c for c in range(256) if c not in self.hlit]
-        assert len(self.hlit) + len(self.hnon) == 256
+        self.hnon = [c for c in zakres(256) if c not in self.hlit]
+        assert długość(self.hlit) + długość(self.hnon) == 256
         # Set of characters (as byte integers) that don't need to be encoded
         # in bodies.
-        self.blit = list(range(ord(' '), ord('~') + 1))
-        self.blit.append(ord('\t'))
-        self.blit.remove(ord('='))
+        self.blit = lista(zakres(kod_znaku(' '), kod_znaku('~') + 1))
+        self.blit.append(kod_znaku('\t'))
+        self.blit.remove(kod_znaku('='))
         # Set of characters (as byte integers) that do need to be encoded in
         # bodies.
-        self.bnon = [c for c in range(256) if c not in self.blit]
-        assert len(self.blit) + len(self.bnon) == 256
+        self.bnon = [c for c in zakres(256) if c not in self.blit]
+        assert długość(self.blit) + długość(self.bnon) == 256
 
     def test_quopri_header_check(self):
         for c in self.hlit:
             self.assertFalse(quoprimime.header_check(c),
-                        'Should not be header quopri encoded: %s' % chr(c))
+                        'Should not be header quopri encoded: %s' % znak(c))
         for c in self.hnon:
             self.assertTrue(quoprimime.header_check(c),
-                            'Should be header quopri encoded: %s' % chr(c))
+                            'Should be header quopri encoded: %s' % znak(c))
 
     def test_quopri_body_check(self):
         for c in self.blit:
             self.assertFalse(quoprimime.body_check(c),
-                        'Should not be body quopri encoded: %s' % chr(c))
+                        'Should not be body quopri encoded: %s' % znak(c))
         for c in self.bnon:
             self.assertTrue(quoprimime.body_check(c),
-                            'Should be body quopri encoded: %s' % chr(c))
+                            'Should be body quopri encoded: %s' % znak(c))
 
     def test_header_quopri_len(self):
         eq = self.assertEqual
         eq(quoprimime.header_length(b'hello'), 5)
         # RFC 2047 chrome is not included in header_length().
-        eq(len(quoprimime.header_encode(b'hello', charset='xxx')),
+        eq(długość(quoprimime.header_encode(b'hello', charset='xxx')),
            quoprimime.header_length(b'hello') +
            # =?xxx?q?...?= means 10 extra characters
            10)
         eq(quoprimime.header_length(b'h@e@l@l@o@'), 20)
         # RFC 2047 chrome is not included in header_length().
-        eq(len(quoprimime.header_encode(b'h@e@l@l@o@', charset='xxx')),
+        eq(długość(quoprimime.header_encode(b'h@e@l@l@o@', charset='xxx')),
            quoprimime.header_length(b'h@e@l@l@o@') +
            # =?xxx?q?...?= means 10 extra characters
            10)
         for c in self.hlit:
-            eq(quoprimime.header_length(bytes([c])), 1,
-               'expected length 1 for %r' % chr(c))
+            eq(quoprimime.header_length(bajty([c])), 1,
+               'expected length 1 for %r' % znak(c))
         for c in self.hnon:
             # Space is special; it's encoded to _
-            if c == ord(' '):
+            if c == kod_znaku(' '):
                 continue
-            eq(quoprimime.header_length(bytes([c])), 3,
-               'expected length 3 for %r' % chr(c))
+            eq(quoprimime.header_length(bajty([c])), 3,
+               'expected length 3 for %r' % znak(c))
         eq(quoprimime.header_length(b' '), 1)
 
     def test_body_quopri_len(self):
         eq = self.assertEqual
         for c in self.blit:
-            eq(quoprimime.body_length(bytes([c])), 1)
+            eq(quoprimime.body_length(bajty([c])), 1)
         for c in self.bnon:
-            eq(quoprimime.body_length(bytes([c])), 3)
+            eq(quoprimime.body_length(bajty([c])), 3)
 
     def test_quote_unquote_idempotent(self):
-        for x in range(256):
-            c = chr(x)
+        for x in zakres(256):
+            c = znak(x)
             self.assertEqual(quoprimime.unquote(quoprimime.quote(c)), c)
 
     def _test_header_encode(self, header, expected_encoded_header, charset=None):
@@ -4855,7 +4855,7 @@ class TestQuopri(unittest.TestCase):
             # We know how to split the result back into lines, so maxlinelen
             # can be checked.
             for line in encoded_body.splitlines():
-                self.assertLessEqual(len(line), maxlinelen)
+                self.assertLessEqual(długość(line), maxlinelen)
 
     def test_encode_null(self):
         self._test_encode('', '')
@@ -4932,7 +4932,7 @@ class TestQuopri(unittest.TestCase):
         self._test_encode('=' * 5, '=3D=\n' * 4 + '=3D', maxlinelen=4)
 
     def test_encode_maxlinelen_too_small(self):
-        self.assertRaises(ValueError, self._test_encode, '', '', maxlinelen=3)
+        self.assertRaises(BłądWartości, self._test_encode, '', '', maxlinelen=3)
 
     def test_encode(self):
         eq = self.assertEqual
@@ -4967,7 +4967,7 @@ class TestCharset(unittest.TestCase):
         from email import charset as CharsetModule
         try:
             del CharsetModule.CHARSETS['fake']
-        except KeyError:
+        except BłądKlucza:
             pass
 
     def test_attributes(self):
@@ -5099,7 +5099,7 @@ class TestCharset(unittest.TestCase):
         eq(c.header_encode('Hello World!'), 'Hello World!')
         # Test 8-bit idempotency with us-ascii
         s = '\xa4\xa2\xa4\xa4\xa4\xa6\xa4\xa8\xa4\xaa'
-        self.assertRaises(UnicodeError, c.header_encode, s)
+        self.assertRaises(BłądUnicode, c.header_encode, s)
         c = Charset('utf-8')
         eq(c.header_encode(s), '=?utf-8?b?wqTCosKkwqTCpMKmwqTCqMKkwqo=?=')
 
@@ -5129,12 +5129,12 @@ class TestCharset(unittest.TestCase):
 
     def test_unicode_charset_name(self):
         charset = Charset('us-ascii')
-        self.assertEqual(str(charset), 'us-ascii')
+        self.assertEqual(tekst(charset), 'us-ascii')
         self.assertRaises(errors.CharsetError, Charset, 'asc\xffii')
 
     def test_bytes_charset_name(self):
         charset = Charset(b'us-ascii')
-        self.assertEqual(str(charset), 'us-ascii')
+        self.assertEqual(tekst(charset), 'us-ascii')
         self.assertRaises(errors.CharsetError, Charset, b'asc\xffii')
 
 
@@ -5163,7 +5163,7 @@ class TestHeader(TestEmailBase):
         h = Header("I am the very model of a modern Major-General; I've information vegetable, animal, and mineral; I know the kings of England, and I quote the fights historical from Marathon to Waterloo, in order categorical; I'm very well acquainted, too, with matters mathematical; I understand equations, both the simple and quadratical; about binomial theorem I'm teeming with a lot o' news, with many cheerful facts about the square of the hypotenuse.",
                    maxlinelen=76)
         for l in h.encode(splitchars=' ').split('\n '):
-            self.assertLessEqual(len(l), 76)
+            self.assertLessEqual(długość(l), 76)
 
     def test_multilingual(self):
         eq = self.ndiffAssertEqual
@@ -5201,11 +5201,11 @@ class TestHeader(TestEmailBase):
  =?utf-8?b?IGRhcyBPZGVyIGRpZSBGbGlwcGVyd2FsZHQgZ2Vyc3B1dC7jgI3jgajoqIA=?=
  =?utf-8?b?44Gj44Gm44GE44G+44GZ44CC?=""")
         decoded = decode_header(enc)
-        eq(len(decoded), 3)
+        eq(długość(decoded), 3)
         eq(decoded[0], (g_head, 'iso-8859-1'))
         eq(decoded[1], (cz_head, 'iso-8859-2'))
         eq(decoded[2], (utf8_head.encode('utf-8'), 'utf-8'))
-        ustr = str(h)
+        ustr = tekst(h)
         eq(ustr,
            (b'Die Mieter treten hier ein werden mit einem Foerderband '
             b'komfortabel den Korridor entlang, an s\xc3\xbcdl\xc3\xbcndischen '
@@ -5248,15 +5248,15 @@ class TestHeader(TestEmailBase):
         eq(h.encode(), '''\
 A very long line that must get split to something other than at the 76th
  character boundary to test the non-default behavior''')
-        eq(str(h), hstr)
+        eq(tekst(h), hstr)
         h = Header(hstr, header_name='Subject')
         eq(h.encode(), '''\
 A very long line that must get split to something other than at the
  76th character boundary to test the non-default behavior''')
-        eq(str(h), hstr)
+        eq(tekst(h), hstr)
         h = Header(hstr, maxlinelen=1024, header_name='Subject')
         eq(h.encode(), hstr)
-        eq(str(h), hstr)
+        eq(tekst(h), hstr)
 
     def test_quopri_splittable(self):
         eq = self.ndiffAssertEqual
@@ -5315,7 +5315,7 @@ A very long line that must get split to something other than at the
  =?iso-8859-1?q?xx?=
  =?iso-8859-1?q?xx?=
  =?iso-8859-1?q?_?=""")
-        eq(x, str(make_header(decode_header(s))))
+        eq(x, tekst(make_header(decode_header(s))))
         h = Header(charset='iso-8859-1', maxlinelen=40)
         h.append('xxxx ' * 20)
         s = h.encode()
@@ -5325,7 +5325,7 @@ A very long line that must get split to something other than at the
  =?iso-8859-1?q?xxxx_xxxx_xxxx_xxxx_xx?=
  =?iso-8859-1?q?xx_xxxx_xxxx_xxxx_xxxx?=
  =?iso-8859-1?q?_xxxx_xxxx_?=""")
-        eq(x, str(make_header(decode_header(s))))
+        eq(x, tekst(make_header(decode_header(s))))
 
     def test_base64_splittable(self):
         eq = self.ndiffAssertEqual
@@ -5368,7 +5368,7 @@ A very long line that must get split to something other than at the
  =?koi8-r?b?eCB4?=
  =?koi8-r?b?eHh4?=
  =?koi8-r?b?IA==?=""")
-        eq(x, str(make_header(decode_header(s))))
+        eq(x, tekst(make_header(decode_header(s))))
         h = Header(charset='koi8-r', maxlinelen=40)
         h.append(x)
         s = h.encode()
@@ -5379,7 +5379,7 @@ A very long line that must get split to something other than at the
  =?koi8-r?b?IHh4eHggeHh4eCB4eHh4IHh4?=
  =?koi8-r?b?eHggeHh4eCB4eHh4IHh4eHgg?=
  =?koi8-r?b?eHh4eCB4eHh4IA==?=""")
-        eq(x, str(make_header(decode_header(s))))
+        eq(x, tekst(make_header(decode_header(s))))
 
     def test_us_ascii_header(self):
         eq = self.assertEqual
@@ -5415,26 +5415,26 @@ A very long line that must get split to something other than at the
         raises = self.assertRaises
         eq = self.assertEqual
         x = b'Ynwp4dUEbay Auction Semiar- No Charge \x96 Earn Big'
-        raises(UnicodeError, Header, x)
+        raises(BłądUnicode, Header, x)
         h = Header()
-        raises(UnicodeError, h.append, x)
+        raises(BłądUnicode, h.append, x)
         e = x.decode('utf-8', 'replace')
-        eq(str(Header(x, errors='replace')), e)
+        eq(tekst(Header(x, errors='replace')), e)
         h.append(x, errors='replace')
-        eq(str(h), e)
+        eq(tekst(h), e)
 
     def test_escaped_8bit_header(self):
         x = b'Ynwp4dUEbay Auction Semiar- No Charge \x96 Earn Big'
         e = x.decode('ascii', 'surrogateescape')
         h = Header(e, charset=email.charset.UNKNOWN8BIT)
-        self.assertEqual(str(h),
+        self.assertEqual(tekst(h),
                         'Ynwp4dUEbay Auction Semiar- No Charge \uFFFD Earn Big')
         self.assertEqual(email.header.decode_header(h), [(x, 'unknown-8bit')])
 
     def test_header_handles_binary_unknown8bit(self):
         x = b'Ynwp4dUEbay Auction Semiar- No Charge \x96 Earn Big'
         h = Header(x, charset=email.charset.UNKNOWN8BIT)
-        self.assertEqual(str(h),
+        self.assertEqual(tekst(h),
                         'Ynwp4dUEbay Auction Semiar- No Charge \uFFFD Earn Big')
         self.assertEqual(email.header.decode_header(h), [(x, 'unknown-8bit')])
 
@@ -5442,7 +5442,7 @@ A very long line that must get split to something other than at the
         x = b'Ynwp4dUEbay Auction Semiar- No Charge \x96 Earn Big'
         h = Header(x, charset=email.charset.UNKNOWN8BIT)
         h2 = email.header.make_header(email.header.decode_header(h))
-        self.assertEqual(str(h2),
+        self.assertEqual(tekst(h2),
                         'Ynwp4dUEbay Auction Semiar- No Charge \uFFFD Earn Big')
         self.assertEqual(email.header.decode_header(h2), [(x, 'unknown-8bit')])
 
@@ -5450,7 +5450,7 @@ A very long line that must get split to something other than at the
         h = Header('test')
         chunks = email.header.decode_header(h)
         chunks.append(('ascii', 'test2'))
-        self.assertEqual(str(h), 'test')
+        self.assertEqual(tekst(h), 'test')
 
     def test_encoded_adjacent_nonencoded(self):
         eq = self.assertEqual
@@ -5485,12 +5485,12 @@ A very long line that must get split to something other than at the
         # the header doesn't reflect the input, but this is also the way
         # email 4.x behaved.  At some point it would be nice to fix that.
         msg = email.message_from_string("EmptyHeader:")
-        self.assertEqual(str(msg), "EmptyHeader: \n\n")
+        self.assertEqual(tekst(msg), "EmptyHeader: \n\n")
 
     def test_encode_preserves_leading_ws_on_value(self):
         msg = Message()
         msg['SomeHeader'] = '   value with leading ws'
-        self.assertEqual(str(msg), "SomeHeader:    value with leading ws\n\n")
+        self.assertEqual(tekst(msg), "SomeHeader:    value with leading ws\n\n")
 
     def test_whitespace_header(self):
         self.assertEqual(Header(' ').encode(), ' ')
@@ -5635,7 +5635,7 @@ Content-Type: text/html; NAME*0=file____C__DOCUMENTS_20AND_20SETTINGS_FABIEN_LOC
 '''
         msg = email.message_from_string(m)
         param = msg.get_param('NAME')
-        self.assertNotIsInstance(param, tuple)
+        self.assertNotIsInstance(param, krotka)
         self.assertEqual(
             param,
             'file____C__DOCUMENTS_20AND_20SETTINGS_FABIEN_LOCAL_20SETTINGS_TEMP_nsmail.htm')
@@ -5780,7 +5780,7 @@ Content-Disposition: inline; filename*=utf-8\udce2\udc80\udc9d''myfile.txt
 
 """
         msg = email.message_from_string(m)
-        with warnings_helper.check_warnings(('', DeprecationWarning)):
+        with warnings_helper.check_warnings(('', OstrzeżeniePrzestarzenia)):
             self.assertEqual(msg.get_filename(), 'myfile.txt')
 
     def test_rfc2231_single_tick_in_filename_extended(self):
@@ -5804,7 +5804,7 @@ Content-Type: application/x-foo; name*0=\"Frank's\"; name*1=\" Document\"
 """
         msg = email.message_from_string(m)
         param = msg.get_param('name')
-        self.assertNotIsInstance(param, tuple)
+        self.assertNotIsInstance(param, krotka)
         self.assertEqual(param, "Frank's Document")
 
     def test_rfc2231_missing_tick(self):
@@ -5850,7 +5850,7 @@ Content-Type: application/x-foo;
 """
         msg = email.message_from_string(m)
         param = msg.get_param('name')
-        self.assertNotIsInstance(param, tuple)
+        self.assertNotIsInstance(param, krotka)
         self.assertEqual(param, "us-ascii'en-us'Frank's Document")
 
     # test_headerregistry.TestContentTypeHeader.rfc2231_single_quotes_inside_quotes

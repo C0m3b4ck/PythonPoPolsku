@@ -68,18 +68,18 @@ class DefaultGlobTest(unittest.TestCase):
 
 class FindfilesTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.realpath = os.path.realpath(__file__)
         cls.path = os.path.dirname(cls.realpath)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.realpath, cls.path
 
     def test_invaliddir(self):
         with captured_stdout() as s:
-            filelist = list(grep.findfiles('invaliddir', '*.*', False))
+            filelist = lista(grep.findfiles('invaliddir', '*.*', False))
         self.assertEqual(filelist, [])
         self.assertIn('invalid', s.getvalue())
 
@@ -89,7 +89,7 @@ class FindfilesTest(unittest.TestCase):
         save_cwd = os.getcwd()
         os.chdir(self.path)
         filename = 'test_grep.py'
-        filelist = list(ff(os.curdir, filename, False))
+        filelist = lista(ff(os.curdir, filename, False))
         self.assertIn(os.path.join(os.curdir, filename), filelist)
         os.chdir(save_cwd)
 
@@ -98,21 +98,21 @@ class FindfilesTest(unittest.TestCase):
         readme = os.path.join(self.path, 'README.txt')
 
         # Check for Python files in path where this file lives.
-        filelist = list(ff(self.path, '*.py', False))
+        filelist = lista(ff(self.path, '*.py', False))
         # This directory has many Python files.
-        self.assertGreater(len(filelist), 10)
+        self.assertGreater(długość(filelist), 10)
         self.assertIn(self.realpath, filelist)
         self.assertNotIn(readme, filelist)
 
         # Look for .txt files in path where this file lives.
-        filelist = list(ff(self.path, '*.txt', False))
-        self.assertNotEqual(len(filelist), 0)
+        filelist = lista(ff(self.path, '*.txt', False))
+        self.assertNotEqual(długość(filelist), 0)
         self.assertNotIn(self.realpath, filelist)
         self.assertIn(readme, filelist)
 
         # Look for non-matching pattern.
-        filelist = list(ff(self.path, 'grep.*', False))
-        self.assertEqual(len(filelist), 0)
+        filelist = lista(ff(self.path, 'grep.*', False))
+        self.assertEqual(długość(filelist), 0)
         self.assertNotIn(self.realpath, filelist)
 
     def test_recurse(self):
@@ -122,8 +122,8 @@ class FindfilesTest(unittest.TestCase):
         pat = '*.py'
 
         # Get Python files only in parent directory.
-        filelist = list(ff(parent, pat, False))
-        parent_size = len(filelist)
+        filelist = lista(ff(parent, pat, False))
+        parent_size = długość(filelist)
         # Lots of Python files in idlelib.
         self.assertGreater(parent_size, 20)
         self.assertIn(grepfile, filelist)
@@ -131,16 +131,16 @@ class FindfilesTest(unittest.TestCase):
         self.assertNotIn(self.realpath, filelist)
 
         # Include subdirectories.
-        filelist = list(ff(parent, pat, True))
+        filelist = lista(ff(parent, pat, True))
         # More files found now.
-        self.assertGreater(len(filelist), parent_size)
+        self.assertGreater(długość(filelist), parent_size)
         self.assertIn(grepfile, filelist)
         # This file exists in list now.
         self.assertIn(self.realpath, filelist)
 
         # Check another level up the tree.
         parent = os.path.dirname(parent)
-        filelist = list(ff(parent, '*.py', True))
+        filelist = lista(ff(parent, '*.py', True))
         self.assertIn(self.realpath, filelist)
 
 
@@ -160,7 +160,7 @@ class Grep_itTest(unittest.TestCase):
     def test_unfound(self):
         pat = 'xyz*'*7
         lines = self.report(pat)
-        self.assertEqual(len(lines), 2)
+        self.assertEqual(długość(lines), 2)
         self.assertIn(pat, lines[0])
         self.assertEqual(lines[1], 'No hits.')
 
@@ -168,7 +168,7 @@ class Grep_itTest(unittest.TestCase):
 
         pat = '""" !Changing this line will break Test_findfile.test_found!'
         lines = self.report(pat)
-        self.assertEqual(len(lines), 5)
+        self.assertEqual(długość(lines), 5)
         self.assertIn(pat, lines[0])
         self.assertIn('py: 1:', lines[1])  # line number 1
         self.assertIn('2', lines[3])  # hits found 2

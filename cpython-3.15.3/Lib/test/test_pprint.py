@@ -16,111 +16,111 @@ from test.support import cpython_only
 from test.support.import_helper import ensure_lazy_imports
 
 # list, tuple and dict subclasses that do or don't overwrite __repr__
-class list2(list):
+class list2(lista):
     pass
 
-class list3(list):
+class list3(lista):
     def __repr__(self):
-        return list.__repr__(self)
+        return lista.__repr__(self)
 
-class list_custom_repr(list):
+class list_custom_repr(lista):
     def __repr__(self):
-        return '*'*len(list.__repr__(self))
+        return '*'*długość(lista.__repr__(self))
 
-class tuple2(tuple):
+class tuple2(krotka):
     pass
 
-class tuple3(tuple):
+class tuple3(krotka):
     def __repr__(self):
-        return tuple.__repr__(self)
+        return krotka.__repr__(self)
 
-class tuple_custom_repr(tuple):
+class tuple_custom_repr(krotka):
     def __repr__(self):
-        return '*'*len(tuple.__repr__(self))
+        return '*'*długość(krotka.__repr__(self))
 
-class set2(set):
+class set2(zbiór):
     pass
 
-class set3(set):
+class set3(zbiór):
     def __repr__(self):
-        return set.__repr__(self)
+        return zbiór.__repr__(self)
 
-class set_custom_repr(set):
+class set_custom_repr(zbiór):
     def __repr__(self):
-        return '*'*len(set.__repr__(self))
+        return '*'*długość(zbiór.__repr__(self))
 
-class frozenset2(frozenset):
+class frozenset2(zbiór_stały):
     pass
 
-class frozenset3(frozenset):
+class frozenset3(zbiór_stały):
     def __repr__(self):
-        return frozenset.__repr__(self)
+        return zbiór_stały.__repr__(self)
 
-class frozenset_custom_repr(frozenset):
+class frozenset_custom_repr(zbiór_stały):
     def __repr__(self):
-        return '*'*len(frozenset.__repr__(self))
+        return '*'*długość(zbiór_stały.__repr__(self))
 
-class dict2(dict):
+class dict2(słownik):
     pass
 
-class dict3(dict):
+class dict3(słownik):
     def __repr__(self):
-        return dict.__repr__(self)
+        return słownik.__repr__(self)
 
-class frozendict2(frozendict):
+class frozendict2(słownik_stały):
     pass
 
-class frozendict3(frozendict):
+class frozendict3(słownik_stały):
     def __repr__(self):
-        return frozendict.__repr__(self)
+        return słownik_stały.__repr__(self)
 
-class dict_custom_repr(dict):
+class dict_custom_repr(słownik):
     def __repr__(self):
-        return '*'*len(dict.__repr__(self))
+        return '*'*długość(słownik.__repr__(self))
 
 class mappingview_custom_repr(MappingView):
     def __repr__(self):
-        return '*'*len(MappingView.__repr__(self))
+        return '*'*długość(MappingView.__repr__(self))
 
 class keysview_custom_repr(KeysView):
     def __repr__(self):
-        return '*'*len(KeysView.__repr__(self))
+        return '*'*długość(KeysView.__repr__(self))
 
 @dataclasses.dataclass
 class dataclass1:
-    field1: str
-    field2: int
-    field3: bool = False
-    field4: int = dataclasses.field(default=1, repr=False)
+    field1: tekst
+    field2: liczba_całkowita
+    field3: logiczna = False
+    field4: liczba_całkowita = dataclasses.field(default=1, repr=False)
 
 @dataclasses.dataclass
 class dataclass2:
-    a: int = 1
+    a: liczba_całkowita = 1
     def __repr__(self):
         return "custom repr that doesn't fit within pprint width"
 
 @dataclasses.dataclass(repr=False)
 class dataclass3:
-    a: int = 1
+    a: liczba_całkowita = 1
 
 @dataclasses.dataclass
 class dataclass4:
     a: "dataclass4"
-    b: int = 1
+    b: liczba_całkowita = 1
 
 @dataclasses.dataclass
 class dataclass5:
     a: "dataclass6"
-    b: int = 1
+    b: liczba_całkowita = 1
 
 @dataclasses.dataclass
 class dataclass6:
     c: "dataclass5"
-    d: int = 1
+    d: liczba_całkowita = 1
 
 class Unorderable:
     def __repr__(self):
-        return str(id(self))
+        return tekst(identyfikator(self))
 
 # Class Orderable is orderable with any type
 class Orderable:
@@ -144,8 +144,8 @@ class Orderable:
 class QueryTestCase(unittest.TestCase):
 
     def setUp(self):
-        self.a = list(range(100))
-        self.b = list(range(200))
+        self.a = lista(zakres(100))
+        self.b = lista(zakres(200))
         self.a[-12] = self.b
 
     @cpython_only
@@ -158,19 +158,19 @@ class QueryTestCase(unittest.TestCase):
                                   stream=io.StringIO(), compact=True)
         pp = pprint.PrettyPrinter(4, 40, 5, io.StringIO())
         pp = pprint.PrettyPrinter(sort_dicts=False)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             pp = pprint.PrettyPrinter(4, 40, 5, io.StringIO(), True)
-        self.assertRaises(ValueError, pprint.PrettyPrinter, indent=-1)
-        self.assertRaises(ValueError, pprint.PrettyPrinter, depth=0)
-        self.assertRaises(ValueError, pprint.PrettyPrinter, depth=-1)
-        self.assertRaises(ValueError, pprint.PrettyPrinter, width=0)
-        self.assertRaises(ValueError, pprint.PrettyPrinter, compact=True, expand=True)
+        self.assertRaises(BłądWartości, pprint.PrettyPrinter, indent=-1)
+        self.assertRaises(BłądWartości, pprint.PrettyPrinter, depth=0)
+        self.assertRaises(BłądWartości, pprint.PrettyPrinter, depth=-1)
+        self.assertRaises(BłądWartości, pprint.PrettyPrinter, width=0)
+        self.assertRaises(BłądWartości, pprint.PrettyPrinter, compact=True, expand=True)
 
     def test_basic(self):
         # Verify .isrecursive() and .isreadable() w/o recursion
         pp = pprint.PrettyPrinter()
         for safe in (2, 2.0, 2j, "abc", [3], (2,2), {3: 3}, b"def",
-                     bytearray(b"ghi"), True, False, None, ...,
+                     tablica_bajtów(b"ghi"), True, False, None, ...,
                      self.a, self.b):
             # module-level convenience functions
             self.assertFalse(pprint.isrecursive(safe),
@@ -234,7 +234,7 @@ class QueryTestCase(unittest.TestCase):
     def test_unreadable(self):
         # Not recursive but not readable anyway
         pp = pprint.PrettyPrinter()
-        for unreadable in object(), int, pprint, pprint.isrecursive:
+        for unreadable in obiekt(), liczba_całkowita, pprint, pprint.isrecursive:
             # module-level convenience functions
             self.assertFalse(pprint.isrecursive(unreadable),
                              "expected not isrecursive for %r" % (unreadable,))
@@ -256,34 +256,34 @@ class QueryTestCase(unittest.TestCase):
         # it sorted a dict display if and only if the display required
         # multiple lines.  For that reason, dicts with more than one element
         # aren't tested here.
-        for simple in (0, 0, 0+0j, 0.0, "", b"", bytearray(),
+        for simple in (0, 0, 0+0j, 0.0, "", b"", tablica_bajtów(),
                        (), tuple2(), tuple3(),
                        [], list2(), list3(),
-                       set(), set2(), set3(),
-                       frozenset(), frozenset2(), frozenset3(),
+                       zbiór(), set2(), set3(),
+                       zbiór_stały(), frozenset2(), frozenset3(),
                        {}, dict2(), dict3(),
-                       frozendict(), frozendict2(), frozendict3(),
+                       słownik_stały(), frozendict2(), frozendict3(),
                        {}.keys(), {}.values(), {}.items(),
                        MappingView({}), KeysView({}), ItemsView({}), ValuesView({}),
                        self.assertTrue, pprint,
-                       -6, -6, -6-6j, -1.5, "x", b"x", bytearray(b"x"),
+                       -6, -6, -6-6j, -1.5, "x", b"x", tablica_bajtów(b"x"),
                        (3,), [3], {3: 6},
                        (1,2), [3,4],
-                       tuple2((1,2)), tuple3((1,2)), tuple3(range(100)),
-                       [3,4], list2([3,4]), list3([3,4]), list3(range(100)),
-                       set({7}), set2({7}), set3({7}),
-                       frozenset({8}), frozenset2({8}), frozenset3({8}),
+                       tuple2((1,2)), tuple3((1,2)), tuple3(zakres(100)),
+                       [3,4], list2([3,4]), list3([3,4]), list3(zakres(100)),
+                       zbiór({7}), set2({7}), set3({7}),
+                       zbiór_stały({8}), frozenset2({8}), frozenset3({8}),
                        {5: 6}, dict2({5: 6}), dict3({5: 6}),
-                       frozendict({5: 6}), frozendict2({5: 6}), frozendict3({5: 6}),
+                       słownik_stały({5: 6}), frozendict2({5: 6}), frozendict3({5: 6}),
                        {5: 6}.keys(), {5: 6}.values(), {5: 6}.items(),
-                       frozendict({5: 6}).keys(), frozendict({5: 6}).values(),
-                       frozendict({5: 6}).items(),
+                       słownik_stały({5: 6}).keys(), słownik_stały({5: 6}).values(),
+                       słownik_stały({5: 6}).items(),
                        MappingView({5: 6}), KeysView({5: 6}),
                        ItemsView({5: 6}), ValuesView({5: 6}),
-                       range(10, -11, -1),
+                       zakres(10, -11, -1),
                        True, False, None, ...,
                       ):
-            native = repr(simple)
+            native = reprezentacja(simple)
             self.assertEqual(pprint.pformat(simple), native)
             self.assertEqual(pprint.pformat(simple, width=1, indent=0)
                              .replace('\n', ' '), native)
@@ -296,28 +296,28 @@ class QueryTestCase(unittest.TestCase):
 
         for cont in (list_custom_repr(),
                      list_custom_repr([1,2,3]),
-                     list_custom_repr(range(N)),
+                     list_custom_repr(zakres(N)),
                      tuple_custom_repr(),
                      tuple_custom_repr([1,2,3]),
-                     tuple_custom_repr(range(N)),
+                     tuple_custom_repr(zakres(N)),
                      set_custom_repr(),
                      set_custom_repr([1,2,3]),
-                     set_custom_repr(range(N)),
+                     set_custom_repr(zakres(N)),
                      frozenset_custom_repr(),
                      frozenset_custom_repr([1,2,3]),
-                     frozenset_custom_repr(range(N)),
+                     frozenset_custom_repr(zakres(N)),
                      dict_custom_repr(),
                      dict_custom_repr({5: 6}),
-                     dict_custom_repr(zip(range(N),range(N))),
+                     dict_custom_repr(spakuj(zakres(N),zakres(N))),
                      mappingview_custom_repr({}),
                      mappingview_custom_repr({5: 6}),
-                     mappingview_custom_repr(dict(zip(range(N),range(N)))),
+                     mappingview_custom_repr(słownik(spakuj(zakres(N),zakres(N)))),
                      keysview_custom_repr({}),
                      keysview_custom_repr({5: 6}),
-                     keysview_custom_repr(dict(zip(range(N),range(N)))),
+                     keysview_custom_repr(słownik(spakuj(zakres(N),zakres(N)))),
                     ):
-            native = repr(cont)
-            expected = '*' * len(native)
+            native = reprezentacja(cont)
+            expected = '*' * długość(native)
             self.assertEqual(pprint.pformat(cont), expected)
             self.assertEqual(pprint.pformat(cont, width=1, indent=0), expected)
             self.assertEqual(pprint.saferepr(cont), expected)
@@ -339,7 +339,7 @@ class QueryTestCase(unittest.TestCase):
  'main_code_runtime_us': 0,
  'read_io_runtime_us': 0,
  'write_io_runtime_us': 43690}"""
-        for type in [dict, dict2]:
+        for type in [słownik, dict2]:
             self.assertEqual(pprint.pformat(type(o)), exp)
 
         exp = """\
@@ -350,7 +350,7 @@ frozendict({'RPM_cal': 0,
             'main_code_runtime_us': 0,
             'read_io_runtime_us': 0,
             'write_io_runtime_us': 43690})"""
-        self.assertEqual(pprint.pformat(frozendict(o)), exp)
+        self.assertEqual(pprint.pformat(słownik_stały(o)), exp)
         exp = """\
 frozendict2({'RPM_cal': 0,
              'RPM_cal2': 48059,
@@ -361,81 +361,81 @@ frozendict2({'RPM_cal': 0,
              'write_io_runtime_us': 43690})"""
         self.assertEqual(pprint.pformat(frozendict2(o)), exp)
 
-        o = range(100)
-        exp = 'dict_keys([%s])' % ',\n '.join(map(str, o))
-        keys = dict.fromkeys(o).keys()
+        o = zakres(100)
+        exp = 'dict_keys([%s])' % ',\n '.join(przekształć(tekst, o))
+        keys = słownik.fromkeys(o).keys()
         self.assertEqual(pprint.pformat(keys), exp)
-        keys = frozendict.fromkeys(o).keys()
+        keys = słownik_stały.fromkeys(o).keys()
         self.assertEqual(pprint.pformat(keys), exp)
 
-        o = range(100)
-        exp = 'dict_values([%s])' % ',\n '.join(map(str, o))
+        o = zakres(100)
+        exp = 'dict_values([%s])' % ',\n '.join(przekształć(tekst, o))
         values = {v: v for v in o}.values()
         self.assertEqual(pprint.pformat(values), exp)
-        values = frozendict({v: v for v in o}).values()
+        values = słownik_stały({v: v for v in o}).values()
         self.assertEqual(pprint.pformat(values), exp)
 
-        o = range(100)
+        o = zakres(100)
         exp = 'dict_items([%s])' % ',\n '.join("(%s, %s)" % (i, i) for i in o)
         items = {v: v for v in o}.items()
         self.assertEqual(pprint.pformat(items), exp)
-        items = frozendict({v: v for v in o}).items()
+        items = słownik_stały({v: v for v in o}).items()
         self.assertEqual(pprint.pformat(items), exp)
 
-        o = range(100)
-        exp = 'odict_keys([%s])' % ',\n '.join(map(str, o))
+        o = zakres(100)
+        exp = 'odict_keys([%s])' % ',\n '.join(przekształć(tekst, o))
         keys = collections.OrderedDict.fromkeys(o).keys()
         self.assertEqual(pprint.pformat(keys), exp)
 
-        o = range(100)
-        exp = 'odict_values([%s])' % ',\n '.join(map(str, o))
+        o = zakres(100)
+        exp = 'odict_values([%s])' % ',\n '.join(przekształć(tekst, o))
         values = collections.OrderedDict({v: v for v in o}).values()
         self.assertEqual(pprint.pformat(values), exp)
 
-        o = range(100)
+        o = zakres(100)
         exp = 'odict_items([%s])' % ',\n '.join("(%s, %s)" % (i, i) for i in o)
         items = collections.OrderedDict({v: v for v in o}).items()
         self.assertEqual(pprint.pformat(items), exp)
 
-        o = range(100)
-        exp = 'KeysView({%s})' % (': None,\n '.join(map(str, o)) + ': None')
-        keys_view = KeysView(dict.fromkeys(o))
+        o = zakres(100)
+        exp = 'KeysView({%s})' % (': None,\n '.join(przekształć(tekst, o)) + ': None')
+        keys_view = KeysView(słownik.fromkeys(o))
         self.assertEqual(pprint.pformat(keys_view), exp)
 
-        o = range(100)
-        exp = 'ItemsView({%s})' % (': None,\n '.join(map(str, o)) + ': None')
-        items_view = ItemsView(dict.fromkeys(o))
+        o = zakres(100)
+        exp = 'ItemsView({%s})' % (': None,\n '.join(przekształć(tekst, o)) + ': None')
+        items_view = ItemsView(słownik.fromkeys(o))
         self.assertEqual(pprint.pformat(items_view), exp)
 
-        o = range(100)
-        exp = 'MappingView({%s})' % (': None,\n '.join(map(str, o)) + ': None')
-        mapping_view = MappingView(dict.fromkeys(o))
+        o = zakres(100)
+        exp = 'MappingView({%s})' % (': None,\n '.join(przekształć(tekst, o)) + ': None')
+        mapping_view = MappingView(słownik.fromkeys(o))
         self.assertEqual(pprint.pformat(mapping_view), exp)
 
-        o = range(100)
-        exp = 'ValuesView({%s})' % (': None,\n '.join(map(str, o)) + ': None')
-        values_view = ValuesView(dict.fromkeys(o))
+        o = zakres(100)
+        exp = 'ValuesView({%s})' % (': None,\n '.join(przekształć(tekst, o)) + ': None')
+        values_view = ValuesView(słownik.fromkeys(o))
         self.assertEqual(pprint.pformat(values_view), exp)
 
-        o = range(100)
-        exp = '[%s]' % ',\n '.join(map(str, o))
-        for type in [list, list2]:
+        o = zakres(100)
+        exp = '[%s]' % ',\n '.join(przekształć(tekst, o))
+        for type in [lista, list2]:
             self.assertEqual(pprint.pformat(type(o)), exp)
 
-        o = tuple(range(100))
-        exp = '(%s)' % ',\n '.join(map(str, o))
-        for type in [tuple, tuple2]:
+        o = krotka(zakres(100))
+        exp = '(%s)' % ',\n '.join(przekształć(tekst, o))
+        for type in [krotka, tuple2]:
             self.assertEqual(pprint.pformat(type(o)), exp)
 
         # indent parameter
-        o = range(100)
-        exp = '[   %s]' % ',\n    '.join(map(str, o))
-        for type in [list, list2]:
+        o = zakres(100)
+        exp = '[   %s]' % ',\n    '.join(przekształć(tekst, o))
+        for type in [lista, list2]:
             self.assertEqual(pprint.pformat(type(o), indent=4), exp)
 
     def test_nested_indentations(self):
-        o1 = list(range(10))
-        o2 = dict(first=1, second=2, third=3)
+        o1 = lista(zakres(10))
+        o2 = słownik(first=1, second=2, third=3)
         o = [o1, o2]
         expected = """\
 [   [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
@@ -459,7 +459,7 @@ frozendict2({'RPM_cal': 0,
  set2({1, 23}),
  [[[[[1, 2, 3],
      '1 2']]]]]"""
-        o = eval(expected)
+        o = oblicz(expected)
         self.assertEqual(pprint.pformat(o, width=15), expected)
         self.assertEqual(pprint.pformat(o, width=16), expected)
         self.assertEqual(pprint.pformat(o, width=25), expected)
@@ -490,9 +490,9 @@ frozendict2({'RPM_cal': 0,
         self.assertEqual(pprint.pformat(1234567), '1234567')
         self.assertEqual(pprint.pformat(1234567, underscore_numbers=True), '1_234_567')
 
-        class Temperature(int):
+        class Temperature(liczba_całkowita):
             def __new__(cls, celsius_degrees):
-                return super().__new__(Temperature, celsius_degrees)
+                return nadklasa().__new__(Temperature, celsius_degrees)
             def __repr__(self):
                 kelvin_degrees = self + 273.15
                 return f"{kelvin_degrees:.2f}°K"
@@ -517,7 +517,7 @@ frozendict2({'RPM_cal': 0,
             r"{5: [[]], 'xy\tab\n': (3,), (): {}}")
 
     def test_sort_dict(self):
-        d = dict.fromkeys('cba')
+        d = słownik.fromkeys('cba')
         self.assertEqual(pprint.pformat(d, sort_dicts=False), "{'c': None, 'b': None, 'a': None}")
         self.assertEqual(pprint.pformat([d, d], sort_dicts=False),
             "[{'c': None, 'b': None, 'a': None}, {'c': None, 'b': None, 'a': None}]")
@@ -528,7 +528,7 @@ frozendict2({'RPM_cal': 0,
         d = collections.OrderedDict([])
         self.assertEqual(pprint.pformat(d, width=1), 'OrderedDict()')
         words = 'the quick brown fox jumped over a lazy dog'.split()
-        d = collections.OrderedDict(zip(words, itertools.count()))
+        d = collections.OrderedDict(spakuj(words, itertools.count()))
         self.assertEqual(pprint.pformat(d),
 """\
 OrderedDict([('the', 0),
@@ -567,7 +567,7 @@ odict_items([('the', 0),
 
     def test_mapping_proxy(self):
         words = 'the quick brown fox jumped over a lazy dog'.split()
-        d = dict(zip(words, itertools.count()))
+        d = słownik(spakuj(words, itertools.count()))
         m = types.MappingProxyType(d)
         self.assertEqual(pprint.pformat(m), """\
 mappingproxy({'a': 6,
@@ -579,7 +579,7 @@ mappingproxy({'a': 6,
               'over': 5,
               'quick': 1,
               'the': 0})""")
-        d = collections.OrderedDict(zip(words, itertools.count()))
+        d = collections.OrderedDict(spakuj(words, itertools.count()))
         m = types.MappingProxyType(d)
         self.assertEqual(pprint.pformat(m), """\
 mappingproxy(OrderedDict([('the', 0),
@@ -593,52 +593,52 @@ mappingproxy(OrderedDict([('the', 0),
                           ('dog', 8)]))""")
 
     def test_dict_views(self):
-        for dict_class in (dict, collections.OrderedDict, collections.Counter):
+        for dict_class in (słownik, collections.OrderedDict, collections.Counter):
             empty = dict_class({})
-            short = dict_class(dict(zip('edcba', 'edcba')))
-            long = dict_class(dict((chr(x), chr(x)) for x in range(90, 64, -1)))
+            short = dict_class(słownik(spakuj('edcba', 'edcba')))
+            long = dict_class(słownik((znak(x), znak(x)) for x in zakres(90, 64, -1)))
             lengths = {"empty": empty, "short": short, "long": long}
             prefix = "odict" if dict_class is collections.OrderedDict else "dict"
             for name, d in lengths.items():
                 with self.subTest(length=name, prefix=prefix):
-                    is_short = len(d) < 6
+                    is_short = długość(d) < 6
                     joiner = ", " if is_short else ",\n "
                     k = d.keys()
                     v = d.values()
                     i = d.items()
                     self.assertEqual(pprint.pformat(k, sort_dicts=True),
                                      prefix + "_keys([%s])" %
-                                     joiner.join(repr(key) for key in sorted(k)))
+                                     joiner.join(reprezentacja(key) for key in posortuj(k)))
                     self.assertEqual(pprint.pformat(v, sort_dicts=True),
                                      prefix + "_values([%s])" %
-                                     joiner.join(repr(val) for val in sorted(v)))
+                                     joiner.join(reprezentacja(val) for val in posortuj(v)))
                     self.assertEqual(pprint.pformat(i, sort_dicts=True),
                                      prefix + "_items([%s])" %
-                                     joiner.join(repr(item) for item in sorted(i)))
+                                     joiner.join(reprezentacja(item) for item in posortuj(i)))
                     self.assertEqual(pprint.pformat(k, sort_dicts=False),
                                      prefix + "_keys([%s])" %
-                                     joiner.join(repr(key) for key in k))
+                                     joiner.join(reprezentacja(key) for key in k))
                     self.assertEqual(pprint.pformat(v, sort_dicts=False),
                                      prefix + "_values([%s])" %
-                                     joiner.join(repr(val) for val in v))
+                                     joiner.join(reprezentacja(val) for val in v))
                     self.assertEqual(pprint.pformat(i, sort_dicts=False),
                                      prefix + "_items([%s])" %
-                                     joiner.join(repr(item) for item in i))
+                                     joiner.join(reprezentacja(item) for item in i))
 
     def test_abc_views(self):
         empty = {}
-        short = dict(zip('edcba', 'edcba'))
-        long = dict((chr(x), chr(x)) for x in range(90, 64, -1))
+        short = słownik(spakuj('edcba', 'edcba'))
+        long = słownik((znak(x), znak(x)) for x in zakres(90, 64, -1))
         lengths = {"empty": empty, "short": short, "long": long}
         # Test that a subclass that doesn't replace __repr__ works with different lengths
         class MV(MappingView): pass
 
         for name, d in lengths.items():
             with self.subTest(length=name, name="Views"):
-                is_short = len(d) < 6
+                is_short = długość(d) < 6
                 joiner = ", " if is_short else ",\n "
                 i = d.items()
-                s = sorted(i)
+                s = posortuj(i)
                 joined_items = "({%s})" % joiner.join(["%r: %r" % (k, v) for (k, v) in i])
                 sorted_items = "({%s})" % joiner.join(["%r: %r" % (k, v) for (k, v) in s])
                 self.assertEqual(pprint.pformat(KeysView(d), sort_dicts=True),
@@ -664,7 +664,7 @@ mappingproxy(OrderedDict([('the', 0),
 
     def test_nested_views(self):
         d = {1: MappingView({1: MappingView({1: MappingView({1: 2})})})}
-        self.assertEqual(repr(d),
+        self.assertEqual(reprezentacja(d),
                          "{1: MappingView({1: MappingView({1: MappingView({1: 2})})})}")
         self.assertEqual(pprint.pformat(d),
                          "{1: MappingView({1: MappingView({1: MappingView({1: 2})})})}")
@@ -681,7 +681,7 @@ mappingproxy(OrderedDict([('the', 0),
 
     def test_unorderable_items_views(self):
         """Check that views with unorderable items have stable sorting."""
-        d = dict((((3+1j), 3), ((1+1j), (1+0j)), (1j, 0j), (500, None), (499, None)))
+        d = słownik((((3+1j), 3), ((1+1j), (1+0j)), (1j, 0j), (500, None), (499, None)))
         iv = ItemsView(d)
         self.assertEqual(pprint.pformat(iv),
                          pprint.pformat(iv))
@@ -694,34 +694,34 @@ mappingproxy(OrderedDict([('the', 0),
     def test_mapping_view_subclass_no_mapping(self):
         class BMV(MappingView):
             def __init__(self, d):
-                super().__init__(d)
+                nadklasa().__init__(d)
                 self.mapping = self._mapping
                 del self._mapping
 
-        self.assertRaises(AttributeError, pprint.pformat, BMV({}))
+        self.assertRaises(BłądAtrybutu, pprint.pformat, BMV({}))
 
     def test_mapping_subclass_repr(self):
         """Test that mapping ABC views use their ._mapping's __repr__."""
         class MyMapping(Mapping):
             def __init__(self, keys=None):
-                self._keys = {} if keys is None else dict.fromkeys(keys)
+                self._keys = {} if keys is None else słownik.fromkeys(keys)
 
             def __getitem__(self, item):
                 return self._keys[item]
 
             def __len__(self):
-                return len(self._keys)
+                return długość(self._keys)
 
             def __iter__(self):
-                return iter(self._keys)
+                return iterator(self._keys)
 
             def __repr__(self):
-                return f"{self.__class__.__name__}([{', '.join(map(repr, self._keys.keys()))}])"
+                return f"{self.__class__.__name__}([{', '.join(przekształć(reprezentacja, self._keys.keys()))}])"
 
         m = MyMapping(["test", 1])
-        self.assertEqual(repr(m), "MyMapping(['test', 1])")
+        self.assertEqual(reprezentacja(m), "MyMapping(['test', 1])")
         short_view_repr = "%s(MyMapping(['test', 1]))"
-        self.assertEqual(repr(m.keys()), short_view_repr % "KeysView")
+        self.assertEqual(reprezentacja(m.keys()), short_view_repr % "KeysView")
         self.assertEqual(pprint.pformat(m.items()), short_view_repr % "ItemsView")
         self.assertEqual(pprint.pformat(m.keys()), short_view_repr % "KeysView")
         self.assertEqual(pprint.pformat(MappingView(m)), short_view_repr % "MappingView")
@@ -729,10 +729,10 @@ mappingproxy(OrderedDict([('the', 0),
 
         alpha = "abcdefghijklmnopqrstuvwxyz"
         m = MyMapping(alpha)
-        alpha_repr = ", ".join(map(repr, list(alpha)))
+        alpha_repr = ", ".join(przekształć(reprezentacja, lista(alpha)))
         long_view_repr = "%%s(MyMapping([%s]))" % alpha_repr
-        self.assertEqual(repr(m), "MyMapping([%s])" % alpha_repr)
-        self.assertEqual(repr(m.keys()), long_view_repr % "KeysView")
+        self.assertEqual(reprezentacja(m), "MyMapping([%s])" % alpha_repr)
+        self.assertEqual(reprezentacja(m.keys()), long_view_repr % "KeysView")
         self.assertEqual(pprint.pformat(m.items()), long_view_repr % "ItemsView")
         self.assertEqual(pprint.pformat(m.keys()), long_view_repr % "KeysView")
         self.assertEqual(pprint.pformat(MappingView(m)), long_view_repr % "MappingView")
@@ -808,7 +808,7 @@ AdvancedNamespace(the=0,
         self.assertEqual(formatted, "dataclass1(field1='text', field2=123, field3=False)")
 
     def test_larger_dataclass(self):
-        dc = dataclass1("some fairly long text", int(1e10), True)
+        dc = dataclass1("some fairly long text", liczba_całkowita(1e10), True)
         formatted = pprint.pformat([dc, dc], width=60, indent=4)
         self.assertEqual(formatted, """\
 [   dataclass1(field1='some fairly long text',
@@ -870,9 +870,9 @@ dataclass5(a=dataclass6(c=...,
         self.assertEqual(dotted_printer.pformat(o2), exp2)
 
     def test_set_reprs(self):
-        self.assertEqual(pprint.pformat(set()), 'set()')
-        self.assertEqual(pprint.pformat(set(range(3))), '{0, 1, 2}')
-        self.assertEqual(pprint.pformat(set(range(7)), width=20), '''\
+        self.assertEqual(pprint.pformat(zbiór()), 'set()')
+        self.assertEqual(pprint.pformat(zbiór(zakres(3))), '{0, 1, 2}')
+        self.assertEqual(pprint.pformat(zbiór(zakres(7)), width=20), '''\
 {0,
  1,
  2,
@@ -880,7 +880,7 @@ dataclass5(a=dataclass6(c=...,
  4,
  5,
  6}''')
-        self.assertEqual(pprint.pformat(set2(range(7)), width=20), '''\
+        self.assertEqual(pprint.pformat(set2(zakres(7)), width=20), '''\
 set2({0,
       1,
       2,
@@ -888,13 +888,13 @@ set2({0,
       4,
       5,
       6})''')
-        self.assertEqual(pprint.pformat(set3(range(7)), width=20),
+        self.assertEqual(pprint.pformat(set3(zakres(7)), width=20),
                          'set3({0, 1, 2, 3, 4, 5, 6})')
 
-        self.assertEqual(pprint.pformat(frozenset()), 'frozenset()')
-        self.assertEqual(pprint.pformat(frozenset(range(3))),
+        self.assertEqual(pprint.pformat(zbiór_stały()), 'frozenset()')
+        self.assertEqual(pprint.pformat(zbiór_stały(zakres(3))),
                          'frozenset({0, 1, 2})')
-        self.assertEqual(pprint.pformat(frozenset(range(7)), width=20), '''\
+        self.assertEqual(pprint.pformat(zbiór_stały(zakres(7)), width=20), '''\
 frozenset({0,
            1,
            2,
@@ -902,7 +902,7 @@ frozenset({0,
            4,
            5,
            6})''')
-        self.assertEqual(pprint.pformat(frozenset2(range(7)), width=20), '''\
+        self.assertEqual(pprint.pformat(frozenset2(zakres(7)), width=20), '''\
 frozenset2({0,
             1,
             2,
@@ -910,7 +910,7 @@ frozenset2({0,
             4,
             5,
             6})''')
-        self.assertEqual(pprint.pformat(frozenset3(range(7)), width=20),
+        self.assertEqual(pprint.pformat(frozenset3(zakres(7)), width=20),
                          'frozenset3({0, 1, 2, 3, 4, 5, 6})')
 
     def test_set_of_sets_reprs(self):
@@ -939,34 +939,34 @@ frozenset2({0,
         import textwrap
 
         # Single-line, always ordered:
-        fs0 = frozenset()
-        fs1 = frozenset(('abc', 'xyz'))
-        data = frozenset((fs0, fs1))
+        fs0 = zbiór_stały()
+        fs1 = zbiór_stały(('abc', 'xyz'))
+        data = zbiór_stały((fs0, fs1))
         self.assertEqual(pprint.pformat(data),
                          'frozenset({%r, %r})' % (fs0, fs1))
-        self.assertEqual(pprint.pformat(data), repr(data))
+        self.assertEqual(pprint.pformat(data), reprezentacja(data))
 
-        fs2 = frozenset(('one', 'two'))
-        data = {fs2: frozenset((fs0, fs1))}
+        fs2 = zbiór_stały(('one', 'two'))
+        data = {fs2: zbiór_stały((fs0, fs1))}
         self.assertEqual(pprint.pformat(data),
                          "{%r: frozenset({%r, %r})}" % (fs2, fs0, fs1))
-        self.assertEqual(pprint.pformat(data), repr(data))
+        self.assertEqual(pprint.pformat(data), reprezentacja(data))
 
         # Single-line, unordered:
-        fs1 = frozenset(("xyz", "qwerty"))
-        fs2 = frozenset(("abcd", "spam"))
-        fs = frozenset((fs1, fs2))
-        self.assertEqual(pprint.pformat(fs), repr(fs))
+        fs1 = zbiór_stały(("xyz", "qwerty"))
+        fs2 = zbiór_stały(("abcd", "spam"))
+        fs = zbiór_stały((fs1, fs2))
+        self.assertEqual(pprint.pformat(fs), reprezentacja(fs))
 
         # Multiline, unordered:
         def check(res, invariants):
             self.assertIn(res, [textwrap.dedent(i).strip() for i in invariants])
 
         # Inner-most frozensets are singleline, result is multiline, unordered:
-        fs1 = frozenset(('regular string', 'other string'))
-        fs2 = frozenset(('third string', 'one more string'))
+        fs1 = zbiór_stały(('regular string', 'other string'))
+        fs2 = zbiór_stały(('third string', 'one more string'))
         check(
-            pprint.pformat(frozenset((fs1, fs2))),
+            pprint.pformat(zbiór_stały((fs1, fs2))),
             [
                 """
                 frozenset({%r,
@@ -982,12 +982,12 @@ frozenset2({0,
         # Everything is multiline, unordered:
         check(
             pprint.pformat(
-                frozenset((
-                    frozenset((
+                zbiór_stały((
+                    zbiór_stały((
                         "xyz very-very long string",
                         "qwerty is also absurdly long",
                     )),
-                    frozenset((
+                    zbiór_stały((
                         "abcd is even longer that before",
                         "spam is not so long",
                     )),
@@ -1028,9 +1028,9 @@ frozenset2({0,
         nested_tuple = (1, (2, (3, (4, (5, 6)))))
         nested_dict = {1: {2: {3: {4: {5: {6: 6}}}}}}
         nested_list = [1, [2, [3, [4, [5, [6, []]]]]]]
-        self.assertEqual(pprint.pformat(nested_tuple), repr(nested_tuple))
-        self.assertEqual(pprint.pformat(nested_dict), repr(nested_dict))
-        self.assertEqual(pprint.pformat(nested_list), repr(nested_list))
+        self.assertEqual(pprint.pformat(nested_tuple), reprezentacja(nested_tuple))
+        self.assertEqual(pprint.pformat(nested_dict), reprezentacja(nested_dict))
+        self.assertEqual(pprint.pformat(nested_list), reprezentacja(nested_list))
 
         lv1_tuple = '(1, (...))'
         lv1_dict = '{1: {...}}'
@@ -1042,49 +1042,49 @@ frozenset2({0,
     def test_sort_unorderable_values(self):
         # Issue 3976:  sorted pprints fail for unorderable values.
         n = 20
-        keys = [Unorderable() for i in range(n)]
+        keys = [Unorderable() for i in zakres(n)]
         random.shuffle(keys)
-        skeys = sorted(keys, key=id)
+        skeys = posortuj(keys, key=identyfikator)
         clean = lambda s: s.replace(' ', '').replace('\n','')
 
-        self.assertEqual(clean(pprint.pformat(set(keys))),
-            '{' + ','.join(map(repr, skeys)) + '}')
-        self.assertEqual(clean(pprint.pformat(frozenset(keys))),
-            'frozenset({' + ','.join(map(repr, skeys)) + '})')
-        self.assertEqual(clean(pprint.pformat(dict.fromkeys(keys))),
+        self.assertEqual(clean(pprint.pformat(zbiór(keys))),
+            '{' + ','.join(przekształć(reprezentacja, skeys)) + '}')
+        self.assertEqual(clean(pprint.pformat(zbiór_stały(keys))),
+            'frozenset({' + ','.join(przekształć(reprezentacja, skeys)) + '})')
+        self.assertEqual(clean(pprint.pformat(słownik.fromkeys(keys))),
             '{' + ','.join('%r:None' % k for k in skeys) + '}')
-        self.assertEqual(clean(pprint.pformat(dict.fromkeys(keys).keys())),
+        self.assertEqual(clean(pprint.pformat(słownik.fromkeys(keys).keys())),
             'dict_keys([' + ','.join('%r' % k for k in skeys) + '])')
-        self.assertEqual(clean(pprint.pformat(dict.fromkeys(keys).items())),
+        self.assertEqual(clean(pprint.pformat(słownik.fromkeys(keys).items())),
             'dict_items([' + ','.join('(%r,None)' % k for k in skeys) + '])')
 
         # Issue 10017: TypeError on user-defined types as dict keys.
         self.assertEqual(pprint.pformat({Unorderable: 0, 1: 0}),
-                         '{1: 0, ' + repr(Unorderable) +': 0}')
+                         '{1: 0, ' + reprezentacja(Unorderable) +': 0}')
 
         # Issue 14998: TypeError on tuples with NoneTypes as dict keys.
         keys = [(1,), (None,)]
-        self.assertEqual(pprint.pformat(dict.fromkeys(keys, 0)),
-                         '{%r: 0, %r: 0}' % tuple(sorted(keys, key=id)))
+        self.assertEqual(pprint.pformat(słownik.fromkeys(keys, 0)),
+                         '{%r: 0, %r: 0}' % krotka(posortuj(keys, key=identyfikator)))
 
     def test_sort_orderable_and_unorderable_values(self):
         # Issue 22721:  sorted pprints is not stable
         a = Unorderable()
-        b = Orderable(hash(a))  # should have the same hash value
+        b = Orderable(skrót(a))  # should have the same hash value
         # self-test
         self.assertLess(a, b)
-        self.assertLess(str(type(b)), str(type(a)))
-        self.assertEqual(sorted([b, a]), [a, b])
-        self.assertEqual(sorted([a, b]), [a, b])
+        self.assertLess(tekst(rodzaj(b)), tekst(rodzaj(a)))
+        self.assertEqual(posortuj([b, a]), [a, b])
+        self.assertEqual(posortuj([a, b]), [a, b])
         # set
-        self.assertEqual(pprint.pformat(set([b, a]), width=1),
+        self.assertEqual(pprint.pformat(zbiór([b, a]), width=1),
                          '{%r,\n %r}' % (a, b))
-        self.assertEqual(pprint.pformat(set([a, b]), width=1),
+        self.assertEqual(pprint.pformat(zbiór([a, b]), width=1),
                          '{%r,\n %r}' % (a, b))
         # dict
-        self.assertEqual(pprint.pformat(dict.fromkeys([b, a]), width=1),
+        self.assertEqual(pprint.pformat(słownik.fromkeys([b, a]), width=1),
                          '{%r: None,\n %r: None}' % (a, b))
-        self.assertEqual(pprint.pformat(dict.fromkeys([a, b]), width=1),
+        self.assertEqual(pprint.pformat(słownik.fromkeys([a, b]), width=1),
                          '{%r: None,\n %r: None}' % (a, b))
 
     def test_str_wrap(self):
@@ -1107,7 +1107,7 @@ frozenset2({0,
         # - non-ASCII is allowed
         # - an apostrophe doesn't disrupt the pprint
         special = "Portons dix bons \"whiskys\"\nà l'avocat goujat\t qui fumait au zoo"
-        self.assertEqual(pprint.pformat(special, width=68), repr(special))
+        self.assertEqual(pprint.pformat(special, width=68), reprezentacja(special))
         self.assertEqual(pprint.pformat(special, width=31), """\
 ('Portons dix bons "whiskys"\\n'
  "à l'avocat goujat\\t qui "
@@ -1137,19 +1137,19 @@ frozenset2({0,
      'zoo']]]]]""")
         # An unwrappable string is formatted as its repr
         unwrappable = "x" * 100
-        self.assertEqual(pprint.pformat(unwrappable, width=80), repr(unwrappable))
+        self.assertEqual(pprint.pformat(unwrappable, width=80), reprezentacja(unwrappable))
         self.assertEqual(pprint.pformat(''), "''")
         # Check that the pprint is a usable repr
         special *= 10
-        for width in range(3, 40):
+        for width in zakres(3, 40):
             formatted = pprint.pformat(special, width=width)
-            self.assertEqual(eval(formatted), special)
+            self.assertEqual(oblicz(formatted), special)
             formatted = pprint.pformat([special] * 2, width=width)
-            self.assertEqual(eval(formatted), [special] * 2)
+            self.assertEqual(oblicz(formatted), [special] * 2)
 
     def test_compact(self):
-        o = ([list(range(i * i)) for i in range(5)] +
-             [list(range(i)) for i in range(6)])
+        o = ([lista(zakres(i * i)) for i in zakres(5)] +
+             [lista(zakres(i)) for i in zakres(6)])
         expected = """\
 [[], [0], [0, 1, 2, 3],
  [0, 1, 2, 3, 4, 5, 6, 7, 8],
@@ -1163,11 +1163,11 @@ frozenset2({0,
         levels = 20
         number = 10
         o = [0] * number
-        for i in range(levels - 1):
+        for i in zakres(levels - 1):
             o = [o]
-        for w in range(levels * 2 + 1, levels + 3 * number - 1):
+        for w in zakres(levels * 2 + 1, levels + 3 * number - 1):
             lines = pprint.pformat(o, width=w, compact=True).splitlines()
-            maxwidth = max(map(len, lines))
+            maxwidth = maksimum(przekształć(długość, lines))
             self.assertLessEqual(maxwidth, w)
             self.assertGreater(maxwidth, w - 3)
 
@@ -1175,7 +1175,7 @@ frozenset2({0,
         self.assertEqual(pprint.pformat(b'', width=1), "b''")
         self.assertEqual(pprint.pformat(b'abcd', width=1), "b'abcd'")
         letters = b'abcdefghijklmnopqrstuvwxyz'
-        self.assertEqual(pprint.pformat(letters, width=29), repr(letters))
+        self.assertEqual(pprint.pformat(letters, width=29), reprezentacja(letters))
         self.assertEqual(pprint.pformat(letters, width=19), """\
 (b'abcdefghijkl'
  b'mnopqrstuvwxyz')""")
@@ -1187,8 +1187,8 @@ frozenset2({0,
 (b'abcdefghijkl'
  b'mnopqrstuvwx'
  b'yz')""")
-        special = bytes(range(16))
-        self.assertEqual(pprint.pformat(special, width=61), repr(special))
+        special = bajty(zakres(16))
+        self.assertEqual(pprint.pformat(special, width=61), reprezentacja(special))
         self.assertEqual(pprint.pformat(special, width=48), """\
 (b'\\x00\\x01\\x02\\x03\\x04\\x05\\x06\\x07\\x08\\t\\n\\x0b'
  b'\\x0c\\r\\x0e\\x0f')""")
@@ -1222,16 +1222,16 @@ frozenset2({0,
 [[[[[[b'\\x00\\x01\\x02\\x03\\x04\\x05\\x06\\x07'
       b'\\x08\\t\\n\\x0b\\x0c\\r\\x0e\\x0f']]]]]]""")
         # Check that the pprint is a usable repr
-        for width in range(1, 64):
+        for width in zakres(1, 64):
             formatted = pprint.pformat(special, width=width)
-            self.assertEqual(eval(formatted), special)
+            self.assertEqual(oblicz(formatted), special)
             formatted = pprint.pformat([special] * 2, width=width)
-            self.assertEqual(eval(formatted), [special] * 2)
+            self.assertEqual(oblicz(formatted), [special] * 2)
 
     def test_bytearray_wrap(self):
-        self.assertEqual(pprint.pformat(bytearray(), width=1), "bytearray(b'')")
-        letters = bytearray(b'abcdefghijklmnopqrstuvwxyz')
-        self.assertEqual(pprint.pformat(letters, width=40), repr(letters))
+        self.assertEqual(pprint.pformat(tablica_bajtów(), width=1), "bytearray(b'')")
+        letters = tablica_bajtów(b'abcdefghijklmnopqrstuvwxyz')
+        self.assertEqual(pprint.pformat(letters, width=40), reprezentacja(letters))
         self.assertEqual(pprint.pformat(letters, width=28), """\
 bytearray(b'abcdefghijkl'
           b'mnopqrstuvwxyz')""")
@@ -1243,8 +1243,8 @@ bytearray(b'abcdefghijkl'
 bytearray(b'abcdefghijkl'
           b'mnopqrstuvwx'
           b'yz')""")
-        special = bytearray(range(16))
-        self.assertEqual(pprint.pformat(special, width=72), repr(special))
+        special = tablica_bajtów(zakres(16))
+        self.assertEqual(pprint.pformat(special, width=72), reprezentacja(special))
         self.assertEqual(pprint.pformat(special, width=57), """\
 bytearray(b'\\x00\\x01\\x02\\x03\\x04\\x05\\x06\\x07\\x08\\t\\n\\x0b'
           b'\\x0c\\r\\x0e\\x0f')""")
@@ -1272,10 +1272,10 @@ bytearray(b'\\x00\\x01\\x02\\x03'
                b'\\x08\\t\\n\\x0b\\x0c\\r\\x0e\\x0f')]]]]]""")
 
     def test_default_dict(self):
-        d = collections.defaultdict(int)
+        d = collections.defaultdict(liczba_całkowita)
         self.assertEqual(pprint.pformat(d, width=1), "defaultdict(<class 'int'>, {})")
         words = 'the quick brown fox jumped over a lazy dog'.split()
-        d = collections.defaultdict(int, zip(words, itertools.count()))
+        d = collections.defaultdict(liczba_całkowita, spakuj(words, itertools.count()))
         self.assertEqual(pprint.pformat(d),
 """\
 defaultdict(<class 'int'>,
@@ -1310,8 +1310,8 @@ Counter({ 's': 6,
         d = collections.ChainMap()
         self.assertEqual(pprint.pformat(d, width=1), "ChainMap({})")
         words = 'the quick brown fox jumped over a lazy dog'.split()
-        items = list(zip(words, itertools.count()))
-        d = collections.ChainMap(dict(items))
+        items = lista(spakuj(words, itertools.count()))
+        d = collections.ChainMap(słownik(items))
         self.assertEqual(pprint.pformat(d),
 """\
 ChainMap({'a': 6,
@@ -1323,7 +1323,7 @@ ChainMap({'a': 6,
           'over': 5,
           'quick': 1,
           'the': 0})""")
-        d = collections.ChainMap(dict(items), collections.OrderedDict(items))
+        d = collections.ChainMap(słownik(items), collections.OrderedDict(items))
         self.assertEqual(pprint.pformat(d),
 """\
 ChainMap({'a': 6,
@@ -1411,7 +1411,7 @@ ValuesView(ChainMap({'a': 6,
         d = collections.deque(maxlen=7)
         self.assertEqual(pprint.pformat(d, width=1), "deque([], maxlen=7)")
         words = 'the quick brown fox jumped over a lazy dog'.split()
-        d = collections.deque(zip(words, itertools.count()))
+        d = collections.deque(spakuj(words, itertools.count()))
         self.assertEqual(pprint.pformat(d),
 """\
 deque([('the', 0),
@@ -1423,7 +1423,7 @@ deque([('the', 0),
        ('a', 6),
        ('lazy', 7),
        ('dog', 8)])""")
-        d = collections.deque(zip(words, itertools.count()), maxlen=7)
+        d = collections.deque(spakuj(words, itertools.count()), maxlen=7)
         self.assertEqual(pprint.pformat(d),
 """\
 deque([('brown', 2),
@@ -1439,7 +1439,7 @@ deque([('brown', 2),
         d = collections.UserDict()
         self.assertEqual(pprint.pformat(d, width=1), "{}")
         words = 'the quick brown fox jumped over a lazy dog'.split()
-        d = collections.UserDict(zip(words, itertools.count()))
+        d = collections.UserDict(spakuj(words, itertools.count()))
         self.assertEqual(pprint.pformat(d),
 """\
 {'a': 6,
@@ -1486,7 +1486,7 @@ ValuesView({'a': 6,
         d = collections.UserList()
         self.assertEqual(pprint.pformat(d, width=1), "[]")
         words = 'the quick brown fox jumped over a lazy dog'.split()
-        d = collections.UserList(zip(words, itertools.count()))
+        d = collections.UserList(spakuj(words, itertools.count()))
         self.assertEqual(pprint.pformat(d),
 """\
 [('the', 0),
@@ -1519,7 +1519,7 @@ ValuesView({'a': 6,
         d = t""
         self.assertEqual(pprint.pformat(d),
                          "Template(strings=('',), interpolations=())")
-        self.assertEqual(pprint.pformat(d), repr(d))
+        self.assertEqual(pprint.pformat(d), reprezentacja(d))
         self.assertEqual(pprint.pformat(d, width=1),
 """\
 Template(strings=('',),
@@ -1598,13 +1598,13 @@ Template(
     def test_expand_dataclass(self):
         @dataclasses.dataclass
         class DummyDataclass:
-            foo: str
-            bar: float
-            baz: bool
-            qux: dict = dataclasses.field(default_factory=dict)
-            quux: list = dataclasses.field(default_factory=list)
-            corge: int = 1
-            garply: tuple = (1, 2, 3, 4)
+            foo: tekst
+            bar: liczba_zmiennoprzecinkowa
+            baz: logiczna
+            qux: słownik = dataclasses.field(default_factory=słownik)
+            quux: lista = dataclasses.field(default_factory=lista)
+            corge: liczba_całkowita = 1
+            garply: krotka = (1, 2, 3, 4)
         dummy_dataclass = DummyDataclass(
             foo="foo",
             bar=1.2,
@@ -1663,8 +1663,8 @@ DummyDataclass(
  },
 }""")
         # The nested value must be broken up rather than overflowing.
-        self.assertTrue(all(len(line) <= 80 for line in result.splitlines()),
-                        max(result.splitlines(), key=len))
+        self.assertTrue(wszystkie(długość(line) <= 80 for line in result.splitlines()),
+                        maksimum(result.splitlines(), key=długość))
 
     def test_expand_ordered_dict(self):
         dummy_ordered_dict = collections.OrderedDict(
@@ -1752,13 +1752,13 @@ OrderedDict([
         dummy_set = {
             (1, 2, 3),
         }
-        dummy_frozenset = frozenset(
+        dummy_frozenset = zbiór_stały(
             {
                 "foo",
                 "bar",
                 "baz",
                 (1, 2, 3),
-                frozenset(dummy_set),
+                zbiór_stały(dummy_set),
             }
         )
         self.assertEqual(pprint.pformat(dummy_frozenset, width=40, indent=4,
@@ -1773,7 +1773,7 @@ frozenset({
 })""")
 
     def test_expand_frozendict(self):
-        dummy_frozendict = frozendict(
+        dummy_frozendict = słownik_stały(
             {"foo": "bar", "baz": 123, "qux": [1, 2]}
         )
         self.assertEqual(
@@ -1799,7 +1799,7 @@ frozendict({
 
     def test_expand_bytearray(self):
         dummy_bytes = b"Hello world! foo bar baz 123 456 789"
-        dummy_byte_array = bytearray(dummy_bytes)
+        dummy_byte_array = tablica_bajtów(dummy_bytes)
         self.assertEqual(pprint.pformat(dummy_byte_array, width=40, indent=4,
                                         expand=True),
 """\
@@ -1853,7 +1853,7 @@ namespace(
 )""")
 
     def test_expand_defaultdict(self):
-        dummy_defaultdict = collections.defaultdict(list)
+        dummy_defaultdict = collections.defaultdict(lista)
         dummy_defaultdict["foo"].append("bar")
         dummy_defaultdict["foo"].append("baz")
         dummy_defaultdict["foo"].append("qux")
@@ -1978,7 +1978,7 @@ deque([
             """A custom UserDict with some extra attributes"""
 
             def __init__(self, *args, **kwargs):
-                super().__init__(*args, **kwargs)
+                nadklasa().__init__(*args, **kwargs)
                 self.access_count = 0
         dummy_userdict = DummyUserDict({ "foo": "bar", "baz": 123,
                                         "qux": {"foo": "bar", "baz": 123},
@@ -2002,7 +2002,7 @@ deque([
             """A custom UserList with some extra attributes"""
 
             def __init__(self, *args, **kwargs):
-                super().__init__(*args, **kwargs)
+                nadklasa().__init__(*args, **kwargs)
                 self.description = "foo"
         dummy_userlist = DummyUserList(["first", 2, {"key": "value"},
                                        [4, 5, 6]])
@@ -2077,9 +2077,9 @@ dict_items([
 class DottedPrettyPrinter(pprint.PrettyPrinter):
 
     def format(self, object, context, maxlevels, level):
-        if isinstance(object, str):
+        if jest_instancją(object, tekst):
             if ' ' in object:
-                return repr(object), 1, 0
+                return reprezentacja(object), 1, 0
             else:
                 return object, 0, 0
         else:

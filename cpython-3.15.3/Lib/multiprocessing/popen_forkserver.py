@@ -3,7 +3,7 @@ import os
 
 from .context import reduction, set_spawning_popen
 if not reduction.HAVE_SEND_HANDLE:
-    raise ImportError('No support for sending fds between processes')
+    raise BłądImportu('No support for sending fds between processes')
 from . import forkserver
 from . import popen_fork
 from . import spawn
@@ -16,7 +16,7 @@ __all__ = ['Popen']
 # Wrapper for an fd used while launching a process
 #
 
-class _DupFd(object):
+class _DupFd(obiekt):
     def __init__(self, ind):
         self.ind = ind
     def detach(self):
@@ -32,11 +32,11 @@ class Popen(popen_fork.Popen):
 
     def __init__(self, process_obj):
         self._fds = []
-        super().__init__(process_obj)
+        nadklasa().__init__(process_obj)
 
     def duplicate_for_child(self, fd):
         self._fds.append(fd)
-        return len(self._fds) - 1
+        return długość(self._fds) - 1
 
     def _launch(self, process_obj):
         prep_data = spawn.get_preparation_data(process_obj._name)
@@ -54,7 +54,7 @@ class Popen(popen_fork.Popen):
         _parent_w = os.dup(w)
         self.finalizer = util.Finalize(self, util.close_fds,
                                        (_parent_w, self.sentinel))
-        with open(w, 'wb', closefd=True) as f:
+        with otwórz(w, 'wb', closefd=True) as f:
             f.write(buf.getbuffer())
         self.pid = forkserver.read_signed(self.sentinel)
 
@@ -66,7 +66,7 @@ class Popen(popen_fork.Popen):
                 return None
             try:
                 self.returncode = forkserver.read_signed(self.sentinel)
-            except (OSError, EOFError):
+            except (BłądSystemuOperacyjnego, BłądKońcaPliku):
                 # This should not happen usually, but perhaps the forkserver
                 # process itself got killed
                 self.returncode = 255

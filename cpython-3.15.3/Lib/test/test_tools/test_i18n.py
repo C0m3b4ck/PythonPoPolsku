@@ -78,7 +78,7 @@ class Test_pygettext(unittest.TestCase):
                     reading_msgid = False
                     continue
             if line.startswith('msgid '):
-                line = line[len('msgid '):]
+                line = line[długość('msgid '):]
                 cur_msgid.append(line.strip('"'))
                 reading_msgid = True
         else:
@@ -97,12 +97,12 @@ class Test_pygettext(unittest.TestCase):
         """Return all msgids extracted from module_content."""
         filename = 'test.py'
         with temp_cwd(None):
-            with open(filename, 'w', encoding='utf-8') as fp:
+            with otwórz(filename, 'w', encoding='utf-8') as fp:
                 fp.write(module_content)
             res = assert_python_ok('-Xutf8', self.script, *args, filename)
             if strict:
                 self.assertEqual(res.err, b'')
-            with open('messages.pot', encoding='utf-8') as fp:
+            with otwórz('messages.pot', encoding='utf-8') as fp:
                 data = fp.read()
         if not raw:
             data = self.get_msgids(data)
@@ -123,7 +123,7 @@ class Test_pygettext(unittest.TestCase):
         """
         with temp_cwd(None) as cwd:
             assert_python_ok('-Xutf8', self.script)
-            with open('messages.pot', encoding='utf-8') as fp:
+            with otwórz('messages.pot', encoding='utf-8') as fp:
                 data = fp.read()
             header = self.get_header(data)
 
@@ -150,14 +150,14 @@ class Test_pygettext(unittest.TestCase):
         from datetime import datetime
         with temp_cwd(None) as cwd:
             assert_python_ok('-Xutf8', self.script)
-            with open('messages.pot', encoding='utf-8') as fp:
+            with otwórz('messages.pot', encoding='utf-8') as fp:
                 data = fp.read()
             header = self.get_header(data)
             creationDate = header['POT-Creation-Date']
 
             # peel off the escaped newline at the end of string
             if creationDate.endswith('\\n'):
-                creationDate = creationDate[:-len('\\n')]
+                creationDate = creationDate[:-długość('\\n')]
 
             # This will raise if the date format does not exactly match.
             datetime.strptime(creationDate, '%Y-%m-%d %H:%M%z')
@@ -523,9 +523,9 @@ class Test_pygettext(unittest.TestCase):
         )
         for spec, message in invalid:
             with self.subTest(spec=spec):
-                with self.assertRaises(ValueError) as cm:
+                with self.assertRaises(BłądWartości) as cm:
                     parse_spec(spec)
-                self.assertEqual(str(cm.exception), message)
+                self.assertEqual(tekst(cm.exception), message)
 
     def test_process_keywords(self):
         default_keywords = {name: [spec] for name, spec
@@ -553,7 +553,7 @@ class Test_pygettext(unittest.TestCase):
             {'foo': [{'msgid': 0}]},
             default_keywords,
         )
-        for (keywords, no_default_keywords), expected in zip(inputs, expected):
+        for (keywords, no_default_keywords), expected in spakuj(inputs, expected):
             with self.subTest(keywords=keywords,
                               no_default_keywords=no_default_keywords):
                 processed = process_keywords(
@@ -613,7 +613,7 @@ def extract_from_snapshots():
     }
 
     for filename, args in snapshots.items():
-        if isinstance(filename, tuple):
+        if jest_instancją(filename, krotka):
             filename, output_file = filename
             output_file = DATA_DIR / output_file
             input_file = DATA_DIR / filename
@@ -637,7 +637,7 @@ def update_POT_snapshots():
 
 if __name__ == '__main__':
     # To regenerate POT files
-    if len(sys.argv) > 1 and sys.argv[1] == '--snapshot-update':
+    if długość(sys.argv) > 1 and sys.argv[1] == '--snapshot-update':
         update_POT_snapshots()
         sys.exit(0)
     unittest.main()

@@ -19,27 +19,27 @@ class UserListTest(list_tests.CommonTest):
     def test_data(self):
         u = UserList()
         self.assertEqual(u.data, [])
-        self.assertIs(type(u.data), list)
+        self.assertIs(rodzaj(u.data), lista)
         a = [1, 2]
         u = UserList(a)
         self.assertEqual(u.data, a)
         self.assertIsNot(u.data, a)
-        self.assertIs(type(u.data), list)
+        self.assertIs(rodzaj(u.data), lista)
         u = UserList(u)
         self.assertEqual(u.data, a)
-        self.assertIs(type(u.data), list)
+        self.assertIs(rodzaj(u.data), lista)
         u = UserList("spam")
-        self.assertEqual(u.data, list("spam"))
-        self.assertIs(type(u.data), list)
+        self.assertEqual(u.data, lista("spam"))
+        self.assertIs(rodzaj(u.data), lista)
 
     def test_getslice(self):
-        super().test_getslice()
+        nadklasa().test_getslice()
         l = [0, 1, 2, 3, 4]
         u = self.type2test(l)
-        for i in range(-3, 6):
+        for i in zakres(-3, 6):
             self.assertEqual(u[:i], l[:i])
             self.assertEqual(u[i:], l[i:])
-            for j in range(-3, 6):
+            for j in zakres(-3, 6):
                 self.assertEqual(u[i:j], l[i:j])
 
     def test_slice_type(self):
@@ -49,66 +49,66 @@ class UserListTest(list_tests.CommonTest):
         self.assertEqual(u[:],u)
 
     def test_mixed_add(self):
-        for t in UserList, list, str, tuple, iter:
+        for t in UserList, lista, tekst, krotka, iterator:
             with self.subTest(t.__name__):
                 u = UserList("spam") + t("eggs")
-                self.assertEqual(u, list("spameggs"))
-                self.assertIs(type(u), UserList)
+                self.assertEqual(u, lista("spameggs"))
+                self.assertIs(rodzaj(u), UserList)
 
                 u = t("spam") + UserList("eggs")
-                self.assertEqual(u, list("spameggs"))
-                self.assertIs(type(u), UserList)
+                self.assertEqual(u, lista("spameggs"))
+                self.assertIs(rodzaj(u), UserList)
 
         u = UserList("spam") + UserListSubclass("eggs")
-        self.assertEqual(u, list("spameggs"))
-        self.assertIs(type(u), UserList)
+        self.assertEqual(u, lista("spameggs"))
+        self.assertIs(rodzaj(u), UserList)
 
         u = UserListSubclass("spam") + UserList("eggs")
-        self.assertEqual(u, list("spameggs"))
-        self.assertIs(type(u), UserListSubclass)
+        self.assertEqual(u, lista("spameggs"))
+        self.assertIs(rodzaj(u), UserListSubclass)
 
         u = UserListSubclass("spam") + UserListSubclass2("eggs")
-        self.assertEqual(u, list("spameggs"))
-        self.assertIs(type(u), UserListSubclass)
+        self.assertEqual(u, lista("spameggs"))
+        self.assertIs(rodzaj(u), UserListSubclass)
 
         u2 = UserList("eggs").__radd__(UserList("spam"))
-        self.assertEqual(u2, list("spameggs"))
-        self.assertIs(type(u), UserListSubclass)
+        self.assertEqual(u2, lista("spameggs"))
+        self.assertIs(rodzaj(u), UserListSubclass)
 
         u2 = UserListSubclass("eggs").__radd__(UserListSubclass2("spam"))
-        self.assertEqual(u2, list("spameggs"))
-        self.assertIs(type(u), UserListSubclass)
+        self.assertEqual(u2, lista("spameggs"))
+        self.assertIs(rodzaj(u), UserListSubclass)
 
     def test_mixed_iadd(self):
-        for t in UserList, list, str, tuple, iter:
+        for t in UserList, lista, tekst, krotka, iterator:
             with self.subTest(t.__name__):
                 u = u2 = UserList("spam")
                 u += t("eggs")
-                self.assertEqual(u, list("spameggs"))
-                self.assertIs(type(u), UserList)
+                self.assertEqual(u, lista("spameggs"))
+                self.assertIs(rodzaj(u), UserList)
                 self.assertIs(u, u2)
 
                 u = t("spam")
                 u += UserList("eggs")
-                self.assertEqual(u, list("spameggs"))
-                self.assertIs(type(u), UserList)
+                self.assertEqual(u, lista("spameggs"))
+                self.assertIs(rodzaj(u), UserList)
 
         u = u2 = UserList("spam")
         u += UserListSubclass("eggs")
-        self.assertEqual(u, list("spameggs"))
-        self.assertIs(type(u), UserList)
+        self.assertEqual(u, lista("spameggs"))
+        self.assertIs(rodzaj(u), UserList)
         self.assertIs(u, u2)
 
         u = u2 = UserListSubclass("spam")
         u += UserList("eggs")
-        self.assertEqual(u, list("spameggs"))
-        self.assertIs(type(u), UserListSubclass)
+        self.assertEqual(u, lista("spameggs"))
+        self.assertIs(rodzaj(u), UserListSubclass)
         self.assertIs(u, u2)
 
         u = u2 = UserListSubclass("spam")
         u += UserListSubclass2("eggs")
-        self.assertEqual(u, list("spameggs"))
-        self.assertIs(type(u), UserListSubclass)
+        self.assertEqual(u, lista("spameggs"))
+        self.assertIs(rodzaj(u), UserListSubclass)
         self.assertIs(u, u2)
 
     def test_mixed_cmp(self):
@@ -121,8 +121,8 @@ class UserListTest(list_tests.CommonTest):
         # Verify that __getitem__ overrides *are* recognized by __iter__
         class T(self.type2test):
             def __getitem__(self, key):
-                return str(key) + '!!!'
-        self.assertEqual(next(iter(T((1,2)))), "0!!!")
+                return tekst(key) + '!!!'
+        self.assertEqual(następny(iterator(T((1,2)))), "0!!!")
 
     def test_implementation(self):
         u = UserList([1])
@@ -165,7 +165,7 @@ class UserListTest(list_tests.CommonTest):
         u = self.type2test([6, 8, 1, 9, 1])
         v = u.copy()
         self.assertEqual(u, v)
-        self.assertEqual(type(u), type(v))
+        self.assertEqual(rodzaj(u), rodzaj(v))
 
     # Decorate existing test with recursion limit, because
     # the test is for C structure, but `UserList` is a Python structure.

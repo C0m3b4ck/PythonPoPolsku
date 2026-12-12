@@ -2,7 +2,7 @@ import gc
 
 class old_style_class():
     pass
-class new_style_class(object):
+class new_style_class(obiekt):
     pass
 
 a = old_style_class()

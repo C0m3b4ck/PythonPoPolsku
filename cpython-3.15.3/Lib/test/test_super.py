@@ -12,29 +12,29 @@ from test.support import import_helper, threading_helper
 class A:
     def f(self):
         return 'A'
-    @classmethod
+    @metoda_klasowa
     def cm(cls):
         return (cls, 'A')
 
 class B(A):
     def f(self):
-        return super().f() + 'B'
-    @classmethod
+        return nadklasa().f() + 'B'
+    @metoda_klasowa
     def cm(cls):
-        return (cls, super().cm(), 'B')
+        return (cls, nadklasa().cm(), 'B')
 
 class C(A):
     def f(self):
-        return super().f() + 'C'
-    @classmethod
+        return nadklasa().f() + 'C'
+    @metoda_klasowa
     def cm(cls):
-        return (cls, super().cm(), 'C')
+        return (cls, nadklasa().cm(), 'C')
 
 class D(C, B):
     def f(self):
-        return super().f() + 'D'
+        return nadklasa().f() + 'D'
     def cm(cls):
-        return (cls, super().cm(), 'D')
+        return (cls, nadklasa().cm(), 'D')
 
 class E(D):
     pass
@@ -86,7 +86,7 @@ class TestSuper(unittest.TestCase):
             def f(self):
                 def nested():
                     self
-                return super().f() + 'E'
+                return nadklasa().f() + 'E'
 
         self.assertEqual(E().f(), 'AE')
 
@@ -94,7 +94,7 @@ class TestSuper(unittest.TestCase):
         # See issue #12370
         class X(A):
             def f(self):
-                return super().f()
+                return nadklasa().f()
             __class__ = 413
         x = X()
         self.assertEqual(x.f(), 'A')
@@ -103,20 +103,20 @@ class TestSuper(unittest.TestCase):
             x = __class__
             def f():
                 __class__
-        self.assertIs(X.x, type(self))
-        with self.assertRaises(NameError) as e:
-            exec("""class X:
+        self.assertIs(X.x, rodzaj(self))
+        with self.assertRaises(BłądNazwy) as e:
+            wykonaj("""class X:
                 __class__
                 def f():
-                    __class__""", globals(), {})
-        self.assertIs(type(e.exception), NameError) # Not UnboundLocalError
+                    __class__""", zmienne_globalne(), {})
+        self.assertIs(rodzaj(e.exception), BłądNazwy) # Not UnboundLocalError
         class X:
             global __class__
             __class__ = 42
             def f():
                 __class__
-        self.assertEqual(globals()["__class__"], 42)
-        del globals()["__class__"]
+        self.assertEqual(zmienne_globalne()["__class__"], 42)
+        del zmienne_globalne()["__class__"]
         self.assertNotIn("__class__", X.__dict__)
         class X:
             nonlocal __class__
@@ -135,7 +135,7 @@ class TestSuper(unittest.TestCase):
     def test___class___classmethod(self):
         # See issue #14857
         class X:
-            @classmethod
+            @metoda_klasowa
             def f(cls):
                 return __class__
         self.assertIs(X.f(), X)
@@ -143,7 +143,7 @@ class TestSuper(unittest.TestCase):
     def test___class___staticmethod(self):
         # See issue #14857
         class X:
-            @staticmethod
+            @metoda_statyczna
             def f():
                 return __class__
         self.assertIs(X.f(), X)
@@ -153,15 +153,15 @@ class TestSuper(unittest.TestCase):
         # Ensure zero-arg super() works as soon as type.__new__() is completed
         test_class = None
 
-        class Meta(type):
+        class Meta(rodzaj):
             def __new__(cls, name, bases, namespace):
                 nonlocal test_class
-                self = super().__new__(cls, name, bases, namespace)
+                self = nadklasa().__new__(cls, name, bases, namespace)
                 test_class = self.f()
                 return self
 
         class A(metaclass=Meta):
-            @staticmethod
+            @metoda_statyczna
             def f():
                 return __class__
 
@@ -171,31 +171,31 @@ class TestSuper(unittest.TestCase):
         # See issue #23722
         test_namespace = None
 
-        class Meta(type):
+        class Meta(rodzaj):
             def __new__(cls, name, bases, namespace):
                 nonlocal test_namespace
                 test_namespace = namespace
                 return None
 
         class A(metaclass=Meta):
-            @staticmethod
+            @metoda_statyczna
             def f():
                 return __class__
 
         self.assertIs(A, None)
 
-        B = type("B", (), test_namespace)
+        B = rodzaj("B", (), test_namespace)
         self.assertIs(B.f(), B)
 
     def test___class___mro(self):
         # See issue #23722
         test_class = None
 
-        class Meta(type):
+        class Meta(rodzaj):
             def mro(self):
                 # self.f() doesn't work yet...
                 self.__dict__["f"]()
-                return super().mro()
+                return nadklasa().mro()
 
         class A(metaclass=Meta):
             def f():
@@ -206,11 +206,11 @@ class TestSuper(unittest.TestCase):
 
     def test___classcell___expected_behaviour(self):
         # See issue #23722
-        class Meta(type):
+        class Meta(rodzaj):
             def __new__(cls, name, bases, namespace):
                 nonlocal namespace_snapshot
                 namespace_snapshot = namespace.copy()
-                return super().__new__(cls, name, bases, namespace)
+                return nadklasa().__new__(cls, name, bases, namespace)
 
         # __classcell__ is injected into the class namespace by the compiler
         # when at least one method needs it, and should be omitted otherwise
@@ -229,20 +229,20 @@ class TestSuper(unittest.TestCase):
 
         class_cell = namespace_snapshot["__classcell__"]
         method_closure = WithClassRef.f.__closure__
-        self.assertEqual(len(method_closure), 1)
+        self.assertEqual(długość(method_closure), 1)
         self.assertIs(class_cell, method_closure[0])
         # Ensure the cell reference *doesn't* get turned into an attribute
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             WithClassRef.__classcell__
 
     def test___classcell___missing(self):
         # See issue #23722
         # Some metaclasses may not pass the original namespace to type.__new__
         # We test that case here by forcibly deleting __classcell__
-        class Meta(type):
+        class Meta(rodzaj):
             def __new__(cls, name, bases, namespace):
                 namespace.pop('__classcell__', None)
-                return super().__new__(cls, name, bases, namespace)
+                return nadklasa().__new__(cls, name, bases, namespace)
 
         # The default case should continue to work without any errors
         class WithoutClassRef(metaclass=Meta):
@@ -253,7 +253,7 @@ class TestSuper(unittest.TestCase):
         # __class__ was not set, and asking if __classcell__ was propagated
         # to type.__new__.
         expected_error = '__class__ not set.*__classcell__ propagated'
-        with self.assertRaisesRegex(RuntimeError, expected_error):
+        with self.assertRaisesRegex(BłądWykonania, expected_error):
             class WithClassRef(metaclass=Meta):
                 def f(self):
                     return __class__
@@ -261,61 +261,61 @@ class TestSuper(unittest.TestCase):
     def test___classcell___overwrite(self):
         # See issue #23722
         # Overwriting __classcell__ with nonsense is explicitly prohibited
-        class Meta(type):
+        class Meta(rodzaj):
             def __new__(cls, name, bases, namespace, cell):
                 namespace['__classcell__'] = cell
-                return super().__new__(cls, name, bases, namespace)
+                return nadklasa().__new__(cls, name, bases, namespace)
 
-        for bad_cell in (None, 0, "", object()):
+        for bad_cell in (None, 0, "", obiekt()):
             with self.subTest(bad_cell=bad_cell):
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     class A(metaclass=Meta, cell=bad_cell):
                         pass
 
     def test___classcell___wrong_cell(self):
         # See issue #23722
         # Pointing the cell reference at the wrong class is also prohibited
-        class Meta(type):
+        class Meta(rodzaj):
             def __new__(cls, name, bases, namespace):
-                cls = super().__new__(cls, name, bases, namespace)
-                B = type("B", (), namespace)
+                cls = nadklasa().__new__(cls, name, bases, namespace)
+                B = rodzaj("B", (), namespace)
                 return cls
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class A(metaclass=Meta):
                 def f(self):
                     return __class__
 
     def test_obscure_super_errors(self):
         def f():
-            super()
-        with self.assertRaisesRegex(RuntimeError, r"no arguments"):
+            nadklasa()
+        with self.assertRaisesRegex(BłądWykonania, r"no arguments"):
             f()
 
         class C:
             def f():
-                super()
-        with self.assertRaisesRegex(RuntimeError, r"no arguments"):
+                nadklasa()
+        with self.assertRaisesRegex(BłądWykonania, r"no arguments"):
             C.f()
 
         def f(x):
             del x
-            super()
-        with self.assertRaisesRegex(RuntimeError, r"arg\[0\] deleted"):
+            nadklasa()
+        with self.assertRaisesRegex(BłądWykonania, r"arg\[0\] deleted"):
             f(None)
 
         class X:
             def f(x):
                 nonlocal __class__
                 del __class__
-                super()
-        with self.assertRaisesRegex(RuntimeError, r"empty __class__ cell"):
+                nadklasa()
+        with self.assertRaisesRegex(BłądWykonania, r"empty __class__ cell"):
             X().f()
 
     def test_cell_as_self(self):
         class X:
             def meth(self):
-                super()
+                nadklasa()
 
         def f():
             k = X()
@@ -323,24 +323,24 @@ class TestSuper(unittest.TestCase):
                 return k
             return g
         c = f().__closure__[0]
-        self.assertRaises(TypeError, X.meth, c)
+        self.assertRaises(BłądTypu, X.meth, c)
 
     def test_super_init_leaks(self):
         # Issue #26718: super.__init__ leaked memory if called multiple times.
         # This will be caught by regrtest.py -R if this leak.
         # NOTE: Despite the use in the test a direct call of super.__init__
         # is not endorsed.
-        sp = super(float, 1.0)
-        for i in range(1000):
-            super.__init__(sp, int, i)
+        sp = nadklasa(liczba_zmiennoprzecinkowa, 1.0)
+        for i in zakres(1000):
+            nadklasa.__init__(sp, liczba_całkowita, i)
 
     def test_super_argcount(self):
-        with self.assertRaisesRegex(TypeError, "expected at most"):
-            super(int, int, int)
+        with self.assertRaisesRegex(BłądTypu, "expected at most"):
+            nadklasa(liczba_całkowita, liczba_całkowita, liczba_całkowita)
 
     def test_super_argtype(self):
-        with self.assertRaisesRegex(TypeError, "argument 1 must be a type"):
-            super(1, int)
+        with self.assertRaisesRegex(BłądTypu, "argument 1 must be a type"):
+            nadklasa(1, liczba_całkowita)
 
     def test_shadowed_global(self):
         source = textwrap.dedent(
@@ -374,7 +374,7 @@ class TestSuper(unittest.TestCase):
 
         class C:
             def method(self):
-                return super().msg
+                return nadklasa().msg
 
         with patch(f"{__name__}.super", MySuper) as m:
             self.assertEqual(C().method(), "super super")
@@ -388,7 +388,7 @@ class TestSuper(unittest.TestCase):
 
         class C:
             def method(self):
-                return super(1, 2).msg
+                return nadklasa(1, 2).msg
 
         with patch(f"{__name__}.super", MySuper) as m:
             self.assertEqual(C().method(), "super super")
@@ -397,23 +397,23 @@ class TestSuper(unittest.TestCase):
     def test_attribute_error(self):
         class C:
             def method(self):
-                return super().msg
+                return nadklasa().msg
 
-        with self.assertRaisesRegex(AttributeError, "'super' object has no attribute 'msg'"):
+        with self.assertRaisesRegex(BłądAtrybutu, "'super' object has no attribute 'msg'"):
             C().method()
 
     def test_bad_first_arg(self):
         class C:
             def method(self):
-                return super(1, self).method()
+                return nadklasa(1, self).method()
 
-        with self.assertRaisesRegex(TypeError, "argument 1 must be a type"):
+        with self.assertRaisesRegex(BłądTypu, "argument 1 must be a type"):
             C().method()
 
     def test_supercheck_fail(self):
         class C:
             def method(self, type_, obj):
-                return super(type_, obj).method()
+                return nadklasa(type_, obj).method()
 
         c = C()
         err_msg = (
@@ -422,11 +422,11 @@ class TestSuper(unittest.TestCase):
         )
 
         cases = (
-            (int, c, int.__name__, C.__name__, "instance of"),
+            (liczba_całkowita, c, liczba_całkowita.__name__, C.__name__, "instance of"),
             # obj is instance of type
-            (C, list(), C.__name__, list.__name__, "instance of"),
+            (C, lista(), C.__name__, lista.__name__, "instance of"),
             # obj is type itself
-            (C, list, C.__name__, list.__name__, "type"),
+            (C, lista, C.__name__, lista.__name__, "type"),
         )
 
         for case in cases:
@@ -434,18 +434,18 @@ class TestSuper(unittest.TestCase):
                 type_, obj, type_str, obj_str, instance_or_type = case
                 regex = err_msg.format(instance_or_type, obj_str, type_str)
 
-                with self.assertRaisesRegex(TypeError, regex):
+                with self.assertRaisesRegex(BłądTypu, regex):
                     c.method(type_, obj)
 
     def test_super___class__(self):
         class C:
             def method(self):
-                return super().__class__
+                return nadklasa().__class__
 
-        self.assertEqual(C().method(), super)
+        self.assertEqual(C().method(), nadklasa)
 
     def test_super_subclass___class__(self):
-        class mysuper(super):
+        class mysuper(nadklasa):
             pass
 
         class C:
@@ -455,16 +455,16 @@ class TestSuper(unittest.TestCase):
         self.assertEqual(C().method(), mysuper)
 
     def test_unusual_getattro(self):
-        class MyType(type):
+        class MyType(rodzaj):
             pass
 
         def test(name):
             mytype = MyType(name, (MyType,), {})
-            super(MyType, type(mytype)).__setattr__(mytype, "bar", 1)
+            nadklasa(MyType, rodzaj(mytype)).__setattr__(mytype, "bar", 1)
             self.assertEqual(mytype.bar, 1)
 
         _testinternalcapi = import_helper.import_module("_testinternalcapi")
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             test("foo1")
 
     def test_reassigned_new(self):
@@ -481,31 +481,31 @@ class TestSuper(unittest.TestCase):
 
         class C(B):
             def __new__(cls):
-                return super().__new__(cls)
+                return nadklasa().__new__(cls)
 
         _testinternalcapi = import_helper.import_module("_testinternalcapi")
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             C()
 
     def test_mixed_staticmethod_hierarchy(self):
         # This test is just a desugared version of `test_reassigned_new`
         class A:
-            @staticmethod
+            @metoda_statyczna
             def some(cls, *args, **kwargs):
                 self.assertFalse(args)
                 self.assertFalse(kwargs)
 
         class B(A):
             def some(cls, *args, **kwargs):
-                return super().some(cls, *args, **kwargs)
+                return nadklasa().some(cls, *args, **kwargs)
 
         class C(B):
-            @staticmethod
+            @metoda_statyczna
             def some(cls):
-                return super().some(cls)
+                return nadklasa().some(cls)
 
         _testinternalcapi = import_helper.import_module("_testinternalcapi")
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             C.some(C)
 
     @threading_helper.requires_working_threading()
@@ -525,15 +525,15 @@ class TestSuper(unittest.TestCase):
         thing = Foo()
         def work():
             foo = thing
-            for _ in range(200):
+            for _ in zakres(200):
                 foo.__class__ = Bar
-                type(foo)
+                rodzaj(foo)
                 foo.__class__ = Foo
-                type(foo)
+                rodzaj(foo)
 
 
         threads = []
-        for _ in range(6):
+        for _ in zakres(6):
             thread = threading.Thread(target=work)
             thread.start()
             threads.append(thread)
@@ -543,7 +543,7 @@ class TestSuper(unittest.TestCase):
 
     def test_special_methods(self):
         for e in E(), E:
-            s = super(C, e)
+            s = nadklasa(C, e)
             self.assertEqual(s.__reduce__, e.__reduce__)
             self.assertEqual(s.__reduce_ex__, e.__reduce_ex__)
             self.assertEqual(s.__getstate__, e.__getstate__)
@@ -556,55 +556,55 @@ class TestSuper(unittest.TestCase):
     def test_pickling(self):
         e = E()
         e.x = 1
-        s = super(C, e)
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        s = nadklasa(C, e)
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(proto=proto):
                 u = pickle.loads(pickle.dumps(s, proto))
                 self.assertEqual(u.f(), s.f())
-                self.assertIs(type(u), type(s))
-                self.assertIs(type(u.__self__), E)
+                self.assertIs(rodzaj(u), rodzaj(s))
+                self.assertIs(rodzaj(u.__self__), E)
                 self.assertEqual(u.__self__.x, 1)
                 self.assertIs(u.__thisclass__, C)
                 self.assertIs(u.__self_class__, E)
 
-        s = super(C, E)
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        s = nadklasa(C, E)
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(proto=proto):
                 u = pickle.loads(pickle.dumps(s, proto))
                 self.assertEqual(u.cm(), s.cm())
                 self.assertEqual(u.f, s.f)
-                self.assertIs(type(u), type(s))
+                self.assertIs(rodzaj(u), rodzaj(s))
                 self.assertIs(u.__self__, E)
                 self.assertIs(u.__thisclass__, C)
                 self.assertIs(u.__self_class__, E)
 
     def test_shallow_copying(self):
-        s = super(C, E())
+        s = nadklasa(C, E())
         self.assertIs(copy.copy(s), s)
-        s = super(C, E)
+        s = nadklasa(C, E)
         self.assertIs(copy.copy(s), s)
 
     def test_deep_copying(self):
         e = E()
         e.x = [1]
-        s = super(C, e)
+        s = nadklasa(C, e)
         u = copy.deepcopy(s)
         self.assertEqual(u.f(), s.f())
-        self.assertIs(type(u), type(s))
+        self.assertIs(rodzaj(u), rodzaj(s))
         self.assertIsNot(u, s)
-        self.assertIs(type(u.__self__), E)
+        self.assertIs(rodzaj(u.__self__), E)
         self.assertIsNot(u.__self__, e)
         self.assertIsNot(u.__self__.x, e.x)
         self.assertEqual(u.__self__.x, [1])
         self.assertIs(u.__thisclass__, C)
         self.assertIs(u.__self_class__, E)
 
-        s = super(C, E)
+        s = nadklasa(C, E)
         u = copy.deepcopy(s)
         self.assertEqual(u.cm(), s.cm())
         self.assertEqual(u.f, s.f)
         self.assertIsNot(u, s)
-        self.assertIs(type(u), type(s))
+        self.assertIs(rodzaj(u), rodzaj(s))
         self.assertIs(u.__self__, E)
         self.assertIs(u.__thisclass__, C)
         self.assertIs(u.__self_class__, E)

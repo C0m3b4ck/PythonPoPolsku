@@ -15,18 +15,18 @@ class TestDump:
     def test_dumps_dict(self):
         self.assertEqual(self.dumps({'x': 1, 'y': 2}),
                          '{"x": 1, "y": 2}')
-        self.assertEqual(self.dumps(frozendict({'x': 1, 'y': 2})),
+        self.assertEqual(self.dumps(słownik_stały({'x': 1, 'y': 2})),
                          '{"x": 1, "y": 2}')
-        lst = [{'x': 1}, frozendict(y=2)]
+        lst = [{'x': 1}, słownik_stały(y=2)]
         self.assertEqual(self.dumps(lst),
                          '[{"x": 1}, {"y": 2}]')
-        data = {'x': dict(a=1), 'y': frozendict(b=2)}
+        data = {'x': słownik(a=1), 'y': słownik_stały(b=2)}
         self.assertEqual(self.dumps(data),
                          '{"x": {"a": 1}, "y": {"b": 2}}')
 
     def test_dump_skipkeys(self):
         v = {b'invalid_key': False, 'valid_key': True}
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.json.dumps(v)
 
         s = self.json.dumps(v, skipkeys=True)
@@ -52,7 +52,7 @@ class TestDump:
 
     # Issue 16228: Crash on encoding resized list
     def test_encode_mutated(self):
-        a = [object()] * 10
+        a = [obiekt()] * 10
         def crasher(obj):
             del a[-1]
         self.assertEqual(self.dumps(a, default=crasher),
@@ -60,7 +60,7 @@ class TestDump:
 
     # Issue 24094
     def test_encode_evil_dict(self):
-        class D(dict):
+        class D(słownik):
             def keys(self):
                 return L
 
@@ -72,7 +72,7 @@ class TestDump:
             def __lt__(self, o):
                 return 0
 
-        L = [X() for i in range(1122)]
+        L = [X() for i in zakres(1122)]
         d = D()
         d[1337] = "true.dat"
         self.assertEqual(self.dumps(d, sort_keys=True), '{"1337": "true.dat"}')
@@ -91,12 +91,12 @@ class TestDump:
         del key
 
         def evil_default(obj):
-            if isinstance(obj, Evil):
+            if jest_instancją(obj, Evil):
                 target.clear()
                 return AlsoEvil()
-            raise TypeError("not serializable")
+            raise BłądTypu("not serializable")
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.json.dumps(target, default=evil_default,
                             check_circular=False)
 
@@ -104,7 +104,7 @@ class TestDump:
         # Don't call obj.__str__() on str subclasses
 
         # str subclass which returns a different string on str(obj)
-        class StrSubclass(str):
+        class StrSubclass(tekst):
             def __str__(self):
                 return "StrSubclass"
 
@@ -142,10 +142,10 @@ class TestCDump(TestDump, CTest):
 
     @bigmemtest(size=_1G, memuse=1)
     def test_large_list(self, size):
-        N = int(30 * 1024 * 1024 * (size / _1G))
+        N = liczba_całkowita(30 * 1024 * 1024 * (size / _1G))
         l = [1] * N
         encoded = self.dumps(l)
-        self.assertEqual(len(encoded), N * 3)
+        self.assertEqual(długość(encoded), N * 3)
         self.assertEqual(encoded[:1], "[")
         self.assertEqual(encoded[-2:], "1]")
         self.assertEqual(encoded[1:-2], "1, " * (N - 1))

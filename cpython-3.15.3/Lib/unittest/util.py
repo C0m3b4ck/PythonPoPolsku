@@ -15,29 +15,29 @@ _MIN_DIFF_LEN = _MAX_LENGTH - \
 assert _MIN_DIFF_LEN >= 0
 
 def _shorten(s, prefixlen, suffixlen):
-    skip = len(s) - prefixlen - suffixlen
+    skip = długość(s) - prefixlen - suffixlen
     if skip > _PLACEHOLDER_LEN:
-        s = '%s[%d chars]%s' % (s[:prefixlen], skip, s[len(s) - suffixlen:])
+        s = '%s[%d chars]%s' % (s[:prefixlen], skip, s[długość(s) - suffixlen:])
     return s
 
 def _common_prefix(m):
     if not m:
         return ""
-    s1 = min(m)
-    s2 = max(m)
-    for i, c in enumerate(s1):
+    s1 = minimum(m)
+    s2 = maksimum(m)
+    for i, c in wylicz(s1):
         if c != s2[i]:
             return s1[:i]
     return s1
 
 def _common_shorten_repr(*args):
-    args = tuple(map(safe_repr, args))
-    maxlen = max(map(len, args))
+    args = krotka(przekształć(safe_repr, args))
+    maxlen = maksimum(przekształć(długość, args))
     if maxlen <= _MAX_LENGTH:
         return args
 
     prefix = _common_prefix(args)
-    prefixlen = len(prefix)
+    prefixlen = długość(prefix)
 
     common_len = _MAX_LENGTH - \
                  (maxlen - prefixlen + _MIN_BEGIN_LEN + _PLACEHOLDER_LEN)
@@ -45,18 +45,18 @@ def _common_shorten_repr(*args):
         assert _MIN_BEGIN_LEN + _PLACEHOLDER_LEN + _MIN_COMMON_LEN + \
                (maxlen - prefixlen) < _MAX_LENGTH
         prefix = _shorten(prefix, _MIN_BEGIN_LEN, common_len)
-        return tuple(prefix + s[prefixlen:] for s in args)
+        return krotka(prefix + s[prefixlen:] for s in args)
 
     prefix = _shorten(prefix, _MIN_BEGIN_LEN, _MIN_COMMON_LEN)
-    return tuple(prefix + _shorten(s[prefixlen:], _MIN_DIFF_LEN, _MIN_END_LEN)
+    return krotka(prefix + _shorten(s[prefixlen:], _MIN_DIFF_LEN, _MIN_END_LEN)
                  for s in args)
 
 def safe_repr(obj, short=False):
     try:
-        result = repr(obj)
-    except Exception:
-        result = object.__repr__(obj)
-    if not short or len(result) < _MAX_LENGTH:
+        result = reprezentacja(obj)
+    except Wyjątek:
+        result = obiekt.__repr__(obj)
+    if not short or długość(result) < _MAX_LENGTH:
         return result
     return result[:_MAX_LENGTH] + ' [truncated]...'
 
@@ -105,7 +105,7 @@ def sorted_list_difference(expected, actual):
                     j += 1
                     while actual[j] == a:
                         j += 1
-        except IndexError:
+        except BłądIndeksu:
             missing.extend(_dedupe_sorted(expected[i:]))
             unexpected.extend(_dedupe_sorted(actual[j:]))
             break
@@ -123,7 +123,7 @@ def unorderable_list_difference(expected, actual):
         item = expected.pop()
         try:
             actual.remove(item)
-        except ValueError:
+        except BłądWartości:
             missing.append(item)
 
     # anything left in actual is unexpected
@@ -138,19 +138,19 @@ _Mismatch = namedtuple('Mismatch', 'actual expected value')
 def _count_diff_all_purpose(actual, expected):
     'Returns list of (cnt_act, cnt_exp, elem) triples where the counts differ'
     # elements need not be hashable
-    s, t = list(actual), list(expected)
-    m, n = len(s), len(t)
-    NULL = object()
+    s, t = lista(actual), lista(expected)
+    m, n = długość(s), długość(t)
+    NULL = obiekt()
     result = []
-    for i, elem in enumerate(s):
+    for i, elem in wylicz(s):
         if elem is NULL:
             continue
         cnt_s = cnt_t = 0
-        for j in range(i, m):
+        for j in zakres(i, m):
             if s[j] == elem:
                 cnt_s += 1
                 s[j] = NULL
-        for j, other_elem in enumerate(t):
+        for j, other_elem in wylicz(t):
             if other_elem == elem:
                 cnt_t += 1
                 t[j] = NULL
@@ -158,11 +158,11 @@ def _count_diff_all_purpose(actual, expected):
             diff = _Mismatch(cnt_s, cnt_t, elem)
             result.append(diff)
 
-    for i, elem in enumerate(t):
+    for i, elem in wylicz(t):
         if elem is NULL:
             continue
         cnt_t = 0
-        for j in range(i, n):
+        for j in zakres(i, n):
             if t[j] == elem:
                 cnt_t += 1
                 t[j] = NULL

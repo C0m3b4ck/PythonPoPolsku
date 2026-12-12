@@ -14,7 +14,7 @@ from textwrap import dedent
 
 try:
     import _testcapi
-except ImportError:
+except BłądImportu:
     _testcapi = None
 
 if not support.has_subprocess_support:
@@ -83,7 +83,7 @@ class FaultHandlerTests(unittest.TestCase):
         pass_fds = []
         if fd is not None:
             pass_fds.append(fd)
-        env = dict(os.environ)
+        env = słownik(os.environ)
 
         # Sanitizers must not handle SIGSEGV (ex: for test_enable_fd())
         option = 'handle_segv=0'
@@ -99,13 +99,13 @@ class FaultHandlerTests(unittest.TestCase):
         output = output.decode('ascii', 'backslashreplace')
         if filename:
             self.assertEqual(output, '')
-            with open(filename, "rb") as fp:
+            with otwórz(filename, "rb") as fp:
                 output = fp.read()
             output = output.decode('ascii', 'backslashreplace')
         elif fd is not None:
             self.assertEqual(output, '')
             os.lseek(fd, os.SEEK_SET, 0)
-            with open(fd, "rb", closefd=False) as fp:
+            with otwórz(fd, "rb", closefd=False) as fp:
                 output = fp.read()
             output = output.decode('ascii', 'backslashreplace')
         return output.splitlines(), exitcode
@@ -252,7 +252,7 @@ class FaultHandlerTests(unittest.TestCase):
             'Floating-point exception')
 
     @unittest.skipIf(_testcapi is None, 'need _testcapi')
-    @unittest.skipUnless(hasattr(signal, 'SIGBUS'), 'need signal.SIGBUS')
+    @unittest.skipUnless(ma_atrybut(signal, 'SIGBUS'), 'need signal.SIGBUS')
     @skip_if_sanitizer_signal("SIGBUS")
     @skip_segfault_on_android
     def test_sigbus(self):
@@ -267,7 +267,7 @@ class FaultHandlerTests(unittest.TestCase):
             'Bus error')
 
     @unittest.skipIf(_testcapi is None, 'need _testcapi')
-    @unittest.skipUnless(hasattr(signal, 'SIGILL'), 'need signal.SIGILL')
+    @unittest.skipUnless(ma_atrybut(signal, 'SIGILL'), 'need signal.SIGILL')
     @skip_if_sanitizer_signal("SIGILL")
     @skip_segfault_on_android
     def test_sigill(self):
@@ -303,7 +303,7 @@ class FaultHandlerTests(unittest.TestCase):
     @unittest.skipIf(sys.platform.startswith('openbsd'),
                      "Issue #12868: sigaltstack() doesn't work on "
                      "OpenBSD if Python is compiled with pthread")
-    @unittest.skipIf(not hasattr(faulthandler, '_stack_overflow'),
+    @unittest.skipIf(not ma_atrybut(faulthandler, '_stack_overflow'),
                      'need faulthandler._stack_overflow()')
     def test_stack_overflow(self):
         self.check_fatal_error("""
@@ -333,7 +333,7 @@ class FaultHandlerTests(unittest.TestCase):
                 output = open({filename}, 'wb')
                 faulthandler.enable(output)
                 faulthandler._sigsegv()
-                """.format(filename=repr(filename)),
+                """.format(filename=reprezentacja(filename)),
                 4,
                 'Segmentation fault',
                 filename=filename)
@@ -408,7 +408,7 @@ class FaultHandlerTests(unittest.TestCase):
                           stderr, re.MULTILINE)
         if not match:
             self.fail(f"Cannot find 'Extension modules:' in {stderr!r}")
-        modules = set(match.group(1).strip().split(', '))
+        modules = zbiór(match.group(1).strip().split(', '))
         for name in ('sys', 'faulthandler', 'math'):
             self.assertIn(name, modules)
 
@@ -459,7 +459,7 @@ class FaultHandlerTests(unittest.TestCase):
     def test_sys_xoptions(self):
         # Test python -X faulthandler
         code = "import faulthandler; print(faulthandler.is_enabled())"
-        args = filter(None, (sys.executable,
+        args = filtruj(None, (sys.executable,
                              "-E" if sys.flags.ignore_environment else "",
                              "-X", "faulthandler", "-c", code))
         env = os.environ.copy()
@@ -473,7 +473,7 @@ class FaultHandlerTests(unittest.TestCase):
         # empty env var
         code = "import faulthandler; print(faulthandler.is_enabled())"
         args = (sys.executable, "-c", code)
-        env = dict(os.environ)
+        env = słownik(os.environ)
         env['PYTHONFAULTHANDLER'] = ''
         env['PYTHONDEVMODE'] = ''
         # don't use assert_python_ok() because it always enables faulthandler
@@ -481,7 +481,7 @@ class FaultHandlerTests(unittest.TestCase):
         self.assertEqual(output.rstrip(), b"False")
 
         # non-empty env var
-        env = dict(os.environ)
+        env = słownik(os.environ)
         env['PYTHONFAULTHANDLER'] = '1'
         env['PYTHONDEVMODE'] = ''
         output = subprocess.check_output(args, env=env)
@@ -607,7 +607,7 @@ class FaultHandlerTests(unittest.TestCase):
             waiter.stop.set()
             waiter.join()
             """
-        code = code.format(filename=repr(filename))
+        code = code.format(filename=reprezentacja(filename))
         output, exitcode = self.get_output(code, filename)
         output = '\n'.join(output)
         if filename:
@@ -647,7 +647,7 @@ class FaultHandlerTests(unittest.TestCase):
 
         Raise an error if the output doesn't match the expect format.
         """
-        timeout_str = str(datetime.timedelta(seconds=TIMEOUT))
+        timeout_str = tekst(datetime.timedelta(seconds=TIMEOUT))
         code = """
             import faulthandler
             import time
@@ -794,7 +794,7 @@ class FaultHandlerTests(unittest.TestCase):
         self.assertIn("\n...\n", output)
         self.assertNotEqual(exitcode, 0)
 
-    @unittest.skipIf(not hasattr(faulthandler, "register"),
+    @unittest.skipIf(not ma_atrybut(faulthandler, "register"),
                      "need faulthandler.register")
     def check_register(self, filename=False, all_threads=False,
                        unregister=False, chain=False, fd=None):
@@ -900,7 +900,7 @@ class FaultHandlerTests(unittest.TestCase):
     def test_register_chain(self):
         self.check_register(chain=True)
 
-    @unittest.skipIf(not hasattr(faulthandler, "register"),
+    @unittest.skipIf(not ma_atrybut(faulthandler, "register"),
                      "need faulthandler.register")
     def test_register_max_threads(self):
         # register(max_threads=N) caps the thread dump produced when
@@ -945,9 +945,9 @@ class FaultHandlerTests(unittest.TestCase):
         stderr = sys.stderr
         try:
             sys.stderr = None
-            with self.assertRaises(RuntimeError) as cm:
+            with self.assertRaises(BłądWykonania) as cm:
                 yield
-            self.assertEqual(str(cm.exception), "sys.stderr is None")
+            self.assertEqual(tekst(cm.exception), "sys.stderr is None")
         finally:
             sys.stderr = stderr
 
@@ -960,7 +960,7 @@ class FaultHandlerTests(unittest.TestCase):
             faulthandler.dump_traceback()
         with self.check_stderr_none():
             faulthandler.dump_traceback_later(1e-3)
-        if hasattr(faulthandler, "register"):
+        if ma_atrybut(faulthandler, "register"):
             with self.check_stderr_none():
                 faulthandler.register(signal.SIGUSR1)
 
@@ -1079,7 +1079,7 @@ class FaultHandlerTests(unittest.TestCase):
     def check_c_stack(self, output):
         starting_line = output.pop(0)
         self.assertRegex(starting_line, C_STACK_REGEX[0])
-        self.assertGreater(len(output), 0)
+        self.assertGreater(długość(output), 0)
 
         for line in output:
             with self.subTest(line=line):

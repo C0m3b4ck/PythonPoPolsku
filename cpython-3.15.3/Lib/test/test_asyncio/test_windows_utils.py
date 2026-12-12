@@ -34,10 +34,10 @@ class PipeTests(unittest.TestCase):
             ERROR_IO_INCOMPLETE = 996
             try:
                 ov1.getresult()
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 self.assertEqual(e.winerror, ERROR_IO_INCOMPLETE)
             else:
-                raise RuntimeError('expected ERROR_IO_INCOMPLETE')
+                raise BłądWykonania('expected ERROR_IO_INCOMPLETE')
 
             ov2 = _overlapped.Overlapped()
             self.assertFalse(ov2.pending)
@@ -67,15 +67,15 @@ class PipeTests(unittest.TestCase):
 
         # check garbage collection of p closes handle
         with warnings.catch_warnings():
-            warnings.filterwarnings("ignore", "",  ResourceWarning)
+            warnings.filterwarnings("ignore", "",  OstrzeżenieZasobów)
             del p
             support.gc_collect()
         try:
             _winapi.CloseHandle(h)
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             self.assertEqual(e.winerror, 6)     # ERROR_INVALID_HANDLE
         else:
-            raise RuntimeError('expected ERROR_INVALID_HANDLE')
+            raise BłądWykonania('expected ERROR_INVALID_HANDLE')
 
     def test_pipe_handle_close_after_external_close(self):
         # gh-149388: PipeHandle.close() must clear ``_handle`` before calling
@@ -90,7 +90,7 @@ class PipeTests(unittest.TestCase):
             _winapi.CloseHandle(p.handle)
             # First close() still propagates the OSError from CloseHandle,
             # but must clear ``_handle`` first.
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 p.close()
             self.assertIsNone(p.handle)
             # Second close() is a no-op.
@@ -132,18 +132,18 @@ class PopenTests(unittest.TestCase):
         events = [ovin.event, ovout.event, overr.event]
         # Super-long timeout for slow buildbots.
         res = _winapi.WaitForMultipleObjects(events, True,
-                                             int(support.SHORT_TIMEOUT * 1000))
+                                             liczba_całkowita(support.SHORT_TIMEOUT * 1000))
         self.assertEqual(res, _winapi.WAIT_OBJECT_0)
         self.assertFalse(ovout.pending)
         self.assertFalse(overr.pending)
         self.assertFalse(ovin.pending)
 
-        self.assertEqual(ovin.getresult(), len(msg))
+        self.assertEqual(ovin.getresult(), długość(msg))
         out = ovout.getresult().rstrip()
         err = overr.getresult().rstrip()
 
-        self.assertGreater(len(out), 0)
-        self.assertGreater(len(err), 0)
+        self.assertGreater(długość(out), 0)
+        self.assertGreater(długość(err), 0)
         # allow for partial reads...
         self.assertStartsWith(msg.upper().rstrip(), out)
         self.assertStartsWith(b"stderr", err)
@@ -157,20 +157,20 @@ class OverlappedRefleakTests(unittest.TestCase):
 
     def test_wsasendto_failure(self):
         ov = _overlapped.Overlapped()
-        buf = bytearray(4096)
-        with self.assertRaises(OSError):
+        buf = tablica_bajtów(4096)
+        with self.assertRaises(BłądSystemuOperacyjnego):
             ov.WSASendTo(0x1234, buf, 0, ("127.0.0.1", 1))
 
     def test_wsarecvfrom_failure(self):
         ov = _overlapped.Overlapped()
-        with self.assertRaises(OSError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             ov.WSARecvFrom(0x1234, 1024, 0)
 
     def test_wsarecvfrominto_failure(self):
         ov = _overlapped.Overlapped()
-        buf = bytearray(4096)
-        with self.assertRaises(OSError):
-            ov.WSARecvFromInto(0x1234, buf, len(buf), 0)
+        buf = tablica_bajtów(4096)
+        with self.assertRaises(BłądSystemuOperacyjnego):
+            ov.WSARecvFromInto(0x1234, buf, długość(buf), 0)
 
 
 if __name__ == '__main__':

@@ -15,10 +15,10 @@ class Test_ABIInfo_Check(unittest.TestCase):
         _testcapi.pyabiinfo_check(modname, 1, 0, 0, 0, 0)
 
     def test_large_major_version(self):
-        with self.assertRaisesRegex(ImportError,
+        with self.assertRaisesRegex(BłądImportu,
                                     '^PyABIInfo version too high$'):
             _testcapi.pyabiinfo_check(None, 2, 0, 0, 0, 0)
-        with self.assertRaisesRegex(ImportError,
+        with self.assertRaisesRegex(BłądImportu,
                                     '^test_mod: PyABIInfo version too high$'):
             _testcapi.pyabiinfo_check("test_mod", 2, 0, 0, 0, 0)
 
@@ -52,7 +52,7 @@ class Test_ABIInfo_Check(unittest.TestCase):
         for abi_version in (ver, truncated, filled, maxed):
             with self.subTest(abi_version=abi_version):
                 with self.assertRaisesRegex(
-                        ImportError,
+                        BłądImportu,
                         r'incompatible ABI version \(3\.\d+\)$'):
                     _testcapi.pyabiinfo_check(modname, 1, minor, 0,
                                               build,
@@ -89,7 +89,7 @@ class Test_ABIInfo_Check(unittest.TestCase):
     def test_negative_stable(self, modname, minor, build, abi_version_and_msg):
         abi_version, msg = abi_version_and_msg
         with self.assertRaisesRegex(
-                ImportError,
+                BłądImportu,
                 rf'{msg} stable ABI version \(\d+\.\d+\)$'):
             _testcapi.pyabiinfo_check(modname, 1, minor,
                                       _testcapi.PyABIInfo_STABLE,
@@ -118,7 +118,7 @@ class Test_ABIInfo_Check(unittest.TestCase):
     ))
     def test_negative_internal(self, modname, minor, build, abi_version):
         with self.assertRaisesRegex(
-                ImportError,
+                BłądImportu,
                 r'incompatible internal ABI \(0x[\da-f]+ != 0x[\da-f]+\)$'):
             _testcapi.pyabiinfo_check(modname, 1, minor,
                                       _testcapi.PyABIInfo_INTERNAL,
@@ -150,7 +150,7 @@ class Test_ABIInfo_Check(unittest.TestCase):
         else:
             ft_flag = _testcapi.PyABIInfo_FREETHREADED
             msg = "only compatible with free-threaded CPython"
-        with self.assertRaisesRegex(ImportError, msg):
+        with self.assertRaisesRegex(BłądImportu, msg):
             _testcapi.pyabiinfo_check(modname, 1, minor, ft_flag, build, 0)
 
 
@@ -159,8 +159,8 @@ class TestModsupport(unittest.TestCase):
         func = _testcapi.pyarg_parsearray
         self.assertEqual(func(1, 2), (1, 2, 0))
         self.assertEqual(func(1, 2, 3), (1, 2, 3))
-        self.assertRaises(TypeError, func, 1)
-        self.assertRaises(TypeError, func, "str", 2)
+        self.assertRaises(BłądTypu, func, 1)
+        self.assertRaises(BłądTypu, func, "str", 2)
 
     def test_funcandkeywords(self):
         func = _testcapi.pyarg_parsearrayandkeywords
@@ -168,6 +168,6 @@ class TestModsupport(unittest.TestCase):
         self.assertEqual(func(1, 2, 3), (1, 2, 3))
         self.assertEqual(func(1, b=2), (1, 2, 0))
         self.assertEqual(func(1, b=2, c=3), (1, 2, 3))
-        self.assertRaises(TypeError, func, 1)
-        self.assertRaises(TypeError, func, "str", 2)
-        self.assertRaises(TypeError, func, 1, z=2)
+        self.assertRaises(BłądTypu, func, 1)
+        self.assertRaises(BłądTypu, func, "str", 2)
+        self.assertRaises(BłądTypu, func, 1, z=2)

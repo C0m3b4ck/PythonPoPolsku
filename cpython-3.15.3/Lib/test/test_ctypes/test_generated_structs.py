@@ -48,9 +48,9 @@ for c_name, ctypes_name in {
        for u in ('', 'u')
        for n in (8, 16, 32, 64)}
 }.items():
-    ctype = getattr(ctypes, ctypes_name)
-    newtype = type(ctypes_name, (ctype,), {'_c_name': c_name})
-    globals()[ctypes_name] = newtype
+    ctype = pobierz_atrybut(ctypes, ctypes_name)
+    newtype = rodzaj(ctypes_name, (ctype,), {'_c_name': c_name})
+    zmienne_globalne()[ctypes_name] = newtype
 
 
 # Register structs and unions to test
@@ -273,7 +273,7 @@ class U64Bits(Structure):
 
 for n in 8, 16, 32, 64:
     for signedness in '', 'u':
-        ctype = globals()[f'c_{signedness}int{n}']
+        ctype = zmienne_globalne()[f'c_{signedness}int{n}']
 
         @register(f'Struct331_{signedness}{n}', set_name=True)
         class _cls(Structure):
@@ -464,16 +464,16 @@ class GeneratedTest(unittest.TestCase, StructCheckMixin):
         for name, cls in TESTCASES.items():
             with self.subTest(name=name):
                 self.check_struct_or_union(cls)
-                if _maybe_skip := getattr(cls, '_maybe_skip', None):
+                if _maybe_skip := pobierz_atrybut(cls, '_maybe_skip', None):
                     _maybe_skip()
-                expected = iter(_ctypes_test.get_generated_test_data(name))
-                expected_name = next(expected)
+                expected = iterator(_ctypes_test.get_generated_test_data(name))
+                expected_name = następny(expected)
                 if expected_name is None:
-                    self.skipTest(next(expected))
+                    self.skipTest(następny(expected))
                 self.assertEqual(name, expected_name)
-                self.assertEqual(sizeof(cls), next(expected))
+                self.assertEqual(sizeof(cls), następny(expected))
                 with self.subTest('alignment'):
-                    self.assertEqual(alignment(cls), next(expected))
+                    self.assertEqual(alignment(cls), następny(expected))
                 obj = cls()
                 ptr = pointer(obj)
                 for field in iterfields(cls):
@@ -481,18 +481,18 @@ class GeneratedTest(unittest.TestCase, StructCheckMixin):
                         with self.subTest(field=field.full_name, value=value):
                             field.set_to(obj, value)
                             py_mem = string_at(ptr, sizeof(obj))
-                            c_mem = next(expected)
+                            c_mem = następny(expected)
                             if py_mem != c_mem:
                                 # Generate a helpful failure message
                                 lines, requires = dump_ctype(cls)
-                                m = "\n".join([str(field), 'in:', *lines])
+                                m = "\n".join([tekst(field), 'in:', *lines])
                                 self.assertEqual(py_mem.hex(), c_mem.hex(), m)
 
                             descriptor = field.descriptor
                             field_mem = py_mem[
                                 field.byte_offset
                                 : field.byte_offset + descriptor.byte_size]
-                            field_int = int.from_bytes(field_mem, sys.byteorder)
+                            field_int = liczba_całkowita.from_bytes(field_mem, sys.byteorder)
                             mask = (1 << descriptor.bit_size) - 1
                             self.assertEqual(
                                 (field_int >> descriptor.bit_offset) & mask,
@@ -513,10 +513,10 @@ def dump_simple_ctype(tp, variable_name='', semi=''):
     variable_name: if given, declare the given variable
     semi: a semicolon, and/or bitfield specification to tack on to the end
     """
-    length = getattr(tp, '_length_', None)
+    length = pobierz_atrybut(tp, '_length_', None)
     if length is not None:
         return f'{dump_simple_ctype(tp._type_, variable_name)}[{length}]{semi}'
-    assert not issubclass(tp, (Structure, Union))
+    assert not jest_podklasą(tp, (Structure, Union))
     return f'{tp._c_name}{maybe_space(variable_name)}{semi}'
 
 
@@ -527,16 +527,16 @@ def dump_ctype(tp, struct_or_union_tag='', variable_name='', semi=''):
     variable_name: if given, declare the given variable
     semi: a semicolon, and/or bitfield specification to tack on to the end
     """
-    requires = set()
-    if issubclass(tp, (Structure, Union)):
+    requires = zbiór()
+    if jest_podklasą(tp, (Structure, Union)):
         attributes = []
         pushes = []
         pops = []
-        pack = getattr(tp, '_pack_', None)
+        pack = pobierz_atrybut(tp, '_pack_', None)
         if pack is not None:
             pushes.append(f'#pragma pack(push, {pack})')
             pops.append(f'#pragma pack(pop)')
-        layout = getattr(tp, '_layout_', None)
+        layout = pobierz_atrybut(tp, '_layout_', None)
         if layout == 'ms':
             # The 'ms_struct' attribute only works on x86 and PowerPC
             requires.add(
@@ -552,7 +552,7 @@ def dump_ctype(tp, struct_or_union_tag='', variable_name='', semi=''):
         lines = [f'{struct_or_union(tp)}{a}{maybe_space(struct_or_union_tag)} ' +'{']
         for fielddesc in tp._fields_:
             f_name, f_tp, f_bits = unpack_field_desc(*fielddesc)
-            if f_name in getattr(tp, '_anonymous_', ()):
+            if f_name in pobierz_atrybut(tp, '_anonymous_', ()):
                 f_name = ''
             if f_bits is None:
                 subsemi = ';'
@@ -568,16 +568,16 @@ def dump_ctype(tp, struct_or_union_tag='', variable_name='', semi=''):
             for line in sub_lines:
                 lines.append('    ' + line)
         lines.append(f'}}{maybe_space(variable_name)}{semi}')
-        return [*pushes, *lines, *reversed(pops)], requires
+        return [*pushes, *lines, *odwróć(pops)], requires
     else:
         return [dump_simple_ctype(tp, variable_name, semi)], requires
 
 def struct_or_union(cls):
-    if issubclass(cls, Structure):
+    if jest_podklasą(cls, Structure):
          return 'struct'
-    if issubclass(cls, Union):
+    if jest_podklasą(cls, Union):
         return 'union'
-    raise TypeError(cls)
+    raise BłądTypu(cls)
 
 def maybe_space(string):
     if string:
@@ -591,18 +591,18 @@ def unpack_field_desc(f_name, f_tp, f_bits=None):
 @dataclass
 class FieldInfo:
     """Information about a (possibly nested) struct/union field"""
-    name: str
-    tp: type
-    bits: int | None  # number if this is a bit field
-    parent_type: type
+    name: tekst
+    tp: rodzaj
+    bits: liczba_całkowita | None  # number if this is a bit field
+    parent_type: rodzaj
     parent: 'FieldInfo' #| None
-    descriptor: object
-    byte_offset: int
+    descriptor: obiekt
+    byte_offset: liczba_całkowita
 
     @cached_property
     def attr_path(self):
         """Attribute names to get at the value of this field"""
-        if self.name in getattr(self.parent_type, '_anonymous_', ()):
+        if self.name in pobierz_atrybut(self.parent_type, '_anonymous_', ()):
             selfpath = ()
         else:
             selfpath = (self.name,)
@@ -619,8 +619,8 @@ class FieldInfo:
     def set_to(self, obj, new):
         """Set the field on a given Structure/Union instance"""
         for attr_name in self.attr_path[:-1]:
-            obj = getattr(obj, attr_name)
-        setattr(obj, self.attr_path[-1], new)
+            obj = pobierz_atrybut(obj, attr_name)
+        ustaw_atrybut(obj, self.attr_path[-1], new)
 
     @cached_property
     def root(self):
@@ -633,20 +633,20 @@ class FieldInfo:
         qname = f'{self.root.parent_type.__name__}.{self.full_name}'
         try:
             desc = self.descriptor
-        except AttributeError:
+        except BłądAtrybutu:
             desc = '???'
-        return f'<{type(self).__name__} for {qname}: {desc}>'
+        return f'<{rodzaj(self).__name__} for {qname}: {desc}>'
 
 def iterfields(tp, parent=None):
     """Get *leaf* fields of a structure or union, as FieldInfo"""
     try:
         fields = tp._fields_
-    except AttributeError:
+    except BłądAtrybutu:
         yield parent
     else:
         for fielddesc in fields:
             f_name, f_tp, f_bits = unpack_field_desc(*fielddesc)
-            descriptor = getattr(tp, f_name)
+            descriptor = pobierz_atrybut(tp, f_name)
             byte_offset = descriptor.byte_offset
             if parent:
                 byte_offset += parent.byte_offset
@@ -657,7 +657,7 @@ def iterfields(tp, parent=None):
 if __name__ == '__main__':
     # Dump C source to stdout
     def output(string):
-        print(re.compile(r'^ +$', re.MULTILINE).sub('', string).lstrip('\n'))
+        wyświetl(re.compile(r'^ +$', re.MULTILINE).sub('', string).lstrip('\n'))
     output("/* Generated by Lib/test/test_ctypes/test_generated_structs.py */")
     output(f"#define TEST_PATTERN {TEST_PATTERN}")
     output("""
@@ -719,7 +719,7 @@ if __name__ == '__main__':
         lines, requires = dump_ctype(cls, struct_or_union_tag=name, semi=';')
         if requires:
             output(f"""
-            #if {" && ".join(f'({r})' for r in sorted(requires))}
+            #if {" && ".join(f'({r})' for r in posortuj(requires))}
             """)
         for line in lines:
             output('                ' + line)

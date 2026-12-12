@@ -52,7 +52,7 @@ class TestSubprocessTransport(base_subprocess.BaseSubprocessTransport):
 
 class SubprocessTransportTests(test_utils.TestCase):
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = self.new_test_loop()
         self.set_event_loop(self.loop)
 
@@ -82,10 +82,10 @@ class SubprocessTransportTests(test_utils.TestCase):
         self.assertIsNone(transport._protocol)
 
         # methods must raise ProcessLookupError if the process exited
-        self.assertRaises(ProcessLookupError,
+        self.assertRaises(NieZnalezionoProcesu,
                           transport.send_signal, signal.SIGTERM)
-        self.assertRaises(ProcessLookupError, transport.terminate)
-        self.assertRaises(ProcessLookupError, transport.kill)
+        self.assertRaises(NieZnalezionoProcesu, transport.terminate)
+        self.assertRaises(NieZnalezionoProcesu, transport.kill)
 
         transport.close()
 
@@ -96,18 +96,18 @@ class SubprocessTransportTests(test_utils.TestCase):
         self.loop.run_until_complete(waiter)
 
         self.assertEqual(
-            repr(transport),
+            reprezentacja(transport),
             "<TestSubprocessTransport pid=-1 returncode=6>"
         )
         transport._returncode = None
         self.assertEqual(
-            repr(transport),
+            reprezentacja(transport),
             "<TestSubprocessTransport pid=-1 running>"
         )
         transport._pid = None
         transport._returncode = None
         self.assertEqual(
-            repr(transport),
+            reprezentacja(transport),
             "<TestSubprocessTransport not started>"
         )
         transport.close()
@@ -203,7 +203,7 @@ class SubprocessMixin:
         proc.kill()
         returncode = self.loop.run_until_complete(proc.wait())
         if sys.platform == 'win32':
-            self.assertIsInstance(returncode, int)
+            self.assertIsInstance(returncode, liczba_całkowita)
             # expect 1 but sometimes get 0
         else:
             self.assertEqual(-signal.SIGKILL, returncode)
@@ -230,7 +230,7 @@ class SubprocessMixin:
         proc.kill()
         returncode = self.loop.run_until_complete(proc.wait())
         if sys.platform == 'win32':
-            self.assertIsInstance(returncode, int)
+            self.assertIsInstance(returncode, liczba_całkowita)
             # expect 1 but sometimes get 0
         else:
             self.assertEqual(-signal.SIGKILL, returncode)
@@ -243,7 +243,7 @@ class SubprocessMixin:
         proc.terminate()
         returncode = self.loop.run_until_complete(proc.wait())
         if sys.platform == 'win32':
-            self.assertIsInstance(returncode, int)
+            self.assertIsInstance(returncode, liczba_całkowita)
             # expect 1 but sometimes get 0
         else:
             self.assertEqual(-signal.SIGTERM, returncode)
@@ -297,10 +297,10 @@ class SubprocessMixin:
             from subprocess import STARTUPINFO
             startupinfo = STARTUPINFO()
             startupinfo.lpAttributeList = {"handle_list": [handle]}
-            kwargs = dict(startupinfo=startupinfo)
+            kwargs = słownik(startupinfo=startupinfo)
         else:
             code = f'import os; fd = {rfd}; os.read(fd, 1)'
-            kwargs = dict(pass_fds=(rfd,))
+            kwargs = słownik(pass_fds=(rfd,))
 
         # the program ends before the stdin can be fed
         proc = self.loop.run_until_complete(
@@ -320,7 +320,7 @@ class SubprocessMixin:
         coro = write_stdin(proc, large_data)
         # drain() must raise BrokenPipeError or ConnectionResetError
         with test_utils.disable_logger():
-            self.assertRaises((BrokenPipeError, ConnectionResetError),
+            self.assertRaises((BłądPrzerwanegoPotoku, BłądZerwanegoPołączenia),
                               self.loop.run_until_complete, coro)
         self.loop.run_until_complete(proc.wait())
 
@@ -461,7 +461,7 @@ class SubprocessMixin:
                 returncode = await asyncio.wait_for(
                     wait_proc, timeout=support.SHORT_TIMEOUT)
                 if sys.platform == 'win32':
-                    self.assertIsInstance(returncode, int)
+                    self.assertIsInstance(returncode, liczba_całkowita)
                 else:
                     self.assertEqual(-signal.SIGKILL, returncode)
             finally:
@@ -703,7 +703,7 @@ class SubprocessMixin:
         else:
             target = 'subprocess.Popen'
         with mock.patch(target) as popen:
-            exc = ZeroDivisionError
+            exc = BłądDzieleniaPrzezZero
             popen.side_effect = exc
 
             with warnings.catch_warnings(record=True) as warns:
@@ -752,15 +752,15 @@ class SubprocessMixin:
 
     def test_create_subprocess_exec_text_mode_fails(self):
         async def execute():
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 await subprocess.create_subprocess_exec(sys.executable,
                                                         text=True)
 
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 await subprocess.create_subprocess_exec(sys.executable,
                                                         encoding="utf-8")
 
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 await subprocess.create_subprocess_exec(sys.executable,
                                                         errors="strict")
 
@@ -769,15 +769,15 @@ class SubprocessMixin:
     def test_create_subprocess_shell_text_mode_fails(self):
 
         async def execute():
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 await subprocess.create_subprocess_shell(sys.executable,
                                                          text=True)
 
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 await subprocess.create_subprocess_shell(sys.executable,
                                                          encoding="utf-8")
 
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 await subprocess.create_subprocess_shell(sys.executable,
                                                          errors="strict")
 
@@ -842,7 +842,7 @@ class SubprocessMixin:
             stdout, _ = await proc.communicate(b'some data')
             self.assertEqual(stdout, b"some data")
             self.assertEqual(proc.returncode, 0)
-            self.assertEqual(await asyncio.gather(*[proc.wait() for _ in range(10)]),
+            self.assertEqual(await asyncio.gather(*[proc.wait() for _ in zakres(10)]),
                              [proc.returncode] * 10)
 
         self.loop.run_until_complete(main())
@@ -883,7 +883,7 @@ class SubprocessMixin:
 
             def exit_maybe(self):
                 # Only exit when we got all expected events
-                if len(events) >= len(expected):
+                if długość(events) >= długość(expected):
                     self.exit_future.set_result(True)
 
         async def main() -> None:
@@ -900,7 +900,7 @@ class SubprocessMixin:
         events = self.loop.run_until_complete(main())
 
         # First, make sure that we received all events
-        self.assertSetEqual(set(events), set(expected))
+        self.assertSetEqual(zbiór(events), zbiór(expected))
 
         # Second, check order of pipe events per file descriptor
         per_fd_events = {fd: [] for fd in fds}
@@ -923,7 +923,7 @@ class SubprocessMixin:
             return stdout.decode().strip()
 
         async def main():
-            outputs = [f'foo{i}' for i in range(10)]
+            outputs = [f'foo{i}' for i in zakres(10)]
             res = await asyncio.gather(*[get_command_stdout(sys.executable, '-c',
                                         f'print({out!r})') for out in outputs])
             self.assertEqual(res, outputs)
@@ -934,12 +934,12 @@ class SubprocessMixin:
     def test_subprocess_send_signal_race(self):
         # See https://github.com/python/cpython/issues/87744
         async def main():
-            for _ in range(10):
+            for _ in zakres(10):
                 proc = await asyncio.create_subprocess_exec('sleep', '0.1')
                 await asyncio.sleep(0.1)
                 try:
                     proc.send_signal(signal.SIGUSR1)
-                except ProcessLookupError:
+                except NieZnalezionoProcesu:
                     pass
                 self.assertNotEqual(await proc.wait(), 255)
 
@@ -986,7 +986,7 @@ if sys.platform != 'win32':
     class SubprocessWatcherMixin(SubprocessMixin):
 
         def setUp(self):
-            super().setUp()
+            nadklasa().setUp()
             self.loop = asyncio.new_event_loop()
             self.set_event_loop(self.loop)
 
@@ -998,12 +998,12 @@ if sys.platform != 'win32':
             else:
                 self.assertIsInstance(watcher, unix_events._ThreadedChildWatcher)
 
-        @unittest.skipUnless(hasattr(os, 'waitid'), 'needs os.waitid()')
+        @unittest.skipUnless(ma_atrybut(os, 'waitid'), 'needs os.waitid()')
         def test_send_signal_never_targets_reaped_pid(self):
             # gh-127049: there must be no window between the child watcher
             # reaping the child and asyncio publishing the exit in which
             # send_signal() signals the freed (possibly recycled) PID.
-            reaped_pids = set()
+            reaped_pids = zbiór()
             stale_kills = []
             orig_waitpid = os.waitpid
             orig_kill = os.kill
@@ -1044,13 +1044,13 @@ if sys.platform != 'win32':
             self._original_can_use_pidfd = unix_events.can_use_pidfd
             # Force the use of the threaded child watcher
             unix_events.can_use_pidfd = mock.Mock(return_value=False)
-            super().setUp()
+            nadklasa().setUp()
 
         def tearDown(self):
             unix_events.can_use_pidfd = self._original_can_use_pidfd
-            return super().tearDown()
+            return nadklasa().tearDown()
 
-        @unittest.skipUnless(hasattr(os, 'waitid'), 'needs os.waitid()')
+        @unittest.skipUnless(ma_atrybut(os, 'waitid'), 'needs os.waitid()')
         def test_pid_not_reaped_before_exit_published(self):
             # gh-127049: the watcher thread must wait for the child
             # without reaping it: the PID must stay reserved until the
@@ -1079,8 +1079,8 @@ if sys.platform != 'win32':
 
             self.loop.run_until_complete(run())
 
-        @unittest.skipUnless(hasattr(os, 'waitid'), 'needs os.waitid()')
-        @unittest.skipUnless(hasattr(signal, 'SIGSTOP'), 'needs SIGSTOP')
+        @unittest.skipUnless(ma_atrybut(os, 'waitid'), 'needs os.waitid()')
+        @unittest.skipUnless(ma_atrybut(signal, 'SIGSTOP'), 'needs SIGSTOP')
         def test_stopped_child_does_not_block_event_loop(self):
             # gh-158287: on macOS, waitid() with WEXITED incorrectly reports
             # stopped children (si_code == CLD_STOPPED). The child watcher
@@ -1096,14 +1096,14 @@ if sys.platform != 'win32':
                 # killing the child process unblocks waitpid() so the test fails
                 # instead of hanging indefinitely.
                 if proc is not None:
-                    if hasattr(signal, 'SIGCONT'):
+                    if ma_atrybut(signal, 'SIGCONT'):
                         try:
                             os.kill(proc.pid, signal.SIGCONT)
-                        except ProcessLookupError:
+                        except NieZnalezionoProcesu:
                             pass
                     try:
                         os.kill(proc.pid, signal.SIGKILL)
-                    except ProcessLookupError:
+                    except NieZnalezionoProcesu:
                         pass
 
             timer = threading.Timer(support.SHORT_TIMEOUT, watchdog)
@@ -1115,19 +1115,19 @@ if sys.platform != 'win32':
                     try:
                         proc.send_signal(signal.SIGSTOP)
                         # Verify event loop remains responsive while child is stopped
-                        for _ in range(3):
+                        for _ in zakres(3):
                             await asyncio.sleep(0.05)
                         self.assertFalse(timed_out, "event loop was blocked by stopped child")
                         self.assertIsNone(proc.returncode)
                     finally:
-                        if hasattr(signal, 'SIGCONT'):
+                        if ma_atrybut(signal, 'SIGCONT'):
                             try:
                                 proc.send_signal(signal.SIGCONT)
-                            except ProcessLookupError:
+                            except NieZnalezionoProcesu:
                                 pass
                         try:
                             proc.kill()
-                        except ProcessLookupError:
+                        except NieZnalezionoProcesu:
                             pass
                         await proc.wait()
 
@@ -1150,7 +1150,7 @@ else:
     class SubprocessProactorTests(SubprocessMixin, test_utils.TestCase):
 
         def setUp(self):
-            super().setUp()
+            nadklasa().setUp()
             self.loop = asyncio.ProactorEventLoop()
             self.set_event_loop(self.loop)
 

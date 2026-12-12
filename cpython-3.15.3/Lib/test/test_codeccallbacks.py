@@ -17,11 +17,11 @@ class PosReturn:
         oldpos = self.pos
         realpos = oldpos
         if realpos<0:
-            realpos = len(exc.object) + realpos
+            realpos = długość(exc.object) + realpos
         # if we don't advance this time, terminate on the next call
         # otherwise we'd get an endless loop
         if realpos <= exc.start:
-            self.pos = len(exc.object)
+            self.pos = długość(exc.object)
         return ("<?>", oldpos)
 
 class RepeatedPosReturn:
@@ -37,45 +37,45 @@ class RepeatedPosReturn:
         return (self.repl, exc.end)
 
 # A UnicodeEncodeError object with a bad start attribute
-class BadStartUnicodeEncodeError(UnicodeEncodeError):
+class BadStartUnicodeEncodeError(BłądKodowaniaUnicode):
     def __init__(self):
-        UnicodeEncodeError.__init__(self, "ascii", "", 0, 1, "bad")
+        BłądKodowaniaUnicode.__init__(self, "ascii", "", 0, 1, "bad")
         self.start = []
 
 # A UnicodeEncodeError object with a bad object attribute
-class BadObjectUnicodeEncodeError(UnicodeEncodeError):
+class BadObjectUnicodeEncodeError(BłądKodowaniaUnicode):
     def __init__(self):
-        UnicodeEncodeError.__init__(self, "ascii", "", 0, 1, "bad")
+        BłądKodowaniaUnicode.__init__(self, "ascii", "", 0, 1, "bad")
         self.object = []
 
 # A UnicodeDecodeError object without an end attribute
-class NoEndUnicodeDecodeError(UnicodeDecodeError):
+class NoEndUnicodeDecodeError(BłądDekodowaniaUnicode):
     def __init__(self):
-        UnicodeDecodeError.__init__(self, "ascii", bytearray(b""), 0, 1, "bad")
+        BłądDekodowaniaUnicode.__init__(self, "ascii", tablica_bajtów(b""), 0, 1, "bad")
         del self.end
 
 # A UnicodeDecodeError object with a bad object attribute
-class BadObjectUnicodeDecodeError(UnicodeDecodeError):
+class BadObjectUnicodeDecodeError(BłądDekodowaniaUnicode):
     def __init__(self):
-        UnicodeDecodeError.__init__(self, "ascii", bytearray(b""), 0, 1, "bad")
+        BłądDekodowaniaUnicode.__init__(self, "ascii", tablica_bajtów(b""), 0, 1, "bad")
         self.object = []
 
 # A UnicodeTranslateError object without a start attribute
-class NoStartUnicodeTranslateError(UnicodeTranslateError):
+class NoStartUnicodeTranslateError(BłądTłumaczeniaUnicode):
     def __init__(self):
-        UnicodeTranslateError.__init__(self, "", 0, 1, "bad")
+        BłądTłumaczeniaUnicode.__init__(self, "", 0, 1, "bad")
         del self.start
 
 # A UnicodeTranslateError object without an end attribute
-class NoEndUnicodeTranslateError(UnicodeTranslateError):
+class NoEndUnicodeTranslateError(BłądTłumaczeniaUnicode):
     def __init__(self):
-        UnicodeTranslateError.__init__(self,  "", 0, 1, "bad")
+        BłądTłumaczeniaUnicode.__init__(self,  "", 0, 1, "bad")
         del self.end
 
 # A UnicodeTranslateError object without an object attribute
-class NoObjectUnicodeTranslateError(UnicodeTranslateError):
+class NoObjectUnicodeTranslateError(BłądTłumaczeniaUnicode):
     def __init__(self):
-        UnicodeTranslateError.__init__(self, "", 0, 1, "bad")
+        BłądTłumaczeniaUnicode.__init__(self, "", 0, 1, "bad")
         del self.object
 
 class CodecCallbackTest(unittest.TestCase):
@@ -99,14 +99,14 @@ class CodecCallbackTest(unittest.TestCase):
         # characters, if one is available.
 
         def xmlcharnamereplace(exc):
-            if not isinstance(exc, UnicodeEncodeError):
-                raise TypeError("don't know how to handle %r" % exc)
+            if not jest_instancją(exc, BłądKodowaniaUnicode):
+                raise BłądTypu("don't know how to handle %r" % exc)
             l = []
             for c in exc.object[exc.start:exc.end]:
                 try:
-                    l.append("&%s;" % html.entities.codepoint2name[ord(c)])
-                except KeyError:
-                    l.append("&#%d;" % ord(c))
+                    l.append("&%s;" % html.entities.codepoint2name[kod_znaku(c)])
+                except BłądKlucza:
+                    l.append("&#%d;" % kod_znaku(c))
             return ("".join(l), exc.end)
 
         codecs.register_error(
@@ -130,11 +130,11 @@ class CodecCallbackTest(unittest.TestCase):
         # unnecessary escape sequences.
 
         def uninamereplace(exc):
-            if not isinstance(exc, UnicodeEncodeError):
-                raise TypeError("don't know how to handle %r" % exc)
+            if not jest_instancją(exc, BłądKodowaniaUnicode):
+                raise BłądTypu("don't know how to handle %r" % exc)
             l = []
             for c in exc.object[exc.start:exc.end]:
-                l.append(unicodedata.name(c, "0x%x" % ord(c)))
+                l.append(unicodedata.name(c, "0x%x" % kod_znaku(c)))
             return ("\033[1m%s\033[0m" % ", ".join(l), exc.end)
 
         codecs.register_error(
@@ -185,8 +185,8 @@ class CodecCallbackTest(unittest.TestCase):
         # "\xc0\x80" and returns "\x00" instead of raising an error.
         # All other illegal sequences will be handled strictly.
         def relaxedutf8(exc):
-            if not isinstance(exc, UnicodeDecodeError):
-                raise TypeError("don't know how to handle %r" % exc)
+            if not jest_instancją(exc, BłądDekodowaniaUnicode):
+                raise BłądTypu("don't know how to handle %r" % exc)
             if exc.object[exc.start:exc.start+2] == b"\xc0\x80":
                 return ("\x00", exc.start+2) # retry after two bytes
             else:
@@ -201,7 +201,7 @@ class CodecCallbackTest(unittest.TestCase):
 
         # "\xc0\x81" is not valid and a UnicodeDecodeError will be raised
         sin = b"\xc0\x80\xc0\x81"
-        self.assertRaises(UnicodeDecodeError, sin.decode,
+        self.assertRaises(BłądDekodowaniaUnicode, sin.decode,
                           "utf-8", "test.relaxedutf8")
 
     def test_charmapencode(self):
@@ -209,39 +209,39 @@ class CodecCallbackTest(unittest.TestCase):
         # mapped through the encoding again. This means, that
         # to be able to use e.g. the "replace" handler, the
         # charmap has to have a mapping for "?".
-        charmap = dict((ord(c), bytes(2*c.upper(), 'ascii')) for c in "abcdefgh")
+        charmap = słownik((kod_znaku(c), bajty(2*c.upper(), 'ascii')) for c in "abcdefgh")
         sin = "abc"
         sout = b"AABBCC"
         self.assertEqual(codecs.charmap_encode(sin, "strict", charmap)[0], sout)
 
         sin = "abcA"
-        self.assertRaises(UnicodeError, codecs.charmap_encode, sin, "strict", charmap)
+        self.assertRaises(BłądUnicode, codecs.charmap_encode, sin, "strict", charmap)
 
-        charmap[ord("?")] = b"XYZ"
+        charmap[kod_znaku("?")] = b"XYZ"
         sin = "abcDEF"
         sout = b"AABBCCXYZXYZXYZ"
         self.assertEqual(codecs.charmap_encode(sin, "replace", charmap)[0], sout)
 
-        charmap[ord("?")] = "XYZ" # wrong type in mapping
-        self.assertRaises(TypeError, codecs.charmap_encode, sin, "replace", charmap)
+        charmap[kod_znaku("?")] = "XYZ" # wrong type in mapping
+        self.assertRaises(BłądTypu, codecs.charmap_encode, sin, "replace", charmap)
 
     def test_callbacks(self):
         def handler1(exc):
-            r = range(exc.start, exc.end)
-            if isinstance(exc, UnicodeEncodeError):
-                l = ["<%d>" % ord(exc.object[pos]) for pos in r]
-            elif isinstance(exc, UnicodeDecodeError):
+            r = zakres(exc.start, exc.end)
+            if jest_instancją(exc, BłądKodowaniaUnicode):
+                l = ["<%d>" % kod_znaku(exc.object[pos]) for pos in r]
+            elif jest_instancją(exc, BłądDekodowaniaUnicode):
                 l = ["<%d>" % exc.object[pos] for pos in r]
             else:
-                raise TypeError("don't know how to handle %r" % exc)
+                raise BłądTypu("don't know how to handle %r" % exc)
             return ("[%s]" % "".join(l), exc.end)
 
         codecs.register_error("test.handler1", handler1)
 
         def handler2(exc):
-            if not isinstance(exc, UnicodeDecodeError):
-                raise TypeError("don't know how to handle %r" % exc)
-            l = ["<%d>" % exc.object[pos] for pos in range(exc.start, exc.end)]
+            if not jest_instancją(exc, BłądDekodowaniaUnicode):
+                raise BłądTypu("don't know how to handle %r" % exc)
+            l = ["<%d>" % exc.object[pos] for pos in zakres(exc.start, exc.end)]
             return ("[%s]" % "".join(l), exc.end+1) # skip one character
 
         codecs.register_error("test.handler2", handler2)
@@ -268,7 +268,7 @@ class CodecCallbackTest(unittest.TestCase):
         )
 
         self.assertEqual(
-            codecs.charmap_decode(b"abc", "test.handler1", {ord("a"): "z"})[0],
+            codecs.charmap_decode(b"abc", "test.handler1", {kod_znaku("a"): "z"})[0],
             "z[<98>][<99>]"
         )
 
@@ -298,101 +298,101 @@ class CodecCallbackTest(unittest.TestCase):
                 for err in errors:
                     try:
                         uni.encode(enc, err)
-                    except UnicodeError:
+                    except BłądUnicode:
                         pass
 
     def check_exceptionobjectargs(self, exctype, args, msg):
         # Test UnicodeError subclasses: construction, attribute assignment and __str__ conversion
         # check with one missing argument
-        self.assertRaises(TypeError, exctype, *args[:-1])
+        self.assertRaises(BłądTypu, exctype, *args[:-1])
         # check with one argument too much
-        self.assertRaises(TypeError, exctype, *(args + ["too much"]))
+        self.assertRaises(BłądTypu, exctype, *(args + ["too much"]))
         # check with one argument of the wrong type
         wrongargs = [ "spam", b"eggs", b"spam", 42, 1.0, None ]
-        for i in range(len(args)):
+        for i in zakres(długość(args)):
             for wrongarg in wrongargs:
-                if type(wrongarg) is type(args[i]):
+                if rodzaj(wrongarg) is rodzaj(args[i]):
                     continue
                 # build argument array
                 callargs = []
-                for j in range(len(args)):
+                for j in zakres(długość(args)):
                     if i==j:
                         callargs.append(wrongarg)
                     else:
                         callargs.append(args[i])
-                self.assertRaises(TypeError, exctype, *callargs)
+                self.assertRaises(BłądTypu, exctype, *callargs)
 
         # check with the correct number and type of arguments
         exc = exctype(*args)
-        self.assertEqual(str(exc), msg)
+        self.assertEqual(tekst(exc), msg)
 
     def test_unicodeencodeerror(self):
         self.check_exceptionobjectargs(
-            UnicodeEncodeError,
+            BłądKodowaniaUnicode,
             ["ascii", "g\xfcrk", 1, 2, "ouch"],
             "'ascii' codec can't encode character '\\xfc' in position 1: ouch"
         )
         self.check_exceptionobjectargs(
-            UnicodeEncodeError,
+            BłądKodowaniaUnicode,
             ["ascii", "g\xfcrk", 1, 4, "ouch"],
             "'ascii' codec can't encode characters in position 1-3: ouch"
         )
         self.check_exceptionobjectargs(
-            UnicodeEncodeError,
+            BłądKodowaniaUnicode,
             ["ascii", "\xfcx", 0, 1, "ouch"],
             "'ascii' codec can't encode character '\\xfc' in position 0: ouch"
         )
         self.check_exceptionobjectargs(
-            UnicodeEncodeError,
+            BłądKodowaniaUnicode,
             ["ascii", "\u0100x", 0, 1, "ouch"],
             "'ascii' codec can't encode character '\\u0100' in position 0: ouch"
         )
         self.check_exceptionobjectargs(
-            UnicodeEncodeError,
+            BłądKodowaniaUnicode,
             ["ascii", "\uffffx", 0, 1, "ouch"],
             "'ascii' codec can't encode character '\\uffff' in position 0: ouch"
         )
         self.check_exceptionobjectargs(
-            UnicodeEncodeError,
+            BłądKodowaniaUnicode,
             ["ascii", "\U00010000x", 0, 1, "ouch"],
             "'ascii' codec can't encode character '\\U00010000' in position 0: ouch"
         )
 
     def test_unicodedecodeerror(self):
         self.check_exceptionobjectargs(
-            UnicodeDecodeError,
-            ["ascii", bytearray(b"g\xfcrk"), 1, 2, "ouch"],
+            BłądDekodowaniaUnicode,
+            ["ascii", tablica_bajtów(b"g\xfcrk"), 1, 2, "ouch"],
             "'ascii' codec can't decode byte 0xfc in position 1: ouch"
         )
         self.check_exceptionobjectargs(
-            UnicodeDecodeError,
-            ["ascii", bytearray(b"g\xfcrk"), 1, 3, "ouch"],
+            BłądDekodowaniaUnicode,
+            ["ascii", tablica_bajtów(b"g\xfcrk"), 1, 3, "ouch"],
             "'ascii' codec can't decode bytes in position 1-2: ouch"
         )
 
     def test_unicodetranslateerror(self):
         self.check_exceptionobjectargs(
-            UnicodeTranslateError,
+            BłądTłumaczeniaUnicode,
             ["g\xfcrk", 1, 2, "ouch"],
             "can't translate character '\\xfc' in position 1: ouch"
         )
         self.check_exceptionobjectargs(
-            UnicodeTranslateError,
+            BłądTłumaczeniaUnicode,
             ["g\u0100rk", 1, 2, "ouch"],
             "can't translate character '\\u0100' in position 1: ouch"
         )
         self.check_exceptionobjectargs(
-            UnicodeTranslateError,
+            BłądTłumaczeniaUnicode,
             ["g\uffffrk", 1, 2, "ouch"],
             "can't translate character '\\uffff' in position 1: ouch"
         )
         self.check_exceptionobjectargs(
-            UnicodeTranslateError,
+            BłądTłumaczeniaUnicode,
             ["g\U00010000rk", 1, 2, "ouch"],
             "can't translate character '\\U00010000' in position 1: ouch"
         )
         self.check_exceptionobjectargs(
-            UnicodeTranslateError,
+            BłądTłumaczeniaUnicode,
             ["g\xfcrk", 1, 3, "ouch"],
             "can't translate characters in position 1-2: ouch"
         )
@@ -400,153 +400,153 @@ class CodecCallbackTest(unittest.TestCase):
     def test_badandgoodstrictexceptions(self):
         # "strict" complains about a non-exception passed in
         self.assertRaises(
-            TypeError,
+            BłądTypu,
             codecs.strict_errors,
             42
         )
         # "strict" complains about the wrong exception type
         self.assertRaises(
-            Exception,
+            Wyjątek,
             codecs.strict_errors,
-            Exception("ouch")
+            Wyjątek("ouch")
         )
 
         # If the correct exception is passed in, "strict" raises it
         self.assertRaises(
-            UnicodeEncodeError,
+            BłądKodowaniaUnicode,
             codecs.strict_errors,
-            UnicodeEncodeError("ascii", "\u3042", 0, 1, "ouch")
+            BłądKodowaniaUnicode("ascii", "\u3042", 0, 1, "ouch")
         )
         self.assertRaises(
-            UnicodeDecodeError,
+            BłądDekodowaniaUnicode,
             codecs.strict_errors,
-            UnicodeDecodeError("ascii", bytearray(b"\xff"), 0, 1, "ouch")
+            BłądDekodowaniaUnicode("ascii", tablica_bajtów(b"\xff"), 0, 1, "ouch")
         )
         self.assertRaises(
-            UnicodeTranslateError,
+            BłądTłumaczeniaUnicode,
             codecs.strict_errors,
-            UnicodeTranslateError("\u3042", 0, 1, "ouch")
+            BłądTłumaczeniaUnicode("\u3042", 0, 1, "ouch")
         )
 
     def test_badandgoodignoreexceptions(self):
         # "ignore" complains about a non-exception passed in
         self.assertRaises(
-           TypeError,
+           BłądTypu,
            codecs.ignore_errors,
            42
         )
         # "ignore" complains about the wrong exception type
         self.assertRaises(
-           TypeError,
+           BłądTypu,
            codecs.ignore_errors,
-           UnicodeError("ouch")
+           BłądUnicode("ouch")
         )
         # If the correct exception is passed in, "ignore" returns an empty replacement
         self.assertEqual(
             codecs.ignore_errors(
-                UnicodeEncodeError("ascii", "a\u3042b", 1, 2, "ouch")),
+                BłądKodowaniaUnicode("ascii", "a\u3042b", 1, 2, "ouch")),
             ("", 2)
         )
         self.assertEqual(
             codecs.ignore_errors(
-                UnicodeDecodeError("ascii", bytearray(b"a\xffb"), 1, 2, "ouch")),
+                BłądDekodowaniaUnicode("ascii", tablica_bajtów(b"a\xffb"), 1, 2, "ouch")),
             ("", 2)
         )
         self.assertEqual(
             codecs.ignore_errors(
-                UnicodeTranslateError("a\u3042b", 1, 2, "ouch")),
+                BłądTłumaczeniaUnicode("a\u3042b", 1, 2, "ouch")),
             ("", 2)
         )
 
     def test_badandgoodreplaceexceptions(self):
         # "replace" complains about a non-exception passed in
         self.assertRaises(
-           TypeError,
+           BłądTypu,
            codecs.replace_errors,
            42
         )
         # "replace" complains about the wrong exception type
         self.assertRaises(
-           TypeError,
+           BłądTypu,
            codecs.replace_errors,
-           UnicodeError("ouch")
+           BłądUnicode("ouch")
         )
         self.assertRaises(
-            TypeError,
+            BłądTypu,
             codecs.replace_errors,
             BadObjectUnicodeEncodeError()
         )
         self.assertRaises(
-            TypeError,
+            BłądTypu,
             codecs.replace_errors,
             BadObjectUnicodeDecodeError()
         )
         # With the correct exception, "replace" returns an "?" or "\ufffd" replacement
         self.assertEqual(
             codecs.replace_errors(
-                UnicodeEncodeError("ascii", "a\u3042b", 1, 2, "ouch")),
+                BłądKodowaniaUnicode("ascii", "a\u3042b", 1, 2, "ouch")),
             ("?", 2)
         )
         self.assertEqual(
             codecs.replace_errors(
-                UnicodeDecodeError("ascii", bytearray(b"a\xffb"), 1, 2, "ouch")),
+                BłądDekodowaniaUnicode("ascii", tablica_bajtów(b"a\xffb"), 1, 2, "ouch")),
             ("\ufffd", 2)
         )
         self.assertEqual(
             codecs.replace_errors(
-                UnicodeTranslateError("a\u3042b", 1, 2, "ouch")),
+                BłądTłumaczeniaUnicode("a\u3042b", 1, 2, "ouch")),
             ("\ufffd", 2)
         )
 
     def test_badandgoodxmlcharrefreplaceexceptions(self):
         # "xmlcharrefreplace" complains about a non-exception passed in
         self.assertRaises(
-           TypeError,
+           BłądTypu,
            codecs.xmlcharrefreplace_errors,
            42
         )
         # "xmlcharrefreplace" complains about the wrong exception types
         self.assertRaises(
-           TypeError,
+           BłądTypu,
            codecs.xmlcharrefreplace_errors,
-           UnicodeError("ouch")
+           BłądUnicode("ouch")
         )
         # "xmlcharrefreplace" can only be used for encoding
         self.assertRaises(
-            TypeError,
+            BłądTypu,
             codecs.xmlcharrefreplace_errors,
-            UnicodeDecodeError("ascii", bytearray(b"\xff"), 0, 1, "ouch")
+            BłądDekodowaniaUnicode("ascii", tablica_bajtów(b"\xff"), 0, 1, "ouch")
         )
         self.assertRaises(
-            TypeError,
+            BłądTypu,
             codecs.xmlcharrefreplace_errors,
-            UnicodeTranslateError("\u3042", 0, 1, "ouch")
+            BłądTłumaczeniaUnicode("\u3042", 0, 1, "ouch")
         )
         # Use the correct exception
         cs = (0, 1, 9, 10, 99, 100, 999, 1000, 9999, 10000, 99999, 100000,
               999999, 1000000)
         cs += (0xd800, 0xdfff)
-        s = "".join(chr(c) for c in cs)
+        s = "".join(znak(c) for c in cs)
         self.assertEqual(
             codecs.xmlcharrefreplace_errors(
-                UnicodeEncodeError("ascii", "a" + s + "b",
-                                   1, 1 + len(s), "ouch")
+                BłądKodowaniaUnicode("ascii", "a" + s + "b",
+                                   1, 1 + długość(s), "ouch")
             ),
-            ("".join("&#%d;" % c for c in cs), 1 + len(s))
+            ("".join("&#%d;" % c for c in cs), 1 + długość(s))
         )
 
     def test_badandgoodbackslashreplaceexceptions(self):
         # "backslashreplace" complains about a non-exception passed in
         self.assertRaises(
-           TypeError,
+           BłądTypu,
            codecs.backslashreplace_errors,
            42
         )
         # "backslashreplace" complains about the wrong exception types
         self.assertRaises(
-           TypeError,
+           BłądTypu,
            codecs.backslashreplace_errors,
-           UnicodeError("ouch")
+           BłądUnicode("ouch")
         )
         # Use the correct exception
         tests = [
@@ -568,15 +568,15 @@ class CodecCallbackTest(unittest.TestCase):
             with self.subTest(str=s):
                 self.assertEqual(
                     codecs.backslashreplace_errors(
-                        UnicodeEncodeError("ascii", "a" + s + "b",
-                                           1, 1 + len(s), "ouch")),
-                    (r, 1 + len(s))
+                        BłądKodowaniaUnicode("ascii", "a" + s + "b",
+                                           1, 1 + długość(s), "ouch")),
+                    (r, 1 + długość(s))
                 )
                 self.assertEqual(
                     codecs.backslashreplace_errors(
-                        UnicodeTranslateError("a" + s + "b",
-                                              1, 1 + len(s), "ouch")),
-                    (r, 1 + len(s))
+                        BłądTłumaczeniaUnicode("a" + s + "b",
+                                              1, 1 + długość(s), "ouch")),
+                    (r, 1 + długość(s))
                 )
         tests = [
             (b"a", "\\x61"),
@@ -588,7 +588,7 @@ class CodecCallbackTest(unittest.TestCase):
             with self.subTest(bytes=b):
                 self.assertEqual(
                     codecs.backslashreplace_errors(
-                        UnicodeDecodeError("ascii", bytearray(b"a" + b + b"b"),
+                        BłądDekodowaniaUnicode("ascii", tablica_bajtów(b"a" + b + b"b"),
                                            1, 2, "ouch")),
                     (r, 2)
                 )
@@ -596,26 +596,26 @@ class CodecCallbackTest(unittest.TestCase):
     def test_badandgoodnamereplaceexceptions(self):
         # "namereplace" complains about a non-exception passed in
         self.assertRaises(
-           TypeError,
+           BłądTypu,
            codecs.namereplace_errors,
            42
         )
         # "namereplace" complains about the wrong exception types
         self.assertRaises(
-           TypeError,
+           BłądTypu,
            codecs.namereplace_errors,
-           UnicodeError("ouch")
+           BłądUnicode("ouch")
         )
         # "namereplace" can only be used for encoding
         self.assertRaises(
-            TypeError,
+            BłądTypu,
             codecs.namereplace_errors,
-            UnicodeDecodeError("ascii", bytearray(b"\xff"), 0, 1, "ouch")
+            BłądDekodowaniaUnicode("ascii", tablica_bajtów(b"\xff"), 0, 1, "ouch")
         )
         self.assertRaises(
-            TypeError,
+            BłądTypu,
             codecs.namereplace_errors,
-            UnicodeTranslateError("\u3042", 0, 1, "ouch")
+            BłądTłumaczeniaUnicode("\u3042", 0, 1, "ouch")
         )
         # Use the correct exception
         tests = [
@@ -634,52 +634,52 @@ class CodecCallbackTest(unittest.TestCase):
             with self.subTest(str=s):
                 self.assertEqual(
                     codecs.namereplace_errors(
-                        UnicodeEncodeError("ascii", "a" + s + "b",
-                                           1, 1 + len(s), "ouch")),
-                    (r, 1 + len(s))
+                        BłądKodowaniaUnicode("ascii", "a" + s + "b",
+                                           1, 1 + długość(s), "ouch")),
+                    (r, 1 + długość(s))
                 )
 
     def test_badandgoodsurrogateescapeexceptions(self):
         surrogateescape_errors = codecs.lookup_error('surrogateescape')
         # "surrogateescape" complains about a non-exception passed in
         self.assertRaises(
-           TypeError,
+           BłądTypu,
            surrogateescape_errors,
            42
         )
         # "surrogateescape" complains about the wrong exception types
         self.assertRaises(
-           TypeError,
+           BłądTypu,
            surrogateescape_errors,
-           UnicodeError("ouch")
+           BłądUnicode("ouch")
         )
         # "surrogateescape" can not be used for translating
         self.assertRaises(
-            TypeError,
+            BłądTypu,
             surrogateescape_errors,
-            UnicodeTranslateError("\udc80", 0, 1, "ouch")
+            BłądTłumaczeniaUnicode("\udc80", 0, 1, "ouch")
         )
         # Use the correct exception
         for s in ("a", "\udc7f", "\udd00"):
             with self.subTest(str=s):
                 self.assertRaises(
-                    UnicodeEncodeError,
+                    BłądKodowaniaUnicode,
                     surrogateescape_errors,
-                    UnicodeEncodeError("ascii", s, 0, 1, "ouch")
+                    BłądKodowaniaUnicode("ascii", s, 0, 1, "ouch")
                 )
         self.assertEqual(
             surrogateescape_errors(
-                UnicodeEncodeError("ascii", "a\udc80b", 1, 2, "ouch")),
+                BłądKodowaniaUnicode("ascii", "a\udc80b", 1, 2, "ouch")),
             (b"\x80", 2)
         )
         self.assertRaises(
-            UnicodeDecodeError,
+            BłądDekodowaniaUnicode,
             surrogateescape_errors,
-            UnicodeDecodeError("ascii", bytearray(b"a"), 0, 1, "ouch")
+            BłądDekodowaniaUnicode("ascii", tablica_bajtów(b"a"), 0, 1, "ouch")
         )
         self.assertEqual(
             surrogateescape_errors(
-                UnicodeDecodeError("ascii", bytearray(b"a\x80b"), 1, 2, "ouch")),
+                BłądDekodowaniaUnicode("ascii", tablica_bajtów(b"a\x80b"), 1, 2, "ouch")),
             ("\udc80", 2)
         )
 
@@ -687,41 +687,41 @@ class CodecCallbackTest(unittest.TestCase):
         surrogatepass_errors = codecs.lookup_error('surrogatepass')
         # "surrogatepass" complains about a non-exception passed in
         self.assertRaises(
-           TypeError,
+           BłądTypu,
            surrogatepass_errors,
            42
         )
         # "surrogatepass" complains about the wrong exception types
         self.assertRaises(
-           TypeError,
+           BłądTypu,
            surrogatepass_errors,
-           UnicodeError("ouch")
+           BłądUnicode("ouch")
         )
         # "surrogatepass" can not be used for translating
         self.assertRaises(
-            TypeError,
+            BłądTypu,
             surrogatepass_errors,
-            UnicodeTranslateError("\ud800", 0, 1, "ouch")
+            BłądTłumaczeniaUnicode("\ud800", 0, 1, "ouch")
         )
         # Use the correct exception
         for enc in ("utf-8", "utf-16le", "utf-16be", "utf-32le", "utf-32be"):
             with self.subTest(encoding=enc):
                 self.assertRaises(
-                    UnicodeEncodeError,
+                    BłądKodowaniaUnicode,
                     surrogatepass_errors,
-                    UnicodeEncodeError(enc, "a", 0, 1, "ouch")
+                    BłądKodowaniaUnicode(enc, "a", 0, 1, "ouch")
                 )
                 self.assertRaises(
-                    UnicodeDecodeError,
+                    BłądDekodowaniaUnicode,
                     surrogatepass_errors,
-                    UnicodeDecodeError(enc, "a".encode(enc), 0, 1, "ouch")
+                    BłądDekodowaniaUnicode(enc, "a".encode(enc), 0, 1, "ouch")
                 )
         for s in ("\ud800", "\udfff", "\ud800\udfff"):
             with self.subTest(str=s):
                 self.assertRaises(
-                    UnicodeEncodeError,
+                    BłądKodowaniaUnicode,
                     surrogatepass_errors,
-                    UnicodeEncodeError("ascii", s, 0, len(s), "ouch")
+                    BłądKodowaniaUnicode("ascii", s, 0, długość(s), "ouch")
                 )
         tests = [
             ("utf-8", "\ud800", b'\xed\xa0\x80', 3),
@@ -744,13 +744,13 @@ class CodecCallbackTest(unittest.TestCase):
             with self.subTest(encoding=enc, str=s, bytes=b):
                 self.assertEqual(
                     surrogatepass_errors(
-                        UnicodeEncodeError(enc, "a" + s + "b",
-                                           1, 1 + len(s), "ouch")),
-                    (b, 1 + len(s))
+                        BłądKodowaniaUnicode(enc, "a" + s + "b",
+                                           1, 1 + długość(s), "ouch")),
+                    (b, 1 + długość(s))
                 )
                 self.assertEqual(
                     surrogatepass_errors(
-                        UnicodeDecodeError(enc, bytearray(b"a" + b[:n] + b"b"),
+                        BłądDekodowaniaUnicode(enc, tablica_bajtów(b"a" + b[:n] + b"b"),
                                            1, 1 + n, "ouch")),
                     (s[:1], 1 + n)
                 )
@@ -760,10 +760,10 @@ class CodecCallbackTest(unittest.TestCase):
         for width in (16, 32):
             encoding = f'utf-{width}-'
             data = (0xd800).to_bytes(width // 8, 'little')
-            for exc in (UnicodeEncodeError(encoding, '\ud800', 0, 1, 'test'),
-                        UnicodeDecodeError(encoding, data, 0, len(data), 'test')):
-                with self.subTest(encoding=encoding, error=type(exc).__name__):
-                    with self.assertRaises(type(exc)) as cm:
+            for exc in (BłądKodowaniaUnicode(encoding, '\ud800', 0, 1, 'test'),
+                        BłądDekodowaniaUnicode(encoding, data, 0, długość(data), 'test')):
+                with self.subTest(encoding=encoding, error=rodzaj(exc).__name__):
+                    with self.assertRaises(rodzaj(exc)) as cm:
                         handler(exc)
                     self.assertIs(cm.exception, exc)
 
@@ -775,7 +775,7 @@ class CodecCallbackTest(unittest.TestCase):
             codecs.register_error("test.badhandler", lambda x: res)
             for enc in encs:
                 self.assertRaises(
-                    TypeError,
+                    BłądTypu,
                     "\u3042".encode,
                     enc,
                     "test.badhandler"
@@ -786,7 +786,7 @@ class CodecCallbackTest(unittest.TestCase):
                 ("utf-7", b"+x-"),
             ):
                 self.assertRaises(
-                    TypeError,
+                    BłądTypu,
                     bytes.decode,
                     enc,
                     "test.badhandler"
@@ -811,9 +811,9 @@ class CodecCallbackTest(unittest.TestCase):
 
     def test_encode_nonascii_replacement(self):
         def handle(exc):
-            if isinstance(exc, UnicodeEncodeError):
+            if jest_instancją(exc, BłądKodowaniaUnicode):
                 return (repl, exc.end)
-            raise TypeError("don't know how to handle %r" % exc)
+            raise BłądTypu("don't know how to handle %r" % exc)
         codecs.register_error("test.replacing", handle)
 
         for enc, input, repl in (
@@ -830,7 +830,7 @@ class CodecCallbackTest(unittest.TestCase):
                 ("utf-32", "[\udc80]", "\U0001f40d"),
         ):
             with self.subTest(encoding=enc):
-                with self.assertRaises(UnicodeEncodeError) as cm:
+                with self.assertRaises(BłądKodowaniaUnicode) as cm:
                     input.encode(enc, "test.replacing")
                 exc = cm.exception
                 self.assertEqual(exc.start, 1)
@@ -839,10 +839,10 @@ class CodecCallbackTest(unittest.TestCase):
 
     def test_encode_unencodable_replacement(self):
         def unencrepl(exc):
-            if isinstance(exc, UnicodeEncodeError):
+            if jest_instancją(exc, BłądKodowaniaUnicode):
                 return (repl, exc.end)
             else:
-                raise TypeError("don't know how to handle %r" % exc)
+                raise BłądTypu("don't know how to handle %r" % exc)
         codecs.register_error("test.unencreplhandler", unencrepl)
 
         for enc, input, repl in (
@@ -854,7 +854,7 @@ class CodecCallbackTest(unittest.TestCase):
                 ("utf-32", "[\udc80]", "\udcff"),
         ):
             with self.subTest(encoding=enc):
-                with self.assertRaises(UnicodeEncodeError) as cm:
+                with self.assertRaises(BłądKodowaniaUnicode) as cm:
                     input.encode(enc, "test.unencreplhandler")
                 exc = cm.exception
                 self.assertEqual(exc.start, 1)
@@ -863,9 +863,9 @@ class CodecCallbackTest(unittest.TestCase):
 
     def test_encode_bytes_replacement(self):
         def handle(exc):
-            if isinstance(exc, UnicodeEncodeError):
+            if jest_instancją(exc, BłądKodowaniaUnicode):
                 return (repl, exc.end)
-            raise TypeError("don't know how to handle %r" % exc)
+            raise BłądTypu("don't know how to handle %r" % exc)
         codecs.register_error("test.replacing", handle)
 
         # It works even if the bytes sequence is not decodable.
@@ -885,9 +885,9 @@ class CodecCallbackTest(unittest.TestCase):
 
     def test_encode_odd_bytes_replacement(self):
         def handle(exc):
-            if isinstance(exc, UnicodeEncodeError):
+            if jest_instancją(exc, BłądKodowaniaUnicode):
                 return (repl, exc.end)
-            raise TypeError("don't know how to handle %r" % exc)
+            raise BłądTypu("don't know how to handle %r" % exc)
         codecs.register_error("test.replacing", handle)
 
         input = "[\udc80]"
@@ -900,7 +900,7 @@ class CodecCallbackTest(unittest.TestCase):
                                [b"a", b"ab", b"abc", b"abcde"]),
         ):
             with self.subTest(encoding=enc, repl=repl):
-                with self.assertRaises(UnicodeEncodeError) as cm:
+                with self.assertRaises(BłądKodowaniaUnicode) as cm:
                     input.encode(enc, "test.replacing")
                 exc = cm.exception
                 self.assertEqual(exc.start, 1)
@@ -912,18 +912,18 @@ class CodecCallbackTest(unittest.TestCase):
         # enhance coverage of:
         # Modules/_codecsmodule.c::register_error()
         # Python/codecs.c::PyCodec_RegisterError()
-        self.assertRaises(TypeError, codecs.register_error, 42)
-        self.assertRaises(TypeError, codecs.register_error, "test.dummy", 42)
+        self.assertRaises(BłądTypu, codecs.register_error, 42)
+        self.assertRaises(BłądTypu, codecs.register_error, "test.dummy", 42)
 
     def test_badlookupcall(self):
         # enhance coverage of:
         # Modules/_codecsmodule.c::lookup_error()
-        self.assertRaises(TypeError, codecs.lookup_error)
+        self.assertRaises(BłądTypu, codecs.lookup_error)
 
     def test_unknownhandler(self):
         # enhance coverage of:
         # Modules/_codecsmodule.c::lookup_error()
-        self.assertRaises(LookupError, codecs.lookup_error, "test.unknown")
+        self.assertRaises(BłądWyszukiwania, codecs.lookup_error, "test.unknown")
 
     def test_xmlcharrefvalues(self):
         # enhance coverage of:
@@ -931,7 +931,7 @@ class CodecCallbackTest(unittest.TestCase):
         # and inline implementations
         v = (1, 5, 10, 50, 100, 500, 1000, 5000, 10000, 50000, 100000,
              500000, 1000000)
-        s = "".join([chr(x) for x in v])
+        s = "".join([znak(x) for x in v])
         codecs.register_error("test.xmlcharrefreplace", codecs.xmlcharrefreplace_errors)
         for enc in ("ascii", "iso-8859-15"):
             for err in ("xmlcharrefreplace", "test.xmlcharrefreplace"):
@@ -941,22 +941,22 @@ class CodecCallbackTest(unittest.TestCase):
         # enhance coverage of:
         # Objects/unicodeobject.c::unicode_decode_call_errorhandler()
         # and callers
-        self.assertRaises(LookupError, b"\xff".decode, "ascii", "test.unknown")
+        self.assertRaises(BłądWyszukiwania, b"\xff".decode, "ascii", "test.unknown")
 
         def baddecodereturn1(exc):
             return 42
         codecs.register_error("test.baddecodereturn1", baddecodereturn1)
-        self.assertRaises(TypeError, b"\xff".decode, "ascii", "test.baddecodereturn1")
-        self.assertRaises(TypeError, b"\\".decode, "unicode-escape", "test.baddecodereturn1")
-        self.assertRaises(TypeError, b"\\x0".decode, "unicode-escape", "test.baddecodereturn1")
-        self.assertRaises(TypeError, b"\\x0y".decode, "unicode-escape", "test.baddecodereturn1")
-        self.assertRaises(TypeError, b"\\Uffffeeee".decode, "unicode-escape", "test.baddecodereturn1")
-        self.assertRaises(TypeError, b"\\uyyyy".decode, "raw-unicode-escape", "test.baddecodereturn1")
+        self.assertRaises(BłądTypu, b"\xff".decode, "ascii", "test.baddecodereturn1")
+        self.assertRaises(BłądTypu, b"\\".decode, "unicode-escape", "test.baddecodereturn1")
+        self.assertRaises(BłądTypu, b"\\x0".decode, "unicode-escape", "test.baddecodereturn1")
+        self.assertRaises(BłądTypu, b"\\x0y".decode, "unicode-escape", "test.baddecodereturn1")
+        self.assertRaises(BłądTypu, b"\\Uffffeeee".decode, "unicode-escape", "test.baddecodereturn1")
+        self.assertRaises(BłądTypu, b"\\uyyyy".decode, "raw-unicode-escape", "test.baddecodereturn1")
 
         def baddecodereturn2(exc):
             return ("?", None)
         codecs.register_error("test.baddecodereturn2", baddecodereturn2)
-        self.assertRaises(TypeError, b"\xff".decode, "ascii", "test.baddecodereturn2")
+        self.assertRaises(BłądTypu, b"\xff".decode, "ascii", "test.baddecodereturn2")
 
         handler = PosReturn()
         codecs.register_error("test.posreturn", handler.handle)
@@ -971,7 +971,7 @@ class CodecCallbackTest(unittest.TestCase):
 
         # Negative position out of bounds
         handler.pos = -3
-        self.assertRaises(IndexError, b"\xff0".decode, "ascii", "test.posreturn")
+        self.assertRaises(BłądIndeksu, b"\xff0".decode, "ascii", "test.posreturn")
 
         # Valid positive position
         handler.pos = 1
@@ -983,34 +983,34 @@ class CodecCallbackTest(unittest.TestCase):
 
         # Invalid positive position
         handler.pos = 3
-        self.assertRaises(IndexError, b"\xff0".decode, "ascii", "test.posreturn")
+        self.assertRaises(BłądIndeksu, b"\xff0".decode, "ascii", "test.posreturn")
 
         # Restart at the "0"
         handler.pos = 6
         self.assertEqual(b"\\uyyyy0".decode("raw-unicode-escape", "test.posreturn"), "<?>0")
 
-        class D(dict):
+        class D(słownik):
             def __getitem__(self, key):
-                raise ValueError
-        self.assertRaises(UnicodeError, codecs.charmap_decode, b"\xff", "strict", {0xff: None})
-        self.assertRaises(ValueError, codecs.charmap_decode, b"\xff", "strict", D())
-        self.assertRaises(TypeError, codecs.charmap_decode, b"\xff", "strict", {0xff: sys.maxunicode+1})
+                raise BłądWartości
+        self.assertRaises(BłądUnicode, codecs.charmap_decode, b"\xff", "strict", {0xff: None})
+        self.assertRaises(BłądWartości, codecs.charmap_decode, b"\xff", "strict", D())
+        self.assertRaises(BłądTypu, codecs.charmap_decode, b"\xff", "strict", {0xff: sys.maxunicode+1})
 
     def test_encodehelper(self):
         # enhance coverage of:
         # Objects/unicodeobject.c::unicode_encode_call_errorhandler()
         # and callers
-        self.assertRaises(LookupError, "\xff".encode, "ascii", "test.unknown")
+        self.assertRaises(BłądWyszukiwania, "\xff".encode, "ascii", "test.unknown")
 
         def badencodereturn1(exc):
             return 42
         codecs.register_error("test.badencodereturn1", badencodereturn1)
-        self.assertRaises(TypeError, "\xff".encode, "ascii", "test.badencodereturn1")
+        self.assertRaises(BłądTypu, "\xff".encode, "ascii", "test.badencodereturn1")
 
         def badencodereturn2(exc):
             return ("?", None)
         codecs.register_error("test.badencodereturn2", badencodereturn2)
-        self.assertRaises(TypeError, "\xff".encode, "ascii", "test.badencodereturn2")
+        self.assertRaises(BłądTypu, "\xff".encode, "ascii", "test.badencodereturn2")
 
         handler = PosReturn()
         codecs.register_error("test.posreturn", handler.handle)
@@ -1025,7 +1025,7 @@ class CodecCallbackTest(unittest.TestCase):
 
         # Negative position out of bounds
         handler.pos = -3
-        self.assertRaises(IndexError, "\xff0".encode, "ascii", "test.posreturn")
+        self.assertRaises(BłądIndeksu, "\xff0".encode, "ascii", "test.posreturn")
 
         # Valid positive position
         handler.pos = 1
@@ -1037,18 +1037,18 @@ class CodecCallbackTest(unittest.TestCase):
 
         # Invalid positive position
         handler.pos = 3
-        self.assertRaises(IndexError, "\xff0".encode, "ascii", "test.posreturn")
+        self.assertRaises(BłądIndeksu, "\xff0".encode, "ascii", "test.posreturn")
 
         handler.pos = 0
 
-        class D(dict):
+        class D(słownik):
             def __getitem__(self, key):
-                raise ValueError
+                raise BłądWartości
         for err in ("strict", "replace", "xmlcharrefreplace",
                     "backslashreplace", "namereplace", "test.posreturn"):
-            self.assertRaises(UnicodeError, codecs.charmap_encode, "\xff", err, {0xff: None})
-            self.assertRaises(ValueError, codecs.charmap_encode, "\xff", err, D())
-            self.assertRaises(TypeError, codecs.charmap_encode, "\xff", err, {0xff: 300})
+            self.assertRaises(BłądUnicode, codecs.charmap_encode, "\xff", err, {0xff: None})
+            self.assertRaises(BłądWartości, codecs.charmap_encode, "\xff", err, D())
+            self.assertRaises(BłądTypu, codecs.charmap_encode, "\xff", err, {0xff: 300})
 
     def test_decodehelper_bug36819(self):
         handler = RepeatedPosReturn("x")
@@ -1082,7 +1082,7 @@ class CodecCallbackTest(unittest.TestCase):
         for enc in encodings:
             with self.subTest(encoding=enc):
                 handler.count = 50
-                with self.assertRaises(UnicodeEncodeError) as cm:
+                with self.assertRaises(BłądKodowaniaUnicode) as cm:
                     input.encode(enc, "test.bug36819")
                 exc = cm.exception
                 self.assertEqual(exc.start, 4)
@@ -1090,7 +1090,7 @@ class CodecCallbackTest(unittest.TestCase):
                 self.assertEqual(exc.object, input)
         if sys.platform == "win32":
             handler.count = 50
-            with self.assertRaises(UnicodeEncodeError) as cm:
+            with self.assertRaises(BłądKodowaniaUnicode) as cm:
                 codecs.code_page_encode(437, input, "test.bug36819")
             exc = cm.exception
             self.assertEqual(exc.start, 4)
@@ -1110,7 +1110,7 @@ class CodecCallbackTest(unittest.TestCase):
             handler.count = 50
             encoded = codecs.code_page_encode(437, input, "test.bug36819")
             self.assertEqual(encoded[0].decode(), "abcdx" * 51)
-            self.assertEqual(encoded[1], len(input))
+            self.assertEqual(encoded[1], długość(input))
 
     def test_translatehelper(self):
         # enhance coverage of:
@@ -1118,19 +1118,19 @@ class CodecCallbackTest(unittest.TestCase):
         # and callers
         # (Unfortunately the errors argument is not directly accessible
         # from Python, so we can't test that much)
-        class D(dict):
+        class D(słownik):
             def __getitem__(self, key):
-                raise ValueError
+                raise BłądWartości
         #self.assertRaises(ValueError, "\xff".translate, D())
-        self.assertRaises(ValueError, "\xff".translate, {0xff: sys.maxunicode+1})
-        self.assertRaises(TypeError, "\xff".translate, {0xff: ()})
+        self.assertRaises(BłądWartości, "\xff".translate, {0xff: sys.maxunicode+1})
+        self.assertRaises(BłądTypu, "\xff".translate, {0xff: ()})
 
     def test_bug828737(self):
         charmap = {
-            ord("&"): "&amp;",
-            ord("<"): "&lt;",
-            ord(">"): "&gt;",
-            ord('"'): "&quot;",
+            kod_znaku("&"): "&amp;",
+            kod_znaku("<"): "&lt;",
+            kod_znaku(">"): "&gt;",
+            kod_znaku('"'): "&quot;",
         }
 
         for n in (1, 10, 100, 1000):
@@ -1149,23 +1149,23 @@ class CodecCallbackTest(unittest.TestCase):
         ]
 
         def replacing(exc):
-            if isinstance(exc, UnicodeDecodeError):
+            if jest_instancją(exc, BłądDekodowaniaUnicode):
                 exc.object = 42
                 return ("\u4242", 0)
             else:
-                raise TypeError("don't know how to handle %r" % exc)
+                raise BłądTypu("don't know how to handle %r" % exc)
         codecs.register_error("test.replacing", replacing)
 
         for (encoding, data) in baddata:
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 data.decode(encoding, "test.replacing")
 
         def mutating(exc):
-            if isinstance(exc, UnicodeDecodeError):
+            if jest_instancją(exc, BłądDekodowaniaUnicode):
                 exc.object = b""
                 return ("\u4242", 0)
             else:
-                raise TypeError("don't know how to handle %r" % exc)
+                raise BłądTypu("don't know how to handle %r" % exc)
         codecs.register_error("test.mutating", mutating)
         # If the decoder doesn't pick up the modified input the following
         # will lead to an endless loop
@@ -1175,12 +1175,12 @@ class CodecCallbackTest(unittest.TestCase):
     def test_mutating_decode_handler_unicode_escape(self):
         decode = codecs.unicode_escape_decode
         def mutating(exc):
-            if isinstance(exc, UnicodeDecodeError):
+            if jest_instancją(exc, BłądDekodowaniaUnicode):
                 r = data.get(exc.object[:exc.end])
                 if r is not None:
                     exc.object = r[0] + exc.object[exc.end:]
                     return ('\u0404', r[1])
-            raise AssertionError("don't know how to handle %r" % exc)
+            raise BłądWarunku("don't know how to handle %r" % exc)
 
         codecs.register_error('test.mutating2', mutating)
         data = {
@@ -1189,9 +1189,9 @@ class CodecCallbackTest(unittest.TestCase):
             br'\x5': (b'x\\', 1),
         }
         def check(input, expected, msg):
-            with self.assertWarns(DeprecationWarning) as cm:
-                self.assertEqual(decode(input, 'test.mutating2'), (expected, len(input)))
-            self.assertIn(msg, str(cm.warning))
+            with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
+                self.assertEqual(decode(input, 'test.mutating2'), (expected, długość(input)))
+            self.assertIn(msg, tekst(cm.warning))
 
         check(br'\x0n\z', '\u0404\n\\z', r'"\z" is an invalid escape sequence')
         check(br'\x0n\501', '\u0404\n\u0141', r'"\501" is an invalid octal escape sequence')
@@ -1200,24 +1200,24 @@ class CodecCallbackTest(unittest.TestCase):
         check(br'\x3n\zr', '\u0404\n\\zr', r'"\z" is an invalid escape sequence')
         check(br'\x3zr', '\u0404\\zr', r'"\z" is an invalid escape sequence')
         check(br'\x3z5', '\u0404\\z5', r'"\z" is an invalid escape sequence')
-        check(memoryview(br'\x3z5x')[:-1], '\u0404\\z5', r'"\z" is an invalid escape sequence')
-        check(memoryview(br'\x3z5xy')[:-2], '\u0404\\z5', r'"\z" is an invalid escape sequence')
+        check(widok_pamięci(br'\x3z5x')[:-1], '\u0404\\z5', r'"\z" is an invalid escape sequence')
+        check(widok_pamięci(br'\x3z5xy')[:-2], '\u0404\\z5', r'"\z" is an invalid escape sequence')
 
         check(br'\x5n\z', '\u0404\n\\z', r'"\z" is an invalid escape sequence')
         check(br'\x5n\501', '\u0404\n\u0141', r'"\501" is an invalid octal escape sequence')
         check(br'\x5z', '\u0404\\z', r'"\z" is an invalid escape sequence')
-        check(memoryview(br'\x5zy')[:-1], '\u0404\\z', r'"\z" is an invalid escape sequence')
+        check(widok_pamięci(br'\x5zy')[:-1], '\u0404\\z', r'"\z" is an invalid escape sequence')
 
     # issue32583
     def test_crashing_decode_handler(self):
         # better generating one more character to fill the extra space slot
         # so in debug build it can steadily fail
         def forward_shorter_than_end(exc):
-            if isinstance(exc, UnicodeDecodeError):
+            if jest_instancją(exc, BłądDekodowaniaUnicode):
                 # size one character, 0 < forward < exc.end
                 return ('\ufffd', exc.start+1)
             else:
-                raise TypeError("don't know how to handle %r" % exc)
+                raise BłądTypu("don't know how to handle %r" % exc)
         codecs.register_error(
             "test.forward_shorter_than_end", forward_shorter_than_end)
 
@@ -1243,11 +1243,11 @@ class CodecCallbackTest(unittest.TestCase):
         )
 
         def replace_with_long(exc):
-            if isinstance(exc, UnicodeDecodeError):
+            if jest_instancją(exc, BłądDekodowaniaUnicode):
                 exc.object = b"\x00" * 8
                 return ('\ufffd', exc.start)
             else:
-                raise TypeError("don't know how to handle %r" % exc)
+                raise BłądTypu("don't know how to handle %r" % exc)
         codecs.register_error("test.replace_with_long", replace_with_long)
 
         self.assertEqual(
@@ -1270,17 +1270,17 @@ class CodecCallbackTest(unittest.TestCase):
             codecs.lookup_error('surrogateescape'),
             codecs.lookup_error('surrogatepass'),
         ]
-        for cls in UnicodeEncodeError, UnicodeDecodeError, UnicodeTranslateError:
-            class FakeUnicodeError(str):
+        for cls in BłądKodowaniaUnicode, BłądDekodowaniaUnicode, BłądTłumaczeniaUnicode:
+            class FakeUnicodeError(tekst):
                 __class__ = cls
             for handler in handlers:
                 with self.subTest(handler=handler, error_class=cls):
-                    self.assertRaises(TypeError, handler, FakeUnicodeError())
-            class FakeUnicodeError(Exception):
+                    self.assertRaises(BłądTypu, handler, FakeUnicodeError())
+            class FakeUnicodeError(Wyjątek):
                 __class__ = cls
             for handler in handlers:
                 with self.subTest(handler=handler, error_class=cls):
-                    with self.assertRaises((TypeError, FakeUnicodeError)):
+                    with self.assertRaises((BłądTypu, FakeUnicodeError)):
                         handler(FakeUnicodeError())
 
     def test_reject_unregister_builtin_error_handler(self):
@@ -1289,24 +1289,24 @@ class CodecCallbackTest(unittest.TestCase):
             'xmlcharrefreplace', 'surrogateescape', 'surrogatepass',
         ]:
             with self.subTest(name):
-                self.assertRaises(ValueError, _codecs_unregister_error, name)
+                self.assertRaises(BłądWartości, _codecs_unregister_error, name)
 
     def test_unregister_custom_error_handler(self):
         def custom_handler(exc):
             raise exc
 
         custom_name = 'test.test_unregister_custom_error_handler'
-        self.assertRaises(LookupError, codecs.lookup_error, custom_name)
+        self.assertRaises(BłądWyszukiwania, codecs.lookup_error, custom_name)
         codecs.register_error(custom_name, custom_handler)
         self.assertIs(codecs.lookup_error(custom_name), custom_handler)
         self.assertTrue(_codecs_unregister_error(custom_name))
-        self.assertRaises(LookupError, codecs.lookup_error, custom_name)
+        self.assertRaises(BłądWyszukiwania, codecs.lookup_error, custom_name)
 
     def test_unregister_custom_unknown_error_handler(self):
         unknown_name = 'test.test_unregister_custom_unknown_error_handler'
-        self.assertRaises(LookupError, codecs.lookup_error, unknown_name)
+        self.assertRaises(BłądWyszukiwania, codecs.lookup_error, unknown_name)
         self.assertFalse(_codecs_unregister_error(unknown_name))
-        self.assertRaises(LookupError, codecs.lookup_error, unknown_name)
+        self.assertRaises(BłądWyszukiwania, codecs.lookup_error, unknown_name)
 
 
 if __name__ == "__main__":

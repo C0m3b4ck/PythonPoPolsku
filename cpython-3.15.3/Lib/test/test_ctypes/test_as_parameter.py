@@ -14,7 +14,7 @@ dll = CDLL(_ctypes_test.__file__)
 
 try:
     CALLBACK_FUNCTYPE = ctypes.WINFUNCTYPE
-except AttributeError:
+except BłądAtrybutu:
     # fake to enable this test on Linux
     CALLBACK_FUNCTYPE = CFUNCTYPE
 
@@ -32,7 +32,7 @@ class BasicWrapTestCase(unittest.TestCase):
         f.argtypes = [c_byte, c_wchar, c_int, c_long, c_float, c_double]
         result = f(self.wrap(1), self.wrap("x"), self.wrap(3), self.wrap(4), self.wrap(5.0), self.wrap(6.0))
         self.assertEqual(result, 139)
-        self.assertIs(type(result), int)
+        self.assertIs(rodzaj(result), liczba_całkowita)
 
     def test_pointers(self):
         f = dll._testfunc_p_p
@@ -47,7 +47,7 @@ class BasicWrapTestCase(unittest.TestCase):
 
         self.assertEqual(pointer(v).contents.value, 42)
         result = f(self.wrap(pointer(v)))
-        self.assertEqual(type(result), POINTER(c_int))
+        self.assertEqual(rodzaj(result), POINTER(c_int))
         self.assertEqual(result.contents.value, 42)
 
         # This on works...
@@ -119,7 +119,7 @@ class BasicWrapTestCase(unittest.TestCase):
         f.argtypes = [c_int, MyCallback]
 
         def callback(value):
-            self.assertEqual(type(value), int)
+            self.assertEqual(rodzaj(value), liczba_całkowita)
             return value
 
         cb = MyCallback(callback)
@@ -135,12 +135,12 @@ class BasicWrapTestCase(unittest.TestCase):
         f.argtypes = [c_longlong, MyCallback]
 
         def callback(value):
-            self.assertIsInstance(value, int)
+            self.assertIsInstance(value, liczba_całkowita)
             return value & 0x7FFFFFFF
 
         cb = MyCallback(callback)
 
-        self.assertEqual(13577625587, int(f(self.wrap(1000000000000), self.wrap(cb))))
+        self.assertEqual(13577625587, liczba_całkowita(f(self.wrap(1000000000000), self.wrap(cb))))
 
     def test_byval(self):
         # without prototype
@@ -210,7 +210,7 @@ class BasicWrapTestCase(unittest.TestCase):
             POINT,  # CDataType
         ):
             with self.subTest(c_type=c_type):
-                with self.assertRaises(RecursionError):
+                with self.assertRaises(BłądRekurencji):
                     c_type.from_param(a)
 
         function = CDLL(_ctypes_test.__file__)._testfunc_p_p
@@ -232,7 +232,7 @@ class AsParamPropertyWrapper:
 
     def getParameter(self):
         return self._param
-    _as_parameter_ = property(getParameter)
+    _as_parameter_ = właściwość(getParameter)
 
 class AsParamPropertyWrapperTestCase(BasicWrapTestCase):
     wrap = AsParamPropertyWrapper

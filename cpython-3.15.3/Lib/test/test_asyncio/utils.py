@@ -22,7 +22,7 @@ from wsgiref.simple_server import WSGIRequestHandler, WSGIServer
 
 try:
     import ssl
-except ImportError:  # pragma: no cover
+except BłądImportu:  # pragma: no cover
     ssl = None
 
 from asyncio import base_events
@@ -48,14 +48,14 @@ def data_file(*filename):
     fullname = os.path.join(os.path.dirname(__file__), '..', *filename)
     if os.path.isfile(fullname):
         return fullname
-    raise FileNotFoundError(os.path.join(filename))
+    raise NieZnalezionoPliku(os.path.join(filename))
 
 
 ONLYCERT = data_file('certdata', 'ssl_cert.pem')
 ONLYKEY = data_file('certdata', 'ssl_key.pem')
 SIGNED_CERTFILE = data_file('certdata', 'keycert3.pem')
 SIGNING_CA = data_file('certdata', 'pycacert.pem')
-with open(data_file('certdata', 'keycert3.pem.reference')) as file:
+with otwórz(data_file('certdata', 'keycert3.pem.reference')) as file:
     PEERCERT = literal_eval(file.read())
 
 def simple_server_sslcontext():
@@ -101,9 +101,9 @@ def run_until(loop, pred, timeout=support.SHORT_TIMEOUT):
         if pred():
             break
         loop.run_until_complete(tasks.sleep(delay))
-        delay = max(delay * 2, 1.0)
+        delay = maksimum(delay * 2, 1.0)
     else:
-        raise TimeoutError()
+        raise PrzekroczonoCzas()
 
 
 def run_once(loop):
@@ -131,7 +131,7 @@ class SilentWSGIServer(WSGIServer):
     request_timeout = support.LOOPBACK_TIMEOUT
 
     def get_request(self):
-        request, client_addr = super().get_request()
+        request, client_addr = nadklasa().get_request()
         request.settimeout(self.request_timeout)
         return request, client_addr
 
@@ -153,7 +153,7 @@ class SSLWSGIServerMixin:
         try:
             self.RequestHandlerClass(ssock, client_address, self)
             ssock.close()
-        except OSError:
+        except BłądSystemuOperacyjnego:
             # maybe socket has been closed by peer
             pass
 
@@ -165,11 +165,11 @@ class SSLWSGIServer(SSLWSGIServerMixin, SilentWSGIServer):
 def _run_test_server(*, address, use_ssl=False, server_cls, server_ssl_cls):
 
     def loop(environ):
-        size = int(environ['CONTENT_LENGTH'])
+        size = liczba_całkowita(environ['CONTENT_LENGTH'])
         while size:
-            data = environ['wsgi.input'].read(min(size, 0x10000))
+            data = environ['wsgi.input'].read(minimum(size, 0x10000))
             yield data
-            size -= len(data)
+            size -= długość(data)
 
     def app(environ, start_response):
         status = '200 OK'
@@ -197,7 +197,7 @@ def _run_test_server(*, address, use_ssl=False, server_cls, server_ssl_cls):
         server_thread.join()
 
 
-if hasattr(socket, 'AF_UNIX'):
+if ma_atrybut(socket, 'AF_UNIX'):
 
     class UnixHTTPServer(socketserver.UnixStreamServer, HTTPServer):
 
@@ -216,7 +216,7 @@ if hasattr(socket, 'AF_UNIX'):
             self.setup_environ()
 
         def get_request(self):
-            request, client_addr = super().get_request()
+            request, client_addr = nadklasa().get_request()
             request.settimeout(self.request_timeout)
             # Code in the stdlib expects that get_request
             # will return a socket and a tuple (host, port).
@@ -249,7 +249,7 @@ if hasattr(socket, 'AF_UNIX'):
         finally:
             try:
                 os.unlink(path)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
 
 
@@ -300,12 +300,12 @@ def run_udp_echo_server(*, host='127.0.0.1', port=0):
 
 def make_test_protocol(base):
     dct = {}
-    for name in dir(base):
+    for name in spis_atrybutów(base):
         if name.startswith('__') and name.endswith('__'):
             # skip magic names
             continue
         dct[name] = MockCallback(return_value=None)
-    return type('TestProtocol', (base,) + base.__bases__, dct)()
+    return rodzaj('TestProtocol', (base,) + base.__bases__, dct)()
 
 
 class TestSelector(selectors.BaseSelector):
@@ -348,7 +348,7 @@ class TestLoop(base_events.BaseEventLoop):
     """
 
     def __init__(self, gen=None):
-        super().__init__()
+        nadklasa().__init__()
 
         if gen is None:
             def gen():
@@ -358,7 +358,7 @@ class TestLoop(base_events.BaseEventLoop):
             self._check_on_close = True
 
         self._gen = gen()
-        next(self._gen)
+        następny(self._gen)
         self._time = 0
         self._clock_resolution = 1e-9
         self._timers = []
@@ -379,14 +379,14 @@ class TestLoop(base_events.BaseEventLoop):
             self._time += advance
 
     def close(self):
-        super().close()
+        nadklasa().close()
         if self._check_on_close:
             try:
                 self._gen.send(0)
-            except StopIteration:
+            except ZatrzymanieIteracji:
                 pass
             else:  # pragma: no cover
-                raise AssertionError("Time generator is not finished")
+                raise BłądWarunku("Time generator is not finished")
 
     def _add_reader(self, fd, callback, *args, context=None):
         self.readers[fd] = events.Handle(callback, args, self, context)
@@ -401,18 +401,18 @@ class TestLoop(base_events.BaseEventLoop):
 
     def assert_reader(self, fd, callback, *args):
         if fd not in self.readers:
-            raise AssertionError(f'fd {fd} is not registered')
+            raise BłądWarunku(f'fd {fd} is not registered')
         handle = self.readers[fd]
         if handle._callback != callback:
-            raise AssertionError(
+            raise BłądWarunku(
                 f'unexpected callback: {handle._callback} != {callback}')
         if handle._args != args:
-            raise AssertionError(
+            raise BłądWarunku(
                 f'unexpected callback args: {handle._args} != {args}')
 
     def assert_no_reader(self, fd):
         if fd in self.readers:
-            raise AssertionError(f'fd {fd} is registered')
+            raise BłądWarunku(f'fd {fd} is registered')
 
     def _add_writer(self, fd, callback, *args, context=None):
         self.writers[fd] = events.Handle(callback, args, self, context)
@@ -427,27 +427,27 @@ class TestLoop(base_events.BaseEventLoop):
 
     def assert_writer(self, fd, callback, *args):
         if fd not in self.writers:
-            raise AssertionError(f'fd {fd} is not registered')
+            raise BłądWarunku(f'fd {fd} is not registered')
         handle = self.writers[fd]
         if handle._callback != callback:
-            raise AssertionError(f'{handle._callback!r} != {callback!r}')
+            raise BłądWarunku(f'{handle._callback!r} != {callback!r}')
         if handle._args != args:
-            raise AssertionError(f'{handle._args!r} != {args!r}')
+            raise BłądWarunku(f'{handle._args!r} != {args!r}')
 
     def _ensure_fd_no_transport(self, fd):
-        if not isinstance(fd, int):
+        if not jest_instancją(fd, liczba_całkowita):
             try:
-                fd = int(fd.fileno())
-            except (AttributeError, TypeError, ValueError):
+                fd = liczba_całkowita(fd.fileno())
+            except (BłądAtrybutu, BłądTypu, BłądWartości):
                 # This code matches selectors._fileobj_to_fd function.
-                raise ValueError("Invalid file object: "
+                raise BłądWartości("Invalid file object: "
                                  "{!r}".format(fd)) from None
         try:
             transport = self._transports[fd]
-        except KeyError:
+        except BłądKlucza:
             pass
         else:
-            raise RuntimeError(
+            raise BłądWykonania(
                 'File descriptor {!r} is used by transport {!r}'.format(
                     fd, transport))
 
@@ -472,11 +472,11 @@ class TestLoop(base_events.BaseEventLoop):
         return self._remove_writer(fd)
 
     def reset_counters(self):
-        self.remove_reader_count = collections.defaultdict(int)
-        self.remove_writer_count = collections.defaultdict(int)
+        self.remove_reader_count = collections.defaultdict(liczba_całkowita)
+        self.remove_writer_count = collections.defaultdict(liczba_całkowita)
 
     def _run_once(self):
-        super()._run_once()
+        nadklasa()._run_once()
         for when in self._timers:
             advance = self._gen.send(when)
             self.advance_time(advance)
@@ -484,7 +484,7 @@ class TestLoop(base_events.BaseEventLoop):
 
     def call_at(self, when, callback, *args, context=None):
         self._timers.append(when)
-        return super().call_at(when, callback, *args, context=context)
+        return nadklasa().call_at(when, callback, *args, context=context)
 
     def _process_events(self, event_list):
         return
@@ -497,7 +497,7 @@ def MockCallback(**kwargs):
     return mock.Mock(spec=['__call__'], **kwargs)
 
 
-class MockPattern(str):
+class MockPattern(tekst):
     """A regex based str with a fuzzy __eq__.
 
     Use this helper with 'mock.assert_called_with', or anywhere
@@ -507,7 +507,7 @@ class MockPattern(str):
        mock_call.assert_called_with(MockPattern('spam.*ham'))
     """
     def __eq__(self, other):
-        return bool(re.search(str(self), other, re.S))
+        return logiczna(re.search(tekst(self), other, re.S))
 
 
 class MockInstanceOf:
@@ -515,18 +515,18 @@ class MockInstanceOf:
         self._type = type
 
     def __eq__(self, other):
-        return isinstance(other, self._type)
+        return jest_instancją(other, self._type)
 
 
 def get_function_source(func):
     source = format_helpers._get_function_source(func)
     if source is None:
-        raise ValueError("unable to get the source of %r" % (func,))
+        raise BłądWartości("unable to get the source of %r" % (func,))
     return source
 
 
 class TestCase(unittest.TestCase):
-    @staticmethod
+    @metoda_statyczna
     def close_loop(loop):
         if loop._default_executor is not None:
             if not loop.is_closed():
@@ -537,7 +537,7 @@ class TestCase(unittest.TestCase):
 
     def set_event_loop(self, loop, *, cleanup=True):
         if loop is None:
-            raise AssertionError('loop is None')
+            raise BłądWarunku('loop is None')
         # ensure that the event loop is passed explicitly in asyncio
         events.set_event_loop(None)
         if cleanup:
@@ -594,7 +594,7 @@ async def await_without_task(coro):
         try:
             for _ in coro.__await__():
                 pass
-        except BaseException as err:
+        except BłądPodstawowy as err:
             nonlocal exc
             exc = err
     asyncio.get_running_loop().call_soon(func)

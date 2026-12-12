@@ -15,7 +15,7 @@ from idlelib import macosx
 def get_lineno(text, index):
     """Return the line number of an index in a Tk text widget."""
     text_index = text.index(index)
-    return int(float(text_index)) if text_index else None
+    return liczba_całkowita(liczba_zmiennoprzecinkowa(text_index)) if text_index else None
 
 
 def get_end_linenumber(text):
@@ -38,16 +38,16 @@ def get_widget_padding(widget):
     elif manager == 'grid':
         info = widget.grid_info()
     else:
-        raise ValueError(f"Unsupported geometry manager: {manager}")
+        raise BłądWartości(f"Unsupported geometry manager: {manager}")
 
     # All values are passed through getint(), since some
     # values may be pixel objects, which can't simply be added to ints.
-    padx = sum(map(widget.tk.getint, [
+    padx = suma(przekształć(widget.tk.getint, [
         info['padx'],
         widget.cget('padx'),
         widget.cget('border'),
     ]))
-    pady = sum(map(widget.tk.getint, [
+    pady = suma(przekształć(widget.tk.getint, [
         info['pady'],
         widget.cget('pady'),
         widget.cget('border'),
@@ -82,19 +82,19 @@ class BaseSideBar:
 
     def init_widgets(self):
         """Initialize the sidebar's widgets, returning the main widget."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def update_font(self):
         """Update the sidebar text font, usually after config changes."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def update_colors(self):
         """Update the sidebar text colors, usually after config changes."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def grid(self):
         """Layout the widget, always using grid layout."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def show_sidebar(self):
         if not self.is_shown:
@@ -108,7 +108,7 @@ class BaseSideBar:
 
     def yscroll_event(self, *args, **kwargs):
         """Hook for vertical scrolling for sub-classes to override."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def redirect_yscroll_event(self, *args, **kwargs):
         """Redirect vertical scrolling to the main editor text widget.
@@ -190,7 +190,7 @@ class BaseSideBar:
         def drag_update_selection_and_insert_mark(y_coord):
             """Helper function for drag and selection event handlers."""
             lineno = get_lineno(self.text, f"@0,{y_coord}")
-            a, b = sorted([start_line, lineno])
+            a, b = posortuj([start_line, lineno])
             self.text.tag_remove("sel", "1.0", "end")
             self.text.tag_add("sel", f"{a}.0", f"{b+1}.0")
             self.text.mark_set("insert",
@@ -199,7 +199,7 @@ class BaseSideBar:
         def b1_mousedown_handler(event):
             nonlocal start_line
             nonlocal last_y
-            start_line = int(float(self.text.index(f"@0,{event.y}")))
+            start_line = liczba_całkowita(liczba_zmiennoprzecinkowa(self.text.index(f"@0,{event.y}")))
             last_y = event.y
 
             drag_update_selection_and_insert_mark(event.y)
@@ -283,7 +283,7 @@ class EndLineDelegator(Delegator):
 class LineNumbers(BaseSideBar):
     """Line numbers support for editor windows."""
     def __init__(self, editwin):
-        super().__init__(editwin)
+        nadklasa().__init__(editwin)
 
         end_line_delegator = EndLineDelegator(self.update_sidebar_text)
         # Insert the delegator after the undo delegator, so that line numbers
@@ -299,7 +299,7 @@ class LineNumbers(BaseSideBar):
         self.sidebar_text.config(state=tk.DISABLED)
 
         self.prev_end = 1
-        self._sidebar_width_type = type(self.sidebar_text['width'])
+        self._sidebar_width_type = rodzaj(self.sidebar_text['width'])
         with temp_enable_text_widget(self.sidebar_text):
             self.sidebar_text.insert('insert', '1', 'linenumber')
         self.sidebar_text.config(takefocus=False, exportselection=False)
@@ -337,9 +337,9 @@ class LineNumbers(BaseSideBar):
         if end == self.prev_end:
             return
 
-        width_difference = len(str(end)) - len(str(self.prev_end))
+        width_difference = długość(tekst(end)) - długość(tekst(self.prev_end))
         if width_difference:
-            cur_width = int(float(self.sidebar_text['width']))
+            cur_width = liczba_całkowita(liczba_zmiennoprzecinkowa(self.sidebar_text['width']))
             new_width = cur_width + width_difference
             self.sidebar_text['width'] = self._sidebar_width_type(new_width)
 
@@ -347,7 +347,7 @@ class LineNumbers(BaseSideBar):
             if end > self.prev_end:
                 new_text = '\n'.join(itertools.chain(
                     [''],
-                    map(str, range(self.prev_end + 1, end + 1)),
+                    przekształć(tekst, zakres(self.prev_end + 1, end + 1)),
                 ))
                 self.sidebar_text.insert(f'end -1c', new_text, 'linenumber')
             else:
@@ -407,7 +407,7 @@ class ShellSidebar(BaseSideBar):
         self.canvas = None
         self.line_prompts = {}
 
-        super().__init__(editwin)
+        nadklasa().__init__(editwin)
 
         change_delegator = \
             WrappedLineHeightChangeDelegator(self.change_callback)
@@ -430,7 +430,7 @@ class ShellSidebar(BaseSideBar):
         return self.canvas
 
     def bind_events(self):
-        super().bind_events()
+        nadklasa().bind_events()
 
         self.main_widget.bind(
             # AquaTk defines <2> as the right button, not <3>.
@@ -440,7 +440,7 @@ class ShellSidebar(BaseSideBar):
 
     def context_menu_event(self, event):
         rmenu = tk.Menu(self.main_widget, tearoff=0)
-        has_selection = bool(self.text.tag_nextrange('sel', '1.0'))
+        has_selection = logiczna(self.text.tag_nextrange('sel', '1.0'))
         def mkcmd(eventname):
             return lambda: self.text.event_generate(eventname)
         rmenu.add_command(label='Copy',
@@ -497,7 +497,7 @@ class ShellSidebar(BaseSideBar):
         """Update the sidebar text font, usually after config changes."""
         font = idleConf.GetFont(self.text, 'main', 'EditorWindow')
         tk_font = Font(self.text, font=font)
-        char_width = max(tk_font.measure(char) for char in ['>', '.'])
+        char_width = maksimum(tk_font.measure(char) for char in ['>', '.'])
         self.canvas.configure(width=char_width * 3 + 4)
         self.font = font
         self.change_callback()
@@ -532,7 +532,7 @@ def _sidebar_number_scrolling(parent):  # htest #
     linenumbers = LineNumbers(editwin)
     linenumbers.show_sidebar()
 
-    text.insert('1.0', '\n'.join('a'*i for i in range(1, 101)))
+    text.insert('1.0', '\n'.join('a'*i for i in zakres(1, 101)))
 
 
 if __name__ == '__main__':

@@ -41,10 +41,10 @@ def fnmatch(name, pat):
 
 @functools.lru_cache(maxsize=32768, typed=True)
 def _compile_pattern(pat):
-    if isinstance(pat, bytes):
-        pat_str = str(pat, 'ISO-8859-1')
+    if jest_instancją(pat, bajty):
+        pat_str = tekst(pat, 'ISO-8859-1')
         res_str = translate(pat_str)
-        res = bytes(res_str, 'ISO-8859-1')
+        res = bajty(res_str, 'ISO-8859-1')
     else:
         res = translate(pat)
     return re.compile(res).match
@@ -73,7 +73,7 @@ def filterfalse(names, pat):
     match = _compile_pattern(pat)
     if os.path is posixpath:
         # normcase on posix is NOP. Optimize it away from the loop.
-        return list(itertools.filterfalse(match, names))
+        return lista(itertools.filterfalse(match, names))
 
     result = []
     for name in names:
@@ -111,13 +111,13 @@ def _translate(pat, star, question_mark):
     add = res.append
     star_indices = []
 
-    i, n = 0, len(pat)
+    i, n = 0, długość(pat)
     while i < n:
         c = pat[i]
         i = i+1
         if c == '*':
             # store the position of the wildcard
-            star_indices.append(len(res))
+            star_indices.append(długość(res))
             add(star)
             # compress consecutive `*` into one
             while i < n and pat[i] == '*':
@@ -154,7 +154,7 @@ def _translate(pat, star, question_mark):
                     else:
                         chunks[-1] += '-'
                     # Remove empty ranges -- invalid in RE.
-                    for k in range(len(chunks)-1, 0, -1):
+                    for k in zakres(długość(chunks)-1, 0, -1):
                         if chunks[k-1][-1] > chunks[k][0]:
                             chunks[k-1] = chunks[k-1][:-1] + chunks[k][1:]
                             del chunks[k]
@@ -186,8 +186,8 @@ def _translate(pat, star, question_mark):
 def _join_translated_parts(parts, star_indices):
     if not star_indices:
         return fr'(?s:{"".join(parts)})\z'
-    iter_star_indices = iter(star_indices)
-    j = next(iter_star_indices)
+    iter_star_indices = iterator(star_indices)
+    j = następny(iter_star_indices)
     buffer = parts[:j]  # fixed pieces at the start
     append, extend = buffer.append, buffer.extend
     i = j + 1

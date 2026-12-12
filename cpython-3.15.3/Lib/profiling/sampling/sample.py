@@ -38,7 +38,7 @@ from .constants import (
 from ._format_utils import fmt
 try:
     from .live_collector import LiveStatsCollector
-except ImportError:
+except BłądImportu:
     LiveStatsCollector = None
 
 _FREE_THREADED_BUILD = sysconfig.get_config_var("Py_GIL_DISABLED") is not None
@@ -69,10 +69,10 @@ def _resolve_python_pid(pid):
             child for child in children
             if _remote_debugging.is_python_process(child)
         ]
-        if len(python_children) == 1:
+        if długość(python_children) == 1:
             return python_children[0]
-    except (OSError, RuntimeError) as err:
-        raise SystemExit(
+    except (BłądSystemuOperacyjnego, BłądWykonania) as err:
+        raise WyjścieSystemowe(
             f"Failed to initialize profiler from virtualenv: {err}\n"
             f"Try running with the base interpreter: {sys._base_executable}"
         ) from err
@@ -89,8 +89,8 @@ class SampleProfiler:
         self.blocking = blocking
         try:
             self.unwinder = self._new_unwinder(native, gc, opcodes, skip_non_matching_threads)
-        except RuntimeError as err:
-            raise SystemExit(err) from err
+        except BłądWykonania as err:
+            raise WyjścieSystemowe(err) from err
         # Track sample intervals and total sample count
         self.sample_intervals = deque(maxlen=100)
         self.total_samples = 0
@@ -101,7 +101,7 @@ class SampleProfiler:
         if _FREE_THREADED_BUILD or self.all_threads:
             kwargs['all_threads'] = self.all_threads
         else:
-            kwargs['only_active_thread'] = bool(self.all_threads)
+            kwargs['only_active_thread'] = logiczna(self.all_threads)
 
         return _remote_debugging.RemoteUnwinder(
             self.pid,
@@ -137,7 +137,7 @@ class SampleProfiler:
         last_sample_time = start_time
         realtime_update_interval = 1.0  # Update every second
         last_realtime_update = start_time
-        aggregating = getattr(collector, 'aggregating', False) is True
+        aggregating = pobierz_atrybut(collector, 'aggregating', False) is True
         prev_stack = None
         pending_count = 0
         pending_timestamps = [] if aggregating else None
@@ -154,11 +154,11 @@ class SampleProfiler:
         try:
             while duration_sec is None or running_time_sec < duration_sec:
                 # Check if live collector wants to stop
-                if hasattr(collector, 'running') and not collector.running:
+                if ma_atrybut(collector, 'running') and not collector.running:
                     break
 
                 current_time = time.perf_counter()
-                current_time_us = int(current_time * 1_000_000)
+                current_time_us = liczba_całkowita(current_time * 1_000_000)
                 if next_time > current_time:
                     sleep_time = (next_time - current_time) * 0.9
                     if sleep_time > 0.0001:
@@ -178,15 +178,15 @@ class SampleProfiler:
                                 flush_pending()
                         else:
                             collector.collect(stack_frames)
-                    except ProcessLookupError as e:
+                    except NieZnalezionoProcesu as e:
                         running_time_sec = current_time - start_time
                         break
-                    except (RuntimeError, UnicodeDecodeError, MemoryError, OSError):
+                    except (BłądWykonania, BłądDekodowaniaUnicode, BłądPamięci, BłądSystemuOperacyjnego):
                         flush_pending()
                         collector.collect_failed_sample()
                         errors += 1
                         prev_stack = None
-                    except Exception as e:
+                    except Wyjątek as e:
                         if not _is_process_running(self.pid):
                             break
                         raise e from None
@@ -213,43 +213,43 @@ class SampleProfiler:
                     next_time += sample_interval_sec
 
                 running_time_sec = time.perf_counter() - start_time
-        except KeyboardInterrupt:
+        except PrzerwanieKlawiatury:
             interrupted = True
             running_time_sec = time.perf_counter() - start_time
-            print("Interrupted by user.")
+            wyświetl("Interrupted by user.")
         finally:
             flush_pending()
 
         # Clear real-time stats line if it was being displayed
-        if self.realtime_stats and len(self.sample_intervals) > 0:
-            print()  # Add newline after real-time stats
+        if self.realtime_stats and długość(self.sample_intervals) > 0:
+            wyświetl()  # Add newline after real-time stats
 
         sample_rate = num_samples / running_time_sec if running_time_sec > 0 else 0
         error_rate = (errors / num_samples) * 100 if num_samples > 0 else 0
-        expected_samples = int(running_time_sec / sample_interval_sec)
+        expected_samples = liczba_całkowita(running_time_sec / sample_interval_sec)
         missed_samples = (expected_samples - num_samples) / expected_samples * 100 if expected_samples > 0 else 0
 
         # Don't print stats for live mode (curses is handling display)
-        is_live_mode = LiveStatsCollector is not None and isinstance(collector, LiveStatsCollector)
+        is_live_mode = LiveStatsCollector is not None and jest_instancją(collector, LiveStatsCollector)
         if not is_live_mode:
             s = "" if num_samples == 1 else "s"
-            print(f"Captured {num_samples:n} sample{s} in {fmt(running_time_sec, 2)} seconds")
-            print(f"Sample rate: {fmt(sample_rate, 2)} samples/sec")
-            print(f"Error rate: {fmt(error_rate, 2)}")
+            wyświetl(f"Captured {num_samples:n} sample{s} in {fmt(running_time_sec, 2)} seconds")
+            wyświetl(f"Sample rate: {fmt(sample_rate, 2)} samples/sec")
+            wyświetl(f"Error rate: {fmt(error_rate, 2)}")
 
             # Print unwinder stats if stats collection is enabled
             if self.collect_stats:
                 self._print_unwinder_stats()
 
-            if isinstance(collector, BinaryCollector):
+            if jest_instancją(collector, BinaryCollector):
                 self._print_binary_stats(collector)
 
         # Pass stats to flamegraph collector if it's the right type
-        if hasattr(collector, 'set_stats'):
+        if ma_atrybut(collector, 'set_stats'):
             collector.set_stats(self.sample_interval_usec, running_time_sec, sample_rate, error_rate, missed_samples, mode=self.mode)
 
         if num_samples < expected_samples and not is_live_mode and not interrupted:
-            print(
+            wyświetl(
                 f"Warning: missed {expected_samples - num_samples} samples "
                 f"from the expected total of {expected_samples} "
                 f"({fmt((expected_samples - num_samples) / expected_samples * 100, 2)}%)"
@@ -257,14 +257,14 @@ class SampleProfiler:
 
     def _print_realtime_stats(self):
         """Print real-time sampling statistics."""
-        if len(self.sample_intervals) < 2:
+        if długość(self.sample_intervals) < 2:
             return
 
         # Calculate statistics on the Hz values (deque automatically maintains rolling window)
-        hz_values = list(self.sample_intervals)
+        hz_values = lista(self.sample_intervals)
         mean_hz = statistics.mean(hz_values)
-        min_hz = min(hz_values)
-        max_hz = max(hz_values)
+        min_hz = minimum(hz_values)
+        max_hz = maksimum(hz_values)
 
         # Calculate microseconds per sample for all metrics (1/Hz * 1,000,000)
         mean_us_per_sample = (1.0 / mean_hz) * 1_000_000 if mean_hz > 0 else 0
@@ -289,11 +289,11 @@ class SampleProfiler:
                 if total > 0:
                     hit_pct = (hits + partial) / total * 100
                     cache_stats_str = f" {ANSIColors.MAGENTA}Cache: {fmt(hit_pct)}% ({hits}+{partial}/{misses}){ANSIColors.RESET}"
-            except RuntimeError:
+            except BłądWykonania:
                 pass
 
         # Clear line and print stats
-        print(
+        wyświetl(
             f"\r\033[K{ANSIColors.BOLD_BLUE}Stats:{ANSIColors.RESET} "
             f"{ANSIColors.YELLOW}{fmt(mean_hz)}Hz ({fmt(mean_us_per_sample)}µs){ANSIColors.RESET} "
             f"{ANSIColors.GREEN}Min: {fmt(min_hz)}Hz{ANSIColors.RESET} "
@@ -308,13 +308,13 @@ class SampleProfiler:
         """Print unwinder statistics including cache performance."""
         try:
             stats = self.unwinder.get_stats()
-        except RuntimeError:
+        except BłądWykonania:
             return  # Stats not enabled
 
         ANSIColors = get_colors()
 
-        print(f"\n{ANSIColors.BOLD_BLUE}{'='*50}{ANSIColors.RESET}")
-        print(f"{ANSIColors.BOLD_BLUE}Unwinder Statistics:{ANSIColors.RESET}")
+        wyświetl(f"\n{ANSIColors.BOLD_BLUE}{'='*50}{ANSIColors.RESET}")
+        wyświetl(f"{ANSIColors.BOLD_BLUE}Unwinder Statistics:{ANSIColors.RESET}")
 
         # Frame cache stats
         total_samples = stats.get('total_samples', 0)
@@ -328,11 +328,11 @@ class SampleProfiler:
         partial_pct = (frame_cache_partial_hits / total_lookups * 100) if total_lookups > 0 else 0
         misses_pct = (frame_cache_misses / total_lookups * 100) if total_lookups > 0 else 0
 
-        print(f"  {ANSIColors.CYAN}Frame Cache:{ANSIColors.RESET}")
-        print(f"    Total samples:    {total_samples:n}")
-        print(f"    Full hits:        {frame_cache_hits:n} ({ANSIColors.GREEN}{fmt(hits_pct)}%{ANSIColors.RESET})")
-        print(f"    Partial hits:     {frame_cache_partial_hits:n} ({ANSIColors.YELLOW}{fmt(partial_pct)}%{ANSIColors.RESET})")
-        print(f"    Misses:           {frame_cache_misses:n} ({ANSIColors.RED}{fmt(misses_pct)}%{ANSIColors.RESET})")
+        wyświetl(f"  {ANSIColors.CYAN}Frame Cache:{ANSIColors.RESET}")
+        wyświetl(f"    Total samples:    {total_samples:n}")
+        wyświetl(f"    Full hits:        {frame_cache_hits:n} ({ANSIColors.GREEN}{fmt(hits_pct)}%{ANSIColors.RESET})")
+        wyświetl(f"    Partial hits:     {frame_cache_partial_hits:n} ({ANSIColors.YELLOW}{fmt(partial_pct)}%{ANSIColors.RESET})")
+        wyświetl(f"    Misses:           {frame_cache_misses:n} ({ANSIColors.RED}{fmt(misses_pct)}%{ANSIColors.RESET})")
 
         # Frame read stats
         frames_from_cache = stats.get('frames_read_from_cache', 0)
@@ -341,9 +341,9 @@ class SampleProfiler:
         cache_frame_pct = (frames_from_cache / total_frames * 100) if total_frames > 0 else 0
         memory_frame_pct = (frames_from_memory / total_frames * 100) if total_frames > 0 else 0
 
-        print(f"  {ANSIColors.CYAN}Frame Reads:{ANSIColors.RESET}")
-        print(f"    From cache:       {frames_from_cache:n} ({ANSIColors.GREEN}{fmt(cache_frame_pct)}%{ANSIColors.RESET})")
-        print(f"    From memory:      {frames_from_memory:n} ({ANSIColors.RED}{fmt(memory_frame_pct)}%{ANSIColors.RESET})")
+        wyświetl(f"  {ANSIColors.CYAN}Frame Reads:{ANSIColors.RESET}")
+        wyświetl(f"    From cache:       {frames_from_cache:n} ({ANSIColors.GREEN}{fmt(cache_frame_pct)}%{ANSIColors.RESET})")
+        wyświetl(f"    From memory:      {frames_from_memory:n} ({ANSIColors.RED}{fmt(memory_frame_pct)}%{ANSIColors.RESET})")
 
         # Code object cache stats
         code_hits = stats.get('code_object_cache_hits', 0)
@@ -352,9 +352,9 @@ class SampleProfiler:
         code_hits_pct = (code_hits / total_code * 100) if total_code > 0 else 0
         code_misses_pct = (code_misses / total_code * 100) if total_code > 0 else 0
 
-        print(f"  {ANSIColors.CYAN}Code Object Cache:{ANSIColors.RESET}")
-        print(f"    Hits:             {code_hits:n} ({ANSIColors.GREEN}{fmt(code_hits_pct)}%{ANSIColors.RESET})")
-        print(f"    Misses:           {code_misses:n} ({ANSIColors.RED}{fmt(code_misses_pct)}%{ANSIColors.RESET})")
+        wyświetl(f"  {ANSIColors.CYAN}Code Object Cache:{ANSIColors.RESET}")
+        wyświetl(f"    Hits:             {code_hits:n} ({ANSIColors.GREEN}{fmt(code_hits_pct)}%{ANSIColors.RESET})")
+        wyświetl(f"    Misses:           {code_misses:n} ({ANSIColors.RED}{fmt(code_misses_pct)}%{ANSIColors.RESET})")
 
         batched_attempts = stats.get('batched_read_attempts', 0)
         batched_successes = stats.get('batched_read_successes', 0)
@@ -368,17 +368,17 @@ class SampleProfiler:
                 'batched_read_segment_completion_rate', 0.0
             )
 
-            print(f"  {ANSIColors.CYAN}Batched Reads:{ANSIColors.RESET}")
-            print(f"    Attempts:         {batched_attempts:n}")
-            print(
+            wyświetl(f"  {ANSIColors.CYAN}Batched Reads:{ANSIColors.RESET}")
+            wyświetl(f"    Attempts:         {batched_attempts:n}")
+            wyświetl(
                 f"    Successes:        {batched_successes:n} "
                 f"({ANSIColors.GREEN}{fmt(batched_success_rate)}%{ANSIColors.RESET})"
             )
-            print(
+            wyświetl(
                 f"    Misses:           {batched_misses:n} "
                 f"({ANSIColors.RED}{fmt(batched_miss_rate)}%{ANSIColors.RESET})"
             )
-            print(
+            wyświetl(
                 f"    Segments read:    {segments_completed:n}/{segments_requested:n} "
                 f"({ANSIColors.GREEN}{fmt(segment_completion_rate)}%{ANSIColors.RESET})"
             )
@@ -392,24 +392,24 @@ class SampleProfiler:
             memory_str = f"{fmt(memory_bytes / 1024)} KB"
         else:
             memory_str = f"{memory_bytes} B"
-        print(f"  {ANSIColors.CYAN}Memory:{ANSIColors.RESET}")
-        print(f"    Read operations:  {memory_reads:n} ({memory_str})")
+        wyświetl(f"  {ANSIColors.CYAN}Memory:{ANSIColors.RESET}")
+        wyświetl(f"    Read operations:  {memory_reads:n} ({memory_str})")
 
         # Stale invalidations
         stale_invalidations = stats.get('stale_cache_invalidations', 0)
         if stale_invalidations > 0:
-            print(f"  {ANSIColors.YELLOW}Stale cache invalidations: {stale_invalidations}{ANSIColors.RESET}")
+            wyświetl(f"  {ANSIColors.YELLOW}Stale cache invalidations: {stale_invalidations}{ANSIColors.RESET}")
 
     def _print_binary_stats(self, collector):
         """Print binary I/O encoding statistics."""
         try:
             stats = collector.get_stats()
-        except (ValueError, RuntimeError):
+        except (BłądWartości, BłądWykonania):
             return  # Collector closed or stats unavailable
 
         ANSIColors = get_colors()
 
-        print(f"  {ANSIColors.CYAN}Binary Encoding:{ANSIColors.RESET}")
+        wyświetl(f"  {ANSIColors.CYAN}Binary Encoding:{ANSIColors.RESET}")
 
         repeat_records = stats.get('repeat_records', 0)
         repeat_samples = stats.get('repeat_samples', 0)
@@ -426,19 +426,19 @@ class SampleProfiler:
         else:
             repeat_pct = full_pct = suffix_pct = pop_push_pct = 0
 
-        print(f"    Records:          {total_records:,}")
-        print(f"      RLE repeat:     {repeat_records:,} ({ANSIColors.GREEN}{repeat_pct:.1f}%{ANSIColors.RESET}) [{repeat_samples:,} samples]")
-        print(f"      Full stack:     {full_records:,} ({full_pct:.1f}%)")
-        print(f"      Suffix match:   {suffix_records:,} ({suffix_pct:.1f}%)")
-        print(f"      Pop-push:       {pop_push_records:,} ({pop_push_pct:.1f}%)")
+        wyświetl(f"    Records:          {total_records:,}")
+        wyświetl(f"      RLE repeat:     {repeat_records:,} ({ANSIColors.GREEN}{repeat_pct:.1f}%{ANSIColors.RESET}) [{repeat_samples:,} samples]")
+        wyświetl(f"      Full stack:     {full_records:,} ({full_pct:.1f}%)")
+        wyświetl(f"      Suffix match:   {suffix_records:,} ({suffix_pct:.1f}%)")
+        wyświetl(f"      Pop-push:       {pop_push_records:,} ({pop_push_pct:.1f}%)")
 
         frames_written = stats.get('total_frames_written', 0)
         frames_saved = stats.get('frames_saved', 0)
         compression_pct = stats.get('frame_compression_pct', 0)
 
-        print(f"  {ANSIColors.CYAN}Frame Efficiency:{ANSIColors.RESET}")
-        print(f"    Frames written:   {frames_written:,}")
-        print(f"    Frames saved:     {frames_saved:,} ({ANSIColors.GREEN}{compression_pct:.1f}%{ANSIColors.RESET})")
+        wyświetl(f"  {ANSIColors.CYAN}Frame Efficiency:{ANSIColors.RESET}")
+        wyświetl(f"    Frames written:   {frames_written:,}")
+        wyświetl(f"    Frames saved:     {frames_saved:,} ({ANSIColors.GREEN}{compression_pct:.1f}%{ANSIColors.RESET})")
 
         bytes_written = stats.get('bytes_written', 0)
         if bytes_written >= 1024 * 1024:
@@ -447,7 +447,7 @@ class SampleProfiler:
             bytes_str = f"{bytes_written / 1024:.1f} KB"
         else:
             bytes_str = f"{bytes_written} B"
-        print(f"    Bytes (pre-zstd): {bytes_str}")
+        wyświetl(f"    Bytes (pre-zstd): {bytes_str}")
 
 
 def _is_process_running(pid):
@@ -457,19 +457,19 @@ def _is_process_running(pid):
         try:
             os.kill(pid, 0)
             return True
-        except ProcessLookupError:
+        except NieZnalezionoProcesu:
             return False
-        except PermissionError:
+        except BłądUprawnień:
             # EPERM means process exists but we can't signal it
             return True
     elif sys.platform == "win32":
         try:
             _remote_debugging.RemoteUnwinder(pid)
-        except Exception:
+        except Wyjątek:
             return False
         return True
     else:
-        raise ValueError(f"Unsupported platform: {sys.platform}")
+        raise BłądWartości(f"Unsupported platform: {sys.platform}")
 
 
 def sample(
@@ -605,7 +605,7 @@ def sample_live(
 
     # Check if process is alive before doing any heavy initialization
     if not _is_process_running(pid):
-        print(f"No samples collected - process {pid} exited before profiling could begin.", file=sys.stderr)
+        wyświetl(f"No samples collected - process {pid} exited before profiling could begin.", file=sys.stderr)
         return collector
 
     # Get sample interval from collector
@@ -652,14 +652,14 @@ def sample_live(
 
     try:
         curses.wrapper(curses_wrapper_func)
-    except KeyboardInterrupt:
+    except PrzerwanieKlawiatury:
         pass
 
     # If too few samples were collected, print a message
     if collector.successful_samples < MIN_SAMPLES_FOR_TUI:
         if collector.successful_samples == 0:
-            print(f"No samples collected - process {pid} exited before profiling could begin.", file=sys.stderr)
+            wyświetl(f"No samples collected - process {pid} exited before profiling could begin.", file=sys.stderr)
         else:
-            print(f"Only {collector.successful_samples} sample(s) collected (minimum {MIN_SAMPLES_FOR_TUI} required for TUI) - process {pid} exited too quickly.", file=sys.stderr)
+            wyświetl(f"Only {collector.successful_samples} sample(s) collected (minimum {MIN_SAMPLES_FOR_TUI} required for TUI) - process {pid} exited too quickly.", file=sys.stderr)
 
     return collector

@@ -16,7 +16,7 @@ class ChildInheritDefineDoc(ParentInheritDoc):
 
 # Redefine foo as something other than cached_property
 class ChildPropertyFoo(ParentInheritDoc):
-    @property
+    @właściwość
     def foo(self):
         """docstring for the property foo"""
 

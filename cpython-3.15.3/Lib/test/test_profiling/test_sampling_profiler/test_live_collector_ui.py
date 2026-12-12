@@ -55,18 +55,18 @@ class TestLiveStatsCollectorWithMockDisplay(unittest.TestCase):
         self.assertTrue(self.mock_display.redrawn)
 
         # Verify some content was written
-        self.assertGreater(len(self.mock_display.buffer), 0)
+        self.assertGreater(długość(self.mock_display.buffer), 0)
 
     def test_handle_input_quit(self):
         """Test that 'q' input stops the collector."""
-        self.mock_display.simulate_input(ord("q"))
+        self.mock_display.simulate_input(kod_znaku("q"))
         self.collector._handle_input()
         self.assertFalse(self.collector.running)
 
     def test_handle_input_sort_cycle(self):
         """Test that 's' input cycles sort mode."""
         self.collector.sort_by = "tottime"
-        self.mock_display.simulate_input(ord("s"))
+        self.mock_display.simulate_input(kod_znaku("s"))
         self.collector._handle_input()
         self.assertEqual(self.collector.sort_by, "cumul_pct")
 
@@ -82,13 +82,13 @@ class TestLiveStatsCollectorWithMockDisplay(unittest.TestCase):
         # Test individual widget methods
         line = self.collector.header_widget.draw_header_info(0, 160, 100.5)
         self.assertEqual(line, 2)  # Title + header info line
-        self.assertGreater(len(self.mock_display.buffer), 0)
+        self.assertGreater(długość(self.mock_display.buffer), 0)
 
         # Clear buffer and test next method
         self.mock_display.buffer.clear()
         line = self.collector.header_widget.draw_sample_stats(0, 160, 10.0)
         self.assertEqual(line, 1)
-        self.assertGreater(len(self.mock_display.buffer), 0)
+        self.assertGreater(długość(self.mock_display.buffer), 0)
 
     def test_terminal_too_small_message(self):
         """Test terminal too small warning."""
@@ -127,7 +127,7 @@ class TestLiveStatsCollectorWithMockDisplay(unittest.TestCase):
         self.collector._update_display()
 
         # Verify the display has content
-        self.assertGreater(len(self.mock_display.buffer), 10)
+        self.assertGreater(długość(self.mock_display.buffer), 10)
 
         # Verify PID is shown
         found_pid = False
@@ -148,7 +148,7 @@ class TestLiveStatsCollectorWithMockDisplay(unittest.TestCase):
         self.collector.header_widget.draw_efficiency_bar(0, 160)
 
         # Check that something was drawn to the display
-        self.assertGreater(len(self.mock_display.buffer), 0)
+        self.assertGreater(długość(self.mock_display.buffer), 0)
 
     def test_stats_display_with_different_sort_modes(self):
         """Test that stats are displayed correctly with different sort modes."""
@@ -177,7 +177,7 @@ class TestLiveStatsCollectorWithMockDisplay(unittest.TestCase):
             self.collector.sort_by = sort_mode
 
             stats_list = self.collector.build_stats_list()
-            self.assertEqual(len(stats_list), 2)
+            self.assertEqual(długość(stats_list), 2)
 
             # Verify sorting worked (func_b should be first for most modes)
             if sort_mode in ["nsamples", "tottime", "sample_pct"]:
@@ -249,7 +249,7 @@ class TestLiveStatsCollectorWithMockDisplay(unittest.TestCase):
         self.collector.total_samples = 1000
 
         # Create functions with different sample counts
-        for i in range(10):
+        for i in zakres(10):
             self.collector.result[(f"file{i}.py", i * 10, f"func{i}")] = {
                 "direct_calls": (10 - i) * 10,  # Decreasing counts
                 "cumulative_calls": (10 - i) * 20,
@@ -263,7 +263,7 @@ class TestLiveStatsCollectorWithMockDisplay(unittest.TestCase):
         self.collector.header_widget.draw_top_functions(0, 160, stats_list)
 
         # Top functions section should have written something
-        self.assertGreater(len(self.mock_display.buffer), 0)
+        self.assertGreater(długość(self.mock_display.buffer), 0)
 
 
 class TestLiveStatsCollectorCursesIntegration(unittest.TestCase):
@@ -374,7 +374,7 @@ class TestLiveStatsCollectorCursesIntegration(unittest.TestCase):
     def test_handle_input_quit(self):
         """Test handling 'q' key to quit."""
         mock_display = MockDisplay()
-        mock_display.simulate_input(ord("q"))
+        mock_display.simulate_input(kod_znaku("q"))
         collector = LiveStatsCollector(1000, display=mock_display)
 
         self.assertTrue(collector.running)
@@ -384,7 +384,7 @@ class TestLiveStatsCollectorCursesIntegration(unittest.TestCase):
     def test_handle_input_quit_uppercase(self):
         """Test handling 'Q' key to quit."""
         mock_display = MockDisplay()
-        mock_display.simulate_input(ord("Q"))
+        mock_display.simulate_input(kod_znaku("Q"))
         collector = LiveStatsCollector(1000, display=mock_display)
 
         self.assertTrue(collector.running)
@@ -394,7 +394,7 @@ class TestLiveStatsCollectorCursesIntegration(unittest.TestCase):
     def test_handle_input_cycle_sort(self):
         """Test handling 's' key to cycle sort."""
         mock_display = MockDisplay()
-        mock_display.simulate_input(ord("s"))
+        mock_display.simulate_input(kod_znaku("s"))
         collector = LiveStatsCollector(
             1000, sort_by="nsamples", display=mock_display
         )
@@ -405,7 +405,7 @@ class TestLiveStatsCollectorCursesIntegration(unittest.TestCase):
     def test_handle_input_cycle_sort_uppercase(self):
         """Test handling 'S' key to cycle sort backward."""
         mock_display = MockDisplay()
-        mock_display.simulate_input(ord("S"))
+        mock_display.simulate_input(kod_znaku("S"))
         collector = LiveStatsCollector(
             1000, sort_by="nsamples", display=mock_display
         )
@@ -438,7 +438,7 @@ class TestLiveStatsCollectorDisplayMethods(unittest.TestCase):
         """Test terminal too small message display."""
         self.collector._show_terminal_too_small(10, 50)
         # Should have written some content to the display buffer
-        self.assertGreater(len(self.mock_display.buffer), 0)
+        self.assertGreater(długość(self.mock_display.buffer), 0)
 
     def test_draw_header_info(self):
         """Test drawing header information."""
@@ -487,7 +487,7 @@ class TestLiveStatsCollectorDisplayMethods(unittest.TestCase):
 
         # Verify display was updated
         self.assertEqual(line, 1)
-        self.assertGreater(len(self.mock_display.buffer), 0)
+        self.assertGreater(długość(self.mock_display.buffer), 0)
 
         # Verify the label shows current/target format with units instead of "max"
         found_current_target_label = False
@@ -674,7 +674,7 @@ class TestLiveStatsCollectorDisplayMethods(unittest.TestCase):
         self.collector._initialize_widgets(colors)
         self.collector.footer_widget.render(38, 160)
         # Should have written some content to the display buffer
-        self.assertGreater(len(self.mock_display.buffer), 0)
+        self.assertGreater(długość(self.mock_display.buffer), 0)
 
     def test_draw_progress_bar(self):
         """Test progress bar drawing."""
@@ -706,7 +706,7 @@ class TestLiveStatsCollectorEdgeCases(unittest.TestCase):
         }
 
         stats_list = collector.build_stats_list()
-        self.assertEqual(len(stats_list), 1)
+        self.assertEqual(długość(stats_list), 1)
         self.assertEqual(stats_list[0]["func"][2], long_name)
 
 
@@ -754,12 +754,12 @@ class TestLiveStatsCollectorUpdateDisplay(unittest.TestCase):
         with mock.patch.object(
             self.collector,
             "_prepare_display_data",
-            side_effect=Exception("Test error"),
+            side_effect=Wyjątek("Test error"),
         ):
             # Should not raise an exception (it catches and logs via trace_exception)
             try:
                 self.collector._update_display()
-            except Exception:
+            except Wyjątek:
                 self.fail(
                     "_update_display should handle exceptions gracefully"
                 )
@@ -815,10 +815,10 @@ class TestLiveCollectorWithMockDisplayHelpers(unittest.TestCase):
         lines = display.get_all_lines()
 
         # Should have multiple lines of content
-        self.assertGreater(len(lines), 5)
+        self.assertGreater(długość(lines), 5)
 
         # Should have header content
-        self.assertTrue(any("PID" in line for line in lines))
+        self.assertTrue(którakolwiek("PID" in line for line in lines))
 
 
 @requires_remote_subprocess_debugging()
@@ -827,11 +827,11 @@ class TestLiveModeErrors(unittest.TestCase):
 
     class QuitWhenFinishedDisplay(MockDisplay):
         def __init__(self, collector):
-            super().__init__()
+            nadklasa().__init__()
             self.collector = collector
 
         def get_input(self):
-            ch = super().get_input()
+            ch = nadklasa().get_input()
             if ch != -1:
                 return ch
             # Sampling only stops once the target process has exited, at
@@ -841,7 +841,7 @@ class TestLiveModeErrors(unittest.TestCase):
             # as a zombie (it is reaped after sample_live returns), so a
             # liveness check would never observe it gone and would hang.
             if self.collector.finished:
-                return ord('q')
+                return kod_znaku('q')
             return -1
 
     def mock_curses_wrapper(self, func):
@@ -851,7 +851,7 @@ class TestLiveModeErrors(unittest.TestCase):
         mock_self.display = self.QuitWhenFinishedDisplay(mock_self)
         # Feed non-input events so live mode keeps polling while the target
         # process is still running; once it exits the display quits on its own.
-        for _ in range(n_times):
+        for _ in zakres(n_times):
             mock_self.display.simulate_input(-1)
 
     def test_run_failed_module_live(self):

@@ -36,9 +36,9 @@ class TimeTestCase(unittest.TestCase):
 
     def test_time_ns_type(self):
         def check_ns(sec, ns):
-            self.assertIsInstance(ns, int)
+            self.assertIsInstance(ns, liczba_całkowita)
 
-            sec_ns = int(sec * 1e9)
+            sec_ns = liczba_całkowita(sec * 1e9)
             # tolerate a difference of 50 ms
             self.assertLess((sec_ns - ns), 50 ** 6, (sec, ns))
 
@@ -51,37 +51,37 @@ class TimeTestCase(unittest.TestCase):
         check_ns(time.process_time(),
                  time.process_time_ns())
 
-        if hasattr(time, 'thread_time'):
+        if ma_atrybut(time, 'thread_time'):
             check_ns(time.thread_time(),
                      time.thread_time_ns())
 
-        if hasattr(time, 'clock_gettime'):
+        if ma_atrybut(time, 'clock_gettime'):
             check_ns(time.clock_gettime(time.CLOCK_REALTIME),
                      time.clock_gettime_ns(time.CLOCK_REALTIME))
 
-    @unittest.skipUnless(hasattr(time, 'clock_gettime'),
+    @unittest.skipUnless(ma_atrybut(time, 'clock_gettime'),
                          'need time.clock_gettime()')
     def test_clock_realtime(self):
         t = time.clock_gettime(time.CLOCK_REALTIME)
-        self.assertIsInstance(t, float)
+        self.assertIsInstance(t, liczba_zmiennoprzecinkowa)
 
-    @unittest.skipUnless(hasattr(time, 'clock_gettime'),
+    @unittest.skipUnless(ma_atrybut(time, 'clock_gettime'),
                          'need time.clock_gettime()')
-    @unittest.skipUnless(hasattr(time, 'CLOCK_MONOTONIC'),
+    @unittest.skipUnless(ma_atrybut(time, 'CLOCK_MONOTONIC'),
                          'need time.CLOCK_MONOTONIC')
     def test_clock_monotonic(self):
         a = time.clock_gettime(time.CLOCK_MONOTONIC)
         b = time.clock_gettime(time.CLOCK_MONOTONIC)
         self.assertLessEqual(a, b)
 
-    @unittest.skipUnless(hasattr(time, 'pthread_getcpuclockid'),
+    @unittest.skipUnless(ma_atrybut(time, 'pthread_getcpuclockid'),
                          'need time.pthread_getcpuclockid()')
-    @unittest.skipUnless(hasattr(time, 'clock_gettime'),
+    @unittest.skipUnless(ma_atrybut(time, 'clock_gettime'),
                          'need time.clock_gettime()')
     @unittest.skipIf(support.is_emscripten, "Fails to find clock")
     def test_pthread_getcpuclockid(self):
         clk_id = time.pthread_getcpuclockid(threading.get_ident())
-        self.assertTrue(type(clk_id) is int)
+        self.assertTrue(rodzaj(clk_id) is liczba_całkowita)
         # when in 32-bit mode AIX only returns the predefined constant
         if platform.system() == "AIX" and (sys.maxsize.bit_length() <= 32):
             self.assertEqual(clk_id, time.CLOCK_THREAD_CPUTIME_ID)
@@ -94,45 +94,45 @@ class TimeTestCase(unittest.TestCase):
         t2 = time.clock_gettime(clk_id)
         self.assertLessEqual(t1, t2)
 
-    @unittest.skipUnless(hasattr(time, 'clock_getres'),
+    @unittest.skipUnless(ma_atrybut(time, 'clock_getres'),
                          'need time.clock_getres()')
     def test_clock_getres(self):
         res = time.clock_getres(time.CLOCK_REALTIME)
         self.assertGreater(res, 0.0)
         self.assertLessEqual(res, 1.0)
 
-    @unittest.skipUnless(hasattr(time, 'clock_settime'),
+    @unittest.skipUnless(ma_atrybut(time, 'clock_settime'),
                          'need time.clock_settime()')
     def test_clock_settime(self):
         t = time.clock_gettime(time.CLOCK_REALTIME)
         try:
             time.clock_settime(time.CLOCK_REALTIME, t)
-        except PermissionError:
+        except BłądUprawnień:
             pass
 
-        if hasattr(time, 'CLOCK_MONOTONIC'):
-            self.assertRaises(OSError,
+        if ma_atrybut(time, 'CLOCK_MONOTONIC'):
+            self.assertRaises(BłądSystemuOperacyjnego,
                               time.clock_settime, time.CLOCK_MONOTONIC, 0)
 
     def test_conversions(self):
         self.assertEqual(time.ctime(self.t),
                          time.asctime(time.localtime(self.t)))
-        self.assertEqual(int(time.mktime(time.localtime(self.t))),
-                         int(self.t))
+        self.assertEqual(liczba_całkowita(time.mktime(time.localtime(self.t))),
+                         liczba_całkowita(self.t))
 
     def test_sleep_exceptions(self):
-        self.assertRaises(TypeError, time.sleep, [])
-        self.assertRaises(TypeError, time.sleep, "a")
-        self.assertRaises(TypeError, time.sleep, complex(0, 0))
+        self.assertRaises(BłądTypu, time.sleep, [])
+        self.assertRaises(BłądTypu, time.sleep, "a")
+        self.assertRaises(BłądTypu, time.sleep, liczba_zespolona(0, 0))
 
-        self.assertRaises(ValueError, time.sleep, -2)
-        self.assertRaises(ValueError, time.sleep, -1)
-        self.assertRaises(ValueError, time.sleep, -0.1)
+        self.assertRaises(BłądWartości, time.sleep, -2)
+        self.assertRaises(BłądWartości, time.sleep, -1)
+        self.assertRaises(BłądWartości, time.sleep, -0.1)
 
         # Improved exception #81267
-        with self.assertRaises(TypeError) as errmsg:
+        with self.assertRaises(BłądTypu) as errmsg:
             time.sleep([])
-        self.assertIn("real number", str(errmsg.exception))
+        self.assertIn("real number", tekst(errmsg.exception))
 
     def test_sleep(self):
         for value in [-0.0, 0, 0.0, 1e-100, 1e-9, 1e-6, 1, 1.2,
@@ -146,7 +146,7 @@ class TimeTestCase(unittest.TestCase):
         # January 1, 1970, 00:00:00 (UTC).
         epoch = time.gmtime(0)
         # Only test the date and time, ignore other gmtime() members
-        self.assertEqual(tuple(epoch)[:6], (1970, 1, 1, 0, 0, 0), epoch)
+        self.assertEqual(krotka(epoch)[:6], (1970, 1, 1, 0, 0, 0), epoch)
 
     def test_gmtime(self):
         # expected format:
@@ -163,7 +163,7 @@ class TimeTestCase(unittest.TestCase):
 
         try:
             from _testinternalcapi import SIZEOF_TIME_T
-        except ImportError:
+        except BłądImportu:
             pass
         else:
             if SIZEOF_TIME_T >= 8:
@@ -178,7 +178,7 @@ class TimeTestCase(unittest.TestCase):
         for t, expected in tests:
             with self.subTest(t=t, expected=expected):
                 res = time.gmtime(t)
-                self.assertEqual(tuple(res)[:8], expected, res)
+                self.assertEqual(krotka(res)[:8], expected, res)
 
     def test_strftime(self):
         tt = time.gmtime(self.t)
@@ -188,21 +188,21 @@ class TimeTestCase(unittest.TestCase):
             format = ' %' + directive
             try:
                 time.strftime(format, tt)
-            except ValueError:
+            except BłądWartości:
                 self.fail('conversion specifier: %r failed.' % format)
 
-        self.assertRaises(TypeError, time.strftime, b'%S', tt)
+        self.assertRaises(BłądTypu, time.strftime, b'%S', tt)
 
     def test_strftime_invalid_format(self):
         tt = time.gmtime(self.t)
         with SuppressCrashReport():
-            for i in range(1, 128):
-                format = ' %' + chr(i)
+            for i in zakres(1, 128):
+                format = ' %' + znak(i)
                 with self.subTest(format=format):
                     try:
                         time.strftime(format, tt)
-                    except ValueError as exc:
-                        self.assertEqual(str(exc), 'Invalid format string')
+                    except BłądWartości as exc:
+                        self.assertEqual(tekst(exc), 'Invalid format string')
 
     def test_strftime_special(self):
         tt = time.gmtime(self.t)
@@ -240,37 +240,37 @@ class TimeTestCase(unittest.TestCase):
         # Check month [1, 12] + zero support
         func((1900, 0, 1, 0, 0, 0, 0, 1, -1))
         func((1900, 12, 1, 0, 0, 0, 0, 1, -1))
-        self.assertRaises(ValueError, func,
+        self.assertRaises(BłądWartości, func,
                             (1900, -1, 1, 0, 0, 0, 0, 1, -1))
-        self.assertRaises(ValueError, func,
+        self.assertRaises(BłądWartości, func,
                             (1900, 13, 1, 0, 0, 0, 0, 1, -1))
         # Check day of month [1, 31] + zero support
         func((1900, 1, 0, 0, 0, 0, 0, 1, -1))
         func((1900, 1, 31, 0, 0, 0, 0, 1, -1))
-        self.assertRaises(ValueError, func,
+        self.assertRaises(BłądWartości, func,
                             (1900, 1, -1, 0, 0, 0, 0, 1, -1))
-        self.assertRaises(ValueError, func,
+        self.assertRaises(BłądWartości, func,
                             (1900, 1, 32, 0, 0, 0, 0, 1, -1))
         # Check hour [0, 23]
         func((1900, 1, 1, 23, 0, 0, 0, 1, -1))
-        self.assertRaises(ValueError, func,
+        self.assertRaises(BłądWartości, func,
                             (1900, 1, 1, -1, 0, 0, 0, 1, -1))
-        self.assertRaises(ValueError, func,
+        self.assertRaises(BłądWartości, func,
                             (1900, 1, 1, 24, 0, 0, 0, 1, -1))
         # Check minute [0, 59]
         func((1900, 1, 1, 0, 59, 0, 0, 1, -1))
-        self.assertRaises(ValueError, func,
+        self.assertRaises(BłądWartości, func,
                             (1900, 1, 1, 0, -1, 0, 0, 1, -1))
-        self.assertRaises(ValueError, func,
+        self.assertRaises(BłądWartości, func,
                             (1900, 1, 1, 0, 60, 0, 0, 1, -1))
         # Check second [0, 61]
-        self.assertRaises(ValueError, func,
+        self.assertRaises(BłądWartości, func,
                             (1900, 1, 1, 0, 0, -1, 0, 1, -1))
         # C99 only requires allowing for one leap second, but Python's docs say
         # allow two leap seconds (0..61)
         func((1900, 1, 1, 0, 0, 60, 0, 1, -1))
         func((1900, 1, 1, 0, 0, 61, 0, 1, -1))
-        self.assertRaises(ValueError, func,
+        self.assertRaises(BłądWartości, func,
                             (1900, 1, 1, 0, 0, 62, 0, 1, -1))
         # No check for upper-bound day of week;
         #  value forced into range by a ``% 7`` calculation.
@@ -278,14 +278,14 @@ class TimeTestCase(unittest.TestCase):
         #  modulo.
         self.assertEqual(func((1900, 1, 1, 0, 0, 0, -1, 1, -1)),
                          func((1900, 1, 1, 0, 0, 0, +6, 1, -1)))
-        self.assertRaises(ValueError, func,
+        self.assertRaises(BłądWartości, func,
                             (1900, 1, 1, 0, 0, 0, -2, 1, -1))
         # Check day of the year [1, 366] + zero support
         func((1900, 1, 1, 0, 0, 0, 0, 0, -1))
         func((1900, 1, 1, 0, 0, 0, 0, 366, -1))
-        self.assertRaises(ValueError, func,
+        self.assertRaises(BłądWartości, func,
                             (1900, 1, 1, 0, 0, 0, 0, -1, -1))
-        self.assertRaises(ValueError, func,
+        self.assertRaises(BłądWartości, func,
                             (1900, 1, 1, 0, 0, 0, 0, 367, -1))
 
     def test_strftime_bounding_check(self):
@@ -297,11 +297,11 @@ class TimeTestCase(unittest.TestCase):
         # strftime may succeed or raise ValueError depending on
         # the platform.
         for x in [ '', 'A', '%A', '%AA' ]:
-            for y in range(0x0, 0x10):
+            for y in zakres(0x0, 0x10):
                 for z in [ '%', 'A%', 'AA%', '%A%', 'A%A%', '%#' ]:
                     try:
                         time.strftime(x * y + z)
-                    except ValueError:
+                    except BłądWartości:
                         pass
 
     def test_default_values_for_zero(self):
@@ -328,31 +328,31 @@ class TimeTestCase(unittest.TestCase):
             strf_output = time.strftime(format, tt)
             try:
                 time.strptime(strf_output, format)
-            except ValueError:
+            except BłądWartości:
                 self.fail("conversion specifier %r failed with '%s' input." %
                           (format, strf_output))
 
     def test_strptime_bytes(self):
         # Make sure only strings are accepted as arguments to strptime.
-        self.assertRaises(TypeError, time.strptime, b'2009', "%Y")
-        self.assertRaises(TypeError, time.strptime, '2009', b'%Y')
+        self.assertRaises(BłądTypu, time.strptime, b'2009', "%Y")
+        self.assertRaises(BłądTypu, time.strptime, '2009', b'%Y')
 
     def test_strptime_exception_context(self):
         # check that this doesn't chain exceptions needlessly (see #17572)
-        with self.assertRaises(ValueError) as e:
+        with self.assertRaises(BłądWartości) as e:
             time.strptime('', '%!')
         self.assertTrue(e.exception.__suppress_context__)
         # additional check for stray % branch
-        with self.assertRaises(ValueError) as e:
+        with self.assertRaises(BłądWartości) as e:
             time.strptime('%', '%')
         self.assertTrue(e.exception.__suppress_context__)
 
     def test_strptime_leap_year(self):
         # GH-70647: %d errors if parsing a format with a day and no year.
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             time.strptime('02-07 18:28', '%m-%d %H:%M')
         # %e without a year is deprecated, scheduled for removal in 3.17.
-        with self.assertWarnsRegex(DeprecationWarning,
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia,
                                    r'.*day of month without a year.*'):
             time.strptime('02-07 18:28', '%m-%e %H:%M')
 
@@ -362,14 +362,14 @@ class TimeTestCase(unittest.TestCase):
         # Max year is only limited by the size of C int.
         for bigyear in TIME_MAXYEAR, TIME_MINYEAR:
             asc = time.asctime((bigyear, 6, 1) + (0,) * 6)
-            self.assertEqual(asc[-len(str(bigyear)):], str(bigyear))
-        self.assertRaises(OverflowError, time.asctime,
+            self.assertEqual(asc[-długość(tekst(bigyear)):], tekst(bigyear))
+        self.assertRaises(BłądPrzepełnienia, time.asctime,
                           (TIME_MAXYEAR + 1,) + (0,) * 8)
-        self.assertRaises(OverflowError, time.asctime,
+        self.assertRaises(BłądPrzepełnienia, time.asctime,
                           (TIME_MINYEAR - 1,) + (0,) * 8)
-        self.assertRaises(TypeError, time.asctime, 0)
-        self.assertRaises(TypeError, time.asctime, ())
-        self.assertRaises(TypeError, time.asctime, (0,) * 10)
+        self.assertRaises(BłądTypu, time.asctime, 0)
+        self.assertRaises(BłądTypu, time.asctime, ())
+        self.assertRaises(BłądTypu, time.asctime, (0,) * 10)
 
     def test_asctime_bounding_check(self):
         self._bounds_checking(time.asctime)
@@ -382,14 +382,14 @@ class TimeTestCase(unittest.TestCase):
         for year in [-100, 100, 1000, 2000, 2050, 10000]:
             try:
                 testval = time.mktime((year, 1, 10) + (0,)*6)
-            except (ValueError, OverflowError):
+            except (BłądWartości, BłądPrzepełnienia):
                 # If mktime fails, ctime will fail too.  This may happen
                 # on some platforms.
                 pass
             else:
-                self.assertEqual(time.ctime(testval)[20:], str(year))
+                self.assertEqual(time.ctime(testval)[20:], tekst(year))
 
-    @unittest.skipUnless(hasattr(time, "tzset"),
+    @unittest.skipUnless(ma_atrybut(time, "tzset"),
                          "time module has no attribute tzset")
     def test_tzset(self):
 
@@ -429,12 +429,12 @@ class TimeTestCase(unittest.TestCase):
             time.tzset()
             self.assertNotEqual(time.gmtime(xmas2002), time.localtime(xmas2002))
             self.assertEqual(time.tzname, ('EST', 'EDT'))
-            self.assertEqual(len(time.tzname), 2)
+            self.assertEqual(długość(time.tzname), 2)
             self.assertEqual(time.daylight, 1)
             self.assertEqual(time.timezone, 18000)
             self.assertEqual(time.altzone, 14400)
             self.assertEqual(time.localtime(xmas2002).tm_isdst, 0)
-            self.assertEqual(len(time.tzname), 2)
+            self.assertEqual(długość(time.tzname), 2)
 
             # Now go to the southern hemisphere.
             environ['TZ'] = victoria
@@ -449,7 +449,7 @@ class TimeTestCase(unittest.TestCase):
             # http://bugs.debian.org/cgi-bin/bugreport.cgi?bug=93810
             self.assertIn(time.tzname[0], ('AEST', 'EST'))
             self.assertIn(time.tzname[1], ('AEDT', 'EDT'))
-            self.assertEqual(len(time.tzname), 2)
+            self.assertEqual(długość(time.tzname), 2)
             self.assertEqual(time.daylight, 1)
             self.assertEqual(time.timezone, -36000)
             self.assertEqual(time.altzone, -39600)
@@ -471,7 +471,7 @@ class TimeTestCase(unittest.TestCase):
         # results!).
         for func in time.ctime, time.gmtime, time.localtime:
             for unreasonable in -1e200, 1e200:
-                self.assertRaises(OverflowError, func, unreasonable)
+                self.assertRaises(BłądPrzepełnienia, func, unreasonable)
 
     def test_ctime_without_arg(self):
         # Not sure how to check the values, since the clock could tick
@@ -500,7 +500,7 @@ class TimeTestCase(unittest.TestCase):
             t_struct = time.localtime(t)
             try:
                 t1 = time.mktime(t_struct)
-            except (OverflowError, OSError):
+            except (BłądPrzepełnienia, BłądSystemuOperacyjnego):
                 pass
             else:
                 self.assertEqual(t1, t)
@@ -518,13 +518,13 @@ class TimeTestCase(unittest.TestCase):
         self.assertNotEqual(tzname, 'LMT')
         try:
             time.mktime((-1, 1, 1, 0, 0, 0, -1, -1, -1))
-        except OverflowError:
+        except BłądPrzepełnienia:
             pass
         self.assertEqual(time.strftime('%Z', tt), tzname)
 
     def test_monotonic(self):
         # monotonic() should not go backward
-        times = [time.monotonic() for n in range(100)]
+        times = [time.monotonic() for n in zakres(100)]
         t1 = times[0]
         for t2 in times[1:]:
             self.assertGreaterEqual(t2, t1, "times=%s" % times)
@@ -568,7 +568,7 @@ class TimeTestCase(unittest.TestCase):
         self.assertFalse(info.adjustable)
 
     def test_thread_time(self):
-        if not hasattr(time, 'thread_time'):
+        if not ma_atrybut(time, 'thread_time'):
             if sys.platform.startswith(('linux', 'android', 'win')):
                 self.fail("time.thread_time() should be available on %r"
                           % (sys.platform,))
@@ -586,7 +586,7 @@ class TimeTestCase(unittest.TestCase):
         self.assertTrue(info.monotonic)
         self.assertFalse(info.adjustable)
 
-    @unittest.skipUnless(hasattr(time, 'clock_settime'),
+    @unittest.skipUnless(ma_atrybut(time, 'clock_settime'),
                          'need time.clock_settime')
     def test_monotonic_settime(self):
         t1 = time.monotonic()
@@ -594,7 +594,7 @@ class TimeTestCase(unittest.TestCase):
         # jump backward with an offset of 1 hour
         try:
             time.clock_settime(time.CLOCK_REALTIME, realtime - 3600)
-        except PermissionError as err:
+        except BłądUprawnień as err:
             self.skipTest(err)
         t2 = time.monotonic()
         time.clock_settime(time.CLOCK_REALTIME, realtime)
@@ -607,20 +607,20 @@ class TimeTestCase(unittest.TestCase):
         for time_t in (-1, 2**30, 2**33, 2**60):
             try:
                 time.localtime(time_t)
-            except OverflowError:
+            except BłądPrzepełnienia:
                 self.skipTest("need 64-bit time_t")
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 invalid_time_t = time_t
                 break
         if invalid_time_t is None:
             self.skipTest("unable to find an invalid time_t value")
 
-        self.assertRaises(OSError, time.localtime, invalid_time_t)
-        self.assertRaises(OSError, time.ctime, invalid_time_t)
+        self.assertRaises(BłądSystemuOperacyjnego, time.localtime, invalid_time_t)
+        self.assertRaises(BłądSystemuOperacyjnego, time.ctime, invalid_time_t)
 
         # Issue #26669: check for localtime() failure
-        self.assertRaises(ValueError, time.localtime, float("nan"))
-        self.assertRaises(ValueError, time.ctime, float("nan"))
+        self.assertRaises(BłądWartości, time.localtime, liczba_zmiennoprzecinkowa("nan"))
+        self.assertRaises(BłądWartości, time.ctime, liczba_zmiennoprzecinkowa("nan"))
 
     def test_get_clock_info(self):
         clocks = [
@@ -629,23 +629,23 @@ class TimeTestCase(unittest.TestCase):
             'process_time',
             'time',
         ]
-        if hasattr(time, 'thread_time'):
+        if ma_atrybut(time, 'thread_time'):
             clocks.append('thread_time')
 
         for name in clocks:
             with self.subTest(name=name):
                 info = time.get_clock_info(name)
 
-                self.assertIsInstance(info.implementation, str)
+                self.assertIsInstance(info.implementation, tekst)
                 self.assertNotEqual(info.implementation, '')
-                self.assertIsInstance(info.monotonic, bool)
-                self.assertIsInstance(info.resolution, float)
+                self.assertIsInstance(info.monotonic, logiczna)
+                self.assertIsInstance(info.resolution, liczba_zmiennoprzecinkowa)
                 # 0.0 < resolution <= 1.0
                 self.assertGreater(info.resolution, 0.0)
                 self.assertLessEqual(info.resolution, 1.0)
-                self.assertIsInstance(info.adjustable, bool)
+                self.assertIsInstance(info.adjustable, logiczna)
 
-        self.assertRaises(ValueError, time.get_clock_info, 'xxx')
+        self.assertRaises(BłądWartości, time.get_clock_info, 'xxx')
 
 
 class TestLocale(unittest.TestCase):
@@ -697,7 +697,7 @@ class _TestStrftimeYear:
         msg = f"strftime() does not support year {y} on this platform"
         try:
             time.strftime('%Y', (y,) + (0,) * 8)
-        except ValueError:
+        except BłądWartości:
             cond = False
         else:
             cond = True
@@ -705,11 +705,11 @@ class _TestStrftimeYear:
 
     @skip_if_not_supported(10000)
     def test_large_year(self):
-        return super().test_large_year()
+        return nadklasa().test_large_year()
 
     @skip_if_not_supported(0)
     def test_negative(self):
-        return super().test_negative()
+        return nadklasa().test_negative()
 
     del skip_if_not_supported
 
@@ -730,19 +730,19 @@ class _Test4dYear:
     def test_large_year(self):
         self.assertEqual(self.yearstr(12345).lstrip('+'), '12345')
         self.assertEqual(self.yearstr(123456789).lstrip('+'), '123456789')
-        self.assertEqual(self.yearstr(TIME_MAXYEAR).lstrip('+'), str(TIME_MAXYEAR))
-        self.assertRaises(OverflowError, self.yearstr, TIME_MAXYEAR + 1)
+        self.assertEqual(self.yearstr(TIME_MAXYEAR).lstrip('+'), tekst(TIME_MAXYEAR))
+        self.assertRaises(BłądPrzepełnienia, self.yearstr, TIME_MAXYEAR + 1)
 
     def test_negative(self):
         self.assertEqual(self.yearstr(-1), self._format % -1)
         self.assertEqual(self.yearstr(-1234), '-1234')
         self.assertEqual(self.yearstr(-123456), '-123456')
-        self.assertEqual(self.yearstr(-123456789), str(-123456789))
-        self.assertEqual(self.yearstr(-1234567890), str(-1234567890))
-        self.assertEqual(self.yearstr(TIME_MINYEAR), str(TIME_MINYEAR))
+        self.assertEqual(self.yearstr(-123456789), tekst(-123456789))
+        self.assertEqual(self.yearstr(-1234567890), tekst(-1234567890))
+        self.assertEqual(self.yearstr(TIME_MINYEAR), tekst(TIME_MINYEAR))
         # Modules/timemodule.c checks for underflow
-        self.assertRaises(OverflowError, self.yearstr, TIME_MINYEAR - 1)
-        with self.assertRaises(OverflowError):
+        self.assertRaises(BłądPrzepełnienia, self.yearstr, TIME_MINYEAR - 1)
+        with self.assertRaises(BłądPrzepełnienia):
             self.yearstr(-TIME_MAXYEAR - 1)
 
 
@@ -822,7 +822,7 @@ class TestTimeWeaklinking(unittest.TestCase):
         if var_name not in config_vars or not config_vars[var_name]:
             raise unittest.SkipTest(f"{var_name} is not available")
 
-        mac_ver = tuple(int(x) for x in platform.mac_ver()[0].split("."))
+        mac_ver = krotka(liczba_całkowita(x) for x in platform.mac_ver()[0].split("."))
 
         clock_names = [
             "CLOCK_MONOTONIC", "clock_gettime", "clock_gettime_ns", "clock_settime",

@@ -133,7 +133,7 @@ __all__ = ['heappush', 'heappop', 'heapify', 'heapreplace', 'heappushpop',
 def heappush(heap, item):
     """Push item onto heap, maintaining the heap invariant."""
     heap.append(item)
-    _siftdown(heap, 0, len(heap)-1)
+    _siftdown(heap, 0, długość(heap)-1)
 
 def heappop(heap):
     """Pop the smallest item off the heap, maintaining the heap invariant."""
@@ -170,13 +170,13 @@ def heappushpop(heap, item):
 
 def heapify(x):
     """Transform list into a heap, in-place, in O(len(x)) time."""
-    n = len(x)
+    n = długość(x)
     # Transform bottom-up.  The largest index there's any point to looking at
     # is the largest with a child index in-range, so must have 2*i + 1 < n,
     # or i < (n-1)/2.  If n is even = 2*j, this is (2*j-1)/2 = j-1/2 so
     # j-1 is the largest, which is n//2 - 1.  If n is odd = 2*j+1, this is
     # (2*j+1-1)/2 = j so j-1 is the largest, and that's again n//2-1.
-    for i in reversed(range(n//2)):
+    for i in odwróć(zakres(n//2)):
         _siftup(x, i)
 
 def heappop_max(heap):
@@ -199,7 +199,7 @@ def heapreplace_max(heap, item):
 def heappush_max(heap, item):
     """Maxheap version of a heappush."""
     heap.append(item)
-    _siftdown_max(heap, 0, len(heap)-1)
+    _siftdown_max(heap, 0, długość(heap)-1)
 
 def heappushpop_max(heap, item):
     """Maxheap fast version of a heappush followed by a heappop."""
@@ -210,8 +210,8 @@ def heappushpop_max(heap, item):
 
 def heapify_max(x):
     """Transform list into a maxheap, in-place, in O(len(x)) time."""
-    n = len(x)
-    for i in reversed(range(n//2)):
+    n = długość(x)
+    for i in odwróć(zakres(n//2)):
         _siftup_max(x, i)
 
 
@@ -272,7 +272,7 @@ def _siftdown(heap, startpos, pos):
 # for sorting.
 
 def _siftup(heap, pos):
-    endpos = len(heap)
+    endpos = długość(heap)
     startpos = pos
     newitem = heap[pos]
     # Bubble up the smaller child until hitting a leaf.
@@ -308,7 +308,7 @@ def _siftdown_max(heap, startpos, pos):
 
 def _siftup_max(heap, pos):
     'Maxheap variant of _siftup'
-    endpos = len(heap)
+    endpos = długość(heap)
     startpos = pos
     newitem = heap[pos]
     # Bubble up the larger child until hitting a leaf.
@@ -360,21 +360,21 @@ def merge(*iterables, key=None, reverse=False):
         direction = 1
 
     if key is None:
-        for order, it in enumerate(map(iter, iterables)):
+        for order, it in wylicz(przekształć(iterator, iterables)):
             try:
                 next = it.__next__
                 h_append([next(), order * direction, next])
-            except StopIteration:
+            except ZatrzymanieIteracji:
                 pass
         _heapify(h)
-        while len(h) > 1:
+        while długość(h) > 1:
             try:
                 while True:
                     value, order, next = s = h[0]
                     yield value
                     s[0] = next()           # raises StopIteration when exhausted
                     _heapreplace(h, s)      # restore heap condition
-            except StopIteration:
+            except ZatrzymanieIteracji:
                 _heappop(h)                 # remove empty iterator
         if h:
             # fast case when only a single iterator remains
@@ -383,15 +383,15 @@ def merge(*iterables, key=None, reverse=False):
             yield from next.__self__
         return
 
-    for order, it in enumerate(map(iter, iterables)):
+    for order, it in wylicz(przekształć(iterator, iterables)):
         try:
             next = it.__next__
             value = next()
             h_append([key(value), order * direction, value, next])
-        except StopIteration:
+        except ZatrzymanieIteracji:
             pass
     _heapify(h)
-    while len(h) > 1:
+    while długość(h) > 1:
         try:
             while True:
                 key_value, order, value, next = s = h[0]
@@ -400,7 +400,7 @@ def merge(*iterables, key=None, reverse=False):
                 s[0] = key(value)
                 s[2] = value
                 _heapreplace(h, s)
-        except StopIteration:
+        except ZatrzymanieIteracji:
             _heappop(h)
     if h:
         key_value, order, value, next = h[0]
@@ -482,26 +482,26 @@ def nsmallest(n, iterable, key=None):
 
     # Short-cut for n==1 is to use min()
     if n == 1:
-        it = iter(iterable)
-        sentinel = object()
-        result = min(it, default=sentinel, key=key)
+        it = iterator(iterable)
+        sentinel = obiekt()
+        result = minimum(it, default=sentinel, key=key)
         return [] if result is sentinel else [result]
 
     # When n>=size, it's faster to use sorted()
     try:
-        size = len(iterable)
-    except (TypeError, AttributeError):
+        size = długość(iterable)
+    except (BłądTypu, BłądAtrybutu):
         pass
     else:
         if n >= size:
-            return sorted(iterable, key=key)
+            return posortuj(iterable, key=key)
 
     # When key is none, use simpler decoration
     if key is None:
-        it = iter(iterable)
+        it = iterator(iterable)
         # put the range(n) first so that zip() doesn't
         # consume one too many elements from the iterator
-        result = [(elem, i) for i, elem in zip(range(n), it)]
+        result = [(elem, i) for i, elem in spakuj(zakres(n), it)]
         if not result:
             return result
         heapify_max(result)
@@ -517,8 +517,8 @@ def nsmallest(n, iterable, key=None):
         return [elem for (elem, order) in result]
 
     # General case, slowest method
-    it = iter(iterable)
-    result = [(key(elem), i, elem) for i, elem in zip(range(n), it)]
+    it = iterator(iterable)
+    result = [(key(elem), i, elem) for i, elem in spakuj(zakres(n), it)]
     if not result:
         return result
     heapify_max(result)
@@ -542,24 +542,24 @@ def nlargest(n, iterable, key=None):
 
     # Short-cut for n==1 is to use max()
     if n == 1:
-        it = iter(iterable)
-        sentinel = object()
-        result = max(it, default=sentinel, key=key)
+        it = iterator(iterable)
+        sentinel = obiekt()
+        result = maksimum(it, default=sentinel, key=key)
         return [] if result is sentinel else [result]
 
     # When n>=size, it's faster to use sorted()
     try:
-        size = len(iterable)
-    except (TypeError, AttributeError):
+        size = długość(iterable)
+    except (BłądTypu, BłądAtrybutu):
         pass
     else:
         if n >= size:
-            return sorted(iterable, key=key, reverse=True)
+            return posortuj(iterable, key=key, reverse=True)
 
     # When key is none, use simpler decoration
     if key is None:
-        it = iter(iterable)
-        result = [(elem, i) for i, elem in zip(range(0, -n, -1), it)]
+        it = iterator(iterable)
+        result = [(elem, i) for i, elem in spakuj(zakres(0, -n, -1), it)]
         if not result:
             return result
         heapify(result)
@@ -575,8 +575,8 @@ def nlargest(n, iterable, key=None):
         return [elem for (elem, order) in result]
 
     # General case, slowest method
-    it = iter(iterable)
-    result = [(key(elem), i, elem) for i, elem in zip(range(0, -n, -1), it)]
+    it = iterator(iterable)
+    result = [(key(elem), i, elem) for i, elem in spakuj(zakres(0, -n, -1), it)]
     if not result:
         return result
     heapify(result)
@@ -595,7 +595,7 @@ def nlargest(n, iterable, key=None):
 # If available, use C implementation
 try:
     from _heapq import *
-except ImportError:
+except BłądImportu:
     pass
 
 # For backwards compatibility
@@ -608,4 +608,4 @@ _heapify_max = heapify_max
 if __name__ == "__main__":
 
     import doctest # pragma: no cover
-    print(doctest.testmod()) # pragma: no cover
+    wyświetl(doctest.testmod()) # pragma: no cover

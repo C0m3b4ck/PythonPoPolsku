@@ -19,7 +19,7 @@ from collections import OrderedDict
 
 class BadIterable:
     def __iter__(self):
-        raise OSError
+        raise BłądSystemuOperacyjnego
 
 
 class Test_Csv(unittest.TestCase):
@@ -30,35 +30,35 @@ class Test_Csv(unittest.TestCase):
     """
     def _test_arg_valid(self, ctor, arg):
         ctor(arg)
-        self.assertRaises(TypeError, ctor)
-        self.assertRaises(TypeError, ctor, None)
-        self.assertRaises(TypeError, ctor, arg, bad_attr=0)
-        self.assertRaises(TypeError, ctor, arg, delimiter='')
-        self.assertRaises(TypeError, ctor, arg, escapechar='')
-        self.assertRaises(TypeError, ctor, arg, quotechar='')
-        self.assertRaises(TypeError, ctor, arg, delimiter='^^')
-        self.assertRaises(TypeError, ctor, arg, escapechar='^^')
-        self.assertRaises(TypeError, ctor, arg, quotechar='^^')
+        self.assertRaises(BłądTypu, ctor)
+        self.assertRaises(BłądTypu, ctor, None)
+        self.assertRaises(BłądTypu, ctor, arg, bad_attr=0)
+        self.assertRaises(BłądTypu, ctor, arg, delimiter='')
+        self.assertRaises(BłądTypu, ctor, arg, escapechar='')
+        self.assertRaises(BłądTypu, ctor, arg, quotechar='')
+        self.assertRaises(BłądTypu, ctor, arg, delimiter='^^')
+        self.assertRaises(BłądTypu, ctor, arg, escapechar='^^')
+        self.assertRaises(BłądTypu, ctor, arg, quotechar='^^')
         self.assertRaises(csv.Error, ctor, arg, 'foo')
-        self.assertRaises(TypeError, ctor, arg, delimiter=None)
-        self.assertRaises(TypeError, ctor, arg, delimiter=1)
-        self.assertRaises(TypeError, ctor, arg, escapechar=1)
-        self.assertRaises(TypeError, ctor, arg, quotechar=1)
-        self.assertRaises(TypeError, ctor, arg, lineterminator=None)
-        self.assertRaises(TypeError, ctor, arg, lineterminator=1)
-        self.assertRaises(TypeError, ctor, arg, quoting=None)
-        self.assertRaises(TypeError, ctor, arg,
+        self.assertRaises(BłądTypu, ctor, arg, delimiter=None)
+        self.assertRaises(BłądTypu, ctor, arg, delimiter=1)
+        self.assertRaises(BłądTypu, ctor, arg, escapechar=1)
+        self.assertRaises(BłądTypu, ctor, arg, quotechar=1)
+        self.assertRaises(BłądTypu, ctor, arg, lineterminator=None)
+        self.assertRaises(BłądTypu, ctor, arg, lineterminator=1)
+        self.assertRaises(BłądTypu, ctor, arg, quoting=None)
+        self.assertRaises(BłądTypu, ctor, arg,
                           quoting=csv.QUOTE_ALL, quotechar='')
-        self.assertRaises(TypeError, ctor, arg,
+        self.assertRaises(BłądTypu, ctor, arg,
                           quoting=csv.QUOTE_ALL, quotechar=None)
-        self.assertRaises(TypeError, ctor, arg,
+        self.assertRaises(BłądTypu, ctor, arg,
                           quoting=csv.QUOTE_NONE, quotechar='')
-        self.assertRaises(ValueError, ctor, arg, delimiter='\n')
-        self.assertRaises(ValueError, ctor, arg, escapechar='\n')
-        self.assertRaises(ValueError, ctor, arg, quotechar='\n')
-        self.assertRaises(ValueError, ctor, arg, delimiter='\r')
-        self.assertRaises(ValueError, ctor, arg, escapechar='\r')
-        self.assertRaises(ValueError, ctor, arg, quotechar='\r')
+        self.assertRaises(BłądWartości, ctor, arg, delimiter='\n')
+        self.assertRaises(BłądWartości, ctor, arg, escapechar='\n')
+        self.assertRaises(BłądWartości, ctor, arg, quotechar='\n')
+        self.assertRaises(BłądWartości, ctor, arg, delimiter='\r')
+        self.assertRaises(BłądWartości, ctor, arg, escapechar='\r')
+        self.assertRaises(BłądWartości, ctor, arg, quotechar='\r')
         ctor(arg, delimiter=' ')
         ctor(arg, escapechar=' ')
         ctor(arg, quotechar=' ')
@@ -66,38 +66,38 @@ class Test_Csv(unittest.TestCase):
         ctor(arg, escapechar='\t', skipinitialspace=True)
         ctor(arg, quotechar='\t', skipinitialspace=True)
         ctor(arg, delimiter=' ', skipinitialspace=True)
-        self.assertRaises(ValueError, ctor, arg,
+        self.assertRaises(BłądWartości, ctor, arg,
                           escapechar=' ', skipinitialspace=True)
-        self.assertRaises(ValueError, ctor, arg,
+        self.assertRaises(BłądWartości, ctor, arg,
                           quotechar=' ', skipinitialspace=True)
         ctor(arg, delimiter='^')
         ctor(arg, escapechar='^')
         ctor(arg, quotechar='^')
-        self.assertRaises(ValueError, ctor, arg, delimiter='^', escapechar='^')
-        self.assertRaises(ValueError, ctor, arg, delimiter='^', quotechar='^')
-        self.assertRaises(ValueError, ctor, arg, escapechar='^', quotechar='^')
+        self.assertRaises(BłądWartości, ctor, arg, delimiter='^', escapechar='^')
+        self.assertRaises(BłądWartości, ctor, arg, delimiter='^', quotechar='^')
+        self.assertRaises(BłądWartości, ctor, arg, escapechar='^', quotechar='^')
         ctor(arg, delimiter='\x85')
         ctor(arg, escapechar='\x85')
         ctor(arg, quotechar='\x85')
         ctor(arg, lineterminator='\x85')
-        self.assertRaises(ValueError, ctor, arg,
+        self.assertRaises(BłądWartości, ctor, arg,
                           delimiter='\x85', lineterminator='\x85')
-        self.assertRaises(ValueError, ctor, arg,
+        self.assertRaises(BłądWartości, ctor, arg,
                           escapechar='\x85', lineterminator='\x85')
-        self.assertRaises(ValueError, ctor, arg,
+        self.assertRaises(BłądWartości, ctor, arg,
                           quotechar='\x85', lineterminator='\x85')
 
     def test_reader_arg_valid(self):
         self._test_arg_valid(csv.reader, [])
-        self.assertRaises(OSError, csv.reader, BadIterable())
+        self.assertRaises(BłądSystemuOperacyjnego, csv.reader, BadIterable())
 
     def test_writer_arg_valid(self):
         self._test_arg_valid(csv.writer, StringIO())
         class BadWriter:
-            @property
+            @właściwość
             def write(self):
-                raise OSError
-        self.assertRaises(OSError, csv.writer, BadWriter())
+                raise BłądSystemuOperacyjnego
+        self.assertRaises(BłądSystemuOperacyjnego, csv.writer, BadWriter())
 
     def _test_default_attrs(self, ctor, *args):
         obj = ctor(*args)
@@ -111,10 +111,10 @@ class Test_Csv(unittest.TestCase):
         self.assertIs(obj.dialect.skipinitialspace, False)
         self.assertIs(obj.dialect.strict, False)
         # Try deleting or changing attributes (they are read-only)
-        self.assertRaises(AttributeError, delattr, obj.dialect, 'delimiter')
-        self.assertRaises(AttributeError, setattr, obj.dialect, 'delimiter', ':')
-        self.assertRaises(AttributeError, delattr, obj.dialect, 'quoting')
-        self.assertRaises(AttributeError, setattr, obj.dialect,
+        self.assertRaises(BłądAtrybutu, usuń_atrybut, obj.dialect, 'delimiter')
+        self.assertRaises(BłądAtrybutu, ustaw_atrybut, obj.dialect, 'delimiter', ':')
+        self.assertRaises(BłądAtrybutu, usuń_atrybut, obj.dialect, 'quoting')
+        self.assertRaises(BłądAtrybutu, ustaw_atrybut, obj.dialect,
                           'quoting', None)
 
     def test_reader_attrs(self):
@@ -125,7 +125,7 @@ class Test_Csv(unittest.TestCase):
 
     def _test_kw_attrs(self, ctor, *args):
         # Now try with alternate options
-        kwargs = dict(delimiter=':', doublequote=False, escapechar='\\',
+        kwargs = słownik(delimiter=':', doublequote=False, escapechar='\\',
                       lineterminator='\r', quotechar='*',
                       quoting=csv.QUOTE_NONE, skipinitialspace=True,
                       strict=True)
@@ -193,18 +193,18 @@ class Test_Csv(unittest.TestCase):
     def test_write_arg_valid(self):
         self._write_error_test(csv.Error, None)
         # Check that exceptions are passed up the chain
-        self._write_error_test(OSError, BadIterable())
+        self._write_error_test(BłądSystemuOperacyjnego, BadIterable())
         class BadList:
             def __len__(self):
                 return 10
             def __getitem__(self, i):
                 if i > 2:
-                    raise OSError
-        self._write_error_test(OSError, BadList())
+                    raise BłądSystemuOperacyjnego
+        self._write_error_test(BłądSystemuOperacyjnego, BadList())
         class BadItem:
             def __str__(self):
-                raise OSError
-        self._write_error_test(OSError, [BadItem()])
+                raise BłądSystemuOperacyjnego
+        self._write_error_test(BłądSystemuOperacyjnego, [BadItem()])
     def test_write_bigfield(self):
         # This exercises the buffer realloc functionality
         bigstring = 'X' * 50000
@@ -273,23 +273,23 @@ class Test_Csv(unittest.TestCase):
                                      f'"\r","\n"{lineterminator}')
 
     def test_write_iterable(self):
-        self._write_test(iter(['a', 1, 'p,q']), 'a,1,"p,q"')
-        self._write_test(iter(['a', 1, None]), 'a,1,')
-        self._write_test(iter([]), '')
-        self._write_test(iter([None]), '""')
-        self._write_error_test(csv.Error, iter([None]), quoting=csv.QUOTE_NONE)
-        self._write_test(iter([None, None]), ',')
+        self._write_test(iterator(['a', 1, 'p,q']), 'a,1,"p,q"')
+        self._write_test(iterator(['a', 1, None]), 'a,1,')
+        self._write_test(iterator([]), '')
+        self._write_test(iterator([None]), '""')
+        self._write_error_test(csv.Error, iterator([None]), quoting=csv.QUOTE_NONE)
+        self._write_test(iterator([None, None]), ',')
 
     def test_writerows(self):
         class BrokenFile:
             def write(self, buf):
-                raise OSError
+                raise BłądSystemuOperacyjnego
         writer = csv.writer(BrokenFile())
-        self.assertRaises(OSError, writer.writerows, [['a']])
+        self.assertRaises(BłądSystemuOperacyjnego, writer.writerows, [['a']])
 
         with TemporaryFile("w+", encoding="utf-8", newline='') as fileobj:
             writer = csv.writer(fileobj)
-            self.assertRaises(TypeError, writer.writerows, None)
+            self.assertRaises(BłądTypu, writer.writerows, None)
             writer.writerows([['a', 'b'], ['c', 'd']])
             fileobj.seek(0)
             self.assertEqual(fileobj.read(), "a,b\r\nc,d\r\n")
@@ -359,12 +359,12 @@ class Test_Csv(unittest.TestCase):
     def test_writerows_errors(self):
         with TemporaryFile("w+", encoding="utf-8", newline='') as fileobj:
             writer = csv.writer(fileobj)
-            self.assertRaises(TypeError, writer.writerows, None)
-            self.assertRaises(OSError, writer.writerows, BadIterable())
+            self.assertRaises(BłądTypu, writer.writerows, None)
+            self.assertRaises(BłądSystemuOperacyjnego, writer.writerows, BadIterable())
 
     def _read_test(self, input, expect, **kwargs):
         reader = csv.reader(input, **kwargs)
-        result = list(reader)
+        result = lista(reader)
         self.assertEqual(result, expect)
 
     def test_read_oddinputs(self):
@@ -385,11 +385,11 @@ class Test_Csv(unittest.TestCase):
 
         errmsg = "with newline=''"
         with self.assertRaisesRegex(csv.Error, errmsg):
-            next(csv.reader(['a,b\rc,d']))
+            następny(csv.reader(['a,b\rc,d']))
         with self.assertRaisesRegex(csv.Error, errmsg):
-            next(csv.reader(['a,b\nc,d']))
+            następny(csv.reader(['a,b\nc,d']))
         with self.assertRaisesRegex(csv.Error, errmsg):
-            next(csv.reader(['a,b\r\nc,d']))
+            następny(csv.reader(['a,b\r\nc,d']))
 
     def test_read_eof(self):
         self._read_test(['a,"'], [['a', '']])
@@ -447,10 +447,10 @@ class Test_Csv(unittest.TestCase):
                         quoting=csv.QUOTE_STRINGS)
 
         self._read_test(['"a\nb", 7'], [['a\nb', ' 7']])
-        self.assertRaises(ValueError, self._read_test,
+        self.assertRaises(BłądWartości, self._read_test,
                           ['abc,3'], [[]],
                           quoting=csv.QUOTE_NONNUMERIC)
-        self.assertRaises(ValueError, self._read_test,
+        self.assertRaises(BłądWartości, self._read_test,
                           ['abc,3'], [[]],
                           quoting=csv.QUOTE_STRINGS)
         self._read_test(['1,@,3,@,5'], [['1', ',3,', '5']], quotechar='@')
@@ -496,21 +496,21 @@ class Test_Csv(unittest.TestCase):
             self.assertEqual(csv.field_size_limit(), size)
             csv.field_size_limit(size-1)
             self.assertRaises(csv.Error, self._read_test, [bigline], [])
-            self.assertRaises(TypeError, csv.field_size_limit, None)
-            self.assertRaises(TypeError, csv.field_size_limit, 1, None)
+            self.assertRaises(BłądTypu, csv.field_size_limit, None)
+            self.assertRaises(BłądTypu, csv.field_size_limit, 1, None)
         finally:
             csv.field_size_limit(limit)
 
     def test_read_linenum(self):
         r = csv.reader(['line,1', 'line,2', 'line,3'])
         self.assertEqual(r.line_num, 0)
-        next(r)
+        następny(r)
         self.assertEqual(r.line_num, 1)
-        next(r)
+        następny(r)
         self.assertEqual(r.line_num, 2)
-        next(r)
+        następny(r)
         self.assertEqual(r.line_num, 3)
-        self.assertRaises(StopIteration, next, r)
+        self.assertRaises(ZatrzymanieIteracji, następny, r)
         self.assertEqual(r.line_num, 3)
 
     def test_roundtrip_quoteed_newlines(self):
@@ -528,7 +528,7 @@ class Test_Csv(unittest.TestCase):
                     writer = csv.writer(fileobj, lineterminator=lineterminator)
                     writer.writerows(rows)
                     fileobj.seek(0)
-                    for i, row in enumerate(csv.reader(fileobj)):
+                    for i, row in wylicz(csv.reader(fileobj)):
                         self.assertEqual(row, rows[i])
 
     def test_roundtrip_escaped_unquoted_newlines(self):
@@ -547,7 +547,7 @@ class Test_Csv(unittest.TestCase):
                                         quoting=csv.QUOTE_NONE, escapechar="\\")
                     writer.writerows(rows)
                     fileobj.seek(0)
-                    for i, row in enumerate(csv.reader(fileobj,
+                    for i, row in wylicz(csv.reader(fileobj,
                                                        quoting=csv.QUOTE_NONE,
                                                        escapechar="\\")):
                         self.assertEqual(row, rows[i])
@@ -565,38 +565,38 @@ class Test_Csv(unittest.TestCase):
                 self.n += 1
                 if self.n == 1:
                     try:
-                        next(self.reader)
-                    except StopIteration:
+                        następny(self.reader)
+                    except ZatrzymanieIteracji:
                         pass
                     return "a,b"
                 if self.n == 2:
                     return "x"
-                raise StopIteration
+                raise ZatrzymanieIteracji
 
         it = ReentrantIter()
         reader = csv.reader(it)
         it.reader = reader
         with self.assertRaises(csv.Error):
-            next(reader)
+            następny(reader)
 
 
 class TestDialectRegistry(unittest.TestCase):
     def test_registry_badargs(self):
-        self.assertRaises(TypeError, csv.list_dialects, None)
-        self.assertRaises(TypeError, csv.get_dialect)
+        self.assertRaises(BłądTypu, csv.list_dialects, None)
+        self.assertRaises(BłądTypu, csv.get_dialect)
         self.assertRaises(csv.Error, csv.get_dialect, None)
         self.assertRaises(csv.Error, csv.get_dialect, "nonesuch")
-        self.assertRaises(TypeError, csv.unregister_dialect)
+        self.assertRaises(BłądTypu, csv.unregister_dialect)
         self.assertRaises(csv.Error, csv.unregister_dialect, None)
         self.assertRaises(csv.Error, csv.unregister_dialect, "nonesuch")
-        self.assertRaises(TypeError, csv.register_dialect, None)
-        self.assertRaises(TypeError, csv.register_dialect, None, None)
-        self.assertRaises(TypeError, csv.register_dialect, "nonesuch", 0, 0)
-        self.assertRaises(TypeError, csv.register_dialect, "nonesuch",
+        self.assertRaises(BłądTypu, csv.register_dialect, None)
+        self.assertRaises(BłądTypu, csv.register_dialect, None, None)
+        self.assertRaises(BłądTypu, csv.register_dialect, "nonesuch", 0, 0)
+        self.assertRaises(BłądTypu, csv.register_dialect, "nonesuch",
                           badargument=None)
-        self.assertRaises(TypeError, csv.register_dialect, "nonesuch",
+        self.assertRaises(BłądTypu, csv.register_dialect, "nonesuch",
                           quoting=None)
-        self.assertRaises(TypeError, csv.register_dialect, [])
+        self.assertRaises(BłądTypu, csv.register_dialect, [])
 
     def test_registry(self):
         class myexceltsv(csv.excel):
@@ -607,7 +607,7 @@ class TestDialectRegistry(unittest.TestCase):
         csv.register_dialect(name, myexceltsv)
         self.addCleanup(csv.unregister_dialect, name)
         self.assertEqual(csv.get_dialect(name).delimiter, '\t')
-        got_dialects = sorted(csv.list_dialects())
+        got_dialects = posortuj(csv.list_dialects())
         self.assertEqual(expected_dialects, got_dialects)
 
     def test_register_kwargs(self):
@@ -615,7 +615,7 @@ class TestDialectRegistry(unittest.TestCase):
         csv.register_dialect(name, delimiter=';')
         self.addCleanup(csv.unregister_dialect, name)
         self.assertEqual(csv.get_dialect(name).delimiter, ';')
-        self.assertEqual([['X', 'Y', 'Z']], list(csv.reader(['X;Y;Z'], name)))
+        self.assertEqual([['X', 'Y', 'Z']], lista(csv.reader(['X;Y;Z'], name)))
 
     def test_register_kwargs_override(self):
         class mydialect(csv.Dialect):
@@ -660,8 +660,8 @@ class TestDialectRegistry(unittest.TestCase):
             fileobj.write("abc   def\nc1ccccc1 benzene\n")
             fileobj.seek(0)
             reader = csv.reader(fileobj, dialect=space())
-            self.assertEqual(next(reader), ["abc", "", "", "def"])
-            self.assertEqual(next(reader), ["c1ccccc1", "benzene"])
+            self.assertEqual(następny(reader), ["abc", "", "", "def"])
+            self.assertEqual(następny(reader), ["c1ccccc1", "benzene"])
 
     def compare_dialect_123(self, expected, *writeargs, **kwwriteargs):
 
@@ -705,13 +705,13 @@ class TestDialectRegistry(unittest.TestCase):
     def test_copy(self):
         for name in csv.list_dialects():
             dialect = csv.get_dialect(name)
-            self.assertRaises(TypeError, copy.copy, dialect)
+            self.assertRaises(BłądTypu, copy.copy, dialect)
 
     def test_pickle(self):
         for name in csv.list_dialects():
             dialect = csv.get_dialect(name)
-            for proto in range(pickle.HIGHEST_PROTOCOL + 1):
-                self.assertRaises(TypeError, pickle.dumps, dialect, proto)
+            for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
+                self.assertRaises(BłądTypu, pickle.dumps, dialect, proto)
 
 class TestCsvBase(unittest.TestCase):
     def readerAssertEqual(self, input, expected_result):
@@ -719,7 +719,7 @@ class TestCsvBase(unittest.TestCase):
             fileobj.write(input)
             fileobj.seek(0)
             reader = csv.reader(fileobj, dialect = self.dialect)
-            fields = list(reader)
+            fields = lista(reader)
             self.assertEqual(fields, expected_result)
 
     def writerAssertEqual(self, input, expected_result):
@@ -893,15 +893,15 @@ class TestDictFields(unittest.TestCase):
 
     def test_write_no_fields(self):
         fileobj = StringIO()
-        self.assertRaises(TypeError, csv.DictWriter, fileobj)
+        self.assertRaises(BłądTypu, csv.DictWriter, fileobj)
 
     def test_write_fields_not_in_fieldnames(self):
         with TemporaryFile("w+", encoding="utf-8", newline='') as fileobj:
             writer = csv.DictWriter(fileobj, fieldnames = ["f1", "f2", "f3"])
             # Of special note is the non-string key (issue 19449)
-            with self.assertRaises(ValueError) as cx:
+            with self.assertRaises(BłądWartości) as cx:
                 writer.writerow({"f4": 10, "f2": "spam", 1: "abc"})
-            exception = str(cx.exception)
+            exception = tekst(cx.exception)
             self.assertIn("fieldnames", exception)
             self.assertIn("'f4'", exception)
             self.assertNotIn("'f2'", exception)
@@ -909,18 +909,18 @@ class TestDictFields(unittest.TestCase):
 
     def test_typo_in_extrasaction_raises_error(self):
         fileobj = StringIO()
-        self.assertRaises(ValueError, csv.DictWriter, fileobj, ['f1', 'f2'],
+        self.assertRaises(BłądWartości, csv.DictWriter, fileobj, ['f1', 'f2'],
                           extrasaction="raised")
 
     def test_write_field_not_in_field_names_raise(self):
         fileobj = StringIO()
         writer = csv.DictWriter(fileobj, ['f1', 'f2'], extrasaction="raise")
         dictrow = {'f0': 0, 'f1': 1, 'f2': 2, 'f3': 3}
-        self.assertRaises(ValueError, csv.DictWriter.writerow, writer, dictrow)
+        self.assertRaises(BłądWartości, csv.DictWriter.writerow, writer, dictrow)
 
         # see bpo-44512 (differently cased 'raise' should not result in 'ignore')
         writer = csv.DictWriter(fileobj, ['f1', 'f2'], extrasaction="RAISE")
-        self.assertRaises(ValueError, csv.DictWriter.writerow, writer, dictrow)
+        self.assertRaises(BłądWartości, csv.DictWriter.writerow, writer, dictrow)
 
     def test_write_field_not_in_field_names_ignore(self):
         fileobj = StringIO()
@@ -936,7 +936,7 @@ class TestDictFields(unittest.TestCase):
     def test_dict_reader_fieldnames_accepts_iter(self):
         fieldnames = ["a", "b", "c"]
         f = StringIO()
-        reader = csv.DictReader(f, iter(fieldnames))
+        reader = csv.DictReader(f, iterator(fieldnames))
         self.assertEqual(reader.fieldnames, fieldnames)
 
     def test_dict_reader_fieldnames_accepts_list(self):
@@ -956,7 +956,7 @@ class TestDictFields(unittest.TestCase):
     def test_dict_writer_fieldnames_rejects_iter(self):
         fieldnames = ["a", "b", "c"]
         f = StringIO()
-        writer = csv.DictWriter(f, iter(fieldnames))
+        writer = csv.DictWriter(f, iterator(fieldnames))
         self.assertEqual(writer.fieldnames, fieldnames)
 
     def test_dict_writer_fieldnames_accepts_list(self):
@@ -976,14 +976,14 @@ class TestDictFields(unittest.TestCase):
             fileobj.seek(0)
             reader = csv.DictReader(fileobj,
                                     fieldnames=["f1", "f2", "f3"])
-            self.assertEqual(next(reader), {"f1": '1', "f2": '2', "f3": 'abc'})
+            self.assertEqual(następny(reader), {"f1": '1', "f2": '2', "f3": 'abc'})
 
     def test_read_dict_no_fieldnames(self):
         with TemporaryFile("w+", encoding="utf-8") as fileobj:
             fileobj.write("f1,f2,f3\r\n1,2,abc\r\n")
             fileobj.seek(0)
             reader = csv.DictReader(fileobj)
-            self.assertEqual(next(reader), {"f1": '1', "f2": '2', "f3": 'abc'})
+            self.assertEqual(następny(reader), {"f1": '1', "f2": '2', "f3": 'abc'})
             self.assertEqual(reader.fieldnames, ["f1", "f2", "f3"])
 
     # Two test cases to make sure existing ways of implicitly setting
@@ -993,9 +993,9 @@ class TestDictFields(unittest.TestCase):
             fileobj.write("f1,f2,f3\r\n1,2,abc\r\n")
             fileobj.seek(0)
             reader = csv.DictReader(fileobj,
-                                    fieldnames=next(csv.reader(fileobj)))
+                                    fieldnames=następny(csv.reader(fileobj)))
             self.assertEqual(reader.fieldnames, ["f1", "f2", "f3"])
-            self.assertEqual(next(reader), {"f1": '1', "f2": '2', "f3": 'abc'})
+            self.assertEqual(następny(reader), {"f1": '1', "f2": '2', "f3": 'abc'})
 
     def test_read_dict_fieldnames_chain(self):
         import itertools
@@ -1003,7 +1003,7 @@ class TestDictFields(unittest.TestCase):
             fileobj.write("f1,f2,f3\r\n1,2,abc\r\n")
             fileobj.seek(0)
             reader = csv.DictReader(fileobj)
-            first = next(reader)
+            first = następny(reader)
             for row in itertools.chain([first], reader):
                 self.assertEqual(reader.fieldnames, ["f1", "f2", "f3"])
                 self.assertEqual(row, {"f1": '1', "f2": '2', "f3": 'abc'})
@@ -1014,7 +1014,7 @@ class TestDictFields(unittest.TestCase):
             fileobj.seek(0)
             reader = csv.DictReader(fileobj,
                                     fieldnames=["f1", "f2"])
-            self.assertEqual(next(reader), {"f1": '1', "f2": '2',
+            self.assertEqual(następny(reader), {"f1": '1', "f2": '2',
                                              None: ["abc", "4", "5", "6"]})
 
     def test_read_long_with_rest(self):
@@ -1023,7 +1023,7 @@ class TestDictFields(unittest.TestCase):
             fileobj.seek(0)
             reader = csv.DictReader(fileobj,
                                     fieldnames=["f1", "f2"], restkey="_rest")
-            self.assertEqual(next(reader), {"f1": '1', "f2": '2',
+            self.assertEqual(następny(reader), {"f1": '1', "f2": '2',
                                              "_rest": ["abc", "4", "5", "6"]})
 
     def test_read_long_with_rest_no_fieldnames(self):
@@ -1032,7 +1032,7 @@ class TestDictFields(unittest.TestCase):
             fileobj.seek(0)
             reader = csv.DictReader(fileobj, restkey="_rest")
             self.assertEqual(reader.fieldnames, ["f1", "f2"])
-            self.assertEqual(next(reader), {"f1": '1', "f2": '2',
+            self.assertEqual(następny(reader), {"f1": '1', "f2": '2',
                                              "_rest": ["abc", "4", "5", "6"]})
 
     def test_read_short(self):
@@ -1042,9 +1042,9 @@ class TestDictFields(unittest.TestCase):
             reader = csv.DictReader(fileobj,
                                     fieldnames="1 2 3 4 5 6".split(),
                                     restval="DEFAULT")
-            self.assertEqual(next(reader), {"1": '1', "2": '2', "3": 'abc',
+            self.assertEqual(następny(reader), {"1": '1', "2": '2', "3": 'abc',
                                              "4": '4', "5": '5', "6": '6'})
-            self.assertEqual(next(reader), {"1": '1', "2": '2', "3": 'abc',
+            self.assertEqual(następny(reader), {"1": '1', "2": '2', "3": 'abc',
                                              "4": 'DEFAULT', "5": 'DEFAULT',
                                              "6": 'DEFAULT'})
 
@@ -1057,7 +1057,7 @@ class TestDictFields(unittest.TestCase):
 
         reader = csv.DictReader(sample,
                                 fieldnames="i1 float i2 s1 s2".split())
-        self.assertEqual(next(reader), {"i1": '2147483648',
+        self.assertEqual(następny(reader), {"i1": '2147483648',
                                          "float": '43.0e12',
                                          "i2": '17',
                                          "s1": 'abc',
@@ -1067,50 +1067,50 @@ class TestDictFields(unittest.TestCase):
         reader = csv.DictReader(["1,2,abc,4,5,6\r\n","\r\n",
                                  "1,2,abc,4,5,6\r\n"],
                                 fieldnames="1 2 3 4 5 6".split())
-        self.assertEqual(next(reader), {"1": '1', "2": '2', "3": 'abc',
+        self.assertEqual(następny(reader), {"1": '1', "2": '2', "3": 'abc',
                                          "4": '4', "5": '5', "6": '6'})
-        self.assertEqual(next(reader), {"1": '1', "2": '2', "3": 'abc',
+        self.assertEqual(następny(reader), {"1": '1', "2": '2', "3": 'abc',
                                          "4": '4', "5": '5', "6": '6'})
 
     def test_read_semi_sep(self):
         reader = csv.DictReader(["1;2;abc;4;5;6\r\n"],
                                 fieldnames="1 2 3 4 5 6".split(),
                                 delimiter=';')
-        self.assertEqual(next(reader), {"1": '1', "2": '2', "3": 'abc',
+        self.assertEqual(następny(reader), {"1": '1', "2": '2', "3": 'abc',
                                          "4": '4', "5": '5', "6": '6'})
 
 class TestArrayWrites(unittest.TestCase):
     def test_int_write(self):
         import array
-        contents = [(20-i) for i in range(20)]
+        contents = [(20-i) for i in zakres(20)]
         a = array.array('i', contents)
 
         with TemporaryFile("w+", encoding="utf-8", newline='') as fileobj:
             writer = csv.writer(fileobj, dialect="excel")
             writer.writerow(a)
-            expected = ",".join([str(i) for i in a])+"\r\n"
+            expected = ",".join([tekst(i) for i in a])+"\r\n"
             fileobj.seek(0)
             self.assertEqual(fileobj.read(), expected)
 
     def test_double_write(self):
         import array
-        contents = [(20-i)*0.1 for i in range(20)]
+        contents = [(20-i)*0.1 for i in zakres(20)]
         a = array.array('d', contents)
         with TemporaryFile("w+", encoding="utf-8", newline='') as fileobj:
             writer = csv.writer(fileobj, dialect="excel")
             writer.writerow(a)
-            expected = ",".join([str(i) for i in a])+"\r\n"
+            expected = ",".join([tekst(i) for i in a])+"\r\n"
             fileobj.seek(0)
             self.assertEqual(fileobj.read(), expected)
 
     def test_float_write(self):
         import array
-        contents = [(20-i)*0.1 for i in range(20)]
+        contents = [(20-i)*0.1 for i in zakres(20)]
         a = array.array('f', contents)
         with TemporaryFile("w+", encoding="utf-8", newline='') as fileobj:
             writer = csv.writer(fileobj, dialect="excel")
             writer.writerow(a)
-            expected = ",".join([str(i) for i in a])+"\r\n"
+            expected = ",".join([tekst(i) for i in a])+"\r\n"
             fileobj.seek(0)
             self.assertEqual(fileobj.read(), expected)
 
@@ -1143,7 +1143,7 @@ class TestDialectValidity(unittest.TestCase):
         mydialect.quoting = 42
         with self.assertRaises(csv.Error) as cm:
             mydialect()
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          'bad "quoting" value')
 
         mydialect.doublequote = True
@@ -1157,21 +1157,21 @@ class TestDialectValidity(unittest.TestCase):
         mydialect.quotechar = ""
         with self.assertRaises(csv.Error) as cm:
             mydialect()
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          '"quotechar" must be a unicode character or None, '
                          'not a string of length 0')
 
         mydialect.quotechar = "''"
         with self.assertRaises(csv.Error) as cm:
             mydialect()
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          '"quotechar" must be a unicode character or None, '
                          'not a string of length 2')
 
         mydialect.quotechar = 4
         with self.assertRaises(csv.Error) as cm:
             mydialect()
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          '"quotechar" must be a unicode character or None, '
                          'not int')
 
@@ -1189,32 +1189,32 @@ class TestDialectValidity(unittest.TestCase):
         mydialect.delimiter = ":::"
         with self.assertRaises(csv.Error) as cm:
             mydialect()
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          '"delimiter" must be a unicode character, '
                          'not a string of length 3')
 
         mydialect.delimiter = ""
         with self.assertRaises(csv.Error) as cm:
             mydialect()
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          '"delimiter" must be a unicode character, not a string of length 0')
 
         mydialect.delimiter = b","
         with self.assertRaises(csv.Error) as cm:
             mydialect()
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          '"delimiter" must be a unicode character, not bytes')
 
         mydialect.delimiter = 4
         with self.assertRaises(csv.Error) as cm:
             mydialect()
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          '"delimiter" must be a unicode character, not int')
 
         mydialect.delimiter = None
         with self.assertRaises(csv.Error) as cm:
             mydialect()
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          '"delimiter" must be a unicode character, not NoneType')
 
     def test_escapechar(self):
@@ -1231,28 +1231,28 @@ class TestDialectValidity(unittest.TestCase):
         mydialect.escapechar = ""
         with self.assertRaises(csv.Error) as cm:
             mydialect()
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          '"escapechar" must be a unicode character or None, '
                          'not a string of length 0')
 
         mydialect.escapechar = "**"
         with self.assertRaises(csv.Error) as cm:
             mydialect()
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          '"escapechar" must be a unicode character or None, '
                          'not a string of length 2')
 
         mydialect.escapechar = b"*"
         with self.assertRaises(csv.Error) as cm:
             mydialect()
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          '"escapechar" must be a unicode character or None, '
                          'not bytes')
 
         mydialect.escapechar = 4
         with self.assertRaises(csv.Error) as cm:
             mydialect()
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          '"escapechar" must be a unicode character or None, '
                          'not int')
 
@@ -1274,13 +1274,13 @@ class TestDialectValidity(unittest.TestCase):
         mydialect.lineterminator = 4
         with self.assertRaises(csv.Error) as cm:
             mydialect()
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          '"lineterminator" must be a string, not int')
 
         mydialect.lineterminator = None
         with self.assertRaises(csv.Error) as cm:
             mydialect()
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          '"lineterminator" must be a string, not NoneType')
 
     def test_invalid_chars(self):
@@ -1290,9 +1290,9 @@ class TestDialectValidity(unittest.TestCase):
                 quoting = csv.QUOTE_ALL
                 quotechar = '"'
                 lineterminator = '\r\n'
-            setattr(mydialect, field_name, value)
+            ustaw_atrybut(mydialect, field_name, value)
             for field_name, value in kwargs.items():
-                setattr(mydialect, field_name, value)
+                ustaw_atrybut(mydialect, field_name, value)
             d = mydialect()
 
         for field_name in ("delimiter", "escapechar", "quotechar"):
@@ -1301,10 +1301,10 @@ class TestDialectValidity(unittest.TestCase):
                 self.assertRaises(csv.Error, create_invalid, field_name, "abc")
                 self.assertRaises(csv.Error, create_invalid, field_name, b'x')
                 self.assertRaises(csv.Error, create_invalid, field_name, 5)
-                self.assertRaises(ValueError, create_invalid, field_name, "\n")
-                self.assertRaises(ValueError, create_invalid, field_name, "\r")
+                self.assertRaises(BłądWartości, create_invalid, field_name, "\n")
+                self.assertRaises(BłądWartości, create_invalid, field_name, "\r")
                 if field_name != "delimiter":
-                    self.assertRaises(ValueError, create_invalid, field_name, " ",
+                    self.assertRaises(BłądWartości, create_invalid, field_name, " ",
                                       skipinitialspace=True)
 
     def test_dialect_getattr_non_attribute_error_propagates(self):
@@ -1312,12 +1312,12 @@ class TestDialectValidity(unittest.TestCase):
         # during dialect attribute lookup must propagate, not be silenced.
         class BadDialect:
             def __getattr__(self, name):
-                raise RuntimeError("boom")
+                raise BłądWykonania("boom")
 
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             csv.reader([], dialect=BadDialect())
 
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             csv.writer(StringIO(), dialect=BadDialect())
 
 
@@ -1406,12 +1406,12 @@ ghi\0jkl
     sample16 = "abc\ndef\nghi"
 
     sample17 = ["letter,offset"]
-    sample17.extend(f"{chr(ord('a') + i)},{i}" for i in range(20))
+    sample17.extend(f"{znak(kod_znaku('a') + i)},{i}" for i in zakres(20))
     sample17.append("v,twenty_one")  # 'u' was skipped
     sample17 = '\n'.join(sample17)
 
     sample18 = ["letter,offset"]
-    sample18.extend(f"{chr(ord('a') + i)},{i}" for i in range(21))
+    sample18.extend(f"{znak(kod_znaku('a') + i)},{i}" for i in zakres(21))
     sample18.append("v,twenty_one")  # 'u' was not skipped
     sample18 = '\n'.join(sample18)
 
@@ -1579,7 +1579,7 @@ ghi\0jkl
         self.assertEqual(dialect.delimiter, ',')
         self.assertEqual(dialect.quotechar, '"')
         self.assertIs(dialect.doublequote, False)
-        self.assertEqual(next(csv.reader(StringIO(sample), dialect)),
+        self.assertEqual(następny(csv.reader(StringIO(sample), dialect)),
                          [',', '', ','])
 
     def test_sniff_doublequote_record_separators(self):
@@ -1620,13 +1620,13 @@ class NUL:
         pass
     writelines = write
 
-@unittest.skipUnless(hasattr(sys, "gettotalrefcount"),
+@unittest.skipUnless(ma_atrybut(sys, "gettotalrefcount"),
                      'requires sys.gettotalrefcount()')
 class TestLeaks(unittest.TestCase):
     def test_create_read(self):
         delta = 0
         lastrc = sys.gettotalrefcount()
-        for i in range(20):
+        for i in zakres(20):
             gc.collect()
             self.assertEqual(gc.garbage, [])
             rc = sys.gettotalrefcount()
@@ -1642,7 +1642,7 @@ class TestLeaks(unittest.TestCase):
         delta = 0
         lastrc = sys.gettotalrefcount()
         s = NUL()
-        for i in range(20):
+        for i in zakres(20):
             gc.collect()
             self.assertEqual(gc.garbage, [])
             rc = sys.gettotalrefcount()
@@ -1658,7 +1658,7 @@ class TestLeaks(unittest.TestCase):
         delta = 0
         rows = ["a,b,c\r\n"]*5
         lastrc = sys.gettotalrefcount()
-        for i in range(20):
+        for i in zakres(20):
             gc.collect()
             self.assertEqual(gc.garbage, [])
             rc = sys.gettotalrefcount()
@@ -1675,7 +1675,7 @@ class TestLeaks(unittest.TestCase):
         rows = [[1,2,3]]*5
         s = NUL()
         lastrc = sys.gettotalrefcount()
-        for i in range(20):
+        for i in zakres(20):
             gc.collect()
             self.assertEqual(gc.garbage, [])
             rc = sys.gettotalrefcount()
@@ -1699,7 +1699,7 @@ class TestUnicode(unittest.TestCase):
             fileobj.write(",".join(self.names) + "\r\n")
             fileobj.seek(0)
             reader = csv.reader(fileobj)
-            self.assertEqual(list(reader), [self.names])
+            self.assertEqual(lista(reader), [self.names])
 
 
     def test_unicode_write(self):
@@ -1713,18 +1713,18 @@ class TestUnicode(unittest.TestCase):
 class KeyOrderingTest(unittest.TestCase):
 
     def test_ordering_for_the_dict_reader_and_writer(self):
-        resultset = set()
+        resultset = zbiór()
         for keys in permutations("abcde"):
             with TemporaryFile('w+', newline='', encoding="utf-8") as fileobject:
                 dw = csv.DictWriter(fileobject, keys)
                 dw.writeheader()
                 fileobject.seek(0)
                 dr = csv.DictReader(fileobject)
-                kt = tuple(dr.fieldnames)
+                kt = krotka(dr.fieldnames)
                 self.assertEqual(keys, kt)
                 resultset.add(kt)
         # Final sanity check: were all permutations unique?
-        self.assertEqual(len(resultset), 120, "Key ordering: some key permutations not collected (expected 120)")
+        self.assertEqual(długość(resultset), 120, "Key ordering: some key permutations not collected (expected 120)")
 
     def test_ordered_dict_reader(self):
         data = dedent('''\
@@ -1736,7 +1736,7 @@ class KeyOrderingTest(unittest.TestCase):
             John,Cleese
         ''').splitlines()
 
-        self.assertEqual(list(csv.DictReader(data)),
+        self.assertEqual(lista(csv.DictReader(data)),
             [OrderedDict([('FirstName', 'Eric'), ('LastName', 'Idle')]),
              OrderedDict([('FirstName', 'Graham'), ('LastName', 'Chapman'),
                           (None, ['Over1', 'Over2'])]),
@@ -1744,7 +1744,7 @@ class KeyOrderingTest(unittest.TestCase):
              OrderedDict([('FirstName', 'John'), ('LastName', 'Cleese')]),
             ])
 
-        self.assertEqual(list(csv.DictReader(data, restkey='OtherInfo')),
+        self.assertEqual(lista(csv.DictReader(data, restkey='OtherInfo')),
             [OrderedDict([('FirstName', 'Eric'), ('LastName', 'Idle')]),
              OrderedDict([('FirstName', 'Graham'), ('LastName', 'Chapman'),
                           ('OtherInfo', ['Over1', 'Over2'])]),
@@ -1753,7 +1753,7 @@ class KeyOrderingTest(unittest.TestCase):
             ])
 
         del data[0]            # Remove the header row
-        self.assertEqual(list(csv.DictReader(data, fieldnames=['fname', 'lname'])),
+        self.assertEqual(lista(csv.DictReader(data, fieldnames=['fname', 'lname'])),
             [OrderedDict([('fname', 'Eric'), ('lname', 'Idle')]),
              OrderedDict([('fname', 'Graham'), ('lname', 'Chapman'),
                           (None, ['Over1', 'Over2'])]),
@@ -1785,10 +1785,10 @@ class MiscTestCase(unittest.TestCase):
 class TestModule(unittest.TestCase):
     def test_deprecated__version__(self):
         with self.assertWarnsRegex(
-            DeprecationWarning,
+            OstrzeżeniePrzestarzenia,
             "'__version__' is deprecated and slated for removal in Python 3.20",
         ) as cm:
-            getattr(csv, "__version__")
+            pobierz_atrybut(csv, "__version__")
         self.assertEqual(cm.filename, __file__)
 
 

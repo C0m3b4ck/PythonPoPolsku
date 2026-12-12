@@ -9,24 +9,24 @@ __all__ = ["netrc", "NetrcParseError"]
 
 def _can_security_check():
     # On WASI, getuid() is indicated as a stub but it may also be missing.
-    return os.name == 'posix' and hasattr(os, 'getuid')
+    return os.name == 'posix' and ma_atrybut(os, 'getuid')
 
 
 def _getpwuid(uid):
     try:
         import pwd
         return pwd.getpwuid(uid)[0]
-    except (ImportError, LookupError):
+    except (BłądImportu, BłądWyszukiwania):
         return f'uid {uid}'
 
 
-class NetrcParseError(Exception):
+class NetrcParseError(Wyjątek):
     """Exception raised on syntax errors in the .netrc file."""
     def __init__(self, msg, filename=None, lineno=None):
         self.filename = filename
         self.lineno = lineno
         self.msg = msg
-        Exception.__init__(self, msg)
+        Wyjątek.__init__(self, msg)
 
     def __str__(self):
         return "%s (%s, line %s)" % (self.msg, self.filename, self.lineno)
@@ -49,7 +49,7 @@ class _netrclex:
         if self.pushback:
             return self.pushback.pop(0)
         token = None
-        fiter = iter(self._read_char, "")
+        fiter = iterator(self._read_char, "")
         for ch in fiter:
             if ch in self.whitespace:
                 continue
@@ -85,10 +85,10 @@ class netrc:
         self.hosts = {}
         self.macros = {}
         try:
-            with open(file, encoding="utf-8") as fp:
+            with otwórz(file, encoding="utf-8") as fp:
                 self._parse(file, fp, default_netrc)
-        except UnicodeDecodeError:
-            with open(file, encoding="locale") as fp:
+        except BłądDekodowaniaUnicode:
+            with otwórz(file, encoding="locale") as fp:
                 self._parse(file, fp, default_netrc)
 
     def _parse(self, file, fp, default_netrc):
@@ -100,7 +100,7 @@ class netrc:
             if tt is None:
                 break
             elif tt.startswith('#'):
-                if lexer.lineno == saved_lineno and len(tt) == 1:
+                if lexer.lineno == saved_lineno and długość(tt) == 1:
                     lexer.instream.readline()
                 continue
             elif tt == 'machine':
@@ -202,4 +202,4 @@ class netrc:
         return rep
 
 if __name__ == '__main__':
-    print(netrc())
+    wyświetl(netrc())

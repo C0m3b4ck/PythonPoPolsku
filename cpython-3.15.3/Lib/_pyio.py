@@ -19,7 +19,7 @@ import io
 from io import (__all__, SEEK_SET, SEEK_CUR, SEEK_END, Reader, Writer)  # noqa: F401
 
 valid_seek_flags = {0, 1, 2}  # Hardwired values
-if hasattr(os, 'SEEK_HOLE') :
+if ma_atrybut(os, 'SEEK_HOLE') :
     valid_seek_flags.add(os.SEEK_HOLE)
     valid_seek_flags.add(os.SEEK_DATA)
 
@@ -35,7 +35,7 @@ DEFAULT_BUFFER_SIZE = 128 * 1024  # bytes
 BlockingIOError = BlockingIOError
 
 # Does open() check its 'errors' argument?
-_CHECK_ERRORS = (hasattr(sys, "gettotalrefcount") or sys.flags.dev_mode)
+_CHECK_ERRORS = (ma_atrybut(sys, "gettotalrefcount") or sys.flags.dev_mode)
 
 
 def text_encoding(encoding, stacklevel=2):
@@ -61,7 +61,7 @@ def text_encoding(encoding, stacklevel=2):
         if sys.flags.warn_default_encoding:
             import warnings
             warnings.warn("'encoding' argument not specified.",
-                          EncodingWarning, stacklevel + 1)
+                          OstrzeżenieKodowania, stacklevel + 1)
     return encoding
 
 
@@ -71,7 +71,7 @@ def text_encoding(encoding, stacklevel=2):
 # as a class variable (as dbm.dumb does).
 #
 # See init_set_builtins_open() in Python/pylifecycle.c.
-@staticmethod
+@metoda_statyczna
 def open(file, mode="r", buffering=-1, encoding=None, errors=None,
          newline=None, closefd=True, opener=None):
 
@@ -191,21 +191,21 @@ def open(file, mode="r", buffering=-1, encoding=None, errors=None,
     opened in a text mode, and for bytes a BytesIO can be used like a file
     opened in a binary mode.
     """
-    if not isinstance(file, int):
+    if not jest_instancją(file, liczba_całkowita):
         file = os.fspath(file)
-    if not isinstance(file, (str, bytes, int)):
-        raise TypeError("invalid file: %r" % file)
-    if not isinstance(mode, str):
-        raise TypeError("invalid mode: %r" % mode)
-    if not isinstance(buffering, int):
-        raise TypeError("invalid buffering: %r" % buffering)
-    if encoding is not None and not isinstance(encoding, str):
-        raise TypeError("invalid encoding: %r" % encoding)
-    if errors is not None and not isinstance(errors, str):
-        raise TypeError("invalid errors: %r" % errors)
-    modes = set(mode)
-    if modes - set("axrwb+t") or len(mode) > len(modes):
-        raise ValueError("invalid mode: %r" % mode)
+    if not jest_instancją(file, (tekst, bajty, liczba_całkowita)):
+        raise BłądTypu("invalid file: %r" % file)
+    if not jest_instancją(mode, tekst):
+        raise BłądTypu("invalid mode: %r" % mode)
+    if not jest_instancją(buffering, liczba_całkowita):
+        raise BłądTypu("invalid buffering: %r" % buffering)
+    if encoding is not None and not jest_instancją(encoding, tekst):
+        raise BłądTypu("invalid encoding: %r" % encoding)
+    if errors is not None and not jest_instancją(errors, tekst):
+        raise BłądTypu("invalid errors: %r" % errors)
+    modes = zbiór(mode)
+    if modes - zbiór("axrwb+t") or długość(mode) > długość(modes):
+        raise BłądWartości("invalid mode: %r" % mode)
     creating = "x" in modes
     reading = "r" in modes
     writing = "w" in modes
@@ -214,22 +214,22 @@ def open(file, mode="r", buffering=-1, encoding=None, errors=None,
     text = "t" in modes
     binary = "b" in modes
     if text and binary:
-        raise ValueError("can't have text and binary mode at once")
+        raise BłądWartości("can't have text and binary mode at once")
     if creating + reading + writing + appending > 1:
-        raise ValueError("can't have read/write/append mode at once")
+        raise BłądWartości("can't have read/write/append mode at once")
     if not (creating or reading or writing or appending):
-        raise ValueError("must have exactly one of read/write/append mode")
+        raise BłądWartości("must have exactly one of read/write/append mode")
     if binary and encoding is not None:
-        raise ValueError("binary mode doesn't take an encoding argument")
+        raise BłądWartości("binary mode doesn't take an encoding argument")
     if binary and errors is not None:
-        raise ValueError("binary mode doesn't take an errors argument")
+        raise BłądWartości("binary mode doesn't take an errors argument")
     if binary and newline is not None:
-        raise ValueError("binary mode doesn't take a newline argument")
+        raise BłądWartości("binary mode doesn't take a newline argument")
     if binary and buffering == 1:
         import warnings
         warnings.warn("line buffering (buffering=1) isn't supported in binary "
                       "mode, the default buffer size will be used",
-                      RuntimeWarning, 2)
+                      OstrzeżenieWykonania, 2)
     raw = FileIO(file,
                  (creating and "x" or "") +
                  (reading and "r" or "") +
@@ -244,13 +244,13 @@ def open(file, mode="r", buffering=-1, encoding=None, errors=None,
             buffering = -1
             line_buffering = True
         if buffering < 0:
-            buffering = max(min(raw._blksize, 8192 * 1024), DEFAULT_BUFFER_SIZE)
+            buffering = maksimum(minimum(raw._blksize, 8192 * 1024), DEFAULT_BUFFER_SIZE)
         if buffering < 0:
-            raise ValueError("invalid buffering size")
+            raise BłądWartości("invalid buffering size")
         if buffering == 0:
             if binary:
                 return result
-            raise ValueError("can't have unbuffered text I/O")
+            raise BłądWartości("can't have unbuffered text I/O")
         if updating:
             buffer = BufferedRandom(raw, buffering)
         elif creating or writing or appending:
@@ -258,7 +258,7 @@ def open(file, mode="r", buffering=-1, encoding=None, errors=None,
         elif reading:
             buffer = BufferedReader(raw, buffering)
         else:
-            raise ValueError("unknown mode: %r" % mode)
+            raise BłądWartości("unknown mode: %r" % mode)
         result = buffer
         if binary:
             return result
@@ -286,12 +286,12 @@ def _open_code_with_warning(path):
     """
     import warnings
     warnings.warn("_pyio.open_code() may not be using hooks",
-                  RuntimeWarning, 2)
+                  OstrzeżenieWykonania, 2)
     return open(path, "rb")
 
 try:
     open_code = io.open_code
-except AttributeError:
+except BłądAtrybutu:
     open_code = _open_code_with_warning
 
 
@@ -299,8 +299,8 @@ except AttributeError:
 # same object.
 try:
     UnsupportedOperation = io.UnsupportedOperation
-except AttributeError:
-    class UnsupportedOperation(OSError, ValueError):
+except BłądAtrybutu:
+    class UnsupportedOperation(BłądSystemuOperacyjnego, BłądWartości):
         pass
 
 
@@ -402,7 +402,7 @@ class IOBase(metaclass=abc.ABCMeta):
         """Destructor.  Calls close()."""
         try:
             closed = self.closed
-        except AttributeError:
+        except BłądAtrybutu:
             # If getting closed fails, then the object is probably
             # in an unusable state, so ignore.
             return
@@ -410,7 +410,7 @@ class IOBase(metaclass=abc.ABCMeta):
         if closed:
             return
 
-        if dealloc_warn := getattr(self, "_dealloc_warn", None):
+        if dealloc_warn := pobierz_atrybut(self, "_dealloc_warn", None):
             dealloc_warn(self)
 
         # If close() fails, the caller logs the exception with
@@ -462,7 +462,7 @@ class IOBase(metaclass=abc.ABCMeta):
             raise UnsupportedOperation("File or stream is not writable."
                                        if msg is None else msg)
 
-    @property
+    @właściwość
     def closed(self):
         """closed: bool.  True iff the file has been closed.
 
@@ -474,7 +474,7 @@ class IOBase(metaclass=abc.ABCMeta):
         """Internal: raise a ValueError if file is closed
         """
         if self.closed:
-            raise ValueError("I/O operation on closed file."
+            raise BłądWartości("I/O operation on closed file."
                              if msg is None else msg)
 
     ### Context manager ###
@@ -521,14 +521,14 @@ class IOBase(metaclass=abc.ABCMeta):
         terminator(s) recognized.
         """
         # For backwards compatibility, a (slowish) readline().
-        if hasattr(self, "peek"):
+        if ma_atrybut(self, "peek"):
             def nreadahead():
                 readahead = self.peek(1)
                 if not readahead:
                     return 1
-                n = (readahead.find(b"\n") + 1) or len(readahead)
+                n = (readahead.find(b"\n") + 1) or długość(readahead)
                 if size >= 0:
-                    n = min(n, size - len(res))
+                    n = minimum(n, size - długość(res))
                 return n
         else:
             def nreadahead():
@@ -538,12 +538,12 @@ class IOBase(metaclass=abc.ABCMeta):
         else:
             try:
                 size_index = size.__index__
-            except AttributeError:
-                raise TypeError(f"{size!r} is not an integer")
+            except BłądAtrybutu:
+                raise BłądTypu(f"{size!r} is not an integer")
             else:
                 size = size_index()
-        res = bytearray()
-        while size < 0 or len(res) < size:
+        res = tablica_bajtów()
+        while size < 0 or długość(res) < size:
             b = self.read(nreadahead())
             if not b:
                 break
@@ -559,7 +559,7 @@ class IOBase(metaclass=abc.ABCMeta):
     def __next__(self):
         line = self.readline()
         if not line:
-            raise StopIteration
+            raise ZatrzymanieIteracji
         return line
 
     def readlines(self, hint=None):
@@ -570,12 +570,12 @@ class IOBase(metaclass=abc.ABCMeta):
         lines so far exceeds hint.
         """
         if hint is None or hint <= 0:
-            return list(self)
+            return lista(self)
         n = 0
         lines = []
         for line in self:
             lines.append(line)
-            n += len(line)
+            n += długość(line)
             if n >= hint:
                 break
         return lines
@@ -617,18 +617,18 @@ class RawIOBase(IOBase):
             size = -1
         if size < 0:
             return self.readall()
-        b = bytearray(size.__index__())
+        b = tablica_bajtów(size.__index__())
         n = self.readinto(b)
         if n is None:
             return None
-        if n < 0 or n > len(b):
-            raise ValueError(f"readinto returned {n} outside buffer size {len(b)}")
+        if n < 0 or n > długość(b):
+            raise BłądWartości(f"readinto returned {n} outside buffer size {długość(b)}")
         del b[n:]
         return b.take_bytes()
 
     def readall(self):
         """Read until EOF, using multiple read() call."""
-        res = bytearray()
+        res = tablica_bajtów()
         while data := self.read(DEFAULT_BUFFER_SIZE):
             res += data
         if res:
@@ -725,15 +725,15 @@ class BufferedIOBase(IOBase):
         return self._readinto(b, read1=True)
 
     def _readinto(self, b, read1):
-        if not isinstance(b, memoryview):
-            b = memoryview(b)
+        if not jest_instancją(b, widok_pamięci):
+            b = widok_pamięci(b)
         b = b.cast('B')
 
         if read1:
-            data = self.read1(len(b))
+            data = self.read1(długość(b))
         else:
-            data = self.read(len(b))
-        n = len(data)
+            data = self.read(długość(b))
+        n = długość(data)
 
         b[:n] = data
 
@@ -779,13 +779,13 @@ class _BufferedIOMixin(BufferedIOBase):
     def seek(self, pos, whence=0):
         new_position = self.raw.seek(pos, whence)
         if new_position < 0:
-            raise OSError("seek() returned an invalid position")
+            raise BłądSystemuOperacyjnego("seek() returned an invalid position")
         return new_position
 
     def tell(self):
         pos = self.raw.tell()
         if pos < 0:
-            raise OSError("tell() returned an invalid position")
+            raise BłądSystemuOperacyjnego("tell() returned an invalid position")
         return pos
 
     def truncate(self, pos=None):
@@ -807,7 +807,7 @@ class _BufferedIOMixin(BufferedIOBase):
 
     def flush(self):
         if self.closed:
-            raise ValueError("flush on closed file")
+            raise BłądWartości("flush on closed file")
         self.raw.flush()
 
     def close(self):
@@ -820,7 +820,7 @@ class _BufferedIOMixin(BufferedIOBase):
 
     def detach(self):
         if self.raw is None:
-            raise ValueError("raw stream already detached")
+            raise BłądWartości("raw stream already detached")
         self.flush()
         raw = self._raw
         self._raw = None
@@ -831,37 +831,37 @@ class _BufferedIOMixin(BufferedIOBase):
     def seekable(self):
         return self.raw.seekable()
 
-    @property
+    @właściwość
     def raw(self):
         return self._raw
 
-    @property
+    @właściwość
     def closed(self):
         return self.raw.closed
 
-    @property
+    @właściwość
     def name(self):
         return self.raw.name
 
-    @property
+    @właściwość
     def mode(self):
         return self.raw.mode
 
     def __getstate__(self):
-        raise TypeError(f"cannot pickle {self.__class__.__name__!r} object")
+        raise BłądTypu(f"cannot pickle {self.__class__.__name__!r} object")
 
     def __repr__(self):
         modname = self.__class__.__module__
         clsname = self.__class__.__qualname__
         try:
             name = self.name
-        except AttributeError:
+        except BłądAtrybutu:
             return "<{}.{}>".format(modname, clsname)
         else:
             return "<{}.{} name={!r}>".format(modname, clsname, name)
 
     def _dealloc_warn(self, source):
-        if dealloc_warn := getattr(self.raw, "_dealloc_warn", None):
+        if dealloc_warn := pobierz_atrybut(self.raw, "_dealloc_warn", None):
             dealloc_warn(source)
 
     ### Lower-level APIs ###
@@ -885,7 +885,7 @@ class BytesIO(BufferedIOBase):
         # Use to keep self._buffer and self._pos consistent.
         self._lock = Lock()
 
-        buf = bytearray()
+        buf = tablica_bajtów()
         if initial_bytes is not None:
             buf += initial_bytes
 
@@ -895,7 +895,7 @@ class BytesIO(BufferedIOBase):
 
     def __getstate__(self):
         if self.closed:
-            raise ValueError("__getstate__ on closed file")
+            raise BłądWartości("__getstate__ on closed file")
         with self._lock:
             state = self.__dict__.copy()
         del state['_lock']
@@ -909,43 +909,43 @@ class BytesIO(BufferedIOBase):
         """Return the bytes value (contents) of the buffer
         """
         if self.closed:
-            raise ValueError("getvalue on closed file")
-        return bytes(self._buffer)
+            raise BłądWartości("getvalue on closed file")
+        return bajty(self._buffer)
 
     def getbuffer(self):
         """Return a readable and writable view of the buffer.
         """
         if self.closed:
-            raise ValueError("getbuffer on closed file")
-        return memoryview(self._buffer)
+            raise BłądWartości("getbuffer on closed file")
+        return widok_pamięci(self._buffer)
 
     def close(self):
         if self._buffer is not None:
             self._buffer.clear()
-        super().close()
+        nadklasa().close()
 
     def read(self, size=-1):
         if self.closed:
-            raise ValueError("read from closed file")
+            raise BłądWartości("read from closed file")
         if size is None:
             size = -1
         else:
             try:
                 size_index = size.__index__
-            except AttributeError:
-                raise TypeError(f"{size!r} is not an integer")
+            except BłądAtrybutu:
+                raise BłądTypu(f"{size!r} is not an integer")
             else:
                 size = size_index()
 
         with self._lock:
             if size < 0:
-                size = len(self._buffer)
-            if len(self._buffer) <= self._pos:
+                size = długość(self._buffer)
+            if długość(self._buffer) <= self._pos:
                 return b""
-            newpos = min(len(self._buffer), self._pos + size)
+            newpos = minimum(długość(self._buffer), self._pos + size)
             b = self._buffer[self._pos : newpos]
             self._pos = newpos
-            return bytes(b)
+            return bajty(b)
 
     def read1(self, size=-1):
         """This is the same as read.
@@ -953,11 +953,11 @@ class BytesIO(BufferedIOBase):
         return self.read(size)
 
     def write(self, b):
-        if isinstance(b, str):
-            raise TypeError("can't write str to binary stream")
-        with memoryview(b) as view:
+        if jest_instancją(b, tekst):
+            raise BłądTypu("can't write str to binary stream")
+        with widok_pamięci(b) as view:
             if self.closed:
-                raise ValueError("write to closed file")
+                raise BłądWartości("write to closed file")
 
             n = view.nbytes  # Size of any bytes-like object
             if n == 0:
@@ -965,7 +965,7 @@ class BytesIO(BufferedIOBase):
 
             with self._lock:
                 pos = self._pos
-                if pos > len(self._buffer):
+                if pos > długość(self._buffer):
                     # Pad buffer to pos with null bytes.
                     self._buffer.resize(pos)
                 self._buffer[pos:pos + n] = view
@@ -974,35 +974,35 @@ class BytesIO(BufferedIOBase):
 
     def seek(self, pos, whence=0):
         if self.closed:
-            raise ValueError("seek on closed file")
+            raise BłądWartości("seek on closed file")
         try:
             pos_index = pos.__index__
-        except AttributeError:
-            raise TypeError(f"{pos!r} is not an integer")
+        except BłądAtrybutu:
+            raise BłądTypu(f"{pos!r} is not an integer")
         else:
             pos = pos_index()
         if whence == 0:
             if pos < 0:
-                raise ValueError("negative seek position %r" % (pos,))
+                raise BłądWartości("negative seek position %r" % (pos,))
             self._pos = pos
         elif whence == 1:
             with self._lock:
-                self._pos = max(0, self._pos + pos)
+                self._pos = maksimum(0, self._pos + pos)
         elif whence == 2:
             with self._lock:
-                self._pos = max(0, len(self._buffer) + pos)
+                self._pos = maksimum(0, długość(self._buffer) + pos)
         else:
-            raise ValueError("unsupported whence value")
+            raise BłądWartości("unsupported whence value")
         return self._pos
 
     def tell(self):
         if self.closed:
-            raise ValueError("tell on closed file")
+            raise BłądWartości("tell on closed file")
         return self._pos
 
     def truncate(self, pos=None):
         if self.closed:
-            raise ValueError("truncate on closed file")
+            raise BłądWartości("truncate on closed file")
 
         with self._lock:
             if pos is None:
@@ -1010,28 +1010,28 @@ class BytesIO(BufferedIOBase):
             else:
                 try:
                     pos_index = pos.__index__
-                except AttributeError:
-                    raise TypeError(f"{pos!r} is not an integer")
+                except BłądAtrybutu:
+                    raise BłądTypu(f"{pos!r} is not an integer")
                 else:
                     pos = pos_index()
                 if pos < 0:
-                    raise ValueError("negative truncate position %r" % (pos,))
+                    raise BłądWartości("negative truncate position %r" % (pos,))
             del self._buffer[pos:]
         return pos
 
     def readable(self):
         if self.closed:
-            raise ValueError("I/O operation on closed file.")
+            raise BłądWartości("I/O operation on closed file.")
         return True
 
     def writable(self):
         if self.closed:
-            raise ValueError("I/O operation on closed file.")
+            raise BłądWartości("I/O operation on closed file.")
         return True
 
     def seekable(self):
         if self.closed:
-            raise ValueError("I/O operation on closed file.")
+            raise BłądWartości("I/O operation on closed file.")
         return True
 
 
@@ -1050,11 +1050,11 @@ class BufferedReader(_BufferedIOMixin):
         """Create a new buffered reader using the given readable raw IO object.
         """
         if not raw.readable():
-            raise OSError('"raw" argument must be readable.')
+            raise BłądSystemuOperacyjnego('"raw" argument must be readable.')
 
         _BufferedIOMixin.__init__(self, raw)
         if buffer_size <= 0:
-            raise ValueError("invalid buffer size")
+            raise BłądWartości("invalid buffer size")
         self.buffer_size = buffer_size
         self._reset_read_buf()
         self._read_lock = Lock()
@@ -1075,7 +1075,7 @@ class BufferedReader(_BufferedIOMixin):
         block.
         """
         if size is not None and size < -1:
-            raise ValueError("invalid number of bytes to read")
+            raise BłądWartości("invalid number of bytes to read")
         with self._read_lock:
             return self._read_unlocked(size)
 
@@ -1088,7 +1088,7 @@ class BufferedReader(_BufferedIOMixin):
         # Special case for when the number of bytes to read is unspecified.
         if n is None or n == -1:
             self._reset_read_buf()
-            if hasattr(self.raw, 'readall'):
+            if ma_atrybut(self.raw, 'readall'):
                 chunk = self.raw.readall()
                 if chunk is None:
                     return buf[pos:] or None
@@ -1102,12 +1102,12 @@ class BufferedReader(_BufferedIOMixin):
                 if chunk in empty_values:
                     nodata_val = chunk
                     break
-                current_size += len(chunk)
+                current_size += długość(chunk)
                 chunks.append(chunk)
             return b"".join(chunks) or nodata_val
 
         # The number of bytes to read is specified, return at most n bytes.
-        avail = len(buf) - pos  # Length of the available buffered data.
+        avail = długość(buf) - pos  # Length of the available buffered data.
         if n <= avail:
             # Fast path: the data to read is fully buffered.
             self._read_pos += n
@@ -1115,17 +1115,17 @@ class BufferedReader(_BufferedIOMixin):
         # Slow path: read from the stream until enough bytes are read,
         # or until an EOF occurs or until read() would block.
         chunks = [buf[pos:]]
-        wanted = max(self.buffer_size, n)
+        wanted = maksimum(self.buffer_size, n)
         while avail < n:
             chunk = self.raw.read(wanted)
             if chunk in empty_values:
                 nodata_val = chunk
                 break
-            avail += len(chunk)
+            avail += długość(chunk)
             chunks.append(chunk)
         # n is more than avail only when an EOF occurred or when
         # read() would have blocked.
-        n = min(n, avail)
+        n = minimum(n, avail)
         out = b"".join(chunks)
         self._read_buf = out[n:]  # Save the extra data in the buffer.
         self._read_pos = 0
@@ -1143,8 +1143,8 @@ class BufferedReader(_BufferedIOMixin):
             return self._peek_unlocked(size)
 
     def _peek_unlocked(self, n=0):
-        want = min(n, self.buffer_size)
-        have = len(self._read_buf) - self._read_pos
+        want = minimum(n, self.buffer_size)
+        have = długość(self._read_buf) - self._read_pos
         if have < want or have <= 0:
             to_read = self.buffer_size - have
             current = self.raw.read(to_read)
@@ -1165,7 +1165,7 @@ class BufferedReader(_BufferedIOMixin):
         with self._read_lock:
             self._peek_unlocked(1)
             return self._read_unlocked(
-                min(size, len(self._read_buf) - self._read_pos))
+                minimum(size, długość(self._read_buf) - self._read_pos))
 
     # Implementing readinto() and readinto1() is not strictly necessary (we
     # could rely on the base class that provides an implementation in terms of
@@ -1180,29 +1180,29 @@ class BufferedReader(_BufferedIOMixin):
         # Need to create a memoryview object of type 'b', otherwise
         # we may not be able to assign bytes to it, and slicing it
         # would create a new object.
-        if not isinstance(buf, memoryview):
-            buf = memoryview(buf)
+        if not jest_instancją(buf, widok_pamięci):
+            buf = widok_pamięci(buf)
         if buf.nbytes == 0:
             return 0
         buf = buf.cast('B')
 
         written = 0
         with self._read_lock:
-            while written < len(buf):
+            while written < długość(buf):
 
                 # First try to read from internal buffer
-                avail = min(len(self._read_buf) - self._read_pos, len(buf))
+                avail = minimum(długość(self._read_buf) - self._read_pos, długość(buf))
                 if avail:
                     buf[written:written+avail] = \
                         self._read_buf[self._read_pos:self._read_pos+avail]
                     self._read_pos += avail
                     written += avail
-                    if written == len(buf):
+                    if written == długość(buf):
                         break
 
                 # If remaining space in callers buffer is larger than
                 # internal buffer, read directly into callers buffer
-                if len(buf) - written > self.buffer_size:
+                if długość(buf) - written > self.buffer_size:
                     n = self.raw.readinto(buf[written:])
                     if not n:
                         break # eof
@@ -1222,15 +1222,15 @@ class BufferedReader(_BufferedIOMixin):
 
     def tell(self):
         # GH-95782: Keep return value non-negative
-        return max(_BufferedIOMixin.tell(self) - len(self._read_buf) + self._read_pos, 0)
+        return maksimum(_BufferedIOMixin.tell(self) - długość(self._read_buf) + self._read_pos, 0)
 
     def seek(self, pos, whence=0):
         if whence not in valid_seek_flags:
-            raise ValueError("invalid whence value")
+            raise BłądWartości("invalid whence value")
         self._checkClosed("seek of closed file")
         with self._read_lock:
             if whence == 1:
-                pos -= len(self._read_buf) - self._read_pos
+                pos -= długość(self._read_buf) - self._read_pos
             pos = _BufferedIOMixin.seek(self, pos, whence)
             self._reset_read_buf()
             return pos
@@ -1246,41 +1246,41 @@ class BufferedWriter(_BufferedIOMixin):
 
     def __init__(self, raw, buffer_size=DEFAULT_BUFFER_SIZE):
         if not raw.writable():
-            raise OSError('"raw" argument must be writable.')
+            raise BłądSystemuOperacyjnego('"raw" argument must be writable.')
 
         _BufferedIOMixin.__init__(self, raw)
         if buffer_size <= 0:
-            raise ValueError("invalid buffer size")
+            raise BłądWartości("invalid buffer size")
         self.buffer_size = buffer_size
-        self._write_buf = bytearray()
+        self._write_buf = tablica_bajtów()
         self._write_lock = Lock()
 
     def writable(self):
         return self.raw.writable()
 
     def write(self, b):
-        if isinstance(b, str):
-            raise TypeError("can't write str to binary stream")
+        if jest_instancją(b, tekst):
+            raise BłądTypu("can't write str to binary stream")
         with self._write_lock:
             if self.closed:
-                raise ValueError("write to closed file")
+                raise BłądWartości("write to closed file")
             # XXX we can implement some more tricks to try and avoid
             # partial writes
-            if len(self._write_buf) > self.buffer_size:
+            if długość(self._write_buf) > self.buffer_size:
                 # We're full, so let's pre-flush the buffer.  (This may
                 # raise BlockingIOError with characters_written == 0.)
                 self._flush_unlocked()
-            before = len(self._write_buf)
+            before = długość(self._write_buf)
             self._write_buf.extend(b)
-            written = len(self._write_buf) - before
-            if len(self._write_buf) > self.buffer_size:
+            written = długość(self._write_buf) - before
+            if długość(self._write_buf) > self.buffer_size:
                 try:
                     self._flush_unlocked()
                 except BlockingIOError as e:
-                    if len(self._write_buf) > self.buffer_size:
+                    if długość(self._write_buf) > self.buffer_size:
                         # We've hit the buffer_size. We have to accept a partial
                         # write and cut back our buffer.
-                        overage = len(self._write_buf) - self.buffer_size
+                        overage = długość(self._write_buf) - self.buffer_size
                         written -= overage
                         self._write_buf = self._write_buf[:self.buffer_size]
                         raise BlockingIOError(e.errno, e.strerror, written)
@@ -1299,27 +1299,27 @@ class BufferedWriter(_BufferedIOMixin):
 
     def _flush_unlocked(self):
         if self.closed:
-            raise ValueError("flush on closed file")
+            raise BłądWartości("flush on closed file")
         while self._write_buf:
             try:
                 n = self.raw.write(self._write_buf)
             except BlockingIOError:
-                raise RuntimeError("self.raw should implement RawIOBase: it "
+                raise BłądWykonania("self.raw should implement RawIOBase: it "
                                    "should not raise BlockingIOError")
             if n is None:
                 raise BlockingIOError(
                     errno.EAGAIN,
                     "write could not complete without blocking", 0)
-            if n > len(self._write_buf) or n < 0:
-                raise OSError("write() returned incorrect number of bytes")
+            if n > długość(self._write_buf) or n < 0:
+                raise BłądSystemuOperacyjnego("write() returned incorrect number of bytes")
             del self._write_buf[:n]
 
     def tell(self):
-        return _BufferedIOMixin.tell(self) + len(self._write_buf)
+        return _BufferedIOMixin.tell(self) + długość(self._write_buf)
 
     def seek(self, pos, whence=0):
         if whence not in valid_seek_flags:
-            raise ValueError("invalid whence value")
+            raise BłądWartości("invalid whence value")
         with self._write_lock:
             self._flush_unlocked()
             return _BufferedIOMixin.seek(self, pos, whence)
@@ -1362,10 +1362,10 @@ class BufferedRWPair(BufferedIOBase):
         The arguments are two RawIO instances.
         """
         if not reader.readable():
-            raise OSError('"reader" argument must be readable.')
+            raise BłądSystemuOperacyjnego('"reader" argument must be readable.')
 
         if not writer.writable():
-            raise OSError('"writer" argument must be writable.')
+            raise BłądSystemuOperacyjnego('"writer" argument must be writable.')
 
         new_reader = BufferedReader(reader, buffer_size)
         new_writer = BufferedWriter(writer, buffer_size)
@@ -1412,7 +1412,7 @@ class BufferedRWPair(BufferedIOBase):
     def isatty(self):
         return self.reader.isatty() or self.writer.isatty()
 
-    @property
+    @właściwość
     def closed(self):
         return self.writer.closed
 
@@ -1433,19 +1433,19 @@ class BufferedRandom(BufferedWriter, BufferedReader):
 
     def seek(self, pos, whence=0):
         if whence not in valid_seek_flags:
-            raise ValueError("invalid whence value")
+            raise BłądWartości("invalid whence value")
         self.flush()
         if self._read_buf:
             # Undo read ahead.
             with self._read_lock:
-                self.raw.seek(self._read_pos - len(self._read_buf), 1)
+                self.raw.seek(self._read_pos - długość(self._read_buf), 1)
         # First do the raw seek, then empty the read buffer, so that
         # if the raw seek fails, we don't lose buffered data forever.
         pos = self.raw.seek(pos, whence)
         with self._read_lock:
             self._reset_read_buf()
         if pos < 0:
-            raise OSError("seek() returned invalid position")
+            raise BłądSystemuOperacyjnego("seek() returned invalid position")
         return pos
 
     def tell(self):
@@ -1486,7 +1486,7 @@ class BufferedRandom(BufferedWriter, BufferedReader):
         if self._read_buf:
             # Undo readahead
             with self._read_lock:
-                self.raw.seek(self._read_pos - len(self._read_buf), 1)
+                self.raw.seek(self._read_pos - długość(self._read_buf), 1)
                 self._reset_read_buf()
         return BufferedWriter.write(self, b)
 
@@ -1539,26 +1539,26 @@ class FileIO(RawIOBase):
             finally:
                 self._fd = -1
 
-        if isinstance(file, float):
-            raise TypeError('integer argument expected, got float')
-        if isinstance(file, int):
-            if isinstance(file, bool):
+        if jest_instancją(file, liczba_zmiennoprzecinkowa):
+            raise BłądTypu('integer argument expected, got float')
+        if jest_instancją(file, liczba_całkowita):
+            if jest_instancją(file, logiczna):
                 import warnings
                 warnings.warn("bool is used as a file descriptor",
-                              RuntimeWarning, stacklevel=2)
-                file = int(file)
+                              OstrzeżenieWykonania, stacklevel=2)
+                file = liczba_całkowita(file)
             fd = file
             if fd < 0:
-                raise ValueError('negative file descriptor')
+                raise BłądWartości('negative file descriptor')
         else:
             fd = -1
 
-        if not isinstance(mode, str):
-            raise TypeError('invalid mode: %s' % (mode,))
-        if not set(mode) <= set('xrwab+'):
-            raise ValueError('invalid mode: %s' % (mode,))
-        if sum(c in 'rwax' for c in mode) != 1 or mode.count('+') > 1:
-            raise ValueError('Must have exactly one of create/read/write/append '
+        if not jest_instancją(mode, tekst):
+            raise BłądTypu('invalid mode: %s' % (mode,))
+        if not zbiór(mode) <= zbiór('xrwab+'):
+            raise BłądWartości('invalid mode: %s' % (mode,))
+        if suma(c in 'rwax' for c in mode) != 1 or mode.count('+') > 1:
+            raise BłądWartości('Must have exactly one of create/read/write/append '
                              'mode and at most one plus')
 
         if 'x' in mode:
@@ -1588,26 +1588,26 @@ class FileIO(RawIOBase):
         else:
             flags |= os.O_WRONLY
 
-        flags |= getattr(os, 'O_BINARY', 0)
+        flags |= pobierz_atrybut(os, 'O_BINARY', 0)
 
-        noinherit_flag = (getattr(os, 'O_NOINHERIT', 0) or
-                          getattr(os, 'O_CLOEXEC', 0))
+        noinherit_flag = (pobierz_atrybut(os, 'O_NOINHERIT', 0) or
+                          pobierz_atrybut(os, 'O_CLOEXEC', 0))
         flags |= noinherit_flag
 
         owned_fd = None
         try:
             if fd < 0:
                 if not closefd:
-                    raise ValueError('Cannot use closefd=False with file name')
+                    raise BłądWartości('Cannot use closefd=False with file name')
                 if opener is None:
                     fd = os.open(file, flags, 0o666)
                 else:
                     fd = opener(file, flags)
-                    if not isinstance(fd, int):
-                        raise TypeError('expected integer from opener')
+                    if not jest_instancją(fd, liczba_całkowita):
+                        raise BłądTypu('expected integer from opener')
                     if fd < 0:
                         # bpo-27066: Raise a ValueError for bad value.
-                        raise ValueError(f'opener returned {fd}')
+                        raise BłądWartości(f'opener returned {fd}')
                 owned_fd = fd
                 if not noinherit_flag:
                     os.set_inheritable(fd, False)
@@ -1616,9 +1616,9 @@ class FileIO(RawIOBase):
             self._stat_atopen = os.fstat(fd)
             try:
                 if stat.S_ISDIR(self._stat_atopen.st_mode):
-                    raise IsADirectoryError(errno.EISDIR,
+                    raise ToJestKatalog(errno.EISDIR,
                                             os.strerror(errno.EISDIR), file)
-            except AttributeError:
+            except BłądAtrybutu:
                 # Ignore the AttributeError if stat.S_ISDIR or errno.EISDIR
                 # don't exist.
                 pass
@@ -1634,7 +1634,7 @@ class FileIO(RawIOBase):
                 # first write()).
                 try:
                     os.lseek(fd, 0, SEEK_END)
-                except OSError as e:
+                except BłądSystemuOperacyjnego as e:
                     if e.errno != errno.ESPIPE:
                         raise
         except:
@@ -1647,11 +1647,11 @@ class FileIO(RawIOBase):
     def _dealloc_warn(self, source):
         if self._fd >= 0 and self._closefd and not self.closed:
             import warnings
-            warnings.warn(f'unclosed file {source!r}', ResourceWarning,
+            warnings.warn(f'unclosed file {source!r}', OstrzeżenieZasobów,
                           stacklevel=2, source=self)
 
     def __getstate__(self):
-        raise TypeError(f"cannot pickle {self.__class__.__name__!r} object")
+        raise BłądTypu(f"cannot pickle {self.__class__.__name__!r} object")
 
     def __repr__(self):
         class_name = '%s.%s' % (self.__class__.__module__,
@@ -1660,19 +1660,19 @@ class FileIO(RawIOBase):
             return '<%s [closed]>' % class_name
         try:
             name = self.name
-        except AttributeError:
+        except BłądAtrybutu:
             return ('<%s fd=%d mode=%r closefd=%r>' %
                     (class_name, self._fd, self.mode, self._closefd))
         else:
             return ('<%s name=%r mode=%r closefd=%r>' %
                     (class_name, name, self.mode, self._closefd))
 
-    @property
+    @właściwość
     def _blksize(self):
         if self._stat_atopen is None:
             return DEFAULT_BUFFER_SIZE
 
-        blksize = getattr(self._stat_atopen, "st_blksize", 0)
+        blksize = pobierz_atrybut(self._stat_atopen, "st_blksize", 0)
         # WASI sets blsize to 0
         if not blksize:
             return DEFAULT_BUFFER_SIZE
@@ -1735,21 +1735,21 @@ class FileIO(RawIOBase):
                     pos = os.lseek(self._fd, 0, SEEK_CUR)
                     if self._stat_atopen.st_size >= pos:
                         bufsize = self._stat_atopen.st_size - pos + 1
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     pass
 
-        result = bytearray(bufsize)
+        result = tablica_bajtów(bufsize)
         bytes_read = 0
         try:
-            while n := os.readinto(self._fd, memoryview(result)[bytes_read:]):
+            while n := os.readinto(self._fd, widok_pamięci(result)[bytes_read:]):
                 bytes_read += n
-                if bytes_read >= len(result):
+                if bytes_read >= długość(result):
                     result.resize(_new_buffersize(bytes_read))
         except BlockingIOError:
             if not bytes_read:
                 return None
 
-        assert len(result) - bytes_read >= 1, \
+        assert długość(result) - bytes_read >= 1, \
             "os.readinto buffer size 0 will result in erroneous EOF / returns 0"
         result.resize(bytes_read)
         return result.take_bytes()
@@ -1789,8 +1789,8 @@ class FileIO(RawIOBase):
 
         Note that not all file objects are seekable.
         """
-        if isinstance(pos, float):
-            raise TypeError('an integer is required')
+        if jest_instancją(pos, liczba_zmiennoprzecinkowa):
+            raise BłądTypu('an integer is required')
         self._checkClosed()
         return os.lseek(self._fd, pos, whence)
 
@@ -1827,7 +1827,7 @@ class FileIO(RawIOBase):
                 if self._closefd and self._fd >= 0:
                     os.close(self._fd)
             finally:
-                super().close()
+                nadklasa().close()
 
     def seekable(self):
         """True if file supports random-access."""
@@ -1835,7 +1835,7 @@ class FileIO(RawIOBase):
         if self._seekable is None:
             try:
                 self.tell()
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 self._seekable = False
             else:
                 self._seekable = True
@@ -1876,12 +1876,12 @@ class FileIO(RawIOBase):
             return False
         return os.isatty(self._fd)
 
-    @property
+    @właściwość
     def closefd(self):
         """True if the file descriptor will be closed by close()."""
         return self._closefd
 
-    @property
+    @właściwość
     def mode(self):
         """String giving the file mode"""
         if self._created:
@@ -1948,12 +1948,12 @@ class TextIOBase(IOBase):
         """
         self._unsupported("detach")
 
-    @property
+    @właściwość
     def encoding(self):
         """Subclasses should override."""
         return None
 
-    @property
+    @właściwość
     def newlines(self):
         """Line endings translated so far.
 
@@ -1963,7 +1963,7 @@ class TextIOBase(IOBase):
         """
         return None
 
-    @property
+    @właściwość
     def errors(self):
         """Error setting of the decoder or encoder.
 
@@ -2031,7 +2031,7 @@ class IncrementalNewlineDecoder(codecs.IncrementalDecoder):
 
     def setstate(self, state):
         buf, flag = state
-        self.pendingcr = bool(flag & 1)
+        self.pendingcr = logiczna(flag & 1)
         if self.decoder is not None:
             self.decoder.setstate((buf, flag >> 1))
 
@@ -2045,7 +2045,7 @@ class IncrementalNewlineDecoder(codecs.IncrementalDecoder):
     _CR = 2
     _CRLF = 4
 
-    @property
+    @właściwość
     def newlines(self):
         return (None,
                 "\n",
@@ -2103,18 +2103,18 @@ class TextIOWrapper(TextIOBase):
         if encoding == "locale":
             encoding = self._get_locale_encoding()
 
-        if not isinstance(encoding, str):
-            raise ValueError("invalid encoding: %r" % encoding)
+        if not jest_instancją(encoding, tekst):
+            raise BłądWartości("invalid encoding: %r" % encoding)
 
         if not codecs.lookup(encoding)._is_text_encoding:
             msg = "%r is not a text encoding"
-            raise LookupError(msg % encoding)
+            raise BłądWyszukiwania(msg % encoding)
 
         if errors is None:
             errors = "strict"
         else:
-            if not isinstance(errors, str):
-                raise ValueError("invalid errors: %r" % errors)
+            if not jest_instancją(errors, tekst):
+                raise BłądWartości("invalid errors: %r" % errors)
             if _CHECK_ERRORS:
                 codecs.lookup_error(errors)
 
@@ -2123,15 +2123,15 @@ class TextIOWrapper(TextIOBase):
         self._decoded_chars_used = 0  # offset into _decoded_chars for read()
         self._snapshot = None  # info for reconstructing decoder state
         self._seekable = self._telling = self.buffer.seekable()
-        self._has_read1 = hasattr(self.buffer, 'read1')
+        self._has_read1 = ma_atrybut(self.buffer, 'read1')
         self._configure(encoding, errors, newline,
                         line_buffering, write_through)
 
     def _check_newline(self, newline):
-        if newline is not None and not isinstance(newline, str):
-            raise TypeError("illegal newline type: %r" % (type(newline),))
+        if newline is not None and not jest_instancją(newline, tekst):
+            raise BłądTypu("illegal newline type: %r" % (rodzaj(newline),))
         if newline not in (None, "", "\n", "\r", "\r\n"):
-            raise ValueError("illegal newline value: %r" % (newline,))
+            raise BłądWartości("illegal newline value: %r" % (newline,))
 
     def _configure(self, encoding=None, errors=None, newline=None,
                    line_buffering=False, write_through=False):
@@ -2156,7 +2156,7 @@ class TextIOWrapper(TextIOBase):
             if position != 0:
                 try:
                     self._get_encoder().setstate(0)
-                except LookupError:
+                except BłądWyszukiwania:
                     # Sometimes the encoder doesn't exist
                     pass
 
@@ -2174,40 +2174,40 @@ class TextIOWrapper(TextIOBase):
                                  self.__class__.__qualname__)
         try:
             name = self.name
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         else:
             result += " name={0!r}".format(name)
         try:
             mode = self.mode
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         else:
             result += " mode={0!r}".format(mode)
         return result + " encoding={0!r}>".format(self.encoding)
 
-    @property
+    @właściwość
     def encoding(self):
         return self._encoding
 
-    @property
+    @właściwość
     def errors(self):
         return self._errors
 
-    @property
+    @właściwość
     def line_buffering(self):
         return self._line_buffering
 
-    @property
+    @właściwość
     def write_through(self):
         return self._write_through
 
-    @property
+    @właściwość
     def buffer(self):
         return self._buffer
 
     def reconfigure(self, *,
-                    encoding=None, errors=None, newline=Ellipsis,
+                    encoding=None, errors=None, newline=Wielokropek,
                     line_buffering=None, write_through=None):
         """Reconfigure the text stream with new parameters.
 
@@ -2215,7 +2215,7 @@ class TextIOWrapper(TextIOBase):
         """
         if (self._decoder is not None
                 and (encoding is not None or errors is not None
-                     or newline is not Ellipsis)):
+                     or newline is not Wielokropek)):
             raise UnsupportedOperation(
                 "It is not possible to set the encoding or newline of stream "
                 "after the first read")
@@ -2225,18 +2225,18 @@ class TextIOWrapper(TextIOBase):
                 errors = self._errors
             else:
                 errors = 'strict'
-        elif not isinstance(errors, str):
-            raise TypeError("invalid errors: %r" % errors)
+        elif not jest_instancją(errors, tekst):
+            raise BłądTypu("invalid errors: %r" % errors)
 
         if encoding is None:
             encoding = self._encoding
         else:
-            if not isinstance(encoding, str):
-                raise TypeError("invalid encoding: %r" % encoding)
+            if not jest_instancją(encoding, tekst):
+                raise BłądTypu("invalid encoding: %r" % encoding)
             if encoding == "locale":
                 encoding = self._get_locale_encoding()
 
-        if newline is Ellipsis:
+        if newline is Wielokropek:
             newline = self._readnl
         self._check_newline(newline)
 
@@ -2251,7 +2251,7 @@ class TextIOWrapper(TextIOBase):
 
     def seekable(self):
         if self.closed:
-            raise ValueError("I/O operation on closed file.")
+            raise BłądWartości("I/O operation on closed file.")
         return self._seekable
 
     def readable(self):
@@ -2271,11 +2271,11 @@ class TextIOWrapper(TextIOBase):
             finally:
                 self.buffer.close()
 
-    @property
+    @właściwość
     def closed(self):
         return self.buffer.closed
 
-    @property
+    @właściwość
     def name(self):
         return self.buffer.name
 
@@ -2288,11 +2288,11 @@ class TextIOWrapper(TextIOBase):
     def write(self, s):
         'Write data, where s is a str'
         if self.closed:
-            raise ValueError("write to closed file")
-        if not isinstance(s, str):
-            raise TypeError("can't write %s to text stream" %
+            raise BłądWartości("write to closed file")
+        if not jest_instancją(s, tekst):
+            raise BłądTypu("can't write %s to text stream" %
                             s.__class__.__name__)
-        length = len(s)
+        length = długość(s)
         haslf = (self._writetranslate or self._line_buffering) and "\n" in s
         if haslf and self._writetranslate and self._writenl != "\n":
             s = s.replace("\n", self._writenl)
@@ -2337,13 +2337,13 @@ class TextIOWrapper(TextIOBase):
             chars = self._decoded_chars[offset:]
         else:
             chars = self._decoded_chars[offset:offset + n]
-        self._decoded_chars_used += len(chars)
+        self._decoded_chars_used += długość(chars)
         return chars
 
     def _get_locale_encoding(self):
         try:
             import locale
-        except ImportError:
+        except BłądImportu:
             # Importing locale may fail if Python is being built
             return "utf-8"
         else:
@@ -2352,7 +2352,7 @@ class TextIOWrapper(TextIOBase):
     def _rewind_decoded_chars(self, n):
         """Rewind the _decoded_chars buffer."""
         if self._decoded_chars_used < n:
-            raise AssertionError("rewind decoded_chars out of bounds")
+            raise BłądWarunku("rewind decoded_chars out of bounds")
         self._decoded_chars_used -= n
 
     def _read_chunk(self):
@@ -2367,7 +2367,7 @@ class TextIOWrapper(TextIOBase):
         # converted.
 
         if self._decoder is None:
-            raise ValueError("no decoder")
+            raise BłądWartości("no decoder")
 
         if self._telling:
             # To prepare for tell(), we need to snapshot a point in the
@@ -2386,7 +2386,7 @@ class TextIOWrapper(TextIOBase):
         decoded_chars = self._decoder.decode(input_chunk, eof)
         self._set_decoded_chars(decoded_chars)
         if decoded_chars:
-            self._b2cratio = len(input_chunk) / len(self._decoded_chars)
+            self._b2cratio = długość(input_chunk) / długość(self._decoded_chars)
         else:
             self._b2cratio = 0.0
 
@@ -2405,32 +2405,32 @@ class TextIOWrapper(TextIOBase):
         # chars_to_skip characters of the decoded result.  For most simple
         # decoders, tell() will often just give a byte offset in the file.
         return (position | (dec_flags<<64) | (bytes_to_feed<<128) |
-               (chars_to_skip<<192) | bool(need_eof)<<256)
+               (chars_to_skip<<192) | logiczna(need_eof)<<256)
 
     def _unpack_cookie(self, bigint):
-        rest, position = divmod(bigint, 1<<64)
-        rest, dec_flags = divmod(rest, 1<<64)
-        rest, bytes_to_feed = divmod(rest, 1<<64)
-        need_eof, chars_to_skip = divmod(rest, 1<<64)
-        return position, dec_flags, bytes_to_feed, bool(need_eof), chars_to_skip
+        rest, position = dziel_i_reszta(bigint, 1<<64)
+        rest, dec_flags = dziel_i_reszta(rest, 1<<64)
+        rest, bytes_to_feed = dziel_i_reszta(rest, 1<<64)
+        need_eof, chars_to_skip = dziel_i_reszta(rest, 1<<64)
+        return position, dec_flags, bytes_to_feed, logiczna(need_eof), chars_to_skip
 
     def tell(self):
         if not self._seekable:
             raise UnsupportedOperation("underlying stream is not seekable")
         if not self._telling:
-            raise OSError("telling position disabled by next() call")
+            raise BłądSystemuOperacyjnego("telling position disabled by next() call")
         self.flush()
         position = self.buffer.tell()
         decoder = self._decoder
         if decoder is None or self._snapshot is None:
             if self._decoded_chars:
                 # This should never happen.
-                raise AssertionError("pending decoded text")
+                raise BłądWarunku("pending decoded text")
             return position
 
         # Skip backward to the snapshot point (see _read_chunk).
         dec_flags, next_input = self._snapshot
-        position -= len(next_input)
+        position -= długość(next_input)
 
         # How many decoded characters have been used up since the snapshot?
         chars_to_skip = self._decoded_chars_used
@@ -2450,15 +2450,15 @@ class TextIOWrapper(TextIOBase):
             # Actually, it will be exactly 1 for fixed-size codecs (all
             # 8-bit codecs, also UTF-16 and UTF-32).
             skip_estimate = self._b2cratio * chars_to_skip
-            if 0 <= skip_estimate <= len(next_input):
-                skip_bytes = int(skip_estimate)
+            if 0 <= skip_estimate <= długość(next_input):
+                skip_bytes = liczba_całkowita(skip_estimate)
             else:
                 skip_bytes = 0
             skip_back = 1
             while skip_bytes > 0:
                 decoder.setstate((b'', dec_flags))
                 # Decode up to temptative start point
-                n = len(decoder.decode(next_input[:skip_bytes]))
+                n = długość(decoder.decode(next_input[:skip_bytes]))
                 if n <= chars_to_skip:
                     b, d = decoder.getstate()
                     if not b:
@@ -2467,7 +2467,7 @@ class TextIOWrapper(TextIOBase):
                         chars_to_skip -= n
                         break
                     # Skip back by buffered amount and reset heuristic
-                    skip_bytes -= len(b)
+                    skip_bytes -= długość(b)
                     skip_back = 1
                 else:
                     # We're too far ahead, skip back a bit
@@ -2492,9 +2492,9 @@ class TextIOWrapper(TextIOBase):
             need_eof = False
             # Chars decoded since `start_pos`
             chars_decoded = 0
-            for i in range(skip_bytes, len(next_input)):
+            for i in zakres(skip_bytes, długość(next_input)):
                 bytes_fed += 1
-                chars_decoded += len(decoder.decode(next_input[i:i+1]))
+                chars_decoded += długość(decoder.decode(next_input[i:i+1]))
                 dec_buffer, dec_flags = decoder.getstate()
                 if not dec_buffer and chars_decoded <= chars_to_skip:
                     # Decoder buffer is empty, so this is a safe start point.
@@ -2505,10 +2505,10 @@ class TextIOWrapper(TextIOBase):
                     break
             else:
                 # We didn't get enough decoded data; signal EOF to get more.
-                chars_decoded += len(decoder.decode(b'', final=True))
+                chars_decoded += długość(decoder.decode(b'', final=True))
                 need_eof = True
                 if chars_decoded < chars_to_skip:
-                    raise OSError("can't reconstruct logical file position")
+                    raise BłądSystemuOperacyjnego("can't reconstruct logical file position")
 
             # The returned cookie corresponds to the last safe start point.
             return self._pack_cookie(
@@ -2524,7 +2524,7 @@ class TextIOWrapper(TextIOBase):
 
     def detach(self):
         if self.buffer is None:
-            raise ValueError("buffer is already detached")
+            raise BłądWartości("buffer is already detached")
         self.flush()
         buffer = self._buffer
         self._buffer = None
@@ -2535,7 +2535,7 @@ class TextIOWrapper(TextIOBase):
             """Reset the encoder (merely useful for proper BOM handling)"""
             try:
                 encoder = self._encoder or self._get_encoder()
-            except LookupError:
+            except BłądWyszukiwania:
                 # Sometimes the encoder doesn't exist
                 pass
             else:
@@ -2545,7 +2545,7 @@ class TextIOWrapper(TextIOBase):
                     encoder.reset()
 
         if self.closed:
-            raise ValueError("tell on closed file")
+            raise BłądWartości("tell on closed file")
         if not self._seekable:
             raise UnsupportedOperation("underlying stream is not seekable")
         if whence == SEEK_CUR:
@@ -2567,9 +2567,9 @@ class TextIOWrapper(TextIOBase):
             _reset_encoder(position)
             return position
         if whence != 0:
-            raise ValueError("unsupported whence (%r)" % (whence,))
+            raise BłądWartości("unsupported whence (%r)" % (whence,))
         if cookie < 0:
-            raise ValueError("negative seek position %r" % (cookie,))
+            raise BłądWartości("negative seek position %r" % (cookie,))
         self.flush()
 
         # The strategy of seek() is to go back to the safe start point
@@ -2598,8 +2598,8 @@ class TextIOWrapper(TextIOBase):
             self._snapshot = (dec_flags, input_chunk)
 
             # Skip chars_to_skip of the decoded characters.
-            if len(self._decoded_chars) < chars_to_skip:
-                raise OSError("can't restore logical file position")
+            if długość(self._decoded_chars) < chars_to_skip:
+                raise BłądSystemuOperacyjnego("can't restore logical file position")
             self._decoded_chars_used = chars_to_skip
 
         _reset_encoder(cookie)
@@ -2612,8 +2612,8 @@ class TextIOWrapper(TextIOBase):
         else:
             try:
                 size_index = size.__index__
-            except AttributeError:
-                raise TypeError(f"{size!r} is not an integer")
+            except BłądAtrybutu:
+                raise BłądTypu(f"{size!r} is not an integer")
             else:
                 size = size_index()
         decoder = self._decoder or self._get_decoder()
@@ -2632,9 +2632,9 @@ class TextIOWrapper(TextIOBase):
             # Keep reading chunks until we have size characters to return.
             eof = False
             result = self._get_decoded_chars(size)
-            while len(result) < size and not eof:
+            while długość(result) < size and not eof:
                 eof = not self._read_chunk()
-                result += self._get_decoded_chars(size - len(result))
+                result += self._get_decoded_chars(size - długość(result))
             return result
 
     def __next__(self):
@@ -2643,19 +2643,19 @@ class TextIOWrapper(TextIOBase):
         if not line:
             self._snapshot = None
             self._telling = self._seekable
-            raise StopIteration
+            raise ZatrzymanieIteracji
         return line
 
     def readline(self, size=None):
         if self.closed:
-            raise ValueError("read from closed file")
+            raise BłądWartości("read from closed file")
         if size is None:
             size = -1
         else:
             try:
                 size_index = size.__index__
-            except AttributeError:
-                raise TypeError(f"{size!r} is not an integer")
+            except BłądAtrybutu:
+                raise BłądTypu(f"{size!r} is not an integer")
             else:
                 size = size_index()
 
@@ -2676,7 +2676,7 @@ class TextIOWrapper(TextIOBase):
                     endpos = pos + 1
                     break
                 else:
-                    start = len(line)
+                    start = długość(line)
 
             elif self._readuniversal:
                 # Universal newline search. Find any of \r, \r\n, \n
@@ -2688,7 +2688,7 @@ class TextIOWrapper(TextIOBase):
                 if crpos == -1:
                     if nlpos == -1:
                         # Nothing found
-                        start = len(line)
+                        start = długość(line)
                     else:
                         # Found \n
                         endpos = nlpos + 1
@@ -2713,10 +2713,10 @@ class TextIOWrapper(TextIOBase):
                 # non-universal
                 pos = line.find(self._readnl)
                 if pos >= 0:
-                    endpos = pos + len(self._readnl)
+                    endpos = pos + długość(self._readnl)
                     break
 
-            if size >= 0 and len(line) >= size:
+            if size >= 0 and długość(line) >= size:
                 endpos = size  # reached length size
                 break
 
@@ -2736,15 +2736,15 @@ class TextIOWrapper(TextIOBase):
             endpos = size  # don't exceed size
 
         # Rewind _decoded_chars to just after the line ending we found.
-        self._rewind_decoded_chars(len(line) - endpos)
+        self._rewind_decoded_chars(długość(line) - endpos)
         return line[:endpos]
 
-    @property
+    @właściwość
     def newlines(self):
         return self._decoder.newlines if self._decoder else None
 
     def _dealloc_warn(self, source):
-        if dealloc_warn := getattr(self.buffer, "_dealloc_warn", None):
+        if dealloc_warn := pobierz_atrybut(self.buffer, "_dealloc_warn", None):
             dealloc_warn(source)
 
 
@@ -2756,7 +2756,7 @@ class StringIO(TextIOWrapper):
     """
 
     def __init__(self, initial_value="", newline="\n"):
-        super(StringIO, self).__init__(BytesIO(),
+        nadklasa(StringIO, self).__init__(BytesIO(),
                                        encoding="utf-8",
                                        errors="surrogatepass",
                                        newline=newline)
@@ -2765,9 +2765,9 @@ class StringIO(TextIOWrapper):
         if newline is None:
             self._writetranslate = False
         if initial_value is not None:
-            if not isinstance(initial_value, str):
-                raise TypeError("initial_value must be str or None, not {0}"
-                                .format(type(initial_value).__name__))
+            if not jest_instancją(initial_value, tekst):
+                raise BłądTypu("initial_value must be str or None, not {0}"
+                                .format(rodzaj(initial_value).__name__))
             self.write(initial_value)
             self.seek(0)
 
@@ -2784,13 +2784,13 @@ class StringIO(TextIOWrapper):
     def __repr__(self):
         # TextIOWrapper tells the encoding in its repr. In StringIO,
         # that's an implementation detail.
-        return object.__repr__(self)
+        return obiekt.__repr__(self)
 
-    @property
+    @właściwość
     def errors(self):
         return None
 
-    @property
+    @właściwość
     def encoding(self):
         return None
 

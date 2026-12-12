@@ -18,21 +18,21 @@ from tempfile import TemporaryFile
 
 try:
     import nt
-except ImportError:
+except BłądImportu:
     # Most tests can complete without the nt module,
     # but for those that require it we import here.
     nt = None
 
 try:
     ntpath._getfinalpathname
-except AttributeError:
+except BłądAtrybutu:
     HAVE_GETFINALPATHNAME = False
 else:
     HAVE_GETFINALPATHNAME = True
 
 try:
     import ctypes
-except ImportError:
+except BłądImportu:
     HAVE_GETSHORTPATHNAME = False
 else:
     HAVE_GETSHORTPATHNAME = True
@@ -42,26 +42,26 @@ else:
         GSPN.restype = ctypes.c_uint32
         result_len = GSPN(path, None, 0)
         if not result_len:
-            raise OSError("failed to get short path name 0x{:08X}"
+            raise BłądSystemuOperacyjnego("failed to get short path name 0x{:08X}"
                           .format(ctypes.get_last_error()))
         result = ctypes.create_unicode_buffer(result_len)
         result_len = GSPN(path, result, result_len)
         return result[:result_len]
 
 def _norm(path):
-    if isinstance(path, (bytes, str, os.PathLike)):
+    if jest_instancją(path, (bajty, tekst, os.PathLike)):
         return ntpath.normcase(os.fsdecode(path))
-    elif hasattr(path, "__iter__"):
-        return tuple(ntpath.normcase(os.fsdecode(p)) for p in path)
+    elif ma_atrybut(path, "__iter__"):
+        return krotka(ntpath.normcase(os.fsdecode(p)) for p in path)
     return path
 
 
 def tester(fn, wantResult):
     fn = fn.replace("\\", "\\\\")
-    gotResult = eval(fn)
+    gotResult = oblicz(fn)
     if wantResult != gotResult and _norm(wantResult) != _norm(gotResult):
         raise support.TestFailed("%s should return: %s but returned: %s" \
-              %(str(fn), str(wantResult), str(gotResult)))
+              %(tekst(fn), tekst(wantResult), tekst(gotResult)))
 
     # then with bytes
     fn = fn.replace("('", "(b'")
@@ -73,11 +73,11 @@ def tester(fn, wantResult):
     fn = os.fsencode(fn).decode('latin1')
     fn = fn.encode('ascii', 'backslashreplace').decode('ascii')
     with warnings.catch_warnings():
-        warnings.simplefilter("ignore", DeprecationWarning)
-        gotResult = eval(fn)
+        warnings.simplefilter("ignore", OstrzeżeniePrzestarzenia)
+        gotResult = oblicz(fn)
     if _norm(wantResult) != _norm(gotResult):
         raise support.TestFailed("%s should return: %s but returned: %s" \
-              %(str(fn), str(wantResult), repr(gotResult)))
+              %(tekst(fn), tekst(wantResult), reprezentacja(gotResult)))
 
 
 def _parameterize(*parameters):
@@ -140,9 +140,9 @@ class TestNtpath(NtpathTestCase):
         self.assertEqual(splitdrive("\\\\\udfff\\\udffe\\\udffd"),
                          ('\\\\\udfff\\\udffe', '\\\udffd'))
         if sys.platform == 'win32':
-            self.assertRaises(UnicodeDecodeError, splitdrive, b'\\\\\xff\\share\\dir')
-            self.assertRaises(UnicodeDecodeError, splitdrive, b'\\\\server\\\xff\\dir')
-            self.assertRaises(UnicodeDecodeError, splitdrive, b'\\\\server\\share\\\xff')
+            self.assertRaises(BłądDekodowaniaUnicode, splitdrive, b'\\\\\xff\\share\\dir')
+            self.assertRaises(BłądDekodowaniaUnicode, splitdrive, b'\\\\server\\\xff\\dir')
+            self.assertRaises(BłądDekodowaniaUnicode, splitdrive, b'\\\\server\\share\\\xff')
         else:
             self.assertEqual(splitdrive(b'\\\\\xff\\\xfe\\\xfd'),
                              (b'\\\\\xff\\\xfe', b'\\\xfd'))
@@ -246,9 +246,9 @@ class TestNtpath(NtpathTestCase):
         self.assertEqual(splitroot("\\\\\udfff\\\udffe\\\udffd"),
                          ('\\\\\udfff\\\udffe', '\\', '\udffd'))
         if sys.platform == 'win32':
-            self.assertRaises(UnicodeDecodeError, splitroot, b'\\\\\xff\\share\\dir')
-            self.assertRaises(UnicodeDecodeError, splitroot, b'\\\\server\\\xff\\dir')
-            self.assertRaises(UnicodeDecodeError, splitroot, b'\\\\server\\share\\\xff')
+            self.assertRaises(BłądDekodowaniaUnicode, splitroot, b'\\\\\xff\\share\\dir')
+            self.assertRaises(BłądDekodowaniaUnicode, splitroot, b'\\\\server\\\xff\\dir')
+            self.assertRaises(BłądDekodowaniaUnicode, splitroot, b'\\\\server\\share\\\xff')
         else:
             self.assertEqual(splitroot(b'\\\\\xff\\\xfe\\\xfd'),
                              (b'\\\\\xff\\\xfe', b'\\', b'\xfd'))
@@ -274,8 +274,8 @@ class TestNtpath(NtpathTestCase):
         self.assertEqual(split('c:\\\udfff\\\udffe'),
                          ('c:\\\udfff', '\udffe'))
         if sys.platform == 'win32':
-            self.assertRaises(UnicodeDecodeError, split, b'c:\\\xff\\bar')
-            self.assertRaises(UnicodeDecodeError, split, b'c:\\foo\\\xff')
+            self.assertRaises(BłądDekodowaniaUnicode, split, b'c:\\\xff\\bar')
+            self.assertRaises(BłądDekodowaniaUnicode, split, b'c:\\foo\\\xff')
         else:
             self.assertEqual(split(b'c:\\\xff\\\xfe'),
                              (b'c:\\\xff', b'\xfe'))
@@ -299,7 +299,7 @@ class TestNtpath(NtpathTestCase):
         tester('ntpath.isabs("\\\\.\\C:")', 1)
 
     def test_commonprefix(self):
-        with warnings_helper.check_warnings((".*commonpath().*", DeprecationWarning)):
+        with warnings_helper.check_warnings((".*commonpath().*", OstrzeżeniePrzestarzenia)):
             self.do_test_commonprefix()
 
     def do_test_commonprefix(self):
@@ -412,7 +412,7 @@ class TestNtpath(NtpathTestCase):
         self.assertEqual(normcase(b'abc\x00def'), b'abc\x00def')
         self.assertEqual(normcase('\udfff'), '\udfff')
         if sys.platform == 'win32':
-            path = b'ABC' + bytes(range(128, 256))
+            path = b'ABC' + bajty(zakres(128, 256))
             self.assertEqual(normcase(path), path.lower())
 
     def test_normpath(self):
@@ -472,8 +472,8 @@ class TestNtpath(NtpathTestCase):
         self.assertEqual(normpath('\udfff'), '\udfff')
         self.assertEqual(normpath('\udfff\\..\\foo'), 'foo')
         if sys.platform == 'win32':
-            self.assertRaises(UnicodeDecodeError, normpath, b'\xff')
-            self.assertRaises(UnicodeDecodeError, normpath, b'\xff\\..\\foo')
+            self.assertRaises(BłądDekodowaniaUnicode, normpath, b'\xff')
+            self.assertRaises(BłądDekodowaniaUnicode, normpath, b'\xff\\..\\foo')
         else:
             self.assertEqual(normpath(b'\xff'), b'\xff')
             self.assertEqual(normpath(b'\xff\\..\\foo'), b'foo')
@@ -549,7 +549,7 @@ class TestNtpath(NtpathTestCase):
     @_parameterize({}, {'strict': True}, {'strict': ALLOW_MISSING})
     def test_realpath_basic(self, kwargs):
         ABSTFN = ntpath.abspath(os_helper.TESTFN)
-        open(ABSTFN, "wb").close()
+        otwórz(ABSTFN, "wb").close()
         self.addCleanup(os_helper.unlink, ABSTFN)
         self.addCleanup(os_helper.unlink, ABSTFN + "1")
 
@@ -560,13 +560,13 @@ class TestNtpath(NtpathTestCase):
 
         # gh-88013: call ntpath.realpath with binary drive name may raise a
         # TypeError. The drive should not exist to reproduce the bug.
-        drives = {f"{c}:\\" for c in string.ascii_uppercase} - set(os.listdrives())
+        drives = {f"{c}:\\" for c in string.ascii_uppercase} - zbiór(os.listdrives())
         d = drives.pop().encode()
         self.assertEqual(ntpath.realpath(d, strict=False), d)
 
         # gh-106242: Embedded nulls and non-strict fallback to abspath
         if kwargs:
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 ntpath.realpath(os_helper.TESTFN + "\0spam",
                                 **kwargs)
         else:
@@ -581,8 +581,8 @@ class TestNtpath(NtpathTestCase):
         ABSTFN = ntpath.abspath(os_helper.TESTFN)
         os.symlink(ABSTFN + "1", ABSTFN)
         self.addCleanup(os_helper.unlink, ABSTFN)
-        self.assertRaises(FileNotFoundError, ntpath.realpath, ABSTFN, strict=True)
-        self.assertRaises(FileNotFoundError, ntpath.realpath, ABSTFN + "2", strict=True)
+        self.assertRaises(NieZnalezionoPliku, ntpath.realpath, ABSTFN, strict=True)
+        self.assertRaises(NieZnalezionoPliku, ntpath.realpath, ABSTFN + "2", strict=True)
 
     @unittest.skipUnless(HAVE_GETFINALPATHNAME, 'need _getfinalpathname')
     def test_realpath_invalid_paths(self):
@@ -593,24 +593,24 @@ class TestNtpath(NtpathTestCase):
         # gh-106242: Embedded nulls and non-strict fallback to abspath
         self.assertEqual(realpath(path, strict=False), path)
         # gh-106242: Embedded nulls should raise OSError (not ValueError)
-        self.assertRaises(OSError, realpath, path, strict=ALL_BUT_LAST)
-        self.assertRaises(OSError, realpath, path, strict=True)
-        self.assertRaises(OSError, realpath, path, strict=ALLOW_MISSING)
+        self.assertRaises(BłądSystemuOperacyjnego, realpath, path, strict=ALL_BUT_LAST)
+        self.assertRaises(BłądSystemuOperacyjnego, realpath, path, strict=True)
+        self.assertRaises(BłądSystemuOperacyjnego, realpath, path, strict=ALLOW_MISSING)
         path = ABSTFNb + b'\x00'
         self.assertEqual(realpath(path, strict=False), path)
-        self.assertRaises(OSError, realpath, path, strict=ALL_BUT_LAST)
-        self.assertRaises(OSError, realpath, path, strict=True)
-        self.assertRaises(OSError, realpath, path, strict=ALLOW_MISSING)
+        self.assertRaises(BłądSystemuOperacyjnego, realpath, path, strict=ALL_BUT_LAST)
+        self.assertRaises(BłądSystemuOperacyjnego, realpath, path, strict=True)
+        self.assertRaises(BłądSystemuOperacyjnego, realpath, path, strict=ALLOW_MISSING)
         path = ABSTFN + '\\nonexistent\\x\x00'
         self.assertEqual(realpath(path, strict=False), path)
-        self.assertRaises(OSError, realpath, path, strict=ALL_BUT_LAST)
-        self.assertRaises(OSError, realpath, path, strict=True)
-        self.assertRaises(OSError, realpath, path, strict=ALLOW_MISSING)
+        self.assertRaises(BłądSystemuOperacyjnego, realpath, path, strict=ALL_BUT_LAST)
+        self.assertRaises(BłądSystemuOperacyjnego, realpath, path, strict=True)
+        self.assertRaises(BłądSystemuOperacyjnego, realpath, path, strict=ALLOW_MISSING)
         path = ABSTFNb + b'\\nonexistent\\x\x00'
         self.assertEqual(realpath(path, strict=False), path)
-        self.assertRaises(OSError, realpath, path, strict=ALL_BUT_LAST)
-        self.assertRaises(OSError, realpath, path, strict=True)
-        self.assertRaises(OSError, realpath, path, strict=ALLOW_MISSING)
+        self.assertRaises(BłądSystemuOperacyjnego, realpath, path, strict=ALL_BUT_LAST)
+        self.assertRaises(BłądSystemuOperacyjnego, realpath, path, strict=True)
+        self.assertRaises(BłądSystemuOperacyjnego, realpath, path, strict=ALLOW_MISSING)
         path = ABSTFN + '\x00\\..'
         self.assertEqual(realpath(path, strict=False), os.getcwd())
         self.assertEqual(realpath(path, strict=ALL_BUT_LAST), os.getcwd())
@@ -623,13 +623,13 @@ class TestNtpath(NtpathTestCase):
         self.assertEqual(realpath(path, strict=ALLOW_MISSING), os.getcwdb())
         path = ABSTFN + '\\nonexistent\\x\x00\\..'
         self.assertEqual(realpath(path, strict=False), ABSTFN + '\\nonexistent')
-        self.assertRaises(OSError, realpath, path, strict=ALL_BUT_LAST)
-        self.assertRaises(OSError, realpath, path, strict=True)
+        self.assertRaises(BłądSystemuOperacyjnego, realpath, path, strict=ALL_BUT_LAST)
+        self.assertRaises(BłądSystemuOperacyjnego, realpath, path, strict=True)
         self.assertEqual(realpath(path, strict=ALLOW_MISSING), ABSTFN + '\\nonexistent')
         path = ABSTFNb + b'\\nonexistent\\x\x00\\..'
         self.assertEqual(realpath(path, strict=False), ABSTFNb + b'\\nonexistent')
-        self.assertRaises(OSError, realpath, path, strict=ALL_BUT_LAST)
-        self.assertRaises(OSError, realpath, path, strict=True)
+        self.assertRaises(BłądSystemuOperacyjnego, realpath, path, strict=ALL_BUT_LAST)
+        self.assertRaises(BłądSystemuOperacyjnego, realpath, path, strict=True)
         self.assertEqual(realpath(path, strict=ALLOW_MISSING), ABSTFNb + b'\\nonexistent')
 
     @unittest.skipUnless(HAVE_GETFINALPATHNAME, 'need _getfinalpathname')
@@ -639,20 +639,20 @@ class TestNtpath(NtpathTestCase):
         ABSTFN = ntpath.abspath(os_helper.TESTFN)
         ABSTFNb = os.fsencode(ABSTFN)
         path = ABSTFNb + b'\xff'
-        self.assertRaises(UnicodeDecodeError, realpath, path, **kwargs)
+        self.assertRaises(BłądDekodowaniaUnicode, realpath, path, **kwargs)
         path = ABSTFNb + b'\\nonexistent\\\xff'
-        self.assertRaises(UnicodeDecodeError, realpath, path, **kwargs)
+        self.assertRaises(BłądDekodowaniaUnicode, realpath, path, **kwargs)
         path = ABSTFNb + b'\xff\\..'
-        self.assertRaises(UnicodeDecodeError, realpath, path, **kwargs)
+        self.assertRaises(BłądDekodowaniaUnicode, realpath, path, **kwargs)
         path = ABSTFNb + b'\\nonexistent\\\xff\\..'
-        self.assertRaises(UnicodeDecodeError, realpath, path, **kwargs)
+        self.assertRaises(BłądDekodowaniaUnicode, realpath, path, **kwargs)
 
     @os_helper.skip_unless_symlink
     @unittest.skipUnless(HAVE_GETFINALPATHNAME, 'need _getfinalpathname')
     @_parameterize({}, {'strict': True}, {'strict': ALL_BUT_LAST}, {'strict': ALLOW_MISSING})
     def test_realpath_relative(self, kwargs):
         ABSTFN = ntpath.abspath(os_helper.TESTFN)
-        open(ABSTFN, "wb").close()
+        otwórz(ABSTFN, "wb").close()
         self.addCleanup(os_helper.unlink, ABSTFN)
         self.addCleanup(os_helper.unlink, ABSTFN + "1")
 
@@ -801,17 +801,17 @@ class TestNtpath(NtpathTestCase):
         self.addCleanup(os_helper.unlink, ABSTFN + "a")
 
         os.symlink(ABSTFN, ABSTFN)
-        self.assertRaises(OSError, ntpath.realpath, ABSTFN, strict=ALL_BUT_LAST)
-        self.assertRaises(OSError, ntpath.realpath, ABSTFN, strict=True)
+        self.assertRaises(BłądSystemuOperacyjnego, ntpath.realpath, ABSTFN, strict=ALL_BUT_LAST)
+        self.assertRaises(BłądSystemuOperacyjnego, ntpath.realpath, ABSTFN, strict=True)
 
         os.symlink(ABSTFN + "1", ABSTFN + "2")
         os.symlink(ABSTFN + "2", ABSTFN + "1")
-        self.assertRaises(OSError, ntpath.realpath, ABSTFN + "1", strict=ALL_BUT_LAST)
-        self.assertRaises(OSError, ntpath.realpath, ABSTFN + "1", strict=True)
-        self.assertRaises(OSError, ntpath.realpath, ABSTFN + "2", strict=ALL_BUT_LAST)
-        self.assertRaises(OSError, ntpath.realpath, ABSTFN + "2", strict=True)
-        self.assertRaises(OSError, ntpath.realpath, ABSTFN + "1\\x", strict=ALL_BUT_LAST)
-        self.assertRaises(OSError, ntpath.realpath, ABSTFN + "1\\x", strict=True)
+        self.assertRaises(BłądSystemuOperacyjnego, ntpath.realpath, ABSTFN + "1", strict=ALL_BUT_LAST)
+        self.assertRaises(BłądSystemuOperacyjnego, ntpath.realpath, ABSTFN + "1", strict=True)
+        self.assertRaises(BłądSystemuOperacyjnego, ntpath.realpath, ABSTFN + "2", strict=ALL_BUT_LAST)
+        self.assertRaises(BłądSystemuOperacyjnego, ntpath.realpath, ABSTFN + "2", strict=True)
+        self.assertRaises(BłądSystemuOperacyjnego, ntpath.realpath, ABSTFN + "1\\x", strict=ALL_BUT_LAST)
+        self.assertRaises(BłądSystemuOperacyjnego, ntpath.realpath, ABSTFN + "1\\x", strict=True)
         # Windows eliminates '..' components before resolving links, so the
         # following call is not expected to raise.
         self.assertPathEqual(ntpath.realpath(ABSTFN + "1\\..", strict=ALL_BUT_LAST),
@@ -820,35 +820,35 @@ class TestNtpath(NtpathTestCase):
                              ntpath.dirname(ABSTFN))
         self.assertPathEqual(ntpath.realpath(ABSTFN + "1\\..\\x", strict=ALL_BUT_LAST),
                              ntpath.dirname(ABSTFN) + "\\x")
-        self.assertRaises(OSError, ntpath.realpath, ABSTFN + "1\\..\\x", strict=True)
+        self.assertRaises(BłądSystemuOperacyjnego, ntpath.realpath, ABSTFN + "1\\..\\x", strict=True)
         os.symlink(ABSTFN + "x", ABSTFN + "y")
         self.assertPathEqual(ntpath.realpath(ABSTFN + "1\\..\\"
                                              + ntpath.basename(ABSTFN) + "y",
                                              strict=ALL_BUT_LAST),
                              ABSTFN + "x")
-        self.assertRaises(OSError, ntpath.realpath, ABSTFN + "1\\..\\"
+        self.assertRaises(BłądSystemuOperacyjnego, ntpath.realpath, ABSTFN + "1\\..\\"
                                              + ntpath.basename(ABSTFN) + "y",
                                              strict=True)
-        self.assertRaises(OSError, ntpath.realpath,
+        self.assertRaises(BłądSystemuOperacyjnego, ntpath.realpath,
                           ABSTFN + "1\\..\\" + ntpath.basename(ABSTFN) + "1",
                           strict=ALL_BUT_LAST)
-        self.assertRaises(OSError, ntpath.realpath,
+        self.assertRaises(BłądSystemuOperacyjnego, ntpath.realpath,
                           ABSTFN + "1\\..\\" + ntpath.basename(ABSTFN) + "1",
                           strict=True)
 
         os.symlink(ntpath.basename(ABSTFN) + "a\\b", ABSTFN + "a")
-        self.assertRaises(OSError, ntpath.realpath, ABSTFN + "a", strict=ALL_BUT_LAST)
-        self.assertRaises(OSError, ntpath.realpath, ABSTFN + "a", strict=True)
+        self.assertRaises(BłądSystemuOperacyjnego, ntpath.realpath, ABSTFN + "a", strict=ALL_BUT_LAST)
+        self.assertRaises(BłądSystemuOperacyjnego, ntpath.realpath, ABSTFN + "a", strict=True)
 
         os.symlink("..\\" + ntpath.basename(ntpath.dirname(ABSTFN))
                    + "\\" + ntpath.basename(ABSTFN) + "c", ABSTFN + "c")
-        self.assertRaises(OSError, ntpath.realpath, ABSTFN + "c", strict=ALL_BUT_LAST)
-        self.assertRaises(OSError, ntpath.realpath, ABSTFN + "c", strict=True)
+        self.assertRaises(BłądSystemuOperacyjnego, ntpath.realpath, ABSTFN + "c", strict=ALL_BUT_LAST)
+        self.assertRaises(BłądSystemuOperacyjnego, ntpath.realpath, ABSTFN + "c", strict=True)
 
         # Test using relative path as well.
-        self.assertRaises(OSError, ntpath.realpath, ntpath.basename(ABSTFN),
+        self.assertRaises(BłądSystemuOperacyjnego, ntpath.realpath, ntpath.basename(ABSTFN),
                           strict=ALL_BUT_LAST)
-        self.assertRaises(OSError, ntpath.realpath, ntpath.basename(ABSTFN),
+        self.assertRaises(BłądSystemuOperacyjnego, ntpath.realpath, ntpath.basename(ABSTFN),
                           strict=True)
 
     @os_helper.skip_unless_symlink
@@ -865,15 +865,15 @@ class TestNtpath(NtpathTestCase):
         self.addCleanup(os_helper.unlink, ABSTFN + "x")
 
         os.symlink(ABSTFN, ABSTFN)
-        self.assertRaises(OSError, ntpath.realpath, ABSTFN, strict=ALLOW_MISSING)
+        self.assertRaises(BłądSystemuOperacyjnego, ntpath.realpath, ABSTFN, strict=ALLOW_MISSING)
 
         os.symlink(ABSTFN + "1", ABSTFN + "2")
         os.symlink(ABSTFN + "2", ABSTFN + "1")
-        self.assertRaises(OSError, ntpath.realpath, ABSTFN + "1",
+        self.assertRaises(BłądSystemuOperacyjnego, ntpath.realpath, ABSTFN + "1",
                             strict=ALLOW_MISSING)
-        self.assertRaises(OSError, ntpath.realpath, ABSTFN + "2",
+        self.assertRaises(BłądSystemuOperacyjnego, ntpath.realpath, ABSTFN + "2",
                             strict=ALLOW_MISSING)
-        self.assertRaises(OSError, ntpath.realpath, ABSTFN + "1\\x",
+        self.assertRaises(BłądSystemuOperacyjnego, ntpath.realpath, ABSTFN + "1\\x",
                             strict=ALLOW_MISSING)
 
         # Windows eliminates '..' components before resolving links;
@@ -888,21 +888,21 @@ class TestNtpath(NtpathTestCase):
                                              + ntpath.basename(ABSTFN) + "y"),
                              ABSTFN + "x")
         self.assertRaises(
-            OSError, ntpath.realpath,
+            BłądSystemuOperacyjnego, ntpath.realpath,
             ABSTFN + "1\\..\\" + ntpath.basename(ABSTFN) + "1",
             strict=ALLOW_MISSING)
 
         os.symlink(ntpath.basename(ABSTFN) + "a\\b", ABSTFN + "a")
-        self.assertRaises(OSError, ntpath.realpath, ABSTFN + "a",
+        self.assertRaises(BłądSystemuOperacyjnego, ntpath.realpath, ABSTFN + "a",
                             strict=ALLOW_MISSING)
 
         os.symlink("..\\" + ntpath.basename(ntpath.dirname(ABSTFN))
                 + "\\" + ntpath.basename(ABSTFN) + "c", ABSTFN + "c")
-        self.assertRaises(OSError, ntpath.realpath, ABSTFN + "c",
+        self.assertRaises(BłądSystemuOperacyjnego, ntpath.realpath, ABSTFN + "c",
                             strict=ALLOW_MISSING)
 
         # Test using relative path as well.
-        self.assertRaises(OSError, ntpath.realpath, ntpath.basename(ABSTFN),
+        self.assertRaises(BłądSystemuOperacyjnego, ntpath.realpath, ntpath.basename(ABSTFN),
                             strict=ALLOW_MISSING)
 
     @os_helper.skip_unless_symlink
@@ -915,11 +915,11 @@ class TestNtpath(NtpathTestCase):
         self.addCleanup(os_helper.unlink, ABSTFN + "3link")
         self.addCleanup(os_helper.unlink, ABSTFN + "3.link")
 
-        with open(ABSTFN + "3", "wb") as f:
+        with otwórz(ABSTFN + "3", "wb") as f:
             f.write(b'0')
         os.symlink(ABSTFN + "3", ABSTFN + "3link")
 
-        with open("\\\\?\\" + ABSTFN + "3.", "wb") as f:
+        with otwórz("\\\\?\\" + ABSTFN + "3.", "wb") as f:
             f.write(b'1')
         os.symlink("\\\\?\\" + ABSTFN + "3.", ABSTFN + "3.link")
 
@@ -929,9 +929,9 @@ class TestNtpath(NtpathTestCase):
                              "\\\\?\\" + ABSTFN + "3.")
 
         # Resolved paths should be usable to open target files
-        with open(ntpath.realpath(ABSTFN + "3link"), "rb") as f:
+        with otwórz(ntpath.realpath(ABSTFN + "3link"), "rb") as f:
             self.assertEqual(f.read(), b'0')
-        with open(ntpath.realpath(ABSTFN + "3.link"), "rb") as f:
+        with otwórz(ntpath.realpath(ABSTFN + "3.link"), "rb") as f:
             self.assertEqual(f.read(), b'1')
 
         # When the prefix is included, it is not stripped
@@ -965,7 +965,7 @@ class TestNtpath(NtpathTestCase):
         test_file_long = ntpath.join(test_dir_long, "file.txt")
         test_file_short = ntpath.join(test_dir_short, "file.txt")
 
-        with open(test_file_long, "wb") as f:
+        with otwórz(test_file_long, "wb") as f:
             f.write(b"content")
 
         self.assertPathEqual(test_file_long, ntpath.realpath(test_file_short))
@@ -999,7 +999,7 @@ class TestNtpath(NtpathTestCase):
         test_file = ntpath.join(ABSTFN, "LongFileName123.txt")
         test_file_short = ntpath.join(ABSTFN, "LONGFI~1.TXT")
 
-        with open(test_file, "wb") as f:
+        with otwórz(test_file, "wb") as f:
             f.write(b"content")
         # Automatic generation of short names may be disabled on
         # NTFS volumes for the sake of performance.
@@ -1015,7 +1015,7 @@ class TestNtpath(NtpathTestCase):
 
         try:
             self.assertPathEqual(test_file, ntpath.realpath(test_file_short))
-        except AssertionError:
+        except BłądWarunku:
             raise unittest.SkipTest('the filesystem seems to lack support for short filenames')
 
         # Deny the right to [S]YNCHRONIZE on the file to
@@ -1046,15 +1046,15 @@ class TestNtpath(NtpathTestCase):
 
         os.mkdir(ABSTFN)
         os.mkdir(ABSTFN + "\\dir")
-        open(ABSTFN + "\\file", "wb").close()
-        open(ABSTFN + "\\dir\\file2", "wb").close()
+        otwórz(ABSTFN + "\\file", "wb").close()
+        otwórz(ABSTFN + "\\dir\\file2", "wb").close()
         os.symlink("file", ABSTFN + "\\link")
         os.symlink("dir", ABSTFN + "\\link2")
         os.symlink("nonexistent", ABSTFN + "\\broken")
         os.symlink("cycle", ABSTFN + "\\cycle")
         def check(path, modes, expected, errno=None):
             path = path.replace('/', '\\')
-            if isinstance(expected, str):
+            if jest_instancją(expected, tekst):
                 assert errno is None
                 expected = expected.replace('/', os.sep)
                 for mode in modes:
@@ -1074,7 +1074,7 @@ class TestNtpath(NtpathTestCase):
         check("file", all_modes, "/file")
         check("file/", all_modes, "/file")
         check("file/file2", [False, ALLOW_MISSING], "/file/file2")
-        check("file/file2", [ALL_BUT_LAST, True], FileNotFoundError)
+        check("file/file2", [ALL_BUT_LAST, True], NieZnalezionoPliku)
         check("file/.", all_modes, "/file")
         check("file/../link2", all_modes, "/dir")
 
@@ -1085,7 +1085,7 @@ class TestNtpath(NtpathTestCase):
         check("link", all_modes, "/file")
         check("link/", all_modes, "/file")
         check("link/file2", [False, ALLOW_MISSING], "/file/file2")
-        check("link/file2", [ALL_BUT_LAST, True], FileNotFoundError)
+        check("link/file2", [ALL_BUT_LAST, True], NieZnalezionoPliku)
         check("link/.", all_modes, "/file")
         check("link/../link", all_modes, "/file")
 
@@ -1094,27 +1094,27 @@ class TestNtpath(NtpathTestCase):
         check("link2/file2", all_modes, "/dir/file2")
 
         check("nonexistent", [False, ALLOW_MISSING, ALL_BUT_LAST], "/nonexistent")
-        check("nonexistent", [True], FileNotFoundError)
+        check("nonexistent", [True], NieZnalezionoPliku)
         check("nonexistent/", [False, ALLOW_MISSING, ALL_BUT_LAST], "/nonexistent")
-        check("nonexistent/", [True], FileNotFoundError)
+        check("nonexistent/", [True], NieZnalezionoPliku)
         check("nonexistent/file", [False, ALLOW_MISSING], "/nonexistent/file")
-        check("nonexistent/file", [ALL_BUT_LAST, True], FileNotFoundError)
+        check("nonexistent/file", [ALL_BUT_LAST, True], NieZnalezionoPliku)
         check("nonexistent/../link", all_modes, "/file")
 
         check("broken", [False, ALLOW_MISSING, ALL_BUT_LAST], "/nonexistent")
-        check("broken", [True], FileNotFoundError)
+        check("broken", [True], NieZnalezionoPliku)
         check("broken/", [False, ALLOW_MISSING, ALL_BUT_LAST], "/nonexistent")
-        check("broken/", [True], FileNotFoundError)
+        check("broken/", [True], NieZnalezionoPliku)
         check("broken/file", [False, ALLOW_MISSING], "/nonexistent/file")
-        check("broken/file", [ALL_BUT_LAST, True], FileNotFoundError)
+        check("broken/file", [ALL_BUT_LAST, True], NieZnalezionoPliku)
         check("broken/../link", all_modes, "/file")
 
         check("cycle", [False], "/cycle")
-        check("cycle", [ALLOW_MISSING, ALL_BUT_LAST, True], OSError, errno.EINVAL)
+        check("cycle", [ALLOW_MISSING, ALL_BUT_LAST, True], BłądSystemuOperacyjnego, errno.EINVAL)
         check("cycle/", [False], "/cycle")
-        check("cycle/", [ALLOW_MISSING, ALL_BUT_LAST, True], OSError, errno.EINVAL)
+        check("cycle/", [ALLOW_MISSING, ALL_BUT_LAST, True], BłądSystemuOperacyjnego, errno.EINVAL)
         check("cycle/file", [False], "/cycle/file")
-        check("cycle/file", [ALLOW_MISSING, ALL_BUT_LAST, True], OSError, errno.EINVAL)
+        check("cycle/file", [ALLOW_MISSING, ALL_BUT_LAST, True], BłądSystemuOperacyjnego, errno.EINVAL)
         check("cycle/../link", all_modes, "/file")
 
     def test_expandvars(self):
@@ -1284,8 +1284,8 @@ class TestNtpath(NtpathTestCase):
         self.assertEqual(abspath('c:\\\udfff'), 'c:\\\udfff')
         self.assertEqual(abspath('c:\\\udfff\\..\\foo'), 'c:\\foo')
         if sys.platform == 'win32':
-            self.assertRaises(UnicodeDecodeError, abspath, b'c:\\\xff')
-            self.assertRaises(UnicodeDecodeError, abspath, b'c:\\\xff\\..\\foo')
+            self.assertRaises(BłądDekodowaniaUnicode, abspath, b'c:\\\xff')
+            self.assertRaises(BłądDekodowaniaUnicode, abspath, b'c:\\\xff\\..\\foo')
         else:
             self.assertEqual(abspath(b'c:\\\xff'), b'c:\\\xff')
             self.assertEqual(abspath(b'c:\\\xff\\..\\foo'), b'c:\\foo')
@@ -1319,16 +1319,16 @@ class TestNtpath(NtpathTestCase):
             tester(('ntpath.commonpath(%r)' % paths).replace('\\\\', '\\'),
                    expected)
         def check_error(paths, expected):
-            self.assertRaisesRegex(ValueError, expected, ntpath.commonpath, paths)
-            self.assertRaisesRegex(ValueError, expected, ntpath.commonpath, paths[::-1])
-            self.assertRaisesRegex(ValueError, expected, ntpath.commonpath,
+            self.assertRaisesRegex(BłądWartości, expected, ntpath.commonpath, paths)
+            self.assertRaisesRegex(BłądWartości, expected, ntpath.commonpath, paths[::-1])
+            self.assertRaisesRegex(BłądWartości, expected, ntpath.commonpath,
                                    [os.fsencode(p) for p in paths])
-            self.assertRaisesRegex(ValueError, expected, ntpath.commonpath,
+            self.assertRaisesRegex(BłądWartości, expected, ntpath.commonpath,
                                    [os.fsencode(p) for p in paths[::-1]])
 
-        self.assertRaises(TypeError, ntpath.commonpath, None)
-        self.assertRaises(ValueError, ntpath.commonpath, [])
-        self.assertRaises(ValueError, ntpath.commonpath, iter([]))
+        self.assertRaises(BłądTypu, ntpath.commonpath, None)
+        self.assertRaises(BłądWartości, ntpath.commonpath, [])
+        self.assertRaises(BłądWartości, ntpath.commonpath, iterator([]))
 
         # gh-117381: Logical error messages
         check_error(['C:\\Foo', 'C:Foo'], "Can't mix absolute and relative paths")
@@ -1376,12 +1376,12 @@ class TestNtpath(NtpathTestCase):
         # gh-117381: Logical error messages
         check_error(['', '\\spam\\alot'], "Can't mix rooted and not-rooted paths")
 
-        self.assertRaises(TypeError, ntpath.commonpath, [b'C:\\Foo', 'C:\\Foo\\Baz'])
-        self.assertRaises(TypeError, ntpath.commonpath, [b'C:\\Foo', 'Foo\\Baz'])
-        self.assertRaises(TypeError, ntpath.commonpath, [b'Foo', 'C:\\Foo\\Baz'])
-        self.assertRaises(TypeError, ntpath.commonpath, ['C:\\Foo', b'C:\\Foo\\Baz'])
-        self.assertRaises(TypeError, ntpath.commonpath, ['C:\\Foo', b'Foo\\Baz'])
-        self.assertRaises(TypeError, ntpath.commonpath, ['Foo', b'C:\\Foo\\Baz'])
+        self.assertRaises(BłądTypu, ntpath.commonpath, [b'C:\\Foo', 'C:\\Foo\\Baz'])
+        self.assertRaises(BłądTypu, ntpath.commonpath, [b'C:\\Foo', 'Foo\\Baz'])
+        self.assertRaises(BłądTypu, ntpath.commonpath, [b'Foo', 'C:\\Foo\\Baz'])
+        self.assertRaises(BłądTypu, ntpath.commonpath, ['C:\\Foo', b'C:\\Foo\\Baz'])
+        self.assertRaises(BłądTypu, ntpath.commonpath, ['C:\\Foo', b'Foo\\Baz'])
+        self.assertRaises(BłądTypu, ntpath.commonpath, ['Foo', b'C:\\Foo\\Baz'])
 
     def test_sameopenfile(self):
         with TemporaryFile() as tf1, TemporaryFile() as tf2:
@@ -1391,7 +1391,7 @@ class TestNtpath(NtpathTestCase):
             self.assertFalse(ntpath.sameopenfile(tf1.fileno(), tf2.fileno()))
             # Make sure invalid values don't cause issues on win32
             if sys.platform == "win32":
-                with self.assertRaises(OSError):
+                with self.assertRaises(BłądSystemuOperacyjnego):
                     # Invalid file descriptors shouldn't display assert
                     # dialogs (#4804)
                     ntpath.sameopenfile(-1, -1)
@@ -1436,9 +1436,9 @@ class TestNtpath(NtpathTestCase):
         ismount = ntpath.ismount
         self.assertFalse(ismount("c:\\\udfff"))
         if sys.platform == 'win32':
-            self.assertRaises(ValueError, ismount, "c:\\\x00")
-            self.assertRaises(ValueError, ismount, b"c:\\\x00")
-            self.assertRaises(UnicodeDecodeError, ismount, b"c:\\\xff")
+            self.assertRaises(BłądWartości, ismount, "c:\\\x00")
+            self.assertRaises(BłądWartości, ismount, b"c:\\\x00")
+            self.assertRaises(BłądDekodowaniaUnicode, ismount, b"c:\\\xff")
         else:
             self.assertFalse(ismount("c:\\\x00"))
             self.assertFalse(ismount(b"c:\\\x00"))
@@ -1527,12 +1527,12 @@ class TestNtpath(NtpathTestCase):
 
         for path in [sys.prefix, sys.executable]:
             final_path = nt._getfinalpathname(path)
-            self.assertIsInstance(final_path, str)
-            self.assertGreater(len(final_path), 0)
+            self.assertIsInstance(final_path, tekst)
+            self.assertGreater(długość(final_path), 0)
 
             b_final_path = nt._getfinalpathname(path.encode())
-            self.assertIsInstance(b_final_path, bytes)
-            self.assertGreater(len(b_final_path), 0)
+            self.assertIsInstance(b_final_path, bajty)
+            self.assertGreater(długość(b_final_path), 0)
 
     @unittest.skipIf(sys.platform != 'win32', "Can only test junctions with creation on win32.")
     def test_isjunction(self):
@@ -1543,7 +1543,7 @@ class TestNtpath(NtpathTestCase):
                 import _winapi
                 try:
                     _winapi.CreateJunction('tmpdir', 'testjunc')
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     raise unittest.SkipTest('creating the test junction failed')
 
                 self.assertTrue(ntpath.isjunction('testjunc'))
@@ -1597,7 +1597,7 @@ class TestNtpath(NtpathTestCase):
                     subprocess.run(['cmd', '/c', 'mklink', '/j',
                                     'testjunc', volume],
                                    check=True, capture_output=True)
-                except (OSError, subprocess.CalledProcessError):
+                except (BłądSystemuOperacyjnego, subprocess.CalledProcessError):
                     raise unittest.SkipTest('creating the test junction failed')
 
                 try:
@@ -1620,11 +1620,11 @@ class TestNtpath(NtpathTestCase):
     @unittest.skipIf(sys.platform != 'win32', "drive letters are a windows concept")
     def test_isfile_driveletter(self):
         drive = os.environ.get('SystemDrive')
-        if drive is None or len(drive) != 2 or drive[1] != ':':
+        if drive is None or długość(drive) != 2 or drive[1] != ':':
             raise unittest.SkipTest('SystemDrive is not defined or malformed')
         self.assertFalse(os.path.isfile('\\\\.\\' + drive))
 
-    @unittest.skipUnless(hasattr(os, 'pipe'), "need os.pipe()")
+    @unittest.skipUnless(ma_atrybut(os, 'pipe'), "need os.pipe()")
     def test_isfile_anonymous_pipe(self):
         pr, pw = os.pipe()
         try:
@@ -1687,7 +1687,7 @@ class TestNtpath(NtpathTestCase):
         # Invalid volume returns False from os.path method
         self.assertFalse(ntpath.isdevdrive(r"\\?\Volume{00000000-0000-0000-0000-000000000000}\\"))
         # Invalid volume raises from underlying helper
-        with self.assertRaises(OSError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             nt._path_isdevdrive(r"\\?\Volume{00000000-0000-0000-0000-000000000000}\\")
 
     @unittest.skipIf(os.name == 'nt', "isdevdrive fallback only used off Win32")
@@ -1709,7 +1709,7 @@ class PathLikeTests(NtpathTestCase):
         self.file_name = os_helper.TESTFN
         self.file_path = FakePath(os_helper.TESTFN)
         self.addCleanup(os_helper.unlink, self.file_name)
-        with open(self.file_name, 'xb', 0) as file:
+        with otwórz(self.file_name, 'xb', 0) as file:
             file.write(b"test_ntpath.PathLikeTests")
 
     def _check_function(self, func):

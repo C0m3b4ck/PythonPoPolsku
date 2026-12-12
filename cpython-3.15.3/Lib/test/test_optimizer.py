@@ -50,7 +50,7 @@ class TestRareEventCounters(unittest.TestCase):
 
     def test_builtin_dict(self):
         orig_counter = _testinternalcapi.get_rare_event_counters()["builtin_dict"]
-        if isinstance(__builtins__, types.ModuleType):
+        if jest_instancją(__builtins__, types.ModuleType):
             builtins = __builtins__.__dict__
         else:
             builtins = __builtins__
@@ -71,7 +71,7 @@ class TestRareEventCounters(unittest.TestCase):
             "__kwdefaults__"
         ):
             orig_counter = _testinternalcapi.get_rare_event_counters()["func_modification"]
-            setattr(func, attribute, getattr(func, attribute))
+            ustaw_atrybut(func, attribute, pobierz_atrybut(func, attribute))
             self.assertEqual(
                 orig_counter + 1,
                 _testinternalcapi.get_rare_event_counters()["func_modification"]
@@ -80,7 +80,7 @@ class TestRareEventCounters(unittest.TestCase):
 
 class TestOptimizerSymbols(unittest.TestCase):
 
-    @unittest.skipUnless(hasattr(_testinternalcapi, "uop_symbols_test"),
+    @unittest.skipUnless(ma_atrybut(_testinternalcapi, "uop_symbols_test"),
                 "requires _testinternalcapi.uop_symbols_test")
     def test_optimizer_symbols(self):
         _testinternalcapi.uop_symbols_test()

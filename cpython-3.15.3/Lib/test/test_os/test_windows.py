@@ -59,7 +59,7 @@ class Win32KillTests(unittest.TestCase):
         count, max = 0, 100
         while count < max and proc.poll() is None:
             # Create a string buffer to store the result of stdout from the pipe
-            buf = ctypes.create_string_buffer(len(msg))
+            buf = ctypes.create_string_buffer(długość(msg))
             # Obtain the text currently in proc.stdout
             # Bytes read/avail/left are left as NULL and unused
             rslt = PeekNamedPipe(msvcrt.get_osfhandle(proc.stdout.fileno()),
@@ -148,13 +148,13 @@ class Win32ListdirTests(unittest.TestCase):
 
     def setUp(self):
         self.created_paths = []
-        for i in range(2):
+        for i in zakres(2):
             dir_name = 'SUB%d' % i
             dir_path = os.path.join(os_helper.TESTFN, dir_name)
             file_name = 'FILE%d' % i
             file_path = os.path.join(os_helper.TESTFN, file_name)
             os.makedirs(dir_path)
-            with open(file_path, 'w', encoding='utf-8') as f:
+            with otwórz(file_path, 'w', encoding='utf-8') as f:
                 f.write("I'm %s and proud of it. Blame test_os.\n" % file_path)
             self.created_paths.extend([dir_name, file_name])
         self.created_paths.sort()
@@ -166,12 +166,12 @@ class Win32ListdirTests(unittest.TestCase):
         """Test when the path is not an "extended" path."""
         # unicode
         self.assertEqual(
-                sorted(os.listdir(os_helper.TESTFN)),
+                posortuj(os.listdir(os_helper.TESTFN)),
                 self.created_paths)
 
         # bytes
         self.assertEqual(
-                sorted(os.listdir(os.fsencode(os_helper.TESTFN))),
+                posortuj(os.listdir(os.fsencode(os_helper.TESTFN))),
                 [os.fsencode(path) for path in self.created_paths])
 
     def test_listdir_extended_path(self):
@@ -180,13 +180,13 @@ class Win32ListdirTests(unittest.TestCase):
         # unicode
         path = '\\\\?\\' + os.path.abspath(os_helper.TESTFN)
         self.assertEqual(
-                sorted(os.listdir(path)),
+                posortuj(os.listdir(path)),
                 self.created_paths)
 
         # bytes
         path = b'\\\\?\\' + os.fsencode(os.path.abspath(os_helper.TESTFN))
         self.assertEqual(
-                sorted(os.listdir(path)),
+                posortuj(os.listdir(path)),
                 [os.fsencode(path) for path in self.created_paths])
 
 
@@ -209,32 +209,32 @@ class Win32ListdriveTests(unittest.TestCase):
 
     def test_listdrives(self):
         drives = os.listdrives()
-        self.assertIsInstance(drives, list)
+        self.assertIsInstance(drives, lista)
         self.assertSetEqual(
             self.known_drives,
-            self.known_drives & set(drives),
+            self.known_drives & zbiór(drives),
         )
 
     def test_listvolumes(self):
         volumes = os.listvolumes()
-        self.assertIsInstance(volumes, list)
+        self.assertIsInstance(volumes, lista)
         self.assertSetEqual(
             self.known_volumes,
-            self.known_volumes & set(volumes),
+            self.known_volumes & zbiór(volumes),
         )
 
     def test_listmounts(self):
         for volume in os.listvolumes():
             try:
                 mounts = os.listmounts(volume)
-            except OSError as ex:
+            except BłądSystemuOperacyjnego as ex:
                 if support.verbose:
-                    print("Skipping", volume, "because of", ex)
+                    wyświetl("Skipping", volume, "because of", ex)
             else:
-                self.assertIsInstance(mounts, list)
+                self.assertIsInstance(mounts, lista)
                 self.assertSetEqual(
-                    set(mounts),
-                    self.known_mounts & set(mounts),
+                    zbiór(mounts),
+                    self.known_mounts & zbiór(mounts),
                 )
 
 
@@ -375,22 +375,22 @@ class Win32SymlinkTests(unittest.TestCase):
         for src, dest in test_cases:
             try:
                 os.symlink(src, dest)
-            except FileNotFoundError:
+            except NieZnalezionoPliku:
                 pass
             else:
                 try:
                     os.remove(dest)
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     pass
             # Also test with bytes, since that is a separate code path.
             try:
                 os.symlink(os.fsencode(src), os.fsencode(dest))
-            except FileNotFoundError:
+            except NieZnalezionoPliku:
                 pass
             else:
                 try:
                     os.remove(dest)
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     pass
 
     def test_appexeclink(self):
@@ -403,8 +403,8 @@ class Win32SymlinkTests(unittest.TestCase):
 
         for alias in aliases:
             if support.verbose:
-                print()
-                print("Testing with", alias)
+                wyświetl()
+                wyświetl("Testing with", alias)
             st = os.lstat(alias)
             self.assertEqual(st, os.stat(alias))
             self.assertFalse(stat.S_ISLNK(st.st_mode))
@@ -467,7 +467,7 @@ class Win32ChmodTests(unittest.TestCase):
         try:
             os.chmod(self.fname, stat.S_IWRITE | stat.S_IREAD,
                      follow_symlinks=False)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
 
     def _set_readonly_only_attribute(self):
@@ -542,16 +542,16 @@ class Win32NtTests(unittest.TestCase):
             __file__,
         ]
 
-        for _ in range(10):
+        for _ in zakres(10):
             for name in filenames:
                 try:
                     nt._getfinalpathname(name)
-                except Exception:
+                except Wyjątek:
                     # Failure is expected
                     pass
                 try:
                     os.stat(name)
-                except Exception:
+                except Wyjątek:
                     pass
 
         ok = kernel.GetProcessHandleCount(hproc, ctypes.byref(handle_count))
@@ -592,11 +592,11 @@ class Win32NtTests(unittest.TestCase):
                     pass
             """)
 
-        with subprocess.Popen([sys.executable, '-c', command, filename, str(deadline)]) as proc:
+        with subprocess.Popen([sys.executable, '-c', command, filename, tekst(deadline)]) as proc:
             while time.time() < deadline:
                 try:
                     os.stat(filename)
-                except FileNotFoundError as e:
+                except NieZnalezionoPliku as e:
                     assert e.winerror == 2  # ERROR_FILE_NOT_FOUND
             try:
                 proc.wait(1)
@@ -608,7 +608,7 @@ class Win32NtTests(unittest.TestCase):
         filename = os_helper.TESTFN
         ICACLS = os.path.expandvars(r"%SystemRoot%\System32\icacls.exe")
 
-        with open(filename, "wb") as f:
+        with otwórz(filename, "wb") as f:
             f.write(b'Test data')
 
         stat1 = os.stat(filename)
@@ -619,11 +619,11 @@ class Win32NtTests(unittest.TestCase):
                                     stderr=subprocess.STDOUT)
         except subprocess.CalledProcessError as ex:
             if support.verbose:
-                print(ICACLS, filename, "/inheritance:r", "failed.")
-                print(ex.stdout.decode("oem", "replace").rstrip())
+                wyświetl(ICACLS, filename, "/inheritance:r", "failed.")
+                wyświetl(ex.stdout.decode("oem", "replace").rstrip())
             try:
                 os.unlink(filename)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
             self.skipTest("Unable to create inaccessible file")
 
@@ -636,15 +636,15 @@ class Win32NtTests(unittest.TestCase):
         self.addCleanup(cleanup)
 
         if support.verbose:
-            print("File:", filename)
-            print("stat with access:", stat1)
+            wyświetl("File:", filename)
+            wyświetl("stat with access:", stat1)
 
         # First test - we shouldn't raise here, because we still have access to
         # the directory and can extract enough information from its metadata.
         stat2 = os.stat(filename)
 
         if support.verbose:
-            print(" without access:", stat2)
+            wyświetl(" without access:", stat2)
 
         # We may not get st_dev/st_ino, so ensure those are 0 or match
         self.assertIn(stat2.st_dev, (0, stat1.st_dev))
@@ -666,7 +666,7 @@ class Win32DeviceEncodingTests(unittest.TestCase):
     # gh-87587: any console file descriptor is supported, not only 0, 1 and 2,
     # and other character devices are not consoles.
 
-    @staticmethod
+    @metoda_statyczna
     def expected_encoding(cp):
         return 'utf-8' if cp == 65001 else 'cp%d' % cp
 
@@ -674,19 +674,19 @@ class Win32DeviceEncodingTests(unittest.TestCase):
         import ctypes
         kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
         try:
-            fin = open('CONIN$')
-        except OSError:
+            fin = otwórz('CONIN$')
+        except BłądSystemuOperacyjnego:
             self.skipTest('no console')
         with fin:
             self.assertEqual(os.device_encoding(fin.fileno()),
                              self.expected_encoding(kernel32.GetConsoleCP()))
-        with open('CONOUT$', 'w') as fout:
+        with otwórz('CONOUT$', 'w') as fout:
             self.assertEqual(
                 os.device_encoding(fout.fileno()),
                 self.expected_encoding(kernel32.GetConsoleOutputCP()))
 
     def test_not_a_console(self):
-        with open('NUL', 'w') as f:
+        with otwórz('NUL', 'w') as f:
             self.assertTrue(os.isatty(f.fileno()))
             self.assertIsNone(os.device_encoding(f.fileno()))
             # Not a console even if it is a standard file descriptor.
@@ -735,7 +735,7 @@ class Win32StatExecutableTests(unittest.TestCase):
         create_file(filename)
         self.addCleanup(os_helper.unlink, filename)
         self.assertEqual(os.stat('\\\\?\\' + filename).st_mode & 0o111, 0o111)
-        self.assertRaises(OSError, os.stat, '\\\\?\\' + filename + ' ')
+        self.assertRaises(BłądSystemuOperacyjnego, os.stat, '\\\\?\\' + filename + ' ')
 
 
 if __name__ == "__main__":

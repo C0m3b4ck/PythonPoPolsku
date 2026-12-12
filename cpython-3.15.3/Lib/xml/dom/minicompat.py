@@ -44,24 +44,24 @@ __all__ = ["NodeList", "EmptyNodeList", "StringTypes", "defproperty"]
 
 import xml.dom
 
-StringTypes = (str,)
+StringTypes = (tekst,)
 
 
-class NodeList(list):
+class NodeList(lista):
     __slots__ = ()
 
     def item(self, index):
-        if 0 <= index < len(self):
+        if 0 <= index < długość(self):
             return self[index]
 
     def _get_length(self):
-        return len(self)
+        return długość(self)
 
     def _set_length(self, value):
         raise xml.dom.NoModificationAllowedErr(
             "attempt to modify read-only attribute 'length'")
 
-    length = property(_get_length, _set_length,
+    length = właściwość(_get_length, _set_length,
                       doc="The number of nodes in the NodeList.")
 
     # For backward compatibility
@@ -71,7 +71,7 @@ class NodeList(list):
         self[:] = state
 
 
-class EmptyNodeList(tuple):
+class EmptyNodeList(krotka):
     __slots__ = ()
 
     def __add__(self, other):
@@ -94,16 +94,16 @@ class EmptyNodeList(tuple):
         raise xml.dom.NoModificationAllowedErr(
             "attempt to modify read-only attribute 'length'")
 
-    length = property(_get_length, _set_length,
+    length = właściwość(_get_length, _set_length,
                       doc="The number of nodes in the NodeList.")
 
 
 def defproperty(klass, name, doc):
-    get = getattr(klass, ("_get_" + name))
+    get = pobierz_atrybut(klass, ("_get_" + name))
     def set(self, value, name=name):
         raise xml.dom.NoModificationAllowedErr(
-            "attempt to modify read-only attribute " + repr(name))
-    assert not hasattr(klass, "_set_" + name), \
+            "attempt to modify read-only attribute " + reprezentacja(name))
+    assert not ma_atrybut(klass, "_set_" + name), \
            "expected not to find _set_" + name
-    prop = property(get, set, doc=doc)
-    setattr(klass, name, prop)
+    prop = właściwość(get, set, doc=doc)
+    ustaw_atrybut(klass, name, prop)

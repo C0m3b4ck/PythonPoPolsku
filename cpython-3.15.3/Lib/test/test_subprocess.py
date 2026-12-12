@@ -31,20 +31,20 @@ from test.support.os_helper import FakePath
 
 try:
     import _testcapi
-except ImportError:
+except BłądImportu:
     _testcapi = None
 
 try:
     import pwd
-except ImportError:
+except BłądImportu:
     pwd = None
 try:
     import grp
-except ImportError:
+except BłądImportu:
     grp = None
 try:
     import resource
-except ImportError:
+except BłądImportu:
     resource = None
 
 try:
@@ -72,7 +72,7 @@ else:
 
 NONEXISTING_CMD = ('nonexisting_i_hope',)
 # Ignore errors that indicate the command was not found
-NONEXISTING_ERRORS = (FileNotFoundError, NotADirectoryError, PermissionError)
+NONEXISTING_ERRORS = (NieZnalezionoPliku, ToNieJestKatalog, BłądUprawnień)
 
 ZERO_RETURN_CMD = (sys.executable, '-c', 'pass')
 
@@ -106,7 +106,7 @@ class BaseTestCase(unittest.TestCase):
         support.reap_children()
 
 
-class PopenTestException(Exception):
+class PopenTestException(Wyjątek):
     pass
 
 
@@ -167,13 +167,13 @@ class ProcessTestCase(BaseTestCase):
         try:
             subprocess.run([sys.executable, '-c', 'import time;time.sleep(9)'], timeout = -1)
         except subprocess.TimeoutExpired as e:
-            self.assertIn("-1 seconds", str(e))
+            self.assertIn("-1 seconds", tekst(e))
         else:
             self.fail("Expected TimeoutExpired exception not raised")
         try:
             subprocess.run([sys.executable, '-c', 'import time;time.sleep(9)'], timeout = 0)
         except subprocess.TimeoutExpired as e:
-            self.assertIn("0 seconds", str(e))
+            self.assertIn("0 seconds", tekst(e))
         else:
             self.fail("Expected TimeoutExpired exception not raised")
 
@@ -195,11 +195,11 @@ class ProcessTestCase(BaseTestCase):
                 [sys.executable, "-c", "print('BDFL')"])
         self.assertIn(b'BDFL', output)
 
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                 "stdout argument not allowed, it will be overridden"):
             subprocess.check_output([], stdout=None)
 
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                 "check argument not allowed, it will be overridden"):
             subprocess.check_output([], check=False)
 
@@ -267,7 +267,7 @@ class ProcessTestCase(BaseTestCase):
 
     def test_check_output_stdout_arg(self):
         # check_output() refuses to accept 'stdout' argument
-        with self.assertRaises(ValueError) as c:
+        with self.assertRaises(BłądWartości) as c:
             output = subprocess.check_output(
                     [sys.executable, "-c", "print('will not be run')"],
                     stdout=sys.stdout)
@@ -280,7 +280,7 @@ class ProcessTestCase(BaseTestCase):
         self.addCleanup(tf.close)
         tf.write(b'pear')
         tf.seek(0)
-        with self.assertRaises(ValueError) as c:
+        with self.assertRaises(BłądWartości) as c:
             output = subprocess.check_output(
                     [sys.executable, "-c", "print('will not be run')"],
                     stdin=tf, input=b'hare')
@@ -310,10 +310,10 @@ class ProcessTestCase(BaseTestCase):
         # Popen() called with invalid arguments should raise TypeError
         # but Popen.__del__ should not complain (issue #12085)
         with support.captured_stderr() as s:
-            self.assertRaises(TypeError, subprocess.Popen, invalid_arg_name=1)
+            self.assertRaises(BłądTypu, subprocess.Popen, invalid_arg_name=1)
             argcount = subprocess.Popen.__init__.__code__.co_argcount
             too_many_args = [0] * (argcount + 1)
-            self.assertRaises(TypeError, subprocess.Popen, *too_many_args)
+            self.assertRaises(BłądTypu, subprocess.Popen, *too_many_args)
         self.assertEqual(s.getvalue(), '')
 
     def test_stdin_none(self):
@@ -473,9 +473,9 @@ class ProcessTestCase(BaseTestCase):
         with os_helper.temp_cwd() as wrong_dir:
             # Before calling with the correct cwd, confirm that the call fails
             # without cwd and with the wrong cwd.
-            self.assertRaises(FileNotFoundError, subprocess.Popen,
+            self.assertRaises(NieZnalezionoPliku, subprocess.Popen,
                               [rel_python])
-            self.assertRaises(FileNotFoundError, subprocess.Popen,
+            self.assertRaises(NieZnalezionoPliku, subprocess.Popen,
                               [rel_python], cwd=wrong_dir)
             python_dir = self._normalize_cwd(python_dir)
             self._assert_cwd(python_dir, rel_python, cwd=python_dir)
@@ -490,9 +490,9 @@ class ProcessTestCase(BaseTestCase):
         with os_helper.temp_cwd() as wrong_dir:
             # Before calling with the correct cwd, confirm that the call fails
             # without cwd and with the wrong cwd.
-            self.assertRaises(FileNotFoundError, subprocess.Popen,
+            self.assertRaises(NieZnalezionoPliku, subprocess.Popen,
                               [doesntexist], executable=rel_python)
-            self.assertRaises(FileNotFoundError, subprocess.Popen,
+            self.assertRaises(NieZnalezionoPliku, subprocess.Popen,
                               [doesntexist], executable=rel_python,
                               cwd=wrong_dir)
             python_dir = self._normalize_cwd(python_dir)
@@ -508,7 +508,7 @@ class ProcessTestCase(BaseTestCase):
         with os_helper.temp_dir() as wrong_dir:
             # Before calling with an absolute path, confirm that using a
             # relative path fails.
-            self.assertRaises(FileNotFoundError, subprocess.Popen,
+            self.assertRaises(NieZnalezionoPliku, subprocess.Popen,
                               [rel_python], cwd=wrong_dir)
             wrong_dir = self._normalize_cwd(wrong_dir)
             self._assert_cwd(wrong_dir, abs_python, cwd=wrong_dir)
@@ -720,7 +720,7 @@ class ProcessTestCase(BaseTestCase):
         p.wait()
         self.assertEqual(p.stdin, None)
 
-    @unittest.skipUnless(fcntl and hasattr(fcntl, 'F_GETPIPE_SZ'),
+    @unittest.skipUnless(fcntl and ma_atrybut(fcntl, 'F_GETPIPE_SZ'),
                          'fcntl.F_GETPIPE_SZ required for test.')
     def test_pipesizes(self):
         test_pipe_r, test_pipe_w = os.pipe()
@@ -757,7 +757,7 @@ class ProcessTestCase(BaseTestCase):
             p.kill()
             p.wait()
 
-    @unittest.skipUnless(fcntl and hasattr(fcntl, 'F_GETPIPE_SZ'),
+    @unittest.skipUnless(fcntl and ma_atrybut(fcntl, 'F_GETPIPE_SZ'),
                          'fcntl.F_GETPIPE_SZ required for test.')
     def test_pipesize_default(self):
         proc = subprocess.Popen(
@@ -840,8 +840,8 @@ class ProcessTestCase(BaseTestCase):
                                'import os; print(list(os.environ.keys()))'],
                               stdout=subprocess.PIPE, env={}) as p:
             stdout, stderr = p.communicate()
-            child_env_names = eval(stdout.strip())
-            self.assertIsInstance(child_env_names, list)
+            child_env_names = oblicz(stdout.strip())
+            self.assertIsInstance(child_env_names, lista)
             child_env_names = [k for k in child_env_names
                                if not is_env_var_to_ignore(k)]
             self.assertEqual(child_env_names, [])
@@ -861,38 +861,38 @@ class ProcessTestCase(BaseTestCase):
         with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=newenv) as p:
             stdout, stderr = p.communicate()
             if p.returncode and support.verbose:
-                print("STDOUT:", stdout.decode("ascii", "replace"))
-                print("STDERR:", stderr.decode("ascii", "replace"))
+                wyświetl("STDOUT:", stdout.decode("ascii", "replace"))
+                wyświetl("STDERR:", stderr.decode("ascii", "replace"))
             self.assertEqual(p.returncode, 0)
             self.assertEqual(stdout.strip(), b"fruit=orange")
 
     def test_invalid_cmd(self):
         # null character in the command name
         cmd = sys.executable + '\0'
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             subprocess.Popen([cmd, "-c", "pass"])
 
         # null character in the command argument
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             subprocess.Popen([sys.executable, "-c", "pass#\0"])
 
     def test_invalid_env(self):
         # null character in the environment variable name
         newenv = os.environ.copy()
         newenv["FRUIT\0VEGETABLE"] = "cabbage"
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             subprocess.Popen(ZERO_RETURN_CMD, env=newenv)
 
         # null character in the environment variable value
         newenv = os.environ.copy()
         newenv["FRUIT"] = "orange\0VEGETABLE=cabbage"
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             subprocess.Popen(ZERO_RETURN_CMD, env=newenv)
 
         # equal character in the environment variable name
         newenv = os.environ.copy()
         newenv["FRUIT=ORANGE"] = "lemon"
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             subprocess.Popen(ZERO_RETURN_CMD, env=newenv)
 
         # equal character in the environment variable value
@@ -911,12 +911,12 @@ class ProcessTestCase(BaseTestCase):
         # '=' in the environment variable name
         newenv = os.environ.copy()
         newenv["FRUIT=VEGETABLE"] = "cabbage"
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             subprocess.Popen(ZERO_RETURN_CMD, env=newenv)
 
         newenv = os.environ.copy()
         newenv["==FRUIT"] = "cabbage"
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             subprocess.Popen(ZERO_RETURN_CMD, env=newenv)
 
     def test_communicate_stdin(self):
@@ -961,7 +961,7 @@ class ProcessTestCase(BaseTestCase):
     def test_communicate_memoryview_input(self):
         # Test memoryview input with byte elements
         test_data = b"Hello, memoryview!"
-        mv = memoryview(test_data)
+        mv = widok_pamięci(test_data)
         p = subprocess.Popen([sys.executable, "-c",
                               'import sys; sys.stdout.write(sys.stdin.read())'],
                              stdin=subprocess.PIPE,
@@ -979,13 +979,13 @@ class ProcessTestCase(BaseTestCase):
         import array
         # Create an array of 32-bit integers that's large enough to trigger
         # the chunked writing behavior (> PIPE_BUF)
-        pipe_buf = getattr(select, 'PIPE_BUF', 512)
+        pipe_buf = pobierz_atrybut(select, 'PIPE_BUF', 512)
         # Each 'i' element is 4 bytes, so we need more than pipe_buf/4 elements
         # Add some extra to ensure we exceed the buffer size
         num_elements = pipe_buf + 1
-        test_array = array.array('i', [0x64306f66 for _ in range(num_elements)])
+        test_array = array.array('i', [0x64306f66 for _ in zakres(num_elements)])
         expected_bytes = test_array.tobytes()
-        mv = memoryview(test_array)
+        mv = widok_pamięci(test_array)
 
         p = subprocess.Popen([sys.executable, "-c",
                               'import sys; '
@@ -997,7 +997,7 @@ class ProcessTestCase(BaseTestCase):
         self.addCleanup(p.stdin.close)
         (stdout, stderr) = p.communicate(mv)
         self.assertEqual(stdout, expected_bytes,
-                         msg=f"{len(stdout)=} =? {len(expected_bytes)=}")
+                         msg=f"{długość(stdout)=} =? {długość(expected_bytes)=}")
         self.assertIsNone(stderr)
 
     def test_communicate_timeout(self):
@@ -1033,7 +1033,7 @@ class ProcessTestCase(BaseTestCase):
                              stdout=subprocess.PIPE)
         self.assertRaises(subprocess.TimeoutExpired, p.communicate, timeout=0.4)
         (stdout, _) = p.communicate()
-        self.assertEqual(len(stdout), 4 * 64 * 1024)
+        self.assertEqual(długość(stdout), 4 * 64 * 1024)
 
     def test_communicate_timeout_large_input(self):
         # Test that timeout is enforced when writing large input to a
@@ -1084,7 +1084,7 @@ class ProcessTestCase(BaseTestCase):
             conn.settimeout(5)
             peer_byte = conn.recv(1)
             conn.settimeout(None)
-            self.assertEqual(peer_byte, bytes([p.pid & 0xff]),
+            self.assertEqual(peer_byte, bajty([p.pid & 0xff]),
                 f"loopback handshake byte {peer_byte!r} != "
                 f"low byte of child PID {p.pid} ({p.pid & 0xff:#x})")
 
@@ -1119,8 +1119,8 @@ class ProcessTestCase(BaseTestCase):
             stdout, stderr = p.communicate()
 
             # Verify all input was eventually received by the subprocess
-            self.assertEqual(len(stdout), len(input_data),
-                f"Expected {len(input_data)} bytes output but got {len(stdout)}")
+            self.assertEqual(długość(stdout), długość(input_data),
+                f"Expected {długość(input_data)} bytes output but got {długość(stdout)}")
             self.assertEqual(stdout, input_data)
         finally:
             if conn is not None:
@@ -1140,8 +1140,8 @@ class ProcessTestCase(BaseTestCase):
         """
         # 1 MiB easily exceeds typical pipe buffers (~64 KiB) so writing
         # blocks once the buffer fills before the child starts reading.
-        input_data = bytes(range(256)) * 4096  # 1 MiB, distinctive pattern
-        self.assertEqual(len(input_data), 1024 * 1024)
+        input_data = bajty(zakres(256)) * 4096  # 1 MiB, distinctive pattern
+        self.assertEqual(długość(input_data), 1024 * 1024)
 
         p = subprocess.Popen(
             [sys.executable, "-c",
@@ -1157,7 +1157,7 @@ class ProcessTestCase(BaseTestCase):
 
             # Resume: no new input, generous timeout to avoid CI flakes.
             stdout, stderr = p.communicate(timeout=support.LONG_TIMEOUT)
-            self.assertEqual(len(stdout), len(input_data))
+            self.assertEqual(długość(stdout), długość(input_data))
             self.assertEqual(stdout, input_data)
         finally:
             p.kill()
@@ -1421,16 +1421,16 @@ class ProcessTestCase(BaseTestCase):
                     resource.setrlimit(resource.RLIMIT_NOFILE, (1024, hard))
                     self.addCleanup(resource.setrlimit, resource.RLIMIT_NOFILE,
                                     (soft, hard))
-            except (OSError, ValueError):
+            except (BłądSystemuOperacyjnego, BłądWartości):
                 pass
         handles = []
         tmpdir = tempfile.mkdtemp()
         try:
-            for i in range(max_handles):
+            for i in zakres(max_handles):
                 try:
                     tmpfile = os.path.join(tmpdir, os_helper.TESTFN)
                     handles.append(os.open(tmpfile, os.O_WRONLY|os.O_CREAT))
-                except OSError as e:
+                except BłądSystemuOperacyjnego as e:
                     if e.errno != errno.EMFILE:
                         raise
                     break
@@ -1440,11 +1440,11 @@ class ProcessTestCase(BaseTestCase):
             # Close a couple of them (should be enough for a subprocess).
             # Close lower file descriptors, so select() will work.
             handles.reverse()
-            for i in range(10):
+            for i in zakres(10):
                 os.close(handles.pop())
             # Loop creating some subprocesses. If one of them leaks some fds,
             # the next loop iteration will fail by reaching the max fd limit.
-            for i in range(15):
+            for i in zakres(15):
                 p = subprocess.Popen([sys.executable, "-c",
                                       "import sys;"
                                       "sys.stdout.write(sys.stdin.read())"],
@@ -1500,13 +1500,13 @@ class ProcessTestCase(BaseTestCase):
             p.wait(timeout=0)
         with self.assertRaises(subprocess.TimeoutExpired) as c:
             p.wait(timeout=0.0001)
-        self.assertIn("0.0001", str(c.exception))  # For coverage of __str__.
+        self.assertIn("0.0001", tekst(c.exception))  # For coverage of __str__.
         self.assertEqual(p.wait(timeout=support.SHORT_TIMEOUT), 0)
 
     def test_invalid_bufsize(self):
         # an invalid type of the bufsize argument should raise
         # TypeError.
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             subprocess.Popen(ZERO_RETURN_CMD, "orange")
 
     def test_bufsize_is_none(self):
@@ -1533,7 +1533,7 @@ class ProcessTestCase(BaseTestCase):
             with support.SuppressCrashReport():
                 try:
                     p.stdin.close()
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     pass
             p.stdin = None
         self.assertEqual(p.returncode, 0)
@@ -1549,7 +1549,7 @@ class ProcessTestCase(BaseTestCase):
         # line is not flushed in binary mode with bufsize=1.
         # we should get empty response
         line = b'line' + os.linesep.encode() # assume ascii-based locale
-        with self.assertWarnsRegex(RuntimeWarning, 'line buffering'):
+        with self.assertWarnsRegex(OstrzeżenieWykonania, 'line buffering'):
             self._test_bufsize_equal_one(line, b'', universal_newlines=False)
 
     @support.requires_resource('cpu')
@@ -1559,7 +1559,7 @@ class ProcessTestCase(BaseTestCase):
         # the maximum number of open fds. 1024 seems a very common
         # value for that limit, but Windows has 2048, so we loop
         # 1024 times (each call leaked two fds).
-        for i in range(1024):
+        for i in zakres(1024):
             with self.assertRaises(NONEXISTING_ERRORS):
                 subprocess.Popen(NONEXISTING_CMD,
                                  stdout=subprocess.PIPE,
@@ -1575,7 +1575,7 @@ class ProcessTestCase(BaseTestCase):
         try:
             import msvcrt
             msvcrt.CrtSetReportMode
-        except (AttributeError, ImportError):
+        except (BłądAtrybutu, BłądImportu):
             self.skipTest("need msvcrt.CrtSetReportMode")
 
         code = textwrap.dedent(f"""
@@ -1610,13 +1610,13 @@ class ProcessTestCase(BaseTestCase):
         # Issue #18851
         fds = []
         def open_fds():
-            for i in range(20):
+            for i in zakres(20):
                 fds.extend(os.pipe())
                 time.sleep(0.001)
         t = threading.Thread(target=open_fds)
         t.start()
         try:
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 subprocess.Popen(NONEXISTING_CMD,
                                  stdin=subprocess.PIPE,
                                  stdout=subprocess.PIPE,
@@ -1630,7 +1630,7 @@ class ProcessTestCase(BaseTestCase):
                 # here will raise.
                 try:
                     os.close(fd)
-                except OSError as e:
+                except BłądSystemuOperacyjnego as e:
                     exc = e
             if exc is not None:
                 raise exc
@@ -1707,7 +1707,7 @@ class ProcessTestCase(BaseTestCase):
         try:
             subprocess.Popen (["*"], stdin=ifhandle, stdout=ofhandle,
               stderr=efhandle)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             os.close(ifhandle)
             os.remove(ifname)
             os.close(ofhandle)
@@ -1744,7 +1744,7 @@ class ProcessTestCase(BaseTestCase):
             for cmd, shell, code, sx in cases:
                 p = subprocess.Popen(cmd, shell=shell)
                 p.returncode = code
-                self.assertEqual(repr(p), sx)
+                self.assertEqual(reprezentacja(p), sx)
 
     def test_communicate_epipe_only_stdin(self):
         # Issue 10963: communicate() should hide EPIPE
@@ -1754,11 +1754,11 @@ class ProcessTestCase(BaseTestCase):
         p.wait()
         p.communicate(b"x" * 2**20)
 
-    @unittest.skipUnless(hasattr(signal, 'SIGUSR1'),
+    @unittest.skipUnless(ma_atrybut(signal, 'SIGUSR1'),
                          "Requires signal.SIGUSR1")
-    @unittest.skipUnless(hasattr(os, 'kill'),
+    @unittest.skipUnless(ma_atrybut(os, 'kill'),
                          "Requires os.kill")
-    @unittest.skipUnless(hasattr(os, 'getppid'),
+    @unittest.skipUnless(ma_atrybut(os, 'getppid'),
                          "Requires os.getppid")
     def test_communicate_eintr(self):
         # Issue #12493: communicate() should handle EINTR
@@ -1799,21 +1799,21 @@ class ProcessTestCase(BaseTestCase):
 
     @unittest.skipIf(mswindows, "behavior currently not supported on Windows")
     def test_file_not_found_includes_filename(self):
-        with self.assertRaises(FileNotFoundError) as c:
+        with self.assertRaises(NieZnalezionoPliku) as c:
             subprocess.call(['/opt/nonexistent_binary', 'with', 'some', 'args'])
         self.assertEqual(c.exception.filename, '/opt/nonexistent_binary')
 
     @unittest.skipIf(mswindows, "behavior currently not supported on Windows")
     def test_file_not_found_with_bad_cwd(self):
-        with self.assertRaises(FileNotFoundError) as c:
+        with self.assertRaises(NieZnalezionoPliku) as c:
             subprocess.Popen(['exit', '0'], cwd='/some/nonexistent/directory')
         self.assertEqual(c.exception.filename, '/some/nonexistent/directory')
 
     def test_class_getitems(self):
-        self.assertIsInstance(subprocess.Popen[bytes], types.GenericAlias)
-        self.assertIsInstance(subprocess.CompletedProcess[str], types.GenericAlias)
+        self.assertIsInstance(subprocess.Popen[bajty], types.GenericAlias)
+        self.assertIsInstance(subprocess.CompletedProcess[tekst], types.GenericAlias)
 
-    @unittest.skipUnless(hasattr(subprocess, '_winapi'),
+    @unittest.skipUnless(ma_atrybut(subprocess, '_winapi'),
                          'need subprocess._winapi')
     def test_wait_negative_timeout(self):
         proc = subprocess.Popen(ZERO_RETURN_CMD)
@@ -1929,7 +1929,7 @@ class RunFuncTestCase(BaseTestCase):
         self.addCleanup(tf.close)
         tf.write(b'pear')
         tf.seek(0)
-        with self.assertRaises(ValueError,
+        with self.assertRaises(BłądWartości,
               msg="Expected ValueError when stdin and input args supplied.") as c:
             output = self.run_python("print('will not be run')",
                                      stdin=tf, input=b'hare')
@@ -1961,7 +1961,7 @@ class RunFuncTestCase(BaseTestCase):
         path = FakePath(path)
         res = subprocess.run(path, stdout=subprocess.DEVNULL)
         self.assertEqual(res.returncode, 0)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             subprocess.run(path, stdout=subprocess.DEVNULL, shell=True)
 
     def test_run_with_bytes_path_and_arguments(self):
@@ -1996,7 +1996,7 @@ class RunFuncTestCase(BaseTestCase):
 
     def test_stdout_stdout(self):
         # run() refuses to accept stdout=STDOUT
-        with self.assertRaises(ValueError,
+        with self.assertRaises(BłądWartości,
                 msg=("STDOUT can only be used for stderr")):
             self.run_python("print('will not be run')",
                             stdout=subprocess.STDOUT)
@@ -2005,7 +2005,7 @@ class RunFuncTestCase(BaseTestCase):
         # run() refuses to accept 'stdout' with 'capture_output'
         tf = tempfile.TemporaryFile()
         self.addCleanup(tf.close)
-        with self.assertRaises(ValueError,
+        with self.assertRaises(BłądWartości,
             msg=("Expected ValueError when stdout and capture_output "
                  "args supplied.")) as c:
             output = self.run_python("print('will not be run')",
@@ -2017,7 +2017,7 @@ class RunFuncTestCase(BaseTestCase):
         # run() refuses to accept 'stderr' with 'capture_output'
         tf = tempfile.TemporaryFile()
         self.addCleanup(tf.close)
-        with self.assertRaises(ValueError,
+        with self.assertRaises(BłądWartości,
             msg=("Expected ValueError when stderr and capture_output "
                  "args supplied.")) as c:
             output = self.run_python("print('will not be run')",
@@ -2055,7 +2055,7 @@ class RunFuncTestCase(BaseTestCase):
         cp = subprocess.run([sys.executable, "-Xwarn_default_encoding", "-c", code],
                             capture_output=True, env=env)
         lines = cp.stderr.splitlines()
-        self.assertEqual(len(lines), 2, lines)
+        self.assertEqual(długość(lines), 2, lines)
         self.assertStartsWith(lines[0], b"<string>:2: EncodingWarning: ")
         self.assertStartsWith(lines[1], b"<string>:3: EncodingWarning: ")
 
@@ -2065,7 +2065,7 @@ def _get_test_grp_name():
         if grp:
             try:
                 grp.getgrnam(name_group)
-            except KeyError:
+            except BłądKlucza:
                 continue
             return name_group
     else:
@@ -2076,13 +2076,13 @@ def _get_test_grp_name():
 class POSIXProcessTestCase(BaseTestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self._nonexistent_dir = "/_this/pa.th/does/not/exist"
 
     def _get_chdir_exception(self):
         try:
             os.chdir(self._nonexistent_dir)
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             # This avoids hard coding the errno value or the OS perror()
             # string and instead capture the exception that we want to see
             # below for comparison.
@@ -2098,7 +2098,7 @@ class POSIXProcessTestCase(BaseTestCase):
         try:
             p = subprocess.Popen([sys.executable, "-c", ""],
                                  cwd=self._nonexistent_dir)
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             # Test that the child process chdir failure actually makes
             # it up to the parent process as the correct exception.
             self.assertEqual(desired_exception.errno, e.errno)
@@ -2113,7 +2113,7 @@ class POSIXProcessTestCase(BaseTestCase):
         try:
             p = subprocess.Popen([sys.executable, "-c", ""],
                                  executable=self._nonexistent_dir)
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             # Test that the child process exec failure actually makes
             # it up to the parent process as the correct exception.
             self.assertEqual(desired_exception.errno, e.errno)
@@ -2127,7 +2127,7 @@ class POSIXProcessTestCase(BaseTestCase):
         desired_exception = self._get_chdir_exception()
         try:
             p = subprocess.Popen([self._nonexistent_dir, "-c", ""])
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             # Test that the child process exec failure actually makes
             # it up to the parent process as the correct exception.
             self.assertEqual(desired_exception.errno, e.errno)
@@ -2160,8 +2160,8 @@ class POSIXProcessTestCase(BaseTestCase):
         fork_exec.side_effect = proper_error
 
         with mock.patch("subprocess.os.waitpid",
-                        side_effect=ChildProcessError):
-            with self.assertRaises(IsADirectoryError):
+                        side_effect=BłądProcesuPotomnego):
+            with self.assertRaises(ToJestKatalog):
                 self.PopenNoDestructor(["non_existent_command"])
 
     @mock.patch("subprocess._fork_exec")
@@ -2180,11 +2180,11 @@ class POSIXProcessTestCase(BaseTestCase):
         fork_exec.side_effect = bad_error
 
         with mock.patch("subprocess.os.waitpid",
-                        side_effect=ChildProcessError):
+                        side_effect=BłądProcesuPotomnego):
             with self.assertRaises(subprocess.SubprocessError) as e:
                 self.PopenNoDestructor(["non_existent_command"])
 
-        self.assertIn(repr(error_data), str(e.exception))
+        self.assertIn(reprezentacja(error_data), tekst(e.exception))
 
     @unittest.skipIf(not os.path.exists('/proc/self/status'),
                      "need /proc/self/status")
@@ -2218,15 +2218,15 @@ class POSIXProcessTestCase(BaseTestCase):
             output = subprocess.check_output(
                     [sys.executable, "-c", "import os; print(os.getsid(0))"],
                     start_new_session=True)
-        except PermissionError as e:
+        except BłądUprawnień as e:
             if e.errno != errno.EPERM:
                 raise  # EACCES?
         else:
             parent_sid = os.getsid(0)
-            child_sid = int(output)
+            child_sid = liczba_całkowita(output)
             self.assertNotEqual(parent_sid, child_sid)
 
-    @unittest.skipUnless(hasattr(os, 'setpgid') and hasattr(os, 'getpgid'),
+    @unittest.skipUnless(ma_atrybut(os, 'setpgid') and ma_atrybut(os, 'getpgid'),
                          'no setpgid or getpgid on platform')
     def test_process_group_0(self):
         # For code coverage of calling setpgid().  We don't care if we get an
@@ -2236,15 +2236,15 @@ class POSIXProcessTestCase(BaseTestCase):
             output = subprocess.check_output(
                     [sys.executable, "-c", "import os; print(os.getpgid(0))"],
                     process_group=0)
-        except PermissionError as e:
+        except BłądUprawnień as e:
             if e.errno != errno.EPERM:
                 raise  # EACCES?
         else:
             parent_pgid = os.getpgid(0)
-            child_pgid = int(output)
+            child_pgid = liczba_całkowita(output)
             self.assertNotEqual(parent_pgid, child_pgid)
 
-    @unittest.skipUnless(hasattr(os, 'setreuid'), 'no setreuid on platform')
+    @unittest.skipUnless(ma_atrybut(os, 'setreuid'), 'no setreuid on platform')
     def test_user(self):
         # For code coverage of the user parameter.  We don't care if we get a
         # permission error from it depending on the test execution environment,
@@ -2258,7 +2258,7 @@ class POSIXProcessTestCase(BaseTestCase):
             try:
                 pwd.getpwnam(name_uid)
                 test_users.append(name_uid)
-            except KeyError:
+            except BłądKlucza:
                 # unknown user name
                 name_uid = None
 
@@ -2272,36 +2272,36 @@ class POSIXProcessTestCase(BaseTestCase):
                                  "import os; print(os.getuid())"],
                                 user=user,
                                 close_fds=close_fds)
-                    except PermissionError as e:  # (EACCES, EPERM)
+                    except BłądUprawnień as e:  # (EACCES, EPERM)
                         if e.errno == errno.EACCES:
                             self.assertEqual(e.filename, sys.executable)
                         else:
                             self.assertIsNone(e.filename)
                     else:
-                        if isinstance(user, str):
+                        if jest_instancją(user, tekst):
                             user_uid = pwd.getpwnam(user).pw_uid
                         else:
                             user_uid = user
-                        child_user = int(output)
+                        child_user = liczba_całkowita(output)
                         self.assertEqual(child_user, user_uid)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             subprocess.check_call(ZERO_RETURN_CMD, user=-1)
 
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             subprocess.check_call(ZERO_RETURN_CMD,
                                   cwd=os.curdir, env=os.environ, user=2**64)
 
         if pwd is None and name_uid is not None:
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 subprocess.check_call(ZERO_RETURN_CMD, user=name_uid)
 
-    @unittest.skipIf(hasattr(os, 'setreuid'), 'setreuid() available on platform')
+    @unittest.skipIf(ma_atrybut(os, 'setreuid'), 'setreuid() available on platform')
     def test_user_error(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             subprocess.check_call(ZERO_RETURN_CMD, user=65535)
 
-    @unittest.skipUnless(hasattr(os, 'setregid'), 'no setregid() on platform')
+    @unittest.skipUnless(ma_atrybut(os, 'setregid'), 'no setregid() on platform')
     def test_group(self):
         gid = os.getegid()
         group_list = [65534 if gid != 65534 else 65533]
@@ -2320,41 +2320,41 @@ class POSIXProcessTestCase(BaseTestCase):
                                  "import os; print(os.getgid())"],
                                 group=group,
                                 close_fds=close_fds)
-                    except PermissionError as e:  # (EACCES, EPERM)
+                    except BłądUprawnień as e:  # (EACCES, EPERM)
                         self.assertIsNone(e.filename)
                     else:
-                        if isinstance(group, str):
+                        if jest_instancją(group, tekst):
                             group_gid = grp.getgrnam(group).gr_gid
                         else:
                             group_gid = group
 
-                        child_group = int(output)
+                        child_group = liczba_całkowita(output)
                         self.assertEqual(child_group, group_gid)
 
         # make sure we bomb on negative values
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             subprocess.check_call(ZERO_RETURN_CMD, group=-1)
 
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             subprocess.check_call(ZERO_RETURN_CMD,
                                   cwd=os.curdir, env=os.environ, group=2**64)
 
         if grp is None:
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 subprocess.check_call(ZERO_RETURN_CMD, group=name_group)
 
-    @unittest.skipIf(hasattr(os, 'setregid'), 'setregid() available on platform')
+    @unittest.skipIf(ma_atrybut(os, 'setregid'), 'setregid() available on platform')
     def test_group_error(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             subprocess.check_call(ZERO_RETURN_CMD, group=65535)
 
-    @unittest.skipUnless(hasattr(os, 'setgroups'), 'no setgroups() on platform')
+    @unittest.skipUnless(ma_atrybut(os, 'setgroups'), 'no setgroups() on platform')
     def test_extra_groups(self):
         gid = os.getegid()
         group_list = [65534 if gid != 65534 else 65533]
         self._test_extra_groups_impl(gid=gid, group_list=group_list)
 
-    @unittest.skipUnless(hasattr(os, 'setgroups'), 'no setgroups() on platform')
+    @unittest.skipUnless(ma_atrybut(os, 'setgroups'), 'no setgroups() on platform')
     def test_extra_groups_empty_list(self):
         self._test_extra_groups_impl(gid=os.getegid(), group_list=[])
 
@@ -2369,7 +2369,7 @@ class POSIXProcessTestCase(BaseTestCase):
                     [sys.executable, "-c",
                      "import os, sys, json; json.dump(os.getgroups(), sys.stdout)"],
                     extra_groups=group_list)
-        except PermissionError as e:
+        except BłądUprawnień as e:
             self.assertIsNone(e.filename)
             self.skipTest("setgroup() EPERM; this test may require root.")
         else:
@@ -2377,29 +2377,29 @@ class POSIXProcessTestCase(BaseTestCase):
             child_groups = json.loads(output)
 
             if grp is not None:
-                desired_gids = [grp.getgrnam(g).gr_gid if isinstance(g, str) else g
+                desired_gids = [grp.getgrnam(g).gr_gid if jest_instancją(g, tekst) else g
                                 for g in group_list]
             else:
                 desired_gids = group_list
 
-            self.assertEqual(set(desired_gids), set(child_groups))
+            self.assertEqual(zbiór(desired_gids), zbiór(child_groups))
 
         if grp is None:
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 subprocess.check_call(ZERO_RETURN_CMD,
                                       extra_groups=[name_group])
 
     # No skip necessary, this test won't make it to a setgroup() call.
     def test_extra_groups_invalid_gid_t_values(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             subprocess.check_call(ZERO_RETURN_CMD, extra_groups=[-1])
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             subprocess.check_call(ZERO_RETURN_CMD,
                                   cwd=os.curdir, env=os.environ,
                                   extra_groups=[2**64])
 
-    @unittest.skipIf(mswindows or not hasattr(os, 'umask'),
+    @unittest.skipIf(mswindows or not ma_atrybut(os, 'umask'),
                      'POSIX umask() is not available.')
     def test_umask(self):
         tmpdir = None
@@ -2416,7 +2416,7 @@ class POSIXProcessTestCase(BaseTestCase):
             st_mode = os.stat(name).st_mode & 0o666
             expected_mode = 0o624
             self.assertEqual(expected_mode, st_mode,
-                             msg=f'{oct(expected_mode)} != {oct(st_mode)}')
+                             msg=f'{ósemkowo(expected_mode)} != {ósemkowo(st_mode)}')
         finally:
             if tmpdir is not None:
                 shutil.rmtree(tmpdir)
@@ -2430,24 +2430,24 @@ class POSIXProcessTestCase(BaseTestCase):
         self.assertEqual(-p.returncode, signal.SIGABRT)
 
     def test_CalledProcessError_str_signal(self):
-        err = subprocess.CalledProcessError(-int(signal.SIGABRT), "fake cmd")
-        error_string = str(err)
+        err = subprocess.CalledProcessError(-liczba_całkowita(signal.SIGABRT), "fake cmd")
+        error_string = tekst(err)
         # We're relying on the repr() of the signal.Signals intenum to provide
         # the word signal, the signal name and the numeric value.
         self.assertIn("signal", error_string.lower())
         # We're not being specific about the signal name as some signals have
         # multiple names and which name is revealed can vary.
         self.assertIn("SIG", error_string)
-        self.assertIn(str(signal.SIGABRT), error_string)
+        self.assertIn(tekst(signal.SIGABRT), error_string)
 
     def test_CalledProcessError_str_unknown_signal(self):
         err = subprocess.CalledProcessError(-9876543, "fake cmd")
-        error_string = str(err)
+        error_string = tekst(err)
         self.assertIn("unknown signal 9876543.", error_string)
 
     def test_CalledProcessError_str_non_zero(self):
         err = subprocess.CalledProcessError(2, "fake cmd")
-        error_string = str(err)
+        error_string = tekst(err)
         self.assertIn("non-zero exit status 2.", error_string)
 
         # returncode which is not an integer, which happens for example when
@@ -2456,7 +2456,7 @@ class POSIXProcessTestCase(BaseTestCase):
             with self.subTest(returncode=returncode):
                 err = subprocess.CalledProcessError(returncode, "fake cmd")
                 self.assertEqual(
-                    str(err),
+                    tekst(err),
                     f"Command 'fake cmd' returned non-zero "
                     f"exit status {returncode}.")
 
@@ -2473,7 +2473,7 @@ class POSIXProcessTestCase(BaseTestCase):
 
     def test_preexec_exception(self):
         def raise_it():
-            raise ValueError("What if two swallows carried a coconut?")
+            raise BłądWartości("What if two swallows carried a coconut?")
         try:
             p = subprocess.Popen([sys.executable, "-c", ""],
                                  preexec_fn=raise_it)
@@ -2481,7 +2481,7 @@ class POSIXProcessTestCase(BaseTestCase):
             self.assertTrue(
                     subprocess._fork_exec,
                     "Expected a ValueError from the preexec_fn")
-        except ValueError as e:
+        except BłądWartości as e:
             self.assertIn("coconut", e.args[0])
         else:
             self.fail("Exception raised by preexec_fn did not make it "
@@ -2501,7 +2501,7 @@ class POSIXProcessTestCase(BaseTestCase):
                 # none of them are the same as the ones the Popen
                 # instance is using for stdin/stdout/stderr.
                 devzero_fds = [os.open("/dev/zero", os.O_RDONLY)
-                               for _ in range(8)]
+                               for _ in zakres(8)]
                 try:
                     for fd in devzero_fds:
                         self._testcase.assertNotIn(
@@ -2554,7 +2554,7 @@ class POSIXProcessTestCase(BaseTestCase):
         # re-enabling garbage collection
         try:
             from resource import getrlimit, setrlimit, RLIMIT_NPROC
-        except ImportError as err:
+        except BłądImportu as err:
             self.skipTest(err)  # RLIMIT_NPROC is specific to Linux and BSD
         limits = getrlimit(RLIMIT_NPROC)
         [_, hard] = limits
@@ -2563,7 +2563,7 @@ class POSIXProcessTestCase(BaseTestCase):
         try:
             subprocess.call([sys.executable, '-c', ''],
                             preexec_fn=lambda: None)
-        except BlockingIOError:
+        except BłądBlokującegoWejściaWyjścia:
             # Forking should raise EAGAIN, translated to BlockingIOError
             pass
         else:
@@ -2573,7 +2573,7 @@ class POSIXProcessTestCase(BaseTestCase):
         # args is a string
         fd, fname = tempfile.mkstemp()
         # reopen in text mode
-        with open(fd, "w", errors="surrogateescape") as fobj:
+        with otwórz(fd, "w", errors="surrogateescape") as fobj:
             fobj.write("#!%s\n" % support.unix_shell)
             fobj.write("exec '%s' -c 'import sys; sys.exit(47)'\n" %
                        sys.executable)
@@ -2585,11 +2585,11 @@ class POSIXProcessTestCase(BaseTestCase):
 
     def test_invalid_args(self):
         # invalid arguments should raise ValueError
-        self.assertRaises(ValueError, subprocess.call,
+        self.assertRaises(BłądWartości, subprocess.call,
                           [sys.executable, "-c",
                            "import sys; sys.exit(47)"],
                           startupinfo=47)
-        self.assertRaises(ValueError, subprocess.call,
+        self.assertRaises(BłądWartości, subprocess.call,
                           [sys.executable, "-c",
                            "import sys; sys.exit(47)"],
                           creationflags=47)
@@ -2618,7 +2618,7 @@ class POSIXProcessTestCase(BaseTestCase):
         # call() function with string argument on UNIX
         fd, fname = tempfile.mkstemp()
         # reopen in text mode
-        with open(fd, "w", errors="surrogateescape") as fobj:
+        with otwórz(fd, "w", errors="surrogateescape") as fobj:
             fobj.write("#!%s\n" % support.unix_shell)
             fobj.write("exec '%s' -c 'import sys; sys.exit(47)'\n" %
                        sys.executable)
@@ -2645,7 +2645,7 @@ class POSIXProcessTestCase(BaseTestCase):
             p = subprocess.Popen("echo $0", executable=sh, shell=True,
                                  stdout=subprocess.PIPE)
             with p:
-                self.assertEqual(p.stdout.read().strip(), bytes(sh, 'ascii'))
+                self.assertEqual(p.stdout.read().strip(), bajty(sh, 'ascii'))
 
     def _kill_process(self, method, *args):
         # Do not inherit file handles from the parent.
@@ -2669,7 +2669,7 @@ class POSIXProcessTestCase(BaseTestCase):
         # Wait for the interpreter to be completely initialized before
         # sending any signal.
         p.stdout.read(1)
-        getattr(p, method)(*args)
+        pobierz_atrybut(p, method)(*args)
         return p
 
     @unittest.skipIf(sys.platform.startswith(('netbsd', 'openbsd')),
@@ -2692,7 +2692,7 @@ class POSIXProcessTestCase(BaseTestCase):
         # The process should end after this
         time.sleep(1)
         # This shouldn't raise even though the child is now dead
-        getattr(p, method)(*args)
+        pobierz_atrybut(p, method)(*args)
         p.communicate()
 
     def test_send_signal(self):
@@ -2809,7 +2809,7 @@ class POSIXProcessTestCase(BaseTestCase):
 
     def test_remapping_std_fds(self):
         # open up some temporary files
-        temps = [tempfile.mkstemp() for i in range(3)]
+        temps = [tempfile.mkstemp() for i in zakres(3)]
         try:
             temp_fds = [fd for fd, fname in temps]
 
@@ -2822,10 +2822,10 @@ class POSIXProcessTestCase(BaseTestCase):
             os.lseek(temp_fds[1], 0, 0)
 
             # move the standard file descriptors out of the way
-            saved_fds = self._save_fds(range(3))
+            saved_fds = self._save_fds(zakres(3))
             try:
                 # duplicate the file objects over the standard fd's
-                for fd, temp_fd in enumerate(temp_fds):
+                for fd, temp_fd in wylicz(temp_fds):
                     os.dup2(temp_fd, fd)
 
                 # now use those files in the "wrong" order, so that subprocess
@@ -2854,7 +2854,7 @@ class POSIXProcessTestCase(BaseTestCase):
 
     def check_swap_fds(self, stdin_no, stdout_no, stderr_no):
         # open up some temporary files
-        temps = [tempfile.mkstemp() for i in range(3)]
+        temps = [tempfile.mkstemp() for i in zakres(3)]
         temp_fds = [fd for fd, fname in temps]
         try:
             # unlink the files -- we won't need to reopen them
@@ -2862,10 +2862,10 @@ class POSIXProcessTestCase(BaseTestCase):
                 os.unlink(fname)
 
             # save a copy of the standard file descriptors
-            saved_fds = self._save_fds(range(3))
+            saved_fds = self._save_fds(zakres(3))
             try:
                 # duplicate the temp files over the standard fd's 0, 1, 2
-                for fd, temp_fd in enumerate(temp_fds):
+                for fd, temp_fd in wylicz(temp_fds):
                     os.dup2(temp_fd, fd)
 
                 # write some data to what will become stdin, and rewind
@@ -2909,18 +2909,18 @@ class POSIXProcessTestCase(BaseTestCase):
         self.check_swap_fds(2, 1, 0)
 
     def _check_swap_std_fds_with_one_closed(self, from_fds, to_fds):
-        saved_fds = self._save_fds(range(3))
+        saved_fds = self._save_fds(zakres(3))
         try:
             for from_fd in from_fds:
                 with tempfile.TemporaryFile() as f:
                     os.dup2(f.fileno(), from_fd)
 
-            fd_to_close = (set(range(3)) - set(from_fds)).pop()
+            fd_to_close = (zbiór(zakres(3)) - zbiór(from_fds)).pop()
             os.close(fd_to_close)
 
             arg_names = ['stdin', 'stdout', 'stderr']
             kwargs = {}
-            for from_fd, to_fd in zip(from_fds, to_fds):
+            for from_fd, to_fd in spakuj(from_fds, to_fds):
                 kwargs[arg_names[to_fd]] = from_fd
 
             code = textwrap.dedent(r'''
@@ -2931,16 +2931,16 @@ class POSIXProcessTestCase(BaseTestCase):
                         os.write(fd, str(fd).encode('ascii'))
             ''')
 
-            skipped_fd = (set(range(3)) - set(to_fds)).pop()
+            skipped_fd = (zbiór(zakres(3)) - zbiór(to_fds)).pop()
 
-            rc = subprocess.call([sys.executable, '-c', code, str(skipped_fd)],
+            rc = subprocess.call([sys.executable, '-c', code, tekst(skipped_fd)],
                                  **kwargs)
             self.assertEqual(rc, 0)
 
-            for from_fd, to_fd in zip(from_fds, to_fds):
+            for from_fd, to_fd in spakuj(from_fds, to_fds):
                 os.lseek(from_fd, 0, os.SEEK_SET)
                 read_bytes = os.read(from_fd, 1024)
-                read_fds = list(map(int, read_bytes.decode('ascii')))
+                read_fds = lista(przekształć(liczba_całkowita, read_bytes.decode('ascii')))
                 msg = textwrap.dedent(f"""
                     When testing {from_fds} to {to_fds} redirection,
                     parent descriptor {from_fd} got redirected
@@ -2953,26 +2953,26 @@ class POSIXProcessTestCase(BaseTestCase):
     # Check that subprocess can remap std fds correctly even
     # if one of them is closed (#32844).
     def test_swap_std_fds_with_one_closed(self):
-        for from_fds in itertools.combinations(range(3), 2):
-            for to_fds in itertools.permutations(range(3), 2):
+        for from_fds in itertools.combinations(zakres(3), 2):
+            for to_fds in itertools.permutations(zakres(3), 2):
                 self._check_swap_std_fds_with_one_closed(from_fds, to_fds)
 
     def test_surrogates_error_message(self):
         def prepare():
-            raise ValueError("surrogate:\uDCff")
+            raise BłądWartości("surrogate:\uDCff")
 
         try:
             subprocess.call(
                 ZERO_RETURN_CMD,
                 preexec_fn=prepare)
-        except ValueError as err:
+        except BłądWartości as err:
             # Pure Python implementations keeps the message
             self.assertIsNone(subprocess._fork_exec)
-            self.assertEqual(str(err), "surrogate:\uDCff")
+            self.assertEqual(tekst(err), "surrogate:\uDCff")
         except subprocess.SubprocessError as err:
             # _posixsubprocess uses a default message
             self.assertIsNotNone(subprocess._fork_exec)
-            self.assertEqual(str(err), "Exception occurred in preexec_fn.")
+            self.assertEqual(tekst(err), "Exception occurred in preexec_fn.")
         else:
             self.fail("Expected ValueError or subprocess.SubprocessError")
 
@@ -2981,7 +2981,7 @@ class POSIXProcessTestCase(BaseTestCase):
             encoded_value = value.encode("ascii", "surrogateescape")
 
             # test str with surrogates
-            script = "import os; print(ascii(os.getenv(%s)))" % repr(key)
+            script = "import os; print(ascii(os.getenv(%s)))" % reprezentacja(key)
             env = os.environ.copy()
             env[key] = value
             # Use C locale to get ASCII for the locale encoding to force
@@ -2996,7 +2996,7 @@ class POSIXProcessTestCase(BaseTestCase):
 
             # test bytes
             key = key.encode("ascii", "surrogateescape")
-            script = "import os; print(ascii(os.getenvb(%s)))" % repr(key)
+            script = "import os; print(ascii(os.getenvb(%s)))" % reprezentacja(key)
             env = os.environ.copy()
             env[key] = encoded_value
             stdout = subprocess.check_output(
@@ -3007,7 +3007,7 @@ class POSIXProcessTestCase(BaseTestCase):
 
     def test_bytes_program(self):
         abs_program = os.fsencode(ZERO_RETURN_CMD[0])
-        args = list(ZERO_RETURN_CMD[1:])
+        args = lista(ZERO_RETURN_CMD[1:])
         path, program = os.path.split(ZERO_RETURN_CMD[0])
         program = os.fsencode(program)
 
@@ -3046,8 +3046,8 @@ class POSIXProcessTestCase(BaseTestCase):
                               stdout=subprocess.PIPE, close_fds=False)
 
         output, error = p2.communicate()
-        result_fds = set(map(int, output.split(b',')))
-        unwanted_fds = set([p1.stdin.fileno(), p1.stdout.fileno(),
+        result_fds = zbiór(przekształć(liczba_całkowita, output.split(b',')))
+        unwanted_fds = zbiór([p1.stdin.fileno(), p1.stdout.fileno(),
                             p1.stderr.fileno()])
 
         self.assertFalse(result_fds & unwanted_fds,
@@ -3075,12 +3075,12 @@ class POSIXProcessTestCase(BaseTestCase):
         def kill_p1():
             try:
                 p1.terminate()
-            except ProcessLookupError:
+            except NieZnalezionoProcesu:
                 pass
         def kill_p2():
             try:
                 p2.terminate()
-            except ProcessLookupError:
+            except NieZnalezionoProcesu:
                 pass
         self.addCleanup(kill_p1)
         self.addCleanup(kill_p2)
@@ -3103,9 +3103,9 @@ class POSIXProcessTestCase(BaseTestCase):
         self.addCleanup(os.close, fds[0])
         self.addCleanup(os.close, fds[1])
 
-        open_fds = set(fds)
+        open_fds = zbiór(fds)
         # add a bunch more fds
-        for _ in range(9):
+        for _ in zakres(9):
             fd = os.open(os.devnull, os.O_RDONLY)
             self.addCleanup(os.close, fd)
             open_fds.add(fd)
@@ -3116,7 +3116,7 @@ class POSIXProcessTestCase(BaseTestCase):
         p = subprocess.Popen([sys.executable, fd_status],
                              stdout=subprocess.PIPE, close_fds=False)
         output, ignored = p.communicate()
-        remaining_fds = set(map(int, output.split(b',')))
+        remaining_fds = zbiór(przekształć(liczba_całkowita, output.split(b',')))
 
         self.assertEqual(remaining_fds & open_fds, open_fds,
                          "Some fds were closed")
@@ -3124,7 +3124,7 @@ class POSIXProcessTestCase(BaseTestCase):
         p = subprocess.Popen([sys.executable, fd_status],
                              stdout=subprocess.PIPE, close_fds=True)
         output, ignored = p.communicate()
-        remaining_fds = set(map(int, output.split(b',')))
+        remaining_fds = zbiór(przekształć(liczba_całkowita, output.split(b',')))
 
         self.assertFalse(remaining_fds & open_fds,
                          "Some fds were left open")
@@ -3132,12 +3132,12 @@ class POSIXProcessTestCase(BaseTestCase):
 
         # Keep some of the fd's we opened open in the subprocess.
         # This tests _posixsubprocess.c's proper handling of fds_to_keep.
-        fds_to_keep = set(open_fds.pop() for _ in range(8))
+        fds_to_keep = zbiór(open_fds.pop() for _ in zakres(8))
         p = subprocess.Popen([sys.executable, fd_status],
                              stdout=subprocess.PIPE, close_fds=True,
                              pass_fds=fds_to_keep)
         output, ignored = p.communicate()
-        remaining_fds = set(map(int, output.split(b',')))
+        remaining_fds = zbiór(przekształć(liczba_całkowita, output.split(b',')))
 
         self.assertFalse((remaining_fds - fds_to_keep) & open_fds,
                          "Some fds not in pass_fds were left open")
@@ -3214,10 +3214,10 @@ class POSIXProcessTestCase(BaseTestCase):
 
         output, unused_stderr = p.communicate()
         output_lines = output.splitlines()
-        self.assertEqual(len(output_lines), 2,
+        self.assertEqual(długość(output_lines), 2,
                          msg="expected exactly two lines of output:\n%r" % output)
-        opened_fds = set(map(int, output_lines[0].strip().split(b',')))
-        remaining_fds = set(map(int, output_lines[1].strip().split(b',')))
+        opened_fds = zbiór(przekształć(liczba_całkowita, output_lines[0].strip().split(b',')))
+        remaining_fds = zbiór(przekształć(liczba_całkowita, output_lines[1].strip().split(b',')))
 
         self.assertFalse(remaining_fds & opened_fds,
                          msg="Some fds were left open.")
@@ -3231,9 +3231,9 @@ class POSIXProcessTestCase(BaseTestCase):
     def test_pass_fds(self):
         fd_status = support.findfile("fd_status.py", subdir="subprocessdata")
 
-        open_fds = set()
+        open_fds = zbiór()
 
-        for x in range(5):
+        for x in zakres(5):
             fds = os.pipe()
             self.addCleanup(os.close, fds[0])
             self.addCleanup(os.close, fds[1])
@@ -3247,7 +3247,7 @@ class POSIXProcessTestCase(BaseTestCase):
                                  pass_fds=(fd, ))
             output, ignored = p.communicate()
 
-            remaining_fds = set(map(int, output.split(b',')))
+            remaining_fds = zbiór(przekształć(liczba_całkowita, output.split(b',')))
             to_be_closed = open_fds - {fd}
 
             self.assertIn(fd, remaining_fds, "fd to be passed not passed")
@@ -3255,11 +3255,11 @@ class POSIXProcessTestCase(BaseTestCase):
                              "fd to be closed passed")
 
             # pass_fds overrides close_fds with a warning.
-            with self.assertWarns(RuntimeWarning) as context:
+            with self.assertWarns(OstrzeżenieWykonania) as context:
                 self.assertFalse(subprocess.call(
                         ZERO_RETURN_CMD,
                         close_fds=False, pass_fds=(fd, )))
-            self.assertIn('overriding close_fds', str(context.warning))
+            self.assertIn('overriding close_fds', tekst(context.warning))
 
     def test_pass_fds_inheritable(self):
         script = support.findfile("fd_status.py", subdir="subprocessdata")
@@ -3271,17 +3271,17 @@ class POSIXProcessTestCase(BaseTestCase):
         os.set_inheritable(non_inheritable, False)
         pass_fds = (inheritable, non_inheritable)
         args = [sys.executable, script]
-        args += list(map(str, pass_fds))
+        args += lista(przekształć(tekst, pass_fds))
 
         p = subprocess.Popen(args,
                              stdout=subprocess.PIPE, close_fds=True,
                              pass_fds=pass_fds)
         output, ignored = p.communicate()
-        fds = set(map(int, output.split(b',')))
+        fds = zbiór(przekształć(liczba_całkowita, output.split(b',')))
 
         # the inheritable file descriptor must be inherited, so its inheritable
         # flag must be set in the child process after fork() and before exec()
-        self.assertEqual(fds, set(pass_fds), "output=%a" % output)
+        self.assertEqual(fds, zbiór(pass_fds), "output=%a" % output)
 
         # inheritable flag must not be changed in the parent process
         self.assertEqual(os.get_inheritable(inheritable), True)
@@ -3295,7 +3295,7 @@ class POSIXProcessTestCase(BaseTestCase):
         """Regression test for https://bugs.python.org/issue32270."""
         fd_status = support.findfile("fd_status.py", subdir="subprocessdata")
         pass_fds = []
-        for _ in range(2):
+        for _ in zakres(2):
             fd = os.open(os.devnull, os.O_RDWR)
             self.addCleanup(os.close, fd)
             pass_fds.append(fd)
@@ -3312,9 +3312,9 @@ class POSIXProcessTestCase(BaseTestCase):
                               close_fds=True,
                               pass_fds=pass_fds):
             output = os.read(stdout_r, 1024)
-        fds = {int(num) for num in output.split(b',')}
+        fds = {liczba_całkowita(num) for num in output.split(b',')}
 
-        self.assertEqual(fds, {0, 1, 2} | frozenset(pass_fds), f"output={output!a}")
+        self.assertEqual(fds, {0, 1, 2} | zbiór_stały(pass_fds), f"output={output!a}")
 
 
     def test_stdout_stdin_are_single_inout_fd(self):
@@ -3375,9 +3375,9 @@ class POSIXProcessTestCase(BaseTestCase):
                              stderr=subprocess.PIPE)
         self.addCleanup(p.stdout.close)
         self.addCleanup(p.stderr.close)
-        ident = id(p)
+        ident = identyfikator(p)
         pid = p.pid
-        with warnings_helper.check_warnings(('', ResourceWarning)):
+        with warnings_helper.check_warnings(('', OstrzeżenieZasobów)):
             p = None
 
         if mswindows:
@@ -3385,7 +3385,7 @@ class POSIXProcessTestCase(BaseTestCase):
             self.assertIsNone(subprocess._active)
         else:
             # check that p is in the active processes list
-            self.assertIn(ident, [id(o) for o in subprocess._active])
+            self.assertIn(ident, [identyfikator(o) for o in subprocess._active])
 
     def test_leak_fast_process_del_killed(self):
         # Issue #12650: on Unix, if Popen.__del__() was called before the
@@ -3400,9 +3400,9 @@ class POSIXProcessTestCase(BaseTestCase):
                              stderr=subprocess.PIPE)
         self.addCleanup(p.stdout.close)
         self.addCleanup(p.stderr.close)
-        ident = id(p)
+        ident = identyfikator(p)
         pid = p.pid
-        with warnings_helper.check_warnings(('', ResourceWarning)):
+        with warnings_helper.check_warnings(('', OstrzeżenieZasobów)):
             p = None
             support.gc_collect()  # For PyPy or other GCs.
 
@@ -3412,23 +3412,23 @@ class POSIXProcessTestCase(BaseTestCase):
             self.assertIsNone(subprocess._active)
         else:
             # check that p is in the active processes list
-            self.assertIn(ident, [id(o) for o in subprocess._active])
+            self.assertIn(ident, [identyfikator(o) for o in subprocess._active])
 
         # let some time for the process to exit, and create a new Popen: this
         # should trigger the wait() of p
         time.sleep(0.2)
-        with self.assertRaises(OSError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             with subprocess.Popen(NONEXISTING_CMD,
                                   stdout=subprocess.PIPE,
                                   stderr=subprocess.PIPE) as proc:
                 pass
         # p should have been wait()ed on, and removed from the _active list
-        self.assertRaises(OSError, os.waitpid, pid, 0)
+        self.assertRaises(BłądSystemuOperacyjnego, os.waitpid, pid, 0)
         if mswindows:
             # subprocess._active is not used on Windows and is set to None.
             self.assertIsNone(subprocess._active)
         else:
-            self.assertNotIn(ident, [id(o) for o in subprocess._active])
+            self.assertNotIn(ident, [identyfikator(o) for o in subprocess._active])
 
     def test_close_fds_after_preexec(self):
         fd_status = support.findfile("fd_status.py", subdir="subprocessdata")
@@ -3443,7 +3443,7 @@ class POSIXProcessTestCase(BaseTestCase):
                              preexec_fn=lambda: os.dup2(1, fd))
         output, ignored = p.communicate()
 
-        remaining_fds = set(map(int, output.split(b',')))
+        remaining_fds = zbiór(przekształć(liczba_całkowita, output.split(b',')))
 
         self.assertNotIn(fd, remaining_fds)
 
@@ -3466,7 +3466,7 @@ class POSIXProcessTestCase(BaseTestCase):
                 ([b"arg"], [b"exe"], 123,  [b"env"]),
                 ([b"arg"], [b"exe"], None, 123),
             ):
-                with self.assertRaises(TypeError) as err:
+                with self.assertRaises(BłądTypu) as err:
                     _posixsubprocess.fork_exec(
                         args, exe_list,
                         True, (), cwd, env_list,
@@ -3482,7 +3482,7 @@ class POSIXProcessTestCase(BaseTestCase):
                 # before mutating it in various ways to ensure that bad calls
                 # with individual arg type errors raise a typeerror would be
                 # ideal.  Saving that for a future PR...
-                self.assertNotIn('takes exactly', str(err.exception))
+                self.assertNotIn('takes exactly', tekst(err.exception))
         finally:
             if not gc_enabled:
                 gc.disable()
@@ -3499,7 +3499,7 @@ class POSIXProcessTestCase(BaseTestCase):
                 if self.first:
                     self.first = False
                     return self.value
-                raise ValueError
+                raise BłądWartości
 
         gc_enabled = gc.isenabled()
         try:
@@ -3514,7 +3514,7 @@ class POSIXProcessTestCase(BaseTestCase):
                 (BadInt(1), BadInt(2)),
             ):
                 with self.assertRaises(
-                        ValueError,
+                        BłądWartości,
                         msg='fds_to_keep={}'.format(fds_to_keep)) as c:
                     _posixsubprocess.fork_exec(
                         [b"false"], [b"false"],
@@ -3524,7 +3524,7 @@ class POSIXProcessTestCase(BaseTestCase):
                         True, True, 0,
                         None, None, None, -1,
                         None)
-                self.assertIn('fds_to_keep', str(c.exception))
+                self.assertIn('fds_to_keep', tekst(c.exception))
         finally:
             if not gc_enabled:
                 gc.disable()
@@ -3534,7 +3534,7 @@ class POSIXProcessTestCase(BaseTestCase):
         # that just calls _stdin_write() internally due to our mock.
         proc = subprocess.Popen(ZERO_RETURN_CMD)
         with proc, mock.patch.object(proc, 'stdin') as mock_proc_stdin:
-            mock_proc_stdin.close.side_effect = BrokenPipeError
+            mock_proc_stdin.close.side_effect = BłądPrzerwanegoPotoku
             proc.communicate()  # Should swallow BrokenPipeError from close.
             mock_proc_stdin.close.assert_called_with()
 
@@ -3543,7 +3543,7 @@ class POSIXProcessTestCase(BaseTestCase):
         # that just calls _stdin_write() internally due to our mock.
         proc = subprocess.Popen(ZERO_RETURN_CMD)
         with proc, mock.patch.object(proc, 'stdin') as mock_proc_stdin:
-            mock_proc_stdin.write.side_effect = BrokenPipeError
+            mock_proc_stdin.write.side_effect = BłądPrzerwanegoPotoku
             proc.communicate(b'stuff')  # Should swallow the BrokenPipeError.
             mock_proc_stdin.write.assert_called_once_with(b'stuff')
             mock_proc_stdin.close.assert_called_once_with()
@@ -3555,8 +3555,8 @@ class POSIXProcessTestCase(BaseTestCase):
                                 stdin=subprocess.PIPE,
                                 stdout=subprocess.PIPE)
         with proc, mock.patch.object(proc, 'stdin') as mock_proc_stdin, \
-                open(os.devnull, 'wb') as dev_null:
-            mock_proc_stdin.flush.side_effect = BrokenPipeError
+                otwórz(os.devnull, 'wb') as dev_null:
+            mock_proc_stdin.flush.side_effect = BłądPrzerwanegoPotoku
             # because _communicate registers a selector using proc.stdin...
             mock_proc_stdin.fileno.return_value = dev_null.fileno()
             # _communicate() should swallow BrokenPipeError from flush.
@@ -3570,7 +3570,7 @@ class POSIXProcessTestCase(BaseTestCase):
                                 stdin=subprocess.PIPE,
                                 stdout=subprocess.PIPE)
         with proc, mock.patch.object(proc, 'stdin') as mock_proc_stdin:
-            mock_proc_stdin.close.side_effect = BrokenPipeError
+            mock_proc_stdin.close.side_effect = BłądPrzerwanegoPotoku
             # _communicate() should swallow BrokenPipeError from close.
             proc.communicate(timeout=999)
             mock_proc_stdin.close.assert_called_once_with()
@@ -3583,15 +3583,15 @@ class POSIXProcessTestCase(BaseTestCase):
             spurious_events = 0
 
             def select(self, timeout=None):
-                ready = super().select(0)
+                ready = nadklasa().select(0)
                 writable = {key.fd for key, events in ready
                             if events & selectors.EVENT_WRITE}
                 for key in self.get_map().values():
                     if (key.events & selectors.EVENT_WRITE
                             and key.fd not in writable):
                         ready.append((key, selectors.EVENT_WRITE))
-                        type(self).spurious_events += 1
-                return ready or super().select(timeout)
+                        rodzaj(self).spurious_events += 1
+                return ready or nadklasa().select(timeout)
 
         return AlwaysWritableSelector
 
@@ -3624,12 +3624,12 @@ class POSIXProcessTestCase(BaseTestCase):
         # All input must still arrive when stdin is full, is reported as
         # writable, and is the only pipe communicate() has left to service.
         selector = self._spuriously_writable_selector()
-        data = bytes(range(256)) * (support.PIPE_MAX_SIZE // 256)
+        data = bajty(zakres(256)) * (support.PIPE_MAX_SIZE // 256)
         code = textwrap.dedent(f"""
             import os, sys, time
             os.close(1)
             time.sleep(0.1)  # Let the parent fill the stdin pipe.
-            data = bytes(range(256)) * {len(data) // 256}
+            data = bytes(range(256)) * {długość(data) // 256}
             sys.exit(sys.stdin.buffer.read() != data)
         """)
         with mock.patch.object(subprocess, '_PopenSelector', selector), \
@@ -3644,7 +3644,7 @@ class POSIXProcessTestCase(BaseTestCase):
                 proc.kill()
 
     @unittest.skipUnless(_testcapi is not None
-                         and hasattr(_testcapi, 'W_STOPCODE'),
+                         and ma_atrybut(_testcapi, 'W_STOPCODE'),
                          'need _testcapi.W_STOPCODE')
     def test_stopped(self):
         """Test wait() behavior when waitpid returns WIFSTOPPED; issue29335."""
@@ -3825,9 +3825,9 @@ class Win32ProcessTestCase(BaseTestCase):
 
         # Call Popen() twice with the same startupinfo object to make sure
         # that it's not modified
-        for _ in range(2):
+        for _ in zakres(2):
             cmd = ZERO_RETURN_CMD
-            with open(os.devnull, 'w') as null:
+            with otwórz(os.devnull, 'w') as null:
                 proc = subprocess.Popen(cmd,
                                         stdout=null,
                                         stderr=subprocess.STDOUT,
@@ -3858,7 +3858,7 @@ class Win32ProcessTestCase(BaseTestCase):
 
     def test_invalid_args(self):
         # invalid arguments should raise ValueError
-        self.assertRaises(ValueError, subprocess.call,
+        self.assertRaises(BłądWartości, subprocess.call,
                           [sys.executable, "-c",
                            "import sys; sys.exit(47)"],
                           preexec_fn=lambda: 1)
@@ -3867,9 +3867,9 @@ class Win32ProcessTestCase(BaseTestCase):
     def test_issue31471(self):
         # There shouldn't be an assertion failure in Popen() in case the env
         # argument has a bad keys() method.
-        class BadEnv(dict):
+        class BadEnv(słownik):
             keys = None
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             subprocess.Popen(ZERO_RETURN_CMD, env=BadEnv())
 
     def test_close_fds(self):
@@ -3896,7 +3896,7 @@ class Win32ProcessTestCase(BaseTestCase):
                              stdout=subprocess.PIPE, close_fds=False)
         stdout, stderr = p.communicate()
         self.assertEqual(p.returncode, 0)
-        int(stdout.strip())  # Check that stdout is an integer
+        liczba_całkowita(stdout.strip())  # Check that stdout is an integer
 
         p = subprocess.Popen([sys.executable, "-c",
                               "import msvcrt; print(msvcrt.open_osfhandle({}, 0))".format(handles[0])],
@@ -3919,7 +3919,7 @@ class Win32ProcessTestCase(BaseTestCase):
 
         # Check for a warning due to using handle_list and close_fds=False
         with warnings_helper.check_warnings((".*overriding close_fds",
-                                             RuntimeWarning)):
+                                             OstrzeżenieWykonania)):
             startupinfo = subprocess.STARTUPINFO()
             startupinfo.lpAttributeList = {"handle_list": handles[:]}
             p = subprocess.Popen([sys.executable, "-c",
@@ -3994,7 +3994,7 @@ class Win32ProcessTestCase(BaseTestCase):
             # Wait for the interpreter to be completely initialized before
             # sending any signal.
             p.stdout.read(1)
-            getattr(p, method)(*args)
+            pobierz_atrybut(p, method)(*args)
             _, stderr = p.communicate()
             self.assertEqual(stderr, b'')
             returncode = p.wait()
@@ -4017,7 +4017,7 @@ class Win32ProcessTestCase(BaseTestCase):
             # The process should end after this
             time.sleep(1)
             # This shouldn't raise even though the child is now dead
-            getattr(p, method)(*args)
+            pobierz_atrybut(p, method)(*args)
             _, stderr = p.communicate()
             self.assertEqual(stderr, b'')
             rc = p.wait()
@@ -4048,7 +4048,7 @@ class MiscTests(unittest.TestCase):
         instances_created = []
 
         def __init__(self, *args, **kwargs):
-            super().__init__(*args, **kwargs)
+            nadklasa().__init__(*args, **kwargs)
             self.instances_created.append(self)
 
     @mock.patch.object(subprocess.Popen, "_communicate")
@@ -4062,15 +4062,15 @@ class MiscTests(unittest.TestCase):
         up from is a KeyboardInterrupt coming out of communicate() or wait().
         """
 
-        mock__communicate.side_effect = KeyboardInterrupt
+        mock__communicate.side_effect = PrzerwanieKlawiatury
         try:
             with mock.patch.object(subprocess.Popen, "_wait") as mock__wait:
                 # We patch out _wait() as no signal was involved so the
                 # child process isn't actually going to exit rapidly.
-                mock__wait.side_effect = KeyboardInterrupt
+                mock__wait.side_effect = PrzerwanieKlawiatury
                 with mock.patch.object(subprocess, "Popen",
                                        self.RecordingPopen):
-                    with self.assertRaises(KeyboardInterrupt):
+                    with self.assertRaises(PrzerwanieKlawiatury):
                         popener([sys.executable, "-c",
                                  "import time\ntime.sleep(9)\nimport sys\n"
                                  "sys.stderr.write('\\n!runaway child!\\n')"],
@@ -4086,7 +4086,7 @@ class MiscTests(unittest.TestCase):
                         sigint_calls.append(call)
                 self.assertLessEqual(mock__wait.call_count, 2,
                                      msg=mock__wait.call_args_list)
-                self.assertEqual(len(sigint_calls), 1,
+                self.assertEqual(długość(sigint_calls), 1,
                                  msg=mock__wait.call_args_list)
         finally:
             # cleanup the forgotten (due to our mocks) child process
@@ -4104,7 +4104,7 @@ class MiscTests(unittest.TestCase):
     def test_context_manager_keyboardinterrupt_no_kill(self):
         def popen_via_context_manager(*args, **kwargs):
             with subprocess.Popen(*args, **kwargs) as unused_process:
-                raise KeyboardInterrupt  # Test how __exit__ handles ^C.
+                raise PrzerwanieKlawiatury  # Test how __exit__ handles ^C.
         self._test_keyboardinterrupt_no_kill(popen_via_context_manager)
 
     def test_getoutput(self):
@@ -4129,19 +4129,19 @@ class MiscTests(unittest.TestCase):
     def test__all__(self):
         """Ensure that __all__ is populated properly."""
         intentionally_excluded = {"list2cmdline", "Handle", "pwd", "grp", "fcntl"}
-        exported = set(subprocess.__all__)
-        possible_exports = set()
+        exported = zbiór(subprocess.__all__)
+        possible_exports = zbiór()
         import types
         for name, value in subprocess.__dict__.items():
             if name.startswith('_'):
                 continue
-            if isinstance(value, (types.ModuleType,)):
+            if jest_instancją(value, (types.ModuleType,)):
                 continue
             possible_exports.add(name)
         self.assertEqual(exported, possible_exports - intentionally_excluded)
 
 
-@unittest.skipUnless(hasattr(selectors, 'PollSelector'),
+@unittest.skipUnless(ma_atrybut(selectors, 'PollSelector'),
                      "Test needs selectors.PollSelector")
 class ProcessTestCaseNoPoll(ProcessTestCase):
     def setUp(self):
@@ -4158,7 +4158,7 @@ class ProcessTestCaseNoPoll(ProcessTestCase):
 class CommandsWithSpaces (BaseTestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         f, fname = tempfile.mkstemp(".py", "te st")
         self.fname = fname.lower ()
         os.write(f, b"import sys;"
@@ -4168,7 +4168,7 @@ class CommandsWithSpaces (BaseTestCase):
 
     def tearDown(self):
         os.remove(self.fname)
-        super().tearDown()
+        nadklasa().tearDown()
 
     def with_spaces(self, *args, **kwargs):
         kwargs['stdout'] = subprocess.PIPE
@@ -4247,7 +4247,7 @@ class ContextManagerTests(BaseTestCase):
         proc.stdin.write(b'x' * support.PIPE_MAX_SIZE)
         self.assertIsNone(proc.returncode)
         # EPIPE expected under POSIX; EINVAL under Windows
-        self.assertRaises(OSError, proc.__exit__, None, None, None)
+        self.assertRaises(BłądSystemuOperacyjnego, proc.__exit__, None, None, None)
         self.assertEqual(proc.returncode, 0)
         self.assertTrue(proc.stdin.closed)
 
@@ -4265,7 +4265,7 @@ class FastWaitTestCase(BaseTestCase):
     def assert_fast_waitpid_error(self, patch_point):
         # Emulate a case where pidfd_open() or kqueue() fails.
         # Busy-poll wait should be used as fallback.
-        exc = OSError(errno.EMFILE, os.strerror(errno.EMFILE))
+        exc = BłądSystemuOperacyjnego(errno.EMFILE, os.strerror(errno.EMFILE))
         with mock.patch(patch_point, side_effect=exc) as m:
             p = subprocess.Popen(self.COMMAND)
             with self.assertRaises(subprocess.TimeoutExpired):
@@ -4287,7 +4287,7 @@ class FastWaitTestCase(BaseTestCase):
         # should be used as fallback.
         p = subprocess.Popen(self.COMMAND)
         kq_mock = mock.Mock()
-        kq_mock.control.side_effect = OSError(
+        kq_mock.control.side_effect = BłądSystemuOperacyjnego(
             errno.EPERM, os.strerror(errno.EPERM)
         )
         kq_mock.close = mock.Mock()
@@ -4309,7 +4309,7 @@ class FastWaitTestCase(BaseTestCase):
             try:
                 os.kill(p.pid, signal.SIGTERM)
                 os.waitpid(p.pid, 0)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
             return ret
 
@@ -4374,7 +4374,7 @@ class FastWaitTestCase(BaseTestCase):
         # gh-154836: very large timeout values used to overflow the C
         # timestamp conversion in poll() / kqueue.control() and raise
         # OverflowError / TypeError.
-        for timeout in (10**10, sys.maxsize, float('inf')):
+        for timeout in (10**10, sys.maxsize, liczba_zmiennoprzecinkowa('inf')):
             with self.subTest(timeout=timeout):
                 p = subprocess.Popen(ZERO_RETURN_CMD)
                 self.assertEqual(p.wait(timeout=timeout), 0)

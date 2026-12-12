@@ -19,7 +19,7 @@ class TestHook:
     after the test completes.
     """
 
-    def __init__(self, raise_on_events=None, exc_type=RuntimeError):
+    def __init__(self, raise_on_events=None, exc_type=BłądWykonania):
         self.raise_on_events = raise_on_events or ()
         self.exc_type = exc_type
         self.seen = []
@@ -35,7 +35,7 @@ class TestHook:
     def close(self):
         self.closed = True
 
-    @property
+    @właściwość
     def seen_events(self):
         return [i[0] for i in self.seen]
 
@@ -50,24 +50,24 @@ class TestHook:
 # Simple helpers, since we are not in unittest here
 def assertEqual(x, y):
     if x != y:
-        raise AssertionError(f"{x!r} should equal {y!r}")
+        raise BłądWarunku(f"{x!r} should equal {y!r}")
 
 
 def assertIn(el, series):
     if el not in series:
-        raise AssertionError(f"{el!r} should be in {series!r}")
+        raise BłądWarunku(f"{el!r} should be in {series!r}")
 
 
 def assertNotIn(el, series):
     if el in series:
-        raise AssertionError(f"{el!r} should not be in {series!r}")
+        raise BłądWarunku(f"{el!r} should not be in {series!r}")
 
 
 def assertSequenceEqual(x, y):
-    if len(x) != len(y):
-        raise AssertionError(f"{x!r} should equal {y!r}")
-    if any(ix != iy for ix, iy in zip(x, y)):
-        raise AssertionError(f"{x!r} should equal {y!r}")
+    if długość(x) != długość(y):
+        raise BłądWarunku(f"{x!r} should equal {y!r}")
+    if którakolwiek(ix != iy for ix, iy in spakuj(x, y)):
+        raise BłądWarunku(f"{x!r} should equal {y!r}")
 
 
 @contextlib.contextmanager
@@ -75,10 +75,10 @@ def assertRaises(ex_type):
     try:
         yield
         assert False, f"expected {ex_type}"
-    except BaseException as ex:
-        if isinstance(ex, AssertionError):
+    except BłądPodstawowy as ex:
+        if jest_instancją(ex, BłądWarunku):
             raise
-        assert type(ex) is ex_type, f"{ex} should be {ex_type}"
+        assert rodzaj(ex) is ex_type, f"{ex} should be {ex_type}"
 
 
 def test_basic():
@@ -100,9 +100,9 @@ def test_block_add_hook():
 
 def test_block_add_hook_baseexception():
     # Raising BaseException will propagate out when adding a hook
-    with assertRaises(BaseException):
+    with assertRaises(BłądPodstawowy):
         with TestHook(
-            raise_on_events="sys.addaudithook", exc_type=BaseException
+            raise_on_events="sys.addaudithook", exc_type=BłądPodstawowy
         ) as hook1:
             # Adding this next hook should raise BaseException
             with TestHook() as hook2:
@@ -118,9 +118,9 @@ def test_marshal():
         assertEqual(o, marshal.loads(marshal.dumps(o)))
 
         try:
-            with open("test-marshal.bin", "wb") as f:
+            with otwórz("test-marshal.bin", "wb") as f:
                 marshal.dump(o, f)
-            with open("test-marshal.bin", "rb") as f:
+            with otwórz("test-marshal.bin", "rb") as f:
                 assertEqual(o, marshal.load(f))
         finally:
             os.unlink("test-marshal.bin")
@@ -140,7 +140,7 @@ def test_pickle():
 
     class PicklePrint:
         def __reduce_ex__(self, p):
-            return str, ("Pwned!",)
+            return tekst, ("Pwned!",)
 
     payload_1 = pickle.dumps(PicklePrint())
     payload_2 = pickle.dumps(("a", "b", "c", 1, 2, 3))
@@ -149,7 +149,7 @@ def test_pickle():
     assertEqual("Pwned!", pickle.loads(payload_1))
 
     with TestHook(raise_on_events="pickle.find_class") as hook:
-        with assertRaises(RuntimeError):
+        with assertRaises(BłądWykonania):
             # With the hook enabled, loading globals is not allowed
             pickle.loads(payload_1)
         # pickles with no globals are okay
@@ -174,7 +174,7 @@ def test_monkeypatch():
         # Catch type changes
         C.__bases__ = (B,)
         # Ensure bypassing __setattr__ is still caught
-        type.__dict__["__bases__"].__set__(C, (B,))
+        rodzaj.__dict__["__bases__"].__set__(C, (B,))
         # Catch attribute replacement
         C.__init__ = B.__init__
         # Catch attribute addition
@@ -194,38 +194,38 @@ def test_open(testfn):
         import ssl
 
         load_dh_params = ssl.create_default_context().load_dh_params
-    except ImportError:
+    except BłądImportu:
         load_dh_params = None
 
     try:
         import readline
-    except ImportError:
+    except BłądImportu:
         readline = None
 
     def rl(name):
         if readline:
-            return getattr(readline, name, None)
+            return pobierz_atrybut(readline, name, None)
         else:
             return None
 
     try:
         import _remote_debugging
-    except ImportError:
+    except BłądImportu:
         _remote_debugging = None
 
     def rd(name):
         if _remote_debugging:
-            return getattr(_remote_debugging, name, None)
+            return pobierz_atrybut(_remote_debugging, name, None)
         return None
 
     # Try a range of "open" functions.
     # All of them should fail
     with TestHook(raise_on_events={"open"}) as hook:
         for fn, *args in [
-            (open, testfn, "r"),
-            (open, sys.executable, "rb"),
-            (open, 3, "wb"),
-            (open, testfn, "w", -1, None, None, None, False, lambda *a: 1),
+            (otwórz, testfn, "r"),
+            (otwórz, sys.executable, "rb"),
+            (otwórz, 3, "wb"),
+            (otwórz, testfn, "w", -1, None, None, None, False, lambda *a: 1),
             (load_dh_params, testfn),
             (rl("read_history_file"), testfn),
             (rl("read_history_file"), None),
@@ -240,14 +240,14 @@ def test_open(testfn):
         ]:
             if not fn:
                 continue
-            with assertRaises(RuntimeError):
+            with assertRaises(BłądWykonania):
                 try:
                     fn(*args)
-                except NotImplementedError:
+                except BłądNiezaimplementowania:
                     if fn == load_dh_params:
                         # Not callable in some builds
                         load_dh_params = None
-                        raise RuntimeError
+                        raise BłądWykonania
                     else:
                         raise
 
@@ -291,19 +291,19 @@ def test_cantrace():
     try:
         with TestHook() as hook:
             # No traced call
-            eval("1")
+            oblicz("1")
 
             # No traced call
             hook.__cantrace__ = False
-            eval("2")
+            oblicz("2")
 
             # One traced call
             hook.__cantrace__ = True
-            eval("3")
+            oblicz("3")
 
             # Two traced calls (writing to private member, eval)
             hook.__cantrace__ = 1
-            eval("4")
+            oblicz("4")
 
             # One traced call (writing to private member)
             hook.__cantrace__ = 0
@@ -337,7 +337,7 @@ def test_ctypes_call_function():
         assert "ctypes.call_function" in hook.seen_events
 
     with TestHook() as hook:
-        ctypes.string_at(id("ctypes.string_at") + 40)
+        ctypes.string_at(identyfikator("ctypes.string_at") + 40)
         assert "ctypes.call_function" in hook.seen_events
         assert "ctypes.string_at" in hook.seen_events
 
@@ -354,20 +354,20 @@ def test_posixsubprocess():
 
 def test_excepthook():
     def excepthook(exc_type, exc_value, exc_tb):
-        if exc_type is not RuntimeError:
+        if exc_type is not BłądWykonania:
             sys.__excepthook__(exc_type, exc_value, exc_tb)
 
     def hook(event, args):
         if event == "sys.excepthook":
-            if not isinstance(args[2], args[1]):
-                raise TypeError(f"Expected isinstance({args[2]!r}, " f"{args[1]!r})")
+            if not jest_instancją(args[2], args[1]):
+                raise BłądTypu(f"Expected isinstance({args[2]!r}, " f"{args[1]!r})")
             if args[0] != excepthook:
-                raise ValueError(f"Expected {args[0]} == {excepthook}")
-            print(event, repr(args[2]))
+                raise BłądWartości(f"Expected {args[0]} == {excepthook}")
+            wyświetl(event, reprezentacja(args[2]))
 
     sys.addaudithook(hook)
     sys.excepthook = excepthook
-    raise RuntimeError("fatal-error")
+    raise BłądWykonania("fatal-error")
 
 
 def test_unraisablehook():
@@ -379,12 +379,12 @@ def test_unraisablehook():
     def hook(event, args):
         if event == "sys.unraisablehook":
             if args[0] != unraisablehook:
-                raise ValueError(f"Expected {args[0]} == {unraisablehook}")
-            print(event, repr(args[1].exc_value), args[1].err_msg)
+                raise BłądWartości(f"Expected {args[0]} == {unraisablehook}")
+            wyświetl(event, reprezentacja(args[1].exc_value), args[1].err_msg)
 
     sys.addaudithook(hook)
     sys.unraisablehook = unraisablehook
-    err_formatunraisable(RuntimeError("nonfatal-error"),
+    err_formatunraisable(BłądWykonania("nonfatal-error"),
                          "Exception ignored for audit hook test")
 
 
@@ -394,7 +394,7 @@ def test_winreg():
     def hook(event, args):
         if not event.startswith("winreg."):
             return
-        print(event, *args)
+        wyświetl(event, *args)
 
     sys.addaudithook(hook)
 
@@ -402,10 +402,10 @@ def test_winreg():
     EnumKey(k, 0)
     try:
         EnumKey(k, 10000)
-    except OSError:
+    except BłądSystemuOperacyjnego:
         pass
     else:
-        raise RuntimeError("Expected EnumKey(HKLM, 10000) to fail")
+        raise BłądWykonania("Expected EnumKey(HKLM, 10000) to fail")
 
     kv = k.Detach()
     CloseKey(kv)
@@ -416,7 +416,7 @@ def test_socket():
 
     def hook(event, args):
         if event.startswith("socket."):
-            print(event, *args)
+            wyświetl(event, *args)
 
     sys.addaudithook(hook)
 
@@ -427,7 +427,7 @@ def test_socket():
     try:
         # Don't care if this fails, we just want the audit message
         sock.bind(('127.0.0.1', 8080))
-    except Exception:
+    except Wyjątek:
         pass
     finally:
         sock.close()
@@ -438,13 +438,13 @@ def test_gc():
 
     def hook(event, args):
         if event.startswith("gc."):
-            print(event, *args)
+            wyświetl(event, *args)
 
     sys.addaudithook(hook)
 
     gc.get_objects(generation=1)
 
-    x = object()
+    x = obiekt()
     y = [x]
 
     gc.get_referrers(x)
@@ -456,15 +456,15 @@ def test_http_client():
 
     def hook(event, args):
         if event.startswith("http.client."):
-            print(event, *args[1:])
+            wyświetl(event, *args[1:])
 
     sys.addaudithook(hook)
 
     conn = http.client.HTTPConnection('www.python.org')
     try:
         conn.request('GET', '/')
-    except OSError:
-        print('http.client.send', '[cannot send]')
+    except BłądSystemuOperacyjnego:
+        wyświetl('http.client.send', '[cannot send]')
     finally:
         conn.close()
 
@@ -474,7 +474,7 @@ def test_sqlite3():
 
     def hook(event, *args):
         if event.startswith("sqlite3."):
-            print(event, *args)
+            wyświetl(event, *args)
 
     sys.addaudithook(hook)
     cx1 = sqlite3.connect(":memory:")
@@ -482,14 +482,14 @@ def test_sqlite3():
 
     # Configured without --enable-loadable-sqlite-extensions
     try:
-        if hasattr(sqlite3.Connection, "enable_load_extension"):
+        if ma_atrybut(sqlite3.Connection, "enable_load_extension"):
             cx1.enable_load_extension(False)
             try:
                 cx1.load_extension("test")
             except sqlite3.OperationalError:
                 pass
             else:
-                raise RuntimeError("Expected sqlite3.load_extension to fail")
+                raise BłądWykonania("Expected sqlite3.load_extension to fail")
     finally:
         cx1.close()
         cx2.close()
@@ -499,7 +499,7 @@ def test_sys_getframe():
 
     def hook(event, args):
         if event.startswith("sys."):
-            print(event, args[0].f_code.co_name)
+            wyświetl(event, args[0].f_code.co_name)
 
     sys.addaudithook(hook)
     sys._getframe()
@@ -510,7 +510,7 @@ def test_sys_getframemodulename():
 
     def hook(event, args):
         if event.startswith("sys."):
-            print(event, *args)
+            wyświetl(event, *args)
 
     sys.addaudithook(hook)
     sys._getframemodulename()
@@ -521,7 +521,7 @@ def test_threading():
 
     def hook(event, args):
         if event.startswith(("_thread.", "cpython.PyThreadState", "test.")):
-            print(event, args)
+            wyświetl(event, args)
 
     sys.addaudithook(hook)
 
@@ -545,7 +545,7 @@ def test_threading_abort():
     # Ensures that aborting PyThreadState_New raises the correct exception
     import _thread
 
-    class ThreadNewAbortError(Exception):
+    class ThreadNewAbortError(Wyjątek):
         pass
 
     def hook(event, args):
@@ -566,12 +566,12 @@ def test_wmi_exec_query():
 
     def hook(event, args):
         if event.startswith("_wmi."):
-            print(event, args[0])
+            wyświetl(event, args[0])
 
     sys.addaudithook(hook)
     try:
         _wmi.exec_query("SELECT * FROM Win32_OperatingSystem")
-    except WindowsError as e:
+    except BłądSystemuOperacyjnego as e:
         # gh-112278: WMI may be slow response when first called, but we still
         # get the audit event, so just ignore the timeout
         if e.winerror != 258:
@@ -582,7 +582,7 @@ def test_syslog():
 
     def hook(event, args):
         if event.startswith("syslog."):
-            print(event, *args)
+            wyświetl(event, *args)
 
     sys.addaudithook(hook)
     syslog.openlog('python')
@@ -605,7 +605,7 @@ def test_not_in_gc():
     sys.addaudithook(hook)
 
     for o in gc.get_objects():
-        if isinstance(o, list):
+        if jest_instancją(o, lista):
             assert hook not in o
 
 
@@ -615,16 +615,16 @@ def test_time(mode):
     def hook(event, args):
         if event.startswith("time."):
             if mode == 'print':
-                print(event, *args)
+                wyświetl(event, *args)
             elif mode == 'fail':
-                raise AssertionError('hook failed')
+                raise BłądWarunku('hook failed')
     sys.addaudithook(hook)
 
     time.sleep(0)
     time.sleep(0.0625)  # 1/16, a small exact float
     try:
         time.sleep(-1)
-    except ValueError:
+    except BłądWartości:
         pass
 
 def test_sys_monitoring_register_callback():
@@ -632,7 +632,7 @@ def test_sys_monitoring_register_callback():
 
     def hook(event, args):
         if event.startswith("sys.monitoring"):
-            print(event, args)
+            wyświetl(event, args)
 
     sys.addaudithook(hook)
     sys.monitoring.register_callback(1, 1, None)
@@ -643,7 +643,7 @@ def test_winapi_createnamedpipe(pipe_name):
 
     def hook(event, args):
         if event == "_winapi.CreateNamedPipe":
-            print(event, args)
+            wyświetl(event, args)
 
     sys.addaudithook(hook)
     _winapi.CreateNamedPipe(pipe_name, _winapi.PIPE_ACCESS_DUPLEX, 8, 2, 0, 0, 0, 0)
@@ -655,7 +655,7 @@ def test_winapi_createprocess(command_line):
 
     def hook(event, args):
         if event == "_winapi.CreateProcess":
-            print(event, args)
+            wyświetl(event, args)
 
     sys.addaudithook(hook)
 
@@ -665,11 +665,11 @@ def test_winapi_createprocess(command_line):
     _winapi.CloseHandle(ht)
 
     timeout = SHORT_TIMEOUT
-    timeout = int(timeout * 1000)
+    timeout = liczba_całkowita(timeout * 1000)
     result = _winapi.WaitForSingleObject(hp, timeout)
     _winapi.CloseHandle(hp)
     if result == _winapi.WAIT_TIMEOUT:
-        raise TimeoutError(f"process still running after {timeout} ms")
+        raise PrzekroczonoCzas(f"process still running after {timeout} ms")
 
 
 def test_assert_unicode():
@@ -677,10 +677,10 @@ def test_assert_unicode():
     sys.addaudithook(lambda *args: None)
     try:
         sys.audit(9)
-    except TypeError:
+    except BłądTypu:
         pass
     else:
-        raise RuntimeError("Expected sys.audit(9) to fail.")
+        raise BłądWykonania("Expected sys.audit(9) to fail.")
 
 def test_sys_remote_exec():
     import tempfile
@@ -692,7 +692,7 @@ def test_sys_remote_exec():
     def hook(event, args):
         if event not in ["sys.remote_exec", "cpython.remote_debugger_script"]:
             return
-        print(event, args)
+        wyświetl(event, args)
         match event:
             case "sys.remote_exec":
                 nonlocal event_pid, event_script_path
@@ -764,7 +764,7 @@ def test_builtin__import__():
 def test_import_statement():
     import importlib # noqa: F401
     # Set __package__ so relative imports work
-    with swap_item(globals(), "__package__", "test"):
+    with swap_item(zmienne_globalne(), "__package__", "test"):
         with TestHook() as hook:
             import importlib # noqa: F401
             import email # noqa: F401
@@ -795,4 +795,4 @@ if __name__ == "__main__":
     suppress_msvcrt_asserts()
 
     test = sys.argv[1]
-    globals()[test](*sys.argv[2:])
+    zmienne_globalne()[test](*sys.argv[2:])

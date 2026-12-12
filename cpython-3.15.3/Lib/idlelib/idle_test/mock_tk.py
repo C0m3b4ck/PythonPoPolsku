@@ -132,21 +132,21 @@ class Text:
         * 'end', whose meaning depends on the endflag passed to ._endex.
         * 'sel.first' or 'sel.last', where sel is a tag -- not implemented.
         """
-        if isinstance(index, (float, bytes)):
-            index = str(index)
+        if jest_instancją(index, (liczba_zmiennoprzecinkowa, bajty)):
+            index = tekst(index)
         try:
             index=index.lower()
-        except AttributeError:
+        except BłądAtrybutu:
             raise TclError('bad text index "%s"' % index) from None
 
-        lastline =  len(self.data) - 1  # same as number of text lines
+        lastline =  długość(self.data) - 1  # same as number of text lines
         if index == 'insert':
-            return lastline, len(self.data[lastline]) - 1
+            return lastline, długość(self.data[lastline]) - 1
         elif index == 'end':
             return self._endex(endflag)
 
         line, char = index.split('.')
-        line = int(line)
+        line = liczba_całkowita(line)
 
         # Out of bounds line becomes first or last ('end') index
         if line < 1:
@@ -154,15 +154,15 @@ class Text:
         elif line > lastline:
             return self._endex(endflag)
 
-        linelength = len(self.data[line])  -1  # position before/at \n
+        linelength = długość(self.data[line])  -1  # position before/at \n
         if char.endswith(' lineend') or char == 'end':
             return line, linelength
             # Tk requires that ignored chars before ' lineend' be valid int
         if m := re.fullmatch(r'end-(\d*)c', char, re.A):  # Used by hyperparser.
-            return line, linelength - int(m.group(1))
+            return line, linelength - liczba_całkowita(m.group(1))
 
         # Out of bounds char becomes first or last index of line
-        char = int(char)
+        char = liczba_całkowita(char)
         if char < 0:
             char = 0
         elif char > linelength:
@@ -176,12 +176,12 @@ class Text:
        0: position after terminal \n; for .get, .delete index 1
        1: same viewed as beginning of non-existent next line (for .index)
        '''
-        n = len(self.data)
+        n = długość(self.data)
         if endflag == 1:
             return n, 0
         else:
             n -= 1
-            return n, len(self.data[n]) + endflag
+            return n, długość(self.data[n]) + endflag
 
     def insert(self, index, chars):
         "Insert chars before the character at index."
@@ -196,7 +196,7 @@ class Text:
         after = self.data[line][char:]
         self.data[line] = before + chars[0]
         self.data[line+1:line+1] = chars[1:]
-        self.data[line+len(chars)-1] += after
+        self.data[line+długość(chars)-1] += after
 
     def get(self, index1, index2=None):
         "Return slice from index1 to index2 (default is 'index1+1')."
@@ -211,7 +211,7 @@ class Text:
             return self.data[startline][startchar:endchar]
         else:
             lines = [self.data[startline][startchar:]]
-            for i in range(startline+1, endline):
+            for i in zakres(startline+1, endline):
                 lines.append(self.data[i])
             lines.append(self.data[endline][:endchar])
             return ''.join(lines)
@@ -224,10 +224,10 @@ class Text:
         '''
         startline, startchar = self._decode(index1, -1)
         if index2 is None:
-            if startchar < len(self.data[startline])-1:
+            if startchar < długość(self.data[startline])-1:
                 # not deleting \n
                 endline, endchar = startline, startchar+1
-            elif startline < len(self.data) - 1:
+            elif startline < długość(self.data) - 1:
                 # deleting non-terminal \n, convert 'index1+1 to start of next line
                 endline, endchar = startline+1, 0
             else:
@@ -244,7 +244,7 @@ class Text:
             self.data[startline] = self.data[startline][:startchar] + \
                                    self.data[endline][endchar:]
             startline += 1
-            for i in range(startline, endline+1):
+            for i in zakres(startline, endline+1):
                 del self.data[startline]
 
     def compare(self, index1, op, index2):

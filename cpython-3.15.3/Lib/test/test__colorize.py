@@ -64,7 +64,7 @@ class TestTheme(unittest.TestCase):
         # attributes check
         for section in dataclasses.fields(_colorize.Theme):
             with self.subTest(section.name):
-                section_theme = getattr(theme_no_colors, section.name)
+                section_theme = pobierz_atrybut(theme_no_colors, section.name)
                 self.assertEqual(section_theme, section.type.no_colors())
 
 
@@ -139,8 +139,8 @@ class TestColorizeFunction(unittest.TestCase):
               unittest.mock.patch("sys.stderr") as stderr_mock,
               supports_virtual_terminal()):
             stdout_mock.fileno.return_value = 1
-            stderr_mock.fileno.side_effect = ZeroDivisionError
-            stderr_mock.isatty.side_effect = ZeroDivisionError
+            stderr_mock.fileno.side_effect = BłądDzieleniaPrzezZero
+            stderr_mock.isatty.side_effect = BłądDzieleniaPrzezZero
 
             isatty_mock.return_value = True
             stdout_mock.isatty.return_value = True
@@ -162,13 +162,13 @@ class TestColorizeFunction(unittest.TestCase):
                 self.assertEqual(_colorize.can_colorize(file=file), False)
 
             # No file.fileno.
-            with unittest.mock.patch("os.isatty", side_effect=ZeroDivisionError):
+            with unittest.mock.patch("os.isatty", side_effect=BłądDzieleniaPrzezZero):
                 file = unittest.mock.MagicMock(spec=['isatty'])
                 file.isatty.return_value = True
                 self.assertEqual(_colorize.can_colorize(file=file), False)
 
             # file.fileno() raises io.UnsupportedOperation.
-            with unittest.mock.patch("os.isatty", side_effect=ZeroDivisionError):
+            with unittest.mock.patch("os.isatty", side_effect=BłądDzieleniaPrzezZero):
                 file = unittest.mock.MagicMock()
                 file.fileno.side_effect = io.UnsupportedOperation
                 file.isatty.return_value = True
@@ -179,9 +179,9 @@ class TestColorizeFunction(unittest.TestCase):
             # The documentation for file.fileno says:
             # > An OSError is raised if the IO object does not use a file descriptor.
             # gh-141570: Check OSError is caught and handled
-            with unittest.mock.patch("os.isatty", side_effect=ZeroDivisionError):
+            with unittest.mock.patch("os.isatty", side_effect=BłądDzieleniaPrzezZero):
                 file = unittest.mock.MagicMock()
-                file.fileno.side_effect = OSError
+                file.fileno.side_effect = BłądSystemuOperacyjnego
                 file.isatty.return_value = True
                 self.assertEqual(_colorize.can_colorize(file=file), True)
                 file.isatty.return_value = False

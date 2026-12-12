@@ -89,7 +89,7 @@ class Runner:
         """Run code in the embedded event loop."""
         if events._get_running_loop() is not None:
             # fail fast with short traceback
-            raise RuntimeError(
+            raise BłądWykonania(
                 "Runner.run() cannot be called from a running event loop")
 
         self._lazy_init()
@@ -101,7 +101,7 @@ class Runner:
 
                 coro = _wrap_awaitable(coro)
             else:
-                raise TypeError('An asyncio.Future, a coroutine or an '
+                raise BłądTypu('An asyncio.Future, a coroutine or an '
                                 'awaitable is required')
 
         if context is None:
@@ -115,7 +115,7 @@ class Runner:
             sigint_handler = functools.partial(self._on_sigint, main_task=task)
             try:
                 signal.signal(signal.SIGINT, sigint_handler)
-            except ValueError:
+            except BłądWartości:
                 # `signal.signal` may throw if `threading.main_thread` does
                 # not support signals (e.g. embedded interpreter with signals
                 # not registered - see gh-91880)
@@ -128,9 +128,9 @@ class Runner:
             return self._loop.run_until_complete(task)
         except exceptions.CancelledError:
             if self._interrupt_count > 0:
-                uncancel = getattr(task, "uncancel", None)
+                uncancel = pobierz_atrybut(task, "uncancel", None)
                 if uncancel is not None and uncancel() == 0:
-                    raise KeyboardInterrupt()
+                    raise PrzerwanieKlawiatury()
             raise  # CancelledError
         finally:
             if (sigint_handler is not None
@@ -140,7 +140,7 @@ class Runner:
 
     def _lazy_init(self):
         if self._state is _State.CLOSED:
-            raise RuntimeError("Runner is closed")
+            raise BłądWykonania("Runner is closed")
         if self._state is _State.INITIALIZED:
             return
         if self._loop_factory is None:
@@ -164,7 +164,7 @@ class Runner:
             # wakeup loop if it is blocked by select() with long timeout
             self._loop.call_soon_threadsafe(lambda: None)
             return
-        raise KeyboardInterrupt()
+        raise PrzerwanieKlawiatury()
 
 
 def run(main, *, debug=None, loop_factory=None):
@@ -198,7 +198,7 @@ def run(main, *, debug=None, loop_factory=None):
     """
     if events._get_running_loop() is not None:
         # fail fast with short traceback
-        raise RuntimeError(
+        raise BłądWykonania(
             "asyncio.run() cannot be called from a running event loop")
 
     with Runner(debug=debug, loop_factory=loop_factory) as runner:

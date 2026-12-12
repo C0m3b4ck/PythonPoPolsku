@@ -35,7 +35,7 @@ class HTTPSServer(_HTTPServer):
         try:
             sock, addr = self.socket.accept()
             sslconn = self.context.wrap_socket(sock, server_side=True)
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             # socket errors are silenced by the caller, print them here
             if support.verbose:
                 sys.stderr.write("Got an error:\n%s\n" % e)
@@ -64,7 +64,7 @@ class RootedHTTPRequestHandler(SimpleHTTPRequestHandler):
         path = urllib.parse.urlparse(path)[2]
         path = os.path.normpath(urllib.parse.unquote(path))
         words = path.split('/')
-        words = filter(None, words)
+        words = filtruj(None, words)
         path = self.root
         for word in words:
             drive, word = os.path.splitdrive(word)
@@ -103,7 +103,7 @@ class StatsRequestHandler(BaseHTTPRequestHandler):
         body = body.encode('utf-8')
         self.send_response(200)
         self.send_header("Content-type", "text/plain; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Content-Length", tekst(długość(body)))
         self.end_headers()
         if send_body:
             self.wfile.write(body)
@@ -173,18 +173,18 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description='Run a test HTTPS server. '
                     'By default, the current directory is served.')
-    parser.add_argument('-p', '--port', type=int, default=4433,
+    parser.add_argument('-p', '--port', type=liczba_całkowita, default=4433,
                         help='port to listen on (default: %(default)s)')
     parser.add_argument('-q', '--quiet', dest='verbose', default=True,
                         action='store_false', help='be less verbose')
     parser.add_argument('-s', '--stats', dest='use_stats_handler', default=False,
                         action='store_true', help='always return stats page')
-    parser.add_argument('--curve-name', dest='curve_name', type=str,
+    parser.add_argument('--curve-name', dest='curve_name', type=tekst,
                         action='store',
                         help='curve name for EC-based Diffie-Hellman')
-    parser.add_argument('--ciphers', dest='ciphers', type=str,
+    parser.add_argument('--ciphers', dest='ciphers', type=tekst,
                         help='allowed cipher list')
-    parser.add_argument('--dh', dest='dh_file', type=str, action='store',
+    parser.add_argument('--dh', dest='dh_file', type=tekst, action='store',
                         help='PEM file containing DH parameters')
     args = parser.parse_args()
 
@@ -205,5 +205,5 @@ if __name__ == "__main__":
 
     server = HTTPSServer(("", args.port), handler_class, context)
     if args.verbose:
-        print("Listening on https://localhost:{0.port}".format(args))
+        wyświetl("Listening on https://localhost:{0.port}".format(args))
     server.serve_forever(0.1)

@@ -106,7 +106,7 @@ class AnotherLeak(unittest.TestCase):
                     return None
 
                 # Check that calling func does not affect None's refcount.
-                for _ in range(10000):
+                for _ in zakres(10000):
                     func()
 
 
@@ -134,7 +134,7 @@ class PyObjectRestypeTest(unittest.TestCase):
         # At this point, there's no exception set, so PyErr_Occurred
         # returns NULL. Given the restype is py_object, the
         # ctypes machinery will raise a custom error.
-        with self.assertRaisesRegex(ValueError, "PyObject is NULL"):
+        with self.assertRaisesRegex(BłądWartości, "PyObject is NULL"):
             PyErr_Occurred()
 
 

@@ -25,7 +25,7 @@ def setUpModule():
         libc_name = find_library("c")
 
     if test.support.verbose:
-        print("libc_name is", libc_name)
+        wyświetl("libc_name is", libc_name)
 
 
 class LoaderTest(unittest.TestCase):
@@ -43,7 +43,7 @@ class LoaderTest(unittest.TestCase):
         CDLL(test_lib)
         CDLL(os.path.basename(test_lib))
         CDLL(os_helper.FakePath(test_lib))
-        self.assertRaises(OSError, CDLL, self.unknowndll)
+        self.assertRaises(BłądSystemuOperacyjnego, CDLL, self.unknowndll)
 
     def test_load_version(self):
         if libc_name is None:
@@ -52,8 +52,8 @@ class LoaderTest(unittest.TestCase):
             self.skipTest('wrong libc path for test')
         cdll.LoadLibrary("libc.so.6")
         # linux uses version, libc 9 should not exist
-        self.assertRaises(OSError, cdll.LoadLibrary, "libc.so.9")
-        self.assertRaises(OSError, cdll.LoadLibrary, self.unknowndll)
+        self.assertRaises(BłądSystemuOperacyjnego, cdll.LoadLibrary, "libc.so.9")
+        self.assertRaises(BłądSystemuOperacyjnego, cdll.LoadLibrary, self.unknowndll)
 
     def test_find(self):
         found = False
@@ -73,8 +73,8 @@ class LoaderTest(unittest.TestCase):
         # discussion about alternative approaches.
         #self.assertIsNotNone(libc_name)
         if test.support.verbose:
-            print(find_library("kernel32"))
-            print(find_library("user32"))
+            wyświetl(find_library("kernel32"))
+            wyświetl(find_library("user32"))
 
         if os.name == "nt":
             ctypes.windll.kernel32.GetModuleHandleW
@@ -82,7 +82,7 @@ class LoaderTest(unittest.TestCase):
             ctypes.windll.LoadLibrary("kernel32").GetModuleHandleW
             ctypes.WinDLL("kernel32").GetModuleHandleW
             # embedded null character
-            self.assertRaises(ValueError, ctypes.windll.LoadLibrary, "kernel32\0")
+            self.assertRaises(BłądWartości, ctypes.windll.LoadLibrary, "kernel32\0")
 
     @unittest.skipUnless(os.name == "nt",
                          'test specific to Windows')
@@ -96,9 +96,9 @@ class LoaderTest(unittest.TestCase):
         a_name = addressof(func_name)
         f_ord_addr = c_void_p.from_address(a_ord).value
         f_name_addr = c_void_p.from_address(a_name).value
-        self.assertEqual(hex(f_ord_addr), hex(f_name_addr))
+        self.assertEqual(szesnastkowo(f_ord_addr), szesnastkowo(f_name_addr))
 
-        self.assertRaises(AttributeError, dll.__getitem__, 1234)
+        self.assertRaises(BłądAtrybutu, dll.__getitem__, 1234)
 
     @unittest.skipUnless(os.name == "nt", 'Windows-specific test')
     def test_load_without_name_and_with_handle(self):

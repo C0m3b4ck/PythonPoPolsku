@@ -115,7 +115,7 @@ class TestDictWatchers(unittest.TestCase):
 
         with self.watcher() as wid:
             self.watch(wid, o.__dict__)
-            for _ in range(100):
+            for _ in zakres(100):
                 o.foo = "bar"
             self.assert_events(["new:foo:bar"] + ["mod:foo:bar"] * 99)
 
@@ -140,7 +140,7 @@ class TestDictWatchers(unittest.TestCase):
                     cm.unraisable.err_msg
                 )
                 self.assertIsNone(cm.unraisable.object)
-                self.assertEqual(str(cm.unraisable.exc_value), "boom!")
+                self.assertEqual(tekst(cm.unraisable.exc_value), "boom!")
             self.assert_events([])
 
     def test_dealloc_error(self):
@@ -149,7 +149,7 @@ class TestDictWatchers(unittest.TestCase):
             self.watch(wid, d)
             with catch_unraisable_exception() as cm:
                 del d
-                self.assertEqual(str(cm.unraisable.exc_value), "boom!")
+                self.assertEqual(tekst(cm.unraisable.exc_value), "boom!")
 
     def test_two_watchers(self):
         d1 = {}
@@ -164,50 +164,50 @@ class TestDictWatchers(unittest.TestCase):
 
     def test_watch_non_dict(self):
         with self.watcher() as wid:
-            with self.assertRaisesRegex(ValueError, r"Cannot watch non-dictionary"):
+            with self.assertRaisesRegex(BłądWartości, r"Cannot watch non-dictionary"):
                 self.watch(wid, 1)
 
     def test_watch_out_of_range_watcher_id(self):
         d = {}
-        with self.assertRaisesRegex(ValueError, r"Invalid dict watcher ID -1"):
+        with self.assertRaisesRegex(BłądWartości, r"Invalid dict watcher ID -1"):
             self.watch(-1, d)
-        with self.assertRaisesRegex(ValueError, r"Invalid dict watcher ID 8"):
+        with self.assertRaisesRegex(BłądWartości, r"Invalid dict watcher ID 8"):
             self.watch(8, d)  # DICT_MAX_WATCHERS = 8
 
     def test_watch_unassigned_watcher_id(self):
         d = {}
         wid = self.unassigned_watcher_id()
-        with self.assertRaisesRegex(ValueError, rf"No dict watcher set for ID {wid}"):
+        with self.assertRaisesRegex(BłądWartości, rf"No dict watcher set for ID {wid}"):
             self.watch(wid, d)
 
     def test_unwatch_non_dict(self):
         with self.watcher() as wid:
-            for wrong_type in (frozendict(), 5, [123], object()):
-                with self.assertRaisesRegex(ValueError, r"Cannot watch non-dictionary"):
+            for wrong_type in (słownik_stały(), 5, [123], obiekt()):
+                with self.assertRaisesRegex(BłądWartości, r"Cannot watch non-dictionary"):
                     self.unwatch(wid, wrong_type)
 
     def test_unwatch_out_of_range_watcher_id(self):
         d = {}
-        with self.assertRaisesRegex(ValueError, r"Invalid dict watcher ID -1"):
+        with self.assertRaisesRegex(BłądWartości, r"Invalid dict watcher ID -1"):
             self.unwatch(-1, d)
-        with self.assertRaisesRegex(ValueError, r"Invalid dict watcher ID 8"):
+        with self.assertRaisesRegex(BłądWartości, r"Invalid dict watcher ID 8"):
             self.unwatch(8, d)  # DICT_MAX_WATCHERS = 8
 
     def test_unwatch_unassigned_watcher_id(self):
         d = {}
         wid = self.unassigned_watcher_id()
-        with self.assertRaisesRegex(ValueError, rf"No dict watcher set for ID {wid}"):
+        with self.assertRaisesRegex(BłądWartości, rf"No dict watcher set for ID {wid}"):
             self.unwatch(wid, d)
 
     def test_clear_out_of_range_watcher_id(self):
-        with self.assertRaisesRegex(ValueError, r"Invalid dict watcher ID -1"):
+        with self.assertRaisesRegex(BłądWartości, r"Invalid dict watcher ID -1"):
             self.clear_watcher(-1)
-        with self.assertRaisesRegex(ValueError, r"Invalid dict watcher ID 8"):
+        with self.assertRaisesRegex(BłądWartości, r"Invalid dict watcher ID 8"):
             self.clear_watcher(8)  # DICT_MAX_WATCHERS = 8
 
     def test_clear_unassigned_watcher_id(self):
         wid = self.unassigned_watcher_id()
-        with self.assertRaisesRegex(ValueError, rf"No dict watcher set for ID {wid}"):
+        with self.assertRaisesRegex(BłądWartości, rf"No dict watcher set for ID {wid}"):
             self.clear_watcher(wid)
 
 
@@ -320,7 +320,7 @@ class TestTypeWatchers(unittest.TestCase):
                     f"Exception ignored in type watcher callback #{wid} for {C!r}",
                 )
                 self.assertIs(cm.unraisable.object, None)
-                self.assertEqual(str(cm.unraisable.exc_value), "boom!")
+                self.assertEqual(tekst(cm.unraisable.exc_value), "boom!")
             self.assert_events([])
 
     def test_two_watchers(self):
@@ -349,49 +349,49 @@ class TestTypeWatchers(unittest.TestCase):
 
     def test_watch_non_type(self):
         with self.watcher() as wid:
-            with self.assertRaisesRegex(ValueError, r"Cannot watch non-type"):
+            with self.assertRaisesRegex(BłądWartości, r"Cannot watch non-type"):
                 self.watch(wid, 1)
 
     def test_watch_out_of_range_watcher_id(self):
         class C: pass
-        with self.assertRaisesRegex(ValueError, r"Invalid type watcher ID -1"):
+        with self.assertRaisesRegex(BłądWartości, r"Invalid type watcher ID -1"):
             self.watch(-1, C)
-        with self.assertRaisesRegex(ValueError, r"Invalid type watcher ID 8"):
+        with self.assertRaisesRegex(BłądWartości, r"Invalid type watcher ID 8"):
             self.watch(self.TYPE_MAX_WATCHERS, C)
 
     def test_watch_unassigned_watcher_id(self):
         class C: pass
         wid = self.unassigned_watcher_id()
-        with self.assertRaisesRegex(ValueError, rf"No type watcher set for ID {wid}"):
+        with self.assertRaisesRegex(BłądWartości, rf"No type watcher set for ID {wid}"):
             self.watch(wid, C)
 
     def test_unwatch_non_type(self):
         with self.watcher() as wid:
-            with self.assertRaisesRegex(ValueError, r"Cannot watch non-type"):
+            with self.assertRaisesRegex(BłądWartości, r"Cannot watch non-type"):
                 self.unwatch(wid, 1)
 
     def test_unwatch_out_of_range_watcher_id(self):
         class C: pass
-        with self.assertRaisesRegex(ValueError, r"Invalid type watcher ID -1"):
+        with self.assertRaisesRegex(BłądWartości, r"Invalid type watcher ID -1"):
             self.unwatch(-1, C)
-        with self.assertRaisesRegex(ValueError, r"Invalid type watcher ID 8"):
+        with self.assertRaisesRegex(BłądWartości, r"Invalid type watcher ID 8"):
             self.unwatch(self.TYPE_MAX_WATCHERS, C)
 
     def test_unwatch_unassigned_watcher_id(self):
         class C: pass
         wid = self.unassigned_watcher_id()
-        with self.assertRaisesRegex(ValueError, rf"No type watcher set for ID {wid}"):
+        with self.assertRaisesRegex(BłądWartości, rf"No type watcher set for ID {wid}"):
             self.unwatch(wid, C)
 
     def test_clear_out_of_range_watcher_id(self):
-        with self.assertRaisesRegex(ValueError, r"Invalid type watcher ID -1"):
+        with self.assertRaisesRegex(BłądWartości, r"Invalid type watcher ID -1"):
             self.clear_watcher(-1)
-        with self.assertRaisesRegex(ValueError, r"Invalid type watcher ID 8"):
+        with self.assertRaisesRegex(BłądWartości, r"Invalid type watcher ID 8"):
             self.clear_watcher(self.TYPE_MAX_WATCHERS)
 
     def test_clear_unassigned_watcher_id(self):
         wid = self.unassigned_watcher_id()
-        with self.assertRaisesRegex(ValueError, rf"No type watcher set for ID {wid}"):
+        with self.assertRaisesRegex(BłądWartości, rf"No type watcher set for ID {wid}"):
             self.clear_watcher(wid)
 
     def test_watch_type_dealloc(self):
@@ -413,12 +413,12 @@ class TestTypeWatchers(unittest.TestCase):
             with catch_unraisable_exception() as cm:
                 del MyTestType2
                 gc_collect()
-                self.assertEqual(str(cm.unraisable.exc_value), "boom!")
+                self.assertEqual(tekst(cm.unraisable.exc_value), "boom!")
 
     def test_no_more_ids_available(self):
-        with self.assertRaisesRegex(RuntimeError, r"no more type watcher IDs"):
+        with self.assertRaisesRegex(BłądWykonania, r"no more type watcher IDs"):
             with ExitStack() as stack:
-                for _ in range(self.TYPE_MAX_WATCHERS + 1):
+                for _ in zakres(self.TYPE_MAX_WATCHERS + 1):
                     stack.enter_context(self.watcher())
 
 
@@ -492,7 +492,7 @@ class TestCodeObjectWatchers(unittest.TestCase):
                     f"PY_CODE_EVENT_CREATE watcher callback for {co!r}"
                 )
                 self.assertIsNone(cm.unraisable.object)
-                self.assertEqual(str(cm.unraisable.exc_value), "boom!")
+                self.assertEqual(tekst(cm.unraisable.exc_value), "boom!")
 
     def test_dealloc_error(self):
         co = _testcapi.code_newempty("test_watchers", "dummy0", 0)
@@ -501,21 +501,21 @@ class TestCodeObjectWatchers(unittest.TestCase):
                 del co
                 gc_collect()
 
-                self.assertEqual(str(cm.unraisable.exc_value), "boom!")
+                self.assertEqual(tekst(cm.unraisable.exc_value), "boom!")
 
     def test_clear_out_of_range_watcher_id(self):
-        with self.assertRaisesRegex(ValueError, r"Invalid code watcher ID -1"):
+        with self.assertRaisesRegex(BłądWartości, r"Invalid code watcher ID -1"):
             _testcapi.clear_code_watcher(-1)
-        with self.assertRaisesRegex(ValueError, r"Invalid code watcher ID 8"):
+        with self.assertRaisesRegex(BłądWartości, r"Invalid code watcher ID 8"):
             _testcapi.clear_code_watcher(8)  # CODE_MAX_WATCHERS = 8
 
     def test_clear_unassigned_watcher_id(self):
         wid = self.unassigned_watcher_id()
-        with self.assertRaisesRegex(ValueError, rf"No code watcher set for ID {wid}"):
+        with self.assertRaisesRegex(BłądWartości, rf"No code watcher set for ID {wid}"):
             _testcapi.clear_code_watcher(wid)
 
     def test_allocate_too_many_watchers(self):
-        with self.assertRaisesRegex(RuntimeError, r"no more code watcher IDs available"):
+        with self.assertRaisesRegex(BłądWykonania, r"no more code watcher IDs available"):
             _testcapi.allocate_too_many_code_watchers()
 
 
@@ -544,7 +544,7 @@ class TestFuncWatchers(unittest.TestCase):
             def myfunc():
                 pass
             self.assertIn((_testcapi.PYFUNC_EVENT_CREATE, myfunc, None), events)
-            myfunc_id = id(myfunc)
+            myfunc_id = identyfikator(myfunc)
 
             new_code = self.test_func_events_dispatched.__code__
             myfunc.__code__ = new_code
@@ -594,7 +594,7 @@ class TestFuncWatchers(unittest.TestCase):
                 self.assertIn(event, events1)
 
     def test_watcher_raises_error(self):
-        class MyError(Exception):
+        class MyError(Wyjątek):
             pass
 
         def watcher(*args):
@@ -608,12 +608,12 @@ class TestFuncWatchers(unittest.TestCase):
                 self.assertEqual(
                     cm.unraisable.err_msg,
                     f"Exception ignored in "
-                    f"PyFunction_EVENT_CREATE watcher callback for {repr(myfunc)[1:-1]}"
+                    f"PyFunction_EVENT_CREATE watcher callback for {reprezentacja(myfunc)[1:-1]}"
                 )
                 self.assertIsNone(cm.unraisable.object)
 
     def test_dealloc_watcher_raises_error(self):
-        class MyError(Exception):
+        class MyError(Wyjątek):
             pass
 
         def watcher(*args):
@@ -629,18 +629,18 @@ class TestFuncWatchers(unittest.TestCase):
                 self.assertIsInstance(cm.unraisable.exc_value, MyError)
 
     def test_clear_out_of_range_watcher_id(self):
-        with self.assertRaisesRegex(ValueError, r"invalid func watcher ID -1"):
+        with self.assertRaisesRegex(BłądWartości, r"invalid func watcher ID -1"):
             _testcapi.clear_func_watcher(-1)
-        with self.assertRaisesRegex(ValueError, r"invalid func watcher ID 8"):
+        with self.assertRaisesRegex(BłądWartości, r"invalid func watcher ID 8"):
             _testcapi.clear_func_watcher(8)  # FUNC_MAX_WATCHERS = 8
 
     def test_clear_unassigned_watcher_id(self):
         wid = self.unassigned_watcher_id()
-        with self.assertRaisesRegex(ValueError, rf"no func watcher set for ID {wid}"):
+        with self.assertRaisesRegex(BłądWartości, rf"no func watcher set for ID {wid}"):
             _testcapi.clear_func_watcher(wid)
 
     def test_allocate_too_many_watchers(self):
-        with self.assertRaisesRegex(RuntimeError, r"no more func watcher IDs"):
+        with self.assertRaisesRegex(BłądWykonania, r"no more func watcher IDs"):
             _testcapi.allocate_too_many_func_watchers()
 
 
@@ -650,7 +650,7 @@ class TestContextObjectWatchers(unittest.TestCase):
         wid = _testcapi.add_context_watcher(which_watcher)
         try:
             switches = _testcapi.get_context_switches(which_watcher)
-        except ValueError:
+        except BłądWartości:
             switches = None
         try:
             yield switches
@@ -663,8 +663,8 @@ class TestContextObjectWatchers(unittest.TestCase):
         return wid
 
     def assert_event_counts(self, want_0, want_1):
-        self.assertEqual(len(_testcapi.get_context_switches(0)), want_0)
-        self.assertEqual(len(_testcapi.get_context_switches(1)), want_1)
+        self.assertEqual(długość(_testcapi.get_context_switches(0)), want_0)
+        self.assertEqual(długość(_testcapi.get_context_switches(1)), want_1)
 
     def test_context_object_events_dispatched(self):
         # verify that all counts are zero before any watchers are registered
@@ -709,25 +709,25 @@ class TestContextObjectWatchers(unittest.TestCase):
                              ["Exception ignored in Py_CONTEXT_SWITCHED "
                               f"watcher callback for {ctx!r}"
                               for ctx in [ctx_inner, ctx_outer]])
-            self.assertEqual([str(x.exc_value) for x in unraisables],
+            self.assertEqual([tekst(x.exc_value) for x in unraisables],
                              ["boom!", "boom!"])
         finally:
             # Break reference cycle
             unraisables = None
 
     def test_clear_out_of_range_watcher_id(self):
-        with self.assertRaisesRegex(ValueError, r"Invalid context watcher ID -1"):
+        with self.assertRaisesRegex(BłądWartości, r"Invalid context watcher ID -1"):
             _testcapi.clear_context_watcher(-1)
-        with self.assertRaisesRegex(ValueError, r"Invalid context watcher ID 8"):
+        with self.assertRaisesRegex(BłądWartości, r"Invalid context watcher ID 8"):
             _testcapi.clear_context_watcher(8)  # CONTEXT_MAX_WATCHERS = 8
 
     def test_clear_unassigned_watcher_id(self):
         wid = self.unassigned_watcher_id()
-        with self.assertRaisesRegex(ValueError, rf"No context watcher set for ID {wid}"):
+        with self.assertRaisesRegex(BłądWartości, rf"No context watcher set for ID {wid}"):
             _testcapi.clear_context_watcher(wid)
 
     def test_allocate_too_many_watchers(self):
-        with self.assertRaisesRegex(RuntimeError, r"no more context watcher IDs available"):
+        with self.assertRaisesRegex(BłądWykonania, r"no more context watcher IDs available"):
             _testcapi.allocate_too_many_context_watchers()
 
     def test_exit_base_context(self):

@@ -19,14 +19,14 @@ class ValidationTest(unittest.TestCase):
 
     class Validator(config_key.GetKeysFrame):
         def __init__(self, *args, **kwargs):
-            super().__init__(*args, **kwargs)
+            nadklasa().__init__(*args, **kwargs)
             class list_keys_final:
                 get = Func()
             self.list_keys_final = list_keys_final
         get_modifiers = Func()
         showerror = Mbox_func()
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
@@ -34,7 +34,7 @@ class ValidationTest(unittest.TestCase):
         keylist = [['<Key-F12>'], ['<Control-Key-x>', '<Control-Key-X>']]
         cls.dialog = cls.Validator(cls.root, '<<Test>>', keylist)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.dialog
         cls.root.update_idletasks()
@@ -103,14 +103,14 @@ class ValidationTest(unittest.TestCase):
 class ToggleLevelTest(unittest.TestCase):
     "Test toggle between Basic and Advanced frames."
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
         cls.root.withdraw()
         cls.dialog = config_key.GetKeysFrame(cls.root, '<<Test>>', [])
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.dialog
         cls.root.update_idletasks()
@@ -127,7 +127,7 @@ class ToggleLevelTest(unittest.TestCase):
             this can be used to check whether a frame is above or
             below another one.
             """
-            for index, child in enumerate(dialog.winfo_children()):
+            for index, child in wylicz(dialog.winfo_children()):
                 if child._name == 'keyseq_basic':
                     basic = index
                 if child._name == 'keyseq_advanced':
@@ -160,7 +160,7 @@ class KeySelectionTest(unittest.TestCase):
 
     class Basic(config_key.GetKeysFrame):
         def __init__(self, *args, **kwargs):
-            super().__init__(*args, **kwargs)
+            nadklasa().__init__(*args, **kwargs)
             class list_keys_final:
                 get = Func()
                 select_clear = Func()
@@ -171,14 +171,14 @@ class KeySelectionTest(unittest.TestCase):
             self.modifier_label = {'BAZ': 'ZZZ'}
         showerror = Mbox_func()
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
         cls.root.withdraw()
         cls.dialog = cls.Basic(cls.root, '<<Test>>', [])
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.dialog
         cls.root.update_idletasks()
@@ -240,7 +240,7 @@ class KeySelectionTest(unittest.TestCase):
 class CancelWindowTest(unittest.TestCase):
     "Simulate user clicking [Cancel] button."
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
@@ -248,7 +248,7 @@ class CancelWindowTest(unittest.TestCase):
         cls.dialog = config_key.GetKeysWindow(
             cls.root, 'Title', '<<Test>>', [], _utest=True)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.dialog.cancel()
         del cls.dialog
@@ -269,7 +269,7 @@ class CancelWindowTest(unittest.TestCase):
 class OKWindowTest(unittest.TestCase):
     "Simulate user clicking [OK] button."
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
@@ -277,7 +277,7 @@ class OKWindowTest(unittest.TestCase):
         cls.dialog = config_key.GetKeysWindow(
             cls.root, 'Title', '<<Test>>', [], _utest=True)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.dialog.cancel()
         del cls.dialog
@@ -297,7 +297,7 @@ class OKWindowTest(unittest.TestCase):
 class WindowResultTest(unittest.TestCase):
     "Test window result get and set."
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
@@ -305,7 +305,7 @@ class WindowResultTest(unittest.TestCase):
         cls.dialog = config_key.GetKeysWindow(
             cls.root, 'Title', '<<Test>>', [], _utest=True)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.dialog.cancel()
         del cls.dialog

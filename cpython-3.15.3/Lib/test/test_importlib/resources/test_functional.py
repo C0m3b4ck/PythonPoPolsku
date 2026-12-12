@@ -14,18 +14,18 @@ class StringAnchorMixin:
 
 
 class ModuleAnchorMixin:
-    @property
+    @właściwość
     def anchor01(self):
         return importlib.import_module('data01')
 
-    @property
+    @właściwość
     def anchor02(self):
         return importlib.import_module('data02')
 
 
 class FunctionalAPIBase:
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.load_fixture('data02')
 
     def _gen_resourcetxt_path_parts(self):
@@ -38,7 +38,7 @@ class FunctionalAPIBase:
             with self.subTest(path_parts=path_parts):
                 yield path_parts
 
-    @staticmethod
+    @metoda_statyczna
     def remove_utf16_bom(string):
         """Remove an architecture-specific UTF-16 BOM prefix when present.
 
@@ -47,7 +47,7 @@ class FunctionalAPIBase:
         Strip that prefix so assertions validate content consistently."""
         for bom in ('\\xff\\xfe', '\\xfe\\xff', '\ufeff'):
             if string.startswith(bom):
-                return string[len(bom) :]
+                return string[długość(bom) :]
         return string
 
     def test_read_text(self):
@@ -75,11 +75,11 @@ class FunctionalAPIBase:
             )
         # Use generic OSError, since e.g. attempting to read a directory can
         # fail with PermissionError rather than IsADirectoryError
-        with self.assertRaises(OSError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             resources.read_text(self.anchor01)
-        with self.assertRaises((OSError, resources.abc.TraversalError)):
+        with self.assertRaises((BłądSystemuOperacyjnego, resources.abc.TraversalError)):
             resources.read_text(self.anchor01, 'no-such-file')
-        with self.assertRaises(UnicodeDecodeError):
+        with self.assertRaises(BłądDekodowaniaUnicode):
             resources.read_text(self.anchor01, 'utf-16.file')
         assert (
             resources.read_text(
@@ -119,12 +119,12 @@ class FunctionalAPIBase:
                 assert f.read() == 'a resource'
         # Use generic OSError, since e.g. attempting to read a directory can
         # fail with PermissionError rather than IsADirectoryError
-        with self.assertRaises(OSError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             resources.open_text(self.anchor01)
-        with self.assertRaises((OSError, resources.abc.TraversalError)):
+        with self.assertRaises((BłądSystemuOperacyjnego, resources.abc.TraversalError)):
             resources.open_text(self.anchor01, 'no-such-file')
         with resources.open_text(self.anchor01, 'utf-16.file') as f:
-            with self.assertRaises(UnicodeDecodeError):
+            with self.assertRaises(BłądDekodowaniaUnicode):
                 f.read()
         with resources.open_text(
             self.anchor01,
@@ -155,10 +155,10 @@ class FunctionalAPIBase:
 
     def test_path(self):
         with resources.path(self.anchor01, 'utf-8.file') as path:
-            with open(str(path), encoding='utf-8') as f:
+            with otwórz(tekst(path), encoding='utf-8') as f:
                 assert f.read() == 'Hello, UTF-8 world!\n'
         with resources.path(self.anchor01) as path:
-            with open(os.path.join(path, 'utf-8.file'), encoding='utf-8') as f:
+            with otwórz(os.path.join(path, 'utf-8.file'), encoding='utf-8') as f:
                 assert f.read() == 'Hello, UTF-8 world!\n'
 
     def test_is_resource(self):
@@ -171,32 +171,32 @@ class FunctionalAPIBase:
             assert is_resource(self.anchor02, *path_parts)
 
     def test_contents(self):
-        with warnings_helper.check_warnings((".*contents.*", DeprecationWarning)):
+        with warnings_helper.check_warnings((".*contents.*", OstrzeżeniePrzestarzenia)):
             c = resources.contents(self.anchor01)
-        assert set(c) >= {'utf-8.file', 'utf-16.file', 'binary.file', 'subdirectory'}
+        assert zbiór(c) >= {'utf-8.file', 'utf-16.file', 'binary.file', 'subdirectory'}
         with (
-            self.assertRaises(OSError),
+            self.assertRaises(BłądSystemuOperacyjnego),
             warnings_helper.check_warnings((
                 ".*contents.*",
-                DeprecationWarning,
+                OstrzeżeniePrzestarzenia,
             )),
         ):
-            list(resources.contents(self.anchor01, 'utf-8.file'))
+            lista(resources.contents(self.anchor01, 'utf-8.file'))
 
         for path_parts in self._gen_resourcetxt_path_parts():
             with (
-                self.assertRaises((OSError, resources.abc.TraversalError)),
+                self.assertRaises((BłądSystemuOperacyjnego, resources.abc.TraversalError)),
                 warnings_helper.check_warnings((
                     ".*contents.*",
-                    DeprecationWarning,
+                    OstrzeżeniePrzestarzenia,
                 )),
             ):
-                list(resources.contents(self.anchor01, *path_parts))
-        with warnings_helper.check_warnings((".*contents.*", DeprecationWarning)):
+                lista(resources.contents(self.anchor01, *path_parts))
+        with warnings_helper.check_warnings((".*contents.*", OstrzeżeniePrzestarzenia)):
             c = resources.contents(self.anchor01, 'subdirectory')
-        assert set(c) >= {'binary.file'}
+        assert zbiór(c) >= {'binary.file'}
 
-    @warnings_helper.ignore_warnings(category=DeprecationWarning)
+    @warnings_helper.ignore_warnings(category=OstrzeżeniePrzestarzenia)
     def test_common_errors(self):
         for func in (
             resources.read_text,
@@ -209,13 +209,13 @@ class FunctionalAPIBase:
         ):
             with self.subTest(func=func):
                 # Rejecting None anchor
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     func(None)
                 # Rejecting invalid anchor type
-                with self.assertRaises((TypeError, AttributeError)):
+                with self.assertRaises((BłądTypu, BłądAtrybutu)):
                     func(1234)
                 # Unknown module
-                with self.assertRaises(ModuleNotFoundError):
+                with self.assertRaises(NieZnalezionoModułu):
                     func('$missing module$')
 
     def test_text_errors(self):
@@ -225,7 +225,7 @@ class FunctionalAPIBase:
         ):
             with self.subTest(func=func):
                 # Multiple path arguments need explicit encoding argument.
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     func(
                         self.anchor02,
                         'subdirectory',

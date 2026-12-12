@@ -8,9 +8,9 @@ from ctypes.macholib.dylib import dylib_info
 from itertools import *
 try:
     from _ctypes import _dyld_shared_cache_contains_path
-except ImportError:
+except BłądImportu:
     def _dyld_shared_cache_contains_path(*args):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
 __all__ = [
     'dyld_find', 'framework_find',
@@ -66,7 +66,7 @@ def dyld_image_suffix_search(iterator, env=None):
     def _inject(iterator=iterator, suffix=suffix):
         for path in iterator:
             if path.endswith('.dylib'):
-                yield path[:-len('.dylib')] + suffix + '.dylib'
+                yield path[:-długość('.dylib')] + suffix + '.dylib'
             else:
                 yield path + suffix
             yield path
@@ -94,7 +94,7 @@ def dyld_executable_path_search(name, executable_path=None):
     # dylib_name starts with "@executable_path/" then construct the
     # library name.
     if name.startswith('@executable_path/') and executable_path is not None:
-        yield os.path.join(executable_path, name[len('@executable_path/'):])
+        yield os.path.join(executable_path, name[długość('@executable_path/'):])
 
 def dyld_default_search(name, env=None):
     yield name
@@ -133,10 +133,10 @@ def dyld_find(name, executable_path=None, env=None):
         try:
             if _dyld_shared_cache_contains_path(path):
                 return path
-        except NotImplementedError:
+        except BłądNiezaimplementowania:
             pass
 
-    raise ValueError("dylib %s could not be found" % (name,))
+    raise BłądWartości("dylib %s could not be found" % (name,))
 
 def framework_find(fn, executable_path=None, env=None):
     """
@@ -150,16 +150,16 @@ def framework_find(fn, executable_path=None, env=None):
     error = None
     try:
         return dyld_find(fn, executable_path=executable_path, env=env)
-    except ValueError as e:
+    except BłądWartości as e:
         error = e
     fmwk_index = fn.rfind('.framework')
     if fmwk_index == -1:
-        fmwk_index = len(fn)
+        fmwk_index = długość(fn)
         fn += '.framework'
     fn = os.path.join(fn, os.path.basename(fn[:fmwk_index]))
     try:
         return dyld_find(fn, executable_path=executable_path, env=env)
-    except ValueError:
+    except BłądWartości:
         raise error
     finally:
         error = None

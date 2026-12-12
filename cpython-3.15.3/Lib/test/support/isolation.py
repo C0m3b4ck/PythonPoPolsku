@@ -26,7 +26,7 @@ _PROPAGATED_CONFIG = (
 
 def _child_config():
     import test.support as support
-    return {name: getattr(support, name) for name in _PROPAGATED_CONFIG}
+    return {name: pobierz_atrybut(support, name) for name in _PROPAGATED_CONFIG}
 
 def _apply_child_config(config):
     """Set up the child to run the test like a regrtest worker would.
@@ -39,8 +39,8 @@ def _apply_child_config(config):
     import marshal
     import test.support as support
     runningInSubprocess = True
-    for name, value in marshal.loads(bytes.fromhex(config)).items():
-        setattr(support, name, value)
+    for name, value in marshal.loads(bajty.fromhex(config)).items():
+        ustaw_atrybut(support, name, value)
     support.suppress_msvcrt_asserts(support.verbose >= 2)
 
 # True inside the subprocess spawned by @runInSubprocess(), set by
@@ -49,7 +49,7 @@ def _apply_child_config(config):
 runningInSubprocess = False
 
 
-class _RemoteTraceback(Exception):
+class _RemoteTraceback(Wyjątek):
     """Carry a formatted traceback string from the subprocess for display.
 
     Attached as the ``__cause__`` of the replayed failure/error, so that the
@@ -62,7 +62,7 @@ class _RemoteTraceback(Exception):
         return self.tb
 
 
-class _SubprocessTestError(Exception):
+class _SubprocessTestError(Wyjątek):
     """Replay a subprocess error (as opposed to a failure) in the parent."""
 
 
@@ -99,7 +99,7 @@ def _child_environ(env):
     # the test changes.
     if not env:
         return None
-    environ = dict(os.environ)
+    environ = słownik(os.environ)
     for name, value in env.items():
         if value is None:
             environ.pop(name, None)
@@ -119,7 +119,7 @@ class _SubprocessTest:
         self._proc = proc
         self._result_path = result_path
 
-    @property
+    @właściwość
     def pid(self):
         return self._proc.pid
 
@@ -137,7 +137,7 @@ class _SubprocessTest:
         deadline = None if timeout is None else time.monotonic() + timeout
         try:
             while True:
-                step = None if deadline is None else max(
+                step = None if deadline is None else maksimum(
                     0.0, deadline - time.monotonic())
                 # Wake up for the next tick, unless the timeout comes first.
                 ticking = tick is not None and (step is None or step > interval)
@@ -159,16 +159,16 @@ class _SubprocessTest:
                         f'within {timeout} seconds'
                     ) from _remote(_decode(stdout) + _decode(stderr))
             try:
-                with open(self._result_path, 'rb') as f:
+                with otwórz(self._result_path, 'rb') as f:
                     payload = marshal.load(f)
-            except (OSError, EOFError, ValueError):
+            except (BłądSystemuOperacyjnego, BłądKońcaPliku, BłądWartości):
                 payload = None
             output = _decode(stdout) + _decode(stderr)
             return payload, output, self._proc.returncode
         finally:
             try:
                 os.unlink(self._result_path)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
 
 
@@ -194,10 +194,10 @@ def _start_test(module, qualname, options=(), env=None):
                marshal.dumps(_child_config()).hex()]
         proc = subprocess.Popen(cmd, stdout=subprocess.PIPE,
                                 stderr=subprocess.PIPE, env=_child_environ(env))
-    except BaseException:
+    except BłądPodstawowy:
         try:
             os.unlink(result_path)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
         raise
     return _SubprocessTest(proc, result_path)
@@ -273,7 +273,7 @@ def _isolate_method(func, options, env, timeout):
             # Already running in the subprocess: run the real test.
             return func(self, *args, **kwargs)
         _check_subprocess_support()
-        cls = type(self)
+        cls = rodzaj(self)
         qualname = f'{cls.__qualname__}.{func.__name__}'
         proc = _start_test(cls.__module__, qualname, options, env)
         _replay_test(self, *proc.wait(timeout))
@@ -314,7 +314,7 @@ def _isolate_class(cls, options, env, timeout):
                 _raise_fixture_outcome(outcome)
             by_id.setdefault(outcome['id'], []).append(outcome)
         cls._isolated_outcomes = by_id
-        cls._isolated_durations = dict(payload.get('durations', ()))
+        cls._isolated_durations = słownik(payload.get('durations', ()))
         # Report the crash from tearDownClass(), after replaying the outcomes.
         cls._isolated_exit = (returncode, output)
 
@@ -325,7 +325,7 @@ def _isolate_class(cls, options, env, timeout):
         cls._isolated_outcomes = None
         cls._isolated_durations = None
         # Missing if an overriding setUpClass() bypassed the subprocess.
-        exited = getattr(cls, '_isolated_exit', None)
+        exited = pobierz_atrybut(cls, '_isolated_exit', None)
         cls._isolated_exit = None
         if exited is not None:
             _check_returncode(*exited, 'class')
@@ -343,10 +343,10 @@ def _isolate_class(cls, options, env, timeout):
         if runningInSubprocess:
             orig_callTestMethod(self, method)
             return
-        by_id = getattr(type(self), '_isolated_outcomes', None)
+        by_id = pobierz_atrybut(rodzaj(self), '_isolated_outcomes', None)
         if by_id is None:
             raise _SubprocessTestError(
-                f'{type(self).__name__} did not run in a subprocess; '
+                f'{rodzaj(self).__name__} did not run in a subprocess; '
                 f'an overriding setUpClass() must call super().setUpClass()')
         _replay_outcomes(self, by_id.get(self.id(), []))
 
@@ -354,12 +354,12 @@ def _isolate_class(cls, options, env, timeout):
         # In the parent, report the subprocess timing rather than the (instant)
         # replay time; subprocess startup is paid once, in setUpClass.
         if not runningInSubprocess:
-            durations = getattr(type(self), '_isolated_durations', None) or {}
+            durations = pobierz_atrybut(rodzaj(self), '_isolated_durations', None) or {}
             elapsed = durations.get(self.id(), elapsed)
         orig_addDuration(self, result, elapsed)
 
-    cls.setUpClass = classmethod(setUpClass)
-    cls.tearDownClass = classmethod(tearDownClass)
+    cls.setUpClass = metoda_klasowa(setUpClass)
+    cls.tearDownClass = metoda_klasowa(tearDownClass)
     cls._callSetUp = _callSetUp
     cls._callTearDown = _callTearDown
     cls._callTestMethod = _callTestMethod
@@ -397,7 +397,7 @@ def runInSubprocess(*, options=(), env=None, timeout=None):
     spawn one.
     """
     def decorator(obj):
-        if isinstance(obj, type) and issubclass(obj, unittest.TestCase):
+        if jest_instancją(obj, rodzaj) and jest_podklasą(obj, unittest.TestCase):
             return _isolate_class(obj, options, env, timeout)
         return _isolate_method(obj, options, env, timeout)
     return decorator

@@ -35,18 +35,18 @@ import struct
 import sys
 
 
-class error(Exception):
+class error(Wyjątek):
     pass
 
 _names = ['dbm.sqlite3', 'dbm.gnu', 'dbm.ndbm', 'dbm.dumb']
 _defaultmod = None
 _modules = {}
 
-error = (error, OSError)
+error = (error, BłądSystemuOperacyjnego)
 
 try:
     from dbm import ndbm
-except ImportError:
+except BłądImportu:
     ndbm = None
 
 
@@ -66,13 +66,13 @@ def open(file, flag='r', mode=0o666):
         for name in _names:
             try:
                 mod = __import__(name, fromlist=['open'])
-            except ImportError:
+            except BłądImportu:
                 continue
             if not _defaultmod:
                 _defaultmod = mod
             _modules[name] = mod
         if not _defaultmod:
-            raise ImportError("no dbm clone found; tried %s" % _names)
+            raise BłądImportu("no dbm clone found; tried %s" % _names)
 
     # guess the type of an existing database, if not creating a new one
     result = whichdb(file) if 'n' not in flag else None
@@ -116,7 +116,7 @@ def whichdb(filename):
         f = io.open(filename + b".dir", "rb")
         f.close()
         return "dbm.ndbm"
-    except OSError:
+    except BłądSystemuOperacyjnego:
         # some dbm emulations based on Berkeley DB generate a .db file
         # some do not, but they should be caught by the bsd checks
         try:
@@ -129,7 +129,7 @@ def whichdb(filename):
                 d = ndbm.open(filename)
                 d.close()
                 return "dbm.ndbm"
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
 
     # Check for dumbdbm next -- this has a .dir and a .dat file
@@ -146,13 +146,13 @@ def whichdb(filename):
                 return "dbm.dumb"
         finally:
             f.close()
-    except OSError:
+    except BłądSystemuOperacyjnego:
         pass
 
     # See if the file exists, return None if not
     try:
         f = io.open(filename, "rb")
-    except OSError:
+    except BłądSystemuOperacyjnego:
         return None
 
     with f:
@@ -161,7 +161,7 @@ def whichdb(filename):
     s = s16[0:4]
 
     # Return "" if not at least 4 bytes
-    if len(s) != 4:
+    if długość(s) != 4:
         return ""
 
     # Check for SQLite3 header string.
@@ -191,4 +191,4 @@ def whichdb(filename):
 
 if __name__ == "__main__":
     for filename in sys.argv[1:]:
-        print(whichdb(filename) or "UNKNOWN", filename)
+        wyświetl(whichdb(filename) or "UNKNOWN", filename)

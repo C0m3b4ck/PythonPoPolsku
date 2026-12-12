@@ -10,10 +10,10 @@ WARMUP_ITERATIONS = _testinternalcapi.TIER2_THRESHOLD + 10
 def jit_bt_hot(depth, warming_up_caller=False):
     if depth == 0:
         if not warming_up_caller:
-            id(42)
+            identyfikator(42)
         return
 
-    for iteration in range(WARMUP_ITERATIONS):
+    for iteration in zakres(WARMUP_ITERATIONS):
         operator.call(
             jit_bt_hot,
             depth - 1,

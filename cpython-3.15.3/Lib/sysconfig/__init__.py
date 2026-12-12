@@ -188,7 +188,7 @@ _USER_BASE = None
 def _safe_realpath(path):
     try:
         return realpath(path)
-    except OSError:
+    except BłądSystemuOperacyjnego:
         return path
 
 if sys.executable:
@@ -201,7 +201,7 @@ else:
 # In a virtual environment, `sys._home` gives us the target directory
 # `_PROJECT_BASE` for the executable that created it when the virtual
 # python is an actual executable ('venv --copies' or Windows).
-_sys_home = getattr(sys, '_home', None)
+_sys_home = pobierz_atrybut(sys, '_home', None)
 if _sys_home:
     _PROJECT_BASE = _sys_home
 
@@ -243,11 +243,11 @@ if _PYTHON_BUILD:
 def _subst_vars(s, local_vars):
     try:
         return s.format(**local_vars)
-    except KeyError as var:
+    except BłądKlucza as var:
         try:
             return s.format(**os.environ)
-        except KeyError:
-            raise AttributeError(f'{var}') from None
+        except BłądKlucza:
+            raise BłądAtrybutu(f'{var}') from None
 
 def _extend_dict(target_dict, other_dict):
     target_keys = target_dict.keys()
@@ -301,7 +301,7 @@ def get_preferred_scheme(key):
         return 'venv'
     scheme = _get_preferred_schemes()[key]
     if scheme not in _INSTALL_SCHEMES:
-        raise ValueError(
+        raise BłądWartości(
             f"{key!r} returned {scheme!r}, which is not a valid scheme "
             f"on this platform"
         )
@@ -322,12 +322,12 @@ def get_makefile_filename():
     if _PYTHON_BUILD:
         return os.path.join(_PROJECT_BASE, "Makefile")
 
-    if hasattr(sys, 'abiflags'):
+    if ma_atrybut(sys, 'abiflags'):
         config_dir_name = f'config-{_PY_VERSION_SHORT}{sys.abiflags}'
     else:
         config_dir_name = 'config'
 
-    if hasattr(sys.implementation, '_multiarch'):
+    if ma_atrybut(sys.implementation, '_multiarch'):
         config_dir_name += f'-{sys.implementation._multiarch}'
 
     return os.path.join(get_path('stdlib'), config_dir_name, 'Makefile')
@@ -346,7 +346,7 @@ def _import_from_directory(path, name):
 
 
 def _get_sysconfigdata_name():
-    multiarch = getattr(sys.implementation, '_multiarch', '')
+    multiarch = pobierz_atrybut(sys.implementation, '_multiarch', '')
     return os.environ.get(
         '_PYTHON_SYSCONFIGDATA_NAME',
         f'_sysconfigdata_{sys.abiflags}_{sys.platform}_{multiarch}',
@@ -366,12 +366,12 @@ def _get_sysconfigdata():
 def _installation_is_relocated():
     """Is the Python installation running from a different prefix than what was targeted when building?"""
     if os.name != 'posix':
-        raise NotImplementedError('sysconfig._installation_is_relocated() is currently only supported on POSIX')
+        raise BłądNiezaimplementowania('sysconfig._installation_is_relocated() is currently only supported on POSIX')
 
     data = _get_sysconfigdata()
     return (
-        data['prefix'] != getattr(sys, 'base_prefix', '')
-        or data['exec_prefix'] != getattr(sys, 'base_exec_prefix', '')
+        data['prefix'] != pobierz_atrybut(sys, 'base_prefix', '')
+        or data['exec_prefix'] != pobierz_atrybut(sys, 'base_exec_prefix', '')
     )
 
 
@@ -405,7 +405,7 @@ def _init_non_posix(vars):
     )
 
     vars['LIBDIR'] = _safe_realpath(os.path.join(get_config_var('installed_base'), 'libs'))
-    if hasattr(sys, 'dllhandle'):
+    if ma_atrybut(sys, 'dllhandle'):
         dllhandle = _winapi.GetModuleFileName(sys.dllhandle)
         vars['LIBRARY'] = os.path.basename(_safe_realpath(dllhandle))
         vars['LDLIBRARY'] = vars['LIBRARY']
@@ -451,9 +451,9 @@ def parse_config_h(fp, vars=None):
                 v = mq.group(1)
             try:
                 if n in _ALWAYS_STR:
-                    raise ValueError
-                v = int(v)
-            except ValueError:
+                    raise BłądWartości
+                v = liczba_całkowita(v)
+            except BłądWartości:
                 pass
             vars[n] = v
         else:
@@ -477,7 +477,7 @@ def get_config_h_filename():
 
 def get_scheme_names():
     """Return a tuple containing the schemes names."""
-    return tuple(sorted(_INSTALL_SCHEMES))
+    return krotka(posortuj(_INSTALL_SCHEMES))
 
 
 def get_path_names():
@@ -516,7 +516,7 @@ def _init_config_vars():
 
     try:
         abiflags = sys.abiflags
-    except AttributeError:
+    except BłądAtrybutu:
         abiflags = ''
 
     if os.name == 'posix':
@@ -548,7 +548,7 @@ def _init_config_vars():
     _CONFIG_VARS['abiflags'] = abiflags
     try:
         _CONFIG_VARS['py_version_nodot_plat'] = sys.winver.replace('.', '')
-    except AttributeError:
+    except BłądAtrybutu:
         _CONFIG_VARS['py_version_nodot_plat'] = ''
 
     if os.name == 'nt':
@@ -675,7 +675,7 @@ def get_platform():
             return platform
         return sys.platform
 
-    if os.name != "posix" or not hasattr(os, 'uname'):
+    if os.name != "posix" or not ma_atrybut(os, 'uname'):
         # XXX what about the architecture? NT is Intel or Alpha
         return sys.platform
 
@@ -720,7 +720,7 @@ def get_platform():
     elif osname[:5] == "sunos":
         if release[0] >= "5":           # SunOS 5 == Solaris 2
             osname = "solaris"
-            release = f"{int(release[0]) - 3}.{release[2:]}"
+            release = f"{liczba_całkowita(release[0]) - 3}.{release[2:]}"
             # We can't use "platform.architecture()[0]" because a
             # bootstrap problem. We use a dict to get an error
             # if some suspicious happens.
@@ -748,7 +748,7 @@ def get_platform():
                                                 get_config_vars(),
                                                 osname, release, machine)
 
-    return '-'.join(map(str, filter(None, (osname, release, machine))))
+    return '-'.join(przekształć(tekst, filtruj(None, (osname, release, machine))))
 
 
 def get_python_version():
@@ -772,7 +772,7 @@ def expand_makefile_vars(s, vars):
     warnings.warn(
         'sysconfig.expand_makefile_vars is deprecated and will be removed in '
         'Python 3.16. Use sysconfig.get_paths(vars=...) instead.',
-        DeprecationWarning,
+        OstrzeżeniePrzestarzenia,
         stacklevel=2,
     )
 

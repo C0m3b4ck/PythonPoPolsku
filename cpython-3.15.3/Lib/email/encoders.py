@@ -28,7 +28,7 @@ def encode_base64(msg):
     Also, add an appropriate Content-Transfer-Encoding header.
     """
     orig = msg.get_payload(decode=True)
-    encdata = str(_bencode(orig), 'ascii')
+    encdata = tekst(_bencode(orig), 'ascii')
     msg.set_payload(encdata)
     msg['Content-Transfer-Encoding'] = 'base64'
 
@@ -55,7 +55,7 @@ def encode_7or8bit(msg):
     # we know the data must be 7bit, otherwise treat it as 8bit.
     try:
         orig.decode('ascii')
-    except UnicodeError:
+    except BłądUnicode:
         msg['Content-Transfer-Encoding'] = '8bit'
     else:
         msg['Content-Transfer-Encoding'] = '7bit'

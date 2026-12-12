@@ -16,7 +16,7 @@ from unittest import mock
 
 try:
     import posix
-except ImportError:
+except BłądImportu:
     posix = None
 
 
@@ -95,9 +95,9 @@ class PosixPathTest(unittest.TestCase):
         self.assertEqual(posixpath.splitext(path + "/"),
                          (filename + ext + "/", ""))
 
-        path = bytes(path, "ASCII")
-        filename = bytes(filename, "ASCII")
-        ext = bytes(ext, "ASCII")
+        path = bajty(path, "ASCII")
+        filename = bajty(filename, "ASCII")
+        ext = bajty(ext, "ASCII")
 
         self.assertEqual(posixpath.splitext(path), (filename, ext))
         self.assertEqual(posixpath.splitext(b"/" + path),
@@ -195,7 +195,7 @@ class PosixPathTest(unittest.TestCase):
         self.assertIs(posixpath.lexists(TESTFN + "2"), False)
 
         self.addCleanup(os_helper.unlink, TESTFN + "1")
-        with open(TESTFN + "1", "wb") as f:
+        with otwórz(TESTFN + "1", "wb") as f:
             f.write(b"foo")
         self.assertIs(posixpath.islink(TESTFN + "1"), False)
 
@@ -273,7 +273,7 @@ class PosixPathTest(unittest.TestCase):
             if path.startswith(ABSTFN) and path != ABSTFN:
                 # ismount tries to read something inside the ABSTFN directory;
                 # simulate this being forbidden (no read permission).
-                raise OSError("Fake [Errno 13] Permission denied")
+                raise BłądSystemuOperacyjnego("Fake [Errno 13] Permission denied")
             if path == ABSTFN:
                 st_dev = 1
                 st_ino = 1
@@ -322,8 +322,8 @@ class PosixPathTest(unittest.TestCase):
     def test_expanduser_pwd(self):
         pwd = import_helper.import_module('pwd')
 
-        self.assertIsInstance(posixpath.expanduser("~/"), str)
-        self.assertIsInstance(posixpath.expanduser(b"~/"), bytes)
+        self.assertIsInstance(posixpath.expanduser("~/"), tekst)
+        self.assertIsInstance(posixpath.expanduser(b"~/"), bajty)
 
         # if home directory == root directory, this test makes no sense
         if posixpath.expanduser("~") != '/':
@@ -335,10 +335,10 @@ class PosixPathTest(unittest.TestCase):
                 posixpath.expanduser(b"~") + b"/",
                 posixpath.expanduser(b"~/")
             )
-        self.assertIsInstance(posixpath.expanduser("~root/"), str)
-        self.assertIsInstance(posixpath.expanduser("~foo/"), str)
-        self.assertIsInstance(posixpath.expanduser(b"~root/"), bytes)
-        self.assertIsInstance(posixpath.expanduser(b"~foo/"), bytes)
+        self.assertIsInstance(posixpath.expanduser("~root/"), tekst)
+        self.assertIsInstance(posixpath.expanduser("~foo/"), tekst)
+        self.assertIsInstance(posixpath.expanduser(b"~root/"), bajty)
+        self.assertIsInstance(posixpath.expanduser(b"~foo/"), bajty)
 
         with os_helper.EnvironmentVarGuard() as env:
             # expanduser should fall back to using the password database
@@ -353,8 +353,8 @@ class PosixPathTest(unittest.TestCase):
             # user (current identifier or name in the path) doesn't exist in
             # the password database (pwd.getuid() or pwd.getpwnam() fail),
             # expanduser() must return the path unchanged.
-            with mock.patch.object(pwd, 'getpwuid', side_effect=KeyError), \
-                 mock.patch.object(pwd, 'getpwnam', side_effect=KeyError):
+            with mock.patch.object(pwd, 'getpwuid', side_effect=BłądKlucza), \
+                 mock.patch.object(pwd, 'getpwnam', side_effect=BłądKlucza):
                 for path in ('~', '~/.local', '~vstinner/'):
                     self.assertEqual(posixpath.expanduser(path), path)
 
@@ -365,7 +365,7 @@ class PosixPathTest(unittest.TestCase):
         getpwall = support.get_attribute(pwd, 'getpwall')
         names = [entry.pw_name for entry in getpwall()]
         maxusers = 1000 if support.is_resource_enabled('cpu') else 100
-        if len(names) > maxusers:
+        if długość(names) > maxusers:
             # Select random names, half of them with non-ASCII name,
             # if available.
             random.shuffle(names)
@@ -444,7 +444,7 @@ class PosixPathTest(unittest.TestCase):
 
             path = path.encode('utf-8')
             expected = expected.encode('utf-8')
-            with self.subTest(path, type=bytes):
+            with self.subTest(path, type=bajty):
                 result = posixpath.normpath(path)
                 self.assertEqual(result, expected)
 
@@ -488,121 +488,121 @@ class PosixPathTest(unittest.TestCase):
         # a path that does not exist.
         try:
             os.symlink(ABSTFN+"1", ABSTFN)
-            self.assertRaises(FileNotFoundError, realpath, ABSTFN, strict=True)
-            self.assertRaises(FileNotFoundError, realpath, ABSTFN + "2", strict=True)
+            self.assertRaises(NieZnalezionoPliku, realpath, ABSTFN, strict=True)
+            self.assertRaises(NieZnalezionoPliku, realpath, ABSTFN + "2", strict=True)
         finally:
             os_helper.unlink(ABSTFN)
 
     def test_realpath_invalid_paths(self):
         path = '/\x00'
-        self.assertRaises(ValueError, realpath, path, strict=False)
-        self.assertRaises(ValueError, realpath, path, strict=ALL_BUT_LAST)
-        self.assertRaises(ValueError, realpath, path, strict=True)
-        self.assertRaises(ValueError, realpath, path, strict=ALLOW_MISSING)
+        self.assertRaises(BłądWartości, realpath, path, strict=False)
+        self.assertRaises(BłądWartości, realpath, path, strict=ALL_BUT_LAST)
+        self.assertRaises(BłądWartości, realpath, path, strict=True)
+        self.assertRaises(BłądWartości, realpath, path, strict=ALLOW_MISSING)
         path = b'/\x00'
-        self.assertRaises(ValueError, realpath, path, strict=False)
-        self.assertRaises(ValueError, realpath, path, strict=ALL_BUT_LAST)
-        self.assertRaises(ValueError, realpath, path, strict=True)
-        self.assertRaises(ValueError, realpath, path, strict=ALLOW_MISSING)
+        self.assertRaises(BłądWartości, realpath, path, strict=False)
+        self.assertRaises(BłądWartości, realpath, path, strict=ALL_BUT_LAST)
+        self.assertRaises(BłądWartości, realpath, path, strict=True)
+        self.assertRaises(BłądWartości, realpath, path, strict=ALLOW_MISSING)
         path = '/nonexistent/x\x00'
-        self.assertRaises(ValueError, realpath, path, strict=False)
-        self.assertRaises(FileNotFoundError, realpath, path, strict=ALL_BUT_LAST)
-        self.assertRaises(FileNotFoundError, realpath, path, strict=True)
-        self.assertRaises(ValueError, realpath, path, strict=ALLOW_MISSING)
+        self.assertRaises(BłądWartości, realpath, path, strict=False)
+        self.assertRaises(NieZnalezionoPliku, realpath, path, strict=ALL_BUT_LAST)
+        self.assertRaises(NieZnalezionoPliku, realpath, path, strict=True)
+        self.assertRaises(BłądWartości, realpath, path, strict=ALLOW_MISSING)
         path = b'/nonexistent/x\x00'
-        self.assertRaises(ValueError, realpath, path, strict=False)
-        self.assertRaises(FileNotFoundError, realpath, path, strict=ALL_BUT_LAST)
-        self.assertRaises(FileNotFoundError, realpath, path, strict=True)
-        self.assertRaises(ValueError, realpath, path, strict=ALLOW_MISSING)
+        self.assertRaises(BłądWartości, realpath, path, strict=False)
+        self.assertRaises(NieZnalezionoPliku, realpath, path, strict=ALL_BUT_LAST)
+        self.assertRaises(NieZnalezionoPliku, realpath, path, strict=True)
+        self.assertRaises(BłądWartości, realpath, path, strict=ALLOW_MISSING)
         path = '/\x00/..'
-        self.assertRaises(ValueError, realpath, path, strict=False)
-        self.assertRaises(ValueError, realpath, path, strict=ALL_BUT_LAST)
-        self.assertRaises(ValueError, realpath, path, strict=True)
-        self.assertRaises(ValueError, realpath, path, strict=ALLOW_MISSING)
+        self.assertRaises(BłądWartości, realpath, path, strict=False)
+        self.assertRaises(BłądWartości, realpath, path, strict=ALL_BUT_LAST)
+        self.assertRaises(BłądWartości, realpath, path, strict=True)
+        self.assertRaises(BłądWartości, realpath, path, strict=ALLOW_MISSING)
         path = b'/\x00/..'
-        self.assertRaises(ValueError, realpath, path, strict=False)
-        self.assertRaises(ValueError, realpath, path, strict=ALL_BUT_LAST)
-        self.assertRaises(ValueError, realpath, path, strict=True)
-        self.assertRaises(ValueError, realpath, path, strict=ALLOW_MISSING)
+        self.assertRaises(BłądWartości, realpath, path, strict=False)
+        self.assertRaises(BłądWartości, realpath, path, strict=ALL_BUT_LAST)
+        self.assertRaises(BłądWartości, realpath, path, strict=True)
+        self.assertRaises(BłądWartości, realpath, path, strict=ALLOW_MISSING)
 
         path = '/nonexistent/x\x00/..'
-        self.assertRaises(ValueError, realpath, path, strict=False)
-        self.assertRaises(FileNotFoundError, realpath, path, strict=ALL_BUT_LAST)
-        self.assertRaises(FileNotFoundError, realpath, path, strict=True)
-        self.assertRaises(ValueError, realpath, path, strict=ALLOW_MISSING)
+        self.assertRaises(BłądWartości, realpath, path, strict=False)
+        self.assertRaises(NieZnalezionoPliku, realpath, path, strict=ALL_BUT_LAST)
+        self.assertRaises(NieZnalezionoPliku, realpath, path, strict=True)
+        self.assertRaises(BłądWartości, realpath, path, strict=ALLOW_MISSING)
         path = b'/nonexistent/x\x00/..'
-        self.assertRaises(ValueError, realpath, path, strict=False)
-        self.assertRaises(FileNotFoundError, realpath, path, strict=ALL_BUT_LAST)
-        self.assertRaises(FileNotFoundError, realpath, path, strict=True)
-        self.assertRaises(ValueError, realpath, path, strict=ALLOW_MISSING)
+        self.assertRaises(BłądWartości, realpath, path, strict=False)
+        self.assertRaises(NieZnalezionoPliku, realpath, path, strict=ALL_BUT_LAST)
+        self.assertRaises(NieZnalezionoPliku, realpath, path, strict=True)
+        self.assertRaises(BłądWartości, realpath, path, strict=ALLOW_MISSING)
 
         path = '/\udfff'
         if sys.platform == 'win32':
             self.assertEqual(realpath(path, strict=False), path)
-            self.assertRaises(FileNotFoundError, realpath, path, strict=True)
+            self.assertRaises(NieZnalezionoPliku, realpath, path, strict=True)
             self.assertEqual(realpath(path, strict=ALLOW_MISSING), path)
         else:
-            self.assertRaises(UnicodeEncodeError, realpath, path, strict=False)
-            self.assertRaises(UnicodeEncodeError, realpath, path, strict=ALL_BUT_LAST)
-            self.assertRaises(UnicodeEncodeError, realpath, path, strict=True)
-            self.assertRaises(UnicodeEncodeError, realpath, path, strict=ALLOW_MISSING)
+            self.assertRaises(BłądKodowaniaUnicode, realpath, path, strict=False)
+            self.assertRaises(BłądKodowaniaUnicode, realpath, path, strict=ALL_BUT_LAST)
+            self.assertRaises(BłądKodowaniaUnicode, realpath, path, strict=True)
+            self.assertRaises(BłądKodowaniaUnicode, realpath, path, strict=ALLOW_MISSING)
         path = '/nonexistent/\udfff'
         if sys.platform == 'win32':
             self.assertEqual(realpath(path, strict=False), path)
             self.assertEqual(realpath(path, strict=ALLOW_MISSING), path)
         else:
-            self.assertRaises(UnicodeEncodeError, realpath, path, strict=False)
-            self.assertRaises(UnicodeEncodeError, realpath, path, strict=ALLOW_MISSING)
-        self.assertRaises(FileNotFoundError, realpath, path, strict=ALL_BUT_LAST)
-        self.assertRaises(FileNotFoundError, realpath, path, strict=True)
+            self.assertRaises(BłądKodowaniaUnicode, realpath, path, strict=False)
+            self.assertRaises(BłądKodowaniaUnicode, realpath, path, strict=ALLOW_MISSING)
+        self.assertRaises(NieZnalezionoPliku, realpath, path, strict=ALL_BUT_LAST)
+        self.assertRaises(NieZnalezionoPliku, realpath, path, strict=True)
         path = '/\udfff/..'
         if sys.platform == 'win32':
             self.assertEqual(realpath(path, strict=False), '/')
-            self.assertRaises(FileNotFoundError, realpath, path, strict=True)
+            self.assertRaises(NieZnalezionoPliku, realpath, path, strict=True)
             self.assertEqual(realpath(path, strict=ALLOW_MISSING), '/')
         else:
-            self.assertRaises(UnicodeEncodeError, realpath, path, strict=False)
-            self.assertRaises(UnicodeEncodeError, realpath, path, strict=ALL_BUT_LAST)
-            self.assertRaises(UnicodeEncodeError, realpath, path, strict=True)
-            self.assertRaises(UnicodeEncodeError, realpath, path, strict=ALLOW_MISSING)
+            self.assertRaises(BłądKodowaniaUnicode, realpath, path, strict=False)
+            self.assertRaises(BłądKodowaniaUnicode, realpath, path, strict=ALL_BUT_LAST)
+            self.assertRaises(BłądKodowaniaUnicode, realpath, path, strict=True)
+            self.assertRaises(BłądKodowaniaUnicode, realpath, path, strict=ALLOW_MISSING)
         path = '/nonexistent/\udfff/..'
         if sys.platform == 'win32':
             self.assertEqual(realpath(path, strict=False), '/nonexistent')
             self.assertEqual(realpath(path, strict=ALLOW_MISSING), '/nonexistent')
         else:
-            self.assertRaises(UnicodeEncodeError, realpath, path, strict=False)
-            self.assertRaises(UnicodeEncodeError, realpath, path, strict=ALLOW_MISSING)
-        self.assertRaises(FileNotFoundError, realpath, path, strict=ALL_BUT_LAST)
-        self.assertRaises(FileNotFoundError, realpath, path, strict=True)
+            self.assertRaises(BłądKodowaniaUnicode, realpath, path, strict=False)
+            self.assertRaises(BłądKodowaniaUnicode, realpath, path, strict=ALLOW_MISSING)
+        self.assertRaises(NieZnalezionoPliku, realpath, path, strict=ALL_BUT_LAST)
+        self.assertRaises(NieZnalezionoPliku, realpath, path, strict=True)
 
         path = b'/\xff'
         if sys.platform == 'win32':
-            self.assertRaises(UnicodeDecodeError, realpath, path, strict=False)
-            self.assertRaises(UnicodeDecodeError, realpath, path, strict=True)
-            self.assertRaises(UnicodeDecodeError, realpath, path, strict=ALLOW_MISSING)
+            self.assertRaises(BłądDekodowaniaUnicode, realpath, path, strict=False)
+            self.assertRaises(BłądDekodowaniaUnicode, realpath, path, strict=True)
+            self.assertRaises(BłądDekodowaniaUnicode, realpath, path, strict=ALLOW_MISSING)
         else:
             self.assertEqual(realpath(path, strict=False), path)
             if support.is_wasi:
-                self.assertRaises(OSError, realpath, path, strict=ALL_BUT_LAST)
-                self.assertRaises(OSError, realpath, path, strict=True)
-                self.assertRaises(OSError, realpath, path, strict=ALLOW_MISSING)
+                self.assertRaises(BłądSystemuOperacyjnego, realpath, path, strict=ALL_BUT_LAST)
+                self.assertRaises(BłądSystemuOperacyjnego, realpath, path, strict=True)
+                self.assertRaises(BłądSystemuOperacyjnego, realpath, path, strict=ALLOW_MISSING)
             else:
                 self.assertEqual(realpath(path, strict=ALL_BUT_LAST), path)
-                self.assertRaises(FileNotFoundError, realpath, path, strict=True)
+                self.assertRaises(NieZnalezionoPliku, realpath, path, strict=True)
                 self.assertEqual(realpath(path, strict=ALLOW_MISSING), path)
         path = b'/nonexistent/\xff'
         if sys.platform == 'win32':
-            self.assertRaises(UnicodeDecodeError, realpath, path, strict=False)
-            self.assertRaises(UnicodeDecodeError, realpath, path, strict=ALLOW_MISSING)
+            self.assertRaises(BłądDekodowaniaUnicode, realpath, path, strict=False)
+            self.assertRaises(BłądDekodowaniaUnicode, realpath, path, strict=ALLOW_MISSING)
         else:
             self.assertEqual(realpath(path, strict=False), path)
         if support.is_wasi:
-            self.assertRaises(OSError, realpath, path, strict=ALL_BUT_LAST)
-            self.assertRaises(OSError, realpath, path, strict=True)
-            self.assertRaises(OSError, realpath, path, strict=ALLOW_MISSING)
+            self.assertRaises(BłądSystemuOperacyjnego, realpath, path, strict=ALL_BUT_LAST)
+            self.assertRaises(BłądSystemuOperacyjnego, realpath, path, strict=True)
+            self.assertRaises(BłądSystemuOperacyjnego, realpath, path, strict=ALLOW_MISSING)
         else:
-            self.assertRaises(FileNotFoundError, realpath, path, strict=ALL_BUT_LAST)
-            self.assertRaises(FileNotFoundError, realpath, path, strict=True)
+            self.assertRaises(NieZnalezionoPliku, realpath, path, strict=ALL_BUT_LAST)
+            self.assertRaises(NieZnalezionoPliku, realpath, path, strict=True)
 
     @os_helper.skip_unless_symlink
     @skip_if_ABSTFN_contains_backslash
@@ -622,8 +622,8 @@ class PosixPathTest(unittest.TestCase):
             path = "nonexistent/../" + TESTFN
             self.assertEqual(realpath(path), ABSTFN + "1")
             self.assertEqual(realpath(path, strict=ALLOW_MISSING), ABSTFN + "1")
-            self.assertRaises(FileNotFoundError, realpath, path, strict=ALL_BUT_LAST)
-            self.assertRaises(FileNotFoundError, realpath, path, strict=True)
+            self.assertRaises(NieZnalezionoPliku, realpath, path, strict=ALL_BUT_LAST)
+            self.assertRaises(NieZnalezionoPliku, realpath, path, strict=True)
         finally:
             os_helper.unlink(TESTFN)
 
@@ -676,32 +676,32 @@ class PosixPathTest(unittest.TestCase):
         # the strict modes.
         try:
             os.symlink(ABSTFN, ABSTFN)
-            self.assertRaises(OSError, realpath, ABSTFN, **kwargs)
+            self.assertRaises(BłądSystemuOperacyjnego, realpath, ABSTFN, **kwargs)
 
             os.symlink(ABSTFN+"1", ABSTFN+"2")
             os.symlink(ABSTFN+"2", ABSTFN+"1")
-            self.assertRaises(OSError, realpath, ABSTFN+"1", **kwargs)
-            self.assertRaises(OSError, realpath, ABSTFN+"2", **kwargs)
+            self.assertRaises(BłądSystemuOperacyjnego, realpath, ABSTFN+"1", **kwargs)
+            self.assertRaises(BłądSystemuOperacyjnego, realpath, ABSTFN+"2", **kwargs)
 
-            self.assertRaises(OSError, realpath, ABSTFN+"1/x", **kwargs)
-            self.assertRaises(OSError, realpath, ABSTFN+"1/..", **kwargs)
-            self.assertRaises(OSError, realpath, ABSTFN+"1/../x", **kwargs)
+            self.assertRaises(BłądSystemuOperacyjnego, realpath, ABSTFN+"1/x", **kwargs)
+            self.assertRaises(BłądSystemuOperacyjnego, realpath, ABSTFN+"1/..", **kwargs)
+            self.assertRaises(BłądSystemuOperacyjnego, realpath, ABSTFN+"1/../x", **kwargs)
             os.symlink(ABSTFN+"x", ABSTFN+"y")
-            self.assertRaises(OSError, realpath,
+            self.assertRaises(BłądSystemuOperacyjnego, realpath,
                               ABSTFN+"1/../" + basename(ABSTFN) + "y", **kwargs)
-            self.assertRaises(OSError, realpath,
+            self.assertRaises(BłądSystemuOperacyjnego, realpath,
                               ABSTFN+"1/../" + basename(ABSTFN) + "1", **kwargs)
 
             os.symlink(basename(ABSTFN) + "a/b", ABSTFN+"a")
-            self.assertRaises(OSError, realpath, ABSTFN+"a", **kwargs)
+            self.assertRaises(BłądSystemuOperacyjnego, realpath, ABSTFN+"a", **kwargs)
 
             os.symlink("../" + basename(dirname(ABSTFN)) + "/" +
                        basename(ABSTFN) + "c", ABSTFN+"c")
-            self.assertRaises(OSError, realpath, ABSTFN+"c", **kwargs)
+            self.assertRaises(BłądSystemuOperacyjnego, realpath, ABSTFN+"c", **kwargs)
 
             # Test using relative path as well.
             with os_helper.change_cwd(dirname(ABSTFN)):
-                self.assertRaises(OSError, realpath, basename(ABSTFN), **kwargs)
+                self.assertRaises(BłądSystemuOperacyjnego, realpath, basename(ABSTFN), **kwargs)
         finally:
             os_helper.unlink(ABSTFN)
             os_helper.unlink(ABSTFN+"1")
@@ -732,7 +732,7 @@ class PosixPathTest(unittest.TestCase):
         depth = 10
         try:
             os.mkdir(ABSTFN)
-            for i in range(depth):
+            for i in zakres(depth):
                 os.symlink('/'.join(['%d' % i] * 10), ABSTFN + '/%d' % (i + 1))
             os.symlink('.', ABSTFN + '/0')
             self.assertEqual(realpath(ABSTFN + '/%d' % depth, **kwargs), ABSTFN)
@@ -741,7 +741,7 @@ class PosixPathTest(unittest.TestCase):
             with os_helper.change_cwd(ABSTFN):
                 self.assertEqual(realpath('%d' % depth), ABSTFN)
         finally:
-            for i in range(depth + 1):
+            for i in zakres(depth + 1):
                 os_helper.unlink(ABSTFN + '/%d' % i)
             os_helper.rmdir(ABSTFN)
 
@@ -840,13 +840,13 @@ class PosixPathTest(unittest.TestCase):
         try:
             os.symlink(ABSTFN+"1", ABSTFN)
             os.chmod(ABSTFN, 0o000, follow_symlinks=False)
-            with self.assertRaises(PermissionError):
+            with self.assertRaises(BłądUprawnień):
                 realpath(ABSTFN, **kwargs)
-            with self.assertRaises(PermissionError):
+            with self.assertRaises(BłądUprawnień):
                 realpath(ABSTFN + '/foo', **kwargs),
-            with self.assertRaises(PermissionError):
+            with self.assertRaises(BłądUprawnień):
                 realpath(ABSTFN + '/../foo', **kwargs)
-            with self.assertRaises(PermissionError):
+            with self.assertRaises(BłądUprawnień):
                 realpath(ABSTFN + '/foo/..', **kwargs)
         finally:
             os.chmod(ABSTFN, 0o755, follow_symlinks=False)
@@ -866,27 +866,27 @@ class PosixPathTest(unittest.TestCase):
 
             try:
                 os.stat(ABSTFN)
-            except PermissionError:
+            except BłądUprawnień:
                 pass
             else:
                 self.skipTest('Cannot block permissions')
 
             self.assertEqual(realpath(ABSTFN + '/k', strict=False),
                              ABSTFN + '/k')
-            self.assertRaises(PermissionError, realpath, ABSTFN + '/k',
+            self.assertRaises(BłądUprawnień, realpath, ABSTFN + '/k',
                               strict=True)
-            self.assertRaises(PermissionError, realpath, ABSTFN + '/k',
+            self.assertRaises(BłądUprawnień, realpath, ABSTFN + '/k',
                               strict=ALL_BUT_LAST)
-            self.assertRaises(PermissionError, realpath, ABSTFN + '/k',
+            self.assertRaises(BłądUprawnień, realpath, ABSTFN + '/k',
                               strict=ALLOW_MISSING)
 
             self.assertEqual(realpath(ABSTFN + '/missing', strict=False),
                              ABSTFN + '/missing')
-            self.assertRaises(PermissionError, realpath, ABSTFN + '/missing',
+            self.assertRaises(BłądUprawnień, realpath, ABSTFN + '/missing',
                               strict=True)
-            self.assertRaises(PermissionError, realpath, ABSTFN + '/missing',
+            self.assertRaises(BłądUprawnień, realpath, ABSTFN + '/missing',
                               strict=ALL_BUT_LAST)
-            self.assertRaises(PermissionError, realpath, ABSTFN + '/missing',
+            self.assertRaises(BłądUprawnień, realpath, ABSTFN + '/missing',
                               strict=ALLOW_MISSING)
         finally:
             os.chmod(ABSTFN, 0o755)
@@ -896,7 +896,7 @@ class PosixPathTest(unittest.TestCase):
     @skip_if_ABSTFN_contains_backslash
     def test_realpath_nonterminal_file(self):
         try:
-            with open(ABSTFN, 'w') as f:
+            with otwórz(ABSTFN, 'w') as f:
                 f.write('test_posixpath wuz ere')
             self.assertEqual(realpath(ABSTFN, strict=False), ABSTFN)
             self.assertEqual(realpath(ABSTFN, strict=ALL_BUT_LAST), ABSTFN)
@@ -904,27 +904,27 @@ class PosixPathTest(unittest.TestCase):
             self.assertEqual(realpath(ABSTFN, strict=ALLOW_MISSING), ABSTFN)
 
             self.assertEqual(realpath(ABSTFN + "/", strict=False), ABSTFN)
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/", strict=ALL_BUT_LAST)
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/", strict=True)
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/",
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/", strict=ALL_BUT_LAST)
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/", strict=True)
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/",
                               strict=ALLOW_MISSING)
 
             self.assertEqual(realpath(ABSTFN + "/.", strict=False), ABSTFN)
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/.", strict=ALL_BUT_LAST)
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/.", strict=True)
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/.",
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/.", strict=ALL_BUT_LAST)
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/.", strict=True)
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/.",
                               strict=ALLOW_MISSING)
 
             self.assertEqual(realpath(ABSTFN + "/..", strict=False), dirname(ABSTFN))
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/..", strict=ALL_BUT_LAST)
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/..", strict=True)
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/..",
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/..", strict=ALL_BUT_LAST)
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/..", strict=True)
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/..",
                               strict=ALLOW_MISSING)
 
             self.assertEqual(realpath(ABSTFN + "/subdir", strict=False), ABSTFN + "/subdir")
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/subdir", strict=ALL_BUT_LAST)
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/subdir", strict=True)
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/subdir",
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/subdir", strict=ALL_BUT_LAST)
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/subdir", strict=True)
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/subdir",
                               strict=ALLOW_MISSING)
         finally:
             os_helper.unlink(ABSTFN)
@@ -933,7 +933,7 @@ class PosixPathTest(unittest.TestCase):
     @skip_if_ABSTFN_contains_backslash
     def test_realpath_nonterminal_symlink_to_file(self):
         try:
-            with open(ABSTFN + "1", 'w') as f:
+            with otwórz(ABSTFN + "1", 'w') as f:
                 f.write('test_posixpath wuz ere')
             os.symlink(ABSTFN + "1", ABSTFN)
             self.assertEqual(realpath(ABSTFN, strict=False), ABSTFN + "1")
@@ -942,27 +942,27 @@ class PosixPathTest(unittest.TestCase):
             self.assertEqual(realpath(ABSTFN, strict=ALLOW_MISSING), ABSTFN + "1")
 
             self.assertEqual(realpath(ABSTFN + "/", strict=False), ABSTFN + "1")
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/", strict=ALL_BUT_LAST)
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/", strict=True)
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/",
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/", strict=ALL_BUT_LAST)
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/", strict=True)
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/",
                               strict=ALLOW_MISSING)
 
             self.assertEqual(realpath(ABSTFN + "/.", strict=False), ABSTFN + "1")
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/.", strict=ALL_BUT_LAST)
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/.", strict=True)
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/.",
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/.", strict=ALL_BUT_LAST)
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/.", strict=True)
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/.",
                               strict=ALLOW_MISSING)
 
             self.assertEqual(realpath(ABSTFN + "/..", strict=False), dirname(ABSTFN))
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/..", strict=ALL_BUT_LAST)
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/..", strict=True)
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/..",
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/..", strict=ALL_BUT_LAST)
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/..", strict=True)
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/..",
                               strict=ALLOW_MISSING)
 
             self.assertEqual(realpath(ABSTFN + "/subdir", strict=False), ABSTFN + "1/subdir")
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/subdir", strict=ALL_BUT_LAST)
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/subdir", strict=True)
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/subdir",
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/subdir", strict=ALL_BUT_LAST)
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/subdir", strict=True)
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/subdir",
                               strict=ALLOW_MISSING)
         finally:
             os_helper.unlink(ABSTFN)
@@ -972,7 +972,7 @@ class PosixPathTest(unittest.TestCase):
     @skip_if_ABSTFN_contains_backslash
     def test_realpath_nonterminal_symlink_to_symlinks_to_file(self):
         try:
-            with open(ABSTFN + "2", 'w') as f:
+            with otwórz(ABSTFN + "2", 'w') as f:
                 f.write('test_posixpath wuz ere')
             os.symlink(ABSTFN + "2", ABSTFN + "1")
             os.symlink(ABSTFN + "1", ABSTFN)
@@ -982,27 +982,27 @@ class PosixPathTest(unittest.TestCase):
             self.assertEqual(realpath(ABSTFN, strict=True), ABSTFN + "2")
 
             self.assertEqual(realpath(ABSTFN + "/", strict=False), ABSTFN + "2")
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/", strict=ALL_BUT_LAST)
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/", strict=True)
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/",
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/", strict=ALL_BUT_LAST)
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/", strict=True)
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/",
                               strict=ALLOW_MISSING)
 
             self.assertEqual(realpath(ABSTFN + "/.", strict=False), ABSTFN + "2")
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/.", strict=ALL_BUT_LAST)
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/.", strict=True)
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/.",
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/.", strict=ALL_BUT_LAST)
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/.", strict=True)
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/.",
                               strict=ALLOW_MISSING)
 
             self.assertEqual(realpath(ABSTFN + "/..", strict=False), dirname(ABSTFN))
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/..", strict=ALL_BUT_LAST)
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/..", strict=True)
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/..",
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/..", strict=ALL_BUT_LAST)
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/..", strict=True)
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/..",
                               strict=ALLOW_MISSING)
 
             self.assertEqual(realpath(ABSTFN + "/subdir", strict=False), ABSTFN + "2/subdir")
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/subdir", strict=ALL_BUT_LAST)
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/subdir", strict=True)
-            self.assertRaises(NotADirectoryError, realpath, ABSTFN + "/subdir",
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/subdir", strict=ALL_BUT_LAST)
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/subdir", strict=True)
+            self.assertRaises(ToNieJestKatalog, realpath, ABSTFN + "/subdir",
                               strict=ALLOW_MISSING)
         finally:
             os_helper.unlink(ABSTFN)
@@ -1022,14 +1022,14 @@ class PosixPathTest(unittest.TestCase):
 
         os.mkdir(ABSTFN)
         os.mkdir(ABSTFN + "/dir")
-        open(ABSTFN + "/file", "wb").close()
-        open(ABSTFN + "/dir/file2", "wb").close()
+        otwórz(ABSTFN + "/file", "wb").close()
+        otwórz(ABSTFN + "/dir/file2", "wb").close()
         os.symlink("file", ABSTFN + "/link")
         os.symlink("dir", ABSTFN + "/link2")
         os.symlink("nonexistent", ABSTFN + "/broken")
         os.symlink("cycle", ABSTFN + "/cycle")
         def check(path, modes, expected, errno=None):
-            if isinstance(expected, str):
+            if jest_instancją(expected, tekst):
                 assert errno is None
                 expected = expected.replace('/', os.sep)
                 for mode in modes:
@@ -1048,13 +1048,13 @@ class PosixPathTest(unittest.TestCase):
         all_modes = [False, ALLOW_MISSING, ALL_BUT_LAST, True]
         check("file", all_modes, "/file")
         check("file/", [False], "/file")
-        check("file/", [ALLOW_MISSING, ALL_BUT_LAST, True], NotADirectoryError)
+        check("file/", [ALLOW_MISSING, ALL_BUT_LAST, True], ToNieJestKatalog)
         check("file/file2", [False], "/file/file2")
-        check("file/file2", [ALLOW_MISSING, ALL_BUT_LAST, True], NotADirectoryError)
+        check("file/file2", [ALLOW_MISSING, ALL_BUT_LAST, True], ToNieJestKatalog)
         check("file/.", [False], "/file")
-        check("file/.", [ALLOW_MISSING, ALL_BUT_LAST, True], NotADirectoryError)
+        check("file/.", [ALLOW_MISSING, ALL_BUT_LAST, True], ToNieJestKatalog)
         check("file/../link2", [False], "/dir")
-        check("file/../link2", [ALLOW_MISSING, ALL_BUT_LAST, True], NotADirectoryError)
+        check("file/../link2", [ALLOW_MISSING, ALL_BUT_LAST, True], ToNieJestKatalog)
 
         check("dir", all_modes, "/dir")
         check("dir/", all_modes, "/dir")
@@ -1062,51 +1062,51 @@ class PosixPathTest(unittest.TestCase):
 
         check("link", all_modes, "/file")
         check("link/", [False], "/file")
-        check("link/", [ALLOW_MISSING, ALL_BUT_LAST, True], NotADirectoryError)
+        check("link/", [ALLOW_MISSING, ALL_BUT_LAST, True], ToNieJestKatalog)
         check("link/file2", [False], "/file/file2")
-        check("link/file2", [ALLOW_MISSING, ALL_BUT_LAST, True], NotADirectoryError)
+        check("link/file2", [ALLOW_MISSING, ALL_BUT_LAST, True], ToNieJestKatalog)
         check("link/.", [False], "/file")
-        check("link/.", [ALLOW_MISSING, ALL_BUT_LAST, True], NotADirectoryError)
+        check("link/.", [ALLOW_MISSING, ALL_BUT_LAST, True], ToNieJestKatalog)
         check("link/../link", [False], "/file")
-        check("link/../link", [ALLOW_MISSING, ALL_BUT_LAST, True], NotADirectoryError)
+        check("link/../link", [ALLOW_MISSING, ALL_BUT_LAST, True], ToNieJestKatalog)
 
         check("link2", all_modes, "/dir")
         check("link2/", all_modes, "/dir")
         check("link2/file2", all_modes, "/dir/file2")
 
         check("nonexistent", [False, ALLOW_MISSING, ALL_BUT_LAST], "/nonexistent")
-        check("nonexistent", [True], FileNotFoundError)
+        check("nonexistent", [True], NieZnalezionoPliku)
         check("nonexistent/", [False, ALLOW_MISSING, ALL_BUT_LAST], "/nonexistent")
-        check("nonexistent/", [True], FileNotFoundError)
+        check("nonexistent/", [True], NieZnalezionoPliku)
         check("nonexistent/file", [False, ALLOW_MISSING], "/nonexistent/file")
-        check("nonexistent/file", [ALL_BUT_LAST, True], FileNotFoundError)
+        check("nonexistent/file", [ALL_BUT_LAST, True], NieZnalezionoPliku)
         check("nonexistent/../link", [False, ALLOW_MISSING], "/file")
-        check("nonexistent/../link", [ALL_BUT_LAST, True], FileNotFoundError)
+        check("nonexistent/../link", [ALL_BUT_LAST, True], NieZnalezionoPliku)
 
         check("broken", [False, ALLOW_MISSING, ALL_BUT_LAST], "/nonexistent")
-        check("broken", [True], FileNotFoundError)
+        check("broken", [True], NieZnalezionoPliku)
         check("broken/", [False, ALLOW_MISSING, ALL_BUT_LAST], "/nonexistent")
-        check("broken/", [True], FileNotFoundError)
+        check("broken/", [True], NieZnalezionoPliku)
         check("broken/file", [False, ALLOW_MISSING], "/nonexistent/file")
-        check("broken/file", [ALL_BUT_LAST, True], FileNotFoundError)
+        check("broken/file", [ALL_BUT_LAST, True], NieZnalezionoPliku)
         check("broken/../link", [False, ALLOW_MISSING], "/file")
-        check("broken/../link", [ALL_BUT_LAST, True], FileNotFoundError)
+        check("broken/../link", [ALL_BUT_LAST, True], NieZnalezionoPliku)
 
         check("cycle", [False], "/cycle")
-        check("cycle", [ALLOW_MISSING, ALL_BUT_LAST, True], OSError, errno.ELOOP)
+        check("cycle", [ALLOW_MISSING, ALL_BUT_LAST, True], BłądSystemuOperacyjnego, errno.ELOOP)
         check("cycle/", [False], "/cycle")
-        check("cycle/", [ALLOW_MISSING, ALL_BUT_LAST, True], OSError, errno.ELOOP)
+        check("cycle/", [ALLOW_MISSING, ALL_BUT_LAST, True], BłądSystemuOperacyjnego, errno.ELOOP)
         check("cycle/file", [False], "/cycle/file")
-        check("cycle/file", [ALLOW_MISSING, ALL_BUT_LAST, True], OSError, errno.ELOOP)
+        check("cycle/file", [ALLOW_MISSING, ALL_BUT_LAST, True], BłądSystemuOperacyjnego, errno.ELOOP)
         check("cycle/../link", [False], "/file")
-        check("cycle/../link", [ALLOW_MISSING, ALL_BUT_LAST, True], OSError, errno.ELOOP)
+        check("cycle/../link", [ALLOW_MISSING, ALL_BUT_LAST, True], BłądSystemuOperacyjnego, errno.ELOOP)
 
     def test_relpath(self):
         (real_getcwd, os.getcwd) = (os.getcwd, lambda: r"/home/user/bar")
         try:
             curdir = os.path.split(os.getcwd())[-1]
-            self.assertRaises(TypeError, posixpath.relpath, None)
-            self.assertRaises(ValueError, posixpath.relpath, "")
+            self.assertRaises(BłądTypu, posixpath.relpath, None)
+            self.assertRaises(BłądWartości, posixpath.relpath, "")
             self.assertEqual(posixpath.relpath("a"), "a")
             self.assertEqual(posixpath.relpath(posixpath.abspath("a")), "a")
             self.assertEqual(posixpath.relpath("a/b"), "a/b")
@@ -1132,7 +1132,7 @@ class PosixPathTest(unittest.TestCase):
         (real_getcwdb, os.getcwdb) = (os.getcwdb, lambda: br"/home/user/bar")
         try:
             curdir = os.path.split(os.getcwdb())[-1]
-            self.assertRaises(ValueError, posixpath.relpath, b"")
+            self.assertRaises(BłądWartości, posixpath.relpath, b"")
             self.assertEqual(posixpath.relpath(b"a"), b"a")
             self.assertEqual(posixpath.relpath(posixpath.abspath(b"a")), b"a")
             self.assertEqual(posixpath.relpath(b"a/b"), b"a/b")
@@ -1153,8 +1153,8 @@ class PosixPathTest(unittest.TestCase):
             self.assertEqual(posixpath.relpath(b"/a", b"/a"), b'.')
             self.assertEqual(posixpath.relpath(b"/a/b", b"/a/b"), b'.')
 
-            self.assertRaises(TypeError, posixpath.relpath, b"bytes", "str")
-            self.assertRaises(TypeError, posixpath.relpath, "str", b"bytes")
+            self.assertRaises(BłądTypu, posixpath.relpath, b"bytes", "str")
+            self.assertRaises(BłądTypu, posixpath.relpath, "str", b"bytes")
         finally:
             os.getcwdb = real_getcwdb
 
@@ -1168,11 +1168,11 @@ class PosixPathTest(unittest.TestCase):
             self.assertRaises(exc, posixpath.commonpath,
                               [os.fsencode(p) for p in paths])
 
-        self.assertRaises(TypeError, posixpath.commonpath, None)
-        self.assertRaises(ValueError, posixpath.commonpath, [])
-        self.assertRaises(ValueError, posixpath.commonpath, iter([]))
-        check_error(ValueError, ['/usr', 'usr'])
-        check_error(ValueError, ['usr', '/usr'])
+        self.assertRaises(BłądTypu, posixpath.commonpath, None)
+        self.assertRaises(BłądWartości, posixpath.commonpath, [])
+        self.assertRaises(BłądWartości, posixpath.commonpath, iterator([]))
+        check_error(BłądWartości, ['/usr', 'usr'])
+        check_error(BłądWartości, ['usr', '/usr'])
 
         check(['/usr/local'], '/usr/local')
         check(['/usr/local', '/usr/local'], '/usr/local')
@@ -1199,19 +1199,19 @@ class PosixPathTest(unittest.TestCase):
 
         check([''], '')
         check(['', 'spam/alot'], '')
-        check_error(ValueError, ['', '/spam/alot'])
+        check_error(BłądWartości, ['', '/spam/alot'])
 
-        self.assertRaises(TypeError, posixpath.commonpath,
+        self.assertRaises(BłądTypu, posixpath.commonpath,
                           [b'/usr/lib/', '/usr/lib/python3'])
-        self.assertRaises(TypeError, posixpath.commonpath,
+        self.assertRaises(BłądTypu, posixpath.commonpath,
                           [b'/usr/lib/', 'usr/lib/python3'])
-        self.assertRaises(TypeError, posixpath.commonpath,
+        self.assertRaises(BłądTypu, posixpath.commonpath,
                           [b'usr/lib/', '/usr/lib/python3'])
-        self.assertRaises(TypeError, posixpath.commonpath,
+        self.assertRaises(BłądTypu, posixpath.commonpath,
                           ['/usr/lib/', b'/usr/lib/python3'])
-        self.assertRaises(TypeError, posixpath.commonpath,
+        self.assertRaises(BłądTypu, posixpath.commonpath,
                           ['/usr/lib/', b'usr/lib/python3'])
-        self.assertRaises(TypeError, posixpath.commonpath,
+        self.assertRaises(BłądTypu, posixpath.commonpath,
                           ['usr/lib/', b'/usr/lib/python3'])
 
 
@@ -1228,7 +1228,7 @@ class PathLikeTests(unittest.TestCase):
         self.file_name = TESTFN
         self.file_path = FakePath(TESTFN)
         self.addCleanup(os_helper.unlink, self.file_name)
-        with open(self.file_name, 'xb', 0) as file:
+        with otwórz(self.file_name, 'xb', 0) as file:
             file.write(b"test_posixpath.PathLikeTests")
 
     def assertPathEqual(self, func):

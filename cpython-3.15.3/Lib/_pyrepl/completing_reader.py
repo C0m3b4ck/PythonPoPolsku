@@ -35,57 +35,57 @@ if TYPE_CHECKING:
     from .types import CommandName, CompletionAction, Keymap, KeySpec
 
 
-def prefix(wordlist: list[str], j: int = 0) -> str:
+def prefix(wordlist: lista[tekst], j: liczba_całkowita = 0) -> tekst:
     d = {}
     i = j
     try:
         while 1:
             for word in wordlist:
                 d[word[i]] = 1
-            if len(d) > 1:
+            if długość(d) > 1:
                 return wordlist[0][j:i]
             i += 1
             d = {}
-    except IndexError:
+    except BłądIndeksu:
         return wordlist[0][j:i]
     return ""
 
 
 STRIPCOLOR_REGEX = re.compile(r"\x1B\[([0-9]{1,3}(;[0-9]{1,2})?)?[m|K]")
 
-def stripcolor(s: str) -> str:
+def stripcolor(s: tekst) -> tekst:
     return STRIPCOLOR_REGEX.sub('', s)
 
 
-def real_len(s: str) -> int:
-    return len(stripcolor(s))
+def real_len(s: tekst) -> liczba_całkowita:
+    return długość(stripcolor(s))
 
 
-def left_align(s: str, maxlen: int) -> str:
+def left_align(s: tekst, maxlen: liczba_całkowita) -> tekst:
     stripped = stripcolor(s)
-    if len(stripped) > maxlen:
+    if długość(stripped) > maxlen:
         # too bad, we remove the color
         return stripped[:maxlen]
-    padding = maxlen - len(stripped)
+    padding = maxlen - długość(stripped)
     return s + ' '*padding
 
 
 def build_menu(
         cons: console.Console,
-        wordlist: list[str],
-        start: int,
-        use_brackets: bool,
-        sort_in_column: bool,
-) -> tuple[list[str], int]:
+        wordlist: lista[tekst],
+        start: liczba_całkowita,
+        use_brackets: logiczna,
+        sort_in_column: logiczna,
+) -> krotka[lista[tekst], liczba_całkowita]:
     if use_brackets:
         item = "[ %s ]"
         padding = 4
     else:
         item = "%s  "
         padding = 2
-    maxlen = min(max(map(real_len, wordlist)), cons.width - padding)
-    cols = int(cons.width / (maxlen + padding))
-    rows = int((len(wordlist) - 1)/cols + 1)
+    maxlen = minimum(maksimum(przekształć(real_len, wordlist)), cons.width - padding)
+    cols = liczba_całkowita(cons.width / (maxlen + padding))
+    rows = liczba_całkowita((długość(wordlist) - 1)/cols + 1)
 
     if sort_in_column:
         # sort_in_column=False (default)     sort_in_column=True
@@ -95,25 +95,25 @@ def build_menu(
         #
         # "fill" the table with empty words, so we always have the same amount
         # of rows for each column
-        missing = cols*rows - len(wordlist)
+        missing = cols*rows - długość(wordlist)
         wordlist = wordlist + ['']*missing
-        indexes = [(i % cols) * rows + i // cols for i in range(len(wordlist))]
+        indexes = [(i % cols) * rows + i // cols for i in zakres(długość(wordlist))]
         wordlist = [wordlist[i] for i in indexes]
     menu = []
     i = start
-    for r in range(rows):
+    for r in zakres(rows):
         row = []
-        for col in range(cols):
+        for col in zakres(cols):
             row.append(item % left_align(wordlist[i], maxlen))
             i += 1
-            if i >= len(wordlist):
+            if i >= długość(wordlist):
                 break
         menu.append(''.join(row))
-        if i >= len(wordlist):
+        if i >= długość(wordlist):
             i = 0
             break
         if r + 5 > cons.height:
-            menu.append("   %d more... " % (len(wordlist) - i))
+            menu.append("   %d more... " % (długość(wordlist) - i))
             break
     return menu, i
 
@@ -191,16 +191,16 @@ class complete(commands.Command):
         if not completions:
             if not r.cmpltn_action:
                 r.error("no matches")
-        elif len(completions) == 1:
+        elif długość(completions) == 1:
             completion = stripcolor(completions[0])
-            if completions_unchangable and len(completion) == len(stem):
+            if completions_unchangable and długość(completion) == długość(stem):
                 r.msg = "[ sole completion ]"
                 r.cmpltn_message_visible = True
                 r.invalidate_message()
-            r.insert(completion[len(stem):])
+            r.insert(completion[długość(stem):])
         else:
             clean_completions = [stripcolor(word) for word in completions]
-            p = prefix(clean_completions, len(stem))
+            p = prefix(clean_completions, długość(stem))
             if p:
                 r.insert(p)
             if last_is_completer:
@@ -242,7 +242,7 @@ class self_insert(commands.self_insert):
         commands.self_insert.do(self)
         if r.cmpltn_menu_visible:
             stem = r.get_stem()
-            if len(stem) < 1:
+            if długość(stem) < 1:
                 r.cmpltn_reset()
             else:
                 completions = [w for w in r.cmpltn_menu_choices
@@ -267,46 +267,46 @@ class CompletingReader(Reader):
     sort_in_column = False
 
     ### Instance variables
-    cmpltn_menu: list[str] = field(init=False)
-    cmpltn_menu_visible: bool = field(init=False)
-    cmpltn_message_visible: bool = field(init=False)
-    cmpltn_menu_end: int = field(init=False)
-    cmpltn_menu_choices: list[str] = field(init=False)
+    cmpltn_menu: lista[tekst] = field(init=False)
+    cmpltn_menu_visible: logiczna = field(init=False)
+    cmpltn_message_visible: logiczna = field(init=False)
+    cmpltn_menu_end: liczba_całkowita = field(init=False)
+    cmpltn_menu_choices: lista[tekst] = field(init=False)
     cmpltn_action: CompletionAction | None = field(init=False)
 
     def __post_init__(self) -> None:
-        super().__post_init__()
+        nadklasa().__post_init__()
         self.cmpltn_reset()
         for c in (complete, self_insert):
             self.commands[c.__name__] = c
             self.commands[c.__name__.replace('_', '-')] = c
 
     def collect_keymap(self) -> Keymap:
-        return super().collect_keymap() + (
+        return nadklasa().collect_keymap() + (
             (r'\t', 'complete'),)
 
     def after_command(self, cmd: Command) -> None:
-        super().after_command(cmd)
-        if not isinstance(cmd, (complete, self_insert)):
+        nadklasa().after_command(cmd)
+        if not jest_instancją(cmd, (complete, self_insert)):
             self.cmpltn_reset()
 
-    def get_screen_overlays(self) -> tuple[ScreenOverlay, ...]:
+    def get_screen_overlays(self) -> krotka[ScreenOverlay, ...]:
         if not self.cmpltn_menu_visible:
             return ()
         return (
             ScreenOverlay(
                 self.lxy[1] + 1,
-                tuple(RenderLine.from_rendered_text(line) for line in self.cmpltn_menu),
+                krotka(RenderLine.from_rendered_text(line) for line in self.cmpltn_menu),
                 insert=True,
             ),
         )
 
     def finish(self) -> None:
-        super().finish()
+        nadklasa().finish()
         self.cmpltn_reset()
 
     def cmpltn_reset(self) -> None:
-        if getattr(self, "cmpltn_menu_visible", False):
+        if pobierz_atrybut(self, "cmpltn_menu_visible", False):
             self.invalidate_overlay()
         self.cmpltn_menu = []
         self.cmpltn_menu_visible = False
@@ -315,7 +315,7 @@ class CompletingReader(Reader):
         self.cmpltn_menu_choices = []
         self.cmpltn_action = None
 
-    def get_stem(self) -> str:
+    def get_stem(self) -> tekst:
         st = self.syntax_table
         SW = reader.SYNTAX_WORD
         b = self.buffer
@@ -324,9 +324,9 @@ class CompletingReader(Reader):
             p -= 1
         return ''.join(b[p+1:self.pos])
 
-    def get_completions(self, stem: str) -> tuple[list[str], CompletionAction | None]:
+    def get_completions(self, stem: tekst) -> krotka[lista[tekst], CompletionAction | None]:
         return [], None
 
-    def get_line(self) -> str:
+    def get_line(self) -> tekst:
         """Return the current line until the cursor position."""
         return ''.join(self.buffer[:self.pos])

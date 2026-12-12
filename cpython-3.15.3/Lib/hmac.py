@@ -5,21 +5,21 @@ Implements the HMAC algorithm as described by RFC 2104.
 
 try:
     import _hashlib as _hashopenssl
-except ImportError:
+except BłądImportu:
     _hashopenssl = None
     _functype = None
     from _operator import _compare_digest as compare_digest
 else:
     compare_digest = _hashopenssl.compare_digest
-    _functype = type(_hashopenssl.openssl_sha256)  # builtin type
+    _functype = rodzaj(_hashopenssl.openssl_sha256)  # builtin type
 
 try:
     import _hmac
-except ImportError:
+except BłądImportu:
     _hmac = None
 
-trans_5C = bytes((x ^ 0x5C) for x in range(256))
-trans_36 = bytes((x ^ 0x36) for x in range(256))
+trans_5C = bajty((x ^ 0x5C) for x in zakres(256))
+trans_36 = bajty((x ^ 0x36) for x in zakres(256))
 
 # The size of the digests returned by HMAC depends on the underlying
 # hashing module used.  Use digest_size from the instance of HMAC instead.
@@ -27,19 +27,19 @@ digest_size = None
 
 
 def _is_shake_constructor(digest_like):
-    if isinstance(digest_like, str):
+    if jest_instancją(digest_like, tekst):
         name = digest_like
     else:
-        h = digest_like() if callable(digest_like) else digest_like.new()
-        if not isinstance(name := getattr(h, "name", None), str):
+        h = digest_like() if wywoływalny(digest_like) else digest_like.new()
+        if not jest_instancją(name := pobierz_atrybut(h, "name", None), tekst):
             return False
     return name.startswith(("shake", "SHAKE"))
 
 
 def _get_digest_constructor(digest_like):
-    if callable(digest_like):
+    if wywoływalny(digest_like):
         return digest_like
-    if isinstance(digest_like, str):
+    if jest_instancją(digest_like, tekst):
         def digest_wrapper(d=b''):
             import hashlib
             return hashlib.new(digest_like, d)
@@ -50,21 +50,21 @@ def _get_digest_constructor(digest_like):
 
 
 def _select_blocksize(obj, default, stacklevel=3):
-    if hasattr(obj, 'block_size'):
+    if ma_atrybut(obj, 'block_size'):
         blocksize = obj.block_size
         if blocksize < 16:
             import warnings
 
             warnings.warn(f"block_size of {blocksize} seems too small; "
                           f"using our default of {default}.",
-                          RuntimeWarning, stacklevel=stacklevel)
+                          OstrzeżenieWykonania, stacklevel=stacklevel)
             blocksize = default
     else:
         import warnings
 
         warnings.warn("No block_size attribute on given digest object; "
                       f"Assuming {default}.",
-                      RuntimeWarning, stacklevel=stacklevel)
+                      OstrzeżenieWykonania, stacklevel=stacklevel)
         blocksize = default
     return blocksize
 
@@ -98,23 +98,23 @@ class HMAC:
                    recommended, though not required for legacy API reasons.
         """
 
-        if not isinstance(key, (bytes, bytearray)):
-            raise TypeError(f"key: expected bytes or bytearray, "
-                            f"but got {type(key).__name__!r}")
+        if not jest_instancją(key, (bajty, tablica_bajtów)):
+            raise BłądTypu(f"key: expected bytes or bytearray, "
+                            f"but got {rodzaj(key).__name__!r}")
 
         if not digestmod:
-            raise TypeError("Missing required argument 'digestmod'.")
+            raise BłądTypu("Missing required argument 'digestmod'.")
 
         self.__init(key, msg, digestmod)
 
     def __init(self, key, msg, digestmod):
-        if _hashopenssl and isinstance(digestmod, (str, _functype)):
+        if _hashopenssl and jest_instancją(digestmod, (tekst, _functype)):
             try:
                 self._init_openssl_hmac(key, msg, digestmod)
                 return
             except _hashopenssl.UnsupportedDigestmodError:  # pragma: no cover
                 pass
-        if _hmac and isinstance(digestmod, str):
+        if _hmac and jest_instancją(digestmod, tekst):
             try:
                 self._init_builtin_hmac(key, msg, digestmod)
                 return
@@ -139,7 +139,7 @@ class HMAC:
     def _init_old(self, key, msg, digestmod):
         digest_cons = _get_digest_constructor(digestmod)
         if _is_shake_constructor(digest_cons):
-            raise ValueError(f"unsupported hash algorithm {digestmod}")
+            raise BłądWartości(f"unsupported hash algorithm {digestmod}")
 
         self._hmac = None
         self._outer = digest_cons()
@@ -147,7 +147,7 @@ class HMAC:
         self.digest_size = self._inner.digest_size
 
         blocksize = _select_blocksize(self._inner, self.blocksize)
-        if len(key) > blocksize:
+        if długość(key) > blocksize:
             key = digest_cons(key).digest()
 
         self.block_size = blocksize
@@ -158,7 +158,7 @@ class HMAC:
         if msg is not None:
             self.update(msg)
 
-    @property
+    @właściwość
     def name(self):
         if self._hmac:
             return self._hmac.name
@@ -246,10 +246,10 @@ def digest(key, msg, digest):
             A hashlib constructor returning a new hash object. *OR*
             A module supporting PEP 247.
     """
-    if _hashopenssl and isinstance(digest, (str, _functype)):
+    if _hashopenssl and jest_instancją(digest, (tekst, _functype)):
         try:
             return _hashopenssl.hmac_digest(key, msg, digest)
-        except OverflowError:
+        except BłądPrzepełnienia:
             # OpenSSL's HMAC limits the size of the key to INT_MAX.
             # Instead of falling back to HACL* implementation which
             # may still not be supported due to a too large key, we
@@ -260,10 +260,10 @@ def digest(key, msg, digest):
         except _hashopenssl.UnsupportedDigestmodError:
             pass
 
-    if _hmac and isinstance(digest, str):
+    if _hmac and jest_instancją(digest, tekst):
         try:
             return _hmac.compute_digest(key, msg, digest)
-        except (OverflowError, _hmac.UnknownHashError):
+        except (BłądPrzepełnienia, _hmac.UnknownHashError):
             # HACL* HMAC limits the size of the key to UINT32_MAX
             # so we fallback to the pure Python implementation even
             # if streaming HMAC may have been used for small keys
@@ -274,16 +274,16 @@ def digest(key, msg, digest):
 
 
 def _compute_digest_fallback(key, msg, digest):
-    if not isinstance(key, (bytes, bytearray)):
-        raise TypeError(f"key: expected bytes or bytearray, "
-                        f"but got {type(key).__name__!r}")
+    if not jest_instancją(key, (bajty, tablica_bajtów)):
+        raise BłądTypu(f"key: expected bytes or bytearray, "
+                        f"but got {rodzaj(key).__name__!r}")
     digest_cons = _get_digest_constructor(digest)
     if _is_shake_constructor(digest_cons):
-        raise ValueError(f"unsupported hash algorithm {digest}")
+        raise BłądWartości(f"unsupported hash algorithm {digest}")
     inner = digest_cons()
     outer = digest_cons()
     blocksize = _select_blocksize(inner, HMAC.blocksize)
-    if len(key) > blocksize:
+    if długość(key) > blocksize:
         key = digest_cons(key).digest()
     key = key.ljust(blocksize, b'\0')
     inner.update(key.translate(trans_36))

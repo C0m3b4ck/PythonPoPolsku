@@ -23,13 +23,13 @@ class TestMockingMagicMethods(unittest.TestCase):
         mock = MagicMock()
         # before using getitem
         del mock.__getitem__
-        self.assertRaises(TypeError, lambda: mock['foo'])
+        self.assertRaises(BłądTypu, lambda: mock['foo'])
 
         mock = MagicMock()
         # this time use it first
         mock['foo']
         del mock.__getitem__
-        self.assertRaises(TypeError, lambda: mock['foo'])
+        self.assertRaises(BłądTypu, lambda: mock['foo'])
 
 
     def test_magic_method_wrapping(self):
@@ -50,35 +50,35 @@ class TestMockingMagicMethods(unittest.TestCase):
         mock1 = Mock()
         mock2 = Mock()
 
-        mock1.__iter__ = Mock(return_value=iter([]))
-        self.assertEqual(list(mock1), [])
-        self.assertRaises(TypeError, lambda: list(mock2))
+        mock1.__iter__ = Mock(return_value=iterator([]))
+        self.assertEqual(lista(mock1), [])
+        self.assertRaises(BłądTypu, lambda: lista(mock2))
 
 
     def test_repr(self):
         mock = Mock()
-        self.assertEqual(repr(mock), "<Mock id='%s'>" % id(mock))
+        self.assertEqual(reprezentacja(mock), "<Mock id='%s'>" % identyfikator(mock))
         mock.__repr__ = lambda s: 'foo'
-        self.assertEqual(repr(mock), 'foo')
+        self.assertEqual(reprezentacja(mock), 'foo')
 
 
     def test_str(self):
         mock = Mock()
-        self.assertEqual(str(mock), object.__str__(mock))
+        self.assertEqual(tekst(mock), obiekt.__str__(mock))
         mock.__str__ = lambda s: 'foo'
-        self.assertEqual(str(mock), 'foo')
+        self.assertEqual(tekst(mock), 'foo')
 
 
     def test_dict_methods(self):
         mock = Mock()
 
-        self.assertRaises(TypeError, lambda: mock['foo'])
+        self.assertRaises(BłądTypu, lambda: mock['foo'])
         def _del():
             del mock['foo']
         def _set():
             mock['foo'] = 3
-        self.assertRaises(TypeError, _del)
-        self.assertRaises(TypeError, _set)
+        self.assertRaises(BłądTypu, _del)
+        self.assertRaises(BłądTypu, _set)
 
         _dict = {}
         def getitem(s, name):
@@ -92,7 +92,7 @@ class TestMockingMagicMethods(unittest.TestCase):
         mock.__getitem__ = getitem
         mock.__delitem__ = delitem
 
-        self.assertRaises(KeyError, lambda: mock['foo'])
+        self.assertRaises(BłądKlucza, lambda: mock['foo'])
         mock['foo'] = 'bar'
         self.assertEqual(_dict, {'foo': 'bar'})
         self.assertEqual(mock['foo'], 'bar')
@@ -104,7 +104,7 @@ class TestMockingMagicMethods(unittest.TestCase):
         original = mock = Mock()
         mock.value = 0
 
-        self.assertRaises(TypeError, lambda: mock + 3)
+        self.assertRaises(BłądTypu, lambda: mock + 3)
 
         def add(self, other):
             mock.value += other
@@ -116,13 +116,13 @@ class TestMockingMagicMethods(unittest.TestCase):
         del mock.__add__
         def iadd(mock):
             mock += 3
-        self.assertRaises(TypeError, iadd, mock)
+        self.assertRaises(BłądTypu, iadd, mock)
         mock.__iadd__ = add
         mock += 6
         self.assertEqual(mock, original)
         self.assertEqual(mock.value, 9)
 
-        self.assertRaises(TypeError, lambda: 3 + mock)
+        self.assertRaises(BłądTypu, lambda: 3 + mock)
         mock.__radd__ = add
         self.assertEqual(7 + mock, mock)
         self.assertEqual(mock.value, 16)
@@ -130,7 +130,7 @@ class TestMockingMagicMethods(unittest.TestCase):
     def test_division(self):
         original = mock = Mock()
         mock.value = 32
-        self.assertRaises(TypeError, lambda: mock / 2)
+        self.assertRaises(BłądTypu, lambda: mock / 2)
 
         def truediv(self, other):
             mock.value /= other
@@ -142,13 +142,13 @@ class TestMockingMagicMethods(unittest.TestCase):
         del mock.__truediv__
         def itruediv(mock):
             mock /= 4
-        self.assertRaises(TypeError, itruediv, mock)
+        self.assertRaises(BłądTypu, itruediv, mock)
         mock.__itruediv__ = truediv
         mock /= 8
         self.assertEqual(mock, original)
         self.assertEqual(mock.value, 2)
 
-        self.assertRaises(TypeError, lambda: 8 / mock)
+        self.assertRaises(BłądTypu, lambda: 8 / mock)
         mock.__rtruediv__ = truediv
         self.assertEqual(0.5 / mock, mock)
         self.assertEqual(mock.value, 4)
@@ -156,20 +156,20 @@ class TestMockingMagicMethods(unittest.TestCase):
     def test_hash(self):
         mock = Mock()
         # test delegation
-        self.assertEqual(hash(mock), Mock.__hash__(mock))
+        self.assertEqual(skrót(mock), Mock.__hash__(mock))
 
         def _hash(s):
             return 3
         mock.__hash__ = _hash
-        self.assertEqual(hash(mock), 3)
+        self.assertEqual(skrót(mock), 3)
 
 
     def test_nonzero(self):
         m = Mock()
-        self.assertTrue(bool(m))
+        self.assertTrue(logiczna(m))
 
         m.__bool__ = lambda s: False
-        self.assertFalse(bool(m))
+        self.assertFalse(logiczna(m))
 
 
     def test_comparison(self):
@@ -182,28 +182,28 @@ class TestMockingMagicMethods(unittest.TestCase):
         self. assertTrue(mock <= 3)
         self. assertTrue(mock >= 3)
 
-        self.assertRaises(TypeError, lambda: MagicMock() < object())
-        self.assertRaises(TypeError, lambda: object() < MagicMock())
-        self.assertRaises(TypeError, lambda: MagicMock() < MagicMock())
-        self.assertRaises(TypeError, lambda: MagicMock() > object())
-        self.assertRaises(TypeError, lambda: object() > MagicMock())
-        self.assertRaises(TypeError, lambda: MagicMock() > MagicMock())
-        self.assertRaises(TypeError, lambda: MagicMock() <= object())
-        self.assertRaises(TypeError, lambda: object() <= MagicMock())
-        self.assertRaises(TypeError, lambda: MagicMock() <= MagicMock())
-        self.assertRaises(TypeError, lambda: MagicMock() >= object())
-        self.assertRaises(TypeError, lambda: object() >= MagicMock())
-        self.assertRaises(TypeError, lambda: MagicMock() >= MagicMock())
+        self.assertRaises(BłądTypu, lambda: MagicMock() < obiekt())
+        self.assertRaises(BłądTypu, lambda: obiekt() < MagicMock())
+        self.assertRaises(BłądTypu, lambda: MagicMock() < MagicMock())
+        self.assertRaises(BłądTypu, lambda: MagicMock() > obiekt())
+        self.assertRaises(BłądTypu, lambda: obiekt() > MagicMock())
+        self.assertRaises(BłądTypu, lambda: MagicMock() > MagicMock())
+        self.assertRaises(BłądTypu, lambda: MagicMock() <= obiekt())
+        self.assertRaises(BłądTypu, lambda: obiekt() <= MagicMock())
+        self.assertRaises(BłądTypu, lambda: MagicMock() <= MagicMock())
+        self.assertRaises(BłądTypu, lambda: MagicMock() >= obiekt())
+        self.assertRaises(BłądTypu, lambda: obiekt() >= MagicMock())
+        self.assertRaises(BłądTypu, lambda: MagicMock() >= MagicMock())
 
 
     def test_equality(self):
         for mock in Mock(), MagicMock():
             self.assertEqual(mock == mock, True)
-            self.assertIsInstance(mock == mock, bool)
+            self.assertIsInstance(mock == mock, logiczna)
             self.assertEqual(mock != mock, False)
-            self.assertIsInstance(mock != mock, bool)
-            self.assertEqual(mock == object(), False)
-            self.assertEqual(mock != object(), True)
+            self.assertIsInstance(mock != mock, logiczna)
+            self.assertEqual(mock == obiekt(), False)
+            self.assertEqual(mock != obiekt(), True)
 
             def eq(self, other):
                 return other == 3
@@ -219,41 +219,41 @@ class TestMockingMagicMethods(unittest.TestCase):
 
         mock = MagicMock()
         mock.__eq__.return_value = True
-        self.assertIsInstance(mock == 3, bool)
+        self.assertIsInstance(mock == 3, logiczna)
         self.assertEqual(mock == 3, True)
 
         mock.__ne__.return_value = False
-        self.assertIsInstance(mock != 3, bool)
+        self.assertIsInstance(mock != 3, logiczna)
         self.assertEqual(mock != 3, False)
 
 
     def test_len_contains_iter(self):
         mock = Mock()
 
-        self.assertRaises(TypeError, len, mock)
-        self.assertRaises(TypeError, iter, mock)
-        self.assertRaises(TypeError, lambda: 'foo' in mock)
+        self.assertRaises(BłądTypu, długość, mock)
+        self.assertRaises(BłądTypu, iterator, mock)
+        self.assertRaises(BłądTypu, lambda: 'foo' in mock)
 
         mock.__len__ = lambda s: 6
-        self.assertEqual(len(mock), 6)
+        self.assertEqual(długość(mock), 6)
 
         mock.__contains__ = lambda s, o: o == 3
         self.assertIn(3, mock)
         self.assertNotIn(6, mock)
 
-        mock.__iter__ = lambda s: iter('foobarbaz')
-        self.assertEqual(list(mock), list('foobarbaz'))
+        mock.__iter__ = lambda s: iterator('foobarbaz')
+        self.assertEqual(lista(mock), lista('foobarbaz'))
 
 
     def test_magicmock(self):
         mock = MagicMock()
 
-        mock.__iter__.return_value = iter([1, 2, 3])
-        self.assertEqual(list(mock), [1, 2, 3])
+        mock.__iter__.return_value = iterator([1, 2, 3])
+        self.assertEqual(lista(mock), [1, 2, 3])
 
-        getattr(mock, '__bool__').return_value = False
+        pobierz_atrybut(mock, '__bool__').return_value = False
         self.assertNotHasAttr(mock, '__nonzero__')
-        self.assertFalse(bool(mock))
+        self.assertFalse(logiczna(mock))
 
         for entry in _magics:
             self.assertHasAttr(mock, entry)
@@ -262,26 +262,26 @@ class TestMockingMagicMethods(unittest.TestCase):
 
     def test_magic_mock_equality(self):
         mock = MagicMock()
-        self.assertIsInstance(mock == object(), bool)
-        self.assertIsInstance(mock != object(), bool)
+        self.assertIsInstance(mock == obiekt(), logiczna)
+        self.assertIsInstance(mock != obiekt(), logiczna)
 
-        self.assertEqual(mock == object(), False)
-        self.assertEqual(mock != object(), True)
+        self.assertEqual(mock == obiekt(), False)
+        self.assertEqual(mock != obiekt(), True)
         self.assertEqual(mock == mock, True)
         self.assertEqual(mock != mock, False)
 
     def test_asyncmock_defaults(self):
         mock = AsyncMock()
-        self.assertEqual(int(mock), 1)
-        self.assertEqual(complex(mock), 1j)
-        self.assertEqual(float(mock), 1.0)
-        self.assertNotIn(object(), mock)
-        self.assertEqual(len(mock), 0)
-        self.assertEqual(list(mock), [])
-        self.assertEqual(hash(mock), object.__hash__(mock))
-        self.assertEqual(str(mock), object.__str__(mock))
-        self.assertTrue(bool(mock))
-        self.assertEqual(round(mock), mock.__round__())
+        self.assertEqual(liczba_całkowita(mock), 1)
+        self.assertEqual(liczba_zespolona(mock), 1j)
+        self.assertEqual(liczba_zmiennoprzecinkowa(mock), 1.0)
+        self.assertNotIn(obiekt(), mock)
+        self.assertEqual(długość(mock), 0)
+        self.assertEqual(lista(mock), [])
+        self.assertEqual(skrót(mock), obiekt.__hash__(mock))
+        self.assertEqual(tekst(mock), obiekt.__str__(mock))
+        self.assertTrue(logiczna(mock))
+        self.assertEqual(zaokrąglij(mock), mock.__round__())
         self.assertEqual(math.trunc(mock), mock.__trunc__())
         self.assertEqual(math.floor(mock), mock.__floor__())
         self.assertEqual(math.ceil(mock), mock.__ceil__())
@@ -292,22 +292,22 @@ class TestMockingMagicMethods(unittest.TestCase):
 
         # in Python 3 oct and hex use __index__
         # so these tests are for __index__ in py3k
-        self.assertEqual(oct(mock), '0o1')
-        self.assertEqual(hex(mock), '0x1')
+        self.assertEqual(ósemkowo(mock), '0o1')
+        self.assertEqual(szesnastkowo(mock), '0x1')
         # how to test __sizeof__ ?
 
     def test_magicmock_defaults(self):
         mock = MagicMock()
-        self.assertEqual(int(mock), 1)
-        self.assertEqual(complex(mock), 1j)
-        self.assertEqual(float(mock), 1.0)
-        self.assertNotIn(object(), mock)
-        self.assertEqual(len(mock), 0)
-        self.assertEqual(list(mock), [])
-        self.assertEqual(hash(mock), object.__hash__(mock))
-        self.assertEqual(str(mock), object.__str__(mock))
-        self.assertTrue(bool(mock))
-        self.assertEqual(round(mock), mock.__round__())
+        self.assertEqual(liczba_całkowita(mock), 1)
+        self.assertEqual(liczba_zespolona(mock), 1j)
+        self.assertEqual(liczba_zmiennoprzecinkowa(mock), 1.0)
+        self.assertNotIn(obiekt(), mock)
+        self.assertEqual(długość(mock), 0)
+        self.assertEqual(lista(mock), [])
+        self.assertEqual(skrót(mock), obiekt.__hash__(mock))
+        self.assertEqual(tekst(mock), obiekt.__str__(mock))
+        self.assertTrue(logiczna(mock))
+        self.assertEqual(zaokrąglij(mock), mock.__round__())
         self.assertEqual(math.trunc(mock), mock.__trunc__())
         self.assertEqual(math.floor(mock), mock.__floor__())
         self.assertEqual(math.ceil(mock), mock.__ceil__())
@@ -318,8 +318,8 @@ class TestMockingMagicMethods(unittest.TestCase):
 
         # in Python 3 oct and hex use __index__
         # so these tests are for __index__ in py3k
-        self.assertEqual(oct(mock), '0o1')
-        self.assertEqual(hex(mock), '0x1')
+        self.assertEqual(ósemkowo(mock), '0o1')
+        self.assertEqual(szesnastkowo(mock), '0x1')
         # how to test __sizeof__ ?
 
 
@@ -336,94 +336,94 @@ class TestMockingMagicMethods(unittest.TestCase):
         for reset in (True, False):
             with self.subTest(reset=reset):
                 mm = MagicMock()
-                self.assertIs(type(mm.__str__()), str)
+                self.assertIs(rodzaj(mm.__str__()), tekst)
                 mm.__str__.assert_called_once()
 
-                self.assertIs(type(mm.__hash__()), int)
+                self.assertIs(rodzaj(mm.__hash__()), liczba_całkowita)
                 mm.__hash__.assert_called_once()
 
-                for _ in range(3):
+                for _ in zakres(3):
                     # Repeat reset several times to be sure:
                     mm.reset_mock(return_value=reset)
 
-                    self.assertIs(type(mm.__str__()), str)
+                    self.assertIs(rodzaj(mm.__str__()), tekst)
                     mm.__str__.assert_called_once()
 
-                    self.assertIs(type(mm.__hash__()), int)
+                    self.assertIs(rodzaj(mm.__hash__()), liczba_całkowita)
                     mm.__hash__.assert_called_once()
 
     def test_magic_mock_resets_manual_mocks(self):
         mm = MagicMock()
-        mm.__iter__ = MagicMock(return_value=iter([1]))
+        mm.__iter__ = MagicMock(return_value=iterator([1]))
         mm.custom = MagicMock(return_value=2)
-        self.assertEqual(list(iter(mm)), [1])
+        self.assertEqual(lista(iterator(mm)), [1])
         self.assertEqual(mm.custom(), 2)
 
         mm.reset_mock(return_value=True)
-        self.assertEqual(list(iter(mm)), [])
+        self.assertEqual(lista(iterator(mm)), [])
         self.assertIsInstance(mm.custom(), MagicMock)
 
     def test_magic_mock_resets_manual_mocks_empty_iter(self):
         mm = MagicMock()
         mm.__iter__.return_value = []
-        self.assertEqual(list(iter(mm)), [])
+        self.assertEqual(lista(iterator(mm)), [])
 
         mm.reset_mock(return_value=True)
-        self.assertEqual(list(iter(mm)), [])
+        self.assertEqual(lista(iterator(mm)), [])
 
     def test_magic_methods_and_spec(self):
-        class Iterable(object):
+        class Iterable(obiekt):
             def __iter__(self): pass
 
         mock = Mock(spec=Iterable)
-        self.assertRaises(AttributeError, lambda: mock.__iter__)
+        self.assertRaises(BłądAtrybutu, lambda: mock.__iter__)
 
-        mock.__iter__ = Mock(return_value=iter([]))
-        self.assertEqual(list(mock), [])
+        mock.__iter__ = Mock(return_value=iterator([]))
+        self.assertEqual(lista(mock), [])
 
-        class NonIterable(object):
+        class NonIterable(obiekt):
             pass
         mock = Mock(spec=NonIterable)
-        self.assertRaises(AttributeError, lambda: mock.__iter__)
+        self.assertRaises(BłądAtrybutu, lambda: mock.__iter__)
 
         def set_int():
-            mock.__int__ = Mock(return_value=iter([]))
-        self.assertRaises(AttributeError, set_int)
+            mock.__int__ = Mock(return_value=iterator([]))
+        self.assertRaises(BłądAtrybutu, set_int)
 
         mock = MagicMock(spec=Iterable)
-        self.assertEqual(list(mock), [])
-        self.assertRaises(AttributeError, set_int)
+        self.assertEqual(lista(mock), [])
+        self.assertRaises(BłądAtrybutu, set_int)
 
 
     def test_magic_methods_and_spec_set(self):
-        class Iterable(object):
+        class Iterable(obiekt):
             def __iter__(self): pass
 
         mock = Mock(spec_set=Iterable)
-        self.assertRaises(AttributeError, lambda: mock.__iter__)
+        self.assertRaises(BłądAtrybutu, lambda: mock.__iter__)
 
-        mock.__iter__ = Mock(return_value=iter([]))
-        self.assertEqual(list(mock), [])
+        mock.__iter__ = Mock(return_value=iterator([]))
+        self.assertEqual(lista(mock), [])
 
-        class NonIterable(object):
+        class NonIterable(obiekt):
             pass
         mock = Mock(spec_set=NonIterable)
-        self.assertRaises(AttributeError, lambda: mock.__iter__)
+        self.assertRaises(BłądAtrybutu, lambda: mock.__iter__)
 
         def set_int():
-            mock.__int__ = Mock(return_value=iter([]))
-        self.assertRaises(AttributeError, set_int)
+            mock.__int__ = Mock(return_value=iterator([]))
+        self.assertRaises(BłądAtrybutu, set_int)
 
         mock = MagicMock(spec_set=Iterable)
-        self.assertEqual(list(mock), [])
-        self.assertRaises(AttributeError, set_int)
+        self.assertEqual(lista(mock), [])
+        self.assertRaises(BłądAtrybutu, set_int)
 
 
     def test_setting_unsupported_magic_method(self):
         mock = MagicMock()
         def set_setattr():
             mock.__setattr__ = lambda self, name: None
-        self.assertRaisesRegex(AttributeError,
+        self.assertRaisesRegex(BłądAtrybutu,
             "Attempting to set unsupported magic method '__setattr__'.",
             set_setattr
         )
@@ -435,7 +435,7 @@ class TestMockingMagicMethods(unittest.TestCase):
         def _get_type(obj):
             # the type of every mock (or magicmock) is a custom subclass
             # so the real type is the second in the mro
-            return type(obj).__mro__[1]
+            return rodzaj(obj).__mro__[1]
         self.assertEqual(_get_type(attr), MagicMock)
 
         returned = mock()
@@ -452,7 +452,7 @@ class TestMockingMagicMethods(unittest.TestCase):
 
     def test_magic_method_reset_mock(self):
         mock = MagicMock()
-        str(mock)
+        tekst(mock)
         self.assertTrue(mock.__str__.called)
         mock.reset_mock()
         self.assertFalse(mock.__str__.called)
@@ -464,7 +464,7 @@ class TestMockingMagicMethods(unittest.TestCase):
             def _dir(self):
                 return ['foo']
             mock.__dir__ = _dir
-            self.assertEqual(dir(mock), ['foo'])
+            self.assertEqual(spis_atrybutów(mock), ['foo'])
 
 
     def test_bound_methods(self):
@@ -475,7 +475,7 @@ class TestMockingMagicMethods(unittest.TestCase):
         # this seems like it should work, but is hard to do without introducing
         # other api inconsistencies. Failure message could be better though.
         m.__iter__ = [3].__iter__
-        self.assertRaises(TypeError, iter, m)
+        self.assertRaises(BłądTypu, iterator, m)
 
 
     def test_magic_method_type(self):
@@ -488,19 +488,19 @@ class TestMockingMagicMethods(unittest.TestCase):
 
     def test_descriptor_from_class(self):
         m = MagicMock()
-        type(m).__str__.return_value = 'foo'
-        self.assertEqual(str(m), 'foo')
+        rodzaj(m).__str__.return_value = 'foo'
+        self.assertEqual(tekst(m), 'foo')
 
 
     def test_iterable_as_iter_return_value(self):
         m = MagicMock()
         m.__iter__.return_value = [1, 2, 3]
-        self.assertEqual(list(m), [1, 2, 3])
-        self.assertEqual(list(m), [1, 2, 3])
+        self.assertEqual(lista(m), [1, 2, 3])
+        self.assertEqual(lista(m), [1, 2, 3])
 
-        m.__iter__.return_value = iter([4, 5, 6])
-        self.assertEqual(list(m), [4, 5, 6])
-        self.assertEqual(list(m), [])
+        m.__iter__.return_value = iterator([4, 5, 6])
+        self.assertEqual(lista(m), [4, 5, 6])
+        self.assertEqual(lista(m), [])
 
 
     def test_matmul(self):
@@ -516,15 +516,15 @@ class TestMockingMagicMethods(unittest.TestCase):
 
     def test_divmod_and_rdivmod(self):
         m = MagicMock()
-        self.assertIsInstance(divmod(5, m), MagicMock)
+        self.assertIsInstance(dziel_i_reszta(5, m), MagicMock)
         m.__divmod__.return_value = (2, 1)
-        self.assertEqual(divmod(m, 2), (2, 1))
+        self.assertEqual(dziel_i_reszta(m, 2), (2, 1))
         m = MagicMock()
-        foo = divmod(2, m)
+        foo = dziel_i_reszta(2, m)
         self.assertIsInstance(foo, MagicMock)
         foo_direct = m.__divmod__(2)
         self.assertIsInstance(foo_direct, MagicMock)
-        bar = divmod(m, 2)
+        bar = dziel_i_reszta(m, 2)
         self.assertIsInstance(bar, MagicMock)
         bar_direct = m.__rdivmod__(2)
         self.assertIsInstance(bar_direct, MagicMock)
@@ -533,15 +533,15 @@ class TestMockingMagicMethods(unittest.TestCase):
     # Check if you can change behaviour of magic methods in MagicMock init
     def test_magic_in_initialization(self):
         m = MagicMock(**{'__str__.return_value': "12"})
-        self.assertEqual(str(m), "12")
+        self.assertEqual(tekst(m), "12")
 
     def test_changing_magic_set_in_initialization(self):
         m = MagicMock(**{'__str__.return_value': "12"})
         m.__str__.return_value = "13"
-        self.assertEqual(str(m), "13")
+        self.assertEqual(tekst(m), "13")
         m = MagicMock(**{'__str__.return_value': "12"})
         m.configure_mock(**{'__str__.return_value': "14"})
-        self.assertEqual(str(m), "14")
+        self.assertEqual(tekst(m), "14")
 
 
 if __name__ == '__main__':

@@ -16,7 +16,7 @@ line2 = 'b = a'
 class StoreTest(unittest.TestCase):
     '''Tests History.__init__ and History.store with mock Text'''
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.text = mkText()
         cls.history = History(cls.text)
@@ -60,7 +60,7 @@ class TextWrapper:
         self.text = tkText(master=master)
         self._bell = False
     def __getattr__(self, name):
-        return getattr(self.text, name)
+        return pobierz_atrybut(self.text, name)
     def bell(self):
         self._bell = True
 
@@ -68,7 +68,7 @@ class TextWrapper:
 class FetchTest(unittest.TestCase):
     '''Test History.fetch with wrapped tk.Text.
     '''
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = tk.Tk()
@@ -82,7 +82,7 @@ class FetchTest(unittest.TestCase):
         self.history = History(text)
         self.history.history = [line1, line2]
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.root.destroy()
         del cls.root

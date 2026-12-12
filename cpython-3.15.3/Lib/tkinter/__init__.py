@@ -43,8 +43,8 @@ import re
 wantobjects = 1
 _debug = False  # set to True to print executed Tcl/Tk commands
 
-TkVersion = float(_tkinter.TK_VERSION)
-TclVersion = float(_tkinter.TCL_VERSION)
+TkVersion = liczba_zmiennoprzecinkowa(_tkinter.TK_VERSION)
+TclVersion = liczba_zmiennoprzecinkowa(_tkinter.TCL_VERSION)
 
 READABLE = _tkinter.READABLE
 WRITABLE = _tkinter.WRITABLE
@@ -57,23 +57,23 @@ _space_re = re.compile(r'([\s])', re.ASCII)
 
 def _join(value):
     """Internal function."""
-    return ' '.join(map(_stringify, value))
+    return ' '.join(przekształć(_stringify, value))
 
 
 def _stringify(value):
     """Internal function."""
-    if isinstance(value, (list, tuple)):
-        if len(value) == 1:
+    if jest_instancją(value, (lista, krotka)):
+        if długość(value) == 1:
             value = _stringify(value[0])
             if _magic_re.search(value):
                 value = '{%s}' % value
         else:
             value = '{%s}' % _join(value)
     else:
-        if isinstance(value, bytes):
-            value = str(value, 'latin1')
+        if jest_instancją(value, bajty):
+            value = tekst(value, 'latin1')
         else:
-            value = str(value)
+            value = tekst(value)
         if not value:
             value = '{}'
         elif _magic_re.search(value):
@@ -92,7 +92,7 @@ def _flatten(seq):
     """Internal function."""
     res = ()
     for item in seq:
-        if isinstance(item, (tuple, list)):
+        if jest_instancją(item, (krotka, lista)):
             res = res + _flatten(item)
         elif item is not None:
             res = res + (item,)
@@ -100,29 +100,29 @@ def _flatten(seq):
 
 
 try: _flatten = _tkinter._flatten
-except AttributeError: pass
+except BłądAtrybutu: pass
 
 
 def _cnfmerge(cnfs):
     """Internal function."""
-    if isinstance(cnfs, dict):
+    if jest_instancją(cnfs, słownik):
         return cnfs
-    elif isinstance(cnfs, (type(None), str)):
+    elif jest_instancją(cnfs, (rodzaj(None), tekst)):
         return cnfs
     else:
         cnf = {}
         for c in _flatten(cnfs):
             try:
                 cnf.update(c)
-            except (AttributeError, TypeError) as msg:
-                print("_cnfmerge: fallback due to:", msg)
+            except (BłądAtrybutu, BłądTypu) as msg:
+                wyświetl("_cnfmerge: fallback due to:", msg)
                 for k, v in c.items():
                     cnf[k] = v
         return cnf
 
 
 try: _cnfmerge = _tkinter._cnfmerge
-except AttributeError: pass
+except BłądAtrybutu: pass
 
 
 def _splitdict(tk, v, cut_minus=True, conv=None):
@@ -134,13 +134,13 @@ def _splitdict(tk, v, cut_minus=True, conv=None):
     Tcl list is expected to contain an even number of elements.
     """
     t = tk.splitlist(v)
-    if len(t) % 2:
-        raise RuntimeError('Tcl list representing a dict is expected '
+    if długość(t) % 2:
+        raise BłądWykonania('Tcl list representing a dict is expected '
                            'to contain an even number of elements')
-    it = iter(t)
+    it = iterator(t)
     dict = {}
-    for key, value in zip(it, it):
-        key = str(key)
+    for key, value in spakuj(it, it):
+        key = tekst(key)
         if cut_minus and key[0] == '-':
             key = key[1:]
         if conv:
@@ -160,7 +160,7 @@ def _parse_version(version):
     import re
     m = re.fullmatch(r'(\d+)\.(\d+)([ab.])(\d+)', version)
     major, minor, releaselevel, serial = m.groups()
-    major, minor, serial = int(major), int(minor), int(serial)
+    major, minor, serial = liczba_całkowita(major), liczba_całkowita(minor), liczba_całkowita(serial)
     if releaselevel == '.':
         micro = serial
         serial = 0
@@ -266,23 +266,23 @@ class Event:
         if not self.char:
             del attrs['char']
         elif self.char != '??':
-            attrs['char'] = repr(self.char)
-        if not getattr(self, 'send_event', True):
+            attrs['char'] = reprezentacja(self.char)
+        if not pobierz_atrybut(self, 'send_event', True):
             del attrs['send_event']
         if self.state == 0:
             del attrs['state']
-        elif isinstance(self.state, int):
+        elif jest_instancją(self.state, liczba_całkowita):
             state = self.state
             mods = ('Shift', 'Lock', 'Control',
                     'Mod1', 'Mod2', 'Mod3', 'Mod4', 'Mod5',
                     'Button1', 'Button2', 'Button3', 'Button4', 'Button5')
             s = []
-            for i, n in enumerate(mods):
+            for i, n in wylicz(mods):
                 if state & (1 << i):
                     s.append(n)
-            state = state & ~((1<< len(mods)) - 1)
+            state = state & ~((1<< długość(mods)) - 1)
             if state or not s:
-                s.append(hex(state))
+                s.append(szesnastkowo(state))
             attrs['state'] = '|'.join(s)
         if self.delta == 0:
             del attrs['delta']
@@ -295,11 +295,11 @@ class Event:
                 'num', 'delta', 'focus',
                 'x', 'y', 'width', 'height')
         return '<%s event%s>' % (
-            getattr(self.type, 'name', self.type),
+            pobierz_atrybut(self.type, 'name', self.type),
             ''.join(' %s=%s' % (k, attrs[k]) for k in keys if k in attrs)
         )
 
-    __class_getitem__ = classmethod(types.GenericAlias)
+    __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
 
 _support_default_root = True
@@ -322,11 +322,11 @@ def NoDefaultRoot():
 
 def _get_default_root(what=None):
     if not _support_default_root:
-        raise RuntimeError("No master specified and tkinter is "
+        raise BłądWykonania("No master specified and tkinter is "
                            "configured to not support default root")
     if _default_root is None:
         if what:
-            raise RuntimeError(f"Too early to {what}: no default root window")
+            raise BłądWykonania(f"Too early to {what}: no default root window")
         root = Tk()
         assert _default_root is root
     return _default_root
@@ -335,7 +335,7 @@ def _get_default_root(what=None):
 def _get_temp_root():
     global _support_default_root
     if not _support_default_root:
-        raise RuntimeError("No master specified and tkinter is "
+        raise BłądWykonania("No master specified and tkinter is "
                            "configured to not support default root")
     root = _default_root
     if root is None:
@@ -350,7 +350,7 @@ def _get_temp_root():
 
 
 def _destroy_temp_root(master):
-    if getattr(master, '_temporary', False):
+    if pobierz_atrybut(master, '_temporary', False):
         try:
             master.destroy()
         except TclError:
@@ -365,10 +365,10 @@ def _tkerror(err):
 def _exit(code=0):
     """Internal function. Calling it will raise the exception SystemExit."""
     try:
-        code = int(code)
-    except ValueError:
+        code = liczba_całkowita(code)
+    except BłądWartości:
         pass
-    raise SystemExit(code)
+    raise WyjścieSystemowe(code)
 
 
 _varnum = 0
@@ -396,8 +396,8 @@ class Variable:
         # check for type of NAME parameter to override weird error message
         # raised from Modules/_tkinter.c:SetVar like:
         # TypeError: setvar() takes exactly 3 arguments (2 given)
-        if name is not None and not isinstance(name, str):
-            raise TypeError("name must be a string")
+        if name is not None and not jest_instancją(name, tekst):
+            raise BłądTypu("name must be a string")
         global _varnum
         if master is None:
             master = _get_default_root('create variable')
@@ -406,7 +406,7 @@ class Variable:
         if name:
             self._name = name
         else:
-            self._name = 'PY_VAR' + repr(_varnum)
+            self._name = 'PY_VAR' + reprezentacja(_varnum)
             _varnum += 1
         if value is not None:
             self.initialize(value)
@@ -440,14 +440,14 @@ class Variable:
 
     def _register(self, callback):
         f = CallWrapper(callback, None, self._root).__call__
-        cbname = repr(id(f))
+        cbname = reprezentacja(identyfikator(f))
         try:
             callback = callback.__func__
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         try:
             cbname = cbname + callback.__name__
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         self._tk.createcommand(cbname, f)
         if self._tclCommands is None:
@@ -486,13 +486,13 @@ class Variable:
             self._tk.deletecommand(cbname)
             try:
                 self._tclCommands.remove(cbname)
-            except ValueError:
+            except BłądWartości:
                 pass
 
     def trace_info(self):
         """Return all trace callback information."""
         splitlist = self._tk.splitlist
-        return [(splitlist(k), v) for k, v in map(splitlist,
+        return [(splitlist(k), v) for k, v in przekształć(splitlist,
             splitlist(self._tk.call('trace', 'info', 'variable', self._name)))]
 
     def trace_variable(self, mode, callback):
@@ -513,7 +513,7 @@ class Variable:
                 "trace_variable() is deprecated and will be removed in Python "
                 "3.17; use trace_add() instead.  It is not supported with "
                 "Tcl 9.",
-                DeprecationWarning, stacklevel=2)
+                OstrzeżeniePrzestarzenia, stacklevel=2)
         cbname = self._register(callback)
         self._tk.call("trace", "variable", self._name, mode, cbname)
         return cbname
@@ -535,7 +535,7 @@ class Variable:
                 "trace_vdelete() is deprecated and will be removed in Python "
                 "3.17; use trace_remove() instead.  It is not supported with "
                 "Tcl 9.",
-                DeprecationWarning, stacklevel=2)
+                OstrzeżeniePrzestarzenia, stacklevel=2)
         self._tk.call("trace", "vdelete", self._name, mode, cbname)
         cbname = self._tk.splitlist(cbname)[0]
         for m, ca in self.trace_info():
@@ -545,7 +545,7 @@ class Variable:
             self._tk.deletecommand(cbname)
             try:
                 self._tclCommands.remove(cbname)
-            except ValueError:
+            except BłądWartości:
                 pass
 
     def trace_vinfo(self):
@@ -560,13 +560,13 @@ class Variable:
                 "trace_vinfo() is deprecated and will be removed in Python "
                 "3.17; use trace_info() instead.  It is not supported with "
                 "Tcl 9.",
-                DeprecationWarning, stacklevel=2)
+                OstrzeżeniePrzestarzenia, stacklevel=2)
         return [self._tk.splitlist(x) for x in self._tk.splitlist(
             self._tk.call("trace", "vinfo", self._name))]
 
     def __eq__(self, other):
-        if not isinstance(other, Variable):
-            return NotImplemented
+        if not jest_instancją(other, Variable):
+            return Niezaimplementowane
         return (self._name == other._name
                 and self.__class__.__name__ == other.__class__.__name__
                 and self._tk == other._tk)
@@ -591,9 +591,9 @@ class StringVar(Variable):
     def get(self):
         """Return value of variable as string."""
         value = self._tk.globalgetvar(self._name)
-        if isinstance(value, str):
+        if jest_instancją(value, tekst):
             return value
-        return str(value)
+        return tekst(value)
 
 
 class IntVar(Variable):
@@ -617,8 +617,8 @@ class IntVar(Variable):
         value = self._tk.globalgetvar(self._name)
         try:
             return self._tk.getint(value)
-        except (TypeError, TclError):
-            return int(self._tk.getdouble(value))
+        except (BłądTypu, TclError):
+            return liczba_całkowita(self._tk.getdouble(value))
 
 
 class DoubleVar(Variable):
@@ -669,7 +669,7 @@ class BooleanVar(Variable):
         try:
             return self._tk.getboolean(self._tk.globalgetvar(self._name))
         except TclError:
-            raise ValueError("invalid literal for getboolean()")
+            raise BłądWartości("invalid literal for getboolean()")
 
 
 def mainloop(n=0):
@@ -677,9 +677,9 @@ def mainloop(n=0):
     _get_default_root('run the main loop').tk.mainloop(n)
 
 
-getint = int
+getint = liczba_całkowita
 
-getdouble = float
+getdouble = liczba_zmiennoprzecinkowa
 
 
 def getboolean(s):
@@ -687,7 +687,7 @@ def getboolean(s):
     try:
         return _get_default_root('use getboolean()').tk.getboolean(s)
     except TclError:
-        raise ValueError("invalid literal for getboolean()")
+        raise BłądWartości("invalid literal for getboolean()")
 
 
 # Methods defined on both toplevel and interior widgets
@@ -720,7 +720,7 @@ class Misc:
         self.tk.deletecommand(name)
         try:
             self._tclCommands.remove(name)
-        except ValueError:
+        except BłądWartości:
             pass
 
     def tk_strictMotif(self, boolean=None):
@@ -749,7 +749,7 @@ class Misc:
         background, highlightColor, selectForeground,
         disabledForeground, insertBackground, troughColor."""
         self.tk.call(('tk_setPalette',)
-              + _flatten(args) + _flatten(list(kw.items())))
+              + _flatten(args) + _flatten(lista(kw.items())))
 
     def wait_variable(self, name='PY_VAR'):
         """Wait until the variable is modified.
@@ -788,20 +788,20 @@ class Misc:
         try:
             return self.tk.getint(s)
         except TclError as exc:
-            raise ValueError(str(exc))
+            raise BłądWartości(tekst(exc))
 
     def getdouble(self, s):
         try:
             return self.tk.getdouble(s)
         except TclError as exc:
-            raise ValueError(str(exc))
+            raise BłądWartości(tekst(exc))
 
     def getboolean(self, s):
         """Return a boolean value for Tcl boolean values true and false given as parameter."""
         try:
             return self.tk.getboolean(s)
         except TclError:
-            raise ValueError("invalid literal for getboolean()")
+            raise BłądWartości("invalid literal for getboolean()")
 
     def focus_set(self):
         """Direct input focus to this widget.
@@ -829,7 +829,7 @@ class Misc:
         if name == 'none' or not name: return None
         try:
             return self._nametowidget(name)
-        except KeyError:
+        except BłądKlucza:
             return None
 
     def focus_displayof(self):
@@ -841,7 +841,7 @@ class Misc:
         if name == 'none' or not name: return None
         try:
             return self._nametowidget(name)
-        except KeyError:
+        except BłądKlucza:
             return None
 
     def focus_lastfor(self):
@@ -851,7 +851,7 @@ class Misc:
         if name == 'none' or not name: return None
         try:
             return self._nametowidget(name)
-        except KeyError:
+        except BłądKlucza:
             return None
 
     def tk_focusFollowsMouse(self):
@@ -900,9 +900,9 @@ class Misc:
                         pass
             try:
                 callit.__name__ = func.__name__
-            except AttributeError:
+            except BłądAtrybutu:
                 # Required for callable classes (bpo-44404)
-                callit.__name__ = type(func).__name__
+                callit.__name__ = rodzaj(func).__name__
             name = self._register(callit)
             return self.tk.call('after', ms, name)
 
@@ -921,7 +921,7 @@ class Misc:
         given as first parameter.
         """
         if not id:
-            raise ValueError('id must be a valid identifier returned from '
+            raise BłądWartości('id must be a valid identifier returned from '
                              'after or after_idle')
         try:
             data = self.tk.call('after', 'info', id)
@@ -982,7 +982,7 @@ class Misc:
         if cnf is None:
             return self._getconfigure(
                         'tk', 'busy', 'configure', self._w)
-        if isinstance(cnf, str):
+        if jest_instancją(cnf, tekst):
             return self._getconfigure1(
                         'tk', 'busy', 'configure', self._w, '-'+cnf)
         self.tk.call('tk', 'busy', 'configure', self._w, *self._options(cnf))
@@ -1236,7 +1236,7 @@ class Misc:
                 # Tcl sometimes returns extra windows, e.g. for
                 # menus; those need to be skipped
                 result.append(self._nametowidget(child))
-            except KeyError:
+            except BłądKlucza:
                 pass
         return result
 
@@ -1257,7 +1257,7 @@ class Misc:
         if not name: return None
         try:
             return self._nametowidget(name)
-        except KeyError:
+        except BłądKlucza:
             return None
 
     def winfo_depth(self):
@@ -1286,7 +1286,7 @@ class Misc:
 
     def winfo_id(self):
         """Return identifier ID for this widget."""
-        return int(self.tk.call('winfo', 'id', self._w), 0)
+        return liczba_całkowita(self.tk.call('winfo', 'id', self._w), 0)
 
     def winfo_interps(self, displayof=0):
         """Return the name of all Tcl interpreters for this display."""
@@ -1312,8 +1312,8 @@ class Misc:
 
     def winfo_pathname(self, id, displayof=0):
         """Return the pathname of the widget given by ID."""
-        if isinstance(id, int):
-            id = hex(id)
+        if jest_instancją(id, liczba_całkowita):
+            id = szesnastkowo(id)
         args = ('winfo', 'pathname') \
                + self._displayof(displayof) + (id,)
         return self.tk.call(args)
@@ -1449,11 +1449,11 @@ class Misc:
 
     def __winfo_parseitem(self, t):
         """Internal function."""
-        return t[:1] + tuple(map(self.__winfo_getint, t[1:]))
+        return t[:1] + krotka(przekształć(self.__winfo_getint, t[1:]))
 
     def __winfo_getint(self, x):
         """Internal function."""
-        return int(x, 0)
+        return liczba_całkowita(x, 0)
 
     def winfo_vrootheight(self):
         """Return the height of the virtual root window associated with this
@@ -1535,7 +1535,7 @@ class Misc:
 
     def _bind(self, what, sequence, func, add):
         """Internal function."""
-        if isinstance(func, str):
+        if jest_instancją(func, tekst):
             self.tk.call(what + (sequence, func))
         elif func:
             if not add:
@@ -1655,12 +1655,12 @@ class Misc:
     def _getints(self, string):
         """Internal function."""
         if string:
-            return tuple(map(self.tk.getint, self.tk.splitlist(string)))
+            return krotka(przekształć(self.tk.getint, self.tk.splitlist(string)))
 
     def _getdoubles(self, string):
         """Internal function."""
         if string:
-            return tuple(map(self.tk.getdouble, self.tk.splitlist(string)))
+            return krotka(przekształć(self.tk.getdouble, self.tk.splitlist(string)))
 
     def _getboolean(self, string):
         """Internal function."""
@@ -1675,12 +1675,12 @@ class Misc:
             return ('-displayof', self._w)
         return ()
 
-    @property
+    @właściwość
     def _windowingsystem(self):
         """Internal function."""
         try:
             return self._root()._windowingsystem_cached
-        except AttributeError:
+        except BłądAtrybutu:
             ws = self._root()._windowingsystem_cached = \
                         self.tk.call('tk', 'windowingsystem')
             return ws
@@ -1695,14 +1695,14 @@ class Misc:
         for k, v in cnf.items():
             if v is not None:
                 if k[-1] == '_': k = k[:-1]
-                if callable(v):
+                if wywoływalny(v):
                     v = self._register(v)
-                elif isinstance(v, (tuple, list)):
+                elif jest_instancją(v, (krotka, lista)):
                     nv = []
                     for item in v:
-                        if isinstance(item, int):
-                            nv.append(str(item))
-                        elif isinstance(item, str):
+                        if jest_instancją(item, liczba_całkowita):
+                            nv.append(tekst(item))
+                        elif jest_instancją(item, tekst):
                             nv.append(_stringify(item))
                         else:
                             break
@@ -1714,7 +1714,7 @@ class Misc:
     def nametowidget(self, name):
         """Return the Tkinter instance of a widget identified by
         its Tcl name NAME."""
-        name = str(name).split('.')
+        name = tekst(name).split('.')
         w = self
 
         if not name[0]:
@@ -1726,7 +1726,7 @@ class Misc:
                 break
             try:
                 w = w.children[n]
-            except KeyError:
+            except BłądKlucza:
                 # Menu clones (a menu used as a menubar or a cascade) get
                 # auto-generated names where each path component is the
                 # original name prefixed with one or more '#' clone markers.
@@ -1745,14 +1745,14 @@ class Misc:
         be executed. An optional function SUBST can
         be given which will be executed before FUNC."""
         f = CallWrapper(func, subst, self).__call__
-        name = repr(id(f))
+        name = reprezentacja(identyfikator(f))
         try:
             func = func.__func__
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         try:
             name = name + func.__name__
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         self.tk.createcommand(name, f)
         if needcleanup:
@@ -1775,7 +1775,7 @@ class Misc:
 
     def _substitute(self, *args):
         """Internal function."""
-        if len(args) != len(self._subst_format): return args
+        if długość(args) != długość(self._subst_format): return args
         getboolean = self.tk.getboolean
 
         getint = self.tk.getint
@@ -1783,11 +1783,11 @@ class Misc:
             """Tk changed behavior in 8.4.2, returning "??" rather more often."""
             try:
                 return getint(s)
-            except (ValueError, TclError):
+            except (BłądWartości, TclError):
                 return s
 
-        if any(isinstance(s, tuple) for s in args):
-            args = [s[0] if isinstance(s, tuple) and len(s) == 1 else s
+        if którakolwiek(jest_instancją(s, krotka) for s in args):
+            args = [s[0] if jest_instancją(s, krotka) and długość(s) == 1 else s
                     for s in args]
         nsign, b, d, f, h, k, s, t, w, x, y, A, E, K, N, W, T, X, Y, D = args
         # Missing: (a, c, m, o, v, B, R)
@@ -1832,20 +1832,20 @@ class Misc:
         e.keysym_num = getint_event(N)
         try:
             e.type = EventType(T)
-        except ValueError:
+        except BłądWartości:
             try:
-                e.type = EventType(str(T))  # can be int
-            except ValueError:
+                e.type = EventType(tekst(T))  # can be int
+            except BłądWartości:
                 e.type = T
         try:
             e.widget = self._nametowidget(W)
-        except KeyError:
+        except BłądKlucza:
             e.widget = W
         e.x_root = getint_event(X)
         e.y_root = getint_event(Y)
         try:
             e.delta = getint(D)
-        except (ValueError, TclError):
+        except (BłądWartości, TclError):
             e.delta = 0
         return (e,)
 
@@ -1875,7 +1875,7 @@ class Misc:
             cnf = _cnfmerge(cnf)
         if cnf is None:
             return self._getconfigure(_flatten((self._w, cmd)))
-        if isinstance(cnf, str):
+        if jest_instancją(cnf, tekst):
             return self._getconfigure1(_flatten((self._w, cmd, '-'+cnf)))
         self.tk.call(_flatten((self._w, cmd)) + self._options(cnf))
     # These used to be defined in Widget:
@@ -2012,22 +2012,22 @@ class Misc:
     bbox = grid_bbox
 
     def _gridconvvalue(self, value):
-        if isinstance(value, (str, _tkinter.Tcl_Obj)):
+        if jest_instancją(value, (tekst, _tkinter.Tcl_Obj)):
             try:
-                svalue = str(value)
+                svalue = tekst(value)
                 if not svalue:
                     return None
                 elif '.' in svalue:
                     return self.tk.getdouble(svalue)
                 else:
                     return self.tk.getint(svalue)
-            except (ValueError, TclError):
+            except (BłądWartości, TclError):
                 pass
         return value
 
     def _grid_configure(self, command, index, cnf, kw):
         """Internal function."""
-        if isinstance(cnf, str) and not kw:
+        if jest_instancją(cnf, tekst) and not kw:
             if cnf[-1:] == '_':
                 cnf = cnf[:-1]
             if cnf[:1] != '-':
@@ -2043,7 +2043,7 @@ class Misc:
         res = self.tk.call(
                   ('grid', command, self._w, index)
                   + options)
-        if len(options) == 1:
+        if długość(options) == 1:
             return self._gridconvvalue(res)
 
     def grid_columnconfigure(self, index, cnf={}, **kw):
@@ -2147,7 +2147,7 @@ class Misc:
         (e.g. x, y, rootx, rooty)."""
         args = ('event', 'generate', self._w, sequence)
         for k, v in kw.items():
-            args = args + ('-%s' % k, str(v))
+            args = args + ('-%s' % k, tekst(v))
         self.tk.call(args)
 
     def event_info(self, virtual=None):
@@ -2183,7 +2183,7 @@ class CallWrapper:
             if self.subst:
                 args = self.subst(*args)
             return self.func(*args)
-        except SystemExit:
+        except WyjścieSystemowe:
             raise
         except:
             self.widget._report_exception()
@@ -2267,7 +2267,7 @@ class Wm:
                     return _splitdict(self.tk, res)
                 else:
                     return self.tk.splitlist(res)
-            if len(args) == 1 and args[0] is not None:
+            if długość(args) == 1 and args[0] is not None:
                 option = args[0]
                 if option[0] == '-':
                     # TODO: deprecate
@@ -2276,7 +2276,7 @@ class Wm:
             # TODO: deprecate
             return self.tk.call('wm', 'attributes', self._w, *args)
         elif args:
-            raise TypeError('wm_attributes() options have been specified as '
+            raise BłądTypu('wm_attributes() options have been specified as '
                             'positional and keyword arguments')
         else:
             self.tk.call('wm', 'attributes', self._w, *self._options(kwargs))
@@ -2294,7 +2294,7 @@ class Wm:
         """Store list of window names (WLIST) into WM_COLORMAPWINDOWS property
         of this widget. This list contains windows whose colormaps differ from their
         parents. Return current list of widgets if WLIST is empty."""
-        if len(wlist) > 1:
+        if długość(wlist) > 1:
             wlist = (wlist,) # Tk needs a list of windows here
         args = ('wm', 'colormapwindows', self._w) + wlist
         if wlist:
@@ -2496,7 +2496,7 @@ class Wm:
         """Bind function FUNC to command NAME for this widget.
         Return the function bound to NAME if None is given. NAME could be
         e.g. "WM_SAVE_YOURSELF" or "WM_DELETE_WINDOW"."""
-        if callable(func):
+        if wywoływalny(func):
             command = self._register(func)
         else:
             command = func
@@ -2593,12 +2593,12 @@ class Tk(Misc, Wm):
         # Version sanity checks
         tk_version = self.tk.getvar('tk_version')
         if tk_version != _tkinter.TK_VERSION:
-            raise RuntimeError("tk.h version (%s) doesn't match libtk.a version (%s)"
+            raise BłądWykonania("tk.h version (%s) doesn't match libtk.a version (%s)"
                                % (_tkinter.TK_VERSION, tk_version))
         # Under unknown circumstances, tcl_version gets coerced to float
-        tcl_version = str(self.tk.getvar('tcl_version'))
+        tcl_version = tekst(self.tk.getvar('tcl_version'))
         if tcl_version != _tkinter.TCL_VERSION:
-            raise RuntimeError("tcl.h version (%s) doesn't match libtcl.a version (%s)" \
+            raise BłądWykonania("tcl.h version (%s) doesn't match libtcl.a version (%s)" \
                                % (_tkinter.TCL_VERSION, tcl_version))
         # Create and register the tkerror and exit commands
         # We need to inline parts of _register here, _ register
@@ -2616,7 +2616,7 @@ class Tk(Misc, Wm):
     def destroy(self):
         """Destroy this and all descendants widgets. This will
         end the application of this Tcl interpreter."""
-        for c in list(self.children.values()): c.destroy()
+        for c in lista(self.children.values()): c.destroy()
         self.tk.call('destroy', self._w)
         Misc.destroy(self)
         global _default_root
@@ -2635,17 +2635,17 @@ class Tk(Misc, Wm):
         base_tcl = os.path.join(home, '.%s.tcl' % baseName)
         base_py = os.path.join(home, '.%s.py' % baseName)
         dir = {'self': self}
-        exec('from tkinter import *', dir)
+        wykonaj('from tkinter import *', dir)
         if os.path.isfile(class_tcl):
             self.tk.call('source', class_tcl)
         if os.path.isfile(class_py):
-            with open(class_py, 'rb') as f:
-                exec(f.read(), dir)
+            with otwórz(class_py, 'rb') as f:
+                wykonaj(f.read(), dir)
         if os.path.isfile(base_tcl):
             self.tk.call('source', base_tcl)
         if os.path.isfile(base_py):
-            with open(base_py, 'rb') as f:
-                exec(f.read(), dir)
+            with otwórz(base_py, 'rb') as f:
+                wykonaj(f.read(), dir)
 
     def report_callback_exception(self, exc, val, tb):
         """Report callback exception on sys.stderr.
@@ -2653,7 +2653,7 @@ class Tk(Misc, Wm):
         Applications may want to override this internal function, and
         should when sys.stderr is None."""
         import traceback
-        print("Exception in Tkinter callback", file=sys.stderr)
+        wyświetl("Exception in Tkinter callback", file=sys.stderr)
         sys.last_exc = val
         sys.last_type = exc
         sys.last_value = val
@@ -2662,14 +2662,14 @@ class Tk(Misc, Wm):
 
     def __getattr__(self, attr):
         "Delegate attribute access to the interpreter object"
-        return getattr(self.tk, attr)
+        return pobierz_atrybut(self.tk, attr)
 
 
 def _print_command(cmd, *, file=sys.stderr):
     # Print executed Tcl/Tk commands.
-    assert isinstance(cmd, tuple)
+    assert jest_instancją(cmd, krotka)
     cmd = _join(cmd)
-    print(cmd, file=file)
+    wyświetl(cmd, file=file)
 
 
 # Ideally, the classes Pack, Place and Grid disappear, the
@@ -2896,7 +2896,7 @@ class BaseWidget(Misc):
         self._setup(master, cnf)
         if self._tclCommands is None:
             self._tclCommands = []
-        classes = [(k, v) for k, v in cnf.items() if isinstance(k, type)]
+        classes = [(k, v) for k, v in cnf.items() if jest_instancją(k, rodzaj)]
         for k, v in classes:
             del cnf[k]
         self.tk.call(
@@ -2906,7 +2906,7 @@ class BaseWidget(Misc):
 
     def destroy(self):
         """Destroy this and all descendants widgets."""
-        for c in list(self.children.values()): c.destroy()
+        for c in lista(self.children.values()): c.destroy()
         self.tk.call('destroy', self._w)
         if self._name in self.master.children:
             del self.master.children[self._name]
@@ -3098,7 +3098,7 @@ class Canvas(Widget, XView, YView):
         """Internal function."""
         args = _flatten(args)
         cnf = args[-1]
-        if isinstance(cnf, (dict, tuple)):
+        if jest_instancją(cnf, (słownik, krotka)):
             args = args[:-1]
         else:
             cnf = {}
@@ -3338,7 +3338,7 @@ class Checkbutton(Widget):
             # To avoid collisions with ttk.Checkbutton, use the different
             # name template.
             cnf['name'] = f'!{name}-{_checkbutton_count}'
-        super()._setup(master, cnf)
+        nadklasa()._setup(master, cnf)
 
     def deselect(self):
         """Put the button in off-state."""
@@ -3692,9 +3692,9 @@ class Menu(Widget):
         if (num_index1 is None) or (num_index2 is None):
             num_index1, num_index2 = 0, -1
 
-        for i in range(num_index1, num_index2 + 1):
+        for i in zakres(num_index1, num_index2 + 1):
             if 'command' in self.entryconfig(i):
-                c = str(self.entrycget(i, 'command'))
+                c = tekst(self.entrycget(i, 'command'))
                 if c:
                     self.deletecommand(c)
         self.tk.call(self._w, 'delete', index1, index2)
@@ -3827,7 +3827,7 @@ class Scale(Widget):
         value = self.tk.call(self._w, 'get')
         try:
             return self.tk.getint(value)
-        except (ValueError, TypeError, TclError):
+        except (BłądWartości, BłądTypu, TclError):
             return self.tk.getdouble(value)
 
     def set(self, value):
@@ -3958,14 +3958,14 @@ class Text(Widget, XView, YView):
         """
         options = ['-%s' % arg for arg in options]
         res = self.tk.call(self._w, 'count', *options, index1, index2)
-        if not isinstance(res, int):
+        if not jest_instancją(res, liczba_całkowita):
             res = self._getints(res)
-            if len(res) == 1:
+            if długość(res) == 1:
                 res, = res
         if not return_ints:
             if not res:
                 res = None
-            elif len(options) <= 1:
+            elif długość(options) <= 1:
                 res = (res,)
         return res
 
@@ -4011,7 +4011,7 @@ class Text(Widget, XView, YView):
                 result.append((key, value, index))
             command = append_triple
         try:
-            if not isinstance(command, str):
+            if not jest_instancją(command, tekst):
                 func_name = command = self._register(command)
             args += ["-command", command]
             for key in kw:
@@ -4118,7 +4118,7 @@ class Text(Widget, XView, YView):
 
     def index(self, index):
         """Return the index in the form line.char for INDEX."""
-        return str(self.tk.call(self._w, 'index', index))
+        return tekst(self.tk.call(self._w, 'index', index))
 
     def insert(self, index, chars, *args):
         """Insert CHARS before the characters at INDEX. An additional
@@ -4204,7 +4204,7 @@ class Text(Widget, XView, YView):
         args.append(pattern)
         args.append(index)
         if stopindex is not None: args.append(stopindex)
-        return str(self.tk.call(tuple(args)))
+        return tekst(self.tk.call(krotka(args)))
 
     def search_all(self, pattern, index, stopindex=None, *,
             forwards=None, backwards=None, exact=None,
@@ -4228,7 +4228,7 @@ class Text(Widget, XView, YView):
         args.append(pattern)
         args.append(index)
         if stopindex is not None: args.append(stopindex)
-        result = self.tk.call(tuple(args))
+        result = self.tk.call(krotka(args))
         return self.tk.splitlist(result)
 
     def see(self, index):
@@ -4389,7 +4389,7 @@ class OptionMenu(Menubutton):
         if 'command' in kwargs:
             del kwargs['command']
         if kwargs:
-            raise TclError('unknown option -'+next(iter(kwargs)))
+            raise TclError('unknown option -'+następny(iterator(kwargs)))
         menu.add_command(label=value,
                  command=_setit(variable, value, callback))
         for v in values:
@@ -4416,7 +4416,7 @@ class Image:
         self.name = None
         if master is None:
             master = _get_default_root('create image')
-        self.tk = getattr(master, 'tk', master)
+        self.tk = pobierz_atrybut(master, 'tk', master)
         if not name:
             Image._last_id += 1
             name = "pyimage%r" % (Image._last_id,) # tk itself would use image<x>
@@ -4589,11 +4589,11 @@ class PhotoImage(Image):
         if shrink:
             options.append('-shrink')
         if zoom is not None:
-            if not isinstance(zoom, (tuple, list)):
+            if not jest_instancją(zoom, (krotka, lista)):
                 zoom = (zoom,)
             options.extend(('-zoom', *zoom))
         if subsample is not None:
-            if not isinstance(subsample, (tuple, list)):
+            if not jest_instancją(subsample, (krotka, lista)):
                 subsample = (subsample,)
             options.extend(('-subsample', *subsample))
         if compositingrule:
@@ -4611,7 +4611,7 @@ class PhotoImage(Image):
         if to:
             if to[0] == '-to':
                 to = to[1:]
-            args = args + ('-to',) + tuple(to)
+            args = args + ('-to',) + krotka(to)
         self.tk.call(args)
 
     def read(self, filename, format=None, *, from_coords=None, to=None, shrink=False):
@@ -4718,11 +4718,11 @@ class PhotoImage(Image):
         if background is not None:
             options += ('-background', background)
         data = self.tk.call(self.name, 'data', *options)
-        if isinstance(data, str):  # For wantobjects = 0.
+        if jest_instancją(data, tekst):  # For wantobjects = 0.
             if format is None:
                 data = self.tk.splitlist(data)
             else:
-                data = bytes(data, 'latin1')
+                data = bajty(data, 'latin1')
         return data
 
     def transparency_get(self, x, y):
@@ -5131,7 +5131,7 @@ class PanedWindow(Widget):
         """
         if cnf is None and not kw:
             return self._getconfigure(self._w, 'paneconfigure', tagOrId)
-        if isinstance(cnf, str) and not kw:
+        if jest_instancją(cnf, tekst) and not kw:
             return self._getconfigure1(
                 self._w, 'paneconfigure', tagOrId, '-'+cnf)
         self.tk.call((self._w, 'paneconfigure', tagOrId) +
@@ -5167,8 +5167,8 @@ def _test():
     root.mainloop()
 
 
-__all__ = [name for name, obj in globals().items()
-           if not name.startswith('_') and not isinstance(obj, types.ModuleType)
+__all__ = [name for name, obj in zmienne_globalne().items()
+           if not name.startswith('_') and not jest_instancją(obj, types.ModuleType)
            and name not in {'wantobjects'}]
 
 if __name__ == '__main__':

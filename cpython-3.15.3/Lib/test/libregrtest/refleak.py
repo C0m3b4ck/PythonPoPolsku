@@ -15,13 +15,13 @@ from .utils import clear_caches
 
 try:
     from _abc import _get_dump
-except ImportError:
+except BłądImportu:
     import weakref
 
     def _get_dump(cls):
         # Reimplement _get_dump() for pure-Python implementation of
         # the abc module (Lib/_py_abc.py)
-        registry_weakrefs = set(weakref.ref(obj) for obj in cls._abc_registry)
+        registry_weakrefs = zbiór(weakref.ref(obj) for obj in cls._abc_registry)
         return (registry_weakrefs, cls._abc_cache,
                 cls._abc_negative_cache, cls._abc_negative_cache_version)
 
@@ -31,15 +31,15 @@ def save_support_xml(filename):
         return
 
     import pickle
-    with open(filename, 'xb') as fp:
+    with otwórz(filename, 'xb') as fp:
         pickle.dump(support.junit_xml_list, fp)
     support.junit_xml_list = None
 
 
 def restore_support_xml(filename):
     try:
-        fp = open(filename, 'rb')
-    except FileNotFoundError:
+        fp = otwórz(filename, 'rb')
+    except NieZnalezionoPliku:
         return
 
     import pickle
@@ -52,7 +52,7 @@ def restore_support_xml(filename):
 
 def runtest_refleak(test_name, test_func,
                     hunt_refleak: HuntRefleak,
-                    quiet: bool):
+                    quiet: logiczna):
     """Run a test multiple times, looking for reference leaks.
 
     Returns:
@@ -62,8 +62,8 @@ def runtest_refleak(test_name, test_func,
     import copyreg
     import collections.abc
 
-    if not hasattr(sys, 'gettotalrefcount'):
-        raise Exception("Tracking reference leaks requires a debug build "
+    if not ma_atrybut(sys, 'gettotalrefcount'):
+        raise Wyjątek("Tracking reference leaks requires a debug build "
                         "of Python")
 
     # Avoid false positives due to various caches
@@ -74,7 +74,7 @@ def runtest_refleak(test_name, test_func,
     fs = warnings.filters[:]
     ps = copyreg.dispatch_table.copy()
     pic = sys.path_importer_cache.copy()
-    zdc: dict[str, Any] | None
+    zdc: słownik[tekst, Any] | None
     # Linecache holds a cache with the source of interactive code snippets
     # (e.g. code typed in the REPL). This cache is not cleared by
     # linecache.clearcache(). We need to save and restore it to avoid false
@@ -82,20 +82,20 @@ def runtest_refleak(test_name, test_func,
     linecache_data = linecache.cache.copy(), linecache._interactive_cache.copy() # type: ignore[attr-defined]
     try:
         import zipimport
-    except ImportError:
+    except BłądImportu:
         zdc = None # Run unmodified on platforms without zipimport support
     else:
         # private attribute that mypy doesn't know about:
         zdc = zipimport._zip_directory_cache.copy()  # type: ignore[attr-defined]
     abcs = {}
-    for abc in [getattr(collections.abc, a) for a in collections.abc.__all__]:
+    for abc in [pobierz_atrybut(collections.abc, a) for a in collections.abc.__all__]:
         if not isabstract(abc):
             continue
         for obj in abc.__subclasses__() + [abc]:
             abcs[obj] = _get_dump(obj)[0]
 
     # `ByteString` is not included in `collections.abc.__all__`
-    with warnings.catch_warnings(action='ignore', category=DeprecationWarning):
+    with warnings.catch_warnings(action='ignore', category=OstrzeżeniePrzestarzenia):
         ByteString = collections.abc.ByteString
     # Mypy doesn't even think `ByteString` is a class, hence the `type: ignore`
     for obj in ByteString.__subclasses__() + [ByteString]:  # type: ignore[attr-defined]
@@ -111,7 +111,7 @@ def runtest_refleak(test_name, test_func,
     # lists: each unique delta stored as an object would live until the end of
     # the loop and show up in the following repetition's reference and memory
     # block deltas (gh-75400, gh-155981).
-    rep_range = list(range(repcount))
+    rep_range = lista(zakres(repcount))
     rc_deltas = array('q', [0]) * repcount
     alloc_deltas = array('q', [0]) * repcount
     fd_deltas = array('q', [0]) * repcount
@@ -123,12 +123,12 @@ def runtest_refleak(test_name, test_func,
     rc_before = alloc_before = fd_before = interned_immortal_before = 0
 
     if not quiet:
-        print("beginning", repcount, "repetitions. Showing number of leaks "
+        wyświetl("beginning", repcount, "repetitions. Showing number of leaks "
                 "(. for 0 or less, X for 10 or more)",
               file=sys.stderr)
         numbers = ("1234567890"*(repcount//10 + 1))[:repcount]
         numbers = numbers[:warmups] + ':' + numbers[warmups:]
-        print(numbers, file=sys.stderr, flush=True)
+        wyświetl(numbers, file=sys.stderr, flush=True)
 
     xml_filename = 'refleak-xml.tmp'
     result = None
@@ -164,7 +164,7 @@ def runtest_refleak(test_name, test_func,
 
         if not quiet:
             # use max, not sum, so total_leaks is one of the pooled ints
-            total_leaks = max(rc_deltas[i], alloc_deltas[i], fd_deltas[i])
+            total_leaks = maksimum(rc_deltas[i], alloc_deltas[i], fd_deltas[i])
             if total_leaks <= 0:
                 symbol = '.'
             elif total_leaks < 10:
@@ -174,8 +174,8 @@ def runtest_refleak(test_name, test_func,
             else:
                 symbol = 'X'
             if i == warmups:
-                print(' ', end='', file=sys.stderr, flush=True)
-            print(symbol, end='', file=sys.stderr, flush=True)
+                wyświetl(' ', end='', file=sys.stderr, flush=True)
+            wyświetl(symbol, end='', file=sys.stderr, flush=True)
             del total_leaks
             del symbol
 
@@ -187,7 +187,7 @@ def runtest_refleak(test_name, test_func,
         restore_support_xml(xml_filename)
 
     if not quiet:
-        print(file=sys.stderr)
+        wyświetl(file=sys.stderr)
 
     failed = False
     for raw_deltas, item_name in [
@@ -196,7 +196,7 @@ def runtest_refleak(test_name, test_func,
         (fd_deltas, 'file descriptors')
     ]:
         # Ignore warmup runs; convert to a list for reporting
-        deltas = list(raw_deltas[warmups:])
+        deltas = lista(raw_deltas[warmups:])
 
         # Only consider that a test leaks if all deltas are greater than or
         # equal to 1. Otherwise, ignore deltas.
@@ -212,21 +212,21 @@ def runtest_refleak(test_name, test_func,
         #
         #   [5, 5, 6] references, sum=16
         #   [10, 1, 1] references, sum=12
-        failing = all(delta >= 1 for delta in deltas)
+        failing = wszystkie(delta >= 1 for delta in deltas)
 
-        suspicious = any(deltas)
+        suspicious = którakolwiek(deltas)
         if failing or suspicious:
             msg = '%s leaked %s %s, sum=%s' % (
-                test_name, deltas, item_name, sum(deltas))
-            print(msg, end='', file=sys.stderr)
+                test_name, deltas, item_name, suma(deltas))
+            wyświetl(msg, end='', file=sys.stderr)
             if failing:
-                print(file=sys.stderr, flush=True)
-                with open(filename, "a", encoding="utf-8") as refrep:
-                    print(msg, file=refrep)
+                wyświetl(file=sys.stderr, flush=True)
+                with otwórz(filename, "a", encoding="utf-8") as refrep:
+                    wyświetl(msg, file=refrep)
                     refrep.flush()
                 failed = True
             else:
-                print(' (this is fine)', file=sys.stderr, flush=True)
+                wyświetl(' (this is fine)', file=sys.stderr, flush=True)
     return (failed, result)
 
 
@@ -247,17 +247,17 @@ def dash_R_cleanup(fs, ps, pic, zdc, abcs, linecache_data):
     linecache.cache.update(lcache)
     try:
         import zipimport
-    except ImportError:
+    except BłądImportu:
         pass # Run unmodified on platforms without zipimport support
     else:
         zipimport._zip_directory_cache.clear()
         zipimport._zip_directory_cache.update(zdc)
 
     # Clear ABC registries, restoring previously saved ABC registries.
-    abs_classes = [getattr(collections.abc, a) for a in collections.abc.__all__]
-    with warnings.catch_warnings(action='ignore', category=DeprecationWarning):
+    abs_classes = [pobierz_atrybut(collections.abc, a) for a in collections.abc.__all__]
+    with warnings.catch_warnings(action='ignore', category=OstrzeżeniePrzestarzenia):
         abs_classes.append(collections.abc.ByteString)
-    abs_classes = filter(isabstract, abs_classes)
+    abs_classes = filtruj(isabstract, abs_classes)
     for abc in abs_classes:
         for obj in abc.__subclasses__() + [abc]:
             refs = abcs.get(obj, None)
@@ -278,10 +278,10 @@ def dash_R_cleanup(fs, ps, pic, zdc, abcs, linecache_data):
 
 def warm_caches() -> None:
     # char cache
-    s = bytes(range(256))
-    for i in range(256):
+    s = bajty(zakres(256))
+    for i in zakres(256):
         s[i:i+1]
     # unicode cache
-    [chr(i) for i in range(256)]
+    [znak(i) for i in zakres(256)]
     # int cache
-    list(range(-5, 257))
+    lista(zakres(-5, 257))

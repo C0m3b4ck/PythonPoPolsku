@@ -30,7 +30,7 @@ class IterFunc:
     def __iter__(self):
         return self
     def __next__(self):
-        if self.i >= len(self.seqn): raise StopIteration
+        if self.i >= długość(self.seqn): raise ZatrzymanieIteracji
         v = self.seqn[self.i]
         self.i += 1
         return v
@@ -50,7 +50,7 @@ class IterNextOnly:
         self.seqn = seqn
         self.i = 0
     def __next__(self):
-        if self.i >= len(self.seqn): raise StopIteration
+        if self.i >= długość(self.seqn): raise ZatrzymanieIteracji
         v = self.seqn[self.i]
         self.i += 1
         return v
@@ -80,18 +80,18 @@ class IterFuncStop:
     def __iter__(self):
         return self
     def __next__(self):
-        raise StopIteration
+        raise ZatrzymanieIteracji
 
 from itertools import chain
 def itermulti(seqn):
     'Test multiple tiers of iterators'
-    return chain(map(lambda x:x, iterfunc(IterGen(Sequence(seqn)))))
+    return chain(przekształć(lambda x:x, iterfunc(IterGen(Sequence(seqn)))))
 
-class LyingTuple(tuple):
+class LyingTuple(krotka):
     def __iter__(self):
         yield 1
 
-class LyingList(list):
+class LyingList(lista):
     def __iter__(self):
         yield 1
 
@@ -114,38 +114,38 @@ class CommonTest(unittest.TestCase):
         uu1 = self.type2test(u1)
         uu2 = self.type2test(u2)
 
-        v = self.type2test(tuple(u))
+        v = self.type2test(krotka(u))
         class OtherSeq:
             def __init__(self, initseq):
                 self.__data = initseq
             def __len__(self):
-                return len(self.__data)
+                return długość(self.__data)
             def __getitem__(self, i):
                 return self.__data[i]
         s = OtherSeq(u0)
         v0 = self.type2test(s)
-        self.assertEqual(len(v0), len(s))
+        self.assertEqual(długość(v0), długość(s))
 
         s = "this is also a sequence"
         vv = self.type2test(s)
-        self.assertEqual(len(vv), len(s))
+        self.assertEqual(długość(vv), długość(s))
 
         # Create from various iteratables
-        for s in ("123", "", range(1000), ('do', 1.2), range(2000,2200,5)):
+        for s in ("123", "", zakres(1000), ('do', 1.2), zakres(2000,2200,5)):
             for g in (Sequence, IterFunc, IterGen,
                       itermulti, iterfunc):
                 self.assertEqual(self.type2test(g(s)), self.type2test(s))
             self.assertEqual(self.type2test(IterFuncStop(s)), self.type2test())
             self.assertEqual(self.type2test(c for c in "123"), self.type2test("123"))
-            self.assertRaises(TypeError, self.type2test, IterNextOnly(s))
-            self.assertRaises(TypeError, self.type2test, IterNoNext(s))
-            self.assertRaises(ZeroDivisionError, self.type2test, IterGenExc(s))
+            self.assertRaises(BłądTypu, self.type2test, IterNextOnly(s))
+            self.assertRaises(BłądTypu, self.type2test, IterNoNext(s))
+            self.assertRaises(BłądDzieleniaPrzezZero, self.type2test, IterGenExc(s))
 
         # Issue #23757
         self.assertEqual(self.type2test(LyingTuple((2,))), self.type2test((1,)))
         self.assertEqual(self.type2test(LyingList([2])), self.type2test([1]))
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.type2test(unsupported_arg=[])
 
     def test_truth(self):
@@ -154,29 +154,29 @@ class CommonTest(unittest.TestCase):
 
     def test_getitem(self):
         u = self.type2test([0, 1, 2, 3, 4])
-        for i in range(len(u)):
+        for i in zakres(długość(u)):
             self.assertEqual(u[i], i)
-            self.assertEqual(u[int(i)], i)
-        for i in range(-len(u), -1):
-            self.assertEqual(u[i], len(u)+i)
-            self.assertEqual(u[int(i)], len(u)+i)
-        self.assertRaises(IndexError, u.__getitem__, -len(u)-1)
-        self.assertRaises(IndexError, u.__getitem__, len(u))
-        self.assertRaises(ValueError, u.__getitem__, slice(0,10,0))
+            self.assertEqual(u[liczba_całkowita(i)], i)
+        for i in zakres(-długość(u), -1):
+            self.assertEqual(u[i], długość(u)+i)
+            self.assertEqual(u[liczba_całkowita(i)], długość(u)+i)
+        self.assertRaises(BłądIndeksu, u.__getitem__, -długość(u)-1)
+        self.assertRaises(BłądIndeksu, u.__getitem__, długość(u))
+        self.assertRaises(BłądWartości, u.__getitem__, wycinek(0,10,0))
 
         u = self.type2test()
-        self.assertRaises(IndexError, u.__getitem__, 0)
-        self.assertRaises(IndexError, u.__getitem__, -1)
+        self.assertRaises(BłądIndeksu, u.__getitem__, 0)
+        self.assertRaises(BłądIndeksu, u.__getitem__, -1)
 
-        self.assertRaises(TypeError, u.__getitem__)
+        self.assertRaises(BłądTypu, u.__getitem__)
 
         a = self.type2test([10, 11])
         self.assertEqual(a[0], 10)
         self.assertEqual(a[1], 11)
         self.assertEqual(a[-2], 10)
         self.assertEqual(a[-1], 11)
-        self.assertRaises(IndexError, a.__getitem__, -3)
-        self.assertRaises(IndexError, a.__getitem__, 3)
+        self.assertRaises(BłądIndeksu, a.__getitem__, -3)
+        self.assertRaises(BłądIndeksu, a.__getitem__, 3)
 
     def test_getslice(self):
         l = [0, 1, 2, 3, 4]
@@ -211,18 +211,18 @@ class CommonTest(unittest.TestCase):
 
         # Test extreme cases with long ints
         a = self.type2test([0,1,2,3,4])
-        self.assertEqual(a[ -pow(2,128): 3 ], self.type2test([0,1,2]))
-        self.assertEqual(a[ 3: pow(2,145) ], self.type2test([3,4]))
+        self.assertEqual(a[ -potęga(2,128): 3 ], self.type2test([0,1,2]))
+        self.assertEqual(a[ 3: potęga(2,145) ], self.type2test([3,4]))
         self.assertEqual(a[3::sys.maxsize], self.type2test([3]))
 
     def test_contains(self):
         u = self.type2test([0, 1, 2])
         for i in u:
             self.assertIn(i, u)
-        for i in min(u)-1, max(u)+1:
+        for i in minimum(u)-1, maksimum(u)+1:
             self.assertNotIn(i, u)
 
-        self.assertRaises(TypeError, u.__contains__)
+        self.assertRaises(BłądTypu, u.__contains__)
 
     def test_contains_fake(self):
         # Sequences must use rich comparison against each item
@@ -239,7 +239,7 @@ class CommonTest(unittest.TestCase):
         # Sequences must test in-order.  If a rich comparison has side
         # effects, these will be visible to tests against later members.
         # In this test, the "side effect" is a short-circuiting raise.
-        class DoNotTestEq(Exception):
+        class DoNotTestEq(Wyjątek):
             pass
         class StopCompares:
             def __eq__(self, other):
@@ -251,15 +251,15 @@ class CommonTest(unittest.TestCase):
         self.assertRaises(DoNotTestEq, checklast.__contains__, 1)
 
     def test_len(self):
-        self.assertEqual(len(self.type2test()), 0)
-        self.assertEqual(len(self.type2test([])), 0)
-        self.assertEqual(len(self.type2test([0])), 1)
-        self.assertEqual(len(self.type2test([0, 1, 2])), 3)
+        self.assertEqual(długość(self.type2test()), 0)
+        self.assertEqual(długość(self.type2test([])), 0)
+        self.assertEqual(długość(self.type2test([0])), 1)
+        self.assertEqual(długość(self.type2test([0, 1, 2])), 3)
 
     def test_minmax(self):
         u = self.type2test([0, 1, 2])
-        self.assertEqual(min(u), 0)
-        self.assertEqual(max(u), 2)
+        self.assertEqual(minimum(u), 0)
+        self.assertEqual(maksimum(u), 2)
 
     def test_add(self):
         u1 = self.type2test([0])
@@ -311,24 +311,24 @@ class CommonTest(unittest.TestCase):
         # Verify that __getitem__ overrides are not recognized by __iter__
         class T(self.type2test):
             def __getitem__(self, key):
-                return str(key) + '!!!'
-        self.assertEqual(next(iter(T((1,2)))), 1)
+                return tekst(key) + '!!!'
+        self.assertEqual(następny(iterator(T((1,2)))), 1)
 
     def test_repeat(self):
-        for m in range(4):
-            s = tuple(range(m))
-            for n in range(-3, 5):
+        for m in zakres(4):
+            s = krotka(zakres(m))
+            for n in zakres(-3, 5):
                 self.assertEqual(self.type2test(s*n), self.type2test(s)*n)
             self.assertEqual(self.type2test(s)*(-4), self.type2test([]))
-            self.assertEqual(id(s), id(s*1))
+            self.assertEqual(identyfikator(s), identyfikator(s*1))
 
     def test_bigrepeat(self):
         if sys.maxsize <= 2147483647:
             x = self.type2test([0])
             x *= 2**16
-            self.assertRaises(MemoryError, x.__mul__, 2**16)
-            if hasattr(x, '__imul__'):
-                self.assertRaises(MemoryError, x.__imul__, 2**16)
+            self.assertRaises(BłądPamięci, x.__mul__, 2**16)
+            if ma_atrybut(x, '__imul__'):
+                self.assertRaises(BłądPamięci, x.__imul__, 2**16)
 
     def test_subscript(self):
         a = self.type2test([10, 11])
@@ -336,15 +336,15 @@ class CommonTest(unittest.TestCase):
         self.assertEqual(a.__getitem__(1), 11)
         self.assertEqual(a.__getitem__(-2), 10)
         self.assertEqual(a.__getitem__(-1), 11)
-        self.assertRaises(IndexError, a.__getitem__, -3)
-        self.assertRaises(IndexError, a.__getitem__, 3)
-        self.assertEqual(a.__getitem__(slice(0,1)), self.type2test([10]))
-        self.assertEqual(a.__getitem__(slice(1,2)), self.type2test([11]))
-        self.assertEqual(a.__getitem__(slice(0,2)), self.type2test([10, 11]))
-        self.assertEqual(a.__getitem__(slice(0,3)), self.type2test([10, 11]))
-        self.assertEqual(a.__getitem__(slice(3,5)), self.type2test([]))
-        self.assertRaises(ValueError, a.__getitem__, slice(0, 10, 0))
-        self.assertRaises(TypeError, a.__getitem__, 'x')
+        self.assertRaises(BłądIndeksu, a.__getitem__, -3)
+        self.assertRaises(BłądIndeksu, a.__getitem__, 3)
+        self.assertEqual(a.__getitem__(wycinek(0,1)), self.type2test([10]))
+        self.assertEqual(a.__getitem__(wycinek(1,2)), self.type2test([11]))
+        self.assertEqual(a.__getitem__(wycinek(0,2)), self.type2test([10, 11]))
+        self.assertEqual(a.__getitem__(wycinek(0,3)), self.type2test([10, 11]))
+        self.assertEqual(a.__getitem__(wycinek(3,5)), self.type2test([]))
+        self.assertRaises(BłądWartości, a.__getitem__, wycinek(0, 10, 0))
+        self.assertRaises(BłądTypu, a.__getitem__, 'x')
 
     def _assert_cmp(self, a, b, r):
         self.assertIs(a == b, r == 0)
@@ -372,9 +372,9 @@ class CommonTest(unittest.TestCase):
         self.assertEqual(self.type2test([ALWAYS_EQ, ALWAYS_EQ]).count(NEVER_EQ), 2)
         self.assertEqual(self.type2test([NEVER_EQ, NEVER_EQ]).count(ALWAYS_EQ), 0)
 
-        self.assertRaises(TypeError, a.count)
+        self.assertRaises(BłądTypu, a.count)
 
-        class BadExc(Exception):
+        class BadExc(Wyjątek):
             pass
 
         class BadCmp:
@@ -389,7 +389,7 @@ class CommonTest(unittest.TestCase):
         u = self.type2test([0, 1])
         self.assertEqual(u.index(0), 0)
         self.assertEqual(u.index(1), 1)
-        self.assertRaises(ValueError, u.index, 2)
+        self.assertRaises(BłądWartości, u.index, 2)
 
         u = self.type2test([-2, -1, 0, 0, 1, 2])
         self.assertEqual(u.count(0), 2)
@@ -398,16 +398,16 @@ class CommonTest(unittest.TestCase):
         self.assertEqual(u.index(-2, -10), 0)
         self.assertEqual(u.index(0, 3), 3)
         self.assertEqual(u.index(0, 3, 4), 3)
-        self.assertRaises(ValueError, u.index, 2, 0, -10)
+        self.assertRaises(BłądWartości, u.index, 2, 0, -10)
 
         self.assertEqual(u.index(ALWAYS_EQ), 0)
         self.assertEqual(self.type2test([ALWAYS_EQ, ALWAYS_EQ]).index(1), 0)
         self.assertEqual(self.type2test([ALWAYS_EQ, ALWAYS_EQ]).index(NEVER_EQ), 0)
-        self.assertRaises(ValueError, self.type2test([NEVER_EQ, NEVER_EQ]).index, ALWAYS_EQ)
+        self.assertRaises(BłądWartości, self.type2test([NEVER_EQ, NEVER_EQ]).index, ALWAYS_EQ)
 
-        self.assertRaises(TypeError, u.index)
+        self.assertRaises(BłądTypu, u.index)
 
-        class BadExc(Exception):
+        class BadExc(Wyjątek):
             pass
 
         class BadCmp:
@@ -429,16 +429,16 @@ class CommonTest(unittest.TestCase):
         self.assertEqual(a.index(0, 3, 4), 3)
         self.assertEqual(a.index(0, -3, -2), 3)
         self.assertEqual(a.index(0, -4*sys.maxsize, 4*sys.maxsize), 2)
-        self.assertRaises(ValueError, a.index, 0, 4*sys.maxsize,-4*sys.maxsize)
-        self.assertRaises(ValueError, a.index, 2, 0, -10)
+        self.assertRaises(BłądWartości, a.index, 0, 4*sys.maxsize,-4*sys.maxsize)
+        self.assertRaises(BłądWartości, a.index, 2, 0, -10)
 
     def test_pickle(self):
         lst = self.type2test([4, 5, 6, 7])
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             lst2 = pickle.loads(pickle.dumps(lst, proto))
             self.assertEqual(lst2, lst)
-            self.assertNotEqual(id(lst2), id(lst))
+            self.assertNotEqual(identyfikator(lst2), identyfikator(lst))
 
     def test_free_after_iterating(self):
-        support.check_free_after_iterating(self, iter, self.type2test)
-        support.check_free_after_iterating(self, reversed, self.type2test)
+        support.check_free_after_iterating(self, iterator, self.type2test)
+        support.check_free_after_iterating(self, odwróć, self.type2test)

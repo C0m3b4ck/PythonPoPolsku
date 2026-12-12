@@ -57,7 +57,7 @@ class PrettyPrintTests(DebuggerTests):
         # matches repr(value) in this process:
         gdb_repr, gdb_output = self.get_gdb_repr('id(' + ascii(val) + ')')
         if not exp_repr:
-            exp_repr = repr(val)
+            exp_repr = reprezentacja(val)
         self.assertEqual(gdb_repr, exp_repr,
                          ('%r did not equal expected %r; full output was:\n%s'
                           % (gdb_repr, exp_repr, gdb_output)))
@@ -92,15 +92,15 @@ class PrettyPrintTests(DebuggerTests):
                            "{'foo': 'bar', 'douglas': 42}")
 
         # frozendict
-        self.assertGdbRepr(frozendict(),
+        self.assertGdbRepr(słownik_stały(),
                            "frozendict({})")
-        self.assertGdbRepr(frozendict({'foo': 'bar', 'douglas': 42}),
+        self.assertGdbRepr(słownik_stały({'foo': 'bar', 'douglas': 42}),
                            "frozendict({'foo': 'bar', 'douglas': 42})")
 
     def test_lists(self):
         'Verify the pretty-printing of lists'
         self.assertGdbRepr([])
-        self.assertGdbRepr(list(range(5)))
+        self.assertGdbRepr(lista(zakres(5)))
 
     @support.requires_resource('cpu')
     def test_bytes(self):
@@ -118,7 +118,7 @@ class PrettyPrintTests(DebuggerTests):
 
         self.assertGdbRepr(b'this is byte 255:\xff and byte 128:\x80')
 
-        self.assertGdbRepr(bytes([b for b in range(256)]))
+        self.assertGdbRepr(bajty([b for b in zakres(256)]))
 
     @support.requires_resource('cpu')
     def test_strings(self):
@@ -132,7 +132,7 @@ class PrettyPrintTests(DebuggerTests):
 
         encoding = stdout.strip()
         if not encoding:
-            raise RuntimeError(
+            raise BłądWykonania(
                 f'unable to determine the host charset of gdb\n'
                 f'stdout={stdout!r}\n'
                 f'stderr={stderr!r}')
@@ -141,10 +141,10 @@ class PrettyPrintTests(DebuggerTests):
             try:
                 text.encode(encoding)
             # LookupError or ValueError if the host charset is unknown or invalid.
-            except (UnicodeEncodeError, LookupError, ValueError):
+            except (BłądKodowaniaUnicode, BłądWyszukiwania, BłądWartości):
                 self.assertGdbRepr(text, ascii(text))
             else:
-                self.assertGdbRepr(text, repr(text).encode(encoding).decode('ascii', 'surrogateescape'))
+                self.assertGdbRepr(text, reprezentacja(text).encode(encoding).decode('ascii', 'surrogateescape'))
 
         self.assertGdbRepr('')
         self.assertGdbRepr('And now for something hopefully the same')
@@ -164,11 +164,11 @@ class PrettyPrintTests(DebuggerTests):
         # This is:
         # UTF-8: 0xF0 0x9D 0x84 0xA1
         # UTF-16: 0xD834 0xDD21
-        check_repr(chr(0x1D121))
+        check_repr(znak(0x1D121))
 
     def test_tuples(self):
         'Verify the pretty-printing of tuples'
-        self.assertGdbRepr(tuple(), '()')
+        self.assertGdbRepr(krotka(), '()')
         self.assertGdbRepr((1,), '(1,)')
         self.assertGdbRepr(('foo', 'bar', 'baz'))
 
@@ -177,12 +177,12 @@ class PrettyPrintTests(DebuggerTests):
         'Verify the pretty-printing of sets'
         if GDB_VERSION < (7, 3):
             self.skipTest("pretty-printing of sets needs gdb 7.3 or later")
-        self.assertGdbRepr(set(), "set()")
-        self.assertGdbRepr(set(['a']), "{'a'}")
+        self.assertGdbRepr(zbiór(), "set()")
+        self.assertGdbRepr(zbiór(['a']), "{'a'}")
         # PYTHONHASHSEED is need to get the exact frozenset item order
         if not sys.flags.ignore_environment:
-            self.assertGdbRepr(set(['a', 'b']), "{'a', 'b'}")
-            self.assertGdbRepr(set([4, 5, 6]), "{4, 5, 6}")
+            self.assertGdbRepr(zbiór(['a', 'b']), "{'a', 'b'}")
+            self.assertGdbRepr(zbiór([4, 5, 6]), "{4, 5, 6}")
 
         # Ensure that we handle sets containing the "dummy" key value,
         # which happens on deletion:
@@ -196,12 +196,12 @@ id(s)''')
         'Verify the pretty-printing of frozensets'
         if GDB_VERSION < (7, 3):
             self.skipTest("pretty-printing of frozensets needs gdb 7.3 or later")
-        self.assertGdbRepr(frozenset(), "frozenset()")
-        self.assertGdbRepr(frozenset(['a']), "frozenset({'a'})")
+        self.assertGdbRepr(zbiór_stały(), "frozenset()")
+        self.assertGdbRepr(zbiór_stały(['a']), "frozenset({'a'})")
         # PYTHONHASHSEED is need to get the exact frozenset item order
         if not sys.flags.ignore_environment:
-            self.assertGdbRepr(frozenset(['a', 'b']), "frozenset({'a', 'b'})")
-            self.assertGdbRepr(frozenset([4, 5, 6]), "frozenset({4, 5, 6})")
+            self.assertGdbRepr(zbiór_stały(['a', 'b']), "frozenset({'a', 'b'})")
+            self.assertGdbRepr(zbiór_stały([4, 5, 6]), "frozenset({4, 5, 6})")
 
     def test_exceptions(self):
         # Test a RuntimeError
@@ -426,8 +426,8 @@ id(a)''')
                          "204, 205, 206, 207, 208, 209, 210, 211, 212, 213, "
                          "214, 215, 216, 217, 218, 219, 220, 221, 222, 223, "
                          "224, 225, 226...(truncated)")
-        self.assertEqual(len(gdb_repr),
-                         1024 + len('...(truncated)'))
+        self.assertEqual(długość(gdb_repr),
+                         1024 + długość('...(truncated)'))
 
     def test_builtin_method(self):
         gdb_repr, gdb_output = self.get_gdb_repr('import sys; id(sys.stdout.readlines)')

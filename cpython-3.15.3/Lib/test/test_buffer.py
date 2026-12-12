@@ -28,29 +28,29 @@ from test.support import warnings_helper
 
 try:
     from _testbuffer import *
-except ImportError:
+except BłądImportu:
     ndarray = None
 
 try:
     import struct
-except ImportError:
+except BłądImportu:
     struct = None
 
 try:
     import ctypes
-except ImportError:
+except BłądImportu:
     ctypes = None
 
 try:
     with os_helper.EnvironmentVarGuard() as os.environ, \
          warnings.catch_warnings():
         from numpy import ndarray as numpy_array
-except ImportError:
+except BłądImportu:
     numpy_array = None
 
 try:
     import _testcapi
-except ImportError:
+except BłądImportu:
     _testcapi = None
 
 
@@ -143,7 +143,7 @@ MEMORYVIEW = NATIVE.copy()
 # Format codes supported by array.array
 ARRAY = NATIVE.copy()
 for k in NATIVE:
-    if k not in list("bBhHiIlLefd") + ['Zf', 'Zd']:
+    if k not in lista("bBhHiIlLefd") + ['Zf', 'Zd']:
         del ARRAY[k]
 
 BYTEFMT = NATIVE.copy()
@@ -173,25 +173,25 @@ def randrange_fmt(mode, char, obj):
        format character."""
     x = randrange(*fmtdict[mode][char])
     if char == 'c':
-        x = bytes([x])
+        x = bajty([x])
         if obj == 'numpy' and x == b'\x00':
             # https://github.com/numpy/numpy/issues/2518
             x = b'\x01'
     if char == '?':
-        x = bool(x)
+        x = logiczna(x)
     if char in 'efd':
         x = struct.pack(char, x)
         x = struct.unpack(char, x)[0]
     if char in ('Zf', 'Zd'):
         y = randrange(*fmtdict[mode][char])
-        x = complex(x, y)
+        x = liczba_zespolona(x, y)
         x = struct.pack(char, x)
         x = struct.unpack(char, x)[0]
     return x
 
 def split_format(fmt):
     i = 0
-    while i < len(fmt):
+    while i < długość(fmt):
         if fmt[i] == 'Z':
             n = 2
         else:
@@ -205,14 +205,14 @@ def gen_item(fmt, obj):
     x = []
     for c in split_format(chars):
         x.append(randrange_fmt(mode, c, obj))
-    return x[0] if len(x) == 1 else tuple(x)
+    return x[0] if długość(x) == 1 else krotka(x)
 
 def gen_items(n, fmt, obj):
     """Return a list of random items (or a scalar)."""
     if n == 0:
         return gen_item(fmt, obj)
     lst = [0] * n
-    for i in range(n):
+    for i in zakres(n):
         lst[i] = gen_item(fmt, obj)
     return lst
 
@@ -221,10 +221,10 @@ def struct_items(n, obj):
     xfmt = mode + '#'
     fmt = mode.strip('amb')
     nmemb = randrange(2, 10) # number of struct members
-    for _ in range(nmemb):
-        char = choice(tuple(fmtdict[mode]))
+    for _ in zakres(nmemb):
+        char = choice(krotka(fmtdict[mode]))
         multiplier = choice(cap[obj][MULT])
-        xfmt += (char * int(multiplier if multiplier else 1))
+        xfmt += (char * liczba_całkowita(multiplier if multiplier else 1))
         fmt += (multiplier + char)
     items = gen_items(n, xfmt, obj)
     item = gen_item(xfmt, obj)
@@ -235,9 +235,9 @@ def randitems(n, obj='ndarray', mode=None, char=None):
     if mode is None:
         mode = choice(cap[obj][MODE])
     if char is None:
-        char = choice(tuple(fmtdict[mode]))
+        char = choice(krotka(fmtdict[mode]))
     multiplier = choice(cap[obj][MULT])
-    fmt = mode + '#' + char * int(multiplier if multiplier else 1)
+    fmt = mode + '#' + char * liczba_całkowita(multiplier if multiplier else 1)
     items = gen_items(n, fmt, obj)
     item = gen_item(fmt, obj)
     fmt = mode.strip('amb') + multiplier + char
@@ -275,14 +275,14 @@ NON_BYTE_FORMAT = [c for c in fmtdict['@'] if not is_byte_format(c)]
 
 def atomp(lst):
     """Tuple items (representing structs) are regarded as atoms."""
-    return not isinstance(lst, list)
+    return not jest_instancją(lst, lista)
 
 def listp(lst):
-    return isinstance(lst, list)
+    return jest_instancją(lst, lista)
 
 def prod(lst):
     """Product of list elements."""
-    if len(lst) == 0:
+    if długość(lst) == 0:
         return 0
     x = lst[0]
     for v in lst[1:]:
@@ -295,12 +295,12 @@ def strides_from_shape(ndim, shape, itemsize, layout):
     if ndim == 0:
         return ()
     if layout == 'C':
-        strides = list(shape[1:]) + [itemsize]
-        for i in range(ndim-2, -1, -1):
+        strides = lista(shape[1:]) + [itemsize]
+        for i in zakres(ndim-2, -1, -1):
             strides[i] *= strides[i+1]
     else:
-        strides = [itemsize] + list(shape[:-1])
-        for i in range(1, ndim):
+        strides = [itemsize] + lista(shape[:-1])
+        for i in zakres(1, ndim):
             strides[i] *= strides[i-1]
     return strides
 
@@ -309,11 +309,11 @@ def _ca(items, s):
        multidimensional C array with shape 's'."""
     if atomp(items):
         return items
-    if len(s) == 0:
+    if długość(s) == 0:
         return items[0]
     lst = [0] * s[0]
-    stride = len(items) // s[0] if s[0] else 0
-    for i in range(s[0]):
+    stride = długość(items) // s[0] if s[0] else 0
+    for i in zakres(s[0]):
         start = i*stride
         lst[i] = _ca(items[start:start+stride], s[1:])
     return lst
@@ -323,33 +323,33 @@ def _fa(items, s):
        multidimensional Fortran array with shape 's'."""
     if atomp(items):
         return items
-    if len(s) == 0:
+    if długość(s) == 0:
         return items[0]
     lst = [0] * s[0]
     stride = s[0]
-    for i in range(s[0]):
+    for i in zakres(s[0]):
         lst[i] = _fa(items[i::stride], s[1:])
     return lst
 
 def carray(items, shape):
-    if listp(items) and not 0 in shape and prod(shape) != len(items):
-        raise ValueError("prod(shape) != len(items)")
+    if listp(items) and not 0 in shape and prod(shape) != długość(items):
+        raise BłądWartości("prod(shape) != len(items)")
     return _ca(items, shape)
 
 def farray(items, shape):
-    if listp(items) and not 0 in shape and prod(shape) != len(items):
-        raise ValueError("prod(shape) != len(items)")
+    if listp(items) and not 0 in shape and prod(shape) != długość(items):
+        raise BłądWartości("prod(shape) != len(items)")
     return _fa(items, shape)
 
 def indices(shape):
     """Generate all possible tuples of indices."""
-    iterables = [range(v) for v in shape]
+    iterables = [zakres(v) for v in shape]
     return product(*iterables)
 
 def getindex(ndim, ind, strides):
     """Convert multi-dimensional index to the position in the flat list."""
     ret = 0
-    for i in range(ndim):
+    for i in zakres(ndim):
         ret += strides[i] * ind[i]
     return ret
 
@@ -358,10 +358,10 @@ def transpose(src, shape):
        matrix defined by shape: dest...[k][j][i] = src[i][j][k]...  """
     if not shape:
         return src
-    ndim = len(shape)
+    ndim = długość(shape)
     sstrides = strides_from_shape(ndim, shape, 1, 'C')
     dstrides = strides_from_shape(ndim, shape[::-1], 1, 'C')
-    dest = [0] * len(src)
+    dest = [0] * długość(src)
     for ind in indices(shape):
         fr = getindex(ndim, ind, sstrides)
         to = getindex(ndim, ind[::-1], dstrides)
@@ -387,7 +387,7 @@ def slice_shape(lst, slices):
        objects."""
     if atomp(lst):
         return []
-    return [len(lst[slices[0]])] + slice_shape(lst[0], slices[1:])
+    return [długość(lst[slices[0]])] + slice_shape(lst[0], slices[1:])
 
 def multislice(lst, slices):
     """Multi-dimensional slicing: slices is a list of slice objects."""
@@ -413,7 +413,7 @@ def m_assign(llst, rlst, lslices, rslices):
     if atomp(rlst):
         return rlst
     rlst = [m_assign(l, r, lslices[1:], rslices[1:])
-            for l, r in zip(llst[lslices[0]], rlst[rslices[0]])]
+            for l, r in spakuj(llst[lslices[0]], rlst[rslices[0]])]
     llst[lslices[0]] = rlst
     return llst
 
@@ -421,9 +421,9 @@ def cmp_structure(llst, rlst, lslices, rslices):
     """Compare the structure of llst[lslices] and rlst[rslices]."""
     lshape = slice_shape(llst, lslices)
     rshape = slice_shape(rlst, rslices)
-    if (len(lshape) != len(rshape)):
+    if (długość(lshape) != długość(rshape)):
         return -1
-    for i in range(len(lshape)):
+    for i in zakres(długość(lshape)):
         if lshape[i] != rshape[i]:
             return -1
         if lshape[i] == 0:
@@ -433,7 +433,7 @@ def cmp_structure(llst, rlst, lslices, rslices):
 def multislice_assign(llst, rlst, lslices, rslices):
     """Return llst after assigning: llst[lslices] = rlst[rslices]"""
     if cmp_structure(llst, rlst, lslices, rslices) < 0:
-        raise ValueError("lvalue and rvalue have different structures")
+        raise BłądWartości("lvalue and rvalue have different structures")
     return m_assign(llst, rlst, lslices, rslices)
 
 
@@ -471,7 +471,7 @@ def verify_structure(memlen, itemsize, ndim, shape, strides, offset):
         return False
     if offset < 0 or offset+itemsize > memlen:
         return False
-    if any(v % itemsize for v in strides):
+    if którakolwiek(v % itemsize for v in strides):
         return False
 
     if ndim <= 0:
@@ -479,9 +479,9 @@ def verify_structure(memlen, itemsize, ndim, shape, strides, offset):
     if 0 in shape:
         return True
 
-    imin = sum(strides[j]*(shape[j]-1) for j in range(ndim)
+    imin = suma(strides[j]*(shape[j]-1) for j in zakres(ndim)
                if strides[j] <= 0)
-    imax = sum(strides[j]*(shape[j]-1) for j in range(ndim)
+    imax = suma(strides[j]*(shape[j]-1) for j in zakres(ndim)
                if strides[j] > 0)
 
     return 0 <= offset+imin and offset+imax+itemsize <= memlen
@@ -495,7 +495,7 @@ def memory_index(indices, t):
     """Location of an item in the underlying memory."""
     memlen, itemsize, ndim, shape, strides, offset = t
     p = offset
-    for i in range(ndim):
+    for i in zakres(ndim):
         p += strides[i]*indices[i]
     return p
 
@@ -538,10 +538,10 @@ def rand_structure(itemsize, valid, maxdim=5, maxshape=16, shape=()):
             minshape = 1
         shape = [0] * ndim
 
-        for i in range(ndim):
+        for i in zakres(ndim):
             shape[i] = randrange(minshape, maxshape+1)
     else:
-        ndim = len(shape)
+        ndim = długość(shape)
 
     maxstride = 5
     n = randrange(100)
@@ -552,7 +552,7 @@ def rand_structure(itemsize, valid, maxdim=5, maxshape=16, shape=()):
     if not zero_stride and strides[ndim-1] == 0:
         strides[ndim-1] = itemsize
 
-    for i in range(ndim-2, -1, -1):
+    for i in zakres(ndim-2, -1, -1):
         maxstride *= shape[i+1] if shape[i+1] else 1
         if zero_stride:
             strides[i] = itemsize * randrange(-maxstride, maxstride+1)
@@ -562,9 +562,9 @@ def rand_structure(itemsize, valid, maxdim=5, maxshape=16, shape=()):
 
     imin = imax = 0
     if not 0 in shape:
-        imin = sum(strides[j]*(shape[j]-1) for j in range(ndim)
+        imin = suma(strides[j]*(shape[j]-1) for j in zakres(ndim)
                    if strides[j] <= 0)
-        imax = sum(strides[j]*(shape[j]-1) for j in range(ndim)
+        imax = suma(strides[j]*(shape[j]-1) for j in zakres(ndim)
                    if strides[j] > 0)
 
     nitems = imax - imin
@@ -583,10 +583,10 @@ def randslice_from_slicelen(slicelen, listlen):
     maxstep = (listlen - start) // slicelen if slicelen else 1
     step = randrange(1, maxstep+1)
     stop = start + slicelen * step
-    s = slice(start, stop, step)
+    s = wycinek(start, stop, step)
     _, _, _, control = slice_indices(s, listlen)
     if control != slicelen:
-        raise RuntimeError
+        raise BłądWykonania
     return s
 
 def randslice_from_shape(ndim, shape):
@@ -594,12 +594,12 @@ def randslice_from_shape(ndim, shape):
        such that shapeof(x[lslices]) == shapeof(x[rslices])."""
     lslices = [0] * ndim
     rslices = [0] * ndim
-    for n in range(ndim):
+    for n in zakres(ndim):
         l = shape[n]
         slicelen = randrange(1, l+1) if l > 0 else 0
         lslices[n] = randslice_from_slicelen(slicelen, l)
         rslices[n] = randslice_from_slicelen(slicelen, l)
-    return tuple(lslices), tuple(rslices)
+    return krotka(lslices), krotka(rslices)
 
 def rand_aligned_slices(maxdim=5, maxshape=16):
     """Create (lshape, rshape, tuple(lslices), tuple(rslices)) such that
@@ -616,7 +616,7 @@ def rand_aligned_slices(maxdim=5, maxshape=16):
     lshape = [0]*ndim; rshape = [0]*ndim
     lslices = [0]*ndim; rslices = [0]*ndim
 
-    for n in range(ndim):
+    for n in zakres(ndim):
         small = randrange(minshape, maxshape+1)
         big = randrange(minshape, maxshape+1)
         if big < small:
@@ -627,7 +627,7 @@ def rand_aligned_slices(maxdim=5, maxshape=16):
             start = randrange(-small, small+1)
             stop = randrange(-small, small+1)
             step = (1,-1)[randrange(2)] * randrange(1, small+2)
-            s_small = slice(start, stop, step)
+            s_small = wycinek(start, stop, step)
             _, _, _, slicelen = slice_indices(s_small, small)
         else:
             slicelen = randrange(1, small+1) if small > 0 else 0
@@ -642,7 +642,7 @@ def rand_aligned_slices(maxdim=5, maxshape=16):
             rshape[n], lshape[n] = small, big
             rslices[n], lslices[n] = s_small, s_big
 
-    return lshape, rshape, tuple(lslices), tuple(rslices)
+    return lshape, rshape, krotka(lslices), krotka(rslices)
 
 def randitems_from_structure(fmt, t):
     """Return a list of random items for structure 't' with format
@@ -665,8 +665,8 @@ FORMAT_TO_DTYPE = {
 def numpy_array_from_structure(items, fmt, t):
     """Return numpy_array from the tuple returned by rand_structure()"""
     memlen, itemsize, ndim, shape, strides, offset = t
-    buf = bytearray(memlen)
-    for j, v in enumerate(items):
+    buf = tablica_bajtów(memlen)
+    for j, v in wylicz(items):
         struct.pack_into(fmt, buf, j*itemsize, v)
     # Replace Zd/Zf formats with D/F dtypes
     dtype = FORMAT_TO_DTYPE.get(fmt, fmt)
@@ -694,13 +694,13 @@ def cast_items(exporter, fmt, itemsize, shape=None):
         if exporter.ndim == 0 or itemsize != bytelen:
             return None, shape
     else:
-        n, r = divmod(bytelen, itemsize)
+        n, r = dziel_i_reszta(bytelen, itemsize)
         shape = [n]
         if r != 0:
             return None, shape
 
     mem = exporter.tobytes()
-    byteitems = [mem[i:i+itemsize] for i in range(0, len(mem), itemsize)]
+    byteitems = [mem[i:i+itemsize] for i in zakres(0, długość(mem), itemsize)]
 
     items = []
     for v in byteitems:
@@ -713,14 +713,14 @@ def cast_items(exporter, fmt, itemsize, shape=None):
 
 def gencastshapes():
     """Generate shapes to test casting."""
-    for n in range(32):
+    for n in zakres(32):
         yield [n]
     ndim = randrange(4, 6)
     minshape = 1 if randrange(100) > 80 else 2
-    yield [randrange(minshape, 5) for _ in range(ndim)]
+    yield [randrange(minshape, 5) for _ in zakres(ndim)]
     ndim = randrange(2, 4)
     minshape = 1 if randrange(100) > 80 else 2
-    yield [randrange(minshape, 5) for _ in range(ndim)]
+    yield [randrange(minshape, 5) for _ in zakres(ndim)]
 
 
 # ======================================================================
@@ -729,11 +729,11 @@ def gencastshapes():
 
 def genslices(n):
     """Generate all possible slices for a single dimension."""
-    return product(range(-n, n+1), range(-n, n+1), range(-n, n+1))
+    return product(zakres(-n, n+1), zakres(-n, n+1), zakres(-n, n+1))
 
 def genslices_ndim(ndim, shape):
     """Generate all possible slice tuples for 'shape'."""
-    iterables = [genslices(shape[n]) for n in range(ndim)]
+    iterables = [genslices(shape[n]) for n in zakres(ndim)]
     return product(*iterables)
 
 def rslice(n, allow_empty=False):
@@ -746,38 +746,38 @@ def rslice(n, allow_empty=False):
 
 def rslices(n, allow_empty=False):
     """Generate random slices for a single dimension."""
-    for _ in range(5):
+    for _ in zakres(5):
         yield rslice(n, allow_empty)
 
 def rslices_ndim(ndim, shape, iterations=5):
     """Generate random slice tuples for 'shape'."""
     # non-empty slices
-    for _ in range(iterations):
-        yield tuple(rslice(shape[n]) for n in range(ndim))
+    for _ in zakres(iterations):
+        yield krotka(rslice(shape[n]) for n in zakres(ndim))
     # possibly empty slices
-    for _ in range(iterations):
-        yield tuple(rslice(shape[n], allow_empty=True) for n in range(ndim))
+    for _ in zakres(iterations):
+        yield krotka(rslice(shape[n], allow_empty=True) for n in zakres(ndim))
     # invalid slices
-    yield tuple(slice(0,1,0) for _ in range(ndim))
+    yield krotka(wycinek(0,1,0) for _ in zakres(ndim))
 
 def rpermutation(iterable, r=None):
-    pool = tuple(iterable)
-    r = len(pool) if r is None else r
-    yield tuple(sample(pool, r))
+    pool = krotka(iterable)
+    r = długość(pool) if r is None else r
+    yield krotka(sample(pool, r))
 
 def ndarray_print(nd):
     """Print ndarray for debugging."""
     try:
         x = nd.tolist()
-    except (TypeError, NotImplementedError):
+    except (BłądTypu, BłądNiezaimplementowania):
         x = nd.tobytes()
-    if isinstance(nd, ndarray):
+    if jest_instancją(nd, ndarray):
         offset = nd.offset
         flags = nd.flags
     else:
         offset = 'unknown'
         flags = 'unknown'
-    print("ndarray(%s, shape=%s, strides=%s, suboffsets=%s, offset=%s, "
+    wyświetl("ndarray(%s, shape=%s, strides=%s, suboffsets=%s, offset=%s, "
           "format='%s', itemsize=%s, flags=%s)" %
           (x, nd.shape, nd.strides, nd.suboffsets, offset,
            nd.format, nd.itemsize, flags))
@@ -814,7 +814,7 @@ class TestBufferProtocol(unittest.TestCase):
             expected_len = prod(shape)*itemsize
         else:
             if not fmt: # array has been implicitly cast to unsigned bytes
-                expected_len = len(lst)
+                expected_len = długość(lst)
             else: # ndim = 0
                 expected_len = itemsize
 
@@ -825,19 +825,19 @@ class TestBufferProtocol(unittest.TestCase):
             self.assertGreater(ndim, 0)
 
             suboffset0 = 0
-            for n in range(1, ndim):
+            for n in zakres(1, ndim):
                 if shape[n] == 0:
                     break
                 if strides[n] <= 0:
                     suboffset0 += -strides[n] * (shape[n]-1)
 
-            suboffsets = [suboffset0] + [-1 for v in range(ndim-1)]
+            suboffsets = [suboffset0] + [-1 for v in zakres(ndim-1)]
 
             # Not correct if slicing has occurred in the first dimension.
             stride0 = self.sizeof_void_p
             if strides[0] < 0:
                 stride0 = -stride0
-            strides = [stride0] + list(strides[1:])
+            strides = [stride0] + lista(strides[1:])
 
         self.assertIs(result.obj, obj)
         self.assertEqual(result.nbytes, expected_len)
@@ -845,12 +845,12 @@ class TestBufferProtocol(unittest.TestCase):
         self.assertEqual(result.format, fmt)
         self.assertIs(result.readonly, readonly)
         self.assertEqual(result.ndim, ndim)
-        self.assertEqual(result.shape, tuple(shape))
+        self.assertEqual(result.shape, krotka(shape))
         if not (sliced and suboffsets):
-            self.assertEqual(result.strides, tuple(strides))
-        self.assertEqual(result.suboffsets, tuple(suboffsets))
+            self.assertEqual(result.strides, krotka(strides))
+        self.assertEqual(result.suboffsets, krotka(suboffsets))
 
-        if isinstance(result, ndarray) or is_memoryview_format(fmt):
+        if jest_instancją(result, ndarray) or is_memoryview_format(fmt):
             rep = result.tolist() if fmt else result.tobytes()
             self.assertEqual(rep, lst)
 
@@ -864,18 +864,18 @@ class TestBufferProtocol(unittest.TestCase):
         # Also test tobytes() against the flattened 'lst', with all items
         # packed to bytes.
         if not cast: # casts chop up 'lst' in different ways
-            b = bytearray()
+            b = tablica_bajtów()
             buf_err = None
             for ind in indices(shape):
                 try:
                     item1 = get_pointer(result, ind)
                     item2 = get_item(lst, ind)
-                    if isinstance(item2, tuple):
+                    if jest_instancją(item2, krotka):
                         x = struct.pack(fmt, *item2)
                     else:
                         x = struct.pack(fmt, item2)
                     b.extend(x)
-                except BufferError:
+                except BłądBufora:
                     buf_err = True # re-exporter does not provide full buffer
                     break
                 self.assertEqual(item1, item2)
@@ -885,7 +885,7 @@ class TestBufferProtocol(unittest.TestCase):
                 self.assertEqual(result.tobytes(), b)
 
                 # test hex()
-                m = memoryview(result)
+                m = widok_pamięci(result)
                 h = "".join("%02x" % c for c in b)
                 self.assertEqual(m.hex(), h)
 
@@ -920,7 +920,7 @@ class TestBufferProtocol(unittest.TestCase):
                     if ndim == 0:
                         continue
 
-                    nmemb = len(flattened)
+                    nmemb = długość(flattened)
                     ro = 0 if readonly else ND_WRITABLE
 
                     ### See comment in test_py_buffer_to_contiguous for an
@@ -928,60 +928,60 @@ class TestBufferProtocol(unittest.TestCase):
 
                     # To 'C'
                     contig = py_buffer_to_contiguous(result, 'C', PyBUF_FULL_RO)
-                    self.assertEqual(len(contig), nmemb * itemsize)
+                    self.assertEqual(długość(contig), nmemb * itemsize)
                     initlst = [struct.unpack_from(fmt, contig, n*itemsize)
-                               for n in range(nmemb)]
-                    if len(initlst[0]) == 1:
+                               for n in zakres(nmemb)]
+                    if długość(initlst[0]) == 1:
                         initlst = [v[0] for v in initlst]
 
                     y = ndarray(initlst, shape=shape, flags=ro, format=fmt)
-                    self.assertEqual(memoryview(y), memoryview(result))
+                    self.assertEqual(widok_pamięci(y), widok_pamięci(result))
 
-                    contig_bytes = memoryview(result).tobytes()
+                    contig_bytes = widok_pamięci(result).tobytes()
                     self.assertEqual(contig_bytes, contig)
 
-                    contig_bytes = memoryview(result).tobytes(order=None)
+                    contig_bytes = widok_pamięci(result).tobytes(order=None)
                     self.assertEqual(contig_bytes, contig)
 
-                    contig_bytes = memoryview(result).tobytes(order='C')
+                    contig_bytes = widok_pamięci(result).tobytes(order='C')
                     self.assertEqual(contig_bytes, contig)
 
                     # To 'F'
                     contig = py_buffer_to_contiguous(result, 'F', PyBUF_FULL_RO)
-                    self.assertEqual(len(contig), nmemb * itemsize)
+                    self.assertEqual(długość(contig), nmemb * itemsize)
                     initlst = [struct.unpack_from(fmt, contig, n*itemsize)
-                               for n in range(nmemb)]
-                    if len(initlst[0]) == 1:
+                               for n in zakres(nmemb)]
+                    if długość(initlst[0]) == 1:
                         initlst = [v[0] for v in initlst]
 
                     y = ndarray(initlst, shape=shape, flags=ro|ND_FORTRAN,
                                 format=fmt)
-                    self.assertEqual(memoryview(y), memoryview(result))
+                    self.assertEqual(widok_pamięci(y), widok_pamięci(result))
 
-                    contig_bytes = memoryview(result).tobytes(order='F')
+                    contig_bytes = widok_pamięci(result).tobytes(order='F')
                     self.assertEqual(contig_bytes, contig)
 
                     # To 'A'
                     contig = py_buffer_to_contiguous(result, 'A', PyBUF_FULL_RO)
-                    self.assertEqual(len(contig), nmemb * itemsize)
+                    self.assertEqual(długość(contig), nmemb * itemsize)
                     initlst = [struct.unpack_from(fmt, contig, n*itemsize)
-                               for n in range(nmemb)]
-                    if len(initlst[0]) == 1:
+                               for n in zakres(nmemb)]
+                    if długość(initlst[0]) == 1:
                         initlst = [v[0] for v in initlst]
 
                     f = ND_FORTRAN if is_contiguous(result, 'F') else 0
                     y = ndarray(initlst, shape=shape, flags=f|ro, format=fmt)
-                    self.assertEqual(memoryview(y), memoryview(result))
+                    self.assertEqual(widok_pamięci(y), widok_pamięci(result))
 
-                    contig_bytes = memoryview(result).tobytes(order='A')
+                    contig_bytes = widok_pamięci(result).tobytes(order='A')
                     self.assertEqual(contig_bytes, contig)
 
         if is_memoryview_format(fmt):
             try:
-                m = memoryview(result)
-            except BufferError: # re-exporter does not provide full information
+                m = widok_pamięci(result)
+            except BłądBufora: # re-exporter does not provide full information
                 return
-            ex = result.obj if isinstance(result, memoryview) else result
+            ex = result.obj if jest_instancją(result, widok_pamięci) else result
 
             def check_memoryview(m, expected_readonly=readonly):
                 self.assertIs(m.obj, ex)
@@ -990,15 +990,15 @@ class TestBufferProtocol(unittest.TestCase):
                 self.assertEqual(m.format, fmt)
                 self.assertEqual(m.readonly, expected_readonly)
                 self.assertEqual(m.ndim, ndim)
-                self.assertEqual(m.shape, tuple(shape))
+                self.assertEqual(m.shape, krotka(shape))
                 if not (sliced and suboffsets):
-                    self.assertEqual(m.strides, tuple(strides))
-                self.assertEqual(m.suboffsets, tuple(suboffsets))
+                    self.assertEqual(m.strides, krotka(strides))
+                self.assertEqual(m.suboffsets, krotka(suboffsets))
 
                 if ndim == 0:
-                    self.assertRaises(TypeError, len, m)
+                    self.assertRaises(BłądTypu, długość, m)
                 else:
-                    self.assertEqual(len(m), len(lst))
+                    self.assertEqual(długość(m), długość(lst))
 
                 rep = result.tolist() if fmt else result.tobytes()
                 self.assertEqual(rep, lst)
@@ -1026,10 +1026,10 @@ class TestBufferProtocol(unittest.TestCase):
             # PyBUF_SIMPLE|PyBUF_FORMAT and PyBUF_WRITABLE|PyBUF_FORMAT
             (not match(req, PyBUF_ND) and match(req, PyBUF_FORMAT))):
 
-            self.assertRaises(BufferError, ndarray, ex, getbuf=req)
+            self.assertRaises(BłądBufora, ndarray, ex, getbuf=req)
             return
 
-        if isinstance(ex, ndarray) or is_memoryview_format(ex.format):
+        if jest_instancją(ex, ndarray) or is_memoryview_format(ex.format):
             lst = ex.tolist()
         else:
             nd = ndarray(ex, getbuf=PyBUF_FULL_RO)
@@ -1071,10 +1071,10 @@ class TestBufferProtocol(unittest.TestCase):
         )
         # items and format
         items_fmt = (
-            ([True if x % 2 else False for x in range(12)], '?'),
+            ([True if x % 2 else False for x in zakres(12)], '?'),
             ([1,2,3,4,5,6,7,8,9,10,11,12], 'b'),
             ([1,2,3,4,5,6,7,8,9,10,11,12], 'B'),
-            ([(2**31-x) if x % 2 else (-2**31+x) for x in range(12)], 'l')
+            ([(2**31-x) if x % 2 else (-2**31+x) for x in zakres(12)], 'l')
         )
         # shape, strides, offset
         structure = (
@@ -1115,9 +1115,9 @@ class TestBufferProtocol(unittest.TestCase):
                                   shape=shape, strides=strides, offset=offset)
                     ex2 = ex1[::-2] if shape else None
 
-                    m1 = memoryview(ex1)
+                    m1 = widok_pamięci(ex1)
                     if ex2:
-                        m2 = memoryview(ex2)
+                        m2 = widok_pamięci(ex2)
                     if ex1.ndim == 0 or (ex1.ndim == 1 and shape and strides):
                         self.assertEqual(m1, ex1)
                     if ex2 and ex2.ndim == 1 and shape and strides:
@@ -1137,18 +1137,18 @@ class TestBufferProtocol(unittest.TestCase):
 
         # ND_GETBUF_FAIL
         ex = ndarray(items, shape=[12], flags=ND_GETBUF_FAIL)
-        self.assertRaises(BufferError, ndarray, ex)
+        self.assertRaises(BłądBufora, ndarray, ex)
 
         # Request complex structure from a simple exporter. In this
         # particular case the test object is not PEP-3118 compliant.
         base = ndarray([9], [1])
         ex = ndarray(base, getbuf=PyBUF_SIMPLE)
-        self.assertRaises(BufferError, ndarray, ex, getbuf=PyBUF_WRITABLE)
-        self.assertRaises(BufferError, ndarray, ex, getbuf=PyBUF_ND)
-        self.assertRaises(BufferError, ndarray, ex, getbuf=PyBUF_STRIDES)
-        self.assertRaises(BufferError, ndarray, ex, getbuf=PyBUF_C_CONTIGUOUS)
-        self.assertRaises(BufferError, ndarray, ex, getbuf=PyBUF_F_CONTIGUOUS)
-        self.assertRaises(BufferError, ndarray, ex, getbuf=PyBUF_ANY_CONTIGUOUS)
+        self.assertRaises(BłądBufora, ndarray, ex, getbuf=PyBUF_WRITABLE)
+        self.assertRaises(BłądBufora, ndarray, ex, getbuf=PyBUF_ND)
+        self.assertRaises(BłądBufora, ndarray, ex, getbuf=PyBUF_STRIDES)
+        self.assertRaises(BłądBufora, ndarray, ex, getbuf=PyBUF_C_CONTIGUOUS)
+        self.assertRaises(BłądBufora, ndarray, ex, getbuf=PyBUF_F_CONTIGUOUS)
+        self.assertRaises(BłądBufora, ndarray, ex, getbuf=PyBUF_ANY_CONTIGUOUS)
         nd = ndarray(ex, getbuf=PyBUF_SIMPLE)
 
         # Issue #22445: New precise contiguity definition.
@@ -1170,171 +1170,171 @@ class TestBufferProtocol(unittest.TestCase):
         # Initialization of a new ndarray or mutation of an existing array.
         for c in (ndarray, nd.push, ndm.push):
             # Invalid types.
-            self.assertRaises(TypeError, c, {1,2,3})
-            self.assertRaises(TypeError, c, [1,2,'3'])
-            self.assertRaises(TypeError, c, [1,2,(3,4)])
-            self.assertRaises(TypeError, c, [1,2,3], shape={3})
-            self.assertRaises(TypeError, c, [1,2,3], shape=[3], strides={1})
-            self.assertRaises(TypeError, c, [1,2,3], shape=[3], offset=[])
-            self.assertRaises(TypeError, c, [1], shape=[1], format={})
-            self.assertRaises(TypeError, c, [1], shape=[1], flags={})
-            self.assertRaises(TypeError, c, [1], shape=[1], getbuf={})
+            self.assertRaises(BłądTypu, c, {1,2,3})
+            self.assertRaises(BłądTypu, c, [1,2,'3'])
+            self.assertRaises(BłądTypu, c, [1,2,(3,4)])
+            self.assertRaises(BłądTypu, c, [1,2,3], shape={3})
+            self.assertRaises(BłądTypu, c, [1,2,3], shape=[3], strides={1})
+            self.assertRaises(BłądTypu, c, [1,2,3], shape=[3], offset=[])
+            self.assertRaises(BłądTypu, c, [1], shape=[1], format={})
+            self.assertRaises(BłądTypu, c, [1], shape=[1], flags={})
+            self.assertRaises(BłądTypu, c, [1], shape=[1], getbuf={})
 
             # ND_FORTRAN flag is only valid without strides.
-            self.assertRaises(TypeError, c, [1], shape=[1], strides=[1],
+            self.assertRaises(BłądTypu, c, [1], shape=[1], strides=[1],
                               flags=ND_FORTRAN)
 
             # ND_PIL flag is only valid with ndim > 0.
-            self.assertRaises(TypeError, c, [1], shape=[], flags=ND_PIL)
+            self.assertRaises(BłądTypu, c, [1], shape=[], flags=ND_PIL)
 
             # Invalid items.
-            self.assertRaises(ValueError, c, [], shape=[1])
-            self.assertRaises(ValueError, c, ['XXX'], shape=[1], format="L")
+            self.assertRaises(BłądWartości, c, [], shape=[1])
+            self.assertRaises(BłądWartości, c, ['XXX'], shape=[1], format="L")
             # Invalid combination of items and format.
             self.assertRaises(struct.error, c, [1000], shape=[1], format="B")
-            self.assertRaises(ValueError, c, [1,(2,3)], shape=[2], format="B")
-            self.assertRaises(ValueError, c, [1,2,3], shape=[3], format="QL")
+            self.assertRaises(BłądWartości, c, [1,(2,3)], shape=[2], format="B")
+            self.assertRaises(BłądWartości, c, [1,2,3], shape=[3], format="QL")
 
             # Invalid ndim.
             n = ND_MAX_NDIM+1
-            self.assertRaises(ValueError, c, [1]*n, shape=[1]*n)
+            self.assertRaises(BłądWartości, c, [1]*n, shape=[1]*n)
 
             # Invalid shape.
-            self.assertRaises(ValueError, c, [1], shape=[-1])
-            self.assertRaises(ValueError, c, [1,2,3], shape=['3'])
-            self.assertRaises(OverflowError, c, [1], shape=[2**128])
+            self.assertRaises(BłądWartości, c, [1], shape=[-1])
+            self.assertRaises(BłądWartości, c, [1,2,3], shape=['3'])
+            self.assertRaises(BłądPrzepełnienia, c, [1], shape=[2**128])
             # prod(shape) * itemsize != len(items)
-            self.assertRaises(ValueError, c, [1,2,3,4,5], shape=[2,2], offset=3)
+            self.assertRaises(BłądWartości, c, [1,2,3,4,5], shape=[2,2], offset=3)
 
             # Invalid strides.
-            self.assertRaises(ValueError, c, [1,2,3], shape=[3], strides=['1'])
-            self.assertRaises(OverflowError, c, [1], shape=[1],
+            self.assertRaises(BłądWartości, c, [1,2,3], shape=[3], strides=['1'])
+            self.assertRaises(BłądPrzepełnienia, c, [1], shape=[1],
                               strides=[2**128])
 
             # Invalid combination of strides and shape.
-            self.assertRaises(ValueError, c, [1,2], shape=[2,1], strides=[1])
+            self.assertRaises(BłądWartości, c, [1,2], shape=[2,1], strides=[1])
             # Invalid combination of strides and format.
-            self.assertRaises(ValueError, c, [1,2,3,4], shape=[2], strides=[3],
+            self.assertRaises(BłądWartości, c, [1,2,3,4], shape=[2], strides=[3],
                               format="L")
 
             # Invalid offset.
-            self.assertRaises(ValueError, c, [1,2,3], shape=[3], offset=4)
-            self.assertRaises(ValueError, c, [1,2,3], shape=[1], offset=3,
+            self.assertRaises(BłądWartości, c, [1,2,3], shape=[3], offset=4)
+            self.assertRaises(BłądWartości, c, [1,2,3], shape=[1], offset=3,
                               format="L")
 
             # Invalid format.
-            self.assertRaises(ValueError, c, [1,2,3], shape=[3], format="")
+            self.assertRaises(BłądWartości, c, [1,2,3], shape=[3], format="")
             self.assertRaises(struct.error, c, [(1,2,3)], shape=[1],
                               format="@#$")
 
             # Striding out of the memory bounds.
             items = [1,2,3,4,5,6,7,8,9,10]
-            self.assertRaises(ValueError, c, items, shape=[2,3],
+            self.assertRaises(BłądWartości, c, items, shape=[2,3],
                               strides=[-3, -2], offset=5)
 
             # Constructing consumer: format argument invalid.
-            self.assertRaises(TypeError, c, bytearray(), format="Q")
+            self.assertRaises(BłądTypu, c, tablica_bajtów(), format="Q")
 
             # Constructing original base object: getbuf argument invalid.
-            self.assertRaises(TypeError, c, [1], shape=[1], getbuf=PyBUF_FULL)
+            self.assertRaises(BłądTypu, c, [1], shape=[1], getbuf=PyBUF_FULL)
 
             # Shape argument is mandatory for original base objects.
-            self.assertRaises(TypeError, c, [1])
+            self.assertRaises(BłądTypu, c, [1])
 
 
         # PyBUF_WRITABLE request to read-only provider.
-        self.assertRaises(BufferError, ndarray, b'123', getbuf=PyBUF_WRITABLE)
+        self.assertRaises(BłądBufora, ndarray, b'123', getbuf=PyBUF_WRITABLE)
 
         # ND_VAREXPORT can only be specified during construction.
         nd = ndarray([9], [1], flags=ND_VAREXPORT)
-        self.assertRaises(ValueError, nd.push, [1], [1], flags=ND_VAREXPORT)
+        self.assertRaises(BłądWartości, nd.push, [1], [1], flags=ND_VAREXPORT)
 
         # Invalid operation for consumers: push/pop
         nd = ndarray(b'123')
-        self.assertRaises(BufferError, nd.push, [1], [1])
-        self.assertRaises(BufferError, nd.pop)
+        self.assertRaises(BłądBufora, nd.push, [1], [1])
+        self.assertRaises(BłądBufora, nd.pop)
 
         # ND_VAREXPORT not set: push/pop fail with exported buffers
         nd = ndarray([9], [1])
         nd.push([1], [1])
-        m = memoryview(nd)
-        self.assertRaises(BufferError, nd.push, [1], [1])
-        self.assertRaises(BufferError, nd.pop)
+        m = widok_pamięci(nd)
+        self.assertRaises(BłądBufora, nd.push, [1], [1])
+        self.assertRaises(BłądBufora, nd.pop)
         m.release()
         nd.pop()
 
         # Single remaining buffer: pop fails
-        self.assertRaises(BufferError, nd.pop)
+        self.assertRaises(BłądBufora, nd.pop)
         del nd
 
         # get_pointer()
-        self.assertRaises(TypeError, get_pointer, {}, [1,2,3])
-        self.assertRaises(TypeError, get_pointer, b'123', {})
+        self.assertRaises(BłądTypu, get_pointer, {}, [1,2,3])
+        self.assertRaises(BłądTypu, get_pointer, b'123', {})
 
-        nd = ndarray(list(range(100)), shape=[1]*100)
-        self.assertRaises(ValueError, get_pointer, nd, [5])
+        nd = ndarray(lista(zakres(100)), shape=[1]*100)
+        self.assertRaises(BłądWartości, get_pointer, nd, [5])
 
-        nd = ndarray(list(range(12)), shape=[3,4])
-        self.assertRaises(ValueError, get_pointer, nd, [2,3,4])
-        self.assertRaises(ValueError, get_pointer, nd, [3,3])
-        self.assertRaises(ValueError, get_pointer, nd, [-3,3])
-        self.assertRaises(OverflowError, get_pointer, nd, [1<<64,3])
+        nd = ndarray(lista(zakres(12)), shape=[3,4])
+        self.assertRaises(BłądWartości, get_pointer, nd, [2,3,4])
+        self.assertRaises(BłądWartości, get_pointer, nd, [3,3])
+        self.assertRaises(BłądWartości, get_pointer, nd, [-3,3])
+        self.assertRaises(BłądPrzepełnienia, get_pointer, nd, [1<<64,3])
 
         # tolist() needs format
         ex = ndarray([1,2,3], shape=[3], format='L')
         nd = ndarray(ex, getbuf=PyBUF_SIMPLE)
-        self.assertRaises(ValueError, nd.tolist)
+        self.assertRaises(BłądWartości, nd.tolist)
 
         # memoryview_from_buffer()
         ex1 = ndarray([1,2,3], shape=[3], format='L')
         ex2 = ndarray(ex1)
         nd = ndarray(ex2)
-        self.assertRaises(TypeError, nd.memoryview_from_buffer)
+        self.assertRaises(BłądTypu, nd.memoryview_from_buffer)
 
         nd = ndarray([(1,)*200], shape=[1], format='L'*200)
-        self.assertRaises(TypeError, nd.memoryview_from_buffer)
+        self.assertRaises(BłądTypu, nd.memoryview_from_buffer)
 
         n = ND_MAX_NDIM
-        nd = ndarray(list(range(n)), shape=[1]*n)
-        self.assertRaises(ValueError, nd.memoryview_from_buffer)
+        nd = ndarray(lista(zakres(n)), shape=[1]*n)
+        self.assertRaises(BłądWartości, nd.memoryview_from_buffer)
 
         # get_contiguous()
         nd = ndarray([1], shape=[1])
-        self.assertRaises(TypeError, get_contiguous, 1, 2, 3, 4, 5)
-        self.assertRaises(TypeError, get_contiguous, nd, "xyz", 'C')
-        self.assertRaises(OverflowError, get_contiguous, nd, 2**64, 'C')
-        self.assertRaises(TypeError, get_contiguous, nd, PyBUF_READ, 961)
-        self.assertRaises(UnicodeEncodeError, get_contiguous, nd, PyBUF_READ,
+        self.assertRaises(BłądTypu, get_contiguous, 1, 2, 3, 4, 5)
+        self.assertRaises(BłądTypu, get_contiguous, nd, "xyz", 'C')
+        self.assertRaises(BłądPrzepełnienia, get_contiguous, nd, 2**64, 'C')
+        self.assertRaises(BłądTypu, get_contiguous, nd, PyBUF_READ, 961)
+        self.assertRaises(BłądKodowaniaUnicode, get_contiguous, nd, PyBUF_READ,
                           '\u2007')
-        self.assertRaises(ValueError, get_contiguous, nd, PyBUF_READ, 'Z')
-        self.assertRaises(ValueError, get_contiguous, nd, 255, 'A')
+        self.assertRaises(BłądWartości, get_contiguous, nd, PyBUF_READ, 'Z')
+        self.assertRaises(BłądWartości, get_contiguous, nd, 255, 'A')
 
         # cmp_contig()
         nd = ndarray([1], shape=[1])
-        self.assertRaises(TypeError, cmp_contig, 1, 2, 3, 4, 5)
-        self.assertRaises(TypeError, cmp_contig, {}, nd)
-        self.assertRaises(TypeError, cmp_contig, nd, {})
+        self.assertRaises(BłądTypu, cmp_contig, 1, 2, 3, 4, 5)
+        self.assertRaises(BłądTypu, cmp_contig, {}, nd)
+        self.assertRaises(BłądTypu, cmp_contig, nd, {})
 
         # is_contiguous()
         nd = ndarray([1], shape=[1])
-        self.assertRaises(TypeError, is_contiguous, 1, 2, 3, 4, 5)
-        self.assertRaises(TypeError, is_contiguous, {}, 'A')
-        self.assertRaises(TypeError, is_contiguous, nd, 201)
+        self.assertRaises(BłądTypu, is_contiguous, 1, 2, 3, 4, 5)
+        self.assertRaises(BłądTypu, is_contiguous, {}, 'A')
+        self.assertRaises(BłądTypu, is_contiguous, nd, 201)
 
     def test_ndarray_linked_list(self):
-        for perm in permutations(range(5)):
+        for perm in permutations(zakres(5)):
             m = [0]*5
             nd = ndarray([1,2,3], shape=[3], flags=ND_VAREXPORT)
-            m[0] = memoryview(nd)
+            m[0] = widok_pamięci(nd)
 
-            for i in range(1, 5):
+            for i in zakres(1, 5):
                 nd.push([1,2,3], shape=[3])
-                m[i] = memoryview(nd)
+                m[i] = widok_pamięci(nd)
 
-            for i in range(5):
+            for i in zakres(5):
                 m[perm[i]].release()
 
-            self.assertRaises(BufferError, nd.pop)
+            self.assertRaises(BłądBufora, nd.pop)
             del nd
 
     def test_ndarray_format_scalar(self):
@@ -1364,11 +1364,11 @@ class TestBufferProtocol(unittest.TestCase):
         nitems = randrange(1, 30)
         for fmt, items, _ in iter_format(nitems):
             itemsize = struct.calcsize(fmt)
-            for step in range(-5, 5):
+            for step in zakres(-5, 5):
                 if step == 0:
                     continue
 
-                shape = [len(items[::step])]
+                shape = [długość(items[::step])]
                 strides = [step*itemsize]
                 offset = itemsize*(nitems-1) if step < 0 else 0
 
@@ -1387,8 +1387,8 @@ class TestBufferProtocol(unittest.TestCase):
         self.assertEqual(nd.tolist(), farray(items, (3, 4)))
 
     def test_ndarray_multidim(self):
-        for ndim in range(5):
-            shape_t = [randrange(2, 10) for _ in range(ndim)]
+        for ndim in zakres(5):
+            shape_t = [randrange(2, 10) for _ in zakres(ndim)]
             nitems = prod(shape_t)
             for shape in permutations(shape_t):
 
@@ -1434,46 +1434,46 @@ class TestBufferProtocol(unittest.TestCase):
     def test_ndarray_index_invalid(self):
         # not writable
         nd = ndarray([1], shape=[1])
-        self.assertRaises(TypeError, nd.__setitem__, 1, 8)
-        mv = memoryview(nd)
+        self.assertRaises(BłądTypu, nd.__setitem__, 1, 8)
+        mv = widok_pamięci(nd)
         self.assertEqual(mv, nd)
-        self.assertRaises(TypeError, mv.__setitem__, 1, 8)
+        self.assertRaises(BłądTypu, mv.__setitem__, 1, 8)
 
         # cannot be deleted
         nd = ndarray([1], shape=[1], flags=ND_WRITABLE)
-        self.assertRaises(TypeError, nd.__delitem__, 1)
-        mv = memoryview(nd)
+        self.assertRaises(BłądTypu, nd.__delitem__, 1)
+        mv = widok_pamięci(nd)
         self.assertEqual(mv, nd)
-        self.assertRaises(TypeError, mv.__delitem__, 1)
+        self.assertRaises(BłądTypu, mv.__delitem__, 1)
 
         # overflow
         nd = ndarray([1], shape=[1], flags=ND_WRITABLE)
-        self.assertRaises(OverflowError, nd.__getitem__, 1<<64)
-        self.assertRaises(OverflowError, nd.__setitem__, 1<<64, 8)
-        mv = memoryview(nd)
+        self.assertRaises(BłądPrzepełnienia, nd.__getitem__, 1<<64)
+        self.assertRaises(BłądPrzepełnienia, nd.__setitem__, 1<<64, 8)
+        mv = widok_pamięci(nd)
         self.assertEqual(mv, nd)
-        self.assertRaises(IndexError, mv.__getitem__, 1<<64)
-        self.assertRaises(IndexError, mv.__setitem__, 1<<64, 8)
+        self.assertRaises(BłądIndeksu, mv.__getitem__, 1<<64)
+        self.assertRaises(BłądIndeksu, mv.__setitem__, 1<<64, 8)
 
         # format
         items = [1,2,3,4,5,6,7,8]
-        nd = ndarray(items, shape=[len(items)], format="B", flags=ND_WRITABLE)
+        nd = ndarray(items, shape=[długość(items)], format="B", flags=ND_WRITABLE)
         self.assertRaises(struct.error, nd.__setitem__, 2, 300)
-        self.assertRaises(ValueError, nd.__setitem__, 1, (100, 200))
-        mv = memoryview(nd)
+        self.assertRaises(BłądWartości, nd.__setitem__, 1, (100, 200))
+        mv = widok_pamięci(nd)
         self.assertEqual(mv, nd)
-        self.assertRaises(ValueError, mv.__setitem__, 2, 300)
-        self.assertRaises(TypeError, mv.__setitem__, 1, (100, 200))
+        self.assertRaises(BłądWartości, mv.__setitem__, 2, 300)
+        self.assertRaises(BłądTypu, mv.__setitem__, 1, (100, 200))
 
         items = [(1,2), (3,4), (5,6)]
-        nd = ndarray(items, shape=[len(items)], format="LQ", flags=ND_WRITABLE)
-        self.assertRaises(ValueError, nd.__setitem__, 2, 300)
+        nd = ndarray(items, shape=[długość(items)], format="LQ", flags=ND_WRITABLE)
+        self.assertRaises(BłądWartości, nd.__setitem__, 2, 300)
         self.assertRaises(struct.error, nd.__setitem__, 1, (b'\x001', 200))
 
     def test_ndarray_index_scalar(self):
         # scalar
         nd = ndarray(1, shape=(), flags=ND_WRITABLE)
-        mv = memoryview(nd)
+        mv = widok_pamięci(nd)
         self.assertEqual(mv, nd)
 
         x = nd[()];  self.assertEqual(x, 1)
@@ -1482,10 +1482,10 @@ class TestBufferProtocol(unittest.TestCase):
         x = mv[()];  self.assertEqual(x, 1)
         x = mv[...]; self.assertEqual(x.tolist(), nd.tolist())
 
-        self.assertRaises(TypeError, nd.__getitem__, 0)
-        self.assertRaises(TypeError, mv.__getitem__, 0)
-        self.assertRaises(TypeError, nd.__setitem__, 0, 8)
-        self.assertRaises(TypeError, mv.__setitem__, 0, 8)
+        self.assertRaises(BłądTypu, nd.__getitem__, 0)
+        self.assertRaises(BłądTypu, mv.__getitem__, 0)
+        self.assertRaises(BłądTypu, nd.__setitem__, 0, 8)
+        self.assertRaises(BłądTypu, mv.__setitem__, 0, 8)
 
         self.assertEqual(nd.tolist(), 1)
         self.assertEqual(mv.tolist(), 1)
@@ -1497,52 +1497,52 @@ class TestBufferProtocol(unittest.TestCase):
         mv[...] = 5; self.assertEqual(mv.tolist(), 5)
 
     def test_ndarray_index_null_strides(self):
-        ex = ndarray(list(range(2*4)), shape=[2, 4], flags=ND_WRITABLE)
+        ex = ndarray(lista(zakres(2*4)), shape=[2, 4], flags=ND_WRITABLE)
         nd = ndarray(ex, getbuf=PyBUF_CONTIG)
 
         # Sub-views are only possible for full exporters.
-        self.assertRaises(BufferError, nd.__getitem__, 1)
+        self.assertRaises(BłądBufora, nd.__getitem__, 1)
         # Same for slices.
-        self.assertRaises(BufferError, nd.__getitem__, slice(3,5,1))
+        self.assertRaises(BłądBufora, nd.__getitem__, wycinek(3,5,1))
 
     def test_ndarray_index_getitem_single(self):
         # getitem
         for fmt, items, _ in iter_format(5):
             nd = ndarray(items, shape=[5], format=fmt)
-            for i in range(-5, 5):
+            for i in zakres(-5, 5):
                 self.assertEqual(nd[i], items[i])
 
-            self.assertRaises(IndexError, nd.__getitem__, -6)
-            self.assertRaises(IndexError, nd.__getitem__, 5)
+            self.assertRaises(BłądIndeksu, nd.__getitem__, -6)
+            self.assertRaises(BłądIndeksu, nd.__getitem__, 5)
 
             if is_memoryview_format(fmt):
-                mv = memoryview(nd)
+                mv = widok_pamięci(nd)
                 self.assertEqual(mv, nd)
-                for i in range(-5, 5):
+                for i in zakres(-5, 5):
                     self.assertEqual(mv[i], items[i])
 
-                self.assertRaises(IndexError, mv.__getitem__, -6)
-                self.assertRaises(IndexError, mv.__getitem__, 5)
+                self.assertRaises(BłądIndeksu, mv.__getitem__, -6)
+                self.assertRaises(BłądIndeksu, mv.__getitem__, 5)
 
         # getitem with null strides
         for fmt, items, _ in iter_format(5):
             ex = ndarray(items, shape=[5], flags=ND_WRITABLE, format=fmt)
             nd = ndarray(ex, getbuf=PyBUF_CONTIG|PyBUF_FORMAT)
 
-            for i in range(-5, 5):
+            for i in zakres(-5, 5):
                 self.assertEqual(nd[i], items[i])
 
             if is_memoryview_format(fmt):
                 mv = nd.memoryview_from_buffer()
-                self.assertIs(mv.__eq__(nd), NotImplemented)
-                for i in range(-5, 5):
+                self.assertIs(mv.__eq__(nd), Niezaimplementowane)
+                for i in zakres(-5, 5):
                     self.assertEqual(mv[i], items[i])
 
         # getitem with null format
         items = [1,2,3,4,5]
         ex = ndarray(items, shape=[5])
         nd = ndarray(ex, getbuf=PyBUF_CONTIG_RO)
-        for i in range(-5, 5):
+        for i in zakres(-5, 5):
             self.assertEqual(nd[i], items[i])
 
         # getitem with null shape/strides/format
@@ -1550,40 +1550,40 @@ class TestBufferProtocol(unittest.TestCase):
         ex = ndarray(items, shape=[5])
         nd = ndarray(ex, getbuf=PyBUF_SIMPLE)
 
-        for i in range(-5, 5):
+        for i in zakres(-5, 5):
             self.assertEqual(nd[i], items[i])
 
     def test_ndarray_index_setitem_single(self):
         # assign single value
         for fmt, items, single_item in iter_format(5):
             nd = ndarray(items, shape=[5], format=fmt, flags=ND_WRITABLE)
-            for i in range(5):
+            for i in zakres(5):
                 items[i] = single_item
                 nd[i] = single_item
             self.assertEqual(nd.tolist(), items)
 
-            self.assertRaises(IndexError, nd.__setitem__, -6, single_item)
-            self.assertRaises(IndexError, nd.__setitem__, 5, single_item)
+            self.assertRaises(BłądIndeksu, nd.__setitem__, -6, single_item)
+            self.assertRaises(BłądIndeksu, nd.__setitem__, 5, single_item)
 
             if not is_memoryview_format(fmt):
                 continue
 
             nd = ndarray(items, shape=[5], format=fmt, flags=ND_WRITABLE)
-            mv = memoryview(nd)
+            mv = widok_pamięci(nd)
             self.assertEqual(mv, nd)
-            for i in range(5):
+            for i in zakres(5):
                 items[i] = single_item
                 mv[i] = single_item
             self.assertEqual(mv.tolist(), items)
 
-            self.assertRaises(IndexError, mv.__setitem__, -6, single_item)
-            self.assertRaises(IndexError, mv.__setitem__, 5, single_item)
+            self.assertRaises(BłądIndeksu, mv.__setitem__, -6, single_item)
+            self.assertRaises(BłądIndeksu, mv.__setitem__, 5, single_item)
 
 
         # assign single value: lobject = robject
         for fmt, items, single_item in iter_format(5):
             nd = ndarray(items, shape=[5], format=fmt, flags=ND_WRITABLE)
-            for i in range(-5, 4):
+            for i in zakres(-5, 4):
                 items[i] = items[i+1]
                 nd[i] = nd[i+1]
             self.assertEqual(nd.tolist(), items)
@@ -1592,9 +1592,9 @@ class TestBufferProtocol(unittest.TestCase):
                 continue
 
             nd = ndarray(items, shape=[5], format=fmt, flags=ND_WRITABLE)
-            mv = memoryview(nd)
+            mv = widok_pamięci(nd)
             self.assertEqual(mv, nd)
-            for i in range(-5, 4):
+            for i in zakres(-5, 4):
                 items[i] = items[i+1]
                 mv[i] = mv[i+1]
             self.assertEqual(mv.tolist(), items)
@@ -1611,11 +1611,11 @@ class TestBufferProtocol(unittest.TestCase):
                 nd = ndarray(items, shape=shape, format=fmt, flags=flags)
                 lst = carray(items, shape)
 
-                for i in range(-shape[0], shape[0]):
+                for i in zakres(-shape[0], shape[0]):
                     self.assertEqual(lst[i], nd[i].tolist())
-                    for j in range(-shape[1], shape[1]):
+                    for j in zakres(-shape[1], shape[1]):
                         self.assertEqual(lst[i][j], nd[i][j].tolist())
-                        for k in range(-shape[2], shape[2]):
+                        for k in zakres(-shape[2], shape[2]):
                             self.assertEqual(lst[i][j][k], nd[i][j][k])
 
                 # Fortran array
@@ -1623,29 +1623,29 @@ class TestBufferProtocol(unittest.TestCase):
                              flags=flags|ND_FORTRAN)
                 lst = farray(items, shape)
 
-                for i in range(-shape[0], shape[0]):
+                for i in zakres(-shape[0], shape[0]):
                     self.assertEqual(lst[i], nd[i].tolist())
-                    for j in range(-shape[1], shape[1]):
+                    for j in zakres(-shape[1], shape[1]):
                         self.assertEqual(lst[i][j], nd[i][j].tolist())
-                        for k in range(shape[2], shape[2]):
+                        for k in zakres(shape[2], shape[2]):
                             self.assertEqual(lst[i][j][k], nd[i][j][k])
 
     def test_ndarray_sequence(self):
         nd = ndarray(1, shape=())
-        self.assertRaises(TypeError, eval, "1 in nd", locals())
-        mv = memoryview(nd)
+        self.assertRaises(BłądTypu, oblicz, "1 in nd", zmienne_lokalne())
+        mv = widok_pamięci(nd)
         self.assertEqual(mv, nd)
-        self.assertRaises(TypeError, eval, "1 in mv", locals())
+        self.assertRaises(BłądTypu, oblicz, "1 in mv", zmienne_lokalne())
 
         for fmt, items, _ in iter_format(5):
             nd = ndarray(items, shape=[5], format=fmt)
-            for i, v in enumerate(nd):
+            for i, v in wylicz(nd):
                 self.assertEqual(v, items[i])
                 self.assertTrue(v in nd)
 
             if is_memoryview_format(fmt):
-                mv = memoryview(nd)
-                for i, v in enumerate(mv):
+                mv = widok_pamięci(nd)
+                for i, v in wylicz(mv):
                     self.assertEqual(v, items[i])
                     self.assertTrue(v in mv)
 
@@ -1654,89 +1654,89 @@ class TestBufferProtocol(unittest.TestCase):
 
         # rvalue is not an exporter
         xl = ndarray(items, shape=[8], flags=ND_WRITABLE)
-        ml = memoryview(xl)
-        self.assertRaises(TypeError, xl.__setitem__, slice(0,8,1), items)
-        self.assertRaises(TypeError, ml.__setitem__, slice(0,8,1), items)
+        ml = widok_pamięci(xl)
+        self.assertRaises(BłądTypu, xl.__setitem__, wycinek(0,8,1), items)
+        self.assertRaises(BłądTypu, ml.__setitem__, wycinek(0,8,1), items)
 
         # rvalue is not a full exporter
         xl = ndarray(items, shape=[8], flags=ND_WRITABLE)
         ex = ndarray(items, shape=[8], flags=ND_WRITABLE)
         xr = ndarray(ex, getbuf=PyBUF_ND)
-        self.assertRaises(BufferError, xl.__setitem__, slice(0,8,1), xr)
+        self.assertRaises(BłądBufora, xl.__setitem__, wycinek(0,8,1), xr)
 
         # zero step
         nd = ndarray(items, shape=[8], format="L", flags=ND_WRITABLE)
-        mv = memoryview(nd)
-        self.assertRaises(ValueError, nd.__getitem__, slice(0,1,0))
-        self.assertRaises(ValueError, mv.__getitem__, slice(0,1,0))
+        mv = widok_pamięci(nd)
+        self.assertRaises(BłądWartości, nd.__getitem__, wycinek(0,1,0))
+        self.assertRaises(BłądWartości, mv.__getitem__, wycinek(0,1,0))
 
         nd = ndarray(items, shape=[2,4], format="L", flags=ND_WRITABLE)
-        mv = memoryview(nd)
+        mv = widok_pamięci(nd)
 
-        self.assertRaises(ValueError, nd.__getitem__,
-                          (slice(0,1,1), slice(0,1,0)))
-        self.assertRaises(ValueError, nd.__getitem__,
-                          (slice(0,1,0), slice(0,1,1)))
-        self.assertRaises(TypeError, nd.__getitem__, "@%$")
-        self.assertRaises(TypeError, nd.__getitem__, ("@%$", slice(0,1,1)))
-        self.assertRaises(TypeError, nd.__getitem__, (slice(0,1,1), {}))
+        self.assertRaises(BłądWartości, nd.__getitem__,
+                          (wycinek(0,1,1), wycinek(0,1,0)))
+        self.assertRaises(BłądWartości, nd.__getitem__,
+                          (wycinek(0,1,0), wycinek(0,1,1)))
+        self.assertRaises(BłądTypu, nd.__getitem__, "@%$")
+        self.assertRaises(BłądTypu, nd.__getitem__, ("@%$", wycinek(0,1,1)))
+        self.assertRaises(BłądTypu, nd.__getitem__, (wycinek(0,1,1), {}))
 
         # memoryview: not implemented
-        self.assertRaises(NotImplementedError, mv.__getitem__,
-                          (slice(0,1,1), slice(0,1,0)))
-        self.assertRaises(TypeError, mv.__getitem__, "@%$")
+        self.assertRaises(BłądNiezaimplementowania, mv.__getitem__,
+                          (wycinek(0,1,1), wycinek(0,1,0)))
+        self.assertRaises(BłądTypu, mv.__getitem__, "@%$")
 
         # differing format
         xl = ndarray(items, shape=[8], format="B", flags=ND_WRITABLE)
         xr = ndarray(items, shape=[8], format="b")
-        ml = memoryview(xl)
-        mr = memoryview(xr)
-        self.assertRaises(ValueError, xl.__setitem__, slice(0,1,1), xr[7:8])
+        ml = widok_pamięci(xl)
+        mr = widok_pamięci(xr)
+        self.assertRaises(BłądWartości, xl.__setitem__, wycinek(0,1,1), xr[7:8])
         self.assertEqual(xl.tolist(), items)
-        self.assertRaises(ValueError, ml.__setitem__, slice(0,1,1), mr[7:8])
+        self.assertRaises(BłądWartości, ml.__setitem__, wycinek(0,1,1), mr[7:8])
         self.assertEqual(ml.tolist(), items)
 
         # differing itemsize
         xl = ndarray(items, shape=[8], format="B", flags=ND_WRITABLE)
         yr = ndarray(items, shape=[8], format="L")
-        ml = memoryview(xl)
-        mr = memoryview(xr)
-        self.assertRaises(ValueError, xl.__setitem__, slice(0,1,1), xr[7:8])
+        ml = widok_pamięci(xl)
+        mr = widok_pamięci(xr)
+        self.assertRaises(BłądWartości, xl.__setitem__, wycinek(0,1,1), xr[7:8])
         self.assertEqual(xl.tolist(), items)
-        self.assertRaises(ValueError, ml.__setitem__, slice(0,1,1), mr[7:8])
+        self.assertRaises(BłądWartości, ml.__setitem__, wycinek(0,1,1), mr[7:8])
         self.assertEqual(ml.tolist(), items)
 
         # differing ndim
         xl = ndarray(items, shape=[2, 4], format="b", flags=ND_WRITABLE)
         xr = ndarray(items, shape=[8], format="b")
-        ml = memoryview(xl)
-        mr = memoryview(xr)
-        self.assertRaises(ValueError, xl.__setitem__, slice(0,1,1), xr[7:8])
+        ml = widok_pamięci(xl)
+        mr = widok_pamięci(xr)
+        self.assertRaises(BłądWartości, xl.__setitem__, wycinek(0,1,1), xr[7:8])
         self.assertEqual(xl.tolist(), [[1,2,3,4], [5,6,7,8]])
-        self.assertRaises(NotImplementedError, ml.__setitem__, slice(0,1,1),
+        self.assertRaises(BłądNiezaimplementowania, ml.__setitem__, wycinek(0,1,1),
                           mr[7:8])
 
         # differing shape
         xl = ndarray(items, shape=[8], format="b", flags=ND_WRITABLE)
         xr = ndarray(items, shape=[8], format="b")
-        ml = memoryview(xl)
-        mr = memoryview(xr)
-        self.assertRaises(ValueError, xl.__setitem__, slice(0,2,1), xr[7:8])
+        ml = widok_pamięci(xl)
+        mr = widok_pamięci(xr)
+        self.assertRaises(BłądWartości, xl.__setitem__, wycinek(0,2,1), xr[7:8])
         self.assertEqual(xl.tolist(), items)
-        self.assertRaises(ValueError, ml.__setitem__, slice(0,2,1), mr[7:8])
+        self.assertRaises(BłądWartości, ml.__setitem__, wycinek(0,2,1), mr[7:8])
         self.assertEqual(ml.tolist(), items)
 
         # _testbuffer.c module functions
-        self.assertRaises(TypeError, slice_indices, slice(0,1,2), {})
-        self.assertRaises(TypeError, slice_indices, "###########", 1)
-        self.assertRaises(ValueError, slice_indices, slice(0,1,0), 4)
+        self.assertRaises(BłądTypu, slice_indices, wycinek(0,1,2), {})
+        self.assertRaises(BłądTypu, slice_indices, "###########", 1)
+        self.assertRaises(BłądWartości, slice_indices, wycinek(0,1,0), 4)
 
         x = ndarray(items, shape=[8], format="b", flags=ND_PIL)
-        self.assertRaises(TypeError, x.add_suboffsets)
+        self.assertRaises(BłądTypu, x.add_suboffsets)
 
         ex = ndarray(items, shape=[8], format="B")
         x = ndarray(ex, getbuf=PyBUF_SIMPLE)
-        self.assertRaises(TypeError, x.add_suboffsets)
+        self.assertRaises(BłądTypu, x.add_suboffsets)
 
     def test_ndarray_slice_zero_shape(self):
         items = [1,2,3,4,5,6,7,8,9,10,11,12]
@@ -1746,8 +1746,8 @@ class TestBufferProtocol(unittest.TestCase):
         x[4:4] = y[9:9]
         self.assertEqual(x.tolist(), items)
 
-        ml = memoryview(x)
-        mr = memoryview(y)
+        ml = widok_pamięci(x)
+        mr = widok_pamięci(y)
         self.assertEqual(ml, x)
         self.assertEqual(ml, y)
         ml[4:4] = mr[9:9]
@@ -1760,7 +1760,7 @@ class TestBufferProtocol(unittest.TestCase):
 
     def test_ndarray_slice_multidim(self):
         shape_t = (2, 3, 5)
-        ndim = len(shape_t)
+        ndim = długość(shape_t)
         nitems = prod(shape_t)
         for shape in permutations(shape_t):
 
@@ -1776,13 +1776,13 @@ class TestBufferProtocol(unittest.TestCase):
                     listerr = None
                     try:
                         sliced = multislice(lst, slices)
-                    except Exception as e:
+                    except Wyjątek as e:
                         listerr = e.__class__
 
                     nderr = None
                     try:
                         ndsliced = nd[slices]
-                    except Exception as e:
+                    except Wyjątek as e:
                         nderr = e.__class__
 
                     if nderr or listerr:
@@ -1792,7 +1792,7 @@ class TestBufferProtocol(unittest.TestCase):
 
     def test_ndarray_slice_redundant_suboffsets(self):
         shape_t = (2, 3, 5, 2)
-        ndim = len(shape_t)
+        ndim = długość(shape_t)
         nitems = prod(shape_t)
         for shape in permutations(shape_t):
 
@@ -1803,7 +1803,7 @@ class TestBufferProtocol(unittest.TestCase):
             nd.add_suboffsets()
             ex = ndarray(items, shape=shape, format=fmt)
             ex.add_suboffsets()
-            mv = memoryview(ex)
+            mv = widok_pamięci(ex)
             lst = carray(items, shape)
 
             for slices in rslices_ndim(ndim, shape):
@@ -1811,13 +1811,13 @@ class TestBufferProtocol(unittest.TestCase):
                 listerr = None
                 try:
                     sliced = multislice(lst, slices)
-                except Exception as e:
+                except Wyjątek as e:
                     listerr = e.__class__
 
                 nderr = None
                 try:
                     ndsliced = nd[slices]
-                except Exception as e:
+                except Wyjątek as e:
                     nderr = e.__class__
 
                 if nderr or listerr:
@@ -1834,7 +1834,7 @@ class TestBufferProtocol(unittest.TestCase):
                         f = flags|ND_WRITABLE
                         nd = ndarray(items, shape=[5], format=fmt, flags=f)
                         ex = ndarray(items, shape=[5], format=fmt, flags=f)
-                        mv = memoryview(ex)
+                        mv = widok_pamięci(ex)
 
                         lsterr = None
                         diff_structure = None
@@ -1843,18 +1843,18 @@ class TestBufferProtocol(unittest.TestCase):
                             lval = lst[lslice]
                             rval = lst[rslice]
                             lst[lslice] = lst[rslice]
-                            diff_structure = len(lval) != len(rval)
-                        except Exception as e:
+                            diff_structure = długość(lval) != długość(rval)
+                        except Wyjątek as e:
                             lsterr = e.__class__
 
                         nderr = None
                         try:
                             nd[lslice] = nd[rslice]
-                        except Exception as e:
+                        except Wyjątek as e:
                             nderr = e.__class__
 
                         if diff_structure: # ndarray cannot change shape
-                            self.assertIs(nderr, ValueError)
+                            self.assertIs(nderr, BłądWartości)
                         else:
                             self.assertEqual(nd.tolist(), lst)
                             self.assertIs(nderr, lsterr)
@@ -1865,11 +1865,11 @@ class TestBufferProtocol(unittest.TestCase):
                         mverr = None
                         try:
                             mv[lslice] = mv[rslice]
-                        except Exception as e:
+                        except Wyjątek as e:
                             mverr = e.__class__
 
                         if diff_structure: # memoryview cannot change shape
-                            self.assertIs(mverr, ValueError)
+                            self.assertIs(mverr, BłądWartości)
                         else:
                             self.assertEqual(mv.tolist(), lst)
                             self.assertEqual(mv, nd)
@@ -1881,14 +1881,14 @@ class TestBufferProtocol(unittest.TestCase):
 
     def test_ndarray_slice_assign_multidim(self):
         shape_t = (2, 3, 5)
-        ndim = len(shape_t)
+        ndim = długość(shape_t)
         nitems = prod(shape_t)
         for shape in permutations(shape_t):
 
             fmt, items, _ = randitems(nitems)
 
             for flags in (0, ND_PIL):
-                for _ in range(ITERATIONS):
+                for _ in zakres(ITERATIONS):
                     lslices, rslices = randslice_from_shape(ndim, shape)
 
                     nd = ndarray(items, shape=shape, format=fmt,
@@ -1898,13 +1898,13 @@ class TestBufferProtocol(unittest.TestCase):
                     listerr = None
                     try:
                         result = multislice_assign(lst, lst, lslices, rslices)
-                    except Exception as e:
+                    except Wyjątek as e:
                         listerr = e.__class__
 
                     nderr = None
                     try:
                         nd[lslices] = nd[rslices]
-                    except Exception as e:
+                    except Wyjątek as e:
                         nderr = e.__class__
 
                     if nderr or listerr:
@@ -1914,7 +1914,7 @@ class TestBufferProtocol(unittest.TestCase):
 
     def test_ndarray_random(self):
         # construction of valid arrays
-        for _ in range(ITERATIONS):
+        for _ in zakres(ITERATIONS):
             for fmt in fmtdict['@']:
                 itemsize = struct.calcsize(fmt)
 
@@ -1926,7 +1926,7 @@ class TestBufferProtocol(unittest.TestCase):
                 x = ndarray_from_structure(items, fmt, t)
                 xlist = x.tolist()
 
-                mv = memoryview(x)
+                mv = widok_pamięci(x)
                 if is_memoryview_format(fmt):
                     mvlist = mv.tolist()
                     self.assertEqual(mvlist, xlist)
@@ -1937,7 +1937,7 @@ class TestBufferProtocol(unittest.TestCase):
                     ylist = y.tolist()
                     self.assertEqual(xlist, ylist)
 
-                    mv = memoryview(y)
+                    mv = widok_pamięci(y)
                     if is_memoryview_format(fmt):
                         self.assertEqual(mv, y)
                         mvlist = mv.tolist()
@@ -1955,7 +1955,7 @@ class TestBufferProtocol(unittest.TestCase):
 
     def test_ndarray_random_invalid(self):
         # exceptions during construction of invalid arrays
-        for _ in range(ITERATIONS):
+        for _ in zakres(ITERATIONS):
             for fmt in fmtdict['@']:
                 itemsize = struct.calcsize(fmt)
 
@@ -1967,7 +1967,7 @@ class TestBufferProtocol(unittest.TestCase):
                 nderr = False
                 try:
                     x = ndarray_from_structure(items, fmt, t)
-                except Exception as e:
+                except Wyjątek as e:
                     nderr = e.__class__
                 self.assertTrue(nderr)
 
@@ -1975,7 +1975,7 @@ class TestBufferProtocol(unittest.TestCase):
                     numpy_err = False
                     try:
                         y = numpy_array_from_structure(items, fmt, t)
-                    except Exception as e:
+                    except Wyjątek as e:
                         numpy_err = e.__class__
 
                     if 0: # https://github.com/numpy/numpy/issues/2503
@@ -1983,7 +1983,7 @@ class TestBufferProtocol(unittest.TestCase):
 
     def test_ndarray_random_slice_assign(self):
         # valid slice assignments
-        for _ in range(ITERATIONS):
+        for _ in zakres(ITERATIONS):
             for fmt in fmtdict['@']:
                 itemsize = struct.calcsize(fmt)
 
@@ -2002,8 +2002,8 @@ class TestBufferProtocol(unittest.TestCase):
                 xllist = xl.tolist()
                 xrlist = xr.tolist()
 
-                ml = memoryview(xl)
-                mr = memoryview(xr)
+                ml = widok_pamięci(xl)
+                mr = widok_pamięci(xr)
                 self.assertEqual(ml.tolist(), xllist)
                 self.assertEqual(mr.tolist(), xrlist)
 
@@ -2017,8 +2017,8 @@ class TestBufferProtocol(unittest.TestCase):
                     self.assertEqual(xllist, yllist)
                     self.assertEqual(xrlist, yrlist)
 
-                    ml = memoryview(yl)
-                    mr = memoryview(yr)
+                    ml = widok_pamięci(yl)
+                    mr = widok_pamięci(yr)
                     self.assertEqual(ml.tolist(), yllist)
                     self.assertEqual(mr.tolist(), yrlist)
 
@@ -2060,7 +2060,7 @@ class TestBufferProtocol(unittest.TestCase):
         # zeros in shape
         for flags in (0, ND_PIL):
             nd = ndarray([1,2,3], shape=[0], flags=flags)
-            mv = memoryview(nd)
+            mv = widok_pamięci(nd)
             self.assertEqual(mv, nd)
             self.assertEqual(nd.tolist(), [])
             self.assertEqual(mv.tolist(), [])
@@ -2079,43 +2079,43 @@ class TestBufferProtocol(unittest.TestCase):
         # zero strides
         for flags in (0, ND_PIL):
             nd = ndarray([1], shape=[5], strides=[0], flags=flags)
-            mv = memoryview(nd)
+            mv = widok_pamięci(nd)
             self.assertEqual(mv, nd)
             self.assertEqual(nd.tolist(), [1, 1, 1, 1, 1])
             self.assertEqual(mv.tolist(), [1, 1, 1, 1, 1])
 
     def test_ndarray_offset(self):
-        nd = ndarray(list(range(20)), shape=[3], offset=7)
+        nd = ndarray(lista(zakres(20)), shape=[3], offset=7)
         self.assertEqual(nd.offset, 7)
         self.assertEqual(nd.tolist(), [7,8,9])
 
     def test_ndarray_memoryview_from_buffer(self):
         for flags in (0, ND_PIL):
-            nd = ndarray(list(range(3)), shape=[3], flags=flags)
+            nd = ndarray(lista(zakres(3)), shape=[3], flags=flags)
             m = nd.memoryview_from_buffer()
             self.assertEqual(m, nd)
 
     def test_ndarray_get_pointer(self):
         for flags in (0, ND_PIL):
-            nd = ndarray(list(range(3)), shape=[3], flags=flags)
-            for i in range(3):
+            nd = ndarray(lista(zakres(3)), shape=[3], flags=flags)
+            for i in zakres(3):
                 self.assertEqual(nd[i], get_pointer(nd, [i]))
 
     def test_ndarray_tolist_null_strides(self):
-        ex = ndarray(list(range(20)), shape=[2,2,5])
+        ex = ndarray(lista(zakres(20)), shape=[2,2,5])
 
         nd = ndarray(ex, getbuf=PyBUF_ND|PyBUF_FORMAT)
         self.assertEqual(nd.tolist(), ex.tolist())
 
-        m = memoryview(ex)
+        m = widok_pamięci(ex)
         self.assertEqual(m.tolist(), ex.tolist())
 
     def test_ndarray_cmp_contig(self):
 
         self.assertFalse(cmp_contig(b"123", b"456"))
 
-        x = ndarray(list(range(12)), shape=[3,4])
-        y = ndarray(list(range(12)), shape=[4,3])
+        x = ndarray(lista(zakres(12)), shape=[3,4])
+        y = ndarray(lista(zakres(12)), shape=[4,3])
         self.assertFalse(cmp_contig(x, y))
 
         x = ndarray([1], shape=[1], format="B")
@@ -2126,38 +2126,38 @@ class TestBufferProtocol(unittest.TestCase):
 
         a = array.array('L', [1,2,3])
         nd = ndarray(a)
-        self.assertRaises(ValueError, hash, nd)
+        self.assertRaises(BłądWartości, skrót, nd)
 
         # one-dimensional
-        b = bytes(list(range(12)))
+        b = bajty(lista(zakres(12)))
 
-        nd = ndarray(list(range(12)), shape=[12])
-        self.assertEqual(hash(nd), hash(b))
+        nd = ndarray(lista(zakres(12)), shape=[12])
+        self.assertEqual(skrót(nd), skrót(b))
 
         # C-contiguous
-        nd = ndarray(list(range(12)), shape=[3,4])
-        self.assertEqual(hash(nd), hash(b))
+        nd = ndarray(lista(zakres(12)), shape=[3,4])
+        self.assertEqual(skrót(nd), skrót(b))
 
-        nd = ndarray(list(range(12)), shape=[3,2,2])
-        self.assertEqual(hash(nd), hash(b))
+        nd = ndarray(lista(zakres(12)), shape=[3,2,2])
+        self.assertEqual(skrót(nd), skrót(b))
 
         # Fortran contiguous
-        b = bytes(transpose(list(range(12)), shape=[4,3]))
-        nd = ndarray(list(range(12)), shape=[3,4], flags=ND_FORTRAN)
-        self.assertEqual(hash(nd), hash(b))
+        b = bajty(transpose(lista(zakres(12)), shape=[4,3]))
+        nd = ndarray(lista(zakres(12)), shape=[3,4], flags=ND_FORTRAN)
+        self.assertEqual(skrót(nd), skrót(b))
 
-        b = bytes(transpose(list(range(12)), shape=[2,3,2]))
-        nd = ndarray(list(range(12)), shape=[2,3,2], flags=ND_FORTRAN)
-        self.assertEqual(hash(nd), hash(b))
+        b = bajty(transpose(lista(zakres(12)), shape=[2,3,2]))
+        nd = ndarray(lista(zakres(12)), shape=[2,3,2], flags=ND_FORTRAN)
+        self.assertEqual(skrót(nd), skrót(b))
 
         # suboffsets
-        b = bytes(list(range(12)))
-        nd = ndarray(list(range(12)), shape=[2,2,3], flags=ND_PIL)
-        self.assertEqual(hash(nd), hash(b))
+        b = bajty(lista(zakres(12)))
+        nd = ndarray(lista(zakres(12)), shape=[2,2,3], flags=ND_PIL)
+        self.assertEqual(skrót(nd), skrót(b))
 
         # non-byte formats
-        nd = ndarray(list(range(12)), shape=[2,2,3], format='L')
-        self.assertEqual(hash(nd), hash(nd.tobytes()))
+        nd = ndarray(lista(zakres(12)), shape=[2,2,3], format='L')
+        self.assertEqual(skrót(nd), skrót(nd.tobytes()))
 
     def test_py_buffer_to_contiguous(self):
 
@@ -2174,7 +2174,7 @@ class TestBufferProtocol(unittest.TestCase):
         )
 
         # no buffer interface
-        self.assertRaises(TypeError, py_buffer_to_contiguous, {}, 'F',
+        self.assertRaises(BłądTypu, py_buffer_to_contiguous, {}, 'F',
                           PyBUF_FULL_RO)
 
         # scalar, read-only request
@@ -2191,7 +2191,7 @@ class TestBufferProtocol(unittest.TestCase):
                 b = py_buffer_to_contiguous(nd, order, request)
                 self.assertEqual(b, b'')
 
-        nd = ndarray(list(range(8)), shape=[2, 0, 7], format="L",
+        nd = ndarray(lista(zakres(8)), shape=[2, 0, 7], format="L",
                      flags=ND_WRITABLE)
         for order in ['C', 'F', 'A']:
             for request in requests:
@@ -2231,7 +2231,7 @@ class TestBufferProtocol(unittest.TestCase):
             for request in requests:
                 try:
                     b = py_buffer_to_contiguous(nd, order, request)
-                except BufferError:
+                except BłądBufora:
                     continue
                 self.assertEqual(b, ndbytes)
 
@@ -2299,11 +2299,11 @@ class TestBufferProtocol(unittest.TestCase):
         ###
 
         # multi-dimensional, contiguous input
-        lst = list(range(12))
+        lst = lista(zakres(12))
         for f in [0, ND_FORTRAN]:
             nd = ndarray(lst, shape=[3, 4], flags=f|ND_WRITABLE)
             if numpy_array:
-                na = numpy_array(buffer=bytearray(lst),
+                na = numpy_array(buffer=tablica_bajtów(lst),
                                  shape=[3, 4], dtype='B',
                                  order='C' if f == 0 else 'F')
 
@@ -2317,7 +2317,7 @@ class TestBufferProtocol(unittest.TestCase):
             for request in requests:
                 try:
                     b = py_buffer_to_contiguous(nd, 'C', request)
-                except BufferError:
+                except BłądBufora:
                     continue
 
                 self.assertEqual(b, expected)
@@ -2325,7 +2325,7 @@ class TestBufferProtocol(unittest.TestCase):
                 # Check that output can be used as the basis for constructing
                 # a C array that is logically identical to the input array.
                 y = ndarray([v for v in b], shape=[3, 4], flags=ND_WRITABLE)
-                self.assertEqual(memoryview(y), memoryview(nd))
+                self.assertEqual(widok_pamięci(y), widok_pamięci(nd))
 
                 if numpy_array:
                     self.assertEqual(b, na.tobytes(order='C'))
@@ -2341,14 +2341,14 @@ class TestBufferProtocol(unittest.TestCase):
                             PyBUF_STRIDES, PyBUF_ND]:
                 try:
                     b = py_buffer_to_contiguous(nd, 'F', request)
-                except BufferError:
+                except BłądBufora:
                     continue
                 self.assertEqual(b, expected)
 
                 # Check that output can be used as the basis for constructing
                 # a Fortran array that is logically identical to the input array.
                 y = ndarray([v for v in b], shape=[3, 4], flags=ND_FORTRAN|ND_WRITABLE)
-                self.assertEqual(memoryview(y), memoryview(nd))
+                self.assertEqual(widok_pamięci(y), widok_pamięci(nd))
 
                 if numpy_array:
                     self.assertEqual(b, na.tobytes(order='F'))
@@ -2363,7 +2363,7 @@ class TestBufferProtocol(unittest.TestCase):
                             PyBUF_STRIDES, PyBUF_ND]:
                 try:
                     b = py_buffer_to_contiguous(nd, 'A', request)
-                except BufferError:
+                except BłądBufora:
                     continue
 
                 self.assertEqual(b, expected)
@@ -2372,47 +2372,47 @@ class TestBufferProtocol(unittest.TestCase):
                 # an array with order=f that is logically identical to the input
                 # array.
                 y = ndarray([v for v in b], shape=[3, 4], flags=f|ND_WRITABLE)
-                self.assertEqual(memoryview(y), memoryview(nd))
+                self.assertEqual(widok_pamięci(y), widok_pamięci(nd))
 
                 if numpy_array:
                     self.assertEqual(b, na.tobytes(order='A'))
 
         # multi-dimensional, non-contiguous input
-        nd = ndarray(list(range(12)), shape=[3, 4], flags=ND_WRITABLE|ND_PIL)
+        nd = ndarray(lista(zakres(12)), shape=[3, 4], flags=ND_WRITABLE|ND_PIL)
 
         # 'C'
         b = py_buffer_to_contiguous(nd, 'C', PyBUF_FULL_RO)
         self.assertEqual(b, nd.tobytes())
         y = ndarray([v for v in b], shape=[3, 4], flags=ND_WRITABLE)
-        self.assertEqual(memoryview(y), memoryview(nd))
+        self.assertEqual(widok_pamięci(y), widok_pamięci(nd))
 
         # 'F'
         b = py_buffer_to_contiguous(nd, 'F', PyBUF_FULL_RO)
         x = ndarray(transpose(lst, [3, 4]), shape=[4, 3], flags=ND_WRITABLE)
         self.assertEqual(b, x.tobytes())
         y = ndarray([v for v in b], shape=[3, 4], flags=ND_FORTRAN|ND_WRITABLE)
-        self.assertEqual(memoryview(y), memoryview(nd))
+        self.assertEqual(widok_pamięci(y), widok_pamięci(nd))
 
         # 'A'
         b = py_buffer_to_contiguous(nd, 'A', PyBUF_FULL_RO)
         self.assertEqual(b, nd.tobytes())
         y = ndarray([v for v in b], shape=[3, 4], flags=ND_WRITABLE)
-        self.assertEqual(memoryview(y), memoryview(nd))
+        self.assertEqual(widok_pamięci(y), widok_pamięci(nd))
 
     def test_memoryview_construction(self):
 
-        items_shape = [(9, []), ([1,2,3], [3]), (list(range(2*3*5)), [2,3,5])]
+        items_shape = [(9, []), ([1,2,3], [3]), (lista(zakres(2*3*5)), [2,3,5])]
 
         # NumPy style, C-contiguous:
         for items, shape in items_shape:
 
             # From PEP-3118 compliant exporter:
             ex = ndarray(items, shape=shape)
-            m = memoryview(ex)
+            m = widok_pamięci(ex)
             self.assertTrue(m.c_contiguous)
             self.assertTrue(m.contiguous)
 
-            ndim = len(shape)
+            ndim = długość(shape)
             strides = strides_from_shape(ndim, shape, 1, 'C')
             lst = carray(items, shape)
 
@@ -2422,7 +2422,7 @@ class TestBufferProtocol(unittest.TestCase):
                         lst=lst)
 
             # From memoryview:
-            m2 = memoryview(m)
+            m2 = widok_pamięci(m)
             self.verify(m2, obj=ex,
                         itemsize=1, fmt='B', readonly=True,
                         ndim=ndim, shape=shape, strides=strides,
@@ -2455,11 +2455,11 @@ class TestBufferProtocol(unittest.TestCase):
 
             # From PEP-3118 compliant exporter:
             ex = ndarray(items, shape=shape, flags=ND_FORTRAN)
-            m = memoryview(ex)
+            m = widok_pamięci(ex)
             self.assertTrue(m.f_contiguous)
             self.assertTrue(m.contiguous)
 
-            ndim = len(shape)
+            ndim = długość(shape)
             strides = strides_from_shape(ndim, shape, 1, 'F')
             lst = farray(items, shape)
 
@@ -2469,7 +2469,7 @@ class TestBufferProtocol(unittest.TestCase):
                         lst=lst)
 
             # From memoryview:
-            m2 = memoryview(m)
+            m2 = widok_pamięci(m)
             self.verify(m2, obj=ex,
                         itemsize=1, fmt='B', readonly=True,
                         ndim=ndim, shape=shape, strides=strides,
@@ -2480,9 +2480,9 @@ class TestBufferProtocol(unittest.TestCase):
 
             # From PEP-3118 compliant exporter:
             ex = ndarray(items, shape=shape, flags=ND_PIL)
-            m = memoryview(ex)
+            m = widok_pamięci(ex)
 
-            ndim = len(shape)
+            ndim = długość(shape)
             lst = carray(items, shape)
 
             self.verify(m, obj=ex,
@@ -2491,30 +2491,30 @@ class TestBufferProtocol(unittest.TestCase):
                         lst=lst)
 
             # From memoryview:
-            m2 = memoryview(m)
+            m2 = widok_pamięci(m)
             self.verify(m2, obj=ex,
                         itemsize=1, fmt='B', readonly=True,
                         ndim=ndim, shape=shape, strides=ex.strides,
                         lst=lst)
 
         # Invalid number of arguments:
-        self.assertRaises(TypeError, memoryview, b'9', 'x')
+        self.assertRaises(BłądTypu, widok_pamięci, b'9', 'x')
         # Not a buffer provider:
-        self.assertRaises(TypeError, memoryview, {})
+        self.assertRaises(BłądTypu, widok_pamięci, {})
         # Non-compliant buffer provider:
         ex = ndarray([1,2,3], shape=[3])
         nd = ndarray(ex, getbuf=PyBUF_SIMPLE)
-        self.assertRaises(BufferError, memoryview, nd)
+        self.assertRaises(BłądBufora, widok_pamięci, nd)
         nd = ndarray(ex, getbuf=PyBUF_CONTIG_RO|PyBUF_FORMAT)
-        self.assertRaises(BufferError, memoryview, nd)
+        self.assertRaises(BłądBufora, widok_pamięci, nd)
 
         # ndim > 64
         nd = ndarray([1]*128, shape=[1]*128, format='L')
-        self.assertRaises(ValueError, memoryview, nd)
-        self.assertRaises(ValueError, nd.memoryview_from_buffer)
-        self.assertRaises(ValueError, get_contiguous, nd, PyBUF_READ, 'C')
-        self.assertRaises(ValueError, get_contiguous, nd, PyBUF_READ, 'F')
-        self.assertRaises(ValueError, get_contiguous, nd[::-1], PyBUF_READ, 'C')
+        self.assertRaises(BłądWartości, widok_pamięci, nd)
+        self.assertRaises(BłądWartości, nd.memoryview_from_buffer)
+        self.assertRaises(BłądWartości, get_contiguous, nd, PyBUF_READ, 'C')
+        self.assertRaises(BłądWartości, get_contiguous, nd, PyBUF_READ, 'F')
+        self.assertRaises(BłądWartości, get_contiguous, nd[::-1], PyBUF_READ, 'C')
 
     def test_memoryview_cast_zero_shape(self):
         # Casts are undefined if buffer is multidimensional and shape
@@ -2525,11 +2525,11 @@ class TestBufferProtocol(unittest.TestCase):
         for shape in ([0,3,3], [3,0,3], [0,3,3]):
             ex = ndarray(items, shape=shape)
             self.assertTrue(ex.c_contiguous)
-            msrc = memoryview(ex)
-            self.assertRaises(TypeError, msrc.cast, 'c')
+            msrc = widok_pamięci(ex)
+            self.assertRaises(BłądTypu, msrc.cast, 'c')
         # Monodimensional empty view can be cast (issue #19014).
         for fmt, _, _ in iter_format(1, 'memoryview'):
-            msrc = memoryview(b'')
+            msrc = widok_pamięci(b'')
             m = msrc.cast(fmt)
             self.assertEqual(m.tobytes(), b'')
             self.assertEqual(m.tolist(), [])
@@ -2542,22 +2542,22 @@ class TestBufferProtocol(unittest.TestCase):
         base_struct = 'Pnin 2P2n2i5P P'
         per_dim = '3n'
 
-        items = list(range(8))
-        check(memoryview(b''), vsize(base_struct + 1 * per_dim))
+        items = lista(zakres(8))
+        check(widok_pamięci(b''), vsize(base_struct + 1 * per_dim))
         a = ndarray(items, shape=[2, 4], format="b")
-        check(memoryview(a), vsize(base_struct + 2 * per_dim))
+        check(widok_pamięci(a), vsize(base_struct + 2 * per_dim))
         a = ndarray(items, shape=[2, 2, 2], format="b")
-        check(memoryview(a), vsize(base_struct + 3 * per_dim))
+        check(widok_pamięci(a), vsize(base_struct + 3 * per_dim))
 
     def test_memoryview_struct_module(self):
 
-        class INT(object):
+        class INT(obiekt):
             def __init__(self, val):
                 self.val = val
             def __int__(self):
                 return self.val
 
-        class IDX(object):
+        class IDX(obiekt):
             def __init__(self, val):
                 self.val = val
             def __index__(self):
@@ -2568,15 +2568,15 @@ class TestBufferProtocol(unittest.TestCase):
         values = [INT(9), IDX(9),
                   2.2+3j, Decimal("-21.1"), 12.2, Fraction(5, 2),
                   [1,2,3], {4,5,6}, {7:8}, (), (9,),
-                  True, False, None, Ellipsis,
-                  b'a', b'abc', bytearray(b'a'), bytearray(b'abc'),
+                  True, False, None, Wielokropek,
+                  b'a', b'abc', tablica_bajtów(b'a'), tablica_bajtów(b'abc'),
                   'a', 'abc', r'a', r'abc',
                   f, lambda x: x]
 
         for fmt, items, item in iter_format(10, 'memoryview'):
             ex = ndarray(items, shape=[10], format=fmt, flags=ND_WRITABLE)
             nd = ndarray(items, shape=[10], format=fmt, flags=ND_WRITABLE)
-            m = memoryview(ex)
+            m = widok_pamięci(ex)
 
             struct.pack_into(fmt, nd, 0, item)
             m[0] = item
@@ -2596,7 +2596,7 @@ class TestBufferProtocol(unittest.TestCase):
                 mv_err = None
                 try:
                     m[1] = v
-                except (TypeError, ValueError) as e:
+                except (BłądTypu, BłądWartości) as e:
                     mv_err = e.__class__
 
                 if struct_err or mv_err:
@@ -2611,8 +2611,8 @@ class TestBufferProtocol(unittest.TestCase):
         # PyBuffer_GetContiguous().
         ex = ndarray([1,2,3], shape=[3], strides=[0])
         self.assertFalse(ex.c_contiguous)
-        msrc = memoryview(ex)
-        self.assertRaises(TypeError, msrc.cast, 'c')
+        msrc = widok_pamięci(ex)
+        self.assertRaises(BłądTypu, msrc.cast, 'c')
 
     def test_memoryview_cast_invalid(self):
         # invalid format
@@ -2622,118 +2622,118 @@ class TestBufferProtocol(unittest.TestCase):
             for dfmt in NON_BYTE_FORMAT:
                 dformat = '@' + dfmt if randrange(2) else dfmt
                 dsize = struct.calcsize(dformat)
-                ex = ndarray(list(range(32)), shape=[32//ssize], format=sformat)
-                msrc = memoryview(ex)
-                self.assertRaises(TypeError, msrc.cast, dfmt, [32//dsize])
+                ex = ndarray(lista(zakres(32)), shape=[32//ssize], format=sformat)
+                msrc = widok_pamięci(ex)
+                self.assertRaises(BłądTypu, msrc.cast, dfmt, [32//dsize])
 
         for sfmt, sitems, _ in iter_format(1):
             ex = ndarray(sitems, shape=[1], format=sfmt)
-            msrc = memoryview(ex)
+            msrc = widok_pamięci(ex)
             for dfmt, _, _ in iter_format(1):
                 if not is_memoryview_format(dfmt):
-                    self.assertRaises(ValueError, msrc.cast, dfmt,
+                    self.assertRaises(BłądWartości, msrc.cast, dfmt,
                                       [32//dsize])
                 else:
                     if not is_byte_format(sfmt) and not is_byte_format(dfmt):
-                        self.assertRaises(TypeError, msrc.cast, dfmt,
+                        self.assertRaises(BłądTypu, msrc.cast, dfmt,
                                           [32//dsize])
 
         # invalid shape
         size_h = struct.calcsize('h')
         size_d = struct.calcsize('d')
-        ex = ndarray(list(range(2*2*size_d)), shape=[2,2,size_d], format='h')
-        msrc = memoryview(ex)
-        self.assertRaises(TypeError, msrc.cast, shape=[2,2,size_h], format='d')
+        ex = ndarray(lista(zakres(2*2*size_d)), shape=[2,2,size_d], format='h')
+        msrc = widok_pamięci(ex)
+        self.assertRaises(BłądTypu, msrc.cast, shape=[2,2,size_h], format='d')
 
-        ex = ndarray(list(range(120)), shape=[1,2,3,4,5])
-        m = memoryview(ex)
+        ex = ndarray(lista(zakres(120)), shape=[1,2,3,4,5])
+        m = widok_pamięci(ex)
 
         # incorrect number of args
-        self.assertRaises(TypeError, m.cast)
-        self.assertRaises(TypeError, m.cast, 1, 2, 3)
+        self.assertRaises(BłądTypu, m.cast)
+        self.assertRaises(BłądTypu, m.cast, 1, 2, 3)
 
         # incorrect dest format type
-        self.assertRaises(TypeError, m.cast, {})
+        self.assertRaises(BłądTypu, m.cast, {})
 
         # incorrect dest format
-        self.assertRaises(ValueError, m.cast, "X")
-        self.assertRaises(ValueError, m.cast, "@X")
-        self.assertRaises(ValueError, m.cast, "@XY")
+        self.assertRaises(BłądWartości, m.cast, "X")
+        self.assertRaises(BłądWartości, m.cast, "@X")
+        self.assertRaises(BłądWartości, m.cast, "@XY")
 
         # dest format not implemented
-        self.assertRaises(ValueError, m.cast, "=B")
-        self.assertRaises(ValueError, m.cast, "!L")
-        self.assertRaises(ValueError, m.cast, "<P")
-        self.assertRaises(ValueError, m.cast, ">l")
-        self.assertRaises(ValueError, m.cast, "BI")
-        self.assertRaises(ValueError, m.cast, "xBI")
+        self.assertRaises(BłądWartości, m.cast, "=B")
+        self.assertRaises(BłądWartości, m.cast, "!L")
+        self.assertRaises(BłądWartości, m.cast, "<P")
+        self.assertRaises(BłądWartości, m.cast, ">l")
+        self.assertRaises(BłądWartości, m.cast, "BI")
+        self.assertRaises(BłądWartości, m.cast, "xBI")
 
         # src format not implemented
         ex = ndarray([(1,2), (3,4)], shape=[2], format="II")
-        m = memoryview(ex)
-        self.assertRaises(NotImplementedError, m.__getitem__, 0)
-        self.assertRaises(NotImplementedError, m.__setitem__, 0, 8)
-        self.assertRaises(NotImplementedError, m.tolist)
+        m = widok_pamięci(ex)
+        self.assertRaises(BłądNiezaimplementowania, m.__getitem__, 0)
+        self.assertRaises(BłądNiezaimplementowania, m.__setitem__, 0, 8)
+        self.assertRaises(BłądNiezaimplementowania, m.tolist)
 
         # incorrect shape type
-        ex = ndarray(list(range(120)), shape=[1,2,3,4,5])
-        m = memoryview(ex)
-        self.assertRaises(TypeError, m.cast, "B", shape={})
+        ex = ndarray(lista(zakres(120)), shape=[1,2,3,4,5])
+        m = widok_pamięci(ex)
+        self.assertRaises(BłądTypu, m.cast, "B", shape={})
 
         # incorrect shape elements
-        ex = ndarray(list(range(120)), shape=[2*3*4*5])
-        m = memoryview(ex)
-        self.assertRaises(OverflowError, m.cast, "B", shape=[2**64])
-        self.assertRaises(ValueError, m.cast, "B", shape=[-1])
-        self.assertRaises(ValueError, m.cast, "B", shape=[2,3,4,5,6,7,-1])
-        self.assertRaises(ValueError, m.cast, "B", shape=[2,3,4,5,6,7,0])
-        self.assertRaises(TypeError, m.cast, "B", shape=[2,3,4,5,6,7,'x'])
+        ex = ndarray(lista(zakres(120)), shape=[2*3*4*5])
+        m = widok_pamięci(ex)
+        self.assertRaises(BłądPrzepełnienia, m.cast, "B", shape=[2**64])
+        self.assertRaises(BłądWartości, m.cast, "B", shape=[-1])
+        self.assertRaises(BłądWartości, m.cast, "B", shape=[2,3,4,5,6,7,-1])
+        self.assertRaises(BłądWartości, m.cast, "B", shape=[2,3,4,5,6,7,0])
+        self.assertRaises(BłądTypu, m.cast, "B", shape=[2,3,4,5,6,7,'x'])
 
         # N-D -> N-D cast
-        ex = ndarray(list([9 for _ in range(3*5*7*11)]), shape=[3,5,7,11])
-        m = memoryview(ex)
-        self.assertRaises(TypeError, m.cast, "I", shape=[2,3,4,5])
+        ex = ndarray(lista([9 for _ in zakres(3*5*7*11)]), shape=[3,5,7,11])
+        m = widok_pamięci(ex)
+        self.assertRaises(BłądTypu, m.cast, "I", shape=[2,3,4,5])
 
         # cast with ndim > 64
-        nd = ndarray(list(range(128)), shape=[128], format='I')
-        m = memoryview(nd)
-        self.assertRaises(ValueError, m.cast, 'I', [1]*128)
+        nd = ndarray(lista(zakres(128)), shape=[128], format='I')
+        m = widok_pamięci(nd)
+        self.assertRaises(BłądWartości, m.cast, 'I', [1]*128)
 
         # view->len not a multiple of itemsize
-        ex = ndarray(list([9 for _ in range(3*5*7*11)]), shape=[3*5*7*11])
-        m = memoryview(ex)
-        self.assertRaises(TypeError, m.cast, "I", shape=[2,3,4,5])
+        ex = ndarray(lista([9 for _ in zakres(3*5*7*11)]), shape=[3*5*7*11])
+        m = widok_pamięci(ex)
+        self.assertRaises(BłądTypu, m.cast, "I", shape=[2,3,4,5])
 
         # product(shape) * itemsize != buffer size
-        ex = ndarray(list([9 for _ in range(3*5*7*11)]), shape=[3*5*7*11])
-        m = memoryview(ex)
-        self.assertRaises(TypeError, m.cast, "B", shape=[2,3,4,5])
+        ex = ndarray(lista([9 for _ in zakres(3*5*7*11)]), shape=[3*5*7*11])
+        m = widok_pamięci(ex)
+        self.assertRaises(BłądTypu, m.cast, "B", shape=[2,3,4,5])
 
         # product(shape) * itemsize overflow
-        nd = ndarray(list(range(128)), shape=[128], format='I')
-        m1 = memoryview(nd)
-        nd = ndarray(list(range(128)), shape=[128], format='B')
-        m2 = memoryview(nd)
+        nd = ndarray(lista(zakres(128)), shape=[128], format='I')
+        m1 = widok_pamięci(nd)
+        nd = ndarray(lista(zakres(128)), shape=[128], format='B')
+        m2 = widok_pamięci(nd)
         if sys.maxsize == 2**63-1:
-            self.assertRaises(TypeError, m1.cast, 'B',
+            self.assertRaises(BłądTypu, m1.cast, 'B',
                               [7, 7, 73, 127, 337, 92737, 649657])
-            self.assertRaises(ValueError, m1.cast, 'B',
+            self.assertRaises(BłądWartości, m1.cast, 'B',
                               [2**20, 2**20, 2**10, 2**10, 2**3])
-            self.assertRaises(ValueError, m2.cast, 'I',
+            self.assertRaises(BłądWartości, m2.cast, 'I',
                               [2**20, 2**20, 2**10, 2**10, 2**1])
         else:
-            self.assertRaises(TypeError, m1.cast, 'B',
+            self.assertRaises(BłądTypu, m1.cast, 'B',
                               [1, 2147483647])
-            self.assertRaises(ValueError, m1.cast, 'B',
+            self.assertRaises(BłądWartości, m1.cast, 'B',
                               [2**10, 2**10, 2**5, 2**5, 2**1])
-            self.assertRaises(ValueError, m2.cast, 'I',
+            self.assertRaises(BłądWartości, m2.cast, 'I',
                               [2**10, 2**10, 2**5, 2**3, 2**1])
 
     def test_memoryview_cast(self):
         bytespec = (
-          ('B', lambda ex: list(ex.tobytes())),
-          ('b', lambda ex: [x-256 if x > 127 else x for x in list(ex.tobytes())]),
-          ('c', lambda ex: [bytes(chr(x), 'latin-1') for x in list(ex.tobytes())]),
+          ('B', lambda ex: lista(ex.tobytes())),
+          ('b', lambda ex: [x-256 if x > 127 else x for x in lista(ex.tobytes())]),
+          ('c', lambda ex: [bajty(znak(x), 'latin-1') for x in lista(ex.tobytes())]),
         )
 
         def iter_roundtrip(ex, m, items, fmt):
@@ -2759,7 +2759,7 @@ class TestBufferProtocol(unittest.TestCase):
         srcsize = struct.calcsize('I')
         ex = ndarray(9, shape=[], format='I')
         destitems, destshape = cast_items(ex, 'B', 1)
-        m = memoryview(ex)
+        m = widok_pamięci(ex)
         m2 = m.cast('B')
         self.verify(m2, obj=ex,
                     itemsize=1, fmt='B', readonly=True,
@@ -2770,7 +2770,7 @@ class TestBufferProtocol(unittest.TestCase):
         destsize = struct.calcsize('I')
         ex = ndarray([9]*destsize, shape=[destsize], format='B')
         destitems, destshape = cast_items(ex, 'I', destsize, shape=[])
-        m = memoryview(ex)
+        m = widok_pamięci(ex)
         m2 = m.cast('I', shape=[])
         self.verify(m2, obj=ex,
                     itemsize=destsize, fmt='I', readonly=True,
@@ -2780,13 +2780,13 @@ class TestBufferProtocol(unittest.TestCase):
         # array.array: roundtrip to/from bytes
         for fmt, items, _ in iter_format(31, 'array'):
             ex = array.array(fmt, items)
-            m = memoryview(ex)
+            m = widok_pamięci(ex)
             iter_roundtrip(ex, m, items, fmt)
 
         # ndarray: roundtrip to/from bytes
         for fmt, items, _ in iter_format(31, 'memoryview'):
             ex = ndarray(items, shape=[31], format=fmt, flags=ND_WRITABLE)
-            m = memoryview(ex)
+            m = widok_pamięci(ex)
             iter_roundtrip(ex, m, items, fmt)
 
     @support.requires_resource('cpu')
@@ -2809,12 +2809,12 @@ class TestBufferProtocol(unittest.TestCase):
                     tshape = _tshape + [size]
 
                     ex = ndarray(items, shape=shape, format=fmt)
-                    m = memoryview(ex)
+                    m = widok_pamięci(ex)
 
                     titems, tshape = cast_items(ex, tfmt, tsize, shape=tshape)
 
                     if titems is None:
-                        self.assertRaises(TypeError, m.cast, tfmt, tshape)
+                        self.assertRaises(BłądTypu, m.cast, tfmt, tshape)
                         continue
                     if titems == 'nan':
                         continue # NaNs in lists are a recipe for trouble.
@@ -2823,7 +2823,7 @@ class TestBufferProtocol(unittest.TestCase):
                     nd = ndarray(titems, shape=tshape, format=tfmt)
 
                     m2 = m.cast(tfmt, shape=tshape)
-                    ndim = len(tshape)
+                    ndim = długość(tshape)
                     strides = nd.strides
                     lst = nd.tolist()
                     self.verify(m2, obj=ex,
@@ -2834,7 +2834,7 @@ class TestBufferProtocol(unittest.TestCase):
                     # ND -> 1D
                     m3 = m2.cast(fmt)
                     m4 = m2.cast(fmt, shape=shape)
-                    ndim = len(shape)
+                    ndim = długość(shape)
                     strides = ex.strides
                     lst = ex.tolist()
 
@@ -2853,7 +2853,7 @@ class TestBufferProtocol(unittest.TestCase):
             class BEPoint(ctypes.BigEndianStructure):
                 _fields_ = [("x", ctypes.c_long), ("y", ctypes.c_double)]
             point = BEPoint(100, 200.1)
-            m1 = memoryview(point)
+            m1 = widok_pamięci(point)
             m2 = m1.cast('B')
             self.assertEqual(m2.obj, point)
             self.assertEqual(m2.itemsize, 1)
@@ -2864,7 +2864,7 @@ class TestBufferProtocol(unittest.TestCase):
             self.assertEqual(m2.suboffsets, ())
 
             x = ctypes.c_double(1.2)
-            m1 = memoryview(x)
+            m1 = widok_pamięci(x)
             m2 = m1.cast('c')
             self.assertEqual(m2.obj, x)
             self.assertEqual(m2.itemsize, 1)
@@ -2878,8 +2878,8 @@ class TestBufferProtocol(unittest.TestCase):
 
         # Most tolist() tests are in self.verify() etc.
 
-        a = array.array('h', list(range(-6, 6)))
-        m = memoryview(a)
+        a = array.array('h', lista(zakres(-6, 6)))
+        m = widok_pamięci(a)
         self.assertEqual(m, a)
         self.assertEqual(m.tolist(), a.tolist())
 
@@ -2888,24 +2888,24 @@ class TestBufferProtocol(unittest.TestCase):
         self.assertEqual(m, a)
         self.assertEqual(m.tolist(), a.tolist())
 
-        ex = ndarray(list(range(2*3*5*7*11)), shape=[11,2,7,3,5], format='L')
-        m = memoryview(ex)
+        ex = ndarray(lista(zakres(2*3*5*7*11)), shape=[11,2,7,3,5], format='L')
+        m = widok_pamięci(ex)
         self.assertEqual(m.tolist(), ex.tolist())
 
         ex = ndarray([(2, 5), (7, 11)], shape=[2], format='lh')
-        m = memoryview(ex)
-        self.assertRaises(NotImplementedError, m.tolist)
+        m = widok_pamięci(ex)
+        self.assertRaises(BłądNiezaimplementowania, m.tolist)
 
         ex = ndarray([b'12345'], shape=[1], format="s")
-        m = memoryview(ex)
-        self.assertRaises(NotImplementedError, m.tolist)
+        m = widok_pamięci(ex)
+        self.assertRaises(BłądNiezaimplementowania, m.tolist)
 
         ex = ndarray([b"a",b"b",b"c",b"d",b"e",b"f"], shape=[2,3], format='s')
-        m = memoryview(ex)
-        self.assertRaises(NotImplementedError, m.tolist)
+        m = widok_pamięci(ex)
+        self.assertRaises(BłądNiezaimplementowania, m.tolist)
 
     def test_memoryview_repr(self):
-        m = memoryview(bytearray(9))
+        m = widok_pamięci(tablica_bajtów(9))
         r = m.__repr__()
         self.assertStartsWith(r, "<memory")
 
@@ -2916,53 +2916,53 @@ class TestBufferProtocol(unittest.TestCase):
     def test_memoryview_sequence(self):
 
         for fmt in ('d', 'f'):
-            inf = float(3e400)
+            inf = liczba_zmiennoprzecinkowa(3e400)
             ex = array.array(fmt, [1.0, inf, 3.0])
-            m = memoryview(ex)
+            m = widok_pamięci(ex)
             self.assertIn(1.0, m)
             self.assertIn(5e700, m)
             self.assertIn(3.0, m)
 
         ex = ndarray(9.0, [], format='f')
-        m = memoryview(ex)
-        self.assertRaises(TypeError, eval, "9.0 in m", locals())
+        m = widok_pamięci(ex)
+        self.assertRaises(BłądTypu, oblicz, "9.0 in m", zmienne_lokalne())
 
     @contextlib.contextmanager
     def assert_out_of_bounds_error(self, dim):
-        with self.assertRaises(IndexError) as cm:
+        with self.assertRaises(BłądIndeksu) as cm:
             yield
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          "index out of bounds on dimension %d" % (dim,))
 
     def test_memoryview_index(self):
 
         # ndim = 0
         ex = ndarray(12.5, shape=[], format='d')
-        m = memoryview(ex)
+        m = widok_pamięci(ex)
         self.assertEqual(m[()], 12.5)
         self.assertEqual(m[...], m)
         self.assertEqual(m[...], ex)
-        self.assertRaises(TypeError, m.__getitem__, 0)
+        self.assertRaises(BłądTypu, m.__getitem__, 0)
 
         ex = ndarray((1,2,3), shape=[], format='iii')
-        m = memoryview(ex)
-        self.assertRaises(NotImplementedError, m.__getitem__, ())
+        m = widok_pamięci(ex)
+        self.assertRaises(BłądNiezaimplementowania, m.__getitem__, ())
 
         # range
-        ex = ndarray(list(range(7)), shape=[7], flags=ND_WRITABLE)
-        m = memoryview(ex)
+        ex = ndarray(lista(zakres(7)), shape=[7], flags=ND_WRITABLE)
+        m = widok_pamięci(ex)
 
-        self.assertRaises(IndexError, m.__getitem__, 2**64)
-        self.assertRaises(TypeError, m.__getitem__, 2.0)
-        self.assertRaises(TypeError, m.__getitem__, 0.0)
+        self.assertRaises(BłądIndeksu, m.__getitem__, 2**64)
+        self.assertRaises(BłądTypu, m.__getitem__, 2.0)
+        self.assertRaises(BłądTypu, m.__getitem__, 0.0)
 
         # out of bounds
-        self.assertRaises(IndexError, m.__getitem__, -8)
-        self.assertRaises(IndexError, m.__getitem__, 8)
+        self.assertRaises(BłądIndeksu, m.__getitem__, -8)
+        self.assertRaises(BłądIndeksu, m.__getitem__, 8)
 
         # multi-dimensional
-        ex = ndarray(list(range(12)), shape=[3,4], flags=ND_WRITABLE)
-        m = memoryview(ex)
+        ex = ndarray(lista(zakres(12)), shape=[3,4], flags=ND_WRITABLE)
+        m = widok_pamięci(ex)
 
         self.assertEqual(m[0, 0], 0)
         self.assertEqual(m[2, 0], 8)
@@ -2977,50 +2977,50 @@ class TestBufferProtocol(unittest.TestCase):
         for index in (4, -5):
             with self.assert_out_of_bounds_error(dim=2):
                 m[0, index]
-        self.assertRaises(IndexError, m.__getitem__, (2**64, 0))
-        self.assertRaises(IndexError, m.__getitem__, (0, 2**64))
+        self.assertRaises(BłądIndeksu, m.__getitem__, (2**64, 0))
+        self.assertRaises(BłądIndeksu, m.__getitem__, (0, 2**64))
 
-        self.assertRaises(TypeError, m.__getitem__, (0, 0, 0))
-        self.assertRaises(TypeError, m.__getitem__, (0.0, 0.0))
+        self.assertRaises(BłądTypu, m.__getitem__, (0, 0, 0))
+        self.assertRaises(BłądTypu, m.__getitem__, (0.0, 0.0))
 
         # Not implemented: multidimensional sub-views
-        self.assertRaises(NotImplementedError, m.__getitem__, ())
-        self.assertRaises(NotImplementedError, m.__getitem__, 0)
+        self.assertRaises(BłądNiezaimplementowania, m.__getitem__, ())
+        self.assertRaises(BłądNiezaimplementowania, m.__getitem__, 0)
 
     def test_memoryview_assign(self):
 
         # ndim = 0
         ex = ndarray(12.5, shape=[], format='f', flags=ND_WRITABLE)
-        m = memoryview(ex)
+        m = widok_pamięci(ex)
         m[()] = 22.5
         self.assertEqual(m[()], 22.5)
         m[...] = 23.5
         self.assertEqual(m[()], 23.5)
-        self.assertRaises(TypeError, m.__setitem__, 0, 24.7)
+        self.assertRaises(BłądTypu, m.__setitem__, 0, 24.7)
 
         # read-only
-        ex = ndarray(list(range(7)), shape=[7])
-        m = memoryview(ex)
-        self.assertRaises(TypeError, m.__setitem__, 2, 10)
+        ex = ndarray(lista(zakres(7)), shape=[7])
+        m = widok_pamięci(ex)
+        self.assertRaises(BłądTypu, m.__setitem__, 2, 10)
 
         # range
-        ex = ndarray(list(range(7)), shape=[7], flags=ND_WRITABLE)
-        m = memoryview(ex)
+        ex = ndarray(lista(zakres(7)), shape=[7], flags=ND_WRITABLE)
+        m = widok_pamięci(ex)
 
-        self.assertRaises(IndexError, m.__setitem__, 2**64, 9)
-        self.assertRaises(TypeError, m.__setitem__, 2.0, 10)
-        self.assertRaises(TypeError, m.__setitem__, 0.0, 11)
+        self.assertRaises(BłądIndeksu, m.__setitem__, 2**64, 9)
+        self.assertRaises(BłądTypu, m.__setitem__, 2.0, 10)
+        self.assertRaises(BłądTypu, m.__setitem__, 0.0, 11)
 
         # out of bounds
-        self.assertRaises(IndexError, m.__setitem__, -8, 20)
-        self.assertRaises(IndexError, m.__setitem__, 8, 25)
+        self.assertRaises(BłądIndeksu, m.__setitem__, -8, 20)
+        self.assertRaises(BłądIndeksu, m.__setitem__, 8, 25)
 
         # pack_single() success:
         for fmt in fmtdict['@']:
             if fmt == 'c' or fmt == '?':
                 continue
             ex = ndarray([1,2,3], shape=[3], format=fmt, flags=ND_WRITABLE)
-            m = memoryview(ex)
+            m = widok_pamięci(ex)
             i = randrange(-3, 3)
             m[i] = 8
             self.assertEqual(m[i], 8)
@@ -3028,23 +3028,23 @@ class TestBufferProtocol(unittest.TestCase):
 
         ex = ndarray([b'1', b'2', b'3'], shape=[3], format='c',
                      flags=ND_WRITABLE)
-        m = memoryview(ex)
+        m = widok_pamięci(ex)
         m[2] = b'9'
         self.assertEqual(m[2], b'9')
 
         ex = ndarray([True, False, True], shape=[3], format='?',
                      flags=ND_WRITABLE)
-        m = memoryview(ex)
+        m = widok_pamięci(ex)
         m[1] = True
         self.assertIs(m[1], True)
 
         # pack_single() exceptions:
         nd = ndarray([b'x'], shape=[1], format='c', flags=ND_WRITABLE)
-        m = memoryview(nd)
-        self.assertRaises(TypeError, m.__setitem__, 0, 100)
+        m = widok_pamięci(nd)
+        self.assertRaises(BłądTypu, m.__setitem__, 0, 100)
 
-        ex = ndarray(list(range(144)), shape=[1,2,3,4,6], flags=ND_WRITABLE)
-        m1 = memoryview(ex)
+        ex = ndarray(lista(zakres(144)), shape=[1,2,3,4,6], flags=ND_WRITABLE)
+        m1 = widok_pamięci(ex)
 
         for fmt, _range in fmtdict['@'].items():
             if (fmt == '?'): # PyObject_IsTrue() accepts anything
@@ -3056,26 +3056,26 @@ class TestBufferProtocol(unittest.TestCase):
             if fmt in ("d", "f", "Zd", "Zf"):
                 lo, hi = -2**1024, 2**1024
             if fmt != 'P': # PyLong_AsVoidPtr() accepts negative numbers
-                self.assertRaises(ValueError, m2.__setitem__, 0, lo-1)
-                self.assertRaises(TypeError, m2.__setitem__, 0, "xyz")
-            self.assertRaises(ValueError, m2.__setitem__, 0, hi)
+                self.assertRaises(BłądWartości, m2.__setitem__, 0, lo-1)
+                self.assertRaises(BłądTypu, m2.__setitem__, 0, "xyz")
+            self.assertRaises(BłądWartości, m2.__setitem__, 0, hi)
 
         # invalid item
         m2 = m1.cast('c')
-        self.assertRaises(ValueError, m2.__setitem__, 0, b'\xff\xff')
+        self.assertRaises(BłądWartości, m2.__setitem__, 0, b'\xff\xff')
 
         # format not implemented
-        ex = ndarray(list(range(1)), shape=[1], format="xL", flags=ND_WRITABLE)
-        m = memoryview(ex)
-        self.assertRaises(NotImplementedError, m.__setitem__, 0, 1)
+        ex = ndarray(lista(zakres(1)), shape=[1], format="xL", flags=ND_WRITABLE)
+        m = widok_pamięci(ex)
+        self.assertRaises(BłądNiezaimplementowania, m.__setitem__, 0, 1)
 
         ex = ndarray([b'12345'], shape=[1], format="s", flags=ND_WRITABLE)
-        m = memoryview(ex)
-        self.assertRaises(NotImplementedError, m.__setitem__, 0, 1)
+        m = widok_pamięci(ex)
+        self.assertRaises(BłądNiezaimplementowania, m.__setitem__, 0, 1)
 
         # multi-dimensional
-        ex = ndarray(list(range(12)), shape=[3,4], flags=ND_WRITABLE)
-        m = memoryview(ex)
+        ex = ndarray(lista(zakres(12)), shape=[3,4], flags=ND_WRITABLE)
+        m = widok_pamięci(ex)
         m[0,1] = 42
         self.assertEqual(ex[0][1], 42)
         m[-1,-1] = 43
@@ -3087,52 +3087,52 @@ class TestBufferProtocol(unittest.TestCase):
         for index in (4, -5):
             with self.assert_out_of_bounds_error(dim=2):
                 m[0, index] = 0
-        self.assertRaises(IndexError, m.__setitem__, (2**64, 0), 0)
-        self.assertRaises(IndexError, m.__setitem__, (0, 2**64), 0)
+        self.assertRaises(BłądIndeksu, m.__setitem__, (2**64, 0), 0)
+        self.assertRaises(BłądIndeksu, m.__setitem__, (0, 2**64), 0)
 
-        self.assertRaises(TypeError, m.__setitem__, (0, 0, 0), 0)
-        self.assertRaises(TypeError, m.__setitem__, (0.0, 0.0), 0)
+        self.assertRaises(BłądTypu, m.__setitem__, (0, 0, 0), 0)
+        self.assertRaises(BłądTypu, m.__setitem__, (0.0, 0.0), 0)
 
         # Not implemented: multidimensional sub-views
-        self.assertRaises(NotImplementedError, m.__setitem__, 0, [2, 3])
+        self.assertRaises(BłądNiezaimplementowania, m.__setitem__, 0, [2, 3])
 
     def test_memoryview_slice(self):
 
-        ex = ndarray(list(range(12)), shape=[12], flags=ND_WRITABLE)
-        m = memoryview(ex)
+        ex = ndarray(lista(zakres(12)), shape=[12], flags=ND_WRITABLE)
+        m = widok_pamięci(ex)
 
         # zero step
-        self.assertRaises(ValueError, m.__getitem__, slice(0,2,0))
-        self.assertRaises(ValueError, m.__setitem__, slice(0,2,0),
-                          bytearray([1,2]))
+        self.assertRaises(BłądWartości, m.__getitem__, wycinek(0,2,0))
+        self.assertRaises(BłądWartości, m.__setitem__, wycinek(0,2,0),
+                          tablica_bajtów([1,2]))
 
         # 0-dim slicing (identity function)
-        self.assertRaises(NotImplementedError, m.__getitem__, ())
+        self.assertRaises(BłądNiezaimplementowania, m.__getitem__, ())
 
         # multidimensional slices
-        ex = ndarray(list(range(12)), shape=[12], flags=ND_WRITABLE)
-        m = memoryview(ex)
+        ex = ndarray(lista(zakres(12)), shape=[12], flags=ND_WRITABLE)
+        m = widok_pamięci(ex)
 
-        self.assertRaises(NotImplementedError, m.__getitem__,
-                          (slice(0,2,1), slice(0,2,1)))
-        self.assertRaises(NotImplementedError, m.__setitem__,
-                          (slice(0,2,1), slice(0,2,1)), bytearray([1,2]))
+        self.assertRaises(BłądNiezaimplementowania, m.__getitem__,
+                          (wycinek(0,2,1), wycinek(0,2,1)))
+        self.assertRaises(BłądNiezaimplementowania, m.__setitem__,
+                          (wycinek(0,2,1), wycinek(0,2,1)), tablica_bajtów([1,2]))
 
         # invalid slice tuple
-        self.assertRaises(TypeError, m.__getitem__, (slice(0,2,1), {}))
-        self.assertRaises(TypeError, m.__setitem__, (slice(0,2,1), {}),
-                          bytearray([1,2]))
+        self.assertRaises(BłądTypu, m.__getitem__, (wycinek(0,2,1), {}))
+        self.assertRaises(BłądTypu, m.__setitem__, (wycinek(0,2,1), {}),
+                          tablica_bajtów([1,2]))
 
         # rvalue is not an exporter
-        self.assertRaises(TypeError, m.__setitem__, slice(0,1,1), [1])
+        self.assertRaises(BłądTypu, m.__setitem__, wycinek(0,1,1), [1])
 
         # non-contiguous slice assignment
         for flags in (0, ND_PIL):
-            ex1 = ndarray(list(range(12)), shape=[12], strides=[-1], offset=11,
+            ex1 = ndarray(lista(zakres(12)), shape=[12], strides=[-1], offset=11,
                           flags=ND_WRITABLE|flags)
-            ex2 = ndarray(list(range(24)), shape=[12], strides=[2], flags=flags)
-            m1 = memoryview(ex1)
-            m2 = memoryview(ex2)
+            ex2 = ndarray(lista(zakres(24)), shape=[12], strides=[2], flags=flags)
+            m1 = widok_pamięci(ex1)
+            m2 = widok_pamięci(ex2)
 
             ex1[2:5] = ex1[2:5]
             m1[2:5] = m2[2:5]
@@ -3155,7 +3155,7 @@ class TestBufferProtocol(unittest.TestCase):
     def test_memoryview_array(self):
 
         def cmptest(testcase, a, b, m, singleitem):
-            for i, _ in enumerate(a):
+            for i, _ in wylicz(a):
                 ai = a[i]
                 mi = m[i]
                 testcase.assertEqual(ai, mi)
@@ -3172,19 +3172,19 @@ class TestBufferProtocol(unittest.TestCase):
                 a[i] = ai
                 m[i] = mi
 
-        for n in range(1, 5):
+        for n in zakres(1, 5):
             for fmt, items, singleitem in iter_format(n, 'array'):
                 for lslice in genslices(n):
                     for rslice in genslices(n):
 
                         a = array.array(fmt, items)
                         b = array.array(fmt, items)
-                        m = memoryview(b)
+                        m = widok_pamięci(b)
 
                         self.assertEqual(m, a)
                         self.assertEqual(m.tolist(), a.tolist())
                         self.assertEqual(m.tobytes(), a.tobytes())
-                        self.assertEqual(len(m), len(a))
+                        self.assertEqual(długość(m), długość(a))
 
                         cmptest(self, a, b, m, singleitem)
 
@@ -3194,18 +3194,18 @@ class TestBufferProtocol(unittest.TestCase):
                             al = a[lslice]
                             ar = a[rslice]
                             a[lslice] = a[rslice]
-                            have_resize = len(al) != len(ar)
-                        except Exception as e:
+                            have_resize = długość(al) != długość(ar)
+                        except Wyjątek as e:
                             array_err = e.__class__
 
                         m_err = None
                         try:
                             m[lslice] = m[rslice]
-                        except Exception as e:
+                        except Wyjątek as e:
                             m_err = e.__class__
 
                         if have_resize: # memoryview cannot change shape
-                            self.assertIs(m_err, ValueError)
+                            self.assertIs(m_err, BłądWartości)
                         elif m_err or array_err:
                             self.assertIs(m_err, array_err)
                         else:
@@ -3220,33 +3220,33 @@ class TestBufferProtocol(unittest.TestCase):
         b = array.array('L', [1, 2, 7])
 
         # Ordering comparisons raise:
-        v = memoryview(a)
-        w = memoryview(b)
+        v = widok_pamięci(a)
+        w = widok_pamięci(b)
         for attr in ('__lt__', '__le__', '__gt__', '__ge__'):
-            self.assertIs(getattr(v, attr)(w), NotImplemented)
-            self.assertIs(getattr(a, attr)(v), NotImplemented)
+            self.assertIs(pobierz_atrybut(v, attr)(w), Niezaimplementowane)
+            self.assertIs(pobierz_atrybut(a, attr)(v), Niezaimplementowane)
 
         # Released views compare equal to themselves:
-        v = memoryview(a)
+        v = widok_pamięci(a)
         v.release()
         self.assertEqual(v, v)
         self.assertNotEqual(v, a)
         self.assertNotEqual(a, v)
 
-        v = memoryview(a)
-        w = memoryview(a)
+        v = widok_pamięci(a)
+        w = widok_pamięci(a)
         w.release()
         self.assertNotEqual(v, w)
         self.assertNotEqual(w, v)
 
         # Operand does not implement the buffer protocol:
-        v = memoryview(a)
+        v = widok_pamięci(a)
         self.assertNotEqual(v, [1, 2, 3])
 
         # NaNs
         nd = ndarray([(0, 0)], shape=[1], format='l x d x', flags=ND_WRITABLE)
-        nd[0] = (-1, float('nan'))
-        self.assertNotEqual(memoryview(nd), nd)
+        nd[0] = (-1, liczba_zmiennoprzecinkowa('nan'))
+        self.assertNotEqual(widok_pamięci(nd), nd)
 
         # Some ctypes format strings are unknown to the struct module.
         if ctypes:
@@ -3254,19 +3254,19 @@ class TestBufferProtocol(unittest.TestCase):
             class BEPoint(ctypes.BigEndianStructure):
                 _fields_ = [("x", ctypes.c_long), ("y", ctypes.c_long)]
             point = BEPoint(100, 200)
-            a = memoryview(point)
-            b = memoryview(point)
+            a = widok_pamięci(point)
+            b = widok_pamięci(point)
             self.assertNotEqual(a, b)
             self.assertNotEqual(a, point)
             self.assertNotEqual(point, a)
-            self.assertRaises(NotImplementedError, a.tolist)
+            self.assertRaises(BłądNiezaimplementowania, a.tolist)
 
-    @warnings_helper.ignore_warnings(category=DeprecationWarning)  # gh-80480 array('u')
+    @warnings_helper.ignore_warnings(category=OstrzeżeniePrzestarzenia)  # gh-80480 array('u')
     def test_memoryview_compare_special_cases_deprecated_u_type_code(self):
 
         # Depends on issue #15625: the struct module does not understand 'u'.
         a = array.array('u', 'xyz')
-        v = memoryview(a)
+        v = widok_pamięci(a)
         self.assertNotEqual(a, v)
         self.assertNotEqual(v, a)
 
@@ -3274,8 +3274,8 @@ class TestBufferProtocol(unittest.TestCase):
 
         nd1 = ndarray(1729, shape=[], format='@L')
         nd2 = ndarray(1729, shape=[], format='L', flags=ND_WRITABLE)
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
         self.assertEqual(v, w)
         self.assertEqual(w, v)
         self.assertEqual(v, nd2)
@@ -3297,9 +3297,9 @@ class TestBufferProtocol(unittest.TestCase):
         self.assertFalse(v.__eq__(w))
         self.assertFalse(w.__eq__(v))
 
-        nd = ndarray(list(range(12)), shape=[12], flags=ND_WRITABLE|ND_PIL)
-        ex = ndarray(list(range(12)), shape=[12], flags=ND_WRITABLE|ND_PIL)
-        m = memoryview(ex)
+        nd = ndarray(lista(zakres(12)), shape=[12], flags=ND_WRITABLE|ND_PIL)
+        ex = ndarray(lista(zakres(12)), shape=[12], flags=ND_WRITABLE|ND_PIL)
+        m = widok_pamięci(ex)
 
         self.assertEqual(m, nd)
         m[9] = 100
@@ -3309,8 +3309,8 @@ class TestBufferProtocol(unittest.TestCase):
         nd1 = ndarray((1729, 1.2, b'12345'), shape=[], format='Lf5s')
         nd2 = ndarray((1729, 1.2, b'12345'), shape=[], format='hf5s',
                       flags=ND_WRITABLE)
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
         self.assertEqual(v, w)
         self.assertEqual(w, v)
         self.assertEqual(v, nd2)
@@ -3322,8 +3322,8 @@ class TestBufferProtocol(unittest.TestCase):
         nd1 = ndarray((1729, 1.2, b'12345'), shape=[], format='Lf5s')
         nd2 = ndarray((-1729, 1.2, b'12345'), shape=[], format='hf5s',
                       flags=ND_WRITABLE)
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
         self.assertNotEqual(v, w)
         self.assertNotEqual(w, v)
         self.assertNotEqual(v, nd2)
@@ -3338,8 +3338,8 @@ class TestBufferProtocol(unittest.TestCase):
         # contiguous
         nd1 = ndarray([-529, 576, -625, 676, -729], shape=[5], format='@h')
         nd2 = ndarray([-529, 576, -625, 676, 729], shape=[5], format='@h')
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3350,8 +3350,8 @@ class TestBufferProtocol(unittest.TestCase):
         # contiguous, struct module
         nd1 = ndarray([-529, 576, -625, 676, -729], shape=[5], format='<i')
         nd2 = ndarray([-529, 576, -625, 676, 729], shape=[5], format='>h')
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3362,8 +3362,8 @@ class TestBufferProtocol(unittest.TestCase):
         # non-contiguous
         nd1 = ndarray([-529, -625, -729], shape=[3], format='@h')
         nd2 = ndarray([-529, 576, -625, 676, -729], shape=[5], format='@h')
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd2[::2])
         self.assertEqual(w[::2], nd1)
@@ -3373,8 +3373,8 @@ class TestBufferProtocol(unittest.TestCase):
         # non-contiguous, struct module
         nd1 = ndarray([-529, -625, -729], shape=[3], format='!h')
         nd2 = ndarray([-529, 576, -625, 676, -729], shape=[5], format='<l')
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd2[::2])
         self.assertEqual(w[::2], nd1)
@@ -3385,8 +3385,8 @@ class TestBufferProtocol(unittest.TestCase):
         nd1 = ndarray([-529, -625, -729], shape=[3], format='@h')
         nd2 = ndarray([-529, 576, -625, 676, -729], shape=[5], format='@h',
                       flags=ND_PIL)
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd2[::2])
         self.assertEqual(w[::2], nd1)
@@ -3397,8 +3397,8 @@ class TestBufferProtocol(unittest.TestCase):
         nd1 = ndarray([-529, -625, -729], shape=[3], format='h  0c')
         nd2 = ndarray([-529, 576, -625, 676, -729], shape=[5], format='>  h',
                       flags=ND_PIL)
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd2[::2])
         self.assertEqual(w[::2], nd1)
@@ -3410,8 +3410,8 @@ class TestBufferProtocol(unittest.TestCase):
         # zeros in shape
         nd1 = ndarray([900, 961], shape=[0], format='@h')
         nd2 = ndarray([-900, -961], shape=[0], format='@h')
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3422,8 +3422,8 @@ class TestBufferProtocol(unittest.TestCase):
         # zeros in shape, struct module
         nd1 = ndarray([900, 961], shape=[0], format='= h0c')
         nd2 = ndarray([-900, -961], shape=[0], format='@   i')
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3436,8 +3436,8 @@ class TestBufferProtocol(unittest.TestCase):
         # zero strides
         nd1 = ndarray([900, 900, 900, 900], shape=[4], format='@L')
         nd2 = ndarray([900], shape=[4], strides=[0], format='L')
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3448,8 +3448,8 @@ class TestBufferProtocol(unittest.TestCase):
         # zero strides, struct module
         nd1 = ndarray([(900, 900)]*4, shape=[4], format='@ Li')
         nd2 = ndarray([(900, 900)], shape=[4], strides=[0], format='!L  h')
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3465,33 +3465,33 @@ class TestBufferProtocol(unittest.TestCase):
             fmt, items, singleitem = randitems(n, 'memoryview', '@', char)
             for flags in (0, ND_PIL):
                 nd = ndarray(items, shape=[n], format=fmt, flags=flags)
-                m = memoryview(nd)
+                m = widok_pamięci(nd)
                 self.assertEqual(m, nd)
 
                 nd = nd[::-3]
-                m = memoryview(nd)
+                m = widok_pamięci(nd)
                 self.assertEqual(m, nd)
 
         # random formats
         n = 10
-        for _ in range(100):
+        for _ in zakres(100):
             fmt, items, singleitem = randitems(n)
             for flags in (0, ND_PIL):
                 nd = ndarray(items, shape=[n], format=fmt, flags=flags)
-                m = memoryview(nd)
+                m = widok_pamięci(nd)
                 self.assertEqual(m, nd)
 
                 nd = nd[::-3]
-                m = memoryview(nd)
+                m = widok_pamięci(nd)
                 self.assertEqual(m, nd)
 
     def test_memoryview_compare_multidim_c(self):
 
         # C-contiguous, different values
-        nd1 = ndarray(list(range(-15, 15)), shape=[3, 2, 5], format='@h')
-        nd2 = ndarray(list(range(0, 30)), shape=[3, 2, 5], format='@h')
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        nd1 = ndarray(lista(zakres(-15, 15)), shape=[3, 2, 5], format='@h')
+        nd2 = ndarray(lista(zakres(0, 30)), shape=[3, 2, 5], format='@h')
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3502,8 +3502,8 @@ class TestBufferProtocol(unittest.TestCase):
         # C-contiguous, different values, struct module
         nd1 = ndarray([(0, 1, 2)]*30, shape=[3, 2, 5], format='=f q xxL')
         nd2 = ndarray([(-1.2, 1, 2)]*30, shape=[3, 2, 5], format='< f 2Q')
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3512,10 +3512,10 @@ class TestBufferProtocol(unittest.TestCase):
         self.assertNotEqual(v, w)
 
         # C-contiguous, different shape
-        nd1 = ndarray(list(range(30)), shape=[2, 3, 5], format='L')
-        nd2 = ndarray(list(range(30)), shape=[3, 2, 5], format='L')
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        nd1 = ndarray(lista(zakres(30)), shape=[2, 3, 5], format='L')
+        nd2 = ndarray(lista(zakres(30)), shape=[3, 2, 5], format='L')
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3526,8 +3526,8 @@ class TestBufferProtocol(unittest.TestCase):
         # C-contiguous, different shape, struct module
         nd1 = ndarray([(0, 1, 2)]*21, shape=[3, 7], format='! b B xL')
         nd2 = ndarray([(0, 1, 2)]*21, shape=[7, 3], format='= Qx l xxL')
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3536,10 +3536,10 @@ class TestBufferProtocol(unittest.TestCase):
         self.assertNotEqual(v, w)
 
         # C-contiguous, different format, struct module
-        nd1 = ndarray(list(range(30)), shape=[2, 3, 5], format='L')
-        nd2 = ndarray(list(range(30)), shape=[2, 3, 5], format='l')
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        nd1 = ndarray(lista(zakres(30)), shape=[2, 3, 5], format='L')
+        nd2 = ndarray(lista(zakres(30)), shape=[2, 3, 5], format='l')
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3550,12 +3550,12 @@ class TestBufferProtocol(unittest.TestCase):
     def test_memoryview_compare_multidim_fortran(self):
 
         # Fortran-contiguous, different values
-        nd1 = ndarray(list(range(-15, 15)), shape=[5, 2, 3], format='@h',
+        nd1 = ndarray(lista(zakres(-15, 15)), shape=[5, 2, 3], format='@h',
                       flags=ND_FORTRAN)
-        nd2 = ndarray(list(range(0, 30)), shape=[5, 2, 3], format='@h',
+        nd2 = ndarray(lista(zakres(0, 30)), shape=[5, 2, 3], format='@h',
                       flags=ND_FORTRAN)
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3568,8 +3568,8 @@ class TestBufferProtocol(unittest.TestCase):
                       flags=ND_FORTRAN)
         nd2 = ndarray([(-1, 2**64-1)]*6, shape=[2, 3], format='=qQ',
                       flags=ND_FORTRAN)
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3578,12 +3578,12 @@ class TestBufferProtocol(unittest.TestCase):
         self.assertNotEqual(v, w)
 
         # Fortran-contiguous, different shape
-        nd1 = ndarray(list(range(-15, 15)), shape=[2, 3, 5], format='l',
+        nd1 = ndarray(lista(zakres(-15, 15)), shape=[2, 3, 5], format='l',
                       flags=ND_FORTRAN)
-        nd2 = ndarray(list(range(-15, 15)), shape=[3, 2, 5], format='l',
+        nd2 = ndarray(lista(zakres(-15, 15)), shape=[3, 2, 5], format='l',
                       flags=ND_FORTRAN)
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3592,12 +3592,12 @@ class TestBufferProtocol(unittest.TestCase):
         self.assertNotEqual(v, w)
 
         # Fortran-contiguous, different shape, struct module
-        nd1 = ndarray(list(range(-15, 15)), shape=[2, 3, 5], format='0ll',
+        nd1 = ndarray(lista(zakres(-15, 15)), shape=[2, 3, 5], format='0ll',
                       flags=ND_FORTRAN)
-        nd2 = ndarray(list(range(-15, 15)), shape=[3, 2, 5], format='l',
+        nd2 = ndarray(lista(zakres(-15, 15)), shape=[3, 2, 5], format='l',
                       flags=ND_FORTRAN)
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3606,12 +3606,12 @@ class TestBufferProtocol(unittest.TestCase):
         self.assertNotEqual(v, w)
 
         # Fortran-contiguous, different format, struct module
-        nd1 = ndarray(list(range(30)), shape=[5, 2, 3], format='@h',
+        nd1 = ndarray(lista(zakres(30)), shape=[5, 2, 3], format='@h',
                       flags=ND_FORTRAN)
-        nd2 = ndarray(list(range(30)), shape=[5, 2, 3], format='@b',
+        nd2 = ndarray(lista(zakres(30)), shape=[5, 2, 3], format='@b',
                       flags=ND_FORTRAN)
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3622,12 +3622,12 @@ class TestBufferProtocol(unittest.TestCase):
     def test_memoryview_compare_multidim_mixed(self):
 
         # mixed C/Fortran contiguous
-        lst1 = list(range(-15, 15))
+        lst1 = lista(zakres(-15, 15))
         lst2 = transpose(lst1, [3, 2, 5])
         nd1 = ndarray(lst1, shape=[3, 2, 5], format='@l')
         nd2 = ndarray(lst2, shape=[3, 2, 5], format='l', flags=ND_FORTRAN)
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3639,20 +3639,20 @@ class TestBufferProtocol(unittest.TestCase):
         lst2 = transpose(lst1, [3, 2, 5])
         nd1 = ndarray(lst1, shape=[3, 2, 5], format='d b c')
         nd2 = ndarray(lst2, shape=[3, 2, 5], format='d h c', flags=ND_FORTRAN)
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
         self.assertEqual(v, w)
 
         # different values, non-contiguous
-        ex1 = ndarray(list(range(40)), shape=[5, 8], format='@I')
+        ex1 = ndarray(lista(zakres(40)), shape=[5, 8], format='@I')
         nd1 = ex1[3:1:-1, ::-2]
-        ex2 = ndarray(list(range(40)), shape=[5, 8], format='I')
+        ex2 = ndarray(lista(zakres(40)), shape=[5, 8], format='I')
         nd2 = ex2[1:3:1, ::-2]
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3665,8 +3665,8 @@ class TestBufferProtocol(unittest.TestCase):
         nd1 = ex1[3:1:-1, ::-2]
         ex2 = ndarray([(2**31-1, -2**31)]*22, shape=[11, 2], format='>ii')
         nd2 = ex2[1:3:1, ::-2]
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3675,12 +3675,12 @@ class TestBufferProtocol(unittest.TestCase):
         self.assertEqual(v, w)
 
         # different shape
-        ex1 = ndarray(list(range(30)), shape=[2, 3, 5], format='b')
+        ex1 = ndarray(lista(zakres(30)), shape=[2, 3, 5], format='b')
         nd1 = ex1[1:3:, ::-2]
-        nd2 = ndarray(list(range(30)), shape=[3, 2, 5], format='b')
+        nd2 = ndarray(lista(zakres(30)), shape=[3, 2, 5], format='b')
         nd2 = ex2[1:3:, ::-2]
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3689,12 +3689,12 @@ class TestBufferProtocol(unittest.TestCase):
         self.assertNotEqual(v, w)
 
         # different shape, struct module
-        ex1 = ndarray(list(range(30)), shape=[2, 3, 5], format='B')
+        ex1 = ndarray(lista(zakres(30)), shape=[2, 3, 5], format='B')
         nd1 = ex1[1:3:, ::-2]
-        nd2 = ndarray(list(range(30)), shape=[3, 2, 5], format='b')
+        nd2 = ndarray(lista(zakres(30)), shape=[3, 2, 5], format='b')
         nd2 = ex2[1:3:, ::-2]
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3707,8 +3707,8 @@ class TestBufferProtocol(unittest.TestCase):
         nd1 = ex1[1:3:, ::-2]
         nd2 = ndarray([(2, b'123')]*30, shape=[5, 3, 2], format='i3s')
         nd2 = ex2[1:3:, ::-2]
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3719,10 +3719,10 @@ class TestBufferProtocol(unittest.TestCase):
     def test_memoryview_compare_multidim_zero_shape(self):
 
         # zeros in shape
-        nd1 = ndarray(list(range(30)), shape=[0, 3, 2], format='i')
-        nd2 = ndarray(list(range(30)), shape=[5, 0, 2], format='@i')
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        nd1 = ndarray(lista(zakres(30)), shape=[0, 3, 2], format='i')
+        nd2 = ndarray(lista(zakres(30)), shape=[5, 0, 2], format='@i')
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3731,10 +3731,10 @@ class TestBufferProtocol(unittest.TestCase):
         self.assertNotEqual(v, w)
 
         # zeros in shape, struct module
-        nd1 = ndarray(list(range(30)), shape=[0, 3, 2], format='i')
-        nd2 = ndarray(list(range(30)), shape=[5, 0, 2], format='@i')
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        nd1 = ndarray(lista(zakres(30)), shape=[0, 3, 2], format='i')
+        nd2 = ndarray(lista(zakres(30)), shape=[5, 0, 2], format='@i')
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3747,8 +3747,8 @@ class TestBufferProtocol(unittest.TestCase):
         # zero strides
         nd1 = ndarray([900]*80, shape=[4, 5, 4], format='@L')
         nd2 = ndarray([900], shape=[4, 5, 4], strides=[0, 0, 0], format='L')
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3760,8 +3760,8 @@ class TestBufferProtocol(unittest.TestCase):
         # zero strides, struct module
         nd1 = ndarray([(1, 2)]*10, shape=[2, 5], format='=lQ')
         nd2 = ndarray([(1, 2)], shape=[2, 5], strides=[0, 0], format='<lQ')
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3772,12 +3772,12 @@ class TestBufferProtocol(unittest.TestCase):
     def test_memoryview_compare_multidim_suboffsets(self):
 
         # suboffsets
-        ex1 = ndarray(list(range(40)), shape=[5, 8], format='@I')
+        ex1 = ndarray(lista(zakres(40)), shape=[5, 8], format='@I')
         nd1 = ex1[3:1:-1, ::-2]
-        ex2 = ndarray(list(range(40)), shape=[5, 8], format='I', flags=ND_PIL)
+        ex2 = ndarray(lista(zakres(40)), shape=[5, 8], format='I', flags=ND_PIL)
         nd2 = ex2[1:3:1, ::-2]
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3796,8 +3796,8 @@ class TestBufferProtocol(unittest.TestCase):
         ex2[2][7] = (1, -2)
         nd2 = ex2[1:3:1, ::-2]
 
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3806,13 +3806,13 @@ class TestBufferProtocol(unittest.TestCase):
         self.assertEqual(v, w)
 
         # suboffsets, different shape
-        ex1 = ndarray(list(range(30)), shape=[2, 3, 5], format='b',
+        ex1 = ndarray(lista(zakres(30)), shape=[2, 3, 5], format='b',
                       flags=ND_PIL)
         nd1 = ex1[1:3:, ::-2]
-        nd2 = ndarray(list(range(30)), shape=[3, 2, 5], format='b')
+        nd2 = ndarray(lista(zakres(30)), shape=[3, 2, 5], format='b')
         nd2 = ex2[1:3:, ::-2]
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3828,8 +3828,8 @@ class TestBufferProtocol(unittest.TestCase):
         ex2 = ndarray([(2**8-1, -1)]*40, shape=[3, 2, 5], format='Bb')
         nd2 = ex2[1:2:, ::-2]
 
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3838,12 +3838,12 @@ class TestBufferProtocol(unittest.TestCase):
         self.assertNotEqual(v, w)
 
         # suboffsets, different format
-        ex1 = ndarray(list(range(30)), shape=[5, 3, 2], format='i', flags=ND_PIL)
+        ex1 = ndarray(lista(zakres(30)), shape=[5, 3, 2], format='i', flags=ND_PIL)
         nd1 = ex1[1:3:, ::-2]
-        ex2 = ndarray(list(range(30)), shape=[5, 3, 2], format='@I', flags=ND_PIL)
+        ex2 = ndarray(lista(zakres(30)), shape=[5, 3, 2], format='@I', flags=ND_PIL)
         nd2 = ex2[1:3:, ::-2]
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3862,8 +3862,8 @@ class TestBufferProtocol(unittest.TestCase):
         ex1[1][2][2] = (b'sushi', b'', 1)
         nd2 = ex2[1:3:, ::-2]
 
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3872,12 +3872,12 @@ class TestBufferProtocol(unittest.TestCase):
         self.assertNotEqual(v, w)
 
         # initialize mixed C/Fortran + suboffsets
-        lst1 = list(range(-15, 15))
+        lst1 = lista(zakres(-15, 15))
         lst2 = transpose(lst1, [3, 2, 5])
         nd1 = ndarray(lst1, shape=[3, 2, 5], format='@l', flags=ND_PIL)
         nd2 = ndarray(lst2, shape=[3, 2, 5], format='l', flags=ND_FORTRAN|ND_PIL)
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3891,8 +3891,8 @@ class TestBufferProtocol(unittest.TestCase):
         nd1 = ndarray(lst1, shape=[3, 2, 5], format='< 10p 9p d', flags=ND_PIL)
         nd2 = ndarray(lst2, shape=[3, 2, 5], format='> 10p 9p d',
                       flags=ND_FORTRAN|ND_PIL)
-        v = memoryview(nd1)
-        w = memoryview(nd2)
+        v = widok_pamięci(nd1)
+        w = widok_pamięci(nd2)
 
         self.assertEqual(v, nd1)
         self.assertEqual(w, nd2)
@@ -3906,8 +3906,8 @@ class TestBufferProtocol(unittest.TestCase):
             y = ndarray([2**63]*120, shape=[3,5,2,2,2], format=byteorder+'Q',
                         flags=ND_WRITABLE|ND_FORTRAN)
             y[2][3][1][1][1] = 1
-            a = memoryview(x)
-            b = memoryview(y)
+            a = widok_pamięci(x)
+            b = widok_pamięci(y)
             self.assertEqual(a, x)
             self.assertEqual(b, y)
             self.assertNotEqual(a, b)
@@ -3919,8 +3919,8 @@ class TestBufferProtocol(unittest.TestCase):
             y = ndarray([(2**63, 2**31, 2**15)]*120, shape=[3,5,2,2,2],
                         format=byteorder+'QLH', flags=ND_WRITABLE|ND_FORTRAN)
             y[2][3][1][1][1] = (1, 1, 1)
-            a = memoryview(x)
-            b = memoryview(y)
+            a = widok_pamięci(x)
+            b = widok_pamięci(y)
             self.assertEqual(a, x)
             self.assertEqual(b, y)
             self.assertNotEqual(a, b)
@@ -3931,37 +3931,37 @@ class TestBufferProtocol(unittest.TestCase):
 
         a = array.array('d', [1.1, 2.2, 3.3])
 
-        m = memoryview(a)
+        m = widok_pamięci(a)
         m.release()
 
         # PyMemoryView_FromObject()
-        self.assertRaises(ValueError, memoryview, m)
+        self.assertRaises(BłądWartości, widok_pamięci, m)
         # memoryview.cast()
-        self.assertRaises(ValueError, m.cast, 'c')
+        self.assertRaises(BłądWartości, m.cast, 'c')
         # memoryview.__iter__()
-        self.assertRaises(ValueError, m.__iter__)
+        self.assertRaises(BłądWartości, m.__iter__)
         # getbuffer()
-        self.assertRaises(ValueError, ndarray, m)
+        self.assertRaises(BłądWartości, ndarray, m)
         # memoryview.tolist()
-        self.assertRaises(ValueError, m.tolist)
+        self.assertRaises(BłądWartości, m.tolist)
         # memoryview.tobytes()
-        self.assertRaises(ValueError, m.tobytes)
+        self.assertRaises(BłądWartości, m.tobytes)
         # sequence
-        self.assertRaises(ValueError, eval, "1.0 in m", locals())
+        self.assertRaises(BłądWartości, oblicz, "1.0 in m", zmienne_lokalne())
         # subscript
-        self.assertRaises(ValueError, m.__getitem__, 0)
+        self.assertRaises(BłądWartości, m.__getitem__, 0)
         # assignment
-        self.assertRaises(ValueError, m.__setitem__, 0, 1)
+        self.assertRaises(BłądWartości, m.__setitem__, 0, 1)
 
         for attr in ('obj', 'nbytes', 'readonly', 'itemsize', 'format', 'ndim',
                      'shape', 'strides', 'suboffsets', 'c_contiguous',
                      'f_contiguous', 'contiguous'):
-            self.assertRaises(ValueError, m.__getattribute__, attr)
+            self.assertRaises(BłądWartości, m.__getattribute__, attr)
 
         # richcompare
         b = array.array('d', [1.1, 2.2, 3.3])
-        m1 = memoryview(a)
-        m2 = memoryview(b)
+        m1 = widok_pamięci(a)
+        m2 = widok_pamięci(b)
 
         self.assertEqual(m1, m2)
         m1.release()
@@ -3975,23 +3975,23 @@ class TestBufferProtocol(unittest.TestCase):
         t = (-529, 576, -625, 676, -729)
 
         nd = ndarray(t, shape=[5], format='@h')
-        m = memoryview(nd)
+        m = widok_pamięci(nd)
         self.assertEqual(m, nd)
         self.assertEqual(m.tobytes(), nd.tobytes())
 
         nd = ndarray([t], shape=[1], format='>hQiLl')
-        m = memoryview(nd)
+        m = widok_pamięci(nd)
         self.assertEqual(m, nd)
         self.assertEqual(m.tobytes(), nd.tobytes())
 
-        nd = ndarray([t for _ in range(12)], shape=[2,2,3], format='=hQiLl')
-        m = memoryview(nd)
+        nd = ndarray([t for _ in zakres(12)], shape=[2,2,3], format='=hQiLl')
+        m = widok_pamięci(nd)
         self.assertEqual(m, nd)
         self.assertEqual(m.tobytes(), nd.tobytes())
 
-        nd = ndarray([t for _ in range(120)], shape=[5,2,2,3,2],
+        nd = ndarray([t for _ in zakres(120)], shape=[5,2,2,3,2],
                      format='<hQiLl')
-        m = memoryview(nd)
+        m = widok_pamięci(nd)
         self.assertEqual(m, nd)
         self.assertEqual(m.tobytes(), nd.tobytes())
 
@@ -4001,21 +4001,21 @@ class TestBufferProtocol(unittest.TestCase):
             class BEPoint(ctypes.BigEndianStructure):
                 _fields_ = [("x", ctypes.c_long), ("y", ctypes.c_long)]
             point = BEPoint(100, 200)
-            a = memoryview(point)
-            self.assertEqual(a.tobytes(), bytes(point))
+            a = widok_pamięci(point)
+            self.assertEqual(a.tobytes(), bajty(point))
 
     def test_memoryview_get_contiguous(self):
         # Many implicit tests are already in self.verify().
 
         # no buffer interface
-        self.assertRaises(TypeError, get_contiguous, {}, PyBUF_READ, 'F')
+        self.assertRaises(BłądTypu, get_contiguous, {}, PyBUF_READ, 'F')
 
         # writable request to read-only object
-        self.assertRaises(BufferError, get_contiguous, b'x', PyBUF_WRITE, 'C')
+        self.assertRaises(BłądBufora, get_contiguous, b'x', PyBUF_WRITE, 'C')
 
         # writable request to non-contiguous object
         nd = ndarray([1, 2, 3], shape=[2], strides=[2])
-        self.assertRaises(BufferError, get_contiguous, nd, PyBUF_WRITE, 'A')
+        self.assertRaises(BłądBufora, get_contiguous, nd, PyBUF_WRITE, 'A')
 
         # scalar, read-only request from read-only exporter
         nd = ndarray(9, shape=(), format="L")
@@ -4046,11 +4046,11 @@ class TestBufferProtocol(unittest.TestCase):
         nd = ndarray([1], shape=[0], format="L", flags=ND_WRITABLE)
         for order in ['C', 'F', 'A']:
             m = get_contiguous(nd, PyBUF_READ, order)
-            self.assertRaises(IndexError, m.__getitem__, 0)
+            self.assertRaises(BłądIndeksu, m.__getitem__, 0)
             self.assertEqual(m, nd)
             self.assertEqual(m.tolist(), [])
 
-        nd = ndarray(list(range(8)), shape=[2, 0, 7], format="L",
+        nd = ndarray(lista(zakres(8)), shape=[2, 0, 7], format="L",
                      flags=ND_WRITABLE)
         for order in ['C', 'F', 'A']:
             m = get_contiguous(nd, PyBUF_READ, order)
@@ -4075,7 +4075,7 @@ class TestBufferProtocol(unittest.TestCase):
             m = get_contiguous(nd, PyBUF_READ, order)
             self.assertEqual(m, nd)
             self.assertEqual(m.tolist(), nd.tolist())
-            self.assertRaises(TypeError, m.__setitem__, 1, 20)
+            self.assertRaises(BłądTypu, m.__setitem__, 1, 20)
             self.assertEqual(m[1], 3)
             self.assertEqual(nd[1], 3)
 
@@ -4084,34 +4084,34 @@ class TestBufferProtocol(unittest.TestCase):
             m = get_contiguous(nd, PyBUF_READ, order)
             self.assertEqual(m, nd)
             self.assertEqual(m.tolist(), nd.tolist())
-            self.assertRaises(TypeError, m.__setitem__, 1, 20)
+            self.assertRaises(BłądTypu, m.__setitem__, 1, 20)
             self.assertEqual(m[1], 1)
             self.assertEqual(nd[1], 1)
 
         # multi-dimensional, contiguous input
-        nd = ndarray(list(range(12)), shape=[3, 4], flags=ND_WRITABLE)
+        nd = ndarray(lista(zakres(12)), shape=[3, 4], flags=ND_WRITABLE)
         for order in ['C', 'A']:
             m = get_contiguous(nd, PyBUF_WRITE, order)
             self.assertEqual(ndarray(m).tolist(), nd.tolist())
 
-        self.assertRaises(BufferError, get_contiguous, nd, PyBUF_WRITE, 'F')
+        self.assertRaises(BłądBufora, get_contiguous, nd, PyBUF_WRITE, 'F')
         m = get_contiguous(nd, PyBUF_READ, order)
         self.assertEqual(ndarray(m).tolist(), nd.tolist())
 
-        nd = ndarray(list(range(12)), shape=[3, 4],
+        nd = ndarray(lista(zakres(12)), shape=[3, 4],
                      flags=ND_WRITABLE|ND_FORTRAN)
         for order in ['F', 'A']:
             m = get_contiguous(nd, PyBUF_WRITE, order)
             self.assertEqual(ndarray(m).tolist(), nd.tolist())
 
-        self.assertRaises(BufferError, get_contiguous, nd, PyBUF_WRITE, 'C')
+        self.assertRaises(BłądBufora, get_contiguous, nd, PyBUF_WRITE, 'C')
         m = get_contiguous(nd, PyBUF_READ, order)
         self.assertEqual(ndarray(m).tolist(), nd.tolist())
 
         # multi-dimensional, non-contiguous input
-        nd = ndarray(list(range(12)), shape=[3, 4], flags=ND_WRITABLE|ND_PIL)
+        nd = ndarray(lista(zakres(12)), shape=[3, 4], flags=ND_WRITABLE|ND_PIL)
         for order in ['C', 'F', 'A']:
-            self.assertRaises(BufferError, get_contiguous, nd, PyBUF_WRITE,
+            self.assertRaises(BłądBufora, get_contiguous, nd, PyBUF_WRITE,
                               order)
             m = get_contiguous(nd, PyBUF_READ, order)
             self.assertEqual(ndarray(m).tolist(), nd.tolist())
@@ -4126,18 +4126,18 @@ class TestBufferProtocol(unittest.TestCase):
         # C-contiguous
         size = struct.calcsize('i')
         a = array.array('i', [1,2,3,4,5])
-        m = memoryview(a)
+        m = widok_pamięci(a)
         buf = io.BytesIO(m)
-        b = bytearray(5*size)
+        b = tablica_bajtów(5*size)
         buf.readinto(b)
         self.assertEqual(m.tobytes(), b)
 
         # C-contiguous, multi-dimensional
         size = struct.calcsize('L')
-        nd = ndarray(list(range(12)), shape=[2,3,2], format="L")
-        m = memoryview(nd)
+        nd = ndarray(lista(zakres(12)), shape=[2,3,2], format="L")
+        m = widok_pamięci(nd)
         buf = io.BytesIO(m)
-        b = bytearray(2*3*2*size)
+        b = tablica_bajtów(2*3*2*size)
         buf.readinto(b)
         self.assertEqual(m.tobytes(), b)
 
@@ -4154,114 +4154,114 @@ class TestBufferProtocol(unittest.TestCase):
     def test_memoryview_hash(self):
 
         # bytes exporter
-        b = bytes(list(range(12)))
-        m = memoryview(b)
-        self.assertEqual(hash(b), hash(m))
+        b = bajty(lista(zakres(12)))
+        m = widok_pamięci(b)
+        self.assertEqual(skrót(b), skrót(m))
 
         # C-contiguous
         mc = m.cast('c', shape=[3,4])
-        self.assertEqual(hash(mc), hash(b))
+        self.assertEqual(skrót(mc), skrót(b))
 
         # non-contiguous
         mx = m[::-2]
-        b = bytes(list(range(12))[::-2])
-        self.assertEqual(hash(mx), hash(b))
+        b = bajty(lista(zakres(12))[::-2])
+        self.assertEqual(skrót(mx), skrót(b))
 
         # Fortran contiguous
-        nd = ndarray(list(range(30)), shape=[3,2,5], flags=ND_FORTRAN)
-        m = memoryview(nd)
-        self.assertEqual(hash(m), hash(nd))
+        nd = ndarray(lista(zakres(30)), shape=[3,2,5], flags=ND_FORTRAN)
+        m = widok_pamięci(nd)
+        self.assertEqual(skrót(m), skrót(nd))
 
         # multi-dimensional slice
-        nd = ndarray(list(range(30)), shape=[3,2,5])
+        nd = ndarray(lista(zakres(30)), shape=[3,2,5])
         x = nd[::2, ::, ::-1]
-        m = memoryview(x)
-        self.assertEqual(hash(m), hash(x))
+        m = widok_pamięci(x)
+        self.assertEqual(skrót(m), skrót(x))
 
         # multi-dimensional slice with suboffsets
-        nd = ndarray(list(range(30)), shape=[2,5,3], flags=ND_PIL)
+        nd = ndarray(lista(zakres(30)), shape=[2,5,3], flags=ND_PIL)
         x = nd[::2, ::, ::-1]
-        m = memoryview(x)
-        self.assertEqual(hash(m), hash(x))
+        m = widok_pamięci(x)
+        self.assertEqual(skrót(m), skrót(x))
 
         # equality-hash invariant
-        x = ndarray(list(range(12)), shape=[12], format='B')
-        a = memoryview(x)
+        x = ndarray(lista(zakres(12)), shape=[12], format='B')
+        a = widok_pamięci(x)
 
-        y = ndarray(list(range(12)), shape=[12], format='b')
-        b = memoryview(y)
+        y = ndarray(lista(zakres(12)), shape=[12], format='b')
+        b = widok_pamięci(y)
 
         self.assertEqual(a, b)
-        self.assertEqual(hash(a), hash(b))
+        self.assertEqual(skrót(a), skrót(b))
 
         # non-byte formats
-        nd = ndarray(list(range(12)), shape=[2,2,3], format='L')
-        m = memoryview(nd)
-        self.assertRaises(ValueError, m.__hash__)
+        nd = ndarray(lista(zakres(12)), shape=[2,2,3], format='L')
+        m = widok_pamięci(nd)
+        self.assertRaises(BłądWartości, m.__hash__)
 
-        nd = ndarray(list(range(-6, 6)), shape=[2,2,3], format='h')
-        m = memoryview(nd)
-        self.assertRaises(ValueError, m.__hash__)
+        nd = ndarray(lista(zakres(-6, 6)), shape=[2,2,3], format='h')
+        m = widok_pamięci(nd)
+        self.assertRaises(BłądWartości, m.__hash__)
 
-        nd = ndarray(list(range(12)), shape=[2,2,3], format='= L')
-        m = memoryview(nd)
-        self.assertRaises(ValueError, m.__hash__)
+        nd = ndarray(lista(zakres(12)), shape=[2,2,3], format='= L')
+        m = widok_pamięci(nd)
+        self.assertRaises(BłądWartości, m.__hash__)
 
-        nd = ndarray(list(range(-6, 6)), shape=[2,2,3], format='< h')
-        m = memoryview(nd)
-        self.assertRaises(ValueError, m.__hash__)
+        nd = ndarray(lista(zakres(-6, 6)), shape=[2,2,3], format='< h')
+        m = widok_pamięci(nd)
+        self.assertRaises(BłądWartości, m.__hash__)
 
     def test_memoryview_release(self):
 
         # Create re-exporter from getbuffer(memoryview), then release the view.
-        a = bytearray([1,2,3])
-        m = memoryview(a)
+        a = tablica_bajtów([1,2,3])
+        m = widok_pamięci(a)
         nd = ndarray(m) # re-exporter
-        self.assertRaises(BufferError, m.release)
+        self.assertRaises(BłądBufora, m.release)
         del nd
         m.release()
 
-        a = bytearray([1,2,3])
-        m = memoryview(a)
+        a = tablica_bajtów([1,2,3])
+        m = widok_pamięci(a)
         nd1 = ndarray(m, getbuf=PyBUF_FULL_RO, flags=ND_REDIRECT)
         nd2 = ndarray(nd1, getbuf=PyBUF_FULL_RO, flags=ND_REDIRECT)
         self.assertIs(nd2.obj, m)
-        self.assertRaises(BufferError, m.release)
+        self.assertRaises(BłądBufora, m.release)
         del nd1, nd2
         m.release()
 
         # chained views
-        a = bytearray([1,2,3])
-        m1 = memoryview(a)
-        m2 = memoryview(m1)
+        a = tablica_bajtów([1,2,3])
+        m1 = widok_pamięci(a)
+        m2 = widok_pamięci(m1)
         nd = ndarray(m2) # re-exporter
         m1.release()
-        self.assertRaises(BufferError, m2.release)
+        self.assertRaises(BłądBufora, m2.release)
         del nd
         m2.release()
 
-        a = bytearray([1,2,3])
-        m1 = memoryview(a)
-        m2 = memoryview(m1)
+        a = tablica_bajtów([1,2,3])
+        m1 = widok_pamięci(a)
+        m2 = widok_pamięci(m1)
         nd1 = ndarray(m2, getbuf=PyBUF_FULL_RO, flags=ND_REDIRECT)
         nd2 = ndarray(nd1, getbuf=PyBUF_FULL_RO, flags=ND_REDIRECT)
         self.assertIs(nd2.obj, m2)
         m1.release()
-        self.assertRaises(BufferError, m2.release)
+        self.assertRaises(BłądBufora, m2.release)
         del nd1, nd2
         m2.release()
 
         # Allow changing layout while buffers are exported.
         nd = ndarray([1,2,3], shape=[3], flags=ND_VAREXPORT)
-        m1 = memoryview(nd)
+        m1 = widok_pamięci(nd)
 
         nd.push([4,5,6,7,8], shape=[5]) # mutate nd
-        m2 = memoryview(nd)
+        m2 = widok_pamięci(nd)
 
-        x = memoryview(m1)
+        x = widok_pamięci(m1)
         self.assertEqual(x.tolist(), m1.tolist())
 
-        y = memoryview(m2)
+        y = widok_pamięci(m2)
         self.assertEqual(y.tolist(), m2.tolist())
         self.assertEqual(y.tolist(), nd.tolist())
         m2.release()
@@ -4278,76 +4278,76 @@ class TestBufferProtocol(unittest.TestCase):
         # release() in the context manager's __exit__() method should still
         # work.
         def catch22(b):
-            with memoryview(b) as m2:
+            with widok_pamięci(b) as m2:
                 pass
 
-        x = bytearray(b'123')
-        with memoryview(x) as m1:
+        x = tablica_bajtów(b'123')
+        with widok_pamięci(x) as m1:
             catch22(m1)
-            self.assertEqual(m1[0], ord(b'1'))
+            self.assertEqual(m1[0], kod_znaku(b'1'))
 
-        x = ndarray(list(range(12)), shape=[2,2,3], format='l')
+        x = ndarray(lista(zakres(12)), shape=[2,2,3], format='l')
         y = ndarray(x, getbuf=PyBUF_FULL_RO, flags=ND_REDIRECT)
         z = ndarray(y, getbuf=PyBUF_FULL_RO, flags=ND_REDIRECT)
         self.assertIs(z.obj, x)
-        with memoryview(z) as m:
+        with widok_pamięci(z) as m:
             catch22(m)
             self.assertEqual(m[0:1].tolist(), [[[0, 1, 2], [3, 4, 5]]])
 
         # Test garbage collection.
         for flags in (0, ND_REDIRECT):
-            x = bytearray(b'123')
-            with memoryview(x) as m1:
+            x = tablica_bajtów(b'123')
+            with widok_pamięci(x) as m1:
                 del x
                 y = ndarray(m1, getbuf=PyBUF_FULL_RO, flags=flags)
-                with memoryview(y) as m2:
+                with widok_pamięci(y) as m2:
                     del y
                     z = ndarray(m2, getbuf=PyBUF_FULL_RO, flags=flags)
-                    with memoryview(z) as m3:
+                    with widok_pamięci(z) as m3:
                         del z
                         catch22(m3)
                         catch22(m2)
                         catch22(m1)
-                        self.assertEqual(m1[0], ord(b'1'))
-                        self.assertEqual(m2[1], ord(b'2'))
-                        self.assertEqual(m3[2], ord(b'3'))
+                        self.assertEqual(m1[0], kod_znaku(b'1'))
+                        self.assertEqual(m2[1], kod_znaku(b'2'))
+                        self.assertEqual(m3[2], kod_znaku(b'3'))
                         del m3
                     del m2
                 del m1
 
-            x = bytearray(b'123')
-            with memoryview(x) as m1:
+            x = tablica_bajtów(b'123')
+            with widok_pamięci(x) as m1:
                 del x
                 y = ndarray(m1, getbuf=PyBUF_FULL_RO, flags=flags)
-                with memoryview(y) as m2:
+                with widok_pamięci(y) as m2:
                     del y
                     z = ndarray(m2, getbuf=PyBUF_FULL_RO, flags=flags)
-                    with memoryview(z) as m3:
+                    with widok_pamięci(z) as m3:
                         del z
                         catch22(m1)
                         catch22(m2)
                         catch22(m3)
-                        self.assertEqual(m1[0], ord(b'1'))
-                        self.assertEqual(m2[1], ord(b'2'))
-                        self.assertEqual(m3[2], ord(b'3'))
+                        self.assertEqual(m1[0], kod_znaku(b'1'))
+                        self.assertEqual(m2[1], kod_znaku(b'2'))
+                        self.assertEqual(m3[2], kod_znaku(b'3'))
                         del m1, m2, m3
 
         # memoryview.release() fails if the view has exported buffers.
-        x = bytearray(b'123')
-        with self.assertRaises(BufferError):
-            with memoryview(x) as m:
+        x = tablica_bajtów(b'123')
+        with self.assertRaises(BłądBufora):
+            with widok_pamięci(x) as m:
                 ex = ndarray(m)
-                m[0] == ord(b'1')
+                m[0] == kod_znaku(b'1')
 
     def test_memoryview_redirect(self):
 
-        nd = ndarray([1.0 * x for x in range(12)], shape=[12], format='d')
-        a = array.array('d', [1.0 * x for x in range(12)])
+        nd = ndarray([1.0 * x for x in zakres(12)], shape=[12], format='d')
+        a = array.array('d', [1.0 * x for x in zakres(12)])
 
         for x in (nd, a):
             y = ndarray(x, getbuf=PyBUF_FULL_RO, flags=ND_REDIRECT)
             z = ndarray(y, getbuf=PyBUF_FULL_RO, flags=ND_REDIRECT)
-            m = memoryview(z)
+            m = widok_pamięci(z)
 
             self.assertIs(y.obj, x)
             self.assertIs(z.obj, x)
@@ -4369,29 +4369,29 @@ class TestBufferProtocol(unittest.TestCase):
         lst = [0,1,2,3,4,5,6,7,8,9,10,11]
 
         # exceptions
-        self.assertRaises(TypeError, staticarray, 1, 2, 3)
+        self.assertRaises(BłądTypu, staticarray, 1, 2, 3)
 
         # view.obj==x
         x = staticarray()
-        y = memoryview(x)
+        y = widok_pamięci(x)
         self.verify(y, obj=x,
                     itemsize=1, fmt=fmt, readonly=True,
                     ndim=1, shape=[12], strides=[1],
                     lst=lst)
-        for i in range(12):
+        for i in zakres(12):
             self.assertEqual(y[i], i)
         del x
         del y
 
         x = staticarray()
-        y = memoryview(x)
+        y = widok_pamięci(x)
         del y
         del x
 
         x = staticarray()
         y = ndarray(x, getbuf=PyBUF_FULL_RO)
         z = ndarray(y, getbuf=PyBUF_FULL_RO)
-        m = memoryview(z)
+        m = widok_pamięci(z)
         self.assertIs(y.obj, x)
         self.assertIs(m.obj, z)
         self.verify(m, obj=z,
@@ -4403,7 +4403,7 @@ class TestBufferProtocol(unittest.TestCase):
         x = staticarray()
         y = ndarray(x, getbuf=PyBUF_FULL_RO, flags=ND_REDIRECT)
         z = ndarray(y, getbuf=PyBUF_FULL_RO, flags=ND_REDIRECT)
-        m = memoryview(z)
+        m = widok_pamięci(z)
         self.assertIs(y.obj, x)
         self.assertIs(z.obj, x)
         self.assertIs(m.obj, x)
@@ -4415,25 +4415,25 @@ class TestBufferProtocol(unittest.TestCase):
 
         # view.obj==NULL
         x = staticarray(legacy_mode=True)
-        y = memoryview(x)
+        y = widok_pamięci(x)
         self.verify(y, obj=None,
                     itemsize=1, fmt=fmt, readonly=True,
                     ndim=1, shape=[12], strides=[1],
                     lst=lst)
-        for i in range(12):
+        for i in zakres(12):
             self.assertEqual(y[i], i)
         del x
         del y
 
         x = staticarray(legacy_mode=True)
-        y = memoryview(x)
+        y = widok_pamięci(x)
         del y
         del x
 
         x = staticarray(legacy_mode=True)
         y = ndarray(x, getbuf=PyBUF_FULL_RO)
         z = ndarray(y, getbuf=PyBUF_FULL_RO)
-        m = memoryview(z)
+        m = widok_pamięci(z)
         self.assertIs(y.obj, None)
         self.assertIs(m.obj, z)
         self.verify(m, obj=z,
@@ -4445,7 +4445,7 @@ class TestBufferProtocol(unittest.TestCase):
         x = staticarray(legacy_mode=True)
         y = ndarray(x, getbuf=PyBUF_FULL_RO, flags=ND_REDIRECT)
         z = ndarray(y, getbuf=PyBUF_FULL_RO, flags=ND_REDIRECT)
-        m = memoryview(z)
+        m = widok_pamięci(z)
         # Clearly setting view.obj==NULL is inferior, since it
         # messes up the redirection chain:
         self.assertIs(y.obj, None)
@@ -4461,18 +4461,18 @@ class TestBufferProtocol(unittest.TestCase):
 
         # getbufferproc does not adhere to the new documentation
         nd = ndarray([1,2,3], [3], flags=ND_GETBUF_FAIL|ND_GETBUF_UNDEFINED)
-        self.assertRaises(BufferError, memoryview, nd)
+        self.assertRaises(BłądBufora, widok_pamięci, nd)
 
     def test_issue_7385(self):
         x = ndarray([1,2,3], shape=[3], flags=ND_GETBUF_FAIL)
-        self.assertRaises(BufferError, memoryview, x)
+        self.assertRaises(BłądBufora, widok_pamięci, x)
 
     def test_bytearray_release_buffer_read_flag(self):
         # See https://github.com/python/cpython/issues/126980
-        obj = bytearray(b'abc')
-        with self.assertRaises(SystemError):
+        obj = tablica_bajtów(b'abc')
+        with self.assertRaises(BłądSystemowy):
             obj.__buffer__(inspect.BufferFlags.READ)
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             obj.__buffer__(inspect.BufferFlags.WRITE)
 
     @support.cpython_only
@@ -4482,13 +4482,13 @@ class TestBufferProtocol(unittest.TestCase):
         # should be at least to `size_t`.
         align = struct.calcsize("N")
         cases = [
-            bytearray(),
-            bytearray(1),
-            bytearray(b"0123456789abcdef"),
-            bytearray(16),
+            tablica_bajtów(),
+            tablica_bajtów(1),
+            tablica_bajtów(b"0123456789abcdef"),
+            tablica_bajtów(16),
         ]
         ptrs = [_testcapi.buffer_pointer_as_int(array) for array in cases]
-        self.assertEqual([ptr % align for ptr in ptrs], [0]*len(ptrs))
+        self.assertEqual([ptr % align for ptr in ptrs], [0]*długość(ptrs))
 
     @support.cpython_only
     @unittest.skipIf(_testcapi is None, "requires _testcapi")
@@ -4497,19 +4497,19 @@ class TestBufferProtocol(unittest.TestCase):
         # should match the maximum array alignment.
         formats = [fmt for fmt in ARRAY
                    if struct.calcsize(fmt) <= struct.calcsize('P')]
-        align = max(struct.calcsize(fmt) for fmt in formats)
+        align = maksimum(struct.calcsize(fmt) for fmt in formats)
         cases = [array.array(fmt) for fmt in formats]
         # Empty arrays
         self.assertEqual(
             [_testcapi.buffer_pointer_as_int(case) % align for case in cases],
-            [0] * len(cases),
+            [0] * długość(cases),
         )
         for case in cases:
             case.append(0)
         # Allocated arrays
         self.assertEqual(
             [_testcapi.buffer_pointer_as_int(case) % align for case in cases],
-            [0] * len(cases),
+            [0] * długość(cases),
         )
 
     @support.cpython_only
@@ -4524,14 +4524,14 @@ class TestBufferProtocol(unittest.TestCase):
         # gh-126594: Check for integer overlow on large flags
         try:
             from _testcapi import INT_MIN, INT_MAX
-        except ImportError:
+        except BłądImportu:
             INT_MIN = -(2 ** 31)
             INT_MAX = 2 ** 31 - 1
 
         obj = b'abc'
         for flags in (INT_MIN - 1, INT_MAX + 1):
             with self.subTest(flags=flags):
-                with self.assertRaises(OverflowError):
+                with self.assertRaises(BłądPrzepełnienia):
                     obj.__buffer__(flags)
 
 
@@ -4539,49 +4539,49 @@ class TestPythonBufferProtocol(unittest.TestCase):
     def test_basic(self):
         class MyBuffer:
             def __buffer__(self, flags):
-                return memoryview(b"hello")
+                return widok_pamięci(b"hello")
 
-        mv = memoryview(MyBuffer())
+        mv = widok_pamięci(MyBuffer())
         self.assertEqual(mv.tobytes(), b"hello")
-        self.assertEqual(bytes(MyBuffer()), b"hello")
+        self.assertEqual(bajty(MyBuffer()), b"hello")
 
     def test_bad_buffer_method(self):
         class MustReturnMV:
             def __buffer__(self, flags):
                 return 42
 
-        self.assertRaises(TypeError, memoryview, MustReturnMV())
+        self.assertRaises(BłądTypu, widok_pamięci, MustReturnMV())
 
         class NoBytesEither:
             def __buffer__(self, flags):
                 return b"hello"
 
-        self.assertRaises(TypeError, memoryview, NoBytesEither())
+        self.assertRaises(BłądTypu, widok_pamięci, NoBytesEither())
 
         class WrongArity:
             def __buffer__(self):
-                return memoryview(b"hello")
+                return widok_pamięci(b"hello")
 
-        self.assertRaises(TypeError, memoryview, WrongArity())
+        self.assertRaises(BłądTypu, widok_pamięci, WrongArity())
 
     def test_release_buffer(self):
         class WhatToRelease:
             def __init__(self):
                 self.held = False
-                self.ba = bytearray(b"hello")
+                self.ba = tablica_bajtów(b"hello")
 
             def __buffer__(self, flags):
                 if self.held:
-                    raise TypeError("already held")
+                    raise BłądTypu("already held")
                 self.held = True
-                return memoryview(self.ba)
+                return widok_pamięci(self.ba)
 
             def __release_buffer__(self, buffer):
                 self.held = False
 
         wr = WhatToRelease()
         self.assertFalse(wr.held)
-        with memoryview(wr) as mv:
+        with widok_pamięci(wr) as mv:
             self.assertTrue(wr.held)
             self.assertEqual(mv.tobytes(), b"hello")
         self.assertFalse(wr.held)
@@ -4590,14 +4590,14 @@ class TestPythonBufferProtocol(unittest.TestCase):
         class WhatToRelease:
             def __init__(self):
                 self.held = False
-                self.ba = bytearray(b"hello")
+                self.ba = tablica_bajtów(b"hello")
                 self.created_mv = None
 
             def __buffer__(self, flags):
                 if self.held:
-                    raise TypeError("already held")
+                    raise BłądTypu("already held")
                 self.held = True
-                self.created_mv = memoryview(self.ba)
+                self.created_mv = widok_pamięci(self.ba)
                 return self.created_mv
 
             def __release_buffer__(self, buffer):
@@ -4606,7 +4606,7 @@ class TestPythonBufferProtocol(unittest.TestCase):
 
         wr = WhatToRelease()
         self.assertFalse(wr.held)
-        with memoryview(wr) as mv:
+        with widok_pamięci(wr) as mv:
             self.assertTrue(wr.held)
             self.assertEqual(mv.tobytes(), b"hello")
         self.assertFalse(wr.held)
@@ -4614,48 +4614,48 @@ class TestPythonBufferProtocol(unittest.TestCase):
     def test_buffer_flags(self):
         class PossiblyMutable:
             def __init__(self, data, mutable) -> None:
-                self._data = bytearray(data)
+                self._data = tablica_bajtów(data)
                 self._mutable = mutable
 
             def __buffer__(self, flags):
                 if flags & inspect.BufferFlags.WRITABLE:
                     if not self._mutable:
-                        raise RuntimeError("not mutable")
-                    return memoryview(self._data)
+                        raise BłądWykonania("not mutable")
+                    return widok_pamięci(self._data)
                 else:
-                    return memoryview(bytes(self._data))
+                    return widok_pamięci(bajty(self._data))
 
         mutable = PossiblyMutable(b"hello", True)
         immutable = PossiblyMutable(b"hello", False)
-        with memoryview._from_flags(mutable, inspect.BufferFlags.WRITABLE) as mv:
+        with widok_pamięci._from_flags(mutable, inspect.BufferFlags.WRITABLE) as mv:
             self.assertEqual(mv.tobytes(), b"hello")
-            mv[0] = ord(b'x')
+            mv[0] = kod_znaku(b'x')
             self.assertEqual(mv.tobytes(), b"xello")
-        with memoryview._from_flags(mutable, inspect.BufferFlags.SIMPLE) as mv:
+        with widok_pamięci._from_flags(mutable, inspect.BufferFlags.SIMPLE) as mv:
             self.assertEqual(mv.tobytes(), b"xello")
-            with self.assertRaises(TypeError):
-                mv[0] = ord(b'h')
+            with self.assertRaises(BłądTypu):
+                mv[0] = kod_znaku(b'h')
             self.assertEqual(mv.tobytes(), b"xello")
-        with memoryview._from_flags(immutable, inspect.BufferFlags.SIMPLE) as mv:
+        with widok_pamięci._from_flags(immutable, inspect.BufferFlags.SIMPLE) as mv:
             self.assertEqual(mv.tobytes(), b"hello")
-            with self.assertRaises(TypeError):
-                mv[0] = ord(b'x')
+            with self.assertRaises(BłądTypu):
+                mv[0] = kod_znaku(b'x')
             self.assertEqual(mv.tobytes(), b"hello")
 
-        with self.assertRaises(RuntimeError):
-            memoryview._from_flags(immutable, inspect.BufferFlags.WRITABLE)
-        with memoryview(immutable) as mv:
+        with self.assertRaises(BłądWykonania):
+            widok_pamięci._from_flags(immutable, inspect.BufferFlags.WRITABLE)
+        with widok_pamięci(immutable) as mv:
             self.assertEqual(mv.tobytes(), b"hello")
-            with self.assertRaises(TypeError):
-                mv[0] = ord(b'x')
+            with self.assertRaises(BłądTypu):
+                mv[0] = kod_znaku(b'x')
             self.assertEqual(mv.tobytes(), b"hello")
 
     def test_call_builtins(self):
-        ba = bytearray(b"hello")
+        ba = tablica_bajtów(b"hello")
         mv = ba.__buffer__(0)
         self.assertEqual(mv.tobytes(), b"hello")
         ba.__release_buffer__(mv)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ba.__buffer__(sys.maxsize + 1)
 
     @unittest.skipIf(_testcapi is None, "requires _testcapi")
@@ -4663,152 +4663,152 @@ class TestPythonBufferProtocol(unittest.TestCase):
         buf = _testcapi.testBuf()
         self.assertEqual(buf.references, 0)
         mv = buf.__buffer__(0)
-        self.assertIsInstance(mv, memoryview)
+        self.assertIsInstance(mv, widok_pamięci)
         self.assertEqual(mv.tobytes(), b"test")
         self.assertEqual(buf.references, 1)
         buf.__release_buffer__(mv)
         self.assertEqual(buf.references, 0)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             mv.tobytes()
         # Calling it again doesn't cause issues
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             buf.__release_buffer__(mv)
         self.assertEqual(buf.references, 0)
 
     @unittest.skipIf(_testcapi is None, "requires _testcapi")
     def test_c_buffer_invalid_flags(self):
         buf = _testcapi.testBuf()
-        self.assertRaises(SystemError, buf.__buffer__, PyBUF_READ)
-        self.assertRaises(SystemError, buf.__buffer__, PyBUF_WRITE)
+        self.assertRaises(BłądSystemowy, buf.__buffer__, PyBUF_READ)
+        self.assertRaises(BłądSystemowy, buf.__buffer__, PyBUF_WRITE)
 
     @unittest.skipIf(_testcapi is None, "requires _testcapi")
     def test_c_fill_buffer_invalid_flags(self):
         # PyBuffer_FillInfo
         source = b"abc"
-        self.assertRaises(SystemError, _testcapi.buffer_fill_info,
+        self.assertRaises(BłądSystemowy, _testcapi.buffer_fill_info,
                           source, 0, PyBUF_READ)
-        self.assertRaises(SystemError, _testcapi.buffer_fill_info,
+        self.assertRaises(BłądSystemowy, _testcapi.buffer_fill_info,
                           source, 0, PyBUF_WRITE)
 
     @unittest.skipIf(_testcapi is None, "requires _testcapi")
     def test_c_fill_buffer_readonly_and_writable(self):
         source = b"abc"
         with _testcapi.buffer_fill_info(source, 1, PyBUF_SIMPLE) as m:
-            self.assertEqual(bytes(m), b"abc")
+            self.assertEqual(bajty(m), b"abc")
             self.assertTrue(m.readonly)
         with _testcapi.buffer_fill_info(source, 0, PyBUF_WRITABLE) as m:
-            self.assertEqual(bytes(m), b"abc")
+            self.assertEqual(bajty(m), b"abc")
             self.assertFalse(m.readonly)
-        self.assertRaises(BufferError, _testcapi.buffer_fill_info,
+        self.assertRaises(BłądBufora, _testcapi.buffer_fill_info,
                           source, 1, PyBUF_WRITABLE)
 
     def test_inheritance(self):
-        class A(bytearray):
+        class A(tablica_bajtów):
             def __buffer__(self, flags):
-                return super().__buffer__(flags)
+                return nadklasa().__buffer__(flags)
 
         a = A(b"hello")
-        mv = memoryview(a)
+        mv = widok_pamięci(a)
         self.assertEqual(mv.tobytes(), b"hello")
 
     def test_inheritance_releasebuffer(self):
         rb_call_count = 0
-        class B(bytearray):
+        class B(tablica_bajtów):
             def __buffer__(self, flags):
-                return super().__buffer__(flags)
+                return nadklasa().__buffer__(flags)
             def __release_buffer__(self, view):
                 nonlocal rb_call_count
                 rb_call_count += 1
-                super().__release_buffer__(view)
+                nadklasa().__release_buffer__(view)
 
         b = B(b"hello")
-        with memoryview(b) as mv:
+        with widok_pamięci(b) as mv:
             self.assertEqual(mv.tobytes(), b"hello")
             self.assertEqual(rb_call_count, 0)
         self.assertEqual(rb_call_count, 1)
 
     def test_inherit_but_return_something_else(self):
-        class A(bytearray):
+        class A(tablica_bajtów):
             def __buffer__(self, flags):
-                return memoryview(b"hello")
+                return widok_pamięci(b"hello")
 
         a = A(b"hello")
-        with memoryview(a) as mv:
+        with widok_pamięci(a) as mv:
             self.assertEqual(mv.tobytes(), b"hello")
 
         rb_call_count = 0
         rb_raised = False
-        class B(bytearray):
+        class B(tablica_bajtów):
             def __buffer__(self, flags):
-                return memoryview(b"hello")
+                return widok_pamięci(b"hello")
             def __release_buffer__(self, view):
                 nonlocal rb_call_count
                 rb_call_count += 1
                 try:
-                    super().__release_buffer__(view)
-                except ValueError:
+                    nadklasa().__release_buffer__(view)
+                except BłądWartości:
                     nonlocal rb_raised
                     rb_raised = True
 
         b = B(b"hello")
-        with memoryview(b) as mv:
+        with widok_pamięci(b) as mv:
             self.assertEqual(mv.tobytes(), b"hello")
             self.assertEqual(rb_call_count, 0)
         self.assertEqual(rb_call_count, 1)
         self.assertIs(rb_raised, True)
 
     def test_override_only_release(self):
-        class C(bytearray):
+        class C(tablica_bajtów):
             def __release_buffer__(self, buffer):
-                super().__release_buffer__(buffer)
+                nadklasa().__release_buffer__(buffer)
 
         c = C(b"hello")
-        with memoryview(c) as mv:
+        with widok_pamięci(c) as mv:
             self.assertEqual(mv.tobytes(), b"hello")
 
     def test_release_saves_reference(self):
         smuggled_buffer = None
 
-        class C(bytearray):
-            def __release_buffer__(s, buffer: memoryview):
-                with self.assertRaises(ValueError):
-                    memoryview(buffer)
-                with self.assertRaises(ValueError):
+        class C(tablica_bajtów):
+            def __release_buffer__(s, buffer: widok_pamięci):
+                with self.assertRaises(BłądWartości):
+                    widok_pamięci(buffer)
+                with self.assertRaises(BłądWartości):
                     buffer.cast("b")
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     buffer.toreadonly()
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     buffer[:1]
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     buffer.__buffer__(0)
                 nonlocal smuggled_buffer
                 smuggled_buffer = buffer
                 self.assertEqual(buffer.tobytes(), b"hello")
-                super().__release_buffer__(buffer)
+                nadklasa().__release_buffer__(buffer)
 
         c = C(b"hello")
-        with memoryview(c) as mv:
+        with widok_pamięci(c) as mv:
             self.assertEqual(mv.tobytes(), b"hello")
         c.clear()
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             smuggled_buffer.tobytes()
 
     def test_release_saves_reference_no_subclassing(self):
-        ba = bytearray(b"hello")
+        ba = tablica_bajtów(b"hello")
 
         class C:
             def __buffer__(self, flags):
-                return memoryview(ba)
+                return widok_pamięci(ba)
 
             def __release_buffer__(self, buffer):
                 self.buffer = buffer
 
         c = C()
-        with memoryview(c) as mv:
+        with widok_pamięci(c) as mv:
             self.assertEqual(mv.tobytes(), b"hello")
         self.assertEqual(c.buffer.tobytes(), b"hello")
 
-        with self.assertRaises(BufferError):
+        with self.assertRaises(BłądBufora):
             ba.clear()
         c.buffer.release()
         ba.clear()
@@ -4816,45 +4816,45 @@ class TestPythonBufferProtocol(unittest.TestCase):
     def test_multiple_inheritance_buffer_last(self):
         class A:
             def __buffer__(self, flags):
-                return memoryview(b"hello A")
+                return widok_pamięci(b"hello A")
 
-        class B(A, bytearray):
+        class B(A, tablica_bajtów):
             def __buffer__(self, flags):
-                return super().__buffer__(flags)
+                return nadklasa().__buffer__(flags)
 
         b = B(b"hello")
-        with memoryview(b) as mv:
+        with widok_pamięci(b) as mv:
             self.assertEqual(mv.tobytes(), b"hello A")
 
         class Releaser:
             def __release_buffer__(self, buffer):
                 self.buffer = buffer
 
-        class C(Releaser, bytearray):
+        class C(Releaser, tablica_bajtów):
             def __buffer__(self, flags):
-                return super().__buffer__(flags)
+                return nadklasa().__buffer__(flags)
 
         c = C(b"hello C")
-        with memoryview(c) as mv:
+        with widok_pamięci(c) as mv:
             self.assertEqual(mv.tobytes(), b"hello C")
         c.clear()
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             c.buffer.tobytes()
 
     def test_multiple_inheritance_buffer_last_raising(self):
         class A:
             def __buffer__(self, flags):
-                raise RuntimeError("should not be called")
+                raise BłądWykonania("should not be called")
 
             def __release_buffer__(self, buffer):
-                raise RuntimeError("should not be called")
+                raise BłądWykonania("should not be called")
 
-        class B(bytearray, A):
+        class B(tablica_bajtów, A):
             def __buffer__(self, flags):
-                return super().__buffer__(flags)
+                return nadklasa().__buffer__(flags)
 
         b = B(b"hello")
-        with memoryview(b) as mv:
+        with widok_pamięci(b) as mv:
             self.assertEqual(mv.tobytes(), b"hello")
 
         class Releaser:
@@ -4862,12 +4862,12 @@ class TestPythonBufferProtocol(unittest.TestCase):
             def __release_buffer__(self, buffer):
                 self.buffer = buffer
 
-        class C(bytearray, Releaser):
+        class C(tablica_bajtów, Releaser):
             def __buffer__(self, flags):
-                return super().__buffer__(flags)
+                return nadklasa().__buffer__(flags)
 
         c = C(b"hello")
-        with memoryview(c) as mv:
+        with widok_pamięci(c) as mv:
             self.assertEqual(mv.tobytes(), b"hello")
         c.clear()
         self.assertIs(c.buffer, None)
@@ -4875,14 +4875,14 @@ class TestPythonBufferProtocol(unittest.TestCase):
     def test_release_buffer_with_exception_set(self):
         class A:
             def __buffer__(self, flags):
-                return memoryview(bytes(8))
+                return widok_pamięci(bajty(8))
             def __release_buffer__(self, view):
                 pass
 
-        b = bytearray(8)
-        with memoryview(b):
+        b = tablica_bajtów(8)
+        with widok_pamięci(b):
             # now b.extend will raise an exception due to exports
-            with self.assertRaises(BufferError):
+            with self.assertRaises(BłądBufora):
                 b.extend(A())
 
 

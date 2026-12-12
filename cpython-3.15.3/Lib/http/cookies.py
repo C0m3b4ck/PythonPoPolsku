@@ -143,7 +143,7 @@ _spacejoin = ' '.join
 #
 # Define an exception visible to External modules
 #
-class CookieError(Exception):
+class CookieError(Wyjątek):
     pass
 
 
@@ -164,10 +164,10 @@ _LegalChars = string.ascii_letters + string.digits + "!#$%&'*+-.^_`|~:"
 _UnescapedChars = _LegalChars + ' ()/<=>?@[]{}'
 
 _Translator = {n: '\\%03o' % n
-               for n in set(range(256)) - set(map(ord, _UnescapedChars))}
+               for n in zbiór(zakres(256)) - zbiór(przekształć(kod_znaku, _UnescapedChars))}
 _Translator.update({
-    ord('"'): '\\"',
-    ord('\\'): '\\\\',
+    kod_znaku('"'): '\\"',
+    kod_znaku('\\'): '\\\\',
 })
 
 _is_legal_key = re.compile('[%s]+' % re.escape(_LegalChars)).fullmatch
@@ -178,7 +178,7 @@ def _has_control_character(*val):
     """Detects control characters within a value.
     Supports any type, as header values can be any type.
     """
-    return any(_control_character_re.search(str(v)) for v in val)
+    return którakolwiek(_control_character_re.search(tekst(v)) for v in val)
 
 
 def _quote(str):
@@ -198,14 +198,14 @@ _unquote_sub = re.compile(r'\\(?:([0-3][0-7][0-7])|(.))').sub
 
 def _unquote_replace(m):
     if m[1]:
-        return chr(int(m[1], 8))
+        return znak(liczba_całkowita(m[1], 8))
     else:
         return m[2]
 
 def _unquote(str):
     # If there aren't any doublequotes,
     # then there can't be any special characters.  See RFC 2109.
-    if str is None or len(str) < 2:
+    if str is None or długość(str) < 2:
         return str
     if str[0] != '"' or str[-1] != '"':
         return str
@@ -243,7 +243,7 @@ def _getdate(future=0, weekdayname=_weekdayname, monthname=_monthname):
            (weekdayname[wd], day, monthname[month], year, hh, mm, ss)
 
 
-class Morsel(dict):
+class Morsel(słownik):
     """A class to hold ONE (key, value) pair.
 
     In a cookie, each such pair may have several attributes, so this class is
@@ -277,7 +277,7 @@ class Morsel(dict):
         "partitioned": "Partitioned",
     }
 
-    _reserved_defaults = dict.fromkeys(_reserved, "")
+    _reserved_defaults = słownik.fromkeys(_reserved, "")
 
     _flags = {'secure', 'httponly', 'partitioned'}
 
@@ -286,17 +286,17 @@ class Morsel(dict):
         self._key = self._value = self._coded_value = None
 
         # Set default attributes
-        dict.update(self, self._reserved_defaults)
+        słownik.update(self, self._reserved_defaults)
 
-    @property
+    @właściwość
     def key(self):
         return self._key
 
-    @property
+    @właściwość
     def value(self):
         return self._value
 
-    @property
+    @właściwość
     def coded_value(self):
         return self._coded_value
 
@@ -308,7 +308,7 @@ class Morsel(dict):
         key.
         """
         key = key.lower()
-        val_str = str(val)
+        val_str = tekst(val)
         if key not in self._reserved:
             raise CookieError(f"Invalid attribute {key!r}")
         if _has_control_character(key, val_str):
@@ -321,34 +321,34 @@ class Morsel(dict):
 
     def __setitem__(self, K, V):
         K = self._check_attribute(K, V)
-        dict.__setitem__(self, K, V)
+        słownik.__setitem__(self, K, V)
 
     def setdefault(self, key, val=None):
         key = self._check_attribute(key, val)
-        return dict.setdefault(self, key, val)
+        return słownik.setdefault(self, key, val)
 
     def __eq__(self, morsel):
-        if not isinstance(morsel, Morsel):
-            return NotImplemented
-        return (dict.__eq__(self, morsel) and
+        if not jest_instancją(morsel, Morsel):
+            return Niezaimplementowane
+        return (słownik.__eq__(self, morsel) and
                 self._value == morsel._value and
                 self._key == morsel._key and
                 self._coded_value == morsel._coded_value)
 
-    __ne__ = object.__ne__
+    __ne__ = obiekt.__ne__
 
     def copy(self):
         morsel = Morsel()
-        dict.update(morsel, self)
+        słownik.update(morsel, self)
         morsel.__dict__.update(self.__dict__)
         return morsel
 
     def update(self, values):
         data = {}
-        for key, val in dict(values).items():
+        for key, val in słownik(values).items():
             key = self._check_attribute(key, val)
             data[key] = val
-        dict.update(self, data)
+        słownik.update(self, data)
 
     def __ior__(self, values):
         self.update(values)
@@ -435,28 +435,28 @@ class Morsel(dict):
         # Now add any defined attributes
         if attrs is None:
             attrs = self._reserved
-        items = sorted(self.items())
+        items = posortuj(self.items())
         for key, value in items:
             if value == "":
                 continue
             if key not in attrs:
                 continue
-            if key == "expires" and isinstance(value, int):
+            if key == "expires" and jest_instancją(value, liczba_całkowita):
                 append("%s=%s" % (self._reserved[key], _getdate(value)))
-            elif key == "max-age" and isinstance(value, int):
+            elif key == "max-age" and jest_instancją(value, liczba_całkowita):
                 append("%s=%d" % (self._reserved[key], value))
-            elif key == "comment" and isinstance(value, str):
+            elif key == "comment" and jest_instancją(value, tekst):
                 append("%s=%s" % (self._reserved[key], _quote(value)))
             elif key in self._flags:
                 if value:
-                    append(str(self._reserved[key]))
+                    append(tekst(self._reserved[key]))
             else:
                 append("%s=%s" % (self._reserved[key], value))
 
         # Return the result
         return _semispacejoin(result)
 
-    __class_getitem__ = classmethod(types.GenericAlias)
+    __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
 
 #
@@ -495,7 +495,7 @@ _CookiePattern = re.compile(r"""
 # At long last, here is the cookie class.  Using this class is almost just like
 # using a dictionary.  See this module's docstring for example usage.
 #
-class BaseCookie(dict):
+class BaseCookie(słownik):
     """A container class for a set of Morsels."""
 
     def value_decode(self, val):
@@ -513,7 +513,7 @@ class BaseCookie(dict):
         representation.  The VALUE is the value being assigned.
         Override this function to modify the behavior of cookies.
         """
-        strval = str(val)
+        strval = tekst(val)
         return strval, strval
 
     def __init__(self, input=None):
@@ -524,13 +524,13 @@ class BaseCookie(dict):
         """Private method for setting a cookie's value"""
         M = self.get(key, Morsel())
         M.set(key, real_value, coded_value)
-        dict.__setitem__(self, key, M)
+        słownik.__setitem__(self, key, M)
 
     def __setitem__(self, key, value):
         """Dictionary style assignment."""
-        if isinstance(value, Morsel):
+        if jest_instancją(value, Morsel):
             # allow assignment of constructed Morsels (e.g. for pickling)
-            dict.__setitem__(self, key, value)
+            słownik.__setitem__(self, key, value)
         else:
             rval, cval = self.value_encode(value)
             self.__set(key, rval, cval)
@@ -538,7 +538,7 @@ class BaseCookie(dict):
     def output(self, attrs=None, header="Set-Cookie:", sep="\015\012"):
         """Return a string suitable for HTTP."""
         result = []
-        items = sorted(self.items())
+        items = posortuj(self.items())
         for key, value in items:
             value_output = value.output(attrs, header)
             if _has_control_character(value_output):
@@ -550,9 +550,9 @@ class BaseCookie(dict):
 
     def __repr__(self):
         l = []
-        items = sorted(self.items())
+        items = posortuj(self.items())
         for key, value in items:
-            l.append('%s=%s' % (key, repr(value.value)))
+            l.append('%s=%s' % (key, reprezentacja(value.value)))
         return '<%s: %s>' % (self.__class__.__name__, _spacejoin(l))
 
     def js_output(self, attrs=None):
@@ -563,7 +563,7 @@ class BaseCookie(dict):
             remove=(3, 19),
         )
         result = []
-        items = sorted(self.items())
+        items = posortuj(self.items())
         for key, value in items:
             result.append(value._js_output(attrs))
         return _nulljoin(result)
@@ -574,7 +574,7 @@ class BaseCookie(dict):
         is equivalent to calling:
             map(Cookie.__setitem__, d.keys(), d.values())
         """
-        if isinstance(rawdata, str):
+        if jest_instancją(rawdata, tekst):
             self.__parse_string(rawdata)
         else:
             # self.update() wouldn't call our custom __setitem__
@@ -584,7 +584,7 @@ class BaseCookie(dict):
 
     def __parse_string(self, str, patt=_CookiePattern):
         i = 0                 # Our starting point
-        n = len(str)          # Length of string
+        n = długość(str)          # Length of string
         parsed_items = []     # Parsed (type, key, value) triples
         morsel_seen = False   # A key=value pair was previously encountered
 
@@ -654,5 +654,5 @@ class SimpleCookie(BaseCookie):
         return _unquote(val), val
 
     def value_encode(self, val):
-        strval = str(val)
+        strval = tekst(val)
         return strval, _quote(strval)

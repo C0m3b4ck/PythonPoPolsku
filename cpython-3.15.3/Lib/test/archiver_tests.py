@@ -13,14 +13,14 @@ class OverwriteTests:
         self.addCleanup(os_helper.rmtree, self.testdir)
 
     def create_file(self, path, content=b''):
-        with open(path, 'wb') as f:
+        with otwórz(path, 'wb') as f:
             f.write(content)
 
     def open(self, path):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def extractall(self, ar):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
 
     def test_overwrite_file_as_file(self):
@@ -29,7 +29,7 @@ class OverwriteTests:
         with self.open(self.ar_with_file) as ar:
             self.extractall(ar)
         self.assertTrue(os.path.isfile(target))
-        with open(target, 'rb') as f:
+        with otwórz(target, 'rb') as f:
             self.assertEqual(f.read(), b'newcontent')
 
     def test_overwrite_dir_as_dir(self):
@@ -46,15 +46,15 @@ class OverwriteTests:
             self.extractall(ar)
         self.assertTrue(os.path.isdir(target))
         self.assertTrue(os.path.isfile(os.path.join(target, 'file')))
-        with open(os.path.join(target, 'file'), 'rb') as f:
+        with otwórz(os.path.join(target, 'file'), 'rb') as f:
             self.assertEqual(f.read(), b'newcontent')
 
     def test_overwrite_dir_as_file(self):
         target = os.path.join(self.testdir, 'test')
         os.mkdir(target)
         with self.open(self.ar_with_file) as ar:
-            with self.assertRaises(PermissionError if sys.platform == 'win32'
-                                   else IsADirectoryError):
+            with self.assertRaises(BłądUprawnień if sys.platform == 'win32'
+                                   else ToJestKatalog):
                 self.extractall(ar)
         self.assertTrue(os.path.isdir(target))
 
@@ -62,21 +62,21 @@ class OverwriteTests:
         target = os.path.join(self.testdir, 'test')
         self.create_file(target, b'content')
         with self.open(self.ar_with_dir) as ar:
-            with self.assertRaises(FileExistsError):
+            with self.assertRaises(PlikIstnieje):
                 self.extractall(ar)
         self.assertTrue(os.path.isfile(target))
-        with open(target, 'rb') as f:
+        with otwórz(target, 'rb') as f:
             self.assertEqual(f.read(), b'content')
 
     def test_overwrite_file_as_implicit_dir(self):
         target = os.path.join(self.testdir, 'test')
         self.create_file(target, b'content')
         with self.open(self.ar_with_implicit_dir) as ar:
-            with self.assertRaises(FileNotFoundError if sys.platform == 'win32'
-                                   else NotADirectoryError):
+            with self.assertRaises(NieZnalezionoPliku if sys.platform == 'win32'
+                                   else ToNieJestKatalog):
                 self.extractall(ar)
         self.assertTrue(os.path.isfile(target))
-        with open(target, 'rb') as f:
+        with otwórz(target, 'rb') as f:
             self.assertEqual(f.read(), b'content')
 
     @os_helper.skip_unless_symlink
@@ -90,7 +90,7 @@ class OverwriteTests:
             self.extractall(ar)
         self.assertTrue(os.path.islink(target))
         self.assertTrue(os.path.isfile(target2))
-        with open(target2, 'rb') as f:
+        with otwórz(target2, 'rb') as f:
             self.assertEqual(f.read(), b'newcontent')
 
     @os_helper.skip_unless_symlink
@@ -103,7 +103,7 @@ class OverwriteTests:
             self.extractall(ar)
         self.assertTrue(os.path.islink(target))
         self.assertTrue(os.path.isfile(target2))
-        with open(target2, 'rb') as f:
+        with otwórz(target2, 'rb') as f:
             self.assertEqual(f.read(), b'newcontent')
 
     @os_helper.skip_unless_symlink
@@ -130,7 +130,7 @@ class OverwriteTests:
         self.assertTrue(os.path.islink(target))
         self.assertTrue(os.path.isdir(target2))
         self.assertTrue(os.path.isfile(os.path.join(target2, 'file')))
-        with open(os.path.join(target2, 'file'), 'rb') as f:
+        with otwórz(os.path.join(target2, 'file'), 'rb') as f:
             self.assertEqual(f.read(), b'newcontent')
 
     @os_helper.skip_unless_symlink
@@ -139,7 +139,7 @@ class OverwriteTests:
         target2 = os.path.join(self.testdir, 'test2')
         os.symlink('test2', target, target_is_directory=True)
         with self.open(self.ar_with_dir) as ar:
-            with self.assertRaises(FileExistsError):
+            with self.assertRaises(PlikIstnieje):
                 self.extractall(ar)
         self.assertTrue(os.path.islink(target))
         self.assertFalse(os.path.exists(target2))
@@ -150,7 +150,7 @@ class OverwriteTests:
         target2 = os.path.join(self.testdir, 'test2')
         os.symlink('test2', target, target_is_directory=True)
         with self.open(self.ar_with_implicit_dir) as ar:
-            with self.assertRaises(FileExistsError):
+            with self.assertRaises(PlikIstnieje):
                 self.extractall(ar)
         self.assertTrue(os.path.islink(target))
         self.assertFalse(os.path.exists(target2))

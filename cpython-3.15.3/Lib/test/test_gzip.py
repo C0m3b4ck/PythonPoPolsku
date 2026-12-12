@@ -59,10 +59,10 @@ class BaseTest(unittest.TestCase):
 
 class TestGzip(BaseTest):
     def write_and_read_back(self, data, mode='b'):
-        b_data = bytes(data)
+        b_data = bajty(data)
         with gzip.GzipFile(self.filename, 'w'+mode) as f:
             l = f.write(data)
-        self.assertEqual(l, len(b_data))
+        self.assertEqual(l, długość(b_data))
         with gzip.GzipFile(self.filename, 'r'+mode) as f:
             self.assertEqual(f.read(), b_data)
 
@@ -73,7 +73,7 @@ class TestGzip(BaseTest):
             # Try flush and fileno.
             f.flush()
             f.fileno()
-            if hasattr(os, 'fsync'):
+            if ma_atrybut(os, 'fsync'):
                 os.fsync(f.fileno())
             f.close()
 
@@ -84,27 +84,27 @@ class TestGzip(BaseTest):
         filename = os_helper.FakePath(self.filename)
         with gzip.GzipFile(filename, 'w') as f:
             f.write(data1 * 50)
-        self.assertIsInstance(f.name, str)
+        self.assertIsInstance(f.name, tekst)
         self.assertEqual(f.name, self.filename)
         with gzip.GzipFile(filename, 'a') as f:
             f.write(data1)
         with gzip.GzipFile(filename) as f:
             d = f.read()
         self.assertEqual(d, data1 * 51)
-        self.assertIsInstance(f.name, str)
+        self.assertIsInstance(f.name, tekst)
         self.assertEqual(f.name, self.filename)
 
     # The following test_write_xy methods test that write accepts
     # the corresponding bytes-like object type as input
     # and that the data written equals bytes(xy) in all cases.
     def test_write_memoryview(self):
-        self.write_and_read_back(memoryview(data1 * 50))
-        m = memoryview(bytes(range(256)))
+        self.write_and_read_back(widok_pamięci(data1 * 50))
+        m = widok_pamięci(bajty(zakres(256)))
         data = m.cast('B', shape=[8,8,4])
         self.write_and_read_back(data)
 
     def test_write_bytearray(self):
-        self.write_and_read_back(bytearray(data1 * 50))
+        self.write_and_read_back(tablica_bajtów(data1 * 50))
 
     def test_write_array(self):
         self.write_and_read_back(array.array('I', data1 * 40))
@@ -114,9 +114,9 @@ class TestGzip(BaseTest):
         # Issue #21560: attempts to write incompatible types
         # should not affect the state of the fileobject
         with gzip.GzipFile(self.filename, 'wb') as f:
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 f.write('')
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 f.write([])
             f.write(data1)
         with gzip.GzipFile(self.filename, 'rb') as f:
@@ -139,7 +139,7 @@ class TestGzip(BaseTest):
                 if not d:
                     break
                 blocks.append(d)
-                nread += len(d)
+                nread += długość(d)
                 # Check that position was updated correctly (see issue10791).
                 self.assertEqual(f.tell(), nread)
         self.assertEqual(b''.join(blocks), data1 * 50)
@@ -150,10 +150,10 @@ class TestGzip(BaseTest):
         with gzip.GzipFile(self.filename, 'wb') as f:
             f.write(large_data)
 
-        buf = bytearray(len(large_data))
+        buf = tablica_bajtów(długość(large_data))
         with gzip.GzipFile(self.filename, 'r') as f:
             nbytes = f.readinto(buf)
-        self.assertEqual(nbytes, len(large_data))
+        self.assertEqual(nbytes, długość(large_data))
         self.assertEqual(buf, large_data)
 
     def test_readinto1(self):
@@ -163,10 +163,10 @@ class TestGzip(BaseTest):
             f.write(large_data)
 
         nread = 0
-        buf = bytearray(len(large_data))
-        memview = memoryview(buf)  # Simplifies slicing
+        buf = tablica_bajtów(długość(large_data))
+        memview = widok_pamięci(buf)  # Simplifies slicing
         with gzip.GzipFile(self.filename, 'r') as f:
-            for count in range(200):
+            for count in zakres(200):
                 nbytes = f.readinto1(memview[nread:])
                 if not nbytes:
                     break
@@ -195,11 +195,11 @@ class TestGzip(BaseTest):
         self.assertFalse(fileobj.closed)
         f.close()
         self.assertTrue(fileobj.closed)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             f.read(1)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             f.seek(0)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             f.tell()
         # Open the file for writing, then close it.
         f = gzip.GzipFile(self.filename, 'w')
@@ -207,9 +207,9 @@ class TestGzip(BaseTest):
         self.assertFalse(fileobj.closed)
         f.close()
         self.assertTrue(fileobj.closed)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             f.write(b'')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             f.flush()
 
     def test_append(self):
@@ -228,7 +228,7 @@ class TestGzip(BaseTest):
         # works.
         with gzip.GzipFile(self.filename, 'wb', 9) as f:
             f.write(b'a')
-        for i in range(0, 200):
+        for i in zakres(0, 200):
             with gzip.GzipFile(self.filename, "ab", 9) as f: # append
                 f.write(b'a')
 
@@ -246,7 +246,7 @@ class TestGzip(BaseTest):
             f.write(data1 * 50)
         with gzip.GzipFile(self.filename, 'rb') as f:
             self.assertEqual(f.read(), data1 * 50)
-        with self.assertRaises(FileExistsError):
+        with self.assertRaises(PlikIstnieje):
             gzip.GzipFile(self.filename, 'xb')
 
     def test_buffered_reader(self):
@@ -269,7 +269,7 @@ class TestGzip(BaseTest):
             while 1:
                 L = f.readline(line_length)
                 if not L and line_length != 0: break
-                self.assertTrue(len(L) <= line_length)
+                self.assertTrue(długość(L) <= line_length)
                 line_length = (line_length + 1) % 50
 
     def test_readlines(self):
@@ -295,10 +295,10 @@ class TestGzip(BaseTest):
                 if not line1: break
                 newpos = f.tell()
                 f.seek(oldpos)  # negative seek
-                if len(line1)>10:
+                if długość(line1)>10:
                     amount = 10
                 else:
-                    amount = len(line1)
+                    amount = długość(line1)
                 line2 = f.read(amount)
                 self.assertEqual(line1[:amount], line2)
                 f.seek(newpos)  # positive seek
@@ -316,7 +316,7 @@ class TestGzip(BaseTest):
     def test_seek_write(self):
         # Try seek, write test
         with gzip.GzipFile(self.filename, 'w') as f:
-            for pos in range(0, 256, 16):
+            for pos in zakres(0, 256, 16):
                 f.seek(pos)
                 f.write(b'GZ\n')
 
@@ -364,7 +364,7 @@ class TestGzip(BaseTest):
                 self.assertEqual(fRead.mtime, 0)
 
         for mtime in (-1, 2**32):
-            with mock.patch('time.time', return_value=float(mtime)):
+            with mock.patch('time.time', return_value=liczba_zmiennoprzecinkowa(mtime)):
                 with gzip.GzipFile(self.filename, 'w') as fWrite:
                     fWrite.write(data1)
                 with gzip.GzipFile(self.filename) as fRead:
@@ -377,7 +377,7 @@ class TestGzip(BaseTest):
         with gzip.GzipFile(self.filename, 'w', mtime = mtime, compresslevel = 9) as fWrite:
             fWrite.write(data1)
 
-        with open(self.filename, 'rb') as fRead:
+        with otwórz(self.filename, 'rb') as fRead:
             # see RFC 1952: http://www.faqs.org/rfcs/rfc1952.html
 
             idBytes = fRead.read(2)
@@ -389,7 +389,7 @@ class TestGzip(BaseTest):
             try:
                 expectedname = self.filename.encode('Latin-1') + b'\x00'
                 expectedflags = b'\x08' # only the FNAME flag is set
-            except UnicodeEncodeError:
+            except BłądKodowaniaUnicode:
                 expectedname = b''
                 expectedflags = b'\x00'
 
@@ -409,7 +409,7 @@ class TestGzip(BaseTest):
             # RFC 1952 specifies that this is the name of the input file, if any.
             # However, the gzip module defaults to storing the name of the output
             # file in this field.
-            nameBytes = fRead.read(len(expectedname))
+            nameBytes = fRead.read(długość(expectedname))
             self.assertEqual(nameBytes, expectedname)
 
             # Since no other flags were set, the header ends here.
@@ -420,7 +420,7 @@ class TestGzip(BaseTest):
             self.assertEqual(crc32Bytes, b'\xaf\xd7d\x83')
 
             isizeBytes = fRead.read(4)
-            self.assertEqual(isizeBytes, struct.pack('<i', len(data1)))
+            self.assertEqual(isizeBytes, struct.pack('<i', długość(data1)))
 
     def test_metadata_ascii_name(self):
         self.filename = os_helper.TESTFN_ASCII
@@ -441,7 +441,7 @@ class TestGzip(BaseTest):
                 fWrite = gzip.GzipFile(self.filename, 'w', compresslevel=level)
                 with fWrite:
                     fWrite.write(data1)
-                with open(self.filename, 'rb') as fRead:
+                with otwórz(self.filename, 'rb') as fRead:
                     fRead.seek(xflOffset)
                     xflByte = fRead.read(1)
                     self.assertEqual(xflByte, expectedXflByte)
@@ -455,14 +455,14 @@ class TestGzip(BaseTest):
         try:
             with f:
                 pass
-        except ValueError:
+        except BłądWartości:
             pass
         else:
             self.fail("__enter__ on a closed file didn't raise an exception")
         try:
             with gzip.GzipFile(self.filename, "wb") as f:
                 1/0
-        except ZeroDivisionError:
+        except BłądDzieleniaPrzezZero:
             pass
         else:
             self.fail("1/0 didn't raise an exception")
@@ -472,7 +472,7 @@ class TestGzip(BaseTest):
             f.write(data1 * 50)
 
         # Pad the file with zeroes
-        with open(self.filename, "ab") as f:
+        with otwórz(self.filename, "ab") as f:
             f.write(b"\x00" * 50)
 
         with gzip.GzipFile(self.filename, "rb") as f:
@@ -480,10 +480,10 @@ class TestGzip(BaseTest):
             self.assertEqual(d, data1 * 50, "Incorrect data in file")
 
     def test_gzip_BadGzipFile_exception(self):
-        self.assertIsSubclass(gzip.BadGzipFile, OSError)
+        self.assertIsSubclass(gzip.BadGzipFile, BłądSystemuOperacyjnego)
 
     def test_bad_gzip_file(self):
-        with open(self.filename, 'wb') as file:
+        with otwórz(self.filename, 'wb') as file:
             file.write(data1 * 50)
         with gzip.GzipFile(self.filename, 'r') as file:
             self.assertRaises(gzip.BadGzipFile, file.readlines)
@@ -505,7 +505,7 @@ class TestGzip(BaseTest):
 
         def sizes():
             while True:
-                for n in range(5, 50, 10):
+                for n in zakres(5, 50, 10):
                     yield n
 
         with gzip.GzipFile(self.filename, "rb") as f:
@@ -515,10 +515,10 @@ class TestGzip(BaseTest):
                 s = f.peek(n)
                 if s == b'':
                     break
-                self.assertEqual(f.read(len(s)), s)
-                nread += len(s)
+                self.assertEqual(f.read(długość(s)), s)
+                nread += długość(s)
             self.assertEqual(f.read(100), b'')
-            self.assertEqual(nread, len(uncompressed))
+            self.assertEqual(nread, długość(uncompressed))
 
     def test_textio_readlines(self):
         # Issue #10791: TextIOWrapper.readlines() fails when wrapping GzipFile.
@@ -529,7 +529,7 @@ class TestGzip(BaseTest):
                 self.assertEqual(t.readlines(), lines)
 
     def test_fileobj_with_name(self):
-        with open(self.filename, "xb") as raw:
+        with otwórz(self.filename, "xb") as raw:
             with gzip.GzipFile(fileobj=raw, mode="x") as f:
                 f.write(b'one')
                 self.assertEqual(f.name, raw.name)
@@ -541,13 +541,13 @@ class TestGzip(BaseTest):
                 self.assertIs(f.closed, False)
             self.assertIs(f.closed, True)
             self.assertEqual(f.name, raw.name)
-            self.assertRaises(AttributeError, f.fileno)
+            self.assertRaises(BłądAtrybutu, f.fileno)
             self.assertEqual(f.mode, gzip.WRITE)
             self.assertIs(f.readable(), False)
             self.assertIs(f.writable(), True)
             self.assertIs(f.seekable(), True)
 
-        with open(self.filename, "wb") as raw:
+        with otwórz(self.filename, "wb") as raw:
             with gzip.GzipFile(fileobj=raw, mode="w") as f:
                 f.write(b'two')
                 self.assertEqual(f.name, raw.name)
@@ -559,13 +559,13 @@ class TestGzip(BaseTest):
                 self.assertIs(f.closed, False)
             self.assertIs(f.closed, True)
             self.assertEqual(f.name, raw.name)
-            self.assertRaises(AttributeError, f.fileno)
+            self.assertRaises(BłądAtrybutu, f.fileno)
             self.assertEqual(f.mode, gzip.WRITE)
             self.assertIs(f.readable(), False)
             self.assertIs(f.writable(), True)
             self.assertIs(f.seekable(), True)
 
-        with open(self.filename, "ab") as raw:
+        with otwórz(self.filename, "ab") as raw:
             with gzip.GzipFile(fileobj=raw, mode="a") as f:
                 f.write(b'three')
                 self.assertEqual(f.name, raw.name)
@@ -577,13 +577,13 @@ class TestGzip(BaseTest):
                 self.assertIs(f.closed, False)
             self.assertIs(f.closed, True)
             self.assertEqual(f.name, raw.name)
-            self.assertRaises(AttributeError, f.fileno)
+            self.assertRaises(BłądAtrybutu, f.fileno)
             self.assertEqual(f.mode, gzip.WRITE)
             self.assertIs(f.readable(), False)
             self.assertIs(f.writable(), True)
             self.assertIs(f.seekable(), True)
 
-        with open(self.filename, "rb") as raw:
+        with otwórz(self.filename, "rb") as raw:
             with gzip.GzipFile(fileobj=raw, mode="r") as f:
                 self.assertEqual(f.read(), b'twothree')
                 self.assertEqual(f.name, raw.name)
@@ -595,7 +595,7 @@ class TestGzip(BaseTest):
                 self.assertIs(f.closed, False)
             self.assertIs(f.closed, True)
             self.assertEqual(f.name, raw.name)
-            self.assertRaises(AttributeError, f.fileno)
+            self.assertRaises(BłądAtrybutu, f.fileno)
             self.assertEqual(f.mode, gzip.READ)
             self.assertIs(f.readable(), True)
             self.assertIs(f.writable(), False)
@@ -612,7 +612,7 @@ class TestGzip(BaseTest):
                 self.assertEqual(f.fileno(), raw.fileno())
             self.assertIs(f.closed, True)
             self.assertEqual(f.name, '')
-            self.assertRaises(AttributeError, f.fileno)
+            self.assertRaises(BłądAtrybutu, f.fileno)
 
         fd = os.open(self.filename, os.O_WRONLY | os.O_CREAT | os.O_TRUNC)
         with os.fdopen(fd, "wb") as raw:
@@ -621,7 +621,7 @@ class TestGzip(BaseTest):
                 self.assertEqual(f.name, '')
                 self.assertEqual(f.fileno(), raw.fileno())
             self.assertEqual(f.name, '')
-            self.assertRaises(AttributeError, f.fileno)
+            self.assertRaises(BłądAtrybutu, f.fileno)
 
         fd = os.open(self.filename, os.O_WRONLY | os.O_CREAT | os.O_APPEND)
         with os.fdopen(fd, "ab") as raw:
@@ -630,7 +630,7 @@ class TestGzip(BaseTest):
                 self.assertEqual(f.name, '')
                 self.assertEqual(f.fileno(), raw.fileno())
             self.assertEqual(f.name, '')
-            self.assertRaises(AttributeError, f.fileno)
+            self.assertRaises(BłądAtrybutu, f.fileno)
 
         fd = os.open(self.filename, os.O_RDONLY)
         with os.fdopen(fd, "rb") as raw:
@@ -639,13 +639,13 @@ class TestGzip(BaseTest):
                 self.assertEqual(f.name, '')
                 self.assertEqual(f.fileno(), raw.fileno())
             self.assertEqual(f.name, '')
-            self.assertRaises(AttributeError, f.fileno)
+            self.assertRaises(BłądAtrybutu, f.fileno)
 
     def test_fileobj_mode(self):
         self.assertEqual(gzip.READ, 'rb')
         self.assertEqual(gzip.WRITE, 'wb')
         gzip.GzipFile(self.filename, "wb").close()
-        with open(self.filename, "r+b") as f:
+        with otwórz(self.filename, "r+b") as f:
             with gzip.GzipFile(fileobj=f, mode='r') as g:
                 self.assertEqual(g.mode, gzip.READ)
             with gzip.GzipFile(fileobj=f, mode='w') as g:
@@ -654,17 +654,17 @@ class TestGzip(BaseTest):
                 self.assertEqual(g.mode, gzip.WRITE)
             with gzip.GzipFile(fileobj=f, mode='x') as g:
                 self.assertEqual(g.mode, gzip.WRITE)
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 gzip.GzipFile(fileobj=f, mode='z')
         for mode in "rb", "r+b":
-            with open(self.filename, mode) as f:
+            with otwórz(self.filename, mode) as f:
                 with gzip.GzipFile(fileobj=f) as g:
                     self.assertEqual(g.mode, gzip.READ)
         for mode in "wb", "ab", "xb", "wb+", "ab+", "xb+":
             if "x" in mode:
                 os_helper.unlink(self.filename)
-            with open(self.filename, mode) as f:
-                with self.assertWarns(FutureWarning):
+            with otwórz(self.filename, mode) as f:
+                with self.assertWarns(OstrzeżenieOPrzyszłości):
                     g = gzip.GzipFile(fileobj=f)
                 with g:
                     self.assertEqual(g.mode, gzip.WRITE)
@@ -696,7 +696,7 @@ class TestGzip(BaseTest):
             self.assertIs(f.closed, False)
         self.assertIs(f.closed, True)
         self.assertEqual(f.name, '')
-        self.assertRaises(AttributeError, f.fileno)
+        self.assertRaises(BłądAtrybutu, f.fileno)
         self.assertEqual(f.mode, gzip.WRITE)
         self.assertIs(f.readable(), False)
         self.assertIs(f.writable(), True)
@@ -714,7 +714,7 @@ class TestGzip(BaseTest):
             self.assertIs(f.closed, False)
         self.assertIs(f.closed, True)
         self.assertEqual(f.name, '')
-        self.assertRaises(AttributeError, f.fileno)
+        self.assertRaises(BłądAtrybutu, f.fileno)
         self.assertEqual(f.mode, gzip.READ)
         self.assertIs(f.readable(), True)
         self.assertIs(f.writable(), False)
@@ -722,11 +722,11 @@ class TestGzip(BaseTest):
 
     def test_fileobj_and_filename(self):
         filename2 = self.filename + 'new'
-        with (open(self.filename, 'wb') as fileobj,
+        with (otwórz(self.filename, 'wb') as fileobj,
               gzip.GzipFile(fileobj=fileobj, filename=filename2, mode='wb') as f):
             f.write(data1 * 50)
             self.assertEqual(f.name, filename2)
-        with (open(self.filename, 'rb') as fileobj,
+        with (otwórz(self.filename, 'rb') as fileobj,
               gzip.GzipFile(fileobj=fileobj, filename=filename2, mode='rb') as f):
             self.assertEqual(f.read(), data1 * 50)
             self.assertEqual(f.name, filename2)
@@ -737,8 +737,8 @@ class TestGzip(BaseTest):
 
     def test_decompress_limited(self):
         """Decompressed data buffering should be limited"""
-        bomb = gzip.compress(b'\0' * int(2e6), compresslevel=9)
-        self.assertLess(len(bomb), io.DEFAULT_BUFFER_SIZE)
+        bomb = gzip.compress(b'\0' * liczba_całkowita(2e6), compresslevel=9)
+        self.assertLess(długość(bomb), io.DEFAULT_BUFFER_SIZE)
 
         bomb = io.BytesIO(bomb)
         decomp = gzip.GzipFile(fileobj=bomb)
@@ -753,7 +753,7 @@ class TestGzip(BaseTest):
         for data in [data1, data2]:
             for args in [(), (1,), (6,), (9,)]:
                 datac = gzip.compress(data, *args)
-                self.assertEqual(type(datac), bytes)
+                self.assertEqual(rodzaj(datac), bajty)
                 with gzip.GzipFile(fileobj=io.BytesIO(datac), mode="rb") as f:
                     self.assertEqual(f.read(), data)
 
@@ -763,7 +763,7 @@ class TestGzip(BaseTest):
             for args in [(), (1,), (6,), (9,)]:
                 with self.subTest(data=data, args=args):
                     datac = gzip.compress(data, *args, mtime=mtime)
-                    self.assertEqual(type(datac), bytes)
+                    self.assertEqual(rodzaj(datac), bajty)
                     with gzip.GzipFile(fileobj=io.BytesIO(datac), mode="rb") as f:
                         f.read(1) # to set mtime attribute
                         self.assertEqual(f.mtime, mtime)
@@ -810,31 +810,31 @@ class TestGzip(BaseTest):
 
     def test_decompress_truncated_trailer(self):
         compressed_data = gzip.compress(data1)
-        self.assertRaises(EOFError, gzip.decompress, compressed_data[:-4])
+        self.assertRaises(BłądKońcaPliku, gzip.decompress, compressed_data[:-4])
 
     def test_decompress_missing_trailer(self):
         compressed_data = gzip.compress(data1)
-        self.assertRaises(EOFError, gzip.decompress, compressed_data[:-8])
+        self.assertRaises(BłądKońcaPliku, gzip.decompress, compressed_data[:-8])
 
     def test_decompress_multi_member(self):
         big = os.urandom(100_000)
         members = [data1, b'', big, data2, big]
         expected = b''.join(members)
         for padding in b'', b'\0', b'\0' * 5000:
-            with self.subTest(padding=len(padding)):
+            with self.subTest(padding=długość(padding)):
                 datac = b''.join(gzip.compress(data) + padding
                                  for data in members)
                 self.assertEqual(gzip.decompress(datac), expected)
-        datac = b''.join(map(gzip.compress, members))
-        self.assertEqual(gzip.decompress(bytearray(datac)), expected)
-        self.assertEqual(gzip.decompress(memoryview(datac)), expected)
-        self.assertRaises(EOFError, gzip.decompress, datac[:-4])
-        self.assertRaises(EOFError, gzip.decompress, datac[:-50_000])
+        datac = b''.join(przekształć(gzip.compress, members))
+        self.assertEqual(gzip.decompress(tablica_bajtów(datac)), expected)
+        self.assertEqual(gzip.decompress(widok_pamięci(datac)), expected)
+        self.assertRaises(BłądKońcaPliku, gzip.decompress, datac[:-4])
+        self.assertRaises(BłądKońcaPliku, gzip.decompress, datac[:-50_000])
         self.assertRaises(gzip.BadGzipFile, gzip.decompress, datac + b'junk')
         # Damage the CRC in the trailer of the third member.
         parts = [gzip.compress(data) for data in members]
-        corrupted = bytearray(b''.join(parts))
-        corrupted[len(b''.join(parts[:3])) - 8] ^= 1
+        corrupted = tablica_bajtów(b''.join(parts))
+        corrupted[długość(b''.join(parts[:3])) - 8] ^= 1
         with self.assertRaisesRegex(gzip.BadGzipFile, 'CRC check failed'):
             gzip.decompress(corrupted)
 
@@ -846,10 +846,10 @@ class TestGzip(BaseTest):
             def __init__(self, *args, **kwargs):
                 self.decomp = decompressobj(*args, **kwargs)
             def __getattr__(self, name):
-                return getattr(self.decomp, name)
+                return pobierz_atrybut(self.decomp, name)
             def decompress(self, data):
                 nonlocal fed
-                fed += len(data)
+                fed += długość(data)
                 return self.decomp.decompress(data)
         datac = gzip.compress(b'')
         with mock.patch.object(zlib, 'decompressobj', Decompressor):
@@ -871,7 +871,7 @@ class TestGzip(BaseTest):
         ]
         for header in truncated_headers:
             with self.subTest(header=header):
-                with self.assertRaises(EOFError):
+                with self.assertRaises(BłądKońcaPliku):
                     gzip.decompress(header)
 
     def test_corrupted_gzip_header(self):
@@ -885,7 +885,7 @@ class TestGzip(BaseTest):
         corrupted_header = header + corrupted_crc.to_bytes(2, "little")
         with self.assertRaises(gzip.BadGzipFile) as err:
             gzip.decompress(corrupted_header)
-        self.assertEqual(str(err.exception),
+        self.assertEqual(tekst(err.exception),
                          f"Corrupted gzip header. Checksums do not "
                          f"match: {true_crc:04x} != {corrupted_crc:04x}")
 
@@ -894,14 +894,14 @@ class TestGzip(BaseTest):
         # Drop the CRC (4 bytes) and file size (4 bytes).
         truncated = gzip.compress(data)[:-8]
         with gzip.GzipFile(fileobj=io.BytesIO(truncated)) as f:
-            self.assertRaises(EOFError, f.read)
+            self.assertRaises(BłądKońcaPliku, f.read)
         with gzip.GzipFile(fileobj=io.BytesIO(truncated)) as f:
-            self.assertEqual(f.read(len(data)), data)
-            self.assertRaises(EOFError, f.read, 1)
+            self.assertEqual(f.read(długość(data)), data)
+            self.assertRaises(BłądKońcaPliku, f.read, 1)
         # Incomplete 10-byte header.
-        for i in range(2, 10):
+        for i in zakres(2, 10):
             with gzip.GzipFile(fileobj=io.BytesIO(truncated[:i])) as f:
-                self.assertRaises(EOFError, f.read, 1)
+                self.assertRaises(BłądKońcaPliku, f.read, 1)
 
     def test_read_with_extra(self):
         # Gzip data with an extra field
@@ -920,7 +920,7 @@ class TestGzip(BaseTest):
 
     def test_issue44439(self):
         q = array.array('Q', [1, 2, 3, 4, 5])
-        LENGTH = len(q) * q.itemsize
+        LENGTH = długość(q) * q.itemsize
 
         with gzip.GzipFile(fileobj=io.BytesIO(), mode='w') as f:
             self.assertEqual(f.write(q), LENGTH)
@@ -939,7 +939,7 @@ class TestGzip(BaseTest):
         # The partial data should contain the gzip header and the complete
         # message, but not the end-of-stream markers (so we can't just
         # decompress it directly).
-        with self.assertRaises(EOFError):
+        with self.assertRaises(BłądKońcaPliku):
             gzip.decompress(partial_data)
         d = zlib.decompressobj(wbits=-zlib.MAX_WBITS)
         f = io.BytesIO(partial_data)
@@ -981,7 +981,7 @@ class TestGzip(BaseTest):
         message = b"important message here."
         with gzip.GzipFile(fileobj=b, mode='w') as f:
             f.write(message)
-            f.seek(len(message))
+            f.seek(długość(message))
             f.write(message)
         data = b.getvalue()
         self.assertEqual(gzip.decompress(data), message * 2)
@@ -993,7 +993,7 @@ class TestGzip(BaseTest):
         # fileobj would be closed before the GzipFile as the result of a
         # reference loop. See issue gh-129726
         with catch_unraisable_exception() as cm:
-            with self.assertWarns(ResourceWarning):
+            with self.assertWarns(OstrzeżenieZasobów):
                 gzip.GzipFile(fileobj=io.BytesIO(), mode="w")
                 gc.collect()
                 self.assertIsNone(cm.unraisable)
@@ -1005,7 +1005,7 @@ class TestOpen(BaseTest):
 
         with gzip.open(self.filename, "wb") as f:
             f.write(uncompressed)
-        with open(self.filename, "rb") as f:
+        with otwórz(self.filename, "rb") as f:
             file_data = gzip.decompress(f.read())
             self.assertEqual(file_data, uncompressed)
 
@@ -1014,16 +1014,16 @@ class TestOpen(BaseTest):
 
         with gzip.open(self.filename, "ab") as f:
             f.write(uncompressed)
-        with open(self.filename, "rb") as f:
+        with otwórz(self.filename, "rb") as f:
             file_data = gzip.decompress(f.read())
             self.assertEqual(file_data, uncompressed * 2)
 
-        with self.assertRaises(FileExistsError):
+        with self.assertRaises(PlikIstnieje):
             gzip.open(self.filename, "xb")
         os_helper.unlink(self.filename)
         with gzip.open(self.filename, "xb") as f:
             f.write(uncompressed)
-        with open(self.filename, "rb") as f:
+        with otwórz(self.filename, "rb") as f:
             file_data = gzip.decompress(f.read())
             self.assertEqual(file_data, uncompressed)
 
@@ -1045,7 +1045,7 @@ class TestOpen(BaseTest):
 
         with gzip.open(self.filename, "w") as f:
             f.write(uncompressed)
-        with open(self.filename, "rb") as f:
+        with otwórz(self.filename, "rb") as f:
             file_data = gzip.decompress(f.read())
             self.assertEqual(file_data, uncompressed)
 
@@ -1054,16 +1054,16 @@ class TestOpen(BaseTest):
 
         with gzip.open(self.filename, "a") as f:
             f.write(uncompressed)
-        with open(self.filename, "rb") as f:
+        with otwórz(self.filename, "rb") as f:
             file_data = gzip.decompress(f.read())
             self.assertEqual(file_data, uncompressed * 2)
 
-        with self.assertRaises(FileExistsError):
+        with self.assertRaises(PlikIstnieje):
             gzip.open(self.filename, "x")
         os_helper.unlink(self.filename)
         with gzip.open(self.filename, "x") as f:
             f.write(uncompressed)
-        with open(self.filename, "rb") as f:
+        with otwórz(self.filename, "rb") as f:
             file_data = gzip.decompress(f.read())
             self.assertEqual(file_data, uncompressed)
 
@@ -1072,14 +1072,14 @@ class TestOpen(BaseTest):
         uncompressed_raw = uncompressed.replace("\n", os.linesep)
         with gzip.open(self.filename, "wt", encoding="ascii") as f:
             f.write(uncompressed)
-        with open(self.filename, "rb") as f:
+        with otwórz(self.filename, "rb") as f:
             file_data = gzip.decompress(f.read()).decode("ascii")
             self.assertEqual(file_data, uncompressed_raw)
         with gzip.open(self.filename, "rt", encoding="ascii") as f:
             self.assertEqual(f.read(), uncompressed)
         with gzip.open(self.filename, "at", encoding="ascii") as f:
             f.write(uncompressed)
-        with open(self.filename, "rb") as f:
+        with otwórz(self.filename, "rb") as f:
             file_data = gzip.decompress(f.read()).decode("ascii")
             self.assertEqual(file_data, uncompressed_raw * 2)
 
@@ -1096,17 +1096,17 @@ class TestOpen(BaseTest):
 
     def test_bad_params(self):
         # Test invalid parameter combinations.
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             gzip.open(123.456)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             gzip.open(self.filename, "wbt")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             gzip.open(self.filename, "xbt")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             gzip.open(self.filename, "rb", encoding="utf-8")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             gzip.open(self.filename, "rb", errors="ignore")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             gzip.open(self.filename, "rb", newline="\n")
 
     def test_encoding(self):
@@ -1115,7 +1115,7 @@ class TestOpen(BaseTest):
         uncompressed_raw = uncompressed.replace("\n", os.linesep)
         with gzip.open(self.filename, "wt", encoding="utf-16") as f:
             f.write(uncompressed)
-        with open(self.filename, "rb") as f:
+        with otwórz(self.filename, "rb") as f:
             file_data = gzip.decompress(f.read()).decode("utf-16")
             self.assertEqual(file_data, uncompressed_raw)
         with gzip.open(self.filename, "rt", encoding="utf-16") as f:
@@ -1177,7 +1177,7 @@ class TestCommandLine(unittest.TestCase):
             fp.write(self.data)
         rc, out, err = assert_python_ok('-m', 'gzip', '-d', gzipname)
 
-        with open(os.path.join(TEMPDIR, "testgzip"), "rb") as gunziped:
+        with otwórz(os.path.join(TEMPDIR, "testgzip"), "rb") as gunziped:
             self.assertEqual(gunziped.read(), self.data)
 
         self.assertTrue(os.path.exists(gzipname))
@@ -1207,7 +1207,7 @@ class TestCommandLine(unittest.TestCase):
         gzipname = local_testgzip + '.gz'
         self.assertFalse(os.path.exists(gzipname))
 
-        with open(local_testgzip, 'wb') as fp:
+        with otwórz(local_testgzip, 'wb') as fp:
             fp.write(self.data)
 
         rc, out, err = assert_python_ok('-m', 'gzip', local_testgzip)
@@ -1225,7 +1225,7 @@ class TestCommandLine(unittest.TestCase):
                 gzipname = local_testgzip + '.gz'
                 self.assertFalse(os.path.exists(gzipname))
 
-                with open(local_testgzip, 'wb') as fp:
+                with otwórz(local_testgzip, 'wb') as fp:
                     fp.write(self.data)
 
                 rc, out, err = assert_python_ok('-m', 'gzip', compress_level, local_testgzip)
@@ -1233,7 +1233,7 @@ class TestCommandLine(unittest.TestCase):
                 self.assertTrue(os.path.exists(gzipname))
                 self.assertEqual(out, b'')
                 self.assertEqual(err, b'')
-                with open(gzipname, 'rb') as fp:
+                with otwórz(gzipname, 'rb') as fp:
                     self.assertEqual(fp.read()[8], xfl)
                 os.remove(gzipname)
                 self.assertFalse(os.path.exists(gzipname))

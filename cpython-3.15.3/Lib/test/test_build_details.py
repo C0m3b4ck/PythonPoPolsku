@@ -28,17 +28,17 @@ try:
     generate_build_details = importlib.util.module_from_spec(spec)
     sys.modules["generate_build_details"] = generate_build_details
     spec.loader.exec_module(generate_build_details)
-except (FileNotFoundError, ImportError):
+except (NieZnalezionoPliku, BłądImportu):
     generate_build_details = None
 
 
 class FormatTestsBase:
-    @property
+    @właściwość
     def contents(self):
         """Install details file contents. Should be overridden by subclasses."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
-    @property
+    @właściwość
     def data(self):
         """Parsed install details file data, as a Python object."""
         return json.loads(self.contents)
@@ -56,18 +56,18 @@ class FormatTestsBase:
         return value
 
     def test_top_level_container(self):
-        self.assertIsInstance(self.data, dict)
+        self.assertIsInstance(self.data, słownik)
         for key, value in self.data.items():
             with self.subTest(key=key):
                 if key in ('schema_version', 'base_prefix', 'base_interpreter',
                            'platform'):
-                    self.assertIsInstance(value, str)
+                    self.assertIsInstance(value, tekst)
                 elif key in ('language', 'implementation', 'abi', 'suffixes',
                              'libpython', 'c_api', 'arbitrary_data'):
-                    self.assertIsInstance(value, dict)
+                    self.assertIsInstance(value, słownik)
 
     def test_base_prefix(self):
-        self.assertIsInstance(self.key('base_prefix'), str)
+        self.assertIsInstance(self.key('base_prefix'), tekst)
 
     def test_base_interpreter(self):
         """Test the base_interpreter entry.
@@ -75,7 +75,7 @@ class FormatTestsBase:
         The generic test wants the key to be missing. If your implementation
         provides a value for it, you should override this test.
         """
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             self.key('base_interpreter')
 
     def test_platform(self):
@@ -85,16 +85,16 @@ class FormatTestsBase:
         allowed_characters = string.digits + string.ascii_letters + '.'
         value = self.key('language.version')
 
-        self.assertLessEqual(set(value), set(allowed_characters))
+        self.assertLessEqual(zbiór(value), zbiór(allowed_characters))
         self.assertTrue(sys.version.startswith(value))
 
     def test_language_version_info(self):
         value = self.key('language.version_info')
 
-        self.assertEqual(len(value), sys.version_info.n_fields)
+        self.assertEqual(długość(value), sys.version_info.n_fields)
         for part_name, part_value in value.items():
             with self.subTest(part=part_name):
-                sys_version_value = getattr(sys.version_info, part_name)
+                sys_version_value = pobierz_atrybut(sys.version_info, part_name)
                 self.assertEqual(part_value, sys_version_value)
 
     def test_implementation(self):
@@ -102,14 +102,14 @@ class FormatTestsBase:
         for key, value in self.key('implementation').items():
             with self.subTest(part=key):
                 if key == 'version':
-                    self.assertEqual(len(value), len(impl_ver))
+                    self.assertEqual(długość(value), długość(impl_ver))
                     for part_name, part_value in value.items():
-                        self.assertFalse(isinstance(sys.implementation.version, dict))
-                        getattr(sys.implementation.version, part_name)
-                        sys_implementation_value = getattr(impl_ver, part_name)
+                        self.assertFalse(jest_instancją(sys.implementation.version, słownik))
+                        pobierz_atrybut(sys.implementation.version, part_name)
+                        sys_implementation_value = pobierz_atrybut(impl_ver, part_name)
                         self.assertEqual(sys_implementation_value, part_value)
                 else:
-                    self.assertEqual(getattr(sys.implementation, key), value)
+                    self.assertEqual(pobierz_atrybut(sys.implementation, key), value)
 
 
 needs_installed_python = unittest.skipIf(
@@ -123,20 +123,20 @@ needs_installed_python = unittest.skipIf(
 class CPythonBuildDetailsTests(unittest.TestCase, FormatTestsBase):
     """Test CPython's install details file implementation."""
 
-    @property
+    @właściwość
     def location(self):
         if sysconfig.is_python_build():
             projectdir = sysconfig.get_config_var('projectbase')
             pybuilddir = os.path.join(projectdir, 'pybuilddir.txt')
-            with open(pybuilddir, encoding='utf-8') as f:
+            with otwórz(pybuilddir, encoding='utf-8') as f:
                 dirname = os.path.join(projectdir, f.read())
         else:
             dirname = sysconfig.get_path('stdlib')
         return os.path.join(dirname, 'build-details.json')
 
-    @property
+    @właściwość
     def contents(self):
-        with open(self.location, 'r', encoding='utf-8') as f:
+        with otwórz(self.location, 'r', encoding='utf-8') as f:
             return f.read()
 
     @needs_installed_python
@@ -144,7 +144,7 @@ class CPythonBuildDetailsTests(unittest.TestCase, FormatTestsBase):
         self.assertTrue(os.path.isfile(self.location))
 
     def test_abi(self):
-        self.assertEqual(self.key('abi.flags'), list(sys.abiflags))
+        self.assertEqual(self.key('abi.flags'), lista(sys.abiflags))
         self.assertEqual(self.key('abi.extension_suffix'),
                          sysconfig.get_config_var('EXT_SUFFIX'))
         self.assertIn(self.key('abi.stable_abi_suffix'),
@@ -200,7 +200,7 @@ class CPythonBuildDetailsTests(unittest.TestCase, FormatTestsBase):
             self.skipTest("Installation is relocated")
 
         # The path must name an installed static library (an 'ar' archive).
-        with open(value['static'], 'rb') as f:
+        with otwórz(value['static'], 'rb') as f:
             self.assertEqual(f.read(8), b'!<arch>\n')
 
     @needs_installed_python
@@ -231,12 +231,12 @@ class CPythonBuildDetailsTests(unittest.TestCase, FormatTestsBase):
 @unittest.skipIf(os.name != 'posix', 'Feature only implemented on POSIX right now')
 @unittest.skipIf(is_wasm32, 'Feature not available on WebAssembly builds')
 class BuildDetailsRelativePathsTests(unittest.TestCase):
-    @property
+    @właściwość
     def build_details_absolute_paths(self):
         data = generate_build_details.generate_data(schema_version='1.0')
         return json.loads(json.dumps(data))
 
-    @property
+    @właściwość
     def build_details_relative_paths(self):
         data = self.build_details_absolute_paths
         generate_build_details.make_paths_relative(data, config_path=None)
@@ -374,7 +374,7 @@ class BuildDetailsVersionTests(unittest.TestCase):
         patchlevel_h = os.path.join(os_helper.TESTFN, 'patchlevel.h')
         self.addCleanup(os_helper.rmtree, os_helper.TESTFN)
         os.mkdir(os_helper.TESTFN)
-        with open(patchlevel_h, 'w', encoding='utf-8') as f:
+        with otwórz(patchlevel_h, 'w', encoding='utf-8') as f:
             f.write(textwrap.dedent('''\
                 #define PY_RELEASE_LEVEL_GAMMA  0xC     /* For release candidates */
                 #define PY_MAJOR_VERSION        3

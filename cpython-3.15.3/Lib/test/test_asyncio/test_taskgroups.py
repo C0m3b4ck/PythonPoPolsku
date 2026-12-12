@@ -18,16 +18,16 @@ def tearDownModule():
     asyncio.events._set_event_loop_policy(None)
 
 
-class MyExc(Exception):
+class MyExc(Wyjątek):
     pass
 
 
-class MyBaseExc(BaseException):
+class MyBaseExc(BłądPodstawowy):
     pass
 
 
 def get_error_types(eg):
-    return {type(exc) for exc in eg.exceptions}
+    return {rodzaj(exc) for exc in eg.exceptions}
 
 
 def no_other_refs():
@@ -144,10 +144,10 @@ class BaseTestTaskGroup:
 
             NUM += 10
 
-        with self.assertRaises(ExceptionGroup) as cm:
+        with self.assertRaises(GrupaWyjątków) as cm:
             await asyncio.create_task(runner())
 
-        self.assertEqual(get_error_types(cm.exception), {ZeroDivisionError})
+        self.assertEqual(get_error_types(cm.exception), {BłądDzieleniaPrzezZero})
 
         self.assertEqual(NUM, 0)
         self.assertTrue(t2_cancel)
@@ -192,10 +192,10 @@ class BaseTestTaskGroup:
 
         # The 3 foo1 sub tasks can be racy when the host is busy - if the
         # cancellation happens in the middle, we'll see partial sub errors here
-        with self.assertRaises(ExceptionGroup) as cm:
+        with self.assertRaises(GrupaWyjątków) as cm:
             await asyncio.create_task(runner())
 
-        self.assertEqual(get_error_types(cm.exception), {ZeroDivisionError})
+        self.assertEqual(get_error_types(cm.exception), {BłądDzieleniaPrzezZero})
         self.assertEqual(NUM, 0)
         self.assertTrue(t2_cancel)
         self.assertTrue(runner_cancel)
@@ -214,7 +214,7 @@ class BaseTestTaskGroup:
 
         async def runner():
             async with taskgroups.TaskGroup() as g:
-                for _ in range(5):
+                for _ in zakres(5):
                     g.create_task(foo())
 
         r = asyncio.create_task(runner())
@@ -242,7 +242,7 @@ class BaseTestTaskGroup:
         async def runner():
             nonlocal NUM
             async with taskgroups.TaskGroup() as g:
-                for _ in range(5):
+                for _ in zakres(5):
                     g.create_task(foo())
 
                 try:
@@ -271,7 +271,7 @@ class BaseTestTaskGroup:
 
         async def runner():
             async with taskgroups.TaskGroup() as g:
-                for _ in range(5):
+                for _ in zakres(5):
                     g.create_task(foo())
 
                 await asyncio.sleep(10)
@@ -281,9 +281,9 @@ class BaseTestTaskGroup:
 
         self.assertFalse(r.done())
         r.cancel()
-        with self.assertRaises(ExceptionGroup) as cm:
+        with self.assertRaises(GrupaWyjątków) as cm:
             await r
-        self.assertEqual(get_error_types(cm.exception), {ZeroDivisionError})
+        self.assertEqual(get_error_types(cm.exception), {BłądDzieleniaPrzezZero})
 
     async def test_taskgroup_09(self):
 
@@ -307,8 +307,8 @@ class BaseTestTaskGroup:
 
         try:
             await runner()
-        except ExceptionGroup as t:
-            self.assertEqual(get_error_types(t), {ZeroDivisionError})
+        except GrupaWyjątków as t:
+            self.assertEqual(get_error_types(t), {BłądDzieleniaPrzezZero})
         else:
             self.fail('ExceptionGroup was not raised')
 
@@ -336,8 +336,8 @@ class BaseTestTaskGroup:
 
         try:
             await runner()
-        except ExceptionGroup as t:
-            self.assertEqual(get_error_types(t), {ZeroDivisionError})
+        except GrupaWyjątków as t:
+            self.assertEqual(get_error_types(t), {BłądDzieleniaPrzezZero})
         else:
             self.fail('ExceptionGroup was not raised')
 
@@ -355,7 +355,7 @@ class BaseTestTaskGroup:
         async def runner():
             async with taskgroups.TaskGroup():
                 async with taskgroups.TaskGroup() as g2:
-                    for _ in range(5):
+                    for _ in zakres(5):
                         g2.create_task(foo())
 
                     await asyncio.sleep(10)
@@ -365,11 +365,11 @@ class BaseTestTaskGroup:
 
         self.assertFalse(r.done())
         r.cancel()
-        with self.assertRaises(ExceptionGroup) as cm:
+        with self.assertRaises(GrupaWyjątków) as cm:
             await r
 
-        self.assertEqual(get_error_types(cm.exception), {ExceptionGroup})
-        self.assertEqual(get_error_types(cm.exception.exceptions[0]), {ZeroDivisionError})
+        self.assertEqual(get_error_types(cm.exception), {GrupaWyjątków})
+        self.assertEqual(get_error_types(cm.exception.exceptions[0]), {BłądDzieleniaPrzezZero})
 
     async def test_taskgroup_12(self):
 
@@ -384,7 +384,7 @@ class BaseTestTaskGroup:
                 g1.create_task(asyncio.sleep(10))
 
                 async with taskgroups.TaskGroup() as g2:
-                    for _ in range(5):
+                    for _ in zakres(5):
                         g2.create_task(foo())
 
                     await asyncio.sleep(10)
@@ -394,17 +394,17 @@ class BaseTestTaskGroup:
 
         self.assertFalse(r.done())
         r.cancel()
-        with self.assertRaises(ExceptionGroup) as cm:
+        with self.assertRaises(GrupaWyjątków) as cm:
             await r
 
-        self.assertEqual(get_error_types(cm.exception), {ExceptionGroup})
-        self.assertEqual(get_error_types(cm.exception.exceptions[0]), {ZeroDivisionError})
+        self.assertEqual(get_error_types(cm.exception), {GrupaWyjątków})
+        self.assertEqual(get_error_types(cm.exception.exceptions[0]), {BłądDzieleniaPrzezZero})
 
     async def test_taskgroup_13(self):
 
         async def crash_after(t):
             await asyncio.sleep(t)
-            raise ValueError(t)
+            raise BłądWartości(t)
 
         async def runner():
             async with taskgroups.TaskGroup() as g1:
@@ -414,16 +414,16 @@ class BaseTestTaskGroup:
                     g2.create_task(crash_after(10))
 
         r = asyncio.create_task(runner())
-        with self.assertRaises(ExceptionGroup) as cm:
+        with self.assertRaises(GrupaWyjątków) as cm:
             await r
 
-        self.assertEqual(get_error_types(cm.exception), {ValueError})
+        self.assertEqual(get_error_types(cm.exception), {BłądWartości})
 
     async def test_taskgroup_14(self):
 
         async def crash_after(t):
             await asyncio.sleep(t)
-            raise ValueError(t)
+            raise BłądWartości(t)
 
         async def runner():
             async with taskgroups.TaskGroup() as g1:
@@ -433,11 +433,11 @@ class BaseTestTaskGroup:
                     g2.create_task(crash_after(0.1))
 
         r = asyncio.create_task(runner())
-        with self.assertRaises(ExceptionGroup) as cm:
+        with self.assertRaises(GrupaWyjątków) as cm:
             await r
 
-        self.assertEqual(get_error_types(cm.exception), {ExceptionGroup})
-        self.assertEqual(get_error_types(cm.exception.exceptions[0]), {ValueError})
+        self.assertEqual(get_error_types(cm.exception), {GrupaWyjątków})
+        self.assertEqual(get_error_types(cm.exception.exceptions[0]), {BłądWartości})
 
     async def test_taskgroup_15(self):
 
@@ -459,9 +459,9 @@ class BaseTestTaskGroup:
 
         self.assertFalse(r.done())
         r.cancel()
-        with self.assertRaises(ExceptionGroup) as cm:
+        with self.assertRaises(GrupaWyjątków) as cm:
             await r
-        self.assertEqual(get_error_types(cm.exception), {ZeroDivisionError})
+        self.assertEqual(get_error_types(cm.exception), {BłądDzieleniaPrzezZero})
 
     async def test_taskgroup_16(self):
 
@@ -487,9 +487,9 @@ class BaseTestTaskGroup:
 
         self.assertFalse(r.done())
         r.cancel()
-        with self.assertRaises(ExceptionGroup) as cm:
+        with self.assertRaises(GrupaWyjątków) as cm:
             await r
-        self.assertEqual(get_error_types(cm.exception), {ZeroDivisionError})
+        self.assertEqual(get_error_types(cm.exception), {BłądDzieleniaPrzezZero})
 
     async def test_taskgroup_17(self):
         NUM = 0
@@ -535,7 +535,7 @@ class BaseTestTaskGroup:
 
         try:
             await r
-        except ExceptionGroup as t:
+        except GrupaWyjątków as t:
             self.assertEqual(get_error_types(t),{MyExc})
         else:
             self.fail('ExceptionGroup was not raised')
@@ -561,8 +561,8 @@ class BaseTestTaskGroup:
         r = asyncio.create_task(runner())
         try:
             await r
-        except ExceptionGroup as t:
-            self.assertEqual(get_error_types(t), {MyExc, ZeroDivisionError})
+        except GrupaWyjątków as t:
+            self.assertEqual(get_error_types(t), {MyExc, BłądDzieleniaPrzezZero})
         else:
             self.fail('TasgGroupError was not raised')
 
@@ -575,14 +575,14 @@ class BaseTestTaskGroup:
             try:
                 await asyncio.sleep(10)
             finally:
-                raise KeyboardInterrupt
+                raise PrzerwanieKlawiatury
 
         async def runner():
             async with taskgroups.TaskGroup() as g:
                 g.create_task(crash_soon())
                 await nested()
 
-        with self.assertRaises(KeyboardInterrupt):
+        with self.assertRaises(PrzerwanieKlawiatury):
             await runner()
 
     async def test_taskgroup_20a(self):
@@ -601,11 +601,11 @@ class BaseTestTaskGroup:
                 g.create_task(crash_soon())
                 await nested()
 
-        with self.assertRaises(BaseExceptionGroup) as cm:
+        with self.assertRaises(GrupaBłędówPodstawowych) as cm:
             await runner()
 
         self.assertEqual(
-            get_error_types(cm.exception), {MyBaseExc, ZeroDivisionError}
+            get_error_types(cm.exception), {MyBaseExc, BłądDzieleniaPrzezZero}
         )
 
     async def _test_taskgroup_21(self):
@@ -618,20 +618,20 @@ class BaseTestTaskGroup:
 
         async def crash_soon():
             await asyncio.sleep(0.1)
-            raise KeyboardInterrupt
+            raise PrzerwanieKlawiatury
 
         async def nested():
             try:
                 await asyncio.sleep(10)
             finally:
-                raise TypeError
+                raise BłądTypu
 
         async def runner():
             async with taskgroups.TaskGroup() as g:
                 g.create_task(crash_soon())
                 await nested()
 
-        with self.assertRaises(KeyboardInterrupt):
+        with self.assertRaises(PrzerwanieKlawiatury):
             await runner()
 
     async def test_taskgroup_21a(self):
@@ -644,17 +644,17 @@ class BaseTestTaskGroup:
             try:
                 await asyncio.sleep(10)
             finally:
-                raise TypeError
+                raise BłądTypu
 
         async def runner():
             async with taskgroups.TaskGroup() as g:
                 g.create_task(crash_soon())
                 await nested()
 
-        with self.assertRaises(BaseExceptionGroup) as cm:
+        with self.assertRaises(GrupaBłędówPodstawowych) as cm:
             await runner()
 
-        self.assertEqual(get_error_types(cm.exception), {MyBaseExc, TypeError})
+        self.assertEqual(get_error_types(cm.exception), {MyBaseExc, BłądTypu})
 
     async def test_taskgroup_22(self):
 
@@ -684,13 +684,13 @@ class BaseTestTaskGroup:
             await asyncio.sleep(delay)
 
         async with taskgroups.TaskGroup() as g:
-            for count in range(10):
+            for count in zakres(10):
                 await asyncio.sleep(0.1)
                 g.create_task(do_job(0.3))
                 if count == 5:
-                    self.assertLess(len(g._tasks), 5)
+                    self.assertLess(długość(g._tasks), 5)
             await asyncio.sleep(1.35)
-            self.assertEqual(len(g._tasks), 0)
+            self.assertEqual(długość(g._tasks), 0)
 
     async def test_taskgroup_24(self):
 
@@ -728,10 +728,10 @@ class BaseTestTaskGroup:
                 g.create_task(hydra(g))
                 g.create_task(hercules())
 
-        with self.assertRaises(ExceptionGroup) as cm:
+        with self.assertRaises(GrupaWyjątków) as cm:
             await runner()
 
-        self.assertEqual(get_error_types(cm.exception), {ZeroDivisionError})
+        self.assertEqual(get_error_types(cm.exception), {BłądDzieleniaPrzezZero})
         self.assertGreaterEqual(nhydras, 10)
 
     async def test_taskgroup_task_name(self):
@@ -766,19 +766,19 @@ class BaseTestTaskGroup:
             try:
                 await asyncio.sleep(1)
             except asyncio.CancelledError:
-                with self.assertRaises(RuntimeError):
+                with self.assertRaises(BłądWykonania):
                     g.create_task(coro1())
 
-        with self.assertRaises(ExceptionGroup) as cm:
+        with self.assertRaises(GrupaWyjątków) as cm:
             async with taskgroups.TaskGroup() as g:
                 g.create_task(coro1())
                 g.create_task(coro2(g))
 
-        self.assertEqual(get_error_types(cm.exception), {ZeroDivisionError})
+        self.assertEqual(get_error_types(cm.exception), {BłądDzieleniaPrzezZero})
 
     async def test_taskgroup_context_manager_exit_raises(self):
         # See https://github.com/python/cpython/issues/95289
-        class CustomException(Exception):
+        class CustomException(Wyjątek):
             pass
 
         async def raise_exc():
@@ -800,7 +800,7 @@ class BaseTestTaskGroup:
                         await asyncio.sleep(1)
             except* CustomException as err:
                 self.assertEqual(task.cancelling(), 0)
-                self.assertEqual(len(err.exceptions), 2)
+                self.assertEqual(długość(err.exceptions), 2)
 
             else:
                 self.fail('CustomException not raised')
@@ -810,7 +810,7 @@ class BaseTestTaskGroup:
     async def test_taskgroup_already_entered(self):
         tg = taskgroups.TaskGroup()
         async with tg:
-            with self.assertRaisesRegex(RuntimeError, "has already been entered"):
+            with self.assertRaisesRegex(BłądWykonania, "has already been entered"):
                 async with tg:
                     pass
 
@@ -818,7 +818,7 @@ class BaseTestTaskGroup:
         tg = taskgroups.TaskGroup()
         async with tg:
             pass
-        with self.assertRaisesRegex(RuntimeError, "has already been entered"):
+        with self.assertRaisesRegex(BłądWykonania, "has already been entered"):
             async with tg:
                 pass
 
@@ -828,27 +828,27 @@ class BaseTestTaskGroup:
             async with tg:
                 pass
             coro = asyncio.sleep(0)
-            with self.assertRaisesRegex(RuntimeError, "is finished"):
+            with self.assertRaisesRegex(BłądWykonania, "is finished"):
                 tg.create_task(coro)
 
         # Make sure the coroutine was closed when submitted to the inactive tg
         # (if not closed, a RuntimeWarning should have been raised)
         with warnings.catch_warnings(record=True) as w:
             await create_task_after_tg_finish()
-        self.assertEqual(len(w), 0)
+        self.assertEqual(długość(w), 0)
 
     async def test_taskgroup_not_entered(self):
         tg = taskgroups.TaskGroup()
         coro = asyncio.sleep(0)
-        with self.assertRaisesRegex(RuntimeError, "has not been entered"):
+        with self.assertRaisesRegex(BłądWykonania, "has not been entered"):
             tg.create_task(coro)
 
     async def test_taskgroup_without_parent_task(self):
         tg = taskgroups.TaskGroup()
-        with self.assertRaisesRegex(RuntimeError, "parent task"):
+        with self.assertRaisesRegex(BłądWykonania, "parent task"):
             await await_without_task(tg.__aenter__())
         coro = asyncio.sleep(0)
-        with self.assertRaisesRegex(RuntimeError, "has not been entered"):
+        with self.assertRaisesRegex(BłądWykonania, "has not been entered"):
             tg.create_task(coro)
 
     async def test_coro_closed_when_tg_closed(self):
@@ -856,7 +856,7 @@ class BaseTestTaskGroup:
             async with taskgroups.TaskGroup() as tg:
                 pass
             coro = asyncio.sleep(0)
-            with self.assertRaisesRegex(RuntimeError, "is finished"):
+            with self.assertRaisesRegex(BłądWykonania, "is finished"):
                 tg.create_task(coro)
 
         await run_coro_after_tg_closes()
@@ -868,8 +868,8 @@ class BaseTestTaskGroup:
 
         try:
             async with asyncio.TaskGroup() as tg:
-                tg.create_task(raise_after(0.0, RuntimeError))
-        except* RuntimeError:
+                tg.create_task(raise_after(0.0, BłądWykonania))
+        except* BłądWykonania:
             pass
         self.assertEqual(asyncio.current_task().cancelling(), 0)
 
@@ -882,14 +882,14 @@ class BaseTestTaskGroup:
             async with asyncio.TaskGroup() as outer_tg:
                 try:
                     async with asyncio.TaskGroup() as inner_tg:
-                        inner_tg.create_task(raise_after(0, RuntimeError))
-                        outer_tg.create_task(raise_after(0, ValueError))
-                except* RuntimeError:
+                        inner_tg.create_task(raise_after(0, BłądWykonania))
+                        outer_tg.create_task(raise_after(0, BłądWartości))
+                except* BłądWykonania:
                     pass
                 else:
                     self.fail("RuntimeError not raised")
             self.assertEqual(asyncio.current_task().cancelling(), 1)
-        except* ValueError:
+        except* BłądWartości:
             pass
         else:
             self.fail("ValueError not raised")
@@ -901,7 +901,7 @@ class BaseTestTaskGroup:
         async def raise_error():
             event.set()
             await asyncio.sleep(0)
-            raise RuntimeError()
+            raise BłądWykonania()
 
         async def inner():
             try:
@@ -909,7 +909,7 @@ class BaseTestTaskGroup:
                     tg.create_task(raise_error())
                     await asyncio.sleep(1)
                     self.fail("Sleep in group should have been cancelled")
-            except* RuntimeError:
+            except* BłądWykonania:
                 self.assertEqual(asyncio.current_task().cancelling(), 1)
             self.assertEqual(asyncio.current_task().cancelling(), 1)
             await asyncio.sleep(1)
@@ -932,13 +932,13 @@ class BaseTestTaskGroup:
         tg = asyncio.TaskGroup()
         exc = None
 
-        class _Done(Exception):
+        class _Done(Wyjątek):
             pass
 
         try:
             async with tg:
                 raise _Done
-        except ExceptionGroup as e:
+        except GrupaWyjątków as e:
             exc = e
 
         self.assertIsNotNone(exc)
@@ -950,7 +950,7 @@ class BaseTestTaskGroup:
         tg = asyncio.TaskGroup()
         exc = None
 
-        class _Done(Exception):
+        class _Done(Wyjątek):
             pass
 
         try:
@@ -968,7 +968,7 @@ class BaseTestTaskGroup:
         tg = asyncio.TaskGroup()
         exc = None
 
-        class _Done(Exception):
+        class _Done(Wyjątek):
             pass
 
         async def coro_fn():
@@ -990,7 +990,7 @@ class BaseTestTaskGroup:
         tg = asyncio.TaskGroup()
         exc = None
 
-        class _Done(Exception):
+        class _Done(Wyjątek):
             pass
 
         async def coro_fn():
@@ -1017,7 +1017,7 @@ class BaseTestTaskGroup:
             async with asyncio.timeout(-1):
                 async with tg:
                     await asyncio.sleep(0)
-        except TimeoutError as e:
+        except PrzekroczonoCzas as e:
             exc = e.__cause__
 
         self.assertIsInstance(exc, asyncio.CancelledError)
@@ -1025,7 +1025,7 @@ class BaseTestTaskGroup:
 
     async def test_exception_refcycles_base_error(self):
         """Test that TaskGroup deletes self._base_error"""
-        class MyKeyboardInterrupt(KeyboardInterrupt):
+        class MyKeyboardInterrupt(PrzerwanieKlawiatury):
             pass
 
         tg = asyncio.TaskGroup()
@@ -1056,7 +1056,7 @@ class BaseTestTaskGroup:
     async def test_cancels_task_if_created_during_creation(self):
         # regression test for gh-128550
         ran = False
-        class MyError(Exception):
+        class MyError(Wyjątek):
             pass
 
         exc = None
@@ -1082,7 +1082,7 @@ class BaseTestTaskGroup:
 
 
     async def test_cancellation_does_not_leak_out_of_tg(self):
-        class MyError(Exception):
+        class MyError(Wyjątek):
             pass
 
         async def throw_error():
@@ -1151,7 +1151,7 @@ class BaseTestTaskGroup:
             tg.cancel()
             # TODO: This behavior is not ideal.  We'd rather have no exception
             #   raised, and the child task run until the first await.
-            with self.assertRaises(RuntimeError):
+            with self.assertRaises(BłądWykonania):
                 tg.create_task(asyncio.sleep(1))
 
     async def test_taskgroup_cancel_from_child_before_first_suspension(self):
@@ -1196,9 +1196,9 @@ class BaseTestTaskGroup:
     async def test_taskgroup_cancel_before_exception(self):
         async def raise_exc(parent_tg: asyncio.TaskGroup):
             parent_tg.cancel()
-            raise RuntimeError
+            raise BłądWykonania
 
-        with self.assertRaises(ExceptionGroup):
+        with self.assertRaises(GrupaWyjątków):
             async with asyncio.TaskGroup() as tg:
                 tg.create_task(raise_exc(tg))
                 await asyncio.sleep(1)
@@ -1206,26 +1206,26 @@ class BaseTestTaskGroup:
     async def test_taskgroup_cancel_after_exception(self):
         async def raise_exc(parent_tg: asyncio.TaskGroup):
             try:
-                raise RuntimeError
+                raise BłądWykonania
             finally:
                 parent_tg.cancel()
 
-        with self.assertRaises(ExceptionGroup):
+        with self.assertRaises(GrupaWyjątków):
             async with asyncio.TaskGroup() as tg:
                 tg.create_task(raise_exc(tg))
                 await asyncio.sleep(1)
 
     async def test_taskgroup_body_cancel_before_exception(self):
-        with self.assertRaises(ExceptionGroup):
+        with self.assertRaises(GrupaWyjątków):
             async with asyncio.TaskGroup() as tg:
                 tg.cancel()
-                raise RuntimeError
+                raise BłądWykonania
 
     async def test_taskgroup_body_cancel_after_exception(self):
-        with self.assertRaises(ExceptionGroup):
+        with self.assertRaises(GrupaWyjątków):
             async with asyncio.TaskGroup() as tg:
                 try:
-                    raise RuntimeError
+                    raise BłądWykonania
                 finally:
                     tg.cancel()
 
@@ -1283,40 +1283,40 @@ class BaseTestTaskGroup:
     async def test_taskgroup_generator_exit_02(self):
         # A lone GeneratorExit in a task should still give an ExceptionGroup
         async def t():
-            raise GeneratorExit
+            raise WyjścieGeneratora
 
         async def fn():
             async with asyncio.TaskGroup() as tg:
                 tg.create_task(t())
 
-        with self.assertRaises(BaseExceptionGroup) as cm:
+        with self.assertRaises(GrupaBłędówPodstawowych) as cm:
             await fn()
-        self.assertEqual(get_error_types(cm.exception), {GeneratorExit})
+        self.assertEqual(get_error_types(cm.exception), {WyjścieGeneratora})
 
     async def test_taskgroup_generator_exit_03(self):
         # A GeneratorExit in one task and an error in another should
         # still give an ExceptionGroup
         async def t1():
-            raise GeneratorExit
+            raise WyjścieGeneratora
 
         async def t2():
-            raise AssertionError('t2 failed')
+            raise BłądWarunku('t2 failed')
 
         async def fn():
             async with asyncio.TaskGroup() as tg:
                 tg.create_task(t1())
                 tg.create_task(t2())
 
-        with self.assertRaises(BaseExceptionGroup) as cm:
+        with self.assertRaises(GrupaBłędówPodstawowych) as cm:
             await fn()
 
-        self.assertEqual(get_error_types(cm.exception), {GeneratorExit, AssertionError})
+        self.assertEqual(get_error_types(cm.exception), {WyjścieGeneratora, BłądWarunku})
 
     async def test_taskgroup_generator_exit_04(self):
         event = asyncio.Event()
         async def t():
             event.set()
-            raise AssertionError('t failed')
+            raise BłądWarunku('t failed')
 
         async def fn():
             async with asyncio.TaskGroup() as tg:
@@ -1327,17 +1327,17 @@ class BaseTestTaskGroup:
         await g.asend(None)
         await event.wait()  # wait for t() to run
 
-        with self.assertRaises(BaseExceptionGroup) as cm:
+        with self.assertRaises(GrupaBłędówPodstawowych) as cm:
             await g.aclose()
 
-        self.assertEqual(get_error_types(cm.exception), {GeneratorExit, AssertionError})
+        self.assertEqual(get_error_types(cm.exception), {WyjścieGeneratora, BłądWarunku})
 
 
 class TestTaskGroup(BaseTestTaskGroup, unittest.IsolatedAsyncioTestCase):
     loop_factory = asyncio.EventLoop
 
 class TestEagerTaskTaskGroup(BaseTestTaskGroup, unittest.IsolatedAsyncioTestCase):
-    @staticmethod
+    @metoda_statyczna
     def loop_factory():
         loop = asyncio.EventLoop()
         loop.set_task_factory(asyncio.eager_task_factory)

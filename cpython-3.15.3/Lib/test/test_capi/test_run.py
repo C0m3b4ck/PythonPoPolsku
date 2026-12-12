@@ -31,11 +31,11 @@ CODE_EXIT_42 = 'raise SystemExit(42)'
 
 
 def create_text_file(filename, text):
-    with open(filename, 'w', encoding='utf8') as fp:
+    with otwórz(filename, 'w', encoding='utf8') as fp:
         fp.write(text)
 
 
-class DictSubclass(dict):
+class DictSubclass(słownik):
     pass
 
 
@@ -67,40 +67,40 @@ class CAPITest(unittest.TestCase):
         self.assertIsNone(run(b'x = 1', ns, ns))
         self.assertEqual(ns['x'], 1)
 
-        with self.assertRaises(SyntaxError) as cm:
+        with self.assertRaises(BłądSkładni) as cm:
             run(SYNTAX_ERROR.encode(), {})
         self.assertEqual(cm.exception.filename, '<string>')
 
-        with self.assertRaises(ValueError) as cm:
+        with self.assertRaises(BłądWartości) as cm:
             run(b'raise ValueError("BUG")', {})
-        self.assertEqual(str(cm.exception), 'BUG')
+        self.assertEqual(tekst(cm.exception), 'BUG')
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             func(b'x = 1', INVALID_START, {})
 
-        self.assertIsNone(run(b'a\n', dict(a=1)))
-        self.assertIsNone(run(b'a\n', dict(a=1), {}))
-        self.assertIsNone(run(b'a\n', {}, dict(a=1)))
+        self.assertIsNone(run(b'a\n', słownik(a=1)))
+        self.assertIsNone(run(b'a\n', słownik(a=1), {}))
+        self.assertIsNone(run(b'a\n', {}, słownik(a=1)))
         self.assertIsNone(run(b'a\n', {}, UserDict(a=1)))
 
-        self.assertRaises(NameError, run, b'a\n', {})
-        self.assertRaises(NameError, run, b'a\n', {}, {})
-        self.assertRaises(TypeError, run, b'a\n', dict(a=1), [])
-        self.assertRaises(TypeError, run, b'a\n', dict(a=1), 1)
+        self.assertRaises(BłądNazwy, run, b'a\n', {})
+        self.assertRaises(BłądNazwy, run, b'a\n', {}, {})
+        self.assertRaises(BłądTypu, run, b'a\n', słownik(a=1), [])
+        self.assertRaises(BłądTypu, run, b'a\n', słownik(a=1), 1)
 
         self.assertIsNone(run(b'a\n', DictSubclass(a=1)))
-        self.assertIsNone(run(b'a\n', DictSubclass(), dict(a=1)))
-        self.assertRaises(NameError, run, b'a\n', DictSubclass())
+        self.assertIsNone(run(b'a\n', DictSubclass(), słownik(a=1)))
+        self.assertRaises(BłądNazwy, run, b'a\n', DictSubclass())
 
         self.assertIsNone(run(b'\xc3\xa4\n', {'\xe4': 1}))
-        self.assertRaises(SyntaxError, run, b'\xe4\n', {})
+        self.assertRaises(BłądSkładni, run, b'\xe4\n', {})
 
-        self.assertRaises(SystemError, run, b'a\n', NULL)
-        self.assertRaises(SystemError, run, b'a\n', NULL, {})
-        self.assertRaises(SystemError, run, b'a\n', NULL, dict(a=1))
-        self.assertRaises(SystemError, run, b'a\n', UserDict())
-        self.assertRaises(SystemError, run, b'a\n', UserDict(), {})
-        self.assertRaises(SystemError, run, b'a\n', UserDict(), dict(a=1))
+        self.assertRaises(BłądSystemowy, run, b'a\n', NULL)
+        self.assertRaises(BłądSystemowy, run, b'a\n', NULL, {})
+        self.assertRaises(BłądSystemowy, run, b'a\n', NULL, słownik(a=1))
+        self.assertRaises(BłądSystemowy, run, b'a\n', UserDict())
+        self.assertRaises(BłądSystemowy, run, b'a\n', UserDict(), {})
+        self.assertRaises(BłądSystemowy, run, b'a\n', UserDict(), słownik(a=1))
 
         # CRASHES run(NULL, {})
 
@@ -120,55 +120,55 @@ class CAPITest(unittest.TestCase):
         def run(*args):
             return func(filename, Py_file_input, *args)
 
-        self.assertIsNone(run(dict(a=1)))
-        self.assertIsNone(run(dict(a=1), {}))
-        self.assertIsNone(run({}, dict(a=1)))
+        self.assertIsNone(run(słownik(a=1)))
+        self.assertIsNone(run(słownik(a=1), {}))
+        self.assertIsNone(run({}, słownik(a=1)))
         self.assertIsNone(run({}, UserDict(a=1)))
         if support_closeit:
             closeit = 1
-            self.assertIsNone(run(dict(a=1), {}, closeit))
+            self.assertIsNone(run(słownik(a=1), {}, closeit))
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             func(filename, INVALID_START, {})
 
-        self.assertRaises(NameError, run, {})
-        self.assertRaises(NameError, run, {}, {})
-        self.assertRaises(TypeError, run, dict(a=1), [])
-        self.assertRaises(TypeError, run, dict(a=1), 1)
+        self.assertRaises(BłądNazwy, run, {})
+        self.assertRaises(BłądNazwy, run, {}, {})
+        self.assertRaises(BłądTypu, run, słownik(a=1), [])
+        self.assertRaises(BłądTypu, run, słownik(a=1), 1)
 
         self.assertIsNone(run(DictSubclass(a=1)))
-        self.assertIsNone(run(DictSubclass(), dict(a=1)))
-        self.assertRaises(NameError, run, DictSubclass())
+        self.assertIsNone(run(DictSubclass(), słownik(a=1)))
+        self.assertRaises(BłądNazwy, run, DictSubclass())
 
-        self.assertRaises(SystemError, run, NULL)
-        self.assertRaises(SystemError, run, NULL, {})
-        self.assertRaises(SystemError, run, NULL, dict(a=1))
-        self.assertRaises(SystemError, run, UserDict())
-        self.assertRaises(SystemError, run, UserDict(), {})
-        self.assertRaises(SystemError, run, UserDict(), dict(a=1))
+        self.assertRaises(BłądSystemowy, run, NULL)
+        self.assertRaises(BłądSystemowy, run, NULL, {})
+        self.assertRaises(BłądSystemowy, run, NULL, słownik(a=1))
+        self.assertRaises(BłądSystemowy, run, UserDict())
+        self.assertRaises(BłądSystemowy, run, UserDict(), {})
+        self.assertRaises(BłądSystemowy, run, UserDict(), słownik(a=1))
 
         # syntax error
         create_text_file(filename, SYNTAX_ERROR)
-        with self.assertRaises(SyntaxError) as cm:
+        with self.assertRaises(BłądSkładni) as cm:
             self.assertIsNone(run({}))
         self.assertEqual(cm.exception.filename, os.fsdecode(filename))
 
         # raise exception
         create_text_file(filename, 'raise ValueError("BUG")')
-        with self.assertRaises(ValueError) as cm:
+        with self.assertRaises(BłądWartości) as cm:
             self.assertIsNone(run({}))
-        self.assertEqual(str(cm.exception), 'BUG')
+        self.assertEqual(tekst(cm.exception), 'BUG')
 
         # Test undecodable filename
         if TESTFN_UNDECODABLE and os.name != 'nt':
             try:
                 create_text_file(TESTFN_UNDECODABLE, 'a\n')
                 self.addCleanup(unlink, TESTFN_UNDECODABLE)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 # undecodable paths are not supported
                 pass
             else:
-                self.assertIsNone(func(TESTFN_UNDECODABLE, Py_file_input, dict(a=1)))
+                self.assertIsNone(func(TESTFN_UNDECODABLE, Py_file_input, słownik(a=1)))
 
     def test_run_file(self):
         # Test PyRun_File().
@@ -187,14 +187,14 @@ class CAPITest(unittest.TestCase):
         self.check_run_file(_testcapi.run_fileexflags, True)
 
     def check_run_simplefile(self, func_name, have_closeit):
-        run = getattr(_testcapi, func_name)
+        run = pobierz_atrybut(_testcapi, func_name)
 
         open_filename = TESTFN
-        with open(open_filename, 'w') as fp:
-            print('import sys', file=fp)
-            print('print(__file__)', file=fp)
-            print('mod = sys.modules["__main__"]', file=fp)
-            print('print(type(mod.__loader__).__name__)', file=fp)
+        with otwórz(open_filename, 'w') as fp:
+            wyświetl('import sys', file=fp)
+            wyświetl('print(__file__)', file=fp)
+            wyświetl('mod = sys.modules["__main__"]', file=fp)
+            wyświetl('print(type(mod.__loader__).__name__)', file=fp)
         self.addCleanup(unlink, open_filename)
 
         class MockLoader:
@@ -221,7 +221,7 @@ class CAPITest(unittest.TestCase):
                                 else:
                                     res = run(open_filename, filename_arg)
                                 if set_file:
-                                    self.assertFalse(hasattr(mod, '__file__'))
+                                    self.assertFalse(ma_atrybut(mod, '__file__'))
                             finally:
                                 mod.__file__ = mod_file
 
@@ -261,9 +261,9 @@ class CAPITest(unittest.TestCase):
     def _check_run_interactive(self, run, encode_filename, use_loop):
         open_filename = TESTFN
         if use_loop:
-            with open(open_filename, 'w') as fp:
-                print('welcome = "hello REPL"', file=fp)
-                print('print(welcome)', file=fp)
+            with otwórz(open_filename, 'w') as fp:
+                wyświetl('welcome = "hello REPL"', file=fp)
+                wyświetl('print(welcome)', file=fp)
         else:
             create_text_file(open_filename, 'print("hello REPL")')
         self.addCleanup(unlink, open_filename)
@@ -285,27 +285,27 @@ class CAPITest(unittest.TestCase):
         with capture_excepthook() as excepthook:
             expected = (0 if use_loop else -1)
             self.assertEqual(run(open_filename, filename_arg), expected)
-            self.assertIsInstance(excepthook.exc, SyntaxError)
+            self.assertIsInstance(excepthook.exc, BłądSkładni)
             self.assertEqual(excepthook.exc.filename, filename)
 
         create_text_file(open_filename, 'raise ValueError("BUG")')
         with capture_excepthook() as excepthook:
             expected = (0 if use_loop else -1)
             self.assertEqual(run(open_filename, filename_arg), expected)
-            self.assertIsInstance(excepthook.exc, ValueError)
-            self.assertEqual(str(excepthook.exc), 'BUG')
+            self.assertIsInstance(excepthook.exc, BłądWartości)
+            self.assertEqual(tekst(excepthook.exc), 'BUG')
 
         if not encode_filename:
             # wrong type for the second parameter (filename)
             with capture_excepthook() as excepthook:
                 self.assertEqual(run(open_filename, b'bytes'), -1)
-                self.assertIsInstance(excepthook.exc, TypeError)
+                self.assertIsInstance(excepthook.exc, BłądTypu)
 
     def check_run_interactive(self, run, encode_filename, use_loop=False):
         # Redirect stderr to a temporary file to hide '>>> ' from the REPL
         try:
             stderr_copy = os.dup(STDERR_FD)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             # On WASI, dup(STDERR_FD) fails with "OSError: [Errno 58] Not
             # supported". In this case, run the test without redirecting
             # stderr to a temporary file.
@@ -356,13 +356,13 @@ class CAPITest(unittest.TestCase):
 
         with capture_excepthook() as excepthook:
             self.assertEqual(run(SYNTAX_ERROR.encode()), -1)
-            self.assertIsInstance(excepthook.exc, SyntaxError)
+            self.assertIsInstance(excepthook.exc, BłądSkładni)
             self.assertEqual(excepthook.exc.filename, '<string>')
 
         with capture_excepthook() as excepthook:
             self.assertEqual(run(b'raise ValueError("BUG")'), -1)
-            self.assertIsInstance(excepthook.exc, ValueError)
-            self.assertEqual(str(excepthook.exc), 'BUG')
+            self.assertIsInstance(excepthook.exc, BłądWartości)
+            self.assertEqual(tekst(excepthook.exc), 'BUG')
 
     def test_run_simplestring(self):
         # Test PyRun_SimpleString()
@@ -381,7 +381,7 @@ class CAPITest(unittest.TestCase):
 
         def check_code(co, name, value):
             ns = {}
-            exec(co, ns, ns)
+            wykonaj(co, ns, ns)
             self.assertEqual(ns[name], value)
 
         co = compilestring(b'x = 1', filename, Py_file_input)
@@ -405,13 +405,13 @@ class CAPITest(unittest.TestCase):
             self.assertIsInstance(tree, ast.AST)
 
         co = compilestring(b'raise ValueError("BUG")', filename, Py_file_input)
-        with self.assertRaises(ValueError):
-            exec(co, {})
+        with self.assertRaises(BłądWartości):
+            wykonaj(co, {})
 
-        with self.assertRaises(SyntaxError) as cm:
+        with self.assertRaises(BłądSkładni) as cm:
             compilestring(SYNTAX_ERROR.encode(), filename, Py_file_input)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             compilestring(b'x = 1', filename, INVALID_START)
 
     def test_compilestring(self):

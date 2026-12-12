@@ -41,7 +41,7 @@ class RunWarnTest(unittest.TestCase):
     def test_run_show(self):
         with captured_stderr() as f:
             run.idle_showwarning_subproc(
-                    'Test', UserWarning, 'test_warning.py', 99, f, 'Line of code')
+                    'Test', OstrzeżenieUżytkownika, 'test_warning.py', 99, f, 'Line of code')
             # The following uses .splitlines to erase line-ending differences
             self.assertEqual(idlemsg.splitlines(), f.getvalue().splitlines())
 
@@ -59,13 +59,13 @@ class ShellWarnTest(unittest.TestCase):
     def test_idle_formatter(self):
         # Will fail if format changed without regenerating idlemsg
         s = shell.idle_formatwarning(
-                'Test', UserWarning, 'test_warning.py', 99, 'Line of code')
+                'Test', OstrzeżenieUżytkownika, 'test_warning.py', 99, 'Line of code')
         self.assertEqual(idlemsg, s)
 
     def test_shell_show(self):
         with captured_stderr() as f:
             shell.idle_showwarning(
-                    'Test', UserWarning, 'test_warning.py', 99, f, 'Line of code')
+                    'Test', OstrzeżenieUżytkownika, 'test_warning.py', 99, f, 'Line of code')
             self.assertEqual(shellmsg.splitlines(), f.getvalue().splitlines())
 
 

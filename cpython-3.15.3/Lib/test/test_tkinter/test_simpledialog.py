@@ -33,7 +33,7 @@ class SimpleDialogTest(AbstractTkTest, unittest.TestCase):
         # The text is shown in a message widget.
         d = self.create(text='Hello?')
         self.assertEqual(d.message.winfo_class(), 'Message')
-        self.assertEqual(str(d.message.cget('text')), 'Hello?')
+        self.assertEqual(tekst(d.message.cget('text')), 'Hello?')
 
     def test_class_name(self):
         # class_ sets the Tk class of the dialog window.
@@ -49,7 +49,7 @@ class SimpleDialogTest(AbstractTkTest, unittest.TestCase):
     def test_default_button(self):
         # The default button is drawn with a raised border.
         d = self.create(buttons=['Yes', 'No'], default=0)
-        self.assertEqual(str(d.frame.winfo_children()[0].cget('relief')), 'ridge')
+        self.assertEqual(tekst(d.frame.winfo_children()[0].cget('relief')), 'ridge')
 
     def test_return_activates_default(self):
         # <Return> invokes the default button.
@@ -106,14 +106,14 @@ class DialogTest(AbstractDialogTest, unittest.TestCase):
     # Dialog is a base class for custom dialogs; exercise it via _QueryInteger.
 
     def open(self, **kw):
-        with swap_attr(Dialog, 'wait_window', staticmethod(lambda w: None)):
+        with swap_attr(Dialog, 'wait_window', metoda_statyczna(lambda w: None)):
             d = _QueryInteger('Title', 'Prompt', parent=self.root, **kw)
         self.addCleanup(lambda: d.winfo_exists() and d.destroy())
         return d
 
     def buttons(self, d):
         # Map the button box's buttons by their label.
-        return {str(b.cget('text')): b
+        return {tekst(b.cget('text')): b
                 for frame in d.winfo_children()
                 for b in frame.winfo_children()
                 if b.winfo_class() == 'Button'}
@@ -123,13 +123,13 @@ class DialogTest(AbstractDialogTest, unittest.TestCase):
         d = self.open()
         ref = tkinter.Toplevel(self.root)
         self.addCleanup(ref.destroy)
-        self.assertEqual(str(d.cget('background')), str(ref.cget('background')))
+        self.assertEqual(tekst(d.cget('background')), tekst(ref.cget('background')))
 
     def test_buttons(self):
         # The button box has OK (the default) and Cancel buttons.
         buttons = self.buttons(self.open())
-        self.assertEqual(set(buttons), {'OK', 'Cancel'})
-        self.assertEqual(str(buttons['OK'].cget('default')), 'active')
+        self.assertEqual(zbiór(buttons), {'OK', 'Cancel'})
+        self.assertEqual(tekst(buttons['OK'].cget('default')), 'active')
 
     def test_ok(self):
         # The OK button validates the entry and stores the result.
@@ -150,7 +150,7 @@ class DialogTest(AbstractDialogTest, unittest.TestCase):
 class DefaultRootTest(AbstractDefaultRootTest, unittest.TestCase):
 
     def test_askinteger(self):
-        @staticmethod
+        @metoda_statyczna
         def mock_wait_window(w):
             nonlocal ismapped
             ismapped = w.master.winfo_ismapped()
@@ -168,7 +168,7 @@ class DefaultRootTest(AbstractDefaultRootTest, unittest.TestCase):
             root.destroy()
 
             tkinter.NoDefaultRoot()
-            self.assertRaises(RuntimeError, askinteger, "Go To Line", "Line number")
+            self.assertRaises(BłądWykonania, askinteger, "Go To Line", "Line number")
 
 
 class QueryDialogTest(AbstractDialogTest, unittest.TestCase):
@@ -177,7 +177,7 @@ class QueryDialogTest(AbstractDialogTest, unittest.TestCase):
     # events, exercising the <Return>/<Escape> bindings and the validation.
 
     def open(self, query, **kw):
-        with swap_attr(Dialog, 'wait_window', staticmethod(lambda w: None)):
+        with swap_attr(Dialog, 'wait_window', metoda_statyczna(lambda w: None)):
             d = query("Title", "Prompt", parent=self.root, **kw)
         self.addCleanup(lambda: d.winfo_exists() and d.destroy())
         d.focus_force()
@@ -201,7 +201,7 @@ class QueryDialogTest(AbstractDialogTest, unittest.TestCase):
     def test_show(self):
         # _QueryString hides the entered text when show is given.
         d = self.open(_QueryString, show='*')
-        self.assertEqual(str(d.entry.cget('show')), '*')
+        self.assertEqual(tekst(d.entry.cget('show')), '*')
 
     def test_return_accepts(self):
         for query, value, expected in [
@@ -241,7 +241,7 @@ class QueryDialogTest(AbstractDialogTest, unittest.TestCase):
             self.enter(d, '25')  # Above the maximum.
             self.assertIsNone(d.result)
         self.assertTrue(d.winfo_exists())
-        self.assertEqual(len(warnings), 2)
+        self.assertEqual(długość(warnings), 2)
 
     def test_boundary_values_accepted(self):
         # The min/max checks are inclusive: a value equal to a bound passes.
@@ -261,7 +261,7 @@ class QueryDialogTest(AbstractDialogTest, unittest.TestCase):
             d.entry.delete(0, 'end')
             d.entry.insert(0, value)
             d.ok()
-        with swap_attr(Dialog, 'wait_window', staticmethod(accept)):
+        with swap_attr(Dialog, 'wait_window', metoda_statyczna(accept)):
             return ask('Title', 'Prompt', parent=self.root, **kw)
 
     def test_ask_functions(self):
@@ -271,7 +271,7 @@ class QueryDialogTest(AbstractDialogTest, unittest.TestCase):
 
     def test_ask_cancelled(self):
         # A cancelled ask* returns None.
-        with swap_attr(Dialog, 'wait_window', staticmethod(lambda d: d.cancel())):
+        with swap_attr(Dialog, 'wait_window', metoda_statyczna(lambda d: d.cancel())):
             self.assertIsNone(askstring('Title', 'Prompt', parent=self.root))
 
 

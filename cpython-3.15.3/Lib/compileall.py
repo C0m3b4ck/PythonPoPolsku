@@ -23,15 +23,15 @@ from pathlib import Path
 __all__ = ["compile_dir","compile_file","compile_path"]
 
 def _walk_dir(dir, maxlevels, quiet=0):
-    if quiet < 2 and isinstance(dir, os.PathLike):
+    if quiet < 2 and jest_instancją(dir, os.PathLike):
         dir = os.fspath(dir)
     if not quiet:
-        print('Listing {!r}...'.format(dir))
+        wyświetl('Listing {!r}...'.format(dir))
     try:
         names = os.listdir(dir)
-    except OSError:
+    except BłądSystemuOperacyjnego:
         if quiet < 2:
-            print("Can't list {!r}".format(dir))
+            wyświetl("Can't list {!r}".format(dir))
         names = []
     names.sort()
     for name in names:
@@ -75,20 +75,20 @@ def compile_dir(dir, maxlevels=None, ddir=None, force=False,
     """
     ProcessPoolExecutor = None
     if ddir is not None and (stripdir is not None or prependdir is not None):
-        raise ValueError(("Destination dir (ddir) cannot be used "
+        raise BłądWartości(("Destination dir (ddir) cannot be used "
                           "in combination with stripdir or prependdir"))
     if ddir is not None:
         stripdir = dir
         prependdir = ddir
         ddir = None
     if workers < 0:
-        raise ValueError('workers must be greater or equal to 0')
+        raise BłądWartości('workers must be greater or equal to 0')
     if workers != 1:
         # Check if this is a system where ProcessPoolExecutor can function.
         from concurrent.futures.process import _check_system_limits
         try:
             _check_system_limits()
-        except NotImplementedError:
+        except BłądNiezaimplementowania:
             workers = 1
         else:
             from concurrent.futures import ProcessPoolExecutor
@@ -118,7 +118,7 @@ def compile_dir(dir, maxlevels=None, ddir=None, force=False,
                                            hardlink_dupes=hardlink_dupes),
                                    files,
                                    chunksize=4)
-            success = min(results, default=True)
+            success = minimum(results, default=True)
     else:
         for file in files:
             if not compile_file(file, ddir, force, rx, quiet,
@@ -157,7 +157,7 @@ def compile_file(fullname, ddir=None, force=False, rx=None, quiet=0,
     """
 
     if ddir is not None and (stripdir is not None or prependdir is not None):
-        raise ValueError(("Destination dir (ddir) cannot be used "
+        raise BłądWartości(("Destination dir (ddir) cannot be used "
                           "in combination with stripdir or prependdir"))
 
     success = True
@@ -169,8 +169,8 @@ def compile_file(fullname, ddir=None, force=False, rx=None, quiet=0,
     # callers seem to expect this, so the best we can do is fail without raising
     if not legacy and sys.implementation.cache_tag is None:
         if not quiet:
-            print("No cache tag is available to generate .pyc path for",
-                  repr(fullname))
+            wyświetl("No cache tag is available to generate .pyc path for",
+                  reprezentacja(fullname))
         return False
 
     dfile = None
@@ -182,12 +182,12 @@ def compile_file(fullname, ddir=None, force=False, rx=None, quiet=0,
         fullname_parts = fullname.split(os.path.sep)
         stripdir_parts = stripdir.split(os.path.sep)
 
-        if stripdir_parts != fullname_parts[:len(stripdir_parts)]:
+        if stripdir_parts != fullname_parts[:długość(stripdir_parts)]:
             if quiet < 2:
-                print("The stripdir path {!r} is not a valid prefix for "
+                wyświetl("The stripdir path {!r} is not a valid prefix for "
                       "source path {!r}; ignoring".format(stripdir, fullname))
         else:
-            dfile = os.path.join(*fullname_parts[len(stripdir_parts):])
+            dfile = os.path.join(*fullname_parts[długość(stripdir_parts):])
 
     if prependdir is not None:
         if dfile is None:
@@ -195,15 +195,15 @@ def compile_file(fullname, ddir=None, force=False, rx=None, quiet=0,
         else:
             dfile = os.path.join(prependdir, dfile)
 
-    if isinstance(optimize, int):
+    if jest_instancją(optimize, liczba_całkowita):
         optimize = [optimize]
 
     # Use set() to remove duplicates.
     # Use sorted() to create pyc files in a deterministic order.
-    optimize = sorted(set(optimize))
+    optimize = posortuj(zbiór(optimize))
 
-    if hardlink_dupes and len(optimize) < 2:
-        raise ValueError("Hardlinking of duplicated bytecode makes sense "
+    if hardlink_dupes and długość(optimize) < 2:
+        raise BłądWartości("Hardlinking of duplicated bytecode makes sense "
                           "only for more than one optimization level")
 
     if rx is not None:
@@ -235,22 +235,22 @@ def compile_file(fullname, ddir=None, force=False, rx=None, quiet=0,
         if tail == '.py':
             if not force:
                 try:
-                    mtime = int(os.stat(fullname).st_mtime)
+                    mtime = liczba_całkowita(os.stat(fullname).st_mtime)
                     expect = struct.pack('<4sLL', importlib.util.MAGIC_NUMBER,
                                          0, mtime & 0xFFFF_FFFF)
                     for cfile in opt_cfiles.values():
-                        with open(cfile, 'rb') as chandle:
+                        with otwórz(cfile, 'rb') as chandle:
                             actual = chandle.read(12)
                         if expect != actual:
                             break
                     else:
                         return success
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     pass
             if not quiet:
-                print('Compiling {!r}...'.format(fullname))
+                wyświetl('Compiling {!r}...'.format(fullname))
             try:
-                for index, opt_level in enumerate(optimize):
+                for index, opt_level in wylicz(optimize):
                     cfile = opt_cfiles[opt_level]
                     ok = py_compile.compile(fullname, cfile, dfile, True,
                                             optimize=opt_level,
@@ -265,22 +265,22 @@ def compile_file(fullname, ddir=None, force=False, rx=None, quiet=0,
                 if quiet >= 2:
                     return success
                 elif quiet:
-                    print('*** Error compiling {!r}...'.format(fullname))
+                    wyświetl('*** Error compiling {!r}...'.format(fullname))
                 else:
-                    print('*** ', end='')
+                    wyświetl('*** ', end='')
                 # escape non-printable characters in msg
                 encoding = sys.stdout.encoding or sys.getdefaultencoding()
                 msg = err.msg.encode(encoding, errors='backslashreplace').decode(encoding)
-                print(msg)
-            except (SyntaxError, UnicodeError, OSError) as e:
+                wyświetl(msg)
+            except (BłądSkładni, BłądUnicode, BłądSystemuOperacyjnego) as e:
                 success = False
                 if quiet >= 2:
                     return success
                 elif quiet:
-                    print('*** Error compiling {!r}...'.format(fullname))
+                    wyświetl('*** Error compiling {!r}...'.format(fullname))
                 else:
-                    print('*** ', end='')
-                print(e.__class__.__name__ + ':', e)
+                    wyświetl('*** ', end='')
+                wyświetl(e.__class__.__name__ + ':', e)
             else:
                 if ok == 0:
                     success = False
@@ -305,7 +305,7 @@ def compile_path(skip_curdir=1, maxlevels=0, force=False, quiet=0,
     for dir in sys.path:
         if (not dir or dir == os.curdir) and skip_curdir:
             if quiet < 2:
-                print('Skipping current directory')
+                wyświetl('Skipping current directory')
         else:
             success = success and compile_dir(
                 dir,
@@ -330,7 +330,7 @@ def main():
     parser.add_argument('-l', action='store_const', const=0,
                         default=None, dest='maxlevels',
                         help="don't recurse into subdirectories")
-    parser.add_argument('-r', type=int, dest='recursion',
+    parser.add_argument('-r', type=liczba_całkowita, dest='recursion',
                         help=('control the maximum recursion level. '
                               'if `-l` and `-r` options are specified, '
                               'then `-r` takes precedence.'))
@@ -373,16 +373,16 @@ def main():
                               'to compile; if no arguments given, defaults '
                               'to the equivalent of `-l` `sys.path`'))
     parser.add_argument('-j', '--workers', default=1,
-                        type=int, help='Run compileall concurrently')
+                        type=liczba_całkowita, help='Run compileall concurrently')
     invalidation_modes = [mode.name.lower().replace('_', '-')
                           for mode in py_compile.PycInvalidationMode]
     parser.add_argument('--invalidation-mode',
-                        choices=sorted(invalidation_modes),
+                        choices=posortuj(invalidation_modes),
                         help=('set `.pyc` invalidation mode; defaults to '
                               '`"checked-hash"` if the `SOURCE_DATE_EPOCH` '
                               'environment variable is set, and '
                               '`"timestamp"` otherwise.'))
-    parser.add_argument('-o', action='append', type=int, dest='opt_levels',
+    parser.add_argument('-o', action='append', type=liczba_całkowita, dest='opt_levels',
                         help=('Optimization levels to run compilation with. '
                               'Default is `-1` which uses the optimization level '
                               'of the Python interpreter itself (see `-O`).'))
@@ -410,7 +410,7 @@ def main():
     if args.opt_levels is None:
         args.opt_levels = [-1]
 
-    if len(args.opt_levels) == 1 and args.hardlink_dupes:
+    if długość(args.opt_levels) == 1 and args.hardlink_dupes:
         parser.error(("Hardlinking of duplicated bytecode makes sense "
                       "only for more than one optimization level."))
 
@@ -423,12 +423,12 @@ def main():
     if args.flist:
         try:
             with (sys.stdin if args.flist=='-' else
-                    open(args.flist, encoding="utf-8")) as f:
+                    otwórz(args.flist, encoding="utf-8")) as f:
                 for line in f:
                     compile_dests.append(line.strip())
-        except OSError:
+        except BłądSystemuOperacyjnego:
             if args.quiet < 2:
-                print("Error reading file list {}".format(args.flist))
+                wyświetl("Error reading file list {}".format(args.flist))
             return False
 
     if args.invalidation_mode:
@@ -467,13 +467,13 @@ def main():
             return compile_path(legacy=args.legacy, force=args.force,
                                 quiet=args.quiet,
                                 invalidation_mode=invalidation_mode)
-    except KeyboardInterrupt:
+    except PrzerwanieKlawiatury:
         if args.quiet < 2:
-            print("\n[interrupted]")
+            wyświetl("\n[interrupted]")
         return False
     return True
 
 
 if __name__ == '__main__':
-    exit_status = int(not main())
+    exit_status = liczba_całkowita(not main())
     sys.exit(exit_status)

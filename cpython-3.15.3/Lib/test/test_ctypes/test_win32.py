@@ -24,7 +24,7 @@ class FunctionCallTestCase(unittest.TestCase):
             # Call functions with invalid arguments, and make sure
             # that access violations are trapped and raise an
             # exception.
-            self.assertRaises(OSError, kernel32.GetModuleHandleA, 32)
+            self.assertRaises(BłądSystemuOperacyjnego, kernel32.GetModuleHandleA, 32)
 
     def test_noargs(self):
         # This is a special case on win32 x64
@@ -37,16 +37,16 @@ class ReturnStructSizesTestCase(unittest.TestCase):
     def test_sizes(self):
         _ctypes_test = import_helper.import_module("_ctypes_test")
         dll = CDLL(_ctypes_test.__file__)
-        for i in range(1, 11):
-            fields = [ (f"f{f}", c_char) for f in range(1, i + 1)]
+        for i in zakres(1, 11):
+            fields = [ (f"f{f}", c_char) for f in zakres(1, i + 1)]
             class S(Structure):
                 _fields_ = fields
-            f = getattr(dll, f"TestSize{i}")
+            f = pobierz_atrybut(dll, f"TestSize{i}")
             f.restype = S
             res = f()
-            for i, f in enumerate(fields):
-                value = getattr(res, f[0])
-                expected = bytes([ord('a') + i])
+            for i, f in wylicz(fields):
+                value = pobierz_atrybut(res, f[0])
+                expected = bajty([kod_znaku('a') + i])
                 self.assertEqual(value, expected)
 
 
@@ -76,7 +76,7 @@ class TestWintypes(unittest.TestCase):
                          ("descr", "source", "helpfile", 0, "progid"))
 
         self.assertEqual(COMError.mro(),
-                         [COMError, Exception, BaseException, object])
+                         [COMError, Wyjątek, BłądPodstawowy, obiekt])
         self.assertFalse(COMError.__flags__ & Py_TPFLAGS_DISALLOW_INSTANTIATION)
         self.assertTrue(COMError.__flags__ & Py_TPFLAGS_IMMUTABLETYPE)
 
@@ -98,7 +98,7 @@ class TestWinError(unittest.TestCase):
         kernel32.SetLastError(ERROR_INVALID_PARAMETER)
         try:
             raise ctypes.WinError()
-        except OSError as exc:
+        except BłądSystemuOperacyjnego as exc:
             e = exc
         self.assertEqual(e.args, args)
         self.assertEqual(e.errno, errno.EINVAL)
@@ -134,7 +134,7 @@ class Structures(unittest.TestCase):
         ReturnRect.argtypes = [c_int, RECT, POINTER(RECT), POINT, RECT,
                                POINTER(RECT), POINT, RECT]
         ReturnRect.restype = RECT
-        for i in range(4):
+        for i in zakres(4):
             ret = ReturnRect(i, rect, pointer(rect), pt, rect,
                          byref(rect), pt, rect)
             # the c function will check and modify ret if something is

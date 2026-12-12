@@ -23,10 +23,10 @@ from _testinternalcapi import _PY_NSMALLPOSINTS, TIER2_THRESHOLD, TIER2_RESUME_T
 GLOBAL_136154 = 42
 
 # For frozendict JIT tests
-FROZEN_DICT_CONST = frozendict(x=1, y=2)
+FROZEN_DICT_CONST = słownik_stały(x=1, y=2)
 
 # For frozenset JIT tests
-FROZEN_SET_CONST = frozenset({1, 2, 3})
+FROZEN_SET_CONST = zbiór_stały({1, 2, 3})
 
 class _GenericKey:
     pass
@@ -47,10 +47,10 @@ def clear_executors(func):
 def get_first_executor(func):
     code = func.__code__
     co_code = code.co_code
-    for i in range(0, len(co_code), 2):
+    for i in zakres(0, długość(co_code), 2):
         try:
             return _opcode.get_executor(code, i)
-        except ValueError:
+        except BłądWartości:
             pass
     return None
 
@@ -58,10 +58,10 @@ def get_all_executors(func):
     code = func.__code__
     co_code = code.co_code
     executors = []
-    for i in range(0, len(co_code), 2):
+    for i in zakres(0, długość(co_code), 2):
         try:
             executors.append(_opcode.get_executor(code, i))
-        except ValueError:
+        except BłądWartości:
             pass
     return executors
 
@@ -72,17 +72,17 @@ def iter_opnames(ex):
 
 
 def get_opnames(ex):
-    return list(iter_opnames(ex))
+    return lista(iter_opnames(ex))
 
 def iter_ops(ex):
     for item in ex:
         yield item
 
 def get_ops(ex):
-    return list(iter_ops(ex))
+    return lista(iter_ops(ex))
 
 def count_ops(ex, name):
-    return len([opname for opname in iter_opnames(ex) if opname == name])
+    return długość([opname for opname in iter_opnames(ex) if opname == name])
 
 
 @requires_specialization
@@ -98,18 +98,18 @@ class TestExecutorInvalidation(unittest.TestCase):
             def f{n}():
                 for _ in range({TIER2_THRESHOLD}):
                     pass
-            """ for n in range(5)
+            """ for n in zakres(5)
         )
-        exec(textwrap.dedent(func_src), ns, ns)
-        funcs = [ ns[f'f{n}'] for n in range(5)]
-        objects = [object() for _ in range(5)]
+        wykonaj(textwrap.dedent(func_src), ns, ns)
+        funcs = [ ns[f'f{n}'] for n in zakres(5)]
+        objects = [obiekt() for _ in zakres(5)]
 
         for f in funcs:
             f()
         executors = [get_first_executor(f) for f in funcs]
         # Set things up so each executor depends on the objects
         # with an equal or lower index.
-        for i, exe in enumerate(executors):
+        for i, exe in wylicz(executors):
             self.assertTrue(exe.is_valid())
             for obj in objects[:i+1]:
                 _testinternalcapi.add_executor_dependency(exe, obj)
@@ -128,7 +128,7 @@ class TestExecutorInvalidation(unittest.TestCase):
     def test_uop_optimizer_invalidation(self):
         # Generate a new function at each call
         ns = {}
-        exec(textwrap.dedent(f"""
+        wykonaj(textwrap.dedent(f"""
             def f():
                 for i in range({TIER2_THRESHOLD}):
                     pass
@@ -143,7 +143,7 @@ class TestExecutorInvalidation(unittest.TestCase):
 
     def test_sys__clear_internal_caches(self):
         def f():
-            for _ in range(TIER2_THRESHOLD):
+            for _ in zakres(TIER2_THRESHOLD):
                 pass
         f()
         exe = get_first_executor(f)
@@ -156,7 +156,7 @@ class TestExecutorInvalidation(unittest.TestCase):
 
     def test_prev_executor_freed_while_tracing(self):
         def f(start, end, way):
-            for x in range(start, end):
+            for x in zakres(start, end):
                 # For the first trace, create a bad branch on purpose to trace into.
                 # A side exit will form from here on the second trace.
                 y = way + way
@@ -169,10 +169,10 @@ class TestExecutorInvalidation(unittest.TestCase):
 
 
 def get_bool_guard_ops():
-    delta = id(True) ^ id(False)
-    for bit in range(4, 8):
+    delta = identyfikator(True) ^ identyfikator(False)
+    for bit in zakres(4, 8):
         if delta & (1 << bit):
-            if id(True) & (1 << bit):
+            if identyfikator(True) & (1 << bit):
                 return f"_GUARD_BIT_IS_UNSET_POP_{bit}", f"_GUARD_BIT_IS_SET_POP_{bit}"
             else:
                 return f"_GUARD_BIT_IS_SET_POP_{bit}", f"_GUARD_BIT_IS_UNSET_POP_{bit}"
@@ -205,7 +205,7 @@ class TestUops(unittest.TestCase):
     def test_extended_arg(self):
         "Check EXTENDED_ARG handling in superblock creation"
         ns = {}
-        exec(textwrap.dedent(f"""
+        wykonaj(textwrap.dedent(f"""
             def many_vars():
                 # 260 vars, so z9 should have index 259
                 a0 = a1 = a2 = a3 = a4 = a5 = a6 = a7 = a8 = a9 = 42
@@ -246,8 +246,8 @@ class TestUops(unittest.TestCase):
 
         ex = get_first_executor(many_vars)
         self.assertIsNotNone(ex)
-        self.assertTrue(any((opcode, oparg, operand) == ("_LOAD_FAST_BORROW", 259, 0)
-                            for opcode, oparg, _, operand in list(ex)))
+        self.assertTrue(którakolwiek((opcode, oparg, operand) == ("_LOAD_FAST_BORROW", 259, 0)
+                            for opcode, oparg, _, operand in lista(ex)))
 
     def test_unspecialized_unpack(self):
         # An example of an unspecialized opcode
@@ -287,7 +287,7 @@ class TestUops(unittest.TestCase):
                 if x is None:
                     x = 0
 
-        testfunc(range(TIER2_THRESHOLD))
+        testfunc(zakres(TIER2_THRESHOLD))
 
         ex = get_first_executor(testfunc)
         self.assertIsNotNone(ex)
@@ -302,7 +302,7 @@ class TestUops(unittest.TestCase):
                 if x is not None:
                     x = 0
 
-        testfunc(range(TIER2_THRESHOLD))
+        testfunc(zakres(TIER2_THRESHOLD))
 
         ex = get_first_executor(testfunc)
         self.assertIsNotNone(ex)
@@ -342,7 +342,7 @@ class TestUops(unittest.TestCase):
                 return 1
             return testfunc(x-1)
 
-        for _ in range((TIER2_RESUME_THRESHOLD + 99)//100):
+        for _ in zakres((TIER2_RESUME_THRESHOLD + 99)//100):
             testfunc(101)
 
         ex = get_first_executor(testfunc)
@@ -374,7 +374,7 @@ class TestUops(unittest.TestCase):
         self.assertIn("_BINARY_OP_ADD_INT", uops)
 
     def test_get_iter_list(self):
-        l = list(range(10))
+        l = lista(zakres(10))
         def testfunc(n):
             total = 0
             while n:
@@ -385,7 +385,7 @@ class TestUops(unittest.TestCase):
             return total
 
         total = testfunc(TIER2_THRESHOLD)
-        self.assertEqual(total, sum(range(TIER2_THRESHOLD)))
+        self.assertEqual(total, suma(zakres(TIER2_THRESHOLD)))
         ex = get_first_executor(testfunc)
         self.assertIsNotNone(ex)
         uops = get_opnames(ex)
@@ -410,7 +410,7 @@ class TestUops(unittest.TestCase):
             return total
 
         total = testfunc(TIER2_THRESHOLD)
-        self.assertEqual(total, sum(range(TIER2_THRESHOLD)))
+        self.assertEqual(total, suma(zakres(TIER2_THRESHOLD)))
         ex = get_first_executor(testfunc)
         self.assertIsNotNone(ex)
         uops = get_opnames(ex)
@@ -421,7 +421,7 @@ class TestUops(unittest.TestCase):
         self.assertNotIn("_GET_ITER_SELF", uops)
 
     def test_get_iter_trad(self):
-        d = {v:v for v in range(10)}
+        d = {v:v for v in zakres(10)}
         def testfunc(n):
             total = 0
             while n:
@@ -432,7 +432,7 @@ class TestUops(unittest.TestCase):
             return total
 
         total = testfunc(TIER2_THRESHOLD)
-        self.assertEqual(total, sum(range(TIER2_THRESHOLD)))
+        self.assertEqual(total, suma(zakres(TIER2_THRESHOLD)))
         ex = get_first_executor(testfunc)
         self.assertIsNotNone(ex)
         uops = get_opnames(ex)
@@ -445,12 +445,12 @@ class TestUops(unittest.TestCase):
     def test_for_iter_range(self):
         def testfunc(n):
             total = 0
-            for i in range(n):
+            for i in zakres(n):
                 total += i
             return total
 
         total = testfunc(TIER2_THRESHOLD)
-        self.assertEqual(total, sum(range(TIER2_THRESHOLD)))
+        self.assertEqual(total, suma(zakres(TIER2_THRESHOLD)))
 
         ex = get_first_executor(testfunc)
         self.assertIsNotNone(ex)
@@ -468,9 +468,9 @@ class TestUops(unittest.TestCase):
                 total += i
             return total
 
-        a = list(range(TIER2_THRESHOLD))
+        a = lista(zakres(TIER2_THRESHOLD))
         total = testfunc(a)
-        self.assertEqual(total, sum(a))
+        self.assertEqual(total, suma(a))
 
         ex = get_first_executor(testfunc)
         self.assertIsNotNone(ex)
@@ -488,9 +488,9 @@ class TestUops(unittest.TestCase):
                 total += i
             return total
 
-        a = tuple(range(TIER2_THRESHOLD))
+        a = krotka(zakres(TIER2_THRESHOLD))
         total = testfunc(a)
-        self.assertEqual(total, sum(a))
+        self.assertEqual(total, suma(a))
 
         ex = get_first_executor(testfunc)
         self.assertIsNotNone(ex)
@@ -507,17 +507,17 @@ class TestUops(unittest.TestCase):
                 pass
 
         a = [1, 2, 3]
-        it = iter(a)
+        it = iterator(a)
         testfunc(it)
         a.append(4)
-        with self.assertRaises(StopIteration):
-            next(it)
+        with self.assertRaises(ZatrzymanieIteracji):
+            następny(it)
 
     def test_call_py_exact_args(self):
         def testfunc(n):
             def dummy(x):
                 return x+1
-            for i in range(n):
+            for i in zakres(n):
                 dummy(i)
 
         testfunc(TIER2_THRESHOLD)
@@ -533,7 +533,7 @@ class TestUops(unittest.TestCase):
             def ex_py(*args, **kwargs):
                 return 1
 
-            for _ in range(n):
+            for _ in zakres(n):
                 args = (1, 2, 3)
                 kwargs = {}
                 ex_py(*args, **kwargs)
@@ -548,7 +548,7 @@ class TestUops(unittest.TestCase):
 
     def test_branch_taken(self):
         def testfunc(n):
-            for i in range(n):
+            for i in zakres(n):
                 if i < 0:
                     i = 0
                 else:
@@ -564,14 +564,14 @@ class TestUops(unittest.TestCase):
     def test_branch_coincident_targets(self):
         # test for gh-144681: https://github.com/python/cpython/issues/144681
         def testfunc(n):
-            for _ in range(n):
-                r = [x for x in range(10) if [].append(x) or True]
+            for _ in zakres(n):
+                r = [x for x in zakres(10) if [].append(x) or True]
             return r
 
         res = testfunc(TIER2_THRESHOLD)
         ex = get_first_executor(testfunc)
 
-        self.assertEqual(res, list(range(10)))
+        self.assertEqual(res, lista(zakres(10)))
         self.assertIsNotNone(ex)
 
     def test_for_iter_tier_two(self):
@@ -583,19 +583,19 @@ class TestUops(unittest.TestCase):
             def __next__(self):
                 self.n -= 1
                 if self.n < 0:
-                    raise StopIteration
+                    raise ZatrzymanieIteracji
                 return self.n
 
         def testfunc(n, m):
             x = 0
-            for i in range(m):
+            for i in zakres(m):
                 for j in MyIter(n):
                     x += j
             return x
 
         x = testfunc(TIER2_THRESHOLD, 2)
 
-        self.assertEqual(x, sum(range(TIER2_THRESHOLD)) * 2)
+        self.assertEqual(x, suma(zakres(TIER2_THRESHOLD)) * 2)
 
         ex = get_first_executor(testfunc)
         self.assertIsNotNone(ex)
@@ -623,7 +623,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_int_type_propagation(self):
         def testfunc(loops):
             num = 0
-            for i in range(loops):
+            for i in zakres(loops):
                 x = num + num
                 a = x + 1
                 num += 1
@@ -635,16 +635,16 @@ class TestUopsOptimization(unittest.TestCase):
         binop_count = [opname for opname in iter_opnames(ex) if opname == "_BINARY_OP_ADD_INT"]
         guard_tos_int_count = [opname for opname in iter_opnames(ex) if opname == "_GUARD_TOS_INT"]
         guard_nos_int_count = [opname for opname in iter_opnames(ex) if opname == "_GUARD_NOS_INT"]
-        self.assertGreaterEqual(len(binop_count), 3)
-        self.assertLessEqual(len(guard_tos_int_count), 1)
-        self.assertLessEqual(len(guard_nos_int_count), 1)
+        self.assertGreaterEqual(długość(binop_count), 3)
+        self.assertLessEqual(długość(guard_tos_int_count), 1)
+        self.assertLessEqual(długość(guard_nos_int_count), 1)
 
     def test_int_type_propagation_through_frame(self):
         def double(x):
             return x + x
         def testfunc(loops):
             num = 0
-            for i in range(loops):
+            for i in zakres(loops):
                 x = num + num
                 a = double(x)
                 num += 1
@@ -658,16 +658,16 @@ class TestUopsOptimization(unittest.TestCase):
         binop_count = [opname for opname in iter_opnames(ex) if opname == "_BINARY_OP_ADD_INT"]
         guard_tos_int_count = [opname for opname in iter_opnames(ex) if opname == "_GUARD_TOS_INT"]
         guard_nos_int_count = [opname for opname in iter_opnames(ex) if opname == "_GUARD_NOS_INT"]
-        self.assertGreaterEqual(len(binop_count), 3)
-        self.assertLessEqual(len(guard_tos_int_count), 1)
-        self.assertLessEqual(len(guard_nos_int_count), 1)
+        self.assertGreaterEqual(długość(binop_count), 3)
+        self.assertLessEqual(długość(guard_tos_int_count), 1)
+        self.assertLessEqual(długość(guard_nos_int_count), 1)
 
     def test_int_type_propagation_from_frame(self):
         def double(x):
             return x + x
         def testfunc(loops):
             num = 0
-            for i in range(loops):
+            for i in zakres(loops):
                 a = double(num)
                 x = a + a
                 num += 1
@@ -681,9 +681,9 @@ class TestUopsOptimization(unittest.TestCase):
         binop_count = [opname for opname in iter_opnames(ex) if opname == "_BINARY_OP_ADD_INT"]
         guard_tos_int_count = [opname for opname in iter_opnames(ex) if opname == "_GUARD_TOS_INT"]
         guard_nos_int_count = [opname for opname in iter_opnames(ex) if opname == "_GUARD_NOS_INT"]
-        self.assertGreaterEqual(len(binop_count), 3)
-        self.assertLessEqual(len(guard_tos_int_count), 1)
-        self.assertLessEqual(len(guard_nos_int_count), 1)
+        self.assertGreaterEqual(długość(binop_count), 3)
+        self.assertLessEqual(długość(guard_tos_int_count), 1)
+        self.assertLessEqual(długość(guard_nos_int_count), 1)
 
     def test_int_impure_region(self):
         def testfunc(loops):
@@ -699,13 +699,13 @@ class TestUopsOptimization(unittest.TestCase):
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
         self.assertIsNotNone(ex)
         binop_count = [opname for opname in iter_opnames(ex) if opname == "_BINARY_OP_ADD_INT"]
-        self.assertGreaterEqual(len(binop_count), 3)
+        self.assertGreaterEqual(długość(binop_count), 3)
 
     def test_call_py_exact_args(self):
         def testfunc(n):
             def dummy(x):
                 return x+1
-            for i in range(n):
+            for i in zakres(n):
                 dummy(i)
 
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
@@ -720,7 +720,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_int_type_propagate_through_range(self):
         def testfunc(n):
 
-            for i in range(n):
+            for i in zakres(n):
                 x = i + i
             return x
 
@@ -735,7 +735,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
 
             y = 1
-            for i in range(n):
+            for i in zakres(n):
                 x = y
                 z = x
                 a = z
@@ -750,15 +750,15 @@ class TestUopsOptimization(unittest.TestCase):
         self.assertIn("_GUARD_TOS_INT", uops)
         self.assertNotIn("_GUARD_NOS_INT", uops)
         guard_tos_count = [opname for opname in iter_opnames(ex) if opname == "_GUARD_TOS_INT"]
-        self.assertEqual(len(guard_tos_count), 1)
+        self.assertEqual(długość(guard_tos_count), 1)
 
     def test_comprehension(self):
         def testfunc(n):
-            for _ in range(n):
-                return [i for i in range(n)]
+            for _ in zakres(n):
+                return [i for i in zakres(n)]
 
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
-        self.assertEqual(res, list(range(TIER2_THRESHOLD)))
+        self.assertEqual(res, lista(zakres(TIER2_THRESHOLD)))
         self.assertIsNotNone(ex)
         uops = get_opnames(ex)
         self.assertNotIn("_BINARY_OP_ADD_INT", uops)
@@ -768,7 +768,7 @@ class TestUopsOptimization(unittest.TestCase):
             return x+1
 
         def testfunc(n):
-            for i in range(n):
+            for i in zakres(n):
                 dummy(i)
 
         # Trigger specialization
@@ -824,7 +824,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_float_add_constant_propagation(self):
         def testfunc(n):
             a = 1.0
-            for _ in range(n):
+            for _ in zakres(n):
                 a = a + 0.25
                 a = a + 0.25
                 a = a + 0.25
@@ -837,8 +837,8 @@ class TestUopsOptimization(unittest.TestCase):
         uops = get_opnames(ex)
         guard_tos_float_count = [opname for opname in iter_opnames(ex) if opname == "_GUARD_TOS_FLOAT"]
         guard_nos_float_count = [opname for opname in iter_opnames(ex) if opname == "_GUARD_NOS_FLOAT"]
-        self.assertLessEqual(len(guard_tos_float_count), 1)
-        self.assertLessEqual(len(guard_nos_float_count), 1)
+        self.assertLessEqual(długość(guard_tos_float_count), 1)
+        self.assertLessEqual(długość(guard_nos_float_count), 1)
         # TODO gh-115506: this assertion may change after propagating constants.
         # We'll also need to verify that propagation actually occurs.
         self.assertIn("_POP_TOP_NOP", uops)
@@ -846,7 +846,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_float_subtract_constant_propagation(self):
         def testfunc(n):
             a = 1.0
-            for _ in range(n):
+            for _ in zakres(n):
                 a = a - 0.25
                 a = a - 0.25
                 a = a - 0.25
@@ -859,8 +859,8 @@ class TestUopsOptimization(unittest.TestCase):
         uops = get_opnames(ex)
         guard_tos_float_count = [opname for opname in iter_opnames(ex) if opname == "_GUARD_TOS_FLOAT"]
         guard_nos_float_count = [opname for opname in iter_opnames(ex) if opname == "_GUARD_NOS_FLOAT"]
-        self.assertLessEqual(len(guard_tos_float_count), 1)
-        self.assertLessEqual(len(guard_nos_float_count), 1)
+        self.assertLessEqual(długość(guard_tos_float_count), 1)
+        self.assertLessEqual(długość(guard_nos_float_count), 1)
         # TODO gh-115506: this assertion may change after propagating constants.
         # We'll also need to verify that propagation actually occurs.
         self.assertIn("_POP_TOP_NOP", uops)
@@ -868,7 +868,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_float_multiply_constant_propagation(self):
         def testfunc(n):
             a = 1.0
-            for _ in range(n):
+            for _ in zakres(n):
                 a = a * 1.0
                 a = a * 1.0
                 a = a * 1.0
@@ -881,8 +881,8 @@ class TestUopsOptimization(unittest.TestCase):
         uops = get_opnames(ex)
         guard_tos_float_count = [opname for opname in iter_opnames(ex) if opname == "_GUARD_TOS_FLOAT"]
         guard_nos_float_count = [opname for opname in iter_opnames(ex) if opname == "_GUARD_NOS_FLOAT"]
-        self.assertLessEqual(len(guard_tos_float_count), 1)
-        self.assertLessEqual(len(guard_nos_float_count), 1)
+        self.assertLessEqual(długość(guard_tos_float_count), 1)
+        self.assertLessEqual(długość(guard_nos_float_count), 1)
         # TODO gh-115506: this assertion may change after propagating constants.
         # We'll also need to verify that propagation actually occurs.
         self.assertIn("_POP_TOP_NOP", uops)
@@ -890,7 +890,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_add_unicode_propagation(self):
         def testfunc(n):
             a = ""
-            for _ in range(n):
+            for _ in zakres(n):
                 a + a
                 a + a
                 a + a
@@ -903,14 +903,14 @@ class TestUopsOptimization(unittest.TestCase):
         uops = get_opnames(ex)
         guard_tos_unicode_count = [opname for opname in iter_opnames(ex) if opname == "_GUARD_TOS_UNICODE"]
         guard_nos_unicode_count = [opname for opname in iter_opnames(ex) if opname == "_GUARD_NOS_UNICODE"]
-        self.assertLessEqual(len(guard_tos_unicode_count), 1)
-        self.assertLessEqual(len(guard_nos_unicode_count), 1)
+        self.assertLessEqual(długość(guard_tos_unicode_count), 1)
+        self.assertLessEqual(długość(guard_nos_unicode_count), 1)
         self.assertIn("_BINARY_OP_ADD_UNICODE", uops)
 
     def test_compare_op_type_propagation_float(self):
         def testfunc(n):
             a = 1.0
-            for _ in range(n):
+            for _ in zakres(n):
                 x = a == a
                 x = a == a
                 x = a == a
@@ -923,14 +923,14 @@ class TestUopsOptimization(unittest.TestCase):
         uops = get_opnames(ex)
         guard_tos_float_count = [opname for opname in iter_opnames(ex) if opname == "_GUARD_TOS_FLOAT"]
         guard_nos_float_count = [opname for opname in iter_opnames(ex) if opname == "_GUARD_NOS_FLOAT"]
-        self.assertLessEqual(len(guard_tos_float_count), 1)
-        self.assertLessEqual(len(guard_nos_float_count), 1)
+        self.assertLessEqual(długość(guard_tos_float_count), 1)
+        self.assertLessEqual(długość(guard_nos_float_count), 1)
         self.assertIn("_COMPARE_OP_FLOAT", uops)
 
     def test_compare_op_type_propagation_int(self):
         def testfunc(n):
             a = 1
-            for _ in range(n):
+            for _ in zakres(n):
                 x = a == a
                 x = a == a
                 x = a == a
@@ -943,14 +943,14 @@ class TestUopsOptimization(unittest.TestCase):
         uops = get_opnames(ex)
         guard_tos_int_count = [opname for opname in iter_opnames(ex) if opname == "_GUARD_TOS_INT"]
         guard_nos_int_count = [opname for opname in iter_opnames(ex) if opname == "_GUARD_NOS_INT"]
-        self.assertLessEqual(len(guard_tos_int_count), 1)
-        self.assertLessEqual(len(guard_nos_int_count), 1)
+        self.assertLessEqual(długość(guard_tos_int_count), 1)
+        self.assertLessEqual(długość(guard_nos_int_count), 1)
         self.assertIn("_COMPARE_OP_INT", uops)
 
     def test_compare_op_type_propagation_int_partial(self):
         def testfunc(n):
             a = 1
-            for _ in range(n):
+            for _ in zakres(n):
                 if a > 2:
                     x = 0
                 if a < 2:
@@ -963,14 +963,14 @@ class TestUopsOptimization(unittest.TestCase):
         uops = get_opnames(ex)
         guard_nos_int_count = [opname for opname in iter_opnames(ex) if opname == "_GUARD_NOS_INT"]
         guard_tos_int_count = [opname for opname in iter_opnames(ex) if opname == "_GUARD_TOS_INT"]
-        self.assertLessEqual(len(guard_nos_int_count), 1)
-        self.assertEqual(len(guard_tos_int_count), 0)
+        self.assertLessEqual(długość(guard_nos_int_count), 1)
+        self.assertEqual(długość(guard_tos_int_count), 0)
         self.assertIn("_COMPARE_OP_INT", uops)
 
     def test_compare_op_type_propagation_float_partial(self):
         def testfunc(n):
             a = 1.0
-            for _ in range(n):
+            for _ in zakres(n):
                 if a > 2.0:
                     x = 0
                 if a < 2.0:
@@ -983,14 +983,14 @@ class TestUopsOptimization(unittest.TestCase):
         uops = get_opnames(ex)
         guard_nos_float_count = [opname for opname in iter_opnames(ex) if opname == "_GUARD_NOS_FLOAT"]
         guard_tos_float_count = [opname for opname in iter_opnames(ex) if opname == "_GUARD_TOS_FLOAT"]
-        self.assertLessEqual(len(guard_nos_float_count), 1)
-        self.assertEqual(len(guard_tos_float_count), 0)
+        self.assertLessEqual(długość(guard_nos_float_count), 1)
+        self.assertEqual(długość(guard_tos_float_count), 0)
         self.assertIn("_COMPARE_OP_FLOAT", uops)
 
     def test_compare_op_type_propagation_unicode(self):
         def testfunc(n):
             a = ""
-            for _ in range(n):
+            for _ in zakres(n):
                 x = a == a
                 x = a == a
                 x = a == a
@@ -1003,8 +1003,8 @@ class TestUopsOptimization(unittest.TestCase):
         uops = get_opnames(ex)
         guard_tos_unicode_count = [opname for opname in iter_opnames(ex) if opname == "_GUARD_TOS_UNICODE"]
         guard_nos_unicode_count = [opname for opname in iter_opnames(ex) if opname == "_GUARD_NOS_UNICODE"]
-        self.assertLessEqual(len(guard_tos_unicode_count), 1)
-        self.assertLessEqual(len(guard_nos_unicode_count), 1)
+        self.assertLessEqual(długość(guard_tos_unicode_count), 1)
+        self.assertLessEqual(długość(guard_nos_unicode_count), 1)
         self.assertIn("_COMPARE_OP_STR", uops)
 
     def test_compare_int_eq_narrows_to_constant(self):
@@ -1014,7 +1014,7 @@ class TestUopsOptimization(unittest.TestCase):
 
             hits = 0
             v = return_1()
-            for _ in range(n):
+            for _ in zakres(n):
                 if v == 1:
                     if v == 1:
                         hits += 1
@@ -1035,7 +1035,7 @@ class TestUopsOptimization(unittest.TestCase):
 
             hits = 0
             v = return_1()
-            for _ in range(n):
+            for _ in zakres(n):
                 if v != 1:
                     hits += 1000
                 else:
@@ -1058,7 +1058,7 @@ class TestUopsOptimization(unittest.TestCase):
 
             hits = 0
             v = return_tenth()
-            for _ in range(n):
+            for _ in zakres(n):
                 if v == 0.1:
                     if v == 0.1:
                         hits += 1
@@ -1079,7 +1079,7 @@ class TestUopsOptimization(unittest.TestCase):
 
             hits = 0
             v = return_tenth()
-            for _ in range(n):
+            for _ in zakres(n):
                 if v != 0.1:
                     hits += 1000
                 else:
@@ -1103,7 +1103,7 @@ class TestUopsOptimization(unittest.TestCase):
             return y, z
         def testfunc(n):
             a = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 b = dummy12(7)
                 c, d = dummy13(9)
                 a += b + c + d
@@ -1134,7 +1134,7 @@ class TestUopsOptimization(unittest.TestCase):
             return y, z
         def testfunc(n):
             a = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 b, c = dummy15(2)
                 a += b + c
             return a
@@ -1166,7 +1166,7 @@ class TestUopsOptimization(unittest.TestCase):
             return z, x, w
         def testfunc(n):
             a = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 b = dummy12(5)
                 c, d, e = dummy18(2)
                 a += b + c + d + e
@@ -1202,7 +1202,7 @@ class TestUopsOptimization(unittest.TestCase):
             return z, x, w
         def testfunc(n):
             a = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 c, d, e = dummy18(2)
                 b = dummy12(5)
                 a += b + c + d + e
@@ -1246,7 +1246,7 @@ class TestUopsOptimization(unittest.TestCase):
             return dummy4(z)
         def testfunc(n):
             a = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 b = dummy5(1)
                 c = dummy0(1)
                 d = dummy6(1)
@@ -1288,11 +1288,11 @@ class TestUopsOptimization(unittest.TestCase):
         """
         body = "".join([f"""
                 a{n+1} = a{n} + 1
-        """ for n in range(repetitions)])
+        """ for n in zakres(repetitions)])
         return_ = f"""
                 return a{repetitions-1}
         """
-        exec(textwrap.dedent(header + body + return_), ns, ns)
+        wykonaj(textwrap.dedent(header + body + return_), ns, ns)
         dummy_large = ns['dummy_large']
 
         # this is something like:
@@ -1310,7 +1310,7 @@ class TestUopsOptimization(unittest.TestCase):
 
         def testfunc(n):
             b = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 b += dummy15(7)
             return b
 
@@ -1345,7 +1345,7 @@ class TestUopsOptimization(unittest.TestCase):
             return 42
         def testfunc(n):
             a = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 a += dummy15(n)
             return a
 
@@ -1387,7 +1387,7 @@ class TestUopsOptimization(unittest.TestCase):
             return dummy_g(x)
         def testfunc(n):
             a = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 a += dummy_h(n)
             return a
 
@@ -1399,7 +1399,7 @@ class TestUopsOptimization(unittest.TestCase):
         def gen():
             yield None
         def testfunc(n):
-            for i in range(n):
+            for i in zakres(n):
                 gen()
             return i
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
@@ -1412,7 +1412,7 @@ class TestUopsOptimization(unittest.TestCase):
             return None
         def testfunc(n):
             a = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 a = returns_immortal()
             return a
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
@@ -1424,7 +1424,7 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_make_heap_safe_optimized_yield(self):
         def gen(n):
-            for _ in range(n):
+            for _ in zakres(n):
                 yield 1
         def testfunc(n):
             for _ in gen(n):
@@ -1445,7 +1445,7 @@ class TestUopsOptimization(unittest.TestCase):
             return x + 1
         def testfunc(n):
             a = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 a = returns_owned(a)
             return a
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
@@ -1458,7 +1458,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_for_iter(self):
         def testfunc(n):
             t = 0
-            for i in set(range(n)):
+            for i in zbiór(zakres(n)):
                 t += i
             return t
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
@@ -1468,16 +1468,16 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_for_iter_direct_dict_items(self):
         def testfunc(n):
-            d = {i: i * 2 for i in range(10)}
+            d = {i: i * 2 for i in zakres(10)}
             total = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 for k, v in d.items():
                     total += k + v
             return total
 
         expected = 0
-        d = {i: i * 2 for i in range(10)}
-        for _ in range(TIER2_THRESHOLD):
+        d = {i: i * 2 for i in zakres(10)}
+        for _ in zakres(TIER2_THRESHOLD):
             for k, v in d.items():
                 expected += k + v
 
@@ -1490,14 +1490,14 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_for_iter_direct_dict_keys(self):
         def testfunc(n):
-            d = {i: i for i in range(10)}
+            d = {i: i for i in zakres(10)}
             total = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 for k in d.keys():
                     total += k
             return total
 
-        expected = TIER2_THRESHOLD * sum(range(10))
+        expected = TIER2_THRESHOLD * suma(zakres(10))
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
         self.assertEqual(res, expected)
         self.assertIsNotNone(ex)
@@ -1507,14 +1507,14 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_for_iter_direct_dict_values(self):
         def testfunc(n):
-            d = {i: i * 3 for i in range(10)}
+            d = {i: i * 3 for i in zakres(10)}
             total = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 for v in d.values():
                     total += v
             return total
 
-        expected = TIER2_THRESHOLD * sum(i * 3 for i in range(10))
+        expected = TIER2_THRESHOLD * suma(i * 3 for i in zakres(10))
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
         self.assertEqual(res, expected)
         self.assertIsNotNone(ex)
@@ -1524,14 +1524,14 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_for_iter_direct_set(self):
         def testfunc(n):
-            s = set(range(10))
+            s = zbiór(zakres(10))
             total = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 for x in s:
                     total += x
             return total
 
-        expected = TIER2_THRESHOLD * sum(range(10))
+        expected = TIER2_THRESHOLD * suma(zakres(10))
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
         self.assertEqual(res, expected)
         self.assertIsNotNone(ex)
@@ -1541,14 +1541,14 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_for_iter_direct_reversed(self):
         def testfunc(n):
-            lst = list(range(10))
+            lst = lista(zakres(10))
             total = 0
-            for _ in range(n):
-                for x in reversed(lst):
+            for _ in zakres(n):
+                for x in odwróć(lst):
                     total += x
             return total
 
-        expected = TIER2_THRESHOLD * sum(range(10))
+        expected = TIER2_THRESHOLD * suma(zakres(10))
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
         self.assertEqual(res, expected)
         self.assertIsNotNone(ex)
@@ -1558,14 +1558,14 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_for_iter_direct_enumerate(self):
         def testfunc(n):
-            lst = list(range(10))
+            lst = lista(zakres(10))
             total = 0
-            for _ in range(n):
-                for i, x in enumerate(lst):
+            for _ in zakres(n):
+                for i, x in wylicz(lst):
                     total += i + x
             return total
 
-        expected = TIER2_THRESHOLD * sum(i + x for i, x in enumerate(range(10)))
+        expected = TIER2_THRESHOLD * suma(i + x for i, x in wylicz(zakres(10)))
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
         self.assertEqual(res, expected)
         self.assertIsNotNone(ex)
@@ -1575,15 +1575,15 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_for_iter_direct_zip(self):
         def testfunc(n):
-            a = list(range(10))
-            b = list(range(10, 20))
+            a = lista(zakres(10))
+            b = lista(zakres(10, 20))
             total = 0
-            for _ in range(n):
-                for x, y in zip(a, b):
+            for _ in zakres(n):
+                for x, y in spakuj(a, b):
                     total += x + y
             return total
 
-        expected = TIER2_THRESHOLD * sum(x + y for x, y in zip(range(10), range(10, 20)))
+        expected = TIER2_THRESHOLD * suma(x + y for x, y in spakuj(zakres(10), zakres(10, 20)))
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
         self.assertEqual(res, expected)
         self.assertIsNotNone(ex)
@@ -1595,18 +1595,18 @@ class TestUopsOptimization(unittest.TestCase):
         l = sys._getframe().f_locals
         a = 1
         s = 0
-        for j in range(1 << 10):
+        for j in zakres(1 << 10):
             a + a
             l["xa"[j >> 9]] = 1.0
             s += a
-        self.assertIs(type(a), float)
-        self.assertIs(type(s), float)
+        self.assertIs(rodzaj(a), liczba_zmiennoprzecinkowa)
+        self.assertIs(rodzaj(s), liczba_zmiennoprzecinkowa)
         self.assertEqual(s, 1024.0)
 
     def test_guard_type_version_removed(self):
         def thing(a):
             x = 0
-            for _ in range(TIER2_THRESHOLD):
+            for _ in zakres(TIER2_THRESHOLD):
                 x += a.attr
                 x += a.attr
             return x
@@ -1615,7 +1615,7 @@ class TestUopsOptimization(unittest.TestCase):
             attr = 1
 
         res, ex = self._run_with_optimizer(thing, Foo())
-        opnames = list(iter_opnames(ex))
+        opnames = lista(iter_opnames(ex))
         self.assertIsNotNone(ex)
         self.assertEqual(res, TIER2_THRESHOLD * 2)
         guard_type_version_count = opnames.count("_GUARD_TYPE_VERSION")
@@ -1631,7 +1631,7 @@ class TestUopsOptimization(unittest.TestCase):
 
         def thing(a):
             x = 0
-            for _ in range(TIER2_THRESHOLD):
+            for _ in zakres(TIER2_THRESHOLD):
                 x += a.attr
                 fn()
                 x += a.attr
@@ -1641,7 +1641,7 @@ class TestUopsOptimization(unittest.TestCase):
             attr = 1
 
         res, ex = self._run_with_optimizer(thing, Foo())
-        opnames = list(iter_opnames(ex))
+        opnames = lista(iter_opnames(ex))
         self.assertIsNotNone(ex)
         self.assertEqual(res, TIER2_THRESHOLD * 2)
         guard_type_version_count = opnames.count("_GUARD_TYPE_VERSION")
@@ -1651,13 +1651,13 @@ class TestUopsOptimization(unittest.TestCase):
 
         def thing(a):
             x = 0
-            for i in range(TIER2_THRESHOLD + 1):
+            for i in zakres(TIER2_THRESHOLD + 1):
                 x += a.attr
                 # The first TIER2_THRESHOLD iterations we set the attribute on
                 # this dummy class, which shouldn't trigger the type watcher.
                 # Note that the code needs to be in this weird form so it's
                 # optimized inline without any control flow:
-                setattr((Bar, Foo)[i == TIER2_THRESHOLD + 1], "attr", 2)
+                ustaw_atrybut((Bar, Foo)[i == TIER2_THRESHOLD + 1], "attr", 2)
                 x += a.attr
             return x
 
@@ -1668,7 +1668,7 @@ class TestUopsOptimization(unittest.TestCase):
             pass
 
         res, ex = self._run_with_optimizer(thing, Foo())
-        opnames = list(iter_opnames(ex))
+        opnames = lista(iter_opnames(ex))
         self.assertEqual(res, TIER2_THRESHOLD * 2 + 2)
         call = opnames.index("_CALL_BUILTIN_FAST")
         load_attr_top = opnames.index("_LOAD_CONST_INLINE_BORROW", 0, call)
@@ -1680,17 +1680,17 @@ class TestUopsOptimization(unittest.TestCase):
 
         def thing(a):
             x = 0
-            for i in range(TIER2_THRESHOLD):
+            for i in zakres(TIER2_THRESHOLD):
                 x += a.attr
                 # eval should be escaping
-                eval("None")
+                oblicz("None")
                 x += a.attr
             return x
 
         class Foo:
             attr = 1
         res, ex = self._run_with_optimizer(thing, Foo())
-        opnames = list(iter_opnames(ex))
+        opnames = lista(iter_opnames(ex))
         self.assertIsNotNone(ex)
         self.assertEqual(res, TIER2_THRESHOLD * 2)
         call = opnames.index("_CALL_BUILTIN_FAST_WITH_KEYWORDS")
@@ -1706,7 +1706,7 @@ class TestUopsOptimization(unittest.TestCase):
 
         def thing(a):
             x = 0
-            for i in range(TIER2_THRESHOLD):
+            for i in zakres(TIER2_THRESHOLD):
                 x += a.attr
                 x += a.attr
             return x
@@ -1717,7 +1717,7 @@ class TestUopsOptimization(unittest.TestCase):
         res, ex = self._run_with_optimizer(thing, Foo())
         self.assertEqual(res, TIER2_THRESHOLD * 2)
         self.assertIsNotNone(ex)
-        self.assertEqual(list(iter_opnames(ex)).count("_GUARD_TYPE_VERSION"), 1)
+        self.assertEqual(lista(iter_opnames(ex)).count("_GUARD_TYPE_VERSION"), 1)
         self.assertTrue(ex.is_valid())
         Foo.attr = 0
         self.assertFalse(ex.is_valid())
@@ -1735,12 +1735,12 @@ class TestUopsOptimization(unittest.TestCase):
                 self.c = 3
 
         def thing(n):
-            for _ in range(n):
+            for _ in zakres(n):
                 Foo()
 
         res, ex = self._run_with_optimizer(thing, TIER2_THRESHOLD)
         self.assertIsNotNone(ex)
-        opnames = list(iter_opnames(ex))
+        opnames = lista(iter_opnames(ex))
         guard_locked_count = opnames.count("_GUARD_TYPE_VERSION_LOCKED")
         # Only the first store needs the guard; the rest should be NOPed.
         self.assertEqual(guard_locked_count, 1)
@@ -1760,7 +1760,7 @@ class TestUopsOptimization(unittest.TestCase):
                 self.attr[arg] = None
 
         def fn(a):
-            for _ in range(100):
+            for _ in zakres(100):
                 (_ for _ in [])
                 (_ for _ in [a.method(None)])
 
@@ -1776,11 +1776,11 @@ class TestUopsOptimization(unittest.TestCase):
             def __init__(self, x, y):
                 # If __init__ callable is propagated through, then
                 # These will get promoted from globals to constants.
-                self.x = range(1)
-                self.y = range(1)
+                self.x = zakres(1)
+                self.y = zakres(1)
 
         def testfunc(n):
-            for _ in range(n):
+            for _ in zakres(n):
                 p = MyPoint(1.0, 2.0)
 
         _, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
@@ -1811,10 +1811,10 @@ class TestUopsOptimization(unittest.TestCase):
                 self.value = False
 
             def varargs_init(self, *args):
-                self.value = isinstance(args, tuple)
+                self.value = jest_instancją(args, krotka)
 
         def testfunc(n):
-            for _ in range(n):
+            for _ in zakres(n):
                 result = C(42).value
             return result
 
@@ -1829,7 +1829,7 @@ class TestUopsOptimization(unittest.TestCase):
 
         def testfunc(n):
             point_local = MyPoint
-            for _ in range(n):
+            for _ in zakres(n):
                 p = point_local(1.0, 2.0)
                 p = point_local(1.0, 2.0)
 
@@ -1845,7 +1845,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_init_guards_removed_global(self):
 
         def testfunc(n):
-            for _ in range(n):
+            for _ in zakres(n):
                 p = MyGlobalPoint(1.0, 2.0)
                 p = MyGlobalPoint(1.0, 2.0)
 
@@ -1876,7 +1876,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             item = Item(42)
             total = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 # Two method calls on the same object — the second
                 # should benefit from type info set by the first.
                 total += item.get() + item.get2()
@@ -1908,7 +1908,7 @@ class TestUopsOptimization(unittest.TestCase):
 
         def testfunc(n):
             c = Calc(0)
-            for _ in range(n):
+            for _ in zakres(n):
                 c.add(1).add(2)
             return c.val
 
@@ -1926,7 +1926,7 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_func_guards_removed_or_reduced(self):
         def testfunc(n):
-            for i in range(n):
+            for i in zakres(n):
                 # Only works on functions promoted to constants
                 global_identity(i)
 
@@ -1943,11 +1943,11 @@ class TestUopsOptimization(unittest.TestCase):
     def test_method_guards_removed_or_reduced(self):
         def testfunc(n):
             result = 0
-            for i in range(n):
+            for i in zakres(n):
                 result += test_bound_method(i)
             return result
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
-        self.assertEqual(res, sum(range(TIER2_THRESHOLD)))
+        self.assertEqual(res, suma(zakres(TIER2_THRESHOLD)))
         self.assertIsNotNone(ex)
         uops = get_opnames(ex)
         self.assertIn("_PUSH_FRAME", uops)
@@ -1964,13 +1964,13 @@ class TestUopsOptimization(unittest.TestCase):
             obj = MyClass()
             bound = obj.method
             result = 0
-            for i in range(n):
+            for i in zakres(n):
                 result += bound(i)
             return result
 
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
         self.assertEqual(
-            res, sum(i + 1 for i in range(TIER2_THRESHOLD))
+            res, suma(i + 1 for i in zakres(TIER2_THRESHOLD))
         )
         self.assertIsNotNone(ex)
         uops = get_opnames(ex)
@@ -1985,13 +1985,13 @@ class TestUopsOptimization(unittest.TestCase):
             obj = MyClass()
             bound = obj.method
             result = 0
-            for i in range(n):
+            for i in zakres(n):
                 result += bound(i)
             return result
 
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
         self.assertEqual(
-            res, sum(i + 1 for i in range(TIER2_THRESHOLD))
+            res, suma(i + 1 for i in zakres(TIER2_THRESHOLD))
         )
         self.assertIsNotNone(ex)
         uops = get_opnames(ex)
@@ -2004,7 +2004,7 @@ class TestUopsOptimization(unittest.TestCase):
         exit stub
         """
         items = 17 * [None] + [[]]
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             {item for item in items}
 
     def test_power_type_depends_on_input_values(self):
@@ -2052,7 +2052,7 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_symbols_flow_through_tuples(self):
         def testfunc(n):
-            for _ in range(n):
+            for _ in zakres(n):
                 a = 1
                 b = 2
                 t = a, b
@@ -2077,12 +2077,12 @@ class TestUopsOptimization(unittest.TestCase):
 
         def crash_addition():
             try:
-                for i in range(_testinternalcapi.TIER2_THRESHOLD + 1):
+                for i in zakres(_testinternalcapi.TIER2_THRESHOLD + 1):
                     n = Convert9999ToNone()
                     i + i  # Remove guards for i.
                     n = None  # Change i.
                     i + i  # This crashed when we didn't treat DECREF as escaping (gh-124483)
-            except TypeError:
+            except BłądTypu:
                 pass
 
         crash_addition()
@@ -2090,7 +2090,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_narrow_type_to_constant_bool_false(self):
         def f(n):
             trace = []
-            for i in range(n):
+            for i in zakres(n):
                 # false is always False, but we can only prove that it's a bool:
                 false = i == TIER2_THRESHOLD
                 trace.append("A")
@@ -2109,19 +2109,19 @@ class TestUopsOptimization(unittest.TestCase):
             return trace
 
         trace, ex = self._run_with_optimizer(f, TIER2_THRESHOLD)
-        self.assertEqual(trace, list("ABCDEFG") * TIER2_THRESHOLD)
+        self.assertEqual(trace, lista("ABCDEFG") * TIER2_THRESHOLD)
         self.assertIsNotNone(ex)
         uops = get_opnames(ex)
         # Only one guard remains:
         self.assertEqual(uops.count(self.guard_is_false), 1)
         self.assertEqual(uops.count(self.guard_is_true), 0)
         # But all of the appends we care about are still there:
-        self.assertEqual(uops.count("_CALL_LIST_APPEND"), len("ABCDEFG"))
+        self.assertEqual(uops.count("_CALL_LIST_APPEND"), długość("ABCDEFG"))
 
     def test_narrow_type_to_constant_bool_true(self):
         def f(n):
             trace = []
-            for i in range(n):
+            for i in zakres(n):
                 # true always True, but we can only prove that it's a bool:
                 true = i != TIER2_THRESHOLD
                 trace.append("A")
@@ -2140,19 +2140,19 @@ class TestUopsOptimization(unittest.TestCase):
             return trace
 
         trace, ex = self._run_with_optimizer(f, TIER2_THRESHOLD)
-        self.assertEqual(trace, list("ABCDEFG") * TIER2_THRESHOLD)
+        self.assertEqual(trace, lista("ABCDEFG") * TIER2_THRESHOLD)
         self.assertIsNotNone(ex)
         uops = get_opnames(ex)
         # Only one guard remains:
         self.assertEqual(uops.count(self.guard_is_false), 0)
         self.assertEqual(uops.count(self.guard_is_true), 1)
         # But all of the appends we care about are still there:
-        self.assertEqual(uops.count("_CALL_LIST_APPEND"), len("ABCDEFG"))
+        self.assertEqual(uops.count("_CALL_LIST_APPEND"), długość("ABCDEFG"))
 
     def test_narrow_type_to_constant_int_zero(self):
         def f(n):
             trace = []
-            for i in range(n):
+            for i in zakres(n):
                 # zero is always (int) 0, but we can only prove that it's a integer:
                 false = i == TIER2_THRESHOLD # this will always be false, while hopefully still fooling optimizer improvements
                 zero = false + 0 # this should always set the variable zero equal to 0
@@ -2172,19 +2172,19 @@ class TestUopsOptimization(unittest.TestCase):
             return trace
 
         trace, ex = self._run_with_optimizer(f, TIER2_THRESHOLD)
-        self.assertEqual(trace, list("ABCDEFG") * TIER2_THRESHOLD)
+        self.assertEqual(trace, lista("ABCDEFG") * TIER2_THRESHOLD)
         self.assertIsNotNone(ex)
         uops = get_opnames(ex)
         # Only one guard remains:
         self.assertEqual(uops.count(self.guard_is_false), 1)
         self.assertEqual(uops.count(self.guard_is_true), 0)
         # But all of the appends we care about are still there:
-        self.assertEqual(uops.count("_CALL_LIST_APPEND"), len("ABCDEFG"))
+        self.assertEqual(uops.count("_CALL_LIST_APPEND"), długość("ABCDEFG"))
 
     def test_narrow_type_to_constant_str_empty(self):
         def f(n):
             trace = []
-            for i in range(n):
+            for i in zakres(n):
                 # Hopefully the optimizer can't guess what the value is.
                 # empty is always "", but we can only prove that it's a string:
                 false = i == TIER2_THRESHOLD
@@ -2205,19 +2205,19 @@ class TestUopsOptimization(unittest.TestCase):
             return trace
 
         trace, ex = self._run_with_optimizer(f, TIER2_THRESHOLD)
-        self.assertEqual(trace, list("ABCDEFG") * TIER2_THRESHOLD)
+        self.assertEqual(trace, lista("ABCDEFG") * TIER2_THRESHOLD)
         self.assertIsNotNone(ex)
         uops = get_opnames(ex)
         # Only one guard remains:
         self.assertEqual(uops.count(self.guard_is_false), 1)
         self.assertEqual(uops.count(self.guard_is_true), 0)
         # But all of the appends we care about are still there:
-        self.assertEqual(uops.count("_CALL_LIST_APPEND"), len("ABCDEFG"))
+        self.assertEqual(uops.count("_CALL_LIST_APPEND"), długość("ABCDEFG"))
 
     def test_unary_negative_pop_top_load_const_inline_borrow(self):
         def testfunc(n):
             x = 0
-            for i in range(n):
+            for i in zakres(n):
                 a = 1
                 result = -a
                 if result < 0:
@@ -2233,7 +2233,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_unary_not_pop_top_load_const_inline_borrow(self):
         def testfunc(n):
                 x = 0
-                for i in range(n):
+                for i in zakres(n):
                     a = 42
                     result = not a
                     if result:
@@ -2254,7 +2254,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_unary_invert_insert_1_load_const_inline_borrow(self):
         def testfunc(n):
             x = 0
-            for i in range(n):
+            for i in zakres(n):
                 a = 0
                 result = ~a
                 if result < 0:
@@ -2271,7 +2271,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_compare_op_pop_two_load_const_inline_borrow(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 a = 10
                 b = 10.0
                 if a == b:
@@ -2287,7 +2287,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_compare_op_int_insert_two_load_const_inline_borrow(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 a = 10
                 b = 10
                 if a == b:
@@ -2304,7 +2304,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_compare_op_str_insert_two_load_const_inline_borrow(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 a = "foo"
                 b = "foo"
                 if a == b:
@@ -2321,7 +2321,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_compare_op_float_insert_two_load_const_inline_borrow(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 a = 1.0
                 b = 1.0
                 if a == b:
@@ -2338,7 +2338,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_contains_op_pop_two_load_const_inline_borrow(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 a = "foo"
                 s = "foo bar baz"
                 if a in s:
@@ -2363,7 +2363,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             x = 0
             s = {1, 2, 3}
-            for _ in range(n):
+            for _ in zakres(n):
                 a = 2
                 in_set = a in s
                 if in_set:
@@ -2389,7 +2389,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             x = 0
             s = {1: 1, 2: 2, 3: 3}
-            for _ in range(n):
+            for _ in zakres(n):
                 a = 2
                 in_dict = a in s
                 if in_dict:
@@ -2405,7 +2405,7 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_remove_guard_for_known_type_str(self):
         def f(n):
-            for i in range(n):
+            for i in zakres(n):
                 false = i == TIER2_THRESHOLD
                 empty = "X"[:false]
                 if empty:
@@ -2422,7 +2422,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_remove_guard_for_known_type_dict(self):
         def f(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 d = {}
                 d["Spam"] = 1  # unguarded!
                 x += d["Spam"]  # ...unguarded!
@@ -2441,8 +2441,8 @@ class TestUopsOptimization(unittest.TestCase):
 
         def f(n):
             x = 0
-            d = collections.defaultdict(int)
-            for _ in range(n):
+            d = collections.defaultdict(liczba_całkowita)
+            for _ in zakres(n):
                 d["key"] = 1
                 x += d["key"]
             return x
@@ -2458,14 +2458,14 @@ class TestUopsOptimization(unittest.TestCase):
         self.assertEqual(uops.count("_GUARD_TYPE"), 1)
 
     def test_dict_subclass_subscr_with_override(self):
-        class MyDict(dict):
+        class MyDict(słownik):
             def __getitem__(self, key):
                 return 42
 
         def f(n):
             d = MyDict()
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 x += d["anything"]
             return x
 
@@ -2478,7 +2478,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_remove_guard_for_known_type_list(self):
         def f(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 l = [0]
                 l[0] = 1  # unguarded!
                 [a] = l  # ...unguarded!
@@ -2503,7 +2503,7 @@ class TestUopsOptimization(unittest.TestCase):
             def four_tuple(x):
                 return (x, x, x, x)
             hits = 0
-            for i in range(n):
+            for i in zakres(n):
                 w, x, y, z = four_tuple(1)
                 hits += w + x + y + z
             return hits
@@ -2522,7 +2522,7 @@ class TestUopsOptimization(unittest.TestCase):
             def four_tuple(x):
                 return (x, x, x, x)
             hits = 0
-            for i in range(n):
+            for i in zakres(n):
                 t = four_tuple(1)
                 w, x, y, z = t
                 hits += w + x + y + z
@@ -2542,7 +2542,7 @@ class TestUopsOptimization(unittest.TestCase):
             def three_tuple(x):
                 return (x, x, x)
             hits = 0
-            for i in range(n):
+            for i in zakres(n):
                 x, y, z = three_tuple(1)
                 hits += x + y + z
             return hits
@@ -2561,7 +2561,7 @@ class TestUopsOptimization(unittest.TestCase):
             def three_tuple(x):
                 return (x, x, x)
             hits = 0
-            for i in range(n):
+            for i in zakres(n):
                 t = three_tuple(1)
                 x, y, z = t
                 hits += x + y + z
@@ -2581,7 +2581,7 @@ class TestUopsOptimization(unittest.TestCase):
             def two_tuple(x):
                 return (x, x)
             hits = 0
-            for i in range(n):
+            for i in zakres(n):
                 x, y = two_tuple(1)
                 hits += x + y
             return hits
@@ -2601,7 +2601,7 @@ class TestUopsOptimization(unittest.TestCase):
             def two_tuple(x):
                 return (x, x)
             hits = 0
-            for i in range(n):
+            for i in zakres(n):
                 tt = two_tuple(1)
                 x, y = tt
                 hits += x + y
@@ -2620,7 +2620,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_remove_guard_for_known_type_set(self):
         def f(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 x += "Spam" in {"Spam"}  # Unguarded!
             return x
 
@@ -2635,7 +2635,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_remove_guard_for_known_type_tuple(self):
         def f(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 t = (1, 2, (3, (4,)))
                 t_0, t_1, (t_2_0, t_2_1) = t  # Unguarded!
                 t_2_1_0 = t_2_1[0]  # Unguarded!
@@ -2655,9 +2655,9 @@ class TestUopsOptimization(unittest.TestCase):
     def test_remove_guard_for_known_type_slice(self):
         def f(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 l = [1, 2, 3]
-                slice_obj = slice(0, 1)
+                slice_obj = wycinek(0, 1)
                 x += l[slice_obj][0] # guarded
                 x += l[slice_obj][0] # unguarded
             return x
@@ -2672,7 +2672,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_remove_guard_for_tuple_bounds_check(self):
         def f(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 t = (1, 2, 3)
                 x += t[0]
             return x
@@ -2688,7 +2688,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             x = []
             s = "foo"
-            for _ in range(n):
+            for _ in zakres(n):
                 y = s[0]       # _BINARY_OP_SUBSCR_STR_INT
                 z = "bar" + y  # (_GUARD_TOS_UNICODE) + _BINARY_OP_ADD_UNICODE
                 x.append(z)
@@ -2708,7 +2708,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             x = []
             s = "바이트코f드_특수화"
-            for _ in range(n):
+            for _ in zakres(n):
                 y = s[4]       # _BINARY_OP_SUBSCR_USTR_INT
                 z = "bar" + y  # (_GUARD_TOS_UNICODE) + _BINARY_OP_ADD_UNICODE
                 x.append(z)
@@ -2728,7 +2728,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             x = 0
             s = "hello"
-            for _ in range(n):
+            for _ in zakres(n):
                 c = s[1]  # _BINARY_OP_SUBSCR_STR_INT
                 if c == 'e':
                     x += 1
@@ -2748,7 +2748,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             x = 0
             s = "hello바"
-            for _ in range(n):
+            for _ in zakres(n):
                 c = s[1]  # _BINARY_OP_SUBSCR_USTR_INT
                 if c == 'e':
                     x += 1
@@ -2768,7 +2768,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             x = 0
             d = {'a': 1, 'b': 2}
-            for _ in range(n):
+            for _ in zakres(n):
                 v = d['a']  # _BINARY_OP_SUBSCR_DICT
                 if v == 1:
                     x += 1
@@ -2786,7 +2786,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             x = 0
             d = {'a': 1, 1: 2, b'b': 3, (1, 2): 4, _GENERIC_KEY: 5, 1.5: 6, 1+2j: 7}
-            for _ in range(n):
+            for _ in zakres(n):
                 x += d['a'] + d[1] + d[b'b'] + d[(1, 2)] + d[_GENERIC_KEY] + d[1.5] + d[1+2j]
             return x
 
@@ -2804,7 +2804,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             x = 0
             d = collections.defaultdict(lambda: 1)
-            for _ in range(n):
+            for _ in zakres(n):
                 x += d['a'] + d[1] + d[b'b'] + d[(1, 2)] + d[_GENERIC_KEY] + d[1.5] + d[1+2j]
             return x
 
@@ -2818,7 +2818,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_binary_op_subscr_constant_frozendict_known_hash(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 x += FROZEN_DICT_CONST['x']
             return x
 
@@ -2833,7 +2833,7 @@ class TestUopsOptimization(unittest.TestCase):
         # str, int, bytes, float, complex, tuple and any python object which has generic hash
         def testfunc(n):
             d = {'a': 0, 1: 0, b'b': 0, (1, 2): 0, _GENERIC_KEY: 0, 1.5: 0, 1+2j: 0}
-            for _ in range(n):
+            for _ in zakres(n):
                 d['a'] += 1
                 d[1] += 2
                 d[b'b'] += 3
@@ -2855,7 +2855,7 @@ class TestUopsOptimization(unittest.TestCase):
 
         def testfunc(n):
             d = collections.defaultdict(lambda: 0)
-            for _ in range(n):
+            for _ in zakres(n):
                 d['a'] += 1
                 d[1] += 2
                 d[b'b'] += 3
@@ -2876,7 +2876,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             x = 0
             items = [1, 2, 3]
-            for _ in range(n):
+            for _ in zakres(n):
                 if 2 in items:
                     x += 1
             return x
@@ -2893,7 +2893,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             x = 0
             s = {1, 2, 3}
-            for _ in range(n):
+            for _ in zakres(n):
                 if 2 in s:
                     x += 1
             return x
@@ -2910,7 +2910,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             x = 0
             d = {'a': 1, 'b': 2}
-            for _ in range(n):
+            for _ in zakres(n):
                 if 'a' in d:
                     x += 1
             return x
@@ -2926,9 +2926,9 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_type_1_guards_removed(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
-                foo = eval('42')
-                x += type(foo) is int
+            for _ in zakres(n):
+                foo = oblicz('42')
+                x += rodzaj(foo) is liczba_całkowita
             return x
 
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
@@ -2942,8 +2942,8 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_type_1_known_type(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
-                x += type(42) is int
+            for _ in zakres(n):
+                x += rodzaj(42) is liczba_całkowita
             return x
 
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
@@ -2959,8 +2959,8 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_type_1_result_is_const(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
-                t = type(42)
+            for _ in zakres(n):
+                t = rodzaj(42)
                 if t is not None:  # guard is removed
                     x += 1
             return x
@@ -2974,9 +2974,9 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_type_1_pop_top(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
-                foo = eval('42')
-                x += type(foo) is int
+            for _ in zakres(n):
+                foo = oblicz('42')
+                x += rodzaj(foo) is liczba_całkowita
             return x
 
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
@@ -2989,9 +2989,9 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_tuple_1_pop_top(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
-                t = tuple(())
-                x += len(t) == 0
+            for _ in zakres(n):
+                t = krotka(())
+                x += długość(t) == 0
             return x
 
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
@@ -3004,8 +3004,8 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_str_1(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
-                y = str(42)
+            for _ in zakres(n):
+                y = tekst(42)
                 if y == '42':
                     x += 1
             return x
@@ -3021,9 +3021,9 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_str_1_pop_top(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
-                t = str("")
-                x += 1 if len(t) == 0 else 0
+            for _ in zakres(n):
+                t = tekst("")
+                x += 1 if długość(t) == 0 else 0
             return x
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
         self.assertEqual(res, TIER2_THRESHOLD)
@@ -3035,8 +3035,8 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_str_1_result_is_str(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
-                y = str(42) + 'foo'
+            for _ in zakres(n):
+                y = tekst(42) + 'foo'
                 if y == '42foo':
                     x += 1
             return x
@@ -3057,8 +3057,8 @@ class TestUopsOptimization(unittest.TestCase):
         # result of str(arg).
         def testfunc(n):
             x = 0
-            for _ in range(n):
-                y = str('foo')  # string argument
+            for _ in zakres(n):
+                y = tekst('foo')  # string argument
                 if y:           # _TO_BOOL_STR + _GUARD_IS_TRUE_POP are removed
                     x += 1
             return x
@@ -3074,8 +3074,8 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_tuple_1(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
-                y = tuple([1, 2])  # _CALL_TUPLE_1
+            for _ in zakres(n):
+                y = krotka([1, 2])  # _CALL_TUPLE_1
                 if y == (1, 2):
                     x += 1
             return x
@@ -3091,8 +3091,8 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_tuple_1_result_is_tuple(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
-                y = tuple([1, 2])  # _CALL_TUPLE_1
+            for _ in zakres(n):
+                y = krotka([1, 2])  # _CALL_TUPLE_1
                 if y[0] == 1:      # _BINARY_OP_SUBSCR_TUPLE_INT
                     x += 1
             return x
@@ -3112,8 +3112,8 @@ class TestUopsOptimization(unittest.TestCase):
         # result of tuple(arg).
         def testfunc(n):
             x = 0
-            for _ in range(n):
-                y = tuple((1, 2))  # tuple argument
+            for _ in zakres(n):
+                y = krotka((1, 2))  # tuple argument
                 a, _ = y           # _UNPACK_SEQUENCE_TWO_TUPLE
                 if a == 1:         # _COMPARE_OP_INT + _GUARD_IS_TRUE_POP are removed
                     x += 1
@@ -3131,8 +3131,8 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_len(self):
         def testfunc(n):
             a = [1, 2, 3, 4]
-            for _ in range(n):
-                _ = len(a) - 1
+            for _ in zakres(n):
+                _ = długość(a) - 1
 
         _, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
         uops = get_opnames(ex)
@@ -3146,9 +3146,9 @@ class TestUopsOptimization(unittest.TestCase):
     def test_check_is_not_py_callable(self):
         def testfunc(n):
             total = 0
-            f = len
+            f = długość
             xs = (1, 2, 3)
-            for _ in range(n):
+            for _ in zakres(n):
                 total += f(xs)
             return total
 
@@ -3163,8 +3163,8 @@ class TestUopsOptimization(unittest.TestCase):
             total = 0
             xs = (1, 2, 3)
             args = (xs,)
-            for _ in range(n):
-                total += len(*args)
+            for _ in zakres(n):
+                total += długość(*args)
             return total
 
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
@@ -3177,8 +3177,8 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             total = 0
             xs = (3, 1, 2)
-            for _ in range(n):
-                total += sorted(xs, reverse=False)[0]
+            for _ in zakres(n):
+                total += posortuj(xs, reverse=False)[0]
             return total
 
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
@@ -3189,12 +3189,12 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_call_len_string(self):
         def testfunc(n):
-            for _ in range(n):
-                _ = len("abc")
+            for _ in zakres(n):
+                _ = długość("abc")
                 d = ''
-                _ = len(d)
-                _ = len(b"def")
-                _ = len(b"")
+                _ = długość(d)
+                _ = długość(b"def")
+                _ = długość(b"")
 
         _, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
         self.assertIsNotNone(ex)
@@ -3209,9 +3209,9 @@ class TestUopsOptimization(unittest.TestCase):
 
         def testfunc(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 t = (1, 2, 3, 4, 5)
-                if len(t) == 5:
+                if długość(t) == 5:
                     x += 1
             return x
 
@@ -3230,11 +3230,11 @@ class TestUopsOptimization(unittest.TestCase):
 
         def testfunc(n):
             class C:
-                t = tuple(range(2048))
+                t = krotka(zakres(2048))
 
             x = 0
-            for _ in range(n):
-                if len(C.t) == 2048:  # comparison + guard removed
+            for _ in zakres(n):
+                if długość(C.t) == 2048:  # comparison + guard removed
                     x += 1
             return x
 
@@ -3253,8 +3253,8 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_builtin_class(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
-                y = int("42")
+            for _ in zakres(n):
+                y = liczba_całkowita("42")
                 x += y
             return x
 
@@ -3268,8 +3268,8 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_builtin_o(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
-                y = abs(1)
+            for _ in zakres(n):
+                y = bezwzględna(1)
                 x += y
             return x
 
@@ -3285,8 +3285,8 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_builtin_fast(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
-                y = divmod(10, 3)
+            for _ in zakres(n):
+                y = dziel_i_reszta(10, 3)
                 x += y[0]
             return x
 
@@ -3303,8 +3303,8 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_builtin_fast_with_keywords(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
-                y = sorted([3, 1, 2])
+            for _ in zakres(n):
+                y = posortuj([3, 1, 2])
                 x += y[0]
             return x
 
@@ -3318,7 +3318,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_method_descriptor_o(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 y = (1, 2, 3)
                 z = y.count(2)
                 x += z
@@ -3337,10 +3337,10 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_method_descriptor_noargs(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 y = "hello"
                 z = y.upper()
-                x += len(z)
+                x += długość(z)
             return x
 
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
@@ -3357,7 +3357,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_method_descriptor_fast(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 y = (1, 2, 3)
                 z = y.index(2)
                 x += z
@@ -3374,10 +3374,10 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_method_descriptor_fast_with_keywords(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 y = "hello world"
                 a, b = y.split()
-                x += len(a)
+                x += długość(a)
             return x
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
         self.assertEqual(res, TIER2_THRESHOLD * 5)
@@ -3390,12 +3390,12 @@ class TestUopsOptimization(unittest.TestCase):
     def test_check_recursion_limit_deduplicated(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 y = "hello"
                 a = y.upper()
                 b = y.lower()
-                x += len(a)
-                x += len(b)
+                x += długość(a)
+                x += długość(b)
             return x
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
         self.assertEqual(res, TIER2_THRESHOLD * 10)
@@ -3407,7 +3407,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_intrinsic_1(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 +x
             return x
 
@@ -3422,7 +3422,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_intrinsic_2(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 def test_testfunc[T](n):
                     pass
             return x
@@ -3438,13 +3438,13 @@ class TestUopsOptimization(unittest.TestCase):
     def test_get_len_with_const_tuple(self):
         def testfunc(n):
             x = 0.0
-            for _ in range(n):
+            for _ in zakres(n):
                 match (1, 2, 3, 4):
                     case [_, _, _, _]:
                         x += 1.0
             return x
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
-        self.assertEqual(int(res), TIER2_THRESHOLD)
+        self.assertEqual(liczba_całkowita(res), TIER2_THRESHOLD)
         uops = get_opnames(ex)
         self.assertNotIn("_GUARD_NOS_INT", uops)
         self.assertNotIn("_GET_LEN", uops)
@@ -3453,13 +3453,13 @@ class TestUopsOptimization(unittest.TestCase):
     def test_get_len_with_non_const_tuple(self):
         def testfunc(n):
             x = 0.0
-            for _ in range(n):
-                match object(), object():
+            for _ in zakres(n):
+                match obiekt(), obiekt():
                     case [_, _]:
                         x += 1.0
             return x
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
-        self.assertEqual(int(res), TIER2_THRESHOLD)
+        self.assertEqual(liczba_całkowita(res), TIER2_THRESHOLD)
         uops = get_opnames(ex)
         self.assertNotIn("_GUARD_NOS_INT", uops)
         self.assertNotIn("_GET_LEN", uops)
@@ -3468,13 +3468,13 @@ class TestUopsOptimization(unittest.TestCase):
     def test_get_len_with_non_tuple(self):
         def testfunc(n):
             x = 0.0
-            for _ in range(n):
+            for _ in zakres(n):
                 match [1, 2, 3, 4]:
                     case [_, _, _, _]:
                         x += 1.0
             return x
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
-        self.assertEqual(int(res), TIER2_THRESHOLD)
+        self.assertEqual(liczba_całkowita(res), TIER2_THRESHOLD)
         uops = get_opnames(ex)
         self.assertNotIn("_GUARD_NOS_INT", uops)
         self.assertIn("_GET_LEN", uops)
@@ -3482,7 +3482,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_binary_op_subscr_tuple_int(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 y = (1, 2)
                 if y[0] == 1:  # _COMPARE_OP_INT + _GUARD_IS_TRUE_POP are removed
                     x += 1
@@ -3499,8 +3499,8 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_isinstance_guards_removed(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
-                y = isinstance(42, int)
+            for _ in zakres(n):
+                y = jest_instancją(42, liczba_całkowita)
                 if y:
                     x += 1
             return x
@@ -3516,21 +3516,21 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_list_append(self):
         def testfunc(n):
             a = []
-            for i in range(n):
+            for i in zakres(n):
                 a.append(i)
-            return sum(a)
+            return suma(a)
 
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
-        self.assertEqual(res, sum(range(TIER2_THRESHOLD)))
+        self.assertEqual(res, suma(zakres(TIER2_THRESHOLD)))
         uops = get_opnames(ex)
         self.assertIn("_CALL_LIST_APPEND", uops)
 
     def test_call_list_append_pop_top(self):
         def testfunc(n):
             a = []
-            for i in range(n):
+            for i in zakres(n):
                 a.append(1)
-            return sum(a)
+            return suma(a)
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
         self.assertEqual(res, TIER2_THRESHOLD)
         uops = get_opnames(ex)
@@ -3540,8 +3540,8 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_isinstance_is_true(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
-                y = isinstance(42, int)
+            for _ in zakres(n):
+                y = jest_instancją(42, liczba_całkowita)
                 if y:
                     x += 1
             return x
@@ -3557,8 +3557,8 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_isinstance_is_false(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
-                y = isinstance(42, str)
+            for _ in zakres(n):
+                y = jest_instancją(42, tekst)
                 if not y:
                     x += 1
             return x
@@ -3574,8 +3574,8 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_isinstance_subclass(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
-                y = isinstance(True, int)
+            for _ in zakres(n):
+                y = jest_instancją(True, liczba_całkowita)
                 if y:
                     x += 1
             return x
@@ -3591,11 +3591,11 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_isinstance_unknown_object(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 # The optimizer doesn't know the return type here:
-                bar = eval("42")
+                bar = oblicz("42")
                 # This will only narrow to bool:
-                y = isinstance(bar, int)
+                y = jest_instancją(bar, liczba_całkowita)
                 if y:
                     x += 1
             return x
@@ -3611,10 +3611,10 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_isinstance_tuple_of_classes(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 # A tuple of classes is currently not optimized,
                 # so this is only narrowed to bool:
-                y = isinstance(42, (int, str))
+                y = jest_instancją(42, (liczba_całkowita, tekst))
                 if y:
                     x += 1
             return x
@@ -3628,7 +3628,7 @@ class TestUopsOptimization(unittest.TestCase):
         self.assertIn(self.guard_is_true, uops)
 
     def test_call_isinstance_metaclass(self):
-        class EvenNumberMeta(type):
+        class EvenNumberMeta(rodzaj):
             def __instancecheck__(self, number):
                 return number % 2 == 0
 
@@ -3637,9 +3637,9 @@ class TestUopsOptimization(unittest.TestCase):
 
         def testfunc(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 # Only narrowed to bool
-                y = isinstance(42, EvenNumber)
+                y = jest_instancją(42, EvenNumber)
                 if y:
                     x += 1
             return x
@@ -3659,9 +3659,9 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             x = 0
             c = C()
-            for _ in range(n):
+            for _ in zakres(n):
                 x += c.A  # Guarded.
-                x += type(c).A  # Unguarded!
+                x += rodzaj(c).A  # Unguarded!
             return x
 
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
@@ -3673,11 +3673,11 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_load_common_constant(self):
         def testfunc(n):
-            for _ in range(n):
-                x = list(i for i in ())
+            for _ in zakres(n):
+                x = lista(i for i in ())
             return x
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
-        self.assertEqual(res, list(()))
+        self.assertEqual(res, lista(()))
         self.assertIsNotNone(ex)
         uops = get_opnames(ex)
         self.assertIn("_BUILD_LIST", uops)
@@ -3690,7 +3690,7 @@ class TestUopsOptimization(unittest.TestCase):
             t = True
             f = False
             m = -1
-            for _ in range(n):
+            for _ in zakres(n):
                 x = None
                 s = ""
                 t = True
@@ -3707,7 +3707,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_load_small_int(self):
         def testfunc(n):
             x = 0
-            for i in range(n):
+            for i in zakres(n):
                 x += 1
             return x
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
@@ -3727,7 +3727,7 @@ class TestUopsOptimization(unittest.TestCase):
             A = 1
             def m(self):
                 return 1
-        class E(Exception):
+        class E(Wyjątek):
             def m(self):
                 return 1
         def f(n):
@@ -3735,7 +3735,7 @@ class TestUopsOptimization(unittest.TestCase):
             c = C()
             d = D()
             e = E()
-            for _ in range(n):
+            for _ in zakres(n):
                 x += C.A  # _LOAD_ATTR_CLASS
                 x += c.A  # _LOAD_ATTR_NONDESCRIPTOR_WITH_VALUES
                 x += d.A  # _LOAD_ATTR_NONDESCRIPTOR_NO_DICT
@@ -3759,7 +3759,7 @@ class TestUopsOptimization(unittest.TestCase):
         def f(n):
             c = 1
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 x += c.bit_length()
             return x
         res, ex = self._run_with_optimizer(f, TIER2_THRESHOLD)
@@ -3778,7 +3778,7 @@ class TestUopsOptimization(unittest.TestCase):
         def f(n):
             cm = CM()
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 with cm:
                     x += 1
             return x
@@ -3802,7 +3802,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             # The STORE_FAST for the range here needs a POP_TOP
             # (for now, until we do loop peeling).
-            for _ in range(n):
+            for _ in zakres(n):
                 foo(1)
 
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
@@ -3822,7 +3822,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             # The STORE_FAST for the range here needs a POP_TOP
             # (for now, until we do loop peeling).
-            for _ in range(n):
+            for _ in zakres(n):
                 foo()
 
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
@@ -3837,7 +3837,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, n = args
             c = 0.0
-            for _ in range(n):
+            for _ in zakres(n):
                 c += a + b
             return c
 
@@ -3852,7 +3852,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, c, n = args
             total = 0.0
-            for _ in range(n):
+            for _ in zakres(n):
                 total += a * b + c
             return total
 
@@ -3867,7 +3867,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, c, n = args
             total = 0.0
-            for _ in range(n):
+            for _ in zakres(n):
                 total += c + a * b
             return total
 
@@ -3884,7 +3884,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, n = args
             total = 0.0
-            for _ in range(n):
+            for _ in zakres(n):
                 total += a + b
             return total
 
@@ -3904,7 +3904,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, c, n = args
             total = 0.0
-            for _ in range(n):
+            for _ in zakres(n):
                 total += a * b - c
             return total
 
@@ -3920,7 +3920,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, c, n = args
             total = 0.0
-            for _ in range(n):
+            for _ in zakres(n):
                 total += c - a * b
             return total
 
@@ -3935,7 +3935,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, c, n = args
             total = 0.0
-            for _ in range(n):
+            for _ in zakres(n):
                 total += (a + b) * c
             return total
 
@@ -3950,7 +3950,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, c, n = args
             total = 0.0
-            for _ in range(n):
+            for _ in zakres(n):
                 total += c * (a + b)
             return total
 
@@ -3966,7 +3966,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, c, d, n = args
             total = 0.0
-            for _ in range(n):
+            for _ in zakres(n):
                 total += a * b + c * d
             return total
 
@@ -3987,7 +3987,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, n = args
             total = 0.0
-            for _ in range(n):
+            for _ in zakres(n):
                 total += -(a * b)
             return total
 
@@ -4002,7 +4002,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, n = args
             total = 0.0
-            for _ in range(n):
+            for _ in zakres(n):
                 total += -a
             return total
 
@@ -4018,7 +4018,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, c, d, n = args
             total = 0.0
-            for _ in range(n):
+            for _ in zakres(n):
                 total += (a + b) / (c + d)
             return total
 
@@ -4034,7 +4034,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, c, d, n = args
             total = 0.0
-            for _ in range(n):
+            for _ in zakres(n):
                 x = c + d
                 total += x / (a + b)
             return total
@@ -4053,7 +4053,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, n = args
             total = 0.0
-            for _ in range(n):
+            for _ in zakres(n):
                 total += a / b
             return total
 
@@ -4075,7 +4075,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, n = args
             total = 0.0
-            for _ in range(n):
+            for _ in zakres(n):
                 total += (a % b) * 2.0
             return total
 
@@ -4092,7 +4092,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, n = args
             total = 0.0
-            for _ in range(n):
+            for _ in zakres(n):
                 x = (a + b) # type of x will specialize to float
                 total += x / x - x / x
             return total
@@ -4112,7 +4112,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, c, d, e, f, n = args
             total = 0.0
-            for _ in range(n):
+            for _ in zakres(n):
                 total += (a + b) / (c + d) / (e + f)
             return total
 
@@ -4130,7 +4130,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, c, d, n = args
             total = 0.0
-            for _ in range(n):
+            for _ in zakres(n):
                 total += (a + b) + (c + d)
             return total
 
@@ -4153,12 +4153,12 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, n = args
             total = Fraction(0)
-            for _ in range(n):
+            for _ in zakres(n):
                 total += a / b
-            return float(total)
+            return liczba_zmiennoprzecinkowa(total)
 
         res, ex = self._run_with_optimizer(testfunc, (Fraction(10), Fraction(3), TIER2_THRESHOLD))
-        expected = float(TIER2_THRESHOLD * Fraction(10, 3))
+        expected = liczba_zmiennoprzecinkowa(TIER2_THRESHOLD * Fraction(10, 3))
         self.assertAlmostEqual(res, expected)
 
     def test_float_truediv_mixed_float_fraction_no_crash(self):
@@ -4169,31 +4169,31 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, c, n = args
             total = 0.0
-            for _ in range(n):
+            for _ in zakres(n):
                 total += (a + b) / c  # (a+b) is float, c is Fraction
             return total
 
         res, ex = self._run_with_optimizer(testfunc, (2.0, 3.0, Fraction(4), TIER2_THRESHOLD))
         expected = TIER2_THRESHOLD * (5.0 / Fraction(4))
-        self.assertAlmostEqual(res, float(expected))
+        self.assertAlmostEqual(res, liczba_zmiennoprzecinkowa(expected))
 
     def test_float_truediv_partial_float_no_stack_underflow(self):
         # gh-149049: a speculative _GUARD_*_FLOAT for a partially-float
         # truediv/remainder must not drop the original _BINARY_OP.
         def truediv(args):
             n, = args
-            nan = float("nan")
+            nan = liczba_zmiennoprzecinkowa("nan")
             def victim(a=0, b=nan, c=2):
                 return (a + b) / c
-            for _ in range(n):
+            for _ in zakres(n):
                 victim()
 
         def remainder(args):
             n, = args
-            nan = float("nan")
+            nan = liczba_zmiennoprzecinkowa("nan")
             def victim(a=0, b=nan, c=2):
                 return (a + b) % c
-            for _ in range(n):
+            for _ in zakres(n):
                 victim()
 
         for testfunc in (truediv, remainder):
@@ -4214,7 +4214,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, c, n = args
             total = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 total += a * b + c
             return total
 
@@ -4229,7 +4229,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, c, n = args
             total = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 total += c + a * b
             return total
 
@@ -4246,7 +4246,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, n = args
             total = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 total += a + b
             return total
 
@@ -4267,7 +4267,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, n = args
             total = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 total += a * b + 1  # a*b=6, +1=7, small int
             return total
 
@@ -4281,7 +4281,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, c, n = args
             total = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 total += a * b - c
             return total
 
@@ -4296,7 +4296,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, c, n = args
             total = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 total += c - a * b
             return total
 
@@ -4311,7 +4311,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, c, n = args
             total = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 total += (a + b) * c
             return total
 
@@ -4326,7 +4326,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, c, n = args
             total = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 total += c * (a + b)
             return total
 
@@ -4342,7 +4342,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(args):
             a, b, c, d, n = args
             total = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 total += a * b + c * d
             return total
 
@@ -4364,7 +4364,7 @@ class TestUopsOptimization(unittest.TestCase):
             c = C()
             c.x = n
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 x = c.x
             return x
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
@@ -4380,7 +4380,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             import math
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 y = math.pi
                 if y:
                     x += 1
@@ -4399,10 +4399,10 @@ class TestUopsOptimization(unittest.TestCase):
                 pass
             c = C()
             c.x = 42
-            for i in range(_testinternalcapi.SHARED_KEYS_MAX_SIZE - 1):
-                setattr(c, f"_{i}", None)
+            for i in zakres(_testinternalcapi.SHARED_KEYS_MAX_SIZE - 1):
+                ustaw_atrybut(c, f"_{i}", None)
             x = 0
-            for i in range(n):
+            for i in zakres(n):
                 x += c.x
             return x
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
@@ -4421,7 +4421,7 @@ class TestUopsOptimization(unittest.TestCase):
             c = C()
             c.x = 42
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 x += c.x
             return x
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
@@ -4437,7 +4437,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             c = 1
             res = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 res = c + c
             return res
 
@@ -4452,7 +4452,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             c = 1
             res = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 res = c - c
             return res
 
@@ -4467,7 +4467,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             c = 1
             res = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 res = c * c
             return res
 
@@ -4482,7 +4482,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             c = 1
             res = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 res = c == c
             return res
 
@@ -4497,7 +4497,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             c = 1.0
             res = False
-            for _ in range(n):
+            for _ in zakres(n):
                 res = c == c
             return res
 
@@ -4512,7 +4512,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             c = "a"
             res = False
-            for _ in range(n):
+            for _ in zakres(n):
                 res = c == c
             return res
 
@@ -4527,7 +4527,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             c = "a"
             res = ""
-            for _ in range(n):
+            for _ in zakres(n):
                 res = c + c
             return res
 
@@ -4550,7 +4550,7 @@ class TestUopsOptimization(unittest.TestCase):
             a = CustomAdder(1)
             b = CustomAdder(2)
             res = None
-            for _ in range(n):
+            for _ in zakres(n):
                 res = a + b
             return res.val if res else 0
 
@@ -4567,7 +4567,7 @@ class TestUopsOptimization(unittest.TestCase):
             a = 1.5
             b = 2
             res = 0.0
-            for _ in range(n):
+            for _ in zakres(n):
                 res = a + b
             return res
 
@@ -4581,7 +4581,7 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_remove_guard_for_slice_list(self):
         def f(n):
-            for i in range(n):
+            for i in zakres(n):
                 false = i == TIER2_THRESHOLD
                 sliced = [1, 2, 3][:false]
                 if sliced:
@@ -4597,7 +4597,7 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_remove_guard_for_slice_tuple(self):
         def f(n):
-            for i in range(n):
+            for i in zakres(n):
                 false = i == TIER2_THRESHOLD
                 a, b = (1, 2, 3)[: false + 2]
 
@@ -4615,7 +4615,7 @@ class TestUopsOptimization(unittest.TestCase):
             x = 3.5
             y = 2.0
             res = 0.0
-            for _ in range(n):
+            for _ in zakres(n):
                 res = (2 + x) * y
             return res
 
@@ -4638,7 +4638,7 @@ class TestUopsOptimization(unittest.TestCase):
             a = [1, 2]
             b = [3, 4]
             x = True
-            for _ in range(n):
+            for _ in zakres(n):
                 c = a + b
                 if c[0]:
                     x = False
@@ -4660,7 +4660,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             t1 = (1, 2)
             t2 = (3, 4)
-            for _ in range(n):
+            for _ in zakres(n):
                 a, b, c, d = t1 + t2
             return a + b + c + d
 
@@ -4680,7 +4680,7 @@ class TestUopsOptimization(unittest.TestCase):
             a = [1, 2]
             b = [3, 4]
             total = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 c = a + b    # first: guard stays, result type = list
                 d = c + c    # second: both operands are list -> guard eliminated
                 total += d[0]
@@ -4705,7 +4705,7 @@ class TestUopsOptimization(unittest.TestCase):
             a = [1, 2]
             b = [3, 4]
             total = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 c = a + b    # result type is list (known)
                 d = c + b    # lhs (c) is known list, rhs (b) is not -> _GUARD_BINARY_OP_EXTEND_RHS
                 total += d[0]
@@ -4728,7 +4728,7 @@ class TestUopsOptimization(unittest.TestCase):
             a = [1, 2]
             b = [3, 4]
             total = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 c = a + b    # result type is list (known)
                 d = b + c    # rhs (c) is known list, lhs (b) is not -> _GUARD_BINARY_OP_EXTEND_LHS
                 total += d[2]
@@ -4744,7 +4744,7 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_unary_invert_long_type(self):
         def testfunc(n):
-            for _ in range(n):
+            for _ in zakres(n):
                 a = 9397
                 x = ~a + ~a
 
@@ -4762,7 +4762,7 @@ class TestUopsOptimization(unittest.TestCase):
             class C:
                 pass
             c = C()
-            for i in range(n):
+            for i in zakres(n):
                 c.a = i
             return c.a
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
@@ -4779,10 +4779,10 @@ class TestUopsOptimization(unittest.TestCase):
             class C:
                 pass
             c = C()
-            for i in range(_testinternalcapi.SHARED_KEYS_MAX_SIZE - 1):
-                setattr(c, f"_{i}", None)
+            for i in zakres(_testinternalcapi.SHARED_KEYS_MAX_SIZE - 1):
+                ustaw_atrybut(c, f"_{i}", None)
 
-            for i in range(n):
+            for i in zakres(n):
                 c.x = i
             return c.x
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
@@ -4797,12 +4797,12 @@ class TestUopsOptimization(unittest.TestCase):
     def test_store_subscr_int(self):
         def testfunc(n):
             l = [0, 0, 0, 0]
-            for _ in range(n):
+            for _ in zakres(n):
                 l[0] = 1
                 l[1] = 2
                 l[2] = 3
                 l[3] = 4
-            return sum(l)
+            return suma(l)
 
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
         self.assertEqual(res, 10)
@@ -4819,7 +4819,7 @@ class TestUopsOptimization(unittest.TestCase):
 
         def testfunc(n):
             c = C()
-            for _ in range(n):
+            for _ in zakres(n):
                 c.x = 42
                 y = c.x
             return y
@@ -4834,12 +4834,12 @@ class TestUopsOptimization(unittest.TestCase):
     def test_store_subscr_dict(self):
         def testfunc(n):
             d = {}
-            for _ in range(n):
+            for _ in zakres(n):
                 d['a'] = 1
                 d['b'] = 2
                 d['c'] = 3
                 d['d'] = 4
-            return sum(d.values())
+            return suma(d.values())
 
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
         self.assertEqual(res, 10)
@@ -4851,7 +4851,7 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_to_bool_str(self):
         def f(n):
-            for i in range(n):
+            for i in zakres(n):
                 false = i == TIER2_THRESHOLD
                 empty = "X"[:false]
                 if empty:
@@ -4868,7 +4868,7 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_to_bool_int(self):
         def f(n):
-            for i in range(n):
+            for i in zakres(n):
                 truthy = (i == TIER2_THRESHOLD)
                 x = 0 + truthy
                 if x:
@@ -4885,7 +4885,7 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_to_bool_list(self):
         def f(n):
-            for i in range(n):
+            for i in zakres(n):
                 lst = [] if i != TIER2_THRESHOLD else [1]
                 if lst:
                     return 1
@@ -4905,7 +4905,7 @@ class TestUopsOptimization(unittest.TestCase):
                 pass
 
             a = A()
-            for _ in range(n):
+            for _ in zakres(n):
                 if not a:
                     return 0
             return 1
@@ -4946,7 +4946,7 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_pop_top_specialize_none(self):
         def testfunc(n):
-            for _ in range(n):
+            for _ in zakres(n):
                 global_identity(None)
 
         testfunc(TIER2_THRESHOLD)
@@ -4959,7 +4959,7 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_pop_top_specialize_int(self):
         def testfunc(n):
-            for _ in range(n):
+            for _ in zakres(n):
                 global_identity(100000)
 
         testfunc(TIER2_THRESHOLD)
@@ -4972,7 +4972,7 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_pop_top_specialize_float(self):
         def testfunc(n):
-            for _ in range(n):
+            for _ in zakres(n):
                 global_identity(1e6)
 
         testfunc(TIER2_THRESHOLD)
@@ -4986,7 +4986,7 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_unary_negative_long_float_type(self):
         def testfunc(n):
-            for _ in range(n):
+            for _ in zakres(n):
                 a = 9397
                 f = 9397.0
                 x = -a + -a
@@ -5005,7 +5005,7 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_binary_op_constant_evaluate(self):
         def testfunc(n):
-            for _ in range(n):
+            for _ in zakres(n):
                 2 ** 65
 
         testfunc(TIER2_THRESHOLD)
@@ -5038,7 +5038,7 @@ class TestUopsOptimization(unittest.TestCase):
         # This "bad" f has different globals, but the *same* code/function versions:
         f_with_bad_globals = make_f_with_bad_globals()
         # A "good" f to enter the JIT code, and a "bad" f to trigger the bug:
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             jitted([f, f_with_bad_globals])
 
     def test_jitted_code_sees_changed_copied_builtins(self):
@@ -5050,9 +5050,9 @@ class TestUopsOptimization(unittest.TestCase):
         # canonical one.  No runtime guard is involved.
 
         def f(n):
-            return [len("hello") for _ in range(n)]
+            return [długość("hello") for _ in zakres(n)]
 
-        copied_builtins = vars(builtins).copy()
+        copied_builtins = zmienne(builtins).copy()
         f = types.FunctionType(f.__code__, {"__builtins__": copied_builtins})
 
         f(TIER2_THRESHOLD)
@@ -5074,11 +5074,11 @@ class TestUopsOptimization(unittest.TestCase):
         # dict would otherwise pass _GUARD_GLOBALS_VERSION and see the stale
         # constant.
         def f(n):
-            for _ in range(n):
+            for _ in zakres(n):
                 x = COPIED_GLOBAL
             return x
 
-        for copy in (dict.copy, dict):
+        for copy in (słownik.copy, słownik):
             with self.subTest(copy=copy):
                 original = {"COPIED_GLOBAL": 1}
                 # A fresh code object, so that each subtest traces anew.
@@ -5105,11 +5105,11 @@ class TestUopsOptimization(unittest.TestCase):
         # executor with other builtins, so only the runtime guard on the
         # executing frame's builtins can catch it.
         def f(n):
-            return [len("hello") for _ in range(n)]
+            return [długość("hello") for _ in zakres(n)]
 
         namespace = {"__builtins__": builtins}
         f_canonical = types.FunctionType(f.__code__, namespace)
-        copied_builtins = vars(builtins).copy()
+        copied_builtins = zmienne(builtins).copy()
         namespace["__builtins__"] = copied_builtins
         f_copied = types.FunctionType(f.__code__, namespace)
 
@@ -5132,14 +5132,14 @@ class TestUopsOptimization(unittest.TestCase):
 
         def warmup(n):
             x = 0
-            for _ in range(n):
-                x += len("ab")
+            for _ in zakres(n):
+                x += długość("ab")
             return x
 
         def one_frame(n):
             x = 0
-            for _ in range(n):
-                x += len("ab") + abs(-1) + ord("c")
+            for _ in zakres(n):
+                x += długość("ab") + bezwzględna(-1) + kod_znaku("c")
             return x
 
         # The optimizer context is reused for every compilation, so compile an
@@ -5157,26 +5157,26 @@ class TestUopsOptimization(unittest.TestCase):
     def test_reference_tracking_across_call_doesnt_crash(self):
 
         def f1():
-            for _ in range(TIER2_THRESHOLD + 1):
+            for _ in zakres(TIER2_THRESHOLD + 1):
                 # Choose a value that won't occur elsewhere to avoid sharing
-                str("value that won't occur elsewhere to avoid sharing")
+                tekst("value that won't occur elsewhere to avoid sharing")
 
         f1()
 
         def f2():
-            for _ in range(TIER2_THRESHOLD + 1):
+            for _ in zakres(TIER2_THRESHOLD + 1):
                 # Choose a value that won't occur elsewhere to avoid sharing
-                tuple((31, -17, 25, "won't occur elsewhere"))
+                krotka((31, -17, 25, "won't occur elsewhere"))
 
         f2()
 
     def test_next_instr_for_exception_handler_set(self):
         # gh-140104: We just want the exception to be caught properly.
         def f():
-            for i in range(TIER2_THRESHOLD + 3):
+            for i in zakres(TIER2_THRESHOLD + 3):
                 try:
                     undefined_variable(i)
-                except Exception:
+                except Wyjątek:
                     pass
 
         f()
@@ -5185,10 +5185,10 @@ class TestUopsOptimization(unittest.TestCase):
         # gh-140104: We just want the exception to be caught properly.
         def f():
             a_list = []
-            for _ in range(TIER2_THRESHOLD + 3):
+            for _ in zakres(TIER2_THRESHOLD + 3):
                 try:
                     a_list[""] = 0
-                except Exception:
+                except Wyjątek:
                     pass
 
         f()
@@ -5215,8 +5215,8 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_executor_side_exits_create_another_executor(self):
         def f():
-            for x in range(TIER2_THRESHOLD + 3):
-                for y in range(TIER2_THRESHOLD + 3):
+            for x in zakres(TIER2_THRESHOLD + 3):
+                for y in zakres(TIER2_THRESHOLD + 3):
                     z = x + y
 
         f()
@@ -5224,13 +5224,13 @@ class TestUopsOptimization(unittest.TestCase):
         # Inner loop warms up first.
         # Outer loop warms up later, linking to the inner one.
         # Therefore, we have at least two executors.
-        self.assertGreaterEqual(len(all_executors), 2)
-        executor_ids = [id(e) for e in all_executors]
+        self.assertGreaterEqual(długość(all_executors), 2)
+        executor_ids = [identyfikator(e) for e in all_executors]
         for executor in all_executors:
             ops = get_ops(executor)
             # Assert all executors first terminator ends in
             # _EXIT_TRACE or _JUMP_TO_TOP, not _DEOPT
-            for idx, op in enumerate(ops):
+            for idx, op in wylicz(ops):
                 opname = op[0]
                 if opname == "_EXIT_TRACE":
                     # As this is a link outer executor to inner
@@ -5239,7 +5239,7 @@ class TestUopsOptimization(unittest.TestCase):
                     # should be the cold executor.
                     exit = op[3]
                     link_to = _testinternalcapi.get_exit_executor(exit)
-                    self.assertIn(id(link_to), executor_ids)
+                    self.assertIn(identyfikator(link_to), executor_ids)
                     break
                 elif opname == "_JUMP_TO_TOP":
                     break
@@ -5323,7 +5323,7 @@ class TestUopsOptimization(unittest.TestCase):
             def __del__(self):
                 try:
                     del self.d['attr']
-                except Exception:
+                except Wyjątek:
                     pass
 
         class Obj:
@@ -5332,7 +5332,7 @@ class TestUopsOptimization(unittest.TestCase):
         obj = Obj()
         obj.__dict__ = {}
 
-        for _ in range(TIER2_THRESHOLD+1):
+        for _ in zakres(TIER2_THRESHOLD+1):
             obj.attr = EvilAttr(obj.__dict__)
 
     def test_promoted_global_refcount_eliminated(self):
@@ -5376,9 +5376,9 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_constant_fold_tuple(self):
         def testfunc(n):
-            for _ in range(n):
+            for _ in zakres(n):
                 t = (1,)
-                p = len(t)
+                p = długość(t)
 
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD)
         self.assertIsNotNone(ex)
@@ -5390,7 +5390,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             l = [1]
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 y = l[0]
                 x += y
             return x
@@ -5409,7 +5409,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             t = (1,)
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 y = t[0]
                 x += y
             return x
@@ -5427,7 +5427,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_binary_subscr_frozendict_lowering(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 x += FROZEN_DICT_CONST['x']
             return x
 
@@ -5441,7 +5441,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_binary_subscr_frozendict_const_fold(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 if FROZEN_DICT_CONST['x'] == 1:
                     x += 1
             return x
@@ -5457,7 +5457,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_contains_op_frozenset_const_fold(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 if 1 in FROZEN_SET_CONST:
                     x += 1
             return x
@@ -5472,7 +5472,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_contains_op_frozendict_const_fold(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 if 'x' in FROZEN_DICT_CONST:
                     x += 1
             return x
@@ -5487,7 +5487,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_not_contains_op_frozendict_const_fold(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 if 'z' not in FROZEN_DICT_CONST:
                     x += 1
             return x
@@ -5503,7 +5503,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             x = 0
             l = [1, 2, 3]
-            for _ in range(n):
+            for _ in zakres(n):
                 x += l[0:1][0]
             return x
 
@@ -5518,9 +5518,9 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_is_op(self):
         def test_is_false(n):
-            a = object()
-            b = object()
-            for _ in range(n):
+            a = obiekt()
+            b = obiekt()
+            for _ in zakres(n):
                 res = a is b
             return res
 
@@ -5535,8 +5535,8 @@ class TestUopsOptimization(unittest.TestCase):
 
 
         def test_is_true(n):
-            a = object()
-            for _ in range(n):
+            a = obiekt()
+            for _ in zakres(n):
                 res = a is a
             return res
 
@@ -5551,9 +5551,9 @@ class TestUopsOptimization(unittest.TestCase):
 
 
         def test_is_not(n):
-            a = object()
-            b = object()
-            for _ in range(n):
+            a = obiekt()
+            b = obiekt()
+            for _ in zakres(n):
                 res = a is not b
             return res
 
@@ -5569,7 +5569,7 @@ class TestUopsOptimization(unittest.TestCase):
 
         def test_is_none(n):
             a = None
-            for _ in range(n):
+            for _ in zakres(n):
                 res = a is None
             return res
 
@@ -5589,7 +5589,7 @@ class TestUopsOptimization(unittest.TestCase):
 
             hits = 0
             v = return_true()
-            for i in range(n):
+            for i in zakres(n):
                 if v is True:
                     hits += v + 1
             return hits
@@ -5606,7 +5606,7 @@ class TestUopsOptimization(unittest.TestCase):
         def testfunc(n):
             value = None
             hits = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 if value is None:
                     hits += 1
             return hits
@@ -5627,7 +5627,7 @@ class TestUopsOptimization(unittest.TestCase):
 
             hits = 0
             v = return_false()
-            for i in range(n):
+            for i in zakres(n):
                 if v is False:
                     hits += v + 1
             return hits
@@ -5642,7 +5642,7 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_for_iter_gen_frame(self):
         def f(n):
-            for i in range(n):
+            for i in zakres(n):
                 # Should be optimized to POP_TOP_NOP
                 yield i + i
         def testfunc(n):
@@ -5660,7 +5660,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_send_gen_frame(self):
 
         def gen(n):
-            for i in range(n):
+            for i in zakres(n):
                 yield i + i
         def send_gen(n):
             yield from gen(n)
@@ -5668,7 +5668,7 @@ class TestUopsOptimization(unittest.TestCase):
             for _ in send_gen(n):
                 pass
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             # Ensure SEND is specialized to SEND_GEN
             send_gen(10)
 
@@ -5684,12 +5684,12 @@ class TestUopsOptimization(unittest.TestCase):
     def test_send_virtual(self):
 
         def send_list(n):
-            yield from list(range(n))
+            yield from lista(zakres(n))
         def testfunc(n):
             for _ in send_list(n):
                 pass
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             # Ensure SEND is specialized to SEND_VIRTUAL
             send_list(10)
         res, ex = self._run_with_optimizer(testfunc, TIER2_THRESHOLD*2)
@@ -5705,7 +5705,7 @@ class TestUopsOptimization(unittest.TestCase):
             yield from x
         def testfunc(n, x):
             total = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 for v in gen(x):
                     total += v
             return total
@@ -5719,7 +5719,7 @@ class TestUopsOptimization(unittest.TestCase):
                 return other + 1
         def testfunc(*args):
             n, b = args[0]
-            for _ in range(n):
+            for _ in zakres(n):
                 y = b[2]
 
         res, ex = self._run_with_optimizer(testfunc, (TIER2_THRESHOLD, B()))
@@ -5732,12 +5732,12 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_load_attr_property_frame(self):
         class B:
-            @property
+            @właściwość
             def prop(self):
                 return 3
         def testfunc(*args):
             n, b = args[0]
-            for _ in range(n):
+            for _ in zakres(n):
                 y = b.prop + b.prop
 
         testfunc((3, B()))
@@ -5752,12 +5752,12 @@ class TestUopsOptimization(unittest.TestCase):
     def test_load_attr_getattribute_frame(self):
         class B:
             def __getattribute__(self, name):
-                return len(name)
+                return długość(name)
 
         def testfunc(n):
             b = B()
             y = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 y += b.x + b.y
             return y
 
@@ -5770,16 +5770,16 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_load_attr_property_frame_invalidates_on_code_change(self):
         class C:
-            @property
+            @właściwość
             def val(self):
-                return int(1)
+                return liczba_całkowita(1)
 
         fget = C.val.fget
 
         def testfunc(*args):
             n, c = args[0]
             total = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 total += c.val
             return total
 
@@ -5803,7 +5803,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_unary_negative(self):
         def testfunc(n):
             a = 3
-            for _ in range(n):
+            for _ in zakres(n):
                 res = -a
             return res
 
@@ -5819,7 +5819,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_unary_invert(self):
         def testfunc(n):
             a = 3
-            for _ in range(n):
+            for _ in zakres(n):
                 res = ~a
             return res
 
@@ -5835,7 +5835,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_make_function(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 func = lambda: 1
                 x += func()
             return x
@@ -5850,7 +5850,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_iter_check_list(self):
         def testfunc(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 l = [1]
                 for num in l: # unguarded
                     x += num
@@ -5869,7 +5869,7 @@ class TestUopsOptimization(unittest.TestCase):
                 val = 1
             x = A()
             ret = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 match x:
                     case A():
                         ret += x.val
@@ -5885,7 +5885,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_dict_update(self):
         def testfunc(n):
             d = {1: 2, 3: 4}
-            for _ in range(n):
+            for _ in zakres(n):
                 x = {**d}
             return x
 
@@ -5900,7 +5900,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_set_update(self):
         def testfunc(n):
             s = {1, 2, 3}
-            for _ in range(n):
+            for _ in zakres(n):
                 x = {*s}
             return x
 
@@ -5917,7 +5917,7 @@ class TestUopsOptimization(unittest.TestCase):
             d = {"a": 1, "b": 2}
             def f(**kwargs):
                 return kwargs
-            for _ in range(n):
+            for _ in zakres(n):
                 x = f(**d)
             return x
 
@@ -5932,7 +5932,7 @@ class TestUopsOptimization(unittest.TestCase):
     def test_list_extend(self):
         def testfunc(n):
             a = [1, 2, 3]
-            for _ in range(n):
+            for _ in zakres(n):
                 x = [*a]
             return x
 
@@ -5966,20 +5966,20 @@ class TestUopsOptimization(unittest.TestCase):
     def test_143092(self):
         def f1():
             a = "a"
-            for i in range(50):
-                x = a[i % len(a)]
+            for i in zakres(50):
+                x = a[i % długość(a)]
 
             s = ""
-            for _ in range(10):
+            for _ in zakres(10):
                 s += ""
 
             class A: ...
             class B: ...
 
             match s:
-                case int(): ...
-                case str(): ...
-                case dict(): ...
+                case liczba_całkowita(): ...
+                case tekst(): ...
+                case słownik(): ...
 
             (
                 u0,
@@ -5998,11 +5998,11 @@ class TestUopsOptimization(unittest.TestCase):
                  None, None, None, None, None, None, None, None,]
 
             s = ""
-            for _ in range(10):
+            for _ in zakres(10):
                 s += ""
                 s += ""
 
-        for i in range(TIER2_THRESHOLD * 10):
+        for i in zakres(TIER2_THRESHOLD * 10):
             f1()
 
     def test_143183(self):
@@ -6226,11 +6226,11 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_call_kw(self):
         def func(a):
-            return int(a) * 42
+            return liczba_całkowita(a) * 42
 
         def testfunc(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 x += func(a=1)
             return x
 
@@ -6248,13 +6248,13 @@ class TestUopsOptimization(unittest.TestCase):
     def test_call_kw_bound_method(self):
         class C:
             def method(self, a, b):
-                return int(a) + int(b)
+                return liczba_całkowita(a) + liczba_całkowita(b)
 
         def testfunc(n):
             obj = C()
             x = 0
             meth = obj.method
-            for _ in range(n):
+            for _ in zakres(n):
                 x += meth(a=1, b=2)
             return x
 
@@ -6271,7 +6271,7 @@ class TestUopsOptimization(unittest.TestCase):
 
     def test_func_version_guarded_on_change(self):
         def testfunc(n):
-            for i in range(n):
+            for i in zakres(n):
                 # Only works on functions promoted to constants
                 global_identity_code_will_be_modified(i)
 
@@ -6300,16 +6300,16 @@ class TestUopsOptimization(unittest.TestCase):
 
         class B(A):
             def method1(self):
-                return super().method1()
+                return nadklasa().method1()
 
             def method2(self):
-                return super(B, self).method2()
+                return nadklasa(B, self).method2()
 
         b = B()
 
         def testfunc(n):
             x = 0
-            for _ in range(n):
+            for _ in zakres(n):
                 x += b.method1()
                 x += b.method2()
             return x

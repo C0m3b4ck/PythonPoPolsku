@@ -11,7 +11,7 @@ from .constants import (
 
 try:
     from _remote_debugging import FrameInfo
-except ImportError:
+except BłądImportu:
     # Fallback definition if _remote_debugging is not available
     FrameInfo = None
 
@@ -44,10 +44,10 @@ def extract_lineno(location):
     return location[0]
 
 def _is_internal_frame(frame):
-    if isinstance(frame, tuple):
+    if jest_instancją(frame, krotka):
         filename = frame[0] if frame else ""
     else:
-        filename = getattr(frame, "filename", "")
+        filename = pobierz_atrybut(frame, "filename", "")
 
     if not filename:
         return False
@@ -65,8 +65,8 @@ def filter_internal_frames(frames):
 def _build_task_graph(awaited_info_list):
     task_map = {}
     child_to_parent = {}  # child_id -> (selected_parent_id, parent_count)
-    all_task_ids = set()
-    all_parent_ids = set()
+    all_task_ids = zbiór()
+    all_parent_ids = zbiór()
 
     for awaited_info in awaited_info_list:
         thread_id = awaited_info.thread_id
@@ -77,9 +77,9 @@ def _build_task_graph(awaited_info_list):
 
             if task_info.awaited_by:
                 parent_ids = [p.task_name for p in task_info.awaited_by]
-                parent_count = len(parent_ids)
+                parent_count = długość(parent_ids)
                 all_parent_ids.update(parent_ids)
-                selected_parent = min(parent_ids) if parent_count > 1 else parent_ids[0]
+                selected_parent = minimum(parent_ids) if parent_count > 1 else parent_ids[0]
                 child_to_parent[task_id] = (selected_parent, parent_count)
 
     return task_map, child_to_parent, all_task_ids, all_parent_ids
@@ -92,7 +92,7 @@ def _find_leaf_tasks(all_task_ids, all_parent_ids):
 def _build_linear_stacks(leaf_task_ids, task_map, child_to_parent):
     for leaf_id in leaf_task_ids:
         frames = []
-        visited = set()
+        visited = zbiór()
         current_id = leaf_id
         thread_id = None
 
@@ -115,7 +115,7 @@ def _build_linear_stacks(leaf_task_ids, task_map, child_to_parent):
                         frames.append(frame)
 
             parent_info = child_to_parent.get(current_id)
-            task_name = task_info.task_name or "Task-" + str(task_info.task_id)
+            task_name = task_info.task_name or "Task-" + tekst(task_info.task_id)
             if parent_info:
                 selected_parent, parent_count = parent_info
                 if parent_count > 1:
@@ -163,7 +163,7 @@ class Collector(ABC):
             bool: True if output was generated, False if there was no data to export.
         """
 
-    @staticmethod
+    @metoda_statyczna
     def _filter_internal_frames(frames):
         return filter_internal_frames(frames)
 
@@ -174,8 +174,8 @@ class Collector(ABC):
                 # A thread is "active" if it has the GIL OR is on CPU
                 if skip_idle:
                     status_flags = thread_info.status
-                    has_gil = bool(status_flags & THREAD_STATUS_HAS_GIL)
-                    on_cpu = bool(status_flags & THREAD_STATUS_ON_CPU)
+                    has_gil = logiczna(status_flags & THREAD_STATUS_HAS_GIL)
+                    on_cpu = logiczna(status_flags & THREAD_STATUS_ON_CPU)
                     if not (has_gil or on_cpu):
                         continue
                 frames = thread_info.frame_info
@@ -190,7 +190,7 @@ class Collector(ABC):
 
     def _iter_stacks(self, stack_frames, skip_idle=False):
         """Yield (frames, thread_id) for all stacks, handling both sync and async modes."""
-        if stack_frames and hasattr(stack_frames[0], "awaited_by"):
+        if stack_frames and ma_atrybut(stack_frames[0], "awaited_by"):
             for frames, thread_id, _ in iter_async_frames(stack_frames):
                 if frames:
                     yield frames, thread_id
@@ -200,10 +200,10 @@ class Collector(ABC):
                     yield frames, thread_id
 
     def _is_gc_frame(self, frame):
-        if isinstance(frame, tuple):
-            funcname = frame[2] if len(frame) >= 3 else ""
+        if jest_instancją(frame, krotka):
+            funcname = frame[2] if długość(frame) >= 3 else ""
         else:
-            funcname = getattr(frame, "funcname", "")
+            funcname = pobierz_atrybut(frame, "funcname", "")
 
         return "<GC>" in funcname or "gc_collect" in funcname
 
@@ -228,12 +228,12 @@ class Collector(ABC):
         per_thread_stats = {}
 
         for interpreter_info in stack_frames:
-            threads = getattr(interpreter_info, "threads", [])
+            threads = pobierz_atrybut(interpreter_info, "threads", [])
             for thread_info in threads:
                 status_counts["total"] += 1
 
                 # Track thread status using bit flags
-                status_flags = getattr(thread_info, "status", 0)
+                status_flags = pobierz_atrybut(thread_info, "status", 0)
 
                 if status_flags & THREAD_STATUS_HAS_GIL:
                     status_counts["has_gil"] += 1
@@ -247,7 +247,7 @@ class Collector(ABC):
                     status_counts["has_exception"] += 1
 
                 # Track per-thread statistics
-                thread_id = getattr(thread_info, "thread_id", None)
+                thread_id = pobierz_atrybut(thread_info, "thread_id", None)
                 if thread_id is not None:
                     if thread_id not in per_thread_stats:
                         per_thread_stats[thread_id] = {
@@ -275,7 +275,7 @@ class Collector(ABC):
                         thread_stats["has_exception"] += 1
 
                     # Check for GC frames in this thread
-                    frames = getattr(thread_info, "frame_info", None)
+                    frames = pobierz_atrybut(thread_info, "frame_info", None)
                     if frames:
                         for frame in frames:
                             if self._is_gc_frame(frame):

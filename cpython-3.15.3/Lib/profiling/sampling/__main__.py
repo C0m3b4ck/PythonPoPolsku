@@ -51,23 +51,23 @@ from .errors import SamplingUnknownProcessError, SamplingModuleNotFoundError, Sa
 def handle_permission_error():
     """Handle PermissionError by displaying appropriate error message."""
     if sys.platform == "darwin":
-        print(MACOS_PERMISSION_ERROR, file=sys.stderr)
+        wyświetl(MACOS_PERMISSION_ERROR, file=sys.stderr)
     elif sys.platform.startswith("linux"):
-        print(LINUX_PERMISSION_ERROR, file=sys.stderr)
+        wyświetl(LINUX_PERMISSION_ERROR, file=sys.stderr)
     elif sys.platform.startswith("win"):
-        print(WINDOWS_PERMISSION_ERROR, file=sys.stderr)
+        wyświetl(WINDOWS_PERMISSION_ERROR, file=sys.stderr)
     else:
-        print(GENERIC_PERMISSION_ERROR, file=sys.stderr)
+        wyświetl(GENERIC_PERMISSION_ERROR, file=sys.stderr)
 
 if __name__ == '__main__':
     try:
         main()
-    except PermissionError:
+    except BłądUprawnień:
         handle_permission_error()
         sys.exit(1)
     except SamplingUnknownProcessError as err:
-        print(f"Tachyon cannot find the process: {err}", file=sys.stderr)
+        wyświetl(f"Tachyon cannot find the process: {err}", file=sys.stderr)
         sys.exit(1)
     except (SamplingModuleNotFoundError, SamplingScriptNotFoundError) as err:
-        print(f"Tachyon cannot find the target: {err}", file=sys.stderr)
+        wyświetl(f"Tachyon cannot find the target: {err}", file=sys.stderr)
         sys.exit(1)

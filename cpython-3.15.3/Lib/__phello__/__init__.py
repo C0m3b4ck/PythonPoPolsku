@@ -1,7 +1,7 @@
 initialized = True
 
 def main():
-    print("Hello world!")
+    wyświetl("Hello world!")
 
 if __name__ == '__main__':
     main()

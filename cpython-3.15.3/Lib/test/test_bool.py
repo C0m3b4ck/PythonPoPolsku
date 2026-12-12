@@ -9,71 +9,71 @@ class BoolTest(unittest.TestCase):
 
     def test_subclass(self):
         try:
-            class C(bool):
+            class C(logiczna):
                 pass
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("bool should not be subclassable")
 
-        self.assertRaises(TypeError, int.__new__, bool, 0)
+        self.assertRaises(BłądTypu, liczba_całkowita.__new__, logiczna, 0)
 
     def test_repr(self):
-        self.assertEqual(repr(False), 'False')
-        self.assertEqual(repr(True), 'True')
-        self.assertIs(eval(repr(False)), False)
-        self.assertIs(eval(repr(True)), True)
+        self.assertEqual(reprezentacja(False), 'False')
+        self.assertEqual(reprezentacja(True), 'True')
+        self.assertIs(oblicz(reprezentacja(False)), False)
+        self.assertIs(oblicz(reprezentacja(True)), True)
 
     def test_str(self):
-        self.assertEqual(str(False), 'False')
-        self.assertEqual(str(True), 'True')
+        self.assertEqual(tekst(False), 'False')
+        self.assertEqual(tekst(True), 'True')
 
     def test_int(self):
-        self.assertEqual(int(False), 0)
-        self.assertIsNot(int(False), False)
-        self.assertEqual(int(True), 1)
-        self.assertIsNot(int(True), True)
+        self.assertEqual(liczba_całkowita(False), 0)
+        self.assertIsNot(liczba_całkowita(False), False)
+        self.assertEqual(liczba_całkowita(True), 1)
+        self.assertIsNot(liczba_całkowita(True), True)
 
     def test_float(self):
-        self.assertEqual(float(False), 0.0)
-        self.assertIsNot(float(False), False)
-        self.assertEqual(float(True), 1.0)
-        self.assertIsNot(float(True), True)
+        self.assertEqual(liczba_zmiennoprzecinkowa(False), 0.0)
+        self.assertIsNot(liczba_zmiennoprzecinkowa(False), False)
+        self.assertEqual(liczba_zmiennoprzecinkowa(True), 1.0)
+        self.assertIsNot(liczba_zmiennoprzecinkowa(True), True)
 
     def test_complex(self):
-        self.assertEqual(complex(False), 0j)
-        self.assertEqual(complex(False), False)
-        self.assertEqual(complex(True), 1+0j)
-        self.assertEqual(complex(True), True)
+        self.assertEqual(liczba_zespolona(False), 0j)
+        self.assertEqual(liczba_zespolona(False), False)
+        self.assertEqual(liczba_zespolona(True), 1+0j)
+        self.assertEqual(liczba_zespolona(True), True)
 
     def test_math(self):
         self.assertEqual(+False, 0)
         self.assertIsNot(+False, False)
         self.assertEqual(-False, 0)
         self.assertIsNot(-False, False)
-        self.assertEqual(abs(False), 0)
-        self.assertIsNot(abs(False), False)
+        self.assertEqual(bezwzględna(False), 0)
+        self.assertIsNot(bezwzględna(False), False)
         self.assertEqual(+True, 1)
         self.assertIsNot(+True, True)
         self.assertEqual(-True, -1)
-        self.assertEqual(abs(True), 1)
-        self.assertIsNot(abs(True), True)
-        with self.assertWarns(DeprecationWarning):
+        self.assertEqual(bezwzględna(True), 1)
+        self.assertIsNot(bezwzględna(True), True)
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             # We need to put the bool in a variable, because the constant
             # ~False is evaluated at compile time due to constant folding;
             # consequently the DeprecationWarning would be issued during
             # module loading and not during test execution.
             false = False
             self.assertEqual(~false, -1)
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             # also check that the warning is issued in case of constant
             # folding at compile time
-            self.assertEqual(eval("~False"), -1)
-        with self.assertWarns(DeprecationWarning):
+            self.assertEqual(oblicz("~False"), -1)
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             true = True
             self.assertEqual(~true, -2)
-        with self.assertWarns(DeprecationWarning):
-            self.assertEqual(eval("~True"), -2)
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
+            self.assertEqual(oblicz("~True"), -2)
 
         self.assertEqual(False+2, 2)
         self.assertEqual(True+2, 3)
@@ -114,26 +114,26 @@ class BoolTest(unittest.TestCase):
 
         for b in False, True:
             for i in 0, 1, 2:
-                self.assertEqual(b**i, int(b)**i)
-                self.assertIsNot(b**i, bool(int(b)**i))
+                self.assertEqual(b**i, liczba_całkowita(b)**i)
+                self.assertIsNot(b**i, logiczna(liczba_całkowita(b)**i))
 
         for a in False, True:
             for b in False, True:
-                self.assertIs(a&b, bool(int(a)&int(b)))
-                self.assertIs(a|b, bool(int(a)|int(b)))
-                self.assertIs(a^b, bool(int(a)^int(b)))
-                self.assertEqual(a&int(b), int(a)&int(b))
-                self.assertIsNot(a&int(b), bool(int(a)&int(b)))
-                self.assertEqual(a|int(b), int(a)|int(b))
-                self.assertIsNot(a|int(b), bool(int(a)|int(b)))
-                self.assertEqual(a^int(b), int(a)^int(b))
-                self.assertIsNot(a^int(b), bool(int(a)^int(b)))
-                self.assertEqual(int(a)&b, int(a)&int(b))
-                self.assertIsNot(int(a)&b, bool(int(a)&int(b)))
-                self.assertEqual(int(a)|b, int(a)|int(b))
-                self.assertIsNot(int(a)|b, bool(int(a)|int(b)))
-                self.assertEqual(int(a)^b, int(a)^int(b))
-                self.assertIsNot(int(a)^b, bool(int(a)^int(b)))
+                self.assertIs(a&b, logiczna(liczba_całkowita(a)&liczba_całkowita(b)))
+                self.assertIs(a|b, logiczna(liczba_całkowita(a)|liczba_całkowita(b)))
+                self.assertIs(a^b, logiczna(liczba_całkowita(a)^liczba_całkowita(b)))
+                self.assertEqual(a&liczba_całkowita(b), liczba_całkowita(a)&liczba_całkowita(b))
+                self.assertIsNot(a&liczba_całkowita(b), logiczna(liczba_całkowita(a)&liczba_całkowita(b)))
+                self.assertEqual(a|liczba_całkowita(b), liczba_całkowita(a)|liczba_całkowita(b))
+                self.assertIsNot(a|liczba_całkowita(b), logiczna(liczba_całkowita(a)|liczba_całkowita(b)))
+                self.assertEqual(a^liczba_całkowita(b), liczba_całkowita(a)^liczba_całkowita(b))
+                self.assertIsNot(a^liczba_całkowita(b), logiczna(liczba_całkowita(a)^liczba_całkowita(b)))
+                self.assertEqual(liczba_całkowita(a)&b, liczba_całkowita(a)&liczba_całkowita(b))
+                self.assertIsNot(liczba_całkowita(a)&b, logiczna(liczba_całkowita(a)&liczba_całkowita(b)))
+                self.assertEqual(liczba_całkowita(a)|b, liczba_całkowita(a)|liczba_całkowita(b))
+                self.assertIsNot(liczba_całkowita(a)|b, logiczna(liczba_całkowita(a)|liczba_całkowita(b)))
+                self.assertEqual(liczba_całkowita(a)^b, liczba_całkowita(a)^liczba_całkowita(b))
+                self.assertIsNot(liczba_całkowita(a)^b, logiczna(liczba_całkowita(a)^liczba_całkowita(b)))
 
         self.assertIs(1==1, True)
         self.assertIs(1==0, False)
@@ -170,18 +170,18 @@ class BoolTest(unittest.TestCase):
         self.assertIs(not False, True)
 
     def test_convert(self):
-        self.assertRaises(TypeError, bool, 42, 42)
-        self.assertIs(bool(10), True)
-        self.assertIs(bool(1), True)
-        self.assertIs(bool(-1), True)
-        self.assertIs(bool(0), False)
-        self.assertIs(bool("hello"), True)
-        self.assertIs(bool(""), False)
-        self.assertIs(bool(), False)
+        self.assertRaises(BłądTypu, logiczna, 42, 42)
+        self.assertIs(logiczna(10), True)
+        self.assertIs(logiczna(1), True)
+        self.assertIs(logiczna(-1), True)
+        self.assertIs(logiczna(0), False)
+        self.assertIs(logiczna("hello"), True)
+        self.assertIs(logiczna(""), False)
+        self.assertIs(logiczna(), False)
 
     def test_keyword_args(self):
-        with self.assertRaisesRegex(TypeError, 'keyword argument'):
-            bool(x=10)
+        with self.assertRaisesRegex(BłądTypu, 'keyword argument'):
+            logiczna(x=10)
 
     def test_format(self):
         self.assertEqual("%d" % False, "0")
@@ -190,24 +190,24 @@ class BoolTest(unittest.TestCase):
         self.assertEqual("%x" % True, "1")
 
     def test_hasattr(self):
-        self.assertIs(hasattr([], "append"), True)
-        self.assertIs(hasattr([], "wobble"), False)
+        self.assertIs(ma_atrybut([], "append"), True)
+        self.assertIs(ma_atrybut([], "wobble"), False)
 
     def test_callable(self):
-        self.assertIs(callable(len), True)
-        self.assertIs(callable(1), False)
+        self.assertIs(wywoływalny(długość), True)
+        self.assertIs(wywoływalny(1), False)
 
     def test_isinstance(self):
-        self.assertIs(isinstance(True, bool), True)
-        self.assertIs(isinstance(False, bool), True)
-        self.assertIs(isinstance(True, int), True)
-        self.assertIs(isinstance(False, int), True)
-        self.assertIs(isinstance(1, bool), False)
-        self.assertIs(isinstance(0, bool), False)
+        self.assertIs(jest_instancją(True, logiczna), True)
+        self.assertIs(jest_instancją(False, logiczna), True)
+        self.assertIs(jest_instancją(True, liczba_całkowita), True)
+        self.assertIs(jest_instancją(False, liczba_całkowita), True)
+        self.assertIs(jest_instancją(1, logiczna), False)
+        self.assertIs(jest_instancją(0, logiczna), False)
 
     def test_issubclass(self):
-        self.assertIs(issubclass(bool, int), True)
-        self.assertIs(issubclass(int, bool), False)
+        self.assertIs(jest_podklasą(logiczna, liczba_całkowita), True)
+        self.assertIs(jest_podklasą(liczba_całkowita, logiczna), False)
 
     def test_contains(self):
         self.assertIs(1 in {}, False)
@@ -241,20 +241,20 @@ class BoolTest(unittest.TestCase):
 
     def test_boolean(self):
         self.assertEqual(True & 1, 1)
-        self.assertNotIsInstance(True & 1, bool)
+        self.assertNotIsInstance(True & 1, logiczna)
         self.assertIs(True & True, True)
 
         self.assertEqual(True | 1, 1)
-        self.assertNotIsInstance(True | 1, bool)
+        self.assertNotIsInstance(True | 1, logiczna)
         self.assertIs(True | True, True)
 
         self.assertEqual(True ^ 1, 0)
-        self.assertNotIsInstance(True ^ 1, bool)
+        self.assertNotIsInstance(True ^ 1, logiczna)
         self.assertIs(True ^ True, False)
 
     def test_fileclosed(self):
         try:
-            with open(os_helper.TESTFN, "w", encoding="utf-8") as f:
+            with otwórz(os_helper.TESTFN, "w", encoding="utf-8") as f:
                 self.assertIs(f.closed, False)
             self.assertIs(f.closed, True)
         finally:
@@ -262,9 +262,9 @@ class BoolTest(unittest.TestCase):
 
     def test_types(self):
         # types are always true.
-        for t in [bool, complex, dict, float, int, list, object,
-                  set, str, tuple, type]:
-            self.assertIs(bool(t), True)
+        for t in [logiczna, liczba_zespolona, słownik, liczba_zmiennoprzecinkowa, liczba_całkowita, lista, obiekt,
+                  zbiór, tekst, krotka, rodzaj]:
+            self.assertIs(logiczna(t), True)
 
     def test_operator(self):
         import operator
@@ -288,7 +288,7 @@ class BoolTest(unittest.TestCase):
 
     def test_pickle(self):
         import pickle
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             self.assertIs(pickle.loads(pickle.dumps(True, proto)), True)
             self.assertIs(pickle.loads(pickle.dumps(False, proto)), False)
 
@@ -306,24 +306,24 @@ class BoolTest(unittest.TestCase):
         # Verify that TypeError occurs when bad things are returned
         # from __bool__().  This isn't really a bool test, but
         # it's related.
-        check = lambda o: self.assertRaises(TypeError, bool, o)
-        class Foo(object):
+        check = lambda o: self.assertRaises(BłądTypu, logiczna, o)
+        class Foo(obiekt):
             def __bool__(self):
                 return self
         check(Foo())
 
-        class Bar(object):
+        class Bar(obiekt):
             def __bool__(self):
                 return "Yes"
         check(Bar())
 
-        class Baz(int):
+        class Baz(liczba_całkowita):
             def __bool__(self):
                 return self
         check(Baz())
 
         # __bool__() must return a bool not an int
-        class Spam(int):
+        class Spam(liczba_całkowita):
             def __bool__(self):
                 return 1
         check(Spam())
@@ -331,12 +331,12 @@ class BoolTest(unittest.TestCase):
         class Eggs:
             def __len__(self):
                 return -1
-        self.assertRaises(ValueError, bool, Eggs())
+        self.assertRaises(BłądWartości, logiczna, Eggs())
 
     def test_interpreter_convert_to_bool_raises(self):
         class SymbolicBool:
             def __bool__(self):
-                raise TypeError
+                raise BłądTypu
 
         class Symbol:
             def __gt__(self, other):
@@ -344,7 +344,7 @@ class BoolTest(unittest.TestCase):
 
         x = Symbol()
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             if x > 0:
                 msg = "x > 0 was true"
             else:
@@ -354,8 +354,8 @@ class BoolTest(unittest.TestCase):
         del x
 
     def test_from_bytes(self):
-        self.assertIs(bool.from_bytes(b'\x00'*8, 'big'), False)
-        self.assertIs(bool.from_bytes(b'abcd', 'little'), True)
+        self.assertIs(logiczna.from_bytes(b'\x00'*8, 'big'), False)
+        self.assertIs(logiczna.from_bytes(b'abcd', 'little'), True)
 
     def test_sane_len(self):
         # this test just tests our assumptions about __len__
@@ -365,33 +365,33 @@ class BoolTest(unittest.TestCase):
                 def __len__(self):
                     return badval
             try:
-                bool(A())
-            except (Exception) as e_bool:
+                logiczna(A())
+            except (Wyjątek) as e_bool:
                 try:
-                    len(A())
-                except (Exception) as e_len:
-                    self.assertEqual(str(e_bool), str(e_len))
+                    długość(A())
+                except (Wyjątek) as e_len:
+                    self.assertEqual(tekst(e_bool), tekst(e_len))
 
     def test_blocked(self):
         class A:
             __bool__ = None
-        self.assertRaises(TypeError, bool, A())
+        self.assertRaises(BłądTypu, logiczna, A())
 
         class B:
             def __len__(self):
                 return 10
             __bool__ = None
-        self.assertRaises(TypeError, bool, B())
+        self.assertRaises(BłądTypu, logiczna, B())
 
         class C:
             __len__ = None
-        self.assertRaises(TypeError, bool, C())
+        self.assertRaises(BłądTypu, logiczna, C())
 
     def test_len_when_bool_raises_attributeerror(self):
         # See https://github.com/python/cpython/issues/162678.
         class ErrDescr:
             def __get__(self, obj, typ=None):
-                raise AttributeError
+                raise BłądAtrybutu
 
         def make(value):
             class X:
@@ -400,13 +400,13 @@ class BoolTest(unittest.TestCase):
                     return value
             return X()
 
-        self.assertRaises(TypeError, bool, make('illegal'))
-        self.assertRaises(TypeError, bool, make(0.1))
-        self.assertRaises(ValueError, bool, make(-1))
-        self.assertRaises(OverflowError, bool, make(1 << 64))
+        self.assertRaises(BłądTypu, logiczna, make('illegal'))
+        self.assertRaises(BłądTypu, logiczna, make(0.1))
+        self.assertRaises(BłądWartości, logiczna, make(-1))
+        self.assertRaises(BłądPrzepełnienia, logiczna, make(1 << 64))
 
-        self.assertIs(bool(make(0)), False)
-        self.assertIs(bool(make(1)), True)
+        self.assertIs(logiczna(make(0)), False)
+        self.assertIs(logiczna(make(1)), True)
 
         class A:
             def __bool__(self):
@@ -422,18 +422,18 @@ class BoolTest(unittest.TestCase):
             def __index__(self):
                 return 1
 
-        self.assertIs(bool(make(A())), False)
-        self.assertIs(bool(make(B())), True)
+        self.assertIs(logiczna(make(A())), False)
+        self.assertIs(logiczna(make(B())), True)
 
     def test_real_and_imag(self):
         self.assertEqual(True.real, 1)
         self.assertEqual(True.imag, 0)
-        self.assertIs(type(True.real), int)
-        self.assertIs(type(True.imag), int)
+        self.assertIs(rodzaj(True.real), liczba_całkowita)
+        self.assertIs(rodzaj(True.imag), liczba_całkowita)
         self.assertEqual(False.real, 0)
         self.assertEqual(False.imag, 0)
-        self.assertIs(type(False.real), int)
-        self.assertIs(type(False.imag), int)
+        self.assertIs(rodzaj(False.real), liczba_całkowita)
+        self.assertIs(rodzaj(False.imag), liczba_całkowita)
 
     def test_bool_called_at_least_once(self):
         class X:
@@ -452,11 +452,11 @@ class BoolTest(unittest.TestCase):
         self.assertGreaterEqual(x.count, 1)
 
     def test_bool_new(self):
-        self.assertIs(bool.__new__(bool), False)
-        self.assertIs(bool.__new__(bool, 1), True)
-        self.assertIs(bool.__new__(bool, 0), False)
-        self.assertIs(bool.__new__(bool, False), False)
-        self.assertIs(bool.__new__(bool, True), True)
+        self.assertIs(logiczna.__new__(logiczna), False)
+        self.assertIs(logiczna.__new__(logiczna, 1), True)
+        self.assertIs(logiczna.__new__(logiczna, 0), False)
+        self.assertIs(logiczna.__new__(logiczna, False), False)
+        self.assertIs(logiczna.__new__(logiczna, True), True)
 
 
 if __name__ == "__main__":

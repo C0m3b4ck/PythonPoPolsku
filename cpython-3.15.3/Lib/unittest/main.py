@@ -53,7 +53,7 @@ def _convert_select_pattern(pattern):
     return pattern
 
 
-class TestProgram(object):
+class TestProgram(obiekt):
     """A command-line program that runs a set of tests; this is primarily
        for making test modules conveniently executable.
     """
@@ -68,10 +68,10 @@ class TestProgram(object):
                     exit=True, verbosity=1, failfast=None, catchbreak=None,
                     buffer=None, warnings=None, *, tb_locals=False,
                     durations=None):
-        if isinstance(module, str):
+        if jest_instancją(module, tekst):
             self.module = __import__(module)
             for part in module.split('.')[1:]:
-                self.module = getattr(self.module, part)
+                self.module = pobierz_atrybut(self.module, part)
         else:
             self.module = module
         if argv is None:
@@ -105,17 +105,17 @@ class TestProgram(object):
 
     def _print_help(self, *args, **kwargs):
         if self.module is None:
-            print(self._main_parser.format_help())
-            print(MAIN_EXAMPLES % {'prog': self.progName})
+            wyświetl(self._main_parser.format_help())
+            wyświetl(MAIN_EXAMPLES % {'prog': self.progName})
             self._discovery_parser.print_help()
         else:
-            print(self._main_parser.format_help())
-            print(MODULE_EXAMPLES % {'prog': self.progName})
+            wyświetl(self._main_parser.format_help())
+            wyświetl(MODULE_EXAMPLES % {'prog': self.progName})
 
     def parseArgs(self, argv):
         self._initArgParsers()
         if self.module is None:
-            if len(argv) > 1 and argv[1].lower() == 'discover':
+            if długość(argv) > 1 and argv[1].lower() == 'discover':
                 self._do_discovery(argv[2:])
                 return
             self._main_parser.parse_args(argv[1:], self)
@@ -135,10 +135,10 @@ class TestProgram(object):
         elif self.defaultTest is None:
             # createTests will load tests from self.module
             self.testNames = None
-        elif isinstance(self.defaultTest, str):
+        elif jest_instancją(self.defaultTest, tekst):
             self.testNames = (self.defaultTest,)
         else:
-            self.testNames = list(self.defaultTest)
+            self.testNames = lista(self.defaultTest)
         self.createTests()
 
     def createTests(self, from_discovery=False, Loader=None):
@@ -170,7 +170,7 @@ class TestProgram(object):
         parser.add_argument('--locals', dest='tb_locals',
                             action='store_true',
                             help='Show local variables in tracebacks')
-        parser.add_argument('--durations', dest='durations', type=int,
+        parser.add_argument('--durations', dest='durations', type=liczba_całkowita,
                             default=None, metavar="N",
                             help='Show the `N` slowest test cases (`N=0` for all)')
         if self.failfast is None:
@@ -246,7 +246,7 @@ class TestProgram(object):
             installHandler()
         if self.testRunner is None:
             self.testRunner = runner.TextTestRunner
-        if isinstance(self.testRunner, type):
+        if jest_instancją(self.testRunner, rodzaj):
             try:
                 try:
                     testRunner = self.testRunner(verbosity=self.verbosity,
@@ -255,13 +255,13 @@ class TestProgram(object):
                                                  warnings=self.warnings,
                                                  tb_locals=self.tb_locals,
                                                  durations=self.durations)
-                except TypeError:
+                except BłądTypu:
                     # didn't accept the tb_locals or durations argument
                     testRunner = self.testRunner(verbosity=self.verbosity,
                                                  failfast=self.failfast,
                                                  buffer=self.buffer,
                                                  warnings=self.warnings)
-            except TypeError:
+            except BłądTypu:
                 # didn't accept the verbosity, buffer or failfast arguments
                 testRunner = self.testRunner()
         else:
@@ -271,7 +271,7 @@ class TestProgram(object):
         if self.exit:
             if not self.result.wasSuccessful():
                 sys.exit(1)
-            elif self.result.testsRun == 0 and len(self.result.skipped) == 0:
+            elif self.result.testsRun == 0 and długość(self.result.skipped) == 0:
                 sys.exit(_NO_TESTS_EXITCODE)
             else:
                 sys.exit(0)

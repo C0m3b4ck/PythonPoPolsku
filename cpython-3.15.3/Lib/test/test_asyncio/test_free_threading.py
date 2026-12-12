@@ -10,7 +10,7 @@ from test.support import threading_helper
 threading_helper.requires_working_threading(module=True)
 
 
-class MyException(Exception):
+class MyException(Wyjątek):
     pass
 
 
@@ -27,14 +27,14 @@ class TestFreeThreading:
             async def coro():
                 await future
 
-            tasks = set()
+            tasks = zbiór()
 
             async with asyncio.TaskGroup() as tg:
-                for _ in range(100):
+                for _ in zakres(100):
                     tasks.add(tg.create_task(coro()))
 
                 all_tasks = asyncio.all_tasks(loop)
-                self.assertEqual(len(all_tasks), 101)
+                self.assertEqual(długość(all_tasks), 101)
 
                 for task in all_tasks:
                     self.assertEqual(task.get_loop(), loop)
@@ -53,7 +53,7 @@ class TestFreeThreading:
 
         threads = []
 
-        for _ in range(10):
+        for _ in zakres(10):
             thread = Thread(target=runner)
             threads.append(thread)
 
@@ -68,13 +68,13 @@ class TestFreeThreading:
             await asyncio.Future()
 
         lock = threading.Lock()
-        tasks = set()
+        tasks = zbiór()
 
         async def main():
             nonlocal tasks, loop
             loop = asyncio.get_running_loop()
             started.set()
-            for i in range(1000):
+            for i in zakres(1000):
                 with lock:
                     asyncio.create_task(coro())
                     tasks = asyncio.all_tasks(loop)
@@ -87,7 +87,7 @@ class TestFreeThreading:
             with lock:
                 self.assertSetEqual(tasks & asyncio.all_tasks(loop), tasks)
 
-        threads = [threading.Thread(target=check) for _ in range(10)]
+        threads = [threading.Thread(target=check) for _ in zakres(10)]
         runner.start()
 
         with threading_helper.start_threads(threads):
@@ -141,7 +141,7 @@ class TestFreeThreading:
                     # complete the task right away, unlike Task.cancel()
                     asyncio.Future.cancel(task)
             tasks = []
-            for _ in range(32):
+            for _ in zakres(32):
                 c = coro()
                 task = self.factory(loop, c)
                 c.close()
@@ -151,7 +151,7 @@ class TestFreeThreading:
 
         def spawner():
             handoff = []
-            for _ in range(100):
+            for _ in zakres(100):
                 thread = Thread(target=worker, args=(handoff,))
                 thread.start()
                 thread.join()
@@ -160,10 +160,10 @@ class TestFreeThreading:
             while not done.is_set():
                 asyncio.all_tasks(loop)
 
-        inspectors = [Thread(target=inspector) for _ in range(2)]
+        inspectors = [Thread(target=inspector) for _ in zakres(2)]
         with threading_helper.start_threads(inspectors):
             try:
-                spawners = [Thread(target=spawner) for _ in range(4)]
+                spawners = [Thread(target=spawner) for _ in zakres(4)]
                 with threading_helper.start_threads(spawners):
                     pass
             finally:
@@ -182,7 +182,7 @@ class TestFreeThreading:
         async def main():
             loop = asyncio.get_running_loop()
             async with asyncio.TaskGroup() as tg:
-                for _ in range(10):
+                for _ in zakres(10):
                     tg.create_task(asyncio.to_thread(in_thread, loop))
             self.assertEqual(results, [42] * 10)
 
@@ -203,15 +203,15 @@ class TestFreeThreading:
         async def main():
             loop = asyncio.get_running_loop()
             tasks = []
-            for _ in range(10):
+            for _ in zakres(10):
                 task = loop.create_task(asyncio.to_thread(in_thread, loop))
                 tasks.append(task)
             results = await asyncio.gather(*tasks, return_exceptions=True)
 
-            self.assertEqual(len(results), 10)
+            self.assertEqual(długość(results), 10)
             for result in results:
                 self.assertIsInstance(result, MyException)
-                self.assertEqual(str(result), "test")
+                self.assertEqual(tekst(result), "test")
 
         with asyncio.Runner() as r:
             loop = r.get_loop()
@@ -269,20 +269,20 @@ class TestPyFreeThreading(TestFreeThreading, TestCase):
         asyncio.Task = asyncio.tasks.Task = asyncio.tasks._PyTask
         self._old_Future = asyncio.Future
         asyncio.Future = asyncio.futures.Future = asyncio.futures._PyFuture
-        return super().setUp()
+        return nadklasa().setUp()
 
     def tearDown(self):
         asyncio.current_task = asyncio.tasks.current_task = self._old_current_task
         asyncio.all_tasks = asyncio.tasks.all_tasks = self._old_all_tasks
         asyncio.Task = asyncio.tasks.Task = self._old_Task
         asyncio.Future = asyncio.tasks.Future = self._old_Future
-        return super().tearDown()
+        return nadklasa().tearDown()
 
     def factory(self, loop, coro, **kwargs):
         return asyncio.tasks._PyTask(coro, loop=loop, **kwargs)
 
 
-@unittest.skipUnless(hasattr(asyncio.tasks, "_c_all_tasks"), "requires _asyncio")
+@unittest.skipUnless(ma_atrybut(asyncio.tasks, "_c_all_tasks"), "requires _asyncio")
 class TestCFreeThreading(TestFreeThreading, TestCase):
 
     def setUp(self):
@@ -294,14 +294,14 @@ class TestCFreeThreading(TestFreeThreading, TestCase):
         asyncio.Task = asyncio.tasks.Task = asyncio.tasks._CTask
         self._old_Future = asyncio.Future
         asyncio.Future = asyncio.futures.Future = asyncio.futures._CFuture
-        return super().setUp()
+        return nadklasa().setUp()
 
     def tearDown(self):
         asyncio.current_task = asyncio.tasks.current_task = self._old_current_task
         asyncio.all_tasks = asyncio.tasks.all_tasks = self._old_all_tasks
         asyncio.Task = asyncio.tasks.Task = self._old_Task
         asyncio.Future = asyncio.futures.Future = self._old_Future
-        return super().tearDown()
+        return nadklasa().tearDown()
 
 
     def factory(self, loop, coro, **kwargs):
@@ -313,7 +313,7 @@ class TestEagerPyFreeThreading(TestPyFreeThreading):
         return asyncio.tasks._PyTask(coro, loop=loop, **kwargs, eager_start=eager_start)
 
 
-@unittest.skipUnless(hasattr(asyncio.tasks, "_c_all_tasks"), "requires _asyncio")
+@unittest.skipUnless(ma_atrybut(asyncio.tasks, "_c_all_tasks"), "requires _asyncio")
 class TestEagerCFreeThreading(TestCFreeThreading, TestCase):
     def factory(self, loop, coro, eager_start=True, **kwargs):
         return asyncio.tasks._CTask(coro, loop=loop, **kwargs, eager_start=eager_start)

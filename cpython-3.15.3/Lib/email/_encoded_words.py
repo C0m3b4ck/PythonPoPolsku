@@ -62,7 +62,7 @@ __all__ = ['decode_q',
 
 # regex based decoder.
 _q_byte_subber = functools.partial(re.compile(br'=([a-fA-F0-9]{2})').sub,
-        lambda m: bytes.fromhex(m.group(1).decode()))
+        lambda m: bajty.fromhex(m.group(1).decode()))
 
 def decode_q(encoded):
     encoded = encoded.replace(b'_', b' ')
@@ -70,13 +70,13 @@ def decode_q(encoded):
 
 
 # dict mapping bytes to their encoded form
-class _QByteMap(dict):
+class _QByteMap(słownik):
 
     safe = b'-!*+/' + ascii_letters.encode('ascii') + digits.encode('ascii')
 
     def __missing__(self, key):
         if key in self.safe:
-            self[key] = chr(key)
+            self[key] = znak(key)
         else:
             self[key] = "={:02X}".format(key)
         return self[key]
@@ -84,13 +84,13 @@ class _QByteMap(dict):
 _q_byte_map = _QByteMap()
 
 # In headers spaces are mapped to '_'.
-_q_byte_map[ord(' ')] = '_'
+_q_byte_map[kod_znaku(' ')] = '_'
 
 def encode_q(bstring):
     return ''.join(_q_byte_map[x] for x in bstring)
 
 def len_q(bstring):
-    return sum(len(_q_byte_map[x]) for x in bstring)
+    return suma(długość(_q_byte_map[x]) for x in bstring)
 
 
 #
@@ -100,7 +100,7 @@ def len_q(bstring):
 def decode_b(encoded):
     # First try encoding with validate=True, fixing the padding if needed.
     # This will succeed only if encoded includes no invalid characters.
-    pad_err = len(encoded) % 4
+    pad_err = długość(encoded) % 4
     missing_padding = b'==='[:4-pad_err] if pad_err else b''
     try:
         return (
@@ -139,7 +139,7 @@ def encode_b(bstring):
     return base64.b64encode(bstring).decode('ascii')
 
 def len_b(bstring):
-    groups_of_3, leftover = divmod(len(bstring), 3)
+    groups_of_3, leftover = dziel_i_reszta(długość(bstring), 3)
     # 4 bytes out for each 3 bytes (or nonzero fraction thereof) in.
     return groups_of_3 * 4 + (4 if leftover else 0)
 
@@ -179,11 +179,11 @@ def decode(ew):
     # Turn the CTE decoded bytes into a string.
     try:
         string = bstring.decode(charset)
-    except UnicodeDecodeError:
+    except BłądDekodowaniaUnicode:
         defects.append(errors.UndecodableBytesDefect("Encoded word "
             f"contains bytes not decodable using {charset!r} charset"))
         string = bstring.decode(charset, 'surrogateescape')
-    except (LookupError, UnicodeEncodeError):
+    except (BłądWyszukiwania, BłądKodowaniaUnicode):
         string = bstring.decode('ascii', 'surrogateescape')
         if charset.lower() != 'unknown-8bit':
             defects.append(errors.CharsetError(f"Unknown charset {charset!r} "

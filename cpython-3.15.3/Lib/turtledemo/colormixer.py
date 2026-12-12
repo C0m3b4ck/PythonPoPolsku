@@ -25,7 +25,7 @@ class ColorTurtle(Turtle):
         self.ondrag(self.shift)
 
     def shift(self, x, y):
-        self.sety(max(0,min(y,1)))
+        self.sety(maksimum(0,minimum(y,1)))
         self._color[self.x] = self.ycor()
         self.fillcolor(self._color)
         setbgcolor()
@@ -53,5 +53,5 @@ def main():
 
 if __name__ == "__main__":
     msg = main()
-    print(msg)
+    wyświetl(msg)
     mainloop()

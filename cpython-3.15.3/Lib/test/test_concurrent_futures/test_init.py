@@ -37,7 +37,7 @@ def init_fail(log_queue=None):
         logger.setLevel('CRITICAL')
         logger.propagate = False
     time.sleep(0.1)  # let some futures be scheduled
-    raise ValueError('error in initializer')
+    raise BłądWartości('error in initializer')
 
 
 class InitializerMixin(ExecutorMixin):
@@ -46,14 +46,14 @@ class InitializerMixin(ExecutorMixin):
     def setUp(self):
         global INITIALIZER_STATUS
         INITIALIZER_STATUS = 'uninitialized'
-        self.executor_kwargs = dict(initializer=init,
+        self.executor_kwargs = słownik(initializer=init,
                                     initargs=('initialized',))
-        super().setUp()
+        nadklasa().setUp()
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_initializer(self):
         futures = [self.executor.submit(get_init_status)
-                   for _ in range(self.worker_count)]
+                   for _ in zakres(self.worker_count)]
 
         for f in futures:
             self.assertEqual(f.result(), 'initialized')
@@ -63,19 +63,19 @@ class FailingInitializerMixin(ExecutorMixin):
     worker_count = 2
 
     def setUp(self):
-        if hasattr(self, "ctx"):
+        if ma_atrybut(self, "ctx"):
             # Pass a queue to redirect the child's logging output
             self.mp_context = self.get_context()
             self.log_queue = self.mp_context.Queue()
-            self.executor_kwargs = dict(initializer=init_fail,
+            self.executor_kwargs = słownik(initializer=init_fail,
                                         initargs=(self.log_queue,))
         else:
             # In a thread pool, the child shares our logging setup
             # (see _assert_logged())
             self.mp_context = None
             self.log_queue = None
-            self.executor_kwargs = dict(initializer=init_fail)
-        super().setUp()
+            self.executor_kwargs = słownik(initializer=init_fail)
+        nadklasa().setUp()
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def test_initializer(self):
@@ -113,12 +113,12 @@ class FailingInitializerMixin(ExecutorMixin):
             with self.assertLogs('concurrent.futures', 'CRITICAL') as cm:
                 yield
             output = cm.output
-        self.assertTrue(any(msg in line for line in output),
+        self.assertTrue(którakolwiek(msg in line for line in output),
                         output)
 
 
-create_executor_tests(globals(), InitializerMixin)
-create_executor_tests(globals(), FailingInitializerMixin)
+create_executor_tests(zmienne_globalne(), InitializerMixin)
+create_executor_tests(zmienne_globalne(), FailingInitializerMixin)
 
 
 @unittest.skipIf(sys.platform == "win32", "Resource Tracker doesn't run on Windows")
@@ -130,7 +130,7 @@ class FailingInitializerResourcesTest(unittest.TestCase):
     def _test(self, test_class):
         try:
             _check_system_limits()
-        except NotImplementedError:
+        except BłądNiezaimplementowania:
             self.skipTest("ProcessPoolExecutor unavailable on this system")
 
         runner = unittest.TextTestRunner(stream=io.StringIO())

@@ -52,13 +52,13 @@ class TestDecodeB(TestEmailBase):
 class TestDecode(TestEmailBase):
 
     def test_wrong_format_input_raises(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             _ew.decode('=?badone?=')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             _ew.decode('=?')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             _ew.decode('')
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             _ew.decode('=?utf-8?X?somevalue?=')
 
     def _test(self, source, result, charset='us-ascii', lang='', defects=[]):

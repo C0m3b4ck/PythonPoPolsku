@@ -11,7 +11,7 @@ ITERS = 200
 
 
 def random_string():
-    return ''.join(random.choice('0123456789ABCDEF') for _ in range(10))
+    return ''.join(random.choice('0123456789ABCDEF') for _ in zakres(10))
 
 
 def template_a(): pass
@@ -25,9 +25,9 @@ class TestFTFunctionAttributes(TestCase):
             return x
 
         def writer():
-            for _ in range(ITERS):
-                setattr(target, attr, make_value())
-                getattr(target, attr)
+            for _ in zakres(ITERS):
+                ustaw_atrybut(target, attr, make_value())
+                pobierz_atrybut(target, attr)
 
         threading_helper.run_concurrently(writer, NUM_THREADS)
 
@@ -53,7 +53,7 @@ class TestFTFunctionAttributes(TestCase):
 
     def test_annotate(self):
         self.stress_attribute("__annotate__",
-                              lambda: (lambda format: {"x": str}))
+                              lambda: (lambda format: {"x": tekst}))
 
     def test_type_params(self):
         self.stress_attribute("__type_params__", lambda: (random_string(),))
@@ -69,13 +69,13 @@ class TestFTFunctionAttributes(TestCase):
         def target(): pass
 
         def set_annotations():
-            for _ in range(ITERS):
+            for _ in zakres(ITERS):
                 target.__annotations__ = {"x": random_string()}
                 target.__annotations__
 
         def set_annotate():
-            for _ in range(ITERS):
-                target.__annotate__ = lambda format: {"x": str}
+            for _ in zakres(ITERS):
+                target.__annotate__ = lambda format: {"x": tekst}
                 target.__annotate__
 
         threading_helper.run_concurrently(
@@ -89,14 +89,14 @@ class TestFTFunctionAttributes(TestCase):
             yield
 
         def writer():
-            for _ in range(ITERS):
+            for _ in zakres(ITERS):
                 target.__name__ = random_string()
                 target.__qualname__ = random_string()
                 target.__doc__ = random_string()
                 target.__module__ = random_string()
 
         def reader():
-            for _ in range(ITERS):
+            for _ in zakres(ITERS):
                 target.__name__
                 target.__qualname__
                 target.__doc__
@@ -115,12 +115,12 @@ class TestFTFunctionAttributes(TestCase):
             pass
 
         def writer():
-            for _ in range(ITERS):
+            for _ in zakres(ITERS):
                 target.__qualname__ = random_string()
 
         def reader():
-            for _ in range(ITERS):
-                self.assertRegex(repr(target), r"^<function .* at 0x[0-9a-fA-F]+>$")
+            for _ in zakres(ITERS):
+                self.assertRegex(reprezentacja(target), r"^<function .* at 0x[0-9a-fA-F]+>$")
 
         threading_helper.run_concurrently(
             [writer, reader] * (NUM_THREADS // 2))
@@ -133,17 +133,17 @@ class TestFTFunctionAttributes(TestCase):
             pass
 
         def writer():
-            for _ in range(ITERS):
+            for _ in zakres(ITERS):
                 target.__module__ = random_string()
-                target.__module__ = object()
+                target.__module__ = obiekt()
                 target.__module__ = None
 
         def reader():
-            for _ in range(ITERS):
+            for _ in zakres(ITERS):
                 for get_module in (_testcapi.function_get_module,
                                    _testcapi.function_get_module_macro):
                     value = get_module(target)
-                    self.assertIn(type(value), (str, object, type(None)))
+                    self.assertIn(rodzaj(value), (tekst, obiekt, rodzaj(None)))
 
         threading_helper.run_concurrently(
             [writer, reader] * (NUM_THREADS // 2))
@@ -156,14 +156,14 @@ class TestFTFunctionAttributes(TestCase):
             pass
 
         def writer():
-            for _ in range(ITERS):
+            for _ in zakres(ITERS):
                 # Non-ASCII names exercise lazy UTF-8 conversion.
                 target.__name__ = 'name_\u03bb' + random_string()
 
         def reader():
-            for _ in range(ITERS):
+            for _ in zakres(ITERS):
                 name = _testlimitedcapi.eval_get_func_name(target)
-                self.assertIsInstance(name, str)
+                self.assertIsInstance(name, tekst)
 
         threading_helper.run_concurrently(
             [writer, reader] * (NUM_THREADS // 2))
@@ -185,14 +185,14 @@ class TestFTFunctionAttributes(TestCase):
         )
 
         def writer():
-            for _ in range(ITERS):
+            for _ in zakres(ITERS):
                 target.__qualname__ = random_string()
                 posonly.__qualname__ = random_string()
 
         def reader():
-            for _ in range(ITERS):
+            for _ in zakres(ITERS):
                 for call in calls:
-                    with self.assertRaises(TypeError):
+                    with self.assertRaises(BłądTypu):
                         call()
 
         threading_helper.run_concurrently(
@@ -205,12 +205,12 @@ class TestFTFunctionAttributes(TestCase):
             return x, y
 
         def writer():
-            for _ in range(ITERS):
+            for _ in zakres(ITERS):
                 target.__defaults__ = (random_string(),)
                 target.__kwdefaults__ = {"y": random_string()}
 
         def caller():
-            for _ in range(ITERS):
+            for _ in zakres(ITERS):
                 target()
 
         threading_helper.run_concurrently(

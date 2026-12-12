@@ -34,7 +34,7 @@ from compression._common import _streams
 from compression.zstd._zstdfile import ZstdFile, open, _nbytes
 
 # zstd_version_number is (MAJOR * 100 * 100 + MINOR * 100 + RELEASE)
-zstd_version_info = (*divmod(_zstd.zstd_version_number // 100, 100),
+zstd_version_info = (*dziel_i_reszta(_zstd.zstd_version_number // 100, 100),
                      _zstd.zstd_version_number % 100)
 """Version number of the runtime zstd library as a tuple of integers."""
 
@@ -48,15 +48,15 @@ class FrameInfo:
     __slots__ = 'decompressed_size', 'dictionary_id'
 
     def __init__(self, decompressed_size, dictionary_id):
-        super().__setattr__('decompressed_size', decompressed_size)
-        super().__setattr__('dictionary_id', dictionary_id)
+        nadklasa().__setattr__('decompressed_size', decompressed_size)
+        nadklasa().__setattr__('dictionary_id', dictionary_id)
 
     def __repr__(self):
         return (f'FrameInfo(decompressed_size={self.decompressed_size}, '
                 f'dictionary_id={self.dictionary_id})')
 
     def __setattr__(self, name, _):
-        raise AttributeError(f"can't set attribute {name!r}")
+        raise BłądAtrybutu(f"can't set attribute {name!r}")
 
 
 def get_frame_info(frame_buffer):
@@ -85,15 +85,15 @@ def train_dict(samples, dict_size):
 
     *dict_size* is the dictionary's maximum size, in bytes.
     """
-    if not isinstance(dict_size, int):
-        ds_cls = type(dict_size).__qualname__
-        raise TypeError(f'dict_size must be an int object, not {ds_cls!r}.')
+    if not jest_instancją(dict_size, liczba_całkowita):
+        ds_cls = rodzaj(dict_size).__qualname__
+        raise BłądTypu(f'dict_size must be an int object, not {ds_cls!r}.')
 
-    samples = tuple(samples)
+    samples = krotka(samples)
     chunks = b''.join(samples)
-    chunk_sizes = tuple(_nbytes(sample) for sample in samples)
+    chunk_sizes = krotka(_nbytes(sample) for sample in samples)
     if not chunks:
-        raise ValueError("samples contained no data; can't train dictionary.")
+        raise BłądWartości("samples contained no data; can't train dictionary.")
     dict_content = _zstd.train_dict(chunks, chunk_sizes, dict_size)
     return ZstdDict(dict_content)
 
@@ -118,18 +118,18 @@ def finalize_dict(zstd_dict, /, samples, dict_size, level):
     level can provide improvements.
     """
 
-    if not isinstance(zstd_dict, ZstdDict):
-        raise TypeError('zstd_dict argument should be a ZstdDict object.')
-    if not isinstance(dict_size, int):
-        raise TypeError('dict_size argument should be an int object.')
-    if not isinstance(level, int):
-        raise TypeError('level argument should be an int object.')
+    if not jest_instancją(zstd_dict, ZstdDict):
+        raise BłądTypu('zstd_dict argument should be a ZstdDict object.')
+    if not jest_instancją(dict_size, liczba_całkowita):
+        raise BłądTypu('dict_size argument should be an int object.')
+    if not jest_instancją(level, liczba_całkowita):
+        raise BłądTypu('level argument should be an int object.')
 
-    samples = tuple(samples)
+    samples = krotka(samples)
     chunks = b''.join(samples)
-    chunk_sizes = tuple(_nbytes(sample) for sample in samples)
+    chunk_sizes = krotka(_nbytes(sample) for sample in samples)
     if not chunks:
-        raise ValueError("The samples are empty content, can't finalize the "
+        raise BłądWartości("The samples are empty content, can't finalize the "
                          "dictionary.")
     dict_content = _zstd.finalize_dict(zstd_dict.dict_content, chunks,
                                        chunk_sizes, dict_size, level)

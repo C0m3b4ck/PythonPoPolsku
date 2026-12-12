@@ -104,11 +104,11 @@ from warnings import deprecated
 
 try:
     import _pyrepl.utils
-except ModuleNotFoundError:
+except NieZnalezionoModułu:
     _pyrepl = None
 
 
-class Restart(Exception):
+class Restart(Wyjątek):
     """Causes a debugger to be restarted for the debugged python program."""
     pass
 
@@ -137,7 +137,7 @@ def find_function(funcname, filename):
     cre = re.compile(r'(?:async\s+)?def\s+%s(\s*\[.+\])?\s*[(]' % re.escape(funcname))
     try:
         fp = tokenize.open(filename)
-    except OSError:
+    except BłądSystemuOperacyjnego:
         lines = linecache.getlines(filename)
         if not lines:
             return None
@@ -146,7 +146,7 @@ def find_function(funcname, filename):
     funcstart = 0
     # consumer of this info expects the first line to be 1
     with fp:
-        for lineno, line in enumerate(fp, start=1):
+        for lineno, line in wylicz(fp, start=1):
             if cre.match(line):
                 funcstart, funcdef = lineno, line
             elif funcdef:
@@ -154,18 +154,18 @@ def find_function(funcname, filename):
 
             if funcdef:
                 try:
-                    code = compile(funcdef, filename, 'exec')
-                except Exception:
+                    code = skompiluj(funcdef, filename, 'exec')
+                except Wyjątek:
                     continue
                 # We should always be able to find the code object here
-                funccode = next(c for c in code.co_consts if
-                                isinstance(c, CodeType) and c.co_name == funcname)
+                funccode = następny(c for c in code.co_consts if
+                                jest_instancją(c, CodeType) and c.co_name == funcname)
                 lineno_offset = find_first_executable_line(funccode)
                 return funcname, filename, funcstart + lineno_offset - 1
     return None
 
 def lasti2lineno(code, lasti):
-    linestarts = list(dis.findlinestarts(code))
+    linestarts = lista(dis.findlinestarts(code))
     linestarts.reverse()
     for i, lineno in linestarts:
         if lasti >= i:
@@ -173,16 +173,16 @@ def lasti2lineno(code, lasti):
     return 0
 
 
-class _rstr(str):
+class _rstr(tekst):
     """String that doesn't quote its repr."""
     def __repr__(self):
         return self
 
 
 class _ExecutableTarget:
-    filename: str
-    code: CodeType | str
-    namespace: dict
+    filename: tekst
+    code: CodeType | tekst
+    namespace: słownik
 
 
 class _ScriptTarget(_ExecutableTarget):
@@ -195,19 +195,19 @@ class _ScriptTarget(_ExecutableTarget):
         if not sys.flags.safe_path:
             sys.path[0] = os.path.dirname(self._target)
 
-    @staticmethod
+    @metoda_statyczna
     def _check(target):
         """
         Check that target is plausibly a script.
         """
         if not os.path.exists(target):
-            print(f'Error: {target} does not exist')
+            wyświetl(f'Error: {target} does not exist')
             sys.exit(1)
         if os.path.isdir(target):
-            print(f'Error: {target} is a directory')
+            wyświetl(f'Error: {target} is a directory')
             sys.exit(1)
 
-    @staticmethod
+    @metoda_statyczna
     def _safe_realpath(path):
         """
         Return the canonical path (realpath) if it is accessible from the userspace.
@@ -222,19 +222,19 @@ class _ScriptTarget(_ExecutableTarget):
     def __repr__(self):
         return self._target
 
-    @property
+    @właściwość
     def filename(self):
         return self._target
 
-    @property
+    @właściwość
     def code(self):
         # Open the file each time because the file may be modified
         with io.open_code(self._target) as fp:
             return f"exec(compile({fp.read()!r}, {self._target!r}, 'exec'))"
 
-    @property
+    @właściwość
     def namespace(self):
-        return dict(
+        return słownik(
             __name__='__main__',
             __file__=self._target,
             __builtins__=__builtins__,
@@ -249,27 +249,27 @@ class _ModuleTarget(_ExecutableTarget):
         import runpy
         try:
             _, self._spec, self._code = runpy._get_module_details(self._target)
-        except ImportError as e:
-            print(f"ImportError: {e}")
+        except BłądImportu as e:
+            wyświetl(f"ImportError: {e}")
             sys.exit(1)
-        except Exception:
+        except Wyjątek:
             traceback.print_exc()
             sys.exit(1)
 
     def __repr__(self):
         return self._target
 
-    @property
+    @właściwość
     def filename(self):
         return self._code.co_filename
 
-    @property
+    @właściwość
     def code(self):
         return self._code
 
-    @property
+    @właściwość
     def namespace(self):
-        return dict(
+        return słownik(
             __name__='__main__',
             __file__=os.path.normcase(os.path.abspath(self.filename)),
             __package__=self._spec.parent,
@@ -287,27 +287,27 @@ class _ZipTarget(_ExecutableTarget):
         sys.path.insert(0, self._target)
         try:
             _, self._spec, self._code = runpy._get_main_module_details()
-        except ImportError as e:
-            print(f"ImportError: {e}")
+        except BłądImportu as e:
+            wyświetl(f"ImportError: {e}")
             sys.exit(1)
-        except Exception:
+        except Wyjątek:
             traceback.print_exc()
             sys.exit(1)
 
     def __repr__(self):
         return self._target
 
-    @property
+    @właściwość
     def filename(self):
         return self._code.co_filename
 
-    @property
+    @właściwość
     def code(self):
         return self._code
 
-    @property
+    @właściwość
     def namespace(self):
-        return dict(
+        return słownik(
             __name__='__main__',
             __file__=os.path.normcase(os.path.abspath(self.filename)),
             __package__=self._spec.parent,
@@ -320,27 +320,27 @@ class _ZipTarget(_ExecutableTarget):
 class _PdbInteractiveConsole(code.InteractiveConsole):
     def __init__(self, ns=None, message=None):
         self._message = message
-        super().__init__(locals=ns, local_exit=True)
+        nadklasa().__init__(locals=ns, local_exit=True)
 
     def write(self, data):
         if self._message is not None:
             self._message(data, end='')
         else:
-            super().write(data)
+            nadklasa().write(data)
 
     def more_lines(self, text):
         # Generic Python multi-line completeness heuristic.
         # Strips pyrepl's trailing auto-indent before compiling.
         # This should be functionally identical to simple_interact._more_lines
         src = text.rstrip(" \t")
-        n = len(src)
+        n = długość(src)
         if n > 0 and text[n-1] == '\n':
             text = src
         try:
             code_obj = self.compile(text, "<stdin>", "single")
-        except (OverflowError, SyntaxError, ValueError):
+        except (BłądPrzepełnienia, BłądSkładni, BłądWartości):
             lines = text.splitlines(keepends=True)
-            if len(lines) == 1:
+            if długość(lines) == 1:
                 return False
             last = lines[-1]
             return ((last.startswith((" ", "\t")) or last.strip() != "")
@@ -365,7 +365,7 @@ def set_default_backend(backend):
     """Set the default backend to use for Pdb instances."""
     global _default_backend
     if backend not in ('settrace', 'monitoring'):
-        raise ValueError("Invalid backend: %s" % backend)
+        raise BłądWartości("Invalid backend: %s" % backend)
     _default_backend = backend
 
 
@@ -381,7 +381,7 @@ def _pyrepl_available():
     else:
         try:
             from _pyrepl.main import CAN_USE_PYREPL
-        except ModuleNotFoundError:
+        except NieZnalezionoModułu:
             CAN_USE_PYREPL = False
     return CAN_USE_PYREPL
 
@@ -394,12 +394,12 @@ class PdbPyReplInput:
         self.prompt = prompt
         self.console = _PdbInteractiveConsole()
         if not (os.isatty(stdin.fileno())):
-            raise ValueError("stdin is not a TTY")
+            raise BłądWartości("stdin is not a TTY")
         self.readline_wrapper = _pyrepl.readline._ReadlineWrapper(
             f_in=stdin.fileno(),
             f_out=stdout.fileno(),
             config=_pyrepl.readline.ReadlineConfig(
-                completer_delims=frozenset(' \t\n`@#%^&*()=+[{]}\\|;:\'",<>?')
+                completer_delims=zbiór_stały(' \t\n`@#%^&*()=+[{]}\\|;:\'",<>?')
             )
         )
         self.readline_wrapper.get_reader().gen_colors = self.gen_colors
@@ -410,11 +410,11 @@ class PdbPyReplInput:
             if text.strip() == "\x1a":
                 # Ctrl + Z raises EOFError to quit pdb
                 # This is similarly handled in simple_interact.py
-                raise EOFError
+                raise BłądKońcaPliku
             cmd, _, line = self.pdb_instance.parseline(text)
             if not line or not cmd:
                 return False
-            func = getattr(self.pdb_instance, 'do_' + cmd, None)
+            func = pobierz_atrybut(self.pdb_instance, 'do_' + cmd, None)
             if func is not None:
                 return False
             return self.console.more_lines(text)
@@ -426,11 +426,11 @@ class PdbPyReplInput:
                 self.readline_wrapper.multiline_input(
                     more_lines,
                     self.prompt,
-                    '... ' + ' ' * (len(self.prompt) - 4)
+                    '... ' + ' ' * (długość(self.prompt) - 4)
                 ) + '\n'
             )
             return multiline
-        except EOFError:
+        except BłądKońcaPliku:
             return 'EOF'
         finally:
             self.readline_wrapper.set_completer(pyrepl_completer)
@@ -444,7 +444,7 @@ class PdbPyReplInput:
         if state == 0:
             origline = self.readline_wrapper.get_line_buffer()
             line = origline.lstrip()
-            stripped = len(origline) - len(line)
+            stripped = długość(origline) - długość(line)
             begidx = self.readline_wrapper.get_begidx() - stripped
             endidx = self.readline_wrapper.get_endidx() - stripped
             if begidx > 0:
@@ -453,15 +453,15 @@ class PdbPyReplInput:
                     compfunc = self.pdb_instance.completedefault
                 else:
                     try:
-                        compfunc = getattr(self.pdb_instance, 'complete_' + cmd)
-                    except AttributeError:
+                        compfunc = pobierz_atrybut(self.pdb_instance, 'complete_' + cmd)
+                    except BłądAtrybutu:
                         compfunc = self.pdb_instance.completedefault
             else:
                 compfunc = self.pdb_instance.completenames
             self.completion_matches = compfunc(text, line, begidx, endidx)
         try:
             return self.completion_matches[state]
-        except IndexError:
+        except BłądIndeksu:
             return None
 
     def gen_colors(self, buffer):
@@ -470,16 +470,16 @@ class PdbPyReplInput:
         if not buffer.strip():
             return
 
-        leading_spaces = len(buffer) - len(buffer.lstrip())
+        leading_spaces = długość(buffer) - długość(buffer.lstrip())
         leading_text = buffer.split()[0]
-        if hasattr(self.pdb_instance, 'do_' + leading_text):
+        if ma_atrybut(self.pdb_instance, 'do_' + leading_text):
             yield ColorSpan(
-                Span(leading_spaces, leading_spaces + len(leading_text) - 1),
+                Span(leading_spaces, leading_spaces + długość(leading_text) - 1),
                 "soft_keyword"
             )
             # Redact the command text with spaces so there will be no duplicated
             # color span generated for it later.
-            redact_length = leading_spaces + len(leading_text)
+            redact_length = leading_spaces + długość(leading_text)
             buffer = ' ' * redact_length + buffer[redact_length:]
 
         yield from _pyrepl.utils.gen_colors(buffer)
@@ -516,14 +516,14 @@ class Pdb(bdb.Bdb, cmd.Cmd):
             import readline
             # remove some common file name delimiters
             readline.set_completer_delims(' \t\n`@#%^&*()=+[{]}\\|;:\'",<>?')
-        except ImportError:
+        except BłądImportu:
             pass
 
         self.pyrepl_input = None
         if _pyrepl_available():
             try:
                 self.pyrepl_input = PdbPyReplInput(self, self.stdin, self.stdout, self.prompt)
-            except Exception:
+            except Wyjątek:
                 pass
         self.allow_kbdint = False
         self.nosigint = nosigint
@@ -538,16 +538,16 @@ class Pdb(bdb.Bdb, cmd.Cmd):
             local_rcfile = os.path.abspath(".pdbrc")
 
             try:
-                with open(home_rcfile, encoding='utf-8') as rcfile:
+                with otwórz(home_rcfile, encoding='utf-8') as rcfile:
                     self.rcLines.extend(rcfile)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
 
             if local_rcfile != home_rcfile:
                 try:
-                    with open(local_rcfile, encoding='utf-8') as rcfile:
+                    with otwórz(local_rcfile, encoding='utf-8') as rcfile:
                         self.rcLines.extend(rcfile)
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     pass
 
         self.commands = {} # associates a command list to breakpoint numbers
@@ -559,7 +559,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         self.async_shim_frame = None
         self.async_awaitable = None
 
-        self._chained_exceptions = tuple()
+        self._chained_exceptions = krotka()
         self._chained_exception_index = 0
 
         self._current_task = None
@@ -578,7 +578,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         if commands is not None:
             self.rcLines.extend(commands)
 
-        super().set_trace(frame)
+        nadklasa().set_trace(frame)
 
     async def set_trace_async(self, frame=None, *, commands=None):
         if self.async_awaitable is not None:
@@ -616,7 +616,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
                             self.set_continue()
                         self.start_trace()
                     await self.async_awaitable
-                except Exception:
+                except Wyjątek:
                     self._error_exc()
             else:
                 break
@@ -633,7 +633,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
 
     def sigint_handler(self, signum, frame):
         if self.allow_kbdint:
-            raise KeyboardInterrupt
+            raise PrzerwanieKlawiatury
         self.message("\nProgram interrupted. (Use 'cont' to resume).")
         self.set_step()
         self.set_trace(frame)
@@ -681,7 +681,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
             ]
             self.rcLines = []
 
-    @property
+    @właściwość
     @deprecated("The frame locals reference is no longer cached. Use 'curframe.f_locals' instead.")
     def curframe_locals(self):
         return self.curframe.f_locals
@@ -727,7 +727,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         Returns True if the normal interaction function must be called,
         False otherwise."""
         # self.currentbp is set in bdb in Bdb.break_here if a breakpoint was hit
-        if getattr(self, "currentbp", False) and \
+        if pobierz_atrybut(self, "currentbp", False) and \
                self.currentbp in self.commands:
             currentbp = self.currentbp
             self.currentbp = 0
@@ -759,7 +759,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         # actually occurred in this case. The debugger uses this debug event to
         # stop when the debuggee is returning from such generators.
         prefix = 'Internal ' if (not exc_traceback
-                                    and exc_type is StopIteration) else ''
+                                    and exc_type is ZatrzymanieIteracji) else ''
         self.message('%s%s' % (prefix, self._format_exc(exc_value)))
         self.interaction(frame, exc_traceback)
 
@@ -767,13 +767,13 @@ class Pdb(bdb.Bdb, cmd.Cmd):
     def _replace_attribute(self, attrs):
         original_attrs = {}
         for attr, value in attrs.items():
-            original_attrs[attr] = getattr(self, attr)
-            setattr(self, attr, value)
+            original_attrs[attr] = pobierz_atrybut(self, attr)
+            ustaw_atrybut(self, attr, value)
         try:
             yield
         finally:
             for attr, value in original_attrs.items():
-                setattr(self, attr, value)
+                ustaw_atrybut(self, attr, value)
 
     @contextmanager
     def _maybe_use_pyrepl_as_stdin(self):
@@ -799,7 +799,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
                     self.cmdloop()
                 self.allow_kbdint = False
                 break
-            except KeyboardInterrupt:
+            except PrzerwanieKlawiatury:
                 self.message('--KeyboardInterrupt--')
 
     def _save_initial_file_mtime(self, frame):
@@ -810,7 +810,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
             if filename not in self._file_mtime_table:
                 try:
                     self._file_mtime_table[filename] = os.path.getmtime(filename)
-                except Exception:
+                except Wyjątek:
                     pass
             frame = frame.f_back
 
@@ -820,7 +820,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         try:
             filename = self.curframe.f_code.co_filename
             mtime = os.path.getmtime(filename)
-        except Exception:
+        except Wyjątek:
             return
         if (filename in self._file_mtime_table and
             mtime != self._file_mtime_table[filename]):
@@ -855,7 +855,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
 
         """
         _exceptions = []
-        if isinstance(tb_or_exc, BaseException):
+        if jest_instancją(tb_or_exc, BłądPodstawowy):
             traceback, current = tb_or_exc.__traceback__, tb_or_exc
 
             while current is not None:
@@ -869,7 +869,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
                 ):
                     current = current.__context__
 
-                if len(_exceptions) >= self.MAX_CHAINED_EXCEPTION_DEPTH:
+                if długość(_exceptions) >= self.MAX_CHAINED_EXCEPTION_DEPTH:
                     self.message(
                         f"More than {self.MAX_CHAINED_EXCEPTION_DEPTH}"
                         " chained exceptions found, not all exceptions"
@@ -878,7 +878,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
                     break
         else:
             traceback = tb_or_exc
-        return tuple(reversed(_exceptions)), traceback
+        return krotka(odwróć(_exceptions)), traceback
 
     @contextmanager
     def _hold_exceptions(self, exceptions):
@@ -893,18 +893,18 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         """
         try:
             self._chained_exceptions = exceptions
-            self._chained_exception_index = len(exceptions) - 1
+            self._chained_exception_index = długość(exceptions) - 1
             yield
         finally:
             # we can't put those in forget as otherwise they would
             # be cleared on exception change
-            self._chained_exceptions = tuple()
+            self._chained_exceptions = krotka()
             self._chained_exception_index = 0
 
     def _get_asyncio_task(self):
         try:
             task = asyncio.current_task()
-        except RuntimeError:
+        except BłądWykonania:
             task = None
         return task
 
@@ -913,7 +913,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         if Pdb._previous_sigint_handler:
             try:
                 signal.signal(signal.SIGINT, Pdb._previous_sigint_handler)
-            except ValueError:  # ValueError: signal only works in main thread
+            except BłądWartości:  # ValueError: signal only works in main thread
                 pass
             else:
                 Pdb._previous_sigint_handler = None
@@ -921,7 +921,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         self._current_task = self._get_asyncio_task()
 
         _chained_exceptions, tb = self._get_tb_and_exceptions(tb_or_exc)
-        if isinstance(tb_or_exc, BaseException):
+        if jest_instancją(tb_or_exc, BłądPodstawowy):
             assert tb is not None, "main exception must have a traceback"
         with self._hold_exceptions(_chained_exceptions):
             self.setup(frame, tb)
@@ -943,13 +943,13 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         """
         # reproduce the behavior of the standard displayhook, not printing None
         if obj is not None:
-            self.message(repr(obj))
+            self.message(reprezentacja(obj))
 
     @contextmanager
     def _enable_multiline_input(self):
         try:
             import readline
-        except ImportError:
+        except BłądImportu:
             yield
             return
 
@@ -962,7 +962,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
                     return
 
                 last_line = last_line.rstrip('\r\n')
-                indent = len(last_line) - len(last_line.lstrip())
+                indent = długość(last_line) - długość(last_line.lstrip())
                 if last_line.endswith(":"):
                     indent += 4
                 readline.insert_text(' ' * indent)
@@ -988,13 +988,13 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         # source compiled to multiple code objects, we should use this feature.
         # Otherwise, we can just raise an exception and normal exec will be used.
 
-        code = compile(source, "<string>", "exec")
-        if not any(isinstance(const, CodeType) for const in code.co_consts):
+        code = skompiluj(source, "<string>", "exec")
+        if not którakolwiek(jest_instancją(const, CodeType) for const in code.co_consts):
             return False
 
         # locals could be a proxy which does not support pop
         # copy it first to avoid modifying the original locals
-        locals_copy = dict(locals)
+        locals_copy = słownik(locals)
 
         locals_copy["__pdb_eval__"] = {
             "result": None,
@@ -1003,8 +1003,8 @@ class Pdb(bdb.Bdb, cmd.Cmd):
 
         # If the source is an expression, we need to print its value
         try:
-            compile(source, "<string>", "eval")
-        except SyntaxError:
+            skompiluj(source, "<string>", "eval")
+        except BłądSkładni:
             pass
         else:
             source = "__pdb_eval__['result'] = " + source
@@ -1035,16 +1035,16 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         # that to get the code object of __pdb_scope()
         ns = {}
         try:
-            exec(source_with_closure, {}, ns)
-        except Exception:
+            wykonaj(source_with_closure, {}, ns)
+        except Wyjątek:
             return False
         code = ns["__pdb_outer"]()
 
-        cells = tuple(types.CellType(locals_copy.get(var)) for var in code.co_freevars)
+        cells = krotka(types.CellType(locals_copy.get(var)) for var in code.co_freevars)
 
         try:
-            exec(code, globals, locals_copy, closure=cells)
-        except Exception:
+            wykonaj(code, globals, locals_copy, closure=cells)
+        except Wyjątek:
             return False
 
         # get the data we need from the statement
@@ -1057,7 +1057,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         locals.update(pdb_eval["write_back"])
         eval_result = pdb_eval["result"]
         if eval_result is not None:
-            self.message(repr(eval_result))
+            self.message(reprezentacja(eval_result))
 
         return True
 
@@ -1072,7 +1072,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         ns = globals | locals
         # We use __pdb_locals to do write back
         ns["__pdb_locals"] = locals
-        exec(source_async, ns)
+        wykonaj(source_async, ns)
         self.async_awaitable = ns["__pdb_await"]()
 
     def _read_code(self, line):
@@ -1088,16 +1088,16 @@ class Pdb(bdb.Bdb, cmd.Cmd):
                     while (code := codeop.compile_command(buffer, '<stdin>', 'single')) is None:
                         if self.use_rawinput:
                             try:
-                                line = input(continue_prompt)
-                            except (EOFError, KeyboardInterrupt):
+                                line = wprowadź(continue_prompt)
+                            except (BłądKońcaPliku, PrzerwanieKlawiatury):
                                 self.lastcmd = ""
-                                print('\n')
+                                wyświetl('\n')
                                 return None, None, False
                         else:
                             self.stdout.write(continue_prompt)
                             self.stdout.flush()
                             line = self.stdin.readline()
-                            if not len(line):
+                            if not długość(line):
                                 self.lastcmd = ""
                                 self.stdout.write('\n')
                                 self.stdout.flush()
@@ -1110,7 +1110,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
                         else:
                             buffer += '\n' + line
                     self.lastcmd = buffer
-        except SyntaxError as e:
+        except BłądSkładni as e:
             # Maybe it's an await expression/statement
             if (
                 self.async_shim_frame is not None
@@ -1142,7 +1142,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
                     return True
                 else:
                     if not self._exec_in_closure(buffer, globals, locals):
-                        exec(code, globals, locals)
+                        wykonaj(code, globals, locals)
             finally:
                 sys.stdout = save_stdout
                 sys.stdin = save_stdin
@@ -1190,15 +1190,15 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         args = line.split()
         while args[0] in self.aliases:
             line = self.aliases[args[0]]
-            for idx in range(1, 10):
+            for idx in zakres(1, 10):
                 if f'%{idx}' in line:
-                    if idx >= len(args):
+                    if idx >= długość(args):
                         self.error(f"Not enough arguments for alias '{args[0]}'")
                         # This is a no-op
                         return "!"
                     line = line.replace(f'%{idx}', args[idx])
                 elif '%*' not in line:
-                    if idx < len(args):
+                    if idx < długość(args):
                         self.error(f"Too many arguments for alias '{args[0]}'")
                         # This is a no-op
                         return "!"
@@ -1231,8 +1231,8 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         if not self.commands_defining:
             if line.startswith('_pdbcmd'):
                 command, arg, line = self.parseline(line)
-                if hasattr(self, command):
-                    return getattr(self, command)(arg)
+                if ma_atrybut(self, command):
+                    return pobierz_atrybut(self, command)(arg)
             return cmd.Cmd.onecmd(self, line)
         else:
             return self.handle_command_def(line)
@@ -1257,8 +1257,8 @@ class Pdb(bdb.Bdb, cmd.Cmd):
             cmdlist.append(cmd)
         # Determine if we must stop
         try:
-            func = getattr(self, 'do_' + cmd)
-        except AttributeError:
+            func = pobierz_atrybut(self, 'do_' + cmd)
+        except BłądAtrybutu:
             func = self.default
         # one of the resuming commands
         if func.__name__ in self.commands_resuming:
@@ -1267,7 +1267,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
 
     def _colorize_code(self, code):
         if self.colorize and _pyrepl:
-            colors = list(_pyrepl.utils.gen_colors(code))
+            colors = lista(_pyrepl.utils.gen_colors(code))
             chars, _ = _pyrepl.utils.disp_str(code, colors=colors, force_color=True)
             code = "".join(chars)
         return code
@@ -1275,10 +1275,10 @@ class Pdb(bdb.Bdb, cmd.Cmd):
     # interface abstraction functions
 
     def message(self, msg, end='\n'):
-        print(msg, end=end, file=self.stdout)
+        wyświetl(msg, end=end, file=self.stdout)
 
     def error(self, msg):
-        print('***', msg, file=self.stdout)
+        wyświetl('***', msg, file=self.stdout)
 
     # convenience variables
 
@@ -1290,7 +1290,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
     # Generic completion functions.  Individual complete_foo methods can be
     # assigned below to one of these functions.
 
-    @property
+    @właściwość
     def rlcompleter(self):
         """Return the `Completer` class from `rlcompleter`, while avoiding the
         side effects of changing the completer from `import rlcompleter`.
@@ -1299,10 +1299,10 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         fixed, then we don't need this and we can just `import rlcompleter` in
         `Pdb.__init__`.
         """
-        if not hasattr(self, "_rlcompleter"):
+        if not ma_atrybut(self, "_rlcompleter"):
             try:
                 import readline
-            except ImportError:
+            except BłądImportu:
                 # readline is not available, just get the Completer
                 from rlcompleter import Completer
                 self._rlcompleter = Completer
@@ -1318,7 +1318,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
     def completenames(self, text, line, begidx, endidx):
         # Overwrite completenames() of cmd so for the command completion,
         # if no current command matches, check for expressions as well
-        commands = super().completenames(text, line, begidx, endidx)
+        commands = nadklasa().completenames(text, line, begidx, endidx)
         for alias in self.aliases:
             if alias.startswith(text):
                 commands.append(alias)
@@ -1338,7 +1338,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         # First, try to find matching functions (i.e. expressions).
         try:
             ret = self._complete_expression(text, line, begidx, endidx)
-        except Exception:
+        except Wyjątek:
             ret = []
         # Then, try to complete file names as well.
         globs = glob.glob(glob.escape(text) + '*')
@@ -1353,8 +1353,8 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         # Complete a breakpoint number.  (This would be more helpful if we could
         # display additional info along with the completions, such as file/line
         # of the breakpoint.)
-        return [str(i) for i, bp in enumerate(bdb.Breakpoint.bpbynumber)
-                if bp is not None and str(i).startswith(text)]
+        return [tekst(i) for i, bp in wylicz(bdb.Breakpoint.bpbynumber)
+                if bp is not None and tekst(i).startswith(text)]
 
     def _complete_expression(self, text, line, begidx, endidx):
         # Complete an arbitrary expression.
@@ -1375,11 +1375,11 @@ class Pdb(bdb.Bdb, cmd.Cmd):
                 else:
                     obj = ns[dotted[0]]
                 for part in dotted[1:-1]:
-                    obj = getattr(obj, part)
-            except (KeyError, AttributeError):
+                    obj = pobierz_atrybut(obj, part)
+            except (BłądKlucza, BłądAtrybutu):
                 return []
             prefix = '.'.join(dotted[:-1]) + '.'
-            return [prefix + n for n in dir(obj) if n.startswith(dotted[-1])]
+            return [prefix + n for n in spis_atrybutów(obj) if n.startswith(dotted[-1])]
         else:
             if text.startswith("$"):
                 # Complete convenience variables
@@ -1391,7 +1391,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
     def _complete_indentation(self, text, line, begidx, endidx):
         try:
             import readline
-        except ImportError:
+        except BłądImportu:
             return []
         # Fill in spaces to form a 4-space indent
         return [' ' * (4 - readline.get_begidx() % 4)]
@@ -1421,7 +1421,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
     def _enable_rlcompleter(self, ns):
         try:
             import readline
-        except ImportError:
+        except BłądImportu:
             yield
             return
 
@@ -1489,7 +1489,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         reached.
         """
         if not arg:
-            for bp in reversed(bdb.Breakpoint.bpbynumber):
+            for bp in odwróć(bdb.Breakpoint.bpbynumber):
                 if bp is None:
                     continue
                 bnum = bp.number
@@ -1499,13 +1499,13 @@ class Pdb(bdb.Bdb, cmd.Cmd):
                 return
         else:
             try:
-                bnum = int(arg)
+                bnum = liczba_całkowita(arg)
             except:
                 self._print_invalid_arg(arg)
                 return
         try:
             self.get_bpbynumber(bnum)
-        except ValueError as err:
+        except BłądWartości as err:
             self.error('cannot set commands: %s' % err)
             return
 
@@ -1522,7 +1522,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         self.commands_defining = True
         try:
             self.cmdloop()
-        except KeyboardInterrupt:
+        except PrzerwanieKlawiatury:
             # Restore old definitions.
             if old_commands:
                 self.commands[bnum] = old_commands
@@ -1585,23 +1585,23 @@ class Pdb(bdb.Bdb, cmd.Cmd):
                 filename = f
             arg = arg[colon+1:].lstrip()
             try:
-                lineno = int(arg)
-            except ValueError:
+                lineno = liczba_całkowita(arg)
+            except BłądWartości:
                 self.error('Bad lineno: %s' % arg)
                 return
         else:
             # no colon; can be lineno or function
             try:
-                lineno = int(arg)
-            except ValueError:
+                lineno = liczba_całkowita(arg)
+            except BłądWartości:
                 try:
-                    func = eval(arg,
+                    func = oblicz(arg,
                                 self.curframe.f_globals,
                                 self.curframe.f_locals)
                 except:
                     func = arg
                 try:
-                    if hasattr(func, '__func__'):
+                    if ma_atrybut(func, '__func__'):
                         func = func.__func__
                     code = func.__code__
                     #use co_name to identify the bkpt (function names
@@ -1618,7 +1618,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
                                    'or was not found along sys.path.' % arg)
                         return
                     funcname = ok # ok contains a function name
-                    lineno = int(ln)
+                    lineno = liczba_całkowita(ln)
         if not filename:
             filename = self.defaultFile()
         filename = self.canonic(filename)
@@ -1661,10 +1661,10 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         failed = (None, None, None)
         # Input is identifier, may be in single quotes
         idstring = identifier.split("'")
-        if len(idstring) == 1:
+        if długość(idstring) == 1:
             # not in single quotes
             id = idstring[0].strip()
-        elif len(idstring) == 3:
+        elif długość(idstring) == 3:
             # quoted
             id = idstring[1].strip()
         else:
@@ -1674,11 +1674,11 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         # Protection for derived debuggers
         if parts[0] == 'self':
             del parts[0]
-            if len(parts) == 0:
+            if długość(parts) == 0:
                 return failed
         # Best first guess at file to look at
         fname = self.defaultFile()
-        if len(parts) == 1:
+        if długość(parts) == 1:
             item = parts[0]
         else:
             # More than one part.
@@ -1728,7 +1728,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         for i in args:
             try:
                 bp = self.get_bpbynumber(i)
-            except ValueError as err:
+            except BłądWartości as err:
                 self.error(err)
             else:
                 bp.enable()
@@ -1752,7 +1752,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         for i in args:
             try:
                 bp = self.get_bpbynumber(i)
-            except ValueError as err:
+            except BłądWartości as err:
                 self.error(err)
             else:
                 bp.disable()
@@ -1777,13 +1777,13 @@ class Pdb(bdb.Bdb, cmd.Cmd):
             if err := self._compile_error_message(cond):
                 self.error('Invalid condition %s: %r' % (cond, err))
                 return
-        except IndexError:
+        except BłądIndeksu:
             cond = None
         try:
             bp = self.get_bpbynumber(args[0].strip())
-        except IndexError:
+        except BłądIndeksu:
             self.error('Breakpoint number expected')
-        except ValueError as err:
+        except BłądWartości as err:
             self.error(err)
         else:
             bp.cond = cond
@@ -1811,12 +1811,12 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         if not args:
             self.error('Breakpoint number expected')
             return
-        if len(args) == 1:
+        if długość(args) == 1:
             count = 0
-        elif len(args) == 2:
+        elif długość(args) == 2:
             try:
-                count = int(args[1])
-            except ValueError:
+                count = liczba_całkowita(args[1])
+            except BłądWartości:
                 self._print_invalid_arg(arg)
                 return
         else:
@@ -1824,7 +1824,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
             return
         try:
             bp = self.get_bpbynumber(args[0].strip())
-        except ValueError as err:
+        except BłądWartości as err:
             self.error(err)
         else:
             bp.ignore = count
@@ -1843,8 +1843,8 @@ class Pdb(bdb.Bdb, cmd.Cmd):
 
     def _prompt_for_confirmation(self, prompt, default):
         try:
-            reply = input(prompt)
-        except EOFError:
+            reply = wprowadź(prompt)
+        except BłądKońcaPliku:
             reply = default
         return reply.strip().lower()
 
@@ -1873,8 +1873,8 @@ class Pdb(bdb.Bdb, cmd.Cmd):
             filename = arg[:i]
             arg = arg[i+1:]
             try:
-                lineno = int(arg)
-            except ValueError:
+                lineno = liczba_całkowita(arg)
+            except BłądWartości:
                 err = "Invalid line number (%s)" % arg
             else:
                 bplist = self.get_breaks(filename, lineno)[:]
@@ -1889,7 +1889,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         for i in numberlist:
             try:
                 bp = self.get_bpbynumber(i)
-            except ValueError as err:
+            except BłądWartości as err:
                 self.error(err)
             else:
                 self.clear_bpbynumber(i)
@@ -1913,8 +1913,8 @@ class Pdb(bdb.Bdb, cmd.Cmd):
             count = None
         else:
             try:
-                count = int(arg)
-            except ValueError:
+                count = liczba_całkowita(arg)
+            except BłądWartości:
                 self.error('Invalid count (%s)' % arg)
                 return
         self.print_stack_trace(count)
@@ -1922,7 +1922,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
     do_bt = do_where
 
     def _select_frame(self, number):
-        assert 0 <= number < len(self.stack)
+        assert 0 <= number < długość(self.stack)
         self.curindex = number
         self.curframe = self.stack[self.curindex][0]
         self.set_convenience_variable(self.curframe, '_frame', self.curframe)
@@ -1948,10 +1948,10 @@ class Pdb(bdb.Bdb, cmd.Cmd):
             )
             return
         if not arg:
-            for ix, exc in enumerate(self._chained_exceptions):
+            for ix, exc in wylicz(self._chained_exceptions):
                 prompt = ">" if ix == self._chained_exception_index else " "
-                rep = repr(exc)
-                if len(rep) > 80:
+                rep = reprezentacja(exc)
+                if długość(rep) > 80:
                     rep = rep[:77] + "..."
                 indicator = (
                     "  -"
@@ -1961,11 +1961,11 @@ class Pdb(bdb.Bdb, cmd.Cmd):
                 self.message(f"{prompt} {indicator} {rep}")
         else:
             try:
-                number = int(arg)
-            except ValueError:
+                number = liczba_całkowita(arg)
+            except BłądWartości:
                 self.error("Argument must be an integer")
                 return
-            if 0 <= number < len(self._chained_exceptions):
+            if 0 <= number < długość(self._chained_exceptions):
                 if self._chained_exceptions[number].__traceback__ is None:
                     self.error("This exception does not have a traceback, cannot jump to it")
                     return
@@ -1986,14 +1986,14 @@ class Pdb(bdb.Bdb, cmd.Cmd):
             self.error('Oldest frame')
             return
         try:
-            count = int(arg or 1)
-        except ValueError:
+            count = liczba_całkowita(arg or 1)
+        except BłądWartości:
             self.error('Invalid frame count (%s)' % arg)
             return
         if count < 0:
             newframe = 0
         else:
-            newframe = max(0, self.curindex - count)
+            newframe = maksimum(0, self.curindex - count)
         self._select_frame(newframe)
     do_u = do_up
 
@@ -2003,18 +2003,18 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         Move the current frame count (default one) levels down in the
         stack trace (to a newer frame).
         """
-        if self.curindex + 1 == len(self.stack):
+        if self.curindex + 1 == długość(self.stack):
             self.error('Newest frame')
             return
         try:
-            count = int(arg or 1)
-        except ValueError:
+            count = liczba_całkowita(arg or 1)
+        except BłądWartości:
             self.error('Invalid frame count (%s)' % arg)
             return
         if count < 0:
-            newframe = len(self.stack) - 1
+            newframe = długość(self.stack) - 1
         else:
-            newframe = min(len(self.stack) - 1, self.curindex + count)
+            newframe = minimum(długość(self.stack) - 1, self.curindex + count)
         self._select_frame(newframe)
     do_d = do_down
 
@@ -2029,8 +2029,8 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         """
         if arg:
             try:
-                lineno = int(arg)
-            except ValueError:
+                lineno = liczba_całkowita(arg)
+            except BłądWartości:
                 self.error('Error in argument: %r' % arg)
                 return
             if lineno <= self.curframe.f_lineno:
@@ -2088,7 +2088,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
             argv0 = sys.argv[0:1]
             try:
                 sys.argv = shlex.split(arg)
-            except ValueError as e:
+            except BłądWartości as e:
                 self.error('Cannot run %s: %s' % (arg, e))
                 return
             sys.argv[:0] = argv0
@@ -2121,7 +2121,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
             try:
                 Pdb._previous_sigint_handler = \
                     signal.signal(signal.SIGINT, self.sigint_handler)
-            except ValueError:
+            except BłądWartości:
                 # ValueError happens when do_continue() is invoked from
                 # a non-main thread in which case we just continue without
                 # SIGINT set. Would printing a message here (once) make
@@ -2146,12 +2146,12 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         if not arg:
             self._print_invalid_arg(arg)
             return
-        if self.curindex + 1 != len(self.stack):
+        if self.curindex + 1 != długość(self.stack):
             self.error('You can only jump within the bottom frame')
             return
         try:
-            arg = int(arg)
-        except ValueError:
+            arg = liczba_całkowita(arg)
+        except BłądWartości:
             self.error("The 'jump' command requires a line number")
         else:
             try:
@@ -2160,7 +2160,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
                 self.curframe.f_lineno = arg
                 self.stack[self.curindex] = self.stack[self.curindex][0], arg
                 self.print_stack_entry(self.stack[self.curindex])
-            except ValueError as e:
+            except BłądWartości as e:
                 self.error('Jump failed: %s' % e)
     do_j = do_jump
 
@@ -2185,7 +2185,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         self.message("ENTERING RECURSIVE DEBUGGER")
         try:
             sys.call_tracing(p.run, (arg, globals, locals))
-        except Exception:
+        except Wyjątek:
             self._error_exc()
         self.message("LEAVING RECURSIVE DEBUGGER")
         self.start_trace()
@@ -2201,12 +2201,12 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         # Show prompt to kill process when in 'inline' mode and if pdb was not
         # started from an interactive console. The attribute sys.ps1 is only
         # defined if the interpreter is in interactive mode.
-        if self.mode == 'inline' and not hasattr(sys, 'ps1'):
+        if self.mode == 'inline' and not ma_atrybut(sys, 'ps1'):
             while True:
                 try:
-                    reply = input('Quitting pdb will kill the process. Quit anyway? [y/n] ')
+                    reply = wprowadź('Quitting pdb will kill the process. Quit anyway? [y/n] ')
                     reply = reply.lower().strip()
-                except EOFError:
+                except BłądKońcaPliku:
                     reply = 'y'
                     self.message('')
                 if reply == 'y' or reply == '':
@@ -2242,7 +2242,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         n = co.co_argcount + co.co_kwonlyargcount
         if co.co_flags & inspect.CO_VARARGS: n = n+1
         if co.co_flags & inspect.CO_VARKEYWORDS: n = n+1
-        for i in range(n):
+        for i in zakres(n):
             name = co.co_varnames[i]
             if name in dict:
                 self.message('%s = %s' % (name, self._safe_repr(dict[name], name)))
@@ -2266,7 +2266,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
 
     def _getval(self, arg):
         try:
-            return eval(arg, self.curframe.f_globals, self.curframe.f_locals)
+            return oblicz(arg, self.curframe.f_globals, self.curframe.f_locals)
         except:
             self._error_exc()
             raise
@@ -2274,10 +2274,10 @@ class Pdb(bdb.Bdb, cmd.Cmd):
     def _getval_except(self, arg, frame=None):
         try:
             if frame is None:
-                return eval(arg, self.curframe.f_globals, self.curframe.f_locals)
+                return oblicz(arg, self.curframe.f_globals, self.curframe.f_locals)
             else:
-                return eval(arg, frame.f_globals, frame.f_locals)
-        except BaseException as exc:
+                return oblicz(arg, frame.f_globals, frame.f_locals)
+        except BłądPodstawowy as exc:
             return _rstr('** raised %s **' % self._format_exc(exc))
 
     def _error_exc(self):
@@ -2296,8 +2296,8 @@ class Pdb(bdb.Bdb, cmd.Cmd):
 
     def _safe_repr(self, obj, expr):
         try:
-            return repr(obj)
-        except Exception as e:
+            return reprezentacja(obj)
+        except Wyjątek as e:
             return _rstr(f"*** repr({expr}) failed: {self._format_exc(e)} ***")
 
     def do_p(self, arg):
@@ -2308,7 +2308,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         if not arg:
             self._print_invalid_arg(arg)
             return
-        self._msg_val_func(arg, repr)
+        self._msg_val_func(arg, reprezentacja)
 
     def do_pp(self, arg):
         """pp expression
@@ -2345,19 +2345,19 @@ class Pdb(bdb.Bdb, cmd.Cmd):
             try:
                 if ',' in arg:
                     first, last = arg.split(',')
-                    first = int(first.strip())
-                    last = int(last.strip())
+                    first = liczba_całkowita(first.strip())
+                    last = liczba_całkowita(last.strip())
                     if last < first:
                         # assume it's a count
                         last = first + last
                 else:
-                    first = int(arg.strip())
-                    first = max(1, first - 5)
-            except ValueError:
+                    first = liczba_całkowita(arg.strip())
+                    first = maksimum(1, first - 5)
+            except BłądWartości:
                 self.error('Error in argument: %r' % arg)
                 return
         elif self.lineno is None or arg == '.':
-            first = max(1, self.curframe.f_lineno - 5)
+            first = maksimum(1, self.curframe.f_lineno - 5)
         else:
             first = self.lineno + 1
         if last is None:
@@ -2368,10 +2368,10 @@ class Pdb(bdb.Bdb, cmd.Cmd):
             lines = linecache.getlines(filename, self.curframe.f_globals)
             self._print_lines(lines[first-1:last], first, breaklist,
                               self.curframe)
-            self.lineno = min(last, len(lines))
-            if len(lines) < last:
+            self.lineno = minimum(last, długość(lines))
+            if długość(lines) < last:
                 self.message('[EOF]')
-        except KeyboardInterrupt:
+        except PrzerwanieKlawiatury:
             pass
         self._validate_file_mtime()
     do_l = do_list
@@ -2388,7 +2388,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         breaklist = self.get_file_breaks(filename)
         try:
             lines, lineno = self._getsourcelines(self.curframe)
-        except OSError as err:
+        except BłądSystemuOperacyjnego as err:
             self.error(err)
             return
         self._print_lines(lines, lineno, breaklist, self.curframe)
@@ -2409,7 +2409,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
             return
         try:
             lines, lineno = self._getsourcelines(obj)
-        except (OSError, TypeError) as err:
+        except (BłądSystemuOperacyjnego, BłądTypu) as err:
             self.error(err)
             return
         self._print_lines(lines, lineno)
@@ -2423,9 +2423,9 @@ class Pdb(bdb.Bdb, cmd.Cmd):
             exc_lineno = self.tb_lineno.get(frame, -1)
         else:
             current_lineno = exc_lineno = -1
-        for lineno, line in enumerate(lines, start):
-            s = str(lineno).rjust(3)
-            if len(s) < 4:
+        for lineno, line in wylicz(lines, start):
+            s = tekst(lineno).rjust(3)
+            if długość(s) < 4:
                 s += ' '
             if lineno in breaks:
                 s += 'B'
@@ -2460,7 +2460,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         # Is it an instance method?
         try:
             code = value.__func__.__code__
-        except Exception:
+        except Wyjątek:
             pass
         if code:
             self.message('Method %s' % code.co_name)
@@ -2468,17 +2468,17 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         # Is it a function?
         try:
             code = value.__code__
-        except Exception:
+        except Wyjątek:
             pass
         if code:
             self.message('Function %s' % code.co_name)
             return
         # Is it a class?
-        if value.__class__ is type:
+        if value.__class__ is rodzaj:
             self.message('Class %s.%s' % (value.__module__, value.__qualname__))
             return
         # None of the above...
-        self.message(type(value))
+        self.message(rodzaj(value))
 
     complete_whatis = _complete_expression
 
@@ -2517,7 +2517,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         if arg:
             try:
                 del self.displaying.get(self.curframe, {})[arg]
-            except KeyError:
+            except BłądKlucza:
                 self.error('not displaying %s' % arg)
         else:
             self.displaying.pop(self.curframe, None)
@@ -2541,7 +2541,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
             self.message(banner)
             try:
                 run_multiline_interactive_console(console)
-            except SystemExit:
+            except WyjścieSystemowe:
                 pass
             self.message(exitmsg)
         else:
@@ -2575,12 +2575,12 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         alias ps pi self
         """
         args = arg.split()
-        if len(args) == 0:
-            keys = sorted(self.aliases.keys())
+        if długość(args) == 0:
+            keys = posortuj(self.aliases.keys())
             for alias in keys:
                 self.message("%s = %s" % (alias, self.aliases[alias]))
             return
-        if len(args) == 1:
+        if długość(args) == 1:
             if args[0] in self.aliases:
                 self.message("%s = %s" % (args[0], self.aliases[args[0]]))
             else:
@@ -2591,7 +2591,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
             alias = ' '.join(args[1:])
             if '%*' not in alias:
                 consecutive = True
-                for idx in range(1, 10):
+                for idx in zakres(1, 10):
                     if f'%{idx}' not in alias:
                         consecutive = False
                     if f'%{idx}' in alias and not consecutive:
@@ -2605,7 +2605,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         Delete the specified alias.
         """
         args = arg.split()
-        if len(args) == 0:
+        if długość(args) == 0:
             self._print_invalid_arg(arg)
             return
         if args[0] in self.aliases:
@@ -2642,7 +2642,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         try:
             for frame_lineno in stack_to_print:
                 self.print_stack_entry(frame_lineno)
-        except KeyboardInterrupt:
+        except PrzerwanieKlawiatury:
             pass
 
     def print_stack_entry(self, frame_lineno, prompt_prefix=None):
@@ -2656,7 +2656,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         stack_entry = self.format_stack_entry(frame_lineno, prompt_prefix)
         if self.colorize:
             lines = stack_entry.split(prompt_prefix, 1)
-            if len(lines) > 1:
+            if długość(lines) > 1:
                 # We have some code to display
                 lines[1] = self._colorize_code(lines[1])
                 stack_entry = prompt_prefix.join(lines)
@@ -2676,11 +2676,11 @@ class Pdb(bdb.Bdb, cmd.Cmd):
             return cmd.Cmd.do_help(self, arg)
         try:
             try:
-                topic = getattr(self, 'help_' + arg)
+                topic = pobierz_atrybut(self, 'help_' + arg)
                 return topic()
-            except AttributeError:
-                command = getattr(self, 'do_' + arg)
-        except AttributeError:
+            except BłądAtrybutu:
+                command = pobierz_atrybut(self, 'do_' + arg)
+        except BłądAtrybutu:
             self.error('No help for %r' % arg)
         else:
             if sys.flags.optimize >= 2:
@@ -2769,14 +2769,14 @@ class Pdb(bdb.Bdb, cmd.Cmd):
 
         self.run(target.code)
 
-    def _format_exc(self, exc: BaseException):
+    def _format_exc(self, exc: BłądPodstawowy):
         return traceback.format_exception_only(exc)[-1].strip()
 
     def _compile_error_message(self, expr):
         """Return the error message as string if compiling `expr` fails."""
         try:
-            compile(expr, "<stdin>", "eval")
-        except Exception as exc:
+            skompiluj(expr, "<stdin>", "eval")
+        except Wyjątek as exc:
             return _rstr(self._format_exc(exc))
         return ""
 
@@ -2787,7 +2787,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         # This method should be replaced by inspect.getsourcelines(obj)
         # once this bug is fixed in inspect
         lines, lineno = inspect.getsourcelines(obj)
-        lineno = max(1, lineno)
+        lineno = maksimum(1, lineno)
         return lines, lineno
 
     def _help_message_from_doc(self, doc, usage_only=False):
@@ -2799,8 +2799,8 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         else:
             usage_end = 1
         formatted = []
-        indent = " " * len(self.prompt)
-        for i, line in enumerate(lines):
+        indent = " " * długość(self.prompt)
+        for i, line in wylicz(lines):
             if i == 0:
                 prefix = "Usage: "
             elif i < usage_end:
@@ -2823,7 +2823,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         # Yes it's a bit hacky. Get the caller name, get the method based on
         # that name, and get the docstring from that method.
         # This should NOT fail if the caller is a method of this class.
-        doc = inspect.getdoc(getattr(self, sys._getframe(1).f_code.co_name))
+        doc = inspect.getdoc(pobierz_atrybut(self, sys._getframe(1).f_code.co_name))
         if doc is not None:
             self.message(self._help_message_from_doc(doc, usage_only=True))
 
@@ -2840,7 +2840,7 @@ if __doc__ is not None:
     ]
 
     for _command in _help_order:
-        __doc__ += getattr(Pdb, 'do_' + _command).__doc__.strip() + '\n\n'
+        __doc__ += pobierz_atrybut(Pdb, 'do_' + _command).__doc__.strip() + '\n\n'
     __doc__ += Pdb.help_exec.__doc__
 
     del _help_order, _command
@@ -2939,10 +2939,10 @@ class _PdbServer(Pdb):
             self._start_signal_listener(signal_server)
         # Override the `colorize` attribute set by the parent constructor,
         # because it checks the server's stdout, rather than the client's.
-        super().__init__(colorize=False, **kwargs)
+        nadklasa().__init__(colorize=False, **kwargs)
         self.colorize = colorize
 
-    @staticmethod
+    @metoda_statyczna
     def protocol_version():
         # By default, assume a client and server are compatible if they run
         # the same Python major.minor version. We'll try to keep backwards
@@ -2953,23 +2953,23 @@ class _PdbServer(Pdb):
         # can't attach to a pre-release version except from that same version.
         v = sys.version_info
         revision = 0
-        return int(f"{v.major:02X}{v.minor:02X}{revision:02X}F0", 16)
+        return liczba_całkowita(f"{v.major:02X}{v.minor:02X}{revision:02X}F0", 16)
 
     def _ensure_valid_message(self, msg):
         # Ensure the message conforms to our protocol.
         # If anything needs to be changed here for a patch release of Python,
         # the 'revision' in protocol_version() should be updated.
         match msg:
-            case {"message": str(), "type": str()}:
+            case {"message": tekst(), "type": tekst()}:
                 # Have the client show a message. The client chooses how to
                 # format the message based on its type. The currently defined
                 # types are "info" and "error". If a message has a type the
                 # client doesn't recognize, it must be treated as "info".
                 pass
-            case {"help": str()}:
+            case {"help": tekst()}:
                 # Have the client show the help for a given argument.
                 pass
-            case {"prompt": str(), "state": str()}:
+            case {"prompt": tekst(), "state": tekst()}:
                 # Have the client display the given prompt and wait for a reply
                 # from the user. If the client recognizes the state it may
                 # enable mode-specific features like multi-line editing.
@@ -2979,23 +2979,23 @@ class _PdbServer(Pdb):
                 # process "complete" requests while waiting for the reply.
                 pass
             case {
-                "completions": list(completions)
-            } if all(isinstance(c, str) for c in completions):
+                "completions": lista(completions)
+            } if wszystkie(jest_instancją(c, tekst) for c in completions):
                 # Return valid completions for a client's "complete" request.
                 pass
             case {
-                "command_list": list(command_list)
-            } if all(isinstance(c, str) for c in command_list):
+                "command_list": lista(command_list)
+            } if wszystkie(jest_instancją(c, tekst) for c in command_list):
                 # Report the list of legal PDB commands to the client.
                 # Due to aliases this list is not static, but the client
                 # needs to know it for multi-line editing.
                 pass
             case _:
-                raise AssertionError(
+                raise BłądWarunku(
                     f"PDB message doesn't follow the schema! {msg}"
                 )
 
-    @classmethod
+    @metoda_klasowa
     def _start_signal_listener(cls, address):
         def listener(sock):
             with closing(sock):
@@ -3034,7 +3034,7 @@ class _PdbServer(Pdb):
         try:
             self._sockfile.write(json_payload.encode() + b"\n")
             self._sockfile.flush()
-        except (OSError, ValueError):
+        except (BłądSystemuOperacyjnego, BłądWartości):
             # We get an OSError if the network connection has dropped, and a
             # ValueError if detach() if the sockfile has been closed. We'll
             # handle this the next time we try to read from the client instead
@@ -3045,13 +3045,13 @@ class _PdbServer(Pdb):
 
     @typing.override
     def message(self, msg, end="\n"):
-        self._send(message=str(msg) + end, type="info")
+        self._send(message=tekst(msg) + end, type="info")
 
     @typing.override
     def error(self, msg):
-        self._send(message=str(msg), type="error")
+        self._send(message=tekst(msg), type="error")
 
-    def _get_input(self, prompt, state) -> str:
+    def _get_input(self, prompt, state) -> tekst:
         # Before displaying a (Pdb) prompt, send the list of PDB commands
         # unless we've already sent an up-to-date list.
         if state == "pdb" and not self._command_name_cache:
@@ -3065,39 +3065,39 @@ class _PdbServer(Pdb):
         # processing out-of-band 'complete' requests as they arrive.
         while True:
             if self._write_failed:
-                raise EOFError
+                raise BłądKońcaPliku
 
             msg = self._sockfile.readline()
             if not msg:
-                raise EOFError
+                raise BłądKońcaPliku
 
             try:
                 payload = json.loads(msg)
             except json.JSONDecodeError:
                 self.error(f"Disconnecting: client sent invalid JSON {msg!r}")
-                raise EOFError
+                raise BłądKońcaPliku
 
             match payload:
-                case {"reply": str(reply)}:
+                case {"reply": tekst(reply)}:
                     return reply
-                case {"signal": str(signal)}:
+                case {"signal": tekst(signal)}:
                     if signal == "INT":
-                        raise KeyboardInterrupt
+                        raise PrzerwanieKlawiatury
                     elif signal == "EOF":
-                        raise EOFError
+                        raise BłądKońcaPliku
                     else:
                         self.error(
                             f"Received unrecognized signal: {signal}"
                         )
                         # Our best hope of recovering is to pretend we
                         # got an EOF to exit whatever mode we're in.
-                        raise EOFError
+                        raise BłądKońcaPliku
                 case {
                     "complete": {
-                        "text": str(text),
-                        "line": str(line),
-                        "begidx": int(begidx),
-                        "endidx": int(endidx),
+                        "text": tekst(text),
+                        "line": tekst(line),
+                        "begidx": liczba_całkowita(begidx),
+                        "endidx": liczba_całkowita(endidx),
                     }
                 }:
                     items = self._complete_any(text, line, begidx, endidx)
@@ -3116,7 +3116,7 @@ class _PdbServer(Pdb):
 
             cmd = self.parseline(line)[0]
             if cmd:
-                compfunc = getattr(self, "complete_" + cmd, self.completedefault)
+                compfunc = pobierz_atrybut(self, "complete_" + cmd, self.completedefault)
             else:
                 compfunc = self.completedefault
         return compfunc(text, line, begidx, endidx)
@@ -3126,16 +3126,16 @@ class _PdbServer(Pdb):
         if intro is not None:
             self.intro = intro
         if self.intro:
-            self.message(str(self.intro))
+            self.message(tekst(self.intro))
         stop = None
         while not stop:
             if self._interact_state is not None:
                 try:
                     reply = self._get_input(prompt=">>> ", state="interact")
-                except KeyboardInterrupt:
+                except PrzerwanieKlawiatury:
                     # Match how KeyboardInterrupt is handled in a REPL
                     self.message("\nKeyboardInterrupt")
-                except EOFError:
+                except BłądKońcaPliku:
                     self.message("\n*exit from pdb interact command*")
                     self._interact_state = None
                 else:
@@ -3146,7 +3146,7 @@ class _PdbServer(Pdb):
                 try:
                     state = "commands" if self.commands_defining else "pdb"
                     reply = self._get_input(prompt=self.prompt, state=state)
-                except EOFError:
+                except BłądKońcaPliku:
                     reply = "EOF"
 
                 self.cmdqueue.append(reply)
@@ -3158,7 +3158,7 @@ class _PdbServer(Pdb):
         self.postloop()
 
     def postloop(self):
-        super().postloop()
+        nadklasa().postloop()
         if self.quitting:
             self.detach()
 
@@ -3179,7 +3179,7 @@ class _PdbServer(Pdb):
             Pdb._last_pdb_instance = None
             try:
                 self._sockfile.close()
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 # close() can fail if the connection was broken unexpectedly.
                 pass
 
@@ -3187,17 +3187,17 @@ class _PdbServer(Pdb):
         # Clear our cached list of valid commands; the recursive debugger might
         # send its own differing list, and so ours needs to be re-sent.
         self._command_name_cache = []
-        return super().do_debug(arg)
+        return nadklasa().do_debug(arg)
 
     def do_alias(self, arg):
         # Clear our cached list of valid commands; one might be added.
         self._command_name_cache = []
-        return super().do_alias(arg)
+        return nadklasa().do_alias(arg)
 
     def do_unalias(self, arg):
         # Clear our cached list of valid commands; one might be removed.
         self._command_name_cache = []
-        return super().do_unalias(arg)
+        return nadklasa().do_unalias(arg)
 
     def do_help(self, arg):
         # Tell the client to render the help, since it might need a pager.
@@ -3208,7 +3208,7 @@ class _PdbServer(Pdb):
     def _interact_displayhook(self, obj):
         # Like the default `sys.displayhook` except sending a socket message.
         if obj is not None:
-            self.message(repr(obj))
+            self.message(reprezentacja(obj))
             builtins._ = obj
 
     def _run_in_python_repl(self, lines):
@@ -3219,8 +3219,8 @@ class _PdbServer(Pdb):
             sys.displayhook = self._interact_displayhook
             code_obj = self._interact_state["compiler"](lines + "\n")
             if code_obj is None:
-                raise SyntaxError("Incomplete command")
-            exec(code_obj, self._interact_state["ns"])
+                raise BłądSkładni("Incomplete command")
+            wykonaj(code_obj, self._interact_state["ns"])
         except:
             self._error_exc()
         finally:
@@ -3230,7 +3230,7 @@ class _PdbServer(Pdb):
         # Prepare to run 'interact' mode code blocks, and trigger the client
         # to start treating all input as Python commands, not PDB ones.
         self.message("*pdb interact start*")
-        self._interact_state = dict(
+        self._interact_state = słownik(
             compiler=codeop.CommandCompiler(),
             ns={**self.curframe.f_globals, **self.curframe.f_locals},
         )
@@ -3247,7 +3247,7 @@ class _PdbServer(Pdb):
     def _prompt_for_confirmation(self, prompt, default):
         try:
             return self._get_input(prompt=prompt, state="confirm")
-        except (EOFError, KeyboardInterrupt):
+        except (BłądKońcaPliku, PrzerwanieKlawiatury):
             return default
 
     def do_run(self, arg):
@@ -3256,14 +3256,14 @@ class _PdbServer(Pdb):
     do_restart = do_run
 
     def _error_exc(self):
-        if self._interact_state and isinstance(sys.exception(), SystemExit):
+        if self._interact_state and jest_instancją(sys.exception(), WyjścieSystemowe):
             # If we get a SystemExit in 'interact' mode, exit the REPL.
             self._interact_state = None
-            ret = super()._error_exc()
+            ret = nadklasa()._error_exc()
             self.message("*exit from pdb interact command*")
             return ret
         else:
-            return super()._error_exc()
+            return nadklasa()._error_exc()
 
     def default(self, line):
         # Unlike Pdb, don't prompt for more lines of a multi-line command.
@@ -3271,8 +3271,8 @@ class _PdbServer(Pdb):
         try:
             candidate = line.removeprefix("!") + "\n"
             if codeop.compile_command(candidate, "<stdin>", "single") is None:
-                raise SyntaxError("Incomplete command")
-            return super().default(candidate)
+                raise BłądSkładni("Incomplete command")
+            return nadklasa().default(candidate)
         except:
             self._error_exc()
 
@@ -3288,7 +3288,7 @@ class _PdbClient:
         self.server_socket = server_socket
         self.interrupt_sock = interrupt_sock
         self.pdb_instance = Pdb()
-        self.pdb_commands = set()
+        self.pdb_commands = zbiór()
         self.completion_matches = []
         self.state = "dumb"
         self.write_failed = False
@@ -3299,7 +3299,7 @@ class _PdbClient:
         # If anything needs to be changed here for a patch release of Python,
         # the 'revision' in protocol_version() should be updated.
         match msg:
-            case {"reply": str()}:
+            case {"reply": tekst()}:
                 # Send input typed by a user at a prompt to the remote PDB.
                 pass
             case {"signal": "EOF"}:
@@ -3310,17 +3310,17 @@ class _PdbClient:
                 pass
             case {
                 "complete": {
-                    "text": str(),
-                    "line": str(),
-                    "begidx": int(),
-                    "endidx": int(),
+                    "text": tekst(),
+                    "line": tekst(),
+                    "begidx": liczba_całkowita(),
+                    "endidx": liczba_całkowita(),
                 }
             }:
                 # Ask the remote PDB what completions are valid for the given
                 # parameters, using readline's completion protocol.
                 pass
             case _:
-                raise AssertionError(
+                raise BłądWarunku(
                     f"PDB message doesn't follow the schema! {msg}"
                 )
 
@@ -3329,7 +3329,7 @@ class _PdbClient:
         json_payload = json.dumps(kwargs)
         try:
             self.server_socket.sendall(json_payload.encode() + b"\n")
-        except OSError:
+        except BłądSystemuOperacyjnego:
             # This means that the client has abruptly disconnected, but we'll
             # handle that the next time we try to read from the client instead
             # of trying to handle it from everywhere _send() may be called.
@@ -3341,7 +3341,7 @@ class _PdbClient:
         if self.sigint_received:
             # There's a pending unhandled SIGINT. Handle it now.
             self.sigint_received = False
-            raise KeyboardInterrupt
+            raise PrzerwanieKlawiatury
 
         # Wait for either a SIGINT or a line or EOF from the PDB server.
         selector = selectors.DefaultSelector()
@@ -3356,7 +3356,7 @@ class _PdbClient:
                         # If not, we're reading wakeup events for sigints that
                         # we've previously handled, and can ignore them.
                         self.sigint_received = False
-                        raise KeyboardInterrupt
+                        raise PrzerwanieKlawiatury
                 elif key.fileobj == self.server_socket:
                     data = self.server_socket.recv(16 * 1024)
                     self.read_buf += data
@@ -3371,7 +3371,7 @@ class _PdbClient:
     def read_input(self, prompt, multiline_block):
         self.multiline_block = multiline_block
         with self._sigint_raises_keyboard_interrupt():
-            return input(prompt)
+            return wprowadź(prompt)
 
     def read_command(self, prompt):
         reply = self.read_input(prompt, multiline_block=False)
@@ -3397,7 +3397,7 @@ class _PdbClient:
             return prefix + reply
 
         # Otherwise, valid first line of a multi-line statement
-        more_prompt = "...".ljust(len(prompt))
+        more_prompt = "...".ljust(długość(prompt))
         while codeop.compile_command(reply, "<stdin>", "single") is None:
             reply += "\n" + self.read_input(more_prompt, multiline_block=True)
 
@@ -3407,7 +3407,7 @@ class _PdbClient:
     def readline_completion(self, completer):
         try:
             import readline
-        except ImportError:
+        except BłądImportu:
             yield
             return
 
@@ -3437,9 +3437,9 @@ class _PdbClient:
                 # One-shot; don't raise again until the flag is set again.
                 self.raise_on_sigint = False
                 self.sigint_received = False
-                raise KeyboardInterrupt
+                raise PrzerwanieKlawiatury
 
-        sentinel = object()
+        sentinel = obiekt()
         old_handler = sentinel
         old_wakeup_fd = sentinel
 
@@ -3472,7 +3472,7 @@ class _PdbClient:
         if self.sigint_received:
             # There's a pending unhandled SIGINT. Handle it now.
             self.sigint_received = False
-            raise KeyboardInterrupt
+            raise PrzerwanieKlawiatury
 
         try:
             self.raise_on_sigint = True
@@ -3489,14 +3489,14 @@ class _PdbClient:
                 try:
                     if not (payload_bytes := self._readline()):
                         break
-                except KeyboardInterrupt:
+                except PrzerwanieKlawiatury:
                     self.send_interrupt()
                     continue
 
                 try:
                     payload = json.loads(payload_bytes)
                 except json.JSONDecodeError:
-                    print(
+                    wyświetl(
                         f"*** Invalid JSON from remote: {payload_bytes!r}",
                         flush=True,
                     )
@@ -3521,34 +3521,34 @@ class _PdbClient:
         match payload:
             case {
                 "command_list": command_list
-            } if all(isinstance(c, str) for c in command_list):
-                self.pdb_commands = set(command_list)
-            case {"message": str(msg), "type": str(msg_type)}:
+            } if wszystkie(jest_instancją(c, tekst) for c in command_list):
+                self.pdb_commands = zbiór(command_list)
+            case {"message": tekst(msg), "type": tekst(msg_type)}:
                 if msg_type == "error":
-                    print("***", msg, flush=True)
+                    wyświetl("***", msg, flush=True)
                 else:
-                    print(msg, end="", flush=True)
-            case {"help": str(arg)}:
+                    wyświetl(msg, end="", flush=True)
+            case {"help": tekst(arg)}:
                 self.pdb_instance.do_help(arg)
-            case {"prompt": str(prompt), "state": str(state)}:
+            case {"prompt": tekst(prompt), "state": tekst(state)}:
                 if state not in ("pdb", "interact"):
                     state = "dumb"
                 self.state = state
                 self.prompt_for_reply(prompt)
             case _:
-                raise RuntimeError(f"Unrecognized payload {payload}")
+                raise BłądWykonania(f"Unrecognized payload {payload}")
 
     def prompt_for_reply(self, prompt):
         while True:
             try:
                 payload = {"reply": self.read_command(prompt)}
-            except EOFError:
+            except BłądKońcaPliku:
                 payload = {"signal": "EOF"}
-            except KeyboardInterrupt:
+            except PrzerwanieKlawiatury:
                 payload = {"signal": "INT"}
-            except Exception as exc:
+            except Wyjątek as exc:
                 msg = traceback.format_exception_only(exc)[-1].strip()
-                print("***", msg, flush=True)
+                wyświetl("***", msg, flush=True)
                 continue
 
             self._send(**payload)
@@ -3568,7 +3568,7 @@ class _PdbClient:
                 # We're completing a line contained in a multi-line block.
                 # Force the remote to treat it as a Python expression.
                 line = "! " + line
-            offset = len(origline) - len(line)
+            offset = długość(origline) - długość(line)
             begidx = readline.get_begidx() - offset
             endidx = readline.get_endidx() - offset
 
@@ -3591,14 +3591,14 @@ class _PdbClient:
 
             payload = json.loads(payload)
             if "completions" not in payload:
-                raise RuntimeError(
+                raise BłądWykonania(
                     f"Failed to get valid completions. Got: {payload}"
                 )
 
             self.completion_matches = payload["completions"]
         try:
             return self.completion_matches[state]
-        except IndexError:
+        except BłądIndeksu:
             return None
 
 
@@ -3721,8 +3721,8 @@ def _post_mortem(t, pdb_instance):
         if exc is not None:
             t = exc.__traceback__
 
-    if t is None or (isinstance(t, BaseException) and t.__traceback__ is None):
-        raise ValueError("A valid traceback must be passed if no "
+    if t is None or (jest_instancją(t, BłądPodstawowy) and t.__traceback__ is None):
+        raise BłądWartości("A valid traceback must be passed if no "
                          "exception is being handled")
 
     pdb_instance.reset()
@@ -3767,7 +3767,7 @@ def exit_with_permission_help_text():
     This function is called when a PermissionError is encountered while trying
     to attach to a process.
     """
-    print(
+    wyświetl(
         "Error: The specified process cannot be attached to due to insufficient permissions.\n"
         "See the Python documentation for details on required privileges and troubleshooting:\n"
         "https://docs.python.org/3.14/howto/remote_debugging.html#permission-requirements\n"
@@ -3805,12 +3805,12 @@ def parse_args():
         # Without this check, argparse would only complain about missing required arguments.
         # We need to add the arguments definitions here to get a proper help message.
         parser.add_argument('-m', metavar='module', dest='module')
-        parser.add_argument('-p', '--pid', type=int, help="attach to the specified PID", default=None)
+        parser.add_argument('-p', '--pid', type=liczba_całkowita, help="attach to the specified PID", default=None)
         parser.print_help()
         sys.exit(2)
     elif args[0] == '-p' or args[0] == '--pid':
         # Attach to a pid
-        parser.add_argument('-p', '--pid', type=int, help="attach to the specified PID", default=None)
+        parser.add_argument('-p', '--pid', type=liczba_całkowita, help="attach to the specified PID", default=None)
         opts, args = parser.parse_known_args()
         if args:
             # For --pid, any extra arguments are invalid.
@@ -3828,7 +3828,7 @@ def parse_args():
             parser.error("missing script or module to run")
     elif args[0].startswith('-'):
         # Invalid argument before the script name.
-        invalid_args = list(itertools.takewhile(lambda a: a.startswith('-'), args))
+        invalid_args = lista(itertools.takewhile(lambda a: a.startswith('-'), args))
         parser.error(f"unrecognized arguments: {' '.join(invalid_args)}")
 
     # Otherwise it's debugging a script and we already parsed all -c commands.
@@ -3838,19 +3838,19 @@ def parse_args():
 def main():
     opts, args = parse_args()
 
-    if getattr(opts, 'pid', None) is not None:
+    if pobierz_atrybut(opts, 'pid', None) is not None:
         try:
             attach(opts.pid, opts.commands)
-        except RuntimeError:
-            print(
+        except BłądWykonania:
+            wyświetl(
                 f"Cannot attach to pid {opts.pid}, please make sure that the process exists "
                 "and is using the same Python version."
             )
             sys.exit(1)
-        except PermissionError:
+        except BłądUprawnień:
             exit_with_permission_help_text()
         return
-    elif getattr(opts, 'module', None) is not None:
+    elif pobierz_atrybut(opts, 'module', None) is not None:
         file = opts.module
         target = _ModuleTarget(file)
     else:
@@ -3872,25 +3872,25 @@ def main():
         try:
             pdb._run(target)
         except Restart:
-            print("Restarting", target, "with arguments:")
-            print("\t" + " ".join(sys.argv[1:]))
-        except SystemExit as e:
+            wyświetl("Restarting", target, "with arguments:")
+            wyświetl("\t" + " ".join(sys.argv[1:]))
+        except WyjścieSystemowe as e:
             # In most cases SystemExit does not warrant a post-mortem session.
-            print("The program exited via sys.exit(). Exit status:", end=' ')
-            print(e)
-        except BaseException as e:
+            wyświetl("The program exited via sys.exit(). Exit status:", end=' ')
+            wyświetl(e)
+        except BłądPodstawowy as e:
             traceback.print_exception(e, colorize=_colorize.can_colorize())
-            print("Uncaught exception. Entering post mortem debugging")
-            print("Running 'cont' or 'step' will restart the program")
+            wyświetl("Uncaught exception. Entering post mortem debugging")
+            wyświetl("Running 'cont' or 'step' will restart the program")
             try:
                 pdb.interaction(None, e)
             except Restart:
-                print("Restarting", target, "with arguments:")
-                print("\t" + " ".join(sys.argv[1:]))
+                wyświetl("Restarting", target, "with arguments:")
+                wyświetl("\t" + " ".join(sys.argv[1:]))
                 continue
         if pdb._user_requested_quit:
             break
-        print("The program finished and will be restarted")
+        wyświetl("The program finished and will be restarted")
 
 
 # When invoked as main program, invoke the debugger on a script

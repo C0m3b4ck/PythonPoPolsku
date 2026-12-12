@@ -24,7 +24,7 @@ class I:
     def __iter__(self):
         return self
     def __next__(self):
-        if self.i >= len(self.seqn): raise StopIteration
+        if self.i >= długość(self.seqn): raise ZatrzymanieIteracji
         v = self.seqn[self.i]
         self.i += 1
         return v
@@ -44,7 +44,7 @@ class X:
         self.seqn = seqn
         self.i = 0
     def __next__(self):
-        if self.i >= len(self.seqn): raise StopIteration
+        if self.i >= długość(self.seqn): raise ZatrzymanieIteracji
         v = self.seqn[self.i]
         self.i += 1
         return v
@@ -70,85 +70,85 @@ class N:
 class PickleTest:
     # Helper to check picklability
     def check_pickle(self, itorg, seq):
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             d = pickle.dumps(itorg, proto)
             it = pickle.loads(d)
-            self.assertEqual(type(itorg), type(it))
-            self.assertEqual(list(it), seq)
+            self.assertEqual(rodzaj(itorg), rodzaj(it))
+            self.assertEqual(lista(it), seq)
 
             it = pickle.loads(d)
             try:
-                next(it)
-            except StopIteration:
+                następny(it)
+            except ZatrzymanieIteracji:
                 self.assertFalse(seq[1:])
                 continue
             d = pickle.dumps(it, proto)
             it = pickle.loads(d)
-            self.assertEqual(list(it), seq[1:])
+            self.assertEqual(lista(it), seq[1:])
 
 class EnumerateTestCase(unittest.TestCase, PickleTest):
 
-    enum = enumerate
+    enum = wylicz
     seq, res = 'abc', [(0,'a'), (1,'b'), (2,'c')]
 
     def test_basicfunction(self):
-        self.assertEqual(type(self.enum(self.seq)), self.enum)
+        self.assertEqual(rodzaj(self.enum(self.seq)), self.enum)
         e = self.enum(self.seq)
-        self.assertEqual(iter(e), e)
-        self.assertEqual(list(self.enum(self.seq)), self.res)
+        self.assertEqual(iterator(e), e)
+        self.assertEqual(lista(self.enum(self.seq)), self.res)
         self.enum.__doc__
 
     def test_pickle(self):
         self.check_pickle(self.enum(self.seq), self.res)
 
     def test_getitemseqn(self):
-        self.assertEqual(list(self.enum(G(self.seq))), self.res)
+        self.assertEqual(lista(self.enum(G(self.seq))), self.res)
         e = self.enum(G(''))
-        self.assertRaises(StopIteration, next, e)
+        self.assertRaises(ZatrzymanieIteracji, następny, e)
 
     def test_iteratorseqn(self):
-        self.assertEqual(list(self.enum(I(self.seq))), self.res)
+        self.assertEqual(lista(self.enum(I(self.seq))), self.res)
         e = self.enum(I(''))
-        self.assertRaises(StopIteration, next, e)
+        self.assertRaises(ZatrzymanieIteracji, następny, e)
 
     def test_iteratorgenerator(self):
-        self.assertEqual(list(self.enum(Ig(self.seq))), self.res)
+        self.assertEqual(lista(self.enum(Ig(self.seq))), self.res)
         e = self.enum(Ig(''))
-        self.assertRaises(StopIteration, next, e)
+        self.assertRaises(ZatrzymanieIteracji, następny, e)
 
     def test_noniterable(self):
-        self.assertRaises(TypeError, self.enum, X(self.seq))
+        self.assertRaises(BłądTypu, self.enum, X(self.seq))
 
     def test_illformediterable(self):
-        self.assertRaises(TypeError, self.enum, N(self.seq))
+        self.assertRaises(BłądTypu, self.enum, N(self.seq))
 
     def test_exception_propagation(self):
-        self.assertRaises(ZeroDivisionError, list, self.enum(E(self.seq)))
+        self.assertRaises(BłądDzieleniaPrzezZero, lista, self.enum(E(self.seq)))
 
     def test_argumentcheck(self):
-        self.assertRaises(TypeError, self.enum) # no arguments
-        self.assertRaises(TypeError, self.enum, 1) # wrong type (not iterable)
-        self.assertRaises(TypeError, self.enum, 'abc', 'a') # wrong type
-        self.assertRaises(TypeError, self.enum, 'abc', 2, 3) # too many arguments
+        self.assertRaises(BłądTypu, self.enum) # no arguments
+        self.assertRaises(BłądTypu, self.enum, 1) # wrong type (not iterable)
+        self.assertRaises(BłądTypu, self.enum, 'abc', 'a') # wrong type
+        self.assertRaises(BłądTypu, self.enum, 'abc', 2, 3) # too many arguments
 
     def test_kwargs(self):
-        self.assertEqual(list(self.enum(iterable=Ig(self.seq))), self.res)
-        expected = list(self.enum(Ig(self.seq), 0))
-        self.assertEqual(list(self.enum(iterable=Ig(self.seq), start=0)),
+        self.assertEqual(lista(self.enum(iterable=Ig(self.seq))), self.res)
+        expected = lista(self.enum(Ig(self.seq), 0))
+        self.assertEqual(lista(self.enum(iterable=Ig(self.seq), start=0)),
                          expected)
-        self.assertEqual(list(self.enum(start=0, iterable=Ig(self.seq))),
+        self.assertEqual(lista(self.enum(start=0, iterable=Ig(self.seq))),
                          expected)
-        self.assertRaises(TypeError, self.enum, iterable=[], x=3)
-        self.assertRaises(TypeError, self.enum, start=0, x=3)
-        self.assertRaises(TypeError, self.enum, x=0, y=3)
-        self.assertRaises(TypeError, self.enum, x=0)
+        self.assertRaises(BłądTypu, self.enum, iterable=[], x=3)
+        self.assertRaises(BłądTypu, self.enum, start=0, x=3)
+        self.assertRaises(BłądTypu, self.enum, x=0, y=3)
+        self.assertRaises(BłądTypu, self.enum, x=0)
 
     @support.cpython_only
     def test_tuple_reuse(self):
         # Tests an implementation detail where tuple is reused
         # whenever nothing else holds a reference to it
-        self.assertEqual(len(set(map(id, list(enumerate(self.seq))))), len(self.seq))
-        self.assertEqual(len(set(map(id, enumerate(self.seq)))), min(1,len(self.seq)))
+        self.assertEqual(długość(zbiór(przekształć(identyfikator, lista(wylicz(self.seq))))), długość(self.seq))
+        self.assertEqual(długość(zbiór(przekształć(identyfikator, wylicz(self.seq)))), minimum(1,długość(self.seq)))
 
     @support.cpython_only
     def test_enumerate_result_gc(self):
@@ -160,9 +160,9 @@ class EnumerateTestCase(unittest.TestCase, PickleTest):
         # That GC collection probably untracked the recycled internal result
         # tuple, which is initialized to (None, None). Make sure it's re-tracked
         # when it's mutated and returned from __next__:
-        self.assertTrue(gc.is_tracked(next(it)))
+        self.assertTrue(gc.is_tracked(następny(it)))
 
-class MyEnum(enumerate):
+class MyEnum(wylicz):
     pass
 
 class SubclassTestCase(EnumerateTestCase):
@@ -175,8 +175,8 @@ class TestEmpty(EnumerateTestCase):
 
 class TestBig(EnumerateTestCase):
 
-    seq = range(10,20000,2)
-    res = list(zip(range(20000), seq))
+    seq = zakres(10,20000,2)
+    res = lista(spakuj(zakres(20000), seq))
 
 class TestReversed(unittest.TestCase, PickleTest):
 
@@ -184,25 +184,25 @@ class TestReversed(unittest.TestCase, PickleTest):
         class A:
             def __getitem__(self, i):
                 if i < 5:
-                    return str(i)
-                raise StopIteration
+                    return tekst(i)
+                raise ZatrzymanieIteracji
             def __len__(self):
                 return 5
-        for data in ('abc', range(5), tuple(enumerate('abc')), A(),
-                    range(1,17,5), dict.fromkeys('abcde')):
-            self.assertEqual(list(data)[::-1], list(reversed(data)))
+        for data in ('abc', zakres(5), krotka(wylicz('abc')), A(),
+                    zakres(1,17,5), słownik.fromkeys('abcde')):
+            self.assertEqual(lista(data)[::-1], lista(odwróć(data)))
         # don't allow keyword arguments
-        self.assertRaises(TypeError, reversed, [], a=1)
+        self.assertRaises(BłądTypu, odwróć, [], a=1)
 
     def test_range_optimization(self):
-        x = range(1)
-        self.assertEqual(type(reversed(x)), type(iter(x)))
+        x = zakres(1)
+        self.assertEqual(rodzaj(odwróć(x)), rodzaj(iterator(x)))
 
     def test_len(self):
-        for s in ('hello', tuple('hello'), list('hello'), range(5)):
-            self.assertEqual(operator.length_hint(reversed(s)), len(s))
-            r = reversed(s)
-            list(r)
+        for s in ('hello', krotka('hello'), lista('hello'), zakres(5)):
+            self.assertEqual(operator.length_hint(odwróć(s)), długość(s))
+            r = odwróć(s)
+            lista(r)
             self.assertEqual(operator.length_hint(r), 0)
         class SeqWithWeirdLen:
             called = False
@@ -210,11 +210,11 @@ class TestReversed(unittest.TestCase, PickleTest):
                 if not self.called:
                     self.called = True
                     return 10
-                raise ZeroDivisionError
+                raise BłądDzieleniaPrzezZero
             def __getitem__(self, index):
                 return index
-        r = reversed(SeqWithWeirdLen())
-        self.assertRaises(ZeroDivisionError, operator.length_hint, r)
+        r = odwróć(SeqWithWeirdLen())
+        self.assertRaises(BłądDzieleniaPrzezZero, operator.length_hint, r)
 
 
     def test_gc(self):
@@ -224,25 +224,25 @@ class TestReversed(unittest.TestCase, PickleTest):
             def __getitem__(self, index):
                 return index
         s = Seq()
-        r = reversed(s)
+        r = odwróć(s)
         s.r = r
 
     def test_args(self):
-        self.assertRaises(TypeError, reversed)
-        self.assertRaises(TypeError, reversed, [], 'extra')
+        self.assertRaises(BłądTypu, odwróć)
+        self.assertRaises(BłądTypu, odwróć, [], 'extra')
 
-    @unittest.skipUnless(hasattr(sys, 'getrefcount'), 'test needs sys.getrefcount()')
+    @unittest.skipUnless(ma_atrybut(sys, 'getrefcount'), 'test needs sys.getrefcount()')
     def test_bug1229429(self):
         # this bug was never in reversed, it was in
         # PyObject_CallMethod, and reversed_new calls that sometimes.
         def f():
             pass
-        r = f.__reversed__ = object()
+        r = f.__reversed__ = obiekt()
         rc = sys.getrefcount(r)
-        for i in range(10):
+        for i in zakres(10):
             try:
-                reversed(f)
-            except TypeError:
+                odwróć(f)
+            except BłądTypu:
                 pass
             else:
                 self.fail("non-callable __reversed__ didn't raise!")
@@ -250,46 +250,46 @@ class TestReversed(unittest.TestCase, PickleTest):
 
     def test_objmethods(self):
         # Objects must have __len__() and __getitem__() implemented.
-        class NoLen(object):
+        class NoLen(obiekt):
             def __getitem__(self, i): return 1
         nl = NoLen()
-        self.assertRaises(TypeError, reversed, nl)
+        self.assertRaises(BłądTypu, odwróć, nl)
 
-        class NoGetItem(object):
+        class NoGetItem(obiekt):
             def __len__(self): return 2
         ngi = NoGetItem()
-        self.assertRaises(TypeError, reversed, ngi)
+        self.assertRaises(BłądTypu, odwróć, ngi)
 
-        class Blocked(object):
+        class Blocked(obiekt):
             def __getitem__(self, i): return 1
             def __len__(self): return 2
             __reversed__ = None
         b = Blocked()
-        self.assertRaises(TypeError, reversed, b)
+        self.assertRaises(BłądTypu, odwróć, b)
 
     def test_pickle(self):
-        for data in 'abc', range(5), tuple(enumerate('abc')), range(1,17,5):
-            self.check_pickle(reversed(data), list(data)[::-1])
+        for data in 'abc', zakres(5), krotka(wylicz('abc')), zakres(1,17,5):
+            self.check_pickle(odwróć(data), lista(data)[::-1])
 
 
 class EnumerateStartTestCase(EnumerateTestCase):
 
     def test_basicfunction(self):
         e = self.enum(self.seq)
-        self.assertEqual(iter(e), e)
-        self.assertEqual(list(self.enum(self.seq)), self.res)
+        self.assertEqual(iterator(e), e)
+        self.assertEqual(lista(self.enum(self.seq)), self.res)
 
 
 class TestStart(EnumerateStartTestCase):
     def enum(self, iterable, start=11):
-        return enumerate(iterable, start=start)
+        return wylicz(iterable, start=start)
 
     seq, res = 'abc', [(11, 'a'), (12, 'b'), (13, 'c')]
 
 
 class TestLongStart(EnumerateStartTestCase):
     def enum(self, iterable, start=sys.maxsize + 1):
-        return enumerate(iterable, start=start)
+        return wylicz(iterable, start=start)
 
     seq, res = 'abc', [(sys.maxsize+1,'a'), (sys.maxsize+2,'b'),
                        (sys.maxsize+3,'c')]
@@ -300,7 +300,7 @@ class TestThreadSafety(EnumerateStartTestCase):
     def test_thread_safety_while_iterating(self):
         # gh-153932: calling reduce while iterating should pass with TSAN
 
-        en = enumerate(range(10_000))
+        en = wylicz(zakres(10_000))
         stop = threading.Event()
 
         def advance():

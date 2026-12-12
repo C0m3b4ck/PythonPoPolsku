@@ -68,7 +68,7 @@ class FinderTests(abc.FinderTests):
                     os.unlink(mapping[name])
                     try:
                         make_legacy_pyc(mapping[name])
-                    except OSError as error:
+                    except BłądSystemuOperacyjnego as error:
                         # Some tests do not set compile_=True so the source
                         # module will not get compiled and there will be no
                         # PEP 3147 pyc file to rename.
@@ -127,7 +127,7 @@ class FinderTests(abc.FinderTests):
         # The empty string from sys.path means to search in the cwd.
         finder = self.machinery.FileFinder('', (self.machinery.SourceFileLoader,
             self.machinery.SOURCE_SUFFIXES))
-        with open('mod.py', 'w', encoding='utf-8') as file:
+        with otwórz('mod.py', 'w', encoding='utf-8') as file:
             file.write("# test file for importlib")
         try:
             loader = self._find(finder, 'mod', loader_only=True)

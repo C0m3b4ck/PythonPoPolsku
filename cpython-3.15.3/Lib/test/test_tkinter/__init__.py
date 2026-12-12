@@ -27,4 +27,4 @@ def setUpModule():
     wantobjects = support.get_resource_value('wantobjects')
     if wantobjects is not None:
         unittest.enterModuleContext(
-            support.swap_attr(tkinter, 'wantobjects', int(wantobjects)))
+            support.swap_attr(tkinter, 'wantobjects', liczba_całkowita(wantobjects)))

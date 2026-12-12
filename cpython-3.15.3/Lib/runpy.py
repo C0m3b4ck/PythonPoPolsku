@@ -21,9 +21,9 @@ __all__ = [
 ]
 
 # avoid 'import types' just for ModuleType
-ModuleType = type(sys)
+ModuleType = rodzaj(sys)
 
-class _TempModule(object):
+class _TempModule(obiekt):
     """Temporarily replace a module in sys.modules with an empty namespace"""
     def __init__(self, mod_name):
         self.mod_name = mod_name
@@ -34,7 +34,7 @@ class _TempModule(object):
         mod_name = self.mod_name
         try:
             self._saved_module.append(sys.modules[mod_name])
-        except KeyError:
+        except BłądKlucza:
             pass
         sys.modules[mod_name] = self.module
         return self
@@ -46,14 +46,14 @@ class _TempModule(object):
             del sys.modules[self.mod_name]
         self._saved_module = []
 
-class _ModifiedArgv0(object):
+class _ModifiedArgv0(obiekt):
     def __init__(self, value):
         self.value = value
-        self._saved_value = self._sentinel = object()
+        self._saved_value = self._sentinel = obiekt()
 
     def __enter__(self):
         if self._saved_value is not self._sentinel:
-            raise RuntimeError("Already preserving saved value")
+            raise BłądWykonania("Already preserving saved value")
         self._saved_value = sys.argv[0]
         sys.argv[0] = self.value
 
@@ -84,7 +84,7 @@ def _run_code(code, run_globals, init_globals=None,
                        __loader__ = loader,
                        __package__ = pkg_name,
                        __spec__ = mod_spec)
-    exec(code, run_globals)
+    wykonaj(code, run_globals)
     return run_globals
 
 def _run_module_code(code, init_globals=None,
@@ -101,9 +101,9 @@ def _run_module_code(code, init_globals=None,
     return mod_globals.copy()
 
 # Helper to get the full name, spec and code for a module
-def _get_module_details(mod_name, error=ImportError):
+def _get_module_details(mod_name, error=BłądImportu):
     # name= is only accepted by ImportError and its subclasses.
-    kwargs = {"name": mod_name} if issubclass(error, ImportError) else {}
+    kwargs = {"name": mod_name} if jest_podklasą(error, BłądImportu) else {}
     if mod_name.startswith("."):
         raise error("Relative module names not supported", **kwargs)
     pkg_name, _, _ = mod_name.rpartition(".")
@@ -111,7 +111,7 @@ def _get_module_details(mod_name, error=ImportError):
         # Try importing the parent to avoid catching initialization errors
         try:
             __import__(pkg_name)
-        except ImportError as e:
+        except BłądImportu as e:
             # If the parent or higher ancestor package is missing, let the
             # error be raised by find_spec() below and then be caught. But do
             # not allow other errors to be caught.
@@ -120,17 +120,17 @@ def _get_module_details(mod_name, error=ImportError):
                 raise
         # Warn if the module has already been imported under its normal name
         existing = sys.modules.get(mod_name)
-        if existing is not None and not hasattr(existing, "__path__"):
+        if existing is not None and not ma_atrybut(existing, "__path__"):
             from warnings import warn
             msg = "{mod_name!r} found in sys.modules after import of " \
                 "package {pkg_name!r}, but prior to execution of " \
                 "{mod_name!r}; this may result in unpredictable " \
                 "behaviour".format(mod_name=mod_name, pkg_name=pkg_name)
-            warn(RuntimeWarning(msg))
+            warn(OstrzeżenieWykonania(msg))
 
     try:
         spec = importlib.util.find_spec(mod_name)
-    except (ImportError, AttributeError, TypeError, ValueError) as ex:
+    except (BłądImportu, BłądAtrybutu, BłądTypu, BłądWartości) as ex:
         # This hack fixes an impedance mismatch between pkgutil and
         # importlib, where the latter raises other errors for cases where
         # pkgutil previously raised ImportError
@@ -138,7 +138,7 @@ def _get_module_details(mod_name, error=ImportError):
         if mod_name.endswith(".py"):
             msg += (f". Try using '{mod_name[:-3]}' instead of "
                     f"'{mod_name}' as the module name.")
-        raise error(msg.format(mod_name, type(ex).__name__, ex),
+        raise error(msg.format(mod_name, rodzaj(ex).__name__, ex),
                     **kwargs) from ex
     if spec is None:
         raise error("No module named %s" % mod_name, **kwargs)
@@ -161,13 +161,13 @@ def _get_module_details(mod_name, error=ImportError):
                     **kwargs)
     try:
         code = loader.get_code(mod_name)
-    except ImportError as e:
-        raise error(format(e), **kwargs) from e
+    except BłądImportu as e:
+        raise error(formatuj(e), **kwargs) from e
     if code is None:
         raise error("No code object available for %s" % mod_name, **kwargs)
     return mod_name, spec, code
 
-class _Error(Exception):
+class _Error(Wyjątek):
     """Error that _run_module_as_main() should report without a traceback"""
 
 # XXX ncoghlan: Should this be documented and made public?
@@ -231,19 +231,19 @@ def run_module(mod_name, init_globals=None,
         # Leave the sys module alone
         return _run_code(code, {}, init_globals, run_name, mod_spec)
 
-def _get_main_module_details(error=ImportError):
+def _get_main_module_details(error=BłądImportu):
     # Helper that gives a nicer error message when attempting to
     # execute a zipfile or directory by invoking __main__.py
     # Also moves the standard __main__ out of the way so that the
     # preexisting __loader__ entry doesn't cause issues
     main_name = "__main__"
-    kwargs = {"name": main_name} if issubclass(error, ImportError) else {}
+    kwargs = {"name": main_name} if jest_podklasą(error, BłądImportu) else {}
     saved_main = sys.modules[main_name]
     del sys.modules[main_name]
     try:
         return _get_module_details(main_name)
-    except ImportError as exc:
-        if main_name in str(exc):
+    except BłądImportu as exc:
+        if main_name in tekst(exc):
             raise error("can't find %r module in %r" %
                               (main_name, sys.path[0]),
                         **kwargs) from exc
@@ -261,7 +261,7 @@ def _get_code_from_file(fname, module):
     if code is None:
         # That didn't work, so try it as normal source code
         with io.open_code(code_path) as f:
-            code = compile(f.read(), fname, 'exec', module=module)
+            code = skompiluj(f.read(), fname, 'exec', module=module)
     return code
 
 def run_path(path_name, init_globals=None, run_name=None):
@@ -285,7 +285,7 @@ def run_path(path_name, init_globals=None, run_name=None):
     from pkgutil import get_importer
     importer = get_importer(path_name)
     path_name = os.fsdecode(path_name)
-    if isinstance(importer, type(None)):
+    if jest_instancją(importer, rodzaj(None)):
         # Not a valid sys.path entry, so run the code directly
         # execfile() doesn't help as we want to allow compiled files
         code = _get_code_from_file(path_name, run_name)
@@ -311,7 +311,7 @@ def run_path(path_name, init_globals=None, run_name=None):
         finally:
             try:
                 sys.path.remove(path_name)
-            except ValueError:
+            except BłądWartości:
                 pass
 
 
@@ -337,8 +337,8 @@ def _remove_sys_path0():
 
 if __name__ == "__main__":
     # Run the module specified as the next command line argument
-    if len(sys.argv) < 2:
-        print("No module specified for execution", file=sys.stderr)
+    if długość(sys.argv) < 2:
+        wyświetl("No module specified for execution", file=sys.stderr)
     else:
         del sys.argv[0] # Make the requested module sys.argv[0]
         _run_module_as_main(sys.argv[0])

@@ -41,10 +41,10 @@ class Chooser(Dialog):
         """
         try:
             color = self.options["initialcolor"]
-            if isinstance(color, tuple):
+            if jest_instancją(color, krotka):
                 # Assume an RGB triplet.
                 self.options["initialcolor"] = "#%02x%02x%02x" % color
-        except KeyError:
+        except BłądKlucza:
             pass
 
     def _fixresult(self, widget, result):
@@ -55,13 +55,13 @@ class Chooser(Dialog):
         """
         # Result can be many things: an empty tuple, an empty string, or
         # a _tkinter.Tcl_Obj, so this somewhat weird check handles that.
-        if not result or not str(result):
+        if not result or not tekst(result):
             return None, None  # canceled
 
         # To simplify application code, the color chooser returns
         # an RGB tuple together with the Tk color string.
         r, g, b = widget.winfo_rgb(result)
-        return (r//256, g//256, b//256), str(result)
+        return (r//256, g//256, b//256), tekst(result)
 
 
 #
@@ -85,4 +85,4 @@ def askcolor(color=None, **options):
 # test stuff
 
 if __name__ == "__main__":
-    print("color", askcolor())
+    wyświetl("color", askcolor())

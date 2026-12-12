@@ -13,36 +13,36 @@ class StructSeqTest(unittest.TestCase):
 
     def test_tuple(self):
         t = time.gmtime()
-        self.assertIsInstance(t, tuple)
-        astuple = tuple(t)
-        self.assertEqual(len(t), len(astuple))
+        self.assertIsInstance(t, krotka)
+        astuple = krotka(t)
+        self.assertEqual(długość(t), długość(astuple))
         self.assertEqual(t, astuple)
 
         # Check that slicing works the same way; at one point, slicing t[i:j] with
         # 0 < i < j could produce NULLs in the result.
-        for i in range(-len(t), len(t)):
+        for i in zakres(-długość(t), długość(t)):
             self.assertEqual(t[i:], astuple[i:])
-            for j in range(-len(t), len(t)):
+            for j in zakres(-długość(t), długość(t)):
                 self.assertEqual(t[i:j], astuple[i:j])
 
-        for j in range(-len(t), len(t)):
+        for j in zakres(-długość(t), długość(t)):
             self.assertEqual(t[:j], astuple[:j])
 
-        self.assertRaises(IndexError, t.__getitem__, -len(t)-1)
-        self.assertRaises(IndexError, t.__getitem__, len(t))
-        for i in range(-len(t), len(t)-1):
+        self.assertRaises(BłądIndeksu, t.__getitem__, -długość(t)-1)
+        self.assertRaises(BłądIndeksu, t.__getitem__, długość(t))
+        for i in zakres(-długość(t), długość(t)-1):
             self.assertEqual(t[i], astuple[i])
 
     def test_repr(self):
         t = time.gmtime()
-        self.assertTrue(repr(t))
+        self.assertTrue(reprezentacja(t))
         t = time.gmtime(0)
-        self.assertEqual(repr(t),
+        self.assertEqual(reprezentacja(t),
             "time.struct_time(tm_year=1970, tm_mon=1, tm_mday=1, tm_hour=0, "
             "tm_min=0, tm_sec=0, tm_wday=3, tm_yday=1, tm_isdst=0)")
         # os.stat() gives a complicated struct sequence.
         st = os.stat(__file__)
-        rep = repr(st)
+        rep = reprezentacja(st)
         self.assertStartsWith(rep, "os.stat_result")
         self.assertIn("st_mode=", rep)
         self.assertIn("st_ino=", rep)
@@ -50,16 +50,16 @@ class StructSeqTest(unittest.TestCase):
 
     def test_concat(self):
         t1 = time.gmtime()
-        t2 = t1 + tuple(t1)
-        for i in range(len(t1)):
-            self.assertEqual(t2[i], t2[i+len(t1)])
+        t2 = t1 + krotka(t1)
+        for i in zakres(długość(t1)):
+            self.assertEqual(t2[i], t2[i+długość(t1)])
 
     def test_repeat(self):
         t1 = time.gmtime()
         t2 = 3 * t1
-        for i in range(len(t1)):
-            self.assertEqual(t2[i], t2[i+len(t1)])
-            self.assertEqual(t2[i], t2[i+2*len(t1)])
+        for i in zakres(długość(t1)):
+            self.assertEqual(t2[i], t2[i+długość(t1)])
+            self.assertEqual(t2[i], t2[i+2*długość(t1)])
 
     def test_contains(self):
         t1 = time.gmtime()
@@ -69,11 +69,11 @@ class StructSeqTest(unittest.TestCase):
 
     def test_hash(self):
         t1 = time.gmtime()
-        self.assertEqual(hash(t1), hash(tuple(t1)))
+        self.assertEqual(skrót(t1), skrót(krotka(t1)))
 
     def test_cmp(self):
         t1 = time.gmtime()
-        t2 = type(t1)(t1)
+        t2 = rodzaj(t1)(t1)
         self.assertEqual(t1, t2)
         self.assertTrue(not (t1 < t2))
         self.assertTrue(t1 <= t2)
@@ -83,28 +83,28 @@ class StructSeqTest(unittest.TestCase):
 
     def test_fields(self):
         t = time.gmtime()
-        self.assertEqual(len(t), t.n_sequence_fields)
+        self.assertEqual(długość(t), t.n_sequence_fields)
         self.assertEqual(t.n_unnamed_fields, 0)
         self.assertEqual(t.n_fields, time._STRUCT_TM_ITEMS)
 
     def test_constructor(self):
         t = time.struct_time
 
-        self.assertRaises(TypeError, t)
-        self.assertRaises(TypeError, t, None)
-        self.assertRaises(TypeError, t, "123")
-        self.assertRaises(TypeError, t, "123", dict={})
-        self.assertRaises(TypeError, t, "123456789", dict=None)
-        self.assertRaises(TypeError, t, seq="123456789", dict={})
+        self.assertRaises(BłądTypu, t)
+        self.assertRaises(BłądTypu, t, None)
+        self.assertRaises(BłądTypu, t, "123")
+        self.assertRaises(BłądTypu, t, "123", dict={})
+        self.assertRaises(BłądTypu, t, "123456789", dict=None)
+        self.assertRaises(BłądTypu, t, seq="123456789", dict={})
 
-        self.assertEqual(t("123456789"), tuple("123456789"))
-        self.assertEqual(t("123456789", {}), tuple("123456789"))
-        self.assertEqual(t("123456789", dict={}), tuple("123456789"))
-        self.assertEqual(t(sequence="123456789", dict={}), tuple("123456789"))
+        self.assertEqual(t("123456789"), krotka("123456789"))
+        self.assertEqual(t("123456789", {}), krotka("123456789"))
+        self.assertEqual(t("123456789", dict={}), krotka("123456789"))
+        self.assertEqual(t(sequence="123456789", dict={}), krotka("123456789"))
 
-        self.assertEqual(t("1234567890"), tuple("123456789"))
+        self.assertEqual(t("1234567890"), krotka("123456789"))
         self.assertEqual(t("1234567890").tm_zone, "0")
-        self.assertEqual(t("123456789", {"tm_zone": "some zone"}), tuple("123456789"))
+        self.assertEqual(t("123456789", {"tm_zone": "some zone"}), krotka("123456789"))
         self.assertEqual(t("123456789", {"tm_zone": "some zone"}).tm_zone, "some zone")
 
         s = "123456789"
@@ -114,52 +114,52 @@ class StructSeqTest(unittest.TestCase):
         t = time.struct_time
 
         error_message = re.escape("got duplicate or unexpected field name(s)")
-        with self.assertRaisesRegex(TypeError, error_message):
+        with self.assertRaisesRegex(BłądTypu, error_message):
             t("1234567890", dict={"tm_zone": "some zone"})
-        with self.assertRaisesRegex(TypeError, error_message):
+        with self.assertRaisesRegex(BłądTypu, error_message):
             t("1234567890", dict={"tm_zone": "some zone", "tm_mon": 1})
-        with self.assertRaisesRegex(TypeError, error_message):
+        with self.assertRaisesRegex(BłądTypu, error_message):
             t("1234567890", dict={"error": 0, "tm_zone": "some zone"})
-        with self.assertRaisesRegex(TypeError, error_message):
+        with self.assertRaisesRegex(BłądTypu, error_message):
             t("1234567890", dict={"error": 0, "tm_zone": "some zone", "tm_mon": 1})
 
     def test_constructor_with_duplicate_unnamed_fields(self):
         assert os.stat_result.n_unnamed_fields > 0
         n_visible_fields = os.stat_result.n_sequence_fields
 
-        r = os.stat_result(range(n_visible_fields), {'st_atime': -1.0})
+        r = os.stat_result(zakres(n_visible_fields), {'st_atime': -1.0})
         self.assertEqual(r.st_atime, -1.0)
-        self.assertEqual(r, tuple(range(n_visible_fields)))
+        self.assertEqual(r, krotka(zakres(n_visible_fields)))
 
-        r = os.stat_result((*range(n_visible_fields), -1.0))
+        r = os.stat_result((*zakres(n_visible_fields), -1.0))
         self.assertEqual(r.st_atime, -1.0)
-        self.assertEqual(r, tuple(range(n_visible_fields)))
+        self.assertEqual(r, krotka(zakres(n_visible_fields)))
 
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                     re.escape("got duplicate or unexpected field name(s)")):
-            os.stat_result((*range(n_visible_fields), -1.0), {'st_atime': -1.0})
+            os.stat_result((*zakres(n_visible_fields), -1.0), {'st_atime': -1.0})
 
     def test_constructor_with_unknown_fields(self):
         t = time.struct_time
 
         error_message = re.escape("got duplicate or unexpected field name(s)")
-        with self.assertRaisesRegex(TypeError, error_message):
+        with self.assertRaisesRegex(BłądTypu, error_message):
             t("123456789", dict={"tm_year": 0})
-        with self.assertRaisesRegex(TypeError, error_message):
+        with self.assertRaisesRegex(BłądTypu, error_message):
             t("123456789", dict={"tm_year": 0, "tm_mon": 1})
-        with self.assertRaisesRegex(TypeError, error_message):
+        with self.assertRaisesRegex(BłądTypu, error_message):
             t("123456789", dict={"tm_zone": "some zone", "tm_mon": 1})
-        with self.assertRaisesRegex(TypeError, error_message):
+        with self.assertRaisesRegex(BłądTypu, error_message):
             t("123456789", dict={"tm_zone": "some zone", "error": 0})
-        with self.assertRaisesRegex(TypeError, error_message):
+        with self.assertRaisesRegex(BłądTypu, error_message):
             t("123456789", dict={"error": 0, "tm_zone": "some zone", "tm_mon": 1})
-        with self.assertRaisesRegex(TypeError, error_message):
+        with self.assertRaisesRegex(BłądTypu, error_message):
             t("123456789", dict={"error": 0})
-        with self.assertRaisesRegex(TypeError, error_message):
+        with self.assertRaisesRegex(BłądTypu, error_message):
             t("123456789", dict={"tm_zone": "some zone", "error": 0})
 
     def test_eviltuple(self):
-        class Exc(Exception):
+        class Exc(Wyjątek):
             pass
 
         # Devious code could crash structseqs' constructors
@@ -173,7 +173,7 @@ class StructSeqTest(unittest.TestCase):
 
     def test_pickling(self):
         t = time.gmtime()
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             p = pickle.dumps(t, proto)
             t2 = pickle.loads(p)
             self.assertEqual(t2.__class__, t.__class__)
@@ -184,9 +184,9 @@ class StructSeqTest(unittest.TestCase):
     def test_pickling_with_unnamed_fields(self):
         assert os.stat_result.n_unnamed_fields > 0
 
-        r = os.stat_result(range(os.stat_result.n_sequence_fields),
+        r = os.stat_result(zakres(os.stat_result.n_sequence_fields),
                            {'st_atime': 1.0, 'st_atime_ns': 2.0})
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             p = pickle.dumps(r, proto)
             r2 = pickle.loads(p)
             self.assertEqual(r2.__class__, r.__class__)
@@ -197,7 +197,7 @@ class StructSeqTest(unittest.TestCase):
 
     def test_copying(self):
         n_fields = time.struct_time.n_fields
-        t = time.struct_time([[i] for i in range(n_fields)])
+        t = time.struct_time([[i] for i in zakres(n_fields)])
 
         t2 = copy.copy(t)
         self.assertEqual(t2.__class__, t.__class__)
@@ -219,7 +219,7 @@ class StructSeqTest(unittest.TestCase):
         assert os.stat_result.n_unnamed_fields > 0
 
         n_sequence_fields = os.stat_result.n_sequence_fields
-        r = os.stat_result([[i] for i in range(n_sequence_fields)],
+        r = os.stat_result([[i] for i in zakres(n_sequence_fields)],
                            {'st_atime': [1.0], 'st_atime_ns': [2.0]})
 
         r2 = copy.copy(r)
@@ -247,13 +247,13 @@ class StructSeqTest(unittest.TestCase):
     def test_extended_getslice(self):
         # Test extended slicing by comparing with list slicing.
         t = time.gmtime()
-        L = list(t)
+        L = lista(t)
         indices = (0, None, 1, 3, 19, 300, -1, -2, -31, -300)
         for start in indices:
             for stop in indices:
                 # Skip step 0 (invalid)
                 for step in indices[1:]:
-                    self.assertEqual(list(t[start:stop:step]),
+                    self.assertEqual(lista(t[start:stop:step]),
                                      L[start:stop:step])
 
     def test_match_args(self):
@@ -281,9 +281,9 @@ class StructSeqTest(unittest.TestCase):
         self.assertEqual(copy.replace(t, user=1.5, system=2.5), (1.5, 2.5, *t[2:]))
 
         # unknown fields
-        with self.assertRaisesRegex(TypeError, 'unexpected field name'):
+        with self.assertRaisesRegex(BłądTypu, 'unexpected field name'):
             copy.replace(t, error=-1)
-        with self.assertRaisesRegex(TypeError, 'unexpected field name'):
+        with self.assertRaisesRegex(BłądTypu, 'unexpected field name'):
             copy.replace(t, user=1, error=-1)
 
     def test_copy_replace_with_invisible_fields(self):
@@ -309,7 +309,7 @@ class StructSeqTest(unittest.TestCase):
 
         # named invisible fields
         self.assertHasAttr(t, 'tm_zone')
-        with self.assertRaisesRegex(AttributeError, 'readonly attribute'):
+        with self.assertRaisesRegex(BłądAtrybutu, 'readonly attribute'):
             t.tm_zone = 'some other zone'
         self.assertEqual(t2.tm_zone, t.tm_zone)
         self.assertEqual(t3.tm_zone, t.tm_zone)
@@ -323,26 +323,26 @@ class StructSeqTest(unittest.TestCase):
         self.assertEqual(t7.tm_zone, 'some other zone')
 
         # unknown fields
-        with self.assertRaisesRegex(TypeError, 'unexpected field name'):
+        with self.assertRaisesRegex(BłądTypu, 'unexpected field name'):
             copy.replace(t, error=2)
-        with self.assertRaisesRegex(TypeError, 'unexpected field name'):
+        with self.assertRaisesRegex(BłądTypu, 'unexpected field name'):
             copy.replace(t, tm_year=2000, error=2)
-        with self.assertRaisesRegex(TypeError, 'unexpected field name'):
+        with self.assertRaisesRegex(BłądTypu, 'unexpected field name'):
             copy.replace(t, tm_zone='some other zone', error=2)
 
     def test_copy_replace_with_unnamed_fields(self):
         assert os.stat_result.n_unnamed_fields > 0
 
-        r = os.stat_result(range(os.stat_result.n_sequence_fields))
+        r = os.stat_result(zakres(os.stat_result.n_sequence_fields))
 
         error_message = re.escape('__replace__() is not supported')
-        with self.assertRaisesRegex(TypeError, error_message):
+        with self.assertRaisesRegex(BłądTypu, error_message):
             copy.replace(r)
-        with self.assertRaisesRegex(TypeError, error_message):
+        with self.assertRaisesRegex(BłądTypu, error_message):
             copy.replace(r, st_mode=1)
-        with self.assertRaisesRegex(TypeError, error_message):
+        with self.assertRaisesRegex(BłądTypu, error_message):
             copy.replace(r, error=2)
-        with self.assertRaisesRegex(TypeError, error_message):
+        with self.assertRaisesRegex(BłądTypu, error_message):
             copy.replace(r, st_mode=1, error=2)
 
     def test_reference_cycle(self):

@@ -59,15 +59,15 @@ INVALID_ACCESS_ERR             = 15
 VALIDATION_ERR                 = 16
 
 
-class DOMException(Exception):
+class DOMException(Wyjątek):
     """Abstract base class for DOM exceptions.
     Exceptions with specific codes are specializations of this class."""
 
     def __init__(self, *args, **kw):
         if self.__class__ is DOMException:
-            raise RuntimeError(
+            raise BłądWykonania(
                 "DOMException should not be instantiated directly")
-        Exception.__init__(self, *args, **kw)
+        Wyjątek.__init__(self, *args, **kw)
 
     def _get_code(self):
         return self.code

@@ -27,7 +27,7 @@ class CommandLineInterface(unittest.TestCase):
         with (
             captured_stdout() as out,
             captured_stderr() as err,
-            self.assertRaises(SystemExit) as cm
+            self.assertRaises(WyjścieSystemowe) as cm
         ):
             cli(args)
         return out.getvalue(), err.getvalue(), cm.exception.code
@@ -89,7 +89,7 @@ class InteractiveSession(unittest.TestCase):
             captured_stdin() as stdin,
             captured_stdout() as stdout,
             captured_stderr() as stderr,
-            self.assertRaises(SystemExit) as cm
+            self.assertRaises(WyjścieSystemowe) as cm
         ):
             for cmd in commands:
                 stdin.write(cmd + "\n")
@@ -227,7 +227,7 @@ class Completion(unittest.TestCase):
     # assertions use the plain prompt.
     PS1 = "sqlite> "
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         readline = import_module("readline")
         if readline.backend == "editline":
@@ -256,7 +256,7 @@ class Completion(unittest.TestCase):
 
     def test_complete_sql_keywords(self):
         _sqlite3 = import_module("_sqlite3")
-        if not hasattr(_sqlite3, "SQLITE_KEYWORDS"):
+        if not ma_atrybut(_sqlite3, "SQLITE_KEYWORDS"):
             raise unittest.SkipTest("unable to determine SQLite keywords")
 
         # List candidates starting with 'S', there should be multiple matches.
@@ -303,7 +303,7 @@ class Completion(unittest.TestCase):
             .quit\n""").encode()
         output = self.write_input(input_)
         lines = output.decode().splitlines()
-        indices = [i for i, line in enumerate(lines)
+        indices = [i for i, line in wylicz(lines)
                   if line.startswith(self.PS1)]
         start, end = indices[-3], indices[-2]
         candidates = [l.strip() for l in lines[start+1:end]]
@@ -326,7 +326,7 @@ class Completion(unittest.TestCase):
         start, end = indices[-2], indices[-1]
         # direct match with '_Table' completed, no candidates displayed
         candidates = [l.strip() for l in lines[start+1:end]]
-        self.assertEqual(len(candidates), 0)
+        self.assertEqual(długość(candidates), 0)
 
     @unittest.skipIf(sqlite3.sqlite_version_info < (3, 16, 0),
                      "PRAGMA table-valued function is not available until "
@@ -343,7 +343,7 @@ class Completion(unittest.TestCase):
         output = self.write_input(input_)
         lines = output.decode().splitlines()
         indices = [
-            i for i, line in enumerate(lines) if line.startswith(self.PS1)
+            i for i, line in wylicz(lines) if line.startswith(self.PS1)
         ]
         start, end = indices[-3], indices[-2]
         candidates = [l.strip() for l in lines[start+1:end]]
@@ -381,7 +381,7 @@ class Completion(unittest.TestCase):
         output = self.write_input(input_)
         lines = output.decode().splitlines()
         indices = [
-            i for i, line in enumerate(lines) if line.startswith(self.PS1)
+            i for i, line in wylicz(lines) if line.startswith(self.PS1)
         ]
         start, end = indices[-4], indices[-3]
         candidates = [l.strip() for l in lines[start+1:end]]
@@ -400,14 +400,14 @@ class Completion(unittest.TestCase):
         output = self.write_input(input_, env={**os.environ, "NO_COLOR": "1"})
         lines = output.decode().splitlines()
         indices = (
-            i for i, line in enumerate(lines, 1)
+            i for i, line in wylicz(lines, 1)
             if line.startswith(f"{self.PS1}xyzzy")
         )
-        line_num = next(indices, -1)
+        line_num = następny(indices, -1)
         self.assertNotEqual(line_num, -1)
         # Completions occupy lines, assert no extra lines when there is nothing
         # to complete.
-        self.assertEqual(line_num, len(lines))
+        self.assertEqual(line_num, długość(lines))
 
     def test_complete_no_input(self):
         script = textwrap.dedent("""
@@ -434,18 +434,18 @@ class Completion(unittest.TestCase):
         try:
             lines = output.decode().splitlines()
             indices = [
-                i for i, line in enumerate(lines)
+                i for i, line in wylicz(lines)
                 if line.startswith(self.PS1)
             ]
-            self.assertEqual(len(indices), 2)
+            self.assertEqual(długość(indices), 2)
             start, end = indices
             candidates = [l.strip() for l in lines[start+1:end]]
-            self.assertEqual(candidates, sorted(candidates))
+            self.assertEqual(candidates, posortuj(candidates))
         except:
             if verbose:
-                print(' PTY output: '.center(30, '-'))
-                print(output.decode(errors='replace'))
-                print(' end PTY output '.center(30, '-'))
+                wyświetl(' PTY output: '.center(30, '-'))
+                wyświetl(output.decode(errors='replace'))
+                wyświetl(' end PTY output '.center(30, '-'))
             raise
 
 

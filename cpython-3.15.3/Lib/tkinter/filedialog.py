@@ -174,7 +174,7 @@ class FileDialog:
         dir, pat = self.get_filter()
         try:
             names = os.listdir(dir)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             self.master.bell()
             return
         self.directory = dir
@@ -217,7 +217,7 @@ class FileDialog:
         if not os.path.isabs(dir):
             try:
                 pwd = os.getcwd()
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pwd = None
             if pwd:
                 dir = os.path.join(pwd, dir)
@@ -306,8 +306,8 @@ class _Dialog(commondialog.Dialog):
     def _fixoptions(self):
         try:
             # make sure "filetypes" is a tuple
-            self.options["filetypes"] = tuple(self.options["filetypes"])
-        except KeyError:
+            self.options["filetypes"] = krotka(self.options["filetypes"])
+        except BłądKlucza:
             pass
 
     def _fixresult(self, widget, result):
@@ -316,7 +316,7 @@ class _Dialog(commondialog.Dialog):
             # convert Tcl path objects to strings
             try:
                 result = result.string
-            except AttributeError:
+            except BłądAtrybutu:
                 # it already is a string
                 pass
             path, file = os.path.split(result)
@@ -335,9 +335,9 @@ class Open(_Dialog):
     command = "tk_getOpenFile"
 
     def _fixresult(self, widget, result):
-        if isinstance(result, tuple):
+        if jest_instancją(result, krotka):
             # multiple results:
-            result = tuple([getattr(r, "string", r) for r in result])
+            result = krotka([pobierz_atrybut(r, "string", r) for r in result])
             if result:
                 path, file = os.path.split(result[0])
                 self.options["initialdir"] = path
@@ -366,7 +366,7 @@ class Directory(commondialog.Dialog):
             # convert Tcl path objects to strings
             try:
                 result = result.string
-            except AttributeError:
+            except BłądAtrybutu:
                 # it already is a string
                 pass
             # keep directory until next time
@@ -407,7 +407,7 @@ def askopenfile(mode = "r", **options):
 
     filename = Open(**options).show()
     if filename:
-        return open(filename, mode)
+        return otwórz(filename, mode)
     return None
 
 
@@ -423,7 +423,7 @@ def askopenfiles(mode = "r", **options):
     if files:
         ofiles=[]
         for filename in files:
-            ofiles.append(open(filename, mode))
+            ofiles.append(otwórz(filename, mode))
         files=ofiles
     return files
 
@@ -433,7 +433,7 @@ def asksaveasfile(mode = "w", **options):
 
     filename = SaveAs(**options).show()
     if filename:
-        return open(filename, mode)
+        return otwórz(filename, mode)
     return None
 
 
@@ -453,7 +453,7 @@ def test():
     loadfile = fd.go(key="test")
     fd = SaveFileDialog(root)
     savefile = fd.go(key="test")
-    print(loadfile, savefile)
+    wyświetl(loadfile, savefile)
 
     # Since the file name may contain non-ASCII characters, we need
     # to find an encoding that likely supports the file name, and
@@ -467,25 +467,25 @@ def test():
         import locale
         locale.setlocale(locale.LC_ALL,'')
         enc = locale.nl_langinfo(locale.CODESET)
-    except (ImportError, AttributeError):
+    except (BłądImportu, BłądAtrybutu):
         pass
 
     # dialog for opening files
 
     openfilename=askopenfilename(filetypes=[("all files", "*")])
     try:
-        fp=open(openfilename,"r")
+        fp=otwórz(openfilename,"r")
         fp.close()
-    except BaseException as exc:
-        print("Could not open File: ")
-        print(exc)
+    except BłądPodstawowy as exc:
+        wyświetl("Could not open File: ")
+        wyświetl(exc)
 
-    print("open", openfilename.encode(enc))
+    wyświetl("open", openfilename.encode(enc))
 
     # dialog for saving files
 
     saveasfilename=asksaveasfilename()
-    print("saveas", saveasfilename.encode(enc))
+    wyświetl("saveas", saveasfilename.encode(enc))
 
 
 if __name__ == '__main__':

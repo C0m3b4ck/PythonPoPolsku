@@ -143,46 +143,46 @@ class Random(_random.Random):
 
         """
 
-        if version == 1 and isinstance(a, (str, bytes)):
-            a = a.decode('latin-1') if isinstance(a, bytes) else a
-            x = ord(a[0]) << 7 if a else 0
-            for c in map(ord, a):
+        if version == 1 and jest_instancją(a, (tekst, bajty)):
+            a = a.decode('latin-1') if jest_instancją(a, bajty) else a
+            x = kod_znaku(a[0]) << 7 if a else 0
+            for c in przekształć(kod_znaku, a):
                 x = ((1000003 * x) ^ c) & 0xFFFFFFFFFFFFFFFF
-            x ^= len(a)
+            x ^= długość(a)
             a = -2 if x == -1 else x
 
-        elif version == 2 and isinstance(a, (str, bytes, bytearray)):
+        elif version == 2 and jest_instancją(a, (tekst, bajty, tablica_bajtów)):
             global _sha512
             if _sha512 is None:
                 try:
                     # hashlib is pretty heavy to load, try lean internal
                     # module first
                     from _sha2 import sha512 as _sha512
-                except ImportError:
+                except BłądImportu:
                     # fallback to official implementation
                     from hashlib import sha512 as _sha512
 
-            if isinstance(a, str):
+            if jest_instancją(a, tekst):
                 a = a.encode()
-            a = int.from_bytes(a + _sha512(a).digest())
+            a = liczba_całkowita.from_bytes(a + _sha512(a).digest())
 
-        elif not isinstance(a, (type(None), int, float, str, bytes, bytearray)):
-            raise TypeError('The only supported seed types are:\n'
+        elif not jest_instancją(a, (rodzaj(None), liczba_całkowita, liczba_zmiennoprzecinkowa, tekst, bajty, tablica_bajtów)):
+            raise BłądTypu('The only supported seed types are:\n'
                             'None, int, float, str, bytes, and bytearray.')
 
-        super().seed(a)
+        nadklasa().seed(a)
         self.gauss_next = None
 
     def getstate(self):
         """Return internal state; can be passed to setstate() later."""
-        return self.VERSION, super().getstate(), self.gauss_next
+        return self.VERSION, nadklasa().getstate(), self.gauss_next
 
     def setstate(self, state):
         """Restore internal state from object returned by getstate()."""
         version = state[0]
         if version == 3:
             version, internalstate, self.gauss_next = state
-            super().setstate(internalstate)
+            nadklasa().setstate(internalstate)
         elif version == 2:
             version, internalstate, self.gauss_next = state
             # In version 2, the state was saved as signed ints, which causes
@@ -190,12 +190,12 @@ class Random(_random.Random):
             #   really unsigned 32-bit ints, so we convert negative ints from
             #   version 2 to positive longs for version 3.
             try:
-                internalstate = tuple(x % (2 ** 32) for x in internalstate)
-            except ValueError as e:
-                raise TypeError from e
-            super().setstate(internalstate)
+                internalstate = krotka(x % (2 ** 32) for x in internalstate)
+            except BłądWartości as e:
+                raise BłądTypu from e
+            nadklasa().setstate(internalstate)
         else:
-            raise ValueError("state with version %s passed to "
+            raise BłądWartości("state with version %s passed to "
                              "Random.setstate() of version %s" %
                              (version, self.VERSION))
 
@@ -306,10 +306,10 @@ class Random(_random.Random):
             # We don't check for "step != 1" because it hasn't been
             # type checked and converted to an integer yet.
             if step is not _ONE:
-                raise TypeError("Missing a non-None stop argument")
+                raise BłądTypu("Missing a non-None stop argument")
             if istart > 0:
                 return self._randbelow(istart)
-            raise ValueError("empty range for randrange()")
+            raise BłądWartości("empty range for randrange()")
 
         # Stop argument supplied.
         istop = _index(stop)
@@ -319,7 +319,7 @@ class Random(_random.Random):
         if istep == 1:
             if width > 0:
                 return istart + self._randbelow(width)
-            raise ValueError(f"empty range in randrange({start}, {stop})")
+            raise BłądWartości(f"empty range in randrange({start}, {stop})")
 
         # Non-unit step argument supplied.
         if istep > 0:
@@ -327,9 +327,9 @@ class Random(_random.Random):
         elif istep < 0:
             n = (width + istep + 1) // istep
         else:
-            raise ValueError("zero step for randrange()")
+            raise BłądWartości("zero step for randrange()")
         if n <= 0:
-            raise ValueError(f"empty range in randrange({start}, {stop}, {step})")
+            raise BłądWartości(f"empty range in randrange({start}, {stop}, {step})")
         return istart + istep * self._randbelow(n)
 
     def randint(self, a, b):
@@ -338,7 +338,7 @@ class Random(_random.Random):
         a = _index(a)
         b = _index(b)
         if b < a:
-            raise ValueError(f"empty range in randint({a}, {b})")
+            raise BłądWartości(f"empty range in randint({a}, {b})")
         return a + self._randbelow(b - a + 1)
 
 
@@ -349,15 +349,15 @@ class Random(_random.Random):
 
         # As an accommodation for NumPy, we don't use "if not seq"
         # because bool(numpy.array()) raises a ValueError.
-        if not len(seq):
-            raise IndexError('Cannot choose from an empty sequence')
-        return seq[self._randbelow(len(seq))]
+        if not długość(seq):
+            raise BłądIndeksu('Cannot choose from an empty sequence')
+        return seq[self._randbelow(długość(seq))]
 
     def shuffle(self, x):
         """Shuffle list x in place, and return None."""
 
         randbelow = self._randbelow
-        for i in reversed(range(1, len(x))):
+        for i in odwróć(zakres(1, długość(x))):
             # pick an element in x[:i+1] with which to exchange x[i]
             j = randbelow(i + 1)
             x[i], x[j] = x[j], x[i]
@@ -415,25 +415,25 @@ class Random(_random.Random):
         # too many calls to _randbelow(), making them slower and
         # causing them to eat more entropy than necessary.
 
-        if not isinstance(population, _Sequence):
-            raise TypeError("Population must be a sequence.  "
+        if not jest_instancją(population, _Sequence):
+            raise BłądTypu("Population must be a sequence.  "
                             "For dicts or sets, use sorted(d).")
-        n = len(population)
+        n = długość(population)
         if counts is not None:
-            cum_counts = list(_accumulate(counts))
-            if len(cum_counts) != n:
-                raise ValueError('The number of counts does not match the population')
+            cum_counts = lista(_accumulate(counts))
+            if długość(cum_counts) != n:
+                raise BłądWartości('The number of counts does not match the population')
             total = cum_counts.pop() if cum_counts else 0
-            if not isinstance(total, int):
-                raise TypeError('Counts must be integers')
+            if not jest_instancją(total, liczba_całkowita):
+                raise BłądTypu('Counts must be integers')
             if total < 0:
-                raise ValueError('Counts must be non-negative')
-            selections = self.sample(range(total), k=k)
+                raise BłądWartości('Counts must be non-negative')
+            selections = self.sample(zakres(total), k=k)
             bisect = _bisect
             return [population[bisect(cum_counts, s)] for s in selections]
         randbelow = self._randbelow
         if not 0 <= k <= n:
-            raise ValueError("Sample larger than population or is negative")
+            raise BłądWartości("Sample larger than population or is negative")
         result = [None] * k
         setsize = 21        # size of a small set minus size of an empty list
         if k > 5:
@@ -441,15 +441,15 @@ class Random(_random.Random):
         if n <= setsize:
             # An n-length list is smaller than a k-length set.
             # Invariant:  non-selected at pool[0 : n-i]
-            pool = list(population)
-            for i in range(k):
+            pool = lista(population)
+            for i in zakres(k):
                 j = randbelow(n - i)
                 result[i] = pool[j]
                 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
         else:
-            selected = set()
+            selected = zbiór()
             selected_add = selected.add
-            for i in range(k):
+            for i in zakres(k):
                 j = randbelow(n)
                 while j in selected:
                     j = randbelow(n)
@@ -465,30 +465,30 @@ class Random(_random.Random):
 
         """
         random = self.random
-        n = len(population)
+        n = długość(population)
         if cum_weights is None:
             if weights is None:
                 floor = _floor
                 n += 0.0    # convert to float for a small speed improvement
                 return [population[floor(random() * n)] for i in _repeat(None, k)]
             try:
-                cum_weights = list(_accumulate(weights))
-            except TypeError:
-                if not isinstance(weights, int):
+                cum_weights = lista(_accumulate(weights))
+            except BłądTypu:
+                if not jest_instancją(weights, liczba_całkowita):
                     raise
                 k = weights
-                raise TypeError(
+                raise BłądTypu(
                     f'The number of choices must be a keyword argument: {k=}'
                 ) from None
         elif weights is not None:
-            raise TypeError('Cannot specify both weights and cumulative weights')
-        if len(cum_weights) != n:
-            raise ValueError('The number of weights does not match the population')
+            raise BłądTypu('Cannot specify both weights and cumulative weights')
+        if długość(cum_weights) != n:
+            raise BłądWartości('The number of weights does not match the population')
         total = cum_weights[-1] + 0.0   # convert to float
         if total <= 0.0:
-            raise ValueError('Total of weights must be greater than zero')
+            raise BłądWartości('Total of weights must be greater than zero')
         if not _isfinite(total):
-            raise ValueError('Total of weights must be finite')
+            raise BłądWartości('Total of weights must be finite')
         bisect = _bisect
         hi = n - 1
         return [population[bisect(cum_weights, random() * total, 0, hi)]
@@ -525,7 +525,7 @@ class Random(_random.Random):
         u = self.random()
         try:
             c = 0.5 if mode is None else (mode - low) / (high - low)
-        except ZeroDivisionError:
+        except BłądDzieleniaPrzezZero:
             return low
         if u > c:
             u = 1.0 - u
@@ -685,7 +685,7 @@ class Random(_random.Random):
         # Warning: a few older sources define the gamma distribution in terms
         # of alpha > -1.0
         if alpha <= 0.0 or beta <= 0.0:
-            raise ValueError('gammavariate: alpha and beta must be > 0.0')
+            raise BłądWartości('gammavariate: alpha and beta must be > 0.0')
 
         random = self.random
         if alpha > 1.0:
@@ -810,13 +810,13 @@ class Random(_random.Random):
         """
         # Error check inputs and handle edge cases
         if n < 0:
-            raise ValueError("n must be non-negative")
+            raise BłądWartości("n must be non-negative")
         if p <= 0.0 or p >= 1.0:
             if p == 0.0:
                 return 0
             if p == 1.0:
                 return n
-            raise ValueError("p must be in the range 0.0 <= p <= 1.0")
+            raise BłądWartości("p must be in the range 0.0 <= p <= 1.0")
 
         random = self.random
 
@@ -838,7 +838,7 @@ class Random(_random.Random):
             while True:
                 try:
                     y += _floor(_log2(random()) / c) + 1
-                except ValueError:
+                except BłądWartości:
                     # Reject case where random() returned 0.0
                     continue
                 if y > n:
@@ -863,7 +863,7 @@ class Random(_random.Random):
             us = 0.5 - _fabs(u)
             try:
                 k = _floor((2.0 * a / us + b) * u + c)
-            except ZeroDivisionError:
+            except BłądDzieleniaPrzezZero:
                 # Reject case where random() returned 0.0
                 continue
             if k < 0 or k > n:
@@ -905,14 +905,14 @@ class SystemRandom(Random):
 
     def random(self):
         """Get the next random number in the range 0.0 <= X < 1.0."""
-        return (int.from_bytes(_urandom(7)) >> 3) * RECIP_BPF
+        return (liczba_całkowita.from_bytes(_urandom(7)) >> 3) * RECIP_BPF
 
     def getrandbits(self, k):
         """getrandbits(k) -> x.  Generates an int with k random bits."""
         if k < 0:
-            raise ValueError('number of bits must be non-negative')
+            raise BłądWartości('number of bits must be non-negative')
         numbytes = (k + 7) // 8                       # bits / 8 and rounded up
-        x = int.from_bytes(_urandom(numbytes))
+        x = liczba_całkowita.from_bytes(_urandom(numbytes))
         return x >> (numbytes * 8 - k)                # trim excess bits
 
     def randbytes(self, n):
@@ -927,7 +927,7 @@ class SystemRandom(Random):
 
     def _notimplemented(self, *args, **kwds):
         "Method should not be called for a system random number generator."
-        raise NotImplementedError('System entropy source does not have state.')
+        raise BłądNiezaimplementowania('System entropy source does not have state.')
     getstate = setstate = _notimplemented
 
 
@@ -978,11 +978,11 @@ def _test_generator(n, func, args):
 
     xbar = mean(data)
     sigma = stdev(data, xbar)
-    low = min(data)
-    high = max(data)
+    low = minimum(data)
+    high = maksimum(data)
 
-    print(f'{t1 - t0:.3f} sec, {n} times {func.__name__}{args!r}')
-    print('avg %g, stddev %g, min %g, max %g\n' % (xbar, sigma, low, high))
+    wyświetl(f'{t1 - t0:.3f} sec, {n} times {func.__name__}{args!r}')
+    wyświetl('avg %g, stddev %g, min %g, max %g\n' % (xbar, sigma, low, high))
 
 
 def _test(N=10_000):
@@ -1009,7 +1009,7 @@ def _test(N=10_000):
 ## ------------------------------------------------------
 ## ------------------ fork support  ---------------------
 
-if hasattr(_os, "fork"):
+if ma_atrybut(_os, "fork"):
     _os.register_at_fork(after_in_child=_inst.seed)
 
 
@@ -1017,7 +1017,7 @@ if hasattr(_os, "fork"):
 # -------------- command-line interface ----------------
 
 
-def _parse_args(arg_list: list[str] | None):
+def _parse_args(arg_list: lista[tekst] | None):
     import argparse
     parser = argparse.ArgumentParser(
         formatter_class=argparse.RawTextHelpFormatter)
@@ -1026,13 +1026,13 @@ def _parse_args(arg_list: list[str] | None):
         "-c", "--choice", nargs="+",
         help="print a random choice")
     group.add_argument(
-        "-i", "--integer", type=int, metavar="N",
+        "-i", "--integer", type=liczba_całkowita, metavar="N",
         help="print a random integer between 1 and `N` inclusive")
     group.add_argument(
-        "-f", "--float", type=float, metavar="N",
+        "-f", "--float", type=liczba_zmiennoprzecinkowa, metavar="N",
         help="print a random floating-point number between 0 and `N` inclusive")
     group.add_argument(
-        "--test", type=int, const=10_000, nargs="?",
+        "--test", type=liczba_całkowita, const=10_000, nargs="?",
         help=argparse.SUPPRESS)
     parser.add_argument("input", nargs="*",
                         help="""\
@@ -1044,13 +1044,13 @@ if no options given, output depends on the input
     return args, parser
 
 
-def _randint_cli(parser, n: int) -> int:
+def _randint_cli(parser, n: liczba_całkowita) -> liczba_całkowita:
     if n < 1:
         parser.error(f"integer must be 1 or greater, got {n}")
     return randint(1, n)
 
 
-def main(arg_list: list[str] | None = None) -> int | str:
+def main(arg_list: lista[tekst] | None = None) -> liczba_całkowita | tekst:
     args, parser = _parse_args(arg_list)
 
     # Explicit arguments
@@ -1068,16 +1068,16 @@ def main(arg_list: list[str] | None = None) -> int | str:
         return ""
 
     # No explicit argument, select based on input
-    if len(args.input) == 1:
+    if długość(args.input) == 1:
         val = args.input[0]
         try:
             # Is it an integer?
-            val = int(val)
-        except ValueError:
+            val = liczba_całkowita(val)
+        except BłądWartości:
             try:
                 # Is it a float?
-                val = float(val)
-            except ValueError:
+                val = liczba_zmiennoprzecinkowa(val)
+            except BłądWartości:
                 # Split in case of space-separated string: "a b c"
                 return choice(val.split())
             else:
@@ -1085,11 +1085,11 @@ def main(arg_list: list[str] | None = None) -> int | str:
         else:
             return _randint_cli(parser, val)
 
-    if len(args.input) >= 2:
+    if długość(args.input) >= 2:
         return choice(args.input)
 
     return parser.format_help()
 
 
 if __name__ == '__main__':
-    print(main())
+    wyświetl(main())

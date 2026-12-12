@@ -303,24 +303,24 @@ def open_file(path):
     dirname = os.path.dirname(path)
     try:
         os.makedirs(dirname)
-    except OSError as e:
+    except BłądSystemuOperacyjnego as e:
         if e.errno != errno.EEXIST:
             raise
-    return open(path, 'wb')
+    return otwórz(path, 'wb')
 
 
 def create_package(test_dir, source):
     ofi = None
     try:
         for line in source.splitlines():
-            if type(line) != bytes:
+            if rodzaj(line) != bajty:
                 line = line.encode('utf-8')
             if line.startswith(b' ') or line.startswith(b'\t'):
                 ofi.write(line.strip() + b'\n')
             else:
                 if ofi:
                     ofi.close()
-                if type(line) == bytes:
+                if rodzaj(line) == bajty:
                     line = line.decode('utf-8')
                 ofi = open_file(os.path.join(test_dir, line.strip()))
     finally:
@@ -352,8 +352,8 @@ class ModuleFinderTest(unittest.TestCase):
 ##                import traceback; traceback.print_exc()
 ##            sys.path = opath
 ##            return
-        modules = sorted(set(modules))
-        found = sorted(mf.modules)
+        modules = posortuj(zbiór(modules))
+        found = posortuj(mf.modules)
         # check if we found what we expected, not more, not less
         self.assertEqual(found, modules)
 
@@ -425,7 +425,7 @@ a.py
                                 %r
                                 import b
 b.py
-""" % list(range(2**16))]  # 2**16 constants
+""" % lista(zakres(2**16))]  # 2**16 constants
         self._do_test(extended_opargs_test)
 
     def test_coding_default_utf8(self):
@@ -440,12 +440,12 @@ b.py
     def test_load_module_api(self):
         class CheckLoadModuleApi(modulefinder.ModuleFinder):
             def __init__(self, *args, **kwds):
-                super().__init__(*args, **kwds)
+                nadklasa().__init__(*args, **kwds)
 
             def load_module(self, fqname, fp, pathname, file_info):
                 # confirm that the fileinfo is a tuple of 3 elements
                 suffix, mode, type = file_info
-                return super().load_module(fqname, fp, pathname, file_info)
+                return nadklasa().load_module(fqname, fp, pathname, file_info)
 
         self._do_test(absolute_import_test, modulefinder_class=CheckLoadModuleApi)
 

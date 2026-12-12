@@ -32,7 +32,7 @@ def last_cb():
     pass
 
 
-class ReachableCode(Exception):
+class ReachableCode(Wyjątek):
     """Exception to raise to indicate that some code was reached.
 
     Use this exception if using mocks is not a good alternative.
@@ -105,7 +105,7 @@ class DuckFuture:
 class DuckTests(test_utils.TestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = self.new_test_loop()
         self.addCleanup(self.loop.close)
 
@@ -126,13 +126,13 @@ class BaseFutureTests:
         return self.cls(*args, **kwargs)
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = self.new_test_loop()
         self.addCleanup(self.loop.close)
 
     def test_generic_alias(self):
-        future = self.cls[str]
-        self.assertEqual(future.__args__, (str,))
+        future = self.cls[tekst]
+        self.assertEqual(future.__args__, (tekst,))
         self.assertIsInstance(future, GenericAlias)
 
     def test_isfuture(self):
@@ -151,10 +151,10 @@ class BaseFutureTests:
 
         f = self._new_future(loop=self.loop)
         self.assertTrue(asyncio.isfuture(f))
-        self.assertFalse(asyncio.isfuture(type(f)))
+        self.assertFalse(asyncio.isfuture(rodzaj(f)))
 
         # As `isinstance(Mock(Future), Future)` returns `True`
-        self.assertTrue(asyncio.isfuture(mock.Mock(type(f))))
+        self.assertTrue(asyncio.isfuture(mock.Mock(rodzaj(f))))
 
         f.cancel()
 
@@ -166,7 +166,7 @@ class BaseFutureTests:
         self.assertTrue(f.cancelled())
 
     def test_constructor_without_loop(self):
-        with self.assertRaisesRegex(RuntimeError, 'no current event loop'):
+        with self.assertRaisesRegex(BłądWykonania, 'no current event loop'):
             self._new_future()
 
     def test_constructor_use_running_loop(self):
@@ -186,7 +186,7 @@ class BaseFutureTests:
 
     def test_constructor_positional(self):
         # Make sure Future doesn't accept a positional argument
-        self.assertRaises(TypeError, self._new_future, 42)
+        self.assertRaises(BłądTypu, self._new_future, 42)
 
     def test_uninitialized(self):
         # Test that C Future doesn't crash when Future.__init__()
@@ -199,41 +199,41 @@ class BaseFutureTests:
         self.assertRaises(asyncio.InvalidStateError, fut.exception)
 
         fut = self.cls.__new__(self.cls, loop=self.loop)
-        with self.assertRaises((RuntimeError, AttributeError)):
+        with self.assertRaises((BłądWykonania, BłądAtrybutu)):
             fut.set_result(None)
 
         fut = self.cls.__new__(self.cls, loop=self.loop)
-        with self.assertRaises((RuntimeError, AttributeError)):
-            fut.set_exception(Exception)
+        with self.assertRaises((BłądWykonania, BłądAtrybutu)):
+            fut.set_exception(Wyjątek)
 
         fut = self.cls.__new__(self.cls, loop=self.loop)
-        with self.assertRaises((RuntimeError, AttributeError)):
+        with self.assertRaises((BłądWykonania, BłądAtrybutu)):
             fut.cancel()
 
         fut = self.cls.__new__(self.cls, loop=self.loop)
-        with self.assertRaises((RuntimeError, AttributeError)):
+        with self.assertRaises((BłądWykonania, BłądAtrybutu)):
             fut.add_done_callback(lambda f: None)
 
         fut = self.cls.__new__(self.cls, loop=self.loop)
-        with self.assertRaises((RuntimeError, AttributeError)):
+        with self.assertRaises((BłądWykonania, BłądAtrybutu)):
             fut.remove_done_callback(lambda f: None)
 
         fut = self.cls.__new__(self.cls, loop=self.loop)
         try:
-            repr(fut)
-        except (RuntimeError, AttributeError):
+            reprezentacja(fut)
+        except (BłądWykonania, BłądAtrybutu):
             pass
 
         fut = self.cls.__new__(self.cls, loop=self.loop)
         try:
             fut.__await__()
-        except RuntimeError:
+        except BłądWykonania:
             pass
 
         fut = self.cls.__new__(self.cls, loop=self.loop)
         try:
-            iter(fut)
-        except RuntimeError:
+            iterator(fut)
+        except BłądWykonania:
             pass
 
         fut = self.cls.__new__(self.cls, loop=self.loop)
@@ -258,9 +258,9 @@ class BaseFutureTests:
         f._cancel_message = None
         self.assertIsNone(f._cancel_message)
         f._cancel_message = 'my new message'
-        if not isinstance(f, futures._PyFuture):
+        if not jest_instancją(f, futures._PyFuture):
             # The C implementation does not support deletion.
-            with self.assertRaises(AttributeError):
+            with self.assertRaises(BłądAtrybutu):
                 del f._cancel_message
         self.assertEqual(f._cancel_message, 'my new message')
 
@@ -294,42 +294,42 @@ class BaseFutureTests:
         self.assertFalse(f.cancel())
 
     def test_exception(self):
-        exc = RuntimeError()
+        exc = BłądWykonania()
         f = self._new_future(loop=self.loop)
         self.assertRaises(asyncio.InvalidStateError, f.exception)
 
         f.set_exception(exc)
         self.assertFalse(f.cancelled())
         self.assertTrue(f.done())
-        self.assertRaises(RuntimeError, f.result)
+        self.assertRaises(BłądWykonania, f.result)
         self.assertEqual(f.exception(), exc)
         self.assertRaises(asyncio.InvalidStateError, f.set_result, None)
         self.assertRaises(asyncio.InvalidStateError, f.set_exception, None)
         self.assertFalse(f.cancel())
 
-    def test_stop_iteration_exception(self, stop_iteration_class=StopIteration):
+    def test_stop_iteration_exception(self, stop_iteration_class=ZatrzymanieIteracji):
         exc = stop_iteration_class()
         f = self._new_future(loop=self.loop)
         f.set_exception(exc)
         self.assertFalse(f.cancelled())
         self.assertTrue(f.done())
-        self.assertRaises(RuntimeError, f.result)
+        self.assertRaises(BłądWykonania, f.result)
         exc = f.exception()
         cause = exc.__cause__
-        self.assertIsInstance(exc, RuntimeError)
-        self.assertRegex(str(exc), 'StopIteration .* cannot be raised')
+        self.assertIsInstance(exc, BłądWykonania)
+        self.assertRegex(tekst(exc), 'StopIteration .* cannot be raised')
         self.assertIsInstance(cause, stop_iteration_class)
 
     def test_stop_iteration_subclass_exception(self):
-        class MyStopIteration(StopIteration):
+        class MyStopIteration(ZatrzymanieIteracji):
             pass
 
         self.test_stop_iteration_exception(MyStopIteration)
 
     def test_exception_class(self):
         f = self._new_future(loop=self.loop)
-        f.set_exception(RuntimeError)
-        self.assertIsInstance(f.exception(), RuntimeError)
+        f.set_exception(BłądWykonania)
+        self.assertIsInstance(f.exception(), BłądWykonania)
 
     def test_yield_from_twice(self):
         f = self._new_future(loop=self.loop)
@@ -342,42 +342,42 @@ class BaseFutureTests:
             yield 'C', y
 
         g = fixture()
-        self.assertEqual(next(g), 'A')  # yield 'A'.
-        self.assertEqual(next(g), f)  # First yield from f.
+        self.assertEqual(następny(g), 'A')  # yield 'A'.
+        self.assertEqual(następny(g), f)  # First yield from f.
         f.set_result(42)
-        self.assertEqual(next(g), ('B', 42))  # yield 'B', x.
+        self.assertEqual(następny(g), ('B', 42))  # yield 'B', x.
         # The second "yield from f" does not yield f.
-        self.assertEqual(next(g), ('C', 42))  # yield 'C', y.
+        self.assertEqual(następny(g), ('C', 42))  # yield 'C', y.
 
     def test_future_repr(self):
         self.loop.set_debug(True)
         f_pending_debug = self._new_future(loop=self.loop)
         frame = f_pending_debug._source_traceback[-1]
         self.assertEqual(
-            repr(f_pending_debug),
+            reprezentacja(f_pending_debug),
             f'<{self.cls.__name__} pending created at {frame[0]}:{frame[1]}>')
         f_pending_debug.cancel()
 
         self.loop.set_debug(False)
         f_pending = self._new_future(loop=self.loop)
-        self.assertEqual(repr(f_pending), f'<{self.cls.__name__} pending>')
+        self.assertEqual(reprezentacja(f_pending), f'<{self.cls.__name__} pending>')
         f_pending.cancel()
 
         f_cancelled = self._new_future(loop=self.loop)
         f_cancelled.cancel()
-        self.assertEqual(repr(f_cancelled), f'<{self.cls.__name__} cancelled>')
+        self.assertEqual(reprezentacja(f_cancelled), f'<{self.cls.__name__} cancelled>')
 
         f_result = self._new_future(loop=self.loop)
         f_result.set_result(4)
         self.assertEqual(
-            repr(f_result), f'<{self.cls.__name__} finished result=4>')
+            reprezentacja(f_result), f'<{self.cls.__name__} finished result=4>')
         self.assertEqual(f_result.result(), 4)
 
-        exc = RuntimeError()
+        exc = BłądWykonania()
         f_exception = self._new_future(loop=self.loop)
         f_exception.set_exception(exc)
         self.assertEqual(
-            repr(f_exception),
+            reprezentacja(f_exception),
             f'<{self.cls.__name__} finished exception=RuntimeError()>')
         self.assertIs(f_exception.exception(), exc)
 
@@ -390,10 +390,10 @@ class BaseFutureTests:
         f_one_callbacks.add_done_callback(_fakefunc)
         fake_repr = func_repr(_fakefunc)
         self.assertRegex(
-            repr(f_one_callbacks),
+            reprezentacja(f_one_callbacks),
             r'<' + self.cls.__name__ + r' pending cb=\[%s\]>' % fake_repr)
         f_one_callbacks.cancel()
-        self.assertEqual(repr(f_one_callbacks),
+        self.assertEqual(reprezentacja(f_one_callbacks),
                          f'<{self.cls.__name__} cancelled>')
 
         f_two_callbacks = self._new_future(loop=self.loop)
@@ -401,21 +401,21 @@ class BaseFutureTests:
         f_two_callbacks.add_done_callback(last_cb)
         first_repr = func_repr(first_cb)
         last_repr = func_repr(last_cb)
-        self.assertRegex(repr(f_two_callbacks),
+        self.assertRegex(reprezentacja(f_two_callbacks),
                          r'<' + self.cls.__name__ + r' pending cb=\[%s, %s\]>'
                          % (first_repr, last_repr))
 
         f_many_callbacks = self._new_future(loop=self.loop)
         f_many_callbacks.add_done_callback(first_cb)
-        for i in range(8):
+        for i in zakres(8):
             f_many_callbacks.add_done_callback(_fakefunc)
         f_many_callbacks.add_done_callback(last_cb)
         cb_regex = r'%s, <8 more>, %s' % (first_repr, last_repr)
         self.assertRegex(
-            repr(f_many_callbacks),
+            reprezentacja(f_many_callbacks),
             r'<' + self.cls.__name__ + r' pending cb=\[%s\]>' % cb_regex)
         f_many_callbacks.cancel()
-        self.assertEqual(repr(f_many_callbacks),
+        self.assertEqual(reprezentacja(f_many_callbacks),
                          f'<{self.cls.__name__} cancelled>')
 
     def test_copy_state(self):
@@ -430,12 +430,12 @@ class BaseFutureTests:
         self.assertEqual(newf.result(), 10)
 
         f_exception = concurrent.futures.Future()
-        f_exception.set_exception(RuntimeError())
+        f_exception.set_exception(BłądWykonania())
 
         newf_exception = self._new_future(loop=self.loop)
         _copy_future_state(f_exception, newf_exception)
         self.assertTrue(newf_exception.done())
-        self.assertRaises(RuntimeError, newf_exception.result)
+        self.assertRaises(BłądWykonania, newf_exception.result)
 
         f_cancelled = concurrent.futures.Future()
         f_cancelled.cancel()
@@ -446,7 +446,7 @@ class BaseFutureTests:
 
         try:
             raise concurrent.futures.InvalidStateError
-        except BaseException as e:
+        except BłądPodstawowy as e:
             f_exc = e
 
         f_conexc = concurrent.futures.Future()
@@ -457,7 +457,7 @@ class BaseFutureTests:
         self.assertTrue(newf_conexc.done())
         try:
             newf_conexc.result()
-        except BaseException as e:
+        except BłądPodstawowy as e:
             newf_exc = e # assertRaises context manager drops the traceback
         newf_tb = ''.join(traceback.format_tb(newf_exc.__traceback__))
         self.assertEqual(newf_tb.count('raise concurrent.futures.InvalidStateError'), 1)
@@ -479,13 +479,13 @@ class BaseFutureTests:
 
         # Test with an exception
         f_concurrent_exc = concurrent.futures.Future()
-        f_concurrent_exc.set_exception(ValueError("test exception"))
+        f_concurrent_exc.set_exception(BłądWartości("test exception"))
         f_asyncio_exc = self._new_future(loop=self.loop)
         _copy_future_state(f_concurrent_exc, f_asyncio_exc)
         self.assertTrue(f_asyncio_exc.done())
-        with self.assertRaises(ValueError) as cm:
+        with self.assertRaises(BłądWartości) as cm:
             f_asyncio_exc.result()
-        self.assertEqual(str(cm.exception), "test exception")
+        self.assertEqual(tekst(cm.exception), "test exception")
 
         # Test with cancelled state
         f_concurrent_cancelled = concurrent.futures.Future()
@@ -510,7 +510,7 @@ class BaseFutureTests:
         self.assertTrue(f_asyncio_invalid.done())
         with self.assertRaises(asyncio.exceptions.InvalidStateError) as cm:
             f_asyncio_invalid.result()
-        self.assertEqual(str(cm.exception), "invalid")
+        self.assertEqual(tekst(cm.exception), "invalid")
 
     def test_iter(self):
         fut = self._new_future(loop=self.loop)
@@ -521,13 +521,13 @@ class BaseFutureTests:
         def test():
             arg1, arg2 = coro()
 
-        with self.assertRaisesRegex(RuntimeError, "await wasn't used"):
+        with self.assertRaisesRegex(BłądWykonania, "await wasn't used"):
             test()
         fut.cancel()
 
     def test_log_traceback(self):
         fut = self._new_future(loop=self.loop)
-        with self.assertRaisesRegex(ValueError, 'can only be set to False'):
+        with self.assertRaisesRegex(BłądWartości, 'can only be set to False'):
             fut._log_traceback = True
 
     @mock.patch('asyncio.base_events.logger')
@@ -539,7 +539,7 @@ class BaseFutureTests:
     @mock.patch('asyncio.base_events.logger')
     def test_tb_logger_not_called_after_cancel(self, m_log):
         fut = self._new_future(loop=self.loop)
-        fut.set_exception(Exception())
+        fut.set_exception(Wyjątek())
         fut.cancel()
         del fut
         self.assertFalse(m_log.error.called)
@@ -562,7 +562,7 @@ class BaseFutureTests:
     @mock.patch('asyncio.base_events.logger')
     def test_tb_logger_exception_unretrieved(self, m_log):
         fut = self._new_future(loop=self.loop)
-        fut.set_exception(RuntimeError('boom'))
+        fut.set_exception(BłądWykonania('boom'))
         del fut
         test_utils.run_briefly(self.loop)
         support.gc_collect()
@@ -571,7 +571,7 @@ class BaseFutureTests:
     @mock.patch('asyncio.base_events.logger')
     def test_tb_logger_exception_retrieved(self, m_log):
         fut = self._new_future(loop=self.loop)
-        fut.set_exception(RuntimeError('boom'))
+        fut.set_exception(BłądWykonania('boom'))
         fut.exception()
         del fut
         self.assertFalse(m_log.error.called)
@@ -579,8 +579,8 @@ class BaseFutureTests:
     @mock.patch('asyncio.base_events.logger')
     def test_tb_logger_exception_result_retrieved(self, m_log):
         fut = self._new_future(loop=self.loop)
-        fut.set_exception(RuntimeError('boom'))
-        self.assertRaises(RuntimeError, fut.result)
+        fut.set_exception(BłądWykonania('boom'))
+        self.assertRaises(BłądWykonania, fut.result)
         del fut
         self.assertFalse(m_log.error.called)
 
@@ -607,7 +607,7 @@ class BaseFutureTests:
             return (arg, threading.get_ident())
         ex = concurrent.futures.ThreadPoolExecutor(1)
         f1 = ex.submit(run, 'oi')
-        with self.assertRaisesRegex(RuntimeError, 'no current event loop'):
+        with self.assertRaisesRegex(BłądWykonania, 'no current event loop'):
             asyncio.wrap_future(f1)
         ex.shutdown(wait=True)
 
@@ -657,7 +657,7 @@ class BaseFutureTests:
 
         future = self._new_future(loop=self.loop)
         lineno = sys._getframe().f_lineno - 1
-        self.assertIsInstance(future._source_traceback, list)
+        self.assertIsInstance(future._source_traceback, lista)
         self.assertEqual(future._source_traceback[-2][:3],
                          (__file__,
                           lineno,
@@ -669,8 +669,8 @@ class BaseFutureTests:
 
         def memory_error():
             try:
-                raise MemoryError()
-            except BaseException as exc:
+                raise BłądPamięci()
+            except BłądPodstawowy as exc:
                 return exc
         exc = memory_error()
 
@@ -681,7 +681,7 @@ class BaseFutureTests:
         support.gc_collect()
 
         regex = f'^{self.cls.__name__} exception was never retrieved\n'
-        exc_info = (type(exc), exc, exc.__traceback__)
+        exc_info = (rodzaj(exc), exc, exc.__traceback__)
         m_log.error.assert_called_once_with(mock.ANY, exc_info=exc_info)
 
         message = m_log.error.call_args[0][0]
@@ -706,7 +706,7 @@ class BaseFutureTests:
         result = None
         try:
             fi.send(None)
-        except StopIteration as ex:
+        except ZatrzymanieIteracji as ex:
             result = ex.args[0]
         else:
             self.fail('StopIteration was expected')
@@ -714,25 +714,25 @@ class BaseFutureTests:
 
     def test_future_iter_throw(self):
         fut = self._new_future(loop=self.loop)
-        fi = iter(fut)
-        with self.assertWarns(DeprecationWarning):
-            self.assertRaises(Exception, fi.throw, Exception, Exception("zebra"), None)
+        fi = iterator(fut)
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
+            self.assertRaises(Wyjątek, fi.throw, Wyjątek, Wyjątek("zebra"), None)
         with warnings.catch_warnings():
-            warnings.filterwarnings("ignore", category=DeprecationWarning)
-            self.assertRaises(TypeError, fi.throw,
-                            Exception, Exception("elephant"), 32)
-            self.assertRaises(TypeError, fi.throw,
-                            Exception("elephant"), Exception("elephant"))
+            warnings.filterwarnings("ignore", category=OstrzeżeniePrzestarzenia)
+            self.assertRaises(BłądTypu, fi.throw,
+                            Wyjątek, Wyjątek("elephant"), 32)
+            self.assertRaises(BłądTypu, fi.throw,
+                            Wyjątek("elephant"), Wyjątek("elephant"))
             # https://github.com/python/cpython/issues/101326
-            self.assertRaises(ValueError, fi.throw, ValueError, None, None)
-        self.assertRaises(TypeError, fi.throw, list)
+            self.assertRaises(BłądWartości, fi.throw, BłądWartości, None, None)
+        self.assertRaises(BłądTypu, fi.throw, lista)
 
     def test_future_del_collect(self):
         class Evil:
             def __del__(self):
                 gc.collect()
 
-        for i in range(100):
+        for i in zakres(100):
             fut = self._new_future(loop=self.loop)
             fut.set_result(Evil())
 
@@ -760,40 +760,40 @@ class BaseFutureTests:
 
     def test_future_disallow_multiple_initialization(self):
         f = self._new_future(loop=self.loop)
-        with self.assertRaises(RuntimeError, msg="is already initialized"):
+        with self.assertRaises(BłądWykonania, msg="is already initialized"):
             f.__init__(loop=self.loop)
 
     def test_futureiter_send_after_throw_no_crash(self):
         fut = self._new_future(loop=self.loop)
         it = fut.__await__()
-        next(it)
-        with self.assertRaises(RuntimeError):
-            it.throw(RuntimeError)
-        with self.assertRaises(StopIteration):
+        następny(it)
+        with self.assertRaises(BłądWykonania):
+            it.throw(BłądWykonania)
+        with self.assertRaises(ZatrzymanieIteracji):
             it.send(None)
 
     def test_futureiter_send_after_close_no_crash(self):
         fut = self._new_future(loop=self.loop)
         it = fut.__await__()
-        next(it)
+        następny(it)
         it.close()
-        with self.assertRaises(StopIteration):
+        with self.assertRaises(ZatrzymanieIteracji):
             it.send(None)
 
 
-@unittest.skipUnless(hasattr(futures, '_CFuture'),
+@unittest.skipUnless(ma_atrybut(futures, '_CFuture'),
                      'requires the C _asyncio module')
 class CFutureTests(BaseFutureTests, test_utils.TestCase):
     try:
         cls = futures._CFuture
-    except AttributeError:
+    except BłądAtrybutu:
         cls = None
 
     def test_future_del_segfault(self):
         fut = self._new_future(loop=self.loop)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del fut._asyncio_future_blocking
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del fut._log_traceback
 
     def test_callbacks_copy(self):
@@ -815,7 +815,7 @@ class CFutureTests(BaseFutureTests, test_utils.TestCase):
         self.assertIsNone(fut._callbacks)
 
 
-@unittest.skipUnless(hasattr(futures, '_CFuture'),
+@unittest.skipUnless(ma_atrybut(futures, '_CFuture'),
                      'requires the C _asyncio module')
 class CSubFutureTests(BaseFutureTests, test_utils.TestCase):
     try:
@@ -823,7 +823,7 @@ class CSubFutureTests(BaseFutureTests, test_utils.TestCase):
             pass
 
         cls = CSubFuture
-    except AttributeError:
+    except BłądAtrybutu:
         cls = None
 
 
@@ -834,7 +834,7 @@ class PyFutureTests(BaseFutureTests, test_utils.TestCase):
 class BaseFutureDoneCallbackTests():
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = self.new_test_loop()
 
     def run_briefly(self):
@@ -847,7 +847,7 @@ class BaseFutureDoneCallbackTests():
         return bag_appender
 
     def _new_future(self):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def test_callbacks_remove_first_callback(self):
         bag = []
@@ -939,7 +939,7 @@ class BaseFutureDoneCallbackTests():
         f.add_done_callback(self._make_callback(bag, 100))
 
         self.assertEqual(bag, [])
-        exc = RuntimeError()
+        exc = BłądWykonania()
         f.set_exception(exc)
 
         self.run_briefly()
@@ -966,7 +966,7 @@ class BaseFutureDoneCallbackTests():
 
         # After this there will be 6 instances of cb1 and one of cb2.
         f.add_done_callback(cb2)
-        for i in range(5):
+        for i in zakres(5):
             f.add_done_callback(cb1)
 
         # Remove all instances of cb1. One cb2 remains.
@@ -984,14 +984,14 @@ class BaseFutureDoneCallbackTests():
         # see http://bugs.python.org/issue28963 for details
 
         fut = self._new_future()
-        fut.add_done_callback(str)
+        fut.add_done_callback(tekst)
 
-        for _ in range(63):
-            fut.add_done_callback(id)
+        for _ in zakres(63):
+            fut.add_done_callback(identyfikator)
 
         class evil:
             def __eq__(self, other):
-                fut.remove_done_callback(id)
+                fut.remove_done_callback(identyfikator)
                 return False
 
         fut.remove_done_callback(evil())
@@ -1000,10 +1000,10 @@ class BaseFutureDoneCallbackTests():
         # see https://github.com/python/cpython/issues/97592 for details
 
         fut = self._new_future()
-        fut.add_done_callback(str)
+        fut.add_done_callback(tekst)
 
-        for _ in range(63):
-            fut.add_done_callback(id)
+        for _ in zakres(63):
+            fut.add_done_callback(identyfikator)
 
         class evil:
             def __eq__(self, other):
@@ -1015,12 +1015,12 @@ class BaseFutureDoneCallbackTests():
         # see http://bugs.python.org/issue28963 for details
 
         def mut(f):
-            f.remove_done_callback(str)
+            f.remove_done_callback(tekst)
 
         fut = self._new_future()
         fut.add_done_callback(mut)
-        fut.add_done_callback(str)
-        fut.add_done_callback(str)
+        fut.add_done_callback(tekst)
+        fut.add_done_callback(tekst)
         fut.set_result(1)
         test_utils.run_briefly(self.loop)
 
@@ -1028,10 +1028,10 @@ class BaseFutureDoneCallbackTests():
         # see http://bugs.python.org/issue30828 for details
 
         fut = self._new_future()
-        fut.add_done_callback(str)
+        fut.add_done_callback(tekst)
 
-        for _ in range(63):
-            fut.add_done_callback(id)
+        for _ in zakres(63):
+            fut.add_done_callback(identyfikator)
 
         max_extra_cbs = 100
         extra_cbs = 0
@@ -1041,7 +1041,7 @@ class BaseFutureDoneCallbackTests():
                 nonlocal extra_cbs
                 extra_cbs += 1
                 if extra_cbs < max_extra_cbs:
-                    fut.add_done_callback(id)
+                    fut.add_done_callback(identyfikator)
                 return False
 
         fut.remove_done_callback(evil())
@@ -1057,7 +1057,7 @@ class BaseFutureDoneCallbackTests():
             if called_on_fut_callback0:
                 # Called when handling fut->fut_callbacks[0]
                 # and mutates the length fut->fut_callbacks.
-                fut.remove_done_callback(int)
+                fut.remove_done_callback(liczba_całkowita)
                 fut.remove_done_callback(pad)
             else:
                 called_on_fut_callback0 = True
@@ -1069,8 +1069,8 @@ class BaseFutureDoneCallbackTests():
             fut = self._new_future()
             self.assertIs(fut.get_loop(), fake_event_loop)
 
-            fut.add_done_callback(str)  # sets fut->fut_callback0
-            fut.add_done_callback(int)  # sets fut->fut_callbacks[0]
+            fut.add_done_callback(tekst)  # sets fut->fut_callback0
+            fut.add_done_callback(liczba_całkowita)  # sets fut->fut_callbacks[0]
             fut.add_done_callback(pad)  # sets fut->fut_callbacks[1]
             fut.add_done_callback(pad)  # sets fut->fut_callbacks[2]
             fut.set_result("boom")
@@ -1092,7 +1092,7 @@ class BaseFutureDoneCallbackTests():
         class evil(cb_pad):
             def __eq__(self, other):
                 fut.remove_done_callback(None)
-                return NotImplemented
+                return Niezaimplementowane
 
         fut.add_done_callback(cb_pad())
         fut.remove_done_callback(evil())
@@ -1102,7 +1102,7 @@ class BaseFutureDoneCallbackTests():
 
         class EvilEventLoop(SimpleEvilEventLoop):
             def call_soon(self, *args, **kwargs):
-                super().call_soon(*args, **kwargs)
+                nadklasa().call_soon(*args, **kwargs)
                 raise ReachableCode
 
             def __getattribute__(self, name):
@@ -1110,7 +1110,7 @@ class BaseFutureDoneCallbackTests():
                 if name == 'call_soon':
                     fut.remove_done_callback(fut_callback_0)
                     del fut_callback_0
-                return object.__getattribute__(self, name)
+                return obiekt.__getattribute__(self, name)
 
         evil_loop = EvilEventLoop()
         with mock.patch.object(self, 'loop', evil_loop):
@@ -1121,7 +1121,7 @@ class BaseFutureDoneCallbackTests():
             fut.add_done_callback(fut_callback_0)
             self.assertRaises(ReachableCode, fut.set_result, "boom")
 
-@unittest.skipUnless(hasattr(futures, '_CFuture'),
+@unittest.skipUnless(ma_atrybut(futures, '_CFuture'),
                      'requires the C _asyncio module')
 class CFutureDoneCallbackTests(BaseFutureDoneCallbackTests,
                                test_utils.TestCase):
@@ -1130,7 +1130,7 @@ class CFutureDoneCallbackTests(BaseFutureDoneCallbackTests,
         return futures._CFuture(loop=self.loop)
 
 
-@unittest.skipUnless(hasattr(futures, '_CFuture'),
+@unittest.skipUnless(ma_atrybut(futures, '_CFuture'),
                      'requires the C _asyncio module')
 class CSubFutureDoneCallbackTests(BaseFutureDoneCallbackTests,
                                   test_utils.TestCase):
@@ -1151,10 +1151,10 @@ class PyFutureDoneCallbackTests(BaseFutureDoneCallbackTests,
 class BaseFutureInheritanceTests:
 
     def _get_future_cls(self):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.loop = self.new_test_loop()
         self.addCleanup(self.loop.close)
 
@@ -1169,7 +1169,7 @@ class BaseFutureInheritanceTests:
 
         fut = MyFut(loop=self.loop)
         with self.assertRaisesRegex(
-            RuntimeError,
+            BłądWykonania,
             "Future object is not initialized."
         ):
             fut.get_loop()
@@ -1181,7 +1181,7 @@ class PyFutureInheritanceTests(BaseFutureInheritanceTests,
         return futures._PyFuture
 
 
-@unittest.skipUnless(hasattr(futures, '_CFuture'),
+@unittest.skipUnless(ma_atrybut(futures, '_CFuture'),
                      'requires the C _asyncio module')
 class CFutureInheritanceTests(BaseFutureInheritanceTests,
                               test_utils.TestCase):

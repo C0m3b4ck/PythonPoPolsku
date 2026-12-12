@@ -53,12 +53,12 @@ def reraise_if_not_enum(*enum_types_or_exceptions):
             excs = [
                 e
                 for e in enum_types_or_exceptions
-                if isinstance(e, Exception)
+                if jest_instancją(e, Wyjątek)
             ]
-            if len(excs) == 1:
+            if długość(excs) == 1:
                 raise excs[0]
             elif excs:
-                raise ExceptionGroup('Enum Exceptions', excs)
+                raise GrupaWyjątków('Enum Exceptions', excs)
             return func(*args, **kwargs)
         return inner
     return decorator
@@ -72,23 +72,23 @@ try:
         LARRY = 1
         CURLY = 2
         MOE = 3
-except Exception as exc:
+except Wyjątek as exc:
     Stooges = exc
 
 try:
-    class IntStooges(int, Enum):
+    class IntStooges(liczba_całkowita, Enum):
         LARRY = 1
         CURLY = 2
         MOE = 3
-except Exception as exc:
+except Wyjątek as exc:
     IntStooges = exc
 
 try:
-    class FloatStooges(float, Enum):
+    class FloatStooges(liczba_zmiennoprzecinkowa, Enum):
         LARRY = 1.39
         CURLY = 2.72
         MOE = 3.142596
-except Exception as exc:
+except Wyjątek as exc:
     FloatStooges = exc
 
 try:
@@ -97,7 +97,7 @@ try:
         CURLY = 2
         MOE = 4
         BIG = 389
-except Exception as exc:
+except Wyjątek as exc:
     FlagStooges = exc
 
 try:
@@ -107,7 +107,7 @@ try:
         CURLY = 2
         MOE = 4
         BIG = 389
-except Exception as exc:
+except Wyjątek as exc:
     FlagStoogesWithZero = exc
 
 try:
@@ -116,7 +116,7 @@ try:
         CURLY = 2
         MOE = 4
         BIG = 389
-except Exception as exc:
+except Wyjątek as exc:
     IntFlagStooges = exc
 
 try:
@@ -126,7 +126,7 @@ try:
         CURLY = 2
         MOE = 4
         BIG = 389
-except Exception as exc:
+except Wyjątek as exc:
     IntFlagStoogesWithZero = exc
 
 # for pickle test and subclass tests
@@ -134,22 +134,22 @@ try:
     class Name(StrEnum):
         BDFL = 'Guido van Rossum'
         FLUFL = 'Barry Warsaw'
-except Exception as exc:
+except Wyjątek as exc:
     Name = exc
 
 try:
     Question = Enum('Question', 'who what when where why', module=__name__)
-except Exception as exc:
+except Wyjątek as exc:
     Question = exc
 
 try:
     Answer = Enum('Answer', 'him this then there because')
-except Exception as exc:
+except Wyjątek as exc:
     Answer = exc
 
 try:
     Theory = Enum('Theory', 'rule law supposition', qualname='spanish_inquisition')
-except Exception as exc:
+except Wyjątek as exc:
     Theory = exc
 
 # for doctests
@@ -158,17 +158,17 @@ try:
         TOMATO = 1
         BANANA = 2
         CHERRY = 3
-except Exception:
+except Wyjątek:
     pass
 
 def test_pickle_dump_load(assertion, source, target=None):
     if target is None:
         target = source
-    for protocol in range(HIGHEST_PROTOCOL + 1):
+    for protocol in zakres(HIGHEST_PROTOCOL + 1):
         assertion(loads(dumps(source, protocol=protocol)), target)
 
 def test_pickle_exception(assertion, exception, obj):
-    for protocol in range(HIGHEST_PROTOCOL + 1):
+    for protocol in zakres(HIGHEST_PROTOCOL + 1):
         with assertion(exception):
             dumps(obj, protocol=protocol)
 
@@ -187,7 +187,7 @@ class TestHelpers(unittest.TestCase):
         for attr in ('__get__','__set__','__delete__'):
             obj = foo()
             self.assertFalse(enum._is_descriptor(obj))
-            setattr(obj, attr, 1)
+            ustaw_atrybut(obj, attr, 1)
             self.assertTrue(enum._is_descriptor(obj))
 
     def test_sunder(self):
@@ -220,8 +220,8 @@ class TestHelpers(unittest.TestCase):
             self.assertFalse(enum._is_private('MyEnum', name), '%r is a private name?')
 
     def test_iter_bits_lsb(self):
-        self.assertEqual(list(_iter_bits_lsb(7)), [1, 2, 4])
-        self.assertRaisesRegex(ValueError, '-8 is not a positive integer', list, _iter_bits_lsb(-8))
+        self.assertEqual(lista(_iter_bits_lsb(7)), [1, 2, 4])
+        self.assertRaisesRegex(BłądWartości, '-8 is not a positive integer', lista, _iter_bits_lsb(-8))
 
 
 # for subclassing tests
@@ -248,7 +248,7 @@ try:
         LOW_BEAM_K = auto()
         HIGH_BEAM_K = auto()
         FOG_K = auto()
-except Exception as exc:
+except Wyjątek as exc:
     HeadlightsK = exc
 
 
@@ -259,7 +259,7 @@ try:
         LOW_BEAM_C = auto()
         HIGH_BEAM_C = auto()
         FOG_C = auto()
-except Exception as exc:
+except Wyjątek as exc:
     HeadlightsC = exc
 
 
@@ -268,7 +268,7 @@ try:
     class NoName(Flag):
         ONE = 1
         TWO = 2
-except Exception as exc:
+except Wyjątek as exc:
     NoName = exc
 
 
@@ -291,7 +291,7 @@ class _EnumTests:
                 first = auto()
                 second = auto()
                 third = auto()
-                if issubclass(self.enum_type, Flag):
+                if jest_podklasą(self.enum_type, Flag):
                     dupe = 3
                 else:
                     dupe = third
@@ -313,7 +313,7 @@ class _EnumTests:
                 def __str__(self):
                     return self.name.title()
                 def __format__(self, spec):
-                    return ''.join(reversed(self.name))
+                    return ''.join(odwróć(self.name))
                 first = auto()
             self.NewStrFormatEnum = NewStrFormatEnum
             #
@@ -321,7 +321,7 @@ class _EnumTests:
                 def __str__(self):
                     return self.name.title()
                 def __format__(self, spec):
-                    return ''.join(reversed(self.name))
+                    return ''.join(odwróć(self.name))
             self.NewBaseEnum = NewBaseEnum
             class NewSubEnum(NewBaseEnum):
                 first = auto()
@@ -333,25 +333,25 @@ class _EnumTests:
             self.LazyGNV = LazyGNV
             #
             class BusyGNV(self.enum_type):
-                @staticmethod
+                @metoda_statyczna
                 def _generate_next_value_(name, start, last, values):
                     pass
             self.BusyGNV = BusyGNV
             #
             self.is_flag = False
             self.names = ['first', 'second', 'third']
-            if issubclass(MainEnum, StrEnum):
+            if jest_podklasą(MainEnum, StrEnum):
                 self.values = self.names
-            elif MainEnum._member_type_ is str:
+            elif MainEnum._member_type_ is tekst:
                 self.values = ['1', '2', '3']
-            elif issubclass(self.enum_type, Flag):
+            elif jest_podklasą(self.enum_type, Flag):
                 self.values = [1, 2, 4]
                 self.is_flag = True
                 self.dupe2 = MainEnum(5)
             else:
                 self.values = self.values or [1, 2, 3]
             #
-            if not getattr(self, 'source_values', False):
+            if not pobierz_atrybut(self, 'source_values', False):
                 self.source_values = self.values
         elif self.__class__.__name__[-8:] == 'Function':
             @enum.property
@@ -362,11 +362,11 @@ class _EnumTests:
             first = auto()
             second = auto()
             third = auto()
-            if issubclass(self.enum_type, Flag):
+            if jest_podklasą(self.enum_type, Flag):
                 dupe = 3
             else:
                 dupe = third
-            self.MainEnum = MainEnum = BaseEnum('MainEnum', dict(first=first, second=second, third=third, dupe=dupe))
+            self.MainEnum = MainEnum = BaseEnum('MainEnum', słownik(first=first, second=second, third=third, dupe=dupe))
             #
             def __str__(self):
                 return self.name.upper()
@@ -381,49 +381,49 @@ class _EnumTests:
             def __str__(self):
                 return self.name.title()
             def __format__(self, spec):
-                return ''.join(reversed(self.name))
+                return ''.join(odwróć(self.name))
             first = auto()
-            self.NewStrFormatEnum = self.enum_type('NewStrFormatEnum', dict(first=first, __format__=__format__, __str__=__str__))
+            self.NewStrFormatEnum = self.enum_type('NewStrFormatEnum', słownik(first=first, __format__=__format__, __str__=__str__))
             #
             def __str__(self):
                 return self.name.title()
             def __format__(self, spec):
-                return ''.join(reversed(self.name))
-            self.NewBaseEnum = self.enum_type('NewBaseEnum', dict(__format__=__format__, __str__=__str__))
+                return ''.join(odwróć(self.name))
+            self.NewBaseEnum = self.enum_type('NewBaseEnum', słownik(__format__=__format__, __str__=__str__))
             self.NewSubEnum = self.NewBaseEnum('NewSubEnum', 'first')
             #
             def _generate_next_value_(name, start, last, values):
                 pass
             self.LazyGNV = self.enum_type('LazyGNV', {'_generate_next_value_':_generate_next_value_})
             #
-            @staticmethod
+            @metoda_statyczna
             def _generate_next_value_(name, start, last, values):
                 pass
             self.BusyGNV = self.enum_type('BusyGNV', {'_generate_next_value_':_generate_next_value_})
             #
             self.is_flag = False
             self.names = ['first', 'second', 'third']
-            if issubclass(MainEnum, StrEnum):
+            if jest_podklasą(MainEnum, StrEnum):
                 self.values = self.names
-            elif MainEnum._member_type_ is str:
+            elif MainEnum._member_type_ is tekst:
                 self.values = ['1', '2', '3']
-            elif issubclass(self.enum_type, Flag):
+            elif jest_podklasą(self.enum_type, Flag):
                 self.values = [1, 2, 4]
                 self.is_flag = True
                 self.dupe2 = MainEnum(5)
             else:
                 self.values = self.values or [1, 2, 3]
             #
-            if not getattr(self, 'source_values', False):
+            if not pobierz_atrybut(self, 'source_values', False):
                 self.source_values = self.values
         else:
-            raise ValueError('unknown enum style: %r' % self.__class__.__name__)
+            raise BłądWartości('unknown enum style: %r' % self.__class__.__name__)
 
     def assertFormatIsValue(self, spec, member):
         self.assertEqual(spec.format(member), spec.format(member.value))
 
     def assertFormatIsStr(self, spec, member):
-        self.assertEqual(spec.format(member), spec.format(str(member)))
+        self.assertEqual(spec.format(member), spec.format(tekst(member)))
 
     def test_attribute_deletion(self):
         class Season(self.enum_type):
@@ -438,37 +438,37 @@ class _EnumTests:
         del Season.spam
         self.assertNotHasAttr(Season, 'spam')
         #
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del Season.SPRING
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del Season.DRY
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del Season.SPRING.name
 
     def test_bad_new_super(self):
         with self.assertRaisesRegex(
-                TypeError,
+                BłądTypu,
                 'do not use .super...__new__;',
             ):
             class BadSuper(self.enum_type):
                 def __new__(cls, value):
-                    obj = super().__new__(cls, value)
+                    obj = nadklasa().__new__(cls, value)
                     return obj
                 failed = 1
 
     def test_basics(self):
         TE = self.MainEnum
         if self.is_flag:
-            self.assertEqual(repr(TE), "<flag 'MainEnum'>")
-            self.assertEqual(str(TE), "<flag 'MainEnum'>")
-            self.assertEqual(format(TE), "<flag 'MainEnum'>")
+            self.assertEqual(reprezentacja(TE), "<flag 'MainEnum'>")
+            self.assertEqual(tekst(TE), "<flag 'MainEnum'>")
+            self.assertEqual(formatuj(TE), "<flag 'MainEnum'>")
             self.assertTrue(TE(5) is self.dupe2)
             self.assertTrue(7 in TE)
         else:
-            self.assertEqual(repr(TE), "<enum 'MainEnum'>")
-            self.assertEqual(str(TE), "<enum 'MainEnum'>")
-            self.assertEqual(format(TE), "<enum 'MainEnum'>")
-        self.assertEqual(list(TE), [TE.first, TE.second, TE.third])
+            self.assertEqual(reprezentacja(TE), "<enum 'MainEnum'>")
+            self.assertEqual(tekst(TE), "<enum 'MainEnum'>")
+            self.assertEqual(formatuj(TE), "<enum 'MainEnum'>")
+        self.assertEqual(lista(TE), [TE.first, TE.second, TE.third])
         self.assertEqual(
                 [m.name for m in TE],
                 self.names,
@@ -481,15 +481,15 @@ class _EnumTests:
                 [m.first for m in TE],
                 ['first is first!', 'second is first!', 'third is first!']
                 )
-        for member, name in zip(TE, self.names, strict=True):
+        for member, name in spakuj(TE, self.names, strict=True):
             self.assertIs(TE[name], member)
-        for member, value in zip(TE, self.values, strict=True):
+        for member, value in spakuj(TE, self.values, strict=True):
             self.assertIs(TE(value), member)
-        if issubclass(TE, StrEnum):
+        if jest_podklasą(TE, StrEnum):
             self.assertTrue(TE.dupe is TE('third') is TE['dupe'])
-        elif TE._member_type_ is str:
+        elif TE._member_type_ is tekst:
             self.assertTrue(TE.dupe is TE('3') is TE['dupe'])
-        elif issubclass(TE, Flag):
+        elif jest_podklasą(TE, Flag):
             self.assertTrue(TE.dupe is TE(3) is TE['dupe'])
         else:
             self.assertTrue(TE.dupe is TE(self.values[2]) is TE['dupe'])
@@ -505,25 +505,25 @@ class _EnumTests:
 
     def test_changing_member_fails(self):
         MainEnum = self.MainEnum
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             self.MainEnum.second = 'really first'
 
     def test_contains_tf(self):
         MainEnum = self.MainEnum
         self.assertIn(MainEnum.first, MainEnum)
         self.assertTrue(self.values[0] in MainEnum)
-        if type(self) not in (TestStrEnumClass, TestStrEnumFunction):
+        if rodzaj(self) not in (TestStrEnumClass, TestStrEnumFunction):
             self.assertFalse('first' in MainEnum)
         val = MainEnum.dupe
         self.assertIn(val, MainEnum)
-        self.assertNotIn(float('nan'), MainEnum)
+        self.assertNotIn(liczba_zmiennoprzecinkowa('nan'), MainEnum)
         #
         class OtherEnum(Enum):
             one = auto()
             two = auto()
         self.assertNotIn(OtherEnum.two, MainEnum)
         #
-        if MainEnum._member_type_ is object:
+        if MainEnum._member_type_ is obiekt:
             # enums without mixed data types will always be False
             class NotEqualEnum(self.enum_type):
                 this = self.source_values[0]
@@ -562,11 +562,11 @@ class _EnumTests:
 
     def test_dir_on_class(self):
         TE = self.MainEnum
-        self.assertEqual(set(dir(TE)), set(enum_dir(TE)))
+        self.assertEqual(zbiór(spis_atrybutów(TE)), zbiór(enum_dir(TE)))
 
     def test_dir_on_item(self):
         TE = self.MainEnum
-        self.assertEqual(set(dir(TE.first)), set(member_dir(TE.first)))
+        self.assertEqual(zbiór(spis_atrybutów(TE.first)), zbiór(member_dir(TE.first)))
 
     def test_dir_with_added_behavior(self):
         class Test(self.enum_type):
@@ -574,8 +574,8 @@ class _EnumTests:
             these = auto()
             def wowser(self):
                 return ("Wowser! I'm %s!" % self.name)
-        self.assertTrue('wowser' not in dir(Test))
-        self.assertTrue('wowser' in dir(Test.this))
+        self.assertTrue('wowser' not in spis_atrybutów(Test))
+        self.assertTrue('wowser' in spis_atrybutów(Test.this))
 
     def test_dir_on_sub_with_behavior_on_super(self):
         # see issue22506
@@ -584,32 +584,32 @@ class _EnumTests:
                 return "did you see me?"
         class SubEnum(SuperEnum):
             sample = auto()
-        self.assertTrue('invisible' not in dir(SubEnum))
-        self.assertTrue('invisible' in dir(SubEnum.sample))
+        self.assertTrue('invisible' not in spis_atrybutów(SubEnum))
+        self.assertTrue('invisible' in spis_atrybutów(SubEnum.sample))
 
     def test_dir_on_sub_with_behavior_including_instance_dict_on_super(self):
         # see issue40084
         class SuperEnum(self.enum_type):
             def __new__(cls, *value, **kwds):
                 new = self.enum_type._member_type_.__new__
-                if self.enum_type._member_type_ is object:
+                if self.enum_type._member_type_ is obiekt:
                     obj = new(cls)
                 else:
-                    if isinstance(value[0], tuple):
+                    if jest_instancją(value[0], krotka):
                         create_value ,= value[0]
                     else:
                         create_value = value
                     obj = new(cls, *create_value)
-                obj._value_ = value[0] if len(value) == 1 else value
+                obj._value_ = value[0] if długość(value) == 1 else value
                 obj.description = 'test description'
                 return obj
         class SubEnum(SuperEnum):
             sample = self.source_values[1]
-        self.assertTrue('description' not in dir(SubEnum))
-        self.assertTrue('description' in dir(SubEnum.sample), dir(SubEnum.sample))
+        self.assertTrue('description' not in spis_atrybutów(SubEnum))
+        self.assertTrue('description' in spis_atrybutów(SubEnum.sample), spis_atrybutów(SubEnum.sample))
 
     def test_empty_enum_has_no_values(self):
-        with self.assertRaisesRegex(TypeError, "<.... 'NewBaseEnum'> has no members"):
+        with self.assertRaisesRegex(BłądTypu, "<.... 'NewBaseEnum'> has no members"):
             self.NewBaseEnum(7)
 
     def test_enum_in_enum_out(self):
@@ -619,8 +619,8 @@ class _EnumTests:
     def test_gnv_is_static(self):
         lazy = self.LazyGNV
         busy = self.BusyGNV
-        self.assertTrue(type(lazy.__dict__['_generate_next_value_']) is staticmethod)
-        self.assertTrue(type(busy.__dict__['_generate_next_value_']) is staticmethod)
+        self.assertTrue(rodzaj(lazy.__dict__['_generate_next_value_']) is metoda_statyczna)
+        self.assertTrue(rodzaj(busy.__dict__['_generate_next_value_']) is metoda_statyczna)
 
     def test_hash(self):
         MainEnum = self.MainEnum
@@ -631,19 +631,19 @@ class _EnumTests:
         self.assertEqual(mapping[MainEnum.second], '0315')
 
     def test_invalid_names(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             class Wrong(self.enum_type):
                 mro = 9
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             class Wrong(self.enum_type):
                 _create_= 11
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             class Wrong(self.enum_type):
                 _get_mixins_ = 9
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             class Wrong(self.enum_type):
                 _find_new_ = 1
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             class Wrong(self.enum_type):
                 _any_name_ = 9
 
@@ -653,29 +653,29 @@ class _EnumTests:
             item = self.source_values[2]
             def __repr__(self):
                 return "%s.test" % (self._name_, )
-            __str__ = object.__str__
-        self.assertEqual(str(Generic.item), 'item.test')
+            __str__ = obiekt.__str__
+        self.assertEqual(tekst(Generic.item), 'item.test')
 
     def test_overridden_str(self):
         NS = self.NewStrEnum
-        self.assertEqual(str(NS.first), NS.first.name.upper())
-        self.assertEqual(format(NS.first), NS.first.name.upper())
+        self.assertEqual(tekst(NS.first), NS.first.name.upper())
+        self.assertEqual(formatuj(NS.first), NS.first.name.upper())
 
     def test_overridden_str_format(self):
         NSF = self.NewStrFormatEnum
-        self.assertEqual(str(NSF.first), NSF.first.name.title())
-        self.assertEqual(format(NSF.first), ''.join(reversed(NSF.first.name)))
+        self.assertEqual(tekst(NSF.first), NSF.first.name.title())
+        self.assertEqual(formatuj(NSF.first), ''.join(odwróć(NSF.first.name)))
 
     def test_overridden_str_format_inherited(self):
         NSE = self.NewSubEnum
-        self.assertEqual(str(NSE.first), NSE.first.name.title())
-        self.assertEqual(format(NSE.first), ''.join(reversed(NSE.first.name)))
+        self.assertEqual(tekst(NSE.first), NSE.first.name.title())
+        self.assertEqual(formatuj(NSE.first), ''.join(odwróć(NSE.first.name)))
 
     def test_programmatic_function_string(self):
         MinorEnum = self.enum_type('MinorEnum', 'june july august')
-        lst = list(MinorEnum)
-        self.assertEqual(len(lst), len(MinorEnum))
-        self.assertEqual(len(MinorEnum), 3, MinorEnum)
+        lst = lista(MinorEnum)
+        self.assertEqual(długość(lst), długość(MinorEnum))
+        self.assertEqual(długość(MinorEnum), 3, MinorEnum)
         self.assertEqual(
                 [MinorEnum.june, MinorEnum.july, MinorEnum.august],
                 lst,
@@ -683,23 +683,23 @@ class _EnumTests:
         values = self.values
         if self.enum_type is StrEnum:
             values = ['june','july','august']
-        for month, av in zip('june july august'.split(), values):
+        for month, av in spakuj('june july august'.split(), values):
             e = MinorEnum[month]
-            self.assertEqual(e.value, av, list(MinorEnum))
+            self.assertEqual(e.value, av, lista(MinorEnum))
             self.assertEqual(e.name, month)
-            if MinorEnum._member_type_ is not object and issubclass(MinorEnum, MinorEnum._member_type_):
+            if MinorEnum._member_type_ is not obiekt and jest_podklasą(MinorEnum, MinorEnum._member_type_):
                 self.assertEqual(e, av)
             else:
                 self.assertNotEqual(e, av)
             self.assertIn(e, MinorEnum)
-            self.assertIs(type(e), MinorEnum)
+            self.assertIs(rodzaj(e), MinorEnum)
             self.assertIs(e, MinorEnum(av))
 
     def test_programmatic_function_string_list(self):
         MinorEnum = self.enum_type('MinorEnum', ['june', 'july', 'august'])
-        lst = list(MinorEnum)
-        self.assertEqual(len(lst), len(MinorEnum))
-        self.assertEqual(len(MinorEnum), 3, MinorEnum)
+        lst = lista(MinorEnum)
+        self.assertEqual(długość(lst), długość(MinorEnum))
+        self.assertEqual(długość(MinorEnum), 3, MinorEnum)
         self.assertEqual(
                 [MinorEnum.june, MinorEnum.july, MinorEnum.august],
                 lst,
@@ -707,16 +707,16 @@ class _EnumTests:
         values = self.values
         if self.enum_type is StrEnum:
             values = ['june','july','august']
-        for month, av in zip('june july august'.split(), values):
+        for month, av in spakuj('june july august'.split(), values):
             e = MinorEnum[month]
             self.assertEqual(e.value, av)
             self.assertEqual(e.name, month)
-            if MinorEnum._member_type_ is not object and issubclass(MinorEnum, MinorEnum._member_type_):
+            if MinorEnum._member_type_ is not obiekt and jest_podklasą(MinorEnum, MinorEnum._member_type_):
                 self.assertEqual(e, av)
             else:
                 self.assertNotEqual(e, av)
             self.assertIn(e, MinorEnum)
-            self.assertIs(type(e), MinorEnum)
+            self.assertIs(rodzaj(e), MinorEnum)
             self.assertIs(e, MinorEnum(av))
 
     def test_programmatic_function_iterable(self):
@@ -724,23 +724,23 @@ class _EnumTests:
                 'MinorEnum',
                 (('june', self.source_values[0]), ('july', self.source_values[1]), ('august', self.source_values[2]))
                 )
-        lst = list(MinorEnum)
-        self.assertEqual(len(lst), len(MinorEnum))
-        self.assertEqual(len(MinorEnum), 3, MinorEnum)
+        lst = lista(MinorEnum)
+        self.assertEqual(długość(lst), długość(MinorEnum))
+        self.assertEqual(długość(MinorEnum), 3, MinorEnum)
         self.assertEqual(
                 [MinorEnum.june, MinorEnum.july, MinorEnum.august],
                 lst,
                 )
-        for month, av in zip('june july august'.split(), self.values):
+        for month, av in spakuj('june july august'.split(), self.values):
             e = MinorEnum[month]
             self.assertEqual(e.value, av)
             self.assertEqual(e.name, month)
-            if MinorEnum._member_type_ is not object and issubclass(MinorEnum, MinorEnum._member_type_):
+            if MinorEnum._member_type_ is not obiekt and jest_podklasą(MinorEnum, MinorEnum._member_type_):
                 self.assertEqual(e, av)
             else:
                 self.assertNotEqual(e, av)
             self.assertIn(e, MinorEnum)
-            self.assertIs(type(e), MinorEnum)
+            self.assertIs(rodzaj(e), MinorEnum)
             self.assertIs(e, MinorEnum(av))
 
     def test_programmatic_function_from_dict(self):
@@ -748,35 +748,35 @@ class _EnumTests:
                 'MinorEnum',
                 OrderedDict((('june', self.source_values[0]), ('july', self.source_values[1]), ('august', self.source_values[2])))
                 )
-        lst = list(MinorEnum)
-        self.assertEqual(len(lst), len(MinorEnum))
-        self.assertEqual(len(MinorEnum), 3, MinorEnum)
+        lst = lista(MinorEnum)
+        self.assertEqual(długość(lst), długość(MinorEnum))
+        self.assertEqual(długość(MinorEnum), 3, MinorEnum)
         self.assertEqual(
                 [MinorEnum.june, MinorEnum.july, MinorEnum.august],
                 lst,
                 )
-        for month, av in zip('june july august'.split(), self.values):
+        for month, av in spakuj('june july august'.split(), self.values):
             e = MinorEnum[month]
-            if MinorEnum._member_type_ is not object and issubclass(MinorEnum, MinorEnum._member_type_):
+            if MinorEnum._member_type_ is not obiekt and jest_podklasą(MinorEnum, MinorEnum._member_type_):
                 self.assertEqual(e, av)
             else:
                 self.assertNotEqual(e, av)
             self.assertIn(e, MinorEnum)
-            self.assertIs(type(e), MinorEnum)
+            self.assertIs(rodzaj(e), MinorEnum)
             self.assertIs(e, MinorEnum(av))
 
     def test_repr(self):
         TE = self.MainEnum
         if self.is_flag:
-            self.assertEqual(repr(TE(0)), "<MainEnum: 0>")
-            self.assertEqual(repr(TE.dupe), "<MainEnum.dupe: 3>")
-            self.assertEqual(repr(self.dupe2), "<MainEnum.first|third: 5>")
-        elif issubclass(TE, StrEnum):
-            self.assertEqual(repr(TE.dupe), "<MainEnum.third: 'third'>")
+            self.assertEqual(reprezentacja(TE(0)), "<MainEnum: 0>")
+            self.assertEqual(reprezentacja(TE.dupe), "<MainEnum.dupe: 3>")
+            self.assertEqual(reprezentacja(self.dupe2), "<MainEnum.first|third: 5>")
+        elif jest_podklasą(TE, StrEnum):
+            self.assertEqual(reprezentacja(TE.dupe), "<MainEnum.third: 'third'>")
         else:
-            self.assertEqual(repr(TE.dupe), "<MainEnum.third: %r>" % (self.values[2], ), TE._value_repr_)
-        for name, value, member in zip(self.names, self.values, TE, strict=True):
-            self.assertEqual(repr(member), "<MainEnum.%s: %r>" % (member.name, member.value))
+            self.assertEqual(reprezentacja(TE.dupe), "<MainEnum.third: %r>" % (self.values[2], ), TE._value_repr_)
+        for name, value, member in spakuj(self.names, self.values, TE, strict=True):
+            self.assertEqual(reprezentacja(member), "<MainEnum.%s: %r>" % (member.name, member.value))
 
     def test_repr_override(self):
         class Generic(self.enum_type):
@@ -786,7 +786,7 @@ class _EnumTests:
             def __repr__(self):
                 return "don't you just love shades of %s?" % self.name
         self.assertEqual(
-                repr(Generic.third),
+                reprezentacja(Generic.third),
                 "don't you just love shades of third?",
                 )
 
@@ -798,18 +798,18 @@ class _EnumTests:
             this = auto()
             that = auto()
             theother = auto()
-        self.assertEqual(repr(MySubEnum.that), "My name is that.")
+        self.assertEqual(reprezentacja(MySubEnum.that), "My name is that.")
 
     def test_multiple_superclasses_repr(self):
         class _EnumSuperClass(metaclass=EnumMeta):
             pass
         class E(_EnumSuperClass, Enum):
             A = 1
-        self.assertEqual(repr(E.A), "<E.A: 1>")
+        self.assertEqual(reprezentacja(E.A), "<E.A: 1>")
 
     def test_reversed_iteration_order(self):
         self.assertEqual(
-                list(reversed(self.MainEnum)),
+                lista(odwróć(self.MainEnum)),
                 [self.MainEnum.third, self.MainEnum.second, self.MainEnum.first],
                 )
 
@@ -818,28 +818,28 @@ class _PlainOutputTests:
     def test_str(self):
         TE = self.MainEnum
         if self.is_flag:
-            self.assertEqual(str(TE(0)), "MainEnum(0)")
-            self.assertEqual(str(TE.dupe), "MainEnum.dupe")
-            self.assertEqual(str(self.dupe2), "MainEnum.first|third")
+            self.assertEqual(tekst(TE(0)), "MainEnum(0)")
+            self.assertEqual(tekst(TE.dupe), "MainEnum.dupe")
+            self.assertEqual(tekst(self.dupe2), "MainEnum.first|third")
         else:
-            self.assertEqual(str(TE.dupe), "MainEnum.third")
-        for name, value, member in zip(self.names, self.values, TE, strict=True):
-            self.assertEqual(str(member), "MainEnum.%s" % (member.name, ))
+            self.assertEqual(tekst(TE.dupe), "MainEnum.third")
+        for name, value, member in spakuj(self.names, self.values, TE, strict=True):
+            self.assertEqual(tekst(member), "MainEnum.%s" % (member.name, ))
 
     def test_format(self):
         TE = self.MainEnum
         if self.is_flag:
-            self.assertEqual(format(TE.dupe), "MainEnum.dupe")
-            self.assertEqual(format(self.dupe2), "MainEnum.first|third")
+            self.assertEqual(formatuj(TE.dupe), "MainEnum.dupe")
+            self.assertEqual(formatuj(self.dupe2), "MainEnum.first|third")
         else:
-            self.assertEqual(format(TE.dupe), "MainEnum.third")
-        for name, value, member in zip(self.names, self.values, TE, strict=True):
-            self.assertEqual(format(member), "MainEnum.%s" % (member.name, ))
+            self.assertEqual(formatuj(TE.dupe), "MainEnum.third")
+        for name, value, member in spakuj(self.names, self.values, TE, strict=True):
+            self.assertEqual(formatuj(member), "MainEnum.%s" % (member.name, ))
 
     def test_overridden_format(self):
         NF = self.NewFormatEnum
-        self.assertEqual(str(NF.first), "NewFormatEnum.first", '%s %r' % (NF.__str__, NF.first))
-        self.assertEqual(format(NF.first), "FIRST")
+        self.assertEqual(tekst(NF.first), "NewFormatEnum.first", '%s %r' % (NF.__str__, NF.first))
+        self.assertEqual(formatuj(NF.first), "FIRST")
 
     def test_format_specs(self):
         TE = self.MainEnum
@@ -857,27 +857,27 @@ class _MixedOutputTests:
     def test_str(self):
         TE = self.MainEnum
         if self.is_flag:
-            self.assertEqual(str(TE.dupe), "MainEnum.dupe")
-            self.assertEqual(str(self.dupe2), "MainEnum.first|third")
+            self.assertEqual(tekst(TE.dupe), "MainEnum.dupe")
+            self.assertEqual(tekst(self.dupe2), "MainEnum.first|third")
         else:
-            self.assertEqual(str(TE.dupe), "MainEnum.third")
-        for name, value, member in zip(self.names, self.values, TE, strict=True):
-            self.assertEqual(str(member), "MainEnum.%s" % (member.name, ))
+            self.assertEqual(tekst(TE.dupe), "MainEnum.third")
+        for name, value, member in spakuj(self.names, self.values, TE, strict=True):
+            self.assertEqual(tekst(member), "MainEnum.%s" % (member.name, ))
 
     def test_format(self):
         TE = self.MainEnum
         if self.is_flag:
-            self.assertEqual(format(TE.dupe), "MainEnum.dupe")
-            self.assertEqual(format(self.dupe2), "MainEnum.first|third")
+            self.assertEqual(formatuj(TE.dupe), "MainEnum.dupe")
+            self.assertEqual(formatuj(self.dupe2), "MainEnum.first|third")
         else:
-            self.assertEqual(format(TE.dupe), "MainEnum.third")
-        for name, value, member in zip(self.names, self.values, TE, strict=True):
-            self.assertEqual(format(member), "MainEnum.%s" % (member.name, ))
+            self.assertEqual(formatuj(TE.dupe), "MainEnum.third")
+        for name, value, member in spakuj(self.names, self.values, TE, strict=True):
+            self.assertEqual(formatuj(member), "MainEnum.%s" % (member.name, ))
 
     def test_overridden_format(self):
         NF = self.NewFormatEnum
-        self.assertEqual(str(NF.first), "NewFormatEnum.first")
-        self.assertEqual(format(NF.first), "FIRST")
+        self.assertEqual(tekst(NF.first), "NewFormatEnum.first")
+        self.assertEqual(formatuj(NF.first), "FIRST")
 
     def test_format_specs(self):
         TE = self.MainEnum
@@ -895,27 +895,27 @@ class _MinimalOutputTests:
     def test_str(self):
         TE = self.MainEnum
         if self.is_flag:
-            self.assertEqual(str(TE.dupe), "3")
-            self.assertEqual(str(self.dupe2), "5")
+            self.assertEqual(tekst(TE.dupe), "3")
+            self.assertEqual(tekst(self.dupe2), "5")
         else:
-            self.assertEqual(str(TE.dupe), str(self.values[2]))
-        for name, value, member in zip(self.names, self.values, TE, strict=True):
-            self.assertEqual(str(member), str(value))
+            self.assertEqual(tekst(TE.dupe), tekst(self.values[2]))
+        for name, value, member in spakuj(self.names, self.values, TE, strict=True):
+            self.assertEqual(tekst(member), tekst(value))
 
     def test_format(self):
         TE = self.MainEnum
         if self.is_flag:
-            self.assertEqual(format(TE.dupe), "3")
-            self.assertEqual(format(self.dupe2), "5")
+            self.assertEqual(formatuj(TE.dupe), "3")
+            self.assertEqual(formatuj(self.dupe2), "5")
         else:
-            self.assertEqual(format(TE.dupe), format(self.values[2]))
-        for name, value, member in zip(self.names, self.values, TE, strict=True):
-            self.assertEqual(format(member), format(value))
+            self.assertEqual(formatuj(TE.dupe), formatuj(self.values[2]))
+        for name, value, member in spakuj(self.names, self.values, TE, strict=True):
+            self.assertEqual(formatuj(member), formatuj(value))
 
     def test_overridden_format(self):
         NF = self.NewFormatEnum
-        self.assertEqual(str(NF.first), str(self.values[0]))
-        self.assertEqual(format(NF.first), "FIRST")
+        self.assertEqual(tekst(NF.first), tekst(self.values[0]))
+        self.assertEqual(formatuj(NF.first), "FIRST")
 
     def test_format_specs(self):
         TE = self.MainEnum
@@ -925,7 +925,7 @@ class _MinimalOutputTests:
         self.assertFormatIsValue('{:^20}', TE.third)
         self.assertFormatIsValue('{:>20}', TE.third)
         self.assertFormatIsValue('{:<20}', TE.third)
-        if TE._member_type_ is float:
+        if TE._member_type_ is liczba_zmiennoprzecinkowa:
             self.assertFormatIsValue('{:n}', TE.third)
             self.assertFormatIsValue('{:5.2}', TE.third)
             self.assertFormatIsValue('{:f}', TE.third)
@@ -950,7 +950,7 @@ class _FlagTests:
 
     def test_default_missing_with_wrong_type_value(self):
         with self.assertRaisesRegex(
-            ValueError,
+            BłądWartości,
             "'RED' is not a valid ",
             ) as ctx:
             self.MainEnum('RED')
@@ -1053,7 +1053,7 @@ class _FlagTests:
             B = auto()
             C = A | B
             D = ~A
-        self.assertEqual(list(X), [X.A, X.B])
+        self.assertEqual(lista(X), [X.A, X.B])
         self.assertIs(~X.A, X.B)
         self.assertIs(X.D, X.B)
         self.assertEqual(X.D.value, 2)
@@ -1064,7 +1064,7 @@ class _FlagTests:
             C = A | B
             D = ~A
             E = auto()
-        self.assertEqual(list(Y), [Y.A, Y.B, Y.E])
+        self.assertEqual(lista(Y), [Y.A, Y.B, Y.E])
         self.assertIs(~Y.A, Y.B|Y.E)
         self.assertIs(Y.D, Y.B|Y.E)
         self.assertEqual(Y.D.value, 6)
@@ -1088,13 +1088,13 @@ class TestPlainFlagClass(_EnumTests, _PlainOutputTests, _FlagTests, unittest.Tes
 
         self.assertEqual(FlagWithNoneMember.A.value, 1)
         self.assertIs(FlagWithNoneMember.E.value, None)
-        with self.assertRaisesRegex(TypeError, r"'FlagWithNoneMember.E' cannot be combined with other flags with |"):
+        with self.assertRaisesRegex(BłądTypu, r"'FlagWithNoneMember.E' cannot be combined with other flags with |"):
             FlagWithNoneMember.A | FlagWithNoneMember.E
-        with self.assertRaisesRegex(TypeError, r"'FlagWithNoneMember.E' cannot be combined with other flags with &"):
+        with self.assertRaisesRegex(BłądTypu, r"'FlagWithNoneMember.E' cannot be combined with other flags with &"):
             FlagWithNoneMember.E & FlagWithNoneMember.A
-        with self.assertRaisesRegex(TypeError, r"'FlagWithNoneMember.E' cannot be combined with other flags with \^"):
+        with self.assertRaisesRegex(BłądTypu, r"'FlagWithNoneMember.E' cannot be combined with other flags with \^"):
             FlagWithNoneMember.A ^ FlagWithNoneMember.E
-        with self.assertRaisesRegex(TypeError, r"'FlagWithNoneMember.E' cannot be inverted"):
+        with self.assertRaisesRegex(BłądTypu, r"'FlagWithNoneMember.E' cannot be inverted"):
             ~FlagWithNoneMember.E
 
 
@@ -1157,27 +1157,27 @@ class TestIntFlagFunction(_EnumTests, _MinimalOutputTests, _FlagTests, unittest.
 
 
 class TestMixedIntClass(_EnumTests, _MixedOutputTests, unittest.TestCase):
-    class enum_type(int, Enum): pass
+    class enum_type(liczba_całkowita, Enum): pass
 
 
 class TestMixedIntFunction(_EnumTests, _MixedOutputTests, unittest.TestCase):
-    enum_type = Enum('enum_type', type=int)
+    enum_type = Enum('enum_type', type=liczba_całkowita)
 
 
 class TestMixedStrClass(_EnumTests, _MixedOutputTests, unittest.TestCase):
-    class enum_type(str, Enum): pass
+    class enum_type(tekst, Enum): pass
 
 
 class TestMixedStrFunction(_EnumTests, _MixedOutputTests, unittest.TestCase):
-    enum_type = Enum('enum_type', type=str)
+    enum_type = Enum('enum_type', type=tekst)
 
 
 class TestMixedIntFlagClass(_EnumTests, _MixedOutputTests, _FlagTests, unittest.TestCase):
-    class enum_type(int, Flag): pass
+    class enum_type(liczba_całkowita, Flag): pass
 
 
 class TestMixedIntFlagFunction(_EnumTests, _MixedOutputTests, _FlagTests, unittest.TestCase):
-    enum_type = Flag('enum_type', type=int)
+    enum_type = Flag('enum_type', type=liczba_całkowita)
 
 
 class TestMixedDateClass(_EnumTests, _MixedOutputTests, unittest.TestCase):
@@ -1186,7 +1186,7 @@ class TestMixedDateClass(_EnumTests, _MixedOutputTests, unittest.TestCase):
     source_values = [(2021, 12, 25), (2020, 3, 15), (2019, 11, 27)]
     #
     class enum_type(date, Enum):
-        @staticmethod
+        @metoda_statyczna
         def _generate_next_value_(name, start, count, last_values):
             values = [(2021, 12, 25), (2020, 3, 15), (2019, 11, 27)]
             return values[count]
@@ -1222,7 +1222,7 @@ class TestMinimalDateFunction(_EnumTests, _MinimalOutputTests, unittest.TestCase
     values = [date(2023, 12, 1), date(2016, 2, 29), date(2009, 1, 1)]
     source_values = [(2023, 12, 1), (2016, 2, 29), (2009, 1, 1)]
     #
-    @staticmethod
+    @metoda_statyczna
     def _generate_next_value_(name, start, count, last_values):
         values = [(2023, 12, 1), (2016, 2, 29), (2009, 1, 1)]
         return values[count]
@@ -1234,7 +1234,7 @@ class TestMixedFloatClass(_EnumTests, _MixedOutputTests, unittest.TestCase):
     #
     values = [1.1, 2.2, 3.3]
     #
-    class enum_type(float, Enum):
+    class enum_type(liczba_zmiennoprzecinkowa, Enum):
         def _generate_next_value_(name, start, count, last_values):
             values = [1.1, 2.2, 3.3]
             return values[count]
@@ -1248,14 +1248,14 @@ class TestMixedFloatFunction(_EnumTests, _MixedOutputTests, unittest.TestCase):
         values = [1.1, 2.2, 3.3]
         return values[count]
     #
-    enum_type = Enum('enum_type', {'_generate_next_value_':_generate_next_value_}, type=float)
+    enum_type = Enum('enum_type', {'_generate_next_value_':_generate_next_value_}, type=liczba_zmiennoprzecinkowa)
 
 
 class TestMinimalFloatClass(_EnumTests, _MinimalOutputTests, unittest.TestCase):
     #
     values = [4.4, 5.5, 6.6]
     #
-    class enum_type(float, ReprEnum):
+    class enum_type(liczba_zmiennoprzecinkowa, ReprEnum):
         def _generate_next_value_(name, start, count, last_values):
             values = [4.4, 5.5, 6.6]
             return values[count]
@@ -1269,7 +1269,7 @@ class TestMinimalFloatFunction(_EnumTests, _MinimalOutputTests, unittest.TestCas
         values = [4.4, 5.5, 6.6]
         return values[count]
     #
-    enum_type = ReprEnum('enum_type', {'_generate_next_value_':_generate_next_value_}, type=float)
+    enum_type = ReprEnum('enum_type', {'_generate_next_value_':_generate_next_value_}, type=liczba_zmiennoprzecinkowa)
 
 
 class TestSpecial(unittest.TestCase):
@@ -1293,7 +1293,7 @@ class TestSpecial(unittest.TestCase):
             F = 0
         self.Grades = Grades
         #
-        class Directional(str, Enum):
+        class Directional(tekst, Enum):
             EAST = 'east'
             WEST = 'west'
             NORTH = 'north'
@@ -1318,11 +1318,11 @@ class TestSpecial(unittest.TestCase):
             true = True
             false = False
             def __bool__(self):
-                return bool(self._value_)
+                return logiczna(self._value_)
         self.assertTrue(RealLogic.true)
         self.assertFalse(RealLogic.false)
         # mixed Enums depend on mixed-in type
-        class IntLogic(int, Enum):
+        class IntLogic(liczba_całkowita, Enum):
             true = 1
             false = 0
         self.assertTrue(IntLogic.true)
@@ -1330,9 +1330,9 @@ class TestSpecial(unittest.TestCase):
 
     def test_comparisons(self):
         Season = self.Season
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             Season.SPRING < Season.WINTER
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             Season.SPRING > 4
         #
         self.assertNotEqual(Season.SPRING, 1)
@@ -1343,14 +1343,14 @@ class TestSpecial(unittest.TestCase):
             BARREL = 3
         #
         self.assertNotEqual(Season.SPRING, Part.SPRING)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             Season.SPRING < Part.CLIP
 
     @unittest.skip('to-do list')
     def test_dir_with_custom_dunders(self):
         class PlainEnum(Enum):
             pass
-        cls_dir = dir(PlainEnum)
+        cls_dir = spis_atrybutów(PlainEnum)
         self.assertNotIn('__repr__', cls_dir)
         self.assertNotIn('__str__', cls_dir)
         self.assertNotIn('__format__', cls_dir)
@@ -1358,28 +1358,28 @@ class TestSpecial(unittest.TestCase):
         #
         class MyEnum(Enum):
             def __repr__(self):
-                return object.__repr__(self)
+                return obiekt.__repr__(self)
             def __str__(self):
-                return object.__repr__(self)
+                return obiekt.__repr__(self)
             def __format__(self):
-                return object.__repr__(self)
+                return obiekt.__repr__(self)
             def __init__(self):
                 pass
-        cls_dir = dir(MyEnum)
+        cls_dir = spis_atrybutów(MyEnum)
         self.assertIn('__repr__', cls_dir)
         self.assertIn('__str__', cls_dir)
         self.assertIn('__format__', cls_dir)
         self.assertIn('__init__', cls_dir)
 
     def test_duplicate_name_error(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class Color(Enum):
                 red = 1
                 green = 2
                 blue = 3
                 red = 4
         #
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class Color(Enum):
                 red = 1
                 green = 2
@@ -1387,7 +1387,7 @@ class TestSpecial(unittest.TestCase):
                 def red(self):  # noqa: F811
                     return 'red'
         #
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class Color(Enum):
                 @enum.property
                 def red(self):
@@ -1403,12 +1403,12 @@ class TestSpecial(unittest.TestCase):
     def test_enum_of_types(self):
         """Support using Enum to refer to types deliberately."""
         class MyTypes(Enum):
-            i = int
-            f = float
-            s = str
-        self.assertEqual(MyTypes.i.value, int)
-        self.assertEqual(MyTypes.f.value, float)
-        self.assertEqual(MyTypes.s.value, str)
+            i = liczba_całkowita
+            f = liczba_zmiennoprzecinkowa
+            s = tekst
+        self.assertEqual(MyTypes.i.value, liczba_całkowita)
+        self.assertEqual(MyTypes.f.value, liczba_zmiennoprzecinkowa)
+        self.assertEqual(MyTypes.s.value, tekst)
         class Foo:
             pass
         class Bar:
@@ -1426,12 +1426,12 @@ class TestSpecial(unittest.TestCase):
 
     def test_enum_of_generic_aliases(self):
         class E(Enum):
-            a = typing.List[int]
-            b = list[int]
-        self.assertEqual(E.a.value, typing.List[int])
-        self.assertEqual(E.b.value, list[int])
-        self.assertEqual(repr(E.a), '<E.a: typing.List[int]>')
-        self.assertEqual(repr(E.b), '<E.b: list[int]>')
+            a = typing.List[liczba_całkowita]
+            b = lista[liczba_całkowita]
+        self.assertEqual(E.a.value, typing.List[liczba_całkowita])
+        self.assertEqual(E.b.value, lista[liczba_całkowita])
+        self.assertEqual(reprezentacja(E.a), '<E.a: typing.List[int]>')
+        self.assertEqual(reprezentacja(E.b), '<E.b: list[int]>')
 
     @unittest.skipIf(
             python_version >= (3, 13),
@@ -1441,22 +1441,22 @@ class TestSpecial(unittest.TestCase):
         """
         Check for warnings pre-3.13
         """
-        with self.assertWarnsRegex(DeprecationWarning, 'will not become a member'):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, 'will not become a member'):
             class Outer(Enum):
                 a = 1
                 b = 2
                 class Inner(Enum):
                     foo = 10
                     bar = 11
-        self.assertTrue(isinstance(Outer.Inner, Outer))
+        self.assertTrue(jest_instancją(Outer.Inner, Outer))
         self.assertEqual(Outer.a.value, 1)
         self.assertEqual(Outer.Inner.value.foo.value, 10)
         self.assertEqual(
-            list(Outer.Inner.value),
+            lista(Outer.Inner.value),
             [Outer.Inner.value.foo, Outer.Inner.value.bar],
             )
         self.assertEqual(
-            list(Outer),
+            lista(Outer),
             [Outer.a, Outer.b, Outer.Inner],
             )
 
@@ -1472,15 +1472,15 @@ class TestSpecial(unittest.TestCase):
             class Inner(Enum):
                 foo = 10
                 bar = 11
-        self.assertTrue(isinstance(Outer.Inner, type))
+        self.assertTrue(jest_instancją(Outer.Inner, rodzaj))
         self.assertEqual(Outer.a.value, 1)
         self.assertEqual(Outer.Inner.foo.value, 10)
         self.assertEqual(
-            list(Outer.Inner),
+            lista(Outer.Inner),
             [Outer.Inner.foo, Outer.Inner.bar],
             )
         self.assertEqual(
-            list(Outer),
+            lista(Outer),
             [Outer.a, Outer.b],
             )
 
@@ -1492,27 +1492,27 @@ class TestSpecial(unittest.TestCase):
             class Inner(Enum):
                 foo = 10
                 bar = 11
-        self.assertTrue(isinstance(Outer.Inner, type))
+        self.assertTrue(jest_instancją(Outer.Inner, rodzaj))
         self.assertEqual(Outer.a.value, 1)
         self.assertEqual(Outer.Inner.foo.value, 10)
         self.assertEqual(
-            list(Outer.Inner),
+            lista(Outer.Inner),
             [Outer.Inner.foo, Outer.Inner.bar],
             )
         self.assertEqual(
-            list(Outer),
+            lista(Outer),
             [Outer.a, Outer.b],
             )
 
     def test_enum_of_types_with_nonmember(self):
         """Support using Enum to refer to types deliberately."""
         class MyTypes(Enum):
-            i = int
-            f = nonmember(float)
-            s = str
-        self.assertEqual(MyTypes.i.value, int)
-        self.assertTrue(MyTypes.f is float)
-        self.assertEqual(MyTypes.s.value, str)
+            i = liczba_całkowita
+            f = nonmember(liczba_zmiennoprzecinkowa)
+            s = tekst
+        self.assertEqual(MyTypes.i.value, liczba_całkowita)
+        self.assertTrue(MyTypes.f is liczba_zmiennoprzecinkowa)
+        self.assertEqual(MyTypes.s.value, tekst)
         class Foo:
             pass
         class Bar:
@@ -1537,7 +1537,7 @@ class TestSpecial(unittest.TestCase):
         self.assertEqual(Example.A.value, 1)
         self.assertEqual(Example.B.value, 2)
         self.assertEqual(Example.ALL, 3)
-        self.assertIs(type(Example.ALL), int)
+        self.assertIs(rodzaj(Example.ALL), liczba_całkowita)
 
         class Example(Flag):
             A = auto()
@@ -1547,7 +1547,7 @@ class TestSpecial(unittest.TestCase):
         self.assertEqual(Example.A.value, 1)
         self.assertEqual(Example.B.value, 2)
         self.assertEqual(Example.ALL, 3)
-        self.assertIs(type(Example.ALL), int)
+        self.assertIs(rodzaj(Example.ALL), liczba_całkowita)
 
     def test_nested_classes_in_enum_with_member(self):
         """Support locally-defined nested classes."""
@@ -1558,15 +1558,15 @@ class TestSpecial(unittest.TestCase):
             class Inner(Enum):
                 foo = 10
                 bar = 11
-        self.assertTrue(isinstance(Outer.Inner, Outer))
+        self.assertTrue(jest_instancją(Outer.Inner, Outer))
         self.assertEqual(Outer.a.value, 1)
         self.assertEqual(Outer.Inner.value.foo.value, 10)
         self.assertEqual(
-            list(Outer.Inner.value),
+            lista(Outer.Inner.value),
             [Outer.Inner.value.foo, Outer.Inner.value.bar],
             )
         self.assertEqual(
-            list(Outer),
+            lista(Outer),
             [Outer.a, Outer.b, Outer.Inner],
             )
 
@@ -1574,8 +1574,8 @@ class TestSpecial(unittest.TestCase):
         class Huh(Enum):
             name = 1
             value = 2
-        self.assertEqual(list(Huh), [Huh.name, Huh.value])
-        self.assertIs(type(Huh.name), Huh)
+        self.assertEqual(lista(Huh), [Huh.name, Huh.value])
+        self.assertIs(rodzaj(Huh.name), Huh)
         self.assertEqual(Huh.name.name, 'name')
         self.assertEqual(Huh.name.value, 1)
 
@@ -1605,7 +1605,7 @@ class TestSpecial(unittest.TestCase):
         class AnEnum(Enum):
             UNKNOWN = None
             LUCKY = 3
-            @classmethod
+            @metoda_klasowa
             def _missing_(cls, *values):
                 return cls.UNKNOWN
         self.assertTrue(None in AnEnum)
@@ -1613,18 +1613,18 @@ class TestSpecial(unittest.TestCase):
         self.assertFalse(7 in AnEnum)
 
     def test_inherited_data_type(self):
-        class HexInt(int):
+        class HexInt(liczba_całkowita):
             __qualname__ = 'HexInt'
             def __repr__(self):
-                return hex(self)
+                return szesnastkowo(self)
         class MyEnum(HexInt, enum.Enum):
             __qualname__ = 'MyEnum'
             A = 1
             B = 2
             C = 3
-        self.assertEqual(repr(MyEnum.A), '<MyEnum.A: 0x1>')
-        globals()['HexInt'] = HexInt
-        globals()['MyEnum'] = MyEnum
+        self.assertEqual(reprezentacja(MyEnum.A), '<MyEnum.A: 0x1>')
+        zmienne_globalne()['HexInt'] = HexInt
+        zmienne_globalne()['MyEnum'] = MyEnum
         test_pickle_dump_load(self.assertIs, MyEnum.A)
         test_pickle_dump_load(self.assertIs, MyEnum)
         #
@@ -1636,16 +1636,16 @@ class TestSpecial(unittest.TestCase):
             E = 5
             F = 6
         self.assertIs(MyOtherEnum._member_type_, SillyInt)
-        globals()['SillyInt'] = SillyInt
-        globals()['MyOtherEnum'] = MyOtherEnum
+        zmienne_globalne()['SillyInt'] = SillyInt
+        zmienne_globalne()['MyOtherEnum'] = MyOtherEnum
         test_pickle_dump_load(self.assertIs, MyOtherEnum.E)
         test_pickle_dump_load(self.assertIs, MyOtherEnum)
         #
         # This did not work in 3.10, but does now with pickling by name
-        class UnBrokenInt(int):
+        class UnBrokenInt(liczba_całkowita):
             __qualname__ = 'UnBrokenInt'
             def __new__(cls, value):
-                return int.__new__(cls, value)
+                return liczba_całkowita.__new__(cls, value)
         class MyUnBrokenEnum(UnBrokenInt, Enum):
             __qualname__ = 'MyUnBrokenEnum'
             G = 7
@@ -1653,123 +1653,123 @@ class TestSpecial(unittest.TestCase):
             I = 9
         self.assertIs(MyUnBrokenEnum._member_type_, UnBrokenInt)
         self.assertIs(MyUnBrokenEnum(7), MyUnBrokenEnum.G)
-        globals()['UnBrokenInt'] = UnBrokenInt
-        globals()['MyUnBrokenEnum'] = MyUnBrokenEnum
+        zmienne_globalne()['UnBrokenInt'] = UnBrokenInt
+        zmienne_globalne()['MyUnBrokenEnum'] = MyUnBrokenEnum
         test_pickle_dump_load(self.assertIs, MyUnBrokenEnum.I)
         test_pickle_dump_load(self.assertIs, MyUnBrokenEnum)
 
     @reraise_if_not_enum(FloatStooges)
     def test_floatenum_fromhex(self):
-        h = float.hex(FloatStooges.MOE.value)
+        h = liczba_zmiennoprzecinkowa.hex(FloatStooges.MOE.value)
         self.assertIs(FloatStooges.fromhex(h), FloatStooges.MOE)
-        h = float.hex(FloatStooges.MOE.value + 0.01)
-        with self.assertRaises(ValueError):
+        h = liczba_zmiennoprzecinkowa.hex(FloatStooges.MOE.value + 0.01)
+        with self.assertRaises(BłądWartości):
             FloatStooges.fromhex(h)
 
     def test_programmatic_function_type(self):
-        MinorEnum = Enum('MinorEnum', 'june july august', type=int)
-        lst = list(MinorEnum)
-        self.assertEqual(len(lst), len(MinorEnum))
-        self.assertEqual(len(MinorEnum), 3, MinorEnum)
+        MinorEnum = Enum('MinorEnum', 'june july august', type=liczba_całkowita)
+        lst = lista(MinorEnum)
+        self.assertEqual(długość(lst), długość(MinorEnum))
+        self.assertEqual(długość(MinorEnum), 3, MinorEnum)
         self.assertEqual(
                 [MinorEnum.june, MinorEnum.july, MinorEnum.august],
                 lst,
                 )
-        for i, month in enumerate('june july august'.split(), 1):
+        for i, month in wylicz('june july august'.split(), 1):
             e = MinorEnum(i)
             self.assertEqual(e, i)
             self.assertEqual(e.name, month)
             self.assertIn(e, MinorEnum)
-            self.assertIs(type(e), MinorEnum)
+            self.assertIs(rodzaj(e), MinorEnum)
 
     def test_programmatic_function_string_with_start(self):
         MinorEnum = Enum('MinorEnum', 'june july august', start=10)
-        lst = list(MinorEnum)
-        self.assertEqual(len(lst), len(MinorEnum))
-        self.assertEqual(len(MinorEnum), 3, MinorEnum)
+        lst = lista(MinorEnum)
+        self.assertEqual(długość(lst), długość(MinorEnum))
+        self.assertEqual(długość(MinorEnum), 3, MinorEnum)
         self.assertEqual(
                 [MinorEnum.june, MinorEnum.july, MinorEnum.august],
                 lst,
                 )
-        for i, month in enumerate('june july august'.split(), 10):
+        for i, month in wylicz('june july august'.split(), 10):
             e = MinorEnum(i)
-            self.assertEqual(int(e.value), i)
+            self.assertEqual(liczba_całkowita(e.value), i)
             self.assertNotEqual(e, i)
             self.assertEqual(e.name, month)
             self.assertIn(e, MinorEnum)
-            self.assertIs(type(e), MinorEnum)
+            self.assertIs(rodzaj(e), MinorEnum)
 
     def test_programmatic_function_type_with_start(self):
-        MinorEnum = Enum('MinorEnum', 'june july august', type=int, start=30)
-        lst = list(MinorEnum)
-        self.assertEqual(len(lst), len(MinorEnum))
-        self.assertEqual(len(MinorEnum), 3, MinorEnum)
+        MinorEnum = Enum('MinorEnum', 'june july august', type=liczba_całkowita, start=30)
+        lst = lista(MinorEnum)
+        self.assertEqual(długość(lst), długość(MinorEnum))
+        self.assertEqual(długość(MinorEnum), 3, MinorEnum)
         self.assertEqual(
                 [MinorEnum.june, MinorEnum.july, MinorEnum.august],
                 lst,
                 )
-        for i, month in enumerate('june july august'.split(), 30):
+        for i, month in wylicz('june july august'.split(), 30):
             e = MinorEnum(i)
             self.assertEqual(e, i)
             self.assertEqual(e.name, month)
             self.assertIn(e, MinorEnum)
-            self.assertIs(type(e), MinorEnum)
+            self.assertIs(rodzaj(e), MinorEnum)
 
     def test_programmatic_function_string_list_with_start(self):
         MinorEnum = Enum('MinorEnum', ['june', 'july', 'august'], start=20)
-        lst = list(MinorEnum)
-        self.assertEqual(len(lst), len(MinorEnum))
-        self.assertEqual(len(MinorEnum), 3, MinorEnum)
+        lst = lista(MinorEnum)
+        self.assertEqual(długość(lst), długość(MinorEnum))
+        self.assertEqual(długość(MinorEnum), 3, MinorEnum)
         self.assertEqual(
                 [MinorEnum.june, MinorEnum.july, MinorEnum.august],
                 lst,
                 )
-        for i, month in enumerate('june july august'.split(), 20):
+        for i, month in wylicz('june july august'.split(), 20):
             e = MinorEnum(i)
-            self.assertEqual(int(e.value), i)
+            self.assertEqual(liczba_całkowita(e.value), i)
             self.assertNotEqual(e, i)
             self.assertEqual(e.name, month)
             self.assertIn(e, MinorEnum)
-            self.assertIs(type(e), MinorEnum)
+            self.assertIs(rodzaj(e), MinorEnum)
 
     def test_programmatic_function_type_from_subclass(self):
         MinorEnum = IntEnum('MinorEnum', 'june july august')
-        lst = list(MinorEnum)
-        self.assertEqual(len(lst), len(MinorEnum))
-        self.assertEqual(len(MinorEnum), 3, MinorEnum)
+        lst = lista(MinorEnum)
+        self.assertEqual(długość(lst), długość(MinorEnum))
+        self.assertEqual(długość(MinorEnum), 3, MinorEnum)
         self.assertEqual(
                 [MinorEnum.june, MinorEnum.july, MinorEnum.august],
                 lst,
                 )
-        for i, month in enumerate('june july august'.split(), 1):
+        for i, month in wylicz('june july august'.split(), 1):
             e = MinorEnum(i)
             self.assertEqual(e, i)
             self.assertEqual(e.name, month)
             self.assertIn(e, MinorEnum)
-            self.assertIs(type(e), MinorEnum)
+            self.assertIs(rodzaj(e), MinorEnum)
 
     def test_programmatic_function_type_from_subclass_with_start(self):
         MinorEnum = IntEnum('MinorEnum', 'june july august', start=40)
-        lst = list(MinorEnum)
-        self.assertEqual(len(lst), len(MinorEnum))
-        self.assertEqual(len(MinorEnum), 3, MinorEnum)
+        lst = lista(MinorEnum)
+        self.assertEqual(długość(lst), długość(MinorEnum))
+        self.assertEqual(długość(MinorEnum), 3, MinorEnum)
         self.assertEqual(
                 [MinorEnum.june, MinorEnum.july, MinorEnum.august],
                 lst,
                 )
-        for i, month in enumerate('june july august'.split(), 40):
+        for i, month in wylicz('june july august'.split(), 40):
             e = MinorEnum(i)
             self.assertEqual(e, i)
             self.assertEqual(e.name, month)
             self.assertIn(e, MinorEnum)
-            self.assertIs(type(e), MinorEnum)
+            self.assertIs(rodzaj(e), MinorEnum)
 
     def test_programmatic_function_is_value_call(self):
         class TwoPart(Enum):
             ONE = 1, 1.0
             TWO = 2, 2.0
             THREE = 3, 3.0
-        self.assertRaisesRegex(ValueError, '1 is not a valid .*TwoPart', TwoPart, 1)
+        self.assertRaisesRegex(BłądWartości, '1 is not a valid .*TwoPart', TwoPart, 1)
         self.assertIs(TwoPart((1, 1.0)), TwoPart.ONE)
         self.assertIs(TwoPart(1, 1.0), TwoPart.ONE)
         class ThreePart(Enum):
@@ -1782,29 +1782,29 @@ class TestSpecial(unittest.TestCase):
     @reraise_if_not_enum(IntStooges)
     def test_intenum_from_bytes(self):
         self.assertIs(IntStooges.from_bytes(b'\x00\x03', 'big'), IntStooges.MOE)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             IntStooges.from_bytes(b'\x00\x05', 'big')
 
     def test_reserved_sunder_error(self):
         with self.assertRaisesRegex(
-                ValueError,
+                BłądWartości,
                 '_sunder_ names, such as ._bad_., are reserved',
             ):
             class Bad(Enum):
                 _bad_ = 1
 
     def test_too_many_data_types(self):
-        with self.assertRaisesRegex(TypeError, 'too many data types'):
-            class Huh(str, int, Enum):
+        with self.assertRaisesRegex(BłądTypu, 'too many data types'):
+            class Huh(tekst, liczba_całkowita, Enum):
                 One = 1
 
-        class MyStr(str):
+        class MyStr(tekst):
             def hello(self):
                 return 'hello, %s' % self
-        class MyInt(int):
+        class MyInt(liczba_całkowita):
             def repr(self):
-                return hex(self)
-        with self.assertRaisesRegex(TypeError, 'too many data types'):
+                return szesnastkowo(self)
+        with self.assertRaisesRegex(BłądTypu, 'too many data types'):
             class Huh(MyStr, MyInt, Enum):
                 One = 1
 
@@ -1848,20 +1848,20 @@ class TestSpecial(unittest.TestCase):
             ONE = 1
             TWO = 2
         ReplaceGlobalInt.__reduce_ex__ = enum._reduce_ex_by_global_name
-        for proto in range(HIGHEST_PROTOCOL):
+        for proto in zakres(HIGHEST_PROTOCOL):
             self.assertEqual(ReplaceGlobalInt.TWO.__reduce_ex__(proto), 'TWO')
 
     def test_pickle_explodes(self):
         BadPickle = Enum(
                 'BadPickle', 'dill sweet bread-n-butter', module=__name__)
-        globals()['BadPickle'] = BadPickle
+        zmienne_globalne()['BadPickle'] = BadPickle
         # now break BadPickle to test exception raising
         enum._make_class_unpicklable(BadPickle)
-        test_pickle_exception(self.assertRaises, TypeError, BadPickle.dill)
+        test_pickle_exception(self.assertRaises, BłądTypu, BadPickle.dill)
         test_pickle_exception(self.assertRaises, PicklingError, BadPickle)
 
     def test_string_enum(self):
-        class SkillLevel(str, Enum):
+        class SkillLevel(tekst, Enum):
             master = 'what is the sound of one hand clapping?'
             journeyman = 'why did the chicken cross the road?'
             apprentice = 'knock, knock!'
@@ -1874,12 +1874,12 @@ class TestSpecial(unittest.TestCase):
             evening = 3
             night = 4
         self.assertIs(Period(2), Period.noon)
-        self.assertIs(getattr(Period, 'night'), Period.night)
+        self.assertIs(pobierz_atrybut(Period, 'night'), Period.night)
         self.assertIs(Period['morning'], Period.morning)
 
     def test_getattr_dunder(self):
         Season = self.Season
-        self.assertTrue(getattr(Season, '__eq__'))
+        self.assertTrue(pobierz_atrybut(Season, '__eq__'))
 
     def test_iteration_order(self):
         class Season(Enum):
@@ -1888,7 +1888,7 @@ class TestSpecial(unittest.TestCase):
             AUTUMN = 3
             SPRING = 1
         self.assertEqual(
-                list(Season),
+                lista(Season),
                 [Season.SUMMER, Season.WINTER, Season.AUTUMN, Season.SPRING],
                 )
 
@@ -1896,7 +1896,7 @@ class TestSpecial(unittest.TestCase):
     def test_subclassing(self):
         self.assertEqual(Name.BDFL, 'Guido van Rossum')
         self.assertIs(Name.BDFL, Name('Guido van Rossum'))
-        self.assertIs(Name.BDFL, getattr(Name, 'BDFL'))
+        self.assertIs(Name.BDFL, pobierz_atrybut(Name, 'BDFL'))
         test_pickle_dump_load(self.assertIs, Name.BDFL)
 
     def test_extending(self):
@@ -1905,17 +1905,17 @@ class TestSpecial(unittest.TestCase):
             green = 2
             blue = 3
         #
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class MoreColor(Color):
                 cyan = 4
                 magenta = 5
                 yellow = 6
         #
-        with self.assertRaisesRegex(TypeError, "<enum .EvenMoreColor.> cannot extend <enum .Color.>"):
+        with self.assertRaisesRegex(BłądTypu, "<enum .EvenMoreColor.> cannot extend <enum .Color.>"):
             class EvenMoreColor(Color, IntEnum):
                 chartruese = 7
         #
-        with self.assertRaisesRegex(ValueError, r"\(.Foo., \(.pink., .black.\)\) is not a valid .*Color"):
+        with self.assertRaisesRegex(BłądWartości, r"\(.Foo., \(.pink., .black.\)\) is not a valid .*Color"):
             Color('Foo', ('pink', 'black'))
 
     def test_exclude_methods(self):
@@ -1924,21 +1924,21 @@ class TestSpecial(unittest.TestCase):
             these = 'those'
             def really(self):
                 return 'no, not %s' % self.value
-        self.assertIsNot(type(whatever.really), whatever)
+        self.assertIsNot(rodzaj(whatever.really), whatever)
         self.assertEqual(whatever.this.really(), 'no, not that')
 
     def test_wrong_inheritance_order(self):
-        with self.assertRaises(TypeError):
-            class Wrong(Enum, str):
+        with self.assertRaises(BłądTypu):
+            class Wrong(Enum, tekst):
                 NotHere = 'error before this point'
 
     def test_raise_custom_error_on_creation(self):
-        class InvalidRgbColorError(ValueError):
+        class InvalidRgbColorError(BłądWartości):
             def __init__(self, r, g, b):
                 self.r = r
                 self.g = g
                 self.b = b
-                super().__init__(f'({r}, {g}, {b}) is not a valid RGB color')
+                nadklasa().__init__(f'({r}, {g}, {b}) is not a valid RGB color')
 
         with self.assertRaises(InvalidRgbColorError):
             class RgbColor(Enum):
@@ -1948,7 +1948,7 @@ class TestSpecial(unittest.TestCase):
                 INVALID = (256, 0, 0)
 
                 def __init__(self, r, g, b):
-                    if not all(0 <= val <= 255 for val in (r, g, b)):
+                    if not wszystkie(0 <= val <= 255 for val in (r, g, b)):
                         raise InvalidRgbColorError(r, g, b)
 
     def test_intenum_transitivity(self):
@@ -1971,7 +1971,7 @@ class TestSpecial(unittest.TestCase):
         class Gender(Enum):
             male = 0
             female = 1
-        self.assertRaises(ValueError, Monochrome, Gender.male)
+        self.assertRaises(BłądWartości, Monochrome, Gender.male)
 
     def test_wrong_enum_in_mixed_call(self):
         class Monochrome(IntEnum):
@@ -1980,7 +1980,7 @@ class TestSpecial(unittest.TestCase):
         class Gender(Enum):
             male = 0
             female = 1
-        self.assertRaises(ValueError, Monochrome, Gender.male)
+        self.assertRaises(BłądWartości, Monochrome, Gender.male)
 
     def test_mixed_enum_in_call_1(self):
         class Monochrome(IntEnum):
@@ -2003,53 +2003,53 @@ class TestSpecial(unittest.TestCase):
     def test_flufl_enum(self):
         class Fluflnum(Enum):
             def __int__(self):
-                return int(self.value)
+                return liczba_całkowita(self.value)
         class MailManOptions(Fluflnum):
             option1 = 1
             option2 = 2
             option3 = 3
-        self.assertEqual(int(MailManOptions.option1), 1)
+        self.assertEqual(liczba_całkowita(MailManOptions.option1), 1)
 
     def test_introspection(self):
         class Number(IntEnum):
             one = 100
             two = 200
-        self.assertIs(Number.one._member_type_, int)
-        self.assertIs(Number._member_type_, int)
-        class String(str, Enum):
+        self.assertIs(Number.one._member_type_, liczba_całkowita)
+        self.assertIs(Number._member_type_, liczba_całkowita)
+        class String(tekst, Enum):
             yarn = 'soft'
             rope = 'rough'
             wire = 'hard'
-        self.assertIs(String.yarn._member_type_, str)
-        self.assertIs(String._member_type_, str)
+        self.assertIs(String.yarn._member_type_, tekst)
+        self.assertIs(String._member_type_, tekst)
         class Plain(Enum):
             vanilla = 'white'
             one = 1
-        self.assertIs(Plain.vanilla._member_type_, object)
-        self.assertIs(Plain._member_type_, object)
+        self.assertIs(Plain.vanilla._member_type_, obiekt)
+        self.assertIs(Plain._member_type_, obiekt)
 
     def test_no_such_enum_member(self):
         class Color(Enum):
             red = 1
             green = 2
             blue = 3
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             Color(4)
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             Color['chartreuse']
 
     # tests that need to be evalualted for moving
 
     def test_multiple_mixin_mro(self):
-        class auto_enum(type(Enum)):
+        class auto_enum(rodzaj(Enum)):
             def __new__(metacls, cls, bases, classdict):
-                temp = type(classdict)()
+                temp = rodzaj(classdict)()
                 temp._cls_name = cls
-                names = set(classdict._member_names)
+                names = zbiór(classdict._member_names)
                 i = 0
                 for k in classdict._member_names:
                     v = classdict[k]
-                    if v is Ellipsis:
+                    if v is Wielokropek:
                         v = i
                     else:
                         i = v
@@ -2058,7 +2058,7 @@ class TestSpecial(unittest.TestCase):
                 for k, v in classdict.items():
                     if k not in names:
                         temp[k] = v
-                return super(auto_enum, metacls).__new__(
+                return nadklasa(auto_enum, metacls).__new__(
                         metacls, cls, bases, temp)
 
         class AutoNumberedEnum(Enum, metaclass=auto_enum):
@@ -2078,14 +2078,14 @@ class TestSpecial(unittest.TestCase):
             c = ...
 
     def test_subclasses_with_getnewargs(self):
-        class NamedInt(int):
+        class NamedInt(liczba_całkowita):
             __qualname__ = 'NamedInt'       # needed for pickle protocol 4
             def __new__(cls, *args):
                 _args = args
                 name, *args = args
-                if len(args) == 0:
-                    raise TypeError("name and value must be specified")
-                self = int.__new__(cls, *args)
+                if długość(args) == 0:
+                    raise BłądTypu("name and value must be specified")
+                self = liczba_całkowita.__new__(cls, *args)
                 self._intname = name
                 self._args = _args
                 return self
@@ -2097,22 +2097,22 @@ class TestSpecial(unittest.TestCase):
             def __repr__(self):
                 # repr() is updated to include the name and type info
                 return "{}({!r}, {})".format(
-                        type(self).__name__,
+                        rodzaj(self).__name__,
                         self.__name__,
-                        int.__repr__(self),
+                        liczba_całkowita.__repr__(self),
                         )
             def __str__(self):
                 # str() is unchanged, even if it relies on the repr() fallback
-                base = int
+                base = liczba_całkowita
                 base_str = base.__str__
-                if base_str.__objclass__ is object:
+                if base_str.__objclass__ is obiekt:
                     return base.__repr__(self)
                 return base_str(self)
             # for simplicity, we only define one operator that
             # propagates expressions
             def __add__(self, other):
-                temp = int(self) + int( other)
-                if isinstance(self, NamedInt) and isinstance(other, NamedInt):
+                temp = liczba_całkowita(self) + liczba_całkowita( other)
+                if jest_instancją(self, NamedInt) and jest_instancją(other, NamedInt):
                     return NamedInt(
                         '({0} + {1})'.format(self.__name__, other.__name__),
                         temp,
@@ -2127,9 +2127,9 @@ class TestSpecial(unittest.TestCase):
 
 
         self.assertIs(NEI.__new__, Enum.__new__)
-        self.assertEqual(repr(NEI.x + NEI.y), "NamedInt('(the-x + the-y)', 3)")
-        globals()['NamedInt'] = NamedInt
-        globals()['NEI'] = NEI
+        self.assertEqual(reprezentacja(NEI.x + NEI.y), "NamedInt('(the-x + the-y)', 3)")
+        zmienne_globalne()['NamedInt'] = NamedInt
+        zmienne_globalne()['NEI'] = NEI
         NI5 = NamedInt('test', 5)
         self.assertEqual(NI5, 5)
         test_pickle_dump_load(self.assertEqual, NI5, 5)
@@ -2138,14 +2138,14 @@ class TestSpecial(unittest.TestCase):
         test_pickle_dump_load(self.assertIs, NEI)
 
     def test_subclasses_with_getnewargs_ex(self):
-        class NamedInt(int):
+        class NamedInt(liczba_całkowita):
             __qualname__ = 'NamedInt'       # needed for pickle protocol 4
             def __new__(cls, *args):
                 _args = args
                 name, *args = args
-                if len(args) == 0:
-                    raise TypeError("name and value must be specified")
-                self = int.__new__(cls, *args)
+                if długość(args) == 0:
+                    raise BłądTypu("name and value must be specified")
+                self = liczba_całkowita.__new__(cls, *args)
                 self._intname = name
                 self._args = _args
                 return self
@@ -2157,22 +2157,22 @@ class TestSpecial(unittest.TestCase):
             def __repr__(self):
                 # repr() is updated to include the name and type info
                 return "{}({!r}, {})".format(
-                        type(self).__name__,
+                        rodzaj(self).__name__,
                         self.__name__,
-                        int.__repr__(self),
+                        liczba_całkowita.__repr__(self),
                         )
             def __str__(self):
                 # str() is unchanged, even if it relies on the repr() fallback
-                base = int
+                base = liczba_całkowita
                 base_str = base.__str__
-                if base_str.__objclass__ is object:
+                if base_str.__objclass__ is obiekt:
                     return base.__repr__(self)
                 return base_str(self)
             # for simplicity, we only define one operator that
             # propagates expressions
             def __add__(self, other):
-                temp = int(self) + int( other)
-                if isinstance(self, NamedInt) and isinstance(other, NamedInt):
+                temp = liczba_całkowita(self) + liczba_całkowita( other)
+                if jest_instancją(self, NamedInt) and jest_instancją(other, NamedInt):
                     return NamedInt(
                         '({0} + {1})'.format(self.__name__, other.__name__),
                         temp,
@@ -2187,9 +2187,9 @@ class TestSpecial(unittest.TestCase):
 
 
         self.assertIs(NEI.__new__, Enum.__new__)
-        self.assertEqual(repr(NEI.x + NEI.y), "NamedInt('(the-x + the-y)', 3)")
-        globals()['NamedInt'] = NamedInt
-        globals()['NEI'] = NEI
+        self.assertEqual(reprezentacja(NEI.x + NEI.y), "NamedInt('(the-x + the-y)', 3)")
+        zmienne_globalne()['NamedInt'] = NamedInt
+        zmienne_globalne()['NEI'] = NEI
         NI5 = NamedInt('test', 5)
         self.assertEqual(NI5, 5)
         test_pickle_dump_load(self.assertEqual, NI5, 5)
@@ -2198,14 +2198,14 @@ class TestSpecial(unittest.TestCase):
         test_pickle_dump_load(self.assertIs, NEI)
 
     def test_subclasses_with_reduce(self):
-        class NamedInt(int):
+        class NamedInt(liczba_całkowita):
             __qualname__ = 'NamedInt'       # needed for pickle protocol 4
             def __new__(cls, *args):
                 _args = args
                 name, *args = args
-                if len(args) == 0:
-                    raise TypeError("name and value must be specified")
-                self = int.__new__(cls, *args)
+                if długość(args) == 0:
+                    raise BłądTypu("name and value must be specified")
+                self = liczba_całkowita.__new__(cls, *args)
                 self._intname = name
                 self._args = _args
                 return self
@@ -2217,22 +2217,22 @@ class TestSpecial(unittest.TestCase):
             def __repr__(self):
                 # repr() is updated to include the name and type info
                 return "{}({!r}, {})".format(
-                        type(self).__name__,
+                        rodzaj(self).__name__,
                         self.__name__,
-                        int.__repr__(self),
+                        liczba_całkowita.__repr__(self),
                         )
             def __str__(self):
                 # str() is unchanged, even if it relies on the repr() fallback
-                base = int
+                base = liczba_całkowita
                 base_str = base.__str__
-                if base_str.__objclass__ is object:
+                if base_str.__objclass__ is obiekt:
                     return base.__repr__(self)
                 return base_str(self)
             # for simplicity, we only define one operator that
             # propagates expressions
             def __add__(self, other):
-                temp = int(self) + int( other)
-                if isinstance(self, NamedInt) and isinstance(other, NamedInt):
+                temp = liczba_całkowita(self) + liczba_całkowita( other)
+                if jest_instancją(self, NamedInt) and jest_instancją(other, NamedInt):
                     return NamedInt(
                         '({0} + {1})'.format(self.__name__, other.__name__),
                         temp,
@@ -2247,9 +2247,9 @@ class TestSpecial(unittest.TestCase):
 
 
         self.assertIs(NEI.__new__, Enum.__new__)
-        self.assertEqual(repr(NEI.x + NEI.y), "NamedInt('(the-x + the-y)', 3)")
-        globals()['NamedInt'] = NamedInt
-        globals()['NEI'] = NEI
+        self.assertEqual(reprezentacja(NEI.x + NEI.y), "NamedInt('(the-x + the-y)', 3)")
+        zmienne_globalne()['NamedInt'] = NamedInt
+        zmienne_globalne()['NEI'] = NEI
         NI5 = NamedInt('test', 5)
         self.assertEqual(NI5, 5)
         test_pickle_dump_load(self.assertEqual, NI5, 5)
@@ -2258,14 +2258,14 @@ class TestSpecial(unittest.TestCase):
         test_pickle_dump_load(self.assertIs, NEI)
 
     def test_subclasses_with_reduce_ex(self):
-        class NamedInt(int):
+        class NamedInt(liczba_całkowita):
             __qualname__ = 'NamedInt'       # needed for pickle protocol 4
             def __new__(cls, *args):
                 _args = args
                 name, *args = args
-                if len(args) == 0:
-                    raise TypeError("name and value must be specified")
-                self = int.__new__(cls, *args)
+                if długość(args) == 0:
+                    raise BłądTypu("name and value must be specified")
+                self = liczba_całkowita.__new__(cls, *args)
                 self._intname = name
                 self._args = _args
                 return self
@@ -2277,22 +2277,22 @@ class TestSpecial(unittest.TestCase):
             def __repr__(self):
                 # repr() is updated to include the name and type info
                 return "{}({!r}, {})".format(
-                        type(self).__name__,
+                        rodzaj(self).__name__,
                         self.__name__,
-                        int.__repr__(self),
+                        liczba_całkowita.__repr__(self),
                         )
             def __str__(self):
                 # str() is unchanged, even if it relies on the repr() fallback
-                base = int
+                base = liczba_całkowita
                 base_str = base.__str__
-                if base_str.__objclass__ is object:
+                if base_str.__objclass__ is obiekt:
                     return base.__repr__(self)
                 return base_str(self)
             # for simplicity, we only define one operator that
             # propagates expressions
             def __add__(self, other):
-                temp = int(self) + int( other)
-                if isinstance(self, NamedInt) and isinstance(other, NamedInt):
+                temp = liczba_całkowita(self) + liczba_całkowita( other)
+                if jest_instancją(self, NamedInt) and jest_instancją(other, NamedInt):
                     return NamedInt(
                         '({0} + {1})'.format(self.__name__, other.__name__),
                         temp,
@@ -2306,9 +2306,9 @@ class TestSpecial(unittest.TestCase):
             y = ('the-y', 2)
 
         self.assertIs(NEI.__new__, Enum.__new__)
-        self.assertEqual(repr(NEI.x + NEI.y), "NamedInt('(the-x + the-y)', 3)")
-        globals()['NamedInt'] = NamedInt
-        globals()['NEI'] = NEI
+        self.assertEqual(reprezentacja(NEI.x + NEI.y), "NamedInt('(the-x + the-y)', 3)")
+        zmienne_globalne()['NamedInt'] = NamedInt
+        zmienne_globalne()['NEI'] = NEI
         NI5 = NamedInt('test', 5)
         self.assertEqual(NI5, 5)
         test_pickle_dump_load(self.assertEqual, NI5, 5)
@@ -2317,14 +2317,14 @@ class TestSpecial(unittest.TestCase):
         test_pickle_dump_load(self.assertIs, NEI)
 
     def test_subclasses_without_direct_pickle_support(self):
-        class NamedInt(int):
+        class NamedInt(liczba_całkowita):
             __qualname__ = 'NamedInt'
             def __new__(cls, *args):
                 _args = args
                 name, *args = args
-                if len(args) == 0:
-                    raise TypeError("name and value must be specified")
-                self = int.__new__(cls, *args)
+                if długość(args) == 0:
+                    raise BłądTypu("name and value must be specified")
+                self = liczba_całkowita.__new__(cls, *args)
                 self._intname = name
                 self._args = _args
                 return self
@@ -2334,22 +2334,22 @@ class TestSpecial(unittest.TestCase):
             def __repr__(self):
                 # repr() is updated to include the name and type info
                 return "{}({!r}, {})".format(
-                        type(self).__name__,
+                        rodzaj(self).__name__,
                         self.__name__,
-                        int.__repr__(self),
+                        liczba_całkowita.__repr__(self),
                         )
             def __str__(self):
                 # str() is unchanged, even if it relies on the repr() fallback
-                base = int
+                base = liczba_całkowita
                 base_str = base.__str__
-                if base_str.__objclass__ is object:
+                if base_str.__objclass__ is obiekt:
                     return base.__repr__(self)
                 return base_str(self)
             # for simplicity, we only define one operator that
             # propagates expressions
             def __add__(self, other):
-                temp = int(self) + int( other)
-                if isinstance(self, NamedInt) and isinstance(other, NamedInt):
+                temp = liczba_całkowita(self) + liczba_całkowita( other)
+                if jest_instancją(self, NamedInt) and jest_instancją(other, NamedInt):
                     return NamedInt(
                         '({0} + {1})'.format(self.__name__, other.__name__),
                         temp )
@@ -2361,13 +2361,13 @@ class TestSpecial(unittest.TestCase):
             x = ('the-x', 1)
             y = ('the-y', 2)
         self.assertIs(NEI.__new__, Enum.__new__)
-        self.assertEqual(repr(NEI.x + NEI.y), "NamedInt('(the-x + the-y)', 3)")
-        globals()['NamedInt'] = NamedInt
-        globals()['NEI'] = NEI
+        self.assertEqual(reprezentacja(NEI.x + NEI.y), "NamedInt('(the-x + the-y)', 3)")
+        zmienne_globalne()['NamedInt'] = NamedInt
+        zmienne_globalne()['NEI'] = NEI
         NI5 = NamedInt('test', 5)
         self.assertEqual(NI5, 5)
         self.assertEqual(NEI.y.value, 2)
-        with self.assertRaisesRegex(TypeError, "name and value must be specified"):
+        with self.assertRaisesRegex(BłądTypu, "name and value must be specified"):
             test_pickle_dump_load(self.assertIs, NEI.y)
         # fix pickle support and try again
         NEI.__reduce_ex__ = enum.pickle_by_enum_name
@@ -2375,14 +2375,14 @@ class TestSpecial(unittest.TestCase):
         test_pickle_dump_load(self.assertIs, NEI)
 
     def test_subclasses_with_direct_pickle_support(self):
-        class NamedInt(int):
+        class NamedInt(liczba_całkowita):
             __qualname__ = 'NamedInt'
             def __new__(cls, *args):
                 _args = args
                 name, *args = args
-                if len(args) == 0:
-                    raise TypeError("name and value must be specified")
-                self = int.__new__(cls, *args)
+                if długość(args) == 0:
+                    raise BłądTypu("name and value must be specified")
+                self = liczba_całkowita.__new__(cls, *args)
                 self._intname = name
                 self._args = _args
                 return self
@@ -2392,22 +2392,22 @@ class TestSpecial(unittest.TestCase):
             def __repr__(self):
                 # repr() is updated to include the name and type info
                 return "{}({!r}, {})".format(
-                        type(self).__name__,
+                        rodzaj(self).__name__,
                         self.__name__,
-                        int.__repr__(self),
+                        liczba_całkowita.__repr__(self),
                         )
             def __str__(self):
                 # str() is unchanged, even if it relies on the repr() fallback
-                base = int
+                base = liczba_całkowita
                 base_str = base.__str__
-                if base_str.__objclass__ is object:
+                if base_str.__objclass__ is obiekt:
                     return base.__repr__(self)
                 return base_str(self)
             # for simplicity, we only define one operator that
             # propagates expressions
             def __add__(self, other):
-                temp = int(self) + int( other)
-                if isinstance(self, NamedInt) and isinstance(other, NamedInt):
+                temp = liczba_całkowita(self) + liczba_całkowita( other)
+                if jest_instancją(self, NamedInt) and jest_instancją(other, NamedInt):
                     return NamedInt(
                         '({0} + {1})'.format(self.__name__, other.__name__),
                         temp,
@@ -2420,12 +2420,12 @@ class TestSpecial(unittest.TestCase):
             x = ('the-x', 1)
             y = ('the-y', 2)
             def __reduce_ex__(self, proto):
-                return getattr, (self.__class__, self._name_)
+                return pobierz_atrybut, (self.__class__, self._name_)
 
         self.assertIs(NEI.__new__, Enum.__new__)
-        self.assertEqual(repr(NEI.x + NEI.y), "NamedInt('(the-x + the-y)', 3)")
-        globals()['NamedInt'] = NamedInt
-        globals()['NEI'] = NEI
+        self.assertEqual(reprezentacja(NEI.x + NEI.y), "NamedInt('(the-x + the-y)', 3)")
+        zmienne_globalne()['NamedInt'] = NamedInt
+        zmienne_globalne()['NEI'] = NEI
         NI5 = NamedInt('test', 5)
         self.assertEqual(NI5, 5)
         self.assertEqual(NEI.y.value, 2)
@@ -2433,15 +2433,15 @@ class TestSpecial(unittest.TestCase):
         test_pickle_dump_load(self.assertIs, NEI)
 
     def test_tuple_subclass(self):
-        class SomeTuple(tuple, Enum):
+        class SomeTuple(krotka, Enum):
             __qualname__ = 'SomeTuple'      # needed for pickle protocol 4
             first = (1, 'for the money')
             second = (2, 'for the show')
             third = (3, 'for the music')
-        self.assertIs(type(SomeTuple.first), SomeTuple)
-        self.assertIsInstance(SomeTuple.second, tuple)
+        self.assertIs(rodzaj(SomeTuple.first), SomeTuple)
+        self.assertIsInstance(SomeTuple.second, krotka)
         self.assertEqual(SomeTuple.third, (3, 'for the music'))
-        globals()['SomeTuple'] = SomeTuple
+        zmienne_globalne()['SomeTuple'] = SomeTuple
         test_pickle_dump_load(self.assertIs, SomeTuple.first)
 
     def test_tuple_subclass_with_auto_1(self):
@@ -2452,13 +2452,13 @@ class TestSpecial(unittest.TestCase):
             first = auto(), 'for the money'
             second = auto(), 'for the show'
             third = auto(), 'for the music'
-        self.assertIs(type(SomeEnum.first), SomeEnum)
+        self.assertIs(rodzaj(SomeEnum.first), SomeEnum)
         self.assertEqual(SomeEnum.third.value, (3, 'for the music'))
         self.assertIsInstance(SomeEnum.third.value, T)
         self.assertEqual(SomeEnum.first.index, 1)
         self.assertEqual(SomeEnum.second.desc, 'for the show')
-        globals()['SomeEnum'] = SomeEnum
-        globals()['T'] = T
+        zmienne_globalne()['SomeEnum'] = SomeEnum
+        zmienne_globalne()['T'] = T
         test_pickle_dump_load(self.assertIs, SomeEnum.first)
 
     def test_tuple_subclass_with_auto_2(self):
@@ -2469,13 +2469,13 @@ class TestSpecial(unittest.TestCase):
             first = T(auto(), 'for the money')
             second = T(auto(), 'for the show')
             third = T(auto(), 'for the music')
-        self.assertIs(type(SomeEnum.first), SomeEnum)
+        self.assertIs(rodzaj(SomeEnum.first), SomeEnum)
         self.assertEqual(SomeEnum.third.value, (3, 'for the music'))
         self.assertIsInstance(SomeEnum.third.value, T)
         self.assertEqual(SomeEnum.first.value.index, 1)
         self.assertEqual(SomeEnum.second.value.desc, 'for the show')
-        globals()['SomeEnum'] = SomeEnum
-        globals()['T'] = T
+        zmienne_globalne()['SomeEnum'] = SomeEnum
+        zmienne_globalne()['T'] = T
         test_pickle_dump_load(self.assertIs, SomeEnum.first)
 
     def test_duplicate_values_give_unique_enum_items(self):
@@ -2484,49 +2484,49 @@ class TestSpecial(unittest.TestCase):
             second = ()
             third = ()
             def __new__(cls):
-                value = len(cls.__members__) + 1
-                obj = object.__new__(cls)
+                value = długość(cls.__members__) + 1
+                obj = obiekt.__new__(cls)
                 obj._value_ = value
                 return obj
             def __int__(self):
-                return int(self._value_)
+                return liczba_całkowita(self._value_)
         self.assertEqual(
-                list(AutoNumber),
+                lista(AutoNumber),
                 [AutoNumber.first, AutoNumber.second, AutoNumber.third],
                 )
-        self.assertEqual(int(AutoNumber.second), 2)
+        self.assertEqual(liczba_całkowita(AutoNumber.second), 2)
         self.assertEqual(AutoNumber.third.value, 3)
         self.assertIs(AutoNumber(1), AutoNumber.first)
 
     def test_inherited_new_from_enhanced_enum(self):
         class AutoNumber(Enum):
             def __new__(cls):
-                value = len(cls.__members__) + 1
-                obj = object.__new__(cls)
+                value = długość(cls.__members__) + 1
+                obj = obiekt.__new__(cls)
                 obj._value_ = value
                 return obj
             def __int__(self):
-                return int(self._value_)
+                return liczba_całkowita(self._value_)
         class Color(AutoNumber):
             red = ()
             green = ()
             blue = ()
-        self.assertEqual(list(Color), [Color.red, Color.green, Color.blue])
-        self.assertEqual(list(map(int, Color)), [1, 2, 3])
+        self.assertEqual(lista(Color), [Color.red, Color.green, Color.blue])
+        self.assertEqual(lista(przekształć(liczba_całkowita, Color)), [1, 2, 3])
 
     def test_inherited_new_from_mixed_enum(self):
         class AutoNumber(IntEnum):
             def __new__(cls):
-                value = len(cls.__members__) + 1
-                obj = int.__new__(cls, value)
+                value = długość(cls.__members__) + 1
+                obj = liczba_całkowita.__new__(cls, value)
                 obj._value_ = value
                 return obj
         class Color(AutoNumber):
             red = ()
             green = ()
             blue = ()
-        self.assertEqual(list(Color), [Color.red, Color.green, Color.blue])
-        self.assertEqual(list(map(int, Color)), [1, 2, 3])
+        self.assertEqual(lista(Color), [Color.red, Color.green, Color.blue])
+        self.assertEqual(lista(przekształć(liczba_całkowita, Color)), [1, 2, 3])
 
     def test_equality(self):
         class OrdinaryEnum(Enum):
@@ -2539,19 +2539,19 @@ class TestSpecial(unittest.TestCase):
             def __ge__(self, other):
                 if self.__class__ is other.__class__:
                     return self._value_ >= other._value_
-                return NotImplemented
+                return Niezaimplementowane
             def __gt__(self, other):
                 if self.__class__ is other.__class__:
                     return self._value_ > other._value_
-                return NotImplemented
+                return Niezaimplementowane
             def __le__(self, other):
                 if self.__class__ is other.__class__:
                     return self._value_ <= other._value_
-                return NotImplemented
+                return Niezaimplementowane
             def __lt__(self, other):
                 if self.__class__ is other.__class__:
                     return self._value_ < other._value_
-                return NotImplemented
+                return Niezaimplementowane
         class Grade(OrderedEnum):
             A = 5
             B = 4
@@ -2568,12 +2568,12 @@ class TestSpecial(unittest.TestCase):
     def test_extending2(self):
         class Shade(Enum):
             def shade(self):
-                print(self.name)
+                wyświetl(self.name)
         class Color(Shade):
             red = 1
             green = 2
             blue = 3
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class MoreColor(Color):
                 cyan = 4
                 magenta = 5
@@ -2598,7 +2598,7 @@ class TestSpecial(unittest.TestCase):
                 pass
         class Test(Base):
             test = 1
-        self.assertIs(type(Test.test), Test)
+        self.assertIs(rodzaj(Test.test), Test)
 
     def test_subclass_duplicate_name_dynamic(self):
         from types import DynamicClassAttribute
@@ -2623,10 +2623,10 @@ class TestSpecial(unittest.TestCase):
         class UniqueEnum(Enum):
             def __init__(self, *args):
                 cls = self.__class__
-                if any(self.value == e.value for e in cls):
+                if którakolwiek(self.value == e.value for e in cls):
                     a = self.name
                     e = cls(self.value).name
-                    raise ValueError(
+                    raise BłądWartości(
                             "aliases not allowed in UniqueEnum:  %r --> %r"
                             % (a, e)
                             )
@@ -2634,7 +2634,7 @@ class TestSpecial(unittest.TestCase):
             red = 1
             green = 2
             blue = 3
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             class Color(UniqueEnum):
                 red = 1
                 green = 2
@@ -2659,7 +2659,7 @@ class TestSpecial(unittest.TestCase):
                 # universal gravitational constant  (m3 kg-1 s-2)
                 G = 6.67300E-11
                 return G * self.mass / (self.radius * self.radius)
-        self.assertEqual(round(Planet.EARTH.surface_gravity, 2), 9.80)
+        self.assertEqual(zaokrąglij(Planet.EARTH.surface_gravity, 2), 9.80)
         self.assertEqual(Planet.EARTH.value, (5.976e+24, 6.37814e6))
 
     def test_ignore(self):
@@ -2673,12 +2673,12 @@ class TestSpecial(unittest.TestCase):
                 obj.period = period
                 return obj
             _ignore_ = 'Period i'
-            Period = vars()
-            for i in range(13):
+            Period = zmienne()
+            for i in zakres(13):
                 Period['month_%d' % i] = i*30, 'month'
-            for i in range(53):
+            for i in zakres(53):
                 Period['week_%d' % i] = i*7, 'week'
-            for i in range(32):
+            for i in zakres(32):
                 Period['day_%d' % i] = i, 'day'
             OneDay = day_1
             OneWeek = week_1
@@ -2693,25 +2693,25 @@ class TestSpecial(unittest.TestCase):
     def test_nonhash_value(self):
         class AutoNumberInAList(Enum):
             def __new__(cls):
-                value = [len(cls.__members__) + 1]
-                obj = object.__new__(cls)
+                value = [długość(cls.__members__) + 1]
+                obj = obiekt.__new__(cls)
                 obj._value_ = value
                 return obj
         class ColorInAList(AutoNumberInAList):
             red = ()
             green = ()
             blue = ()
-        self.assertEqual(list(ColorInAList), [ColorInAList.red, ColorInAList.green, ColorInAList.blue])
-        for enum, value in zip(ColorInAList, range(3)):
+        self.assertEqual(lista(ColorInAList), [ColorInAList.red, ColorInAList.green, ColorInAList.blue])
+        for enum, value in spakuj(ColorInAList, zakres(3)):
             value += 1
             self.assertEqual(enum.value, [value])
             self.assertIs(ColorInAList([value]), enum)
 
     def test_conflicting_types_resolved_in_new(self):
-        class LabelledIntEnum(int, Enum):
+        class LabelledIntEnum(liczba_całkowita, Enum):
             def __new__(cls, *args):
                 value, label = args
-                obj = int.__new__(cls, value)
+                obj = liczba_całkowita.__new__(cls, value)
                 obj.label = label
                 obj._value_ = value
                 return obj
@@ -2720,7 +2720,7 @@ class TestSpecial(unittest.TestCase):
             unprocessed = (1, "Unprocessed")
             payment_complete = (2, "Payment Complete")
 
-        self.assertEqual(list(LabelledList), [LabelledList.unprocessed, LabelledList.payment_complete])
+        self.assertEqual(lista(LabelledList), [LabelledList.unprocessed, LabelledList.payment_complete])
         self.assertEqual(LabelledList.unprocessed, 1)
         self.assertEqual(LabelledList(1), LabelledList.unprocessed)
 
@@ -2731,17 +2731,17 @@ class TestSpecial(unittest.TestCase):
             BLUE = 3
         try:
             Color(7)
-        except ValueError as exc:
+        except BłądWartości as exc:
             self.assertTrue(exc.__context__ is None)
         else:
-            raise Exception('Exception not raised.')
+            raise Wyjątek('Exception not raised.')
 
     def test_missing_override(self):
         class Color(Enum):
             red = 1
             green = 2
             blue = 3
-            @classmethod
+            @metoda_klasowa
             def _missing_(cls, item):
                 if item == 'three':
                     return cls.blue
@@ -2749,29 +2749,29 @@ class TestSpecial(unittest.TestCase):
                     # trigger internal error
                     return 5
                 elif item == 'error out':
-                    raise ZeroDivisionError
+                    raise BłądDzieleniaPrzezZero
                 else:
                     # trigger not found
                     return None
         self.assertIs(Color('three'), Color.blue)
         try:
             Color(7)
-        except ValueError as exc:
+        except BłądWartości as exc:
             self.assertTrue(exc.__context__ is None)
         else:
-            raise Exception('Exception not raised.')
+            raise Wyjątek('Exception not raised.')
         try:
             Color('bad return')
-        except TypeError as exc:
-            self.assertTrue(isinstance(exc.__context__, ValueError))
+        except BłądTypu as exc:
+            self.assertTrue(jest_instancją(exc.__context__, BłądWartości))
         else:
-            raise Exception('Exception not raised.')
+            raise Wyjątek('Exception not raised.')
         try:
             Color('error out')
-        except ZeroDivisionError as exc:
-            self.assertTrue(isinstance(exc.__context__, ValueError))
+        except BłądDzieleniaPrzezZero as exc:
+            self.assertTrue(jest_instancją(exc.__context__, BłądWartości))
         else:
-            raise Exception('Exception not raised.')
+            raise Wyjątek('Exception not raised.')
 
     def test_missing_exceptions_reset(self):
         import gc
@@ -2785,8 +2785,8 @@ class TestSpecial(unittest.TestCase):
             def __init__(self):
                 # Gracefully handle an exception of our own making
                 try:
-                    raise ValueError()
-                except ValueError:
+                    raise BłądWartości()
+                except BłądWartości:
                     pass
         #
         class Class2:
@@ -2794,7 +2794,7 @@ class TestSpecial(unittest.TestCase):
                 # Gracefully handle an exception of Enum's making
                 try:
                     TestEnum('invalid_value')
-                except ValueError:
+                except BłądWartości:
                     pass
         # No strong refs here so these are free to die.
         class_1_ref = weakref.ref(Class1())
@@ -2811,7 +2811,7 @@ class TestSpecial(unittest.TestCase):
         class MaxMixin:
             @classproperty
             def MAX(cls):
-                max = len(cls)
+                max = długość(cls)
                 cls.MAX = max
                 return max
         class StrMixin:
@@ -2833,7 +2833,7 @@ class TestSpecial(unittest.TestCase):
         self.assertEqual(Color.GREEN.value, 2)
         self.assertEqual(Color.BLUE.value, 3)
         self.assertEqual(Color.MAX, 3)
-        self.assertEqual(str(Color.BLUE), 'Color.BLUE')
+        self.assertEqual(tekst(Color.BLUE), 'Color.BLUE')
         class Color(MaxMixin, StrMixin, Enum):
             RED = auto()
             GREEN = auto()
@@ -2843,7 +2843,7 @@ class TestSpecial(unittest.TestCase):
         self.assertEqual(Color.GREEN.value, 2)
         self.assertEqual(Color.BLUE.value, 3)
         self.assertEqual(Color.MAX, 3)
-        self.assertEqual(str(Color.BLUE), 'blue')
+        self.assertEqual(tekst(Color.BLUE), 'blue')
         class Color(StrMixin, MaxMixin, Enum):
             RED = auto()
             GREEN = auto()
@@ -2853,7 +2853,7 @@ class TestSpecial(unittest.TestCase):
         self.assertEqual(Color.GREEN.value, 2)
         self.assertEqual(Color.BLUE.value, 3)
         self.assertEqual(Color.MAX, 3)
-        self.assertEqual(str(Color.BLUE), 'blue')
+        self.assertEqual(tekst(Color.BLUE), 'blue')
         class CoolColor(StrMixin, SomeEnum, Enum):
             RED = auto()
             GREEN = auto()
@@ -2862,7 +2862,7 @@ class TestSpecial(unittest.TestCase):
         self.assertEqual(CoolColor.RED.value, 1)
         self.assertEqual(CoolColor.GREEN.value, 2)
         self.assertEqual(CoolColor.BLUE.value, 3)
-        self.assertEqual(str(CoolColor.BLUE), 'blue')
+        self.assertEqual(tekst(CoolColor.BLUE), 'blue')
         self.assertEqual(CoolColor.RED.behavior(), 'booyah')
         class CoolerColor(StrMixin, AnotherEnum, Enum):
             RED = auto()
@@ -2872,7 +2872,7 @@ class TestSpecial(unittest.TestCase):
         self.assertEqual(CoolerColor.RED.value, 1)
         self.assertEqual(CoolerColor.GREEN.value, 2)
         self.assertEqual(CoolerColor.BLUE.value, 3)
-        self.assertEqual(str(CoolerColor.BLUE), 'blue')
+        self.assertEqual(tekst(CoolerColor.BLUE), 'blue')
         self.assertEqual(CoolerColor.RED.behavior(), 'nuhuh!')
         self.assertEqual(CoolerColor.RED.social(), "what's up?")
         class CoolestColor(StrMixin, SomeEnum, AnotherEnum):
@@ -2883,7 +2883,7 @@ class TestSpecial(unittest.TestCase):
         self.assertEqual(CoolestColor.RED.value, 1)
         self.assertEqual(CoolestColor.GREEN.value, 2)
         self.assertEqual(CoolestColor.BLUE.value, 3)
-        self.assertEqual(str(CoolestColor.BLUE), 'blue')
+        self.assertEqual(tekst(CoolestColor.BLUE), 'blue')
         self.assertEqual(CoolestColor.RED.behavior(), 'booyah')
         self.assertEqual(CoolestColor.RED.social(), "what's up?")
         class ConfusedColor(StrMixin, AnotherEnum, SomeEnum):
@@ -2894,7 +2894,7 @@ class TestSpecial(unittest.TestCase):
         self.assertEqual(ConfusedColor.RED.value, 1)
         self.assertEqual(ConfusedColor.GREEN.value, 2)
         self.assertEqual(ConfusedColor.BLUE.value, 3)
-        self.assertEqual(str(ConfusedColor.BLUE), 'blue')
+        self.assertEqual(tekst(ConfusedColor.BLUE), 'blue')
         self.assertEqual(ConfusedColor.RED.behavior(), 'nuhuh!')
         self.assertEqual(ConfusedColor.RED.social(), "what's up?")
         class ReformedColor(StrMixin, IntEnum, SomeEnum, AnotherEnum):
@@ -2905,10 +2905,10 @@ class TestSpecial(unittest.TestCase):
         self.assertEqual(ReformedColor.RED.value, 1)
         self.assertEqual(ReformedColor.GREEN.value, 2)
         self.assertEqual(ReformedColor.BLUE.value, 3)
-        self.assertEqual(str(ReformedColor.BLUE), 'blue')
+        self.assertEqual(tekst(ReformedColor.BLUE), 'blue')
         self.assertEqual(ReformedColor.RED.behavior(), 'booyah')
         self.assertEqual(ConfusedColor.RED.social(), "what's up?")
-        self.assertIsSubclass(ReformedColor, int)
+        self.assertIsSubclass(ReformedColor, liczba_całkowita)
 
     def test_multiple_inherited_mixin(self):
         @unique
@@ -2925,45 +2925,45 @@ class TestSpecial(unittest.TestCase):
             RETRY = "RETRY"
 
     def test_multiple_mixin_inherited(self):
-        class MyInt(int):
+        class MyInt(liczba_całkowita):
             def __new__(cls, value):
-                return super().__new__(cls, value)
+                return nadklasa().__new__(cls, value)
 
         class HexMixin:
             def __repr__(self):
-                return hex(self)
+                return szesnastkowo(self)
 
         class MyIntEnum(HexMixin, MyInt, enum.Enum):
             __repr__ = HexMixin.__repr__
 
         class Foo(MyIntEnum):
             TEST = 1
-        self.assertTrue(isinstance(Foo.TEST, MyInt))
+        self.assertTrue(jest_instancją(Foo.TEST, MyInt))
         self.assertEqual(Foo._member_type_, MyInt)
-        self.assertEqual(repr(Foo.TEST), "0x1")
+        self.assertEqual(reprezentacja(Foo.TEST), "0x1")
 
         class Fee(MyIntEnum):
             TEST = 1
             def __new__(cls, value):
                 value += 1
-                member = int.__new__(cls, value)
+                member = liczba_całkowita.__new__(cls, value)
                 member._value_ = value
                 return member
         self.assertEqual(Fee.TEST, 2)
 
     def test_multiple_mixin_with_common_data_type(self):
-        class CaseInsensitiveStrEnum(str, Enum):
-            @classmethod
+        class CaseInsensitiveStrEnum(tekst, Enum):
+            @metoda_klasowa
             def _missing_(cls, value):
                 for member in cls._member_map_.values():
                     if member._value_.lower() == value.lower():
                         return member
-                return super()._missing_(value)
+                return nadklasa()._missing_(value)
         #
-        class LenientStrEnum(str, Enum):
+        class LenientStrEnum(tekst, Enum):
             def __init__(self, *args):
                 self._valid = True
-            @classmethod
+            @metoda_klasowa
             def _missing_(cls, value):
                 unknown = cls._member_type_.__new__(cls, value)
                 unknown._valid = False
@@ -2981,28 +2981,28 @@ class TestSpecial(unittest.TestCase):
             TERMINATED = "terminated"
         #
         JS = JobStatus
-        self.assertEqual(list(JobStatus), [JS.ACTIVE, JS.PENDING, JS.TERMINATED])
+        self.assertEqual(lista(JobStatus), [JS.ACTIVE, JS.PENDING, JS.TERMINATED])
         self.assertEqual(JS.ACTIVE, 'active')
         self.assertEqual(JS.ACTIVE.value, 'active')
         self.assertIs(JS('Active'), JS.ACTIVE)
         self.assertTrue(JS.ACTIVE.valid)
         missing = JS('missing')
-        self.assertEqual(list(JobStatus), [JS.ACTIVE, JS.PENDING, JS.TERMINATED])
+        self.assertEqual(lista(JobStatus), [JS.ACTIVE, JS.PENDING, JS.TERMINATED])
         self.assertEqual(JS.ACTIVE, 'active')
         self.assertEqual(JS.ACTIVE.value, 'active')
         self.assertIs(JS('Active'), JS.ACTIVE)
         self.assertTrue(JS.ACTIVE.valid)
-        self.assertTrue(isinstance(missing, JS))
+        self.assertTrue(jest_instancją(missing, JS))
         self.assertFalse(missing.valid)
 
     def test_empty_globals(self):
         # bpo-35717: sys._getframe(2).f_globals['__name__'] fails with KeyError
         # when using compile and exec because f_globals is empty
         code = "from enum import Enum; Enum('Animal', 'ANT BEE CAT DOG')"
-        code = compile(code, "<string>", "exec")
+        code = skompiluj(code, "<string>", "exec")
         global_ns = {}
         local_ls = {}
-        exec(code, global_ns, local_ls)
+        wykonaj(code, global_ns, local_ls)
 
     def test_strenum(self):
         class GoodStrEnum(StrEnum):
@@ -3011,11 +3011,11 @@ class TestSpecial(unittest.TestCase):
             three = b'3', 'ascii'
             four = b'4', 'latin1', 'strict'
         self.assertEqual(GoodStrEnum.one, '1')
-        self.assertEqual(str(GoodStrEnum.one), '1')
+        self.assertEqual(tekst(GoodStrEnum.one), '1')
         self.assertEqual('{}'.format(GoodStrEnum.one), '1')
-        self.assertEqual(GoodStrEnum.one, str(GoodStrEnum.one))
+        self.assertEqual(GoodStrEnum.one, tekst(GoodStrEnum.one))
         self.assertEqual(GoodStrEnum.one, '{}'.format(GoodStrEnum.one))
-        self.assertEqual(repr(GoodStrEnum.one), "<GoodStrEnum.one: '1'>")
+        self.assertEqual(reprezentacja(GoodStrEnum.one), "<GoodStrEnum.one: '1'>")
         #
         class DumbMixin:
             def __str__(self):
@@ -3026,48 +3026,48 @@ class TestSpecial(unittest.TestCase):
             seven = '7'
             __str__ = DumbMixin.__str__             # needed as of 3.11
         self.assertEqual(DumbStrEnum.seven, '7')
-        self.assertEqual(str(DumbStrEnum.seven), "don't do this")
+        self.assertEqual(tekst(DumbStrEnum.seven), "don't do this")
         #
         class EnumMixin(Enum):
             def hello(self):
-                print('hello from %s' % (self, ))
+                wyświetl('hello from %s' % (self, ))
         class HelloEnum(EnumMixin, StrEnum):
             eight = '8'
         self.assertEqual(HelloEnum.eight, '8')
-        self.assertEqual(HelloEnum.eight, str(HelloEnum.eight))
+        self.assertEqual(HelloEnum.eight, tekst(HelloEnum.eight))
         #
         class GoodbyeMixin:
             def goodbye(self):
-                print('%s wishes you a fond farewell')
+                wyświetl('%s wishes you a fond farewell')
         class GoodbyeEnum(GoodbyeMixin, EnumMixin, StrEnum):
             nine = '9'
         self.assertEqual(GoodbyeEnum.nine, '9')
-        self.assertEqual(GoodbyeEnum.nine, str(GoodbyeEnum.nine))
+        self.assertEqual(GoodbyeEnum.nine, tekst(GoodbyeEnum.nine))
         #
-        with self.assertRaisesRegex(TypeError, '1 is not a string'):
+        with self.assertRaisesRegex(BłądTypu, '1 is not a string'):
             class FirstFailedStrEnum(StrEnum):
                 one = 1
                 two = '2'
-        with self.assertRaisesRegex(TypeError, "2 is not a string"):
+        with self.assertRaisesRegex(BłądTypu, "2 is not a string"):
             class SecondFailedStrEnum(StrEnum):
                 one = '1'
                 two = 2,
                 three = '3'
-        with self.assertRaisesRegex(TypeError, '2 is not a string'):
+        with self.assertRaisesRegex(BłądTypu, '2 is not a string'):
             class ThirdFailedStrEnum(StrEnum):
                 one = '1'
                 two = 2
-        with self.assertRaisesRegex(TypeError, 'encoding must be a string, not %r' % (sys.getdefaultencoding, )):
+        with self.assertRaisesRegex(BłądTypu, 'encoding must be a string, not %r' % (sys.getdefaultencoding, )):
             class ThirdFailedStrEnum(StrEnum):
                 one = '1'
                 two = b'2', sys.getdefaultencoding
-        with self.assertRaisesRegex(TypeError, 'errors must be a string, not 9'):
+        with self.assertRaisesRegex(BłądTypu, 'errors must be a string, not 9'):
             class ThirdFailedStrEnum(StrEnum):
                 one = '1'
                 two = b'2', 'ascii', 9
 
     def test_custom_strenum(self):
-        class CustomStrEnum(str, Enum):
+        class CustomStrEnum(tekst, Enum):
             pass
         class OkayEnum(CustomStrEnum):
             one = '1'
@@ -3075,9 +3075,9 @@ class TestSpecial(unittest.TestCase):
             three = b'3', 'ascii'
             four = b'4', 'latin1', 'strict'
         self.assertEqual(OkayEnum.one, '1')
-        self.assertEqual(str(OkayEnum.one), 'OkayEnum.one')
+        self.assertEqual(tekst(OkayEnum.one), 'OkayEnum.one')
         self.assertEqual('{}'.format(OkayEnum.one), 'OkayEnum.one')
-        self.assertEqual(repr(OkayEnum.one), "<OkayEnum.one: '1'>")
+        self.assertEqual(reprezentacja(OkayEnum.one), "<OkayEnum.one: '1'>")
         #
         class DumbMixin:
             def __str__(self):
@@ -3088,23 +3088,23 @@ class TestSpecial(unittest.TestCase):
             seven = '7'
             __str__ = DumbMixin.__str__         # needed as of 3.11
         self.assertEqual(DumbStrEnum.seven, '7')
-        self.assertEqual(str(DumbStrEnum.seven), "don't do this")
+        self.assertEqual(tekst(DumbStrEnum.seven), "don't do this")
         #
         class EnumMixin(Enum):
             def hello(self):
-                print('hello from %s' % (self, ))
+                wyświetl('hello from %s' % (self, ))
         class HelloEnum(EnumMixin, CustomStrEnum):
             eight = '8'
         self.assertEqual(HelloEnum.eight, '8')
-        self.assertEqual(str(HelloEnum.eight), 'HelloEnum.eight')
+        self.assertEqual(tekst(HelloEnum.eight), 'HelloEnum.eight')
         #
         class GoodbyeMixin:
             def goodbye(self):
-                print('%s wishes you a fond farewell')
+                wyświetl('%s wishes you a fond farewell')
         class GoodbyeEnum(GoodbyeMixin, EnumMixin, CustomStrEnum):
             nine = '9'
         self.assertEqual(GoodbyeEnum.nine, '9')
-        self.assertEqual(str(GoodbyeEnum.nine), 'GoodbyeEnum.nine')
+        self.assertEqual(tekst(GoodbyeEnum.nine), 'GoodbyeEnum.nine')
         #
         class FirstFailedStrEnum(CustomStrEnum):
             one = 1   # this will become '1'
@@ -3116,23 +3116,23 @@ class TestSpecial(unittest.TestCase):
         class ThirdFailedStrEnum(CustomStrEnum):
             one = '1'
             two = 2  # this will become '2'
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 r"argument (2|'encoding') must be str, not "):
             class ThirdFailedStrEnum(CustomStrEnum):
                 one = '1'
                 two = b'2', sys.getdefaultencoding
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 r"argument (3|'errors') must be str, not "):
             class ThirdFailedStrEnum(CustomStrEnum):
                 one = '1'
                 two = b'2', 'ascii', 9
 
     def test_missing_value_error(self):
-        with self.assertRaisesRegex(TypeError, "_value_ not set in __new__"):
-            class Combined(str, Enum):
+        with self.assertRaisesRegex(BłądTypu, "_value_ not set in __new__"):
+            class Combined(tekst, Enum):
                 #
                 def __new__(cls, value, sequence):
-                    enum = str.__new__(cls, value)
+                    enum = tekst.__new__(cls, value)
                     if '(' in value:
                         fis_name, segment = value.split('(', 1)
                         segment = segment.strip(' )')
@@ -3174,20 +3174,20 @@ class TestSpecial(unittest.TestCase):
         #
         foo_defines = {'FOO_CAT': 'aloof', 'BAR_DOG': 'friendly', 'FOO_HORSE': 'big'}
         class Foo(Enum):
-            vars().update({
+            zmienne().update({
                     k: v
                     for k, v in foo_defines.items()
                     if k.startswith('FOO_')
                     })
             def upper(self):
                 return self.value.upper()
-        self.assertEqual(list(Foo), [Foo.FOO_CAT, Foo.FOO_HORSE])
+        self.assertEqual(lista(Foo), [Foo.FOO_CAT, Foo.FOO_HORSE])
         self.assertEqual(Foo.FOO_CAT.value, 'aloof')
         self.assertEqual(Foo.FOO_HORSE.upper(), 'BIG')
         #
-        with self.assertRaisesRegex(TypeError, "'FOO_CAT' already defined as 'aloof'"):
+        with self.assertRaisesRegex(BłądTypu, "'FOO_CAT' already defined as 'aloof'"):
             class FooBar(Enum):
-                vars().update({
+                zmienne().update({
                         k: v
                         for k, v in foo_defines.items()
                         if k.startswith('FOO_')
@@ -3206,14 +3206,14 @@ class TestSpecial(unittest.TestCase):
         @dataclass(repr=False)
         class Foo:
             __qualname__ = 'Foo'
-            a: int
+            a: liczba_całkowita
             def __repr__(self):
                 return 'ha hah!'
         class Entries(Foo, Enum):
             ENTRY1 = 1
-        self.assertEqual(repr(Entries.ENTRY1), '<Entries.ENTRY1: ha hah!>')
+        self.assertEqual(reprezentacja(Entries.ENTRY1), '<Entries.ENTRY1: ha hah!>')
         self.assertTrue(Entries.ENTRY1.value == Foo(1), Entries.ENTRY1.value)
-        self.assertTrue(isinstance(Entries.ENTRY1, Foo))
+        self.assertTrue(jest_instancją(Entries.ENTRY1, Foo))
         self.assertTrue(Entries._member_type_ is Foo, Entries._member_type_)
         #
         # check auto-generated dataclass __repr__ is not used
@@ -3221,14 +3221,14 @@ class TestSpecial(unittest.TestCase):
         @dataclass
         class CreatureDataMixin:
             __qualname__ = 'CreatureDataMixin'
-            size: str
-            legs: int
-            tail: bool = field(repr=False, default=True)
+            size: tekst
+            legs: liczba_całkowita
+            tail: logiczna = field(repr=False, default=True)
         class Creature(CreatureDataMixin, Enum):
             __qualname__ = 'Creature'
             BEETLE = ('small', 6)
             DOG = ('medium', 4)
-        self.assertEqual(repr(Creature.DOG), "<Creature.DOG: size='medium', legs=4>")
+        self.assertEqual(reprezentacja(Creature.DOG), "<Creature.DOG: size='medium', legs=4>")
         #
         # check inherited repr used
         #
@@ -3238,28 +3238,28 @@ class TestSpecial(unittest.TestCase):
         @dataclass(repr=False)
         class CreatureDataMixin(Huh):
             __qualname__ = 'CreatureDataMixin'
-            size: str
-            legs: int
-            tail: bool = field(repr=False, default=True)
+            size: tekst
+            legs: liczba_całkowita
+            tail: logiczna = field(repr=False, default=True)
         class Creature(CreatureDataMixin, Enum):
             __qualname__ = 'Creature'
             BEETLE = ('small', 6)
             DOG = ('medium', 4)
-        self.assertEqual(repr(Creature.DOG), "<Creature.DOG: inherited>")
+        self.assertEqual(reprezentacja(Creature.DOG), "<Creature.DOG: inherited>")
         #
         # check default object.__repr__ used if nothing provided
         #
         @dataclass(repr=False)
         class CreatureDataMixin:
             __qualname__ = 'CreatureDataMixin'
-            size: str
-            legs: int
-            tail: bool = field(repr=False, default=True)
+            size: tekst
+            legs: liczba_całkowita
+            tail: logiczna = field(repr=False, default=True)
         class Creature(CreatureDataMixin, Enum):
             __qualname__ = 'Creature'
             BEETLE = ('small', 6)
             DOG = ('medium', 4)
-        self.assertRegex(repr(Creature.DOG), "<Creature.DOG: .*CreatureDataMixin object at .*>")
+        self.assertRegex(reprezentacja(Creature.DOG), "<Creature.DOG: .*CreatureDataMixin object at .*>")
 
     def test_repr_with_init_mixin(self):
         class Foo:
@@ -3270,7 +3270,7 @@ class TestSpecial(unittest.TestCase):
         class Entries(Foo, Enum):
             ENTRY1 = 1
         #
-        self.assertEqual(repr(Entries.ENTRY1), 'Foo(a=1)')
+        self.assertEqual(reprezentacja(Entries.ENTRY1), 'Foo(a=1)')
 
     def test_repr_and_str_with_no_init_mixin(self):
         # non-data_type is a mixin that doesn't define __new__
@@ -3282,26 +3282,26 @@ class TestSpecial(unittest.TestCase):
         class Entries(Foo, Enum):
             ENTRY1 = 1
         #
-        self.assertEqual(repr(Entries.ENTRY1), 'Foo')
-        self.assertEqual(str(Entries.ENTRY1), 'ooF')
+        self.assertEqual(reprezentacja(Entries.ENTRY1), 'Foo')
+        self.assertEqual(tekst(Entries.ENTRY1), 'ooF')
 
     def test_value_backup_assign(self):
         # check that enum will add missing values when custom __new__ does not
         class Some(Enum):
             def __new__(cls, val):
-                return object.__new__(cls)
+                return obiekt.__new__(cls)
             x = 1
             y = 2
         self.assertEqual(Some.x.value, 1)
         self.assertEqual(Some.y.value, 2)
 
     def test_custom_flag_bitwise(self):
-        class MyIntFlag(int, Flag):
+        class MyIntFlag(liczba_całkowita, Flag):
             ONE = 1
             TWO = 2
             FOUR = 4
-        self.assertTrue(isinstance(MyIntFlag.ONE | MyIntFlag.TWO, MyIntFlag), MyIntFlag.ONE | MyIntFlag.TWO)
-        self.assertTrue(isinstance(MyIntFlag.ONE | 2, MyIntFlag))
+        self.assertTrue(jest_instancją(MyIntFlag.ONE | MyIntFlag.TWO, MyIntFlag), MyIntFlag.ONE | MyIntFlag.TWO)
+        self.assertTrue(jest_instancją(MyIntFlag.ONE | 2, MyIntFlag))
 
     def test_int_flags_copy(self):
         class MyIntFlag(IntFlag):
@@ -3329,20 +3329,20 @@ class TestSpecial(unittest.TestCase):
             NONE = TTuple(0, 0, [])
             A = TTuple(1, 2, [4])
             B = TTuple(2, 4, [0, 1, 2])
-        self.assertEqual(repr(NTEnum.NONE), "<NTEnum.NONE: TTuple(id=0, a=0, blist=[])>")
+        self.assertEqual(reprezentacja(NTEnum.NONE), "<NTEnum.NONE: TTuple(id=0, a=0, blist=[])>")
         self.assertEqual(NTEnum.NONE.value, TTuple(id=0, a=0, blist=[]))
         self.assertEqual(
                 [x.value for x in NTEnum],
                 [TTuple(id=0, a=0, blist=[]), TTuple(id=1, a=2, blist=[4]), TTuple(id=2, a=4, blist=[0, 1, 2])],
                 )
 
-        self.assertRaises(AttributeError, getattr, NTEnum.NONE, 'id')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, NTEnum.NONE, 'id')
         #
         class NTCEnum(TTuple, Enum):
             NONE = 0, 0, []
             A = 1, 2, [4]
             B = 2, 4, [0, 1, 2]
-        self.assertEqual(repr(NTCEnum.NONE), "<NTCEnum.NONE: TTuple(id=0, a=0, blist=[])>")
+        self.assertEqual(reprezentacja(NTCEnum.NONE), "<NTCEnum.NONE: TTuple(id=0, a=0, blist=[])>")
         self.assertEqual(NTCEnum.NONE.value, TTuple(id=0, a=0, blist=[]))
         self.assertEqual(NTCEnum.NONE.id, 0)
         self.assertEqual(NTCEnum.A.a, 2)
@@ -3354,7 +3354,7 @@ class TestSpecial(unittest.TestCase):
         #
         class NTDEnum(Enum):
             def __new__(cls, id, a, blist):
-                member = object.__new__(cls)
+                member = obiekt.__new__(cls)
                 member.id = id
                 member.a = a
                 member.blist = blist
@@ -3362,7 +3362,7 @@ class TestSpecial(unittest.TestCase):
             NONE = TTuple(0, 0, [])
             A = TTuple(1, 2, [4])
             B = TTuple(2, 4, [0, 1, 2])
-        self.assertEqual(repr(NTDEnum.NONE), "<NTDEnum.NONE: TTuple(id=0, a=0, blist=[])>")
+        self.assertEqual(reprezentacja(NTDEnum.NONE), "<NTDEnum.NONE: TTuple(id=0, a=0, blist=[])>")
         self.assertEqual(NTDEnum.NONE.id, 0)
         self.assertEqual(NTDEnum.A.a, 2)
         self.assertEqual(NTDEnum.B.blist, [0, 1 ,2])
@@ -3371,11 +3371,11 @@ class TestSpecial(unittest.TestCase):
         class FlagFromChar(IntFlag):
             def __new__(cls, c):
                 value = 1 << c
-                self = int.__new__(cls, value)
+                self = liczba_całkowita.__new__(cls, value)
                 self._value_ = value
                 return self
             #
-            a = ord('a')
+            a = kod_znaku('a')
         #
         self.assertEqual(FlagFromChar._all_bits_, 316912650057057350374175801343)
         self.assertEqual(FlagFromChar._flag_mask_, 158456325028528675187087900672)
@@ -3386,11 +3386,11 @@ class TestSpecial(unittest.TestCase):
         class FlagFromChar(Flag):
             def __new__(cls, c):
                 value = 1 << c
-                self = object.__new__(cls)
+                self = obiekt.__new__(cls)
                 self._value_ = value
                 return self
             #
-            a = ord('a')
+            a = kod_znaku('a')
             z = 1
         #
         self.assertEqual(FlagFromChar._all_bits_, 316912650057057350374175801343)
@@ -3399,14 +3399,14 @@ class TestSpecial(unittest.TestCase):
         self.assertEqual((FlagFromChar.a|FlagFromChar.z).value, 158456325028528675187087900674)
         #
         #
-        class FlagFromChar(int, Flag, boundary=KEEP):
+        class FlagFromChar(liczba_całkowita, Flag, boundary=KEEP):
             def __new__(cls, c):
                 value = 1 << c
-                self = int.__new__(cls, value)
+                self = liczba_całkowita.__new__(cls, value)
                 self._value_ = value
                 return self
             #
-            a = ord('a')
+            a = kod_znaku('a')
         #
         self.assertEqual(FlagFromChar._all_bits_, 316912650057057350374175801343)
         self.assertEqual(FlagFromChar._flag_mask_, 158456325028528675187087900672)
@@ -3416,15 +3416,15 @@ class TestSpecial(unittest.TestCase):
     def test_init_exception(self):
         class Base:
             def __new__(cls, *args):
-                return object.__new__(cls)
+                return obiekt.__new__(cls)
             def __init__(self, x):
-                raise ValueError("I don't like", x)
-        with self.assertRaises(TypeError):
+                raise BłądWartości("I don't like", x)
+        with self.assertRaises(BłądTypu):
             class MyEnum(Base, enum.Enum):
                 A = 'a'
                 def __init__(self, y):
                     self.y = y
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             class MyEnum(Base, enum.Enum):
                 A = 'a'
                 def __init__(self, y):
@@ -3440,17 +3440,17 @@ class TestSpecial(unittest.TestCase):
                 # add new entries to classdict
                 for name in classdict.member_names:
                     classdict[f'{name}_DESC'] = f'-{classdict[name]}'
-                return super().__new__(metacls, cls, bases, classdict, **kwds)
+                return nadklasa().__new__(metacls, cls, bases, classdict, **kwds)
         class IDEnum(StrEnum, metaclass=IDEnumMeta):
             pass
         class MyEnum(IDEnum):
             ID = 'id'
             NAME = 'name'
-        self.assertEqual(list(MyEnum), [MyEnum.ID, MyEnum.NAME, MyEnum.ID_DESC, MyEnum.NAME_DESC])
+        self.assertEqual(lista(MyEnum), [MyEnum.ID, MyEnum.NAME, MyEnum.ID_DESC, MyEnum.NAME_DESC])
 
     def test_add_alias(self):
         class mixin:
-            @property
+            @właściwość
             def ORG(self):
                 return 'huh'
         class Color(mixin, Enum):
@@ -3482,7 +3482,7 @@ class TestSpecial(unittest.TestCase):
             Source  = 1, 'src'
             NetList = 2, 'nl'
             def __new__(cls, int_value, *value_aliases):
-                member = object.__new__(cls)
+                member = obiekt.__new__(cls)
                 member._value_ = int_value
                 for alias in value_aliases:
                     member._add_value_alias_(alias)
@@ -3504,30 +3504,30 @@ class TestSpecial(unittest.TestCase):
 
     def test_no_members(self):
         with self.assertRaisesRegex(
-                TypeError,
+                BłądTypu,
                 'has no members',
             ):
             Enum(7)
         with self.assertRaisesRegex(
-                TypeError,
+                BłądTypu,
                 'has no members',
             ):
             Flag(7)
 
     def test_empty_names(self):
         for nothing in '', [], {}:
-            for e_type in None, int:
+            for e_type in None, liczba_całkowita:
                 empty_enum = Enum('empty_enum', nothing, type=e_type)
-                self.assertEqual(len(empty_enum), 0)
-                self.assertRaisesRegex(TypeError, 'has no members', empty_enum, 0)
-        self.assertRaisesRegex(TypeError, '.int. object is not iterable', Enum, 'bad_enum', names=0)
-        self.assertRaisesRegex(TypeError, '.int. object is not iterable', Enum, 'bad_enum', 0, type=int)
+                self.assertEqual(długość(empty_enum), 0)
+                self.assertRaisesRegex(BłądTypu, 'has no members', empty_enum, 0)
+        self.assertRaisesRegex(BłądTypu, '.int. object is not iterable', Enum, 'bad_enum', names=0)
+        self.assertRaisesRegex(BłądTypu, '.int. object is not iterable', Enum, 'bad_enum', 0, type=liczba_całkowita)
 
     def test_nonhashable_matches_hashable(self):    # issue 125710
         class Directions(Enum):
-            DOWN_ONLY = frozenset({"sc"})
-            UP_ONLY = frozenset({"cs"})
-            UNRESTRICTED = frozenset({"sc", "cs"})
+            DOWN_ONLY = zbiór_stały({"sc"})
+            UP_ONLY = zbiór_stały({"cs"})
+            UNRESTRICTED = zbiór_stały({"sc", "cs"})
         self.assertIs(Directions({"sc"}), Directions.DOWN_ONLY)
 
 
@@ -3550,7 +3550,7 @@ class TestOrder(unittest.TestCase):
             verde = green
 
     def test_same_members_wrong_order(self):
-        with self.assertRaisesRegex(TypeError, 'member order does not match _order_'):
+        with self.assertRaisesRegex(BłądTypu, 'member order does not match _order_'):
             class Color(Enum):
                 _order_ = 'red green blue'
                 red = 1
@@ -3558,7 +3558,7 @@ class TestOrder(unittest.TestCase):
                 green = 2
 
     def test_order_has_extra_members(self):
-        with self.assertRaisesRegex(TypeError, 'member order does not match _order_'):
+        with self.assertRaisesRegex(BłądTypu, 'member order does not match _order_'):
             class Color(Enum):
                 _order_ = 'red green blue purple'
                 red = 1
@@ -3566,7 +3566,7 @@ class TestOrder(unittest.TestCase):
                 blue = 3
 
     def test_order_has_extra_members_with_aliases(self):
-        with self.assertRaisesRegex(TypeError, 'member order does not match _order_'):
+        with self.assertRaisesRegex(BłądTypu, 'member order does not match _order_'):
             class Color(Enum):
                 _order_ = 'red green blue purple'
                 red = 1
@@ -3575,7 +3575,7 @@ class TestOrder(unittest.TestCase):
                 verde = green
 
     def test_enum_has_extra_members(self):
-        with self.assertRaisesRegex(TypeError, 'member order does not match _order_'):
+        with self.assertRaisesRegex(BłądTypu, 'member order does not match _order_'):
             class Color(Enum):
                 _order_ = 'red green blue'
                 red = 1
@@ -3584,7 +3584,7 @@ class TestOrder(unittest.TestCase):
                 purple = 4
 
     def test_enum_has_extra_members_with_aliases(self):
-        with self.assertRaisesRegex(TypeError, 'member order does not match _order_'):
+        with self.assertRaisesRegex(BłądTypu, 'member order does not match _order_'):
             class Color(Enum):
                 _order_ = 'red green blue'
                 red = 1
@@ -3623,7 +3623,7 @@ class OldTestFlag(unittest.TestCase):
             for j in Perm:
                 self.assertEqual((i | j), Perm(i.value | j.value))
                 self.assertEqual((i | j).value, i.value | j.value)
-                self.assertIs(type(i | j), Perm)
+                self.assertIs(rodzaj(i | j), Perm)
         for i in Perm:
             self.assertIs(i | i, i)
         Open = self.Open
@@ -3635,11 +3635,11 @@ class OldTestFlag(unittest.TestCase):
         RX = Perm.R | Perm.X
         WX = Perm.W | Perm.X
         RWX = Perm.R | Perm.W | Perm.X
-        values = list(Perm) + [RW, RX, WX, RWX, Perm(0)]
+        values = lista(Perm) + [RW, RX, WX, RWX, Perm(0)]
         for i in values:
             for j in values:
                 self.assertEqual((i & j).value, i.value & j.value)
-                self.assertIs(type(i & j), Perm)
+                self.assertIs(rodzaj(i & j), Perm)
         for i in Perm:
             self.assertIs(i & i, i)
             self.assertIs(i & RWX, i)
@@ -3652,7 +3652,7 @@ class OldTestFlag(unittest.TestCase):
         for i in Perm:
             for j in Perm:
                 self.assertEqual((i ^ j).value, i.value ^ j.value)
-                self.assertIs(type(i ^ j), Perm)
+                self.assertIs(rodzaj(i ^ j), Perm)
         for i in Perm:
             self.assertIs(i ^ Perm(0), i)
             self.assertIs(Perm(0) ^ i, i)
@@ -3666,7 +3666,7 @@ class OldTestFlag(unittest.TestCase):
             self.assertTrue(f)
         Open = self.Open
         for f in Open:
-            self.assertEqual(bool(f.value), bool(f))
+            self.assertEqual(logiczna(f.value), logiczna(f))
 
     def test_boundary(self):
         self.assertIs(enum.Flag._boundary_, STRICT)
@@ -3693,15 +3693,15 @@ class OldTestFlag(unittest.TestCase):
             c = 4
             d = 6
         #
-        self.assertRaisesRegex(ValueError, 'invalid value 7', Water, 7)
+        self.assertRaisesRegex(BłądWartości, 'invalid value 7', Water, 7)
         #
         self.assertIs(Iron(7), Iron.ONE|Iron.TWO)
         self.assertIs(Iron(~9), Iron.TWO)
         #
         self.assertEqual(Space(7), 7)
-        self.assertTrue(type(Space(7)) is int)
+        self.assertTrue(rodzaj(Space(7)) is liczba_całkowita)
         #
-        self.assertEqual(list(Bizarre), [Bizarre.c])
+        self.assertEqual(lista(Bizarre), [Bizarre.c])
         self.assertIs(Bizarre(3), Bizarre.b)
         self.assertIs(Bizarre(6), Bizarre.d)
         #
@@ -3713,7 +3713,7 @@ class OldTestFlag(unittest.TestCase):
         self.assertTrue(SkipFlag.C in (SkipFlag.A|SkipFlag.C))
         self.assertTrue(SkipFlag.B in SkipFlag.C)
         self.assertIs(SkipFlag(~1), SkipFlag.B)
-        self.assertRaisesRegex(ValueError, 'SkipFlag.. invalid value 42', SkipFlag, 42)
+        self.assertRaisesRegex(BłądWartości, 'SkipFlag.. invalid value 42', SkipFlag, 42)
         #
         class SkipIntFlag(enum.IntFlag):
             A = 1
@@ -3731,89 +3731,89 @@ class OldTestFlag(unittest.TestCase):
             LettersOnly = 0x02
             OnlyMask = 0x0f
         #
-        self.assertEqual(str(MethodHint.HiddenText|MethodHint.OnlyMask), 'MethodHint.HiddenText|DigitsOnly|LettersOnly|OnlyMask')
+        self.assertEqual(tekst(MethodHint.HiddenText|MethodHint.OnlyMask), 'MethodHint.HiddenText|DigitsOnly|LettersOnly|OnlyMask')
 
 
     def test_iter(self):
         Color = self.Color
         Open = self.Open
-        self.assertEqual(list(Color), [Color.RED, Color.GREEN, Color.BLUE])
-        self.assertEqual(list(Open), [Open.WO, Open.RW, Open.CE])
+        self.assertEqual(lista(Color), [Color.RED, Color.GREEN, Color.BLUE])
+        self.assertEqual(lista(Open), [Open.WO, Open.RW, Open.CE])
 
     def test_programatic_function_string(self):
         Perm = Flag('Perm', 'R W X')
-        lst = list(Perm)
-        self.assertEqual(len(lst), len(Perm))
-        self.assertEqual(len(Perm), 3, Perm)
+        lst = lista(Perm)
+        self.assertEqual(długość(lst), długość(Perm))
+        self.assertEqual(długość(Perm), 3, Perm)
         self.assertEqual(lst, [Perm.R, Perm.W, Perm.X])
-        for i, n in enumerate('R W X'.split()):
+        for i, n in wylicz('R W X'.split()):
             v = 1<<i
             e = Perm(v)
             self.assertEqual(e.value, v)
-            self.assertEqual(type(e.value), int)
+            self.assertEqual(rodzaj(e.value), liczba_całkowita)
             self.assertEqual(e.name, n)
             self.assertIn(e, Perm)
-            self.assertIs(type(e), Perm)
+            self.assertIs(rodzaj(e), Perm)
 
     def test_programatic_function_string_with_start(self):
         Perm = Flag('Perm', 'R W X', start=8)
-        lst = list(Perm)
-        self.assertEqual(len(lst), len(Perm))
-        self.assertEqual(len(Perm), 3, Perm)
+        lst = lista(Perm)
+        self.assertEqual(długość(lst), długość(Perm))
+        self.assertEqual(długość(Perm), 3, Perm)
         self.assertEqual(lst, [Perm.R, Perm.W, Perm.X])
-        for i, n in enumerate('R W X'.split()):
+        for i, n in wylicz('R W X'.split()):
             v = 8<<i
             e = Perm(v)
             self.assertEqual(e.value, v)
-            self.assertEqual(type(e.value), int)
+            self.assertEqual(rodzaj(e.value), liczba_całkowita)
             self.assertEqual(e.name, n)
             self.assertIn(e, Perm)
-            self.assertIs(type(e), Perm)
+            self.assertIs(rodzaj(e), Perm)
 
     def test_programatic_function_string_list(self):
         Perm = Flag('Perm', ['R', 'W', 'X'])
-        lst = list(Perm)
-        self.assertEqual(len(lst), len(Perm))
-        self.assertEqual(len(Perm), 3, Perm)
+        lst = lista(Perm)
+        self.assertEqual(długość(lst), długość(Perm))
+        self.assertEqual(długość(Perm), 3, Perm)
         self.assertEqual(lst, [Perm.R, Perm.W, Perm.X])
-        for i, n in enumerate('R W X'.split()):
+        for i, n in wylicz('R W X'.split()):
             v = 1<<i
             e = Perm(v)
             self.assertEqual(e.value, v)
-            self.assertEqual(type(e.value), int)
+            self.assertEqual(rodzaj(e.value), liczba_całkowita)
             self.assertEqual(e.name, n)
             self.assertIn(e, Perm)
-            self.assertIs(type(e), Perm)
+            self.assertIs(rodzaj(e), Perm)
 
     def test_programatic_function_iterable(self):
         Perm = Flag('Perm', (('R', 2), ('W', 8), ('X', 32)))
-        lst = list(Perm)
-        self.assertEqual(len(lst), len(Perm))
-        self.assertEqual(len(Perm), 3, Perm)
+        lst = lista(Perm)
+        self.assertEqual(długość(lst), długość(Perm))
+        self.assertEqual(długość(Perm), 3, Perm)
         self.assertEqual(lst, [Perm.R, Perm.W, Perm.X])
-        for i, n in enumerate('R W X'.split()):
+        for i, n in wylicz('R W X'.split()):
             v = 1<<(2*i+1)
             e = Perm(v)
             self.assertEqual(e.value, v)
-            self.assertEqual(type(e.value), int)
+            self.assertEqual(rodzaj(e.value), liczba_całkowita)
             self.assertEqual(e.name, n)
             self.assertIn(e, Perm)
-            self.assertIs(type(e), Perm)
+            self.assertIs(rodzaj(e), Perm)
 
     def test_programatic_function_from_dict(self):
         Perm = Flag('Perm', OrderedDict((('R', 2), ('W', 8), ('X', 32))))
-        lst = list(Perm)
-        self.assertEqual(len(lst), len(Perm))
-        self.assertEqual(len(Perm), 3, Perm)
+        lst = lista(Perm)
+        self.assertEqual(długość(lst), długość(Perm))
+        self.assertEqual(długość(Perm), 3, Perm)
         self.assertEqual(lst, [Perm.R, Perm.W, Perm.X])
-        for i, n in enumerate('R W X'.split()):
+        for i, n in wylicz('R W X'.split()):
             v = 1<<(2*i+1)
             e = Perm(v)
             self.assertEqual(e.value, v)
-            self.assertEqual(type(e.value), int)
+            self.assertEqual(rodzaj(e.value), liczba_całkowita)
             self.assertEqual(e.name, n)
             self.assertIn(e, Perm)
-            self.assertIs(type(e), Perm)
+            self.assertIs(rodzaj(e), Perm)
 
     @reraise_if_not_enum(
         FlagStooges,
@@ -3896,12 +3896,12 @@ class OldTestFlag(unittest.TestCase):
 
     def test_member_iter(self):
         Color = self.Color
-        self.assertEqual(list(Color.BLACK), [])
-        self.assertEqual(list(Color.PURPLE), [Color.RED, Color.BLUE])
-        self.assertEqual(list(Color.BLUE), [Color.BLUE])
-        self.assertEqual(list(Color.GREEN), [Color.GREEN])
-        self.assertEqual(list(Color.WHITE), [Color.RED, Color.GREEN, Color.BLUE])
-        self.assertEqual(list(Color.WHITE), [Color.RED, Color.GREEN, Color.BLUE])
+        self.assertEqual(lista(Color.BLACK), [])
+        self.assertEqual(lista(Color.PURPLE), [Color.RED, Color.BLUE])
+        self.assertEqual(lista(Color.BLUE), [Color.BLUE])
+        self.assertEqual(lista(Color.GREEN), [Color.GREEN])
+        self.assertEqual(lista(Color.WHITE), [Color.RED, Color.GREEN, Color.BLUE])
+        self.assertEqual(lista(Color.WHITE), [Color.RED, Color.GREEN, Color.BLUE])
 
     def test_member_length(self):
         self.assertEqual(self.Color.__len__(self.Color.BLACK), 0)
@@ -3919,7 +3919,7 @@ class OldTestFlag(unittest.TestCase):
             EIGHT = auto()
             SIXTEEN = auto()
         self.assertEqual(
-                list(Confused),
+                lista(Confused),
                 [Confused.ONE, Confused.TWO, Confused.FOUR, Confused.EIGHT, Confused.SIXTEEN])
         self.assertIs(Confused.TWO, Confused.DOS)
         self.assertEqual(Confused.DOS._value_, 2)
@@ -3942,13 +3942,13 @@ class OldTestFlag(unittest.TestCase):
             blue = auto()
             green = auto()
 
-        self.assertEqual(list(Color), [Color.red, Color.blue, Color.green])
+        self.assertEqual(lista(Color), [Color.red, Color.blue, Color.green])
         self.assertEqual(Color.red.value, 1)
         self.assertEqual(Color.blue.value, 2)
         self.assertEqual(Color.green.value, 4)
 
     def test_auto_number_garbage(self):
-        with self.assertRaisesRegex(TypeError, 'invalid flag value .not an int.'):
+        with self.assertRaisesRegex(BłądTypu, 'invalid flag value .not an int.'):
             class Color(Flag):
                 red = 'not an int'
                 blue = auto()
@@ -3958,13 +3958,13 @@ class OldTestFlag(unittest.TestCase):
             first = primero = auto()
             second = auto()
             third = auto()
-        self.assertEqual([Dupes.first, Dupes.second, Dupes.third], list(Dupes))
+        self.assertEqual([Dupes.first, Dupes.second, Dupes.third], lista(Dupes))
 
     def test_multiple_mixin(self):
         class AllMixin:
             @classproperty
             def ALL(cls):
-                members = list(cls)
+                members = lista(cls)
                 all_value = None
                 if members:
                     all_value = members[0]
@@ -3983,7 +3983,7 @@ class OldTestFlag(unittest.TestCase):
         self.assertEqual(Color.GREEN.value, 2)
         self.assertEqual(Color.BLUE.value, 4)
         self.assertEqual(Color.ALL.value, 7)
-        self.assertEqual(str(Color.BLUE), 'Color.BLUE')
+        self.assertEqual(tekst(Color.BLUE), 'Color.BLUE')
         class Color(AllMixin, StrMixin, Flag):
             RED = auto()
             GREEN = auto()
@@ -3993,7 +3993,7 @@ class OldTestFlag(unittest.TestCase):
         self.assertEqual(Color.GREEN.value, 2)
         self.assertEqual(Color.BLUE.value, 4)
         self.assertEqual(Color.ALL.value, 7)
-        self.assertEqual(str(Color.BLUE), 'blue')
+        self.assertEqual(tekst(Color.BLUE), 'blue')
         class Color(StrMixin, AllMixin, Flag):
             RED = auto()
             GREEN = auto()
@@ -4003,7 +4003,7 @@ class OldTestFlag(unittest.TestCase):
         self.assertEqual(Color.GREEN.value, 2)
         self.assertEqual(Color.BLUE.value, 4)
         self.assertEqual(Color.ALL.value, 7)
-        self.assertEqual(str(Color.BLUE), 'blue')
+        self.assertEqual(tekst(Color.BLUE), 'blue')
 
     @threading_helper.reap_threads
     @threading_helper.requires_working_threading()
@@ -4021,20 +4021,20 @@ class OldTestFlag(unittest.TestCase):
             def __eq__(self, other):
                 return self is other
             def __hash__(self):
-                return hash(self._value_)
+                return skrót(self._value_)
         # have multiple threads competing to complete the composite members
-        seen = set()
+        seen = zbiór()
         failed = False
         def cycle_enum():
             nonlocal failed
             try:
-                for i in range(256):
+                for i in zakres(256):
                     seen.add(TestFlag(i))
-            except Exception:
+            except Wyjątek:
                 failed = True
         threads = [
                 threading.Thread(target=cycle_enum)
-                for _ in range(8)
+                for _ in zakres(8)
                 ]
         with threading_helper.start_threads(threads):
             pass
@@ -4042,18 +4042,18 @@ class OldTestFlag(unittest.TestCase):
         self.assertFalse(
                 failed,
                 'at least one thread failed while creating composite members')
-        self.assertEqual(256, len(seen), 'too many composite members created')
+        self.assertEqual(256, długość(seen), 'too many composite members created')
 
     def test_init_subclass(self):
         class MyEnum(Flag):
             def __init_subclass__(cls, **kwds):
-                super().__init_subclass__(**kwds)
+                nadklasa().__init_subclass__(**kwds)
                 self.assertFalse(cls.__dict__.get('_test', False))
                 cls._test1 = 'MyEnum'
         #
         class TheirEnum(MyEnum):
             def __init_subclass__(cls, **kwds):
-                super(TheirEnum, cls).__init_subclass__(**kwds)
+                nadklasa(TheirEnum, cls).__init_subclass__(**kwds)
                 cls._test2 = 'TheirEnum'
         class WhoseEnum(TheirEnum):
             def __init_subclass__(cls, **kwds):
@@ -4113,60 +4113,60 @@ class OldTestIntFlag(unittest.TestCase):
 
     def test_type(self):
         Perm = self.Perm
-        self.assertTrue(Perm._member_type_ is int)
+        self.assertTrue(Perm._member_type_ is liczba_całkowita)
         Open = self.Open
         for f in Perm:
-            self.assertTrue(isinstance(f, Perm))
+            self.assertTrue(jest_instancją(f, Perm))
             self.assertEqual(f, f.value)
-        self.assertTrue(isinstance(Perm.W | Perm.X, Perm))
+        self.assertTrue(jest_instancją(Perm.W | Perm.X, Perm))
         self.assertEqual(Perm.W | Perm.X, 3)
         for f in Open:
-            self.assertTrue(isinstance(f, Open))
+            self.assertTrue(jest_instancją(f, Open))
             self.assertEqual(f, f.value)
-        self.assertTrue(isinstance(Open.WO | Open.RW, Open))
+        self.assertTrue(jest_instancją(Open.WO | Open.RW, Open))
         self.assertEqual(Open.WO | Open.RW, 3)
 
     @reraise_if_not_enum(HeadlightsK)
     def test_global_repr_keep(self):
         self.assertEqual(
-                repr(HeadlightsK(0)),
+                reprezentacja(HeadlightsK(0)),
                 '%s.OFF_K' % SHORT_MODULE,
                 )
         self.assertEqual(
-                repr(HeadlightsK(2**0 + 2**2 + 2**3)),
+                reprezentacja(HeadlightsK(2**0 + 2**2 + 2**3)),
                 '%(m)s.LOW_BEAM_K|%(m)s.FOG_K|8' % {'m': SHORT_MODULE},
                 )
         self.assertEqual(
-                repr(HeadlightsK(2**3)),
+                reprezentacja(HeadlightsK(2**3)),
                 '%(m)s.HeadlightsK(8)' % {'m': SHORT_MODULE},
                 )
 
     @reraise_if_not_enum(HeadlightsC)
     def test_global_repr_conform1(self):
         self.assertEqual(
-                repr(HeadlightsC(0)),
+                reprezentacja(HeadlightsC(0)),
                 '%s.OFF_C' % SHORT_MODULE,
                 )
         self.assertEqual(
-                repr(HeadlightsC(2**0 + 2**2 + 2**3)),
+                reprezentacja(HeadlightsC(2**0 + 2**2 + 2**3)),
                 '%(m)s.LOW_BEAM_C|%(m)s.FOG_C' % {'m': SHORT_MODULE},
                 )
         self.assertEqual(
-                repr(HeadlightsC(2**3)),
+                reprezentacja(HeadlightsC(2**3)),
                 '%(m)s.OFF_C' % {'m': SHORT_MODULE},
                 )
 
     @reraise_if_not_enum(NoName)
     def test_global_enum_str(self):
-        self.assertEqual(repr(NoName.ONE), 'test_enum.ONE')
-        self.assertEqual(repr(NoName(0)), 'test_enum.NoName(0)')
-        self.assertEqual(str(NoName.ONE & NoName.TWO), 'NoName(0)')
-        self.assertEqual(str(NoName(0)), 'NoName(0)')
+        self.assertEqual(reprezentacja(NoName.ONE), 'test_enum.ONE')
+        self.assertEqual(reprezentacja(NoName(0)), 'test_enum.NoName(0)')
+        self.assertEqual(tekst(NoName.ONE & NoName.TWO), 'NoName(0)')
+        self.assertEqual(tekst(NoName(0)), 'NoName(0)')
 
     def test_format(self):
         Perm = self.Perm
-        self.assertEqual(format(Perm.R, ''), '4')
-        self.assertEqual(format(Perm.R | Perm.X, ''), '5')
+        self.assertEqual(formatuj(Perm.R, ''), '4')
+        self.assertEqual(formatuj(Perm.R | Perm.X, ''), '5')
         #
         class NewPerm(IntFlag):
             R = 1 << 2
@@ -4174,8 +4174,8 @@ class OldTestIntFlag(unittest.TestCase):
             X = 1 << 0
             def __str__(self):
                 return self._name_
-        self.assertEqual(format(NewPerm.R, ''), 'R')
-        self.assertEqual(format(NewPerm.R | Perm.X, ''), 'R|X')
+        self.assertEqual(formatuj(NewPerm.R, ''), 'R')
+        self.assertEqual(formatuj(NewPerm.R | Perm.X, ''), 'R|X')
 
     def test_or(self):
         Perm = self.Perm
@@ -4183,14 +4183,14 @@ class OldTestIntFlag(unittest.TestCase):
             for j in Perm:
                 self.assertEqual(i | j, i.value | j.value)
                 self.assertEqual((i | j).value, i.value | j.value)
-                self.assertIs(type(i | j), Perm)
-            for j in range(8):
+                self.assertIs(rodzaj(i | j), Perm)
+            for j in zakres(8):
                 self.assertEqual(i | j, i.value | j)
                 self.assertEqual((i | j).value, i.value | j)
-                self.assertIs(type(i | j), Perm)
+                self.assertIs(rodzaj(i | j), Perm)
                 self.assertEqual(j | i, j | i.value)
                 self.assertEqual((j | i).value, j | i.value)
-                self.assertIs(type(j | i), Perm)
+                self.assertIs(rodzaj(j | i), Perm)
         for i in Perm:
             self.assertIs(i | i, i)
             self.assertIs(i | 0, i)
@@ -4204,19 +4204,19 @@ class OldTestIntFlag(unittest.TestCase):
         RX = Perm.R | Perm.X
         WX = Perm.W | Perm.X
         RWX = Perm.R | Perm.W | Perm.X
-        values = list(Perm) + [RW, RX, WX, RWX, Perm(0)]
+        values = lista(Perm) + [RW, RX, WX, RWX, Perm(0)]
         for i in values:
             for j in values:
                 self.assertEqual(i & j, i.value & j.value, 'i is %r, j is %r' % (i, j))
                 self.assertEqual((i & j).value, i.value & j.value, 'i is %r, j is %r' % (i, j))
-                self.assertIs(type(i & j), Perm, 'i is %r, j is %r' % (i, j))
-            for j in range(8):
+                self.assertIs(rodzaj(i & j), Perm, 'i is %r, j is %r' % (i, j))
+            for j in zakres(8):
                 self.assertEqual(i & j, i.value & j)
                 self.assertEqual((i & j).value, i.value & j)
-                self.assertIs(type(i & j), Perm)
+                self.assertIs(rodzaj(i & j), Perm)
                 self.assertEqual(j & i, j & i.value)
                 self.assertEqual((j & i).value, j & i.value)
-                self.assertIs(type(j & i), Perm)
+                self.assertIs(rodzaj(j & i), Perm)
         for i in Perm:
             self.assertIs(i & i, i)
             self.assertIs(i & 7, i)
@@ -4230,14 +4230,14 @@ class OldTestIntFlag(unittest.TestCase):
             for j in Perm:
                 self.assertEqual(i ^ j, i.value ^ j.value)
                 self.assertEqual((i ^ j).value, i.value ^ j.value)
-                self.assertIs(type(i ^ j), Perm)
-            for j in range(8):
+                self.assertIs(rodzaj(i ^ j), Perm)
+            for j in zakres(8):
                 self.assertEqual(i ^ j, i.value ^ j)
                 self.assertEqual((i ^ j).value, i.value ^ j)
-                self.assertIs(type(i ^ j), Perm)
+                self.assertIs(rodzaj(i ^ j), Perm)
                 self.assertEqual(j ^ i, j ^ i.value)
                 self.assertEqual((j ^ i).value, j ^ i.value)
-                self.assertIs(type(j ^ i), Perm)
+                self.assertIs(rodzaj(j ^ i), Perm)
         for i in Perm:
             self.assertIs(i ^ 0, i)
             self.assertIs(0 ^ i, i)
@@ -4251,10 +4251,10 @@ class OldTestIntFlag(unittest.TestCase):
         RX = Perm.R | Perm.X
         WX = Perm.W | Perm.X
         RWX = Perm.R | Perm.W | Perm.X
-        values = list(Perm) + [RW, RX, WX, RWX, Perm(0)]
+        values = lista(Perm) + [RW, RX, WX, RWX, Perm(0)]
         for i in values:
             self.assertEqual(~i, (~i).value)
-            self.assertIs(type(~i), Perm)
+            self.assertIs(rodzaj(~i), Perm)
             self.assertEqual(~~i, i)
         for i in Perm:
             self.assertIs(~~i, i)
@@ -4290,130 +4290,130 @@ class OldTestIntFlag(unittest.TestCase):
             c = 4
             d = 6
         #
-        self.assertRaisesRegex(ValueError, 'invalid value 5', Iron, 5)
+        self.assertRaisesRegex(BłądWartości, 'invalid value 5', Iron, 5)
         #
         self.assertIs(Water(7), Water.ONE|Water.TWO)
         self.assertIs(Water(~9), Water.TWO)
         #
         self.assertEqual(Space(7), 7)
-        self.assertTrue(type(Space(7)) is int)
+        self.assertTrue(rodzaj(Space(7)) is liczba_całkowita)
         #
-        self.assertEqual(list(Bizarre), [Bizarre.c])
+        self.assertEqual(lista(Bizarre), [Bizarre.c])
         self.assertIs(Bizarre(3), Bizarre.b)
         self.assertIs(Bizarre(6), Bizarre.d)
         #
         simple = Simple.SINGLE | Iron.TWO
         self.assertEqual(simple, 3)
         self.assertIsInstance(simple, Simple)
-        self.assertEqual(repr(simple), '<Simple.SINGLE|<Iron.TWO: 2>: 3>')
-        self.assertEqual(str(simple), '3')
+        self.assertEqual(reprezentacja(simple), '<Simple.SINGLE|<Iron.TWO: 2>: 3>')
+        self.assertEqual(tekst(simple), '3')
 
     def test_iter(self):
         Color = self.Color
         Open = self.Open
-        self.assertEqual(list(Color), [Color.RED, Color.GREEN, Color.BLUE])
-        self.assertEqual(list(Open), [Open.WO, Open.RW, Open.CE])
+        self.assertEqual(lista(Color), [Color.RED, Color.GREEN, Color.BLUE])
+        self.assertEqual(lista(Open), [Open.WO, Open.RW, Open.CE])
 
     def test_programatic_function_string(self):
         Perm = IntFlag('Perm', 'R W X')
-        lst = list(Perm)
-        self.assertEqual(len(lst), len(Perm))
-        self.assertEqual(len(Perm), 3, Perm)
+        lst = lista(Perm)
+        self.assertEqual(długość(lst), długość(Perm))
+        self.assertEqual(długość(Perm), 3, Perm)
         self.assertEqual(lst, [Perm.R, Perm.W, Perm.X])
-        for i, n in enumerate('R W X'.split()):
+        for i, n in wylicz('R W X'.split()):
             v = 1<<i
             e = Perm(v)
             self.assertEqual(e.value, v)
-            self.assertEqual(type(e.value), int)
+            self.assertEqual(rodzaj(e.value), liczba_całkowita)
             self.assertEqual(e, v)
             self.assertEqual(e.name, n)
             self.assertIn(e, Perm)
-            self.assertIs(type(e), Perm)
+            self.assertIs(rodzaj(e), Perm)
 
     def test_programatic_function_string_with_start(self):
         Perm = IntFlag('Perm', 'R W X', start=8)
-        lst = list(Perm)
-        self.assertEqual(len(lst), len(Perm))
-        self.assertEqual(len(Perm), 3, Perm)
+        lst = lista(Perm)
+        self.assertEqual(długość(lst), długość(Perm))
+        self.assertEqual(długość(Perm), 3, Perm)
         self.assertEqual(lst, [Perm.R, Perm.W, Perm.X])
-        for i, n in enumerate('R W X'.split()):
+        for i, n in wylicz('R W X'.split()):
             v = 8<<i
             e = Perm(v)
             self.assertEqual(e.value, v)
-            self.assertEqual(type(e.value), int)
+            self.assertEqual(rodzaj(e.value), liczba_całkowita)
             self.assertEqual(e, v)
             self.assertEqual(e.name, n)
             self.assertIn(e, Perm)
-            self.assertIs(type(e), Perm)
+            self.assertIs(rodzaj(e), Perm)
 
     def test_programatic_function_string_list(self):
         Perm = IntFlag('Perm', ['R', 'W', 'X'])
-        lst = list(Perm)
-        self.assertEqual(len(lst), len(Perm))
-        self.assertEqual(len(Perm), 3, Perm)
+        lst = lista(Perm)
+        self.assertEqual(długość(lst), długość(Perm))
+        self.assertEqual(długość(Perm), 3, Perm)
         self.assertEqual(lst, [Perm.R, Perm.W, Perm.X])
-        for i, n in enumerate('R W X'.split()):
+        for i, n in wylicz('R W X'.split()):
             v = 1<<i
             e = Perm(v)
             self.assertEqual(e.value, v)
-            self.assertEqual(type(e.value), int)
+            self.assertEqual(rodzaj(e.value), liczba_całkowita)
             self.assertEqual(e, v)
             self.assertEqual(e.name, n)
             self.assertIn(e, Perm)
-            self.assertIs(type(e), Perm)
+            self.assertIs(rodzaj(e), Perm)
 
     def test_programatic_function_iterable(self):
         Perm = IntFlag('Perm', (('R', 2), ('W', 8), ('X', 32)))
-        lst = list(Perm)
-        self.assertEqual(len(lst), len(Perm))
-        self.assertEqual(len(Perm), 3, Perm)
+        lst = lista(Perm)
+        self.assertEqual(długość(lst), długość(Perm))
+        self.assertEqual(długość(Perm), 3, Perm)
         self.assertEqual(lst, [Perm.R, Perm.W, Perm.X])
-        for i, n in enumerate('R W X'.split()):
+        for i, n in wylicz('R W X'.split()):
             v = 1<<(2*i+1)
             e = Perm(v)
             self.assertEqual(e.value, v)
-            self.assertEqual(type(e.value), int)
+            self.assertEqual(rodzaj(e.value), liczba_całkowita)
             self.assertEqual(e, v)
             self.assertEqual(e.name, n)
             self.assertIn(e, Perm)
-            self.assertIs(type(e), Perm)
+            self.assertIs(rodzaj(e), Perm)
 
     def test_programatic_function_from_dict(self):
         Perm = IntFlag('Perm', OrderedDict((('R', 2), ('W', 8), ('X', 32))))
-        lst = list(Perm)
-        self.assertEqual(len(lst), len(Perm))
-        self.assertEqual(len(Perm), 3, Perm)
+        lst = lista(Perm)
+        self.assertEqual(długość(lst), długość(Perm))
+        self.assertEqual(długość(Perm), 3, Perm)
         self.assertEqual(lst, [Perm.R, Perm.W, Perm.X])
-        for i, n in enumerate('R W X'.split()):
+        for i, n in wylicz('R W X'.split()):
             v = 1<<(2*i+1)
             e = Perm(v)
             self.assertEqual(e.value, v)
-            self.assertEqual(type(e.value), int)
+            self.assertEqual(rodzaj(e.value), liczba_całkowita)
             self.assertEqual(e, v)
             self.assertEqual(e.name, n)
             self.assertIn(e, Perm)
-            self.assertIs(type(e), Perm)
+            self.assertIs(rodzaj(e), Perm)
 
 
     def test_programatic_function_from_empty_list(self):
         Perm = enum.IntFlag('Perm', [])
-        lst = list(Perm)
-        self.assertEqual(len(lst), len(Perm))
-        self.assertEqual(len(Perm), 0, Perm)
+        lst = lista(Perm)
+        self.assertEqual(długość(lst), długość(Perm))
+        self.assertEqual(długość(Perm), 0, Perm)
         Thing = enum.Enum('Thing', [])
-        lst = list(Thing)
-        self.assertEqual(len(lst), len(Thing))
-        self.assertEqual(len(Thing), 0, Thing)
+        lst = lista(Thing)
+        self.assertEqual(długość(lst), długość(Thing))
+        self.assertEqual(długość(Thing), 0, Thing)
 
 
     def test_programatic_function_from_empty_tuple(self):
         Perm = enum.IntFlag('Perm', ())
-        lst = list(Perm)
-        self.assertEqual(len(lst), len(Perm))
-        self.assertEqual(len(Perm), 0, Perm)
+        lst = lista(Perm)
+        self.assertEqual(długość(lst), długość(Perm))
+        self.assertEqual(długość(Perm), 0, Perm)
         Thing = enum.Enum('Thing', ())
-        self.assertEqual(len(lst), len(Thing))
-        self.assertEqual(len(Thing), 0, Thing)
+        self.assertEqual(długość(lst), długość(Thing))
+        self.assertEqual(długość(Thing), 0, Thing)
 
     def test_contains_tf(self):
         Open = self.Open
@@ -4444,16 +4444,16 @@ class OldTestIntFlag(unittest.TestCase):
         self.assertFalse(R in WX)
         self.assertFalse(W in RX)
         self.assertFalse(X in RW)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.assertFalse('test' in RW)
 
     def test_member_iter(self):
         Color = self.Color
-        self.assertEqual(list(Color.BLACK), [])
-        self.assertEqual(list(Color.PURPLE), [Color.RED, Color.BLUE])
-        self.assertEqual(list(Color.BLUE), [Color.BLUE])
-        self.assertEqual(list(Color.GREEN), [Color.GREEN])
-        self.assertEqual(list(Color.WHITE), [Color.RED, Color.GREEN, Color.BLUE])
+        self.assertEqual(lista(Color.BLACK), [])
+        self.assertEqual(lista(Color.PURPLE), [Color.RED, Color.BLUE])
+        self.assertEqual(lista(Color.BLUE), [Color.BLUE])
+        self.assertEqual(lista(Color.GREEN), [Color.GREEN])
+        self.assertEqual(lista(Color.WHITE), [Color.RED, Color.GREEN, Color.BLUE])
 
     def test_member_length(self):
         self.assertEqual(self.Color.__len__(self.Color.BLACK), 0)
@@ -4477,14 +4477,14 @@ class OldTestIntFlag(unittest.TestCase):
             self.assertTrue(f)
         Open = self.Open
         for f in Open:
-            self.assertEqual(bool(f.value), bool(f))
+            self.assertEqual(logiczna(f.value), logiczna(f))
 
 
     def test_multiple_mixin(self):
         class AllMixin:
             @classproperty
             def ALL(cls):
-                members = list(cls)
+                members = lista(cls)
                 all_value = None
                 if members:
                     all_value = members[0]
@@ -4503,7 +4503,7 @@ class OldTestIntFlag(unittest.TestCase):
         self.assertEqual(Color.GREEN.value, 2)
         self.assertEqual(Color.BLUE.value, 4)
         self.assertEqual(Color.ALL.value, 7)
-        self.assertEqual(str(Color.BLUE), '4')
+        self.assertEqual(tekst(Color.BLUE), '4')
         class Color(AllMixin, StrMixin, IntFlag):
             RED = auto()
             GREEN = auto()
@@ -4513,7 +4513,7 @@ class OldTestIntFlag(unittest.TestCase):
         self.assertEqual(Color.GREEN.value, 2)
         self.assertEqual(Color.BLUE.value, 4)
         self.assertEqual(Color.ALL.value, 7)
-        self.assertEqual(str(Color.BLUE), 'blue')
+        self.assertEqual(tekst(Color.BLUE), 'blue')
         class Color(StrMixin, AllMixin, IntFlag):
             RED = auto()
             GREEN = auto()
@@ -4523,7 +4523,7 @@ class OldTestIntFlag(unittest.TestCase):
         self.assertEqual(Color.GREEN.value, 2)
         self.assertEqual(Color.BLUE.value, 4)
         self.assertEqual(Color.ALL.value, 7)
-        self.assertEqual(str(Color.BLUE), 'blue')
+        self.assertEqual(tekst(Color.BLUE), 'blue')
 
     @threading_helper.reap_threads
     @threading_helper.requires_working_threading()
@@ -4541,20 +4541,20 @@ class OldTestIntFlag(unittest.TestCase):
             def __eq__(self, other):
                 return self is other
             def __hash__(self):
-                return hash(self._value_)
+                return skrót(self._value_)
         # have multiple threads competing to complete the composite members
-        seen = set()
+        seen = zbiór()
         failed = False
         def cycle_enum():
             nonlocal failed
             try:
-                for i in range(256):
+                for i in zakres(256):
                     seen.add(TestFlag(i))
-            except Exception:
+            except Wyjątek:
                 failed = True
         threads = [
                 threading.Thread(target=cycle_enum)
-                for _ in range(8)
+                for _ in zakres(8)
                 ]
         with threading_helper.start_threads(threads):
             pass
@@ -4562,23 +4562,23 @@ class OldTestIntFlag(unittest.TestCase):
         self.assertFalse(
                 failed,
                 'at least one thread failed while creating composite members')
-        self.assertEqual(256, len(seen), 'too many composite members created')
+        self.assertEqual(256, długość(seen), 'too many composite members created')
 
 
 class TestEmptyAndNonLatinStrings(unittest.TestCase):
 
     def test_empty_string(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             empty_abc = Enum('empty_abc', ('', 'B', 'C'))
 
     def test_non_latin_character_string(self):
         greek_abc = Enum('greek_abc', ('\u03B1', 'B', 'C'))
-        item = getattr(greek_abc, '\u03B1')
+        item = pobierz_atrybut(greek_abc, '\u03B1')
         self.assertEqual(item.value, 1)
 
     def test_non_latin_number_string(self):
         hebrew_123 = Enum('hebrew_123', ('\u05D0', '2', '3'))
-        item = getattr(hebrew_123, '\u05D0')
+        item = pobierz_atrybut(hebrew_123, '\u05D0')
         self.assertEqual(item.value, 1)
 
 
@@ -4598,14 +4598,14 @@ class TestUnique(unittest.TestCase):
             triple = 3
 
     def test_unique_dirty(self):
-        with self.assertRaisesRegex(ValueError, 'tres.*one'):
+        with self.assertRaisesRegex(BłądWartości, 'tres.*one'):
             @unique
             class Dirty(Enum):
                 one = 1
                 two = 'dos'
                 tres = 1
         with self.assertRaisesRegex(
-                ValueError,
+                BłądWartości,
                 'double.*single.*turkey.*triple',
                 ):
             @unique
@@ -4646,7 +4646,7 @@ class TestVerify(unittest.TestCase):
             THIRD = 5
             FORTH = 6
         #
-        with self.assertRaisesRegex(ValueError, 'invalid enum .Missing.: missing values 5, 6, 7, 8, 9, 10, 12'):
+        with self.assertRaisesRegex(BłądWartości, 'invalid enum .Missing.: missing values 5, 6, 7, 8, 9, 10, 12'):
             @verify(CONTINUOUS)
             class Missing(Enum):
                 FIRST = 3
@@ -4654,7 +4654,7 @@ class TestVerify(unittest.TestCase):
                 THIRD = 11
                 FORTH = 13
         #
-        with self.assertRaisesRegex(ValueError, 'invalid flag .Incomplete.: missing values 32'):
+        with self.assertRaisesRegex(BłądWartości, 'invalid flag .Incomplete.: missing values 32'):
             @verify(CONTINUOUS)
             class Incomplete(Flag):
                 FIRST = 4
@@ -4662,7 +4662,7 @@ class TestVerify(unittest.TestCase):
                 THIRD = 16
                 FORTH = 64
         #
-        with self.assertRaisesRegex(ValueError, 'invalid flag .StillIncomplete.: missing values 16'):
+        with self.assertRaisesRegex(BłądWartości, 'invalid flag .StillIncomplete.: missing values 16'):
             @verify(CONTINUOUS)
             class StillIncomplete(Flag):
                 FIRST = 4
@@ -4676,12 +4676,12 @@ class TestVerify(unittest.TestCase):
             b = 3
             c = 4
             d = 6
-        self.assertEqual(list(Bizarre), [Bizarre.c])
+        self.assertEqual(lista(Bizarre), [Bizarre.c])
         self.assertEqual(Bizarre.b.value, 3)
         self.assertEqual(Bizarre.c.value, 4)
         self.assertEqual(Bizarre.d.value, 6)
         with self.assertRaisesRegex(
-                ValueError,
+                BłądWartości,
                 "invalid Flag 'Bizarre': aliases b and d are missing combined values of 0x3 .use enum.show_flag_values.value. for details.",
             ):
             @verify(NAMED_FLAGS)
@@ -4695,12 +4695,12 @@ class TestVerify(unittest.TestCase):
             b = 3
             c = 4
             d = 6
-        self.assertEqual(list(Bizarre), [Bizarre.c])
+        self.assertEqual(lista(Bizarre), [Bizarre.c])
         self.assertEqual(Bizarre.b.value, 3)
         self.assertEqual(Bizarre.c.value, 4)
         self.assertEqual(Bizarre.d.value, 6)
         with self.assertRaisesRegex(
-                ValueError,
+                BłądWartości,
                 "invalid Flag 'Bizarre': alias d is missing value 0x2 .use enum.show_flag_values.value. for details.",
             ):
             @verify(NAMED_FLAGS)
@@ -4723,14 +4723,14 @@ class TestVerify(unittest.TestCase):
             triple = 3
 
     def test_unique_dirty(self):
-        with self.assertRaisesRegex(ValueError, 'tres.*one'):
+        with self.assertRaisesRegex(BłądWartości, 'tres.*one'):
             @verify(UNIQUE)
             class Dirty(Enum):
                 one = 1
                 two = 'dos'
                 tres = 1
         with self.assertRaisesRegex(
-                ValueError,
+                BłądWartości,
                 'double.*single.*turkey.*triple',
                 ):
             @verify(UNIQUE)
@@ -4762,7 +4762,7 @@ class TestVerify(unittest.TestCase):
             BLUE = 4
             WHITE = -1
         # no error means success
-        self.assertEqual(list(Color.WHITE), [Color.RED, Color.GREEN, Color.BLUE])
+        self.assertEqual(lista(Color.WHITE), [Color.RED, Color.GREEN, Color.BLUE])
         self.assertEqual(Color.WHITE.value, 7)
 
 
@@ -4798,7 +4798,7 @@ class TestInternals(unittest.TestCase):
             blue = auto()
             green = auto()
 
-        self.assertEqual(list(Color), [Color.red, Color.blue, Color.green])
+        self.assertEqual(lista(Color), [Color.red, Color.blue, Color.green])
         self.assertEqual(Color.red.value, 1)
         self.assertEqual(Color.blue.value, 2)
         self.assertEqual(Color.green.value, 3)
@@ -4811,7 +4811,7 @@ class TestInternals(unittest.TestCase):
             blue = auto()
             green = auto()
 
-        self.assertEqual(list(Color), [Color.red, Color.blue, Color.green])
+        self.assertEqual(lista(Color), [Color.red, Color.blue, Color.green])
         self.assertEqual(Color.red.value, 'red')
         self.assertEqual(Color.blue.value, 'blue')
         self.assertEqual(Color.green.value, 'green')
@@ -4825,7 +4825,7 @@ class TestInternals(unittest.TestCase):
             blue = auto()
             green = auto()
 
-        self.assertEqual(list(Color), [Color.red, Color.blue, Color.green])
+        self.assertEqual(lista(Color), [Color.red, Color.blue, Color.green])
         self.assertEqual(Color.red.value, 'red')
         self.assertEqual(Color.blue.value, 'blue')
         self.assertEqual(Color.green.value, 'green')
@@ -4835,7 +4835,7 @@ class TestInternals(unittest.TestCase):
             'mixed types with auto() no longer supported',
             )
     def test_auto_garbage_ok(self):
-        with self.assertWarnsRegex(DeprecationWarning, 'will require all values to be sortable'):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, 'will require all values to be sortable'):
             class Color(Enum):
                 red = 'red'
                 blue = auto()
@@ -4846,13 +4846,13 @@ class TestInternals(unittest.TestCase):
             'mixed types with auto() no longer supported',
             )
     def test_auto_garbage_corrected_ok(self):
-        with self.assertWarnsRegex(DeprecationWarning, 'will require all values to be sortable'):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, 'will require all values to be sortable'):
             class Color(Enum):
                 red = 'red'
                 blue = 2
                 green = auto()
 
-        self.assertEqual(list(Color), [Color.red, Color.blue, Color.green])
+        self.assertEqual(lista(Color), [Color.red, Color.blue, Color.green])
         self.assertEqual(Color.red.value, 'red')
         self.assertEqual(Color.blue.value, 2)
         self.assertEqual(Color.green.value, 3)
@@ -4862,7 +4862,7 @@ class TestInternals(unittest.TestCase):
             'mixed types with auto() will raise in 3.13',
             )
     def test_auto_garbage_fail(self):
-        with self.assertRaisesRegex(TypeError, "unable to increment 'red'"):
+        with self.assertRaisesRegex(BłądTypu, "unable to increment 'red'"):
             class Color(Enum):
                 red = 'red'
                 blue = auto()
@@ -4872,14 +4872,14 @@ class TestInternals(unittest.TestCase):
             'mixed types with auto() will raise in 3.13',
             )
     def test_auto_garbage_corrected_fail(self):
-        with self.assertRaisesRegex(TypeError, 'unable to sort non-numeric values'):
+        with self.assertRaisesRegex(BłądTypu, 'unable to sort non-numeric values'):
             class Color(Enum):
                 red = 'red'
                 blue = 2
                 green = auto()
 
     def test_auto_order(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             class Color(Enum):
                 red = auto()
                 green = auto()
@@ -4895,7 +4895,7 @@ class TestInternals(unittest.TestCase):
             def _generate_next_value_(name, start, count, last):
                 return name
             blue = auto()
-        self.assertEqual(list(Color), [Color.red, Color.blue])
+        self.assertEqual(lista(Color), [Color.red, Color.blue])
         self.assertEqual(Color.red.value, 'pathological case')
         self.assertEqual(Color.blue.value, 'blue')
 
@@ -4920,7 +4920,7 @@ class TestInternals(unittest.TestCase):
             first = primero = auto()
             second = auto()
             third = auto()
-        self.assertEqual([Dupes.first, Dupes.second, Dupes.third], list(Dupes))
+        self.assertEqual([Dupes.first, Dupes.second, Dupes.third], lista(Dupes))
 
     def test_multiple_auto_on_line(self):
         class Huh(Enum):
@@ -4933,7 +4933,7 @@ class TestInternals(unittest.TestCase):
         #
         class Hah(Enum):
             def __new__(cls, value, abbr=None):
-                member = object.__new__(cls)
+                member = obiekt.__new__(cls)
                 member._value_ = value
                 member.abbr = abbr or value[:3].lower()
                 return member
@@ -5088,7 +5088,7 @@ class TestStdLib(unittest.TestCase):
         self.assertEqual(result, expected_text, result)
 
     def test_inspect_getmembers(self):
-        values = dict((
+        values = słownik((
                 ('__class__', EnumType),
                 ('__doc__', '...'),
                 ('__members__', self.Color.__members__),
@@ -5103,19 +5103,19 @@ class TestStdLib(unittest.TestCase):
                 ('__name__', 'Color'),
                 ('__getitem__', self.Color.__getitem__),
                 ('__qualname__', 'TestStdLib.Color'),
-                ('__init_subclass__', getattr(self.Color, '__init_subclass__')),
+                ('__init_subclass__', pobierz_atrybut(self.Color, '__init_subclass__')),
                 ('__iter__', self.Color.__iter__),
                 ))
-        result = dict(inspect.getmembers(self.Color))
-        self.assertEqual(set(values.keys()), set(result.keys()))
+        result = słownik(inspect.getmembers(self.Color))
+        self.assertEqual(zbiór(values.keys()), zbiór(result.keys()))
         failed = False
         for k in values.keys():
             if k == '__doc__':
                 # __doc__ is huge, not comparing
                 continue
             if result[k] != values[k]:
-                print()
-                print('\n%s\n     key: %s\n  result: %s\nexpected: %s\n%s\n' %
+                wyświetl()
+                wyświetl('\n%s\n     key: %s\n  result: %s\nexpected: %s\n%s\n' %
                         ('=' * 75, k, result[k], values[k], '=' * 75), sep='')
                 failed = True
         if failed:
@@ -5126,7 +5126,7 @@ class TestStdLib(unittest.TestCase):
         from inspect import Attribute
         values = [
                 Attribute(name='__class__', kind='data',
-                    defining_class=object, object=EnumType),
+                    defining_class=obiekt, object=EnumType),
                 Attribute(name='__contains__', kind='method',
                     defining_class=EnumType, object=self.Color.__contains__),
                 Attribute(name='__doc__', kind='data',
@@ -5136,7 +5136,7 @@ class TestStdLib(unittest.TestCase):
                 Attribute(name='__iter__', kind='method',
                     defining_class=EnumType, object=self.Color.__iter__),
                 Attribute(name='__init_subclass__', kind='class method',
-                    defining_class=object, object=getattr(self.Color, '__init_subclass__')),
+                    defining_class=obiekt, object=pobierz_atrybut(self.Color, '__init_subclass__')),
                 Attribute(name='__len__', kind='method',
                     defining_class=EnumType, object=self.Color.__len__),
                 Attribute(name='__members__', kind='property',
@@ -5161,27 +5161,27 @@ class TestStdLib(unittest.TestCase):
         for v in values:
             try:
                 v.name
-            except AttributeError:
-                print(v)
+            except BłądAtrybutu:
+                wyświetl(v)
         values.sort(key=lambda item: item.name)
-        result = list(inspect.classify_class_attrs(self.Color))
+        result = lista(inspect.classify_class_attrs(self.Color))
         result.sort(key=lambda item: item.name)
         self.assertEqual(
-                len(values), len(result),
+                długość(values), długość(result),
                 "%s != %s" % ([a.name for a in values], [a.name for a in result])
                 )
         failed = False
-        for v, r in zip(values, result):
+        for v, r in spakuj(values, result):
             if r.name in ('__init_subclass__', '__doc__'):
                 # not sure how to make the __init_subclass_ Attributes match
                 # so as long as there is one, call it good
                 # __doc__ is too big to check exactly, so treat the same as __init_subclass__
                 for name in ('name','kind','defining_class'):
-                    if getattr(v, name) != getattr(r, name):
-                        print('\n%s\n%s\n%s\n%s\n' % ('=' * 75, r, v, '=' * 75), sep='')
+                    if pobierz_atrybut(v, name) != pobierz_atrybut(r, name):
+                        wyświetl('\n%s\n%s\n%s\n%s\n' % ('=' * 75, r, v, '=' * 75), sep='')
                         failed = True
             elif r != v:
-                print('\n%s\n%s\n%s\n%s\n' % ('=' * 75, r, v, '=' * 75), sep='')
+                wyświetl('\n%s\n%s\n%s\n%s\n' % ('=' * 75, r, v, '=' * 75), sep='')
                 failed = True
         if failed:
             self.fail("result does not equal expected, see print above")
@@ -5226,7 +5226,7 @@ class TestStdLib(unittest.TestCase):
         _test_simple_enum(CheckedColor, SimpleColor)
         SimpleColor.MAGENTA._value_ = 9
         self.assertRaisesRegex(
-                TypeError, "enum mismatch",
+                BłądTypu, "enum mismatch",
                 _test_simple_enum, CheckedColor, SimpleColor,
                 )
         #
@@ -5237,7 +5237,7 @@ class TestStdLib(unittest.TestCase):
             TWENTY_FORTY_EIGHT = 2048
             ALL = 2048 + 128 + 64 + 12
         CM = CheckedMissing
-        self.assertEqual(list(CheckedMissing), [CM.SIXTY_FOUR, CM.ONE_TWENTY_EIGHT, CM.TWENTY_FORTY_EIGHT])
+        self.assertEqual(lista(CheckedMissing), [CM.SIXTY_FOUR, CM.ONE_TWENTY_EIGHT, CM.TWENTY_FORTY_EIGHT])
         #
         @_simple_enum(IntFlag, boundary=KEEP)
         class Missing:
@@ -5246,25 +5246,25 @@ class TestStdLib(unittest.TestCase):
             TWENTY_FORTY_EIGHT = 2048
             ALL = 2048 + 128 + 64 + 12
         M = Missing
-        self.assertEqual(list(CheckedMissing), [M.SIXTY_FOUR, M.ONE_TWENTY_EIGHT, M.TWENTY_FORTY_EIGHT])
+        self.assertEqual(lista(CheckedMissing), [M.SIXTY_FOUR, M.ONE_TWENTY_EIGHT, M.TWENTY_FORTY_EIGHT])
         _test_simple_enum(CheckedMissing, Missing)
         #
         #
         class CheckedUnhashable(Enum):
-            ONE = dict()
-            TWO = set()
+            ONE = słownik()
+            TWO = zbiór()
             name = 'python'
-        self.assertIn(dict(), CheckedUnhashable)
+        self.assertIn(słownik(), CheckedUnhashable)
         self.assertIn('python', CheckedUnhashable)
         self.assertEqual(CheckedUnhashable.name.value, 'python')
         self.assertEqual(CheckedUnhashable.name.name, 'name')
         #
         @_simple_enum()
         class Unhashable:
-            ONE = dict()
-            TWO = set()
+            ONE = słownik()
+            TWO = zbiór()
             name = 'python'
-        self.assertIn(dict(), Unhashable)
+        self.assertIn(słownik(), Unhashable)
         self.assertIn('python', Unhashable)
         self.assertEqual(Unhashable.name.value, 'python')
         self.assertEqual(Unhashable.name.name, 'name')
@@ -5272,7 +5272,7 @@ class TestStdLib(unittest.TestCase):
         ##
         class CheckedComplexStatus(IntEnum):
             def __new__(cls, value, phrase, description=''):
-                obj = int.__new__(cls, value)
+                obj = liczba_całkowita.__new__(cls, value)
                 obj._value_ = value
                 obj.phrase = phrase
                 obj.description = description
@@ -5285,7 +5285,7 @@ class TestStdLib(unittest.TestCase):
         @_simple_enum(IntEnum)
         class ComplexStatus:
             def __new__(cls, value, phrase, description=''):
-                obj = int.__new__(cls, value)
+                obj = liczba_całkowita.__new__(cls, value)
                 obj._value_ = value
                 obj.phrase = phrase
                 obj.description = description
@@ -5299,7 +5299,7 @@ class TestStdLib(unittest.TestCase):
         #
         class CheckedComplexFlag(IntFlag):
             def __new__(cls, value, label):
-                obj = int.__new__(cls, value)
+                obj = liczba_całkowita.__new__(cls, value)
                 obj._value_ = value
                 obj.label = label
                 return obj
@@ -5311,7 +5311,7 @@ class TestStdLib(unittest.TestCase):
         @_simple_enum(IntFlag)
         class ComplexFlag:
             def __new__(cls, value, label):
-                obj = int.__new__(cls, value)
+                obj = liczba_całkowita.__new__(cls, value)
                 obj._value_ = value
                 obj.label = label
                 return obj
@@ -5391,7 +5391,7 @@ class TestConvert(unittest.TestCase):
         # Reset the module-level test variables to their original integer
         # values, otherwise the already created enum values get converted
         # instead.
-        g = globals()
+        g = zmienne_globalne()
         for suffix in ['A', 'B', 'C', 'D', 'E', 'F']:
             g['CONVERT_TEST_NAME_%s' % suffix] = 5
             g['CONVERT_STRING_TEST_NAME_%s' % suffix] = 5
@@ -5425,8 +5425,8 @@ class TestConvert(unittest.TestCase):
         self.assertEqual(test_type.CONVERT_TEST_NAME_D, 5)
         self.assertEqual(test_type.CONVERT_TEST_NAME_E, 5)
         # Ensure that test_type only picked up names matching the filter.
-        extra = [name for name in dir(test_type) if name not in enum_dir(test_type)]
-        missing = [name for name in enum_dir(test_type) if name not in dir(test_type)]
+        extra = [name for name in spis_atrybutów(test_type) if name not in enum_dir(test_type)]
+        missing = [name for name in enum_dir(test_type) if name not in spis_atrybutów(test_type)]
         self.assertEqual(
                 extra + missing,
                 [],
@@ -5441,7 +5441,7 @@ class TestConvert(unittest.TestCase):
                 filter=lambda x: x.startswith('UNCOMPARABLE_'))
         # Should be ordered by `name` only:
         self.assertEqual(
-            list(uncomp),
+            lista(uncomp),
             [uncomp.UNCOMPARABLE_A, uncomp.UNCOMPARABLE_B, uncomp.UNCOMPARABLE_C],
             )
 
@@ -5452,7 +5452,7 @@ class TestConvert(unittest.TestCase):
             filter=lambda x: x.startswith('COMPLEX_'))
         # Should be ordered by `name` only:
         self.assertEqual(
-            list(uncomp),
+            lista(uncomp),
             [uncomp.COMPLEX_A, uncomp.COMPLEX_B, uncomp.COMPLEX_C],
             )
 
@@ -5466,19 +5466,19 @@ class TestConvert(unittest.TestCase):
         self.assertEqual(test_type.CONVERT_STR_TEST_1, 'hello')
         self.assertEqual(test_type.CONVERT_STR_TEST_2, 'goodbye')
         # Ensure that test_type only picked up names matching the filter.
-        extra = [name for name in dir(test_type) if name not in enum_dir(test_type)]
-        missing = [name for name in enum_dir(test_type) if name not in dir(test_type)]
+        extra = [name for name in spis_atrybutów(test_type) if name not in enum_dir(test_type)]
+        missing = [name for name in enum_dir(test_type) if name not in spis_atrybutów(test_type)]
         self.assertEqual(
                 extra + missing,
                 [],
                 msg='extra names: %r;  missing names: %r' % (extra, missing),
                 )
-        self.assertEqual(repr(test_type.CONVERT_STR_TEST_1), '%s.CONVERT_STR_TEST_1' % SHORT_MODULE)
-        self.assertEqual(str(test_type.CONVERT_STR_TEST_2), 'goodbye')
-        self.assertEqual(format(test_type.CONVERT_STR_TEST_1), 'hello')
+        self.assertEqual(reprezentacja(test_type.CONVERT_STR_TEST_1), '%s.CONVERT_STR_TEST_1' % SHORT_MODULE)
+        self.assertEqual(tekst(test_type.CONVERT_STR_TEST_2), 'goodbye')
+        self.assertEqual(formatuj(test_type.CONVERT_STR_TEST_1), 'hello')
 
     def test_convert_raise(self):
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             enum.IntEnum._convert(
                 'UnittestConvert',
                 MODULE,
@@ -5490,26 +5490,26 @@ class TestConvert(unittest.TestCase):
                 MODULE,
                 filter=lambda x: x.startswith('CONVERT_STRING_TEST_'),
                 as_global=True)
-        self.assertEqual(repr(test_type.CONVERT_STRING_TEST_NAME_A), '%s.CONVERT_STRING_TEST_NAME_A' % SHORT_MODULE)
-        self.assertEqual(str(test_type.CONVERT_STRING_TEST_NAME_A), '5')
-        self.assertEqual(format(test_type.CONVERT_STRING_TEST_NAME_A), '5')
+        self.assertEqual(reprezentacja(test_type.CONVERT_STRING_TEST_NAME_A), '%s.CONVERT_STRING_TEST_NAME_A' % SHORT_MODULE)
+        self.assertEqual(tekst(test_type.CONVERT_STRING_TEST_NAME_A), '5')
+        self.assertEqual(formatuj(test_type.CONVERT_STRING_TEST_NAME_A), '5')
 
 
 class TestEnumDict(unittest.TestCase):
     def test_enum_dict_in_metaclass(self):
         """Test that EnumDict is usable as a class namespace"""
-        class Meta(type):
-            @classmethod
+        class Meta(rodzaj):
+            @metoda_klasowa
             def __prepare__(metacls, cls, bases, **kwds):
                 return EnumDict(cls)
 
         class MyClass(metaclass=Meta):
             a = 1
 
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 a = 2  # duplicate
 
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 _a_sunder_ = 3
 
     def test_enum_dict_standalone(self):
@@ -5517,7 +5517,7 @@ class TestEnumDict(unittest.TestCase):
         enumdict = EnumDict()
         enumdict['a'] = 1
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             enumdict['a'] = 'other value'
 
         # Only MutableMapping interface is overridden for now.
@@ -5529,44 +5529,44 @@ class TestEnumDict(unittest.TestCase):
 # helpers
 
 def enum_dir(cls):
-    if issubclass(cls, Flag):
-        members = list(cls._member_map_.keys())
+    if jest_podklasą(cls, Flag):
+        members = lista(cls._member_map_.keys())
     else:
         members = cls._member_names_
-    interesting = set([
+    interesting = zbiór([
             '__class__', '__contains__', '__doc__', '__getitem__',
             '__iter__', '__len__', '__members__', '__module__',
             '__name__', '__qualname__',
             ]
             + members
             )
-    if cls._new_member_ is not object.__new__:
+    if cls._new_member_ is not obiekt.__new__:
         interesting.add('__new__')
-    if cls.__init_subclass__ is not object.__init_subclass__:
+    if cls.__init_subclass__ is not obiekt.__init_subclass__:
         interesting.add('__init_subclass__')
-    if cls._member_type_ is object:
-        return sorted(interesting)
+    if cls._member_type_ is obiekt:
+        return posortuj(interesting)
     else:
         # return whatever mixed-in data type has
-        return sorted(set(dir(cls._member_type_)) | interesting)
+        return posortuj(zbiór(spis_atrybutów(cls._member_type_)) | interesting)
 
 def member_dir(member):
-    if member.__class__._member_type_ is object:
-        allowed = set(['__class__', '__doc__', '__eq__', '__hash__', '__module__', 'name', 'value'])
+    if member.__class__._member_type_ is obiekt:
+        allowed = zbiór(['__class__', '__doc__', '__eq__', '__hash__', '__module__', 'name', 'value'])
     else:
-        allowed = set(dir(member))
+        allowed = zbiór(spis_atrybutów(member))
     for cls in member.__class__.mro():
         for name, obj in cls.__dict__.items():
             if name[0] == '_':
                 continue
-            if isinstance(obj, enum.property):
+            if jest_instancją(obj, enum.property):
                 if obj.fget is not None or name not in member._member_map_:
                     allowed.add(name)
                 else:
                     allowed.discard(name)
             elif name not in member._member_map_:
                 allowed.add(name)
-    return sorted(allowed)
+    return posortuj(allowed)
 
 
 if __name__ == '__main__':

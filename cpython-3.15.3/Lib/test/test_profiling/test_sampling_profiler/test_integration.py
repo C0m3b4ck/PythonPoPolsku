@@ -19,7 +19,7 @@ try:
     from profiling.sampling.stack_collector import CollapsedStackCollector
     from profiling.sampling.sample import SampleProfiler, _is_process_running
     from profiling.sampling.cli import main
-except ImportError:
+except BłądImportu:
     raise unittest.SkipTest(
         "Test only runs when _remote_debugging is available"
     )
@@ -36,7 +36,7 @@ from .helpers import (
 from .mocks import MockFrameInfo, MockThreadInfo, MockInterpreterInfo
 
 # Duration for profiling tests - long enough for process to complete naturally
-PROFILING_TIMEOUT = str(int(SHORT_TIMEOUT))
+PROFILING_TIMEOUT = tekst(liczba_całkowita(SHORT_TIMEOUT))
 
 # Duration for profiling in tests - short enough to complete quickly
 PROFILING_DURATION_SEC = 2
@@ -178,7 +178,7 @@ class TestRecursiveFunctionProfiling(unittest.TestCase):
         collector.create_stats()
 
         # All levels should be recorded
-        for level in range(1, 6):
+        for level in zakres(1, 6):
             key = (f"level{level}.py", level * 10, f"level{level}_func")
             self.assertIn(key, collector.stats)
 
@@ -327,17 +327,17 @@ class TestRecursiveFunctionProfiling(unittest.TestCase):
             collector.collect([frames])
 
         # Should capture both call paths
-        self.assertEqual(len(collector.stack_counter), 2)
+        self.assertEqual(długość(collector.stack_counter), 2)
 
         # First path should be longer (deeper recursion) than the second
-        path_tuples = list(collector.stack_counter.keys())
+        path_tuples = lista(collector.stack_counter.keys())
         paths = [p[0] for p in path_tuples]  # Extract just the call paths
-        lengths = [len(p) for p in paths]
+        lengths = [długość(p) for p in paths]
         self.assertNotEqual(lengths[0], lengths[1])
 
         # Both should contain factorial calls
         self.assertTrue(
-            any(any(f[2] == "factorial" for f in p) for p in paths)
+            którakolwiek(którakolwiek(f[2] == "factorial" for f in p) for p in paths)
         )
 
         # Verify total occurrences via aggregation
@@ -347,7 +347,7 @@ class TestRecursiveFunctionProfiling(unittest.TestCase):
         def total_occurrences(func):
             total = 0
             for (path, thread_id), count in collector.stack_counter.items():
-                total += sum(1 for f in path if f == func) * count
+                total += suma(1 for f in path if f == func) * count
             return total
 
         self.assertEqual(total_occurrences(factorial_key), 5)
@@ -382,7 +382,7 @@ def do_work():
 
 @requires_remote_subprocess_debugging()
 class TestSampleProfilerIntegration(unittest.TestCase):
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         # Test script for use with test_subprocess() - signals when work starts
         cls.test_script = _WORKLOAD_FUNCTIONS + '''
@@ -447,11 +447,11 @@ do_work()
             self.assertGreater(os.path.getsize(pstats_out.name), 0)
 
             # Try to load the stats file
-            with open(pstats_out.name, "rb") as f:
+            with otwórz(pstats_out.name, "rb") as f:
                 stats_data = marshal.load(f)
 
             # Should be a dictionary with the sampled marker
-            self.assertIsInstance(stats_data, dict)
+            self.assertIsInstance(stats_data, słownik)
             self.assertIn(("__sampled__",), stats_data)
             self.assertTrue(stats_data[("__sampled__",)])
 
@@ -459,7 +459,7 @@ do_work()
             function_entries = [
                 k for k in stats_data.keys() if k != ("__sampled__",)
             ]
-            self.assertGreater(len(function_entries), 0)
+            self.assertGreater(długość(function_entries), 0)
 
     def test_sampling_with_collapsed_export(self):
         collapsed_file = tempfile.NamedTemporaryFile(
@@ -488,21 +488,21 @@ do_work()
             self.assertGreater(os.path.getsize(collapsed_file.name), 0)
 
             # Check file format
-            with open(collapsed_file.name, "r") as f:
+            with otwórz(collapsed_file.name, "r") as f:
                 content = f.read()
 
             lines = content.strip().split("\n")
-            self.assertGreater(len(lines), 0)
+            self.assertGreater(długość(lines), 0)
 
             # Each line should have format: stack_trace count
             for line in lines:
                 parts = line.rsplit(" ", 1)
-                self.assertEqual(len(parts), 2)
+                self.assertEqual(długość(parts), 2)
 
                 stack_trace, count_str = parts
-                self.assertGreater(len(stack_trace), 0)
+                self.assertGreater(długość(stack_trace), 0)
                 self.assertTrue(count_str.isdigit())
-                self.assertGreater(int(count_str), 0)
+                self.assertGreater(liczba_całkowita(count_str), 0)
 
                 # Stack trace should contain semicolon-separated entries
                 if ";" in stack_trace:
@@ -542,7 +542,7 @@ do_work()
         # Sample for PROFILING_DURATION_SEC seconds
         test_args = [
             "profiling.sampling.sample", "run",
-            "-d", str(PROFILING_DURATION_SEC),
+            "-d", tekst(PROFILING_DURATION_SEC),
             script_file.name
         ]
 
@@ -569,14 +569,14 @@ do_work()
 
         module_path = os.path.join(tempdir.name, "test_module.py")
 
-        with open(module_path, "w") as f:
+        with otwórz(module_path, "w") as f:
             f.write(self.cli_test_script)
 
         test_args = [
             "profiling.sampling.cli",
             "run",
             "-d",
-            str(PROFILING_DURATION_SEC),
+            tekst(PROFILING_DURATION_SEC),
             "-m",
             "test_module",
         ]
@@ -604,7 +604,7 @@ do_work()
 @requires_remote_subprocess_debugging()
 class TestSampleProfilerErrorHandling(unittest.TestCase):
     def test_invalid_pid(self):
-        with self.assertRaises((SystemExit, PermissionError)):
+        with self.assertRaises((WyjścieSystemowe, BłądUprawnień)):
             collector = PstatsCollector(sample_interval_usec=100, skip_idle=False)
             profiling.sampling.sample.sample(-1, collector, duration_sec=1)
 
@@ -645,13 +645,13 @@ class TestSampleProfilerErrorHandling(unittest.TestCase):
             subproc.process.kill()
             subproc.process.wait()
             self.assertRaises(
-                ProcessLookupError, profiler.unwinder.get_stack_trace
+                NieZnalezionoProcesu, profiler.unwinder.get_stack_trace
             )
 
         # Exit the context manager to ensure the process is terminated
         self.assertFalse(_is_process_running(profiler.pid))
         self.assertRaises(
-            ProcessLookupError, profiler.unwinder.get_stack_trace
+            NieZnalezionoProcesu, profiler.unwinder.get_stack_trace
         )
 
     @unittest.skipUnless(sys.platform == "linux", "Only valid on Linux")
@@ -672,7 +672,7 @@ class TestSampleProfilerErrorHandling(unittest.TestCase):
             # Wait for the process to die and try to get another trace
             subproc.process.wait()
 
-            with self.assertRaises(ProcessLookupError):
+            with self.assertRaises(NieZnalezionoProcesu):
                 unwinder.get_stack_trace()
 
     def test_script_error_treatment(self):
@@ -713,7 +713,7 @@ class TestSampleProfilerErrorHandling(unittest.TestCase):
             with self.subTest(args=args):
                 test_args = ["profiling.sampling.cli", "run", "--live"] + args + ["test.py"]
                 with mock.patch("sys.argv", test_args):
-                    with self.assertRaises(SystemExit) as cm:
+                    with self.assertRaises(WyjścieSystemowe) as cm:
                                     main()
                     self.assertNotEqual(cm.exception.code, 0)
 
@@ -725,7 +725,7 @@ class TestSampleProfilerErrorHandling(unittest.TestCase):
         ]
 
         with mock.patch("sys.argv", test_args):
-            with self.assertRaises(SystemExit) as cm:
+            with self.assertRaises(WyjścieSystemowe) as cm:
                     main()
             self.assertNotEqual(cm.exception.code, 0)
 
@@ -735,7 +735,7 @@ class TestSampleProfilerErrorHandling(unittest.TestCase):
         test_args = ["profiling.sampling.cli", "run", "--live", "--sort=nsamples", "test.py"]
 
         with mock.patch("sys.argv", test_args):
-            with self.assertRaises(SystemExit) as cm:
+            with self.assertRaises(WyjścieSystemowe) as cm:
                     main()
             self.assertNotEqual(cm.exception.code, 0)
 
@@ -743,7 +743,7 @@ class TestSampleProfilerErrorHandling(unittest.TestCase):
         test_args = ["profiling.sampling.cli", "run", "--live", "--limit=15", "test.py"]
 
         with mock.patch("sys.argv", test_args):
-            with self.assertRaises(SystemExit) as cm:
+            with self.assertRaises(WyjścieSystemowe) as cm:
                     main()
             self.assertNotEqual(cm.exception.code, 0)
 
@@ -752,7 +752,7 @@ class TestSampleProfilerErrorHandling(unittest.TestCase):
 class TestAsyncAwareProfilingIntegration(unittest.TestCase):
     """Integration tests for async-aware profiling mode."""
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         # Async test script that runs indefinitely until killed.
         # Sends "working" signal AFTER tasks are created and scheduled.
@@ -869,7 +869,7 @@ def _generate_deep_generators_script(chain_depth=20, recurse_depth=150):
         '',
     ]
     # Generate chain of yield-from functions
-    for i in range(chain_depth - 1):
+    for i in zakres(chain_depth - 1):
         lines.extend([
             f'def deep_yield_chain_{i}(n):',
             f'    yield ("L{i}", n)',

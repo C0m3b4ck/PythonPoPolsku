@@ -51,18 +51,18 @@ class ReadWriteTests:
         if expected is None:
             expected = value
         ts = self.ts
-        setattr(ts, name, value)
-        self.assertEqual(getattr(ts, name), expected)
+        ustaw_atrybut(ts, name, value)
+        self.assertEqual(pobierz_atrybut(ts, name), expected)
 
     def _test_warn(self, name, value, expected=None):
         ts = self.ts
-        self.assertWarns(RuntimeWarning, setattr, ts, name, value)
+        self.assertWarns(OstrzeżenieWykonania, ustaw_atrybut, ts, name, value)
         if expected is not None:
-            self.assertEqual(getattr(ts, name), expected)
+            self.assertEqual(pobierz_atrybut(ts, name), expected)
 
     def _test_overflow(self, name, value):
         ts = self.ts
-        self.assertRaises(OverflowError, setattr, ts, name, value)
+        self.assertRaises(BłądPrzepełnienia, ustaw_atrybut, ts, name, value)
 
     def _test_int_range(self, name, minval, maxval, *, hardlimit=None,
                         indexlimit=None):
@@ -84,8 +84,8 @@ class ReadWriteTests:
             self._test_warn(name, hardmaxval)
 
         if indexlimit is False:
-            self.assertRaises(TypeError, setattr, ts, name, Index(minval))
-            self.assertRaises(TypeError, setattr, ts, name, Index(maxval))
+            self.assertRaises(BłądTypu, ustaw_atrybut, ts, name, Index(minval))
+            self.assertRaises(BłądTypu, ustaw_atrybut, ts, name, Index(maxval))
         else:
             self._test_write(name, Index(minval), minval)
             self._test_write(name, Index(maxval), maxval)
@@ -106,9 +106,9 @@ class ReadWriteTests:
         self.assertIs(ts.T_BOOL, True)
         ts.T_BOOL = False
         self.assertIs(ts.T_BOOL, False)
-        self.assertRaises(TypeError, setattr, ts, 'T_BOOL', 1)
-        self.assertRaises(TypeError, setattr, ts, 'T_BOOL', 0)
-        self.assertRaises(TypeError, setattr, ts, 'T_BOOL', None)
+        self.assertRaises(BłądTypu, ustaw_atrybut, ts, 'T_BOOL', 1)
+        self.assertRaises(BłądTypu, ustaw_atrybut, ts, 'T_BOOL', 0)
+        self.assertRaises(BłądTypu, ustaw_atrybut, ts, 'T_BOOL', None)
 
     def test_byte(self):
         self._test_int_range('T_BYTE', CHAR_MIN, CHAR_MAX,
@@ -157,23 +157,23 @@ class ReadWriteTests:
         # internal error
         for nonint in None, 3.2j, "full of eels", {}, []:
             for attr in integer_attributes:
-                self.assertRaises(TypeError, setattr, ts, attr, nonint)
+                self.assertRaises(BłądTypu, ustaw_atrybut, ts, attr, nonint)
 
     def test_inplace_string(self):
         ts = self.ts
         self.assertEqual(ts.T_STRING_INPLACE, "hi")
-        self.assertRaises(TypeError, setattr, ts, "T_STRING_INPLACE", "s")
-        self.assertRaises(TypeError, delattr, ts, "T_STRING_INPLACE")
+        self.assertRaises(BłądTypu, ustaw_atrybut, ts, "T_STRING_INPLACE", "s")
+        self.assertRaises(BłądTypu, usuń_atrybut, ts, "T_STRING_INPLACE")
 
     def test_char(self):
         ts = self.ts
         self.assertEqual(ts.T_CHAR, "c")
         ts.T_CHAR = "z"
         self.assertEqual(ts.T_CHAR, "z")
-        self.assertRaises(TypeError, setattr, ts, "T_CHAR", "")
-        self.assertRaises(TypeError, setattr, ts, "T_CHAR", b"a")
-        self.assertRaises(TypeError, setattr, ts, "T_CHAR", bytearray(b"b"))
-        self.assertRaises(TypeError, delattr, ts, "T_STRING_INPLACE")
+        self.assertRaises(BłądTypu, ustaw_atrybut, ts, "T_CHAR", "")
+        self.assertRaises(BłądTypu, ustaw_atrybut, ts, "T_CHAR", b"a")
+        self.assertRaises(BłądTypu, ustaw_atrybut, ts, "T_CHAR", tablica_bajtów(b"b"))
+        self.assertRaises(BłądTypu, usuń_atrybut, ts, "T_STRING_INPLACE")
 
 class ReadWriteTests_OldAPI(ReadWriteTests, unittest.TestCase):
     cls = _test_structmembersType_OldAPI

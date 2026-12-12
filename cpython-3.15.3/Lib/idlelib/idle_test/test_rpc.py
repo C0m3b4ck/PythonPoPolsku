@@ -30,8 +30,8 @@ class SocketIOTest(unittest.TestCase):
         sockio = rpc.SocketIO(mock.Mock(), debugging=False)
         sockio.sockthread = None  # Not the current thread.
         cvar = sockio.cvars[7] = threading.Condition()
-        with mock.patch.object(cvar, 'wait', side_effect=KeyboardInterrupt):
-            with self.assertRaises(KeyboardInterrupt):
+        with mock.patch.object(cvar, 'wait', side_effect=PrzerwanieKlawiatury):
+            with self.assertRaises(PrzerwanieKlawiatury):
                 sockio._getresponse(7, 0.05)
         self.assertNotIn(7, sockio.cvars)
         self.assertTrue(cvar.acquire(blocking=False))
@@ -49,7 +49,7 @@ class CodePicklerTest(unittest.TestCase):
         self.assertEqual(code.co_names, ('a', 'b', 'c'))
 
     def test_code_pickler(self):
-        self.assertIn(type((lambda:None).__code__),
+        self.assertIn(rodzaj((lambda:None).__code__),
                       rpc.CodePickler.dispatch_table)
 
     def test_dumps(self):

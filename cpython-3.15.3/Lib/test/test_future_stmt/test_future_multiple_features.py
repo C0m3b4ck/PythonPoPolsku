@@ -9,11 +9,11 @@ from test import support
 class TestMultipleFeatures(unittest.TestCase):
 
     def test_unicode_literals(self):
-        self.assertIsInstance("", str)
+        self.assertIsInstance("", tekst)
 
     def test_print_function(self):
         with support.captured_output("stderr") as s:
-            print("foo", file=sys.stderr)
+            wyświetl("foo", file=sys.stderr)
         self.assertEqual(s.getvalue(), "foo\n")
 
 

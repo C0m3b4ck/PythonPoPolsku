@@ -29,7 +29,7 @@ class _localimpl:
         # The key used in the Thread objects' attribute dicts.
         # We keep it a string for speed but make it unlikely to clash with
         # a "real" attribute.
-        self.key = '_threading_local._localimpl.' + str(id(self))
+        self.key = '_threading_local._localimpl.' + tekst(identyfikator(self))
         # { id(Thread) -> (ref(Thread), thread-local dict) }
         self.dicts = {}
 
@@ -37,14 +37,14 @@ class _localimpl:
         """Return the dict for the current thread. Raises KeyError if none
         defined."""
         thread = current_thread()
-        return self.dicts[id(thread)][1]
+        return self.dicts[identyfikator(thread)][1]
 
     def create_dict(self):
         """Create a new dict for the current thread, and return it."""
         localdict = {}
         key = self.key
         thread = current_thread()
-        idt = id(thread)
+        idt = identyfikator(thread)
         def local_deleted(_, key=key):
             # When the localimpl is deleted, remove the thread attribute.
             thread = wrthread()
@@ -67,15 +67,15 @@ class _localimpl:
 
 @contextmanager
 def _patch(self):
-    impl = object.__getattribute__(self, '_local__impl')
+    impl = obiekt.__getattribute__(self, '_local__impl')
     try:
         dct = impl.get_dict()
-    except KeyError:
+    except BłądKlucza:
         dct = impl.create_dict()
         args, kw = impl.localargs
         self.__init__(*args, **kw)
     with impl.locallock:
-        object.__setattr__(self, '__dict__', dct)
+        obiekt.__setattr__(self, '__dict__', dct)
         yield
 
 
@@ -83,13 +83,13 @@ class local:
     __slots__ = '_local__impl', '__dict__'
 
     def __new__(cls, /, *args, **kw):
-        if (args or kw) and (cls.__init__ is object.__init__):
-            raise TypeError("Initialization arguments are not supported")
-        self = object.__new__(cls)
+        if (args or kw) and (cls.__init__ is obiekt.__init__):
+            raise BłądTypu("Initialization arguments are not supported")
+        self = obiekt.__new__(cls)
         impl = _localimpl()
         impl.localargs = (args, kw)
         impl.locallock = RLock()
-        object.__setattr__(self, '_local__impl', impl)
+        obiekt.__setattr__(self, '_local__impl', impl)
         # We need to create the thread dict in anticipation of
         # __init__ being called, to make sure we don't call it
         # again ourselves.
@@ -98,23 +98,23 @@ class local:
 
     def __getattribute__(self, name):
         with _patch(self):
-            return object.__getattribute__(self, name)
+            return obiekt.__getattribute__(self, name)
 
     def __setattr__(self, name, value):
         if name == '__dict__':
-            raise AttributeError(
+            raise BłądAtrybutu(
                 "%r object attribute '__dict__' is read-only"
                 % self.__class__.__name__)
         with _patch(self):
-            return object.__setattr__(self, name, value)
+            return obiekt.__setattr__(self, name, value)
 
     def __delattr__(self, name):
         if name == '__dict__':
-            raise AttributeError(
+            raise BłądAtrybutu(
                 "%r object attribute '__dict__' is read-only"
                 % self.__class__.__name__)
         with _patch(self):
-            return object.__delattr__(self, name)
+            return obiekt.__delattr__(self, name)
 
 
 from threading import current_thread, RLock

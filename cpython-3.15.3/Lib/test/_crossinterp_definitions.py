@@ -23,20 +23,20 @@ class SpamOkay:
 
 class SpamFull:
 
-    a: object
-    b: object
-    c: object
+    a: obiekt
+    b: obiekt
+    c: obiekt
 
-    @staticmethod
+    @metoda_statyczna
     def staticmeth(cls):
         return True
 
-    @classmethod
+    @metoda_klasowa
     def classmeth(cls):
         return True
 
     def __new__(cls, *args, **kwargs):
-        return super().__new__(cls)
+        return nadklasa().__new__(cls)
 
     def __init__(self, a, b, c):
         self.a = a
@@ -48,13 +48,13 @@ class SpamFull:
     # ...
 
     def __eq__(self, other):
-        if not isinstance(other, SpamFull):
-            return NotImplemented
+        if not jest_instancją(other, SpamFull):
+            return Niezaimplementowane
         return (self.a == other.a and
                 self.b == other.b and
                 self.c == other.c)
 
-    @property
+    @właściwość
     def prop(self):
         return True
 
@@ -63,7 +63,7 @@ class SubSpamFull(SpamFull):
     ...
 
 
-class SubTuple(tuple):
+class SubTuple(krotka):
     ...
 
 
@@ -100,19 +100,19 @@ CLASSES = {
 #######################################
 # exceptions
 
-class MimimalError(Exception):
+class MimimalError(Wyjątek):
     pass
 
 
-class RichError(Exception):
+class RichError(Wyjątek):
     def __init__(self, msg, value=None):
-        super().__init__(msg, value)
+        nadklasa().__init__(msg, value)
         self.msg = msg
         self.value = value
 
     def __eq__(self, other):
-        if not isinstance(other, RichError):
-            return NotImplemented
+        if not jest_instancją(other, RichError):
+            return Niezaimplementowane
         if self.msg != other.msg:
             return False
         if self.value != other.value:

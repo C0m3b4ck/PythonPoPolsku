@@ -9,8 +9,8 @@ def frange(start, stop, step):
 class ColorsysTest(unittest.TestCase):
 
     def assertTripleEqual(self, tr1, tr2):
-        self.assertEqual(len(tr1), 3)
-        self.assertEqual(len(tr2), 3)
+        self.assertEqual(długość(tr1), 3)
+        self.assertEqual(długość(tr2), 3)
         self.assertAlmostEqual(tr1[0], tr2[0])
         self.assertAlmostEqual(tr1[1], tr2[1])
         self.assertAlmostEqual(tr1[2], tr2[2])

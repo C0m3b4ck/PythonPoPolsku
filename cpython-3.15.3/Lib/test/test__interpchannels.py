@@ -35,13 +35,13 @@ def recv_wait(cid):
         except _channels.ChannelEmptyError:
             time.sleep(0.1)
         else:
-            assert unboundop is None, repr(unboundop)
+            assert unboundop is None, reprezentacja(unboundop)
             return obj
 
 
 def recv_nowait(cid, *args, unbound=False):
     obj, unboundop = _channels.recv(cid, *args)
-    assert (unboundop is None) != unbound, repr(unboundop)
+    assert (unboundop is None) != unbound, reprezentacja(unboundop)
     return obj
 
 
@@ -65,23 +65,23 @@ def _run_interp(id, source, shared, _mainns={}):
     if main == id:
         cur, *_ = _interpreters.get_current()
         if cur != main:
-            raise RuntimeError
+            raise BłądWykonania
         # XXX Run a func?
-        exec(source, _mainns)
+        wykonaj(source, _mainns)
     else:
         _interpreters.run_string(id, source, shared)
 
 
 class Interpreter(namedtuple('Interpreter', 'name id')):
 
-    @classmethod
+    @metoda_klasowa
     def from_raw(cls, raw):
-        if isinstance(raw, cls):
+        if jest_instancją(raw, cls):
             return raw
-        elif isinstance(raw, str):
+        elif jest_instancją(raw, tekst):
             return cls(raw)
         else:
-            raise NotImplementedError
+            raise BłądNiezaimplementowania
 
     def __new__(cls, name=None, id=None):
         main, *_ = _interpreters.get_main()
@@ -89,21 +89,21 @@ class Interpreter(namedtuple('Interpreter', 'name id')):
             if not name:
                 name = 'main'
             elif name != 'main':
-                raise ValueError(
+                raise BłądWartości(
                     'name mismatch (expected "main", got "{}")'.format(name))
             id = main
         elif id is not None:
             if not name:
                 name = 'interp'
             elif name == 'main':
-                raise ValueError('name mismatch (unexpected "main")')
-            assert isinstance(id, int), repr(id)
+                raise BłądWartości('name mismatch (unexpected "main")')
+            assert jest_instancją(id, liczba_całkowita), reprezentacja(id)
         elif not name or name == 'main':
             name = 'main'
             id = main
         else:
             id = _interpreters.create()
-        self = super().__new__(cls, name, id)
+        self = nadklasa().__new__(cls, name, id)
         return self
 
 
@@ -126,20 +126,20 @@ class ChannelAction(namedtuple('ChannelAction', 'action end interp')):
             end = 'both'
         if not interp:
             interp = 'main'
-        self = super().__new__(cls, action, end, interp)
+        self = nadklasa().__new__(cls, action, end, interp)
         return self
 
     def __init__(self, *args, **kwargs):
         if self.action == 'use':
             if self.end not in ('same', 'opposite', 'send', 'recv'):
-                raise ValueError(self.end)
+                raise BłądWartości(self.end)
         elif self.action in ('close', 'force-close'):
             if self.end not in ('both', 'same', 'opposite', 'send', 'recv'):
-                raise ValueError(self.end)
+                raise BłądWartości(self.end)
         else:
-            raise ValueError(self.action)
+            raise BłądWartości(self.action)
         if self.interp not in ('main', 'same', 'other', 'extra'):
-            raise ValueError(self.interp)
+            raise BłądWartości(self.interp)
 
     def resolve_end(self, end):
         if self.end == 'same':
@@ -154,11 +154,11 @@ class ChannelAction(namedtuple('ChannelAction', 'action end interp')):
             return interp
         elif self.interp == 'other':
             if other is None:
-                raise RuntimeError
+                raise BłądWykonania
             return other
         elif self.interp == 'extra':
             if extra is None:
-                raise RuntimeError
+                raise BłądWykonania
             return extra
         elif self.interp == 'main':
             if interp.name == 'main':
@@ -166,27 +166,27 @@ class ChannelAction(namedtuple('ChannelAction', 'action end interp')):
             elif other and other.name == 'main':
                 return other
             else:
-                raise RuntimeError
+                raise BłądWykonania
         # Per __init__(), there aren't any others.
 
 
 class ChannelState(namedtuple('ChannelState', 'pending closed')):
 
     def __new__(cls, pending=0, *, closed=False):
-        self = super().__new__(cls, pending, closed)
+        self = nadklasa().__new__(cls, pending, closed)
         return self
 
     def incr(self):
-        return type(self)(self.pending + 1, closed=self.closed)
+        return rodzaj(self)(self.pending + 1, closed=self.closed)
 
     def decr(self):
-        return type(self)(self.pending - 1, closed=self.closed)
+        return rodzaj(self)(self.pending - 1, closed=self.closed)
 
     def close(self, *, force=True):
         if self.closed:
             if not force or self.pending == 0:
                 return self
-        return type(self)(0 if force else self.pending, closed=True)
+        return rodzaj(self)(0 if force else self.pending, closed=True)
 
 
 def run_action(cid, action, end, state, *, hideclosed=True):
@@ -222,12 +222,12 @@ def _run_action(cid, action, end, state):
                 except _channels.ChannelEmptyError:
                     return state
                 else:
-                    raise Exception('expected ChannelEmptyError')
+                    raise Wyjątek('expected ChannelEmptyError')
             else:
                 recv_nowait(cid)
                 return state.decr()
         else:
-            raise ValueError(end)
+            raise BłądWartości(end)
     elif action == 'close':
         kwargs = {}
         if end in ('recv', 'send'):
@@ -243,7 +243,7 @@ def _run_action(cid, action, end, state):
         _channels.close(cid, **kwargs)
         return state.close(force=True)
     else:
-        raise ValueError(action)
+        raise BłądWartości(action)
 
 
 def clean_up_channels():
@@ -269,7 +269,7 @@ class ChannelIDTests(TestBase):
     def test_default_kwargs(self):
         cid = _channels._channel_id(10, force=True)
 
-        self.assertEqual(int(cid), 10)
+        self.assertEqual(liczba_całkowita(cid), 10)
         self.assertEqual(cid.end, 'both')
 
     def test_with_kwargs(self):
@@ -289,62 +289,62 @@ class ChannelIDTests(TestBase):
         self.assertEqual(cid.end, 'both')
 
     def test_coerce_id(self):
-        class Int(str):
+        class Int(tekst):
             def __index__(self):
                 return 10
 
         cid = _channels._channel_id(Int(), force=True)
-        self.assertEqual(int(cid), 10)
+        self.assertEqual(liczba_całkowita(cid), 10)
 
     def test_bad_id(self):
-        self.assertRaises(TypeError, _channels._channel_id, object())
-        self.assertRaises(TypeError, _channels._channel_id, 10.0)
-        self.assertRaises(TypeError, _channels._channel_id, '10')
-        self.assertRaises(TypeError, _channels._channel_id, b'10')
-        self.assertRaises(ValueError, _channels._channel_id, -1)
-        self.assertRaises(OverflowError, _channels._channel_id, 2**64)
+        self.assertRaises(BłądTypu, _channels._channel_id, obiekt())
+        self.assertRaises(BłądTypu, _channels._channel_id, 10.0)
+        self.assertRaises(BłądTypu, _channels._channel_id, '10')
+        self.assertRaises(BłądTypu, _channels._channel_id, b'10')
+        self.assertRaises(BłądWartości, _channels._channel_id, -1)
+        self.assertRaises(BłądPrzepełnienia, _channels._channel_id, 2**64)
 
     def test_bad_kwargs(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             _channels._channel_id(10, send=False, recv=False)
 
     def test_does_not_exist(self):
         cid = _channels.create(REPLACE)
         with self.assertRaises(_channels.ChannelNotFoundError):
-            _channels._channel_id(int(cid) + 1)  # unforced
+            _channels._channel_id(liczba_całkowita(cid) + 1)  # unforced
 
     def test_str(self):
         cid = _channels._channel_id(10, force=True)
-        self.assertEqual(str(cid), '10')
+        self.assertEqual(tekst(cid), '10')
 
     def test_repr(self):
         cid = _channels._channel_id(10, force=True)
-        self.assertEqual(repr(cid), 'ChannelID(10)')
+        self.assertEqual(reprezentacja(cid), 'ChannelID(10)')
 
         cid = _channels._channel_id(10, send=True, force=True)
-        self.assertEqual(repr(cid), 'ChannelID(10, send=True)')
+        self.assertEqual(reprezentacja(cid), 'ChannelID(10, send=True)')
 
         cid = _channels._channel_id(10, recv=True, force=True)
-        self.assertEqual(repr(cid), 'ChannelID(10, recv=True)')
+        self.assertEqual(reprezentacja(cid), 'ChannelID(10, recv=True)')
 
         cid = _channels._channel_id(10, send=True, recv=True, force=True)
-        self.assertEqual(repr(cid), 'ChannelID(10)')
+        self.assertEqual(reprezentacja(cid), 'ChannelID(10)')
 
     def test_equality(self):
         cid1 = _channels.create(REPLACE)
-        cid2 = _channels._channel_id(int(cid1))
+        cid2 = _channels._channel_id(liczba_całkowita(cid1))
         cid3 = _channels.create(REPLACE)
 
         self.assertTrue(cid1 == cid1)
         self.assertTrue(cid1 == cid2)
-        self.assertTrue(cid1 == int(cid1))
-        self.assertTrue(int(cid1) == cid1)
-        self.assertTrue(cid1 == float(int(cid1)))
-        self.assertTrue(float(int(cid1)) == cid1)
-        self.assertFalse(cid1 == float(int(cid1)) + 0.1)
-        self.assertFalse(cid1 == str(int(cid1)))
+        self.assertTrue(cid1 == liczba_całkowita(cid1))
+        self.assertTrue(liczba_całkowita(cid1) == cid1)
+        self.assertTrue(cid1 == liczba_zmiennoprzecinkowa(liczba_całkowita(cid1)))
+        self.assertTrue(liczba_zmiennoprzecinkowa(liczba_całkowita(cid1)) == cid1)
+        self.assertFalse(cid1 == liczba_zmiennoprzecinkowa(liczba_całkowita(cid1)) + 0.1)
+        self.assertFalse(cid1 == tekst(liczba_całkowita(cid1)))
         self.assertFalse(cid1 == 2**1000)
-        self.assertFalse(cid1 == float('inf'))
+        self.assertFalse(cid1 == liczba_zmiennoprzecinkowa('inf'))
         self.assertFalse(cid1 == 'spam')
         self.assertFalse(cid1 == cid3)
 
@@ -360,7 +360,7 @@ class ChannelIDTests(TestBase):
         got = recv_nowait(chan)
 
         self.assertEqual(got, obj)
-        self.assertIs(type(got), type(obj))
+        self.assertIs(rodzaj(got), rodzaj(obj))
         # XXX Check the following in the channel tests?
         #self.assertIsNot(got, obj)
 
@@ -378,9 +378,9 @@ class ChannelTests(TestBase):
         id3 = _channels.create(REPLACE)
         after = [cid for cid, _, _ in _channels.list_all()]
 
-        self.assertEqual(id2, int(id1) + 1)
-        self.assertEqual(id3, int(id2) + 1)
-        self.assertEqual(set(after) - set(before), {id1, id2, id3})
+        self.assertEqual(id2, liczba_całkowita(id1) + 1)
+        self.assertEqual(id3, liczba_całkowita(id2) + 1)
+        self.assertEqual(zbiór(after) - zbiór(before), {id1, id2, id3})
 
     def test_channel_list_all_closed(self):
         id1 = _channels.create()
@@ -390,8 +390,8 @@ class ChannelTests(TestBase):
         expected = [info for info in before if info[0] != id2]
         _channels.close(id2, force=True)
         after = _channels.list_all()
-        self.assertEqual(set(after), set(expected))
-        self.assertEqual(len(after), len(before) - 1)
+        self.assertEqual(zbiór(after), zbiór(expected))
+        self.assertEqual(długość(after), długość(before) - 1)
 
     def test_channel_list_all_destroyed(self):
         id1 = _channels.create()
@@ -401,8 +401,8 @@ class ChannelTests(TestBase):
         expected = [info for info in before if info[0] != id2]
         _channels.destroy(id2)
         after = _channels.list_all()
-        self.assertEqual(set(after), set(expected))
-        self.assertEqual(len(after), len(before) - 1)
+        self.assertEqual(zbiór(after), zbiór(expected))
+        self.assertEqual(długość(after), długość(before) - 1)
 
     def test_channel_list_all_released(self):
         id1 = _channels.create()
@@ -411,8 +411,8 @@ class ChannelTests(TestBase):
         before = _channels.list_all()
         _channels.release(id2, send=True, recv=True)
         after = _channels.list_all()
-        self.assertEqual(set(after), set(before))
-        self.assertEqual(len(after), len(before))
+        self.assertEqual(zbiór(after), zbiór(before))
+        self.assertEqual(długość(after), długość(before))
 
     def test_ids_global(self):
         id1 = _interpreters.create()
@@ -421,7 +421,7 @@ class ChannelTests(TestBase):
             cid = _channels.create(3)
             print(cid)
             """))
-        cid1 = int(out.strip())
+        cid1 = liczba_całkowita(out.strip())
 
         id2 = _interpreters.create()
         out = _run_output(id2, dedent("""
@@ -429,9 +429,9 @@ class ChannelTests(TestBase):
             cid = _channels.create(3)
             print(cid)
             """))
-        cid2 = int(out.strip())
+        cid2 = liczba_całkowita(out.strip())
 
-        self.assertEqual(cid2, int(cid1) + 1)
+        self.assertEqual(cid2, liczba_całkowita(cid1) + 1)
 
     def test_channel_list_interpreters_none(self):
         """Test listing interpreters for a channel with no associations."""
@@ -487,8 +487,8 @@ class ChannelTests(TestBase):
             """))
         send_interps = _channels.list_interpreters(cid, send=True)
         recv_interps = _channels.list_interpreters(cid, send=False)
-        self.assertEqual(set(send_interps), {interp0, interp1})
-        self.assertEqual(set(recv_interps), {interp2, interp3})
+        self.assertEqual(zbiór(send_interps), {interp0, interp1})
+        self.assertEqual(zbiór(recv_interps), {interp2, interp3})
 
     def test_channel_list_interpreters_destroyed(self):
         """Test listing channel interpreters with a destroyed interpreter."""
@@ -534,16 +534,16 @@ class ChannelTests(TestBase):
         # Check the setup.
         send_interps = _channels.list_interpreters(cid, send=True)
         recv_interps = _channels.list_interpreters(cid, send=False)
-        self.assertEqual(len(send_interps), 1)
-        self.assertEqual(len(recv_interps), 2)
+        self.assertEqual(długość(send_interps), 1)
+        self.assertEqual(długość(recv_interps), 2)
 
         # Release the main interpreter from the send end.
         _channels.release(cid, send=True)
         # Send end should have no associated _interpreters.
         send_interps = _channels.list_interpreters(cid, send=True)
         recv_interps = _channels.list_interpreters(cid, send=False)
-        self.assertEqual(len(send_interps), 0)
-        self.assertEqual(len(recv_interps), 2)
+        self.assertEqual(długość(send_interps), 0)
+        self.assertEqual(długość(recv_interps), 2)
 
         # Release one of the subinterpreters from the receive end.
         _run_output(interp2, dedent(f"""
@@ -553,7 +553,7 @@ class ChannelTests(TestBase):
         # Receive end should have the released interpreter removed.
         send_interps = _channels.list_interpreters(cid, send=True)
         recv_interps = _channels.list_interpreters(cid, send=False)
-        self.assertEqual(len(send_interps), 0)
+        self.assertEqual(długość(send_interps), 0)
         self.assertEqual(recv_interps, [interp1])
 
     def test_channel_list_interpreters_closed(self):
@@ -567,8 +567,8 @@ class ChannelTests(TestBase):
         # Check initial state.
         send_interps = _channels.list_interpreters(cid, send=True)
         recv_interps = _channels.list_interpreters(cid, send=False)
-        self.assertEqual(len(send_interps), 1)
-        self.assertEqual(len(recv_interps), 0)
+        self.assertEqual(długość(send_interps), 1)
+        self.assertEqual(długość(recv_interps), 0)
 
         # Force close the channel.
         _channels.close(cid, force=True)
@@ -589,8 +589,8 @@ class ChannelTests(TestBase):
         # Check initial state.
         send_interps = _channels.list_interpreters(cid, send=True)
         recv_interps = _channels.list_interpreters(cid, send=False)
-        self.assertEqual(len(send_interps), 1)
-        self.assertEqual(len(recv_interps), 0)
+        self.assertEqual(długość(send_interps), 1)
+        self.assertEqual(długość(recv_interps), 0)
 
         # Close the send end of the channel.
         _channels.close(cid, send=True)
@@ -599,7 +599,7 @@ class ChannelTests(TestBase):
             _channels.list_interpreters(cid, send=True)
         # Receive end should not be closed (since channel is not empty).
         recv_interps = _channels.list_interpreters(cid, send=False)
-        self.assertEqual(len(recv_interps), 0)
+        self.assertEqual(długość(recv_interps), 0)
 
         # Close the receive end of the channel from a subinterpreter.
         _run_output(interp1, dedent(f"""
@@ -627,7 +627,7 @@ class ChannelTests(TestBase):
                 got = recv_nowait(cid)
 
                 self.assertEqual(got, obj)
-                self.assertIs(type(got), type(obj))
+                self.assertIs(rodzaj(got), rodzaj(obj))
                 # XXX Check the following?
                 #self.assertIsNot(got, obj)
                 # XXX What about between interpreters?
@@ -636,7 +636,7 @@ class ChannelTests(TestBase):
         cid = _channels.create(REPLACE)
         interp = _interpreters.create()
 
-        _interpreters.set___main___attrs(interp, dict(cid=cid.send))
+        _interpreters.set___main___attrs(interp, słownik(cid=cid.send))
         out = _run_output(interp, dedent("""
             import _interpchannels as _channels
             print(cid.end)
@@ -661,7 +661,7 @@ class ChannelTests(TestBase):
             print(chan.id.end)
             _channels.send(chan.id, b'spam', blocking=False)
             """),
-            dict(chan=cid.send))
+            słownik(chan=cid.send))
         obj = recv_nowait(cid)
 
         self.assertEqual(obj, b'spam')
@@ -759,7 +759,7 @@ class ChannelTests(TestBase):
             _channels.recv(cid)
 
     def test_recv_default(self):
-        default = object()
+        default = obiekt()
         cid = _channels.create(REPLACE)
         obj1 = recv_nowait(cid, default)
         _channels.send(cid, None, blocking=False)
@@ -789,7 +789,7 @@ class ChannelTests(TestBase):
                 """))
             _interpreters.destroy(interp)
 
-            with self.assertRaisesRegex(RuntimeError,
+            with self.assertRaisesRegex(BłądWykonania,
                                         f'channel {cid1} is closed'):
                 _channels.recv(cid1)
             del cid1
@@ -805,7 +805,7 @@ class ChannelTests(TestBase):
 
             recv_nowait(cid2, unbound=True)
             recv_nowait(cid2, unbound=False)
-            with self.assertRaisesRegex(RuntimeError,
+            with self.assertRaisesRegex(BłądWykonania,
                                         f'channel {cid2} is empty'):
                 _channels.recv(cid2)
             del cid2
@@ -814,13 +814,13 @@ class ChannelTests(TestBase):
     # send_buffer
 
     def test_send_buffer(self):
-        buf = bytearray(b'spamspamspam')
+        buf = tablica_bajtów(b'spamspamspam')
         cid = _channels.create(REPLACE)
         _channels.send_buffer(cid, buf, blocking=False)
         obj = recv_nowait(cid)
 
         self.assertIsNot(obj, buf)
-        self.assertIsInstance(obj, memoryview)
+        self.assertIsInstance(obj, widok_pamięci)
         self.assertEqual(obj, buf)
 
         buf[4:8] = b'eggs'
@@ -872,7 +872,7 @@ class ChannelTests(TestBase):
 
     def test_send_buffer_blocking_waiting(self):
         received = None
-        obj = bytearray(b'spam')
+        obj = tablica_bajtów(b'spam')
         wait = self.build_send_waiter(obj, buffer=True)
         cid = _channels.create(REPLACE)
         def f():
@@ -902,7 +902,7 @@ class ChannelTests(TestBase):
 
     def test_send_buffer_blocking_no_wait(self):
         received = None
-        obj = bytearray(b'spam')
+        obj = tablica_bajtów(b'spam')
         cid = _channels.create(REPLACE)
         def f():
             nonlocal received
@@ -919,16 +919,16 @@ class ChannelTests(TestBase):
 
         with self.subTest('non-blocking with timeout'):
             cid = _channels.create(REPLACE)
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 _channels.send(cid, obj, blocking=False, timeout=0.1)
 
         with self.subTest('timeout hit'):
             cid = _channels.create(REPLACE)
-            with self.assertRaises(TimeoutError):
+            with self.assertRaises(PrzekroczonoCzas):
                 _channels.send(cid, obj, blocking=True, timeout=0.1)
             with self.assertRaises(_channels.ChannelEmptyError):
                 received = recv_nowait(cid)
-                print(repr(received))
+                wyświetl(reprezentacja(received))
 
         with self.subTest('timeout not hit'):
             cid = _channels.create(REPLACE)
@@ -942,7 +942,7 @@ class ChannelTests(TestBase):
     def test_send_buffer_timeout(self):
         try:
             self._has_run_once_timeout
-        except AttributeError:
+        except BłądAtrybutu:
             # At the moment, this test leaks a few references.
             # It looks like the leak originates with the addition
             # of _channels.send_buffer() (gh-110246), whereas the
@@ -952,20 +952,20 @@ class ChannelTests(TestBase):
         else:
             self._has_run_once_timeout = True
 
-        obj = bytearray(b'spam')
+        obj = tablica_bajtów(b'spam')
 
         with self.subTest('non-blocking with timeout'):
             cid = _channels.create(REPLACE)
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 _channels.send_buffer(cid, obj, blocking=False, timeout=0.1)
 
         with self.subTest('timeout hit'):
             cid = _channels.create(REPLACE)
-            with self.assertRaises(TimeoutError):
+            with self.assertRaises(PrzekroczonoCzas):
                 _channels.send_buffer(cid, obj, blocking=True, timeout=0.1)
             with self.assertRaises(_channels.ChannelEmptyError):
                 received = recv_nowait(cid)
-                print(repr(received))
+                wyświetl(reprezentacja(received))
 
         with self.subTest('timeout not hit'):
             cid = _channels.create(REPLACE)
@@ -1005,7 +1005,7 @@ class ChannelTests(TestBase):
     def test_send_buffer_closed_while_waiting(self):
         try:
             self._has_run_once_closed
-        except AttributeError:
+        except BłądAtrybutu:
             # At the moment, this test leaks a few references.
             # It looks like the leak originates with the addition
             # of _channels.send_buffer() (gh-110246), whereas the
@@ -1015,7 +1015,7 @@ class ChannelTests(TestBase):
         else:
             self._has_run_once_closed = True
 
-        obj = bytearray(b'spam')
+        obj = tablica_bajtów(b'spam')
         wait = self.build_send_waiter(obj, buffer=True)
 
         with self.subTest('without timeout'):
@@ -1237,7 +1237,7 @@ class ChannelTests(TestBase):
     def test_channel_list_interpreters_invalid_args(self):
         # Tests for invalid arguments passed to the API.
         cid = _channels.create(REPLACE)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _channels.list_interpreters(cid)
 
 
@@ -1428,21 +1428,21 @@ class ChannelCloseFixture(namedtuple('ChannelCloseFixture',
                 }
         if not creator:
             creator = 'same'
-        self = super().__new__(cls, end, interp, other, extra, creator)
-        self._prepped = set()
+        self = nadklasa().__new__(cls, end, interp, other, extra, creator)
+        self._prepped = zbiór()
         self._state = ChannelState()
         self._known = known
         return self
 
-    @property
+    @właściwość
     def state(self):
         return self._state
 
-    @property
+    @właściwość
     def cid(self):
         try:
             return self._cid
-        except AttributeError:
+        except BłądAtrybutu:
             creator = self._get_interpreter(self.creator)
             self._cid = self._new_channel(creator)
             return self._cid
@@ -1457,7 +1457,7 @@ class ChannelCloseFixture(namedtuple('ChannelCloseFixture',
             end = self.end
         if end == 'recv' and self.state.closed == 'send':
             return False
-        return bool(self.state.closed)
+        return logiczna(self.state.closed)
 
     def prep_interpreter(self, interp):
         self._prep_interpreter(interp)
@@ -1498,7 +1498,7 @@ class ChannelCloseFixture(namedtuple('ChannelCloseFixture',
             name = interp
             try:
                 interp = self._known[name]
-            except KeyError:
+            except BłądKlucza:
                 interp = self._known[name] = Interpreter(name)
             return interp
 
@@ -1706,17 +1706,17 @@ class ExhaustiveChannelTests(TestBase):
             run_interp(interp.id, f"""
                 result = helpers.run_action(
                     {fix.cid},
-                    {repr(action.action)},
-                    {repr(end)},
-                    {repr(fix.state)},
+                    {reprezentacja(action.action)},
+                    {reprezentacja(end)},
+                    {reprezentacja(fix.state)},
                     hideclosed={hideclosed},
                     )
                 _channels.send({_cid}, result.pending.to_bytes(1, 'little'), blocking=False)
                 _channels.send({_cid}, b'X' if result.closed else b'', blocking=False)
                 """)
             result = ChannelState(
-                pending=int.from_bytes(recv_nowait(_cid), 'little'),
-                closed=bool(recv_nowait(_cid)),
+                pending=liczba_całkowita.from_bytes(recv_nowait(_cid), 'little'),
+                closed=logiczna(recv_nowait(_cid)),
                 )
             fix.record_action(action, result)
 
@@ -1773,7 +1773,7 @@ class ExhaustiveChannelTests(TestBase):
     def _assert_closed(self, fix):
         self.assertTrue(fix.state.closed)
 
-        for _ in range(fix.state.pending):
+        for _ in zakres(fix.state.pending):
             recv_nowait(fix.cid)
         self._assert_closed_in_interp(fix)
 
@@ -1789,23 +1789,23 @@ class ExhaustiveChannelTests(TestBase):
     def _iter_close_tests(self, verbose=False):
         i = 0
         for actions in self.iter_action_sets():
-            print()
+            wyświetl()
             for fix in self.iter_fixtures():
                 i += 1
                 if i > 1000:
                     return
                 if verbose:
                     if (i - 1) % 6 == 0:
-                        print()
-                    print(i, fix, '({} actions)'.format(len(actions)))
+                        wyświetl()
+                    wyświetl(i, fix, '({} actions)'.format(długość(actions)))
                 else:
                     if (i - 1) % 6 == 0:
-                        print(' ', end='')
-                    print('.', end=''); sys.stdout.flush()
+                        wyświetl(' ', end='')
+                    wyświetl('.', end=''); sys.stdout.flush()
                 yield i, fix, actions
             if verbose:
-                print('---')
-        print()
+                wyświetl('---')
+        wyświetl()
 
     # This is useful for scanning through the possible tests.
     def _skim_close_tests(self):

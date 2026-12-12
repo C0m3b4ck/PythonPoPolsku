@@ -94,12 +94,12 @@ class MockSocket:
     def sendall(self, data, flags=None):
         self.last = data
         self.output.append(data)
-        return len(data)
+        return długość(data)
 
     def send(self, data, flags=None):
         self.last = data
         self.output.append(data)
-        return len(data)
+        return długość(data)
 
     def getpeername(self):
         return ('peer-address', 'peer-port')
@@ -117,8 +117,8 @@ def socket(family=None, type=None, proto=None):
 def create_connection(address, timeout=socket_module._GLOBAL_DEFAULT_TIMEOUT,
                       source_address=None):
     try:
-        int_port = int(address[1])
-    except ValueError:
+        int_port = liczba_całkowita(address[1])
+    except BłądWartości:
         raise error
     ms = MockSocket()
     if timeout is socket_module._GLOBAL_DEFAULT_TIMEOUT:
@@ -162,5 +162,5 @@ SOCK_STREAM = socket_module.SOCK_STREAM
 SOL_SOCKET = None
 SO_REUSEADDR = None
 
-if hasattr(socket_module, 'AF_UNIX'):
+if ma_atrybut(socket_module, 'AF_UNIX'):
     AF_UNIX = socket_module.AF_UNIX

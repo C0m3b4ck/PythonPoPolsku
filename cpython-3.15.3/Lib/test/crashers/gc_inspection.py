@@ -21,12 +21,12 @@ import gc
 
 
 def g():
-    marker = object()
+    marker = obiekt()
     yield marker
     # now the marker is in the tuple being constructed
-    [tup] = [x for x in gc.get_referrers(marker) if type(x) is tuple]
-    print(tup)
-    print(tup[1])
+    [tup] = [x for x in gc.get_referrers(marker) if rodzaj(x) is krotka]
+    wyświetl(tup)
+    wyświetl(tup[1])
 
 
-tuple(g())
+krotka(g())

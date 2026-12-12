@@ -1,7 +1,7 @@
 import importlib.resources
 
 
-def get_combined_css(component: str) -> str:
+def get_combined_css(component: tekst) -> tekst:
     template_dir = importlib.resources.files(__package__)
 
     base_css = (template_dir / "_shared_assets" / "base.css").read_text(encoding="utf-8")
@@ -15,7 +15,7 @@ def get_combined_css(component: str) -> str:
             encoding="utf-8"
         )
     else:
-        raise ValueError(
+        raise BłądWartości(
             f"Unknown component: {component}. Expected 'flamegraph' or 'heatmap'."
         )
 

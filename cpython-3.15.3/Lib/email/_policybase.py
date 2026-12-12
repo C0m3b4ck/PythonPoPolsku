@@ -21,7 +21,7 @@ valid_header_name_re = re.compile("[\041-\071\073-\176]+$")
 def validate_header_name(name):
     # Validate header name according to RFC 5322
     if not valid_header_name_re.match(name):
-        raise ValueError(
+        raise BłądWartości(
             f"Header field name contains invalid characters: {name!r}")
 
 class _PolicyBase:
@@ -54,10 +54,10 @@ class _PolicyBase:
 
         """
         for name, value in kw.items():
-            if hasattr(self, name):
-                super(_PolicyBase,self).__setattr__(name, value)
+            if ma_atrybut(self, name):
+                nadklasa(_PolicyBase,self).__setattr__(name, value)
             else:
-                raise TypeError(
+                raise BłądTypu(
                     "{!r} is an invalid keyword argument for {}".format(
                         name, self.__class__.__name__))
 
@@ -75,21 +75,21 @@ class _PolicyBase:
         """
         newpolicy = self.__class__.__new__(self.__class__)
         for attr, value in self.__dict__.items():
-            object.__setattr__(newpolicy, attr, value)
+            obiekt.__setattr__(newpolicy, attr, value)
         for attr, value in kw.items():
-            if not hasattr(self, attr):
-                raise TypeError(
+            if not ma_atrybut(self, attr):
+                raise BłądTypu(
                     "{!r} is an invalid keyword argument for {}".format(
                         attr, self.__class__.__name__))
-            object.__setattr__(newpolicy, attr, value)
+            obiekt.__setattr__(newpolicy, attr, value)
         return newpolicy
 
     def __setattr__(self, name, value):
-        if hasattr(self, name):
+        if ma_atrybut(self, name):
             msg = "{!r} object attribute {!r} is read-only"
         else:
             msg = "{!r} object has no attribute {!r}"
-        raise AttributeError(msg.format(self.__class__.__name__, name))
+        raise BłądAtrybutu(msg.format(self.__class__.__name__, name))
 
     def __add__(self, other):
         """Non-default values from right operand override those from left.
@@ -111,7 +111,7 @@ def _extend_docstrings(cls):
     for name, attr in cls.__dict__.items():
         if attr.__doc__ and attr.__doc__.startswith('+'):
             for c in (c for base in cls.__bases__ for c in base.mro()):
-                doc = getattr(getattr(c, name), '__doc__')
+                doc = pobierz_atrybut(pobierz_atrybut(c, name), '__doc__')
                 if doc:
                     attr.__doc__ = _append_doc(doc, attr.__doc__)
                     break
@@ -242,14 +242,14 @@ class Policy(_PolicyBase, metaclass=abc.ABCMeta):
         characters.  The lines passed in by the email package may contain
         surrogateescaped binary data.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abc.abstractmethod
     def header_store_parse(self, name, value):
         """Given the header name and the value provided by the application
         program, return the (name, value) that should be stored in the model.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abc.abstractmethod
     def header_fetch_parse(self, name, value):
@@ -260,7 +260,7 @@ class Policy(_PolicyBase, metaclass=abc.ABCMeta):
         The returned value should not contain any surrogateescaped data.
 
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abc.abstractmethod
     def fold(self, name, value):
@@ -272,7 +272,7 @@ class Policy(_PolicyBase, metaclass=abc.ABCMeta):
         surrogateescaped data.
 
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abc.abstractmethod
     def fold_binary(self, name, value):
@@ -282,7 +282,7 @@ class Policy(_PolicyBase, metaclass=abc.ABCMeta):
         email package may contain surrogateescaped binary data.
 
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
 
 @_extend_docstrings
@@ -298,7 +298,7 @@ class Compat32(Policy):
     def _sanitize_header(self, name, value):
         # If the header value contains surrogates, return a Header using
         # the unknown-8bit charset to encode the bytes as encoded words.
-        if not isinstance(value, str):
+        if not jest_instancją(value, tekst):
             # Assume it is already a header object
             return value
         if _has_surrogates(value):
@@ -358,7 +358,7 @@ class Compat32(Policy):
     def _fold(self, name, value, sanitize):
         parts = []
         parts.append('%s: ' % name)
-        if isinstance(value, str):
+        if jest_instancją(value, tekst):
             if _has_surrogates(value):
                 if sanitize:
                     h = header.Header(value,

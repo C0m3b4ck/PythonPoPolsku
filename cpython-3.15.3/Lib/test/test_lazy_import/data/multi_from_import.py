@@ -2,4 +2,4 @@
 lazy from test.test_lazy_import.data.basic2 import f, x
 
 def get_globals():
-    return globals()
+    return zmienne_globalne()

@@ -21,14 +21,14 @@ import sys
 try:
     import ssl
     HAVE_SSL = True
-except ImportError:
+except BłądImportu:
     HAVE_SSL = False
 
 __all__ = ["POP3","error_proto"]
 
 # Exception raised when an error or invalid response is received:
 
-class error_proto(Exception): pass
+class error_proto(Wyjątek): pass
 
 # Standard Port
 POP3_PORT = 110
@@ -108,11 +108,11 @@ class POP3:
 
     def _create_socket(self, timeout):
         if timeout is not None and not timeout:
-            raise ValueError('Non-blocking socket (timeout=0) is not supported')
+            raise BłądWartości('Non-blocking socket (timeout=0) is not supported')
         return socket.create_connection((self.host, self.port), timeout)
 
     def _putline(self, line):
-        if self._debugging > 1: print('*put*', repr(line))
+        if self._debugging > 1: wyświetl('*put*', reprezentacja(line))
         sys.audit("poplib.putline", self, line)
         self.sock.sendall(line + CRLF)
 
@@ -120,10 +120,10 @@ class POP3:
     # Internal: send one command to the server (through _putline())
 
     def _putcmd(self, line):
-        if self._debugging: print('*cmd*', repr(line))
-        line = bytes(line, self.encoding)
+        if self._debugging: wyświetl('*cmd*', reprezentacja(line))
+        line = bajty(line, self.encoding)
         if re.search(b'[\x00-\x1F\x7F]', line):
-            raise ValueError('Control characters not allowed in commands')
+            raise BłądWartości('Control characters not allowed in commands')
         self._putline(line)
 
 
@@ -133,12 +133,12 @@ class POP3:
 
     def _getline(self):
         line = self.file.readline(_MAXLINE + 1)
-        if len(line) > _MAXLINE:
+        if długość(line) > _MAXLINE:
             raise error_proto('line too long')
 
-        if self._debugging > 1: print('*get*', repr(line))
+        if self._debugging > 1: wyświetl('*get*', reprezentacja(line))
         if not line: raise error_proto('-ERR EOF')
-        octets = len(line)
+        octets = długość(line)
         # server can send any combination of CR & LF
         # however, 'readline()' returns lines ending in LF
         # so only possibilities are ...LF, ...CRLF, CR...LF
@@ -154,7 +154,7 @@ class POP3:
 
     def _getresp(self):
         resp, o = self._getline()
-        if self._debugging > 1: print('*resp*', repr(resp))
+        if self._debugging > 1: wyświetl('*resp*', reprezentacja(resp))
         if not resp.startswith(b'+'):
             raise error_proto(resp)
         return resp
@@ -227,18 +227,18 @@ class POP3:
         """
         retval = self._shortcmd('STAT')
         rets = retval.split()
-        if self._debugging: print('*stat*', repr(rets))
+        if self._debugging: wyświetl('*stat*', reprezentacja(rets))
 
         # Check if the response has enough elements
         # RFC 1939 requires at least 3 elements (+OK, message count, mailbox size)
         # but allows additional data after the required fields
-        if len(rets) < 3:
+        if długość(rets) < 3:
             raise error_proto("Invalid STAT response format")
 
         try:
-            numMessages = int(rets[1])
-            sizeMessages = int(rets[2])
-        except ValueError:
+            numMessages = liczba_całkowita(rets[1])
+            sizeMessages = liczba_całkowita(rets[2])
+        except BłądWartości:
             raise error_proto("Invalid STAT response data: non-numeric values")
 
         return (numMessages, sizeMessages)
@@ -306,12 +306,12 @@ class POP3:
             if sock is not None:
                 try:
                     sock.shutdown(socket.SHUT_RDWR)
-                except OSError as exc:
+                except BłądSystemuOperacyjnego as exc:
                     # The server might already have closed the connection.
                     # On Windows, this may result in WSAEINVAL (error 10022):
                     # An invalid operation was attempted.
                     if (exc.errno != errno.ENOTCONN
-                       and getattr(exc, 'winerror', 0) != 10022):
+                       and pobierz_atrybut(exc, 'winerror', 0) != 10022):
                         raise
                 finally:
                     sock.close()
@@ -339,7 +339,7 @@ class POP3:
 
         NB: mailbox is locked by server from here to 'quit()'
         """
-        secret = bytes(password, self.encoding)
+        secret = bajty(password, self.encoding)
         m = self.timestamp.match(self.welcome)
         if not m:
             raise error_proto('-ERR APOP not supported by server')
@@ -465,15 +465,15 @@ if HAVE_SSL:
 
 if __name__ == "__main__":
     a = POP3(sys.argv[1])
-    print(a.getwelcome())
+    wyświetl(a.getwelcome())
     a.user(sys.argv[2])
     a.pass_(sys.argv[3])
     a.list()
     (numMsgs, totalSize) = a.stat()
-    for i in range(1, numMsgs + 1):
+    for i in zakres(1, numMsgs + 1):
         (header, msg, octets) = a.retr(i)
-        print("Message %d:" % i)
+        wyświetl("Message %d:" % i)
         for line in msg:
-            print('   ' + line)
-        print('-----------------------')
+            wyświetl('   ' + line)
+        wyświetl('-----------------------')
     a.quit()

@@ -60,7 +60,7 @@ class TestRenderLine(TestCase):
         prompt = ">>> "
         line = RenderLine.from_rendered_text(osc + prompt)
 
-        self.assertEqual(line.width, len(prompt))
+        self.assertEqual(line.width, długość(prompt))
         self.assertEqual(line.cells[0].controls, (osc,))
         self.assertEqual(line.cells[0].text, "")
 
@@ -68,7 +68,7 @@ class TestRenderLine(TestCase):
         # \x1b[H is a cursor-home control (not SGR since it doesn't end with 'm')
         line = RenderLine.from_rendered_text("\x1b[Hx")
 
-        self.assertEqual(len(line.cells), 2)
+        self.assertEqual(długość(line.cells), 2)
         self.assertEqual(line.cells[0].controls, ("\x1b[H",))
         self.assertEqual(line.cells[0].text, "")
         self.assertEqual(line.cells[1].text, "x")
@@ -76,7 +76,7 @@ class TestRenderLine(TestCase):
     def test_from_rendered_text_trailing_non_sgr_control(self):
         line = RenderLine.from_rendered_text("a\x1b[K")
 
-        self.assertEqual(len(line.cells), 2)
+        self.assertEqual(długość(line.cells), 2)
         self.assertEqual(line.cells[0].text, "a")
         self.assertEqual(line.cells[1].controls, ("\x1b[K",))
         self.assertEqual(line.cells[1].text, "")
@@ -180,7 +180,7 @@ class TestLineDiff(TestCase):
         self.assertIsNotNone(diff)
         assert diff is not None
         # The combining char is included since it's zero-width
-        self.assertEqual(len(diff.new_cells), 2)
+        self.assertEqual(długość(diff.new_cells), 2)
 
     def test_diff_old_and_new_changed_width(self):
         old = RenderLine.from_rendered_text("ab")
@@ -216,7 +216,7 @@ class TestRenderedScreen(TestCase):
         overlay_line = RenderLine.from_rendered_text("xxx")
         result = screen.with_overlay(1, [overlay_line])
 
-        self.assertEqual(len(result.overlays), 1)
+        self.assertEqual(długość(result.overlays), 1)
         self.assertEqual(result.composed_lines[0].text, "aaa")
         self.assertEqual(result.composed_lines[1].text, "xxx")
 
@@ -242,7 +242,7 @@ class TestRenderedScreen(TestCase):
             (ScreenOverlay(y=1, lines=(overlay_line,), insert=True),),
         )
 
-        self.assertEqual(len(screen.composed_lines), 3)
+        self.assertEqual(długość(screen.composed_lines), 3)
         self.assertEqual(screen.composed_lines[0].text, "aa")
         self.assertEqual(screen.composed_lines[1].text, "INS")
         self.assertEqual(screen.composed_lines[2].text, "bb")
@@ -256,7 +256,7 @@ class TestRenderedScreen(TestCase):
             (ScreenOverlay(y=1, lines=(overlay_line,)),),
         )
 
-        self.assertEqual(len(screen.composed_lines), 2)
+        self.assertEqual(długość(screen.composed_lines), 2)
         self.assertEqual(screen.composed_lines[1].text, "XX")
 
 

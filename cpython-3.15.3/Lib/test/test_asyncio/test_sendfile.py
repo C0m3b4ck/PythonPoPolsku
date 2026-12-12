@@ -17,7 +17,7 @@ from test.test_asyncio import utils as test_utils
 
 try:
     import ssl
-except ImportError:
+except BłądImportu:
     ssl = None
 
 
@@ -34,12 +34,12 @@ class MySendfileProto(asyncio.Protocol):
         if loop is not None:
             self.connected = loop.create_future()
             self.done = loop.create_future()
-        self.data = bytearray()
+        self.data = tablica_bajtów()
         self.close_after = close_after
 
     def _assert_state(self, *expected):
         if self.state not in expected:
-            raise AssertionError(f'state: {self.state!r}, expected: {expected!r}')
+            raise BłądWarunku(f'state: {self.state!r}, expected: {expected!r}')
 
     def connection_made(self, transport):
         self.transport = transport
@@ -60,9 +60,9 @@ class MySendfileProto(asyncio.Protocol):
 
     def data_received(self, data):
         self._assert_state('CONNECTED')
-        self.nbytes += len(data)
+        self.nbytes += długość(data)
         self.data.extend(data)
-        super().data_received(data)
+        nadklasa().data_received(data)
         if self.close_after and self.nbytes >= self.close_after:
             self.transport.close()
 
@@ -72,7 +72,7 @@ class MyProto(asyncio.Protocol):
     def __init__(self, loop):
         self.started = False
         self.closed = False
-        self.data = bytearray()
+        self.data = tablica_bajtów()
         self.fut = loop.create_future()
         self.transport = None
 
@@ -106,25 +106,25 @@ class SendfileBase:
         BUF_SIZE = 4 * 1024   # 4 KiB
 
     def create_event_loop(self):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
-        with open(os_helper.TESTFN, 'wb') as fp:
+        with otwórz(os_helper.TESTFN, 'wb') as fp:
             fp.write(cls.DATA)
-        super().setUpClass()
+        nadklasa().setUpClass()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         os_helper.unlink(os_helper.TESTFN)
-        super().tearDownClass()
+        nadklasa().tearDownClass()
 
     def setUp(self):
-        self.file = open(os_helper.TESTFN, 'rb')
+        self.file = otwórz(os_helper.TESTFN, 'rb')
         self.addCleanup(self.file.close)
         self.loop = self.create_event_loop()
         self.set_event_loop(self.loop)
-        super().setUp()
+        nadklasa().setUp()
 
     def tearDown(self):
         # just in case if we have transport close callbacks
@@ -133,7 +133,7 @@ class SendfileBase:
 
         self.doCleanups()
         support.gc_collect()
-        super().tearDown()
+        nadklasa().tearDown()
 
     def run_loop(self, coro):
         return self.loop.run_until_complete(coro)
@@ -141,16 +141,16 @@ class SendfileBase:
 
 class SockSendfileMixin(SendfileBase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.__old_bufsize = constants.SENDFILE_FALLBACK_READBUFFER_SIZE
         constants.SENDFILE_FALLBACK_READBUFFER_SIZE = 1024 * 16
-        super().setUpClass()
+        nadklasa().setUpClass()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         constants.SENDFILE_FALLBACK_READBUFFER_SIZE = cls.__old_bufsize
-        super().tearDownClass()
+        nadklasa().tearDownClass()
 
     def make_socket(self, cleanup=True):
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -207,9 +207,9 @@ class SockSendfileMixin(SendfileBase):
         sock.close()
         self.run_loop(proto.wait_closed())
 
-        self.assertEqual(ret, len(self.DATA))
+        self.assertEqual(ret, długość(self.DATA))
         self.assertEqual(proto.data, self.DATA)
-        self.assertEqual(self.file.tell(), len(self.DATA))
+        self.assertEqual(self.file.tell(), długość(self.DATA))
 
     def test_sock_sendfile_with_offset_and_count(self):
         sock, proto = self.prepare_socksendfile()
@@ -238,7 +238,7 @@ class SockSendfileMixin(SendfileBase):
         with tempfile.TemporaryFile() as f:
             f.write(data)
             f.flush()
-            self.assertEqual(f.tell(), len(data))
+            self.assertEqual(f.tell(), długość(data))
 
             if force_fallback:
                 async def _sock_sendfile_fail(sock, file, offset, count):
@@ -248,17 +248,17 @@ class SockSendfileMixin(SendfileBase):
             else:
                 ret = self.run_loop(self.loop.sock_sendfile(sock, f, offset, None))
 
-            self.assertEqual(f.tell(), len(data))
+            self.assertEqual(f.tell(), długość(data))
 
         sock.close()
         self.run_loop(proto.wait_closed())
 
-        self.assertEqual(ret, len(data) - offset)
+        self.assertEqual(ret, długość(data) - offset)
 
 
     def test_sock_sendfile_offset(self):
         data = b'abcdef'
-        for offset in (0, len(data) // 2, len(data)):
+        for offset in (0, długość(data) // 2, długość(data)):
             for force_fallback in (False, True):
                 with self.subTest(offset=offset, force_fallback=force_fallback):
                     self.check_sock_sendfile_offset(data, offset, force_fallback)
@@ -277,13 +277,13 @@ class SockSendfileMixin(SendfileBase):
             return
         cli_proto.transport.close()
         self.run_loop(srv_proto.done)
-        self.assertEqual(ret, len(self.DATA) - offset)
-        self.assertEqual(srv_proto.nbytes, len(self.DATA) - offset)
+        self.assertEqual(ret, długość(self.DATA) - offset)
+        self.assertEqual(srv_proto.nbytes, długość(self.DATA) - offset)
         self.assertEqual(srv_proto.data, self.DATA[offset:])
-        self.assertEqual(self.file.tell(), len(self.DATA))
+        self.assertEqual(self.file.tell(), długość(self.DATA))
 
     def test_sendfile_offset(self):
-        for offset in (0, len(self.DATA) // 2, len(self.DATA)):
+        for offset in (0, długość(self.DATA) // 2, długość(self.DATA)):
             for fallback in (False, True):
                 with self.subTest(offset=offset, fallback=fallback):
                     self.check_sendfile_offset(offset, fallback)
@@ -297,10 +297,10 @@ class SockSendfileMixin(SendfileBase):
         sock.close()
         self.run_loop(proto.wait_closed())
 
-        self.assertEqual(ret, len(self.DATA))
+        self.assertEqual(ret, długość(self.DATA))
         expected = buf + self.DATA + buf
         self.assertEqual(proto.data, expected)
-        self.assertEqual(self.file.tell(), len(self.DATA))
+        self.assertEqual(self.file.tell(), długość(self.DATA))
 
 
 class SendfileMixin(SendfileBase):
@@ -357,7 +357,7 @@ class SendfileMixin(SendfileBase):
                 asyncio.DatagramProtocol,
                 family=socket.AF_INET))
         try:
-            with self.assertRaisesRegex(RuntimeError, "not supported"):
+            with self.assertRaisesRegex(BłądWykonania, "not supported"):
                 self.run_loop(
                     self.loop.sendfile(tr, self.file))
             self.assertEqual(0, self.file.tell())
@@ -371,10 +371,10 @@ class SendfileMixin(SendfileBase):
             self.loop.sendfile(cli_proto.transport, self.file))
         cli_proto.transport.close()
         self.run_loop(srv_proto.done)
-        self.assertEqual(ret, len(self.DATA))
-        self.assertEqual(srv_proto.nbytes, len(self.DATA))
+        self.assertEqual(ret, długość(self.DATA))
+        self.assertEqual(srv_proto.nbytes, długość(self.DATA))
         self.assertEqual(srv_proto.data, self.DATA)
-        self.assertEqual(self.file.tell(), len(self.DATA))
+        self.assertEqual(self.file.tell(), długość(self.DATA))
 
     def test_sendfile_force_fallback(self):
         srv_proto, cli_proto = self.prepare_sendfile()
@@ -390,14 +390,14 @@ class SendfileMixin(SendfileBase):
             self.loop.sendfile(cli_proto.transport, self.file))
         cli_proto.transport.close()
         self.run_loop(srv_proto.done)
-        self.assertEqual(ret, len(self.DATA))
-        self.assertEqual(srv_proto.nbytes, len(self.DATA))
+        self.assertEqual(ret, długość(self.DATA))
+        self.assertEqual(srv_proto.nbytes, długość(self.DATA))
         self.assertEqual(srv_proto.data, self.DATA)
-        self.assertEqual(self.file.tell(), len(self.DATA))
+        self.assertEqual(self.file.tell(), długość(self.DATA))
 
     def test_sendfile_force_unsupported_native(self):
         if sys.platform == 'win32':
-            if isinstance(self.loop, asyncio.ProactorEventLoop):
+            if jest_instancją(self.loop, asyncio.ProactorEventLoop):
                 self.skipTest("Fails on proactor event loop")
         srv_proto, cli_proto = self.prepare_sendfile()
 
@@ -425,15 +425,15 @@ class SendfileMixin(SendfileBase):
             self.loop.sendfile(cli_proto.transport, self.file))
         cli_proto.transport.close()
         self.run_loop(srv_proto.done)
-        self.assertEqual(ret, len(self.DATA))
-        self.assertEqual(srv_proto.nbytes, len(self.DATA))
+        self.assertEqual(ret, długość(self.DATA))
+        self.assertEqual(srv_proto.nbytes, długość(self.DATA))
         self.assertEqual(srv_proto.data, self.DATA)
-        self.assertEqual(self.file.tell(), len(self.DATA))
+        self.assertEqual(self.file.tell(), długość(self.DATA))
 
     def test_sendfile_for_closing_transp(self):
         srv_proto, cli_proto = self.prepare_sendfile()
         cli_proto.transport.close()
-        with self.assertRaisesRegex(RuntimeError, "is closing"):
+        with self.assertRaisesRegex(BłądWykonania, "is closing"):
             self.run_loop(self.loop.sendfile(cli_proto.transport, self.file))
         self.run_loop(srv_proto.done)
         self.assertEqual(srv_proto.nbytes, 0)
@@ -449,9 +449,9 @@ class SendfileMixin(SendfileBase):
         cli_proto.transport.write(SUFFIX)
         cli_proto.transport.close()
         self.run_loop(srv_proto.done)
-        self.assertEqual(ret, len(self.DATA))
+        self.assertEqual(ret, długość(self.DATA))
         self.assertEqual(srv_proto.data, PREFIX + self.DATA + SUFFIX)
-        self.assertEqual(self.file.tell(), len(self.DATA))
+        self.assertEqual(self.file.tell(), długość(self.DATA))
 
     def test_sendfile_ssl_pre_and_post_data(self):
         srv_proto, cli_proto = self.prepare_sendfile(is_ssl=True)
@@ -463,9 +463,9 @@ class SendfileMixin(SendfileBase):
         cli_proto.transport.write(SUFFIX)
         cli_proto.transport.close()
         self.run_loop(srv_proto.done)
-        self.assertEqual(ret, len(self.DATA))
+        self.assertEqual(ret, długość(self.DATA))
         self.assertEqual(srv_proto.data, PREFIX + self.DATA + SUFFIX)
-        self.assertEqual(self.file.tell(), len(self.DATA))
+        self.assertEqual(self.file.tell(), długość(self.DATA))
 
     def test_sendfile_partial(self):
         srv_proto, cli_proto = self.prepare_sendfile()
@@ -491,26 +491,26 @@ class SendfileMixin(SendfileBase):
 
     def test_sendfile_close_peer_after_receiving(self):
         srv_proto, cli_proto = self.prepare_sendfile(
-            close_after=len(self.DATA))
+            close_after=długość(self.DATA))
         ret = self.run_loop(
             self.loop.sendfile(cli_proto.transport, self.file))
         cli_proto.transport.close()
         self.run_loop(srv_proto.done)
-        self.assertEqual(ret, len(self.DATA))
-        self.assertEqual(srv_proto.nbytes, len(self.DATA))
+        self.assertEqual(ret, długość(self.DATA))
+        self.assertEqual(srv_proto.nbytes, długość(self.DATA))
         self.assertEqual(srv_proto.data, self.DATA)
-        self.assertEqual(self.file.tell(), len(self.DATA))
+        self.assertEqual(self.file.tell(), długość(self.DATA))
 
     def test_sendfile_ssl_close_peer_after_receiving(self):
         srv_proto, cli_proto = self.prepare_sendfile(
-            is_ssl=True, close_after=len(self.DATA))
+            is_ssl=True, close_after=długość(self.DATA))
         ret = self.run_loop(
             self.loop.sendfile(cli_proto.transport, self.file))
         self.run_loop(srv_proto.done)
-        self.assertEqual(ret, len(self.DATA))
-        self.assertEqual(srv_proto.nbytes, len(self.DATA))
+        self.assertEqual(ret, długość(self.DATA))
+        self.assertEqual(srv_proto.nbytes, długość(self.DATA))
         self.assertEqual(srv_proto.data, self.DATA)
-        self.assertEqual(self.file.tell(), len(self.DATA))
+        self.assertEqual(self.file.tell(), długość(self.DATA))
 
     def test_sendfile_ssl_close_peer_in_the_middle_closes_transport(self):
         # The protocol closes its transport when the connection is lost, as
@@ -536,12 +536,12 @@ class SendfileMixin(SendfileBase):
             return fut
 
         with mock.patch.object(self.loop, 'run_in_executor', run_in_executor):
-            with self.assertRaises(ConnectionError):
+            with self.assertRaises(BłądPołączenia):
                 self.run_loop(
                     self.loop.sendfile(cli_proto.transport, self.file))
         self.run_loop(srv_proto.done)
         self.run_loop(cli_proto.done)
-        self.assertTrue(1024 <= srv_proto.nbytes < len(self.DATA),
+        self.assertTrue(1024 <= srv_proto.nbytes < długość(self.DATA),
                         srv_proto.nbytes)
 
     # On Solaris, lowering SO_RCVBUF on a TCP connection after it has been
@@ -552,17 +552,17 @@ class SendfileMixin(SendfileBase):
                      "Doesn't work on Solaris")
     def test_sendfile_close_peer_in_the_middle_of_receiving(self):
         srv_proto, cli_proto = self.prepare_sendfile(close_after=1024)
-        with self.assertRaises(ConnectionError):
+        with self.assertRaises(BłądPołączenia):
             self.run_loop(
                 self.loop.sendfile(cli_proto.transport, self.file))
         self.run_loop(srv_proto.done)
 
-        self.assertTrue(1024 <= srv_proto.nbytes < len(self.DATA),
+        self.assertTrue(1024 <= srv_proto.nbytes < długość(self.DATA),
                         srv_proto.nbytes)
         if not (sys.platform == 'win32'
-                and isinstance(self.loop, asyncio.ProactorEventLoop)):
+                and jest_instancją(self.loop, asyncio.ProactorEventLoop)):
             # On Windows, Proactor uses transmitFile, which does not update tell()
-            self.assertTrue(1024 <= self.file.tell() < len(self.DATA),
+            self.assertTrue(1024 <= self.file.tell() < długość(self.DATA),
                             self.file.tell())
         self.assertTrue(cli_proto.transport.is_closing())
 
@@ -576,26 +576,26 @@ class SendfileMixin(SendfileBase):
         self.loop._sendfile_native = sendfile_native
 
         srv_proto, cli_proto = self.prepare_sendfile(close_after=1024)
-        with self.assertRaises(ConnectionError):
+        with self.assertRaises(BłądPołączenia):
             try:
                 self.run_loop(
                     self.loop.sendfile(cli_proto.transport, self.file))
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 # macOS may raise OSError of EPROTOTYPE when writing to a
                 # socket that is in the process of closing down.
                 if e.errno == errno.EPROTOTYPE and sys.platform == "darwin":
-                    raise ConnectionError
+                    raise BłądPołączenia
                 else:
                     raise
 
         self.run_loop(srv_proto.done)
 
-        self.assertTrue(1024 <= srv_proto.nbytes < len(self.DATA),
+        self.assertTrue(1024 <= srv_proto.nbytes < długość(self.DATA),
                         srv_proto.nbytes)
-        self.assertTrue(1024 <= self.file.tell() < len(self.DATA),
+        self.assertTrue(1024 <= self.file.tell() < długość(self.DATA),
                         self.file.tell())
 
-    @unittest.skipIf(not hasattr(os, 'sendfile'),
+    @unittest.skipIf(not ma_atrybut(os, 'sendfile'),
                      "Don't have native sendfile support")
     def test_sendfile_prevents_bare_write(self):
         srv_proto, cli_proto = self.prepare_sendfile()
@@ -607,17 +607,17 @@ class SendfileMixin(SendfileBase):
 
         t = self.loop.create_task(coro())
         self.run_loop(fut)
-        with self.assertRaisesRegex(RuntimeError,
+        with self.assertRaisesRegex(BłądWykonania,
                                     "sendfile is in progress"):
             cli_proto.transport.write(b'data')
         ret = self.run_loop(t)
-        self.assertEqual(ret, len(self.DATA))
+        self.assertEqual(ret, długość(self.DATA))
 
     def test_sendfile_no_fallback_for_fallback_transport(self):
         transport = mock.Mock()
         transport.is_closing.side_effect = lambda: False
         transport._sendfile_compatible = constants._SendfileMode.FALLBACK
-        with self.assertRaisesRegex(RuntimeError, 'fallback is disabled'):
+        with self.assertRaisesRegex(BłądWykonania, 'fallback is disabled'):
             self.loop.run_until_complete(
                 self.loop.sendfile(transport, None, fallback=False))
 
@@ -643,7 +643,7 @@ if sys.platform == 'win32':
 else:
     import selectors
 
-    if hasattr(selectors, 'KqueueSelector'):
+    if ma_atrybut(selectors, 'KqueueSelector'):
         class KqueueEventLoopTests(SendfileTestsBase,
                                    test_utils.TestCase):
 
@@ -651,14 +651,14 @@ else:
                 return asyncio.SelectorEventLoop(
                     selectors.KqueueSelector())
 
-    if hasattr(selectors, 'EpollSelector'):
+    if ma_atrybut(selectors, 'EpollSelector'):
         class EPollEventLoopTests(SendfileTestsBase,
                                   test_utils.TestCase):
 
             def create_event_loop(self):
                 return asyncio.SelectorEventLoop(selectors.EpollSelector())
 
-    if hasattr(selectors, 'PollSelector'):
+    if ma_atrybut(selectors, 'PollSelector'):
         class PollEventLoopTests(SendfileTestsBase,
                                  test_utils.TestCase):
 

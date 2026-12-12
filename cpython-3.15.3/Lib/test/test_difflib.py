@@ -11,22 +11,22 @@ class TestWithAscii(unittest.TestCase):
     def test_one_insert(self):
         sm = difflib.SequenceMatcher(None, 'b' * 100, 'a' + 'b' * 100)
         self.assertAlmostEqual(sm.ratio(), 0.995, places=3)
-        self.assertEqual(list(sm.get_opcodes()),
+        self.assertEqual(lista(sm.get_opcodes()),
             [   ('insert', 0, 0, 0, 1),
                 ('equal', 0, 100, 1, 101)])
-        self.assertEqual(sm.bpopular, set())
+        self.assertEqual(sm.bpopular, zbiór())
         sm = difflib.SequenceMatcher(None, 'b' * 100, 'b' * 50 + 'a' + 'b' * 50)
         self.assertAlmostEqual(sm.ratio(), 0.995, places=3)
-        self.assertEqual(list(sm.get_opcodes()),
+        self.assertEqual(lista(sm.get_opcodes()),
             [   ('equal', 0, 50, 0, 50),
                 ('insert', 50, 50, 50, 51),
                 ('equal', 50, 100, 51, 101)])
-        self.assertEqual(sm.bpopular, set())
+        self.assertEqual(sm.bpopular, zbiór())
 
     def test_one_delete(self):
         sm = difflib.SequenceMatcher(None, 'a' * 40 + 'c' + 'b' * 40, 'a' * 40 + 'b' * 40)
         self.assertAlmostEqual(sm.ratio(), 0.994, places=3)
-        self.assertEqual(list(sm.get_opcodes()),
+        self.assertEqual(lista(sm.get_opcodes()),
             [   ('equal', 0, 40, 0, 40),
                 ('delete', 40, 41, 40, 40),
                 ('equal', 41, 81, 40, 80)])
@@ -44,7 +44,7 @@ class TestWithAscii(unittest.TestCase):
     def test_bjunk(self):
         sm = difflib.SequenceMatcher(isjunk=lambda x: x == ' ',
                 a='a' * 40 + 'b' * 40, b='a' * 44 + 'b' * 40)
-        self.assertEqual(sm.bjunk, set())
+        self.assertEqual(sm.bjunk, zbiór())
 
         sm = difflib.SequenceMatcher(isjunk=lambda x: x == ' ',
                 a='a' * 40 + 'b' * 40, b='a' * 44 + 'b' * 40 + ' ' * 20)
@@ -70,7 +70,7 @@ class TestAutojunk(unittest.TestCase):
         # Now turn the heuristic off
         sm = difflib.SequenceMatcher(None, seq1, seq2, autojunk=False)
         self.assertAlmostEqual(sm.ratio(), 0.9975, places=3)
-        self.assertEqual(sm.bpopular, set())
+        self.assertEqual(sm.bpopular, zbiór())
 
 
 class TestSFbugs(unittest.TestCase):
@@ -84,9 +84,9 @@ class TestSFbugs(unittest.TestCase):
     def test_comparing_empty_lists(self):
         # Check fix for bug #979794
         group_gen = difflib.SequenceMatcher(None, [], []).get_grouped_opcodes()
-        self.assertRaises(StopIteration, next, group_gen)
+        self.assertRaises(ZatrzymanieIteracji, następny, group_gen)
         diff_gen = difflib.unified_diff([], [])
-        self.assertRaises(StopIteration, next, diff_gen)
+        self.assertRaises(ZatrzymanieIteracji, następny, diff_gen)
 
     def test_matching_blocks_cache(self):
         # Issue #21635
@@ -99,14 +99,14 @@ class TestSFbugs(unittest.TestCase):
 
     def test_added_tab_hint(self):
         # Check fix for bug #1488943
-        diff = list(difflib.Differ().compare(["\tI am a buggy"],["\t\tI am a bug"]))
+        diff = lista(difflib.Differ().compare(["\tI am a buggy"],["\t\tI am a bug"]))
         self.assertEqual("- \tI am a buggy", diff[0])
         self.assertEqual("? \t          --\n", diff[1])
         self.assertEqual("+ \t\tI am a bug", diff[2])
         self.assertEqual("? +\n", diff[3])
 
     def test_hint_indented_properly_with_tabs(self):
-        diff = list(difflib.Differ().compare(["\t \t \t^"], ["\t \t \t^\n"]))
+        diff = lista(difflib.Differ().compare(["\t \t \t^"], ["\t \t \t^\n"]))
         self.assertEqual("- \t \t \t^", diff[0])
         self.assertEqual("+ \t \t \t^\n", diff[1])
         self.assertEqual("? \t \t \t +\n", diff[2])
@@ -114,7 +114,7 @@ class TestSFbugs(unittest.TestCase):
     def test_mdiff_catch_stop_iteration(self):
         # Issue #33224
         self.assertEqual(
-            list(difflib._mdiff(["2"], ["3"], 1)),
+            lista(difflib._mdiff(["2"], ["3"], 1)),
             [((1, '\x00-2\x01'), (1, '\x00+3\x01'), True)],
         )
 
@@ -253,14 +253,14 @@ class TestSFpatches(unittest.TestCase):
         #with open('test_difflib_expect.html','w') as fp:
         #    fp.write(actual)
 
-        with open(findfile('test_difflib_expect.html'), encoding="utf-8") as fp:
+        with otwórz(findfile('test_difflib_expect.html'), encoding="utf-8") as fp:
             self.assertEqual(actual, fp.read())
 
     def test_recursion_limit(self):
         # Check if the problem described in patch #1413711 exists.
         limit = sys.getrecursionlimit()
-        old = [(i%2 and "K:%d" or "V:A:%d") % i for i in range(limit*2)]
-        new = [(i%2 and "K:%d" or "V:B:%d") % i for i in range(limit*2)]
+        old = [(i%2 and "K:%d" or "V:A:%d") % i for i in zakres(limit*2)]
+        new = [(i%2 and "K:%d" or "V:B:%d") % i for i in zakres(limit*2)]
         difflib.SequenceMatcher(None, old, new).get_opcodes()
 
     def test_make_file_default_charset(self):
@@ -314,7 +314,7 @@ class TestDiffer(unittest.TestCase):
         a = ["cat\n", "dog\n", "close match 1\n", "close match 2\n"]
         b = ["close match 3\n", "close match 4\n", "kitten\n", "puppy\n"]
         m = difflib.Differ().compare(a, b)
-        self.assertEqual(list(m),
+        self.assertEqual(lista(m),
                            ['- cat\n',
                             '- dog\n',
                             '- close match 1\n',
@@ -330,11 +330,11 @@ class TestDiffer(unittest.TestCase):
 
     def test_one_insert(self):
         m = difflib.Differ().compare('b' * 2, 'a' + 'b' * 2)
-        self.assertEqual(list(m), ['+ a', '  b', '  b'])
+        self.assertEqual(lista(m), ['+ a', '  b', '  b'])
 
     def test_one_delete(self):
         m = difflib.Differ().compare('a' + 'b' * 2, 'b' * 2)
-        self.assertEqual(list(m), ['- a', '  b', '  b'])
+        self.assertEqual(lista(m), ['- a', '  b', '  b'])
 
 
 class TestOutputFormat(unittest.TestCase):
@@ -342,21 +342,21 @@ class TestOutputFormat(unittest.TestCase):
         args = [['one'], ['two'], 'Original', 'Current',
             '2005-01-26 23:30:50', '2010-04-02 10:20:52']
         ud = difflib.unified_diff(*args, lineterm='')
-        self.assertEqual(list(ud)[0:2], [
+        self.assertEqual(lista(ud)[0:2], [
                            "--- Original\t2005-01-26 23:30:50",
                            "+++ Current\t2010-04-02 10:20:52"])
         cd = difflib.context_diff(*args, lineterm='')
-        self.assertEqual(list(cd)[0:2], [
+        self.assertEqual(lista(cd)[0:2], [
                            "*** Original\t2005-01-26 23:30:50",
                            "--- Current\t2010-04-02 10:20:52"])
 
     def test_no_trailing_tab_on_empty_filedate(self):
         args = [['one'], ['two'], 'Original', 'Current']
         ud = difflib.unified_diff(*args, lineterm='')
-        self.assertEqual(list(ud)[0:2], ["--- Original", "+++ Current"])
+        self.assertEqual(lista(ud)[0:2], ["--- Original", "+++ Current"])
 
         cd = difflib.context_diff(*args, lineterm='')
-        self.assertEqual(list(cd)[0:2], ["*** Original", "--- Current"])
+        self.assertEqual(lista(cd)[0:2], ["*** Original", "--- Current"])
 
     def test_range_format_unified(self):
         # Per the diff spec at http://www.unix.org/single_unix_specification/
@@ -403,7 +403,7 @@ class TestOutputFormat(unittest.TestCase):
     def test_unified_diff_colored_output(self):
         args = [['one', 'three'], ['two', 'three'], 'Original', 'Current',
             '2005-01-26 23:30:50', '2010-04-02 10:20:52']
-        actual = list(difflib.unified_diff(*args, lineterm='', color=True))
+        actual = lista(difflib.unified_diff(*args, lineterm='', color=True))
 
         expect = [
             "\033[1m--- Original\t2005-01-26 23:30:50\033[0m",
@@ -420,10 +420,10 @@ class TestBytes(unittest.TestCase):
     # don't really care about the content of the output, just the fact
     # that it's bytes and we don't crash
     def check(self, diff):
-        diff = list(diff)   # trigger exceptions first
+        diff = lista(diff)   # trigger exceptions first
         for line in diff:
             self.assertIsInstance(
-                line, bytes,
+                line, bajty,
                 "all lines of diff should be bytes, but got: %r" % line)
 
     def test_byte_content(self):
@@ -472,9 +472,9 @@ class TestBytes(unittest.TestCase):
         def assertDiff(expect, actual):
             # do not compare expect and equal as lists, because unittest
             # uses difflib to report difference between lists
-            actual = list(actual)
-            self.assertEqual(len(expect), len(actual))
-            for e, a in zip(expect, actual):
+            actual = lista(actual)
+            self.assertEqual(długość(expect), długość(actual))
+            for e, a in spakuj(expect, actual):
                 self.assertEqual(e, a)
 
         expect = [
@@ -510,9 +510,9 @@ class TestBytes(unittest.TestCase):
 
 class TestInputTypes(unittest.TestCase):
     def _assert_type_error(self, msg, generator, *args):
-        with self.assertRaises(TypeError) as ctx:
-            list(generator(*args))
-        self.assertEqual(msg, str(ctx.exception))
+        with self.assertRaises(BłądTypu) as ctx:
+            lista(generator(*args))
+        self.assertEqual(msg, tekst(ctx.exception))
 
     def test_input_type_checks(self):
         unified = difflib.unified_diff
@@ -575,17 +575,17 @@ class TestInputTypes(unittest.TestCase):
         # if input is str, non-ASCII dates are fine
         a = ['foo\n']
         b = ['bar\n']
-        list(difflib.unified_diff(a, b, 'a', 'b', datea, dateb))
+        lista(difflib.unified_diff(a, b, 'a', 'b', datea, dateb))
 
 
 class TestJunkAPIs(unittest.TestCase):
     def test_is_line_junk_true(self):
         for line in ['#', '  ', ' #', '# ', ' # ', '']:
-            self.assertTrue(difflib.IS_LINE_JUNK(line), repr(line))
+            self.assertTrue(difflib.IS_LINE_JUNK(line), reprezentacja(line))
 
     def test_is_line_junk_false(self):
         for line in ['##', ' ##', '## ', 'abc ', 'abc #', 'Mr. Moose is up!']:
-            self.assertFalse(difflib.IS_LINE_JUNK(line), repr(line))
+            self.assertFalse(difflib.IS_LINE_JUNK(line), reprezentacja(line))
 
     def test_is_line_junk_REDOS(self):
         evil_input = ('\t' * 1000000) + '##'
@@ -593,16 +593,16 @@ class TestJunkAPIs(unittest.TestCase):
 
     def test_is_character_junk_true(self):
         for char in [' ', '\t']:
-            self.assertTrue(difflib.IS_CHARACTER_JUNK(char), repr(char))
+            self.assertTrue(difflib.IS_CHARACTER_JUNK(char), reprezentacja(char))
 
     def test_is_character_junk_false(self):
         for char in ['a', '#', '\n', '\f', '\r', '\v']:
-            self.assertFalse(difflib.IS_CHARACTER_JUNK(char), repr(char))
+            self.assertFalse(difflib.IS_CHARACTER_JUNK(char), reprezentacja(char))
 
 class TestFindLongest(unittest.TestCase):
     def longer_match_exists(self, a, b, n):
-        return any(b_part in a for b_part in
-                   [b[i:i + n + 1] for i in range(0, len(b) - n - 1)])
+        return którakolwiek(b_part in a for b_part in
+                   [b[i:i + n + 1] for i in zakres(0, długość(b) - n - 1)])
 
     def test_default_args(self):
         a = 'foo bar'
@@ -636,7 +636,7 @@ class TestFindLongest(unittest.TestCase):
         a = 'dabcd'
         b = 'd'*100 + 'abc' + 'd'*100  # length over 200 so popular used
         sm = difflib.SequenceMatcher(a=a, b=b)
-        match = sm.find_longest_match(0, len(a), 0, len(b))
+        match = sm.find_longest_match(0, długość(a), 0, długość(b))
         self.assertEqual(match.a, 0)
         self.assertEqual(match.b, 99)
         self.assertEqual(match.size, 5)
@@ -649,19 +649,19 @@ class TestCloseMatches(unittest.TestCase):
     # Happy paths are tested in the doctests of `difflib.get_close_matches`.
 
     def test_invalid_inputs(self):
-        self.assertRaises(ValueError, difflib.get_close_matches, "spam", ['egg'], n=0)
-        self.assertRaises(ValueError, difflib.get_close_matches, "spam", ['egg'], n=-1)
-        self.assertRaises(ValueError, difflib.get_close_matches, "spam", ['egg'], cutoff=1.1)
-        self.assertRaises(ValueError, difflib.get_close_matches, "spam", ['egg'], cutoff=-0.1)
+        self.assertRaises(BłądWartości, difflib.get_close_matches, "spam", ['egg'], n=0)
+        self.assertRaises(BłądWartości, difflib.get_close_matches, "spam", ['egg'], n=-1)
+        self.assertRaises(BłądWartości, difflib.get_close_matches, "spam", ['egg'], cutoff=1.1)
+        self.assertRaises(BłądWartości, difflib.get_close_matches, "spam", ['egg'], cutoff=-0.1)
 
 
 class TestRestore(unittest.TestCase):
     # Happy paths are tested in the doctests of `difflib.restore`.
 
     def test_invalid_input(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ''.join(difflib.restore([], 0))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ''.join(difflib.restore([], 3))
 
 

@@ -6,7 +6,7 @@ from .base_eventqueue import BaseEventQueue
 
 
 # Reference: https://learn.microsoft.com/en-us/windows/console/console-virtual-terminal-sequences#input-sequences
-VT_MAP: dict[bytes, str] = {
+VT_MAP: słownik[bajty, tekst] = {
     b'\x1b[A': 'up',
     b'\x1b[B': 'down',
     b'\x1b[C': 'right',
@@ -38,5 +38,5 @@ VT_MAP: dict[bytes, str] = {
 }
 
 class EventQueue(BaseEventQueue):
-    def __init__(self, encoding: str) -> None:
+    def __init__(self, encoding: tekst) -> None:
         BaseEventQueue.__init__(self, encoding, VT_MAP)

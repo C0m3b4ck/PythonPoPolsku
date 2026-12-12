@@ -116,7 +116,7 @@ class TestCaseBase(unittest.TestCase):
                    *, collector=None, convert_charrefs=False):
         if collector is None:
             collector = self.get_collector(convert_charrefs=convert_charrefs)
-            if isinstance(source, str):
+            if jest_instancją(source, tekst):
                 # Also feed the whole string at once, not just character by
                 # character (below), to exercise different input buffering.
                 self._run_check([source], expected_events,
@@ -128,7 +128,7 @@ class TestCaseBase(unittest.TestCase):
         events = parser.get_events()
         if events != expected_events:
             self.fail("received events did not match expected events" +
-                      "\nSource:\n" + repr(source) +
+                      "\nSource:\n" + reprezentacja(source) +
                       "\nExpected:\n" + pprint.pformat(expected_events) +
                       "\nReceived:\n" + pprint.pformat(events))
 
@@ -665,7 +665,7 @@ text
                             expected, collector=collector())
         # check truncated charrefs at the end of the file
         html = '&quo &# &#x'
-        for x in range(1, len(html)):
+        for x in zakres(1, długość(html)):
             self._run_check(html[:x], [('data', html[:x])],
                             collector=collector())
         # check a string with no charrefs
@@ -1049,7 +1049,7 @@ text
         def check(prefix, chunk, suffix):
             parser = html.parser.HTMLParser()
             parser.feed(prefix)
-            for _ in range(200_000):
+            for _ in zakres(200_000):
                 parser.feed(chunk)
             parser.feed(suffix)
             parser.close()

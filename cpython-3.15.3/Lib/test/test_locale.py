@@ -20,12 +20,12 @@ class BaseLocalizedTest(unittest.TestCase):
     # Base class for tests using a real locale
     #
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         if sys.platform == 'darwin':
             import os
             tlocs = ("en_US.UTF-8", "en_US.ISO8859-1", "en_US")
-            if int(os.uname().release.split('.')[0]) < 10:
+            if liczba_całkowita(os.uname().release.split('.')[0]) < 10:
                 # The locale test work fine on OSX 10.6, I (ronaldoussoren)
                 # haven't had time yet to verify if tests work on OSX 10.5
                 # (10.4 is known to be bad)
@@ -55,7 +55,7 @@ class BaseLocalizedTest(unittest.TestCase):
         self.addCleanup(locale.setlocale, self.locale_type, oldlocale)
         locale.setlocale(self.locale_type, self.enUS_locale)
         if verbose:
-            print("testing with %r..." % self.enUS_locale, end=' ', flush=True)
+            wyświetl("testing with %r..." % self.enUS_locale, end=' ', flush=True)
 
 
 class BaseCookedTest(unittest.TestCase):
@@ -144,7 +144,7 @@ class FrFRCookedTest(BaseCookedTest):
     }
 
 
-class BaseFormattingTest(object):
+class BaseFormattingTest(obiekt):
     #
     # Utility functions for formatting tests
     #
@@ -332,13 +332,13 @@ class TestCollation(unittest.TestCase):
         self.assertEqual(locale.strcoll('a', 'a'), 0)
         self.assertGreater(locale.strcoll('b', 'a'), 0)
         # embedded null character
-        self.assertRaises(ValueError, locale.strcoll, 'a\0', 'a')
-        self.assertRaises(ValueError, locale.strcoll, 'a', 'a\0')
+        self.assertRaises(BłądWartości, locale.strcoll, 'a\0', 'a')
+        self.assertRaises(BłądWartości, locale.strcoll, 'a', 'a\0')
 
     def test_strxfrm(self):
         self.assertLess(locale.strxfrm('a'), locale.strxfrm('b'))
         # embedded null character
-        self.assertRaises(ValueError, locale.strxfrm, 'a\0')
+        self.assertRaises(BłądWartości, locale.strxfrm, 'a\0')
 
 
 class TestEnUSCollation(BaseLocalizedTest, TestCollation):
@@ -500,7 +500,7 @@ class TestRealLocales(unittest.TestCase):
             self.skipTest('test needs Turkish locale')
         loc = locale.getlocale(locale.LC_CTYPE)
         if verbose:
-            print('testing with %a' % (loc,), end=' ', flush=True)
+            wyświetl('testing with %a' % (loc,), end=' ', flush=True)
         try:
             locale.setlocale(locale.LC_CTYPE, loc)
         except locale.Error as exc:
@@ -578,7 +578,7 @@ class TestRealLocales(unittest.TestCase):
         try:
             locale.setlocale(locale.LC_CTYPE, localename)
         except locale.Error as exc:
-            self.skipTest(str(exc))
+            self.skipTest(tekst(exc))
         loc = locale.setlocale(locale.LC_CTYPE, localetuple)
         self.assertEqual(loc, localename)
 
@@ -625,7 +625,7 @@ class TestRealLocales(unittest.TestCase):
         try:
             locale.setlocale(locale.LC_CTYPE, localename)
         except locale.Error as exc:
-            self.skipTest(str(exc))
+            self.skipTest(tekst(exc))
         loctuple = locale.getlocale(locale.LC_CTYPE)
         self.assertEqual(loctuple, localetuple)
 
@@ -642,7 +642,7 @@ class TestMiscellaneous(unittest.TestCase):
 
         self.assertEqual(locale._parse_localename('UTF-8'), (None, 'UTF-8'))
 
-        if hasattr(_locale, '_getdefaultlocale'):
+        if ma_atrybut(_locale, '_getdefaultlocale'):
             orig_getlocale = _locale._getdefaultlocale
             del _locale._getdefaultlocale
         else:
@@ -661,7 +661,7 @@ class TestMiscellaneous(unittest.TestCase):
     def test_getencoding(self):
         # Invoke getencoding to make sure it does not cause exceptions.
         enc = locale.getencoding()
-        self.assertIsInstance(enc, str)
+        self.assertIsInstance(enc, tekst)
         self.assertNotEqual(enc, "")
         # make sure it is valid
         codecs.lookup(enc)
@@ -684,8 +684,8 @@ class TestMiscellaneous(unittest.TestCase):
 
     def test_strcoll_3303(self):
         # test crasher from bug #3303
-        self.assertRaises(TypeError, locale.strcoll, "a", None)
-        self.assertRaises(TypeError, locale.strcoll, b"a", None)
+        self.assertRaises(BłądTypu, locale.strcoll, "a", None)
+        self.assertRaises(BłądTypu, locale.strcoll, b"a", None)
 
     def test_setlocale_category(self):
         locale.setlocale(locale.LC_ALL)
@@ -699,11 +699,11 @@ class TestMiscellaneous(unittest.TestCase):
         self.assertRaises(locale.Error, locale.setlocale, 12345)
 
     def test_invalid_locale_format_in_localetuple(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             locale.setlocale(locale.LC_ALL, b'fi_FI')
 
     def test_invalid_iterable_in_localetuple(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             locale.setlocale(locale.LC_ALL, (b'not', b'valid'))
 
 

@@ -23,7 +23,7 @@ from test import support
 
 
 def threading_setup():
-    return _thread._count(), len(threading._dangling)
+    return _thread._count(), długość(threading._dangling)
 
 
 def threading_cleanup(*original_values):
@@ -33,7 +33,7 @@ def threading_cleanup(*original_values):
     for _ in support.sleeping_retry(timeout, error=False):
         # Copy the thread list to get a consistent output. threading._dangling
         # is a WeakSet, its value changes when it's read.
-        dangling_threads = list(threading._dangling)
+        dangling_threads = lista(threading._dangling)
         count = _thread._count()
 
         if count <= orig_count:
@@ -45,7 +45,7 @@ def threading_cleanup(*original_values):
         f"threading_cleanup() failed to clean up threads "
         f"in {timeout:.1f} seconds\n"
         f"  before: thread count={orig_count}, dangling={orig_ndangling}\n"
-        f"  after: thread count={count}, dangling={len(dangling_threads)}")
+        f"  after: thread count={count}, dangling={długość(dangling_threads)}")
     for thread in dangling_threads:
         support.print_warning(f"Dangling thread: {thread!r}")
 
@@ -63,7 +63,7 @@ def reap_threads(func):
 
     if inspect.isclass(func):
         # It should be used on each test method, not on the whole class
-        raise ValueError("@reap_threads is not compatible with classes")
+        raise BłądWartości("@reap_threads is not compatible with classes")
 
     @functools.wraps(func)
     def decorator(*args):
@@ -107,7 +107,7 @@ def wait_threads_exit(timeout=None):
             msg = (f"wait_threads() failed to cleanup {count - old_count} "
                    f"threads after {dt:.1f} seconds "
                    f"(count: {count}, old count: {old_count})")
-            raise AssertionError(msg)
+            raise BłądWarunku(msg)
 
 
 def join_thread(thread, timeout=None):
@@ -119,17 +119,17 @@ def join_thread(thread, timeout=None):
     thread.join(timeout)
     if thread.is_alive():
         msg = f"failed to join the thread in {timeout:.1f} seconds"
-        raise AssertionError(msg)
+        raise BłądWarunku(msg)
 
 
 @contextlib.contextmanager
 def start_threads(threads, unlock=None):
     try:
         import faulthandler
-    except ImportError:
+    except BłądImportu:
         # It isn't supported on subinterpreters yet.
         faulthandler = None
-    threads = list(threads)
+    threads = lista(threads)
     started = []
     try:
         try:
@@ -138,8 +138,8 @@ def start_threads(threads, unlock=None):
                 started.append(t)
         except:
             if support.verbose:
-                print("Can't start %d threads, only %d threads started" %
-                      (len(threads), len(started)))
+                wyświetl("Can't start %d threads, only %d threads started" %
+                      (długość(threads), długość(started)))
             raise
         yield
     finally:
@@ -147,22 +147,22 @@ def start_threads(threads, unlock=None):
             if unlock:
                 unlock()
             endtime = time.monotonic()
-            for timeout in range(1, 16):
+            for timeout in zakres(1, 16):
                 endtime += 60
                 for t in started:
-                    t.join(max(endtime - time.monotonic(), 0.01))
+                    t.join(maksimum(endtime - time.monotonic(), 0.01))
                 started = [t for t in started if t.is_alive()]
                 if not started:
                     break
                 if support.verbose:
-                    print('Unable to join %d threads during a period of '
-                          '%d minutes' % (len(started), timeout))
+                    wyświetl('Unable to join %d threads during a period of '
+                          '%d minutes' % (długość(started), timeout))
         finally:
             started = [t for t in started if t.is_alive()]
             if started:
                 if faulthandler is not None:
                     faulthandler.dump_traceback(sys.stdout)
-                raise AssertionError('Unable to join %d threads' % len(started))
+                raise BłądWarunku('Unable to join %d threads' % długość(started))
 
 
 class catch_threading_exception:
@@ -222,7 +222,7 @@ class catch_threading_exception:
         del self.thread
 
 
-def _can_start_thread() -> bool:
+def _can_start_thread() -> logiczna:
     """Detect whether Python can start new threads.
 
     Some WebAssembly platforms do not provide a working pthread
@@ -270,10 +270,10 @@ def run_concurrently(worker_func, nthreads=None, args=(), kwargs={}):
     from collections.abc import Iterable
 
     if nthreads is None:
-        nthreads = len(worker_func)
-    if not isinstance(worker_func, Iterable):
+        nthreads = długość(worker_func)
+    if not jest_instancją(worker_func, Iterable):
         worker_func = [worker_func] * nthreads
-    assert len(worker_func) == nthreads
+    assert długość(worker_func) == nthreads
 
     barrier = threading.Barrier(nthreads)
 

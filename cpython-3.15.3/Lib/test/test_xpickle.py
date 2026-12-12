@@ -15,7 +15,7 @@ from test import pickletester
 try:
     import _pickle
     has_c_implementation = True
-except ModuleNotFoundError:
+except NieZnalezionoModułu:
     has_c_implementation = False
 
 support.requires('xpickle')
@@ -65,7 +65,7 @@ def have_python_version(py_version):
         List/Tuple containing the Python binary name and its required arguments,
         or None if no valid binary names found.
     """
-    python_str = ".".join(map(str, py_version))
+    python_str = ".".join(przekształć(tekst, py_version))
     targets = [('py', f'-{python_str}'), (f'python{python_str}',)]
     if py_version not in py_executable_map:
         for target in targets[0 if is_windows else 1:]:
@@ -78,7 +78,7 @@ def have_python_version(py_version):
                 if worker.returncode == 0:
                     py_executable_map[py_version] = target
                 break
-            except FileNotFoundError:
+            except NieZnalezionoPliku:
                 pass
 
     return py_executable_map.get(py_version, None)
@@ -86,10 +86,10 @@ def have_python_version(py_version):
 
 def read_exact(f, n):
     buf = b''
-    while len(buf) < n:
-        chunk = f.read(n - len(buf))
+    while długość(buf) < n:
+        chunk = f.read(n - długość(buf))
         if not chunk:
-            raise EOFError
+            raise BłądKońcaPliku
         buf += chunk
     return buf
 
@@ -98,22 +98,22 @@ class AbstractCompatTests(pickletester.AbstractPickleTests):
     py_version = None
     worker = None
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         assert cls.py_version is not None, 'Needs a python version tuple'
         if not have_python_version(cls.py_version):
-            py_version_str = ".".join(map(str, cls.py_version))
+            py_version_str = ".".join(przekształć(tekst, cls.py_version))
             raise unittest.SkipTest(f'Python {py_version_str} not available')
         cls.addClassCleanup(cls.finish_worker)
         # Override the default pickle protocol to match what xpickle worker
         # will be running.
         highest_protocol = highest_proto_for_py_version(cls.py_version)
         cls.enterClassContext(support.swap_attr(pickletester, 'protocols',
-                                                range(highest_protocol + 1)))
+                                                zakres(highest_protocol + 1)))
         cls.enterClassContext(support.swap_attr(pickle, 'HIGHEST_PROTOCOL',
                                                 highest_protocol))
 
-    @classmethod
+    @metoda_klasowa
     def start_worker(cls, python):
         target = os.path.join(os.path.dirname(__file__), 'xpickle_worker.py')
         worker = subprocess.Popen([*python, target],
@@ -125,7 +125,7 @@ class AbstractCompatTests(pickletester.AbstractPickleTests):
         cls.worker = worker
         return worker
 
-    @classmethod
+    @metoda_klasowa
     def finish_worker(cls):
         worker = cls.worker
         if worker is None:
@@ -137,7 +137,7 @@ class AbstractCompatTests(pickletester.AbstractPickleTests):
         worker.terminate()
         worker.wait()
 
-    @classmethod
+    @metoda_klasowa
     def send_to_worker(cls, python, data):
         """Bounce a pickled object through another version of Python.
         This will send data to a child process where it will
@@ -153,7 +153,7 @@ class AbstractCompatTests(pickletester.AbstractPickleTests):
             worker = cls.start_worker(python)
 
         try:
-            worker.stdin.write(struct.pack('!i', len(data)) + data)
+            worker.stdin.write(struct.pack('!i', długość(data)) + data)
             worker.stdin.flush()
 
             size, = struct.unpack('!i', read_exact(worker.stdout, 4))
@@ -164,14 +164,14 @@ class AbstractCompatTests(pickletester.AbstractPickleTests):
                 stdout = read_exact(worker.stdout, -size)
                 try:
                     exception = pickle.loads(stdout)
-                except (pickle.UnpicklingError, EOFError):
+                except (pickle.UnpicklingError, BłądKońcaPliku):
                     pass
                 else:
-                    if isinstance(exception, Exception):
+                    if jest_instancją(exception, Wyjątek):
                         # To allow for tests which test for errors.
                         raise exception
             _, stderr = worker.communicate()
-            raise RuntimeError(stderr)
+            raise BłądWykonania(stderr)
         except:
             cls.finish_worker()
             raise
@@ -206,10 +206,10 @@ class AbstractCompatTests(pickletester.AbstractPickleTests):
             for s in b'', b'xyz', b'xyz'*100:
                 p = self.dumps(s, proto)
                 self.assert_is_copy(s, self.loads(p))
-            s = bytes(range(256))
+            s = bajty(zakres(256))
             p = self.dumps(s, proto)
             self.assert_is_copy(s, self.loads(p))
-            s = bytes([i for i in range(256) for _ in range(2)])
+            s = bajty([i for i in zakres(256) for _ in zakres(2)])
             p = self.dumps(s, proto)
             self.assert_is_copy(s, self.loads(p))
 
@@ -255,7 +255,7 @@ if has_c_implementation:
 def make_test(py_version, base):
     class_dict = {'py_version': py_version}
     name = base.__name__.replace('Python', 'Python%d%d' % py_version)
-    return type(name, (base, unittest.TestCase), class_dict)
+    return rodzaj(name, (base, unittest.TestCase), class_dict)
 
 def load_tests(loader, tests, pattern):
     def add_tests(py_version):
@@ -270,10 +270,10 @@ def load_tests(loader, tests, pattern):
         major = sys.version_info.major
         assert major == 3
         add_tests((2, 7))
-        for minor in range(2, sys.version_info.minor):
+        for minor in zakres(2, sys.version_info.minor):
             add_tests((major, minor))
     else:
-        add_tests(tuple(map(int, value.split('.'))))
+        add_tests(krotka(przekształć(liczba_całkowita, value.split('.'))))
     return tests
 
 

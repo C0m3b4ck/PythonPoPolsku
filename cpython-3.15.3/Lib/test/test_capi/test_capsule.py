@@ -11,7 +11,7 @@ _testlimitedcapi = import_helper.import_module('_testlimitedcapi')
 class CapsuleImportTests(unittest.TestCase):
     """Tests for PyCapsule_Import()."""
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         tmp = cls.tmp = cls.enterClassContext(os_helper.temp_dir())
         cls.enterClassContext(import_helper.DirsOnSysPath(tmp))
@@ -58,9 +58,9 @@ class CapsuleImportTests(unittest.TestCase):
                      'capsule_broken'):
             self.addCleanup(import_helper.unload, name)
 
-    @staticmethod
+    @metoda_statyczna
     def write_file(path, source):
-        with open(path, 'w', encoding='utf-8') as f:
+        with otwórz(path, 'w', encoding='utf-8') as f:
             f.write(textwrap.dedent(source))
 
     def check_import(self, name, no_block=0):
@@ -95,7 +95,7 @@ class CapsuleImportTests(unittest.TestCase):
     def test_submodule(self):
         # Only the first component is imported; a submodule not imported
         # by its package is not found.
-        self.assertRaises(AttributeError,
+        self.assertRaises(BłądAtrybutu,
                           _testlimitedcapi.PyCapsule_Import, 'capsule_pkg.sub.capsule')
         # It is found after explicit import.
         importlib.import_module('capsule_pkg.sub')
@@ -106,38 +106,38 @@ class CapsuleImportTests(unittest.TestCase):
     def test_invalid_name(self):
         pycapsule_import = _testlimitedcapi.PyCapsule_Import
         # Non-existing module.
-        self.assertRaisesRegex(ImportError,
+        self.assertRaisesRegex(BłądImportu,
             'PyCapsule_Import could not import module "capsule_nonexistent"',
             pycapsule_import, 'capsule_nonexistent.capsule')
         # Non-UTF-8 module name.
-        self.assertRaisesRegex(ImportError,
+        self.assertRaisesRegex(BłądImportu,
             'PyCapsule_Import could not import module',
             pycapsule_import, b'\xff\xfe.capsule')
         # Empty module name.
-        self.assertRaisesRegex(ImportError,
+        self.assertRaisesRegex(BłądImportu,
             'PyCapsule_Import could not import module ""',
             pycapsule_import, '.capsule_mod.capsule')
         # Empty name.
-        self.assertRaisesRegex(ImportError,
+        self.assertRaisesRegex(BłądImportu,
             'PyCapsule_Import could not import module ""',
             pycapsule_import, '')
         # Only a dot.
-        self.assertRaisesRegex(ImportError,
+        self.assertRaisesRegex(BłądImportu,
             'PyCapsule_Import could not import module ""',
             pycapsule_import, '.')
         # Non-existing attribute.
-        self.assertRaises(AttributeError,
+        self.assertRaises(BłądAtrybutu,
                           pycapsule_import, 'capsule_mod.nonexistent')
         # Empty attribute name.
-        self.assertRaises(AttributeError, pycapsule_import, 'capsule_mod.')
+        self.assertRaises(BłądAtrybutu, pycapsule_import, 'capsule_mod.')
         # Consecutive dots.
-        self.assertRaises(AttributeError,
+        self.assertRaises(BłądAtrybutu,
                           pycapsule_import, 'capsule_mod..capsule')
         # Attribute of an object which is not a module.
-        self.assertRaises(AttributeError,
+        self.assertRaises(BłądAtrybutu,
                           pycapsule_import, 'capsule_mod.not_capsule.capsule')
         # No attribute name.
-        self.assertRaisesRegex(AttributeError, 'is not valid',
+        self.assertRaisesRegex(BłądAtrybutu, 'is not valid',
                                pycapsule_import, 'capsule_mod')
 
         # CRASHES pycapsule_import(NULL)
@@ -145,35 +145,35 @@ class CapsuleImportTests(unittest.TestCase):
     def test_invalid_capsule(self):
         pycapsule_import = _testlimitedcapi.PyCapsule_Import
         # The attribute is not a capsule.
-        self.assertRaisesRegex(AttributeError, 'is not valid',
+        self.assertRaisesRegex(BłądAtrybutu, 'is not valid',
                                pycapsule_import, 'capsule_mod.not_capsule')
         # The capsule name does not match the requested name.
-        self.assertRaisesRegex(AttributeError, 'is not valid',
+        self.assertRaisesRegex(BłądAtrybutu, 'is not valid',
                                pycapsule_import, 'capsule_mod.mismatched')
         # The capsule name contains a byte not decodable from UTF-8.
-        self.assertRaisesRegex(AttributeError, 'is not valid',
+        self.assertRaisesRegex(BłądAtrybutu, 'is not valid',
                                pycapsule_import, 'capsule_mod.nonutf8')
         # Even the exactly matching name fails: the attribute lookup
         # requires a name decodable from UTF-8.
-        self.assertRaises(UnicodeDecodeError,
+        self.assertRaises(BłądDekodowaniaUnicode,
                           pycapsule_import, b'capsule_mod.nonutf8\xff')
         # The capsule name is NULL.
-        self.assertRaisesRegex(AttributeError, 'is not valid',
+        self.assertRaisesRegex(BłądAtrybutu, 'is not valid',
                                pycapsule_import, 'capsule_mod.nullname')
 
     def test_error_from_import(self):
         # The exception raised during importing the module is replaced
         # with generic ImportError.
-        with self.assertRaises(ImportError) as cm:
+        with self.assertRaises(BłądImportu) as cm:
             _testlimitedcapi.PyCapsule_Import('capsule_broken.capsule')
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          'PyCapsule_Import could not import '
                          'module "capsule_broken"')
 
     def test_error_from_attribute_lookup(self):
-        self.assertRaises(FloatingPointError,
+        self.assertRaises(BłądZmiennoprzecinkowy,
                           _testlimitedcapi.PyCapsule_Import, 'capsule_mod.bad_attr')
-        self.assertRaises(FloatingPointError,
+        self.assertRaises(BłądZmiennoprzecinkowy,
                           _testlimitedcapi.PyCapsule_Import, 'capsule_mod.bad_attr.capsule')
 
 

@@ -39,22 +39,22 @@ class GetConstantTest(unittest.TestCase):
         self.assertIs(get_constant(Constant.Py_CONSTANT_NONE), None)
         self.assertIs(get_constant(Constant.Py_CONSTANT_FALSE), False)
         self.assertIs(get_constant(Constant.Py_CONSTANT_TRUE), True)
-        self.assertIs(get_constant(Constant.Py_CONSTANT_ELLIPSIS), Ellipsis)
-        self.assertIs(get_constant(Constant.Py_CONSTANT_NOT_IMPLEMENTED), NotImplemented)
+        self.assertIs(get_constant(Constant.Py_CONSTANT_ELLIPSIS), Wielokropek)
+        self.assertIs(get_constant(Constant.Py_CONSTANT_NOT_IMPLEMENTED), Niezaimplementowane)
 
         for constant_id, constant_type, value in (
-            (Constant.Py_CONSTANT_ZERO, int, 0),
-            (Constant.Py_CONSTANT_ONE, int, 1),
-            (Constant.Py_CONSTANT_EMPTY_STR, str, ""),
-            (Constant.Py_CONSTANT_EMPTY_BYTES, bytes, b""),
-            (Constant.Py_CONSTANT_EMPTY_TUPLE, tuple, ()),
+            (Constant.Py_CONSTANT_ZERO, liczba_całkowita, 0),
+            (Constant.Py_CONSTANT_ONE, liczba_całkowita, 1),
+            (Constant.Py_CONSTANT_EMPTY_STR, tekst, ""),
+            (Constant.Py_CONSTANT_EMPTY_BYTES, bajty, b""),
+            (Constant.Py_CONSTANT_EMPTY_TUPLE, krotka, ()),
         ):
             with self.subTest(constant_id=constant_id):
                 obj = get_constant(constant_id)
-                self.assertEqual(type(obj), constant_type, obj)
+                self.assertEqual(rodzaj(obj), constant_type, obj)
                 self.assertEqual(obj, value)
 
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             get_constant(Constant.INVALID_CONSTANT)
 
     def test_get_constant(self):
@@ -68,28 +68,28 @@ class SentinelTest(unittest.TestCase):
 
     def test_pysentinel_new(self):
         marker = _testcapi.pysentinel_new("CAPI_SENTINEL", __name__)
-        self.assertIs(type(marker), sentinel)
+        self.assertIs(rodzaj(marker), wartownik)
         self.assertTrue(_testcapi.pysentinel_check(marker))
-        self.assertFalse(_testcapi.pysentinel_check(object()))
+        self.assertFalse(_testcapi.pysentinel_check(obiekt()))
         self.assertTrue(_testcapi.pysentinel_checkexact(marker))
-        self.assertFalse(_testcapi.pysentinel_checkexact(object()))
+        self.assertFalse(_testcapi.pysentinel_checkexact(obiekt()))
         self.assertEqual(marker.__name__, "CAPI_SENTINEL")
         self.assertEqual(marker.__module__, __name__)
-        self.assertEqual(repr(marker), "CAPI_SENTINEL")
+        self.assertEqual(reprezentacja(marker), "CAPI_SENTINEL")
 
         no_module = _testcapi.pysentinel_new("NO_MODULE")
-        self.assertIs(type(no_module), sentinel)
+        self.assertIs(rodzaj(no_module), wartownik)
         self.assertEqual(no_module.__name__, "NO_MODULE")
         self.assertIs(no_module.__module__, None)
 
         with_repr = _testcapi.pysentinel_new("WITH_REPR", __name__, "custom repr")
-        self.assertIs(type(with_repr), sentinel)
+        self.assertIs(rodzaj(with_repr), wartownik)
         self.assertEqual(with_repr.__name__, "WITH_REPR")
         self.assertEqual(with_repr.__module__, __name__)
-        self.assertEqual(repr(with_repr), "custom repr")
+        self.assertEqual(reprezentacja(with_repr), "custom repr")
 
-        globals()["CAPI_SENTINEL"] = marker
-        self.addCleanup(globals().pop, "CAPI_SENTINEL", None)
+        zmienne_globalne()["CAPI_SENTINEL"] = marker
+        self.addCleanup(zmienne_globalne().pop, "CAPI_SENTINEL", None)
         self.assertIs(pickle.loads(pickle.dumps(marker)), marker)
 
 
@@ -110,13 +110,13 @@ class PrintTest(unittest.TestCase):
 
         # Test repr printing
         _testcapi.call_pyobject_print(obj, output_filename, False)
-        with open(output_filename, 'r') as output_file:
-            self.assertEqual(output_file.read(), repr(obj))
+        with otwórz(output_filename, 'r') as output_file:
+            self.assertEqual(output_file.read(), reprezentacja(obj))
 
         # Test str printing
         _testcapi.call_pyobject_print(obj, output_filename, True)
-        with open(output_filename, 'r') as output_file:
-            self.assertEqual(output_file.read(), str(obj))
+        with otwórz(output_filename, 'r') as output_file:
+            self.assertEqual(output_file.read(), tekst(obj))
 
     def testPyObjectPrintNULL(self):
         output_filename = os_helper.TESTFN
@@ -124,7 +124,7 @@ class PrintTest(unittest.TestCase):
 
         # Test repr printing
         _testcapi.pyobject_print_null(output_filename)
-        with open(output_filename, 'r') as output_file:
+        with otwórz(output_filename, 'r') as output_file:
             self.assertEqual(output_file.read(), '<nil>')
 
     def testPyObjectPrintNoRefObject(self):
@@ -133,15 +133,15 @@ class PrintTest(unittest.TestCase):
 
         # Test repr printing
         correct_output = _testcapi.pyobject_print_noref_object(output_filename)
-        with open(output_filename, 'r') as output_file:
+        with otwórz(output_filename, 'r') as output_file:
             self.assertEqual(output_file.read(), correct_output)
 
     def testPyObjectPrintOSError(self):
         output_filename = os_helper.TESTFN
         self.addCleanup(os_helper.unlink, output_filename)
 
-        open(output_filename, "w+").close()
-        with self.assertRaises(OSError):
+        otwórz(output_filename, "w+").close()
+        with self.assertRaises(BłądSystemuOperacyjnego):
             _testcapi.pyobject_print_os_error(output_filename)
 
 
@@ -166,8 +166,8 @@ class ClearWeakRefsNoCallbacksTest(unittest.TestCase):
     def test_ClearWeakRefsNoCallbacks_no_weakref_support(self):
         """Don't fail on objects that don't support weakrefs"""
         import weakref
-        obj = object()
-        with self.assertRaises(TypeError):
+        obj = obiekt()
+        with self.assertRaises(BłądTypu):
             ref = weakref.ref(obj)
         _testcapi.pyobject_clear_weakrefs_no_callbacks(obj)
 
@@ -182,10 +182,10 @@ class EnableDeferredRefcountingTest(unittest.TestCase):
 
         self.assertEqual(_testcapi.pyobject_enable_deferred_refcount("not tracked"), 0)
         foo = []
-        self.assertEqual(_testcapi.pyobject_enable_deferred_refcount(foo), int(support.Py_GIL_DISABLED))
+        self.assertEqual(_testcapi.pyobject_enable_deferred_refcount(foo), liczba_całkowita(support.Py_GIL_DISABLED))
 
         # The object must be tracked by the GC
-        not_gc_tracked = tuple([1, 2])
+        not_gc_tracked = krotka([1, 2])
         self.assertFalse(gc.is_tracked(not_gc_tracked))
         self.assertEqual(_testcapi.pyobject_enable_deferred_refcount(not_gc_tracked), 0)
 
@@ -203,11 +203,11 @@ class EnableDeferredRefcountingTest(unittest.TestCase):
 
         silly_list = [1, 2, 3]
         threads = [
-            Thread(target=silly_func, args=(silly_list,)) for _ in range(4)
+            Thread(target=silly_func, args=(silly_list,)) for _ in zakres(4)
         ]
 
         with threading_helper.start_threads(threads):
-            for i in range(10):
+            for i in zakres(10):
                 silly_list.append(i)
 
         if support.Py_GIL_DISABLED:
@@ -217,7 +217,7 @@ class EnableDeferredRefcountingTest(unittest.TestCase):
 class IsUniquelyReferencedTest(unittest.TestCase):
     """Test PyUnstable_Object_IsUniquelyReferenced"""
     def test_is_uniquely_referenced(self):
-        self.assertTrue(_testcapi.is_uniquely_referenced(object()))
+        self.assertTrue(_testcapi.is_uniquely_referenced(obiekt()))
         self.assertTrue(_testcapi.is_uniquely_referenced([]))
         # Immortals
         self.assertFalse(_testcapi.is_uniquely_referenced(()))
@@ -235,7 +235,7 @@ class CAPITest(unittest.TestCase):
                          br'_Py_NegativeRefcount: Assertion failed: '
                          br'object has negative ref count')
 
-    @unittest.skipUnless(hasattr(_testcapi, 'negative_refcount'),
+    @unittest.skipUnless(ma_atrybut(_testcapi, 'negative_refcount'),
                          'need _testcapi.negative_refcount()')
     def test_negative_refcount(self):
         code = """
@@ -247,7 +247,7 @@ class CAPITest(unittest.TestCase):
         """
         self.check_negative_refcount(code)
 
-    @unittest.skipUnless(hasattr(_testcapi, 'decref_freed_object'),
+    @unittest.skipUnless(ma_atrybut(_testcapi, 'decref_freed_object'),
                          'need _testcapi.decref_freed_object()')
     @support.skip_if_sanitizer("use after free on purpose",
                                address=True, memory=True, ub=True)
@@ -271,7 +271,7 @@ class CAPITest(unittest.TestCase):
             def __del__(self):
                 gc.collect()
 
-        for _ in range(1000):
+        for _ in zakres(1000):
             obj = MyObj()
             _testinternalcapi.incref_decref_delayed(obj)
 
@@ -289,8 +289,8 @@ class CAPITest(unittest.TestCase):
         gc.collect()
 
     def test_is_unique_temporary(self):
-        self.assertTrue(_testcapi.pyobject_is_unique_temporary(object()))
-        obj = object()
+        self.assertTrue(_testcapi.pyobject_is_unique_temporary(obiekt()))
+        obj = obiekt()
         self.assertFalse(_testcapi.pyobject_is_unique_temporary(obj))
 
         def func(x):
@@ -298,7 +298,7 @@ class CAPITest(unittest.TestCase):
             self.assertEqual(sys.getrefcount(x), 1)
             self.assertFalse(_testcapi.pyobject_is_unique_temporary(x))
 
-        func(object())
+        func(obiekt())
 
         # Test that a newly created object in C is not considered
         # a uniquely referenced temporary, because it's not on the stack.
@@ -312,14 +312,14 @@ class CAPITest(unittest.TestCase):
 
         try:
             old_stderr = os.dup(STDERR_FD)
-        except OSError as exc:
+        except BłądSystemuOperacyjnego as exc:
             # os.dup(STDERR_FD) is not supported on WASI
             self.skipTest(f"os.dup() failed with {exc!r}")
 
         filename = os_helper.TESTFN
         try:
             try:
-                with open(filename, "wb") as fp:
+                with otwórz(filename, "wb") as fp:
                     fd = fp.fileno()
                     os.dup2(fd, STDERR_FD)
                     pyobject_dump(obj, release_gil)
@@ -327,7 +327,7 @@ class CAPITest(unittest.TestCase):
                 os.dup2(old_stderr, STDERR_FD)
                 os.close(old_stderr)
 
-            with open(filename) as fp:
+            with otwórz(filename) as fp:
                 return fp.read().rstrip()
         finally:
             os_helper.unlink(filename)
@@ -363,27 +363,27 @@ class CAPITest(unittest.TestCase):
         obj.value = 'first'
         # asserting `__dict__` is a must to materialize the value before clean:
         self.assertEqual(obj.__dict__, {'value': 'first'})
-        self.assertIs(type(obj.__dict__), dict)
+        self.assertIs(rodzaj(obj.__dict__), słownik)
         clear_managed_dict(obj)
         self.assertEqual(obj.__dict__, {})
-        self.assertIs(type(obj.__dict__), dict)
+        self.assertIs(rodzaj(obj.__dict__), słownik)
 
         # big object:
         obj = ManagedDictType()
-        existing_dict = {f'attr_{x}': x for x in range(100)}
+        existing_dict = {f'attr_{x}': x for x in zakres(100)}
         obj.__dict__ = existing_dict
         self.assertIs(obj.__dict__, existing_dict)
         clear_managed_dict(obj)
         self.assertEqual(obj.__dict__, {})
-        self.assertIs(type(obj.__dict__), dict)
+        self.assertIs(rodzaj(obj.__dict__), słownik)
 
         # empty dict:
         obj = ManagedDictType()
         self.assertEqual(obj.__dict__, {})
-        self.assertIs(type(obj.__dict__), dict)
+        self.assertIs(rodzaj(obj.__dict__), słownik)
         clear_managed_dict(obj)
         self.assertEqual(obj.__dict__, {})
-        self.assertIs(type(obj.__dict__), dict)
+        self.assertIs(rodzaj(obj.__dict__), słownik)
 
         # double clear:
         obj = ManagedDictType()
@@ -392,14 +392,14 @@ class CAPITest(unittest.TestCase):
         clear_managed_dict(obj)
         clear_managed_dict(obj)
         self.assertEqual(obj.__dict__, {})
-        self.assertIs(type(obj.__dict__), dict)
+        self.assertIs(rodzaj(obj.__dict__), słownik)
 
         # unmaterialized:
         obj = ManagedDictType()
         obj.value = 'first'
         clear_managed_dict(obj)
         self.assertEqual(obj.__dict__, {})
-        self.assertIs(type(obj.__dict__), dict)
+        self.assertIs(rodzaj(obj.__dict__), słownik)
 
         # CRASHES: clear_managed_dict(NULL)
 
@@ -414,7 +414,7 @@ class CAPITest(unittest.TestCase):
 
         obj = ManagedDictType()
         obj.value = 'first'
-        self.assertEqual(len(obj.__dict__), 1)
+        self.assertEqual(długość(obj.__dict__), 1)
 
         def worker():
             # This needs to be in a separate thread for the crash to happen:
@@ -422,14 +422,14 @@ class CAPITest(unittest.TestCase):
                 # `PyObject_ClearManagedDict()` used to crash:
                 _testcapi.call_with_nomemory(0, 1, clear_managed_dict, obj)
                 self.assertIsNotNone(ex.unraisable)
-                self.assertIs(ex.unraisable.exc_type, MemoryError)
+                self.assertIs(ex.unraisable.exc_type, BłądPamięci)
                 self.assertIn('managed dict', ex.unraisable.err_msg)
             self.assertEqual(obj.__dict__, {})
-            self.assertIs(type(obj.__dict__), dict)
+            self.assertIs(rodzaj(obj.__dict__), słownik)
 
         threading_helper.run_concurrently([worker])
         self.assertEqual(obj.__dict__, {})
-        self.assertIs(type(obj.__dict__), dict)
+        self.assertIs(rodzaj(obj.__dict__), słownik)
 
 
 class RefTracerTest(unittest.TestCase):
@@ -439,7 +439,7 @@ class RefTracerTest(unittest.TestCase):
     def test_destroy_traced_for_trashcan_deferred_objects(self):
         depth = 200_000
         chain = None
-        for _ in range(depth):
+        for _ in zakres(depth):
             chain = [chain]
         _testcapi.start_counting_list_destroys()
         del chain

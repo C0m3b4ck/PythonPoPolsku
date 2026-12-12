@@ -19,7 +19,7 @@ class QueueBasicTests(unittest.IsolatedAsyncioTestCase):
         """
         q = asyncio.Queue()
         self.assertStartsWith(fn(q), '<Queue')
-        id_is_present = hex(id(q)) in fn(q)
+        id_is_present = szesnastkowo(identyfikator(q)) in fn(q)
         self.assertEqual(expect_id, id_is_present)
 
         # getters
@@ -54,14 +54,14 @@ class QueueBasicTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue('_queue=[1]' in fn(q))
 
     async def test_repr(self):
-        await self._test_repr_or_str(repr, True)
+        await self._test_repr_or_str(reprezentacja, True)
 
     async def test_str(self):
-        await self._test_repr_or_str(str, False)
+        await self._test_repr_or_str(tekst, False)
 
     def test_generic_alias(self):
-        q = asyncio.Queue[int]
-        self.assertEqual(q.__args__, (int,))
+        q = asyncio.Queue[liczba_całkowita]
+        self.assertEqual(q.__args__, (liczba_całkowita,))
         self.assertIsInstance(q, GenericAlias)
 
     async def test_empty(self):
@@ -85,7 +85,7 @@ class QueueBasicTests(unittest.IsolatedAsyncioTestCase):
         for i in [1, 3, 2]:
             await q.put(i)
 
-        items = [await q.get() for _ in range(3)]
+        items = [await q.get() for _ in zakres(3)]
         self.assertEqual([1, 3, 2], items)
 
     async def test_maxsize(self):
@@ -94,13 +94,13 @@ class QueueBasicTests(unittest.IsolatedAsyncioTestCase):
         have_been_put = []
 
         async def putter():
-            for i in range(3):
+            for i in zakres(3):
                 await q.put(i)
                 have_been_put.append(i)
             return True
 
         t = asyncio.create_task(putter())
-        for i in range(2):
+        for i in zakres(2):
             await asyncio.sleep(0)
 
         # The putter is blocked after putting two items.
@@ -191,11 +191,11 @@ class QueueGetTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_why_are_getters_waiting(self):
         async def consumer(queue, num_expected):
-            for _ in range(num_expected):
+            for _ in zakres(num_expected):
                 await queue.get()
 
         async def producer(queue, num_items):
-            for i in range(num_items):
+            for i in zakres(num_items):
                 await queue.put(i)
 
         producer_num_items = 5
@@ -208,10 +208,10 @@ class QueueGetTests(unittest.IsolatedAsyncioTestCase):
     async def test_cancelled_getters_not_being_held_in_self_getters(self):
         queue = asyncio.Queue(maxsize=5)
 
-        with self.assertRaises(TimeoutError):
+        with self.assertRaises(PrzekroczonoCzas):
             await asyncio.wait_for(queue.get(), 0.1)
 
-        self.assertEqual(len(queue._getters), 0)
+        self.assertEqual(długość(queue._getters), 0)
 
 
 class QueuePutTests(unittest.IsolatedAsyncioTestCase):
@@ -383,7 +383,7 @@ class QueuePutTests(unittest.IsolatedAsyncioTestCase):
         async def getter():
             await asyncio.sleep(0)
             num = queue.qsize()
-            for _ in range(num):
+            for _ in zakres(num):
                 queue.get_nowait()
 
         async with asyncio.TaskGroup() as tg:
@@ -404,11 +404,11 @@ class QueuePutTests(unittest.IsolatedAsyncioTestCase):
 
         # Check that the putter is correctly removed from queue._putters when
         # the task is canceled.
-        self.assertEqual(len(queue._putters), 1)
+        self.assertEqual(długość(queue._putters), 1)
         put_task.cancel()
         with self.assertRaises(asyncio.CancelledError):
             await put_task
-        self.assertEqual(len(queue._putters), 0)
+        self.assertEqual(długość(queue._putters), 0)
 
     async def test_cancelled_put_silence_value_error_exception(self):
         # Full Queue.
@@ -439,7 +439,7 @@ class LifoQueueTests(unittest.IsolatedAsyncioTestCase):
         for i in [1, 3, 2]:
             await q.put(i)
 
-        items = [await q.get() for _ in range(3)]
+        items = [await q.get() for _ in zakres(3)]
         self.assertEqual([2, 3, 1], items)
 
 
@@ -450,7 +450,7 @@ class PriorityQueueTests(unittest.IsolatedAsyncioTestCase):
         for i in [1, 3, 2]:
             await q.put(i)
 
-        items = [await q.get() for _ in range(3)]
+        items = [await q.get() for _ in zakres(3)]
         self.assertEqual([1, 2, 3], items)
 
 
@@ -460,11 +460,11 @@ class _QueueJoinTestMixin:
 
     def test_task_done_underflow(self):
         q = self.q_class()
-        self.assertRaises(ValueError, q.task_done)
+        self.assertRaises(BłądWartości, q.task_done)
 
     async def test_task_done(self):
         q = self.q_class()
-        for i in range(100):
+        for i in zakres(100):
             q.put_nowait(i)
 
         accumulator = 0
@@ -483,14 +483,14 @@ class _QueueJoinTestMixin:
 
         async with asyncio.TaskGroup() as tg:
             tasks = [tg.create_task(worker())
-                     for index in range(2)]
+                     for index in zakres(2)]
 
             await q.join()
-            self.assertEqual(sum(range(100)), accumulator)
+            self.assertEqual(suma(zakres(100)), accumulator)
 
             # close running generators
             running = False
-            for i in range(len(tasks)):
+            for i in zakres(długość(tasks)):
                 q.put_nowait(0)
 
     async def test_join_empty_queue(self):
@@ -619,7 +619,7 @@ class _QueueShutdownTestMixin:
         await join_task
 
         with self.assertRaises(
-            ValueError, msg="Didn't appear to mark all tasks done"
+            BłądWartości, msg="Didn't appear to mark all tasks done"
         ):
             q.task_done()
 
@@ -655,7 +655,7 @@ class _QueueShutdownTestMixin:
 
         # Ensure there are no unfinished tasks
         with self.assertRaises(
-            ValueError, msg="Didn't appear to mark all tasks done"
+            BłądWartości, msg="Didn't appear to mark all tasks done"
         ):
             q.task_done()
 
@@ -693,7 +693,7 @@ class _QueueShutdownTestMixin:
         # Ensure there is 1 unfinished task
         q.task_done()
         with self.assertRaises(
-            ValueError, msg="Didn't appear to mark all tasks done"
+            BłądWartości, msg="Didn't appear to mark all tasks done"
         ):
             q.task_done()
 

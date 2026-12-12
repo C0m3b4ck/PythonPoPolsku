@@ -43,7 +43,7 @@ ET = None
 SIMPLE_XMLFILE = findfile("simple.xml", subdir="xmltestdata")
 try:
     SIMPLE_XMLFILE.encode("utf-8")
-except UnicodeEncodeError:
+except BłądKodowaniaUnicode:
     raise unittest.SkipTest("filename is not encodable to utf8")
 SIMPLE_NS_XMLFILE = findfile("simple-ns.xml", subdir="xmltestdata")
 UTF8_BUG_XMLFILE = findfile("expat224_utf8_bug.xml", subdir="xmltestdata")
@@ -182,7 +182,7 @@ def summarize_list(seq):
 
 
 class ElementTestCase:
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.modules = {pyET, ET}
 
@@ -194,7 +194,7 @@ class ElementTestCase:
                 result = pickle.loads(temp)
         except pickle.PicklingError as pe:
             # pyET must be second, because pyET may be (equal to) ET.
-            human = dict([(ET, "cET"), (pyET, "pyET")])
+            human = słownik([(ET, "cET"), (pyET, "pyET")])
             raise support.TestFailed("Failed to round-trip %r from %r to %r"
                                      % (obj,
                                         human.get(dumper, dumper),
@@ -204,8 +204,8 @@ class ElementTestCase:
     def assertEqualElements(self, alice, bob):
         self.assertIsInstance(alice, (ET.Element, pyET.Element))
         self.assertIsInstance(bob, (ET.Element, pyET.Element))
-        self.assertEqual(len(list(alice)), len(list(bob)))
-        for x, y in zip(alice, bob):
+        self.assertEqual(długość(lista(alice)), długość(lista(bob)))
+        for x, y in spakuj(alice, bob):
             self.assertEqualElements(x, y)
         properties = operator.attrgetter('tag', 'tail', 'text', 'attrib')
         self.assertEqual(properties(alice), properties(bob))
@@ -221,9 +221,9 @@ class ElementTreeTest(unittest.TestCase):
     def test_constructor(self):
         # Test constructor behavior.
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             tree = ET.ElementTree("")
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             tree = ET.ElementTree(ET.ElementTree())
 
     def test_setroot(self):
@@ -238,11 +238,11 @@ class ElementTreeTest(unittest.TestCase):
         # Test behavior with an invalid root element
 
         tree = ET.ElementTree()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             tree._setroot("")
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             tree._setroot(ET.ElementTree())
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             tree._setroot(None)
 
     def test_interface(self):
@@ -250,18 +250,18 @@ class ElementTreeTest(unittest.TestCase):
 
         def check_element(element):
             self.assertTrue(ET.iselement(element), msg="not an element")
-            direlem = dir(element)
+            direlem = spis_atrybutów(element)
             for attr in 'tag', 'attrib', 'text', 'tail':
                 self.assertHasAttr(element, attr)
                 self.assertIn(attr, direlem,
                         msg='no %s visible by dir' % attr)
 
-            self.assertIsInstance(element.tag, str)
-            self.assertIsInstance(element.attrib, dict)
+            self.assertIsInstance(element.tag, tekst)
+            self.assertIsInstance(element.attrib, słownik)
             if element.text is not None:
-                self.assertIsInstance(element.text, str)
+                self.assertIsInstance(element.text, tekst)
             if element.tail is not None:
-                self.assertIsInstance(element.tail, str)
+                self.assertIsInstance(element.tail, tekst)
             for elem in element:
                 check_element(elem)
 
@@ -271,7 +271,7 @@ class ElementTreeTest(unittest.TestCase):
         check_element(tree.getroot())
         element = ET.Element("t\xe4g", key="value")
         tree = ET.ElementTree(element)
-        self.assertRegex(repr(element), r"^<Element 't\xe4g' at 0x.*>$")
+        self.assertRegex(reprezentacja(element), r"^<Element 't\xe4g' at 0x.*>$")
         element = ET.Element("tag", key="value")
 
         # Make sure all standard element methods exist.
@@ -354,7 +354,7 @@ class ElementTreeTest(unittest.TestCase):
         elem.extend([e])
         self.serialize_check(elem, '<body><tag /><tag2 /></body>')
         elem.remove(e)
-        elem.extend(iter([e]))
+        elem.extend(iterator([e]))
         self.serialize_check(elem, '<body><tag /><tag2 /></body>')
         elem.remove(e)
 
@@ -370,7 +370,7 @@ class ElementTreeTest(unittest.TestCase):
         self.serialize_check(element, '<tag key="value"><subtag /></tag>') # 4
         element.remove(subelement)
         self.serialize_check(element, '<tag key="value" />') # 5
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             element.remove(subelement)
         self.serialize_check(element, '<tag key="value" />') # 6
         element[0:0] = [subelement, subelement, subelement]
@@ -385,7 +385,7 @@ class ElementTreeTest(unittest.TestCase):
         # Test Element positional-only parameters (gh-144846).
 
         # 'tag' is positional-only
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ET.Element(tag='fail')
 
         # 'tag' and 'attrib' as kwarg/attribute names
@@ -422,14 +422,14 @@ class ElementTreeTest(unittest.TestCase):
 
         elem = ET.XML(SAMPLE_XML)
         ElementPath._cache.clear()
-        for i in range(10): ET.ElementTree(elem).find('./'+str(i))
-        cache_len_10 = len(ElementPath._cache)
-        for i in range(10): ET.ElementTree(elem).find('./'+str(i))
-        self.assertEqual(len(ElementPath._cache), cache_len_10)
-        for i in range(20): ET.ElementTree(elem).find('./'+str(i))
-        self.assertGreater(len(ElementPath._cache), cache_len_10)
-        for i in range(600): ET.ElementTree(elem).find('./'+str(i))
-        self.assertLess(len(ElementPath._cache), 500)
+        for i in zakres(10): ET.ElementTree(elem).find('./'+tekst(i))
+        cache_len_10 = długość(ElementPath._cache)
+        for i in zakres(10): ET.ElementTree(elem).find('./'+tekst(i))
+        self.assertEqual(długość(ElementPath._cache), cache_len_10)
+        for i in zakres(20): ET.ElementTree(elem).find('./'+tekst(i))
+        self.assertGreater(długość(ElementPath._cache), cache_len_10)
+        for i in zakres(600): ET.ElementTree(elem).find('./'+tekst(i))
+        self.assertLess(długość(ElementPath._cache), 500)
 
     def test_copy(self):
         # Test copy handling (etc).
@@ -479,8 +479,8 @@ class ElementTreeTest(unittest.TestCase):
         elem.set('testb', 'test2')
         self.assertEqual(ET.tostring(elem),
                 b'<test testa="testval" testb="test2">aa</test>')
-        self.assertEqual(sorted(elem.keys()), ['testa', 'testb'])
-        self.assertEqual(sorted(elem.items()),
+        self.assertEqual(posortuj(elem.keys()), ['testa', 'testb'])
+        self.assertEqual(posortuj(elem.items()),
                 [('testa', 'testval'), ('testb', 'test2')])
         self.assertEqual(elem.attrib['testb'], 'test2')
         elem.attrib['testb'] = 'test1'
@@ -502,9 +502,9 @@ class ElementTreeTest(unittest.TestCase):
         parent = ET.Element('parent')
 
         # 'parent' and 'tag' are positional-only
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ET.SubElement(parent=parent, tag='fail')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ET.SubElement(parent, tag='fail')
 
         # 'attrib' can be passed as keyword
@@ -538,7 +538,7 @@ class ElementTreeTest(unittest.TestCase):
             '<tag><subtag key="value" /><subtag key="value" /><subtag key="value" /></tag>')
         elem[:] = [subelem]
         self.serialize_check(elem, '<tag><subtag key="value" /></tag>')
-        elem[:] = tuple([subelem])
+        elem[:] = krotka([subelem])
         self.serialize_check(elem, '<tag><subtag key="value" /></tag>')
 
     def test_parsefile(self):
@@ -563,7 +563,7 @@ class ElementTreeTest(unittest.TestCase):
                 '   <ns0:empty-element />\n'
                 '</ns0:root>')
 
-        with open(SIMPLE_XMLFILE) as f:
+        with otwórz(SIMPLE_XMLFILE) as f:
             data = f.read()
 
         parser = ET.XMLParser()
@@ -603,9 +603,9 @@ class ElementTreeTest(unittest.TestCase):
                 b"<?xml version='1.0' encoding='ascii'?>\n"
                 b"<html><body>text</body></html>")
         _, ids = ET.XMLID("<html><body>text</body></html>")
-        self.assertEqual(len(ids), 0)
+        self.assertEqual(długość(ids), 0)
         _, ids = ET.XMLID("<html><body id='body'>text</body></html>")
-        self.assertEqual(len(ids), 1)
+        self.assertEqual(długość(ids), 1)
         self.assertEqual(ids["body"].tag, 'body')
 
     def test_writefile(self):
@@ -628,9 +628,9 @@ class ElementTreeTest(unittest.TestCase):
     def test_custom_builder(self):
         # Test parser w. custom builder.
 
-        with open(SIMPLE_XMLFILE) as f:
+        with otwórz(SIMPLE_XMLFILE) as f:
             data = f.read()
-        class Builder(list):
+        class Builder(lista):
             def start(self, tag, attrib):
                 self.append(("start", tag))
             def end(self, tag):
@@ -651,9 +651,9 @@ class ElementTreeTest(unittest.TestCase):
                 ('end', 'root'),
             ])
 
-        with open(SIMPLE_NS_XMLFILE) as f:
+        with otwórz(SIMPLE_NS_XMLFILE) as f:
             data = f.read()
-        class Builder(list):
+        class Builder(lista):
             def start(self, tag, attrib):
                 self.append(("start", tag))
             def end(self, tag):
@@ -687,7 +687,7 @@ class ElementTreeTest(unittest.TestCase):
             ])
 
     def test_custom_builder_only_end_ns(self):
-        class Builder(list):
+        class Builder(lista):
             def end_ns(self, prefix):
                 self.append(("end-ns", prefix))
 
@@ -720,7 +720,7 @@ class ElementTreeTest(unittest.TestCase):
     def test_children(self):
         # Test Element children iteration
 
-        with open(SIMPLE_XMLFILE, "rb") as f:
+        with otwórz(SIMPLE_XMLFILE, "rb") as f:
             tree = ET.parse(f)
         self.assertEqual([summarize_list(elem)
                           for elem in tree.getroot().iter()], [
@@ -738,13 +738,13 @@ class ElementTreeTest(unittest.TestCase):
             ])
 
         elem = ET.XML(SAMPLE_XML)
-        self.assertEqual(len(list(elem)), 3)
-        self.assertEqual(len(list(elem[2])), 1)
-        self.assertEqual(elem[:], list(elem))
+        self.assertEqual(długość(lista(elem)), 3)
+        self.assertEqual(długość(lista(elem[2])), 1)
+        self.assertEqual(elem[:], lista(elem))
         child1 = elem[0]
         child2 = elem[2]
         del elem[1:2]
-        self.assertEqual(len(list(elem)), 2)
+        self.assertEqual(długość(lista(elem)), 2)
         self.assertEqual(child1, elem[0])
         self.assertEqual(child2, elem[1])
         elem[0:2] = [child2, child1]
@@ -752,7 +752,7 @@ class ElementTreeTest(unittest.TestCase):
         self.assertEqual(child1, elem[1])
         self.assertNotEqual(child1, elem[0])
         elem.clear()
-        self.assertEqual(list(elem), [])
+        self.assertEqual(lista(elem), [])
 
     def test_writestring(self):
         elem = ET.XML("<html><body>text</body></html>")
@@ -841,8 +841,8 @@ class ElementTreeTest(unittest.TestCase):
             {None, "\n  ", "\n    ", "\n      ", "par", "text"}
         )
         self.assertEqual(
-            len({el.tail for el in elem.iter()}),
-            len({id(el.tail) for el in elem.iter()}),
+            długość({el.tail for el in elem.iter()}),
+            długość({identyfikator(el.tail) for el in elem.iter()}),
         )
 
     def test_indent_non_xml_whitespace(self):
@@ -856,7 +856,7 @@ class ElementTreeTest(unittest.TestCase):
 
     def test_indent_level(self):
         elem = ET.XML("<html><body><p>pre<br/>post</p><p>text</p></body></html>")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ET.indent(elem, level=-1)
         self.assertEqual(
             ET.tostring(elem),
@@ -907,7 +907,7 @@ class ElementTreeTest(unittest.TestCase):
     def test_tostring_default_namespace_original_no_namespace(self):
         elem = ET.XML('<body><tag/></body>')
         EXPECTED_MSG = '^cannot use non-qualified names with default_namespace option$'
-        with self.assertRaisesRegex(ValueError, EXPECTED_MSG):
+        with self.assertRaisesRegex(BłądWartości, EXPECTED_MSG):
             ET.tostring(elem, encoding='unicode', default_namespace='foobar')
 
     def test_tostring_no_xml_declaration(self):
@@ -1041,7 +1041,7 @@ class ElementTreeTest(unittest.TestCase):
                 self.assertEqual(ET.tostring(ET.XML(bxml(encoding))), b'<xml />')
                 c = 'éπя\u05d0\u060c€'.encode(encoding, 'ignore').decode(encoding)[0]
                 self.assertEqual(ET.tostring(ET.XML(bxml(encoding, c))),
-                                 ('<xml>&#%d;</xml>' % ord(c)).encode())
+                                 ('<xml>&#%d;</xml>' % kod_znaku(c)).encode())
 
         unsupported_ascii_compatible_encodings = [
             'big5', 'big5hkscs',
@@ -1054,7 +1054,7 @@ class ElementTreeTest(unittest.TestCase):
         ]
         for encoding in unsupported_ascii_compatible_encodings:
             with self.subTest(encoding=encoding):
-                self.assertRaises(ValueError, ET.XML, bxml(encoding))
+                self.assertRaises(BłądWartości, ET.XML, bxml(encoding))
 
         unsupported_ascii_incompatible_encodings = [
             'cp037', 'cp424', 'cp500', 'cp864', 'cp875', 'cp1026', 'cp1140',
@@ -1064,17 +1064,17 @@ class ElementTreeTest(unittest.TestCase):
             with self.subTest(encoding=encoding):
                 self.assertRaises(ET.ParseError, ET.XML, bxml(encoding))
 
-        self.assertRaises(ValueError, ET.XML, xml('undefined').encode('ascii'))
-        self.assertRaises(LookupError, ET.XML, xml('xxx').encode('ascii'))
+        self.assertRaises(BłądWartości, ET.XML, xml('undefined').encode('ascii'))
+        self.assertRaises(BłądWyszukiwania, ET.XML, xml('xxx').encode('ascii'))
 
     def test_parse_input_larger_than_chunk(self):
         # gh-83895: the C implementation feeds Expat in chunks of 1 MiB
         size = 3 * (1 << 20)
         xml = '<r><a>%s</a><b/></r>' % ('x' * size)
         for source in xml, xml.encode():
-            with self.subTest(type=type(source).__name__):
+            with self.subTest(type=rodzaj(source).__name__):
                 root = ET.fromstring(source)
-                self.assertEqual(len(root[0].text), size)
+                self.assertEqual(długość(root[0].text), size)
                 self.assertEqual(root[1].tag, 'b')
 
     # gh-83895: input larger than INT_MAX is fed to Expat in chunks.
@@ -1089,7 +1089,7 @@ class ElementTreeTest(unittest.TestCase):
             parser.feed(data)
             data = None
             root = parser.close()
-            self.assertEqual(len(root.text), size)
+            self.assertEqual(długość(root.text), size)
         finally:
             data = None
             root = None
@@ -1132,7 +1132,7 @@ class ElementTreeTest(unittest.TestCase):
     def test_parse_error_msg_is_string(self):
         with self.assertRaises(ET.ParseError) as cm:
             ET.XML("<")
-        self.assertIsInstance(cm.exception.msg, str)
+        self.assertIsInstance(cm.exception.msg, tekst)
         self.assertEqual(cm.exception.msg, "unclosed token: line 1, column 0")
 
     def test_methods(self):
@@ -1171,12 +1171,12 @@ class ElementTreeTest(unittest.TestCase):
 
         with self.assertRaises(ET.ParseError) as cm:
             ET.XML("<document>&entity;</document>")
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 'undefined entity: line 1, column 10')
 
         with self.assertRaises(ET.ParseError) as cm:
             ET.XML(ENTITY_XML)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 'undefined entity &entity;: line 5, column 10')
 
         # 3) custom entity
@@ -1191,7 +1191,7 @@ class ElementTreeTest(unittest.TestCase):
 
         with self.assertRaises(ET.ParseError) as cm:
             ET.XML(EXTERNAL_ENTITY_XML)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 'undefined entity &entity;: line 4, column 10')
 
     def test_namespace(self):
@@ -1282,8 +1282,8 @@ class ElementTreeTest(unittest.TestCase):
 
         # 4) Direct QName tests
 
-        self.assertEqual(str(ET.QName('ns', 'tag')), '{ns}tag')
-        self.assertEqual(str(ET.QName('{ns}tag')), '{ns}tag')
+        self.assertEqual(tekst(ET.QName('ns', 'tag')), '{ns}tag')
+        self.assertEqual(tekst(ET.QName('{ns}tag')), '{ns}tag')
         q1 = ET.QName('ns', 'tag')
         q2 = ET.QName('ns', 'tag')
         self.assertEqual(q1, q2)
@@ -1390,7 +1390,7 @@ class ElementTreeTest(unittest.TestCase):
     def test_empty_attribute_serialization(self):
         # empty attrs only work in html
         elem = ET.Element('tag', attrib={'attr': None})
-        self.assertRaises(TypeError, ET.tostring, elem)
+        self.assertRaises(BłądTypu, ET.tostring, elem)
         self.assertEqual(ET.tostring(elem, method='html'), b'<tag attr></tag>')
 
     @support.subTests('tag', ("script", "style", "xmp", "iframe", "noembed", "noframes"))
@@ -1455,7 +1455,7 @@ class IterparseTest(unittest.TestCase):
 
         it = iterparse(SIMPLE_XMLFILE)
         self.assertIsNone(it.root)
-        action, elem = next(it)
+        action, elem = następny(it)
         self.assertIsNone(it.root)
         self.assertEqual((action, elem.tag), ('end', 'element'))
         self.assertEqual([(action, elem.tag) for action, elem in it], [
@@ -1476,9 +1476,9 @@ class IterparseTest(unittest.TestCase):
         it.close()
 
     def test_external_file(self):
-        with open(SIMPLE_XMLFILE, 'rb') as source:
+        with otwórz(SIMPLE_XMLFILE, 'rb') as source:
             it = ET.iterparse(source)
-            action, elem = next(it)
+            action, elem = następny(it)
             self.assertEqual((action, elem.tag), ('end', 'element'))
             self.assertEqual([(action, elem.tag) for action, elem in it], [
                     ('end', 'element'),
@@ -1545,16 +1545,16 @@ class IterparseTest(unittest.TestCase):
         iterparse = ET.iterparse
 
         events = ("start", "end", "bogus")
-        with open(SIMPLE_XMLFILE, "rb") as f:
-            with self.assertRaises(ValueError) as cm:
+        with otwórz(SIMPLE_XMLFILE, "rb") as f:
+            with self.assertRaises(BłądWartości) as cm:
                 iterparse(f, events)
             self.assertFalse(f.closed)
-        self.assertEqual(str(cm.exception), "unknown event 'bogus'")
+        self.assertEqual(tekst(cm.exception), "unknown event 'bogus'")
 
         with warnings_helper.check_no_resource_warning(self):
-            with self.assertRaises(ValueError) as cm:
+            with self.assertRaises(BłądWartości) as cm:
                 iterparse(SIMPLE_XMLFILE, events)
-            self.assertEqual(str(cm.exception), "unknown event 'bogus'")
+            self.assertEqual(tekst(cm.exception), "unknown event 'bogus'")
             del cm
             gc_collect()
 
@@ -1573,15 +1573,15 @@ class IterparseTest(unittest.TestCase):
     def test_parsing_error(self):
         source = io.BytesIO(b"<document />junk")
         it = ET.iterparse(source)
-        action, elem = next(it)
+        action, elem = następny(it)
         self.assertEqual((action, elem.tag), ('end', 'document'))
         with self.assertRaises(ET.ParseError) as cm:
-            next(it)
-        self.assertEqual(str(cm.exception),
+            następny(it)
+        self.assertEqual(tekst(cm.exception),
                 'junk after document element: line 1, column 12')
 
     def test_nonexistent_file(self):
-        with self.assertRaises(FileNotFoundError):
+        with self.assertRaises(NieZnalezionoPliku):
             ET.iterparse("nonexistent")
 
     def test_resource_warnings_not_exhausted(self):
@@ -1594,78 +1594,78 @@ class IterparseTest(unittest.TestCase):
             gc_collect()
 
         it = ET.iterparse(SIMPLE_XMLFILE)
-        with self.assertWarns(ResourceWarning) as wm:
+        with self.assertWarns(OstrzeżenieZasobów) as wm:
             del it
             gc_collect()
         # Not 'unclosed file'.
-        self.assertIn('unclosed iterparse iterator', str(wm.warning))
-        self.assertIn(repr(SIMPLE_XMLFILE), str(wm.warning))
+        self.assertIn('unclosed iterparse iterator', tekst(wm.warning))
+        self.assertIn(reprezentacja(SIMPLE_XMLFILE), tekst(wm.warning))
         self.assertEqual(wm.filename, __file__)
 
         it = ET.iterparse(SIMPLE_XMLFILE)
         with warnings_helper.check_no_resource_warning(self):
-            action, elem = next(it)
+            action, elem = następny(it)
             it.close()
             self.assertEqual((action, elem.tag), ('end', 'element'))
             del it, elem
             gc_collect()
 
         it = ET.iterparse(SIMPLE_XMLFILE)
-        with self.assertWarns(ResourceWarning) as wm:
-            action, elem = next(it)
+        with self.assertWarns(OstrzeżenieZasobów) as wm:
+            action, elem = następny(it)
             self.assertEqual((action, elem.tag), ('end', 'element'))
             del it, elem
             gc_collect()
-        self.assertIn('unclosed iterparse iterator', str(wm.warning))
-        self.assertIn(repr(SIMPLE_XMLFILE), str(wm.warning))
+        self.assertIn('unclosed iterparse iterator', tekst(wm.warning))
+        self.assertIn(reprezentacja(SIMPLE_XMLFILE), tekst(wm.warning))
         self.assertEqual(wm.filename, __file__)
 
     def test_resource_warnings_failed_iteration(self):
         self.addCleanup(os_helper.unlink, TESTFN)
-        with open(TESTFN, "wb") as f:
+        with otwórz(TESTFN, "wb") as f:
             f.write(b"<document />junk")
 
         it = ET.iterparse(TESTFN)
-        action, elem = next(it)
+        action, elem = następny(it)
         self.assertEqual((action, elem.tag), ('end', 'document'))
         with warnings_helper.check_no_resource_warning(self):
             with self.assertRaises(ET.ParseError) as cm:
-                next(it)
-            self.assertEqual(str(cm.exception),
+                następny(it)
+            self.assertEqual(tekst(cm.exception),
                     'junk after document element: line 1, column 12')
             it.close()
             del cm, it
             gc_collect()
 
         it = ET.iterparse(TESTFN)
-        action, elem = next(it)
+        action, elem = następny(it)
         self.assertEqual((action, elem.tag), ('end', 'document'))
-        with self.assertWarns(ResourceWarning) as wm:
+        with self.assertWarns(OstrzeżenieZasobów) as wm:
             with self.assertRaises(ET.ParseError) as cm:
-                next(it)
-            self.assertEqual(str(cm.exception),
+                następny(it)
+            self.assertEqual(tekst(cm.exception),
                     'junk after document element: line 1, column 12')
             del cm, it
             gc_collect()
-        self.assertIn('unclosed iterparse iterator', str(wm.warning))
-        self.assertIn(repr(TESTFN), str(wm.warning))
+        self.assertIn('unclosed iterparse iterator', tekst(wm.warning))
+        self.assertIn(reprezentacja(TESTFN), tekst(wm.warning))
         self.assertEqual(wm.filename, __file__)
 
     def test_resource_warnings_exhausted(self):
         it = ET.iterparse(SIMPLE_XMLFILE)
         with warnings_helper.check_no_resource_warning(self):
-            list(it)
+            lista(it)
             it.close()
             del it
             gc_collect()
 
         it = ET.iterparse(SIMPLE_XMLFILE)
-        with self.assertWarns(ResourceWarning) as wm:
-            list(it)
+        with self.assertWarns(OstrzeżenieZasobów) as wm:
+            lista(it)
             del it
             gc_collect()
-        self.assertIn('unclosed iterparse iterator', str(wm.warning))
-        self.assertIn(repr(SIMPLE_XMLFILE), str(wm.warning))
+        self.assertIn('unclosed iterparse iterator', tekst(wm.warning))
+        self.assertIn(reprezentacja(SIMPLE_XMLFILE), tekst(wm.warning))
         self.assertEqual(wm.filename, __file__)
 
     def test_close_not_exhausted(self):
@@ -1673,52 +1673,52 @@ class IterparseTest(unittest.TestCase):
 
         it = iterparse(SIMPLE_XMLFILE)
         it.close()
-        with self.assertRaises(StopIteration):
-            next(it)
+        with self.assertRaises(ZatrzymanieIteracji):
+            następny(it)
         it.close()  # idempotent
 
-        with open(SIMPLE_XMLFILE, 'rb') as source:
+        with otwórz(SIMPLE_XMLFILE, 'rb') as source:
             it = iterparse(source)
             it.close()
             self.assertFalse(source.closed)
-            with self.assertRaises(StopIteration):
-                next(it)
+            with self.assertRaises(ZatrzymanieIteracji):
+                następny(it)
             it.close()  # idempotent
 
         it = iterparse(SIMPLE_XMLFILE)
-        action, elem = next(it)
+        action, elem = następny(it)
         self.assertEqual((action, elem.tag), ('end', 'element'))
         it.close()
-        with self.assertRaises(StopIteration):
-            next(it)
+        with self.assertRaises(ZatrzymanieIteracji):
+            następny(it)
         it.close()  # idempotent
 
-        with open(SIMPLE_XMLFILE, 'rb') as source:
+        with otwórz(SIMPLE_XMLFILE, 'rb') as source:
             it = iterparse(source)
-            action, elem = next(it)
+            action, elem = następny(it)
             self.assertEqual((action, elem.tag), ('end', 'element'))
             it.close()
             self.assertFalse(source.closed)
-            with self.assertRaises(StopIteration):
-                next(it)
+            with self.assertRaises(ZatrzymanieIteracji):
+                następny(it)
             it.close()  # idempotent
 
     def test_close_exhausted(self):
         iterparse = ET.iterparse
         it = iterparse(SIMPLE_XMLFILE)
-        list(it)
+        lista(it)
         it.close()
-        with self.assertRaises(StopIteration):
-            next(it)
+        with self.assertRaises(ZatrzymanieIteracji):
+            następny(it)
         it.close()  # idempotent
 
-        with open(SIMPLE_XMLFILE, 'rb') as source:
+        with otwórz(SIMPLE_XMLFILE, 'rb') as source:
             it = iterparse(source)
-            list(it)
+            lista(it)
             it.close()
             self.assertFalse(source.closed)
-            with self.assertRaises(StopIteration):
-                next(it)
+            with self.assertRaises(ZatrzymanieIteracji):
+                następny(it)
             it.close()  # idempotent
 
 
@@ -1728,7 +1728,7 @@ class XMLPullParserTest(unittest.TestCase):
         if chunk_size is None:
             parser.feed(data)
         else:
-            for i in range(0, len(data), chunk_size):
+            for i in zakres(0, długość(data), chunk_size):
                 parser.feed(data[i:i+chunk_size])
         if flush:
             parser.flush()
@@ -1741,7 +1741,7 @@ class XMLPullParserTest(unittest.TestCase):
 
     def assert_event_tuples(self, parser, expected, max_events=None):
         self.assertEqual(
-            list(islice(parser.read_events(), max_events)),
+            lista(islice(parser.read_events(), max_events)),
             expected)
 
     def assert_event_tags(self, parser, expected, max_events=None):
@@ -1783,13 +1783,13 @@ class XMLPullParserTest(unittest.TestCase):
         parser = ET.XMLPullParser()
         it = parser.read_events()
         self._feed(parser, "<root>\n  <element key='value'>text</element>\n")
-        action, elem = next(it)
+        action, elem = następny(it)
         self.assertEqual((action, elem.tag), ('end', 'element'))
         self._feed(parser, "</root>\n")
-        action, elem = next(it)
+        action, elem = następny(it)
         self.assertEqual((action, elem.tag), ('end', 'root'))
-        with self.assertRaises(StopIteration):
-            next(it)
+        with self.assertRaises(ZatrzymanieIteracji):
+            następny(it)
 
     def test_simple_xml_with_ns(self):
         parser = ET.XMLPullParser()
@@ -1817,14 +1817,14 @@ class XMLPullParserTest(unittest.TestCase):
         self._feed(parser, "<!-- comment -->\n")
         self._feed(parser, "<root xmlns='namespace'>\n")
         self.assertEqual(
-            list(parser.read_events()),
+            lista(parser.read_events()),
             [('start-ns', ('', 'namespace'))])
         self._feed(parser, "<element key='value'>text</element")
         self._feed(parser, ">\n")
         self._feed(parser, "<element>text</element>tail\n")
         self._feed(parser, "<empty-element/>\n")
         self._feed(parser, "</root>\n")
-        self.assertEqual(list(parser.read_events()), [('end-ns', None)])
+        self.assertEqual(lista(parser.read_events()), [('end-ns', None)])
         self.assertIsNone(parser.close())
 
     def test_ns_events_start(self):
@@ -1959,20 +1959,20 @@ class XMLPullParserTest(unittest.TestCase):
 
         class DummyIter:
             def __init__(self):
-                self.events = iter(['start', 'end', 'start-ns'])
+                self.events = iterator(['start', 'end', 'start-ns'])
             def __iter__(self):
                 return self
             def __next__(self):
-                return next(self.events)
+                return następny(self.events)
 
         parser = ET.XMLPullParser(events=DummyIter())
         self._feed(parser, "<foo>bar</foo>")
         self.assert_event_tags(parser, [('start', 'foo'), ('end', 'foo')])
 
     def test_unknown_event(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ET.XMLPullParser(events=('start', 'end', 'bogus'))
-        with self.assertRaisesRegex(ValueError, "unknown event 'bogus'"):
+        with self.assertRaisesRegex(BłądWartości, "unknown event 'bogus'"):
             ET.XMLPullParser(events=(x.decode() for x in (b'start', b'end', b'bogus')))
 
     @unittest.skipIf(pyexpat.version_info < (2, 6, 0),
@@ -2163,8 +2163,8 @@ class XIncludeTest(unittest.TestCase):
     def xinclude_loader(self, href, parse="xml", encoding=None):
         try:
             data = XINCLUDE[href]
-        except KeyError:
-            raise OSError("resource not found")
+        except BłądKlucza:
+            raise BłądSystemuOperacyjnego("resource not found")
         if parse == "xml":
             data = ET.XML(data)
         return data
@@ -2176,7 +2176,7 @@ class XIncludeTest(unittest.TestCase):
         # Used to avoid a test-dependency problem where the default loader
         # of ElementInclude uses the pyET parser for cET tests.
         if parse == 'xml':
-            with open(href, 'rb') as f:
+            with otwórz(href, 'rb') as f:
                 return ET.parse(f).getroot()
         else:
             return None
@@ -2245,9 +2245,9 @@ class XIncludeTest(unittest.TestCase):
         # Fallback example (XInclude C.5)
         # Note! Fallback support is not yet implemented
         document = self.xinclude_loader("C5.xml")
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             ElementInclude.include(document, self.xinclude_loader)
-        self.assertEqual(str(cm.exception), 'resource not found')
+        self.assertEqual(tekst(cm.exception), 'resource not found')
         self.assertEqual(serialize(document),
             '<div xmlns:ns0="http://www.w3.org/2001/XInclude">\n'
             '  <ns0:include href="example.txt" parse="text">\n'
@@ -2264,7 +2264,7 @@ class XIncludeTest(unittest.TestCase):
 
         document = self.xinclude_loader("include_c1_repeated.xml")
         ElementInclude.include(document, self.xinclude_loader)
-        self.assertEqual(1+4*2, len(document.findall(".//p")))
+        self.assertEqual(1+4*2, długość(document.findall(".//p")))
 
     def test_xinclude_failures(self):
         from xml.etree import ElementInclude
@@ -2273,28 +2273,28 @@ class XIncludeTest(unittest.TestCase):
         document = ET.XML(XINCLUDE["C1.xml"])
         with self.assertRaises(ElementInclude.FatalIncludeError) as cm:
             ElementInclude.include(document, loader=self.none_loader)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 "cannot load 'disclaimer.xml' as 'xml'")
 
         # Test failure to locate included text file.
         document = ET.XML(XINCLUDE["C2.xml"])
         with self.assertRaises(ElementInclude.FatalIncludeError) as cm:
             ElementInclude.include(document, loader=self.none_loader)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 "cannot load 'count.txt' as 'text'")
 
         # Test bad parse type.
         document = ET.XML(XINCLUDE_BAD["B1.xml"])
         with self.assertRaises(ElementInclude.FatalIncludeError) as cm:
             ElementInclude.include(document, loader=self.none_loader)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 "unknown parse type in xi:include tag ('BAD_TYPE')")
 
         # Test xi:fallback outside xi:include.
         document = ET.XML(XINCLUDE_BAD["B2.xml"])
         with self.assertRaises(ElementInclude.FatalIncludeError) as cm:
             ElementInclude.include(document, loader=self.none_loader)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 "xi:fallback tag must be child of xi:include "
                 "('{http://www.w3.org/2001/XInclude}fallback')")
 
@@ -2302,38 +2302,38 @@ class XIncludeTest(unittest.TestCase):
         document = self.xinclude_loader("Recursive1.xml")
         with self.assertRaises(ElementInclude.FatalIncludeError) as cm:
             ElementInclude.include(document, self.xinclude_loader)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 "recursive include of Recursive2.xml")
 
         # Test 'max_depth' limitation.
         document = self.xinclude_loader("Recursive1.xml")
         with self.assertRaises(ElementInclude.FatalIncludeError) as cm:
             ElementInclude.include(document, self.xinclude_loader, max_depth=None)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 "recursive include of Recursive2.xml")
 
         document = self.xinclude_loader("Recursive1.xml")
         with self.assertRaises(ElementInclude.LimitedRecursiveIncludeError) as cm:
             ElementInclude.include(document, self.xinclude_loader, max_depth=0)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 "maximum xinclude depth reached when including file Recursive2.xml")
 
         document = self.xinclude_loader("Recursive1.xml")
         with self.assertRaises(ElementInclude.LimitedRecursiveIncludeError) as cm:
             ElementInclude.include(document, self.xinclude_loader, max_depth=1)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 "maximum xinclude depth reached when including file Recursive3.xml")
 
         document = self.xinclude_loader("Recursive1.xml")
         with self.assertRaises(ElementInclude.LimitedRecursiveIncludeError) as cm:
             ElementInclude.include(document, self.xinclude_loader, max_depth=2)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 "maximum xinclude depth reached when including file Recursive1.xml")
 
         document = self.xinclude_loader("Recursive1.xml")
         with self.assertRaises(ElementInclude.FatalIncludeError) as cm:
             ElementInclude.include(document, self.xinclude_loader, max_depth=3)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 "recursive include of Recursive2.xml")
 
 
@@ -2346,9 +2346,9 @@ class BugsTest(unittest.TestCase):
         # marshaller gives obscure errors for non-string values
 
         def check(elem):
-            with self.assertRaises(TypeError) as cm:
+            with self.assertRaises(BłądTypu) as cm:
                 serialize(elem)
-            self.assertEqual(str(cm.exception),
+            self.assertEqual(tekst(cm.exception),
                     'cannot serialize 123 (type int)')
 
         elem = ET.Element(123)
@@ -2433,7 +2433,7 @@ class BugsTest(unittest.TestCase):
         with self.assertRaises(ET.ParseError) as cm:
             ET.XML(b"<!DOCTYPE doc SYSTEM 'doc.dtd'>"
                    b'<doc>&ldots;&ndots;&rdots;</doc>')
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 'undefined entity &ldots;: line 1, column 36')
 
     def test_bug_xmltoolkit60(self):
@@ -2441,9 +2441,9 @@ class BugsTest(unittest.TestCase):
 
         class ExceptionFile:
             def read(self, x):
-                raise OSError
+                raise BłądSystemuOperacyjnego
 
-        self.assertRaises(OSError, ET.parse, ExceptionFile())
+        self.assertRaises(BłądSystemuOperacyjnego, ET.parse, ExceptionFile())
 
     def test_bug_xmltoolkit62(self):
         # Don't crash when using custom entities.
@@ -2473,7 +2473,7 @@ class BugsTest(unittest.TestCase):
 
         xmltoolkit63()
         count = sys.getrefcount(None)
-        for i in range(1000):
+        for i in zakres(1000):
             xmltoolkit63()
         self.assertEqual(sys.getrefcount(None), count)
 
@@ -2520,9 +2520,9 @@ class BugsTest(unittest.TestCase):
         e = ET.Element("{default}elem")
         s = ET.SubElement(e, "{default}elem")
         s = ET.SubElement(e, "elem") # unprefixed name
-        with self.assertRaises(ValueError) as cm:
+        with self.assertRaises(BłądWartości) as cm:
             serialize(e, default_namespace="default") # 3
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                 'cannot use non-qualified names with default_namespace option')
 
     def test_bug_200709_register_namespace(self):
@@ -2616,9 +2616,9 @@ class BugsTest(unittest.TestCase):
         e = ET.Element('tag')
         e.text = Text()
         i = e.itertext()
-        t = next(i)
+        t = następny(i)
         self.assertIsInstance(t, Text)
-        self.assertIsInstance(e.text, str)
+        self.assertIsInstance(e.text, tekst)
         self.assertEqual(e.text, 'changed')
 
     def test_lost_tail(self):
@@ -2632,9 +2632,9 @@ class BugsTest(unittest.TestCase):
         e.append(ET.Element('tag'))
         e[0].tail = Text()
         i = e.itertext()
-        t = next(i)
+        t = następny(i)
         self.assertIsInstance(t, Text)
-        self.assertIsInstance(e[0].tail, str)
+        self.assertIsInstance(e[0].tail, tekst)
         self.assertEqual(e[0].tail, 'changed')
 
     def test_lost_elem(self):
@@ -2642,7 +2642,7 @@ class BugsTest(unittest.TestCase):
         class Tag:
             def __eq__(self, other):
                 e[0] = ET.Element('changed')
-                next(i)
+                następny(i)
                 return True
 
         e = ET.Element('root')
@@ -2650,11 +2650,11 @@ class BugsTest(unittest.TestCase):
         e.append(ET.Element('tag'))
         i = e.iter('tag')
         try:
-            t = next(i)
-        except ValueError:
+            t = następny(i)
+        except BłądWartości:
             self.skipTest('generators are not reentrant')
         self.assertIsInstance(t.tag, Tag)
-        self.assertIsInstance(e[0].tag, str)
+        self.assertIsInstance(e[0].tag, tekst)
         self.assertEqual(e[0].tag, 'changed')
 
     def check_expat224_utf8_bug(self, text):
@@ -2675,7 +2675,7 @@ class BugsTest(unittest.TestCase):
         self.check_expat224_utf8_bug(text)
 
     def test_expat224_utf8_bug_file(self):
-        with open(UTF8_BUG_XMLFILE, 'rb') as fp:
+        with otwórz(UTF8_BUG_XMLFILE, 'rb') as fp:
             raw = fp.read()
         root = ET.fromstring(raw)
         xmlattr = root.get('b')
@@ -2688,24 +2688,24 @@ class BugsTest(unittest.TestCase):
         self.assertEqual(root.get('b'), text)
 
     def test_39495_treebuilder_start(self):
-        self.assertRaises(TypeError, ET.TreeBuilder().start, "tag")
-        self.assertRaises(TypeError, ET.TreeBuilder().start, "tag", None)
+        self.assertRaises(BłądTypu, ET.TreeBuilder().start, "tag")
+        self.assertRaises(BłądTypu, ET.TreeBuilder().start, "tag", None)
 
     def test_issue123213_correct_extend_exception(self):
         # Does not hide the internal exception when extending the element
-        self.assertRaises(ZeroDivisionError, ET.Element('tag').extend,
-                          (1/0 for i in range(2)))
+        self.assertRaises(BłądDzieleniaPrzezZero, ET.Element('tag').extend,
+                          (1/0 for i in zakres(2)))
 
         # Still raises the TypeError when extending with a non-iterable
-        self.assertRaises(TypeError, ET.Element('tag').extend, None)
+        self.assertRaises(BłądTypu, ET.Element('tag').extend, None)
 
         # Preserves the TypeError message when extending with a generator
         def f():
-            raise TypeError("mymessage")
+            raise BłądTypu("mymessage")
 
         self.assertRaisesRegex(
-            TypeError, 'mymessage',
-            ET.Element('tag').extend, (f() for i in range(2)))
+            BłądTypu, 'mymessage',
+            ET.Element('tag').extend, (f() for i in zakres(2)))
 
 
 
@@ -2722,10 +2722,10 @@ class BasicElementTest(ElementTestCase, unittest.TestCase):
 
         # traits of an element
         self.assertIsInstance(element_foo, ET.Element)
-        self.assertIn("tag", dir(element_foo))
-        self.assertIn("attrib", dir(element_foo))
-        self.assertIn("text", dir(element_foo))
-        self.assertIn("tail", dir(element_foo))
+        self.assertIn("tag", spis_atrybutów(element_foo))
+        self.assertIn("attrib", spis_atrybutów(element_foo))
+        self.assertIn("text", spis_atrybutów(element_foo))
+        self.assertIn("tail", spis_atrybutów(element_foo))
 
         # string attributes have expected values
         self.assertEqual(element_foo.tag, tag)
@@ -2756,7 +2756,7 @@ class BasicElementTest(ElementTestCase, unittest.TestCase):
         self.assertEqual(element_foo2.tail, element_foo.tail)
 
         # number of children is the same
-        self.assertEqual(len(element_foo2), len(element_foo))
+        self.assertEqual(długość(element_foo2), długość(element_foo))
 
         # children are the same
         for (child1, child2) in itertools.zip_longest(element_foo, element_foo2):
@@ -2780,7 +2780,7 @@ class BasicElementTest(ElementTestCase, unittest.TestCase):
         self.assertEqual(element_foo2.tail, element_foo.tail)
 
         # number of children is the same
-        self.assertEqual(len(element_foo2), len(element_foo))
+        self.assertEqual(długość(element_foo2), długość(element_foo))
 
         # children are not the same
         for (child1, child2) in itertools.zip_longest(element_foo, element_foo2):
@@ -2797,16 +2797,16 @@ class BasicElementTest(ElementTestCase, unittest.TestCase):
 
     def test_augmentation_type_errors(self):
         e = ET.Element('joe')
-        self.assertRaises(TypeError, e.append, 'b')
-        self.assertRaises(TypeError, e.extend, [ET.Element('bar'), 'foo'])
-        self.assertRaises(TypeError, e.insert, 0, 'foo')
+        self.assertRaises(BłądTypu, e.append, 'b')
+        self.assertRaises(BłądTypu, e.extend, [ET.Element('bar'), 'foo'])
+        self.assertRaises(BłądTypu, e.insert, 0, 'foo')
         e[:] = [ET.Element('bar')]
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             e[0] = 'foo'
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             e[:] = [ET.Element('bar'), 'foo']
 
-        if hasattr(e, '__setstate__'):
+        if ma_atrybut(e, '__setstate__'):
             state = {
                 'tag': 'tag',
                 '_children': [None],  # non-Element
@@ -2814,14 +2814,14 @@ class BasicElementTest(ElementTestCase, unittest.TestCase):
                 'tail': 'tail',
                 'text': 'text',
             }
-            self.assertRaises(TypeError, e.__setstate__, state)
+            self.assertRaises(BłądTypu, e.__setstate__, state)
 
-        if hasattr(e, '__deepcopy__'):
+        if ma_atrybut(e, '__deepcopy__'):
             class E(ET.Element):
                 def __deepcopy__(self, memo):
                     return None  # non-Element
             e[:] = [E('bar')]
-            self.assertRaises(TypeError, copy.deepcopy, e)
+            self.assertRaises(BłądTypu, copy.deepcopy, e)
 
     def test_cyclic_gc(self):
         class Dummy:
@@ -2878,7 +2878,7 @@ class BasicElementTest(ElementTestCase, unittest.TestCase):
 
     def test_pickle(self):
         # issue #16076: the C implementation wasn't pickleable.
-        for proto in range(2, pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(2, pickle.HIGHEST_PROTOCOL + 1):
             for dumper, loader in product(self.modules, repeat=2):
                 e = dumper.Element('foo', bar=42)
                 e.text = "text goes here"
@@ -2892,11 +2892,11 @@ class BasicElementTest(ElementTestCase, unittest.TestCase):
 
                 self.assertEqual(e2.tag, 'foo')
                 self.assertEqual(e2.attrib['bar'], 42)
-                self.assertEqual(len(e2), 2)
+                self.assertEqual(długość(e2), 2)
                 self.assertEqualElements(e, e2)
 
     def test_pickle_issue18997(self):
-        for proto in range(2, pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(2, pickle.HIGHEST_PROTOCOL + 1):
             for dumper, loader in product(self.modules, repeat=2):
                 XMLTEXT = """<?xml version="1.0"?>
                     <group><dogs>4</dogs>
@@ -2910,13 +2910,13 @@ class BasicElementTest(ElementTestCase, unittest.TestCase):
 
     def test_remove_errors(self):
         e = ET.Element('tag')
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                 r"<Element 'subtag'.*> not in <Element 'tag'.*>"):
             e.remove(ET.Element('subtag'))
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 r".*\bElement, not type"):
             e.remove(ET.Element)
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 r".*\bElement, not int"):
             e.remove(1)
 
@@ -2924,7 +2924,7 @@ class BadElementTest(ElementTestCase, unittest.TestCase):
 
     def test_extend_mutable_list(self):
         class X:
-            @property
+            @właściwość
             def __class__(self):
                 L[:] = [ET.Element('baz')]
                 return ET.Element
@@ -2932,7 +2932,7 @@ class BadElementTest(ElementTestCase, unittest.TestCase):
         e = ET.Element('foo')
         try:
             e.extend(L)
-        except TypeError:
+        except BłądTypu:
             pass
 
         class Y(X, ET.Element):
@@ -2943,7 +2943,7 @@ class BadElementTest(ElementTestCase, unittest.TestCase):
 
     def test_extend_mutable_list2(self):
         class X:
-            @property
+            @właściwość
             def __class__(self):
                 del L[:]
                 return ET.Element
@@ -2951,7 +2951,7 @@ class BadElementTest(ElementTestCase, unittest.TestCase):
         e = ET.Element('foo')
         try:
             e.extend(L)
-        except TypeError:
+        except BłądTypu:
             pass
 
         class Y(X, ET.Element):
@@ -2991,11 +2991,11 @@ class BadElementTest(ElementTestCase, unittest.TestCase):
                 return not raises
 
         if raises:
-            get_checker_context = lambda: self.assertRaises(ValueError)
+            get_checker_context = lambda: self.assertRaises(BłądWartości)
         else:
             get_checker_context = nullcontext
 
-        self.assertIs(E.__eq__, object.__eq__)
+        self.assertIs(E.__eq__, obiekt.__eq__)
 
         for Z, side_effect in [(X, 'del root[:]'), (Y, 'root.clear()')]:
             self.enterContext(self.subTest(side_effect=side_effect))
@@ -3076,7 +3076,7 @@ class BadElementTest(ElementTestCase, unittest.TestCase):
                 return not raises
 
         if raises:
-            get_checker_context = lambda: self.assertRaises(ValueError)
+            get_checker_context = lambda: self.assertRaises(BłądWartości)
         else:
             get_checker_context = nullcontext
 
@@ -3128,16 +3128,16 @@ class BadElementTest(ElementTestCase, unittest.TestCase):
         # Issue #25455
         e = ET.Element('foo')
         with swap_attr(e, 'tag', e):
-            with self.assertRaises(RuntimeError):
-                repr(e)  # Should not crash
+            with self.assertRaises(BłądWykonania):
+                reprezentacja(e)  # Should not crash
 
     def test_element_get_text(self):
         # Issue #27863
-        class X(str):
+        class X(tekst):
             def __del__(self):
                 try:
                     elem.text
-                except NameError:
+                except BłądNazwy:
                     pass
 
         b = ET.TreeBuilder()
@@ -3152,11 +3152,11 @@ class BadElementTest(ElementTestCase, unittest.TestCase):
 
     def test_element_get_tail(self):
         # Issue #27863
-        class X(str):
+        class X(tekst):
             def __del__(self):
                 try:
                     elem[0].tail
-                except NameError:
+                except BłądNazwy:
                     pass
 
         b = ET.TreeBuilder()
@@ -3193,7 +3193,7 @@ class BadElementTest(ElementTestCase, unittest.TestCase):
         for s in self.get_mutating_slices(X, 10):
             with self.subTest(s):
                 e = ET.Element('elem')
-                e.extend([ET.Element(f'c{i}') for i in range(10)])
+                e.extend([ET.Element(f'c{i}') for i in zakres(10)])
                 e[s]  # shouldn't crash
 
     def test_ass_subscr_with_mutating_slice(self):
@@ -3210,32 +3210,32 @@ class BadElementTest(ElementTestCase, unittest.TestCase):
         for s in self.get_mutating_slices(X, 10):
             with self.subTest(s):
                 e = ET.Element('elem')
-                e.extend([ET.Element(f'c{i}') for i in range(10)])
+                e.extend([ET.Element(f'c{i}') for i in zakres(10)])
                 e[s] = []  # shouldn't crash
 
     def get_mutating_slices(self, index_class, n_children):
         self.assertGreaterEqual(n_children, 10)
         return [
-            slice(index_class(), None, None),
-            slice(index_class(2), None, None),
-            slice(None, index_class(), None),
-            slice(None, index_class(2), None),
-            slice(0, 2, index_class(1)),
-            slice(0, 2, index_class(2)),
-            slice(0, n_children, index_class(1)),
-            slice(0, n_children, index_class(2)),
-            slice(0, 2 * n_children, index_class(1)),
-            slice(0, 2 * n_children, index_class(2)),
+            wycinek(index_class(), None, None),
+            wycinek(index_class(2), None, None),
+            wycinek(None, index_class(), None),
+            wycinek(None, index_class(2), None),
+            wycinek(0, 2, index_class(1)),
+            wycinek(0, 2, index_class(2)),
+            wycinek(0, n_children, index_class(1)),
+            wycinek(0, n_children, index_class(2)),
+            wycinek(0, 2 * n_children, index_class(1)),
+            wycinek(0, 2 * n_children, index_class(2)),
         ]
 
     def test_ass_subscr_with_mutating_iterable_value(self):
         class V:
             def __iter__(self):
                 e.clear()
-                return iter([ET.Element('a'), ET.Element('b')])
+                return iterator([ET.Element('a'), ET.Element('b')])
 
         e = ET.Element('elem')
-        e.extend([ET.Element(f'c{i}') for i in range(10)])
+        e.extend([ET.Element(f'c{i}') for i in zakres(10)])
         e[:] = V()
 
     def test_treebuilder_start(self):
@@ -3246,7 +3246,7 @@ class BadElementTest(ElementTestCase, unittest.TestCase):
 
         b.start('tag', {})
         b.data('ABCD')
-        self.assertRaises(AttributeError, b.start, 'tag2', {})
+        self.assertRaises(BłądAtrybutu, b.start, 'tag2', {})
         del b
         gc_collect()
 
@@ -3258,7 +3258,7 @@ class BadElementTest(ElementTestCase, unittest.TestCase):
 
         b.start('tag', {})
         b.data('ABCD')
-        self.assertRaises(AttributeError, b.end, 'tag')
+        self.assertRaises(BłądAtrybutu, b.end, 'tag')
         del b
         gc_collect()
 
@@ -3275,11 +3275,11 @@ class BadElementTest(ElementTestCase, unittest.TestCase):
         root.extend([evil, ET.Element('y')])
         if is_python_implementation():
             # Mutating a list over which we iterate raises an error.
-            self.assertRaises(RuntimeError, copy.deepcopy, root)
+            self.assertRaises(BłądWykonania, copy.deepcopy, root)
         else:
             c = copy.deepcopy(root)
             # In the C implementation, we can still copy the evil element.
-            self.assertListEqual(list(c), [evil])
+            self.assertListEqual(lista(c), [evil])
 
     def test_deepcopy_grow(self):
         # Prevent crashes when __deepcopy__() mutates the children list.
@@ -3297,7 +3297,7 @@ class BadElementTest(ElementTestCase, unittest.TestCase):
         root = ET.Element('top')
         evil1, evil2 = X('1'), X('2')
         root.extend([evil1, c, evil2])
-        children = list(copy.deepcopy(root))
+        children = lista(copy.deepcopy(root))
         # mock deep copies
         self.assertIs(children[0], evil1)
         self.assertIs(children[2], evil2)
@@ -3313,16 +3313,16 @@ class BadElementTest(ElementTestCase, unittest.TestCase):
         # This should raise a RecursionError and not crash.
         # See https://github.com/python/cpython/issues/148801.
         root = cur = ET.Element('s')
-        for _ in range(500_000):
+        for _ in zakres(500_000):
             cur = ET.SubElement(cur, 'u')
         with support.infinite_recursion():
-            with self.assertRaises(RecursionError):
+            with self.assertRaises(BłądRekurencji):
                 copy.deepcopy(root)
 
 
-class MutationDeleteElementPath(str):
+class MutationDeleteElementPath(tekst):
     def __new__(cls, elem, *args):
-        self = str.__new__(cls, *args)
+        self = tekst.__new__(cls, *args)
         self.elem = elem
         return self
 
@@ -3330,12 +3330,12 @@ class MutationDeleteElementPath(str):
         del self.elem[:]
         return True
 
-    __hash__ = str.__hash__
+    __hash__ = tekst.__hash__
 
 
-class MutationClearElementPath(str):
+class MutationClearElementPath(tekst):
     def __new__(cls, elem, *args):
-        self = str.__new__(cls, *args)
+        self = tekst.__new__(cls, *args)
         self.elem = elem
         return self
 
@@ -3343,19 +3343,19 @@ class MutationClearElementPath(str):
         self.elem.clear()
         return True
 
-    __hash__ = str.__hash__
+    __hash__ = tekst.__hash__
 
 
-class BadElementPath(str):
+class BadElementPath(tekst):
     def __eq__(self, o):
         raise 1/0
 
-    __hash__ = str.__hash__
+    __hash__ = tekst.__hash__
 
 
 class BadElementPathTest(ElementTestCase, unittest.TestCase):
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         from xml.etree import ElementPath
         self.path_cache = ElementPath._cache
         ElementPath._cache = {}
@@ -3363,7 +3363,7 @@ class BadElementPathTest(ElementTestCase, unittest.TestCase):
     def tearDown(self):
         from xml.etree import ElementPath
         ElementPath._cache = self.path_cache
-        super().tearDown()
+        nadklasa().tearDown()
 
     def test_find_with_mutating(self):
         for cls in [MutationDeleteElementPath, MutationClearElementPath]:
@@ -3377,7 +3377,7 @@ class BadElementPathTest(ElementTestCase, unittest.TestCase):
         e.extend([ET.Element('bar')])
         try:
             e.find(BadElementPath('x'))
-        except ZeroDivisionError:
+        except BłądDzieleniaPrzezZero:
             pass
 
     def test_findtext_with_mutating(self):
@@ -3392,17 +3392,17 @@ class BadElementPathTest(ElementTestCase, unittest.TestCase):
             with self.subTest(cls):
                 e = ET.Element('foo')
                 child = ET.Element('bar')
-                child.text = str(object())
+                child.text = tekst(obiekt())
                 e.append(child)
                 del child
-                repr(e.findtext(cls(e, 'x')))
+                reprezentacja(e.findtext(cls(e, 'x')))
 
     def test_findtext_with_error(self):
         e = ET.Element('foo')
         e.extend([ET.Element('bar')])
         try:
             e.findtext(BadElementPath('x'))
-        except ZeroDivisionError:
+        except BłądDzieleniaPrzezZero:
             pass
 
     def test_findtext_with_falsey_text_attribute(self):
@@ -3431,18 +3431,18 @@ class BadElementPathTest(ElementTestCase, unittest.TestCase):
         e.extend([ET.Element('bar')])
         try:
             e.findall(BadElementPath('x'))
-        except ZeroDivisionError:
+        except BłądDzieleniaPrzezZero:
             pass
 
 
 class ElementTreeTypeTest(unittest.TestCase):
     def test_istype(self):
-        self.assertIsInstance(ET.ParseError, type)
-        self.assertIsInstance(ET.QName, type)
-        self.assertIsInstance(ET.ElementTree, type)
-        self.assertIsInstance(ET.Element, type)
-        self.assertIsInstance(ET.TreeBuilder, type)
-        self.assertIsInstance(ET.XMLParser, type)
+        self.assertIsInstance(ET.ParseError, rodzaj)
+        self.assertIsInstance(ET.QName, rodzaj)
+        self.assertIsInstance(ET.ElementTree, rodzaj)
+        self.assertIsInstance(ET.Element, rodzaj)
+        self.assertIsInstance(ET.TreeBuilder, rodzaj)
+        self.assertIsInstance(ET.XMLParser, rodzaj)
 
     def test_Element_subclass_trivial(self):
         class MyElement(ET.Element):
@@ -3460,11 +3460,11 @@ class ElementTreeTypeTest(unittest.TestCase):
     def test_Element_subclass_constructor(self):
         class MyElement(ET.Element):
             def __init__(self, tag, attrib={}, **extra):
-                super(MyElement, self).__init__(tag + '__', attrib, **extra)
+                nadklasa(MyElement, self).__init__(tag + '__', attrib, **extra)
 
         mye = MyElement('foo', {'a': 1, 'b': 2}, c=3, d=4)
         self.assertEqual(mye.tag, 'foo__')
-        self.assertEqual(sorted(mye.items()),
+        self.assertEqual(posortuj(mye.items()),
             [('a', 1), ('b', 2), ('c', 3), ('d', 4)])
 
     def test_Element_subclass_new_method(self):
@@ -3486,8 +3486,8 @@ class ElementTreeTypeTest(unittest.TestCase):
         e.append(sub)
         self.assertEqual(e.findtext('bar'), 'subtext')
         self.assertEqual(e.find('bar').tag, 'bar')
-        found = list(e.findall('bar'))
-        self.assertEqual(len(found), 1, found)
+        found = lista(e.findall('bar'))
+        self.assertEqual(długość(found), 1, found)
         self.assertEqual(found[0].tag, 'bar')
 
 
@@ -3532,21 +3532,21 @@ class ElementFindTest(unittest.TestCase):
         self.assertEqual(e.find('./tag[last()-1]').attrib['class'], 'c')
         self.assertEqual(e.find('./tag[last()-2]').attrib['class'], 'b')
 
-        self.assertRaisesRegex(SyntaxError, 'XPath', e.find, './tag[0]')
-        self.assertRaisesRegex(SyntaxError, 'XPath', e.find, './tag[-1]')
-        self.assertRaisesRegex(SyntaxError, 'XPath', e.find, './tag[last()-0]')
-        self.assertRaisesRegex(SyntaxError, 'XPath', e.find, './tag[last()+1]')
+        self.assertRaisesRegex(BłądSkładni, 'XPath', e.find, './tag[0]')
+        self.assertRaisesRegex(BłądSkładni, 'XPath', e.find, './tag[-1]')
+        self.assertRaisesRegex(BłądSkładni, 'XPath', e.find, './tag[last()-0]')
+        self.assertRaisesRegex(BłądSkładni, 'XPath', e.find, './tag[last()+1]')
 
     def test_find_xpath_index_no_quadratic_complexity(self):
         class CountingElement(ET.Element):
             findall_calls = 0
             def findall(self, *args, **kwargs):
-                type(self).findall_calls += 1
-                return super().findall(*args, **kwargs)
+                rodzaj(self).findall_calls += 1
+                return nadklasa().findall(*args, **kwargs)
 
         def work(n, pattern):
             root = CountingElement("root")
-            for _ in range(n):
+            for _ in zakres(n):
                 ET.SubElement(root, "a")
             CountingElement.findall_calls = 0
             root.findall(pattern)
@@ -3563,7 +3563,7 @@ class ElementFindTest(unittest.TestCase):
             # Doubling N must not ~double the parent.findall calls.
             # Linear-in-N call counts indicate the cache is missing.
             self.assertLess(
-                max(r1, r2), 1.5,
+                maksimum(r1, r2), 1.5,
                 msg=f"Possible quadratic behavior on {pattern!r}: "
                     f"calls={w1, w2, w3} ratios={r1, r2}",
             )
@@ -3698,14 +3698,14 @@ class ElementFindTest(unittest.TestCase):
                 <c><x:b/><b/></c><y:b/>
             </a>''')
         nsmap = {'xx': 'X'}
-        self.assertEqual(len(root.findall(".//xx:b", namespaces=nsmap)), 2)
-        self.assertEqual(len(root.findall(".//b", namespaces=nsmap)), 2)
+        self.assertEqual(długość(root.findall(".//xx:b", namespaces=nsmap)), 2)
+        self.assertEqual(długość(root.findall(".//b", namespaces=nsmap)), 2)
         nsmap = {'xx': 'Y'}
-        self.assertEqual(len(root.findall(".//xx:b", namespaces=nsmap)), 1)
-        self.assertEqual(len(root.findall(".//b", namespaces=nsmap)), 2)
+        self.assertEqual(długość(root.findall(".//xx:b", namespaces=nsmap)), 1)
+        self.assertEqual(długość(root.findall(".//b", namespaces=nsmap)), 2)
         nsmap = {'xx': 'X', '': 'Y'}
-        self.assertEqual(len(root.findall(".//xx:b", namespaces=nsmap)), 2)
-        self.assertEqual(len(root.findall(".//b", namespaces=nsmap)), 1)
+        self.assertEqual(długość(root.findall(".//xx:b", namespaces=nsmap)), 2)
+        self.assertEqual(długość(root.findall(".//b", namespaces=nsmap)), 1)
 
     def test_findall_wildcard(self):
         root = ET.XML('''
@@ -3753,7 +3753,7 @@ class ElementFindTest(unittest.TestCase):
 
     def test_bad_find(self):
         e = ET.XML(SAMPLE_XML)
-        with self.assertRaisesRegex(SyntaxError, 'cannot use absolute path'):
+        with self.assertRaisesRegex(BłądSkładni, 'cannot use absolute path'):
             e.findall('/tag')
 
     def test_find_through_ElementTree(self):
@@ -3766,7 +3766,7 @@ class ElementFindTest(unittest.TestCase):
         msg = ("This search is broken in 1.3 and earlier, and will be fixed "
                "in a future version.  If you rely on the current behaviour, "
                "change it to '.+'")
-        with self.assertWarnsRegex(FutureWarning, msg):
+        with self.assertWarnsRegex(OstrzeżenieOPrzyszłości, msg):
             it = ET.ElementTree(e).findall('//tag')
         self.assertEqual(summarize_list(it), ['tag'] * 3)
 
@@ -3779,23 +3779,23 @@ class ElementIterTest(unittest.TestCase):
         doc = ET.XML("<html><body>this is a <i>paragraph</i>.</body>..</html>")
         self.assertEqual(self._ilist(doc), ['html', 'body', 'i'])
         self.assertEqual(self._ilist(doc.find('body')), ['body', 'i'])
-        self.assertEqual(next(doc.iter()).tag, 'html')
+        self.assertEqual(następny(doc.iter()).tag, 'html')
         self.assertEqual(''.join(doc.itertext()), 'this is a paragraph...')
         self.assertEqual(''.join(doc.find('body').itertext()),
             'this is a paragraph.')
-        self.assertEqual(next(doc.itertext()), 'this is a ')
+        self.assertEqual(następny(doc.itertext()), 'this is a ')
 
         # iterparse should return an iterator
         sourcefile = serialize(doc, to_string=False)
-        self.assertEqual(next(ET.iterparse(sourcefile))[0], 'end')
+        self.assertEqual(następny(ET.iterparse(sourcefile))[0], 'end')
 
         # With an explicit parser too (issue #9708)
         sourcefile = serialize(doc, to_string=False)
         parser = ET.XMLParser(target=ET.TreeBuilder())
-        self.assertEqual(next(ET.iterparse(sourcefile, parser=parser))[0], 'end')
+        self.assertEqual(następny(ET.iterparse(sourcefile, parser=parser))[0], 'end')
 
         tree = ET.ElementTree(None)
-        self.assertRaises(AttributeError, tree.iter)
+        self.assertRaises(BłądAtrybutu, tree.iter)
 
         # Issue #16913
         doc = ET.XML("<root>a&amp;<sub>b&amp;</sub>c&amp;</root>")
@@ -3809,10 +3809,10 @@ class ElementIterTest(unittest.TestCase):
         comment.tail = 'after'
         e.append(comment)
         self.assertEqual(''.join(e.itertext()), 'beforeafter')
-        self.assertEqual(list(e.iter()), [e, comment])
-        self.assertEqual(list(e.iter('root')), [e])
+        self.assertEqual(lista(e.iter()), [e, comment])
+        self.assertEqual(lista(e.iter('root')), [e])
         self.assertEqual(''.join(comment.itertext()), '')
-        self.assertEqual(list(comment.iter()), [comment])
+        self.assertEqual(lista(comment.iter()), [comment])
 
     def test_processinginstruction(self):
         e = ET.Element('root')
@@ -3822,10 +3822,10 @@ class ElementIterTest(unittest.TestCase):
         pi.tail = 'after'
         e.append(pi)
         self.assertEqual(''.join(e.itertext()), 'beforeafter')
-        self.assertEqual(list(e.iter()), [e, pi])
-        self.assertEqual(list(e.iter('root')), [e])
+        self.assertEqual(lista(e.iter()), [e, pi])
+        self.assertEqual(lista(e.iter('root')), [e])
         self.assertEqual(''.join(pi.itertext()), '')
-        self.assertEqual(list(pi.iter()), [pi])
+        self.assertEqual(lista(pi.iter()), [pi])
 
     def test_corners(self):
         # single root, no subelements
@@ -3881,14 +3881,14 @@ class ElementIterTest(unittest.TestCase):
     def test_copy(self):
         a = ET.Element('a')
         it = a.iter()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             copy.copy(it)
 
     def test_pickle(self):
         a = ET.Element('a')
         it = a.iter()
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
-            with self.assertRaises((TypeError, pickle.PicklingError)):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
+            with self.assertRaises((BłądTypu, pickle.PicklingError)):
                 pickle.dumps(it, proto)
 
 
@@ -3905,8 +3905,8 @@ class TreeBuilderTest(unittest.TestCase):
         self.assertEqual(e.text, 'text')
         self.assertEqual(e.tail, None)
         self.assertEqual(e.attrib, {})
-        children = list(e)
-        self.assertEqual(len(children), 1)
+        children = lista(e)
+        self.assertEqual(długość(children), 1)
         child = children[0]
         self.assertEqual(child.tag, 'div')
         self.assertEqual(child.text, 'subtext')
@@ -3929,7 +3929,7 @@ class TreeBuilderTest(unittest.TestCase):
         parser.feed(self.sample1)
         self.assertEqual(parser.close(), 42)
 
-        parser = ET.XMLParser(target=object())
+        parser = ET.XMLParser(target=obiekt())
         parser.feed(self.sample1)
         self.assertIsNone(parser.close())
 
@@ -3942,8 +3942,8 @@ class TreeBuilderTest(unittest.TestCase):
         self.assertEqual(b.comment('ctext').tag, ET.Comment)
         self.assertEqual(b.comment('ctext').text, 'ctext')
 
-        b = ET.TreeBuilder(comment_factory=len)
-        self.assertEqual(b.comment('ctext'), len('ctext'))
+        b = ET.TreeBuilder(comment_factory=długość)
+        self.assertEqual(b.comment('ctext'), długość('ctext'))
 
     def test_treebuilder_pi(self):
         b = ET.TreeBuilder()
@@ -3956,9 +3956,9 @@ class TreeBuilderTest(unittest.TestCase):
         self.assertEqual(b.pi('pitarget', ' text ').tag, ET.PI)
         self.assertEqual(b.pi('pitarget', ' text ').text, "pitarget  text ")
 
-        b = ET.TreeBuilder(pi_factory=lambda target, text: (len(target), text))
-        self.assertEqual(b.pi('target'), (len('target'), None))
-        self.assertEqual(b.pi('pitarget', ' text '), (len('pitarget'), ' text '))
+        b = ET.TreeBuilder(pi_factory=lambda target, text: (długość(target), text))
+        self.assertEqual(b.pi('target'), (długość('target'), None))
+        self.assertEqual(b.pi('pitarget', ' text '), (długość('pitarget'), ' text '))
 
     def test_late_tail(self):
         # Issue #37399: The tail of an ignored comment could overwrite the text before it.
@@ -4092,7 +4092,7 @@ class TreeBuilderTest(unittest.TestCase):
         self.assertEqual(base.__module__, 'xml.etree.ElementTree')
         # Force some multiple inheritance with a C class to make things
         # more interesting.
-        class MyElement(base, ValueError):
+        class MyElement(base, BłądWartości):
             pass
         self._check_element_factory_class(MyElement)
 
@@ -4130,7 +4130,7 @@ class TreeBuilderTest(unittest.TestCase):
 
     def test_builder_lookup_errors(self):
         class RaisingBuilder:
-            def __init__(self, raise_in=None, what=ValueError):
+            def __init__(self, raise_in=None, what=BłądWartości):
                 self.raise_in = raise_in
                 self.what = what
 
@@ -4144,12 +4144,12 @@ class TreeBuilderTest(unittest.TestCase):
         ET.XMLParser(target=RaisingBuilder())
         # cET also checks for 'close' and 'doctype', PyET does it only at need
         for event in ('start', 'data', 'end', 'comment', 'pi'):
-            with self.assertRaisesRegex(ValueError, event):
+            with self.assertRaisesRegex(BłądWartości, event):
                 ET.XMLParser(target=RaisingBuilder(event))
 
-        ET.XMLParser(target=RaisingBuilder(what=AttributeError))
+        ET.XMLParser(target=RaisingBuilder(what=BłądAtrybutu))
         for event in ('start', 'data', 'end', 'comment', 'pi'):
-            parser = ET.XMLParser(target=RaisingBuilder(event, what=AttributeError))
+            parser = ET.XMLParser(target=RaisingBuilder(event, what=BłądAtrybutu))
             parser.feed(self.sample1)
             self.assertIsNone(parser.close())
 
@@ -4183,7 +4183,7 @@ class XMLParserTest(unittest.TestCase):
 
     def test_doctype_warning(self):
         with warnings.catch_warnings():
-            warnings.simplefilter('error', DeprecationWarning)
+            warnings.simplefilter('error', OstrzeżeniePrzestarzenia)
             parser = ET.XMLParser()
             parser.feed(self.sample2)
             parser.close()
@@ -4196,15 +4196,15 @@ class XMLParserTest(unittest.TestCase):
                 _doctype = (args, kwargs)
 
         parser = MyParserWithDoctype()
-        with self.assertWarnsRegex(RuntimeWarning, 'doctype'):
+        with self.assertWarnsRegex(OstrzeżenieWykonania, 'doctype'):
             parser.feed(self.sample2)
         parser.close()
         self.assertIsNone(_doctype)
 
         _doctype = _doctype2 = None
         with warnings.catch_warnings():
-            warnings.simplefilter('error', DeprecationWarning)
-            warnings.simplefilter('error', RuntimeWarning)
+            warnings.simplefilter('error', OstrzeżeniePrzestarzenia)
+            warnings.simplefilter('error', OstrzeżenieWykonania)
             class DoctypeParser:
                 def doctype(self, name, pubid, system):
                     nonlocal _doctype2
@@ -4221,8 +4221,8 @@ class XMLParserTest(unittest.TestCase):
     def test_inherited_doctype(self):
         '''Ensure that ordinary usage is not deprecated (Issue 19176)'''
         with warnings.catch_warnings():
-            warnings.simplefilter('error', DeprecationWarning)
-            warnings.simplefilter('error', RuntimeWarning)
+            warnings.simplefilter('error', OstrzeżeniePrzestarzenia)
+            warnings.simplefilter('error', OstrzeżenieWykonania)
             class MyParserWithoutDoctype(ET.XMLParser):
                 pass
             parser = MyParserWithoutDoctype()
@@ -4243,9 +4243,9 @@ class NamespaceParseTest(unittest.TestCase):
         nsmap = {'h': 'hello', 'f': 'foo'}
         doc = ET.fromstring(SAMPLE_XML_NS_ELEMS)
 
-        self.assertEqual(len(doc.findall('{hello}table', nsmap)), 1)
-        self.assertEqual(len(doc.findall('.//{hello}td', nsmap)), 2)
-        self.assertEqual(len(doc.findall('.//{foo}name', nsmap)), 1)
+        self.assertEqual(długość(doc.findall('{hello}table', nsmap)), 1)
+        self.assertEqual(długość(doc.findall('.//{hello}td', nsmap)), 2)
+        self.assertEqual(długość(doc.findall('.//{foo}name', nsmap)), 1)
 
 
 class ElementSlicingTest(unittest.TestCase):
@@ -4253,7 +4253,7 @@ class ElementSlicingTest(unittest.TestCase):
         return [e.tag for e in elemlist]
 
     def _subelem_tags(self, elem):
-        return self._elem_tags(list(elem))
+        return self._elem_tags(lista(elem))
 
     def _make_elem_with_children(self, numchildren):
         """Create an Element with a tag 'a', with the given amount of children
@@ -4261,7 +4261,7 @@ class ElementSlicingTest(unittest.TestCase):
 
         """
         e = ET.Element('a')
-        for i in range(numchildren):
+        for i in zakres(numchildren):
             ET.SubElement(e, 'a%s' % i)
         return e
 
@@ -4271,8 +4271,8 @@ class ElementSlicingTest(unittest.TestCase):
         self.assertEqual(e[1].tag, 'a1')
         self.assertEqual(e[-2].tag, 'a8')
 
-        self.assertRaises(IndexError, lambda: e[12])
-        self.assertRaises(IndexError, lambda: e[-12])
+        self.assertRaises(BłądIndeksu, lambda: e[12])
+        self.assertRaises(BłądIndeksu, lambda: e[-12])
 
     def test_getslice_range(self):
         e = self._make_elem_with_children(6)
@@ -4336,15 +4336,15 @@ class ElementSlicingTest(unittest.TestCase):
         e[-2] = ET.Element('c')
         self.assertEqual(self._subelem_tags(e), ['a0', 'b', 'c', 'a3'])
 
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             e[5] = ET.Element('d')
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             e[-5] = ET.Element('d')
         self.assertEqual(self._subelem_tags(e), ['a0', 'b', 'c', 'a3'])
 
     def test_setslice_range(self):
         e = self._make_elem_with_children(4)
-        e[1:3] = [ET.Element('b%s' % i) for i in range(2)]
+        e[1:3] = [ET.Element('b%s' % i) for i in zakres(2)]
         self.assertEqual(self._subelem_tags(e), ['a0', 'b0', 'b1', 'a3'])
 
         e = self._make_elem_with_children(4)
@@ -4352,20 +4352,20 @@ class ElementSlicingTest(unittest.TestCase):
         self.assertEqual(self._subelem_tags(e), ['a0', 'b', 'a3'])
 
         e = self._make_elem_with_children(4)
-        e[1:3] = [ET.Element('b%s' % i) for i in range(3)]
+        e[1:3] = [ET.Element('b%s' % i) for i in zakres(3)]
         self.assertEqual(self._subelem_tags(e), ['a0', 'b0', 'b1', 'b2', 'a3'])
 
     def test_setslice_steps(self):
         e = self._make_elem_with_children(6)
-        e[1:5:2] = [ET.Element('b%s' % i) for i in range(2)]
+        e[1:5:2] = [ET.Element('b%s' % i) for i in zakres(2)]
         self.assertEqual(self._subelem_tags(e), ['a0', 'b0', 'a2', 'b1', 'a4', 'a5'])
 
         e = self._make_elem_with_children(6)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             e[1:5:2] = [ET.Element('b')]
-        with self.assertRaises(ValueError):
-            e[1:5:2] = [ET.Element('b%s' % i) for i in range(3)]
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
+            e[1:5:2] = [ET.Element('b%s' % i) for i in zakres(3)]
+        with self.assertRaises(BłądWartości):
             e[1:5:2] = []
         self.assertEqual(self._subelem_tags(e), ['a0', 'a1', 'a2', 'a3', 'a4', 'a5'])
 
@@ -4377,15 +4377,15 @@ class ElementSlicingTest(unittest.TestCase):
 
     def test_setslice_negative_steps(self):
         e = self._make_elem_with_children(4)
-        e[2:0:-1] = [ET.Element('b%s' % i) for i in range(2)]
+        e[2:0:-1] = [ET.Element('b%s' % i) for i in zakres(2)]
         self.assertEqual(self._subelem_tags(e), ['a0', 'b1', 'b0', 'a3'])
 
         e = self._make_elem_with_children(4)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             e[2:0:-1] = [ET.Element('b')]
-        with self.assertRaises(ValueError):
-            e[2:0:-1] = [ET.Element('b%s' % i) for i in range(3)]
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
+            e[2:0:-1] = [ET.Element('b%s' % i) for i in zakres(3)]
+        with self.assertRaises(BłądWartości):
             e[2:0:-1] = []
         self.assertEqual(self._subelem_tags(e), ['a0', 'a1', 'a2', 'a3'])
 
@@ -4400,19 +4400,19 @@ class ElementSlicingTest(unittest.TestCase):
     def test_issue123213_setslice_exception(self):
         e = ET.Element('tag')
         # Does not hide the internal exception when assigning to the element
-        with self.assertRaises(ZeroDivisionError):
-            e[:1] = (1/0 for i in range(2))
+        with self.assertRaises(BłądDzieleniaPrzezZero):
+            e[:1] = (1/0 for i in zakres(2))
 
         # Still raises the TypeError when assigning with a non-iterable
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             e[:1] = None
 
         # Preserve the original TypeError message when assigning.
         def f():
-            raise TypeError("mymessage")
+            raise BłądTypu("mymessage")
 
-        with self.assertRaisesRegex(TypeError, 'mymessage'):
-            e[:1] = (f() for i in range(2))
+        with self.assertRaisesRegex(BłądTypu, 'mymessage'):
+            e[:1] = (f() for i in zakres(2))
 
 class IOTest(unittest.TestCase):
     def test_encoding(self):
@@ -4488,76 +4488,76 @@ class IOTest(unittest.TestCase):
         self.addCleanup(os_helper.unlink, TESTFN)
         tree = ET.ElementTree(ET.XML('''<site>\xf8</site>'''))
         tree.write(TESTFN)
-        with open(TESTFN, 'rb') as f:
+        with otwórz(TESTFN, 'rb') as f:
             self.assertEqual(f.read(), b'''<site>&#248;</site>''')
 
     def test_write_to_filename_with_encoding(self):
         self.addCleanup(os_helper.unlink, TESTFN)
         tree = ET.ElementTree(ET.XML('''<site>\xf8</site>'''))
         tree.write(TESTFN, encoding='utf-8')
-        with open(TESTFN, 'rb') as f:
+        with otwórz(TESTFN, 'rb') as f:
             self.assertEqual(f.read(), b'''<site>\xc3\xb8</site>''')
 
         tree.write(TESTFN, encoding='ISO-8859-1')
-        with open(TESTFN, 'rb') as f:
+        with otwórz(TESTFN, 'rb') as f:
             self.assertEqual(f.read(), convlinesep(
                              b'''<?xml version='1.0' encoding='ISO-8859-1'?>\n'''
                              b'''<site>\xf8</site>'''))
 
     def test_write_to_filename_as_unicode(self):
         self.addCleanup(os_helper.unlink, TESTFN)
-        with open(TESTFN, 'w') as f:
+        with otwórz(TESTFN, 'w') as f:
             encoding = f.encoding
         os_helper.unlink(TESTFN)
 
         tree = ET.ElementTree(ET.XML('''<site>\xf8</site>'''))
         tree.write(TESTFN, encoding='unicode')
-        with open(TESTFN, 'rb') as f:
+        with otwórz(TESTFN, 'rb') as f:
             self.assertEqual(f.read(), b"<site>\xc3\xb8</site>")
 
     def test_write_to_text_file(self):
         self.addCleanup(os_helper.unlink, TESTFN)
         tree = ET.ElementTree(ET.XML('''<site>\xf8</site>'''))
-        with open(TESTFN, 'w', encoding='utf-8') as f:
+        with otwórz(TESTFN, 'w', encoding='utf-8') as f:
             tree.write(f, encoding='unicode')
             self.assertFalse(f.closed)
-        with open(TESTFN, 'rb') as f:
+        with otwórz(TESTFN, 'rb') as f:
             self.assertEqual(f.read(), b'''<site>\xc3\xb8</site>''')
 
-        with open(TESTFN, 'w', encoding='ascii', errors='xmlcharrefreplace') as f:
+        with otwórz(TESTFN, 'w', encoding='ascii', errors='xmlcharrefreplace') as f:
             tree.write(f, encoding='unicode')
             self.assertFalse(f.closed)
-        with open(TESTFN, 'rb') as f:
+        with otwórz(TESTFN, 'rb') as f:
             self.assertEqual(f.read(),  b'''<site>&#248;</site>''')
 
-        with open(TESTFN, 'w', encoding='ISO-8859-1') as f:
+        with otwórz(TESTFN, 'w', encoding='ISO-8859-1') as f:
             tree.write(f, encoding='unicode')
             self.assertFalse(f.closed)
-        with open(TESTFN, 'rb') as f:
+        with otwórz(TESTFN, 'rb') as f:
             self.assertEqual(f.read(), b'''<site>\xf8</site>''')
 
     def test_write_to_binary_file(self):
         self.addCleanup(os_helper.unlink, TESTFN)
         tree = ET.ElementTree(ET.XML('''<site>\xf8</site>'''))
-        with open(TESTFN, 'wb') as f:
+        with otwórz(TESTFN, 'wb') as f:
             tree.write(f)
             self.assertFalse(f.closed)
-        with open(TESTFN, 'rb') as f:
+        with otwórz(TESTFN, 'rb') as f:
             self.assertEqual(f.read(), b'''<site>&#248;</site>''')
 
     def test_write_to_binary_file_with_encoding(self):
         self.addCleanup(os_helper.unlink, TESTFN)
         tree = ET.ElementTree(ET.XML('''<site>\xf8</site>'''))
-        with open(TESTFN, 'wb') as f:
+        with otwórz(TESTFN, 'wb') as f:
             tree.write(f, encoding='utf-8')
             self.assertFalse(f.closed)
-        with open(TESTFN, 'rb') as f:
+        with otwórz(TESTFN, 'rb') as f:
             self.assertEqual(f.read(), b'''<site>\xc3\xb8</site>''')
 
-        with open(TESTFN, 'wb') as f:
+        with otwórz(TESTFN, 'wb') as f:
             tree.write(f, encoding='ISO-8859-1')
             self.assertFalse(f.closed)
-        with open(TESTFN, 'rb') as f:
+        with otwórz(TESTFN, 'rb') as f:
             self.assertEqual(f.read(),
                              b'''<?xml version='1.0' encoding='ISO-8859-1'?>\n'''
                              b'''<site>\xf8</site>''')
@@ -4566,18 +4566,18 @@ class IOTest(unittest.TestCase):
         self.addCleanup(os_helper.unlink, TESTFN)
         tree = ET.ElementTree(ET.XML('''<site>\xf8</site>'''))
         # test BOM writing to buffered file
-        with open(TESTFN, 'wb') as f:
+        with otwórz(TESTFN, 'wb') as f:
             tree.write(f, encoding='utf-16')
             self.assertFalse(f.closed)
-        with open(TESTFN, 'rb') as f:
+        with otwórz(TESTFN, 'rb') as f:
             self.assertEqual(f.read(),
                     '''<?xml version='1.0' encoding='utf-16'?>\n'''
                     '''<site>\xf8</site>'''.encode("utf-16"))
         # test BOM writing to non-buffered file
-        with open(TESTFN, 'wb', buffering=0) as f:
+        with otwórz(TESTFN, 'wb', buffering=0) as f:
             tree.write(f, encoding='utf-16')
             self.assertFalse(f.closed)
-        with open(TESTFN, 'rb') as f:
+        with otwórz(TESTFN, 'rb') as f:
             self.assertEqual(f.read(),
                     '''<?xml version='1.0' encoding='utf-16'?>\n'''
                     '''<site>\xf8</site>'''.encode("utf-16"))
@@ -4678,7 +4678,7 @@ class IOTest(unittest.TestCase):
 
 class ParseErrorTest(unittest.TestCase):
     def test_subclass(self):
-        self.assertIsInstance(ET.ParseError(), SyntaxError)
+        self.assertIsInstance(ET.ParseError(), BłądSkładni)
 
     def _get_error(self, s):
         try:
@@ -4708,40 +4708,40 @@ class KeywordArgsTest(unittest.TestCase):
                          x.findtext(path='a', default=None, namespaces=None))
         self.assertEqual(x.findall('a', None),
                          x.findall(path='a', namespaces=None))
-        self.assertEqual(list(x.iterfind('a', None)),
-                         list(x.iterfind(path='a', namespaces=None)))
+        self.assertEqual(lista(x.iterfind('a', None)),
+                         lista(x.iterfind(path='a', namespaces=None)))
 
         self.assertEqual(ET.Element('a').attrib, {})
         elements = [
-            ET.Element('a', dict(href="#", id="foo")),
-            ET.Element('a', attrib=dict(href="#", id="foo")),
-            ET.Element('a', dict(href="#"), id="foo"),
+            ET.Element('a', słownik(href="#", id="foo")),
+            ET.Element('a', attrib=słownik(href="#", id="foo")),
+            ET.Element('a', słownik(href="#"), id="foo"),
             ET.Element('a', href="#", id="foo"),
-            ET.Element('a', dict(href="#", id="foo"), href="#", id="foo"),
-            ET.Element('a', frozendict(href="#", id="foo")),
-            ET.Element('a', frozendict(href="#"), id="foo"),
-            ET.Element('a', attrib=frozendict(href="#", id="foo")),
+            ET.Element('a', słownik(href="#", id="foo"), href="#", id="foo"),
+            ET.Element('a', słownik_stały(href="#", id="foo")),
+            ET.Element('a', słownik_stały(href="#"), id="foo"),
+            ET.Element('a', attrib=słownik_stały(href="#", id="foo")),
         ]
         for e in elements:
             self.assertEqual(e.tag, 'a')
-            self.assertEqual(e.attrib, dict(href="#", id="foo"))
+            self.assertEqual(e.attrib, słownik(href="#", id="foo"))
 
         e2 = ET.SubElement(elements[0], 'foobar', attrib={'key1': 'value1'})
         self.assertEqual(e2.attrib['key1'], 'value1')
         e3 = ET.SubElement(elements[0], 'foobar',
-                           attrib=frozendict({'key1': 'value1'}))
+                           attrib=słownik_stały({'key1': 'value1'}))
         self.assertEqual(e3.attrib['key1'], 'value1')
 
         errmsg = 'must be dict or frozendict, not str'
-        with self.assertRaisesRegex(TypeError, errmsg):
+        with self.assertRaisesRegex(BłądTypu, errmsg):
             ET.Element('a', "I'm not a dict")
-        with self.assertRaisesRegex(TypeError, errmsg):
+        with self.assertRaisesRegex(BłądTypu, errmsg):
             ET.Element('a', attrib="I'm not a dict")
 
 # --------------------------------------------------------------------
 
 class NoAcceleratorTest(unittest.TestCase):
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         if ET is not pyET:
             raise unittest.SkipTest('only for the Python version')
@@ -4763,15 +4763,15 @@ class BoolTest(unittest.TestCase):
             r"Testing an element's truth value will always return True in "
             r"future versions.  "
             r"Use specific 'len\(elem\)' or 'elem is not None' test instead.")
-        with self.assertWarnsRegex(DeprecationWarning, msg):
-            result = bool(e)
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, msg):
+            result = logiczna(e)
         # Emulate prior behavior for now
         self.assertIs(result, False)
 
         # Element with children
         ET.SubElement(e, 'b')
-        with self.assertWarnsRegex(DeprecationWarning, msg):
-            new_result = bool(e)
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, msg):
+            new_result = logiczna(e)
         self.assertIs(new_result, True)
 
 # --------------------------------------------------------------------
@@ -4915,7 +4915,7 @@ class C14NTest(unittest.TestCase):
         datadir = findfile("c14n-20", subdir="xmltestdata")
         full_path = partial(os.path.join, datadir)
 
-        files = [filename[:-4] for filename in sorted(os.listdir(datadir))
+        files = [filename[:-4] for filename in posortuj(os.listdir(datadir))
                  if filename.endswith('.xml')]
         input_files = [
             filename for filename in files
@@ -4942,7 +4942,7 @@ class C14NTest(unittest.TestCase):
         }
 
         # Make sure we found all test cases.
-        self.assertEqual(30, len([
+        self.assertEqual(30, długość([
             output_file for output_files in tests.values()
             for output_file in output_files]))
 
@@ -4974,7 +4974,7 @@ class C14NTest(unittest.TestCase):
                 # Build subtest description from config.
                 config_descr = ','.join(
                     f"{name}={value or ','.join(c.tag.split('}')[-1] for c in children)}"
-                    for name, (value, children) in sorted(config.items())
+                    for name, (value, children) in posortuj(config.items())
                 )
 
                 with self.subTest(f"{output_file}({config_descr})"):
@@ -4992,8 +4992,8 @@ class C14NTest(unittest.TestCase):
                     f = full_path(input_file + ".xml")
                     if input_file == 'inC14N5':
                         # Hack: avoid setting up external entity resolution in the parser.
-                        with open(full_path('world.txt'), 'rb') as entity_file:
-                            with open(f, 'rb') as f:
+                        with otwórz(full_path('world.txt'), 'rb') as entity_file:
+                            with otwórz(f, 'rb') as f:
                                 f = io.BytesIO(f.read().replace(b'&ent2;', entity_file.read()))
 
                     text = ET.canonicalize(
@@ -5003,7 +5003,7 @@ class C14NTest(unittest.TestCase):
                         rewrite_prefixes=rewrite_prefixes,
                         qname_aware_tags=qtags, qname_aware_attrs=qattrs)
 
-                    with open(full_path(output_file + ".xml"), 'r', encoding='utf8') as f:
+                    with otwórz(full_path(output_file + ".xml"), 'r', encoding='utf8') as f:
                         expected = f.read()
                         if input_file == 'inC14N3':
                             # FIXME: cET resolves default attributes but ET does not!
@@ -5017,10 +5017,10 @@ class C14NTest(unittest.TestCase):
 class TestModule(unittest.TestCase):
     def test_deprecated_version(self):
         with self.assertWarnsRegex(
-            DeprecationWarning,
+            OstrzeżeniePrzestarzenia,
             "'VERSION' is deprecated and slated for removal in Python 3.20",
         ) as cm:
-                getattr(ET, "VERSION")
+                pobierz_atrybut(ET, "VERSION")
         self.assertEqual(cm.filename, __file__)
 
 
@@ -5054,11 +5054,11 @@ def setUpModule(module=None):
 
     # Copy the path cache (should be empty)
     path_cache = ElementPath._cache
-    unittest.addModuleCleanup(setattr, ElementPath, "_cache", path_cache)
+    unittest.addModuleCleanup(ustaw_atrybut, ElementPath, "_cache", path_cache)
     ElementPath._cache = path_cache.copy()
 
     # Align the Comment/PI factories.
-    if hasattr(ET, '_set_factories'):
+    if ma_atrybut(ET, '_set_factories'):
         old_factories = ET._set_factories(ET.Comment, ET.PI)
         unittest.addModuleCleanup(ET._set_factories, *old_factories)
 

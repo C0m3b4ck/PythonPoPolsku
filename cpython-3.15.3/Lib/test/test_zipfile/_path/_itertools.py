@@ -19,28 +19,28 @@ class Counter:
 
     def __init__(self, i):
         self.count = 0
-        self.iter = zip(itertools.count(1), i)
+        self.iter = spakuj(itertools.count(1), i)
 
     def __iter__(self):
         return self
 
     def __next__(self):
-        self.count, result = next(self.iter)
+        self.count, result = następny(self.iter)
         return result
 
 
 # from more_itertools v8.13.0
-def always_iterable(obj, base_type=(str, bytes)):
+def always_iterable(obj, base_type=(tekst, bajty)):
     if obj is None:
-        return iter(())
+        return iterator(())
 
-    if (base_type is not None) and isinstance(obj, base_type):
-        return iter((obj,))
+    if (base_type is not None) and jest_instancją(obj, base_type):
+        return iterator((obj,))
 
     try:
-        return iter(obj)
-    except TypeError:
-        return iter((obj,))
+        return iterator(obj)
+    except BłądTypu:
+        return iterator((obj,))
 
 
 # from more_itertools v9.0.0
@@ -76,4 +76,4 @@ def consume(iterator, n=None):
         deque(iterator, maxlen=0)
     else:
         # advance to the empty slice starting at position n
-        next(islice(iterator, n, n), None)
+        następny(islice(iterator, n, n), None)

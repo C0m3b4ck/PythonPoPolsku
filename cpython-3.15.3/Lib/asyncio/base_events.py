@@ -34,7 +34,7 @@ import weakref
 
 try:
     import ssl
-except ImportError:  # pragma: no cover
+except BłądImportu:  # pragma: no cover
     ssl = None
 
 from . import constants
@@ -64,7 +64,7 @@ _MIN_SCHEDULED_TIMER_HANDLES = 100
 _MIN_CANCELLED_TIMER_HANDLES_FRACTION = 0.5
 
 
-_HAS_IPv6 = hasattr(socket, 'AF_INET6')
+_HAS_IPv6 = ma_atrybut(socket, 'AF_INET6')
 
 # Maximum timeout passed to select to avoid OS limitations
 MAXIMUM_SELECT_TIMEOUT = 24 * 3600
@@ -72,11 +72,11 @@ MAXIMUM_SELECT_TIMEOUT = 24 * 3600
 
 def _format_handle(handle):
     cb = handle._callback
-    if isinstance(getattr(cb, '__self__', None), tasks.Task):
+    if jest_instancją(pobierz_atrybut(cb, '__self__', None), tasks.Task):
         # format the task
-        return repr(cb.__self__)
+        return reprezentacja(cb.__self__)
     else:
-        return str(handle)
+        return tekst(handle)
 
 
 def _format_pipe(fd):
@@ -85,24 +85,24 @@ def _format_pipe(fd):
     elif fd == subprocess.STDOUT:
         return '<stdout>'
     else:
-        return repr(fd)
+        return reprezentacja(fd)
 
 
 def _set_reuseport(sock):
-    if not hasattr(socket, 'SO_REUSEPORT'):
-        raise ValueError('reuse_port not supported by socket module')
+    if not ma_atrybut(socket, 'SO_REUSEPORT'):
+        raise BłądWartości('reuse_port not supported by socket module')
     else:
         try:
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
-        except OSError:
-            raise ValueError('reuse_port not supported by socket module, '
+        except BłądSystemuOperacyjnego:
+            raise BłądWartości('reuse_port not supported by socket module, '
                              'SO_REUSEPORT defined but not implemented.')
 
 
 def _ipaddr_info(host, port, family, type, proto, flowinfo=0, scopeid=0):
     # Try to skip getaddrinfo if "host" is already an IP. Users might have
     # handled name resolution in their own code and pass in resolved IPs.
-    if not hasattr(socket, 'inet_pton'):
+    if not ma_atrybut(socket, 'inet_pton'):
         return
 
     if proto not in {0, socket.IPPROTO_TCP, socket.IPPROTO_UDP} or \
@@ -118,15 +118,15 @@ def _ipaddr_info(host, port, family, type, proto, flowinfo=0, scopeid=0):
 
     if port is None:
         port = 0
-    elif isinstance(port, bytes) and port == b'':
+    elif jest_instancją(port, bajty) and port == b'':
         port = 0
-    elif isinstance(port, str) and port == '':
+    elif jest_instancją(port, tekst) and port == '':
         port = 0
     else:
         # If port's a service name like "http", don't skip getaddrinfo.
         try:
-            port = int(port)
-        except (TypeError, ValueError):
+            port = liczba_całkowita(port)
+        except (BłądTypu, BłądWartości):
             return None
 
     if family == socket.AF_UNSPEC:
@@ -136,7 +136,7 @@ def _ipaddr_info(host, port, family, type, proto, flowinfo=0, scopeid=0):
     else:
         afs = [family]
 
-    if isinstance(host, bytes):
+    if jest_instancją(host, bajty):
         host = host.decode('idna')
     if '%' in host:
         # Linux's inet_pton doesn't accept an IPv6 zone index after host,
@@ -151,7 +151,7 @@ def _ipaddr_info(host, port, family, type, proto, flowinfo=0, scopeid=0):
                 return af, type, proto, '', (host, port, flowinfo, scopeid)
             else:
                 return af, type, proto, '', (host, port)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
 
     # "host" is not an IP address.
@@ -167,7 +167,7 @@ def _interleave_addrinfos(addrinfos, first_address_family_count=1):
         if family not in addrinfos_by_family:
             addrinfos_by_family[family] = []
         addrinfos_by_family[family].append(addr)
-    addrinfos_lists = list(addrinfos_by_family.values())
+    addrinfos_lists = lista(addrinfos_by_family.values())
 
     reordered = []
     if first_address_family_count > 1:
@@ -183,21 +183,21 @@ def _interleave_addrinfos(addrinfos, first_address_family_count=1):
 def _run_until_complete_cb(fut):
     if not fut.cancelled():
         exc = fut.exception()
-        if isinstance(exc, (SystemExit, KeyboardInterrupt)):
+        if jest_instancją(exc, (WyjścieSystemowe, PrzerwanieKlawiatury)):
             # Issue #22429: run_forever() already finished, no need to
             # stop it.
             return
     futures._get_loop(fut).stop()
 
 
-if hasattr(socket, 'TCP_NODELAY'):
+if ma_atrybut(socket, 'TCP_NODELAY'):
     def _set_nodelay(sock):
         if (sock.family in {socket.AF_INET, socket.AF_INET6} and
                 sock.type == socket.SOCK_STREAM and
                 sock.proto == socket.IPPROTO_TCP):
             try:
                 sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 # TCP_NODELAY is only a latency optimization.  It can fail
                 # on a connection already reset by the peer (e.g. EINVAL
                 # on macOS); the error will surface on the next I/O.
@@ -208,14 +208,14 @@ else:
 
 
 def _check_ssl_socket(sock):
-    if ssl is not None and isinstance(sock, ssl.SSLSocket):
-        raise TypeError("Socket cannot be of type SSLSocket")
+    if ssl is not None and jest_instancją(sock, ssl.SSLSocket):
+        raise BłądTypu("Socket cannot be of type SSLSocket")
 
 
 class _SendfileFallbackProtocol(protocols.Protocol):
     def __init__(self, transp):
-        if not isinstance(transp, transports._FlowControlMixin):
-            raise TypeError("transport should be _FlowControlMixin instance")
+        if not jest_instancją(transp, transports._FlowControlMixin):
+            raise BłądTypu("transport should be _FlowControlMixin instance")
         self._transport = transp
         self._proto = transp.get_protocol()
         self._should_resume_reading = transp.is_reading()
@@ -229,14 +229,14 @@ class _SendfileFallbackProtocol(protocols.Protocol):
 
     async def drain(self):
         if self._transport.is_closing():
-            raise ConnectionError("Connection closed by peer")
+            raise BłądPołączenia("Connection closed by peer")
         fut = self._write_ready_fut
         if fut is None:
             return
         await fut
 
     def connection_made(self, transport):
-        raise RuntimeError("Invalid state: "
+        raise BłądWykonania("Invalid state: "
                            "connection should have been established already.")
 
     def connection_lost(self, exc):
@@ -245,7 +245,7 @@ class _SendfileFallbackProtocol(protocols.Protocol):
             # Thus disconnection is always an exception from user perspective
             if exc is None:
                 self._write_ready_fut.set_exception(
-                    ConnectionError("Connection is closed by peer"))
+                    BłądPołączenia("Connection is closed by peer"))
             else:
                 self._write_ready_fut.set_exception(exc)
         self._proto.connection_lost(exc)
@@ -262,10 +262,10 @@ class _SendfileFallbackProtocol(protocols.Protocol):
         self._write_ready_fut = None
 
     def data_received(self, data):
-        raise RuntimeError("Invalid state: reading should be paused")
+        raise BłądWykonania("Invalid state: reading should be paused")
 
     def eof_received(self):
-        raise RuntimeError("Invalid state: reading should be paused")
+        raise BłądWykonania("Invalid state: reading should be paused")
 
     async def restore(self):
         self._transport.set_protocol(self._proto)
@@ -308,7 +308,7 @@ class Server(events.AbstractServer):
 
     def _detach(self, transport):
         self._clients.discard(transport)
-        if len(self._clients) == 0 and self._sockets is None:
+        if długość(self._clients) == 0 and self._sockets is None:
             self._wakeup()
 
     def _wakeup(self):
@@ -335,11 +335,11 @@ class Server(events.AbstractServer):
     def is_serving(self):
         return self._serving
 
-    @property
+    @właściwość
     def sockets(self):
         if self._sockets is None:
             return ()
-        return tuple(trsock.TransportSocket(s) for s in self._sockets)
+        return krotka(trsock.TransportSocket(s) for s in self._sockets)
 
     def close(self):
         sockets = self._sockets
@@ -357,7 +357,7 @@ class Server(events.AbstractServer):
             self._serving_forever_fut.cancel()
             self._serving_forever_fut = None
 
-        if len(self._clients) == 0:
+        if długość(self._clients) == 0:
             self._wakeup()
 
     def close_clients(self):
@@ -376,10 +376,10 @@ class Server(events.AbstractServer):
 
     async def serve_forever(self):
         if self._serving_forever_fut is not None:
-            raise RuntimeError(
+            raise BłądWykonania(
                 f'server {self!r} is already being awaited on serve_forever()')
         if self._sockets is None:
-            raise RuntimeError(f'server {self!r} is closed')
+            raise BłądWykonania(f'server {self!r} is closed')
 
         self._start_serving()
         self._serving_forever_fut = self._loop.create_future()
@@ -498,8 +498,8 @@ class BaseEventLoop(events.AbstractEventLoop):
         will be arbitrary keyword arguments that should be passed on to
         Task.  The callable must return a Task.
         """
-        if factory is not None and not callable(factory):
-            raise TypeError('task factory must be a callable or None')
+        if factory is not None and not wywoływalny(factory):
+            raise BłądTypu('task factory must be a callable or None')
         self._task_factory = factory
 
     def get_task_factory(self):
@@ -509,7 +509,7 @@ class BaseEventLoop(events.AbstractEventLoop):
     def _make_socket_transport(self, sock, protocol, waiter=None, *,
                                extra=None, server=None):
         """Create socket transport."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def _make_ssl_transport(
             self, rawsock, protocol, sslcontext, waiter=None,
@@ -520,28 +520,28 @@ class BaseEventLoop(events.AbstractEventLoop):
             call_connection_made=True,
             context=None):
         """Create SSL transport."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def _make_datagram_transport(self, sock, protocol,
                                  address=None, waiter=None, extra=None):
         """Create datagram transport."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def _make_read_pipe_transport(self, pipe, protocol, waiter=None,
                                   extra=None):
         """Create read pipe transport."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def _make_write_pipe_transport(self, pipe, protocol, waiter=None,
                                    extra=None):
         """Create write pipe transport."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     async def _make_subprocess_transport(self, protocol, args, shell,
                                          stdin, stdout, stderr, bufsize,
                                          extra=None, **kwargs):
         """Create subprocess transport."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def _write_to_self(self):
         """Write a byte to self-pipe, to wake up the event loop.
@@ -550,19 +550,19 @@ class BaseEventLoop(events.AbstractEventLoop):
 
         The subclass is responsible for implementing the self-pipe.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def _process_events(self, event_list):
         """Process selector events."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def _check_closed(self):
         if self._closed:
-            raise RuntimeError('Event loop is closed')
+            raise BłądWykonania('Event loop is closed')
 
     def _check_default_executor(self):
         if self._executor_shutdown_called:
-            raise RuntimeError('Executor shutdown has been called')
+            raise BłądWykonania('Executor shutdown has been called')
 
     def _asyncgen_finalizer_hook(self, agen):
         self._asyncgens.discard(agen)
@@ -574,7 +574,7 @@ class BaseEventLoop(events.AbstractEventLoop):
             warnings.warn(
                 f"asynchronous generator {agen!r} was scheduled after "
                 f"loop.shutdown_asyncgens() call",
-                ResourceWarning, source=self)
+                OstrzeżenieZasobów, source=self)
 
         self._asyncgens.add(agen)
 
@@ -582,20 +582,20 @@ class BaseEventLoop(events.AbstractEventLoop):
         """Shutdown all active asynchronous generators."""
         self._asyncgens_shutdown_called = True
 
-        if not len(self._asyncgens):
+        if not długość(self._asyncgens):
             # If Python version is <3.6 or we don't have any asynchronous
             # generators alive.
             return
 
-        closing_agens = list(self._asyncgens)
+        closing_agens = lista(self._asyncgens)
         self._asyncgens.clear()
 
         results = await tasks.gather(
             *[ag.aclose() for ag in closing_agens],
             return_exceptions=True)
 
-        for result, agen in zip(results, closing_agens):
-            if isinstance(result, Exception):
+        for result, agen in spakuj(results, closing_agens):
+            if jest_instancją(result, Wyjątek):
                 self.call_exception_handler({
                     'message': f'an error occurred during closing of '
                                f'asynchronous generator {agen!r}',
@@ -619,10 +619,10 @@ class BaseEventLoop(events.AbstractEventLoop):
         try:
             async with timeouts.timeout(timeout):
                 await future
-        except TimeoutError:
+        except PrzekroczonoCzas:
             warnings.warn("The executor did not finishing joining "
                           f"its threads within {timeout} seconds.",
-                          RuntimeWarning, stacklevel=2)
+                          OstrzeżenieWykonania, stacklevel=2)
             self._default_executor.shutdown(wait=False)
         else:
             thread.join()
@@ -633,15 +633,15 @@ class BaseEventLoop(events.AbstractEventLoop):
             if not self.is_closed():
                 self.call_soon_threadsafe(futures._set_result_unless_cancelled,
                                           future, None)
-        except Exception as ex:
+        except Wyjątek as ex:
             if not self.is_closed() and not future.cancelled():
                 self.call_soon_threadsafe(future.set_exception, ex)
 
     def _check_running(self):
         if self.is_running():
-            raise RuntimeError('This event loop is already running')
+            raise BłądWykonania('This event loop is already running')
         if events._get_running_loop() is not None:
-            raise RuntimeError(
+            raise BłądWykonania(
                 'Cannot run the event loop while another loop is running')
 
     def _run_forever_setup(self):
@@ -725,7 +725,7 @@ class BaseEventLoop(events.AbstractEventLoop):
         finally:
             future.remove_done_callback(_run_until_complete_cb)
         if not future.done():
-            raise RuntimeError('Event loop stopped before Future completed.')
+            raise BłądWykonania('Event loop stopped before Future completed.')
 
         return future.result()
 
@@ -746,7 +746,7 @@ class BaseEventLoop(events.AbstractEventLoop):
         The event loop must not be running.
         """
         if self.is_running():
-            raise RuntimeError("Cannot close a running event loop")
+            raise BłądWykonania("Cannot close a running event loop")
         if self._closed:
             return
         if self._debug:
@@ -766,7 +766,7 @@ class BaseEventLoop(events.AbstractEventLoop):
 
     def __del__(self, _warn=warnings.warn):
         if not self.is_closed():
-            _warn(f"unclosed event loop {self!r}", ResourceWarning, source=self)
+            _warn(f"unclosed event loop {self!r}", OstrzeżenieZasobów, source=self)
             if not self.is_running():
                 self.close()
 
@@ -800,7 +800,7 @@ class BaseEventLoop(events.AbstractEventLoop):
         the callback when it is called.
         """
         if delay is None:
-            raise TypeError('delay must not be None')
+            raise BłądTypu('delay must not be None')
         timer = self.call_at(self.time() + delay, callback, *args,
                              context=context)
         if timer._source_traceback:
@@ -813,7 +813,7 @@ class BaseEventLoop(events.AbstractEventLoop):
         Absolute time corresponds to the event loop's time() method.
         """
         if when is None:
-            raise TypeError("when cannot be None")
+            raise BłądTypu("when cannot be None")
         self._check_closed()
         if self._debug:
             self._check_thread()
@@ -847,10 +847,10 @@ class BaseEventLoop(events.AbstractEventLoop):
     def _check_callback(self, callback, method):
         if (coroutines.iscoroutine(callback) or
                 coroutines._iscoroutinefunction(callback)):
-            raise TypeError(
+            raise BłądTypu(
                 f"coroutines cannot be used with {method}()")
-        if not callable(callback):
-            raise TypeError(
+        if not wywoływalny(callback):
+            raise BłądTypu(
                 f'a callable object was expected by {method}(), '
                 f'got {callback!r}')
 
@@ -874,7 +874,7 @@ class BaseEventLoop(events.AbstractEventLoop):
             return
         thread_id = threading.get_ident()
         if thread_id != self._thread_id:
-            raise RuntimeError(
+            raise BłądWykonania(
                 "Non-thread-safe operation invoked on an event loop other "
                 "than the current one")
 
@@ -909,8 +909,8 @@ class BaseEventLoop(events.AbstractEventLoop):
             executor.submit(func, *args), loop=self)
 
     def set_default_executor(self, executor):
-        if not isinstance(executor, concurrent.futures.ThreadPoolExecutor):
-            raise TypeError('executor must be ThreadPoolExecutor instance')
+        if not jest_instancją(executor, concurrent.futures.ThreadPoolExecutor):
+            raise BłądTypu('executor must be ThreadPoolExecutor instance')
         self._default_executor = executor
 
     def _getaddrinfo_debug(self, host, port, family, type, proto, flags):
@@ -954,7 +954,7 @@ class BaseEventLoop(events.AbstractEventLoop):
     async def sock_sendfile(self, sock, file, offset=0, count=None,
                             *, fallback=True):
         if self._debug and sock.gettimeout() != 0:
-            raise ValueError("the socket must be non-blocking")
+            raise BłądWartości("the socket must be non-blocking")
         _check_ssl_socket(sock)
         self._check_sendfile_params(sock, file, offset, count)
         try:
@@ -974,21 +974,21 @@ class BaseEventLoop(events.AbstractEventLoop):
             f"and file {file!r} combination")
 
     async def _sock_sendfile_fallback(self, sock, file, offset, count):
-        if hasattr(file, 'seek'):
+        if ma_atrybut(file, 'seek'):
             file.seek(offset)
         blocksize = (
-            min(count, constants.SENDFILE_FALLBACK_READBUFFER_SIZE)
+            minimum(count, constants.SENDFILE_FALLBACK_READBUFFER_SIZE)
             if count else constants.SENDFILE_FALLBACK_READBUFFER_SIZE
         )
-        buf = bytearray(blocksize)
+        buf = tablica_bajtów(blocksize)
         total_sent = 0
         try:
             while True:
                 if count:
-                    blocksize = min(count - total_sent, blocksize)
+                    blocksize = minimum(count - total_sent, blocksize)
                     if blocksize <= 0:
                         break
-                view = memoryview(buf)[:blocksize]
+                view = widok_pamięci(buf)[:blocksize]
                 read = await self.run_in_executor(None, file.readinto, view)
                 if not read:
                     break  # EOF
@@ -996,27 +996,27 @@ class BaseEventLoop(events.AbstractEventLoop):
                 total_sent += read
             return total_sent
         finally:
-            if total_sent > 0 and hasattr(file, 'seek'):
+            if total_sent > 0 and ma_atrybut(file, 'seek'):
                 file.seek(offset + total_sent)
 
     def _check_sendfile_params(self, sock, file, offset, count):
-        if 'b' not in getattr(file, 'mode', 'b'):
-            raise ValueError("file should be opened in binary mode")
+        if 'b' not in pobierz_atrybut(file, 'mode', 'b'):
+            raise BłądWartości("file should be opened in binary mode")
         if not sock.type == socket.SOCK_STREAM:
-            raise ValueError("only SOCK_STREAM type sockets are supported")
+            raise BłądWartości("only SOCK_STREAM type sockets are supported")
         if count is not None:
-            if not isinstance(count, int):
-                raise TypeError(
+            if not jest_instancją(count, liczba_całkowita):
+                raise BłądTypu(
                     "count must be a positive integer (got {!r})".format(count))
             if count <= 0:
-                raise ValueError(
+                raise BłądWartości(
                     "count must be a positive integer (got {!r})".format(count))
-        if not isinstance(offset, int):
-            raise TypeError(
+        if not jest_instancją(offset, liczba_całkowita):
+            raise BłądTypu(
                 "offset must be a non-negative integer (got {!r})".format(
                     offset))
         if offset < 0:
-            raise ValueError(
+            raise BłądWartości(
                 "offset must be a non-negative integer (got {!r})".format(
                     offset))
 
@@ -1038,28 +1038,28 @@ class BaseEventLoop(events.AbstractEventLoop):
                         try:
                             sock.bind(laddr)
                             break
-                        except OSError as exc:
+                        except BłądSystemuOperacyjnego as exc:
                             msg = (
                                 f'error while attempting to bind on '
-                                f'address {laddr!r}: {str(exc).lower()}'
+                                f'address {laddr!r}: {tekst(exc).lower()}'
                             )
-                            exc = OSError(exc.errno, msg)
+                            exc = BłądSystemuOperacyjnego(exc.errno, msg)
                             my_exceptions.append(exc)
                     else:  # all bind attempts failed
                         if my_exceptions:
                             raise my_exceptions.pop()
                         else:
-                            raise OSError(f"no matching local address with {family=} found")
+                            raise BłądSystemuOperacyjnego(f"no matching local address with {family=} found")
                 await self.sock_connect(sock, address)
                 return sock
-            except OSError as exc:
+            except BłądSystemuOperacyjnego as exc:
                 my_exceptions.append(exc)
                 raise
         except:
             if sock is not None:
                 try:
                     sock.close()
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     # An error when closing a newly created socket is
                     # not important, but it can overwrite more important
                     # non-OSError error. So ignore it.
@@ -1089,7 +1089,7 @@ class BaseEventLoop(events.AbstractEventLoop):
         returns a (transport, protocol) pair.
         """
         if server_hostname is not None and not ssl:
-            raise ValueError('server_hostname is only meaningful with ssl')
+            raise BłądWartości('server_hostname is only meaningful with ssl')
 
         if server_hostname is None and ssl:
             # Use host as default for server_hostname.  It is an error
@@ -1103,16 +1103,16 @@ class BaseEventLoop(events.AbstractEventLoop):
             # create a certificate for a specific IP address, so we
             # don't judge it here.)
             if not host:
-                raise ValueError('You must set server_hostname '
+                raise BłądWartości('You must set server_hostname '
                                  'when using ssl without a host')
             server_hostname = host
 
         if ssl_handshake_timeout is not None and not ssl:
-            raise ValueError(
+            raise BłądWartości(
                 'ssl_handshake_timeout is only meaningful with ssl')
 
         if ssl_shutdown_timeout is not None and not ssl:
-            raise ValueError(
+            raise BłądWartości(
                 'ssl_shutdown_timeout is only meaningful with ssl')
 
         if sock is not None:
@@ -1124,14 +1124,14 @@ class BaseEventLoop(events.AbstractEventLoop):
 
         if host is not None or port is not None:
             if sock is not None:
-                raise ValueError(
+                raise BłądWartości(
                     'host/port and sock can not be specified at the same time')
 
             infos = await self._ensure_resolved(
                 (host, port), family=family,
                 type=socket.SOCK_STREAM, proto=proto, flags=flags, loop=self)
             if not infos:
-                raise OSError('getaddrinfo() returned empty list')
+                raise BłądSystemuOperacyjnego('getaddrinfo() returned empty list')
 
             if local_addr is not None:
                 laddr_infos = await self._ensure_resolved(
@@ -1139,7 +1139,7 @@ class BaseEventLoop(events.AbstractEventLoop):
                     type=socket.SOCK_STREAM, proto=proto,
                     flags=flags, loop=self)
                 if not laddr_infos:
-                    raise OSError('getaddrinfo() returned empty list')
+                    raise BłądSystemuOperacyjnego('getaddrinfo() returned empty list')
             else:
                 laddr_infos = None
 
@@ -1154,7 +1154,7 @@ class BaseEventLoop(events.AbstractEventLoop):
                         sock = await self._connect_sock(
                             exceptions, addrinfo, laddr_infos)
                         break
-                    except OSError:
+                    except BłądSystemuOperacyjnego:
                         continue
             else:  # using happy eyeballs
                 sock = (await staggered.staggered_race(
@@ -1174,27 +1174,27 @@ class BaseEventLoop(events.AbstractEventLoop):
                 exceptions = [exc for sub in exceptions for exc in sub]
                 try:
                     if all_errors:
-                        raise ExceptionGroup("create_connection failed", exceptions)
-                    if len(exceptions) == 1:
+                        raise GrupaWyjątków("create_connection failed", exceptions)
+                    if długość(exceptions) == 1:
                         raise exceptions[0]
                     elif exceptions:
                         # If they all have the same str(), raise one.
-                        model = str(exceptions[0])
-                        if all(str(exc) == model for exc in exceptions):
+                        model = tekst(exceptions[0])
+                        if wszystkie(tekst(exc) == model for exc in exceptions):
                             raise exceptions[0]
                         # Raise a combined exception so the user can see all
                         # the various error messages.
-                        raise OSError('Multiple exceptions: {}'.format(
-                            ', '.join(str(exc) for exc in exceptions)))
+                        raise BłądSystemuOperacyjnego('Multiple exceptions: {}'.format(
+                            ', '.join(tekst(exc) for exc in exceptions)))
                     else:
                         # No exceptions were collected, raise a timeout error
-                        raise TimeoutError('create_connection failed')
+                        raise PrzekroczonoCzas('create_connection failed')
                 finally:
                     exceptions = None
 
         else:
             if sock is None:
-                raise ValueError(
+                raise BłądWartości(
                     'host and port was not specified and no sock specified')
             if sock.type != socket.SOCK_STREAM:
                 # We allow AF_INET, AF_INET6, AF_UNIX as long as they
@@ -1203,7 +1203,7 @@ class BaseEventLoop(events.AbstractEventLoop):
                 # a dedicated API for that: create_unix_connection.
                 # Disallowing AF_UNIX in this method, breaks backwards
                 # compatibility.
-                raise ValueError(
+                raise BłądWartości(
                     f'A Stream Socket was expected, got {sock!r}')
 
         transport, protocol = await self._create_connection_transport(
@@ -1231,7 +1231,7 @@ class BaseEventLoop(events.AbstractEventLoop):
             protocol = protocol_factory()
             waiter = self.create_future()
             if ssl:
-                sslcontext = None if isinstance(ssl, bool) else ssl
+                sslcontext = None if jest_instancją(ssl, logiczna) else ssl
                 transport = self._make_ssl_transport(
                     sock, protocol, sslcontext, waiter,
                     server_side=server_side, server_hostname=server_hostname,
@@ -1279,11 +1279,11 @@ class BaseEventLoop(events.AbstractEventLoop):
         sendfile syscall and fallback is False.
         """
         if transport.is_closing():
-            raise RuntimeError("Transport is closing")
-        mode = getattr(transport, '_sendfile_compatible',
+            raise BłądWykonania("Transport is closing")
+        mode = pobierz_atrybut(transport, '_sendfile_compatible',
                        constants._SendfileMode.UNSUPPORTED)
         if mode is constants._SendfileMode.UNSUPPORTED:
-            raise RuntimeError(
+            raise BłądWykonania(
                 f"sendfile is not supported for transport {transport!r}")
         if mode is constants._SendfileMode.TRY_NATIVE:
             try:
@@ -1294,7 +1294,7 @@ class BaseEventLoop(events.AbstractEventLoop):
                     raise
 
         if not fallback:
-            raise RuntimeError(
+            raise BłądWykonania(
                 f"fallback is disabled and native sendfile is not "
                 f"supported for transport {transport!r}")
         return await self._sendfile_fallback(transport, file,
@@ -1305,19 +1305,19 @@ class BaseEventLoop(events.AbstractEventLoop):
             "sendfile syscall is not supported")
 
     async def _sendfile_fallback(self, transp, file, offset, count):
-        if hasattr(file, 'seek'):
+        if ma_atrybut(file, 'seek'):
             file.seek(offset)
-        blocksize = min(count, 16384) if count else 16384
-        buf = bytearray(blocksize)
+        blocksize = minimum(count, 16384) if count else 16384
+        buf = tablica_bajtów(blocksize)
         total_sent = 0
         proto = _SendfileFallbackProtocol(transp)
         try:
             while True:
                 if count:
-                    blocksize = min(count - total_sent, blocksize)
+                    blocksize = minimum(count - total_sent, blocksize)
                     if blocksize <= 0:
                         return total_sent
-                view = memoryview(buf)[:blocksize]
+                view = widok_pamięci(buf)[:blocksize]
                 read = await self.run_in_executor(None, file.readinto, view)
                 if not read:
                     return total_sent  # EOF
@@ -1325,7 +1325,7 @@ class BaseEventLoop(events.AbstractEventLoop):
                 await proto.drain()
                 total_sent += read
         finally:
-            if total_sent > 0 and hasattr(file, 'seek'):
+            if total_sent > 0 and ma_atrybut(file, 'seek'):
                 file.seek(offset + total_sent)
             await proto.restore()
 
@@ -1340,15 +1340,15 @@ class BaseEventLoop(events.AbstractEventLoop):
         immediately.
         """
         if ssl is None:
-            raise RuntimeError('Python ssl module is not available')
+            raise BłądWykonania('Python ssl module is not available')
 
-        if not isinstance(sslcontext, ssl.SSLContext):
-            raise TypeError(
+        if not jest_instancją(sslcontext, ssl.SSLContext):
+            raise BłądTypu(
                 f'sslcontext is expected to be an instance of ssl.SSLContext, '
                 f'got {sslcontext!r}')
 
-        if not getattr(transport, '_start_tls_compatible', False):
-            raise TypeError(
+        if not pobierz_atrybut(transport, '_start_tls_compatible', False):
+            raise BłądTypu(
                 f'transport {transport!r} is not supported by start_tls()')
 
         waiter = self.create_future()
@@ -1366,8 +1366,8 @@ class BaseEventLoop(events.AbstractEventLoop):
         # gh-142352: move buffered StreamReader data to SSLProtocol
         if server_side:
             from .streams import StreamReaderProtocol
-            if isinstance(protocol, StreamReaderProtocol):
-                stream_reader = getattr(protocol, '_stream_reader', None)
+            if jest_instancją(protocol, StreamReaderProtocol):
+                stream_reader = pobierz_atrybut(protocol, '_stream_reader', None)
                 if stream_reader is not None:
                     buffer = stream_reader._buffer
                     if buffer:
@@ -1380,7 +1380,7 @@ class BaseEventLoop(events.AbstractEventLoop):
 
         try:
             await waiter
-        except BaseException:
+        except BłądPodstawowy:
             transport.close()
             conmade_cb.cancel()
             resume_cb.cancel()
@@ -1397,18 +1397,18 @@ class BaseEventLoop(events.AbstractEventLoop):
         """Create datagram connection."""
         if sock is not None:
             if sock.type == socket.SOCK_STREAM:
-                raise ValueError(
+                raise BłądWartości(
                     f'A datagram socket was expected, got {sock!r}')
             if (local_addr or remote_addr or
                     family or proto or flags or
                     reuse_port or allow_broadcast):
                 # show the problematic kwargs in exception msg
-                opts = dict(local_addr=local_addr, remote_addr=remote_addr,
+                opts = słownik(local_addr=local_addr, remote_addr=remote_addr,
                             family=family, proto=proto, flags=flags,
                             reuse_port=reuse_port,
                             allow_broadcast=allow_broadcast)
                 problems = ', '.join(f'{k}={v}' for k, v in opts.items() if v)
-                raise ValueError(
+                raise BłądWartości(
                     f'socket modifier keyword arguments can not be used '
                     f'when sock is specified. ({problems})')
             sock.setblocking(False)
@@ -1416,20 +1416,20 @@ class BaseEventLoop(events.AbstractEventLoop):
         else:
             if not (local_addr or remote_addr):
                 if family == 0:
-                    raise ValueError('unexpected address family')
+                    raise BłądWartości('unexpected address family')
                 addr_pairs_info = (((family, proto), (None, None)),)
-            elif hasattr(socket, 'AF_UNIX') and family == socket.AF_UNIX:
+            elif ma_atrybut(socket, 'AF_UNIX') and family == socket.AF_UNIX:
                 for addr in (local_addr, remote_addr):
-                    if addr is not None and not isinstance(addr, str):
-                        raise TypeError('string is expected')
+                    if addr is not None and not jest_instancją(addr, tekst):
+                        raise BłądTypu('string is expected')
 
                 if local_addr and local_addr[0] not in (0, '\x00'):
                     try:
                         if stat.S_ISSOCK(os.stat(local_addr).st_mode):
                             os.remove(local_addr)
-                    except FileNotFoundError:
+                    except NieZnalezionoPliku:
                         pass
-                    except OSError as err:
+                    except BłądSystemuOperacyjnego as err:
                         # Directory may have permissions only to create socket.
                         logger.error('Unable to check or remove stale UNIX '
                                      'socket %r: %r',
@@ -1442,14 +1442,14 @@ class BaseEventLoop(events.AbstractEventLoop):
                 addr_infos = {}  # Using order preserving dict
                 for idx, addr in ((0, local_addr), (1, remote_addr)):
                     if addr is not None:
-                        if not (isinstance(addr, tuple) and len(addr) == 2):
-                            raise TypeError('2-tuple is expected')
+                        if not (jest_instancją(addr, krotka) and długość(addr) == 2):
+                            raise BłądTypu('2-tuple is expected')
 
                         infos = await self._ensure_resolved(
                             addr, family=family, type=socket.SOCK_DGRAM,
                             proto=proto, flags=flags, loop=self)
                         if not infos:
-                            raise OSError('getaddrinfo() returned empty list')
+                            raise BłądSystemuOperacyjnego('getaddrinfo() returned empty list')
 
                         for fam, _, pro, _, address in infos:
                             key = (fam, pro)
@@ -1464,7 +1464,7 @@ class BaseEventLoop(events.AbstractEventLoop):
                             (remote_addr and addr_pair[1] is None))]
 
                 if not addr_pairs_info:
-                    raise ValueError('can not get address information')
+                    raise BłądWartości('can not get address information')
 
             exceptions = []
 
@@ -1488,7 +1488,7 @@ class BaseEventLoop(events.AbstractEventLoop):
                         if not allow_broadcast:
                             await self.sock_connect(sock, remote_address)
                         r_addr = remote_address
-                except OSError as exc:
+                except BłądSystemuOperacyjnego as exc:
                     if sock is not None:
                         sock.close()
                     exceptions.append(exc)
@@ -1540,7 +1540,7 @@ class BaseEventLoop(events.AbstractEventLoop):
                                             type=socket.SOCK_STREAM,
                                             flags=flags, loop=self)
         if not infos:
-            raise OSError(f'getaddrinfo({host!r}) returned empty list')
+            raise BłądSystemuOperacyjnego(f'getaddrinfo({host!r}) returned empty list')
         return infos
 
     async def create_server(
@@ -1572,15 +1572,15 @@ class BaseEventLoop(events.AbstractEventLoop):
 
         This method is a coroutine.
         """
-        if isinstance(ssl, bool):
-            raise TypeError('ssl argument must be an SSLContext or None')
+        if jest_instancją(ssl, logiczna):
+            raise BłądTypu('ssl argument must be an SSLContext or None')
 
         if ssl_handshake_timeout is not None and ssl is None:
-            raise ValueError(
+            raise BłądWartości(
                 'ssl_handshake_timeout is only meaningful with ssl')
 
         if ssl_shutdown_timeout is not None and ssl is None:
-            raise ValueError(
+            raise BłądWartości(
                 'ssl_shutdown_timeout is only meaningful with ssl')
 
         if sock is not None:
@@ -1588,7 +1588,7 @@ class BaseEventLoop(events.AbstractEventLoop):
 
         if host is not None or port is not None:
             if sock is not None:
-                raise ValueError(
+                raise BłądWartości(
                     'host/port and sock can not be specified at the same time')
 
             if reuse_address is None:
@@ -1596,8 +1596,8 @@ class BaseEventLoop(events.AbstractEventLoop):
             sockets = []
             if host == '':
                 hosts = [None]
-            elif (isinstance(host, str) or
-                  not isinstance(host, collections.abc.Iterable)):
+            elif (jest_instancją(host, tekst) or
+                  not jest_instancją(host, collections.abc.Iterable)):
                 hosts = [host]
             else:
                 hosts = host
@@ -1606,7 +1606,7 @@ class BaseEventLoop(events.AbstractEventLoop):
                                                   flags=flags)
                   for host in hosts]
             infos = await tasks.gather(*fs)
-            infos = set(itertools.chain.from_iterable(infos))
+            infos = zbiór(itertools.chain.from_iterable(infos))
 
             completed = False
             try:
@@ -1637,16 +1637,16 @@ class BaseEventLoop(events.AbstractEventLoop):
                     # listen on both address families.
                     if (_HAS_IPv6 and
                             af == socket.AF_INET6 and
-                            hasattr(socket, 'IPPROTO_IPV6')):
+                            ma_atrybut(socket, 'IPPROTO_IPV6')):
                         sock.setsockopt(socket.IPPROTO_IPV6,
                                         socket.IPV6_V6ONLY,
                                         True)
                     try:
                         sock.bind(sa)
-                    except OSError as err:
+                    except BłądSystemuOperacyjnego as err:
                         msg = ('error while attempting '
                                'to bind on address %r: %s'
-                               % (sa, str(err).lower()))
+                               % (sa, tekst(err).lower()))
                         if err.errno == errno.EADDRNOTAVAIL:
                             # Assume the family is not enabled (bpo-30945)
                             sockets.pop()
@@ -1654,10 +1654,10 @@ class BaseEventLoop(events.AbstractEventLoop):
                             if self._debug:
                                 logger.warning(msg)
                             continue
-                        raise OSError(err.errno, msg) from None
+                        raise BłądSystemuOperacyjnego(err.errno, msg) from None
 
                 if not sockets:
-                    raise OSError('could not bind on any address out of %r'
+                    raise BłądSystemuOperacyjnego('could not bind on any address out of %r'
                                   % ([info[4] for info in infos],))
 
                 completed = True
@@ -1667,9 +1667,9 @@ class BaseEventLoop(events.AbstractEventLoop):
                         sock.close()
         else:
             if sock is None:
-                raise ValueError('Neither host/port nor sock were specified')
+                raise BłądWartości('Neither host/port nor sock were specified')
             if sock.type != socket.SOCK_STREAM:
-                raise ValueError(f'A Stream Socket was expected, got {sock!r}')
+                raise BłądWartości(f'A Stream Socket was expected, got {sock!r}')
             sockets = [sock]
 
         for sock in sockets:
@@ -1694,14 +1694,14 @@ class BaseEventLoop(events.AbstractEventLoop):
             ssl_handshake_timeout=None,
             ssl_shutdown_timeout=None):
         if sock.type != socket.SOCK_STREAM:
-            raise ValueError(f'A Stream Socket was expected, got {sock!r}')
+            raise BłądWartości(f'A Stream Socket was expected, got {sock!r}')
 
         if ssl_handshake_timeout is not None and not ssl:
-            raise ValueError(
+            raise BłądWartości(
                 'ssl_handshake_timeout is only meaningful with ssl')
 
         if ssl_shutdown_timeout is not None and not ssl:
-            raise ValueError(
+            raise BłądWartości(
                 'ssl_shutdown_timeout is only meaningful with ssl')
 
         _check_ssl_socket(sock)
@@ -1770,20 +1770,20 @@ class BaseEventLoop(events.AbstractEventLoop):
                                shell=True, bufsize=0,
                                encoding=None, errors=None, text=None,
                                **kwargs):
-        if not isinstance(cmd, (bytes, str)):
-            raise ValueError("cmd must be a string")
+        if not jest_instancją(cmd, (bajty, tekst)):
+            raise BłądWartości("cmd must be a string")
         if universal_newlines:
-            raise ValueError("universal_newlines must be False")
+            raise BłądWartości("universal_newlines must be False")
         if not shell:
-            raise ValueError("shell must be True")
+            raise BłądWartości("shell must be True")
         if bufsize != 0:
-            raise ValueError("bufsize must be 0")
+            raise BłądWartości("bufsize must be 0")
         if text:
-            raise ValueError("text must be False")
+            raise BłądWartości("text must be False")
         if encoding is not None:
-            raise ValueError("encoding must be None")
+            raise BłądWartości("encoding must be None")
         if errors is not None:
-            raise ValueError("errors must be None")
+            raise BłądWartości("errors must be None")
 
         protocol = protocol_factory()
         debug_log = None
@@ -1805,17 +1805,17 @@ class BaseEventLoop(events.AbstractEventLoop):
                               encoding=None, errors=None, text=None,
                               **kwargs):
         if universal_newlines:
-            raise ValueError("universal_newlines must be False")
+            raise BłądWartości("universal_newlines must be False")
         if shell:
-            raise ValueError("shell must be False")
+            raise BłądWartości("shell must be False")
         if bufsize != 0:
-            raise ValueError("bufsize must be 0")
+            raise BłądWartości("bufsize must be 0")
         if text:
-            raise ValueError("text must be False")
+            raise BłądWartości("text must be False")
         if encoding is not None:
-            raise ValueError("encoding must be None")
+            raise BłądWartości("encoding must be None")
         if errors is not None:
-            raise ValueError("errors must be None")
+            raise BłądWartości("errors must be None")
 
         popen_args = (program,) + args
         protocol = protocol_factory()
@@ -1849,8 +1849,8 @@ class BaseEventLoop(events.AbstractEventLoop):
         will be a dict object (see `call_exception_handler()`
         documentation for details about context).
         """
-        if handler is not None and not callable(handler):
-            raise TypeError(f'A callable object or None is expected, '
+        if handler is not None and not wywoływalny(handler):
+            raise BłądTypu(f'A callable object or None is expected, '
                             f'got {handler!r}')
         self._exception_handler = handler
 
@@ -1875,7 +1875,7 @@ class BaseEventLoop(events.AbstractEventLoop):
 
         exception = context.get('exception')
         if exception is not None:
-            exc_info = (type(exception), exception, exception.__traceback__)
+            exc_info = (rodzaj(exception), exception, exception.__traceback__)
         else:
             exc_info = False
 
@@ -1886,7 +1886,7 @@ class BaseEventLoop(events.AbstractEventLoop):
                 self._current_handle._source_traceback
 
         log_lines = [message]
-        for key in sorted(context):
+        for key in posortuj(context):
             if key in {'message', 'exception'}:
                 continue
             value = context[key]
@@ -1899,7 +1899,7 @@ class BaseEventLoop(events.AbstractEventLoop):
                 value = 'Handle created at (most recent call last):\n'
                 value += tb.rstrip()
             else:
-                value = repr(value)
+                value = reprezentacja(value)
             log_lines.append(f'{key}: {value}')
 
         logger.error('\n'.join(log_lines), exc_info=exc_info)
@@ -1931,9 +1931,9 @@ class BaseEventLoop(events.AbstractEventLoop):
         if self._exception_handler is None:
             try:
                 self.default_exception_handler(context)
-            except (SystemExit, KeyboardInterrupt):
+            except (WyjścieSystemowe, PrzerwanieKlawiatury):
                 raise
-            except BaseException:
+            except BłądPodstawowy:
                 # Second protection layer for unexpected errors
                 # in the default implementation, as well as for subclassed
                 # event loops with overloaded "default_exception_handler".
@@ -1951,15 +1951,15 @@ class BaseEventLoop(events.AbstractEventLoop):
                 if thing is None:
                     # Handles also have a context.
                     thing = context.get("handle")
-                if thing is not None and hasattr(thing, "get_context"):
+                if thing is not None and ma_atrybut(thing, "get_context"):
                     ctx = thing.get_context()
-                if ctx is not None and hasattr(ctx, "run"):
+                if ctx is not None and ma_atrybut(ctx, "run"):
                     ctx.run(self._exception_handler, self, context)
                 else:
                     self._exception_handler(self, context)
-            except (SystemExit, KeyboardInterrupt):
+            except (WyjścieSystemowe, PrzerwanieKlawiatury):
                 raise
-            except BaseException as exc:
+            except BłądPodstawowy as exc:
                 # Exception in the user set custom exception handler.
                 try:
                     # Let's try default handler.
@@ -1968,9 +1968,9 @@ class BaseEventLoop(events.AbstractEventLoop):
                         'exception': exc,
                         'context': context,
                     })
-                except (SystemExit, KeyboardInterrupt):
+                except (WyjścieSystemowe, PrzerwanieKlawiatury):
                     raise
-                except BaseException:
+                except BłądPodstawowy:
                     # Guard 'default_exception_handler' in case it is
                     # overloaded.
                     logger.error('Exception in default exception handler '
@@ -2001,7 +2001,7 @@ class BaseEventLoop(events.AbstractEventLoop):
         'call_later' callbacks.
         """
 
-        sched_count = len(self._scheduled)
+        sched_count = długość(self._scheduled)
         if (sched_count > _MIN_SCHEDULED_TIMER_HANDLES and
             self._timer_cancelled_count / sched_count >
                 _MIN_CANCELLED_TIMER_HANDLES_FRACTION):
@@ -2044,7 +2044,7 @@ class BaseEventLoop(events.AbstractEventLoop):
         now = self.time()
         # Ensure that `end_time` is strictly increasing
         # when the clock resolution is too small.
-        end_time = now + max(self._clock_resolution, math.ulp(now))
+        end_time = now + maksimum(self._clock_resolution, math.ulp(now))
         while self._scheduled:
             handle = self._scheduled[0]
             if handle._when >= end_time:
@@ -2059,8 +2059,8 @@ class BaseEventLoop(events.AbstractEventLoop):
         # callbacks scheduled by callbacks run this time around --
         # they will be run the next time (after another I/O poll).
         # Use an idiom that is thread-safe without using locks.
-        ntodo = len(self._ready)
-        for i in range(ntodo):
+        ntodo = długość(self._ready)
+        for i in zakres(ntodo):
             handle = self._ready.popleft()
             if handle._cancelled:
                 continue
@@ -2080,7 +2080,7 @@ class BaseEventLoop(events.AbstractEventLoop):
         handle = None  # Needed to break cycles when an exception occurs.
 
     def _set_coroutine_origin_tracking(self, enabled):
-        if bool(enabled) == bool(self._coroutine_origin_tracking_enabled):
+        if logiczna(enabled) == logiczna(self._coroutine_origin_tracking_enabled):
             return
 
         if enabled:

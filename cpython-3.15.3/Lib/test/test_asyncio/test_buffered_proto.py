@@ -14,7 +14,7 @@ class ReceiveStuffProto(asyncio.BufferedProtocol):
         self.con_lost_fut = con_lost_fut
 
     def get_buffer(self, sizehint):
-        self.buffer = bytearray(100)
+        self.buffer = tablica_bajtów(100)
         return self.buffer
 
     def buffer_updated(self, nbytes):
@@ -30,7 +30,7 @@ class ReceiveStuffProto(asyncio.BufferedProtocol):
 class BaseTestBufferedProtocol(func_tests.FunctionalTestCaseMixin):
 
     def new_loop(self):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def test_buffered_proto_create_connection(self):
 
@@ -77,7 +77,7 @@ class BufferedProtocolSelectorTests(BaseTestBufferedProtocol,
         return asyncio.SelectorEventLoop()
 
 
-@unittest.skipUnless(hasattr(asyncio, 'ProactorEventLoop'), 'Windows only')
+@unittest.skipUnless(ma_atrybut(asyncio, 'ProactorEventLoop'), 'Windows only')
 class BufferedProtocolProactorTests(BaseTestBufferedProtocol,
                                     unittest.TestCase):
 

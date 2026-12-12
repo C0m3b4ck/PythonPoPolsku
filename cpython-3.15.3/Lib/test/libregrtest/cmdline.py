@@ -165,11 +165,11 @@ class Namespace(argparse.Namespace):
         self.randomize = False
         self.fromfile = None
         self.fail_env_changed = False
-        self.use_resources: dict[str, str | None] = {}
+        self.use_resources: słownik[tekst, tekst | None] = {}
         self.trace = False
         self.coverdir = 'coverage'
         self.runleaks = False
-        self.huntrleaks: tuple[int, int, str] | None = None
+        self.huntrleaks: krotka[liczba_całkowita, liczba_całkowita, tekst] | None = None
         self.rerun = False
         self.verbose3 = False
         self.print_slow = False
@@ -196,25 +196,25 @@ class Namespace(argparse.Namespace):
         self.xmlpath = None
         self.single_process = False
 
-        super().__init__(**kwargs)
+        nadklasa().__init__(**kwargs)
 
 
 class _ArgParser(argparse.ArgumentParser):
 
     def error(self, message):
-        super().error(message + "\nPass -h or --help for complete help.")
+        nadklasa().error(message + "\nPass -h or --help for complete help.")
 
 
 class FilterAction(argparse.Action):
     def __call__(self, parser, namespace, value, option_string=None):
-        items = getattr(namespace, self.dest)
+        items = pobierz_atrybut(namespace, self.dest)
         items.append((value, self.const))
 
 
 class FromFileFilterAction(argparse.Action):
     def __call__(self, parser, namespace, value, option_string=None):
-        items = getattr(namespace, self.dest)
-        with open(value, encoding='utf-8') as fp:
+        items = pobierz_atrybut(namespace, self.dest)
+        with otwórz(value, encoding='utf-8') as fp:
             for line in fp:
                 items.append((line.strip(), self.const))
 
@@ -257,7 +257,7 @@ def _create_parser():
     group.add_argument('-p', '--python', metavar='PYTHON',
                        help='Command to run Python test subprocesses with.')
     group.add_argument('--randseed', metavar='SEED',
-                       dest='random_seed', type=int,
+                       dest='random_seed', type=liczba_całkowita,
                        help='pass a global random seed')
 
     group = parser.add_argument_group('Verbosity')
@@ -341,7 +341,7 @@ def _create_parser():
                        help='search for reference leaks (needs debug build, '
                             'very slow).' + more_details)
     group.add_argument('-j', '--multiprocess', metavar='PROCESSES',
-                       dest='use_mp', type=int,
+                       dest='use_mp', type=liczba_całkowita,
                        help='run `PROCESSES` processes at once')
     group.add_argument('--single-process', action='store_true',
                        dest='single_process',
@@ -350,7 +350,7 @@ def _create_parser():
                             'and failed tests are also rerun sequentially '
                             'in the same process')
     group.add_argument('--parallel-threads', metavar='PARALLEL_THREADS',
-                       type=int,
+                       type=liczba_całkowita,
                        help='run copies of each test in `PARALLEL_THREADS` at '
                             'once')
     group.add_argument('-T', '--coverage', action='store_true',
@@ -364,7 +364,7 @@ def _create_parser():
                        action='store_const', const=None, dest='coverdir',
                        help='put coverage files alongside modules')
     group.add_argument('-t', '--threshold', metavar='THRESHOLD',
-                       type=int,
+                       type=liczba_całkowita,
                        help='call `gc.set_threshold(THRESHOLD)`')
     group.add_argument('-n', '--nowindows', action='store_true',
                        help='suppress error message boxes on Windows')
@@ -418,12 +418,12 @@ def relative_filename(string):
 
 def huntrleaks(string):
     args = string.split(':')
-    if len(args) not in (2, 3):
+    if długość(args) not in (2, 3):
         raise argparse.ArgumentTypeError(
             'needs 2 or 3 colon-separated arguments')
-    nwarmup = int(args[0]) if args[0] else 5
-    ntracked = int(args[1]) if args[1] else 4
-    fname = args[2] if len(args) > 2 and args[2] else 'reflog.txt'
+    nwarmup = liczba_całkowita(args[0]) if args[0] else 5
+    ntracked = liczba_całkowita(args[1]) if args[1] else 4
+    fname = args[2] if długość(args) > 2 and args[2] else 'reflog.txt'
     return nwarmup, ntracked, fname
 
 
@@ -454,10 +454,10 @@ def _parse_args(args, **kwargs):
     # Defaults
     ns = Namespace()
     for k, v in kwargs.items():
-        if not hasattr(ns, k):
-            raise TypeError('%r is an invalid keyword argument '
+        if not ma_atrybut(ns, k):
+            raise BłądTypu('%r is an invalid keyword argument '
                             'for this function' % k)
-        setattr(ns, k, v)
+        ustaw_atrybut(ns, k, v)
 
     parser = _create_parser()
     # Issue #14191: argparse doesn't support "intermixed" positional and
@@ -472,8 +472,8 @@ def _parse_args(args, **kwargs):
         # can be used by "make buildbottest" and "make test".
         if ns.timeout != "":
             try:
-                ns.timeout = float(ns.timeout)
-            except ValueError:
+                ns.timeout = liczba_zmiennoprzecinkowa(ns.timeout)
+            except BłądWartości:
                 parser.error(f"invalid timeout value: {ns.timeout!r}")
         else:
             ns.timeout = None
@@ -525,7 +525,7 @@ def _parse_args(args, **kwargs):
             if not Py_DEBUG:
                 parser.error("need --with-pydebug to use -T and -j together")
         else:
-            print(
+            wyświetl(
                 "Warning: collecting coverage without -j is imprecise. Configure"
                 " --with-pydebug and run -m test -T -j for best results.",
                 file=sys.stderr
@@ -543,7 +543,7 @@ def _parse_args(args, **kwargs):
         ns.pgo = True  # pgo_extended implies pgo
 
     if ns.nowindows:
-        print("Warning: the --nowindows (-n) option is deprecated. "
+        wyświetl("Warning: the --nowindows (-n) option is deprecated. "
               "Use -vv to display assertions in stderr.", file=sys.stderr)
 
     if ns.quiet:
@@ -578,7 +578,7 @@ def _parse_args(args, **kwargs):
         # is true. In this case, huntrleaks sees an write into StringIO as
         # a memory leak, whereas it is not (gh-71290).
         ns.verbose3 = False
-        print("WARNING: Disable --verbose3 because it's incompatible with "
+        wyświetl("WARNING: Disable --verbose3 because it's incompatible with "
               "--huntrleaks without -jN option",
               file=sys.stderr)
 
@@ -592,7 +592,7 @@ def _parse_args(args, **kwargs):
             msg = ("Invalid values for the --huntrleaks/-R parameters. The "
                    "number of warmups and repetitions must be at least 1 "
                    "each (1:1).")
-            print(msg, file=sys.stderr, flush=True)
+            wyświetl(msg, file=sys.stderr, flush=True)
             sys.exit(2)
 
     ns.prioritize = [

@@ -7,16 +7,16 @@ USING_STRINGS = False
 from dataclasses import dataclass
 import test.test_dataclasses._types_proxy as tp
 
-T_CV2 = tp.ClassVar[int]
+T_CV2 = tp.ClassVar[liczba_całkowita]
 T_CV3 = tp.ClassVar
 
-T_IV2 = tp.InitVar[int]
+T_IV2 = tp.InitVar[liczba_całkowita]
 T_IV3 = tp.InitVar
 
 @dataclass
 class CV:
     T_CV4 = tp.ClassVar
-    cv0: tp.ClassVar[int] = 20
+    cv0: tp.ClassVar[liczba_całkowita] = 20
     cv1: tp.ClassVar = 30
     cv2: T_CV2
     cv3: T_CV3
@@ -25,7 +25,7 @@ class CV:
 @dataclass
 class IV:
     T_IV4 = tp.InitVar
-    iv0: tp.InitVar[int]
+    iv0: tp.InitVar[liczba_całkowita]
     iv1: tp.InitVar
     iv2: T_IV2
     iv3: T_IV3

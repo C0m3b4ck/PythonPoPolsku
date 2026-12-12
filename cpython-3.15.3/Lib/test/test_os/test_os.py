@@ -43,27 +43,27 @@ from .utils import create_file
 
 try:
     import resource
-except ImportError:
+except BłądImportu:
     resource = None
 try:
     import fcntl
-except ImportError:
+except BłądImportu:
     fcntl = None
 try:
     import pwd
     all_users = [u.pw_uid for u in pwd.getpwall()]
-except (ImportError, AttributeError):
+except (BłądImportu, BłądAtrybutu):
     all_users = []
 try:
     import _testcapi
     from _testcapi import INT_MAX, PY_SSIZE_T_MAX
-except ImportError:
+except BłądImportu:
     _testcapi = None
     INT_MAX = PY_SSIZE_T_MAX = sys.maxsize
 
 try:
     import mmap
-except ImportError:
+except BłądImportu:
     mmap = None
 
 from test.support.script_helper import assert_python_ok
@@ -75,7 +75,7 @@ from test.support.os_helper import FakePath
 # and unmaintained) linuxthreads threading library.  There's an issue
 # when combining linuxthreads with a failed execv call: see
 # http://bugs.python.org/issue4970.
-if hasattr(sys, 'thread_info') and sys.thread_info.version:
+if ma_atrybut(sys, 'thread_info') and sys.thread_info.version:
     USING_LINUXTHREADS = sys.thread_info.version.startswith("linuxthreads")
 else:
     USING_LINUXTHREADS = False
@@ -86,9 +86,9 @@ HAVE_WHEEL_GROUP = sys.platform.startswith('freebsd') and os.getgid() == 0
 
 def _get_file_attribute_mask():
     mask = 0
-    for name in dir(stat):
+    for name in spis_atrybutów(stat):
         if name.startswith("FILE_ATTRIBUTE_"):
-            mask |= getattr(stat, name)
+            mask |= pobierz_atrybut(stat, name)
     return mask
 
 
@@ -98,7 +98,7 @@ FILE_ATTRIBUTE_MASK = _get_file_attribute_mask()
 
 
 def requires_os_func(name):
-    return unittest.skipUnless(hasattr(os, name), 'requires os.%s' % name)
+    return unittest.skipUnless(ma_atrybut(os, name), 'requires os.%s' % name)
 
 
 # On platforms without a native spawnv(), os.py provides a Python fallback
@@ -106,7 +106,7 @@ def requires_os_func(name):
 # child as exit status 127 instead of raising, so tests of the C
 # implementation's error paths cannot run against it.
 requires_native_spawnv = unittest.skipUnless(
-    isinstance(getattr(os, 'spawnv', None), types.BuiltinFunctionType),
+    jest_instancją(pobierz_atrybut(os, 'spawnv', None), types.BuiltinFunctionType),
     'requires the native C os.spawnv')
 
 
@@ -122,7 +122,7 @@ def tearDownModule():
 class MiscTests(unittest.TestCase):
     def test_getcwd(self):
         cwd = os.getcwd()
-        self.assertIsInstance(cwd, str)
+        self.assertIsInstance(cwd, tekst)
 
     def test_getcwd_long_path(self):
         # bpo-37412: On Linux, PATH_MAX is usually around 4096 bytes. On
@@ -143,7 +143,7 @@ class MiscTests(unittest.TestCase):
             min_len = 1000
         dirlen = 200     # characters
         dirname = 'python_test_dir_'
-        dirname = dirname + ('a' * (dirlen - len(dirname)))
+        dirname = dirname + ('a' * (dirlen - długość(dirname)))
 
         with tempfile.TemporaryDirectory() as tmpdir:
             with os_helper.change_cwd(tmpdir) as path:
@@ -153,10 +153,10 @@ class MiscTests(unittest.TestCase):
                     cwd = os.getcwd()
                     self.assertEqual(cwd, expected)
 
-                    need = min_len - (len(cwd) + len(os.path.sep))
+                    need = min_len - (długość(cwd) + długość(os.path.sep))
                     if need <= 0:
                         break
-                    if len(dirname) > need and need > 0:
+                    if długość(dirname) > need and need > 0:
                         dirname = dirname[:need]
 
                     path = os.path.join(path, dirname)
@@ -165,12 +165,12 @@ class MiscTests(unittest.TestCase):
                         # On Windows, chdir() can fail
                         # even if mkdir() succeeded
                         os.chdir(path)
-                    except FileNotFoundError:
+                    except NieZnalezionoPliku:
                         # On Windows, catch ERROR_PATH_NOT_FOUND (3) and
                         # ERROR_FILENAME_EXCED_RANGE (206) errors
                         # ("The filename or extension is too long")
                         break
-                    except OSError as exc:
+                    except BłądSystemuOperacyjnego as exc:
                         # DragonFly BSD raises EFAULT for a too long path.
                         if exc.errno in (errno.ENAMETOOLONG, errno.EFAULT):
                             break
@@ -180,11 +180,11 @@ class MiscTests(unittest.TestCase):
                     expected = path
 
                 if support.verbose:
-                    print(f"Tested current directory length: {len(cwd)}")
+                    wyświetl(f"Tested current directory length: {długość(cwd)}")
 
     def test_getcwdb(self):
         cwd = os.getcwdb()
-        self.assertIsInstance(cwd, bytes)
+        self.assertIsInstance(cwd, bajty)
         self.assertEqual(os.fsdecode(cwd), os.getcwd())
 
     def test_type_fqdn(self):
@@ -194,11 +194,11 @@ class MiscTests(unittest.TestCase):
         native = os.name
         self.assertEqual(fqdn(os.stat_result), ("os", "stat_result"))
         self.assertEqual(fqdn(os.times_result), (native, "times_result"))
-        if hasattr(os, "statvfs_result"):
+        if ma_atrybut(os, "statvfs_result"):
             self.assertEqual(fqdn(os.statvfs_result), ("os", "statvfs_result"))
-        if hasattr(os, "sched_param"):
+        if ma_atrybut(os, "sched_param"):
             self.assertEqual(fqdn(os.sched_param), (native, "sched_param"))
-        if hasattr(os, "waitid_result"):
+        if ma_atrybut(os, "waitid_result"):
             self.assertEqual(fqdn(os.waitid_result), (native, "waitid_result"))
 
 
@@ -236,36 +236,36 @@ class FileTests(unittest.TestCase):
             os.close(second)
         # close a fd that is open, and one that isn't
         os.closerange(first, first + 2)
-        self.assertRaises(OSError, os.write, first, b"a")
+        self.assertRaises(BłądSystemuOperacyjnego, os.write, first, b"a")
 
     @support.cpython_only
     def test_rename(self):
         path = os_helper.TESTFN
         old = sys.getrefcount(path)
-        self.assertRaises(TypeError, os.rename, path, 0)
+        self.assertRaises(BłądTypu, os.rename, path, 0)
         new = sys.getrefcount(path)
         self.assertEqual(old, new)
 
     def test_read(self):
-        with open(os_helper.TESTFN, "w+b") as fobj:
+        with otwórz(os_helper.TESTFN, "w+b") as fobj:
             fobj.write(b"spam")
             fobj.flush()
             fd = fobj.fileno()
             os.lseek(fd, 0, 0)
             s = os.read(fd, 4)
-            self.assertEqual(type(s), bytes)
+            self.assertEqual(rodzaj(s), bajty)
             self.assertEqual(s, b"spam")
 
     def test_readinto(self):
-        with open(os_helper.TESTFN, "w+b") as fobj:
+        with otwórz(os_helper.TESTFN, "w+b") as fobj:
             fobj.write(b"spam")
             fobj.flush()
             fd = fobj.fileno()
             os.lseek(fd, 0, 0)
             # Oversized so readinto without hitting end.
-            buffer = bytearray(7)
+            buffer = tablica_bajtów(7)
             s = os.readinto(fd, buffer)
-            self.assertEqual(type(s), int)
+            self.assertEqual(rodzaj(s), liczba_całkowita)
             self.assertEqual(s, 4)
             # Should overwrite the first 4 bytes of the buffer.
             self.assertEqual(buffer[:4], b"spam")
@@ -273,45 +273,45 @@ class FileTests(unittest.TestCase):
             # Readinto at EOF should return 0 and not touch buffer.
             buffer[:] = b"notspam"
             s = os.readinto(fd, buffer)
-            self.assertEqual(type(s), int)
+            self.assertEqual(rodzaj(s), liczba_całkowita)
             self.assertEqual(s, 0)
-            self.assertEqual(bytes(buffer), b"notspam")
+            self.assertEqual(bajty(buffer), b"notspam")
             s = os.readinto(fd, buffer)
             self.assertEqual(s, 0)
-            self.assertEqual(bytes(buffer), b"notspam")
+            self.assertEqual(bajty(buffer), b"notspam")
 
             # Readinto a 0 length bytearray when at EOF should return 0
-            self.assertEqual(os.readinto(fd, bytearray()), 0)
+            self.assertEqual(os.readinto(fd, tablica_bajtów()), 0)
 
             # Readinto a 0 length bytearray with data available should return 0.
             os.lseek(fd, 0, 0)
-            self.assertEqual(os.readinto(fd, bytearray()), 0)
+            self.assertEqual(os.readinto(fd, tablica_bajtów()), 0)
 
-    @unittest.skipUnless(hasattr(os, 'get_blocking'),
+    @unittest.skipUnless(ma_atrybut(os, 'get_blocking'),
                      'needs os.get_blocking() and os.set_blocking()')
-    @unittest.skipUnless(hasattr(os, "pipe"), "requires os.pipe()")
+    @unittest.skipUnless(ma_atrybut(os, "pipe"), "requires os.pipe()")
     @unittest.skipIf(support.is_emscripten, "set_blocking does not work correctly")
     def test_readinto_non_blocking(self):
         # Verify behavior of a readinto which would block on a non-blocking fd.
         r, w = os.pipe()
         try:
             os.set_blocking(r, False)
-            with self.assertRaises(BlockingIOError):
-                os.readinto(r, bytearray(5))
+            with self.assertRaises(BłądBlokującegoWejściaWyjścia):
+                os.readinto(r, tablica_bajtów(5))
 
             # Pass some data through
             os.write(w, b"spam")
-            self.assertEqual(os.readinto(r, bytearray(4)), 4)
+            self.assertEqual(os.readinto(r, tablica_bajtów(4)), 4)
 
             # Still don't block or return 0.
-            with self.assertRaises(BlockingIOError):
-                os.readinto(r, bytearray(5))
+            with self.assertRaises(BłądBlokującegoWejściaWyjścia):
+                os.readinto(r, tablica_bajtów(5))
 
             # At EOF should return size 0
             os.close(w)
             w = None
-            self.assertEqual(os.readinto(r, bytearray(5)), 0)
-            self.assertEqual(os.readinto(r, bytearray(5)), 0)  # Still EOF
+            self.assertEqual(os.readinto(r, tablica_bajtów(5)), 0)
+            self.assertEqual(os.readinto(r, tablica_bajtów(5)), 0)  # Still EOF
 
         finally:
             os.close(r)
@@ -319,27 +319,27 @@ class FileTests(unittest.TestCase):
                 os.close(w)
 
     def test_readinto_badarg(self):
-        with open(os_helper.TESTFN, "w+b") as fobj:
+        with otwórz(os_helper.TESTFN, "w+b") as fobj:
             fobj.write(b"spam")
             fobj.flush()
             fd = fobj.fileno()
             os.lseek(fd, 0, 0)
 
-            for bad_arg in ("test", bytes(), 14):
-                with self.subTest(f"bad buffer {type(bad_arg)}"):
-                    with self.assertRaises(TypeError):
+            for bad_arg in ("test", bajty(), 14):
+                with self.subTest(f"bad buffer {rodzaj(bad_arg)}"):
+                    with self.assertRaises(BłądTypu):
                         os.readinto(fd, bad_arg)
 
             with self.subTest("doesn't work on file objects"):
-                with self.assertRaises(TypeError):
-                    os.readinto(fobj, bytearray(5))
+                with self.assertRaises(BłądTypu):
+                    os.readinto(fobj, tablica_bajtów(5))
 
             # takes two args
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 os.readinto(fd)
 
             # No data should have been read with the bad arguments.
-            buffer = bytearray(4)
+            buffer = tablica_bajtów(4)
             s = os.readinto(fd, buffer)
             self.assertEqual(s, 4)
             self.assertEqual(buffer, b"spam")
@@ -356,7 +356,7 @@ class FileTests(unittest.TestCase):
 
         # Issue #21932: Make sure that os.read() does not raise an
         # OverflowError for size larger than INT_MAX
-        with open(os_helper.TESTFN, "rb") as fp:
+        with otwórz(os_helper.TESTFN, "rb") as fp:
             data = os.read(fp.fileno(), size)
 
         # The test does not try to read more than 2 GiB at once because the
@@ -377,8 +377,8 @@ class FileTests(unittest.TestCase):
         # Issue #21932: For readinto the buffer contains the length rather than
         # a length being passed explicitly to read, should still get capped to a
         # valid size / not raise an OverflowError for sizes larger than INT_MAX.
-        buffer = bytearray(INT_MAX + 10)
-        with open(os_helper.TESTFN, "rb") as fp:
+        buffer = tablica_bajtów(INT_MAX + 10)
+        with otwórz(os_helper.TESTFN, "rb") as fp:
             length = os.readinto(fp.fileno(), buffer)
 
         # The test does not try to read more than 2 GiB at once because the
@@ -389,12 +389,12 @@ class FileTests(unittest.TestCase):
     def test_write(self):
         # os.write() accepts bytes- and buffer-like objects but not strings
         fd = os.open(os_helper.TESTFN, os.O_CREAT | os.O_WRONLY)
-        self.assertRaises(TypeError, os.write, fd, "beans")
+        self.assertRaises(BłądTypu, os.write, fd, "beans")
         os.write(fd, b"bacon\n")
-        os.write(fd, bytearray(b"eggs\n"))
-        os.write(fd, memoryview(b"spam\n"))
+        os.write(fd, tablica_bajtów(b"eggs\n"))
+        os.write(fd, widok_pamięci(b"spam\n"))
         os.close(fd)
-        with open(os_helper.TESTFN, "rb") as fobj:
+        with otwórz(os_helper.TESTFN, "rb") as fobj:
             self.assertEqual(fobj.read().splitlines(),
                 [b"bacon", b"eggs", b"spam"])
 
@@ -439,8 +439,8 @@ class FileTests(unittest.TestCase):
         create_file(TESTFN2, b"2")
 
         os.replace(os_helper.TESTFN, TESTFN2)
-        self.assertRaises(FileNotFoundError, os.stat, os_helper.TESTFN)
-        with open(TESTFN2, 'r', encoding='utf-8') as f:
+        self.assertRaises(NieZnalezionoPliku, os.stat, os_helper.TESTFN)
+        with otwórz(TESTFN2, 'r', encoding='utf-8') as f:
             self.assertEqual(f.read(), "1")
 
     def test_open_keywords(self):
@@ -453,15 +453,15 @@ class FileTests(unittest.TestCase):
         try:
             symlink(src='target', dst=os_helper.TESTFN,
                 target_is_directory=False, dir_fd=None)
-        except (NotImplementedError, OSError):
+        except (BłądNiezaimplementowania, BłądSystemuOperacyjnego):
             pass  # No OS support or unprivileged user
 
-    @unittest.skipUnless(hasattr(os, 'copy_file_range'), 'test needs os.copy_file_range()')
+    @unittest.skipUnless(ma_atrybut(os, 'copy_file_range'), 'test needs os.copy_file_range()')
     def test_copy_file_range_invalid_values(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             os.copy_file_range(0, 1, -10)
 
-    @unittest.skipUnless(hasattr(os, 'copy_file_range'), 'test needs os.copy_file_range()')
+    @unittest.skipUnless(ma_atrybut(os, 'copy_file_range'), 'test needs os.copy_file_range()')
     def test_copy_file_range(self):
         TESTFN2 = os_helper.TESTFN + ".3"
         data = b'0123456789'
@@ -469,18 +469,18 @@ class FileTests(unittest.TestCase):
         create_file(os_helper.TESTFN, data)
         self.addCleanup(os_helper.unlink, os_helper.TESTFN)
 
-        in_file = open(os_helper.TESTFN, 'rb')
+        in_file = otwórz(os_helper.TESTFN, 'rb')
         self.addCleanup(in_file.close)
         in_fd = in_file.fileno()
 
-        out_file = open(TESTFN2, 'w+b')
+        out_file = otwórz(TESTFN2, 'w+b')
         self.addCleanup(os_helper.unlink, TESTFN2)
         self.addCleanup(out_file.close)
         out_fd = out_file.fileno()
 
         try:
             i = os.copy_file_range(in_fd, out_fd, 5)
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             # Handle the case in which Python was compiled
             # in a system with the syscall but without support
             # in the kernel.
@@ -490,12 +490,12 @@ class FileTests(unittest.TestCase):
         else:
             # The number of copied bytes can be less than
             # the number of bytes originally requested.
-            self.assertIn(i, range(0, 6));
+            self.assertIn(i, zakres(0, 6));
 
-            with open(TESTFN2, 'rb') as in_file:
+            with otwórz(TESTFN2, 'rb') as in_file:
                 self.assertEqual(in_file.read(), data[:i])
 
-    @unittest.skipUnless(hasattr(os, 'copy_file_range'), 'test needs os.copy_file_range()')
+    @unittest.skipUnless(ma_atrybut(os, 'copy_file_range'), 'test needs os.copy_file_range()')
     def test_copy_file_range_offset(self):
         TESTFN4 = os_helper.TESTFN + ".4"
         data = b'0123456789'
@@ -506,11 +506,11 @@ class FileTests(unittest.TestCase):
         create_file(os_helper.TESTFN, data)
         self.addCleanup(os_helper.unlink, os_helper.TESTFN)
 
-        in_file = open(os_helper.TESTFN, 'rb')
+        in_file = otwórz(os_helper.TESTFN, 'rb')
         self.addCleanup(in_file.close)
         in_fd = in_file.fileno()
 
-        out_file = open(TESTFN4, 'w+b')
+        out_file = otwórz(TESTFN4, 'w+b')
         self.addCleanup(os_helper.unlink, TESTFN4)
         self.addCleanup(out_file.close)
         out_fd = out_file.fileno()
@@ -519,7 +519,7 @@ class FileTests(unittest.TestCase):
             i = os.copy_file_range(in_fd, out_fd, bytes_to_copy,
                                    offset_src=in_skip,
                                    offset_dst=out_seek)
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             # Handle the case in which Python was compiled
             # in a system with the syscall but without support
             # in the kernel.
@@ -529,9 +529,9 @@ class FileTests(unittest.TestCase):
         else:
             # The number of copied bytes can be less than
             # the number of bytes originally requested.
-            self.assertIn(i, range(0, bytes_to_copy+1));
+            self.assertIn(i, zakres(0, bytes_to_copy+1));
 
-            with open(TESTFN4, 'rb') as in_file:
+            with otwórz(TESTFN4, 'rb') as in_file:
                 read = in_file.read()
             # seeked bytes (5) are zero'ed
             self.assertEqual(read[:out_seek], b'\x00'*out_seek)
@@ -540,12 +540,12 @@ class FileTests(unittest.TestCase):
             self.assertEqual(read[out_seek:],
                              data[in_skip:in_skip+i])
 
-    @unittest.skipUnless(hasattr(os, 'splice'), 'test needs os.splice()')
+    @unittest.skipUnless(ma_atrybut(os, 'splice'), 'test needs os.splice()')
     def test_splice_invalid_values(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             os.splice(0, 1, -10)
 
-    @unittest.skipUnless(hasattr(os, 'splice'), 'test needs os.splice()')
+    @unittest.skipUnless(ma_atrybut(os, 'splice'), 'test needs os.splice()')
     @requires_splice_pipe
     def test_splice(self):
         TESTFN2 = os_helper.TESTFN + ".3"
@@ -554,7 +554,7 @@ class FileTests(unittest.TestCase):
         create_file(os_helper.TESTFN, data)
         self.addCleanup(os_helper.unlink, os_helper.TESTFN)
 
-        in_file = open(os_helper.TESTFN, 'rb')
+        in_file = otwórz(os_helper.TESTFN, 'rb')
         self.addCleanup(in_file.close)
         in_fd = in_file.fileno()
 
@@ -564,7 +564,7 @@ class FileTests(unittest.TestCase):
 
         try:
             i = os.splice(in_fd, write_fd, 5)
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             # Handle the case in which Python was compiled
             # in a system with the syscall but without support
             # in the kernel.
@@ -574,11 +574,11 @@ class FileTests(unittest.TestCase):
         else:
             # The number of copied bytes can be less than
             # the number of bytes originally requested.
-            self.assertIn(i, range(0, 6));
+            self.assertIn(i, zakres(0, 6));
 
             self.assertEqual(os.read(read_fd, 100), data[:i])
 
-    @unittest.skipUnless(hasattr(os, 'splice'), 'test needs os.splice()')
+    @unittest.skipUnless(ma_atrybut(os, 'splice'), 'test needs os.splice()')
     @requires_splice_pipe
     def test_splice_offset_in(self):
         TESTFN4 = os_helper.TESTFN + ".4"
@@ -589,7 +589,7 @@ class FileTests(unittest.TestCase):
         create_file(os_helper.TESTFN, data)
         self.addCleanup(os_helper.unlink, os_helper.TESTFN)
 
-        in_file = open(os_helper.TESTFN, 'rb')
+        in_file = otwórz(os_helper.TESTFN, 'rb')
         self.addCleanup(in_file.close)
         in_fd = in_file.fileno()
 
@@ -599,7 +599,7 @@ class FileTests(unittest.TestCase):
 
         try:
             i = os.splice(in_fd, write_fd, bytes_to_copy, offset_src=in_skip)
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             # Handle the case in which Python was compiled
             # in a system with the syscall but without support
             # in the kernel.
@@ -609,14 +609,14 @@ class FileTests(unittest.TestCase):
         else:
             # The number of copied bytes can be less than
             # the number of bytes originally requested.
-            self.assertIn(i, range(0, bytes_to_copy+1));
+            self.assertIn(i, zakres(0, bytes_to_copy+1));
 
             read = os.read(read_fd, 100)
             # 012 are skipped (in_skip)
             # 345678 are copied in the file (in_skip + bytes_to_copy)
             self.assertEqual(read, data[in_skip:in_skip+i])
 
-    @unittest.skipUnless(hasattr(os, 'splice'), 'test needs os.splice()')
+    @unittest.skipUnless(ma_atrybut(os, 'splice'), 'test needs os.splice()')
     @requires_splice_pipe
     def test_splice_offset_out(self):
         TESTFN4 = os_helper.TESTFN + ".4"
@@ -632,14 +632,14 @@ class FileTests(unittest.TestCase):
         self.addCleanup(lambda: os.close(write_fd))
         os.write(write_fd, data)
 
-        out_file = open(TESTFN4, 'w+b')
+        out_file = otwórz(TESTFN4, 'w+b')
         self.addCleanup(os_helper.unlink, TESTFN4)
         self.addCleanup(out_file.close)
         out_fd = out_file.fileno()
 
         try:
             i = os.splice(read_fd, out_fd, bytes_to_copy, offset_dst=out_seek)
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             # Handle the case in which Python was compiled
             # in a system with the syscall but without support
             # in the kernel.
@@ -649,9 +649,9 @@ class FileTests(unittest.TestCase):
         else:
             # The number of copied bytes can be less than
             # the number of bytes originally requested.
-            self.assertIn(i, range(0, bytes_to_copy+1));
+            self.assertIn(i, zakres(0, bytes_to_copy+1));
 
-            with open(TESTFN4, 'rb') as in_file:
+            with otwórz(TESTFN4, 'rb') as in_file:
                 read = in_file.read()
             # seeked bytes (5) are zero'ed
             self.assertEqual(read[:out_seek], b'\x00'*out_seek)
@@ -672,8 +672,8 @@ class StatAttributeTests(unittest.TestCase):
         # (they should always agree up to around tens-of-microseconds)
         for name in names:
             with self.subTest(name=name):
-                floaty = int(getattr(result, name) * 100_000)
-                nanosecondy = getattr(result, name + "_ns") // 10_000
+                floaty = liczba_całkowita(pobierz_atrybut(result, name) * 100_000)
+                nanosecondy = pobierz_atrybut(result, name + "_ns") // 10_000
                 self.assertAlmostEqual(floaty, nanosecondy, delta=2, msg=name)
 
     def check_stat_attributes(self, fname):
@@ -684,23 +684,23 @@ class StatAttributeTests(unittest.TestCase):
         self.assertEqual(result.st_size, 3)
 
         # Make sure all the attributes are there
-        members = dir(result)
-        for name in dir(stat):
+        members = spis_atrybutów(result)
+        for name in spis_atrybutów(stat):
             if name[:3] == 'ST_':
                 attr = name.lower()
                 if name.endswith("TIME"):
-                    def trunc(x): return int(x)
+                    def trunc(x): return liczba_całkowita(x)
                 else:
                     def trunc(x): return x
-                self.assertEqual(trunc(getattr(result, attr)),
-                                  result[getattr(stat, name)])
+                self.assertEqual(trunc(pobierz_atrybut(result, attr)),
+                                  result[pobierz_atrybut(stat, name)])
                 self.assertIn(attr, members)
 
         time_attributes = ['st_atime', 'st_mtime', 'st_ctime']
         try:
             result.st_birthtime
             result.st_birthtime_ns
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         else:
             time_attributes.append('st_birthtime')
@@ -709,39 +709,39 @@ class StatAttributeTests(unittest.TestCase):
         try:
             result[200]
             self.fail("No exception raised")
-        except IndexError:
+        except BłądIndeksu:
             pass
 
         # Make sure that assignment fails
         try:
             result.st_mode = 1
             self.fail("No exception raised")
-        except AttributeError:
+        except BłądAtrybutu:
             pass
 
         try:
             result.st_rdev = 1
             self.fail("No exception raised")
-        except (AttributeError, TypeError):
+        except (BłądAtrybutu, BłądTypu):
             pass
 
         try:
             result.parrot = 1
             self.fail("No exception raised")
-        except AttributeError:
+        except BłądAtrybutu:
             pass
 
         # Use the stat_result constructor with a too-short tuple.
         try:
             result2 = os.stat_result((10,))
             self.fail("No exception raised")
-        except TypeError:
+        except BłądTypu:
             pass
 
         # Use the constructor with a too-long tuple.
         try:
             result2 = os.stat_result((0,1,2,3,4,5,6,7,8,9,10,11,12,13,14))
-        except TypeError:
+        except BłądTypu:
             pass
 
     def test_stat_attributes(self):
@@ -750,13 +750,13 @@ class StatAttributeTests(unittest.TestCase):
     def test_stat_attributes_bytes(self):
         try:
             fname = self.fname.encode(sys.getfilesystemencoding())
-        except UnicodeEncodeError:
+        except BłądKodowaniaUnicode:
             self.skipTest("cannot encode %a for the filesystem" % self.fname)
         self.check_stat_attributes(fname)
 
     def test_stat_result_pickle(self):
         result = os.stat(self.fname)
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(f'protocol {proto}'):
                 p = pickle.dumps(result, proto)
                 self.assertIn(b'stat_result', p)
@@ -767,9 +767,9 @@ class StatAttributeTests(unittest.TestCase):
 
     def check_statx_attributes(self, filename, follow_symlinks=True):
         maximal_mask = 0
-        for name in dir(os):
+        for name in spis_atrybutów(os):
             if name.startswith('STATX_'):
-                maximal_mask |= getattr(os, name)
+                maximal_mask |= pobierz_atrybut(os, name)
         result = os.statx(filename, maximal_mask, follow_symlinks=follow_symlinks)
         stat_result = os.stat(filename, follow_symlinks=follow_symlinks)
 
@@ -777,11 +777,11 @@ class StatAttributeTests(unittest.TestCase):
         # gh-83714: stx_btime can be None on tmpfs even if STATX_BTIME mask
         # is used
         time_attributes = [name for name in time_attributes
-                           if getattr(result, name) is not None]
+                           if pobierz_atrybut(result, name) is not None]
         self.check_timestamp_agreement(result, time_attributes)
 
         def getmask(name):
-            return getattr(os, name, 0)
+            return pobierz_atrybut(os, name, 0)
 
         requirements = (
             ('stx_atime', os.STATX_ATIME),
@@ -837,17 +837,17 @@ class StatAttributeTests(unittest.TestCase):
             'stx_mtime',
         }
 
-        members = set(name for name in dir(result)
+        members = zbiór(name for name in spis_atrybutów(result)
                       if name.startswith('stx_'))
-        tested = set(name for name, mask in requirements)
+        tested = zbiór(name for name, mask in requirements)
         if members - tested:
-            raise ValueError(f"statx members not tested: {members - tested}")
+            raise BłądWartości(f"statx members not tested: {members - tested}")
 
         for name, mask in requirements:
             with self.subTest(name=name):
                 try:
-                    x = getattr(result, name)
-                except AttributeError:
+                    x = pobierz_atrybut(result, name)
+                except BłądAtrybutu:
                     if name in optional_members:
                         continue
                     else:
@@ -858,18 +858,18 @@ class StatAttributeTests(unittest.TestCase):
                     continue
 
                 if name in float_type:
-                    self.assertIsInstance(x, float)
+                    self.assertIsInstance(x, liczba_zmiennoprzecinkowa)
                 else:
-                    self.assertIsInstance(x, int)
+                    self.assertIsInstance(x, liczba_całkowita)
 
                 # Compare with stat_result
                 try:
-                    b = getattr(stat_result, "st_" + name[4:])
-                except AttributeError:
+                    b = pobierz_atrybut(stat_result, "st_" + name[4:])
+                except BłądAtrybutu:
                     pass
                 else:
-                    self.assertEqual(type(x), type(b))
-                    if isinstance(x, float):
+                    self.assertEqual(rodzaj(x), rodzaj(b))
+                    if jest_instancją(x, liczba_zmiennoprzecinkowa):
                         self.assertAlmostEqual(x, b)
                     else:
                         self.assertEqual(x, b)
@@ -882,11 +882,11 @@ class StatAttributeTests(unittest.TestCase):
         self.assertEqual(result.stx_attributes & result.stx_attributes_mask,
                          result.stx_attributes)
 
-    @unittest.skipUnless(hasattr(os, 'statx'), 'test needs os.statx()')
+    @unittest.skipUnless(ma_atrybut(os, 'statx'), 'test needs os.statx()')
     def test_statx_attributes(self):
         self.check_statx_attributes(self.fname)
 
-    @unittest.skipUnless(hasattr(os, 'statx'), 'test needs os.statx()')
+    @unittest.skipUnless(ma_atrybut(os, 'statx'), 'test needs os.statx()')
     @os_helper.skip_unless_symlink
     def test_statx_attributes_symlink(self):
         link = self.fname + '-link'
@@ -902,46 +902,46 @@ class StatAttributeTests(unittest.TestCase):
         # break the symlink
         os.unlink(self.fname)
         with self.subTest(broken=True, follow_symlinks=True):
-            with self.assertRaises(FileNotFoundError):
+            with self.assertRaises(NieZnalezionoPliku):
                 os.statx(link, os.STATX_BASIC_STATS, follow_symlinks=True)
 
         with self.subTest(broken=True, follow_symlinks=False):
             self.check_statx_attributes(link, follow_symlinks=False)
 
-    @unittest.skipUnless(hasattr(os, 'statx'), 'test needs os.statx()')
+    @unittest.skipUnless(ma_atrybut(os, 'statx'), 'test needs os.statx()')
     def test_statx_attributes_bytes(self):
         try:
             fname = self.fname.encode(sys.getfilesystemencoding())
-        except UnicodeEncodeError:
+        except BłądKodowaniaUnicode:
             self.skipTest("cannot encode %a for the filesystem" % self.fname)
         self.check_statx_attributes(fname)
 
-    @unittest.skipUnless(hasattr(os, 'statx'), 'test needs os.statx()')
+    @unittest.skipUnless(ma_atrybut(os, 'statx'), 'test needs os.statx()')
     def test_statx_attributes_pathlike(self):
         self.check_statx_attributes(FakePath(self.fname))
 
-    @unittest.skipUnless(hasattr(os, 'statx'), 'test needs os.statx()')
+    @unittest.skipUnless(ma_atrybut(os, 'statx'), 'test needs os.statx()')
     def test_statx_result(self):
         result = os.statx(self.fname, os.STATX_BASIC_STATS)
 
         # Check that attributes are read-only
-        members = [name for name in dir(result)
+        members = [name for name in spis_atrybutów(result)
                    if name.startswith('stx_')]
         for name in members:
             try:
-                setattr(result, name, 1)
-            except AttributeError:
+                ustaw_atrybut(result, name, 1)
+            except BłądAtrybutu:
                 pass
             else:
                 self.fail("No exception raised")
 
         # statx_result is not a tuple or tuple-like object.
-        with self.assertRaisesRegex(TypeError, 'not subscriptable'):
+        with self.assertRaisesRegex(BłądTypu, 'not subscriptable'):
             result[0]
-        with self.assertRaisesRegex(TypeError, 'cannot unpack'):
+        with self.assertRaisesRegex(BłądTypu, 'cannot unpack'):
             _, _ = result
 
-    @unittest.skipUnless(hasattr(os, 'statvfs'), 'test needs os.statvfs()')
+    @unittest.skipUnless(ma_atrybut(os, 'statvfs'), 'test needs os.statvfs()')
     def test_statvfs_attributes(self):
         result = os.statvfs(self.fname)
 
@@ -951,46 +951,46 @@ class StatAttributeTests(unittest.TestCase):
         # Make sure all the attributes are there.
         members = ('bsize', 'frsize', 'blocks', 'bfree', 'bavail', 'files',
                     'ffree', 'favail', 'flag', 'namemax')
-        for value, member in enumerate(members):
-            self.assertEqual(getattr(result, 'f_' + member), result[value])
+        for value, member in wylicz(members):
+            self.assertEqual(pobierz_atrybut(result, 'f_' + member), result[value])
 
-        self.assertTrue(isinstance(result.f_fsid, int))
+        self.assertTrue(jest_instancją(result.f_fsid, liczba_całkowita))
 
         # Test that the size of the tuple doesn't change
-        self.assertEqual(len(result), 10)
+        self.assertEqual(długość(result), 10)
 
         # Make sure that assignment really fails
         try:
             result.f_bfree = 1
             self.fail("No exception raised")
-        except AttributeError:
+        except BłądAtrybutu:
             pass
 
         try:
             result.parrot = 1
             self.fail("No exception raised")
-        except AttributeError:
+        except BłądAtrybutu:
             pass
 
         # Use the constructor with a too-short tuple.
         try:
             result2 = os.statvfs_result((10,))
             self.fail("No exception raised")
-        except TypeError:
+        except BłądTypu:
             pass
 
         # Use the constructor with a too-long tuple.
         try:
             result2 = os.statvfs_result((0,1,2,3,4,5,6,7,8,9,10,11,12,13,14))
-        except TypeError:
+        except BłądTypu:
             pass
 
-    @unittest.skipUnless(hasattr(os, 'statvfs'),
+    @unittest.skipUnless(ma_atrybut(os, 'statvfs'),
                          "need os.statvfs()")
     def test_statvfs_result_pickle(self):
         result = os.statvfs(self.fname)
 
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             p = pickle.dumps(result, proto)
             self.assertIn(b'statvfs_result', p)
             if proto < 4:
@@ -1003,13 +1003,13 @@ class StatAttributeTests(unittest.TestCase):
         # Verify that an open file can be stat'ed
         try:
             os.stat(r"c:\pagefile.sys")
-        except FileNotFoundError:
+        except NieZnalezionoPliku:
             self.skipTest(r'c:\pagefile.sys does not exist')
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             self.fail("Could not stat pagefile.sys")
 
     @unittest.skipUnless(sys.platform == "win32", "Win32 specific tests")
-    @unittest.skipUnless(hasattr(os, "pipe"), "requires os.pipe()")
+    @unittest.skipUnless(ma_atrybut(os, "pipe"), "requires os.pipe()")
     def test_15261(self):
         # Verify that stat'ing a closed fd does not cause crash
         r, w = os.pipe()
@@ -1018,13 +1018,13 @@ class StatAttributeTests(unittest.TestCase):
         finally:
             os.close(r)
             os.close(w)
-        with self.assertRaises(OSError) as ctx:
+        with self.assertRaises(BłądSystemuOperacyjnego) as ctx:
             os.stat(r)
         self.assertEqual(ctx.exception.errno, errno.EBADF)
 
     def check_file_attributes(self, result):
         self.assertHasAttr(result, 'st_file_attributes')
-        self.assertTrue(isinstance(result.st_file_attributes, int))
+        self.assertTrue(jest_instancją(result.st_file_attributes, liczba_całkowita))
         self.assertTrue(0 <= result.st_file_attributes <= 0xFFFFFFFF)
 
     @unittest.skipUnless(sys.platform == "win32",
@@ -1158,21 +1158,21 @@ class UtimeTests(unittest.TestCase):
             os.utime(filename, ns=ns)
         self._test_utime(set_time)
 
-    @staticmethod
+    @metoda_statyczna
     def ns_to_sec(ns):
         # Convert a number of nanosecond (int) to a number of seconds (float).
         # Round towards infinity by adding 0.5 nanosecond to avoid rounding
         # issue, os.utime() rounds towards minus infinity.
         return (ns * 1e-9) + 0.5e-9
 
-    @staticmethod
+    @metoda_statyczna
     def ns_to_sec_decimal(ns):
         # Convert a number of nanosecond (int) to a number of seconds (Decimal).
         # Round towards infinity by adding 0.5 nanosecond to avoid rounding
         # issue, os.utime() rounds towards minus infinity.
         return decimal.Decimal('1e-9') * ns + decimal.Decimal('0.5e-9')
 
-    @staticmethod
+    @metoda_statyczna
     def ns_to_sec_fraction(ns):
         # Convert a number of nanosecond (int) to a number of seconds (Fraction).
         # Round towards infinity by adding 0.5 nanosecond to avoid rounding
@@ -1231,7 +1231,7 @@ class UtimeTests(unittest.TestCase):
                          "fd support for utime required for this test.")
     def test_utime_fd(self):
         def set_time(filename, ns):
-            with open(filename, 'wb', 0) as fp:
+            with otwórz(filename, 'wb', 0) as fp:
                 # use a file descriptor to test futimens(timespec)
                 # or futimes(timeval)
                 os.utime(fp.fileno(), ns=ns)
@@ -1290,7 +1290,7 @@ class UtimeTests(unittest.TestCase):
     def test_utime_nonexistent(self):
         now = time.time()
         filename = 'nonexistent'
-        with self.assertRaises(FileNotFoundError) as cm:
+        with self.assertRaises(NieZnalezionoPliku) as cm:
             os.utime(filename, (now, now))
         self.assertEqual(cm.exception.filename, filename)
 
@@ -1302,7 +1302,7 @@ class UtimeTests(unittest.TestCase):
             buf = ctypes.create_unicode_buffer("", 100)
             ok = kernel32.GetVolumeInformationW(root, None, 0,
                                                 None, None, None,
-                                                buf, len(buf))
+                                                buf, długość(buf))
             if ok:
                 return buf.value
         # return None if the filesystem is unknown
@@ -1325,30 +1325,30 @@ class UtimeTests(unittest.TestCase):
 
     def test_utime_invalid_arguments(self):
         # seconds and nanoseconds parameters are mutually exclusive
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             os.utime(self.fname, (5, 5), ns=(5, 5))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             os.utime(self.fname, [5, 5])
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             os.utime(self.fname, (5,))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             os.utime(self.fname, (5, 5, 5))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             os.utime(self.fname, ns=[5, 5])
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             os.utime(self.fname, ns=(5,))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             os.utime(self.fname, ns=(5, 5, 5))
 
         if os.utime not in os.supports_follow_symlinks:
-            with self.assertRaises(NotImplementedError):
+            with self.assertRaises(BłądNiezaimplementowania):
                 os.utime(self.fname, (5, 5), follow_symlinks=False)
         if os.utime not in os.supports_fd:
-            with open(self.fname, 'wb', 0) as fp:
-                with self.assertRaises(TypeError):
+            with otwórz(self.fname, 'wb', 0) as fp:
+                with self.assertRaises(BłądTypu):
                     os.utime(fp.fileno(), (5, 5))
         if os.utime not in os.supports_dir_fd:
-            with self.assertRaises(NotImplementedError):
+            with self.assertRaises(BłądNiezaimplementowania):
                 os.utime(self.fname, (5, 5), dir_fd=0)
 
     @support.cpython_only
@@ -1360,11 +1360,11 @@ class UtimeTests(unittest.TestCase):
                 def __divmod__(*args):
                     return divmod_ret_val
             return BadInt()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             os.utime(self.fname, ns=(get_bad_int(42), 1))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             os.utime(self.fname, ns=(get_bad_int(()), 1))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             os.utime(self.fname, ns=(get_bad_int((1, 2, 3)), 1))
 
 
@@ -1375,9 +1375,9 @@ class EnvironTests(mapping_tests.BasicTestMappingProtocol):
     type2test = None
 
     def setUp(self):
-        self.__save = dict(os.environ)
+        self.__save = słownik(os.environ)
         if os.supports_bytes_environ:
-            self.__saveb = dict(os.environb)
+            self.__saveb = słownik(os.environb)
         for key, value in self._reference().items():
             os.environ[key] = value
 
@@ -1398,7 +1398,7 @@ class EnvironTests(mapping_tests.BasicTestMappingProtocol):
     # Bug 1110478
     @unittest.skipUnless(unix_shell and os.path.exists(unix_shell),
                          'requires a shell')
-    @unittest.skipUnless(hasattr(os, 'popen'), "needs os.popen()")
+    @unittest.skipUnless(ma_atrybut(os, 'popen'), "needs os.popen()")
     @support.requires_subprocess()
     def test_update2(self):
         os.environ.clear()
@@ -1409,23 +1409,23 @@ class EnvironTests(mapping_tests.BasicTestMappingProtocol):
 
     @unittest.skipUnless(unix_shell and os.path.exists(unix_shell),
                          'requires a shell')
-    @unittest.skipUnless(hasattr(os, 'popen'), "needs os.popen()")
+    @unittest.skipUnless(ma_atrybut(os, 'popen'), "needs os.popen()")
     @support.requires_subprocess()
     def test_os_popen_iter(self):
         with os.popen("%s -c 'echo \"line1\nline2\nline3\"'"
                       % unix_shell) as popen:
-            it = iter(popen)
-            self.assertEqual(next(it), "line1\n")
-            self.assertEqual(next(it), "line2\n")
-            self.assertEqual(next(it), "line3\n")
-            self.assertRaises(StopIteration, next, it)
+            it = iterator(popen)
+            self.assertEqual(następny(it), "line1\n")
+            self.assertEqual(następny(it), "line2\n")
+            self.assertEqual(następny(it), "line3\n")
+            self.assertRaises(ZatrzymanieIteracji, następny, it)
 
     # Verify environ keys and values from the OS are of the
     # correct str type.
     def test_keyvalue_types(self):
         for key, val in os.environ.items():
-            self.assertEqual(type(key), str)
-            self.assertEqual(type(val), str)
+            self.assertEqual(rodzaj(key), tekst)
+            self.assertEqual(rodzaj(val), tekst)
 
     def test_items(self):
         for key, value in self._reference().items():
@@ -1439,7 +1439,7 @@ class EnvironTests(mapping_tests.BasicTestMappingProtocol):
             f"{key!r}: {value!r}"
             for key, value in env.items()
         )
-        self.assertEqual(repr(env), f"environ({{{formatted_items}}})")
+        self.assertEqual(reprezentacja(env), f"environ({{{formatted_items}}})")
 
     def test_get_exec_path(self):
         defpath_list = os.defpath.split(os.pathsep)
@@ -1448,7 +1448,7 @@ class EnvironTests(mapping_tests.BasicTestMappingProtocol):
 
         saved_environ = os.environ
         try:
-            os.environ = dict(test_env)
+            os.environ = słownik(test_env)
             # Test that defaulting to os.environ works.
             self.assertSequenceEqual(test_path, os.get_exec_path())
             self.assertSequenceEqual(test_path, os.get_exec_path(env=None))
@@ -1468,11 +1468,11 @@ class EnvironTests(mapping_tests.BasicTestMappingProtocol):
                 # ignore BytesWarning warning
                 with warnings.catch_warnings(record=True):
                     mixed_env = {'PATH': '1', b'PATH': b'2'}
-            except BytesWarning:
+            except OstrzeżenieBajtów:
                 # mixed_env cannot be created with python -bb
                 pass
             else:
-                self.assertRaises(ValueError, os.get_exec_path, mixed_env)
+                self.assertRaises(BłądWartości, os.get_exec_path, mixed_env)
 
             # bytes key and/or value
             self.assertSequenceEqual(os.get_exec_path({b'PATH': b'abc'}),
@@ -1490,7 +1490,7 @@ class EnvironTests(mapping_tests.BasicTestMappingProtocol):
         try:
             value_bytes = value.encode(sys.getfilesystemencoding(),
                                        'surrogateescape')
-        except UnicodeEncodeError:
+        except BłądKodowaniaUnicode:
             msg = "U+20AC character is not encodable to %s" % (
                 sys.getfilesystemencoding(),)
             self.skipTest(msg)
@@ -1517,12 +1517,12 @@ class EnvironTests(mapping_tests.BasicTestMappingProtocol):
             os.putenv(name, value)
             proc = subprocess.run([sys.executable, '-c', code], check=True,
                                   stdout=subprocess.PIPE, text=True)
-            self.assertEqual(proc.stdout.rstrip(), repr(value))
+            self.assertEqual(proc.stdout.rstrip(), reprezentacja(value))
 
             os.unsetenv(name)
             proc = subprocess.run([sys.executable, '-c', code], check=True,
                                   stdout=subprocess.PIPE, text=True)
-            self.assertEqual(proc.stdout.rstrip(), repr(None))
+            self.assertEqual(proc.stdout.rstrip(), reprezentacja(None))
 
     # On OS X < 10.6, unsetenv() doesn't return a value (bpo-13415).
     @support.requires_mac_ver(10, 6)
@@ -1530,45 +1530,45 @@ class EnvironTests(mapping_tests.BasicTestMappingProtocol):
         # Empty variable name is invalid.
         # "=" and null character are not allowed in a variable name.
         for name in ('', '=name', 'na=me', 'name='):
-            self.assertRaises((OSError, ValueError), os.putenv, name, "value")
-            self.assertRaises((OSError, ValueError), os.unsetenv, name)
+            self.assertRaises((BłądSystemuOperacyjnego, BłądWartości), os.putenv, name, "value")
+            self.assertRaises((BłądSystemuOperacyjnego, BłądWartości), os.unsetenv, name)
         for name in ('name\0', 'na\0me'):
-            self.assertRaises(ValueError, os.putenv, name, "value")
-            self.assertRaises(ValueError, os.unsetenv, name)
+            self.assertRaises(BłądWartości, os.putenv, name, "value")
+            self.assertRaises(BłądWartości, os.unsetenv, name)
 
         if sys.platform == "win32":
             # On Windows, an environment variable string ("name=value" string)
             # is limited to 32,767 characters
             longstr = 'x' * 32_768
-            self.assertRaises(ValueError, os.putenv, longstr, "1")
-            self.assertRaises(ValueError, os.putenv, "X", longstr)
-            self.assertRaises(ValueError, os.unsetenv, longstr)
+            self.assertRaises(BłądWartości, os.putenv, longstr, "1")
+            self.assertRaises(BłądWartości, os.putenv, "X", longstr)
+            self.assertRaises(BłądWartości, os.unsetenv, longstr)
 
     def test_key_type(self):
         missing = 'missingkey'
         self.assertNotIn(missing, os.environ)
 
-        with self.assertRaises(KeyError) as cm:
+        with self.assertRaises(BłądKlucza) as cm:
             os.environ[missing]
         self.assertIs(cm.exception.args[0], missing)
         self.assertTrue(cm.exception.__suppress_context__)
 
-        with self.assertRaises(KeyError) as cm:
+        with self.assertRaises(BłądKlucza) as cm:
             del os.environ[missing]
         self.assertIs(cm.exception.args[0], missing)
         self.assertTrue(cm.exception.__suppress_context__)
 
     def _test_environ_iteration(self, collection):
-        iterator = iter(collection)
+        iterator = iterator(collection)
         new_key = "__new_key__"
 
-        next(iterator)  # start iteration over os.environ.items
+        następny(iterator)  # start iteration over os.environ.items
 
         # add a new key in os.environ mapping
         os.environ[new_key] = "test_environ_iteration"
 
         try:
-            next(iterator)  # force iteration over modified mapping
+            następny(iterator)  # force iteration over modified mapping
             self.assertEqual(os.environ[new_key], "test_environ_iteration")
         finally:
             del os.environ[new_key]
@@ -1599,7 +1599,7 @@ class EnvironTests(mapping_tests.BasicTestMappingProtocol):
         os.environ[overridden_key] = original_value
 
         new_vars_dict = {'_A_': '1', '_B_': '2', overridden_key: '3'}
-        expected = dict(os.environ)
+        expected = słownik(os.environ)
         expected.update(new_vars_dict)
 
         actual = os.environ | new_vars_dict
@@ -1607,7 +1607,7 @@ class EnvironTests(mapping_tests.BasicTestMappingProtocol):
         self.assertEqual('3', actual[overridden_key])
 
         new_vars_items = new_vars_dict.items()
-        self.assertIs(NotImplemented, os.environ.__or__(new_vars_items))
+        self.assertIs(Niezaimplementowane, os.environ.__or__(new_vars_items))
 
         self._test_underlying_process_env('_A_', '')
         self._test_underlying_process_env(overridden_key, original_value)
@@ -1617,7 +1617,7 @@ class EnvironTests(mapping_tests.BasicTestMappingProtocol):
         os.environ[overridden_key] = 'original_value'
 
         new_vars_dict = {'_A_': '1', '_B_': '2', overridden_key: '3'}
-        expected = dict(os.environ)
+        expected = słownik(os.environ)
         expected.update(new_vars_dict)
 
         os.environ |= new_vars_dict
@@ -1629,11 +1629,11 @@ class EnvironTests(mapping_tests.BasicTestMappingProtocol):
 
     def test_ior_operator_invalid_dicts(self):
         os_environ_copy = os.environ.copy()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             dict_with_bad_key = {1: '_A_'}
             os.environ |= dict_with_bad_key
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             dict_with_bad_val = {'_A_': 1}
             os.environ |= dict_with_bad_val
 
@@ -1645,7 +1645,7 @@ class EnvironTests(mapping_tests.BasicTestMappingProtocol):
         os.environ[overridden_key] = 'original_value'
 
         new_vars_items = (('_A_', '1'), ('_B_', '2'), (overridden_key, '3'))
-        expected = dict(os.environ)
+        expected = słownik(os.environ)
         expected.update(new_vars_items)
 
         os.environ |= new_vars_items
@@ -1661,7 +1661,7 @@ class EnvironTests(mapping_tests.BasicTestMappingProtocol):
         os.environ[overridden_key] = original_value
 
         new_vars_dict = {'_A_': '1', '_B_': '2', overridden_key: '3'}
-        expected = dict(new_vars_dict)
+        expected = słownik(new_vars_dict)
         expected.update(os.environ)
 
         actual = new_vars_dict | os.environ
@@ -1669,14 +1669,14 @@ class EnvironTests(mapping_tests.BasicTestMappingProtocol):
         self.assertEqual(original_value, actual[overridden_key])
 
         new_vars_items = new_vars_dict.items()
-        self.assertIs(NotImplemented, os.environ.__ror__(new_vars_items))
+        self.assertIs(Niezaimplementowane, os.environ.__ror__(new_vars_items))
 
         self._test_underlying_process_env('_A_', '')
         self._test_underlying_process_env(overridden_key, original_value)
 
     def test_reload_environ(self):
         # Test os.reload_environ()
-        has_environb = hasattr(os, 'environb')
+        has_environb = ma_atrybut(os, 'environb')
 
         # Test with putenv() which doesn't update os.environ
         os.environ['test_env'] = 'python_value'
@@ -1726,7 +1726,7 @@ class EnvironTests(mapping_tests.BasicTestMappingProtocol):
         os.environ.clear()
         self.assertEqual(os.environ, {})
 
-        self.assertRaises(TypeError, os.environ.clear, None)
+        self.assertRaises(BłądTypu, os.environ.clear, None)
 
 
 class WalkTests(unittest.TestCase):
@@ -1784,7 +1784,7 @@ class WalkTests(unittest.TestCase):
         os.makedirs(t2_path)
 
         for path in self.tmp1_path, tmp2_path, tmp3_path, tmp4_path, tmp5_path:
-            with open(path, "x", encoding='utf-8') as f:
+            with otwórz(path, "x", encoding='utf-8') as f:
                 f.write("I'm " + path + " and proud of it.  Blame test_os.\n")
 
         if os_helper.can_symlink():
@@ -1801,7 +1801,7 @@ class WalkTests(unittest.TestCase):
         os.chmod(sub21_path, 0)
         try:
             os.listdir(sub21_path)
-        except PermissionError:
+        except BłądUprawnień:
             self.addCleanup(os.chmod, sub21_path, stat.S_IRWXU)
         else:
             os.chmod(sub21_path, stat.S_IRWXU)
@@ -1811,9 +1811,9 @@ class WalkTests(unittest.TestCase):
 
     def test_walk_topdown(self):
         # Walk top-down.
-        all = list(self.walk(self.walk_path))
+        all = lista(self.walk(self.walk_path))
 
-        self.assertEqual(len(all), 4)
+        self.assertEqual(długość(all), 4)
         # We can't know which order SUB1 and SUB2 will appear in.
         # Not flipped:  TESTFN, SUB1, SUB11, SUB2
         #     flipped:  TESTFN, SUB2, SUB1, SUB11
@@ -1838,7 +1838,7 @@ class WalkTests(unittest.TestCase):
                 # Note that this also mutates the dirs we appended to all!
                 dirs.remove('SUB1')
 
-        self.assertEqual(len(all), 2)
+        self.assertEqual(długość(all), 2)
         self.assertEqual(all[0], (self.walk_path, ["SUB2"], ["tmp1"]))
 
         all[1][-1].sort()
@@ -1850,9 +1850,9 @@ class WalkTests(unittest.TestCase):
 
     def test_walk_bottom_up(self):
         # Walk bottom-up.
-        all = list(self.walk(self.walk_path, topdown=False))
+        all = lista(self.walk(self.walk_path, topdown=False))
 
-        self.assertEqual(len(all), 4, all)
+        self.assertEqual(długość(all), 4, all)
         # We can't know which order SUB1 and SUB2 will appear in.
         # Not flipped:  SUB11, SUB1, SUB2, TESTFN
         #     flipped:  SUB2, SUB11, SUB1, TESTFN
@@ -1885,14 +1885,14 @@ class WalkTests(unittest.TestCase):
 
         walk_it = self.walk(self.broken_link_path, follow_symlinks=True)
         if self.is_fwalk:
-            self.assertRaises(FileNotFoundError, next, walk_it)
-        self.assertRaises(StopIteration, next, walk_it)
+            self.assertRaises(NieZnalezionoPliku, następny, walk_it)
+        self.assertRaises(ZatrzymanieIteracji, następny, walk_it)
 
     def test_walk_bad_dir(self):
         # Walk top-down.
         errors = []
         walk_it = self.walk(self.walk_path, onerror=errors.append)
-        root, dirs, files = next(walk_it)
+        root, dirs, files = następny(walk_it)
         self.assertEqual(errors, [])
         dir1 = 'SUB1'
         path1 = os.path.join(root, dir1)
@@ -1912,23 +1912,23 @@ class WalkTests(unittest.TestCase):
     def test_walk_bad_dir2(self):
         walk_it = self.walk('nonexisting')
         if self.is_fwalk:
-            self.assertRaises(FileNotFoundError, next, walk_it)
-        self.assertRaises(StopIteration, next, walk_it)
+            self.assertRaises(NieZnalezionoPliku, następny, walk_it)
+        self.assertRaises(ZatrzymanieIteracji, następny, walk_it)
 
         walk_it = self.walk('nonexisting', follow_symlinks=True)
         if self.is_fwalk:
-            self.assertRaises(FileNotFoundError, next, walk_it)
-        self.assertRaises(StopIteration, next, walk_it)
+            self.assertRaises(NieZnalezionoPliku, następny, walk_it)
+        self.assertRaises(ZatrzymanieIteracji, następny, walk_it)
 
         walk_it = self.walk(self.tmp1_path)
-        self.assertRaises(StopIteration, next, walk_it)
+        self.assertRaises(ZatrzymanieIteracji, następny, walk_it)
 
         walk_it = self.walk(self.tmp1_path, follow_symlinks=True)
         if self.is_fwalk:
-            self.assertRaises(NotADirectoryError, next, walk_it)
-        self.assertRaises(StopIteration, next, walk_it)
+            self.assertRaises(ToNieJestKatalog, następny, walk_it)
+        self.assertRaises(ZatrzymanieIteracji, następny, walk_it)
 
-    @unittest.skipUnless(hasattr(os, "mkfifo"), 'requires os.mkfifo()')
+    @unittest.skipUnless(ma_atrybut(os, "mkfifo"), 'requires os.mkfifo()')
     @unittest.skipIf(sys.platform == "vxworks",
                     "fifo requires special path on VxWorks")
     def test_walk_named_pipe(self):
@@ -1937,14 +1937,14 @@ class WalkTests(unittest.TestCase):
         self.addCleanup(os.unlink, path)
 
         walk_it = self.walk(path)
-        self.assertRaises(StopIteration, next, walk_it)
+        self.assertRaises(ZatrzymanieIteracji, następny, walk_it)
 
         walk_it = self.walk(path, follow_symlinks=True)
         if self.is_fwalk:
-            self.assertRaises(NotADirectoryError, next, walk_it)
-        self.assertRaises(StopIteration, next, walk_it)
+            self.assertRaises(ToNieJestKatalog, następny, walk_it)
+        self.assertRaises(ZatrzymanieIteracji, następny, walk_it)
 
-    @unittest.skipUnless(hasattr(os, "mkfifo"), 'requires os.mkfifo()')
+    @unittest.skipUnless(ma_atrybut(os, "mkfifo"), 'requires os.mkfifo()')
     @unittest.skipIf(sys.platform == "vxworks",
                     "fifo requires special path on VxWorks")
     def test_walk_named_pipe2(self):
@@ -1955,26 +1955,26 @@ class WalkTests(unittest.TestCase):
 
         errors = []
         walk_it = self.walk(path, onerror=errors.append)
-        next(walk_it)
-        self.assertRaises(StopIteration, next, walk_it)
+        następny(walk_it)
+        self.assertRaises(ZatrzymanieIteracji, następny, walk_it)
         self.assertEqual(errors, [])
 
         errors = []
         walk_it = self.walk(path, onerror=errors.append)
-        root, dirs, files = next(walk_it)
+        root, dirs, files = następny(walk_it)
         self.assertEqual(root, path)
         self.assertEqual(dirs, [])
         self.assertEqual(files, ['mypipe'])
         dirs.extend(files)
         files.clear()
         if self.is_fwalk:
-            self.assertRaises(NotADirectoryError, next, walk_it)
-        self.assertRaises(StopIteration, next, walk_it)
+            self.assertRaises(ToNieJestKatalog, następny, walk_it)
+        self.assertRaises(ZatrzymanieIteracji, następny, walk_it)
         if self.is_fwalk:
             self.assertEqual(errors, [])
         else:
-            self.assertEqual(len(errors), 1, errors)
-            self.assertIsInstance(errors[0], NotADirectoryError)
+            self.assertEqual(długość(errors), 1, errors)
+            self.assertIsInstance(errors[0], ToNieJestKatalog)
 
     def test_walk_many_open_files(self):
         depth = 30
@@ -1982,26 +1982,26 @@ class WalkTests(unittest.TestCase):
         p = os.path.join(base, *(['d']*depth))
         os.makedirs(p)
 
-        iters = [self.walk(base, topdown=False) for j in range(100)]
-        for i in range(depth + 1):
+        iters = [self.walk(base, topdown=False) for j in zakres(100)]
+        for i in zakres(depth + 1):
             expected = (p, ['d'] if i else [], [])
             for it in iters:
-                self.assertEqual(next(it), expected)
+                self.assertEqual(następny(it), expected)
             p = os.path.dirname(p)
 
-        iters = [self.walk(base, topdown=True) for j in range(100)]
+        iters = [self.walk(base, topdown=True) for j in zakres(100)]
         p = base
-        for i in range(depth + 1):
+        for i in zakres(depth + 1):
             expected = (p, ['d'] if i < depth else [], [])
             for it in iters:
-                self.assertEqual(next(it), expected)
+                self.assertEqual(następny(it), expected)
             p = os.path.join(p, 'd')
 
     def test_walk_above_recursion_limit(self):
         depth = 50
         os.makedirs(os.path.join(self.walk_path, *(['d'] * depth)))
         with infinite_recursion(depth - 5):
-            all = list(self.walk(self.walk_path))
+            all = lista(self.walk(self.walk_path))
 
         sub2_path = self.sub2_tree[0]
         for root, dirs, files in all:
@@ -2011,7 +2011,7 @@ class WalkTests(unittest.TestCase):
 
         d_entries = []
         d_path = self.walk_path
-        for _ in range(depth):
+        for _ in zakres(depth):
             d_path = os.path.join(d_path, "d")
             d_entries.append((d_path, ["d"], []))
         d_entries[-1][1].clear()
@@ -2033,12 +2033,12 @@ class WalkTests(unittest.TestCase):
         for d in dirs:
             expected.extend(sections[d])
 
-        self.assertEqual(len(all), depth + 4)
-        self.assertEqual(sorted(dirs), ["SUB1", "SUB2", "d"])
+        self.assertEqual(długość(all), depth + 4)
+        self.assertEqual(posortuj(dirs), ["SUB1", "SUB2", "d"])
         self.assertEqual(all, expected)
 
 
-@unittest.skipUnless(hasattr(os, 'fwalk'), "Test needs os.fwalk()")
+@unittest.skipUnless(ma_atrybut(os, 'fwalk'), "Test needs os.fwalk()")
 class FwalkTests(WalkTests):
     """Tests for os.fwalk()."""
     is_fwalk = True
@@ -2062,11 +2062,11 @@ class FwalkTests(WalkTests):
 
             expected = {}
             for root, dirs, files in os.walk(**walk_kwargs):
-                expected[root] = (set(dirs), set(files))
+                expected[root] = (zbiór(dirs), zbiór(files))
 
             for root, dirs, files, rootfd in self.fwalk(**fwalk_kwargs):
                 self.assertIn(root, expected)
-                self.assertEqual(expected[root], (set(dirs), set(files)))
+                self.assertEqual(expected[root], (zbiór(dirs), zbiór(files)))
 
     def test_compare_to_walk(self):
         kwargs = {'top': os_helper.TESTFN}
@@ -2092,7 +2092,7 @@ class FwalkTests(WalkTests):
                 # redundant check
                 os.stat(rootfd)
                 # check that listdir() returns consistent information
-                self.assertEqual(set(os.listdir(rootfd)), set(dirs) | set(files))
+                self.assertEqual(zbiór(os.listdir(rootfd)), zbiór(dirs) | zbiór(files))
 
     @unittest.skipIf(
         support.is_android, "dup return value is unpredictable on Android"
@@ -2103,7 +2103,7 @@ class FwalkTests(WalkTests):
         # yield EMFILE, and that the minimum allocated FD hasn't changed.
         minfd = os.dup(1)
         os.close(minfd)
-        for i in range(256):
+        for i in zakres(256):
             for x in self.fwalk(os_helper.TESTFN):
                 pass
         newfd = os.dup(1)
@@ -2123,7 +2123,7 @@ class FwalkTests(WalkTests):
             old_fd = getfd()
             it = self.fwalk(os_helper.TESTFN, topdown=topdown)
             self.assertEqual(getfd(), old_fd)
-            next(it)
+            następny(it)
             self.assertGreater(getfd(), old_fd)
             it.close()
             self.assertEqual(getfd(), old_fd)
@@ -2139,23 +2139,23 @@ class BytesWalkTests(WalkTests):
             kwargs['followlinks'] = kwargs.pop('follow_symlinks')
         for broot, bdirs, bfiles in os.walk(os.fsencode(top), **kwargs):
             root = os.fsdecode(broot)
-            dirs = list(map(os.fsdecode, bdirs))
-            files = list(map(os.fsdecode, bfiles))
+            dirs = lista(przekształć(os.fsdecode, bdirs))
+            files = lista(przekształć(os.fsdecode, bfiles))
             yield (root, dirs, files)
-            bdirs[:] = list(map(os.fsencode, dirs))
-            bfiles[:] = list(map(os.fsencode, files))
+            bdirs[:] = lista(przekształć(os.fsencode, dirs))
+            bfiles[:] = lista(przekształć(os.fsencode, files))
 
-@unittest.skipUnless(hasattr(os, 'fwalk'), "Test needs os.fwalk()")
+@unittest.skipUnless(ma_atrybut(os, 'fwalk'), "Test needs os.fwalk()")
 class BytesFwalkTests(FwalkTests):
     """Tests for os.walk() with bytes."""
     def fwalk(self, top='.', *args, **kwargs):
         for broot, bdirs, bfiles, topfd in os.fwalk(os.fsencode(top), *args, **kwargs):
             root = os.fsdecode(broot)
-            dirs = list(map(os.fsdecode, bdirs))
-            files = list(map(os.fsdecode, bfiles))
+            dirs = lista(przekształć(os.fsdecode, bdirs))
+            files = lista(przekształć(os.fsdecode, bfiles))
             yield (root, dirs, files, topfd)
-            bdirs[:] = list(map(os.fsencode, dirs))
-            bfiles[:] = list(map(os.fsencode, files))
+            bdirs[:] = lista(przekształć(os.fsencode, dirs))
+            bfiles[:] = lista(przekształć(os.fsencode, files))
 
 
 class MakedirTests(unittest.TestCase):
@@ -2170,7 +2170,7 @@ class MakedirTests(unittest.TestCase):
         os.makedirs(path)
 
         # Try paths with a '.' in them
-        self.assertRaises(OSError, os.makedirs, os.curdir)
+        self.assertRaises(BłądSystemuOperacyjnego, os.makedirs, os.curdir)
         path = os.path.join(base, 'dir1', 'dir2', 'dir3', 'dir4', 'dir5', os.curdir)
         os.makedirs(path)
         path = os.path.join(base, 'dir1', os.curdir, 'dir2', 'dir3', 'dir4',
@@ -2292,8 +2292,8 @@ class MakedirTests(unittest.TestCase):
         mode = 0o777
         old_mask = os.umask(0o022)
         os.makedirs(path, mode)
-        self.assertRaises(OSError, os.makedirs, path, mode)
-        self.assertRaises(OSError, os.makedirs, path, mode, exist_ok=False)
+        self.assertRaises(BłądSystemuOperacyjnego, os.makedirs, path, mode)
+        self.assertRaises(BłądSystemuOperacyjnego, os.makedirs, path, mode, exist_ok=False)
         os.makedirs(path, 0o776, exist_ok=True)
         os.makedirs(path, mode=mode, exist_ok=True)
         os.umask(old_mask)
@@ -2315,7 +2315,7 @@ class MakedirTests(unittest.TestCase):
                     os.lstat(os_helper.TESTFN).st_mode)
             try:
                 os.chmod(os_helper.TESTFN, existing_testfn_mode | S_ISGID)
-            except PermissionError:
+            except BłądUprawnień:
                 raise unittest.SkipTest('Cannot set S_ISGID for dir.')
             if (os.lstat(os_helper.TESTFN).st_mode & S_ISGID != S_ISGID):
                 raise unittest.SkipTest('No support for S_ISGID dir mode.')
@@ -2335,11 +2335,11 @@ class MakedirTests(unittest.TestCase):
     def test_exist_ok_existing_regular_file(self):
         base = os_helper.TESTFN
         path = os.path.join(os_helper.TESTFN, 'dir1')
-        with open(path, 'w', encoding='utf-8') as f:
+        with otwórz(path, 'w', encoding='utf-8') as f:
             f.write('abc')
-        self.assertRaises(OSError, os.makedirs, path)
-        self.assertRaises(OSError, os.makedirs, path, exist_ok=False)
-        self.assertRaises(OSError, os.makedirs, path, exist_ok=True)
+        self.assertRaises(BłądSystemuOperacyjnego, os.makedirs, path)
+        self.assertRaises(BłądSystemuOperacyjnego, os.makedirs, path, exist_ok=False)
+        self.assertRaises(BłądSystemuOperacyjnego, os.makedirs, path, exist_ok=True)
         os.remove(path)
 
     @unittest.skipUnless(os.name == 'nt', "requires Windows")
@@ -2361,10 +2361,10 @@ class MakedirTests(unittest.TestCase):
         os_helper.rmtree(os_helper.TESTFN)
 
 
-@unittest.skipUnless(hasattr(os, "chown"), "requires os.chown()")
+@unittest.skipUnless(ma_atrybut(os, "chown"), "requires os.chown()")
 class ChownFileTests(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         os.mkdir(os_helper.TESTFN)
 
@@ -2373,15 +2373,15 @@ class ChownFileTests(unittest.TestCase):
         uid = stat.st_uid
         gid = stat.st_gid
         for value in (-1.0, -1j, decimal.Decimal(-1), fractions.Fraction(-2, 2)):
-            self.assertRaises(TypeError, os.chown, os_helper.TESTFN, value, gid)
-            self.assertRaises(TypeError, os.chown, os_helper.TESTFN, uid, value)
+            self.assertRaises(BłądTypu, os.chown, os_helper.TESTFN, value, gid)
+            self.assertRaises(BłądTypu, os.chown, os_helper.TESTFN, uid, value)
         self.assertIsNone(os.chown(os_helper.TESTFN, uid, gid))
         self.assertIsNone(os.chown(os_helper.TESTFN, -1, -1))
 
-    @unittest.skipUnless(hasattr(os, 'getgroups'), 'need os.getgroups')
+    @unittest.skipUnless(ma_atrybut(os, 'getgroups'), 'need os.getgroups')
     def test_chown_gid(self):
         groups = os.getgroups()
-        if len(groups) < 2:
+        if długość(groups) < 2:
             self.skipTest("test needs at least 2 groups")
 
         gid_1, gid_2 = groups[:2]
@@ -2396,7 +2396,7 @@ class ChownFileTests(unittest.TestCase):
         self.assertEqual(gid, gid_2)
 
     @requires_root_user
-    @unittest.skipUnless(len(all_users) > 1, "test needs more than one user")
+    @unittest.skipUnless(długość(all_users) > 1, "test needs more than one user")
     def test_chown_with_root(self):
         uid_1, uid_2 = all_users[:2]
         gid = os.stat(os_helper.TESTFN).st_gid
@@ -2408,15 +2408,15 @@ class ChownFileTests(unittest.TestCase):
         self.assertEqual(uid, uid_2)
 
     @requires_non_root_user
-    @unittest.skipUnless(len(all_users) > 1, "test needs and more than one user")
+    @unittest.skipUnless(długość(all_users) > 1, "test needs and more than one user")
     def test_chown_without_permission(self):
         uid_1, uid_2 = all_users[:2]
         gid = os.stat(os_helper.TESTFN).st_gid
-        with self.assertRaises(PermissionError):
+        with self.assertRaises(BłądUprawnień):
             os.chown(os_helper.TESTFN, uid_1, gid)
             os.chown(os_helper.TESTFN, uid_2, gid)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         os.rmdir(os_helper.TESTFN)
 
@@ -2455,7 +2455,7 @@ class RemoveDirsTests(unittest.TestCase):
         dirb = os.path.join(dira, 'dirb')
         os.mkdir(dirb)
         create_file(os.path.join(dirb, 'file.txt'))
-        with self.assertRaises(OSError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             os.removedirs(dirb)
         self.assertTrue(os.path.exists(dirb))
         self.assertTrue(os.path.exists(dira))
@@ -2465,24 +2465,24 @@ class RemoveDirsTests(unittest.TestCase):
 @unittest.skipIf(support.is_wasi, "WASI has no /dev/null")
 class DevNullTests(unittest.TestCase):
     def test_devnull(self):
-        with open(os.devnull, 'wb', 0) as f:
+        with otwórz(os.devnull, 'wb', 0) as f:
             f.write(b'hello')
             f.close()
-        with open(os.devnull, 'rb') as f:
+        with otwórz(os.devnull, 'rb') as f:
             self.assertEqual(f.read(), b'')
 
 
 class URandomTests(unittest.TestCase):
     def test_urandom_length(self):
-        self.assertEqual(len(os.urandom(0)), 0)
-        self.assertEqual(len(os.urandom(1)), 1)
-        self.assertEqual(len(os.urandom(10)), 10)
-        self.assertEqual(len(os.urandom(100)), 100)
-        self.assertEqual(len(os.urandom(1000)), 1000)
+        self.assertEqual(długość(os.urandom(0)), 0)
+        self.assertEqual(długość(os.urandom(1)), 1)
+        self.assertEqual(długość(os.urandom(10)), 10)
+        self.assertEqual(długość(os.urandom(100)), 100)
+        self.assertEqual(długość(os.urandom(1000)), 1000)
 
     def test_urandom_value(self):
         data1 = os.urandom(16)
-        self.assertIsInstance(data1, bytes)
+        self.assertIsInstance(data1, bajty)
         data2 = os.urandom(16)
         self.assertNotEqual(data1, data2)
 
@@ -2494,7 +2494,7 @@ class URandomTests(unittest.TestCase):
             'sys.stdout.buffer.flush()'))
         out = assert_python_ok('-c', code)
         stdout = out[1]
-        self.assertEqual(len(stdout), count)
+        self.assertEqual(długość(stdout), count)
         return stdout
 
     def test_urandom_subprocess(self):
@@ -2503,13 +2503,13 @@ class URandomTests(unittest.TestCase):
         self.assertNotEqual(data1, data2)
 
 
-@unittest.skipUnless(hasattr(os, 'getrandom'), 'need os.getrandom()')
+@unittest.skipUnless(ma_atrybut(os, 'getrandom'), 'need os.getrandom()')
 class GetRandomTests(unittest.TestCase):
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         try:
             os.getrandom(1)
-        except OSError as exc:
+        except BłądSystemuOperacyjnego as exc:
             if exc.errno == errno.ENOSYS:
                 # Python compiled on a more recent Linux version
                 # than the current Linux kernel
@@ -2519,8 +2519,8 @@ class GetRandomTests(unittest.TestCase):
 
     def test_getrandom_type(self):
         data = os.getrandom(16)
-        self.assertIsInstance(data, bytes)
-        self.assertEqual(len(data), 16)
+        self.assertIsInstance(data, bajty)
+        self.assertEqual(długość(data), 16)
 
     def test_getrandom0(self):
         empty = os.getrandom(0)
@@ -2536,7 +2536,7 @@ class GetRandomTests(unittest.TestCase):
         # The call must not fail. Check also that the flag exists
         try:
             os.getrandom(1, os.GRND_NONBLOCK)
-        except BlockingIOError:
+        except BłądBlokującegoWejściaWyjścia:
             # System urandom is not initialized yet
             pass
 
@@ -2627,10 +2627,10 @@ class URandomFDTests(unittest.TestCase):
                 sys.stdout.buffer.write(os.urandom(4))
             """.format(TESTFN=os_helper.TESTFN)
         rc, out, err = assert_python_ok('-Sc', code)
-        self.assertEqual(len(out), 8)
+        self.assertEqual(długość(out), 8)
         self.assertNotEqual(out[0:4], out[4:8])
         rc, out2, err2 = assert_python_ok('-Sc', code)
-        self.assertEqual(len(out2), 8)
+        self.assertEqual(długość(out2), 8)
         self.assertNotEqual(out2, out)
 
 
@@ -2647,11 +2647,11 @@ def _execvpe_mockup(defpath=None):
 
     def mock_execv(name, *args):
         calls.append(('execv', name, args))
-        raise RuntimeError("execv called")
+        raise BłądWykonania("execv called")
 
     def mock_execve(name, *args):
         calls.append(('execve', name, args))
-        raise OSError(errno.ENOTDIR, "execve called")
+        raise BłądSystemuOperacyjnego(errno.ENOTDIR, "execve called")
 
     try:
         orig_execv = os.execv
@@ -2667,31 +2667,31 @@ def _execvpe_mockup(defpath=None):
         os.execve = orig_execve
         os.defpath = orig_defpath
 
-@unittest.skipUnless(hasattr(os, 'execv'),
+@unittest.skipUnless(ma_atrybut(os, 'execv'),
                      "need os.execv()")
 class ExecTests(unittest.TestCase):
     @unittest.skipIf(USING_LINUXTHREADS,
                      "avoid triggering a linuxthreads bug: see issue #4970")
     def test_execvpe_with_bad_program(self):
-        self.assertRaises(OSError, os.execvpe, 'no such app-',
+        self.assertRaises(BłądSystemuOperacyjnego, os.execvpe, 'no such app-',
                           ['no such app-'], None)
 
     def test_execv_with_bad_arglist(self):
-        self.assertRaises(ValueError, os.execv, 'notepad', ())
-        self.assertRaises(ValueError, os.execv, 'notepad', [])
-        self.assertRaises(ValueError, os.execv, 'notepad', ('',))
-        self.assertRaises(ValueError, os.execv, 'notepad', [''])
+        self.assertRaises(BłądWartości, os.execv, 'notepad', ())
+        self.assertRaises(BłądWartości, os.execv, 'notepad', [])
+        self.assertRaises(BłądWartości, os.execv, 'notepad', ('',))
+        self.assertRaises(BłądWartości, os.execv, 'notepad', [''])
 
     def test_execvpe_with_bad_arglist(self):
-        self.assertRaises(ValueError, os.execvpe, 'notepad', [], None)
-        self.assertRaises(ValueError, os.execvpe, 'notepad', [], {})
-        self.assertRaises(ValueError, os.execvpe, 'notepad', [''], {})
+        self.assertRaises(BłądWartości, os.execvpe, 'notepad', [], None)
+        self.assertRaises(BłądWartości, os.execvpe, 'notepad', [], {})
+        self.assertRaises(BłądWartości, os.execvpe, 'notepad', [''], {})
 
-    @unittest.skipUnless(hasattr(os, '_execvpe'),
+    @unittest.skipUnless(ma_atrybut(os, '_execvpe'),
                          "No internal os._execvpe function to test.")
     def _test_internal_execvpe(self, test_type):
         program_path = os.sep + 'absolutepath'
-        if test_type is bytes:
+        if test_type is bajty:
             program = b'executable'
             fullpath = os.path.join(os.fsencode(program_path), program)
             native_fullpath = fullpath
@@ -2708,17 +2708,17 @@ class ExecTests(unittest.TestCase):
 
         # test os._execvpe() with an absolute path
         with _execvpe_mockup() as calls:
-            self.assertRaises(RuntimeError,
+            self.assertRaises(BłądWykonania,
                 os._execvpe, fullpath, arguments)
-            self.assertEqual(len(calls), 1)
+            self.assertEqual(długość(calls), 1)
             self.assertEqual(calls[0], ('execv', fullpath, (arguments,)))
 
         # test os._execvpe() with a relative path:
         # os.get_exec_path() returns defpath
         with _execvpe_mockup(defpath=program_path) as calls:
-            self.assertRaises(OSError,
+            self.assertRaises(BłądSystemuOperacyjnego,
                 os._execvpe, program, arguments, env=env)
-            self.assertEqual(len(calls), 1)
+            self.assertEqual(długość(calls), 1)
             self.assertSequenceEqual(calls[0],
                 ('execve', native_fullpath, (arguments, env)))
 
@@ -2726,20 +2726,20 @@ class ExecTests(unittest.TestCase):
         # os.get_exec_path() reads the 'PATH' variable
         with _execvpe_mockup() as calls:
             env_path = env.copy()
-            if test_type is bytes:
+            if test_type is bajty:
                 env_path[b'PATH'] = program_path
             else:
                 env_path['PATH'] = program_path
-            self.assertRaises(OSError,
+            self.assertRaises(BłądSystemuOperacyjnego,
                 os._execvpe, program, arguments, env=env_path)
-            self.assertEqual(len(calls), 1)
+            self.assertEqual(długość(calls), 1)
             self.assertSequenceEqual(calls[0],
                 ('execve', native_fullpath, (arguments, env_path)))
 
     def test_internal_execvpe_str(self):
-        self._test_internal_execvpe(str)
+        self._test_internal_execvpe(tekst)
         if os.name != "nt":
-            self._test_internal_execvpe(bytes)
+            self._test_internal_execvpe(bajty)
 
     def test_execve_invalid_env(self):
         args = [sys.executable, '-c', 'pass']
@@ -2747,19 +2747,19 @@ class ExecTests(unittest.TestCase):
         # null character in the environment variable name
         newenv = os.environ.copy()
         newenv["FRUIT\0VEGETABLE"] = "cabbage"
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             os.execve(args[0], args, newenv)
 
         # null character in the environment variable value
         newenv = os.environ.copy()
         newenv["FRUIT"] = "orange\0VEGETABLE=cabbage"
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             os.execve(args[0], args, newenv)
 
         # equal character in the environment variable name
         newenv = os.environ.copy()
         newenv["FRUIT=ORANGE"] = "lemon"
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             os.execve(args[0], args, newenv)
 
     # See https://github.com/python/cpython/issues/137934 and the other
@@ -2799,14 +2799,14 @@ class ExecTests(unittest.TestCase):
             env.clear()
             env.update(minimal)
             _, out, _ = assert_python_ok('-c', code, **env)
-        self.assertIn(bytes(message, "ascii"), out)
+        self.assertIn(bajty(message, "ascii"), out)
 
     @unittest.skipUnless(sys.platform == "win32", "Win32-specific test")
     def test_execve_with_empty_path(self):
         # bpo-32890: Check GetLastError() misuse
         try:
             os.execve('', ['arg'], {})
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             self.assertTrue(e.winerror is None or e.winerror != 0)
         else:
             self.fail('No OSError raised')
@@ -2825,18 +2825,18 @@ class TestInvalidFD(unittest.TestCase):
     #We omit close because it doesn't raise an exception on some platforms
     def get_single(f):
         def helper(self):
-            if  hasattr(os, f):
-                self.check(getattr(os, f))
+            if  ma_atrybut(os, f):
+                self.check(pobierz_atrybut(os, f))
                 if f in self.singles_fildes:
-                    self.check_bool(getattr(os, f))
+                    self.check_bool(pobierz_atrybut(os, f))
         return helper
     for f in singles:
-        locals()["test_"+f] = get_single(f)
+        zmienne_lokalne()["test_"+f] = get_single(f)
 
     def check(self, f, *args, **kwargs):
         try:
             f(os_helper.make_bad_fd(), *args, **kwargs)
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             self.assertEqual(e.errno, errno.EBADF)
         else:
             self.fail("%r didn't raise an OSError with a bad file descriptor"
@@ -2844,27 +2844,27 @@ class TestInvalidFD(unittest.TestCase):
 
     def check_bool(self, f, *args, **kwargs):
         with warnings.catch_warnings():
-            warnings.simplefilter("error", RuntimeWarning)
+            warnings.simplefilter("error", OstrzeżenieWykonania)
             for fd in False, True:
-                with self.assertRaises(RuntimeWarning):
+                with self.assertRaises(OstrzeżenieWykonania):
                     f(fd, *args, **kwargs)
 
     def test_fdopen(self):
         self.check(os.fdopen, encoding="utf-8")
         self.check_bool(os.fdopen, encoding="utf-8")
 
-    @unittest.skipUnless(hasattr(os, 'isatty'), 'test needs os.isatty()')
+    @unittest.skipUnless(ma_atrybut(os, 'isatty'), 'test needs os.isatty()')
     def test_isatty(self):
         self.assertEqual(os.isatty(os_helper.make_bad_fd()), False)
 
-    @unittest.skipUnless(hasattr(os, 'closerange'), 'test needs os.closerange()')
+    @unittest.skipUnless(ma_atrybut(os, 'closerange'), 'test needs os.closerange()')
     def test_closerange(self):
         fd = os_helper.make_bad_fd()
         # Make sure none of the descriptors we are about to close are
         # currently valid (issue 6542).
-        for i in range(10):
+        for i in zakres(10):
             try: os.fstat(fd+i)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
             else:
                 break
@@ -2873,11 +2873,11 @@ class TestInvalidFD(unittest.TestCase):
                 "Unable to acquire a range of invalid file descriptors")
         self.assertEqual(os.closerange(fd, fd + i-1), None)
 
-    @unittest.skipUnless(hasattr(os, 'dup2'), 'test needs os.dup2()')
+    @unittest.skipUnless(ma_atrybut(os, 'dup2'), 'test needs os.dup2()')
     def test_dup2(self):
         self.check(os.dup2, 20)
 
-    @unittest.skipUnless(hasattr(os, 'dup2'), 'test needs os.dup2()')
+    @unittest.skipUnless(ma_atrybut(os, 'dup2'), 'test needs os.dup2()')
     def test_dup2_negative_fd(self):
         valid_fd = os.open(__file__, os.O_RDONLY)
         self.addCleanup(os.close, valid_fd)
@@ -2889,25 +2889,25 @@ class TestInvalidFD(unittest.TestCase):
         for fd, fd2 in itertools.product(fds, repeat=2):
             if fd != fd2:
                 with self.subTest(fd=fd, fd2=fd2):
-                    with self.assertRaises(OSError) as ctx:
+                    with self.assertRaises(BłądSystemuOperacyjnego) as ctx:
                         os.dup2(fd, fd2)
                     self.assertEqual(ctx.exception.errno, errno.EBADF)
 
-    @unittest.skipUnless(hasattr(os, 'fchmod'), 'test needs os.fchmod()')
+    @unittest.skipUnless(ma_atrybut(os, 'fchmod'), 'test needs os.fchmod()')
     def test_fchmod(self):
         self.check(os.fchmod, 0)
 
-    @unittest.skipUnless(hasattr(os, 'fchown'), 'test needs os.fchown()')
+    @unittest.skipUnless(ma_atrybut(os, 'fchown'), 'test needs os.fchown()')
     def test_fchown(self):
         self.check(os.fchown, -1, -1)
 
-    @unittest.skipUnless(hasattr(os, 'fpathconf'), 'test needs os.fpathconf()')
+    @unittest.skipUnless(ma_atrybut(os, 'fpathconf'), 'test needs os.fpathconf()')
     def test_fpathconf(self):
         self.assertIn("PC_NAME_MAX", os.pathconf_names)
         self.check_bool(os.pathconf, "PC_NAME_MAX")
         self.check_bool(os.fpathconf, "PC_NAME_MAX")
 
-    @unittest.skipUnless(hasattr(os, 'fpathconf'), 'test needs os.fpathconf()')
+    @unittest.skipUnless(ma_atrybut(os, 'fpathconf'), 'test needs os.fpathconf()')
     @unittest.skipIf(
         support.linked_to_musl(),
         'musl pathconf ignores the file descriptor and returns a constant',
@@ -2916,7 +2916,7 @@ class TestInvalidFD(unittest.TestCase):
         self.check(os.pathconf, "PC_NAME_MAX")
         self.check(os.fpathconf, "PC_NAME_MAX")
 
-    @unittest.skipUnless(hasattr(os, 'pathconf'), 'test needs os.pathconf()')
+    @unittest.skipUnless(ma_atrybut(os, 'pathconf'), 'test needs os.pathconf()')
     @unittest.skipIf(
         support.linked_to_musl(),
         'musl fpathconf ignores the file descriptor and returns a constant',
@@ -2925,30 +2925,30 @@ class TestInvalidFD(unittest.TestCase):
         if os.pathconf not in os.supports_fd:
             self.skipTest('needs fpathconf()')
 
-        with self.assertRaises(OSError) as ctx:
+        with self.assertRaises(BłądSystemuOperacyjnego) as ctx:
             os.pathconf(-1, 1)
         self.assertEqual(ctx.exception.errno, errno.EBADF)
 
     @support.subTests("fd", [-1, -5])
     def test_negative_fd_ebadf(self, fd):
         tests = [(os.stat, fd)]
-        if hasattr(os, "statx"):
+        if ma_atrybut(os, "statx"):
             tests.append((os.statx, fd, 0))
         if os.chdir in os.supports_fd:
             tests.append((os.chdir, fd))
         if os.chmod in os.supports_fd:
             tests.append((os.chmod, fd, 0o777))
-        if hasattr(os, "chown") and os.chown in os.supports_fd:
+        if ma_atrybut(os, "chown") and os.chown in os.supports_fd:
             tests.append((os.chown, fd, 0, 0))
         if os.listdir in os.supports_fd:
             tests.append((os.listdir, fd))
         if os.utime in os.supports_fd:
             tests.append((os.utime, fd, (0, 0)))
-        if hasattr(os, "truncate") and os.truncate in os.supports_fd:
+        if ma_atrybut(os, "truncate") and os.truncate in os.supports_fd:
             tests.append((os.truncate, fd, 0))
-        if hasattr(os, 'statvfs') and os.statvfs in os.supports_fd:
+        if ma_atrybut(os, 'statvfs') and os.statvfs in os.supports_fd:
             tests.append((os.statvfs, fd))
-        if hasattr(os, "setxattr"):
+        if ma_atrybut(os, "setxattr"):
             tests.append((os.getxattr, fd, b"user.test"))
             tests.append((os.setxattr, fd, b"user.test", b"1"))
             tests.append((os.removexattr, fd, b"user.test"))
@@ -2958,14 +2958,14 @@ class TestInvalidFD(unittest.TestCase):
 
         for func, *args in tests:
             with self.subTest(func=func, args=args):
-                with self.assertRaises(OSError) as ctx:
+                with self.assertRaises(BłądSystemuOperacyjnego) as ctx:
                     func(*args)
                 self.assertEqual(ctx.exception.errno, errno.EBADF)
 
-        if (hasattr(os, "execve") and os.execve in os.supports_fd
+        if (ma_atrybut(os, "execve") and os.execve in os.supports_fd
             and support.has_subprocess_support):
             # glibc fails with EINVAL, musl fails with EBADF
-            with self.assertRaises(OSError) as ctx:
+            with self.assertRaises(BłądSystemuOperacyjnego) as ctx:
                 os.execve(fd, [sys.executable, "-c", "pass"], os.environ)
             self.assertIn(ctx.exception.errno, (errno.EBADF, errno.EINVAL))
 
@@ -2978,38 +2978,38 @@ class TestInvalidFD(unittest.TestCase):
             self.assertFalse(nt._path_islink(fd))
             self.assertFalse(nt._path_isjunction(fd))
 
-    @unittest.skipUnless(hasattr(os, 'ftruncate'), 'test needs os.ftruncate()')
+    @unittest.skipUnless(ma_atrybut(os, 'ftruncate'), 'test needs os.ftruncate()')
     def test_ftruncate(self):
         self.check(os.truncate, 0)
         self.check(os.ftruncate, 0)
         self.check_bool(os.truncate, 0)
 
-    @unittest.skipUnless(hasattr(os, 'lseek'), 'test needs os.lseek()')
+    @unittest.skipUnless(ma_atrybut(os, 'lseek'), 'test needs os.lseek()')
     def test_lseek(self):
         self.check(os.lseek, 0, 0)
 
-    @unittest.skipUnless(hasattr(os, 'read'), 'test needs os.read()')
+    @unittest.skipUnless(ma_atrybut(os, 'read'), 'test needs os.read()')
     def test_read(self):
         self.check(os.read, 1)
 
-    @unittest.skipUnless(hasattr(os, 'readinto'), 'test needs os.readinto()')
+    @unittest.skipUnless(ma_atrybut(os, 'readinto'), 'test needs os.readinto()')
     def test_readinto(self):
-        self.check(os.readinto, bytearray(5))
+        self.check(os.readinto, tablica_bajtów(5))
 
-    @unittest.skipUnless(hasattr(os, 'readv'), 'test needs os.readv()')
+    @unittest.skipUnless(ma_atrybut(os, 'readv'), 'test needs os.readv()')
     def test_readv(self):
-        buf = bytearray(10)
+        buf = tablica_bajtów(10)
         self.check(os.readv, [buf])
 
-    @unittest.skipUnless(hasattr(os, 'tcsetpgrp'), 'test needs os.tcsetpgrp()')
+    @unittest.skipUnless(ma_atrybut(os, 'tcsetpgrp'), 'test needs os.tcsetpgrp()')
     def test_tcsetpgrpt(self):
         self.check(os.tcsetpgrp, 0)
 
-    @unittest.skipUnless(hasattr(os, 'write'), 'test needs os.write()')
+    @unittest.skipUnless(ma_atrybut(os, 'write'), 'test needs os.write()')
     def test_write(self):
         self.check(os.write, b" ")
 
-    @unittest.skipUnless(hasattr(os, 'writev'), 'test needs os.writev()')
+    @unittest.skipUnless(ma_atrybut(os, 'writev'), 'test needs os.writev()')
     def test_writev(self):
         self.check(os.writev, [b'abc'])
 
@@ -3018,14 +3018,14 @@ class TestInvalidFD(unittest.TestCase):
         self.check(os.get_inheritable)
         self.check(os.set_inheritable, True)
 
-    @unittest.skipUnless(hasattr(os, 'get_blocking'),
+    @unittest.skipUnless(ma_atrybut(os, 'get_blocking'),
                          'needs os.get_blocking() and os.set_blocking()')
     def test_blocking(self):
         self.check(os.get_blocking)
         self.check(os.set_blocking, True)
 
 
-@unittest.skipUnless(hasattr(os, 'link'), 'requires os.link')
+@unittest.skipUnless(ma_atrybut(os, 'link'), 'requires os.link')
 class LinkTests(unittest.TestCase):
     def setUp(self):
         self.file1 = os_helper.TESTFN
@@ -3041,22 +3041,22 @@ class LinkTests(unittest.TestCase):
 
         try:
             os.link(file1, file2)
-        except PermissionError as e:
+        except BłądUprawnień as e:
             self.skipTest('os.link(): %s' % e)
-        with open(file1, "rb") as f1, open(file2, "rb") as f2:
+        with otwórz(file1, "rb") as f1, otwórz(file2, "rb") as f2:
             self.assertTrue(os.path.sameopenfile(f1.fileno(), f2.fileno()))
 
     def test_link(self):
         self._test_link(self.file1, self.file2)
 
     def test_link_bytes(self):
-        self._test_link(bytes(self.file1, sys.getfilesystemencoding()),
-                        bytes(self.file2, sys.getfilesystemencoding()))
+        self._test_link(bajty(self.file1, sys.getfilesystemencoding()),
+                        bajty(self.file2, sys.getfilesystemencoding()))
 
     def test_unicode_name(self):
         try:
             os.fsencode("\xf1")
-        except UnicodeError:
+        except BłądUnicode:
             raise unittest.SkipTest("Unable to encode for this platform.")
 
         self.file1 += "\xf1"
@@ -3069,44 +3069,44 @@ class PosixUidGidTests(unittest.TestCase):
     UID_OVERFLOW = (1 << 32)
     GID_OVERFLOW = (1 << 32)
 
-    @unittest.skipUnless(hasattr(os, 'setuid'), 'test needs os.setuid()')
+    @unittest.skipUnless(ma_atrybut(os, 'setuid'), 'test needs os.setuid()')
     def test_setuid(self):
         if os.getuid() != 0:
-            self.assertRaises(OSError, os.setuid, 0)
-        self.assertRaises(TypeError, os.setuid, 'not an int')
-        self.assertRaises(OverflowError, os.setuid, self.UID_OVERFLOW)
+            self.assertRaises(BłądSystemuOperacyjnego, os.setuid, 0)
+        self.assertRaises(BłądTypu, os.setuid, 'not an int')
+        self.assertRaises(BłądPrzepełnienia, os.setuid, self.UID_OVERFLOW)
 
-    @unittest.skipUnless(hasattr(os, 'setgid'), 'test needs os.setgid()')
+    @unittest.skipUnless(ma_atrybut(os, 'setgid'), 'test needs os.setgid()')
     def test_setgid(self):
         if os.getuid() != 0 and not HAVE_WHEEL_GROUP:
-            self.assertRaises(OSError, os.setgid, 0)
-        self.assertRaises(TypeError, os.setgid, 'not an int')
-        self.assertRaises(OverflowError, os.setgid, self.GID_OVERFLOW)
+            self.assertRaises(BłądSystemuOperacyjnego, os.setgid, 0)
+        self.assertRaises(BłądTypu, os.setgid, 'not an int')
+        self.assertRaises(BłądPrzepełnienia, os.setgid, self.GID_OVERFLOW)
 
-    @unittest.skipUnless(hasattr(os, 'seteuid'), 'test needs os.seteuid()')
+    @unittest.skipUnless(ma_atrybut(os, 'seteuid'), 'test needs os.seteuid()')
     def test_seteuid(self):
         if os.getuid() != 0:
-            self.assertRaises(OSError, os.seteuid, 0)
-        self.assertRaises(TypeError, os.setegid, 'not an int')
-        self.assertRaises(OverflowError, os.seteuid, self.UID_OVERFLOW)
+            self.assertRaises(BłądSystemuOperacyjnego, os.seteuid, 0)
+        self.assertRaises(BłądTypu, os.setegid, 'not an int')
+        self.assertRaises(BłądPrzepełnienia, os.seteuid, self.UID_OVERFLOW)
 
-    @unittest.skipUnless(hasattr(os, 'setegid'), 'test needs os.setegid()')
+    @unittest.skipUnless(ma_atrybut(os, 'setegid'), 'test needs os.setegid()')
     def test_setegid(self):
         if os.getuid() != 0 and not HAVE_WHEEL_GROUP:
-            self.assertRaises(OSError, os.setegid, 0)
-        self.assertRaises(TypeError, os.setegid, 'not an int')
-        self.assertRaises(OverflowError, os.setegid, self.GID_OVERFLOW)
+            self.assertRaises(BłądSystemuOperacyjnego, os.setegid, 0)
+        self.assertRaises(BłądTypu, os.setegid, 'not an int')
+        self.assertRaises(BłądPrzepełnienia, os.setegid, self.GID_OVERFLOW)
 
-    @unittest.skipUnless(hasattr(os, 'setreuid'), 'test needs os.setreuid()')
+    @unittest.skipUnless(ma_atrybut(os, 'setreuid'), 'test needs os.setreuid()')
     def test_setreuid(self):
         if os.getuid() != 0:
-            self.assertRaises(OSError, os.setreuid, 0, 0)
-        self.assertRaises(TypeError, os.setreuid, 'not an int', 0)
-        self.assertRaises(TypeError, os.setreuid, 0, 'not an int')
-        self.assertRaises(OverflowError, os.setreuid, self.UID_OVERFLOW, 0)
-        self.assertRaises(OverflowError, os.setreuid, 0, self.UID_OVERFLOW)
+            self.assertRaises(BłądSystemuOperacyjnego, os.setreuid, 0, 0)
+        self.assertRaises(BłądTypu, os.setreuid, 'not an int', 0)
+        self.assertRaises(BłądTypu, os.setreuid, 0, 'not an int')
+        self.assertRaises(BłądPrzepełnienia, os.setreuid, self.UID_OVERFLOW, 0)
+        self.assertRaises(BłądPrzepełnienia, os.setreuid, 0, self.UID_OVERFLOW)
 
-    @unittest.skipUnless(hasattr(os, 'setreuid'), 'test needs os.setreuid()')
+    @unittest.skipUnless(ma_atrybut(os, 'setreuid'), 'test needs os.setreuid()')
     @support.requires_subprocess()
     def test_setreuid_neg1(self):
         # Needs to accept -1.  We run this in a subprocess to avoid
@@ -3115,17 +3115,17 @@ class PosixUidGidTests(unittest.TestCase):
                 sys.executable, '-c',
                 'import os,sys;os.setreuid(-1,-1);sys.exit(0)'])
 
-    @unittest.skipUnless(hasattr(os, 'setregid'), 'test needs os.setregid()')
+    @unittest.skipUnless(ma_atrybut(os, 'setregid'), 'test needs os.setregid()')
     @support.requires_subprocess()
     def test_setregid(self):
         if os.getuid() != 0 and not HAVE_WHEEL_GROUP:
-            self.assertRaises(OSError, os.setregid, 0, 0)
-        self.assertRaises(TypeError, os.setregid, 'not an int', 0)
-        self.assertRaises(TypeError, os.setregid, 0, 'not an int')
-        self.assertRaises(OverflowError, os.setregid, self.GID_OVERFLOW, 0)
-        self.assertRaises(OverflowError, os.setregid, 0, self.GID_OVERFLOW)
+            self.assertRaises(BłądSystemuOperacyjnego, os.setregid, 0, 0)
+        self.assertRaises(BłądTypu, os.setregid, 'not an int', 0)
+        self.assertRaises(BłądTypu, os.setregid, 0, 'not an int')
+        self.assertRaises(BłądPrzepełnienia, os.setregid, self.GID_OVERFLOW, 0)
+        self.assertRaises(BłądPrzepełnienia, os.setregid, 0, self.GID_OVERFLOW)
 
-    @unittest.skipUnless(hasattr(os, 'setregid'), 'test needs os.setregid()')
+    @unittest.skipUnless(ma_atrybut(os, 'setregid'), 'test needs os.setregid()')
     @support.requires_subprocess()
     def test_setregid_neg1(self):
         # Needs to accept -1.  We run this in a subprocess to avoid
@@ -3149,7 +3149,7 @@ class Pep383Tests(unittest.TestCase):
         def add_filename(fn):
             try:
                 fn = os.fsencode(fn)
-            except UnicodeEncodeError:
+            except BłądKodowaniaUnicode:
                 return
             bytesfn.append(fn)
         add_filename(os_helper.TESTFN_UNICODE)
@@ -3160,14 +3160,14 @@ class Pep383Tests(unittest.TestCase):
         if not bytesfn:
             self.skipTest("couldn't create any non-ascii filename")
 
-        self.unicodefn = set()
+        self.unicodefn = zbiór()
         os.mkdir(self.dir)
         try:
             for fn in bytesfn:
                 os_helper.create_empty_file(os.path.join(self.bdir, fn))
                 fn = os.fsdecode(fn)
                 if fn in self.unicodefn:
-                    raise ValueError("duplicate filename")
+                    raise BłądWartości("duplicate filename")
                 self.unicodefn.add(fn)
         except:
             shutil.rmtree(self.dir)
@@ -3178,7 +3178,7 @@ class Pep383Tests(unittest.TestCase):
 
     def test_listdir(self):
         expected = self.unicodefn
-        found = set(os.listdir(self.dir))
+        found = zbiór(os.listdir(self.dir))
         self.assertEqual(found, expected)
         # test listdir without arguments
         current_directory = os.getcwd()
@@ -3186,16 +3186,16 @@ class Pep383Tests(unittest.TestCase):
             # The root directory is not readable on Android, so use a directory
             # we created ourselves.
             os.chdir(self.dir)
-            self.assertEqual(set(os.listdir()), expected)
+            self.assertEqual(zbiór(os.listdir()), expected)
         finally:
             os.chdir(current_directory)
 
     def test_open(self):
         for fn in self.unicodefn:
-            f = open(os.path.join(self.dir, fn), 'rb')
+            f = otwórz(os.path.join(self.dir, fn), 'rb')
             f.close()
 
-    @unittest.skipUnless(hasattr(os, 'statvfs'),
+    @unittest.skipUnless(ma_atrybut(os, 'statvfs'),
                             "need os.statvfs()")
     def test_statvfs(self):
         # issue #9645
@@ -3209,7 +3209,7 @@ class Pep383Tests(unittest.TestCase):
             os.stat(os.path.join(self.dir, fn))
 
 
-@unittest.skipUnless(hasattr(os, 'readlink'), 'needs os.readlink()')
+@unittest.skipUnless(ma_atrybut(os, 'readlink'), 'needs os.readlink()')
 class ReadlinkTests(unittest.TestCase):
     filelink = 'readlinktest'
     filelink_target = os.path.abspath(__file__)
@@ -3223,7 +3223,7 @@ class ReadlinkTests(unittest.TestCase):
             # Bad practice to blindly strip the prefix as it may be required to
             # correctly refer to the file, but we're only comparing paths here.
             has_prefix = lambda p: p.startswith(
-                b'\\\\?\\' if isinstance(p, bytes) else '\\\\?\\')
+                b'\\\\?\\' if jest_instancją(p, bajty) else '\\\\?\\')
             if has_prefix(left):
                 left = left[4:]
             if has_prefix(right):
@@ -3238,12 +3238,12 @@ class ReadlinkTests(unittest.TestCase):
 
     def test_not_symlink(self):
         filelink_target = FakePath(self.filelink_target)
-        self.assertRaises(OSError, os.readlink, self.filelink_target)
-        self.assertRaises(OSError, os.readlink, filelink_target)
+        self.assertRaises(BłądSystemuOperacyjnego, os.readlink, self.filelink_target)
+        self.assertRaises(BłądSystemuOperacyjnego, os.readlink, filelink_target)
 
     def test_missing_link(self):
-        self.assertRaises(FileNotFoundError, os.readlink, 'missing-link')
-        self.assertRaises(FileNotFoundError, os.readlink,
+        self.assertRaises(NieZnalezionoPliku, os.readlink, 'missing-link')
+        self.assertRaises(NieZnalezionoPliku, os.readlink,
                           FakePath('missing-link'))
 
     @os_helper.skip_unless_symlink
@@ -3259,7 +3259,7 @@ class ReadlinkTests(unittest.TestCase):
         self.addCleanup(os_helper.unlink, self.filelinkb)
         path = os.readlink(FakePath(self.filelinkb))
         self.assertPathEqual(path, self.filelinkb_target)
-        self.assertIsInstance(path, bytes)
+        self.assertIsInstance(path, bajty)
 
     @os_helper.skip_unless_symlink
     def test_bytes(self):
@@ -3267,7 +3267,7 @@ class ReadlinkTests(unittest.TestCase):
         self.addCleanup(os_helper.unlink, self.filelinkb)
         path = os.readlink(self.filelinkb)
         self.assertPathEqual(path, self.filelinkb_target)
-        self.assertIsInstance(path, bytes)
+        self.assertIsInstance(path, bajty)
 
 
 @os_helper.skip_unless_symlink
@@ -3312,7 +3312,7 @@ class FSEncodingTests(unittest.TestCase):
         for fn in ('unicode\u0141', 'latin\xe9', 'ascii'):
             try:
                 bytesfn = os.fsencode(fn)
-            except UnicodeEncodeError:
+            except BłądKodowaniaUnicode:
                 continue
             self.assertEqual(os.fsdecode(bytesfn), fn)
 
@@ -3325,7 +3325,7 @@ class DeviceEncodingTests(unittest.TestCase):
         self.assertIsNone(os.device_encoding(123456))
 
     @unittest.skipUnless(os.isatty(0) and not win32_is_iot() and (sys.platform.startswith('win') or
-            (hasattr(locale, 'nl_langinfo') and hasattr(locale, 'CODESET'))),
+            (ma_atrybut(locale, 'nl_langinfo') and ma_atrybut(locale, 'CODESET'))),
             'test requires a tty and either Windows or nl_langinfo(CODESET)')
     def test_device_encoding(self):
         encoding = os.device_encoding(0)
@@ -3335,7 +3335,7 @@ class DeviceEncodingTests(unittest.TestCase):
 
 @support.requires_subprocess()
 class PidTests(unittest.TestCase):
-    @unittest.skipUnless(hasattr(os, 'getppid'), "test needs os.getppid")
+    @unittest.skipUnless(ma_atrybut(os, 'getppid'), "test needs os.getppid")
     def test_getppid(self):
         p = subprocess.Popen([sys._base_executable, '-c',
                               'import os; print(os.getppid())'],
@@ -3344,7 +3344,7 @@ class PidTests(unittest.TestCase):
         stdout, error = p.communicate()
         # We are the parent of our subprocess
         self.assertEqual(error, b'')
-        self.assertEqual(int(stdout), os.getpid())
+        self.assertEqual(liczba_całkowita(stdout), os.getpid())
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     def check_waitpid(self, code, exitcode, callback=None):
@@ -3373,7 +3373,7 @@ class PidTests(unittest.TestCase):
         code = f'import sys; sys.exit({exitcode})'
         self.check_waitpid(code, exitcode=exitcode)
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             os.waitstatus_to_exitcode(0.0)
 
     @unittest.skipUnless(sys.platform == 'win32', 'win32-specific test')
@@ -3392,13 +3392,13 @@ class PidTests(unittest.TestCase):
                              exitcode)
 
         # invalid values
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             os.waitstatus_to_exitcode((max_exitcode + 1) << 8)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             os.waitstatus_to_exitcode(-1)
 
     # Skip the test on Windows
-    @unittest.skipUnless(hasattr(signal, 'SIGKILL'), 'need signal.SIGKILL')
+    @unittest.skipUnless(ma_atrybut(signal, 'SIGKILL'), 'need signal.SIGKILL')
     def test_waitstatus_to_exitcode_kill(self):
         code = f'import time; time.sleep({support.LONG_TIMEOUT})'
         signum = signal.SIGKILL
@@ -3411,7 +3411,7 @@ class PidTests(unittest.TestCase):
 
 @support.requires_subprocess()
 class SpawnTests(unittest.TestCase):
-    @staticmethod
+    @metoda_statyczna
     def quote_args(args):
         # On Windows, os.spawn* simply joins arguments with spaces:
         # arguments need to be quoted
@@ -3428,15 +3428,15 @@ class SpawnTests(unittest.TestCase):
         if not with_env:
             code = 'import sys; sys.exit(%s)' % self.exitcode
         else:
-            self.env = dict(os.environ)
+            self.env = słownik(os.environ)
             # create an unique key
-            self.key = str(uuid.uuid4())
+            self.key = tekst(uuid.uuid4())
             self.env[self.key] = self.key
             # read the variable from os.environ to check that it exists
             code = ('import sys, os; magic = os.environ[%r]; sys.exit(%s)'
                     % (self.key, self.exitcode))
 
-        with open(filename, "w", encoding="utf-8") as fp:
+        with otwórz(filename, "w", encoding="utf-8") as fp:
             fp.write(code)
 
         program = sys.executable
@@ -3528,56 +3528,56 @@ class SpawnTests(unittest.TestCase):
     @requires_os_func('spawnl')
     def test_spawnl_noargs(self):
         program, __ = self.create_args()
-        self.assertRaises(ValueError, os.spawnl, os.P_NOWAIT, program)
-        self.assertRaises(ValueError, os.spawnl, os.P_NOWAIT, program, '')
+        self.assertRaises(BłądWartości, os.spawnl, os.P_NOWAIT, program)
+        self.assertRaises(BłądWartości, os.spawnl, os.P_NOWAIT, program, '')
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     @requires_os_func('spawnle')
     def test_spawnle_noargs(self):
         program, __ = self.create_args()
-        self.assertRaises(ValueError, os.spawnle, os.P_NOWAIT, program, {})
-        self.assertRaises(ValueError, os.spawnle, os.P_NOWAIT, program, '', {})
+        self.assertRaises(BłądWartości, os.spawnle, os.P_NOWAIT, program, {})
+        self.assertRaises(BłądWartości, os.spawnle, os.P_NOWAIT, program, '', {})
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     @requires_os_func('spawnv')
     def test_spawnv_noargs(self):
         program, __ = self.create_args()
-        self.assertRaises(ValueError, os.spawnv, os.P_NOWAIT, program, ())
-        self.assertRaises(ValueError, os.spawnv, os.P_NOWAIT, program, [])
-        self.assertRaises(ValueError, os.spawnv, os.P_NOWAIT, program, ('',))
-        self.assertRaises(ValueError, os.spawnv, os.P_NOWAIT, program, [''])
+        self.assertRaises(BłądWartości, os.spawnv, os.P_NOWAIT, program, ())
+        self.assertRaises(BłądWartości, os.spawnv, os.P_NOWAIT, program, [])
+        self.assertRaises(BłądWartości, os.spawnv, os.P_NOWAIT, program, ('',))
+        self.assertRaises(BłądWartości, os.spawnv, os.P_NOWAIT, program, [''])
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     @requires_os_func('spawnve')
     def test_spawnve_noargs(self):
         program, __ = self.create_args()
-        self.assertRaises(ValueError, os.spawnve, os.P_NOWAIT, program, (), {})
-        self.assertRaises(ValueError, os.spawnve, os.P_NOWAIT, program, [], {})
-        self.assertRaises(ValueError, os.spawnve, os.P_NOWAIT, program, ('',), {})
-        self.assertRaises(ValueError, os.spawnve, os.P_NOWAIT, program, [''], {})
+        self.assertRaises(BłądWartości, os.spawnve, os.P_NOWAIT, program, (), {})
+        self.assertRaises(BłądWartości, os.spawnve, os.P_NOWAIT, program, [], {})
+        self.assertRaises(BłądWartości, os.spawnve, os.P_NOWAIT, program, ('',), {})
+        self.assertRaises(BłądWartości, os.spawnve, os.P_NOWAIT, program, [''], {})
 
     @requires_native_spawnv
     def test_spawnve_empty_first_arg_message(self):
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     r'^spawnve\(\) arg 2 first element'):
             os.spawnve(os.P_NOWAIT, sys.executable, [''], {})
 
     @requires_native_spawnv
     def test_spawnv_arg_conversion_errors(self):
         # A non-path argv item gets a TypeError naming the argument...
-        with self.assertRaisesRegex(TypeError, 'must contain only strings'):
+        with self.assertRaisesRegex(BłądTypu, 'must contain only strings'):
             os.spawnv(os.P_NOWAIT, sys.executable, [sys.executable, 123])
         # ...but other conversion errors must not be masked as TypeError
         # (gh-151416).
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             os.spawnv(os.P_NOWAIT, sys.executable,
                       [sys.executable, 'embedded\0null'])
 
         class RaisingPath:
             def __fspath__(self):
-                raise RuntimeError('gotcha')
+                raise BłądWykonania('gotcha')
 
-        with self.assertRaisesRegex(RuntimeError, 'gotcha'):
+        with self.assertRaisesRegex(BłądWykonania, 'gotcha'):
             os.spawnv(os.P_NOWAIT, sys.executable,
                       [sys.executable, RaisingPath()])
 
@@ -3590,7 +3590,7 @@ class SpawnTests(unittest.TestCase):
         newenv["FRUIT\0VEGETABLE"] = "cabbage"
         try:
             exitcode = spawn(os.P_WAIT, program, args, newenv)
-        except ValueError:
+        except BłądWartości:
             pass
         else:
             self.assertEqual(exitcode, 127)
@@ -3600,7 +3600,7 @@ class SpawnTests(unittest.TestCase):
         newenv["FRUIT"] = "orange\0VEGETABLE=cabbage"
         try:
             exitcode = spawn(os.P_WAIT, program, args, newenv)
-        except ValueError:
+        except BłądWartości:
             pass
         else:
             self.assertEqual(exitcode, 127)
@@ -3610,7 +3610,7 @@ class SpawnTests(unittest.TestCase):
         newenv["FRUIT=ORANGE"] = "lemon"
         try:
             exitcode = spawn(os.P_WAIT, program, args, newenv)
-        except ValueError:
+        except BłądWartości:
             pass
         else:
             self.assertEqual(exitcode, 127)
@@ -3618,7 +3618,7 @@ class SpawnTests(unittest.TestCase):
         # equal character in the environment variable value
         filename = os_helper.TESTFN
         self.addCleanup(os_helper.unlink, filename)
-        with open(filename, "w", encoding="utf-8") as fp:
+        with otwórz(filename, "w", encoding="utf-8") as fp:
             fp.write('import sys, os\n'
                      'if os.getenv("FRUIT") != "orange=lemon":\n'
                      '    raise AssertionError')
@@ -3640,21 +3640,21 @@ class SpawnTests(unittest.TestCase):
         self._test_invalid_env(os.spawnvpe)
 
 
-@unittest.skipUnless(hasattr(os, 'getlogin'), "test needs os.getlogin")
+@unittest.skipUnless(ma_atrybut(os, 'getlogin'), "test needs os.getlogin")
 class LoginTests(unittest.TestCase):
     def test_getlogin(self):
         try:
             user_name = os.getlogin()
-        except OSError as exc:
+        except BłądSystemuOperacyjnego as exc:
             # See https://man7.org/linux/man-pages/man3/getlogin.3.html#ERRORS.
             if exc.errno in (errno.ENXIO, errno.ENOENT, errno.ENOTTY):
-                self.skipTest(str(exc))
+                self.skipTest(tekst(exc))
             else:
                 raise
-        self.assertNotEqual(len(user_name), 0)
+        self.assertNotEqual(długość(user_name), 0)
 
 
-@unittest.skipUnless(hasattr(os, 'getpriority') and hasattr(os, 'setpriority'),
+@unittest.skipUnless(ma_atrybut(os, 'getpriority') and ma_atrybut(os, 'setpriority'),
                      "needs os.getpriority and os.setpriority")
 class ProgramPriorityTests(unittest.TestCase):
     """Tests for os.getpriority() and os.setpriority()."""
@@ -3669,7 +3669,7 @@ class ProgramPriorityTests(unittest.TestCase):
 
         # Subprocess inherits the current process' priority.
         _, out, _ = assert_python_ok("-c", code)
-        new_prio = int(out)
+        new_prio = liczba_całkowita(out)
         # nice value cap is 19 for linux and 20 for FreeBSD
         if base >= 19 and new_prio <= base:
             raise unittest.SkipTest("unable to reliably test setpriority "
@@ -3678,7 +3678,7 @@ class ProgramPriorityTests(unittest.TestCase):
             self.assertEqual(new_prio, base + 1)
 
 
-@unittest.skipUnless(hasattr(os, 'sendfile'), "test needs os.sendfile()")
+@unittest.skipUnless(ma_atrybut(os, 'sendfile'), "test needs os.sendfile()")
 class TestSendfile(unittest.IsolatedAsyncioTestCase):
 
     DATA = b"12345abcde" * 16 * 1024  # 160 KiB
@@ -3689,15 +3689,15 @@ class TestSendfile(unittest.IsolatedAsyncioTestCase):
     requires_32b = unittest.skipUnless(sys.maxsize < 2**32,
             'test is only meaningful on 32-bit builds')
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         create_file(os_helper.TESTFN, cls.DATA)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         os_helper.unlink(os_helper.TESTFN)
 
-    @staticmethod
+    @metoda_statyczna
     async def chunks(reader):
         while not reader.at_eof():
             yield await reader.read()
@@ -3716,7 +3716,7 @@ class TestSendfile(unittest.IsolatedAsyncioTestCase):
         self.client.setblocking(False)
         await asyncio.get_running_loop().sock_connect(self.client, server_name)
         self.sockno = self.client.fileno()
-        self.file = open(os_helper.TESTFN, 'rb')
+        self.file = otwórz(os_helper.TESTFN, 'rb')
         self.fileno = self.file.fileno()
 
     async def asyncTearDown(self):
@@ -3725,11 +3725,11 @@ class TestSendfile(unittest.IsolatedAsyncioTestCase):
         await self.server.wait_closed()
 
     # Use the test subject instead of asyncio.loop.sendfile
-    @staticmethod
+    @metoda_statyczna
     async def async_sendfile(*args, **kwargs):
         return await asyncio.to_thread(os.sendfile, *args, **kwargs)
 
-    @staticmethod
+    @metoda_statyczna
     async def sendfile_wrapper(*args, **kwargs):
         """A higher level wrapper representing how an application is
         supposed to use sendfile().
@@ -3737,7 +3737,7 @@ class TestSendfile(unittest.IsolatedAsyncioTestCase):
         while True:
             try:
                 return await TestSendfile.async_sendfile(*args, **kwargs)
-            except OSError as err:
+            except BłądSystemuOperacyjnego as err:
                 if err.errno == errno.ECONNRESET:
                     # disconnected
                     raise
@@ -3752,7 +3752,7 @@ class TestSendfile(unittest.IsolatedAsyncioTestCase):
         total_sent = 0
         offset = 0
         nbytes = 4096
-        while total_sent < len(self.DATA):
+        while total_sent < długość(self.DATA):
             sent = await self.sendfile_wrapper(self.sockno, self.fileno,
                                                offset, nbytes)
             if sent == 0:
@@ -3762,18 +3762,18 @@ class TestSendfile(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(sent <= nbytes)
             self.assertEqual(offset, total_sent)
 
-        self.assertEqual(total_sent, len(self.DATA))
+        self.assertEqual(total_sent, długość(self.DATA))
         self.client.shutdown(socket.SHUT_RDWR)
         self.client.close()
         await self.server.wait_closed()
-        self.assertEqual(len(self.server_buffer), len(self.DATA))
+        self.assertEqual(długość(self.server_buffer), długość(self.DATA))
         self.assertEqual(self.server_buffer, self.DATA)
 
     async def test_send_at_certain_offset(self):
         # start sending a file at a certain offset
         total_sent = 0
-        offset = len(self.DATA) // 2
-        must_send = len(self.DATA) - offset
+        offset = długość(self.DATA) // 2
+        must_send = długość(self.DATA) - offset
         nbytes = 4096
         while total_sent < must_send:
             sent = await self.sendfile_wrapper(self.sockno, self.fileno,
@@ -3787,18 +3787,18 @@ class TestSendfile(unittest.IsolatedAsyncioTestCase):
         self.client.shutdown(socket.SHUT_RDWR)
         self.client.close()
         await self.server.wait_closed()
-        expected = self.DATA[len(self.DATA) // 2:]
-        self.assertEqual(total_sent, len(expected))
-        self.assertEqual(len(self.server_buffer), len(expected))
+        expected = self.DATA[długość(self.DATA) // 2:]
+        self.assertEqual(total_sent, długość(expected))
+        self.assertEqual(długość(self.server_buffer), długość(expected))
         self.assertEqual(self.server_buffer, expected)
 
     async def test_offset_overflow(self):
         # specify an offset > file size
-        offset = len(self.DATA) + 4096
+        offset = długość(self.DATA) + 4096
         try:
             sent = await self.async_sendfile(self.sockno, self.fileno,
                                              offset, 4096)
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             # Solaris can raise EINVAL if offset >= file length, ignore.
             if e.errno != errno.EINVAL:
                 raise
@@ -3810,12 +3810,12 @@ class TestSendfile(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.server_buffer, b'')
 
     async def test_invalid_offset(self):
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             await self.async_sendfile(self.sockno, self.fileno, -1, 4096)
         self.assertEqual(cm.exception.errno, errno.EINVAL)
 
     async def test_invalid_count(self):
-        with self.assertRaises(ValueError, msg="count cannot be negative"):
+        with self.assertRaises(BłądWartości, msg="count cannot be negative"):
             await self.sendfile_wrapper(self.sockno, self.fileno, offset=0,
                                         count=-1)
 
@@ -3839,8 +3839,8 @@ class TestSendfile(unittest.IsolatedAsyncioTestCase):
         self.assertLessEqual(sent, 512 + 256 + 4096)
         total_sent += sent
         offset = 4096
-        while total_sent < len(expected_data):
-            nbytes = min(len(expected_data) - total_sent, 4096)
+        while total_sent < długość(expected_data):
+            nbytes = minimum(długość(expected_data) - total_sent, 4096)
             sent = await self.sendfile_wrapper(self.sockno, self.fileno,
                                                offset, nbytes)
             if sent == 0:
@@ -3849,10 +3849,10 @@ class TestSendfile(unittest.IsolatedAsyncioTestCase):
             total_sent += sent
             offset += sent
 
-        self.assertEqual(total_sent, len(expected_data))
+        self.assertEqual(total_sent, długość(expected_data))
         self.client.close()
         await self.server.wait_closed()
-        self.assertEqual(hash(self.server_buffer), hash(expected_data))
+        self.assertEqual(skrót(self.server_buffer), skrót(expected_data))
 
     @requires_headers_trailers
     async def test_trailers(self):
@@ -3862,7 +3862,7 @@ class TestSendfile(unittest.IsolatedAsyncioTestCase):
         self.addCleanup(os_helper.unlink, TESTFN2)
         create_file(TESTFN2, file_data)
 
-        with open(TESTFN2, 'rb') as f:
+        with otwórz(TESTFN2, 'rb') as f:
             await self.async_sendfile(self.sockno, f.fileno(), 0, 5,
                                       trailers=[b"123456", b"789"])
             self.client.close()
@@ -3872,7 +3872,7 @@ class TestSendfile(unittest.IsolatedAsyncioTestCase):
     @requires_headers_trailers
     @requires_32b
     async def test_headers_overflow_32bits(self):
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             await self.async_sendfile(self.sockno, self.fileno, 0, 0,
                                       headers=[b"x" * 2**16] * 2**15)
         self.assertEqual(cm.exception.errno, errno.EINVAL)
@@ -3880,32 +3880,32 @@ class TestSendfile(unittest.IsolatedAsyncioTestCase):
     @requires_headers_trailers
     @requires_32b
     async def test_trailers_overflow_32bits(self):
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             await self.async_sendfile(self.sockno, self.fileno, 0, 0,
                                       trailers=[b"x" * 2**16] * 2**15)
         self.assertEqual(cm.exception.errno, errno.EINVAL)
 
     @requires_headers_trailers
-    @unittest.skipUnless(hasattr(os, 'SF_NODISKIO'),
+    @unittest.skipUnless(ma_atrybut(os, 'SF_NODISKIO'),
                          'test needs os.SF_NODISKIO')
     async def test_flags(self):
         try:
             await self.async_sendfile(self.sockno, self.fileno, 0, 4096,
                                       flags=os.SF_NODISKIO)
-        except OSError as err:
+        except BłądSystemuOperacyjnego as err:
             if err.errno not in (errno.EBUSY, errno.EAGAIN):
                 raise
 
 
 def supports_extended_attributes():
-    if not hasattr(os, "setxattr"):
+    if not ma_atrybut(os, "setxattr"):
         return False
 
     try:
-        with open(os_helper.TESTFN, "xb", 0) as fp:
+        with otwórz(os_helper.TESTFN, "xb", 0) as fp:
             try:
                 os.setxattr(fp.fileno(), b"user.test", b"")
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 return False
     finally:
         os_helper.unlink(os_helper.TESTFN)
@@ -3924,51 +3924,51 @@ class ExtendedAttributeTests(unittest.TestCase):
         self.addCleanup(os_helper.unlink, fn)
         create_file(fn)
 
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             getxattr(fn, s("user.test"), **kwargs)
         self.assertEqual(cm.exception.errno, errno.ENODATA)
 
         init_xattr = listxattr(fn)
-        self.assertIsInstance(init_xattr, list)
+        self.assertIsInstance(init_xattr, lista)
 
         setxattr(fn, s("user.test"), b"", **kwargs)
-        xattr = set(init_xattr)
+        xattr = zbiór(init_xattr)
         xattr.add("user.test")
-        self.assertEqual(set(listxattr(fn)), xattr)
+        self.assertEqual(zbiór(listxattr(fn)), xattr)
         self.assertEqual(getxattr(fn, b"user.test", **kwargs), b"")
         setxattr(fn, s("user.test"), b"hello", os.XATTR_REPLACE, **kwargs)
         self.assertEqual(getxattr(fn, b"user.test", **kwargs), b"hello")
 
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             setxattr(fn, s("user.test"), b"bye", os.XATTR_CREATE, **kwargs)
         self.assertEqual(cm.exception.errno, errno.EEXIST)
 
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             setxattr(fn, s("user.test2"), b"bye", os.XATTR_REPLACE, **kwargs)
         self.assertEqual(cm.exception.errno, errno.ENODATA)
 
         setxattr(fn, s("user.test2"), b"foo", os.XATTR_CREATE, **kwargs)
         xattr.add("user.test2")
-        self.assertEqual(set(listxattr(fn)), xattr)
+        self.assertEqual(zbiór(listxattr(fn)), xattr)
         removexattr(fn, s("user.test"), **kwargs)
 
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             getxattr(fn, s("user.test"), **kwargs)
         self.assertEqual(cm.exception.errno, errno.ENODATA)
 
         xattr.remove("user.test")
-        self.assertEqual(set(listxattr(fn)), xattr)
+        self.assertEqual(zbiór(listxattr(fn)), xattr)
         self.assertEqual(getxattr(fn, s("user.test2"), **kwargs), b"foo")
         setxattr(fn, s("user.test"), b"a"*256, **kwargs)
         self.assertEqual(getxattr(fn, s("user.test"), **kwargs), b"a"*256)
         removexattr(fn, s("user.test"), **kwargs)
-        many = sorted("user.test{}".format(i) for i in range(32))
+        many = posortuj("user.test{}".format(i) for i in zakres(32))
         for thing in many:
             setxattr(fn, thing, b"x", **kwargs)
-        self.assertEqual(set(listxattr(fn)), set(init_xattr) | set(many))
+        self.assertEqual(zbiór(listxattr(fn)), zbiór(init_xattr) | zbiór(many))
 
     def _check_xattrs(self, *args, **kwargs):
-        self._check_xattrs_str(str, *args, **kwargs)
+        self._check_xattrs_str(tekst, *args, **kwargs)
         os_helper.unlink(os_helper.TESTFN)
 
         self._check_xattrs_str(os.fsencode, *args, **kwargs)
@@ -3984,21 +3984,21 @@ class ExtendedAttributeTests(unittest.TestCase):
 
     def test_fds(self):
         def getxattr(path, *args):
-            with open(path, "rb") as fp:
+            with otwórz(path, "rb") as fp:
                 return os.getxattr(fp.fileno(), *args)
         def setxattr(path, *args):
-            with open(path, "wb", 0) as fp:
+            with otwórz(path, "wb", 0) as fp:
                 os.setxattr(fp.fileno(), *args)
         def removexattr(path, *args):
-            with open(path, "wb", 0) as fp:
+            with otwórz(path, "wb", 0) as fp:
                 os.removexattr(fp.fileno(), *args)
         def listxattr(path, *args):
-            with open(path, "rb") as fp:
+            with otwórz(path, "rb") as fp:
                 return os.listxattr(fp.fileno(), *args)
         self._check_xattrs(getxattr, setxattr, removexattr, listxattr)
 
 
-@unittest.skipUnless(hasattr(os, 'get_terminal_size'), "requires os.get_terminal_size")
+@unittest.skipUnless(ma_atrybut(os, 'get_terminal_size'), "requires os.get_terminal_size")
 class TermsizeTests(unittest.TestCase):
     def test_does_not_crash(self):
         """Check if get_terminal_size() returns a meaningful value.
@@ -4008,7 +4008,7 @@ class TermsizeTests(unittest.TestCase):
         """
         try:
             size = os.get_terminal_size()
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             if sys.platform == "win32" or e.errno in (errno.EINVAL, errno.ENOTTY):
                 # Under win32 a generic OSError can be thrown if the
                 # handle cannot be retrieved
@@ -4032,14 +4032,14 @@ class TermsizeTests(unittest.TestCase):
                     ["stty", "size"], stderr=subprocess.DEVNULL, text=True
                 ).split()
             )
-        except (FileNotFoundError, subprocess.CalledProcessError,
-                PermissionError):
+        except (NieZnalezionoPliku, subprocess.CalledProcessError,
+                BłądUprawnień):
             self.skipTest("stty invocation failed")
-        expected = (int(size[1]), int(size[0])) # reversed order
+        expected = (liczba_całkowita(size[1]), liczba_całkowita(size[0])) # reversed order
 
         try:
             actual = os.get_terminal_size(sys.__stdin__.fileno())
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             if sys.platform == "win32" or e.errno in (errno.EINVAL, errno.ENOTTY):
                 # Under win32 a generic OSError can be thrown if the
                 # handle cannot be retrieved
@@ -4051,8 +4051,8 @@ class TermsizeTests(unittest.TestCase):
     def test_windows_fd(self):
         """Check if get_terminal_size() returns a meaningful value in Windows"""
         try:
-            conout = open('conout$', 'w')
-        except OSError:
+            conout = otwórz('conout$', 'w')
+        except BłądSystemuOperacyjnego:
             self.skipTest('failed to open conout$')
         with conout:
             size = os.get_terminal_size(conout.fileno())
@@ -4061,7 +4061,7 @@ class TermsizeTests(unittest.TestCase):
         self.assertGreaterEqual(size.lines, 0)
 
 
-@unittest.skipUnless(hasattr(os, 'memfd_create'), 'requires os.memfd_create')
+@unittest.skipUnless(ma_atrybut(os, 'memfd_create'), 'requires os.memfd_create')
 @support.requires_linux_version(3, 17)
 class MemfdCreateTests(unittest.TestCase):
     def test_memfd_create(self):
@@ -4069,7 +4069,7 @@ class MemfdCreateTests(unittest.TestCase):
         self.assertNotEqual(fd, -1)
         self.addCleanup(os.close, fd)
         self.assertFalse(os.get_inheritable(fd))
-        with open(fd, "wb", closefd=False) as f:
+        with otwórz(fd, "wb", closefd=False) as f:
             f.write(b'memfd_create')
             self.assertEqual(f.tell(), 12)
 
@@ -4078,7 +4078,7 @@ class MemfdCreateTests(unittest.TestCase):
         self.assertFalse(os.get_inheritable(fd2))
 
 
-@unittest.skipUnless(hasattr(os, 'eventfd'), 'requires os.eventfd')
+@unittest.skipUnless(ma_atrybut(os, 'eventfd'), 'requires os.eventfd')
 @support.requires_linux_version(2, 6, 30)
 class EventfdTests(unittest.TestCase):
     def test_eventfd_initval(self):
@@ -4125,9 +4125,9 @@ class EventfdTests(unittest.TestCase):
         res = os.eventfd_read(fd)
         self.assertEqual(res, 1)
         # third read would block
-        with self.assertRaises(BlockingIOError):
+        with self.assertRaises(BłądBlokującegoWejściaWyjścia):
             os.eventfd_read(fd)
-        with self.assertRaises(BlockingIOError):
+        with self.assertRaises(BłądBlokującegoWejściaWyjścia):
             os.read(fd, 8)
 
         # increase semaphore counter, read one
@@ -4135,7 +4135,7 @@ class EventfdTests(unittest.TestCase):
         res = os.eventfd_read(fd)
         self.assertEqual(res, 1)
         # next read would block, too
-        with self.assertRaises(BlockingIOError):
+        with self.assertRaises(BłądBlokującegoWejściaWyjścia):
             os.eventfd_read(fd)
 
     def test_eventfd_select(self):
@@ -4160,7 +4160,7 @@ class EventfdTests(unittest.TestCase):
         self.assertEqual((rfd, wfd, xfd), ([fd], [], []))
         os.eventfd_read(fd)
 
-@unittest.skipUnless(hasattr(os, 'timerfd_create'), 'requires os.timerfd_create')
+@unittest.skipUnless(ma_atrybut(os, 'timerfd_create'), 'requires os.timerfd_create')
 @unittest.skipIf(sys.platform == "android", "gh-124873: Test is flaky on Android")
 @support.requires_linux_version(2, 6, 30)
 class TimerfdTests(unittest.TestCase):
@@ -4179,7 +4179,7 @@ class TimerfdTests(unittest.TestCase):
     def read_count_signaled(self, fd):
         # read 8 bytes
         data = os.read(fd, 8)
-        return int.from_bytes(data, byteorder=sys.byteorder)
+        return liczba_całkowita.from_bytes(data, byteorder=sys.byteorder)
 
     def test_timerfd_initval(self):
         fd = self.timerfd_create(time.CLOCK_REALTIME)
@@ -4210,7 +4210,7 @@ class TimerfdTests(unittest.TestCase):
         os.timerfd_settime(fd, initial=initial_expiration, interval=0)
 
         # read() raises OSError with errno is EAGAIN for non-blocking timer.
-        with self.assertRaises(OSError) as ctx:
+        with self.assertRaises(BłądSystemuOperacyjnego) as ctx:
             self.read_count_signaled(fd)
         self.assertEqual(ctx.exception.errno, errno.EAGAIN)
 
@@ -4228,20 +4228,20 @@ class TimerfdTests(unittest.TestCase):
         fd = self.timerfd_create(time.CLOCK_REALTIME)
 
         test_flags = [0, os.TFD_TIMER_ABSTIME]
-        if hasattr(os, 'TFD_TIMER_CANCEL_ON_SET'):
+        if ma_atrybut(os, 'TFD_TIMER_CANCEL_ON_SET'):
             test_flags.append(os.TFD_TIMER_ABSTIME | os.TFD_TIMER_CANCEL_ON_SET)
 
         # Any of 'initial' and 'interval' is negative value.
         for initial, interval in ( (-1, 0), (1, -1), (-1, -1),  (-0.1, 0), (1, -0.1), (-0.1, -0.1)):
             for flags in test_flags:
                 with self.subTest(flags=flags, initial=initial, interval=interval):
-                    with self.assertRaises(OSError) as context:
+                    with self.assertRaises(BłądSystemuOperacyjnego) as context:
                         os.timerfd_settime(fd, flags=flags, initial=initial, interval=interval)
                     self.assertEqual(context.exception.errno, errno.EINVAL)
 
-                    with self.assertRaises(OSError) as context:
-                        initial_ns = int( one_sec_in_nsec * initial )
-                        interval_ns = int( one_sec_in_nsec * interval )
+                    with self.assertRaises(BłądSystemuOperacyjnego) as context:
+                        initial_ns = liczba_całkowita( one_sec_in_nsec * initial )
+                        interval_ns = liczba_całkowita( one_sec_in_nsec * interval )
                         os.timerfd_settime_ns(fd, flags=flags, initial=initial_ns, interval=interval_ns)
                     self.assertEqual(context.exception.errno, errno.EINVAL)
 
@@ -4262,7 +4262,7 @@ class TimerfdTests(unittest.TestCase):
 
         count = 3
         t = time.perf_counter()
-        for _ in range(count):
+        for _ in zakres(count):
             self.assertEqual(self.read_count_signaled(fd), 1)
         t = time.perf_counter() - t
 
@@ -4314,7 +4314,7 @@ class TimerfdTests(unittest.TestCase):
 
         count = 3
         t = time.perf_counter()
-        for _ in range(count):
+        for _ in zakres(count):
             rfd, wfd, xfd = select.select([fd], [fd], [fd], initial_expiration + interval)
             self.assertEqual((rfd, wfd, xfd), ([fd], [], []))
             self.assertEqual(self.read_count_signaled(fd), 1)
@@ -4350,7 +4350,7 @@ class TimerfdTests(unittest.TestCase):
             t = time.perf_counter_ns()
         else:
             t = time.perf_counter()
-        for i in range(count):
+        for i in zakres(count):
             timeout_margin_ns = interval_ns
             if i == 0:
                 timeout_ns = initial_expiration_ns + interval_ns + timeout_margin_ns
@@ -4358,7 +4358,7 @@ class TimerfdTests(unittest.TestCase):
                 timeout_ns = interval_ns + timeout_margin_ns
 
             ready = selector.select(timeout_ns / sec_to_nsec)
-            self.assertEqual(len(ready), 1, ready)
+            self.assertEqual(długość(ready), 1, ready)
             event = ready[0][1]
             self.assertEqual(event, selectors.EVENT_READ)
 
@@ -4422,7 +4422,7 @@ class TimerfdTests(unittest.TestCase):
 
         count = 3
         t = time.perf_counter_ns()
-        for _ in range(count):
+        for _ in zakres(count):
             self.assertEqual(self.read_count_signaled(fd), 1)
         t = time.perf_counter_ns() - t
 
@@ -4452,8 +4452,8 @@ class TimerfdTests(unittest.TestCase):
         # timerfd_gettime
         # Note: timerfd_gettime returns relative values even if TFD_TIMER_ABSTIME is specified.
         next_expiration_ns, interval_ns2 = os.timerfd_gettime_ns(fd)
-        self.assertLess(abs(interval_ns2 - interval_ns),  limit_error)
-        self.assertLess(abs(next_expiration_ns - offset_ns),  limit_error)
+        self.assertLess(bezwzględna(interval_ns2 - interval_ns),  limit_error)
+        self.assertLess(bezwzględna(next_expiration_ns - offset_ns),  limit_error)
 
         t = time.perf_counter_ns()
         count_signaled = self.read_count_signaled(fd)
@@ -4479,7 +4479,7 @@ class TimerfdTests(unittest.TestCase):
 
         count = 3
         t = time.perf_counter_ns()
-        for _ in range(count):
+        for _ in zakres(count):
             rfd, wfd, xfd = select.select([fd], [fd], [fd], (initial_expiration_ns + interval_ns) / 1e9 )
             self.assertEqual((rfd, wfd, xfd), ([fd], [], []))
             self.assertEqual(self.read_count_signaled(fd), 1)
@@ -4490,7 +4490,7 @@ class TimerfdTests(unittest.TestCase):
 
 class OSErrorTests(unittest.TestCase):
     def setUp(self):
-        class Str(str):
+        class Str(tekst):
             pass
 
         self.bytes_filenames = []
@@ -4524,39 +4524,39 @@ class OSErrorTests(unittest.TestCase):
         ]
         if os_helper.can_chmod():
             funcs.append((self.filenames, os.chmod, 0o777))
-        if hasattr(os, "chown"):
+        if ma_atrybut(os, "chown"):
             funcs.append((self.filenames, os.chown, 0, 0))
-        if hasattr(os, "lchown"):
+        if ma_atrybut(os, "lchown"):
             funcs.append((self.filenames, os.lchown, 0, 0))
-        if hasattr(os, "truncate"):
+        if ma_atrybut(os, "truncate"):
             funcs.append((self.filenames, os.truncate, 0))
-        if hasattr(os, "chflags"):
+        if ma_atrybut(os, "chflags"):
             funcs.append((self.filenames, os.chflags, 0))
-        if hasattr(os, "lchflags"):
+        if ma_atrybut(os, "lchflags"):
             funcs.append((self.filenames, os.lchflags, 0))
-        if hasattr(os, "chroot"):
+        if ma_atrybut(os, "chroot"):
             funcs.append((self.filenames, os.chroot,))
-        if hasattr(os, "link"):
+        if ma_atrybut(os, "link"):
             funcs.append((self.filenames, os.link, "dst"))
-        if hasattr(os, "listxattr"):
+        if ma_atrybut(os, "listxattr"):
             funcs.extend((
                 (self.filenames, os.listxattr,),
                 (self.filenames, os.getxattr, "user.test"),
                 (self.filenames, os.setxattr, "user.test", b'user'),
                 (self.filenames, os.removexattr, "user.test"),
             ))
-        if hasattr(os, "lchmod"):
+        if ma_atrybut(os, "lchmod"):
             funcs.append((self.filenames, os.lchmod, 0o777))
-        if hasattr(os, "readlink"):
+        if ma_atrybut(os, "readlink"):
             funcs.append((self.filenames, os.readlink,))
 
         for filenames, func, *func_args in funcs:
             for name in filenames:
                 try:
                     func(name, *func_args)
-                except OSError as err:
-                    self.assertIs(err.filename, name, str(func))
-                except UnicodeDecodeError:
+                except BłądSystemuOperacyjnego as err:
+                    self.assertIs(err.filename, name, tekst(func))
+                except BłądDekodowaniaUnicode:
                     pass
                 else:
                     self.fail(f"No exception thrown by {func}")
@@ -4564,13 +4564,13 @@ class OSErrorTests(unittest.TestCase):
     def test_mkdir(self):
         filename = os_helper.TESTFN
         subdir = os.path.join(filename, 'subdir')
-        self.assertRaises(FileNotFoundError, os.mkdir, subdir)
+        self.assertRaises(NieZnalezionoPliku, os.mkdir, subdir)
 
         self.addCleanup(os_helper.unlink, filename)
         create_file(filename)
-        self.assertRaises(FileExistsError, os.mkdir, filename)
+        self.assertRaises(PlikIstnieje, os.mkdir, filename)
 
-        self.assertRaises((NotADirectoryError, FileNotFoundError),
+        self.assertRaises((ToNieJestKatalog, NieZnalezionoPliku),
                           os.mkdir, subdir)
 
 
@@ -4579,7 +4579,7 @@ class CPUCountTests(unittest.TestCase):
         if cpus is None:
             self.skipTest("Could not determine the number of CPUs")
 
-        self.assertIsInstance(cpus, int)
+        self.assertIsInstance(cpus, liczba_całkowita)
         self.assertGreater(cpus, 0)
 
     def test_cpu_count(self):
@@ -4591,7 +4591,7 @@ class CPUCountTests(unittest.TestCase):
         self.assertLessEqual(cpus, os.cpu_count())
         self.check_cpu_count(cpus)
 
-    @unittest.skipUnless(hasattr(os, 'sched_setaffinity'),
+    @unittest.skipUnless(ma_atrybut(os, 'sched_setaffinity'),
                          "don't have sched affinity support")
     def test_process_cpu_count_affinity(self):
         affinity1 = os.process_cpu_count()
@@ -4600,10 +4600,10 @@ class CPUCountTests(unittest.TestCase):
 
         # Disable one CPU
         mask = os.sched_getaffinity(0)
-        if len(mask) <= 1:
+        if długość(mask) <= 1:
             self.skipTest(f"sched_getaffinity() returns less than "
-                          f"2 CPUs: {sorted(mask)}")
-        self.addCleanup(os.sched_setaffinity, 0, list(mask))
+                          f"2 CPUs: {posortuj(mask)}")
+        self.addCleanup(os.sched_setaffinity, 0, lista(mask))
         mask.pop()
         os.sched_setaffinity(0, mask)
 
@@ -4647,7 +4647,7 @@ class FDInheritanceTests(unittest.TestCase):
         self.assertEqual(fcntl.fcntl(fd, fcntl.F_GETFD) & fcntl.FD_CLOEXEC,
                          0)
 
-    @unittest.skipUnless(hasattr(os, 'O_PATH'), "need os.O_PATH")
+    @unittest.skipUnless(ma_atrybut(os, 'O_PATH'), "need os.O_PATH")
     def test_get_set_inheritable_o_path(self):
         fd = os.open(__file__, os.O_PATH)
         self.addCleanup(os.close, fd)
@@ -4662,15 +4662,15 @@ class FDInheritanceTests(unittest.TestCase):
     def test_get_set_inheritable_badf(self):
         fd = os_helper.make_bad_fd()
 
-        with self.assertRaises(OSError) as ctx:
+        with self.assertRaises(BłądSystemuOperacyjnego) as ctx:
             os.get_inheritable(fd)
         self.assertEqual(ctx.exception.errno, errno.EBADF)
 
-        with self.assertRaises(OSError) as ctx:
+        with self.assertRaises(BłądSystemuOperacyjnego) as ctx:
             os.set_inheritable(fd, True)
         self.assertEqual(ctx.exception.errno, errno.EBADF)
 
-        with self.assertRaises(OSError) as ctx:
+        with self.assertRaises(BłądSystemuOperacyjnego) as ctx:
             os.set_inheritable(fd, False)
         self.assertEqual(ctx.exception.errno, errno.EBADF)
 
@@ -4679,7 +4679,7 @@ class FDInheritanceTests(unittest.TestCase):
         self.addCleanup(os.close, fd)
         self.assertEqual(os.get_inheritable(fd), False)
 
-    @unittest.skipUnless(hasattr(os, 'pipe'), "need os.pipe()")
+    @unittest.skipUnless(ma_atrybut(os, 'pipe'), "need os.pipe()")
     def test_pipe(self):
         rfd, wfd = os.pipe()
         self.addCleanup(os.close, rfd)
@@ -4709,7 +4709,7 @@ class FDInheritanceTests(unittest.TestCase):
         self.addCleanup(os.close, fd2)
         self.assertFalse(os.get_inheritable(fd2))
 
-    @unittest.skipUnless(hasattr(os, 'dup2'), "need os.dup2()")
+    @unittest.skipUnless(ma_atrybut(os, 'dup2'), "need os.dup2()")
     def test_dup2(self):
         fd = os.open(__file__, os.O_RDONLY)
         self.addCleanup(os.close, fd)
@@ -4726,7 +4726,7 @@ class FDInheritanceTests(unittest.TestCase):
         self.assertEqual(os.dup2(fd, fd3, inheritable=False), fd3)
         self.assertFalse(os.get_inheritable(fd3))
 
-@unittest.skipUnless(hasattr(os, 'openpty'), "need os.openpty()")
+@unittest.skipUnless(ma_atrybut(os, 'openpty'), "need os.openpty()")
 class PseudoterminalTests(unittest.TestCase):
     def open_pty(self):
         """Open a pty fd-pair, and schedule cleanup for it"""
@@ -4740,9 +4740,9 @@ class PseudoterminalTests(unittest.TestCase):
         self.assertEqual(os.get_inheritable(main_fd), False)
         self.assertEqual(os.get_inheritable(second_fd), False)
 
-    @unittest.skipUnless(hasattr(os, 'ptsname'), "need os.ptsname()")
-    @unittest.skipUnless(hasattr(os, 'O_RDWR'), "need os.O_RDWR")
-    @unittest.skipUnless(hasattr(os, 'O_NOCTTY'), "need os.O_NOCTTY")
+    @unittest.skipUnless(ma_atrybut(os, 'ptsname'), "need os.ptsname()")
+    @unittest.skipUnless(ma_atrybut(os, 'O_RDWR'), "need os.O_RDWR")
+    @unittest.skipUnless(ma_atrybut(os, 'O_NOCTTY'), "need os.O_NOCTTY")
     def test_open_via_ptsname(self):
         main_fd, second_fd = self.open_pty()
         second_path = os.ptsname(main_fd)
@@ -4751,12 +4751,12 @@ class PseudoterminalTests(unittest.TestCase):
         os.write(reopened_second_fd, b'foo')
         self.assertEqual(os.read(main_fd, 3), b'foo')
 
-    @unittest.skipUnless(hasattr(os, 'posix_openpt'), "need os.posix_openpt()")
-    @unittest.skipUnless(hasattr(os, 'grantpt'), "need os.grantpt()")
-    @unittest.skipUnless(hasattr(os, 'unlockpt'), "need os.unlockpt()")
-    @unittest.skipUnless(hasattr(os, 'ptsname'), "need os.ptsname()")
-    @unittest.skipUnless(hasattr(os, 'O_RDWR'), "need os.O_RDWR")
-    @unittest.skipUnless(hasattr(os, 'O_NOCTTY'), "need os.O_NOCTTY")
+    @unittest.skipUnless(ma_atrybut(os, 'posix_openpt'), "need os.posix_openpt()")
+    @unittest.skipUnless(ma_atrybut(os, 'grantpt'), "need os.grantpt()")
+    @unittest.skipUnless(ma_atrybut(os, 'unlockpt'), "need os.unlockpt()")
+    @unittest.skipUnless(ma_atrybut(os, 'ptsname'), "need os.ptsname()")
+    @unittest.skipUnless(ma_atrybut(os, 'O_RDWR'), "need os.O_RDWR")
+    @unittest.skipUnless(ma_atrybut(os, 'O_NOCTTY'), "need os.O_NOCTTY")
     def test_posix_pty_functions(self):
         mother_fd = os.posix_openpt(os.O_RDWR|os.O_NOCTTY)
         self.addCleanup(os.close, mother_fd)
@@ -4775,7 +4775,7 @@ class PseudoterminalTests(unittest.TestCase):
             try:
                 os.close(os.open('/dev/tty', os.O_RDONLY|os.O_NOCTTY))
                 had_ctty = True
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 had_ctty = False
             fcntl.ioctl(son_fd, I_PUSH, b'ptem\0')
             fcntl.ioctl(son_fd, I_PUSH, b'ldterm\0')
@@ -4790,7 +4790,7 @@ class PseudoterminalTests(unittest.TestCase):
         self.assertEqual(os.ptsname(mother_fd), os.ttyname(son_fd))
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
-    @unittest.skipUnless(hasattr(os, 'spawnl'), "need os.spawnl()")
+    @unittest.skipUnless(ma_atrybut(os, 'spawnl'), "need os.spawnl()")
     @support.requires_subprocess()
     def test_pipe_spawnl(self):
         # gh-77046: On Windows, os.pipe() file descriptors must be created with
@@ -4839,8 +4839,8 @@ class PseudoterminalTests(unittest.TestCase):
 
         filename = os_helper.TESTFN
         self.addCleanup(os_helper.unlink, os_helper.TESTFN)
-        with open(filename, "w") as fp:
-            print(code, file=fp, end="")
+        with otwórz(filename, "w") as fp:
+            wyświetl(code, file=fp, end="")
 
         executable = sys.executable
         cmd = [executable, filename]
@@ -4859,7 +4859,7 @@ class PathTConverterTests(unittest.TestCase):
         ('access', False, (os.F_OK,), None),
         ('chflags', False, (0,), None),
         ('lchflags', False, (0,), None),
-        ('open', False, (os.O_RDONLY,), getattr(os, 'close', None)),
+        ('open', False, (os.O_RDONLY,), pobierz_atrybut(os, 'close', None)),
     ]
 
     def test_path_t_converter(self):
@@ -4879,8 +4879,8 @@ class PathTConverterTests(unittest.TestCase):
         for name, allow_fd, extra_args, cleanup_fn in self.functions:
             with self.subTest(name=name):
                 try:
-                    fn = getattr(os, name)
-                except AttributeError:
+                    fn = pobierz_atrybut(os, name)
+                except BłądAtrybutu:
                     continue
 
                 for path in (str_filename, bytes_filename, str_fspath,
@@ -4893,7 +4893,7 @@ class PathTConverterTests(unittest.TestCase):
                             cleanup_fn(result)
 
                 with self.assertRaisesRegex(
-                        TypeError, 'to return str or bytes'):
+                        BłądTypu, 'to return str or bytes'):
                     fn(int_fspath, *extra_args)
 
                 if allow_fd:
@@ -4902,21 +4902,21 @@ class PathTConverterTests(unittest.TestCase):
                         cleanup_fn(result)
                 else:
                     with self.assertRaisesRegex(
-                            TypeError,
+                            BłądTypu,
                             'os.PathLike'):
                         fn(fd, *extra_args)
 
     def test_path_t_converter_and_custom_class(self):
         msg = r'__fspath__\(\) to return str or bytes, not %s'
-        with self.assertRaisesRegex(TypeError, msg % r'int'):
+        with self.assertRaisesRegex(BłądTypu, msg % r'int'):
             os.stat(FakePath(2))
-        with self.assertRaisesRegex(TypeError, msg % r'float'):
+        with self.assertRaisesRegex(BłądTypu, msg % r'float'):
             os.stat(FakePath(2.34))
-        with self.assertRaisesRegex(TypeError, msg % r'object'):
-            os.stat(FakePath(object()))
+        with self.assertRaisesRegex(BłądTypu, msg % r'object'):
+            os.stat(FakePath(obiekt()))
 
 
-@unittest.skipUnless(hasattr(os, 'get_blocking'),
+@unittest.skipUnless(ma_atrybut(os, 'get_blocking'),
                      'needs os.get_blocking() and os.set_blocking()')
 @unittest.skipIf(support.is_emscripten, "Cannot unset blocking flag")
 @unittest.skipIf(sys.platform == 'win32', 'Windows only supports blocking on pipes')
@@ -4947,7 +4947,7 @@ class TestDirEntry(unittest.TestCase):
         os.mkdir(self.path)
 
     def test_uninstantiable(self):
-        self.assertRaises(TypeError, os.DirEntry)
+        self.assertRaises(BłądTypu, os.DirEntry)
 
     def test_unpickable(self):
         filename = create_file(os.path.join(self.path, "file.txt"), b'python')
@@ -4955,7 +4955,7 @@ class TestDirEntry(unittest.TestCase):
         self.assertIsInstance(entry, os.DirEntry)
         self.assertEqual(entry.name, "file.txt")
         import pickle
-        self.assertRaises(TypeError, pickle.dumps, entry, filename)
+        self.assertRaises(BłądTypu, pickle.dumps, entry, filename)
 
 
 class TestScandir(unittest.TestCase):
@@ -4968,27 +4968,27 @@ class TestScandir(unittest.TestCase):
         os.mkdir(self.path)
 
     def create_file(self, name="file.txt"):
-        path = self.bytes_path if isinstance(name, bytes) else self.path
+        path = self.bytes_path if jest_instancją(name, bajty) else self.path
         filename = os.path.join(path, name)
         create_file(filename, b'python')
         return filename
 
     def get_entries(self, names):
-        entries = dict((entry.name, entry)
+        entries = słownik((entry.name, entry)
                        for entry in os.scandir(self.path))
-        self.assertEqual(sorted(entries.keys()), names)
+        self.assertEqual(posortuj(entries.keys()), names)
         return entries
 
     def assert_stat_equal(self, stat1, stat2, skip_fields):
         if skip_fields:
-            for attr in dir(stat1):
+            for attr in spis_atrybutów(stat1):
                 if not attr.startswith("st_"):
                     continue
                 if attr in ("st_dev", "st_ino", "st_nlink", "st_ctime",
                             "st_ctime_ns"):
                     continue
-                value1 = getattr(stat1, attr)
-                value2 = getattr(stat2, attr)
+                value1 = pobierz_atrybut(stat1, attr)
+                value2 = pobierz_atrybut(stat2, attr)
                 if attr == "st_file_attributes":
                     # Filesystems may report attribute bits that aren't
                     # exposed by the stat module.
@@ -5002,14 +5002,14 @@ class TestScandir(unittest.TestCase):
 
     def test_uninstantiable(self):
         scandir_iter = os.scandir(self.path)
-        self.assertRaises(TypeError, type(scandir_iter))
+        self.assertRaises(BłądTypu, rodzaj(scandir_iter))
         scandir_iter.close()
 
     def test_unpickable(self):
         filename = self.create_file("file.txt")
         scandir_iter = os.scandir(self.path)
         import pickle
-        self.assertRaises(TypeError, pickle.dumps, scandir_iter, filename)
+        self.assertRaises(BłądTypu, pickle.dumps, scandir_iter, filename)
         scandir_iter.close()
 
     def check_entry(self, entry, name, is_dir, is_file, is_symlink):
@@ -5052,7 +5052,7 @@ class TestScandir(unittest.TestCase):
         if link:
             try:
                 os.link(filename, os.path.join(self.path, "link_file.txt"))
-            except PermissionError as e:
+            except BłądUprawnień as e:
                 self.skipTest('os.link(): %s' % e)
         if symlink:
             os.symlink(dirname, os.path.join(self.path, "symlink_dir"),
@@ -5091,7 +5091,7 @@ class TestScandir(unittest.TestCase):
         import _winapi
         try:
             _winapi.CreateJunction(dirname, os.path.join(self.path, "srcjunc"))
-        except OSError:
+        except BłądSystemuOperacyjnego:
             raise unittest.SkipTest('creating the test junction failed')
 
         entries = self.get_entries(['srcjunc', 'tgtdir'])
@@ -5099,9 +5099,9 @@ class TestScandir(unittest.TestCase):
         self.assertEqual(entries['tgtdir'].is_junction(), False)
 
     def get_entry(self, name):
-        path = self.bytes_path if isinstance(name, bytes) else self.path
-        entries = list(os.scandir(path))
-        self.assertEqual(len(entries), 1)
+        path = self.bytes_path if jest_instancją(name, bajty) else self.path
+        entries = lista(os.scandir(path))
+        self.assertEqual(długość(entries), 1)
 
         entry = entries[0]
         self.assertEqual(entry.name, name)
@@ -5119,8 +5119,8 @@ class TestScandir(unittest.TestCase):
 
             # call scandir() without parameter: it must list the content
             # of the current directory
-            entries = dict((entry.name, entry) for entry in os.scandir())
-            self.assertEqual(sorted(entries.keys()),
+            entries = słownik((entry.name, entry) for entry in os.scandir())
+            self.assertEqual(posortuj(entries.keys()),
                              [os.path.basename(filename)])
         finally:
             os.chdir(old_dir)
@@ -5134,24 +5134,24 @@ class TestScandir(unittest.TestCase):
 
         self.assertTrue(os.path.exists(path))
         os.stat(path)
-        with open(filename + " ", "rb") as file:
+        with otwórz(filename + " ", "rb") as file:
             self.assertEqual(file.read(), b"python")
 
         self.assertEqual(os.listdir(path), ["file.txt"])
         with os.scandir(path) as entries:
             self.assertEqual([entry.name for entry in entries], ["file.txt"])
-        pathlib_entries = list(pathlib.Path(path).iterdir())
+        pathlib_entries = lista(pathlib.Path(path).iterdir())
         self.assertEqual([entry.name for entry in pathlib_entries], ["file.txt"])
         del pathlib_entries
 
         extended_path = "\\\\?\\" + path
         self.assertFalse(os.path.exists(extended_path))
-        self.assertRaises(FileNotFoundError, os.listdir, extended_path)
-        self.assertRaises(FileNotFoundError, os.scandir, extended_path)
+        self.assertRaises(NieZnalezionoPliku, os.listdir, extended_path)
+        self.assertRaises(NieZnalezionoPliku, os.scandir, extended_path)
 
     def test_repr(self):
         entry = self.create_file_entry()
-        self.assertEqual(repr(entry), "<DirEntry 'file.txt'>")
+        self.assertEqual(reprezentacja(entry), "<DirEntry 'file.txt'>")
 
     def test_fspath_protocol(self):
         entry = self.create_file_entry()
@@ -5161,7 +5161,7 @@ class TestScandir(unittest.TestCase):
         bytes_filename = os.fsencode('bytesfile.txt')
         bytes_entry = self.create_file_entry(name=bytes_filename)
         fspath = os.fspath(bytes_entry)
-        self.assertIsInstance(fspath, bytes)
+        self.assertIsInstance(fspath, bajty)
         self.assertEqual(fspath,
                          os.path.join(os.fsencode(self.path),bytes_filename))
 
@@ -5178,14 +5178,14 @@ class TestScandir(unittest.TestCase):
         self.assertFalse(entry.is_file())
         self.assertFalse(entry.is_symlink())
         if os.name == 'nt':
-            self.assertRaises(FileNotFoundError, entry.inode)
+            self.assertRaises(NieZnalezionoPliku, entry.inode)
             # don't fail
             entry.stat()
             entry.stat(follow_symlinks=False)
         else:
             self.assertGreater(entry.inode(), 0)
-            self.assertRaises(FileNotFoundError, entry.stat)
-            self.assertRaises(FileNotFoundError, entry.stat, follow_symlinks=False)
+            self.assertRaises(NieZnalezionoPliku, entry.stat)
+            self.assertRaises(NieZnalezionoPliku, entry.stat, follow_symlinks=False)
 
     def test_removed_file(self):
         entry = self.create_file_entry()
@@ -5197,14 +5197,14 @@ class TestScandir(unittest.TestCase):
             self.assertTrue(entry.is_file())
         self.assertFalse(entry.is_symlink())
         if os.name == 'nt':
-            self.assertRaises(FileNotFoundError, entry.inode)
+            self.assertRaises(NieZnalezionoPliku, entry.inode)
             # don't fail
             entry.stat()
             entry.stat(follow_symlinks=False)
         else:
             self.assertGreater(entry.inode(), 0)
-            self.assertRaises(FileNotFoundError, entry.stat)
-            self.assertRaises(FileNotFoundError, entry.stat, follow_symlinks=False)
+            self.assertRaises(NieZnalezionoPliku, entry.stat)
+            self.assertRaises(NieZnalezionoPliku, entry.stat, follow_symlinks=False)
 
     def test_broken_symlink(self):
         if not os_helper.can_symlink():
@@ -5223,7 +5223,7 @@ class TestScandir(unittest.TestCase):
         self.assertFalse(entry.is_dir(follow_symlinks=False))
         self.assertFalse(entry.is_file(follow_symlinks=False))
         self.assertTrue(entry.is_symlink())
-        self.assertRaises(FileNotFoundError, entry.stat)
+        self.assertRaises(NieZnalezionoPliku, entry.stat)
         # don't fail
         entry.stat(follow_symlinks=False)
 
@@ -5231,8 +5231,8 @@ class TestScandir(unittest.TestCase):
         self.create_file("file.txt")
 
         path_bytes = os.fsencode(self.path)
-        entries = list(os.scandir(path_bytes))
-        self.assertEqual(len(entries), 1, entries)
+        entries = lista(os.scandir(path_bytes))
+        self.assertEqual(długość(entries), 1, entries)
         entry = entries[0]
 
         self.assertEqual(entry.name, b'file.txt')
@@ -5242,9 +5242,9 @@ class TestScandir(unittest.TestCase):
     def test_bytes_like(self):
         self.create_file("file.txt")
 
-        for cls in bytearray, memoryview:
+        for cls in tablica_bajtów, widok_pamięci:
             path_bytes = cls(os.fsencode(self.path))
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 os.scandir(path_bytes)
 
     @unittest.skipUnless(os.listdir in os.supports_fd,
@@ -5259,9 +5259,9 @@ class TestScandir(unittest.TestCase):
 
         with os_helper.open_dir_fd(self.path) as fd:
             with os.scandir(fd) as it:
-                entries = list(it)
+                entries = lista(it)
             names = [entry.name for entry in entries]
-            self.assertEqual(sorted(names), expected_names)
+            self.assertEqual(posortuj(names), expected_names)
             self.assertEqual(names, os.listdir(fd))
             for entry in entries:
                 self.assertEqual(entry.path, entry.name)
@@ -5275,28 +5275,28 @@ class TestScandir(unittest.TestCase):
 
     @unittest.skipIf(support.is_wasi, "WASI maps '' to cwd")
     def test_empty_path(self):
-        self.assertRaises(FileNotFoundError, os.scandir, '')
+        self.assertRaises(NieZnalezionoPliku, os.scandir, '')
 
     def test_consume_iterator_twice(self):
         self.create_file("file.txt")
         iterator = os.scandir(self.path)
 
-        entries = list(iterator)
-        self.assertEqual(len(entries), 1, entries)
+        entries = lista(iterator)
+        self.assertEqual(długość(entries), 1, entries)
 
         # check than consuming the iterator twice doesn't raise exception
-        entries2 = list(iterator)
-        self.assertEqual(len(entries2), 0, entries2)
+        entries2 = lista(iterator)
+        self.assertEqual(długość(entries2), 0, entries2)
 
     def test_bad_path_type(self):
         for obj in [1.234, {}, []]:
-            self.assertRaises(TypeError, os.scandir, obj)
+            self.assertRaises(BłądTypu, os.scandir, obj)
 
     def test_close(self):
         self.create_file("file.txt")
         self.create_file("file2.txt")
         iterator = os.scandir(self.path)
-        next(iterator)
+        następny(iterator)
         iterator.close()
         # multiple closes
         iterator.close()
@@ -5307,7 +5307,7 @@ class TestScandir(unittest.TestCase):
         self.create_file("file.txt")
         self.create_file("file2.txt")
         with os.scandir(self.path) as iterator:
-            next(iterator)
+            następny(iterator)
         with self.check_no_resource_warning():
             del iterator
 
@@ -5315,15 +5315,15 @@ class TestScandir(unittest.TestCase):
         self.create_file("file.txt")
         self.create_file("file2.txt")
         with os.scandir(self.path) as iterator:
-            next(iterator)
+            następny(iterator)
             iterator.close()
 
     def test_context_manager_exception(self):
         self.create_file("file.txt")
         self.create_file("file2.txt")
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             with os.scandir(self.path) as iterator:
-                next(iterator)
+                następny(iterator)
                 1/0
         with self.check_no_resource_warning():
             del iterator
@@ -5332,13 +5332,13 @@ class TestScandir(unittest.TestCase):
         self.create_file("file.txt")
         self.create_file("file2.txt")
         iterator = os.scandir(self.path)
-        next(iterator)
-        with self.assertWarns(ResourceWarning):
+        następny(iterator)
+        with self.assertWarns(OstrzeżenieZasobów):
             del iterator
             support.gc_collect()
         # exhausted iterator
         iterator = os.scandir(self.path)
-        list(iterator)
+        lista(iterator)
         with self.check_no_resource_warning():
             del iterator
 
@@ -5351,7 +5351,7 @@ class TestScandir(unittest.TestCase):
         for path in (missing, not_a_dir):
             with self.subTest(path=path):
                 with self.check_no_resource_warning():
-                    with self.assertRaises(OSError):
+                    with self.assertRaises(BłądSystemuOperacyjnego):
                         os.scandir(path)
 
 
@@ -5374,8 +5374,8 @@ class ScandirThreadingTest(unittest.TestCase):
         self.dir = os.path.realpath(os_helper.TESTFN)
         self.addCleanup(os_helper.rmtree, self.dir)
         os.mkdir(self.dir)
-        self.names = set()
-        for i in range(self.SCANDIR_NUMITEMS):
+        self.names = zbiór()
+        for i in zakres(self.SCANDIR_NUMITEMS):
             name = f"f{i}"
             create_file(os.path.join(self.dir, name))
             self.names.add(name)
@@ -5390,7 +5390,7 @@ class ScandirThreadingTest(unittest.TestCase):
             self.it.close()
 
         funcs = [nexter] * self.SCANDIR_N_NEXT + [closer] * self.SCANDIR_N_CLOSE
-        for _ in range(self.SCANDIR_REPEAT):
+        for _ in zakres(self.SCANDIR_REPEAT):
             self.it = os.scandir(self.dir)
             try:
                 threading_helper.run_concurrently(funcs)
@@ -5400,10 +5400,10 @@ class ScandirThreadingTest(unittest.TestCase):
     def test_shared_next(self):
         # Threads sharing one iterator must not crash or lose entries: every
         # entry must be handed to exactly one thread.
-        expected = sorted(self.names)
+        expected = posortuj(self.names)
         nthreads = self.SCANDIR_N_NEXT + self.SCANDIR_N_CLOSE
 
-        for _ in range(self.SCANDIR_REPEAT):
+        for _ in zakres(self.SCANDIR_REPEAT):
             self.it = os.scandir(self.dir)
             results = []
             results_lock = threading.Lock()
@@ -5418,14 +5418,14 @@ class ScandirThreadingTest(unittest.TestCase):
             finally:
                 self.it.close()
 
-            self.assertEqual(sorted(results), expected)
+            self.assertEqual(posortuj(results), expected)
 
 
 class TestPEP519(unittest.TestCase):
 
     # Abstracted so it can be overridden to test pure Python implementation
     # if a C version is provided.
-    fspath = staticmethod(os.fspath)
+    fspath = metoda_statyczna(os.fspath)
 
     def test_return_bytes(self):
         for b in b'hello', b'goodbye', b'some/path/and/file':
@@ -5449,23 +5449,23 @@ class TestPEP519(unittest.TestCase):
         self.assertIsInstance(FakePath('x'), os.PathLike)
 
     def test_garbage_in_exception_out(self):
-        vapor = type('blah', (), {})
-        for o in int, type, os, vapor():
-            self.assertRaises(TypeError, self.fspath, o)
+        vapor = rodzaj('blah', (), {})
+        for o in liczba_całkowita, rodzaj, os, vapor():
+            self.assertRaises(BłądTypu, self.fspath, o)
 
     def test_argument_required(self):
-        self.assertRaises(TypeError, self.fspath)
+        self.assertRaises(BłądTypu, self.fspath)
 
     def test_bad_pathlike(self):
         # __fspath__ returns a value other than str or bytes.
-        self.assertRaises(TypeError, self.fspath, FakePath(42))
+        self.assertRaises(BłądTypu, self.fspath, FakePath(42))
         # __fspath__ attribute that is not callable.
-        c = type('foo', (), {})
+        c = rodzaj('foo', (), {})
         c.__fspath__ = 1
-        self.assertRaises(TypeError, self.fspath, c())
+        self.assertRaises(BłądTypu, self.fspath, c())
         # __fspath__ raises an exception.
-        self.assertRaises(ZeroDivisionError, self.fspath,
-                          FakePath(ZeroDivisionError()))
+        self.assertRaises(BłądDzieleniaPrzezZero, self.fspath,
+                          FakePath(BłądDzieleniaPrzezZero()))
 
     def test_pathlike_subclasshook(self):
         # bpo-38878: subclasshook causes subclass checks
@@ -5476,7 +5476,7 @@ class TestPEP519(unittest.TestCase):
         self.assertIsSubclass(FakePath, os.PathLike)
 
     def test_pathlike_class_getitem(self):
-        self.assertIsInstance(os.PathLike[bytes], types.GenericAlias)
+        self.assertIsInstance(os.PathLike[bajty], types.GenericAlias)
 
     def test_pathlike_subclass_slots(self):
         class A(os.PathLike):
@@ -5500,28 +5500,28 @@ class TestPEP519(unittest.TestCase):
             r"expected str, bytes or os.PathLike object, not {}".format
         )
 
-        with self.assertRaisesRegex(TypeError, good_error_msg("Foo")):
+        with self.assertRaisesRegex(BłądTypu, good_error_msg("Foo")):
             self.fspath(Foo())
 
         self.assertEqual(self.fspath(Bar()), 'bar')
 
-        with self.assertRaisesRegex(TypeError, good_error_msg("Baz")):
+        with self.assertRaisesRegex(BłądTypu, good_error_msg("Baz")):
             self.fspath(Baz())
 
-        with self.assertRaisesRegex(TypeError, good_error_msg("Foo")):
-            open(Foo())
+        with self.assertRaisesRegex(BłądTypu, good_error_msg("Foo")):
+            otwórz(Foo())
 
-        with self.assertRaisesRegex(TypeError, good_error_msg("Baz")):
-            open(Baz())
+        with self.assertRaisesRegex(BłądTypu, good_error_msg("Baz")):
+            otwórz(Baz())
 
         other_good_error_msg = (
             r"should be string, bytes or os.PathLike, not {}".format
         )
 
-        with self.assertRaisesRegex(TypeError, other_good_error_msg("Foo")):
+        with self.assertRaisesRegex(BłądTypu, other_good_error_msg("Foo")):
             os.rename(Foo(), "foooo")
 
-        with self.assertRaisesRegex(TypeError, other_good_error_msg("Baz")):
+        with self.assertRaisesRegex(BłądTypu, other_good_error_msg("Baz")):
             os.rename(Baz(), "bazzz")
 
 class TimesTests(unittest.TestCase):
@@ -5531,8 +5531,8 @@ class TimesTests(unittest.TestCase):
 
         for field in ('user', 'system', 'children_user', 'children_system',
                       'elapsed'):
-            value = getattr(times, field)
-            self.assertIsInstance(value, float)
+            value = pobierz_atrybut(times, field)
+            self.assertIsInstance(value, liczba_zmiennoprzecinkowa)
 
         if os.name == 'nt':
             self.assertEqual(times.children_user, 0)
@@ -5607,12 +5607,12 @@ class ForkTests(unittest.TestCase):
 
 # Only test if the C version is provided, otherwise TestPEP519 already tested
 # the pure Python implementation.
-if hasattr(os, "_fspath"):
+if ma_atrybut(os, "_fspath"):
     class TestPEP519PurePython(TestPEP519):
 
         """Explicitly test the pure Python implementation of os.fspath()."""
 
-        fspath = staticmethod(os._fspath)
+        fspath = metoda_statyczna(os._fspath)
 
 
 if __name__ == "__main__":

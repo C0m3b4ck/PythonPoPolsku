@@ -14,8 +14,8 @@ import sys
 
 try:
     from _codecs import *
-except ImportError as why:
-    raise SystemError('Failed to load the builtin codecs: %s' % why)
+except BłądImportu as why:
+    raise BłądSystemowy('Failed to load the builtin codecs: %s' % why)
 
 __all__ = ["register", "lookup", "open", "EncodedFile", "BOM", "BOM_BE",
            "BOM_LE", "BOM32_BE", "BOM32_LE", "BOM64_BE", "BOM64_LE",
@@ -80,7 +80,7 @@ BOM64_BE = BOM_UTF32_BE
 
 ### Codec base classes (defining the API)
 
-class CodecInfo(tuple):
+class CodecInfo(krotka):
     """Codec details when looking up the codec registry"""
 
     # Private API to allow Python 3.4 to denylist the known non-Unicode
@@ -94,7 +94,7 @@ class CodecInfo(tuple):
     def __new__(cls, encode, decode, streamreader=None, streamwriter=None,
         incrementalencoder=None, incrementaldecoder=None, name=None,
         *, _is_text_encoding=None):
-        self = tuple.__new__(cls, (encode, decode, streamreader, streamwriter))
+        self = krotka.__new__(cls, (encode, decode, streamreader, streamwriter))
         self.name = name
         self.encode = encode
         self.decode = decode
@@ -109,10 +109,10 @@ class CodecInfo(tuple):
     def __repr__(self):
         return "<%s.%s object for encoding %s at %#x>" % \
                 (self.__class__.__module__, self.__class__.__qualname__,
-                 self.name, id(self))
+                 self.name, identyfikator(self))
 
     def __getnewargs__(self):
-        return tuple(self)
+        return krotka(self)
 
 class Codec:
 
@@ -155,7 +155,7 @@ class Codec:
             situation.
 
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def decode(self, input, errors='strict'):
 
@@ -178,9 +178,9 @@ class Codec:
             situation.
 
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
-class IncrementalEncoder(object):
+class IncrementalEncoder(obiekt):
     """
     An IncrementalEncoder encodes an input in multiple steps. The input can
     be passed piece by piece to the encode() method. The IncrementalEncoder
@@ -201,7 +201,7 @@ class IncrementalEncoder(object):
         """
         Encodes input and returns the resulting object.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def reset(self):
         """
@@ -234,7 +234,7 @@ class BufferedIncrementalEncoder(IncrementalEncoder):
     def _buffer_encode(self, input, errors, final):
         # Overwrite this method in subclasses: It must encode input
         # and return an (output, length consumed) tuple
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def encode(self, input, final=False):
         # encode input (taking the buffer into account)
@@ -254,7 +254,7 @@ class BufferedIncrementalEncoder(IncrementalEncoder):
     def setstate(self, state):
         self.buffer = state or ""
 
-class IncrementalDecoder(object):
+class IncrementalDecoder(obiekt):
     """
     An IncrementalDecoder decodes an input in multiple steps. The input can
     be passed piece by piece to the decode() method. The IncrementalDecoder
@@ -274,7 +274,7 @@ class IncrementalDecoder(object):
         """
         Decode input and returns the resulting object.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def reset(self):
         """
@@ -317,7 +317,7 @@ class BufferedIncrementalDecoder(IncrementalDecoder):
     def _buffer_decode(self, input, errors, final):
         # Overwrite this method in subclasses: It must decode input
         # and return an (output, length consumed) tuple
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def decode(self, input, final=False):
         # decode input (taking the buffer into account)
@@ -406,7 +406,7 @@ class StreamWriter(Codec):
         self.stream.seek(offset, whence)
 
     def __getattr__(self, name,
-                    getattr=getattr):
+                    getattr=pobierz_atrybut):
 
         """ Inherit all other methods from the underlying stream.
         """
@@ -419,13 +419,13 @@ class StreamWriter(Codec):
         self.stream.close()
 
     def __reduce_ex__(self, proto):
-        raise TypeError("can't serialize %s" % self.__class__.__name__)
+        raise BłądTypu("can't serialize %s" % self.__class__.__name__)
 
 ###
 
 class StreamReader(Codec):
 
-    charbuffertype = str
+    charbuffertype = tekst
 
     def __init__(self, stream, errors='strict'):
 
@@ -453,7 +453,7 @@ class StreamReader(Codec):
         self.linebuffer = None
 
     def decode(self, input, errors='strict'):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def read(self, size=-1, chars=-1, firstline=False):
 
@@ -496,7 +496,7 @@ class StreamReader(Codec):
         while True:
             # can the request be satisfied from the character buffer?
             if chars >= 0:
-                if len(self.charbuffer) >= chars:
+                if długość(self.charbuffer) >= chars:
                     break
             # we need more data
             if size < 0:
@@ -509,12 +509,12 @@ class StreamReader(Codec):
                 break
             try:
                 newchars, decodedbytes = self.decode(data, self.errors)
-            except UnicodeDecodeError as exc:
+            except BłądDekodowaniaUnicode as exc:
                 if firstline:
                     newchars, decodedbytes = \
                         self.decode(data[:exc.start], self.errors)
                     lines = newchars.splitlines(keepends=True)
-                    if len(lines)<=1:
+                    if długość(lines)<=1:
                         raise
                 else:
                     raise
@@ -549,7 +549,7 @@ class StreamReader(Codec):
         if self.linebuffer:
             line = self.linebuffer[0]
             del self.linebuffer[0]
-            if len(self.linebuffer) == 1:
+            if długość(self.linebuffer) == 1:
                 # revert to charbuffer mode; we might need more data
                 # next time
                 self.charbuffer = self.linebuffer[0]
@@ -567,19 +567,19 @@ class StreamReader(Codec):
                 # If we're at a "\r" read one extra character (which might
                 # be a "\n") to get a proper line ending. If the stream is
                 # temporarily exhausted we return the wrong line ending.
-                if (isinstance(data, str) and data.endswith("\r")) or \
-                   (isinstance(data, bytes) and data.endswith(b"\r")):
+                if (jest_instancją(data, tekst) and data.endswith("\r")) or \
+                   (jest_instancją(data, bajty) and data.endswith(b"\r")):
                     data += self.read(size=1, chars=1)
 
             line += data
             lines = line.splitlines(keepends=True)
             if lines:
-                if len(lines) > 1:
+                if długość(lines) > 1:
                     # More than one line result; the first line is a full line
                     # to return
                     line = lines[0]
                     del lines[0]
-                    if len(lines) > 1:
+                    if długość(lines) > 1:
                         # cache the remaining lines
                         lines[-1] += self.charbuffer
                         self.linebuffer = lines
@@ -652,13 +652,13 @@ class StreamReader(Codec):
         line = self.readline()
         if line:
             return line
-        raise StopIteration
+        raise ZatrzymanieIteracji
 
     def __iter__(self):
         return self
 
     def __getattr__(self, name,
-                    getattr=getattr):
+                    getattr=pobierz_atrybut):
 
         """ Inherit all other methods from the underlying stream.
         """
@@ -671,7 +671,7 @@ class StreamReader(Codec):
         self.stream.close()
 
     def __reduce_ex__(self, proto):
-        raise TypeError("can't serialize %s" % self.__class__.__name__)
+        raise BłądTypu("can't serialize %s" % self.__class__.__name__)
 
 ###
 
@@ -721,7 +721,7 @@ class StreamReaderWriter:
     def __next__(self):
 
         """ Return the next decoded line from the input stream."""
-        return next(self.reader)
+        return następny(self.reader)
 
     def __iter__(self):
         return self
@@ -747,7 +747,7 @@ class StreamReaderWriter:
         self.reader.reset()
 
     def __getattr__(self, name,
-                    getattr=getattr):
+                    getattr=pobierz_atrybut):
 
         """ Inherit all other methods from the underlying stream.
         """
@@ -762,7 +762,7 @@ class StreamReaderWriter:
         self.stream.close()
 
     def __reduce_ex__(self, proto):
-        raise TypeError("can't serialize %s" % self.__class__.__name__)
+        raise BłądTypu("can't serialize %s" % self.__class__.__name__)
 
 ###
 
@@ -838,7 +838,7 @@ class StreamRecoder:
     def __next__(self):
 
         """ Return the next decoded line from the input stream."""
-        data = next(self.reader)
+        data = następny(self.reader)
         data, bytesencoded = self.encode(data, self.errors)
         return data
 
@@ -868,7 +868,7 @@ class StreamRecoder:
         self.reader.seek(offset, whence)
 
     def __getattr__(self, name,
-                    getattr=getattr):
+                    getattr=pobierz_atrybut):
 
         """ Inherit all other methods from the underlying stream.
         """
@@ -881,7 +881,7 @@ class StreamRecoder:
         self.stream.close()
 
     def __reduce_ex__(self, proto):
-        raise TypeError("can't serialize %s" % self.__class__.__name__)
+        raise BłądTypu("can't serialize %s" % self.__class__.__name__)
 
 ### Shortcuts
 
@@ -916,7 +916,7 @@ def open(filename, mode='r', encoding=None, errors='strict', buffering=-1):
     """
     import warnings
     warnings.warn("codecs.open() is deprecated. Use open() instead.",
-                  DeprecationWarning, stacklevel=2)
+                  OstrzeżeniePrzestarzenia, stacklevel=2)
 
     if encoding is not None and \
        'b' not in mode:
@@ -1005,7 +1005,7 @@ def getincrementalencoder(encoding):
     """
     encoder = lookup(encoding).incrementalencoder
     if encoder is None:
-        raise LookupError(encoding)
+        raise BłądWyszukiwania(encoding)
     return encoder
 
 def getincrementaldecoder(encoding):
@@ -1019,7 +1019,7 @@ def getincrementaldecoder(encoding):
     """
     decoder = lookup(encoding).incrementaldecoder
     if decoder is None:
-        raise LookupError(encoding)
+        raise BłądWyszukiwania(encoding)
     return decoder
 
 def getreader(encoding):

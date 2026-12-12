@@ -49,7 +49,7 @@ class CommandTestMixin:
         popen = PopenMock()
         support.patch(self, subprocess, 'Popen', popen)
         browser = self.browser_class(name=CMD_NAME)
-        getattr(browser, meth)(*args, **kw)
+        pobierz_atrybut(browser, meth)(*args, **kw)
         popen_args = subprocess.Popen.call_args[0][0]
         self.assertEqual(popen_args[0], CMD_NAME)
         popen_args.pop(0)
@@ -61,7 +61,7 @@ class CommandTestMixin:
     def test_reject_dash_prefixes(self):
         browser = self.browser_class(name=CMD_NAME)
         with self.assertRaisesRegex(
-            ValueError,
+            BłądWartości,
             r"^Invalid URL \(leading dash disallowed\): '--key=val http.*'$"
         ):
             browser.open(f"--key=val {URL}")
@@ -97,7 +97,7 @@ class ChromeCommandTest(CommandTestMixin, unittest.TestCase):
                    arguments=[URL])
 
     def test_open_with_autoraise_false(self):
-        self._test('open', kw=dict(autoraise=False),
+        self._test('open', kw=słownik(autoraise=False),
                    options=[],
                    arguments=[URL])
 
@@ -118,15 +118,15 @@ class ChromeCommandTest(CommandTestMixin, unittest.TestCase):
             self._test('open',
                        options=[],
                        arguments=[URL],
-                       kw=dict(new=999))
+                       kw=słownik(new=999))
 
     def test_reject_action_dash_prefixes(self):
         browser = self.browser_class(name=CMD_NAME)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             browser.open('%action--incognito')
         # new=1: action is "--new-window", so "%action" itself expands to
         # a dash-prefixed flag even with no dash in the original URL.
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             browser.open('%action', new=1)
 
 
@@ -140,7 +140,7 @@ class EdgeCommandTest(CommandTestMixin, unittest.TestCase):
                    arguments=[URL])
 
     def test_open_with_autoraise_false(self):
-        self._test('open', kw=dict(autoraise=False),
+        self._test('open', kw=słownik(autoraise=False),
                    options=[],
                    arguments=[URL])
 
@@ -165,7 +165,7 @@ class MozillaCommandTest(CommandTestMixin, unittest.TestCase):
                    arguments=[URL])
 
     def test_open_with_autoraise_false(self):
-        self._test('open', kw=dict(autoraise=False),
+        self._test('open', kw=słownik(autoraise=False),
                    options=[],
                    arguments=[URL])
 
@@ -190,7 +190,7 @@ class EpiphanyCommandTest(CommandTestMixin, unittest.TestCase):
                    arguments=[URL])
 
     def test_open_with_autoraise_false(self):
-        self._test('open', kw=dict(autoraise=False),
+        self._test('open', kw=słownik(autoraise=False),
                    options=['-noraise', '-n'],
                    arguments=[URL])
 
@@ -215,7 +215,7 @@ class OperaCommandTest(CommandTestMixin, unittest.TestCase):
                    arguments=[URL])
 
     def test_open_with_autoraise_false(self):
-        self._test('open', kw=dict(autoraise=False),
+        self._test('open', kw=słownik(autoraise=False),
                    options=[],
                    arguments=[URL])
 
@@ -259,9 +259,9 @@ class IOSBrowserTest(unittest.TestCase):
     def _obj_ref(self, *args):
         # Construct a string representation of the arguments that can be used
         # as a proxy for object instance references
-        return "|".join(str(a) for a in args)
+        return "|".join(tekst(a) for a in args)
 
-    @unittest.skipIf(getattr(webbrowser, "objc", None) is None,
+    @unittest.skipIf(pobierz_atrybut(webbrowser, "objc", None) is None,
                      "iOS Webbrowser tests require ctypes")
     def setUp(self):
         # Intercept the objc library. Wrap the calls to get the
@@ -281,7 +281,7 @@ class IOSBrowserTest(unittest.TestCase):
         # The browser always gets focus, there's no concept of separate browser
         # windows, and there's no API-level control over creating a new tab.
         # Therefore, all calls to webbrowser are effectively the same.
-        getattr(webbrowser, meth)(URL, **kwargs)
+        pobierz_atrybut(webbrowser, meth)(URL, **kwargs)
 
         # The ObjC String version of the URL is created with UTF-8 encoding
         url_string_args = [
@@ -413,7 +413,7 @@ class MacOSTest(unittest.TestCase):
 class MacOSXOSAScriptDeprecationTest(unittest.TestCase):
 
     def test_deprecation_warning(self):
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             webbrowser.MacOSXOSAScript('default')
 
 
@@ -428,7 +428,7 @@ class MacOSXOSAScriptTest(unittest.TestCase):
 
         support.patch(self, os, "popen", self.mock_popen)
         self.enterContext(warnings.catch_warnings())
-        warnings.simplefilter("ignore", DeprecationWarning)
+        warnings.simplefilter("ignore", OstrzeżeniePrzestarzenia)
         self.browser = webbrowser.MacOSXOSAScript("default")
 
     def mock_popen(self, cmd, mode):
@@ -461,7 +461,7 @@ class MacOSXOSAScriptTest(unittest.TestCase):
 
     def test_explicit_browser(self):
         with warnings.catch_warnings():
-            warnings.simplefilter("ignore", DeprecationWarning)
+            warnings.simplefilter("ignore", OstrzeżeniePrzestarzenia)
             browser = webbrowser.MacOSXOSAScript("safari")
         browser.open("https://python.org")
         script = self.popen_pipe.pipe.getvalue()
@@ -470,7 +470,7 @@ class MacOSXOSAScriptTest(unittest.TestCase):
 
     def test_reject_dash_prefixes(self):
         with self.assertRaisesRegex(
-            ValueError,
+            BłądWartości,
             r"^Invalid URL \(leading dash disallowed\): '--key=val http.*'$"
         ):
             self.browser.open(f"--key=val {URL}")
@@ -579,7 +579,7 @@ class ImportTest(unittest.TestCase):
         try:
             browser = webbrowser.get().name
         except webbrowser.Error as err:
-            self.skipTest(str(err))
+            self.skipTest(tekst(err))
         with os_helper.EnvironmentVarGuard() as env:
             env["BROWSER"] = browser
             webbrowser = import_helper.import_fresh_module('webbrowser')
@@ -594,8 +594,8 @@ class ImportTest(unittest.TestCase):
         try:
             webbrowser.get()
             least_preferred_browser = webbrowser.get(webbrowser._tryorder[-1]).name
-        except (webbrowser.Error, IndexError) as err:
-            self.skipTest(str(err))
+        except (webbrowser.Error, BłądIndeksu) as err:
+            self.skipTest(tekst(err))
 
         with os_helper.EnvironmentVarGuard() as env:
             env["BROWSER"] = least_preferred_browser
@@ -639,7 +639,7 @@ class CliTest(unittest.TestCase):
             "https://example.com --new-window -t",
         ]:
             with support.captured_stderr() as stderr:
-                with self.assertRaises(SystemExit):
+                with self.assertRaises(WyjścieSystemowe):
                     webbrowser.parse_args(shlex.split(command))
                 self.assertIn(
                     'error: argument -t/--new-tab: not allowed with argument -n/--new-window',
@@ -648,7 +648,7 @@ class CliTest(unittest.TestCase):
 
         # Ensure ambiguous shortening fails
         with support.captured_stderr() as stderr:
-            with self.assertRaises(SystemExit):
+            with self.assertRaises(WyjścieSystemowe):
                 webbrowser.parse_args(shlex.split("https://example.com --new"))
             self.assertIn(
                 'error: ambiguous option: --new could match --new-window, --new-tab',

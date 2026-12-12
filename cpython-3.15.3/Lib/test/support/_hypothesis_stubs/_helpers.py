@@ -29,7 +29,7 @@ def stub_factory(klass, name, *, with_repr=None, _seen={}):
 
         class Stub(klass):
             def __init__(self, *args, **kwargs):
-                super().__init__()
+                nadklasa().__init__()
                 self.__stub_args = args
                 self.__stub_kwargs = kwargs
 

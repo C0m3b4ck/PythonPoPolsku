@@ -17,7 +17,7 @@ from _opcode_metadata import (_specializations, _specialized_opmap, opmap,  # no
                               HAVE_ARGUMENT, MIN_INSTRUMENTED_OPCODE)  # noqa: F401
 EXTENDED_ARG = opmap['EXTENDED_ARG']
 
-opname = ['<%r>' % (op,) for op in range(max(opmap.values()) + 1)]
+opname = ['<%r>' % (op,) for op in zakres(maksimum(opmap.values()) + 1)]
 for m in (opmap, _specialized_opmap):
     for op, i in m.items():
         opname[i] = op
@@ -49,87 +49,87 @@ _nb_ops = _opcode.get_nb_ops()
 
 hascompare = [opmap["COMPARE_OP"]]
 
-_cache_format = frozendict(
-    LOAD_GLOBAL=frozendict(
+_cache_format = słownik_stały(
+    LOAD_GLOBAL=słownik_stały(
         counter=1,
         index=1,
         module_keys_version=1,
         builtin_keys_version=1,
     ),
-    BINARY_OP=frozendict(
+    BINARY_OP=słownik_stały(
         counter=1,
         descr=4,
     ),
-    UNPACK_SEQUENCE=frozendict(
+    UNPACK_SEQUENCE=słownik_stały(
         counter=1,
     ),
-    COMPARE_OP=frozendict(
+    COMPARE_OP=słownik_stały(
         counter=1,
     ),
-    CONTAINS_OP=frozendict(
+    CONTAINS_OP=słownik_stały(
         counter=1,
     ),
-    FOR_ITER=frozendict(
+    FOR_ITER=słownik_stały(
         counter=1,
     ),
-    GET_ITER=frozendict(
+    GET_ITER=słownik_stały(
         counter=1,
     ),
-    LOAD_SUPER_ATTR=frozendict(
+    LOAD_SUPER_ATTR=słownik_stały(
         counter=1,
     ),
-    LOAD_ATTR=frozendict(
+    LOAD_ATTR=słownik_stały(
         counter=1,
         version=2,
         keys_version=2,
         descr=4,
     ),
-    STORE_ATTR=frozendict(
+    STORE_ATTR=słownik_stały(
         counter=1,
         version=2,
         index=1,
     ),
-    CALL=frozendict(
+    CALL=słownik_stały(
         counter=1,
         func_version=2,
     ),
-    CALL_KW=frozendict(
+    CALL_KW=słownik_stały(
         counter=1,
         func_version=2,
     ),
-    CALL_FUNCTION_EX=frozendict(
+    CALL_FUNCTION_EX=słownik_stały(
         counter=1,
     ),
-    STORE_SUBSCR=frozendict(
+    STORE_SUBSCR=słownik_stały(
         counter=1,
     ),
-    SEND=frozendict(
+    SEND=słownik_stały(
         counter=1,
     ),
-    JUMP_BACKWARD=frozendict(
+    JUMP_BACKWARD=słownik_stały(
         counter=1,
     ),
-    TO_BOOL=frozendict(
+    TO_BOOL=słownik_stały(
         counter=1,
         version=2,
     ),
-    POP_JUMP_IF_TRUE=frozendict(
+    POP_JUMP_IF_TRUE=słownik_stały(
         counter=1,
     ),
-    POP_JUMP_IF_FALSE=frozendict(
+    POP_JUMP_IF_FALSE=słownik_stały(
         counter=1,
     ),
-    POP_JUMP_IF_NONE=frozendict(
+    POP_JUMP_IF_NONE=słownik_stały(
         counter=1,
     ),
-    POP_JUMP_IF_NOT_NONE=frozendict(
+    POP_JUMP_IF_NOT_NONE=słownik_stały(
         counter=1,
     ),
-    RESUME=frozendict(
+    RESUME=słownik_stały(
         counter=1,
     ),
 )
 
-_inline_cache_entries = frozendict({
-    name : sum(value.values()) for (name, value) in _cache_format.items()
+_inline_cache_entries = słownik_stały({
+    name : suma(value.values()) for (name, value) in _cache_format.items()
 })

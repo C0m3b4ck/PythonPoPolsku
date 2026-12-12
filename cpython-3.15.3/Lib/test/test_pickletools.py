@@ -25,9 +25,9 @@ class OptimizedPickleTests(AbstractPickleTests, unittest.TestCase):
     test_framed_write_sizes_with_delayed_writer = None
 
     def test_optimize_long_binget(self):
-        data = [str(i) for i in range(257)]
+        data = [tekst(i) for i in zakres(257)]
         data.append(data[-1])
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             pickled = pickle.dumps(data, proto)
             unpickled = pickle.loads(pickled)
             self.assertEqual(unpickled, data)
@@ -80,7 +80,7 @@ class SimpleReader:
     def readline(self):
         nl = self.data.find(b'\n', self.pos) + 1
         if not nl:
-            nl = len(self.data)
+            nl = długość(self.data)
         data = self.data[self.pos: nl]
         self.pos = nl
         return data
@@ -126,38 +126,38 @@ class GenopsTests(unittest.TestCase):
 
     def test_no_stop(self):
         it = pickletools.genops(b'N')
-        item = next(it)
+        item = następny(it)
         self.assertEqual(item[0].name, 'NONE')
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                 'pickle exhausted before seeing STOP'):
-            next(it)
+            następny(it)
 
     def test_truncated_data(self):
         it = pickletools.genops(b'I123')
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                 'no newline found when trying to read stringnl'):
-            next(it)
+            następny(it)
         it = pickletools.genops(b'J\x12\x34')
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                 'not enough data in stream to read int4'):
-            next(it)
+            następny(it)
 
     def test_unknown_opcode(self):
         it = pickletools.genops(b'N\xff')
-        item = next(it)
+        item = następny(it)
         self.assertEqual(item[0].name, 'NONE')
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                 r"at position 1, opcode b'\\xff' unknown"):
-            next(it)
+            następny(it)
 
     def test_unknown_opcode_without_pos(self):
         f = SimpleReader(b'N\xff')
         it = pickletools.genops(f)
-        item = next(it)
+        item = następny(it)
         self.assertEqual(item[0].name, 'NONE')
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                 r"at position <unknown>, opcode b'\\xff' unknown"):
-            next(it)
+            następny(it)
 
 
 @support.force_not_colorized_test_class
@@ -171,7 +171,7 @@ class DisTests(unittest.TestCase):
 
     def check_dis_error(self, data, expected, expected_error, **kwargs):
         out = io.StringIO()
-        with self.assertRaisesRegex(ValueError, expected_error):
+        with self.assertRaisesRegex(BłądWartości, expected_error):
             pickletools.dis(data, out=out, **kwargs)
         self.assertEqual(out.getvalue(), expected)
 
@@ -525,12 +525,12 @@ class CommandLineTest(unittest.TestCase):
         self.filename = tempfile.mktemp()
         self.addCleanup(os_helper.unlink, self.filename)
 
-    @staticmethod
+    @metoda_statyczna
     def text_normalize(string):
         return textwrap.dedent(string).strip()
 
     def set_pickle_data(self, data):
-        with open(self.filename, 'wb') as f:
+        with otwórz(self.filename, 'wb') as f:
             pickle.dump(data, f)
 
     def invoke_pickletools(self, *flags):
@@ -564,14 +564,14 @@ class CommandLineTest(unittest.TestCase):
 
         self.set_pickle_data(data)
 
-        for r in range(1, len(base_flags) + 1):
+        for r in zakres(1, długość(base_flags) + 1):
             for choices in itertools.combinations(base_flags, r=r):
                 for args in itertools.product(*choices):
                     with self.subTest(args=args[1:]):
                         self.invoke_pickletools(*args)
 
     def test_unknown_flag(self):
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(WyjścieSystemowe):
             with support.captured_stderr() as stderr:
                 pickletools._main(args=['--unknown'])
             self.assertStartsWith(stderr.getvalue(), 'usage: ')
@@ -595,7 +595,7 @@ class CommandLineTest(unittest.TestCase):
             with self.subTest(data=data, flags=flag):
                 self.set_pickle_data(data)
                 res = self.invoke_pickletools(flag)
-                with open(output_file, 'r') as f:
+                with otwórz(output_file, 'r') as f:
                     res_from_file = self.text_normalize(f.read())
                 expect = self.text_normalize(expect)
 

@@ -4,9 +4,9 @@
 import gc
 
 def leak():
-    class T(type):
+    class T(rodzaj):
         pass
-    class U(type, metaclass=T):
+    class U(rodzaj, metaclass=T):
         pass
     U.__class__ = U
     del U

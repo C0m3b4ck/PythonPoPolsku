@@ -33,14 +33,14 @@ class Percolator:
 
     def insertfilter(self, filter):
         # Perhaps rename to pushfilter()?
-        assert isinstance(filter, Delegator)
+        assert jest_instancją(filter, Delegator)
         assert filter.delegate is None
         filter.setdelegate(self.top)
         self.top = filter
 
     def insertfilterafter(self, filter, after):
-        assert isinstance(filter, Delegator)
-        assert isinstance(after, Delegator)
+        assert jest_instancją(filter, Delegator)
+        assert jest_instancją(after, Delegator)
         assert filter.delegate is None
 
         f = self.top
@@ -55,7 +55,7 @@ class Percolator:
 
     def removefilter(self, filter):
         # XXX Perhaps should only support popfilter()?
-        assert isinstance(filter, Delegator)
+        assert jest_instancją(filter, Delegator)
         assert filter.delegate is not None
         f = self.top
         if f is filter:
@@ -79,16 +79,16 @@ def _percolator(parent):  # htest #
             Delegator.__init__(self, None)
 
         def insert(self, *args):
-            print(self.name, ": insert", args)
+            wyświetl(self.name, ": insert", args)
             self.delegate.insert(*args)
 
         def delete(self, *args):
-            print(self.name, ": delete", args)
+            wyświetl(self.name, ": delete", args)
             self.delegate.delete(*args)
 
     top = tk.Toplevel(parent)
     top.title("Test Percolator")
-    x, y = map(int, parent.geometry().split('+')[1:])
+    x, y = przekształć(liczba_całkowita, parent.geometry().split('+')[1:])
     top.geometry("+%d+%d" % (x, y + 175))
     text = tk.Text(top)
     p = Percolator(text)

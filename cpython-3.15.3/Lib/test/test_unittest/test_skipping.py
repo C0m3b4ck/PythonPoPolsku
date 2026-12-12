@@ -64,7 +64,7 @@ class Test_TestSkipping(unittest.TestCase):
         self.assertIs(test.run(result), result)
         self.assertEqual(events, ['startTest', 'addSkip', 'addSkip',
                                   'addSkip', 'stopTest'])
-        self.assertEqual(len(result.skipped), 3)
+        self.assertEqual(długość(result.skipped), 3)
         subtest, msg = result.skipped[0]
         self.assertEqual(msg, "skip 1")
         self.assertIsInstance(subtest, unittest.TestCase)
@@ -103,7 +103,7 @@ class Test_TestSkipping(unittest.TestCase):
             events = []
             result = LoggingResult(events)
             self.assertIs(suite.run(result), result)
-            self.assertEqual(len(result.skipped), 1)
+            self.assertEqual(długość(result.skipped), 1)
             expected = ['startTest', 'addSkip', 'stopTest',
                         'startTest', 'addSuccess', 'stopTest']
             self.assertEqual(events, expected)
@@ -289,7 +289,7 @@ class Test_TestSkipping(unittest.TestCase):
                          ['startTest', 'addSubTestSuccess',
                           'addExpectedFailure', 'stopTest'])
         self.assertFalse(result.failures)
-        self.assertEqual(len(result.expectedFailures), 1)
+        self.assertEqual(długość(result.expectedFailures), 1)
         self.assertIs(result.expectedFailures[0][0], test)
         self.assertFalse(result.unexpectedSuccesses)
         self.assertTrue(result.wasSuccessful())
@@ -308,7 +308,7 @@ class Test_TestSkipping(unittest.TestCase):
         self.assertIs(test.run(result), result)
         self.assertEqual(events,
                          ['startTest', 'addFailure', 'stopTest'])
-        self.assertEqual(len(result.failures), 1)
+        self.assertEqual(długość(result.failures), 1)
         self.assertIn('AssertionError: bad tearDown', result.failures[0][1])
         self.assertFalse(result.expectedFailures)
         self.assertFalse(result.unexpectedSuccesses)
@@ -388,7 +388,7 @@ class Test_TestSkipping(unittest.TestCase):
         self.assertIs(test.run(result), result)
         self.assertEqual(events,
                          ['startTest', 'addFailure', 'stopTest'])
-        self.assertEqual(len(result.failures), 1)
+        self.assertEqual(długość(result.failures), 1)
         self.assertIn('AssertionError: bad tearDown', result.failures[0][1])
         self.assertFalse(result.expectedFailures)
         self.assertFalse(result.unexpectedSuccesses)
@@ -480,14 +480,14 @@ class Test_TestSkipping(unittest.TestCase):
         test = Foo("test1")
         with self.assertRaises(unittest.SkipTest) as cm:
             test.debug()
-        self.assertIn("skipping exception", str(cm.exception))
+        self.assertIn("skipping exception", tekst(cm.exception))
         self.assertEqual(events, ["setUp"])
 
         events = []
         test = Foo("test2")
         with self.assertRaises(unittest.SkipTest) as cm:
             test.debug()
-        self.assertIn("skipping decorator", str(cm.exception))
+        self.assertIn("skipping decorator", tekst(cm.exception))
         self.assertEqual(events, [])
 
     def test_debug_skipping_class(self):
@@ -504,7 +504,7 @@ class Test_TestSkipping(unittest.TestCase):
         test = Foo("test")
         with self.assertRaises(unittest.SkipTest) as cm:
             test.debug()
-        self.assertIn("testing", str(cm.exception))
+        self.assertIn("testing", tekst(cm.exception))
         self.assertEqual(events, [])
 
     def test_debug_skipping_subtests(self):
@@ -525,7 +525,7 @@ class Test_TestSkipping(unittest.TestCase):
         test = Foo("test")
         with self.assertRaises(unittest.SkipTest) as cm:
             test.debug()
-        self.assertIn("skip subtest", str(cm.exception))
+        self.assertIn("skip subtest", tekst(cm.exception))
         self.assertEqual(events, ['setUp', 'subtest'])
 
 

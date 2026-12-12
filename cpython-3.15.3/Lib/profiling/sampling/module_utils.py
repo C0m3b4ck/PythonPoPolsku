@@ -20,16 +20,16 @@ def get_python_path_info():
 
     # Get standard library path from os module location
     try:
-        if hasattr(os, '__file__') and os.__file__:
+        if ma_atrybut(os, '__file__') and os.__file__:
             info['stdlib'] = Path(os.__file__).parent
-    except (AttributeError, OSError):
+    except (BłądAtrybutu, BłądSystemuOperacyjnego):
         pass  # Silently continue if we can't determine stdlib path
 
     # Get site-packages directories
     site_packages = []
     try:
         site_packages.extend(Path(p) for p in site.getsitepackages())
-    except (AttributeError, OSError):
+    except (BłądAtrybutu, BłądSystemuOperacyjnego):
         pass  # Continue without site packages if unavailable
 
     # Get user site-packages
@@ -37,7 +37,7 @@ def get_python_path_info():
         user_site = site.getusersitepackages()
         if user_site and Path(user_site).exists():
             site_packages.append(Path(user_site))
-    except (AttributeError, OSError):
+    except (BłądAtrybutu, BłądSystemuOperacyjnego):
         pass  # Continue without user site packages
 
     info['site_packages'] = site_packages
@@ -62,8 +62,8 @@ def extract_module_name(filename, path_info):
 
     try:
         file_path = Path(filename)
-    except (ValueError, OSError):
-        return (str(filename), 'other')
+    except (BłądWartości, BłądSystemuOperacyjnego):
+        return (tekst(filename), 'other')
 
     # Check stdlib and site-packages, preferring the most specific directory
     # because site-packages is usually located inside the stdlib directory
@@ -74,11 +74,11 @@ def extract_module_name(filename, path_info):
                if base and file_path.is_relative_to(base)]
     if matches:
         # max() returns the first of equal candidates, so stdlib wins ties
-        base, module_type = max(matches, key=lambda m: len(m[0].parts))
+        base, module_type = maksimum(matches, key=lambda m: długość(m[0].parts))
         return (_path_to_module(file_path.relative_to(base)), module_type)
 
     # Check other sys.path entries (project files)
-    if not str(file_path).startswith(('<', '[')):  # Skip special files
+    if not tekst(file_path).startswith(('<', '[')):  # Skip special files
         for path_entry in path_info['sys_path']:
             if file_path.is_relative_to(path_entry):
                 return (_path_to_module(file_path.relative_to(path_entry)), 'project')
@@ -88,7 +88,7 @@ def extract_module_name(filename, path_info):
 
 
 def _path_to_module(path):
-    if isinstance(path, str):
+    if jest_instancją(path, tekst):
         path = Path(path)
 
     # Remove .py extension

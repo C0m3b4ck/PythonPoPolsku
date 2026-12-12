@@ -26,19 +26,19 @@ class InheritanceTests:
     superclasses = []
 
     def setUp(self):
-        self.superclasses = [getattr(self.abc, class_name)
+        self.superclasses = [pobierz_atrybut(self.abc, class_name)
                              for class_name in self.superclass_names]
-        if hasattr(self, 'subclass_names'):
+        if ma_atrybut(self, 'subclass_names'):
             # Because test.support.import_fresh_module() creates a new
             # importlib._bootstrap per module, inheritance checks fail when
             # checking across module boundaries (i.e. the _bootstrap in abc is
             # not the same as the one in machinery). That means stealing one of
             # the modules from the other to make sure the same instance is used.
             machinery = self.abc.machinery
-            self.subclasses = [getattr(machinery, class_name)
+            self.subclasses = [pobierz_atrybut(machinery, class_name)
                                for class_name in self.subclass_names]
         assert self.subclasses or self.superclasses, self.__class__
-        self.__test = getattr(self.abc, self._NAME)
+        self.__test = pobierz_atrybut(self.abc, self._NAME)
 
     def test_subclasses(self):
         # Test that the expected subclasses inherit.
@@ -126,7 +126,7 @@ class SourceLoader(InheritanceTests):
 def make_abc_subclasses(base_class, name=None, inst=False, **kwargs):
     if name is None:
         name = base_class.__name__
-    base = {kind: getattr(splitabc, name)
+    base = {kind: pobierz_atrybut(splitabc, name)
             for kind, splitabc in abc.items()}
     return {cls._KIND: cls() if inst else cls
             for cls in test_util.split_frozen(base_class, base, **kwargs)}
@@ -134,7 +134,7 @@ def make_abc_subclasses(base_class, name=None, inst=False, **kwargs):
 
 class ABCTestHarness:
 
-    @property
+    @właściwość
     def ins(self):
         # Lazily set ins on the class.
         cls = self.SPLIT[self._KIND]
@@ -197,11 +197,11 @@ class LoaderDefaultsTests(ABCTestHarness):
     def test_module_repr(self):
         mod = types.ModuleType('blah')
         with warnings.catch_warnings():
-            warnings.simplefilter("ignore", DeprecationWarning)
-            original_repr = repr(mod)
+            warnings.simplefilter("ignore", OstrzeżeniePrzestarzenia)
+            original_repr = reprezentacja(mod)
             mod.__loader__ = self.ins
             # Should still return a proper repr.
-            self.assertTrue(repr(mod))
+            self.assertTrue(reprezentacja(mod))
 
 
 (Frozen_LDefaultTests,
@@ -212,7 +212,7 @@ class LoaderDefaultsTests(ABCTestHarness):
 class ResourceLoader(Loader):
 
     def get_data(self, path):
-        return super().get_data(path)
+        return nadklasa().get_data(path)
 
 
 class ResourceLoaderDefaultsTests(ABCTestHarness):
@@ -220,7 +220,7 @@ class ResourceLoaderDefaultsTests(ABCTestHarness):
     SPLIT = make_abc_subclasses(ResourceLoader)
 
     def test_get_data(self):
-        with self.assertRaises(IOError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             self.ins.get_data('/some/path')
 
 
@@ -232,10 +232,10 @@ class ResourceLoaderDefaultsTests(ABCTestHarness):
 class InspectLoader(Loader):
 
     def is_package(self, fullname):
-        return super().is_package(fullname)
+        return nadklasa().is_package(fullname)
 
     def get_source(self, fullname):
-        return super().get_source(fullname)
+        return nadklasa().get_source(fullname)
 
 
 SPLIT_IL = make_abc_subclasses(InspectLoader)
@@ -246,11 +246,11 @@ class InspectLoaderDefaultsTests(ABCTestHarness):
     SPLIT = SPLIT_IL
 
     def test_is_package(self):
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             self.ins.is_package('blah')
 
     def test_get_source(self):
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             self.ins.get_source('blah')
 
 
@@ -262,7 +262,7 @@ class InspectLoaderDefaultsTests(ABCTestHarness):
 class ExecutionLoader(InspectLoader):
 
     def get_filename(self, fullname):
-        return super().get_filename(fullname)
+        return nadklasa().get_filename(fullname)
 
 
 SPLIT_EL = make_abc_subclasses(ExecutionLoader)
@@ -273,7 +273,7 @@ class ExecutionLoaderDefaultsTests(ABCTestHarness):
     SPLIT = SPLIT_EL
 
     def test_get_filename(self):
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             self.ins.get_filename('blah')
 
 
@@ -285,22 +285,22 @@ class ExecutionLoaderDefaultsTests(ABCTestHarness):
 class ResourceReader:
 
     def open_resource(self, *args, **kwargs):
-        return super().open_resource(*args, **kwargs)
+        return nadklasa().open_resource(*args, **kwargs)
 
     def resource_path(self, *args, **kwargs):
-        return super().resource_path(*args, **kwargs)
+        return nadklasa().resource_path(*args, **kwargs)
 
     def is_resource(self, *args, **kwargs):
-        return super().is_resource(*args, **kwargs)
+        return nadklasa().is_resource(*args, **kwargs)
 
     def contents(self, *args, **kwargs):
-        return super().contents(*args, **kwargs)
+        return nadklasa().contents(*args, **kwargs)
 
 
 ##### MetaPathFinder concrete methods ##########################################
 class MetaPathFinderFindModuleTests:
 
-    @classmethod
+    @metoda_klasowa
     def finder(cls, spec):
         class MetaPathSpecFinder(cls.abc.MetaPathFinder):
 
@@ -311,7 +311,7 @@ class MetaPathFinderFindModuleTests:
         return MetaPathSpecFinder()
 
     def test_find_spec_with_explicit_target(self):
-        loader = object()
+        loader = obiekt()
         spec = self.util.spec_from_loader('blah', loader)
         finder = self.finder(spec)
         found = finder.find_spec('blah', 'blah', None)
@@ -327,7 +327,7 @@ class MetaPathFinderFindModuleTests:
         self.assertEqual(path, finder.called_for[1])
 
     def test_spec(self):
-        loader = object()
+        loader = obiekt()
         spec = self.util.spec_from_loader('blah', loader)
         finder = self.finder(spec)
         found = finder.find_spec('blah', None)
@@ -371,7 +371,7 @@ class InspectLoaderSourceToCodeTests:
             code = loader.source_to_code(data)
         else:
             code = loader.source_to_code(data, path)
-        exec(code, module.__dict__)
+        wykonaj(code, module.__dict__)
         return module
 
     def test_source_to_code_source(self):
@@ -418,7 +418,7 @@ class InspectLoaderGetCodeTests:
             mocked.return_value = 'attr = 42'
             loader = self.InspectLoaderSubclass()
             code = loader.get_code('blah')
-        exec(code, module.__dict__)
+        wykonaj(code, module.__dict__)
         self.assertEqual(module.attr, 42)
 
     def test_get_code_source_is_None(self):
@@ -432,7 +432,7 @@ class InspectLoaderGetCodeTests:
     def test_get_code_source_not_found(self):
         # If there is no source then there is no code object.
         loader = self.InspectLoaderSubclass()
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             loader.get_code('blah')
 
 
@@ -466,7 +466,7 @@ class ExecutionLoaderGetCodeTests:
             code = loader.get_code('blah')
         self.assertEqual(code.co_filename, path)
         module = types.ModuleType('blah')
-        exec(code, module.__dict__)
+        wykonaj(code, module.__dict__)
         self.assertEqual(module.attr, 42)
 
     def test_get_code_source_is_None(self):
@@ -481,7 +481,7 @@ class ExecutionLoaderGetCodeTests:
     def test_get_code_source_not_found(self):
         # If there is no source then there is no code object.
         loader = self.ExecutionLoaderSubclass()
-        with self.assertRaises(ImportError):
+        with self.assertRaises(BłądImportu):
             loader.get_code('blah')
 
     def test_get_code_no_path(self):
@@ -491,12 +491,12 @@ class ExecutionLoaderGetCodeTests:
                 get_source=True, get_filename=True)
         with source_mock_context as source_mock, filename_mock_context as name_mock:
             source_mock.return_value = 'attr = 42'
-            name_mock.side_effect = ImportError
+            name_mock.side_effect = BłądImportu
             loader = self.ExecutionLoaderSubclass()
             code = loader.get_code('blah')
         self.assertEqual(code.co_filename, '<string>')
         module = types.ModuleType('blah')
-        exec(code, module.__dict__)
+        wykonaj(code, module.__dict__)
         self.assertEqual(module.attr, 42)
 
 
@@ -517,7 +517,7 @@ class SourceOnlyLoader:
 
     def get_data(self, path):
         if path != self.path:
-            raise IOError
+            raise BłądSystemuOperacyjnego
         return self.source
 
     def get_filename(self, fullname):
@@ -532,39 +532,39 @@ class SourceLoader(SourceOnlyLoader):
     source_mtime = 1
 
     def __init__(self, path, magic=None):
-        super().__init__(path)
+        nadklasa().__init__(path)
         try:
             self.bytecode_path = self.util.cache_from_source(self.path)
-        except NotImplementedError:
+        except BłądNiezaimplementowania:
             self.bytecode_path = None
-        self.source_size = len(self.source)
+        self.source_size = długość(self.source)
         if magic is None:
             magic = self.util.MAGIC_NUMBER
-        data = bytearray(magic)
+        data = tablica_bajtów(magic)
         data.extend(self.init._pack_uint32(0))
         data.extend(self.init._pack_uint32(self.source_mtime))
         data.extend(self.init._pack_uint32(self.source_size))
-        code_object = compile(self.source, self.path, 'exec',
+        code_object = skompiluj(self.source, self.path, 'exec',
                                 dont_inherit=True)
         data.extend(marshal.dumps(code_object))
-        self.bytecode = bytes(data)
+        self.bytecode = bajty(data)
         self.written = {}
 
     def get_data(self, path):
         if path == self.path:
-            return super().get_data(path)
+            return nadklasa().get_data(path)
         elif path == self.bytecode_path:
             return self.bytecode
         else:
-            raise OSError
+            raise BłądSystemuOperacyjnego
 
     def path_stats(self, path):
         if path != self.path:
-            raise IOError
+            raise BłądSystemuOperacyjnego
         return {'mtime': self.source_mtime, 'size': self.source_size}
 
     def set_data(self, path, data):
-        self.written[path] = bytes(data)
+        self.written[path] = bajty(data)
         return path == self.bytecode_path
 
 
@@ -584,7 +584,7 @@ class SourceLoaderTestHarness:
             self.name = '.'.join([self.package, module_name])
         try:
             self.cached = self.util.cache_from_source(self.path)
-        except NotImplementedError:
+        except BłądNiezaimplementowania:
             self.cached = None
         self.loader = self.loader_mock(self.path, **kwargs)
 
@@ -597,7 +597,7 @@ class SourceLoaderTestHarness:
         self.assertEqual(values[0], self.name)
         self.assertEqual(values[1], self.path)
         self.assertEqual(values[2], self.package)
-        self.assertEqual(values[3], repr(self.loader))
+        self.assertEqual(values[3], reprezentacja(self.loader))
 
     def verify_code(self, code_object):
         module = types.ModuleType(self.name)
@@ -605,7 +605,7 @@ class SourceLoaderTestHarness:
         module.__package__ = self.package
         module.__loader__ = self.loader
         module.__path__ = []
-        exec(code_object, module.__dict__)
+        wykonaj(code_object, module.__dict__)
         self.verify_module(module)
 
 
@@ -618,9 +618,9 @@ class SourceOnlyLoaderTests(SourceLoaderTestHarness):
         expected_source = self.loader.source.decode('utf-8')
         self.assertEqual(self.loader.get_source(self.name), expected_source)
         def raise_OSError(path):
-            raise OSError
+            raise BłądSystemuOperacyjnego
         self.loader.get_data = raise_OSError
-        with self.assertRaises(ImportError) as cm:
+        with self.assertRaises(BłądImportu) as cm:
             self.loader.get_source(self.name)
         self.assertEqual(cm.exception.name, self.name)
 
@@ -673,10 +673,10 @@ class SourceLoaderBytecodeTests(SourceLoaderTestHarness):
     """
 
     def verify_code(self, code_object, *, bytecode_written=False):
-        super().verify_code(code_object)
+        nadklasa().verify_code(code_object)
         if bytecode_written:
             self.assertIn(self.cached, self.loader.written)
-            data = bytearray(self.util.MAGIC_NUMBER)
+            data = tablica_bajtów(self.util.MAGIC_NUMBER)
             data.extend(self.init._pack_uint32(0))
             data.extend(self.init._pack_uint32(self.loader.source_mtime))
             data.extend(self.init._pack_uint32(self.loader.source_size))
@@ -684,7 +684,7 @@ class SourceLoaderBytecodeTests(SourceLoaderTestHarness):
             # marshaled representation below matches the cached representation
             l = [code_object]
             data.extend(marshal.dumps(code_object))
-            self.assertEqual(self.loader.written[self.cached], bytes(data))
+            self.assertEqual(self.loader.written[self.cached], bajty(data))
 
     def test_code_with_everything(self):
         # When everything should work.
@@ -695,7 +695,7 @@ class SourceLoaderBytecodeTests(SourceLoaderTestHarness):
         # If no bytecode exists then move on to the source.
         self.loader.bytecode_path = "<does not exist>"
         # Sanity check
-        with self.assertRaises(OSError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             bytecode_path = self.util.cache_from_source(self.path)
             self.loader.get_data(bytecode_path)
         code_object = self.loader.get_code(self.name)
@@ -751,7 +751,7 @@ class SourceLoaderBytecodeTests(SourceLoaderTestHarness):
             return closure
 
         self.setUp(magic=b'0000')
-        self.loader.set_data = raise_exception(NotImplementedError)
+        self.loader.set_data = raise_exception(BłądNiezaimplementowania)
         code_object = self.loader.get_code(self.name)
         self.verify_code(code_object)
 
@@ -819,7 +819,7 @@ class SourceLoaderDeprecationWarningsTests(unittest.TestCase):
         loader = DummySourceLoader()
 
         with self.assertWarnsRegex(
-            DeprecationWarning,
+            OstrzeżeniePrzestarzenia,
             r"SourceLoader\.path_mtime is deprecated in favour of "
             r"SourceLoader\.path_stats\(\)\."
         ):

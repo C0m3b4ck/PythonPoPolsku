@@ -68,8 +68,8 @@ requires_cdecimal = unittest.skipUnless(C, "test requires C version")
 
 # Useful Test Constant
 Signals = {
-  C: tuple(C.getcontext().flags.keys()) if C else None,
-  P: tuple(P.getcontext().flags.keys())
+  C: krotka(C.getcontext().flags.keys()) if C else None,
+  P: krotka(P.getcontext().flags.keys())
 }
 # Signals ordered with respect to precedence: when an operation
 # produces multiple signals, signals occurring later in the list
@@ -83,8 +83,8 @@ OrderedSignals = {
       P.FloatOperation]
 }
 def assert_signals(cls, context, attr, expected):
-    d = getattr(context, attr)
-    cls.assertTrue(all(d[s] if s in expected else not d[s] for s in d))
+    d = pobierz_atrybut(context, attr)
+    cls.assertTrue(wszystkie(d[s] if s in expected else not d[s] for s in d))
 
 ROUND_UP = P.ROUND_UP
 ROUND_DOWN = P.ROUND_DOWN
@@ -110,7 +110,7 @@ ORIGINAL_CONTEXT = {
 def init(m):
     if not m: return
     DefaultTestContext = m.Context(
-       prec=9, rounding=ROUND_HALF_EVEN, traps=dict.fromkeys(Signals[m], 0)
+       prec=9, rounding=ROUND_HALF_EVEN, traps=słownik.fromkeys(Signals[m], 0)
     )
     m.setcontext(DefaultTestContext)
 
@@ -129,7 +129,7 @@ skip_expected = not os.path.isdir(directory)
 EXTENDEDERRORTEST = False
 
 # Test extra functionality in the C version (-DEXTRA_FUNCTIONALITY).
-EXTRA_FUNCTIONALITY = True if hasattr(C, 'DecClamped') else False
+EXTRA_FUNCTIONALITY = True if ma_atrybut(C, 'DecClamped') else False
 requires_extra_functionality = unittest.skipUnless(
   EXTRA_FUNCTIONALITY, "test requires build with -DEXTRA_FUNCTIONALITY")
 skip_if_extra_functionality = unittest.skipIf(
@@ -146,7 +146,7 @@ class IBMTestCases:
 
         # List of individual .decTest test ids that correspond to tests that
         # we're skipping for one reason or another.
-        self.skipped_test_ids = set([
+        self.skipped_test_ids = zbiór([
             # Skip implementation-specific scaleb tests.
             'scbx164',
             'scbx165',
@@ -298,7 +298,7 @@ class IBMTestCases:
         global skip_expected
         if skip_expected:
             raise unittest.SkipTest
-        with open(file, encoding="utf-8") as f:
+        with otwórz(file, encoding="utf-8") as f:
             for line in f:
                 line = line.replace('\r\n', '').replace('\n', '')
                 #print line
@@ -333,8 +333,8 @@ class IBMTestCases:
             value = self.RoundingDict[value]
         else:
             try:
-                value = int(value)
-            except ValueError:
+                value = liczba_całkowita(value)
+            except BłądWartości:
                 pass
 
         funct = self.ChangeDict.get(funct, (lambda *args: None))
@@ -352,13 +352,13 @@ class IBMTestCases:
             L = Sides[0].strip().split()
             id = L[0]
             if DEBUG:
-                print("Test ", id, end=" ")
+                wyświetl("Test ", id, end=" ")
             funct = L[1].lower()
             valstemp = L[2:]
             L = Sides[1].strip().split()
             ans = L[0]
             exceptions = L[1:]
-        except (TypeError, AttributeError, IndexError):
+        except (BłądTypu, BłądAtrybutu, BłądIndeksu):
             raise self.decimal.InvalidOperation
         def FixQuotes(val):
             val = val.replace("''", 'SingleQuote').replace('""', 'DoubleQuote')
@@ -372,7 +372,7 @@ class IBMTestCases:
         fname = self.NameAdapter.get(funct, funct)
         if fname == 'rescale':
             return
-        funct = getattr(self.context, fname)
+        funct = pobierz_atrybut(self.context, fname)
         vals = []
         conglomerate = ''
         quote = 0
@@ -382,7 +382,7 @@ class IBMTestCases:
             self.context.traps[exception] = 1 #Catch these bugs...
         for exception in theirexceptions:
             self.context.traps[exception] = 0
-        for i, val in enumerate(valstemp):
+        for i, val in wylicz(valstemp):
             if val.count("'") % 2 == 1:
                 quote = 1 - quote
             if quote:
@@ -437,7 +437,7 @@ class IBMTestCases:
                     pass
                 except Signals[self.decimal] as e:
                     self.fail("Raised %s in %s; expected %s" %
-                              (type(e), s, error))
+                              (rodzaj(e), s, error))
                 else:
                     self.fail("Did not raise %s in %s" % (error, s))
             # reset traps
@@ -446,27 +446,27 @@ class IBMTestCases:
 
 
         if DEBUG:
-            print("--", self.context)
+            wyświetl("--", self.context)
         try:
-            result = str(funct(*vals))
+            result = tekst(funct(*vals))
             if fname in self.LogicalFunctions:
-                result = str(int(eval(result))) # 'True', 'False' -> '1', '0'
+                result = tekst(liczba_całkowita(oblicz(result))) # 'True', 'False' -> '1', '0'
         except Signals[self.decimal] as error:
             self.fail("Raised %s in %s" % (error, s))
         except: #Catch any error long enough to state the test case.
-            print("ERROR:", s)
+            wyświetl("ERROR:", s)
             raise
 
         myexceptions = self.getexceptions()
 
-        myexceptions.sort(key=repr)
-        theirexceptions.sort(key=repr)
+        myexceptions.sort(key=reprezentacja)
+        theirexceptions.sort(key=reprezentacja)
 
         self.assertEqual(result, ans,
                          'Incorrect answer for ' + s + ' -- got ' + result)
 
         self.assertEqual(myexceptions, theirexceptions,
-              'Incorrect flags set in ' + s + ' -- got ' + str(myexceptions))
+              'Incorrect flags set in ' + s + ' -- got ' + tekst(myexceptions))
 
     def getexceptions(self):
         return [e for e in Signals[self.decimal] if self.context.flags[e]]
@@ -503,34 +503,34 @@ class ExplicitConstructionTest:
 
     def test_explicit_from_None(self):
         Decimal = self.decimal.Decimal
-        self.assertRaises(TypeError, Decimal, None)
+        self.assertRaises(BłądTypu, Decimal, None)
 
     def test_explicit_from_int(self):
         Decimal = self.decimal.Decimal
 
         #positive
         d = Decimal(45)
-        self.assertEqual(str(d), '45')
+        self.assertEqual(tekst(d), '45')
 
         #very large positive
         d = Decimal(500000123)
-        self.assertEqual(str(d), '500000123')
+        self.assertEqual(tekst(d), '500000123')
 
         #negative
         d = Decimal(-45)
-        self.assertEqual(str(d), '-45')
+        self.assertEqual(tekst(d), '-45')
 
         #zero
         d = Decimal(0)
-        self.assertEqual(str(d), '0')
+        self.assertEqual(tekst(d), '0')
 
         # single word longs
-        for n in range(0, 32):
+        for n in zakres(0, 32):
             for sign in (-1, 1):
-                for x in range(-5, 5):
+                for x in zakres(-5, 5):
                     i = sign * (2**n + x)
                     d = Decimal(i)
-                    self.assertEqual(str(d), str(i))
+                    self.assertEqual(tekst(d), tekst(i))
 
     def test_explicit_from_string(self):
         Decimal = self.decimal.Decimal
@@ -538,33 +538,33 @@ class ExplicitConstructionTest:
         localcontext = self.decimal.localcontext
 
         #empty
-        self.assertEqual(str(Decimal('')), 'NaN')
+        self.assertEqual(tekst(Decimal('')), 'NaN')
 
         #int
-        self.assertEqual(str(Decimal('45')), '45')
+        self.assertEqual(tekst(Decimal('45')), '45')
 
         #float
-        self.assertEqual(str(Decimal('45.34')), '45.34')
+        self.assertEqual(tekst(Decimal('45.34')), '45.34')
 
         #engineer notation
-        self.assertEqual(str(Decimal('45e2')), '4.5E+3')
+        self.assertEqual(tekst(Decimal('45e2')), '4.5E+3')
 
         #just not a number
-        self.assertEqual(str(Decimal('ugly')), 'NaN')
+        self.assertEqual(tekst(Decimal('ugly')), 'NaN')
 
         #leading and trailing whitespace permitted
-        self.assertEqual(str(Decimal('1.3E4 \n')), '1.3E+4')
-        self.assertEqual(str(Decimal('  -7.89')), '-7.89')
-        self.assertEqual(str(Decimal("  3.45679  ")), '3.45679')
+        self.assertEqual(tekst(Decimal('1.3E4 \n')), '1.3E+4')
+        self.assertEqual(tekst(Decimal('  -7.89')), '-7.89')
+        self.assertEqual(tekst(Decimal("  3.45679  ")), '3.45679')
 
         # underscores
-        self.assertEqual(str(Decimal('1_3.3e4_0')), '1.33E+41')
-        self.assertEqual(str(Decimal('1_0_0_0')), '1000')
+        self.assertEqual(tekst(Decimal('1_3.3e4_0')), '1.33E+41')
+        self.assertEqual(tekst(Decimal('1_0_0_0')), '1000')
 
         # unicode whitespace
         for lead in ["", ' ', '\u00a0', '\u205f']:
             for trail in ["", ' ', '\u00a0', '\u205f']:
-                self.assertEqual(str(Decimal(lead + '9.311E+28' + trail)),
+                self.assertEqual(tekst(Decimal(lead + '9.311E+28' + trail)),
                                  '9.311E+28')
 
         with localcontext() as c:
@@ -572,7 +572,7 @@ class ExplicitConstructionTest:
             # Invalid string
             self.assertRaises(InvalidOperation, Decimal, "xyz")
             # Two arguments max
-            self.assertRaises(TypeError, Decimal, "1234", "x", "y")
+            self.assertRaises(BłądTypu, Decimal, "1234", "x", "y")
 
             # space within the numeric part
             self.assertRaises(InvalidOperation, Decimal, "1\u00a02\u00a03")
@@ -593,64 +593,64 @@ class ExplicitConstructionTest:
 
         #zero
         d = Decimal( (0, (0,), 0) )
-        self.assertEqual(str(d), '0')
+        self.assertEqual(tekst(d), '0')
 
         #int
         d = Decimal( (1, (4, 5), 0) )
-        self.assertEqual(str(d), '-45')
+        self.assertEqual(tekst(d), '-45')
 
         #float
         d = Decimal( (0, (4, 5, 3, 4), -2) )
-        self.assertEqual(str(d), '45.34')
+        self.assertEqual(tekst(d), '45.34')
 
         #weird
         d = Decimal( (1, (4, 3, 4, 9, 1, 3, 5, 3, 4), -25) )
-        self.assertEqual(str(d), '-4.34913534E-17')
+        self.assertEqual(tekst(d), '-4.34913534E-17')
 
         #inf
         d = Decimal( (0, (), "F") )
-        self.assertEqual(str(d), 'Infinity')
+        self.assertEqual(tekst(d), 'Infinity')
 
         #wrong number of items
-        self.assertRaises(ValueError, Decimal, (1, (4, 3, 4, 9, 1)) )
+        self.assertRaises(BłądWartości, Decimal, (1, (4, 3, 4, 9, 1)) )
 
         #bad sign
-        self.assertRaises(ValueError, Decimal, (8, (4, 3, 4, 9, 1), 2) )
-        self.assertRaises(ValueError, Decimal, (0., (4, 3, 4, 9, 1), 2) )
-        self.assertRaises(ValueError, Decimal, (Decimal(1), (4, 3, 4, 9, 1), 2))
+        self.assertRaises(BłądWartości, Decimal, (8, (4, 3, 4, 9, 1), 2) )
+        self.assertRaises(BłądWartości, Decimal, (0., (4, 3, 4, 9, 1), 2) )
+        self.assertRaises(BłądWartości, Decimal, (Decimal(1), (4, 3, 4, 9, 1), 2))
 
         #bad exp
-        self.assertRaises(ValueError, Decimal, (1, (4, 3, 4, 9, 1), 'wrong!') )
-        self.assertRaises(ValueError, Decimal, (1, (4, 3, 4, 9, 1), 0.) )
-        self.assertRaises(ValueError, Decimal, (1, (4, 3, 4, 9, 1), '1') )
+        self.assertRaises(BłądWartości, Decimal, (1, (4, 3, 4, 9, 1), 'wrong!') )
+        self.assertRaises(BłądWartości, Decimal, (1, (4, 3, 4, 9, 1), 0.) )
+        self.assertRaises(BłądWartości, Decimal, (1, (4, 3, 4, 9, 1), '1') )
 
         #bad coefficients
-        self.assertRaises(ValueError, Decimal, (1, "xyz", 2) )
-        self.assertRaises(ValueError, Decimal, (1, (4, 3, 4, None, 1), 2) )
-        self.assertRaises(ValueError, Decimal, (1, (4, -3, 4, 9, 1), 2) )
-        self.assertRaises(ValueError, Decimal, (1, (4, 10, 4, 9, 1), 2) )
-        self.assertRaises(ValueError, Decimal, (1, (4, 3, 4, 'a', 1), 2) )
+        self.assertRaises(BłądWartości, Decimal, (1, "xyz", 2) )
+        self.assertRaises(BłądWartości, Decimal, (1, (4, 3, 4, None, 1), 2) )
+        self.assertRaises(BłądWartości, Decimal, (1, (4, -3, 4, 9, 1), 2) )
+        self.assertRaises(BłądWartości, Decimal, (1, (4, 10, 4, 9, 1), 2) )
+        self.assertRaises(BłądWartości, Decimal, (1, (4, 3, 4, 'a', 1), 2) )
 
     def test_explicit_from_list(self):
         Decimal = self.decimal.Decimal
 
         d = Decimal([0, [0], 0])
-        self.assertEqual(str(d), '0')
+        self.assertEqual(tekst(d), '0')
 
         d = Decimal([1, [4, 3, 4, 9, 1, 3, 5, 3, 4], -25])
-        self.assertEqual(str(d), '-4.34913534E-17')
+        self.assertEqual(tekst(d), '-4.34913534E-17')
 
         d = Decimal([1, (4, 3, 4, 9, 1, 3, 5, 3, 4), -25])
-        self.assertEqual(str(d), '-4.34913534E-17')
+        self.assertEqual(tekst(d), '-4.34913534E-17')
 
         d = Decimal((1, [4, 3, 4, 9, 1, 3, 5, 3, 4], -25))
-        self.assertEqual(str(d), '-4.34913534E-17')
+        self.assertEqual(tekst(d), '-4.34913534E-17')
 
     def test_explicit_from_bool(self):
         Decimal = self.decimal.Decimal
 
-        self.assertIs(bool(Decimal(0)), False)
-        self.assertIs(bool(Decimal(1)), True)
+        self.assertIs(logiczna(Decimal(0)), False)
+        self.assertIs(logiczna(Decimal(1)), True)
         self.assertEqual(Decimal(False), Decimal(0))
         self.assertEqual(Decimal(True), Decimal(1))
 
@@ -660,22 +660,22 @@ class ExplicitConstructionTest:
         #positive
         d = Decimal(45)
         e = Decimal(d)
-        self.assertEqual(str(e), '45')
+        self.assertEqual(tekst(e), '45')
 
         #very large positive
         d = Decimal(500000123)
         e = Decimal(d)
-        self.assertEqual(str(e), '500000123')
+        self.assertEqual(tekst(e), '500000123')
 
         #negative
         d = Decimal(-45)
         e = Decimal(d)
-        self.assertEqual(str(e), '-45')
+        self.assertEqual(tekst(e), '-45')
 
         #zero
         d = Decimal(0)
         e = Decimal(d)
-        self.assertEqual(str(e), '0')
+        self.assertEqual(tekst(e), '0')
 
     @requires_IEEE_754
     def test_explicit_from_float(self):
@@ -683,23 +683,23 @@ class ExplicitConstructionTest:
         Decimal = self.decimal.Decimal
 
         r = Decimal(0.1)
-        self.assertEqual(type(r), Decimal)
-        self.assertEqual(str(r),
+        self.assertEqual(rodzaj(r), Decimal)
+        self.assertEqual(tekst(r),
                 '0.1000000000000000055511151231257827021181583404541015625')
-        self.assertTrue(Decimal(float('nan')).is_qnan())
-        self.assertTrue(Decimal(float('inf')).is_infinite())
-        self.assertTrue(Decimal(float('-inf')).is_infinite())
-        self.assertEqual(str(Decimal(float('nan'))),
-                         str(Decimal('NaN')))
-        self.assertEqual(str(Decimal(float('inf'))),
-                         str(Decimal('Infinity')))
-        self.assertEqual(str(Decimal(float('-inf'))),
-                         str(Decimal('-Infinity')))
-        self.assertEqual(str(Decimal(float('-0.0'))),
-                         str(Decimal('-0')))
-        for i in range(200):
+        self.assertTrue(Decimal(liczba_zmiennoprzecinkowa('nan')).is_qnan())
+        self.assertTrue(Decimal(liczba_zmiennoprzecinkowa('inf')).is_infinite())
+        self.assertTrue(Decimal(liczba_zmiennoprzecinkowa('-inf')).is_infinite())
+        self.assertEqual(tekst(Decimal(liczba_zmiennoprzecinkowa('nan'))),
+                         tekst(Decimal('NaN')))
+        self.assertEqual(tekst(Decimal(liczba_zmiennoprzecinkowa('inf'))),
+                         tekst(Decimal('Infinity')))
+        self.assertEqual(tekst(Decimal(liczba_zmiennoprzecinkowa('-inf'))),
+                         tekst(Decimal('-Infinity')))
+        self.assertEqual(tekst(Decimal(liczba_zmiennoprzecinkowa('-0.0'))),
+                         tekst(Decimal('-0')))
+        for i in zakres(200):
             x = random.expovariate(0.01) * (random.random() * 2.0 - 1.0)
-            self.assertEqual(x, float(Decimal(x))) # roundtrip
+            self.assertEqual(x, liczba_zmiennoprzecinkowa(Decimal(x))) # roundtrip
 
     def test_explicit_context_create_decimal(self):
         Decimal = self.decimal.Decimal
@@ -711,12 +711,12 @@ class ExplicitConstructionTest:
 
         # empty
         d = Decimal()
-        self.assertEqual(str(d), '0')
+        self.assertEqual(tekst(d), '0')
         d = nc.create_decimal()
-        self.assertEqual(str(d), '0')
+        self.assertEqual(tekst(d), '0')
 
         # from None
-        self.assertRaises(TypeError, nc.create_decimal, None)
+        self.assertRaises(BłądTypu, nc.create_decimal, None)
 
         # from int
         d = nc.create_decimal(456)
@@ -726,26 +726,26 @@ class ExplicitConstructionTest:
 
         # from string
         d = Decimal('456789')
-        self.assertEqual(str(d), '456789')
+        self.assertEqual(tekst(d), '456789')
         d = nc.create_decimal('456789')
-        self.assertEqual(str(d), '4.57E+5')
+        self.assertEqual(tekst(d), '4.57E+5')
         # leading and trailing whitespace should result in a NaN;
         # spaces are already checked in Cowlishaw's test-suite, so
         # here we just check that a trailing newline results in a NaN
-        self.assertEqual(str(nc.create_decimal('3.14\n')), 'NaN')
+        self.assertEqual(tekst(nc.create_decimal('3.14\n')), 'NaN')
 
         # from tuples
         d = Decimal( (1, (4, 3, 4, 9, 1, 3, 5, 3, 4), -25) )
-        self.assertEqual(str(d), '-4.34913534E-17')
+        self.assertEqual(tekst(d), '-4.34913534E-17')
         d = nc.create_decimal( (1, (4, 3, 4, 9, 1, 3, 5, 3, 4), -25) )
-        self.assertEqual(str(d), '-4.35E-17')
+        self.assertEqual(tekst(d), '-4.35E-17')
 
         # from Decimal
         prevdec = Decimal(500000123)
         d = Decimal(prevdec)
-        self.assertEqual(str(d), '500000123')
+        self.assertEqual(tekst(d), '500000123')
         d = nc.create_decimal(prevdec)
-        self.assertEqual(str(d), '5.00E+8')
+        self.assertEqual(tekst(d), '5.00E+8')
 
         # more integers
         nc.prec = 28
@@ -755,7 +755,7 @@ class ExplicitConstructionTest:
                    2**31-1, 2**31, 2**63-1, 2**63]:
             d = nc.create_decimal(v)
             self.assertIsInstance(d, Decimal)
-            self.assertEqual(int(d), v)
+            self.assertEqual(liczba_całkowita(d), v)
 
         nc.prec = 3
         nc.traps[Rounded] = True
@@ -763,15 +763,15 @@ class ExplicitConstructionTest:
 
         # from string
         nc.prec = 28
-        self.assertEqual(str(nc.create_decimal('0E-017')), '0E-17')
-        self.assertEqual(str(nc.create_decimal('45')), '45')
-        self.assertEqual(str(nc.create_decimal('-Inf')), '-Infinity')
-        self.assertEqual(str(nc.create_decimal('NaN123')), 'NaN123')
+        self.assertEqual(tekst(nc.create_decimal('0E-017')), '0E-17')
+        self.assertEqual(tekst(nc.create_decimal('45')), '45')
+        self.assertEqual(tekst(nc.create_decimal('-Inf')), '-Infinity')
+        self.assertEqual(tekst(nc.create_decimal('NaN123')), 'NaN123')
 
         # invalid arguments
         self.assertRaises(InvalidOperation, nc.create_decimal, "xyz")
-        self.assertRaises(ValueError, nc.create_decimal, (1, "xyz", -25))
-        self.assertRaises(TypeError, nc.create_decimal, "1234", "5678")
+        self.assertRaises(BłądWartości, nc.create_decimal, (1, "xyz", -25))
+        self.assertRaises(BłądTypu, nc.create_decimal, "1234", "5678")
         # no whitespace and underscore stripping is done with this method
         self.assertRaises(InvalidOperation, nc.create_decimal, " 1234")
         self.assertRaises(InvalidOperation, nc.create_decimal, "12_34")
@@ -783,11 +783,11 @@ class ExplicitConstructionTest:
                           Decimal('NaN12345'))
 
         nc.traps[InvalidOperation] = False
-        self.assertEqual(str(nc.create_decimal('NaN12345')), 'NaN')
+        self.assertEqual(tekst(nc.create_decimal('NaN12345')), 'NaN')
         self.assertTrue(nc.flags[InvalidOperation])
 
         nc.flags[InvalidOperation] = False
-        self.assertEqual(str(nc.create_decimal(Decimal('NaN12345'))), 'NaN')
+        self.assertEqual(tekst(nc.create_decimal(Decimal('NaN12345'))), 'NaN')
         self.assertTrue(nc.flags[InvalidOperation])
 
     def test_explicit_context_create_from_float(self):
@@ -796,23 +796,23 @@ class ExplicitConstructionTest:
 
         nc = self.decimal.Context()
         r = nc.create_decimal(0.1)
-        self.assertEqual(type(r), Decimal)
-        self.assertEqual(str(r), '0.1000000000000000055511151231')
-        self.assertTrue(nc.create_decimal(float('nan')).is_qnan())
-        self.assertTrue(nc.create_decimal(float('inf')).is_infinite())
-        self.assertTrue(nc.create_decimal(float('-inf')).is_infinite())
-        self.assertEqual(str(nc.create_decimal(float('nan'))),
-                         str(nc.create_decimal('NaN')))
-        self.assertEqual(str(nc.create_decimal(float('inf'))),
-                         str(nc.create_decimal('Infinity')))
-        self.assertEqual(str(nc.create_decimal(float('-inf'))),
-                         str(nc.create_decimal('-Infinity')))
-        self.assertEqual(str(nc.create_decimal(float('-0.0'))),
-                         str(nc.create_decimal('-0')))
+        self.assertEqual(rodzaj(r), Decimal)
+        self.assertEqual(tekst(r), '0.1000000000000000055511151231')
+        self.assertTrue(nc.create_decimal(liczba_zmiennoprzecinkowa('nan')).is_qnan())
+        self.assertTrue(nc.create_decimal(liczba_zmiennoprzecinkowa('inf')).is_infinite())
+        self.assertTrue(nc.create_decimal(liczba_zmiennoprzecinkowa('-inf')).is_infinite())
+        self.assertEqual(tekst(nc.create_decimal(liczba_zmiennoprzecinkowa('nan'))),
+                         tekst(nc.create_decimal('NaN')))
+        self.assertEqual(tekst(nc.create_decimal(liczba_zmiennoprzecinkowa('inf'))),
+                         tekst(nc.create_decimal('Infinity')))
+        self.assertEqual(tekst(nc.create_decimal(liczba_zmiennoprzecinkowa('-inf'))),
+                         tekst(nc.create_decimal('-Infinity')))
+        self.assertEqual(tekst(nc.create_decimal(liczba_zmiennoprzecinkowa('-0.0'))),
+                         tekst(nc.create_decimal('-0')))
         nc.prec = 100
-        for i in range(200):
+        for i in zakres(200):
             x = random.expovariate(0.01) * (random.random() * 2.0 - 1.0)
-            self.assertEqual(x, float(nc.create_decimal(x))) # roundtrip
+            self.assertEqual(x, liczba_zmiennoprzecinkowa(nc.create_decimal(x))) # roundtrip
 
     def test_from_number(self, cls=None):
         Decimal = self.decimal.Decimal
@@ -821,16 +821,16 @@ class ExplicitConstructionTest:
 
         def check(arg, expected):
             d = cls.from_number(arg)
-            self.assertIs(type(d), cls)
+            self.assertIs(rodzaj(d), cls)
             self.assertEqual(d, expected)
 
         check(314, Decimal(314))
         check(3.14, Decimal.from_float(3.14))
         check(Decimal('3.14'), Decimal('3.14'))
-        self.assertRaises(TypeError, cls.from_number, 3+4j)
-        self.assertRaises(TypeError, cls.from_number, '314')
-        self.assertRaises(TypeError, cls.from_number, (0, (3, 1, 4), 0))
-        self.assertRaises(TypeError, cls.from_number, object())
+        self.assertRaises(BłądTypu, cls.from_number, 3+4j)
+        self.assertRaises(BłądTypu, cls.from_number, '314')
+        self.assertRaises(BłądTypu, cls.from_number, (0, (3, 1, 4), 0))
+        self.assertRaises(BłądTypu, cls.from_number, obiekt())
 
     def test_from_number_subclass(self, cls=None):
         class DecimalSubclass(self.decimal.Decimal):
@@ -846,7 +846,7 @@ class ExplicitConstructionTest:
             '-nan\u0c68\u0c6a\u0c66\u0c66' : '-NaN2400',
             }
         for input, expected in test_values.items():
-            self.assertEqual(str(Decimal(input)), expected)
+            self.assertEqual(tekst(Decimal(input)), expected)
 
 @requires_cdecimal
 class CExplicitConstructionTest(ExplicitConstructionTest, unittest.TestCase):
@@ -859,23 +859,23 @@ class ImplicitConstructionTest:
 
     def test_implicit_from_None(self):
         Decimal = self.decimal.Decimal
-        self.assertRaises(TypeError, eval, 'Decimal(5) + None', locals())
+        self.assertRaises(BłądTypu, oblicz, 'Decimal(5) + None', zmienne_lokalne())
 
     def test_implicit_from_int(self):
         Decimal = self.decimal.Decimal
 
         #normal
-        self.assertEqual(str(Decimal(5) + 45), '50')
+        self.assertEqual(tekst(Decimal(5) + 45), '50')
         #exceeding precision
         self.assertEqual(Decimal(5) + 123456789000, Decimal(123456789000))
 
     def test_implicit_from_string(self):
         Decimal = self.decimal.Decimal
-        self.assertRaises(TypeError, eval, 'Decimal(5) + "3"', locals())
+        self.assertRaises(BłądTypu, oblicz, 'Decimal(5) + "3"', zmienne_lokalne())
 
     def test_implicit_from_float(self):
         Decimal = self.decimal.Decimal
-        self.assertRaises(TypeError, eval, 'Decimal(5) + 2.2', locals())
+        self.assertRaises(BłądTypu, oblicz, 'Decimal(5) + 2.2', zmienne_lokalne())
 
     def test_implicit_from_Decimal(self):
         Decimal = self.decimal.Decimal
@@ -887,30 +887,30 @@ class ImplicitConstructionTest:
         # Allow other classes to be trained to interact with Decimals
         class E:
             def __divmod__(self, other):
-                return 'divmod ' + str(other)
+                return 'divmod ' + tekst(other)
             def __rdivmod__(self, other):
-                return str(other) + ' rdivmod'
+                return tekst(other) + ' rdivmod'
             def __lt__(self, other):
-                return 'lt ' + str(other)
+                return 'lt ' + tekst(other)
             def __gt__(self, other):
-                return 'gt ' + str(other)
+                return 'gt ' + tekst(other)
             def __le__(self, other):
-                return 'le ' + str(other)
+                return 'le ' + tekst(other)
             def __ge__(self, other):
-                return 'ge ' + str(other)
+                return 'ge ' + tekst(other)
             def __eq__(self, other):
-                return 'eq ' + str(other)
+                return 'eq ' + tekst(other)
             def __ne__(self, other):
-                return 'ne ' + str(other)
+                return 'ne ' + tekst(other)
 
-        self.assertEqual(divmod(E(), Decimal(10)), 'divmod 10')
-        self.assertEqual(divmod(Decimal(10), E()), '10 rdivmod')
-        self.assertEqual(eval('Decimal(10) < E()'), 'gt 10')
-        self.assertEqual(eval('Decimal(10) > E()'), 'lt 10')
-        self.assertEqual(eval('Decimal(10) <= E()'), 'ge 10')
-        self.assertEqual(eval('Decimal(10) >= E()'), 'le 10')
-        self.assertEqual(eval('Decimal(10) == E()'), 'eq 10')
-        self.assertEqual(eval('Decimal(10) != E()'), 'ne 10')
+        self.assertEqual(dziel_i_reszta(E(), Decimal(10)), 'divmod 10')
+        self.assertEqual(dziel_i_reszta(Decimal(10), E()), '10 rdivmod')
+        self.assertEqual(oblicz('Decimal(10) < E()'), 'gt 10')
+        self.assertEqual(oblicz('Decimal(10) > E()'), 'lt 10')
+        self.assertEqual(oblicz('Decimal(10) <= E()'), 'ge 10')
+        self.assertEqual(oblicz('Decimal(10) >= E()'), 'le 10')
+        self.assertEqual(oblicz('Decimal(10) == E()'), 'eq 10')
+        self.assertEqual(oblicz('Decimal(10) != E()'), 'ne 10')
 
         # insert operator methods and then exercise them
         oplist = [
@@ -924,11 +924,11 @@ class ImplicitConstructionTest:
         ]
 
         for sym, lop, rop in oplist:
-            setattr(E, lop, lambda self, other: 'str' + lop + str(other))
-            setattr(E, rop, lambda self, other: str(other) + rop + 'str')
-            self.assertEqual(eval('E()' + sym + 'Decimal(10)'),
+            ustaw_atrybut(E, lop, lambda self, other: 'str' + lop + tekst(other))
+            ustaw_atrybut(E, rop, lambda self, other: tekst(other) + rop + 'str')
+            self.assertEqual(oblicz('E()' + sym + 'Decimal(10)'),
                              'str' + lop + '10')
-            self.assertEqual(eval('Decimal(10)' + sym + 'E()'),
+            self.assertEqual(oblicz('Decimal(10)' + sym + 'E()'),
                              '10' + rop + 'str')
 
 @requires_cdecimal
@@ -1167,34 +1167,34 @@ class FormatTest:
             ('=10.10%', 'NaN123', '   NaN123%'),
             ]
         for fmt, d, result in test_values:
-            self.assertEqual(format(Decimal(d), fmt), result)
+            self.assertEqual(formatuj(Decimal(d), fmt), result)
 
         # bytes format argument
-        self.assertRaises(TypeError, Decimal(1).__format__, b'-020')
+        self.assertRaises(BłądTypu, Decimal(1).__format__, b'-020')
 
         # precision or fractional part separator should follow after dot
-        self.assertRaises(ValueError, format, Decimal(1), '.f')
-        self.assertRaises(ValueError, format, Decimal(1), '._6f')
+        self.assertRaises(BłądWartości, formatuj, Decimal(1), '.f')
+        self.assertRaises(BłądWartości, formatuj, Decimal(1), '._6f')
 
     def test_negative_zero_format_directed_rounding(self):
         with self.decimal.localcontext() as ctx:
             ctx.rounding = ROUND_CEILING
-            self.assertEqual(format(self.decimal.Decimal('-0.001'), 'z.2f'),
+            self.assertEqual(formatuj(self.decimal.Decimal('-0.001'), 'z.2f'),
                             '0.00')
 
     def test_negative_zero_bad_format(self):
-        self.assertRaises(ValueError, format, self.decimal.Decimal('1.23'), 'fz')
+        self.assertRaises(BłądWartości, formatuj, self.decimal.Decimal('1.23'), 'fz')
 
     def test_n_format(self):
         Decimal = self.decimal.Decimal
 
         try:
             from locale import CHAR_MAX
-        except ImportError:
+        except BłądImportu:
             self.skipTest('locale.CHAR_MAX not available')
 
         def make_grouping(lst):
-            return ''.join([chr(x) for x in lst]) if self.decimal == C else lst
+            return ''.join([znak(x) for x in lst]) if self.decimal == C else lst
 
         def get_fmt(x, override=None, fmt='n'):
             if self.decimal == C:
@@ -1278,25 +1278,25 @@ class FormatTest:
         Decimal = self.decimal.Decimal
         h = Decimal('6.62607015e-34')
         if self.decimal == C:
-            with self.assertWarns(DeprecationWarning) as cm:
-                r = format(h, 'N')
+            with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
+                r = formatuj(h, 'N')
             self.assertEqual(cm.filename, __file__)
-            self.assertEqual(r, format(h, 'n').upper())
-            with self.assertWarns(DeprecationWarning) as cm:
-                r = format(h, '010.3N')
+            self.assertEqual(r, formatuj(h, 'n').upper())
+            with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
+                r = formatuj(h, '010.3N')
             self.assertEqual(cm.filename, __file__)
-            self.assertEqual(r, format(h, '010.3n').upper())
+            self.assertEqual(r, formatuj(h, '010.3n').upper())
         else:
-            self.assertRaises(ValueError, format, h, 'N')
-            self.assertRaises(ValueError, format, h, '010.3N')
+            self.assertRaises(BłądWartości, formatuj, h, 'N')
+            self.assertRaises(BłądWartości, formatuj, h, '010.3N')
         with warnings_helper.check_no_warnings(self):
-            self.assertEqual(format(h, 'N>10.3'), 'NN6.63E-34')
-            self.assertEqual(format(h, 'N>10.3n'), 'NN6.63e-34')
-            self.assertEqual(format(h, 'N>10.3e'), 'N6.626e-34')
-            self.assertEqual(format(h, 'N>10.3f'), 'NNNNN0.000')
-            self.assertRaises(ValueError, format, h, '>Nf')
-            self.assertRaises(ValueError, format, h, '10Nf')
-            self.assertRaises(ValueError, format, h, 'Nx')
+            self.assertEqual(formatuj(h, 'N>10.3'), 'NN6.63E-34')
+            self.assertEqual(formatuj(h, 'N>10.3n'), 'NN6.63e-34')
+            self.assertEqual(formatuj(h, 'N>10.3e'), 'N6.626e-34')
+            self.assertEqual(formatuj(h, 'N>10.3f'), 'NNNNN0.000')
+            self.assertRaises(BłądWartości, formatuj, h, '>Nf')
+            self.assertRaises(BłądWartości, formatuj, h, '10Nf')
+            self.assertRaises(BłądWartości, formatuj, h, 'Nx')
 
     @run_with_locale('LC_ALL', 'ps_AF', '')
     def test_wide_char_separator_decimal_point(self):
@@ -1312,13 +1312,13 @@ class FormatTest:
             self.skipTest('inappropriate thousands separator '
                           '({!a} not {!a})'.format(thousands_sep, '\u066c'))
 
-        self.assertEqual(format(Decimal('100000000.123'), 'n'),
+        self.assertEqual(formatuj(Decimal('100000000.123'), 'n'),
                          '100\u066c000\u066c000\u066b123')
 
     def test_decimal_from_float_argument_type(self):
         class A(self.decimal.Decimal):
             def __init__(self, a):
-                self.a_type = type(a)
+                self.a_type = rodzaj(a)
         a = A.from_float(42.5)
         self.assertEqual(self.decimal.Decimal, a.a_type)
 
@@ -1347,12 +1347,12 @@ class ArithmeticOperatorsTest:
         #with other type, left
         c = d1 + 5
         self.assertEqual(c, Decimal('-6.1'))
-        self.assertEqual(type(c), type(d1))
+        self.assertEqual(rodzaj(c), rodzaj(d1))
 
         #with other type, right
         c = 5 + d1
         self.assertEqual(c, Decimal('-6.1'))
-        self.assertEqual(type(c), type(d1))
+        self.assertEqual(rodzaj(c), rodzaj(d1))
 
         #inline with decimal
         d1 += d2
@@ -1375,12 +1375,12 @@ class ArithmeticOperatorsTest:
         #with other type, left
         c = d1 - 5
         self.assertEqual(c, Decimal('-16.1'))
-        self.assertEqual(type(c), type(d1))
+        self.assertEqual(rodzaj(c), rodzaj(d1))
 
         #with other type, right
         c = 5 - d1
         self.assertEqual(c, Decimal('16.1'))
-        self.assertEqual(type(c), type(d1))
+        self.assertEqual(rodzaj(c), rodzaj(d1))
 
         #inline with decimal
         d1 -= d2
@@ -1403,12 +1403,12 @@ class ArithmeticOperatorsTest:
         #with other type, left
         c = d1 * 5
         self.assertEqual(c, Decimal('-25'))
-        self.assertEqual(type(c), type(d1))
+        self.assertEqual(rodzaj(c), rodzaj(d1))
 
         #with other type, right
         c = 5 * d1
         self.assertEqual(c, Decimal('-25'))
-        self.assertEqual(type(c), type(d1))
+        self.assertEqual(rodzaj(c), rodzaj(d1))
 
         #inline with decimal
         d1 *= d2
@@ -1431,12 +1431,12 @@ class ArithmeticOperatorsTest:
         #with other type, left
         c = d1 / 4
         self.assertEqual(c, Decimal('-1.25'))
-        self.assertEqual(type(c), type(d1))
+        self.assertEqual(rodzaj(c), rodzaj(d1))
 
         #with other type, right
         c = 4 / d1
         self.assertEqual(c, Decimal('-0.8'))
-        self.assertEqual(type(c), type(d1))
+        self.assertEqual(rodzaj(c), rodzaj(d1))
 
         #inline with decimal
         d1 /= d2
@@ -1459,12 +1459,12 @@ class ArithmeticOperatorsTest:
         #with other type, left
         c = d1 // 4
         self.assertEqual(c, Decimal('1'))
-        self.assertEqual(type(c), type(d1))
+        self.assertEqual(rodzaj(c), rodzaj(d1))
 
         #with other type, right
         c = 7 // d1
         self.assertEqual(c, Decimal('1'))
-        self.assertEqual(type(c), type(d1))
+        self.assertEqual(rodzaj(c), rodzaj(d1))
 
         #inline with decimal
         d1 //= d2
@@ -1487,12 +1487,12 @@ class ArithmeticOperatorsTest:
         #with other type, left
         c = d1 ** 4
         self.assertEqual(c, Decimal('625'))
-        self.assertEqual(type(c), type(d1))
+        self.assertEqual(rodzaj(c), rodzaj(d1))
 
         #with other type, right
         c = 7 ** d1
         self.assertEqual(c, Decimal('16807'))
-        self.assertEqual(type(c), type(d1))
+        self.assertEqual(rodzaj(c), rodzaj(d1))
 
         #inline with decimal
         d1 **= d2
@@ -1515,12 +1515,12 @@ class ArithmeticOperatorsTest:
         #with other type, left
         c = d1 % 4
         self.assertEqual(c, Decimal('1'))
-        self.assertEqual(type(c), type(d1))
+        self.assertEqual(rodzaj(c), rodzaj(d1))
 
         #with other type, right
         c = 7 % d1
         self.assertEqual(c, Decimal('2'))
-        self.assertEqual(type(c), type(d1))
+        self.assertEqual(rodzaj(c), rodzaj(d1))
 
         #inline with decimal
         d1 %= d2
@@ -1537,32 +1537,32 @@ class ArithmeticOperatorsTest:
         d2 = Decimal('2')
 
         #two Decimals
-        (p, q) = divmod(d1, d2)
+        (p, q) = dziel_i_reszta(d1, d2)
         self.assertEqual(p, Decimal('2'))
         self.assertEqual(q, Decimal('1'))
-        self.assertEqual(type(p), type(d1))
-        self.assertEqual(type(q), type(d1))
+        self.assertEqual(rodzaj(p), rodzaj(d1))
+        self.assertEqual(rodzaj(q), rodzaj(d1))
 
         #with other type, left
-        (p, q) = divmod(d1, 4)
+        (p, q) = dziel_i_reszta(d1, 4)
         self.assertEqual(p, Decimal('1'))
         self.assertEqual(q, Decimal('1'))
-        self.assertEqual(type(p), type(d1))
-        self.assertEqual(type(q), type(d1))
+        self.assertEqual(rodzaj(p), rodzaj(d1))
+        self.assertEqual(rodzaj(q), rodzaj(d1))
 
         #with other type, right
-        (p, q) = divmod(7, d1)
+        (p, q) = dziel_i_reszta(7, d1)
         self.assertEqual(p, Decimal('1'))
         self.assertEqual(q, Decimal('2'))
-        self.assertEqual(type(p), type(d1))
-        self.assertEqual(type(q), type(d1))
+        self.assertEqual(rodzaj(p), rodzaj(d1))
+        self.assertEqual(rodzaj(q), rodzaj(d1))
 
     def test_unary_operators(self):
         Decimal = self.decimal.Decimal
 
         self.assertEqual(+Decimal(45), Decimal(+45))           #  +
         self.assertEqual(-Decimal(45), Decimal(-45))           #  -
-        self.assertEqual(abs(Decimal(45)), abs(Decimal(-45)))  # abs
+        self.assertEqual(bezwzględna(Decimal(45)), bezwzględna(Decimal(-45)))  # abs
 
     def test_nan_comparisons(self):
         # comparisons involving signaling nans signal InvalidOperation
@@ -1627,7 +1627,7 @@ class ArithmeticOperatorsTest:
 
         d = Decimal(1).copy_sign(Decimal(-2))
         self.assertEqual(Decimal(1).copy_sign(-2), d)
-        self.assertRaises(TypeError, Decimal(1).copy_sign, '-2')
+        self.assertRaises(BłądTypu, Decimal(1).copy_sign, '-2')
 
 @requires_cdecimal
 class CArithmeticOperatorsTest(ArithmeticOperatorsTest, unittest.TestCase):
@@ -1808,11 +1808,11 @@ class UsabilityTest:
         #a Decimal and uncomparable
         self.assertNotEqual(da, 'ugly')
         self.assertNotEqual(da, 32.7)
-        self.assertNotEqual(da, object())
-        self.assertNotEqual(da, object)
+        self.assertNotEqual(da, obiekt())
+        self.assertNotEqual(da, obiekt)
 
         # sortable
-        a = list(map(Decimal, range(100)))
+        a = lista(przekształć(Decimal, zakres(100)))
         b =  a[:]
         random.shuffle(a)
         a.sort()
@@ -1852,10 +1852,10 @@ class UsabilityTest:
         self.assertNotEqual(db, (3.0+1j))
         self.assertNotEqual((3.0+1j), db)
 
-        self.assertIs(db.__lt__(3.0+0j), NotImplemented)
-        self.assertIs(db.__le__(3.0+0j), NotImplemented)
-        self.assertIs(db.__gt__(3.0+0j), NotImplemented)
-        self.assertIs(db.__le__(3.0+0j), NotImplemented)
+        self.assertIs(db.__lt__(3.0+0j), Niezaimplementowane)
+        self.assertIs(db.__le__(3.0+0j), Niezaimplementowane)
+        self.assertIs(db.__gt__(3.0+0j), Niezaimplementowane)
+        self.assertIs(db.__le__(3.0+0j), Niezaimplementowane)
 
     def test_decimal_fraction_comparison(self):
         D = self.decimal.Decimal
@@ -1874,10 +1874,10 @@ class UsabilityTest:
             c.prec = emax
             self.assertLess(D(0), F(1,9999999999999999999999999999999999999))
             self.assertLess(F(-1,9999999999999999999999999999999999999), D(0))
-            self.assertLess(F(0,1), D("1e" + str(etiny)))
-            self.assertLess(D("-1e" + str(etiny)), F(0,1))
-            self.assertLess(F(0,9999999999999999999999999), D("1e" + str(etiny)))
-            self.assertLess(D("-1e" + str(etiny)), F(0,9999999999999999999999999))
+            self.assertLess(F(0,1), D("1e" + tekst(etiny)))
+            self.assertLess(D("-1e" + tekst(etiny)), F(0,1))
+            self.assertLess(F(0,9999999999999999999999999), D("1e" + tekst(etiny)))
+            self.assertLess(D("-1e" + tekst(etiny)), F(0,9999999999999999999999999))
 
             self.assertEqual(D("0.1"), F(1,10))
             self.assertEqual(F(1,10), D("0.1"))
@@ -1886,8 +1886,8 @@ class UsabilityTest:
             self.assertNotEqual(D(1)/3, F(1,3))
             self.assertNotEqual(F(1,3), D(1)/3)
 
-            self.assertLessEqual(F(120984237, 9999999999), D("9e" + str(emax)))
-            self.assertGreaterEqual(D("9e" + str(emax)), F(120984237, 9999999999))
+            self.assertLessEqual(F(120984237, 9999999999), D("9e" + tekst(emax)))
+            self.assertGreaterEqual(D("9e" + tekst(emax)), F(120984237, 9999999999))
 
             self.assertGreater(D('inf'), F(99999999999,123))
             self.assertGreater(D('inf'), F(-99999999999,123))
@@ -1895,7 +1895,7 @@ class UsabilityTest:
             self.assertLess(D('-inf'), F(-99999999999,123))
 
             self.assertRaises(InvalidOperation, D('nan').__gt__, F(-9,123))
-            self.assertIs(NotImplemented, F(-9,123).__lt__(D('nan')))
+            self.assertIs(Niezaimplementowane, F(-9,123).__lt__(D('nan')))
             self.assertNotEqual(D('nan'), F(-9,123))
             self.assertNotEqual(F(-9,123), D('nan'))
 
@@ -1904,9 +1904,9 @@ class UsabilityTest:
 
         d = Decimal('43.24')
         c = copy.copy(d)
-        self.assertEqual(id(c), id(d))
+        self.assertEqual(identyfikator(c), identyfikator(d))
         dc = copy.deepcopy(d)
-        self.assertEqual(id(dc), id(d))
+        self.assertEqual(identyfikator(dc), identyfikator(d))
 
     def test_hash_method(self):
 
@@ -1914,7 +1914,7 @@ class UsabilityTest:
         localcontext = self.decimal.localcontext
 
         def hashit(d):
-            a = hash(d)
+            a = skrót(d)
             b = d.__hash__()
             self.assertEqual(a, b)
             return a
@@ -1929,7 +1929,7 @@ class UsabilityTest:
         test_values = [Decimal(sign*(2**m + n))
                        for m in [0, 14, 15, 16, 17, 30, 31,
                                  32, 33, 61, 62, 63, 64, 65, 66]
-                       for n in range(-10, 10)
+                       for n in zakres(-10, 10)
                        for sign in [-1, 1]]
         test_values.extend([
                 Decimal("-1"), # ==> -2
@@ -1956,16 +1956,16 @@ class UsabilityTest:
 
         # check that hash(d) == hash(int(d)) for integral values
         for value in test_values:
-            self.assertEqual(hashit(value), hash(int(value)))
+            self.assertEqual(hashit(value), skrót(liczba_całkowita(value)))
 
         # check that the hashes of a Decimal float match when they
         # represent exactly the same values
         test_strings = ['inf', '-Inf', '0.0', '-.0e1',
                         '34.0', '2.5', '112390.625', '-0.515625']
         for s in test_strings:
-            f = float(s)
+            f = liczba_zmiennoprzecinkowa(s)
             d = Decimal(s)
-            self.assertEqual(hashit(d), hash(f))
+            self.assertEqual(hashit(d), skrót(f))
 
         with localcontext() as c:
             # check that the value of the hash doesn't depend on the
@@ -1988,16 +1988,16 @@ class UsabilityTest:
 
     def test_hash_method_nan(self):
         Decimal = self.decimal.Decimal
-        self.assertRaises(TypeError, hash, Decimal('sNaN'))
+        self.assertRaises(BłądTypu, skrót, Decimal('sNaN'))
         value = Decimal('NaN')
-        self.assertEqual(hash(value), object.__hash__(value))
+        self.assertEqual(skrót(value), obiekt.__hash__(value))
         class H:
             def __hash__(self):
                 return 42
         class D(Decimal, H):
             pass
         value = D('NaN')
-        self.assertEqual(hash(value), object.__hash__(value))
+        self.assertEqual(skrót(value), obiekt.__hash__(value))
 
     def test_min_and_max_methods(self):
         Decimal = self.decimal.Decimal
@@ -2008,16 +2008,16 @@ class UsabilityTest:
         l2 = 28
 
         #between Decimals
-        self.assertIs(min(d1,d2), d1)
-        self.assertIs(min(d2,d1), d1)
-        self.assertIs(max(d1,d2), d2)
-        self.assertIs(max(d2,d1), d2)
+        self.assertIs(minimum(d1,d2), d1)
+        self.assertIs(minimum(d2,d1), d1)
+        self.assertIs(maksimum(d1,d2), d2)
+        self.assertIs(maksimum(d2,d1), d2)
 
         #between Decimal and int
-        self.assertIs(min(d1,l2), d1)
-        self.assertIs(min(l2,d1), d1)
-        self.assertIs(max(l1,d2), d2)
-        self.assertIs(max(d2,l1), d2)
+        self.assertIs(minimum(d1,l2), d1)
+        self.assertIs(minimum(l2,d1), d1)
+        self.assertIs(maksimum(l1,d2), d2)
+        self.assertIs(maksimum(d2,l1), d2)
 
     def test_as_nonzero(self):
         Decimal = self.decimal.Decimal
@@ -2032,8 +2032,8 @@ class UsabilityTest:
         Decimal = self.decimal.Decimal
 
         d = Decimal('15.32')
-        self.assertEqual(str(d), '15.32')               # str
-        self.assertEqual(repr(d), "Decimal('15.32')")   # repr
+        self.assertEqual(tekst(d), '15.32')               # str
+        self.assertEqual(reprezentacja(d), "Decimal('15.32')")   # repr
 
     def test_tonum_methods(self):
         #Test float and int methods.
@@ -2043,12 +2043,12 @@ class UsabilityTest:
         d2 = Decimal('15.32')
 
         #int
-        self.assertEqual(int(d1), 66)
-        self.assertEqual(int(d2), 15)
+        self.assertEqual(liczba_całkowita(d1), 66)
+        self.assertEqual(liczba_całkowita(d2), 15)
 
         #float
-        self.assertEqual(float(d1), 66)
-        self.assertEqual(float(d2), 15.32)
+        self.assertEqual(liczba_zmiennoprzecinkowa(d1), 66)
+        self.assertEqual(liczba_zmiennoprzecinkowa(d2), 15.32)
 
         #floor
         test_pairs = [
@@ -2064,11 +2064,11 @@ class UsabilityTest:
             ]
         for d, i in test_pairs:
             self.assertEqual(math.floor(Decimal(d)), i)
-        self.assertRaises(ValueError, math.floor, Decimal('-NaN'))
-        self.assertRaises(ValueError, math.floor, Decimal('sNaN'))
-        self.assertRaises(ValueError, math.floor, Decimal('NaN123'))
-        self.assertRaises(OverflowError, math.floor, Decimal('Inf'))
-        self.assertRaises(OverflowError, math.floor, Decimal('-Inf'))
+        self.assertRaises(BłądWartości, math.floor, Decimal('-NaN'))
+        self.assertRaises(BłądWartości, math.floor, Decimal('sNaN'))
+        self.assertRaises(BłądWartości, math.floor, Decimal('NaN123'))
+        self.assertRaises(BłądPrzepełnienia, math.floor, Decimal('Inf'))
+        self.assertRaises(BłądPrzepełnienia, math.floor, Decimal('-Inf'))
 
         #ceiling
         test_pairs = [
@@ -2084,11 +2084,11 @@ class UsabilityTest:
             ]
         for d, i in test_pairs:
             self.assertEqual(math.ceil(Decimal(d)), i)
-        self.assertRaises(ValueError, math.ceil, Decimal('-NaN'))
-        self.assertRaises(ValueError, math.ceil, Decimal('sNaN'))
-        self.assertRaises(ValueError, math.ceil, Decimal('NaN123'))
-        self.assertRaises(OverflowError, math.ceil, Decimal('Inf'))
-        self.assertRaises(OverflowError, math.ceil, Decimal('-Inf'))
+        self.assertRaises(BłądWartości, math.ceil, Decimal('-NaN'))
+        self.assertRaises(BłądWartości, math.ceil, Decimal('sNaN'))
+        self.assertRaises(BłądWartości, math.ceil, Decimal('NaN123'))
+        self.assertRaises(BłądPrzepełnienia, math.ceil, Decimal('Inf'))
+        self.assertRaises(BłądPrzepełnienia, math.ceil, Decimal('-Inf'))
 
         #round, single argument
         test_pairs = [
@@ -2110,12 +2110,12 @@ class UsabilityTest:
             ('3.5', 4),
             ]
         for d, i in test_pairs:
-            self.assertEqual(round(Decimal(d)), i)
-        self.assertRaises(ValueError, round, Decimal('-NaN'))
-        self.assertRaises(ValueError, round, Decimal('sNaN'))
-        self.assertRaises(ValueError, round, Decimal('NaN123'))
-        self.assertRaises(OverflowError, round, Decimal('Inf'))
-        self.assertRaises(OverflowError, round, Decimal('-Inf'))
+            self.assertEqual(zaokrąglij(Decimal(d)), i)
+        self.assertRaises(BłądWartości, zaokrąglij, Decimal('-NaN'))
+        self.assertRaises(BłądWartości, zaokrąglij, Decimal('sNaN'))
+        self.assertRaises(BłądWartości, zaokrąglij, Decimal('NaN123'))
+        self.assertRaises(BłądPrzepełnienia, zaokrąglij, Decimal('Inf'))
+        self.assertRaises(BłądPrzepełnienia, zaokrąglij, Decimal('-Inf'))
 
         #round, two arguments;  this is essentially equivalent
         #to quantize, which is already extensively tested
@@ -2138,14 +2138,14 @@ class UsabilityTest:
             ('sNaN314', 3, 'NaN314'),
             ]
         for d, n, r in test_triples:
-            self.assertEqual(str(round(Decimal(d), n)), r)
+            self.assertEqual(tekst(zaokrąglij(Decimal(d), n)), r)
 
     def test_nan_to_float(self):
         # Test conversions of decimal NANs to float.
         # See http://bugs.python.org/issue15544
         Decimal = self.decimal.Decimal
         for s in ('nan', 'nan1234', '-nan', '-nan2468'):
-            f = float(Decimal(s))
+            f = liczba_zmiennoprzecinkowa(Decimal(s))
             self.assertTrue(math.isnan(f))
             sign = math.copysign(1.0, f)
             self.assertEqual(sign, -1.0 if s.startswith('-') else 1.0)
@@ -2154,26 +2154,26 @@ class UsabilityTest:
         Decimal = self.decimal.Decimal
         for s in ('snan', '-snan', 'snan1357', '-snan1234'):
             d = Decimal(s)
-            self.assertRaises(ValueError, float, d)
+            self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, d)
 
     def test_eval_round_trip(self):
         Decimal = self.decimal.Decimal
 
         #with zero
         d = Decimal( (0, (0,), 0) )
-        self.assertEqual(d, eval(repr(d)))
+        self.assertEqual(d, oblicz(reprezentacja(d)))
 
         #int
         d = Decimal( (1, (4, 5), 0) )
-        self.assertEqual(d, eval(repr(d)))
+        self.assertEqual(d, oblicz(reprezentacja(d)))
 
         #float
         d = Decimal( (0, (4, 5, 3, 4), -2) )
-        self.assertEqual(d, eval(repr(d)))
+        self.assertEqual(d, oblicz(reprezentacja(d)))
 
         #weird
         d = Decimal( (1, (4, 3, 4, 9, 1, 3, 5, 3, 4), -25) )
-        self.assertEqual(d, eval(repr(d)))
+        self.assertEqual(d, oblicz(reprezentacja(d)))
 
     def test_as_tuple(self):
         Decimal = self.decimal.Decimal
@@ -2224,26 +2224,26 @@ class UsabilityTest:
         Decimal = self.decimal.Decimal
 
         # exceptional cases
-        self.assertRaises(OverflowError,
+        self.assertRaises(BłądPrzepełnienia,
                           Decimal.as_integer_ratio, Decimal('inf'))
-        self.assertRaises(OverflowError,
+        self.assertRaises(BłądPrzepełnienia,
                           Decimal.as_integer_ratio, Decimal('-inf'))
-        self.assertRaises(ValueError,
+        self.assertRaises(BłądWartości,
                           Decimal.as_integer_ratio, Decimal('-nan'))
-        self.assertRaises(ValueError,
+        self.assertRaises(BłądWartości,
                           Decimal.as_integer_ratio, Decimal('snan123'))
 
-        for exp in range(-4, 2):
-            for coeff in range(1000):
+        for exp in zakres(-4, 2):
+            for coeff in zakres(1000):
                 for sign in '+', '-':
                     d = Decimal('%s%dE%d' % (sign, coeff, exp))
                     pq = d.as_integer_ratio()
                     p, q = pq
 
                     # check return type
-                    self.assertIsInstance(pq, tuple)
-                    self.assertIsInstance(p, int)
-                    self.assertIsInstance(q, int)
+                    self.assertIsInstance(pq, krotka)
+                    self.assertIsInstance(p, liczba_całkowita)
+                    self.assertIsInstance(q, liczba_całkowita)
 
                     # check normalization:  q should be positive;
                     # p should be relatively prime to q.
@@ -2263,40 +2263,40 @@ class UsabilityTest:
         d1 = MyDecimal(1)
         d2 = MyDecimal(2)
         d = d1 + d2
-        self.assertIs(type(d), Decimal)
+        self.assertIs(rodzaj(d), Decimal)
 
         d = d1.max(d2)
-        self.assertIs(type(d), Decimal)
+        self.assertIs(rodzaj(d), Decimal)
 
         d = copy.copy(d1)
-        self.assertIs(type(d), MyDecimal)
+        self.assertIs(rodzaj(d), MyDecimal)
         self.assertEqual(d, d1)
 
         d = copy.deepcopy(d1)
-        self.assertIs(type(d), MyDecimal)
+        self.assertIs(rodzaj(d), MyDecimal)
         self.assertEqual(d, d1)
 
         # Decimal(Decimal)
         d = Decimal('1.0')
         x = Decimal(d)
-        self.assertIs(type(x), Decimal)
+        self.assertIs(rodzaj(x), Decimal)
         self.assertEqual(x, d)
 
         # MyDecimal(Decimal)
         m = MyDecimal(d)
-        self.assertIs(type(m), MyDecimal)
+        self.assertIs(rodzaj(m), MyDecimal)
         self.assertEqual(m, d)
         self.assertIs(m.y, None)
 
         # Decimal(MyDecimal)
         x = Decimal(m)
-        self.assertIs(type(x), Decimal)
+        self.assertIs(rodzaj(x), Decimal)
         self.assertEqual(x, d)
 
         # MyDecimal(MyDecimal)
         m.y = 9
         x = MyDecimal(m)
-        self.assertIs(type(x), MyDecimal)
+        self.assertIs(rodzaj(x), MyDecimal)
         self.assertEqual(x, d)
         self.assertIs(x.y, None)
 
@@ -2306,8 +2306,8 @@ class UsabilityTest:
 
         # Check results when context given implicitly.  (Issue 2478)
         c = getcontext()
-        self.assertEqual(str(Decimal(0).sqrt()),
-                         str(c.sqrt(Decimal(0))))
+        self.assertEqual(tekst(Decimal(0).sqrt()),
+                         tekst(c.sqrt(Decimal(0))))
 
     def test_none_args(self):
         Decimal = self.decimal.Decimal
@@ -2333,7 +2333,7 @@ class UsabilityTest:
 
             ##### Unary functions
             c.clear_flags()
-            self.assertEqual(str(x.exp(context=None)), '1.609487E+48')
+            self.assertEqual(tekst(x.exp(context=None)), '1.609487E+48')
             self.assertTrue(c.flags[Inexact])
             self.assertTrue(c.flags[Rounded])
             c.clear_flags()
@@ -2344,7 +2344,7 @@ class UsabilityTest:
             self.assertIs(z.is_subnormal(context=None), True)
 
             c.clear_flags()
-            self.assertEqual(str(x.ln(context=None)), '4.709530')
+            self.assertEqual(tekst(x.ln(context=None)), '4.709530')
             self.assertTrue(c.flags[Inexact])
             self.assertTrue(c.flags[Rounded])
             c.clear_flags()
@@ -2352,7 +2352,7 @@ class UsabilityTest:
             self.assertTrue(c.flags[InvalidOperation])
 
             c.clear_flags()
-            self.assertEqual(str(x.log10(context=None)), '2.045323')
+            self.assertEqual(tekst(x.log10(context=None)), '2.045323')
             self.assertTrue(c.flags[Inexact])
             self.assertTrue(c.flags[Rounded])
             c.clear_flags()
@@ -2360,34 +2360,34 @@ class UsabilityTest:
             self.assertTrue(c.flags[InvalidOperation])
 
             c.clear_flags()
-            self.assertEqual(str(x.logb(context=None)), '2')
+            self.assertEqual(tekst(x.logb(context=None)), '2')
             self.assertRaises(DivisionByZero, Decimal(0).logb, context=None)
             self.assertTrue(c.flags[DivisionByZero])
 
             c.clear_flags()
-            self.assertEqual(str(x.logical_invert(context=None)), '1111000')
+            self.assertEqual(tekst(x.logical_invert(context=None)), '1111000')
             self.assertRaises(InvalidOperation, y.logical_invert, context=None)
             self.assertTrue(c.flags[InvalidOperation])
 
             c.clear_flags()
-            self.assertEqual(str(y.next_minus(context=None)), '9.999999E+999')
+            self.assertEqual(tekst(y.next_minus(context=None)), '9.999999E+999')
             self.assertRaises(InvalidOperation, Decimal('sNaN').next_minus, context=None)
             self.assertTrue(c.flags[InvalidOperation])
 
             c.clear_flags()
-            self.assertEqual(str(y.next_plus(context=None)), 'Infinity')
+            self.assertEqual(tekst(y.next_plus(context=None)), 'Infinity')
             self.assertRaises(InvalidOperation, Decimal('sNaN').next_plus, context=None)
             self.assertTrue(c.flags[InvalidOperation])
 
             c.clear_flags()
-            self.assertEqual(str(z.normalize(context=None)), '0')
+            self.assertEqual(tekst(z.normalize(context=None)), '0')
             self.assertRaises(Overflow, y.normalize, context=None)
             self.assertTrue(c.flags[Overflow])
 
-            self.assertEqual(str(z.number_class(context=None)), '+Subnormal')
+            self.assertEqual(tekst(z.number_class(context=None)), '+Subnormal')
 
             c.clear_flags()
-            self.assertEqual(str(z.sqrt(context=None)), '0E-1005')
+            self.assertEqual(tekst(z.sqrt(context=None)), '0E-1005')
             self.assertTrue(c.flags[Clamped])
             self.assertTrue(c.flags[Inexact])
             self.assertTrue(c.flags[Rounded])
@@ -2398,85 +2398,85 @@ class UsabilityTest:
             self.assertTrue(c.flags[Overflow])
 
             c.capitals = 0
-            self.assertEqual(str(z.to_eng_string(context=None)), '1e-9999')
+            self.assertEqual(tekst(z.to_eng_string(context=None)), '1e-9999')
             c.capitals = 1
 
 
             ##### Binary functions
             c.clear_flags()
-            ans = str(x.compare(Decimal('Nan891287828'), context=None))
+            ans = tekst(x.compare(Decimal('Nan891287828'), context=None))
             self.assertEqual(ans, 'NaN1287828')
             self.assertRaises(InvalidOperation, x.compare, Decimal('sNaN'), context=None)
             self.assertTrue(c.flags[InvalidOperation])
 
             c.clear_flags()
-            ans = str(x.compare_signal(8224, context=None))
+            ans = tekst(x.compare_signal(8224, context=None))
             self.assertEqual(ans, '-1')
             self.assertRaises(InvalidOperation, x.compare_signal, Decimal('NaN'), context=None)
             self.assertTrue(c.flags[InvalidOperation])
 
             c.clear_flags()
-            ans = str(x.logical_and(101, context=None))
+            ans = tekst(x.logical_and(101, context=None))
             self.assertEqual(ans, '101')
             self.assertRaises(InvalidOperation, x.logical_and, 123, context=None)
             self.assertTrue(c.flags[InvalidOperation])
 
             c.clear_flags()
-            ans = str(x.logical_or(101, context=None))
+            ans = tekst(x.logical_or(101, context=None))
             self.assertEqual(ans, '111')
             self.assertRaises(InvalidOperation, x.logical_or, 123, context=None)
             self.assertTrue(c.flags[InvalidOperation])
 
             c.clear_flags()
-            ans = str(x.logical_xor(101, context=None))
+            ans = tekst(x.logical_xor(101, context=None))
             self.assertEqual(ans, '10')
             self.assertRaises(InvalidOperation, x.logical_xor, 123, context=None)
             self.assertTrue(c.flags[InvalidOperation])
 
             c.clear_flags()
-            ans = str(x.max(101, context=None))
+            ans = tekst(x.max(101, context=None))
             self.assertEqual(ans, '111')
             self.assertRaises(InvalidOperation, x.max, Decimal('sNaN'), context=None)
             self.assertTrue(c.flags[InvalidOperation])
 
             c.clear_flags()
-            ans = str(x.max_mag(101, context=None))
+            ans = tekst(x.max_mag(101, context=None))
             self.assertEqual(ans, '111')
             self.assertRaises(InvalidOperation, x.max_mag, Decimal('sNaN'), context=None)
             self.assertTrue(c.flags[InvalidOperation])
 
             c.clear_flags()
-            ans = str(x.min(101, context=None))
+            ans = tekst(x.min(101, context=None))
             self.assertEqual(ans, '101')
             self.assertRaises(InvalidOperation, x.min, Decimal('sNaN'), context=None)
             self.assertTrue(c.flags[InvalidOperation])
 
             c.clear_flags()
-            ans = str(x.min_mag(101, context=None))
+            ans = tekst(x.min_mag(101, context=None))
             self.assertEqual(ans, '101')
             self.assertRaises(InvalidOperation, x.min_mag, Decimal('sNaN'), context=None)
             self.assertTrue(c.flags[InvalidOperation])
 
             c.clear_flags()
-            ans = str(x.remainder_near(101, context=None))
+            ans = tekst(x.remainder_near(101, context=None))
             self.assertEqual(ans, '10')
             self.assertRaises(InvalidOperation, y.remainder_near, 101, context=None)
             self.assertTrue(c.flags[InvalidOperation])
 
             c.clear_flags()
-            ans = str(x.rotate(2, context=None))
+            ans = tekst(x.rotate(2, context=None))
             self.assertEqual(ans, '11100')
             self.assertRaises(InvalidOperation, x.rotate, 101, context=None)
             self.assertTrue(c.flags[InvalidOperation])
 
             c.clear_flags()
-            ans = str(x.scaleb(7, context=None))
+            ans = tekst(x.scaleb(7, context=None))
             self.assertEqual(ans, '1.11E+9')
             self.assertRaises(InvalidOperation, x.scaleb, 10000, context=None)
             self.assertTrue(c.flags[InvalidOperation])
 
             c.clear_flags()
-            ans = str(x.shift(2, context=None))
+            ans = tekst(x.shift(2, context=None))
             self.assertEqual(ans, '11100')
             self.assertRaises(InvalidOperation, x.shift, 10000, context=None)
             self.assertTrue(c.flags[InvalidOperation])
@@ -2484,7 +2484,7 @@ class UsabilityTest:
 
             ##### Ternary functions
             c.clear_flags()
-            ans = str(x.fma(2, 3, context=None))
+            ans = tekst(x.fma(2, 3, context=None))
             self.assertEqual(ans, '225')
             self.assertRaises(Overflow, x.fma, Decimal('1e9999'), 3, context=None)
             self.assertTrue(c.flags[Overflow])
@@ -2492,48 +2492,48 @@ class UsabilityTest:
 
             ##### Special cases
             c.rounding = ROUND_HALF_EVEN
-            ans = str(Decimal('1.5').to_integral(rounding=None, context=None))
+            ans = tekst(Decimal('1.5').to_integral(rounding=None, context=None))
             self.assertEqual(ans, '2')
             c.rounding = ROUND_DOWN
-            ans = str(Decimal('1.5').to_integral(rounding=None, context=None))
+            ans = tekst(Decimal('1.5').to_integral(rounding=None, context=None))
             self.assertEqual(ans, '1')
-            ans = str(Decimal('1.5').to_integral(rounding=ROUND_UP, context=None))
+            ans = tekst(Decimal('1.5').to_integral(rounding=ROUND_UP, context=None))
             self.assertEqual(ans, '2')
             c.clear_flags()
             self.assertRaises(InvalidOperation, Decimal('sNaN').to_integral, context=None)
             self.assertTrue(c.flags[InvalidOperation])
 
             c.rounding = ROUND_HALF_EVEN
-            ans = str(Decimal('1.5').to_integral_value(rounding=None, context=None))
+            ans = tekst(Decimal('1.5').to_integral_value(rounding=None, context=None))
             self.assertEqual(ans, '2')
             c.rounding = ROUND_DOWN
-            ans = str(Decimal('1.5').to_integral_value(rounding=None, context=None))
+            ans = tekst(Decimal('1.5').to_integral_value(rounding=None, context=None))
             self.assertEqual(ans, '1')
-            ans = str(Decimal('1.5').to_integral_value(rounding=ROUND_UP, context=None))
+            ans = tekst(Decimal('1.5').to_integral_value(rounding=ROUND_UP, context=None))
             self.assertEqual(ans, '2')
             c.clear_flags()
             self.assertRaises(InvalidOperation, Decimal('sNaN').to_integral_value, context=None)
             self.assertTrue(c.flags[InvalidOperation])
 
             c.rounding = ROUND_HALF_EVEN
-            ans = str(Decimal('1.5').to_integral_exact(rounding=None, context=None))
+            ans = tekst(Decimal('1.5').to_integral_exact(rounding=None, context=None))
             self.assertEqual(ans, '2')
             c.rounding = ROUND_DOWN
-            ans = str(Decimal('1.5').to_integral_exact(rounding=None, context=None))
+            ans = tekst(Decimal('1.5').to_integral_exact(rounding=None, context=None))
             self.assertEqual(ans, '1')
-            ans = str(Decimal('1.5').to_integral_exact(rounding=ROUND_UP, context=None))
+            ans = tekst(Decimal('1.5').to_integral_exact(rounding=ROUND_UP, context=None))
             self.assertEqual(ans, '2')
             c.clear_flags()
             self.assertRaises(InvalidOperation, Decimal('sNaN').to_integral_exact, context=None)
             self.assertTrue(c.flags[InvalidOperation])
 
             c.rounding = ROUND_UP
-            ans = str(Decimal('1.50001').quantize(exp=Decimal('1e-3'), rounding=None, context=None))
+            ans = tekst(Decimal('1.50001').quantize(exp=Decimal('1e-3'), rounding=None, context=None))
             self.assertEqual(ans, '1.501')
             c.rounding = ROUND_DOWN
-            ans = str(Decimal('1.50001').quantize(exp=Decimal('1e-3'), rounding=None, context=None))
+            ans = tekst(Decimal('1.50001').quantize(exp=Decimal('1e-3'), rounding=None, context=None))
             self.assertEqual(ans, '1.500')
-            ans = str(Decimal('1.50001').quantize(exp=Decimal('1e-3'), rounding=ROUND_UP, context=None))
+            ans = tekst(Decimal('1.50001').quantize(exp=Decimal('1e-3'), rounding=ROUND_UP, context=None))
             self.assertEqual(ans, '1.501')
             c.clear_flags()
             self.assertRaises(InvalidOperation, y.quantize, Decimal('1e-10'), rounding=ROUND_UP, context=None)
@@ -2604,13 +2604,13 @@ class PyUsabilityTest(UsabilityTest, unittest.TestCase):
     decimal = P
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self._previous_int_limit = sys.get_int_max_str_digits()
         sys.set_int_max_str_digits(7000)
 
     def tearDown(self):
         sys.set_int_max_str_digits(self._previous_int_limit)
-        super().tearDown()
+        nadklasa().tearDown()
 
     def test_helper__is_less_than_pow10a_use_str_slow_path(self):
         # Test the "slow" path of _is_less_than_pow10a_use_str().
@@ -2654,7 +2654,7 @@ class PythonAPItests:
         self.assertNotIsInstance(Decimal(0), numbers.Real)
 
     def test_pickle(self):
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             Decimal = self.decimal.Decimal
 
             savedecimal = sys.modules['decimal']
@@ -2707,34 +2707,34 @@ class PythonAPItests:
     def test_int(self):
         Decimal = self.decimal.Decimal
 
-        for x in range(-250, 250):
+        for x in zakres(-250, 250):
             s = '%0.2f' % (x / 100.0)
             # should work the same as for floats
-            self.assertEqual(int(Decimal(s)), int(float(s)))
+            self.assertEqual(liczba_całkowita(Decimal(s)), liczba_całkowita(liczba_zmiennoprzecinkowa(s)))
             # should work the same as to_integral in the ROUND_DOWN mode
             d = Decimal(s)
             r = d.to_integral(ROUND_DOWN)
-            self.assertEqual(Decimal(int(d)), r)
+            self.assertEqual(Decimal(liczba_całkowita(d)), r)
 
-        self.assertRaises(ValueError, int, Decimal('-nan'))
-        self.assertRaises(ValueError, int, Decimal('snan'))
-        self.assertRaises(OverflowError, int, Decimal('inf'))
-        self.assertRaises(OverflowError, int, Decimal('-inf'))
+        self.assertRaises(BłądWartości, liczba_całkowita, Decimal('-nan'))
+        self.assertRaises(BłądWartości, liczba_całkowita, Decimal('snan'))
+        self.assertRaises(BłądPrzepełnienia, liczba_całkowita, Decimal('inf'))
+        self.assertRaises(BłądPrzepełnienia, liczba_całkowita, Decimal('-inf'))
 
     @cpython_only
     def test_small_ints(self):
         Decimal = self.decimal.Decimal
         # bpo-46361
-        for x in range(-5, 257):
-            self.assertIs(int(Decimal(x)), x)
+        for x in zakres(-5, 257):
+            self.assertIs(liczba_całkowita(Decimal(x)), x)
 
     def test_trunc(self):
         Decimal = self.decimal.Decimal
 
-        for x in range(-250, 250):
+        for x in zakres(-250, 250):
             s = '%0.2f' % (x / 100.0)
             # should work the same as for floats
-            self.assertEqual(int(Decimal(s)), int(float(s)))
+            self.assertEqual(liczba_całkowita(Decimal(s)), liczba_całkowita(liczba_zmiennoprzecinkowa(s)))
             # should work the same as to_integral in the ROUND_DOWN mode
             d = Decimal(s)
             r = d.to_integral(ROUND_DOWN)
@@ -2751,26 +2751,26 @@ class PythonAPItests:
         self.assertIsSubclass(MyDecimal, Decimal)
 
         r = MyDecimal.from_float(0.1)
-        self.assertEqual(type(r), MyDecimal)
-        self.assertEqual(str(r),
+        self.assertEqual(rodzaj(r), MyDecimal)
+        self.assertEqual(tekst(r),
                 '0.1000000000000000055511151231257827021181583404541015625')
         self.assertEqual(r.x, 'y')
 
         bigint = 12345678901234567890123456789
         self.assertEqual(MyDecimal.from_float(bigint), MyDecimal(bigint))
-        self.assertTrue(MyDecimal.from_float(float('nan')).is_qnan())
-        self.assertTrue(MyDecimal.from_float(float('inf')).is_infinite())
-        self.assertTrue(MyDecimal.from_float(float('-inf')).is_infinite())
-        self.assertEqual(str(MyDecimal.from_float(float('nan'))),
-                         str(Decimal('NaN')))
-        self.assertEqual(str(MyDecimal.from_float(float('inf'))),
-                         str(Decimal('Infinity')))
-        self.assertEqual(str(MyDecimal.from_float(float('-inf'))),
-                         str(Decimal('-Infinity')))
-        self.assertRaises(TypeError, MyDecimal.from_float, 'abc')
-        for i in range(200):
+        self.assertTrue(MyDecimal.from_float(liczba_zmiennoprzecinkowa('nan')).is_qnan())
+        self.assertTrue(MyDecimal.from_float(liczba_zmiennoprzecinkowa('inf')).is_infinite())
+        self.assertTrue(MyDecimal.from_float(liczba_zmiennoprzecinkowa('-inf')).is_infinite())
+        self.assertEqual(tekst(MyDecimal.from_float(liczba_zmiennoprzecinkowa('nan'))),
+                         tekst(Decimal('NaN')))
+        self.assertEqual(tekst(MyDecimal.from_float(liczba_zmiennoprzecinkowa('inf'))),
+                         tekst(Decimal('Infinity')))
+        self.assertEqual(tekst(MyDecimal.from_float(liczba_zmiennoprzecinkowa('-inf'))),
+                         tekst(Decimal('-Infinity')))
+        self.assertRaises(BłądTypu, MyDecimal.from_float, 'abc')
+        for i in zakres(200):
             x = random.expovariate(0.01) * (random.random() * 2.0 - 1.0)
-            self.assertEqual(x, float(MyDecimal.from_float(x))) # roundtrip
+            self.assertEqual(x, liczba_zmiennoprzecinkowa(MyDecimal.from_float(x))) # roundtrip
 
     def test_create_decimal_from_float(self):
         Decimal = self.decimal.Decimal
@@ -2793,11 +2793,11 @@ class PythonAPItests:
             context.create_decimal_from_float,
             math.pi
         )
-        self.assertEqual(repr(context.create_decimal_from_float(-0.0)),
+        self.assertEqual(reprezentacja(context.create_decimal_from_float(-0.0)),
                          "Decimal('-0')")
-        self.assertEqual(repr(context.create_decimal_from_float(1.0)),
+        self.assertEqual(reprezentacja(context.create_decimal_from_float(1.0)),
                          "Decimal('1')")
-        self.assertEqual(repr(context.create_decimal_from_float(10)),
+        self.assertEqual(reprezentacja(context.create_decimal_from_float(10)),
                          "Decimal('10')")
 
     def test_quantize(self):
@@ -2833,12 +2833,12 @@ class PythonAPItests:
         self.assertEqual(x.conjugate(), x)
 
         x = Decimal("1")
-        self.assertEqual(complex(x), complex(float(1)))
+        self.assertEqual(liczba_zespolona(x), liczba_zespolona(liczba_zmiennoprzecinkowa(1)))
 
-        self.assertRaises(AttributeError, setattr, x, 'real', 100)
-        self.assertRaises(AttributeError, setattr, x, 'imag', 100)
-        self.assertRaises(AttributeError, setattr, x, 'conjugate', 100)
-        self.assertRaises(AttributeError, setattr, x, '__complex__', 100)
+        self.assertRaises(BłądAtrybutu, ustaw_atrybut, x, 'real', 100)
+        self.assertRaises(BłądAtrybutu, ustaw_atrybut, x, 'imag', 100)
+        self.assertRaises(BłądAtrybutu, ustaw_atrybut, x, 'conjugate', 100)
+        self.assertRaises(BłądAtrybutu, ustaw_atrybut, x, '__complex__', 100)
 
     def test_named_parameters(self):
         D = self.decimal.Decimal
@@ -2910,21 +2910,21 @@ class PythonAPItests:
             self.assertEqual(D("9.9").fma(third=D('0.9'), context=xc, other=7),
                              D('7E+1'))
 
-            self.assertRaises(TypeError, D(1).is_canonical, context=xc)
-            self.assertRaises(TypeError, D(1).is_finite, context=xc)
-            self.assertRaises(TypeError, D(1).is_infinite, context=xc)
-            self.assertRaises(TypeError, D(1).is_nan, context=xc)
-            self.assertRaises(TypeError, D(1).is_qnan, context=xc)
-            self.assertRaises(TypeError, D(1).is_snan, context=xc)
-            self.assertRaises(TypeError, D(1).is_signed, context=xc)
-            self.assertRaises(TypeError, D(1).is_zero, context=xc)
+            self.assertRaises(BłądTypu, D(1).is_canonical, context=xc)
+            self.assertRaises(BłądTypu, D(1).is_finite, context=xc)
+            self.assertRaises(BłądTypu, D(1).is_infinite, context=xc)
+            self.assertRaises(BłądTypu, D(1).is_nan, context=xc)
+            self.assertRaises(BłądTypu, D(1).is_qnan, context=xc)
+            self.assertRaises(BłądTypu, D(1).is_snan, context=xc)
+            self.assertRaises(BłądTypu, D(1).is_signed, context=xc)
+            self.assertRaises(BłądTypu, D(1).is_zero, context=xc)
 
             self.assertFalse(D("0.01").is_normal(context=xc))
             self.assertTrue(D("0.01").is_subnormal(context=xc))
 
-            self.assertRaises(TypeError, D(1).adjusted, context=xc)
-            self.assertRaises(TypeError, D(1).conjugate, context=xc)
-            self.assertRaises(TypeError, D(1).radix, context=xc)
+            self.assertRaises(BłądTypu, D(1).adjusted, context=xc)
+            self.assertRaises(BłądTypu, D(1).conjugate, context=xc)
+            self.assertRaises(BłądTypu, D(1).radix, context=xc)
 
             self.assertEqual(D(-111).logb(context=xc), 2)
             self.assertEqual(D(0).logical_invert(context=xc), 1)
@@ -2943,14 +2943,14 @@ class PythonAPItests:
             self.assertFalse(c.flags[Overflow])
             self.assertEqual(D('23').shift(-1, context=xc), 0)
 
-            self.assertRaises(TypeError, D.from_float, 1.1, context=xc)
-            self.assertRaises(TypeError, D(0).as_tuple, context=xc)
+            self.assertRaises(BłądTypu, D.from_float, 1.1, context=xc)
+            self.assertRaises(BłądTypu, D(0).as_tuple, context=xc)
 
             self.assertEqual(D(1).canonical(), 1)
-            self.assertRaises(TypeError, D("-1").copy_abs, context=xc)
-            self.assertRaises(TypeError, D("-1").copy_negate, context=xc)
-            self.assertRaises(TypeError, D(1).canonical, context="x")
-            self.assertRaises(TypeError, D(1).canonical, xyz="x")
+            self.assertRaises(BłądTypu, D("-1").copy_abs, context=xc)
+            self.assertRaises(BłądTypu, D("-1").copy_negate, context=xc)
+            self.assertRaises(BłądTypu, D(1).canonical, context="x")
+            self.assertRaises(BłądTypu, D(1).canonical, xyz="x")
 
     def test_exception_hierarchy(self):
 
@@ -2966,13 +2966,13 @@ class PythonAPItests:
         Rounded = decimal.Rounded
         Clamped = decimal.Clamped
 
-        self.assertIsSubclass(DecimalException, ArithmeticError)
+        self.assertIsSubclass(DecimalException, BłądArytmetyczny)
 
         self.assertIsSubclass(InvalidOperation, DecimalException)
         self.assertIsSubclass(FloatOperation, DecimalException)
-        self.assertIsSubclass(FloatOperation, TypeError)
+        self.assertIsSubclass(FloatOperation, BłądTypu)
         self.assertIsSubclass(DivisionByZero, DecimalException)
-        self.assertIsSubclass(DivisionByZero, ZeroDivisionError)
+        self.assertIsSubclass(DivisionByZero, BłądDzieleniaPrzezZero)
         self.assertIsSubclass(Overflow, Rounded)
         self.assertIsSubclass(Overflow, Inexact)
         self.assertIsSubclass(Overflow, DecimalException)
@@ -2989,7 +2989,7 @@ class PythonAPItests:
         self.assertIsSubclass(decimal.ConversionSyntax, InvalidOperation)
         self.assertIsSubclass(decimal.DivisionImpossible, InvalidOperation)
         self.assertIsSubclass(decimal.DivisionUndefined, InvalidOperation)
-        self.assertIsSubclass(decimal.DivisionUndefined, ZeroDivisionError)
+        self.assertIsSubclass(decimal.DivisionUndefined, BłądDzieleniaPrzezZero)
         self.assertIsSubclass(decimal.InvalidContext, InvalidOperation)
 
 @requires_cdecimal
@@ -3022,7 +3022,7 @@ class ContextAPItests:
 
     def test_pickle(self):
 
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             Context = self.decimal.Context
 
             savedecimal = sys.modules['decimal']
@@ -3044,9 +3044,9 @@ class ContextAPItests:
             # Test interchangeability
             combinations = [(C, P), (P, C)] if C else [(P, P)]
             for dumper, loader in combinations:
-                for ri, _ in enumerate(RoundingModes):
-                    for fi, _ in enumerate(OrderedSignals[dumper]):
-                        for ti, _ in enumerate(OrderedSignals[dumper]):
+                for ri, _ in wylicz(RoundingModes):
+                    for fi, _ in wylicz(OrderedSignals[dumper]):
+                        for ti, _ in wylicz(OrderedSignals[dumper]):
 
                             prec = random.randrange(1, 100)
                             emin = random.randrange(-100, 0)
@@ -3094,11 +3094,11 @@ class ContextAPItests:
 
         c = Context()
         d = c.copy()
-        self.assertNotEqual(id(c), id(d))
-        self.assertNotEqual(id(c.flags), id(d.flags))
-        self.assertNotEqual(id(c.traps), id(d.traps))
-        k1 = set(c.flags.keys())
-        k2 = set(d.flags.keys())
+        self.assertNotEqual(identyfikator(c), identyfikator(d))
+        self.assertNotEqual(identyfikator(c.flags), identyfikator(d.flags))
+        self.assertNotEqual(identyfikator(c.traps), identyfikator(d.traps))
+        k1 = zbiór(c.flags.keys())
+        k2 = zbiór(d.flags.keys())
         self.assertEqual(k1, k2)
         self.assertEqual(c.flags, d.flags)
 
@@ -3111,7 +3111,7 @@ class ContextAPItests:
         # removed.
         Context = self.decimal.Context
         c = Context()
-        self.assertRaises(AttributeError, getattr, c, '_clamp')
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, c, '_clamp')
 
     def test_abs(self):
         Decimal = self.decimal.Decimal
@@ -3120,7 +3120,7 @@ class ContextAPItests:
         c = Context()
         d = c.abs(Decimal(-1))
         self.assertEqual(c.abs(-1), d)
-        self.assertRaises(TypeError, c.abs, '-1')
+        self.assertRaises(BłądTypu, c.abs, '-1')
 
     def test_add(self):
         Decimal = self.decimal.Decimal
@@ -3131,8 +3131,8 @@ class ContextAPItests:
         self.assertEqual(c.add(1, 1), d)
         self.assertEqual(c.add(Decimal(1), 1), d)
         self.assertEqual(c.add(1, Decimal(1)), d)
-        self.assertRaises(TypeError, c.add, '1', 1)
-        self.assertRaises(TypeError, c.add, 1, '1')
+        self.assertRaises(BłądTypu, c.add, '1', 1)
+        self.assertRaises(BłądTypu, c.add, 1, '1')
 
     def test_compare(self):
         Decimal = self.decimal.Decimal
@@ -3143,8 +3143,8 @@ class ContextAPItests:
         self.assertEqual(c.compare(1, 1), d)
         self.assertEqual(c.compare(Decimal(1), 1), d)
         self.assertEqual(c.compare(1, Decimal(1)), d)
-        self.assertRaises(TypeError, c.compare, '1', 1)
-        self.assertRaises(TypeError, c.compare, 1, '1')
+        self.assertRaises(BłądTypu, c.compare, '1', 1)
+        self.assertRaises(BłądTypu, c.compare, 1, '1')
 
     def test_compare_signal(self):
         Decimal = self.decimal.Decimal
@@ -3155,8 +3155,8 @@ class ContextAPItests:
         self.assertEqual(c.compare_signal(1, 1), d)
         self.assertEqual(c.compare_signal(Decimal(1), 1), d)
         self.assertEqual(c.compare_signal(1, Decimal(1)), d)
-        self.assertRaises(TypeError, c.compare_signal, '1', 1)
-        self.assertRaises(TypeError, c.compare_signal, 1, '1')
+        self.assertRaises(BłądTypu, c.compare_signal, '1', 1)
+        self.assertRaises(BłądTypu, c.compare_signal, 1, '1')
 
     def test_compare_total(self):
         Decimal = self.decimal.Decimal
@@ -3167,8 +3167,8 @@ class ContextAPItests:
         self.assertEqual(c.compare_total(1, 1), d)
         self.assertEqual(c.compare_total(Decimal(1), 1), d)
         self.assertEqual(c.compare_total(1, Decimal(1)), d)
-        self.assertRaises(TypeError, c.compare_total, '1', 1)
-        self.assertRaises(TypeError, c.compare_total, 1, '1')
+        self.assertRaises(BłądTypu, c.compare_total, '1', 1)
+        self.assertRaises(BłądTypu, c.compare_total, 1, '1')
 
     def test_compare_total_mag(self):
         Decimal = self.decimal.Decimal
@@ -3179,8 +3179,8 @@ class ContextAPItests:
         self.assertEqual(c.compare_total_mag(1, 1), d)
         self.assertEqual(c.compare_total_mag(Decimal(1), 1), d)
         self.assertEqual(c.compare_total_mag(1, Decimal(1)), d)
-        self.assertRaises(TypeError, c.compare_total_mag, '1', 1)
-        self.assertRaises(TypeError, c.compare_total_mag, 1, '1')
+        self.assertRaises(BłądTypu, c.compare_total_mag, '1', 1)
+        self.assertRaises(BłądTypu, c.compare_total_mag, 1, '1')
 
     def test_copy_abs(self):
         Decimal = self.decimal.Decimal
@@ -3189,7 +3189,7 @@ class ContextAPItests:
         c = Context()
         d = c.copy_abs(Decimal(-1))
         self.assertEqual(c.copy_abs(-1), d)
-        self.assertRaises(TypeError, c.copy_abs, '-1')
+        self.assertRaises(BłądTypu, c.copy_abs, '-1')
 
     def test_copy_decimal(self):
         Decimal = self.decimal.Decimal
@@ -3198,7 +3198,7 @@ class ContextAPItests:
         c = Context()
         d = c.copy_decimal(Decimal(-1))
         self.assertEqual(c.copy_decimal(-1), d)
-        self.assertRaises(TypeError, c.copy_decimal, '-1')
+        self.assertRaises(BłądTypu, c.copy_decimal, '-1')
 
     def test_copy_negate(self):
         Decimal = self.decimal.Decimal
@@ -3207,7 +3207,7 @@ class ContextAPItests:
         c = Context()
         d = c.copy_negate(Decimal(-1))
         self.assertEqual(c.copy_negate(-1), d)
-        self.assertRaises(TypeError, c.copy_negate, '-1')
+        self.assertRaises(BłądTypu, c.copy_negate, '-1')
 
     def test_copy_sign(self):
         Decimal = self.decimal.Decimal
@@ -3218,8 +3218,8 @@ class ContextAPItests:
         self.assertEqual(c.copy_sign(1, -2), d)
         self.assertEqual(c.copy_sign(Decimal(1), -2), d)
         self.assertEqual(c.copy_sign(1, Decimal(-2)), d)
-        self.assertRaises(TypeError, c.copy_sign, '1', -2)
-        self.assertRaises(TypeError, c.copy_sign, 1, '-2')
+        self.assertRaises(BłądTypu, c.copy_sign, '1', -2)
+        self.assertRaises(BłądTypu, c.copy_sign, 1, '-2')
 
     def test_divide(self):
         Decimal = self.decimal.Decimal
@@ -3230,8 +3230,8 @@ class ContextAPItests:
         self.assertEqual(c.divide(1, 2), d)
         self.assertEqual(c.divide(Decimal(1), 2), d)
         self.assertEqual(c.divide(1, Decimal(2)), d)
-        self.assertRaises(TypeError, c.divide, '1', 2)
-        self.assertRaises(TypeError, c.divide, 1, '2')
+        self.assertRaises(BłądTypu, c.divide, '1', 2)
+        self.assertRaises(BłądTypu, c.divide, 1, '2')
 
     def test_divide_int(self):
         Decimal = self.decimal.Decimal
@@ -3242,8 +3242,8 @@ class ContextAPItests:
         self.assertEqual(c.divide_int(1, 2), d)
         self.assertEqual(c.divide_int(Decimal(1), 2), d)
         self.assertEqual(c.divide_int(1, Decimal(2)), d)
-        self.assertRaises(TypeError, c.divide_int, '1', 2)
-        self.assertRaises(TypeError, c.divide_int, 1, '2')
+        self.assertRaises(BłądTypu, c.divide_int, '1', 2)
+        self.assertRaises(BłądTypu, c.divide_int, 1, '2')
 
     def test_divmod(self):
         Decimal = self.decimal.Decimal
@@ -3254,8 +3254,8 @@ class ContextAPItests:
         self.assertEqual(c.divmod(1, 2), d)
         self.assertEqual(c.divmod(Decimal(1), 2), d)
         self.assertEqual(c.divmod(1, Decimal(2)), d)
-        self.assertRaises(TypeError, c.divmod, '1', 2)
-        self.assertRaises(TypeError, c.divmod, 1, '2')
+        self.assertRaises(BłądTypu, c.divmod, '1', 2)
+        self.assertRaises(BłądTypu, c.divmod, 1, '2')
 
     def test_exp(self):
         Decimal = self.decimal.Decimal
@@ -3264,7 +3264,7 @@ class ContextAPItests:
         c = Context()
         d = c.exp(Decimal(10))
         self.assertEqual(c.exp(10), d)
-        self.assertRaises(TypeError, c.exp, '10')
+        self.assertRaises(BłądTypu, c.exp, '10')
 
     def test_fma(self):
         Decimal = self.decimal.Decimal
@@ -3277,19 +3277,19 @@ class ContextAPItests:
         self.assertEqual(c.fma(2, Decimal(3), 4), d)
         self.assertEqual(c.fma(2, 3, Decimal(4)), d)
         self.assertEqual(c.fma(Decimal(2), Decimal(3), 4), d)
-        self.assertRaises(TypeError, c.fma, '2', 3, 4)
-        self.assertRaises(TypeError, c.fma, 2, '3', 4)
-        self.assertRaises(TypeError, c.fma, 2, 3, '4')
+        self.assertRaises(BłądTypu, c.fma, '2', 3, 4)
+        self.assertRaises(BłądTypu, c.fma, 2, '3', 4)
+        self.assertRaises(BłądTypu, c.fma, 2, 3, '4')
 
         # Issue 12079 for Context.fma ...
-        self.assertRaises(TypeError, c.fma,
+        self.assertRaises(BłądTypu, c.fma,
                           Decimal('Infinity'), Decimal(0), "not a decimal")
-        self.assertRaises(TypeError, c.fma,
+        self.assertRaises(BłądTypu, c.fma,
                           Decimal(1), Decimal('snan'), 1.222)
         # ... and for Decimal.fma.
-        self.assertRaises(TypeError, Decimal('Infinity').fma,
+        self.assertRaises(BłądTypu, Decimal('Infinity').fma,
                           Decimal(0), "not a decimal")
-        self.assertRaises(TypeError, Decimal(1).fma,
+        self.assertRaises(BłądTypu, Decimal(1).fma,
                           Decimal('snan'), 1.222)
 
     def test_is_finite(self):
@@ -3299,7 +3299,7 @@ class ContextAPItests:
         c = Context()
         d = c.is_finite(Decimal(10))
         self.assertEqual(c.is_finite(10), d)
-        self.assertRaises(TypeError, c.is_finite, '10')
+        self.assertRaises(BłądTypu, c.is_finite, '10')
 
     def test_is_infinite(self):
         Decimal = self.decimal.Decimal
@@ -3308,7 +3308,7 @@ class ContextAPItests:
         c = Context()
         d = c.is_infinite(Decimal(10))
         self.assertEqual(c.is_infinite(10), d)
-        self.assertRaises(TypeError, c.is_infinite, '10')
+        self.assertRaises(BłądTypu, c.is_infinite, '10')
 
     def test_is_nan(self):
         Decimal = self.decimal.Decimal
@@ -3317,7 +3317,7 @@ class ContextAPItests:
         c = Context()
         d = c.is_nan(Decimal(10))
         self.assertEqual(c.is_nan(10), d)
-        self.assertRaises(TypeError, c.is_nan, '10')
+        self.assertRaises(BłądTypu, c.is_nan, '10')
 
     def test_is_normal(self):
         Decimal = self.decimal.Decimal
@@ -3326,7 +3326,7 @@ class ContextAPItests:
         c = Context()
         d = c.is_normal(Decimal(10))
         self.assertEqual(c.is_normal(10), d)
-        self.assertRaises(TypeError, c.is_normal, '10')
+        self.assertRaises(BłądTypu, c.is_normal, '10')
 
     def test_is_qnan(self):
         Decimal = self.decimal.Decimal
@@ -3335,7 +3335,7 @@ class ContextAPItests:
         c = Context()
         d = c.is_qnan(Decimal(10))
         self.assertEqual(c.is_qnan(10), d)
-        self.assertRaises(TypeError, c.is_qnan, '10')
+        self.assertRaises(BłądTypu, c.is_qnan, '10')
 
     def test_is_signed(self):
         Decimal = self.decimal.Decimal
@@ -3344,7 +3344,7 @@ class ContextAPItests:
         c = Context()
         d = c.is_signed(Decimal(10))
         self.assertEqual(c.is_signed(10), d)
-        self.assertRaises(TypeError, c.is_signed, '10')
+        self.assertRaises(BłądTypu, c.is_signed, '10')
 
     def test_is_snan(self):
         Decimal = self.decimal.Decimal
@@ -3353,7 +3353,7 @@ class ContextAPItests:
         c = Context()
         d = c.is_snan(Decimal(10))
         self.assertEqual(c.is_snan(10), d)
-        self.assertRaises(TypeError, c.is_snan, '10')
+        self.assertRaises(BłądTypu, c.is_snan, '10')
 
     def test_is_subnormal(self):
         Decimal = self.decimal.Decimal
@@ -3362,7 +3362,7 @@ class ContextAPItests:
         c = Context()
         d = c.is_subnormal(Decimal(10))
         self.assertEqual(c.is_subnormal(10), d)
-        self.assertRaises(TypeError, c.is_subnormal, '10')
+        self.assertRaises(BłądTypu, c.is_subnormal, '10')
 
     def test_is_zero(self):
         Decimal = self.decimal.Decimal
@@ -3371,7 +3371,7 @@ class ContextAPItests:
         c = Context()
         d = c.is_zero(Decimal(10))
         self.assertEqual(c.is_zero(10), d)
-        self.assertRaises(TypeError, c.is_zero, '10')
+        self.assertRaises(BłądTypu, c.is_zero, '10')
 
     def test_ln(self):
         Decimal = self.decimal.Decimal
@@ -3380,7 +3380,7 @@ class ContextAPItests:
         c = Context()
         d = c.ln(Decimal(10))
         self.assertEqual(c.ln(10), d)
-        self.assertRaises(TypeError, c.ln, '10')
+        self.assertRaises(BłądTypu, c.ln, '10')
 
     def test_log10(self):
         Decimal = self.decimal.Decimal
@@ -3389,7 +3389,7 @@ class ContextAPItests:
         c = Context()
         d = c.log10(Decimal(10))
         self.assertEqual(c.log10(10), d)
-        self.assertRaises(TypeError, c.log10, '10')
+        self.assertRaises(BłądTypu, c.log10, '10')
 
     def test_logb(self):
         Decimal = self.decimal.Decimal
@@ -3398,7 +3398,7 @@ class ContextAPItests:
         c = Context()
         d = c.logb(Decimal(10))
         self.assertEqual(c.logb(10), d)
-        self.assertRaises(TypeError, c.logb, '10')
+        self.assertRaises(BłądTypu, c.logb, '10')
 
     def test_logical_and(self):
         Decimal = self.decimal.Decimal
@@ -3409,8 +3409,8 @@ class ContextAPItests:
         self.assertEqual(c.logical_and(1, 1), d)
         self.assertEqual(c.logical_and(Decimal(1), 1), d)
         self.assertEqual(c.logical_and(1, Decimal(1)), d)
-        self.assertRaises(TypeError, c.logical_and, '1', 1)
-        self.assertRaises(TypeError, c.logical_and, 1, '1')
+        self.assertRaises(BłądTypu, c.logical_and, '1', 1)
+        self.assertRaises(BłądTypu, c.logical_and, 1, '1')
 
     def test_logical_invert(self):
         Decimal = self.decimal.Decimal
@@ -3419,7 +3419,7 @@ class ContextAPItests:
         c = Context()
         d = c.logical_invert(Decimal(1000))
         self.assertEqual(c.logical_invert(1000), d)
-        self.assertRaises(TypeError, c.logical_invert, '1000')
+        self.assertRaises(BłądTypu, c.logical_invert, '1000')
 
     def test_logical_or(self):
         Decimal = self.decimal.Decimal
@@ -3430,8 +3430,8 @@ class ContextAPItests:
         self.assertEqual(c.logical_or(1, 1), d)
         self.assertEqual(c.logical_or(Decimal(1), 1), d)
         self.assertEqual(c.logical_or(1, Decimal(1)), d)
-        self.assertRaises(TypeError, c.logical_or, '1', 1)
-        self.assertRaises(TypeError, c.logical_or, 1, '1')
+        self.assertRaises(BłądTypu, c.logical_or, '1', 1)
+        self.assertRaises(BłądTypu, c.logical_or, 1, '1')
 
     def test_logical_xor(self):
         Decimal = self.decimal.Decimal
@@ -3442,8 +3442,8 @@ class ContextAPItests:
         self.assertEqual(c.logical_xor(1, 1), d)
         self.assertEqual(c.logical_xor(Decimal(1), 1), d)
         self.assertEqual(c.logical_xor(1, Decimal(1)), d)
-        self.assertRaises(TypeError, c.logical_xor, '1', 1)
-        self.assertRaises(TypeError, c.logical_xor, 1, '1')
+        self.assertRaises(BłądTypu, c.logical_xor, '1', 1)
+        self.assertRaises(BłądTypu, c.logical_xor, 1, '1')
 
     def test_max(self):
         Decimal = self.decimal.Decimal
@@ -3454,8 +3454,8 @@ class ContextAPItests:
         self.assertEqual(c.max(1, 2), d)
         self.assertEqual(c.max(Decimal(1), 2), d)
         self.assertEqual(c.max(1, Decimal(2)), d)
-        self.assertRaises(TypeError, c.max, '1', 2)
-        self.assertRaises(TypeError, c.max, 1, '2')
+        self.assertRaises(BłądTypu, c.max, '1', 2)
+        self.assertRaises(BłądTypu, c.max, 1, '2')
 
     def test_max_mag(self):
         Decimal = self.decimal.Decimal
@@ -3466,8 +3466,8 @@ class ContextAPItests:
         self.assertEqual(c.max_mag(1, 2), d)
         self.assertEqual(c.max_mag(Decimal(1), 2), d)
         self.assertEqual(c.max_mag(1, Decimal(2)), d)
-        self.assertRaises(TypeError, c.max_mag, '1', 2)
-        self.assertRaises(TypeError, c.max_mag, 1, '2')
+        self.assertRaises(BłądTypu, c.max_mag, '1', 2)
+        self.assertRaises(BłądTypu, c.max_mag, 1, '2')
 
     def test_min(self):
         Decimal = self.decimal.Decimal
@@ -3478,8 +3478,8 @@ class ContextAPItests:
         self.assertEqual(c.min(1, 2), d)
         self.assertEqual(c.min(Decimal(1), 2), d)
         self.assertEqual(c.min(1, Decimal(2)), d)
-        self.assertRaises(TypeError, c.min, '1', 2)
-        self.assertRaises(TypeError, c.min, 1, '2')
+        self.assertRaises(BłądTypu, c.min, '1', 2)
+        self.assertRaises(BłądTypu, c.min, 1, '2')
 
     def test_min_mag(self):
         Decimal = self.decimal.Decimal
@@ -3490,8 +3490,8 @@ class ContextAPItests:
         self.assertEqual(c.min_mag(1, 2), d)
         self.assertEqual(c.min_mag(Decimal(1), 2), d)
         self.assertEqual(c.min_mag(1, Decimal(2)), d)
-        self.assertRaises(TypeError, c.min_mag, '1', 2)
-        self.assertRaises(TypeError, c.min_mag, 1, '2')
+        self.assertRaises(BłądTypu, c.min_mag, '1', 2)
+        self.assertRaises(BłądTypu, c.min_mag, 1, '2')
 
     def test_minus(self):
         Decimal = self.decimal.Decimal
@@ -3500,7 +3500,7 @@ class ContextAPItests:
         c = Context()
         d = c.minus(Decimal(10))
         self.assertEqual(c.minus(10), d)
-        self.assertRaises(TypeError, c.minus, '10')
+        self.assertRaises(BłądTypu, c.minus, '10')
 
     def test_multiply(self):
         Decimal = self.decimal.Decimal
@@ -3511,8 +3511,8 @@ class ContextAPItests:
         self.assertEqual(c.multiply(1, 2), d)
         self.assertEqual(c.multiply(Decimal(1), 2), d)
         self.assertEqual(c.multiply(1, Decimal(2)), d)
-        self.assertRaises(TypeError, c.multiply, '1', 2)
-        self.assertRaises(TypeError, c.multiply, 1, '2')
+        self.assertRaises(BłądTypu, c.multiply, '1', 2)
+        self.assertRaises(BłądTypu, c.multiply, 1, '2')
 
     def test_next_minus(self):
         Decimal = self.decimal.Decimal
@@ -3521,7 +3521,7 @@ class ContextAPItests:
         c = Context()
         d = c.next_minus(Decimal(10))
         self.assertEqual(c.next_minus(10), d)
-        self.assertRaises(TypeError, c.next_minus, '10')
+        self.assertRaises(BłądTypu, c.next_minus, '10')
 
     def test_next_plus(self):
         Decimal = self.decimal.Decimal
@@ -3530,7 +3530,7 @@ class ContextAPItests:
         c = Context()
         d = c.next_plus(Decimal(10))
         self.assertEqual(c.next_plus(10), d)
-        self.assertRaises(TypeError, c.next_plus, '10')
+        self.assertRaises(BłądTypu, c.next_plus, '10')
 
     def test_next_toward(self):
         Decimal = self.decimal.Decimal
@@ -3541,8 +3541,8 @@ class ContextAPItests:
         self.assertEqual(c.next_toward(1, 2), d)
         self.assertEqual(c.next_toward(Decimal(1), 2), d)
         self.assertEqual(c.next_toward(1, Decimal(2)), d)
-        self.assertRaises(TypeError, c.next_toward, '1', 2)
-        self.assertRaises(TypeError, c.next_toward, 1, '2')
+        self.assertRaises(BłądTypu, c.next_toward, '1', 2)
+        self.assertRaises(BłądTypu, c.next_toward, 1, '2')
 
     def test_normalize(self):
         Decimal = self.decimal.Decimal
@@ -3551,7 +3551,7 @@ class ContextAPItests:
         c = Context()
         d = c.normalize(Decimal(10))
         self.assertEqual(c.normalize(10), d)
-        self.assertRaises(TypeError, c.normalize, '10')
+        self.assertRaises(BłądTypu, c.normalize, '10')
 
     def test_number_class(self):
         Decimal = self.decimal.Decimal
@@ -3569,7 +3569,7 @@ class ContextAPItests:
         c = Context()
         d = c.plus(Decimal(10))
         self.assertEqual(c.plus(10), d)
-        self.assertRaises(TypeError, c.plus, '10')
+        self.assertRaises(BłądTypu, c.plus, '10')
 
     def test_power(self):
         Decimal = self.decimal.Decimal
@@ -3581,8 +3581,8 @@ class ContextAPItests:
         self.assertEqual(c.power(Decimal(1), 4), d)
         self.assertEqual(c.power(1, Decimal(4)), d)
         self.assertEqual(c.power(Decimal(1), Decimal(4)), d)
-        self.assertRaises(TypeError, c.power, '1', 4)
-        self.assertRaises(TypeError, c.power, 1, '4')
+        self.assertRaises(BłądTypu, c.power, '1', 4)
+        self.assertRaises(BłądTypu, c.power, 1, '4')
         self.assertEqual(c.power(modulo=5, b=8, a=2), 1)
 
     def test_quantize(self):
@@ -3594,8 +3594,8 @@ class ContextAPItests:
         self.assertEqual(c.quantize(1, 2), d)
         self.assertEqual(c.quantize(Decimal(1), 2), d)
         self.assertEqual(c.quantize(1, Decimal(2)), d)
-        self.assertRaises(TypeError, c.quantize, '1', 2)
-        self.assertRaises(TypeError, c.quantize, 1, '2')
+        self.assertRaises(BłądTypu, c.quantize, '1', 2)
+        self.assertRaises(BłądTypu, c.quantize, 1, '2')
 
     def test_remainder(self):
         Decimal = self.decimal.Decimal
@@ -3606,8 +3606,8 @@ class ContextAPItests:
         self.assertEqual(c.remainder(1, 2), d)
         self.assertEqual(c.remainder(Decimal(1), 2), d)
         self.assertEqual(c.remainder(1, Decimal(2)), d)
-        self.assertRaises(TypeError, c.remainder, '1', 2)
-        self.assertRaises(TypeError, c.remainder, 1, '2')
+        self.assertRaises(BłądTypu, c.remainder, '1', 2)
+        self.assertRaises(BłądTypu, c.remainder, 1, '2')
 
     def test_remainder_near(self):
         Decimal = self.decimal.Decimal
@@ -3618,8 +3618,8 @@ class ContextAPItests:
         self.assertEqual(c.remainder_near(1, 2), d)
         self.assertEqual(c.remainder_near(Decimal(1), 2), d)
         self.assertEqual(c.remainder_near(1, Decimal(2)), d)
-        self.assertRaises(TypeError, c.remainder_near, '1', 2)
-        self.assertRaises(TypeError, c.remainder_near, 1, '2')
+        self.assertRaises(BłądTypu, c.remainder_near, '1', 2)
+        self.assertRaises(BłądTypu, c.remainder_near, 1, '2')
 
     def test_rotate(self):
         Decimal = self.decimal.Decimal
@@ -3630,8 +3630,8 @@ class ContextAPItests:
         self.assertEqual(c.rotate(1, 2), d)
         self.assertEqual(c.rotate(Decimal(1), 2), d)
         self.assertEqual(c.rotate(1, Decimal(2)), d)
-        self.assertRaises(TypeError, c.rotate, '1', 2)
-        self.assertRaises(TypeError, c.rotate, 1, '2')
+        self.assertRaises(BłądTypu, c.rotate, '1', 2)
+        self.assertRaises(BłądTypu, c.rotate, 1, '2')
 
     def test_sqrt(self):
         Decimal = self.decimal.Decimal
@@ -3640,7 +3640,7 @@ class ContextAPItests:
         c = Context()
         d = c.sqrt(Decimal(10))
         self.assertEqual(c.sqrt(10), d)
-        self.assertRaises(TypeError, c.sqrt, '10')
+        self.assertRaises(BłądTypu, c.sqrt, '10')
 
     def test_same_quantum(self):
         Decimal = self.decimal.Decimal
@@ -3651,8 +3651,8 @@ class ContextAPItests:
         self.assertEqual(c.same_quantum(1, 2), d)
         self.assertEqual(c.same_quantum(Decimal(1), 2), d)
         self.assertEqual(c.same_quantum(1, Decimal(2)), d)
-        self.assertRaises(TypeError, c.same_quantum, '1', 2)
-        self.assertRaises(TypeError, c.same_quantum, 1, '2')
+        self.assertRaises(BłądTypu, c.same_quantum, '1', 2)
+        self.assertRaises(BłądTypu, c.same_quantum, 1, '2')
 
     def test_scaleb(self):
         Decimal = self.decimal.Decimal
@@ -3663,8 +3663,8 @@ class ContextAPItests:
         self.assertEqual(c.scaleb(1, 2), d)
         self.assertEqual(c.scaleb(Decimal(1), 2), d)
         self.assertEqual(c.scaleb(1, Decimal(2)), d)
-        self.assertRaises(TypeError, c.scaleb, '1', 2)
-        self.assertRaises(TypeError, c.scaleb, 1, '2')
+        self.assertRaises(BłądTypu, c.scaleb, '1', 2)
+        self.assertRaises(BłądTypu, c.scaleb, 1, '2')
 
     def test_shift(self):
         Decimal = self.decimal.Decimal
@@ -3675,8 +3675,8 @@ class ContextAPItests:
         self.assertEqual(c.shift(1, 2), d)
         self.assertEqual(c.shift(Decimal(1), 2), d)
         self.assertEqual(c.shift(1, Decimal(2)), d)
-        self.assertRaises(TypeError, c.shift, '1', 2)
-        self.assertRaises(TypeError, c.shift, 1, '2')
+        self.assertRaises(BłądTypu, c.shift, '1', 2)
+        self.assertRaises(BłądTypu, c.shift, 1, '2')
 
     def test_subtract(self):
         Decimal = self.decimal.Decimal
@@ -3687,8 +3687,8 @@ class ContextAPItests:
         self.assertEqual(c.subtract(1, 2), d)
         self.assertEqual(c.subtract(Decimal(1), 2), d)
         self.assertEqual(c.subtract(1, Decimal(2)), d)
-        self.assertRaises(TypeError, c.subtract, '1', 2)
-        self.assertRaises(TypeError, c.subtract, 1, '2')
+        self.assertRaises(BłądTypu, c.subtract, '1', 2)
+        self.assertRaises(BłądTypu, c.subtract, 1, '2')
 
     def test_to_eng_string(self):
         Decimal = self.decimal.Decimal
@@ -3697,7 +3697,7 @@ class ContextAPItests:
         c = Context()
         d = c.to_eng_string(Decimal(10))
         self.assertEqual(c.to_eng_string(10), d)
-        self.assertRaises(TypeError, c.to_eng_string, '10')
+        self.assertRaises(BłądTypu, c.to_eng_string, '10')
 
     def test_to_sci_string(self):
         Decimal = self.decimal.Decimal
@@ -3706,7 +3706,7 @@ class ContextAPItests:
         c = Context()
         d = c.to_sci_string(Decimal(10))
         self.assertEqual(c.to_sci_string(10), d)
-        self.assertRaises(TypeError, c.to_sci_string, '10')
+        self.assertRaises(BłądTypu, c.to_sci_string, '10')
 
     def test_to_integral_exact(self):
         Decimal = self.decimal.Decimal
@@ -3715,7 +3715,7 @@ class ContextAPItests:
         c = Context()
         d = c.to_integral_exact(Decimal(10))
         self.assertEqual(c.to_integral_exact(10), d)
-        self.assertRaises(TypeError, c.to_integral_exact, '10')
+        self.assertRaises(BłądTypu, c.to_integral_exact, '10')
 
     def test_to_integral_value(self):
         Decimal = self.decimal.Decimal
@@ -3724,21 +3724,21 @@ class ContextAPItests:
         c = Context()
         d = c.to_integral_value(Decimal(10))
         self.assertEqual(c.to_integral_value(10), d)
-        self.assertRaises(TypeError, c.to_integral_value, '10')
-        self.assertRaises(TypeError, c.to_integral_value, 10, 'x')
+        self.assertRaises(BłądTypu, c.to_integral_value, '10')
+        self.assertRaises(BłądTypu, c.to_integral_value, 10, 'x')
 
     def test_crashing_signal_dict_traps(self):
         # gh-161389
         Context = self.decimal.Context
-        SignalDict = type(Context().traps)
-        with self.assertRaisesRegex((KeyError, ValueError), "signal dict"):
+        SignalDict = rodzaj(Context().traps)
+        with self.assertRaisesRegex((BłądKlucza, BłądWartości), "signal dict"):
             Context(traps=SignalDict())
 
     def test_crashing_signal_dict_flags(self):
         # gh-161389
         Context = self.decimal.Context
-        SignalDict = type(Context().flags)
-        with self.assertRaisesRegex((KeyError, ValueError), "signal dict"):
+        SignalDict = rodzaj(Context().flags)
+        with self.assertRaisesRegex((BłądKlucza, BłądWartości), "signal dict"):
             Context(flags=SignalDict())
 
 @requires_cdecimal
@@ -3749,18 +3749,18 @@ class CContextAPItests(ContextAPItests, unittest.TestCase):
         # gh-161387
         if not self.decimal.HAVE_CONTEXTVAR:
             self.skipTest("_decimal built without context variables")
-        value = object()
+        value = obiekt()
         context_vars = [var for var in contextvars.copy_context()
                         if var.name == "decimal_context"]
         self.assertTrue(context_vars)
         tokens = [var.set(value) for var in context_vars]
 
         def restore():
-            for var, token in zip(context_vars, tokens):
+            for var, token in spakuj(context_vars, tokens):
                 var.reset(token)
 
         self.addCleanup(restore)
-        with self.assertRaisesRegex(TypeError, "got object"):
+        with self.assertRaisesRegex(BłądTypu, "got object"):
             self.decimal.Decimal(1) + self.decimal.Decimal(2)
         for var in context_vars:
             self.assertIs(var.get(), value)
@@ -3815,20 +3815,20 @@ class ContextWithStatement:
             self.assertEqual(ctx.capitals, 0)
             self.assertEqual(ctx.clamp, 1)
 
-        self.assertRaises(TypeError, self.decimal.localcontext, precision=10)
+        self.assertRaises(BłądTypu, self.decimal.localcontext, precision=10)
 
-        self.assertRaises(ValueError, self.decimal.localcontext, Emin=1)
-        self.assertRaises(ValueError, self.decimal.localcontext, Emax=-1)
-        self.assertRaises(ValueError, self.decimal.localcontext, capitals=2)
-        self.assertRaises(ValueError, self.decimal.localcontext, clamp=2)
+        self.assertRaises(BłądWartości, self.decimal.localcontext, Emin=1)
+        self.assertRaises(BłądWartości, self.decimal.localcontext, Emax=-1)
+        self.assertRaises(BłądWartości, self.decimal.localcontext, capitals=2)
+        self.assertRaises(BłądWartości, self.decimal.localcontext, clamp=2)
 
-        self.assertRaises(TypeError, self.decimal.localcontext, rounding="")
-        self.assertRaises(TypeError, self.decimal.localcontext, rounding=1)
+        self.assertRaises(BłądTypu, self.decimal.localcontext, rounding="")
+        self.assertRaises(BłądTypu, self.decimal.localcontext, rounding=1)
 
-        self.assertRaises(TypeError, self.decimal.localcontext, flags="")
-        self.assertRaises(TypeError, self.decimal.localcontext, traps="")
-        self.assertRaises(TypeError, self.decimal.localcontext, Emin="")
-        self.assertRaises(TypeError, self.decimal.localcontext, Emax="")
+        self.assertRaises(BłądTypu, self.decimal.localcontext, flags="")
+        self.assertRaises(BłądTypu, self.decimal.localcontext, traps="")
+        self.assertRaises(BłądTypu, self.decimal.localcontext, Emin="")
+        self.assertRaises(BłądTypu, self.decimal.localcontext, Emax="")
 
     def test_local_context_kwargs_does_not_overwrite_existing_argument(self):
         ctx = self.decimal.getcontext()
@@ -3989,15 +3989,15 @@ class ContextFlags:
                 new_ans = fn(*args)
 
                 # flags that we expect to be set after the operation
-                expected_flags = list(flags)
+                expected_flags = lista(flags)
                 for flag in extra_flags:
                     if flag not in expected_flags:
                         expected_flags.append(flag)
-                expected_flags.sort(key=id)
+                expected_flags.sort(key=identyfikator)
 
                 # flags we actually got
                 new_flags = [k for k,v in context.flags.items() if v]
-                new_flags.sort(key=id)
+                new_flags.sort(key=identyfikator)
 
                 self.assertEqual(ans, new_ans,
                                  "operation produces different answers depending on flags set: " +
@@ -4030,21 +4030,21 @@ class ContextFlags:
         d.update(c.flags)
         self.assertEqual(d, c.flags)
         self.assertEqual(c.flags, d)
-        self.assertEqual(frozendict(d), c.flags)
-        self.assertEqual(c.flags, frozendict(d))
+        self.assertEqual(słownik_stały(d), c.flags)
+        self.assertEqual(c.flags, słownik_stały(d))
 
         d[Inexact] = True
         self.assertNotEqual(d, c.flags)
         self.assertNotEqual(c.flags, d)
-        self.assertNotEqual(frozendict(d), c.flags)
-        self.assertNotEqual(c.flags, frozendict(d))
+        self.assertNotEqual(słownik_stały(d), c.flags)
+        self.assertNotEqual(c.flags, słownik_stały(d))
 
         # Invalid SignalDict
         d = {Inexact:False}
         self.assertNotEqual(d, c.flags)
         self.assertNotEqual(c.flags, d)
-        self.assertNotEqual(frozendict(d), c.flags)
-        self.assertNotEqual(c.flags, frozendict(d))
+        self.assertNotEqual(słownik_stały(d), c.flags)
+        self.assertNotEqual(c.flags, słownik_stały(d))
 
         d = ["xyz"]
         self.assertNotEqual(d, c.flags)
@@ -4112,7 +4112,7 @@ class ContextFlags:
 
         def assert_attr(a, b, attr, context, signal=None):
             context.clear_flags()
-            f = getattr(a, attr)
+            f = pobierz_atrybut(a, attr)
             if signal == FloatOperation:
                 self.assertRaises(signal, f, b)
             else:
@@ -4131,8 +4131,8 @@ class ContextFlags:
 
         inf_d = Decimal('Infinity')
         neg_inf_d = Decimal('-Infinity')
-        inf_f = float('inf')
-        neg_inf_f = float('-inf')
+        inf_f = liczba_zmiennoprzecinkowa('inf')
+        neg_inf_f = liczba_zmiennoprzecinkowa('-inf')
 
         def doit(c, signal=None):
             # Order
@@ -4162,19 +4162,19 @@ class ContextFlags:
             assert_attr(neg_inf_d, inf_f, '__ne__', c, None)
             assert_attr(inf_d, neg_inf_f, '__ne__', c, None)
 
-            assert_attr(Decimal('NaN'), float('nan'), '__ne__', c, None)
+            assert_attr(Decimal('NaN'), liczba_zmiennoprzecinkowa('nan'), '__ne__', c, None)
 
         def test_containers(c, signal=None):
             c.clear_flags()
-            s = set([100.0, Decimal('100.0')])
-            self.assertEqual(len(s), 1)
+            s = zbiór([100.0, Decimal('100.0')])
+            self.assertEqual(długość(s), 1)
             self.assertTrue(c.flags[FloatOperation])
 
             c.clear_flags()
             if signal:
-                self.assertRaises(signal, sorted, [1.0, Decimal('10.0')])
+                self.assertRaises(signal, posortuj, [1.0, Decimal('10.0')])
             else:
-                s = sorted([10.0, Decimal('10.0')])
+                s = posortuj([10.0, Decimal('10.0')])
             self.assertTrue(c.flags[FloatOperation])
 
             c.clear_flags()
@@ -4220,8 +4220,8 @@ class CContextFlags(ContextFlags, unittest.TestCase):
         ctx = Context(prec=7)
         mapping = ctx.flags
         del ctx
-        with self.assertRaisesRegex(ValueError, 'invalid signal dict'):
-            repr(mapping)
+        with self.assertRaisesRegex(BłądWartości, 'invalid signal dict'):
+            reprezentacja(mapping)
 
 class PyContextFlags(ContextFlags, unittest.TestCase):
     decimal = P
@@ -4256,7 +4256,7 @@ class SpecialContexts:
                 c = getcontext()
                 self.assertIsNot(c, template)
                 self.assertEqual(c.prec, 441)
-        except Exception as e:
+        except Wyjątek as e:
             ex = e.__class__
         finally:
             BasicContext.prec = basic_context_prec
@@ -4298,7 +4298,7 @@ class SpecialContexts:
             c = getcontext()
             self.assertIsNot(c, DefaultContext)
             self.assertEqual(c.prec, 961)
-        except Exception as e:
+        except Wyjątek as e:
             ex = e.__class__
         finally:
             DefaultContext.prec = default_context_prec
@@ -4322,57 +4322,57 @@ class ContextInputValidation:
 
         # prec, Emax
         for attr in ['prec', 'Emax']:
-            setattr(c, attr, 999999)
-            self.assertEqual(getattr(c, attr), 999999)
-            self.assertRaises(ValueError, setattr, c, attr, -1)
-            self.assertRaises(TypeError, setattr, c, attr, 'xyz')
+            ustaw_atrybut(c, attr, 999999)
+            self.assertEqual(pobierz_atrybut(c, attr), 999999)
+            self.assertRaises(BłądWartości, ustaw_atrybut, c, attr, -1)
+            self.assertRaises(BłądTypu, ustaw_atrybut, c, attr, 'xyz')
 
         # Emin
-        setattr(c, 'Emin', -999999)
-        self.assertEqual(getattr(c, 'Emin'), -999999)
-        self.assertRaises(ValueError, setattr, c, 'Emin', 1)
-        self.assertRaises(TypeError, setattr, c, 'Emin', (1,2,3))
+        ustaw_atrybut(c, 'Emin', -999999)
+        self.assertEqual(pobierz_atrybut(c, 'Emin'), -999999)
+        self.assertRaises(BłądWartości, ustaw_atrybut, c, 'Emin', 1)
+        self.assertRaises(BłądTypu, ustaw_atrybut, c, 'Emin', (1,2,3))
 
-        self.assertRaises(TypeError, setattr, c, 'rounding', -1)
-        self.assertRaises(TypeError, setattr, c, 'rounding', 9)
-        self.assertRaises(TypeError, setattr, c, 'rounding', 1.0)
-        self.assertRaises(TypeError, setattr, c, 'rounding', 'xyz')
+        self.assertRaises(BłądTypu, ustaw_atrybut, c, 'rounding', -1)
+        self.assertRaises(BłądTypu, ustaw_atrybut, c, 'rounding', 9)
+        self.assertRaises(BłądTypu, ustaw_atrybut, c, 'rounding', 1.0)
+        self.assertRaises(BłądTypu, ustaw_atrybut, c, 'rounding', 'xyz')
 
         # capitals, clamp
         for attr in ['capitals', 'clamp']:
-            self.assertRaises(ValueError, setattr, c, attr, -1)
-            self.assertRaises(ValueError, setattr, c, attr, 2)
-            self.assertRaises(TypeError, setattr, c, attr, [1,2,3])
+            self.assertRaises(BłądWartości, ustaw_atrybut, c, attr, -1)
+            self.assertRaises(BłądWartości, ustaw_atrybut, c, attr, 2)
+            self.assertRaises(BłądTypu, ustaw_atrybut, c, attr, [1,2,3])
 
         # Invalid attribute
-        self.assertRaises(AttributeError, setattr, c, 'emax', 100)
+        self.assertRaises(BłądAtrybutu, ustaw_atrybut, c, 'emax', 100)
 
         # Invalid signal dict
-        self.assertRaises(TypeError, setattr, c, 'flags', [])
-        self.assertRaises(KeyError, setattr, c, 'flags', {})
-        self.assertRaises(KeyError, setattr, c, 'traps',
+        self.assertRaises(BłądTypu, ustaw_atrybut, c, 'flags', [])
+        self.assertRaises(BłądKlucza, ustaw_atrybut, c, 'flags', {})
+        self.assertRaises(BłądKlucza, ustaw_atrybut, c, 'traps',
                           {'InvalidOperation':0})
 
         # Attributes cannot be deleted
         for attr in ['prec', 'Emax', 'Emin', 'rounding', 'capitals', 'clamp',
                      'flags', 'traps', '_allcr', '_flags', '_traps']:
-            self.assertRaises(AttributeError, c.__delattr__, attr)
+            self.assertRaises(BłądAtrybutu, c.__delattr__, attr)
 
         # Invalid attributes
-        self.assertRaises(TypeError, getattr, c, 9)
-        self.assertRaises(TypeError, setattr, c, 9)
+        self.assertRaises(BłądTypu, pobierz_atrybut, c, 9)
+        self.assertRaises(BłądTypu, ustaw_atrybut, c, 9)
 
         # Invalid values in constructor
-        self.assertRaises(TypeError, Context, rounding=999999)
-        self.assertRaises(TypeError, Context, rounding='xyz')
-        self.assertRaises(ValueError, Context, clamp=2)
-        self.assertRaises(ValueError, Context, capitals=-1)
-        self.assertRaises(KeyError, Context, flags=["P"])
-        self.assertRaises(KeyError, Context, traps=["Q"])
+        self.assertRaises(BłądTypu, Context, rounding=999999)
+        self.assertRaises(BłądTypu, Context, rounding='xyz')
+        self.assertRaises(BłądWartości, Context, clamp=2)
+        self.assertRaises(BłądWartości, Context, capitals=-1)
+        self.assertRaises(BłądKlucza, Context, flags=["P"])
+        self.assertRaises(BłądKlucza, Context, traps=["Q"])
 
         # Type error in conversion
-        self.assertRaises(TypeError, Context, flags=(0,1))
-        self.assertRaises(TypeError, Context, traps=(1,0))
+        self.assertRaises(BłądTypu, Context, flags=(0,1))
+        self.assertRaises(BłądTypu, Context, traps=(1,0))
 
 @requires_cdecimal
 class CContextInputValidation(ContextInputValidation, unittest.TestCase):
@@ -4413,11 +4413,11 @@ class ContextSubclassing:
                 if clamp is not None:
                     self.clamp = clamp
                 if flags is not None:
-                    if isinstance(flags, list):
+                    if jest_instancją(flags, lista):
                         flags = {v:(v in flags) for v in OrderedSignals[decimal] + flags}
                     self.flags = flags
                 if traps is not None:
-                    if isinstance(traps, list):
+                    if jest_instancją(traps, lista):
                         traps = {v:(v in traps) for v in OrderedSignals[decimal] + traps}
                     self.traps = traps
 
@@ -4425,22 +4425,22 @@ class ContextSubclassing:
         d = MyContext()
         for attr in ('prec', 'rounding', 'Emin', 'Emax', 'capitals', 'clamp',
                      'flags', 'traps'):
-            self.assertEqual(getattr(c, attr), getattr(d, attr))
+            self.assertEqual(pobierz_atrybut(c, attr), pobierz_atrybut(d, attr))
 
         # prec
-        self.assertRaises(ValueError, MyContext, **{'prec':-1})
+        self.assertRaises(BłądWartości, MyContext, **{'prec':-1})
         c = MyContext(prec=1)
         self.assertEqual(c.prec, 1)
         self.assertRaises(InvalidOperation, c.quantize, Decimal('9e2'), 0)
 
         # rounding
-        self.assertRaises(TypeError, MyContext, **{'rounding':'XYZ'})
+        self.assertRaises(BłądTypu, MyContext, **{'rounding':'XYZ'})
         c = MyContext(rounding=ROUND_DOWN, prec=1)
         self.assertEqual(c.rounding, ROUND_DOWN)
         self.assertEqual(c.plus(Decimal('9.9')), 9)
 
         # Emin
-        self.assertRaises(ValueError, MyContext, **{'Emin':5})
+        self.assertRaises(BłądWartości, MyContext, **{'Emin':5})
         c = MyContext(Emin=-1, prec=1)
         self.assertEqual(c.Emin, -1)
         x = c.add(Decimal('1e-99'), Decimal('2.234e-2000'))
@@ -4449,7 +4449,7 @@ class ContextSubclassing:
             self.assertTrue(c.flags[signal])
 
         # Emax
-        self.assertRaises(ValueError, MyContext, **{'Emax':-1})
+        self.assertRaises(BłądWartości, MyContext, **{'Emax':-1})
         c = MyContext(Emax=1, prec=1)
         self.assertEqual(c.Emax, 1)
         self.assertRaises(Overflow, c.add, Decimal('1e99'), Decimal('2.234e2000'))
@@ -4458,21 +4458,21 @@ class ContextSubclassing:
                 self.assertTrue(c.flags[signal])
 
         # capitals
-        self.assertRaises(ValueError, MyContext, **{'capitals':-1})
+        self.assertRaises(BłądWartości, MyContext, **{'capitals':-1})
         c = MyContext(capitals=0)
         self.assertEqual(c.capitals, 0)
         x = c.create_decimal('1E222')
         self.assertEqual(c.to_sci_string(x), '1e+222')
 
         # clamp
-        self.assertRaises(ValueError, MyContext, **{'clamp':2})
+        self.assertRaises(BłądWartości, MyContext, **{'clamp':2})
         c = MyContext(clamp=1, Emax=99)
         self.assertEqual(c.clamp, 1)
         x = c.plus(Decimal('1e99'))
-        self.assertEqual(str(x), '1.000000000000000000000000000E+99')
+        self.assertEqual(tekst(x), '1.000000000000000000000000000E+99')
 
         # flags
-        self.assertRaises(TypeError, MyContext, **{'flags':'XYZ'})
+        self.assertRaises(BłądTypu, MyContext, **{'flags':'XYZ'})
         c = MyContext(flags=[Rounded, DivisionByZero])
         for signal in (Rounded, DivisionByZero):
             self.assertTrue(c.flags[signal])
@@ -4481,7 +4481,7 @@ class ContextSubclassing:
             self.assertFalse(c.flags[signal])
 
         # traps
-        self.assertRaises(TypeError, MyContext, **{'traps':'XYZ'})
+        self.assertRaises(BłądTypu, MyContext, **{'traps':'XYZ'})
         c = MyContext(traps=[Rounded, DivisionByZero])
         for signal in (Rounded, DivisionByZero):
             self.assertTrue(c.traps[signal])
@@ -4525,9 +4525,9 @@ class IEEEContexts:
         assert_rest(self, c)
 
         # Invalid values
-        self.assertRaises(ValueError, IEEEContext, -1)
-        self.assertRaises(ValueError, IEEEContext, 123)
-        self.assertRaises(ValueError, IEEEContext, 1024)
+        self.assertRaises(BłądWartości, IEEEContext, -1)
+        self.assertRaises(BłądWartości, IEEEContext, 123)
+        self.assertRaises(BłądWartości, IEEEContext, 1024)
 
     def test_constants(self):
         # IEEEContext
@@ -4558,20 +4558,20 @@ class CheckAttributes(unittest.TestCase):
 
         self.assertEqual(C.SPEC_VERSION, P.SPEC_VERSION)
 
-        self.assertLessEqual(set(dir(C)), set(dir(P)))
-        self.assertEqual([n for n in dir(C) if n[:2] != '__'], sorted(P.__all__))
+        self.assertLessEqual(zbiór(spis_atrybutów(C)), zbiór(spis_atrybutów(P)))
+        self.assertEqual([n for n in spis_atrybutów(C) if n[:2] != '__'], posortuj(P.__all__))
 
     def test_context_attributes(self):
 
-        x = [s for s in dir(C.Context()) if '__' in s or not s.startswith('_')]
-        y = [s for s in dir(P.Context()) if '__' in s or not s.startswith('_')]
-        self.assertEqual(set(x) - set(y), set())
+        x = [s for s in spis_atrybutów(C.Context()) if '__' in s or not s.startswith('_')]
+        y = [s for s in spis_atrybutów(P.Context()) if '__' in s or not s.startswith('_')]
+        self.assertEqual(zbiór(x) - zbiór(y), zbiór())
 
     def test_decimal_attributes(self):
 
-        x = [s for s in dir(C.Decimal(9)) if '__' in s or not s.startswith('_')]
-        y = [s for s in dir(C.Decimal(9)) if '__' in s or not s.startswith('_')]
-        self.assertEqual(set(x) - set(y), set())
+        x = [s for s in spis_atrybutów(C.Decimal(9)) if '__' in s or not s.startswith('_')]
+        y = [s for s in spis_atrybutów(C.Decimal(9)) if '__' in s or not s.startswith('_')]
+        self.assertEqual(zbiór(x) - zbiór(y), zbiór())
 
 class Coverage:
 
@@ -4632,7 +4632,7 @@ class Coverage:
             c.Emin = -1
 
             # abs
-            self.assertEqual(abs(Decimal("-10")), 10)
+            self.assertEqual(bezwzględna(Decimal("-10")), 10)
             # add
             self.assertEqual(Decimal("7") + 1, 8)
             # divide
@@ -4643,14 +4643,14 @@ class Coverage:
             self.assertEqual(Decimal("1.2").fma(Decimal("0.01"), 1), 1)
             self.assertIs(Decimal("NaN").fma(7, 1).is_nan(), True)
             # three arg power
-            self.assertEqual(pow(Decimal(10), 2, 7), 2)
-            self.assertEqual(pow(10, Decimal(2), 7), 2)
+            self.assertEqual(potęga(Decimal(10), 2, 7), 2)
+            self.assertEqual(potęga(10, Decimal(2), 7), 2)
             if self.decimal == C:
-                self.assertEqual(pow(10, 2, Decimal(7)), 2)
+                self.assertEqual(potęga(10, 2, Decimal(7)), 2)
             else:
                 # XXX: There is no special method to dispatch on the
                 # third arg of three-arg power.
-                self.assertRaises(TypeError, pow, 10, 2, Decimal(7))
+                self.assertRaises(BłądTypu, potęga, 10, 2, Decimal(7))
             # exp
             self.assertEqual(Decimal("1.01").exp(), 3)
             # is_normal
@@ -4717,36 +4717,36 @@ class Coverage:
         DivisionByZero = self.decimal.DivisionByZero
 
         with localcontext() as c:
-            q, r = divmod(Decimal("10912837129"), 1001)
+            q, r = dziel_i_reszta(Decimal("10912837129"), 1001)
             self.assertEqual(q, Decimal('10901935'))
             self.assertEqual(r, Decimal('194'))
 
-            q, r = divmod(Decimal("NaN"), 7)
+            q, r = dziel_i_reszta(Decimal("NaN"), 7)
             self.assertTrue(q.is_nan() and r.is_nan())
 
             c.traps[InvalidOperation] = False
-            q, r = divmod(Decimal("NaN"), 7)
+            q, r = dziel_i_reszta(Decimal("NaN"), 7)
             self.assertTrue(q.is_nan() and r.is_nan())
 
             c.traps[InvalidOperation] = False
             c.clear_flags()
-            q, r = divmod(Decimal("inf"), Decimal("inf"))
+            q, r = dziel_i_reszta(Decimal("inf"), Decimal("inf"))
             self.assertTrue(q.is_nan() and r.is_nan())
             self.assertTrue(c.flags[InvalidOperation])
 
             c.clear_flags()
-            q, r = divmod(Decimal("inf"), 101)
+            q, r = dziel_i_reszta(Decimal("inf"), 101)
             self.assertTrue(q.is_infinite() and r.is_nan())
             self.assertTrue(c.flags[InvalidOperation])
 
             c.clear_flags()
-            q, r = divmod(Decimal(0), 0)
+            q, r = dziel_i_reszta(Decimal(0), 0)
             self.assertTrue(q.is_nan() and r.is_nan())
             self.assertTrue(c.flags[InvalidOperation])
 
             c.traps[DivisionByZero] = False
             c.clear_flags()
-            q, r = divmod(Decimal(11), 0)
+            q, r = dziel_i_reszta(Decimal(11), 0)
             self.assertTrue(q.is_infinite() and r.is_nan())
             self.assertTrue(c.flags[InvalidOperation] and
                             c.flags[DivisionByZero])
@@ -4764,7 +4764,7 @@ class Coverage:
     def test_divmod_unbound_context(self):
         with self.unbound_context() as c:
             x = self.decimal.Decimal('1')
-            y = divmod(x, 1)  # should be fast
+            y = dziel_i_reszta(x, 1)  # should be fast
 
     def test_remainder_near(self):
         L = 1000
@@ -4823,7 +4823,7 @@ class Coverage:
 
         for attr in ('__radd__', '__rsub__', '__rmul__', '__rtruediv__',
                      '__rdivmod__', '__rmod__', '__rfloordiv__', '__rpow__'):
-            self.assertIs(getattr(Decimal("1"), attr)("xyz"), NotImplemented)
+            self.assertIs(pobierz_atrybut(Decimal("1"), attr)("xyz"), Niezaimplementowane)
 
     def test_round(self):
         # Python3 behavior: round() returns Decimal
@@ -4833,18 +4833,18 @@ class Coverage:
         with localcontext() as c:
             c.prec = 28
 
-            self.assertEqual(str(Decimal("9.99").__round__()), "10")
-            self.assertEqual(str(Decimal("9.99e-5").__round__()), "0")
-            self.assertEqual(str(Decimal("1.23456789").__round__(5)), "1.23457")
-            self.assertEqual(str(Decimal("1.2345").__round__(10)), "1.2345000000")
-            self.assertEqual(str(Decimal("1.2345").__round__(-10)), "0E+10")
+            self.assertEqual(tekst(Decimal("9.99").__round__()), "10")
+            self.assertEqual(tekst(Decimal("9.99e-5").__round__()), "0")
+            self.assertEqual(tekst(Decimal("1.23456789").__round__(5)), "1.23457")
+            self.assertEqual(tekst(Decimal("1.2345").__round__(10)), "1.2345000000")
+            self.assertEqual(tekst(Decimal("1.2345").__round__(-10)), "0E+10")
 
-            self.assertRaises(TypeError, Decimal("1.23").__round__, "5")
-            self.assertRaises(TypeError, Decimal("1.23").__round__, 5, 8)
+            self.assertRaises(BłądTypu, Decimal("1.23").__round__, "5")
+            self.assertRaises(BłądTypu, Decimal("1.23").__round__, 5, 8)
 
     def test_create_decimal(self):
         c = self.decimal.Context()
-        self.assertRaises(ValueError, c.create_decimal, ["%"])
+        self.assertRaises(BłądWartości, c.create_decimal, ["%"])
 
     def test_int(self):
         Decimal = self.decimal.Decimal
@@ -4853,7 +4853,7 @@ class Coverage:
         with localcontext() as c:
             c.prec = 9999
             x = Decimal(1221**1271) / 10**3923
-            self.assertEqual(int(x), 1)
+            self.assertEqual(liczba_całkowita(x), 1)
             self.assertEqual(x.to_integral(), 2)
 
     def test_copy(self):
@@ -4879,13 +4879,13 @@ class PyCoverage(Coverage, unittest.TestCase):
     decimal = P
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self._previous_int_limit = sys.get_int_max_str_digits()
         sys.set_int_max_str_digits(7000)
 
     def tearDown(self):
         sys.set_int_max_str_digits(self._previous_int_limit)
-        super().tearDown()
+        nadklasa().tearDown()
 
 class PyFunctionality(unittest.TestCase):
     """Extra functionality in decimal.py"""
@@ -4909,7 +4909,7 @@ class PyFunctionality(unittest.TestCase):
             ('#.0%', '1.0', '100.%'),
             ]
         for fmt, d, result in test_values:
-            self.assertEqual(format(Decimal(d), fmt), result)
+            self.assertEqual(formatuj(Decimal(d), fmt), result)
 
 class PyWhitebox(unittest.TestCase):
     """White box testing for decimal.py"""
@@ -4972,7 +4972,7 @@ class PyWhitebox(unittest.TestCase):
         setcontext = P.setcontext
 
         c = DefaultContext.copy()
-        c.traps = dict((s, 0) for s in OrderedSignals[P])
+        c.traps = słownik((s, 0) for s in OrderedSignals[P])
         setcontext(c)
 
         d1 = Decimal('-25e55')
@@ -4982,7 +4982,7 @@ class PyWhitebox(unittest.TestCase):
 
         def checkSameDec(operation, useOther=False):
             if useOther:
-                eval("d1." + operation + "(d2)")
+                oblicz("d1." + operation + "(d2)")
                 self.assertEqual(d1._sign, b1._sign)
                 self.assertEqual(d1._int, b1._int)
                 self.assertEqual(d1._exp, b1._exp)
@@ -4990,7 +4990,7 @@ class PyWhitebox(unittest.TestCase):
                 self.assertEqual(d2._int, b2._int)
                 self.assertEqual(d2._exp, b2._exp)
             else:
-                eval("d1." + operation + "()")
+                oblicz("d1." + operation + "()")
                 self.assertEqual(d1._sign, b1._sign)
                 self.assertEqual(d1._int, b1._int)
                 self.assertEqual(d1._exp, b1._exp)
@@ -5049,8 +5049,8 @@ class PyWhitebox(unittest.TestCase):
 
         d = Decimal(45)
         e = Decimal(d)
-        self.assertEqual(str(e), '45')
-        self.assertNotEqual(id(d), id(e))
+        self.assertEqual(tekst(e), '45')
+        self.assertNotEqual(identyfikator(d), identyfikator(e))
 
     def test_py_rescale(self):
         # Coverage
@@ -5065,7 +5065,7 @@ class PyWhitebox(unittest.TestCase):
         # Coverage
         Decimal = P.Decimal
 
-        self.assertRaises(ValueError, Decimal("3.1234")._round, 0, ROUND_UP)
+        self.assertRaises(BłądWartości, Decimal("3.1234")._round, 0, ROUND_UP)
 
 class CFunctionality(unittest.TestCase):
     """Extra functionality in _decimal"""
@@ -5099,7 +5099,7 @@ class CFunctionality(unittest.TestCase):
         )
 
         # Conditions
-        for i, v in enumerate(cond):
+        for i, v in wylicz(cond):
             self.assertEqual(v, 1<<i)
 
         self.assertEqual(C.DecIEEEInvalidOperation,
@@ -5132,7 +5132,7 @@ class CWhitebox(unittest.TestCase):
         b2 = 10**36
         with localcontext() as c:
             c.prec = 1000000
-            for i in range(5):
+            for i in zakres(5):
                 a = random.randrange(b1, b2)
                 b = random.randrange(1000, 1200)
                 x = a ** b
@@ -5140,7 +5140,7 @@ class CWhitebox(unittest.TestCase):
                 self.assertEqual(x, y)
 
     def test_invalid_construction(self):
-        self.assertRaises(TypeError, C.Decimal, 9, "xyz")
+        self.assertRaises(BłądTypu, C.Decimal, 9, "xyz")
 
     def test_c_input_restriction(self):
         # Too large for _decimal to be converted exactly
@@ -5195,22 +5195,22 @@ class CWhitebox(unittest.TestCase):
         c = Context()
 
         # SignalDict: input validation
-        self.assertRaises(KeyError, c.flags.__setitem__, 801, 0)
-        self.assertRaises(KeyError, c.traps.__setitem__, 801, 0)
-        self.assertRaises(ValueError, c.flags.__delitem__, Overflow)
-        self.assertRaises(ValueError, c.traps.__delitem__, InvalidOperation)
-        self.assertRaises(TypeError, setattr, c, 'flags', ['x'])
-        self.assertRaises(TypeError, setattr, c,'traps', ['y'])
-        self.assertRaises(KeyError, setattr, c, 'flags', {0:1})
-        self.assertRaises(KeyError, setattr, c, 'traps', {0:1})
+        self.assertRaises(BłądKlucza, c.flags.__setitem__, 801, 0)
+        self.assertRaises(BłądKlucza, c.traps.__setitem__, 801, 0)
+        self.assertRaises(BłądWartości, c.flags.__delitem__, Overflow)
+        self.assertRaises(BłądWartości, c.traps.__delitem__, InvalidOperation)
+        self.assertRaises(BłądTypu, ustaw_atrybut, c, 'flags', ['x'])
+        self.assertRaises(BłądTypu, ustaw_atrybut, c,'traps', ['y'])
+        self.assertRaises(BłądKlucza, ustaw_atrybut, c, 'flags', {0:1})
+        self.assertRaises(BłądKlucza, ustaw_atrybut, c, 'traps', {0:1})
 
         # Test assignment from a signal dict with the correct length but
         # one invalid key.
         d = c.flags.copy()
         del d[FloatOperation]
         d["XYZ"] = 91283719
-        self.assertRaises(KeyError, setattr, c, 'flags', d)
-        self.assertRaises(KeyError, setattr, c, 'traps', d)
+        self.assertRaises(BłądKlucza, ustaw_atrybut, c, 'flags', d)
+        self.assertRaises(BłądKlucza, ustaw_atrybut, c, 'traps', d)
 
         # Input corner cases
         int_max = 2**63-1 if HAVE_CONFIG_64 else 2**31-1
@@ -5218,69 +5218,69 @@ class CWhitebox(unittest.TestCase):
 
         # prec, Emax, Emin
         for attr in ['prec', 'Emax']:
-            self.assertRaises(ValueError, setattr, c, attr, gt_max_emax)
-        self.assertRaises(ValueError, setattr, c, 'Emin', -gt_max_emax)
+            self.assertRaises(BłądWartości, ustaw_atrybut, c, attr, gt_max_emax)
+        self.assertRaises(BłądWartości, ustaw_atrybut, c, 'Emin', -gt_max_emax)
 
         # prec, Emax, Emin in context constructor
-        self.assertRaises(ValueError, Context, prec=gt_max_emax)
-        self.assertRaises(ValueError, Context, Emax=gt_max_emax)
-        self.assertRaises(ValueError, Context, Emin=-gt_max_emax)
+        self.assertRaises(BłądWartości, Context, prec=gt_max_emax)
+        self.assertRaises(BłądWartości, Context, Emax=gt_max_emax)
+        self.assertRaises(BłądWartości, Context, Emin=-gt_max_emax)
 
         # Overflow in conversion
-        self.assertRaises(OverflowError, Context, prec=int_max+1)
-        self.assertRaises(OverflowError, Context, Emax=int_max+1)
-        self.assertRaises(OverflowError, Context, Emin=-int_max-2)
-        self.assertRaises(OverflowError, Context, clamp=int_max+1)
-        self.assertRaises(OverflowError, Context, capitals=int_max+1)
+        self.assertRaises(BłądPrzepełnienia, Context, prec=int_max+1)
+        self.assertRaises(BłądPrzepełnienia, Context, Emax=int_max+1)
+        self.assertRaises(BłądPrzepełnienia, Context, Emin=-int_max-2)
+        self.assertRaises(BłądPrzepełnienia, Context, clamp=int_max+1)
+        self.assertRaises(BłądPrzepełnienia, Context, capitals=int_max+1)
 
         # OverflowError, general ValueError
         for attr in ('prec', 'Emin', 'Emax', 'capitals', 'clamp'):
-            self.assertRaises(OverflowError, setattr, c, attr, int_max+1)
-            self.assertRaises(OverflowError, setattr, c, attr, -int_max-2)
+            self.assertRaises(BłądPrzepełnienia, ustaw_atrybut, c, attr, int_max+1)
+            self.assertRaises(BłądPrzepełnienia, ustaw_atrybut, c, attr, -int_max-2)
             if sys.platform != 'win32':
-                self.assertRaises(ValueError, setattr, c, attr, int_max)
-                self.assertRaises(ValueError, setattr, c, attr, -int_max-1)
+                self.assertRaises(BłądWartości, ustaw_atrybut, c, attr, int_max)
+                self.assertRaises(BłądWartości, ustaw_atrybut, c, attr, -int_max-1)
 
         # OverflowError: _unsafe_setprec, _unsafe_setemin, _unsafe_setemax
         if C.MAX_PREC == 425000000:
-            self.assertRaises(OverflowError, getattr(c, '_unsafe_setprec'),
+            self.assertRaises(BłądPrzepełnienia, pobierz_atrybut(c, '_unsafe_setprec'),
                               int_max+1)
-            self.assertRaises(OverflowError, getattr(c, '_unsafe_setemax'),
+            self.assertRaises(BłądPrzepełnienia, pobierz_atrybut(c, '_unsafe_setemax'),
                               int_max+1)
-            self.assertRaises(OverflowError, getattr(c, '_unsafe_setemin'),
+            self.assertRaises(BłądPrzepełnienia, pobierz_atrybut(c, '_unsafe_setemin'),
                               -int_max-2)
 
         # ValueError: _unsafe_setprec, _unsafe_setemin, _unsafe_setemax
         if C.MAX_PREC == 425000000:
-            self.assertRaises(ValueError, getattr(c, '_unsafe_setprec'), 0)
-            self.assertRaises(ValueError, getattr(c, '_unsafe_setprec'),
+            self.assertRaises(BłądWartości, pobierz_atrybut(c, '_unsafe_setprec'), 0)
+            self.assertRaises(BłądWartości, pobierz_atrybut(c, '_unsafe_setprec'),
                               1070000001)
-            self.assertRaises(ValueError, getattr(c, '_unsafe_setemax'), -1)
-            self.assertRaises(ValueError, getattr(c, '_unsafe_setemax'),
+            self.assertRaises(BłądWartości, pobierz_atrybut(c, '_unsafe_setemax'), -1)
+            self.assertRaises(BłądWartości, pobierz_atrybut(c, '_unsafe_setemax'),
                               1070000001)
-            self.assertRaises(ValueError, getattr(c, '_unsafe_setemin'),
+            self.assertRaises(BłądWartości, pobierz_atrybut(c, '_unsafe_setemin'),
                               -1070000001)
-            self.assertRaises(ValueError, getattr(c, '_unsafe_setemin'), 1)
+            self.assertRaises(BłądWartości, pobierz_atrybut(c, '_unsafe_setemin'), 1)
 
         # capitals, clamp
         for attr in ['capitals', 'clamp']:
-            self.assertRaises(ValueError, setattr, c, attr, -1)
-            self.assertRaises(ValueError, setattr, c, attr, 2)
-            self.assertRaises(TypeError, setattr, c, attr, [1,2,3])
+            self.assertRaises(BłądWartości, ustaw_atrybut, c, attr, -1)
+            self.assertRaises(BłądWartości, ustaw_atrybut, c, attr, 2)
+            self.assertRaises(BłądTypu, ustaw_atrybut, c, attr, [1,2,3])
             if HAVE_CONFIG_64:
-                self.assertRaises(ValueError, setattr, c, attr, 2**32)
-                self.assertRaises(ValueError, setattr, c, attr, 2**32+1)
+                self.assertRaises(BłądWartości, ustaw_atrybut, c, attr, 2**32)
+                self.assertRaises(BłądWartości, ustaw_atrybut, c, attr, 2**32+1)
 
         # Invalid local context
-        self.assertRaises(TypeError, exec, 'with localcontext("xyz"): pass',
-                          locals())
-        self.assertRaises(TypeError, exec,
+        self.assertRaises(BłądTypu, wykonaj, 'with localcontext("xyz"): pass',
+                          zmienne_lokalne())
+        self.assertRaises(BłądTypu, wykonaj,
                           'with localcontext(context=getcontext()): pass',
-                          locals())
+                          zmienne_lokalne())
 
         # setcontext
         saved_context = getcontext()
-        self.assertRaises(TypeError, setcontext, "xyz")
+        self.assertRaises(BłądTypu, setcontext, "xyz")
         setcontext(saved_context)
 
     def test_rounding_strings_interned(self):
@@ -5310,32 +5310,32 @@ class CWhitebox(unittest.TestCase):
         int_max = 2**63-1 if HAVE_CONFIG_64 else 2**31-1
 
         # OverflowError, general ValueError
-        self.assertRaises(OverflowError, setattr, c, '_allcr', int_max+1)
-        self.assertRaises(OverflowError, setattr, c, '_allcr', -int_max-2)
+        self.assertRaises(BłądPrzepełnienia, ustaw_atrybut, c, '_allcr', int_max+1)
+        self.assertRaises(BłądPrzepełnienia, ustaw_atrybut, c, '_allcr', -int_max-2)
         if sys.platform != 'win32':
-            self.assertRaises(ValueError, setattr, c, '_allcr', int_max)
-            self.assertRaises(ValueError, setattr, c, '_allcr', -int_max-1)
+            self.assertRaises(BłądWartości, ustaw_atrybut, c, '_allcr', int_max)
+            self.assertRaises(BłądWartości, ustaw_atrybut, c, '_allcr', -int_max-1)
 
         # OverflowError, general TypeError
         for attr in ('_flags', '_traps'):
-            self.assertRaises(OverflowError, setattr, c, attr, int_max+1)
-            self.assertRaises(OverflowError, setattr, c, attr, -int_max-2)
+            self.assertRaises(BłądPrzepełnienia, ustaw_atrybut, c, attr, int_max+1)
+            self.assertRaises(BłądPrzepełnienia, ustaw_atrybut, c, attr, -int_max-2)
             if sys.platform != 'win32':
-                self.assertRaises(TypeError, setattr, c, attr, int_max)
-                self.assertRaises(TypeError, setattr, c, attr, -int_max-1)
+                self.assertRaises(BłądTypu, ustaw_atrybut, c, attr, int_max)
+                self.assertRaises(BłądTypu, ustaw_atrybut, c, attr, -int_max-1)
 
         # _allcr
-        self.assertRaises(ValueError, setattr, c, '_allcr', -1)
-        self.assertRaises(ValueError, setattr, c, '_allcr', 2)
-        self.assertRaises(TypeError, setattr, c, '_allcr', [1,2,3])
+        self.assertRaises(BłądWartości, ustaw_atrybut, c, '_allcr', -1)
+        self.assertRaises(BłądWartości, ustaw_atrybut, c, '_allcr', 2)
+        self.assertRaises(BłądTypu, ustaw_atrybut, c, '_allcr', [1,2,3])
         if HAVE_CONFIG_64:
-            self.assertRaises(ValueError, setattr, c, '_allcr', 2**32)
-            self.assertRaises(ValueError, setattr, c, '_allcr', 2**32+1)
+            self.assertRaises(BłądWartości, ustaw_atrybut, c, '_allcr', 2**32)
+            self.assertRaises(BłądWartości, ustaw_atrybut, c, '_allcr', 2**32+1)
 
         # _flags, _traps
         for attr in ['_flags', '_traps']:
-            self.assertRaises(TypeError, setattr, c, attr, 999999)
-            self.assertRaises(TypeError, setattr, c, attr, 'x')
+            self.assertRaises(BłądTypu, ustaw_atrybut, c, attr, 999999)
+            self.assertRaises(BłądTypu, ustaw_atrybut, c, attr, 'x')
 
     def test_c_valid_context(self):
         # These tests are for code coverage in _decimal.
@@ -5400,12 +5400,12 @@ class CWhitebox(unittest.TestCase):
             self.assertRaises(InvalidOperation, Decimal("1.23").__round__,
                               int_max)
             self.assertRaises(InvalidOperation, Decimal("1").__round__,
-                              int(MAX_EMAX+1))
+                              liczba_całkowita(MAX_EMAX+1))
             self.assertRaises(C.InvalidOperation, Decimal("1").__round__,
-                              -int(MIN_ETINY-1))
-            self.assertRaises(OverflowError, Decimal("1.23").__round__,
+                              -liczba_całkowita(MIN_ETINY-1))
+            self.assertRaises(BłądPrzepełnienia, Decimal("1.23").__round__,
                               -int_max-2)
-            self.assertRaises(OverflowError, Decimal("1.23").__round__,
+            self.assertRaises(BłądPrzepełnienia, Decimal("1.23").__round__,
                               int_max+1)
 
     def test_c_format(self):
@@ -5413,13 +5413,13 @@ class CWhitebox(unittest.TestCase):
         Decimal = C.Decimal
         HAVE_CONFIG_64 = (C.MAX_PREC > 425000000)
 
-        self.assertRaises(TypeError, Decimal(1).__format__, "=10.10", [], 9)
-        self.assertRaises(TypeError, Decimal(1).__format__, "=10.10", 9)
-        self.assertRaises(TypeError, Decimal(1).__format__, [])
+        self.assertRaises(BłądTypu, Decimal(1).__format__, "=10.10", [], 9)
+        self.assertRaises(BłądTypu, Decimal(1).__format__, "=10.10", 9)
+        self.assertRaises(BłądTypu, Decimal(1).__format__, [])
 
-        self.assertRaises(ValueError, Decimal(1).__format__, "<>=10.10")
+        self.assertRaises(BłądWartości, Decimal(1).__format__, "<>=10.10")
         maxsize = 2**63-1 if HAVE_CONFIG_64 else 2**31-1
-        self.assertRaises(ValueError, Decimal("1.23456789").__format__,
+        self.assertRaises(BłądWartości, Decimal("1.23456789").__format__,
                           "=%d.1" % maxsize)
 
     def test_c_integral(self):
@@ -5429,19 +5429,19 @@ class CWhitebox(unittest.TestCase):
 
         x = Decimal(10)
         self.assertEqual(x.to_integral(), 10)
-        self.assertRaises(TypeError, x.to_integral, '10')
-        self.assertRaises(TypeError, x.to_integral, 10, 'x')
-        self.assertRaises(TypeError, x.to_integral, 10)
+        self.assertRaises(BłądTypu, x.to_integral, '10')
+        self.assertRaises(BłądTypu, x.to_integral, 10, 'x')
+        self.assertRaises(BłądTypu, x.to_integral, 10)
 
         self.assertEqual(x.to_integral_value(), 10)
-        self.assertRaises(TypeError, x.to_integral_value, '10')
-        self.assertRaises(TypeError, x.to_integral_value, 10, 'x')
-        self.assertRaises(TypeError, x.to_integral_value, 10)
+        self.assertRaises(BłądTypu, x.to_integral_value, '10')
+        self.assertRaises(BłądTypu, x.to_integral_value, 10, 'x')
+        self.assertRaises(BłądTypu, x.to_integral_value, 10)
 
         self.assertEqual(x.to_integral_exact(), 10)
-        self.assertRaises(TypeError, x.to_integral_exact, '10')
-        self.assertRaises(TypeError, x.to_integral_exact, 10, 'x')
-        self.assertRaises(TypeError, x.to_integral_exact, 10)
+        self.assertRaises(BłądTypu, x.to_integral_exact, '10')
+        self.assertRaises(BłądTypu, x.to_integral_exact, 10, 'x')
+        self.assertRaises(BłądTypu, x.to_integral_exact, 10)
 
         with localcontext() as c:
             x = Decimal("99999999999999999999999999.9").to_integral_value(ROUND_UP)
@@ -5463,24 +5463,24 @@ class CWhitebox(unittest.TestCase):
 
         self.assertEqual(Decimal('9.99e10').to_eng_string(), '99.9E+9')
 
-        self.assertRaises(TypeError, pow, Decimal(1), 2, "3")
-        self.assertRaises(TypeError, Decimal(9).number_class, "x", "y")
-        self.assertRaises(TypeError, Decimal(9).same_quantum, 3, "x", "y")
+        self.assertRaises(BłądTypu, potęga, Decimal(1), 2, "3")
+        self.assertRaises(BłądTypu, Decimal(9).number_class, "x", "y")
+        self.assertRaises(BłądTypu, Decimal(9).same_quantum, 3, "x", "y")
 
         self.assertRaises(
-            TypeError,
+            BłądTypu,
             Decimal("1.23456789").quantize, Decimal('1e-100000'), []
         )
         self.assertRaises(
-            TypeError,
+            BłądTypu,
             Decimal("1.23456789").quantize, Decimal('1e-100000'), getcontext()
         )
         self.assertRaises(
-            TypeError,
+            BłądTypu,
             Decimal("1.23456789").quantize, Decimal('1e-100000'), 10
         )
         self.assertRaises(
-            TypeError,
+            BłądTypu,
             Decimal("1.23456789").quantize, Decimal('1e-100000'), ROUND_UP, 1000
         )
 
@@ -5488,13 +5488,13 @@ class CWhitebox(unittest.TestCase):
             c.clear_traps()
 
             # Invalid arguments
-            self.assertRaises(TypeError, c.copy_sign, Decimal(1), "x", "y")
-            self.assertRaises(TypeError, c.canonical, 200)
-            self.assertRaises(TypeError, c.is_canonical, 200)
-            self.assertRaises(TypeError, c.divmod, 9, 8, "x", "y")
-            self.assertRaises(TypeError, c.same_quantum, 9, 3, "x", "y")
+            self.assertRaises(BłądTypu, c.copy_sign, Decimal(1), "x", "y")
+            self.assertRaises(BłądTypu, c.canonical, 200)
+            self.assertRaises(BłądTypu, c.is_canonical, 200)
+            self.assertRaises(BłądTypu, c.divmod, 9, 8, "x", "y")
+            self.assertRaises(BłądTypu, c.same_quantum, 9, 3, "x", "y")
 
-            self.assertEqual(str(c.canonical(Decimal(200))), '200')
+            self.assertEqual(tekst(c.canonical(Decimal(200))), '200')
             self.assertEqual(c.radix(), 10)
 
             c.traps[DivisionByZero] = True
@@ -5510,7 +5510,7 @@ class CWhitebox(unittest.TestCase):
 
             c.traps[InvalidOperation] = True
             c.prec = 2
-            self.assertRaises(InvalidOperation, pow, Decimal(1000), 1, 501)
+            self.assertRaises(InvalidOperation, potęga, Decimal(1000), 1, 501)
 
     def test_va_args_exceptions(self):
         Decimal = C.Decimal
@@ -5521,40 +5521,40 @@ class CWhitebox(unittest.TestCase):
         for attr in ['exp', 'is_normal', 'is_subnormal', 'ln', 'log10',
                      'logb', 'logical_invert', 'next_minus', 'next_plus',
                      'normalize', 'number_class', 'sqrt', 'to_eng_string']:
-            func = getattr(x, attr)
-            self.assertRaises(TypeError, func, context="x")
-            self.assertRaises(TypeError, func, "x", context=None)
+            func = pobierz_atrybut(x, attr)
+            self.assertRaises(BłądTypu, func, context="x")
+            self.assertRaises(BłądTypu, func, "x", context=None)
 
         for attr in ['compare', 'compare_signal', 'logical_and',
                      'logical_or', 'max', 'max_mag', 'min', 'min_mag',
                      'remainder_near', 'rotate', 'scaleb', 'shift']:
-            func = getattr(x, attr)
-            self.assertRaises(TypeError, func, context="x")
-            self.assertRaises(TypeError, func, "x", context=None)
+            func = pobierz_atrybut(x, attr)
+            self.assertRaises(BłądTypu, func, context="x")
+            self.assertRaises(BłądTypu, func, "x", context=None)
 
-        self.assertRaises(TypeError, x.to_integral, rounding=None, context=[])
-        self.assertRaises(TypeError, x.to_integral, rounding={}, context=[])
-        self.assertRaises(TypeError, x.to_integral, [], [])
+        self.assertRaises(BłądTypu, x.to_integral, rounding=None, context=[])
+        self.assertRaises(BłądTypu, x.to_integral, rounding={}, context=[])
+        self.assertRaises(BłądTypu, x.to_integral, [], [])
 
-        self.assertRaises(TypeError, x.to_integral_value, rounding=None, context=[])
-        self.assertRaises(TypeError, x.to_integral_value, rounding={}, context=[])
-        self.assertRaises(TypeError, x.to_integral_value, [], [])
+        self.assertRaises(BłądTypu, x.to_integral_value, rounding=None, context=[])
+        self.assertRaises(BłądTypu, x.to_integral_value, rounding={}, context=[])
+        self.assertRaises(BłądTypu, x.to_integral_value, [], [])
 
-        self.assertRaises(TypeError, x.to_integral_exact, rounding=None, context=[])
-        self.assertRaises(TypeError, x.to_integral_exact, rounding={}, context=[])
-        self.assertRaises(TypeError, x.to_integral_exact, [], [])
+        self.assertRaises(BłądTypu, x.to_integral_exact, rounding=None, context=[])
+        self.assertRaises(BłądTypu, x.to_integral_exact, rounding={}, context=[])
+        self.assertRaises(BłądTypu, x.to_integral_exact, [], [])
 
-        self.assertRaises(TypeError, x.fma, 1, 2, context="x")
-        self.assertRaises(TypeError, x.fma, 1, 2, "x", context=None)
+        self.assertRaises(BłądTypu, x.fma, 1, 2, context="x")
+        self.assertRaises(BłądTypu, x.fma, 1, 2, "x", context=None)
 
-        self.assertRaises(TypeError, x.quantize, 1, [], context=None)
-        self.assertRaises(TypeError, x.quantize, 1, [], rounding=None)
-        self.assertRaises(TypeError, x.quantize, 1, [], [])
+        self.assertRaises(BłądTypu, x.quantize, 1, [], context=None)
+        self.assertRaises(BłądTypu, x.quantize, 1, [], rounding=None)
+        self.assertRaises(BłądTypu, x.quantize, 1, [], [])
 
         c = Context()
-        self.assertRaises(TypeError, c.power, 1, 2, mod="x")
-        self.assertRaises(TypeError, c.power, 1, "x", mod=None)
-        self.assertRaises(TypeError, c.power, "x", 2, mod=None)
+        self.assertRaises(BłądTypu, c.power, 1, 2, mod="x")
+        self.assertRaises(BłądTypu, c.power, 1, "x", mod=None)
+        self.assertRaises(BłądTypu, c.power, "x", 2, mod=None)
 
     @requires_extra_functionality
     def test_c_context_templates(self):
@@ -5612,9 +5612,9 @@ class CWhitebox(unittest.TestCase):
         self.assertFalse(c.flags.get(Overflow))
         self.assertIs(c.flags.get("x"), None)
         self.assertEqual(c.flags.get("x", "y"), "y")
-        self.assertRaises(TypeError, c.flags.get, "x", "y", "z")
+        self.assertRaises(BłądTypu, c.flags.get, "x", "y", "z")
 
-        self.assertEqual(len(c.flags), len(c.traps))
+        self.assertEqual(długość(c.flags), długość(c.traps))
         s = sys.getsizeof(c.flags)
         s = sys.getsizeof(c.traps)
         s = c.flags.__repr__()
@@ -5659,9 +5659,9 @@ class CWhitebox(unittest.TestCase):
           C.DecConversionSyntax,
         ]
 
-        lim = len(OrderedSignals[C])
-        for r in range(lim):
-            for t in range(lim):
+        lim = długość(OrderedSignals[C])
+        for r in zakres(lim):
+            for t in zakres(lim):
                 for round in RoundingModes:
                     flags = random.sample(OrderedSignals[C], r)
                     traps = random.sample(OrderedSignals[C], t)
@@ -5672,8 +5672,8 @@ class CWhitebox(unittest.TestCase):
                     caps = random.randrange(0, 2)
                     cr = random.randrange(0, 2)
                     c = Context(prec=prec, rounding=round, Emin=emin, Emax=emax,
-                                capitals=caps, clamp=clamp, flags=list(flags),
-                                traps=list(traps))
+                                capitals=caps, clamp=clamp, flags=lista(flags),
+                                traps=lista(traps))
 
                     self.assertEqual(c.prec, prec)
                     self.assertEqual(c.rounding, round)
@@ -5707,11 +5707,11 @@ class CWhitebox(unittest.TestCase):
 
         try:
             from locale import CHAR_MAX
-        except ImportError:
+        except BłądImportu:
             self.skipTest('locale.CHAR_MAX not available')
 
         def make_grouping(lst):
-            return ''.join([chr(x) for x in lst])
+            return ''.join([znak(x) for x in lst])
 
         def get_fmt(x, override=None, fmt='n'):
             return Decimal(x).__format__(fmt, override)
@@ -5733,11 +5733,11 @@ class CWhitebox(unittest.TestCase):
         }
 
         if CHAR_MAX == 127: # negative grouping in override
-            self.assertRaises(ValueError, get_fmt, 12345,
+            self.assertRaises(BłądWartości, get_fmt, 12345,
                               invalid_grouping, 'g')
 
-        self.assertRaises(ValueError, get_fmt, 12345, invalid_dot, 'g')
-        self.assertRaises(ValueError, get_fmt, 12345, invalid_sep, 'g')
+        self.assertRaises(BłądWartości, get_fmt, 12345, invalid_dot, 'g')
+        self.assertRaises(BłądWartości, get_fmt, 12345, invalid_sep, 'g')
 
     def test_exact_conversion(self):
         Decimal = C.Decimal
@@ -5779,7 +5779,7 @@ class CWhitebox(unittest.TestCase):
 
             # SSIZE_MAX
             x = (1, (), sys.maxsize)
-            self.assertEqual(str(c.create_decimal(x)), '-0E+999999')
+            self.assertEqual(tekst(c.create_decimal(x)), '-0E+999999')
             self.assertRaises(InvalidOperation, Decimal, x)
 
             x = (1, (0, 1, 2), sys.maxsize)
@@ -5788,7 +5788,7 @@ class CWhitebox(unittest.TestCase):
 
             # SSIZE_MIN
             x = (1, (), -sys.maxsize-1)
-            self.assertEqual(str(c.create_decimal(x)), '-0E-1000007')
+            self.assertEqual(tekst(c.create_decimal(x)), '-0E-1000007')
             self.assertRaises(InvalidOperation, Decimal, x)
 
             x = (1, (0, 1, 2), -sys.maxsize-1)
@@ -5797,20 +5797,20 @@ class CWhitebox(unittest.TestCase):
 
             # OverflowError
             x = (1, (), sys.maxsize+1)
-            self.assertRaises(OverflowError, c.create_decimal, x)
-            self.assertRaises(OverflowError, Decimal, x)
+            self.assertRaises(BłądPrzepełnienia, c.create_decimal, x)
+            self.assertRaises(BłądPrzepełnienia, Decimal, x)
 
             x = (1, (), -sys.maxsize-2)
-            self.assertRaises(OverflowError, c.create_decimal, x)
-            self.assertRaises(OverflowError, Decimal, x)
+            self.assertRaises(BłądPrzepełnienia, c.create_decimal, x)
+            self.assertRaises(BłądPrzepełnienia, Decimal, x)
 
             # Specials
             x = (1, (), "N")
-            self.assertEqual(str(Decimal(x)), '-sNaN')
+            self.assertEqual(tekst(Decimal(x)), '-sNaN')
             x = (1, (0,), "N")
-            self.assertEqual(str(Decimal(x)), '-sNaN')
+            self.assertEqual(tekst(Decimal(x)), '-sNaN')
             x = (1, (0, 1), "N")
-            self.assertEqual(str(Decimal(x)), '-sNaN1')
+            self.assertEqual(tekst(Decimal(x)), '-sNaN1')
 
     def test_sizeof(self):
         Decimal = C.Decimal
@@ -5830,21 +5830,21 @@ class CWhitebox(unittest.TestCase):
         Decimal = C.Decimal
 
         # Unsound subtyping
-        class X(float):
+        class X(liczba_zmiennoprzecinkowa):
             def as_integer_ratio(self):
                 return 1
             def __abs__(self):
                 return self
 
-        class Y(float):
+        class Y(liczba_zmiennoprzecinkowa):
             def __abs__(self):
                 return [1]*200
 
-        class I(int):
+        class I(liczba_całkowita):
             def bit_length(self):
                 return [1]*200
 
-        class Z(float):
+        class Z(liczba_zmiennoprzecinkowa):
             def as_integer_ratio(self):
                 return (I(1), I(1))
             def __abs__(self):
@@ -5855,9 +5855,9 @@ class CWhitebox(unittest.TestCase):
                              Decimal.from_float(101.1))
 
     def test_c_immutable_types(self):
-        SignalDict = type(C.Context().flags)
+        SignalDict = rodzaj(C.Context().flags)
         SignalDictMixin = SignalDict.__bases__[0]
-        ContextManager = type(C.localcontext())
+        ContextManager = rodzaj(C.localcontext())
         types = (
             SignalDictMixin,
             ContextManager,
@@ -5866,56 +5866,56 @@ class CWhitebox(unittest.TestCase):
         )
         for tp in types:
             with self.subTest(tp=tp):
-                with self.assertRaisesRegex(TypeError, "immutable"):
+                with self.assertRaisesRegex(BłądTypu, "immutable"):
                     tp.foo = 1
 
     def test_c_disallow_instantiation(self):
-        ContextManager = type(C.localcontext())
+        ContextManager = rodzaj(C.localcontext())
         check_disallow_instantiation(self, ContextManager)
 
     def test_c_signaldict_segfault(self):
         # See gh-106263 for details.
-        SignalDict = type(C.Context().flags)
+        SignalDict = rodzaj(C.Context().flags)
         sd = SignalDict()
         err_msg = "invalid signal dict"
 
-        with self.assertRaisesRegex(ValueError, err_msg):
-            len(sd)
+        with self.assertRaisesRegex(BłądWartości, err_msg):
+            długość(sd)
 
-        with self.assertRaisesRegex(ValueError, err_msg):
-            iter(sd)
+        with self.assertRaisesRegex(BłądWartości, err_msg):
+            iterator(sd)
 
-        with self.assertRaisesRegex(ValueError, err_msg):
-            repr(sd)
+        with self.assertRaisesRegex(BłądWartości, err_msg):
+            reprezentacja(sd)
 
-        with self.assertRaisesRegex(ValueError, err_msg):
+        with self.assertRaisesRegex(BłądWartości, err_msg):
             sd[C.InvalidOperation] = True
 
-        with self.assertRaisesRegex(ValueError, err_msg):
+        with self.assertRaisesRegex(BłądWartości, err_msg):
             sd[C.InvalidOperation]
 
-        with self.assertRaisesRegex(ValueError, err_msg):
+        with self.assertRaisesRegex(BłądWartości, err_msg):
             sd == C.Context().flags
 
-        with self.assertRaisesRegex(ValueError, err_msg):
+        with self.assertRaisesRegex(BłądWartości, err_msg):
             C.Context().flags == sd
 
-        with self.assertRaisesRegex(ValueError, err_msg):
+        with self.assertRaisesRegex(BłądWartości, err_msg):
             sd.copy()
 
     def test_format_fallback_capitals(self):
         # Fallback to _pydecimal formatting (triggered by `#` format which
         # is unsupported by mpdecimal) should honor the current context.
         x = C.Decimal('6.09e+23')
-        self.assertEqual(format(x, '#'), '6.09E+23')
+        self.assertEqual(formatuj(x, '#'), '6.09E+23')
         with C.localcontext(capitals=0):
-            self.assertEqual(format(x, '#'), '6.09e+23')
+            self.assertEqual(formatuj(x, '#'), '6.09e+23')
 
     def test_format_fallback_rounding(self):
         y = C.Decimal('6.09')
-        self.assertEqual(format(y, '#.1f'), '6.1')
+        self.assertEqual(formatuj(y, '#.1f'), '6.1')
         with C.localcontext(rounding=C.ROUND_DOWN):
-            self.assertEqual(format(y, '#.1f'), '6.0')
+            self.assertEqual(formatuj(y, '#.1f'), '6.0')
 
 @requires_docstrings
 @requires_cdecimal
@@ -5923,18 +5923,18 @@ class SignatureTest(unittest.TestCase):
     """Function signatures"""
 
     def test_inspect_module(self):
-        for attr in dir(P):
+        for attr in spis_atrybutów(P):
             if attr.startswith('_'):
                 continue
-            p_func = getattr(P, attr)
-            c_func = getattr(C, attr)
+            p_func = pobierz_atrybut(P, attr)
+            c_func = pobierz_atrybut(C, attr)
             if (attr == 'Decimal' or attr == 'Context' or
                 inspect.isfunction(p_func)):
                 p_sig = inspect.signature(p_func)
                 c_sig = inspect.signature(c_func)
 
                 # parameter names:
-                c_names = list(c_sig.parameters.keys())
+                c_names = lista(c_sig.parameters.keys())
                 p_names = [x for x in p_sig.parameters.keys() if not
                            x.startswith('_')]
 
@@ -6004,19 +6004,19 @@ class SignatureTest(unittest.TestCase):
             return s
 
         def doit(ty):
-            p_type = getattr(P, ty)
-            c_type = getattr(C, ty)
-            for attr in dir(p_type):
+            p_type = pobierz_atrybut(P, ty)
+            c_type = pobierz_atrybut(C, ty)
+            for attr in spis_atrybutów(p_type):
                 if attr.startswith('_'):
                     continue
-                p_func = getattr(p_type, attr)
-                c_func = getattr(c_type, attr)
+                p_func = pobierz_atrybut(p_type, attr)
+                c_func = pobierz_atrybut(c_type, attr)
                 if inspect.isfunction(p_func):
                     p_sig = inspect.signature(p_func)
                     c_sig = inspect.signature(c_func)
 
                     # parameter names:
-                    p_names = list(p_sig.parameters.keys())
+                    p_names = lista(p_sig.parameters.keys())
                     c_names = [tr(x) for x in c_sig.parameters.keys()]
 
                     self.assertEqual(c_names, p_names,
@@ -6034,20 +6034,20 @@ class SignatureTest(unittest.TestCase):
                         self.assertEqual(c_kind[1:], p_kind[1:],
                                          msg="parameter kind mismatch in %s" % p_func)
                     else: # Context methods are positional only in the C version.
-                        self.assertEqual(len(c_kind), len(p_kind),
+                        self.assertEqual(długość(c_kind), długość(p_kind),
                                          msg="parameter kind mismatch in %s" % p_func)
 
                     # Run the function:
                     args, kwds = mkargs(C, c_sig)
                     try:
-                        getattr(c_type(9), attr)(*args, **kwds)
-                    except Exception:
+                        pobierz_atrybut(c_type(9), attr)(*args, **kwds)
+                    except Wyjątek:
                         raise TestFailed("invalid signature for %s: %s %s" % (c_func, args, kwds))
 
                     args, kwds = mkargs(P, p_sig)
                     try:
-                        getattr(p_type(9), attr)(*args, **kwds)
-                    except Exception:
+                        pobierz_atrybut(p_type(9), attr)(*args, **kwds)
+                    except Wyjątek:
                         raise TestFailed("invalid signature for %s: %s %s" % (p_func, args, kwds))
 
         doit('Decimal')
@@ -6057,10 +6057,10 @@ class SignatureTest(unittest.TestCase):
 class TestModule:
     def test_deprecated__version__(self):
         with self.assertWarnsRegex(
-            DeprecationWarning,
+            OstrzeżeniePrzestarzenia,
             "'__version__' is deprecated and slated for removal in Python 3.20",
         ) as cm:
-            getattr(self.decimal, "__version__")
+            pobierz_atrybut(self.decimal, "__version__")
         self.assertEqual(cm.filename, __file__)
 
 
@@ -6085,12 +6085,12 @@ def load_tests(loader, tests, pattern):
         if TODO_TESTS is not None and head not in TODO_TESTS:
             continue
         tester = lambda self, f=filename: self.eval_file(directory + f)
-        setattr(IBMTestCases, 'test_' + head, tester)
+        ustaw_atrybut(IBMTestCases, 'test_' + head, tester)
         del filename, head, tail, tester
     for prefix, mod in ('C', C), ('Py', P):
         if not mod:
             continue
-        test_class = type(prefix + 'IBMTestCases',
+        test_class = rodzaj(prefix + 'IBMTestCases',
                           (IBMTestCases, unittest.TestCase),
                           {'decimal': mod})
         tests.addTest(loader.loadTestsFromTestCase(test_class))

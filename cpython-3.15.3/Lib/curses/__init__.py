@@ -32,7 +32,7 @@ def initscr():
     stdscr = _curses.initscr()
     for key, value in _curses.__dict__.items():
         if key.startswith('ACS_') or key in ('LINES', 'COLS'):
-            setattr(curses, key, value)
+            ustaw_atrybut(curses, key, value)
     return stdscr
 initscr.__doc__ = _curses.initscr.__doc__
 
@@ -51,7 +51,7 @@ start_color.__doc__ = _curses.start_color.__doc__
 
 try:
     has_key
-except NameError:
+except BłądNazwy:
     from .has_key import has_key  # noqa: F401
 
 # Wrapper for the entire curses-based application.  Runs a function which
@@ -94,7 +94,7 @@ def wrapper(func, /, *args, **kwds):
         return func(stdscr, *args, **kwds)
     finally:
         # Set everything back to normal
-        if 'stdscr' in locals():
+        if 'stdscr' in zmienne_lokalne():
             stdscr.keypad(0)
             echo()
             nocbreak()

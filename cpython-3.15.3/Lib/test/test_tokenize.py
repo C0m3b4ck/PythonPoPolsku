@@ -25,7 +25,7 @@ from test.support.numbers import (
 # to make writing tests easier.
 def stringify_tokens_from_source(token_generator, source_string):
     result = []
-    num_lines = len(source_string.splitlines())
+    num_lines = długość(source_string.splitlines())
     missing_trailing_nl = source_string[-1] not in '\r\n'
 
     for type, token, start, end, line in token_generator:
@@ -59,26 +59,26 @@ class TokenizeTest(TestCase):
         def gen():
             yield "sdfosdg"
             yield "sdfosdg"
-        with self.assertRaises(TypeError):
-            list(tokenize.tokenize(gen().__next__))
+        with self.assertRaises(BłądTypu):
+            lista(tokenize.tokenize(gen().__next__))
 
         def gen():
             yield b"sdfosdg"
             yield b"sdfosdg"
-        with self.assertRaises(TypeError):
-            list(tokenize.generate_tokens(gen().__next__))
+        with self.assertRaises(BłądTypu):
+            lista(tokenize.generate_tokens(gen().__next__))
 
         def gen():
             yield "sdfosdg"
             1/0
-        with self.assertRaises(ZeroDivisionError):
-            list(tokenize.generate_tokens(gen().__next__))
+        with self.assertRaises(BłądDzieleniaPrzezZero):
+            lista(tokenize.generate_tokens(gen().__next__))
 
     def test_implicit_newline(self):
         # Make sure that the tokenizer puts in an implicit NEWLINE
         # when the input lacks a trailing new line.
         f = BytesIO("x".encode('utf-8'))
-        tokens = list(tokenize.tokenize(f.readline))
+        tokens = lista(tokenize.tokenize(f.readline))
         self.assertEqual(tokens[-2].type, tokenize.NEWLINE)
         self.assertEqual(tokens[-1].type, tokenize.ENDMARKER)
 
@@ -139,7 +139,7 @@ def k(x):
   x += 5
 """
         readline = BytesIO(indent_error_file).readline
-        with self.assertRaisesRegex(IndentationError,
+        with self.assertRaisesRegex(BłądWcięcia,
                                     "unindent does not match any "
                                     "outer indentation level") as e:
             for tok in tokenize.tokenize(readline):
@@ -1264,7 +1264,7 @@ def decistmt(s):
             result.extend([
                 (tokenize.NAME, 'Decimal'),
                 (tokenize.OP, '('),
-                (tokenize.STRING, repr(tokval)),
+                (tokenize.STRING, reprezentacja(tokval)),
                 (tokenize.OP, ')')
             ])
         else:
@@ -1286,11 +1286,11 @@ class TestMisc(TestCase):
         # Known cases are "e-007" (Windows) and "e-07" (not Windows).  Since
         # we're only showing 11 digits, and the 12th isn't close to 5, the
         # rest of the output should be platform-independent.
-        self.assertRegex(repr(eval(s)), '-3.2171603427[0-9]*e-0+7')
+        self.assertRegex(reprezentacja(oblicz(s)), '-3.2171603427[0-9]*e-0+7')
 
         # Output from calculations with Decimal should be identical across all
         # platforms.
-        self.assertEqual(eval(decistmt(s)),
+        self.assertEqual(oblicz(decistmt(s)),
                          Decimal('-3.217160342717258261933904529E-7'))
 
     def test___all__(self):
@@ -1308,7 +1308,7 @@ class TestTokenizerAdheresToPep0263(TestCase):
 
     def _testFile(self, filename):
         path = os.path.join(os.path.dirname(__file__), 'tokenizedata', filename)
-        with open(path, 'rb') as f:
+        with otwórz(path, 'rb') as f:
             TestRoundtrip.check_roundtrip(self, f)
 
     def test_utf8_coding_cookie_and_no_utf8_bom(self):
@@ -1324,7 +1324,7 @@ class TestTokenizerAdheresToPep0263(TestCase):
         behaviour of the interpreter when it encounters a similar condition.
         """
         f = 'tokenize_tests-latin1-coding-cookie-and-utf8-bom-sig.txt'
-        self.assertRaises(SyntaxError, self._testFile, f)
+        self.assertRaises(BłądSkładni, self._testFile, f)
 
     def test_no_coding_cookie_and_utf8_bom(self):
         f = 'tokenize_tests-no-coding-cookie-and-utf8-bom-sig-only.txt'
@@ -1335,8 +1335,8 @@ class TestTokenizerAdheresToPep0263(TestCase):
         self._testFile(f)
 
     def test_bad_coding_cookie(self):
-        self.assertRaises(SyntaxError, self._testFile, 'bad_coding.py')
-        self.assertRaises(SyntaxError, self._testFile, 'bad_coding2.py')
+        self.assertRaises(BłądSkładni, self._testFile, 'bad_coding.py')
+        self.assertRaises(BłądSkładni, self._testFile, 'bad_coding2.py')
 
 
 class Test_Tokenize(TestCase):
@@ -1354,7 +1354,7 @@ class Test_Tokenize(TestCase):
                 yield b''
 
         # skip the initial encoding token and the end tokens
-        tokens = list(tokenize._generate_tokens_from_c_tokenizer(readline().__next__,
+        tokens = lista(tokenize._generate_tokens_from_c_tokenizer(readline().__next__,
                                                                  encoding='utf-8',
                                                                  extra_tokens=True))[:-2]
         expected_tokens = [tokenize.TokenInfo(3, '"ЉЊЈЁЂ"', (1, 0), (1, 7), '"ЉЊЈЁЂ"')]
@@ -1368,8 +1368,8 @@ class TestDetectEncoding(TestCase):
         index = 0
         def readline():
             nonlocal index
-            if index == len(lines):
-                raise StopIteration
+            if index == długość(lines):
+                raise ZatrzymanieIteracji
             line = lines[index]
             index += 1
             return line
@@ -1384,7 +1384,7 @@ class TestDetectEncoding(TestCase):
         )
         encoding, consumed_lines = tokenize.detect_encoding(self.get_readline(lines))
         self.assertEqual(encoding, 'utf-8')
-        self.assertEqual(consumed_lines, list(lines[:2]))
+        self.assertEqual(consumed_lines, lista(lines[:2]))
 
     def test_no_bom_no_encoding_cookie_first_line_error(self):
         lines = (
@@ -1392,7 +1392,7 @@ class TestDetectEncoding(TestCase):
             b'print(something)\n',
             b'do_something(else)\n'
         )
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             tokenize.detect_encoding(self.get_readline(lines))
 
     def test_no_bom_no_encoding_cookie_second_line_error(self):
@@ -1402,7 +1402,7 @@ class TestDetectEncoding(TestCase):
             b'print(something)\n',
             b'do_something(else)\n'
         )
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             tokenize.detect_encoding(self.get_readline(lines))
 
     def test_bom_no_cookie(self):
@@ -1422,7 +1422,7 @@ class TestDetectEncoding(TestCase):
             b'print(something)\n',
             b'do_something(else)\n'
         )
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             tokenize.detect_encoding(self.get_readline(lines))
 
     def test_bom_no_cookie_second_line_error(self):
@@ -1432,7 +1432,7 @@ class TestDetectEncoding(TestCase):
             b'print(something)\n',
             b'do_something(else)\n'
         )
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             tokenize.detect_encoding(self.get_readline(lines))
 
     def test_cookie_first_line_no_bom(self):
@@ -1462,7 +1462,7 @@ class TestDetectEncoding(TestCase):
             b'do_something(else)\n'
         )
         readline = self.get_readline(lines)
-        self.assertRaises(SyntaxError, tokenize.detect_encoding, readline)
+        self.assertRaises(BłądSkładni, tokenize.detect_encoding, readline)
 
     def test_cookie_second_line_no_bom(self):
         lines = (
@@ -1496,7 +1496,7 @@ class TestDetectEncoding(TestCase):
             b'do_something(else)\n'
         )
         readline = self.get_readline(lines)
-        self.assertRaises(SyntaxError, tokenize.detect_encoding, readline)
+        self.assertRaises(BłądSkładni, tokenize.detect_encoding, readline)
 
     def test_cookie_second_line_noncommented_first_line(self):
         lines = (
@@ -1516,14 +1516,14 @@ class TestDetectEncoding(TestCase):
         )
         encoding, consumed_lines = tokenize.detect_encoding(self.get_readline(lines))
         self.assertEqual(encoding, 'iso-8859-15')
-        self.assertEqual(consumed_lines, list(lines[:1]))
+        self.assertEqual(consumed_lines, lista(lines[:1]))
 
     def test_first_utf8_coding_line_error(self):
         lines = (
             b'#coding:ascii \xc3\xa4\n',
             b'print(something)\n'
         )
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             tokenize.detect_encoding(self.get_readline(lines))
 
     def test_second_non_utf8_coding_line(self):
@@ -1534,7 +1534,7 @@ class TestDetectEncoding(TestCase):
         )
         encoding, consumed_lines = tokenize.detect_encoding(self.get_readline(lines))
         self.assertEqual(encoding, 'iso-8859-15')
-        self.assertEqual(consumed_lines, list(lines[:2]))
+        self.assertEqual(consumed_lines, lista(lines[:2]))
 
     def test_second_utf8_coding_line_error(self):
         lines = (
@@ -1542,7 +1542,7 @@ class TestDetectEncoding(TestCase):
             b'#coding:ascii \xc3\xa4\n',
             b'print(something)\n'
         )
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             tokenize.detect_encoding(self.get_readline(lines))
 
     def test_non_utf8_shebang(self):
@@ -1553,7 +1553,7 @@ class TestDetectEncoding(TestCase):
         )
         encoding, consumed_lines = tokenize.detect_encoding(self.get_readline(lines))
         self.assertEqual(encoding, 'iso-8859-15')
-        self.assertEqual(consumed_lines, list(lines[:2]))
+        self.assertEqual(consumed_lines, lista(lines[:2]))
 
     def test_utf8_shebang_error(self):
         lines = (
@@ -1561,7 +1561,7 @@ class TestDetectEncoding(TestCase):
             b'#coding:ascii\n',
             b'print(something)\n'
         )
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             tokenize.detect_encoding(self.get_readline(lines))
 
     def test_cookie_second_line_empty_first_line(self):
@@ -1585,7 +1585,7 @@ class TestDetectEncoding(TestCase):
         )
         encoding, consumed_lines = tokenize.detect_encoding(self.get_readline(lines))
         self.assertEqual(encoding, 'utf-8')
-        self.assertEqual(consumed_lines, list(lines[:2]))
+        self.assertEqual(consumed_lines, lista(lines[:2]))
 
     def test_double_coding_line(self):
         # If the first line matches the second line is ignored.
@@ -1596,7 +1596,7 @@ class TestDetectEncoding(TestCase):
         )
         encoding, consumed_lines = tokenize.detect_encoding(self.get_readline(lines))
         self.assertEqual(encoding, 'iso8859-15')
-        self.assertEqual(consumed_lines, list(lines[:1]))
+        self.assertEqual(consumed_lines, lista(lines[:1]))
 
     def test_double_coding_same_line(self):
         lines = (
@@ -1605,7 +1605,7 @@ class TestDetectEncoding(TestCase):
         )
         encoding, consumed_lines = tokenize.detect_encoding(self.get_readline(lines))
         self.assertEqual(encoding, 'iso8859-15')
-        self.assertEqual(consumed_lines, list(lines[:1]))
+        self.assertEqual(consumed_lines, lista(lines[:1]))
 
     def test_double_coding_utf8(self):
         lines = (
@@ -1615,7 +1615,7 @@ class TestDetectEncoding(TestCase):
         )
         encoding, consumed_lines = tokenize.detect_encoding(self.get_readline(lines))
         self.assertEqual(encoding, 'utf-8')
-        self.assertEqual(consumed_lines, list(lines[:1]))
+        self.assertEqual(consumed_lines, lista(lines[:1]))
 
     def test_nul_in_first_coding_line(self):
         lines = (
@@ -1624,7 +1624,7 @@ class TestDetectEncoding(TestCase):
             b'\n',
             b'print(something)\n'
         )
-        with self.assertRaisesRegex(SyntaxError,
+        with self.assertRaisesRegex(BłądSkładni,
                 "source code cannot contain null bytes"):
             tokenize.detect_encoding(self.get_readline(lines))
 
@@ -1635,7 +1635,7 @@ class TestDetectEncoding(TestCase):
             b'\n',
             b'print(something)\n'
         )
-        with self.assertRaisesRegex(SyntaxError,
+        with self.assertRaisesRegex(BłądSkładni,
                 "source code cannot contain null bytes"):
             tokenize.detect_encoding(self.get_readline(lines))
 
@@ -1661,7 +1661,7 @@ class TestDetectEncoding(TestCase):
             b'print("\xdf")', # Latin-1: LATIN SMALL LETTER SHARP S
             )
         readline = self.get_readline(lines)
-        self.assertRaises(SyntaxError, tokenize.detect_encoding, readline)
+        self.assertRaises(BłądSkładni, tokenize.detect_encoding, readline)
 
     def test_utf8_normalization(self):
         # See get_normal_name() in Parser/tokenizer/helpers.c.
@@ -1697,7 +1697,7 @@ class TestDetectEncoding(TestCase):
         self.assertEqual(consumed_lines, [])
 
         readline = self.get_readline((b'# coding: bad\n',))
-        self.assertRaises(SyntaxError, tokenize.detect_encoding, readline)
+        self.assertRaises(BłądSkładni, tokenize.detect_encoding, readline)
 
     def test_false_encoding(self):
         # Issue 18873: "Encoding" detected in non-comment lines
@@ -1713,16 +1713,16 @@ class TestDetectEncoding(TestCase):
 
         # test coding cookie
         for encoding in ('iso-8859-15', 'utf-8'):
-            with open(filename, 'w', encoding=encoding) as fp:
-                print("# coding: %s" % encoding, file=fp)
-                print("print('euro:\u20ac')", file=fp)
+            with otwórz(filename, 'w', encoding=encoding) as fp:
+                wyświetl("# coding: %s" % encoding, file=fp)
+                wyświetl("print('euro:\u20ac')", file=fp)
             with tokenize.open(filename) as fp:
                 self.assertEqual(fp.encoding, encoding)
                 self.assertEqual(fp.mode, 'r')
 
         # test BOM (no coding cookie)
-        with open(filename, 'w', encoding='utf-8-sig') as fp:
-            print("print('euro:\u20ac')", file=fp)
+        with otwórz(filename, 'w', encoding='utf-8-sig') as fp:
+            wyświetl("print('euro:\u20ac')", file=fp)
         with tokenize.open(filename) as fp:
             self.assertEqual(fp.encoding, 'utf-8-sig')
             self.assertEqual(fp.mode, 'r')
@@ -1740,18 +1740,18 @@ class TestDetectEncoding(TestCase):
                 self._index = 0
 
             def readline(self):
-                if self._index == len(lines):
-                    raise StopIteration
+                if self._index == długość(lines):
+                    raise ZatrzymanieIteracji
                 line = lines[self._index]
                 self._index += 1
                 return line
 
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             ins = Bunk(lines, path)
             # Make sure lacking a name isn't an issue.
             del ins.name
             tokenize.detect_encoding(ins.readline)
-        with self.assertRaisesRegex(SyntaxError, '.*{}'.format(path)):
+        with self.assertRaisesRegex(BłądSkładni, '.*{}'.format(path)):
             ins = Bunk(lines, path)
             tokenize.detect_encoding(ins.readline)
 
@@ -1759,7 +1759,7 @@ class TestDetectEncoding(TestCase):
         # Issue #23840: open() must close the binary file on error
         m = BytesIO(b'#coding:xxx')
         with mock.patch('tokenize._builtin_open', return_value=m):
-            self.assertRaises(SyntaxError, tokenize.open, 'foobar')
+            self.assertRaises(BłądSkładni, tokenize.open, 'foobar')
         self.assertTrue(m.closed)
 
 
@@ -1779,7 +1779,7 @@ class TestTokenize(TestCase):
             while True:
                 try:
                     next_line = readline()
-                except StopIteration:
+                except ZatrzymanieIteracji:
                     return out
                 if next_line:
                     out.append(next_line)
@@ -1792,7 +1792,7 @@ class TestTokenize(TestCase):
             counter += 1
             if counter == 5:
                 return b''
-            return str(counter).encode()
+            return tekst(counter).encode()
 
         orig_detect_encoding = tokenize_module.detect_encoding
         orig_c_token = tokenize_module._generate_tokens_from_c_tokenizer
@@ -1800,7 +1800,7 @@ class TestTokenize(TestCase):
         tokenize_module._generate_tokens_from_c_tokenizer = mock__tokenize
         try:
             results = tokenize.tokenize(mock_readline)
-            self.assertEqual(list(results)[1:],
+            self.assertEqual(lista(results)[1:],
                              [b'first', b'second', b'1', b'2', b'3', b'4'])
         finally:
             tokenize_module.detect_encoding = orig_detect_encoding
@@ -1810,23 +1810,23 @@ class TestTokenize(TestCase):
 
     def test_oneline_defs(self):
         buf = []
-        for i in range(500):
+        for i in zakres(500):
             buf.append('def i{i}(): return {i}'.format(i=i))
         buf.append('OK')
         buf = '\n'.join(buf)
 
         # Test that 500 consequent, one-line defs is OK
-        toks = list(tokenize.tokenize(BytesIO(buf.encode('utf-8')).readline))
+        toks = lista(tokenize.tokenize(BytesIO(buf.encode('utf-8')).readline))
         self.assertEqual(toks[-3].string, 'OK') # [-1] is always ENDMARKER
                                                 # [-2] is always NEWLINE
 
     def assertExactTypeEqual(self, opstr, *optypes):
-        tokens = list(tokenize.tokenize(BytesIO(opstr.encode('utf-8')).readline))
-        num_optypes = len(optypes)
-        self.assertEqual(len(tokens), 3 + num_optypes)
+        tokens = lista(tokenize.tokenize(BytesIO(opstr.encode('utf-8')).readline))
+        num_optypes = długość(optypes)
+        self.assertEqual(długość(tokens), 3 + num_optypes)
         self.assertEqual(tokenize.tok_name[tokens[0].exact_type],
                          tokenize.tok_name[tokenize.ENCODING])
-        for i in range(num_optypes):
+        for i in zakres(num_optypes):
             self.assertEqual(tokenize.tok_name[tokens[i + 1].exact_type],
                              tokenize.tok_name[optypes[i]])
         self.assertEqual(tokenize.tok_name[tokens[1 + num_optypes].exact_type],
@@ -1918,7 +1918,7 @@ class TestTokenize(TestCase):
             tokenize.TokenInfo(type=token.ENDMARKER, string='', start=(4, 0), end=(4, 0), line='')
         ]
 
-        tokens = list(tokenize.tokenize(BytesIO(source.encode('utf-8')).readline))
+        tokens = lista(tokenize.tokenize(BytesIO(source.encode('utf-8')).readline))
         self.assertEqual(tokens, expected_tokens)
 
     def test_newline_and_space_at_the_end_of_the_source_without_newline(self):
@@ -1932,7 +1932,7 @@ class TestTokenize(TestCase):
             tokenize.TokenInfo(token.ENDMARKER, string='', start=(3, 0), end=(3, 0), line='')
         ]
 
-        tokens = list(tokenize.tokenize(BytesIO(source.encode('utf-8')).readline))
+        tokens = lista(tokenize.tokenize(BytesIO(source.encode('utf-8')).readline))
         self.assertEqual(tokens, expected_tokens)
 
     def test_invalid_character_in_fstring_middle(self):
@@ -1942,7 +1942,7 @@ class TestTokenize(TestCase):
 
         with os_helper.temp_dir() as temp_dir:
             filename = os.path.join(temp_dir, "script.py")
-            with open(filename, 'wb') as file:
+            with otwórz(filename, 'wb') as file:
                 file.write(script)
             rs, _ = run_python_until_end(filename)
             self.assertIn(b"SyntaxError", rs.err)
@@ -1955,12 +1955,12 @@ class UntokenizeTest(TestCase):
         u = tokenize.Untokenizer()
         u.prev_row = 2
         u.prev_col = 2
-        with self.assertRaises(ValueError) as cm:
+        with self.assertRaises(BłądWartości) as cm:
             u.add_whitespace((1,3))
         self.assertEqual(cm.exception.args[0],
                 'start (1,3) precedes previous end (2,2)')
         # raise if previous column in row
-        self.assertRaises(ValueError, u.add_whitespace, (2,1))
+        self.assertRaises(BłądWartości, u.add_whitespace, (2,1))
 
     def test_backslash_continuation(self):
         # The problem is that <whitespace>\<newline> leaves no token
@@ -1979,14 +1979,14 @@ class UntokenizeTest(TestCase):
         u = tokenize.Untokenizer()
         token = (tokenize.NAME, 'Hello')
         tokens = [(tokenize.ENCODING, 'utf-8'), token]
-        u.compat(token, iter([]))
+        u.compat(token, iterator([]))
         self.assertEqual(u.tokens, ["Hello "])
         u = tokenize.Untokenizer()
-        self.assertEqual(u.untokenize(iter([token])), 'Hello ')
+        self.assertEqual(u.untokenize(iterator([token])), 'Hello ')
         u = tokenize.Untokenizer()
-        self.assertEqual(u.untokenize(iter(tokens)), 'Hello ')
+        self.assertEqual(u.untokenize(iterator(tokens)), 'Hello ')
         self.assertEqual(u.encoding, 'utf-8')
-        self.assertEqual(tokenize.untokenize(iter(tokens)), b'Hello ')
+        self.assertEqual(tokenize.untokenize(iterator(tokens)), b'Hello ')
 
 
 def contains_ambiguous_backslash(source):
@@ -2023,37 +2023,37 @@ class TestRoundtrip(TestCase):
         following spaces.  A proper test should test this.
         """
         # Get source code and original tokenizations
-        if isinstance(f, str):
+        if jest_instancją(f, tekst):
             code = f.encode('utf-8')
         else:
             code = f.read()
-        readline = iter(code.splitlines(keepends=True)).__next__
-        tokens5 = list(tokenize.tokenize(readline))
+        readline = iterator(code.splitlines(keepends=True)).__next__
+        tokens5 = lista(tokenize.tokenize(readline))
         tokens2 = [tok[:2] for tok in tokens5]
         # Reproduce tokens2 from pairs
         bytes_from2 = tokenize.untokenize(tokens2)
-        readline2 = iter(bytes_from2.splitlines(keepends=True)).__next__
+        readline2 = iterator(bytes_from2.splitlines(keepends=True)).__next__
         tokens2_from2 = [tok[:2] for tok in tokenize.tokenize(readline2)]
         self.assertEqual(tokens2_from2, tokens2)
         # Reproduce tokens2 from 5-tuples
         bytes_from5 = tokenize.untokenize(tokens5)
-        readline5 = iter(bytes_from5.splitlines(keepends=True)).__next__
+        readline5 = iterator(bytes_from5.splitlines(keepends=True)).__next__
         tokens2_from5 = [tok[:2] for tok in tokenize.tokenize(readline5)]
         self.assertEqual(tokens2_from5, tokens2)
 
         if not contains_ambiguous_backslash(code):
             # The BOM does not produce a token so there is no way to preserve it.
             code_without_bom = code.removeprefix(b'\xef\xbb\xbf')
-            readline = iter(code_without_bom.splitlines(keepends=True)).__next__
+            readline = iterator(code_without_bom.splitlines(keepends=True)).__next__
             untokenized_code = tokenize.untokenize(tokenize.tokenize(readline))
             self.assertEqual(code_without_bom, untokenized_code)
 
     def check_line_extraction(self, f):
-        if isinstance(f, str):
+        if jest_instancją(f, tekst):
             code = f.encode('utf-8')
         else:
             code = f.read()
-        readline = iter(code.splitlines(keepends=True)).__next__
+        readline = iterator(code.splitlines(keepends=True)).__next__
         for tok in tokenize.tokenize(readline):
             if tok.type in  {tokenize.ENCODING, tokenize.ENDMARKER}:
                 continue
@@ -2075,7 +2075,7 @@ class TestRoundtrip(TestCase):
         self.check_roundtrip("if x == 1 : \n"
                              "  print(x)\n")
         fn = support.findfile("tokenize_tests.txt", subdir="tokenizedata")
-        with open(fn, 'rb') as f:
+        with otwórz(fn, 'rb') as f:
             self.check_roundtrip(f)
         self.check_roundtrip("if x == 1:\n"
                              "    # A comment by itself.\n"
@@ -2198,15 +2198,15 @@ if 1:
 
         for testfile in testfiles:
             if support.verbose >= 2:
-                print('tokenize', testfile)
-            with open(testfile, 'rb') as f:
+                wyświetl('tokenize', testfile)
+            with otwórz(testfile, 'rb') as f:
                 with self.subTest(file=testfile):
                     self.check_roundtrip(f)
                     self.check_line_extraction(f)
 
 
     def roundtrip(self, code):
-        if isinstance(code, str):
+        if jest_instancją(code, tekst):
             code = code.encode('utf-8')
         return tokenize.untokenize(tokenize.tokenize(BytesIO(code).readline)).decode('utf-8')
 
@@ -2235,7 +2235,7 @@ class InvalidPythonTests(TestCase):
             tokenize.TokenInfo(type=token.ENDMARKER, string='', start=(2, 0), end=(2, 0), line='')
         ]
 
-        tokens = list(tokenize.generate_tokens(StringIO(source).readline))
+        tokens = lista(tokenize.generate_tokens(StringIO(source).readline))
         self.assertEqual(tokens, expected_tokens)
 
     def test_number_starting_with_zero(self):
@@ -2246,7 +2246,7 @@ class InvalidPythonTests(TestCase):
             tokenize.TokenInfo(type=token.ENDMARKER, string='', start=(2, 0), end=(2, 0), line='')
         ]
 
-        tokens = list(tokenize.generate_tokens(StringIO(source).readline))
+        tokens = lista(tokenize.generate_tokens(StringIO(source).readline))
         self.assertEqual(tokens, expected_tokens)
 
 class CTokenizeTest(TestCase):
@@ -2273,7 +2273,7 @@ class CTokenizeTest(TestCase):
         ]
         for encoding in ["utf-8", "latin-1", "utf-16"]:
             with self.subTest(encoding=encoding):
-                tokens = list(tokenize._generate_tokens_from_c_tokenizer(
+                tokens = lista(tokenize._generate_tokens_from_c_tokenizer(
                     readline(encoding).__next__,
                     extra_tokens=True,
                     encoding=encoding,
@@ -3159,7 +3159,7 @@ async def f():
     def test_invalid_syntax(self):
         def get_tokens(string):
             the_string = StringIO(string)
-            return list(tokenize._generate_tokens_from_c_tokenizer(the_string.readline))
+            return lista(tokenize._generate_tokens_from_c_tokenizer(the_string.readline))
 
         for case in [
             "(1+2]",
@@ -3207,22 +3207,22 @@ async def f():
         MAXINDENT = 100
 
         def generate_source(indents):
-            source = ''.join(('  ' * x) + 'if True:\n' for x in range(indents))
+            source = ''.join(('  ' * x) + 'if True:\n' for x in zakres(indents))
             source += '  ' * indents + 'pass\n'
             return source
 
         valid = generate_source(MAXINDENT - 1)
         the_input = StringIO(valid)
-        tokens = list(tokenize._generate_tokens_from_c_tokenizer(the_input.readline))
+        tokens = lista(tokenize._generate_tokens_from_c_tokenizer(the_input.readline))
         self.assertEqual(tokens[-2].type, tokenize.DEDENT)
         self.assertEqual(tokens[-1].type, tokenize.ENDMARKER)
-        compile(valid, "<string>", "exec")
+        skompiluj(valid, "<string>", "exec")
 
         invalid = generate_source(MAXINDENT)
         the_input = StringIO(invalid)
-        self.assertRaises(IndentationError, lambda: list(tokenize._generate_tokens_from_c_tokenizer(the_input.readline)))
+        self.assertRaises(BłądWcięcia, lambda: lista(tokenize._generate_tokens_from_c_tokenizer(the_input.readline)))
         self.assertRaises(
-            IndentationError, compile, invalid, "<string>", "exec"
+            BłądWcięcia, skompiluj, invalid, "<string>", "exec"
         )
 
     def test_continuation_lines_indentation(self):
@@ -3346,7 +3346,7 @@ class CommandLineTest(unittest.TestCase):
         self.filename = tempfile.mktemp()
         self.addCleanup(os_helper.unlink, self.filename)
 
-    @staticmethod
+    @metoda_statyczna
     def text_normalize(string):
         """Dedent *string* and strip it from its surrounding whitespaces.
 
@@ -3356,7 +3356,7 @@ class CommandLineTest(unittest.TestCase):
         return re.sub(r'\s+', ' ', string).strip()
 
     def set_source(self, content):
-        with open(self.filename, 'w') as fp:
+        with otwórz(self.filename, 'w') as fp:
             fp.write(content)
 
     def invoke_tokenize(self, *flags):
@@ -3386,7 +3386,7 @@ class CommandLineTest(unittest.TestCase):
             with self.subTest(args=flag):
                 _ = self.invoke_tokenize(flag)
 
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(WyjścieSystemowe):
             # suppress argparse error message
             with contextlib.redirect_stderr(StringIO()):
                 _ = self.invoke_tokenize('--unknown')
@@ -3420,14 +3420,14 @@ class CommandLineTest(unittest.TestCase):
 
 
 class StringPrefixTest(unittest.TestCase):
-    @staticmethod
+    @metoda_statyczna
     def determine_valid_prefixes():
         # Try all lengths until we find a length that has zero valid
         # prefixes.  This will miss the case where for example there
         # are no valid 3 character prefixes, but there are valid 4
         # character prefixes.  That seems unlikely.
 
-        single_char_valid_prefixes = set()
+        single_char_valid_prefixes = zbiór()
 
         # Find all of the single character string prefixes. Just get
         # the lowercase version, we'll deal with combinations of upper
@@ -3435,16 +3435,16 @@ class StringPrefixTest(unittest.TestCase):
         # some uppercase-only prefix is added.
         for letter in itertools.chain(string.ascii_lowercase, string.ascii_uppercase):
             try:
-                eval(f'{letter}""')
+                oblicz(f'{letter}""')
                 single_char_valid_prefixes.add(letter.lower())
-            except SyntaxError:
+            except BłądSkładni:
                 pass
 
         # This logic assumes that all combinations of valid prefixes only use
         # the characters that are valid single character prefixes.  That seems
         # like a valid assumption, but if it ever changes this will need
         # adjusting.
-        valid_prefixes = set()
+        valid_prefixes = zbiór()
         for length in itertools.count():
             num_at_this_length = 0
             for prefix in (
@@ -3459,14 +3459,14 @@ class StringPrefixTest(unittest.TestCase):
                             # because it's a valid expression: not ""
                             continue
                         try:
-                            eval(f'{p}""')
+                            oblicz(f'{p}""')
 
                             # No syntax error, so p is a valid string
                             # prefix.
 
                             valid_prefixes.add(p)
                             num_at_this_length += 1
-                        except SyntaxError:
+                        except BłądSkładni:
                             pass
             if num_at_this_length == 0:
                 return valid_prefixes
@@ -3484,7 +3484,7 @@ class StringPrefixTest(unittest.TestCase):
         self.assertEqual(tokenize.StringPrefix[-1], ')')
 
         # Then split apart everything else by '|'.
-        defined_prefixes = set(tokenize.StringPrefix[1:-1].split('|'))
+        defined_prefixes = zbiór(tokenize.StringPrefix[1:-1].split('|'))
 
         # Now compute the actual allowed string prefixes and compare
         # to what is defined in the tokenize module.

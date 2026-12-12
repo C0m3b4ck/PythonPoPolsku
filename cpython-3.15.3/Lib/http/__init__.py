@@ -24,29 +24,29 @@ class HTTPStatus:
         * RFC 8470: Using Early Data in HTTP
     """
     def __new__(cls, value, phrase, description=''):
-        obj = int.__new__(cls, value)
+        obj = liczba_całkowita.__new__(cls, value)
         obj._value_ = value
         obj.phrase = phrase
         obj.description = description
         return obj
 
-    @property
+    @właściwość
     def is_informational(self):
         return 100 <= self <= 199
 
-    @property
+    @właściwość
     def is_success(self):
         return 200 <= self <= 299
 
-    @property
+    @właściwość
     def is_redirection(self):
         return 300 <= self <= 399
 
-    @property
+    @właściwość
     def is_client_error(self):
         return 400 <= self <= 499
 
-    @property
+    @właściwość
     def is_server_error(self):
         return 500 <= self <= 599
 
@@ -194,7 +194,7 @@ class HTTPMethod:
         * RFC 5789: PATCH Method for HTTP
     """
     def __new__(cls, value, description):
-        obj = str.__new__(cls, value)
+        obj = tekst.__new__(cls, value)
         obj._value_ = value
         obj.description = description
         return obj

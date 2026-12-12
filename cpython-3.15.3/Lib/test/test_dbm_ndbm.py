@@ -31,7 +31,7 @@ class DbmTestCase(unittest.TestCase):
         self.assertEqual(self.d.get(b'a'), b'b')
         self.assertIsNone(self.d.get(b'xxx'))
         self.assertEqual(self.d.get(b'xxx', b'foo'), b'foo')
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             self.d['xxx']
         self.assertEqual(self.d.setdefault(b'xxx', b'foo'), b'foo')
         self.assertEqual(self.d[b'xxx'], b'foo')
@@ -64,18 +64,18 @@ class DbmTestCase(unittest.TestCase):
             db["ndbm context manager"] = "context manager"
 
         with dbm.ndbm.open(self.filename, 'r') as db:
-            self.assertEqual(list(db.keys()), [b"ndbm context manager"])
+            self.assertEqual(lista(db.keys()), [b"ndbm context manager"])
 
         with self.assertRaises(dbm.ndbm.error) as cm:
             db.keys()
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          "DBM object has already been closed")
 
     def test_bytes(self):
         with dbm.ndbm.open(self.filename, 'c') as db:
             db[b'bytes key \xbd'] = b'bytes value \xbd'
         with dbm.ndbm.open(self.filename, 'r') as db:
-            self.assertEqual(list(db.keys()), [b'bytes key \xbd'])
+            self.assertEqual(lista(db.keys()), [b'bytes key \xbd'])
             self.assertTrue(b'bytes key \xbd' in db)
             self.assertEqual(db[b'bytes key \xbd'], b'bytes value \xbd')
 
@@ -83,7 +83,7 @@ class DbmTestCase(unittest.TestCase):
         with dbm.ndbm.open(self.filename, 'c') as db:
             db['Unicode key \U0001f40d'] = 'Unicode value \U0001f40d'
         with dbm.ndbm.open(self.filename, 'r') as db:
-            self.assertEqual(list(db.keys()), ['Unicode key \U0001f40d'.encode()])
+            self.assertEqual(lista(db.keys()), ['Unicode key \U0001f40d'.encode()])
             self.assertTrue('Unicode key \U0001f40d'.encode() in db)
             self.assertTrue('Unicode key \U0001f40d' in db)
             self.assertEqual(db['Unicode key \U0001f40d'.encode()],
@@ -110,10 +110,10 @@ class DbmTestCase(unittest.TestCase):
             self.addCleanup(os_helper.unlink, filename + suffix)
         with dbm.ndbm.open(filename, 'c') as db:
             db[b'key'] = b'value'
-        self.assertTrue(any(os.path.exists(filename + suffix)
+        self.assertTrue(którakolwiek(os.path.exists(filename + suffix)
                             for suffix in ['', '.pag', '.dir', '.db']))
         with dbm.ndbm.open(filename, 'r') as db:
-            self.assertEqual(list(db.keys()), [b'key'])
+            self.assertEqual(lista(db.keys()), [b'key'])
             self.assertTrue(b'key' in db)
             self.assertEqual(db[b'key'], b'value')
 
@@ -121,7 +121,7 @@ class DbmTestCase(unittest.TestCase):
         nonexisting_file = 'nonexisting-file'
         with self.assertRaises(dbm.ndbm.error) as cm:
             dbm.ndbm.open(nonexisting_file)
-        self.assertIn(nonexisting_file, str(cm.exception))
+        self.assertIn(nonexisting_file, tekst(cm.exception))
         self.assertEqual(cm.exception.filename, nonexisting_file)
 
     def test_open_with_pathlib_path(self):
@@ -135,17 +135,17 @@ class DbmTestCase(unittest.TestCase):
 
     def test_bool_empty(self):
         with dbm.ndbm.open(self.filename, 'c') as db:
-            self.assertFalse(bool(db))
+            self.assertFalse(logiczna(db))
 
     def test_bool_not_empty(self):
         with dbm.ndbm.open(self.filename, 'c') as db:
             db['a'] = 'b'
-            self.assertTrue(bool(db))
+            self.assertTrue(logiczna(db))
 
     def test_bool_on_closed_db_raises(self):
         with dbm.ndbm.open(self.filename, 'c') as db:
             db['a'] = 'b'
-        self.assertRaises(dbm.ndbm.error, bool, db)
+        self.assertRaises(dbm.ndbm.error, logiczna, db)
 
     def test_clear(self):
         kvs = [('foo', 'bar'), ('1234', '5678')]
@@ -153,12 +153,12 @@ class DbmTestCase(unittest.TestCase):
             for k, v in kvs:
                 db[k] = v
                 self.assertIn(k, db)
-            self.assertEqual(len(db), len(kvs))
+            self.assertEqual(długość(db), długość(kvs))
 
             db.clear()
             for k, v in kvs:
                 self.assertNotIn(k, db)
-            self.assertEqual(len(db), 0)
+            self.assertEqual(długość(db), 0)
 
 
 if __name__ == '__main__':

@@ -34,69 +34,69 @@ class PullDOMTestCase(unittest.TestCase):
         # Test with a filename:
         handler = pulldom.parse(tstfile)
         self.addCleanup(handler.stream.close)
-        list(handler)
+        lista(handler)
 
         # Test with a file object:
-        with open(tstfile, "rb") as fin:
-            list(pulldom.parse(fin))
+        with otwórz(tstfile, "rb") as fin:
+            lista(pulldom.parse(fin))
 
     def test_parse_semantics(self):
         """Test DOMEventStream parsing semantics."""
 
         items = pulldom.parseString(SMALL_SAMPLE)
-        evt, node = next(items)
+        evt, node = następny(items)
         # Just check the node is a Document:
         self.assertHasAttr(node, "createElement")
         self.assertEqual(pulldom.START_DOCUMENT, evt)
-        evt, node = next(items)
+        evt, node = następny(items)
         self.assertEqual(pulldom.START_ELEMENT, evt)
         self.assertEqual("html", node.tagName)
-        self.assertEqual(2, len(node.attributes))
+        self.assertEqual(2, długość(node.attributes))
         self.assertEqual(node.attributes.getNamedItem("xmlns:xdc").value,
               "http://www.xml.com/books")
-        evt, node = next(items)
+        evt, node = następny(items)
         self.assertEqual(pulldom.CHARACTERS, evt) # Line break
-        evt, node = next(items)
+        evt, node = następny(items)
         # XXX - A comment should be reported here!
         # self.assertEqual(pulldom.COMMENT, evt)
         # Line break after swallowed comment:
         self.assertEqual(pulldom.CHARACTERS, evt)
-        evt, node = next(items)
+        evt, node = następny(items)
         self.assertEqual("title", node.tagName)
         title_node = node
-        evt, node = next(items)
+        evt, node = następny(items)
         self.assertEqual(pulldom.CHARACTERS, evt)
         self.assertEqual("Introduction to XSL", node.data)
-        evt, node = next(items)
+        evt, node = następny(items)
         self.assertEqual(pulldom.END_ELEMENT, evt)
         self.assertEqual("title", node.tagName)
         self.assertTrue(title_node is node)
-        evt, node = next(items)
+        evt, node = następny(items)
         self.assertEqual(pulldom.CHARACTERS, evt)
-        evt, node = next(items)
+        evt, node = następny(items)
         self.assertEqual(pulldom.START_ELEMENT, evt)
         self.assertEqual("hr", node.tagName)
-        evt, node = next(items)
+        evt, node = następny(items)
         self.assertEqual(pulldom.END_ELEMENT, evt)
         self.assertEqual("hr", node.tagName)
-        evt, node = next(items)
+        evt, node = następny(items)
         self.assertEqual(pulldom.CHARACTERS, evt)
-        evt, node = next(items)
+        evt, node = następny(items)
         self.assertEqual(pulldom.START_ELEMENT, evt)
         self.assertEqual("p", node.tagName)
-        evt, node = next(items)
+        evt, node = następny(items)
         self.assertEqual(pulldom.START_ELEMENT, evt)
         self.assertEqual("xdc:author", node.tagName)
-        evt, node = next(items)
+        evt, node = następny(items)
         self.assertEqual(pulldom.CHARACTERS, evt)
-        evt, node = next(items)
+        evt, node = następny(items)
         self.assertEqual(pulldom.END_ELEMENT, evt)
         self.assertEqual("xdc:author", node.tagName)
-        evt, node = next(items)
+        evt, node = następny(items)
         self.assertEqual(pulldom.END_ELEMENT, evt)
-        evt, node = next(items)
+        evt, node = następny(items)
         self.assertEqual(pulldom.CHARACTERS, evt)
-        evt, node = next(items)
+        evt, node = następny(items)
         self.assertEqual(pulldom.END_ELEMENT, evt)
         # XXX No END_DOCUMENT item is ever obtained:
         #evt, node = next(items)
@@ -109,7 +109,7 @@ class PullDOMTestCase(unittest.TestCase):
         for evt, item in items:
             if evt == pulldom.START_ELEMENT and item.tagName == "title":
                 items.expandNode(item)
-                self.assertEqual(1, len(item.childNodes))
+                self.assertEqual(1, długość(item.childNodes))
                 break
         else:
             self.fail("No \"title\" element detected in SMALL_SAMPLE!")
@@ -121,15 +121,15 @@ class PullDOMTestCase(unittest.TestCase):
             "expandNode did not leave DOMEventStream in the correct state.")
         # Attempt to expand a standalone element:
         items.expandNode(node)
-        self.assertEqual(next(items)[0], pulldom.CHARACTERS)
-        evt, node = next(items)
+        self.assertEqual(następny(items)[0], pulldom.CHARACTERS)
+        evt, node = następny(items)
         self.assertEqual(node.tagName, "p")
         items.expandNode(node)
-        next(items) # Skip character data
-        evt, node = next(items)
+        następny(items) # Skip character data
+        evt, node = następny(items)
         self.assertEqual(node.tagName, "html")
-        with self.assertRaises(StopIteration):
-            next(items)
+        with self.assertRaises(ZatrzymanieIteracji):
+            następny(items)
         items.clear()
         self.assertIsNone(items.parser)
         self.assertIsNone(items.stream)
@@ -154,9 +154,9 @@ class PullDOMTestCase(unittest.TestCase):
                 break
         try:
             # Assert that the next node is END_DOCUMENT:
-            evt, node = next(items)
+            evt, node = następny(items)
             self.assertEqual(pulldom.END_DOCUMENT, evt)
-        except StopIteration:
+        except ZatrzymanieIteracji:
             self.fail(
                 "Ran out of events, but should have received END_DOCUMENT")
 
@@ -189,50 +189,50 @@ class ThoroughTestCase(unittest.TestCase):
         """Test some of the hard-to-reach parts of the parser, using a mock
         parser."""
 
-        evt, node = next(pd)
+        evt, node = następny(pd)
         self.assertEqual(pulldom.START_DOCUMENT, evt)
         # Just check the node is a Document:
         self.assertHasAttr(node, "createElement")
 
         if before_root:
-            evt, node = next(pd)
+            evt, node = następny(pd)
             self.assertEqual(pulldom.COMMENT, evt)
             self.assertEqual("a comment", node.data)
-            evt, node = next(pd)
+            evt, node = następny(pd)
             self.assertEqual(pulldom.PROCESSING_INSTRUCTION, evt)
             self.assertEqual("target", node.target)
             self.assertEqual("data", node.data)
 
-        evt, node = next(pd)
+        evt, node = następny(pd)
         self.assertEqual(pulldom.START_ELEMENT, evt)
         self.assertEqual("html", node.tagName)
 
-        evt, node = next(pd)
+        evt, node = następny(pd)
         self.assertEqual(pulldom.COMMENT, evt)
         self.assertEqual("a comment", node.data)
-        evt, node = next(pd)
+        evt, node = następny(pd)
         self.assertEqual(pulldom.PROCESSING_INSTRUCTION, evt)
         self.assertEqual("target", node.target)
         self.assertEqual("data", node.data)
 
-        evt, node = next(pd)
+        evt, node = następny(pd)
         self.assertEqual(pulldom.START_ELEMENT, evt)
         self.assertEqual("p", node.tagName)
 
-        evt, node = next(pd)
+        evt, node = następny(pd)
         self.assertEqual(pulldom.CHARACTERS, evt)
         self.assertEqual("text", node.data)
-        evt, node = next(pd)
+        evt, node = następny(pd)
         self.assertEqual(pulldom.END_ELEMENT, evt)
         self.assertEqual("p", node.tagName)
-        evt, node = next(pd)
+        evt, node = następny(pd)
         self.assertEqual(pulldom.END_ELEMENT, evt)
         self.assertEqual("html", node.tagName)
-        evt, node = next(pd)
+        evt, node = następny(pd)
         self.assertEqual(pulldom.END_DOCUMENT, evt)
 
 
-class SAXExerciser(object):
+class SAXExerciser(obiekt):
     """A fake sax parser that calls some of the harder-to-reach sax methods to
     ensure it emits the correct events"""
 
@@ -302,13 +302,13 @@ class SAX2DOMTestCase(unittest.TestCase):
         """Ensure SAX2DOM can parse from a stream."""
         with io.StringIO(SMALL_SAMPLE) as fin:
             sd = SAX2DOMTestHelper(fin, xml.sax.make_parser(),
-                                   len(SMALL_SAMPLE))
+                                   długość(SMALL_SAMPLE))
             for evt, node in sd:
                 if evt == pulldom.START_ELEMENT and node.tagName == "html":
                     break
             # Because the buffer is the same length as the XML, all the
             # nodes should have been parsed and added:
-            self.assertGreater(len(node.childNodes), 0)
+            self.assertGreater(długość(node.childNodes), 0)
 
     def testSAX2DOM(self):
         """Ensure SAX2DOM expands nodes as expected."""

@@ -11,8 +11,8 @@ from test import support
 
 @dataclasses.dataclass
 class Point:
-    x: int
-    y: int
+    x: liczba_całkowita
+    y: liczba_całkowita
 
 
 class TestCompiler(unittest.TestCase):
@@ -21,13 +21,13 @@ class TestCompiler(unittest.TestCase):
         # Hunting for leaks using -R doesn't catch leaks in the compiler itself,
         # just the code under test. This test ensures that if there are leaks in
         # the pattern compiler, those runs will fail:
-        with open(__file__) as file:
-            compile(file.read(), __file__, "exec")
+        with otwórz(__file__) as file:
+            skompiluj(file.read(), __file__, "exec")
 
 
 class TestInheritance(unittest.TestCase):
 
-    @staticmethod
+    @metoda_statyczna
     def check_sequence_then_mapping(x):
         match x:
             case [*_]:
@@ -35,7 +35,7 @@ class TestInheritance(unittest.TestCase):
             case {}:
                 return "map"
 
-    @staticmethod
+    @metoda_statyczna
     def check_mapping_then_sequence(x):
         match x:
             case {}:
@@ -50,9 +50,9 @@ class TestInheritance(unittest.TestCase):
             pass
         class M2(C, collections.UserDict, collections.abc.Sequence):
             pass
-        class M3(collections.UserDict, C, list):
+        class M3(collections.UserDict, C, lista):
             pass
-        class M4(dict, collections.abc.Sequence, C):
+        class M4(słownik, collections.abc.Sequence, C):
             pass
         self.assertEqual(self.check_sequence_then_mapping(M1()), "map")
         self.assertEqual(self.check_sequence_then_mapping(M2()), "map")
@@ -70,9 +70,9 @@ class TestInheritance(unittest.TestCase):
             pass
         class S2(C, collections.UserList, collections.abc.Mapping):
             pass
-        class S3(list, C, collections.abc.Mapping):
+        class S3(lista, C, collections.abc.Mapping):
             pass
-        class S4(collections.UserList, dict, C):
+        class S4(collections.UserList, słownik, C):
             pass
         self.assertEqual(self.check_sequence_then_mapping(S1()), "seq")
         self.assertEqual(self.check_sequence_then_mapping(S2()), "seq")
@@ -605,16 +605,16 @@ class TestPatma(unittest.TestCase):
         self.assertIs(y, None)
 
     def test_patma_054(self):
-        x = set()
+        x = zbiór()
         y = None
         match x:
             case []:
                 y = 0
-        self.assertEqual(x, set())
+        self.assertEqual(x, zbiór())
         self.assertIs(y, None)
 
     def test_patma_055(self):
-        x = iter([1, 2, 3])
+        x = iterator([1, 2, 3])
         y = None
         match x:
             case []:
@@ -835,7 +835,7 @@ class TestPatma(unittest.TestCase):
         self.assertEqual(y, 4)
 
     def test_patma_077(self):
-        x = bytearray(b"x")
+        x = tablica_bajtów(b"x")
         y = None
         match x:
             case [120]:
@@ -1233,7 +1233,7 @@ class TestPatma(unittest.TestCase):
         self.assertEqual(y, 1)
 
     def test_patma_119(self):
-        x = collections.defaultdict(int)
+        x = collections.defaultdict(liczba_całkowita)
         match x:
             case {0: 0}:
                 y = 0
@@ -1243,7 +1243,7 @@ class TestPatma(unittest.TestCase):
         self.assertEqual(y, 1)
 
     def test_patma_120(self):
-        x = collections.defaultdict(int)
+        x = collections.defaultdict(liczba_całkowita)
         match x:
             case {0: 0}:
                 y = 0
@@ -1337,7 +1337,7 @@ class TestPatma(unittest.TestCase):
         self.assertEqual(y, 0)
 
     def test_patma_133(self):
-        x = collections.defaultdict(int, {0: 1})
+        x = collections.defaultdict(liczba_całkowita, {0: 1})
         match x:
             case {1: 0}:
                 y = 0
@@ -1349,7 +1349,7 @@ class TestPatma(unittest.TestCase):
         self.assertEqual(y, 2)
 
     def test_patma_134(self):
-        x = collections.defaultdict(int, {0: 1})
+        x = collections.defaultdict(liczba_całkowita, {0: 1})
         match x:
             case {1: 0}:
                 y = 0
@@ -1362,7 +1362,7 @@ class TestPatma(unittest.TestCase):
         self.assertEqual(z, {0: 1})
 
     def test_patma_135(self):
-        x = collections.defaultdict(int, {0: 1})
+        x = collections.defaultdict(liczba_całkowita, {0: 1})
         match x:
             case {1: 0}:
                 y = 0
@@ -1415,7 +1415,7 @@ class TestPatma(unittest.TestCase):
     def test_patma_139(self):
         x = False
         match x:
-            case bool(z):
+            case logiczna(z):
                 y = 0
         self.assertIs(x, False)
         self.assertEqual(y, 0)
@@ -1424,25 +1424,25 @@ class TestPatma(unittest.TestCase):
     def test_patma_140(self):
         x = True
         match x:
-            case bool(z):
+            case logiczna(z):
                 y = 0
         self.assertIs(x, True)
         self.assertEqual(y, 0)
         self.assertIs(z, x)
 
     def test_patma_141(self):
-        x = bytearray()
+        x = tablica_bajtów()
         match x:
-            case bytearray(z):
+            case tablica_bajtów(z):
                 y = 0
-        self.assertEqual(x, bytearray())
+        self.assertEqual(x, tablica_bajtów())
         self.assertEqual(y, 0)
         self.assertIs(z, x)
 
     def test_patma_142(self):
         x = b""
         match x:
-            case bytes(z):
+            case bajty(z):
                 y = 0
         self.assertEqual(x, b"")
         self.assertEqual(y, 0)
@@ -1451,7 +1451,7 @@ class TestPatma(unittest.TestCase):
     def test_patma_143(self):
         x = {}
         match x:
-            case dict(z):
+            case słownik(z):
                 y = 0
         self.assertEqual(x, {})
         self.assertEqual(y, 0)
@@ -1460,25 +1460,25 @@ class TestPatma(unittest.TestCase):
     def test_patma_144(self):
         x = 0.0
         match x:
-            case float(z):
+            case liczba_zmiennoprzecinkowa(z):
                 y = 0
         self.assertEqual(x, 0.0)
         self.assertEqual(y, 0)
         self.assertIs(z, x)
 
     def test_patma_145(self):
-        x = frozenset()
+        x = zbiór_stały()
         match x:
-            case frozenset(z):
+            case zbiór_stały(z):
                 y = 0
-        self.assertEqual(x, frozenset())
+        self.assertEqual(x, zbiór_stały())
         self.assertEqual(y, 0)
         self.assertIs(z, x)
 
     def test_patma_146(self):
         x = 0
         match x:
-            case int(z):
+            case liczba_całkowita(z):
                 y = 0
         self.assertEqual(x, 0)
         self.assertEqual(y, 0)
@@ -1487,25 +1487,25 @@ class TestPatma(unittest.TestCase):
     def test_patma_147(self):
         x = []
         match x:
-            case list(z):
+            case lista(z):
                 y = 0
         self.assertEqual(x, [])
         self.assertEqual(y, 0)
         self.assertIs(z, x)
 
     def test_patma_148(self):
-        x = set()
+        x = zbiór()
         match x:
-            case set(z):
+            case zbiór(z):
                 y = 0
-        self.assertEqual(x, set())
+        self.assertEqual(x, zbiór())
         self.assertEqual(y, 0)
         self.assertIs(z, x)
 
     def test_patma_149(self):
         x = ""
         match x:
-            case str(z):
+            case tekst(z):
                 y = 0
         self.assertEqual(x, "")
         self.assertEqual(y, 0)
@@ -1514,7 +1514,7 @@ class TestPatma(unittest.TestCase):
     def test_patma_150(self):
         x = ()
         match x:
-            case tuple(z):
+            case krotka(z):
                 y = 0
         self.assertEqual(x, ())
         self.assertEqual(y, 0)
@@ -1945,64 +1945,64 @@ class TestPatma(unittest.TestCase):
         self.assertEqual(z, 0)
 
     def test_patma_187(self):
-        w = range(10)
+        w = zakres(10)
         match w:
             case [x, y, *rest]:
                 z = 0
-        self.assertEqual(w, range(10))
+        self.assertEqual(w, zakres(10))
         self.assertEqual(x, 0)
         self.assertEqual(y, 1)
         self.assertEqual(z, 0)
-        self.assertEqual(rest, list(range(2, 10)))
+        self.assertEqual(rest, lista(zakres(2, 10)))
 
     def test_patma_188(self):
-        w = range(100)
+        w = zakres(100)
         match w:
             case (x, y, *rest):
                 z = 0
-        self.assertEqual(w, range(100))
+        self.assertEqual(w, zakres(100))
         self.assertEqual(x, 0)
         self.assertEqual(y, 1)
         self.assertEqual(z, 0)
-        self.assertEqual(rest, list(range(2, 100)))
+        self.assertEqual(rest, lista(zakres(2, 100)))
 
     def test_patma_189(self):
-        w = range(1000)
+        w = zakres(1000)
         match w:
             case x, y, *rest:
                 z = 0
-        self.assertEqual(w, range(1000))
+        self.assertEqual(w, zakres(1000))
         self.assertEqual(x, 0)
         self.assertEqual(y, 1)
         self.assertEqual(z, 0)
-        self.assertEqual(rest, list(range(2, 1000)))
+        self.assertEqual(rest, lista(zakres(2, 1000)))
 
     def test_patma_190(self):
-        w = range(1 << 10)
+        w = zakres(1 << 10)
         match w:
             case [x, y, *_]:
                 z = 0
-        self.assertEqual(w, range(1 << 10))
+        self.assertEqual(w, zakres(1 << 10))
         self.assertEqual(x, 0)
         self.assertEqual(y, 1)
         self.assertEqual(z, 0)
 
     def test_patma_191(self):
-        w = range(1 << 20)
+        w = zakres(1 << 20)
         match w:
             case (x, y, *_):
                 z = 0
-        self.assertEqual(w, range(1 << 20))
+        self.assertEqual(w, zakres(1 << 20))
         self.assertEqual(x, 0)
         self.assertEqual(y, 1)
         self.assertEqual(z, 0)
 
     def test_patma_192(self):
-        w = range(1 << 30)
+        w = zakres(1 << 30)
         match w:
             case x, y, *_:
                 z = 0
-        self.assertEqual(w, range(1 << 30))
+        self.assertEqual(w, zakres(1 << 30))
         self.assertEqual(x, 0)
         self.assertEqual(y, 1)
         self.assertEqual(z, 0)
@@ -2089,7 +2089,7 @@ class TestPatma(unittest.TestCase):
         self.assertIs(f(3.0), None)
 
     def test_patma_199(self):
-        class Color(int, enum.Enum):
+        class Color(liczba_całkowita, enum.Enum):
             RED = 0
             GREEN = 1
             BLUE = 2
@@ -2174,7 +2174,7 @@ class TestPatma(unittest.TestCase):
         def f(w):
             match w:
                 case 42:
-                    out = locals()
+                    out = zmienne_lokalne()
                     del out["w"]
                     return out
         self.assertEqual(f(42), {})
@@ -2186,7 +2186,7 @@ class TestPatma(unittest.TestCase):
         def f(w):
             match w:
                 case 42.0:
-                    out = locals()
+                    out = zmienne_lokalne()
                     del out["w"]
                     return out
         self.assertEqual(f(42.0), {})
@@ -2198,7 +2198,7 @@ class TestPatma(unittest.TestCase):
         def f(w):
             match w:
                 case 1 | 2 | 3:
-                    out = locals()
+                    out = zmienne_lokalne()
                     del out["w"]
                     return out
         self.assertEqual(f(1), {})
@@ -2213,7 +2213,7 @@ class TestPatma(unittest.TestCase):
         def f(w):
             match w:
                 case [1, 2] | [3, 4]:
-                    out = locals()
+                    out = zmienne_lokalne()
                     del out["w"]
                     return out
         self.assertEqual(f([1, 2]), {})
@@ -2227,7 +2227,7 @@ class TestPatma(unittest.TestCase):
         def f(w):
             match w:
                 case x:
-                    out = locals()
+                    out = zmienne_lokalne()
                     del out["w"]
                     return out
         self.assertEqual(f(42), {"x": 42})
@@ -2238,7 +2238,7 @@ class TestPatma(unittest.TestCase):
         def f(w):
             match w:
                 case _:
-                    out = locals()
+                    out = zmienne_lokalne()
                     del out["w"]
                     return out
         self.assertEqual(f(42), {})
@@ -2249,7 +2249,7 @@ class TestPatma(unittest.TestCase):
         def f(w):
             match w:
                 case (x, y, z):
-                    out = locals()
+                    out = zmienne_lokalne()
                     del out["w"]
                     return out
         self.assertEqual(f((1, 2, 3)), {"x": 1, "y": 2, "z": 3})
@@ -2259,14 +2259,14 @@ class TestPatma(unittest.TestCase):
         self.assertIs(f("abc"), None)
         self.assertIs(f(b"abc"), None)
         self.assertEqual(f(array.array("b", b"abc")), {'x': 97, 'y': 98, 'z': 99})
-        self.assertEqual(f(memoryview(b"abc")), {"x": 97, "y": 98, "z": 99})
-        self.assertIs(f(bytearray(b"abc")), None)
+        self.assertEqual(f(widok_pamięci(b"abc")), {"x": 97, "y": 98, "z": 99})
+        self.assertIs(f(tablica_bajtów(b"abc")), None)
 
     def test_patma_211(self):
         def f(w):
             match w:
                 case {"x": x, "y": "y", "z": z}:
-                    out = locals()
+                    out = zmienne_lokalne()
                     del out["w"]
                     return out
         self.assertEqual(f({"x": "x", "y": "y", "z": "z"}), {"x": "x", "z": "z"})
@@ -2277,8 +2277,8 @@ class TestPatma(unittest.TestCase):
     def test_patma_212(self):
         def f(w):
             match w:
-                case Point(int(xx), y="hello"):
-                    out = locals()
+                case Point(liczba_całkowita(xx), y="hello"):
+                    out = zmienne_lokalne()
                     del out["w"]
                     return out
         self.assertEqual(f(Point(42, "hello")), {"xx": 42})
@@ -2287,7 +2287,7 @@ class TestPatma(unittest.TestCase):
         def f(w):
             match w:
                 case (p, q) as x:
-                    out = locals()
+                    out = zmienne_lokalne()
                     del out["w"]
                     return out
         self.assertEqual(f((1, 2)), {"p": 1, "q": 2, "x": (1, 2)})
@@ -2299,57 +2299,57 @@ class TestPatma(unittest.TestCase):
         def f():
             match 42:
                 case 42:
-                    return locals()
-        self.assertEqual(set(f()), set())
+                    return zmienne_lokalne()
+        self.assertEqual(zbiór(f()), zbiór())
 
     def test_patma_215(self):
         def f():
             match 1:
                 case 1 | 2 | 3:
-                    return locals()
-        self.assertEqual(set(f()), set())
+                    return zmienne_lokalne()
+        self.assertEqual(zbiór(f()), zbiór())
 
     def test_patma_216(self):
         def f():
             match ...:
                 case _:
-                    return locals()
-        self.assertEqual(set(f()), set())
+                    return zmienne_lokalne()
+        self.assertEqual(zbiór(f()), zbiór())
 
     def test_patma_217(self):
         def f():
             match ...:
                 case abc:
-                    return locals()
-        self.assertEqual(set(f()), {"abc"})
+                    return zmienne_lokalne()
+        self.assertEqual(zbiór(f()), {"abc"})
 
     def test_patma_218(self):
         def f():
             match ..., ...:
                 case a, b:
-                    return locals()
-        self.assertEqual(set(f()), {"a", "b"})
+                    return zmienne_lokalne()
+        self.assertEqual(zbiór(f()), {"a", "b"})
 
     def test_patma_219(self):
         def f():
             match {"k": ..., "l": ...}:
                 case {"k": a, "l": b}:
-                    return locals()
-        self.assertEqual(set(f()), {"a", "b"})
+                    return zmienne_lokalne()
+        self.assertEqual(zbiór(f()), {"a", "b"})
 
     def test_patma_220(self):
         def f():
             match Point(..., ...):
                 case Point(x, y=y):
-                    return locals()
-        self.assertEqual(set(f()), {"x", "y"})
+                    return zmienne_lokalne()
+        self.assertEqual(zbiór(f()), {"x", "y"})
 
     def test_patma_221(self):
         def f():
             match ...:
                 case b as a:
-                    return locals()
-        self.assertEqual(set(f()), {"a", "b"})
+                    return zmienne_lokalne()
+        self.assertEqual(zbiór(f()), {"a", "b"})
 
     def test_patma_222(self):
         def f(x):
@@ -2567,37 +2567,37 @@ class TestPatma(unittest.TestCase):
     def test_patma_241(self):
         x = [[{0: 0}]]
         match x:
-            case list([({-0-0j: int(real=0+0j, imag=0-0j) | (1) as z},)]):
+            case lista([({-0-0j: liczba_całkowita(real=0+0j, imag=0-0j) | (1) as z},)]):
                 y = 0
         self.assertEqual(x, [[{0: 0}]])
         self.assertEqual(y, 0)
         self.assertEqual(z, 0)
 
     def test_patma_242(self):
-        x = range(3)
+        x = zakres(3)
         match x:
             case [y, *_, z]:
                 w = 0
         self.assertEqual(w, 0)
-        self.assertEqual(x, range(3))
+        self.assertEqual(x, zakres(3))
         self.assertEqual(y, 0)
         self.assertEqual(z, 2)
 
     def test_patma_243(self):
-        x = range(3)
+        x = zakres(3)
         match x:
             case [_, *_, y]:
                 z = 0
-        self.assertEqual(x, range(3))
+        self.assertEqual(x, zakres(3))
         self.assertEqual(y, 2)
         self.assertEqual(z, 0)
 
     def test_patma_244(self):
-        x = range(3)
+        x = zakres(3)
         match x:
             case [*_, y]:
                 z = 0
-        self.assertEqual(x, range(3))
+        self.assertEqual(x, zakres(3))
         self.assertEqual(y, 2)
         self.assertEqual(z, 0)
 
@@ -2618,21 +2618,21 @@ class TestPatma(unittest.TestCase):
                       (g, b, a, c, d, -5, e, h, i, f) |
                       (-1, d, f, b, g, e, i, a, h, c)):
                     w = 0
-            out = locals()
+            out = zmienne_lokalne()
             del out["x"]
             return out
         alts = [
-            dict(a=0, b=1, c=2, d=3, e=4, f=5, g=6, h=7, i=8, w=0),
-            dict(h=1, g=2, i=3, a=4, b=5, d=6, e=7, c=8, f=9, w=0),
-            dict(g=0, b=-1, a=-2, c=-3, d=-4, e=-6, h=-7, i=-8, f=-9, w=0),
-            dict(d=-2, f=-3, b=-4, g=-5, e=-6, i=-7, a=-8, h=-9, c=-10, w=0),
-            dict(),
+            słownik(a=0, b=1, c=2, d=3, e=4, f=5, g=6, h=7, i=8, w=0),
+            słownik(h=1, g=2, i=3, a=4, b=5, d=6, e=7, c=8, f=9, w=0),
+            słownik(g=0, b=-1, a=-2, c=-3, d=-4, e=-6, h=-7, i=-8, f=-9, w=0),
+            słownik(d=-2, f=-3, b=-4, g=-5, e=-6, i=-7, a=-8, h=-9, c=-10, w=0),
+            słownik(),
         ]
-        self.assertEqual(f(range(10)), alts[0])
-        self.assertEqual(f(range(1, 11)), alts[1])
-        self.assertEqual(f(range(0, -10, -1)), alts[2])
-        self.assertEqual(f(range(-1, -11, -1)), alts[3])
-        self.assertEqual(f(range(10, 20)), alts[4])
+        self.assertEqual(f(zakres(10)), alts[0])
+        self.assertEqual(f(zakres(1, 11)), alts[1])
+        self.assertEqual(f(zakres(0, -10, -1)), alts[2])
+        self.assertEqual(f(zakres(-1, -11, -1)), alts[3])
+        self.assertEqual(f(zakres(10, 20)), alts[4])
 
     def test_patma_247(self):
         def f(x):
@@ -2642,25 +2642,25 @@ class TestPatma(unittest.TestCase):
                          (g, b, a, c, d, -5, e, h, i, f) |
                          (-1, d, f, b, g, e, i, a, h, c), z]:
                     w = 0
-            out = locals()
+            out = zmienne_lokalne()
             del out["x"]
             return out
         alts = [
-            dict(a=0, b=1, c=2, d=3, e=4, f=5, g=6, h=7, i=8, w=0, y=False, z=True),
-            dict(h=1, g=2, i=3, a=4, b=5, d=6, e=7, c=8, f=9, w=0, y=False, z=True),
-            dict(g=0, b=-1, a=-2, c=-3, d=-4, e=-6, h=-7, i=-8, f=-9, w=0, y=False, z=True),
-            dict(d=-2, f=-3, b=-4, g=-5, e=-6, i=-7, a=-8, h=-9, c=-10, w=0, y=False, z=True),
-            dict(),
+            słownik(a=0, b=1, c=2, d=3, e=4, f=5, g=6, h=7, i=8, w=0, y=False, z=True),
+            słownik(h=1, g=2, i=3, a=4, b=5, d=6, e=7, c=8, f=9, w=0, y=False, z=True),
+            słownik(g=0, b=-1, a=-2, c=-3, d=-4, e=-6, h=-7, i=-8, f=-9, w=0, y=False, z=True),
+            słownik(d=-2, f=-3, b=-4, g=-5, e=-6, i=-7, a=-8, h=-9, c=-10, w=0, y=False, z=True),
+            słownik(),
         ]
-        self.assertEqual(f((False, range(10), True)), alts[0])
-        self.assertEqual(f((False, range(1, 11), True)), alts[1])
-        self.assertEqual(f((False, range(0, -10, -1), True)), alts[2])
-        self.assertEqual(f((False, range(-1, -11, -1), True)), alts[3])
-        self.assertEqual(f((False, range(10, 20), True)), alts[4])
+        self.assertEqual(f((False, zakres(10), True)), alts[0])
+        self.assertEqual(f((False, zakres(1, 11), True)), alts[1])
+        self.assertEqual(f((False, zakres(0, -10, -1), True)), alts[2])
+        self.assertEqual(f((False, zakres(-1, -11, -1), True)), alts[3])
+        self.assertEqual(f((False, zakres(10, 20), True)), alts[4])
 
     def test_patma_248(self):
-        class C(dict):
-            @staticmethod
+        class C(słownik):
+            @metoda_statyczna
             def get(key, default=None):
                 return 'bar'
 
@@ -2682,7 +2682,7 @@ class TestPatma(unittest.TestCase):
                     case C(__attr=y):
                         return y
         c = C()
-        setattr(c, "__attr", "spam")  # setattr is needed because we're in a class scope
+        ustaw_atrybut(c, "__attr", "spam")  # setattr is needed because we're in a class scope
         self.assertEqual(Outer().f(c), "spam")
 
     def test_patma_250(self):
@@ -2845,11 +2845,11 @@ class TestPatma(unittest.TestCase):
         self.assertEqual(y, 1)
 
     def test_patma_frozendict_class_self(self):
-        x = frozendict()
+        x = słownik_stały()
         match x:
-            case frozendict(z):
+            case słownik_stały(z):
                 y = 0
-        self.assertEqual(x, frozendict())
+        self.assertEqual(x, słownik_stały())
         self.assertEqual(y, 0)
         self.assertIs(z, x)
 
@@ -2859,11 +2859,11 @@ class TestPatma(unittest.TestCase):
 
         @runtime_checkable
         class P(Protocol):
-            x: int
-            y: int
+            x: liczba_całkowita
+            y: liczba_całkowita
 
         class A:
-            def __init__(self, x: int, y: int):
+            def __init__(self, x: liczba_całkowita, y: liczba_całkowita):
                 self.x = x
                 self.y = y
 
@@ -2902,7 +2902,7 @@ class TestPatma(unittest.TestCase):
             b: T
 
         class A:
-            def __init__(self, x: int, y: int):
+            def __init__(self, x: liczba_całkowita, y: liczba_całkowita):
                 self.x = x
                 self.y = y
 
@@ -2929,11 +2929,11 @@ class TestPatma(unittest.TestCase):
         @runtime_checkable
         class P(Protocol):
             __match_args__ = ('x', 'y')
-            x: int
-            y: int
+            x: liczba_całkowita
+            y: liczba_całkowita
 
         class A:
-            def __init__(self, x: int, y: int):
+            def __init__(self, x: liczba_całkowita, y: liczba_całkowita):
                 self.x = x
                 self.y = y
 
@@ -3007,9 +3007,9 @@ class TestPatma(unittest.TestCase):
 
 class TestSyntaxErrors(unittest.TestCase):
 
-    def assert_syntax_error(self, code: str):
-        with self.assertRaises(SyntaxError):
-            compile(inspect.cleandoc(code), "<test>", "exec")
+    def assert_syntax_error(self, code: tekst):
+        with self.assertRaises(BłądSkładni):
+            skompiluj(inspect.cleandoc(code), "<test>", "exec")
 
     def test_alternative_patterns_bind_different_names_0(self):
         self.assert_syntax_error("""
@@ -3381,7 +3381,7 @@ class TestTypeErrors(unittest.TestCase):
             __match_args__ = ()
         x = Class()
         y = z = None
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             match x:
                 case Class(y):
                     z = 0
@@ -3389,13 +3389,13 @@ class TestTypeErrors(unittest.TestCase):
         self.assertIs(z, None)
 
     def test_accepts_positional_subpatterns_1(self):
-        x = range(10)
+        x = zakres(10)
         y = None
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             match x:
-                case range(10):
+                case zakres(10):
                     y = 0
-        self.assertEqual(x, range(10))
+        self.assertEqual(x, zakres(10))
         self.assertIs(y, None)
 
     def test_got_multiple_subpatterns_for_attribute_0(self):
@@ -3404,7 +3404,7 @@ class TestTypeErrors(unittest.TestCase):
             a = None
         x = Class()
         w = y = z = None
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             match x:
                 case Class(y, z):
                     w = 0
@@ -3418,7 +3418,7 @@ class TestTypeErrors(unittest.TestCase):
             a = None
         x = Class()
         w = y = z = None
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             match x:
                 case Class(y, a=z):
                     w = 0
@@ -3431,7 +3431,7 @@ class TestTypeErrors(unittest.TestCase):
             __match_args__ = (None,)
         x = Class()
         y = z = None
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             match x:
                 case Class(y):
                     z = 0
@@ -3443,7 +3443,7 @@ class TestTypeErrors(unittest.TestCase):
             __match_args__ = None
         x = Class()
         y = z = None
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             match x:
                 case Class(y):
                     z = 0
@@ -3455,7 +3455,7 @@ class TestTypeErrors(unittest.TestCase):
             __match_args__ = "XYZ"
         x = Class()
         y = z = None
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             match x:
                 case Class(y):
                     z = 0
@@ -3469,7 +3469,7 @@ class TestTypeErrors(unittest.TestCase):
             eggs = 1
         x = Class()
         w = y = z = None
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             match x:
                 case Class(y, z):
                     w = 0
@@ -3479,9 +3479,9 @@ class TestTypeErrors(unittest.TestCase):
 
     def test_class_pattern_not_type(self):
         w = None
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             match 1:
-                case max(0, 1):
+                case maksimum(0, 1):
                     w = 0
         self.assertIsNone(w)
 
@@ -3493,7 +3493,7 @@ class TestTypeErrors(unittest.TestCase):
             'with @runtime_checkable protocols'
         )
         w = None
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             match 1:
                 case P():
                     w = 0
@@ -3502,13 +3502,13 @@ class TestTypeErrors(unittest.TestCase):
     def test_positional_patterns_with_regular_protocol(self):
         from typing import Protocol
         class P(Protocol):
-            x: int  # no `__match_args__`
-            y: int
+            x: liczba_całkowita  # no `__match_args__`
+            y: liczba_całkowita
         class A:
             x = 1
             y = 2
         w = None
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             match A():
                 case P(x, y):
                     w = 0
@@ -3522,7 +3522,7 @@ class TestValueErrors(unittest.TestCase):
             KEY = "a"
         x = {"a": 0, "b": 1}
         w = y = z = None
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             match x:
                 case {Keys.KEY: y, "a": z}:
                     w = 0
@@ -3551,7 +3551,7 @@ class TestSourceLocations(unittest.TestCase):
 
 class TestTracing(unittest.TestCase):
 
-    @staticmethod
+    @metoda_statyczna
     def _trace(func, *args, **kwargs):
         actual_linenos = []
 
@@ -3663,7 +3663,7 @@ class TestTracing(unittest.TestCase):
                         case {}:
                             pass
                 """.format(pattern))
-                compile(code, "<string>", "exec")
+                skompiluj(code, "<string>", "exec")
 
 
 if __name__ == "__main__":
@@ -3689,9 +3689,9 @@ if __name__ == "__main__":
 
         def run_perf(self, count):
             tests = []
-            for attr in vars(TestPatma):
+            for attr in zmienne(TestPatma):
                 if attr.startswith("test_"):
-                    tests.append(getattr(self, attr))
+                    tests.append(pobierz_atrybut(self, attr))
             tests *= count
             start = pyperf.perf_counter()
             for test in tests:

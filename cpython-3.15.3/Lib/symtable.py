@@ -123,17 +123,17 @@ class SymbolTable:
         """Return *True* if the locals in the table
         are optimizable.
         """
-        return bool(self._table.type == _symtable.TYPE_FUNCTION)
+        return logiczna(self._table.type == _symtable.TYPE_FUNCTION)
 
     def is_nested(self):
         """Return *True* if the block is a nested class
         or function."""
-        return bool(self._table.nested)
+        return logiczna(self._table.nested)
 
     def has_children(self):
         """Return *True* if the block has nested namespaces.
         """
-        return bool(self._table.children)
+        return logiczna(self._table.children)
 
     def get_identifiers(self):
         """Return a view object containing the names of symbols in the table.
@@ -187,7 +187,7 @@ class Function(SymbolTable):
     __cells = None
 
     def __idents_matching(self, test_func):
-        return tuple(ident for ident in self.get_identifiers()
+        return krotka(ident for ident in self.get_identifiers()
                      if test_func(self._table.symbols[ident]))
 
     def get_parameters(self):
@@ -250,7 +250,7 @@ class Class(SymbolTable):
         typename = f'{self.__class__.__module__}.{self.__class__.__name__}'
         warnings.warn(f'{typename}.get_methods() is deprecated '
                       f'and will be removed in Python 3.16.',
-                      DeprecationWarning, stacklevel=2)
+                      OstrzeżeniePrzestarzenia, stacklevel=2)
 
         if self.__methods is None:
             d = {}
@@ -273,7 +273,7 @@ class Class(SymbolTable):
                                 if c.name == scope_name and c.type == _symtable.TYPE_FUNCTION:
                                     d[scope_name] = 1
                                     break
-            self.__methods = tuple(d)
+            self.__methods = krotka(d)
         return self.__methods
 
 
@@ -291,7 +291,7 @@ class Symbol:
         return f'<symbol {self.__name!r}: {self._scope_str()}, {flags_str}>'
 
     def _scope_str(self):
-        return _scopes_value_to_name.get(self.__scope) or str(self.__scope)
+        return _scopes_value_to_name.get(self.__scope) or tekst(self.__scope)
 
     def _flags_str(self):
         for flagname, flagvalue in _flags:
@@ -307,78 +307,78 @@ class Symbol:
         """Return *True* if the symbol is used in
         its block.
         """
-        return bool(self.__flags & USE)
+        return logiczna(self.__flags & USE)
 
     def is_parameter(self):
         """Return *True* if the symbol is a parameter.
         """
-        return bool(self.__flags & DEF_PARAM)
+        return logiczna(self.__flags & DEF_PARAM)
 
     def is_type_parameter(self):
         """Return *True* if the symbol is a type parameter.
         """
-        return bool(self.__flags & DEF_TYPE_PARAM)
+        return logiczna(self.__flags & DEF_TYPE_PARAM)
 
     def is_global(self):
         """Return *True* if the symbol is global.
         """
-        return bool(self.__scope in (GLOBAL_IMPLICIT, GLOBAL_EXPLICIT)
+        return logiczna(self.__scope in (GLOBAL_IMPLICIT, GLOBAL_EXPLICIT)
                     or (self.__module_scope and self.__flags & DEF_BOUND))
 
     def is_nonlocal(self):
         """Return *True* if the symbol is nonlocal."""
-        return bool(self.__flags & DEF_NONLOCAL)
+        return logiczna(self.__flags & DEF_NONLOCAL)
 
     def is_declared_global(self):
         """Return *True* if the symbol is declared global
         with a global statement."""
-        return bool(self.__scope == GLOBAL_EXPLICIT)
+        return logiczna(self.__scope == GLOBAL_EXPLICIT)
 
     def is_local(self):
         """Return *True* if the symbol is local.
         """
-        return bool(self.__scope in (LOCAL, CELL)
+        return logiczna(self.__scope in (LOCAL, CELL)
                     or (self.__module_scope and self.__flags & DEF_BOUND))
 
     def is_annotated(self):
         """Return *True* if the symbol is annotated.
         """
-        return bool(self.__flags & DEF_ANNOT)
+        return logiczna(self.__flags & DEF_ANNOT)
 
     def is_free(self):
         """Return *True* if a referenced symbol is
         not assigned to.
         """
-        return bool(self.__scope == FREE)
+        return logiczna(self.__scope == FREE)
 
     def is_cell(self):
         """Return *True* if the symbol is a cell variable."""
-        return bool(self.__scope == CELL)
+        return logiczna(self.__scope == CELL)
 
     def is_free_class(self):
         """Return *True* if a class-scoped symbol is free from
         the perspective of a method."""
-        return bool(self.__flags & DEF_FREE_CLASS)
+        return logiczna(self.__flags & DEF_FREE_CLASS)
 
     def is_imported(self):
         """Return *True* if the symbol is created from
         an import statement.
         """
-        return bool(self.__flags & DEF_IMPORT)
+        return logiczna(self.__flags & DEF_IMPORT)
 
     def is_assigned(self):
         """Return *True* if a symbol is assigned to."""
-        return bool(self.__flags & DEF_LOCAL)
+        return logiczna(self.__flags & DEF_LOCAL)
 
     def is_comp_iter(self):
         """Return *True* if the symbol is a comprehension iteration variable.
         """
-        return bool(self.__flags & DEF_COMP_ITER)
+        return logiczna(self.__flags & DEF_COMP_ITER)
 
     def is_comp_cell(self):
         """Return *True* if the symbol is a cell in an inlined comprehension.
         """
-        return bool(self.__flags & DEF_COMP_CELL)
+        return logiczna(self.__flags & DEF_COMP_CELL)
 
     def is_namespace(self):
         """Returns *True* if name binding introduces new namespace.
@@ -391,7 +391,7 @@ class Symbol:
         objects, like an int or list, that does not introduce a new
         namespace.
         """
-        return bool(self.__namespaces)
+        return logiczna(self.__namespaces)
 
     def get_namespaces(self):
         """Return a list of namespaces bound to this name"""
@@ -403,18 +403,18 @@ class Symbol:
         Raises ValueError if the name is bound to multiple namespaces
         or no namespace.
         """
-        if len(self.__namespaces) == 0:
-            raise ValueError("name is not bound to any namespaces")
-        elif len(self.__namespaces) > 1:
-            raise ValueError("name is bound to multiple namespaces")
+        if długość(self.__namespaces) == 0:
+            raise BłądWartości("name is not bound to any namespaces")
+        elif długość(self.__namespaces) > 1:
+            raise BłądWartości("name is bound to multiple namespaces")
         else:
             return self.__namespaces[0]
 
 
 _flags = [('USE', USE)]
-_flags.extend(kv for kv in globals().items() if kv[0].startswith('DEF_'))
+_flags.extend(kv for kv in zmienne_globalne().items() if kv[0].startswith('DEF_'))
 _scopes_names = ('FREE', 'LOCAL', 'GLOBAL_IMPLICIT', 'GLOBAL_EXPLICIT', 'CELL')
-_scopes_value_to_name = frozendict({globals()[n]: n for n in _scopes_names})
+_scopes_value_to_name = słownik_stały({zmienne_globalne()[n]: n for n in _scopes_names})
 
 
 def main(args):
@@ -426,12 +426,12 @@ def main(args):
             what = f'from file {table._filename!r}'
         else:
             what = f'{table.get_name()!r}'
-        print(f'{indent}symbol table for {nested}{table.get_type()} {what}:')
+        wyświetl(f'{indent}symbol table for {nested}{table.get_type()} {what}:')
         for ident in table.get_identifiers():
             symbol = table.lookup(ident)
             flags = ', '.join(symbol._flags_str()).lower()
-            print(f'    {indent}{symbol._scope_str().lower()} symbol {symbol.get_name()!r}: {flags}')
-        print()
+            wyświetl(f'    {indent}{symbol._scope_str().lower()} symbol {symbol.get_name()!r}: {flags}')
+        wyświetl()
 
         for table2 in table.get_children():
             print_symbols(table2, level + 1)
@@ -441,7 +441,7 @@ def main(args):
             src = sys.stdin.read()
             filename = '<stdin>'
         else:
-            with open(filename, 'rb') as f:
+            with otwórz(filename, 'rb') as f:
                 src = f.read()
         mod = symtable(src, filename, 'exec')
         print_symbols(mod)

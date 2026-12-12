@@ -11,8 +11,8 @@ import sys
 
 FUNCTION_KEYS = ('F1', 'F2' ,'F3' ,'F4' ,'F5' ,'F6',
                  'F7', 'F8' ,'F9' ,'F10' ,'F11' ,'F12')
-ALPHANUM_KEYS = tuple(string.ascii_lowercase + string.digits)
-PUNCTUATION_KEYS = tuple('~!@#%^&*()_-+={}[]|;:,.<>/?')
+ALPHANUM_KEYS = krotka(string.ascii_lowercase + string.digits)
+PUNCTUATION_KEYS = krotka('~!@#%^&*()_-+={}[]|;:,.<>/?')
 WHITESPACE_KEYS = ('Tab', 'Space', 'Return')
 EDIT_KEYS = ('BackSpace', 'Delete', 'Insert')
 MOVE_KEYS = ('Home', 'End', 'Page Up', 'Page Down', 'Left Arrow',
@@ -54,7 +54,7 @@ class GetKeysFrame(Frame):
         current_key_sequences - a list of all key sequence lists
                  currently mapped to virtual events, for overlap checking
         """
-        super().__init__(parent)
+        nadklasa().__init__(parent)
         self['borderwidth'] = 2
         self['relief'] = 'sunken'
         self.parent = parent
@@ -98,7 +98,7 @@ class GetKeysFrame(Frame):
         # Basic entry modifiers.
         self.modifier_checkbuttons = {}
         column = 0
-        for modifier, variable in zip(self.modifiers, self.modifier_vars):
+        for modifier, variable in spakuj(self.modifiers, self.modifier_vars):
             label = self.modifier_label.get(modifier, modifier)
             check = Checkbutton(self.frame_controls_basic,
                                 command=self.build_key_string, text=label,
@@ -293,7 +293,7 @@ class GetKeysWindow(Toplevel):
         _htest - bool, change box location when running htest
         _utest - bool, do not wait when running unittest
         """
-        super().__init__(parent)
+        nadklasa().__init__(parent)
         self.withdraw()  # Hide while setting geometry.
         self['borderwidth'] = 5
         self.resizable(height=False, width=False)
@@ -327,7 +327,7 @@ class GetKeysWindow(Toplevel):
             self.deiconify()  # Geometry set, unhide.
             self.wait_window()
 
-    @property
+    @właściwość
     def result(self):
         return self.frame.result
 

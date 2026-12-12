@@ -206,7 +206,7 @@ import dis
 
 try:
     import ctypes
-except ImportError:
+except BłądImportu:
     ctypes = None
 from test.support import (cpython_only,
                           check_impl_detail, requires_debug_ranges,
@@ -217,7 +217,7 @@ from test.support.bytecode_helper import instructions_with_positions
 from opcode import opmap, opname
 try:
     import _testinternalcapi
-except ModuleNotFoundError:
+except NieZnalezionoModułu:
     _testinternalcapi = None
 import test._code_definitions as defs
 
@@ -227,7 +227,7 @@ COPY_FREE_VARS = opmap['COPY_FREE_VARS']
 def consts(t):
     """Yield a doctest-safe sequence of object reprs."""
     for elt in t:
-        r = repr(elt)
+        r = reprezentacja(elt)
         if r.startswith("<code object"):
             yield "<code object %s>" % elt.co_name
         else:
@@ -238,13 +238,13 @@ def dump(co):
     for attr in ["name", "argcount", "posonlyargcount",
                  "kwonlyargcount", "names", "varnames",
                  "cellvars", "freevars", "nlocals", "flags"]:
-        print("%s: %s" % (attr, getattr(co, "co_" + attr)))
-    print("consts:", tuple(consts(co.co_consts)))
+        wyświetl("%s: %s" % (attr, pobierz_atrybut(co, "co_" + attr)))
+    wyświetl("consts:", krotka(consts(co.co_consts)))
 
 # Needed for test_closure_injection below
 # Defined at global scope to avoid implicitly closing over __class__
 def external_getitem(self, i):
-    return f"Foreign getitem: {super().__getitem__(i)}"
+    return f"Foreign getitem: {nadklasa().__getitem__(i)}"
 
 
 class CodeTest(unittest.TestCase):
@@ -257,8 +257,8 @@ class CodeTest(unittest.TestCase):
         self.assertEqual(co.co_name, "funcname")
         self.assertEqual(co.co_firstlineno, 15)
         #Empty code object should raise, but not crash the VM
-        with self.assertRaises(Exception):
-            exec(co)
+        with self.assertRaises(Wyjątek):
+            wykonaj(co)
 
     @cpython_only
     def test_closure_injection(self):
@@ -270,16 +270,16 @@ class CodeTest(unittest.TestCase):
 
         def new_code(c):
             '''A new code object with a __class__ cell added to freevars'''
-            return c.replace(co_freevars=c.co_freevars + ('__class__',), co_code=bytes([COPY_FREE_VARS, 1])+c.co_code)
+            return c.replace(co_freevars=c.co_freevars + ('__class__',), co_code=bajty([COPY_FREE_VARS, 1])+c.co_code)
 
         def add_foreign_method(cls, name, f):
             code = new_code(f.__code__)
             assert not f.__closure__
             closure = create_closure(cls)
             defaults = f.__defaults__
-            setattr(cls, name, FunctionType(code, globals(), name, defaults, closure))
+            ustaw_atrybut(cls, name, FunctionType(code, zmienne_globalne(), name, defaults, closure))
 
-        class List(list):
+        class List(lista):
             pass
 
         add_foreign_method(List, "__getitem__", external_getitem)
@@ -296,7 +296,7 @@ class CodeTest(unittest.TestCase):
     def test_constructor(self):
         def func(): pass
         co = func.__code__
-        CodeType = type(co)
+        CodeType = rodzaj(co)
 
         # test code constructor
         CodeType(co.co_argcount,
@@ -358,9 +358,9 @@ class CodeTest(unittest.TestCase):
         ):
             with self.subTest(attr=attr, value=value):
                 new_code = code.replace(**{attr: value})
-                self.assertEqual(getattr(new_code, attr), value)
+                self.assertEqual(pobierz_atrybut(new_code, attr), value)
                 new_code = copy.replace(code, **{attr: value})
-                self.assertEqual(getattr(new_code, attr), value)
+                self.assertEqual(pobierz_atrybut(new_code, attr), value)
 
         new_code = code.replace(co_varnames=code2.co_varnames,
                                 co_nlocals=code2.co_nlocals)
@@ -379,9 +379,9 @@ class CodeTest(unittest.TestCase):
         assert co.co_nlocals > 0;
 
         # First we try the constructor.
-        CodeType = type(co)
+        CodeType = rodzaj(co)
         for diff in (-1, 1):
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 CodeType(co.co_argcount,
                          co.co_posonlyargcount,
                          co.co_kwonlyargcount,
@@ -403,9 +403,9 @@ class CodeTest(unittest.TestCase):
                          co.co_cellvars,
                          )
         # Then we try the replace method.
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             co.replace(co_nlocals=co.co_nlocals - 1)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             co.replace(co_nlocals=co.co_nlocals + 1)
 
     def test_shrinking_localsplus(self):
@@ -421,7 +421,7 @@ class CodeTest(unittest.TestCase):
         def func():
             pass
         new_code = code = func.__code__.replace(co_linetable=b'')
-        self.assertEqual(list(new_code.co_lines()), [])
+        self.assertEqual(lista(new_code.co_lines()), [])
 
     @unittest.skipIf(_testinternalcapi is None, '_testinternalcapi is missing')
     def test_returns_only_none(self):
@@ -490,7 +490,7 @@ class CodeTest(unittest.TestCase):
             co_code=b'\x7f' + foo.__code__.co_code[1:])
 
         msg = "unknown opcode 127"
-        with self.assertRaisesRegex(SystemError, msg):
+        with self.assertRaisesRegex(BłądSystemowy, msg):
             foo()
 
     @requires_debug_ranges()
@@ -498,7 +498,7 @@ class CodeTest(unittest.TestCase):
         import dis
 
         namespace = {}
-        exec(textwrap.dedent("""\
+        wykonaj(textwrap.dedent("""\
         try:
             1/0
         except Exception as e:
@@ -521,7 +521,7 @@ class CodeTest(unittest.TestCase):
             # we don't support it.
             self.assertIn(positions.count(None), [0, 3, 4])
 
-            if not any(positions):
+            if not którakolwiek(positions):
                 artificial_instructions.append(instr)
 
         self.assertEqual(
@@ -607,10 +607,10 @@ class CodeTest(unittest.TestCase):
         c1 = (lambda: 1).__code__
         c2 = (lambda: 1).__code__
         self.assertNotEqual(c1, c2)
-        self.assertNotEqual(hash(c1), hash(c2))
+        self.assertNotEqual(skrót(c1), skrót(c2))
         c3 = c1.replace(co_firstlineno=17)
         self.assertNotEqual(c1, c3)
-        self.assertNotEqual(hash(c1), hash(c3))
+        self.assertNotEqual(skrót(c1), skrót(c3))
 
     def test_code_hash_uses_order(self):
         # Swapping posonlyargcount and kwonlyargcount should change the hash.
@@ -620,14 +620,14 @@ class CodeTest(unittest.TestCase):
         self.assertEqual(c.co_kwonlyargcount, 2)
         swapped = c.replace(co_posonlyargcount=2, co_kwonlyargcount=0)
         self.assertNotEqual(c, swapped)
-        self.assertNotEqual(hash(c), hash(swapped))
+        self.assertNotEqual(skrót(c), skrót(swapped))
 
     def test_code_hash_uses_bytecode(self):
         c = (lambda x, y: x + y).__code__
         d = (lambda x, y: x * y).__code__
         c1 = c.replace(co_code=d.co_code)
         self.assertNotEqual(c, c1)
-        self.assertNotEqual(hash(c), hash(c1))
+        self.assertNotEqual(skrót(c), skrót(c1))
 
     @cpython_only
     def test_code_equal_with_instrumentation(self):
@@ -639,12 +639,12 @@ class CodeTest(unittest.TestCase):
         have the same argument.
 
         """
-        code1 = compile("x is x", "example.py", "eval")
-        code2 = compile("x in x", "example.py", "eval")
+        code1 = skompiluj("x is x", "example.py", "eval")
+        code2 = skompiluj("x in x", "example.py", "eval")
         sys._getframe().f_trace_opcodes = True
         sys.settrace(lambda *args: None)
-        exec(code1, {'x': []})
-        exec(code2, {'x': []})
+        wykonaj(code1, {'x': []})
+        wykonaj(code2, {'x': []})
         self.assertNotEqual(code1, code2)
         sys.settrace(None)
 
@@ -836,7 +836,7 @@ class CodeTest(unittest.TestCase):
                 'a': CO_FAST_FREE,
             },
         }
-        assert len(funcs) == len(defs.FUNCTIONS)
+        assert długość(funcs) == długość(defs.FUNCTIONS)
         for func in defs.FUNCTIONS:
             with self.subTest(func):
                 expected = funcs[func]
@@ -862,7 +862,7 @@ class CodeTest(unittest.TestCase):
                            ):
             nargvars = posonly + posorkw + kwonly + varargs + varkwargs
             nlocals = nargvars + purelocals + othercells
-            if isinstance(globalvars, int):
+            if jest_instancją(globalvars, liczba_całkowita):
                 globalvars = {
                     'total': globalvars,
                     'numglobal': 0,
@@ -871,19 +871,19 @@ class CodeTest(unittest.TestCase):
                 }
             else:
                 g_numunknown = 0
-                if isinstance(globalvars, dict):
+                if jest_instancją(globalvars, słownik):
                     numglobal = globalvars['numglobal']
                     numbuiltin = globalvars['numbuiltin']
                     size = 2
                     if 'numunknown' in globalvars:
                         g_numunknown = globalvars['numunknown']
                         size += 1
-                    assert len(globalvars) == size, globalvars
+                    assert długość(globalvars) == size, globalvars
                 else:
-                    assert not isinstance(globalvars, str), repr(globalvars)
+                    assert not jest_instancją(globalvars, tekst), reprezentacja(globalvars)
                     try:
                         numglobal, numbuiltin = globalvars
-                    except ValueError:
+                    except BłądWartości:
                         numglobal, numbuiltin, g_numunknown = globalvars
                 globalvars = {
                     'total': numglobal + numbuiltin + g_numunknown,
@@ -1079,7 +1079,7 @@ class CodeTest(unittest.TestCase):
                 freevars=4,
             ),
         }
-        assert len(funcs) == len(defs.FUNCTIONS), (len(funcs), len(defs.FUNCTIONS))
+        assert długość(funcs) == długość(defs.FUNCTIONS), (długość(funcs), długość(defs.FUNCTIONS))
         for func in defs.FUNCTIONS:
             with self.subTest(func):
                 expected = funcs[func]
@@ -1148,25 +1148,25 @@ class CodeTest(unittest.TestCase):
         for func in defs.FUNCTIONS:
             if func not in defs.STATELESS_CODE:
                 with self.subTest((func, '(code)')):
-                    with self.assertRaises(Exception):
+                    with self.assertRaises(Wyjątek):
                         _testinternalcapi.verify_stateless_code(func.__code__)
 
             if func not in STATELESS_FUNCTIONS:
                 with self.subTest((func, '(func)')):
-                    with self.assertRaises(Exception):
+                    with self.assertRaises(Wyjątek):
                         _testinternalcapi.verify_stateless_code(func)
 
     def test_code_richcompare_raise_exception(self):
-        class BadStr(str):
+        class BadStr(tekst):
             def __eq__(self, _):
-                raise RuntimeError("Poison!")
+                raise BłądWykonania("Poison!")
 
-            __hash__ = str.__hash__
+            __hash__ = tekst.__hash__
 
-        c1 = compile("pass", "test", "exec")
+        c1 = skompiluj("pass", "test", "exec")
         c2 = c1.replace(co_name=BadStr("poison"))
-        c3 = compile("pass", "poison", "exec")
-        with self.assertRaises(RuntimeError):
+        c3 = skompiluj("pass", "poison", "exec")
+        with self.assertRaises(BłądWykonania):
             c2 == c3
 
 def isinterned(s):
@@ -1191,21 +1191,21 @@ class CodeConstsTest(unittest.TestCase):
 
     @cpython_only
     def test_interned_string(self):
-        co = compile('res = "str_value"', '?', 'exec')
+        co = skompiluj('res = "str_value"', '?', 'exec')
         v = self.find_const(co.co_consts, 'str_value')
         self.assertIsInterned(v)
 
     @cpython_only
     def test_interned_string_in_tuple(self):
-        co = compile('res = ("str_value",)', '?', 'exec')
+        co = skompiluj('res = ("str_value",)', '?', 'exec')
         v = self.find_const(co.co_consts, ('str_value',))
         self.assertIsInterned(v[0])
 
     @cpython_only
     def test_interned_string_in_frozenset(self):
-        co = compile('res = a in {"str_value"}', '?', 'exec')
-        v = self.find_const(co.co_consts, frozenset(('str_value',)))
-        self.assertIsInterned(tuple(v)[0])
+        co = skompiluj('res = a in {"str_value"}', '?', 'exec')
+        v = self.find_const(co.co_consts, zbiór_stały(('str_value',)))
+        self.assertIsInterned(krotka(v)[0])
 
     @cpython_only
     def test_interned_string_default(self):
@@ -1216,7 +1216,7 @@ class CodeConstsTest(unittest.TestCase):
     @cpython_only
     @unittest.skipIf(Py_GIL_DISABLED, "free-threaded build interns all string constants")
     def test_interned_string_with_null(self):
-        co = compile(r'res = "str\0value!"', '?', 'exec')
+        co = skompiluj(r'res = "str\0value!"', '?', 'exec')
         v = self.find_const(co.co_consts, 'str\0value!')
         self.assertIsNotInterned(v)
 
@@ -1226,12 +1226,12 @@ class CodeConstsTest(unittest.TestCase):
         # compile separately to avoid compile time de-duping
 
         globals = {}
-        exec(textwrap.dedent("""
+        wykonaj(textwrap.dedent("""
             def func1():
                 return (0.0, (1, 2, "hello"))
         """), globals)
 
-        exec(textwrap.dedent("""
+        wykonaj(textwrap.dedent("""
             def func2():
                 return (0.0, (1, 2, "hello"))
         """), globals)
@@ -1245,15 +1245,15 @@ class CodeConstsTest(unittest.TestCase):
         # interpreter.
         class Unhashable:
             def __hash__(self):
-                raise TypeError("unhashable type")
+                raise BłądTypu("unhashable type")
 
-        class MyInt(int):
+        class MyInt(liczba_całkowita):
             pass
 
-        class MyComplex(complex):
+        class MyComplex(liczba_zespolona):
             pass
 
-        code = compile("a = 1", "<string>", "exec")
+        code = skompiluj("a = 1", "<string>", "exec")
         code = code.replace(co_consts=(1, Unhashable(), MyInt(1), MyInt(1),
                                        MyComplex(1j)))
         self.assertIsInstance(code.co_consts[1], Unhashable)
@@ -1267,7 +1267,7 @@ class CodeWeakRefTest(unittest.TestCase):
         # Create a code object in a clean environment so that we know we have
         # the only reference to it left.
         namespace = {}
-        exec("def f(): pass", globals(), namespace)
+        wykonaj("def f(): pass", zmienne_globalne(), namespace)
         f = namespace["f"]
         del namespace
 
@@ -1280,15 +1280,15 @@ class CodeWeakRefTest(unittest.TestCase):
         # deref it.  Then delete it, and check that the callback gets called and
         # the reference dies.
         coderef = weakref.ref(f.__code__, callback)
-        self.assertTrue(bool(coderef()))
+        self.assertTrue(logiczna(coderef()))
         del f
         gc_collect()  # For PyPy or other GCs.
-        self.assertFalse(bool(coderef()))
+        self.assertFalse(logiczna(coderef()))
         self.assertTrue(self.called)
 
 # Python implementation of location table parsing algorithm
 def read(it):
-    return next(it)
+    return następny(it)
 
 def read_varint(it):
     b = read(it)
@@ -1309,11 +1309,11 @@ def read_signed_varint(it):
 
 def parse_location_table(code):
     line = code.co_firstlineno
-    it = iter(code.co_linetable)
+    it = iterator(code.co_linetable)
     while True:
         try:
             first_byte = read(it)
-        except StopIteration:
+        except ZatrzymanieIteracji:
             return
         code = (first_byte >> 3) & 15
         length = (first_byte & 7) + 1
@@ -1352,10 +1352,10 @@ def parse_location_table(code):
 
 def positions_from_location_table(code):
     for _, length, line, end_line, col, end_col in parse_location_table(code):
-        for _ in range(length):
+        for _ in zakres(length):
             yield (line, end_line, col, end_col)
 
-def dedup(lst, prev=object()):
+def dedup(lst, prev=obiekt()):
     for item in lst:
         if item != prev:
             yield item
@@ -1401,17 +1401,17 @@ def bug93662():
             """
             """
     ).strip()
-    raise ValueError()
+    raise BłądWartości()
 
 
 class CodeLocationTest(unittest.TestCase):
 
     def check_positions(self, func):
-        pos1 = list(func.__code__.co_positions())
-        pos2 = list(positions_from_location_table(func.__code__))
-        for l1, l2 in zip(pos1, pos2):
+        pos1 = lista(func.__code__.co_positions())
+        pos2 = lista(positions_from_location_table(func.__code__))
+        for l1, l2 in spakuj(pos1, pos2):
             self.assertEqual(l1, l2)
-        self.assertEqual(len(pos1), len(pos2))
+        self.assertEqual(długość(pos1), długość(pos2))
 
     def test_positions(self):
         self.check_positions(parse_location_table)
@@ -1421,11 +1421,11 @@ class CodeLocationTest(unittest.TestCase):
     def check_lines(self, func):
         co = func.__code__
         lines1 = [line for _, _, line in co.co_lines()]
-        self.assertEqual(lines1, list(dedup(lines1)))
-        lines2 = list(lines_from_postions(positions_from_location_table(co)))
-        for l1, l2 in zip(lines1, lines2):
+        self.assertEqual(lines1, lista(dedup(lines1)))
+        lines2 = lista(lines_from_postions(positions_from_location_table(co)))
+        for l1, l2 in spakuj(lines1, lines2):
             self.assertEqual(l1, l2)
-        self.assertEqual(len(lines1), len(lines2))
+        self.assertEqual(długość(lines1), długość(lines2))
 
     def test_lines(self):
         self.check_lines(parse_location_table)
@@ -1443,7 +1443,7 @@ class CodeLocationTest(unittest.TestCase):
         f.__code__ = f.__code__.replace(
             co_stacksize=1,
             co_firstlineno=42,
-            co_code=bytes(
+            co_code=bajty(
                 [
                     dis.opmap["RESUME"], 0,
                     dis.opmap["CACHE"], 0,
@@ -1451,7 +1451,7 @@ class CodeLocationTest(unittest.TestCase):
                     dis.opmap["RAISE_VARARGS"], 1,
                 ]
             ),
-            co_linetable=bytes(
+            co_linetable=bajty(
                 [
                     (1 << 7)
                     | (PY_CODE_LOCATION_INFO_NO_COLUMNS << 3)
@@ -1460,9 +1460,9 @@ class CodeLocationTest(unittest.TestCase):
                 ]
             ),
         )
-        self.assertRaises(AssertionError, f)
+        self.assertRaises(BłądWarunku, f)
         self.assertEqual(
-            list(f.__code__.co_positions()),
+            lista(f.__code__.co_positions()),
             4 * [(42, 42, None, None)],
         )
 
@@ -1578,19 +1578,19 @@ if check_impl_detail(cpython=True) and ctypes is not None:
             # Defining a function causes the containing function to have a
             # reference to the code object.  We need the code objects to go
             # away, so we eval a lambda.
-            return eval('lambda:42')
+            return oblicz('lambda:42')
 
         def test_get_non_code(self):
             f = self.get_func()
 
-            self.assertRaises(SystemError, SetExtra, 42, FREE_INDEX,
+            self.assertRaises(BłądSystemowy, SetExtra, 42, FREE_INDEX,
                               ctypes.c_voidp(100))
-            self.assertRaises(SystemError, GetExtra, 42, FREE_INDEX,
+            self.assertRaises(BłądSystemowy, GetExtra, 42, FREE_INDEX,
                               ctypes.c_voidp(100))
 
         def test_bad_index(self):
             f = self.get_func()
-            self.assertRaises(SystemError, SetExtra, f.__code__,
+            self.assertRaises(BłądSystemowy, SetExtra, f.__code__,
                               FREE_INDEX+100, ctypes.c_voidp(100))
             self.assertEqual(GetExtra(f.__code__, FREE_INDEX+100,
                               ctypes.c_voidp(100)), 0)
@@ -1628,7 +1628,7 @@ if check_impl_detail(cpython=True) and ctypes is not None:
             f = self.get_func()
             class ThreadTest(threading.Thread):
                 def __init__(self, f, test):
-                    super().__init__()
+                    nadklasa().__init__()
                     self.f = f
                     self.test = test
                 def run(self):

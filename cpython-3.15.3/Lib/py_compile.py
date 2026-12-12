@@ -15,7 +15,7 @@ import traceback
 __all__ = ["compile", "main", "PyCompileError", "PycInvalidationMode"]
 
 
-class PyCompileError(Exception):
+class PyCompileError(Wyjątek):
     """Exception raised when an error occurs while attempting to
     compile the file.
 
@@ -45,14 +45,14 @@ class PyCompileError(Exception):
 
     def __init__(self, exc_type, exc_value, file, msg=''):
         exc_type_name = exc_type.__name__
-        if exc_type is SyntaxError:
+        if exc_type is BłądSkładni:
             tbtext = ''.join(traceback.format_exception_only(
                 exc_type, exc_value))
             errmsg = tbtext.replace('File "<string>"', 'File "%s"' % file)
         else:
             errmsg = "Sorry: %s: %s" % (exc_type_name,exc_value)
 
-        Exception.__init__(self,msg or errmsg,exc_type_name,exc_value,file)
+        Wyjątek.__init__(self,msg or errmsg,exc_type_name,exc_value,file)
 
         self.exc_type_name = exc_type_name
         self.exc_value = exc_value
@@ -133,17 +133,17 @@ def compile(file, cfile=None, dfile=None, doraise=False, optimize=-1,
     if os.path.islink(cfile):
         msg = ('{} is a symlink and will be changed into a regular file if '
                'import writes a byte-compiled file to it')
-        raise FileExistsError(msg.format(cfile))
+        raise PlikIstnieje(msg.format(cfile))
     elif os.path.exists(cfile) and not os.path.isfile(cfile):
         msg = ('{} is a non-regular file and will be changed into a regular '
                'one if import writes a byte-compiled file to it')
-        raise FileExistsError(msg.format(cfile))
+        raise PlikIstnieje(msg.format(cfile))
     loader = importlib.machinery.SourceFileLoader('<py_compile>', file)
     source_bytes = loader.get_data(file)
     try:
         code = loader.source_to_code(source_bytes, dfile or file,
                                      _optimize=optimize)
-    except Exception as err:
+    except Wyjątek as err:
         py_exc = PyCompileError(err.__class__, err, dfile or file)
         if quiet < 2:
             if doraise:
@@ -155,7 +155,7 @@ def compile(file, cfile=None, dfile=None, doraise=False, optimize=-1,
         dirname = os.path.dirname(cfile)
         if dirname:
             os.makedirs(dirname)
-    except FileExistsError:
+    except PlikIstnieje:
         pass
     if invalidation_mode == PycInvalidationMode.TIMESTAMP:
         source_stats = loader.path_stats(file)
@@ -203,11 +203,11 @@ def main():
                 parser.exit(1)
             else:
                 parser.exit(1, error.msg)
-        except OSError as error:
+        except BłądSystemuOperacyjnego as error:
             if args.quiet:
                 parser.exit(1)
             else:
-                parser.exit(1, str(error))
+                parser.exit(1, tekst(error))
 
 
 if __name__ == "__main__":

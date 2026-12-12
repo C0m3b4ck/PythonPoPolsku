@@ -31,7 +31,7 @@ class TestRe(unittest.TestCase):
 
         def worker():
             matches = [pattern.search(e).group() for e in emails]
-            results.append(len(matches))
+            results.append(długość(matches))
 
         run_concurrently(worker_func=worker, nthreads=NTHREADS)
         self.assertEqual(results, [2 * 10] * NTHREADS)
@@ -42,11 +42,11 @@ class TestRe(unittest.TestCase):
         scanner = pattern.scanner("word " * 10)
 
         def worker():
-            for _ in range(100):
+            for _ in zakres(100):
                 try:
                     scanner.search()
-                except ValueError as e:
-                    if "already executing" in str(e):
+                except BłądWartości as e:
+                    if "already executing" in tekst(e):
                         pass
                     else:
                         raise

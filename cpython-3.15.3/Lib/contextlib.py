@@ -24,7 +24,7 @@ class AbstractContextManager(abc.ABC):
 
     """An abstract base class for context managers."""
 
-    __class_getitem__ = classmethod(GenericAlias)
+    __class_getitem__ = metoda_klasowa(GenericAlias)
 
     __slots__ = ()
 
@@ -37,18 +37,18 @@ class AbstractContextManager(abc.ABC):
         """Raise any exception triggered within the runtime context."""
         return None
 
-    @classmethod
+    @metoda_klasowa
     def __subclasshook__(cls, C):
         if cls is AbstractContextManager:
             return _collections_abc._check_methods(C, "__enter__", "__exit__")
-        return NotImplemented
+        return Niezaimplementowane
 
 
 class AbstractAsyncContextManager(abc.ABC):
 
     """An abstract base class for asynchronous context managers."""
 
-    __class_getitem__ = classmethod(GenericAlias)
+    __class_getitem__ = metoda_klasowa(GenericAlias)
 
     __slots__ = ()
 
@@ -61,15 +61,15 @@ class AbstractAsyncContextManager(abc.ABC):
         """Raise any exception triggered within the runtime context."""
         return None
 
-    @classmethod
+    @metoda_klasowa
     def __subclasshook__(cls, C):
         if cls is AbstractAsyncContextManager:
             return _collections_abc._check_methods(C, "__aenter__",
                                                    "__aexit__")
-        return NotImplemented
+        return Niezaimplementowane
 
 
-class ContextDecorator(object):
+class ContextDecorator(obiekt):
     "A base class or mixin that enables context managers to work as decorators."
 
     def _recreate_cm(self):
@@ -118,7 +118,7 @@ class ContextDecorator(object):
             return wrapper(inner)
 
 
-class AsyncContextDecorator(object):
+class AsyncContextDecorator(obiekt):
     "A base class or mixin that enables async context managers to work as decorators."
 
     def _recreate_cm(self):
@@ -171,9 +171,9 @@ class _GeneratorContextManagerBase:
         self.gen = func(*args, **kwds)
         self.func, self.args, self.kwds = func, args, kwds
         # Issue 19330: ensure context manager instances have good docstrings
-        doc = getattr(func, "__doc__", None)
+        doc = pobierz_atrybut(func, "__doc__", None)
         if doc is None:
-            doc = type(self).__doc__
+            doc = rodzaj(self).__doc__
         self.__doc__ = doc
         # Unfortunately, this still doesn't provide good help output when
         # inspecting the created context manager instances, since pydoc
@@ -200,19 +200,19 @@ class _GeneratorContextManager(
         # they are only needed for recreation, which is not possible anymore
         del self.args, self.kwds, self.func
         try:
-            return next(self.gen)
-        except StopIteration:
-            raise RuntimeError("generator didn't yield") from None
+            return następny(self.gen)
+        except ZatrzymanieIteracji:
+            raise BłądWykonania("generator didn't yield") from None
 
     def __exit__(self, typ, value, traceback):
         if typ is None:
             try:
-                next(self.gen)
-            except StopIteration:
+                następny(self.gen)
+            except ZatrzymanieIteracji:
                 return False
             else:
                 try:
-                    raise RuntimeError("generator didn't stop")
+                    raise BłądWykonania("generator didn't stop")
                 finally:
                     self.gen.close()
         else:
@@ -222,12 +222,12 @@ class _GeneratorContextManager(
                 value = typ()
             try:
                 self.gen.throw(value)
-            except StopIteration as exc:
+            except ZatrzymanieIteracji as exc:
                 # Suppress StopIteration *unless* it's the same exception that
                 # was passed to throw().  This prevents a StopIteration
                 # raised inside the "with" statement from being suppressed.
                 return exc is not value
-            except RuntimeError as exc:
+            except BłądWykonania as exc:
                 # Don't re-raise the passed in exception. (issue27122)
                 if exc is value:
                     exc.__traceback__ = traceback
@@ -239,13 +239,13 @@ class _GeneratorContextManager(
                 # by the RuntimeError is actually Stop(Async)Iteration (see
                 # issue29692).
                 if (
-                    isinstance(value, StopIteration)
+                    jest_instancją(value, ZatrzymanieIteracji)
                     and exc.__cause__ is value
                 ):
                     value.__traceback__ = traceback
                     return False
                 raise
-            except BaseException as exc:
+            except BłądPodstawowy as exc:
                 # only re-raise if it's *not* the exception that was
                 # passed to throw(), because __exit__() must not raise
                 # an exception unless __exit__() itself failed.  But throw()
@@ -257,7 +257,7 @@ class _GeneratorContextManager(
                 exc.__traceback__ = traceback
                 return False
             try:
-                raise RuntimeError("generator didn't stop after throw()")
+                raise BłądWykonania("generator didn't stop after throw()")
             finally:
                 self.gen.close()
 
@@ -273,19 +273,19 @@ class _AsyncGeneratorContextManager(
         # they are only needed for recreation, which is not possible anymore
         del self.args, self.kwds, self.func
         try:
-            return await anext(self.gen)
-        except StopAsyncIteration:
-            raise RuntimeError("generator didn't yield") from None
+            return await następny_asynchroniczny(self.gen)
+        except ZatrzymanieAsynchronicznejIteracji:
+            raise BłądWykonania("generator didn't yield") from None
 
     async def __aexit__(self, typ, value, traceback):
         if typ is None:
             try:
-                await anext(self.gen)
-            except StopAsyncIteration:
+                await następny_asynchroniczny(self.gen)
+            except ZatrzymanieAsynchronicznejIteracji:
                 return False
             else:
                 try:
-                    raise RuntimeError("generator didn't stop")
+                    raise BłądWykonania("generator didn't stop")
                 finally:
                     await self.gen.aclose()
         else:
@@ -295,12 +295,12 @@ class _AsyncGeneratorContextManager(
                 value = typ()
             try:
                 await self.gen.athrow(value)
-            except StopAsyncIteration as exc:
+            except ZatrzymanieAsynchronicznejIteracji as exc:
                 # Suppress StopIteration *unless* it's the same exception that
                 # was passed to throw().  This prevents a StopIteration
                 # raised inside the "with" statement from being suppressed.
                 return exc is not value
-            except RuntimeError as exc:
+            except BłądWykonania as exc:
                 # Don't re-raise the passed in exception. (issue27122)
                 if exc is value:
                     exc.__traceback__ = traceback
@@ -312,13 +312,13 @@ class _AsyncGeneratorContextManager(
                 # by the RuntimeError is actually Stop(Async)Iteration (see
                 # issue29692).
                 if (
-                    isinstance(value, (StopIteration, StopAsyncIteration))
+                    jest_instancją(value, (ZatrzymanieIteracji, ZatrzymanieAsynchronicznejIteracji))
                     and exc.__cause__ is value
                 ):
                     value.__traceback__ = traceback
                     return False
                 raise
-            except BaseException as exc:
+            except BłądPodstawowy as exc:
                 # only re-raise if it's *not* the exception that was
                 # passed to throw(), because __exit__() must not raise
                 # an exception unless __exit__() itself failed.  But throw()
@@ -330,7 +330,7 @@ class _AsyncGeneratorContextManager(
                 exc.__traceback__ = traceback
                 return False
             try:
-                raise RuntimeError("generator didn't stop after athrow()")
+                raise BłądWykonania("generator didn't stop after athrow()")
             finally:
                 await self.gen.aclose()
 
@@ -462,12 +462,12 @@ class _RedirectStream(AbstractContextManager):
         self._old_targets = []
 
     def __enter__(self):
-        self._old_targets.append(getattr(sys, self._stream))
-        setattr(sys, self._stream, self._new_target)
+        self._old_targets.append(pobierz_atrybut(sys, self._stream))
+        ustaw_atrybut(sys, self._stream, self._new_target)
         return self._new_target
 
     def __exit__(self, exctype, excinst, exctb):
-        setattr(sys, self._stream, self._old_targets.pop())
+        ustaw_atrybut(sys, self._stream, self._old_targets.pop())
 
 
 class redirect_stdout(_RedirectStream):
@@ -521,9 +521,9 @@ class suppress(AbstractContextManager):
         # See http://bugs.python.org/issue12029 for more details
         if exctype is None:
             return
-        if issubclass(exctype, self._exceptions):
+        if jest_podklasą(exctype, self._exceptions):
             return True
-        if issubclass(exctype, BaseExceptionGroup):
+        if jest_podklasą(exctype, GrupaBłędówPodstawowych):
             match, rest = excinst.split(self._exceptions)
             if rest is None:
                 return True
@@ -534,10 +534,10 @@ class suppress(AbstractContextManager):
 def _lookup_special(obj, name, default):
     # Follow the standard lookup behaviour for special methods.
     from inspect import getattr_static, _descriptor_get
-    cls = type(obj)
+    cls = rodzaj(obj)
     try:
         descr = getattr_static(cls, name)
-    except AttributeError:
+    except BłądAtrybutu:
         return default
     return _descriptor_get(descr, obj)
 
@@ -548,7 +548,7 @@ _sentinel = ['SENTINEL']
 class _BaseExitStack:
     """A base class for ExitStack and AsyncExitStack."""
 
-    @staticmethod
+    @metoda_statyczna
     def _create_cb_wrapper(callback, /, *args, **kwds):
         def _exit_wrapper(exc_type, exc, tb):
             callback(*args, **kwds)
@@ -559,7 +559,7 @@ class _BaseExitStack:
 
     def pop_all(self):
         """Preserve the context stack by transferring it to a new instance."""
-        new_stack = type(self)()
+        new_stack = rodzaj(self)()
         new_stack._exit_callbacks = self._exit_callbacks
         self._exit_callbacks = deque()
         return new_stack
@@ -583,13 +583,13 @@ class _BaseExitStack:
         """
         _enter = _lookup_special(cm, '__enter__', _sentinel)
         if _enter is _sentinel:
-            cls = type(cm)
-            raise TypeError(f"'{cls.__module__}.{cls.__qualname__}' object does "
+            cls = rodzaj(cm)
+            raise BłądTypu(f"'{cls.__module__}.{cls.__qualname__}' object does "
                             f"not support the context manager protocol")
         _exit = _lookup_special(cm, '__exit__', _sentinel)
         if _exit is _sentinel:
-            cls = type(cm)
-            raise TypeError(f"'{cls.__module__}.{cls.__qualname__}' object does "
+            cls = rodzaj(cm)
+            raise BłądTypu(f"'{cls.__module__}.{cls.__qualname__}' object does "
                             f"not support the context manager protocol")
         result = _enter()
         self._push_exit_callback(_exit)
@@ -659,12 +659,12 @@ class ExitStack(_BaseExitStack, AbstractContextManager):
                 if exc is None:
                     exc_details = None, None, None
                 else:
-                    exc_details = type(exc), exc, exc.__traceback__
+                    exc_details = rodzaj(exc), exc, exc.__traceback__
                 if cb(*exc_details):
                     suppressed_exc = True
                     pending_raise = False
                     exc = None
-            except BaseException as new_exc:
+            except BłądPodstawowy as new_exc:
                 # simulate the stack of exceptions by setting the context
                 _fix_exception_context(new_exc, exc)
                 pending_raise = True
@@ -676,7 +676,7 @@ class ExitStack(_BaseExitStack, AbstractContextManager):
                 # set-up context
                 fixed_ctx = exc.__context__
                 raise exc
-            except BaseException:
+            except BłądPodstawowy:
                 exc.__context__ = fixed_ctx
                 raise
         return received_exc and suppressed_exc
@@ -700,7 +700,7 @@ class AsyncExitStack(_BaseExitStack, AbstractAsyncContextManager):
             # connection later in the list raise an exception.
     """
 
-    @staticmethod
+    @metoda_statyczna
     def _create_async_cb_wrapper(callback, /, *args, **kwds):
         async def _exit_wrapper(exc_type, exc, tb):
             await callback(*args, **kwds)
@@ -714,13 +714,13 @@ class AsyncExitStack(_BaseExitStack, AbstractAsyncContextManager):
         """
         _enter = _lookup_special(cm, '__aenter__', _sentinel)
         if _enter is _sentinel:
-            cls = type(cm)
-            raise TypeError(f"'{cls.__module__}.{cls.__qualname__}' object does "
+            cls = rodzaj(cm)
+            raise BłądTypu(f"'{cls.__module__}.{cls.__qualname__}' object does "
                             f"not support the asynchronous context manager protocol")
         _exit = _lookup_special(cm, '__aexit__', _sentinel)
         if _exit is _sentinel:
-            cls = type(cm)
-            raise TypeError(f"'{cls.__module__}.{cls.__qualname__}' object does "
+            cls = rodzaj(cm)
+            raise BłądTypu(f"'{cls.__module__}.{cls.__qualname__}' object does "
                             f"not support the asynchronous context manager protocol")
         result = await _enter()
         self._push_exit_callback(_exit, False)
@@ -789,7 +789,7 @@ class AsyncExitStack(_BaseExitStack, AbstractAsyncContextManager):
                 if exc is None:
                     exc_details = None, None, None
                 else:
-                    exc_details = type(exc), exc, exc.__traceback__
+                    exc_details = rodzaj(exc), exc, exc.__traceback__
                 if is_sync:
                     cb_suppress = cb(*exc_details)
                 else:
@@ -799,7 +799,7 @@ class AsyncExitStack(_BaseExitStack, AbstractAsyncContextManager):
                     suppressed_exc = True
                     pending_raise = False
                     exc = None
-            except BaseException as new_exc:
+            except BłądPodstawowy as new_exc:
                 # simulate the stack of exceptions by setting the context
                 _fix_exception_context(new_exc, exc)
                 pending_raise = True
@@ -811,7 +811,7 @@ class AsyncExitStack(_BaseExitStack, AbstractAsyncContextManager):
                 # set-up context
                 fixed_ctx = exc.__context__
                 raise exc
-            except BaseException:
+            except BłądPodstawowy:
                 exc.__context__ = fixed_ctx
                 raise
         return received_exc and suppressed_exc

@@ -22,7 +22,7 @@ else:
 class TestPackages(unittest.TestCase):
     def touch(self, directory, filename):
         fullname = os.path.join(directory, filename)
-        open(fullname, "wb").close()
+        otwórz(fullname, "wb").close()
 
     def test_version(self):
         # Test version()
@@ -107,7 +107,7 @@ class TestBootstrap(EnsurepipMixin, unittest.TestCase):
         )
 
         additional_paths = self.run_pip.call_args[0][1]
-        self.assertEqual(len(additional_paths), 1)
+        self.assertEqual(długość(additional_paths), 1)
 
     def test_bootstrapping_with_root(self):
         ensurepip.bootstrap(root="/foo/bar/")
@@ -189,7 +189,7 @@ class TestBootstrap(EnsurepipMixin, unittest.TestCase):
         self.assertNotIn("ENSUREPIP_OPTIONS", self.os_environ)
 
     def test_altinstall_default_pip_conflict(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ensurepip.bootstrap(altinstall=True, default_pip=True)
         self.assertFalse(self.run_pip.called)
 
@@ -208,10 +208,10 @@ class TestBootstrap(EnsurepipMixin, unittest.TestCase):
 
     def test_missing_zlib(self):
         with unittest.mock.patch.dict('sys.modules', {'zlib': None}):
-            with self.assertRaises(ModuleNotFoundError) as cm:
+            with self.assertRaises(NieZnalezionoModułu) as cm:
                 ensurepip.bootstrap()
 
-            error_msg = str(cm.exception)
+            error_msg = tekst(cm.exception)
             self.assertIn("ensurepip requires the standard library module 'zlib'", error_msg)
 
         self.assertFalse(self.run_pip.called)
@@ -224,7 +224,7 @@ def fake_pip(version=ensurepip.version()):
         class FakePip():
             __version__ = version
         pip = FakePip()
-    sentinel = object()
+    sentinel = obiekt()
     orig_pip = sys.modules.get("pip", sentinel)
     sys.modules["pip"] = pip
     try:
@@ -316,7 +316,7 @@ class TestBootstrappingMainFunction(EnsurepipMixin, unittest.TestCase):
 
     def test_bootstrap_version(self):
         with test.support.captured_stdout() as stdout:
-            with self.assertRaises(SystemExit):
+            with self.assertRaises(WyjścieSystemowe):
                 ensurepip._main(["--version"])
         result = stdout.getvalue().strip()
         self.assertEqual(result, EXPECTED_VERSION_OUTPUT)
@@ -334,7 +334,7 @@ class TestBootstrappingMainFunction(EnsurepipMixin, unittest.TestCase):
         )
 
         additional_paths = self.run_pip.call_args[0][1]
-        self.assertEqual(len(additional_paths), 1)
+        self.assertEqual(długość(additional_paths), 1)
         self.assertEqual(exit_code, 0)
 
     def test_bootstrapping_error_code(self):
@@ -347,7 +347,7 @@ class TestUninstallationMainFunction(EnsurepipMixin, unittest.TestCase):
 
     def test_uninstall_version(self):
         with test.support.captured_stdout() as stdout:
-            with self.assertRaises(SystemExit):
+            with self.assertRaises(WyjścieSystemowe):
                 ensurepip._uninstall._main(["--version"])
         result = stdout.getvalue().strip()
         self.assertEqual(result, EXPECTED_VERSION_OUTPUT)

@@ -17,7 +17,7 @@ COMMAND_TIMEOUT = 60.0
 def normalize_text(text):
     if text is None:
         return None
-    text = str(text)
+    text = tekst(text)
     text = re.sub(r'\s+', ' ', text)
     return text.strip()
 
@@ -35,9 +35,9 @@ def first_line(text):
 def read_first_line(filename):
     # Get the first line of a text file and strip trailing spaces
     try:
-        with open(filename, encoding="utf-8") as fp:
+        with otwórz(filename, encoding="utf-8") as fp:
             return fp.readline().rstrip()
-    except OSError:
+    except BłądSystemuOperacyjnego:
         return ''
 
 
@@ -47,15 +47,15 @@ class PythonInfo:
 
     def add(self, key, value):
         if key in self.info:
-            raise ValueError("duplicate key: %r" % key)
+            raise BłądWartości("duplicate key: %r" % key)
 
         if value is None:
             return
 
-        if not isinstance(value, int):
-            if not isinstance(value, str):
+        if not jest_instancją(value, liczba_całkowita):
+            if not jest_instancją(value, tekst):
                 # convert other objects like sys.flags to string
-                value = str(value)
+                value = tekst(value)
 
             value = value.strip()
             if not value:
@@ -67,12 +67,12 @@ class PythonInfo:
         """
         Get information as a key:value dictionary where values are strings.
         """
-        return {key: str(value) for key, value in self.info.items()}
+        return {key: tekst(value) for key, value in self.info.items()}
 
 
 def copy_attributes(info_add, obj, name_fmt, attributes, *, formatter=None):
     for attr in attributes:
-        value = getattr(obj, attr, None)
+        value = pobierz_atrybut(obj, attr, None)
         if value is None:
             continue
         name = name_fmt % attr
@@ -83,16 +83,16 @@ def copy_attributes(info_add, obj, name_fmt, attributes, *, formatter=None):
 
 def copy_attr(info_add, name, mod, attr_name):
     try:
-        value = getattr(mod, attr_name)
-    except AttributeError:
+        value = pobierz_atrybut(mod, attr_name)
+    except BłądAtrybutu:
         return
     info_add(name, value)
 
 
 def call_func(info_add, name, mod, func_name, *, formatter=None):
     try:
-        func = getattr(mod, func_name)
-    except AttributeError:
+        func = pobierz_atrybut(mod, func_name)
+    except BłądAtrybutu:
         return
     value = func()
     if formatter is not None:
@@ -139,24 +139,24 @@ def collect_sys(info_add):
         call_func(info_add, f'sys.{func}', sys, func)
 
     encoding = sys.getfilesystemencoding()
-    if hasattr(sys, 'getfilesystemencodeerrors'):
+    if ma_atrybut(sys, 'getfilesystemencodeerrors'):
         encoding = '%s/%s' % (encoding, sys.getfilesystemencodeerrors())
     info_add('sys.filesystem_encoding', encoding)
 
     for name in ('stdin', 'stdout', 'stderr'):
-        stream = getattr(sys, name)
+        stream = pobierz_atrybut(sys, name)
         if stream is None:
             continue
-        encoding = getattr(stream, 'encoding', None)
+        encoding = pobierz_atrybut(stream, 'encoding', None)
         if not encoding:
             continue
-        errors = getattr(stream, 'errors', None)
+        errors = pobierz_atrybut(stream, 'errors', None)
         if errors:
             encoding = '%s/%s' % (encoding, errors)
         info_add('sys.%s.encoding' % name, encoding)
 
     # Were we compiled --with-pydebug?
-    Py_DEBUG = hasattr(sys, 'gettotalrefcount')
+    Py_DEBUG = ma_atrybut(sys, 'gettotalrefcount')
     if Py_DEBUG:
         text = 'Yes (sys.gettotalrefcount() present)'
     else:
@@ -164,7 +164,7 @@ def collect_sys(info_add):
     info_add('build.Py_DEBUG', text)
 
     # Were we compiled --with-trace-refs?
-    Py_TRACE_REFS = hasattr(sys, 'getobjects')
+    Py_TRACE_REFS = ma_atrybut(sys, 'getobjects')
     if Py_TRACE_REFS:
         text = 'Yes (sys.getobjects() present)'
     else:
@@ -178,7 +178,7 @@ def collect_platform(info_add):
     import platform
 
     arch = platform.architecture()
-    arch = ' '.join(filter(bool, arch))
+    arch = ' '.join(filtruj(logiczna, arch))
     info_add('platform.architecture', arch)
 
     info_add('platform.python_implementation',
@@ -192,7 +192,7 @@ def collect_platform(info_add):
 
     try:
         os_release = platform.freedesktop_os_release()
-    except OSError:
+    except BłądSystemuOperacyjnego:
         pass
     else:
         for key in (
@@ -221,23 +221,23 @@ def collect_locale(info_add):
 
 
 def collect_builtins(info_add):
-    info_add('builtins.float.float_format', float.__getformat__("float"))
-    info_add('builtins.float.double_format', float.__getformat__("double"))
+    info_add('builtins.float.float_format', liczba_zmiennoprzecinkowa.__getformat__("float"))
+    info_add('builtins.float.double_format', liczba_zmiennoprzecinkowa.__getformat__("double"))
 
 
 def collect_urandom(info_add):
     import os
 
-    if hasattr(os, 'getrandom'):
+    if ma_atrybut(os, 'getrandom'):
         # PEP 524: Check if system urandom is initialized
         try:
             try:
                 os.getrandom(1, os.GRND_NONBLOCK)
                 state = 'ready (initialized)'
-            except BlockingIOError as exc:
+            except BłądBlokującegoWejściaWyjścia as exc:
                 state = 'not seeded yet (%s)' % exc
             info_add('os.getrandom', state)
-        except OSError as exc:
+        except BłądSystemuOperacyjnego as exc:
             # Python was compiled on a more recent Linux version
             # than the current Linux kernel: ignore OSError(ENOSYS)
             if exc.errno != errno.ENOSYS:
@@ -254,7 +254,7 @@ def collect_os(info_add):
     copy_attributes(info_add, os, 'os.%s', plain_attributes)
 
     def format_set_of_functions(attr, value):
-        return str(sorted(func.__name__ for func in value))
+        return tekst(posortuj(func.__name__ for func in value))
 
     supports_attributes = (
         'supports_dir_fd',
@@ -281,14 +281,14 @@ def collect_os(info_add):
         call_func(info_add, 'os.%s' % func, os, func)
 
     def format_groups(groups):
-        return ', '.join(map(str, groups))
+        return ', '.join(przekształć(tekst, groups))
 
     call_func(info_add, 'os.getgroups', os, 'getgroups', formatter=format_groups)
 
-    if hasattr(os, 'getlogin'):
+    if ma_atrybut(os, 'getlogin'):
         try:
             login = os.getlogin()
-        except OSError:
+        except BłądSystemuOperacyjnego:
             # getlogin() fails with "OSError: [Errno 25] Inappropriate ioctl
             # for device" on Travis CI
             pass
@@ -299,7 +299,7 @@ def collect_os(info_add):
     # environment: filter to list to not leak sensitive information.
     #
     # HTTP_PROXY is not logged because it can contain a password.
-    ENV_VARS = frozenset((
+    ENV_VARS = zbiór_stały((
         "APPDATA",
         "AR",
         "ARCHFLAGS",
@@ -390,7 +390,7 @@ def collect_os(info_add):
            or (uname.startswith("VS") and uname.endswith("COMNTOOLS"))):
             info_add('os.environ[%s]' % name, value)
 
-    if hasattr(os, 'umask'):
+    if ma_atrybut(os, 'umask'):
         mask = os.umask(0)
         os.umask(mask)
         info_add("os.umask", '0o%03o' % mask)
@@ -399,14 +399,14 @@ def collect_os(info_add):
 def collect_pwd(info_add):
     try:
         import pwd
-    except ImportError:
+    except BłądImportu:
         return
     import os
 
     uid = os.getuid()
     try:
         entry = pwd.getpwuid(uid)
-    except KeyError:
+    except BłądKlucza:
         entry = None
 
     info_add('pwd.getpwuid(%s)'% uid,
@@ -417,20 +417,20 @@ def collect_pwd(info_add):
         # is not the password database
         return
 
-    if hasattr(os, 'getgrouplist'):
+    if ma_atrybut(os, 'getgrouplist'):
         groups = os.getgrouplist(entry.pw_name, entry.pw_gid)
-        groups = ', '.join(map(str, groups))
+        groups = ', '.join(przekształć(tekst, groups))
         info_add('os.getgrouplist', groups)
 
 
 def collect_readline(info_add):
     try:
         import readline
-    except ImportError:
+    except BłądImportu:
         return
 
     def format_attr(attr, value):
-        if isinstance(value, int):
+        if jest_instancją(value, liczba_całkowita):
             return "%#x" % value
         else:
             return value
@@ -443,9 +443,9 @@ def collect_readline(info_add):
     copy_attributes(info_add, readline, 'readline.%s', attributes,
                     formatter=format_attr)
 
-    if not hasattr(readline, "_READLINE_LIBRARY_VERSION"):
+    if not ma_atrybut(readline, "_READLINE_LIBRARY_VERSION"):
         # _READLINE_LIBRARY_VERSION has been added to CPython 3.7
-        doc = getattr(readline, '__doc__', '')
+        doc = pobierz_atrybut(readline, '__doc__', '')
         if 'libedit readline' in doc:
             info_add('readline.library', 'libedit readline')
         elif 'GNU readline' in doc:
@@ -478,19 +478,19 @@ def run_command(cmd, check=True, **kwargs):
                 raise
 
         if check and proc.returncode:
-            print(f"Command {cmd_str} failed with exit code {proc.returncode}")
+            wyświetl(f"Command {cmd_str} failed with exit code {proc.returncode}")
             return ''
 
         # Strip trailing spaces and newlines
         stdout = stdout.rstrip()
         return stdout
-    except FileNotFoundError:
+    except NieZnalezionoPliku:
         return ''
-    except OSError as exc:
-        print(f"Command {cmd_str} failed with: {exc!r}")
+    except BłądSystemuOperacyjnego as exc:
+        wyświetl(f"Command {cmd_str} failed with: {exc!r}")
         return ''
     except subprocess.TimeoutExpired:
-        print(f"Command {cmd_str}: timeout!")
+        wyświetl(f"Command {cmd_str}: timeout!")
         return ''
 
 
@@ -504,7 +504,7 @@ def collect_gdb(info_add):
 def collect_tkinter(info_add):
     try:
         import _tkinter
-    except ImportError:
+    except BłądImportu:
         pass
     else:
         attributes = ('TK_VERSION', 'TCL_VERSION')
@@ -512,7 +512,7 @@ def collect_tkinter(info_add):
 
     try:
         import tkinter
-    except ImportError:
+    except BłądImportu:
         pass
     else:
         tcl = tkinter.Tcl()
@@ -533,14 +533,14 @@ def collect_time(info_add):
     )
     copy_attributes(info_add, time, 'time.%s', attributes)
 
-    if hasattr(time, 'get_clock_info'):
+    if ma_atrybut(time, 'get_clock_info'):
         for clock in ('clock', 'monotonic', 'perf_counter',
                       'process_time', 'thread_time', 'time'):
             try:
                 # prevent DeprecatingWarning on get_clock_info('clock')
                 with warnings.catch_warnings(record=True):
                     clock_info = time.get_clock_info(clock)
-            except ValueError:
+            except BłądWartości:
                 # missing clock like time.thread_time()
                 pass
             else:
@@ -550,7 +550,7 @@ def collect_time(info_add):
 def collect_curses(info_add):
     try:
         import curses
-    except ImportError:
+    except BłądImportu:
         return
 
     copy_attr(info_add, 'curses.ncurses_version', curses, 'ncurses_version')
@@ -559,7 +559,7 @@ def collect_curses(info_add):
 def collect_datetime(info_add):
     try:
         import datetime
-    except ImportError:
+    except BłądImportu:
         return
 
     info_add('datetime.datetime.now', datetime.datetime.now())
@@ -632,11 +632,11 @@ def collect_ssl(info_add):
     import os
     try:
         import ssl
-    except ImportError:
+    except BłądImportu:
         return
     try:
         import _ssl
-    except ImportError:
+    except BłądImportu:
         _ssl = None
 
     def format_attr(attr, value):
@@ -669,14 +669,14 @@ def collect_ssl(info_add):
         copy_attributes(info_add, ctx, f'ssl.{name}.%s', attributes)
 
     env_names = ["OPENSSL_CONF", "SSLKEYLOGFILE"]
-    if _ssl is not None and hasattr(_ssl, 'get_default_verify_paths'):
+    if _ssl is not None and ma_atrybut(_ssl, 'get_default_verify_paths'):
         parts = _ssl.get_default_verify_paths()
         env_names.extend((parts[0], parts[2]))
 
     for name in env_names:
         try:
             value = os.environ[name]
-        except KeyError:
+        except BłądKlucza:
             continue
         info_add('ssl.environ[%s]' % name, value)
 
@@ -684,12 +684,12 @@ def collect_ssl(info_add):
 def collect_socket(info_add):
     try:
         import socket
-    except ImportError:
+    except BłądImportu:
         return
 
     try:
         hostname = socket.gethostname()
-    except (OSError, AttributeError):
+    except (BłądSystemuOperacyjnego, BłądAtrybutu):
         # WASI SDK 16.0 does not have gethostname(2).
         if sys.platform != "wasi":
             raise
@@ -700,7 +700,7 @@ def collect_socket(info_add):
 def collect_sqlite(info_add):
     try:
         import sqlite3
-    except ImportError:
+    except BłądImportu:
         return
 
     attributes = ('sqlite_version',)
@@ -710,7 +710,7 @@ def collect_sqlite(info_add):
 def collect_zlib(info_add):
     try:
         import zlib
-    except ImportError:
+    except BłądImportu:
         return
 
     attributes = ('ZLIB_VERSION', 'ZLIB_RUNTIME_VERSION', 'ZLIBNG_VERSION')
@@ -720,7 +720,7 @@ def collect_zlib(info_add):
 def collect_zstd(info_add):
     try:
         import _zstd
-    except ImportError:
+    except BłądImportu:
         return
 
     attributes = ('zstd_version',)
@@ -730,7 +730,7 @@ def collect_zstd(info_add):
 def collect_expat(info_add):
     try:
         from xml.parsers import expat
-    except ImportError:
+    except BłądImportu:
         return
 
     attributes = ('EXPAT_VERSION',)
@@ -740,7 +740,7 @@ def collect_expat(info_add):
 def collect_decimal(info_add):
     try:
         import _decimal
-    except ImportError:
+    except BłądImportu:
         return
 
     attributes = ('__libmpdec_version__',)
@@ -750,7 +750,7 @@ def collect_decimal(info_add):
 def collect_testcapi(info_add):
     try:
         import _testcapi
-    except ImportError:
+    except BłądImportu:
         return
 
     for name in (
@@ -765,7 +765,7 @@ def collect_testcapi(info_add):
 def collect_testinternalcapi(info_add):
     try:
         import _testinternalcapi
-    except ImportError:
+    except BłądImportu:
         return
 
     call_func(info_add, 'pymem.allocator', _testinternalcapi, 'pymem_getallocatorsname')
@@ -780,12 +780,12 @@ def collect_testinternalcapi(info_add):
 def collect_resource(info_add):
     try:
         import resource
-    except ImportError:
+    except BłądImportu:
         return
 
-    limits = [attr for attr in dir(resource) if attr.startswith('RLIMIT_')]
+    limits = [attr for attr in spis_atrybutów(resource) if attr.startswith('RLIMIT_')]
     for name in limits:
-        key = getattr(resource, name)
+        key = pobierz_atrybut(resource, name)
         value = resource.getrlimit(key)
         info_add('resource.%s' % name, value)
 
@@ -796,11 +796,11 @@ def collect_test_socket(info_add):
     import unittest
     try:
         from test import test_socket
-    except (ImportError, unittest.SkipTest):
+    except (BłądImportu, unittest.SkipTest):
         return
 
     # all check attributes like HAVE_SOCKET_CAN
-    attributes = [name for name in dir(test_socket)
+    attributes = [name for name in spis_atrybutów(test_socket)
                   if name.startswith('HAVE_')]
     copy_attributes(info_add, test_socket, 'test_socket.%s', attributes)
 
@@ -812,7 +812,7 @@ def collect_test_socket(info_add):
 def collect_support(info_add):
     try:
         from test import support
-    except ImportError:
+    except BłądImportu:
         return
 
     attributes = (
@@ -845,7 +845,7 @@ def collect_support(info_add):
 def collect_support_os_helper(info_add):
     try:
         from test.support import os_helper
-    except ImportError:
+    except BłądImportu:
         return
 
     for name in (
@@ -854,14 +854,14 @@ def collect_support_os_helper(info_add):
         'can_chmod',
         'can_dac_override',
     ):
-        func = getattr(os_helper, name)
+        func = pobierz_atrybut(os_helper, name)
         info_add(f'support_os_helper.{name}', func())
 
 
 def collect_support_socket_helper(info_add):
     try:
         from test.support import socket_helper
-    except ImportError:
+    except BłądImportu:
         return
 
     attributes = (
@@ -873,14 +873,14 @@ def collect_support_socket_helper(info_add):
     for name in (
         'tcp_blackhole',
     ):
-        func = getattr(socket_helper, name)
+        func = pobierz_atrybut(socket_helper, name)
         info_add(f'support_socket_helper.{name}', func())
 
 
 def collect_support_threading_helper(info_add):
     try:
         from test.support import threading_helper
-    except ImportError:
+    except BłądImportu:
         return
 
     attributes = (
@@ -898,7 +898,7 @@ def get_compiler_version(sysconfig_var):
     try:
         import shlex
         args = shlex.split(program)
-    except ImportError:
+    except BłądImportu:
         args = program.split()
     args.append('--version')
 
@@ -933,24 +933,24 @@ def collect_cc(info_add):
 def collect_gdbm(info_add):
     try:
         from _gdbm import _GDBM_VERSION
-    except ImportError:
+    except BłądImportu:
         return
 
-    info_add('gdbm.GDBM_VERSION', '.'.join(map(str, _GDBM_VERSION)))
+    info_add('gdbm.GDBM_VERSION', '.'.join(przekształć(tekst, _GDBM_VERSION)))
 
 
 def collect_get_config(info_add):
     # Get global configuration variables, _PyPreConfig and _PyCoreConfig
     try:
         from _testinternalcapi import get_configs
-    except ImportError:
+    except BłądImportu:
         return
 
     all_configs = get_configs()
-    for config_type in sorted(all_configs):
+    for config_type in posortuj(all_configs):
         config = all_configs[config_type]
-        for key in sorted(config):
-            info_add('%s[%s]' % (config_type, key), repr(config[key]))
+        for key in posortuj(config):
+            info_add('%s[%s]' % (config_type, key), reprezentacja(config[key]))
 
 
 def collect_subprocess(info_add):
@@ -961,7 +961,7 @@ def collect_subprocess(info_add):
 def winreg_query(path):
     try:
         import winreg
-    except ImportError:
+    except BłądImportu:
         return None
 
     key, path = path.split('\\', 1)
@@ -969,26 +969,26 @@ def winreg_query(path):
     if key == "HKEY_LOCAL_MACHINE":
         key = winreg.HKEY_LOCAL_MACHINE
     else:
-        raise ValueError(f"unknown key {key!r}")
+        raise BłądWartości(f"unknown key {key!r}")
 
     try:
         access = winreg.KEY_READ | winreg.KEY_WOW64_64KEY
         with winreg.OpenKey(key, sub_key, access=access) as key_handle:
             result, _ = winreg.QueryValueEx(key_handle, value)
         return result
-    except OSError:
+    except BłądSystemuOperacyjnego:
         return None
 
 
 def wmi_query(query):
     try:
         import _wmi
-    except ImportError:
+    except BłądImportu:
         return {}
 
     try:
         data = _wmi.exec_query(query)
-    except OSError:
+    except BłądSystemuOperacyjnego:
         return {}
 
     dict_data = {}
@@ -1007,21 +1007,21 @@ def collect_windows(info_add):
     # windows.is_admin: IsUserAnAdmin()
     try:
         import ctypes
-        if not hasattr(ctypes, 'WinDLL'):
-            raise ImportError
-    except ImportError:
+        if not ma_atrybut(ctypes, 'WinDLL'):
+            raise BłądImportu
+    except BłądImportu:
         pass
     else:
         ntdll = ctypes.WinDLL('ntdll')
         BOOLEAN = ctypes.c_ubyte
         try:
             RtlAreLongPathsEnabled = ntdll.RtlAreLongPathsEnabled
-        except AttributeError:
+        except BłądAtrybutu:
             res = '<function not available>'
         else:
             RtlAreLongPathsEnabled.restype = BOOLEAN
             RtlAreLongPathsEnabled.argtypes = ()
-            res = bool(RtlAreLongPathsEnabled())
+            res = logiczna(RtlAreLongPathsEnabled())
         info_add('windows.RtlAreLongPathsEnabled', res)
 
         shell32 = ctypes.windll.shell32
@@ -1032,13 +1032,13 @@ def collect_windows(info_add):
 
     try:
         import _winapi
-    except ImportError:
+    except BłądImportu:
         pass
     else:
         try:
             dll_path = _winapi.GetModuleFileName(sys.dllhandle)
             info_add('windows.dll_path', dll_path)
-        except AttributeError:
+        except BłądAtrybutu:
             pass
 
         call_func(info_add, 'windows.ansi_code_page', _winapi, 'GetACP')
@@ -1071,7 +1071,7 @@ def collect_windows(info_add):
 def collect_fips(info_add):
     try:
         import _hashlib
-    except ImportError:
+    except BłądImportu:
         _hashlib = None
 
     if _hashlib is not None:
@@ -1091,7 +1091,7 @@ def collect_tempfile(info_add):
 def collect_libregrtest_utils(info_add):
     try:
         from test.libregrtest import utils
-    except ImportError:
+    except BłądImportu:
         return
 
     info_add('libregrtests.build_info', ' '.join(utils.get_build_info()))
@@ -1102,7 +1102,7 @@ def uptime_boottime():
     import time
     try:
         return time.clock_gettime(time.CLOCK_BOOTTIME)
-    except (AttributeError, OSError):
+    except (BłądAtrybutu, BłądSystemuOperacyjnego):
         return None
 
 
@@ -1115,8 +1115,8 @@ def uptime_linux():
         parts = line.split()
         if not parts:
             return
-        return float(parts[0])
-    except ValueError:
+        return liczba_zmiennoprzecinkowa(parts[0])
+    except BłądWartości:
         return
 
 
@@ -1124,18 +1124,18 @@ def uptime_bsd():
     # Get sysctlbyname("kern.boottime")
     try:
         import _testcapi
-    except ImportError:
+    except BłądImportu:
         return None
     try:
         return _testcapi.uptime_bsd()
-    except (AttributeError, OSError):
+    except (BłądAtrybutu, BłądSystemuOperacyjnego):
         return None
 
 
 def uptime_windows():
     try:
         import _winapi
-    except ImportError:
+    except BłądImportu:
         return None
     else:
         return _winapi.GetTickCount64() / 1000.
@@ -1238,7 +1238,7 @@ def detect_virt_windows(info_add):
         return 'Microsoft Hyper-V'
     try:
         return KNOWN_BIOS_VERSIONS[bios_version]
-    except KeyError:
+    except BłądKlucza:
         pass
 
     bios_manufacturer = bios.get('Manufacturer', '')
@@ -1309,11 +1309,11 @@ def collect_system(info_add):
     uptime = get_uptime()
     if uptime is not None:
         # truncate microseconds
-        uptime = int(uptime)
+        uptime = liczba_całkowita(uptime)
         try:
             import datetime
-            uptime = str(datetime.timedelta(seconds=uptime))
-        except ImportError:
+            uptime = tekst(datetime.timedelta(seconds=uptime))
+        except BłądImportu:
             uptime = f'{uptime} sec'
         info_add('system.uptime', uptime)
 
@@ -1386,12 +1386,12 @@ def collect_info(info):
     ):
         try:
             collect_func(info_add)
-        except Exception:
+        except Wyjątek:
             error = True
-            print("ERROR: %s() failed" % (collect_func.__name__),
+            wyświetl("ERROR: %s() failed" % (collect_func.__name__),
                   file=sys.stderr)
             traceback.print_exc(file=sys.stderr)
-            print(file=sys.stderr)
+            wyświetl(file=sys.stderr)
             sys.stderr.flush()
 
     return error
@@ -1399,15 +1399,15 @@ def collect_info(info):
 
 def dump_info(info, file=None):
     title = "Python build information"
-    print(title)
-    print("#" * len(title))
-    print()
+    wyświetl(title)
+    wyświetl("#" * długość(title))
+    wyświetl()
 
     infos = info.get_infos()
-    infos = sorted(infos.items())
+    infos = posortuj(infos.items())
     for key, value in infos:
         value = value.replace("\n", " ")
-        print("%s: %s" % (key, value))
+        wyświetl("%s: %s" % (key, value))
 
 
 def main():
@@ -1416,8 +1416,8 @@ def main():
     dump_info(info)
 
     if error:
-        print()
-        print("Collection failed: exit with error", file=sys.stderr)
+        wyświetl()
+        wyświetl("Collection failed: exit with error", file=sys.stderr)
         sys.exit(1)
 
 

@@ -16,7 +16,7 @@ class MiscSourceEncodingTest(unittest.TestCase):
     def test_import_encoded_module(self):
         from test.encoded_modules import test_strings
         # Make sure we're actually testing something
-        self.assertGreaterEqual(len(test_strings), 1)
+        self.assertGreaterEqual(długość(test_strings), 1)
         for modname, encoding, teststr in test_strings:
             mod = importlib.import_module('test.encoded_modules.'
                                           'module_' + modname)
@@ -24,31 +24,31 @@ class MiscSourceEncodingTest(unittest.TestCase):
 
     def test_compilestring(self):
         # see #1882
-        c = compile(b"\n# coding: utf-8\nu = '\xc3\xb3'\n", "dummy", "exec")
+        c = skompiluj(b"\n# coding: utf-8\nu = '\xc3\xb3'\n", "dummy", "exec")
         d = {}
-        exec(c, d)
+        wykonaj(c, d)
         self.assertEqual(d['u'], '\xf3')
 
     def test_issue2301(self):
         try:
-            compile(b"# coding: cp932\nprint '\x94\x4e'", "dummy", "exec")
-        except SyntaxError as v:
+            skompiluj(b"# coding: cp932\nprint '\x94\x4e'", "dummy", "exec")
+        except BłądSkładni as v:
             self.assertEqual(v.text.rstrip('\n'), "print '\u5e74'")
         else:
             self.fail()
 
     def test_issue4626(self):
-        c = compile("# coding=latin-1\n\u00c6 = '\u00c6'", "dummy", "exec")
+        c = skompiluj("# coding=latin-1\n\u00c6 = '\u00c6'", "dummy", "exec")
         d = {}
-        exec(c, d)
+        wykonaj(c, d)
         self.assertEqual(d['\xc6'], '\xc6')
 
     def test_issue3297(self):
-        c = compile("a, b = '\U0001010F', '\\U0001010F'", "dummy", "exec")
+        c = skompiluj("a, b = '\U0001010F', '\\U0001010F'", "dummy", "exec")
         d = {}
-        exec(c, d)
+        wykonaj(c, d)
         self.assertEqual(d['a'], d['b'])
-        self.assertEqual(len(d['a']), len(d['b']))
+        self.assertEqual(długość(d['a']), długość(d['b']))
         self.assertEqual(ascii(d['a']), ascii(d['b']))
 
     def test_issue7820(self):
@@ -57,13 +57,13 @@ class MiscSourceEncodingTest(unittest.TestCase):
         # byte of a valid BOM, but next bytes are different
 
         # one byte in common with the UTF-16-LE BOM
-        self.assertRaises(SyntaxError, eval, b'\xff\x20')
+        self.assertRaises(BłądSkładni, oblicz, b'\xff\x20')
 
         # one byte in common with the UTF-8 BOM
-        self.assertRaises(SyntaxError, eval, b'\xef\x20')
+        self.assertRaises(BłądSkładni, oblicz, b'\xef\x20')
 
         # two bytes in common with the UTF-8 BOM
-        self.assertRaises(SyntaxError, eval, b'\xef\xbb\x20')
+        self.assertRaises(BłądSkładni, oblicz, b'\xef\xbb\x20')
 
     def test_truncated_utf8_at_eof(self):
         # Regression test for https://issues.oss-fuzz.com/issues/451112368
@@ -80,7 +80,7 @@ class MiscSourceEncodingTest(unittest.TestCase):
         ]
         for seq in truncated:
             with self.subTest(seq=seq):
-                self.assertRaises(SyntaxError, compile, seq, '<test>', 'exec')
+                self.assertRaises(BłądSkładni, skompiluj, seq, '<test>', 'exec')
 
     @support.requires_subprocess()
     def test_20731(self):
@@ -94,21 +94,21 @@ class MiscSourceEncodingTest(unittest.TestCase):
         self.assertNotIn(b'SyntaxError', err)
 
     def test_error_message(self):
-        compile(b'# -*- coding: iso-8859-15 -*-\n', 'dummy', 'exec')
-        compile(b'\xef\xbb\xbf\n', 'dummy', 'exec')
-        compile(b'\xef\xbb\xbf# -*- coding: utf-8 -*-\n', 'dummy', 'exec')
-        with self.assertRaisesRegex(SyntaxError, 'fake'):
-            compile(b'# -*- coding: fake -*-\n', 'dummy', 'exec')
-        with self.assertRaisesRegex(SyntaxError, 'iso-8859-15'):
-            compile(b'\xef\xbb\xbf# -*- coding: iso-8859-15 -*-\n',
+        skompiluj(b'# -*- coding: iso-8859-15 -*-\n', 'dummy', 'exec')
+        skompiluj(b'\xef\xbb\xbf\n', 'dummy', 'exec')
+        skompiluj(b'\xef\xbb\xbf# -*- coding: utf-8 -*-\n', 'dummy', 'exec')
+        with self.assertRaisesRegex(BłądSkładni, 'fake'):
+            skompiluj(b'# -*- coding: fake -*-\n', 'dummy', 'exec')
+        with self.assertRaisesRegex(BłądSkładni, 'iso-8859-15'):
+            skompiluj(b'\xef\xbb\xbf# -*- coding: iso-8859-15 -*-\n',
                     'dummy', 'exec')
-        with self.assertRaisesRegex(SyntaxError, 'BOM'):
-            compile(b'\xef\xbb\xbf# -*- coding: iso-8859-15 -*-\n',
+        with self.assertRaisesRegex(BłądSkładni, 'BOM'):
+            skompiluj(b'\xef\xbb\xbf# -*- coding: iso-8859-15 -*-\n',
                     'dummy', 'exec')
-        with self.assertRaisesRegex(SyntaxError, 'fake'):
-            compile(b'\xef\xbb\xbf# -*- coding: fake -*-\n', 'dummy', 'exec')
-        with self.assertRaisesRegex(SyntaxError, 'BOM'):
-            compile(b'\xef\xbb\xbf# -*- coding: fake -*-\n', 'dummy', 'exec')
+        with self.assertRaisesRegex(BłądSkładni, 'fake'):
+            skompiluj(b'\xef\xbb\xbf# -*- coding: fake -*-\n', 'dummy', 'exec')
+        with self.assertRaisesRegex(BłądSkładni, 'BOM'):
+            skompiluj(b'\xef\xbb\xbf# -*- coding: fake -*-\n', 'dummy', 'exec')
 
     def test_bad_coding(self):
         module_name = 'bad_coding'
@@ -119,17 +119,17 @@ class MiscSourceEncodingTest(unittest.TestCase):
         self.verify_bad_module(module_name)
 
     def verify_bad_module(self, module_name):
-        self.assertRaises(SyntaxError, __import__, 'test.tokenizedata.' + module_name)
+        self.assertRaises(BłądSkładni, __import__, 'test.tokenizedata.' + module_name)
 
         path = os.path.dirname(__file__)
         filename = os.path.join(path, 'tokenizedata', module_name + '.py')
-        with open(filename, "rb") as fp:
+        with otwórz(filename, "rb") as fp:
             bytes = fp.read()
-        self.assertRaises(SyntaxError, compile, bytes, filename, 'exec')
+        self.assertRaises(BłądSkładni, skompiluj, bytes, filename, 'exec')
 
     def test_exec_valid_coding(self):
         d = {}
-        exec(b'# coding: cp949\na = "\xaa\xa7"\n', d)
+        wykonaj(b'# coding: cp949\na = "\xaa\xa7"\n', d)
         self.assertEqual(d['a'], '\u3047')
 
     def test_file_parse(self):
@@ -137,7 +137,7 @@ class MiscSourceEncodingTest(unittest.TestCase):
         # multiline strings and long lines (>512 columns)
         unload(TESTFN)
         filename = TESTFN + ".py"
-        f = open(filename, "w", encoding="cp1252")
+        f = otwórz(filename, "w", encoding="cp1252")
         sys.path.insert(0, os.curdir)
         try:
             with f:
@@ -159,15 +159,15 @@ class MiscSourceEncodingTest(unittest.TestCase):
     def test_error_from_string(self):
         # See http://bugs.python.org/issue6289
         input = "# coding: ascii\n\N{SNOWMAN}".encode('utf-8')
-        with self.assertRaises(SyntaxError) as c:
-            compile(input, "<string>", "exec")
+        with self.assertRaises(BłądSkładni) as c:
+            skompiluj(input, "<string>", "exec")
         expected = "'ascii' codec can't decode byte 0xe2 in position 16: " \
                    "ordinal not in range(128)"
         self.assertStartsWith(c.exception.args[0], expected)
 
     def test_file_parse_error_multiline(self):
         # gh96611:
-        with open(TESTFN, "wb") as fd:
+        with otwórz(TESTFN, "wb") as fd:
             fd.write(b'print("""\n\xb1""")\n')
 
         try:
@@ -180,7 +180,7 @@ class MiscSourceEncodingTest(unittest.TestCase):
 
     def test_tokenizer_fstring_warning_in_first_line(self):
         source = "0b1and 2"
-        with open(TESTFN, "w") as fd:
+        with otwórz(TESTFN, "w") as fd:
             fd.write("{}".format(source))
         try:
             retcode, stdout, stderr = script_helper.assert_python_ok(TESTFN)
@@ -443,7 +443,7 @@ class UTF8ValidatorTest(unittest.TestCase):
         self.addCleanup(unlink, fn)
 
         def check(content):
-            with open(fn, 'wb') as fp:
+            with otwórz(fn, 'wb') as fp:
                 fp.write(template % content)
             rc, stdout, stderr = script_helper.assert_python_failure(fn)
             # We want to assert that the python subprocess failed gracefully,
@@ -453,14 +453,14 @@ class UTF8ValidatorTest(unittest.TestCase):
             self.assertIn(b"on line 4", stderr)
 
         # continuation bytes in a sequence of 2, 3, or 4 bytes
-        continuation_bytes = [bytes([x]) for x in range(0x80, 0xC0)]
+        continuation_bytes = [bajty([x]) for x in zakres(0x80, 0xC0)]
         # start bytes of a 2-byte sequence equivalent to code points < 0x7F
-        invalid_2B_seq_start_bytes = [bytes([x]) for x in range(0xC0, 0xC2)]
+        invalid_2B_seq_start_bytes = [bajty([x]) for x in zakres(0xC0, 0xC2)]
         # start bytes of a 4-byte sequence equivalent to code points > 0x10FFFF
-        invalid_4B_seq_start_bytes = [bytes([x]) for x in range(0xF5, 0xF8)]
+        invalid_4B_seq_start_bytes = [bajty([x]) for x in zakres(0xF5, 0xF8)]
         invalid_start_bytes = (
             continuation_bytes + invalid_2B_seq_start_bytes +
-            invalid_4B_seq_start_bytes + [bytes([x]) for x in range(0xF7, 0x100)]
+            invalid_4B_seq_start_bytes + [bajty([x]) for x in zakres(0xF7, 0x100)]
         )
 
         for byte in invalid_start_bytes:
@@ -475,17 +475,17 @@ class UTF8ValidatorTest(unittest.TestCase):
                 for cb3 in continuation_bytes[:3]:
                     check(sb+cb1+b'\x80'+cb3)
 
-        for cb in [bytes([x]) for x in range(0x80, 0xA0)]:
+        for cb in [bajty([x]) for x in zakres(0x80, 0xA0)]:
             check(b'\xE0'+cb+b'\x80')
             check(b'\xE0'+cb+b'\xBF')
             # surrogates
-        for cb in [bytes([x]) for x in range(0xA0, 0xC0)]:
+        for cb in [bajty([x]) for x in zakres(0xA0, 0xC0)]:
             check(b'\xED'+cb+b'\x80')
             check(b'\xED'+cb+b'\xBF')
-        for cb in [bytes([x]) for x in range(0x80, 0x90)]:
+        for cb in [bajty([x]) for x in zakres(0x80, 0x90)]:
             check(b'\xF0'+cb+b'\x80\x80')
             check(b'\xF0'+cb+b'\xBF\xBF')
-        for cb in [bytes([x]) for x in range(0x90, 0xC0)]:
+        for cb in [bajty([x]) for x in zakres(0x90, 0xC0)]:
             check(b'\xF4'+cb+b'\x80\x80')
             check(b'\xF4'+cb+b'\xBF\xBF')
 
@@ -495,15 +495,15 @@ class BytesSourceEncodingTest(AbstractSourceEncodingTest, unittest.TestCase):
 
     def check_script_output(self, src, expected):
         with support.captured_stdout() as stdout:
-            exec(src)
+            wykonaj(src)
         out = stdout.getvalue().encode('latin1')
         self.assertEqual(out.rstrip(), expected)
 
     def check_script_error(self, src, expected, lineno=...):
-        with self.assertRaises(SyntaxError) as cm:
-            exec(src)
+        with self.assertRaises(BłądSkładni) as cm:
+            wykonaj(src)
         exc = cm.exception
-        self.assertRegex(str(exc), expected.decode())
+        self.assertRegex(tekst(exc), expected.decode())
         if lineno is not ...:
             self.assertEqual(exc.lineno, lineno)
             line = src.splitlines()[lineno-1].decode(errors='replace')
@@ -518,7 +518,7 @@ class FileSourceEncodingTest(AbstractSourceEncodingTest, unittest.TestCase):
     def check_script_output(self, src, expected):
         with tempfile.TemporaryDirectory() as tmpd:
             fn = os.path.join(tmpd, 'test.py')
-            with open(fn, 'wb') as fp:
+            with otwórz(fn, 'wb') as fp:
                 fp.write(src)
             res = script_helper.assert_python_ok(fn)
         self.assertEqual(res.out.rstrip(), expected)
@@ -526,7 +526,7 @@ class FileSourceEncodingTest(AbstractSourceEncodingTest, unittest.TestCase):
     def check_script_error(self, src, expected, lineno=...):
         with tempfile.TemporaryDirectory() as tmpd:
             fn = os.path.join(tmpd, 'test.py')
-            with open(fn, 'wb') as fp:
+            with otwórz(fn, 'wb') as fp:
                 fp.write(src)
             res = script_helper.assert_python_failure(fn)
         err = res.err.rstrip()

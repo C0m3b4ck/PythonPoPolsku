@@ -7,7 +7,7 @@ import sys
 from test.support import os_helper
 
 
-if not hasattr(sys.stdin, 'newlines'):
+if not ma_atrybut(sys.stdin, 'newlines'):
     raise unittest.SkipTest(
         "This Python does not have universal newline support")
 
@@ -35,7 +35,7 @@ class CTest:
     open = io.open
 
 class PyTest:
-    open = staticmethod(pyio.open)
+    open = metoda_statyczna(pyio.open)
 
 class TestGenericUnivNewlines:
     # use a class variable DATA to define the data to write to the file
@@ -60,13 +60,13 @@ class TestGenericUnivNewlines:
         with self.open(os_helper.TESTFN, self.READMODE) as fp:
             data = fp.read()
         self.assertEqual(data, DATA_LF)
-        self.assertEqual(repr(fp.newlines), repr(self.NEWLINE))
+        self.assertEqual(reprezentacja(fp.newlines), reprezentacja(self.NEWLINE))
 
     def test_readlines(self):
         with self.open(os_helper.TESTFN, self.READMODE) as fp:
             data = fp.readlines()
         self.assertEqual(data, DATA_SPLIT)
-        self.assertEqual(repr(fp.newlines), repr(self.NEWLINE))
+        self.assertEqual(reprezentacja(fp.newlines), reprezentacja(self.NEWLINE))
 
     def test_readline(self):
         with self.open(os_helper.TESTFN, self.READMODE) as fp:
@@ -76,7 +76,7 @@ class TestGenericUnivNewlines:
                 data.append(d)
                 d = fp.readline()
         self.assertEqual(data, DATA_SPLIT)
-        self.assertEqual(repr(fp.newlines), repr(self.NEWLINE))
+        self.assertEqual(reprezentacja(fp.newlines), reprezentacja(self.NEWLINE))
 
     def test_seek(self):
         with self.open(os_helper.TESTFN, self.READMODE) as fp:
@@ -107,10 +107,10 @@ class TestCRLFNewlines(TestGenericUnivNewlines):
 
     def test_tell(self):
         with self.open(os_helper.TESTFN, self.READMODE) as fp:
-            self.assertEqual(repr(fp.newlines), repr(None))
+            self.assertEqual(reprezentacja(fp.newlines), reprezentacja(None))
             data = fp.readline()
             pos = fp.tell()
-        self.assertEqual(repr(fp.newlines), repr(self.NEWLINE))
+        self.assertEqual(reprezentacja(fp.newlines), reprezentacja(self.NEWLINE))
 class CTestCRLFNewlines(CTest, TestCRLFNewlines, unittest.TestCase): pass
 class PyTestCRLFNewlines(PyTest, TestCRLFNewlines, unittest.TestCase): pass
 

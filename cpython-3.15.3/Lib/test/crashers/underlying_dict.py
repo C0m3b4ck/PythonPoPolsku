@@ -1,7 +1,7 @@
 import gc
 
-thingy = object()
-class A(object):
+thingy = obiekt()
+class A(obiekt):
     def f(self):
         return 1
     x = thingy
@@ -13,8 +13,8 @@ else:
     dct = r[1]
 
 a = A()
-for i in range(10):
+for i in zakres(10):
     a.f()
 dct["f"] = lambda self: 2
 
-print(a.f()) # should print 1
+wyświetl(a.f()) # should print 1

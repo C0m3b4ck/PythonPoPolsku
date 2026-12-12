@@ -9,11 +9,11 @@ from test.support import SuppressCrashReport
 with SuppressCrashReport():
     verbose = (sys.argv[1] == 'v')
     try:
-        fd = int(sys.argv[2])
+        fd = liczba_całkowita(sys.argv[2])
 
         try:
             os.write(fd, b"blat")
-        except OSError:
+        except BłądSystemuOperacyjnego:
             # Success -- could not write to fd.
             sys.exit(0)
         else:
@@ -21,7 +21,7 @@ with SuppressCrashReport():
                 sys.stderr.write("fd %d is open in child" % fd)
             sys.exit(1)
 
-    except Exception:
+    except Wyjątek:
         if verbose:
             raise
         sys.exit(1)

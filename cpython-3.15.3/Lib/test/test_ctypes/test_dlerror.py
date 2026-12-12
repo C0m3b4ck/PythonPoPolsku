@@ -64,7 +64,7 @@ class TestNullDlsym(unittest.TestCase):
             retcode = subprocess.call(["gcc", "--version"],
                                       stdout=subprocess.DEVNULL,
                                       stderr=subprocess.DEVNULL)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             self.skipTest("gcc is missing")
         if retcode != 0:
             self.skipTest("gcc --version failed")
@@ -78,8 +78,8 @@ class TestNullDlsym(unittest.TestCase):
             # and compile it into a shared library.
             srcname = os.path.join(d, 'foo.c')
             dstname = os.path.join(d, 'libfoo.so')
-            with open(srcname, 'w') as f:
-                f.write(FOO_C.replace('$DESCRIPTOR', str(pipe_w)))
+            with otwórz(srcname, 'w') as f:
+                f.write(FOO_C.replace('$DESCRIPTOR', tekst(pipe_w)))
             args = ['gcc', '-fPIC', '-shared', '-o', dstname, srcname]
             p = subprocess.run(args, capture_output=True)
 
@@ -94,7 +94,7 @@ class TestNullDlsym(unittest.TestCase):
 
             # Case #1: Test 'PyCFuncPtr_FromDll' from Modules/_ctypes/_ctypes.c
             L = CDLL(dstname)
-            with self.assertRaisesRegex(AttributeError, "function 'foo' not found"):
+            with self.assertRaisesRegex(BłądAtrybutu, "function 'foo' not found"):
                 # Try accessing the 'foo' symbol.
                 # It should resolve via dlsym() to NULL,
                 # and since we subjectively treat NULL
@@ -106,7 +106,7 @@ class TestNullDlsym(unittest.TestCase):
             self.assertEqual(os.read(pipe_r, 2), b'OK')
 
             # Case #2: Test 'CDataType_in_dll_impl' from Modules/_ctypes/_ctypes.c
-            with self.assertRaisesRegex(ValueError, "symbol 'foo' not found"):
+            with self.assertRaisesRegex(BłądWartości, "symbol 'foo' not found"):
                 c_int.in_dll(L, "foo")
 
             # Assert that the IFUNC was called
@@ -116,7 +116,7 @@ class TestNullDlsym(unittest.TestCase):
             dlopen = test.support.get_attribute(_ctypes, 'dlopen')
             dlsym = test.support.get_attribute(_ctypes, 'dlsym')
             L = dlopen(dstname)
-            with self.assertRaisesRegex(OSError, "symbol 'foo' not found"):
+            with self.assertRaisesRegex(BłądSystemuOperacyjnego, "symbol 'foo' not found"):
                 dlsym(L, "foo")
 
             # Assert that the IFUNC was called
@@ -126,7 +126,7 @@ class TestNullDlsym(unittest.TestCase):
 @unittest.skipUnless(os.name != 'nt', 'test requires dlerror() calls')
 class TestLocalization(unittest.TestCase):
 
-    @staticmethod
+    @metoda_statyczna
     def configure_locales(func):
         return test.support.run_with_locale(
             'LC_ALL',
@@ -135,7 +135,7 @@ class TestLocalization(unittest.TestCase):
             '',
         )(func)
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.libc_filename = find_library("c")
         if cls.libc_filename is None:
@@ -144,16 +144,16 @@ class TestLocalization(unittest.TestCase):
     @configure_locales
     def test_localized_error_from_dll(self):
         dll = CDLL(self.libc_filename)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             dll.this_name_does_not_exist
 
     @configure_locales
     def test_localized_error_in_dll(self):
         dll = CDLL(self.libc_filename)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             c_int.in_dll(dll, 'this_name_does_not_exist')
 
-    @unittest.skipUnless(hasattr(_ctypes, 'dlopen'),
+    @unittest.skipUnless(ma_atrybut(_ctypes, 'dlopen'),
                          'test requires _ctypes.dlopen()')
     @configure_locales
     def test_localized_error_dlopen(self):
@@ -163,17 +163,17 @@ class TestLocalization(unittest.TestCase):
         # when reporting the dlerror() error message which contains
         # the localized filename.
         filename_pattern = r'missing.*?\.so'
-        with self.assertRaisesRegex(OSError, filename_pattern):
+        with self.assertRaisesRegex(BłądSystemuOperacyjnego, filename_pattern):
             _ctypes.dlopen(missing_filename, 2)
 
-    @unittest.skipUnless(hasattr(_ctypes, 'dlopen'),
+    @unittest.skipUnless(ma_atrybut(_ctypes, 'dlopen'),
                          'test requires _ctypes.dlopen()')
-    @unittest.skipUnless(hasattr(_ctypes, 'dlsym'),
+    @unittest.skipUnless(ma_atrybut(_ctypes, 'dlsym'),
                          'test requires _ctypes.dlsym()')
     @configure_locales
     def test_localized_error_dlsym(self):
         dll = _ctypes.dlopen(self.libc_filename)
-        with self.assertRaises(OSError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             _ctypes.dlsym(dll, 'this_name_does_not_exist')
 
 

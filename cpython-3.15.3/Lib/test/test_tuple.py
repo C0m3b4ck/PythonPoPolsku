@@ -16,79 +16,79 @@ RUN_ALL_HASH_TESTS = False
 JUST_SHOW_HASH_RESULTS = False # if RUN_ALL_HASH_TESTS, just display
 
 class TupleTest(seq_tests.CommonTest):
-    type2test = tuple
+    type2test = krotka
 
     def test_getitem_error(self):
         t = ()
         msg = "tuple indices must be integers or slices"
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             t['a']
 
     def test_constructors(self):
-        super().test_constructors()
+        nadklasa().test_constructors()
         # calling built-in types without argument must return empty
-        self.assertEqual(tuple(), ())
+        self.assertEqual(krotka(), ())
         t0_3 = (0, 1, 2, 3)
-        t0_3_bis = tuple(t0_3)
+        t0_3_bis = krotka(t0_3)
         self.assertTrue(t0_3 is t0_3_bis)
-        self.assertEqual(tuple([]), ())
-        self.assertEqual(tuple([0, 1, 2, 3]), (0, 1, 2, 3))
-        self.assertEqual(tuple(''), ())
-        self.assertEqual(tuple('spam'), ('s', 'p', 'a', 'm'))
-        self.assertEqual(tuple(x for x in range(10) if x % 2),
+        self.assertEqual(krotka([]), ())
+        self.assertEqual(krotka([0, 1, 2, 3]), (0, 1, 2, 3))
+        self.assertEqual(krotka(''), ())
+        self.assertEqual(krotka('spam'), ('s', 'p', 'a', 'm'))
+        self.assertEqual(krotka(x for x in zakres(10) if x % 2),
                          (1, 3, 5, 7, 9))
 
     def test_keyword_args(self):
-        with self.assertRaisesRegex(TypeError, 'keyword argument'):
-            tuple(sequence=())
+        with self.assertRaisesRegex(BłądTypu, 'keyword argument'):
+            krotka(sequence=())
 
     def test_keywords_in_subclass(self):
-        class subclass(tuple):
+        class subclass(krotka):
             pass
         u = subclass([1, 2])
-        self.assertIs(type(u), subclass)
-        self.assertEqual(list(u), [1, 2])
-        with self.assertRaises(TypeError):
+        self.assertIs(rodzaj(u), subclass)
+        self.assertEqual(lista(u), [1, 2])
+        with self.assertRaises(BłądTypu):
             subclass(sequence=())
 
-        class subclass_with_init(tuple):
+        class subclass_with_init(krotka):
             def __init__(self, arg, newarg=None):
                 self.newarg = newarg
         u = subclass_with_init([1, 2], newarg=3)
-        self.assertIs(type(u), subclass_with_init)
-        self.assertEqual(list(u), [1, 2])
+        self.assertIs(rodzaj(u), subclass_with_init)
+        self.assertEqual(lista(u), [1, 2])
         self.assertEqual(u.newarg, 3)
 
-        class subclass_with_new(tuple):
+        class subclass_with_new(krotka):
             def __new__(cls, arg, newarg=None):
-                self = super().__new__(cls, arg)
+                self = nadklasa().__new__(cls, arg)
                 self.newarg = newarg
                 return self
         u = subclass_with_new([1, 2], newarg=3)
-        self.assertIs(type(u), subclass_with_new)
-        self.assertEqual(list(u), [1, 2])
+        self.assertIs(rodzaj(u), subclass_with_new)
+        self.assertEqual(lista(u), [1, 2])
         self.assertEqual(u.newarg, 3)
 
     def test_truth(self):
-        super().test_truth()
+        nadklasa().test_truth()
         self.assertTrue(not ())
         self.assertTrue((42, ))
 
     def test_len(self):
-        super().test_len()
-        self.assertEqual(len(()), 0)
-        self.assertEqual(len((0,)), 1)
-        self.assertEqual(len((0, 1, 2)), 3)
+        nadklasa().test_len()
+        self.assertEqual(długość(()), 0)
+        self.assertEqual(długość((0,)), 1)
+        self.assertEqual(długość((0, 1, 2)), 3)
 
     def test_iadd(self):
-        super().test_iadd()
+        nadklasa().test_iadd()
         u = (0, 1)
         u2 = u
         u += (2, 3)
         self.assertTrue(u is not u2)
 
     def test_imul(self):
-        super().test_imul()
+        nadklasa().test_imul()
         u = (0, 1)
         u2 = u
         u *= 3
@@ -97,16 +97,16 @@ class TupleTest(seq_tests.CommonTest):
     def test_tupleresizebug(self):
         # Check that a specific bug in _PyTuple_Resize() is squashed.
         def f():
-            for i in range(1000):
+            for i in zakres(1000):
                 yield i
-        self.assertEqual(list(tuple(f())), list(range(1000)))
+        self.assertEqual(lista(krotka(f())), lista(zakres(1000)))
 
     # We expect tuples whose base components have deterministic hashes to
     # have deterministic hashes too - and, indeed, the same hashes across
     # platforms with hash codes of the same bit width.
     def test_hash_exact(self):
         def check_one_exact(t, e32, e64):
-            got = hash(t)
+            got = skrót(t)
             expected = e32 if support.NHASHBITS == 32 else e64
             if got != expected:
                 msg = f"FAIL hash({t!r}) == {got} != {expected}"
@@ -126,10 +126,10 @@ class TupleTest(seq_tests.CommonTest):
         # This should raise a RecursionError and not crash.
         # See https://github.com/python/cpython/issues/154318.
         t = ()
-        for _ in range(500_000):
+        for _ in zakres(500_000):
             t = (t,)
-        with self.assertRaisesRegex(RecursionError, "while hashing a tuple"):
-            hash(t)
+        with self.assertRaisesRegex(BłądRekurencji, "while hashing a tuple"):
+            skrót(t)
 
     # Various tests for hashing of tuples to check that we get few collisions.
     # Does something only if RUN_ALL_HASH_TESTS is true.
@@ -151,12 +151,12 @@ class TupleTest(seq_tests.CommonTest):
         def tryone_inner(tag, nbins, hashes, expected=None, zlimit=None):
             from collections import Counter
 
-            nballs = len(hashes)
+            nballs = długość(hashes)
             mean, sdev = support.collision_stats(nbins, nballs)
             c = Counter(hashes)
-            collisions = nballs - len(c)
+            collisions = nballs - długość(c)
             z = (collisions - mean) / sdev
-            pileup = max(c.values()) - 1
+            pileup = maksimum(c.values()) - 1
             del c
             got = (collisions, pileup)
             failed = False
@@ -172,7 +172,7 @@ class TupleTest(seq_tests.CommonTest):
                 msg += f"coll {collisions:,} z {z:+.1f}"
                 if JUST_SHOW_HASH_RESULTS:
                     import sys
-                    print(msg, file=sys.__stdout__)
+                    wyświetl(msg, file=sys.__stdout__)
                 else:
                     self.fail(msg)
 
@@ -180,7 +180,7 @@ class TupleTest(seq_tests.CommonTest):
                    native32=None, native64=None, hi32=None, lo32=None,
                    zlimit=None):
             NHASHBITS = support.NHASHBITS
-            hashes = list(map(hash, xs))
+            hashes = lista(przekształć(skrót, xs))
             tryone_inner(tag + f"; {NHASHBITS}-bit hash codes",
                          1 << NHASHBITS,
                          hashes,
@@ -204,18 +204,18 @@ class TupleTest(seq_tests.CommonTest):
 
         # Tuples of smallish positive integers are common - nice if we
         # get "better than random" for these.
-        tryone("range(100) by 3", list(product(range(100), repeat=3)),
+        tryone("range(100) by 3", lista(product(zakres(100), repeat=3)),
                (0, 0), (0, 0), (4, 1), (0, 0))
 
         # A previous hash had systematic problems when mixing integers of
         # similar magnitude but opposite sign, obscurely related to that
         # j ^ -2 == -j when j is odd.
-        cands = list(range(-10, -1)) + list(range(9))
+        cands = lista(zakres(-10, -1)) + lista(zakres(9))
 
         # Note:  -1 is omitted because hash(-1) == hash(-2) == -2, and
         # there's nothing the tuple hash can do to avoid collisions
         # inherited from collisions in the tuple components' hashes.
-        tryone("-10 .. 8 by 4", list(product(cands, repeat=4)),
+        tryone("-10 .. 8 by 4", lista(product(cands, repeat=4)),
                (0, 0), (0, 0), (0, 0), (0, 0))
         del cands
 
@@ -225,18 +225,18 @@ class TupleTest(seq_tests.CommonTest):
         # both propagate low bits to the left and high bits to the
         # right.  This is also complicated a bit in that there are
         # collisions among the hashes of the integers in L alone.
-        L = [n << 60 for n in range(100)]
-        tryone("0..99 << 60 by 3", list(product(L, repeat=3)),
+        L = [n << 60 for n in zakres(100)]
+        tryone("0..99 << 60 by 3", lista(product(L, repeat=3)),
                (0, 0), (0, 0), (0, 0), (324, 1))
         del L
 
         # Used to suffer a massive number of collisions.
-        tryone("[-3, 3] by 18", list(product([-3, 3], repeat=18)),
+        tryone("[-3, 3] by 18", lista(product([-3, 3], repeat=18)),
                (7, 1), (0, 0), (7, 1), (6, 1))
 
         # And even worse.  hash(0.5) has only a single bit set, at the
         # high end. A decent hash needs to propagate high bits right.
-        tryone("[0, 0.5] by 18", list(product([0, 0.5], repeat=18)),
+        tryone("[0, 0.5] by 18", lista(product([0, 0.5], repeat=18)),
                (5, 1), (0, 0), (9, 1), (12, 1))
 
         # Hashes of ints and floats are the same across platforms.
@@ -249,7 +249,7 @@ class TupleTest(seq_tests.CommonTest):
         # (in all bit positions) on _its_ own.  We can at least test
         # that the tuple hash doesn't systematically ruin that.
         tryone("4-char tuples",
-               list(product("abcdefghijklmnopqrstuvwxyz", repeat=4)),
+               lista(product("abcdefghijklmnopqrstuvwxyz", repeat=4)),
                zlimit=4.0)
 
         # The "old tuple test".  See https://bugs.python.org/issue942952.
@@ -258,10 +258,10 @@ class TupleTest(seq_tests.CommonTest):
         #   spreads closely spaced values
         #   doesn't exhibit cancellation in tuples like (x,(x,y))
         N = 50
-        base = list(range(N))
-        xp = list(product(base, repeat=2))
-        inps = base + list(product(base, xp)) + \
-                     list(product(xp, base)) + xp + list(zip(base))
+        base = lista(zakres(N))
+        xp = lista(product(base, repeat=2))
+        inps = base + lista(product(base, xp)) + \
+                     lista(product(xp, base)) + xp + lista(spakuj(base))
         tryone("old tuple test", inps,
                (2, 1), (0, 0), (52, 49), (7, 1))
         del base, xp, inps
@@ -270,11 +270,11 @@ class TupleTest(seq_tests.CommonTest):
         # Even more tortured nesting, and a mix of signed ints of very
         # small magnitude.
         n = 5
-        A = [x for x in range(-n, n+1) if x != -1]
+        A = [x for x in zakres(-n, n+1) if x != -1]
         B = A + [(a,) for a in A]
-        L2 = list(product(A, repeat=2))
-        L3 = L2 + list(product(A, repeat=3))
-        L4 = L3 + list(product(A, repeat=4))
+        L2 = lista(product(A, repeat=2))
+        L3 = L2 + lista(product(A, repeat=3))
+        L4 = L3 + lista(product(A, repeat=4))
         # T = list of testcases. These consist of all (possibly nested
         # at most 2 levels deep) tuples containing at most 4 items from
         # the set A.
@@ -287,20 +287,20 @@ class TupleTest(seq_tests.CommonTest):
         T += product(B, L2, B)
         T += product(L2, B, B)
         T += product(B, repeat=4)
-        assert len(T) == 345130
+        assert długość(T) == 345130
         tryone("new tuple test", T,
                (9, 1), (0, 0), (21, 5), (6, 1))
 
     def test_repr(self):
-        l0 = tuple()
+        l0 = krotka()
         l2 = (0, 1, 2)
         a0 = self.type2test(l0)
         a2 = self.type2test(l2)
 
-        self.assertEqual(str(a0), repr(l0))
-        self.assertEqual(str(a2), repr(l2))
-        self.assertEqual(repr(a0), "()")
-        self.assertEqual(repr(a2), "(0, 1, 2)")
+        self.assertEqual(tekst(a0), reprezentacja(l0))
+        self.assertEqual(tekst(a2), reprezentacja(l2))
+        self.assertEqual(reprezentacja(a0), "()")
+        self.assertEqual(reprezentacja(a2), "(0, 1, 2)")
 
     # Checks that t is not tracked without any GC collections.
     def _not_tracked_instantly(self, t):
@@ -333,18 +333,18 @@ class TupleTest(seq_tests.CommonTest):
         self._not_tracked_instantly((1, 2, "a"))
         self._not_tracked_instantly((1, 2) * 5)
         self._not_tracked_instantly((12, 10**10, 'a_' * 100))
-        self._not_tracked_instantly((object(),))
+        self._not_tracked_instantly((obiekt(),))
 
         self._not_tracked(((1, x), y, (2, 3)))
-        self._not_tracked((1, 2, (None, True, False, ()), int))
-        self._not_tracked((object(), ()))
+        self._not_tracked((1, 2, (None, True, False, ()), liczba_całkowita))
+        self._not_tracked((obiekt(), ()))
 
         # Tuples with mutable elements are always tracked, even if those
         # elements are not tracked right now.
         self._tracked(([],))
         self._tracked(([1],))
         self._tracked(({},))
-        self._tracked((set(),))
+        self._tracked((zbiór(),))
         self._tracked((x, y, z))
 
     def check_track_dynamic(self, tp, always_track):
@@ -353,48 +353,48 @@ class TupleTest(seq_tests.CommonTest):
         check = self._tracked if always_track else self._not_tracked
         check(tp())
         check(tp([]))
-        check(tp(set()))
+        check(tp(zbiór()))
         check(tp([1, x, y]))
         check(tp(obj for obj in [1, x, y]))
-        check(tp(set([1, x, y])))
-        check(tp(tuple([obj]) for obj in [1, x, y]))
-        check(tuple(tp([obj]) for obj in [1, x, y]))
+        check(tp(zbiór([1, x, y])))
+        check(tp(krotka([obj]) for obj in [1, x, y]))
+        check(krotka(tp([obj]) for obj in [1, x, y]))
 
         self._tracked(tp([z]))
         self._tracked(tp([[x, y]]))
         self._tracked(tp([{x: y}]))
         self._tracked(tp(obj for obj in [x, y, z]))
-        self._tracked(tp(tuple([obj]) for obj in [x, y, z]))
-        self._tracked(tuple(tp([obj]) for obj in [x, y, z]))
+        self._tracked(tp(krotka([obj]) for obj in [x, y, z]))
+        self._tracked(krotka(tp([obj]) for obj in [x, y, z]))
 
         t = tp([1, x, y, z])
-        self.assertEqual(type(t), tp)
+        self.assertEqual(rodzaj(t), tp)
         self._tracked(t)
-        self.assertEqual(type(t[:]), tuple)
+        self.assertEqual(rodzaj(t[:]), krotka)
         self._tracked(t[:])
 
     @support.cpython_only
     def test_track_dynamic(self):
         # Test GC-optimization of dynamically constructed tuples.
-        self.check_track_dynamic(tuple, False)
+        self.check_track_dynamic(krotka, False)
 
     @support.cpython_only
     def test_track_subtypes(self):
         # Tuple subtypes must always be tracked
-        class MyTuple(tuple):
+        class MyTuple(krotka):
             pass
         self.check_track_dynamic(MyTuple, True)
 
     @support.cpython_only
     def test_bug7466(self):
         # Trying to untrack an unfinished tuple could crash Python
-        self._not_tracked(tuple(gc.collect() for i in range(101)))
+        self._not_tracked(krotka(gc.collect() for i in zakres(101)))
 
     def test_repr_large(self):
         # Check the repr of large list objects
         def check(n):
             l = (0,) * n
-            s = repr(l)
+            s = reprezentacja(l)
             self.assertEqual(s,
                 '(' + ', '.join(['0'] * n) + ')')
         check(10)       # check our checking code
@@ -404,38 +404,38 @@ class TupleTest(seq_tests.CommonTest):
         # Userlist iterators don't support pickling yet since
         # they are based on generators.
         data = self.type2test([4, 5, 6, 7])
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
-            itorg = iter(data)
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
+            itorg = iterator(data)
             d = pickle.dumps(itorg, proto)
             it = pickle.loads(d)
-            self.assertEqual(type(itorg), type(it))
+            self.assertEqual(rodzaj(itorg), rodzaj(it))
             self.assertEqual(self.type2test(it), self.type2test(data))
 
             it = pickle.loads(d)
-            next(it)
+            następny(it)
             d = pickle.dumps(it, proto)
             self.assertEqual(self.type2test(it), self.type2test(data)[1:])
 
     def test_reversed_pickle(self):
         data = self.type2test([4, 5, 6, 7])
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
-            itorg = reversed(data)
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
+            itorg = odwróć(data)
             d = pickle.dumps(itorg, proto)
             it = pickle.loads(d)
-            self.assertEqual(type(itorg), type(it))
-            self.assertEqual(self.type2test(it), self.type2test(reversed(data)))
+            self.assertEqual(rodzaj(itorg), rodzaj(it))
+            self.assertEqual(self.type2test(it), self.type2test(odwróć(data)))
 
             it = pickle.loads(d)
-            next(it)
+            następny(it)
             d = pickle.dumps(it, proto)
-            self.assertEqual(self.type2test(it), self.type2test(reversed(data))[1:])
+            self.assertEqual(self.type2test(it), self.type2test(odwróć(data))[1:])
 
     def test_no_comdat_folding(self):
         # Issue 8847: In the PGO build, the MSVC linker's COMDAT folding
         # optimization causes failures in code that relies on distinct
         # function addresses.
-        class T(tuple): pass
-        with self.assertRaises(TypeError):
+        class T(krotka): pass
+        with self.assertRaises(BłądTypu):
             [3,] + T((1,2))
 
     def test_lexicographic_ordering(self):

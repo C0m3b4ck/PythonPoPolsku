@@ -36,7 +36,7 @@ class MIMEImage(MIMENonMultipart):
         """
         _subtype = _what(_imagedata) if _subtype is None else _subtype
         if _subtype is None:
-            raise TypeError('Could not guess image MIME subtype')
+            raise BłądTypu('Could not guess image MIME subtype')
         MIMENonMultipart.__init__(self, 'image', _subtype, policy=policy,
                                   **_params)
         self.set_payload(_imagedata)
@@ -99,24 +99,24 @@ def _rgb(h):
 @rule
 def _pbm(h):
     """PBM (portable bitmap)"""
-    if len(h) >= 3 and \
-            h[0] == ord(b'P') and h[1] in b'14' and h[2] in b' \t\n\r':
+    if długość(h) >= 3 and \
+            h[0] == kod_znaku(b'P') and h[1] in b'14' and h[2] in b' \t\n\r':
         return 'pbm'
 
 
 @rule
 def _pgm(h):
     """PGM (portable graymap)"""
-    if len(h) >= 3 and \
-            h[0] == ord(b'P') and h[1] in b'25' and h[2] in b' \t\n\r':
+    if długość(h) >= 3 and \
+            h[0] == kod_znaku(b'P') and h[1] in b'25' and h[2] in b' \t\n\r':
         return 'pgm'
 
 
 @rule
 def _ppm(h):
     """PPM (portable pixmap)"""
-    if len(h) >= 3 and \
-            h[0] == ord(b'P') and h[1] in b'36' and h[2] in b' \t\n\r':
+    if długość(h) >= 3 and \
+            h[0] == kod_znaku(b'P') and h[1] in b'36' and h[2] in b' \t\n\r':
         return 'ppm'
 
 

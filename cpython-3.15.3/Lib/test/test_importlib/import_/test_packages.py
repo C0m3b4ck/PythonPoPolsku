@@ -18,7 +18,7 @@ class ParentModuleTests:
     def test_bad_parent(self):
         with util.mock_spec('pkg.module') as mock:
             with util.import_state(meta_path=[mock]):
-                with self.assertRaises(ImportError) as cm:
+                with self.assertRaises(BłądImportu) as cm:
                     self.__import__('pkg.module')
                 self.assertEqual(cm.exception.name, 'pkg')
 
@@ -30,11 +30,11 @@ class ParentModuleTests:
                                  module_code={'pkg': __init__})
         with mock:
             with util.import_state(meta_path=[mock]):
-                with self.assertRaises(ZeroDivisionError):
+                with self.assertRaises(BłądDzieleniaPrzezZero):
                     self.__import__('pkg')
                 self.assertNotIn('pkg', sys.modules)
                 self.assertIn('pkg.module', sys.modules)
-                with self.assertRaises(ZeroDivisionError):
+                with self.assertRaises(BłądDzieleniaPrzezZero):
                     self.__import__('pkg.module')
                 self.assertNotIn('pkg', sys.modules)
                 self.assertIn('pkg.module', sys.modules)
@@ -47,12 +47,12 @@ class ParentModuleTests:
                                  module_code={'pkg': __init__})
         with mock:
             with util.import_state(meta_path=[mock]):
-                with self.assertRaises((ZeroDivisionError, ImportError)):
+                with self.assertRaises((BłądDzieleniaPrzezZero, BłądImportu)):
                     # This raises ImportError on the "from . import module"
                     # line, not sure why.
                     self.__import__('pkg')
                 self.assertNotIn('pkg', sys.modules)
-                with self.assertRaises((ZeroDivisionError, ImportError)):
+                with self.assertRaises((BłądDzieleniaPrzezZero, BłądImportu)):
                     self.__import__('pkg.module')
                 self.assertNotIn('pkg', sys.modules)
                 # XXX False
@@ -67,12 +67,12 @@ class ParentModuleTests:
                                  module_code={'pkg.subpkg': __init__})
         with mock:
             with util.import_state(meta_path=[mock]):
-                with self.assertRaises((ZeroDivisionError, ImportError)):
+                with self.assertRaises((BłądDzieleniaPrzezZero, BłądImportu)):
                     # This raises ImportError on the "from ..subpkg import module"
                     # line, not sure why.
                     self.__import__('pkg.subpkg')
                 self.assertNotIn('pkg.subpkg', sys.modules)
-                with self.assertRaises((ZeroDivisionError, ImportError)):
+                with self.assertRaises((BłądDzieleniaPrzezZero, BłądImportu)):
                     self.__import__('pkg.subpkg.module')
                 self.assertNotIn('pkg.subpkg', sys.modules)
                 # XXX False
@@ -80,8 +80,8 @@ class ParentModuleTests:
 
     def test_module_not_package(self):
         # Try to import a submodule from a non-package should raise ImportError.
-        assert not hasattr(sys, '__path__')
-        with self.assertRaises(ImportError) as cm:
+        assert not ma_atrybut(sys, '__path__')
+        with self.assertRaises(BłądImportu) as cm:
             self.__import__('sys.no_submodules_here')
         self.assertEqual(cm.exception.name, 'sys.no_submodules_here')
 

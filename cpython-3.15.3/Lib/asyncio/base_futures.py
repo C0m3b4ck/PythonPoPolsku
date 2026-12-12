@@ -17,13 +17,13 @@ def isfuture(obj):
     itself as duck-type compatible by setting _asyncio_future_blocking.
     See comment in Future for more details.
     """
-    return (hasattr(obj.__class__, '_asyncio_future_blocking') and
+    return (ma_atrybut(obj.__class__, '_asyncio_future_blocking') and
             obj._asyncio_future_blocking is not None)
 
 
 def _format_callbacks(cb):
     """helper function for Future.__repr__"""
-    size = len(cb)
+    size = długość(cb)
     if not size:
         cb = ''
 

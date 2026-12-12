@@ -17,8 +17,8 @@ class TestCP932Map(multibytecodec_support.TestBase_Mapping,
         (b'\xfe', '\uf8f2'),
         (b'\xff', '\uf8f3'),
     ]
-    for i in range(0xa1, 0xe0):
-        supmaps.append((bytes([i]), chr(i+0xfec0)))
+    for i in zakres(0xa1, 0xe0):
+        supmaps.append((bajty([i]), znak(i+0xfec0)))
 
 
 class TestEUCJPCOMPATMap(multibytecodec_support.TestBase_Mapping,

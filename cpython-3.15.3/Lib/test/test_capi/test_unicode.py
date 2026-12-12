@@ -7,7 +7,7 @@ from threading import Thread
 
 try:
     import ctypes
-except ImportError:
+except BłądImportu:
     ctypes = None
 
 # Skip the test if one these modules is not available
@@ -24,7 +24,7 @@ INVALID_CHAR = MAX_UNICODE + 1
 MAX_INVALID_CHAR = 0xFFFF_FFFF
 NULL = None
 
-class Str(str):
+class Str(tekst):
     pass
 
 class StrLike:
@@ -47,7 +47,7 @@ SSTATE_INTERNED_IMMORTAL_STATIC = 3
 def assert_invalid_string(testcase, text):
     # Check that a Unicode string contains invalid characters:
     # not in range [U+0000; U+10ffff]
-    testcase.assertRaises(SystemError, list, text)
+    testcase.assertRaises(BłądSystemowy, lista, text)
 
 
 class CAPITest(unittest.TestCase):
@@ -62,7 +62,7 @@ class CAPITest(unittest.TestCase):
         self.assertFalse(check(b'abc'))
         self.assertFalse(check(3))
         self.assertFalse(check([]))
-        self.assertFalse(check(object()))
+        self.assertFalse(check(obiekt()))
 
         # CRASHES check(NULL)
 
@@ -80,18 +80,18 @@ class CAPITest(unittest.TestCase):
 
         for maxchar in 0, 0x61, 0xa1, 0x4f60, 0x1f600, 0x10ffff:
             self.assertEqual(new(0, maxchar), '')
-            self.assertEqual(new(5, maxchar), chr(maxchar)*5)
-            self.assertRaises(MemoryError, new, PY_SSIZE_T_MAX, maxchar)
+            self.assertEqual(new(5, maxchar), znak(maxchar)*5)
+            self.assertRaises(BłądPamięci, new, PY_SSIZE_T_MAX, maxchar)
         self.assertEqual(new(0, INVALID_CHAR), '')
-        self.assertRaises(MemoryError, new, PY_SSIZE_T_MAX//2, 0x4f60)
-        self.assertRaises(MemoryError, new, PY_SSIZE_T_MAX//2+1, 0x4f60)
-        self.assertRaises(MemoryError, new, PY_SSIZE_T_MAX//2, 0x1f600)
-        self.assertRaises(MemoryError, new, PY_SSIZE_T_MAX//2+1, 0x1f600)
-        self.assertRaises(MemoryError, new, PY_SSIZE_T_MAX//4, 0x1f600)
-        self.assertRaises(MemoryError, new, PY_SSIZE_T_MAX//4+1, 0x1f600)
-        self.assertRaises(SystemError, new, 5, INVALID_CHAR)
-        self.assertRaises(SystemError, new, -1, 0)
-        self.assertRaises(SystemError, new, PY_SSIZE_T_MIN, 0)
+        self.assertRaises(BłądPamięci, new, PY_SSIZE_T_MAX//2, 0x4f60)
+        self.assertRaises(BłądPamięci, new, PY_SSIZE_T_MAX//2+1, 0x4f60)
+        self.assertRaises(BłądPamięci, new, PY_SSIZE_T_MAX//2, 0x1f600)
+        self.assertRaises(BłądPamięci, new, PY_SSIZE_T_MAX//2+1, 0x1f600)
+        self.assertRaises(BłądPamięci, new, PY_SSIZE_T_MAX//4, 0x1f600)
+        self.assertRaises(BłądPamięci, new, PY_SSIZE_T_MAX//4+1, 0x1f600)
+        self.assertRaises(BłądSystemowy, new, 5, INVALID_CHAR)
+        self.assertRaises(BłądSystemowy, new, -1, 0)
+        self.assertRaises(BłądSystemowy, new, PY_SSIZE_T_MIN, 0)
 
     def test_fill(self):
         """Test PyUnicode_Fill()"""
@@ -105,28 +105,28 @@ class CAPITest(unittest.TestCase):
         ]
         chars = [0x78, 0xa9, 0x20ac, 0x1f638]
 
-        for idx, fill_char in enumerate(chars):
+        for idx, fill_char in wylicz(chars):
             # wide -> narrow: exceed maxchar limitation
             for to in strings[:idx]:
-                self.assertRaises(ValueError, fill, to, 0, 0, fill_char)
+                self.assertRaises(BłądWartości, fill, to, 0, 0, fill_char)
             for to in strings[idx:]:
-                for start in [*range(7), PY_SSIZE_T_MAX]:
-                    for length in [*range(-1, 7 - start), PY_SSIZE_T_MIN, PY_SSIZE_T_MAX]:
-                        filled = max(min(length, 5 - start), 0)
+                for start in [*zakres(7), PY_SSIZE_T_MAX]:
+                    for length in [*zakres(-1, 7 - start), PY_SSIZE_T_MIN, PY_SSIZE_T_MAX]:
+                        filled = maksimum(minimum(length, 5 - start), 0)
                         if filled == 5 and to != strings[idx]:
                             # narrow -> wide
                             # Tests omitted since this creates invalid strings.
                             continue
-                        expected = to[:start] + chr(fill_char) * filled + to[start + filled:]
+                        expected = to[:start] + znak(fill_char) * filled + to[start + filled:]
                         self.assertEqual(fill(to, start, length, fill_char),
                                         (expected, filled))
 
         s = strings[0]
-        self.assertRaises(IndexError, fill, s, -1, 0, 0x78)
-        self.assertRaises(IndexError, fill, s, PY_SSIZE_T_MIN, 0, 0x78)
-        self.assertRaises(ValueError, fill, s, 0, 0, INVALID_CHAR)
-        self.assertRaises(SystemError, fill, b'abc', 0, 0, 0x78)
-        self.assertRaises(SystemError, fill, [], 0, 0, 0x78)
+        self.assertRaises(BłądIndeksu, fill, s, -1, 0, 0x78)
+        self.assertRaises(BłądIndeksu, fill, s, PY_SSIZE_T_MIN, 0, 0x78)
+        self.assertRaises(BłądWartości, fill, s, 0, 0, INVALID_CHAR)
+        self.assertRaises(BłądSystemowy, fill, b'abc', 0, 0, 0x78)
+        self.assertRaises(BłądSystemowy, fill, [], 0, 0, 0x78)
         # CRASHES fill(s, 0, NULL, 0, 0)
         # CRASHES fill(NULL, 0, 0, 0x78)
         # TODO: Test PyUnicode_Fill() with non-modifiable unicode.
@@ -139,21 +139,21 @@ class CAPITest(unittest.TestCase):
         ]
         # one character for every kind + out of range code
         chars = [0x78, 0xa9, 0x20ac, 0x1f638, INVALID_CHAR]
-        for i, s in enumerate(strings):
-            for j, c in enumerate(chars):
+        for i, s in wylicz(strings):
+            for j, c in wylicz(chars):
                 if j <= i:
                     self.assertEqual(writechar(s, 1, c),
-                                     (s[:1] + chr(c) + s[2:], 0))
+                                     (s[:1] + znak(c) + s[2:], 0))
                 elif check:
-                    self.assertRaises(ValueError, writechar, s, 1, c)
+                    self.assertRaises(BłądWartości, writechar, s, 1, c)
 
         if check:
-            self.assertRaises(IndexError, writechar, 'abc', 3, 0x78)
-            self.assertRaises(IndexError, writechar, 'abc', -1, 0x78)
-            self.assertRaises(IndexError, writechar, 'abc', PY_SSIZE_T_MAX, 0x78)
-            self.assertRaises(IndexError, writechar, 'abc', PY_SSIZE_T_MIN, 0x78)
-            self.assertRaises(TypeError, writechar, b'abc', 0, 0x78)
-            self.assertRaises(TypeError, writechar, [], 0, 0x78)
+            self.assertRaises(BłądIndeksu, writechar, 'abc', 3, 0x78)
+            self.assertRaises(BłądIndeksu, writechar, 'abc', -1, 0x78)
+            self.assertRaises(BłądIndeksu, writechar, 'abc', PY_SSIZE_T_MAX, 0x78)
+            self.assertRaises(BłądIndeksu, writechar, 'abc', PY_SSIZE_T_MIN, 0x78)
+            self.assertRaises(BłądTypu, writechar, b'abc', 0, 0x78)
+            self.assertRaises(BłądTypu, writechar, [], 0, 0x78)
             # CRASHES writechar(NULL, 0, 0x78)
             # TODO: Test PyUnicode_WriteChar() with non-modifiable and legacy
             # unicode.
@@ -172,8 +172,8 @@ class CAPITest(unittest.TestCase):
         resize_null = _testlimitedcapi.unicode_resize_null
 
         def resize(s, length, new=True, compute_hash=False):
-            if s is not NULL and isinstance(s, str):
-                old_length = len(s)
+            if s is not NULL and jest_instancją(s, tekst):
+                old_length = długość(s)
             else:
                 old_length = 0
             result, int_result, refcnt, is_new_obj = _resize(s, length,
@@ -220,22 +220,22 @@ class CAPITest(unittest.TestCase):
                         self.assertEqual(resize(s, 0, new, compute_hash),
                                          '')
 
-                        with self.assertRaises(MemoryError):
+                        with self.assertRaises(BłądPamięci):
                             resize(s, PY_SSIZE_T_MAX, new, compute_hash)
-                        with self.assertRaises(SystemError):
+                        with self.assertRaises(BłądSystemowy):
                             resize(s, -1, new, compute_hash)
-                        with self.assertRaises(SystemError):
+                        with self.assertRaises(BłądSystemowy):
                             resize(s, PY_SSIZE_T_MIN, new, compute_hash)
 
-        self.assertRaises(SystemError, resize, b'abc', 0)
-        self.assertRaises(SystemError, resize, [], 0)
-        self.assertRaises(SystemError, resize, NULL, 0)
+        self.assertRaises(BłądSystemowy, resize, b'abc', 0)
+        self.assertRaises(BłądSystemowy, resize, [], 0)
+        self.assertRaises(BłądSystemowy, resize, NULL, 0)
         # TODO: Test PyUnicode_Resize() with non-modifiable and legacy unicode
         # and with NULL as the address.
 
         # Test PyUnicode_Resize(NULL, length)
-        self.assertRaises(SystemError, resize_null, 0)
-        self.assertRaises(SystemError, resize_null, 123)
+        self.assertRaises(BłądSystemowy, resize_null, 0)
+        self.assertRaises(BłądSystemowy, resize_null, 123)
 
     def test_append(self):
         """Test PyUnicode_Append()"""
@@ -251,14 +251,14 @@ class CAPITest(unittest.TestCase):
                 expected = left + right
                 self.assertEqual(append(left, right), expected)
 
-        self.assertRaises(SystemError, append, 'abc', b'abc')
-        self.assertRaises(SystemError, append, b'abc', 'abc')
-        self.assertRaises(SystemError, append, b'abc', b'abc')
-        self.assertRaises(SystemError, append, 'abc', [])
-        self.assertRaises(SystemError, append, [], 'abc')
-        self.assertRaises(SystemError, append, [], [])
-        self.assertRaises(SystemError, append, NULL, 'abc')
-        self.assertRaises(SystemError, append, 'abc', NULL)
+        self.assertRaises(BłądSystemowy, append, 'abc', b'abc')
+        self.assertRaises(BłądSystemowy, append, b'abc', 'abc')
+        self.assertRaises(BłądSystemowy, append, b'abc', b'abc')
+        self.assertRaises(BłądSystemowy, append, 'abc', [])
+        self.assertRaises(BłądSystemowy, append, [], 'abc')
+        self.assertRaises(BłądSystemowy, append, [], [])
+        self.assertRaises(BłądSystemowy, append, NULL, 'abc')
+        self.assertRaises(BłądSystemowy, append, 'abc', NULL)
         # TODO: Test PyUnicode_Append() with modifiable unicode
         # and with NULL as the address.
         # TODO: Check reference counts.
@@ -276,14 +276,14 @@ class CAPITest(unittest.TestCase):
             for right in strings:
                 self.assertEqual(appendanddel(left, right), left + right)
 
-        self.assertRaises(SystemError, appendanddel, 'abc', b'abc')
-        self.assertRaises(SystemError, appendanddel, b'abc', 'abc')
-        self.assertRaises(SystemError, appendanddel, b'abc', b'abc')
-        self.assertRaises(SystemError, appendanddel, 'abc', [])
-        self.assertRaises(SystemError, appendanddel, [], 'abc')
-        self.assertRaises(SystemError, appendanddel, [], [])
-        self.assertRaises(SystemError, appendanddel, NULL, 'abc')
-        self.assertRaises(SystemError, appendanddel, 'abc', NULL)
+        self.assertRaises(BłądSystemowy, appendanddel, 'abc', b'abc')
+        self.assertRaises(BłądSystemowy, appendanddel, b'abc', 'abc')
+        self.assertRaises(BłądSystemowy, appendanddel, b'abc', b'abc')
+        self.assertRaises(BłądSystemowy, appendanddel, 'abc', [])
+        self.assertRaises(BłądSystemowy, appendanddel, [], 'abc')
+        self.assertRaises(BłądSystemowy, appendanddel, [], [])
+        self.assertRaises(BłądSystemowy, appendanddel, NULL, 'abc')
+        self.assertRaises(BłądSystemowy, appendanddel, 'abc', NULL)
         # TODO: Test PyUnicode_AppendAndDel() with modifiable unicode
         # and with NULL as the address.
         # TODO: Check reference counts.
@@ -298,18 +298,18 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(fromstringandsize(b'\xc2\xa1\xc2\xa2'), '\xa1\xa2')
         self.assertEqual(fromstringandsize(b'\xe4\xbd\xa0'), '\u4f60')
         self.assertEqual(fromstringandsize(b'\xf0\x9f\x98\x80'), '\U0001f600')
-        self.assertRaises(UnicodeDecodeError, fromstringandsize, b'\xc2\xa1', 1)
-        self.assertRaises(UnicodeDecodeError, fromstringandsize, b'\xa1', 1)
+        self.assertRaises(BłądDekodowaniaUnicode, fromstringandsize, b'\xc2\xa1', 1)
+        self.assertRaises(BłądDekodowaniaUnicode, fromstringandsize, b'\xa1', 1)
         self.assertEqual(fromstringandsize(b'', 0), '')
         self.assertEqual(fromstringandsize(NULL, 0), '')
 
-        self.assertRaises(MemoryError, fromstringandsize, b'abc', PY_SSIZE_T_MAX)
-        self.assertRaises(SystemError, fromstringandsize, b'abc', -1)
-        self.assertRaises(SystemError, fromstringandsize, b'abc', PY_SSIZE_T_MIN)
-        self.assertRaises(SystemError, fromstringandsize, NULL, -1)
-        self.assertRaises(SystemError, fromstringandsize, NULL, PY_SSIZE_T_MIN)
-        self.assertRaises(SystemError, fromstringandsize, NULL, 3)
-        self.assertRaises(SystemError, fromstringandsize, NULL, PY_SSIZE_T_MAX)
+        self.assertRaises(BłądPamięci, fromstringandsize, b'abc', PY_SSIZE_T_MAX)
+        self.assertRaises(BłądSystemowy, fromstringandsize, b'abc', -1)
+        self.assertRaises(BłądSystemowy, fromstringandsize, b'abc', PY_SSIZE_T_MIN)
+        self.assertRaises(BłądSystemowy, fromstringandsize, NULL, -1)
+        self.assertRaises(BłądSystemowy, fromstringandsize, NULL, PY_SSIZE_T_MIN)
+        self.assertRaises(BłądSystemowy, fromstringandsize, NULL, 3)
+        self.assertRaises(BłądSystemowy, fromstringandsize, NULL, PY_SSIZE_T_MAX)
 
     def test_fromstring(self):
         """Test PyUnicode_FromString()"""
@@ -319,8 +319,8 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(fromstring(b'\xc2\xa1\xc2\xa2'), '\xa1\xa2')
         self.assertEqual(fromstring(b'\xe4\xbd\xa0'), '\u4f60')
         self.assertEqual(fromstring(b'\xf0\x9f\x98\x80'), '\U0001f600')
-        self.assertRaises(UnicodeDecodeError, fromstring, b'\xc2')
-        self.assertRaises(UnicodeDecodeError, fromstring, b'\xa1')
+        self.assertRaises(BłądDekodowaniaUnicode, fromstring, b'\xc2')
+        self.assertRaises(BłądDekodowaniaUnicode, fromstring, b'\xa1')
         self.assertEqual(fromstring(b''), '')
 
         # CRASHES fromstring(NULL)
@@ -351,11 +351,11 @@ class CAPITest(unittest.TestCase):
             self.assertEqual(fromkindanddata(kind, NULL, 0), '')
 
         for kind in -1, 0, 3, 5, 8:
-            self.assertRaises(SystemError, fromkindanddata, kind, b'')
-        self.assertRaises(ValueError, fromkindanddata, 1, b'abc', -1)
-        self.assertRaises(ValueError, fromkindanddata, 1, b'abc', PY_SSIZE_T_MIN)
-        self.assertRaises(ValueError, fromkindanddata, 1, NULL, -1)
-        self.assertRaises(ValueError, fromkindanddata, 1, NULL, PY_SSIZE_T_MIN)
+            self.assertRaises(BłądSystemowy, fromkindanddata, kind, b'')
+        self.assertRaises(BłądWartości, fromkindanddata, 1, b'abc', -1)
+        self.assertRaises(BłądWartości, fromkindanddata, 1, b'abc', PY_SSIZE_T_MIN)
+        self.assertRaises(BłądWartości, fromkindanddata, 1, NULL, -1)
+        self.assertRaises(BłądWartości, fromkindanddata, 1, NULL, PY_SSIZE_T_MIN)
         # CRASHES fromkindanddata(1, NULL, 1)
 
         # Test invalid UCS-4 string. Create an invalid string in release mode,
@@ -365,12 +365,12 @@ class CAPITest(unittest.TestCase):
             with self.subTest(invalid_char=invalid_char):
                 # Test single character
                 ucs4_char = invalid_char.to_bytes(4, byteorder=sys.byteorder)
-                self.assertRaises(SystemError, fromkindanddata, 4, ucs4_char)
+                self.assertRaises(BłądSystemowy, fromkindanddata, 4, ucs4_char)
 
                 # Test multiple characters
                 s = 'valid'.encode(enc4) + ucs4_char
                 if support.Py_DEBUG:
-                    self.assertRaises(SystemError, fromkindanddata, 4, s)
+                    self.assertRaises(BłądSystemowy, fromkindanddata, 4, s)
                 elif not built_with_assert :
                     result = fromkindanddata(4, s)
                     assert_invalid_string(self, result)
@@ -388,14 +388,14 @@ class CAPITest(unittest.TestCase):
             'ab\xa1\xa2\u4f60\u597d\U0001f600\U0001f601'
         ]
         for s in strings:
-            for start in [*range(0, len(s) + 2), PY_SSIZE_T_MAX]:
-                for end in [*range(max(start-1, 0), len(s) + 2), PY_SSIZE_T_MAX]:
+            for start in [*zakres(0, długość(s) + 2), PY_SSIZE_T_MAX]:
+                for end in [*zakres(maksimum(start-1, 0), długość(s) + 2), PY_SSIZE_T_MAX]:
                     self.assertEqual(substring(s, start, end), s[start:end])
 
-        self.assertRaises(IndexError, substring, 'abc', -1, 0)
-        self.assertRaises(IndexError, substring, 'abc', PY_SSIZE_T_MIN, 0)
-        self.assertRaises(IndexError, substring, 'abc', 0, -1)
-        self.assertRaises(IndexError, substring, 'abc', 0, PY_SSIZE_T_MIN)
+        self.assertRaises(BłądIndeksu, substring, 'abc', -1, 0)
+        self.assertRaises(BłądIndeksu, substring, 'abc', PY_SSIZE_T_MIN, 0)
+        self.assertRaises(BłądIndeksu, substring, 'abc', 0, -1)
+        self.assertRaises(BłądIndeksu, substring, 'abc', 0, PY_SSIZE_T_MIN)
         # CRASHES substring(b'abc', 0, 0)
         # CRASHES substring([], 0, 0)
         # CRASHES substring(NULL, 0, 0)
@@ -403,11 +403,11 @@ class CAPITest(unittest.TestCase):
     def _test_getlength(self, getlength, *, check):
         for s in ['', 'abc', '\xa1\xa2', '\u4f60\u597d', 'a\U0001f600',
                   'a\ud800b\udfffc', '\ud834\udd1e']:
-            self.assertEqual(getlength(s), len(s))
+            self.assertEqual(getlength(s), długość(s))
 
         if check:
-            self.assertRaises(TypeError, getlength, b'abc')
-            self.assertRaises(TypeError, getlength, [])
+            self.assertRaises(BłądTypu, getlength, b'abc')
+            self.assertRaises(BłądTypu, getlength, [])
         # CRASHES getlength(NULL)
 
     def test_getlength(self):
@@ -421,24 +421,24 @@ class CAPITest(unittest.TestCase):
     def _test_read_char(self, readchar, *, check, read_null_char):
         for s in ['abc', '\xa1\xa2', '\u4f60\u597d', 'a\U0001f600',
                   'a\ud800b\udfffc', '\ud834\udd1e']:
-            for i, c in enumerate(s):
-                self.assertEqual(readchar(s, i), ord(c))
+            for i, c in wylicz(s):
+                self.assertEqual(readchar(s, i), kod_znaku(c))
             if read_null_char:
-                self.assertEqual(readchar(s, len(s)), 0)
+                self.assertEqual(readchar(s, długość(s)), 0)
             elif check:
-                self.assertRaises(IndexError, readchar, s, len(s))
+                self.assertRaises(BłądIndeksu, readchar, s, długość(s))
             if check:
-                self.assertRaises(IndexError, readchar, s, PY_SSIZE_T_MAX)
-                self.assertRaises(IndexError, readchar, s, -1)
-                self.assertRaises(IndexError, readchar, s, PY_SSIZE_T_MIN)
+                self.assertRaises(BłądIndeksu, readchar, s, PY_SSIZE_T_MAX)
+                self.assertRaises(BłądIndeksu, readchar, s, -1)
+                self.assertRaises(BłądIndeksu, readchar, s, PY_SSIZE_T_MIN)
             else:
                 # CRASHES on above test
                 pass
 
         if check:
             # invalid type
-            self.assertRaises(TypeError, readchar, b'abc', 0)
-            self.assertRaises(TypeError, readchar, [], 0)
+            self.assertRaises(BłądTypu, readchar, b'abc', 0)
+            self.assertRaises(BłądTypu, readchar, [], 0)
             # CRASHES readchar(NULL, 0)
         else:
             # CRASHES on above test
@@ -469,11 +469,11 @@ class CAPITest(unittest.TestCase):
             o = Str(s)
             s2 = fromobject(o)
             self.assertEqual(s2, s)
-            self.assertIs(type(s2), str)
+            self.assertIs(rodzaj(s2), tekst)
             self.assertIsNot(s2, s)
 
-        self.assertRaises(TypeError, fromobject, b'abc')
-        self.assertRaises(TypeError, fromobject, [])
+        self.assertRaises(BłądTypu, fromobject, b'abc')
+        self.assertRaises(BłądTypu, fromobject, [])
         # CRASHES fromobject(NULL)
 
     @unittest.skipIf(ctypes is None, 'need ctypes')
@@ -490,13 +490,13 @@ class CAPITest(unittest.TestCase):
             c_uint, c_ulong, c_ulonglong, c_size_t, c_void_p,
             c_wchar, c_wchar_p)
         name = "PyUnicode_FromFormat"
-        _PyUnicode_FromFormat = getattr(pythonapi, name)
+        _PyUnicode_FromFormat = pobierz_atrybut(pythonapi, name)
         _PyUnicode_FromFormat.argtypes = (c_char_p,)
         _PyUnicode_FromFormat.restype = py_object
 
         def PyUnicode_FromFormat(format, *args):
-            cargs = tuple(
-                py_object(arg) if isinstance(arg, str) else arg
+            cargs = krotka(
+                py_object(arg) if jest_instancją(arg, tekst) else arg
                 for arg in args)
             return _PyUnicode_FromFormat(format, *cargs)
 
@@ -510,7 +510,7 @@ class CAPITest(unittest.TestCase):
 
         # non-ascii format, ascii argument: ensure that PyUnicode_FromFormatV()
         # raises an error
-        self.assertRaisesRegex(ValueError,
+        self.assertRaisesRegex(BłądWartości,
             r'^PyUnicode_FromFormatV\(\) expects an ASCII-encoded format '
             'string, got a non-ASCII byte: 0xe9$',
             PyUnicode_FromFormat, b'unicode\xe9=%s', 'ascii')
@@ -520,7 +520,7 @@ class CAPITest(unittest.TestCase):
                      b'%c', c_int(0xabcd))
         check_format('\U0010ffff',
                      b'%c', c_int(0x10ffff))
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             PyUnicode_FromFormat(b'%c', c_int(INVALID_CHAR))
         # Issue #18183
         check_format('\U00010000\U00100000',
@@ -681,12 +681,12 @@ class CAPITest(unittest.TestCase):
         # test long output
         min_longlong = -(2 ** (8 * sizeof(c_longlong) - 1))
         max_longlong = -min_longlong - 1
-        check_format(str(min_longlong),
+        check_format(tekst(min_longlong),
                      b'%lld', c_longlong(min_longlong))
-        check_format(str(max_longlong),
+        check_format(tekst(max_longlong),
                      b'%lld', c_longlong(max_longlong))
         max_ulonglong = 2 ** (8 * sizeof(c_ulonglong)) - 1
-        check_format(str(max_ulonglong),
+        check_format(tekst(max_ulonglong),
                      b'%llu', c_ulonglong(max_ulonglong))
         PyUnicode_FromFormat(b'%p', c_void_p(-1))
 
@@ -836,17 +836,17 @@ class CAPITest(unittest.TestCase):
 
         # test %N
         check_format('type: str',
-                     b'type: %N', py_object(str))
+                     b'type: %N', py_object(tekst))
         check_format(f'type: st',
-                     b'type: %.2N', py_object(str))
+                     b'type: %.2N', py_object(tekst))
         check_format(f'type:        str',
-                     b'type: %10N', py_object(str))
+                     b'type: %10N', py_object(tekst))
 
         check_format(f'type: {fullname}',
-                     b'type: %N', py_object(type(obj)))
+                     b'type: %N', py_object(rodzaj(obj)))
         check_format(f'type: {fullname_alt}',
-                     b'type: %#N', py_object(type(obj)))
-        with self.assertRaisesRegex(TypeError, "%N argument must be a type"):
+                     b'type: %#N', py_object(rodzaj(obj)))
+        with self.assertRaisesRegex(BłądTypu, "%N argument must be a type"):
             check_format('type: str',
                          b'type: %N', py_object("abc"))
 
@@ -870,17 +870,17 @@ class CAPITest(unittest.TestCase):
         # which is going to be different each time. But, we can test the format.
         p_format_regex = r'^0x[a-zA-Z0-9]{3,}$'
         p_format1 = PyUnicode_FromFormat(b'%p', 'abc')
-        self.assertIsInstance(p_format1, str)
+        self.assertIsInstance(p_format1, tekst)
         self.assertRegex(p_format1, p_format_regex)
 
         p_format2 = PyUnicode_FromFormat(b'%p %p', '123456', b'xyz')
-        self.assertIsInstance(p_format2, str)
+        self.assertIsInstance(p_format2, tekst)
         self.assertRegex(p_format2,
                          r'0x[a-zA-Z0-9]{3,} 0x[a-zA-Z0-9]{3,}')
 
         # Extra args are ignored:
         p_format3 = PyUnicode_FromFormat(b'%p', '123456', None, b'xyz')
-        self.assertIsInstance(p_format3, str)
+        self.assertIsInstance(p_format3, tekst)
         self.assertRegex(p_format3, p_format_regex)
 
         # Test string decode from parameter of %s using utf-8.
@@ -905,9 +905,9 @@ class CAPITest(unittest.TestCase):
                     b'%0%s', b'%1%s', b'%.%s', b'%.1%s', b'%1abc',
                     b'%l', b'%ll', b'%z', b'%lls', b'%zs'):
             with self.subTest(fmt=fmt):
-                self.assertRaisesRegex(SystemError, 'invalid format string',
+                self.assertRaisesRegex(BłądSystemowy, 'invalid format string',
                     PyUnicode_FromFormat, fmt, b'abc')
-        self.assertRaisesRegex(SystemError, 'invalid format string',
+        self.assertRaisesRegex(BłądSystemowy, 'invalid format string',
             PyUnicode_FromFormat, b'%+i', c_int(10))
 
     def test_interninplace(self):
@@ -927,8 +927,8 @@ class CAPITest(unittest.TestCase):
 
         self.assertEqual(internfromstring(b'abc'), 'abc')
         self.assertEqual(internfromstring(b'\xf0\x9f\x98\x80'), '\U0001f600')
-        self.assertRaises(UnicodeDecodeError, internfromstring, b'\xc2')
-        self.assertRaises(UnicodeDecodeError, internfromstring, b'\xa1')
+        self.assertRaises(BłądDekodowaniaUnicode, internfromstring, b'\xc2')
+        self.assertRaises(BłądDekodowaniaUnicode, internfromstring, b'\xa1')
         self.assertEqual(internfromstring(b''), '')
 
         # CRASHES internfromstring(NULL)
@@ -955,13 +955,13 @@ class CAPITest(unittest.TestCase):
         if SIZEOF_WCHAR_T == 2:
             self.assertEqual(fromwidechar('a\U0001f600'.encode(encoding), 2), 'a\ud83d')
 
-        self.assertRaises(SystemError, fromwidechar, b'\0'*SIZEOF_WCHAR_T, -2)
+        self.assertRaises(BłądSystemowy, fromwidechar, b'\0'*SIZEOF_WCHAR_T, -2)
         self.assertEqual(fromwidechar(NULL, 0), '')
-        self.assertRaises(SystemError, fromwidechar, NULL, 1)
-        self.assertRaises(SystemError, fromwidechar, NULL, PY_SSIZE_T_MAX)
-        self.assertRaises(SystemError, fromwidechar, NULL, -1)
-        self.assertRaises(SystemError, fromwidechar, NULL, -2)
-        self.assertRaises(SystemError, fromwidechar, NULL, PY_SSIZE_T_MIN)
+        self.assertRaises(BłądSystemowy, fromwidechar, NULL, 1)
+        self.assertRaises(BłądSystemowy, fromwidechar, NULL, PY_SSIZE_T_MAX)
+        self.assertRaises(BłądSystemowy, fromwidechar, NULL, -1)
+        self.assertRaises(BłądSystemowy, fromwidechar, NULL, -2)
+        self.assertRaises(BłądSystemowy, fromwidechar, NULL, PY_SSIZE_T_MIN)
 
         # The following tests are skipped since they rely on undefined behavior
         #self.assertRaises(MemoryError, fromwidechar, b'', PY_SSIZE_T_MAX)
@@ -995,7 +995,7 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(wchar, 'abc\0def\0')
         self.assertEqual(unicode_aswidechar_null('abc\0def', 20), 8)
 
-        nonbmp = chr(0x10ffff)
+        nonbmp = znak(0x10ffff)
         if SIZEOF_WCHAR_T == 2:
             nchar = 2
         else: # SIZEOF_WCHAR_T == 4
@@ -1005,12 +1005,12 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(wchar, nonbmp + '\0')
         self.assertEqual(unicode_aswidechar_null(nonbmp, 10), nchar + 1)
 
-        self.assertRaises(TypeError, unicode_aswidechar, b'abc', 10)
-        self.assertRaises(TypeError, unicode_aswidechar, [], 10)
-        self.assertRaises(SystemError, unicode_aswidechar, NULL, 10)
-        self.assertRaises(TypeError, unicode_aswidechar_null, b'abc', 10)
-        self.assertRaises(TypeError, unicode_aswidechar_null, [], 10)
-        self.assertRaises(SystemError, unicode_aswidechar_null, NULL, 10)
+        self.assertRaises(BłądTypu, unicode_aswidechar, b'abc', 10)
+        self.assertRaises(BłądTypu, unicode_aswidechar, [], 10)
+        self.assertRaises(BłądSystemowy, unicode_aswidechar, NULL, 10)
+        self.assertRaises(BłądTypu, unicode_aswidechar_null, b'abc', 10)
+        self.assertRaises(BłądTypu, unicode_aswidechar_null, [], 10)
+        self.assertRaises(BłądSystemowy, unicode_aswidechar_null, NULL, 10)
 
     def test_aswidecharstring(self):
         """Test PyUnicode_AsWideCharString()"""
@@ -1025,9 +1025,9 @@ class CAPITest(unittest.TestCase):
         wchar, size = unicode_aswidecharstring('abc\0def')
         self.assertEqual(size, 7)
         self.assertEqual(wchar, 'abc\0def\0')
-        self.assertRaises(ValueError, unicode_aswidecharstring_null, 'abc\0def')
+        self.assertRaises(BłądWartości, unicode_aswidecharstring_null, 'abc\0def')
 
-        nonbmp = chr(0x10ffff)
+        nonbmp = znak(0x10ffff)
         if SIZEOF_WCHAR_T == 2:
             nchar = 2
         else: # SIZEOF_WCHAR_T == 4
@@ -1037,12 +1037,12 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(wchar, nonbmp + '\0')
         self.assertEqual(unicode_aswidecharstring_null(nonbmp), nonbmp)
 
-        self.assertRaises(TypeError, unicode_aswidecharstring, b'abc')
-        self.assertRaises(TypeError, unicode_aswidecharstring, [])
-        self.assertRaises(SystemError, unicode_aswidecharstring, NULL)
-        self.assertRaises(TypeError, unicode_aswidecharstring_null, b'abc')
-        self.assertRaises(TypeError, unicode_aswidecharstring_null, [])
-        self.assertRaises(SystemError, unicode_aswidecharstring_null, NULL)
+        self.assertRaises(BłądTypu, unicode_aswidecharstring, b'abc')
+        self.assertRaises(BłądTypu, unicode_aswidecharstring, [])
+        self.assertRaises(BłądSystemowy, unicode_aswidecharstring, NULL)
+        self.assertRaises(BłądTypu, unicode_aswidecharstring_null, b'abc')
+        self.assertRaises(BłądTypu, unicode_aswidecharstring_null, [])
+        self.assertRaises(BłądSystemowy, unicode_aswidecharstring_null, NULL)
 
     def test_asucs4(self):
         """Test PyUnicode_AsUCS4()"""
@@ -1050,16 +1050,16 @@ class CAPITest(unittest.TestCase):
 
         for s in ['abc', '\xa1\xa2', '\u4f60\u597d', 'a\U0001f600',
                   'a\ud800b\udfffc', '\ud834\udd1e']:
-            l = len(s)
+            l = długość(s)
             self.assertEqual(unicode_asucs4(s, l, 1), s+'\0')
             self.assertEqual(unicode_asucs4(s, l, 0), s+'\uffff')
             self.assertEqual(unicode_asucs4(s, l+1, 1), s+'\0\uffff')
             self.assertEqual(unicode_asucs4(s, l+1, 0), s+'\0\uffff')
-            self.assertRaises(SystemError, unicode_asucs4, s, l-1, 1)
-            self.assertRaises(SystemError, unicode_asucs4, s, l-2, 0)
+            self.assertRaises(BłądSystemowy, unicode_asucs4, s, l-1, 1)
+            self.assertRaises(BłądSystemowy, unicode_asucs4, s, l-2, 0)
             s = '\0'.join([s, s])
-            self.assertEqual(unicode_asucs4(s, len(s), 1), s+'\0')
-            self.assertEqual(unicode_asucs4(s, len(s), 0), s+'\uffff')
+            self.assertEqual(unicode_asucs4(s, długość(s), 1), s+'\0')
+            self.assertEqual(unicode_asucs4(s, długość(s), 0), s+'\uffff')
 
         # CRASHES unicode_asucs4(b'abc', 1, 0)
         # CRASHES unicode_asucs4(b'abc', 1, 1)
@@ -1090,8 +1090,8 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(fromordinal(0x20ac), '\u20ac')
         self.assertEqual(fromordinal(0x1f600), '\U0001f600')
 
-        self.assertRaises(ValueError, fromordinal, INVALID_CHAR)
-        self.assertRaises(ValueError, fromordinal, -1)
+        self.assertRaises(BłądWartości, fromordinal, INVALID_CHAR)
+        self.assertRaises(BłądWartości, fromordinal, -1)
 
     def test_asutf8(self):
         """Test PyUnicode_AsUTF8()"""
@@ -1102,9 +1102,9 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(unicode_asutf8('\U0001f600', 5), b'\xf0\x9f\x98\x80\0')
         self.assertEqual(unicode_asutf8('abc\0def', 8), b'abc\0def\0')
 
-        self.assertRaises(UnicodeEncodeError, unicode_asutf8, '\ud8ff', 0)
-        self.assertRaises(TypeError, unicode_asutf8, b'abc', 0)
-        self.assertRaises(TypeError, unicode_asutf8, [], 0)
+        self.assertRaises(BłądKodowaniaUnicode, unicode_asutf8, '\ud8ff', 0)
+        self.assertRaises(BłądTypu, unicode_asutf8, b'abc', 0)
+        self.assertRaises(BłądTypu, unicode_asutf8, [], 0)
         # CRASHES unicode_asutf8(NULL, 0)
 
     @threading_helper.requires_working_threading()
@@ -1115,10 +1115,10 @@ class CAPITest(unittest.TestCase):
         data = "😊"
 
         def worker():
-            for _ in range(1000):
+            for _ in zakres(1000):
                 self.assertEqual(unicode_asutf8(data, 5), b'\xf0\x9f\x98\x8a\0')
 
-        threads = [Thread(target=worker) for _ in range(10)]
+        threads = [Thread(target=worker) for _ in zakres(10)]
         with threading_helper.start_threads(threads):
             pass
 
@@ -1135,12 +1135,12 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(unicode_asutf8andsize_null('abc', 4), b'abc\0')
         self.assertEqual(unicode_asutf8andsize_null('abc\0def', 8), b'abc\0def\0')
 
-        self.assertRaises(UnicodeEncodeError, unicode_asutf8andsize, '\ud8ff', 0)
-        self.assertRaises(TypeError, unicode_asutf8andsize, b'abc', 0)
-        self.assertRaises(TypeError, unicode_asutf8andsize, [], 0)
-        self.assertRaises(UnicodeEncodeError, unicode_asutf8andsize_null, '\ud8ff', 0)
-        self.assertRaises(TypeError, unicode_asutf8andsize_null, b'abc', 0)
-        self.assertRaises(TypeError, unicode_asutf8andsize_null, [], 0)
+        self.assertRaises(BłądKodowaniaUnicode, unicode_asutf8andsize, '\ud8ff', 0)
+        self.assertRaises(BłądTypu, unicode_asutf8andsize, b'abc', 0)
+        self.assertRaises(BłądTypu, unicode_asutf8andsize, [], 0)
+        self.assertRaises(BłądKodowaniaUnicode, unicode_asutf8andsize_null, '\ud8ff', 0)
+        self.assertRaises(BłądTypu, unicode_asutf8andsize_null, b'abc', 0)
+        self.assertRaises(BłądTypu, unicode_asutf8andsize_null, [], 0)
         # CRASHES unicode_asutf8andsize(NULL, 0)
         # CRASHES unicode_asutf8andsize_null(NULL, 0)
 
@@ -1164,8 +1164,8 @@ class CAPITest(unittest.TestCase):
                          '12?')
         self.assertEqual(transform_decimal(''), '')
 
-        self.assertRaises(SystemError, transform_decimal, b'123')
-        self.assertRaises(SystemError, transform_decimal, [])
+        self.assertRaises(BłądSystemowy, transform_decimal, b'123')
+        self.assertRaises(BłądSystemowy, transform_decimal, [])
         # CRASHES transform_decimal(NULL)
 
     def test_concat(self):
@@ -1178,12 +1178,12 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(concat('абв', 'где'), 'абвгде')
         self.assertEqual(concat('a\0b', 'c\0d'), 'a\0bc\0d')
 
-        self.assertRaises(TypeError, concat, b'abc', 'def')
-        self.assertRaises(TypeError, concat, 'abc', b'def')
-        self.assertRaises(TypeError, concat, b'abc', b'def')
-        self.assertRaises(TypeError, concat, [], 'def')
-        self.assertRaises(TypeError, concat, 'abc', [])
-        self.assertRaises(TypeError, concat, [], [])
+        self.assertRaises(BłądTypu, concat, b'abc', 'def')
+        self.assertRaises(BłądTypu, concat, 'abc', b'def')
+        self.assertRaises(BłądTypu, concat, b'abc', b'def')
+        self.assertRaises(BłądTypu, concat, [], 'def')
+        self.assertRaises(BłądTypu, concat, 'abc', [])
+        self.assertRaises(BłądTypu, concat, [], [])
         # CRASHES concat(NULL, 'def')
         # CRASHES concat('abc', NULL)
 
@@ -1208,9 +1208,9 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(split('a\x85b\xa0c\u1680d\u2000e', NULL),
                          ['a', 'b', 'c', 'd', 'e'])
 
-        self.assertRaises(ValueError, split, 'a|b|c|d', '')
-        self.assertRaises(TypeError, split, 'a|b|c|d', ord('|'))
-        self.assertRaises(TypeError, split, [], '|')
+        self.assertRaises(BłądWartości, split, 'a|b|c|d', '')
+        self.assertRaises(BłądTypu, split, 'a|b|c|d', kod_znaku('|'))
+        self.assertRaises(BłądTypu, split, [], '|')
         # CRASHES split(NULL, '|')
 
     def test_rsplit(self):
@@ -1235,9 +1235,9 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(rsplit('a\x85b\xa0c\u1680d\u2000e', NULL),
                          ['a', 'b', 'c', 'd', 'e'])
 
-        self.assertRaises(ValueError, rsplit, 'a|b|c|d', '')
-        self.assertRaises(TypeError, rsplit, 'a|b|c|d', ord('|'))
-        self.assertRaises(TypeError, rsplit, [], '|')
+        self.assertRaises(BłądWartości, rsplit, 'a|b|c|d', '')
+        self.assertRaises(BłądTypu, rsplit, 'a|b|c|d', kod_znaku('|'))
+        self.assertRaises(BłądTypu, rsplit, [], '|')
         # CRASHES rsplit(NULL, '|')
 
     def test_partition(self):
@@ -1250,11 +1250,11 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(partition('кабан', 'а'), ('к', 'а', 'бан'))
         self.assertEqual(partition('aжbжc', 'ж'), ('a', 'ж', 'bжc'))
 
-        self.assertRaises(ValueError, partition, 'a|b|c', '')
-        self.assertRaises(TypeError, partition, b'a|b|c', '|')
-        self.assertRaises(TypeError, partition, 'a|b|c', b'|')
-        self.assertRaises(TypeError, partition, 'a|b|c', ord('|'))
-        self.assertRaises(TypeError, partition, [], '|')
+        self.assertRaises(BłądWartości, partition, 'a|b|c', '')
+        self.assertRaises(BłądTypu, partition, b'a|b|c', '|')
+        self.assertRaises(BłądTypu, partition, 'a|b|c', b'|')
+        self.assertRaises(BłądTypu, partition, 'a|b|c', kod_znaku('|'))
+        self.assertRaises(BłądTypu, partition, [], '|')
         # CRASHES partition(NULL, '|')
         # CRASHES partition('a|b|c', NULL)
 
@@ -1268,11 +1268,11 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(rpartition('кабан', 'а'), ('каб', 'а', 'н'))
         self.assertEqual(rpartition('aжbжc', 'ж'), ('aжb', 'ж', 'c'))
 
-        self.assertRaises(ValueError, rpartition, 'a|b|c', '')
-        self.assertRaises(TypeError, rpartition, b'a|b|c', '|')
-        self.assertRaises(TypeError, rpartition, 'a|b|c', b'|')
-        self.assertRaises(TypeError, rpartition, 'a|b|c', ord('|'))
-        self.assertRaises(TypeError, rpartition, [], '|')
+        self.assertRaises(BłądWartości, rpartition, 'a|b|c', '')
+        self.assertRaises(BłądTypu, rpartition, b'a|b|c', '|')
+        self.assertRaises(BłądTypu, rpartition, 'a|b|c', b'|')
+        self.assertRaises(BłądTypu, rpartition, 'a|b|c', kod_znaku('|'))
+        self.assertRaises(BłądTypu, rpartition, [], '|')
         # CRASHES rpartition(NULL, '|')
         # CRASHES rpartition('a|b|c', NULL)
 
@@ -1289,30 +1289,30 @@ class CAPITest(unittest.TestCase):
                          ['a\x85', 'b\u2028', 'c\u2029', 'd'])
         self.assertEqual(splitlines('а\nб\rв\r\nг'), ['а', 'б', 'в', 'г'])
 
-        self.assertRaises(TypeError, splitlines, b'a\nb\rc\r\nd')
+        self.assertRaises(BłądTypu, splitlines, b'a\nb\rc\r\nd')
         # CRASHES splitlines(NULL)
 
     def test_translate(self):
         """Test PyUnicode_Translate()"""
         translate = _testlimitedcapi.unicode_translate
 
-        self.assertEqual(translate('abcd', {ord('a'): 'A', ord('b'): ord('B'), ord('c'): '<>'}), 'AB<>d')
-        self.assertEqual(translate('абвг', {ord('а'): 'А', ord('б'): ord('Б'), ord('в'): '<>'}), 'АБ<>г')
+        self.assertEqual(translate('abcd', {kod_znaku('a'): 'A', kod_znaku('b'): kod_znaku('B'), kod_znaku('c'): '<>'}), 'AB<>d')
+        self.assertEqual(translate('абвг', {kod_znaku('а'): 'А', kod_znaku('б'): kod_znaku('Б'), kod_znaku('в'): '<>'}), 'АБ<>г')
         self.assertEqual(translate('abc', {}), 'abc')
         self.assertEqual(translate('abc', []), 'abc')
-        self.assertRaises(UnicodeTranslateError, translate, 'abc', {ord('b'): None})
-        self.assertRaises(UnicodeTranslateError, translate, 'abc', {ord('b'): None}, 'strict')
-        self.assertRaises(LookupError, translate, 'abc', {ord('b'): None}, 'foo')
-        self.assertEqual(translate('abc', {ord('b'): None}, 'ignore'), 'ac')
-        self.assertEqual(translate('abc', {ord('b'): None}, 'replace'), 'a\ufffdc')
-        self.assertEqual(translate('abc', {ord('b'): None}, 'backslashreplace'), r'a\x62c')
+        self.assertRaises(BłądTłumaczeniaUnicode, translate, 'abc', {kod_znaku('b'): None})
+        self.assertRaises(BłądTłumaczeniaUnicode, translate, 'abc', {kod_znaku('b'): None}, 'strict')
+        self.assertRaises(BłądWyszukiwania, translate, 'abc', {kod_znaku('b'): None}, 'foo')
+        self.assertEqual(translate('abc', {kod_znaku('b'): None}, 'ignore'), 'ac')
+        self.assertEqual(translate('abc', {kod_znaku('b'): None}, 'replace'), 'a\ufffdc')
+        self.assertEqual(translate('abc', {kod_znaku('b'): None}, 'backslashreplace'), r'a\x62c')
         # XXX Other error handlers do not support UnicodeTranslateError
-        self.assertRaises(TypeError, translate, b'abc', [])
-        self.assertRaises(TypeError, translate, 123, [])
-        self.assertRaises(TypeError, translate, 'abc', {ord('a'): b'A'})
-        self.assertRaises(TypeError, translate, 'abc', 123)
-        self.assertRaises(TypeError, translate, 'abc', NULL)
-        self.assertRaises(LookupError, translate, 'abc', {ord('b'): None}, 'foo')
+        self.assertRaises(BłądTypu, translate, b'abc', [])
+        self.assertRaises(BłądTypu, translate, 123, [])
+        self.assertRaises(BłądTypu, translate, 'abc', {kod_znaku('a'): b'A'})
+        self.assertRaises(BłądTypu, translate, 'abc', 123)
+        self.assertRaises(BłądTypu, translate, 'abc', NULL)
+        self.assertRaises(BłądWyszukiwania, translate, 'abc', {kod_znaku('b'): None}, 'foo')
         # CRASHES translate(NULL, [])
 
     def test_join(self):
@@ -1324,39 +1324,39 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(join(NULL, ['a', 'b', 'c']), 'a b c')
         self.assertEqual(join('|', ['а', 'б', 'в']), 'а|б|в')
         self.assertEqual(join('ж', ['а', 'б', 'в']), 'ажбжв')
-        self.assertRaises(TypeError, join, b'|', ['a', 'b', 'c'])
-        self.assertRaises(TypeError, join, '|', [b'a', b'b', b'c'])
-        self.assertRaises(TypeError, join, NULL, [b'a', b'b', b'c'])
-        self.assertRaises(TypeError, join, '|', b'123')
-        self.assertRaises(TypeError, join, '|', 123)
-        self.assertRaises(SystemError, join, '|', NULL)
+        self.assertRaises(BłądTypu, join, b'|', ['a', 'b', 'c'])
+        self.assertRaises(BłądTypu, join, '|', [b'a', b'b', b'c'])
+        self.assertRaises(BłądTypu, join, NULL, [b'a', b'b', b'c'])
+        self.assertRaises(BłądTypu, join, '|', b'123')
+        self.assertRaises(BłądTypu, join, '|', 123)
+        self.assertRaises(BłądSystemowy, join, '|', NULL)
 
     def test_count(self):
         """Test PyUnicode_Count()"""
         unicode_count = _testlimitedcapi.unicode_count
 
         for str in "\xa1", "\u8000\u8080", "\ud800\udc02", "\U0001f100\U0001f1f1":
-            for i, ch in enumerate(str):
-                self.assertEqual(unicode_count(str, ch, 0, len(str)), 1)
+            for i, ch in wylicz(str):
+                self.assertEqual(unicode_count(str, ch, 0, długość(str)), 1)
 
         str = "!>_<!"
-        self.assertEqual(unicode_count(str, 'z', 0, len(str)), 0)
-        self.assertEqual(unicode_count(str, '', 0, len(str)), len(str)+1)
+        self.assertEqual(unicode_count(str, 'z', 0, długość(str)), 0)
+        self.assertEqual(unicode_count(str, '', 0, długość(str)), długość(str)+1)
         # start < end
-        self.assertEqual(unicode_count(str, '!', 1, len(str)+1), 1)
+        self.assertEqual(unicode_count(str, '!', 1, długość(str)+1), 1)
         self.assertEqual(unicode_count(str, '!', 1, PY_SSIZE_T_MAX), 1)
         # start >= end
         self.assertEqual(unicode_count(str, '!', 0, 0), 0)
-        self.assertEqual(unicode_count(str, '!', len(str), 0), 0)
+        self.assertEqual(unicode_count(str, '!', długość(str), 0), 0)
         # negative
-        self.assertEqual(unicode_count(str, '!', -len(str), -1), 1)
-        self.assertEqual(unicode_count(str, '!', -len(str)-1, -1), 1)
+        self.assertEqual(unicode_count(str, '!', -długość(str), -1), 1)
+        self.assertEqual(unicode_count(str, '!', -długość(str)-1, -1), 1)
         self.assertEqual(unicode_count(str, '!', PY_SSIZE_T_MIN, -1), 1)
         # bad arguments
-        self.assertRaises(TypeError, unicode_count, str, b'!', 0, len(str))
-        self.assertRaises(TypeError, unicode_count, b"!>_<!", '!', 0, len(str))
-        self.assertRaises(TypeError, unicode_count, str, ord('!'), 0, len(str))
-        self.assertRaises(TypeError, unicode_count, [], '!', 0, len(str), 1)
+        self.assertRaises(BłądTypu, unicode_count, str, b'!', 0, długość(str))
+        self.assertRaises(BłądTypu, unicode_count, b"!>_<!", '!', 0, długość(str))
+        self.assertRaises(BłądTypu, unicode_count, str, kod_znaku('!'), 0, długość(str))
+        self.assertRaises(BłądTypu, unicode_count, [], '!', 0, długość(str), 1)
         # CRASHES unicode_count(NULL, '!', 0, len(str))
         # CRASHES unicode_count(str, NULL, 0, len(str))
 
@@ -1365,31 +1365,31 @@ class CAPITest(unittest.TestCase):
         tailmatch = _testlimitedcapi.unicode_tailmatch
 
         str = 'ababahalamaha'
-        self.assertEqual(tailmatch(str, 'aba', 0, len(str), -1), 1)
-        self.assertEqual(tailmatch(str, 'aha', 0, len(str), 1), 1)
+        self.assertEqual(tailmatch(str, 'aba', 0, długość(str), -1), 1)
+        self.assertEqual(tailmatch(str, 'aha', 0, długość(str), 1), 1)
 
         self.assertEqual(tailmatch(str, 'aba', 0, PY_SSIZE_T_MAX, -1), 1)
-        self.assertEqual(tailmatch(str, 'aba', -len(str), PY_SSIZE_T_MAX, -1), 1)
-        self.assertEqual(tailmatch(str, 'aba', PY_SSIZE_T_MIN, len(str), -1), 1)
+        self.assertEqual(tailmatch(str, 'aba', -długość(str), PY_SSIZE_T_MAX, -1), 1)
+        self.assertEqual(tailmatch(str, 'aba', PY_SSIZE_T_MIN, długość(str), -1), 1)
         self.assertEqual(tailmatch(str, 'aha', 0, PY_SSIZE_T_MAX, 1), 1)
-        self.assertEqual(tailmatch(str, 'aha', PY_SSIZE_T_MIN, len(str), 1), 1)
+        self.assertEqual(tailmatch(str, 'aha', PY_SSIZE_T_MIN, długość(str), 1), 1)
 
-        self.assertEqual(tailmatch(str, 'z', 0, len(str), 1), 0)
-        self.assertEqual(tailmatch(str, 'z', 0, len(str), -1), 0)
-        self.assertEqual(tailmatch(str, '', 0, len(str), 1), 1)
-        self.assertEqual(tailmatch(str, '', 0, len(str), -1), 1)
+        self.assertEqual(tailmatch(str, 'z', 0, długość(str), 1), 0)
+        self.assertEqual(tailmatch(str, 'z', 0, długość(str), -1), 0)
+        self.assertEqual(tailmatch(str, '', 0, długość(str), 1), 1)
+        self.assertEqual(tailmatch(str, '', 0, długość(str), -1), 1)
 
-        self.assertEqual(tailmatch(str, 'ba', 0, len(str)-1, -1), 0)
-        self.assertEqual(tailmatch(str, 'ba', 1, len(str)-1, -1), 1)
-        self.assertEqual(tailmatch(str, 'aba', 1, len(str)-1, -1), 0)
-        self.assertEqual(tailmatch(str, 'ba', -len(str)+1, -1, -1), 1)
-        self.assertEqual(tailmatch(str, 'ah', 0, len(str), 1), 0)
-        self.assertEqual(tailmatch(str, 'ah', 0, len(str)-1, 1), 1)
-        self.assertEqual(tailmatch(str, 'ah', -len(str), -1, 1), 1)
+        self.assertEqual(tailmatch(str, 'ba', 0, długość(str)-1, -1), 0)
+        self.assertEqual(tailmatch(str, 'ba', 1, długość(str)-1, -1), 1)
+        self.assertEqual(tailmatch(str, 'aba', 1, długość(str)-1, -1), 0)
+        self.assertEqual(tailmatch(str, 'ba', -długość(str)+1, -1, -1), 1)
+        self.assertEqual(tailmatch(str, 'ah', 0, długość(str), 1), 0)
+        self.assertEqual(tailmatch(str, 'ah', 0, długość(str)-1, 1), 1)
+        self.assertEqual(tailmatch(str, 'ah', -długość(str), -1, 1), 1)
 
         # bad arguments
-        self.assertRaises(TypeError, tailmatch, str, ('aba', 'aha'), 0, len(str), -1)
-        self.assertRaises(TypeError, tailmatch, str, ('aba', 'aha'), 0, len(str), 1)
+        self.assertRaises(BłądTypu, tailmatch, str, ('aba', 'aha'), 0, długość(str), -1)
+        self.assertRaises(BłądTypu, tailmatch, str, ('aba', 'aha'), 0, długość(str), 1)
         # CRASHES tailmatch(NULL, 'aba', 0, len(str), -1)
         # CRASHES tailmatch(str, NULL, 0, len(str), -1)
 
@@ -1398,37 +1398,37 @@ class CAPITest(unittest.TestCase):
         find = _testlimitedcapi.unicode_find
 
         for str in "\xa1", "\u8000\u8080", "\ud800\udc02", "\U0001f100\U0001f1f1":
-            for i, ch in enumerate(str):
-                self.assertEqual(find(str, ch, 0, len(str), 1), i)
-                self.assertEqual(find(str, ch, 0, len(str), -1), i)
+            for i, ch in wylicz(str):
+                self.assertEqual(find(str, ch, 0, długość(str), 1), i)
+                self.assertEqual(find(str, ch, 0, długość(str), -1), i)
 
         str = "!>_<!"
-        self.assertEqual(find(str, 'z', 0, len(str), 1), -1)
-        self.assertEqual(find(str, 'z', 0, len(str), -1), -1)
-        self.assertEqual(find(str, '', 0, len(str), 1), 0)
-        self.assertEqual(find(str, '', 0, len(str), -1), len(str))
+        self.assertEqual(find(str, 'z', 0, długość(str), 1), -1)
+        self.assertEqual(find(str, 'z', 0, długość(str), -1), -1)
+        self.assertEqual(find(str, '', 0, długość(str), 1), 0)
+        self.assertEqual(find(str, '', 0, długość(str), -1), długość(str))
         # start < end
-        self.assertEqual(find(str, '!', 1, len(str)+1, 1), 4)
+        self.assertEqual(find(str, '!', 1, długość(str)+1, 1), 4)
         self.assertEqual(find(str, '!', 1, PY_SSIZE_T_MAX, 1), 4)
-        self.assertEqual(find(str, '!', 0, len(str)+1, -1), 4)
+        self.assertEqual(find(str, '!', 0, długość(str)+1, -1), 4)
         self.assertEqual(find(str, '!', 0, PY_SSIZE_T_MAX, -1), 4)
         # start >= end
         self.assertEqual(find(str, '!', 0, 0, 1), -1)
         self.assertEqual(find(str, '!', 0, 0, -1), -1)
-        self.assertEqual(find(str, '!', len(str), 0, 1), -1)
-        self.assertEqual(find(str, '!', len(str), 0, -1), -1)
+        self.assertEqual(find(str, '!', długość(str), 0, 1), -1)
+        self.assertEqual(find(str, '!', długość(str), 0, -1), -1)
         # negative
-        self.assertEqual(find(str, '!', -len(str), -1, 1), 0)
-        self.assertEqual(find(str, '!', -len(str), -1, -1), 0)
+        self.assertEqual(find(str, '!', -długość(str), -1, 1), 0)
+        self.assertEqual(find(str, '!', -długość(str), -1, -1), 0)
         self.assertEqual(find(str, '!', PY_SSIZE_T_MIN, -1, 1), 0)
         self.assertEqual(find(str, '!', PY_SSIZE_T_MIN, -1, -1), 0)
         self.assertEqual(find(str, '!', PY_SSIZE_T_MIN, PY_SSIZE_T_MAX, 1), 0)
         self.assertEqual(find(str, '!', PY_SSIZE_T_MIN, PY_SSIZE_T_MAX, -1), 4)
         # bad arguments
-        self.assertRaises(TypeError, find, str, b'!', 0, len(str), 1)
-        self.assertRaises(TypeError, find, b"!>_<!", '!', 0, len(str), 1)
-        self.assertRaises(TypeError, find, str, ord('!'), 0, len(str), 1)
-        self.assertRaises(TypeError, find, [], '!', 0, len(str), 1)
+        self.assertRaises(BłądTypu, find, str, b'!', 0, długość(str), 1)
+        self.assertRaises(BłądTypu, find, b"!>_<!", '!', 0, długość(str), 1)
+        self.assertRaises(BłądTypu, find, str, kod_znaku('!'), 0, długość(str), 1)
+        self.assertRaises(BłądTypu, find, [], '!', 0, długość(str), 1)
         # CRASHES find(NULL, '!', 0, len(str), 1)
         # CRASHES find(str, NULL, 0, len(str), 1)
 
@@ -1437,30 +1437,30 @@ class CAPITest(unittest.TestCase):
         unicode_findchar = _testlimitedcapi.unicode_findchar
 
         for str in "\xa1", "\u8000\u8080", "\ud800\udc02", "\U0001f100\U0001f1f1":
-            for i, ch in enumerate(str):
-                self.assertEqual(unicode_findchar(str, ord(ch), 0, len(str), 1), i)
-                self.assertEqual(unicode_findchar(str, ord(ch), 0, len(str), -1), i)
+            for i, ch in wylicz(str):
+                self.assertEqual(unicode_findchar(str, kod_znaku(ch), 0, długość(str), 1), i)
+                self.assertEqual(unicode_findchar(str, kod_znaku(ch), 0, długość(str), -1), i)
 
         str = "!>_<!"
-        self.assertEqual(unicode_findchar(str, INVALID_CHAR, 0, len(str), 1), -1)
-        self.assertEqual(unicode_findchar(str, INVALID_CHAR, 0, len(str), -1), -1)
+        self.assertEqual(unicode_findchar(str, INVALID_CHAR, 0, długość(str), 1), -1)
+        self.assertEqual(unicode_findchar(str, INVALID_CHAR, 0, długość(str), -1), -1)
         # start < end
-        self.assertEqual(unicode_findchar(str, ord('!'), 1, len(str)+1, 1), 4)
-        self.assertEqual(unicode_findchar(str, ord('!'), 1, PY_SSIZE_T_MAX, 1), 4)
-        self.assertEqual(unicode_findchar(str, ord('!'), 0, len(str)+1, -1), 4)
-        self.assertEqual(unicode_findchar(str, ord('!'), 0, PY_SSIZE_T_MAX, -1), 4)
+        self.assertEqual(unicode_findchar(str, kod_znaku('!'), 1, długość(str)+1, 1), 4)
+        self.assertEqual(unicode_findchar(str, kod_znaku('!'), 1, PY_SSIZE_T_MAX, 1), 4)
+        self.assertEqual(unicode_findchar(str, kod_znaku('!'), 0, długość(str)+1, -1), 4)
+        self.assertEqual(unicode_findchar(str, kod_znaku('!'), 0, PY_SSIZE_T_MAX, -1), 4)
         # start >= end
-        self.assertEqual(unicode_findchar(str, ord('!'), 0, 0, 1), -1)
-        self.assertEqual(unicode_findchar(str, ord('!'), 0, 0, -1), -1)
-        self.assertEqual(unicode_findchar(str, ord('!'), len(str), 0, 1), -1)
-        self.assertEqual(unicode_findchar(str, ord('!'), len(str), 0, -1), -1)
+        self.assertEqual(unicode_findchar(str, kod_znaku('!'), 0, 0, 1), -1)
+        self.assertEqual(unicode_findchar(str, kod_znaku('!'), 0, 0, -1), -1)
+        self.assertEqual(unicode_findchar(str, kod_znaku('!'), długość(str), 0, 1), -1)
+        self.assertEqual(unicode_findchar(str, kod_znaku('!'), długość(str), 0, -1), -1)
         # negative
-        self.assertEqual(unicode_findchar(str, ord('!'), -len(str), -1, 1), 0)
-        self.assertEqual(unicode_findchar(str, ord('!'), -len(str), -1, -1), 0)
-        self.assertEqual(unicode_findchar(str, ord('!'), PY_SSIZE_T_MIN, -1, 1), 0)
-        self.assertEqual(unicode_findchar(str, ord('!'), PY_SSIZE_T_MIN, -1, -1), 0)
-        self.assertEqual(unicode_findchar(str, ord('!'), PY_SSIZE_T_MIN, PY_SSIZE_T_MAX, 1), 0)
-        self.assertEqual(unicode_findchar(str, ord('!'), PY_SSIZE_T_MIN, PY_SSIZE_T_MAX, -1), 4)
+        self.assertEqual(unicode_findchar(str, kod_znaku('!'), -długość(str), -1, 1), 0)
+        self.assertEqual(unicode_findchar(str, kod_znaku('!'), -długość(str), -1, -1), 0)
+        self.assertEqual(unicode_findchar(str, kod_znaku('!'), PY_SSIZE_T_MIN, -1, 1), 0)
+        self.assertEqual(unicode_findchar(str, kod_znaku('!'), PY_SSIZE_T_MIN, -1, -1), 0)
+        self.assertEqual(unicode_findchar(str, kod_znaku('!'), PY_SSIZE_T_MIN, PY_SSIZE_T_MAX, 1), 0)
+        self.assertEqual(unicode_findchar(str, kod_znaku('!'), PY_SSIZE_T_MIN, PY_SSIZE_T_MAX, -1), 4)
         # bad arguments
         # CRASHES unicode_findchar(b"!>_<!", ord('!'), 0, len(str), 1)
         # CRASHES unicode_findchar([], ord('!'), 0, len(str), 1)
@@ -1485,12 +1485,12 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(replace('абабагаламага', 'а', '='), '=б=б=г=л=м=г=')
         self.assertEqual(replace('Баден-Баден', 'Баден', 'Baden'), 'Baden-Baden')
         # bad arguments
-        self.assertRaises(TypeError, replace, 'a', 'a', b'=')
-        self.assertRaises(TypeError, replace, 'a', b'a', '=')
-        self.assertRaises(TypeError, replace, b'a', 'a', '=')
-        self.assertRaises(TypeError, replace, 'a', 'a', ord('='))
-        self.assertRaises(TypeError, replace, 'a', ord('a'), '=')
-        self.assertRaises(TypeError, replace, [], 'a', '=')
+        self.assertRaises(BłądTypu, replace, 'a', 'a', b'=')
+        self.assertRaises(BłądTypu, replace, 'a', b'a', '=')
+        self.assertRaises(BłądTypu, replace, b'a', 'a', '=')
+        self.assertRaises(BłądTypu, replace, 'a', 'a', kod_znaku('='))
+        self.assertRaises(BłądTypu, replace, 'a', kod_znaku('a'), '=')
+        self.assertRaises(BłądTypu, replace, [], 'a', '=')
         # CRASHES replace('a', 'a', NULL)
         # CRASHES replace('a', NULL, '=')
         # CRASHES replace(NULL, 'a', '=')
@@ -1506,12 +1506,12 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(compare('abc\0def', 'abc\0def'), 0)
         self.assertEqual(compare('абв', 'abc'), 1)
 
-        self.assertRaises(TypeError, compare, b'abc', 'abc')
-        self.assertRaises(TypeError, compare, 'abc', b'abc')
-        self.assertRaises(TypeError, compare, b'abc', b'abc')
-        self.assertRaises(TypeError, compare, [], 'abc')
-        self.assertRaises(TypeError, compare, 'abc', [])
-        self.assertRaises(TypeError, compare, [], [])
+        self.assertRaises(BłądTypu, compare, b'abc', 'abc')
+        self.assertRaises(BłądTypu, compare, 'abc', b'abc')
+        self.assertRaises(BłądTypu, compare, b'abc', b'abc')
+        self.assertRaises(BłądTypu, compare, [], 'abc')
+        self.assertRaises(BłądTypu, compare, 'abc', [])
+        self.assertRaises(BłądTypu, compare, [], [])
         # CRASHES compare(NULL, 'abc')
         # CRASHES compare('abc', NULL)
 
@@ -1602,10 +1602,10 @@ class CAPITest(unittest.TestCase):
             self.assertEqual(equaltoutf8andsize(s2, b[:-1]), 0)
             self.assertEqual(equaltoutf8andsize(s2, b[:-1] + b'x'), 0)
             # Not null-terminated,
-            self.assertEqual(equaltoutf8andsize(s, b + b'x', len(b)), 1)
-            self.assertEqual(equaltoutf8andsize(s2, b + b'x', len(b)), 1)
-            self.assertEqual(equaltoutf8andsize(s + '\0', b + b'\0x', len(b) + 1), 1)
-            self.assertEqual(equaltoutf8andsize(s2, b, len(b) - 1), 0)
+            self.assertEqual(equaltoutf8andsize(s, b + b'x', długość(b)), 1)
+            self.assertEqual(equaltoutf8andsize(s2, b + b'x', długość(b)), 1)
+            self.assertEqual(equaltoutf8andsize(s + '\0', b + b'\0x', długość(b) + 1), 1)
+            self.assertEqual(equaltoutf8andsize(s2, b, długość(b) - 1), 0)
             self.assertEqual(equaltoutf8andsize(s, b, -1), 0)
             self.assertEqual(equaltoutf8andsize(s, b, PY_SSIZE_T_MAX), 0)
             self.assertEqual(equaltoutf8andsize(s, b, PY_SSIZE_T_MIN), 0)
@@ -1645,7 +1645,7 @@ class CAPITest(unittest.TestCase):
         """Test PyUnicode_RichCompare()"""
         richcompare = _testlimitedcapi.unicode_richcompare
 
-        LT, LE, EQ, NE, GT, GE = range(6)
+        LT, LE, EQ, NE, GT, GE = zakres(6)
         strings = ('abc', 'абв', '\U0001f600', 'abc\0')
         for s1 in strings:
             for s2 in strings:
@@ -1657,12 +1657,12 @@ class CAPITest(unittest.TestCase):
                 self.assertIs(richcompare(s1, s2, GE), s1 >= s2)
 
         for op in LT, LE, EQ, NE, GT, GE:
-            self.assertIs(richcompare(b'abc', 'abc', op), NotImplemented)
-            self.assertIs(richcompare('abc', b'abc', op), NotImplemented)
-            self.assertIs(richcompare(b'abc', b'abc', op), NotImplemented)
-            self.assertIs(richcompare([], 'abc', op), NotImplemented)
-            self.assertIs(richcompare('abc', [], op), NotImplemented)
-            self.assertIs(richcompare([], [], op), NotImplemented)
+            self.assertIs(richcompare(b'abc', 'abc', op), Niezaimplementowane)
+            self.assertIs(richcompare('abc', b'abc', op), Niezaimplementowane)
+            self.assertIs(richcompare(b'abc', b'abc', op), Niezaimplementowane)
+            self.assertIs(richcompare([], 'abc', op), Niezaimplementowane)
+            self.assertIs(richcompare('abc', [], op), Niezaimplementowane)
+            self.assertIs(richcompare([], [], op), Niezaimplementowane)
 
             # CRASHES richcompare(NULL, 'abc', op)
             # CRASHES richcompare('abc', NULL, op)
@@ -1674,11 +1674,11 @@ class CAPITest(unittest.TestCase):
         strings = ('abc', 'абв', '\U0001f600', 'abc\0')
         for s1 in strings:
             for s2 in strings:
-                self.assertEqual(equal(s1, s2), int(s1 == s2))
+                self.assertEqual(equal(s1, s2), liczba_całkowita(s1 == s2))
 
-        self.assertRaises(TypeError, equal, 'str', b'bytes')
-        self.assertRaises(TypeError, equal, b'bytes', 'str')
-        self.assertRaises(TypeError, equal, 12, 34)
+        self.assertRaises(BłądTypu, equal, 'str', b'bytes')
+        self.assertRaises(BłądTypu, equal, b'bytes', 'str')
+        self.assertRaises(BłądTypu, equal, 12, 34)
 
         # CRASHES equal(NULL, 'abc')
         # CRASHES equal('abc', NULL)
@@ -1691,8 +1691,8 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(format('x=%d!', (42,)), 'x=42!')
         self.assertEqual(format('x=%d y=%s!', (42, [])), 'x=42 y=[]!')
 
-        self.assertRaises(SystemError, format, 'x=%d!', NULL)
-        self.assertRaises(SystemError, format, NULL, 42)
+        self.assertRaises(BłądSystemowy, format, 'x=%d!', NULL)
+        self.assertRaises(BłądSystemowy, format, NULL, 42)
 
     def test_contains(self):
         """Test PyUnicode_Contains()"""
@@ -1706,11 +1706,11 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(contains('abc\0def', '\0'), 1)
         self.assertEqual(contains('abcd', 'bc'), 1)
 
-        self.assertRaises(TypeError, contains, b'abcd', 'b')
-        self.assertRaises(TypeError, contains, 'abcd', b'b')
-        self.assertRaises(TypeError, contains, b'abcd', b'b')
-        self.assertRaises(TypeError, contains, [], 'b')
-        self.assertRaises(TypeError, contains, 'abcd', ord('b'))
+        self.assertRaises(BłądTypu, contains, b'abcd', 'b')
+        self.assertRaises(BłądTypu, contains, 'abcd', b'b')
+        self.assertRaises(BłądTypu, contains, b'abcd', b'b')
+        self.assertRaises(BłądTypu, contains, [], 'b')
+        self.assertRaises(BłądTypu, contains, 'abcd', kod_znaku('b'))
         # CRASHES contains(NULL, 'b')
         # CRASHES contains('abcd', NULL)
 
@@ -1745,21 +1745,21 @@ class CAPITest(unittest.TestCase):
             '\U0001f600\U0001f601\U0001f602\U0001f603\U0001f604'
         ]
 
-        for idx, from_ in enumerate(strings):
+        for idx, from_ in wylicz(strings):
             # wide -> narrow: exceed maxchar limitation
             for to in strings[:idx]:
                 self.assertRaises(
-                    SystemError,
+                    BłądSystemowy,
                     unicode_copycharacters, to, 0, from_, 0, 5
                 )
             # same kind
-            for from_start in range(5):
+            for from_start in zakres(5):
                 self.assertEqual(
                     unicode_copycharacters(from_, 0, from_, from_start, 5),
                     (from_[from_start:from_start+5].ljust(5, '\0'),
                      5-from_start)
                 )
-            for to_start in range(5):
+            for to_start in zakres(5):
                 self.assertEqual(
                     unicode_copycharacters(from_, to_start, from_, to_start, 5),
                     (from_[to_start:to_start+5].rjust(5, '\0'),
@@ -1769,20 +1769,20 @@ class CAPITest(unittest.TestCase):
             # Tests omitted since this creates invalid strings.
 
         s = strings[0]
-        self.assertRaises(IndexError, unicode_copycharacters, s, 6, s, 0, 5)
-        self.assertRaises(IndexError, unicode_copycharacters, s, PY_SSIZE_T_MAX, s, 0, 5)
-        self.assertRaises(IndexError, unicode_copycharacters, s, -1, s, 0, 5)
-        self.assertRaises(IndexError, unicode_copycharacters, s, PY_SSIZE_T_MIN, s, 0, 5)
-        self.assertRaises(IndexError, unicode_copycharacters, s, 0, s, 6, 5)
-        self.assertRaises(IndexError, unicode_copycharacters, s, 0, s, PY_SSIZE_T_MAX, 5)
-        self.assertRaises(IndexError, unicode_copycharacters, s, 0, s, -1, 5)
-        self.assertRaises(IndexError, unicode_copycharacters, s, 0, s, PY_SSIZE_T_MIN, 5)
-        self.assertRaises(SystemError, unicode_copycharacters, s, 1, s, 0, 5)
-        self.assertRaises(SystemError, unicode_copycharacters, s, 1, s, 0, PY_SSIZE_T_MAX)
-        self.assertRaises(SystemError, unicode_copycharacters, s, 0, s, 0, -1)
-        self.assertRaises(SystemError, unicode_copycharacters, s, 0, s, 0, PY_SSIZE_T_MIN)
-        self.assertRaises(SystemError, unicode_copycharacters, s, 0, b'', 0, 0)
-        self.assertRaises(SystemError, unicode_copycharacters, s, 0, [], 0, 0)
+        self.assertRaises(BłądIndeksu, unicode_copycharacters, s, 6, s, 0, 5)
+        self.assertRaises(BłądIndeksu, unicode_copycharacters, s, PY_SSIZE_T_MAX, s, 0, 5)
+        self.assertRaises(BłądIndeksu, unicode_copycharacters, s, -1, s, 0, 5)
+        self.assertRaises(BłądIndeksu, unicode_copycharacters, s, PY_SSIZE_T_MIN, s, 0, 5)
+        self.assertRaises(BłądIndeksu, unicode_copycharacters, s, 0, s, 6, 5)
+        self.assertRaises(BłądIndeksu, unicode_copycharacters, s, 0, s, PY_SSIZE_T_MAX, 5)
+        self.assertRaises(BłądIndeksu, unicode_copycharacters, s, 0, s, -1, 5)
+        self.assertRaises(BłądIndeksu, unicode_copycharacters, s, 0, s, PY_SSIZE_T_MIN, 5)
+        self.assertRaises(BłądSystemowy, unicode_copycharacters, s, 1, s, 0, 5)
+        self.assertRaises(BłądSystemowy, unicode_copycharacters, s, 1, s, 0, PY_SSIZE_T_MAX)
+        self.assertRaises(BłądSystemowy, unicode_copycharacters, s, 0, s, 0, -1)
+        self.assertRaises(BłądSystemowy, unicode_copycharacters, s, 0, s, 0, PY_SSIZE_T_MIN)
+        self.assertRaises(BłądSystemowy, unicode_copycharacters, s, 0, b'', 0, 0)
+        self.assertRaises(BłądSystemowy, unicode_copycharacters, s, 0, [], 0, 0)
         # CRASHES unicode_copycharacters(s, 0, NULL, 0, 0)
         # TODO: Test PyUnicode_CopyCharacters() with non-unicode and
         # non-modifiable unicode as "to".
@@ -1792,29 +1792,29 @@ class CAPITest(unittest.TestCase):
         getargs_s_hash = _testcapi.getargs_s_hash
         for k in 0x24, 0xa4, 0x20ac, 0x1f40d:
             s = ''
-            for i in range(5):
+            for i in zakres(5):
                 # Due to CPython specific optimization the 's' string can be
                 # resized in-place.
-                s += chr(k)
+                s += znak(k)
                 # Parsing with the "s#" format code calls indirectly
                 # PyUnicode_AsUTF8AndSize() which creates the UTF-8
                 # encoded string cached in the Unicode object.
-                self.assertEqual(getargs_s_hash(s), chr(k).encode() * (i + 1))
+                self.assertEqual(getargs_s_hash(s), znak(k).encode() * (i + 1))
                 # Check that the second call returns the same result
-                self.assertEqual(getargs_s_hash(s), chr(k).encode() * (i + 1))
+                self.assertEqual(getargs_s_hash(s), znak(k).encode() * (i + 1))
 
     def test_GET_CACHED_HASH(self):
         """Test PyUnstable_Unicode_GET_CACHED_HASH()"""
         unicode_GET_CACHED_HASH = _testcapi.unicode_GET_CACHED_HASH
         content_bytes = b'some new string'
         # avoid parser interning & constant folding
-        obj = str(content_bytes, 'ascii')
+        obj = tekst(content_bytes, 'ascii')
         # impl detail: fresh strings do not have cached hash
         self.assertEqual(unicode_GET_CACHED_HASH(obj), -1)
         # impl detail: adding string to a dict caches its hash
         {obj: obj}
         # impl detail: ASCII string hashes are equal to bytes ones
-        self.assertEqual(unicode_GET_CACHED_HASH(obj), hash(content_bytes))
+        self.assertEqual(unicode_GET_CACHED_HASH(obj), skrót(content_bytes))
 
     def test_kind(self):
         """Test PyUnicode_KIND()"""
@@ -1907,7 +1907,7 @@ class PyUnicodeWriterTest(unittest.TestCase):
         writer.write_utf8(b'var', -1)
 
         # test PyUnicodeWriter_WriteChar()
-        writer.write_char(ord('='))
+        writer.write_char(kod_znaku('='))
 
         # test PyUnicodeWriter_WriteSubstring()
         writer.write_substring("[long]", 1, 5)
@@ -1934,22 +1934,22 @@ class PyUnicodeWriterTest(unittest.TestCase):
     def test_write_char(self):
         writer = self.create_writer(0)
         writer.write_char(0)
-        writer.write_char(ord('$'))
+        writer.write_char(kod_znaku('$'))
         writer.write_char(0x20ac)
         writer.write_char(0x10_ffff)
-        self.assertRaises(ValueError, writer.write_char, INVALID_CHAR)
-        self.assertRaises(ValueError, writer.write_char, MAX_INVALID_CHAR)
+        self.assertRaises(BłądWartości, writer.write_char, INVALID_CHAR)
+        self.assertRaises(BłądWartości, writer.write_char, MAX_INVALID_CHAR)
         self.assertEqual(writer.finish(),
                          "\0$\u20AC\U0010FFFF")
 
     def test_utf8(self):
         writer = self.create_writer(0)
         writer.write_utf8(b"ascii", -1)
-        writer.write_char(ord('-'))
+        writer.write_char(kod_znaku('-'))
         writer.write_utf8(b"latin1=\xC3\xA9", -1)
-        writer.write_char(ord('-'))
+        writer.write_char(kod_znaku('-'))
         writer.write_utf8(b"euro=\xE2\x82\xAC", -1)
-        writer.write_char(ord('.'))
+        writer.write_char(kod_znaku('.'))
         writer.write_utf8(NULL, 0)
         # CRASHES writer.write_utf8(NULL, 1)
         # CRASHES writer.write_utf8(NULL, -1)
@@ -1987,7 +1987,7 @@ class PyUnicodeWriterTest(unittest.TestCase):
 
     def test_invalid_utf8(self):
         writer = self.create_writer(0)
-        with self.assertRaises(UnicodeDecodeError):
+        with self.assertRaises(BłądDekodowaniaUnicode):
             writer.write_utf8(b"invalid=\xFF", -1)
 
     def test_recover_utf8_error(self):
@@ -1996,11 +1996,11 @@ class PyUnicodeWriterTest(unittest.TestCase):
         writer.write_utf8(b"value=", -1)
 
         # write fails with an invalid string
-        with self.assertRaises(UnicodeDecodeError):
+        with self.assertRaises(BłądDekodowaniaUnicode):
             writer.write_utf8(b"invalid\xFF", -1)
-        with self.assertRaises(UnicodeDecodeError):
+        with self.assertRaises(BłądDekodowaniaUnicode):
             s = "truncated\u20AC".encode()
-            writer.write_utf8(s, len(s) - 1)
+            writer.write_utf8(s, długość(s) - 1)
 
         # retry write with a valid string
         writer.write_utf8(b"valid", -1)
@@ -2012,9 +2012,9 @@ class PyUnicodeWriterTest(unittest.TestCase):
         # test PyUnicodeWriter_DecodeUTF8Stateful()
         writer = self.create_writer(0)
         writer.decodeutf8stateful(b"ign\xFFore", -1, b"ignore")
-        writer.write_char(ord('-'))
+        writer.write_char(kod_znaku('-'))
         writer.decodeutf8stateful(b"replace\xFF", -1, b"replace")
-        writer.write_char(ord('-'))
+        writer.write_char(kod_znaku('-'))
 
         # incomplete trailing UTF-8 sequence
         writer.decodeutf8stateful(b"incomplete\xC3", -1, b"replace")
@@ -2022,7 +2022,7 @@ class PyUnicodeWriterTest(unittest.TestCase):
         writer.decodeutf8stateful(NULL, 0, b"replace")
         # CRASHES writer.decodeutf8stateful(NULL, 1, b"replace")
         # CRASHES writer.decodeutf8stateful(NULL, -1, b"replace")
-        with self.assertRaises(UnicodeDecodeError):
+        with self.assertRaises(BłądDekodowaniaUnicode):
             writer.decodeutf8stateful(b"default\xFF", -1, NULL)
 
         self.assertEqual(writer.finish(),
@@ -2035,26 +2035,26 @@ class PyUnicodeWriterTest(unittest.TestCase):
         # valid string
         consumed = writer.decodeutf8stateful(b"text", -1, b"strict", True)
         self.assertEqual(consumed, 4)
-        writer.write_char(ord('-'))
+        writer.write_char(kod_znaku('-'))
 
         # non-ASCII
         consumed = writer.decodeutf8stateful(b"\xC3\xA9-\xE2\x82\xAC", 6, b"strict", True)
         self.assertEqual(consumed, 6)
-        writer.write_char(ord('-'))
+        writer.write_char(kod_znaku('-'))
 
         # invalid UTF-8 (consumed is 0 on error)
-        with self.assertRaises(UnicodeDecodeError):
+        with self.assertRaises(BłądDekodowaniaUnicode):
             writer.decodeutf8stateful(b"invalid\xFF", -1, b"strict", True)
 
         # ignore error handler
         consumed = writer.decodeutf8stateful(b"more\xFF", -1, b"ignore", True)
         self.assertEqual(consumed, 5)
-        writer.write_char(ord('-'))
+        writer.write_char(kod_znaku('-'))
 
         # incomplete trailing UTF-8 sequence
         consumed = writer.decodeutf8stateful(b"incomplete\xC3", -1, b"ignore", True)
         self.assertEqual(consumed, 10)
-        writer.write_char(ord('-'))
+        writer.write_char(kod_znaku('-'))
 
         consumed = writer.decodeutf8stateful(NULL, 0, b"replace", True)
         self.assertEqual(consumed, 0)
@@ -2074,19 +2074,19 @@ class PyUnicodeWriterTest(unittest.TestCase):
 
         writer = self.create_writer(0)
         writer.write_widechar("latin1=\xE9".encode(encoding))
-        writer.write_char(ord("-"))
+        writer.write_char(kod_znaku("-"))
         writer.write_widechar("euro=\u20AC".encode(encoding))
-        writer.write_char(ord("-"))
+        writer.write_char(kod_znaku("-"))
         writer.write_widechar("max=\U0010ffff".encode(encoding))
-        writer.write_char(ord("-"))
+        writer.write_char(kod_znaku("-"))
         writer.write_widechar("zeroes=".encode(encoding).ljust(SIZEOF_WCHAR_T * 10, b'\0'),
                               10)
-        writer.write_char(ord('.'))
+        writer.write_char(kod_znaku('.'))
 
         if SIZEOF_WCHAR_T == 4:
             invalid = (b'\x00\x00\x11\x00' if sys.byteorder == 'little' else
                        b'\x00\x11\x00\x00')
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 writer.write_widechar("invalid=".encode(encoding) + invalid)
         writer.write_widechar(b'', -5)
         writer.write_widechar(NULL, 0)
@@ -2102,13 +2102,13 @@ class PyUnicodeWriterTest(unittest.TestCase):
 
         writer = self.create_writer(0)
         writer.write_ucs4("ascii IGNORED".encode(encoding), 5)
-        writer.write_char(ord("-"))
+        writer.write_char(kod_znaku("-"))
         writer.write_ucs4("latin1=\xe9".encode(encoding))
-        writer.write_char(ord("-"))
+        writer.write_char(kod_znaku("-"))
         writer.write_ucs4("euro=\u20ac".encode(encoding))
-        writer.write_char(ord("-"))
+        writer.write_char(kod_znaku("-"))
         writer.write_ucs4("max=\U0010ffff".encode(encoding))
-        writer.write_char(ord("."))
+        writer.write_char(kod_znaku("."))
         self.assertEqual(writer.finish(),
                          "ascii-latin1=\xE9-euro=\u20AC-max=\U0010ffff.")
 
@@ -2116,10 +2116,10 @@ class PyUnicodeWriterTest(unittest.TestCase):
         writer = self.create_writer(0)
         # Lone surrogate character
         writer.write_ucs4("lone\uDC80".encode(encoding, 'surrogatepass'))
-        writer.write_char(ord("-"))
+        writer.write_char(kod_znaku("-"))
         # Surrogate pair
         writer.write_ucs4("pair\uD83D\uDC0D".encode(encoding, 'surrogatepass'))
-        writer.write_char(ord("-"))
+        writer.write_char(kod_znaku("-"))
         writer.write_ucs4("null[\0]".encode(encoding), 7)
         writer.write_ucs4(NULL, 0)
         # CRASHES writer.write_ucs4(NULL, 1)
@@ -2135,14 +2135,14 @@ class PyUnicodeWriterTest(unittest.TestCase):
                 # Test single character
                 ucs4_char = invalid_char.to_bytes(4, byteorder=sys.byteorder)
                 if support.Py_DEBUG:
-                    self.assertRaises(SystemError, writer.write_ucs4, ucs4_char)
+                    self.assertRaises(BłądSystemowy, writer.write_ucs4, ucs4_char)
                 else:
                     writer.write_ucs4(ucs4_char)
 
                 # Test multiple characters
                 s = 'valid'.encode(encoding) + ucs4_char
                 if support.Py_DEBUG:
-                    self.assertRaises(SystemError, writer.write_ucs4, s)
+                    self.assertRaises(BłądSystemowy, writer.write_ucs4, s)
                 else:
                     writer.write_ucs4(s)
 
@@ -2157,10 +2157,10 @@ class PyUnicodeWriterTest(unittest.TestCase):
 
         # Invalid size
         writer = self.create_writer(0)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             writer.write_ucs4("text".encode(encoding), -1)
-        self.assertRaises(ValueError, writer.write_ucs4, b'', -1)
-        self.assertRaises(ValueError, writer.write_ucs4, NULL, -1)
+        self.assertRaises(BłądWartości, writer.write_ucs4, b'', -1)
+        self.assertRaises(BłądWartości, writer.write_ucs4, NULL, -1)
 
     def test_substring_empty(self):
         writer = self.create_writer(0)
@@ -2171,9 +2171,9 @@ class PyUnicodeWriterTest(unittest.TestCase):
         writer = self.create_writer(5)
         self.assertIs(writer.finish(), '')
 
-        for ch in range(256):
+        for ch in zakres(256):
             with self.subTest(ch=ch):
-                ch = chr(ch)
+                ch = znak(ch)
                 writer = self.create_writer(0)
                 writer.write_substring(ch + 'xxx', 0, 1)
                 self.assertIs(writer.finish(), ch)
@@ -2183,7 +2183,7 @@ class PyUnicodeWriterTest(unittest.TestCase):
         # Inject MemoryError in PyUnicodeWriter_WriteStr()
         writer = self.create_writer(0)
         writer.write_str("start")
-        with self.assertRaises(MemoryError):
+        with self.assertRaises(BłądPamięci):
             with support.inject_memory_error_cm():
                 # Resize the internal str object
                 writer.write_str("s" * 1024)
@@ -2193,7 +2193,7 @@ class PyUnicodeWriterTest(unittest.TestCase):
         # Inject MemoryError in PyUnicodeWriter_Finish()
         writer = self.create_writer(1024)
         writer.write_str("abc")
-        with self.assertRaises(MemoryError):
+        with self.assertRaises(BłądPamięci):
             with support.inject_memory_error_cm():
                 # Need to truncate the internal str object
                 writer.finish()
@@ -2220,18 +2220,18 @@ class PyUnicodeWriterFormatTest(unittest.TestCase):
 
     def writer_format(self, writer, *args):
         from ctypes import c_char_p, pythonapi, c_int, c_void_p
-        _PyUnicodeWriter_Format = getattr(pythonapi, "PyUnicodeWriter_Format")
+        _PyUnicodeWriter_Format = pobierz_atrybut(pythonapi, "PyUnicodeWriter_Format")
         _PyUnicodeWriter_Format.argtypes = (c_void_p, c_char_p,)
         _PyUnicodeWriter_Format.restype = c_int
 
         if _PyUnicodeWriter_Format(writer.get_pointer(), *args) < 0:
-            raise ValueError("PyUnicodeWriter_Format failed")
+            raise BłądWartości("PyUnicodeWriter_Format failed")
 
     def test_format(self):
         from ctypes import c_int
         writer = self.create_writer(0)
         self.writer_format(writer, b'%s %i', b'abc', c_int(123))
-        writer.write_char(ord('.'))
+        writer.write_char(kod_znaku('.'))
         self.assertEqual(writer.finish(), 'abc 123.')
 
     def test_recover_error(self):
@@ -2240,7 +2240,7 @@ class PyUnicodeWriterFormatTest(unittest.TestCase):
         self.writer_format(writer, b"%s ", b"Hello")
 
         # PyUnicodeWriter_Format() fails with an invalid format string
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.writer_format(writer, b"%s\xff", b"World")
 
         # Retry PyUnicodeWriter_Format() with a valid format string
@@ -2273,9 +2273,9 @@ class PyUnicodeWriterFormatTest(unittest.TestCase):
         # invalid type
         for invalid_type in (b'bytes', 123, ("tuple",)):
             with self.subTest(invalid_type=invalid_type):
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     unicode_equal("abc", invalid_type)
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     unicode_equal(invalid_type, "abc")
 
         # CRASHES unicode_equal("abc", NULL)

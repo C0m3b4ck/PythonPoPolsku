@@ -29,19 +29,19 @@ def openpty():
 
     try:
         return os.openpty()
-    except (AttributeError, OSError):
+    except (BłądAtrybutu, BłądSystemuOperacyjnego):
         pass
     master_fd, slave_name = _open_terminal()
 
     slave_fd = os.open(slave_name, os.O_RDWR)
     try:
         from fcntl import ioctl, I_PUSH
-    except ImportError:
+    except BłądImportu:
          return master_fd, slave_fd
     try:
         ioctl(slave_fd, I_PUSH, "ptem")
         ioctl(slave_fd, I_PUSH, "ldterm")
-    except OSError:
+    except BłądSystemuOperacyjnego:
         pass
     return master_fd, slave_fd
 
@@ -52,10 +52,10 @@ def _open_terminal():
             pty_name = '/dev/pty' + x + y
             try:
                 fd = os.open(pty_name, os.O_RDWR)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 continue
             return (fd, '/dev/tty' + x + y)
-    raise OSError('out of pty devices')
+    raise BłądSystemuOperacyjnego('out of pty devices')
 
 
 def fork():
@@ -64,13 +64,13 @@ def fork():
 
     try:
         pid, fd = os.forkpty()
-    except (AttributeError, OSError):
+    except (BłądAtrybutu, BłądSystemuOperacyjnego):
         pass
     else:
         if pid == CHILD:
             try:
                 os.setsid()
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 # os.forkpty() already set us session leader
                 pass
         return pid, fd
@@ -114,13 +114,13 @@ def _copy(master_fd, master_read=_read, stdin_read=_read):
     while 1:
         rfds = []
         wfds = []
-        if stdin_avail and len(i_buf) < high_waterlevel:
+        if stdin_avail and długość(i_buf) < high_waterlevel:
             rfds.append(STDIN_FILENO)
-        if stdout_avail and len(o_buf) < high_waterlevel:
+        if stdout_avail and długość(o_buf) < high_waterlevel:
             rfds.append(master_fd)
-        if stdout_avail and len(o_buf) > 0:
+        if stdout_avail and długość(o_buf) > 0:
             wfds.append(STDOUT_FILENO)
-        if len(i_buf) > 0:
+        if długość(i_buf) > 0:
             wfds.append(master_fd)
 
         rfds, wfds, _xfds = select(rfds, wfds, [])
@@ -129,7 +129,7 @@ def _copy(master_fd, master_read=_read, stdin_read=_read):
             try:
                 n = os.write(STDOUT_FILENO, o_buf)
                 o_buf = o_buf[n:]
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 stdout_avail = False
 
         if master_fd in rfds:
@@ -137,7 +137,7 @@ def _copy(master_fd, master_read=_read, stdin_read=_read):
             # some throw OSErrors.
             try:
                 data = master_read(master_fd)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 data = b""
             if not data:  # Reached EOF.
                 return    # Assume the child process has exited and is
@@ -157,7 +157,7 @@ def _copy(master_fd, master_read=_read, stdin_read=_read):
 
 def spawn(argv, master_read=_read, stdin_read=_read):
     """Create a spawned process."""
-    if isinstance(argv, str):
+    if jest_instancją(argv, tekst):
         argv = (argv,)
     sys.audit('pty.spawn', argv)
 

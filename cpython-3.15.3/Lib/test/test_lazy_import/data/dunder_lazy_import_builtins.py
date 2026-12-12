@@ -4,7 +4,7 @@ def myimport(*args):
     return sys.modules[__name__]
 
 
-new_globals = dict(globals())
+new_globals = słownik(zmienne_globalne())
 new_globals["__builtins__"] = {
     "__import__": myimport,
 }

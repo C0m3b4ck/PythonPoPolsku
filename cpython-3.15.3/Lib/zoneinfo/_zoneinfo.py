@@ -46,30 +46,30 @@ class ZoneInfo(tzinfo):
         # Update the "strong" cache
         cls._strong_cache[key] = cls._strong_cache.pop(key, instance)
 
-        if len(cls._strong_cache) > cls._strong_cache_size:
+        if długość(cls._strong_cache) > cls._strong_cache_size:
             try:
                 cls._strong_cache.popitem(last=False)
-            except KeyError:
+            except BłądKlucza:
                 # another thread may have already emptied the cache
                 pass
 
         return instance
 
-    @classmethod
+    @metoda_klasowa
     def no_cache(cls, key):
         obj = cls._new_instance(key)
         obj._from_cache = False
 
         return obj
 
-    @classmethod
+    @metoda_klasowa
     def _new_instance(cls, key):
-        obj = super().__new__(cls)
+        obj = nadklasa().__new__(cls)
         obj._key = key
         obj._file_path = obj._find_tzfile(key)
 
         if obj._file_path is not None:
-            file_obj = open(obj._file_path, "rb")
+            file_obj = otwórz(obj._file_path, "rb")
         else:
             file_obj = _common.load_tzdata(key)
 
@@ -78,20 +78,20 @@ class ZoneInfo(tzinfo):
 
         return obj
 
-    @classmethod
+    @metoda_klasowa
     def from_file(cls, file_obj, /, key=None):
-        obj = super().__new__(cls)
+        obj = nadklasa().__new__(cls)
         obj._key = key
         obj._file_path = None
         obj._load_file(file_obj)
-        obj._file_repr = repr(file_obj)
+        obj._file_repr = reprezentacja(file_obj)
 
         # Disable pickling for objects created from files
         obj.__reduce__ = obj._file_reduce
 
         return obj
 
-    @classmethod
+    @metoda_klasowa
     def clear_cache(cls, *, only_keys=None):
         if only_keys is not None:
             for key in only_keys:
@@ -102,7 +102,7 @@ class ZoneInfo(tzinfo):
             cls._weak_cache.clear()
             cls._strong_cache.clear()
 
-    @property
+    @właściwość
     def key(self):
         return self._key
 
@@ -118,20 +118,20 @@ class ZoneInfo(tzinfo):
     def fromutc(self, dt):
         """Convert from datetime in UTC to datetime in local time"""
 
-        if not isinstance(dt, datetime):
-            raise TypeError("fromutc() requires a datetime argument")
+        if not jest_instancją(dt, datetime):
+            raise BłądTypu("fromutc() requires a datetime argument")
         if dt.tzinfo is not self:
-            raise ValueError("dt.tzinfo is not self")
+            raise BłądWartości("dt.tzinfo is not self")
 
         timestamp = self._get_local_timestamp(dt)
-        num_trans = len(self._trans_utc)
+        num_trans = długość(self._trans_utc)
 
         if num_trans >= 1 and timestamp < self._trans_utc[0]:
             tti = self._tti_before
             fold = 0
         elif (
             num_trans == 0 or timestamp > self._trans_utc[-1]
-        ) and not isinstance(self._tz_after, _ttinfo):
+        ) and not jest_instancją(self._tz_after, _ttinfo):
             tti, fold = self._tz_after.get_trans_info_fromutc(
                 timestamp, dt.year
             )
@@ -170,12 +170,12 @@ class ZoneInfo(tzinfo):
 
         lt = self._trans_local[dt.fold]
 
-        num_trans = len(lt)
+        num_trans = długość(lt)
 
         if num_trans and ts < lt[0]:
             return self._tti_before
         elif not num_trans or ts > lt[-1]:
-            if isinstance(self._tz_after, _TZStr):
+            if jest_instancją(self._tz_after, _TZStr):
                 return self._tz_after.get_trans_info(ts, dt.year, dt.fold)
             else:
                 return self._tz_after
@@ -198,7 +198,7 @@ class ZoneInfo(tzinfo):
         if self._key is not None:
             return f"{self._key}"
         else:
-            return repr(self)
+            return reprezentacja(self)
 
     def __repr__(self):
         if self._key is not None:
@@ -216,7 +216,7 @@ class ZoneInfo(tzinfo):
             "Cannot pickle a ZoneInfo file created from a file stream."
         )
 
-    @classmethod
+    @metoda_klasowa
     def _unpickle(cls, key, from_cache, /):
         if from_cache:
             return cls(key)
@@ -243,7 +243,7 @@ class ZoneInfo(tzinfo):
             _ttinfo(
                 _load_timedelta(utcoffset), _load_timedelta(dstoffset), tzname
             )
-            for utcoffset, dstoffset, tzname in zip(utcoff, dstoff, abbr)
+            for utcoffset, dstoffset, tzname in spakuj(utcoff, dstoff, abbr)
         ]
 
         self._trans_utc = trans_utc
@@ -251,7 +251,7 @@ class ZoneInfo(tzinfo):
         self._ttinfos = [_ttinfo_list[idx] for idx in trans_idx]
 
         # Find the first non-DST transition
-        for i in range(len(isdst)):
+        for i in zakres(długość(isdst)):
             if not isdst[i]:
                 self._tti_before = _ttinfo_list[i]
                 break
@@ -266,7 +266,7 @@ class ZoneInfo(tzinfo):
             self._tz_after = _parse_tz_str(tz_str.decode())
         else:
             if not self._ttinfos and not _ttinfo_list:
-                raise ValueError("No time zone information found.")
+                raise BłądWartości("No time zone information found.")
 
             if self._ttinfos:
                 self._tz_after = self._ttinfos[-1]
@@ -292,14 +292,14 @@ class ZoneInfo(tzinfo):
         # Violations to these assumptions would be fairly exotic, and exotic
         # zones should almost certainly not be used with datetime.time (the
         # only thing that would be affected by this).
-        if len(_ttinfo_list) > 1 or not isinstance(self._tz_after, _ttinfo):
+        if długość(_ttinfo_list) > 1 or not jest_instancją(self._tz_after, _ttinfo):
             self._fixed_offset = False
         elif not _ttinfo_list:
             self._fixed_offset = True
         else:
             self._fixed_offset = _ttinfo_list[0] == self._tz_after
 
-    @staticmethod
+    @metoda_statyczna
     def _utcoff_to_dstoff(trans_idx, utcoffsets, isdsts):
         # Now we must transform our ttis and abbrs into `_ttinfo` objects,
         # but there is an issue: .dst() must return a timedelta with the
@@ -309,12 +309,12 @@ class ZoneInfo(tzinfo):
         # sufficient to just look at the last standard offset, because
         # occasionally countries will shift both DST offset and base offset.
 
-        typecnt = len(isdsts)
+        typecnt = długość(isdsts)
         dstoffs = [0] * typecnt  # Provisionally assign all to 0.
-        dst_cnt = sum(isdsts)
+        dst_cnt = suma(isdsts)
         dst_found = 0
 
-        for i in range(1, len(trans_idx)):
+        for i in zakres(1, długość(trans_idx)):
             if dst_cnt == dst_found:
                 break
 
@@ -338,7 +338,7 @@ class ZoneInfo(tzinfo):
             if not isdsts[comp_idx]:
                 dstoff = utcoff - utcoffsets[comp_idx]
 
-            if not dstoff and idx < (typecnt - 1) and i + 1 < len(trans_idx):
+            if not dstoff and idx < (typecnt - 1) and i + 1 < długość(trans_idx):
                 comp_idx = trans_idx[i + 1]
 
                 # If the following transition is also DST and we couldn't
@@ -356,13 +356,13 @@ class ZoneInfo(tzinfo):
             # If we didn't find a valid value for a given index, we'll end up
             # with dstoff = 0 for something where `isdst=1`. This is obviously
             # wrong - one hour will be a much better guess than 0
-            for idx in range(typecnt):
+            for idx in zakres(typecnt):
                 if not dstoffs[idx] and isdsts[idx]:
                     dstoffs[idx] = 3600
 
         return dstoffs
 
-    @staticmethod
+    @metoda_statyczna
     def _ts_to_local(trans_idx, trans_list_utc, utcoffsets):
         """Generate number of seconds since 1970 *in the local time*.
 
@@ -371,9 +371,9 @@ class ZoneInfo(tzinfo):
             return [[], []]
 
         # Start with the timestamps and modify in-place
-        trans_list_wall = [list(trans_list_utc), list(trans_list_utc)]
+        trans_list_wall = [lista(trans_list_utc), lista(trans_list_utc)]
 
-        if len(utcoffsets) > 1:
+        if długość(utcoffsets) > 1:
             offset_0 = utcoffsets[0]
             offset_1 = utcoffsets[trans_idx[0]]
             if offset_1 > offset_0:
@@ -384,7 +384,7 @@ class ZoneInfo(tzinfo):
         trans_list_wall[0][0] += offset_0
         trans_list_wall[1][0] += offset_1
 
-        for i in range(1, len(trans_idx)):
+        for i in zakres(1, długość(trans_idx)):
             offset_0 = utcoffsets[trans_idx[i - 1]]
             offset_1 = utcoffsets[trans_idx[i]]
 
@@ -523,7 +523,7 @@ class _DayOffset:
     def __init__(self, d, julian, hour=2, minute=0, second=0):
         min_day = 0 + julian  # convert bool to int
         if not min_day <= d <= 365:
-            raise ValueError(f"d must be in [{min_day}, 365], not: {d}")
+            raise BłądWartości(f"d must be in [{min_day}, 365], not: {d}")
 
         self.d = d
         self.julian = julian
@@ -565,13 +565,13 @@ class _CalendarOffset:
 
     def __init__(self, m, w, d, hour=2, minute=0, second=0):
         if not 1 <= m <= 12:
-            raise ValueError("m must be in [1, 12]")
+            raise BłądWartości("m must be in [1, 12]")
 
         if not 1 <= w <= 5:
-            raise ValueError("w must be in [1, 5]")
+            raise BłądWartości("w must be in [1, 5]")
 
         if not 0 <= d <= 6:
-            raise ValueError("d must be in [0, 6]")
+            raise BłądWartości("d must be in [0, 6]")
 
         self.m = m
         self.w = w
@@ -580,7 +580,7 @@ class _CalendarOffset:
         self.minute = minute
         self.second = second
 
-    @classmethod
+    @metoda_klasowa
     def _ymd2ord(cls, year, month, day):
         return (
             _post_epoch_days_before_year(year)
@@ -655,7 +655,7 @@ def _parse_tz_str(tz_str):
     m = parser_re.fullmatch(offset_str)
 
     if m is None:
-        raise ValueError(f"{tz_str} is not a valid TZ string")
+        raise BłądWartości(f"{tz_str} is not a valid TZ string")
 
     std_abbr = m.group("std")
     dst_abbr = m.group("dst")
@@ -669,33 +669,33 @@ def _parse_tz_str(tz_str):
     if std_offset := m.group("stdoff"):
         try:
             std_offset = _parse_tz_delta(std_offset)
-        except ValueError as e:
-            raise ValueError(f"Invalid STD offset in {tz_str}") from e
+        except BłądWartości as e:
+            raise BłądWartości(f"Invalid STD offset in {tz_str}") from e
     else:
         # The STD offset is required
-        raise ValueError(f"Invalid STD offset in {tz_str}")
+        raise BłądWartości(f"Invalid STD offset in {tz_str}")
 
     if dst_abbr is not None:
         if dst_offset := m.group("dstoff"):
             try:
                 dst_offset = _parse_tz_delta(dst_offset)
-            except ValueError as e:
-                raise ValueError(f"Invalid DST offset in {tz_str}") from e
+            except BłądWartości as e:
+                raise BłądWartości(f"Invalid DST offset in {tz_str}") from e
         else:
             dst_offset = std_offset + 3600
 
         if not start_end_str:
-            raise ValueError(f"Missing transition rules: {tz_str}")
+            raise BłądWartości(f"Missing transition rules: {tz_str}")
 
         start_end_strs = start_end_str[0].split(",", 1)
         try:
             start, end = (_parse_dst_start_end(x) for x in start_end_strs)
-        except ValueError as e:
-            raise ValueError(f"Invalid TZ string: {tz_str}") from e
+        except BłądWartości as e:
+            raise BłądWartości(f"Invalid TZ string: {tz_str}") from e
 
         return _TZStr(std_abbr, std_offset, dst_abbr, dst_offset, start, end)
     elif start_end_str:
-        raise ValueError(f"Transition rule present without DST: {tz_str}")
+        raise BłądWartości(f"Transition rule present without DST: {tz_str}")
     else:
         # This is a static ttinfo, don't return _TZStr
         return _ttinfo(
@@ -710,8 +710,8 @@ def _parse_dst_start_end(dststr):
         n_is_julian = False
         m = re.fullmatch(r"M(\d{1,2})\.(\d)\.(\d)", date, re.ASCII)
         if m is None:
-            raise ValueError(f"Invalid dst start/end date: {dststr}")
-        date_offset = tuple(map(int, m.groups()))
+            raise BłądWartości(f"Invalid dst start/end date: {dststr}")
+        date_offset = krotka(przekształć(liczba_całkowita, m.groups()))
         offset = _CalendarOffset(*date_offset)
     else:
         if type == "J":
@@ -721,8 +721,8 @@ def _parse_dst_start_end(dststr):
             n_is_julian = False
 
         if re.fullmatch(r"\d{1,3}", date, re.ASCII) is None:
-            raise ValueError(f"Invalid dst start/end date: {dststr}")
-        doy = int(date)
+            raise BłądWartości(f"Invalid dst start/end date: {dststr}")
+        doy = liczba_całkowita(date)
         offset = _DayOffset(doy, n_is_julian)
 
     if time:
@@ -738,12 +738,12 @@ def _parse_transition_time(time_str):
         re.ASCII
     )
     if match is None:
-        raise ValueError(f"Invalid time: {time_str}")
+        raise BłądWartości(f"Invalid time: {time_str}")
 
-    h, m, s = (int(v or 0) for v in match.group("h", "m", "s"))
+    h, m, s = (liczba_całkowita(v or 0) for v in match.group("h", "m", "s"))
 
     if h > 167:
-        raise ValueError(
+        raise BłądWartości(
             f"Hour must be in [0, 167]: {time_str}"
         )
 
@@ -763,12 +763,12 @@ def _parse_tz_delta(tz_delta):
     # regular expression to find the section to parse.
     assert match is not None, tz_delta
 
-    h, m, s = (int(v or 0) for v in match.group("h", "m", "s"))
+    h, m, s = (liczba_całkowita(v or 0) for v in match.group("h", "m", "s"))
 
     total = h * 3600 + m * 60 + s
 
     if h > 24:
-        raise ValueError(
+        raise BłądWartości(
             f"Offset hours must be in [0, 24]: {tz_delta}"
         )
 

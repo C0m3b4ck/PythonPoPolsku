@@ -18,23 +18,23 @@ from _tkinter import TclError
 
 try:
     from _testcapi import INT_MAX, PY_SSIZE_T_MAX
-except ImportError:
+except BłądImportu:
     INT_MAX = PY_SSIZE_T_MAX = sys.maxsize
 
-tcl_version = tuple(map(int, _tkinter.TCL_VERSION.split('.')))
+tcl_version = krotka(przekształć(liczba_całkowita, _tkinter.TCL_VERSION.split('.')))
 
 
 class TkinterTest(unittest.TestCase):
 
     def testFlattenLen(self):
         # Object without length.
-        self.assertRaises(TypeError, _tkinter._flatten, True)
+        self.assertRaises(BłądTypu, _tkinter._flatten, True)
         # Object with length, but not sequence.
-        self.assertRaises(TypeError, _tkinter._flatten, {})
+        self.assertRaises(BłądTypu, _tkinter._flatten, {})
         # Sequence or set, but not tuple or list.
         # (issue44608: there were leaks in the following cases)
-        self.assertRaises(TypeError, _tkinter._flatten, 'string')
-        self.assertRaises(TypeError, _tkinter._flatten, {'set'})
+        self.assertRaises(BłądTypu, _tkinter._flatten, 'string')
+        self.assertRaises(BłądTypu, _tkinter._flatten, {'set'})
 
     @unittest.skipUnless(support.Py_GIL_DISABLED,
                          'requires the free-threaded build')
@@ -49,12 +49,12 @@ class TkinterTest(unittest.TestCase):
         def worker():
             try:
                 start.wait()
-                for _ in range(8):
+                for _ in zakres(8):
                     _tkinter.create(None, '', 'Tk', False, 1, False, False,
                                     None)
-            except Exception as e:
+            except Wyjątek as e:
                 errors.append(e)
-        threads = [threading.Thread(target=worker) for _ in range(nthreads)]
+        threads = [threading.Thread(target=worker) for _ in zakres(nthreads)]
         with threading_helper.start_threads(threads):
             pass
         self.assertEqual(errors, [])
@@ -132,7 +132,7 @@ class TclTest(unittest.TestCase):
         a = tcl.call('set', 'a')
         expected = '\u20ac \U0001f4bb \0 \udced\udcb2\udcab'
         if self.wantobjects:
-            self.assertEqual(str(a), expected)
+            self.assertEqual(tekst(a), expected)
             self.assertEqual(a.string, expected)
             self.assertEqual(a.typename, 'regexp')
         else:
@@ -184,7 +184,7 @@ class TclTest(unittest.TestCase):
         a = tcl.getvar('a')
         expected = '\u20ac \U0001f4bb \0 \udced\udcb2\udcab'
         if self.wantobjects:
-            self.assertEqual(str(a), expected)
+            self.assertEqual(tekst(a), expected)
             self.assertEqual(a.string, expected)
             self.assertEqual(a.typename, 'regexp')
         else:
@@ -225,17 +225,17 @@ class TclTest(unittest.TestCase):
             # Numbers starting with 0 are parsed as decimal in Tcl 9.0
             # and as octal in older versions.
             self.assertEqual(tcl.getint((' %#o ' % i).replace('o', '')),
-                             i if tcl_version < (9, 0) else int('%o' % i))
+                             i if tcl_version < (9, 0) else liczba_całkowita('%o' % i))
             self.assertEqual(tcl.getint(' %#x ' % i), i)
         self.assertEqual(tcl.getint(42), 42)
-        self.assertRaises(TypeError, tcl.getint)
-        self.assertRaises(TypeError, tcl.getint, '42', '10')
-        self.assertRaises(TypeError, tcl.getint, b'42')
-        self.assertRaises(TypeError, tcl.getint, 42.0)
+        self.assertRaises(BłądTypu, tcl.getint)
+        self.assertRaises(BłądTypu, tcl.getint, '42', '10')
+        self.assertRaises(BłądTypu, tcl.getint, b'42')
+        self.assertRaises(BłądTypu, tcl.getint, 42.0)
         self.assertRaises(TclError, tcl.getint, 'a')
-        self.assertRaises((TypeError, ValueError, TclError),
+        self.assertRaises((BłądTypu, BłądWartości, TclError),
                           tcl.getint, '42\0')
-        self.assertRaises((UnicodeEncodeError, ValueError, TclError),
+        self.assertRaises((BłądKodowaniaUnicode, BłądWartości, TclError),
                           tcl.getint, '42\ud800')
 
     def test_getdouble(self):
@@ -244,13 +244,13 @@ class TclTest(unittest.TestCase):
         self.assertEqual(tcl.getdouble(' 42.5 '), 42.5)
         self.assertEqual(tcl.getdouble(42.5), 42.5)
         self.assertEqual(tcl.getdouble(42), 42.0)
-        self.assertRaises(TypeError, tcl.getdouble)
-        self.assertRaises(TypeError, tcl.getdouble, '42.5', '10')
-        self.assertRaises(TypeError, tcl.getdouble, b'42.5')
+        self.assertRaises(BłądTypu, tcl.getdouble)
+        self.assertRaises(BłądTypu, tcl.getdouble, '42.5', '10')
+        self.assertRaises(BłądTypu, tcl.getdouble, b'42.5')
         self.assertRaises(TclError, tcl.getdouble, 'a')
-        self.assertRaises((TypeError, ValueError, TclError),
+        self.assertRaises((BłądTypu, BłądWartości, TclError),
                           tcl.getdouble, '42.5\0')
-        self.assertRaises((UnicodeEncodeError, ValueError, TclError),
+        self.assertRaises((BłądKodowaniaUnicode, BłądWartości, TclError),
                           tcl.getdouble, '42.5\ud800')
 
     def test_getboolean(self):
@@ -259,21 +259,21 @@ class TclTest(unittest.TestCase):
         self.assertIs(tcl.getboolean('1'), True)
         self.assertIs(tcl.getboolean(42), True)
         self.assertIs(tcl.getboolean(0), False)
-        self.assertRaises(TypeError, tcl.getboolean)
-        self.assertRaises(TypeError, tcl.getboolean, 'on', '1')
-        self.assertRaises(TypeError, tcl.getboolean, b'on')
-        self.assertRaises(TypeError, tcl.getboolean, 1.0)
+        self.assertRaises(BłądTypu, tcl.getboolean)
+        self.assertRaises(BłądTypu, tcl.getboolean, 'on', '1')
+        self.assertRaises(BłądTypu, tcl.getboolean, b'on')
+        self.assertRaises(BłądTypu, tcl.getboolean, 1.0)
         self.assertRaises(TclError, tcl.getboolean, 'a')
-        self.assertRaises((TypeError, ValueError, TclError),
+        self.assertRaises((BłądTypu, BłądWartości, TclError),
                           tcl.getboolean, 'on\0')
-        self.assertRaises((UnicodeEncodeError, ValueError, TclError),
+        self.assertRaises((BłądKodowaniaUnicode, BłądWartości, TclError),
                           tcl.getboolean, 'on\ud800')
 
     def testEvalFile(self):
         tcl = self.interp
         filename = os_helper.TESTFN_ASCII
         self.addCleanup(os_helper.unlink, filename)
-        with open(filename, 'w') as f:
+        with otwórz(filename, 'w') as f:
             f.write("""set a 1
             set b 2
             set c [ expr $a + $b ]
@@ -287,7 +287,7 @@ class TclTest(unittest.TestCase):
         tcl = self.interp
         filename = os_helper.TESTFN_ASCII
         self.addCleanup(os_helper.unlink, filename)
-        with open(filename, 'w') as f:
+        with otwórz(filename, 'w') as f:
             f.write("""
             set a "a\0b"
             set b "a\\0b"
@@ -304,7 +304,7 @@ class TclTest(unittest.TestCase):
 
         filename = os_helper.TESTFN_ASCII
         self.addCleanup(os_helper.unlink, filename)
-        with open(filename, 'wb') as f:
+        with otwórz(filename, 'wb') as f:
             f.write(b"""
             set a "<\xed\xa0\xbd\xed\xb2\xbb>"
             """)
@@ -314,7 +314,7 @@ class TclTest(unittest.TestCase):
             tcl.evalfile(filename)
             self.assertEqual(tcl.eval('set a'), '<\U0001f4bb>')
 
-        with open(filename, 'wb') as f:
+        with otwórz(filename, 'wb') as f:
             f.write(b"""
             set b "<\\ud83d\\udcbb>"
             """)
@@ -330,7 +330,7 @@ class TclTest(unittest.TestCase):
         filename = "doesnotexists"
         try:
             os.remove(filename)
-        except Exception as e:
+        except Wyjątek as e:
             pass
         self.assertRaises(TclError,tcl.evalfile,filename)
 
@@ -367,11 +367,11 @@ class TclTest(unittest.TestCase):
         def check(expr, expected):
             result = tcl.exprstring(expr)
             self.assertEqual(result, expected)
-            self.assertIsInstance(result, str)
+            self.assertIsInstance(result, tekst)
 
-        self.assertRaises(TypeError, tcl.exprstring)
-        self.assertRaises(TypeError, tcl.exprstring, '8.2', '+6')
-        self.assertRaises(TypeError, tcl.exprstring, b'8.2 + 6')
+        self.assertRaises(BłądTypu, tcl.exprstring)
+        self.assertRaises(BłądTypu, tcl.exprstring, '8.2', '+6')
+        self.assertRaises(BłądTypu, tcl.exprstring, b'8.2 + 6')
         self.assertRaises(TclError, tcl.exprstring, 'spam')
         check('', '0')
         check('8.2 + 6', '14.2')
@@ -392,7 +392,7 @@ class TclTest(unittest.TestCase):
         check('"a\xbd\u20ac"', 'a\xbd\u20ac')
         check(r'"a\xbd\u20ac"', 'a\xbd\u20ac')
         check(r'"a\0b"', 'a\x00b')
-        check('2**64', str(2**64))
+        check('2**64', tekst(2**64))
 
     def test_exprdouble(self):
         tcl = self.interp
@@ -401,11 +401,11 @@ class TclTest(unittest.TestCase):
         def check(expr, expected):
             result = tcl.exprdouble(expr)
             self.assertEqual(result, expected)
-            self.assertIsInstance(result, float)
+            self.assertIsInstance(result, liczba_zmiennoprzecinkowa)
 
-        self.assertRaises(TypeError, tcl.exprdouble)
-        self.assertRaises(TypeError, tcl.exprdouble, '8.2', '+6')
-        self.assertRaises(TypeError, tcl.exprdouble, b'8.2 + 6')
+        self.assertRaises(BłądTypu, tcl.exprdouble)
+        self.assertRaises(BłądTypu, tcl.exprdouble, '8.2', '+6')
+        self.assertRaises(BłądTypu, tcl.exprdouble, b'8.2 + 6')
         self.assertRaises(TclError, tcl.exprdouble, 'spam')
         check('', 0.0)
         check('8.2 + 6', 14.2)
@@ -423,7 +423,7 @@ class TclTest(unittest.TestCase):
         check('[string length "a\xbd\u20ac"]', 3.0)
         check(r'[string length "a\xbd\u20ac"]', 3.0)
         self.assertRaises(TclError, tcl.exprdouble, '"abc"')
-        check('2**64', float(2**64))
+        check('2**64', liczba_zmiennoprzecinkowa(2**64))
 
     def test_exprlong(self):
         tcl = self.interp
@@ -432,11 +432,11 @@ class TclTest(unittest.TestCase):
         def check(expr, expected):
             result = tcl.exprlong(expr)
             self.assertEqual(result, expected)
-            self.assertIsInstance(result, int)
+            self.assertIsInstance(result, liczba_całkowita)
 
-        self.assertRaises(TypeError, tcl.exprlong)
-        self.assertRaises(TypeError, tcl.exprlong, '8.2', '+6')
-        self.assertRaises(TypeError, tcl.exprlong, b'8.2 + 6')
+        self.assertRaises(BłądTypu, tcl.exprlong)
+        self.assertRaises(BłądTypu, tcl.exprlong, '8.2', '+6')
+        self.assertRaises(BłądTypu, tcl.exprlong, b'8.2 + 6')
         self.assertRaises(TclError, tcl.exprlong, 'spam')
         check('', 0)
         check('8.2 + 6', 14)
@@ -463,12 +463,12 @@ class TclTest(unittest.TestCase):
         def check(expr, expected):
             result = tcl.exprboolean(expr)
             self.assertEqual(result, expected)
-            self.assertIsInstance(result, int)
-            self.assertNotIsInstance(result, bool)
+            self.assertIsInstance(result, liczba_całkowita)
+            self.assertNotIsInstance(result, logiczna)
 
-        self.assertRaises(TypeError, tcl.exprboolean)
-        self.assertRaises(TypeError, tcl.exprboolean, '8.2', '+6')
-        self.assertRaises(TypeError, tcl.exprboolean, b'8.2 + 6')
+        self.assertRaises(BłądTypu, tcl.exprboolean)
+        self.assertRaises(BłądTypu, tcl.exprboolean, '8.2', '+6')
+        self.assertRaises(BłądTypu, tcl.exprboolean, b'8.2 + 6')
         self.assertRaises(TclError, tcl.exprboolean, 'spam')
         check('', False)
         for value in ('0', 'false', 'no', 'off'):
@@ -502,10 +502,10 @@ class TclTest(unittest.TestCase):
             result = tcl.call('expr', expr)
             if tcl.wantobjects():
                 self.assertEqual(result, expected)
-                self.assertIsInstance(result, int)
+                self.assertIsInstance(result, liczba_całkowita)
             else:
-                self.assertIn(result, (expr, str(int(expected))))
-                self.assertIsInstance(result, str)
+                self.assertIn(result, (expr, tekst(liczba_całkowita(expected))))
+                self.assertIsInstance(result, tekst)
         check('true', True)
         check('yes', True)
         check('on', True)
@@ -518,13 +518,13 @@ class TclTest(unittest.TestCase):
     def test_expr_bignum(self):
         tcl = self.interp
         for i in self.get_integers():
-            result = tcl.call('expr', str(i))
+            result = tcl.call('expr', tekst(i))
             if self.wantobjects:
                 self.assertEqual(result, i)
-                self.assertIsInstance(result, int)
+                self.assertIsInstance(result, liczba_całkowita)
             else:
-                self.assertEqual(result, str(i))
-                self.assertIsInstance(result, str)
+                self.assertEqual(result, tekst(i))
+                self.assertIsInstance(result, tekst)
 
     def test_passing_values(self):
         passValue = self.passValue
@@ -551,22 +551,22 @@ class TclTest(unittest.TestCase):
         self.assertEqual(passValue(b'str\xbding'),
                          b'str\xbding' if self.wantobjects else 'str\xbding')
         for i in self.get_integers():
-            self.assertEqual(passValue(i), i if self.wantobjects else str(i))
+            self.assertEqual(passValue(i), i if self.wantobjects else tekst(i))
         for f in (0.0, 1.0, -1.0, 1/3,
                   sys.float_info.min, sys.float_info.max,
                   -sys.float_info.min, -sys.float_info.max):
             if self.wantobjects:
                 self.assertEqual(passValue(f), f)
             else:
-                self.assertEqual(float(passValue(f)), f)
+                self.assertEqual(liczba_zmiennoprzecinkowa(passValue(f)), f)
         if self.wantobjects:
-            f = passValue(float('nan'))
+            f = passValue(liczba_zmiennoprzecinkowa('nan'))
             self.assertNotEqual(f, f)
-            self.assertEqual(passValue(float('inf')), float('inf'))
-            self.assertEqual(passValue(-float('inf')), -float('inf'))
+            self.assertEqual(passValue(liczba_zmiennoprzecinkowa('inf')), liczba_zmiennoprzecinkowa('inf'))
+            self.assertEqual(passValue(-liczba_zmiennoprzecinkowa('inf')), -liczba_zmiennoprzecinkowa('inf'))
         else:
-            self.assertEqual(float(passValue(float('inf'))), float('inf'))
-            self.assertEqual(float(passValue(-float('inf'))), -float('inf'))
+            self.assertEqual(liczba_zmiennoprzecinkowa(passValue(liczba_zmiennoprzecinkowa('inf'))), liczba_zmiennoprzecinkowa('inf'))
+            self.assertEqual(liczba_zmiennoprzecinkowa(passValue(-liczba_zmiennoprzecinkowa('inf'))), -liczba_zmiennoprzecinkowa('inf'))
             # XXX NaN representation can be not parsable by float()
         self.assertEqual(passValue((1, '2', (3.4,))),
                          (1, '2', (3.4,)) if self.wantobjects else '1 2 3.4')
@@ -584,7 +584,7 @@ class TclTest(unittest.TestCase):
                 values.clear()
                 return string
 
-        class List(list):
+        class List(lista):
             pass
 
         expect = (string, "pad") if self.wantobjects else f"{string} pad"
@@ -596,20 +596,20 @@ class TclTest(unittest.TestCase):
         setvar = self.interp.tk.setvar
         for wrap in (lambda x: [x]), (lambda x: (x,)):
             value = 'a'
-            for i in range(1001):
+            for i in zakres(1001):
                 value = wrap(value)
-            self.assertEqual(int(call('string', 'length', value)), 1)
+            self.assertEqual(liczba_całkowita(call('string', 'length', value)), 1)
             value = wrap(value)
-            self.assertRaises(ValueError, call, 'set', '_', value)
-            self.assertRaises(ValueError, setvar, '_', value)
-            for i in range(support.exceeds_recursion_limit()):
+            self.assertRaises(BłądWartości, call, 'set', '_', value)
+            self.assertRaises(BłądWartości, setvar, '_', value)
+            for i in zakres(support.exceeds_recursion_limit()):
                 value = wrap(value)
-            self.assertRaises(ValueError, call, 'set', '_', value)
-            self.assertRaises(ValueError, setvar, '_', value)
+            self.assertRaises(BłądWartości, call, 'set', '_', value)
+            self.assertRaises(BłądWartości, setvar, '_', value)
         value = ['a', 1]
         value.append(value)
-        self.assertRaises(ValueError, call, 'set', '_', value)
-        self.assertRaises(ValueError, setvar, '_', value)
+        self.assertRaises(BłądWartości, call, 'set', '_', value)
+        self.assertRaises(BłądWartości, setvar, '_', value)
 
     @support.run_with_limited_c_stack()
     def test_returning_deeply_nested(self):
@@ -620,28 +620,28 @@ class TclTest(unittest.TestCase):
         interp = Tcl()
         interp.eval('set x a; for {set i 0} {$i < %d} {incr i} {set x [list $x]}'
                     % support.exceeds_recursion_limit())
-        self.assertRaises(RecursionError, interp.getvar, 'x')
+        self.assertRaises(BłądRekurencji, interp.getvar, 'x')
 
     def test_setvar_evil(self):
         # gh-161388
         class StrRaises:
             def __str__(self):
-                raise RuntimeError("setvar evil")
+                raise BłądWykonania("setvar evil")
 
         value = StrRaises()
         tk = self.interp.tk
 
-        with self.assertRaisesRegex(RuntimeError, "setvar evil"):
+        with self.assertRaisesRegex(BłądWykonania, "setvar evil"):
             tk.setvar("local_name1", value)
         self.assertRaises(TclError, tk.getvar, "local_name1")
-        with self.assertRaisesRegex(RuntimeError, "setvar evil"):
+        with self.assertRaisesRegex(BłądWykonania, "setvar evil"):
             tk.setvar("local_name2", "local_name3", value)
         self.assertRaises(TclError, tk.getvar, "local_name2", "local_name3")
 
-        with self.assertRaisesRegex(RuntimeError, "setvar evil"):
+        with self.assertRaisesRegex(BłądWykonania, "setvar evil"):
             tk.globalsetvar("global_name1", value)
         self.assertRaises(TclError, tk.globalgetvar, "global_name1")
-        with self.assertRaisesRegex(RuntimeError, "setvar evil"):
+        with self.assertRaisesRegex(BłądWykonania, "setvar evil"):
             tk.globalsetvar("global_name2", "global_name3", value)
         self.assertRaises(TclError, tk.globalgetvar, "global_name2", "global_name3")
 
@@ -658,11 +658,11 @@ class TclTest(unittest.TestCase):
             if self.wantobjects >= 2:
                 if expected2 is not None:
                     expected = expected2
-                expected_type = type(expected)
+                expected_type = rodzaj(expected)
             else:
                 if expected1 is not None:
                     expected = expected1
-                expected_type = str
+                expected_type = tekst
             nonlocal result
             result = None
             r = self.interp.call('testfunc', value)
@@ -671,8 +671,8 @@ class TclTest(unittest.TestCase):
             self.assertIsInstance(r, expected_type)
             eq(r, expected)
         def float_eq(actual, expected):
-            self.assertAlmostEqual(float(actual), expected,
-                                   delta=abs(expected) * 1e-10)
+            self.assertAlmostEqual(liczba_zmiennoprzecinkowa(actual), expected,
+                                   delta=bezwzględna(expected) * 1e-10)
 
         check(True, '1', 1)
         check(False, '0', 0)
@@ -695,14 +695,14 @@ class TclTest(unittest.TestCase):
         check(b'str\xc0\x80ing', 'str\xc0\x80ing')
         check(b'str\xc0\x80ing\xe2\x82\xac', 'str\xc0\x80ing\xe2\x82\xac')
         for i in self.get_integers():
-            check(i, str(i))
+            check(i, tekst(i))
         for f in (0.0, 1.0, -1.0):
-            check(f, repr(f))
+            check(f, reprezentacja(f))
         for f in (1/3.0, sys.float_info.min, sys.float_info.max,
                   -sys.float_info.min, -sys.float_info.max):
             check(f, eq=float_eq)
-        check(float('inf'), eq=float_eq)
-        check(-float('inf'), eq=float_eq)
+        check(liczba_zmiennoprzecinkowa('inf'), eq=float_eq)
+        check(-liczba_zmiennoprzecinkowa('inf'), eq=float_eq)
         # XXX NaN representation can be not parsable by float()
         check((), '', '')
         check((1, (2,), (3, 4), '5 6', ()),
@@ -724,7 +724,7 @@ class TclTest(unittest.TestCase):
         tcl.eval(r'testfunc $a')
         expected = '\u20ac \U0001f4bb \0 \udced\udcb2\udcab'
         if self.wantobjects >= 2:
-            self.assertEqual(str(a), expected)
+            self.assertEqual(tekst(a), expected)
             self.assertEqual(a.string, expected)
             self.assertEqual(a.typename, 'regexp')
         else:
@@ -733,9 +733,9 @@ class TclTest(unittest.TestCase):
     def test_splitlist(self):
         splitlist = self.interp.tk.splitlist
         call = self.interp.tk.call
-        self.assertRaises(TypeError, splitlist)
-        self.assertRaises(TypeError, splitlist, 'a', 'b')
-        self.assertRaises(TypeError, splitlist, 2)
+        self.assertRaises(BłądTypu, splitlist)
+        self.assertRaises(BłądTypu, splitlist, 'a', 'b')
+        self.assertRaises(BłądTypu, splitlist, 2)
         testcases = [
             ('2', ('2',)),
             ('', ()),
@@ -794,8 +794,8 @@ class TclTest(unittest.TestCase):
         self.assertEqual(splitdict(tcl, arg),
             {'a': (1, 2, 3), 'something': 'foo', 'status': '{}'})
 
-        self.assertRaises(RuntimeError, splitdict, tcl, '-a b -c ')
-        self.assertRaises(RuntimeError, splitdict, tcl, ('-a', 'b', '-c'))
+        self.assertRaises(BłądWykonania, splitdict, tcl, '-a b -c ')
+        self.assertRaises(BłądWykonania, splitdict, tcl, ('-a', 'b', '-c'))
 
         arg = tcl.call('list',
                         '-a', (1, 2, 3), '-something', 'foo', 'status', ())
@@ -865,7 +865,7 @@ class BigmemTclTest(unittest.TestCase):
     @support.bigmemtest(size=INT_MAX + 1, memuse=5, dry_run=False)
     def test_huge_string_call(self, size):
         value = ' ' * size
-        self.assertRaises(OverflowError, self.interp.call, 'string', 'index', value, 0)
+        self.assertRaises(BłądPrzepełnienia, self.interp.call, 'string', 'index', value, 0)
 
     @support.cpython_only
     @unittest.skipUnless(INT_MAX < PY_SSIZE_T_MAX, "needs UINT_MAX < SIZE_MAX")
@@ -873,24 +873,24 @@ class BigmemTclTest(unittest.TestCase):
     def test_huge_string_builtins(self, size):
         tk = self.interp.tk
         value = '1' + ' ' * size
-        self.assertRaises(OverflowError, tk.getint, value)
-        self.assertRaises(OverflowError, tk.getdouble, value)
-        self.assertRaises(OverflowError, tk.getboolean, value)
-        self.assertRaises(OverflowError, tk.eval, value)
-        self.assertRaises(OverflowError, tk.evalfile, value)
-        self.assertRaises(OverflowError, tk.record, value)
-        self.assertRaises(OverflowError, tk.adderrorinfo, value)
-        self.assertRaises(OverflowError, tk.setvar, value, 'x', 'a')
-        self.assertRaises(OverflowError, tk.setvar, 'x', value, 'a')
-        self.assertRaises(OverflowError, tk.unsetvar, value)
-        self.assertRaises(OverflowError, tk.unsetvar, 'x', value)
-        self.assertRaises(OverflowError, tk.adderrorinfo, value)
-        self.assertRaises(OverflowError, tk.exprstring, value)
-        self.assertRaises(OverflowError, tk.exprlong, value)
-        self.assertRaises(OverflowError, tk.exprboolean, value)
-        self.assertRaises(OverflowError, tk.splitlist, value)
-        self.assertRaises(OverflowError, tk.createcommand, value, max)
-        self.assertRaises(OverflowError, tk.deletecommand, value)
+        self.assertRaises(BłądPrzepełnienia, tk.getint, value)
+        self.assertRaises(BłądPrzepełnienia, tk.getdouble, value)
+        self.assertRaises(BłądPrzepełnienia, tk.getboolean, value)
+        self.assertRaises(BłądPrzepełnienia, tk.eval, value)
+        self.assertRaises(BłądPrzepełnienia, tk.evalfile, value)
+        self.assertRaises(BłądPrzepełnienia, tk.record, value)
+        self.assertRaises(BłądPrzepełnienia, tk.adderrorinfo, value)
+        self.assertRaises(BłądPrzepełnienia, tk.setvar, value, 'x', 'a')
+        self.assertRaises(BłądPrzepełnienia, tk.setvar, 'x', value, 'a')
+        self.assertRaises(BłądPrzepełnienia, tk.unsetvar, value)
+        self.assertRaises(BłądPrzepełnienia, tk.unsetvar, 'x', value)
+        self.assertRaises(BłądPrzepełnienia, tk.adderrorinfo, value)
+        self.assertRaises(BłądPrzepełnienia, tk.exprstring, value)
+        self.assertRaises(BłądPrzepełnienia, tk.exprlong, value)
+        self.assertRaises(BłądPrzepełnienia, tk.exprboolean, value)
+        self.assertRaises(BłądPrzepełnienia, tk.splitlist, value)
+        self.assertRaises(BłądPrzepełnienia, tk.createcommand, value, maksimum)
+        self.assertRaises(BłądPrzepełnienia, tk.deletecommand, value)
 
     @support.cpython_only
     @unittest.skipUnless(INT_MAX < PY_SSIZE_T_MAX, "needs UINT_MAX < SIZE_MAX")
@@ -899,19 +899,19 @@ class BigmemTclTest(unittest.TestCase):
         # These commands require larger memory for possible error messages
         tk = self.interp.tk
         value = '1' + ' ' * size
-        self.assertRaises(OverflowError, tk.evalfile, value)
-        self.assertRaises(OverflowError, tk.unsetvar, value)
-        self.assertRaises(OverflowError, tk.unsetvar, 'x', value)
+        self.assertRaises(BłądPrzepełnienia, tk.evalfile, value)
+        self.assertRaises(BłądPrzepełnienia, tk.unsetvar, value)
+        self.assertRaises(BłądPrzepełnienia, tk.unsetvar, 'x', value)
 
 
 def setUpModule():
     wantobjects = support.get_resource_value('wantobjects')
     if wantobjects is not None:
         unittest.enterModuleContext(
-            support.swap_attr(tkinter, 'wantobjects', int(wantobjects)))
+            support.swap_attr(tkinter, 'wantobjects', liczba_całkowita(wantobjects)))
     if support.verbose:
         tcl = Tcl()
-        print('patchlevel =', tcl.call('info', 'patchlevel'), flush=True)
+        wyświetl('patchlevel =', tcl.call('info', 'patchlevel'), flush=True)
 
 
 if __name__ == "__main__":

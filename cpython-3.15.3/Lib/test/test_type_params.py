@@ -116,7 +116,7 @@ class TypeParamsInvalidTest(unittest.TestCase):
         cls = ns["ClassA"]
         X, = cls.__type_params__
         self.assertEqual(X.__name__, "X")
-        self.assertIs(cls.__annotations__["X"], int)
+        self.assertIs(cls.__annotations__["X"], liczba_całkowita)
 
     def test_name_non_collision_13(self):
         ns = run_code("""
@@ -150,8 +150,8 @@ class TypeParamsInvalidTest(unittest.TestCase):
         check_syntax_error(self, "type T = [(x := 3) for _ in range(2)]")
 
     def test_incorrect_mro_explicit_object(self):
-        with self.assertRaisesRegex(TypeError, r"\(MRO\) for bases object, Generic"):
-            class My[X](object): ...
+        with self.assertRaisesRegex(BłądTypu, r"\(MRO\) for bases object, Generic"):
+            class My[X](obiekt): ...
 
     def test_compile_error_in_type_param_bound(self):
         # This should not crash, see gh-145187
@@ -212,7 +212,7 @@ class TypeParamsAccessTest(unittest.TestCase):
         )
         cls = ns["ClassA"]
         A, B = cls.__type_params__
-        self.assertEqual(types.get_original_bases(cls), (dict[A, B], Generic[A, B]))
+        self.assertEqual(types.get_original_bases(cls), (słownik[A, B], Generic[A, B]))
 
     def test_class_access_02(self):
         ns = run_code("""
@@ -227,7 +227,7 @@ class TypeParamsAccessTest(unittest.TestCase):
         A2, B2 = cls.__type_params__
         self.assertIsNot(A1, A2)
         self.assertIsNot(B1, B2)
-        self.assertIs(type(cls), meta)
+        self.assertIs(rodzaj(cls), meta)
 
     def test_class_access_03(self):
         code = """
@@ -238,7 +238,7 @@ class TypeParamsAccessTest(unittest.TestCase):
                 ...
             """
 
-        with self.assertRaisesRegex(NameError, "name 'A' is not defined"):
+        with self.assertRaisesRegex(BłądNazwy, "name 'A' is not defined"):
             run_code(code)
 
     def test_function_access_01(self):
@@ -249,7 +249,7 @@ class TypeParamsAccessTest(unittest.TestCase):
         )
         func = ns["func"]
         A, B = func.__type_params__
-        self.assertEqual(func.__annotations__["a"], dict[A, B])
+        self.assertEqual(func.__annotations__["a"], słownik[A, B])
 
     def test_function_access_02(self):
         code = """
@@ -257,7 +257,7 @@ class TypeParamsAccessTest(unittest.TestCase):
                 ...
             """
 
-        with self.assertRaisesRegex(NameError, "name 'A' is not defined"):
+        with self.assertRaisesRegex(BłądNazwy, "name 'A' is not defined"):
             run_code(code)
 
     def test_function_access_03(self):
@@ -269,7 +269,7 @@ class TypeParamsAccessTest(unittest.TestCase):
                 ...
             """
 
-        with self.assertRaisesRegex(NameError, "name 'A' is not defined"):
+        with self.assertRaisesRegex(BłądNazwy, "name 'A' is not defined"):
             run_code(code)
 
     def test_method_access_01(self):
@@ -281,7 +281,7 @@ class TypeParamsAccessTest(unittest.TestCase):
             """
         )
         cls = ns["ClassA"]
-        self.assertIs(cls.func.__annotations__["a"], int)
+        self.assertIs(cls.func.__annotations__["a"], liczba_całkowita)
         T, = cls.func.__type_params__
         self.assertIs(cls.func.__annotations__["b"], T)
 
@@ -309,7 +309,7 @@ class TypeParamsAccessTest(unittest.TestCase):
             x = T
             """
 
-        with self.assertRaisesRegex(NameError, "name 'T' is not defined"):
+        with self.assertRaisesRegex(BłądNazwy, "name 'T' is not defined"):
             run_code(code)
 
     def test_out_of_scope_02(self):
@@ -320,7 +320,7 @@ class TypeParamsAccessTest(unittest.TestCase):
                 x = B
             """
 
-        with self.assertRaisesRegex(NameError, "name 'B' is not defined"):
+        with self.assertRaisesRegex(BłądNazwy, "name 'B' is not defined"):
             run_code(code)
 
     def test_class_scope_interaction_01(self):
@@ -385,8 +385,8 @@ class TypeParamsAccessTest(unittest.TestCase):
         class Child(Base):
             # Having int in the annotation ensures the class gets cells for both
             # __class__ and __classdict__
-            def meth[T](self, arg: int) -> T:
-                return super().meth() + "child"
+            def meth[T](self, arg: liczba_całkowita) -> T:
+                return nadklasa().meth() + "child"
 
         c = Child()
         self.assertEqual(c.meth(1), "basechild")
@@ -400,11 +400,11 @@ class TypeParamsAccessTest(unittest.TestCase):
         # Test that scopes nested inside hidden functions work correctly
         outer_var = "outer"
         class Base[T]: ...
-        class Child[T](Base[lambda: (int, outer_var, T)]): ...
+        class Child[T](Base[lambda: (liczba_całkowita, outer_var, T)]): ...
         base, _ = types.get_original_bases(Child)
         func, = get_args(base)
         T, = Child.__type_params__
-        self.assertEqual(func(), (int, "outer", T))
+        self.assertEqual(func(), (liczba_całkowita, "outer", T))
 
     def test_comprehension_01(self):
         type Alias[T: ([T for T in (T, [1])[1]], T)] = [T for T in T.__name__]
@@ -440,7 +440,7 @@ class TypeParamsAccessTest(unittest.TestCase):
         C = run_code(code)["C"]
         T, = C.__type_params__
         base1, base2 = C.Inner.__bases__
-        self.assertEqual(list(base1.__arg__), [T])
+        self.assertEqual(lista(base1.__arg__), [T])
         self.assertEqual(base2.__arg__, "class")
 
     def test_gen_exp_in_nested_generic_class(self):
@@ -455,7 +455,7 @@ class TypeParamsAccessTest(unittest.TestCase):
         ns = run_code(code)
         inner = ns["C"].Inner
         base1, base2, _ = inner.__bases__
-        self.assertEqual(list(base1.__arg__), [ns["C"].__type_params__[0]])
+        self.assertEqual(lista(base1.__arg__), [ns["C"].__type_params__[0]])
         self.assertEqual(base2.__arg__, "class")
 
     def test_listcomp_in_nested_class(self):
@@ -497,7 +497,7 @@ class TypeParamsAccessTest(unittest.TestCase):
         """
         ns = run_code(code)
         meth = ns["C"].meth
-        self.assertEqual(list(meth.__annotations__["x"]), [ns["C"].__type_params__[0]])
+        self.assertEqual(lista(meth.__annotations__["x"]), [ns["C"].__type_params__[0]])
         self.assertEqual(meth.__annotations__["y"], "class")
 
     def test_nested_scope_in_generic_alias(self):
@@ -517,7 +517,7 @@ class TypeParamsAccessTest(unittest.TestCase):
             with self.subTest(case=case):
                 ns = run_code(code.format(case))
                 alias = ns["C"].Alias
-                value = list(alias.__value__)[0]
+                value = lista(alias.__value__)[0]
                 if alias.__type_params__:
                     self.assertIs(value, alias.__type_params__[0])
                 else:
@@ -573,8 +573,8 @@ class TypeParamsAccessTest(unittest.TestCase):
 
     def test_type_special_case(self):
         # https://github.com/python/cpython/issues/119011
-        self.assertEqual(type.__type_params__, ())
-        self.assertEqual(object.__type_params__, ())
+        self.assertEqual(rodzaj.__type_params__, ())
+        self.assertEqual(obiekt.__type_params__, ())
 
 
 def make_base(arg):
@@ -608,7 +608,7 @@ class TypeParamsLazyEvaluationTest(unittest.TestCase):
             pass
 
         type_params = Foo.__type_params__
-        self.assertEqual(len(type_params), 2)
+        self.assertEqual(długość(type_params), 2)
         self.assertEqual(type_params[0].__name__, "T")
         self.assertIs(type_params[0].__bound__, Foo)
         self.assertEqual(type_params[0].__constraints__, ())
@@ -624,13 +624,13 @@ class TypeParamsLazyEvaluationTest(unittest.TestCase):
             pass
 
         type_params = Foo.__type_params__
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             type_params[0].__bound__
         self.assertEqual(type_params[0].__constraints__, ())
         self.assertIs(type_params[1].__bound__, None)
         self.assertIs(type_params[0].__default__, NoDefault)
         self.assertIs(type_params[1].__default__, NoDefault)
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             type_params[1].__constraints__
 
         Undefined = "defined"
@@ -644,9 +644,9 @@ class TypeParamsLazyEvaluationTest(unittest.TestCase):
 class TypeParamsClassScopeTest(unittest.TestCase):
     def test_alias(self):
         class X:
-            T = int
+            T = liczba_całkowita
             type U = T
-        self.assertIs(X.U.__value__, int)
+        self.assertIs(X.U.__value__, liczba_całkowita)
 
         ns = run_code("""
             glb = "global"
@@ -659,9 +659,9 @@ class TypeParamsClassScopeTest(unittest.TestCase):
 
     def test_bound(self):
         class X:
-            T = int
+            T = liczba_całkowita
             def foo[U: T](self): ...
-        self.assertIs(X.foo.__type_params__[0].__bound__, int)
+        self.assertIs(X.foo.__type_params__[0].__bound__, liczba_całkowita)
 
         ns = run_code("""
             glb = "global"
@@ -676,12 +676,12 @@ class TypeParamsClassScopeTest(unittest.TestCase):
 
     def test_modified_later(self):
         class X:
-            T = int
+            T = liczba_całkowita
             def foo[U: T](self): ...
             type Alias = T
-        X.T = float
-        self.assertIs(X.foo.__type_params__[0].__bound__, float)
-        self.assertIs(X.Alias.__value__, float)
+        X.T = liczba_zmiennoprzecinkowa
+        self.assertIs(X.foo.__type_params__[0].__bound__, liczba_zmiennoprzecinkowa)
+        self.assertIs(X.Alias.__value__, liczba_zmiennoprzecinkowa)
 
     def test_binding_uses_global(self):
         ns = run_code("""
@@ -786,8 +786,8 @@ class TypeParamsClassScopeTest(unittest.TestCase):
                 return C
         """)
         C = ns["f"]()
-        self.assertIn(int, C.D.__bases__)
-        self.assertIs(C.D.x, str)
+        self.assertIn(liczba_całkowita, C.D.__bases__)
+        self.assertIs(C.D.x, tekst)
 
 
 class DynamicClassTest(unittest.TestCase):
@@ -910,7 +910,7 @@ class TypeParamsManglingTest(unittest.TestCase):
         base2 = Y.__bases__[2]
         self.assertEqual(base2.__arg__, [ns["__X"]])
         base3 = Y.__bases__[3]
-        self.assertEqual(list(base3.__arg__), [ns["__X"]])
+        self.assertEqual(lista(base3.__arg__), [ns["__X"]])
 
     def test_type_params_are_mangled(self):
         ns = run_code("""
@@ -992,14 +992,14 @@ class TypeParamsTraditionalTypeVarsTest(unittest.TestCase):
             class ClassA[T](Generic[T]): ...
         """
 
-        with self.assertRaisesRegex(TypeError, r"Cannot inherit from Generic\[...\] multiple times."):
+        with self.assertRaisesRegex(BłądTypu, r"Cannot inherit from Generic\[...\] multiple times."):
             run_code(code)
 
     def test_traditional_02(self):
         from typing import TypeVar
         S = TypeVar("S")
-        with self.assertRaises(TypeError):
-            class ClassA[T](dict[T, S]): ...
+        with self.assertRaises(BłądTypu):
+            class ClassA[T](słownik[T, S]): ...
 
     def test_traditional_03(self):
         # This does not generate a runtime error, but it should be
@@ -1018,20 +1018,20 @@ class TypeParamsTypeVarTest(unittest.TestCase):
         a, b, c = func1()
 
         self.assertIsInstance(a, TypeVar)
-        self.assertEqual(a.__bound__, str)
+        self.assertEqual(a.__bound__, tekst)
         self.assertTrue(a.__infer_variance__)
         self.assertFalse(a.__covariant__)
         self.assertFalse(a.__contravariant__)
 
         self.assertIsInstance(b, TypeVar)
-        self.assertEqual(b.__bound__, str | int)
+        self.assertEqual(b.__bound__, tekst | liczba_całkowita)
         self.assertTrue(b.__infer_variance__)
         self.assertFalse(b.__covariant__)
         self.assertFalse(b.__contravariant__)
 
         self.assertIsInstance(c, TypeVar)
         self.assertEqual(c.__bound__, None)
-        self.assertEqual(c.__constraints__, (int, str))
+        self.assertEqual(c.__constraints__, (liczba_całkowita, tekst))
         self.assertTrue(c.__infer_variance__)
         self.assertFalse(c.__covariant__)
         self.assertFalse(c.__contravariant__)
@@ -1127,7 +1127,7 @@ class TypeParamsTypeParamsDunder(unittest.TestCase):
     def test_typeparams_dunder_class_01(self):
         class Outer[A, B]:
             class Inner[C, D]:
-                @staticmethod
+                @metoda_statyczna
                 def get_typeparams():
                     return A, B, C, D
 
@@ -1189,7 +1189,7 @@ class TypeParamsTypeParamsDunder(unittest.TestCase):
 T = TypeVar('T')
 def func1[X](x: X) -> X: ...
 def func2[X, Y](x: X | Y) -> X | Y: ...
-def func3[X, *Y, **Z](x: X, y: tuple[*Y], z: Z) -> X: ...
+def func3[X, *Y, **Z](x: X, y: krotka[*Y], z: Z) -> X: ...
 def func4[X: int, Y: (bytes, str)](x: X, y: Y) -> X | Y: ...
 
 class Class1[X]: ...
@@ -1207,7 +1207,7 @@ class TypeParamsPickleTest(unittest.TestCase):
             func4,
         ]
         for thing in things_to_test:
-            for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+            for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
                 with self.subTest(thing=thing, proto=proto):
                     pickled = pickle.dumps(thing, protocol=proto)
                     self.assertEqual(pickle.loads(pickled), thing)
@@ -1215,33 +1215,33 @@ class TypeParamsPickleTest(unittest.TestCase):
     def test_pickling_classes(self):
         things_to_test = [
             Class1,
-            Class1[int],
+            Class1[liczba_całkowita],
             Class1[T],
 
             Class2,
-            Class2[int, T],
-            Class2[T, int],
-            Class2[int, str],
+            Class2[liczba_całkowita, T],
+            Class2[T, liczba_całkowita],
+            Class2[liczba_całkowita, tekst],
 
             Class3,
-            Class3[int, T, str, bytes, [float, object, T]],
+            Class3[liczba_całkowita, T, tekst, bajty, [liczba_zmiennoprzecinkowa, obiekt, T]],
 
             Class4,
-            Class4[int, bytes],
-            Class4[T, bytes],
-            Class4[int, T],
+            Class4[liczba_całkowita, bajty],
+            Class4[T, bajty],
+            Class4[liczba_całkowita, T],
             Class4[T, T],
         ]
         for thing in things_to_test:
-            for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+            for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
                 with self.subTest(thing=thing, proto=proto):
                     pickled = pickle.dumps(thing, protocol=proto)
                     self.assertEqual(pickle.loads(pickled), thing)
 
         for klass in things_to_test:
-            real_class = getattr(klass, '__origin__', klass)
+            real_class = pobierz_atrybut(klass, '__origin__', klass)
             thing = klass()
-            for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+            for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
                 with self.subTest(thing=thing, proto=proto):
                     pickled = pickle.dumps(thing, protocol=proto)
                     # These instances are not equal,
@@ -1261,16 +1261,16 @@ class TypeParamsWeakRefTest(unittest.TestCase):
 
         cases = [
             T,
-            TypeVar('T', bound=int),
+            TypeVar('T', bound=liczba_całkowita),
             P,
             P.args,
             P.kwargs,
             TypeVarTuple('Ts'),
             OldStyle,
-            OldStyle[int],
+            OldStyle[liczba_całkowita],
             OldStyle(),
             NewStyle,
-            NewStyle[int],
+            NewStyle[liczba_całkowita],
             NewStyle(),
             Generic[T],
         ]
@@ -1287,7 +1287,7 @@ class TypeParamsRuntimeTest(unittest.TestCase):
             class name_4[name_5](name_0):
                 pass
         """
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             run_code(code)
 
         # Crashed with a slightly different stack trace
@@ -1296,7 +1296,7 @@ class TypeParamsRuntimeTest(unittest.TestCase):
             class name_4[name_5: name_5](name_0):
                 pass
         """
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             run_code(code)
 
     def test_broken_class_namespace(self):
@@ -1315,7 +1315,7 @@ class TypeParamsRuntimeTest(unittest.TestCase):
             class Inner[U](T):
                 pass
         """
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             run_code(code)
 
 
@@ -1327,8 +1327,8 @@ class DefaultsTest(unittest.TestCase):
         """)
 
         T, U, V = ns["func"].__type_params__
-        self.assertIs(T.__default__, int)
-        self.assertIs(U.__default__, float)
+        self.assertIs(T.__default__, liczba_całkowita)
+        self.assertIs(U.__default__, liczba_zmiennoprzecinkowa)
         self.assertIs(V.__default__, None)
 
     def test_defaults_on_class(self):
@@ -1338,8 +1338,8 @@ class DefaultsTest(unittest.TestCase):
         """)
 
         T, U, V = ns["C"].__type_params__
-        self.assertIs(T.__default__, int)
-        self.assertIs(U.__default__, float)
+        self.assertIs(T.__default__, liczba_całkowita)
+        self.assertIs(U.__default__, liczba_zmiennoprzecinkowa)
         self.assertIs(V.__default__, None)
 
     def test_defaults_on_type_alias(self):
@@ -1348,8 +1348,8 @@ class DefaultsTest(unittest.TestCase):
         """)
 
         T, U, V = ns["Alias"].__type_params__
-        self.assertIs(T.__default__, int)
-        self.assertIs(U.__default__, float)
+        self.assertIs(T.__default__, liczba_całkowita)
+        self.assertIs(U.__default__, liczba_zmiennoprzecinkowa)
         self.assertIs(V.__default__, None)
 
     def test_starred_invalid(self):
@@ -1363,7 +1363,7 @@ class DefaultsTest(unittest.TestCase):
         """)
 
         Ts, = ns["Alias"].__type_params__
-        self.assertEqual(Ts.__default__, next(iter(ns["default"])))
+        self.assertEqual(Ts.__default__, następny(iterator(ns["default"])))
 
     def test_nondefault_after_default(self):
         check_syntax_error(self, "def func[T=int, U](): pass", "non-default type parameter 'U' follows default type parameter")
@@ -1377,11 +1377,11 @@ class DefaultsTest(unittest.TestCase):
 
         T, U, V = ns["Alias"].__type_params__
 
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             T.__default__
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             U.__default__
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             V.__default__
 
         ns["Undefined"] = "defined"
@@ -1421,13 +1421,13 @@ class DefaultsTest(unittest.TestCase):
 
 class TestEvaluateFunctions(unittest.TestCase):
     def test_general(self):
-        type Alias = int
-        Alias2 = TypeAliasType("Alias2", int)
+        type Alias = liczba_całkowita
+        Alias2 = TypeAliasType("Alias2", liczba_całkowita)
         def f[T: int = int, **P = int, *Ts = int](): pass
         T, P, Ts = f.__type_params__
-        T2 = TypeVar("T2", bound=int, default=int)
-        P2 = ParamSpec("P2", default=int)
-        Ts2 = TypeVarTuple("Ts2", default=int)
+        T2 = TypeVar("T2", bound=liczba_całkowita, default=liczba_całkowita)
+        P2 = ParamSpec("P2", default=liczba_całkowita)
+        Ts2 = TypeVarTuple("Ts2", default=liczba_całkowita)
         cases = [
             Alias.evaluate_value,
             Alias2.evaluate_value,
@@ -1442,15 +1442,15 @@ class TestEvaluateFunctions(unittest.TestCase):
         ]
         for case in cases:
             with self.subTest(case=case):
-                self.assertIs(case(1), int)
-                self.assertIs(annotationlib.call_evaluate_function(case, annotationlib.Format.VALUE), int)
-                self.assertIs(annotationlib.call_evaluate_function(case, annotationlib.Format.FORWARDREF), int)
+                self.assertIs(case(1), liczba_całkowita)
+                self.assertIs(annotationlib.call_evaluate_function(case, annotationlib.Format.VALUE), liczba_całkowita)
+                self.assertIs(annotationlib.call_evaluate_function(case, annotationlib.Format.FORWARDREF), liczba_całkowita)
                 self.assertEqual(annotationlib.call_evaluate_function(case, annotationlib.Format.STRING), 'int')
 
     def test_signature(self):
         # gh-151665: the ".format" parameter of compiler-generated evaluators
         # used to break inspect.signature(). It should show up as "format".
-        type Alias = int
+        type Alias = liczba_całkowita
         def f[T: int = int, **P = int, *Ts = int](): pass
         T, P, Ts = f.__type_params__
         def g[T: (int, str)](): pass
@@ -1466,7 +1466,7 @@ class TestEvaluateFunctions(unittest.TestCase):
         for case in cases:
             with self.subTest(case=case):
                 sig = inspect.signature(case)
-                self.assertEqual(str(sig), '(format=1, /)')
+                self.assertEqual(tekst(sig), '(format=1, /)')
                 param, = sig.parameters.values()
                 self.assertEqual(param.name, 'format')
                 self.assertIs(param.kind, inspect.Parameter.POSITIONAL_ONLY)
@@ -1474,21 +1474,21 @@ class TestEvaluateFunctions(unittest.TestCase):
     def test_constraints(self):
         def f[T: (int, str)](): pass
         T, = f.__type_params__
-        T2 = TypeVar("T2", int, str)
+        T2 = TypeVar("T2", liczba_całkowita, tekst)
         for case in [T, T2]:
             with self.subTest(case=case):
-                self.assertEqual(case.evaluate_constraints(1), (int, str))
-                self.assertEqual(annotationlib.call_evaluate_function(case.evaluate_constraints, annotationlib.Format.VALUE), (int, str))
-                self.assertEqual(annotationlib.call_evaluate_function(case.evaluate_constraints, annotationlib.Format.FORWARDREF), (int, str))
+                self.assertEqual(case.evaluate_constraints(1), (liczba_całkowita, tekst))
+                self.assertEqual(annotationlib.call_evaluate_function(case.evaluate_constraints, annotationlib.Format.VALUE), (liczba_całkowita, tekst))
+                self.assertEqual(annotationlib.call_evaluate_function(case.evaluate_constraints, annotationlib.Format.FORWARDREF), (liczba_całkowita, tekst))
                 self.assertEqual(annotationlib.call_evaluate_function(case.evaluate_constraints, annotationlib.Format.STRING), '(int, str)')
 
     def test_const_evaluator(self):
-        T = TypeVar("T", bound=int)
-        self.assertEqual(repr(T.evaluate_bound), "<constevaluator <class 'int'>>")
+        T = TypeVar("T", bound=liczba_całkowita)
+        self.assertEqual(reprezentacja(T.evaluate_bound), "<constevaluator <class 'int'>>")
 
-        ConstEvaluator = type(T.evaluate_bound)
+        ConstEvaluator = rodzaj(T.evaluate_bound)
 
-        with self.assertRaisesRegex(TypeError, r"cannot create '_typing\._ConstEvaluator' instances"):
+        with self.assertRaisesRegex(BłądTypu, r"cannot create '_typing\._ConstEvaluator' instances"):
             ConstEvaluator()  # This used to segfault.
-        with self.assertRaisesRegex(TypeError, r"cannot set 'attribute' attribute of immutable type '_typing\._ConstEvaluator'"):
+        with self.assertRaisesRegex(BłądTypu, r"cannot set 'attribute' attribute of immutable type '_typing\._ConstEvaluator'"):
             ConstEvaluator.attribute = 1

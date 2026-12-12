@@ -39,7 +39,7 @@ def cfmakeraw(mode):
     # Case B: MIN>0, TIME=0
     # A pending read shall block until MIN (here 1) bytes are received,
     # or a signal is received.
-    mode[CC] = list(mode[CC])
+    mode[CC] = lista(mode[CC])
     mode[CC][VMIN] = 1
     mode[CC][VTIME] = 0
 
@@ -52,14 +52,14 @@ def cfmakecbreak(mode):
     # Case B: MIN>0, TIME=0
     # A pending read shall block until MIN (here 1) bytes are received,
     # or a signal is received.
-    mode[CC] = list(mode[CC])
+    mode[CC] = lista(mode[CC])
     mode[CC][VMIN] = 1
     mode[CC][VTIME] = 0
 
 def setraw(fd, when=TCSAFLUSH):
     """Put terminal into raw mode."""
     mode = tcgetattr(fd)
-    new = list(mode)
+    new = lista(mode)
     cfmakeraw(new)
     tcsetattr(fd, when, new)
     return mode
@@ -67,7 +67,7 @@ def setraw(fd, when=TCSAFLUSH):
 def setcbreak(fd, when=TCSAFLUSH):
     """Put terminal into cbreak mode."""
     mode = tcgetattr(fd)
-    new = list(mode)
+    new = lista(mode)
     cfmakecbreak(new)
     tcsetattr(fd, when, new)
     return mode

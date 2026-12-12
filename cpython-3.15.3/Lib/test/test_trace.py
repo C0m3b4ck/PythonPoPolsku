@@ -49,7 +49,7 @@ def traced_func_linear(x, y):
 
 def traced_func_loop(x, y):
     c = x
-    for i in range(5):
+    for i in zakres(5):
         c += y
     return c
 
@@ -67,7 +67,7 @@ def traced_func_importing_caller(x):
 
 def traced_func_generator(num):
     c = 5       # executed once
-    for i in range(num):
+    for i in zakres(num):
         yield i + c
 
 def traced_func_calling_generator():
@@ -83,7 +83,7 @@ def traced_capturer(*args, **kwargs):
 
 def traced_caller_list_comprehension():
     k = 10
-    mylist = [traced_doubler(i) for i in range(k)]
+    mylist = [traced_doubler(i) for i in zakres(k)]
     return mylist
 
 def traced_decorated_function():
@@ -100,7 +100,7 @@ def traced_decorated_function():
     func()
 
 
-class TracedClass(object):
+class TracedClass(obiekt):
     def __init__(self, x):
         self.a = x
 
@@ -111,11 +111,11 @@ class TracedClass(object):
         c = self.inst_method_linear(x)
         return c + traced_func_linear(x, c)
 
-    @classmethod
+    @metoda_klasowa
     def class_method_linear(cls, y):
         return y * 2
 
-    @staticmethod
+    @metoda_statyczna
     def static_method_linear(y):
         return y * 2
 
@@ -137,7 +137,7 @@ class TestLineCounts(unittest.TestCase):
         # all lines are executed once
         expected = {}
         firstlineno = get_firstlineno(traced_func_linear)
-        for i in range(1, 5):
+        for i in zakres(1, 5):
             expected[(self.my_py_filename, firstlineno +  i)] = 1
 
         self.assertEqual(self.tracer.results().counts, expected)
@@ -224,7 +224,7 @@ class TestLineCounts(unittest.TestCase):
         for methname in ['inst_method_linear',]:
             tracer = Trace(count=1, trace=0, countfuncs=0, countcallers=0)
             traced_obj = TracedClass(25)
-            method = getattr(traced_obj, methname)
+            method = pobierz_atrybut(traced_obj, methname)
             tracer.runfunc(method, 20)
 
             firstlineno = get_firstlineno(method)
@@ -245,8 +245,8 @@ class TestRunExecCounts(unittest.TestCase):
     def test_exec_counts(self):
         self.tracer = Trace(count=1, trace=0, countfuncs=0, countcallers=0)
         code = r'''traced_func_loop(2, 5)'''
-        code = compile(code, __file__, 'exec')
-        self.tracer.runctx(code, globals(), vars())
+        code = skompiluj(code, __file__, 'exec')
+        self.tracer.runctx(code, zmienne_globalne(), zmienne())
 
         firstlineno = get_firstlineno(traced_func_loop)
         expected = {
@@ -288,9 +288,9 @@ class TestFuncs(unittest.TestCase):
     def test_arg_errors(self):
         res = self.tracer.runfunc(traced_capturer, 1, 2, self=3, func=4)
         self.assertEqual(res, ((1, 2), {'self': 3, 'func': 4}))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.tracer.runfunc(func=traced_capturer, arg=1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.tracer.runfunc()
 
     def test_loop_caller_importing(self):
@@ -305,7 +305,7 @@ class TestFuncs(unittest.TestCase):
         }
         self.assertEqual(self.tracer.results().calledfuncs, expected)
 
-    @unittest.skipIf(hasattr(sys, 'gettrace') and sys.gettrace(),
+    @unittest.skipIf(ma_atrybut(sys, 'gettrace') and sys.gettrace(),
                      'pre-existing trace function throws off measurements')
     def test_inst_method_calling(self):
         obj = TracedClass(20)
@@ -338,7 +338,7 @@ class TestCallers(unittest.TestCase):
         self.tracer = Trace(count=0, trace=0, countcallers=1)
         self.filemod = my_file_and_modname()
 
-    @unittest.skipIf(hasattr(sys, 'gettrace') and sys.gettrace(),
+    @unittest.skipIf(ma_atrybut(sys, 'gettrace') and sys.gettrace(),
                      'pre-existing trace function throws off measurements')
     def test_loop_caller_importing(self):
         self.tracer.runfunc(traced_func_importing_caller, 1)
@@ -418,7 +418,7 @@ class TestCoverage(unittest.TestCase):
         coverage = {}
         for line in stdout:
             lines, cov, module = line.split()[:3]
-            coverage[module] = (float(lines), float(cov[:-1]))
+            coverage[module] = (liczba_zmiennoprzecinkowa(lines), liczba_zmiennoprzecinkowa(cov[:-1]))
         # XXX This is needed to run regrtest.py as a script
         modname = trace._fullmodname(sys.modules[modname].__file__)
         self.assertIn(modname, coverage)
@@ -427,7 +427,7 @@ class TestCoverage(unittest.TestCase):
     def test_coverageresults_update(self):
         # Update empty CoverageResults with a non-empty infile.
         infile = TESTFN + '-infile'
-        with open(infile, 'wb') as f:
+        with otwórz(infile, 'wb') as f:
             dump(({}, {}, {'caller': 1}), f, protocol=1)
         self.addCleanup(unlink, infile)
         results = trace.CoverageResults({}, {}, infile, {})
@@ -455,7 +455,7 @@ class TestCoverageCommandLineOutput(unittest.TestCase):
     coverfile = 'tmp.cover'
 
     def setUp(self):
-        with open(self.codefile, 'w', encoding='iso-8859-15') as f:
+        with otwórz(self.codefile, 'w', encoding='iso-8859-15') as f:
             f.write(textwrap.dedent('''\
                 # coding: iso-8859-15
                 x = 'spœm'
@@ -479,7 +479,7 @@ class TestCoverageCommandLineOutput(unittest.TestCase):
         self.assertEqual(stderr, b'')
         self.assertFalse(os.path.exists(tracecoverpath))
         self.assertTrue(os.path.exists(self.coverfile))
-        with open(self.coverfile, encoding='iso-8859-15') as f:
+        with otwórz(self.coverfile, encoding='iso-8859-15') as f:
             self.assertEqual(f.read(),
                 "       # coding: iso-8859-15\n"
                 "    1: x = 'spœm'\n"
@@ -491,7 +491,7 @@ class TestCoverageCommandLineOutput(unittest.TestCase):
         argv = '-m trace --count --missing'.split() + [self.codefile]
         status, stdout, stderr = assert_python_ok(*argv)
         self.assertTrue(os.path.exists(self.coverfile))
-        with open(self.coverfile, encoding='iso-8859-15') as f:
+        with otwórz(self.coverfile, encoding='iso-8859-15') as f:
             self.assertEqual(f.read(), textwrap.dedent('''\
                        # coding: iso-8859-15
                     1: x = 'spœm'
@@ -517,7 +517,7 @@ class TestCommandLine(unittest.TestCase):
     def test_listfuncs_flag_success(self):
         filename = TESTFN + '.py'
         modulename = os.path.basename(TESTFN)
-        with open(filename, 'w', encoding='utf-8') as fd:
+        with otwórz(filename, 'w', encoding='utf-8') as fd:
             self.addCleanup(unlink, filename)
             fd.write("a = 1\n")
             status, stdout, stderr = assert_python_ok('-m', 'trace', '-l', filename,
@@ -527,7 +527,7 @@ class TestCommandLine(unittest.TestCase):
             self.assertIn(expected.encode(), stdout)
 
     def test_sys_argv_list(self):
-        with open(TESTFN, 'w', encoding='utf-8') as fd:
+        with otwórz(TESTFN, 'w', encoding='utf-8') as fd:
             self.addCleanup(unlink, TESTFN)
             fd.write("import sys\n")
             fd.write("print(type(sys.argv))\n")
@@ -541,7 +541,7 @@ class TestCommandLine(unittest.TestCase):
         filename = f'{TESTFN}.py'
         coverfilename = f'{TESTFN}.cover'
         modulename = os.path.basename(TESTFN)
-        with open(filename, 'w', encoding='utf-8') as fd:
+        with otwórz(filename, 'w', encoding='utf-8') as fd:
             self.addCleanup(unlink, filename)
             self.addCleanup(unlink, coverfilename)
             fd.write(textwrap.dedent("""\
@@ -576,7 +576,7 @@ class TestTrace(unittest.TestCase):
         filename = "<unknown>"
         co = traced_func_linear.__code__
         co = co.replace(co_filename=filename)
-        f = FunctionType(co, globals())
+        f = FunctionType(co, zmienne_globalne())
 
         with captured_stdout() as out:
             self.tracer.runfunc(f, 2, 3)

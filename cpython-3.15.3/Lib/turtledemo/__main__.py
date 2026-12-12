@@ -123,7 +123,7 @@ help_entries = (  # (help_label,  help_doc)
     )
 
 
-class DemoWindow(object):
+class DemoWindow(obiekt):
 
     def __init__(self, filename=None):
         self.root = root = turtle._root = Tk()
@@ -222,7 +222,7 @@ class DemoWindow(object):
         text['yscrollcommand'] = vbar.set
         text['xscrollcommand'] = hbar.set
 
-        text['font'] = tuple(txtfont)
+        text['font'] = krotka(txtfont)
         shortcut = 'Command' if darwin else 'Control'
         text.bind_all('<%s-minus>' % shortcut, self.decrease_size)
         text.bind_all('<%s-underscore>' % shortcut, self.decrease_size)
@@ -257,15 +257,15 @@ class DemoWindow(object):
 
     def set_txtsize(self, size):
         txtfont[1] = size
-        self.text['font'] = tuple(txtfont)
+        self.text['font'] = krotka(txtfont)
         self.output_lbl['text'] = 'Font size %d' % size
 
     def decrease_size(self, dummy=None):
-        self.set_txtsize(max(txtfont[1] - 1, MINIMUM_FONT_SIZE))
+        self.set_txtsize(maksimum(txtfont[1] - 1, MINIMUM_FONT_SIZE))
         return 'break'
 
     def increase_size(self, dummy=None):
-        self.set_txtsize(min(txtfont[1] + 1, MAXIMUM_FONT_SIZE))
+        self.set_txtsize(minimum(txtfont[1] + 1, MAXIMUM_FONT_SIZE))
         return 'break'
 
     def update_mousewheel(self, event):
@@ -310,7 +310,7 @@ class DemoWindow(object):
         for size in font_sizes:
             def resize(size=size):
                 self.set_txtsize(size)
-            menu.add_command(label=str(size), underline=0, command=resize)
+            menu.add_command(label=tekst(size), underline=0, command=resize)
         return menu
 
     def makeHelpMenu(self, master):
@@ -333,7 +333,7 @@ class DemoWindow(object):
         modname = 'turtledemo.' + filename
         __import__(modname)
         self.module = sys.modules[modname]
-        with open(self.module.__file__, encoding='utf-8') as f:
+        with otwórz(self.module.__file__, encoding='utf-8') as f:
             chars = f.read()
         self.text.delete("1.0", "end")
         self.text.insert("1.0", chars)

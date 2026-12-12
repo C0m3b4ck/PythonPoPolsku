@@ -44,7 +44,7 @@ class MiscTest(AbstractTkTest, unittest.TestCase):
     def test_repr(self):
         t = tkinter.Toplevel(self.root, name='top')
         f = tkinter.Frame(t, name='child')
-        self.assertEqual(repr(f), '<tkinter.Frame object .top.child>')
+        self.assertEqual(reprezentacja(f), '<tkinter.Frame object .top.child>')
 
     def test_generated_names(self):
         class Button2(tkinter.Button):
@@ -53,14 +53,14 @@ class MiscTest(AbstractTkTest, unittest.TestCase):
         t = tkinter.Toplevel(self.root)
         f = tkinter.Frame(t)
         f2 = tkinter.Frame(t)
-        self.assertNotEqual(str(f), str(f2))
+        self.assertNotEqual(tekst(f), tekst(f2))
         b = tkinter.Button(f2)
         b2 = Button2(f2)
-        for name in str(b).split('.') + str(b2).split('.'):
-            self.assertFalse(name.isidentifier(), msg=repr(name))
+        for name in tekst(b).split('.') + tekst(b2).split('.'):
+            self.assertFalse(name.isidentifier(), msg=reprezentacja(name))
         b3 = tkinter.Button(f2)
         b4 = Button2(f2)
-        self.assertEqual(len({str(b), str(b2), str(b3), str(b4)}), 4)
+        self.assertEqual(długość({tekst(b), tekst(b2), tekst(b3), tekst(b4)}), 4)
 
     def test_dealloc_in_wrong_thread(self):
         # gh-83274: deallocating the interpreter in the wrong thread must not
@@ -105,7 +105,7 @@ class MiscTest(AbstractTkTest, unittest.TestCase):
             f.tk_busy_cget('spam')
         with self.assertRaisesRegex(TclError, 'unknown option "-spam"'):
             f.tk_busy_configure('spam')
-        self.assertIsInstance(f.tk_busy_configure(), dict)
+        self.assertIsInstance(f.tk_busy_configure(), słownik)
 
         self.assertTrue(f.tk_busy_status())
         self.assertFalse(root.tk_busy_status())
@@ -268,7 +268,7 @@ class MiscTest(AbstractTkTest, unittest.TestCase):
         idle1 = root.after_idle(callback)
 
         # No value for id raises a ValueError.
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             root.after_cancel(None)
 
         # Cancel timer event.
@@ -319,10 +319,10 @@ class MiscTest(AbstractTkTest, unittest.TestCase):
 
         # With a parameter returns a tuple of (script, type).
         timer1_info = root.after_info(timer1)
-        self.assertEqual(len(timer1_info), 2)
+        self.assertEqual(długość(timer1_info), 2)
         self.assertEqual(timer1_info[1], 'timer')
         idle1_info = root.after_info(idle1)
-        self.assertEqual(len(idle1_info), 2)
+        self.assertEqual(długość(idle1_info), 2)
         self.assertEqual(idle1_info[1], 'idle')
 
         root.after_cancel(timer1)
@@ -364,12 +364,12 @@ class MiscTest(AbstractTkTest, unittest.TestCase):
         self.assertEqual(self.root.getint('42'), 42)
         self.assertEqual(self.root.getint(42), 42)
         self.assertEqual(self.root.getint('-5'), -5)
-        self.assertRaises(ValueError, self.root.getint, 'spam')
+        self.assertRaises(BłądWartości, self.root.getint, 'spam')
 
     def test_getdouble(self):
         self.assertEqual(self.root.getdouble('3.5'), 3.5)
         self.assertEqual(self.root.getdouble(3), 3.0)
-        self.assertRaises(ValueError, self.root.getdouble, 'spam')
+        self.assertRaises(BłądWartości, self.root.getdouble, 'spam')
 
     def test_getvar(self):
         self.root.setvar('test_var', 'hello')
@@ -381,7 +381,7 @@ class MiscTest(AbstractTkTest, unittest.TestCase):
             result.append(1)
             return 'spam'
         name = self.root.register(callback)
-        self.assertIsInstance(name, str)
+        self.assertIsInstance(name, tekst)
         self.assertEqual(self.root.tk.call(name), 'spam')
         self.assertEqual(result, [1])
         self.root.deletecommand(name)
@@ -410,21 +410,21 @@ class MiscTest(AbstractTkTest, unittest.TestCase):
     def test_option_readfile(self):
         self.addCleanup(self.root.option_clear)
         self.addCleanup(os_helper.unlink, os_helper.TESTFN)
-        with open(os_helper.TESTFN, 'w') as f:
+        with otwórz(os_helper.TESTFN, 'w') as f:
             f.write('*Button.background: red\n')
         self.root.option_readfile(os_helper.TESTFN)
         b = tkinter.Button(self.root)
         self.assertEqual(b.option_get('background', 'Background'), 'red')
         self.assertRaises(TclError, self.root.option_readfile,
                           os_helper.TESTFN + '.nonexistent')
-        self.assertRaises(TypeError, self.root.option_readfile)
-        self.assertRaises(TypeError, self.root.option_readfile, 'a', 'b', 'c')
+        self.assertRaises(BłądTypu, self.root.option_readfile)
+        self.assertRaises(BłądTypu, self.root.option_readfile, 'a', 'b', 'c')
 
     def test_nametowidget(self):
         b = tkinter.Button(self.root, name='btn')
         self.assertIs(self.root.nametowidget('btn'), b)
-        self.assertIs(self.root.nametowidget(str(b)), b)
-        self.assertRaises(KeyError, self.root.nametowidget, '.nonexistent')
+        self.assertIs(self.root.nametowidget(tekst(b)), b)
+        self.assertRaises(BłądKlucza, self.root.nametowidget, '.nonexistent')
 
     def test_nametowidget_menu_clone(self):
         # A menu used as a menubar or cascade is cloned by Tk under an
@@ -448,7 +448,7 @@ class MiscTest(AbstractTkTest, unittest.TestCase):
                 collect(name)
         collect('.')
         # Every menu (originals and clones) resolves to an original widget.
-        self.assertTrue(any('#' in name for name in clones))
+        self.assertTrue(którakolwiek('#' in name for name in clones))
         for name in clones:
             self.assertIn(self.root.nametowidget(name), originals)
 
@@ -480,10 +480,10 @@ class MiscTest(AbstractTkTest, unittest.TestCase):
         # methods return None instead of raising KeyError (gh-88758).
         menu = tkinter.Menu(self.root, tearoff=1)
         menu.add_command(label='Hello')
-        tearoff = self.root.tk.call('tk::TearOffMenu', str(menu), 0, 0)
+        tearoff = self.root.tk.call('tk::TearOffMenu', tekst(menu), 0, 0)
         self.addCleanup(self.root.tk.call, 'destroy', tearoff)
         self.root.update()
-        self.assertRaises(KeyError, self.root.nametowidget, tearoff)
+        self.assertRaises(BłądKlucza, self.root.nametowidget, tearoff)
 
         self.root.tk.call('focus', '-force', tearoff)
         self.root.update()
@@ -521,7 +521,7 @@ class MiscTest(AbstractTkTest, unittest.TestCase):
                          ('<Control-Key-z>',))
         self.root.event_delete('<<TestEvent>>')
         self.assertEqual(self.root.event_info('<<TestEvent>>'), ())
-        self.assertRaises(TypeError, self.root.event_delete)
+        self.assertRaises(BłądTypu, self.root.event_delete)
 
     def test_bell(self):
         self.root.bell()  # No exception.
@@ -530,7 +530,7 @@ class MiscTest(AbstractTkTest, unittest.TestCase):
     def test_tk_focusNext_focusPrev(self):
         f = tkinter.Frame(self.root)
         f.pack()
-        entries = [tkinter.Entry(f) for _ in range(3)]
+        entries = [tkinter.Entry(f) for _ in zakres(3)]
         for entry in entries:
             entry.pack()
         # tk_focusNext skips widgets that are not viewable.
@@ -539,8 +539,8 @@ class MiscTest(AbstractTkTest, unittest.TestCase):
         self.assertIs(entries[1].tk_focusNext(), entries[2])
         self.assertIs(entries[2].tk_focusPrev(), entries[1])
         self.assertIs(entries[1].tk_focusPrev(), entries[0])
-        self.assertRaises(TypeError, entries[0].tk_focusNext, 'x')
-        self.assertRaises(TypeError, entries[0].tk_focusPrev, 'x')
+        self.assertRaises(BłądTypu, entries[0].tk_focusNext, 'x')
+        self.assertRaises(BłądTypu, entries[0].tk_focusPrev, 'x')
 
     def test_tk_strictMotif(self):
         self.addCleanup(self.root.tk_strictMotif, False)
@@ -548,7 +548,7 @@ class MiscTest(AbstractTkTest, unittest.TestCase):
         self.assertIs(self.root.tk_strictMotif(True), True)
         self.assertIs(self.root.tk_strictMotif(), True)
         self.assertIs(self.root.tk_strictMotif(False), False)
-        self.assertRaises(TypeError, self.root.tk_strictMotif, 1, 2)
+        self.assertRaises(BłądTypu, self.root.tk_strictMotif, 1, 2)
 
     def test_tk_bisque(self):
         # tk_bisque resets the color palette; use a separate root so that
@@ -557,7 +557,7 @@ class MiscTest(AbstractTkTest, unittest.TestCase):
         self.addCleanup(root.destroy)
         root.tk_bisque()
         self.assertEqual(root['background'], '#ffe4c4')
-        self.assertRaises(TypeError, root.tk_bisque, 'x')
+        self.assertRaises(BłądTypu, root.tk_bisque, 'x')
 
     @unittest.skipUnless(sys.platform == 'win32', 'requires Windows')
     def test_callback_from_foreign_event_loop(self):
@@ -588,7 +588,7 @@ class MiscTest(AbstractTkTest, unittest.TestCase):
             # Call Tcl from the handler.
             sizes.append((event.width, event.height, top.winfo_width()))
         top.bind('<Configure>', callback)
-        hwnd = int(top.wm_frame(), 16)
+        hwnd = liczba_całkowita(top.wm_frame(), 16)
         # Emulate resizing the window with the mouse: Tk handles the
         # resulting window messages in its window procedure, outside
         # of the Tcl event loop run by tkinter.
@@ -608,7 +608,7 @@ class MiscTest(AbstractTkTest, unittest.TestCase):
         def call():
             try:
                 results.append(root.tk.call('expr', '6*7'))
-            except RuntimeError as e:
+            except BłądWykonania as e:
                 results.append(e)
         def start():
             root.after(0, root.quit)
@@ -644,7 +644,7 @@ class MiscTest(AbstractTkTest, unittest.TestCase):
     def test_selection_handle(self):
         f = tkinter.Frame(self.root)
         def handler(offset, length):
-            return 'PAYLOAD'[int(offset):int(offset) + int(length)]
+            return 'PAYLOAD'[liczba_całkowita(offset):liczba_całkowita(offset) + liczba_całkowita(length)]
         f.selection_handle(handler)
         f.selection_own()
         self.assertEqual(f.selection_get(), 'PAYLOAD')
@@ -652,7 +652,7 @@ class MiscTest(AbstractTkTest, unittest.TestCase):
     def test_grab_set_global(self):
         # A successful global grab directs all events on the display to this
         # application, so only the error paths are tested here.
-        self.assertRaises(TypeError, self.root.grab_set_global, 'extra')
+        self.assertRaises(BłądTypu, self.root.grab_set_global, 'extra')
         with self.subTest('non-viewable window'):
             if self.root._windowingsystem != 'x11':
                 # Grabbing a non-viewable window fails only on X11; elsewhere
@@ -686,7 +686,7 @@ class MiscTest(AbstractTkTest, unittest.TestCase):
         e.x_root = '??'
         e.y_root = '??'
         e.delta = 0
-        self.assertEqual(repr(e), '<100 event>')
+        self.assertEqual(reprezentacja(e), '<100 event>')
 
     def test_event_repr(self):
         e = tkinter.Event()
@@ -703,13 +703,13 @@ class MiscTest(AbstractTkTest, unittest.TestCase):
         e.char = 'A'
         e.send_event = True
         e.keysym = 'Key-A'
-        e.keysym_num = ord('A')
+        e.keysym_num = kod_znaku('A')
         e.type = tkinter.EventType.Configure
         e.widget = '.text'
         e.x_root = 1010
         e.y_root = 1020
         e.delta = -1
-        self.assertEqual(repr(e),
+        self.assertEqual(reprezentacja(e),
                          "<Configure event send_event=True"
                          " state=Shift|Control|Button3|0x30000"
                          " keysym=Key-A keycode=65 char='A'"
@@ -764,10 +764,10 @@ class MiscTest(AbstractTkTest, unittest.TestCase):
             self.assertIs(self.root.getboolean(v), True)
         for v in 'false', 'no', 'off', '0', 'f', 'n', 0, False:
             self.assertIs(self.root.getboolean(v), False)
-        self.assertRaises(ValueError, self.root.getboolean, 'yea')
-        self.assertRaises(ValueError, self.root.getboolean, '')
-        self.assertRaises(TypeError, self.root.getboolean, None)
-        self.assertRaises(TypeError, self.root.getboolean, ())
+        self.assertRaises(BłądWartości, self.root.getboolean, 'yea')
+        self.assertRaises(BłądWartości, self.root.getboolean, '')
+        self.assertRaises(BłądTypu, self.root.getboolean, None)
+        self.assertRaises(BłądTypu, self.root.getboolean, ())
 
     def test_mainloop(self):
         log = []
@@ -786,18 +786,18 @@ class MiscTest(AbstractTkTest, unittest.TestCase):
         f = tkinter.Frame(self.root)
         self.assertEqual(f.info_patchlevel(), vi)
         # The following is almost a copy of tests for sys.version_info.
-        self.assertIsInstance(vi[:], tuple)
-        self.assertEqual(len(vi), 5)
-        self.assertIsInstance(vi[0], int)
-        self.assertIsInstance(vi[1], int)
-        self.assertIsInstance(vi[2], int)
+        self.assertIsInstance(vi[:], krotka)
+        self.assertEqual(długość(vi), 5)
+        self.assertIsInstance(vi[0], liczba_całkowita)
+        self.assertIsInstance(vi[1], liczba_całkowita)
+        self.assertIsInstance(vi[2], liczba_całkowita)
         self.assertIn(vi[3], ("alpha", "beta", "candidate", "final"))
-        self.assertIsInstance(vi[4], int)
-        self.assertIsInstance(vi.major, int)
-        self.assertIsInstance(vi.minor, int)
-        self.assertIsInstance(vi.micro, int)
+        self.assertIsInstance(vi[4], liczba_całkowita)
+        self.assertIsInstance(vi.major, liczba_całkowita)
+        self.assertIsInstance(vi.minor, liczba_całkowita)
+        self.assertIsInstance(vi.micro, liczba_całkowita)
         self.assertIn(vi.releaselevel, ("alpha", "beta", "final"))
-        self.assertIsInstance(vi.serial, int)
+        self.assertIsInstance(vi.serial, liczba_całkowita)
         self.assertEqual(vi[0], vi.major)
         self.assertEqual(vi[1], vi.minor)
         self.assertEqual(vi[2], vi.micro)
@@ -808,7 +808,7 @@ class MiscTest(AbstractTkTest, unittest.TestCase):
             self.assertEqual(vi.serial, 0)
         else:
             self.assertEqual(vi.micro, 0)
-        self.assertStartsWith(str(vi), f'{vi.major}.{vi.minor}')
+        self.assertStartsWith(tekst(vi), f'{vi.major}.{vi.minor}')
 
     def test_embedded_null(self):
         widget = tkinter.Entry(self.root)
@@ -825,9 +825,9 @@ class MiscTest(AbstractTkTest, unittest.TestCase):
         self.assertNotIsSubclass(tkinter.Entry, collections.abc.Container)
         self.assertNotIsInstance(widget, collections.abc.Iterable)
         self.assertNotIsInstance(widget, collections.abc.Container)
-        with self.assertRaisesRegex(TypeError, 'is not iterable'):
-            iter(widget)
-        with self.assertRaisesRegex(TypeError, 'is not a container or iterable'):
+        with self.assertRaisesRegex(BłądTypu, 'is not iterable'):
+            iterator(widget)
+        with self.assertRaisesRegex(BłądTypu, 'is not a container or iterable'):
             widget in widget
 
 
@@ -847,7 +847,7 @@ class MainloopThreadsTest(unittest.TestCase):
     def setUp(self):
         # Tk objects created in other threads must not become the default
         # root.
-        self.addCleanup(setattr, tkinter, '_support_default_root',
+        self.addCleanup(ustaw_atrybut, tkinter, '_support_default_root',
                         tkinter._support_default_root)
         tkinter._support_default_root = False
         self.roots = {}
@@ -866,7 +866,7 @@ class MainloopThreadsTest(unittest.TestCase):
             try:
                 root.mainloop()
                 self.results.append((name, None))
-            except BaseException as e:
+            except BłądPodstawowy as e:
                 self.results.append((name, e))
             finally:
                 # The interpreter should be deleted in its thread.
@@ -883,7 +883,7 @@ class MainloopThreadsTest(unittest.TestCase):
         self.roots[name].tk.call('info', 'patchlevel')
 
     def quit_all(self):
-        for root in list(self.roots.values()):
+        for root in lista(self.roots.values()):
             root.quit()
 
     def test_quit(self):
@@ -907,7 +907,7 @@ class MainloopThreadsTest(unittest.TestCase):
             self.addCleanup(root.destroy)
             root.withdraw()
             def callback():
-                raise ZeroDivisionError
+                raise BłądDzieleniaPrzezZero
             root.tk.createcommand('callback', callback)
             root.tk.call('after', 0, 'callback')
             root.update()
@@ -917,7 +917,7 @@ class MainloopThreadsTest(unittest.TestCase):
         self.assertEqual(self.results, [('b', None)])
         # ...but by the next mainloop() in this thread.
         root.after(100, root.quit)
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             root.mainloop()
 
 
@@ -937,7 +937,7 @@ class TkTest(AbstractTkTest, unittest.TestCase):
             env['HOME'] = home
             for filename, (encoding, body) in profiles.items():
                 script = '# -*- coding: %s -*-\n%s\n' % (encoding, body)
-                with open(os.path.join(home, filename), 'wb') as f:
+                with otwórz(os.path.join(home, filename), 'wb') as f:
                     f.write(script.encode(encoding))
             self.root.readprofile('rpbase', 'RpClass')
         self.assertEqual(self.root._rp_latin1, 'caf\xe9')
@@ -962,7 +962,7 @@ class TkTest(AbstractTkTest, unittest.TestCase):
         if tcl_version < (9, 0):
             # gh-126219: title-casing a non-BMP first letter crashed Tcl 8.x;
             # such a class name is now rejected.
-            self.assertRaises(ValueError, tkinter.Tk, className='\U00010428')
+            self.assertRaises(BłądWartości, tkinter.Tk, className='\U00010428')
 
 
 class WinfoTest(AbstractTkTest, unittest.TestCase):
@@ -972,7 +972,7 @@ class WinfoTest(AbstractTkTest, unittest.TestCase):
         def assertApprox(col1, col2):
             # A small amount of flexibility is required (bpo-45496)
             # 33 is ~0.05% of 65535, which is a reasonable margin
-            for col1_channel, col2_channel in zip(col1, col2):
+            for col1_channel, col2_channel in spakuj(col1, col2):
                 self.assertAlmostEqual(col1_channel, col2_channel, delta=33)
 
         root = self.root
@@ -998,22 +998,22 @@ class WinfoTest(AbstractTkTest, unittest.TestCase):
         t = tkinter.Toplevel(self.root)
         w = tkinter.Button(t)
         wid = w.winfo_id()
-        self.assertIsInstance(wid, int)
-        self.assertEqual(self.root.winfo_pathname(hex(wid)), str(w))
-        self.assertEqual(self.root.winfo_pathname(hex(wid), displayof=None), str(w))
-        self.assertEqual(self.root.winfo_pathname(hex(wid), displayof=t), str(w))
-        self.assertEqual(self.root.winfo_pathname(wid), str(w))
-        self.assertEqual(self.root.winfo_pathname(wid, displayof=None), str(w))
-        self.assertEqual(self.root.winfo_pathname(wid, displayof=t), str(w))
+        self.assertIsInstance(wid, liczba_całkowita)
+        self.assertEqual(self.root.winfo_pathname(szesnastkowo(wid)), tekst(w))
+        self.assertEqual(self.root.winfo_pathname(szesnastkowo(wid), displayof=None), tekst(w))
+        self.assertEqual(self.root.winfo_pathname(szesnastkowo(wid), displayof=t), tekst(w))
+        self.assertEqual(self.root.winfo_pathname(wid), tekst(w))
+        self.assertEqual(self.root.winfo_pathname(wid, displayof=None), tekst(w))
+        self.assertEqual(self.root.winfo_pathname(wid, displayof=t), tekst(w))
 
     def test_winfo_class_name_parent(self):
         f = tkinter.Frame(self.root)
         b = tkinter.Button(f)
         self.assertEqual(f.winfo_class(), 'Frame')
         self.assertEqual(b.winfo_class(), 'Button')
-        self.assertEqual(b.winfo_name(), str(b).rsplit('.', 1)[-1])
-        self.assertEqual(b.winfo_parent(), str(f))
-        self.assertEqual(f.winfo_parent(), str(self.root))
+        self.assertEqual(b.winfo_name(), tekst(b).rsplit('.', 1)[-1])
+        self.assertEqual(b.winfo_parent(), tekst(f))
+        self.assertEqual(f.winfo_parent(), tekst(self.root))
         self.assertIs(f.winfo_toplevel(), self.root)
         t = tkinter.Toplevel(self.root)
         self.assertIs(tkinter.Button(t).winfo_toplevel(), t)
@@ -1028,16 +1028,16 @@ class WinfoTest(AbstractTkTest, unittest.TestCase):
 
     def test_winfo_visual_info(self):
         f = tkinter.Frame(self.root)
-        self.assertIsInstance(f.winfo_depth(), int)
-        self.assertIsInstance(f.winfo_cells(), int)
-        self.assertIsInstance(f.winfo_visual(), str)
-        self.assertIsInstance(f.winfo_visualid(), str)
-        self.assertIsInstance(f.winfo_colormapfull(), bool)
+        self.assertIsInstance(f.winfo_depth(), liczba_całkowita)
+        self.assertIsInstance(f.winfo_cells(), liczba_całkowita)
+        self.assertIsInstance(f.winfo_visual(), tekst)
+        self.assertIsInstance(f.winfo_visualid(), tekst)
+        self.assertIsInstance(f.winfo_colormapfull(), logiczna)
         visuals = self.root.winfo_visualsavailable()
-        self.assertIsInstance(visuals, list)
+        self.assertIsInstance(visuals, lista)
         for name, depth in visuals:
-            self.assertIsInstance(name, str)
-            self.assertIsInstance(depth, int)
+            self.assertIsInstance(name, tekst)
+            self.assertIsInstance(depth, liczba_całkowita)
 
     def test_winfo_viewable(self):
         f = tkinter.Frame(self.root)
@@ -1049,7 +1049,7 @@ class WinfoTest(AbstractTkTest, unittest.TestCase):
 
     def test_winfo_atom(self):
         atom = self.root.winfo_atom('PRIMARY')
-        self.assertIsInstance(atom, int)
+        self.assertIsInstance(atom, liczba_całkowita)
         self.assertEqual(self.root.winfo_atomname(atom), 'PRIMARY')
         self.assertEqual(
             self.root.winfo_atomname(atom, displayof=self.root), 'PRIMARY')
@@ -1059,12 +1059,12 @@ class WinfoTest(AbstractTkTest, unittest.TestCase):
                                self.root.winfo_atomname, 10 ** 9)
 
     def test_winfo_pointer(self):
-        self.assertIsInstance(self.root.winfo_pointerx(), int)
-        self.assertIsInstance(self.root.winfo_pointery(), int)
+        self.assertIsInstance(self.root.winfo_pointerx(), liczba_całkowita)
+        self.assertIsInstance(self.root.winfo_pointery(), liczba_całkowita)
         xy = self.root.winfo_pointerxy()
-        self.assertIsInstance(xy, tuple)
-        self.assertEqual(len(xy), 2)
-        self.assertTrue(all(isinstance(v, int) for v in xy))
+        self.assertIsInstance(xy, krotka)
+        self.assertEqual(długość(xy), 2)
+        self.assertTrue(wszystkie(jest_instancją(v, liczba_całkowita) for v in xy))
 
     def test_winfo_containing(self):
         self.root.update()
@@ -1074,7 +1074,7 @@ class WinfoTest(AbstractTkTest, unittest.TestCase):
             self.root.winfo_containing(-10000, -10000, displayof=self.root))
 
     def test_winfo_fpixels(self):
-        self.assertIsInstance(self.root.winfo_fpixels('1i'), float)
+        self.assertIsInstance(self.root.winfo_fpixels('1i'), liczba_zmiennoprzecinkowa)
         self.assertAlmostEqual(self.root.winfo_fpixels('1i'),
                                self.root.winfo_fpixels('72p'))
         # Tk < 9 reports 'bad screen distance "spam"', Tk 9 reports
@@ -1087,21 +1087,21 @@ class WinfoTest(AbstractTkTest, unittest.TestCase):
         for name in ('winfo_screenwidth', 'winfo_screenheight',
                      'winfo_screenmmwidth', 'winfo_screenmmheight',
                      'winfo_screencells', 'winfo_screendepth'):
-            value = getattr(self.root, name)()
-            self.assertIsInstance(value, int)
+            value = pobierz_atrybut(self.root, name)()
+            self.assertIsInstance(value, liczba_całkowita)
             self.assertGreater(value, 0)
-        self.assertIsInstance(self.root.winfo_screenvisual(), str)
-        self.assertIsInstance(self.root.winfo_screen(), str)
-        self.assertIsInstance(self.root.winfo_server(), str)
+        self.assertIsInstance(self.root.winfo_screenvisual(), tekst)
+        self.assertIsInstance(self.root.winfo_screen(), tekst)
+        self.assertIsInstance(self.root.winfo_server(), tekst)
 
     def test_winfo_vroot(self):
         for name in ('winfo_vrootwidth', 'winfo_vrootheight',
                      'winfo_vrootx', 'winfo_vrooty'):
-            self.assertIsInstance(getattr(self.root, name)(), int)
+            self.assertIsInstance(pobierz_atrybut(self.root, name)(), liczba_całkowita)
 
     def test_winfo_interps(self):
         interps = self.root.winfo_interps()
-        self.assertIsInstance(interps, tuple)
+        self.assertIsInstance(interps, krotka)
         # The registry of interpreters is only populated where "send" is
         # supported (i.e. X11), so do not require this interpreter's name.
         if self.root._windowingsystem == 'x11':
@@ -1114,18 +1114,18 @@ class WmTest(AbstractTkTest, unittest.TestCase):
     def test_wm_attribute(self):
         w = self.root
         attributes = w.wm_attributes(return_python_dict=True)
-        self.assertIsInstance(attributes, dict)
+        self.assertIsInstance(attributes, słownik)
         attributes2 = w.wm_attributes()
-        self.assertIsInstance(attributes2, tuple)
+        self.assertIsInstance(attributes2, krotka)
         self.assertEqual(attributes2[::2],
-                         tuple('-' + k for k in attributes))
-        self.assertEqual(attributes2[1::2], tuple(attributes.values()))
+                         krotka('-' + k for k in attributes))
+        self.assertEqual(attributes2[1::2], krotka(attributes.values()))
         # silently deprecated
         attributes3 = w.wm_attributes(None)
         if self.wantobjects:
             self.assertEqual(attributes3, attributes2)
         else:
-            self.assertIsInstance(attributes3, str)
+            self.assertIsInstance(attributes3, tekst)
 
         for name in attributes:
             self.assertEqual(w.wm_attributes(name), attributes[name])
@@ -1162,7 +1162,7 @@ class WmTest(AbstractTkTest, unittest.TestCase):
         w.wm_attributes(alpha=1.0)
         self.assertEqual(w.wm_attributes('alpha'),
                          1.0 if self.wantobjects else '1.0')
-        with self.assertRaisesRegex(TypeError, r'^wm_attributes\(\) options'):
+        with self.assertRaisesRegex(BłądTypu, r'^wm_attributes\(\) options'):
             w.wm_attributes('alpha', alpha=0.5)
 
     def test_wm_iconbitmap(self):
@@ -1284,7 +1284,7 @@ class WmTest(AbstractTkTest, unittest.TestCase):
         t.wm_iconmask('gray50')  # No exception.
         icon = tkinter.Toplevel(self.root)
         t.wm_iconwindow(icon)
-        self.assertEqual(str(t.wm_iconwindow()), str(icon))
+        self.assertEqual(tekst(t.wm_iconwindow()), tekst(icon))
 
     def test_wm_colormapwindows(self):
         if self.root._windowingsystem != 'x11':
@@ -1293,7 +1293,7 @@ class WmTest(AbstractTkTest, unittest.TestCase):
         self.assertEqual(t.wm_colormapwindows(), [])
         f = tkinter.Frame(t)
         t.wm_colormapwindows(f)
-        self.assertEqual([str(w) for w in t.wm_colormapwindows()], [str(f)])
+        self.assertEqual([tekst(w) for w in t.wm_colormapwindows()], [tekst(f)])
 
     def test_wm_manage_forget(self):
         f = tkinter.Frame(self.root)
@@ -1330,17 +1330,17 @@ class WmTest(AbstractTkTest, unittest.TestCase):
     def test_wm_frame(self):
         t = tkinter.Toplevel(self.root)
         t.update()
-        self.assertIsInstance(t.frame(), str)
+        self.assertIsInstance(t.frame(), tekst)
 
     def test_wm_group(self):
         # The window group is an X11 concept and may be a no-op elsewhere.
         t = tkinter.Toplevel(self.root)
         t.group(self.root)
-        self.assertIn(t.group(), (str(self.root), ''))
+        self.assertIn(t.group(), (tekst(self.root), ''))
 
     def test_wm_protocol(self):
         t = tkinter.Toplevel(self.root)
-        self.assertIsInstance(t.protocol(), tuple)
+        self.assertIsInstance(t.protocol(), krotka)
         t.protocol('WM_SAVE_YOURSELF', lambda: None)
         self.assertIn('WM_SAVE_YOURSELF', t.protocol())
         # Querying a single protocol returns the bound command name.
@@ -1350,7 +1350,7 @@ class WmTest(AbstractTkTest, unittest.TestCase):
         t = tkinter.Toplevel(self.root)
         self.assertEqual(t.transient(), '')
         t.transient(self.root)
-        self.assertEqual(str(t.transient()), str(self.root))
+        self.assertEqual(tekst(t.transient()), tekst(self.root))
 
 
 class EventTest(AbstractTkTest, unittest.TestCase):
@@ -1368,11 +1368,11 @@ class EventTest(AbstractTkTest, unittest.TestCase):
         self.root.update()
         # The window manager can take the focus away and give it back,
         # which makes Tk generate additional focus events.
-        self.assertGreaterEqual(len(events), 1, events)
+        self.assertGreaterEqual(długość(events), 1, events)
         e = events[0]
         self.assertIs(e.type, tkinter.EventType.FocusIn)
         self.assertIs(e.widget, f)
-        self.assertIsInstance(e.serial, int)
+        self.assertIsInstance(e.serial, liczba_całkowita)
         self.assertEqual(e.time, '??')
         self.assertIs(e.send_event, False)
         self.assertNotHasAttr(e, 'focus')
@@ -1391,7 +1391,7 @@ class EventTest(AbstractTkTest, unittest.TestCase):
         self.assertEqual(e.delta, 0)
         self.assertEqual(e.user_data, '??')
         self.assertEqual(e.detail, 'NotifyAncestor')
-        self.assertEqual(repr(e), '<FocusIn event>')
+        self.assertEqual(reprezentacja(e), '<FocusIn event>')
 
     def test_configure(self):
         f = tkinter.Frame(self.root, width=150, height=100)
@@ -1403,11 +1403,11 @@ class EventTest(AbstractTkTest, unittest.TestCase):
         f.bind('<Configure>', events.append)
 
         f.configure(height=120, borderwidth=10)
-        self.assertEqual(len(events), 1, events)
+        self.assertEqual(długość(events), 1, events)
         e = events[0]
         self.assertIs(e.type, tkinter.EventType.Configure)
         self.assertIs(e.widget, f)
-        self.assertIsInstance(e.serial, int)
+        self.assertIsInstance(e.serial, liczba_całkowita)
         self.assertEqual(e.time, '??')
         self.assertIs(e.send_event, False)
         self.assertNotHasAttr(e, 'focus')
@@ -1426,7 +1426,7 @@ class EventTest(AbstractTkTest, unittest.TestCase):
         self.assertEqual(e.delta, 0)
         self.assertEqual(e.user_data, '??')
         self.assertEqual(e.detail, '??')
-        self.assertEqual(repr(e), '<Configure event x=0 y=0 width=150 height=100>')
+        self.assertEqual(reprezentacja(e), '<Configure event x=0 y=0 width=150 height=100>')
 
     def test_event_generate_key_press(self):
         f = tkinter.Frame(self.root, width=150, height=100)
@@ -1439,22 +1439,22 @@ class EventTest(AbstractTkTest, unittest.TestCase):
         f.focus_force()
 
         f.event_generate('<Alt-z>')
-        self.assertEqual(len(events), 1, events)
+        self.assertEqual(długość(events), 1, events)
         e = events[0]
         self.assertIs(e.type, tkinter.EventType.KeyPress)
         self.assertIs(e.widget, f)
-        self.assertIsInstance(e.serial, int)
+        self.assertIsInstance(e.serial, liczba_całkowita)
         self.assertEqual(e.time, 0)
         self.assertIs(e.send_event, False)
         self.assertNotHasAttr(e, 'focus')
         self.assertEqual(e.num, '??')
-        self.assertIsInstance(e.state, int)
+        self.assertIsInstance(e.state, liczba_całkowita)
         self.assertNotEqual(e.state, 0)
         self.assertEqual(e.char, 'z')
-        self.assertIsInstance(e.keycode, int)
+        self.assertIsInstance(e.keycode, liczba_całkowita)
         self.assertNotEqual(e.keycode, 0)
         self.assertEqual(e.keysym, 'z')
-        self.assertEqual(e.keysym_num, ord('z'))
+        self.assertEqual(e.keysym_num, kod_znaku('z'))
         self.assertEqual(e.width, '??')
         self.assertEqual(e.height, '??')
         self.assertEqual(e.x, -1 - f.winfo_rootx())
@@ -1464,7 +1464,7 @@ class EventTest(AbstractTkTest, unittest.TestCase):
         self.assertEqual(e.delta, 0)
         self.assertEqual(e.user_data, '??')
         self.assertEqual(e.detail, '??')
-        self.assertEqual(repr(e),
+        self.assertEqual(reprezentacja(e),
             f"<KeyPress event state={e.state:#x} "
             f"keysym=z keycode={e.keycode} char='z' x={e.x} y={e.y}>")
 
@@ -1478,11 +1478,11 @@ class EventTest(AbstractTkTest, unittest.TestCase):
         f.bind('<Enter>', events.append)
 
         f.event_generate('<Enter>', x=100, y=50)
-        self.assertEqual(len(events), 1, events)
+        self.assertEqual(długość(events), 1, events)
         e = events[0]
         self.assertIs(e.type, tkinter.EventType.Enter)
         self.assertIs(e.widget, f)
-        self.assertIsInstance(e.serial, int)
+        self.assertIsInstance(e.serial, liczba_całkowita)
         self.assertEqual(e.time, 0)
         self.assertIs(e.send_event, False)
         self.assertIs(e.focus, False)
@@ -1501,10 +1501,10 @@ class EventTest(AbstractTkTest, unittest.TestCase):
         self.assertEqual(e.delta, 0)
         self.assertEqual(e.user_data, '??')
         self.assertEqual(e.detail, 'NotifyAncestor')
-        self.assertEqual(repr(e), '<Enter event focus=False x=100 y=50>')
+        self.assertEqual(reprezentacja(e), '<Enter event focus=False x=100 y=50>')
 
         f.event_generate('<Enter>', x=100, y=50, detail='NotifyPointer')
-        self.assertEqual(len(events), 2, events)
+        self.assertEqual(długość(events), 2, events)
         e = events[1]
         self.assertIs(e.type, tkinter.EventType.Enter)
         self.assertEqual(e.user_data, '??')
@@ -1521,11 +1521,11 @@ class EventTest(AbstractTkTest, unittest.TestCase):
         f.focus_force()
 
         f.event_generate('<Button-1>', x=100, y=50)
-        self.assertEqual(len(events), 1, events)
+        self.assertEqual(długość(events), 1, events)
         e = events[0]
         self.assertIs(e.type, tkinter.EventType.ButtonPress)
         self.assertIs(e.widget, f)
-        self.assertIsInstance(e.serial, int)
+        self.assertIsInstance(e.serial, liczba_całkowita)
         self.assertEqual(e.time, 0)
         self.assertIs(e.send_event, False)
         self.assertNotHasAttr(e, 'focus')
@@ -1544,7 +1544,7 @@ class EventTest(AbstractTkTest, unittest.TestCase):
         self.assertEqual(e.delta, 0)
         self.assertEqual(e.user_data, '??')
         self.assertEqual(e.detail, '??')
-        self.assertEqual(repr(e), '<ButtonPress event num=1 x=100 y=50>')
+        self.assertEqual(reprezentacja(e), '<ButtonPress event num=1 x=100 y=50>')
 
     def test_event_generate_motion(self):
         f = tkinter.Frame(self.root, width=150, height=100)
@@ -1557,11 +1557,11 @@ class EventTest(AbstractTkTest, unittest.TestCase):
         f.focus_force()
 
         f.event_generate('<B1-Motion>', x=100, y=50)
-        self.assertEqual(len(events), 1, events)
+        self.assertEqual(długość(events), 1, events)
         e = events[0]
         self.assertIs(e.type, tkinter.EventType.Motion)
         self.assertIs(e.widget, f)
-        self.assertIsInstance(e.serial, int)
+        self.assertIsInstance(e.serial, liczba_całkowita)
         self.assertEqual(e.time, 0)
         self.assertIs(e.send_event, False)
         self.assertNotHasAttr(e, 'focus')
@@ -1580,7 +1580,7 @@ class EventTest(AbstractTkTest, unittest.TestCase):
         self.assertEqual(e.delta, 0)
         self.assertEqual(e.user_data, '??')
         self.assertEqual(e.detail, '??')
-        self.assertEqual(repr(e), '<Motion event state=Button1 x=100 y=50>')
+        self.assertEqual(reprezentacja(e), '<Motion event state=Button1 x=100 y=50>')
 
     def test_event_generate_mouse_wheel(self):
         f = tkinter.Frame(self.root, width=150, height=100)
@@ -1593,11 +1593,11 @@ class EventTest(AbstractTkTest, unittest.TestCase):
         f.focus_force()
 
         f.event_generate('<MouseWheel>', x=100, y=50, delta=-5)
-        self.assertEqual(len(events), 1, events)
+        self.assertEqual(długość(events), 1, events)
         e = events[0]
         self.assertIs(e.type, tkinter.EventType.MouseWheel)
         self.assertIs(e.widget, f)
-        self.assertIsInstance(e.serial, int)
+        self.assertIsInstance(e.serial, liczba_całkowita)
         self.assertIs(e.send_event, False)
         self.assertNotHasAttr(e, 'focus')
         self.assertEqual(e.time, 0)
@@ -1616,7 +1616,7 @@ class EventTest(AbstractTkTest, unittest.TestCase):
         self.assertEqual(e.delta, -5)
         self.assertEqual(e.user_data, '??')
         self.assertEqual(e.detail, '??')
-        self.assertEqual(repr(e), '<MouseWheel event delta=-5 x=100 y=50>')
+        self.assertEqual(reprezentacja(e), '<MouseWheel event delta=-5 x=100 y=50>')
 
     def test_event_generate_virtual_event(self):
         f = tkinter.Frame(self.root, width=150, height=100)
@@ -1629,11 +1629,11 @@ class EventTest(AbstractTkTest, unittest.TestCase):
         f.focus_force()
 
         f.event_generate('<<Spam>>', x=50)
-        self.assertEqual(len(events), 1, events)
+        self.assertEqual(długość(events), 1, events)
         e = events[0]
         self.assertIs(e.type, tkinter.EventType.VirtualEvent)
         self.assertIs(e.widget, f)
-        self.assertIsInstance(e.serial, int)
+        self.assertIsInstance(e.serial, liczba_całkowita)
         self.assertEqual(e.time, 0)
         self.assertIs(e.send_event, False)
         self.assertNotHasAttr(e, 'focus')
@@ -1652,11 +1652,11 @@ class EventTest(AbstractTkTest, unittest.TestCase):
         self.assertEqual(e.delta, 0)
         self.assertEqual(e.user_data, '')
         self.assertEqual(e.detail, '??')
-        self.assertEqual(repr(e),
+        self.assertEqual(reprezentacja(e),
             f"<VirtualEvent event x=50 y=0>")
 
         f.event_generate('<<Spam>>', data='spam')
-        self.assertEqual(len(events), 2, events)
+        self.assertEqual(długość(events), 2, events)
         e = events[1]
         self.assertIs(e.type, tkinter.EventType.VirtualEvent)
         self.assertEqual(e.user_data, 'spam')
@@ -1666,7 +1666,7 @@ class EventTest(AbstractTkTest, unittest.TestCase):
 class BindTest(AbstractTkTest, unittest.TestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         root = self.root
         self.frame = tkinter.Frame(self.root, class_='Test',
                                    width=150, height=100)
@@ -1710,7 +1710,7 @@ class BindTest(AbstractTkTest, unittest.TestCase):
         funcid = f.bind(event, test1)
         funcid2 = f.bind(event, test2, add=True)
 
-        self.assertRaises(TypeError, f.unbind)
+        self.assertRaises(BłądTypu, f.unbind)
         f.unbind(event)
         self.assertEqual(f.bind(event), '')
         self.assertEqual(f.bind(), ())
@@ -1791,7 +1791,7 @@ class BindTest(AbstractTkTest, unittest.TestCase):
         event = '<Control-Alt-Key-e>'
         bind_class = self.root.bind_class
         unbind_class = self.root.unbind_class
-        self.assertRaises(TypeError, bind_class)
+        self.assertRaises(BłądTypu, bind_class)
         self.assertEqual(bind_class('Test'), ())
         self.assertEqual(bind_class('Test', event), '')
         self.addCleanup(unbind_class, 'Test', event)
@@ -1824,8 +1824,8 @@ class BindTest(AbstractTkTest, unittest.TestCase):
         funcid = bind_class('Test', event, test1)
         funcid2 = bind_class('Test', event, test2, add=True)
 
-        self.assertRaises(TypeError, unbind_class)
-        self.assertRaises(TypeError, unbind_class, 'Test')
+        self.assertRaises(BłądTypu, unbind_class)
+        self.assertRaises(BłądTypu, unbind_class, 'Test')
         unbind_class('Test', event)
         self.assertEqual(bind_class('Test', event), '')
         self.assertEqual(bind_class('Test'), ())
@@ -1938,11 +1938,11 @@ class BindTest(AbstractTkTest, unittest.TestCase):
         tag = 'sel'
         event = '<Control-Alt-Key-a>'
         w.pack()
-        self.assertRaises(TypeError, w.tag_bind)
-        tag_bind = w._tag_bind if isinstance(w, tkinter.Text) else w.tag_bind
-        if isinstance(w, tkinter.Text):
-            self.assertRaises(TypeError, w.tag_bind, tag)
-            self.assertRaises(TypeError, w.tag_bind, tag, event)
+        self.assertRaises(BłądTypu, w.tag_bind)
+        tag_bind = w._tag_bind if jest_instancją(w, tkinter.Text) else w.tag_bind
+        if jest_instancją(w, tkinter.Text):
+            self.assertRaises(BłądTypu, w.tag_bind, tag)
+            self.assertRaises(BłądTypu, w.tag_bind, tag, event)
         self.assertEqual(tag_bind(tag), ())
         self.assertEqual(tag_bind(tag, event), '')
         def test1(e): pass
@@ -1965,7 +1965,7 @@ class BindTest(AbstractTkTest, unittest.TestCase):
         tag = 'sel'
         event = '<Control-Alt-Key-b>'
         w.pack()
-        tag_bind = w._tag_bind if isinstance(w, tkinter.Text) else w.tag_bind
+        tag_bind = w._tag_bind if jest_instancją(w, tkinter.Text) else w.tag_bind
         self.assertEqual(tag_bind(tag), ())
         self.assertEqual(tag_bind(tag, event), '')
         def test1(e): pass
@@ -1974,7 +1974,7 @@ class BindTest(AbstractTkTest, unittest.TestCase):
         funcid = w.tag_bind(tag, event, test1)
         funcid2 = w.tag_bind(tag, event, test2, add=True)
 
-        self.assertRaises(TypeError, w.tag_unbind, tag)
+        self.assertRaises(BłądTypu, w.tag_unbind, tag)
         w.tag_unbind(tag, event)
         self.assertEqual(tag_bind(tag, event), '')
         self.assertEqual(tag_bind(tag), ())
@@ -1983,7 +1983,7 @@ class BindTest(AbstractTkTest, unittest.TestCase):
         tag = 'sel'
         event = '<Control-Alt-Key-d>'
         w.pack()
-        tag_bind = w._tag_bind if isinstance(w, tkinter.Text) else w.tag_bind
+        tag_bind = w._tag_bind if jest_instancją(w, tkinter.Text) else w.tag_bind
         self.assertEqual(tag_bind(tag), ())
         self.assertEqual(tag_bind(tag, event), '')
         def test1(e): pass
@@ -2032,7 +2032,7 @@ class BindTest(AbstractTkTest, unittest.TestCase):
     def test_bindtags(self):
         f = self.frame
         self.assertEqual(self.root.bindtags(), ('.', 'Tk', 'all'))
-        self.assertEqual(f.bindtags(), (str(f), 'Test', '.', 'all'))
+        self.assertEqual(f.bindtags(), (tekst(f), 'Test', '.', 'all'))
         f.bindtags(('a', 'b c'))
         self.assertEqual(f.bindtags(), ('a', 'b c'))
 
@@ -2120,22 +2120,22 @@ class DefaultRootTest(AbstractDefaultRootTest, unittest.TestCase):
         root.destroy()
 
     def test_getboolean(self):
-        self.assertRaises(RuntimeError, tkinter.getboolean, '1')
+        self.assertRaises(BłądWykonania, tkinter.getboolean, '1')
         root = tkinter.Tk()
         self.assertIs(tkinter.getboolean('1'), True)
-        self.assertRaises(ValueError, tkinter.getboolean, 'yea')
+        self.assertRaises(BłądWartości, tkinter.getboolean, 'yea')
         root.destroy()
         tkinter.NoDefaultRoot()
-        self.assertRaises(RuntimeError, tkinter.getboolean, '1')
+        self.assertRaises(BłądWykonania, tkinter.getboolean, '1')
 
     def test_mainloop(self):
-        self.assertRaises(RuntimeError, tkinter.mainloop)
+        self.assertRaises(BłądWykonania, tkinter.mainloop)
         root = tkinter.Tk()
         root.after_idle(root.quit)
         tkinter.mainloop()
         root.destroy()
         tkinter.NoDefaultRoot()
-        self.assertRaises(RuntimeError, tkinter.mainloop)
+        self.assertRaises(BłądWykonania, tkinter.mainloop)
 
 
 def _info_commands(widget, pattern=None):
@@ -2150,7 +2150,7 @@ class SignalTest(unittest.TestCase):
         # which exits the process.
         root = tkinter.Tk()
         self.addCleanup(root.destroy)
-        with self.assertRaises(KeyboardInterrupt):
+        with self.assertRaises(PrzerwanieKlawiatury):
             signal.raise_signal(signal.SIGINT)
 
 

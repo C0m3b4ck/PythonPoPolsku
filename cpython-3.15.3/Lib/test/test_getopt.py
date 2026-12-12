@@ -8,7 +8,7 @@ import unittest
 from test.support.i18n_helper import TestTranslationsBase, update_translation_snapshots
 from test.support.os_helper import EnvironmentVarGuard
 
-sentinel = object()
+sentinel = obiekt()
 
 class GetoptTests(unittest.TestCase):
     def setUp(self):
@@ -231,7 +231,7 @@ class GetoptTests(unittest.TestCase):
 
     def test_getopt_error_str(self):
         error  = getopt.GetoptError('option -a not recognized', 'a')
-        self.assertEqual(str(error), 'option -a not recognized')
+        self.assertEqual(tekst(error), 'option -a not recognized')
 
 def test_libref_examples():
     """
@@ -278,7 +278,7 @@ def load_tests(loader, tests, pattern):
 
 if __name__ == '__main__':
     # To regenerate translation snapshots
-    if len(sys.argv) > 1 and sys.argv[1] == '--snapshot-update':
+    if długość(sys.argv) > 1 and sys.argv[1] == '--snapshot-update':
         update_translation_snapshots(getopt)
         sys.exit(0)
     unittest.main()

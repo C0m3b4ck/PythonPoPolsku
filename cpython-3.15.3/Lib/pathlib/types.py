@@ -43,11 +43,11 @@ class _PathParser(Protocol):
     subclass references its path parser via a 'parser' class attribute.
     """
 
-    sep: str
-    altsep: Optional[str]
-    def split(self, path: str) -> tuple[str, str]: ...
-    def splitext(self, path: str) -> tuple[str, str]: ...
-    def normcase(self, path: str) -> str: ...
+    sep: tekst
+    altsep: Optional[tekst]
+    def split(self, path: tekst) -> krotka[tekst, tekst]: ...
+    def splitext(self, path: tekst) -> krotka[tekst, tekst]: ...
+    def normcase(self, path: tekst) -> tekst: ...
 
 
 @runtime_checkable
@@ -55,29 +55,29 @@ class PathInfo(Protocol):
     """Protocol for path info objects, which support querying the file type.
     Methods may return cached results.
     """
-    def exists(self, *, follow_symlinks: bool = True) -> bool: ...
-    def is_dir(self, *, follow_symlinks: bool = True) -> bool: ...
-    def is_file(self, *, follow_symlinks: bool = True) -> bool: ...
-    def is_symlink(self) -> bool: ...
+    def exists(self, *, follow_symlinks: logiczna = True) -> logiczna: ...
+    def is_dir(self, *, follow_symlinks: logiczna = True) -> logiczna: ...
+    def is_file(self, *, follow_symlinks: logiczna = True) -> logiczna: ...
+    def is_symlink(self) -> logiczna: ...
 
 
 class _PathGlobber(_GlobberBase):
     """Provides shell-style pattern matching and globbing for ReadablePath.
     """
 
-    @staticmethod
+    @metoda_statyczna
     def lexists(path):
         return path.info.exists(follow_symlinks=False)
 
-    @staticmethod
+    @metoda_statyczna
     def scandir(path):
         return ((child.info, child.name, child) for child in path.iterdir())
 
-    @staticmethod
+    @metoda_statyczna
     def concat_path(path, text):
         return path.with_segments(vfspath(path) + text)
 
-    stringify_path = staticmethod(vfspath)
+    stringify_path = metoda_statyczna(vfspath)
 
 
 class _JoinablePath(ABC):
@@ -89,13 +89,13 @@ class _JoinablePath(ABC):
     """
     __slots__ = ()
 
-    @property
+    @właściwość
     @abstractmethod
     def parser(self):
         """Implementation of pathlib._types.Parser used for low-level path
         parsing and manipulation.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def with_segments(self, *pathsegments):
@@ -103,24 +103,24 @@ class _JoinablePath(ABC):
         Subclasses may override this method to customize how new path objects
         are created from methods like `iterdir()`.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __vfspath__(self):
         """Return the string representation of the path."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
-    @property
+    @właściwość
     def anchor(self):
         """The concatenation of the drive and root, or ''."""
         return _explode_path(vfspath(self), self.parser.split)[0]
 
-    @property
+    @właściwość
     def name(self):
         """The final path component, if any."""
         return self.parser.split(vfspath(self))[1]
 
-    @property
+    @właściwość
     def suffix(self):
         """
         The final component's last suffix, if any.
@@ -129,7 +129,7 @@ class _JoinablePath(ABC):
         """
         return self.parser.splitext(self.name)[1]
 
-    @property
+    @właściwość
     def suffixes(self):
         """
         A list of the final component's suffixes, if any.
@@ -144,7 +144,7 @@ class _JoinablePath(ABC):
             stem, suffix = split(stem)
         return suffixes[::-1]
 
-    @property
+    @właściwość
     def stem(self):
         """The final path component, minus its last suffix."""
         return self.parser.splitext(self.name)[0]
@@ -153,7 +153,7 @@ class _JoinablePath(ABC):
         """Return a new path with the file name changed."""
         split = self.parser.split
         if split(name)[0]:
-            raise ValueError(f"Invalid name {name!r}")
+            raise BłądWartości(f"Invalid name {name!r}")
         path = vfspath(self)
         path = path.removesuffix(split(path)[1]) + name
         return self.with_segments(path)
@@ -165,7 +165,7 @@ class _JoinablePath(ABC):
             return self.with_name(stem)
         elif not stem:
             # If the suffix is non-empty, we can't make the stem empty.
-            raise ValueError(f"{self!r} has a non-empty suffix")
+            raise BłądWartości(f"{self!r} has a non-empty suffix")
         else:
             return self.with_name(stem + suffix)
 
@@ -177,20 +177,20 @@ class _JoinablePath(ABC):
         stem = self.stem
         if not stem:
             # If the stem is empty, we can't make the suffix non-empty.
-            raise ValueError(f"{self!r} has an empty name")
+            raise BłądWartości(f"{self!r} has an empty name")
         elif suffix and not suffix.startswith('.'):
-            raise ValueError(f"Invalid suffix {suffix!r}")
+            raise BłądWartości(f"Invalid suffix {suffix!r}")
         else:
             return self.with_name(stem + suffix)
 
-    @property
+    @właściwość
     def parts(self):
         """An object providing sequence-like access to the
         components in the filesystem path."""
         anchor, parts = _explode_path(vfspath(self), self.parser.split)
         if anchor:
             parts.append(anchor)
-        return tuple(reversed(parts))
+        return krotka(odwróć(parts))
 
     def joinpath(self, *pathsegments):
         """Combine this path with one or several arguments, and return a
@@ -203,16 +203,16 @@ class _JoinablePath(ABC):
     def __truediv__(self, key):
         try:
             return self.with_segments(vfspath(self), key)
-        except TypeError:
-            return NotImplemented
+        except BłądTypu:
+            return Niezaimplementowane
 
     def __rtruediv__(self, key):
         try:
             return self.with_segments(key, vfspath(self))
-        except TypeError:
-            return NotImplemented
+        except BłądTypu:
+            return Niezaimplementowane
 
-    @property
+    @właściwość
     def parent(self):
         """The logical parent of the path."""
         path = vfspath(self)
@@ -221,7 +221,7 @@ class _JoinablePath(ABC):
             return self.with_segments(parent)
         return self
 
-    @property
+    @właściwość
     def parents(self):
         """A sequence of this path's logical parents."""
         split = self.parser.split
@@ -232,7 +232,7 @@ class _JoinablePath(ABC):
             parents.append(self.with_segments(parent))
             path = parent
             parent = split(path)[0]
-        return tuple(parents)
+        return krotka(parents)
 
     def relative_to(self, other, *, walk_up=False):
         """Return the relative path to another path identified by the passed
@@ -247,14 +247,14 @@ class _JoinablePath(ABC):
             if self.is_relative_to(path):
                 break
             elif not walk_up:
-                raise ValueError(f"{self!r} is not in the subpath of {other!r}")
+                raise BłądWartości(f"{self!r} is not in the subpath of {other!r}")
             elif path.name == '..':
-                raise ValueError(f"'..' segment in {other!r} cannot be walked")
+                raise BłądWartości(f"'..' segment in {other!r} cannot be walked")
             else:
                 parts.append('..')
         else:
-            raise ValueError(f"{self!r} and {other!r} have different anchors")
-        return self.with_segments(*parts, *self.parts[len(path.parts):])
+            raise BłądWartości(f"{self!r} and {other!r} have different anchors")
+        return self.with_segments(*parts, *self.parts[długość(path.parts):])
 
     def is_relative_to(self, other):
         """Return True if the path is relative to another path or False.
@@ -281,14 +281,14 @@ class _ReadablePath(_JoinablePath):
     """
     __slots__ = ()
 
-    @property
+    @właściwość
     @abstractmethod
     def info(self):
         """
         A PathInfo object that exposes the file type and other file attributes
         of this path.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __open_reader__(self):
@@ -296,7 +296,7 @@ class _ReadablePath(_JoinablePath):
         Open the file pointed to by this path for reading in binary mode and
         return a file object.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def read_bytes(self):
         """
@@ -322,7 +322,7 @@ class _ReadablePath(_JoinablePath):
         The children are yielded in arbitrary order, and the
         special entries '.' and '..' are not included.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def glob(self, pattern, *, recurse_symlinks=True):
         """Iterate over this subtree and yield all existing files (of any
@@ -330,11 +330,11 @@ class _ReadablePath(_JoinablePath):
         """
         anchor, parts = _explode_path(pattern, self.parser.split)
         if anchor:
-            raise NotImplementedError("Non-relative patterns are unsupported")
+            raise BłądNiezaimplementowania("Non-relative patterns are unsupported")
         elif not parts:
-            raise ValueError(f"Unacceptable pattern: {pattern!r}")
+            raise BłądWartości(f"Unacceptable pattern: {pattern!r}")
         elif not recurse_symlinks:
-            raise NotImplementedError("recurse_symlinks=False is unsupported")
+            raise BłądNiezaimplementowania("recurse_symlinks=False is unsupported")
         case_sensitive = self.parser.normcase('Aa') == 'Aa'
         globber = _PathGlobber(self.parser.sep, case_sensitive, recursive=True)
         select = globber.selector(parts)
@@ -345,7 +345,7 @@ class _ReadablePath(_JoinablePath):
         paths = [self]
         while paths:
             path = paths.pop()
-            if isinstance(path, tuple):
+            if jest_instancją(path, krotka):
                 yield path
                 continue
             dirnames = []
@@ -360,23 +360,23 @@ class _ReadablePath(_JoinablePath):
                         dirnames.append(child.name)
                     else:
                         filenames.append(child.name)
-            except OSError as error:
+            except BłądSystemuOperacyjnego as error:
                 if on_error is not None:
                     on_error(error)
                 if not top_down:
-                    while not isinstance(paths.pop(), tuple):
+                    while not jest_instancją(paths.pop(), krotka):
                         pass
                 continue
             if top_down:
                 yield path, dirnames, filenames
-                paths += [path.joinpath(d) for d in reversed(dirnames)]
+                paths += [path.joinpath(d) for d in odwróć(dirnames)]
 
     @abstractmethod
     def readlink(self):
         """
         Return the path to which the symbolic link points.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def copy(self, target, **kwargs):
         """
@@ -392,7 +392,7 @@ class _ReadablePath(_JoinablePath):
         """
         name = self.name
         if not name:
-            raise ValueError(f"{self!r} has an empty name")
+            raise BłądWartości(f"{self!r} has an empty name")
         return self.copy(target_dir / name, **kwargs)
 
 
@@ -411,14 +411,14 @@ class _WritablePath(_JoinablePath):
         Make this path a symlink pointing to the target path.
         Note the order of arguments (link, target) is the reverse of os.symlink.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def mkdir(self):
         """
         Create a new directory at this given path.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __open_writer__(self, mode):
@@ -426,14 +426,14 @@ class _WritablePath(_JoinablePath):
         Open the file pointed to by this path for writing in binary mode and
         return a file object.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def write_bytes(self, data):
         """
         Open the file in bytes mode, write to it, and close the file.
         """
         # type-check for the buffer interface before truncating the file
-        view = memoryview(data)
+        view = widok_pamięci(data)
         with vfsopen(self, mode='wb') as f:
             return f.write(view)
 
@@ -444,8 +444,8 @@ class _WritablePath(_JoinablePath):
         # Call io.text_encoding() here to ensure any warning is raised at an
         # appropriate stack level.
         encoding = text_encoding(encoding)
-        if not isinstance(data, str):
-            raise TypeError('data must be str, not %s' %
+        if not jest_instancją(data, tekst):
+            raise BłądTypu('data must be str, not %s' %
                             data.__class__.__name__)
         with vfsopen(self, mode='w', encoding=encoding, errors=errors, newline=newline) as f:
             return f.write(data)

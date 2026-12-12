@@ -15,7 +15,7 @@ import textwrap
 import warnings
 try:
     import _testinternalcapi
-except ImportError:
+except BłądImportu:
     _testinternalcapi = None
 
 from test import support
@@ -27,17 +27,17 @@ from test.support.os_helper import FakePath
 class TestSpecifics(unittest.TestCase):
 
     def compile_single(self, source):
-        compile(source, "<single>", "single")
+        skompiluj(source, "<single>", "single")
 
     def assertInvalidSingle(self, source):
-        self.assertRaises(SyntaxError, self.compile_single, source)
+        self.assertRaises(BłądSkładni, self.compile_single, source)
 
     def test_no_ending_newline(self):
-        compile("hi", "<test>", "exec")
-        compile("hi\r", "<test>", "exec")
+        skompiluj("hi", "<test>", "exec")
+        skompiluj("hi\r", "<test>", "exec")
 
     def test_empty(self):
-        compile("", "<test>", "exec")
+        skompiluj("", "<test>", "exec")
 
     @support.requires_subprocess()
     @support.nomemtest
@@ -61,37 +61,37 @@ class TestSpecifics(unittest.TestCase):
         script_helper.assert_python_ok('-c', code)
 
     def test_other_newlines(self):
-        compile("\r\n", "<test>", "exec")
-        compile("\r", "<test>", "exec")
-        compile("hi\r\nstuff\r\ndef f():\n    pass\r", "<test>", "exec")
-        compile("this_is\rreally_old_mac\rdef f():\n    pass", "<test>", "exec")
+        skompiluj("\r\n", "<test>", "exec")
+        skompiluj("\r", "<test>", "exec")
+        skompiluj("hi\r\nstuff\r\ndef f():\n    pass\r", "<test>", "exec")
+        skompiluj("this_is\rreally_old_mac\rdef f():\n    pass", "<test>", "exec")
 
     def test_debug_assignment(self):
         # catch assignments to __debug__
-        self.assertRaises(SyntaxError, compile, '__debug__ = 1', '?', 'single')
+        self.assertRaises(BłądSkładni, skompiluj, '__debug__ = 1', '?', 'single')
         import builtins
         prev = builtins.__debug__
-        setattr(builtins, '__debug__', 'sure')
+        ustaw_atrybut(builtins, '__debug__', 'sure')
         self.assertEqual(__debug__, prev)
-        setattr(builtins, '__debug__', prev)
+        ustaw_atrybut(builtins, '__debug__', prev)
 
     def test_argument_handling(self):
         # detect duplicate positional and keyword arguments
-        self.assertRaises(SyntaxError, eval, 'lambda a,a:0')
-        self.assertRaises(SyntaxError, eval, 'lambda a,a=1:0')
-        self.assertRaises(SyntaxError, eval, 'lambda a=1,a=1:0')
-        self.assertRaises(SyntaxError, exec, 'def f(a, a): pass')
-        self.assertRaises(SyntaxError, exec, 'def f(a = 0, a = 1): pass')
-        self.assertRaises(SyntaxError, exec, 'def f(a): global a; a = 1')
+        self.assertRaises(BłądSkładni, oblicz, 'lambda a,a:0')
+        self.assertRaises(BłądSkładni, oblicz, 'lambda a,a=1:0')
+        self.assertRaises(BłądSkładni, oblicz, 'lambda a=1,a=1:0')
+        self.assertRaises(BłądSkładni, wykonaj, 'def f(a, a): pass')
+        self.assertRaises(BłądSkładni, wykonaj, 'def f(a = 0, a = 1): pass')
+        self.assertRaises(BłądSkładni, wykonaj, 'def f(a): global a; a = 1')
 
     def test_syntax_error(self):
-        self.assertRaises(SyntaxError, compile, "1+*3", "filename", "exec")
+        self.assertRaises(BłądSkładni, skompiluj, "1+*3", "filename", "exec")
 
     def test_none_keyword_arg(self):
-        self.assertRaises(SyntaxError, compile, "f(None=1)", "<string>", "exec")
+        self.assertRaises(BłądSkładni, skompiluj, "f(None=1)", "<string>", "exec")
 
     def test_duplicate_global_local(self):
-        self.assertRaises(SyntaxError, exec, 'def f(a): global a; a = 1')
+        self.assertRaises(BłądSkładni, wykonaj, 'def f(a): global a; a = 1')
 
     def test_exec_with_general_mapping_for_locals(self):
 
@@ -100,44 +100,44 @@ class TestSpecifics(unittest.TestCase):
             def __getitem__(self, key):
                 if key == 'a':
                     return 12
-                raise KeyError
+                raise BłądKlucza
             def __setitem__(self, key, value):
                 self.results = (key, value)
             def keys(self):
-                return list('xyz')
+                return lista('xyz')
 
         m = M()
-        g = globals()
-        exec('z = a', g, m)
+        g = zmienne_globalne()
+        wykonaj('z = a', g, m)
         self.assertEqual(m.results, ('z', 12))
         try:
-            exec('z = b', g, m)
-        except NameError:
+            wykonaj('z = b', g, m)
+        except BłądNazwy:
             pass
         else:
             self.fail('Did not detect a KeyError')
-        exec('z = dir()', g, m)
-        self.assertEqual(m.results, ('z', list('xyz')))
-        exec('z = globals()', g, m)
+        wykonaj('z = dir()', g, m)
+        self.assertEqual(m.results, ('z', lista('xyz')))
+        wykonaj('z = globals()', g, m)
         self.assertEqual(m.results, ('z', g))
-        exec('z = locals()', g, m)
+        wykonaj('z = locals()', g, m)
         self.assertEqual(m.results, ('z', m))
-        self.assertRaises(TypeError, exec, 'z = b', m)
+        self.assertRaises(BłądTypu, wykonaj, 'z = b', m)
 
         class A:
             "Non-mapping"
             pass
         m = A()
-        self.assertRaises(TypeError, exec, 'z = a', g, m)
+        self.assertRaises(BłądTypu, wykonaj, 'z = a', g, m)
 
         # Verify that dict subclasses work as well
-        class D(dict):
+        class D(słownik):
             def __getitem__(self, key):
                 if key == 'a':
                     return 12
-                return dict.__getitem__(self, key)
+                return słownik.__getitem__(self, key)
         d = D()
-        exec('z = a', g, d)
+        wykonaj('z = a', g, d)
         self.assertEqual(d['z'], 12)
 
     @unittest.skipIf(support.is_wasi, "exhausts limited stack on WASI")
@@ -164,18 +164,18 @@ class TestSpecifics(unittest.TestCase):
                     # EXTENDED_ARG/JUMP_ABSOLUTE here
                 return x
             ''' % ((longexpr,)*10))
-        exec(code, g)
+        wykonaj(code, g)
         self.assertEqual(g['f'](5), 0)
 
     def test_argument_order(self):
-        self.assertRaises(SyntaxError, exec, 'def f(a=1, b): pass')
+        self.assertRaises(BłądSkładni, wykonaj, 'def f(a=1, b): pass')
 
     def test_float_literals(self):
         # testing bad float literals
-        self.assertRaises(SyntaxError, eval, "2e")
-        self.assertRaises(SyntaxError, eval, "2.0e+")
-        self.assertRaises(SyntaxError, eval, "1e-")
-        self.assertRaises(SyntaxError, eval, "3-4e/21")
+        self.assertRaises(BłądSkładni, oblicz, "2e")
+        self.assertRaises(BłądSkładni, oblicz, "2.0e+")
+        self.assertRaises(BłądSkładni, oblicz, "1e-")
+        self.assertRaises(BłądSkładni, oblicz, "3-4e/21")
 
     def test_indentation(self):
         # testing compile() of indented block w/o trailing newline"
@@ -184,7 +184,7 @@ class TestSpecifics(unittest.TestCase):
                 if 2:
                     pass
             """)
-        compile(s, "<string>", "exec")
+        skompiluj(s, "<string>", "exec")
 
     # This test is probably specific to CPython and may not generalize
     # to other implementations.  We are trying to ensure that when
@@ -192,7 +192,7 @@ class TestSpecifics(unittest.TestCase):
     # in tracebacks are still produced.
     def test_leading_newlines(self):
         s256 = "".join(["\n"] * 256 + ["spam"])
-        co = compile(s256, 'fn', 'exec')
+        co = skompiluj(s256, 'fn', 'exec')
         self.assertEqual(co.co_firstlineno, 1)
         lines = [line for _, _, line in co.co_lines()]
         self.assertEqual(lines, [0, 257])
@@ -203,64 +203,64 @@ class TestSpecifics(unittest.TestCase):
                     "0b42", "0BADCAFE", "0o123456789", "0b1.1", "0o4.2",
                     "0b101j", "0o153j", "0b100e1", "0o777e1", "0777",
                     "000777", "000000000000007"]:
-            self.assertRaises(SyntaxError, eval, arg)
+            self.assertRaises(BłądSkładni, oblicz, arg)
 
-        self.assertEqual(eval("0xff"), 255)
-        self.assertEqual(eval("0777."), 777)
-        self.assertEqual(eval("0777.0"), 777)
-        self.assertEqual(eval("000000000000000000000000000000000000000000000000000777e0"), 777)
-        self.assertEqual(eval("0777e1"), 7770)
-        self.assertEqual(eval("0e0"), 0)
-        self.assertEqual(eval("0000e-012"), 0)
-        self.assertEqual(eval("09.5"), 9.5)
-        self.assertEqual(eval("0777j"), 777j)
-        self.assertEqual(eval("000"), 0)
-        self.assertEqual(eval("00j"), 0j)
-        self.assertEqual(eval("00.0"), 0)
-        self.assertEqual(eval("0e3"), 0)
-        self.assertEqual(eval("090000000000000."), 90000000000000.)
-        self.assertEqual(eval("090000000000000.0000000000000000000000"), 90000000000000.)
-        self.assertEqual(eval("090000000000000e0"), 90000000000000.)
-        self.assertEqual(eval("090000000000000e-0"), 90000000000000.)
-        self.assertEqual(eval("090000000000000j"), 90000000000000j)
-        self.assertEqual(eval("000000000000008."), 8.)
-        self.assertEqual(eval("000000000000009."), 9.)
-        self.assertEqual(eval("0b101010"), 42)
-        self.assertEqual(eval("-0b000000000010"), -2)
-        self.assertEqual(eval("0o777"), 511)
-        self.assertEqual(eval("-0o0000010"), -8)
+        self.assertEqual(oblicz("0xff"), 255)
+        self.assertEqual(oblicz("0777."), 777)
+        self.assertEqual(oblicz("0777.0"), 777)
+        self.assertEqual(oblicz("000000000000000000000000000000000000000000000000000777e0"), 777)
+        self.assertEqual(oblicz("0777e1"), 7770)
+        self.assertEqual(oblicz("0e0"), 0)
+        self.assertEqual(oblicz("0000e-012"), 0)
+        self.assertEqual(oblicz("09.5"), 9.5)
+        self.assertEqual(oblicz("0777j"), 777j)
+        self.assertEqual(oblicz("000"), 0)
+        self.assertEqual(oblicz("00j"), 0j)
+        self.assertEqual(oblicz("00.0"), 0)
+        self.assertEqual(oblicz("0e3"), 0)
+        self.assertEqual(oblicz("090000000000000."), 90000000000000.)
+        self.assertEqual(oblicz("090000000000000.0000000000000000000000"), 90000000000000.)
+        self.assertEqual(oblicz("090000000000000e0"), 90000000000000.)
+        self.assertEqual(oblicz("090000000000000e-0"), 90000000000000.)
+        self.assertEqual(oblicz("090000000000000j"), 90000000000000j)
+        self.assertEqual(oblicz("000000000000008."), 8.)
+        self.assertEqual(oblicz("000000000000009."), 9.)
+        self.assertEqual(oblicz("0b101010"), 42)
+        self.assertEqual(oblicz("-0b000000000010"), -2)
+        self.assertEqual(oblicz("0o777"), 511)
+        self.assertEqual(oblicz("-0o0000010"), -8)
 
     def test_int_literals_too_long(self):
         n = 3000
         source = f"a = 1\nb = 2\nc = {'3'*n}\nd = 4"
         with support.adjust_int_max_str_digits(n):
-            compile(source, "<long_int_pass>", "exec")  # no errors.
+            skompiluj(source, "<long_int_pass>", "exec")  # no errors.
         with support.adjust_int_max_str_digits(n-1):
-            with self.assertRaises(SyntaxError) as err_ctx:
-                compile(source, "<long_int_fail>", "exec")
+            with self.assertRaises(BłądSkładni) as err_ctx:
+                skompiluj(source, "<long_int_fail>", "exec")
             exc = err_ctx.exception
             self.assertEqual(exc.lineno, 3)
-            self.assertIn('Exceeds the limit ', str(exc))
-            self.assertIn(' Consider hexadecimal ', str(exc))
+            self.assertIn('Exceeds the limit ', tekst(exc))
+            self.assertIn(' Consider hexadecimal ', tekst(exc))
 
     def test_unary_minus(self):
         # Verify treatment of unary minus on negative numbers SF bug #660455
         if sys.maxsize == 2147483647:
             # 32-bit machine
             all_one_bits = '0xffffffff'
-            self.assertEqual(eval(all_one_bits), 4294967295)
-            self.assertEqual(eval("-" + all_one_bits), -4294967295)
+            self.assertEqual(oblicz(all_one_bits), 4294967295)
+            self.assertEqual(oblicz("-" + all_one_bits), -4294967295)
         elif sys.maxsize == 9223372036854775807:
             # 64-bit machine
             all_one_bits = '0xffffffffffffffff'
-            self.assertEqual(eval(all_one_bits), 18446744073709551615)
-            self.assertEqual(eval("-" + all_one_bits), -18446744073709551615)
+            self.assertEqual(oblicz(all_one_bits), 18446744073709551615)
+            self.assertEqual(oblicz("-" + all_one_bits), -18446744073709551615)
         else:
             self.fail("How many bits *does* this machine have???")
         # Verify treatment of constant folding on -(sys.maxsize+1)
         # i.e. -2147483648 on 32 bit platforms.  Should return int.
-        self.assertIsInstance(eval("%s" % (-sys.maxsize - 1)), int)
-        self.assertIsInstance(eval("%s" % (-sys.maxsize - 2)), int)
+        self.assertIsInstance(oblicz("%s" % (-sys.maxsize - 1)), liczba_całkowita)
+        self.assertIsInstance(oblicz("%s" % (-sys.maxsize - 2)), liczba_całkowita)
 
     if sys.maxsize == 9223372036854775807:
         def test_32_63_bit_values(self):
@@ -275,7 +275,7 @@ class TestSpecifics(unittest.TestCase):
 
             for variable in self.test_32_63_bit_values.__code__.co_consts:
                 if variable is not None:
-                    self.assertIsInstance(variable, int)
+                    self.assertIsInstance(variable, liczba_całkowita)
 
     def test_sequence_unpacking_error(self):
         # Verify sequence packing/unpacking with "or".  SF bug #757818
@@ -300,8 +300,8 @@ class TestSpecifics(unittest.TestCase):
         ]
         for stmt in stmts:
             stmt += "\n"
-            self.assertRaises(SyntaxError, compile, stmt, 'tmp', 'single')
-            self.assertRaises(SyntaxError, compile, stmt, 'tmp', 'exec')
+            self.assertRaises(BłądSkładni, skompiluj, stmt, 'tmp', 'single')
+            self.assertRaises(BłądSkładni, skompiluj, stmt, 'tmp', 'exec')
 
     def test_import(self):
         succeed = [
@@ -346,9 +346,9 @@ class TestSpecifics(unittest.TestCase):
             'from sys import (stdin, stdout),',
             ]
         for stmt in succeed:
-            compile(stmt, 'tmp', 'exec')
+            skompiluj(stmt, 'tmp', 'exec')
         for stmt in fail:
-            self.assertRaises(SyntaxError, compile, stmt, 'tmp', 'exec')
+            self.assertRaises(BłądSkładni, skompiluj, stmt, 'tmp', 'exec')
 
     def test_for_distinct_code_objects(self):
         # SF bug 1048870
@@ -357,7 +357,7 @@ class TestSpecifics(unittest.TestCase):
             f2 = lambda x=2: x
             return f1, f2
         f1, f2 = f()
-        self.assertNotEqual(id(f1.__code__), id(f2.__code__))
+        self.assertNotEqual(identyfikator(f1.__code__), identyfikator(f2.__code__))
 
     def test_lambda_doc(self):
         l = lambda: "foo"
@@ -369,39 +369,39 @@ class TestSpecifics(unittest.TestCase):
 
     def test_encoding(self):
         code = b'# -*- coding: badencoding -*-\npass\n'
-        self.assertRaises(SyntaxError, compile, code, 'tmp', 'exec')
+        self.assertRaises(BłądSkładni, skompiluj, code, 'tmp', 'exec')
         code = '# -*- coding: badencoding -*-\n"\xc2\xa4"\n'
-        compile(code, 'tmp', 'exec')
-        self.assertEqual(eval(code), '\xc2\xa4')
+        skompiluj(code, 'tmp', 'exec')
+        self.assertEqual(oblicz(code), '\xc2\xa4')
         code = '"\xc2\xa4"\n'
-        self.assertEqual(eval(code), '\xc2\xa4')
+        self.assertEqual(oblicz(code), '\xc2\xa4')
         code = b'"\xc2\xa4"\n'
-        self.assertEqual(eval(code), '\xa4')
+        self.assertEqual(oblicz(code), '\xa4')
         code = b'# -*- coding: latin1 -*-\n"\xc2\xa4"\n'
-        self.assertEqual(eval(code), '\xc2\xa4')
+        self.assertEqual(oblicz(code), '\xc2\xa4')
         code = b'# -*- coding: utf-8 -*-\n"\xc2\xa4"\n'
-        self.assertEqual(eval(code), '\xa4')
+        self.assertEqual(oblicz(code), '\xa4')
         code = b'# -*- coding: iso8859-15 -*-\n"\xc2\xa4"\n'
-        self.assertEqual(eval(code), '\xc2\u20ac')
+        self.assertEqual(oblicz(code), '\xc2\u20ac')
         code = '"""\\\n# -*- coding: iso8859-15 -*-\n\xc2\xa4"""\n'
-        self.assertEqual(eval(code), '# -*- coding: iso8859-15 -*-\n\xc2\xa4')
+        self.assertEqual(oblicz(code), '# -*- coding: iso8859-15 -*-\n\xc2\xa4')
         code = b'"""\\\n# -*- coding: iso8859-15 -*-\n\xc2\xa4"""\n'
-        self.assertEqual(eval(code), '# -*- coding: iso8859-15 -*-\n\xa4')
+        self.assertEqual(oblicz(code), '# -*- coding: iso8859-15 -*-\n\xa4')
 
     def test_subscripts(self):
         # SF bug 1448804
         # Class to make testing subscript results easy
-        class str_map(object):
+        class str_map(obiekt):
             def __init__(self):
                 self.data = {}
             def __getitem__(self, key):
-                return self.data[str(key)]
+                return self.data[tekst(key)]
             def __setitem__(self, key, value):
-                self.data[str(key)] = value
+                self.data[tekst(key)] = value
             def __delitem__(self, key):
-                del self.data[str(key)]
+                del self.data[tekst(key)]
             def __contains__(self, key):
-                return str(key) in self.data
+                return tekst(key) in self.data
         d = str_map()
         # Index
         d[1] = 1
@@ -423,48 +423,48 @@ class TestSpecifics(unittest.TestCase):
         d[1:2] += 1
         self.assertEqual(d[1:2], 2)
         del d[1:2]
-        self.assertNotIn(slice(1, 2), d)
+        self.assertNotIn(wycinek(1, 2), d)
         # Tuple of simple slices
         d[1:2, 1:2] = 1
         self.assertEqual(d[1:2, 1:2], 1)
         d[1:2, 1:2] += 1
         self.assertEqual(d[1:2, 1:2], 2)
         del d[1:2, 1:2]
-        self.assertNotIn((slice(1, 2), slice(1, 2)), d)
+        self.assertNotIn((wycinek(1, 2), wycinek(1, 2)), d)
         # Extended slice
         d[1:2:3] = 1
         self.assertEqual(d[1:2:3], 1)
         d[1:2:3] += 1
         self.assertEqual(d[1:2:3], 2)
         del d[1:2:3]
-        self.assertNotIn(slice(1, 2, 3), d)
+        self.assertNotIn(wycinek(1, 2, 3), d)
         # Tuple of extended slices
         d[1:2:3, 1:2:3] = 1
         self.assertEqual(d[1:2:3, 1:2:3], 1)
         d[1:2:3, 1:2:3] += 1
         self.assertEqual(d[1:2:3, 1:2:3], 2)
         del d[1:2:3, 1:2:3]
-        self.assertNotIn((slice(1, 2, 3), slice(1, 2, 3)), d)
+        self.assertNotIn((wycinek(1, 2, 3), wycinek(1, 2, 3)), d)
         # Ellipsis
         d[...] = 1
         self.assertEqual(d[...], 1)
         d[...] += 1
         self.assertEqual(d[...], 2)
         del d[...]
-        self.assertNotIn(Ellipsis, d)
+        self.assertNotIn(Wielokropek, d)
         # Tuple of Ellipses
         d[..., ...] = 1
         self.assertEqual(d[..., ...], 1)
         d[..., ...] += 1
         self.assertEqual(d[..., ...], 2)
         del d[..., ...]
-        self.assertNotIn((Ellipsis, Ellipsis), d)
+        self.assertNotIn((Wielokropek, Wielokropek), d)
 
     def test_annotation_limit(self):
         # more than 255 annotations, should compile ok
         s = "def f(%s): pass"
-        s %= ', '.join('a%d:%d' % (i,i) for i in range(300))
-        compile(s, '?', 'exec')
+        s %= ', '.join('a%d:%d' % (i,i) for i in zakres(300))
+        skompiluj(s, '?', 'exec')
 
     def test_mangling(self):
         class A:
@@ -481,7 +481,7 @@ class TestSpecifics(unittest.TestCase):
 
     def test_condition_expression_with_dead_blocks_compiles(self):
         # See gh-113054
-        compile('if (5 if 5 else T): 0', '<eval>', 'exec')
+        skompiluj('if (5 if 5 else T): 0', '<eval>', 'exec')
 
     def test_condition_expression_with_redundant_comparisons_compiles(self):
         # See gh-113054, gh-114083
@@ -493,11 +493,11 @@ class TestSpecifics(unittest.TestCase):
         ]
         for expr in exprs:
             with self.subTest(expr=expr):
-                with self.assertWarns(SyntaxWarning):
-                    compile(expr, '<eval>', 'exec')
+                with self.assertWarns(OstrzeżenieSkładni):
+                    skompiluj(expr, '<eval>', 'exec')
 
     def test_dead_code_with_except_handler_compiles(self):
-        compile(textwrap.dedent("""
+        skompiluj(textwrap.dedent("""
                 if None:
                     with CM:
                         x = 1
@@ -507,7 +507,7 @@ class TestSpecifics(unittest.TestCase):
 
     def test_try_except_in_while_with_chained_condition_compiles(self):
         # see gh-124871
-        compile(textwrap.dedent("""
+        skompiluj(textwrap.dedent("""
             name_1, name_2, name_3 = 1, 2, 3
             while name_3 <= name_2 > name_1:
                 try:
@@ -542,8 +542,8 @@ class TestSpecifics(unittest.TestCase):
             type_ignores=[],
         )
 
-        with self.assertRaisesRegex(TypeError, "NamedExpr target must be a Name"):
-            compile(ast.fix_missing_locations(m), "<file>", "exec")
+        with self.assertRaisesRegex(BłądTypu, "NamedExpr target must be a Name"):
+            skompiluj(ast.fix_missing_locations(m), "<file>", "exec")
 
     def test_compile_redundant_jumps_and_nops_after_moving_cold_blocks(self):
         # See gh-120367
@@ -564,13 +564,13 @@ class TestSpecifics(unittest.TestCase):
 
         # make all instruction locations the same to create redundancies
         for node in ast.walk(tree):
-            if hasattr(node,"lineno"):
+            if ma_atrybut(node,"lineno"):
                  del node.lineno
                  del node.end_lineno
                  del node.col_offset
                  del node.end_col_offset
 
-        compile(ast.fix_missing_locations(tree), "<file>", "exec")
+        skompiluj(ast.fix_missing_locations(tree), "<file>", "exec")
 
     def test_compile_redundant_jump_after_convert_pseudo_ops(self):
         # See gh-120367
@@ -589,19 +589,19 @@ class TestSpecifics(unittest.TestCase):
 
         # make all instruction locations the same to create redundancies
         for node in ast.walk(tree):
-            if hasattr(node,"lineno"):
+            if ma_atrybut(node,"lineno"):
                  del node.lineno
                  del node.end_lineno
                  del node.col_offset
                  del node.end_col_offset
 
-        compile(ast.fix_missing_locations(tree), "<file>", "exec")
+        skompiluj(ast.fix_missing_locations(tree), "<file>", "exec")
 
     def test_compile_ast(self):
         fname = __file__
         if fname.lower().endswith('pyc'):
             fname = fname[:-1]
-        with open(fname, encoding='utf-8') as f:
+        with otwórz(fname, encoding='utf-8') as f:
             fcontents = f.read()
         sample_code = [
             ['<assign>', 'x = 5'],
@@ -612,25 +612,25 @@ class TestSpecifics(unittest.TestCase):
         ]
 
         for fname, code in sample_code:
-            co1 = compile(code, '%s1' % fname, 'exec')
-            ast = compile(code, '%s2' % fname, 'exec', _ast.PyCF_ONLY_AST)
-            self.assertTrue(type(ast) == _ast.Module)
-            co2 = compile(ast, '%s3' % fname, 'exec')
+            co1 = skompiluj(code, '%s1' % fname, 'exec')
+            ast = skompiluj(code, '%s2' % fname, 'exec', _ast.PyCF_ONLY_AST)
+            self.assertTrue(rodzaj(ast) == _ast.Module)
+            co2 = skompiluj(ast, '%s3' % fname, 'exec')
             self.assertEqual(co1, co2)
             # the code object's filename comes from the second compilation step
             self.assertEqual(co2.co_filename, '%s3' % fname)
 
         # raise exception when node type doesn't match with compile mode
-        co1 = compile('print(1)', '<string>', 'exec', _ast.PyCF_ONLY_AST)
-        self.assertRaises(TypeError, compile, co1, '<ast>', 'eval')
+        co1 = skompiluj('print(1)', '<string>', 'exec', _ast.PyCF_ONLY_AST)
+        self.assertRaises(BłądTypu, skompiluj, co1, '<ast>', 'eval')
 
         # raise exception when node type is no start node
-        self.assertRaises(TypeError, compile, _ast.If(test=_ast.Name(id='x', ctx=_ast.Load())), '<ast>', 'exec')
+        self.assertRaises(BłądTypu, skompiluj, _ast.If(test=_ast.Name(id='x', ctx=_ast.Load())), '<ast>', 'exec')
 
         # raise exception when node has invalid children
         ast = _ast.Module()
         ast.body = [_ast.BoolOp(op=_ast.Or())]
-        self.assertRaises(TypeError, compile, ast, '<ast>', 'exec')
+        self.assertRaises(BłądTypu, skompiluj, ast, '<ast>', 'exec')
 
     def test_compile_invalid_typealias(self):
         # gh-109341
@@ -649,8 +649,8 @@ class TestSpecifics(unittest.TestCase):
             type_ignores=[],
         )
 
-        with self.assertRaisesRegex(TypeError, "TypeAlias with non-Name name"):
-            compile(ast.fix_missing_locations(m), "<file>", "exec")
+        with self.assertRaisesRegex(BłądTypu, "TypeAlias with non-Name name"):
+            skompiluj(ast.fix_missing_locations(m), "<file>", "exec")
 
     def test_dict_evaluation_order(self):
         i = 0
@@ -665,34 +665,34 @@ class TestSpecifics(unittest.TestCase):
 
     def test_compile_filename(self):
         for filename in 'file.py', b'file.py':
-            code = compile('pass', filename, 'exec')
+            code = skompiluj('pass', filename, 'exec')
             self.assertEqual(code.co_filename, 'file.py')
-        for filename in bytearray(b'file.py'), memoryview(b'file.py'):
-            with self.assertRaises(TypeError):
-                compile('pass', filename, 'exec')
-        self.assertRaises(TypeError, compile, 'pass', list(b'file.py'), 'exec')
+        for filename in tablica_bajtów(b'file.py'), widok_pamięci(b'file.py'):
+            with self.assertRaises(BłądTypu):
+                skompiluj('pass', filename, 'exec')
+        self.assertRaises(BłądTypu, skompiluj, 'pass', lista(b'file.py'), 'exec')
 
     def test_compile_filename_refleak(self):
         # Regression tests for reference leak in PyUnicode_FSDecoder.
         # See https://github.com/python/cpython/issues/139748.
         mortal_str = 'this is a mortal string'
         # check error path when 'mode' AC conversion failed
-        self.assertRaises(TypeError, compile, b'', mortal_str, mode=1234)
+        self.assertRaises(BłądTypu, skompiluj, b'', mortal_str, mode=1234)
         # check error path when 'optimize' AC conversion failed
-        self.assertRaises(OverflowError, compile, b'', mortal_str,
+        self.assertRaises(BłądPrzepełnienia, skompiluj, b'', mortal_str,
                           'exec', optimize=1 << 1000)
         # check error path when 'dont_inherit' AC conversion failed
         class EvilBool:
-            def __bool__(self): raise ValueError
-        self.assertRaises(ValueError, compile, b'', mortal_str,
+            def __bool__(self): raise BłądWartości
+        self.assertRaises(BłądWartości, skompiluj, b'', mortal_str,
                           'exec', dont_inherit=EvilBool())
 
     @support.cpython_only
     def test_same_filename_used(self):
         s = """def f(): pass\ndef g(): pass"""
-        c = compile(s, "myfile", "exec")
+        c = skompiluj(s, "myfile", "exec")
         for obj in c.co_consts:
-            if isinstance(obj, types.CodeType):
+            if jest_instancją(obj, types.CodeType):
                 self.assertIs(obj.co_filename, c.co_filename)
 
     def test_single_statement(self):
@@ -728,7 +728,7 @@ class TestSpecifics(unittest.TestCase):
         src = b'0000\x00\n00000000000\n\x00\n\x9e\n'
         with tempfile.TemporaryDirectory() as tmpd:
             fn = os.path.join(tmpd, "bad.py")
-            with open(fn, "wb") as fp:
+            with otwórz(fn, "wb") as fp:
                 fp.write(src)
             res = script_helper.run_python_until_end(fn)[0]
         self.assertIn(b"source code cannot contain null bytes", res.err)
@@ -738,7 +738,7 @@ class TestSpecifics(unittest.TestCase):
         src = b"#\x00\n#\xfd\n"
         with tempfile.TemporaryDirectory() as tmpd:
             fn = os.path.join(tmpd, "bad.py")
-            with open(fn, "wb") as fp:
+            with otwórz(fn, "wb") as fp:
                 fp.write(src)
             res = script_helper.run_python_until_end(fn)[0]
         self.assertIn(b"source code cannot contain null bytes", res.err)
@@ -755,11 +755,11 @@ class TestSpecifics(unittest.TestCase):
 
         def check_limit(prefix, repeated, mode="single"):
             expect_ok = prefix + repeated * success_depth
-            compile(expect_ok, '<test>', mode)
+            skompiluj(expect_ok, '<test>', mode)
             broken = prefix + repeated * crash_depth
             details = f"Compiling ({prefix!r} + {repeated!r} * {crash_depth})"
-            with self.assertRaises(RecursionError, msg=details):
-                compile(broken, '<test>', mode)
+            with self.assertRaises(BłądRekurencji, msg=details):
+                skompiluj(broken, '<test>', mode)
 
         check_limit("a", "()")
         check_limit("a", ".b")
@@ -772,26 +772,26 @@ class TestSpecifics(unittest.TestCase):
     def test_null_terminated(self):
         # The source code is null-terminated internally, but bytes-like
         # objects are accepted, which could be not terminated.
-        with self.assertRaisesRegex(SyntaxError, "cannot contain null"):
-            compile("123\x00", "<dummy>", "eval")
-        with self.assertRaisesRegex(SyntaxError, "cannot contain null"):
-            compile(memoryview(b"123\x00"), "<dummy>", "eval")
-        code = compile(memoryview(b"123\x00")[1:-1], "<dummy>", "eval")
-        self.assertEqual(eval(code), 23)
-        code = compile(memoryview(b"1234")[1:-1], "<dummy>", "eval")
-        self.assertEqual(eval(code), 23)
-        code = compile(memoryview(b"$23$")[1:-1], "<dummy>", "eval")
-        self.assertEqual(eval(code), 23)
+        with self.assertRaisesRegex(BłądSkładni, "cannot contain null"):
+            skompiluj("123\x00", "<dummy>", "eval")
+        with self.assertRaisesRegex(BłądSkładni, "cannot contain null"):
+            skompiluj(widok_pamięci(b"123\x00"), "<dummy>", "eval")
+        code = skompiluj(widok_pamięci(b"123\x00")[1:-1], "<dummy>", "eval")
+        self.assertEqual(oblicz(code), 23)
+        code = skompiluj(widok_pamięci(b"1234")[1:-1], "<dummy>", "eval")
+        self.assertEqual(oblicz(code), 23)
+        code = skompiluj(widok_pamięci(b"$23$")[1:-1], "<dummy>", "eval")
+        self.assertEqual(oblicz(code), 23)
 
         # Also test when eval() and exec() do the compilation step
-        self.assertEqual(eval(memoryview(b"1234")[1:-1]), 23)
-        namespace = dict()
-        exec(memoryview(b"ax = 123")[1:-1], namespace)
+        self.assertEqual(oblicz(widok_pamięci(b"1234")[1:-1]), 23)
+        namespace = słownik()
+        wykonaj(widok_pamięci(b"ax = 123")[1:-1], namespace)
         self.assertEqual(namespace['x'], 12)
 
     def check_constant(self, func, expected):
         for const in func.__code__.co_consts:
-            if repr(const) == repr(expected):
+            if reprezentacja(const) == reprezentacja(expected):
                 break
         else:
             self.fail("unable to find constant %r in %r"
@@ -807,12 +807,12 @@ class TestSpecifics(unittest.TestCase):
         def check_same_constant(const):
             ns = {}
             code = "f1, f2 = lambda: %r, lambda: %r" % (const, const)
-            exec(code, ns)
+            wykonaj(code, ns)
             f1 = ns['f1']
             f2 = ns['f2']
             self.assertIs(f1.__code__.co_consts, f2.__code__.co_consts)
             self.check_constant(f1, const)
-            self.assertEqual(repr(f1()), repr(const))
+            self.assertEqual(reprezentacja(f1()), reprezentacja(const))
 
         check_same_constant(None)
         check_same_constant(0.0)
@@ -823,22 +823,22 @@ class TestSpecifics(unittest.TestCase):
         # whereas "lambda: Ellipsis" emits "LOAD_GLOBAL Ellipsis"
         f1, f2 = lambda: ..., lambda: ...
         self.assertIs(f1.__code__.co_consts, f2.__code__.co_consts)
-        self.check_constant(f1, Ellipsis)
-        self.assertEqual(repr(f1()), repr(Ellipsis))
+        self.check_constant(f1, Wielokropek)
+        self.assertEqual(reprezentacja(f1()), reprezentacja(Wielokropek))
 
         # Merge constants in tuple or frozenset
         f1, f2 = lambda: "not a name", lambda: ("not a name",)
         f3 = lambda x: x in {("not a name",)}
         self.assertIs(f1.__code__.co_consts[0],
                       f2.__code__.co_consts[1][0])
-        self.assertIs(next(iter(f3.__code__.co_consts[1])),
+        self.assertIs(następny(iterator(f3.__code__.co_consts[1])),
                       f2.__code__.co_consts[1])
 
         # {0} is converted to a constant frozenset({0}) by the peephole
         # optimizer
         f1, f2 = lambda x: x in {0}, lambda x: x in {0}
         self.assertIs(f1.__code__.co_consts, f2.__code__.co_consts)
-        self.check_constant(f1, frozenset({0}))
+        self.check_constant(f1, zbiór_stały({0}))
         self.assertTrue(f1(0))
 
     # Merging equal co_linetable is not a strict requirement
@@ -884,17 +884,17 @@ class TestSpecifics(unittest.TestCase):
         code = ["def f():\n"]
         code.append("\ts = ''\n")
         code.append("\tfor i in range(1):\n")
-        for i in range(N):
+        for i in zakres(N):
             code.append(f"\t\tif True: s += 't{i}'\n")
             code.append(f"\t\tif False: s += 'f{i}'\n")
         code.append("\treturn s\n")
 
         code = "".join(code)
         g = {}
-        eval(compile(code, "file.py", "exec"), g)
-        exec(code, g)
+        oblicz(skompiluj(code, "file.py", "exec"), g)
+        wykonaj(code, g)
         f = g['f']
-        expected = tuple([''] + [f't{i}' for i in range(N)])
+        expected = krotka([''] + [f't{i}' for i in zakres(N)])
         self.assertEqual(f.__code__.co_consts, expected)
         expected = "".join(expected[1:])
         self.assertEqual(expected, f())
@@ -923,14 +923,14 @@ class TestSpecifics(unittest.TestCase):
         """Regression test for issue35193 when run under clang msan."""
         def unused_code_at_end():
             return 3
-            raise RuntimeError("unreachable")
+            raise BłądWykonania("unreachable")
         # The above function definition will trigger the out of bounds
         # bug in the peephole optimizer as it scans opcodes past the
         # RETURN_VALUE opcode.  This does not always crash an interpreter.
         # When you build with the clang memory sanitizer it reliably aborts.
         self.assertEqual(
             'RETURN_VALUE',
-            list(dis.get_instructions(unused_code_at_end))[-1].opname)
+            lista(dis.get_instructions(unused_code_at_end))[-1].opname)
 
     @support.cpython_only
     def test_docstring(self):
@@ -954,9 +954,9 @@ class TestSpecifics(unittest.TestCase):
 
         for opt in [0, 1, 2]:
             with self.subTest(opt=opt):
-                code = compile(src, "<test>", "exec", optimize=opt)
+                code = skompiluj(src, "<test>", "exec", optimize=opt)
                 ns = {}
-                exec(code, ns)
+                wykonaj(code, ns)
 
                 if opt < 2:
                     self.assertEqual(ns['with_docstring'].__doc__, "docstring")
@@ -982,9 +982,9 @@ class TestSpecifics(unittest.TestCase):
         for opt in [0, 1, 2]:
             for src in srcs:
                 with self.subTest(opt=opt, src=src):
-                    code = compile(textwrap.dedent(src), "<test>", "single", optimize=opt)
+                    code = skompiluj(textwrap.dedent(src), "<test>", "single", optimize=opt)
                     ns = {}
-                    exec(code, ns)
+                    wykonaj(code, ns)
                     if opt < 2:
                         self.assertEqual(ns['with_docstring'].__doc__, "docstring")
                     else:
@@ -1009,7 +1009,7 @@ class TestSpecifics(unittest.TestCase):
         for opt in [-1, 0, 1, 2]:
             for mode in ["exec", "single"]:
                 with self.subTest(opt=opt, mode=mode):
-                    code = compile(src, "<test>", mode, optimize=opt)
+                    code = skompiluj(src, "<test>", mode, optimize=opt)
                     output = io.StringIO()
                     with contextlib.redirect_stdout(output):
                         dis.dis(code)
@@ -1021,15 +1021,15 @@ class TestSpecifics(unittest.TestCase):
 
         def check_different_constants(const1, const2):
             ns = {}
-            exec("f1, f2 = lambda: %r, lambda: %r" % (const1, const2), ns)
+            wykonaj("f1, f2 = lambda: %r, lambda: %r" % (const1, const2), ns)
             f1 = ns['f1']
             f2 = ns['f2']
             self.assertIsNot(f1.__code__, f2.__code__)
             self.assertNotEqual(f1.__code__, f2.__code__)
             self.check_constant(f1, const1)
             self.check_constant(f2, const2)
-            self.assertEqual(repr(f1()), repr(const1))
-            self.assertEqual(repr(f2()), repr(const2))
+            self.assertEqual(reprezentacja(f1()), reprezentacja(const1))
+            self.assertEqual(reprezentacja(f2()), reprezentacja(const2))
 
         check_different_constants(+0.0, -0.0)
         check_different_constants((0,), (0.0,))
@@ -1042,28 +1042,28 @@ class TestSpecifics(unittest.TestCase):
         self.assertIsNot(f1.__code__, f2.__code__)
         self.check_constant(f1, +0.0j)
         self.check_constant(f2, -0.0j)
-        self.assertEqual(repr(f1()), repr(+0.0j))
-        self.assertEqual(repr(f2()), repr(-0.0j))
+        self.assertEqual(reprezentacja(f1()), reprezentacja(+0.0j))
+        self.assertEqual(reprezentacja(f2()), reprezentacja(-0.0j))
 
         # {0} is converted to a constant frozenset({0}) by the peephole
         # optimizer
         f1, f2 = lambda x: x in {0}, lambda x: x in {0.0}
         self.assertIsNot(f1.__code__, f2.__code__)
-        self.check_constant(f1, frozenset({0}))
-        self.check_constant(f2, frozenset({0.0}))
+        self.check_constant(f1, zbiór_stały({0}))
+        self.check_constant(f2, zbiór_stały({0.0}))
         self.assertTrue(f1(0))
         self.assertTrue(f2(0.0))
 
     def test_path_like_objects(self):
         # An implicit test for PyUnicode_FSDecoder().
-        compile("42", FakePath("test_compile_pathlike"), "single")
+        skompiluj("42", FakePath("test_compile_pathlike"), "single")
 
     # bpo-31113: Stack overflow when compile a long sequence of
     # complex statements.
     @support.requires_resource('cpu')
     def test_stack_overflow(self):
         size = 200_000
-        compile("if a: b\n" * size, "<dummy>", "exec")
+        skompiluj("if a: b\n" * size, "<dummy>", "exec")
 
     # Multiple users rely on the fact that CPython does not generate
     # bytecode for dead code blocks. See bpo-37500 for more context.
@@ -1093,8 +1093,8 @@ class TestSpecifics(unittest.TestCase):
                  unused_block_if_else, unused_block_while_else]
 
         for func in funcs:
-            opcodes = list(dis.get_instructions(func))
-            self.assertLessEqual(len(opcodes), 4)
+            opcodes = lista(dis.get_instructions(func))
+            self.assertLessEqual(długość(opcodes), 4)
             self.assertEqual('RETURN_VALUE', opcodes[-1].opname)
             self.assertEqual(None, opcodes[-1].argval)
 
@@ -1111,8 +1111,8 @@ class TestSpecifics(unittest.TestCase):
 
         # Check that we did not raise but we also don't generate bytecode
         for func in funcs:
-            opcodes = list(dis.get_instructions(func))
-            self.assertEqual(3, len(opcodes))
+            opcodes = lista(dis.get_instructions(func))
+            self.assertEqual(3, długość(opcodes))
             self.assertEqual('RETURN_VALUE', opcodes[-1].opname)
             self.assertEqual(None, opcodes[1].argval)
 
@@ -1134,8 +1134,8 @@ class TestSpecifics(unittest.TestCase):
         # Check that condition is removed.
         for func in funcs:
             with self.subTest(func=func):
-                opcodes = list(dis.get_instructions(func))
-                self.assertLessEqual(len(opcodes), 3)
+                opcodes = lista(dis.get_instructions(func))
+                self.assertLessEqual(długość(opcodes), 3)
                 self.assertIn('LOAD_', opcodes[-2].opname)
                 self.assertEqual('RETURN_VALUE', opcodes[-1].opname)
 
@@ -1164,10 +1164,10 @@ class TestSpecifics(unittest.TestCase):
         ]
         for source in sources:
             namespace = {}
-            exec(textwrap.dedent(source), namespace)
+            wykonaj(textwrap.dedent(source), namespace)
             func = namespace['foo']
             with self.subTest(func=func.__name__):
-                opcodes = list(dis.get_instructions(func))
+                opcodes = lista(dis.get_instructions(func))
                 instructions = [opcode.opname for opcode in opcodes]
                 self.assertNotIn('LOAD_METHOD', instructions)
                 self.assertIn('LOAD_ATTR', instructions)
@@ -1188,9 +1188,9 @@ class TestSpecifics(unittest.TestCase):
             ("type foo[*Ts = 40 + 5] = 1", get_code_type_alias),
         ]
         for snippet, get_code in snippets:
-            c = compile(snippet, "<dummy>", "exec")
+            c = skompiluj(snippet, "<dummy>", "exec")
             code = get_code(c)
-            opcodes = list(dis.get_instructions(code))
+            opcodes = lista(dis.get_instructions(code))
             instructions = [opcode.opname for opcode in opcodes]
             args = [opcode.oparg for opcode in opcodes]
             self.assertNotIn(40, args)
@@ -1201,7 +1201,7 @@ class TestSpecifics(unittest.TestCase):
     def test_lineno_procedure_call(self):
         def call():
             (
-                print()
+                wyświetl()
             )
         line1 = call.__code__.co_firstlineno + 1
         assert line1 not in [line for (_, _, line) in call.__code__.co_lines()]
@@ -1235,7 +1235,7 @@ class TestSpecifics(unittest.TestCase):
         def save_caller_frame():
             nonlocal frame
             frame = sys._getframe(1)
-        for func, lastline in zip(funcs, lastlines, strict=True):
+        for func, lastline in spakuj(funcs, lastlines, strict=True):
             with self.subTest(func=func):
                 func(save_caller_frame)
                 self.assertEqual(frame.f_lineno-frame.f_code.co_firstlineno, lastline)
@@ -1245,7 +1245,7 @@ class TestSpecifics(unittest.TestCase):
             "doc string"
 
         def no_code2():
-            a: int
+            a: liczba_całkowita
 
         for func in (no_code1, no_code2):
             with self.subTest(func=func):
@@ -1254,7 +1254,7 @@ class TestSpecifics(unittest.TestCase):
                 code = func.__code__
                 [(start, end, line)] = code.co_lines()
                 self.assertEqual(start, 0)
-                self.assertEqual(end, len(code.co_code))
+                self.assertEqual(end, długość(code.co_code))
                 self.assertEqual(line, code.co_firstlineno)
 
     def get_code_lines(self, code):
@@ -1305,7 +1305,7 @@ class TestSpecifics(unittest.TestCase):
         func_lines = [ load_attr_lines, load_method_lines,
                  store_attr_lines, aug_store_attr_lines]
 
-        for func, lines in zip(funcs, func_lines, strict=True):
+        for func, lines in spakuj(funcs, func_lines, strict=True):
             with self.subTest(func=func):
                 code_lines = self.get_code_lines(func.__code__)
                 self.assertEqual(lines, code_lines)
@@ -1339,7 +1339,7 @@ class TestSpecifics(unittest.TestCase):
         # have a line number. opnames can be a single name, or
         # a sequence of names. If it is None, match all ops.
 
-        if isinstance(opnames, str):
+        if jest_instancją(opnames, tekst):
             opnames = (opnames, )
         for inst in dis.Bytecode(code):
             if opnames and inst.opname in opnames:
@@ -1351,7 +1351,7 @@ class TestSpecifics(unittest.TestCase):
                 try:
                     if C1:
                         yield 2
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     pass
 
         self.check_line_numbers(f.__code__, 'JUMP_BACKWARD')
@@ -1361,11 +1361,11 @@ class TestSpecifics(unittest.TestCase):
             for x in it:
                 try:
                     X = 3
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     try:
                         if C3:
                             X = 4
-                    except OSError:
+                    except BłądSystemuOperacyjnego:
                         pass
             return 42
 
@@ -1376,17 +1376,17 @@ class TestSpecifics(unittest.TestCase):
             for x in it:
                 try:
                     X = 3
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     try:
                         if C3:
                             if C4:
                                 X = 4
-                    except OSError:
+                    except BłądSystemuOperacyjnego:
                         try:
                             if C3:
                                 if C4:
                                     X = 5
-                        except OSError:
+                        except BłądSystemuOperacyjnego:
                             pass
             return 42
 
@@ -1409,8 +1409,8 @@ class TestSpecifics(unittest.TestCase):
             try:
                 for x in items:
                     if x < 0:
-                        raise ValueError(x)
-            except KeyboardInterrupt:
+                        raise BłądWartości(x)
+            except PrzerwanieKlawiatury:
                 return 'handled'
 
         bytecode = dis.Bytecode(f)
@@ -1420,7 +1420,7 @@ class TestSpecifics(unittest.TestCase):
         for instr in jumps:
             with self.subTest(instr=instr):
                 self.assertTrue(
-                    any(entry.start <= instr.offset < entry.end
+                    którakolwiek(entry.start <= instr.offset < entry.end
                         for entry in bytecode.exception_entries))
 
     def test_big_dict_literal(self):
@@ -1430,8 +1430,8 @@ class TestSpecifics(unittest.TestCase):
         # dropping the key at position 0xFFFF. See bpo-41531 for more information
 
         dict_size = 0xFFFF + 1
-        the_dict = "{" + ",".join(f"{x}:{x}" for x in range(dict_size)) + "}"
-        self.assertEqual(len(eval(the_dict)), dict_size)
+        the_dict = "{" + ",".join(f"{x}:{x}" for x in zakres(dict_size)) + "}"
+        self.assertEqual(długość(oblicz(the_dict)), dict_size)
 
     def test_redundant_jump_in_if_else_break(self):
         # Check if bytecode containing jumps that simply point to the next line
@@ -1454,7 +1454,7 @@ class TestSpecifics(unittest.TestCase):
             'JUMP_FORWARD',
         )
 
-        for line, instr in enumerate(
+        for line, instr in wylicz(
             dis.Bytecode(if_else_break, show_caches=True)
         ):
             if instr.opname == 'JUMP_FORWARD':
@@ -1483,12 +1483,12 @@ class TestSpecifics(unittest.TestCase):
             self.assertEqual(actual, expected)
 
         def check_consts(func, typ, expected):
-            expected = set([repr(x) for x in expected])
-            all_consts = set()
+            expected = zbiór([reprezentacja(x) for x in expected])
+            all_consts = zbiór()
             consts = func.__code__.co_consts
             for instr in dis.Bytecode(func):
-                if instr.opname == "LOAD_CONST" and isinstance(consts[instr.oparg], typ):
-                    all_consts.add(repr(consts[instr.oparg]))
+                if instr.opname == "LOAD_CONST" and jest_instancją(consts[instr.oparg], typ):
+                    all_consts.add(reprezentacja(consts[instr.oparg]))
             self.assertEqual(all_consts, expected)
 
         def load():
@@ -1496,7 +1496,7 @@ class TestSpecifics(unittest.TestCase):
 
         check_op_count(load, "BINARY_SLICE", 3)
         check_op_count(load, "BUILD_SLICE", 0)
-        check_consts(load, slice, [slice(None, None, None)])
+        check_consts(load, wycinek, [wycinek(None, None, None)])
         check_op_count(load, "BINARY_OP", 4)
 
         def store():
@@ -1508,14 +1508,14 @@ class TestSpecifics(unittest.TestCase):
         check_op_count(store, "STORE_SLICE", 3)
         check_op_count(store, "BUILD_SLICE", 0)
         check_op_count(store, "STORE_SUBSCR", 1)
-        check_consts(store, slice, [slice(None, None, None)])
+        check_consts(store, wycinek, [wycinek(None, None, None)])
 
         def long_slice():
             return x[a:b:c]
 
         check_op_count(long_slice, "BUILD_SLICE", 1)
         check_op_count(long_slice, "BINARY_SLICE", 0)
-        check_consts(long_slice, slice, [])
+        check_consts(long_slice, wycinek, [])
         check_op_count(long_slice, "BINARY_OP", 1)
 
         def aug():
@@ -1526,7 +1526,7 @@ class TestSpecifics(unittest.TestCase):
         check_op_count(aug, "BUILD_SLICE", 0)
         check_op_count(aug, "BINARY_OP", 1)
         check_op_count(aug, "STORE_SUBSCR", 0)
-        check_consts(aug, slice, [])
+        check_consts(aug, wycinek, [])
 
         def aug_const():
             x[1:2] += y
@@ -1535,7 +1535,7 @@ class TestSpecifics(unittest.TestCase):
         check_op_count(aug_const, "STORE_SLICE", 0)
         check_op_count(aug_const, "BINARY_OP", 2)
         check_op_count(aug_const, "STORE_SUBSCR", 1)
-        check_consts(aug_const, slice, [slice(1, 2)])
+        check_consts(aug_const, wycinek, [wycinek(1, 2)])
 
         def compound_const_slice():
             x[1:2:3, 4:5:6] = y
@@ -1544,13 +1544,13 @@ class TestSpecifics(unittest.TestCase):
         check_op_count(compound_const_slice, "BUILD_SLICE", 0)
         check_op_count(compound_const_slice, "STORE_SLICE", 0)
         check_op_count(compound_const_slice, "STORE_SUBSCR", 1)
-        check_consts(compound_const_slice, slice, [])
-        check_consts(compound_const_slice, tuple, [(slice(1, 2, 3), slice(4, 5, 6))])
+        check_consts(compound_const_slice, wycinek, [])
+        check_consts(compound_const_slice, krotka, [(wycinek(1, 2, 3), wycinek(4, 5, 6))])
 
         def mutable_slice():
             x[[]:] = y
 
-        check_consts(mutable_slice, slice, {})
+        check_consts(mutable_slice, wycinek, {})
 
         def different_but_equal():
             x[:0] = y
@@ -1560,12 +1560,12 @@ class TestSpecifics(unittest.TestCase):
 
         check_consts(
             different_but_equal,
-            slice,
+            wycinek,
             [
-                slice(None, 0, None),
-                slice(None, 0.0, None),
-                slice(None, False, None),
-                slice(None, None, None)
+                wycinek(None, 0, None),
+                wycinek(None, 0.0, None),
+                wycinek(None, False, None),
+                wycinek(None, None, None)
             ]
         )
 
@@ -1581,11 +1581,11 @@ class TestSpecifics(unittest.TestCase):
             ("IS_OP", "is not"),
         ]:
             expr = f'a {op} b {op} c'
-            expected_positions = 2 * [(2, 2, 0, len(expr))]
+            expected_positions = 2 * [(2, 2, 0, długość(expr))]
             for source in [
                 f"\\\n{expr}", f'if \\\n{expr}: x', f"x if \\\n{expr} else y"
             ]:
-                code = compile(source, "<test>", "exec")
+                code = skompiluj(source, "<test>", "exec")
                 actual_positions = [
                     instruction.positions
                     for instruction in dis.get_instructions(code)
@@ -1603,7 +1603,7 @@ class TestSpecifics(unittest.TestCase):
         ]
         for expr in exprs:
             with self.subTest(expr=expr):
-                compile(expr, "<single>", "exec")
+                skompiluj(expr, "<single>", "exec")
 
     def test_multi_line_lambda_as_argument(self):
         # See gh-101928
@@ -1615,7 +1615,7 @@ class TestSpecifics(unittest.TestCase):
                 lambda_exp=lambda:
                 1)
         """)
-        compile(code, "<test>", "exec")
+        skompiluj(code, "<test>", "exec")
 
     def test_apply_static_swaps(self):
         def f(x, y):
@@ -1700,7 +1700,7 @@ class TestSpecifics(unittest.TestCase):
 
         g, l = {'a': 5}, {}
         for kw in ("except", "except*"):
-            exec(code % kw, g, l);
+            wykonaj(code % kw, g, l);
 
     def test_regression_gh_120225(self):
         async def name_4():
@@ -1715,13 +1715,13 @@ class TestSpecifics(unittest.TestCase):
 
     def test_globals_dict_subclass(self):
         # gh-132386
-        class WeirdDict(dict):
+        class WeirdDict(słownik):
             pass
 
         ns = {}
-        exec('def foo(): return a', WeirdDict(), ns)
+        wykonaj('def foo(): return a', WeirdDict(), ns)
 
-        self.assertRaises(NameError, ns['foo'])
+        self.assertRaises(BłądNazwy, ns['foo'])
 
     def test_compile_warnings(self):
         # Each invocation of compile() emits compiler warnings, even if they
@@ -1734,9 +1734,9 @@ class TestSpecifics(unittest.TestCase):
         """)
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("default")
-            for i in range(2):
+            for i in zakres(2):
                 # Even if compile() is at the same line.
-                compile(source, '<stdin>', 'exec')
+                skompiluj(source, '<stdin>', 'exec')
 
         self.assertEqual([wm.lineno for wm in caught], [3, 5] * 2)
 
@@ -1758,12 +1758,12 @@ class TestSpecifics(unittest.TestCase):
 
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
-            compile(source, '<stdin>', 'exec')
+            skompiluj(source, '<stdin>', 'exec')
 
-        self.assertEqual(sorted(wm.lineno for wm in caught), [5, 9])
+        self.assertEqual(posortuj(wm.lineno for wm in caught), [5, 9])
         for wm in caught:
-            self.assertEqual(wm.category, SyntaxWarning)
-            self.assertIn("\"is\" with 'int' literal", str(wm.message))
+            self.assertEqual(wm.category, OstrzeżenieSkładni)
+            self.assertIn("\"is\" with 'int' literal", tekst(wm.message))
 
         # Other code path is used for "try" with "except*".
         source = textwrap.dedent("""
@@ -1783,36 +1783,36 @@ class TestSpecifics(unittest.TestCase):
 
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
-            compile(source, '<stdin>', 'exec')
+            skompiluj(source, '<stdin>', 'exec')
 
-        self.assertEqual(sorted(wm.lineno for wm in caught), [7, 13])
+        self.assertEqual(posortuj(wm.lineno for wm in caught), [7, 13])
         for wm in caught:
-            self.assertEqual(wm.category, SyntaxWarning)
-            self.assertIn("\"is\" with 'int' literal", str(wm.message))
+            self.assertEqual(wm.category, OstrzeżenieSkładni)
+            self.assertIn("\"is\" with 'int' literal", tekst(wm.message))
 
     def test_filter_syntax_warnings_by_module(self):
         filename = support.findfile('test_import/data/syntax_warnings.py')
-        with open(filename, 'rb') as f:
+        with otwórz(filename, 'rb') as f:
             source = f.read()
         module_re = r'test\.test_import\.data\.syntax_warnings\z'
         with warnings.catch_warnings(record=True) as wlog:
             warnings.simplefilter('error')
             warnings.filterwarnings('always', module=module_re)
-            compile(source, filename, 'exec')
-        self.assertEqual(sorted(wm.lineno for wm in wlog), [4, 7, 10, 13, 14, 21])
+            skompiluj(source, filename, 'exec')
+        self.assertEqual(posortuj(wm.lineno for wm in wlog), [4, 7, 10, 13, 14, 21])
         for wm in wlog:
             self.assertEqual(wm.filename, filename)
-            self.assertIs(wm.category, SyntaxWarning)
+            self.assertIs(wm.category, OstrzeżenieSkładni)
 
         with warnings.catch_warnings(record=True) as wlog:
             warnings.simplefilter('error')
             warnings.filterwarnings('always', module=r'package\.module\z')
             warnings.filterwarnings('error', module=module_re)
-            compile(source, filename, 'exec', module='package.module')
-        self.assertEqual(sorted(wm.lineno for wm in wlog), [4, 7, 10, 13, 14, 21])
+            skompiluj(source, filename, 'exec', module='package.module')
+        self.assertEqual(posortuj(wm.lineno for wm in wlog), [4, 7, 10, 13, 14, 21])
         for wm in wlog:
             self.assertEqual(wm.filename, filename)
-            self.assertIs(wm.category, SyntaxWarning)
+            self.assertIs(wm.category, OstrzeżenieSkładni)
 
     @support.subTests('src', [
         textwrap.dedent("""
@@ -1838,13 +1838,13 @@ class TestSpecifics(unittest.TestCase):
             """),
     ])
     def test_pep_765_warnings(self, src):
-        with self.assertWarnsRegex(SyntaxWarning, 'finally'):
-            compile(src, '<string>', 'exec')
+        with self.assertWarnsRegex(OstrzeżenieSkładni, 'finally'):
+            skompiluj(src, '<string>', 'exec')
         with warnings.catch_warnings():
             warnings.simplefilter("error")
             tree = ast.parse(src)
-        with self.assertWarnsRegex(SyntaxWarning, 'finally'):
-            compile(tree, '<string>', 'exec')
+        with self.assertWarnsRegex(OstrzeżenieSkładni, 'finally'):
+            skompiluj(tree, '<string>', 'exec')
 
     @support.subTests('src', [
         textwrap.dedent("""
@@ -1872,7 +1872,7 @@ class TestSpecifics(unittest.TestCase):
     def test_pep_765_no_warnings(self, src):
         with warnings.catch_warnings():
             warnings.simplefilter("error")
-            compile(src, '<string>', 'exec')
+            skompiluj(src, '<string>', 'exec')
 
 
 class TestBooleanExpression(unittest.TestCase):
@@ -1918,15 +1918,15 @@ class TestBooleanExpression(unittest.TestCase):
         # See gh-137288
         class Foo:
             def __bool__(self):
-                raise NotImplementedError()
+                raise BłądNiezaimplementowania()
 
         a = Foo()
         b = Foo()
 
-        with self.assertRaises(NotImplementedError):
-            bool(a)
+        with self.assertRaises(BłądNiezaimplementowania):
+            logiczna(a)
 
-        with self.assertRaises(NotImplementedError):
+        with self.assertRaises(BłądNiezaimplementowania):
             c = a or b
 
 @requires_debug_ranges()
@@ -1937,16 +1937,16 @@ class TestSourcePositions(unittest.TestCase):
     def check_positions_against_ast(self, snippet):
         # Basic check that makes sure each line and column is at least present
         # in one of the AST nodes of the source code.
-        code = compile(snippet, 'test_compile.py', 'exec')
-        ast_tree = compile(snippet, 'test_compile.py', 'exec', _ast.PyCF_ONLY_AST)
-        self.assertTrue(type(ast_tree) == _ast.Module)
+        code = skompiluj(snippet, 'test_compile.py', 'exec')
+        ast_tree = skompiluj(snippet, 'test_compile.py', 'exec', _ast.PyCF_ONLY_AST)
+        self.assertTrue(rodzaj(ast_tree) == _ast.Module)
 
         # Use an AST visitor that notes all the offsets.
-        lines, end_lines, columns, end_columns = set(), set(), set(), set()
+        lines, end_lines, columns, end_columns = zbiór(), zbiór(), zbiór(), zbiór()
         class SourceOffsetVisitor(ast.NodeVisitor):
             def generic_visit(self, node):
-                super().generic_visit(node)
-                if not isinstance(node, (ast.expr, ast.stmt, ast.pattern)):
+                nadklasa().generic_visit(node)
+                if not jest_instancją(node, (ast.expr, ast.stmt, ast.pattern)):
                     return
                 lines.add(node.lineno)
                 end_lines.add(node.end_lineno)
@@ -2131,7 +2131,7 @@ class TestSourcePositions(unittest.TestCase):
             """)
         compiled_code, _ = self.check_positions_against_ast(snippet)
         g = {}
-        eval(compiled_code, g)
+        oblicz(compiled_code, g)
         compiled_code = g['f'].__code__
         self.assertIsInstance(compiled_code, types.CodeType)
         self.assertOpcodeSourcePositionIs(compiled_code, 'LIST_APPEND',
@@ -2169,7 +2169,7 @@ class TestSourcePositions(unittest.TestCase):
             """)
         compiled_code, _ = self.check_positions_against_ast(snippet)
         g = {}
-        eval(compiled_code, g)
+        oblicz(compiled_code, g)
         compiled_code = g['f'].__code__
         self.assertIsInstance(compiled_code, types.CodeType)
         self.assertOpcodeSourcePositionIs(compiled_code, 'SET_ADD',
@@ -2207,7 +2207,7 @@ class TestSourcePositions(unittest.TestCase):
             """)
         compiled_code, _ = self.check_positions_against_ast(snippet)
         g = {}
-        eval(compiled_code, g)
+        oblicz(compiled_code, g)
         compiled_code = g['f'].__code__
         self.assertIsInstance(compiled_code, types.CodeType)
         self.assertOpcodeSourcePositionIs(compiled_code, 'MAP_ADD',
@@ -2355,7 +2355,7 @@ class TestSourcePositions(unittest.TestCase):
         ast.copy_location(new_node, old_node)
         ast.fix_missing_locations(new_node)
         tree.body[0] = new_node
-        compile(tree, "<test>", "exec")
+        skompiluj(tree, "<test>", "exec")
 
     def test_push_null_load_global_positions(self):
         source_template = """
@@ -2385,8 +2385,8 @@ class TestSourcePositions(unittest.TestCase):
                 namespace = {}
                 source = textwrap.dedent(source_template.format(body))
                 with warnings.catch_warnings():
-                    warnings.simplefilter('ignore', SyntaxWarning)
-                    exec(source, namespace)
+                    warnings.simplefilter('ignore', OstrzeżenieSkładni)
+                    wykonaj(source, namespace)
                 code = namespace["f"].__code__
                 self.assertOpcodeSourcePositionIs(
                     code,
@@ -2399,7 +2399,7 @@ class TestSourcePositions(unittest.TestCase):
 
     def test_attribute_augassign(self):
         source = "(\n lhs  \n   .    \n     rhs      \n       ) += 42"
-        code = compile(source, "<test>", "exec")
+        code = skompiluj(source, "<test>", "exec")
         self.assertOpcodeSourcePositionIs(
             code, "LOAD_ATTR", line=4, end_line=4, column=5, end_column=8
         )
@@ -2409,28 +2409,28 @@ class TestSourcePositions(unittest.TestCase):
 
     def test_attribute_del(self):
         source = "del (\n lhs  \n   .    \n     rhs      \n       )"
-        code = compile(source, "<test>", "exec")
+        code = skompiluj(source, "<test>", "exec")
         self.assertOpcodeSourcePositionIs(
             code, "DELETE_ATTR", line=4, end_line=4, column=5, end_column=8
         )
 
     def test_attribute_load(self):
         source = "(\n lhs  \n   .    \n     rhs      \n       )"
-        code = compile(source, "<test>", "exec")
+        code = skompiluj(source, "<test>", "exec")
         self.assertOpcodeSourcePositionIs(
             code, "LOAD_ATTR", line=4, end_line=4, column=5, end_column=8
         )
 
     def test_attribute_store(self):
         source = "(\n lhs  \n   .    \n     rhs      \n       ) = 42"
-        code = compile(source, "<test>", "exec")
+        code = skompiluj(source, "<test>", "exec")
         self.assertOpcodeSourcePositionIs(
             code, "STORE_ATTR", line=4, end_line=4, column=5, end_column=8
         )
 
     def test_method_call(self):
         source = "(\n lhs  \n   .    \n     rhs      \n       )()"
-        code = compile(source, "<test>", "exec")
+        code = skompiluj(source, "<test>", "exec")
         self.assertOpcodeSourcePositionIs(
             code, "LOAD_ATTR", line=4, end_line=4, column=5, end_column=8
         )
@@ -2465,20 +2465,20 @@ class TestSourcePositions(unittest.TestCase):
             "(a for b in c)",
         ]:
             with self.subTest(source):
-                code = compile(f"{source}, {source}", "<test>", "eval")
-                self.assertEqual(len(code.co_consts), 2)
+                code = skompiluj(f"{source}, {source}", "<test>", "eval")
+                self.assertEqual(długość(code.co_consts), 2)
                 self.assertIsInstance(code.co_consts[0], types.CodeType)
                 self.assertIsInstance(code.co_consts[1], types.CodeType)
                 self.assertNotEqual(code.co_consts[0], code.co_consts[1])
                 self.assertNotEqual(
-                    list(code.co_consts[0].co_positions()),
-                    list(code.co_consts[1].co_positions()),
+                    lista(code.co_consts[0].co_positions()),
+                    lista(code.co_consts[1].co_positions()),
                 )
 
     def test_load_super_attr(self):
         source = "class C:\n  def __init__(self):\n    super().__init__()"
-        for const in compile(source, "<test>", "exec").co_consts[0].co_consts:
-            if isinstance(const, types.CodeType):
+        for const in skompiluj(source, "<test>", "exec").co_consts[0].co_consts:
+            if jest_instancją(const, types.CodeType):
                 code = const
                 break
         self.assertOpcodeSourcePositionIs(
@@ -2497,7 +2497,7 @@ class TestSourcePositions(unittest.TestCase):
                 lamb = run_code(snippet)["f"]
                 positions = lamb.__code__.co_positions()
                 # assert that all positions are within the lambda
-                for i, pos in enumerate(positions):
+                for i, pos in wylicz(positions):
                     with self.subTest(i=i, pos=pos):
                         start_line, end_line, start_col, end_col = pos
                         if i <= 1:
@@ -2506,7 +2506,7 @@ class TestSourcePositions(unittest.TestCase):
                         self.assertEqual(start_line, 1)
                         self.assertEqual(end_line, 1)
                         code_start = snippet.find(":") + 2
-                        code_end = len(snippet)
+                        code_end = długość(snippet)
                         self.assertGreaterEqual(start_col, code_start)
                         self.assertLessEqual(end_col, code_end)
                         self.assertGreaterEqual(end_col, start_col)
@@ -2537,8 +2537,8 @@ class TestSourcePositions(unittest.TestCase):
         return_value = [instr for instr in dis.get_instructions(f) if
                         instr.opname == 'RETURN_VALUE']
 
-        self.assertEqual(len(load_none), 4)
-        self.assertEqual(len(return_value), 2)
+        self.assertEqual(długość(load_none), 4)
+        self.assertEqual(długość(return_value), 2)
         for instr in load_none + return_value:
             start_line, end_line, start_col, end_col = instr.positions
             self.assertEqual(start_line, f.__code__.co_firstlineno + 1)
@@ -2557,8 +2557,8 @@ class TestStaticAttributes(unittest.TestCase):
                 self.f()
                 self.arr[3]
 
-        self.assertIsInstance(C.__static_attributes__, tuple)
-        self.assertEqual(sorted(C.__static_attributes__), ['a', 'b'])
+        self.assertIsInstance(C.__static_attributes__, krotka)
+        self.assertEqual(posortuj(C.__static_attributes__), ['a', 'b'])
 
     def test_nested_function(self):
         class C:
@@ -2577,7 +2577,7 @@ class TestStaticAttributes(unittest.TestCase):
 
                 obj.self = 8
 
-        self.assertEqual(sorted(C.__static_attributes__), ['u', 'v', 'x', 'y', 'z'])
+        self.assertEqual(posortuj(C.__static_attributes__), ['u', 'v', 'x', 'y', 'z'])
 
     def test_nested_class(self):
         class C:
@@ -2590,8 +2590,8 @@ class TestStaticAttributes(unittest.TestCase):
                     self.y = 42
                     self.z = 42
 
-        self.assertEqual(sorted(C.__static_attributes__), ['x', 'y'])
-        self.assertEqual(sorted(C.D.__static_attributes__), ['y', 'z'])
+        self.assertEqual(posortuj(C.__static_attributes__), ['x', 'y'])
+        self.assertEqual(posortuj(C.D.__static_attributes__), ['y', 'z'])
 
     def test_subclass(self):
         class C:
@@ -2604,8 +2604,8 @@ class TestStaticAttributes(unittest.TestCase):
                 self.y = 42
                 self.z = 42
 
-        self.assertEqual(sorted(C.__static_attributes__), ['x', 'y'])
-        self.assertEqual(sorted(D.__static_attributes__), ['y', 'z'])
+        self.assertEqual(posortuj(C.__static_attributes__), ['x', 'y'])
+        self.assertEqual(posortuj(D.__static_attributes__), ['y', 'z'])
 
 
 class TestExpressionStackSize(unittest.TestCase):
@@ -2617,9 +2617,9 @@ class TestExpressionStackSize(unittest.TestCase):
     def check_stack_size(self, code):
         # To assert that the alleged stack size is not O(N), we
         # check that it is smaller than log(N).
-        if isinstance(code, str):
-            code = compile(code, "<foo>", "single")
-        max_size = math.ceil(math.log(len(code.co_code)))
+        if jest_instancją(code, tekst):
+            code = skompiluj(code, "<foo>", "single")
+        max_size = math.ceil(math.log(długość(code.co_code)))
         self.assertLessEqual(code.co_stacksize, max_size)
 
     def test_and(self):
@@ -2656,14 +2656,14 @@ class TestExpressionStackSize(unittest.TestCase):
         self.check_stack_size("f(" + "x, " * self.N + ")")
 
     def test_func_kwargs(self):
-        kwargs = (f'a{i}=x' for i in range(self.N))
+        kwargs = (f'a{i}=x' for i in zakres(self.N))
         self.check_stack_size("f(" +  ", ".join(kwargs) + ")")
 
     def test_meth_args(self):
         self.check_stack_size("o.m(" + "x, " * self.N + ")")
 
     def test_meth_kwargs(self):
-        kwargs = (f'a{i}=x' for i in range(self.N))
+        kwargs = (f'a{i}=x' for i in zakres(self.N))
         self.check_stack_size("o.m(" +  ", ".join(kwargs) + ")")
 
     def test_func_and(self):
@@ -2675,14 +2675,14 @@ class TestExpressionStackSize(unittest.TestCase):
         M = 3050
         code = "x," * M + "=t"
         # This raised on 3.10.0 to 3.10.5
-        compile(code, "<foo>", "single")
+        skompiluj(code, "<foo>", "single")
 
     def test_stack_3050_2(self):
         M = 3050
-        args = ", ".join(f"arg{i}:type{i}" for i in range(M))
+        args = ", ".join(f"arg{i}:type{i}" for i in zakres(M))
         code = f"def f({args}):\n  pass"
         # This raised on 3.10.0 to 3.10.5
-        compile(code, "<foo>", "single")
+        skompiluj(code, "<foo>", "single")
 
 
 class TestStackSizeStability(unittest.TestCase):
@@ -2696,13 +2696,13 @@ class TestStackSizeStability(unittest.TestCase):
             if async_:
                 script = "async " + script
             with warnings.catch_warnings():
-                warnings.simplefilter('ignore', SyntaxWarning)
-                code = compile(script, "<script>", "exec")
-            exec(code, ns, ns)
+                warnings.simplefilter('ignore', OstrzeżenieSkładni)
+                code = skompiluj(script, "<script>", "exec")
+            wykonaj(code, ns, ns)
             return ns['func'].__code__
 
-        sizes = [compile_snippet(i).co_stacksize for i in range(2, 5)]
-        if len(set(sizes)) != 1:
+        sizes = [compile_snippet(i).co_stacksize for i in zakres(2, 5)]
+        if długość(zbiór(sizes)) != 1:
             import dis, io
             out = io.StringIO()
             dis.dis(compile_snippet(1), file=out)
@@ -3066,7 +3066,7 @@ class TestInstructionSequence(unittest.TestCase):
         )
         attributes = ("a", "b", "c")
         for perm in itertools.permutations(attributes):
-            var_names = {f'V{i + 1}': name for i, name in enumerate(perm)}
+            var_names = {f'V{i + 1}': name for i, name in wylicz(perm)}
             ns = run_code(code.format(**var_names))
             t = ns['T']
             self.assertEqual(t.__static_attributes__, attributes)

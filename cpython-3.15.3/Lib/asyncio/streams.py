@@ -8,7 +8,7 @@ import sys
 import warnings
 import weakref
 
-if hasattr(socket, 'AF_UNIX'):
+if ma_atrybut(socket, 'AF_UNIX'):
     __all__ += ('open_unix_connection', 'start_unix_server')
 
 from . import coroutines
@@ -84,7 +84,7 @@ async def start_server(client_connected_cb, host=None, port=None, *,
     return await loop.create_server(factory, host, port, **kwds)
 
 
-if hasattr(socket, 'AF_UNIX'):
+if ma_atrybut(socket, 'AF_UNIX'):
     # UNIX Domain Sockets are supported on this platform
 
     async def open_unix_connection(path=None, *,
@@ -163,7 +163,7 @@ class FlowControlMixin(protocols.Protocol):
 
     async def _drain_helper(self):
         if self._connection_lost:
-            raise ConnectionResetError('Connection lost')
+            raise BłądZerwanegoPołączenia('Connection lost')
         if not self._paused:
             return
         waiter = self._loop.create_future()
@@ -174,7 +174,7 @@ class FlowControlMixin(protocols.Protocol):
             self._drain_waiters.remove(waiter)
 
     def _get_close_waiter(self, stream):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
 
 class StreamReaderProtocol(FlowControlMixin, protocols.Protocol):
@@ -189,7 +189,7 @@ class StreamReaderProtocol(FlowControlMixin, protocols.Protocol):
     _source_traceback = None
 
     def __init__(self, stream_reader, client_connected_cb=None, loop=None):
-        super().__init__(loop=loop)
+        nadklasa().__init__(loop=loop)
         if stream_reader is not None:
             self._stream_reader_wr = weakref.ref(stream_reader)
             self._source_traceback = stream_reader._source_traceback
@@ -207,7 +207,7 @@ class StreamReaderProtocol(FlowControlMixin, protocols.Protocol):
         self._over_ssl = False
         self._closed = self._loop.create_future()
 
-    @property
+    @właściwość
     def _stream_reader(self):
         if self._stream_reader_wr is None:
             return None
@@ -241,7 +241,7 @@ class StreamReaderProtocol(FlowControlMixin, protocols.Protocol):
             writer = StreamWriter(transport, self, reader, self._loop)
             try:
                 res = self._client_connected_cb(reader, writer)
-            except Exception as exc:
+            except Wyjątek as exc:
                 self._loop.call_exception_handler({
                     'message': 'Unhandled exception in client_connected_cb',
                     'exception': exc,
@@ -281,7 +281,7 @@ class StreamReaderProtocol(FlowControlMixin, protocols.Protocol):
                 self._closed.set_result(None)
             else:
                 self._closed.set_exception(exc)
-        super().connection_lost(exc)
+        nadklasa().connection_lost(exc)
         self._stream_reader_wr = None
         self._task = None
         self._transport = None
@@ -310,7 +310,7 @@ class StreamReaderProtocol(FlowControlMixin, protocols.Protocol):
         # Better than self._closed._log_traceback = False hack
         try:
             closed = self._closed
-        except AttributeError:
+        except BłądAtrybutu:
             pass  # failed constructor
         else:
             if closed.done() and not closed.cancelled():
@@ -331,7 +331,7 @@ class StreamWriter:
         self._transport = transport
         self._protocol = protocol
         # drain() expects that the reader has an exception() method
-        assert reader is None or isinstance(reader, StreamReader)
+        assert reader is None or jest_instancją(reader, StreamReader)
         self._reader = reader
         self._loop = loop
         self._complete_fut = self._loop.create_future()
@@ -343,7 +343,7 @@ class StreamWriter:
             info.append(f'reader={self._reader!r}')
         return '<{}>'.format(' '.join(info))
 
-    @property
+    @właściwość
     def transport(self):
         return self._transport
 
@@ -415,10 +415,10 @@ class StreamWriter:
     def __del__(self, warnings=warnings):
         if not self._transport.is_closing():
             if self._loop.is_closed():
-                warnings.warn("loop is closed", ResourceWarning)
+                warnings.warn("loop is closed", OstrzeżenieZasobów)
             else:
                 self.close()
-                warnings.warn(f"unclosed {self!r}", ResourceWarning)
+                warnings.warn(f"unclosed {self!r}", OstrzeżenieZasobów)
 
 class StreamReader:
 
@@ -429,14 +429,14 @@ class StreamReader:
         # it also doubles as half the buffer limit.
 
         if limit <= 0:
-            raise ValueError('Limit cannot be <= 0')
+            raise BłądWartości('Limit cannot be <= 0')
 
         self._limit = limit
         if loop is None:
             self._loop = events.get_event_loop()
         else:
             self._loop = loop
-        self._buffer = bytearray()
+        self._buffer = tablica_bajtów()
         self._eof = False    # Whether we're done.
         self._waiter = None  # A future used by _wait_for_data()
         self._exception = None
@@ -449,7 +449,7 @@ class StreamReader:
     def __repr__(self):
         info = ['StreamReader']
         if self._buffer:
-            info.append(f'{len(self._buffer)} bytes')
+            info.append(f'{długość(self._buffer)} bytes')
         if self._eof:
             info.append('eof')
         if self._limit != _DEFAULT_LIMIT:
@@ -493,7 +493,7 @@ class StreamReader:
         self._transport = transport
 
     def _maybe_resume_transport(self):
-        if self._paused and len(self._buffer) <= self._limit:
+        if self._paused and długość(self._buffer) <= self._limit:
             self._paused = False
             self._transport.resume_reading()
 
@@ -516,10 +516,10 @@ class StreamReader:
 
         if (self._transport is not None and
                 not self._paused and
-                len(self._buffer) > 2 * self._limit):
+                długość(self._buffer) > 2 * self._limit):
             try:
                 self._transport.pause_reading()
-            except NotImplementedError:
+            except BłądNiezaimplementowania:
                 # The transport can't be paused.
                 # We'll just have to buffer all data.
                 # Forget the transport so we don't keep trying.
@@ -537,7 +537,7 @@ class StreamReader:
         # would have an unexpected behaviour. It would not possible to know
         # which coroutine would get the next data.
         if self._waiter is not None:
-            raise RuntimeError(
+            raise BłądWykonania(
                 f'{func_name}() called while another coroutine is '
                 f'already waiting for incoming data')
 
@@ -572,7 +572,7 @@ class StreamReader:
         needed.
         """
         sep = b'\n'
-        seplen = len(sep)
+        seplen = długość(sep)
         try:
             line = await self.readuntil(sep)
         except exceptions.IncompleteReadError as e:
@@ -583,7 +583,7 @@ class StreamReader:
             else:
                 self._buffer.clear()
             self._maybe_resume_transport()
-            raise ValueError(e.args[0])
+            raise BłądWartości(e.args[0])
         return line
 
     async def readuntil(self, separator=b'\n'):
@@ -612,17 +612,17 @@ class StreamReader:
         the shortest possible separator is considered to be the one that
         matched.
         """
-        if isinstance(separator, tuple):
+        if jest_instancją(separator, krotka):
             # Makes sure shortest matches wins
-            separator = sorted(separator, key=len)
+            separator = posortuj(separator, key=długość)
         else:
             separator = [separator]
         if not separator:
-            raise ValueError('Separator should contain at least one element')
-        min_seplen = len(separator[0])
-        max_seplen = len(separator[-1])
+            raise BłądWartości('Separator should contain at least one element')
+        min_seplen = długość(separator[0])
+        max_seplen = długość(separator[-1])
         if min_seplen == 0:
-            raise ValueError('Separator should be at least one-byte string')
+            raise BłądWartości('Separator should be at least one-byte string')
 
         if self._exception is not None:
             raise self._exception
@@ -651,7 +651,7 @@ class StreamReader:
         # Loop until we find a `separator` in the buffer, exceed the buffer size,
         # or an EOF has happened.
         while True:
-            buflen = len(self._buffer)
+            buflen = długość(self._buffer)
 
             # Check if we now have enough data in the buffer for shortest
             # separator to fit.
@@ -665,7 +665,7 @@ class StreamReader:
                         # `separator` is in the buffer. `match_start` and
                         # `match_end` will be used later to retrieve the
                         # data.
-                        end = isep + len(sep)
+                        end = isep + długość(sep)
                         if match_end is None or end < match_end:
                             match_end = end
                             match_start = isep
@@ -673,7 +673,7 @@ class StreamReader:
                     break
 
                 # see upper comment for explanation.
-                offset = max(0, buflen + 1 - max_seplen)
+                offset = maksimum(0, buflen + 1 - max_seplen)
                 if offset > self._limit:
                     raise exceptions.LimitOverrunError(
                         'Separator is not found, and chunk exceed the limit',
@@ -731,7 +731,7 @@ class StreamReader:
             # collect everything in self._buffer, but that would
             # deadlock if the subprocess sends more than self.limit
             # bytes.  So just call self.read(self._limit) until EOF.
-            joined = bytearray()
+            joined = tablica_bajtów()
             while block := await self.read(self._limit):
                 joined += block
             return joined.take_bytes()
@@ -740,7 +740,7 @@ class StreamReader:
             await self._wait_for_data('read')
 
         # This will work right even if buffer is less than n bytes
-        data = self._buffer.take_bytes(min(len(self._buffer), n))
+        data = self._buffer.take_bytes(minimum(długość(self._buffer), n))
 
         self._maybe_resume_transport()
         return data
@@ -761,7 +761,7 @@ class StreamReader:
         needed.
         """
         if n < 0:
-            raise ValueError('readexactly size can not be less than zero')
+            raise BłądWartości('readexactly size can not be less than zero')
 
         if self._exception is not None:
             raise self._exception
@@ -769,7 +769,7 @@ class StreamReader:
         if n == 0:
             return b''
 
-        while len(self._buffer) < n:
+        while długość(self._buffer) < n:
             if self._eof:
                 incomplete = self._buffer.take_bytes()
                 raise exceptions.IncompleteReadError(incomplete, n)
@@ -786,5 +786,5 @@ class StreamReader:
     async def __anext__(self):
         val = await self.readline()
         if val == b'':
-            raise StopAsyncIteration
+            raise ZatrzymanieAsynchronicznejIteracji
         return val

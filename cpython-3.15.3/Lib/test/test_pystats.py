@@ -4,7 +4,7 @@ import unittest
 from test.support import script_helper
 
 # This function is available for the --enable-pystats config.
-HAVE_PYSTATS = hasattr(sys, '_stats_on')
+HAVE_PYSTATS = ma_atrybut(sys, '_stats_on')
 
 TEST_TEMPLATE = """
     import sys

@@ -9,7 +9,7 @@ import unittest
 from test import support
 
 
-@unittest.skipUnless(hasattr(os, 'kill'), "Test requires os.kill")
+@unittest.skipUnless(ma_atrybut(os, 'kill'), "Test requires os.kill")
 @unittest.skipIf(sys.platform =="win32", "Test cannot run on Windows")
 class TestBreak(unittest.TestCase):
     int_handler = None
@@ -36,7 +36,7 @@ class TestBreak(unittest.TestCase):
         elif repeats is None:
             repeats = self.default_repeats
 
-        for repeat in range(repeats):
+        for repeat in zakres(repeats):
             with self.subTest(repeat=repeat):
                 # We don't run `setUp` for the very first repeat
                 # and we don't run `tearDown` for the very last one,
@@ -57,7 +57,7 @@ class TestBreak(unittest.TestCase):
         try:
             pid = os.getpid()
             os.kill(pid, signal.SIGINT)
-        except KeyboardInterrupt:
+        except PrzerwanieKlawiatury:
             self.fail("KeyboardInterrupt not handled")
 
         self.assertTrue(unittest.signals._interrupt_handler.called)
@@ -91,7 +91,7 @@ class TestBreak(unittest.TestCase):
 
             try:
                 test(result)
-            except KeyboardInterrupt:
+            except PrzerwanieKlawiatury:
                 self.fail("KeyboardInterrupt not handled")
             self.assertTrue(result.breakCaught)
         self.withRepeats(test_function)
@@ -115,7 +115,7 @@ class TestBreak(unittest.TestCase):
             unittest.installHandler()
             unittest.registerResult(result)
 
-            with self.assertRaises(KeyboardInterrupt):
+            with self.assertRaises(PrzerwanieKlawiatury):
                 test(result)
             self.assertTrue(result.breakCaught)
         self.withRepeats(test_function)
@@ -137,7 +137,7 @@ class TestBreak(unittest.TestCase):
 
             try:
                 os.kill(os.getpid(), signal.SIGINT)
-            except KeyboardInterrupt:
+            except PrzerwanieKlawiatury:
                 self.fail("KeyboardInterrupt not handled")
 
             self.assertTrue(result.shouldStop)
@@ -165,7 +165,7 @@ class TestBreak(unittest.TestCase):
 
             try:
                 os.kill(os.getpid(), signal.SIGINT)
-            except KeyboardInterrupt:
+            except PrzerwanieKlawiatury:
                 pass
             else:
                 self.fail("replaced but delegated handler doesn't raise interrupt")
@@ -205,19 +205,19 @@ class TestBreak(unittest.TestCase):
         try:
             pid = os.getpid()
             os.kill(pid, signal.SIGINT)
-        except KeyboardInterrupt:
+        except PrzerwanieKlawiatury:
             pass
 
         self.assertFalse(result.shouldStop)
 
     def testMainInstallsHandler(self):
-        failfast = object()
-        test = object()
-        verbosity = object()
-        result = object()
+        failfast = obiekt()
+        test = obiekt()
+        verbosity = obiekt()
+        result = obiekt()
         default_handler = signal.getsignal(signal.SIGINT)
 
-        class FakeRunner(object):
+        class FakeRunner(obiekt):
             initArgs = []
             runArgs = []
             def __init__(self, *args, **kwargs):
@@ -289,17 +289,17 @@ class TestBreak(unittest.TestCase):
         test()
         self.assertNotEqual(signal.getsignal(signal.SIGINT), default_handler)
 
-@unittest.skipUnless(hasattr(os, 'kill'), "Test requires os.kill")
+@unittest.skipUnless(ma_atrybut(os, 'kill'), "Test requires os.kill")
 @unittest.skipIf(sys.platform =="win32", "Test cannot run on Windows")
 class TestBreakDefaultIntHandler(TestBreak):
     int_handler = signal.default_int_handler
 
-@unittest.skipUnless(hasattr(os, 'kill'), "Test requires os.kill")
+@unittest.skipUnless(ma_atrybut(os, 'kill'), "Test requires os.kill")
 @unittest.skipIf(sys.platform =="win32", "Test cannot run on Windows")
 class TestBreakSignalIgnored(TestBreak):
     int_handler = signal.SIG_IGN
 
-@unittest.skipUnless(hasattr(os, 'kill'), "Test requires os.kill")
+@unittest.skipUnless(ma_atrybut(os, 'kill'), "Test requires os.kill")
 @unittest.skipIf(sys.platform =="win32", "Test cannot run on Windows")
 class TestBreakSignalDefault(TestBreak):
     int_handler = signal.SIG_DFL

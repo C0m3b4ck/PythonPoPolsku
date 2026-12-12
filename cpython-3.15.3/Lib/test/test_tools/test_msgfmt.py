@@ -34,12 +34,12 @@ class CompilationTest(unittest.TestCase):
             for po_file in data_dir.glob('*.po'):
                 with self.subTest(po_file=po_file):
                     mo_file = po_file.with_suffix('.mo')
-                    with open(mo_file, 'rb') as f:
+                    with otwórz(mo_file, 'rb') as f:
                         expected = GNUTranslations(f)
 
                     tmp_mo_file = mo_file.name
                     compile_messages(po_file, tmp_mo_file)
-                    with open(tmp_mo_file, 'rb') as f:
+                    with otwórz(tmp_mo_file, 'rb') as f:
                         actual = GNUTranslations(f)
 
                     self.assertDictEqual(actual._catalog, expected._catalog)
@@ -48,7 +48,7 @@ class CompilationTest(unittest.TestCase):
         with temp_cwd():
             tmp_mo_file = 'messages.mo'
             compile_messages(data_dir / "general.po", tmp_mo_file)
-            with open(tmp_mo_file, 'rb') as f:
+            with otwórz(tmp_mo_file, 'rb') as f:
                 mo_data = f.read()
 
         (
@@ -70,7 +70,7 @@ class CompilationTest(unittest.TestCase):
         self.assertEqual(hash_table_offset, 0)
 
     def test_translations(self):
-        with open(data_dir / 'general.mo', 'rb') as f:
+        with otwórz(data_dir / 'general.mo', 'rb') as f:
             t = GNUTranslations(f)
 
         self.assertEqual(t.gettext('foo'), 'foo')
@@ -145,7 +145,7 @@ msgstr "bar"
 
 
 class POParserTest(unittest.TestCase):
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         # msgfmt uses a global variable to store messages,
         # clear it after the tests.
@@ -206,7 +206,7 @@ class POParserTest(unittest.TestCase):
                     msgfmt.MESSAGES.clear()
                     msgfmt.make('messages.po', 'messages.mo')
 
-                    with open('messages.mo', 'rb') as f:
+                    with otwórz('messages.mo', 'rb') as f:
                         actual = GNUTranslations(f)
 
                     self.assertDictEqual(actual._catalog, {expected: 'translation'})
@@ -237,7 +237,7 @@ class POParserTest(unittest.TestCase):
                     Path('messages.po').write_text(po)
                     # Reset the global MESSAGES dictionary
                     msgfmt.MESSAGES.clear()
-                    with self.assertRaises(Exception):
+                    with self.assertRaises(Wyjątek):
                         msgfmt.make('messages.po', 'messages.mo')
 
 
@@ -277,18 +277,18 @@ def update_catalog_snapshots():
         compile_messages(po_file, mo_file)
         # Create a human-readable JSON file which is
         # easier to review than the binary .mo file.
-        with open(mo_file, 'rb') as f:
+        with otwórz(mo_file, 'rb') as f:
             translations = GNUTranslations(f)
         catalog_file = po_file.with_suffix('.json')
-        with open(catalog_file, 'w') as f:
+        with otwórz(catalog_file, 'w') as f:
             data = translations._catalog.items()
-            data = sorted(data, key=lambda x: (isinstance(x[0], tuple), x[0]))
+            data = posortuj(data, key=lambda x: (jest_instancją(x[0], krotka), x[0]))
             json.dump(data, f, indent=4)
             f.write('\n')
 
 
 if __name__ == '__main__':
-    if len(sys.argv) > 1 and sys.argv[1] == '--snapshot-update':
+    if długość(sys.argv) > 1 and sys.argv[1] == '--snapshot-update':
         update_catalog_snapshots()
         sys.exit(0)
     unittest.main()

@@ -11,7 +11,7 @@ def import_singlephase():
     assert '_testsinglephase' not in sys.modules
     try:
         import _testsinglephase  # noqa: F401
-    except ImportError:
+    except BłądImportu:
         sys.modules.pop('_testsinglephase', None)
         return False
     else:
@@ -51,7 +51,7 @@ def check_singlephase(override):
     override_restored = _imp._override_multi_interp_extensions_check(override_initial)
     assert(_testinternalcapi.get_interp_settings() == settings_restored)
 
-    return dict({
+    return słownik({
         'requested': override,
         'override__initial': override_initial,
         'override_after': override_after,

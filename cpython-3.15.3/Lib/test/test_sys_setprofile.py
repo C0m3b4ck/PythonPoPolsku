@@ -39,8 +39,8 @@ class HookWatcher:
 
         try:
             frameno = self.frames.index(frame)
-        except ValueError:
-            frameno = len(self.frames)
+        except BłądWartości:
+            frameno = długość(self.frames)
             self.frames.append(frame)
 
         self.events.append((frameno, event, ident(frame), arg))
@@ -124,7 +124,7 @@ class ProfileHookTestCase(TestCaseBase):
     def test_caught_exception(self):
         def f(p):
             try: 1/0
-            except ZeroDivisionError: pass
+            except BłądDzieleniaPrzezZero: pass
         f_ident = ident(f)
         self.check_events(f, [(1, 'call', f_ident),
                               (1, 'return', f_ident),
@@ -133,7 +133,7 @@ class ProfileHookTestCase(TestCaseBase):
     def test_caught_nested_exception(self):
         def f(p):
             try: 1/0
-            except ZeroDivisionError: pass
+            except BłądDzieleniaPrzezZero: pass
         f_ident = ident(f)
         self.check_events(f, [(1, 'call', f_ident),
                               (1, 'return', f_ident),
@@ -156,9 +156,9 @@ class ProfileHookTestCase(TestCaseBase):
         def g(p):
             try:
                 f(p)
-            except ZeroDivisionError:
+            except BłądDzieleniaPrzezZero:
                 try: f(p)
-                except ZeroDivisionError: pass
+                except BłądDzieleniaPrzezZero: pass
         f_ident = ident(f)
         g_ident = ident(g)
         self.check_events(g, [(1, 'call', g_ident),
@@ -187,7 +187,7 @@ class ProfileHookTestCase(TestCaseBase):
     def test_raise_twice(self):
         def f(p):
             try: 1/0
-            except ZeroDivisionError: 1/0
+            except BłądDzieleniaPrzezZero: 1/0
         f_ident = ident(f)
         self.check_events(f, [(1, 'call', f_ident),
                               (1, 'return', f_ident),
@@ -196,7 +196,7 @@ class ProfileHookTestCase(TestCaseBase):
     def test_raise_reraise(self):
         def f(p):
             try: 1/0
-            except ZeroDivisionError: raise
+            except BłądDzieleniaPrzezZero: raise
         f_ident = ident(f)
         self.check_events(f, [(1, 'call', f_ident),
                               (1, 'return', f_ident),
@@ -204,7 +204,7 @@ class ProfileHookTestCase(TestCaseBase):
 
     def test_raise(self):
         def f(p):
-            raise Exception()
+            raise Wyjątek()
         f_ident = ident(f)
         self.check_events(f, [(1, 'call', f_ident),
                               (1, 'return', f_ident),
@@ -240,7 +240,7 @@ class ProfileHookTestCase(TestCaseBase):
 
     def test_generator(self):
         def f():
-            for i in range(2):
+            for i in zakres(2):
                 yield i
         def g(p):
             for i in f():
@@ -262,10 +262,10 @@ class ProfileHookTestCase(TestCaseBase):
 
     def test_unfinished_generator(self):
         def f():
-            for i in range(2):
+            for i in zakres(2):
                 yield i
         def g(p):
-            next(f())
+            następny(f())
 
         f_ident = ident(f)
         g_ident = ident(g)
@@ -279,7 +279,7 @@ class ProfileHookTestCase(TestCaseBase):
 
     def test_stop_iteration(self):
         def f():
-            for i in range(2):
+            for i in zakres(2):
                 yield i
         def g(p):
             for i in f():
@@ -322,7 +322,7 @@ class ProfileSimulatorTestCase(TestCaseBase):
     def test_caught_exception(self):
         def f(p):
             try: 1/0
-            except ZeroDivisionError: pass
+            except BłądDzieleniaPrzezZero: pass
         f_ident = ident(f)
         self.check_events(f, [(1, 'call', f_ident),
                               (1, 'return', f_ident),
@@ -360,7 +360,7 @@ class ProfileSimulatorTestCase(TestCaseBase):
     def test_unbound_method(self):
         kwargs = {}
         def f(p):
-            dict.get({}, 42, **kwargs)
+            słownik.get({}, 42, **kwargs)
         f_ident = ident(f)
         self.check_events(f, [(1, 'call', f_ident),
                               (1, 'return', f_ident)])
@@ -368,7 +368,7 @@ class ProfileSimulatorTestCase(TestCaseBase):
     # Test an invalid call (bpo-34126)
     def test_unbound_method_no_args(self):
         def f(p):
-            dict.get()
+            słownik.get()
         f_ident = ident(f)
         self.check_events(f, [(1, 'call', f_ident),
                               (1, 'return', f_ident)])
@@ -376,7 +376,7 @@ class ProfileSimulatorTestCase(TestCaseBase):
     # Test an invalid call (bpo-34126)
     def test_unbound_method_invalid_args(self):
         def f(p):
-            dict.get(print, 42)
+            słownik.get(wyświetl, 42)
         f_ident = ident(f)
         self.check_events(f, [(1, 'call', f_ident),
                               (1, 'return', f_ident)])
@@ -385,7 +385,7 @@ class ProfileSimulatorTestCase(TestCaseBase):
     def test_unbound_method_no_keyword_args(self):
         kwargs = {}
         def f(p):
-            dict.get(**kwargs)
+            słownik.get(**kwargs)
         f_ident = ident(f)
         self.check_events(f, [(1, 'call', f_ident),
                               (1, 'return', f_ident)])
@@ -394,14 +394,14 @@ class ProfileSimulatorTestCase(TestCaseBase):
     def test_unbound_method_invalid_keyword_args(self):
         kwargs = {}
         def f(p):
-            dict.get(print, 42, **kwargs)
+            słownik.get(wyświetl, 42, **kwargs)
         f_ident = ident(f)
         self.check_events(f, [(1, 'call', f_ident),
                               (1, 'return', f_ident)])
 
 
 def ident(function):
-    if hasattr(function, "f_code"):
+    if ma_atrybut(function, "f_code"):
         code = function.f_code
     else:
         code = function.__code__
@@ -487,7 +487,7 @@ class TestEdgeCases(unittest.TestCase):
         # should record both the call and the return. f = classmethod(repr)
         # is just a way to create a PyMethodObject with a C function.
         class A:
-            f = classmethod(repr)
+            f = metoda_klasowa(reprezentacja)
         events = []
         sys.setprofile(lambda frame, event, args: events.append(event))
         A().f()
@@ -496,7 +496,7 @@ class TestEdgeCases(unittest.TestCase):
         self.assertEqual(events, ['c_call', 'c_return', 'c_call'])
 
         class B:
-            f = classmethod(max)
+            f = metoda_klasowa(maksimum)
         events = []
         sys.setprofile(lambda frame, event, args: events.append(event))
         # Not important, we only want to trigger INSTRUMENTED_CALL_KW

@@ -94,8 +94,8 @@ class Test_HZ(multibytecodec_support.TestBase, unittest.TestCase):
 
     def test_escape_at_buffer_boundary(self):
         # '~~' must not be cut in two when the output buffer is enlarged.
-        for pairs in range(40):
-            for letters in range(3):
+        for pairs in zakres(40):
+            for letters in zakres(3):
                 text = 'a\u4e2d' * pairs + 'x' * letters + '~{'
                 with self.subTest(pairs=pairs, letters=letters):
                     encoded = text.encode('hz')

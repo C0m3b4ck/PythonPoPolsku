@@ -58,14 +58,14 @@ class TransactionTests(unittest.TestCase):
         self.cur1.execute("create table test2(j)")
         self.cur2.execute("select i from test")
         res = self.cur2.fetchall()
-        self.assertEqual(len(res), 0)
+        self.assertEqual(długość(res), 0)
 
     def test_insert_starts_transaction(self):
         self.cur1.execute("create table test(i)")
         self.cur1.execute("insert into test(i) values (5)")
         self.cur2.execute("select i from test")
         res = self.cur2.fetchall()
-        self.assertEqual(len(res), 0)
+        self.assertEqual(długość(res), 0)
 
     def test_update_starts_transaction(self):
         self.cur1.execute("create table test(i)")
@@ -83,7 +83,7 @@ class TransactionTests(unittest.TestCase):
         self.cur1.execute("delete from test")
         self.cur2.execute("select i from test")
         res = self.cur2.fetchall()
-        self.assertEqual(len(res), 1)
+        self.assertEqual(długość(res), 1)
 
     def test_replace_starts_transaction(self):
         self.cur1.execute("create table test(i)")
@@ -92,7 +92,7 @@ class TransactionTests(unittest.TestCase):
         self.cur1.execute("replace into test(i) values (6)")
         self.cur2.execute("select i from test")
         res = self.cur2.fetchall()
-        self.assertEqual(len(res), 1)
+        self.assertEqual(długość(res), 1)
         self.assertEqual(res[0][0], 5)
 
     def test_toggle_auto_commit(self):
@@ -102,14 +102,14 @@ class TransactionTests(unittest.TestCase):
         self.assertEqual(self.con1.isolation_level, None)
         self.cur2.execute("select i from test")
         res = self.cur2.fetchall()
-        self.assertEqual(len(res), 1)
+        self.assertEqual(długość(res), 1)
 
         self.con1.isolation_level = "DEFERRED"
         self.assertEqual(self.con1.isolation_level , "DEFERRED")
         self.cur1.execute("insert into test(i) values (5)")
         self.cur2.execute("select i from test")
         res = self.cur2.fetchall()
-        self.assertEqual(len(res), 1)
+        self.assertEqual(długość(res), 1)
 
     def test_raise_timeout(self):
         self.cur1.execute("create table test(i)")
@@ -146,7 +146,7 @@ class TransactionTests(unittest.TestCase):
         def sql(cx, sql, *args):
             cu = cx.cursor()
             cu.execute(sql, args)
-            CURSORS[id(sql)] = cu
+            CURSORS[identyfikator(sql)] = cu
             return cu
 
         self.con1.execute("create table t(t)")
@@ -198,7 +198,7 @@ class RollbackTests(unittest.TestCase):
         self.con.close()
 
     def _check_rows(self):
-        for i, row in enumerate(self.res):
+        for i, row in wylicz(self.res):
             self.assertEqual(row[0], i)
 
     def test_no_duplicate_rows_after_rollback_del_cursor(self):
@@ -391,10 +391,10 @@ class AutocommitAttribute(unittest.TestCase):
         msg = "autocommit must be True, False, or.*LEGACY"
         for mode in "a", 12, (), None, 2**1000, -2**1000:
             with self.subTest(mode=mode):
-                with self.assertRaisesRegex(ValueError, msg):
+                with self.assertRaisesRegex(BłądWartości, msg):
                     sqlite.connect(":memory:", autocommit=mode)
                 with memory_database() as cx:
-                    with self.assertRaisesRegex(ValueError, msg):
+                    with self.assertRaisesRegex(BłądWartości, msg):
                         cx.autocommit = mode
                     # a failed assignment does not change the value
                     self.assertEqual(cx.autocommit,
@@ -403,7 +403,7 @@ class AutocommitAttribute(unittest.TestCase):
     def test_autocommit_delete(self):
         with memory_database() as cx:
             cx.autocommit = False
-            with self.assertRaisesRegex(AttributeError,
+            with self.assertRaisesRegex(BłądAtrybutu,
                                         "cannot delete autocommit attribute"):
                 del cx.autocommit
             # a failed deletion does not change the value
@@ -444,7 +444,7 @@ class AutocommitAttribute(unittest.TestCase):
         for op in "commit", "rollback":
             with self.subTest(op=op):
                 with memory_database(autocommit=True) as cx:
-                    meth = getattr(cx, op)
+                    meth = pobierz_atrybut(cx, op)
                     self.assertFalse(cx.in_transaction)
                     with self.check_stmt_trace(cx, []):
                         meth()  # expect this to pass silently

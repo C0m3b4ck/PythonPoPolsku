@@ -15,7 +15,7 @@ import _strptime
 
 libc_ver = platform.libc_ver()
 if libc_ver[0] == 'glibc':
-    glibc_ver = tuple(map(int, libc_ver[1].split('.')))
+    glibc_ver = krotka(przekształć(liczba_całkowita, libc_ver[1].split('.')))
 else:
     glibc_ver = None
 
@@ -176,7 +176,7 @@ class TimeRETests(unittest.TestCase):
         # Make sure when tuple or something has no values no regex is generated.
         # Fixes bug #661354
         test_locale = _strptime.LocaleTime()
-        test_locale.timezone = (frozenset(), frozenset())
+        test_locale.timezone = (zbiór_stały(), zbiór_stały())
         self.assertEqual(_strptime.TimeRE(test_locale).pattern("%Z"), '',
                          "with timezone == ('',''), TimeRE().pattern('%Z') != ''")
 
@@ -191,9 +191,9 @@ class TimeRETests(unittest.TestCase):
         # escaped properly.
         # Discovered by bug #1039270 .
         locale_time = _strptime.LocaleTime()
-        locale_time.timezone = (frozenset(("utc", "gmt",
+        locale_time.timezone = (zbiór_stały(("utc", "gmt",
                                             "Tokyo (standard time)")),
-                                frozenset("Tokyo (daylight time)"))
+                                zbiór_stały("Tokyo (daylight time)"))
         time_re = _strptime.TimeRE(locale_time)
         self.assertTrue(time_re.compile("%Z").match("Tokyo (standard time)"),
                         "locale data that contains regex metacharacters is not"
@@ -217,18 +217,18 @@ class StrptimeTests(unittest.TestCase):
 
     def test_ValueError(self):
         # Make sure ValueError is raised when match fails or format is bad
-        self.assertRaises(ValueError, _strptime._strptime_time, data_string="%d",
+        self.assertRaises(BłądWartości, _strptime._strptime_time, data_string="%d",
                           format="%A")
         for bad_format in ("%", "% ", "%\n"):
             with (self.subTest(format=bad_format),
-                  self.assertRaisesRegex(ValueError, "stray % in format ")):
+                  self.assertRaisesRegex(BłądWartości, "stray % in format ")):
                 _strptime._strptime_time("2005", bad_format)
         for bad_format in ("%i", "%Oi", "%O", "%O ", "%Ee", "%E", "%E ",
                            "%.", "%+", "%~", "%\\",
                            "%O.", "%O+", "%O_", "%O~", "%O\\"):
             directive = bad_format[1:].rstrip()
             with (self.subTest(format=bad_format),
-                  self.assertRaisesRegex(ValueError,
+                  self.assertRaisesRegex(BłądWartości,
                     f"'{re.escape(directive)}' is a bad directive in format ")):
                 _strptime._strptime_time("2005", bad_format)
 
@@ -279,22 +279,22 @@ class StrptimeTests(unittest.TestCase):
 
         for (data_string, format, message) in subtests:
             with self.subTest(data_string=data_string, format=format):
-                with self.assertRaisesRegex(ValueError, message):
+                with self.assertRaisesRegex(BłądWartości, message):
                     _strptime._strptime(data_string, format)
 
     def test_strptime_exception_context(self):
         # check that this doesn't chain exceptions needlessly (see #17572)
-        with self.assertRaises(ValueError) as e:
+        with self.assertRaises(BłądWartości) as e:
             _strptime._strptime_time('', '%!')
         self.assertTrue(e.exception.__suppress_context__)
         # additional check for stray % branch
-        with self.assertRaises(ValueError) as e:
+        with self.assertRaises(BłądWartości) as e:
             _strptime._strptime_time('%', '%')
         self.assertTrue(e.exception.__suppress_context__)
 
     def test_unconverteddata(self):
         # Check ValueError is raised when there is unconverted data
-        self.assertRaises(ValueError, _strptime._strptime_time, "10 12", "%m")
+        self.assertRaises(BłądWartości, _strptime._strptime_time, "10 12", "%m")
 
     def roundtrip(self, fmt, position, time_tuple=None):
         """Helper fxn in testing."""
@@ -307,7 +307,7 @@ class StrptimeTests(unittest.TestCase):
                          (fmt, strf_output, strp_output[position],
                           time_tuple[position]))
         if support.verbose >= 3:
-            print("testing of %r format: %r -> %r" %
+            wyświetl("testing of %r format: %r -> %r" %
                   (fmt, strf_output, strp_output[position]))
 
     def test_year(self):
@@ -332,7 +332,7 @@ class StrptimeTests(unittest.TestCase):
         # Test for month directives
         self.roundtrip('%B', 1)
         self.roundtrip('%b', 1)
-        for m in range(1, 13):
+        for m in zakres(1, 13):
             self.roundtrip('%B', 1, (1900, m, 1, 0, 0, 0, 0, 1, 0))
             self.roundtrip('%b', 1, (1900, m, 1, 0, 0, 0, 0, 1, 0))
 
@@ -371,7 +371,7 @@ class StrptimeTests(unittest.TestCase):
         # Test microseconds
         import datetime
         d = datetime.datetime(2012, 12, 20, 12, 34, 56, 78987)
-        tup, frac, _ = _strptime._strptime(str(d), format="%Y-%m-%d %H:%M:%S.%f")
+        tup, frac, _ = _strptime._strptime(tekst(d), format="%Y-%m-%d %H:%M:%S.%f")
         self.assertEqual(frac, d.microsecond)
 
     def test_weekday(self):
@@ -433,22 +433,22 @@ class StrptimeTests(unittest.TestCase):
         for directive in ("%z", "%:z"):
             for timestr in error_cases_any_z:
                 with self.subTest(timestr=timestr, directive=directive):
-                    with self.assertRaises(ValueError):
+                    with self.assertRaises(BłądWartości):
                         _strptime._strptime(timestr, directive)
 
         required_colons_cases = ["-013030", "+0130", "-01:3030.123456"]
         for timestr in required_colons_cases:
             with self.subTest(timestr=timestr):
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     _strptime._strptime(timestr, "%:z")
 
-        with self.assertRaises(ValueError) as err:
+        with self.assertRaises(BłądWartości) as err:
             _strptime._strptime("-01:3030", "%z")
-        self.assertEqual("Inconsistent use of : in -01:3030", str(err.exception))
-        with self.assertRaises(ValueError) as err:
+        self.assertEqual("Inconsistent use of : in -01:3030", tekst(err.exception))
+        with self.assertRaises(BłądWartości) as err:
             _strptime._strptime("-01:3030", "%:z")
         self.assertEqual("Missing colon in %:z before '30', got '-01:3030'",
-                         str(err.exception))
+                         tekst(err.exception))
 
     @skip_if_buggy_ucrt_strfptime
     def test_timezone(self):
@@ -474,7 +474,7 @@ class StrptimeTests(unittest.TestCase):
                              "time.daylight but timezone value not set to -1")
 
     @unittest.skipUnless(
-        hasattr(time, "tzset"), "time module has no attribute tzset"
+        ma_atrybut(time, "tzset"), "time module has no attribute tzset"
         )
     def test_bad_timezone(self):
         # Explicitly test possibility of bad timezone;
@@ -514,19 +514,19 @@ class StrptimeTests(unittest.TestCase):
         if glibc_ver and glibc_ver < (2, 31) and loc == 'br_FR':
             self.skipTest('%c in locale br_FR does not include time')
         now = time.time()
-        self.roundtrip('%c', slice(0, 6), time.localtime(now))
+        self.roundtrip('%c', wycinek(0, 6), time.localtime(now))
         # 1 hour 20 minutes 30 seconds ago
-        self.roundtrip('%c', slice(0, 6), time.localtime(now - 4830))
+        self.roundtrip('%c', wycinek(0, 6), time.localtime(now - 4830))
         # 12 hours ago
-        self.roundtrip('%c', slice(0, 6), time.localtime(now - 12*3600))
+        self.roundtrip('%c', wycinek(0, 6), time.localtime(now - 12*3600))
         # different days of the week
-        for i in range(1, 7):
-            self.roundtrip('%c', slice(0, 6), time.localtime(now - i*24*3600))
+        for i in zakres(1, 7):
+            self.roundtrip('%c', wycinek(0, 6), time.localtime(now - i*24*3600))
         # different months
-        for i in range(1, 12):
-            self.roundtrip('%c', slice(0, 6), time.localtime(now - i*30*24*3600))
+        for i in zakres(1, 12):
+            self.roundtrip('%c', wycinek(0, 6), time.localtime(now - i*30*24*3600))
         # different year
-        self.roundtrip('%c', slice(0, 6), time.localtime(now - 366*24*3600))
+        self.roundtrip('%c', wycinek(0, 6), time.localtime(now - 366*24*3600))
 
     # NB: Dates before 1969 do not roundtrip on some locales:
     # az_IR, bo_CN, bo_IN, dz_BT, eu_ES, eu_FR, fa_IR, or_IN.
@@ -541,8 +541,8 @@ class StrptimeTests(unittest.TestCase):
         if sys.platform.startswith('sunos'):
             if loc in ('ar_AE',):
                 self.skipTest(f'locale {loc!r} may not work on this platform')
-        self.roundtrip('%c', slice(0, 6), (1900, 1, 1, 0, 0, 0, 0, 1, 0))
-        self.roundtrip('%c', slice(0, 6), (1800, 1, 1, 0, 0, 0, 0, 1, 0))
+        self.roundtrip('%c', wycinek(0, 6), (1900, 1, 1, 0, 0, 0, 0, 1, 0))
+        self.roundtrip('%c', wycinek(0, 6), (1800, 1, 1, 0, 0, 0, 0, 1, 0))
 
     # NB: Does not roundtrip because use non-Gregorian calendar:
     # lo_LA, thai, th_TH. On Windows: ar_IN, ar_SA, fa_IR, ps_AF.
@@ -552,15 +552,15 @@ class StrptimeTests(unittest.TestCase):
     def test_date_locale(self):
         # Test %x directive
         now = time.time()
-        self.roundtrip('%x', slice(0, 3), time.localtime(now))
+        self.roundtrip('%x', wycinek(0, 3), time.localtime(now))
         # different days of the week
-        for i in range(1, 7):
-            self.roundtrip('%x', slice(0, 3), time.localtime(now - i*24*3600))
+        for i in zakres(1, 7):
+            self.roundtrip('%x', wycinek(0, 3), time.localtime(now - i*24*3600))
         # different months
-        for i in range(1, 12):
-            self.roundtrip('%x', slice(0, 3), time.localtime(now - i*30*24*3600))
+        for i in zakres(1, 12):
+            self.roundtrip('%x', wycinek(0, 3), time.localtime(now - i*30*24*3600))
         # different year
-        self.roundtrip('%x', slice(0, 3), time.localtime(now - 366*24*3600))
+        self.roundtrip('%x', wycinek(0, 3), time.localtime(now - 366*24*3600))
 
     # NB: Dates before 1969 do not roundtrip on many locales, including C.
     @unittest.skipIf(support.linked_to_musl(), "musl libc issue, bpo-46390")
@@ -572,8 +572,8 @@ class StrptimeTests(unittest.TestCase):
         if sys.platform.startswith(('sunos', 'aix')):
             if loc in ('en_US', 'de_DE', 'ar_AE'):
                 self.skipTest(f'locale {loc!r} may not work on this platform')
-        self.roundtrip('%x', slice(0, 3), (1900, 1, 1, 0, 0, 0, 0, 1, 0))
-        self.roundtrip('%x', slice(0, 3), (1800, 1, 1, 0, 0, 0, 0, 1, 0))
+        self.roundtrip('%x', wycinek(0, 3), (1900, 1, 1, 0, 0, 0, 0, 1, 0))
+        self.roundtrip('%x', wycinek(0, 3), (1800, 1, 1, 0, 0, 0, 0, 1, 0))
 
     # NB: Does not roundtrip in some locales due to the ambiguity of
     # the time representation (bugs in locales?):
@@ -589,13 +589,13 @@ class StrptimeTests(unittest.TestCase):
     def test_time_locale(self):
         # Test %X directive
         loc = locale.getlocale(locale.LC_TIME)[0]
-        pos = slice(3, 6)
+        pos = wycinek(3, 6)
         if glibc_ver and glibc_ver < (2, 29) and loc in {
                 'aa_ET', 'am_ET', 'byn_ER', 'gez_ET', 'om_ET',
                 'sid_ET', 'so_SO', 'ti_ET', 'tig_ER', 'wal_ET'}:
             # Hours are in 12-hour notation without AM/PM indication.
             # Ignore hours.
-            pos = slice(4, 6)
+            pos = wycinek(4, 6)
         now = time.time()
         self.roundtrip('%X', pos, time.localtime(now))
         # 1 hour 20 minutes 30 seconds ago
@@ -639,9 +639,9 @@ class StrptimeTests(unittest.TestCase):
         self.assertTrue(_strptime._strptime_time(need_escaping, need_escaping))
 
     def test_feb29_on_leap_year_without_year(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             time.strptime("Feb 29", "%b %d")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             time.strptime("Mar 1", "%b %d")
 
     def test_strptime_F_format(self):
@@ -698,7 +698,7 @@ class JulianTests(unittest.TestCase):
 
     def test_all_julian_days(self):
         eq = self.assertEqual
-        for i in range(1, 367):
+        for i in zakres(1, 367):
             # use 2004, since it is a leap year, we have 366 days
             eq(_strptime._strptime_time('%d 2004' % i, '%j %Y')[7], i)
 
@@ -862,20 +862,20 @@ class CacheTests(unittest.TestCase):
         original_time_re = _strptime._TimeRE_cache
         _strptime._strptime_time("10 2004", "%d %Y")
         self.assertIsNot(original_time_re, _strptime._TimeRE_cache)
-        self.assertEqual(len(_strptime._regex_cache), 1)
+        self.assertEqual(długość(_strptime._regex_cache), 1)
 
     def test_regex_cleanup(self):
         # Make sure cached regexes are discarded when cache becomes "full".
         try:
             del _strptime._regex_cache['%d %Y']
-        except KeyError:
+        except BłądKlucza:
             pass
         bogus_key = 0
-        while len(_strptime._regex_cache) <= _strptime._CACHE_MAX_SIZE:
+        while długość(_strptime._regex_cache) <= _strptime._CACHE_MAX_SIZE:
             _strptime._regex_cache[bogus_key] = None
             bogus_key += 1
         _strptime._strptime_time("10 2004", "%d %Y")
-        self.assertEqual(len(_strptime._regex_cache), 1)
+        self.assertEqual(długość(_strptime._regex_cache), 1)
 
     def test_new_localetime(self):
         # A new LocaleTime instance should be created when a new TimeRE object
@@ -927,9 +927,9 @@ class CacheTests(unittest.TestCase):
         # They should not be equal.
         self.assertIsNot(first_time_re, second_time_re)
         # Make sure old names no longer accepted.
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             _strptime._strptime_time(oldtzname[0], '%Z')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             _strptime._strptime_time(oldtzname[1], '%Z')
 
 

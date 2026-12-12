@@ -50,7 +50,7 @@ def parseString(string, handler, errorHandler=ErrorHandler()):
     parser.setErrorHandler(errorHandler)
 
     inpsrc = InputSource()
-    if isinstance(string, str):
+    if jest_instancją(string, tekst):
         inpsrc.setCharacterStream(io.StringIO(string))
     else:
         inpsrc.setByteStream(io.BytesIO(string))
@@ -80,10 +80,10 @@ def make_parser(parser_list=()):
     default_parser_list.  The iterables must contain the names of Python
     modules containing both a SAX parser and a create_parser function."""
 
-    for parser_name in list(parser_list) + default_parser_list:
+    for parser_name in lista(parser_list) + default_parser_list:
         try:
             return _create_parser(parser_name)
-        except ImportError:
+        except BłądImportu:
             import sys
             if parser_name in sys.modules:
                 # The parser module was found, but importing it

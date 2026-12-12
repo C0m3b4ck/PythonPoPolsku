@@ -24,7 +24,7 @@ def _ctrl_handler(sig):
     elif sig == signal.CTRL_BREAK_EVENT:
         pass
     else:
-        print("UNKNOWN EVENT")
+        wyświetl("UNKNOWN EVENT")
     return 0
 
 ctrl_handler = HandlerRoutine(_ctrl_handler)
@@ -37,8 +37,8 @@ SetConsoleCtrlHandler.restype = wintypes.BOOL
 if __name__ == "__main__":
     # Add our console control handling function with value 1
     if not SetConsoleCtrlHandler(ctrl_handler, 1):
-        print("Unable to add SetConsoleCtrlHandler")
-        exit(-1)
+        wyświetl("Unable to add SetConsoleCtrlHandler")
+        wyjdź(-1)
 
     # Awake main process
     m = mmap.mmap(-1, 1, sys.argv[1])

@@ -69,7 +69,7 @@ TRAINED_DICT = None
 # tests
 try:
     SUPPORT_MULTITHREADING = CompressionParameter.nb_workers.bounds() != (0, 0)
-except Exception:
+except Wyjątek:
     SUPPORT_MULTITHREADING = False
 
 C_INT_MIN = -(2**31)
@@ -80,7 +80,7 @@ def setUpModule():
     # uncompressed size 130KB, more than a zstd block.
     # with a frame epilogue, 4 bytes checksum.
     global DAT_130K_D
-    DAT_130K_D = bytes([random.randint(0, 127) for _ in range(130*_1K)])
+    DAT_130K_D = bajty([random.randint(0, 127) for _ in zakres(130*_1K)])
 
     global DAT_130K_C
     DAT_130K_C = compress(DAT_130K_D, options={CompressionParameter.checksum_flag:1})
@@ -119,45 +119,45 @@ def setUpModule():
              b'lilac', b'purple', b'navy', b'glod', b'silver', b'olive',
              b'dog', b'cat', b'tiger', b'lion', b'fish', b'bird']
     lst = []
-    for i in range(300):
+    for i in zakres(300):
         sample = [b'%s = %d' % (random.choice(words), random.randrange(100))
-                  for j in range(20)]
+                  for j in zakres(20)]
         sample = b'\n'.join(sample)
 
         lst.append(sample)
     global SAMPLES
     SAMPLES = lst
-    assert len(SAMPLES) > 10
+    assert długość(SAMPLES) > 10
 
     global TRAINED_DICT
     TRAINED_DICT = train_dict(SAMPLES, 3*_1K)
-    assert len(TRAINED_DICT.dict_content) <= 3*_1K
+    assert długość(TRAINED_DICT.dict_content) <= 3*_1K
 
 
 class FunctionsTestCase(unittest.TestCase):
 
     def test_version(self):
-        s = ".".join((str(i) for i in zstd_version_info))
+        s = ".".join((tekst(i) for i in zstd_version_info))
         self.assertEqual(s, zstd_version)
 
     def test_compressionLevel_values(self):
         min, max = CompressionParameter.compression_level.bounds()
-        self.assertIs(type(COMPRESSION_LEVEL_DEFAULT), int)
-        self.assertIs(type(min), int)
-        self.assertIs(type(max), int)
+        self.assertIs(rodzaj(COMPRESSION_LEVEL_DEFAULT), liczba_całkowita)
+        self.assertIs(rodzaj(min), liczba_całkowita)
+        self.assertIs(rodzaj(max), liczba_całkowita)
         self.assertLess(min, max)
 
     def test_roundtrip_default(self):
-        raw_dat = THIS_FILE_BYTES[: len(THIS_FILE_BYTES) // 6]
+        raw_dat = THIS_FILE_BYTES[: długość(THIS_FILE_BYTES) // 6]
         dat1 = compress(raw_dat)
         dat2 = decompress(dat1)
         self.assertEqual(dat2, raw_dat)
 
     def test_roundtrip_level(self):
-        raw_dat = THIS_FILE_BYTES[: len(THIS_FILE_BYTES) // 6]
+        raw_dat = THIS_FILE_BYTES[: długość(THIS_FILE_BYTES) // 6]
         level_min, level_max = CompressionParameter.compression_level.bounds()
 
-        for level in range(max(-20, level_min), level_max + 1):
+        for level in zakres(maksimum(-20, level_min), level_max + 1):
             dat1 = compress(raw_dat, level)
             dat2 = decompress(dat1)
             self.assertEqual(dat2, raw_dat)
@@ -179,7 +179,7 @@ class FunctionsTestCase(unittest.TestCase):
 
     def test_get_frame_size(self):
         size = get_frame_size(COMPRESSED_100_PLUS_32KB)
-        self.assertEqual(size, len(COMPRESSED_100_PLUS_32KB))
+        self.assertEqual(size, długość(COMPRESSED_100_PLUS_32KB))
 
         with self.assertRaisesRegex(ZstdError, "not less than this complete frame"):
             get_frame_size(b"aaaaaaaaaaaaaa")
@@ -189,16 +189,16 @@ class FunctionsTestCase(unittest.TestCase):
         self.assertEqual(decompressed_size, _130_1K)
 
         dat = decompress(DAT_130K_C + DAT_130K_C)
-        self.assertEqual(len(dat), 2 * _130_1K)
+        self.assertEqual(długość(dat), 2 * _130_1K)
 
     def test_decompress_multi_frames(self):
         big = random.randbytes(100_000)
         frames = [b"a" * 100, b"", big, b"b" * 100, big]
         expected = b"".join(frames)
-        dat = b"".join(map(compress, frames))
+        dat = b"".join(przekształć(compress, frames))
         self.assertEqual(decompress(dat), expected)
-        self.assertEqual(decompress(bytearray(dat)), expected)
-        self.assertEqual(decompress(memoryview(dat)), expected)
+        self.assertEqual(decompress(tablica_bajtów(dat)), expected)
+        self.assertEqual(decompress(widok_pamięci(dat)), expected)
         with self.assertRaisesRegex(ZstdError, "Compressed data ended before"):
             decompress(dat[:-50_000])
         with self.assertRaisesRegex(ZstdError, "Unknown frame descriptor"):
@@ -208,7 +208,7 @@ class FunctionsTestCase(unittest.TestCase):
         # The argument can be resized while the exception is handled.
         for dat in COMPRESSED_100_PLUS_32KB[:-10], b"junk" * 10:
             with self.subTest(dat=dat[:10]):
-                dat = bytearray(dat)
+                dat = tablica_bajtów(dat)
                 try:
                     decompress(dat)
                 except ZstdError:
@@ -223,10 +223,10 @@ class FunctionsTestCase(unittest.TestCase):
             def __init__(self, *args, **kwargs):
                 self.decomp = ZstdDecompressor(*args, **kwargs)
             def __getattr__(self, name):
-                return getattr(self.decomp, name)
+                return pobierz_atrybut(self.decomp, name)
             def decompress(self, data):
                 nonlocal fed
-                fed += len(data)
+                fed += długość(data)
                 return self.decomp.decompress(data)
         dat = compress(b"")
         with support.swap_attr(zstd, "ZstdDecompressor", Decompressor):
@@ -242,44 +242,44 @@ class CompressorTestCase(unittest.TestCase):
 
     def test_simple_compress_bad_args(self):
         # ZstdCompressor
-        self.assertRaises(TypeError, ZstdCompressor, [])
-        self.assertRaises(TypeError, ZstdCompressor, level=3.14)
-        self.assertRaises(TypeError, ZstdCompressor, level="abc")
-        self.assertRaises(TypeError, ZstdCompressor, options=b"abc")
+        self.assertRaises(BłądTypu, ZstdCompressor, [])
+        self.assertRaises(BłądTypu, ZstdCompressor, level=3.14)
+        self.assertRaises(BłądTypu, ZstdCompressor, level="abc")
+        self.assertRaises(BłądTypu, ZstdCompressor, options=b"abc")
 
-        self.assertRaises(TypeError, ZstdCompressor, zstd_dict=123)
-        self.assertRaises(TypeError, ZstdCompressor, zstd_dict=b"abcd1234")
-        self.assertRaises(TypeError, ZstdCompressor, zstd_dict={1: 2, 3: 4})
+        self.assertRaises(BłądTypu, ZstdCompressor, zstd_dict=123)
+        self.assertRaises(BłądTypu, ZstdCompressor, zstd_dict=b"abcd1234")
+        self.assertRaises(BłądTypu, ZstdCompressor, zstd_dict={1: 2, 3: 4})
 
         # valid range for compression level is [-(1<<17), 22]
         msg = r'illegal compression level {}; the valid range is \[-?\d+, -?\d+\]'
-        with self.assertRaisesRegex(ValueError, msg.format(C_INT_MAX)):
+        with self.assertRaisesRegex(BłądWartości, msg.format(C_INT_MAX)):
             ZstdCompressor(C_INT_MAX)
-        with self.assertRaisesRegex(ValueError, msg.format(C_INT_MIN)):
+        with self.assertRaisesRegex(BłądWartości, msg.format(C_INT_MIN)):
             ZstdCompressor(C_INT_MIN)
         msg = r'illegal compression level; the valid range is \[-?\d+, -?\d+\]'
-        with self.assertRaisesRegex(ValueError, msg):
+        with self.assertRaisesRegex(BłądWartości, msg):
             ZstdCompressor(level=-(2**1000))
-        with self.assertRaisesRegex(ValueError, msg):
+        with self.assertRaisesRegex(BłądWartości, msg):
             ZstdCompressor(level=2**1000)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ZstdCompressor(options={CompressionParameter.window_log: 100})
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ZstdCompressor(options={3333: 100})
 
         # Method bad arguments
         zc = ZstdCompressor()
-        self.assertRaises(TypeError, zc.compress)
-        self.assertRaises((TypeError, ValueError), zc.compress, b"foo", b"bar")
-        self.assertRaises(TypeError, zc.compress, "str")
-        self.assertRaises((TypeError, ValueError), zc.flush, b"foo")
-        self.assertRaises(TypeError, zc.flush, b"blah", 1)
+        self.assertRaises(BłądTypu, zc.compress)
+        self.assertRaises((BłądTypu, BłądWartości), zc.compress, b"foo", b"bar")
+        self.assertRaises(BłądTypu, zc.compress, "str")
+        self.assertRaises((BłądTypu, BłądWartości), zc.flush, b"foo")
+        self.assertRaises(BłądTypu, zc.flush, b"blah", 1)
 
-        self.assertRaises(ValueError, zc.compress, b'', -1)
-        self.assertRaises(ValueError, zc.compress, b'', 3)
-        self.assertRaises(ValueError, zc.flush, zc.CONTINUE) # 0
-        self.assertRaises(ValueError, zc.flush, 3)
+        self.assertRaises(BłądWartości, zc.compress, b'', -1)
+        self.assertRaises(BłądWartości, zc.compress, b'', 3)
+        self.assertRaises(BłądWartości, zc.flush, zc.CONTINUE) # 0
+        self.assertRaises(BłądWartości, zc.flush, 3)
 
         zc.compress(b'')
         zc.compress(b'', zc.CONTINUE)
@@ -319,43 +319,43 @@ class CompressorTestCase(unittest.TestCase):
         d1 = d.copy()
         # larger than signed int
         d1[CompressionParameter.ldm_bucket_size_log] = C_INT_MAX
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ZstdCompressor(options=d1)
         # smaller than signed int
         d1[CompressionParameter.ldm_bucket_size_log] = C_INT_MIN
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ZstdCompressor(options=d1)
 
         # out of bounds compression level
         level_min, level_max = CompressionParameter.compression_level.bounds()
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             compress(b'', level_max+1)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             compress(b'', level_min-1)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             compress(b'', 2**1000)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             compress(b'', -(2**1000))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             compress(b'', options={
                 CompressionParameter.compression_level: level_max+1})
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             compress(b'', options={
                 CompressionParameter.compression_level: level_min-1})
 
         # zstd lib doesn't support MT compression
         if not SUPPORT_MULTITHREADING:
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 ZstdCompressor(options={CompressionParameter.nb_workers:4})
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 ZstdCompressor(options={CompressionParameter.job_size:4})
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 ZstdCompressor(options={CompressionParameter.overlap_log:4})
 
         # out of bounds error msg
         option = {CompressionParameter.window_log:100}
         with self.assertRaisesRegex(
-            ValueError,
+            BłądWartości,
             "compression parameter 'window_log' received an illegal value 100; "
             r'the valid range is \[-?\d+, -?\d+\]',
         ):
@@ -366,14 +366,14 @@ class CompressorTestCase(unittest.TestCase):
         option = {CompressionParameter.compression_level: 10,
                   KEY: 200000000}
         pattern = rf"invalid compression parameter 'unknown parameter \(key {KEY}\)'"
-        with self.assertRaisesRegex(ValueError, pattern):
+        with self.assertRaisesRegex(BłądWartości, pattern):
             ZstdCompressor(options=option)
 
     @unittest.skipIf(not SUPPORT_MULTITHREADING,
                      "zstd build doesn't support multi-threaded compression")
     def test_zstd_multithread_compress(self):
         size = 40*_1M
-        b = THIS_FILE_BYTES * (size // len(THIS_FILE_BYTES))
+        b = THIS_FILE_BYTES * (size // długość(THIS_FILE_BYTES))
 
         options = {CompressionParameter.compression_level : 4,
                    CompressionParameter.nb_workers : 2}
@@ -439,7 +439,7 @@ class CompressorTestCase(unittest.TestCase):
         cases = ['del', 'gc', 'exit']
         try:
             import _testcapi  # noqa: F401
-        except ImportError:
+        except BłądImportu:
             pass
         else:
             cases.append('error')
@@ -448,7 +448,7 @@ class CompressorTestCase(unittest.TestCase):
                 assert_python_ok('-c', code, case)
 
     def test_compress_flushblock(self):
-        point = len(THIS_FILE_BYTES) // 2
+        point = długość(THIS_FILE_BYTES) // 2
 
         c = ZstdCompressor()
         self.assertEqual(c.last_mode, c.FLUSH_FRAME)
@@ -467,7 +467,7 @@ class CompressorTestCase(unittest.TestCase):
 
     def test_compress_flushframe(self):
         # test compress & decompress
-        point = len(THIS_FILE_BYTES) // 2
+        point = długość(THIS_FILE_BYTES) // 2
 
         c = ZstdCompressor()
 
@@ -490,7 +490,7 @@ class CompressorTestCase(unittest.TestCase):
         self.assertEqual(c.last_mode, c.FLUSH_FRAME)
 
         nt = get_frame_info(dat)
-        self.assertEqual(nt.decompressed_size, len(THIS_FILE_BYTES))
+        self.assertEqual(nt.decompressed_size, długość(THIS_FILE_BYTES))
 
     def test_compress_empty(self):
         # output empty content frame
@@ -501,23 +501,23 @@ class CompressorTestCase(unittest.TestCase):
 
     def test_set_pledged_input_size(self):
         DAT = DECOMPRESSED_100_PLUS_32KB
-        CHUNK_SIZE = len(DAT) // 3
+        CHUNK_SIZE = długość(DAT) // 3
 
         # wrong value
         c = ZstdCompressor()
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     r'should be a positive int less than \d+'):
             c.set_pledged_input_size(-300)
         # overflow
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     r'should be a positive int less than \d+'):
             c.set_pledged_input_size(2**64)
         # ZSTD_CONTENTSIZE_ERROR is invalid
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     r'should be a positive int less than \d+'):
             c.set_pledged_input_size(2**64-2)
         # ZSTD_CONTENTSIZE_UNKNOWN should use None
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     r'should be a positive int less than \d+'):
             c.set_pledged_input_size(2**64-1)
 
@@ -538,7 +538,7 @@ class CompressorTestCase(unittest.TestCase):
         c = ZstdCompressor(level=1)
         c.compress(b'123456')
         self.assertEqual(c.last_mode, c.CONTINUE)
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                                     r'last_mode == FLUSH_FRAME'):
             c.set_pledged_input_size(300)
 
@@ -552,11 +552,11 @@ class CompressorTestCase(unittest.TestCase):
 
         # correct value
         c = ZstdCompressor(level=1)
-        c.set_pledged_input_size(len(DAT))
+        c.set_pledged_input_size(długość(DAT))
 
         chunks = []
         posi = 0
-        while posi < len(DAT):
+        while posi < długość(DAT):
             dat = c.compress(DAT[posi:posi+CHUNK_SIZE])
             posi += CHUNK_SIZE
             chunks.append(dat)
@@ -566,22 +566,22 @@ class CompressorTestCase(unittest.TestCase):
         chunks = b''.join(chunks)
 
         ret = get_frame_info(chunks)
-        self.assertEqual(ret.decompressed_size, len(DAT))
+        self.assertEqual(ret.decompressed_size, długość(DAT))
         self.assertEqual(decompress(chunks), DAT)
 
-        c.set_pledged_input_size(len(DAT)) # the second frame
+        c.set_pledged_input_size(długość(DAT)) # the second frame
         dat = c.compress(DAT) + c.flush()
 
         ret = get_frame_info(dat)
-        self.assertEqual(ret.decompressed_size, len(DAT))
+        self.assertEqual(ret.decompressed_size, długość(DAT))
         self.assertEqual(decompress(dat), DAT)
 
         # not enough data
         c = ZstdCompressor(level=1)
-        c.set_pledged_input_size(len(DAT)+1)
+        c.set_pledged_input_size(długość(DAT)+1)
 
-        for start in range(0, len(DAT), CHUNK_SIZE):
-            end = min(start+CHUNK_SIZE, len(DAT))
+        for start in zakres(0, długość(DAT), CHUNK_SIZE):
+            end = minimum(start+CHUNK_SIZE, długość(DAT))
             _dat = c.compress(DAT[start:end])
 
         with self.assertRaises(ZstdError):
@@ -589,10 +589,10 @@ class CompressorTestCase(unittest.TestCase):
 
         # too much data
         c = ZstdCompressor(level=1)
-        c.set_pledged_input_size(len(DAT))
+        c.set_pledged_input_size(długość(DAT))
 
-        for start in range(0, len(DAT), CHUNK_SIZE):
-            end = min(start+CHUNK_SIZE, len(DAT))
+        for start in zakres(0, długość(DAT), CHUNK_SIZE):
+            end = minimum(start+CHUNK_SIZE, długość(DAT))
             _dat = c.compress(DAT[start:end])
 
         with self.assertRaises(ZstdError):
@@ -612,38 +612,38 @@ class DecompressorTestCase(unittest.TestCase):
 
     def test_simple_decompress_bad_args(self):
         # ZstdDecompressor
-        self.assertRaises(TypeError, ZstdDecompressor, ())
-        self.assertRaises(TypeError, ZstdDecompressor, zstd_dict=123)
-        self.assertRaises(TypeError, ZstdDecompressor, zstd_dict=b'abc')
-        self.assertRaises(TypeError, ZstdDecompressor, zstd_dict={1:2, 3:4})
+        self.assertRaises(BłądTypu, ZstdDecompressor, ())
+        self.assertRaises(BłądTypu, ZstdDecompressor, zstd_dict=123)
+        self.assertRaises(BłądTypu, ZstdDecompressor, zstd_dict=b'abc')
+        self.assertRaises(BłądTypu, ZstdDecompressor, zstd_dict={1:2, 3:4})
 
-        self.assertRaises(TypeError, ZstdDecompressor, options=123)
-        self.assertRaises(TypeError, ZstdDecompressor, options='abc')
-        self.assertRaises(TypeError, ZstdDecompressor, options=b'abc')
+        self.assertRaises(BłądTypu, ZstdDecompressor, options=123)
+        self.assertRaises(BłądTypu, ZstdDecompressor, options='abc')
+        self.assertRaises(BłądTypu, ZstdDecompressor, options=b'abc')
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ZstdDecompressor(options={C_INT_MAX: 100})
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ZstdDecompressor(options={C_INT_MIN: 100})
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ZstdDecompressor(options={0: C_INT_MAX})
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ZstdDecompressor(options={2**1000: 100})
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ZstdDecompressor(options={-(2**1000): 100})
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ZstdDecompressor(options={0: -(2**1000)})
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ZstdDecompressor(options={DecompressionParameter.window_log_max: 100})
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ZstdDecompressor(options={3333: 100})
 
         empty = compress(b'')
         lzd = ZstdDecompressor()
-        self.assertRaises(TypeError, lzd.decompress)
-        self.assertRaises(TypeError, lzd.decompress, b"foo", b"bar")
-        self.assertRaises(TypeError, lzd.decompress, "str")
+        self.assertRaises(BłądTypu, lzd.decompress)
+        self.assertRaises(BłądTypu, lzd.decompress, b"foo", b"bar")
+        self.assertRaises(BłądTypu, lzd.decompress, "str")
         lzd.decompress(empty)
 
     def test_decompress_parameters(self):
@@ -653,24 +653,24 @@ class DecompressorTestCase(unittest.TestCase):
         d1 = d.copy()
         # larger than signed int
         d1[DecompressionParameter.window_log_max] = 2**1000
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ZstdDecompressor(None, d1)
         # smaller than signed int
         d1[DecompressionParameter.window_log_max] = -(2**1000)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ZstdDecompressor(None, d1)
 
         d1[DecompressionParameter.window_log_max] = C_INT_MAX
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ZstdDecompressor(None, d1)
         d1[DecompressionParameter.window_log_max] = C_INT_MIN
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ZstdDecompressor(None, d1)
 
         # out of bounds error msg
         options = {DecompressionParameter.window_log_max:100}
         with self.assertRaisesRegex(
-            ValueError,
+            BłądWartości,
             "decompression parameter 'window_log_max' received an illegal value 100; "
             r'the valid range is \[-?\d+, -?\d+\]',
         ):
@@ -678,16 +678,16 @@ class DecompressorTestCase(unittest.TestCase):
 
         # out of bounds deecompression parameter
         options[DecompressionParameter.window_log_max] = C_INT_MAX
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             decompress(b'', options=options)
         options[DecompressionParameter.window_log_max] = C_INT_MIN
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             decompress(b'', options=options)
         options[DecompressionParameter.window_log_max] = 2**1000
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             decompress(b'', options=options)
         options[DecompressionParameter.window_log_max] = -(2**1000)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             decompress(b'', options=options)
 
     def test_unknown_decompression_parameter(self):
@@ -695,7 +695,7 @@ class DecompressorTestCase(unittest.TestCase):
         options = {DecompressionParameter.window_log_max: DecompressionParameter.window_log_max.bounds()[1],
                   KEY: 200000000}
         pattern = rf"invalid decompression parameter 'unknown parameter \(key {KEY}\)'"
-        with self.assertRaisesRegex(ValueError, pattern):
+        with self.assertRaisesRegex(BłądWartości, pattern):
             ZstdDecompressor(options=options)
 
     def test_decompress_epilogue_flags(self):
@@ -704,88 +704,88 @@ class DecompressorTestCase(unittest.TestCase):
         # full unlimited
         d = ZstdDecompressor()
         dat = d.decompress(DAT_130K_C)
-        self.assertEqual(len(dat), _130_1K)
+        self.assertEqual(długość(dat), _130_1K)
         self.assertFalse(d.needs_input)
 
-        with self.assertRaises(EOFError):
+        with self.assertRaises(BłądKońcaPliku):
             dat = d.decompress(b'')
 
         # full limited
         d = ZstdDecompressor()
         dat = d.decompress(DAT_130K_C, _130_1K)
-        self.assertEqual(len(dat), _130_1K)
+        self.assertEqual(długość(dat), _130_1K)
         self.assertFalse(d.needs_input)
 
-        with self.assertRaises(EOFError):
+        with self.assertRaises(BłądKońcaPliku):
             dat = d.decompress(b'', 0)
 
         # [:-4] unlimited
         d = ZstdDecompressor()
         dat = d.decompress(DAT_130K_C[:-4])
-        self.assertEqual(len(dat), _130_1K)
+        self.assertEqual(długość(dat), _130_1K)
         self.assertTrue(d.needs_input)
 
         dat = d.decompress(b'')
-        self.assertEqual(len(dat), 0)
+        self.assertEqual(długość(dat), 0)
         self.assertTrue(d.needs_input)
 
         # [:-4] limited
         d = ZstdDecompressor()
         dat = d.decompress(DAT_130K_C[:-4], _130_1K)
-        self.assertEqual(len(dat), _130_1K)
+        self.assertEqual(długość(dat), _130_1K)
         self.assertFalse(d.needs_input)
 
         dat = d.decompress(b'', 0)
-        self.assertEqual(len(dat), 0)
+        self.assertEqual(długość(dat), 0)
         self.assertFalse(d.needs_input)
 
         # [:-3] unlimited
         d = ZstdDecompressor()
         dat = d.decompress(DAT_130K_C[:-3])
-        self.assertEqual(len(dat), _130_1K)
+        self.assertEqual(długość(dat), _130_1K)
         self.assertTrue(d.needs_input)
 
         dat = d.decompress(b'')
-        self.assertEqual(len(dat), 0)
+        self.assertEqual(długość(dat), 0)
         self.assertTrue(d.needs_input)
 
         # [:-3] limited
         d = ZstdDecompressor()
         dat = d.decompress(DAT_130K_C[:-3], _130_1K)
-        self.assertEqual(len(dat), _130_1K)
+        self.assertEqual(długość(dat), _130_1K)
         self.assertFalse(d.needs_input)
 
         dat = d.decompress(b'', 0)
-        self.assertEqual(len(dat), 0)
+        self.assertEqual(długość(dat), 0)
         self.assertFalse(d.needs_input)
 
         # [:-1] unlimited
         d = ZstdDecompressor()
         dat = d.decompress(DAT_130K_C[:-1])
-        self.assertEqual(len(dat), _130_1K)
+        self.assertEqual(długość(dat), _130_1K)
         self.assertTrue(d.needs_input)
 
         dat = d.decompress(b'')
-        self.assertEqual(len(dat), 0)
+        self.assertEqual(długość(dat), 0)
         self.assertTrue(d.needs_input)
 
         # [:-1] limited
         d = ZstdDecompressor()
         dat = d.decompress(DAT_130K_C[:-1], _130_1K)
-        self.assertEqual(len(dat), _130_1K)
+        self.assertEqual(długość(dat), _130_1K)
         self.assertFalse(d.needs_input)
 
         dat = d.decompress(b'', 0)
-        self.assertEqual(len(dat), 0)
+        self.assertEqual(długość(dat), 0)
         self.assertFalse(d.needs_input)
 
     def test_decompressor_arg(self):
         zd = ZstdDict(b'12345678', is_raw=True)
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             d = ZstdDecompressor(zstd_dict={})
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             d = ZstdDecompressor(options=zd)
 
         ZstdDecompressor()
@@ -804,7 +804,7 @@ class DecompressorTestCase(unittest.TestCase):
         d = ZstdDecompressor()
         dat = d.decompress(DAT_130K_C)
 
-        self.assertEqual(len(dat), _130_1K)
+        self.assertEqual(długość(dat), _130_1K)
         self.assertTrue(d.eof)
         self.assertFalse(d.needs_input)
 
@@ -812,7 +812,7 @@ class DecompressorTestCase(unittest.TestCase):
         d = ZstdDecompressor()
         dat = d.decompress(DAT_130K_C, _130_1K)
 
-        self.assertEqual(len(dat), _130_1K)
+        self.assertEqual(długość(dat), _130_1K)
         self.assertTrue(d.eof)
         self.assertFalse(d.needs_input)
 
@@ -820,7 +820,7 @@ class DecompressorTestCase(unittest.TestCase):
         d = ZstdDecompressor()
         dat = d.decompress(DAT_130K_C[:-4])
 
-        self.assertEqual(len(dat), _130_1K)
+        self.assertEqual(długość(dat), _130_1K)
         self.assertFalse(d.eof)
         self.assertTrue(d.needs_input)
 
@@ -828,7 +828,7 @@ class DecompressorTestCase(unittest.TestCase):
         d = ZstdDecompressor()
         dat = d.decompress(DAT_130K_C[:-4], _130_1K)
 
-        self.assertEqual(len(dat), _130_1K)
+        self.assertEqual(długość(dat), _130_1K)
         self.assertFalse(d.eof)
         self.assertFalse(d.needs_input)
 
@@ -837,7 +837,7 @@ class DecompressorTestCase(unittest.TestCase):
         d = ZstdDecompressor()
         dat = d.decompress(DAT_130K_C + TRAIL, _130_1K)
 
-        self.assertEqual(len(dat), _130_1K)
+        self.assertEqual(długość(dat), _130_1K)
         self.assertTrue(d.eof)
         self.assertFalse(d.needs_input)
         self.assertEqual(d.unused_data, TRAIL)
@@ -855,7 +855,7 @@ class DecompressorTestCase(unittest.TestCase):
                 if not dat:
                     break
             else:
-                raise Exception('should not get here')
+                raise Wyjątek('should not get here')
 
             ret = d.decompress(dat)
             lst.append(ret)
@@ -864,7 +864,7 @@ class DecompressorTestCase(unittest.TestCase):
 
         ret = b''.join(lst)
 
-        self.assertEqual(len(ret), _130_1K)
+        self.assertEqual(długość(ret), _130_1K)
         self.assertTrue(d.eof)
         self.assertFalse(d.needs_input)
         self.assertEqual(d.unused_data + bi.read(), TRAIL)
@@ -891,7 +891,7 @@ class DecompressorTestCase(unittest.TestCase):
 
         ret = b''.join(lst)
 
-        self.assertEqual(len(ret), _130_1K)
+        self.assertEqual(długość(ret), _130_1K)
         self.assertTrue(d.eof)
         self.assertFalse(d.needs_input)
         self.assertEqual(d.unused_data + bi.read(), TRAIL)
@@ -908,7 +908,7 @@ class DecompressorTestCase(unittest.TestCase):
     def test_decompress_empty_content_frame(self):
         DAT = compress(b'')
         # decompress
-        self.assertGreaterEqual(len(DAT), 4)
+        self.assertGreaterEqual(długość(DAT), 4)
         self.assertEqual(decompress(DAT), b'')
 
         with self.assertRaises(ZstdError):
@@ -933,7 +933,7 @@ class DecompressorTestCase(unittest.TestCase):
 
 class DecompressorFlagsTestCase(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         options = {CompressionParameter.checksum_flag:1}
         c = ZstdCompressor(options=options)
@@ -958,7 +958,7 @@ class DecompressorFlagsTestCase(unittest.TestCase):
 
     def test_function_decompress(self):
 
-        self.assertEqual(len(decompress(COMPRESSED_100_PLUS_32KB)), 100+32*_1K)
+        self.assertEqual(długość(decompress(COMPRESSED_100_PLUS_32KB)), 100+32*_1K)
 
         # 1 frame
         self.assertEqual(decompress(self.FRAME_42), self.DECOMPRESSED_42)
@@ -1014,9 +1014,9 @@ class DecompressorFlagsTestCase(unittest.TestCase):
         # doesn't match checksum
         checksum = DAT_130K_C[-4:]
         if checksum[0] == 255:
-            wrong_checksum = bytes([254]) + checksum[1:]
+            wrong_checksum = bajty([254]) + checksum[1:]
         else:
-            wrong_checksum = bytes([checksum[0]+1]) + checksum[1:]
+            wrong_checksum = bajty([checksum[0]+1]) + checksum[1:]
 
         dat = DAT_130K_C[:-4] + wrong_checksum
 
@@ -1028,13 +1028,13 @@ class DecompressorFlagsTestCase(unittest.TestCase):
         self.assertEqual(decompress(SKIPPABLE_FRAME + SKIPPABLE_FRAME), b'')
 
         # 1 frame + 2 skippable
-        self.assertEqual(len(decompress(SKIPPABLE_FRAME + SKIPPABLE_FRAME + DAT_130K_C)),
+        self.assertEqual(długość(decompress(SKIPPABLE_FRAME + SKIPPABLE_FRAME + DAT_130K_C)),
                          self._130_1K)
 
-        self.assertEqual(len(decompress(DAT_130K_C + SKIPPABLE_FRAME + SKIPPABLE_FRAME)),
+        self.assertEqual(długość(decompress(DAT_130K_C + SKIPPABLE_FRAME + SKIPPABLE_FRAME)),
                          self._130_1K)
 
-        self.assertEqual(len(decompress(SKIPPABLE_FRAME + DAT_130K_C + SKIPPABLE_FRAME)),
+        self.assertEqual(długość(decompress(SKIPPABLE_FRAME + DAT_130K_C + SKIPPABLE_FRAME)),
                          self._130_1K)
 
         # unknown size
@@ -1133,7 +1133,7 @@ class DecompressorFlagsTestCase(unittest.TestCase):
         self.assertEqual(d.unused_data, b'')
         self.assertEqual(d.unused_data, b'') # twice
 
-        with self.assertRaises(EOFError):
+        with self.assertRaises(BłądKońcaPliku):
             d.decompress(b'')
 
         # 1 frame, trail
@@ -1157,27 +1157,27 @@ class DecompressorFlagsTestCase(unittest.TestCase):
         self.assertEqual(d.unused_data, b'')
         self.assertEqual(d.unused_data, b'') # twice
 
-        with self.assertRaises(EOFError):
+        with self.assertRaises(BłądKońcaPliku):
             d.decompress(b'')
 
         # 1 frame, 32_1K+100, trail
         d = ZstdDecompressor()
         dat = d.decompress(COMPRESSED_100_PLUS_32KB+self.TRAIL, 100) # 100 bytes
 
-        self.assertEqual(len(dat), 100)
+        self.assertEqual(długość(dat), 100)
         self.assertFalse(d.eof)
         self.assertFalse(d.needs_input)
         self.assertEqual(d.unused_data, b'')
 
         dat = d.decompress(b'') # 32_1K
 
-        self.assertEqual(len(dat), 32*_1K)
+        self.assertEqual(długość(dat), 32*_1K)
         self.assertTrue(d.eof)
         self.assertFalse(d.needs_input)
         self.assertEqual(d.unused_data, self.TRAIL)
         self.assertEqual(d.unused_data, self.TRAIL) # twice
 
-        with self.assertRaises(EOFError):
+        with self.assertRaises(BłądKońcaPliku):
             d.decompress(b'')
 
         # incomplete 1
@@ -1295,12 +1295,12 @@ class ZstdDictTestCase(unittest.TestCase):
 
     def test_is_raw(self):
         # must be passed as a keyword argument
-        with self.assertRaises(TypeError):
-            ZstdDict(bytes(8), True)
+        with self.assertRaises(BłądTypu):
+            ZstdDict(bajty(8), True)
 
         # content < 8
         b = b'1234567'
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ZstdDict(b)
 
         # content == 8
@@ -1313,14 +1313,14 @@ class ZstdDictTestCase(unittest.TestCase):
 
         # is_raw == False
         b = b'12345678abcd'
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ZstdDict(b)
 
         # read only attributes
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             zd.dict_content = b
 
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             zd.dict_id = 10000
 
         # ZstdDict arguments
@@ -1330,13 +1330,13 @@ class ZstdDictTestCase(unittest.TestCase):
         zd = ZstdDict(TRAINED_DICT.dict_content, is_raw=True)
         self.assertNotEqual(zd.dict_id, 0) # note this assertion
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ZstdDict("12345678abcdef", is_raw=True)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ZstdDict(TRAINED_DICT)
 
         # invalid parameter
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ZstdDict(desk333=345)
 
     def test_invalid_dict(self):
@@ -1351,38 +1351,38 @@ class ZstdDictTestCase(unittest.TestCase):
             ZstdDecompressor(zd)
 
         # wrong type
-        with self.assertRaisesRegex(TypeError, r'should be a ZstdDict object'):
+        with self.assertRaisesRegex(BłądTypu, r'should be a ZstdDict object'):
             ZstdCompressor(zstd_dict=[zd, 1])
-        with self.assertRaisesRegex(TypeError, r'should be a ZstdDict object'):
+        with self.assertRaisesRegex(BłądTypu, r'should be a ZstdDict object'):
             ZstdCompressor(zstd_dict=(zd, 1.0))
-        with self.assertRaisesRegex(TypeError, r'should be a ZstdDict object'):
+        with self.assertRaisesRegex(BłądTypu, r'should be a ZstdDict object'):
             ZstdCompressor(zstd_dict=(zd,))
-        with self.assertRaisesRegex(TypeError, r'should be a ZstdDict object'):
+        with self.assertRaisesRegex(BłądTypu, r'should be a ZstdDict object'):
             ZstdCompressor(zstd_dict=(zd, 1, 2))
-        with self.assertRaisesRegex(TypeError, r'should be a ZstdDict object'):
+        with self.assertRaisesRegex(BłądTypu, r'should be a ZstdDict object'):
             ZstdCompressor(zstd_dict=(zd, -1))
-        with self.assertRaisesRegex(TypeError, r'should be a ZstdDict object'):
+        with self.assertRaisesRegex(BłądTypu, r'should be a ZstdDict object'):
             ZstdCompressor(zstd_dict=(zd, 3))
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ZstdCompressor(zstd_dict=(zd, 2**1000))
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ZstdCompressor(zstd_dict=(zd, -2**1000))
 
-        with self.assertRaisesRegex(TypeError, r'should be a ZstdDict object'):
+        with self.assertRaisesRegex(BłądTypu, r'should be a ZstdDict object'):
             ZstdDecompressor(zstd_dict=[zd, 1])
-        with self.assertRaisesRegex(TypeError, r'should be a ZstdDict object'):
+        with self.assertRaisesRegex(BłądTypu, r'should be a ZstdDict object'):
             ZstdDecompressor(zstd_dict=(zd, 1.0))
-        with self.assertRaisesRegex(TypeError, r'should be a ZstdDict object'):
+        with self.assertRaisesRegex(BłądTypu, r'should be a ZstdDict object'):
             ZstdDecompressor((zd,))
-        with self.assertRaisesRegex(TypeError, r'should be a ZstdDict object'):
+        with self.assertRaisesRegex(BłądTypu, r'should be a ZstdDict object'):
             ZstdDecompressor((zd, 1, 2))
-        with self.assertRaisesRegex(TypeError, r'should be a ZstdDict object'):
+        with self.assertRaisesRegex(BłądTypu, r'should be a ZstdDict object'):
             ZstdDecompressor((zd, -1))
-        with self.assertRaisesRegex(TypeError, r'should be a ZstdDict object'):
+        with self.assertRaisesRegex(BłądTypu, r'should be a ZstdDict object'):
             ZstdDecompressor((zd, 3))
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ZstdDecompressor((zd, 2**1000))
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ZstdDecompressor((zd, -2**1000))
 
     def test_train_dict(self):
@@ -1390,9 +1390,9 @@ class ZstdDictTestCase(unittest.TestCase):
         ZstdDict(TRAINED_DICT.dict_content, is_raw=False)
 
         self.assertNotEqual(TRAINED_DICT.dict_id, 0)
-        self.assertGreater(len(TRAINED_DICT.dict_content), 0)
-        self.assertLessEqual(len(TRAINED_DICT.dict_content), DICT_SIZE1)
-        self.assertTrue(re.match(r'^<ZstdDict dict_id=\d+ dict_size=\d+>$', str(TRAINED_DICT)))
+        self.assertGreater(długość(TRAINED_DICT.dict_content), 0)
+        self.assertLessEqual(długość(TRAINED_DICT.dict_content), DICT_SIZE1)
+        self.assertTrue(re.match(r'^<ZstdDict dict_id=\d+ dict_size=\d+>$', tekst(TRAINED_DICT)))
 
         # compress/decompress
         c = ZstdCompressor(zstd_dict=TRAINED_DICT)
@@ -1412,13 +1412,13 @@ class ZstdDictTestCase(unittest.TestCase):
 
         try:
             dic2 = finalize_dict(TRAINED_DICT, SAMPLES, DICT_SIZE2, C_LEVEL)
-        except NotImplementedError:
+        except BłądNiezaimplementowania:
             # < v1.4.5 at compile-time, >= v.1.4.5 at run-time
             return
 
         self.assertNotEqual(dic2.dict_id, 0)
-        self.assertGreater(len(dic2.dict_content), 0)
-        self.assertLessEqual(len(dic2.dict_content), DICT_SIZE2)
+        self.assertGreater(długość(dic2.dict_content), 0)
+        self.assertLessEqual(długość(dic2.dict_content), DICT_SIZE2)
 
         # compress/decompress
         c = ZstdCompressor(C_LEVEL, zstd_dict=dic2)
@@ -1440,112 +1440,112 @@ class ZstdDictTestCase(unittest.TestCase):
             decompress(dat1, dic2)
 
     def test_train_dict_arguments(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             train_dict([], 100*_1K)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             train_dict(SAMPLES, -100)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             train_dict(SAMPLES, 0)
 
     def test_finalize_dict_arguments(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             finalize_dict({1:2}, (b'aaa', b'bbb'), 100*_1K, 2)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             finalize_dict(TRAINED_DICT, [], 100*_1K, 2)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             finalize_dict(TRAINED_DICT, SAMPLES, -100, 2)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             finalize_dict(TRAINED_DICT, SAMPLES, 0, 2)
 
     def test_train_dict_c(self):
         # argument wrong type
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _zstd.train_dict({}, (), 100)
-        with self.assertRaises(TypeError):
-            _zstd.train_dict(bytearray(), (), 100)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
+            _zstd.train_dict(tablica_bajtów(), (), 100)
+        with self.assertRaises(BłądTypu):
             _zstd.train_dict(b'', 99, 100)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _zstd.train_dict(b'', [], 100)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _zstd.train_dict(b'', (), 100.1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _zstd.train_dict(b'', (99.1,), 100)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             _zstd.train_dict(b'abc', (4, -1), 100)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             _zstd.train_dict(b'abc', (2,), 100)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             _zstd.train_dict(b'', (99,), 100)
 
         # size > size_t
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             _zstd.train_dict(b'', (2**1000,), 100)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             _zstd.train_dict(b'', (-2**1000,), 100)
 
         # dict_size <= 0
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             _zstd.train_dict(b'', (), 0)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             _zstd.train_dict(b'', (), -1)
 
         with self.assertRaises(ZstdError):
             _zstd.train_dict(b'', (), 1)
 
     def test_finalize_dict_c(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _zstd.finalize_dict(1, 2, 3, 4, 5)
 
         # argument wrong type
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _zstd.finalize_dict({}, b'', (), 100, 5)
-        with self.assertRaises(TypeError):
-            _zstd.finalize_dict(bytearray(TRAINED_DICT.dict_content), b'', (), 100, 5)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
+            _zstd.finalize_dict(tablica_bajtów(TRAINED_DICT.dict_content), b'', (), 100, 5)
+        with self.assertRaises(BłądTypu):
             _zstd.finalize_dict(TRAINED_DICT.dict_content, {}, (), 100, 5)
-        with self.assertRaises(TypeError):
-            _zstd.finalize_dict(TRAINED_DICT.dict_content, bytearray(), (), 100, 5)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
+            _zstd.finalize_dict(TRAINED_DICT.dict_content, tablica_bajtów(), (), 100, 5)
+        with self.assertRaises(BłądTypu):
             _zstd.finalize_dict(TRAINED_DICT.dict_content, b'', 99, 100, 5)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _zstd.finalize_dict(TRAINED_DICT.dict_content, b'', [], 100, 5)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _zstd.finalize_dict(TRAINED_DICT.dict_content, b'', (), 100.1, 5)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _zstd.finalize_dict(TRAINED_DICT.dict_content, b'', (), 100, 5.1)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             _zstd.finalize_dict(TRAINED_DICT.dict_content, b'abc', (4, -1), 100, 5)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             _zstd.finalize_dict(TRAINED_DICT.dict_content, b'abc', (2,), 100, 5)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             _zstd.finalize_dict(TRAINED_DICT.dict_content, b'', (99,), 100, 5)
 
         # size > size_t
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             _zstd.finalize_dict(TRAINED_DICT.dict_content, b'', (2**1000,), 100, 5)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             _zstd.finalize_dict(TRAINED_DICT.dict_content, b'', (-2**1000,), 100, 5)
 
         # dict_size <= 0
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             _zstd.finalize_dict(TRAINED_DICT.dict_content, b'', (), 0, 5)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             _zstd.finalize_dict(TRAINED_DICT.dict_content, b'', (), -1, 5)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             _zstd.finalize_dict(TRAINED_DICT.dict_content, b'', (), 2**1000, 5)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             _zstd.finalize_dict(TRAINED_DICT.dict_content, b'', (), -2**1000, 5)
 
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             _zstd.finalize_dict(TRAINED_DICT.dict_content, b'', (), 100, 2**1000)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             _zstd.finalize_dict(TRAINED_DICT.dict_content, b'', (), 100, -2**1000)
 
         with self.assertRaises(ZstdError):
@@ -1553,38 +1553,38 @@ class ZstdDictTestCase(unittest.TestCase):
 
     def test_train_buffer_protocol_samples(self):
         def _nbytes(dat):
-            if isinstance(dat, (bytes, bytearray)):
-                return len(dat)
-            return memoryview(dat).nbytes
+            if jest_instancją(dat, (bajty, tablica_bajtów)):
+                return długość(dat)
+            return widok_pamięci(dat).nbytes
 
         # prepare samples
         chunk_lst = []
         wrong_size_lst = []
         correct_size_lst = []
-        for _ in range(300):
-            arr = array.array('Q', [random.randint(0, 20) for i in range(20)])
+        for _ in zakres(300):
+            arr = array.array('Q', [random.randint(0, 20) for i in zakres(20)])
             chunk_lst.append(arr)
             correct_size_lst.append(_nbytes(arr))
-            wrong_size_lst.append(len(arr))
+            wrong_size_lst.append(długość(arr))
         concatenation = b''.join(chunk_lst)
 
         # wrong size list
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                 "The samples size tuple doesn't match the concatenation's size"):
-            _zstd.train_dict(concatenation, tuple(wrong_size_lst), 100*_1K)
+            _zstd.train_dict(concatenation, krotka(wrong_size_lst), 100*_1K)
 
         # correct size list
-        _zstd.train_dict(concatenation, tuple(correct_size_lst), 3*_1K)
+        _zstd.train_dict(concatenation, krotka(correct_size_lst), 3*_1K)
 
         # wrong size list
-        with self.assertRaisesRegex(ValueError,
+        with self.assertRaisesRegex(BłądWartości,
                 "The samples size tuple doesn't match the concatenation's size"):
             _zstd.finalize_dict(TRAINED_DICT.dict_content,
-                                  concatenation, tuple(wrong_size_lst), 300*_1K, 5)
+                                  concatenation, krotka(wrong_size_lst), 300*_1K, 5)
 
         # correct size list
         _zstd.finalize_dict(TRAINED_DICT.dict_content,
-                              concatenation, tuple(correct_size_lst), 300*_1K, 5)
+                              concatenation, krotka(correct_size_lst), 300*_1K, 5)
 
     def test_as_prefix(self):
         # V1
@@ -1592,9 +1592,9 @@ class ZstdDictTestCase(unittest.TestCase):
         zd = ZstdDict(V1, is_raw=True)
 
         # V2
-        mid = len(V1) // 2
+        mid = długość(V1) // 2
         V2 = V1[:mid] + \
-             (b'a' if V1[mid] != int.from_bytes(b'a') else b'b') + \
+             (b'a' if V1[mid] != liczba_całkowita.from_bytes(b'a') else b'b') + \
              V1[mid+1:]
 
         # compress
@@ -1614,7 +1614,7 @@ class ZstdDictTestCase(unittest.TestCase):
             self.assertNotEqual(decompressed, V2)
 
         # read only attribute
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             zd.as_prefix = b'1234'
 
     def test_as_digested_dict(self):
@@ -1623,13 +1623,13 @@ class ZstdDictTestCase(unittest.TestCase):
         # test .as_digested_dict
         dat = compress(SAMPLES[0], zstd_dict=zd.as_digested_dict)
         self.assertEqual(decompress(dat, zd.as_digested_dict), SAMPLES[0])
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             zd.as_digested_dict = b'1234'
 
         # test .as_undigested_dict
         dat = compress(SAMPLES[0], zstd_dict=zd.as_undigested_dict)
         self.assertEqual(decompress(dat, zd.as_undigested_dict), SAMPLES[0])
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             zd.as_undigested_dict = b'1234'
 
     def test_advanced_compression_parameters(self):
@@ -1646,8 +1646,8 @@ class ZstdDictTestCase(unittest.TestCase):
         self.assertEqual(decompress(dat, TRAINED_DICT), SAMPLES[0])
 
     def test_len(self):
-        self.assertEqual(len(TRAINED_DICT), len(TRAINED_DICT.dict_content))
-        self.assertIn(str(len(TRAINED_DICT)), str(TRAINED_DICT))
+        self.assertEqual(długość(TRAINED_DICT), długość(TRAINED_DICT.dict_content))
+        self.assertIn(tekst(długość(TRAINED_DICT)), tekst(TRAINED_DICT))
 
     @unittest.skipUnless(SUPPORT_MULTITHREADING,
                          "zstd build doesn't support multi-threaded compression")
@@ -1766,71 +1766,71 @@ class FileTestCase(unittest.TestCase):
         for mode in ("x", "xb"):
             with ZstdFile(filename, mode):
                 pass
-            with self.assertRaises(FileExistsError):
+            with self.assertRaises(PlikIstnieje):
                 with ZstdFile(filename, mode):
                     pass
             os.remove(filename)
 
     def test_init_bad_mode(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB), (3, "x"))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB), "")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB), "xt")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB), "x+")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB), "rx")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB), "wx")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB), "rt")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB), "r+")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB), "wt")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB), "w+")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB), "rw")
 
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                     r"not be a CompressionParameter"):
             ZstdFile(io.BytesIO(), 'rb',
                      options={CompressionParameter.compression_level:5})
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                                     r"not be a DecompressionParameter"):
             ZstdFile(io.BytesIO(), 'wb',
                      options={DecompressionParameter.window_log_max:21})
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB), "r", level=12)
 
     def test_init_bad_check(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ZstdFile(io.BytesIO(), "w", level='asd')
         # CHECK_UNKNOWN and anything above CHECK_ID_MAX should be invalid.
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ZstdFile(io.BytesIO(), "w", options={999:9999})
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ZstdFile(io.BytesIO(), "w", options={CompressionParameter.window_log:99})
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB), "r", options=33)
 
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB),
                              options={DecompressionParameter.window_log_max:2**31})
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB),
                              options={444:333})
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB), zstd_dict={1:2})
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB), zstd_dict=b'dict123456')
 
     def test_init_close_fp(self):
@@ -1839,7 +1839,7 @@ class FileTestCase(unittest.TestCase):
             tmp_f.write(DAT_130K_C)
             filename = tmp_f.name
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ZstdFile(filename, options={'a':'b'})
 
         # for PyPy
@@ -1895,7 +1895,7 @@ class FileTestCase(unittest.TestCase):
             self.assertRaises(io.UnsupportedOperation, f.fileno)
         finally:
             f.close()
-        self.assertRaises(ValueError, f.fileno)
+        self.assertRaises(BłądWartości, f.fileno)
 
         # 2
         with tempfile.NamedTemporaryFile(delete=False) as tmp_f:
@@ -1904,10 +1904,10 @@ class FileTestCase(unittest.TestCase):
         f = ZstdFile(filename)
         try:
             self.assertEqual(f.fileno(), f._fp.fileno())
-            self.assertIsInstance(f.fileno(), int)
+            self.assertIsInstance(f.fileno(), liczba_całkowita)
         finally:
             f.close()
-        self.assertRaises(ValueError, f.fileno)
+        self.assertRaises(BłądWartości, f.fileno)
 
         os.remove(filename)
 
@@ -1916,18 +1916,18 @@ class FileTestCase(unittest.TestCase):
             def read(self, size=-1):
                 return b'123'
         with ZstdFile(C(), 'rb') as f:
-            with self.assertRaisesRegex(AttributeError, r'fileno'):
+            with self.assertRaisesRegex(BłądAtrybutu, r'fileno'):
                 f.fileno()
 
     def test_name(self):
         # 1
         f = ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB))
         try:
-            with self.assertRaises(AttributeError):
+            with self.assertRaises(BłądAtrybutu):
                 f.name
         finally:
             f.close()
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             f.name
 
         # 2
@@ -1937,10 +1937,10 @@ class FileTestCase(unittest.TestCase):
         f = ZstdFile(filename)
         try:
             self.assertEqual(f.name, f._fp.name)
-            self.assertIsInstance(f.name, str)
+            self.assertIsInstance(f.name, tekst)
         finally:
             f.close()
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             f.name
 
         os.remove(filename)
@@ -1950,7 +1950,7 @@ class FileTestCase(unittest.TestCase):
             def read(self, size=-1):
                 return b'123'
         with ZstdFile(C(), 'rb') as f:
-            with self.assertRaisesRegex(AttributeError, r'name'):
+            with self.assertRaisesRegex(BłądAtrybutu, r'name'):
                 f.name
 
     def test_seekable(self):
@@ -1961,14 +1961,14 @@ class FileTestCase(unittest.TestCase):
             self.assertTrue(f.seekable())
         finally:
             f.close()
-        self.assertRaises(ValueError, f.seekable)
+        self.assertRaises(BłądWartości, f.seekable)
 
         f = ZstdFile(io.BytesIO(), "w")
         try:
             self.assertFalse(f.seekable())
         finally:
             f.close()
-        self.assertRaises(ValueError, f.seekable)
+        self.assertRaises(BłądWartości, f.seekable)
 
         src = io.BytesIO(COMPRESSED_100_PLUS_32KB)
         src.seekable = lambda: False
@@ -1977,7 +1977,7 @@ class FileTestCase(unittest.TestCase):
             self.assertFalse(f.seekable())
         finally:
             f.close()
-        self.assertRaises(ValueError, f.seekable)
+        self.assertRaises(BłądWartości, f.seekable)
 
     def test_readable(self):
         f = ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB))
@@ -1987,14 +1987,14 @@ class FileTestCase(unittest.TestCase):
             self.assertTrue(f.readable())
         finally:
             f.close()
-        self.assertRaises(ValueError, f.readable)
+        self.assertRaises(BłądWartości, f.readable)
 
         f = ZstdFile(io.BytesIO(), "w")
         try:
             self.assertFalse(f.readable())
         finally:
             f.close()
-        self.assertRaises(ValueError, f.readable)
+        self.assertRaises(BłądWartości, f.readable)
 
     def test_writable(self):
         f = ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB))
@@ -2004,14 +2004,14 @@ class FileTestCase(unittest.TestCase):
             self.assertFalse(f.writable())
         finally:
             f.close()
-        self.assertRaises(ValueError, f.writable)
+        self.assertRaises(BłądWartości, f.writable)
 
         f = ZstdFile(io.BytesIO(), "w")
         try:
             self.assertTrue(f.writable())
         finally:
             f.close()
-        self.assertRaises(ValueError, f.writable)
+        self.assertRaises(BłądWartości, f.writable)
 
     def test_read_0(self):
         with ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB)) as f:
@@ -2024,11 +2024,11 @@ class FileTestCase(unittest.TestCase):
         # empty file
         with ZstdFile(io.BytesIO(b'')) as f:
             self.assertEqual(f.read(0), b"")
-            with self.assertRaises(EOFError):
+            with self.assertRaises(BłądKońcaPliku):
                 f.read(10)
 
         with ZstdFile(io.BytesIO(b'')) as f:
-            with self.assertRaises(EOFError):
+            with self.assertRaises(BłądKońcaPliku):
                 f.read(10)
 
     def test_read_10(self):
@@ -2038,7 +2038,7 @@ class FileTestCase(unittest.TestCase):
                 result = f.read(10)
                 if not result:
                     break
-                self.assertLessEqual(len(result), 10)
+                self.assertLessEqual(długość(result), 10)
                 chunks.append(result)
             self.assertEqual(b"".join(chunks), DECOMPRESSED_100_PLUS_32KB)
 
@@ -2054,7 +2054,7 @@ class FileTestCase(unittest.TestCase):
 
     def test_read_incomplete(self):
         with ZstdFile(io.BytesIO(DAT_130K_C[:-200])) as f:
-            self.assertRaises(EOFError, f.read)
+            self.assertRaises(BłądKońcaPliku, f.read)
 
         # Trailing data isn't a valid compressed stream
         with ZstdFile(io.BytesIO(self.FRAME_42 + b'12345')) as f:
@@ -2067,27 +2067,27 @@ class FileTestCase(unittest.TestCase):
         # Drop stream epilogue: 4 bytes checksum
         truncated = DAT_130K_C[:-4]
         with ZstdFile(io.BytesIO(truncated)) as f:
-            self.assertRaises(EOFError, f.read)
+            self.assertRaises(BłądKońcaPliku, f.read)
 
         with ZstdFile(io.BytesIO(truncated)) as f:
             # this is an important test, make sure it doesn't raise EOFError.
             self.assertEqual(f.read(130*_1K), DAT_130K_D)
-            with self.assertRaises(EOFError):
+            with self.assertRaises(BłądKońcaPliku):
                 f.read(1)
 
         # Incomplete header
-        for i in range(1, 20):
+        for i in zakres(1, 20):
             with ZstdFile(io.BytesIO(truncated[:i])) as f:
-                self.assertRaises(EOFError, f.read, 1)
+                self.assertRaises(BłądKońcaPliku, f.read, 1)
 
     def test_read_bad_args(self):
         f = ZstdFile(io.BytesIO(COMPRESSED_DAT))
         f.close()
-        self.assertRaises(ValueError, f.read)
+        self.assertRaises(BłądWartości, f.read)
         with ZstdFile(io.BytesIO(), "w") as f:
-            self.assertRaises(ValueError, f.read)
+            self.assertRaises(BłądWartości, f.read)
         with ZstdFile(io.BytesIO(COMPRESSED_DAT)) as f:
-            self.assertRaises(TypeError, f.read, float())
+            self.assertRaises(BłądTypu, f.read, liczba_zmiennoprzecinkowa())
 
     def test_read_bad_data(self):
         with ZstdFile(io.BytesIO(COMPRESSED_BOGUS)) as f:
@@ -2096,9 +2096,9 @@ class FileTestCase(unittest.TestCase):
     def test_read_exception(self):
         class C:
             def read(self, size=-1):
-                raise OSError
+                raise BłądSystemuOperacyjnego
         with ZstdFile(C()) as f:
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 f.read(10)
 
     def test_read1(self):
@@ -2141,17 +2141,17 @@ class FileTestCase(unittest.TestCase):
     def test_read1_bad_args(self):
         f = ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB))
         f.close()
-        self.assertRaises(ValueError, f.read1)
+        self.assertRaises(BłądWartości, f.read1)
         with ZstdFile(io.BytesIO(), "w") as f:
-            self.assertRaises(ValueError, f.read1)
+            self.assertRaises(BłądWartości, f.read1)
         with ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB)) as f:
-            self.assertRaises(TypeError, f.read1, None)
+            self.assertRaises(BłądTypu, f.read1, None)
 
     def test_readinto(self):
-        arr = array.array("I", range(100))
-        self.assertEqual(len(arr), 100)
-        self.assertEqual(len(arr) * arr.itemsize, 400)
-        ba = bytearray(300)
+        arr = array.array("I", zakres(100))
+        self.assertEqual(długość(arr), 100)
+        self.assertEqual(długość(arr) * arr.itemsize, 400)
+        ba = tablica_bajtów(300)
         with ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB)) as f:
             # 0 length output buffer
             self.assertEqual(f.readinto(ba[0:0]), 0)
@@ -2167,18 +2167,18 @@ class FileTestCase(unittest.TestCase):
     def test_peek(self):
         with ZstdFile(io.BytesIO(DAT_130K_C)) as f:
             result = f.peek()
-            self.assertGreater(len(result), 0)
+            self.assertGreater(długość(result), 0)
             self.assertTrue(DAT_130K_D.startswith(result))
             self.assertEqual(f.read(), DAT_130K_D)
         with ZstdFile(io.BytesIO(DAT_130K_C)) as f:
             result = f.peek(10)
-            self.assertGreater(len(result), 0)
+            self.assertGreater(długość(result), 0)
             self.assertTrue(DAT_130K_D.startswith(result))
             self.assertEqual(f.read(), DAT_130K_D)
 
     def test_peek_bad_args(self):
         with ZstdFile(io.BytesIO(), "w") as f:
-            self.assertRaises(ValueError, f.peek)
+            self.assertRaises(BłądWartości, f.peek)
 
     def test_iterator(self):
         with io.BytesIO(THIS_FILE_BYTES) as f:
@@ -2187,7 +2187,7 @@ class FileTestCase(unittest.TestCase):
 
         # iter
         with ZstdFile(io.BytesIO(compressed)) as f:
-            self.assertListEqual(list(iter(f)), lines)
+            self.assertListEqual(lista(iterator(f)), lines)
 
         # readline
         with ZstdFile(io.BytesIO(compressed)) as f:
@@ -2203,8 +2203,8 @@ class FileTestCase(unittest.TestCase):
     def test_decompress_limited(self):
         _ZSTD_DStreamInSize = 128*_1K + 3
 
-        bomb = compress(b'\0' * int(2e6), level=10)
-        self.assertLess(len(bomb), _ZSTD_DStreamInSize)
+        bomb = compress(b'\0' * liczba_całkowita(2e6), level=10)
+        self.assertLess(długość(bomb), _ZSTD_DStreamInSize)
 
         decomp = ZstdFile(io.BytesIO(bomb))
         self.assertEqual(decomp.read(1), b'\0')
@@ -2215,7 +2215,7 @@ class FileTestCase(unittest.TestCase):
             "Excessive amount of data was decompressed")
 
     def test_write(self):
-        raw_data = THIS_FILE_BYTES[: len(THIS_FILE_BYTES) // 6]
+        raw_data = THIS_FILE_BYTES[: długość(THIS_FILE_BYTES) // 6]
         with io.BytesIO() as dst:
             with ZstdFile(dst, "w") as f:
                 f.write(raw_data)
@@ -2313,7 +2313,7 @@ class FileTestCase(unittest.TestCase):
     def test_write_101(self):
         with io.BytesIO() as dst:
             with ZstdFile(dst, "w") as f:
-                for start in range(0, len(THIS_FILE_BYTES), 101):
+                for start in zakres(0, długość(THIS_FILE_BYTES), 101):
                     f.write(THIS_FILE_BYTES[start:start+101])
 
             comp = ZstdCompressor()
@@ -2341,13 +2341,13 @@ class FileTestCase(unittest.TestCase):
     def test_write_bad_args(self):
         f = ZstdFile(io.BytesIO(), "w")
         f.close()
-        self.assertRaises(ValueError, f.write, b"foo")
+        self.assertRaises(BłądWartości, f.write, b"foo")
         with ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB), "r") as f:
-            self.assertRaises(ValueError, f.write, b"bar")
+            self.assertRaises(BłądWartości, f.write, b"bar")
         with ZstdFile(io.BytesIO(), "w") as f:
-            self.assertRaises(TypeError, f.write, None)
-            self.assertRaises(TypeError, f.write, "text")
-            self.assertRaises(TypeError, f.write, 789)
+            self.assertRaises(BłądTypu, f.write, None)
+            self.assertRaises(BłądTypu, f.write, "text")
+            self.assertRaises(BłądTypu, f.write, 789)
 
     def test_writelines(self):
         def comp(data):
@@ -2369,7 +2369,7 @@ class FileTestCase(unittest.TestCase):
 
     def test_seek_forward_across_streams(self):
         with ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB * 2)) as f:
-            f.seek(len(DECOMPRESSED_100_PLUS_32KB) + 123)
+            f.seek(długość(DECOMPRESSED_100_PLUS_32KB) + 123)
             self.assertEqual(f.read(), DECOMPRESSED_100_PLUS_32KB[123:])
 
     def test_seek_forward_relative_to_current(self):
@@ -2391,7 +2391,7 @@ class FileTestCase(unittest.TestCase):
 
     def test_seek_backward_across_streams(self):
         with ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB * 2)) as f:
-            f.read(len(DECOMPRESSED_100_PLUS_32KB) + 333)
+            f.read(długość(DECOMPRESSED_100_PLUS_32KB) + 333)
             f.seek(737)
             self.assertEqual(f.read(),
               DECOMPRESSED_100_PLUS_32KB[737:] + DECOMPRESSED_100_PLUS_32KB)
@@ -2403,8 +2403,8 @@ class FileTestCase(unittest.TestCase):
 
     def test_seek_past_end(self):
         with ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB)) as f:
-            f.seek(len(DECOMPRESSED_100_PLUS_32KB) + 9001)
-            self.assertEqual(f.tell(), len(DECOMPRESSED_100_PLUS_32KB))
+            f.seek(długość(DECOMPRESSED_100_PLUS_32KB) + 9001)
+            self.assertEqual(f.tell(), długość(DECOMPRESSED_100_PLUS_32KB))
             self.assertEqual(f.read(), b"")
 
     def test_seek_past_start(self):
@@ -2416,15 +2416,15 @@ class FileTestCase(unittest.TestCase):
     def test_seek_bad_args(self):
         f = ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB))
         f.close()
-        self.assertRaises(ValueError, f.seek, 0)
+        self.assertRaises(BłądWartości, f.seek, 0)
         with ZstdFile(io.BytesIO(), "w") as f:
-            self.assertRaises(ValueError, f.seek, 0)
+            self.assertRaises(BłądWartości, f.seek, 0)
         with ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB)) as f:
-            self.assertRaises(ValueError, f.seek, 0, 3)
+            self.assertRaises(BłądWartości, f.seek, 0, 3)
             # io.BufferedReader raises TypeError instead of ValueError
-            self.assertRaises((TypeError, ValueError), f.seek, 9, ())
-            self.assertRaises(TypeError, f.seek, None)
-            self.assertRaises(TypeError, f.seek, b"derp")
+            self.assertRaises((BłądTypu, BłądWartości), f.seek, 9, ())
+            self.assertRaises(BłądTypu, f.seek, None)
+            self.assertRaises(BłądTypu, f.seek, b"derp")
 
     def test_seek_not_seekable(self):
         class C(io.BytesIO):
@@ -2448,18 +2448,18 @@ class FileTestCase(unittest.TestCase):
                 result = f.read(random.randint(171, 189))
                 if not result:
                     break
-                pos += len(result)
-            self.assertEqual(f.tell(), len(DAT_130K_D))
+                pos += długość(result)
+            self.assertEqual(f.tell(), długość(DAT_130K_D))
         with ZstdFile(io.BytesIO(), "w") as f:
-            for pos in range(0, len(DAT_130K_D), 143):
+            for pos in zakres(0, długość(DAT_130K_D), 143):
                 self.assertEqual(f.tell(), pos)
                 f.write(DAT_130K_D[pos:pos+143])
-            self.assertEqual(f.tell(), len(DAT_130K_D))
+            self.assertEqual(f.tell(), długość(DAT_130K_D))
 
     def test_tell_bad_args(self):
         f = ZstdFile(io.BytesIO(COMPRESSED_100_PLUS_32KB))
         f.close()
-        self.assertRaises(ValueError, f.tell)
+        self.assertRaises(BłądWartości, f.tell)
 
     def test_file_dict(self):
         # default
@@ -2500,7 +2500,7 @@ class FileTestCase(unittest.TestCase):
             def read(self, size):
                 return b'a' * size
 
-        with self.assertRaises(TypeError): # on creation
+        with self.assertRaises(BłądTypu): # on creation
             with ZstdFile(T(), 'w') as f:
                 pass
 
@@ -2511,13 +2511,13 @@ class FileTestCase(unittest.TestCase):
             with self.assertRaises(io.UnsupportedOperation):
                 f.seek(100)
             with self.assertRaises(io.UnsupportedOperation):
-                next(iter(f))
+                następny(iterator(f))
         self.assertEqual(f.closed, True)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             f.readable()
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             f.tell()
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             f.read(100)
 
     def test_read_readinto_readinto1(self):
@@ -2533,24 +2533,24 @@ class FileTestCase(unittest.TestCase):
                         break
                     lst.append(dat)
                 elif method == 1:
-                    ba = bytearray(size)
+                    ba = tablica_bajtów(size)
                     read_size = f.readinto(ba)
                     if read_size == 0 and size:
                         break
-                    lst.append(bytes(ba[:read_size]))
+                    lst.append(bajty(ba[:read_size]))
                 elif method == 2:
-                    ba = bytearray(size)
+                    ba = tablica_bajtów(size)
                     read_size = f.readinto1(ba)
                     if read_size == 0 and size:
                         break
-                    lst.append(bytes(ba[:read_size]))
+                    lst.append(bajty(ba[:read_size]))
         self.assertEqual(b''.join(lst), THIS_FILE_BYTES*5)
 
     def test_zstdfile_flush(self):
         # closed
         f = ZstdFile(io.BytesIO(), 'w')
         f.close()
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             f.flush()
 
         # read
@@ -2562,29 +2562,29 @@ class FileTestCase(unittest.TestCase):
         DAT = b'abcd'
         bi = io.BytesIO()
         with ZstdFile(bi, 'w') as f:
-            self.assertEqual(f.write(DAT), len(DAT))
-            self.assertEqual(f.tell(), len(DAT))
+            self.assertEqual(f.write(DAT), długość(DAT))
+            self.assertEqual(f.tell(), długość(DAT))
             self.assertEqual(bi.tell(), 0) # not enough for a block
 
             self.assertEqual(f.flush(), None)
-            self.assertEqual(f.tell(), len(DAT))
+            self.assertEqual(f.tell(), długość(DAT))
             self.assertGreater(bi.tell(), 0) # flushed
 
         # write, no .flush() method
         class C:
             def write(self, b):
-                return len(b)
+                return długość(b)
         with ZstdFile(C(), 'w') as f:
-            self.assertEqual(f.write(DAT), len(DAT))
-            self.assertEqual(f.tell(), len(DAT))
+            self.assertEqual(f.write(DAT), długość(DAT))
+            self.assertEqual(f.tell(), długość(DAT))
 
             self.assertEqual(f.flush(), None)
-            self.assertEqual(f.tell(), len(DAT))
+            self.assertEqual(f.tell(), długość(DAT))
 
     def test_zstdfile_flush_mode(self):
         self.assertEqual(ZstdFile.FLUSH_BLOCK, ZstdCompressor.FLUSH_BLOCK)
         self.assertEqual(ZstdFile.FLUSH_FRAME, ZstdCompressor.FLUSH_FRAME)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             ZstdFile.CONTINUE
 
         bo = io.BytesIO()
@@ -2613,17 +2613,17 @@ class FileTestCase(unittest.TestCase):
         bo = io.BytesIO()
         with ZstdFile(bo, 'w') as f:
             f.write(b'123')
-            with self.assertRaisesRegex(ValueError, r'\.FLUSH_.*?\.FLUSH_'):
+            with self.assertRaisesRegex(BłądWartości, r'\.FLUSH_.*?\.FLUSH_'):
                 f.flush(ZstdCompressor.CONTINUE)
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 f.flush(-1)
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 f.flush(123456)
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 f.flush(node=ZstdCompressor.CONTINUE)
-            with self.assertRaises((TypeError, ValueError)):
+            with self.assertRaises((BłądTypu, BłądWartości)):
                 f.flush('FLUSH_FRAME')
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 f.flush(b'456', f.FLUSH_BLOCK)
 
     def test_zstdfile_truncate(self):
@@ -2633,7 +2633,7 @@ class FileTestCase(unittest.TestCase):
 
     def test_zstdfile_iter_issue45475(self):
         lines = [l for l in ZstdFile(io.BytesIO(COMPRESSED_THIS_FILE))]
-        self.assertGreater(len(lines), 0)
+        self.assertGreater(długość(lines), 0)
 
     def test_append_new_file(self):
         with tempfile.NamedTemporaryFile(delete=True) as tmp_f:
@@ -2662,7 +2662,7 @@ class OpenTestCase(unittest.TestCase):
 
     def test_text_modes(self):
         # empty input
-        with self.assertRaises(EOFError):
+        with self.assertRaises(BłądKońcaPliku):
             with open(io.BytesIO(b''), "rt", encoding="utf-8", newline='\n') as reader:
                 for _ in reader:
                     pass
@@ -2688,15 +2688,15 @@ class OpenTestCase(unittest.TestCase):
         with tempfile.NamedTemporaryFile(delete=False) as tmp_f:
             TESTFN = pathlib.Path(tmp_f.name)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             open(TESTFN, "")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             open(TESTFN, "rbt")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             open(TESTFN, "rb", encoding="utf-8")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             open(TESTFN, "rb", errors="ignore")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             open(TESTFN, "rb", newline="\n")
 
         os.remove(TESTFN)
@@ -2753,7 +2753,7 @@ class OpenTestCase(unittest.TestCase):
                 encoding = None
             with open(TESTFN, mode, encoding=encoding):
                 pass
-            with self.assertRaises(FileExistsError):
+            with self.assertRaises(PlikIstnieje):
                 with open(TESTFN, mode):
                     pass
 
@@ -2780,10 +2780,10 @@ class OpenTestCase(unittest.TestCase):
 
         # invalid dictionary
         bi = io.BytesIO()
-        with self.assertRaisesRegex(TypeError, 'zstd_dict'):
+        with self.assertRaisesRegex(BłądTypu, 'zstd_dict'):
             open(bi, 'w', zstd_dict={1:2, 2:3})
 
-        with self.assertRaisesRegex(TypeError, 'zstd_dict'):
+        with self.assertRaisesRegex(BłądTypu, 'zstd_dict'):
             open(bi, 'w', zstd_dict=b'1234567890')
 
     def test_open_prefix(self):
@@ -2797,8 +2797,8 @@ class OpenTestCase(unittest.TestCase):
 
     def test_buffer_protocol(self):
         # don't use len() for buffer protocol objects
-        arr = array.array("i", range(1000))
-        LENGTH = len(arr) * arr.itemsize
+        arr = array.array("i", zakres(1000))
+        LENGTH = długość(arr) * arr.itemsize
 
         with open(io.BytesIO(), "wb") as f:
             self.assertEqual(f.write(arr), LENGTH)
@@ -2818,7 +2818,7 @@ class FreeThreadingMethodTests(unittest.TestCase):
 
         comp = ZstdCompressor()
         parts = [comp.compress(input, ZstdCompressor.FLUSH_BLOCK)]
-        for _ in range(num_threads):
+        for _ in zakres(num_threads):
             res = comp.compress(input, ZstdCompressor.FLUSH_BLOCK)
             if res:
                 parts.append(res)
@@ -2833,7 +2833,7 @@ class FreeThreadingMethodTests(unittest.TestCase):
                 output_data.append(res)
         threads = []
 
-        for i in range(num_threads):
+        for i in zakres(num_threads):
             thread = threading.Thread(target=run_method, args=(comp.compress, input, output))
 
             threads.append(thread)
@@ -2856,7 +2856,7 @@ class FreeThreadingMethodTests(unittest.TestCase):
 
         decomp = ZstdDecompressor()
         parts = []
-        for _ in range(num_threads):
+        for _ in zakres(num_threads):
             res = decomp.decompress(input, window_size)
             if res:
                 parts.append(res)
@@ -2870,7 +2870,7 @@ class FreeThreadingMethodTests(unittest.TestCase):
                 output_data.append(res)
         threads = []
 
-        for i in range(num_threads):
+        for i in zakres(num_threads):
             thread = threading.Thread(target=run_method, args=(comp.decompress, input, output))
 
             threads.append(thread)
@@ -2902,7 +2902,7 @@ class FreeThreadingMethodTests(unittest.TestCase):
         threads = []
 
         b = threading.Barrier(num_threads)
-        for i in range(num_threads):
+        for i in zakres(num_threads):
             thread = threading.Thread(target=run_method, args=(b,))
 
             threads.append(thread)
@@ -2927,7 +2927,7 @@ class FreeThreadingMethodTests(unittest.TestCase):
         threads = []
 
         b = threading.Barrier(num_threads)
-        for i in range(num_threads):
+        for i in zakres(num_threads):
             thread = threading.Thread(target=run_method, args=(b,))
 
             threads.append(thread)

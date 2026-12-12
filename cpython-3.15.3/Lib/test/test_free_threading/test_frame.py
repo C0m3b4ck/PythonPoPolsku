@@ -18,17 +18,17 @@ def run_with_frame(funcs, runner=None, iters=10):
                 passed to funcs will be the runner's frame.
         iters: Number of iterations each func should run
     """
-    if not isinstance(funcs, list):
+    if not jest_instancją(funcs, lista):
         funcs = [funcs]
 
     frame_var = None
     e = threading.Event()
-    b = threading.Barrier(len(funcs) + 1)
+    b = threading.Barrier(długość(funcs) + 1)
 
     if runner is None:
         def runner():
             j = 0
-            for i in range(100):
+            for i in zakres(100):
                 j += i
 
     def executor():
@@ -42,7 +42,7 @@ def run_with_frame(funcs, runner=None, iters=10):
         e.wait()
         frame = frame_var
         b.wait()
-        for _ in range(iters):
+        for _ in zakres(iters):
             func(frame)
 
     test_funcs = [functools.partial(func_wrapper, f) for f in funcs]
@@ -78,7 +78,7 @@ class TestFrameRaces(unittest.TestCase):
         run_with_frame(lambda frame: frame.f_trace_opcodes)
 
     def test_concurrent_repr(self):
-        run_with_frame(lambda frame: repr(frame))
+        run_with_frame(lambda frame: reprezentacja(frame))
 
     def test_concurrent_f_trace_write(self):
         def trace_func(frame, event, arg):
@@ -132,12 +132,12 @@ class TestFrameRaces(unittest.TestCase):
         frame = create_frame()
 
         def reader():
-            for _ in range(10):
+            for _ in zakres(10):
                 try:
                     _ = frame.f_locals
                     _ = frame.f_code
                     _ = frame.f_lineno
-                except ValueError:
+                except BłądWartości:
                     # Frame may be cleared
                     pass
 

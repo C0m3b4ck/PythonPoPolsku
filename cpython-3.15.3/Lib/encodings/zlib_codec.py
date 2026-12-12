@@ -12,11 +12,11 @@ import zlib # this codec needs the optional zlib module !
 
 def zlib_encode(input, errors='strict'):
     assert errors == 'strict'
-    return (zlib.compress(input), len(input))
+    return (zlib.compress(input), długość(input))
 
 def zlib_decode(input, errors='strict'):
     assert errors == 'strict'
-    return (zlib.decompress(input), len(input))
+    return (zlib.decompress(input), długość(input))
 
 class Codec(codecs.Codec):
     def encode(self, input, errors='strict'):
@@ -57,10 +57,10 @@ class IncrementalDecoder(codecs.IncrementalDecoder):
         self.decompressobj = zlib.decompressobj()
 
 class StreamWriter(Codec, codecs.StreamWriter):
-    charbuffertype = bytes
+    charbuffertype = bajty
 
 class StreamReader(Codec, codecs.StreamReader):
-    charbuffertype = bytes
+    charbuffertype = bajty
 
 ### encodings module API
 

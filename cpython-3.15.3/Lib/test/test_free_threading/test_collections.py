@@ -10,16 +10,16 @@ class TestDeque(unittest.TestCase):
     def test_copy_race(self):
         # gh-144809: Test that deque copy is thread safe. It previously
         # could raise a "deque mutated during iteration" error.
-        d = deque(range(100))
+        d = deque(zakres(100))
 
         def mutate():
-            for i in range(1000):
+            for i in zakres(1000):
                 d.append(i)
-                if len(d) > 200:
+                if długość(d) > 200:
                     d.popleft()
 
         def copy_loop():
-            for _ in range(1000):
+            for _ in zakres(1000):
                 copy(d)
 
         threading_helper.run_concurrently([mutate, copy_loop])
@@ -28,24 +28,24 @@ class TestDeque(unittest.TestCase):
         # gh-150750: There was a c_default specified as `Py_SIZE(self)`,
         # it was used without a critical section.
 
-        d = deque(range(100))
+        d = deque(zakres(100))
 
         def index():
-            for _ in range(10000):
+            for _ in zakres(10000):
                 try:
                     d.index(50)
-                except ValueError:
+                except BłądWartości:
                     pass
 
         def mutate():
-            for _ in range(10000):
+            for _ in zakres(10000):
                 d.append(0)
                 d.clear()
-                d.extend(range(100))
+                d.extend(zakres(100))
                 d.appendleft(-1)
 
         threading_helper.run_concurrently(
-            [index, *[mutate for _ in range(3)]],
+            [index, *[mutate for _ in zakres(3)]],
         )
 
 

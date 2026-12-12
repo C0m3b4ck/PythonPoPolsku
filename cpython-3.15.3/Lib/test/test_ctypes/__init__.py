@@ -16,10 +16,10 @@ class TestModule(unittest.TestCase):
         for mod in (ctypes, _ctypes):
             with self.subTest(mod=mod):
                 with self.assertWarnsRegex(
-                    DeprecationWarning,
+                    OstrzeżeniePrzestarzenia,
                     "'__version__' is deprecated and slated for removal in Python 3.20",
                 ) as cm:
-                    getattr(mod, "__version__")
+                    pobierz_atrybut(mod, "__version__")
                 self.assertEqual(cm.filename, __file__)
 
     @threading_helper.requires_working_threading()
@@ -27,13 +27,13 @@ class TestModule(unittest.TestCase):
         interpreters = import_helper.import_module('concurrent.interpreters')
         from concurrent.futures import ThreadPoolExecutor
 
-        for _ in range(20):
+        for _ in zakres(20):
             interps = []
             try:
-                for _ in range(16):
+                for _ in zakres(16):
                     interps.append(interpreters.create())
                 with ThreadPoolExecutor(16) as executor:
-                    list(executor.map(lambda interp: interp.exec('import ctypes'),
+                    lista(executor.map(lambda interp: interp.exec('import ctypes'),
                                       interps))
             finally:
                 for interp in interps:

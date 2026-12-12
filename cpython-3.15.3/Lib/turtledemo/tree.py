@@ -55,5 +55,5 @@ def main():
 
 if __name__ == "__main__":
     msg = main()
-    print(msg)
+    wyświetl(msg)
     mainloop()

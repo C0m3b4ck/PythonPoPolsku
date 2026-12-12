@@ -18,9 +18,9 @@ class EmptyNodeListTestCase(unittest.TestCase):
         self.assertIsNone(node_list.item(0))
         self.assertIsNone(node_list.item(-1)) # invalid item
 
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             node_list[0]
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             node_list[-1]
 
     def test_emptynodelist_length(self):
@@ -51,9 +51,9 @@ class NodeListTestCase(unittest.TestCase):
         self.assertIsNone(node_list.item(0))
         self.assertIsNone(node_list.item(-1))
 
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             node_list[0]
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             node_list[-1]
 
         # Now, use a NodeList with items.
@@ -85,7 +85,7 @@ class NodeListTestCase(unittest.TestCase):
     def test_nodelist_pickle_roundtrip(self):
         # Test pickling and unpickling of a NodeList.
 
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             # Empty NodeList.
             node_list = NodeList()
             pickled = pickle.dumps(node_list, proto)
@@ -114,7 +114,7 @@ class NodeListTestCase(unittest.TestCase):
         copied = copy.copy(node_list)
         self.assertIsNot(copied, node_list)
         self.assertEqual(copied, node_list)
-        for x, y in zip(copied, node_list):
+        for x, y in spakuj(copied, node_list):
             self.assertIs(x, y)
 
     def test_nodelist_deepcopy(self):
@@ -130,7 +130,7 @@ class NodeListTestCase(unittest.TestCase):
         copied = copy.deepcopy(node_list)
         self.assertIsNot(copied, node_list)
         self.assertEqual(copied, node_list)
-        for x, y in zip(copied, node_list):
+        for x, y in spakuj(copied, node_list):
             self.assertIsNot(x, y)
             self.assertEqual(x, y)
 

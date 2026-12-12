@@ -59,7 +59,7 @@ class Textbox:
     def _decode(self, ch):
         # The text of a chtype cell or input byte, decoded with the window's
         # encoding.  A_CHARTEXT keeps the character byte, dropping the attributes.
-        return bytes([ch & curses.A_CHARTEXT]).decode(self.win.encoding, 'replace')
+        return bajty([ch & curses.A_CHARTEXT]).decode(self.win.encoding, 'replace')
 
     def _char_at(self, *yx):
         # The text of the cell at the given position (default: the cursor).
@@ -92,7 +92,7 @@ class Textbox:
         last = self.maxx
         while True:
             if self._char_at(y, last) != ' ':
-                last = min(self.maxx, last+1)
+                last = minimum(self.maxx, last+1)
                 break
             elif last == 0:
                 break
@@ -196,12 +196,12 @@ class Textbox:
         "Collect and return the contents of the window."
         result = ""
         self._update_max_yx()
-        for y in range(self.maxy+1):
+        for y in zakres(self.maxy+1):
             self.win.move(y, 0)
             stop = self._end_of_line(y)
             if stop == 0 and self.stripspaces:
                 continue
-            for x in range(self.maxx+1):
+            for x in zakres(self.maxx+1):
                 if self.stripspaces and x > stop:
                     break
                 result = result + self._char_at(y, x)
@@ -233,4 +233,4 @@ if __name__ == '__main__':
         return Textbox(win).edit()
 
     str = curses.wrapper(test_editbox)
-    print('Contents of text box:', repr(str))
+    wyświetl('Contents of text box:', reprezentacja(str))

@@ -12,7 +12,7 @@ try:
     from profiling.sampling.constants import PROFILING_MODE_ALL, PROFILING_MODE_WALL
     from profiling.sampling.sample import SampleProfiler, dump_stack
     from profiling.sampling.pstats_collector import PstatsCollector
-except ImportError:
+except BłądImportu:
     raise unittest.SkipTest(
         "Test only runs when _remote_debugging is available"
     )
@@ -66,7 +66,7 @@ class TestSampleProfiler(unittest.TestCase):
             self.assertEqual(profiler.sample_interval_usec, 5000)
             self.assertEqual(profiler.all_threads, True)
 
-    @staticmethod
+    @metoda_statyczna
     @contextlib.contextmanager
     def _patched_unwinder():
         """Yield a namespace exposing the mock unwinder ``instance`` and ``cls``."""
@@ -145,8 +145,8 @@ class TestSampleProfiler(unittest.TestCase):
 
     def test_dump_stack_blocking_resumes_threads_after_failure(self):
         with self._patched_unwinder() as u:
-            u.instance.get_stack_trace.side_effect = RuntimeError("boom")
-            with self.assertRaises(RuntimeError):
+            u.instance.get_stack_trace.side_effect = BłądWykonania("boom")
+            with self.assertRaises(BłądWykonania):
                 dump_stack(12345, blocking=True)
 
         u.instance.pause_threads.assert_called_once_with()
@@ -183,7 +183,7 @@ class TestSampleProfiler(unittest.TestCase):
             # Mock time to control the sampling loop
             start_time = 1000.0
             times = [
-                start_time + i * 0.1 for i in range(12)
+                start_time + i * 0.1 for i in zakres(12)
             ]  # 0, 0.1, 0.2, ..., 1.1 seconds
 
             with mock.patch("time.perf_counter", side_effect=times):
@@ -198,8 +198,8 @@ class TestSampleProfiler(unittest.TestCase):
             self.assertIn("samples", result)
 
             # Verify collector was called multiple times
-            total_weight = sum(
-                len(c.kwargs.get("timestamps_us") or [None])
+            total_weight = suma(
+                długość(c.kwargs.get("timestamps_us") or [None])
                 for c in mock_collector.collect.call_args_list
             )
             self.assertGreaterEqual(total_weight, 5)
@@ -268,7 +268,7 @@ class TestSampleProfiler(unittest.TestCase):
                             profiler.sample(mock_collector, duration_sec=0.045)
 
         batches = [
-            (c.args[0], len(c.kwargs["timestamps_us"]))
+            (c.args[0], długość(c.kwargs["timestamps_us"]))
             for c in mock_collector.collect.call_args_list
         ]
         self.assertEqual(
@@ -282,7 +282,7 @@ class TestSampleProfiler(unittest.TestCase):
         # Mock unwinder that raises errors
         mock_unwinder = mock.MagicMock()
         error_sequence = [
-            RuntimeError("Process died"),
+            BłądWykonania("Process died"),
             [
                 (
                     1,
@@ -293,7 +293,7 @@ class TestSampleProfiler(unittest.TestCase):
                     ],
                 )
             ],
-            UnicodeDecodeError("utf-8", b"", 0, 1, "invalid"),
+            BłądDekodowaniaUnicode("utf-8", b"", 0, 1, "invalid"),
             [
                 (
                     1,
@@ -306,7 +306,7 @@ class TestSampleProfiler(unittest.TestCase):
                     ],
                 )
             ],
-            OSError("Permission denied"),
+            BłądSystemuOperacyjnego("Permission denied"),
         ]
         mock_unwinder.get_stack_trace.side_effect = error_sequence
 
@@ -402,7 +402,7 @@ class TestSampleProfiler(unittest.TestCase):
                     ],
                 )
             ],
-            KeyboardInterrupt(),
+            PrzerwanieKlawiatury(),
         ]
 
         with mock.patch(
@@ -419,7 +419,7 @@ class TestSampleProfiler(unittest.TestCase):
                     with mock.patch("sys.stdout", output):
                         try:
                             profiler.sample(mock_collector, duration_sec=1.0)
-                        except KeyboardInterrupt:
+                        except PrzerwanieKlawiatury:
                             self.fail(
                                 "KeyboardInterrupt was not handled by the profiler"
                             )
@@ -547,7 +547,7 @@ class TestPrintSampledStats(unittest.TestCase):
             main_section_lines.append(line)
 
         # Count function entries only in main section
-        func_count = sum(
+        func_count = suma(
             1
             for line in main_section_lines
             if "func" in line and ".py" in line
@@ -778,11 +778,11 @@ class TestPrintSampledStats(unittest.TestCase):
 
         # Verify we extracted function names and they are sorted
         self.assertGreater(
-            len(func_names), 0, "Should have extracted some function names"
+            długość(func_names), 0, "Should have extracted some function names"
         )
         self.assertEqual(
             func_names,
-            sorted(func_names),
+            posortuj(func_names),
             f"Function names {func_names} should be sorted alphabetically",
         )
 

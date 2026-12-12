@@ -37,7 +37,7 @@ import functools
 from contextlib import nullcontext
 try:
     import ctypes
-except ImportError:
+except BłądImportu:
     ctypes = None
 
 
@@ -48,7 +48,7 @@ from ssl import Purpose, TLSVersion, _TLSContentType, _TLSMessageType, _TLSAlert
 
 Py_DEBUG_WIN32 = support.Py_DEBUG and sys.platform == 'win32'
 
-PROTOCOLS = sorted(ssl._PROTOCOL_NAMES)
+PROTOCOLS = posortuj(ssl._PROTOCOL_NAMES)
 HOST = socket_helper.HOST
 IS_AWS_LC = "AWS-LC" in ssl.OPENSSL_VERSION
 IS_LIBRESSL = "LibreSSL" in ssl.OPENSSL_VERSION
@@ -64,7 +64,7 @@ CAN_IGNORE_UNKNOWN_OPENSSL_SIGALGS = ssl.OPENSSL_VERSION_INFO >= (3, 3)
 CAN_GET_SELECTED_OPENSSL_SIGALG = ssl.OPENSSL_VERSION_INFO >= (3, 5)
 PY_SSL_DEFAULT_CIPHERS = sysconfig.get_config_var('PY_SSL_DEFAULT_CIPHERS')
 
-HAS_KEYLOG = hasattr(ssl.SSLContext, 'keylog_filename')
+HAS_KEYLOG = ma_atrybut(ssl.SSLContext, 'keylog_filename')
 requires_keylog = unittest.skipUnless(
     HAS_KEYLOG, 'test requires OpenSSL 1.1.1 with keylog callback')
 CAN_SET_KEYLOG = HAS_KEYLOG and os.name != "nt"
@@ -81,9 +81,9 @@ for proto, ver in (
     ("PROTOCOL_TLSv1_1", "TLSv1_1"),
 ):
     try:
-        proto = getattr(ssl, proto)
-        ver = getattr(ssl.TLSVersion, ver)
-    except AttributeError:
+        proto = pobierz_atrybut(ssl, proto)
+        ver = pobierz_atrybut(ssl.TLSVersion, ver)
+    except BłądAtrybutu:
         continue
     PROTOCOL_TO_TLS_VERSION[proto] = ver
 
@@ -109,7 +109,7 @@ BYTES_CAPATH = os.fsencode(CAPATH)
 CAFILE_NEURONIO = data_file("capath", "4e1295a3.0")
 CAFILE_CACERT = data_file("capath", "5ed36f99.0")
 
-with open(data_file('keycert.pem.reference')) as file:
+with otwórz(data_file('keycert.pem.reference')) as file:
     CERTFILE_INFO = literal_eval(file.read())
 
 # empty CRL
@@ -120,7 +120,7 @@ SIGNED_CERTFILE = data_file("keycert3.pem")
 SINGED_CERTFILE_ONLY = data_file("cert3.pem")
 SIGNED_CERTFILE_HOSTNAME = 'localhost'
 
-with open(data_file('keycert3.pem.reference')) as file:
+with otwórz(data_file('keycert3.pem.reference')) as file:
     SIGNED_CERTFILE_INFO = literal_eval(file.read())
 
 SIGNED_CERTFILE2 = data_file("keycert4.pem")
@@ -171,11 +171,11 @@ DHFILE = data_file("ffdh3072.pem")
 BYTES_DHFILE = os.fsencode(DHFILE)
 
 # Not defined in all versions of OpenSSL
-OP_NO_COMPRESSION = getattr(ssl, "OP_NO_COMPRESSION", 0)
-OP_SINGLE_DH_USE = getattr(ssl, "OP_SINGLE_DH_USE", 0)
-OP_SINGLE_ECDH_USE = getattr(ssl, "OP_SINGLE_ECDH_USE", 0)
-OP_CIPHER_SERVER_PREFERENCE = getattr(ssl, "OP_CIPHER_SERVER_PREFERENCE", 0)
-OP_ENABLE_MIDDLEBOX_COMPAT = getattr(ssl, "OP_ENABLE_MIDDLEBOX_COMPAT", 0)
+OP_NO_COMPRESSION = pobierz_atrybut(ssl, "OP_NO_COMPRESSION", 0)
+OP_SINGLE_DH_USE = pobierz_atrybut(ssl, "OP_SINGLE_DH_USE", 0)
+OP_SINGLE_ECDH_USE = pobierz_atrybut(ssl, "OP_SINGLE_ECDH_USE", 0)
+OP_CIPHER_SERVER_PREFERENCE = pobierz_atrybut(ssl, "OP_CIPHER_SERVER_PREFERENCE", 0)
+OP_ENABLE_MIDDLEBOX_COMPAT = pobierz_atrybut(ssl, "OP_ENABLE_MIDDLEBOX_COMPAT", 0)
 
 # Ubuntu has patched OpenSSL and changed behavior of security level 2
 # see https://bugs.python.org/issue41561#msg389003
@@ -183,9 +183,9 @@ def is_ubuntu():
     try:
         # Assume that any references of "ubuntu" implies Ubuntu-like distro
         # The workaround is not required for 18.04, but doesn't hurt either.
-        with open("/etc/os-release", encoding="utf-8") as f:
+        with otwórz("/etc/os-release", encoding="utf-8") as f:
             return "ubuntu" in f.read()
-    except FileNotFoundError:
+    except NieZnalezionoPliku:
         return False
 
 if is_ubuntu():
@@ -193,7 +193,7 @@ if is_ubuntu():
         """Lower security level to '1' and allow all ciphers for TLS 1.0/1"""
         for ctx in ctxs:
             if (
-                hasattr(ctx, "minimum_version") and
+                ma_atrybut(ctx, "minimum_version") and
                 ctx.minimum_version <= ssl.TLSVersion.TLSv1_1 and
                 ctx.security_level > 1
             ):
@@ -209,9 +209,9 @@ def has_tls_protocol(protocol):
     :param protocol: enum ssl._SSLMethod member or name
     :return: bool
     """
-    if isinstance(protocol, str):
+    if jest_instancją(protocol, tekst):
         assert protocol.startswith('PROTOCOL_')
-        protocol = getattr(ssl, protocol, None)
+        protocol = pobierz_atrybut(ssl, protocol, None)
         if protocol is None:
             return False
     if protocol in {
@@ -221,7 +221,7 @@ def has_tls_protocol(protocol):
         # auto-negotiate protocols are always available
         return True
     name = protocol.name
-    return has_tls_version(name[len('PROTOCOL_'):])
+    return has_tls_version(name[długość('PROTOCOL_'):])
 
 
 @functools.lru_cache
@@ -231,11 +231,11 @@ def has_tls_version(version):
     :param version: TLS version name or ssl.TLSVersion member
     :return: bool
     """
-    if isinstance(version, str):
+    if jest_instancją(version, tekst):
         version = ssl.TLSVersion.__members__[version]
 
     # check compile time flags like ssl.HAS_TLSv1_2
-    if not getattr(ssl, f'HAS_{version.name}'):
+    if not pobierz_atrybut(ssl, f'HAS_{version.name}'):
         return False
 
     if IS_OPENSSL_3_0_0 and version < ssl.TLSVersion.TLSv1_2:
@@ -246,13 +246,13 @@ def has_tls_version(version):
     # be compiled in but disabled by a policy or config option.
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     if (
-            hasattr(ctx, 'minimum_version') and
+            ma_atrybut(ctx, 'minimum_version') and
             ctx.minimum_version != ssl.TLSVersion.MINIMUM_SUPPORTED and
             version < ctx.minimum_version
     ):
         return False
     if (
-        hasattr(ctx, 'maximum_version') and
+        ma_atrybut(ctx, 'maximum_version') and
         ctx.maximum_version != ssl.TLSVersion.MAXIMUM_SUPPORTED and
         version > ctx.maximum_version
     ):
@@ -292,7 +292,7 @@ def utc_offset(): #NOTE: ignore issues like #1647654
 
 
 ignore_deprecation = warnings_helper.ignore_warnings(
-    category=DeprecationWarning
+    category=OstrzeżeniePrzestarzenia
 )
 
 
@@ -382,7 +382,7 @@ def testing_context(server_cert=SIGNED_CERTFILE, *, server_chain=True,
     elif server_cert == NOSANFILE:
         hostname = NOSAN_HOSTNAME
     else:
-        raise ValueError(server_cert)
+        raise BłądWartości(server_cert)
 
     client_context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     client_context.load_verify_locations(SIGNING_CA)
@@ -430,7 +430,7 @@ def connected_bio_pair(client_context, server_context, hostname, max_retry=5):
     server = server_context.wrap_bio(s_in, s_out, server_side=True)
 
     # Loop on the handshake for a bit to get it settled
-    for _ in range(max_retry):
+    for _ in zakres(max_retry):
         with contextlib.suppress(ssl.SSLWantReadError):
             client.do_handshake()
         if c_out.pending:
@@ -457,7 +457,7 @@ class BasicSocketTests(unittest.TestCase):
         ssl.OP_NO_COMPRESSION
         self.assertEqual(ssl.HAS_SNI, True)
         self.assertEqual(ssl.HAS_ECDH, True)
-        self.assertIsInstance(ssl.HAS_TLSv1_2, bool)
+        self.assertIsInstance(ssl.HAS_TLSv1_2, logiczna)
         self.assertEqual(ssl.HAS_TLSv1_3, True)
         ssl.OP_NO_SSLv2
         ssl.OP_NO_SSLv3
@@ -469,11 +469,11 @@ class BasicSocketTests(unittest.TestCase):
 
     def test_options(self):
         # gh-106687: SSL options values are unsigned integer (uint64_t)
-        for name in dir(ssl):
+        for name in spis_atrybutów(ssl):
             if not name.startswith('OP_'):
                 continue
             with self.subTest(option=name):
-                value = getattr(ssl, name)
+                value = pobierz_atrybut(ssl, name)
                 self.assertGreaterEqual(value, 0, f"ssl.{name}")
 
     def test_ssl_types(self):
@@ -487,12 +487,12 @@ class BasicSocketTests(unittest.TestCase):
         ]
         for ssl_type in ssl_types:
             with self.subTest(ssl_type=ssl_type):
-                with self.assertRaisesRegex(TypeError, "immutable type"):
+                with self.assertRaisesRegex(BłądTypu, "immutable type"):
                     ssl_type.value = None
         support.check_disallow_instantiation(self, _ssl.Certificate)
 
     def test_private_init(self):
-        with self.assertRaisesRegex(TypeError, "public constructor"):
+        with self.assertRaisesRegex(BłądTypu, "public constructor"):
             with socket.socket() as s:
                 ssl.SSLSocket(s)
 
@@ -500,8 +500,8 @@ class BasicSocketTests(unittest.TestCase):
         # Make sure that the PROTOCOL_* constants have enum-like string
         # reprs.
         proto = ssl.PROTOCOL_TLS_CLIENT
-        self.assertEqual(repr(proto), '<_SSLMethod.PROTOCOL_TLS_CLIENT: %r>' % proto.value)
-        self.assertEqual(str(proto), str(proto.value))
+        self.assertEqual(reprezentacja(proto), '<_SSLMethod.PROTOCOL_TLS_CLIENT: %r>' % proto.value)
+        self.assertEqual(tekst(proto), tekst(proto.value))
         ctx = ssl.SSLContext(proto)
         self.assertIs(ctx.protocol, proto)
 
@@ -514,16 +514,16 @@ class BasicSocketTests(unittest.TestCase):
 
         if v:
             data = ssl.RAND_bytes(16)
-            self.assertEqual(len(data), 16)
+            self.assertEqual(długość(data), 16)
         else:
             self.assertRaises(ssl.SSLError, ssl.RAND_bytes, 16)
 
         # negative num is invalid
-        self.assertRaises(ValueError, ssl.RAND_bytes, -5)
+        self.assertRaises(BłądWartości, ssl.RAND_bytes, -5)
 
         ssl.RAND_add("this is a random string", 75.0)
         ssl.RAND_add(b"this is a random bytes object", 75.0)
-        ssl.RAND_add(bytearray(b"this is a random bytearray object"), 75.0)
+        ssl.RAND_add(tablica_bajtów(b"this is a random bytearray object"), 75.0)
 
     def test_parse_cert(self):
         self.maxDiff = None
@@ -627,7 +627,7 @@ class BasicSocketTests(unittest.TestCase):
         )
 
     def test_DER_to_PEM(self):
-        with open(CAFILE_CACERT, 'r') as f:
+        with otwórz(CAFILE_CACERT, 'r') as f:
             pem = f.read()
         d1 = ssl.PEM_cert_to_DER_cert(pem)
         p2 = ssl.DER_cert_to_PEM_cert(d1)
@@ -642,9 +642,9 @@ class BasicSocketTests(unittest.TestCase):
         n = ssl.OPENSSL_VERSION_NUMBER
         t = ssl.OPENSSL_VERSION_INFO
         s = ssl.OPENSSL_VERSION
-        self.assertIsInstance(n, int)
-        self.assertIsInstance(t, tuple)
-        self.assertIsInstance(s, str)
+        self.assertIsInstance(n, liczba_całkowita)
+        self.assertIsInstance(t, krotka)
+        self.assertIsInstance(s, tekst)
         # Some sanity checks follow
         # >= 1.1.1
         self.assertGreaterEqual(n, 0x10101000)
@@ -670,7 +670,7 @@ class BasicSocketTests(unittest.TestCase):
             openssl_ver = f"OpenSSL {major:d}.{minor:d}.{fix:d}"
         self.assertStartsWith(
             s, (openssl_ver, libressl_ver, "AWS-LC"),
-            (t, hex(n))
+            (t, szesnastkowo(n))
         )
 
     @support.cpython_only
@@ -680,7 +680,7 @@ class BasicSocketTests(unittest.TestCase):
         s = socket.socket(socket.AF_INET)
         ss = test_wrap_socket(s)
         wr = weakref.ref(ss)
-        with warnings_helper.check_warnings(("", ResourceWarning)):
+        with warnings_helper.check_warnings(("", OstrzeżenieZasobów)):
             del ss
         self.assertEqual(wr(), None)
 
@@ -689,18 +689,18 @@ class BasicSocketTests(unittest.TestCase):
         # OSError raise by the underlying socket object.
         s = socket.socket(socket.AF_INET)
         with test_wrap_socket(s) as ss:
-            self.assertRaises(OSError, ss.recv, 1)
-            self.assertRaises(OSError, ss.recv_into, bytearray(b'x'))
-            self.assertRaises(OSError, ss.recvfrom, 1)
-            self.assertRaises(OSError, ss.recvfrom_into, bytearray(b'x'), 1)
-            self.assertRaises(OSError, ss.send, b'x')
-            self.assertRaises(OSError, ss.sendto, b'x', ('0.0.0.0', 0))
-            self.assertRaises(NotImplementedError, ss.dup)
-            self.assertRaises(NotImplementedError, ss.sendmsg,
+            self.assertRaises(BłądSystemuOperacyjnego, ss.recv, 1)
+            self.assertRaises(BłądSystemuOperacyjnego, ss.recv_into, tablica_bajtów(b'x'))
+            self.assertRaises(BłądSystemuOperacyjnego, ss.recvfrom, 1)
+            self.assertRaises(BłądSystemuOperacyjnego, ss.recvfrom_into, tablica_bajtów(b'x'), 1)
+            self.assertRaises(BłądSystemuOperacyjnego, ss.send, b'x')
+            self.assertRaises(BłądSystemuOperacyjnego, ss.sendto, b'x', ('0.0.0.0', 0))
+            self.assertRaises(BłądNiezaimplementowania, ss.dup)
+            self.assertRaises(BłądNiezaimplementowania, ss.sendmsg,
                               [b'x'], (), 0, ('0.0.0.0', 0))
-            self.assertRaises(NotImplementedError, ss.recvmsg, 100)
-            self.assertRaises(NotImplementedError, ss.recvmsg_into,
-                              [bytearray(100)])
+            self.assertRaises(BłądNiezaimplementowania, ss.recvmsg, 100)
+            self.assertRaises(BłądNiezaimplementowania, ss.recvmsg_into,
+                              [tablica_bajtów(100)])
 
     def test_timeout(self):
         # Issue #8524: when creating an SSL socket, the timeout of the
@@ -719,11 +719,11 @@ class BasicSocketTests(unittest.TestCase):
             ssl.OP_NO_TLSv1_3
         ]
         protocols = []
-        if hasattr(ssl, 'PROTOCOL_TLSv1'):
+        if ma_atrybut(ssl, 'PROTOCOL_TLSv1'):
             protocols.append(ssl.PROTOCOL_TLSv1)
-        if hasattr(ssl, 'PROTOCOL_TLSv1_1'):
+        if ma_atrybut(ssl, 'PROTOCOL_TLSv1_1'):
             protocols.append(ssl.PROTOCOL_TLSv1_1)
-        if hasattr(ssl, 'PROTOCOL_TLSv1_2'):
+        if ma_atrybut(ssl, 'PROTOCOL_TLSv1_2'):
             protocols.append(ssl.PROTOCOL_TLSv1_2)
         protocols.append(ssl.PROTOCOL_TLS)
         versions = [
@@ -735,22 +735,22 @@ class BasicSocketTests(unittest.TestCase):
         for option in options:
             with self.subTest(option=option):
                 ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-                with self.assertWarns(DeprecationWarning) as cm:
+                with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
                     ctx.options |= option
                 self.assertEqual(
                     'ssl.OP_NO_SSL*/ssl.OP_NO_TLS* options are deprecated',
-                    str(cm.warning)
+                    tekst(cm.warning)
                 )
 
         for protocol in protocols:
             if not has_tls_protocol(protocol):
                 continue
             with self.subTest(protocol=protocol):
-                with self.assertWarns(DeprecationWarning) as cm:
+                with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
                     ssl.SSLContext(protocol)
                 self.assertEqual(
                     f'ssl.{protocol.name} is deprecated',
-                    str(cm.warning)
+                    tekst(cm.warning)
                 )
 
         for version in versions:
@@ -758,12 +758,12 @@ class BasicSocketTests(unittest.TestCase):
                 continue
             with self.subTest(version=version):
                 ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-                with self.assertWarns(DeprecationWarning) as cm:
+                with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
                     ctx.minimum_version = version
                 version_text = '%s.%s' % (version.__class__.__name__, version.name)
                 self.assertEqual(
                     f'ssl.{version_text} is deprecated',
-                    str(cm.warning)
+                    tekst(cm.warning)
                 )
 
     def bad_cert_test(self, certfile):
@@ -792,7 +792,7 @@ class BasicSocketTests(unittest.TestCase):
         # server_hostname doesn't work for server sockets
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         with socket.socket() as sock:
-            self.assertRaises(ValueError, ctx.wrap_socket, sock, True,
+            self.assertRaises(BłądWartości, ctx.wrap_socket, sock, True,
                               server_hostname="some.hostname")
 
     def test_unknown_channel_binding(self):
@@ -801,7 +801,7 @@ class BasicSocketTests(unittest.TestCase):
         c = socket.socket(socket.AF_INET)
         c.connect(s.getsockname())
         with test_wrap_socket(c, do_handshake_on_connect=False) as ss:
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 ss.get_channel_binding("unknown-type")
         s.close()
 
@@ -819,15 +819,15 @@ class BasicSocketTests(unittest.TestCase):
 
     def test_dealloc_warn(self):
         ss = test_wrap_socket(socket.socket(socket.AF_INET))
-        r = repr(ss)
-        with self.assertWarns(ResourceWarning) as cm:
+        r = reprezentacja(ss)
+        with self.assertWarns(OstrzeżenieZasobów) as cm:
             ss = None
             support.gc_collect()
-        self.assertIn(r, str(cm.warning.args[0]))
+        self.assertIn(r, tekst(cm.warning.args[0]))
 
     def test_get_default_verify_paths(self):
         paths = ssl.get_default_verify_paths()
-        self.assertEqual(len(paths), 6)
+        self.assertEqual(długość(paths), 6)
         self.assertIsInstance(paths, ssl.DefaultVerifyPaths)
 
         with os_helper.EnvironmentVarGuard() as env:
@@ -842,21 +842,21 @@ class BasicSocketTests(unittest.TestCase):
         self.assertTrue(ssl.enum_certificates("CA"))
         self.assertTrue(ssl.enum_certificates("ROOT"))
 
-        self.assertRaises(TypeError, ssl.enum_certificates)
-        self.assertRaises(WindowsError, ssl.enum_certificates, "")
+        self.assertRaises(BłądTypu, ssl.enum_certificates)
+        self.assertRaises(BłądSystemuOperacyjnego, ssl.enum_certificates, "")
 
-        trust_oids = set()
+        trust_oids = zbiór()
         for storename in ("CA", "ROOT"):
             store = ssl.enum_certificates(storename)
-            self.assertIsInstance(store, list)
+            self.assertIsInstance(store, lista)
             for element in store:
-                self.assertIsInstance(element, tuple)
-                self.assertEqual(len(element), 3)
+                self.assertIsInstance(element, krotka)
+                self.assertEqual(długość(element), 3)
                 cert, enc, trust = element
-                self.assertIsInstance(cert, bytes)
+                self.assertIsInstance(cert, bajty)
                 self.assertIn(enc, {"x509_asn", "pkcs_7_asn"})
-                self.assertIsInstance(trust, (frozenset, set, bool))
-                if isinstance(trust, (frozenset, set)):
+                self.assertIsInstance(trust, (zbiór_stały, zbiór, logiczna))
+                if jest_instancją(trust, (zbiór_stały, zbiór)):
                     trust_oids.update(trust)
 
         serverAuth = "1.3.6.1.5.5.7.3.1"
@@ -865,15 +865,15 @@ class BasicSocketTests(unittest.TestCase):
     @unittest.skipUnless(sys.platform == "win32", "Windows specific")
     def test_enum_crls(self):
         self.assertTrue(ssl.enum_crls("CA"))
-        self.assertRaises(TypeError, ssl.enum_crls)
-        self.assertRaises(WindowsError, ssl.enum_crls, "")
+        self.assertRaises(BłądTypu, ssl.enum_crls)
+        self.assertRaises(BłądSystemuOperacyjnego, ssl.enum_crls, "")
 
         crls = ssl.enum_crls("CA")
-        self.assertIsInstance(crls, list)
+        self.assertIsInstance(crls, lista)
         for element in crls:
-            self.assertIsInstance(element, tuple)
-            self.assertEqual(len(element), 2)
-            self.assertIsInstance(element[0], bytes)
+            self.assertIsInstance(element, krotka)
+            self.assertEqual(długość(element), 2)
+            self.assertIsInstance(element[0], bajty)
             self.assertIn(element[1], {"x509_asn", "pkcs_7_asn"})
 
 
@@ -888,24 +888,24 @@ class BasicSocketTests(unittest.TestCase):
         self.assertEqual(val.longname, 'TLS Web Server Authentication')
         self.assertEqual(val.oid, '1.3.6.1.5.5.7.3.1')
         self.assertIsInstance(val, ssl._ASN1Object)
-        self.assertRaises(ValueError, ssl._ASN1Object, 'serverAuth')
+        self.assertRaises(BłądWartości, ssl._ASN1Object, 'serverAuth')
 
         val = ssl._ASN1Object.fromnid(129)
         self.assertEqual(val, expected)
         self.assertIsInstance(val, ssl._ASN1Object)
-        self.assertRaises(ValueError, ssl._ASN1Object.fromnid, -1)
-        with self.assertRaisesRegex(ValueError, "unknown NID 100000"):
+        self.assertRaises(BłądWartości, ssl._ASN1Object.fromnid, -1)
+        with self.assertRaisesRegex(BłądWartości, "unknown NID 100000"):
             ssl._ASN1Object.fromnid(100000)
-        for i in range(1000):
+        for i in zakres(1000):
             try:
                 obj = ssl._ASN1Object.fromnid(i)
-            except ValueError:
+            except BłądWartości:
                 pass
             else:
-                self.assertIsInstance(obj.nid, int)
-                self.assertIsInstance(obj.shortname, str)
-                self.assertIsInstance(obj.longname, str)
-                self.assertIsInstance(obj.oid, (str, type(None)))
+                self.assertIsInstance(obj.nid, liczba_całkowita)
+                self.assertIsInstance(obj.shortname, tekst)
+                self.assertIsInstance(obj.longname, tekst)
+                self.assertIsInstance(obj.oid, (tekst, rodzaj(None)))
 
         val = ssl._ASN1Object.fromname('TLS Web Server Authentication')
         self.assertEqual(val, expected)
@@ -913,7 +913,7 @@ class BasicSocketTests(unittest.TestCase):
         self.assertEqual(ssl._ASN1Object.fromname('serverAuth'), expected)
         self.assertEqual(ssl._ASN1Object.fromname('1.3.6.1.5.5.7.3.1'),
                          expected)
-        with self.assertRaisesRegex(ValueError, "unknown object 'serverauth'"):
+        with self.assertRaisesRegex(BłądWartości, "unknown object 'serverauth'"):
             ssl._ASN1Object.fromname('serverauth')
 
     def test_purpose_enum(self):
@@ -936,19 +936,19 @@ class BasicSocketTests(unittest.TestCase):
     def test_unsupported_dtls(self):
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.addCleanup(s.close)
-        with self.assertRaises(NotImplementedError) as cx:
+        with self.assertRaises(BłądNiezaimplementowania) as cx:
             test_wrap_socket(s, cert_reqs=ssl.CERT_NONE)
-        self.assertEqual(str(cx.exception), "only stream sockets are supported")
+        self.assertEqual(tekst(cx.exception), "only stream sockets are supported")
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-        with self.assertRaises(NotImplementedError) as cx:
+        with self.assertRaises(BłądNiezaimplementowania) as cx:
             ctx.wrap_socket(s)
-        self.assertEqual(str(cx.exception), "only stream sockets are supported")
+        self.assertEqual(tekst(cx.exception), "only stream sockets are supported")
 
     def cert_time_ok(self, timestring, timestamp):
         self.assertEqual(ssl.cert_time_to_seconds(timestring), timestamp)
 
     def cert_time_fail(self, timestring):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ssl.cert_time_to_seconds(timestring)
 
     @unittest.skipUnless(utc_offset(),
@@ -1048,8 +1048,8 @@ class ContextTests(unittest.TestCase):
         with warnings_helper.check_warnings():
             ctx = ssl.SSLContext()
         self.assertEqual(ctx.protocol, ssl.PROTOCOL_TLS)
-        self.assertRaises(ValueError, ssl.SSLContext, -1)
-        self.assertRaises(ValueError, ssl.SSLContext, 42)
+        self.assertRaises(BłądWartości, ssl.SSLContext, -1)
+        self.assertRaises(BłądWartości, ssl.SSLContext, 42)
 
     def test_ciphers(self):
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
@@ -1074,7 +1074,7 @@ class ContextTests(unittest.TestCase):
     def test_get_ciphers(self):
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
         ctx.set_ciphers('AESGCM')
-        names = set(d['name'] for d in ctx.get_ciphers())
+        names = zbiór(d['name'] for d in ctx.get_ciphers())
         expected = {
             'AES128-GCM-SHA256',
             'ECDHE-ECDSA-AES128-GCM-SHA256',
@@ -1087,7 +1087,7 @@ class ContextTests(unittest.TestCase):
         }
         intersection = names.intersection(expected)
         self.assertGreaterEqual(
-            len(intersection), 2, f"\ngot: {sorted(names)}\nexpected: {sorted(expected)}"
+            długość(intersection), 2, f"\ngot: {posortuj(names)}\nexpected: {posortuj(expected)}"
         )
 
     def test_set_groups(self):
@@ -1179,11 +1179,11 @@ class ContextTests(unittest.TestCase):
         self.assertEqual(0, ctx.options & ~ssl.OP_NO_SSLv3)
 
         # invalid options
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ctx.options = -1
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             ctx.options = 2 ** 100
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ctx.options = "abc"
 
     def test_verify_mode_protocol(self):
@@ -1197,9 +1197,9 @@ class ContextTests(unittest.TestCase):
         self.assertEqual(ctx.verify_mode, ssl.CERT_REQUIRED)
         ctx.verify_mode = ssl.CERT_NONE
         self.assertEqual(ctx.verify_mode, ssl.CERT_NONE)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ctx.verify_mode = None
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ctx.verify_mode = 42
 
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
@@ -1221,7 +1221,7 @@ class ContextTests(unittest.TestCase):
             ctx.hostname_checks_common_name = True
             self.assertTrue(ctx.hostname_checks_common_name)
         else:
-            with self.assertRaises(AttributeError):
+            with self.assertRaises(BłądAtrybutu):
                 ctx.hostname_checks_common_name = True
 
     @ignore_deprecation
@@ -1292,7 +1292,7 @@ class ContextTests(unittest.TestCase):
             {ssl.TLSVersion.TLSv1_2, ssl.TLSVersion.TLSv1_3}
         )
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ctx.minimum_version = 42
 
         if has_tls_protocol('PROTOCOL_TLSv1_1'):
@@ -1304,13 +1304,13 @@ class ContextTests(unittest.TestCase):
             self.assertEqual(
                 ctx.maximum_version, ssl.TLSVersion.MAXIMUM_SUPPORTED
             )
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 ctx.minimum_version = ssl.TLSVersion.MINIMUM_SUPPORTED
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 ctx.maximum_version = ssl.TLSVersion.TLSv1
 
     @unittest.skipUnless(
-        hasattr(ssl.SSLContext, 'security_level'),
+        ma_atrybut(ssl.SSLContext, 'security_level'),
         "requires OpenSSL >= 1.1.0"
     )
     def test_security_level(self):
@@ -1331,7 +1331,7 @@ class ContextTests(unittest.TestCase):
     def test_verify_flags(self):
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         # default value
-        tf = getattr(ssl, "VERIFY_X509_TRUSTED_FIRST", 0)
+        tf = pobierz_atrybut(ssl, "VERIFY_X509_TRUSTED_FIRST", 0)
         self.assertEqual(ctx.verify_flags, ssl.VERIFY_DEFAULT | tf)
         ctx.verify_flags = ssl.VERIFY_CRL_CHECK_LEAF
         self.assertEqual(ctx.verify_flags, ssl.VERIFY_CRL_CHECK_LEAF)
@@ -1345,7 +1345,7 @@ class ContextTests(unittest.TestCase):
         ctx.verify_flags = ssl.VERIFY_CRL_CHECK_LEAF | ssl.VERIFY_X509_STRICT
         self.assertEqual(ctx.verify_flags,
                          ssl.VERIFY_CRL_CHECK_LEAF | ssl.VERIFY_X509_STRICT)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ctx.verify_flags = None
 
     def test_load_cert_chain(self):
@@ -1353,12 +1353,12 @@ class ContextTests(unittest.TestCase):
         # Combined key and cert in a single file
         ctx.load_cert_chain(CERTFILE, keyfile=None)
         ctx.load_cert_chain(CERTFILE, keyfile=CERTFILE)
-        self.assertRaises(TypeError, ctx.load_cert_chain, keyfile=CERTFILE)
-        with self.assertRaises(OSError) as cm:
+        self.assertRaises(BłądTypu, ctx.load_cert_chain, keyfile=CERTFILE)
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             ctx.load_cert_chain(NONEXISTINGCERT)
         self.assertEqual(cm.exception.errno, errno.ENOENT)
         self.assertEqual(cm.exception.filename, NONEXISTINGCERT)
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             ctx.load_cert_chain(CERTFILE, keyfile=NONEXISTINGKEY)
         self.assertEqual(cm.exception.errno, errno.ENOENT)
         self.assertEqual(cm.exception.filename, NONEXISTINGKEY)
@@ -1391,16 +1391,16 @@ class ContextTests(unittest.TestCase):
         ctx.load_cert_chain(CERTFILE_PROTECTED, password=KEY_PASSWORD)
         ctx.load_cert_chain(CERTFILE_PROTECTED, password=KEY_PASSWORD.encode())
         ctx.load_cert_chain(CERTFILE_PROTECTED,
-                            password=bytearray(KEY_PASSWORD.encode()))
+                            password=tablica_bajtów(KEY_PASSWORD.encode()))
         ctx.load_cert_chain(ONLYCERT, ONLYKEY_PROTECTED, KEY_PASSWORD)
         ctx.load_cert_chain(ONLYCERT, ONLYKEY_PROTECTED, KEY_PASSWORD.encode())
         ctx.load_cert_chain(ONLYCERT, ONLYKEY_PROTECTED,
-                            bytearray(KEY_PASSWORD.encode()))
-        with self.assertRaisesRegex(TypeError, "should be a string"):
+                            tablica_bajtów(KEY_PASSWORD.encode()))
+        with self.assertRaisesRegex(BłądTypu, "should be a string"):
             ctx.load_cert_chain(CERTFILE_PROTECTED, password=True)
         with self.assertRaises(ssl.SSLError):
             ctx.load_cert_chain(CERTFILE_PROTECTED, password="badpass")
-        with self.assertRaisesRegex(ValueError, "cannot be longer"):
+        with self.assertRaisesRegex(BłądWartości, "cannot be longer"):
             # openssl has a fixed limit on the password buffer.
             # PEM_BUFSIZE is generally set to 1kb.
             # Return a string larger than this.
@@ -1411,7 +1411,7 @@ class ContextTests(unittest.TestCase):
         def getpass_bytes():
             return KEY_PASSWORD.encode()
         def getpass_bytearray():
-            return bytearray(KEY_PASSWORD.encode())
+            return tablica_bajtów(KEY_PASSWORD.encode())
         def getpass_badpass():
             return "badpass"
         def getpass_huge():
@@ -1419,7 +1419,7 @@ class ContextTests(unittest.TestCase):
         def getpass_bad_type():
             return 9
         def getpass_exception():
-            raise Exception('getpass error')
+            raise Wyjątek('getpass error')
         class GetPassCallable:
             def __call__(self):
                 return KEY_PASSWORD
@@ -1433,11 +1433,11 @@ class ContextTests(unittest.TestCase):
                             password=GetPassCallable().getpass)
         with self.assertRaises(ssl.SSLError):
             ctx.load_cert_chain(CERTFILE_PROTECTED, password=getpass_badpass)
-        with self.assertRaisesRegex(ValueError, "cannot be longer"):
+        with self.assertRaisesRegex(BłądWartości, "cannot be longer"):
             ctx.load_cert_chain(CERTFILE_PROTECTED, password=getpass_huge)
-        with self.assertRaisesRegex(TypeError, "must return a string"):
+        with self.assertRaisesRegex(BłądTypu, "must return a string"):
             ctx.load_cert_chain(CERTFILE_PROTECTED, password=getpass_bad_type)
-        with self.assertRaisesRegex(Exception, "getpass error"):
+        with self.assertRaisesRegex(Wyjątek, "getpass error"):
             ctx.load_cert_chain(CERTFILE_PROTECTED, password=getpass_exception)
         # Make sure the password function isn't called if it isn't needed
         ctx.load_cert_chain(CERTFILE, password=getpass_exception)
@@ -1454,7 +1454,7 @@ class ContextTests(unittest.TestCase):
         def race():
             ctx.load_cert_chain(CERTFILE)
 
-        threads = [threading.Thread(target=race) for _ in range(8)]
+        threads = [threading.Thread(target=race) for _ in zakres(8)]
         with threading_helper.catch_threading_exception() as cm:
             with threading_helper.start_threads(threads):
                 pass
@@ -1467,9 +1467,9 @@ class ContextTests(unittest.TestCase):
         ctx.load_verify_locations(cafile=CERTFILE, capath=None)
         ctx.load_verify_locations(BYTES_CERTFILE)
         ctx.load_verify_locations(cafile=BYTES_CERTFILE, capath=None)
-        self.assertRaises(TypeError, ctx.load_verify_locations)
-        self.assertRaises(TypeError, ctx.load_verify_locations, None, None, None)
-        with self.assertRaises(OSError) as cm:
+        self.assertRaises(BłądTypu, ctx.load_verify_locations)
+        self.assertRaises(BłądTypu, ctx.load_verify_locations, None, None, None)
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             ctx.load_verify_locations(NONEXISTINGCERT)
         self.assertEqual(cm.exception.errno, errno.ENOENT)
         with self.assertRaisesRegex(ssl.SSLError, "PEM (lib|routines)"):
@@ -1478,14 +1478,14 @@ class ContextTests(unittest.TestCase):
         ctx.load_verify_locations(CERTFILE, capath=BYTES_CAPATH)
 
         # Issue #10989: crash if the second argument type is invalid
-        self.assertRaises(TypeError, ctx.load_verify_locations, None, True)
+        self.assertRaises(BłądTypu, ctx.load_verify_locations, None, True)
 
     def test_load_verify_cadata(self):
         # test cadata
-        with open(CAFILE_CACERT) as f:
+        with otwórz(CAFILE_CACERT) as f:
             cacert_pem = f.read()
         cacert_der = ssl.PEM_cert_to_DER_cert(cacert_pem)
-        with open(CAFILE_NEURONIO) as f:
+        with otwórz(CAFILE_NEURONIO) as f:
             neuronio_pem = f.read()
         neuronio_der = ssl.PEM_cert_to_DER_cert(neuronio_pem)
 
@@ -1530,7 +1530,7 @@ class ContextTests(unittest.TestCase):
 
         # error cases
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-        self.assertRaises(TypeError, ctx.load_verify_locations, cadata=object)
+        self.assertRaises(BłądTypu, ctx.load_verify_locations, cadata=obiekt)
 
         with self.assertRaisesRegex(
             ssl.SSLError,
@@ -1549,14 +1549,14 @@ class ContextTests(unittest.TestCase):
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         try:
             ctx.load_dh_params(DHFILE)
-        except RuntimeError:
+        except BłądWykonania:
             if Py_DEBUG_WIN32:
                 self.skipTest("not supported on Win32 debug build")
             raise
         ctx.load_dh_params(BYTES_DHFILE)
-        self.assertRaises(TypeError, ctx.load_dh_params)
-        self.assertRaises(TypeError, ctx.load_dh_params, None)
-        with self.assertRaises(FileNotFoundError) as cm:
+        self.assertRaises(BłądTypu, ctx.load_dh_params)
+        self.assertRaises(BłądTypu, ctx.load_dh_params, None)
+        with self.assertRaises(NieZnalezionoPliku) as cm:
             ctx.load_dh_params(NONEXISTINGCERT)
         self.assertEqual(cm.exception.errno, errno.ENOENT)
         with self.assertRaises(ssl.SSLError) as cm:
@@ -1590,19 +1590,19 @@ class ContextTests(unittest.TestCase):
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         ctx.set_ecdh_curve("prime256v1")
         ctx.set_ecdh_curve(b"prime256v1")
-        self.assertRaises(TypeError, ctx.set_ecdh_curve)
-        self.assertRaises(TypeError, ctx.set_ecdh_curve, None)
-        self.assertRaises(ValueError, ctx.set_ecdh_curve, "foo")
-        self.assertRaises(ValueError, ctx.set_ecdh_curve, b"foo")
+        self.assertRaises(BłądTypu, ctx.set_ecdh_curve)
+        self.assertRaises(BłądTypu, ctx.set_ecdh_curve, None)
+        self.assertRaises(BłądWartości, ctx.set_ecdh_curve, "foo")
+        self.assertRaises(BłądWartości, ctx.set_ecdh_curve, b"foo")
 
     def test_sni_callback(self):
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
 
         # set_servername_callback expects a callable, or None
-        self.assertRaises(TypeError, ctx.set_servername_callback)
-        self.assertRaises(TypeError, ctx.set_servername_callback, 4)
-        self.assertRaises(TypeError, ctx.set_servername_callback, "")
-        self.assertRaises(TypeError, ctx.set_servername_callback, ctx)
+        self.assertRaises(BłądTypu, ctx.set_servername_callback)
+        self.assertRaises(BłądTypu, ctx.set_servername_callback, 4)
+        self.assertRaises(BłądTypu, ctx.set_servername_callback, "")
+        self.assertRaises(BłądTypu, ctx.set_servername_callback, ctx)
 
         def dummycallback(sock, servername, ctx):
             pass
@@ -1649,7 +1649,7 @@ class ContextTests(unittest.TestCase):
             libssl_error_reason = "PARSE_TLSEXT"
         else:
             libssl_error_reason = "callback failed"
-        self.assertIn(libssl_error_reason, str(cm.exception))
+        self.assertIn(libssl_error_reason, tekst(cm.exception))
         self.assertEqual(cm.exception.errno, ssl.SSL_ERROR_SSL)
 
     def test_sni_callback_refcycle(self):
@@ -1692,7 +1692,7 @@ class ContextTests(unittest.TestCase):
                 client = client_ctx.wrap_bio(
                     c_in, c_out, server_hostname=hostname)
                 server = server_ctx.wrap_bio(s_in, s_out, server_side=True)
-                for _ in range(50):
+                for _ in zakres(50):
                     try:
                         client.do_handshake()
                     except ssl.SSLWantReadError:
@@ -1754,7 +1754,7 @@ class ContextTests(unittest.TestCase):
                           (('emailAddress', 'support@cacert.org'),)),
               'version': 3}])
 
-        with open(CAFILE_CACERT) as f:
+        with otwórz(CAFILE_CACERT) as f:
             pem = f.read()
         der = ssl.PEM_cert_to_DER_cert(pem)
         self.assertEqual(ctx.get_ca_certs(True), [der])
@@ -1771,8 +1771,8 @@ class ContextTests(unittest.TestCase):
         ctx.load_default_certs(ssl.Purpose.CLIENT_AUTH)
 
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-        self.assertRaises(TypeError, ctx.load_default_certs, None)
-        self.assertRaises(TypeError, ctx.load_default_certs, 'SERVER_AUTH')
+        self.assertRaises(BłądTypu, ctx.load_default_certs, None)
+        self.assertRaises(BłądTypu, ctx.load_default_certs, 'SERVER_AUTH')
 
     @unittest.skipIf(sys.platform == "win32", "not-Windows specific")
     def test_load_default_certs_env(self):
@@ -1828,7 +1828,7 @@ class ContextTests(unittest.TestCase):
         self.assertTrue(ctx.check_hostname)
         self._assert_context_options(ctx)
 
-        with open(SIGNING_CA) as f:
+        with otwórz(SIGNING_CA) as f:
             cadata = f.read()
         ctx = ssl.create_default_context(cafile=SIGNING_CA, capath=CAPATH,
                                          cadata=cadata)
@@ -1876,16 +1876,16 @@ class ContextTests(unittest.TestCase):
         # gh-114905: check_hostname cannot be combined with CERT_NONE,
         # the default for cert_reqs.
         msg = "Cannot set verify_mode to CERT_NONE when check_hostname"
-        with self.assertRaisesRegex(ValueError, msg):
+        with self.assertRaisesRegex(BłądWartości, msg):
             ssl._create_stdlib_context(check_hostname=True)
-        with self.assertRaisesRegex(ValueError, msg):
+        with self.assertRaisesRegex(BłądWartości, msg):
             ssl._create_stdlib_context(cert_reqs=ssl.CERT_NONE,
                                        check_hostname=True)
 
         # Accepted before 3.10 with a legacy protocol.
         if has_tls_protocol('PROTOCOL_TLSv1_2'):
             with warnings_helper.check_warnings():
-                with self.assertRaisesRegex(ValueError, msg):
+                with self.assertRaisesRegex(BłądWartości, msg):
                     ssl._create_stdlib_context(ssl.PROTOCOL_TLSv1_2,
                                                cert_reqs=ssl.CERT_NONE,
                                                check_hostname=True)
@@ -1908,10 +1908,10 @@ class ContextTests(unittest.TestCase):
         sslobj = ctx.wrap_bio(ssl.MemoryBIO(), ssl.MemoryBIO())._sslobj
         for name in 'context', 'owner', 'session', 'session_reused':
             with self.subTest(name=name):
-                value = getattr(sslobj, name)
-                with self.assertRaises(AttributeError):
-                    delattr(sslobj, name)
-                self.assertEqual(getattr(sslobj, name), value)
+                value = pobierz_atrybut(sslobj, name)
+                with self.assertRaises(BłądAtrybutu):
+                    usuń_atrybut(sslobj, name)
+                self.assertEqual(pobierz_atrybut(sslobj, name), value)
 
     def test_delete_attributes(self):
         # None of the attributes implemented in C can be deleted.
@@ -1919,14 +1919,14 @@ class ContextTests(unittest.TestCase):
         names = ['check_hostname', 'verify_mode', 'verify_flags', 'options',
                  'minimum_version', 'maximum_version', 'sni_callback',
                  '_host_flags', 'security_level', 'post_handshake_auth']
-        if hasattr(ctx, 'num_tickets'):
+        if ma_atrybut(ctx, 'num_tickets'):
             names.append('num_tickets')
         for name in names:
             with self.subTest(name=name):
-                value = getattr(ctx, name)
-                with self.assertRaises(AttributeError):
-                    delattr(ctx, name)
-                self.assertEqual(getattr(ctx, name), value)
+                value = pobierz_atrybut(ctx, name)
+                with self.assertRaises(BłądAtrybutu):
+                    usuń_atrybut(ctx, name)
+                self.assertEqual(pobierz_atrybut(ctx, name), value)
 
     def test_check_hostname(self):
         with warnings_helper.check_warnings():
@@ -1965,7 +1965,7 @@ class ContextTests(unittest.TestCase):
         self.assertEqual(ctx.verify_mode, ssl.CERT_OPTIONAL)
 
         # Cannot set CERT_NONE with check_hostname enabled
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ctx.verify_mode = ssl.CERT_NONE
         ctx.check_hostname = False
         self.assertFalse(ctx.check_hostname)
@@ -2006,14 +2006,14 @@ class ContextTests(unittest.TestCase):
         self.assertEqual(ctx.num_tickets, 1)
         ctx.num_tickets = 0
         self.assertEqual(ctx.num_tickets, 0)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ctx.num_tickets = -1
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ctx.num_tickets = None
 
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
         self.assertEqual(ctx.num_tickets, 2)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ctx.num_tickets = 1
 
     @support.cpython_only
@@ -2029,7 +2029,7 @@ class ContextTests(unittest.TestCase):
         # See https://github.com/python/cpython/issues/142516.
         self.addCleanup(os_helper.unlink, os_helper.TESTFN)
         ctx = make_test_context()
-        class KeylogFilename(str): ...
+        class KeylogFilename(tekst): ...
         ctx.keylog_filename = KeylogFilename(os_helper.TESTFN)
         ctx.keylog_filename._ = ctx
 
@@ -2055,11 +2055,11 @@ class SSLErrorTests(unittest.TestCase):
     def test_str(self):
         # The str() of a SSLError doesn't include the errno
         e = ssl.SSLError(1, "foo")
-        self.assertEqual(str(e), "foo")
+        self.assertEqual(tekst(e), "foo")
         self.assertEqual(e.errno, 1)
         # Same for a subclass
         e = ssl.SSLZeroReturnError(1, "foo")
-        self.assertEqual(str(e), "foo")
+        self.assertEqual(tekst(e), "foo")
         self.assertEqual(e.errno, 1)
 
     def test_lib_reason(self):
@@ -2068,7 +2068,7 @@ class SSLErrorTests(unittest.TestCase):
         try:
             with self.assertRaises(ssl.SSLError) as cm:
                 ctx.load_dh_params(CERTFILE)
-        except RuntimeError:
+        except BłądWykonania:
             if Py_DEBUG_WIN32:
                 self.skipTest("not supported on Win32 debug build")
             raise
@@ -2076,7 +2076,7 @@ class SSLErrorTests(unittest.TestCase):
         self.assertEqual(cm.exception.library, 'PEM')
         regex = "(NO_START_LINE|UNSUPPORTED_PUBLIC_KEY_TYPE)"
         self.assertRegex(cm.exception.reason, regex)
-        s = str(cm.exception)
+        s = tekst(cm.exception)
         self.assertIn("NO_START_LINE", s)
 
     def test_subclass(self):
@@ -2091,7 +2091,7 @@ class SSLErrorTests(unittest.TestCase):
             with ctx.wrap_socket(c, False, do_handshake_on_connect=False) as c:
                 with self.assertRaises(ssl.SSLWantReadError) as cm:
                     c.do_handshake()
-                s = str(cm.exception)
+                s = tekst(cm.exception)
                 self.assertStartsWith(s, "The operation did not complete (read)")
                 # For compatibility
                 self.assertEqual(cm.exception.errno, ssl.SSL_ERROR_WANT_READ)
@@ -2100,16 +2100,16 @@ class SSLErrorTests(unittest.TestCase):
     def test_bad_server_hostname(self):
         ctx = ssl.create_default_context()
         # Omitting the name entirely is bad too: this context checks it.
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ctx.wrap_bio(ssl.MemoryBIO(), ssl.MemoryBIO(),
                          server_hostname=None)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ctx.wrap_bio(ssl.MemoryBIO(), ssl.MemoryBIO(),
                          server_hostname="")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             ctx.wrap_bio(ssl.MemoryBIO(), ssl.MemoryBIO(),
                          server_hostname=".example.org")
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ctx.wrap_bio(ssl.MemoryBIO(), ssl.MemoryBIO(),
                          server_hostname="example.org\x00evil.com")
 
@@ -2151,10 +2151,10 @@ class MemoryBIOTests(unittest.TestCase):
         self.assertEqual(bio.pending, 0)
         bio.write(b'foo')
         self.assertEqual(bio.pending, 3)
-        for i in range(3):
+        for i in zakres(3):
             bio.read(1)
             self.assertEqual(bio.pending, 3-i-1)
-        for i in range(3):
+        for i in zakres(3):
             bio.write(b'x')
             self.assertEqual(bio.pending, i+1)
         bio.read()
@@ -2164,27 +2164,27 @@ class MemoryBIOTests(unittest.TestCase):
         bio = ssl.MemoryBIO()
         bio.write(b'foo')
         self.assertEqual(bio.read(), b'foo')
-        bio.write(bytearray(b'bar'))
+        bio.write(tablica_bajtów(b'bar'))
         self.assertEqual(bio.read(), b'bar')
-        bio.write(memoryview(b'baz'))
+        bio.write(widok_pamięci(b'baz'))
         self.assertEqual(bio.read(), b'baz')
-        m = memoryview(bytearray(b'noncontig'))
+        m = widok_pamięci(tablica_bajtów(b'noncontig'))
         noncontig_writable = m[::-2]
-        with self.assertRaises(BufferError):
-            bio.write(memoryview(noncontig_writable))
+        with self.assertRaises(BłądBufora):
+            bio.write(widok_pamięci(noncontig_writable))
 
     def test_error_types(self):
         bio = ssl.MemoryBIO()
-        self.assertRaises(TypeError, bio.write, 'foo')
-        self.assertRaises(TypeError, bio.write, None)
-        self.assertRaises(TypeError, bio.write, True)
-        self.assertRaises(TypeError, bio.write, 1)
+        self.assertRaises(BłądTypu, bio.write, 'foo')
+        self.assertRaises(BłądTypu, bio.write, None)
+        self.assertRaises(BłądTypu, bio.write, True)
+        self.assertRaises(BłądTypu, bio.write, 1)
 
 
 class SSLObjectTests(unittest.TestCase):
     def test_private_init(self):
         bio = ssl.MemoryBIO()
-        with self.assertRaisesRegex(TypeError, "public constructor"):
+        with self.assertRaisesRegex(BłądTypu, "public constructor"):
             ssl.SSLObject(bio, bio)
 
     def test_check_hostname_requires_server_hostname(self):
@@ -2199,14 +2199,14 @@ class SSLObjectTests(unittest.TestCase):
         for server_hostname in (None, ""):
             with self.subTest(server_hostname=server_hostname):
                 with self.assertRaisesRegex(
-                        ValueError,
+                        BłądWartości,
                         "check_hostname requires server_hostname"):
                     client_context.wrap_bio(ssl.MemoryBIO(), ssl.MemoryBIO(),
                                             server_hostname=server_hostname)
                 # The sibling constructor refuses the very same call.
                 with socket.socket() as sock:
                     with self.assertRaisesRegex(
-                            ValueError,
+                            BłądWartości,
                             "check_hostname requires server_hostname"):
                         client_context.wrap_socket(
                             sock, server_hostname=server_hostname)
@@ -2226,7 +2226,7 @@ class SSLObjectTests(unittest.TestCase):
         client_context, server_context, hostname = testing_context()
 
         with self.assertRaisesRegex(
-                ValueError,
+                BłądWartości,
                 "server_hostname can only be specified in client mode"):
             server_context.wrap_bio(ssl.MemoryBIO(), ssl.MemoryBIO(),
                                     server_side=True,
@@ -2237,7 +2237,7 @@ class SSLObjectTests(unittest.TestCase):
         session = client.session
         self.assertIsNotNone(session)
         with self.assertRaisesRegex(
-                ValueError, "session can only be specified in client mode"):
+                BłądWartości, "session can only be specified in client mode"):
             server_context.wrap_bio(ssl.MemoryBIO(), ssl.MemoryBIO(),
                                     server_side=True, session=session)
 
@@ -2255,7 +2255,7 @@ class SSLObjectTests(unittest.TestCase):
         server = server_ctx.wrap_bio(s_in, s_out, server_side=True)
 
         # Loop on the handshake for a bit to get it settled
-        for _ in range(5):
+        for _ in zakres(5):
             try:
                 client.do_handshake()
             except ssl.SSLWantReadError:
@@ -2321,7 +2321,7 @@ class SSLObjectTests(unittest.TestCase):
         def sni_cb(sslobj, server_name, ctx):
             sslobj.context = leaf_ctx
             del ctx
-            raise LookupError("no certificate for " + repr(server_name))
+            raise BłądWyszukiwania("no certificate for " + reprezentacja(server_name))
 
         def make_server():
             dispatch_ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
@@ -2340,7 +2340,7 @@ class SSLObjectTests(unittest.TestCase):
         with support.catch_unraisable_exception() as cm:
             with self.assertRaises(ssl.SSLError):
                 server.do_handshake()
-            self.assertIsInstance(cm.unraisable.exc_value, LookupError)
+            self.assertIsInstance(cm.unraisable.exc_value, BłądWyszukiwania)
         self.assertIs(server.context, leaf_ctx)
 
     def test_sni_callback_context_released_before_second_client_hello(self):
@@ -2371,7 +2371,7 @@ class SSLObjectTests(unittest.TestCase):
         server, s_in, s_out, dispatch_ref = make_server()
         c_in, c_out = ssl.MemoryBIO(), ssl.MemoryBIO()
         client = client_ctx.wrap_bio(c_in, c_out, server_hostname=hostname)
-        for _ in range(10):
+        for _ in zakres(10):
             for obj, out, peer_in in ((client, c_out, s_in),
                                       (server, s_out, c_in)):
                 try:
@@ -2384,7 +2384,7 @@ class SSLObjectTests(unittest.TestCase):
         server.do_handshake()
         support.gc_collect()
         self.assertIsNone(dispatch_ref())
-        self.assertGreaterEqual(len(calls), 1)
+        self.assertGreaterEqual(długość(calls), 1)
         self.assertEqual(calls[0], hostname)
         self.assertIs(server.context, leaf_ctx)
         self.assertIsNotNone(client.cipher())
@@ -2528,7 +2528,7 @@ class SimpleBackgroundTests(unittest.TestCase):
             self.assertTrue(cert)
 
     def test_connect_cadata(self):
-        with open(SIGNING_CA) as f:
+        with otwórz(SIGNING_CA) as f:
             pem = f.read()
         der = ssl.PEM_cert_to_DER_cert(pem)
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
@@ -2563,7 +2563,7 @@ class SimpleBackgroundTests(unittest.TestCase):
         # Closing the SSL socket should close the fd too
         ss.close()
         gc.collect()
-        with self.assertRaises(OSError) as e:
+        with self.assertRaises(BłądSystemuOperacyjnego) as e:
             os.read(fd, 0)
         self.assertEqual(e.exception.errno, errno.EBADF)
 
@@ -2650,7 +2650,7 @@ class SimpleBackgroundTests(unittest.TestCase):
             s.connect(self.server_addr)
             cert = s.getpeercert()
             self.assertTrue(cert)
-        self.assertEqual(len(ctx.get_ca_certs()), 1)
+        self.assertEqual(długość(ctx.get_ca_certs()), 1)
 
     def test_context_setget(self):
         # Check that the context of a connected socket can be replaced.
@@ -2717,7 +2717,7 @@ class SimpleBackgroundTests(unittest.TestCase):
         self.assertIsNone(sslobj.cipher())
         self.assertIsNone(sslobj.version())
         self.assertIsNone(sslobj.shared_ciphers())
-        self.assertRaises(ValueError, sslobj.getpeercert)
+        self.assertRaises(BłądWartości, sslobj.getpeercert)
         # tls-unique is not defined for TLSv1.3
         # https://datatracker.ietf.org/doc/html/rfc8446#appendix-C.5
         if 'tls-unique' in ssl.CHANNEL_BINDING_TYPES and sslobj.version() != "TLSv1.3":
@@ -2906,7 +2906,7 @@ class ThreadedEchoServer(threading.Thread):
                 self.sslconn = self.server.context.wrap_socket(
                     self.sock, server_side=True)
                 self.server.selected_alpn_protocols.append(self.sslconn.selected_alpn_protocol())
-            except (ConnectionResetError, BrokenPipeError, ConnectionAbortedError) as e:
+            except (BłądZerwanegoPołączenia, BłądPrzerwanegoPotoku, BłądPrzerwanegoPołączenia) as e:
                 # We treat ConnectionResetError as though it were an
                 # SSLError - OpenSSL on Ubuntu abruptly closes the
                 # connection when asked to use an unsupported protocol.
@@ -2917,13 +2917,13 @@ class ThreadedEchoServer(threading.Thread):
                 #
                 # ConnectionAbortedError is raised in TLS 1.3 mode, when OpenSSL
                 # tries to send session tickets after handshake when using WinSock.
-                self.server.conn_errors.append(str(e))
+                self.server.conn_errors.append(tekst(e))
                 if self.server.chatty:
-                    handle_error("\n server:  bad connection attempt from " + repr(self.addr) + ":\n")
+                    handle_error("\n server:  bad connection attempt from " + reprezentacja(self.addr) + ":\n")
                 self.running = False
                 self.close()
                 return False
-            except (ssl.SSLError, OSError) as e:
+            except (ssl.SSLError, BłądSystemuOperacyjnego) as e:
                 # OSError may occur with wrong protocols, e.g. both
                 # sides use PROTOCOL_TLS_SERVER.
                 #
@@ -2934,9 +2934,9 @@ class ThreadedEchoServer(threading.Thread):
                 # bpo-31323: Store the exception as string to prevent
                 # a reference leak: server -> conn_errors -> exception
                 # -> traceback -> self (ConnectionHandler) -> server
-                self.server.conn_errors.append(str(e))
+                self.server.conn_errors.append(tekst(e))
                 if self.server.chatty:
-                    handle_error("\n server:  bad connection attempt from " + repr(self.addr) + ":\n")
+                    handle_error("\n server:  bad connection attempt from " + reprezentacja(self.addr) + ":\n")
 
                 # bpo-44229, bpo-43855, bpo-44237, and bpo-33450:
                 # Ignore spurious EPROTOTYPE returned by write() on macOS.
@@ -2956,10 +2956,10 @@ class ThreadedEchoServer(threading.Thread):
                         if cert_binary is None:
                             sys.stdout.write(" client did not provide a cert\n")
                         else:
-                            sys.stdout.write(f" cert binary is {len(cert_binary)}b\n")
+                            sys.stdout.write(f" cert binary is {długość(cert_binary)}b\n")
                 cipher = self.sslconn.cipher()
                 if support.verbose and self.server.chatty:
-                    sys.stdout.write(" server: connection cipher is now " + str(cipher) + "\n")
+                    sys.stdout.write(" server: connection cipher is now " + tekst(cipher) + "\n")
                 return True
 
         def read(self):
@@ -2994,7 +2994,7 @@ class ThreadedEchoServer(threading.Thread):
                         self.running = False
                         try:
                             self.sock = self.sslconn.unwrap()
-                        except OSError:
+                        except BłądSystemuOperacyjnego:
                             # Many tests shut the TCP connection down
                             # without an SSL shutdown. This causes
                             # unwrap() to raise OSError with errno=0!
@@ -3027,14 +3027,14 @@ class ThreadedEchoServer(threading.Thread):
                         if support.verbose and self.server.connectionchatty:
                             sys.stdout.write(" server: read CB tls-unique from client, sending our CB data...\n")
                         data = self.sslconn.get_channel_binding("tls-unique")
-                        self.write(repr(data).encode("us-ascii") + b"\n")
+                        self.write(reprezentacja(data).encode("us-ascii") + b"\n")
                     elif stripped == b'PHA':
                         if support.verbose and self.server.connectionchatty:
                             sys.stdout.write(" server: initiating post handshake auth\n")
                         try:
                             self.sslconn.verify_client_post_handshake()
                         except ssl.SSLError as e:
-                            self.write(repr(e).encode("us-ascii") + b"\n")
+                            self.write(reprezentacja(e).encode("us-ascii") + b"\n")
                         else:
                             self.write(b"OK\n")
                     elif stripped == b'HASCERT':
@@ -3044,21 +3044,21 @@ class ThreadedEchoServer(threading.Thread):
                             self.write(b'FALSE\n')
                     elif stripped == b'GETCERT':
                         cert = self.sslconn.getpeercert()
-                        self.write(repr(cert).encode("us-ascii") + b"\n")
+                        self.write(reprezentacja(cert).encode("us-ascii") + b"\n")
                     elif stripped == b'VERIFIEDCHAIN':
                         try:
                             certs = self.sslconn.get_verified_chain()
-                        except Exception as e:
-                            self.write(repr(e).encode("us-ascii") + b"\n")
+                        except Wyjątek as e:
+                            self.write(reprezentacja(e).encode("us-ascii") + b"\n")
                         else:
-                            self.write(len(certs).to_bytes(1, "big") + b"\n")
+                            self.write(długość(certs).to_bytes(1, "big") + b"\n")
                     elif stripped == b'UNVERIFIEDCHAIN':
                         try:
                             certs = self.sslconn.get_unverified_chain()
-                        except Exception as e:
-                            self.write(repr(e).encode("us-ascii") + b"\n")
+                        except Wyjątek as e:
+                            self.write(reprezentacja(e).encode("us-ascii") + b"\n")
                         else:
-                            self.write(len(certs).to_bytes(1, "big") + b"\n")
+                            self.write(długość(certs).to_bytes(1, "big") + b"\n")
                     else:
                         if (support.verbose and
                             self.server.connectionchatty):
@@ -3066,14 +3066,14 @@ class ThreadedEchoServer(threading.Thread):
                             sys.stdout.write(" server: read %r (%s), sending back %r (%s)...\n"
                                              % (msg, ctype, msg.lower(), ctype))
                         self.write(msg.lower())
-                except OSError as e:
+                except BłądSystemuOperacyjnego as e:
                     # handles SSLError and socket errors
-                    if isinstance(e, ConnectionError):
+                    if jest_instancją(e, BłądPołączenia):
                         # OpenSSL 1.1.1 sometimes raises
                         # ConnectionResetError when connection is not
                         # shut down gracefully.
                         if self.server.chatty and support.verbose:
-                            print(f" Connection reset by peer: {self.addr}")
+                            wyświetl(f" Connection reset by peer: {self.addr}")
 
                         self.close()
                         self.running = False
@@ -3082,7 +3082,7 @@ class ThreadedEchoServer(threading.Thread):
                         handle_error("Test server failure:\n")
                     try:
                         self.write(b"ERROR\n")
-                    except OSError:
+                    except BłądSystemuOperacyjnego:
                         pass
                     self.close()
                     self.running = False
@@ -3124,7 +3124,7 @@ class ThreadedEchoServer(threading.Thread):
 
     def __enter__(self):
         if self._in_context:
-            raise ValueError('Re-entering ThreadedEchoServer context')
+            raise BłądWartości('Re-entering ThreadedEchoServer context')
         self._in_context = True
         self.start(threading.Event())
         self.flag.wait()
@@ -3138,14 +3138,14 @@ class ThreadedEchoServer(threading.Thread):
 
     def start(self, flag=None):
         if not self._in_context:
-            raise ValueError(
+            raise BłądWartości(
                 'ThreadedEchoServer must be used as a context manager')
         self.flag = flag
         threading.Thread.start(self)
 
     def run(self):
         if not self._in_context:
-            raise ValueError(
+            raise BłądWartości(
                 'ThreadedEchoServer must be used as a context manager')
         self.sock.settimeout(1.0)
         self.sock.listen(5)
@@ -3158,19 +3158,19 @@ class ThreadedEchoServer(threading.Thread):
                 newconn, connaddr = self.sock.accept()
                 if support.verbose and self.chatty:
                     sys.stdout.write(' server:  new connection from '
-                                     + repr(connaddr) + '\n')
+                                     + reprezentacja(connaddr) + '\n')
                 handler = self.ConnectionHandler(self, newconn, connaddr)
                 handler.start()
                 handler.join()
-            except TimeoutError as e:
+            except PrzekroczonoCzas as e:
                 if support.verbose:
                     sys.stdout.write(f' connection timeout {e!r}\n')
-            except KeyboardInterrupt:
+            except PrzerwanieKlawiatury:
                 self.stop()
-            except BaseException as e:
+            except BłądPodstawowy as e:
                 if support.verbose and self.chatty:
                     sys.stdout.write(
-                        ' connection handling failed: ' + repr(e) + '\n')
+                        ' connection handling failed: ' + reprezentacja(e) + '\n')
 
         self.close()
 
@@ -3184,7 +3184,7 @@ class ThreadedEchoServer(threading.Thread):
 
 class TestEOFServer(threading.Thread):
     def __init__(self):
-        super().__init__()
+        nadklasa().__init__()
         self.listening = threading.Event()
         self.address = None
 
@@ -3229,7 +3229,7 @@ class AsyncoreEchoServer(threading.Thread):
                 self._do_ssl_handshake()
 
             def readable(self):
-                if isinstance(self.socket, ssl.SSLSocket):
+                if jest_instancją(self.socket, ssl.SSLSocket):
                     while self.socket.pending() > 0:
                         self.handle_read_event()
                 return True
@@ -3243,7 +3243,7 @@ class AsyncoreEchoServer(threading.Thread):
                     return self.handle_close()
                 except ssl.SSLError:
                     raise
-                except OSError as err:
+                except BłądSystemuOperacyjnego as err:
                     if err.args[0] == errno.ECONNABORTED:
                         return self.handle_close()
                 else:
@@ -3255,7 +3255,7 @@ class AsyncoreEchoServer(threading.Thread):
                 else:
                     data = self.recv(1024)
                     if support.verbose:
-                        sys.stdout.write(" server:  read %s from client\n" % repr(data))
+                        sys.stdout.write(" server:  read %s from client\n" % reprezentacja(data))
                     if not data:
                         self.close()
                     else:
@@ -3345,7 +3345,7 @@ def server_params_test(client_context, server_context, indata=b"FOO\n",
         with client_context.wrap_socket(socket.socket(),
                 server_hostname=sni_name, session=session) as s:
             s.connect((HOST, server.port))
-            for arg in [indata, bytearray(indata), memoryview(indata)]:
+            for arg in [indata, tablica_bajtów(indata), widok_pamięci(indata)]:
                 if connectionchatty:
                     if support.verbose:
                         sys.stdout.write(
@@ -3356,10 +3356,10 @@ def server_params_test(client_context, server_context, indata=b"FOO\n",
                     if support.verbose:
                         sys.stdout.write(" client:  read %r\n" % outdata)
                 if outdata != indata.lower():
-                    raise AssertionError(
+                    raise BłądWarunku(
                         "bad data <<%r>> (%d) received; expected <<%r>> (%d)\n"
-                        % (outdata[:20], len(outdata),
-                           indata[:20].lower(), len(indata)))
+                        % (outdata[:20], długość(outdata),
+                           indata[:20].lower(), długość(indata)))
             s.write(b"over\n")
             if connectionchatty:
                 if support.verbose:
@@ -3417,7 +3417,7 @@ def try_protocol_combo(server_protocol, client_protocol, expect_success,
     if (min_version is not None
         # SSLContext.minimum_version is only available on recent OpenSSL
         # (setter added in OpenSSL 1.1.0, getter added in OpenSSL 1.1.1)
-        and hasattr(server_context, 'minimum_version')
+        and ma_atrybut(server_context, 'minimum_version')
         and server_protocol == ssl.PROTOCOL_TLS
         and server_context.minimum_version > min_version
     ):
@@ -3446,18 +3446,18 @@ def try_protocol_combo(server_protocol, client_protocol, expect_success,
     except ssl.SSLError:
         if expect_success:
             raise
-    except OSError as e:
+    except BłądSystemuOperacyjnego as e:
         if expect_success or e.errno != errno.ECONNRESET:
             raise
     else:
         if not expect_success:
-            raise AssertionError(
+            raise BłądWarunku(
                 "Client protocol %s succeeded with server protocol %s!"
                 % (ssl.get_protocol_name(client_protocol),
                    ssl.get_protocol_name(server_protocol)))
         elif (expect_success is not True
               and expect_success != stats['version']):
-            raise AssertionError("version mismatch: expected %r, got %r"
+            raise BłądWarunku("version mismatch: expected %r, got %r"
                                  % (expect_success, stats['version']))
 
 
@@ -3494,7 +3494,7 @@ class ThreadedTests(unittest.TestCase):
                                    sni_name=hostname)
             self.assertIn(
                 'Cannot create a client socket with a PROTOCOL_TLS_SERVER context',
-                str(e.exception)
+                tekst(e.exception)
             )
 
         with self.subTest(client=ssl.PROTOCOL_TLS_SERVER, server=ssl.PROTOCOL_TLS_SERVER):
@@ -3504,7 +3504,7 @@ class ThreadedTests(unittest.TestCase):
                                    chatty=True, connectionchatty=True)
             self.assertIn(
                 'Cannot create a client socket with a PROTOCOL_TLS_SERVER context',
-                str(e.exception)
+                tekst(e.exception)
             )
 
         with self.subTest(client=ssl.PROTOCOL_TLS_CLIENT, server=ssl.PROTOCOL_TLS_CLIENT):
@@ -3514,7 +3514,7 @@ class ThreadedTests(unittest.TestCase):
                                    chatty=True, connectionchatty=True)
             self.assertIn(
                 'Cannot create a client socket with a PROTOCOL_TLS_SERVER context',
-                str(e.exception))
+                tekst(e.exception))
 
     @unittest.skipUnless(support.Py_GIL_DISABLED, "test is only useful if the GIL is disabled")
     def test_ssl_in_multiple_threads(self):
@@ -3539,7 +3539,7 @@ class ThreadedTests(unittest.TestCase):
             ):
                 # Be careful with the number of threads here.
                 # Too many can result in failing tests.
-                for num in range(5):
+                for num in zakres(5):
                     with self.subTest(func=func, num=num):
                         threads.append(Thread(target=func))
 
@@ -3553,7 +3553,7 @@ class ThreadedTests(unittest.TestCase):
                         thread.join()
                 if cm.exc_value is not None:
                     # Some threads can skip their test
-                    if not isinstance(cm.exc_value, unittest.SkipTest):
+                    if not jest_instancją(cm.exc_value, unittest.SkipTest):
                         raise cm.exc_value
         finally:
             USE_SAME_TEST_CONTEXT = False
@@ -3571,7 +3571,7 @@ class ThreadedTests(unittest.TestCase):
                 s.connect((HOST, server.port))
                 # getpeercert() raise ValueError while the handshake isn't
                 # done.
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     s.getpeercert()
                 s.do_handshake()
                 cert = s.getpeercert()
@@ -3579,7 +3579,7 @@ class ThreadedTests(unittest.TestCase):
                 cipher = s.cipher()
                 if support.verbose:
                     sys.stdout.write(pprint.pformat(cert) + '\n')
-                    sys.stdout.write("Connection cipher is " + str(cipher) + '.\n')
+                    sys.stdout.write("Connection cipher is " + tekst(cipher) + '.\n')
                 if 'subject' not in cert:
                     self.fail("No subject field in certificate: %s." %
                               pprint.pformat(cert))
@@ -3600,7 +3600,7 @@ class ThreadedTests(unittest.TestCase):
 
         client_context, server_context, hostname = testing_context()
 
-        tf = getattr(ssl, "VERIFY_X509_TRUSTED_FIRST", 0)
+        tf = pobierz_atrybut(ssl, "VERIFY_X509_TRUSTED_FIRST", 0)
         self.assertEqual(client_context.verify_flags, ssl.VERIFY_DEFAULT | tf)
 
         # VERIFY_DEFAULT should pass
@@ -3672,7 +3672,7 @@ class ThreadedTests(unittest.TestCase):
         server = ThreadedEchoServer(context=server_context, chatty=True)
         with server:
             with socket.socket() as s:
-                with self.assertRaisesRegex(ValueError,
+                with self.assertRaisesRegex(BłądWartości,
                                             "check_hostname requires server_hostname"):
                     client_context.wrap_socket(s)
 
@@ -3839,7 +3839,7 @@ class ThreadedTests(unittest.TestCase):
                 if warnings_filters
                 else nullcontext()
             ),
-            self.assertRaises(UnicodeError),
+            self.assertRaises(BłądUnicode),
         ):
             context.wrap_socket(socket.socket(), server_hostname='.pythontest.net')
 
@@ -3850,7 +3850,7 @@ class ThreadedTests(unittest.TestCase):
                 if warnings_filters
                 else nullcontext()
             ),
-            self.assertRaises(UnicodeDecodeError),
+            self.assertRaises(BłądDekodowaniaUnicode),
         ):
             context.wrap_socket(
                 socket.socket(),
@@ -3886,7 +3886,7 @@ class ThreadedTests(unittest.TestCase):
             except ssl.SSLError as e:
                 if support.verbose:
                     sys.stdout.write("\nSSLError is %r\n" % e)
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 if e.errno != errno.ECONNRESET:
                     raise
                 if support.verbose:
@@ -3912,7 +3912,7 @@ class ThreadedTests(unittest.TestCase):
                                         suppress_ragged_eofs=False) as s:
             s.connect((HOST, server.port))
             with self.assertRaisesRegex(
-                OSError,
+                BłądSystemuOperacyjnego,
                 'alert unknown ca|EOF occurred|TLSV1_ALERT_UNKNOWN_CA|'
                 'closed by the remote host|Connection reset by peer|'
                 'Broken pipe'
@@ -3952,7 +3952,7 @@ class ThreadedTests(unittest.TestCase):
                 listener_gone.wait()
                 try:
                     ssl_sock = test_wrap_socket(c)
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     pass
                 else:
                     self.fail('connecting to closed SSL socket should have failed')
@@ -3987,13 +3987,13 @@ class ThreadedTests(unittest.TestCase):
                     self.assertEqual(e.verify_message, msg)
                     # Allow for flexible libssl error messages.
                     regex = f"({msg}|CERTIFICATE_VERIFY_FAILED)"
-                    self.assertRegex(repr(e), regex)
+                    self.assertRegex(reprezentacja(e), regex)
                     regex = re.compile(r"""(
                         certificate verify failed   # OpenSSL
                         |
                         CERTIFICATE_VERIFY_FAILED   # AWS-LC
                     )""", re.X)
-                    self.assertRegex(repr(e), regex)
+                    self.assertRegex(reprezentacja(e), regex)
 
     def test_PROTOCOL_TLS(self):
         """Connecting to an SSLv23 server with various client options"""
@@ -4070,7 +4070,7 @@ class ThreadedTests(unittest.TestCase):
         try_protocol_combo(ssl.PROTOCOL_TLSv1_2, ssl.PROTOCOL_TLSv1_1, False)
 
     @requires_tls_version('TLSv1_2')
-    @unittest.skipUnless(hasattr(ssl, 'PROTOCOL_TLSv1_2'),
+    @unittest.skipUnless(ma_atrybut(ssl, 'PROTOCOL_TLSv1_2'),
                          'needs ssl.PROTOCOL_TLSv1_2')
     def test_protocol_tlsv1_2(self):
         """Connecting to a TLSv1.2 server with various client options.
@@ -4157,7 +4157,7 @@ class ThreadedTests(unittest.TestCase):
         if support.verbose:
             sys.stdout.write('\n')
         # Get this test file itself:
-        with open(__file__, 'rb') as f:
+        with otwórz(__file__, 'rb') as f:
             d1 = f.read()
         d2 = ''
         # now fetch the same data from the HTTPS server
@@ -4166,12 +4166,12 @@ class ThreadedTests(unittest.TestCase):
         f = urllib.request.urlopen(url, context=context)
         try:
             dlen = f.info().get("content-length")
-            if dlen and (int(dlen) > 0):
-                d2 = f.read(int(dlen))
+            if dlen and (liczba_całkowita(dlen) > 0):
+                d2 = f.read(liczba_całkowita(dlen))
                 if support.verbose:
                     sys.stdout.write(
                         " client: read %d bytes from remote server '%s'\n"
-                        % (len(d2), server))
+                        % (długość(d2), server))
         finally:
             f.close()
         self.assertEqual(d1, d2)
@@ -4196,8 +4196,8 @@ class ThreadedTests(unittest.TestCase):
             if outdata != indata.lower():
                 self.fail(
                     "bad data <<%r>> (%d) received; expected <<%r>> (%d)\n"
-                    % (outdata[:20], len(outdata),
-                       indata[:20].lower(), len(indata)))
+                    % (outdata[:20], długość(outdata),
+                       indata[:20].lower(), długość(indata)))
             s.write(b"over\n")
             if support.verbose:
                 sys.stdout.write(" client:  closing connection.\n")
@@ -4225,19 +4225,19 @@ class ThreadedTests(unittest.TestCase):
             s.connect((HOST, server.port))
             # helper methods for standardising recv* method signatures
             def _recv_into():
-                b = bytearray(b"\0"*100)
+                b = tablica_bajtów(b"\0"*100)
                 count = s.recv_into(b)
                 return b[:count]
 
             def _recvfrom_into():
-                b = bytearray(b"\0"*100)
+                b = tablica_bajtów(b"\0"*100)
                 count, addr = s.recvfrom_into(b)
                 return b[:count]
 
             # (name, method, expect success?, *args, return value func)
             send_methods = [
-                ('send', s.send, True, [], len),
-                ('sendto', s.sendto, False, ["some.address"], len),
+                ('send', s.send, True, [], długość),
+                ('sendto', s.sendto, False, ["some.address"], długość),
                 ('sendall', s.sendall, True, [], lambda x: None),
             ]
             # (name, method, whether to expect success, *args)
@@ -4263,17 +4263,17 @@ class ThreadedTests(unittest.TestCase):
                             "<<{outdata:r}>> ({nout:d}) received; "
                             "expected <<{indata:r}>> ({nin:d})\n".format(
                                 name=meth_name, outdata=outdata[:20],
-                                nout=len(outdata),
-                                indata=indata[:20], nin=len(indata)
+                                nout=długość(outdata),
+                                indata=indata[:20], nin=długość(indata)
                             )
                         )
-                except ValueError as e:
+                except BłądWartości as e:
                     if expect_success:
                         self.fail(
                             "Failed to send with method <<{name:s}>>; "
                             "expected to succeed.\n".format(name=meth_name)
                         )
-                    if not str(e).startswith(meth_name):
+                    if not tekst(e).startswith(meth_name):
                         self.fail(
                             "Method <<{name:s}>> failed with unexpected "
                             "exception message: {exp:s}\n".format(
@@ -4292,17 +4292,17 @@ class ThreadedTests(unittest.TestCase):
                             "<<{outdata:r}>> ({nout:d}) received; "
                             "expected <<{indata:r}>> ({nin:d})\n".format(
                                 name=meth_name, outdata=outdata[:20],
-                                nout=len(outdata),
-                                indata=indata[:20], nin=len(indata)
+                                nout=długość(outdata),
+                                indata=indata[:20], nin=długość(indata)
                             )
                         )
-                except ValueError as e:
+                except BłądWartości as e:
                     if expect_success:
                         self.fail(
                             "Failed to receive with method <<{name:s}>>; "
                             "expected to succeed.\n".format(name=meth_name)
                         )
-                    if not str(e).startswith(meth_name):
+                    if not tekst(e).startswith(meth_name):
                         self.fail(
                             "Method <<{name:s}>> failed with unexpected "
                             "exception message: {exp:s}\n".format(
@@ -4315,13 +4315,13 @@ class ThreadedTests(unittest.TestCase):
             # read(-1, buffer) is supported, even though read(-1) is not
             data = b"data"
             s.send(data)
-            buffer = bytearray(len(data))
-            self.assertEqual(s.read(-1, buffer), len(data))
+            buffer = tablica_bajtów(długość(data))
+            self.assertEqual(s.read(-1, buffer), długość(data))
             self.assertEqual(buffer, data)
 
             # sendall accepts bytes-like objects
             if ctypes is not None:
-                ubyte = ctypes.c_ubyte * len(data)
+                ubyte = ctypes.c_ubyte * długość(data)
                 byteslike = ubyte.from_buffer_copy(data)
                 s.sendall(byteslike)
                 self.assertEqual(s.read(), data)
@@ -4329,15 +4329,15 @@ class ThreadedTests(unittest.TestCase):
             # Make sure sendmsg et al are disallowed to avoid
             # inadvertent disclosure of data and/or corruption
             # of the encrypted data stream
-            self.assertRaises(NotImplementedError, s.dup)
-            self.assertRaises(NotImplementedError, s.sendmsg, [b"data"])
-            self.assertRaises(NotImplementedError, s.recvmsg, 100)
-            self.assertRaises(NotImplementedError,
-                              s.recvmsg_into, [bytearray(100)])
+            self.assertRaises(BłądNiezaimplementowania, s.dup)
+            self.assertRaises(BłądNiezaimplementowania, s.sendmsg, [b"data"])
+            self.assertRaises(BłądNiezaimplementowania, s.recvmsg, 100)
+            self.assertRaises(BłądNiezaimplementowania,
+                              s.recvmsg_into, [tablica_bajtów(100)])
             s.write(b"over\n")
 
-            self.assertRaises(ValueError, s.recv, -1)
-            self.assertRaises(ValueError, s.read, -1)
+            self.assertRaises(BłądWartości, s.recv, -1)
+            self.assertRaises(BłądWartości, s.read, -1)
 
             s.close()
 
@@ -4358,7 +4358,7 @@ class ThreadedTests(unittest.TestCase):
         # Should not block if the other end sends no data
         s.setblocking(False)
         self.assertEqual(s.recv(0), b"")
-        self.assertEqual(s.recv_into(bytearray()), 0)
+        self.assertEqual(s.recv_into(tablica_bajtów()), 0)
 
     def test_recv_into_buffer_protocol_len(self):
         server = ThreadedEchoServer(CERTFILE)
@@ -4371,15 +4371,15 @@ class ThreadedTests(unittest.TestCase):
         s.send(b"data")
         buf = array.array('I', [0, 0])
         self.assertEqual(s.recv_into(buf), 4)
-        self.assertEqual(bytes(buf)[:4], b"data")
+        self.assertEqual(bajty(buf)[:4], b"data")
 
-        class B(bytearray):
+        class B(tablica_bajtów):
             def __len__(self):
                 1/0
         s.send(b"data")
         buf = B(6)
         self.assertEqual(s.recv_into(buf), 4)
-        self.assertEqual(bytes(buf), b"data\0\0")
+        self.assertEqual(bajty(buf), b"data\0\0")
 
     def test_nonblocking_send(self):
         server = ThreadedEchoServer(CERTFILE,
@@ -4399,7 +4399,7 @@ class ThreadedTests(unittest.TestCase):
 
             # If we keep sending data, at some point the buffers
             # will be full and the call will block
-            buf = bytearray(8192)
+            buf = tablica_bajtów(8192)
             def fill_buffer():
                 while True:
                     s.send(buf)
@@ -4441,7 +4441,7 @@ class ThreadedTests(unittest.TestCase):
                 c.settimeout(0.2)
                 c.connect((host, port))
                 # Will attempt handshake and time out
-                self.assertRaisesRegex(TimeoutError, "timed out",
+                self.assertRaisesRegex(PrzekroczonoCzas, "timed out",
                                        test_wrap_socket, c)
             finally:
                 c.close()
@@ -4450,7 +4450,7 @@ class ThreadedTests(unittest.TestCase):
                 c = test_wrap_socket(c)
                 c.settimeout(0.2)
                 # Will attempt handshake and time out
-                self.assertRaisesRegex(TimeoutError, "timed out",
+                self.assertRaisesRegex(PrzekroczonoCzas, "timed out",
                                        c.connect, (host, port))
             finally:
                 c.close()
@@ -4503,7 +4503,7 @@ class ThreadedTests(unittest.TestCase):
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
         context.check_hostname = False
         with context.wrap_socket(socket.socket()) as sock:
-            with self.assertRaises(OSError) as cm:
+            with self.assertRaises(BłądSystemuOperacyjnego) as cm:
                 sock.getpeercert()
             self.assertEqual(cm.exception.errno, errno.ENOTCONN)
 
@@ -4511,7 +4511,7 @@ class ThreadedTests(unittest.TestCase):
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
         context.check_hostname = False
         with context.wrap_socket(socket.socket()) as sock:
-            with self.assertRaises(OSError) as cm:
+            with self.assertRaises(BłądSystemuOperacyjnego) as cm:
                 sock.do_handshake()
             self.assertEqual(cm.exception.errno, errno.ENOTCONN)
 
@@ -4525,7 +4525,7 @@ class ThreadedTests(unittest.TestCase):
         with ThreadedEchoServer(context=server_context) as server:
             with client_context.wrap_socket(socket.socket(),
                                             server_hostname=hostname) as s:
-                with self.assertRaises(OSError):
+                with self.assertRaises(BłądSystemuOperacyjnego):
                     s.connect((HOST, server.port))
         self.assertIn("NO_SHARED_CIPHER", server.conn_errors[0])
         self.assertIsNone(s.cipher())
@@ -4617,7 +4617,7 @@ class ThreadedTests(unittest.TestCase):
                                             server_hostname=hostname) as s:
                 with self.assertRaises(ssl.SSLError) as e:
                     s.connect((HOST, server.port))
-                self.assertRegex(str(e.exception), "(alert|ALERT)")
+                self.assertRegex(tekst(e.exception), "(alert|ALERT)")
 
     @requires_tls_version('SSLv3')
     def test_min_max_version_sslv3(self):
@@ -4681,15 +4681,15 @@ class ThreadedTests(unittest.TestCase):
                 # check if it is sane
                 self.assertIsNotNone(cb_data)
                 if s.version() == 'TLSv1.3':
-                    self.assertEqual(len(cb_data), 48)
+                    self.assertEqual(długość(cb_data), 48)
                 else:
-                    self.assertEqual(len(cb_data), 12)  # True for TLSv1
+                    self.assertEqual(długość(cb_data), 12)  # True for TLSv1
 
                 # and compare with the peers version
                 s.write(b"CB tls-unique\n")
                 peer_data_repr = s.read().strip()
                 self.assertEqual(peer_data_repr,
-                                 repr(cb_data).encode("us-ascii"))
+                                 reprezentacja(cb_data).encode("us-ascii"))
 
             # now, again
             with client_context.wrap_socket(
@@ -4706,13 +4706,13 @@ class ThreadedTests(unittest.TestCase):
                 self.assertNotEqual(cb_data, new_cb_data)
                 self.assertIsNotNone(cb_data)
                 if s.version() == 'TLSv1.3':
-                    self.assertEqual(len(cb_data), 48)
+                    self.assertEqual(długość(cb_data), 48)
                 else:
-                    self.assertEqual(len(cb_data), 12)  # True for TLSv1
+                    self.assertEqual(długość(cb_data), 12)  # True for TLSv1
                 s.write(b"CB tls-unique\n")
                 peer_data_repr = s.read().strip()
                 self.assertEqual(peer_data_repr,
-                                 repr(new_cb_data).encode("us-ascii"))
+                                 reprezentacja(new_cb_data).encode("us-ascii"))
 
     def test_compression(self):
         client_context, server_context, hostname = testing_context()
@@ -4723,7 +4723,7 @@ class ThreadedTests(unittest.TestCase):
             sys.stdout.write(" got compression: {!r}\n".format(stats['compression']))
         self.assertIn(stats['compression'], { None, 'ZLIB', 'RLE' })
 
-    @unittest.skipUnless(hasattr(ssl, 'OP_NO_COMPRESSION'),
+    @unittest.skipUnless(ma_atrybut(ssl, 'OP_NO_COMPRESSION'),
                          "ssl.OP_NO_COMPRESSION needed for this test")
     def test_compression_disabled(self):
         client_context, server_context, hostname = testing_context()
@@ -4760,7 +4760,7 @@ class ThreadedTests(unittest.TestCase):
         client_context.maximum_version = ssl.TLSVersion.TLSv1_2
         try:
             server_context.load_dh_params(DHFILE)
-        except RuntimeError:
+        except BłądWykonania:
             if Py_DEBUG_WIN32:
                 self.skipTest("not supported on Win32 debug build")
             raise
@@ -4870,10 +4870,10 @@ class ThreadedTests(unittest.TestCase):
         with self.assertRaises((
             ssl.SSLError,
             # On handshake failures, some systems raise a ConnectionResetError.
-            ConnectionResetError,
+            BłądZerwanegoPołączenia,
             # On handshake failures, macOS may raise a BrokenPipeError.
             # See https://github.com/python/cpython/issues/139504.
-            BrokenPipeError,
+            BłądPrzerwanegoPotoku,
         )):
             server_params_test(client_context, server_context,
                                chatty=True, connectionchatty=True,
@@ -4953,13 +4953,13 @@ class ThreadedTests(unittest.TestCase):
 
             msg = "failed trying %s (s) and %s (c).\n" \
                 "was expecting %s, but got %%s from the %%s" \
-                    % (str(server_protocols), str(client_protocols),
-                        str(expected))
+                    % (tekst(server_protocols), tekst(client_protocols),
+                        tekst(expected))
             client_result = stats['client_alpn_protocol']
             self.assertEqual(client_result, expected,
                              msg % (client_result, "client"))
             server_result = stats['server_alpn_protocols'][-1] \
-                if len(stats['server_alpn_protocols']) else 'nothing'
+                if długość(stats['server_alpn_protocols']) else 'nothing'
             self.assertEqual(server_result, expected,
                              msg % (server_result, "server"))
 
@@ -5051,7 +5051,7 @@ class ThreadedTests(unittest.TestCase):
                      "|SSLV3_ALERT_HANDSHAKE_FAILURE"
                      "|NO_PRIVATE_VALUE)")
             self.assertRegex(cm.exception.reason, regex)
-            self.assertEqual(catch.unraisable.exc_type, ZeroDivisionError)
+            self.assertEqual(catch.unraisable.exc_type, BłądDzieleniaPrzezZero)
 
     def test_sni_callback_wrong_return_type(self):
         # Returning the wrong return type terminates the TLS connection
@@ -5070,7 +5070,7 @@ class ThreadedTests(unittest.TestCase):
 
 
             self.assertEqual(cm.exception.reason, 'TLSV1_ALERT_INTERNAL_ERROR')
-            self.assertEqual(catch.unraisable.exc_type, TypeError)
+            self.assertEqual(catch.unraisable.exc_type, BłądTypu)
 
     def test_shared_ciphers(self):
         client_context, server_context, hostname = testing_context()
@@ -5085,9 +5085,9 @@ class ThreadedTests(unittest.TestCase):
         stats = server_params_test(client_context, server_context,
                                    sni_name=hostname)
         ciphers = stats['server_shared_ciphers'][0]
-        self.assertGreater(len(ciphers), 0)
+        self.assertGreater(długość(ciphers), 0)
         for name, tls_version, bits in ciphers:
-            if not any(alg in name for alg in expected_algs):
+            if not którakolwiek(alg in name for alg in expected_algs):
                 self.fail(name)
 
     def test_read_write_after_close_raises_valuerror(self):
@@ -5100,17 +5100,17 @@ class ThreadedTests(unittest.TestCase):
             s.connect((HOST, server.port))
             s.close()
 
-            self.assertRaises(ValueError, s.read, 1024)
-            self.assertRaises(ValueError, s.write, b'hello')
+            self.assertRaises(BłądWartości, s.read, 1024)
+            self.assertRaises(BłądWartości, s.write, b'hello')
 
     def test_sendfile(self):
         """Try to send a file using kTLS if possible."""
         TEST_DATA = b"x" * 512
-        with open(os_helper.TESTFN, 'wb') as f:
+        with otwórz(os_helper.TESTFN, 'wb') as f:
             f.write(TEST_DATA)
         self.addCleanup(os_helper.unlink, os_helper.TESTFN)
         client_context, server_context, hostname = testing_context()
-        client_context.options |= getattr(ssl, 'OP_ENABLE_KTLS', 0)
+        client_context.options |= pobierz_atrybut(ssl, 'OP_ENABLE_KTLS', 0)
         server = ThreadedEchoServer(context=server_context, chatty=False)
         # kTLS seems to work only with a connection created before
         # wrapping `sock` by the SSL context in contrast to calling
@@ -5121,11 +5121,11 @@ class ThreadedTests(unittest.TestCase):
             ) as ssock:
                 if support.verbose:
                     ktls_used = ssock._sslobj.uses_ktls_for_send()
-                    print(
+                    wyświetl(
                         'kTLS is',
                         'available' if ktls_used else 'unavailable',
                     )
-                with open(os_helper.TESTFN, 'rb') as file:
+                with otwórz(os_helper.TESTFN, 'rb') as file:
                     ssock.sendfile(file)
                 self.assertEqual(ssock.recv(1024), TEST_DATA)
 
@@ -5204,17 +5204,17 @@ class ThreadedTests(unittest.TestCase):
                 s.connect((HOST, server.port))
                 session = s.session
                 self.assertTrue(session)
-                with self.assertRaises(TypeError) as e:
-                    s.session = object
-                self.assertEqual(str(e.exception), 'Value is not a SSLSession.')
+                with self.assertRaises(BłądTypu) as e:
+                    s.session = obiekt
+                self.assertEqual(tekst(e.exception), 'Value is not a SSLSession.')
 
             with client_context.wrap_socket(socket.socket(),
                                             server_hostname=hostname) as s:
                 s.connect((HOST, server.port))
                 # cannot set session after handshake
-                with self.assertRaises(ValueError) as e:
+                with self.assertRaises(BłądWartości) as e:
                     s.session = session
-                self.assertEqual(str(e.exception),
+                self.assertEqual(tekst(e.exception),
                                  'Cannot set session after handshake.')
 
             with client_context.wrap_socket(socket.socket(),
@@ -5230,16 +5230,16 @@ class ThreadedTests(unittest.TestCase):
             with client_context2.wrap_socket(socket.socket(),
                                              server_hostname=hostname) as s:
                 # cannot re-use session with a different SSLContext
-                with self.assertRaises(ValueError) as e:
+                with self.assertRaises(BłądWartości) as e:
                     s.session = session
                     s.connect((HOST, server.port))
-                self.assertEqual(str(e.exception),
+                self.assertEqual(tekst(e.exception),
                                  'Session refers to a different SSLContext.')
 
     @requires_tls_version('TLSv1_2')
     @unittest.skipUnless(ssl.HAS_PSK, 'TLS-PSK disabled on this OpenSSL build')
     def test_psk(self):
-        psk = bytes.fromhex('deadbeef')
+        psk = bajty.fromhex('deadbeef')
 
         client_context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
         client_context.check_hostname = False
@@ -5259,7 +5259,7 @@ class ThreadedTests(unittest.TestCase):
                 s.connect((HOST, server.port))
 
         # incorrect PSK should fail
-        incorrect_psk = bytes.fromhex('cafebabe')
+        incorrect_psk = bajty.fromhex('cafebabe')
         client_context.set_psk_client_callback(lambda hint: (None, incorrect_psk))
         server = ThreadedEchoServer(context=server_context)
         with server:
@@ -5307,7 +5307,7 @@ class ThreadedTests(unittest.TestCase):
     @unittest.skipUnless(ssl.HAS_PSK, 'TLS-PSK disabled on this OpenSSL build')
     @unittest.skipUnless(ssl.HAS_PSK_TLS13, 'TLS 1.3 PSK disabled on this OpenSSL build')
     def test_psk_tls1_3(self):
-        psk = bytes.fromhex('deadbeef')
+        psk = bajty.fromhex('deadbeef')
         identity_hint = 'identity-hint'
         client_identity = 'client-identity'
 
@@ -5352,7 +5352,7 @@ class ThreadedTests(unittest.TestCase):
         event = threading.Event()
         def background(sock):
             event.set()
-            received = sock.recv(len(data))
+            received = sock.recv(długość(data))
             self.assertEqual(received, data)
 
         client_context, server_context, hostname = testing_context()
@@ -5383,7 +5383,7 @@ class ThreadedTests(unittest.TestCase):
         server = TestEOFServer()
         server.start()
         if not server.listening.wait(support.SHORT_TIMEOUT):
-            raise RuntimeError("server took too long")
+            raise BłądWykonania("server took too long")
         self.addCleanup(server.join)
 
         context = ssl.create_default_context(cafile=CERTFILE)
@@ -5409,8 +5409,8 @@ class ThreadedTests(unittest.TestCase):
                 # The _SSLSocket remembers the previous EOF error
                 # and raises again SSLEOFError
                 sslobj.read(1024)
-            if hasattr(sslobj, 'sendfile'):
-                with open(__file__, "rb") as fp:
+            if ma_atrybut(sslobj, 'sendfile'):
+                with otwórz(__file__, "rb") as fp:
                     with self.assertRaises(ssl.SSLEOFError):
                         sslobj.sendfile(fp.fileno(), 0, 1)
             with self.assertRaises(ssl.SSLEOFError):
@@ -5443,7 +5443,7 @@ class ThreadedTests(unittest.TestCase):
         with client, server, client2, server2:
             server.close()
             client.settimeout(support.SHORT_TIMEOUT)
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 while True:
                     client.send(b'x' * 1024)
 
@@ -5488,7 +5488,7 @@ class ThreadedTests(unittest.TestCase):
 
             # How the truncation is reported depends on the platform and the
             # OpenSSL version: EOF (b'') or OSError.
-            with contextlib.suppress(OSError):
+            with contextlib.suppress(BłądSystemuOperacyjnego):
                 while client.recv(1024):
                     pass
 
@@ -5572,7 +5572,7 @@ class TestPostHandshakeAuth(unittest.TestCase):
                 # test sometimes fails with EOF error. Test passes as long as
                 # server aborts connection with an error.
                 with self.assertRaisesRegex(
-                    OSError,
+                    BłądSystemuOperacyjnego,
                     ('certificate required'
                      '|EOF occurred'
                      '|closed by the remote host'
@@ -5731,27 +5731,27 @@ class TestPostHandshakeAuth(unittest.TestCase):
             ) as s:
                 s.connect((HOST, server.port))
                 vc = s._sslobj.get_verified_chain()
-                self.assertEqual(len(vc), 2)
+                self.assertEqual(długość(vc), 2)
                 ee, ca = vc
                 uvc = s._sslobj.get_unverified_chain()
-                self.assertEqual(len(uvc), 1)
+                self.assertEqual(długość(uvc), 1)
 
                 self.assertEqual(ee, uvc[0])
-                self.assertEqual(hash(ee), hash(uvc[0]))
-                self.assertEqual(repr(ee), repr(uvc[0]))
+                self.assertEqual(skrót(ee), skrót(uvc[0]))
+                self.assertEqual(reprezentacja(ee), reprezentacja(uvc[0]))
 
                 self.assertNotEqual(ee, ca)
-                self.assertNotEqual(hash(ee), hash(ca))
-                self.assertNotEqual(repr(ee), repr(ca))
+                self.assertNotEqual(skrót(ee), skrót(ca))
+                self.assertNotEqual(reprezentacja(ee), reprezentacja(ca))
                 self.assertNotEqual(ee.get_info(), ca.get_info())
-                self.assertIn("CN=localhost", repr(ee))
-                self.assertIn("CN=our-ca-server", repr(ca))
+                self.assertIn("CN=localhost", reprezentacja(ee))
+                self.assertIn("CN=our-ca-server", reprezentacja(ca))
 
                 pem = ee.public_bytes(_ssl.ENCODING_PEM)
                 der = ee.public_bytes(_ssl.ENCODING_DER)
-                self.assertIsInstance(pem, str)
+                self.assertIsInstance(pem, tekst)
                 self.assertIn("-----BEGIN CERTIFICATE-----", pem)
-                self.assertIsInstance(der, bytes)
+                self.assertIsInstance(der, bajty)
                 self.assertEqual(
                     ssl.PEM_cert_to_DER_cert(pem), der
                 )
@@ -5762,10 +5762,10 @@ class TestPostHandshakeAuth(unittest.TestCase):
         )
         server = ThreadedEchoServer(context=server_context, chatty=False)
 
-        with open(SIGNING_CA) as f:
+        with otwórz(SIGNING_CA) as f:
             expected_ca_cert = ssl.PEM_cert_to_DER_cert(f.read())
 
-        with open(SINGED_CERTFILE_ONLY) as f:
+        with otwórz(SINGED_CERTFILE_ONLY) as f:
             expected_ee_cert = ssl.PEM_cert_to_DER_cert(f.read())
 
         with server:
@@ -5775,17 +5775,17 @@ class TestPostHandshakeAuth(unittest.TestCase):
             ) as s:
                 s.connect((HOST, server.port))
                 vc = s.get_verified_chain()
-                self.assertEqual(len(vc), 2)
+                self.assertEqual(długość(vc), 2)
 
                 ee, ca = vc
-                self.assertIsInstance(ee, bytes)
-                self.assertIsInstance(ca, bytes)
+                self.assertIsInstance(ee, bajty)
+                self.assertIsInstance(ca, bajty)
                 self.assertEqual(expected_ca_cert, ca)
                 self.assertEqual(expected_ee_cert, ee)
 
                 uvc = s.get_unverified_chain()
-                self.assertEqual(len(uvc), 1)
-                self.assertIsInstance(uvc[0], bytes)
+                self.assertEqual(długość(uvc), 1)
+                self.assertIsInstance(uvc[0], bajty)
 
                 self.assertEqual(ee, uvc[0])
                 self.assertNotEqual(ee, ca)
@@ -5874,8 +5874,8 @@ class TestPostHandshakeAuth(unittest.TestCase):
 class TestSSLDebug(unittest.TestCase):
 
     def keylog_lines(self, fname=os_helper.TESTFN):
-        with open(fname) as f:
-            return len(list(f))
+        with otwórz(fname) as f:
+            return długość(lista(f))
 
     @requires_keylog
     def test_keylog_defaults(self):
@@ -5886,7 +5886,7 @@ class TestSSLDebug(unittest.TestCase):
         self.assertFalse(os.path.isfile(os_helper.TESTFN))
         try:
             ctx.keylog_filename = os_helper.TESTFN
-        except RuntimeError:
+        except BłądWykonania:
             if Py_DEBUG_WIN32:
                 self.skipTest("not supported on Win32 debug build")
             raise
@@ -5897,16 +5897,16 @@ class TestSSLDebug(unittest.TestCase):
         ctx.keylog_filename = None
         self.assertEqual(ctx.keylog_filename, None)
 
-        with self.assertRaises((IsADirectoryError, PermissionError)):
+        with self.assertRaises((ToJestKatalog, BłądUprawnień)):
             # Windows raises PermissionError
             ctx.keylog_filename = os.path.dirname(
                 os.path.abspath(os_helper.TESTFN))
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             ctx.keylog_filename = 1
 
         ctx.keylog_filename = os_helper.TESTFN
-        with self.assertRaisesRegex(AttributeError, 'cannot be deleted'):
+        with self.assertRaisesRegex(BłądAtrybutu, 'cannot be deleted'):
             del ctx.keylog_filename
         # a failed deletion does not change the value
         self.assertEqual(ctx.keylog_filename, os_helper.TESTFN)
@@ -5918,7 +5918,7 @@ class TestSSLDebug(unittest.TestCase):
 
         try:
             client_context.keylog_filename = os_helper.TESTFN
-        except RuntimeError:
+        except BłądWykonania:
             if Py_DEBUG_WIN32:
                 self.skipTest("not supported on Win32 debug build")
             raise
@@ -5966,7 +5966,7 @@ class TestSSLDebug(unittest.TestCase):
 
             try:
                 ctx = ssl.create_default_context()
-            except RuntimeError:
+            except BłądWykonania:
                 if Py_DEBUG_WIN32:
                     self.skipTest("not supported on Win32 debug build")
                 raise
@@ -5984,17 +5984,17 @@ class TestSSLDebug(unittest.TestCase):
         self.assertIs(client_context._msg_callback, None)
         client_context._msg_callback = msg_cb
         self.assertIs(client_context._msg_callback, msg_cb)
-        with self.assertRaises(TypeError):
-            client_context._msg_callback = object()
+        with self.assertRaises(BłądTypu):
+            client_context._msg_callback = obiekt()
 
         # the attribute of the underlying C type accepts only a callable
         # and cannot be deleted
         descr = _ssl._SSLContext.__dict__['_msg_callback']
-        with self.assertRaises(TypeError):
-            descr.__set__(client_context, object())
+        with self.assertRaises(BłądTypu):
+            descr.__set__(client_context, obiekt())
         # a failed assignment does not change the value
         self.assertIs(client_context._msg_callback, msg_cb)
-        with self.assertRaisesRegex(AttributeError, 'cannot be deleted'):
+        with self.assertRaisesRegex(BłądAtrybutu, 'cannot be deleted'):
             descr.__delete__(client_context)
         # a failed deletion does not change the value
         self.assertIs(client_context._msg_callback, msg_cb)
@@ -6003,14 +6003,14 @@ class TestSSLDebug(unittest.TestCase):
         client_context, server_context, hostname = testing_context()
 
         def msg_cb(conn, direction, version, content_type, msg_type, data):
-            raise RuntimeError("msg_cb exception")
+            raise BłądWykonania("msg_cb exception")
 
         client_context._msg_callback = msg_cb
         server = ThreadedEchoServer(context=server_context, chatty=False)
         with server:
             with client_context.wrap_socket(socket.socket(),
                                             server_hostname=hostname) as s:
-                with self.assertRaisesRegex(RuntimeError, "msg_cb exception"):
+                with self.assertRaisesRegex(BłądWykonania, "msg_cb exception"):
                     s.connect((HOST, server.port))
 
     def test_msg_callback_tls12(self):
@@ -6021,7 +6021,7 @@ class TestSSLDebug(unittest.TestCase):
 
         def msg_cb(conn, direction, version, content_type, msg_type, data):
             self.assertIsInstance(conn, ssl.SSLSocket)
-            self.assertIsInstance(data, bytes)
+            self.assertIsInstance(data, bajty)
             self.assertIn(direction, {'read', 'write'})
             msg.append((direction, version, content_type, msg_type))
 
@@ -6087,7 +6087,7 @@ class TestPreHandshakeClose(unittest.TestCase):
                 self.timeout = support.SHORT_TIMEOUT
             else:
                 self.timeout = timeout
-            super().__init__(name=name)
+            nadklasa().__init__(name=name)
 
         def __enter__(self):
             self.start()
@@ -6097,12 +6097,12 @@ class TestPreHandshakeClose(unittest.TestCase):
             try:
                 if self.listener:
                     self.listener.close()
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
             timeout = support.SHORT_TIMEOUT
             self.join(timeout=timeout)
             if self.is_alive():
-                raise AssertionError("failed to join the server thread "
+                raise BłądWarunku("failed to join the server thread "
                                      f"in {timeout} seconds")
             self.wrap_error = None  # avoid dangling references
 
@@ -6115,12 +6115,12 @@ class TestPreHandshakeClose(unittest.TestCase):
             self.port = socket_helper.bind_port(self.listener)
             self.listener.settimeout(self.timeout)
             self.listener.listen(1)
-            super().start()
+            nadklasa().start()
 
         def run(self):
             try:
                 conn, address = self.listener.accept()
-            except TimeoutError:
+            except PrzekroczonoCzas:
                 # on timeout, just close the listener
                 return
             finally:
@@ -6131,26 +6131,26 @@ class TestPreHandshakeClose(unittest.TestCase):
                     return
                 try:
                     tls_socket = self.ssl_ctx.wrap_socket(conn, server_side=True)
-                except OSError as err:  # ssl.SSLError inherits from OSError
+                except BłądSystemuOperacyjnego as err:  # ssl.SSLError inherits from OSError
                     self.wrap_error = err
                 else:
                     try:
                         self.received_data = tls_socket.recv(400)
-                    except OSError:
+                    except BłądSystemuOperacyjnego:
                         pass  # closed, protocol error, etc.
 
     def non_linux_skip_if_other_okay_error(self, err):
         if sys.platform in ("linux", "android"):
             return  # Expect the full test setup to always work on Linux.
-        if (isinstance(err, ConnectionResetError) or
-            (isinstance(err, OSError) and err.errno == errno.EINVAL) or
+        if (jest_instancją(err, BłądZerwanegoPołączenia) or
+            (jest_instancją(err, BłądSystemuOperacyjnego) and err.errno == errno.EINVAL) or
             re.search(
                 # Matches the following error messages:
                 # '[SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1123)'
                 # '[SSL: RECORD_LAYER_FAILURE] record layer failure (_ssl.c:1109)'
                 # '[SSL: HTTP_REQUEST] http request (_ssl.c:1143)'
                 r'wrong.version.number|record.layer.failure|http.request',
-                str(getattr(err, "reason", "")),
+                tekst(pobierz_atrybut(err, "reason", "")),
                 re.IGNORECASE,
             )
         ):
@@ -6183,7 +6183,7 @@ class TestPreHandshakeClose(unittest.TestCase):
         def call_after_accept(unused):
             server_accept_called.set()
             if not ready_for_server_wrap_socket.wait(support.SHORT_TIMEOUT):
-                raise RuntimeError("wrap_socket event never set, test may fail.")
+                raise BłądWykonania("wrap_socket event never set, test may fail.")
             return False  # Tell the server thread to continue.
 
         server = self.SingleConnectionTestServerThread(
@@ -6208,7 +6208,7 @@ class TestPreHandshakeClose(unittest.TestCase):
         server.wrap_error = None
         try:
             self.assertEqual(b"", server.received_data)
-            self.assertIsInstance(wrap_error, OSError)  # All platforms.
+            self.assertIsInstance(wrap_error, BłądSystemuOperacyjnego)  # All platforms.
             self.non_linux_skip_if_other_okay_error(wrap_error)
             self.assertIsInstance(wrap_error, ssl.SSLError)
             self.assertIn("before TLS handshake with data", wrap_error.args[1])
@@ -6226,7 +6226,7 @@ class TestPreHandshakeClose(unittest.TestCase):
 
         def call_after_accept(conn_to_client):
             if not server_can_continue_with_wrap_socket.wait(support.SHORT_TIMEOUT):
-                print("ERROR: test client took too long")
+                wyświetl("ERROR: test client took too long")
 
             # This forces an immediate connection close via RST on .close().
             set_socket_so_linger_on_with_zero_timeout(conn_to_client)
@@ -6255,7 +6255,7 @@ class TestPreHandshakeClose(unittest.TestCase):
             try:
                 tls_client = ssl_ctx.wrap_socket(
                         client, server_hostname="localhost")
-            except OSError as err:  # SSLError inherits from OSError
+            except BłądSystemuOperacyjnego as err:  # SSLError inherits from OSError
                 wrap_error = err
                 received_data = b""
             else:
@@ -6266,7 +6266,7 @@ class TestPreHandshakeClose(unittest.TestCase):
         server.join()
         try:
             self.assertEqual(b"", received_data)
-            self.assertIsInstance(wrap_error, OSError)  # All platforms.
+            self.assertIsInstance(wrap_error, BłądSystemuOperacyjnego)  # All platforms.
             self.non_linux_skip_if_other_okay_error(wrap_error)
             self.assertIsInstance(wrap_error, ssl.SSLError)
             self.assertIn("before TLS handshake with data", wrap_error.args[1])
@@ -6327,7 +6327,7 @@ class TestPreHandshakeClose(unittest.TestCase):
             # to test this. It serves as an illustration of something that we never
             # want to happen... properly not happening.
             with warnings_helper.check_no_resource_warning(self), \
-                    self.assertRaises(OSError):
+                    self.assertRaises(BłądSystemuOperacyjnego):
                 try:
                     connection.request("HEAD", "/test", headers={"Host": "localhost"})
                     response = connection.getresponse()
@@ -6498,15 +6498,15 @@ def setUpModule():
                 plat = '%s %r' % (name, plat)
                 break
         else:
-            plat = repr(platform.platform())
-        print("test_ssl: testing with %r %r" %
+            plat = reprezentacja(platform.platform())
+        wyświetl("test_ssl: testing with %r %r" %
             (ssl.OPENSSL_VERSION, ssl.OPENSSL_VERSION_INFO))
-        print("          under %s" % plat)
-        print("          HAS_SNI = %r" % ssl.HAS_SNI)
-        print("          OP_ALL = 0x%8x" % ssl.OP_ALL)
+        wyświetl("          under %s" % plat)
+        wyświetl("          HAS_SNI = %r" % ssl.HAS_SNI)
+        wyświetl("          OP_ALL = 0x%8x" % ssl.OP_ALL)
         try:
-            print("          OP_NO_TLSv1_1 = 0x%8x" % ssl.OP_NO_TLSv1_1)
-        except AttributeError:
+            wyświetl("          OP_NO_TLSv1_1 = 0x%8x" % ssl.OP_NO_TLSv1_1)
+        except BłądAtrybutu:
             pass
 
     for filename in [

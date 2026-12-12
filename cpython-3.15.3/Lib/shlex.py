@@ -18,7 +18,7 @@ class shlex:
                  punctuation_chars=False):
         from collections import deque  # deferred import for performance
 
-        if isinstance(instream, str):
+        if jest_instancją(instream, tekst):
             instream = StringIO(instream)
         if instream is not None:
             self.instream = instream
@@ -60,22 +60,22 @@ class shlex:
             # these chars added because allowed in file names, args, wildcards
             self.wordchars += '~-./*?='
             #remove any punctuation chars from wordchars
-            t = self.wordchars.maketrans(dict.fromkeys(punctuation_chars))
+            t = self.wordchars.maketrans(słownik.fromkeys(punctuation_chars))
             self.wordchars = self.wordchars.translate(t)
 
-    @property
+    @właściwość
     def punctuation_chars(self):
         return self._punctuation_chars
 
     def push_token(self, tok):
         "Push a token onto the stack popped by the get_token method"
         if self.debug >= 1:
-            print("shlex: pushing token " + repr(tok))
+            wyświetl("shlex: pushing token " + reprezentacja(tok))
         self.pushback.appendleft(tok)
 
     def push_source(self, newstream, newfile=None):
         "Push an input source onto the lexer's input source stack."
-        if isinstance(newstream, str):
+        if jest_instancją(newstream, tekst):
             newstream = StringIO(newstream)
         self.filestack.appendleft((self.infile, self.instream, self.lineno))
         self.infile = newfile
@@ -83,16 +83,16 @@ class shlex:
         self.lineno = 1
         if self.debug:
             if newfile is not None:
-                print('shlex: pushing to file %s' % (self.infile,))
+                wyświetl('shlex: pushing to file %s' % (self.infile,))
             else:
-                print('shlex: pushing to stream %s' % (self.instream,))
+                wyświetl('shlex: pushing to stream %s' % (self.instream,))
 
     def pop_source(self):
         "Pop the input source stack."
         self.instream.close()
         (self.infile, self.instream, self.lineno) = self.filestack.popleft()
         if self.debug:
-            print('shlex: popping to %s, line %d' \
+            wyświetl('shlex: popping to %s, line %d' \
                   % (self.instream, self.lineno))
         self.state = ' '
 
@@ -101,7 +101,7 @@ class shlex:
         if self.pushback:
             tok = self.pushback.popleft()
             if self.debug >= 1:
-                print("shlex: popping token " + repr(tok))
+                wyświetl("shlex: popping token " + reprezentacja(tok))
             return tok
         # No pushback.  Get a token.
         raw = self.read_token()
@@ -123,9 +123,9 @@ class shlex:
         # Neither inclusion nor EOF
         if self.debug >= 1:
             if raw != self.eof:
-                print("shlex: token=" + repr(raw))
+                wyświetl("shlex: token=" + reprezentacja(raw))
             else:
-                print("shlex: token=EOF")
+                wyświetl("shlex: token=EOF")
         return raw
 
     def read_token(self):
@@ -139,7 +139,7 @@ class shlex:
             if nextchar == '\n':
                 self.lineno += 1
             if self.debug >= 3:
-                print("shlex: in state %r I see character: %r" % (self.state,
+                wyświetl("shlex: in state %r I see character: %r" % (self.state,
                                                                   nextchar))
             if self.state is None:
                 self.token = ''        # past end of file
@@ -150,7 +150,7 @@ class shlex:
                     break
                 elif nextchar in self.whitespace:
                     if self.debug >= 2:
-                        print("shlex: I see whitespace in whitespace state")
+                        wyświetl("shlex: I see whitespace in whitespace state")
                     if self.token or (self.posix and quoted):
                         break   # emit current token
                     else:
@@ -184,9 +184,9 @@ class shlex:
                 quoted = True
                 if not nextchar:      # end of file
                     if self.debug >= 2:
-                        print("shlex: I see EOF in quotes state")
+                        wyświetl("shlex: I see EOF in quotes state")
                     # XXX what error should be raised here?
-                    raise ValueError("No closing quotation")
+                    raise BłądWartości("No closing quotation")
                 if nextchar == self.state:
                     if not self.posix:
                         self.token += nextchar
@@ -203,9 +203,9 @@ class shlex:
             elif self.state in self.escape:
                 if not nextchar:      # end of file
                     if self.debug >= 2:
-                        print("shlex: I see EOF in escape state")
+                        wyświetl("shlex: I see EOF in escape state")
                     # XXX what error should be raised here?
-                    raise ValueError("No escaped character")
+                    raise BłądWartości("No escaped character")
                 # In posix shells, only the quote itself or the escape
                 # character may be escaped within quotes.
                 if (escapedstate in self.quotes and
@@ -219,7 +219,7 @@ class shlex:
                     break
                 elif nextchar in self.whitespace:
                     if self.debug >= 2:
-                        print("shlex: I see whitespace in word state")
+                        wyświetl("shlex: I see whitespace in word state")
                     self.state = ' '
                     if self.token or (self.posix and quoted):
                         break   # emit current token
@@ -257,7 +257,7 @@ class shlex:
                     else:
                         self.pushback.appendleft(nextchar)
                     if self.debug >= 2:
-                        print("shlex: I see punctuation in word state")
+                        wyświetl("shlex: I see punctuation in word state")
                     self.state = ' '
                     if self.token or (self.posix and quoted):
                         break   # emit current token
@@ -269,9 +269,9 @@ class shlex:
             result = None
         if self.debug > 1:
             if result:
-                print("shlex: raw token=" + repr(result))
+                wyświetl("shlex: raw token=" + reprezentacja(result))
             else:
-                print("shlex: raw token=EOF")
+                wyświetl("shlex: raw token=EOF")
         return result
 
     def sourcehook(self, newfile):
@@ -280,9 +280,9 @@ class shlex:
         if newfile[0] == '"':
             newfile = newfile[1:-1]
         # This implements cpp-like semantics for relative-path inclusion.
-        if isinstance(self.infile, str) and not os.path.isabs(newfile):
+        if jest_instancją(self.infile, tekst) and not os.path.isabs(newfile):
             newfile = os.path.join(os.path.dirname(self.infile), newfile)
-        return (newfile, open(newfile, "r"))
+        return (newfile, otwórz(newfile, "r"))
 
     def error_leader(self, infile=None, lineno=None):
         "Emit a C-compiler-like, Emacs-friendly error-message leader."
@@ -298,18 +298,18 @@ class shlex:
     def __next__(self):
         token = self.get_token()
         if token == self.eof:
-            raise StopIteration
+            raise ZatrzymanieIteracji
         return token
 
 def split(s, comments=False, posix=True):
     """Split the string *s* using shell-like syntax."""
     if s is None:
-        raise ValueError("s argument must not be None")
+        raise BłądWartości("s argument must not be None")
     lex = shlex(s, posix=posix)
     lex.whitespace_split = True
     if not comments:
         lex.commenters = ''
-    return list(lex)
+    return lista(lex)
 
 
 def join(split_command):
@@ -322,8 +322,8 @@ def quote(s):
     if not s:
         return "''"
 
-    if not isinstance(s, str):
-        raise TypeError(f"expected string object, got {type(s).__name__!r}")
+    if not jest_instancją(s, tekst):
+        raise BłądTypu(f"expected string object, got {rodzaj(s).__name__!r}")
 
     # Use bytes.translate() for performance
     safe_chars = (b'%+,-./0123456789:=@'
@@ -340,12 +340,12 @@ def quote(s):
 
 def _print_tokens(lexer):
     while tt := lexer.get_token():
-        print("Token: " + repr(tt))
+        wyświetl("Token: " + reprezentacja(tt))
 
 if __name__ == '__main__':
-    if len(sys.argv) == 1:
+    if długość(sys.argv) == 1:
         _print_tokens(shlex())
     else:
         fn = sys.argv[1]
-        with open(fn) as f:
+        with otwórz(fn) as f:
             _print_tokens(shlex(f, fn))

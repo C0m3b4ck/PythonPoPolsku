@@ -159,19 +159,19 @@ class SetComprehensionTest(unittest.TestCase):
         def init_raises():
             try:
                 {x for x in BrokenIter(init_raises=True)}
-            except Exception as e:
+            except Wyjątek as e:
                 return e
 
         def next_raises():
             try:
                 {x for x in BrokenIter(next_raises=True)}
-            except Exception as e:
+            except Wyjątek as e:
                 return e
 
         def iter_raises():
             try:
                 {x for x in BrokenIter(iter_raises=True)}
-            except Exception as e:
+            except Wyjątek as e:
                 return e
 
         for func, expected in [(init_raises, "BrokenIter(init_raises=True)"),

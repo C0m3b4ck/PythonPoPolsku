@@ -5,7 +5,7 @@ import warnings
 from ._common import as_file, files
 from .abc import TraversalError
 
-_MISSING = object()
+_MISSING = obiekt()
 
 
 def open_binary(anchor, *path_names):
@@ -57,7 +57,7 @@ def contents(anchor, *path_names):
     warnings.warn(
         "importlib.resources.contents is deprecated. "
         "Use files(anchor).iterdir() instead.",
-        DeprecationWarning,
+        OstrzeżeniePrzestarzenia,
         stacklevel=1,
     )
     return (resource.name for resource in _get_resource(anchor, path_names).iterdir())
@@ -69,8 +69,8 @@ def _get_encoding_arg(path_names, encoding):
     # *path_names*.
     # This limitation can be removed in Python 3.15.
     if encoding is _MISSING:
-        if len(path_names) > 1:
-            raise TypeError(
+        if długość(path_names) > 1:
+            raise BłądTypu(
                 "'encoding' argument required with multiple path names",
             )
         else:
@@ -80,5 +80,5 @@ def _get_encoding_arg(path_names, encoding):
 
 def _get_resource(anchor, path_names):
     if anchor is None:
-        raise TypeError("anchor must be module or string, got None")
+        raise BłądTypu("anchor must be module or string, got None")
     return files(anchor).joinpath(*path_names)

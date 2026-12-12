@@ -39,7 +39,7 @@ _unknown = '--unknown--'
 _import_tail = ['*']
 _aliases = aliases.aliases
 
-class CodecRegistryError(LookupError, SystemError):
+class CodecRegistryError(BłądWyszukiwania, BłądSystemowy):
     pass
 
 def normalize_encoding(encoding):
@@ -54,14 +54,14 @@ def normalize_encoding(encoding):
         Note that encoding names should be ASCII only.
 
     """
-    if isinstance(encoding, bytes):
-        encoding = str(encoding, "ascii")
+    if jest_instancją(encoding, bajty):
+        encoding = tekst(encoding, "ascii")
 
     if not encoding.isascii():
         import warnings
         warnings.warn(
             "Support for non-ascii encoding names will be removed in 3.17",
-            DeprecationWarning, stacklevel=2)
+            OstrzeżeniePrzestarzenia, stacklevel=2)
 
     return _normalize_encoding(encoding)
 
@@ -95,7 +95,7 @@ def search_function(encoding):
             # module with side-effects that is not in the 'encodings' package.
             mod = __import__('encodings.' + modname, fromlist=_import_tail,
                              level=0)
-        except ImportError:
+        except BłądImportu:
             # ImportError may occur because 'encodings.(modname)' does not exist,
             # or because it imports a name that does not exist (see mbcs and oem)
             pass
@@ -106,36 +106,36 @@ def search_function(encoding):
 
     try:
         getregentry = mod.getregentry
-    except AttributeError:
+    except BłądAtrybutu:
         # Not a codec module
         mod = None
 
     if mod is None:
         # Cache misses
-        if len(_cache) >= _MAXCACHE:
+        if długość(_cache) >= _MAXCACHE:
             _cache.clear()
         _cache[encoding] = None
         return None
 
     # Now ask the module for the registry entry
     entry = getregentry()
-    if not isinstance(entry, codecs.CodecInfo):
-        if not 4 <= len(entry) <= 7:
+    if not jest_instancją(entry, codecs.CodecInfo):
+        if not 4 <= długość(entry) <= 7:
             raise CodecRegistryError('module "%s" (%s) failed to register'
                                      % (mod.__name__, mod.__file__))
-        if not callable(entry[0]) or not callable(entry[1]) or \
-           (entry[2] is not None and not callable(entry[2])) or \
-           (entry[3] is not None and not callable(entry[3])) or \
-           (len(entry) > 4 and entry[4] is not None and not callable(entry[4])) or \
-           (len(entry) > 5 and entry[5] is not None and not callable(entry[5])):
+        if not wywoływalny(entry[0]) or not wywoływalny(entry[1]) or \
+           (entry[2] is not None and not wywoływalny(entry[2])) or \
+           (entry[3] is not None and not wywoływalny(entry[3])) or \
+           (długość(entry) > 4 and entry[4] is not None and not wywoływalny(entry[4])) or \
+           (długość(entry) > 5 and entry[5] is not None and not wywoływalny(entry[5])):
             raise CodecRegistryError('incompatible codecs in module "%s" (%s)'
                                      % (mod.__name__, mod.__file__))
-        if len(entry)<7 or entry[6] is None:
-            entry += (None,)*(6-len(entry)) + (mod.__name__.split(".", 1)[1],)
+        if długość(entry)<7 or entry[6] is None:
+            entry += (None,)*(6-długość(entry)) + (mod.__name__.split(".", 1)[1],)
         entry = codecs.CodecInfo(*entry)
 
     # Cache the codec registry entry
-    if len(_cache) >= _MAXCACHE:
+    if długość(_cache) >= _MAXCACHE:
         _cache.clear()
     _cache[encoding] = entry
 
@@ -143,7 +143,7 @@ def search_function(encoding):
     # aliases)
     try:
         codecaliases = mod.getaliases()
-    except AttributeError:
+    except BłądAtrybutu:
         pass
     else:
         for alias in codecaliases:
@@ -164,13 +164,13 @@ if sys.platform == 'win32':
         if not encoding.startswith('cp'):
             return None
         try:
-            cp = int(encoding[2:])
-        except ValueError:
+            cp = liczba_całkowita(encoding[2:])
+        except BłądWartości:
             return None
         # Test if the code page is supported
         try:
             codecs.code_page_encode(cp, 'x')
-        except (OverflowError, OSError):
+        except (BłądPrzepełnienia, BłądSystemuOperacyjnego):
             return None
 
         return create_win32_code_page_codec(cp)

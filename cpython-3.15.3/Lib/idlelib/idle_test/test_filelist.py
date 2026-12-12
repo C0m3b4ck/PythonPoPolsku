@@ -7,13 +7,13 @@ from tkinter import Tk
 
 class FileListTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
         cls.root.withdraw()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.root.update_idletasks()
         for id in cls.root.after_info():
@@ -25,7 +25,7 @@ class FileListTest(unittest.TestCase):
         flist = filelist.FileList(self.root)
         self.assertEqual(flist.root, self.root)
         e = flist.new()
-        self.assertEqual(type(e), flist.EditorWindow)
+        self.assertEqual(rodzaj(e), flist.EditorWindow)
         e._close()
 
 

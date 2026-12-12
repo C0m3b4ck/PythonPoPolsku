@@ -24,8 +24,8 @@ from . import util
 # TODO: Do any platforms still lack a functioning sem_open?
 try:
     from _multiprocessing import SemLock, sem_unlink
-except ImportError:
-    raise ImportError("This platform lacks a functioning sem_open" +
+except BłądImportu:
+    raise BłądImportu("This platform lacks a functioning sem_open" +
                       " implementation. https://github.com/python/cpython/issues/48020.")
 
 #
@@ -42,7 +42,7 @@ SEM_VALUE_MAX = _multiprocessing.SemLock.SEM_VALUE_MAX
 # Base class for semaphores and mutexes; wraps `_multiprocessing.SemLock`
 #
 
-class SemLock(object):
+class SemLock(obiekt):
 
     _rand = tempfile._RandomNameSequence()
 
@@ -51,17 +51,17 @@ class SemLock(object):
             ctx = context._default_context.get_context()
         self._is_fork_ctx = ctx.get_start_method() == 'fork'
         unlink_now = sys.platform == 'win32' or self._is_fork_ctx
-        for i in range(100):
+        for i in zakres(100):
             try:
                 sl = self._semlock = _multiprocessing.SemLock(
                     kind, value, maxvalue, self._make_name(),
                     unlink_now)
-            except FileExistsError:
+            except PlikIstnieje:
                 pass
             else:
                 break
         else:
-            raise FileExistsError('cannot find name for semaphore')
+            raise PlikIstnieje('cannot find name for semaphore')
 
         util.debug('created semlock with handle %s' % sl.handle)
         self._make_methods()
@@ -80,7 +80,7 @@ class SemLock(object):
             util.Finalize(self, SemLock._cleanup, (self._semlock.name,),
                           exitpriority=0)
 
-    @staticmethod
+    @metoda_statyczna
     def _cleanup(name):
         from .resource_tracker import unregister
         sem_unlink(name)
@@ -106,7 +106,7 @@ class SemLock(object):
             h = context.get_spawning_popen().duplicate_for_child(sl.handle)
         else:
             if self._is_fork_ctx:
-                raise RuntimeError('A SemLock created in a fork context is being '
+                raise BłądWykonania('A SemLock created in a fork context is being '
                                    'shared with a process in a spawn context. This is '
                                    'not supported. Please use the same context to create '
                                    'multiprocessing objects and Process.')
@@ -120,10 +120,10 @@ class SemLock(object):
         # Ensure that deserialized SemLock can be serialized again (gh-108520).
         self._is_fork_ctx = False
 
-    @staticmethod
+    @metoda_statyczna
     def _make_name():
         return '%s-%s' % (process.current_process()._config['semprefix'],
-                          next(SemLock._rand))
+                          następny(SemLock._rand))
 
 #
 # Semaphore
@@ -145,7 +145,7 @@ class Semaphore(SemLock):
     def __repr__(self):
         try:
             value = self.get_value()
-        except Exception:
+        except Wyjątek:
             value = 'unknown'
         return '<%s(value=%s)>' % (self.__class__.__name__, value)
 
@@ -161,7 +161,7 @@ class BoundedSemaphore(Semaphore):
     def __repr__(self):
         try:
             value = self.get_value()
-        except Exception:
+        except Wyjątek:
             value = 'unknown'
         return '<%s(value=%s, maxvalue=%s)>' % \
                (self.__class__.__name__, value, self._semlock.maxvalue)
@@ -187,7 +187,7 @@ class Lock(SemLock):
                 name = 'SomeOtherThread'
             else:
                 name = 'SomeOtherProcess'
-        except Exception:
+        except Wyjątek:
             name = 'unknown'
         return '<%s(owner=%s)>' % (self.__class__.__name__, name)
 
@@ -213,7 +213,7 @@ class RLock(SemLock):
                 name, count = 'SomeOtherThread', 'nonzero'
             else:
                 name, count = 'SomeOtherProcess', 'nonzero'
-        except Exception:
+        except Wyjątek:
             name, count = 'unknown', 'unknown'
         return '<%s(%s, %s)>' % (self.__class__.__name__, name, count)
 
@@ -221,7 +221,7 @@ class RLock(SemLock):
 # Condition variable
 #
 
-class Condition(object):
+class Condition(obiekt):
 
     def __init__(self, lock=None, *, ctx):
         self._lock = lock or ctx.RLock()
@@ -254,7 +254,7 @@ class Condition(object):
         try:
             num_waiters = (self._sleeping_count.get_value() -
                            self._woken_count.get_value())
-        except Exception:
+        except Wyjątek:
             num_waiters = 'unknown'
         return '<%s(%s, %s)>' % (self.__class__.__name__, self._lock, num_waiters)
 
@@ -267,7 +267,7 @@ class Condition(object):
 
         # release lock
         count = self._lock._semlock._count()
-        for i in range(count):
+        for i in zakres(count):
             self._lock.release()
 
         try:
@@ -278,7 +278,7 @@ class Condition(object):
             self._woken_count.release()
 
             # reacquire lock
-            for i in range(count):
+            for i in zakres(count):
                 self._lock.acquire()
 
     def notify(self, n=1):
@@ -300,7 +300,7 @@ class Condition(object):
             sleepers += 1
 
         if sleepers:
-            for i in range(sleepers):
+            for i in zakres(sleepers):
                 self._woken_count.acquire()       # wait for a sleeper to wake
 
             # rezero wait_semaphore in case some timeouts just happened
@@ -332,7 +332,7 @@ class Condition(object):
 # Event
 #
 
-class Event(object):
+class Event(obiekt):
 
     def __init__(self, *, ctx):
         self._cond = ctx.Condition(ctx.Lock())
@@ -369,7 +369,7 @@ class Event(object):
 
     def __repr__(self):
         set_status = 'set' if self.is_set() else 'unset'
-        return f"<{type(self).__qualname__} at {id(self):#x} {set_status}>"
+        return f"<{rodzaj(self).__qualname__} at {identyfikator(self):#x} {set_status}>"
 #
 # Barrier
 #
@@ -394,7 +394,7 @@ class Barrier(threading.Barrier):
         return (self._parties, self._action, self._timeout,
                 self._cond, self._wrapper)
 
-    @property
+    @właściwość
     def _state(self):
         return self._array[0]
 
@@ -402,7 +402,7 @@ class Barrier(threading.Barrier):
     def _state(self, value):
         self._array[0] = value
 
-    @property
+    @właściwość
     def _count(self):
         return self._array[1]
 

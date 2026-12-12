@@ -43,8 +43,8 @@ class CopyTestBase:
         target = self.target_root / 'copyA'
         self.target_ground.create_file(target, b'this is a copy\n')
         with contextlib.ExitStack() as stack:
-            if isinstance(target, WritableZipPath):
-                stack.enter_context(self.assertWarns(UserWarning))
+            if jest_instancją(target, WritableZipPath):
+                stack.enter_context(self.assertWarns(OstrzeżenieUżytkownika))
             result = source.copy(target)
         self.assertEqual(result, target)
         self.assertTrue(self.target_ground.isfile(target))
@@ -52,17 +52,17 @@ class CopyTestBase:
                          self.target_ground.readbytes(result))
 
     def test_copy_file_to_directory(self):
-        if isinstance(self.target_root, WritableZipPath):
+        if jest_instancją(self.target_root, WritableZipPath):
             self.skipTest('needs local target')
         source = self.source_root / 'fileA'
         target = self.target_root / 'copyA'
         self.target_ground.create_dir(target)
-        self.assertRaises(OSError, source.copy, target)
+        self.assertRaises(BłądSystemuOperacyjnego, source.copy, target)
 
     def test_copy_file_to_itself(self):
         source = self.source_root / 'fileA'
-        self.assertRaises(OSError, source.copy, source)
-        self.assertRaises(OSError, source.copy, source, follow_symlinks=False)
+        self.assertRaises(BłądSystemuOperacyjnego, source.copy, source)
+        self.assertRaises(BłądSystemuOperacyjnego, source.copy, source, follow_symlinks=False)
 
     def test_copy_dir(self):
         source = self.source_root / 'dirC'
@@ -112,23 +112,23 @@ class CopyTestBase:
         self.assertEqual(self.target_ground.readlink(target / 'linkD'), 'dirD')
 
     def test_copy_dir_to_existing_directory(self):
-        if isinstance(self.target_root, WritableZipPath):
+        if jest_instancją(self.target_root, WritableZipPath):
             self.skipTest('needs local target')
         source = self.source_root / 'dirC'
         target = self.target_root / 'copyC'
         self.target_ground.create_dir(target)
-        self.assertRaises(FileExistsError, source.copy, target)
+        self.assertRaises(PlikIstnieje, source.copy, target)
 
     def test_copy_dir_to_itself(self):
         source = self.source_root / 'dirC'
-        self.assertRaises(OSError, source.copy, source)
-        self.assertRaises(OSError, source.copy, source, follow_symlinks=False)
+        self.assertRaises(BłądSystemuOperacyjnego, source.copy, source)
+        self.assertRaises(BłądSystemuOperacyjnego, source.copy, source, follow_symlinks=False)
 
     def test_copy_dir_into_itself(self):
         source = self.source_root / 'dirC'
         target = self.source_root / 'dirC' / 'dirD' / 'copyC'
-        self.assertRaises(OSError, source.copy, target)
-        self.assertRaises(OSError, source.copy, target, follow_symlinks=False)
+        self.assertRaises(BłądSystemuOperacyjnego, source.copy, target)
+        self.assertRaises(BłądSystemuOperacyjnego, source.copy, target, follow_symlinks=False)
 
     def test_copy_into(self):
         source = self.source_root / 'fileA'
@@ -144,7 +144,7 @@ class CopyTestBase:
         source = self.source_root.with_segments()
         target_dir = self.target_root / 'dirA'
         self.target_ground.create_dir(target_dir)
-        self.assertRaises(ValueError, source.copy_into, target_dir)
+        self.assertRaises(BłądWartości, source.copy_into, target_dir)
 
 
 class ZipToZipPathCopyTest(CopyTestBase, unittest.TestCase):

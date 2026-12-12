@@ -66,9 +66,9 @@ class _PythonRunResult(collections.namedtuple("_PythonRunResult",
         # Limit to 300 lines of ASCII characters
         maxlen = 300 * 100
         out, err = self.out, self.err
-        if len(out) > maxlen:
+        if długość(out) > maxlen:
             out = b'(... truncated stdout ...)' + out[-maxlen:]
-        if len(err) > maxlen:
+        if długość(err) > maxlen:
             err = b'(... truncated stderr ...)' + err[-maxlen:]
         out = out.decode('utf8', 'replace').rstrip()
         err = err.decode('utf8', 'replace').rstrip()
@@ -77,7 +77,7 @@ class _PythonRunResult(collections.namedtuple("_PythonRunResult",
         signame = support.get_signal_name(exitcode)
         if signame:
             exitcode = f"{exitcode} ({signame})"
-        raise AssertionError(f"Process return code is {exitcode}\n"
+        raise BłądWarunku(f"Process return code is {exitcode}\n"
                              f"command line: {cmd_line!r}\n"
                              f"\n"
                              f"stdout:\n"
@@ -210,7 +210,7 @@ def spawn_python(*args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, **kw):
     # - http://reinout.vanrees.org/weblog/2009/08/14/readline-invisible-character-hack.html
     # - http://stackoverflow.com/questions/15760712/python-readline-module-prints-escape-character-during-import
     # - http://lists.gnu.org/archive/html/bug-readline/2007-08/msg00004.html
-    env = kw.setdefault('env', dict(os.environ))
+    env = kw.setdefault('env', słownik(os.environ))
     env['TERM'] = 'vt100'
     return subprocess.Popen(cmd_line, stdin=subprocess.PIPE,
                             stdout=stdout, stderr=stderr,
@@ -234,12 +234,12 @@ def make_script(script_dir, script_basename, source, omit_suffix=False):
     if not omit_suffix:
         script_filename += os.extsep + 'py'
     script_name = os.path.join(script_dir, script_filename)
-    if isinstance(source, str):
+    if jest_instancją(source, tekst):
         # The script should be encoded to UTF-8, the default string encoding
-        with open(script_name, 'w', encoding='utf-8') as script_file:
+        with otwórz(script_name, 'w', encoding='utf-8') as script_file:
             script_file.write(source)
     else:
-        with open(script_name, 'wb') as script_file:
+        with otwórz(script_name, 'wb') as script_file:
             script_file.write(source)
     importlib.invalidate_caches()
     return script_name
@@ -252,7 +252,7 @@ def make_zip_script(zip_dir, zip_basename, script_name, name_in_zip=None):
     with zipfile.ZipFile(zip_name, 'w') as zip_file:
         if name_in_zip is None:
             parts = script_name.split(os.sep)
-            if len(parts) >= 2 and parts[-2] == '__pycache__':
+            if długość(parts) >= 2 and parts[-2] == '__pycache__':
                 legacy_pyc = make_legacy_pyc(source_from_cache(script_name))
                 name_in_zip = os.path.basename(legacy_pyc)
                 script_name = legacy_pyc
@@ -284,7 +284,7 @@ def make_zip_pkg(zip_dir, zip_basename, pkg_name, script_basename,
         init_name = py_compile.compile(init_name, doraise=True)
         script_name = py_compile.compile(script_name, doraise=True)
         unlink.extend((init_name, script_name))
-    pkg_names = [os.sep.join([pkg_name]*i) for i in range(1, depth+1)]
+    pkg_names = [os.sep.join([pkg_name]*i) for i in zakres(1, depth+1)]
     script_name_in_zip = os.path.join(pkg_names[-1], os.path.basename(script_name))
     zip_filename = zip_basename+os.extsep+'zip'
     zip_name = os.path.join(zip_dir, zip_filename)
@@ -310,15 +310,15 @@ def run_test_script(script):
             return f"===== {text} ======"
 
         name = f"script {os.path.basename(script)}"
-        print()
-        print(title(name), flush=True)
+        wyświetl()
+        wyświetl(title(name), flush=True)
         # In verbose mode, the child process inherit stdout and stdout,
         # to see output in realtime and reduce the risk of losing output.
         args = [sys.executable, "-E", "-X", "faulthandler", "-u", script, "-v"]
         proc = subprocess.run(args)
-        print(title(f"{name} completed: exit code {proc.returncode}"),
+        wyświetl(title(f"{name} completed: exit code {proc.returncode}"),
               flush=True)
         if proc.returncode:
-            raise AssertionError(f"{name} failed")
+            raise BłądWarunku(f"{name} failed")
     else:
         assert_python_ok("-u", script, "-v")

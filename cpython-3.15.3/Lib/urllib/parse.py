@@ -112,7 +112,7 @@ def _encode_result(obj, encoding=_implicit_encoding,
 
 def _decode_args(args, encoding=_implicit_encoding,
                        errors=_implicit_errors):
-    return tuple(x.decode(encoding, errors) if x
+    return krotka(x.decode(encoding, errors) if x
                  else '' if x is not None
                  else None
                  for x in args)
@@ -127,21 +127,21 @@ def _coerce_args(*args):
     for arg in args:
         if arg:
             if str_input is None:
-                str_input = isinstance(arg, str)
+                str_input = jest_instancją(arg, tekst)
             else:
-                if isinstance(arg, str) != str_input:
-                    raise TypeError("Cannot mix str and non-str arguments")
+                if jest_instancją(arg, tekst) != str_input:
+                    raise BłądTypu("Cannot mix str and non-str arguments")
     if str_input is None:
         for arg in args:
             if arg is not None:
-                str_input = isinstance(arg, str)
+                str_input = jest_instancją(arg, tekst)
                 break
     if str_input is not False:
         return args + (_noop,)
     return _decode_args(args) + (_encode_result,)
 
 # Result objects are more helpful than simple tuples
-class _ResultMixinStr(object):
+class _ResultMixinStr(obiekt):
     """Standard approach to encoding parsed results from str to bytes"""
     __slots__ = ()
 
@@ -151,12 +151,12 @@ class _ResultMixinStr(object):
                                              for x in self))
         try:
             result._keep_empty = self._keep_empty
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         return result
 
 
-class _ResultMixinBytes(object):
+class _ResultMixinBytes(obiekt):
     """Standard approach to decoding parsed results from bytes to str"""
     __slots__ = ()
 
@@ -166,53 +166,53 @@ class _ResultMixinBytes(object):
                                              for x in self))
         try:
             result._keep_empty = self._keep_empty
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         return result
 
 
-class _NetlocResultMixinBase(object):
+class _NetlocResultMixinBase(obiekt):
     """Shared methods for the parsed result objects containing a netloc element"""
     __slots__ = ()
 
-    @property
+    @właściwość
     def username(self):
         return self._userinfo[0]
 
-    @property
+    @właściwość
     def password(self):
         return self._userinfo[1]
 
-    @property
+    @właściwość
     def hostname(self):
         hostname = self._hostinfo[0]
         if not hostname:
             return None
         # Scoped IPv6 address may have zone info, which must not be lowercased
         # like http://[fe80::822a:a8ff:fe49:470c%tESt]:1234/keys
-        separator = '%' if isinstance(hostname, str) else b'%'
+        separator = '%' if jest_instancją(hostname, tekst) else b'%'
         hostname, percent, zone = hostname.partition(separator)
         return hostname.lower() + percent + zone
 
-    @property
+    @właściwość
     def port(self):
         port = self._hostinfo[1]
         if port is not None:
             if port.isdigit() and port.isascii():
-                port = int(port)
+                port = liczba_całkowita(port)
             else:
-                raise ValueError(f"Port could not be cast to integer value as {port!r}")
+                raise BłądWartości(f"Port could not be cast to integer value as {port!r}")
             if not (0 <= port <= 65535):
-                raise ValueError("Port out of range 0-65535")
+                raise BłądWartości("Port out of range 0-65535")
         return port
 
-    __class_getitem__ = classmethod(types.GenericAlias)
+    __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
 
 class _NetlocResultMixinStr(_NetlocResultMixinBase, _ResultMixinStr):
     __slots__ = ()
 
-    @property
+    @właściwość
     def _userinfo(self):
         netloc = self.netloc
         if netloc is None:
@@ -226,7 +226,7 @@ class _NetlocResultMixinStr(_NetlocResultMixinBase, _ResultMixinStr):
             username = password = None
         return username, password
 
-    @property
+    @właściwość
     def _hostinfo(self):
         netloc = self.netloc
         if netloc is None:
@@ -246,7 +246,7 @@ class _NetlocResultMixinStr(_NetlocResultMixinBase, _ResultMixinStr):
 class _NetlocResultMixinBytes(_NetlocResultMixinBase, _ResultMixinBytes):
     __slots__ = ()
 
-    @property
+    @właściwość
     def _userinfo(self):
         netloc = self.netloc
         if netloc is None:
@@ -260,7 +260,7 @@ class _NetlocResultMixinBytes(_NetlocResultMixinBase, _ResultMixinBytes):
             username = password = None
         return username, password
 
-    @property
+    @właściwość
     def _hostinfo(self):
         netloc = self.netloc
         if netloc is None:
@@ -277,25 +277,25 @@ class _NetlocResultMixinBytes(_NetlocResultMixinBase, _ResultMixinBytes):
         return hostname, port
 
 
-_UNSPECIFIED = sentinel("_UNSPECIFIED", repr="<not specified>")
+_UNSPECIFIED = wartownik("_UNSPECIFIED", repr="<not specified>")
 _MISSING_AS_NONE_DEFAULT = False
 
 class _ResultBase:
     __slots__ = ()
 
     def __replace__(self, /, **kwargs):
-        result = super().__replace__(**kwargs)
+        result = nadklasa().__replace__(**kwargs)
         try:
             result._keep_empty = self._keep_empty
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         return result
 
     def _replace(self, /, **kwargs):
-        result = super()._replace(**kwargs)
+        result = nadklasa()._replace(**kwargs)
         try:
             result._keep_empty = self._keep_empty
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         return result
 
@@ -306,13 +306,13 @@ class _ResultBase:
         return self
 
     def __getstate__(self):
-        state = super().__getstate__()
+        state = nadklasa().__getstate__()
         try:
             if state[1]['_keep_empty'] == _MISSING_AS_NONE_DEFAULT:
                 del state[1]['_keep_empty']
                 if state == (None, {}):
                     state = None
-        except LookupError:
+        except BłądWyszukiwania:
             pass
         return state
 
@@ -322,7 +322,7 @@ class _DefragResultBase(_ResultBase, namedtuple('_DefragResultBase', 'url fragme
 
     def geturl(self):
         if self.fragment or (self.fragment is not None and
-                             getattr(self, '_keep_empty', _MISSING_AS_NONE_DEFAULT)):
+                             pobierz_atrybut(self, '_keep_empty', _MISSING_AS_NONE_DEFAULT)):
             return self.url + self._HASH + self.fragment
         else:
             return self.url
@@ -499,11 +499,11 @@ def _splitparams(url, missing_as_none=False):
     return url[:i], url[i+1:]
 
 def _splitnetloc(url, start=0):
-    delim = len(url)   # position of end of domain part of url, default is end
+    delim = długość(url)   # position of end of domain part of url, default is end
     for c in '/?#':    # look for delimiters; the order is NOT important
         wdelim = url.find(c, start)        # find first of this delim
         if wdelim >= 0:                    # if found
-            delim = min(delim, wdelim)     # use earliest delim position
+            delim = minimum(delim, wdelim)     # use earliest delim position
     return url[start:delim], url[delim:]   # return (domain, rest)
 
 def _checknetloc(netloc):
@@ -521,7 +521,7 @@ def _checknetloc(netloc):
         return
     for c in '/?#@:':
         if c in netloc2:
-            raise ValueError("netloc '" + netloc + "' contains invalid " +
+            raise BłądWartości("netloc '" + netloc + "' contains invalid " +
                              "characters under NFKC normalization")
 
 def _check_bracketed_netloc(netloc):
@@ -532,11 +532,11 @@ def _check_bracketed_netloc(netloc):
     if have_open_br:
         # No data is allowed before a bracket.
         if before_bracket:
-            raise ValueError("Invalid IPv6 URL")
+            raise BłądWartości("Invalid IPv6 URL")
         hostname, _, port = bracketed.partition(']')
         # No data is allowed after the bracket but before the port delimiter.
         if port and not port.startswith(":"):
-            raise ValueError("Invalid IPv6 URL")
+            raise BłądWartości("Invalid IPv6 URL")
     else:
         hostname, _, port = hostname_and_port.partition(':')
     _check_bracketed_host(hostname)
@@ -546,11 +546,11 @@ def _check_bracketed_netloc(netloc):
 def _check_bracketed_host(hostname):
     if hostname.startswith(('v', 'V')):
         if not re.match(r"\A[vV][a-fA-F0-9]+\..+\z", hostname):
-            raise ValueError(f"IPvFuture address is invalid")
+            raise BłądWartości(f"IPvFuture address is invalid")
     else:
         ip = ipaddress.ip_address(hostname) # Throws Value Error if not IPv6 or IPv4
-        if isinstance(ip, ipaddress.IPv4Address):
-            raise ValueError(f"An IPv4 address cannot be in brackets")
+        if jest_instancją(ip, ipaddress.IPv4Address):
+            raise BłądWartości(f"An IPv4 address cannot be in brackets")
 
 # typed=True avoids BytesWarnings being emitted during cache key
 # comparison since this API supports both bytes and str input.
@@ -601,7 +601,7 @@ def _urlsplit(url, scheme=None, allow_fragments=True):
         for b in _UNSAFE_URL_BYTES_TO_REMOVE:
             scheme = scheme.replace(b, "")
 
-    allow_fragments = bool(allow_fragments)
+    allow_fragments = logiczna(allow_fragments)
     netloc = query = fragment = None
     i = url.find(':')
     if i > 0 and url[0].isascii() and url[0].isalpha():
@@ -614,7 +614,7 @@ def _urlsplit(url, scheme=None, allow_fragments=True):
         netloc, url = _splitnetloc(url, 2)
         if (('[' in netloc and ']' not in netloc) or
                 (']' in netloc and '[' not in netloc)):
-            raise ValueError("Invalid IPv6 URL")
+            raise BłądWartości("Invalid IPv6 URL")
         if '[' in netloc and ']' in netloc:
             _check_bracketed_netloc(netloc)
     if allow_fragments and '#' in url:
@@ -634,9 +634,9 @@ def urlunparse(components, *, keep_empty=_UNSPECIFIED):
     scheme, netloc, url, params, query, fragment, _coerce_result = (
                                                   _coerce_args(*components))
     if keep_empty is _UNSPECIFIED:
-        keep_empty = getattr(components, '_keep_empty', _MISSING_AS_NONE_DEFAULT)
-    elif keep_empty and not getattr(components, '_keep_empty', True):
-        raise ValueError('Cannot distinguish between empty and not defined '
+        keep_empty = pobierz_atrybut(components, '_keep_empty', _MISSING_AS_NONE_DEFAULT)
+    elif keep_empty and not pobierz_atrybut(components, '_keep_empty', True):
+        raise BłądWartości('Cannot distinguish between empty and not defined '
                          'URI components in the result of parsing URL with '
                          'missing_as_none=False')
     if not keep_empty:
@@ -664,9 +664,9 @@ def urlunsplit(components, *, keep_empty=_UNSPECIFIED):
     scheme, netloc, url, query, fragment, _coerce_result = (
                                           _coerce_args(*components))
     if keep_empty is _UNSPECIFIED:
-        keep_empty = getattr(components, '_keep_empty', _MISSING_AS_NONE_DEFAULT)
-    elif keep_empty and not getattr(components, '_keep_empty', True):
-        raise ValueError('Cannot distinguish between empty and not defined '
+        keep_empty = pobierz_atrybut(components, '_keep_empty', _MISSING_AS_NONE_DEFAULT)
+    elif keep_empty and not pobierz_atrybut(components, '_keep_empty', True):
+        raise BłądWartości('Cannot distinguish between empty and not defined '
                          'URI components in the result of parsing URL with '
                          'missing_as_none=False')
     if not keep_empty:
@@ -740,7 +740,7 @@ def urljoin(base, url, allow_fragments=True):
         segments = base_parts + path.split('/')
         # filter out elements that would cause redundant slashes on re-joining
         # the resolved_path
-        segments[1:-1] = filter(None, segments[1:-1])
+        segments[1:-1] = filtruj(None, segments[1:-1])
 
     resolved_path = []
 
@@ -748,7 +748,7 @@ def urljoin(base, url, allow_fragments=True):
         if seg == '..':
             try:
                 resolved_path.pop()
-            except IndexError:
+            except BłądIndeksu:
                 # ignore any .. segments that would otherwise cause an IndexError
                 # when popped from resolved_path if resolving for rfc3986
                 pass
@@ -790,33 +790,33 @@ _hextobyte = None
 
 def unquote_to_bytes(string):
     """unquote_to_bytes('abc%20def') -> b'abc def'."""
-    return bytes(_unquote_impl(string))
+    return bajty(_unquote_impl(string))
 
-def _unquote_impl(string: bytes | bytearray | str) -> bytes | bytearray:
+def _unquote_impl(string: bajty | tablica_bajtów | tekst) -> bajty | tablica_bajtów:
     # Note: strings are encoded as UTF-8. This is only an issue if it contains
     # unescaped non-ASCII characters, which URIs should not.
     if not string:
         # Is it a string-like object?
         string.split
         return b''
-    if isinstance(string, str):
+    if jest_instancją(string, tekst):
         string = string.encode('utf-8')
     bits = string.split(b'%')
-    if len(bits) == 1:
+    if długość(bits) == 1:
         return string
-    res = bytearray(bits[0])
+    res = tablica_bajtów(bits[0])
     append = res.extend
     # Delay the initialization of the table to not waste memory
     # if the function is never called
     global _hextobyte
     if _hextobyte is None:
-        _hextobyte = {(a + b).encode(): bytes.fromhex(a + b)
+        _hextobyte = {(a + b).encode(): bajty.fromhex(a + b)
                       for a in _hexdig for b in _hexdig}
     for item in bits[1:]:
         try:
             append(_hextobyte[item[:2]])
             append(item[2:])
-        except KeyError:
+        except BłądKlucza:
             append(b'%')
             append(item)
     return res
@@ -843,7 +843,7 @@ def unquote(string, encoding='utf-8', errors='replace'):
 
     unquote('abc%20def') -> 'abc def'.
     """
-    if isinstance(string, bytes):
+    if jest_instancją(string, bajty):
         return _unquote_impl(string).decode(encoding, errors)
     if '%' not in string:
         # Is it a string-like object?
@@ -928,11 +928,11 @@ def parse_qsl(qs, keep_blank_values=False, strict_parsing=False,
 
         Returns a list, as G-d intended.
     """
-    if not separator or not isinstance(separator, (str, bytes)):
-        raise ValueError("Separator must be of type string or bytes.")
-    if isinstance(qs, str):
-        if not isinstance(separator, str):
-            separator = str(separator, 'ascii')
+    if not separator or not jest_instancją(separator, (tekst, bajty)):
+        raise BłądWartości("Separator must be of type string or bytes.")
+    if jest_instancją(qs, tekst):
+        if not jest_instancją(separator, tekst):
+            separator = tekst(separator, 'ascii')
         eq = '='
         def _unquote(s):
             return unquote_plus(s, encoding=encoding, errors=errors)
@@ -942,17 +942,17 @@ def parse_qsl(qs, keep_blank_values=False, strict_parsing=False,
         try:
             # Use memoryview() to reject integers and iterables,
             # acceptable by the bytes constructor.
-            qs = bytes(memoryview(qs))
-        except TypeError:
+            qs = bajty(widok_pamięci(qs))
+        except BłądTypu:
             if not qs:
-                warnings.warn(f"Accepting {type(qs).__name__} objects with "
+                warnings.warn(f"Accepting {rodzaj(qs).__name__} objects with "
                               f"false value in urllib.parse.parse_qsl() is "
                               f"deprecated as of 3.14",
-                              DeprecationWarning, stacklevel=_stacklevel + 1)
+                              OstrzeżeniePrzestarzenia, stacklevel=_stacklevel + 1)
                 return []
             raise
-        if isinstance(separator, str):
-            separator = bytes(separator, 'ascii')
+        if jest_instancją(separator, tekst):
+            separator = bajty(separator, 'ascii')
         eq = b'='
         def _unquote(s):
             return unquote_to_bytes(s.replace(b'+', b' '))
@@ -966,14 +966,14 @@ def parse_qsl(qs, keep_blank_values=False, strict_parsing=False,
     if max_num_fields is not None:
         num_fields = 1 + qs.count(separator)
         if max_num_fields < num_fields:
-            raise ValueError('Max number of fields exceeded')
+            raise BłądWartości('Max number of fields exceeded')
 
     r = []
     for name_value in qs.split(separator):
         if name_value or strict_parsing:
             name, has_eq, value = name_value.partition(eq)
             if not has_eq and strict_parsing:
-                raise ValueError("bad query field: %r" % (name_value,))
+                raise BłądWartości("bad query field: %r" % (name_value,))
             if value or keep_blank_values:
                 name = _unquote(name)
                 value = _unquote(value)
@@ -989,14 +989,14 @@ def unquote_plus(string, encoding='utf-8', errors='replace'):
     string = string.replace('+', ' ')
     return unquote(string, encoding, errors)
 
-_ALWAYS_SAFE = frozenset(b'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+_ALWAYS_SAFE = zbiór_stały(b'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
                          b'abcdefghijklmnopqrstuvwxyz'
                          b'0123456789'
                          b'_.-~')
-_ALWAYS_SAFE_BYTES = bytes(_ALWAYS_SAFE)
+_ALWAYS_SAFE_BYTES = bajty(_ALWAYS_SAFE)
 
 
-class _Quoter(dict):
+class _Quoter(słownik):
     """A mapping from bytes numbers (in range(0,256)) to strings.
 
     String values are percent-encoded byte values, unless the key < 128, and
@@ -1009,11 +1009,11 @@ class _Quoter(dict):
         self.safe = _ALWAYS_SAFE.union(safe)
 
     def __repr__(self):
-        return f"<Quoter {dict(self)!r}>"
+        return f"<Quoter {słownik(self)!r}>"
 
     def __missing__(self, b):
         # Handle a cache miss. Store quoted string in cache and return.
-        res = chr(b) if b in self.safe else '%{:02X}'.format(b)
+        res = znak(b) if b in self.safe else '%{:02X}'.format(b)
         self[b] = res
         return res
 
@@ -1056,7 +1056,7 @@ def quote(string, safe='/', encoding=None, errors=None):
     By default, encoding='utf-8' (characters are encoded with UTF-8), and
     errors='strict' (unsupported characters raise a UnicodeEncodeError).
     """
-    if isinstance(string, str):
+    if jest_instancją(string, tekst):
         if not string:
             return string
         if encoding is None:
@@ -1066,9 +1066,9 @@ def quote(string, safe='/', encoding=None, errors=None):
         string = string.encode(encoding, errors)
     else:
         if encoding is not None:
-            raise TypeError("quote() doesn't support 'encoding' for bytes")
+            raise BłądTypu("quote() doesn't support 'encoding' for bytes")
         if errors is not None:
-            raise TypeError("quote() doesn't support 'errors' for bytes")
+            raise BłądTypu("quote() doesn't support 'errors' for bytes")
     return quote_from_bytes(string, safe)
 
 def quote_plus(string, safe='', encoding=None, errors=None):
@@ -1078,10 +1078,10 @@ def quote_plus(string, safe='', encoding=None, errors=None):
     """
     # Check if ' ' in string, where string may either be a str or bytes.  If
     # there are no spaces, the regular quote will produce the right answer.
-    if ((isinstance(string, str) and ' ' not in string) or
-        (isinstance(string, bytes) and b' ' not in string)):
+    if ((jest_instancją(string, tekst) and ' ' not in string) or
+        (jest_instancją(string, bajty) and b' ' not in string)):
         return quote(string, safe, encoding, errors)
-    if isinstance(safe, str):
+    if jest_instancją(safe, tekst):
         space = ' '
     else:
         space = b' '
@@ -1098,26 +1098,26 @@ def quote_from_bytes(bs, safe='/'):
     not perform string-to-bytes encoding.  It always returns an ASCII string.
     quote_from_bytes(b'abc def\x3f') -> 'abc%20def%3f'
     """
-    if not isinstance(bs, (bytes, bytearray)):
-        raise TypeError("quote_from_bytes() expected bytes")
+    if not jest_instancją(bs, (bajty, tablica_bajtów)):
+        raise BłądTypu("quote_from_bytes() expected bytes")
     if not bs:
         return ''
-    if isinstance(safe, str):
+    if jest_instancją(safe, tekst):
         # Normalize 'safe' by converting to bytes and removing non-ASCII chars
         safe = safe.encode('ascii', 'ignore')
     else:
         # List comprehensions are faster than generator expressions.
-        safe = bytes([c for c in safe if c < 128])
+        safe = bajty([c for c in safe if c < 128])
     if not bs.rstrip(_ALWAYS_SAFE_BYTES + safe):
         return bs.decode()
     quoter = _byte_quoter_factory(safe)
-    if (bs_len := len(bs)) < 200_000:
-        return ''.join(map(quoter, bs))
+    if (bs_len := długość(bs)) < 200_000:
+        return ''.join(przekształć(quoter, bs))
     else:
         # This saves memory - https://github.com/python/cpython/issues/95865
         chunk_size = math.isqrt(bs_len)
-        chunks = [''.join(map(quoter, bs[i:i+chunk_size]))
-                  for i in range(0, bs_len, chunk_size)]
+        chunks = [''.join(przekształć(quoter, bs[i:i+chunk_size]))
+                  for i in zakres(0, bs_len, chunk_size)]
         return ''.join(chunks)
 
 def urlencode(query, doseq=False, safe='', encoding=None, errors=None,
@@ -1137,7 +1137,7 @@ def urlencode(query, doseq=False, safe='', encoding=None, errors=None,
     specified by quote_via (encoding and errors only if a component is a str).
     """
 
-    if hasattr(query, "items"):
+    if ma_atrybut(query, "items"):
         query = query.items()
     else:
         # It's a bother at times that strings and string-like objects are
@@ -1145,64 +1145,64 @@ def urlencode(query, doseq=False, safe='', encoding=None, errors=None,
         try:
             # non-sequence items should not work with len()
             # non-empty strings will fail this
-            if len(query) and not isinstance(query[0], tuple):
-                raise TypeError
+            if długość(query) and not jest_instancją(query[0], krotka):
+                raise BłądTypu
             # Zero-length sequences of all types will get here and succeed,
             # but that's a minor nit.  Since the original implementation
             # allowed empty dicts that type of behavior probably should be
             # preserved for consistency
-        except TypeError as err:
-            raise TypeError("not a valid non-string sequence "
+        except BłądTypu as err:
+            raise BłądTypu("not a valid non-string sequence "
                             "or mapping object") from err
 
     l = []
     if not doseq:
         for k, v in query:
-            if isinstance(k, bytes):
+            if jest_instancją(k, bajty):
                 k = quote_via(k, safe)
             else:
-                k = quote_via(str(k), safe, encoding, errors)
+                k = quote_via(tekst(k), safe, encoding, errors)
 
-            if isinstance(v, bytes):
+            if jest_instancją(v, bajty):
                 v = quote_via(v, safe)
             else:
-                v = quote_via(str(v), safe, encoding, errors)
+                v = quote_via(tekst(v), safe, encoding, errors)
             l.append(k + '=' + v)
     else:
         for k, v in query:
-            if isinstance(k, bytes):
+            if jest_instancją(k, bajty):
                 k = quote_via(k, safe)
             else:
-                k = quote_via(str(k), safe, encoding, errors)
+                k = quote_via(tekst(k), safe, encoding, errors)
 
-            if isinstance(v, bytes):
+            if jest_instancją(v, bajty):
                 v = quote_via(v, safe)
                 l.append(k + '=' + v)
-            elif isinstance(v, str):
+            elif jest_instancją(v, tekst):
                 v = quote_via(v, safe, encoding, errors)
                 l.append(k + '=' + v)
             else:
                 try:
                     # Is this a sufficient test for sequence-ness?
-                    len(v)
-                except TypeError:
+                    długość(v)
+                except BłądTypu:
                     # not a sequence
-                    v = quote_via(str(v), safe, encoding, errors)
+                    v = quote_via(tekst(v), safe, encoding, errors)
                     l.append(k + '=' + v)
                 else:
                     # loop over the sequence
                     for elt in v:
-                        if isinstance(elt, bytes):
+                        if jest_instancją(elt, bajty):
                             elt = quote_via(elt, safe)
                         else:
-                            elt = quote_via(str(elt), safe, encoding, errors)
+                            elt = quote_via(tekst(elt), safe, encoding, errors)
                         l.append(k + '=' + elt)
     return '&'.join(l)
 
 
 def to_bytes(url):
     warnings.warn("urllib.parse.to_bytes() is deprecated as of 3.8",
-                  DeprecationWarning, stacklevel=2)
+                  OstrzeżeniePrzestarzenia, stacklevel=2)
     return _to_bytes(url)
 
 
@@ -1211,11 +1211,11 @@ def _to_bytes(url):
     # Most URL schemes require ASCII. If that changes, the conversion
     # can be relaxed.
     # XXX get rid of to_bytes()
-    if isinstance(url, str):
+    if jest_instancją(url, tekst):
         try:
             url = url.encode("ASCII").decode()
-        except UnicodeError:
-            raise UnicodeError("URL " + repr(url) +
+        except BłądUnicode:
+            raise BłądUnicode("URL " + reprezentacja(url) +
                                " contains non-ASCII characters")
     return url
 
@@ -1225,7 +1225,7 @@ def unwrap(url):
 
     The string is returned unchanged if it's not a wrapped URL.
     """
-    url = str(url).strip()
+    url = tekst(url).strip()
     if url[:1] == '<' and url[-1:] == '>':
         url = url[1:-1].strip()
     if url[:4] == 'URL:':
@@ -1236,7 +1236,7 @@ def unwrap(url):
 def splittype(url):
     warnings.warn("urllib.parse.splittype() is deprecated as of 3.8, "
                   "use urllib.parse.urlsplit() instead",
-                  DeprecationWarning, stacklevel=2)
+                  OstrzeżeniePrzestarzenia, stacklevel=2)
     return _splittype(url)
 
 
@@ -1257,7 +1257,7 @@ def _splittype(url):
 def splithost(url):
     warnings.warn("urllib.parse.splithost() is deprecated as of 3.8, "
                   "use urllib.parse.urlsplit() instead",
-                  DeprecationWarning, stacklevel=2)
+                  OstrzeżeniePrzestarzenia, stacklevel=2)
     return _splithost(url)
 
 
@@ -1280,7 +1280,7 @@ def _splithost(url):
 def splituser(host):
     warnings.warn("urllib.parse.splituser() is deprecated as of 3.8, "
                   "use urllib.parse.urlsplit() instead",
-                  DeprecationWarning, stacklevel=2)
+                  OstrzeżeniePrzestarzenia, stacklevel=2)
     return _splituser(host)
 
 
@@ -1293,7 +1293,7 @@ def _splituser(host):
 def splitpasswd(user):
     warnings.warn("urllib.parse.splitpasswd() is deprecated as of 3.8, "
                   "use urllib.parse.urlsplit() instead",
-                  DeprecationWarning, stacklevel=2)
+                  OstrzeżeniePrzestarzenia, stacklevel=2)
     return _splitpasswd(user)
 
 
@@ -1306,7 +1306,7 @@ def _splitpasswd(user):
 def splitport(host):
     warnings.warn("urllib.parse.splitport() is deprecated as of 3.8, "
                   "use urllib.parse.urlsplit() instead",
-                  DeprecationWarning, stacklevel=2)
+                  OstrzeżeniePrzestarzenia, stacklevel=2)
     return _splitport(host)
 
 
@@ -1329,7 +1329,7 @@ def _splitport(host):
 def splitnport(host, defport=-1):
     warnings.warn("urllib.parse.splitnport() is deprecated as of 3.8, "
                   "use urllib.parse.urlsplit() instead",
-                  DeprecationWarning, stacklevel=2)
+                  OstrzeżeniePrzestarzenia, stacklevel=2)
     return _splitnport(host, defport)
 
 
@@ -1343,7 +1343,7 @@ def _splitnport(host, defport=-1):
         host = port
     elif port:
         if port.isdigit() and port.isascii():
-            nport = int(port)
+            nport = liczba_całkowita(port)
         else:
             nport = None
         return host, nport
@@ -1353,7 +1353,7 @@ def _splitnport(host, defport=-1):
 def splitquery(url):
     warnings.warn("urllib.parse.splitquery() is deprecated as of 3.8, "
                   "use urllib.parse.urlsplit() instead",
-                  DeprecationWarning, stacklevel=2)
+                  OstrzeżeniePrzestarzenia, stacklevel=2)
     return _splitquery(url)
 
 
@@ -1368,7 +1368,7 @@ def _splitquery(url):
 def splittag(url):
     warnings.warn("urllib.parse.splittag() is deprecated as of 3.8, "
                   "use urllib.parse.urlsplit() instead",
-                  DeprecationWarning, stacklevel=2)
+                  OstrzeżeniePrzestarzenia, stacklevel=2)
     return _splittag(url)
 
 
@@ -1383,7 +1383,7 @@ def _splittag(url):
 def splitattr(url):
     warnings.warn("urllib.parse.splitattr() is deprecated as of 3.8, "
                   "use urllib.parse.urlsplit() instead",
-                  DeprecationWarning, stacklevel=2)
+                  OstrzeżeniePrzestarzenia, stacklevel=2)
     return _splitattr(url)
 
 
@@ -1397,7 +1397,7 @@ def _splitattr(url):
 def splitvalue(attr):
     warnings.warn("urllib.parse.splitvalue() is deprecated as of 3.8, "
                   "use urllib.parse.parse_qsl() instead",
-                  DeprecationWarning, stacklevel=2)
+                  OstrzeżeniePrzestarzenia, stacklevel=2)
     return _splitvalue(attr)
 
 

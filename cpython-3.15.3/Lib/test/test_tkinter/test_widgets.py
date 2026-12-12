@@ -24,7 +24,7 @@ EXPECTED_SCREEN_DISTANCE_ERRMSG = '(bad|expected) screen distance (but got )?"{}
 EXPECTED_SCREEN_DISTANCE_OR_EMPTY_ERRMSG = '(bad|expected) screen distance (or "" but got )?"{}"'
 
 def float_round(x):
-    return float(round(x))
+    return liczba_zmiennoprzecinkowa(zaokrąglij(x))
 
 class AbstractToplevelTest(AbstractWidgetTest, PixelSizeTests):
     _no_round = {'padx', 'pady'}
@@ -94,7 +94,7 @@ class ToplevelTest(AbstractToplevelTest, unittest.TestCase):
         self.assertEqual(widget['screen'], '')
         try:
             display = os.environ['DISPLAY']
-        except KeyError:
+        except BłądKlucza:
             self.skipTest('No $DISPLAY set.')
         self.checkInvalidParam(widget, 'screen', display,
                 errmsg="can't modify -screen option after widget is created")
@@ -105,7 +105,7 @@ class ToplevelTest(AbstractToplevelTest, unittest.TestCase):
         widget = self.create()
         self.assertEqual(widget['use'], '')
         parent = self.create(container=True)
-        wid = hex(parent.winfo_id())
+        wid = szesnastkowo(parent.winfo_id())
         with self.subTest(wid=wid):
             widget2 = self.create(use=wid)
             self.assertEqual(widget2['use'], wid)
@@ -163,7 +163,7 @@ class AbstractLabelTest(AbstractWidgetTest, IntegerSizeTests):
                     'insertborderwidth', 'padx', 'pady', 'width'}
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         if tk_version[:2] == (9, 0) and get_tk_patchlevel(self.root) < (9, 0, 2):
             self._clipped = self._clipped - {'height', 'width'}
 
@@ -258,7 +258,7 @@ class CheckbuttonTest(AbstractLabelTest, unittest.TestCase):
     def test_unique_variables(self):
         frames = []
         buttons = []
-        for i in range(2):
+        for i in zakres(2):
             f = tkinter.Frame(self.root)
             f.pack()
             frames.append(f)
@@ -266,8 +266,8 @@ class CheckbuttonTest(AbstractLabelTest, unittest.TestCase):
                 b = tkinter.Checkbutton(f, text=j)
                 b.pack()
                 buttons.append(b)
-        variables = [str(b['variable']) for b in buttons]
-        self.assertEqual(len(set(variables)), 4, variables)
+        variables = [tekst(b['variable']) for b in buttons]
+        self.assertEqual(długość(zbiór(variables)), 4, variables)
 
     def test_same_name(self):
         f1 = tkinter.Frame(self.root)
@@ -381,7 +381,7 @@ class MenubuttonTest(AbstractLabelTest, unittest.TestCase):
         _clipped = {'borderwidth', 'highlightthickness', 'insertborderwidth', 'padx', 'pady'}
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         if tk_version[:2] == (9, 0) and get_tk_patchlevel(self.root) < (9, 0, 1):
             self._clipped = self._clipped - {'borderwidth'}
 
@@ -396,7 +396,7 @@ class MenubuttonTest(AbstractLabelTest, unittest.TestCase):
     def test_configure_height(self):
         widget = self.create()
         if tk_version < (8, 7) or (tk_version[:2] == (9, 0) and get_tk_patchlevel(self.root) < (9, 0, 1)):
-            conv = str
+            conv = tekst
         else:
             conv = False
         self.checkIntegerParam(widget, 'height', 100, -100, 0, conv=conv)
@@ -404,7 +404,7 @@ class MenubuttonTest(AbstractLabelTest, unittest.TestCase):
     def test_configure_image(self):
         widget = self.create()
         image = tkinter.PhotoImage(master=self.root, name='image1')
-        self.checkParam(widget, 'image', image, conv=str)
+        self.checkParam(widget, 'image', image, conv=tekst)
         if tk_version < (8, 7):
             errmsg = 'image "spam" doesn\'t exist'
         else:
@@ -412,11 +412,11 @@ class MenubuttonTest(AbstractLabelTest, unittest.TestCase):
         with self.assertRaises(tkinter.TclError) as cm:
             widget['image'] = 'spam'
         if errmsg is not None:
-            self.assertEqual(str(cm.exception), errmsg)
+            self.assertEqual(tekst(cm.exception), errmsg)
         with self.assertRaises(tkinter.TclError) as cm:
             widget.configure({'image': 'spam'})
         if errmsg is not None:
-            self.assertEqual(str(cm.exception), errmsg)
+            self.assertEqual(tekst(cm.exception), errmsg)
 
     def test_configure_menu(self):
         widget = self.create()
@@ -427,7 +427,7 @@ class MenubuttonTest(AbstractLabelTest, unittest.TestCase):
     def test_configure_width(self):
         widget = self.create()
         if tk_version < (8, 7) or (tk_version[:2] == (9, 0) and get_tk_patchlevel(self.root) < (9, 0, 1)):
-            conv = str
+            conv = tekst
         else:
             conv = False
         self.checkIntegerParam(widget, 'width', 402, -402, 0, conv=conv)
@@ -444,7 +444,7 @@ class OptionMenuTest(MenubuttonTest, unittest.TestCase):
 
     def test_specify_name(self):
         widget = tkinter.OptionMenu(self.root, None, ':)', name="option_menu")
-        self.assertEqual(str(widget), ".option_menu")
+        self.assertEqual(tekst(widget), ".option_menu")
         self.assertIs(self.root.children["option_menu"], widget)
 
 @add_configure_tests(IntegerSizeTests, StandardOptionsTests)
@@ -560,7 +560,7 @@ class EntryTest(AbstractWidgetTest, unittest.TestCase):
         self.assertEqual(widget.get(), '')
         self.assertRaisesRegex(TclError, r'bad (entry|spinbox) index "xyz"',
                                widget.delete, 'xyz')
-        self.assertRaises(TypeError, widget.delete)
+        self.assertRaises(BłądTypu, widget.delete)
 
     def test_icursor(self):
         widget = self.create()
@@ -570,7 +570,7 @@ class EntryTest(AbstractWidgetTest, unittest.TestCase):
         self.assertEqual(widget.get(), 'abcXYZdef')
         self.assertRaisesRegex(TclError, r'bad (entry|spinbox) index "xyz"',
                                widget.icursor, 'xyz')
-        self.assertRaises(TypeError, widget.icursor)
+        self.assertRaises(BłądTypu, widget.icursor)
 
     def test_select_aliases(self):
         # The select_* methods are aliases of the selection_* methods.
@@ -703,8 +703,8 @@ class SpinboxTest(EntryTest, unittest.TestCase):
         self.assertIsBoundingBox(widget.bbox(0))
         self.assertRaises(tkinter.TclError, widget.bbox, 'noindex')
         self.assertRaises(tkinter.TclError, widget.bbox, None)
-        self.assertRaises(TypeError, widget.bbox)
-        self.assertRaises(TypeError, widget.bbox, 0, 1)
+        self.assertRaises(BłądTypu, widget.bbox)
+        self.assertRaises(BłądTypu, widget.bbox, 0, 1)
 
     def test_selection_methods(self):
         widget = self.create()
@@ -769,7 +769,7 @@ class SpinboxTest(EntryTest, unittest.TestCase):
         widget.update_idletasks()
         self.assertEqual(widget.scan_mark(10), ())
         self.assertEqual(widget.scan_dragto(0), ())
-        self.assertRaises(TypeError, widget.scan_mark)
+        self.assertRaises(BłądTypu, widget.scan_mark)
 
 
 @add_configure_tests(StandardOptionsTests)
@@ -796,7 +796,7 @@ class TextTest(AbstractWidgetTest, unittest.TestCase):
                     'selectborderwidth', 'spacing1', 'spacing2', 'spacing3'}
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         if tk_version[:2] == (9, 0) and get_tk_patchlevel(self.root) < (9, 0, 2):
             self._clipped = self._clipped - {'borderwidth', 'height', 'padx', 'pady'}
         if tk_version[:2] == (9, 0) and get_tk_patchlevel(self.root) < (9, 0, 1):
@@ -815,7 +815,7 @@ class TextTest(AbstractWidgetTest, unittest.TestCase):
 
     def test_configure_endline(self):
         widget = self.create()
-        text = '\n'.join('Line %d' for i in range(100))
+        text = '\n'.join('Line %d' for i in zakres(100))
         widget.insert('end', text)
         self.checkParam(widget, 'endline', 200, expected='')
         self.checkParam(widget, 'endline', -10, expected='')
@@ -863,7 +863,7 @@ class TextTest(AbstractWidgetTest, unittest.TestCase):
 
     def test_configure_startline(self):
         widget = self.create()
-        text = '\n'.join('Line %d' for i in range(100))
+        text = '\n'.join('Line %d' for i in zakres(100))
         widget.insert('end', text)
         self.checkParam(widget, 'startline', 200, expected='')
         self.checkParam(widget, 'startline', -10, expected='')
@@ -914,8 +914,8 @@ class TextTest(AbstractWidgetTest, unittest.TestCase):
         self.assertIsNone(widget.bbox('end'))
         self.assertRaises(tkinter.TclError, widget.bbox, 'noindex')
         self.assertRaises(tkinter.TclError, widget.bbox, None)
-        self.assertRaises(TypeError, widget.bbox)
-        self.assertRaises(TypeError, widget.bbox, '1.1', 'end')
+        self.assertRaises(BłądTypu, widget.bbox)
+        self.assertRaises(BłądTypu, widget.bbox, '1.1', 'end')
 
 
 @add_configure_tests(PixelSizeTests, StandardOptionsTests)
@@ -941,7 +941,7 @@ class CanvasTest(AbstractWidgetTest, unittest.TestCase):
     _stringify = True
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         if tk_version[:2] == (9, 0) and get_tk_patchlevel(self.root) < (9, 0, 1):
             self._rounds_pixels = True
             self._no_round = {'borderwidth', 'height', 'highlightthickness',
@@ -954,7 +954,7 @@ class CanvasTest(AbstractWidgetTest, unittest.TestCase):
     def test_configure_closeenough(self):
         widget = self.create()
         self.checkFloatParam(widget, 'closeenough', 24, 2.4, 3.6, -3,
-                             conv=float)
+                             conv=liczba_zmiennoprzecinkowa)
 
     def test_configure_confine(self):
         widget = self.create()
@@ -1041,8 +1041,8 @@ class CanvasTest(AbstractWidgetTest, unittest.TestCase):
         self.assertRaises(TclError, c.create_rectangle, [20, 30, 40, 50, 60, 10])
         self.assertRaises(TclError, c.create_rectangle, 20, 30)
         self.assertRaises(TclError, c.create_rectangle, [20, 30])
-        self.assertRaises(IndexError, c.create_rectangle)
-        self.assertRaises(IndexError, c.create_rectangle, [])
+        self.assertRaises(BłądIndeksu, c.create_rectangle)
+        self.assertRaises(BłądIndeksu, c.create_rectangle, [])
 
     def test_create_line(self):
         c = self.create()
@@ -1072,8 +1072,8 @@ class CanvasTest(AbstractWidgetTest, unittest.TestCase):
         self.assertRaises(TclError, c.create_line, [20, 30, 60])
         self.assertRaises(TclError, c.create_line, 20, 30)
         self.assertRaises(TclError, c.create_line, [20, 30])
-        self.assertRaises(IndexError, c.create_line)
-        self.assertRaises(IndexError, c.create_line, [])
+        self.assertRaises(BłądIndeksu, c.create_line)
+        self.assertRaises(BłądIndeksu, c.create_line, [])
 
         for arrow in 'none', 'first', 'last', 'both':
             i = c.create_line(20, 30, 60, 10, arrow=arrow)
@@ -1117,8 +1117,8 @@ class CanvasTest(AbstractWidgetTest, unittest.TestCase):
 
         self.assertRaises(TclError, c.create_polygon, 20, 30, 60)
         self.assertRaises(TclError, c.create_polygon, [20, 30, 60])
-        self.assertRaises(IndexError, c.create_polygon)
-        self.assertRaises(IndexError, c.create_polygon, [])
+        self.assertRaises(BłądIndeksu, c.create_polygon)
+        self.assertRaises(BłądIndeksu, c.create_polygon, [])
 
         self._test_option_joinstyle(c,
                 lambda **kwargs: c.create_polygon(20, 30, 40, 50, 60, 10, **kwargs))
@@ -1130,8 +1130,8 @@ class CanvasTest(AbstractWidgetTest, unittest.TestCase):
         i = c.create_arc(10, 20, 30, 40)
         self.assertEqual(c.coords(i), [10.0, 20.0, 30.0, 40.0])
         self.assertEqual(c.itemcget(i, 'style'), 'pieslice')
-        self.assertEqual(float(c.itemcget(i, 'start')), 0.0)
-        self.assertEqual(float(c.itemcget(i, 'extent')), 90.0)
+        self.assertEqual(liczba_zmiennoprzecinkowa(c.itemcget(i, 'start')), 0.0)
+        self.assertEqual(liczba_zmiennoprzecinkowa(c.itemcget(i, 'extent')), 90.0)
 
         for style in 'pieslice', 'chord', 'arc':
             i = c.create_arc(10, 20, 30, 40, style=style)
@@ -1140,11 +1140,11 @@ class CanvasTest(AbstractWidgetTest, unittest.TestCase):
 
         i = c.create_arc(10, 20, 30, 40, start=45, extent=120,
                          outline='red', fill='blue', width=3)
-        self.assertEqual(float(c.itemcget(i, 'start')), 45.0)
-        self.assertEqual(float(c.itemcget(i, 'extent')), 120.0)
-        self.assertEqual(str(c.itemcget(i, 'outline')), 'red')
-        self.assertEqual(str(c.itemcget(i, 'fill')), 'blue')
-        self.assertEqual(float(c.itemcget(i, 'width')), 3.0)
+        self.assertEqual(liczba_zmiennoprzecinkowa(c.itemcget(i, 'start')), 45.0)
+        self.assertEqual(liczba_zmiennoprzecinkowa(c.itemcget(i, 'extent')), 120.0)
+        self.assertEqual(tekst(c.itemcget(i, 'outline')), 'red')
+        self.assertEqual(tekst(c.itemcget(i, 'fill')), 'blue')
+        self.assertEqual(liczba_zmiennoprzecinkowa(c.itemcget(i, 'width')), 3.0)
         self.assertRaises(TclError, c.create_arc, 10, 20, 30, 40, extent='spam')
 
     def test_create_oval(self):
@@ -1155,9 +1155,9 @@ class CanvasTest(AbstractWidgetTest, unittest.TestCase):
         self.assertEqual(c.itemcget(i, 'stipple'), '')
 
         i = c.create_oval(10, 20, 30, 40, fill='red', outline='blue', width=2)
-        self.assertEqual(str(c.itemcget(i, 'fill')), 'red')
-        self.assertEqual(str(c.itemcget(i, 'outline')), 'blue')
-        self.assertEqual(float(c.itemcget(i, 'width')), 2.0)
+        self.assertEqual(tekst(c.itemcget(i, 'fill')), 'red')
+        self.assertEqual(tekst(c.itemcget(i, 'outline')), 'blue')
+        self.assertEqual(liczba_zmiennoprzecinkowa(c.itemcget(i, 'width')), 2.0)
         self.assertRaises(TclError, c.create_oval, 10, 20, 30, 40, width='spam')
 
     def test_create_bitmap(self):
@@ -1175,8 +1175,8 @@ class CanvasTest(AbstractWidgetTest, unittest.TestCase):
 
         i = c.create_bitmap(10, 20, bitmap='gray50',
                             foreground='red', background='blue')
-        self.assertEqual(str(c.itemcget(i, 'foreground')), 'red')
-        self.assertEqual(str(c.itemcget(i, 'background')), 'blue')
+        self.assertEqual(tekst(c.itemcget(i, 'foreground')), 'red')
+        self.assertEqual(tekst(c.itemcget(i, 'background')), 'blue')
         if c._windowingsystem != 'aqua':
             # Aqua resolves bitmaps lazily and does not report a bad name here.
             self.assertRaises(TclError, c.create_bitmap, 10, 20, bitmap='spam')
@@ -1186,7 +1186,7 @@ class CanvasTest(AbstractWidgetTest, unittest.TestCase):
         image = tkinter.PhotoImage(master=self.root, width=10, height=10)
         i = c.create_image(10, 20, image=image)
         self.assertEqual(c.coords(i), [10.0, 20.0])
-        self.assertEqual(str(c.itemcget(i, 'image')), str(image))
+        self.assertEqual(tekst(c.itemcget(i, 'image')), tekst(image))
         self.assertEqual(c.itemcget(i, 'anchor'), 'center')
 
         for anchor in 'n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw', 'center':
@@ -1215,9 +1215,9 @@ class CanvasTest(AbstractWidgetTest, unittest.TestCase):
 
         i = c.create_text(10, 20, text='Hello', fill='red', angle=45,
                           font='TkFixedFont')
-        self.assertEqual(str(c.itemcget(i, 'fill')), 'red')
-        self.assertEqual(float(c.itemcget(i, 'angle')), 45.0)
-        self.assertEqual(str(c.itemcget(i, 'font')), 'TkFixedFont')
+        self.assertEqual(tekst(c.itemcget(i, 'fill')), 'red')
+        self.assertEqual(liczba_zmiennoprzecinkowa(c.itemcget(i, 'angle')), 45.0)
+        self.assertEqual(tekst(c.itemcget(i, 'font')), 'TkFixedFont')
         self.assertRaises(TclError, c.create_text, 10, 20, angle='spam')
 
     def test_create_window(self):
@@ -1225,7 +1225,7 @@ class CanvasTest(AbstractWidgetTest, unittest.TestCase):
         button = tkinter.Button(c, text='ok')
         i = c.create_window(10, 20, window=button)
         self.assertEqual(c.coords(i), [10.0, 20.0])
-        self.assertEqual(c.itemcget(i, 'window'), str(button))
+        self.assertEqual(c.itemcget(i, 'window'), tekst(button))
         self.assertEqual(c.itemcget(i, 'anchor'), 'center')
 
         for anchor in 'n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw', 'center':
@@ -1236,8 +1236,8 @@ class CanvasTest(AbstractWidgetTest, unittest.TestCase):
 
         i = c.create_window(10, 20, window=tkinter.Button(c),
                             width=30, height=40)
-        self.assertEqual(int(c.itemcget(i, 'width')), 30)
-        self.assertEqual(int(c.itemcget(i, 'height')), 40)
+        self.assertEqual(liczba_całkowita(c.itemcget(i, 'width')), 30)
+        self.assertEqual(liczba_całkowita(c.itemcget(i, 'height')), 40)
         self.assertRaises(TclError, c.create_window, 10, 20,
                           window=button, width='spam')
 
@@ -1272,11 +1272,11 @@ class CanvasTest(AbstractWidgetTest, unittest.TestCase):
 
         c.coords(i, '20', '30c', '60i', '10p')
         coords = c.coords(i)
-        self.assertIsInstance(coords, list)
-        self.assertEqual(len(coords), 4)
+        self.assertIsInstance(coords, lista)
+        self.assertEqual(długość(coords), 4)
         self.assertEqual(coords[0], 20)
-        for i in range(4):
-            self.assertIsInstance(coords[i], float)
+        for i in zakres(4):
+            self.assertIsInstance(coords[i], liczba_zmiennoprzecinkowa)
 
     @requires_tk(8, 6)
     def test_moveto(self):
@@ -1317,13 +1317,13 @@ class CanvasTest(AbstractWidgetTest, unittest.TestCase):
             'window': c.create_window(10, 20, window=button),
         }
         for itemtype, item in items.items():
-            self.assertIsInstance(item, int)
+            self.assertIsInstance(item, liczba_całkowita)
             self.assertEqual(c.type(item), itemtype)
         # All items are reported by find_all in creation (stacking) order.
-        self.assertEqual(c.find_all(), tuple(sorted(items.values())))
+        self.assertEqual(c.find_all(), krotka(posortuj(items.values())))
 
         # No coordinates at all is an IndexError; a bad number is a TclError.
-        self.assertRaises(IndexError, c.create_arc)
+        self.assertRaises(BłądIndeksu, c.create_arc)
         self.assertRaises(TclError, c.create_arc, 1, 2, 3)
         self.assertRaises(TclError, c.create_oval, 1, 2)
 
@@ -1334,17 +1334,17 @@ class CanvasTest(AbstractWidgetTest, unittest.TestCase):
         # An unmatched tag or id is not an error.
         self.assertIsNone(c.type('nonexistent'))
         self.assertIsNone(c.type(9999))
-        self.assertRaises(TypeError, c.type)
-        self.assertRaises(TypeError, c.type, rect, 'extra')
+        self.assertRaises(BłądTypu, c.type)
+        self.assertRaises(BłądTypu, c.type, rect, 'extra')
 
     def test_bbox(self):
         c = self.create()
         rect = c.create_rectangle(10, 10, 30, 30)
         bbox = c.bbox(rect)
-        self.assertIsInstance(bbox, tuple)
-        self.assertEqual(len(bbox), 4)
+        self.assertIsInstance(bbox, krotka)
+        self.assertEqual(długość(bbox), 4)
         for v in bbox:
-            self.assertIsInstance(v, int)
+            self.assertIsInstance(v, liczba_całkowita)
         # The bounding box encloses the item (with a small margin).
         self.assertEqual(bbox, (9, 9, 31, 31))
         # bbox over several items is their union.
@@ -1359,15 +1359,15 @@ class CanvasTest(AbstractWidgetTest, unittest.TestCase):
         c = self.create(borderwidth=0, highlightthickness=0)
         self.assertEqual(c.canvasx(0), 0.0)
         self.assertEqual(c.canvasx(10), 10.0)
-        self.assertIsInstance(c.canvasx(10), float)
+        self.assertIsInstance(c.canvasx(10), liczba_zmiennoprzecinkowa)
         # gridspacing rounds to the nearest multiple.
         self.assertEqual(c.canvasx(13, 5), 15.0)
         self.assertEqual(c.canvasy(0), 0.0)
         self.assertEqual(c.canvasy(10), 10.0)
-        self.assertRaises(TypeError, c.canvasx)
-        self.assertRaises(TypeError, c.canvasx, 0, 5, 1)
-        self.assertRaises(TypeError, c.canvasy)
-        self.assertRaises(TypeError, c.canvasy, 0, 5, 1)
+        self.assertRaises(BłądTypu, c.canvasx)
+        self.assertRaises(BłądTypu, c.canvasx, 0, 5, 1)
+        self.assertRaises(BłądTypu, c.canvasy)
+        self.assertRaises(BłądTypu, c.canvasy, 0, 5, 1)
         self.assertRaises(TclError, c.canvasx, 'spam')
         self.assertRaises(TclError, c.canvasy, 'spam')
 
@@ -1423,20 +1423,20 @@ class CanvasTest(AbstractWidgetTest, unittest.TestCase):
         # An unmatched query returns an empty tuple.
         self.assertEqual(c.find_withtag('nonexistent'), ())
         for result in (c.find_all(), c.find_withtag(r1)):
-            self.assertIsInstance(result, tuple)
+            self.assertIsInstance(result, krotka)
 
         self.assertRaises(TclError, c.find_closest, 'spam', 0)
         self.assertRaises(TclError, c.find_enclosed, 0, 0, 'spam', 0)
         self.assertRaises(TclError, c.find_overlapping, 0, 0, 'spam', 0)
-        self.assertRaises(TypeError, c.find_withtag)
-        self.assertRaises(TypeError, c.find_withtag, r1, 'extra')
-        self.assertRaises(TypeError, c.find_above)
-        self.assertRaises(TypeError, c.find_above, r1, 'extra')
-        self.assertRaises(TypeError, c.find_below)
-        self.assertRaises(TypeError, c.find_closest)
-        self.assertRaises(TypeError, c.find_closest, 0, 0, 1, 2, 3)
-        self.assertRaises(TypeError, c.find_enclosed, 0, 0, 1)
-        self.assertRaises(TypeError, c.find_enclosed, 0, 0, 1, 2, 3)
+        self.assertRaises(BłądTypu, c.find_withtag)
+        self.assertRaises(BłądTypu, c.find_withtag, r1, 'extra')
+        self.assertRaises(BłądTypu, c.find_above)
+        self.assertRaises(BłądTypu, c.find_above, r1, 'extra')
+        self.assertRaises(BłądTypu, c.find_below)
+        self.assertRaises(BłądTypu, c.find_closest)
+        self.assertRaises(BłądTypu, c.find_closest, 0, 0, 1, 2, 3)
+        self.assertRaises(BłądTypu, c.find_enclosed, 0, 0, 1)
+        self.assertRaises(BłądTypu, c.find_enclosed, 0, 0, 1, 2, 3)
 
     def test_addtag_gettags_dtag(self):
         c = self.create()
@@ -1471,11 +1471,11 @@ class CanvasTest(AbstractWidgetTest, unittest.TestCase):
         c.dtag(r1, 'spam')
         self.assertNotIn('spam', c.gettags(r1))
 
-        self.assertRaises(TypeError, c.addtag_withtag, 'tag')
-        self.assertRaises(TypeError, c.addtag_withtag, 'tag', r1, 'extra')
-        self.assertRaises(TypeError, c.addtag_all)
-        self.assertRaises(TypeError, c.addtag_enclosed, 'tag', 0, 0, 1)
-        self.assertRaises(TypeError, c.addtag_enclosed, 'tag', 0, 0, 1, 2, 3)
+        self.assertRaises(BłądTypu, c.addtag_withtag, 'tag')
+        self.assertRaises(BłądTypu, c.addtag_withtag, 'tag', r1, 'extra')
+        self.assertRaises(BłądTypu, c.addtag_all)
+        self.assertRaises(BłądTypu, c.addtag_enclosed, 'tag', 0, 0, 1)
+        self.assertRaises(BłądTypu, c.addtag_enclosed, 'tag', 0, 0, 1, 2, 3)
         self.assertRaises(TclError, c.addtag_closest, 'tag', 'spam', 0)
         self.assertRaises(TclError, c.addtag_enclosed, 'tag', 0, 0, 'spam', 0)
         self.assertRaises(TclError, c.gettags)  # needs an item
@@ -1484,12 +1484,12 @@ class CanvasTest(AbstractWidgetTest, unittest.TestCase):
         c = self.create()
         rect = c.create_rectangle(10, 10, 30, 30)
         c.itemconfigure(rect, fill='red', width=3)
-        self.assertEqual(str(c.itemcget(rect, 'fill')), 'red')
-        self.assertEqual(float(c.itemcget(rect, 'width')), 3.0)
+        self.assertEqual(tekst(c.itemcget(rect, 'fill')), 'red')
+        self.assertEqual(liczba_zmiennoprzecinkowa(c.itemcget(rect, 'width')), 3.0)
 
         # Querying all options returns a dict; a single one returns its spec.
         cnf = c.itemconfigure(rect)
-        self.assertIsInstance(cnf, dict)
+        self.assertIsInstance(cnf, słownik)
         self.assertIn('fill', cnf)
         self.assertEqual(c.itemconfigure(rect, 'fill')[-1], 'red')
 
@@ -1498,8 +1498,8 @@ class CanvasTest(AbstractWidgetTest, unittest.TestCase):
 
         self.assertRaises(TclError, c.itemcget, rect, 'badoption')
         self.assertRaises(TclError, c.itemconfigure, rect, badoption='x')
-        self.assertRaises(TypeError, c.itemcget, rect)
-        self.assertRaises(TypeError, c.itemcget, rect, 'fill', 'extra')
+        self.assertRaises(BłądTypu, c.itemcget, rect)
+        self.assertRaises(BłądTypu, c.itemcget, rect, 'fill', 'extra')
 
     def test_tag_raise_lower(self):
         c = self.create()
@@ -1531,7 +1531,7 @@ class CanvasTest(AbstractWidgetTest, unittest.TestCase):
         c = self.create()
         item = c.create_text(10, 10, text='Hello')
         self.assertEqual(c.index(item, 'end'), 5)
-        self.assertIsInstance(c.index(item, 'end'), int)
+        self.assertIsInstance(c.index(item, 'end'), liczba_całkowita)
 
         c.insert(item, 'end', ' world')
         self.assertEqual(c.itemcget(item, 'text'), 'Hello world')
@@ -1557,13 +1557,13 @@ class CanvasTest(AbstractWidgetTest, unittest.TestCase):
 
         c.select_from(item, 0)
         c.select_to(item, 4)
-        self.assertEqual(int(c.select_item()), item)
+        self.assertEqual(liczba_całkowita(c.select_item()), item)
         c.select_adjust(item, 6)
 
         c.select_clear()
         self.assertIsNone(c.select_item())
-        self.assertRaises(TypeError, c.select_from, item)
-        self.assertRaises(TypeError, c.select_from, item, 0, 'extra')
+        self.assertRaises(BłądTypu, c.select_from, item)
+        self.assertRaises(BłądTypu, c.select_from, item, 0, 'extra')
         # A bad index reaches Tcl; selection applies only to text items.
         self.assertRaises(TclError, c.select_from, item, 'badspec')
         rect = c.create_rectangle(10, 10, 30, 30)
@@ -1574,7 +1574,7 @@ class CanvasTest(AbstractWidgetTest, unittest.TestCase):
         item = c.create_text(10, 10, text='Hello')
         # Only text items can take the focus.
         c.focus(item)
-        self.assertEqual(int(c.focus()), item)
+        self.assertEqual(liczba_całkowita(c.focus()), item)
         c.focus('')
         self.assertIn(c.focus(), ('', None))
 
@@ -1584,15 +1584,15 @@ class CanvasTest(AbstractWidgetTest, unittest.TestCase):
         c.scan_mark(0, 0)
         c.scan_dragto(5, 5)  # default gain=10
         c.scan_dragto(5, 5, 1)
-        self.assertRaises(TypeError, c.scan_mark)
-        self.assertRaises(TypeError, c.scan_mark, 0, 0, 0)
+        self.assertRaises(BłądTypu, c.scan_mark)
+        self.assertRaises(BłądTypu, c.scan_mark, 0, 0, 0)
         self.assertRaises(TclError, c.scan_mark, 'spam', 0)
 
     def test_postscript(self):
         c = self.create()
         c.create_rectangle(10, 10, 30, 30, fill='black')
         ps = c.postscript()
-        self.assertIsInstance(ps, str)
+        self.assertIsInstance(ps, tekst)
         self.assertStartsWith(ps, '%!PS-Adobe')
         self.assertRaises(TclError, c.postscript, badoption='spam')
 
@@ -1684,7 +1684,7 @@ class CanvasTest(AbstractWidgetTest, unittest.TestCase):
         c.update()
         self.assertEqual(events, [])
 
-        self.assertRaises(TypeError, c.tag_unbind, item)
+        self.assertRaises(BłądTypu, c.tag_unbind, item)
 
 
 @add_configure_tests(IntegerSizeTests, StandardOptionsTests)
@@ -1736,9 +1736,9 @@ class ListboxTest(AbstractWidgetTest, unittest.TestCase):
             widget.itemconfigure(0)
         colors = 'red orange yellow green blue white violet'.split()
         widget.insert('end', *colors)
-        for i, color in enumerate(colors):
+        for i, color in wylicz(colors):
             widget.itemconfigure(i, background=color)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             widget.itemconfigure()
         with self.assertRaisesRegex(TclError, 'bad listbox index "red"'):
             widget.itemconfigure('red')
@@ -1754,10 +1754,10 @@ class ListboxTest(AbstractWidgetTest, unittest.TestCase):
                          (*prefix, 'red'))
 
         d = widget.itemconfigure(0)
-        self.assertIsInstance(d, dict)
+        self.assertIsInstance(d, słownik)
         for k, v in d.items():
-            self.assertIn(len(v), (2, 5))
-            if len(v) == 5:
+            self.assertIn(długość(v), (2, 5))
+            if długość(v) == 5:
                 self.assertEqual(v, widget.itemconfigure(0, k))
                 self.assertEqual(v[4], widget.itemcget(0, k))
 
@@ -1790,28 +1790,28 @@ class ListboxTest(AbstractWidgetTest, unittest.TestCase):
 
     def test_box(self):
         lb = self.create()
-        lb.insert(0, *('el%d' % i for i in range(8)))
+        lb.insert(0, *('el%d' % i for i in zakres(8)))
         lb.pack()
         self.assertIsBoundingBox(lb.bbox(0))
         self.assertIsNone(lb.bbox(-1))
         self.assertIsNone(lb.bbox(10))
         self.assertRaises(TclError, lb.bbox, 'noindex')
         self.assertRaises(TclError, lb.bbox, None)
-        self.assertRaises(TypeError, lb.bbox)
-        self.assertRaises(TypeError, lb.bbox, 0, 1)
+        self.assertRaises(BłądTypu, lb.bbox)
+        self.assertRaises(BłądTypu, lb.bbox, 0, 1)
 
     def test_curselection(self):
         lb = self.create()
-        lb.insert(0, *('el%d' % i for i in range(8)))
+        lb.insert(0, *('el%d' % i for i in zakres(8)))
         lb.selection_clear(0, tkinter.END)
         lb.selection_set(2, 4)
         lb.selection_set(6)
         self.assertEqual(lb.curselection(), (2, 3, 4, 6))
-        self.assertRaises(TypeError, lb.curselection, 0)
+        self.assertRaises(BłądTypu, lb.curselection, 0)
 
     def test_get(self):
         lb = self.create()
-        lb.insert(0, *('el%d' % i for i in range(8)))
+        lb.insert(0, *('el%d' % i for i in zakres(8)))
         self.assertEqual(lb.get(0), 'el0')
         self.assertEqual(lb.get(3), 'el3')
         self.assertEqual(lb.get('end'), 'el7')
@@ -1823,23 +1823,23 @@ class ListboxTest(AbstractWidgetTest, unittest.TestCase):
         self.assertEqual(lb.get(0, 0), ('el0',))
         self.assertRaises(TclError, lb.get, 'noindex')
         self.assertRaises(TclError, lb.get, None)
-        self.assertRaises(TypeError, lb.get)
+        self.assertRaises(BłądTypu, lb.get)
         self.assertRaises(TclError, lb.get, 'end', 'noindex')
-        self.assertRaises(TypeError, lb.get, 1, 2, 3)
+        self.assertRaises(BłądTypu, lb.get, 1, 2, 3)
         self.assertRaises(TclError, lb.get, 2.4)
 
     def test_size(self):
         lb = self.create()
         self.assertEqual(lb.size(), 0)
-        lb.insert(0, *('el%d' % i for i in range(8)))
+        lb.insert(0, *('el%d' % i for i in zakres(8)))
         self.assertEqual(lb.size(), 8)
         lb.delete(0, 2)
         self.assertEqual(lb.size(), 5)
-        self.assertRaises(TypeError, lb.size, 0)
+        self.assertRaises(BłądTypu, lb.size, 0)
 
     def test_delete(self):
         lb = self.create()
-        lb.insert(0, *('el%d' % i for i in range(8)))
+        lb.insert(0, *('el%d' % i for i in zakres(8)))
         lb.delete(0)
         self.assertEqual(lb.get(0, 'end'),
                          ('el1', 'el2', 'el3', 'el4', 'el5', 'el6', 'el7'))
@@ -1848,11 +1848,11 @@ class ListboxTest(AbstractWidgetTest, unittest.TestCase):
         lb.delete(0, 'end')
         self.assertEqual(lb.size(), 0)
         self.assertRaises(TclError, lb.delete, 'noindex')
-        self.assertRaises(TypeError, lb.delete)
+        self.assertRaises(BłądTypu, lb.delete)
 
     def test_index(self):
         lb = self.create()
-        lb.insert(0, *('el%d' % i for i in range(8)))
+        lb.insert(0, *('el%d' % i for i in zakres(8)))
         self.assertEqual(lb.index(3), 3)
         self.assertEqual(lb.index('end'), 8)  # the number of elements
         lb.activate(4)
@@ -1864,7 +1864,7 @@ class ListboxTest(AbstractWidgetTest, unittest.TestCase):
 
     def test_nearest(self):
         lb = self.create()
-        lb.insert(0, *('el%d' % i for i in range(8)))
+        lb.insert(0, *('el%d' % i for i in zakres(8)))
         lb.pack()
         lb.wait_visibility()
         lb.update()
@@ -1874,11 +1874,11 @@ class ListboxTest(AbstractWidgetTest, unittest.TestCase):
         self.assertEqual(lb.nearest(y + h // 2), 0)
         self.assertEqual(lb.nearest(y + 3 * h + h // 2), 3)
         self.assertRaises(TclError, lb.nearest, 'spam')
-        self.assertRaises(TypeError, lb.nearest)
+        self.assertRaises(BłądTypu, lb.nearest)
 
     def test_see(self):
         lb = self.create(height=5)
-        lb.insert(0, *('el%d' % i for i in range(20)))
+        lb.insert(0, *('el%d' % i for i in zakres(20)))
         lb.pack()
         lb.update_idletasks()
         lb.see('end')
@@ -1891,17 +1891,17 @@ class ListboxTest(AbstractWidgetTest, unittest.TestCase):
 
     def test_activate(self):
         lb = self.create()
-        lb.insert(0, *('el%d' % i for i in range(8)))
+        lb.insert(0, *('el%d' % i for i in zakres(8)))
         lb.activate(3)
         self.assertEqual(lb.index('active'), 3)
         lb.activate('end')
         self.assertEqual(lb.index('active'), 7)
         self.assertRaises(TclError, lb.activate, 'spam')
-        self.assertRaises(TypeError, lb.activate)
+        self.assertRaises(BłądTypu, lb.activate)
 
     def test_selection(self):
         lb = self.create()
-        lb.insert(0, *('el%d' % i for i in range(8)))
+        lb.insert(0, *('el%d' % i for i in zakres(8)))
         self.assertEqual(lb.curselection(), ())
         self.assertFalse(lb.selection_includes(0))
 
@@ -1932,7 +1932,7 @@ class ListboxTest(AbstractWidgetTest, unittest.TestCase):
         # Keyboard navigation changes the selection and fires the
         # <<ListboxSelect>> virtual event.
         lb = self.create(selectmode='browse', exportselection=False)
-        lb.insert(0, *('el%d' % i for i in range(5)))
+        lb.insert(0, *('el%d' % i for i in zakres(5)))
         lb.pack()
         self.require_mapped(lb)
         events = []
@@ -1973,7 +1973,7 @@ class ScaleTest(AbstractWidgetTest, unittest.TestCase):
 
     def test_configure_from(self):
         widget = self.create()
-        conv = float if get_tk_patchlevel(self.root) >= (8, 6, 10) else float_round
+        conv = liczba_zmiennoprzecinkowa if get_tk_patchlevel(self.root) >= (8, 6, 10) else float_round
         self.checkFloatParam(widget, 'from', 100, 14.9, 15.1, conv=conv)
 
     def test_configure_label(self):
@@ -2022,7 +2022,7 @@ class ScaleTest(AbstractWidgetTest, unittest.TestCase):
         # as '', so it would not actually exercise identify().
         if wait_until_mapped(widget):
             x, y = widget.coords()
-            self.assertIn(widget.identify(int(x), int(y)),
+            self.assertIn(widget.identify(liczba_całkowita(x), liczba_całkowita(y)),
                           ('slider', 'trough1', 'trough2'))
         self.assertRaises(TclError, widget.identify, 'a', 'b')
 
@@ -2067,7 +2067,7 @@ class ScrollbarTest(AbstractWidgetTest, unittest.TestCase):
             self.assertEqual(sb.activate(), e)
         sb.activate('')
         self.assertIsNone(sb.activate())
-        self.assertRaises(TypeError, sb.activate, 'arrow1', 'arrow2')
+        self.assertRaises(BłądTypu, sb.activate, 'arrow1', 'arrow2')
 
     def test_set(self):
         sb = self.create()
@@ -2076,28 +2076,28 @@ class ScrollbarTest(AbstractWidgetTest, unittest.TestCase):
         self.assertRaises(TclError, sb.set, 'abc', 'def')
         self.assertRaises(TclError, sb.set, 0.6, 'def')
         self.assertRaises(TclError, sb.set, 0.6, None)
-        self.assertRaises(TypeError, sb.set, 0.6)
-        self.assertRaises(TypeError, sb.set, 0.6, 0.7, 0.8)
+        self.assertRaises(BłądTypu, sb.set, 0.6)
+        self.assertRaises(BłądTypu, sb.set, 0.6, 0.7, 0.8)
 
     def test_fraction(self):
         sb = self.create()
         sb.pack(fill='y', expand=True)
         sb.update_idletasks()
-        self.assertIsInstance(sb.fraction(0, 0), float)
+        self.assertIsInstance(sb.fraction(0, 0), liczba_zmiennoprzecinkowa)
         f = sb.fraction(0, 1000)
-        self.assertIsInstance(f, float)
+        self.assertIsInstance(f, liczba_zmiennoprzecinkowa)
         self.assertGreaterEqual(f, 0.0)
         self.assertLessEqual(f, 1.0)
         self.assertRaises(TclError, sb.fraction, 'a', 'b')
-        self.assertRaises(TypeError, sb.fraction, 0)
+        self.assertRaises(BłądTypu, sb.fraction, 0)
 
     def test_delta(self):
         sb = self.create()
         sb.pack(fill='y', expand=True)
         sb.update_idletasks()
-        self.assertIsInstance(sb.delta(0, 10), float)
+        self.assertIsInstance(sb.delta(0, 10), liczba_zmiennoprzecinkowa)
         self.assertRaises(TclError, sb.delta, 'a', 'b')
-        self.assertRaises(TypeError, sb.delta, 0)
+        self.assertRaises(BłądTypu, sb.delta, 0)
 
     def test_identify(self):
         sb = self.create()
@@ -2188,12 +2188,12 @@ class PanedWindowTest(AbstractWidgetTest, unittest.TestCase):
 
     def test_panes(self):
         p, b, c = self.create2()
-        self.assertEqual([str(x) for x in p.panes()], [str(b), str(c)])
+        self.assertEqual([tekst(x) for x in p.panes()], [tekst(b), tekst(c)])
 
     def test_remove(self):
         p, b, c = self.create2()
         p.remove(b)
-        self.assertEqual([str(x) for x in p.panes()], [str(c)])
+        self.assertEqual([tekst(x) for x in p.panes()], [tekst(c)])
         p.forget(c)  # forget is an alias of remove.
         self.assertEqual(p.panes(), ())
 
@@ -2203,8 +2203,8 @@ class PanedWindowTest(AbstractWidgetTest, unittest.TestCase):
         p.pack()
         p.update()
         x, y = p.sash_coord(0)
-        self.assertIsInstance(x, int)
-        self.assertIsInstance(y, int)
+        self.assertIsInstance(x, liczba_całkowita)
+        self.assertIsInstance(y, liczba_całkowita)
         p.sash_place(0, 120, 0)
         p.update()
         self.assertEqual(p.sash_coord(0)[0], 120)
@@ -2259,17 +2259,17 @@ class PanedWindowTest(AbstractWidgetTest, unittest.TestCase):
 
     def test_paneconfigure(self):
         p, b, c = self.create2()
-        self.assertRaises(TypeError, p.paneconfigure)
+        self.assertRaises(BłądTypu, p.paneconfigure)
         d = p.paneconfigure(b)
-        self.assertIsInstance(d, dict)
+        self.assertIsInstance(d, słownik)
         for k, v in d.items():
-            self.assertEqual(len(v), 5)
+            self.assertEqual(długość(v), 5)
             self.assertEqual(v, p.paneconfigure(b, k))
             self.assertEqual(v[4], p.panecget(b, k))
 
     def check_paneconfigure(self, p, b, name, value, expected):
         if not self.wantobjects:
-            expected = str(expected)
+            expected = tekst(expected)
         p.paneconfigure(b, **{name: value})
         self.assertEqual(p.paneconfigure(b, name)[4], expected)
         self.assertEqual(p.panecget(b, name), expected)
@@ -2280,13 +2280,13 @@ class PanedWindowTest(AbstractWidgetTest, unittest.TestCase):
 
     def test_paneconfigure_after(self):
         p, b, c = self.create2()
-        self.check_paneconfigure(p, b, 'after', c, str(c))
+        self.check_paneconfigure(p, b, 'after', c, tekst(c))
         self.check_paneconfigure_bad(p, b, 'after',
                                      'bad window path name "badValue"')
 
     def test_paneconfigure_before(self):
         p, b, c = self.create2()
-        self.check_paneconfigure(p, b, 'before', c, str(c))
+        self.check_paneconfigure(p, b, 'before', c, tekst(c))
         self.check_paneconfigure_bad(p, b, 'before',
                                      'bad window path name "badValue"')
 
@@ -2390,15 +2390,15 @@ class MenuTest(AbstractWidgetTest, unittest.TestCase):
     def test_entryconfigure(self):
         m1 = self.create()
         m1.add_command(label='test')
-        self.assertRaises(TypeError, m1.entryconfigure)
+        self.assertRaises(BłądTypu, m1.entryconfigure)
         with self.assertRaisesRegex(TclError, 'bad menu entry index "foo"'):
             m1.entryconfigure('foo')
         d = m1.entryconfigure(1)
-        self.assertIsInstance(d, dict)
+        self.assertIsInstance(d, słownik)
         for k, v in d.items():
-            self.assertIsInstance(k, str)
-            self.assertIsInstance(v, tuple)
-            self.assertEqual(len(v), 5)
+            self.assertIsInstance(k, tekst)
+            self.assertIsInstance(v, krotka)
+            self.assertEqual(długość(v), 5)
             self.assertEqual(v[0], k)
             self.assertEqual(m1.entrycget(1, k), v[4])
         m1.destroy()
@@ -2416,9 +2416,9 @@ class MenuTest(AbstractWidgetTest, unittest.TestCase):
         v2 = tkinter.BooleanVar(self.root)
         m1.add_checkbutton(variable=v1, onvalue=True, offvalue=False,
                            label='Nonsense')
-        self.assertEqual(str(m1.entrycget(1, 'variable')), str(v1))
+        self.assertEqual(tekst(m1.entrycget(1, 'variable')), tekst(v1))
         m1.entryconfigure(1, variable=v2)
-        self.assertEqual(str(m1.entrycget(1, 'variable')), str(v2))
+        self.assertEqual(tekst(m1.entrycget(1, 'variable')), tekst(v2))
 
     def test_add(self):
         m = self.create(tearoff=False)
@@ -2428,7 +2428,7 @@ class MenuTest(AbstractWidgetTest, unittest.TestCase):
         m.add_separator()
         m.add_cascade(label='Cascade', menu=tkinter.Menu(m, tearoff=False))
         self.assertEqual(m.index('end'), 4)
-        self.assertEqual([m.type(i) for i in range(5)],
+        self.assertEqual([m.type(i) for i in zakres(5)],
                          ['command', 'checkbutton', 'radiobutton',
                           'separator', 'cascade'])
         self.assertEqual(m.entrycget(0, 'label'), 'Command')
@@ -2446,7 +2446,7 @@ class MenuTest(AbstractWidgetTest, unittest.TestCase):
         m.insert_cascade(2, label='sub',
                          menu=tkinter.Menu(m, tearoff=False))
         self.assertEqual(
-            [m.type(i) for i in range(m.index('end') + 1)],
+            [m.type(i) for i in zakres(m.index('end') + 1)],
             ['radiobutton', 'separator', 'cascade', 'command',
              'command', 'command', 'checkbutton'])
         self.assertEqual(
@@ -2464,20 +2464,20 @@ class MenuTest(AbstractWidgetTest, unittest.TestCase):
             m.add_command(label=label,
                           command=lambda label=label: commands.append(label))
         # The Tcl command for a deleted item is cleaned up.
-        funcid = str(m.entrycget(2, 'command'))
+        funcid = tekst(m.entrycget(2, 'command'))
         self.assertEqual(
             m.tk.splitlist(m.tk.call('info', 'commands', funcid)), (funcid,))
 
         m.delete(2)  # Delete a single item ('C').
-        self.assertEqual([m.entrycget(i, 'label') for i in range(4)],
+        self.assertEqual([m.entrycget(i, 'label') for i in zakres(4)],
                          ['A', 'B', 'D', 'E'])
         self.assertEqual(
             m.tk.splitlist(m.tk.call('info', 'commands', funcid)), ())
 
         m.delete(1, 2)  # Delete a range ('B' and 'D').
-        self.assertEqual([m.entrycget(i, 'label') for i in range(2)],
+        self.assertEqual([m.entrycget(i, 'label') for i in zakres(2)],
                          ['A', 'E'])
-        self.assertRaises(TypeError, m.delete)
+        self.assertRaises(BłądTypu, m.delete)
 
     def test_index(self):
         m = self.create(tearoff=False)
@@ -2521,10 +2521,10 @@ class MenuTest(AbstractWidgetTest, unittest.TestCase):
         m.add_command(label='First')
         m.add_command(label='Second')
         m.update_idletasks()
-        self.assertIsInstance(m.xposition(0), int)
+        self.assertIsInstance(m.xposition(0), liczba_całkowita)
         y0 = m.yposition(0)
         y1 = m.yposition(1)
-        self.assertIsInstance(y0, int)
+        self.assertIsInstance(y0, liczba_całkowita)
         self.assertLess(y0, y1)
         # An out-of-range index gives the position past the last item.
         self.assertEqual(m.xposition('end'), m.xposition(1))
@@ -2561,8 +2561,8 @@ class MenuTest(AbstractWidgetTest, unittest.TestCase):
         if expected is None:
             expected = value
         m.entryconfigure(index, **{option: value})
-        self.assertEqual(str(m.entrycget(index, option)), str(expected))
-        self.assertEqual(str(m.entryconfigure(index, option)[4]), str(expected))
+        self.assertEqual(tekst(m.entrycget(index, option)), tekst(expected))
+        self.assertEqual(tekst(m.entryconfigure(index, option)[4]), tekst(expected))
 
     def test_entry_options(self):
         m = self.create(tearoff=False)

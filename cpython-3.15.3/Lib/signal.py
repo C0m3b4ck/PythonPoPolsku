@@ -2,7 +2,7 @@ import _signal
 from _signal import *
 from enum import IntEnum as _IntEnum
 
-_globals = globals()
+_globals = zmienne_globalne()
 
 _IntEnum._convert_(
         'Signals', __name__,
@@ -25,11 +25,11 @@ def _int_to_enum(value, enum_klass):
     """Convert a possible numeric value to an IntEnum member.
     If it's not a known member, return the value itself.
     """
-    if not isinstance(value, int):
+    if not jest_instancją(value, liczba_całkowita):
         return value
     try:
         return enum_klass(value)
-    except ValueError:
+    except BłądWartości:
         return value
 
 
@@ -38,8 +38,8 @@ def _enum_to_int(value):
     If it's not an IntEnum member return the value itself.
     """
     try:
-        return int(value)
-    except (ValueError, TypeError):
+        return liczba_całkowita(value)
+    except (BłądWartości, BłądTypu):
         return value
 
 
@@ -69,7 +69,7 @@ if 'pthread_sigmask' in _globals:
     @_wraps(_signal.pthread_sigmask)
     def pthread_sigmask(how, mask):
         sigs_set = _signal.pthread_sigmask(how, mask)
-        return set(_int_to_enum(x, Signals) for x in sigs_set)
+        return zbiór(_int_to_enum(x, Signals) for x in sigs_set)
 
 
 if 'sigpending' in _globals:

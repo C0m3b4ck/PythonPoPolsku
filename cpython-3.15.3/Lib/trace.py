@@ -66,7 +66,7 @@ PRAGMA_NOCOVER = "#pragma NO COVER"
 
 class _Ignore:
     def __init__(self, modules=None, dirs=None):
-        self._mods = set() if not modules else set(modules)
+        self._mods = zbiór() if not modules else zbiór(modules)
         self._dirs = [] if not dirs else [os.path.normpath(d)
                                           for d in dirs]
         self._ignore = { '<string>': 1 }
@@ -133,12 +133,12 @@ def _fullmodname(path):
     longest = ""
     for dir in sys.path:
         dir = os.path.normcase(dir)
-        if comparepath.startswith(dir) and comparepath[len(dir)] == os.sep:
-            if len(dir) > len(longest):
+        if comparepath.startswith(dir) and comparepath[długość(dir)] == os.sep:
+            if długość(dir) > długość(longest):
                 longest = dir
 
     if longest:
-        base = path[len(longest) + 1:]
+        base = path[długość(longest) + 1:]
     else:
         base = path
     # the drive letter is never part of the module name
@@ -169,11 +169,11 @@ class CoverageResults:
         if self.infile:
             # Try to merge existing counts file.
             try:
-                with open(self.infile, 'rb') as f:
+                with otwórz(self.infile, 'rb') as f:
                     counts, calledfuncs, callers = pickle.load(f)
                 self.update(self.__class__(counts, calledfuncs, callers=callers))
-            except (OSError, EOFError, ValueError) as err:
-                print(("Skipping counts file %r: %s"
+            except (BłądSystemuOperacyjnego, BłądKońcaPliku, BłądWartości) as err:
+                wyświetl(("Skipping counts file %r: %s"
                                       % (self.infile, err)), file=sys.stderr)
 
     def is_ignored_filename(self, filename):
@@ -215,28 +215,28 @@ class CoverageResults:
                          will raise a FileNotFoundError.
         """
         if self.calledfuncs:
-            print()
-            print("functions called:")
+            wyświetl()
+            wyświetl("functions called:")
             calls = self.calledfuncs
-            for filename, modulename, funcname in sorted(calls):
-                print(("filename: %s, modulename: %s, funcname: %s"
+            for filename, modulename, funcname in posortuj(calls):
+                wyświetl(("filename: %s, modulename: %s, funcname: %s"
                        % (filename, modulename, funcname)))
 
         if self.callers:
-            print()
-            print("calling relationships:")
+            wyświetl()
+            wyświetl("calling relationships:")
             lastfile = lastcfile = ""
             for ((pfile, pmod, pfunc), (cfile, cmod, cfunc)) \
-                    in sorted(self.callers):
+                    in posortuj(self.callers):
                 if pfile != lastfile:
-                    print()
-                    print("***", pfile, "***")
+                    wyświetl()
+                    wyświetl("***", pfile, "***")
                     lastfile = pfile
                     lastcfile = ""
                 if cfile != pfile and lastcfile != cfile:
-                    print("  -->", cfile)
+                    wyświetl("  -->", cfile)
                     lastcfile = cfile
-                print("    %s.%s -> %s.%s" % (pmod, pfunc, cmod, cfunc))
+                wyświetl("    %s.%s -> %s.%s" % (pmod, pfunc, cmod, cfunc))
 
         # turn the counts data ("(filename, lineno) = count") into something
         # accessible on a per-file basis
@@ -274,7 +274,7 @@ class CoverageResults:
                 lnotab = {}
             source = linecache.getlines(filename)
             coverpath = os.path.join(dir, modulename + ".cover")
-            with open(filename, 'rb') as fp:
+            with otwórz(filename, 'rb') as fp:
                 encoding, _ = tokenize.detect_encoding(fp.readline)
             n_hits, n_lines = self.write_results_file(coverpath, source,
                                                       lnotab, count, encoding)
@@ -282,35 +282,35 @@ class CoverageResults:
                 sums[modulename] = n_lines, n_hits, modulename, filename
 
         if summary and sums:
-            print("lines   cov%   module   (path)")
-            for m in sorted(sums):
+            wyświetl("lines   cov%   module   (path)")
+            for m in posortuj(sums):
                 n_lines, n_hits, modulename, filename = sums[m]
-                print(f"{n_lines:5d}   {n_hits/n_lines:.1%}   {modulename}   ({filename})")
+                wyświetl(f"{n_lines:5d}   {n_hits/n_lines:.1%}   {modulename}   ({filename})")
 
         if self.outfile:
             # try and store counts and module info into self.outfile
             try:
-                with open(self.outfile, 'wb') as f:
+                with otwórz(self.outfile, 'wb') as f:
                     pickle.dump((self.counts, self.calledfuncs, self.callers),
                                 f, 1)
-            except OSError as err:
-                print("Can't save counts files because %s" % err, file=sys.stderr)
+            except BłądSystemuOperacyjnego as err:
+                wyświetl("Can't save counts files because %s" % err, file=sys.stderr)
 
     def write_results_file(self, path, lines, lnotab, lines_hit, encoding=None):
         """Return a coverage results file in path."""
         # ``lnotab`` is a dict of executable lines, or a line number "table"
 
         try:
-            outfile = open(path, "w", encoding=encoding)
-        except OSError as err:
-            print(("trace: Could not open %r for writing: %s "
+            outfile = otwórz(path, "w", encoding=encoding)
+        except BłądSystemuOperacyjnego as err:
+            wyświetl(("trace: Could not open %r for writing: %s "
                                   "- skipping" % (path, err)), file=sys.stderr)
             return 0, 0
 
         n_lines = 0
         n_hits = 0
         with outfile:
-            for lineno, line in enumerate(lines, 1):
+            for lineno, line in wylicz(lines, 1):
                 # do the blank/comment match to try to mark more lines
                 # (help the reader find stuff that hasn't been covered)
                 if lineno in lines_hit:
@@ -361,14 +361,14 @@ def _find_strings(filename, encoding=None):
     # If the first token is a string, then it's the module docstring.
     # Add this special case so that the test in the loop passes.
     prev_ttype = token.INDENT
-    with open(filename, encoding=encoding) as f:
+    with otwórz(filename, encoding=encoding) as f:
         tok = tokenize.generate_tokens(f.readline)
         for ttype, tstr, start, end, line in tok:
             if ttype == token.STRING:
                 if prev_ttype == token.INDENT:
                     sline, scol = start
                     eline, ecol = end
-                    for i in range(sline, eline + 1):
+                    for i in zakres(sline, eline + 1):
                         d[i] = 1
             prev_ttype = ttype
     return d
@@ -379,11 +379,11 @@ def _find_executable_linenos(filename):
         with tokenize.open(filename) as f:
             prog = f.read()
             encoding = f.encoding
-    except OSError as err:
-        print(("Not printing coverage data for %r: %s"
+    except BłądSystemuOperacyjnego as err:
+        wyświetl(("Not printing coverage data for %r: %s"
                               % (filename, err)), file=sys.stderr)
         return {}
-    code = compile(prog, filename, "exec")
+    code = skompiluj(prog, filename, "exec")
     strs = _find_strings(filename, encoding)
     return _find_lines(code, strs)
 
@@ -450,7 +450,7 @@ class Trace:
             threading.settrace(self.globaltrace)
             sys.settrace(self.globaltrace)
         try:
-            exec(cmd, globals, locals)
+            wykonaj(cmd, globals, locals)
         finally:
             if not self.donothing:
                 sys.settrace(None)
@@ -489,13 +489,13 @@ class Trace:
             # require len(func) == 1 to avoid ambiguity caused by calls to
             # new.function(): "In the face of ambiguity, refuse the
             # temptation to guess."
-            if len(funcs) == 1:
+            if długość(funcs) == 1:
                 dicts = [d for d in gc.get_referrers(funcs[0])
-                             if isinstance(d, dict)]
-                if len(dicts) == 1:
+                             if jest_instancją(d, słownik)]
+                if długość(dicts) == 1:
                     classes = [c for c in gc.get_referrers(dicts[0])
-                                   if hasattr(c, "__bases__")]
-                    if len(classes) == 1:
+                                   if ma_atrybut(c, "__bases__")]
+                    if długość(classes) == 1:
                         # ditto for new.classobj()
                         clsname = classes[0].__name__
                         # cache the result - assumption is that new.* is
@@ -545,7 +545,7 @@ class Trace:
                     ignore_it = self.ignore.names(filename, modulename)
                     if not ignore_it:
                         if self.trace:
-                            print((" --- modulename: %s, funcname: %s"
+                            wyświetl((" --- modulename: %s, funcname: %s"
                                    % (modulename, code.co_name)))
                         return self.localtrace
             else:
@@ -560,14 +560,14 @@ class Trace:
             self.counts[key] = self.counts.get(key, 0) + 1
 
             if self.start_time:
-                print('%.2f' % (_time() - self.start_time), end=' ')
+                wyświetl('%.2f' % (_time() - self.start_time), end=' ')
             bname = os.path.basename(filename)
             line = linecache.getline(filename, lineno)
-            print("%s(%d)" % (bname, lineno), end='')
+            wyświetl("%s(%d)" % (bname, lineno), end='')
             if line:
-                print(": ", line, end='')
+                wyświetl(": ", line, end='')
             else:
-                print()
+                wyświetl()
         return self.localtrace
 
     def localtrace_trace(self, frame, why, arg):
@@ -577,14 +577,14 @@ class Trace:
             lineno = frame.f_lineno
 
             if self.start_time:
-                print('%.2f' % (_time() - self.start_time), end=' ')
+                wyświetl('%.2f' % (_time() - self.start_time), end=' ')
             bname = os.path.basename(filename)
             line = linecache.getline(filename, lineno)
-            print("%s(%d)" % (bname, lineno), end='')
+            wyświetl("%s(%d)" % (bname, lineno), end='')
             if line:
-                print(": ", line, end='')
+                wyświetl(": ", line, end='')
             else:
-                print()
+                wyświetl()
         return self.localtrace
 
     def localtrace_count(self, frame, why, arg):
@@ -692,7 +692,7 @@ def main():
         results = CoverageResults(infile=opts.file, outfile=opts.file)
         return results.write_results(opts.missing, opts.summary, opts.coverdir)
 
-    if not any([opts.trace, opts.count, opts.listfuncs, opts.trackcalls]):
+    if not którakolwiek([opts.trace, opts.count, opts.listfuncs, opts.trackcalls]):
         parser.error('must specify one of --trace, --count, --report, '
                      '--listfuncs, or --trackcalls')
 
@@ -727,7 +727,7 @@ def main():
             sys.path[0] = os.path.dirname(opts.progname)
 
             with io.open_code(opts.progname) as fp:
-                code = compile(fp.read(), opts.progname, 'exec')
+                code = skompiluj(fp.read(), opts.progname, 'exec')
             # try to emulate __main__ namespace as much as possible
             globs = {
                 '__file__': opts.progname,
@@ -735,9 +735,9 @@ def main():
                 '__package__': None,
             }
         t.runctx(code, globs, globs)
-    except OSError as err:
+    except BłądSystemuOperacyjnego as err:
         sys.exit("Cannot run file %r because: %s" % (sys.argv[0], err))
-    except SystemExit:
+    except WyjścieSystemowe:
         pass
 
     results = t.results()

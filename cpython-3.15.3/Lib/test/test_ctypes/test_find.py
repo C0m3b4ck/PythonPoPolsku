@@ -11,7 +11,7 @@ from test.support import os_helper, thread_unsafe
 
 # On some systems, loading the OpenGL libraries needs the RTLD_GLOBAL mode.
 class Test_OpenGL_libs(unittest.TestCase):
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         lib_gl = lib_glu = lib_gle = None
         if sys.platform == "win32":
@@ -26,32 +26,32 @@ class Test_OpenGL_libs(unittest.TestCase):
 
         # print, for debugging
         if test.support.verbose:
-            print("OpenGL libraries:")
+            wyświetl("OpenGL libraries:")
             for item in (("GL", lib_gl),
                          ("GLU", lib_glu),
                          ("gle", lib_gle)):
-                print("\t", item)
+                wyświetl("\t", item)
 
         cls.gl = cls.glu = cls.gle = None
         if lib_gl:
             try:
                 cls.gl = CDLL(lib_gl, mode=RTLD_GLOBAL)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
 
         if lib_glu:
             try:
                 cls.glu = CDLL(lib_glu, RTLD_GLOBAL)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
 
         if lib_gle:
             try:
                 cls.gle = CDLL(lib_gle)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.gl = cls.glu = cls.gle = None
 
@@ -79,14 +79,14 @@ class Test_OpenGL_libs(unittest.TestCase):
 @unittest.skipUnless(sys.platform.startswith('linux'),
                      'Test only valid for Linux')
 class FindLibraryLinux(unittest.TestCase):
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         try:
             p = subprocess.run(['ld', '--version'],
                                stdout=subprocess.PIPE,
                                stderr=subprocess.DEVNULL,
                                text=True)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
         else:
             if p.stdout.startswith('mold '):
@@ -103,14 +103,14 @@ class FindLibraryLinux(unittest.TestCase):
             p = subprocess.Popen(['gcc', '--version'], stdout=subprocess.PIPE,
                                  stderr=subprocess.DEVNULL)
             out, _ = p.communicate()
-        except OSError:
+        except BłądSystemuOperacyjnego:
             raise unittest.SkipTest('gcc, needed for test, not available')
         with tempfile.TemporaryDirectory() as d:
             # create an empty temporary file
             srcname = os.path.join(d, 'dummy.c')
             libname = 'py_ctypes_test_dummy'
             dstname = os.path.join(d, 'lib%s.so' % libname)
-            with open(srcname, 'wb') as f:
+            with otwórz(srcname, 'wb') as f:
                 pass
             self.assertTrue(os.path.exists(srcname))
             # compile the file to a shared library
@@ -156,7 +156,7 @@ class FindLibraryAndroid(unittest.TestCase):
         ]:
             with self.subTest(name=name):
                 path = find_library(name)
-                self.assertIsInstance(path, str)
+                self.assertIsInstance(path, tekst)
                 self.assertEqual(
                     os.path.dirname(path),
                     "/system/lib64" if "64" in os.uname().machine
@@ -172,7 +172,7 @@ class FindLibraryAndroid(unittest.TestCase):
 @unittest.skipUnless(test.support.is_emscripten,
                      'Test only valid for Emscripten')
 class FindLibraryEmscripten(unittest.TestCase):
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         import tempfile
 
@@ -184,18 +184,18 @@ class FindLibraryEmscripten(unittest.TestCase):
 
         cls.temp_dir = tempfile.mkdtemp()
         cls.libdummy_so_path = os.path.join(cls.temp_dir, 'libdummy.so')
-        with open(cls.libdummy_so_path, 'wb') as f:
+        with otwórz(cls.libdummy_so_path, 'wb') as f:
             f.write(cls.wasm_module)
 
         cls.libother_wasm_path = os.path.join(cls.temp_dir, 'libother.wasm')
-        with open(cls.libother_wasm_path, 'wb') as f:
+        with otwórz(cls.libother_wasm_path, 'wb') as f:
             f.write(cls.wasm_module)
 
         cls.libnowasm_so_path = os.path.join(cls.temp_dir, 'libnowasm.so')
-        with open(cls.libnowasm_so_path, 'wb') as f:
+        with otwórz(cls.libnowasm_so_path, 'wb') as f:
             f.write(cls.non_wasm_content)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         import shutil
         shutil.rmtree(cls.temp_dir)

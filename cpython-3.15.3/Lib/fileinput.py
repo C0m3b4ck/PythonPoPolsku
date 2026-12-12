@@ -85,7 +85,7 @@ def input(files=None, inplace=False, backup="", *, mode="r", openhook=None,
     """
     global _state
     if _state and _state._file:
-        raise RuntimeError("input() already active")
+        raise BłądWykonania("input() already active")
     _state = FileInput(files, inplace, backup, mode=mode, openhook=openhook,
                        encoding=encoding, errors=errors)
     return _state
@@ -109,7 +109,7 @@ def nextfile():
     last file has been read, this function has no effect.
     """
     if not _state:
-        raise RuntimeError("no active input()")
+        raise BłądWykonania("no active input()")
     return _state.nextfile()
 
 def filename():
@@ -118,7 +118,7 @@ def filename():
     Before the first line has been read, returns None.
     """
     if not _state:
-        raise RuntimeError("no active input()")
+        raise BłądWykonania("no active input()")
     return _state.filename()
 
 def lineno():
@@ -128,7 +128,7 @@ def lineno():
     of the last file has been read, returns the line number of that line.
     """
     if not _state:
-        raise RuntimeError("no active input()")
+        raise BłądWykonania("no active input()")
     return _state.lineno()
 
 def filelineno():
@@ -138,7 +138,7 @@ def filelineno():
     been read, returns the line number of that line within the file.
     """
     if not _state:
-        raise RuntimeError("no active input()")
+        raise BłądWykonania("no active input()")
     return _state.filelineno()
 
 def fileno():
@@ -147,7 +147,7 @@ def fileno():
     opened, returns -1.
     """
     if not _state:
-        raise RuntimeError("no active input()")
+        raise BłądWykonania("no active input()")
     return _state.fileno()
 
 def isfirstline():
@@ -156,7 +156,7 @@ def isfirstline():
     otherwise returns false.
     """
     if not _state:
-        raise RuntimeError("no active input()")
+        raise BłądWykonania("no active input()")
     return _state.isfirstline()
 
 def isstdin():
@@ -165,7 +165,7 @@ def isstdin():
     otherwise returns false.
     """
     if not _state:
-        raise RuntimeError("no active input()")
+        raise BłądWykonania("no active input()")
     return _state.isstdin()
 
 class FileInput:
@@ -183,9 +183,9 @@ class FileInput:
 
     def __init__(self, files=None, inplace=False, backup="", *,
                  mode="r", openhook=None, encoding=None, errors=None):
-        if isinstance(files, str):
+        if jest_instancją(files, tekst):
             files = (files,)
-        elif isinstance(files, os.PathLike):
+        elif jest_instancją(files, os.PathLike):
             files = (os.fspath(files), )
         else:
             if files is None:
@@ -193,7 +193,7 @@ class FileInput:
             if not files:
                 files = ('-',)
             else:
-                files = tuple(files)
+                files = krotka(files)
         self._files = files
         self._inplace = inplace
         self._backup = backup
@@ -214,18 +214,18 @@ class FileInput:
                 "b" not in mode and encoding is None and openhook is None):
             import warnings
             warnings.warn("'encoding' argument not specified.",
-                          EncodingWarning, 2)
+                          OstrzeżenieKodowania, 2)
 
         # restrict mode argument to reading modes
         if mode not in ('r', 'rb'):
-            raise ValueError("FileInput opening mode must be 'r' or 'rb'")
+            raise BłądWartości("FileInput opening mode must be 'r' or 'rb'")
         self._mode = mode
         self._write_mode = mode.replace('r', 'w')
         if openhook:
             if inplace:
-                raise ValueError("FileInput cannot use an opening hook in inplace mode")
-            if not callable(openhook):
-                raise ValueError("FileInput openhook must be callable")
+                raise BłądWartości("FileInput cannot use an opening hook in inplace mode")
+            if not wywoływalny(openhook):
+                raise BłądWartości("FileInput openhook must be callable")
         self._openhook = openhook
 
     def __del__(self):
@@ -253,7 +253,7 @@ class FileInput:
                 self._filelineno += 1
                 return line
             if not self._file:
-                raise StopIteration
+                raise ZatrzymanieIteracji
             self.nextfile()
             # repeat with next file
 
@@ -273,7 +273,7 @@ class FileInput:
             self._file = None
             try:
                 del self._readline  # restore FileInput._readline
-            except AttributeError:
+            except BłądAtrybutu:
                 pass
             try:
                 if file and not self._isstdin:
@@ -283,7 +283,7 @@ class FileInput:
                 self._backupfilename = None
                 if backupfilename and not self._backup:
                     try: os.unlink(backupfilename)
-                    except OSError: pass
+                    except BłądSystemuOperacyjnego: pass
 
                 self._isstdin = False
 
@@ -321,7 +321,7 @@ class FileInput:
         if self._filename == '-':
             self._filename = '<stdin>'
             if 'b' in self._mode:
-                self._file = getattr(sys.stdin, 'buffer', sys.stdin)
+                self._file = pobierz_atrybut(sys.stdin, 'buffer', sys.stdin)
             else:
                 self._file = sys.stdin
             self._isstdin = True
@@ -331,20 +331,20 @@ class FileInput:
                     os.fspath(self._filename) + (self._backup or ".bak"))
                 try:
                     os.unlink(self._backupfilename)
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     pass
                 # The next few lines may raise OSError
                 os.rename(self._filename, self._backupfilename)
-                self._file = open(self._backupfilename, self._mode,
+                self._file = otwórz(self._backupfilename, self._mode,
                                   encoding=encoding, errors=self._errors)
                 try:
                     perm = os.fstat(self._file.fileno()).st_mode
-                except OSError:
-                    self._output = open(self._filename, self._write_mode,
+                except BłądSystemuOperacyjnego:
+                    self._output = otwórz(self._filename, self._write_mode,
                                         encoding=encoding, errors=self._errors)
                 else:
                     mode = os.O_CREAT | os.O_WRONLY | os.O_TRUNC
-                    if hasattr(os, 'O_BINARY'):
+                    if ma_atrybut(os, 'O_BINARY'):
                         mode |= os.O_BINARY
 
                     fd = os.open(self._filename, mode, perm)
@@ -352,7 +352,7 @@ class FileInput:
                                              encoding=encoding, errors=self._errors)
                     try:
                         os.chmod(self._filename, perm)
-                    except OSError:
+                    except BłądSystemuOperacyjnego:
                         pass
                 self._savestdout = sys.stdout
                 sys.stdout = self._output
@@ -367,7 +367,7 @@ class FileInput:
                         self._file = self._openhook(
                             self._filename, self._mode, encoding=self._encoding, errors=self._errors)
                 else:
-                    self._file = open(self._filename, self._mode, encoding=encoding, errors=self._errors)
+                    self._file = otwórz(self._filename, self._mode, encoding=encoding, errors=self._errors)
         self._readline = self._file.readline  # hide FileInput._readline
         return self._readline()
 
@@ -384,7 +384,7 @@ class FileInput:
         if self._file:
             try:
                 return self._file.fileno()
-            except ValueError:
+            except BłądWartości:
                 return -1
         else:
             return -1
@@ -395,7 +395,7 @@ class FileInput:
     def isstdin(self):
         return self._isstdin
 
-    __class_getitem__ = classmethod(GenericAlias)
+    __class_getitem__ = metoda_klasowa(GenericAlias)
 
 
 def hook_compressed(filename, mode, *, encoding=None, errors=None):
@@ -409,7 +409,7 @@ def hook_compressed(filename, mode, *, encoding=None, errors=None):
         import bz2
         stream = bz2.BZ2File(filename, mode)
     else:
-        return open(filename, mode, encoding=encoding, errors=errors)
+        return otwórz(filename, mode, encoding=encoding, errors=errors)
 
     # gzip and bz2 are binary mode by default.
     if "b" not in mode:
@@ -419,7 +419,7 @@ def hook_compressed(filename, mode, *, encoding=None, errors=None):
 
 def hook_encoded(encoding, errors=None):
     def openhook(filename, mode):
-        return open(filename, mode, encoding=encoding, errors=errors)
+        return otwórz(filename, mode, encoding=encoding, errors=errors)
     return openhook
 
 
@@ -434,9 +434,9 @@ def _test():
     for line in input(args, inplace=inplace, backup=backup):
         if line[-1:] == '\n': line = line[:-1]
         if line[-1:] == '\r': line = line[:-1]
-        print("%d: %s[%d]%s %s" % (lineno(), filename(), filelineno(),
+        wyświetl("%d: %s[%d]%s %s" % (lineno(), filename(), filelineno(),
                                    isfirstline() and "*" or "", line))
-    print("%d: %s[%d]" % (lineno(), filename(), filelineno()))
+    wyświetl("%d: %s[%d]" % (lineno(), filename(), filelineno()))
 
 if __name__ == '__main__':
     _test()

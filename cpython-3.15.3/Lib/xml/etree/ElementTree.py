@@ -104,7 +104,7 @@ from . import ElementPath
 # The white space characters of the XML specification (see XML 1.0, 2.3).
 _XML_WHITESPACE = " \t\r\n"
 
-class ParseError(SyntaxError):
+class ParseError(BłądSkładni):
     """An error when parsing an XML document.
 
     In addition to its exception value, a ParseError contains
@@ -120,7 +120,7 @@ class ParseError(SyntaxError):
 
 def iselement(element):
     """Return True if *element* appears to be an Element."""
-    return hasattr(element, 'tag')
+    return ma_atrybut(element, 'tag')
 
 
 class Element:
@@ -165,15 +165,15 @@ class Element:
     """
 
     def __init__(self, tag, /, attrib={}, **extra):
-        if not isinstance(attrib, (dict, frozendict)):
-            raise TypeError("attrib must be dict or frozendict, not %s" % (
+        if not jest_instancją(attrib, (słownik, słownik_stały)):
+            raise BłądTypu("attrib must be dict or frozendict, not %s" % (
                 attrib.__class__.__name__,))
         self.tag = tag
         self.attrib = {**attrib, **extra}
         self._children = []
 
     def __repr__(self):
-        return "<%s %r at %#x>" % (self.__class__.__name__, self.tag, id(self))
+        return "<%s %r at %#x>" % (self.__class__.__name__, self.tag, identyfikator(self))
 
     def makeelement(self, tag, attrib):
         """Create a new element with the same type.
@@ -194,22 +194,22 @@ class Element:
         return elem
 
     def __len__(self):
-        return len(self._children)
+        return długość(self._children)
 
     def __bool__(self):
         warnings.warn(
             "Testing an element's truth value will always return True in "
             "future versions.  "
             "Use specific 'len(elem)' or 'elem is not None' test instead.",
-            DeprecationWarning, stacklevel=2
+            OstrzeżeniePrzestarzenia, stacklevel=2
             )
-        return len(self._children) != 0 # emulate old behaviour, for now
+        return długość(self._children) != 0 # emulate old behaviour, for now
 
     def __getitem__(self, index):
         return self._children[index]
 
     def __setitem__(self, index, element):
-        if isinstance(index, slice):
+        if jest_instancją(index, wycinek):
             for elt in element:
                 self._assert_is_element(elt)
         else:
@@ -248,8 +248,8 @@ class Element:
     def _assert_is_element(self, e):
         # Need to refer to the actual Python implementation, not the
         # shadowing C implementation.
-        if not isinstance(e, _Element_Py):
-            raise TypeError('expected an Element, not %s' % type(e).__name__)
+        if not jest_instancją(e, _Element_Py):
+            raise BłądTypu('expected an Element, not %s' % rodzaj(e).__name__)
 
     def remove(self, subelement):
         """Remove matching subelement.
@@ -265,13 +265,13 @@ class Element:
         """
         try:
             self._children.remove(subelement)
-        except ValueError:
+        except BłądWartości:
             # to align the error type with the C implementation
-            if isinstance(subelement, type) or not iselement(subelement):
-                raise TypeError('expected an Element, not %s' %
-                                type(subelement).__name__) from None
+            if jest_instancją(subelement, rodzaj) or not iselement(subelement):
+                raise BłądTypu('expected an Element, not %s' %
+                                rodzaj(subelement).__name__) from None
             # to align the error message with the C implementation
-            raise ValueError(f"{subelement!r} not in {self!r}") from None
+            raise BłądWartości(f"{subelement!r} not in {self!r}") from None
 
     def find(self, path, namespaces=None):
         """Find first matching element by tag name or path.
@@ -404,7 +404,7 @@ class Element:
 
         """
         tag = self.tag
-        if not isinstance(tag, str) and tag is not None:
+        if not jest_instancją(tag, tekst) and tag is not None:
             return
         t = self.text
         if t:
@@ -490,25 +490,25 @@ class QName:
     def __repr__(self):
         return '<%s %r>' % (self.__class__.__name__, self.text)
     def __hash__(self):
-        return hash(self.text)
+        return skrót(self.text)
     def __le__(self, other):
-        if isinstance(other, QName):
+        if jest_instancją(other, QName):
             return self.text <= other.text
         return self.text <= other
     def __lt__(self, other):
-        if isinstance(other, QName):
+        if jest_instancją(other, QName):
             return self.text < other.text
         return self.text < other
     def __ge__(self, other):
-        if isinstance(other, QName):
+        if jest_instancją(other, QName):
             return self.text >= other.text
         return self.text >= other
     def __gt__(self, other):
-        if isinstance(other, QName):
+        if jest_instancją(other, QName):
             return self.text > other.text
         return self.text > other
     def __eq__(self, other):
-        if isinstance(other, QName):
+        if jest_instancją(other, QName):
             return self.text == other.text
         return self.text == other
 
@@ -528,8 +528,8 @@ class ElementTree:
     """
     def __init__(self, element=None, file=None):
         if element is not None and not iselement(element):
-            raise TypeError('expected an Element, not %s' %
-                            type(element).__name__)
+            raise BłądTypu('expected an Element, not %s' %
+                            rodzaj(element).__name__)
         self._root = element # first node
         if file:
             self.parse(file)
@@ -546,8 +546,8 @@ class ElementTree:
 
         """
         if not iselement(element):
-            raise TypeError('expected an Element, not %s'
-                            % type(element).__name__)
+            raise BłądTypu('expected an Element, not %s'
+                            % rodzaj(element).__name__)
         self._root = element
 
     def parse(self, source, parser=None):
@@ -562,14 +562,14 @@ class ElementTree:
 
         """
         close_source = False
-        if not hasattr(source, "read"):
-            source = open(source, "rb")
+        if not ma_atrybut(source, "read"):
+            source = otwórz(source, "rb")
             close_source = True
         try:
             if parser is None:
                 # If no parser was specified, create a default XMLParser
                 parser = XMLParser()
-                if hasattr(parser, '_parse_whole'):
+                if ma_atrybut(parser, '_parse_whole'):
                     # The default XMLParser, when it comes from an accelerator,
                     # can define an internal _parse_whole API for efficiency.
                     # It can be used to parse the whole source without feeding
@@ -616,7 +616,7 @@ class ElementTree:
                 "This search is broken in 1.3 and earlier, and will be "
                 "fixed in a future version.  If you rely on the current "
                 "behaviour, change it to %r" % path,
-                FutureWarning, stacklevel=2
+                OstrzeżenieOPrzyszłości, stacklevel=2
                 )
         return self._root.find(path, namespaces)
 
@@ -639,7 +639,7 @@ class ElementTree:
                 "This search is broken in 1.3 and earlier, and will be "
                 "fixed in a future version.  If you rely on the current "
                 "behaviour, change it to %r" % path,
-                FutureWarning, stacklevel=2
+                OstrzeżenieOPrzyszłości, stacklevel=2
                 )
         return self._root.findtext(path, default, namespaces)
 
@@ -662,7 +662,7 @@ class ElementTree:
                 "This search is broken in 1.3 and earlier, and will be "
                 "fixed in a future version.  If you rely on the current "
                 "behaviour, change it to %r" % path,
-                FutureWarning, stacklevel=2
+                OstrzeżenieOPrzyszłości, stacklevel=2
                 )
         return self._root.findall(path, namespaces)
 
@@ -684,7 +684,7 @@ class ElementTree:
                 "This search is broken in 1.3 and earlier, and will be "
                 "fixed in a future version.  If you rely on the current "
                 "behaviour, change it to %r" % path,
-                FutureWarning, stacklevel=2
+                OstrzeżenieOPrzyszłości, stacklevel=2
                 )
         return self._root.iterfind(path, namespaces)
 
@@ -720,11 +720,11 @@ class ElementTree:
 
         """
         if self._root is None:
-            raise TypeError('ElementTree not initialized')
+            raise BłądTypu('ElementTree not initialized')
         if not method:
             method = "xml"
         elif method not in _serialize:
-            raise ValueError("unknown method %r" % method)
+            raise BłądWartości("unknown method %r" % method)
         if not encoding:
             if method == "c14n":
                 encoding = "utf-8"
@@ -757,11 +757,11 @@ def _get_writer(file_or_filename, encoding):
     # returns text write method and release all resources after using
     try:
         write = file_or_filename.write
-    except AttributeError:
+    except BłądAtrybutu:
         # file_or_filename is a file name
         if encoding.lower() == "unicode":
             encoding="utf-8"
-        with open(file_or_filename, "w", encoding=encoding,
+        with otwórz(file_or_filename, "w", encoding=encoding,
                   errors="xmlcharrefreplace") as file:
             yield file.write, encoding
     else:
@@ -769,13 +769,13 @@ def _get_writer(file_or_filename, encoding):
         # encoding determines if it is a text or binary writer
         if encoding.lower() == "unicode":
             # use a text writer as is
-            yield write, getattr(file_or_filename, "encoding", None) or "utf-8"
+            yield write, pobierz_atrybut(file_or_filename, "encoding", None) or "utf-8"
         else:
             # wrap a binary writer with TextIOWrapper
             with contextlib.ExitStack() as stack:
-                if isinstance(file_or_filename, io.BufferedIOBase):
+                if jest_instancją(file_or_filename, io.BufferedIOBase):
                     file = file_or_filename
-                elif isinstance(file_or_filename, io.RawIOBase):
+                elif jest_instancją(file_or_filename, io.RawIOBase):
                     file = io.BufferedWriter(file_or_filename)
                     # Keep the original file open when the BufferedWriter is
                     # destroyed
@@ -791,7 +791,7 @@ def _get_writer(file_or_filename, encoding):
                         # if BOM (for UTF-16, etc) should be added
                         file.seekable = file_or_filename.seekable
                         file.tell = file_or_filename.tell
-                    except AttributeError:
+                    except BłądAtrybutu:
                         pass
                 file = io.TextIOWrapper(file,
                                         encoding=encoding,
@@ -822,7 +822,7 @@ def _namespaces(elem, default_namespace=None):
                 if prefix is None:
                     prefix = _namespace_map.get(uri)
                     if prefix is None:
-                        prefix = "ns%d" % len(namespaces)
+                        prefix = "ns%d" % długość(namespaces)
                     if prefix != "xml":
                         namespaces[uri] = prefix
                 if prefix:
@@ -832,34 +832,34 @@ def _namespaces(elem, default_namespace=None):
             else:
                 if default_namespace:
                     # FIXME: can this be handled in XML 1.0?
-                    raise ValueError(
+                    raise BłądWartości(
                         "cannot use non-qualified names with "
                         "default_namespace option"
                         )
                 qnames[qname] = qname
-        except TypeError:
+        except BłądTypu:
             _raise_serialization_error(qname)
 
     # populate qname and namespaces table
     for elem in elem.iter():
         tag = elem.tag
-        if isinstance(tag, QName):
+        if jest_instancją(tag, QName):
             if tag.text not in qnames:
                 add_qname(tag.text)
-        elif isinstance(tag, str):
+        elif jest_instancją(tag, tekst):
             if tag not in qnames:
                 add_qname(tag)
         elif tag is not None and tag is not Comment and tag is not PI:
             _raise_serialization_error(tag)
         for key, value in elem.items():
-            if isinstance(key, QName):
+            if jest_instancją(key, QName):
                 key = key.text
             if key not in qnames:
                 add_qname(key)
-            if isinstance(value, QName) and value.text not in qnames:
+            if jest_instancją(value, QName) and value.text not in qnames:
                 add_qname(value.text)
         text = elem.text
-        if isinstance(text, QName) and text.text not in qnames:
+        if jest_instancją(text, QName) and text.text not in qnames:
             add_qname(text.text)
     return qnames, namespaces
 
@@ -881,10 +881,10 @@ def _serialize_xml(write, elem, qnames, namespaces,
                                short_empty_elements=short_empty_elements)
         else:
             write("<" + tag)
-            items = list(elem.items())
+            items = lista(elem.items())
             if items or namespaces:
                 if namespaces:
-                    for v, k in sorted(namespaces.items(),
+                    for v, k in posortuj(namespaces.items(),
                                        key=lambda x: x[1]):  # sort on prefix
                         if k:
                             k = ":" + k
@@ -893,14 +893,14 @@ def _serialize_xml(write, elem, qnames, namespaces,
                             _escape_attrib(v)
                             ))
                 for k, v in items:
-                    if isinstance(k, QName):
+                    if jest_instancją(k, QName):
                         k = k.text
-                    if isinstance(v, QName):
+                    if jest_instancją(v, QName):
                         v = qnames[v.text]
                     else:
                         v = _escape_attrib(v)
                     write(" %s=\"%s\"" % (qnames[k], v))
-            if text or len(elem) or not short_empty_elements:
+            if text or długość(elem) or not short_empty_elements:
                 write(">")
                 if text:
                     write(_escape_cdata(text))
@@ -936,10 +936,10 @@ def _serialize_html(write, elem, qnames, namespaces, **kwargs):
                 _serialize_html(write, e, qnames, None)
         else:
             write("<" + tag)
-            items = list(elem.items())
+            items = lista(elem.items())
             if items or namespaces:
                 if namespaces:
-                    for v, k in sorted(namespaces.items(),
+                    for v, k in posortuj(namespaces.items(),
                                        key=lambda x: x[1]):  # sort on prefix
                         if k:
                             k = ":" + k
@@ -948,13 +948,13 @@ def _serialize_html(write, elem, qnames, namespaces, **kwargs):
                             _escape_attrib(v)
                             ))
                 for k, v in items:
-                    if isinstance(k, QName):
+                    if jest_instancją(k, QName):
                         k = k.text
                     k = qnames[k]
                     if v is None:
                         write(" %s" % k)  # empty attr
                     else:
-                        if isinstance(v, QName):
+                        if jest_instancją(v, QName):
                             v = qnames[v.text]
                         else:
                             v = _escape_attrib_html(v)
@@ -1001,8 +1001,8 @@ def register_namespace(prefix, uri):
 
     """
     if re.match(r"ns\d+$", prefix):
-        raise ValueError("Prefix format reserved for internal use")
-    for k, v in list(_namespace_map.items()):
+        raise BłądWartości("Prefix format reserved for internal use")
+    for k, v in lista(_namespace_map.items()):
         if k == uri or v == prefix:
             del _namespace_map[k]
     _namespace_map[uri] = prefix
@@ -1023,8 +1023,8 @@ _namespace_map = {
 register_namespace._namespace_map = _namespace_map
 
 def _raise_serialization_error(text):
-    raise TypeError(
-        "cannot serialize %r (type %s)" % (text, type(text).__name__)
+    raise BłądTypu(
+        "cannot serialize %r (type %s)" % (text, rodzaj(text).__name__)
         )
 
 def _escape_cdata(text):
@@ -1040,7 +1040,7 @@ def _escape_cdata(text):
         if ">" in text:
             text = text.replace(">", "&gt;")
         return text
-    except (TypeError, AttributeError):
+    except (BłądTypu, BłądAtrybutu):
         _raise_serialization_error(text)
 
 def _escape_attrib(text):
@@ -1068,7 +1068,7 @@ def _escape_attrib(text):
         if "\t" in text:
             text = text.replace("\t", "&#09;")
         return text
-    except (TypeError, AttributeError):
+    except (BłądTypu, BłądAtrybutu):
         _raise_serialization_error(text)
 
 def _escape_attrib_html(text):
@@ -1081,7 +1081,7 @@ def _escape_attrib_html(text):
         if "\"" in text:
             text = text.replace("\"", "&quot;")
         return text
-    except (TypeError, AttributeError):
+    except (BłądTypu, BłądAtrybutu):
         _raise_serialization_error(text)
 
 # --------------------------------------------------------------------
@@ -1125,7 +1125,7 @@ class _ListDataStream(io.BufferedIOBase):
         self.lst.append(b)
 
     def tell(self):
-        return len(self.lst)
+        return długość(self.lst)
 
 def tostringlist(element, encoding=None, method=None, *,
                  xml_declaration=None, default_namespace=None,
@@ -1151,7 +1151,7 @@ def dump(elem):
 
     """
     # debugging
-    if not isinstance(elem, ElementTree):
+    if not jest_instancją(elem, ElementTree):
         elem = ElementTree(elem)
     elem.write(sys.stdout, encoding="unicode")
     tail = elem.getroot().tail
@@ -1174,11 +1174,11 @@ def indent(tree, space="  ", level=0):
     value than 0 can be used for indenting subtrees that are more deeply
     nested inside of a document.
     """
-    if isinstance(tree, ElementTree):
+    if jest_instancją(tree, ElementTree):
         tree = tree.getroot()
     if level < 0:
-        raise ValueError(f"Initial indentation level must be >= 0, got {level}")
-    if not len(tree):
+        raise BłądWartości(f"Initial indentation level must be >= 0, got {level}")
+    if not długość(tree):
         return
 
     # Reduce the memory consumption by reusing indentation strings.
@@ -1189,7 +1189,7 @@ def indent(tree, space="  ", level=0):
         child_level = level + 1
         try:
             child_indentation = indentations[child_level]
-        except IndexError:
+        except BłądIndeksu:
             child_indentation = indentations[level] + space
             indentations.append(child_indentation)
 
@@ -1197,7 +1197,7 @@ def indent(tree, space="  ", level=0):
             elem.text = child_indentation
 
         for child in elem:
-            if len(child):
+            if długość(child):
                 _indent_children(child, child_level)
             if not child.tail or not child.tail.strip(_XML_WHITESPACE):
                 child.tail = child_indentation
@@ -1247,8 +1247,8 @@ def iterparse(source, events=None, parser=None):
     # parser argument of iterparse is removed, this can be killed.
     pullparser = XMLPullParser(events=events, _parser=parser)
 
-    if not hasattr(source, "read"):
-        source = open(source, "rb")
+    if not ma_atrybut(source, "read"):
+        source = otwórz(source, "rb")
         close_source = True
     else:
         close_source = False
@@ -1285,7 +1285,7 @@ def iterparse(source, events=None, parser=None):
         def __del__(self, _warn=warnings.warn):
             if close_source:
                 try:
-                    _warn(f"unclosed iterparse iterator {source.name!r}", ResourceWarning, stacklevel=2)
+                    _warn(f"unclosed iterparse iterator {source.name!r}", OstrzeżenieZasobów, stacklevel=2)
                 finally:
                     source.close()
 
@@ -1312,11 +1312,11 @@ class XMLPullParser:
     def feed(self, data):
         """Feed encoded data to parser."""
         if self._parser is None:
-            raise ValueError("feed() called after end of stream")
+            raise BłądWartości("feed() called after end of stream")
         if data:
             try:
                 self._parser.feed(data)
-            except SyntaxError as exc:
+            except BłądSkładni as exc:
                 self._events_queue.append(exc)
 
     def _close_and_return_root(self):
@@ -1342,14 +1342,14 @@ class XMLPullParser:
         events = self._events_queue
         while events:
             event = events.popleft()
-            if isinstance(event, Exception):
+            if jest_instancją(event, Wyjątek):
                 raise event
             else:
                 yield event
 
     def flush(self):
         if self._parser is None:
-            raise ValueError("flush() called after end of stream")
+            raise BłądWartości("flush() called after end of stream")
         self._parser.flush()
 
 
@@ -1454,7 +1454,7 @@ class TreeBuilder:
 
     def close(self):
         """Flush builder buffers and return toplevel document Element."""
-        assert len(self._elem) == 0, "missing end tags"
+        assert długość(self._elem) == 0, "missing end tags"
         assert self._root is not None, "missing toplevel element"
         return self._root
 
@@ -1547,11 +1547,11 @@ class XMLParser:
     def __init__(self, *, target=None, encoding=None):
         try:
             from xml.parsers import expat
-        except ImportError:
+        except BłądImportu:
             try:
                 import pyexpat as expat
-            except ImportError:
-                raise ImportError(
+            except BłądImportu:
+                raise BłądImportu(
                     "No module named expat; use SimpleXMLTreeBuilder instead"
                     )
         parser = expat.ParserCreate(encoding, "}")
@@ -1564,20 +1564,20 @@ class XMLParser:
         self._names = {} # name memo cache
         # main callbacks
         parser.DefaultHandlerExpand = self._default
-        if hasattr(target, 'start'):
+        if ma_atrybut(target, 'start'):
             parser.StartElementHandler = self._start
-        if hasattr(target, 'end'):
+        if ma_atrybut(target, 'end'):
             parser.EndElementHandler = self._end
-        if hasattr(target, 'start_ns'):
+        if ma_atrybut(target, 'start_ns'):
             parser.StartNamespaceDeclHandler = self._start_ns
-        if hasattr(target, 'end_ns'):
+        if ma_atrybut(target, 'end_ns'):
             parser.EndNamespaceDeclHandler = self._end_ns
-        if hasattr(target, 'data'):
+        if ma_atrybut(target, 'data'):
             parser.CharacterDataHandler = target.data
         # miscellaneous callbacks
-        if hasattr(target, 'comment'):
+        if ma_atrybut(target, 'comment'):
             parser.CommentHandler = target.comment
-        if hasattr(target, 'pi'):
+        if ma_atrybut(target, 'pi'):
             parser.ProcessingInstructionHandler = target.pi
         parser.StartDoctypeDeclHandler = self._start_doctype
         # Configure pyexpat: buffering, new-style attribute handling.
@@ -1586,7 +1586,7 @@ class XMLParser:
         self.entity = {}
         try:
             self.version = "Expat %d.%d.%d" % expat.version_info
-        except AttributeError:
+        except BłądAtrybutu:
             pass # unknown
 
     def _setevents(self, events_queue, events_to_report):
@@ -1612,7 +1612,7 @@ class XMLParser:
                 parser.EndElementHandler = handler
             elif event_name == "start-ns":
                 # TreeBuilder does not implement .start_ns()
-                if hasattr(self.target, "start_ns"):
+                if ma_atrybut(self.target, "start_ns"):
                     def handler(prefix, uri, event=event_name, append=append,
                                 start_ns=self._start_ns):
                         append((event, start_ns(prefix, uri)))
@@ -1622,7 +1622,7 @@ class XMLParser:
                 parser.StartNamespaceDeclHandler = handler
             elif event_name == "end-ns":
                 # TreeBuilder does not implement .end_ns()
-                if hasattr(self.target, "end_ns"):
+                if ma_atrybut(self.target, "end_ns"):
                     def handler(prefix, event=event_name, append=append,
                                 end_ns=self._end_ns):
                         append((event, end_ns(prefix)))
@@ -1640,10 +1640,10 @@ class XMLParser:
                     append((event, self.target.pi(pi_target, data)))
                 parser.ProcessingInstructionHandler = handler
             else:
-                raise ValueError("unknown event %r" % event_name)
+                raise BłądWartości("unknown event %r" % event_name)
 
     def _raiseerror(self, value):
-        err = ParseError(str(value))
+        err = ParseError(tekst(value))
         err.code = value.code
         err.position = value.lineno, value.offset
         raise err
@@ -1652,7 +1652,7 @@ class XMLParser:
         # expand qname, and convert name string to ascii, if possible
         try:
             name = self._names[key]
-        except KeyError:
+        except BłądKlucza:
             name = key
             if "}" in name:
                 name = "{" + name
@@ -1673,7 +1673,7 @@ class XMLParser:
         tag = fixname(tag)
         attrib = {}
         if attr_list:
-            for i in range(0, len(attr_list), 2):
+            for i in zakres(0, długość(attr_list), 2):
                 attrib[fixname(attr_list[i])] = attr_list[i+1]
         return self.target.start(tag, attrib)
 
@@ -1686,11 +1686,11 @@ class XMLParser:
             # deal with undefined entities
             try:
                 data_handler = self.target.data
-            except AttributeError:
+            except BłądAtrybutu:
                 return
             try:
                 data_handler(self.entity[text[1:-1]])
-            except KeyError:
+            except BłądKlucza:
                 from xml.parsers import expat
                 err = expat.error(
                     "undefined entity %s: line %d, column %d" %
@@ -1703,13 +1703,13 @@ class XMLParser:
                 raise err
 
     def _start_doctype(self, name, system, pubid, has_internal_subset):
-        if hasattr(self.target, "doctype"):
+        if ma_atrybut(self.target, "doctype"):
             self.target.doctype(name, pubid, system)
-        elif hasattr(self, "doctype"):
+        elif ma_atrybut(self, "doctype"):
             warnings.warn(
                 "The doctype() method of XMLParser is ignored.  "
                 "Define doctype() method on the TreeBuilder target.",
-                RuntimeWarning)
+                OstrzeżenieWykonania)
 
     def feed(self, data):
         """Feed encoded data to parser."""
@@ -1726,7 +1726,7 @@ class XMLParser:
             self._raiseerror(v)
         try:
             close_handler = self.target.close
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         else:
             return close_handler()
@@ -1763,7 +1763,7 @@ def canonicalize(xml_data=None, *, out=None, from_file=None, **options):
     The configuration options are the same as for the ``C14NWriterTarget``.
     """
     if xml_data is None and from_file is None:
-        raise ValueError("Either 'xml_data' or 'from_file' must be provided as input")
+        raise BłądWartości("Either 'xml_data' or 'from_file' must be provided as input")
     sio = None
     if out is None:
         sio = out = io.StringIO()
@@ -1815,16 +1815,16 @@ class C14NWriterTarget:
         self._data = []
         self._with_comments = with_comments
         self._strip_text = strip_text
-        self._exclude_attrs = set(exclude_attrs) if exclude_attrs else None
-        self._exclude_tags = set(exclude_tags) if exclude_tags else None
+        self._exclude_attrs = zbiór(exclude_attrs) if exclude_attrs else None
+        self._exclude_tags = zbiór(exclude_tags) if exclude_tags else None
 
         self._rewrite_prefixes = rewrite_prefixes
         if qname_aware_tags:
-            self._qname_aware_tags = set(qname_aware_tags)
+            self._qname_aware_tags = zbiór(qname_aware_tags)
         else:
             self._qname_aware_tags = None
         if qname_aware_attrs:
-            self._find_qname_aware_attrs = set(qname_aware_attrs).intersection
+            self._find_qname_aware_attrs = zbiór(qname_aware_attrs).intersection
         else:
             self._find_qname_aware_attrs = None
 
@@ -1835,7 +1835,7 @@ class C14NWriterTarget:
         # Stack with user declared namespace prefixes as (uri, prefix) pairs.
         self._ns_stack = []
         if not rewrite_prefixes:
-            self._ns_stack.append(list(_namespace_map.items()))
+            self._ns_stack.append(lista(_namespace_map.items()))
         self._ns_stack.append([])
         self._prefix_map = {}
         self._preserve_space = [False]
@@ -1844,7 +1844,7 @@ class C14NWriterTarget:
         self._root_done = False
         self._ignored_depth = 0
 
-    def _iter_namespaces(self, ns_stack, _reversed=reversed):
+    def _iter_namespaces(self, ns_stack, _reversed=odwróć):
         for namespaces in _reversed(ns_stack):
             if namespaces:  # almost no element declares new namespaces
                 yield from namespaces
@@ -1854,7 +1854,7 @@ class C14NWriterTarget:
         for uri, p in self._iter_namespaces(self._ns_stack):
             if p == prefix:
                 return f'{{{uri}}}{name}'
-        raise ValueError(f'Prefix {prefix} of QName "{prefixed_name}" is not declared in scope')
+        raise BłądWartości(f'Prefix {prefix} of QName "{prefixed_name}" is not declared in scope')
 
     def _qname(self, qname, uri=None):
         if uri is None:
@@ -1862,7 +1862,7 @@ class C14NWriterTarget:
         else:
             tag = qname
 
-        prefixes_seen = set()
+        prefixes_seen = zbiór()
         for u, prefix in self._iter_namespaces(self._declared_ns_stack):
             if u == uri and prefix not in prefixes_seen:
                 return f'{prefix}:{tag}' if prefix else tag, tag, uri
@@ -1873,7 +1873,7 @@ class C14NWriterTarget:
             if uri in self._prefix_map:
                 prefix = self._prefix_map[uri]
             else:
-                prefix = self._prefix_map[uri] = f'n{len(self._prefix_map)}'
+                prefix = self._prefix_map[uri] = f'n{długość(self._prefix_map)}'
             self._declared_ns_stack[-1].append((uri, prefix))
             return f'{prefix}:{tag}', tag, uri
 
@@ -1891,7 +1891,7 @@ class C14NWriterTarget:
             # anything that has no namespace (and thus, no prefix) goes there.
             return tag, tag, uri
 
-        raise ValueError(f'Namespace "{uri}" is not declared in scope')
+        raise BłądWartości(f'Namespace "{uri}" is not declared in scope')
 
     def data(self, data):
         if not self._ignored_depth:
@@ -1962,7 +1962,7 @@ class C14NWriterTarget:
 
         # Assign prefixes in lexicographical order of used URIs.
         parse_qname = self._qname
-        parsed_qnames = {n: parse_qname(n) for n in sorted(
+        parsed_qnames = {n: parse_qname(n) for n in posortuj(
             qnames, key=lambda n: n.split('}', 1))}
 
         # Write namespace declarations in prefix order ...
@@ -1978,7 +1978,7 @@ class C14NWriterTarget:
 
         # ... followed by attributes in URI+name order
         if attrs:
-            for k, v in sorted(attrs.items()):
+            for k, v in posortuj(attrs.items()):
                 if qattrs is not None and k in qattrs and v in resolved_names:
                     v = parsed_qnames[resolved_names[v]][0]
                 attr_qname, attr_name, uri = parsed_qnames[k]
@@ -2013,7 +2013,7 @@ class C14NWriterTarget:
             self._flush()
         self._write(f'</{self._qname(tag)[0]}>')
         self._preserve_space.pop()
-        self._root_done = len(self._preserve_space) == 1
+        self._root_done = długość(self._preserve_space) == 1
         self._declared_ns_stack.pop()
         self._ns_stack.pop()
 
@@ -2058,7 +2058,7 @@ def _escape_cdata_c14n(text):
         if '\r' in text:
             text = text.replace('\r', '&#xD;')
         return text
-    except (TypeError, AttributeError):
+    except (BłądTypu, BłądAtrybutu):
         _raise_serialization_error(text)
 
 
@@ -2078,7 +2078,7 @@ def _escape_attrib_c14n(text):
         if '\r' in text:
             text = text.replace('\r', '&#xD;')
         return text
-    except (TypeError, AttributeError):
+    except (BłądTypu, BłądAtrybutu):
         _raise_serialization_error(text)
 
 
@@ -2094,7 +2094,7 @@ try:
     # Element, SubElement, ParseError, TreeBuilder, XMLParser, _set_factories
     from _elementtree import *
     from _elementtree import _set_factories
-except ImportError:
+except BłądImportu:
     pass
 else:
     _set_factories(Comment, ProcessingInstruction)
@@ -2108,4 +2108,4 @@ def __getattr__(name):
 
         _deprecated("VERSION", remove=(3, 20))
         return "1.3.0"  # Do not change
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    raise BłądAtrybutu(f"module {__name__!r} has no attribute {name!r}")

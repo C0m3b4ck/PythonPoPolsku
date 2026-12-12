@@ -18,7 +18,7 @@ def exists(path):
     """Test whether a path exists.  Returns False for broken symbolic links"""
     try:
         os.stat(path)
-    except (OSError, ValueError):
+    except (BłądSystemuOperacyjnego, BłądWartości):
         return False
     return True
 
@@ -28,7 +28,7 @@ def lexists(path):
     """Test whether a path exists.  Returns True for broken symbolic links"""
     try:
         os.lstat(path)
-    except (OSError, ValueError):
+    except (BłądSystemuOperacyjnego, BłądWartości):
         return False
     return True
 
@@ -38,7 +38,7 @@ def isfile(path):
     """Test whether a path is a regular file"""
     try:
         st = os.stat(path)
-    except (OSError, ValueError):
+    except (BłądSystemuOperacyjnego, BłądWartości):
         return False
     return stat.S_ISREG(st.st_mode)
 
@@ -50,7 +50,7 @@ def isdir(s):
     """Return true if the pathname refers to an existing directory."""
     try:
         st = os.stat(s)
-    except (OSError, ValueError):
+    except (BłądSystemuOperacyjnego, BłądWartości):
         return False
     return stat.S_ISDIR(st.st_mode)
 
@@ -62,7 +62,7 @@ def islink(path):
     """Test whether a path is a symbolic link"""
     try:
         st = os.lstat(path)
-    except (OSError, ValueError, AttributeError):
+    except (BłądSystemuOperacyjnego, BłądWartości, BłądAtrybutu):
         return False
     return stat.S_ISLNK(st.st_mode)
 
@@ -108,7 +108,7 @@ def commonprefix(m, /):
     import warnings
     warnings.warn('os.path.commonprefix() is deprecated. Use '
                   'os.path.commonpath() for longest path prefix.',
-                  category=DeprecationWarning,
+                  category=OstrzeżeniePrzestarzenia,
                   stacklevel=2)
     return _commonprefix(m)
 
@@ -119,11 +119,11 @@ def _commonprefix(m, /):
     # fashion; don't try to translate in that case as that's an abuse of the
     # API and they are already doing what they need to be OS-agnostic and so
     # they most likely won't be using an os.PathLike object in the sublists.
-    if not isinstance(m[0], (list, tuple)):
-        m = tuple(map(os.fspath, m))
-    s1 = min(m)
-    s2 = max(m)
-    for i, c in enumerate(s1):
+    if not jest_instancją(m[0], (lista, krotka)):
+        m = krotka(przekształć(os.fspath, m))
+    s1 = minimum(m)
+    s2 = maksimum(m)
+    for i, c in wylicz(s1):
         if c != s2[i]:
             return s1[:i]
     return s1
@@ -174,7 +174,7 @@ def _splitext(p, sep, altsep, extsep):
     sepIndex = p.rfind(sep)
     if altsep:
         altsepIndex = p.rfind(altsep)
-        sepIndex = max(sepIndex, altsepIndex)
+        sepIndex = maksimum(sepIndex, altsepIndex)
 
     dotIndex = p.rfind(extsep)
     if dotIndex > sepIndex:
@@ -190,20 +190,20 @@ def _splitext(p, sep, altsep, extsep):
 def _check_arg_types(funcname, *args):
     hasstr = hasbytes = False
     for s in args:
-        if isinstance(s, str):
+        if jest_instancją(s, tekst):
             hasstr = True
-        elif isinstance(s, bytes):
+        elif jest_instancją(s, bajty):
             hasbytes = True
         else:
-            raise TypeError(f'{funcname}() argument must be str, bytes, or '
+            raise BłądTypu(f'{funcname}() argument must be str, bytes, or '
                             f'os.PathLike object, not {s.__class__.__name__!r}') from None
     if hasstr and hasbytes:
-        raise TypeError("Can't mix strings and bytes in path components") from None
+        raise BłądTypu("Can't mix strings and bytes in path components") from None
 
 
 # Singletons with a true boolean value.
 
-@object.__new__
+@obiekt.__new__
 class ALL_BUT_LAST:
     """Special value for use in realpath()."""
     def __repr__(self):
@@ -211,7 +211,7 @@ class ALL_BUT_LAST:
     def __reduce__(self):
         return self.__class__.__name__
 
-@object.__new__
+@obiekt.__new__
 class ALLOW_MISSING:
     """Special value for use in realpath()."""
     def __repr__(self):

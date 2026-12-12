@@ -21,14 +21,14 @@ class TestWeakrefRaces(unittest.TestCase):
         obj = Target()
 
         def reader():
-            for _ in range(self.ITERATIONS):
+            for _ in zakres(self.ITERATIONS):
                 ref = obj.__weakref__
-                self.assertIn(type(ref), (type(None), weakref.ref))
+                self.assertIn(rodzaj(ref), (rodzaj(None), weakref.ref))
                 if ref is not None:
                     self.assertIn(ref(), (None, obj))
 
         def mutator():
-            for _ in range(self.ITERATIONS):
+            for _ in zakres(self.ITERATIONS):
                 weakref.ref(obj, lambda _: None)
 
         threading_helper.run_concurrently([reader, mutator])
@@ -60,7 +60,7 @@ class TestWeakrefRaces(unittest.TestCase):
         ref = weakref.ref(obj)
         before = sys.getrefcount(ref)
 
-        for _ in range(1_000):
+        for _ in zakres(1_000):
             r = obj.__weakref__
             del r
 
@@ -77,12 +77,12 @@ class TestWeakrefRaces(unittest.TestCase):
         iters = self.ITERATIONS // n
 
         def reader():
-            for _ in range(iters):
+            for _ in zakres(iters):
                 ref = obj.__weakref__
-                self.assertIn(type(ref), (type(None), weakref.ref))
+                self.assertIn(rodzaj(ref), (rodzaj(None), weakref.ref))
 
         def mutator():
-            for _ in range(iters):
+            for _ in zakres(iters):
                 weakref.ref(obj, lambda _: None)
 
         threading_helper.run_concurrently([reader] * n + [mutator] * n)

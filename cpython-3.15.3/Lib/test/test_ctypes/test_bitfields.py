@@ -54,7 +54,7 @@ class BITS_gcc(Structure):
 
 try:
     func_msvc = CDLL(_ctypes_test.__file__).unpack_bitfields_msvc
-except AttributeError as err:
+except BłądAtrybutu as err:
     # The MSVC struct must be available on Windows; it's optional elsewhere
     if support.MS_WINDOWS:
         raise err
@@ -66,13 +66,13 @@ else:
 class C_Test(unittest.TestCase):
 
     def test_ints(self):
-        for i in range(512):
+        for i in zakres(512):
             for name in "ABCDEFGHI":
                 with self.subTest(i=i, name=name):
                     b = BITS()
-                    setattr(b, name, i)
+                    ustaw_atrybut(b, name, i)
                     self.assertEqual(
-                        getattr(b, name),
+                        pobierz_atrybut(b, name),
                         func(byref(b), (name.encode('ascii'))))
 
     def test_shorts(self):
@@ -85,13 +85,13 @@ class C_Test(unittest.TestCase):
             # an invalid name. 'M' is only valid, if signed short bitfields
             # are supported by the C compiler.
             self.skipTest("Compiler does not support signed short bitfields")
-        for i in range(256):
+        for i in zakres(256):
             for name in "MNOPQRS":
                 with self.subTest(i=i, name=name):
                     b = BITS()
-                    setattr(b, name, i)
+                    ustaw_atrybut(b, name, i)
                     self.assertEqual(
-                        getattr(b, name),
+                        pobierz_atrybut(b, name),
                         func(byref(b), (name.encode('ascii'))))
 
     @unittest.skipUnless(func_msvc, "need MSVC or __attribute__((ms_struct))")
@@ -105,13 +105,13 @@ class C_Test(unittest.TestCase):
             # an invalid name. 'M' is only valid, if signed short bitfields
             # are supported by the C compiler.
             self.skipTest("Compiler does not support signed short bitfields")
-        for i in range(256):
+        for i in zakres(256):
             for name in "MNOPQRS":
                 with self.subTest(i=i, name=name):
                     b = BITS_msvc()
-                    setattr(b, name, i)
+                    ustaw_atrybut(b, name, i)
                     self.assertEqual(
-                        getattr(b, name),
+                        pobierz_atrybut(b, name),
                         func_msvc(byref(b), name.encode('ascii')))
 
 
@@ -194,42 +194,42 @@ class BitFieldTest(unittest.TestCase, StructCheckMixin):
     def fail_fields(self, *fields):
         for layout in "ms", "gcc-sysv":
             with self.subTest(layout=layout):
-                return self.get_except(type(Structure), "X", (),
+                return self.get_except(rodzaj(Structure), "X", (),
                                        {"_fields_": fields, "layout": layout})
 
     def test_nonint_types(self):
         # bit fields are not allowed on non-integer types.
         result = self.fail_fields(("a", c_char_p, 1))
-        self.assertEqual(result, (TypeError, 'bit fields not allowed for type c_char_p'))
+        self.assertEqual(result, (BłądTypu, 'bit fields not allowed for type c_char_p'))
 
         result = self.fail_fields(("a", c_void_p, 1))
-        self.assertEqual(result, (TypeError, 'bit fields not allowed for type c_void_p'))
+        self.assertEqual(result, (BłądTypu, 'bit fields not allowed for type c_void_p'))
 
         if c_int != c_long:
             result = self.fail_fields(("a", POINTER(c_int), 1))
-            self.assertEqual(result, (TypeError, 'bit fields not allowed for type LP_c_int'))
+            self.assertEqual(result, (BłądTypu, 'bit fields not allowed for type LP_c_int'))
 
         result = self.fail_fields(("a", c_char, 1))
-        self.assertEqual(result, (TypeError, 'bit fields not allowed for type c_char'))
+        self.assertEqual(result, (BłądTypu, 'bit fields not allowed for type c_char'))
 
         class Empty(Structure):
             _fields_ = []
         self.check_struct(Empty)
 
         result = self.fail_fields(("a", Empty, 1))
-        self.assertEqual(result, (ValueError, "number of bits invalid for bit field 'a'"))
+        self.assertEqual(result, (BłądWartości, "number of bits invalid for bit field 'a'"))
 
         class Dummy(Structure):
             _fields_ = [("x", c_int)]
         self.check_struct(Dummy)
 
         result = self.fail_fields(("a", Dummy, 1))
-        self.assertEqual(result, (TypeError, 'bit fields not allowed for type Dummy'))
+        self.assertEqual(result, (BłądTypu, 'bit fields not allowed for type Dummy'))
 
     def test_c_wchar(self):
         result = self.fail_fields(("a", c_wchar, 1))
         self.assertEqual(result,
-                (TypeError, 'bit fields not allowed for type c_wchar'))
+                (BłądTypu, 'bit fields not allowed for type c_wchar'))
 
     def test_single_bitfield_size(self):
         for c_typ in int_types:
@@ -237,11 +237,11 @@ class BitFieldTest(unittest.TestCase, StructCheckMixin):
                 if sizeof(c_typ) != alignment(c_typ):
                      self.skipTest('assumes size=alignment')
                 result = self.fail_fields(("a", c_typ, -1))
-                self.assertEqual(result, (ValueError,
+                self.assertEqual(result, (BłądWartości,
                     "number of bits invalid for bit field 'a'"))
 
                 result = self.fail_fields(("a", c_typ, 0))
-                self.assertEqual(result, (ValueError,
+                self.assertEqual(result, (BłądWartości,
                     "number of bits invalid for bit field 'a'"))
 
                 class X(Structure):
@@ -255,7 +255,7 @@ class BitFieldTest(unittest.TestCase, StructCheckMixin):
                 self.assertEqual(sizeof(X), sizeof(c_typ))
 
                 result = self.fail_fields(("a", c_typ, sizeof(c_typ)*8 + 1))
-                self.assertEqual(result, (ValueError,
+                self.assertEqual(result, (BłądWartości,
                     "number of bits invalid for bit field 'a'"))
 
     def test_multi_bitfields_size(self):
@@ -291,8 +291,8 @@ class BitFieldTest(unittest.TestCase, StructCheckMixin):
     def get_except(self, func, *args, **kw):
         try:
             func(*args, **kw)
-        except Exception as detail:
-            return detail.__class__, str(detail)
+        except Wyjątek as detail:
+            return detail.__class__, tekst(detail)
 
     def test_mixed_1(self):
         class X(Structure):
@@ -415,7 +415,7 @@ class BitFieldTest(unittest.TestCase, StructCheckMixin):
             self.assertEqual(8, sizeof(X))
 
     def test_gh_95496(self):
-        for field_width in range(1, 33):
+        for field_width in zakres(1, 33):
             class TestStruct(Structure):
                 _fields_ = [
                     ("Field1", c_uint32, field_width),
@@ -545,7 +545,7 @@ class BitFieldTest(unittest.TestCase, StructCheckMixin):
                         ("b", c_uint32, 4),
                         ("c", c_uint32, 4)]
         self.check_struct(Little)
-        b = bytearray(4)
+        b = tablica_bajtów(4)
         x = Little.from_buffer(b)
         x.a = 0xabcdef
         x.b = 1
@@ -559,7 +559,7 @@ class BitFieldTest(unittest.TestCase, StructCheckMixin):
                         ("b", c_uint32, 4),
                         ("c", c_uint32, 4)]
         self.check_struct(Big)
-        b = bytearray(4)
+        b = tablica_bajtów(4)
         x = Big.from_buffer(b)
         x.a = 0xabcdef
         x.b = 1
@@ -573,14 +573,14 @@ class BitFieldTest(unittest.TestCase, StructCheckMixin):
                         ("c", c_uint32, 3)]
         self.check_union(BitfieldUnion)
         self.assertEqual(sizeof(BitfieldUnion), 4)
-        b = bytearray(4)
+        b = tablica_bajtów(4)
         x = BitfieldUnion.from_buffer(b)
         x.a = 1
-        self.assertEqual(int.from_bytes(b).bit_count(), 1)
+        self.assertEqual(liczba_całkowita.from_bytes(b).bit_count(), 1)
         x.b = 3
-        self.assertEqual(int.from_bytes(b).bit_count(), 2)
+        self.assertEqual(liczba_całkowita.from_bytes(b).bit_count(), 2)
         x.c = 7
-        self.assertEqual(int.from_bytes(b).bit_count(), 3)
+        self.assertEqual(liczba_całkowita.from_bytes(b).bit_count(), 3)
 
 
 if __name__ == "__main__":

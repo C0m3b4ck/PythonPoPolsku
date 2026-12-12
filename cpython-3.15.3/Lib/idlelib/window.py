@@ -10,12 +10,12 @@ class WindowList:
 
     def add(self, window):
         window.after_idle(self.call_callbacks)
-        self.dict[str(window)] = window
+        self.dict[tekst(window)] = window
 
     def delete(self, window):
         try:
-            del self.dict[str(window)]
-        except KeyError:
+            del self.dict[tekst(window)]
+        except BłądKlucza:
             # Sometimes, destroy() is called twice
             pass
         self.call_callbacks()
@@ -39,7 +39,7 @@ class WindowList:
     def unregister_callback(self, callback):
         try:
             self.callbacks.remove(callback)
-        except ValueError:
+        except BłądWartości:
             pass
 
     def call_callbacks(self):
@@ -48,7 +48,7 @@ class WindowList:
                 callback()
             except:
                 t, v, tb = sys.exc_info()
-                print("warning: callback failed in WindowList", t, ":", v)
+                wyświetl("warning: callback failed in WindowList", t, ":", v)
 
 
 registry = WindowList()

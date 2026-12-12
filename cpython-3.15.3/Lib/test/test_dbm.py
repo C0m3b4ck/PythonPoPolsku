@@ -9,13 +9,13 @@ from test.support import os_helper
 
 try:
     from dbm import sqlite3 as dbm_sqlite3
-except ImportError:
+except BłądImportu:
     dbm_sqlite3 = None
 
 
 try:
     from dbm import ndbm
-except ImportError:
+except BłądImportu:
     ndbm = None
 
 dirname = os_helper.TESTFN
@@ -28,7 +28,7 @@ def dbm_iterator():
     for name in dbm._names:
         try:
             mod = __import__(name, fromlist=['open'])
-        except ImportError:
+        except BłądImportu:
             continue
         dbm._modules[name] = mod
         yield mod
@@ -60,20 +60,20 @@ class AnyDBMTestCase:
         f.close()
 
     def keys_helper(self, f):
-        keys = sorted(k.decode("ascii") for k in f.keys())
-        dkeys = sorted(self._dict.keys())
+        keys = posortuj(k.decode("ascii") for k in f.keys())
+        dkeys = posortuj(self._dict.keys())
         self.assertEqual(keys, dkeys)
         return keys
 
     def test_error(self):
-        self.assertIsSubclass(self.module.error, OSError)
+        self.assertIsSubclass(self.module.error, BłądSystemuOperacyjnego)
 
     def test_anydbm_not_existing(self):
         self.assertRaises(dbm.error, dbm.open, _fname)
 
     def test_anydbm_creation(self):
         f = dbm.open(_fname, 'c')
-        self.assertEqual(list(f.keys()), [])
+        self.assertEqual(lista(f.keys()), [])
         for key in self._dict:
             f[key.encode("ascii")] = self._dict[key]
         self.read_helper(f)
@@ -83,7 +83,7 @@ class AnyDBMTestCase:
         # create an empty file
         os_helper.create_empty_file(_fname)
         with dbm.open(_fname, 'n') as f:
-            self.assertEqual(len(f), 0)
+            self.assertEqual(długość(f), 0)
 
     def test_anydbm_modification(self):
         self.init_db()
@@ -103,7 +103,7 @@ class AnyDBMTestCase:
         self.assertEqual(f.get(b'a'), self._dict['a'])
         self.assertEqual(f.get(b'xxx', b'foo'), b'foo')
         self.assertIsNone(f.get(b'xxx'))
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             f[b'xxx']
         f.close()
 
@@ -114,7 +114,7 @@ class AnyDBMTestCase:
         f.close()
 
     def test_empty_value(self):
-        if getattr(dbm._defaultmod, 'library', None) == 'Berkeley DB':
+        if pobierz_atrybut(dbm._defaultmod, 'library', None) == 'Berkeley DB':
             self.skipTest("Berkeley DB doesn't distinguish the empty value "
                           "from the absent one")
         f = dbm.open(_fname, 'c')
@@ -139,7 +139,7 @@ class AnyDBMTestCase:
         self.init_db()
         with dbm.open(_fname, 'r') as d:
             # Early stopping.
-            if not hasattr(d, 'reorganize'):
+            if not ma_atrybut(d, 'reorganize'):
                 self.skipTest("method reorganize not available this dbm submodule")
 
             self.assertRaises(dbm.error, lambda: d.reorganize())
@@ -148,13 +148,13 @@ class AnyDBMTestCase:
         self.init_db()
         with dbm.open(_fname, 'c') as d:
             # Early stopping.
-            if not hasattr(d, 'reorganize'):
+            if not ma_atrybut(d, 'reorganize'):
                 self.skipTest("method reorganize not available this dbm submodule")
 
-            keys_before = sorted(d.keys())
+            keys_before = posortuj(d.keys())
             values_before = [d[k] for k in keys_before]
             d.reorganize()
-            keys_after = sorted(d.keys())
+            keys_after = posortuj(d.keys())
             values_after = [d[k] for k in keys_before]
             self.assertEqual(keys_before, keys_after)
             self.assertEqual(values_before, values_after)
@@ -174,18 +174,18 @@ class AnyDBMTestCase:
         # This test requires relatively large databases to reliably show difference in size before and after reorganizing.
         with dbm.open(_fname, 'n') as f:
             # Early stopping.
-            if not hasattr(f, 'reorganize'):
+            if not ma_atrybut(f, 'reorganize'):
                 self.skipTest("method reorganize not available this dbm submodule")
 
             for k in self._dict:
                 f[k.encode('ascii')] = self._dict[k] * 100000
-            db_keys = list(f.keys())
+            db_keys = lista(f.keys())
 
         # Make sure to calculate size of database only after file is closed to ensure file content are flushed to disk.
         size_before = _calculate_db_size(os.path.dirname(_fname))
 
         # Delete some elements from the start of the database.
-        keys_to_delete = db_keys[:len(db_keys) // 2]
+        keys_to_delete = db_keys[:długość(db_keys) // 2]
         with dbm.open(_fname, 'c') as f:
             for k in keys_to_delete:
                 del f[k]
@@ -216,12 +216,12 @@ class AnyDBMTestCase:
             a = [(b'a', b'b'), (b'12345678910', b'019237410982340912840198242')]
             for k, v in a:
                 d[k] = v
-            self.assertEqual(sorted(d.keys()), sorted(k for (k, v) in a))
+            self.assertEqual(posortuj(d.keys()), posortuj(k for (k, v) in a))
             for k, v in a:
                 self.assertIn(k, d)
                 self.assertEqual(d[k], v)
             self.assertNotIn(b'xxx', d)
-            self.assertRaises(KeyError, lambda: d[b'xxx'])
+            self.assertRaises(BłądKlucza, lambda: d[b'xxx'])
 
     def test_clear(self):
         with dbm.open(_fname, 'c') as d:
@@ -231,15 +231,15 @@ class AnyDBMTestCase:
                 d[k] = v
             for k, _ in a:
                 self.assertIn(k, d)
-            self.assertEqual(len(d), len(a))
+            self.assertEqual(długość(d), długość(a))
 
             d.clear()
-            self.assertEqual(len(d), 0)
+            self.assertEqual(długość(d), 0)
             for k, _ in a:
                 self.assertNotIn(k, d)
 
     def setUp(self):
-        self.addCleanup(setattr, dbm, '_defaultmod', dbm._defaultmod)
+        self.addCleanup(ustaw_atrybut, dbm, '_defaultmod', dbm._defaultmod)
         dbm._defaultmod = self.module
         self.addCleanup(cleaunup_test_dir)
         setup_test_dir()
@@ -247,7 +247,7 @@ class AnyDBMTestCase:
 
 class WhichDBTestCase(unittest.TestCase):
     def test_whichdb(self):
-        self.addCleanup(setattr, dbm, '_defaultmod', dbm._defaultmod)
+        self.addCleanup(ustaw_atrybut, dbm, '_defaultmod', dbm._defaultmod)
         _bytes_fname = os.fsencode(_fname)
         fnames = [_fname, os_helper.FakePath(_fname),
                   _bytes_fname, os_helper.FakePath(_bytes_fname)]
@@ -274,7 +274,7 @@ class WhichDBTestCase(unittest.TestCase):
     @unittest.skipUnless(ndbm, reason='Test requires ndbm')
     def test_whichdb_ndbm(self):
         # Issue 17198: check that ndbm which is referenced in whichdb is defined
-        with open(_fname + '.db', 'wb') as f:
+        with otwórz(_fname + '.db', 'wb') as f:
             f.write(b'spam')
         _bytes_fname = os.fsencode(_fname)
         fnames = [_fname, os_helper.FakePath(_fname),
@@ -313,7 +313,7 @@ for mod in dbm_iterator():
     assert mod.__name__.startswith('dbm.')
     suffix = mod.__name__[4:]
     testname = f'TestCase_{suffix}'
-    globals()[testname] = type(testname,
+    zmienne_globalne()[testname] = rodzaj(testname,
                                (AnyDBMTestCase, unittest.TestCase),
                                {'module': mod})
 

@@ -19,8 +19,8 @@ ISBIGENDIAN = sys.byteorder == "big"
 integer_codes = 'b', 'B', 'h', 'H', 'i', 'I', 'l', 'L', 'q', 'Q', 'n', 'N'
 byteorders = '', '@', '=', '<', '>', '!'
 
-INF = float('inf')
-NAN = float('nan')
+INF = liczba_zmiennoprzecinkowa('inf')
+NAN = liczba_zmiennoprzecinkowa('nan')
 
 def iter_integer_formats(byteorders=byteorders):
     for code in integer_codes:
@@ -56,8 +56,8 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
 
         self.assertRaises(struct.error, struct.pack, 'iii', 3)
         self.assertRaises(struct.error, struct.pack, 'i', 3, 3, 3)
-        self.assertRaises((TypeError, struct.error), struct.pack, 'i', 'foo')
-        self.assertRaises((TypeError, struct.error), struct.pack, 'P', 'foo')
+        self.assertRaises((BłądTypu, struct.error), struct.pack, 'i', 'foo')
+        self.assertRaises((BłądTypu, struct.error), struct.pack, 'P', 'foo')
         self.assertRaises(struct.error, struct.unpack, 'd', b'flap')
         s = struct.pack('ii', 1, 2)
         self.assertRaises(struct.error, struct.unpack, 'iii', s)
@@ -83,8 +83,8 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
                 self.assertEqual(hp, h)
                 self.assertEqual(ip, i)
                 self.assertEqual(lp, l)
-                self.assertEqual(int(100 * fp), int(100 * f))
-                self.assertEqual(int(100 * dp), int(100 * d))
+                self.assertEqual(liczba_całkowita(100 * fp), liczba_całkowita(100 * f))
+                self.assertEqual(liczba_całkowita(100 * dp), liczba_całkowita(100 * d))
                 self.assertEqual(tp, t)
 
     def test_new_features(self):
@@ -142,7 +142,7 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
                                 ('='+fmt, ISBIGENDIAN and big or lil)]:
                 res = struct.pack(xfmt, arg)
                 self.assertEqual(res, exp)
-                self.assertEqual(struct.calcsize(xfmt), len(res))
+                self.assertEqual(struct.calcsize(xfmt), długość(res))
                 rev = struct.unpack(xfmt, res)[0]
                 if rev != arg:
                     self.assertTrue(asy)
@@ -197,25 +197,25 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
 
         class IntTester(unittest.TestCase):
             def __init__(self, format):
-                super(IntTester, self).__init__(methodName='test_one')
+                nadklasa(IntTester, self).__init__(methodName='test_one')
                 self.format = format
                 self.code = format[-1]
                 self.byteorder = format[:-1]
                 if not self.byteorder in byteorders:
-                    raise ValueError("unrecognized packing byteorder: %s" %
+                    raise BłądWartości("unrecognized packing byteorder: %s" %
                                      self.byteorder)
                 self.bytesize = struct.calcsize(format)
                 self.bitsize = self.bytesize * 8
-                if self.code in tuple('bhilqn'):
+                if self.code in krotka('bhilqn'):
                     self.signed = True
                     self.min_value = -(2**(self.bitsize-1))
                     self.max_value = 2**(self.bitsize-1) - 1
-                elif self.code in tuple('BHILQN'):
+                elif self.code in krotka('BHILQN'):
                     self.signed = False
                     self.min_value = 0
                     self.max_value = 2**self.bitsize - 1
                 else:
-                    raise ValueError("unrecognized format code: %s" %
+                    raise BłądWartości("unrecognized format code: %s" %
                                      self.code)
 
             def test_one(self, x, pack=struct.pack,
@@ -229,16 +229,16 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
                         expected += 1 << self.bitsize
                     self.assertGreaterEqual(expected, 0)
                     expected = '%x' % expected
-                    if len(expected) & 1:
+                    if długość(expected) & 1:
                         expected = "0" + expected
                     expected = expected.encode('ascii')
                     expected = unhexlify(expected)
-                    expected = (b"\x00" * (self.bytesize - len(expected)) +
+                    expected = (b"\x00" * (self.bytesize - długość(expected)) +
                                 expected)
                     if (self.byteorder == '<' or
                         self.byteorder in ('', '@', '=') and not ISBIGENDIAN):
                         expected = string_reverse(expected)
-                    self.assertEqual(len(expected), self.bytesize)
+                    self.assertEqual(długość(expected), self.bytesize)
 
                     # Pack work?
                     got = pack(format, x)
@@ -249,11 +249,11 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
                     self.assertEqual(x, retrieved)
 
                     # Adding any byte should cause a "too big" error.
-                    self.assertRaises((struct.error, TypeError), unpack, format,
+                    self.assertRaises((struct.error, BłądTypu), unpack, format,
                                                                  b'\x01' + got)
                 else:
                     # x is out of range -- verify pack realizes that.
-                    self.assertRaises((OverflowError, ValueError, struct.error),
+                    self.assertRaises((BłądPrzepełnienia, BłądWartości, struct.error),
                                       pack, format, x)
 
             def run(self):
@@ -261,13 +261,13 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
 
                 # Create all interesting powers of 2.
                 values = []
-                for exp in range(self.bitsize + 3):
+                for exp in zakres(self.bitsize + 3):
                     values.append(1 << exp)
 
                 # Add some random values.
-                for i in range(self.bitsize):
+                for i in zakres(self.bitsize):
                     val = 0
-                    for j in range(self.bytesize):
+                    for j in zakres(self.bytesize):
                         val = (val << 8) | randrange(256)
                     values.append(val)
 
@@ -292,7 +292,7 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
                 # Objects with an '__index__' method should be allowed
                 # to pack as integers.  That is assuming the implemented
                 # '__index__' method returns an 'int'.
-                class Indexable(object):
+                class Indexable(obiekt):
                     def __init__(self, value):
                         self._value = value
 
@@ -301,26 +301,26 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
 
                 # If the '__index__' method raises a type error, then
                 # '__int__' should be used with a deprecation warning.
-                class BadIndex(object):
+                class BadIndex(obiekt):
                     def __index__(self):
-                        raise TypeError
+                        raise BłądTypu
 
                     def __int__(self):
                         return 42
 
-                self.assertRaises((TypeError, struct.error),
+                self.assertRaises((BłądTypu, struct.error),
                                   struct.pack, self.format,
                                   "a string")
-                self.assertRaises((TypeError, struct.error),
+                self.assertRaises((BłądTypu, struct.error),
                                   struct.pack, self.format,
                                   randrange)
-                self.assertRaises((TypeError, struct.error),
+                self.assertRaises((BłądTypu, struct.error),
                                   struct.pack, self.format,
                                   3+42j)
-                self.assertRaises((TypeError, struct.error),
+                self.assertRaises((BłądTypu, struct.error),
                                   struct.pack, self.format,
                                   NotAnInt())
-                self.assertRaises((TypeError, struct.error),
+                self.assertRaises((BłądTypu, struct.error),
                                   struct.pack, self.format,
                                   BadIndex())
 
@@ -336,7 +336,7 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
                 # Check for bogus values from '__index__'.
                 for obj in (Indexable(b'a'), Indexable('b'), Indexable(None),
                             Indexable({'a': 1}), Indexable([1, 2, 3])):
-                    self.assertRaises((TypeError, struct.error),
+                    self.assertRaises((BłądTypu, struct.error),
                                       struct.pack, self.format,
                                       obj)
 
@@ -350,7 +350,7 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
         def assertStructError(func, *args, **kwargs):
             with self.assertRaises(struct.error) as cm:
                 func(*args, **kwargs)
-            self.assertIn("bad char in struct format", str(cm.exception))
+            self.assertIn("bad char in struct format", tekst(cm.exception))
         for code in 'nN':
             for byteorder in ('=', '<', '>', '!'):
                 format = byteorder+code
@@ -379,7 +379,7 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
         # SF bug 705836.  "<f" and ">f" had a severe rounding bug, where a carry
         # from the low-order discarded bits could propagate into the exponent
         # field, causing the result to be wrong by a factor of 2.
-        for base in range(1, 33):
+        for base in zakres(1, 33):
             # smaller <- largest representable float less than base.
             delta = 0.5
             while base - delta / 2.0 != base:
@@ -406,10 +406,10 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
         # The same, but tack on a 1 bit so it rounds up to infinity.
         big = (1 << 25) - 1
         big = math.ldexp(big, 127 - 24)
-        self.assertRaises(OverflowError, struct.pack, ">f", big)
-        self.assertRaises(OverflowError, struct.pack, "<f", big)
+        self.assertRaises(BłądPrzepełnienia, struct.pack, ">f", big)
+        self.assertRaises(BłądPrzepełnienia, struct.pack, "<f", big)
         # same for native format, see gh-145633
-        self.assertRaises(OverflowError, struct.pack, "f", big)
+        self.assertRaises(BłądPrzepełnienia, struct.pack, "f", big)
 
         # And for half-floats
         big = (1 << 11) - 1
@@ -419,9 +419,9 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
         self.assertEqual(big, unpacked)
         big = (1 << 12) - 1
         big = math.ldexp(big, 15 - 11)
-        self.assertRaises(OverflowError, struct.pack, ">e", big)
-        self.assertRaises(OverflowError, struct.pack, "<e", big)
-        self.assertRaises(OverflowError, struct.pack, "e", big)
+        self.assertRaises(BłądPrzepełnienia, struct.pack, ">e", big)
+        self.assertRaises(BłądPrzepełnienia, struct.pack, "<e", big)
+        self.assertRaises(BłądPrzepełnienia, struct.pack, "e", big)
 
     def test_1530559(self):
         for code, byteorder in iter_integer_formats():
@@ -435,23 +435,23 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
         test_string = b'abcd01234'
         fmt = '4s'
         s = struct.Struct(fmt)
-        for cls in (bytes, bytearray):
+        for cls in (bajty, tablica_bajtów):
             data = cls(test_string)
             self.assertEqual(s.unpack_from(data), (b'abcd',))
             self.assertEqual(s.unpack_from(data, 2), (b'cd01',))
             self.assertEqual(s.unpack_from(data, 4), (b'0123',))
-            for i in range(6):
+            for i in zakres(6):
                 self.assertEqual(s.unpack_from(data, i), (data[i:i+4],))
-            for i in range(6, len(test_string) + 1):
+            for i in zakres(6, długość(test_string) + 1):
                 self.assertRaises(struct.error, s.unpack_from, data, i)
-        for cls in (bytes, bytearray):
+        for cls in (bajty, tablica_bajtów):
             data = cls(test_string)
             self.assertEqual(struct.unpack_from(fmt, data), (b'abcd',))
             self.assertEqual(struct.unpack_from(fmt, data, 2), (b'cd01',))
             self.assertEqual(struct.unpack_from(fmt, data, 4), (b'0123',))
-            for i in range(6):
+            for i in zakres(6):
                 self.assertEqual(struct.unpack_from(fmt, data, i), (data[i:i+4],))
-            for i in range(6, len(test_string) + 1):
+            for i in zakres(6, długość(test_string) + 1):
                 self.assertRaises(struct.error, struct.unpack_from, fmt, data, i)
 
         # keyword arguments
@@ -460,52 +460,52 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
 
     def _test_pack_into(self, pack_into):
         test_string = b'Reykjavik rocks, eow!'
-        writable_buf = memoryview(array.array('b', b' '*100))
+        writable_buf = widok_pamięci(array.array('b', b' '*100))
 
         # Test without offset
         pack_into(writable_buf, 0, test_string)
-        from_buf = writable_buf.tobytes()[:len(test_string)]
+        from_buf = writable_buf.tobytes()[:długość(test_string)]
         self.assertEqual(from_buf, test_string)
 
         # Test with offset.
         pack_into(writable_buf, 10, test_string)
-        from_buf = writable_buf.tobytes()[:len(test_string)+10]
+        from_buf = writable_buf.tobytes()[:długość(test_string)+10]
         self.assertEqual(from_buf, test_string[:10] + test_string)
 
         # Test with negative offset.
         pack_into(writable_buf, -30, test_string)
-        from_buf = writable_buf.tobytes()[-30:-30+len(test_string)]
+        from_buf = writable_buf.tobytes()[-30:-30+długość(test_string)]
         self.assertEqual(from_buf, test_string)
 
         # Go beyond boundaries.
         small_buf = array.array('b', b' '*10)
-        with self.assertRaises((ValueError, struct.error)):
+        with self.assertRaises((BłądWartości, struct.error)):
             pack_into(small_buf, 0, test_string)
-        with self.assertRaises((ValueError, struct.error)):
+        with self.assertRaises((BłądWartości, struct.error)):
             pack_into(writable_buf, 90, test_string)
-        with self.assertRaises((ValueError, struct.error)):
+        with self.assertRaises((BłądWartości, struct.error)):
             pack_into(writable_buf, -10, test_string)
-        with self.assertRaises((ValueError, struct.error)):
+        with self.assertRaises((BłądWartości, struct.error)):
             pack_into(writable_buf, 150, test_string)
-        with self.assertRaises((ValueError, struct.error)):
+        with self.assertRaises((BłądWartości, struct.error)):
             pack_into(writable_buf, -150, test_string)
 
         # Test invalid buffer.
-        self.assertRaises(TypeError, pack_into, b' '*100, 0, test_string)
-        self.assertRaises(TypeError, pack_into, ' '*100, 0, test_string)
-        self.assertRaises(TypeError, pack_into, [0]*100, 0, test_string)
-        self.assertRaises(TypeError, pack_into, None, 0, test_string)
-        self.assertRaises(TypeError, pack_into, writable_buf[::2], 0, test_string)
-        self.assertRaises(TypeError, pack_into, writable_buf[::-1], 0, test_string)
+        self.assertRaises(BłądTypu, pack_into, b' '*100, 0, test_string)
+        self.assertRaises(BłądTypu, pack_into, ' '*100, 0, test_string)
+        self.assertRaises(BłądTypu, pack_into, [0]*100, 0, test_string)
+        self.assertRaises(BłądTypu, pack_into, None, 0, test_string)
+        self.assertRaises(BłądTypu, pack_into, writable_buf[::2], 0, test_string)
+        self.assertRaises(BłądTypu, pack_into, writable_buf[::-1], 0, test_string)
 
         # Test bogus offset (issue bpo-3694)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             pack_into(writable_buf, None, test_string)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             pack_into(writable_buf, 0.0, test_string)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             pack_into(writable_buf, 2**1000, test_string)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             pack_into(writable_buf, -2**1000, test_string)
 
     def test_pack_into(self):
@@ -519,29 +519,29 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
     def test_unpack_with_buffer(self):
         # SF bug 1563759: struct.unpack doesn't support buffer protocol objects
         data1 = array.array('B', b'\x12\x34\x56\x78')
-        data2 = memoryview(b'\x12\x34\x56\x78') # XXX b'......XXXX......', 6, 4
+        data2 = widok_pamięci(b'\x12\x34\x56\x78') # XXX b'......XXXX......', 6, 4
         for data in [data1, data2]:
             value, = struct.unpack('>I', data)
             self.assertEqual(value, 0x12345678)
 
     def test_bool(self):
-        class ExplodingBool(object):
+        class ExplodingBool(obiekt):
             def __bool__(self):
-                raise OSError
-        for prefix in tuple("<>!=")+('',):
+                raise BłądSystemuOperacyjnego
+        for prefix in krotka("<>!=")+('',):
             false = (), [], [], '', 0
             true = [1], 'test', 5, -1, 0xffffffff+1, 0xffffffff/2
 
-            falseFormat = prefix + '?' * len(false)
+            falseFormat = prefix + '?' * długość(false)
             packedFalse = struct.pack(falseFormat, *false)
             unpackedFalse = struct.unpack(falseFormat, packedFalse)
 
-            trueFormat = prefix + '?' * len(true)
+            trueFormat = prefix + '?' * długość(true)
             packedTrue = struct.pack(trueFormat, *true)
             unpackedTrue = struct.unpack(trueFormat, packedTrue)
 
-            self.assertEqual(len(true), len(unpackedTrue))
-            self.assertEqual(len(false), len(unpackedFalse))
+            self.assertEqual(długość(true), długość(unpackedTrue))
+            self.assertEqual(długość(false), długość(unpackedFalse))
 
             for t in unpackedFalse:
                 self.assertFalse(t)
@@ -550,15 +550,15 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
 
             packed = struct.pack(prefix+'?', 1)
 
-            self.assertEqual(len(packed), struct.calcsize(prefix+'?'))
+            self.assertEqual(długość(packed), struct.calcsize(prefix+'?'))
 
-            if len(packed) != 1:
+            if długość(packed) != 1:
                 self.assertFalse(prefix, msg='encoded bool is not one byte: %r'
                                              %packed)
 
             try:
                 struct.pack(prefix + '?', ExplodingBool())
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
             else:
                 self.fail("Expected OSError: struct.pack(%r, "
@@ -617,7 +617,7 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
         # when running with regrtest -L.
         s = struct.Struct('>h')
         msg = 'Re-initialization .* will not work'
-        with self.assertWarnsRegex(FutureWarning, msg):
+        with self.assertWarnsRegex(OstrzeżenieOPrzyszłości, msg):
             s.__init__('>hh')
         self.assertEqual(s.format, '>hh')
         packed = b'\x00\x01\x00\x02'
@@ -629,14 +629,14 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
         self.assertEqual(s.pack(1, 2), packed)
         self.assertEqual(s.unpack(packed), (1, 2))
 
-        with self.assertWarnsRegex(FutureWarning, msg):
-            with self.assertRaises(ValueError):
+        with self.assertWarnsRegex(OstrzeżenieOPrzyszłości, msg):
+            with self.assertRaises(BłądWartości):
                 s.__init__('\udc00')
         self.assertEqual(s.format, '>hh')
         self.assertEqual(s.pack(1, 2), packed)
         self.assertEqual(s.unpack(packed), (1, 2))
 
-        with self.assertWarnsRegex(FutureWarning, msg):
+        with self.assertWarnsRegex(OstrzeżenieOPrzyszłości, msg):
             with self.assertRaises(struct.error):
                 s.__init__('$')
         self.assertEqual(s.format, '>hh')
@@ -672,7 +672,7 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
             r'\(actual buffer size is 1\)'
         )
         with self.assertRaisesRegex(struct.error, regex1):
-            struct.pack_into('b', bytearray(1), 5, 1)
+            struct.pack_into('b', tablica_bajtów(1), 5, 1)
 
         regex2 = (
             r'unpack_from requires a buffer of at least 6 '
@@ -680,10 +680,10 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
             r'\(actual buffer size is 1\)'
         )
         with self.assertRaisesRegex(struct.error, regex2):
-            struct.unpack_from('b', bytearray(1), 5)
+            struct.unpack_from('b', tablica_bajtów(1), 5)
 
     def test_boundary_error_message_with_negative_offset(self):
-        byte_list = bytearray(10)
+        byte_list = tablica_bajtów(10)
         with self.assertRaisesRegex(
                 struct.error,
                 r'no space to pack 4 bytes at offset -2'):
@@ -707,26 +707,26 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
     def test_boundary_error_message_with_large_offset(self):
         # Test overflows cause by large offset and value size (issue 30245)
         regex1 = (
-            r'pack_into requires a buffer of at least ' + str(sys.maxsize + 4) +
-            r' bytes for packing 4 bytes at offset ' + str(sys.maxsize) +
+            r'pack_into requires a buffer of at least ' + tekst(sys.maxsize + 4) +
+            r' bytes for packing 4 bytes at offset ' + tekst(sys.maxsize) +
             r' \(actual buffer size is 10\)'
         )
         with self.assertRaisesRegex(struct.error, regex1):
-            struct.pack_into('<I', bytearray(10), sys.maxsize, 1)
+            struct.pack_into('<I', tablica_bajtów(10), sys.maxsize, 1)
 
         regex2 = (
-            r'unpack_from requires a buffer of at least ' + str(sys.maxsize + 4) +
-            r' bytes for unpacking 4 bytes at offset ' + str(sys.maxsize) +
+            r'unpack_from requires a buffer of at least ' + tekst(sys.maxsize + 4) +
+            r' bytes for unpacking 4 bytes at offset ' + tekst(sys.maxsize) +
             r' \(actual buffer size is 10\)'
         )
         with self.assertRaisesRegex(struct.error, regex2):
-            struct.unpack_from('<I', bytearray(10), sys.maxsize)
+            struct.unpack_from('<I', tablica_bajtów(10), sys.maxsize)
 
     def test_issue29802(self):
         # When the second argument of struct.unpack() was of wrong type
         # the Struct object was decrefed twice and the reference to
         # deallocated object was left in a cache.
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             struct.unpack('b', 0)
         # Shouldn't crash.
         self.assertEqual(struct.unpack('b', b'a'), (b'a'[0],))
@@ -777,10 +777,10 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
         # See https://github.com/python/cpython/issues/94254
 
         Struct = struct.Struct
-        unpack_iterator = type(struct.iter_unpack("b", b'x'))
+        unpack_iterator = rodzaj(struct.iter_unpack("b", b'x'))
         for cls in (Struct, unpack_iterator):
             with self.subTest(cls=cls):
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     cls.x = 1
 
 
@@ -803,7 +803,7 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
                 max_ = 2 ** (size * 8 - 1) - 1
                 min_ = -2 ** (size * 8 - 1)
             error_msg = f"'{int_type}' format requires {min_} <= number <= {max_}"
-            for number in [int(-1e50), min_ - 1, max_ + 1, int(1e50)]:
+            for number in [liczba_całkowita(-1e50), min_ - 1, max_ + 1, liczba_całkowita(1e50)]:
                 with self.subTest(format_str=fmt_str, number=number):
                     with self.assertRaisesRegex(struct.error, error_msg):
                         struct.pack(fmt_str, number)
@@ -833,7 +833,7 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
 
         def test_error_propagation(fmt_str):
             with self.subTest(format_str=fmt_str, exception="ZeroDivisionError"):
-                with self.assertRaises(ZeroDivisionError):
+                with self.assertRaises(BłądDzieleniaPrzezZero):
                     struct.pack(fmt_str, Div0())
 
         for prefix in '@=<>':
@@ -847,7 +847,7 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
         # Regression test for https://github.com/python/cpython/issues/112358
         class MyStruct(struct.Struct):
             def __init__(self, *args, **kwargs):
-                super().__init__('>h')
+                nadklasa().__init__('>h')
 
         my_struct = MyStruct('>h')
         self.assertEqual(my_struct.pack(12345), b'\x30\x39')
@@ -855,52 +855,52 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
         self.assertEqual(my_struct.pack(12345), b'\x30\x39')
 
         warnmsg = r"Different format arguments for __new__\(\) and __init__\(\) methods of Struct"
-        with self.assertWarnsRegex(FutureWarning, warnmsg):
+        with self.assertWarnsRegex(OstrzeżenieOPrzyszłości, warnmsg):
             my_struct = MyStruct('<h')
         self.assertEqual(my_struct.pack(12345), b'\x30\x39')
-        with self.assertWarnsRegex(FutureWarning, warnmsg):
+        with self.assertWarnsRegex(OstrzeżenieOPrzyszłości, warnmsg):
             my_struct = MyStruct(format='<h')
         self.assertEqual(my_struct.pack(12345), b'\x30\x39')
 
         warnmsg = r"Struct\(\) missing required argument 'format' \(pos 1\)"
-        with self.assertWarnsRegex(DeprecationWarning, warnmsg):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, warnmsg):
             my_struct = MyStruct()
         self.assertEqual(my_struct.pack(12345), b'\x30\x39')
-        with self.assertWarnsRegex(DeprecationWarning, warnmsg):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, warnmsg):
             my_struct = MyStruct(arg='>h')
         self.assertEqual(my_struct.pack(12345), b'\x30\x39')
 
         warnmsg = r"Struct\(\) takes at most 1 argument \(2 given\)"
-        with self.assertWarnsRegex(DeprecationWarning, warnmsg):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, warnmsg):
             my_struct = MyStruct('>h', 42)
         self.assertEqual(my_struct.pack(12345), b'\x30\x39')
-        with self.assertWarnsRegex(DeprecationWarning, warnmsg):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, warnmsg):
             my_struct = MyStruct('>h', arg=42)
         self.assertEqual(my_struct.pack(12345), b'\x30\x39')
-        with self.assertWarnsRegex(DeprecationWarning, warnmsg):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, warnmsg):
             my_struct = MyStruct('>h', format=42)
         self.assertEqual(my_struct.pack(12345), b'\x30\x39')
-        with self.assertWarnsRegex(DeprecationWarning, warnmsg):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, warnmsg):
             my_struct = MyStruct(format='>h', arg=42)
         self.assertEqual(my_struct.pack(12345), b'\x30\x39')
 
         warnmsg = r"Invalid 'format' argument for Struct\.__new__\(\): "
-        with self.assertWarnsRegex(DeprecationWarning, warnmsg + '.*must be'):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, warnmsg + '.*must be'):
             my_struct = MyStruct(42)
         self.assertEqual(my_struct.pack(12345), b'\x30\x39')
-        with self.assertWarnsRegex(DeprecationWarning, warnmsg + '.*must be'):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, warnmsg + '.*must be'):
             my_struct = MyStruct(format=42)
         self.assertEqual(my_struct.pack(12345), b'\x30\x39')
-        with self.assertWarnsRegex(DeprecationWarning, warnmsg + 'bad char'):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, warnmsg + 'bad char'):
             my_struct = MyStruct('$')
         self.assertEqual(my_struct.pack(12345), b'\x30\x39')
-        with self.assertWarnsRegex(DeprecationWarning, warnmsg + 'bad char'):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, warnmsg + 'bad char'):
             my_struct = MyStruct(format='$')
         self.assertEqual(my_struct.pack(12345), b'\x30\x39')
-        with self.assertWarnsRegex(DeprecationWarning, warnmsg + "non-ASCII"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, warnmsg + "non-ASCII"):
             my_struct = MyStruct('\udc00')
         self.assertEqual(my_struct.pack(12345), b'\x30\x39')
-        with self.assertWarnsRegex(DeprecationWarning, warnmsg + "non-ASCII"):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, warnmsg + "non-ASCII"):
             my_struct = MyStruct(format='\udc00')
         self.assertEqual(my_struct.pack(12345), b'\x30\x39')
 
@@ -908,7 +908,7 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
         # New way, no warnings:
         class MyStruct(struct.Struct):
             def __new__(cls, *args, **kwargs):
-                return super().__new__(cls, '>h')
+                return nadklasa().__new__(cls, '>h')
 
         for format in '>h', '<h', 42, '$', '\u20ac', '\udc00', b'\xa4':
             with self.subTest(format=format):
@@ -929,41 +929,41 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
         # New way, no warnings:
         class MyStruct(struct.Struct):
             def __new__(cls, newargs, initargs):
-                return super().__new__(cls, *newargs)
+                return nadklasa().__new__(cls, *newargs)
             def __init__(self, newargs, initargs):
                 if initargs is not None:
-                    super().__init__(*initargs)
+                    nadklasa().__init__(*initargs)
 
         my_struct = MyStruct(('>h',), ('>h',))
         self.assertEqual(my_struct.format, '>h')
         self.assertEqual(my_struct.pack(12345), b'\x30\x39')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             MyStruct((), ())
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             MyStruct(('>h',), ())
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             MyStruct((), ('>h',))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             MyStruct((42,), ('>h',))
-        with self.assertWarns(FutureWarning):
-            with self.assertRaises(TypeError):
+        with self.assertWarns(OstrzeżenieOPrzyszłości):
+            with self.assertRaises(BłądTypu):
                 MyStruct(('>h',), (42,))
         with self.assertRaises(struct.error):
             MyStruct(('$',), ('>h',))
-        with self.assertWarns(FutureWarning):
+        with self.assertWarns(OstrzeżenieOPrzyszłości):
             with self.assertRaises(struct.error):
                 MyStruct(('>h',), ('$',))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             MyStruct(('\udc00',), ('>h',))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             MyStruct((b'\xa4',), ('>h',))
-        with self.assertWarns(FutureWarning):
-            with self.assertRaises(ValueError):
+        with self.assertWarns(OstrzeżenieOPrzyszłości):
+            with self.assertRaises(BłądWartości):
                 MyStruct(('>h',), ('\udc00',))
-        with self.assertWarns(FutureWarning):
-            with self.assertRaises(ValueError):
+        with self.assertWarns(OstrzeżenieOPrzyszłości):
+            with self.assertRaises(BłądWartości):
                 MyStruct(('>h',), (b'\xa4',))
-        with self.assertWarns(FutureWarning):
+        with self.assertWarns(OstrzeżenieOPrzyszłości):
             my_struct = MyStruct(('>h',), ('<h',))
         self.assertEqual(my_struct.format, '<h')
         self.assertEqual(my_struct.pack(12345), b'\x39\x30')
@@ -978,31 +978,31 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
         my_struct = MyStruct(format='>h')
         self.assertEqual(my_struct.format, '>h')
         self.assertEqual(my_struct.pack(12345), b'\x30\x39')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             MyStruct()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             MyStruct(42)
         with self.assertRaises(struct.error):
             MyStruct('$')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             MyStruct('\udc00')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             MyStruct(b'\xa4')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             MyStruct('>h', 42)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             MyStruct('>h', arg=42)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             MyStruct(arg=42)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             MyStruct('>h', format='>h')
 
     def test_repr(self):
         s = struct.Struct('=i2H')
-        self.assertEqual(repr(s), f'Struct({s.format!r})')
+        self.assertEqual(reprezentacja(s), f'Struct({s.format!r})')
 
     def test_c_complex_round_trip(self):
-        values = [complex(*_) for _ in combinations([1, -1, 0.0, -0.0, 2,
+        values = [liczba_zespolona(*_) for _ in combinations([1, -1, 0.0, -0.0, 2,
                                                      -3, INF, -INF, NAN], 2)]
         for z in values:
             for f in [
@@ -1023,26 +1023,26 @@ class StructTest(ComplexesAreIdenticalMixin, unittest.TestCase):
         # concurrently in subinterpreters (gh-140260).
         try:
             from concurrent.futures import InterpreterPoolExecutor
-        except ImportError:
+        except BłądImportu:
             raise unittest.SkipTest("InterpreterPoolExecutor not available")
 
         code = "import struct"
         with InterpreterPoolExecutor(max_workers=5) as executor:
-            results = executor.map(exec, [code] * 5)
-            self.assertListEqual(list(results), [None] * 5)
+            results = executor.map(wykonaj, [code] * 5)
+            self.assertListEqual(lista(results), [None] * 5)
 
     def test_operations_on_half_initialized_Struct(self):
         S = struct.Struct.__new__(struct.Struct)
 
         spam = array.array('b', b' ')
-        self.assertRaises(RuntimeError, S.iter_unpack, spam)
-        self.assertRaises(RuntimeError, S.pack, 1)
-        self.assertRaises(RuntimeError, S.pack_into, spam, 1)
-        self.assertRaises(RuntimeError, S.unpack, spam)
-        self.assertRaises(RuntimeError, S.unpack_from, spam)
-        self.assertRaises(AttributeError, getattr, S, 'format')
-        self.assertRaises(RuntimeError, S.__sizeof__)
-        self.assertRaises(RuntimeError, repr, S)
+        self.assertRaises(BłądWykonania, S.iter_unpack, spam)
+        self.assertRaises(BłądWykonania, S.pack, 1)
+        self.assertRaises(BłądWykonania, S.pack_into, spam, 1)
+        self.assertRaises(BłądWykonania, S.unpack, spam)
+        self.assertRaises(BłądWykonania, S.unpack_from, spam)
+        self.assertRaises(BłądAtrybutu, pobierz_atrybut, S, 'format')
+        self.assertRaises(BłądWykonania, S.__sizeof__)
+        self.assertRaises(BłądWykonania, reprezentacja, S)
         self.assertEqual(S.size, -1)
 
     def test_float_round_trip(self):
@@ -1091,50 +1091,50 @@ class UnpackIteratorTest(unittest.TestCase):
             s.iter_unpack(b"12")
 
     def test_uninstantiable(self):
-        iter_unpack_type = type(struct.Struct(">ibcp").iter_unpack(b""))
-        self.assertRaises(TypeError, iter_unpack_type)
+        iter_unpack_type = rodzaj(struct.Struct(">ibcp").iter_unpack(b""))
+        self.assertRaises(BłądTypu, iter_unpack_type)
 
     def test_iterate(self):
         s = struct.Struct('>IB')
-        b = bytes(range(1, 16))
+        b = bajty(zakres(1, 16))
         it = s.iter_unpack(b)
-        self.assertEqual(next(it), (0x01020304, 5))
-        self.assertEqual(next(it), (0x06070809, 10))
-        self.assertEqual(next(it), (0x0b0c0d0e, 15))
-        self.assertRaises(StopIteration, next, it)
-        self.assertRaises(StopIteration, next, it)
+        self.assertEqual(następny(it), (0x01020304, 5))
+        self.assertEqual(następny(it), (0x06070809, 10))
+        self.assertEqual(następny(it), (0x0b0c0d0e, 15))
+        self.assertRaises(ZatrzymanieIteracji, następny, it)
+        self.assertRaises(ZatrzymanieIteracji, następny, it)
 
     def test_arbitrary_buffer(self):
         s = struct.Struct('>IB')
-        b = bytes(range(1, 11))
-        it = s.iter_unpack(memoryview(b))
-        self.assertEqual(next(it), (0x01020304, 5))
-        self.assertEqual(next(it), (0x06070809, 10))
-        self.assertRaises(StopIteration, next, it)
-        self.assertRaises(StopIteration, next, it)
+        b = bajty(zakres(1, 11))
+        it = s.iter_unpack(widok_pamięci(b))
+        self.assertEqual(następny(it), (0x01020304, 5))
+        self.assertEqual(następny(it), (0x06070809, 10))
+        self.assertRaises(ZatrzymanieIteracji, następny, it)
+        self.assertRaises(ZatrzymanieIteracji, następny, it)
 
     def test_length_hint(self):
         lh = operator.length_hint
         s = struct.Struct('>IB')
-        b = bytes(range(1, 16))
+        b = bajty(zakres(1, 16))
         it = s.iter_unpack(b)
         self.assertEqual(lh(it), 3)
-        next(it)
+        następny(it)
         self.assertEqual(lh(it), 2)
-        next(it)
+        następny(it)
         self.assertEqual(lh(it), 1)
-        next(it)
+        następny(it)
         self.assertEqual(lh(it), 0)
-        self.assertRaises(StopIteration, next, it)
+        self.assertRaises(ZatrzymanieIteracji, następny, it)
         self.assertEqual(lh(it), 0)
 
     def test_module_func(self):
         # Sanity check for the global struct.iter_unpack()
-        it = struct.iter_unpack('>IB', bytes(range(1, 11)))
-        self.assertEqual(next(it), (0x01020304, 5))
-        self.assertEqual(next(it), (0x06070809, 10))
-        self.assertRaises(StopIteration, next, it)
-        self.assertRaises(StopIteration, next, it)
+        it = struct.iter_unpack('>IB', bajty(zakres(1, 11)))
+        self.assertEqual(następny(it), (0x01020304, 5))
+        self.assertEqual(następny(it), (0x06070809, 10))
+        self.assertRaises(ZatrzymanieIteracji, następny, it)
+        self.assertRaises(ZatrzymanieIteracji, następny, it)
 
     def test_half_float(self):
         _testcapi = import_helper.import_module('_testcapi')
@@ -1148,8 +1148,8 @@ class UnpackIteratorTest(unittest.TestCase):
             (b'\x01\x00', 2**-24), # ~= 5.96046 * 10**-8 (min pos subnormal)
             (b'\x00\x00', 0.0),
             (b'\x00\x80', -0.0),
-            (b'\x00\x7c', float('+inf')),
-            (b'\x00\xfc', float('-inf')),
+            (b'\x00\x7c', liczba_zmiennoprzecinkowa('+inf')),
+            (b'\x00\xfc', liczba_zmiennoprzecinkowa('-inf')),
             (b'\x55\x35', 0.333251953125), # ~= 1/3
         ]
 
@@ -1238,7 +1238,7 @@ class UnpackIteratorTest(unittest.TestCase):
         ]
 
         for formatcode, f in format_bits_float__roundingError_list:
-            self.assertRaises(OverflowError, struct.pack, formatcode, f)
+            self.assertRaises(BłądPrzepełnienia, struct.pack, formatcode, f)
 
         # Double rounding
         format_bits_float__doubleRoundingError_list = [

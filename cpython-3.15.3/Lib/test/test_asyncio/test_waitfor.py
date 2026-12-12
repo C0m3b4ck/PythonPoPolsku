@@ -178,7 +178,7 @@ class AsyncioWaitForTest(unittest.IsolatedAsyncioTestCase):
 
         self.assertTrue(task_done)
         chained = cm.exception.__context__
-        self.assertEqual(type(chained), asyncio.CancelledError)
+        self.assertEqual(rodzaj(chained), asyncio.CancelledError)
 
     async def test_wait_for_waits_for_task_cancellation_w_timeout_0(self):
         task_done = False
@@ -203,10 +203,10 @@ class AsyncioWaitForTest(unittest.IsolatedAsyncioTestCase):
 
         self.assertTrue(task_done)
         chained = cm.exception.__context__
-        self.assertEqual(type(chained), asyncio.CancelledError)
+        self.assertEqual(rodzaj(chained), asyncio.CancelledError)
 
     async def test_wait_for_reraises_exception_during_cancellation(self):
-        class FooException(Exception):
+        class FooException(Wyjątek):
             pass
 
         async def foo():

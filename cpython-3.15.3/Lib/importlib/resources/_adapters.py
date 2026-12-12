@@ -14,7 +14,7 @@ class SpecLoaderAdapter:
         self.loader = adapter(spec)
 
     def __getattr__(self, name):
-        return getattr(self.spec, name)
+        return pobierz_atrybut(self.spec, name)
 
 
 class TraversableResourcesLoader:
@@ -34,7 +34,7 @@ def _io_wrapper(file, mode='r', *args, **kwargs):
         return TextIOWrapper(file, *args, **kwargs)
     elif mode == 'rb':
         return file
-    raise ValueError(f"Invalid mode value '{mode}', only 'r' and 'rb' are supported")
+    raise BłądWartości(f"Invalid mode value '{mode}', only 'r' and 'rb' are supported")
 
 
 class CompatibilityFiles:
@@ -55,8 +55,8 @@ class CompatibilityFiles:
 
         def iterdir(self):
             if not self._reader:
-                return iter(())
-            return iter(
+                return iterator(())
+            return iterator(
                 CompatibilityFiles.ChildPath(self._reader, path)
                 for path in self._reader.contents()
             )
@@ -71,7 +71,7 @@ class CompatibilityFiles:
                 return CompatibilityFiles.OrphanPath(other)
             return CompatibilityFiles.ChildPath(self._reader, other)
 
-        @property
+        @właściwość
         def name(self):
             return self._spec.name
 
@@ -89,7 +89,7 @@ class CompatibilityFiles:
             self._name = name
 
         def iterdir(self):
-            return iter(())
+            return iterator(())
 
         def is_file(self):
             return self._reader.is_resource(self.name)
@@ -100,7 +100,7 @@ class CompatibilityFiles:
         def joinpath(self, other):
             return CompatibilityFiles.OrphanPath(self.name, other)
 
-        @property
+        @właściwość
         def name(self):
             return self._name
 
@@ -116,12 +116,12 @@ class CompatibilityFiles:
         """
 
         def __init__(self, *path_parts):
-            if len(path_parts) < 1:
-                raise ValueError('Need at least one path part to construct a path')
+            if długość(path_parts) < 1:
+                raise BłądWartości('Need at least one path part to construct a path')
             self._path = path_parts
 
         def iterdir(self):
-            return iter(())
+            return iterator(())
 
         def is_file(self):
             return False
@@ -131,19 +131,19 @@ class CompatibilityFiles:
         def joinpath(self, other):
             return CompatibilityFiles.OrphanPath(*self._path, other)
 
-        @property
+        @właściwość
         def name(self):
             return self._path[-1]
 
         def open(self, mode='r', *args, **kwargs):
-            raise FileNotFoundError("Can't open orphan path")
+            raise NieZnalezionoPliku("Can't open orphan path")
 
     def __init__(self, spec):
         self.spec = spec
 
-    @property
+    @właściwość
     def _reader(self):
-        with suppress(AttributeError):
+        with suppress(BłądAtrybutu):
             return self.spec.loader.get_resource_reader(self.spec.name)
 
     def _native(self):
@@ -151,10 +151,10 @@ class CompatibilityFiles:
         Return the native reader if it supports files().
         """
         reader = self._reader
-        return reader if hasattr(reader, 'files') else self
+        return reader if ma_atrybut(reader, 'files') else self
 
     def __getattr__(self, attr):
-        return getattr(self._reader, attr)
+        return pobierz_atrybut(self._reader, attr)
 
     def files(self):
         return CompatibilityFiles.SpecPath(self.spec, self._reader)

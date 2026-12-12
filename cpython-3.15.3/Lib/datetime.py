@@ -6,7 +6,7 @@ time zone and DST data sources.
 
 try:
     from _datetime import *
-except ImportError:
+except BłądImportu:
     from _pydatetime import *
 
 __all__ = ("date", "datetime", "time", "timedelta", "timezone", "tzinfo",

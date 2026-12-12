@@ -100,14 +100,14 @@ class FunctionTest(unittest.TestCase):
 
 class ColorConfigTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         root = cls.root = Tk()
         root.withdraw()
         cls.text = Text(root)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.text
         cls.root.update_idletasks()
@@ -129,14 +129,14 @@ class ColorConfigTest(unittest.TestCase):
 
 class ColorDelegatorInstantiationTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         root = cls.root = Tk()
         root.withdraw()
         cls.text = Text(root)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.text
         cls.root.update_idletasks()
@@ -168,7 +168,7 @@ class ColorDelegatorInstantiationTest(unittest.TestCase):
 
 class ColorDelegatorTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         root = cls.root = Tk()
@@ -177,7 +177,7 @@ class ColorDelegatorTest(unittest.TestCase):
         cls.percolator = Percolator(text)
         # Delegator stack = [Delegator(text)]
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.percolator.close()
         del cls.percolator, cls.text
@@ -460,9 +460,9 @@ class ColorDelegatorTest(unittest.TestCase):
 
         # Make a dict with highlighting tag ranges in the Text widget.
         text_tag_ranges = {}
-        for tag in set(text.tag_names()) - {'sel', 'TODO', 'SYNC'}:
+        for tag in zbiór(text.tag_names()) - {'sel', 'TODO', 'SYNC'}:
             indexes = [rng.string for rng in text.tag_ranges(tag)]
-            for index_pair in zip(indexes[::2], indexes[1::2]):
+            for index_pair in spakuj(indexes[::2], indexes[1::2]):
                 text_tag_ranges.setdefault(tag, []).append(index_pair)
 
         self.assertEqual(text_tag_ranges, tag_ranges)

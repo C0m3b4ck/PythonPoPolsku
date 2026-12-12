@@ -151,7 +151,7 @@ class ShlexTest(unittest.TestCase):
             item[0] = item[0].replace(r"\n", "\n")
 
     def splitTest(self, data, comments):
-        for i in range(len(data)):
+        for i in zakres(długość(data)):
             l = shlex.split(data[i][0], comments=comments)
             self.assertEqual(l, data[i][1:],
                              "%s: %s != %s" %
@@ -167,7 +167,7 @@ class ShlexTest(unittest.TestCase):
         return ret
 
     def testSplitNone(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             shlex.split(None)
 
     def testSplitPosix(self):
@@ -176,7 +176,7 @@ class ShlexTest(unittest.TestCase):
 
     def testCompat(self):
         """Test compatibility interface"""
-        for i in range(len(self.data)):
+        for i in zakres(długość(self.data)):
             l = self.oldSplit(self.data[i][0])
             self.assertEqual(l, self.data[i][1:],
                              "%s: %s != %s" %
@@ -195,7 +195,7 @@ class ShlexTest(unittest.TestCase):
             for ss, ws in itertools.product(src, (False, True)):
                 s = shlex.shlex(ss, punctuation_chars=True)
                 s.whitespace_split = ws
-                result = list(s)
+                result = lista(s)
                 self.assertEqual(ref, result,
                                  "While splitting '%s' [ws=%s]" % (ss, ws))
 
@@ -211,7 +211,7 @@ class ShlexTest(unittest.TestCase):
             for ss, ws in itertools.product(src, (False, True)):
                 s = shlex.shlex(ss, punctuation_chars=True)
                 s.whitespace_split = ws
-                result = list(s)
+                result = lista(s)
                 self.assertEqual(ref, result,
                                  "While splitting '%s' [ws=%s]" % (ss, ws))
 
@@ -226,7 +226,7 @@ class ShlexTest(unittest.TestCase):
             ref = ['echo', 'hi', delimiter, 'out']
             for ss, ws in itertools.product(src, (False, True)):
                 s = shlex.shlex(ss, punctuation_chars=True)
-                result = list(s)
+                result = lista(s)
                 self.assertEqual(ref, result,
                                  "While splitting '%s' [ws=%s]" % (ss, ws))
 
@@ -239,7 +239,7 @@ class ShlexTest(unittest.TestCase):
         for ss, ws in itertools.product(src, (False, True)):
             s = shlex.shlex(ss, punctuation_chars=True)
             s.whitespace_split = ws
-            result = list(s)
+            result = lista(s)
             self.assertEqual(ref, result,
                              "While splitting '%s' [ws=%s]" % (ss, ws))
 
@@ -248,12 +248,12 @@ class ShlexTest(unittest.TestCase):
         ss = "~/a&&b-c --color=auto||d *.py?"
         ref = ['~/a', '&', '&', 'b-c', '--color=auto', '||', 'd', '*.py?']
         s = shlex.shlex(ss, punctuation_chars="|")
-        result = list(s)
+        result = lista(s)
         self.assertEqual(ref, result, "While splitting '%s' [ws=False]" % ss)
         ref = ['~/a&&b-c', '--color=auto', '||', 'd', '*.py?']
         s = shlex.shlex(ss, punctuation_chars="|")
         s.whitespace_split = True
-        result = list(s)
+        result = lista(s)
         self.assertEqual(ref, result, "While splitting '%s' [ws=True]" % ss)
 
     def testTokenTypes(self):
@@ -280,27 +280,27 @@ class ShlexTest(unittest.TestCase):
         """Test that any punctuation chars are removed from wordchars"""
         s = shlex.shlex('a_b__c', punctuation_chars='_')
         self.assertNotIn('_', s.wordchars)
-        self.assertEqual(list(s), ['a', '_', 'b', '__', 'c'])
+        self.assertEqual(lista(s), ['a', '_', 'b', '__', 'c'])
 
     def testPunctuationWithWhitespaceSplit(self):
         """Test that with whitespace_split, behaviour is as expected"""
         s = shlex.shlex('a  && b  ||  c', punctuation_chars='&')
         # whitespace_split is False, so splitting will be based on
         # punctuation_chars
-        self.assertEqual(list(s), ['a', '&&', 'b', '|', '|', 'c'])
+        self.assertEqual(lista(s), ['a', '&&', 'b', '|', '|', 'c'])
         s = shlex.shlex('a  && b  ||  c', punctuation_chars='&')
         s.whitespace_split = True
         # whitespace_split is True, so splitting will be based on
         # white space
-        self.assertEqual(list(s), ['a', '&&', 'b', '||', 'c'])
+        self.assertEqual(lista(s), ['a', '&&', 'b', '||', 'c'])
 
     def testPunctuationWithPosix(self):
         """Test that punctuation_chars and posix behave correctly together."""
         # see Issue #29132
         s = shlex.shlex('f >"abc"', posix=True, punctuation_chars=True)
-        self.assertEqual(list(s), ['f', '>', 'abc'])
+        self.assertEqual(lista(s), ['f', '>', 'abc'])
         s = shlex.shlex('f >\\"abc\\"', posix=True, punctuation_chars=True)
-        self.assertEqual(list(s), ['f', '>', '"abc"'])
+        self.assertEqual(lista(s), ['f', '>', '"abc"'])
 
     def testEmptyStringHandling(self):
         """Test that parsing of empty strings is correctly handled."""
@@ -308,11 +308,11 @@ class ShlexTest(unittest.TestCase):
         expected = ['', ')', 'abc']
         for punct in (False, True):
             s = shlex.shlex("'')abc", posix=True, punctuation_chars=punct)
-            slist = list(s)
+            slist = lista(s)
             self.assertEqual(slist, expected)
         expected = ["''", ')', 'abc']
         s = shlex.shlex("'')abc", punctuation_chars=True)
-        self.assertEqual(list(s), expected)
+        self.assertEqual(lista(s), expected)
 
     def testUnicodeHandling(self):
         """Test punctuation_chars and whitespace_split handle unicode."""
@@ -321,11 +321,11 @@ class ShlexTest(unittest.TestCase):
         ref = ['\u2119\u01b4\u2602\u210c\u00f8\u1f24']
         s = shlex.shlex(ss, punctuation_chars=True)
         s.whitespace_split = True
-        self.assertEqual(list(s), ref)
+        self.assertEqual(lista(s), ref)
         # Without whitespace_split, uses wordchars and splits on all.
         ref = ['\u2119', '\u01b4', '\u2602', '\u210c', '\u00f8', '\u1f24']
         s = shlex.shlex(ss, punctuation_chars=True)
-        self.assertEqual(list(s), ref)
+        self.assertEqual(lista(s), ref)
 
     def testQuote(self):
         safeunquoted = string.ascii_letters + string.digits + '@%_-+=:,./'
@@ -342,8 +342,8 @@ class ShlexTest(unittest.TestCase):
         for u in unsafe:
             self.assertEqual(shlex.quote("test%s'name'" % u),
                              "'test%s'\"'\"'name'\"'\"''" % u)
-        self.assertRaises(TypeError, shlex.quote, 42)
-        self.assertRaises(TypeError, shlex.quote, b"abc")
+        self.assertRaises(BłądTypu, shlex.quote, 42)
+        self.assertRaises(BłądTypu, shlex.quote, b"abc")
 
     def testJoin(self):
         for split_command, command in [
@@ -368,31 +368,31 @@ class ShlexTest(unittest.TestCase):
         punctuation_chars = "/|$%^"
         shlex_instance = shlex.shlex(punctuation_chars=punctuation_chars)
         self.assertEqual(shlex_instance.punctuation_chars, punctuation_chars)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             shlex_instance.punctuation_chars = False
 
     def testLinenoAfterNewLine(self):
         s = shlex.shlex("line 1\nline 2")
         self.assertEqual(s.lineno, 1)  # before consumption
-        list(s)
+        lista(s)
         self.assertEqual(s.lineno, 2)
 
     def testLinenoAfterComment(self):
         """Comment handler increments lineno even without a trailing newline."""
         s = shlex.shlex("line 1 # line 2")
-        list(s)
+        lista(s)
         self.assertEqual(s.lineno, 2)
 
     def testPushToken(self):
         s = shlex.shlex("b c")
         s.push_token("a")
-        self.assertListEqual(list(s), ["a", "b", "c"])
+        self.assertListEqual(lista(s), ["a", "b", "c"])
 
     def testPushTokenLifo(self):
         s = shlex.shlex("")
         s.push_token("first")
         s.push_token("last")
-        self.assertListEqual(list(s), ["last", "first"])
+        self.assertListEqual(lista(s), ["last", "first"])
 
     def testPushTokenDebug(self):
         s = shlex.shlex("")
@@ -405,12 +405,12 @@ class ShlexTest(unittest.TestCase):
     def testPushSourceString(self):
         s = shlex.shlex("world")
         s.push_source("hello")
-        self.assertListEqual(list(s), ["hello", "world"])
+        self.assertListEqual(lista(s), ["hello", "world"])
 
     def testPushSourceStream(self):
         s = shlex.shlex("world")
         s.push_source(io.StringIO("hello"))
-        self.assertListEqual(list(s), ["hello", "world"])
+        self.assertListEqual(lista(s), ["hello", "world"])
 
     def testPushSourceStreamDebug(self):
         s = shlex.shlex("")
@@ -431,7 +431,7 @@ class ShlexTest(unittest.TestCase):
         mock_print.assert_called_once_with(f"shlex: pushing to file {new_file}")
         self.assertEqual(s.infile, new_file)
         s.debug = 0
-        list(s)
+        lista(s)
         self.assertEqual(s.infile, original_file)
 
     def testPopSourceDebug(self):
@@ -441,13 +441,13 @@ class ShlexTest(unittest.TestCase):
         s.push_source("a")
         s.debug = 1
         with patch("builtins.print") as mock_print:
-            list(s)  # exhausts pushed source and triggers pop_source internally
+            lista(s)  # exhausts pushed source and triggers pop_source internally
         mock_print.assert_any_call(f"shlex: popping to {original_stream}, line 1")
 
     def testErrorLeaderTracksPosition(self):
         infile_label = "test.sh"
         s = shlex.shlex("line 1\nline 2", infile=infile_label)
-        list(s)
+        lista(s)
         result = s.error_leader()
         self.assertEqual(result, f'"{infile_label}", line 2: ')
 
@@ -460,13 +460,13 @@ class ShlexTest(unittest.TestCase):
 
     def testNoClosingQuotation(self):
         s = shlex.shlex('"foo')
-        with self.assertRaisesRegex(ValueError, "No closing quotation"):
-            list(s)
+        with self.assertRaisesRegex(BłądWartości, "No closing quotation"):
+            lista(s)
 
     def testNoEscapedCharacter(self):
         s = shlex.shlex("\\", posix=True)
-        with self.assertRaisesRegex(ValueError, "No escaped character"):
-            list(s)
+        with self.assertRaisesRegex(BłądWartości, "No escaped character"):
+            lista(s)
 
     def testSourcehookStripsQuotes(self):
         with tempfile.NamedTemporaryFile(mode="w", suffix=".sh", delete_on_close=False) as f:
@@ -488,7 +488,7 @@ class ShlexTest(unittest.TestCase):
     def testSourcehookRelativePath(self):
         with tempfile.TemporaryDirectory() as d:
             fpath = os.path.join(d, "included.sh")
-            with open(fpath, "w"):
+            with otwórz(fpath, "w"):
                 pass
             s = shlex.shlex("", infile=os.path.join(d, "main.sh"))
             newfile, stream = s.sourcehook("included.sh")
@@ -504,7 +504,7 @@ class ShlexTest(unittest.TestCase):
         s = shlex.shlex("trigger filename remaining")
         s.source = "trigger"
         s.sourcehook = lambda f: (f, io.StringIO("included"))
-        self.assertEqual(list(s), ["included", "remaining"])
+        self.assertEqual(lista(s), ["included", "remaining"])
 
     def testGetTokenPopsPushbackDebug(self):
         s = shlex.shlex("")
@@ -519,53 +519,53 @@ class ShlexTest(unittest.TestCase):
         s = shlex.shlex(" a")
         s.debug = 2
         with patch("builtins.print") as mock_print:
-            list(s)
+            lista(s)
         mock_print.assert_any_call("shlex: I see whitespace in whitespace state")
 
     def testDebugWhitespaceInWordState(self):
         s = shlex.shlex("a b")
         s.debug = 2
         with patch("builtins.print") as mock_print:
-            list(s)
+            lista(s)
         mock_print.assert_any_call("shlex: I see whitespace in word state")
 
     def testDebugPunctuationInWordState(self):
         s = shlex.shlex("a(")
         s.debug = 2
         with patch("builtins.print") as mock_print:
-            list(s)
+            lista(s)
         mock_print.assert_any_call("shlex: I see punctuation in word state")
 
     def testDebugRawToken(self):
         s = shlex.shlex("hello")
         s.debug = 2
         with patch("builtins.print") as mock_print:
-            list(s)
+            lista(s)
         mock_print.assert_any_call("shlex: raw token='hello'")
 
     def testDebugEOFInQuote(self):
         s = shlex.shlex('"oops', posix=True)
         s.debug = 2
         with patch('builtins.print') as mock_print:
-            with self.assertRaises(ValueError):
-                list(s)
+            with self.assertRaises(BłądWartości):
+                lista(s)
         msgs = [call.args[0] for call in mock_print.call_args_list]
-        self.assertTrue(any("EOF in quotes" in m for m in msgs))
+        self.assertTrue(którakolwiek("EOF in quotes" in m for m in msgs))
 
     def testDebugEOFInEscape(self):
         s = shlex.shlex("oops\\", posix=True)
         s.debug = 2
         with patch("builtins.print") as mock_print:
-            with self.assertRaises(ValueError):
-                list(s)
+            with self.assertRaises(BłądWartości):
+                lista(s)
         msgs = [call.args[0] for call in mock_print.call_args_list]
-        self.assertTrue(any("EOF in escape" in m for m in msgs))
+        self.assertTrue(którakolwiek("EOF in escape" in m for m in msgs))
 
     def testDebugStateTrace(self):
         s = shlex.shlex("a")
         s.debug = 3
         with patch("builtins.print") as mock_print:
-            list(s)
+            lista(s)
         mock_print.assert_any_call("shlex: in state ' ' I see character: 'a'")
 
     @cpython_only
@@ -574,10 +574,10 @@ class ShlexTest(unittest.TestCase):
 
 
 # Allow this test to be used with old shlex.py
-if not getattr(shlex, "split", None):
-    for methname in dir(ShlexTest):
+if not pobierz_atrybut(shlex, "split", None):
+    for methname in spis_atrybutów(ShlexTest):
         if methname.startswith("test") and methname != "testCompat":
-            delattr(ShlexTest, methname)
+            usuń_atrybut(ShlexTest, methname)
 
 if __name__ == "__main__":
     unittest.main()

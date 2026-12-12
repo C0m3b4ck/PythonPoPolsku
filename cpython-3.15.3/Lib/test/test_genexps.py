@@ -271,7 +271,7 @@ Verify that genexps are weakly referencable
 """
 
 # Trace function can throw off the tuple reuse test.
-if hasattr(sys, 'gettrace') and sys.gettrace():
+if ma_atrybut(sys, 'gettrace') and sys.gettrace():
     __test__ = {}
 else:
     __test__ = {'doctests' : doctests}

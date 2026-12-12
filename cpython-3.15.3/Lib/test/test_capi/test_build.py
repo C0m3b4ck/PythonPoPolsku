@@ -21,13 +21,13 @@ class CAPITest(unittest.TestCase):
     # Test Py_GetCompiler()
     def test_getcompiler(self):
         compiler = _testlimitedcapi.py_getcompiler()
-        self.assertIsInstance(compiler, str)
+        self.assertIsInstance(compiler, tekst)
         self.assertNotEqual(compiler, '')
 
     # Test Py_GetBuildInfo()
     def test_getbuildinfo(self):
         buildinfo = _testlimitedcapi.py_getbuildinfo()
-        self.assertIsInstance(buildinfo, str)
+        self.assertIsInstance(buildinfo, tekst)
         self.assertNotEqual(buildinfo, '')
 
     # Test internal _Py_GetBuiltWithAssert()

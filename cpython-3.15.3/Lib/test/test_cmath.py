@@ -9,11 +9,11 @@ import platform
 import sys
 
 
-INF = float('inf')
-NAN = float('nan')
+INF = liczba_zmiennoprzecinkowa('inf')
+NAN = liczba_zmiennoprzecinkowa('nan')
 
-complex_zeros = [complex(x, y) for x in [0.0, -0.0] for y in [0.0, -0.0]]
-complex_infinities = [complex(x, y) for x, y in [
+complex_zeros = [liczba_zespolona(x, y) for x in [0.0, -0.0] for y in [0.0, -0.0]]
+complex_infinities = [liczba_zespolona(x, y) for x, y in [
         (INF, 0.0),  # 1st quadrant
         (INF, 2.3),
         (INF, INF),
@@ -35,7 +35,7 @@ complex_infinities = [complex(x, y) for x, y in [
         (INF, -2.3),
         (INF, -0.0)
         ]]
-complex_nans = [complex(x, y) for x, y in [
+complex_nans = [liczba_zespolona(x, y) for x, y in [
         (NAN, -INF),
         (NAN, -2.3),
         (NAN, -0.0),
@@ -52,7 +52,7 @@ complex_nans = [complex(x, y) for x, y in [
 
 class CMathTests(ComplexesAreIdenticalMixin, unittest.TestCase):
     # list of all functions in cmath
-    test_functions = [getattr(cmath, fname) for fname in [
+    test_functions = [pobierz_atrybut(cmath, fname) for fname in [
             'acos', 'acosh', 'asin', 'asinh', 'atan', 'atanh',
             'cos', 'cosh', 'exp', 'log', 'log10', 'sin', 'sinh',
             'sqrt', 'tan', 'tanh']]
@@ -61,7 +61,7 @@ class CMathTests(ComplexesAreIdenticalMixin, unittest.TestCase):
     test_functions.append(lambda x : cmath.log(14.-27j, x))
 
     def setUp(self):
-        self.test_values = open(test_file, encoding="utf-8")
+        self.test_values = otwórz(test_file, encoding="utf-8")
 
     def tearDown(self):
         self.test_values.close()
@@ -103,15 +103,15 @@ class CMathTests(ComplexesAreIdenticalMixin, unittest.TestCase):
         # max representable float, and then b could legitimately be
         # infinite.  In practice these examples are rare.
         try:
-            absolute_error = abs(b-a)
-        except OverflowError:
+            absolute_error = bezwzględna(b-a)
+        except BłądPrzepełnienia:
             pass
         else:
             # test passes if either the absolute error or the relative
             # error is sufficiently small.  The defaults amount to an
             # error of between 9 ulps and 19 ulps on an IEEE-754 compliant
             # machine.
-            if absolute_error <= max(abs_err, rel_err * abs(a)):
+            if absolute_error <= maksimum(abs_err, rel_err * bezwzględna(a)):
                 return
         self.fail(msg or
                   '{!r} and {!r} are not sufficiently close'.format(a, b))
@@ -141,10 +141,10 @@ class CMathTests(ComplexesAreIdenticalMixin, unittest.TestCase):
         self.assertEqual(math.copysign(1., cmath.nanj.imag), 1.)
 
         # Check consistency with reprs.
-        self.assertEqual(repr(cmath.inf), "inf")
-        self.assertEqual(repr(cmath.infj), "infj")
-        self.assertEqual(repr(cmath.nan), "nan")
-        self.assertEqual(repr(cmath.nanj), "nanj")
+        self.assertEqual(reprezentacja(cmath.inf), "inf")
+        self.assertEqual(reprezentacja(cmath.infj), "infj")
+        self.assertEqual(reprezentacja(cmath.nan), "nan")
+        self.assertEqual(reprezentacja(cmath.nanj), "nanj")
 
     def test_user_object(self):
         # Test automatic calling of __complex__ and __float__ by cmath
@@ -159,7 +159,7 @@ class CMathTests(ComplexesAreIdenticalMixin, unittest.TestCase):
         # a variety of non-complex numbers, used to check that
         # non-complex return values from __complex__ give an error
         non_complexes = ["not complex", 1, 5, 2., None,
-                         object(), NotImplemented]
+                         obiekt(), Niezaimplementowane]
 
         # Now we introduce a variety of classes whose instances might
         # end up being passed to the cmath functions
@@ -172,14 +172,14 @@ class CMathTests(ComplexesAreIdenticalMixin, unittest.TestCase):
                 return self.value
 
         # classes for which __complex__ raises an exception
-        class SomeException(Exception):
+        class SomeException(Wyjątek):
             pass
         class MyComplexException:
             def __complex__(self):
                 raise SomeException
 
         # some classes not providing __float__ or __complex__
-        class NeitherComplexNorFloat(object):
+        class NeitherComplexNorFloat(obiekt):
             pass
         class Index:
             def __int__(self): return 2
@@ -204,15 +204,15 @@ class CMathTests(ComplexesAreIdenticalMixin, unittest.TestCase):
             # other combinations of __float__ and __complex__
             self.assertEqual(f(FloatAndComplex()), f(cx_arg))
             self.assertEqual(f(JustFloat()), f(flt_arg))
-            self.assertEqual(f(Index()), f(int(Index())))
+            self.assertEqual(f(Index()), f(liczba_całkowita(Index())))
             # TypeError should be raised for classes not providing
             # either __complex__ or __float__, even if they provide
             # __int__ or __index__:
-            self.assertRaises(TypeError, f, NeitherComplexNorFloat())
-            self.assertRaises(TypeError, f, MyInt())
+            self.assertRaises(BłądTypu, f, NeitherComplexNorFloat())
+            self.assertRaises(BłądTypu, f, MyInt())
             # non-complex return value from __complex__ -> TypeError
             for bad_complex in non_complexes:
-                self.assertRaises(TypeError, f, MyComplex(bad_complex))
+                self.assertRaises(BłądTypu, f, MyComplex(bad_complex))
             # exceptions in __complex__ should be propagated correctly
             self.assertRaises(SomeException, f, MyComplexException())
 
@@ -226,7 +226,7 @@ class CMathTests(ComplexesAreIdenticalMixin, unittest.TestCase):
         # but strings should give a TypeError
         for f in self.test_functions:
             for arg in ["a", "long_string", "0", "1j", ""]:
-                self.assertRaises(TypeError, f, arg)
+                self.assertRaises(BłądTypu, f, arg)
 
     def test_cmath_matches_math(self):
         # check that corresponding cmath and math functions are equal
@@ -262,8 +262,8 @@ class CMathTests(ComplexesAreIdenticalMixin, unittest.TestCase):
             'tanh' : real_line}
 
         for fn, values in test_functions.items():
-            float_fn = getattr(math, fn)
-            complex_fn = getattr(cmath, fn)
+            float_fn = pobierz_atrybut(math, fn)
+            complex_fn = pobierz_atrybut(cmath, fn)
             for v in values:
                 z = complex_fn(v)
                 self.rAssertAlmostEqual(float_fn(v), z.real)
@@ -286,8 +286,8 @@ class CMathTests(ComplexesAreIdenticalMixin, unittest.TestCase):
         if sys.platform == 'darwin':
             version_txt = platform.mac_ver()[0]
             try:
-                osx_version = tuple(map(int, version_txt.split('.')))
-            except ValueError:
+                osx_version = krotka(przekształć(liczba_całkowita, version_txt.split('.')))
+            except BłądWartości:
                 pass
 
         def rect_complex(z):
@@ -298,11 +298,11 @@ class CMathTests(ComplexesAreIdenticalMixin, unittest.TestCase):
         def polar_complex(z):
             """Wrapped version of polar that returns a complex number instead of
             two floats."""
-            return complex(*polar(z))
+            return liczba_zespolona(*polar(z))
 
         for id, fn, ar, ai, er, ei, flags in parse_testfile(test_file):
-            arg = complex(ar, ai)
-            expected = complex(er, ei)
+            arg = liczba_zespolona(ar, ai)
+            expected = liczba_zespolona(er, ei)
 
             # Skip certain tests on OS X 10.4.
             if osx_version is not None and osx_version < (10, 5):
@@ -314,11 +314,11 @@ class CMathTests(ComplexesAreIdenticalMixin, unittest.TestCase):
             elif fn == 'polar':
                 function = polar_complex
             else:
-                function = getattr(cmath, fn)
+                function = pobierz_atrybut(cmath, fn)
             if 'divide-by-zero' in flags or 'invalid' in flags:
                 try:
                     actual = function(arg)
-                except ValueError:
+                except BłądWartości:
                     continue
                 else:
                     self.fail('ValueError not raised in test '
@@ -327,7 +327,7 @@ class CMathTests(ComplexesAreIdenticalMixin, unittest.TestCase):
             if 'overflow' in flags:
                 try:
                     actual = function(arg)
-                except OverflowError:
+                except BłądPrzepełnienia:
                     continue
                 else:
                     self.fail('OverflowError not raised in test '
@@ -336,11 +336,11 @@ class CMathTests(ComplexesAreIdenticalMixin, unittest.TestCase):
             actual = function(arg)
 
             if 'ignore-real-sign' in flags:
-                actual = complex(abs(actual.real), actual.imag)
-                expected = complex(abs(expected.real), expected.imag)
+                actual = liczba_zespolona(bezwzględna(actual.real), actual.imag)
+                expected = liczba_zespolona(bezwzględna(expected.real), expected.imag)
             if 'ignore-imag-sign' in flags:
-                actual = complex(actual.real, abs(actual.imag))
-                expected = complex(expected.real, abs(expected.imag))
+                actual = liczba_zespolona(actual.real, bezwzględna(actual.imag))
+                expected = liczba_zespolona(expected.real, bezwzględna(expected.imag))
 
             # for the real part of the log function, we allow an
             # absolute error of up to 2e-15.
@@ -366,30 +366,30 @@ class CMathTests(ComplexesAreIdenticalMixin, unittest.TestCase):
     def check_polar(self, func):
         def check(arg, expected):
             got = func(arg)
-            for e, g in zip(expected, got):
+            for e, g in spakuj(expected, got):
                 self.rAssertAlmostEqual(e, g)
         check(0, (0., 0.))
         check(1, (1., 0.))
         check(-1, (1., pi))
         check(1j, (1., pi / 2))
         check(-3j, (3., -pi / 2))
-        inf = float('inf')
-        check(complex(inf, 0), (inf, 0.))
-        check(complex(-inf, 0), (inf, pi))
-        check(complex(3, inf), (inf, pi / 2))
-        check(complex(5, -inf), (inf, -pi / 2))
-        check(complex(inf, inf), (inf, pi / 4))
-        check(complex(inf, -inf), (inf, -pi / 4))
-        check(complex(-inf, inf), (inf, 3 * pi / 4))
-        check(complex(-inf, -inf), (inf, -3 * pi / 4))
-        nan = float('nan')
-        check(complex(nan, 0), (nan, nan))
-        check(complex(0, nan), (nan, nan))
-        check(complex(nan, nan), (nan, nan))
-        check(complex(inf, nan), (inf, nan))
-        check(complex(-inf, nan), (inf, nan))
-        check(complex(nan, inf), (inf, nan))
-        check(complex(nan, -inf), (inf, nan))
+        inf = liczba_zmiennoprzecinkowa('inf')
+        check(liczba_zespolona(inf, 0), (inf, 0.))
+        check(liczba_zespolona(-inf, 0), (inf, pi))
+        check(liczba_zespolona(3, inf), (inf, pi / 2))
+        check(liczba_zespolona(5, -inf), (inf, -pi / 2))
+        check(liczba_zespolona(inf, inf), (inf, pi / 4))
+        check(liczba_zespolona(inf, -inf), (inf, -pi / 4))
+        check(liczba_zespolona(-inf, inf), (inf, 3 * pi / 4))
+        check(liczba_zespolona(-inf, -inf), (inf, -3 * pi / 4))
+        nan = liczba_zmiennoprzecinkowa('nan')
+        check(liczba_zespolona(nan, 0), (nan, nan))
+        check(liczba_zespolona(0, nan), (nan, nan))
+        check(liczba_zespolona(nan, nan), (nan, nan))
+        check(liczba_zespolona(inf, nan), (inf, nan))
+        check(liczba_zespolona(-inf, nan), (inf, nan))
+        check(liczba_zespolona(nan, inf), (inf, nan))
+        check(liczba_zespolona(nan, -inf), (inf, nan))
 
     def test_polar(self):
         self.check_polar(polar)
@@ -418,32 +418,32 @@ class CMathTests(ComplexesAreIdenticalMixin, unittest.TestCase):
         self.assertAlmostEqual(phase(-1j), -pi/2)
 
         # zeros
-        self.assertEqual(phase(complex(0.0, 0.0)), 0.0)
-        self.assertEqual(phase(complex(0.0, -0.0)), -0.0)
-        self.assertEqual(phase(complex(-0.0, 0.0)), pi)
-        self.assertEqual(phase(complex(-0.0, -0.0)), -pi)
+        self.assertEqual(phase(liczba_zespolona(0.0, 0.0)), 0.0)
+        self.assertEqual(phase(liczba_zespolona(0.0, -0.0)), -0.0)
+        self.assertEqual(phase(liczba_zespolona(-0.0, 0.0)), pi)
+        self.assertEqual(phase(liczba_zespolona(-0.0, -0.0)), -pi)
 
         # infinities
-        self.assertAlmostEqual(phase(complex(-INF, -0.0)), -pi)
-        self.assertAlmostEqual(phase(complex(-INF, -2.3)), -pi)
-        self.assertAlmostEqual(phase(complex(-INF, -INF)), -0.75*pi)
-        self.assertAlmostEqual(phase(complex(-2.3, -INF)), -pi/2)
-        self.assertAlmostEqual(phase(complex(-0.0, -INF)), -pi/2)
-        self.assertAlmostEqual(phase(complex(0.0, -INF)), -pi/2)
-        self.assertAlmostEqual(phase(complex(2.3, -INF)), -pi/2)
-        self.assertAlmostEqual(phase(complex(INF, -INF)), -pi/4)
-        self.assertEqual(phase(complex(INF, -2.3)), -0.0)
-        self.assertEqual(phase(complex(INF, -0.0)), -0.0)
-        self.assertEqual(phase(complex(INF, 0.0)), 0.0)
-        self.assertEqual(phase(complex(INF, 2.3)), 0.0)
-        self.assertAlmostEqual(phase(complex(INF, INF)), pi/4)
-        self.assertAlmostEqual(phase(complex(2.3, INF)), pi/2)
-        self.assertAlmostEqual(phase(complex(0.0, INF)), pi/2)
-        self.assertAlmostEqual(phase(complex(-0.0, INF)), pi/2)
-        self.assertAlmostEqual(phase(complex(-2.3, INF)), pi/2)
-        self.assertAlmostEqual(phase(complex(-INF, INF)), 0.75*pi)
-        self.assertAlmostEqual(phase(complex(-INF, 2.3)), pi)
-        self.assertAlmostEqual(phase(complex(-INF, 0.0)), pi)
+        self.assertAlmostEqual(phase(liczba_zespolona(-INF, -0.0)), -pi)
+        self.assertAlmostEqual(phase(liczba_zespolona(-INF, -2.3)), -pi)
+        self.assertAlmostEqual(phase(liczba_zespolona(-INF, -INF)), -0.75*pi)
+        self.assertAlmostEqual(phase(liczba_zespolona(-2.3, -INF)), -pi/2)
+        self.assertAlmostEqual(phase(liczba_zespolona(-0.0, -INF)), -pi/2)
+        self.assertAlmostEqual(phase(liczba_zespolona(0.0, -INF)), -pi/2)
+        self.assertAlmostEqual(phase(liczba_zespolona(2.3, -INF)), -pi/2)
+        self.assertAlmostEqual(phase(liczba_zespolona(INF, -INF)), -pi/4)
+        self.assertEqual(phase(liczba_zespolona(INF, -2.3)), -0.0)
+        self.assertEqual(phase(liczba_zespolona(INF, -0.0)), -0.0)
+        self.assertEqual(phase(liczba_zespolona(INF, 0.0)), 0.0)
+        self.assertEqual(phase(liczba_zespolona(INF, 2.3)), 0.0)
+        self.assertAlmostEqual(phase(liczba_zespolona(INF, INF)), pi/4)
+        self.assertAlmostEqual(phase(liczba_zespolona(2.3, INF)), pi/2)
+        self.assertAlmostEqual(phase(liczba_zespolona(0.0, INF)), pi/2)
+        self.assertAlmostEqual(phase(liczba_zespolona(-0.0, INF)), pi/2)
+        self.assertAlmostEqual(phase(liczba_zespolona(-2.3, INF)), pi/2)
+        self.assertAlmostEqual(phase(liczba_zespolona(-INF, INF)), 0.75*pi)
+        self.assertAlmostEqual(phase(liczba_zespolona(-INF, 2.3)), pi)
+        self.assertAlmostEqual(phase(liczba_zespolona(-INF, 0.0)), pi)
 
         # real or imaginary part NaN
         for z in complex_nans:
@@ -452,36 +452,36 @@ class CMathTests(ComplexesAreIdenticalMixin, unittest.TestCase):
     def test_abs(self):
         # zeros
         for z in complex_zeros:
-            self.assertEqual(abs(z), 0.0)
+            self.assertEqual(bezwzględna(z), 0.0)
 
         # infinities
         for z in complex_infinities:
-            self.assertEqual(abs(z), INF)
+            self.assertEqual(bezwzględna(z), INF)
 
         # real or imaginary part NaN
-        self.assertEqual(abs(complex(NAN, -INF)), INF)
-        self.assertTrue(math.isnan(abs(complex(NAN, -2.3))))
-        self.assertTrue(math.isnan(abs(complex(NAN, -0.0))))
-        self.assertTrue(math.isnan(abs(complex(NAN, 0.0))))
-        self.assertTrue(math.isnan(abs(complex(NAN, 2.3))))
-        self.assertEqual(abs(complex(NAN, INF)), INF)
-        self.assertEqual(abs(complex(-INF, NAN)), INF)
-        self.assertTrue(math.isnan(abs(complex(-2.3, NAN))))
-        self.assertTrue(math.isnan(abs(complex(-0.0, NAN))))
-        self.assertTrue(math.isnan(abs(complex(0.0, NAN))))
-        self.assertTrue(math.isnan(abs(complex(2.3, NAN))))
-        self.assertEqual(abs(complex(INF, NAN)), INF)
-        self.assertTrue(math.isnan(abs(complex(NAN, NAN))))
+        self.assertEqual(bezwzględna(liczba_zespolona(NAN, -INF)), INF)
+        self.assertTrue(math.isnan(bezwzględna(liczba_zespolona(NAN, -2.3))))
+        self.assertTrue(math.isnan(bezwzględna(liczba_zespolona(NAN, -0.0))))
+        self.assertTrue(math.isnan(bezwzględna(liczba_zespolona(NAN, 0.0))))
+        self.assertTrue(math.isnan(bezwzględna(liczba_zespolona(NAN, 2.3))))
+        self.assertEqual(bezwzględna(liczba_zespolona(NAN, INF)), INF)
+        self.assertEqual(bezwzględna(liczba_zespolona(-INF, NAN)), INF)
+        self.assertTrue(math.isnan(bezwzględna(liczba_zespolona(-2.3, NAN))))
+        self.assertTrue(math.isnan(bezwzględna(liczba_zespolona(-0.0, NAN))))
+        self.assertTrue(math.isnan(bezwzględna(liczba_zespolona(0.0, NAN))))
+        self.assertTrue(math.isnan(bezwzględna(liczba_zespolona(2.3, NAN))))
+        self.assertEqual(bezwzględna(liczba_zespolona(INF, NAN)), INF)
+        self.assertTrue(math.isnan(bezwzględna(liczba_zespolona(NAN, NAN))))
 
 
     @requires_IEEE_754
     def test_abs_overflows(self):
         # result overflows
-        self.assertRaises(OverflowError, abs, complex(1.4e308, 1.4e308))
+        self.assertRaises(BłądPrzepełnienia, bezwzględna, liczba_zespolona(1.4e308, 1.4e308))
 
     def assertCEqual(self, a, b):
         eps = 1E-7
-        if abs(a.real - b[0]) > eps or abs(a.imag - b[1]) > eps:
+        if bezwzględna(a.real - b[0]) > eps or bezwzględna(a.imag - b[1]) > eps:
             self.fail((a ,b))
 
     def test_rect(self):
@@ -492,11 +492,11 @@ class CMathTests(ComplexesAreIdenticalMixin, unittest.TestCase):
         self.assertCEqual(rect(1, -pi/2), (0, -1.))
 
     def test_isfinite(self):
-        real_vals = [float('-inf'), -2.3, -0.0,
-                     0.0, 2.3, float('inf'), float('nan')]
+        real_vals = [liczba_zmiennoprzecinkowa('-inf'), -2.3, -0.0,
+                     0.0, 2.3, liczba_zmiennoprzecinkowa('inf'), liczba_zmiennoprzecinkowa('nan')]
         for x in real_vals:
             for y in real_vals:
-                z = complex(x, y)
+                z = liczba_zespolona(x, y)
                 self.assertEqual(cmath.isfinite(z),
                                   math.isfinite(x) and math.isfinite(y))
 
@@ -505,11 +505,11 @@ class CMathTests(ComplexesAreIdenticalMixin, unittest.TestCase):
         self.assertFalse(cmath.isnan(1j))
         self.assertFalse(cmath.isnan(INF))
         self.assertTrue(cmath.isnan(NAN))
-        self.assertTrue(cmath.isnan(complex(NAN, 0)))
-        self.assertTrue(cmath.isnan(complex(0, NAN)))
-        self.assertTrue(cmath.isnan(complex(NAN, NAN)))
-        self.assertTrue(cmath.isnan(complex(NAN, INF)))
-        self.assertTrue(cmath.isnan(complex(INF, NAN)))
+        self.assertTrue(cmath.isnan(liczba_zespolona(NAN, 0)))
+        self.assertTrue(cmath.isnan(liczba_zespolona(0, NAN)))
+        self.assertTrue(cmath.isnan(liczba_zespolona(NAN, NAN)))
+        self.assertTrue(cmath.isnan(liczba_zespolona(NAN, INF)))
+        self.assertTrue(cmath.isnan(liczba_zespolona(INF, NAN)))
 
     def test_isinf(self):
         self.assertFalse(cmath.isinf(1))
@@ -517,11 +517,11 @@ class CMathTests(ComplexesAreIdenticalMixin, unittest.TestCase):
         self.assertFalse(cmath.isinf(NAN))
         self.assertTrue(cmath.isinf(INF))
         self.assertTrue(cmath.isinf(-INF))
-        self.assertTrue(cmath.isinf(complex(INF, 0)))
-        self.assertTrue(cmath.isinf(complex(0, INF)))
-        self.assertTrue(cmath.isinf(complex(INF, INF)))
-        self.assertTrue(cmath.isinf(complex(NAN, INF)))
-        self.assertTrue(cmath.isinf(complex(INF, NAN)))
+        self.assertTrue(cmath.isinf(liczba_zespolona(INF, 0)))
+        self.assertTrue(cmath.isinf(liczba_zespolona(0, INF)))
+        self.assertTrue(cmath.isinf(liczba_zespolona(INF, INF)))
+        self.assertTrue(cmath.isinf(liczba_zespolona(NAN, INF)))
+        self.assertTrue(cmath.isinf(liczba_zespolona(INF, NAN)))
 
     @requires_IEEE_754
     def testTanhSign(self):
@@ -547,13 +547,13 @@ class IsCloseTests(test_math.IsCloseTests):
     isclose = cmath.isclose
 
     def test_reject_complex_tolerances(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.isclose(1j, 1j, rel_tol=1j)
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.isclose(1j, 1j, abs_tol=1j)
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.isclose(1j, 1j, rel_tol=1j, abs_tol=1j)
 
     def test_complex_values(self):

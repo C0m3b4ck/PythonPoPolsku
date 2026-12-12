@@ -17,9 +17,9 @@ class PyCSimpleTypeAsMetaclassTest(unittest.TestCase):
         # Such an implementation is used in `IUnknown` of the `comtypes`
         # project. See gh-124520.
 
-        class ct_meta(type):
+        class ct_meta(rodzaj):
             def __new__(cls, name, bases, namespace):
-                self = super().__new__(cls, name, bases, namespace)
+                self = nadklasa().__new__(cls, name, bases, namespace)
 
                 # Avoid recursion: don't set up a pointer to
                 # a pointer (to a pointer...)
@@ -27,10 +27,10 @@ class PyCSimpleTypeAsMetaclassTest(unittest.TestCase):
                     # When creating PtrBase itself, the name
                     # is not yet available
                     return self
-                if issubclass(self, PtrBase):
+                if jest_podklasą(self, PtrBase):
                     return self
 
-                if bases == (object,):
+                if bases == (obiekt,):
                     ptr_bases = (self, PtrBase)
                 else:
                     ptr_bases = (self, POINTER(bases[0]))
@@ -46,7 +46,7 @@ class PyCSimpleTypeAsMetaclassTest(unittest.TestCase):
 
         ptr_base_pointer = POINTER(PtrBase)
 
-        class CtBase(object, metaclass=ct_meta):
+        class CtBase(obiekt, metaclass=ct_meta):
             pass
 
         ct_base_pointer = POINTER(CtBase)
@@ -78,10 +78,10 @@ class PyCSimpleTypeAsMetaclassTest(unittest.TestCase):
         # A simpler variant of the above, used in `CoClass` of the `comtypes`
         # project.
 
-        class ct_meta(type):
+        class ct_meta(rodzaj):
             def __new__(cls, name, bases, namespace):
-                self = super().__new__(cls, name, bases, namespace)
-                if isinstance(self, p_meta):
+                self = nadklasa().__new__(cls, name, bases, namespace)
+                if jest_instancją(self, p_meta):
                     return self
                 p = p_meta(f"POINTER({self.__name__})", (self, c_void_p), {})
                 set_non_ctypes_pointer_type(self, p)
@@ -90,10 +90,10 @@ class PyCSimpleTypeAsMetaclassTest(unittest.TestCase):
         class p_meta(PyCSimpleType, ct_meta):
             pass
 
-        class Core(object):
+        class Core(obiekt):
             pass
 
-        with self.assertRaisesRegex(TypeError, "must have storage info"):
+        with self.assertRaisesRegex(BłądTypu, "must have storage info"):
             POINTER(Core)
 
         class CtBase(Core, metaclass=ct_meta):
@@ -115,17 +115,17 @@ class PyCSimpleTypeAsMetaclassTest(unittest.TestCase):
         self.assertIs(POINTER(CtBase), ct_base_pointer)
 
     def test_creating_pointer_in_dunder_init_1(self):
-        class ct_meta(type):
+        class ct_meta(rodzaj):
             def __init__(self, name, bases, namespace):
-                super().__init__(name, bases, namespace)
+                nadklasa().__init__(name, bases, namespace)
 
                 # Avoid recursion.
                 # (See test_creating_pointer_in_dunder_new_1)
                 if bases == (c_void_p,):
                     return
-                if issubclass(self, PtrBase):
+                if jest_podklasą(self, PtrBase):
                     return
-                if bases == (object,):
+                if bases == (obiekt,):
                     ptr_bases = (self, PtrBase)
                 else:
                     ptr_bases = (self, POINTER(bases[0]))
@@ -140,7 +140,7 @@ class PyCSimpleTypeAsMetaclassTest(unittest.TestCase):
 
         ptr_base_pointer = POINTER(PtrBase)
 
-        class CtBase(object, metaclass=ct_meta):
+        class CtBase(obiekt, metaclass=ct_meta):
             pass
 
         ct_base_pointer = POINTER(CtBase)
@@ -170,13 +170,13 @@ class PyCSimpleTypeAsMetaclassTest(unittest.TestCase):
         self.assertIs(POINTER(Sub2), sub2_pointer)
 
     def test_creating_pointer_in_dunder_init_2(self):
-        class ct_meta(type):
+        class ct_meta(rodzaj):
             def __init__(self, name, bases, namespace):
-                super().__init__(name, bases, namespace)
+                nadklasa().__init__(name, bases, namespace)
 
                 # Avoid recursion.
                 # (See test_creating_pointer_in_dunder_new_2)
-                if isinstance(self, p_meta):
+                if jest_instancją(self, p_meta):
                     return
                 p = p_meta(f"POINTER({self.__name__})", (self, c_void_p), {})
                 set_non_ctypes_pointer_type(self, p)
@@ -184,7 +184,7 @@ class PyCSimpleTypeAsMetaclassTest(unittest.TestCase):
         class p_meta(PyCSimpleType, ct_meta):
             pass
 
-        class Core(object):
+        class Core(obiekt):
             pass
 
         class CtBase(Core, metaclass=ct_meta):
@@ -209,15 +209,15 @@ class PyCSimpleTypeAsMetaclassTest(unittest.TestCase):
         """Verify the error message that lists all available type codes"""
         # (The string is generated at runtime, so this checks the underlying
         # set of types as well as correct construction of the string.)
-        with self.assertRaises(AttributeError) as cm:
+        with self.assertRaises(BłądAtrybutu) as cm:
             class F(metaclass=PyCSimpleType):
                 _type_ = "\0"
-        message = str(cm.exception)
-        expected_type_chars = list('cbBhHiIlLdfuzZqQPXOv?g')
+        message = tekst(cm.exception)
+        expected_type_chars = lista('cbBhHiIlLdfuzZqQPXOv?g')
         if not MS_WINDOWS:
             expected_type_chars.remove('X')
         self.assertIn("'" + ''.join(expected_type_chars) + "'", message)
-        if hasattr(ctypes, 'c_float_complex'):
+        if ma_atrybut(ctypes, 'c_float_complex'):
             self.assertIn("'Zf', 'Zd', 'Zg'", message)
 
     def test_creating_pointer_in_dunder_init_3(self):
@@ -227,17 +227,17 @@ class PyCSimpleTypeAsMetaclassTest(unittest.TestCase):
 
         class StructureMeta(PyCStructType):
             def __new__(cls, name, bases, dct, /, create_pointer_type=True):
-                assert len(bases) == 1, bases
-                return super().__new__(cls, name, bases, dct)
+                assert długość(bases) == 1, bases
+                return nadklasa().__new__(cls, name, bases, dct)
 
             def __init__(self, name, bases, dct, /, create_pointer_type=True):
 
-                super().__init__(name, bases, dct)
+                nadklasa().__init__(name, bases, dct)
                 if create_pointer_type:
                     p_bases = (POINTER(bases[0]),)
                     ns = {'_type_': self}
                     internal_pointer_type = PointerMeta(f"p{name}", p_bases, ns)
-                    assert isinstance(internal_pointer_type, PyCPointerType)
+                    assert jest_instancją(internal_pointer_type, PyCPointerType)
                     assert self.__pointer_type__ is internal_pointer_type
 
         class PointerMeta(PyCPointerType):
@@ -254,15 +254,15 @@ class PyCSimpleTypeAsMetaclassTest(unittest.TestCase):
                     )
                     dct['_type_'] = target
 
-                pointer_type = super().__new__(cls, name, bases, dct)
-                assert not hasattr(target, '__pointer_type__')
+                pointer_type = nadklasa().__new__(cls, name, bases, dct)
+                assert not ma_atrybut(target, '__pointer_type__')
 
                 return pointer_type
 
             def __init__(self, name, bases, dct, /, create_pointer_type=True):
                 target = dct.get('_type_', None)
-                assert not hasattr(target, '__pointer_type__')
-                super().__init__(name, bases, dct)
+                assert not ma_atrybut(target, '__pointer_type__')
+                nadklasa().__init__(name, bases, dct)
                 assert target.__pointer_type__ is self
 
 
@@ -278,7 +278,7 @@ class PyCSimpleTypeAsMetaclassTest(unittest.TestCase):
         class pIUnknown(pInterface):
             pass
 
-        self.assertTrue(issubclass(POINTER(IUnknown), pInterface))
+        self.assertTrue(jest_podklasą(POINTER(IUnknown), pInterface))
 
         self.assertIs(POINTER(Interface), pInterface)
         self.assertIsNot(POINTER(IUnknown), pIUnknown)
@@ -289,36 +289,36 @@ class PyCSimpleTypeAsMetaclassTest(unittest.TestCase):
         """
         class StructureMeta(PyCStructType):
             def __new__(cls, name, bases, dct, /, create_pointer_type=True):
-                assert len(bases) == 1, bases
+                assert długość(bases) == 1, bases
 
-                return super().__new__(cls, name, bases, dct)
+                return nadklasa().__new__(cls, name, bases, dct)
 
             def __init__(self, name, bases, dct, /, create_pointer_type=True):
 
-                super().__init__(name, bases, dct)
+                nadklasa().__init__(name, bases, dct)
                 if create_pointer_type:
                     p_bases = (POINTER(bases[0]),)
                     ns = {'_type_': self}
                     internal_pointer_type = PointerMeta(f"p{name}", p_bases, ns)
-                    assert isinstance(internal_pointer_type, PyCPointerType)
+                    assert jest_instancją(internal_pointer_type, PyCPointerType)
                     assert self.__pointer_type__ is internal_pointer_type
 
         class PointerMeta(PyCPointerType):
             def __new__(cls, name, bases, dct):
                 target = dct.get('_type_', None)
                 assert target is not None
-                pointer_type = getattr(target, '__pointer_type__', None)
+                pointer_type = pobierz_atrybut(target, '__pointer_type__', None)
 
                 if pointer_type is None:
-                    pointer_type = super().__new__(cls, name, bases, dct)
+                    pointer_type = nadklasa().__new__(cls, name, bases, dct)
 
                 return pointer_type
 
             def __init__(self, name, bases, dct, /, create_pointer_type=True):
                 target = dct.get('_type_', None)
-                if not hasattr(target, '__pointer_type__'):
+                if not ma_atrybut(target, '__pointer_type__'):
                     # target.__pointer_type__ was created by super().__new__
-                    super().__init__(name, bases, dct)
+                    nadklasa().__init__(name, bases, dct)
 
                 assert target.__pointer_type__ is self
 
@@ -335,7 +335,7 @@ class PyCSimpleTypeAsMetaclassTest(unittest.TestCase):
         class pIUnknown(pInterface):
             _type_ = IUnknown
 
-        self.assertTrue(issubclass(POINTER(IUnknown), pInterface))
+        self.assertTrue(jest_podklasą(POINTER(IUnknown), pInterface))
 
         self.assertIs(POINTER(Interface), pInterface)
         self.assertIs(POINTER(IUnknown), pIUnknown)
@@ -346,11 +346,11 @@ class PyCSimpleTypeAsMetaclassTest(unittest.TestCase):
         class PointerMeta(PyCPointerType):
             def __new__(cls, name, bases, namespace):
                 namespace["_type_"] = C
-                return super().__new__(cls, name, bases, namespace)
+                return nadklasa().__new__(cls, name, bases, namespace)
 
             def __init__(self, name, bases, namespace):
-                assert not hasattr(C, '__pointer_type__')
-                super().__init__(name, bases, namespace)
+                assert not ma_atrybut(C, '__pointer_type__')
+                nadklasa().__init__(name, bases, namespace)
                 assert C.__pointer_type__ is self
 
         class C(c_void_p):  # ctypes type
@@ -368,8 +368,8 @@ class PyCSimpleTypeAsMetaclassTest(unittest.TestCase):
         class PointerMeta(PyCPointerType):
             def __init__(self, name, bases, namespace):
                 self._type_ = namespace["_type_"] = C
-                assert not hasattr(C, '__pointer_type__')
-                super().__init__(name, bases, namespace)
+                assert not ma_atrybut(C, '__pointer_type__')
+                nadklasa().__init__(name, bases, namespace)
                 assert C.__pointer_type__ is self
 
         class C(c_void_p):  # ctypes type

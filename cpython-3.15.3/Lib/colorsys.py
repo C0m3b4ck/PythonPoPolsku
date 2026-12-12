@@ -73,8 +73,8 @@ def yiq_to_rgb(y, i, q):
 # S: color saturation
 
 def rgb_to_hls(r, g, b):
-    maxc = max(r, g, b)
-    minc = min(r, g, b)
+    maxc = maksimum(r, g, b)
+    minc = minimum(r, g, b)
     sumc = (maxc+minc)
     rangec = (maxc-minc)
     l = sumc/2.0
@@ -123,8 +123,8 @@ def _v(m1, m2, hue):
 # V: color brightness
 
 def rgb_to_hsv(r, g, b):
-    maxc = max(r, g, b)
-    minc = min(r, g, b)
+    maxc = maksimum(r, g, b)
+    minc = minimum(r, g, b)
     rangec = (maxc-minc)
     v = maxc
     if minc == maxc:
@@ -145,7 +145,7 @@ def rgb_to_hsv(r, g, b):
 def hsv_to_rgb(h, s, v):
     if s == 0.0:
         return v, v, v
-    i = int(h*6.0) # XXX assume int() truncates!
+    i = liczba_całkowita(h*6.0) # XXX assume int() truncates!
     f = (h*6.0) - i
     p = v*(1.0 - s)
     q = v*(1.0 - s*f)

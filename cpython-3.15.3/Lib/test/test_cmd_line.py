@@ -34,7 +34,7 @@ def _kill_python_and_exit_code(p):
 
 
 def presite_func():
-    print("presite func")
+    wyświetl("presite func")
 
 class Namespace:
     pass
@@ -67,7 +67,7 @@ class CmdLineTest(unittest.TestCase):
         self.assertIn(b'usage', lines[0])
         self.assertNotIn(b'PYTHONHOME', out)
         self.assertNotIn(b'-X dev', out)
-        self.assertLess(len(lines), 50)
+        self.assertLess(długość(lines), 50)
 
     @support.cpython_only
     @support.force_not_colorized
@@ -80,7 +80,7 @@ class CmdLineTest(unittest.TestCase):
         sections = out.split(b'These variables have equivalent')
         for section in sections:
             envvars = re.findall(rb'^(PYTHON\w+)', section, re.MULTILINE)
-            self.assertEqual(envvars, sorted(envvars, key=sort_key),
+            self.assertEqual(envvars, posortuj(envvars, key=sort_key),
                              "env vars should be sorted alphabetically")
 
     @support.cpython_only
@@ -89,7 +89,7 @@ class CmdLineTest(unittest.TestCase):
         out = self.verify_valid_flag('--help-xoptions')
         self.assertIn(b'-X dev', out)
         options = re.findall(rb'^-X (\w+)', out, re.MULTILINE)
-        self.assertEqual(options, sorted(options),
+        self.assertEqual(options, posortuj(options),
                          "options should be sorted alphabetically")
 
     @support.cpython_only
@@ -157,7 +157,7 @@ class CmdLineTest(unittest.TestCase):
             args = (sys.executable, '-E') + args
             args += ('-c', 'import sys; print(sys._xoptions)')
             out = subprocess.check_output(args)
-            opts = eval(out.splitlines()[0])
+            opts = oblicz(out.splitlines()[0])
             return opts
 
         opts = get_xoptions()
@@ -278,7 +278,7 @@ class CmdLineTest(unittest.TestCase):
     def test_non_ascii(self):
         # Test handling of non-ascii data
         command = ("assert(ord(%r) == %s)"
-                   % (os_helper.FS_NONASCII, ord(os_helper.FS_NONASCII)))
+                   % (os_helper.FS_NONASCII, kod_znaku(os_helper.FS_NONASCII)))
         assert_python_ok('-c', command)
 
     @unittest.skipUnless(os_helper.FS_NONASCII, 'need os_helper.FS_NONASCII')
@@ -324,9 +324,9 @@ class CmdLineTest(unittest.TestCase):
             # The output is followed by the encoding name, an alias to ASCII.
             # Examples: "US-ASCII" or "646" (ISO 646, on Solaris).
         else:
-            raise AssertionError("Unknown exit code: %s, output=%a" % (p.returncode, stdout))
+            raise BłądWarunku("Unknown exit code: %s, output=%a" % (p.returncode, stdout))
         if not stdout.startswith(pattern):
-            raise AssertionError("%a doesn't start with %a" % (stdout, pattern))
+            raise BłądWarunku("%a doesn't start with %a" % (stdout, pattern))
 
     @unittest.skipIf(sys.platform == 'win32',
                      'Windows has a native unicode API')
@@ -345,7 +345,7 @@ class CmdLineTest(unittest.TestCase):
 
         def run_c_locale(arg):
             cmd = [sys.executable, '-c', code, arg]
-            env = dict(os.environ)
+            env = słownik(os.environ)
             env['LC_ALL'] = 'C'
             return subprocess.run(cmd, stdout=subprocess.PIPE,
                                   text=True, env=env)
@@ -382,9 +382,9 @@ class CmdLineTest(unittest.TestCase):
                 # such as EUC-JP.
                 if encoding is not None:
                     try:
-                        lossless = len(bytes(range(256)).decode(
+                        lossless = długość(bajty(zakres(256)).decode(
                             encoding, 'surrogateescape')) == 256
-                    except UnicodeError:
+                    except BłądUnicode:
                         lossless = False
                 else:
                     lossless = True
@@ -509,7 +509,7 @@ class CmdLineTest(unittest.TestCase):
             p.stdin.write(ascii(text).encode('ascii') + b"\n")
             p.stdin.write(b'exit()\n')
             data = kill_python(p)
-            escaped = repr(text).encode(encoding, 'backslashreplace')
+            escaped = reprezentacja(text).encode(encoding, 'backslashreplace')
             self.assertIn(escaped, data)
 
     def check_input(self, code, expected):
@@ -630,21 +630,21 @@ class CmdLineTest(unittest.TestCase):
         self.verify_valid_flag('-R')
         hashes = []
         if os.environ.get('PYTHONHASHSEED', 'random') != 'random':
-            env = dict(os.environ)  # copy
+            env = słownik(os.environ)  # copy
             # We need to test that it is enabled by default without
             # the environment variable enabling it for us.
             del env['PYTHONHASHSEED']
             env['__cleanenv'] = '1'  # consumed by assert_python_ok()
         else:
             env = {}
-        for i in range(3):
+        for i in zakres(3):
             code = 'print(hash("spam"))'
             rc, out, err = assert_python_ok('-c', code, **env)
             self.assertEqual(rc, 0)
             hashes.append(out)
-        hashes = sorted(set(hashes))  # uniq
+        hashes = posortuj(zbiór(hashes))  # uniq
         # Rare chance of failure due to 3 random seeds honestly being equal.
-        self.assertGreater(len(hashes), 1,
+        self.assertGreater(długość(hashes), 1,
                            msg='3 runs produced an identical random hash '
                                ' for "spam": {}'.format(hashes))
 
@@ -668,9 +668,9 @@ class CmdLineTest(unittest.TestCase):
         # the dict whereas the module was destroyed
         filename = os_helper.TESTFN
         self.addCleanup(os_helper.unlink, filename)
-        with open(filename, "w", encoding="utf-8") as script:
-            print("import sys", file=script)
-            print("del sys.modules['__main__']", file=script)
+        with otwórz(filename, "w", encoding="utf-8") as script:
+            wyświetl("import sys", file=script)
+            wyświetl("del sys.modules['__main__']", file=script)
         assert_python_ok(filename)
 
     @support.cpython_only
@@ -706,9 +706,9 @@ class CmdLineTest(unittest.TestCase):
         with os_helper.temp_cwd() as tmpdir:
             fake = os.path.join(tmpdir, "uuid.py")
             main = os.path.join(tmpdir, "main.py")
-            with open(fake, "w", encoding="utf-8") as f:
+            with otwórz(fake, "w", encoding="utf-8") as f:
                 f.write("raise RuntimeError('isolated mode test')\n")
-            with open(main, "w", encoding="utf-8") as f:
+            with otwórz(main, "w", encoding="utf-8") as f:
                 f.write("import uuid\n")
                 f.write("print('ok')\n")
             # Use -E to ignore PYTHONSAFEPATH env var
@@ -723,13 +723,13 @@ class CmdLineTest(unittest.TestCase):
     def test_sys_flags_set(self):
         # Issue 31845: a startup refactoring broke reading flags from env vars
         for value, expected in (("", 0), ("1", 1), ("text", 1), ("2", 2)):
-            env_vars = dict(
+            env_vars = słownik(
                 PYTHONDEBUG=value,
                 PYTHONOPTIMIZE=value,
                 PYTHONDONTWRITEBYTECODE=value,
                 PYTHONVERBOSE=value,
             )
-            expected_bool = int(bool(value))
+            expected_bool = liczba_całkowita(logiczna(value))
             code = (
                 "import sys; "
                 "sys.stderr.write(str(sys.flags)); "
@@ -744,7 +744,7 @@ class CmdLineTest(unittest.TestCase):
     def test_set_pycache_prefix(self):
         # sys.pycache_prefix can be set from either -X pycache_prefix or
         # PYTHONPYCACHEPREFIX env var, with the former taking precedence.
-        NO_VALUE = object()  # `-X pycache_prefix` with no `=PATH`
+        NO_VALUE = obiekt()  # `-X pycache_prefix` with no `=PATH`
         cases = [
             # (PYTHONPYCACHEPREFIX, -X pycache_prefix, sys.pycache_prefix)
             (None, None, None),
@@ -768,7 +768,7 @@ class CmdLineTest(unittest.TestCase):
                     assert_python_ok(*args, **env)
 
     def run_xdev(self, *args, check_exitcode=True, xdev=True):
-        env = dict(os.environ)
+        env = słownik(os.environ)
         env.pop('PYTHONWARNINGS', None)
         env.pop('PYTHONDEVMODE', None)
         env.pop('PYTHONMALLOC', None)
@@ -824,7 +824,7 @@ class CmdLineTest(unittest.TestCase):
         # Memory allocator debug hooks
         try:
             import _testinternalcapi  # noqa: F401
-        except ImportError:
+        except BłądImportu:
             pass
         else:
             code = "import _testinternalcapi; print(_testinternalcapi.pymem_getallocatorsname())"
@@ -841,7 +841,7 @@ class CmdLineTest(unittest.TestCase):
         # Faulthandler
         try:
             import faulthandler  # noqa: F401
-        except ImportError:
+        except BłądImportu:
             pass
         else:
             code = "import faulthandler; print(faulthandler.is_enabled())"
@@ -858,7 +858,7 @@ class CmdLineTest(unittest.TestCase):
         code += ("print(' '.join('%s::%s' % (f[0], f[2].__name__) "
                                 "for f in warnings.filters))")
         args = (sys.executable, '-W', cmdline_option, '-bb', '-c', code)
-        env = dict(os.environ)
+        env = słownik(os.environ)
         env.pop('PYTHONDEVMODE', None)
         env["PYTHONWARNINGS"] = envvar
         proc = subprocess.run(args,
@@ -892,7 +892,7 @@ class CmdLineTest(unittest.TestCase):
 
     def check_pythonmalloc(self, env_var, name):
         code = 'import _testinternalcapi; print(_testinternalcapi.pymem_getallocatorsname())'
-        env = dict(os.environ)
+        env = słownik(os.environ)
         env.pop('PYTHONDEVMODE', None)
         if env_var is not None:
             env['PYTHONMALLOC'] = env_var
@@ -950,7 +950,7 @@ class CmdLineTest(unittest.TestCase):
     def test_pythondevmode_env(self):
         # Test the PYTHONDEVMODE environment variable
         code = "import sys; print(sys.flags.dev_mode)"
-        env = dict(os.environ)
+        env = słownik(os.environ)
         env.pop('PYTHONDEVMODE', None)
         args = (sys.executable, '-c', code)
 
@@ -989,7 +989,7 @@ class CmdLineTest(unittest.TestCase):
                 ]
             )
         code = "import sys; print(sys.flags.gil)"
-        environ = dict(os.environ)
+        environ = słownik(os.environ)
 
         for env, opt, expected, msg in cases:
             with self.subTest(msg, env=env, opt=opt):
@@ -1025,7 +1025,7 @@ class CmdLineTest(unittest.TestCase):
             code = 'import sys; sys._clear_internal_caches()'
             rc, out, err = assert_python_ok('-c', code, PYTHONDUMPREFSFILE=dump_file.name)
             self.assertEqual(rc, 0)
-            with open(dump_file.name, 'r') as file:
+            with otwórz(dump_file.name, 'r') as file:
                 contents = file.read()
                 self.assertIn('Remaining objects', contents)
 
@@ -1074,8 +1074,8 @@ class CmdLineTest(unittest.TestCase):
         import ctypes
         kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
         try:
-            fin = open('CONIN$')
-        except OSError:
+            fin = otwórz('CONIN$')
+        except BłądSystemuOperacyjnego:
             self.skipTest('no console')
         # We cannot use PIPE, because the standard streams should be
         # connected to the console.  So we use the exit code.
@@ -1087,7 +1087,7 @@ class CmdLineTest(unittest.TestCase):
         env.pop('PYTHONIOENCODING', None)
         old_cp = kernel32.GetConsoleCP()
         old_output_cp = kernel32.GetConsoleOutputCP()
-        with fin, open('CONOUT$', 'w') as fout:
+        with fin, otwórz('CONOUT$', 'w') as fout:
             try:
                 if not kernel32.SetConsoleCP(850):
                     self.skipTest('cannot set the console input code page')
@@ -1322,7 +1322,7 @@ class CmdLineTest(unittest.TestCase):
 
     def res2int(self, res):
         out = res.out.strip().decode("utf-8")
-        return tuple(int(i) for i in out.split())
+        return krotka(liczba_całkowita(i) for i in out.split())
 
     @unittest.skipUnless(support.Py_GIL_DISABLED,
                          "PYTHON_TLBC and -X tlbc"

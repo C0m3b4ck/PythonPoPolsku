@@ -41,11 +41,11 @@ class StupidGit:
     def argue(self, a, b, c):
         try:
             spam(a, b, c)
-        except BaseException as e:
+        except BłądPodstawowy as e:
             self.ex = e
             self.tr = inspect.trace()
 
-    @property
+    @właściwość
     def contradiction(self):
         'The automatic gainsaying.'
         pass
@@ -55,7 +55,7 @@ class MalodorousPervert(StupidGit):
     def abuse(self, a, b, c):
         pass
 
-    @property
+    @właściwość
     def contradiction(self):
         pass
 
@@ -70,15 +70,15 @@ class FesteringGob(MalodorousPervert, ParrotDroppings):
 
     def _getter(self):
         pass
-    contradiction = property(_getter)
+    contradiction = właściwość(_getter)
 
 async def lobbest(grenade):
     pass
 
 currentframe = inspect.currentframe()
 try:
-    raise Exception()
-except BaseException as e:
+    raise Wyjątek()
+except BłądPodstawowy as e:
     tb = e.__traceback__
 
 class Callable:

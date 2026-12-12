@@ -74,7 +74,7 @@ class BaseStrTest:
         SUBSTR = self.from_latin1(' abc def ghi')
         s = _('-') * size + SUBSTR
         caps = s.capitalize()
-        self.assertEqual(caps[-len(SUBSTR):],
+        self.assertEqual(caps[-długość(SUBSTR):],
                          SUBSTR.capitalize())
         self.assertEqual(caps.lstrip(_('-')), SUBSTR)
 
@@ -82,9 +82,9 @@ class BaseStrTest:
     def test_center(self, size):
         SUBSTR = self.from_latin1(' abc def ghi')
         s = SUBSTR.center(size)
-        self.assertEqual(len(s), size)
-        lpadsize = rpadsize = (len(s) - len(SUBSTR)) // 2
-        if len(s) % 2:
+        self.assertEqual(długość(s), size)
+        lpadsize = rpadsize = (długość(s) - długość(SUBSTR)) // 2
+        if długość(s) % 2:
             lpadsize += 1
         self.assertEqual(s[lpadsize:-rpadsize], SUBSTR)
         self.assertEqual(s.strip(), SUBSTR.strip())
@@ -120,22 +120,22 @@ class BaseStrTest:
         tabsize = 8
         self.assertTrue(s.expandtabs() == s)
         del s
-        slen, remainder = divmod(size, tabsize)
+        slen, remainder = dziel_i_reszta(size, tabsize)
         s = _('       \t') * slen
         s = s.expandtabs(tabsize)
-        self.assertEqual(len(s), size - remainder)
-        self.assertEqual(len(s.strip(_(' '))), 0)
+        self.assertEqual(długość(s), size - remainder)
+        self.assertEqual(długość(s.strip(_(' '))), 0)
 
     @bigmemtest(size=_2G, memuse=2)
     def test_find(self, size):
         _ = self.from_latin1
         SUBSTR = _(' abc def ghi')
-        sublen = len(SUBSTR)
+        sublen = długość(SUBSTR)
         s = _('').join([SUBSTR, _('-') * size, SUBSTR])
         self.assertEqual(s.find(_(' ')), 0)
         self.assertEqual(s.find(SUBSTR), 0)
         self.assertEqual(s.find(_(' '), sublen), sublen + size)
-        self.assertEqual(s.find(SUBSTR, len(SUBSTR)), sublen + size)
+        self.assertEqual(s.find(SUBSTR, długość(SUBSTR)), sublen + size)
         self.assertEqual(s.find(_('i')), SUBSTR.find(_('i')))
         self.assertEqual(s.find(_('i'), sublen),
                          sublen + size + SUBSTR.find(_('i')))
@@ -147,7 +147,7 @@ class BaseStrTest:
     def test_index(self, size):
         _ = self.from_latin1
         SUBSTR = _(' abc def ghi')
-        sublen = len(SUBSTR)
+        sublen = długość(SUBSTR)
         s = _('').join([SUBSTR, _('-') * size, SUBSTR])
         self.assertEqual(s.index(_(' ')), 0)
         self.assertEqual(s.index(SUBSTR), 0)
@@ -158,7 +158,7 @@ class BaseStrTest:
                          sublen + size + SUBSTR.index(_('i')))
         self.assertEqual(s.index(_('i'), size),
                          sublen + size + SUBSTR.index(_('i')))
-        self.assertRaises(ValueError, s.index, _('j'))
+        self.assertRaises(BłądWartości, s.index, _('j'))
 
     @bigmemtest(size=_2G, memuse=2)
     def test_isalnum(self, size):
@@ -191,8 +191,8 @@ class BaseStrTest:
     def test_islower(self, size):
         _ = self.from_latin1
         chars = _(''.join(
-            chr(c) for c in range(255) if not chr(c).isupper()))
-        repeats = size // len(chars) + 2
+            znak(c) for c in zakres(255) if not znak(c).isupper()))
+        repeats = size // długość(chars) + 2
         s = chars * repeats
         self.assertTrue(s.islower())
         s += _('A')
@@ -202,7 +202,7 @@ class BaseStrTest:
     def test_isspace(self, size):
         _ = self.from_latin1
         whitespace = _(' \f\n\r\t\v')
-        repeats = size // len(whitespace) + 2
+        repeats = size // długość(whitespace) + 2
         s = whitespace * repeats
         self.assertTrue(s.isspace())
         s += _('j')
@@ -223,8 +223,8 @@ class BaseStrTest:
     def test_isupper(self, size):
         _ = self.from_latin1
         chars = _(''.join(
-            chr(c) for c in range(255) if not chr(c).islower()))
-        repeats = size // len(chars) + 2
+            znak(c) for c in zakres(255) if not znak(c).islower()))
+        repeats = size // długość(chars) + 2
         s = chars * repeats
         self.assertTrue(s.isupper())
         s += _('a')
@@ -246,7 +246,7 @@ class BaseStrTest:
         SUBSTR = _(' abc def ghi')
         s = SUBSTR.ljust(size)
         self.assertTrue(s.startswith(SUBSTR + _('  ')))
-        self.assertEqual(len(s), size)
+        self.assertEqual(długość(s), size)
         self.assertEqual(s.strip(), SUBSTR.strip())
 
     @bigmemtest(size=_2G + 10, memuse=2)
@@ -254,7 +254,7 @@ class BaseStrTest:
         _ = self.from_latin1
         s = _('A') * size
         s = s.lower()
-        self.assertEqual(len(s), size)
+        self.assertEqual(długość(s), size)
         self.assertEqual(s.count(_('a')), size)
 
     @bigmemtest(size=_2G + 10, memuse=1)
@@ -262,13 +262,13 @@ class BaseStrTest:
         _ = self.from_latin1
         SUBSTR = _('abc def ghi')
         s = SUBSTR.rjust(size)
-        self.assertEqual(len(s), size)
+        self.assertEqual(długość(s), size)
         self.assertEqual(s.lstrip(), SUBSTR.lstrip())
         del s
         s = SUBSTR.ljust(size)
-        self.assertEqual(len(s), size)
+        self.assertEqual(długość(s), size)
         # Type-specific optimization
-        if isinstance(s, (str, bytes)):
+        if jest_instancją(s, (tekst, bajty)):
             stripped = s.lstrip()
             self.assertTrue(stripped is s)
 
@@ -278,10 +278,10 @@ class BaseStrTest:
         replacement = _('a')
         s = _(' ') * size
         s = s.replace(_(' '), replacement)
-        self.assertEqual(len(s), size)
+        self.assertEqual(długość(s), size)
         self.assertEqual(s.count(replacement), size)
         s = s.replace(replacement, _(' '), size - 4)
-        self.assertEqual(len(s), size)
+        self.assertEqual(długość(s), size)
         self.assertEqual(s.count(replacement), 4)
         self.assertEqual(s[-10:], _('      aaaa'))
 
@@ -289,7 +289,7 @@ class BaseStrTest:
     def test_rfind(self, size):
         _ = self.from_latin1
         SUBSTR = _(' abc def ghi')
-        sublen = len(SUBSTR)
+        sublen = długość(SUBSTR)
         s = _('').join([SUBSTR, _('-') * size, SUBSTR])
         self.assertEqual(s.rfind(_(' ')), sublen + size + SUBSTR.rfind(_(' ')))
         self.assertEqual(s.rfind(SUBSTR), sublen + size)
@@ -305,7 +305,7 @@ class BaseStrTest:
     def test_rindex(self, size):
         _ = self.from_latin1
         SUBSTR = _(' abc def ghi')
-        sublen = len(SUBSTR)
+        sublen = długość(SUBSTR)
         s = _('').join([SUBSTR, _('-') * size, SUBSTR])
         self.assertEqual(s.rindex(_(' ')),
                          sublen + size + SUBSTR.rindex(_(' ')))
@@ -318,7 +318,7 @@ class BaseStrTest:
         self.assertEqual(s.rindex(_('i'), 0, sublen), SUBSTR.rindex(_('i')))
         self.assertEqual(s.rindex(_('i'), 0, sublen + size),
                          SUBSTR.rindex(_('i')))
-        self.assertRaises(ValueError, s.rindex, _('j'))
+        self.assertRaises(BłądWartości, s.rindex, _('j'))
 
     @bigmemtest(size=_2G + 10, memuse=1)
     def test_rjust(self, size):
@@ -326,7 +326,7 @@ class BaseStrTest:
         SUBSTR = _(' abc def ghi')
         s = SUBSTR.ljust(size)
         self.assertTrue(s.startswith(SUBSTR + _('  ')))
-        self.assertEqual(len(s), size)
+        self.assertEqual(długość(s), size)
         self.assertEqual(s.strip(), SUBSTR.strip())
 
     @bigmemtest(size=_2G + 10, memuse=1)
@@ -334,13 +334,13 @@ class BaseStrTest:
         _ = self.from_latin1
         SUBSTR = _(' abc def ghi')
         s = SUBSTR.ljust(size)
-        self.assertEqual(len(s), size)
+        self.assertEqual(długość(s), size)
         self.assertEqual(s.rstrip(), SUBSTR.rstrip())
         del s
         s = SUBSTR.rjust(size)
-        self.assertEqual(len(s), size)
+        self.assertEqual(długość(s), size)
         # Type-specific optimization
-        if isinstance(s, (str, bytes)):
+        if jest_instancją(s, (tekst, bajty)):
             stripped = s.rstrip()
             self.assertTrue(stripped is s)
 
@@ -352,19 +352,19 @@ class BaseStrTest:
         _ = self.from_latin1
         # Crudely calculate an estimate so that the result of s.split won't
         # take up an inordinate amount of memory
-        chunksize = int(size ** 0.5 + 2)
+        chunksize = liczba_całkowita(size ** 0.5 + 2)
         SUBSTR = _('a') + _(' ') * chunksize
         s = SUBSTR * chunksize
         l = s.split()
-        self.assertEqual(len(l), chunksize)
+        self.assertEqual(długość(l), chunksize)
         expected = _('a')
         for item in l:
             self.assertEqual(item, expected)
         del l
         l = s.split(_('a'))
-        self.assertEqual(len(l), chunksize + 1)
+        self.assertEqual(długość(l), chunksize + 1)
         expected = _(' ') * chunksize
-        for item in filter(None, l):
+        for item in filtruj(None, l):
             self.assertEqual(item, expected)
 
     # Allocates a string of twice size (and briefly two) and a list of
@@ -378,23 +378,23 @@ class BaseStrTest:
         _ = self.from_latin1
         s = _(' a') * size + _(' ')
         l = s.split()
-        self.assertEqual(len(l), size)
-        self.assertEqual(set(l), set([_('a')]))
+        self.assertEqual(długość(l), size)
+        self.assertEqual(zbiór(l), zbiór([_('a')]))
         del l
         l = s.split(_('a'))
-        self.assertEqual(len(l), size + 1)
-        self.assertEqual(set(l), set([_(' ')]))
+        self.assertEqual(długość(l), size + 1)
+        self.assertEqual(zbiór(l), zbiór([_(' ')]))
 
     @bigmemtest(size=_2G, memuse=2.1)
     def test_splitlines(self, size):
         _ = self.from_latin1
         # Crudely calculate an estimate so that the result of s.split won't
         # take up an inordinate amount of memory
-        chunksize = int(size ** 0.5 + 2) // 2
+        chunksize = liczba_całkowita(size ** 0.5 + 2) // 2
         SUBSTR = _(' ') * chunksize + _('\n') + _(' ') * chunksize + _('\r\n')
         s = SUBSTR * (chunksize * 2)
         l = s.splitlines()
-        self.assertEqual(len(l), chunksize * 4)
+        self.assertEqual(długość(l), chunksize * 4)
         expected = _(' ') * chunksize
         for item in l:
             self.assertEqual(item, expected)
@@ -413,28 +413,28 @@ class BaseStrTest:
         _ = self.from_latin1
         SUBSTR = _('   abc def ghi   ')
         s = SUBSTR.rjust(size)
-        self.assertEqual(len(s), size)
+        self.assertEqual(długość(s), size)
         self.assertEqual(s.strip(), SUBSTR.strip())
         del s
         s = SUBSTR.ljust(size)
-        self.assertEqual(len(s), size)
+        self.assertEqual(długość(s), size)
         self.assertEqual(s.strip(), SUBSTR.strip())
 
     def _test_swapcase(self, size):
         _ = self.from_latin1
         SUBSTR = _("aBcDeFG12.'\xa9\x00")
-        sublen = len(SUBSTR)
+        sublen = długość(SUBSTR)
         repeats = size // sublen + 2
         s = SUBSTR * repeats
         s = s.swapcase()
-        self.assertEqual(len(s), sublen * repeats)
+        self.assertEqual(długość(s), sublen * repeats)
         self.assertEqual(s[:sublen * 3], SUBSTR.swapcase() * 3)
         self.assertEqual(s[-sublen * 3:], SUBSTR.swapcase() * 3)
 
     def _test_title(self, size):
         _ = self.from_latin1
         SUBSTR = _('SpaaHAaaAaham')
-        s = SUBSTR * (size // len(SUBSTR) + 2)
+        s = SUBSTR * (size // długość(SUBSTR) + 2)
         s = s.title()
         self.assertTrue(s.startswith((SUBSTR * 3).title()))
         self.assertTrue(s.endswith(SUBSTR.lower() * 3))
@@ -443,12 +443,12 @@ class BaseStrTest:
     def test_translate(self, size):
         _ = self.from_latin1
         SUBSTR = _('aZz.z.Aaz.')
-        trans = bytes.maketrans(b'.aZ', b'-!$')
-        sublen = len(SUBSTR)
+        trans = bajty.maketrans(b'.aZ', b'-!$')
+        sublen = długość(SUBSTR)
         repeats = size // sublen + 2
         s = SUBSTR * repeats
         s = s.translate(trans)
-        self.assertEqual(len(s), repeats * sublen)
+        self.assertEqual(długość(s), repeats * sublen)
         self.assertEqual(s[:sublen], SUBSTR.translate(trans))
         self.assertEqual(s[-sublen:], SUBSTR.translate(trans))
         self.assertEqual(s.count(_('.')), 0)
@@ -460,7 +460,7 @@ class BaseStrTest:
         _ = self.from_latin1
         s = _('a') * size
         s = s.upper()
-        self.assertEqual(len(s), size)
+        self.assertEqual(długość(s), size)
         self.assertEqual(s.count(_('A')), size)
 
     @bigmemtest(size=_2G + 20, memuse=1)
@@ -470,8 +470,8 @@ class BaseStrTest:
         s = SUBSTR.zfill(size)
         self.assertTrue(s.endswith(_('0') + SUBSTR[1:]))
         self.assertTrue(s.startswith(_('-0')))
-        self.assertEqual(len(s), size)
-        self.assertEqual(s.count(_('0')), size - len(SUBSTR))
+        self.assertEqual(długość(s), size)
+        self.assertEqual(s.count(_('0')), size - długość(SUBSTR))
 
     # This test is meaningful even with size < 2G, as long as the
     # doubled string is > 2G (but it tests more if both are > 2G :)
@@ -479,9 +479,9 @@ class BaseStrTest:
     def test_concat(self, size):
         _ = self.from_latin1
         s = _('.') * size
-        self.assertEqual(len(s), size)
+        self.assertEqual(długość(s), size)
         s = s + s
-        self.assertEqual(len(s), size * 2)
+        self.assertEqual(długość(s), size * 2)
         self.assertEqual(s.count(_('.')), size * 2)
 
     # This test is meaningful even with size < 2G, as long as the
@@ -490,20 +490,20 @@ class BaseStrTest:
     def test_repeat(self, size):
         _ = self.from_latin1
         s = _('.') * size
-        self.assertEqual(len(s), size)
+        self.assertEqual(długość(s), size)
         s = s * 2
-        self.assertEqual(len(s), size * 2)
+        self.assertEqual(długość(s), size * 2)
         self.assertEqual(s.count(_('.')), size * 2)
 
     @bigmemtest(size=_2G + 20, memuse=2)
     def test_slice_and_getitem(self, size):
         _ = self.from_latin1
         SUBSTR = _('0123456789')
-        sublen = len(SUBSTR)
+        sublen = długość(SUBSTR)
         s = SUBSTR * (size // sublen)
-        stepsize = len(s) // 100
+        stepsize = długość(s) // 100
         stepsize = stepsize - (stepsize % sublen)
-        for i in range(0, len(s) - stepsize, stepsize):
+        for i in zakres(0, długość(s) - stepsize, stepsize):
             self.assertEqual(s[i], SUBSTR[0])
             self.assertEqual(s[i:i + sublen], SUBSTR)
             self.assertEqual(s[i:i + sublen:2], SUBSTR[::2])
@@ -512,22 +512,22 @@ class BaseStrTest:
                                  SUBSTR[sublen::-3])
         # Make sure we do some slicing and indexing near the end of the
         # string, too.
-        self.assertEqual(s[len(s) - 1], SUBSTR[-1])
+        self.assertEqual(s[długość(s) - 1], SUBSTR[-1])
         self.assertEqual(s[-1], SUBSTR[-1])
-        self.assertEqual(s[len(s) - 10], SUBSTR[0])
+        self.assertEqual(s[długość(s) - 10], SUBSTR[0])
         self.assertEqual(s[-sublen], SUBSTR[0])
-        self.assertEqual(s[len(s):], _(''))
-        self.assertEqual(s[len(s) - 1:], SUBSTR[-1:])
+        self.assertEqual(s[długość(s):], _(''))
+        self.assertEqual(s[długość(s) - 1:], SUBSTR[-1:])
         self.assertEqual(s[-1:], SUBSTR[-1:])
-        self.assertEqual(s[len(s) - sublen:], SUBSTR)
+        self.assertEqual(s[długość(s) - sublen:], SUBSTR)
         self.assertEqual(s[-sublen:], SUBSTR)
-        self.assertEqual(len(s[:]), len(s))
-        self.assertEqual(len(s[:len(s) - 5]), len(s) - 5)
-        self.assertEqual(len(s[5:-5]), len(s) - 10)
+        self.assertEqual(długość(s[:]), długość(s))
+        self.assertEqual(długość(s[:długość(s) - 5]), długość(s) - 5)
+        self.assertEqual(długość(s[5:-5]), długość(s) - 10)
 
-        self.assertRaises(IndexError, operator.getitem, s, len(s))
-        self.assertRaises(IndexError, operator.getitem, s, len(s) + 1)
-        self.assertRaises(IndexError, operator.getitem, s, len(s) + 1<<31)
+        self.assertRaises(BłądIndeksu, operator.getitem, s, długość(s))
+        self.assertRaises(BłądIndeksu, operator.getitem, s, długość(s) + 1)
+        self.assertRaises(BłądIndeksu, operator.getitem, s, długość(s) + 1<<31)
 
     @bigmemtest(size=_2G, memuse=2)
     def test_contains(self, size):
@@ -566,10 +566,10 @@ class BaseStrTest:
         # implementation, almost always do.)
         _ = self.from_latin1
         s = _('\x00') * size
-        h1 = hash(s)
+        h1 = skrót(s)
         del s
         s = _('\x00') * (size + 1)
-        self.assertNotEqual(h1, hash(s))
+        self.assertNotEqual(h1, skrót(s))
 
 
 class StrTest(unittest.TestCase, BaseStrTest):
@@ -582,7 +582,7 @@ class StrTest(unittest.TestCase, BaseStrTest):
             expectedsize = size
         try:
             s = c * size
-            self.assertEqual(len(s.encode(enc)), expectedsize)
+            self.assertEqual(długość(s.encode(enc)), expectedsize)
         finally:
             s = None
 
@@ -590,20 +590,20 @@ class StrTest(unittest.TestCase, BaseStrTest):
         # HACK: adjust memory use of tests inherited from BaseStrTest
         # according to character size.
         self._adjusted = {}
-        for name in dir(BaseStrTest):
+        for name in spis_atrybutów(BaseStrTest):
             if not name.startswith('test_'):
                 continue
-            meth = getattr(type(self), name)
+            meth = pobierz_atrybut(rodzaj(self), name)
             try:
                 memuse = meth.memuse
-            except AttributeError:
+            except BłądAtrybutu:
                 continue
             meth.memuse = ascii_char_size * memuse
             self._adjusted[name] = memuse
 
     def tearDown(self):
         for name, memuse in self._adjusted.items():
-            getattr(type(self), name).memuse = memuse
+            pobierz_atrybut(rodzaj(self), name).memuse = memuse
 
     @bigmemtest(size=_2G, memuse=ucs4_char_size * 3 + ascii_char_size * 2)
     def test_capitalize(self, size):
@@ -628,21 +628,21 @@ class StrTest(unittest.TestCase, BaseStrTest):
     def test_encode_raw_unicode_escape(self, size):
         try:
             return self.basic_encode_test(size, 'raw_unicode_escape')
-        except MemoryError:
+        except BłądPamięci:
             pass # acceptable on 32-bit
 
     @bigmemtest(size=_4G // 5 + 70, memuse=ascii_char_size + 8 + 1)
     def test_encode_utf7(self, size):
         try:
             return self.basic_encode_test(size, 'utf7')
-        except MemoryError:
+        except BłądPamięci:
             pass # acceptable on 32-bit
 
     @bigmemtest(size=_4G // 4 + 5, memuse=ascii_char_size + ucs4_char_size + 4)
     def test_encode_utf32(self, size):
         try:
             return self.basic_encode_test(size, 'utf32', expectedsize=4 * size + 4)
-        except MemoryError:
+        except BłądPamięci:
             pass # acceptable on 32-bit
 
     @bigmemtest(size=_2G - 1, memuse=ascii_char_size + 1)
@@ -658,7 +658,7 @@ class StrTest(unittest.TestCase, BaseStrTest):
         self.assertTrue(s == sf)
         del sf
         sf = '..%s..' % (s,)
-        self.assertEqual(len(sf), len(s) + 4)
+        self.assertEqual(długość(sf), długość(s) + 4)
         self.assertTrue(sf.startswith('..-'))
         self.assertTrue(sf.endswith('-..'))
         del s, sf
@@ -668,15 +668,15 @@ class StrTest(unittest.TestCase, BaseStrTest):
         s = ''.join([edge, '%s', edge])
         del edge
         s = s % '...'
-        self.assertEqual(len(s), size * 2 + 3)
+        self.assertEqual(długość(s), size * 2 + 3)
         self.assertEqual(s.count('.'), 3)
         self.assertEqual(s.count('-'), size * 2)
 
     @bigmemtest(size=_2G + 10, memuse=ascii_char_size * 2)
     def test_repr_small(self, size):
         s = '-' * size
-        s = repr(s)
-        self.assertEqual(len(s), size + 2)
+        s = reprezentacja(s)
+        self.assertEqual(długość(s), size + 2)
         self.assertEqual(s[0], "'")
         self.assertEqual(s[-1], "'")
         self.assertEqual(s.count('-'), size)
@@ -686,8 +686,8 @@ class StrTest(unittest.TestCase, BaseStrTest):
         # size in total.  (We do extra testing in test_repr_large())
         size = size // 5 * 2
         s = '\x00' * size
-        s = repr(s)
-        self.assertEqual(len(s), size * 4 + 2)
+        s = reprezentacja(s)
+        self.assertEqual(długość(s), size * 4 + 2)
         self.assertEqual(s[0], "'")
         self.assertEqual(s[-1], "'")
         self.assertEqual(s.count('\\'), size)
@@ -696,8 +696,8 @@ class StrTest(unittest.TestCase, BaseStrTest):
     @bigmemtest(size=_2G + 10, memuse=ascii_char_size * 5)
     def test_repr_large(self, size):
         s = '\x00' * size
-        s = repr(s)
-        self.assertEqual(len(s), size * 4 + 2)
+        s = reprezentacja(s)
+        self.assertEqual(długość(s), size * 4 + 2)
         self.assertEqual(s[0], "'")
         self.assertEqual(s[-1], "'")
         self.assertEqual(s.count('\\'), size)
@@ -716,9 +716,9 @@ class StrTest(unittest.TestCase, BaseStrTest):
         char = "\uDCBA"
         s = char * size
         try:
-            for f in (repr, ascii):
+            for f in (reprezentacja, ascii):
                 r = f(s)
-                self.assertEqual(len(r), 2 + (len(f(char)) - 2) * size)
+                self.assertEqual(długość(r), 2 + (długość(f(char)) - 2) * size)
                 self.assertTrue(r.endswith(r"\udcba'"), r[-10:])
                 r = None
         finally:
@@ -729,9 +729,9 @@ class StrTest(unittest.TestCase, BaseStrTest):
         char = "\U0001DCBA"
         s = char * size
         try:
-            for f in (repr, ascii):
+            for f in (reprezentacja, ascii):
                 r = f(s)
-                self.assertEqual(len(r), 2 + (len(f(char)) - 2) * size)
+                self.assertEqual(długość(r), 2 + (długość(f(char)) - 2) * size)
                 self.assertTrue(r.endswith(r"\U0001dcba'"), r[-12:])
                 r = None
         finally:
@@ -746,15 +746,15 @@ class StrTest(unittest.TestCase, BaseStrTest):
         _ = self.from_latin1
         SUBSTR = _('aZz.z.Aaz.')
         trans = {
-            ord(_('.')): _('-'),
-            ord(_('a')): _('!'),
-            ord(_('Z')): _('$'),
+            kod_znaku(_('.')): _('-'),
+            kod_znaku(_('a')): _('!'),
+            kod_znaku(_('Z')): _('$'),
         }
-        sublen = len(SUBSTR)
+        sublen = długość(SUBSTR)
         repeats = size // sublen + 2
         s = SUBSTR * repeats
         s = s.translate(trans)
-        self.assertEqual(len(s), repeats * sublen)
+        self.assertEqual(długość(s), repeats * sublen)
         self.assertEqual(s[:sublen], SUBSTR.translate(trans))
         self.assertEqual(s[-sublen:], SUBSTR.translate(trans))
         self.assertEqual(s.count(_('.')), 0)
@@ -770,7 +770,7 @@ class BytesTest(unittest.TestCase, BaseStrTest):
     @bigmemtest(size=_2G + 2, memuse=1 + ascii_char_size)
     def test_decode(self, size):
         s = self.from_latin1('.') * size
-        self.assertEqual(len(s.decode('utf-8')), size)
+        self.assertEqual(długość(s.decode('utf-8')), size)
 
     @bigmemtest(size=_2G, memuse=2)
     def test_capitalize(self, size):
@@ -788,12 +788,12 @@ class BytesTest(unittest.TestCase, BaseStrTest):
 class BytearrayTest(unittest.TestCase, BaseStrTest):
 
     def from_latin1(self, s):
-        return bytearray(s.encode("latin-1"))
+        return tablica_bajtów(s.encode("latin-1"))
 
     @bigmemtest(size=_2G + 2, memuse=1 + ascii_char_size)
     def test_decode(self, size):
         s = self.from_latin1('.') * size
-        self.assertEqual(len(s.decode('utf-8')), size)
+        self.assertEqual(długość(s.decode('utf-8')), size)
 
     @bigmemtest(size=_2G, memuse=2)
     def test_capitalize(self, size):
@@ -840,9 +840,9 @@ class TupleTest(unittest.TestCase):
     # skipped, in verbose mode.)
     def basic_concat_test(self, size):
         t = ((),) * size
-        self.assertEqual(len(t), size)
+        self.assertEqual(długość(t), size)
         t = t + t
-        self.assertEqual(len(t), size * 2)
+        self.assertEqual(długość(t), size * 2)
 
     @bigmemtest(size=_2G // 2 + 2, memuse=pointer_size * 3)
     def test_concat_small(self, size):
@@ -855,7 +855,7 @@ class TupleTest(unittest.TestCase):
     @bigmemtest(size=_2G // 5 + 10, memuse=pointer_size * 5)
     def test_contains(self, size):
         t = (1, 2, 3, 4, 5) * size
-        self.assertEqual(len(t), size * 5)
+        self.assertEqual(długość(t), size * 5)
         self.assertTrue(5 in t)
         self.assertFalse((1, 2, 3, 4, 5) in t)
         self.assertFalse(0 in t)
@@ -863,19 +863,19 @@ class TupleTest(unittest.TestCase):
     @bigmemtest(size=_2G + 10, memuse=pointer_size)
     def test_hash(self, size):
         t1 = (0,) * size
-        h1 = hash(t1)
+        h1 = skrót(t1)
         del t1
         t2 = (0,) * (size + 1)
-        self.assertFalse(h1 == hash(t2))
+        self.assertFalse(h1 == skrót(t2))
 
     @bigmemtest(size=_2G + 10, memuse=pointer_size)
     def test_index_and_slice(self, size):
         t = (None,) * size
-        self.assertEqual(len(t), size)
+        self.assertEqual(długość(t), size)
         self.assertEqual(t[-1], None)
         self.assertEqual(t[5], None)
         self.assertEqual(t[size - 1], None)
-        self.assertRaises(IndexError, operator.getitem, t, size)
+        self.assertRaises(BłądIndeksu, operator.getitem, t, size)
         self.assertEqual(t[:5], (None,) * 5)
         self.assertEqual(t[-5:], (None,) * 5)
         self.assertEqual(t[20:25], (None,) * 5)
@@ -889,9 +889,9 @@ class TupleTest(unittest.TestCase):
     # Like test_concat, split in two.
     def basic_test_repeat(self, size):
         t = ('',) * size
-        self.assertEqual(len(t), size)
+        self.assertEqual(długość(t), size)
         t = t * 2
-        self.assertEqual(len(t), size * 2)
+        self.assertEqual(długość(t), size * 2)
 
     @bigmemtest(size=_2G // 2 + 2, memuse=pointer_size * 3)
     def test_repeat_small(self, size):
@@ -908,31 +908,31 @@ class TupleTest(unittest.TestCase):
     @bigmemtest(size=_1G - 1, memuse=pointer_size * 2)
     def test_from_2G_generator(self, size):
         try:
-            t = tuple(iter([42]*size))
-        except MemoryError:
+            t = krotka(iterator([42]*size))
+        except BłądPamięci:
             pass # acceptable on 32-bit
         else:
-            self.assertEqual(len(t), size)
+            self.assertEqual(długość(t), size)
             self.assertEqual(t[:10], (42,) * 10)
             self.assertEqual(t[-10:], (42,) * 10)
 
     @bigmemtest(size=_1G - 25, memuse=pointer_size * 2)
     def test_from_almost_2G_generator(self, size):
         try:
-            t = tuple(iter([42]*size))
-        except MemoryError:
+            t = krotka(iterator([42]*size))
+        except BłądPamięci:
             pass # acceptable on 32-bit
         else:
-            self.assertEqual(len(t), size)
+            self.assertEqual(długość(t), size)
             self.assertEqual(t[:10], (42,) * 10)
             self.assertEqual(t[-10:], (42,) * 10)
 
     # Like test_concat, split in two.
     def basic_test_repr(self, size):
         t = (False,) * size
-        s = repr(t)
+        s = reprezentacja(t)
         # The repr of a tuple of Falses is exactly 7 times the tuple length.
-        self.assertEqual(len(s), size * 7)
+        self.assertEqual(długość(s), size * 7)
         self.assertEqual(s[:10], '(False, Fa')
         self.assertEqual(s[-10:], 'se, False)')
 
@@ -970,9 +970,9 @@ class ListTest(unittest.TestCase):
     # skipped, in verbose mode.)
     def basic_test_concat(self, size):
         l = [[]] * size
-        self.assertEqual(len(l), size)
+        self.assertEqual(długość(l), size)
         l = l + l
-        self.assertEqual(len(l), size * 2)
+        self.assertEqual(długość(l), size * 2)
 
     @bigmemtest(size=_2G // 2 + 2, memuse=pointer_size * 3)
     def test_concat_small(self, size):
@@ -987,7 +987,7 @@ class ListTest(unittest.TestCase):
     def basic_test_inplace_concat(self, size):
         l = [sys.stdout] * size
         l += l
-        self.assertEqual(len(l), size * 2)
+        self.assertEqual(długość(l), size * 2)
         self.assertTrue(l[0] is l[-1])
         self.assertTrue(l[size - 1] is l[size + 1])
 
@@ -1002,7 +1002,7 @@ class ListTest(unittest.TestCase):
     @bigmemtest(size=_2G // 5 + 10, memuse=pointer_size * 5)
     def test_contains(self, size):
         l = [1, 2, 3, 4, 5] * size
-        self.assertEqual(len(l), size * 5)
+        self.assertEqual(długość(l), size * 5)
         self.assertTrue(5 in l)
         self.assertFalse([1, 2, 3, 4, 5] in l)
         self.assertFalse(0 in l)
@@ -1010,16 +1010,16 @@ class ListTest(unittest.TestCase):
     @bigmemtest(size=_2G + 10, memuse=pointer_size)
     def test_hash(self, size):
         l = [0] * size
-        self.assertRaises(TypeError, hash, l)
+        self.assertRaises(BłądTypu, skrót, l)
 
     @bigmemtest(size=_2G + 10, memuse=pointer_size)
     def test_index_and_slice(self, size):
         l = [None] * size
-        self.assertEqual(len(l), size)
+        self.assertEqual(długość(l), size)
         self.assertEqual(l[-1], None)
         self.assertEqual(l[5], None)
         self.assertEqual(l[size - 1], None)
-        self.assertRaises(IndexError, operator.getitem, l, size)
+        self.assertRaises(BłądIndeksu, operator.getitem, l, size)
         self.assertEqual(l[:5], [None] * 5)
         self.assertEqual(l[-5:], [None] * 5)
         self.assertEqual(l[20:25], [None] * 5)
@@ -1031,40 +1031,40 @@ class ListTest(unittest.TestCase):
         self.assertEqual(l[size:size+5], [])
 
         l[size - 2] = 5
-        self.assertEqual(len(l), size)
+        self.assertEqual(długość(l), size)
         self.assertEqual(l[-3:], [None, 5, None])
         self.assertEqual(l.count(5), 1)
-        self.assertRaises(IndexError, operator.setitem, l, size, 6)
-        self.assertEqual(len(l), size)
+        self.assertRaises(BłądIndeksu, operator.setitem, l, size, 6)
+        self.assertEqual(długość(l), size)
 
         l[size - 7:] = [1, 2, 3, 4, 5]
         size -= 2
-        self.assertEqual(len(l), size)
+        self.assertEqual(długość(l), size)
         self.assertEqual(l[-7:], [None, None, 1, 2, 3, 4, 5])
 
         l[:7] = [1, 2, 3, 4, 5]
         size -= 2
-        self.assertEqual(len(l), size)
+        self.assertEqual(długość(l), size)
         self.assertEqual(l[:7], [1, 2, 3, 4, 5, None, None])
 
         del l[size - 1]
         size -= 1
-        self.assertEqual(len(l), size)
+        self.assertEqual(długość(l), size)
         self.assertEqual(l[-1], 4)
 
         del l[-2:]
         size -= 2
-        self.assertEqual(len(l), size)
+        self.assertEqual(długość(l), size)
         self.assertEqual(l[-1], 2)
 
         del l[0]
         size -= 1
-        self.assertEqual(len(l), size)
+        self.assertEqual(długość(l), size)
         self.assertEqual(l[0], 2)
 
         del l[:2]
         size -= 2
-        self.assertEqual(len(l), size)
+        self.assertEqual(długość(l), size)
         self.assertEqual(l[0], 4)
 
     # Like test_concat, split in two.
@@ -1072,9 +1072,9 @@ class ListTest(unittest.TestCase):
         l = [] * size
         self.assertFalse(l)
         l = [''] * size
-        self.assertEqual(len(l), size)
+        self.assertEqual(długość(l), size)
         l = l * 2
-        self.assertEqual(len(l), size * 2)
+        self.assertEqual(długość(l), size * 2)
 
     @bigmemtest(size=_2G // 2 + 2, memuse=pointer_size * 3)
     def test_repeat_small(self, size):
@@ -1089,13 +1089,13 @@ class ListTest(unittest.TestCase):
     def basic_test_inplace_repeat(self, size):
         l = ['']
         l *= size
-        self.assertEqual(len(l), size)
+        self.assertEqual(długość(l), size)
         self.assertTrue(l[0] is l[-1])
         del l
 
         l = [''] * size
         l *= 2
-        self.assertEqual(len(l), size * 2)
+        self.assertEqual(długość(l), size * 2)
         self.assertTrue(l[size - 1] is l[-1])
 
     @bigmemtest(size=_2G // 2 + 2, memuse=pointer_size * 2 * 9/8)
@@ -1108,9 +1108,9 @@ class ListTest(unittest.TestCase):
 
     def basic_test_repr(self, size):
         l = [False] * size
-        s = repr(l)
+        s = reprezentacja(l)
         # The repr of a list of Falses is exactly 7 times the list length.
-        self.assertEqual(len(s), size * 7)
+        self.assertEqual(długość(s), size * 7)
         self.assertEqual(s[:10], '[False, Fa')
         self.assertEqual(s[-10:], 'se, False]')
         self.assertEqual(s.count('F'), size)
@@ -1127,9 +1127,9 @@ class ListTest(unittest.TestCase):
     # the single list.append call puts memuse at 9 bytes per size.
     @bigmemtest(size=_2G, memuse=pointer_size * 9/8)
     def test_append(self, size):
-        l = [object()] * size
-        l.append(object())
-        self.assertEqual(len(l), size+1)
+        l = [obiekt()] * size
+        l.append(obiekt())
+        self.assertEqual(długość(l), size+1)
         self.assertTrue(l[-3] is l[-2])
         self.assertFalse(l[-2] is l[-1])
 
@@ -1142,9 +1142,9 @@ class ListTest(unittest.TestCase):
     # XXX This tests suffers from overallocation, just like test_append.
     # This should be fixed in future.
     def basic_test_extend(self, size):
-        l = [object] * size
+        l = [obiekt] * size
         l.extend(l)
-        self.assertEqual(len(l), size * 2)
+        self.assertEqual(długość(l), size * 2)
         self.assertTrue(l[0] is l[-1])
         self.assertTrue(l[size - 1] is l[size + 1])
 
@@ -1163,8 +1163,8 @@ class ListTest(unittest.TestCase):
         self.assertEqual(l.index(1), 0)
         self.assertEqual(l.index(5, size - 5), size - 1)
         self.assertEqual(l.index(5, size - 5, size), size - 1)
-        self.assertRaises(ValueError, l.index, 1, size - 4, size)
-        self.assertRaises(ValueError, l.index, 6)
+        self.assertRaises(BłądWartości, l.index, 1, size - 4, size)
+        self.assertRaises(BłądWartości, l.index, 6)
 
     # This tests suffers from overallocation, just like test_append.
     @bigmemtest(size=_2G + 10, memuse=pointer_size * 9/8)
@@ -1172,17 +1172,17 @@ class ListTest(unittest.TestCase):
         l = [1.0] * size
         l.insert(size - 1, "A")
         size += 1
-        self.assertEqual(len(l), size)
+        self.assertEqual(długość(l), size)
         self.assertEqual(l[-3:], [1.0, "A", 1.0])
 
         l.insert(size + 1, "B")
         size += 1
-        self.assertEqual(len(l), size)
+        self.assertEqual(długość(l), size)
         self.assertEqual(l[-3:], ["A", 1.0, "B"])
 
         l.insert(1, "C")
         size += 1
-        self.assertEqual(len(l), size)
+        self.assertEqual(długość(l), size)
         self.assertEqual(l[:3], [1.0, "C", 1.0])
         self.assertEqual(l[size - 3:], ["A", 1.0, "B"])
 
@@ -1190,51 +1190,51 @@ class ListTest(unittest.TestCase):
     def test_pop(self, size):
         l = ["a", "b", "c", "d", "e"] * size
         size *= 5
-        self.assertEqual(len(l), size)
+        self.assertEqual(długość(l), size)
 
         item = l.pop()
         size -= 1
-        self.assertEqual(len(l), size)
+        self.assertEqual(długość(l), size)
         self.assertEqual(item, "e")
         self.assertEqual(l[-2:], ["c", "d"])
 
         item = l.pop(0)
         size -= 1
-        self.assertEqual(len(l), size)
+        self.assertEqual(długość(l), size)
         self.assertEqual(item, "a")
         self.assertEqual(l[:2], ["b", "c"])
 
         item = l.pop(size - 2)
         size -= 1
-        self.assertEqual(len(l), size)
+        self.assertEqual(długość(l), size)
         self.assertEqual(item, "c")
         self.assertEqual(l[-2:], ["b", "d"])
 
     @bigmemtest(size=_2G + 10, memuse=pointer_size)
     def test_remove(self, size):
         l = [10] * size
-        self.assertEqual(len(l), size)
+        self.assertEqual(długość(l), size)
 
         l.remove(10)
         size -= 1
-        self.assertEqual(len(l), size)
+        self.assertEqual(długość(l), size)
 
         # Because of the earlier l.remove(), this append doesn't trigger
         # a resize.
         l.append(5)
         size += 1
-        self.assertEqual(len(l), size)
+        self.assertEqual(długość(l), size)
         self.assertEqual(l[-2:], [10, 5])
         l.remove(5)
         size -= 1
-        self.assertEqual(len(l), size)
+        self.assertEqual(długość(l), size)
         self.assertEqual(l[-2:], [10, 10])
 
     @bigmemtest(size=_2G // 5 + 2, memuse=pointer_size * 5)
     def test_reverse(self, size):
         l = [1, 2, 3, 4, 5] * size
         l.reverse()
-        self.assertEqual(len(l), size * 5)
+        self.assertEqual(długość(l), size * 5)
         self.assertEqual(l[-5:], [5, 4, 3, 2, 1])
         self.assertEqual(l[:5], [5, 4, 3, 2, 1])
 
@@ -1242,7 +1242,7 @@ class ListTest(unittest.TestCase):
     def test_sort(self, size):
         l = [1, 2, 3, 4, 5] * size
         l.sort()
-        self.assertEqual(len(l), size * 5)
+        self.assertEqual(długość(l), size * 5)
         self.assertEqual(l.count(1), size)
         self.assertEqual(l[:10], [1] * 10)
         self.assertEqual(l[-10:], [5] * 10)
@@ -1253,7 +1253,7 @@ class DictTest(unittest.TestCase):
     @bigmemtest(size=357913941, memuse=160)
     def test_dict(self, size):
         # https://github.com/python/cpython/issues/102701
-        d = dict.fromkeys(range(size))
+        d = słownik.fromkeys(zakres(size))
         d[size] = 1
 
 
@@ -1267,10 +1267,10 @@ class ImmortalityTest(unittest.TestCase):
         if size < _2G:
             # Not enough memory to cause immortality on overflow
             return
-        o1 = o2 = o3 = o4 = o5 = o6 = o7 = o8 = object()
+        o1 = o2 = o3 = o4 = o5 = o6 = o7 = o8 = obiekt()
         l = [o1] * (size-20)
         self.assertFalse(_testcapi.is_immortal(o1))
-        for _ in range(30):
+        for _ in zakres(30):
             l.append(l[0])
         self.assertTrue(_testcapi.is_immortal(o1))
         del o2, o3, o4, o5, o6, o7, o8
@@ -1280,6 +1280,6 @@ class ImmortalityTest(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) > 1:
+    if długość(sys.argv) > 1:
         support.set_memlimit(sys.argv[1])
     unittest.main()

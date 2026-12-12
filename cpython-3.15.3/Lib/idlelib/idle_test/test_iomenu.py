@@ -19,7 +19,7 @@ from tokenize import open, detect_encoding
 
 class IOBindingTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
@@ -27,7 +27,7 @@ class IOBindingTest(unittest.TestCase):
         cls.editwin = EditorWindow(root=cls.root)
         cls.io = cls.editwin.io
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.editwin._close()
         del cls.editwin
@@ -71,7 +71,7 @@ class IOBindingTest(unittest.TestCase):
 
 
 def _extension_in_filetypes(extension):
-    return any(
+    return którakolwiek(
         f'*{extension}' in filetype_tuple[1]
         for filetype_tuple in iomenu.IOBinding.filetypes
     )

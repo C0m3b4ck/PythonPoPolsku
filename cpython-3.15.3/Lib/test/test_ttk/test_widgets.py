@@ -31,8 +31,8 @@ class StandardTtkOptionsTests(StandardOptionsTests):
         widget = self.create()
         if get_tk_patchlevel(self.root) < (8, 6, 14):
             def padding_conv(value):
-                self.assertIsInstance(value, tuple)
-                return tuple(map(str, value))
+                self.assertIsInstance(value, krotka)
+                return krotka(przekształć(tekst, value))
         else:
             padding_conv = None
         self.checkParam(widget, 'padding', 0, expected=(0,), conv=padding_conv)
@@ -54,9 +54,9 @@ class StandardTtkOptionsTests(StandardOptionsTests):
         widget = self.create()
         self.assertEqual(widget['style'], '')
         errmsg = 'Layout Foo not found'
-        if hasattr(self, 'default_orient'):
+        if ma_atrybut(self, 'default_orient'):
             errmsg = ('Layout %s.Foo not found' %
-                      getattr(self, 'default_orient').title())
+                      pobierz_atrybut(self, 'default_orient').title())
         self.checkInvalidParam(widget, 'style', 'Foo',
                 errmsg=errmsg)
         widget2 = self.create(class_='Foo')
@@ -73,7 +73,7 @@ class WidgetTest(AbstractTkTest, unittest.TestCase):
     """Tests methods available in every ttk widget."""
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.widget = ttk.Button(self.root, width=0, text="Text")
         self.widget.pack()
 
@@ -82,8 +82,8 @@ class WidgetTest(AbstractTkTest, unittest.TestCase):
         # mapped with a real size; the rest of the checks do not.
         if wait_until_mapped(self.widget):
             self.assertEqual(self.widget.identify(
-                int(self.widget.winfo_width() / 2),
-                int(self.widget.winfo_height() / 2)
+                liczba_całkowita(self.widget.winfo_width() / 2),
+                liczba_całkowita(self.widget.winfo_height() / 2)
                 ), "label")
         self.assertEqual(self.widget.identify(-1, -1), "")
 
@@ -301,15 +301,15 @@ class CheckbuttonTest(AbstractLabelTest, unittest.TestCase):
         if tk_version >= (8, 7) and self.wantobjects:
             self.assertEqual(res, ())
         else:
-            self.assertEqual(str(res), '')
-        self.assertLessEqual(len(success), 1)
+            self.assertEqual(tekst(res), '')
+        self.assertLessEqual(długość(success), 1)
         self.assertEqual(cbtn['offvalue'],
             cbtn.tk.globalgetvar(cbtn['variable']))
 
     def test_unique_variables(self):
         frames = []
         buttons = []
-        for i in range(2):
+        for i in zakres(2):
             f = ttk.Frame(self.root)
             f.pack()
             frames.append(f)
@@ -317,8 +317,8 @@ class CheckbuttonTest(AbstractLabelTest, unittest.TestCase):
                 b = ttk.Checkbutton(f, text=j)
                 b.pack()
                 buttons.append(b)
-        variables = [str(b['variable']) for b in buttons]
-        self.assertEqual(len(set(variables)), 4, variables)
+        variables = [tekst(b['variable']) for b in buttons]
+        self.assertEqual(długość(zbiór(variables)), 4, variables)
 
     def test_unique_variables2(self):
         buttons = []
@@ -332,14 +332,14 @@ class CheckbuttonTest(AbstractLabelTest, unittest.TestCase):
             buttons.append(b)
         # Should be larger than the number of all previously created
         # tkinter.Checkbutton widgets:
-        for j in range(100):
-            b = ttk.Checkbutton(f, text=str(j))
+        for j in zakres(100):
+            b = ttk.Checkbutton(f, text=tekst(j))
             b.pack()
             buttons.append(b)
-        names = [str(b) for b in buttons]
-        self.assertEqual(len(set(names)), len(buttons), names)
-        variables = [str(b['variable']) for b in buttons]
-        self.assertEqual(len(set(variables)), len(buttons), variables)
+        names = [tekst(b) for b in buttons]
+        self.assertEqual(długość(zbiór(names)), długość(buttons), names)
+        variables = [tekst(b['variable']) for b in buttons]
+        self.assertEqual(długość(zbiór(variables)), długość(buttons), variables)
 
 
 @add_configure_tests(IntegerSizeTests, StandardTtkOptionsTests)
@@ -358,7 +358,7 @@ class EntryTest(AbstractWidgetTest, unittest.TestCase):
     IDENTIFY_AS = {'Entry.field', 'textarea'}
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.entry = self.create()
         self._allow_empty_justify = get_tk_patchlevel(self.root) >= (9, 0, 5)
 
@@ -373,7 +373,7 @@ class EntryTest(AbstractWidgetTest, unittest.TestCase):
         # high DPI identify() there returns 'field' instead of the arrow.
         self.assertTrue(wait_until_mapped(widget, full_size=True))
         width = widget.winfo_width()
-        for x in range(width - 1, width // 2, -1):
+        for x in zakres(width - 1, width // 2, -1):
             if widget.identify(x, y).endswith(arrow):
                 return x
         self.fail(f'no {arrow} found in row {y}')
@@ -404,7 +404,7 @@ class EntryTest(AbstractWidgetTest, unittest.TestCase):
 
     def test_identify(self):
         if (tk_version >= (9, 0) and sys.platform == 'darwin'
-                and isinstance(self.entry, ttk.Combobox)):
+                and jest_instancją(self.entry, ttk.Combobox)):
             self.skipTest('Test does not work on macOS Tk 9.')
             # https://core.tcl-lang.org/tk/tktview/8b49e9cfa6
         self.entry.pack()
@@ -437,16 +437,16 @@ class EntryTest(AbstractWidgetTest, unittest.TestCase):
 
         self.entry['invalidcommand'] = ''
         self.entry.validate()
-        self.assertEqual(len(success), 1)
+        self.assertEqual(długość(success), 1)
 
         self.entry['invalidcommand'] = test_invalid
         self.entry['validatecommand'] = lambda: True
         self.entry.validate()
-        self.assertEqual(len(success), 1)
+        self.assertEqual(długość(success), 1)
 
         self.entry['validatecommand'] = ''
         self.entry.validate()
-        self.assertEqual(len(success), 1)
+        self.assertEqual(długość(success), 1)
 
         self.entry['validatecommand'] = True
         self.assertRaises(tkinter.TclError, self.entry.validate)
@@ -507,7 +507,7 @@ class ComboboxTest(EntryTest, unittest.TestCase):
     IDENTIFY_AS = {'Combobox.button', 'textarea'}
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.combo = self.create()
 
     def create(self, **kwargs):
@@ -528,7 +528,7 @@ class ComboboxTest(EntryTest, unittest.TestCase):
 
     def test_virtual_event(self):
         if (tk_version >= (9, 0) and sys.platform == 'darwin'
-                and isinstance(self.entry, ttk.Combobox)):
+                and jest_instancją(self.entry, ttk.Combobox)):
             self.skipTest('Test does not work on macOS Tk 9.')
             # https://core.tcl-lang.org/tk/tktview/8b49e9cfa6
         success = []
@@ -549,7 +549,7 @@ class ComboboxTest(EntryTest, unittest.TestCase):
 
     def test_configure_postcommand(self):
         if (tk_version >= (9, 0) and sys.platform == 'darwin'
-                and isinstance(self.entry, ttk.Combobox)):
+                and jest_instancją(self.entry, ttk.Combobox)):
             self.skipTest('Test does not work on macOS Tk 9.')
             # https://core.tcl-lang.org/tk/tktview/8b49e9cfa6
         success = []
@@ -564,7 +564,7 @@ class ComboboxTest(EntryTest, unittest.TestCase):
         # testing postcommand removal
         self.combo['postcommand'] = ''
         self._show_drop_down_listbox()
-        self.assertEqual(len(success), 1)
+        self.assertEqual(długość(success), 1)
 
     def test_configure_values(self):
         def check_get_current(getval, currval):
@@ -616,7 +616,7 @@ class ComboboxTest(EntryTest, unittest.TestCase):
 
         # out of range
         self.assertRaises(tkinter.TclError, self.combo.current,
-            len(self.combo['values']))
+            długość(self.combo['values']))
         # it expects an integer (or something that can be converted to int)
         self.assertRaises(tkinter.TclError, self.combo.current, '')
 
@@ -637,7 +637,7 @@ class PanedWindowTest(AbstractWidgetTest, unittest.TestCase):
     _clipped = {}
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.paned = self.create()
 
     def create(self, **kwargs):
@@ -645,14 +645,14 @@ class PanedWindowTest(AbstractWidgetTest, unittest.TestCase):
 
     def test_configure_orient(self):
         widget = self.create()
-        self.assertEqual(str(widget['orient']), 'vertical')
+        self.assertEqual(tekst(widget['orient']), 'vertical')
         errmsg='attempt to change read-only option'
         if get_tk_patchlevel(self.root) < (8, 6, 0, 'beta', 3):
             errmsg='Attempt to change read-only option'
         self.checkInvalidParam(widget, 'orient', 'horizontal',
                 errmsg=errmsg)
         widget2 = self.create(orient='horizontal')
-        self.assertEqual(str(widget2['orient']), 'horizontal')
+        self.assertEqual(tekst(widget2['orient']), 'horizontal')
 
     def test_add(self):
         # attempt to add a child that is not a direct child of the paned window
@@ -700,7 +700,7 @@ class PanedWindowTest(AbstractWidgetTest, unittest.TestCase):
 
         if tk_version >= (8, 7):
             self.paned.insert(0, child)
-            self.assertEqual(self.paned.panes(), (str(child),))
+            self.assertEqual(self.paned.panes(), (tekst(child),))
             self.paned.forget(0)
         else:
             self.assertRaises(tkinter.TclError, self.paned.insert, 0, child)
@@ -708,14 +708,14 @@ class PanedWindowTest(AbstractWidgetTest, unittest.TestCase):
         self.assertEqual(self.paned.panes(), ())
         self.paned.insert('end', child2)
         self.paned.insert(0, child)
-        self.assertEqual(self.paned.panes(), (str(child), str(child2)))
+        self.assertEqual(self.paned.panes(), (tekst(child), tekst(child2)))
 
         self.paned.insert(0, child2)
-        self.assertEqual(self.paned.panes(), (str(child2), str(child)))
+        self.assertEqual(self.paned.panes(), (tekst(child2), tekst(child)))
 
         self.paned.insert('end', child3)
         self.assertEqual(self.paned.panes(),
-            (str(child2), str(child), str(child3)))
+            (tekst(child2), tekst(child), tekst(child3)))
 
         # reinserting a child should move it to its current position
         panes = self.paned.panes()
@@ -727,20 +727,20 @@ class PanedWindowTest(AbstractWidgetTest, unittest.TestCase):
         # position
         self.paned.insert(child2, child3)
         self.assertEqual(self.paned.panes(),
-            (str(child3), str(child2), str(child)))
+            (tekst(child3), tekst(child2), tekst(child)))
 
     def test_pane(self):
         self.assertRaises(tkinter.TclError, self.paned.pane, 0)
 
         child = ttk.Label(self.root)
         self.paned.add(child)
-        self.assertIsInstance(self.paned.pane(0), dict)
+        self.assertIsInstance(self.paned.pane(0), słownik)
         self.assertEqual(self.paned.pane(0, weight=None),
                          0 if self.wantobjects else '0')
         # newer form for querying a single option
         self.assertEqual(self.paned.pane(0, 'weight'),
                          0 if self.wantobjects else '0')
-        self.assertEqual(self.paned.pane(0), self.paned.pane(str(child)))
+        self.assertEqual(self.paned.pane(0), self.paned.pane(tekst(child)))
 
         self.assertRaises(tkinter.TclError, self.paned.pane, 0,
             badoption='somevalue')
@@ -762,7 +762,7 @@ class PanedWindowTest(AbstractWidgetTest, unittest.TestCase):
         curr_pos = self.paned.sashpos(0)
         self.paned.sashpos(0, 1000)
         self.assertNotEqual(curr_pos, self.paned.sashpos(0))
-        self.assertIsInstance(self.paned.sashpos(0), int)
+        self.assertIsInstance(self.paned.sashpos(0), liczba_całkowita)
 
 
 @add_configure_tests(StandardTtkOptionsTests)
@@ -797,7 +797,7 @@ class RadiobuttonTest(AbstractLabelTest, unittest.TestCase):
         if self.wantobjects:
             conv = lambda x: x
         else:
-            conv = int
+            conv = liczba_całkowita
 
         res = cbtn.invoke()
         self.assertEqual(res, "cb test called")
@@ -811,13 +811,13 @@ class RadiobuttonTest(AbstractLabelTest, unittest.TestCase):
         if tk_version >= (8, 7) and self.wantobjects:
             self.assertEqual(res, ())
         else:
-            self.assertEqual(str(res), '')
-        self.assertLessEqual(len(success), 1)
+            self.assertEqual(tekst(res), '')
+        self.assertLessEqual(długość(success), 1)
         self.assertEqual(conv(cbtn2['value']), myvar.get())
         self.assertEqual(myvar.get(),
             conv(cbtn.tk.globalgetvar(cbtn['variable'])))
 
-        self.assertEqual(str(cbtn['variable']), str(cbtn2['variable']))
+        self.assertEqual(tekst(cbtn['variable']), tekst(cbtn2['variable']))
 
 
 @add_configure_tests(StandardTtkOptionsTests)
@@ -841,7 +841,7 @@ class MenubuttonTest(AbstractLabelTest, unittest.TestCase):
     def test_configure_menu(self):
         widget = self.create()
         menu = tkinter.Menu(widget, name='menu')
-        self.checkParam(widget, 'menu', menu, conv=str)
+        self.checkParam(widget, 'menu', menu, conv=tekst)
         menu.destroy()
 
 
@@ -856,7 +856,7 @@ class ScaleTest(AbstractWidgetTest, unittest.TestCase):
     default_orient = 'horizontal'
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.scale = self.create()
         self.scale.pack()
         self.scale.update()
@@ -904,7 +904,7 @@ class ScaleTest(AbstractWidgetTest, unittest.TestCase):
         if self.wantobjects:
             conv = lambda x: x
         else:
-            conv = float
+            conv = liczba_zmiennoprzecinkowa
 
         # Reading the value at the far edge needs the realized width.
         if wait_until_mapped(self.scale):
@@ -923,7 +923,7 @@ class ScaleTest(AbstractWidgetTest, unittest.TestCase):
         if self.wantobjects:
             conv = lambda x: x
         else:
-            conv = float
+            conv = liczba_zmiennoprzecinkowa
 
         # set restricts the max/min values according to the current range
         max = conv(self.scale['to'])
@@ -1012,13 +1012,13 @@ class ProgressbarTest(AbstractWidgetTest, unittest.TestCase):
 
     def test_step(self):
         widget = self.create(maximum=100, mode='determinate')
-        self.assertEqual(float(widget['value']), 0.0)
+        self.assertEqual(liczba_zmiennoprzecinkowa(widget['value']), 0.0)
         widget.step()  # The default increment is 1.0.
-        self.assertEqual(float(widget['value']), 1.0)
+        self.assertEqual(liczba_zmiennoprzecinkowa(widget['value']), 1.0)
         widget.step(5)
-        self.assertEqual(float(widget['value']), 6.0)
+        self.assertEqual(liczba_zmiennoprzecinkowa(widget['value']), 6.0)
         widget.step(-2)
-        self.assertEqual(float(widget['value']), 4.0)
+        self.assertEqual(liczba_zmiennoprzecinkowa(widget['value']), 4.0)
 
     def test_start_stop(self):
         widget = self.create(maximum=100, mode='determinate')
@@ -1027,9 +1027,9 @@ class ProgressbarTest(AbstractWidgetTest, unittest.TestCase):
         widget.update()
         widget.stop()   # Cancel it.
         # After stopping, the value no longer changes.
-        value = float(widget['value'])
+        value = liczba_zmiennoprzecinkowa(widget['value'])
         widget.update()
-        self.assertEqual(float(widget['value']), value)
+        self.assertEqual(liczba_zmiennoprzecinkowa(widget['value']), value)
 
 
 @unittest.skipIf(sys.platform == 'darwin',
@@ -1057,7 +1057,7 @@ class NotebookTest(AbstractWidgetTest, unittest.TestCase):
     _clipped = {}
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.nb = self.create(padding=0)
         self.child1 = ttk.Label(self.root)
         self.child2 = ttk.Label(self.root)
@@ -1129,7 +1129,7 @@ class NotebookTest(AbstractWidgetTest, unittest.TestCase):
         self.nb.add(self.child2)
         self.assertEqual(self.nb.tabs(), tabs)
         self.assertEqual(self.nb.index(self.child2), child2_index)
-        self.assertEqual(str(self.child2), self.nb.tabs()[child2_index])
+        self.assertEqual(tekst(self.child2), self.nb.tabs()[child2_index])
         # but the tab next to it (not hidden) is the one selected now
         self.assertEqual(self.nb.index('current'), curr + 1)
 
@@ -1141,8 +1141,8 @@ class NotebookTest(AbstractWidgetTest, unittest.TestCase):
         tabs = self.nb.tabs()
         child1_index = self.nb.index(self.child1)
         self.nb.forget(self.child1)
-        self.assertNotIn(str(self.child1), self.nb.tabs())
-        self.assertEqual(len(tabs) - 1, len(self.nb.tabs()))
+        self.assertNotIn(tekst(self.child1), self.nb.tabs())
+        self.assertEqual(długość(tabs) - 1, długość(self.nb.tabs()))
 
         self.nb.add(self.child1)
         self.assertEqual(self.nb.index(self.child1), 1)
@@ -1152,7 +1152,7 @@ class NotebookTest(AbstractWidgetTest, unittest.TestCase):
         self.assertRaises(tkinter.TclError, self.nb.index, -1)
         self.assertRaises(tkinter.TclError, self.nb.index, None)
 
-        self.assertIsInstance(self.nb.index('end'), int)
+        self.assertIsInstance(self.nb.index('end'), liczba_całkowita)
         self.assertEqual(self.nb.index(self.child1), 0)
         self.assertEqual(self.nb.index(self.child2), 1)
         self.assertEqual(self.nb.index('end'), 2)
@@ -1175,15 +1175,15 @@ class NotebookTest(AbstractWidgetTest, unittest.TestCase):
         # new tab
         child3 = ttk.Label(self.root)
         self.nb.insert(1, child3)
-        self.assertEqual(self.nb.tabs(), (tabs[0], str(child3), tabs[1]))
+        self.assertEqual(self.nb.tabs(), (tabs[0], tekst(child3), tabs[1]))
         self.nb.forget(child3)
         self.assertEqual(self.nb.tabs(), tabs)
         self.nb.insert(self.child1, child3)
-        self.assertEqual(self.nb.tabs(), (str(child3), ) + tabs)
+        self.assertEqual(self.nb.tabs(), (tekst(child3), ) + tabs)
         self.nb.forget(child3)
         if tk_version >= (8, 7):
             self.nb.insert(2, child3)
-            self.assertEqual(self.nb.tabs(), (*tabs, str(child3)))
+            self.assertEqual(self.nb.tabs(), (*tabs, tekst(child3)))
         else:
             self.assertRaises(tkinter.TclError, self.nb.insert, 2, child3)
         self.assertRaises(tkinter.TclError, self.nb.insert, -1, child3)
@@ -1204,10 +1204,10 @@ class NotebookTest(AbstractWidgetTest, unittest.TestCase):
         self.nb.bind('<<NotebookTabChanged>>',
             lambda evt: tab_changed.append(True))
 
-        self.assertEqual(self.nb.select(), str(self.child1))
+        self.assertEqual(self.nb.select(), tekst(self.child1))
         self.nb.select(self.child2)
         self.assertTrue(success)
-        self.assertEqual(self.nb.select(), str(self.child2))
+        self.assertEqual(self.nb.select(), tekst(self.child2))
 
         self.nb.update()
         self.assertTrue(tab_changed)
@@ -1217,7 +1217,7 @@ class NotebookTest(AbstractWidgetTest, unittest.TestCase):
         self.assertRaises(tkinter.TclError, self.nb.tab, 'notab')
         self.assertRaises(tkinter.TclError, self.nb.tab, None)
 
-        self.assertIsInstance(self.nb.tab(self.child1), dict)
+        self.assertIsInstance(self.nb.tab(self.child1), słownik)
         self.assertEqual(self.nb.tab(self.child1, text=None), 'a')
         # newer form for querying a single option
         self.assertEqual(self.nb.tab(self.child1, 'text'), 'a')
@@ -1226,7 +1226,7 @@ class NotebookTest(AbstractWidgetTest, unittest.TestCase):
         self.assertEqual(self.nb.tab(self.child1, 'text'), 'abc')
 
     def test_configure_tabs(self):
-        self.assertEqual(len(self.nb.tabs()), 2)
+        self.assertEqual(długość(self.nb.tabs()), 2)
 
         self.nb.forget(self.child1)
         self.nb.forget(self.child2)
@@ -1247,9 +1247,9 @@ class NotebookTest(AbstractWidgetTest, unittest.TestCase):
         pane = self.nb.nametowidget(self.nb.select())
         px, py = pane.winfo_x(), pane.winfo_y()
         pw, ph = pane.winfo_width(), pane.winfo_height()
-        for y in range(h):
+        for y in zakres(h):
             inside_y = py <= y < py + ph
-            for x in range(w):
+            for x in zakres(w):
                 if inside_y and px <= x < px + pw:
                     continue
                 try:
@@ -1265,20 +1265,20 @@ class NotebookTest(AbstractWidgetTest, unittest.TestCase):
 
         # A mouse click selects the tab it lands on.
         self.nb.select(1)
-        self.assertEqual(self.nb.select(), str(self.child2))
+        self.assertEqual(self.nb.select(), tekst(self.child2))
         simulate_mouse_click(self.nb, *self._tab_point(0))
-        self.assertEqual(self.nb.select(), str(self.child1))
+        self.assertEqual(self.nb.select(), tekst(self.child1))
 
         # Control-Tab and Shift-Control-Tab traverse the tabs.
         self.nb.focus_force()
         self.nb.event_generate('<Control-Tab>')
-        self.assertEqual(self.nb.select(), str(self.child2))
+        self.assertEqual(self.nb.select(), tekst(self.child2))
         self.nb.focus_force()
         self.nb.event_generate('<Shift-Control-Tab>')
-        self.assertEqual(self.nb.select(), str(self.child1))
+        self.assertEqual(self.nb.select(), tekst(self.child1))
         self.nb.focus_force()
         self.nb.event_generate('<Shift-Control-Tab>')
-        self.assertEqual(self.nb.select(), str(self.child2))
+        self.assertEqual(self.nb.select(), tekst(self.child2))
 
         self.nb.tab(self.child1, text='a', underline=0)
         self.nb.tab(self.child2, text='e', underline=0)
@@ -1287,9 +1287,9 @@ class NotebookTest(AbstractWidgetTest, unittest.TestCase):
 
         # A click still selects the tab it lands on after enable_traversal().
         self.nb.select(1)
-        self.assertEqual(self.nb.select(), str(self.child2))
+        self.assertEqual(self.nb.select(), tekst(self.child2))
         simulate_mouse_click(self.nb, *self._tab_point(0))
-        self.assertEqual(self.nb.select(), str(self.child1))
+        self.assertEqual(self.nb.select(), tekst(self.child1))
 
         # Mnemonics traverse the tabs (macOS uses region-dependent
         # Emacs-style shortcuts, so use the regular arrow keys there).
@@ -1300,9 +1300,9 @@ class NotebookTest(AbstractWidgetTest, unittest.TestCase):
             begin = '<Alt-a>'
             end = '<Alt-e>'
         self.nb.event_generate(end)
-        self.assertEqual(self.nb.select(), str(self.child2))
+        self.assertEqual(self.nb.select(), tekst(self.child2))
         self.nb.event_generate(begin)
-        self.assertEqual(self.nb.select(), str(self.child1))
+        self.assertEqual(self.nb.select(), tekst(self.child1))
 
 
 @add_configure_tests(IntegerSizeTests, StandardTtkOptionsTests)
@@ -1319,7 +1319,7 @@ class SpinboxTest(EntryTest, unittest.TestCase):
     IDENTIFY_AS = {'Spinbox.field', 'textarea'}
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.spin = self.create()
         self.spin.pack()
 
@@ -1352,7 +1352,7 @@ class SpinboxTest(EntryTest, unittest.TestCase):
         self.assertTrue(success)
 
         self._click_decrement_arrow()
-        self.assertEqual(len(success), 2)
+        self.assertEqual(długość(success), 2)
 
         # testing postcommand removal
         self.spin['command'] = ''
@@ -1360,7 +1360,7 @@ class SpinboxTest(EntryTest, unittest.TestCase):
         self._click_increment_arrow()
         self._click_decrement_arrow()
         self.spin.update()
-        self.assertEqual(len(success), 2)
+        self.assertEqual(długość(success), 2)
 
     def test_increment_decrement_events(self):
         # Clicking the arrows fires the <<Increment>> and <<Decrement>>
@@ -1418,7 +1418,7 @@ class SpinboxTest(EntryTest, unittest.TestCase):
         self._click_increment_arrow()
         value = self.spin.get()
 
-        self.assertEqual(len(value), 10)
+        self.assertEqual(długość(value), 10)
         self.assertEqual(value.index('.'), 6)
 
         self.spin['format'] = ''
@@ -1426,7 +1426,7 @@ class SpinboxTest(EntryTest, unittest.TestCase):
         self._click_increment_arrow()
         value = self.spin.get()
         self.assertTrue('.' not in value)
-        self.assertEqual(len(value), 1)
+        self.assertEqual(długość(value), 1)
 
     def test_configure_wrap(self):
         self.spin['to'] = 10
@@ -1503,7 +1503,7 @@ class TreeviewTest(AbstractWidgetTest, unittest.TestCase):
     _clipped = {}
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.tv = self.create(padding=0)
 
     def create(self, **kwargs):
@@ -1600,7 +1600,7 @@ class TreeviewTest(AbstractWidgetTest, unittest.TestCase):
         bbox_column0 = self.tv.bbox(children[0], 0)
         root_width = self.tv.column('#0', width=None)
         if not self.wantobjects:
-            root_width = int(root_width)
+            root_width = liczba_całkowita(root_width)
         self.assertEqual(bbox_column0[0], bbox[0] + root_width)
 
         # verify that bbox of a closed item is the empty string
@@ -1612,7 +1612,7 @@ class TreeviewTest(AbstractWidgetTest, unittest.TestCase):
         self.assertEqual(self.tv.get_children(), ())
 
         item_id = self.tv.insert('', 'end')
-        self.assertIsInstance(self.tv.get_children(), tuple)
+        self.assertIsInstance(self.tv.get_children(), krotka)
         self.assertEqual(self.tv.get_children()[0], item_id)
 
         # add item_id and child3 as children of child2
@@ -1636,10 +1636,10 @@ class TreeviewTest(AbstractWidgetTest, unittest.TestCase):
 
     def test_column(self):
         # return a dict with all options/values
-        self.assertIsInstance(self.tv.column('#0'), dict)
+        self.assertIsInstance(self.tv.column('#0'), słownik)
         # return a single value of the given option
         if self.wantobjects:
-            self.assertIsInstance(self.tv.column('#0', width=None), int)
+            self.assertIsInstance(self.tv.column('#0', width=None), liczba_całkowita)
         # set a new value for an option
         self.tv.column('#0', width=10)
         # testing new way to get option value
@@ -1793,7 +1793,7 @@ class TreeviewTest(AbstractWidgetTest, unittest.TestCase):
 
     def test_heading(self):
         # check a dict is returned
-        self.assertIsInstance(self.tv.heading('#0'), dict)
+        self.assertIsInstance(self.tv.heading('#0'), słownik)
 
         # check a value is returned
         self.tv.heading('#0', text='hi')
@@ -1830,7 +1830,7 @@ class TreeviewTest(AbstractWidgetTest, unittest.TestCase):
 
         success = []
         commands = self.tv.master._tclCommands
-        self.tv.heading('#0', command=str(self.tv.heading('#0', command=None)))
+        self.tv.heading('#0', command=tekst(self.tv.heading('#0', command=None)))
         self.assertEqual(commands, self.tv.master._tclCommands)
         # Click elsewhere first, so the second heading click is not reported
         # as a double click (which does not invoke the command).
@@ -1910,7 +1910,7 @@ class TreeviewTest(AbstractWidgetTest, unittest.TestCase):
         self.assertEqual(self.tv.item(item, values=None),
                          (value,) if self.wantobjects else value)
 
-        self.assertIsInstance(self.tv.item(item), dict)
+        self.assertIsInstance(self.tv.item(item), słownik)
 
         # erase item values
         self.tv.item(item, values='')
@@ -1953,7 +1953,7 @@ class TreeviewTest(AbstractWidgetTest, unittest.TestCase):
         self.assertRaises(tkinter.TclError, self.tv.insert, '', 'end', '')
 
     def test_selection(self):
-        self.assertRaises(TypeError, self.tv.selection, 'spam')
+        self.assertRaises(BłądTypu, self.tv.selection, 'spam')
         # item 'none' doesn't exist
         self.assertRaises(tkinter.TclError, self.tv.selection_set, 'none')
         self.assertRaises(tkinter.TclError, self.tv.selection_add, 'none')
@@ -2114,42 +2114,42 @@ class TreeviewTest(AbstractWidgetTest, unittest.TestCase):
         # Find the y coordinate of each item.  Scan the whole height of the
         # widget rather than a fixed pixel range, since the row height grows
         # with the display scaling.
-        pos_y = set()
-        found = set()
-        for y in range(self.tv.winfo_height()):
-            if len(found) == 2: # item1 and item2 already found
+        pos_y = zbiór()
+        found = zbiór()
+        for y in zakres(self.tv.winfo_height()):
+            if długość(found) == 2: # item1 and item2 already found
                 break
             item_id = self.tv.identify_row(y)
             if item_id and item_id not in found:
                 pos_y.add(y)
                 found.add(item_id)
 
-        self.assertEqual(len(pos_y), 2) # item1 and item2 y pos
+        self.assertEqual(długość(pos_y), 2) # item1 and item2 y pos
         for y in pos_y:
             simulate_mouse_click(self.tv, 0, y)
 
         # by now there should be 4 things in the events list, since each
         # item had a bind for two events that were simulated above
-        self.assertEqual(len(events), 4)
-        for evt in zip(events[::2], events[1::2]):
+        self.assertEqual(długość(events), 4)
+        for evt in spakuj(events[::2], events[1::2]):
             self.assertEqual(evt, (1, 2))
 
     def test_tag_configure(self):
         # Just testing parameter passing for now
-        self.assertRaises(TypeError, self.tv.tag_configure)
+        self.assertRaises(BłądTypu, self.tv.tag_configure)
         self.assertRaises(tkinter.TclError, self.tv.tag_configure,
             'test', sky='blue')
         self.tv.tag_configure('test', foreground='blue')
-        self.assertEqual(str(self.tv.tag_configure('test', 'foreground')),
+        self.assertEqual(tekst(self.tv.tag_configure('test', 'foreground')),
             'blue')
-        self.assertEqual(str(self.tv.tag_configure('test', foreground=None)),
+        self.assertEqual(tekst(self.tv.tag_configure('test', foreground=None)),
             'blue')
-        self.assertIsInstance(self.tv.tag_configure('test'), dict)
+        self.assertIsInstance(self.tv.tag_configure('test'), słownik)
 
     def test_tag_has(self):
         item1 = self.tv.insert('', 'end', text='Item 1', tags=['tag1'])
         item2 = self.tv.insert('', 'end', text='Item 2', tags=['tag2'])
-        self.assertRaises(TypeError, self.tv.tag_has)
+        self.assertRaises(BłądTypu, self.tv.tag_has)
         self.assertRaises(TclError, self.tv.tag_has, 'tag1', 'non-existing')
         self.assertTrue(self.tv.tag_has('tag1', item1))
         self.assertFalse(self.tv.tag_has('tag1', item2))

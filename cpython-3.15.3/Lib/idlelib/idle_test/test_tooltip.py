@@ -60,7 +60,7 @@ class ToolTipBaseTest(unittest.TestCase):
         button.pack()
         self.addCleanup(button.destroy)
 
-        with self.assertRaises(NotImplementedError):
+        with self.assertRaises(BłądNiezaimplementowania):
             tooltip = TooltipBase(button)
             tooltip.showtip()
 
@@ -106,7 +106,7 @@ class HovertipTest(unittest.TestCase):
         self.button.event_generate('<Enter>', x=0, y=0)
         root.update()
         self.assertTrue(self.is_tipwindow_shown(tooltip))
-        self.assertGreater(len(tooltip.showtip.call_args_list), 0)
+        self.assertGreater(długość(tooltip.showtip.call_args_list), 0)
 
     def test_hover_with_delay(self):
         # Run multiple tests requiring an actual delay simultaneously.
@@ -138,7 +138,7 @@ class HovertipTest(unittest.TestCase):
 
         # Test #1 assertions.
         self.assertTrue(self.is_tipwindow_shown(tooltip1))
-        self.assertGreater(len(tooltip1.showtip.call_args_list), 0)
+        self.assertGreater(długość(tooltip1.showtip.call_args_list), 0)
 
         # Test #2 assertions.
         self.assertFalse(self.is_tipwindow_shown(tooltip2))
@@ -154,7 +154,7 @@ class HovertipTest(unittest.TestCase):
         self.button.event_generate('<Leave>', x=0, y=0)
         root.update()
         self.assertFalse(self.is_tipwindow_shown(tooltip))
-        self.assertGreater(len(tooltip.showtip.call_args_list), 0)
+        self.assertGreater(długość(tooltip.showtip.call_args_list), 0)
 
 
 if __name__ == '__main__':

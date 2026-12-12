@@ -17,7 +17,7 @@ class Var(Variable):
 
     def set(self, value):
         self.side_effect = True
-        super().set(value)
+        nadklasa().set(value)
 
 
 class TestBase(unittest.TestCase):
@@ -37,12 +37,12 @@ class TestVariable(TestBase):
     def test_default(self):
         v = Variable(self.root)
         self.assertEqual("", v.get())
-        self.assertRegex(str(v), r"^PY_VAR(\d+)$")
+        self.assertRegex(tekst(v), r"^PY_VAR(\d+)$")
 
     def test_name_and_value(self):
         v = Variable(self.root, "sample string", "varname")
         self.assertEqual("sample string", v.get())
-        self.assertEqual("varname", str(v))
+        self.assertEqual("varname", tekst(v))
 
     def test___del__(self):
         self.assertFalse(self.info_exists("varname"))
@@ -75,35 +75,35 @@ class TestVariable(TestBase):
         self.assertNotEqual(v1, v3)
 
         v4 = StringVar(self.root, name="abc")
-        self.assertEqual(str(v1), str(v4))
+        self.assertEqual(tekst(v1), tekst(v4))
         self.assertNotEqual(v1, v4)
 
-        V = type('Variable', (), {})
+        V = rodzaj('Variable', (), {})
         self.assertNotEqual(v1, V())
 
-        self.assertNotEqual(v1, object())
+        self.assertNotEqual(v1, obiekt())
         self.assertEqual(v1, ALWAYS_EQ)
 
         root2 = tkinter.Tk()
         self.addCleanup(root2.destroy)
         v5 = Variable(root2, name="abc")
-        self.assertEqual(str(v1), str(v5))
+        self.assertEqual(tekst(v1), tekst(v5))
         self.assertNotEqual(v1, v5)
 
     def test_invalid_name(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             Variable(self.root, name=123)
 
     def test_null_in_name(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             Variable(self.root, name='var\x00name')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.root.globalsetvar('var\x00name', "value")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.root.globalsetvar(b'var\x00name', "value")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.root.setvar('var\x00name', "value")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.root.setvar(b'var\x00name', "value")
 
     def test_initialize(self):
@@ -118,20 +118,20 @@ class TestVariable(TestBase):
             self.skipTest('requires Tcl version < 9.0')
         # Old interface
         v = Variable(self.root)
-        vname = str(v)
+        vname = tekst(v)
         self.assertEqual(v.trace, v.trace_variable)
         trace = []
         def read_tracer(*args):
             trace.append(('read',) + args)
         def write_tracer(*args):
             trace.append(('write',) + args)
-        with self.assertWarns(DeprecationWarning) as cm:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
             cb1 = v.trace_variable('r', read_tracer)
         self.assertEqual(cm.filename, __file__)
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             cb2 = v.trace_variable('wu', write_tracer)
-        with self.assertWarns(DeprecationWarning) as cm:
-            self.assertEqual(sorted(v.trace_vinfo()), [('r', cb1), ('wu', cb2)])
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
+            self.assertEqual(posortuj(v.trace_vinfo()), [('r', cb1), ('wu', cb2)])
         self.assertEqual(cm.filename, __file__)
         self.assertEqual(trace, [])
 
@@ -143,29 +143,29 @@ class TestVariable(TestBase):
         self.assertEqual(trace, [('read', vname, '', 'r')])
 
         trace = []
-        with self.assertWarns(DeprecationWarning):
-            info = sorted(v.trace_vinfo())
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
+            info = posortuj(v.trace_vinfo())
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             v.trace_vdelete('w', cb1)  # Wrong mode
-        with self.assertWarns(DeprecationWarning):
-            self.assertEqual(sorted(v.trace_vinfo()), info)
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
+            self.assertEqual(posortuj(v.trace_vinfo()), info)
         with self.assertRaises(TclError):
-            with self.assertWarns(DeprecationWarning):
+            with self.assertWarns(OstrzeżeniePrzestarzenia):
                 v.trace_vdelete('r', 'spam')  # Wrong command name
-        with self.assertWarns(DeprecationWarning):
-            self.assertEqual(sorted(v.trace_vinfo()), info)
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
+            self.assertEqual(posortuj(v.trace_vinfo()), info)
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             v.trace_vdelete('r', (cb1, 43)) # Wrong arguments
-        with self.assertWarns(DeprecationWarning):
-            self.assertEqual(sorted(v.trace_vinfo()), info)
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
+            self.assertEqual(posortuj(v.trace_vinfo()), info)
         v.get()
         self.assertEqual(trace, [('read', vname, '', 'r')])
 
         trace = []
-        with self.assertWarns(DeprecationWarning) as cm:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
             v.trace_vdelete('r', cb1)
         self.assertEqual(cm.filename, __file__)
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(v.trace_vinfo(), [('wu', cb2)])
         v.get()
         self.assertEqual(trace, [])
@@ -183,7 +183,7 @@ class TestVariable(TestBase):
 
     def test_trace(self):
         v = Variable(self.root)
-        vname = str(v)
+        vname = tekst(v)
         trace = []
         def read_tracer(*args):
             trace.append(('read',) + args)
@@ -191,7 +191,7 @@ class TestVariable(TestBase):
             trace.append(('write',) + args)
         tr1 = v.trace_add('read', read_tracer)
         tr2 = v.trace_add(['write', 'unset'], write_tracer)
-        self.assertEqual(sorted(v.trace_info()), [
+        self.assertEqual(posortuj(v.trace_info()), [
                          (('read',), tr1),
                          (('write', 'unset'), tr2)])
         self.assertEqual(trace, [])
@@ -204,12 +204,12 @@ class TestVariable(TestBase):
         self.assertEqual(trace, [('read', vname, '', 'read')])
 
         trace = []
-        info = sorted(v.trace_info())
+        info = posortuj(v.trace_info())
         v.trace_remove('write', tr1)  # Wrong mode
-        self.assertEqual(sorted(v.trace_info()), info)
+        self.assertEqual(posortuj(v.trace_info()), info)
         with self.assertRaises(TclError):
             v.trace_remove('read', 'spam')  # Wrong command name
-        self.assertEqual(sorted(v.trace_info()), info)
+        self.assertEqual(posortuj(v.trace_info()), info)
         v.get()
         self.assertEqual(trace, [('read', vname, '', 'read')])
 
@@ -267,7 +267,7 @@ class TestIntVar(TestBase):
     def test_invalid_value(self):
         v = IntVar(self.root, name="name")
         self.root.globalsetvar("name", "value")
-        with self.assertRaises((ValueError, TclError)):
+        with self.assertRaises((BłądWartości, TclError)):
             v.get()
 
 
@@ -294,7 +294,7 @@ class TestDoubleVar(TestBase):
     def test_invalid_value(self):
         v = DoubleVar(self.root, name="name")
         self.root.globalsetvar("name", "value")
-        with self.assertRaises((ValueError, TclError)):
+        with self.assertRaises((BłądWartości, TclError)):
             v.get()
 
 
@@ -339,24 +339,24 @@ class TestBooleanVar(TestBase):
             v.set("value")
         self.assertEqual(self.root.globalgetvar("name"), false)
         self.root.globalsetvar("name", "value")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             v.get()
         self.root.globalsetvar("name", "1.0")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             v.get()
 
 
 class DefaultRootTest(AbstractDefaultRootTest, unittest.TestCase):
 
     def test_variable(self):
-        self.assertRaises(RuntimeError, Variable)
+        self.assertRaises(BłądWykonania, Variable)
         root = tkinter.Tk()
         v = Variable()
         v.set("value")
         self.assertEqual(v.get(), "value")
         root.destroy()
         tkinter.NoDefaultRoot()
-        self.assertRaises(RuntimeError, Variable)
+        self.assertRaises(BłądWykonania, Variable)
 
 
 if __name__ == "__main__":

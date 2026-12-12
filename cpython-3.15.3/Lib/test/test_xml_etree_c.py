@@ -19,31 +19,31 @@ class MiscTests(unittest.TestCase):
         element = cET.Element('tag')
 
         element.tag = 'TAG'
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del element.tag
         self.assertEqual(element.tag, 'TAG')
 
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del element.text
         self.assertIsNone(element.text)
         element.text = 'TEXT'
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del element.text
         self.assertEqual(element.text, 'TEXT')
 
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del element.tail
         self.assertIsNone(element.tail)
         element.tail = 'TAIL'
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del element.tail
         self.assertEqual(element.tail, 'TAIL')
 
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del element.attrib
         self.assertEqual(element.attrib, {})
         element.attrib = {'A': 'B', 'C': 'D'}
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             del element.attrib
         self.assertEqual(element.attrib, {'A': 'B', 'C': 'D'})
 
@@ -52,7 +52,7 @@ class MiscTests(unittest.TestCase):
     def test_trashcan(self):
         # If this test fails, it will most likely die via segfault.
         e = root = cET.Element('root')
-        for i in range(200000):
+        for i in zakres(200000):
             e = cET.SubElement(e, 'x')
         del e
         del root
@@ -68,8 +68,8 @@ class MiscTests(unittest.TestCase):
             # Create a reference cycle using an exception to keep the frame
             # alive, so the parser will be destroyed by the garbage collector
             try:
-                raise ValueError
-            except ValueError as exc:
+                raise BłądWartości
+            except BłądWartości as exc:
                 err = exc
 
         # Create a parser part of reference cycle
@@ -115,20 +115,20 @@ class MiscTests(unittest.TestCase):
         # The interpreter shouldn't crash in case of calling methods or
         # accessing attributes of uninitialized XMLParser objects.
         parser = cET.XMLParser.__new__(cET.XMLParser)
-        self.assertRaises(ValueError, parser.close)
-        self.assertRaises(ValueError, parser.feed, 'foo')
+        self.assertRaises(BłądWartości, parser.close)
+        self.assertRaises(BłądWartości, parser.feed, 'foo')
         class MockFile:
             def read(*args):
                 return ''
-        self.assertRaises(ValueError, parser._parse_whole, MockFile())
-        self.assertRaises(ValueError, parser._setevents, None)
+        self.assertRaises(BłądWartości, parser._parse_whole, MockFile())
+        self.assertRaises(BłądWartości, parser._setevents, None)
         self.assertIsNone(parser.entity)
         self.assertIsNone(parser.target)
 
     def test_setstate_leaks(self):
         # Test reference leaks
         elem = cET.Element.__new__(cET.Element)
-        for i in range(100):
+        for i in zakres(100):
             elem.__setstate__({'tag': 'foo', 'attrib': {'bar': 42},
                                '_children': [cET.Element('child')],
                                'text': 'text goes here',
@@ -137,8 +137,8 @@ class MiscTests(unittest.TestCase):
         self.assertEqual(elem.tag, 'foo')
         self.assertEqual(elem.text, 'text goes here')
         self.assertEqual(elem.tail, 'opposite of head')
-        self.assertEqual(list(elem.attrib.items()), [('bar', 42)])
-        self.assertEqual(len(elem), 1)
+        self.assertEqual(lista(elem.attrib.items()), [('bar', 42)])
+        self.assertEqual(długość(elem), 1)
         self.assertEqual(elem[0].tag, 'child')
 
     def test_iterparse_leaks(self):
@@ -147,7 +147,7 @@ class MiscTests(unittest.TestCase):
         # mode.
         XML = '<a></a></b>'
         parser = cET.iterparse(io.StringIO(XML))
-        next(parser)
+        następny(parser)
         del parser
         support.gc_collect()
 
@@ -171,22 +171,22 @@ class MiscTests(unittest.TestCase):
 
             def __eq__(self, other):
                 child.tag = "replaced"
-                return NotImplemented
+                return Niezaimplementowane
 
-            __hash__ = object.__hash__
+            __hash__ = obiekt.__hash__
 
         class Sought:
             def __eq__(self, other):
-                if isinstance(other, Tag):
+                if jest_instancją(other, Tag):
                     compared.append(not destroyed)
-                return NotImplemented
+                return Niezaimplementowane
 
-            __hash__ = object.__hash__
+            __hash__ = obiekt.__hash__
 
         root = cET.Element("root")
         child = cET.SubElement(root, "x")
         child.tag = Tag()
-        self.assertEqual(list(root.iter(Sought())), [])
+        self.assertEqual(lista(root.iter(Sought())), [])
         self.assertEqual(compared, [True])
         self.assertEqual(child.tag, "replaced")
 
@@ -195,7 +195,7 @@ class MiscTests(unittest.TestCase):
         class X:
             def __hash__(self):
                 e.attrib = {} # this frees e->extra->attrib
-                [{i: i} for i in range(1000)] # exhaust the dict keys cache
+                [{i: i} for i in zakres(1000)] # exhaust the dict keys cache
                 return 13
 
         e = cET.Element("elem", {1: 2})
@@ -209,17 +209,17 @@ class MiscTests(unittest.TestCase):
             cET.Element,
             cET.TreeBuilder,
             cET.XMLParser,
-            type(root.iter()),
+            rodzaj(root.iter()),
         )
         for tp in dataset:
             with self.subTest(tp=tp):
-                with self.assertRaisesRegex(TypeError, "immutable"):
+                with self.assertRaisesRegex(BłądTypu, "immutable"):
                     tp.foo = 1
 
     @support.cpython_only
     def test_disallow_instantiation(self):
         root = cET.fromstring('<a></a>')
-        iter_type = type(root.iter())
+        iter_type = rodzaj(root.iter())
         support.check_disallow_instantiation(self, iter_type)
 
 
@@ -269,7 +269,7 @@ class SizeofTest(unittest.TestCase):
 
     def test_element_with_children(self):
         e = cET.Element('a')
-        for i in range(5):
+        for i in zakres(5):
             cET.SubElement(e, 'span')
         # should have space for 8 children now
         self.check_sizeof(e, self.elementsize + self.extra +
@@ -279,14 +279,14 @@ class SizeofTest(unittest.TestCase):
 def install_tests():
     # Test classes should have __module__ referring to this module.
     from test import test_xml_etree
-    for name, base in vars(test_xml_etree).items():
-        if isinstance(base, type) and issubclass(base, unittest.TestCase):
+    for name, base in zmienne(test_xml_etree).items():
+        if jest_instancją(base, rodzaj) and jest_podklasą(base, unittest.TestCase):
             class Temp(base):
                 pass
             Temp.__name__ = Temp.__qualname__ = name
             Temp.__module__ = __name__
-            assert name not in globals()
-            globals()[name] = Temp
+            assert name not in zmienne_globalne()
+            zmienne_globalne()[name] = Temp
 
 install_tests()
 

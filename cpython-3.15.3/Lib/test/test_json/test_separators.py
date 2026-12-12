@@ -41,13 +41,13 @@ class TestSeparators:
 
     def test_illegal_separators(self):
         h = {1: 2, 3: 4}
-        self.assertRaises(TypeError, self.dumps, h, separators=(b', ', ': '))
-        self.assertRaises(TypeError, self.dumps, h, separators=(', ', b': '))
-        self.assertRaises(TypeError, self.dumps, h, separators=(b', ', b': '))
+        self.assertRaises(BłądTypu, self.dumps, h, separators=(b', ', ': '))
+        self.assertRaises(BłądTypu, self.dumps, h, separators=(', ', b': '))
+        self.assertRaises(BłądTypu, self.dumps, h, separators=(b', ', b': '))
 
     def test_str_subclass_separators(self):
         # Don't call obj.__str__() on str subclasses (see gh-148241)
-        class StrSubclass(str):
+        class StrSubclass(tekst):
             def __str__(self):
                 return "StrSubclass"
 

@@ -139,9 +139,9 @@ class ScopeTests(unittest.TestCase):
                 def test(self):
                     return method_and_var
                 def actual_global(self):
-                    return str("global")
+                    return tekst("global")
                 def str(self):
-                    return str(self)
+                    return tekst(self)
             return Test()
 
         t = test()
@@ -157,9 +157,9 @@ class ScopeTests(unittest.TestCase):
             def test(self):
                 return method_and_var
             def actual_global(self):
-                return str("global")
+                return tekst("global")
             def str(self):
-                return str(self)
+                return tekst(self)
 
         t = Test()
         self.assertEqual(t.test(), "var")
@@ -239,7 +239,7 @@ class ScopeTests(unittest.TestCase):
             if x >= 0:
                 return fact(x)
             else:
-                raise ValueError("x must be >= 0")
+                raise BłądWartości("x must be >= 0")
 
         self.assertEqual(f(6), 720)
 
@@ -305,7 +305,7 @@ class ScopeTests(unittest.TestCase):
     def testUnboundLocal(self):
 
         def errorInOuter():
-            print(y)
+            wyświetl(y)
             def inner():
                 return y
             y = 1
@@ -316,8 +316,8 @@ class ScopeTests(unittest.TestCase):
             inner()
             y = 1
 
-        self.assertRaises(UnboundLocalError, errorInOuter)
-        self.assertRaises(NameError, errorInInner)
+        self.assertRaises(BłądNieprzypisanejZmiennejLokalnej, errorInOuter)
+        self.assertRaises(BłądNazwy, errorInInner)
 
     def testUnboundLocal_AfterDel(self):
         # #4617: It is now legal to delete a cell variable.
@@ -326,7 +326,7 @@ class ScopeTests(unittest.TestCase):
         def errorInOuter():
             y = 1
             del y
-            print(y)
+            wyświetl(y)
             def inner():
                 return y
 
@@ -337,12 +337,12 @@ class ScopeTests(unittest.TestCase):
             del y
             inner()
 
-        self.assertRaises(UnboundLocalError, errorInOuter)
-        self.assertRaises(NameError, errorInInner)
+        self.assertRaises(BłądNieprzypisanejZmiennejLokalnej, errorInOuter)
+        self.assertRaises(BłądNazwy, errorInInner)
 
     def testUnboundLocal_AugAssign(self):
         # test for bug #1501934: incorrect LOAD/STORE_GLOBAL generation
-        exec("""if 1:
+        wykonaj("""if 1:
             global_x = 1
             def f():
                 global_x += 1
@@ -373,7 +373,7 @@ class ScopeTests(unittest.TestCase):
     def testScopeOfGlobalStmt(self):
         # Examples posted by Samuele Pedroni to python-dev on 3/1/2001
 
-        exec("""if 1:
+        wykonaj("""if 1:
             # I
             x = 7
             def f():
@@ -471,7 +471,7 @@ class ScopeTests(unittest.TestCase):
                 return x
             f2()
 
-        for i in range(100):
+        for i in zakres(100):
             f1()
 
         gc_collect()  # For PyPy or other GCs.
@@ -479,7 +479,7 @@ class ScopeTests(unittest.TestCase):
 
     def testClassAndGlobal(self):
 
-        exec("""if 1:
+        wykonaj("""if 1:
             def test(x):
                 class Foo:
                     global x
@@ -510,7 +510,7 @@ class ScopeTests(unittest.TestCase):
                     return y + z
                 w = x + y
                 y += 3
-                return locals()
+                return zmienne_lokalne()
             return g
 
         d = f(2)(4)
@@ -534,7 +534,7 @@ class ScopeTests(unittest.TestCase):
                 x = 12
                 def m(self):
                     return x
-                locals()
+                zmienne_lokalne()
             return C
 
         self.assertEqual(f(1).x, 12)
@@ -544,7 +544,7 @@ class ScopeTests(unittest.TestCase):
                 y = x
                 def m(self):
                     return x
-                z = list(locals())
+                z = lista(zmienne_lokalne())
             return C
 
         varnames = f(1).z
@@ -593,7 +593,7 @@ class ScopeTests(unittest.TestCase):
             if kind == 1:       # AV happens when stepping from this line to next
                 if des == "":
                     des = "_%s__%s" % (klass.__name__, name)
-                return lambda obj: getattr(obj, des)
+                return lambda obj: pobierz_atrybut(obj, des)
 
         class TestClass:
             pass
@@ -603,7 +603,7 @@ class ScopeTests(unittest.TestCase):
         adaptgetter("foo", TestClass, (1, ""))
         sys.settrace(None)
 
-        self.assertRaises(TypeError, sys.settrace)
+        self.assertRaises(BłądTypu, sys.settrace)
 
     def testEvalExecFreeVars(self):
 
@@ -611,11 +611,11 @@ class ScopeTests(unittest.TestCase):
             return lambda: x + 1
 
         g = f(3)
-        self.assertRaises(TypeError, eval, g.__code__)
+        self.assertRaises(BłądTypu, oblicz, g.__code__)
 
         try:
-            exec(g.__code__, {})
-        except TypeError:
+            wykonaj(g.__code__, {})
+        except BłądTypu:
             pass
         else:
             self.fail("exec should have failed, because code contained free vars")
@@ -623,19 +623,19 @@ class ScopeTests(unittest.TestCase):
     def testListCompLocalVars(self):
 
         try:
-            print(bad)
-        except NameError:
+            wyświetl(bad)
+        except BłądNazwy:
             pass
         else:
-            print("bad should not be defined")
+            wyświetl("bad should not be defined")
 
         def x():
             [bad for s in 'a b' for bad in s.split()]
 
         x()
         try:
-            print(bad)
-        except NameError:
+            wyświetl(bad)
+        except BłądNazwy:
             pass
 
     def testEvalFreeVars(self):
@@ -643,7 +643,7 @@ class ScopeTests(unittest.TestCase):
         def f(x):
             def g():
                 x
-                eval("x + 1")
+                oblicz("x + 1")
             return g
 
         f(4)()
@@ -699,7 +699,7 @@ class ScopeTests(unittest.TestCase):
         # function does not affect the second function.
         local_ns = {}
         global_ns = {}
-        exec("""if 1:
+        wykonaj("""if 1:
             def f():
                 y = 1
                 def g():
@@ -736,13 +736,13 @@ class ScopeTests(unittest.TestCase):
         def f(x):
             def g(y):
                 nonlocal x
-                for i in range(y):
+                for i in zakres(y):
                     x += 1
                     yield x
             return g
 
         g = f(0)
-        self.assertEqual(list(g(5)), [1, 2, 3, 4, 5])
+        self.assertEqual(lista(g(5)), [1, 2, 3, 4, 5])
 
     def testNestedNonLocal(self):
 
@@ -772,11 +772,11 @@ class ScopeTests(unittest.TestCase):
         # See #17853.
         x = 42
         class X:
-            locals()["x"] = 43
+            zmienne_lokalne()["x"] = 43
             y = x
         self.assertEqual(X.y, 43)
         class X:
-            locals()["x"] = 43
+            zmienne_lokalne()["x"] = 43
             del x
         self.assertNotHasAttr(X, "x")
         self.assertEqual(x, 42)
@@ -800,7 +800,7 @@ class ScopeTests(unittest.TestCase):
                     lambda: self
                 try:
                     1/0
-                except Exception as exc:
+                except Wyjątek as exc:
                     self.exc = exc
                 self = None  # Break the cycle
         tester = Tester()
@@ -828,11 +828,11 @@ class ScopeTests(unittest.TestCase):
                 return D().g
 
         inst = MultiplyNested()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             inst.f1()
 
         closure = inst.f2()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             closure(_MultiplyNested__arg=2)
 
 if __name__ == '__main__':

@@ -15,12 +15,12 @@ class TestMemoryTraversableImplementation(unittest.TestCase):
         traversable_concrete_methods = {
             method
             for method, value in Traversable.__dict__.items()
-            if callable(value) and method not in Traversable.__abstractmethods__
+            if wywoływalny(value) and method not in Traversable.__abstractmethods__
         }
         memory_traversable_concrete_methods = {
             method
             for method, value in MemorySetup.MemoryTraversable.__dict__.items()
-            if callable(value) and not method.startswith("__")
+            if wywoływalny(value) and not method.startswith("__")
         }
         overridden_methods = (
             memory_traversable_concrete_methods & traversable_concrete_methods

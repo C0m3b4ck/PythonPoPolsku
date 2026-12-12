@@ -11,12 +11,12 @@ fcntl = import_module('fcntl')
 termios = import_module('termios')
 
 class IoctlTestsTty(unittest.TestCase):
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         TIOCGPGRP = support.get_attribute(termios, 'TIOCGPGRP')
         try:
-            tty = open("/dev/tty", "rb")
-        except OSError:
+            tty = otwórz("/dev/tty", "rb")
+        except BłądSystemuOperacyjnego:
             raise unittest.SkipTest("Unable to open /dev/tty")
         with tty:
             # Skip if another process is in foreground
@@ -30,45 +30,45 @@ class IoctlTestsTty(unittest.TestCase):
         # If this process has been put into the background, TIOCGPGRP returns
         # the session ID instead of the process group id.
         ids = (os.getpgrp(), os.getsid(0))
-        with open("/dev/tty", "rb") as tty:
+        with otwórz("/dev/tty", "rb") as tty:
             # string
             buf = " "*8
             r = fcntl.ioctl(tty, termios.TIOCGPGRP, buf)
-            self.assertIsInstance(r, bytes)
-            rpgrp = memoryview(r).cast('i')[0]
+            self.assertIsInstance(r, bajty)
+            rpgrp = widok_pamięci(r).cast('i')[0]
             self.assertIn(rpgrp, ids)
 
             # bytes
             buf = b" "*8
             r = fcntl.ioctl(tty, termios.TIOCGPGRP, buf)
-            self.assertIsInstance(r, bytes)
-            rpgrp = memoryview(r).cast('i')[0]
+            self.assertIsInstance(r, bajty)
+            rpgrp = widok_pamięci(r).cast('i')[0]
             self.assertIn(rpgrp, ids)
 
             # read-only buffer
-            r = fcntl.ioctl(tty, termios.TIOCGPGRP, memoryview(buf))
-            self.assertIsInstance(r, bytes)
-            rpgrp = memoryview(r).cast('i')[0]
+            r = fcntl.ioctl(tty, termios.TIOCGPGRP, widok_pamięci(buf))
+            self.assertIsInstance(r, bajty)
+            rpgrp = widok_pamięci(r).cast('i')[0]
             self.assertIn(rpgrp, ids)
 
     def test_ioctl_mutable_buf(self):
         ids = (os.getpgrp(), os.getsid(0))
-        with open("/dev/tty", "rb") as tty:
-            buf = bytearray(b" "*8)
+        with otwórz("/dev/tty", "rb") as tty:
+            buf = tablica_bajtów(b" "*8)
             r = fcntl.ioctl(tty, termios.TIOCGPGRP, buf)
             self.assertEqual(r, 0)
-            rpgrp = memoryview(buf).cast('i')[0]
+            rpgrp = widok_pamięci(buf).cast('i')[0]
             self.assertIn(rpgrp, ids)
 
     def test_ioctl_no_mutate_buf(self):
         ids = (os.getpgrp(), os.getsid(0))
-        with open("/dev/tty", "rb") as tty:
-            buf = bytearray(b" "*8)
-            save_buf = bytes(buf)
+        with otwórz("/dev/tty", "rb") as tty:
+            buf = tablica_bajtów(b" "*8)
+            save_buf = bajty(buf)
             r = fcntl.ioctl(tty, termios.TIOCGPGRP, buf, False)
-            self.assertEqual(bytes(buf), save_buf)
-            self.assertIsInstance(r, bytes)
-            rpgrp = memoryview(r).cast('i')[0]
+            self.assertEqual(bajty(buf), save_buf)
+            self.assertIsInstance(r, bajty)
+            rpgrp = widok_pamięci(r).cast('i')[0]
             self.assertIn(rpgrp, ids)
 
     def _create_int_buf(self, nbytes=None):
@@ -79,7 +79,7 @@ class IoctlTestsTty(unittest.TestCase):
         if nbytes is not None:
             # Extend the buffer so that it is exactly `nbytes` bytes long
             buf.extend([fill] * (nbytes // intsize))
-            self.assertEqual(len(buf) * intsize, nbytes)   # sanity check
+            self.assertEqual(długość(buf) * intsize, nbytes)   # sanity check
         else:
             buf.append(fill)
         return buf
@@ -87,7 +87,7 @@ class IoctlTestsTty(unittest.TestCase):
     def _check_ioctl_mutate_len(self, nbytes=None):
         ids = (os.getpgrp(), os.getsid(0))
         buf = self._create_int_buf(nbytes)
-        with open("/dev/tty", "rb") as tty:
+        with otwórz("/dev/tty", "rb") as tty:
             r = fcntl.ioctl(tty, termios.TIOCGPGRP, buf)
         rpgrp = buf[0]
         self.assertEqual(r, 0)
@@ -96,24 +96,24 @@ class IoctlTestsTty(unittest.TestCase):
     def _check_ioctl_not_mutate_len(self, nbytes=None):
         ids = (os.getpgrp(), os.getsid(0))
         buf = self._create_int_buf(nbytes)
-        save_buf = bytes(buf)
-        with open("/dev/tty", "rb") as tty:
+        save_buf = bajty(buf)
+        with otwórz("/dev/tty", "rb") as tty:
             r = fcntl.ioctl(tty, termios.TIOCGPGRP, buf, False)
-        self.assertIsInstance(r, bytes)
-        self.assertEqual(len(r), len(save_buf))
-        self.assertEqual(bytes(buf), save_buf)
+        self.assertIsInstance(r, bajty)
+        self.assertEqual(długość(r), długość(save_buf))
+        self.assertEqual(bajty(buf), save_buf)
         rpgrp = array.array('i', r)[0]
-        rpgrp = memoryview(r).cast('i')[0]
+        rpgrp = widok_pamięci(r).cast('i')[0]
         self.assertIn(rpgrp, ids)
 
-        buf = bytes(buf)
-        with open("/dev/tty", "rb") as tty:
+        buf = bajty(buf)
+        with otwórz("/dev/tty", "rb") as tty:
             r = fcntl.ioctl(tty, termios.TIOCGPGRP, buf, True)
-        self.assertIsInstance(r, bytes)
-        self.assertEqual(len(r), len(save_buf))
+        self.assertIsInstance(r, bajty)
+        self.assertEqual(długość(r), długość(save_buf))
         self.assertEqual(buf, save_buf)
         rpgrp = array.array('i', r)[0]
-        rpgrp = memoryview(r).cast('i')[0]
+        rpgrp = widok_pamięci(r).cast('i')[0]
         self.assertIn(rpgrp, ids)
 
     def test_ioctl_mutate(self):
@@ -131,14 +131,14 @@ class IoctlTestsTty(unittest.TestCase):
         self._check_ioctl_not_mutate_len(1024)
 
 
-@unittest.skipUnless(hasattr(os, 'openpty'), "need os.openpty()")
+@unittest.skipUnless(ma_atrybut(os, 'openpty'), "need os.openpty()")
 class IoctlTestsPty(unittest.TestCase):
     def setUp(self):
         self.master_fd, self.slave_fd = os.openpty()
         self.addCleanup(os.close, self.slave_fd)
         self.addCleanup(os.close, self.master_fd)
 
-    @unittest.skipUnless(hasattr(termios, 'TCFLSH'), 'requires termios.TCFLSH')
+    @unittest.skipUnless(ma_atrybut(termios, 'TCFLSH'), 'requires termios.TCFLSH')
     def test_ioctl_clear_input_or_output(self):
         wfd = self.slave_fd
         rfd = self.master_fd
@@ -166,7 +166,7 @@ class IoctlTestsPty(unittest.TestCase):
 
     @support.skip_android_selinux('tcflow')
     @unittest.skipUnless(sys.platform in ('linux', 'android'), 'only works on Linux')
-    @unittest.skipUnless(hasattr(termios, 'TCXONC'), 'requires termios.TCXONC')
+    @unittest.skipUnless(ma_atrybut(termios, 'TCXONC'), 'requires termios.TCXONC')
     def test_ioctl_suspend_and_resume_output(self):
         wfd = self.slave_fd
         rfd = self.master_fd
@@ -201,15 +201,15 @@ class IoctlTestsPty(unittest.TestCase):
         new_winsz = struct.unpack("HHHH", result)
         self.assertEqual(new_winsz[:2], (20, 40))
 
-    @unittest.skipUnless(hasattr(fcntl, 'FICLONE'), 'need fcntl.FICLONE')
+    @unittest.skipUnless(ma_atrybut(fcntl, 'FICLONE'), 'need fcntl.FICLONE')
     def test_bad_fd(self):
         # gh-134744: Test error handling
         fd = os_helper.make_bad_fd()
-        with self.assertRaises(OSError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             fcntl.ioctl(fd, fcntl.FICLONE, fd)
-        with self.assertRaises(OSError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             fcntl.ioctl(fd, fcntl.FICLONE, b'\0' * 10)
-        with self.assertRaises(OSError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             fcntl.ioctl(fd, fcntl.FICLONE, b'\0' * 2048)
 
 

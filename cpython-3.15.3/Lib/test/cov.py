@@ -16,17 +16,17 @@ import sys
 
 mon = sys.monitoring
 
-FileName = str
-LineNo = int
-Location = tuple[FileName, LineNo]
+FileName = tekst
+LineNo = liczba_całkowita
+Location = krotka[FileName, LineNo]
 
-coverage: set[Location] = set()
+coverage: zbiór[Location] = zbiór()
 
 
 # `types` and `typing` aren't imported to avoid invalid coverage
 def add_line(
     code: "types.CodeType",
-    lineno: int,
+    lineno: liczba_całkowita,
 ) -> "typing.Literal[sys.monitoring.DISABLE]":
     coverage.add((code.co_filename, lineno))
     return mon.DISABLE

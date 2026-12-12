@@ -75,12 +75,12 @@ class ParseArgsTestCase(unittest.TestCase):
     Test regrtest's argument parsing, function _parse_args().
     """
 
-    @staticmethod
+    @metoda_statyczna
     def parse_args(args):
         return cmdline._parse_args(args)
 
     def checkError(self, args, msg):
-        with support.captured_stderr() as err, self.assertRaises(SystemExit):
+        with support.captured_stderr() as err, self.assertRaises(WyjścieSystemowe):
             self.parse_args(args)
         self.assertIn(msg, err.getvalue())
 
@@ -88,7 +88,7 @@ class ParseArgsTestCase(unittest.TestCase):
         for opt in '-h', '--help':
             with self.subTest(opt=opt):
                 with support.captured_stdout() as out, \
-                     self.assertRaises(SystemExit):
+                     self.assertRaises(WyjścieSystemowe):
                     self.parse_args([opt])
                 self.assertIn('Run Python regression tests.', out.getvalue())
 
@@ -171,7 +171,7 @@ class ParseArgsTestCase(unittest.TestCase):
         ns = self.parse_args(['--randomize'])
         regrtest = main.Regrtest(ns)
         self.assertFalse(regrtest.randomize)
-        self.assertIsInstance(regrtest.random_seed, str)
+        self.assertIsInstance(regrtest.random_seed, tekst)
         self.assertEqual(regrtest.random_seed, '1697839080')
 
     @os_helper.without_source_date_epoch
@@ -179,7 +179,7 @@ class ParseArgsTestCase(unittest.TestCase):
         ns = self.parse_args(['--randomize'])
         regrtest = main.Regrtest(ns)
         self.assertTrue(regrtest.randomize)
-        self.assertIsInstance(regrtest.random_seed, int)
+        self.assertIsInstance(regrtest.random_seed, liczba_całkowita)
 
     def test_no_randomize(self):
         ns = self.parse_args([])
@@ -252,9 +252,9 @@ class ParseArgsTestCase(unittest.TestCase):
         self.assertEqual(ns.match_tests, [('pattern1', False), ('pattern2', True)])
 
         self.addCleanup(os_helper.unlink, os_helper.TESTFN)
-        with open(os_helper.TESTFN, "w") as fp:
-            print('matchfile1', file=fp)
-            print('matchfile2', file=fp)
+        with otwórz(os_helper.TESTFN, "w") as fp:
+            wyświetl('matchfile1', file=fp)
+            wyświetl('matchfile2', file=fp)
 
         filename = os.path.abspath(os_helper.TESTFN)
         ns = self.parse_args(['-m', 'match', '--matchfile', filename])
@@ -287,7 +287,7 @@ class ParseArgsTestCase(unittest.TestCase):
                 ns = self.parse_args([opt, 'gui', opt, 'none', opt, 'network'])
                 self.assertEqual(ns.use_resources, {'network': None})
 
-                expected = dict.fromkeys(cmdline.ALL_RESOURCES)
+                expected = słownik.fromkeys(cmdline.ALL_RESOURCES)
                 del expected['gui']
                 ns = self.parse_args([opt, 'all,-gui'])
                 self.assertEqual(ns.use_resources, expected)
@@ -296,7 +296,7 @@ class ParseArgsTestCase(unittest.TestCase):
                 self.checkError([opt, 'foo'], 'invalid resource')
 
                 # all + a resource not part of "all"
-                expected = dict.fromkeys(cmdline.ALL_RESOURCES)
+                expected = słownik.fromkeys(cmdline.ALL_RESOURCES)
                 expected['tzdata'] = None
                 ns = self.parse_args([opt, 'all,tzdata'])
                 self.assertEqual(ns.use_resources, expected)
@@ -317,7 +317,7 @@ class ParseArgsTestCase(unittest.TestCase):
                 ns = self.parse_args([opt, 'xpickle=2.7,-xpickle'])
                 self.assertEqual(ns.use_resources, {})
 
-                expected = dict.fromkeys(cmdline.ALL_RESOURCES)
+                expected = słownik.fromkeys(cmdline.ALL_RESOURCES)
                 expected['xpickle'] = '2.7'
                 ns = self.parse_args([opt, 'all,xpickle=2.7'])
                 self.assertEqual(ns.use_resources, expected)
@@ -484,7 +484,7 @@ class ParseArgsTestCase(unittest.TestCase):
         self.assertEqual(regrtest.want_rerun, rerun)
         self.assertEqual(regrtest.fail_rerun, False)
         self.assertEqual(regrtest.randomize, randomize)
-        self.assertIsInstance(regrtest.random_seed, int)
+        self.assertIsInstance(regrtest.random_seed, liczba_całkowita)
         self.assertTrue(regrtest.fail_env_changed)
         self.assertTrue(regrtest.print_slowest)
         self.assertEqual(regrtest.output_on_failure, output_on_failure)
@@ -493,14 +493,14 @@ class ParseArgsTestCase(unittest.TestCase):
 
     def test_fast_ci(self):
         args = ['--fast-ci']
-        use_resources = dict.fromkeys(cmdline.ALL_RESOURCES)
+        use_resources = słownik.fromkeys(cmdline.ALL_RESOURCES)
         del use_resources['cpu']
         regrtest = self.check_ci_mode(args, use_resources)
         self.assertEqual(regrtest.timeout, 10 * 60)
 
     def test_fast_ci_python_cmd(self):
         args = ['--fast-ci', '--python', 'python -X dev']
-        use_resources = dict.fromkeys(cmdline.ALL_RESOURCES)
+        use_resources = słownik.fromkeys(cmdline.ALL_RESOURCES)
         del use_resources['cpu']
         regrtest = self.check_ci_mode(args, use_resources, rerun=False)
         self.assertEqual(regrtest.timeout, 10 * 60)
@@ -509,14 +509,14 @@ class ParseArgsTestCase(unittest.TestCase):
     def test_fast_ci_resource(self):
         # it should be possible to override resources individually
         args = ['--fast-ci', '-u-network']
-        use_resources = dict.fromkeys(cmdline.ALL_RESOURCES)
+        use_resources = słownik.fromkeys(cmdline.ALL_RESOURCES)
         del use_resources['cpu']
         del use_resources['network']
         self.check_ci_mode(args, use_resources)
 
     def test_fast_ci_verbose(self):
         args = ['--fast-ci', '--verbose']
-        use_resources = dict.fromkeys(cmdline.ALL_RESOURCES)
+        use_resources = słownik.fromkeys(cmdline.ALL_RESOURCES)
         del use_resources['cpu']
         regrtest = self.check_ci_mode(args, use_resources,
                                       output_on_failure=False)
@@ -524,12 +524,12 @@ class ParseArgsTestCase(unittest.TestCase):
 
     def test_slow_ci(self):
         args = ['--slow-ci']
-        use_resources = dict.fromkeys(cmdline.ALL_RESOURCES)
+        use_resources = słownik.fromkeys(cmdline.ALL_RESOURCES)
         regrtest = self.check_ci_mode(args, use_resources)
         self.assertEqual(regrtest.timeout, 20 * 60)
 
     def test_ci_no_randomize(self):
-        use_resources = dict.fromkeys(cmdline.ALL_RESOURCES)
+        use_resources = słownik.fromkeys(cmdline.ALL_RESOURCES)
         self.check_ci_mode(
             ["--slow-ci", "--no-randomize"], use_resources, randomize=False
         )
@@ -580,9 +580,9 @@ class ParseArgsTestCase(unittest.TestCase):
 
 @dataclasses.dataclass(slots=True)
 class Rerun:
-    name: str
-    match: str | None
-    success: bool
+    name: tekst
+    match: tekst | None
+    success: logiczna
 
 
 class BaseTestCase(unittest.TestCase):
@@ -618,9 +618,9 @@ class BaseTestCase(unittest.TestCase):
         self.addCleanup(os_helper.unlink, path)
         # Use 'x' mode to ensure that we do not override existing tests
         try:
-            with open(path, 'x', encoding='utf-8') as fp:
+            with otwórz(path, 'x', encoding='utf-8') as fp:
                 fp.write(code)
-        except PermissionError as exc:
+        except BłądUprawnień as exc:
             if not sysconfig.is_python_build():
                 self.skipTest("cannot write %s: %s" % (path, exc))
             raise
@@ -644,7 +644,7 @@ class BaseTestCase(unittest.TestCase):
         regex = (fr'^{LOG_PREFIX}\[ *[0-9]+(?:/ *[0-9]+)*\] '
                  fr'({self.TESTNAME_REGEX}) {RESULT_REGEX}')
         parser = re.finditer(regex, output, re.MULTILINE)
-        return list(match.group(1) for match in parser)
+        return lista(match.group(1) for match in parser)
 
     def check_executed_tests(self, output, tests, *, stats,
                              skipped=(), failed=(),
@@ -654,21 +654,21 @@ class BaseTestCase(unittest.TestCase):
                              randomize=False, parallel=False, interrupted=False,
                              fail_env_changed=False,
                              forever=False, filtered=False):
-        if isinstance(tests, str):
+        if jest_instancją(tests, tekst):
             tests = [tests]
-        if isinstance(skipped, str):
+        if jest_instancją(skipped, tekst):
             skipped = [skipped]
-        if isinstance(resource_denied, str):
+        if jest_instancją(resource_denied, tekst):
             resource_denied = [resource_denied]
-        if isinstance(failed, str):
+        if jest_instancją(failed, tekst):
             failed = [failed]
-        if isinstance(env_changed, str):
+        if jest_instancją(env_changed, tekst):
             env_changed = [env_changed]
-        if isinstance(omitted, str):
+        if jest_instancją(omitted, tekst):
             omitted = [omitted]
-        if isinstance(run_no_tests, str):
+        if jest_instancją(run_no_tests, tekst):
             run_no_tests = [run_no_tests]
-        if isinstance(stats, int):
+        if jest_instancją(stats, liczba_całkowita):
             stats = TestStats(stats)
         if parallel:
             randomize = True
@@ -680,11 +680,11 @@ class BaseTestCase(unittest.TestCase):
                 rerun_failed.append(rerun.name)
 
         executed = self.parse_executed_tests(output)
-        total_tests = list(tests)
+        total_tests = lista(tests)
         if rerun is not None:
             total_tests.append(rerun.name)
         if randomize:
-            self.assertEqual(set(executed), set(total_tests), output)
+            self.assertEqual(zbiór(executed), zbiór(total_tests), output)
         else:
             self.assertEqual(executed, total_tests, output)
 
@@ -692,8 +692,8 @@ class BaseTestCase(unittest.TestCase):
             return 's' if count != 1 else ''
 
         def list_regex(line_format, tests):
-            count = len(tests)
-            names = ' '.join(sorted(tests))
+            count = długość(tests)
+            names = ' '.join(posortuj(tests))
             regex = line_format % (count, plural(count))
             regex = r'%s:\n    %s$' % (regex, names)
             return regex
@@ -713,11 +713,11 @@ class BaseTestCase(unittest.TestCase):
         if env_changed:
             # Every test is listed on a separate line, followed by the
             # reasons why the environment was altered, one per line.
-            count = len(env_changed)
+            count = długość(env_changed)
             regex = (r'%s test%s altered the execution environment '
                      r'\(env changed\):\n' % (count, plural(count)))
             regex += ''.join(r'    %s:?\n(?:        .*\n)*' % re.escape(name)
-                             for name in sorted(env_changed))
+                             for name in posortuj(env_changed))
             self.check_line(output, regex)
 
         if omitted:
@@ -738,8 +738,8 @@ class BaseTestCase(unittest.TestCase):
             regex = list_regex('%s test%s run no tests', run_no_tests)
             self.check_line(output, regex)
 
-        good = (len(tests) - len(skipped) - len(resource_denied) - len(failed)
-                - len(omitted) - len(env_changed) - len(run_no_tests))
+        good = (długość(tests) - długość(skipped) - długość(resource_denied) - długość(failed)
+                - długość(omitted) - długość(env_changed) - długość(run_no_tests))
         if good:
             regex = r'%s test%s OK\.' % (good, plural(good))
             if not skipped and not failed and (rerun is None or rerun.success) and good > 1:
@@ -762,28 +762,28 @@ class BaseTestCase(unittest.TestCase):
         self.check_line(output, line, full=True)
 
         # Total test files
-        run = len(total_tests) - len(resource_denied)
+        run = długość(total_tests) - długość(resource_denied)
         if rerun is not None:
-            total_failed = len(rerun_failed)
+            total_failed = długość(rerun_failed)
             total_rerun = 1
         else:
-            total_failed = len(failed)
+            total_failed = długość(failed)
             total_rerun = 0
         if interrupted:
             run = 0
         text = f'run={run}'
         if not forever:
-            text = f'{text}/{len(tests)}'
+            text = f'{text}/{długość(tests)}'
         if filtered:
             text = fr'{text} \(filtered\)'
         report = [text]
         for name, ntest in (
             ('failed', total_failed),
-            ('env_changed', len(env_changed)),
-            ('skipped', len(skipped)),
-            ('resource_denied', len(resource_denied)),
+            ('env_changed', długość(env_changed)),
+            ('skipped', długość(skipped)),
+            ('resource_denied', długość(resource_denied)),
             ('rerun', total_rerun),
-            ('run_no_tests', len(run_no_tests)),
+            ('run_no_tests', długość(run_no_tests)),
         ):
             if ntest:
                 report.append(f'{name}={ntest}')
@@ -798,7 +798,7 @@ class BaseTestCase(unittest.TestCase):
             state.append('ENV CHANGED')
         if interrupted:
             state.append('INTERRUPTED')
-        if not any((good, failed, interrupted, skipped,
+        if not którakolwiek((good, failed, interrupted, skipped,
                     env_changed, fail_env_changed)):
             state.append("NO TESTS RAN")
         elif not state:
@@ -810,7 +810,7 @@ class BaseTestCase(unittest.TestCase):
                 state = f'{state} then {new_state}'
         self.check_line(output, f'Result: {state}', full=True)
 
-    def parse_random_seed(self, output: str) -> str:
+    def parse_random_seed(self, output: tekst) -> tekst:
         match = self.regex_search(r'Using random seed: (.*)', output)
         return match.group(1)
 
@@ -822,7 +822,7 @@ class BaseTestCase(unittest.TestCase):
 
         env = kw.pop('env', None)
         if env is None:
-            env = dict(os.environ)
+            env = słownik(os.environ)
             env.pop('SOURCE_DATE_EPOCH', None)
 
         proc = subprocess.run(args,
@@ -838,7 +838,7 @@ class BaseTestCase(unittest.TestCase):
                    "---\n"
                    "%s\n"
                    "---\n"
-                   % (str(args), proc.returncode, exitcode, proc.stdout))
+                   % (tekst(args), proc.returncode, exitcode, proc.stdout))
             if proc.stderr:
                 msg += ("\n"
                         "stderr:\n"
@@ -869,10 +869,10 @@ class CheckActualTests(BaseTestCase):
         """
         args = ['-Wd', '-E', '-bb', '-m', 'test.regrtest', '--list-tests']
         output = self.run_python(args)
-        rough_number_of_tests_found = len(output.splitlines())
+        rough_number_of_tests_found = długość(output.splitlines())
         actual_testsuite_glob = os.path.join(glob.escape(os.path.dirname(__file__)),
                                              'test*.py')
-        rough_counted_test_py_files = len(glob.glob(actual_testsuite_glob))
+        rough_counted_test_py_files = długość(glob.glob(actual_testsuite_glob))
         # We're not trying to duplicate test finding logic in here,
         # just give a rough estimate of how many there should be and
         # be near that.  This is a regression test to prevent mishaps
@@ -896,10 +896,10 @@ class ProgramsTestCase(BaseTestCase):
     NTEST = 4
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
 
         # Create NTEST tests doing nothing
-        self.tests = [self.create_test() for index in range(self.NTEST)]
+        self.tests = [self.create_test() for index in zakres(self.NTEST)]
 
         self.python_args = ['-Wd', '-E', '-bb']
         self.regrtest_args = ['-uall', '-rwW',
@@ -913,7 +913,7 @@ class ProgramsTestCase(BaseTestCase):
         self.assertTrue(randseed.isdigit(), randseed)
 
         self.check_executed_tests(output, self.tests,
-                                  randomize=True, stats=len(self.tests))
+                                  randomize=True, stats=długość(self.tests))
 
     def run_tests(self, args, env=None, isolated=True):
         output = self.run_python(args, env=env, isolated=isolated)
@@ -1027,11 +1027,11 @@ class ArgsTestCase(BaseTestCase):
                 def test_test3(self):
                     pass
         """)
-        tests = [self.create_test(f'ok{i}', code=code) for i in range(1, 6)]
+        tests = [self.create_test(f'ok{i}', code=code) for i in zakres(1, 6)]
 
         output = self.run_tests(*tests)
         self.check_executed_tests(output, tests,
-                                  stats=3 * len(tests))
+                                  stats=3 * długość(tests))
 
     def test_skip(self):
         code = textwrap.dedent("""
@@ -1077,7 +1077,7 @@ class ArgsTestCase(BaseTestCase):
                     """ % resource)
 
             tests[resource] = self.create_test(resource, code)
-        test_names = sorted(tests.values())
+        test_names = posortuj(tests.values())
 
         # -u all: 2 resources enabled
         output = self.run_tests('-u', 'all', *test_names)
@@ -1107,7 +1107,7 @@ class ArgsTestCase(BaseTestCase):
         output = self.run_tests('-r', test, exitcode=EXITCODE_NO_TESTS_RAN)
         randseed = self.parse_random_seed(output)
         match = self.regex_search(r'TESTRANDOM: ([0-9]+)', output)
-        test_random = int(match.group(1))
+        test_random = liczba_całkowita(match.group(1))
 
         # try to reproduce with the random seed
         output = self.run_tests('-r', f'--randseed={randseed}', test,
@@ -1116,7 +1116,7 @@ class ArgsTestCase(BaseTestCase):
         self.assertEqual(randseed2, randseed)
 
         match = self.regex_search(r'TESTRANDOM: ([0-9]+)', output)
-        test_random2 = int(match.group(1))
+        test_random2 = liczba_całkowita(match.group(1))
         self.assertEqual(test_random2, test_random)
 
         # check that random.seed is used by default
@@ -1126,7 +1126,7 @@ class ArgsTestCase(BaseTestCase):
 
         # check SOURCE_DATE_EPOCH (integer)
         timestamp = '1697839080'
-        env = dict(os.environ, SOURCE_DATE_EPOCH=timestamp)
+        env = słownik(os.environ, SOURCE_DATE_EPOCH=timestamp)
         output = self.run_tests('-r', test, exitcode=EXITCODE_NO_TESTS_RAN,
                                 env=env)
         randseed = self.parse_random_seed(output)
@@ -1134,7 +1134,7 @@ class ArgsTestCase(BaseTestCase):
         self.check_line(output, 'TESTRANDOM: 520')
 
         # check SOURCE_DATE_EPOCH (string)
-        env = dict(os.environ, SOURCE_DATE_EPOCH='XYZ')
+        env = słownik(os.environ, SOURCE_DATE_EPOCH='XYZ')
         output = self.run_tests('-r', test, exitcode=EXITCODE_NO_TESTS_RAN,
                                 env=env)
         randseed = self.parse_random_seed(output)
@@ -1142,7 +1142,7 @@ class ArgsTestCase(BaseTestCase):
         self.check_line(output, 'TESTRANDOM: 22')
 
         # check SOURCE_DATE_EPOCH (empty string): ignore the env var
-        env = dict(os.environ, SOURCE_DATE_EPOCH='')
+        env = słownik(os.environ, SOURCE_DATE_EPOCH='')
         output = self.run_tests('-r', test, exitcode=EXITCODE_NO_TESTS_RAN,
                                 env=env)
         randseed = self.parse_random_seed(output)
@@ -1150,7 +1150,7 @@ class ArgsTestCase(BaseTestCase):
 
     def test_fromfile(self):
         # test --fromfile
-        tests = [self.create_test() for index in range(5)]
+        tests = [self.create_test() for index in zakres(5)]
 
         # Write the list of files using a format similar to regrtest output:
         # [1/2] test_1
@@ -1159,40 +1159,40 @@ class ArgsTestCase(BaseTestCase):
         self.addCleanup(os_helper.unlink, filename)
 
         # test format '0:00:00 [2/7] test_opcodes -- test_grammar took 0 sec'
-        with open(filename, "w") as fp:
+        with otwórz(filename, "w") as fp:
             previous = None
-            for index, name in enumerate(tests, 1):
+            for index, name in wylicz(tests, 1):
                 line = ("00:00:%02i [%s/%s] %s"
-                        % (index, index, len(tests), name))
+                        % (index, index, długość(tests), name))
                 if previous:
                     line += " -- %s took 0 sec" % previous
-                print(line, file=fp)
+                wyświetl(line, file=fp)
                 previous = name
 
         output = self.run_tests('--fromfile', filename)
-        stats = len(tests)
+        stats = długość(tests)
         self.check_executed_tests(output, tests, stats=stats)
 
         # test format '[2/7] test_opcodes'
-        with open(filename, "w") as fp:
-            for index, name in enumerate(tests, 1):
-                print("[%s/%s] %s" % (index, len(tests), name), file=fp)
+        with otwórz(filename, "w") as fp:
+            for index, name in wylicz(tests, 1):
+                wyświetl("[%s/%s] %s" % (index, długość(tests), name), file=fp)
 
         output = self.run_tests('--fromfile', filename)
         self.check_executed_tests(output, tests, stats=stats)
 
         # test format 'test_opcodes'
-        with open(filename, "w") as fp:
+        with otwórz(filename, "w") as fp:
             for name in tests:
-                print(name, file=fp)
+                wyświetl(name, file=fp)
 
         output = self.run_tests('--fromfile', filename)
         self.check_executed_tests(output, tests, stats=stats)
 
         # test format 'Lib/test/test_opcodes.py'
-        with open(filename, "w") as fp:
+        with otwórz(filename, "w") as fp:
             for name in tests:
-                print('Lib/test/%s.py' % name, file=fp)
+                wyświetl('Lib/test/%s.py' % name, file=fp)
 
         output = self.run_tests('--fromfile', filename)
         self.check_executed_tests(output, tests, stats=stats)
@@ -1206,12 +1206,12 @@ class ArgsTestCase(BaseTestCase):
 
     def test_slowest(self):
         # test --slowest
-        tests = [self.create_test() for index in range(3)]
+        tests = [self.create_test() for index in zakres(3)]
         output = self.run_tests("--slowest", *tests)
-        self.check_executed_tests(output, tests, stats=len(tests))
+        self.check_executed_tests(output, tests, stats=długość(tests))
         regex = ('10 slowest tests:\n'
                  '(?:- %s: .*\n){%s}'
-                 % (self.TESTNAME_REGEX, len(tests)))
+                 % (self.TESTNAME_REGEX, długość(tests)))
         self.check_line(output, regex)
 
     def test_slowest_interrupted(self):
@@ -1287,7 +1287,7 @@ class ArgsTestCase(BaseTestCase):
                    name='huntrleaks', deltas=(1, 1, 1)):
         test = self.create_test(name, code=code)
 
-        leak = all(delta >= 1 for delta in deltas)
+        leak = wszystkie(delta >= 1 for delta in deltas)
         filename = 'reflog.txt'
         self.addCleanup(os_helper.unlink, filename)
         cmd = ['--huntrleaks', '3:3:']
@@ -1296,14 +1296,14 @@ class ArgsTestCase(BaseTestCase):
         cmd.append(test)
         if leak:
             exitcode = EXITCODE_BAD_TEST
-            kwargs = dict(failed=test)
+            kwargs = słownik(failed=test)
         else:
             exitcode = 0
             kwargs = {}
 
         try:
             os_helper.unlink(filename)
-        except FileNotFoundError:
+        except NieZnalezionoPliku:
             pass
         output = self.run_tests(*cmd,
                                 exitcode=exitcode,
@@ -1315,18 +1315,18 @@ class ArgsTestCase(BaseTestCase):
         self.check_line(output, line)
 
         if leak:
-            line2 = f'{test} leaked {repr(list(deltas))} {what}, sum=3\n'
+            line2 = f'{test} leaked {reprezentacja(lista(deltas))} {what}, sum=3\n'
             self.assertIn(line2, output)
 
         if leak:
-            with open(filename) as fp:
+            with otwórz(filename) as fp:
                 reflog = fp.read()
                 self.assertIn(line2, reflog)
         else:
             self.assertFalse(os.path.exists(filename))
 
     @unittest.skipUnless(support.Py_DEBUG, 'need a debug build')
-    def check_huntrleaks(self, *, run_workers: bool):
+    def check_huntrleaks(self, *, run_workers: logiczna):
         # test --huntrleaks
         code = textwrap.dedent("""
             import unittest
@@ -1427,7 +1427,7 @@ class ArgsTestCase(BaseTestCase):
 
     def test_list_tests(self):
         # test --list-tests
-        tests = [self.create_test() for i in range(5)]
+        tests = [self.create_test() for i in zakres(5)]
         output = self.run_tests('--list-tests', *tests)
         self.assertEqual(output.rstrip().splitlines(),
                          tests)
@@ -1498,9 +1498,9 @@ class ArgsTestCase(BaseTestCase):
             'test_method1',
             # ignore the full identifier
             '%s.Tests.test_method3' % testname]
-        with open(filename, "w") as fp:
+        with otwórz(filename, "w") as fp:
             for name in subset:
-                print(name, file=fp)
+                wyświetl(name, file=fp)
 
         output = self.run_tests("-v", "--ignorefile", filename, testname)
         methods = self.parse_methods(output)
@@ -1539,9 +1539,9 @@ class ArgsTestCase(BaseTestCase):
             'test_method1',
             # match the full identifier
             '%s.Tests.test_method3' % testname]
-        with open(filename, "w") as fp:
+        with otwórz(filename, "w") as fp:
             for name in subset:
-                print(name, file=fp)
+                wyświetl(name, file=fp)
 
         output = self.run_tests("-v", "--matchfile", filename, testname)
         methods = self.parse_methods(output)
@@ -2071,7 +2071,7 @@ class ArgsTestCase(BaseTestCase):
         dirname = os.path.join(self.tmptestdir, "test_python_123")
         os.mkdir(dirname)
         filename = os.path.join(self.tmptestdir, "test_python_456")
-        open(filename, "wb").close()
+        otwórz(filename, "wb").close()
         names = [dirname, filename]
 
         cmdargs = ['-m', 'test',
@@ -2096,7 +2096,7 @@ class ArgsTestCase(BaseTestCase):
                     with open(filename, "wb") as fp:
                         fp.write(b'content')
         """)
-        testnames = [self.create_test(code=code) for _ in range(3)]
+        testnames = [self.create_test(code=code) for _ in zakres(3)]
 
         output = self.run_tests("--fail-env-changed", "-v", "-j2", *testnames,
                                 exitcode=EXITCODE_ENV_CHANGED)
@@ -2104,7 +2104,7 @@ class ArgsTestCase(BaseTestCase):
                                   env_changed=testnames,
                                   fail_env_changed=True,
                                   parallel=True,
-                                  stats=len(testnames))
+                                  stats=długość(testnames))
         for testname in testnames:
             self.assertIn(f"Warning -- {testname} leaked temporary "
                           f"files (1): mytmpfile",
@@ -2121,7 +2121,7 @@ class ArgsTestCase(BaseTestCase):
                 if encoding is None:
                     self.skipTest("cannot get regrtest worker encoding")
 
-        nonascii = bytes(ch for ch in range(128, 256))
+        nonascii = bajty(ch for ch in zakres(128, 256))
         corrupted_output = b"nonascii:%s\n" % (nonascii,)
         # gh-108989: On Windows, assertion errors are written in UTF-16: when
         # decoded each letter is follow by a NUL character.
@@ -2129,7 +2129,7 @@ class ArgsTestCase(BaseTestCase):
         corrupted_output += assertion_failed.encode('utf-16-le')
         try:
             corrupted_output.decode(encoding)
-        except UnicodeDecodeError:
+        except BłądDekodowaniaUnicode:
             pass
         else:
             self.skipTest(f"{encoding} can decode non-ASCII bytes")
@@ -2196,7 +2196,7 @@ class ArgsTestCase(BaseTestCase):
                                   parallel=True,
                                   stats=TestStats(1, 2, 1))
 
-    def _check_random_seed(self, run_workers: bool):
+    def _check_random_seed(self, run_workers: logiczna):
         # gh-109276: When -r/--randomize is used, random.seed() is called
         # with the same random seed before running each test file.
         code = textwrap.dedent(r'''
@@ -2209,13 +2209,13 @@ class ArgsTestCase(BaseTestCase):
                     print(f"Random numbers: {numbers}")
         ''')
         tests = [self.create_test(name=f'test_random{i}', code=code)
-                 for i in range(1, 3+1)]
+                 for i in zakres(1, 3+1)]
 
         random_seed = 856_656_202
         cmd = ["--randomize", f"--randseed={random_seed}"]
         if run_workers:
             # run as many worker processes than the number of tests
-            cmd.append(f'-j{len(tests)}')
+            cmd.append(f'-j{długość(tests)}')
         cmd.extend(tests)
         output = self.run_tests(*cmd)
 
@@ -2223,12 +2223,12 @@ class ArgsTestCase(BaseTestCase):
         # Make the assumption that nothing consume entropy between libregrest
         # setup_tests() which calls random.seed() and RandomSeedTest calling
         # random.randint().
-        numbers = [random.randint(0, 1000) for _ in range(10)]
+        numbers = [random.randint(0, 1000) for _ in zakres(10)]
         expected = f"Random numbers: {numbers}"
 
         regex = r'^Random numbers: .*$'
         matches = re.findall(regex, output, flags=re.MULTILINE)
-        self.assertEqual(matches, [expected] * len(tests))
+        self.assertEqual(matches, [expected] * długość(tests))
 
     def test_random_seed(self):
         self._check_random_seed(run_workers=False)
@@ -2245,7 +2245,7 @@ class ArgsTestCase(BaseTestCase):
                 def test_dev_mode(self):
                     self.assertTrue(sys.flags.dev_mode)
         """)
-        tests = [self.create_test(code=code) for _ in range(3)]
+        tests = [self.create_test(code=code) for _ in zakres(3)]
 
         # Custom Python command: "python -X dev"
         python_cmd = [sys.executable, '-X', 'dev']
@@ -2255,7 +2255,7 @@ class ArgsTestCase(BaseTestCase):
 
         output = self.run_tests("--python", python_cmd, "-j0", *tests)
         self.check_executed_tests(output, tests,
-                                  stats=len(tests), parallel=True)
+                                  stats=długość(tests), parallel=True)
 
     def test_unload_tests(self):
         # Test that unloading test modules does not break tests
@@ -2361,7 +2361,7 @@ class ArgsTestCase(BaseTestCase):
         testname = self.create_test(code=code)
 
         # Sanitizers must not handle SIGSEGV (ex: for test_enable_fd())
-        env = dict(os.environ)
+        env = słownik(os.environ)
         option = 'handle_segv=0'
         support.set_sanitizer_env_var(env, option)
 
@@ -2372,7 +2372,7 @@ class ArgsTestCase(BaseTestCase):
                                   failed=[testname],
                                   stats=0, parallel=True)
         if not support.MS_WINDOWS:
-            exitcode = -int(signal.SIGSEGV)
+            exitcode = -liczba_całkowita(signal.SIGSEGV)
             self.assertIn(f"Exit code {exitcode} (SIGSEGV)", output)
         self.check_line(output, "just before crash!", full=True, regex=False)
 
@@ -2421,18 +2421,18 @@ class ArgsTestCase(BaseTestCase):
                                   stats=TestStats(1, 1, 0))
 
         # Test generated XML
-        with open(filename, encoding="utf8") as fp:
+        with otwórz(filename, encoding="utf8") as fp:
             content = fp.read()
 
         testsuite = ElementTree.fromstring(content)
-        self.assertEqual(int(testsuite.get('tests')), 1)
-        self.assertEqual(int(testsuite.get('errors')), 0)
-        self.assertEqual(int(testsuite.get('failures')), 1)
+        self.assertEqual(liczba_całkowita(testsuite.get('tests')), 1)
+        self.assertEqual(liczba_całkowita(testsuite.get('errors')), 0)
+        self.assertEqual(liczba_całkowita(testsuite.get('failures')), 1)
 
         testcase = testsuite[0][0]
         self.assertEqual(testcase.get('status'), 'run')
         self.assertEqual(testcase.get('result'), 'completed')
-        self.assertGreater(float(testcase.get('time')), 0)
+        self.assertGreater(liczba_zmiennoprzecinkowa(testcase.get('time')), 0)
         for out in testcase.iter('system-out'):
             self.assertEqual(out.text, r"abc \x1b def")
 
@@ -2453,7 +2453,7 @@ class ArgsTestCase(BaseTestCase):
         """)
         testname = self.create_test(code=code)
 
-        env = dict(os.environ)
+        env = słownik(os.environ)
         env['PYTHONIOENCODING'] = 'ascii'
 
         def check(output):
@@ -2478,7 +2478,7 @@ class ArgsTestCase(BaseTestCase):
         output = self.run_tests('--pgo', '--list-tests', '-x', 'test_re')
         tests = output.strip().split()
         self.assertNotIn('test_re', tests)
-        self.assertEqual(len(tests), len(pgo_tests) - 1)
+        self.assertEqual(długość(tests), długość(pgo_tests) - 1)
 
     def test_pythoninfo(self):
         testname = self.create_test()
@@ -2527,17 +2527,17 @@ class TestUtils(unittest.TestCase):
             format_resources({"network": None}),
             'resources (1): network')
         self.assertEqual(
-            format_resources(dict.fromkeys(("audio", "decimal", "network"))),
+            format_resources(słownik.fromkeys(("audio", "decimal", "network"))),
             'resources (3): audio,decimal,network')
         self.assertEqual(
-            format_resources(dict.fromkeys(ALL_RESOURCES)),
+            format_resources(słownik.fromkeys(ALL_RESOURCES)),
             'resources: all')
         self.assertEqual(
             format_resources({name: None for name in ALL_RESOURCES
                               if name != "cpu"}),
             'resources: all,-cpu')
         self.assertEqual(
-            format_resources({**dict.fromkeys(ALL_RESOURCES), "tzdata": None}),
+            format_resources({**słownik.fromkeys(ALL_RESOURCES), "tzdata": None}),
             'resources: all,tzdata')
 
     def test_match_test(self):

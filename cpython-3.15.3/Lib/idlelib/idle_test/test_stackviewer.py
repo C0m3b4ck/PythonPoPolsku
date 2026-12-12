@@ -10,14 +10,14 @@ from idlelib.tree import TreeNode, ScrolledCanvas
 
 class StackBrowserTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
 
         requires('gui')
         cls.root = Tk()
         cls.root.withdraw()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
 
         cls.root.update_idletasks()
@@ -29,7 +29,7 @@ class StackBrowserTest(unittest.TestCase):
     def test_init(self):
         try:
             abc
-        except NameError as exc:
+        except BłądNazwy as exc:
             sb = stackviewer.StackBrowser(self.root, exc)
         isi = self.assertIsInstance
         isi(stackviewer.sc, ScrolledCanvas)

@@ -45,12 +45,12 @@ import types
 def unpickle_code(ms):
     "Return code object from marshal string ms."
     co = marshal.loads(ms)
-    assert isinstance(co, types.CodeType)
+    assert jest_instancją(co, types.CodeType)
     return co
 
 def pickle_code(co):
     "Return unpickle function and tuple with marshalled co code object."
-    assert isinstance(co, types.CodeType)
+    assert jest_instancją(co, types.CodeType)
     ms = marshal.dumps(co)
     return unpickle_code, (ms,)
 
@@ -104,18 +104,18 @@ class RPCServer(socketserver.TCPServer):
         """
         try:
             raise
-        except SystemExit:
+        except WyjścieSystemowe:
             raise
         except:
             erf = sys.__stderr__
-            print('\n' + '-'*40, file=erf)
-            print('Unhandled server exception!', file=erf)
-            print('Thread: %s' % threading.current_thread().name, file=erf)
-            print('Client Address: ', client_address, file=erf)
-            print('Request: ', repr(request), file=erf)
+            wyświetl('\n' + '-'*40, file=erf)
+            wyświetl('Unhandled server exception!', file=erf)
+            wyświetl('Thread: %s' % threading.current_thread().name, file=erf)
+            wyświetl('Client Address: ', client_address, file=erf)
+            wyświetl('Request: ', reprezentacja(request), file=erf)
             traceback.print_exc(file=erf)
-            print('\n*** Unrecoverable, server exiting!', file=erf)
-            print('-'*40, file=erf)
+            wyświetl('\n*** Unrecoverable, server exiting!', file=erf)
+            wyświetl('-'*40, file=erf)
             os._exit(0)
 
 #----------------- end class RPCServer --------------------
@@ -159,10 +159,10 @@ class SocketIO:
     def debug(self, *args):
         if not self.debugging:
             return
-        s = self.location + " " + str(threading.current_thread().name)
+        s = self.location + " " + tekst(threading.current_thread().name)
         for a in args:
-            s = s + " " + str(a)
-        print(s, file=sys.__stderr__)
+            s = s + " " + tekst(a)
+        wyświetl(s, file=sys.__stderr__)
 
     def register(self, oid, object_):
         self.objtable[oid] = object_
@@ -170,14 +170,14 @@ class SocketIO:
     def unregister(self, oid):
         try:
             del self.objtable[oid]
-        except KeyError:
+        except BłądKlucza:
             pass
 
     def localcall(self, seq, request):
         self.debug("localcall:", request)
         try:
             how, (oid, methodname, args, kwargs) = request
-        except TypeError:
+        except BłądTypu:
             return ("ERROR", "Bad request format")
         if oid not in self.objtable:
             return ("ERROR", f"Unknown object id: {oid!r}")
@@ -190,13 +190,13 @@ class SocketIO:
             attributes = {}
             _getattributes(obj, attributes)
             return ("OK", attributes)
-        if not hasattr(obj, methodname):
+        if not ma_atrybut(obj, methodname):
             return ("ERROR", f"Unsupported method name: {methodname!r}")
-        method = getattr(obj, methodname)
+        method = pobierz_atrybut(obj, methodname)
         try:
             if how == 'CALL':
                 ret = method(*args, **kwargs)
-                if isinstance(ret, RemoteObject):
+                if jest_instancją(ret, RemoteObject):
                     ret = remoteref(ret)
                 return ("OK", ret)
             elif how == 'QUEUE':
@@ -204,18 +204,18 @@ class SocketIO:
                 return("QUEUED", None)
             else:
                 return ("ERROR", "Unsupported message type: %s" % how)
-        except SystemExit:
+        except WyjścieSystemowe:
             raise
-        except KeyboardInterrupt:
+        except PrzerwanieKlawiatury:
             raise
-        except OSError:
+        except BłądSystemuOperacyjnego:
             raise
-        except Exception as ex:
+        except Wyjątek as ex:
             return ("CALLEXC", ex)
         except:
             msg = "*** Internal Error: rpc.py:SocketIO.localcall()\n\n"\
                   " Object: %s \n Method: %s \n Args: %s\n"
-            print(msg % (oid, method, args), file=sys.__stderr__)
+            wyświetl(msg % (oid, method, args), file=sys.__stderr__)
             traceback.print_exc(file=sys.__stderr__)
             return ("EXCEPTION", None)
 
@@ -270,15 +270,15 @@ class SocketIO:
             return None
         if how == "ERROR":
             self.debug("decoderesponse: Internal ERROR:", what)
-            raise RuntimeError(what)
+            raise BłądWykonania(what)
         if how == "CALLEXC":
             self.debug("decoderesponse: Call Exception:", what)
             raise what
-        raise SystemError(how, what)
+        raise BłądSystemowy(how, what)
 
     def decode_interrupthook(self):
         ""
-        raise EOFError
+        raise BłądKońcaPliku
 
     def mainloop(self):
         """Listen on socket until I/O not ready or EOF
@@ -289,7 +289,7 @@ class SocketIO:
         """
         try:
             self.getresponse(myseq=None, wait=0.05)
-        except EOFError:
+        except BłądKońcaPliku:
             self.debug("mainloop:return")
             return
 
@@ -302,10 +302,10 @@ class SocketIO:
         return response
 
     def _proxify(self, obj):
-        if isinstance(obj, RemoteProxy):
+        if jest_instancją(obj, RemoteProxy):
             return RPCProxy(self, obj.oid)
-        if isinstance(obj, list):
-            return list(map(self._proxify, obj))
+        if jest_instancją(obj, lista):
+            return lista(przekształć(self._proxify, obj))
         # XXX Check for other types -- not currently needed
         return obj
 
@@ -324,7 +324,7 @@ class SocketIO:
                 try:
                     while myseq not in self.responses:
                         cvar.wait()
-                except BaseException:
+                except BłądPodstawowy:
                     # Interrupted; a late response will be discarded.
                     del self.cvars[myseq]
                     self.responses.pop(myseq, None)
@@ -345,43 +345,43 @@ class SocketIO:
         try:
             s = dumps(message)
         except pickle.PicklingError:
-            print("Cannot pickle:", repr(message), file=sys.__stderr__)
+            wyświetl("Cannot pickle:", reprezentacja(message), file=sys.__stderr__)
             raise
-        s = struct.pack("<i", len(s)) + s
+        s = struct.pack("<i", długość(s)) + s
         with self.sendlock:
-            while len(s) > 0:
+            while długość(s) > 0:
                 try:
                     r, w, x = select.select([], [self.sock], [])
                     n = self.sock.send(s[:BUFSIZE])
-                except (AttributeError, TypeError):
-                    raise OSError("socket no longer exists")
+                except (BłądAtrybutu, BłądTypu):
+                    raise BłądSystemuOperacyjnego("socket no longer exists")
                 s = s[n:]
 
     def pollpacket(self, wait):
         self._stage0()
-        if len(self.buff) < self.bufneed:
+        if długość(self.buff) < self.bufneed:
             r, w, x = select.select([self.sock.fileno()], [], [], wait)
-            if len(r) == 0:
+            if długość(r) == 0:
                 return None
             try:
                 s = self.sock.recv(BUFSIZE)
-            except OSError:
-                raise EOFError
-            if len(s) == 0:
-                raise EOFError
+            except BłądSystemuOperacyjnego:
+                raise BłądKońcaPliku
+            if długość(s) == 0:
+                raise BłądKońcaPliku
             self.buff += s
             self._stage0()
         return self._stage1()
 
     def _stage0(self):
-        if self.bufstate == 0 and len(self.buff) >= 4:
+        if self.bufstate == 0 and długość(self.buff) >= 4:
             s = self.buff[:4]
             self.buff = self.buff[4:]
             self.bufneed = struct.unpack("<i", s)[0]
             self.bufstate = 1
 
     def _stage1(self):
-        if self.bufstate == 1 and len(self.buff) >= self.bufneed:
+        if self.bufstate == 1 and długość(self.buff) >= self.bufneed:
             packet = self.buff[:self.bufneed]
             self.buff = self.buff[self.bufneed:]
             self.bufneed = 4
@@ -395,10 +395,10 @@ class SocketIO:
         try:
             message = pickle.loads(packet)
         except pickle.UnpicklingError:
-            print("-----------------------", file=sys.__stderr__)
-            print("cannot unpickle packet:", repr(packet), file=sys.__stderr__)
+            wyświetl("-----------------------", file=sys.__stderr__)
+            wyświetl("cannot unpickle packet:", reprezentacja(packet), file=sys.__stderr__)
             traceback.print_stack(file=sys.__stderr__)
-            print("-----------------------", file=sys.__stderr__)
+            wyświetl("-----------------------", file=sys.__stderr__)
             raise
         return message
 
@@ -440,10 +440,10 @@ class SocketIO:
                 message = self.pollmessage(wait)
                 if message is None:  # socket not ready
                     return None
-            except EOFError:
+            except BłądKońcaPliku:
                 self.handle_EOF()
                 return None
-            except AttributeError:
+            except BłądAtrybutu:
                 return None
             seq, resq = message
             how = resq[0]
@@ -500,7 +500,7 @@ class RemoteObject:
 
 
 def remoteref(obj):
-    oid = id(obj)
+    oid = identyfikator(obj)
     objecttable[oid] = obj
     return RemoteProxy(oid)
 
@@ -544,12 +544,12 @@ class RPCClient(SocketIO):
     def accept(self):
         working_sock, address = self.listening_sock.accept()
         if self.debugging:
-            print("****** Connection request from ", address, file=sys.__stderr__)
+            wyświetl("****** Connection request from ", address, file=sys.__stderr__)
         if address[0] == LOCALHOST:
             SocketIO.__init__(self, working_sock)
         else:
-            print("** Invalid host: ", address, file=sys.__stderr__)
-            raise OSError
+            wyświetl("** Invalid host: ", address, file=sys.__stderr__)
+            raise BłądSystemuOperacyjnego
 
     def get_remote_proxy(self, oid):
         return RPCProxy(self, oid)
@@ -576,7 +576,7 @@ class RPCProxy:
                                            (name,), {})
             return value
         else:
-            raise AttributeError(name)
+            raise BłądAtrybutu(name)
 
     def __getattributes(self):
         self.__attributes = self.sockio.remotecall(self.oid,
@@ -589,18 +589,18 @@ class RPCProxy:
 def _getmethods(obj, methods):
     # Helper to get a list of methods from an object
     # Adds names to dictionary argument 'methods'
-    for name in dir(obj):
-        attr = getattr(obj, name)
-        if callable(attr):
+    for name in spis_atrybutów(obj):
+        attr = pobierz_atrybut(obj, name)
+        if wywoływalny(attr):
             methods[name] = 1
-    if isinstance(obj, type):
+    if jest_instancją(obj, rodzaj):
         for super in obj.__bases__:
             _getmethods(super, methods)
 
 def _getattributes(obj, attributes):
-    for name in dir(obj):
-        attr = getattr(obj, name)
-        if not callable(attr):
+    for name in spis_atrybutów(obj):
+        attr = pobierz_atrybut(obj, name)
+        if not wywoływalny(attr):
             attributes[name] = 1
 
 
@@ -625,10 +625,10 @@ def displayhook(value):
         return
     # Set '_' to None to avoid recursion
     builtins._ = None
-    text = repr(value)
+    text = reprezentacja(value)
     try:
         sys.stdout.write(text)
-    except UnicodeEncodeError:
+    except BłądKodowaniaUnicode:
         # let's use ascii while utf8-bmp codec doesn't present
         encoding = 'ascii'
         bytes = text.encode(encoding, 'backslashreplace')

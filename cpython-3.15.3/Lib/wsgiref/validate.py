@@ -118,20 +118,20 @@ import warnings
 header_re = re.compile(r'^[a-zA-Z][a-zA-Z0-9\-_]*$')
 bad_header_value_re = re.compile(r'[\000-\037]')
 
-class WSGIWarning(Warning):
+class WSGIWarning(Ostrzeżenie):
     """
     Raised in response to WSGI-spec-related warnings
     """
 
 def assert_(cond, *args):
     if not cond:
-        raise AssertionError(*args)
+        raise BłądWarunku(*args)
 
 def check_string_type(value, title):
-    if type (value) is str:
+    if rodzaj (value) is tekst:
         return value
-    raise AssertionError(
-        "{0} must be of type str (got {1})".format(title, repr(value)))
+    raise BłądWarunku(
+        "{0} must be of type str (got {1})".format(title, reprezentacja(value)))
 
 def validator(application):
 
@@ -146,7 +146,7 @@ def validator(application):
     """
 
     def lint_app(*args, **kw):
-        assert_(len(args) == 2, "Two arguments required")
+        assert_(długość(args) == 2, "Two arguments required")
         assert_(not kw, "No keyword arguments allowed")
         environ, start_response = args
 
@@ -157,12 +157,12 @@ def validator(application):
         start_response_started = []
 
         def start_response_wrapper(*args, **kw):
-            assert_(len(args) == 2 or len(args) == 3, (
+            assert_(długość(args) == 2 or długość(args) == 3, (
                 "Invalid number of arguments: %s" % (args,)))
             assert_(not kw, "No keyword arguments allowed")
             status = args[0]
             headers = args[1]
-            if len(args) == 3:
+            if długość(args) == 3:
                 exc_info = args[2]
             else:
                 exc_info = None
@@ -194,23 +194,23 @@ class InputWrapper:
         self.input = wsgi_input
 
     def read(self, *args):
-        assert_(len(args) == 1)
+        assert_(długość(args) == 1)
         v = self.input.read(*args)
-        assert_(type(v) is bytes)
+        assert_(rodzaj(v) is bajty)
         return v
 
     def readline(self, *args):
-        assert_(len(args) <= 1)
+        assert_(długość(args) <= 1)
         v = self.input.readline(*args)
-        assert_(type(v) is bytes)
+        assert_(rodzaj(v) is bajty)
         return v
 
     def readlines(self, *args):
-        assert_(len(args) <= 1)
+        assert_(długość(args) <= 1)
         lines = self.input.readlines(*args)
-        assert_(type(lines) is list)
+        assert_(rodzaj(lines) is lista)
         for line in lines:
-            assert_(type(line) is bytes)
+            assert_(rodzaj(line) is bajty)
         return lines
 
     def __iter__(self):
@@ -226,7 +226,7 @@ class ErrorWrapper:
         self.errors = wsgi_errors
 
     def write(self, s):
-        assert_(type(s) is str)
+        assert_(rodzaj(s) is tekst)
         self.errors.write(s)
 
     def flush(self):
@@ -245,7 +245,7 @@ class WriteWrapper:
         self.writer = wsgi_writer
 
     def __call__(self, s):
-        assert_(type(s) is bytes)
+        assert_(rodzaj(s) is bajty)
         self.writer(s)
 
 class PartialIteratorWrapper:
@@ -261,7 +261,7 @@ class IteratorWrapper:
 
     def __init__(self, wsgi_iterator, check_start_response):
         self.original_iterator = wsgi_iterator
-        self.iterator = iter(wsgi_iterator)
+        self.iterator = iterator(wsgi_iterator)
         self.closed = False
         self.check_start_response = check_start_response
 
@@ -271,8 +271,8 @@ class IteratorWrapper:
     def __next__(self):
         assert_(not self.closed,
             "Iterator read after closed")
-        v = next(self.iterator)
-        if type(v) is not bytes:
+        v = następny(self.iterator)
+        if rodzaj(v) is not bajty:
             assert_(False, "Iterator yielded non-bytestring (%r)" % (v,))
         if self.check_start_response is not None:
             assert_(self.check_start_response,
@@ -282,7 +282,7 @@ class IteratorWrapper:
 
     def close(self):
         self.closed = True
-        if hasattr(self.original_iterator, 'close'):
+        if ma_atrybut(self.original_iterator, 'close'):
             self.original_iterator.close()
 
     def __del__(self):
@@ -293,9 +293,9 @@ class IteratorWrapper:
             "Iterator garbage collected without being closed")
 
 def check_environ(environ):
-    assert_(type(environ) is dict,
+    assert_(rodzaj(environ) is słownik,
         "Environment is not of the right type: %r (environment: %r)"
-        % (type(environ), environ))
+        % (rodzaj(environ), environ))
 
     for key in ['REQUEST_METHOD', 'SERVER_NAME', 'SERVER_PORT',
                 'wsgi.version', 'wsgi.input', 'wsgi.errors',
@@ -320,11 +320,11 @@ def check_environ(environ):
         if '.' in key:
             # Extension, we don't care about its type
             continue
-        assert_(type(environ[key]) is str,
+        assert_(rodzaj(environ[key]) is tekst,
             "Environmental variable %s is not a string: %r (value: %r)"
-            % (key, type(environ[key]), environ[key]))
+            % (key, rodzaj(environ[key]), environ[key]))
 
-    assert_(type(environ['wsgi.version']) is tuple,
+    assert_(rodzaj(environ['wsgi.version']) is krotka,
         "wsgi.version should be a tuple (%r)" % (environ['wsgi.version'],))
     assert_(environ['wsgi.url_scheme'] in ('http', 'https'),
         "wsgi.url_scheme unknown: %r" % environ['wsgi.url_scheme'])
@@ -346,7 +346,7 @@ def check_environ(environ):
             or environ['PATH_INFO'].startswith('/'),
         "PATH_INFO doesn't start with /: %r" % environ['PATH_INFO'])
     if environ.get('CONTENT_LENGTH'):
-        assert_(int(environ['CONTENT_LENGTH']) >= 0,
+        assert_(liczba_całkowita(environ['CONTENT_LENGTH']) >= 0,
             "Invalid CONTENT_LENGTH: %r" % environ['CONTENT_LENGTH'])
 
     if not environ.get('SCRIPT_NAME'):
@@ -359,13 +359,13 @@ def check_environ(environ):
 
 def check_input(wsgi_input):
     for attr in ['read', 'readline', 'readlines', '__iter__']:
-        assert_(hasattr(wsgi_input, attr),
+        assert_(ma_atrybut(wsgi_input, attr),
             "wsgi.input (%r) doesn't have the attribute %s"
             % (wsgi_input, attr))
 
 def check_errors(wsgi_errors):
     for attr in ['flush', 'write', 'writelines']:
-        assert_(hasattr(wsgi_errors, attr),
+        assert_(ma_atrybut(wsgi_errors, attr),
             "wsgi.errors (%r) doesn't have the attribute %s"
             % (wsgi_errors, attr))
 
@@ -373,25 +373,25 @@ def check_status(status):
     status = check_string_type(status, "Status")
     # Implicitly check that we can turn it into an integer:
     status_code = status.split(None, 1)[0]
-    assert_(len(status_code) == 3,
+    assert_(długość(status_code) == 3,
         "Status codes must be three characters: %r" % status_code)
-    status_int = int(status_code)
+    status_int = liczba_całkowita(status_code)
     assert_(status_int >= 100, "Status code is invalid: %r" % status_int)
-    if len(status) < 4 or status[3] != ' ':
+    if długość(status) < 4 or status[3] != ' ':
         warnings.warn(
             "The status string (%r) should be a three-digit integer "
             "followed by a single space and a status explanation"
             % status, WSGIWarning)
 
 def check_headers(headers):
-    assert_(type(headers) is list,
+    assert_(rodzaj(headers) is lista,
         "Headers (%r) must be of type list: %r"
-        % (headers, type(headers)))
+        % (headers, rodzaj(headers)))
     for item in headers:
-        assert_(type(item) is tuple,
+        assert_(rodzaj(item) is krotka,
             "Individual headers (%r) must be of type tuple: %r"
-            % (item, type(item)))
-        assert_(len(item) == 2)
+            % (item, rodzaj(item)))
+        assert_(długość(item) == 2)
         name, value = item
         name = check_string_type(name, "Header name")
         value = check_string_type(value, "Header value")
@@ -410,7 +410,7 @@ def check_headers(headers):
 
 def check_content_type(status, headers):
     status = check_string_type(status, "Status")
-    code = int(status.split(None, 1)[0])
+    code = liczba_całkowita(status.split(None, 1)[0])
     # @@: need one more person to verify this interpretation of RFC 2616
     #     http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html
     NO_MESSAGE_BODY = (204, 304)
@@ -425,14 +425,14 @@ def check_content_type(status, headers):
         assert_(0, "No Content-Type header found in headers (%s)" % headers)
 
 def check_exc_info(exc_info):
-    assert_(exc_info is None or type(exc_info) is tuple,
-        "exc_info (%r) is not a tuple: %r" % (exc_info, type(exc_info)))
+    assert_(exc_info is None or rodzaj(exc_info) is krotka,
+        "exc_info (%r) is not a tuple: %r" % (exc_info, rodzaj(exc_info)))
     # More exc_info checks?
 
 def check_iterator(iterator):
     # Technically a bytestring is legal, which is why it's a really bad
     # idea, because it may cause the response to be returned
     # character-by-character
-    assert_(not isinstance(iterator, (str, bytes)),
+    assert_(not jest_instancją(iterator, (tekst, bajty)),
         "You should not return a string as your application iterator, "
         "instead return a single-item list containing a bytestring.")

@@ -27,7 +27,7 @@ class TestLoader:
             return self._get_filename
         if name == 'is_package':
             return self._is_package
-        raise AttributeError(name)
+        raise BłądAtrybutu(name)
 
     def _get_filename(self, name):
         return self.path
@@ -54,7 +54,7 @@ class ModuleSpecTests:
         self.path = 'spam.py'
         try:
             self.cached = self.util.cache_from_source(self.path)
-        except NotImplementedError:
+        except BłądNiezaimplementowania:
             self.cached = None
         self.loader = TestLoader()
         self.spec = self.machinery.ModuleSpec(self.name, self.loader)
@@ -116,7 +116,7 @@ class ModuleSpecTests:
         self.assertTrue(spec.has_location)
 
     def test_equality(self):
-        other = type(sys.implementation)(name=self.name,
+        other = rodzaj(sys.implementation)(name=self.name,
                                          loader=self.loader,
                                          origin=None,
                                          submodule_search_locations=None,
@@ -127,7 +127,7 @@ class ModuleSpecTests:
         self.assertTrue(self.spec == other)
 
     def test_equality_location(self):
-        other = type(sys.implementation)(name=self.name,
+        other = rodzaj(sys.implementation)(name=self.name,
                                          loader=self.loader,
                                          origin=self.path,
                                          submodule_search_locations=None,
@@ -138,7 +138,7 @@ class ModuleSpecTests:
         self.assertEqual(self.loc_spec, other)
 
     def test_inequality(self):
-        other = type(sys.implementation)(name='ham',
+        other = rodzaj(sys.implementation)(name='ham',
                                          loader=self.loader,
                                          origin=None,
                                          submodule_search_locations=None,
@@ -149,7 +149,7 @@ class ModuleSpecTests:
         self.assertNotEqual(self.spec, other)
 
     def test_inequality_incomplete(self):
-        other = type(sys.implementation)(name=self.name,
+        other = rodzaj(sys.implementation)(name=self.name,
                                          loader=self.loader,
                                          )
 
@@ -222,7 +222,7 @@ class ModuleSpecTests:
 
 class ModuleSpecMethodsTests:
 
-    @property
+    @właściwość
     def bootstrap(self):
         return self.init._bootstrap
 
@@ -231,7 +231,7 @@ class ModuleSpecMethodsTests:
         self.path = 'spam.py'
         try:
             self.cached = self.util.cache_from_source(self.path)
-        except NotImplementedError:
+        except BłądNiezaimplementowania:
             self.cached = None
         self.loader = TestLoader()
         self.spec = self.machinery.ModuleSpec(self.name, self.loader)
@@ -262,7 +262,7 @@ class ModuleSpecMethodsTests:
         self.assertIs(loaded, installed)
 
     def test_load_replaced(self):
-        replacement = object()
+        replacement = obiekt()
         class ReplacingLoader(TestLoader):
             def exec_module(self, module):
                 sys.modules[module.__name__] = replacement
@@ -277,10 +277,10 @@ class ModuleSpecMethodsTests:
     def test_load_failed(self):
         class FailedLoader(TestLoader):
             def exec_module(self, module):
-                raise RuntimeError
+                raise BłądWykonania
         self.spec.loader = FailedLoader()
         with CleanImport(self.spec.name):
-            with self.assertRaises(RuntimeError):
+            with self.assertRaises(BłądWykonania):
                 loaded = self.bootstrap._load(self.spec)
             self.assertNotIn(self.spec.name, sys.modules)
 
@@ -288,10 +288,10 @@ class ModuleSpecMethodsTests:
         class FailedLoader(TestLoader):
             def exec_module(self, module):
                 del sys.modules[module.__name__]
-                raise RuntimeError
+                raise BłądWykonania
         self.spec.loader = FailedLoader()
         with CleanImport(self.spec.name):
-            with self.assertRaises(RuntimeError):
+            with self.assertRaises(BłądWykonania):
                 loaded = self.bootstrap._load(self.spec)
             self.assertNotIn(self.spec.name, sys.modules)
 
@@ -359,7 +359,7 @@ class FactoryTests:
         self.path = os.path.abspath('spam.py')
         try:
             self.cached = self.util.cache_from_source(self.path)
-        except NotImplementedError:
+        except BłądNiezaimplementowania:
             self.cached = None
         self.loader = TestLoader()
         self.fileloader = TestLoader(self.path)
@@ -381,7 +381,7 @@ class FactoryTests:
     def test_spec_from_loader_default_with_bad_is_package(self):
         class Loader:
             def is_package(self, name):
-                raise ImportError
+                raise BłądImportu
         loader = Loader()
         spec = self.util.spec_from_loader(self.name, loader)
 
@@ -564,7 +564,7 @@ class FactoryTests:
     def test_spec_from_file_location_loader_no_location_bad_get_filename(self):
         class Loader:
             def get_filename(self, name):
-                raise ImportError
+                raise BłądImportu
         loader = Loader()
         spec = self.util.spec_from_file_location(self.name, loader=loader)
 
@@ -660,7 +660,7 @@ class FactoryTests:
     def test_spec_from_file_location_smsl_default_bad_is_package(self):
         class Loader:
             def is_package(self, name):
-                raise ImportError
+                raise BłądImportu
         loader = Loader()
         spec = self.util.spec_from_file_location(self.name, self.path,
                                                  loader=loader)

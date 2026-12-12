@@ -10,7 +10,7 @@ something  = sentinel.Something
 something_else  = sentinel.SomethingElse
 
 
-class SampleException(Exception): pass
+class SampleException(Wyjątek): pass
 
 
 class WithTest(unittest.TestCase):
@@ -38,7 +38,7 @@ class WithTest(unittest.TestCase):
 
 
     def test_patch_object_with_statement(self):
-        class Foo(object):
+        class Foo(obiekt):
             something = 'foo'
         original = Foo.something
         with patch.object(Foo, 'something'):
@@ -79,7 +79,7 @@ class WithTest(unittest.TestCase):
     def test_context_manager_with_magic_mock(self):
         mock = MagicMock()
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             with mock:
                 'foo' + 3
         mock.__enter__.assert_called_with()
@@ -117,10 +117,10 @@ class WithTest(unittest.TestCase):
             self.assertEqual(foo, {'a': 'b'})
         self.assertEqual(foo, {})
 
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             with patch.dict(foo, {'a': 'b'}):
                 self.assertEqual(foo, {'a': 'b'})
-                raise NameError('Konrad')
+                raise BłądNazwy('Konrad')
 
         self.assertEqual(foo, {})
 
@@ -145,7 +145,7 @@ class TestMockOpen(unittest.TestCase):
         mock = mock_open()
         with patch('%s.open' % __name__, mock, create=True) as patched:
             self.assertIs(patched, mock)
-            open('foo')
+            otwórz('foo')
 
         mock.assert_called_once_with('foo')
 
@@ -154,7 +154,7 @@ class TestMockOpen(unittest.TestCase):
         mock = mock_open()
         handle = mock.return_value
         with patch('%s.open' % __name__, mock, create=True):
-            with open('foo') as f:
+            with otwórz('foo') as f:
                 f.read()
 
         expected_calls = [call('foo'), call().__enter__(), call().read(),
@@ -165,9 +165,9 @@ class TestMockOpen(unittest.TestCase):
     def test_mock_open_context_manager_multiple_times(self):
         mock = mock_open()
         with patch('%s.open' % __name__, mock, create=True):
-            with open('foo') as f:
+            with otwórz('foo') as f:
                 f.read()
-            with open('bar') as f:
+            with otwórz('bar') as f:
                 f.read()
 
         expected_calls = [
@@ -183,7 +183,7 @@ class TestMockOpen(unittest.TestCase):
 
         with patch('%s.open' % __name__, mock, create=True) as patched:
             self.assertIs(patched, mock)
-            open('foo')
+            otwórz('foo')
 
         mock.assert_called_once_with('foo')
 
@@ -191,7 +191,7 @@ class TestMockOpen(unittest.TestCase):
     def test_read_data(self):
         mock = mock_open(read_data='foo')
         with patch('%s.open' % __name__, mock, create=True):
-            h = open('bar')
+            h = otwórz('bar')
             result = h.read()
 
         self.assertEqual(result, 'foo')
@@ -202,7 +202,7 @@ class TestMockOpen(unittest.TestCase):
         # And that once fully consumed, readline will return an empty string.
         mock = mock_open(read_data='foo\nbar\nbaz\n')
         with patch('%s.open' % __name__, mock, create=True):
-            h = open('bar')
+            h = otwórz('bar')
             line1 = h.readline()
             line2 = h.readline()
             line3 = h.readline()
@@ -214,7 +214,7 @@ class TestMockOpen(unittest.TestCase):
         # Check that we properly emulate a file that doesn't end in a newline
         mock = mock_open(read_data='foo')
         with patch('%s.open' % __name__, mock, create=True):
-            h = open('bar')
+            h = otwórz('bar')
             result = h.readline()
         self.assertEqual(result, 'foo')
         self.assertEqual(h.readline(), '')
@@ -224,23 +224,23 @@ class TestMockOpen(unittest.TestCase):
         # Check that dunder_iter will return all the lines from the fake file.
         mock = mock_open(read_data='foo\nbar\nbaz\n')
         with patch('%s.open' % __name__, mock, create=True):
-            h = open('bar')
+            h = otwórz('bar')
             lines = [l for l in h]
         self.assertEqual(lines[0], 'foo\n')
         self.assertEqual(lines[1], 'bar\n')
         self.assertEqual(lines[2], 'baz\n')
         self.assertEqual(h.readline(), '')
-        with self.assertRaises(StopIteration):
-            next(h)
+        with self.assertRaises(ZatrzymanieIteracji):
+            następny(h)
 
     def test_next_data(self):
         # Check that next will correctly return the next available
         # line and plays well with the dunder_iter part.
         mock = mock_open(read_data='foo\nbar\nbaz\n')
         with patch('%s.open' % __name__, mock, create=True):
-            h = open('bar')
-            line1 = next(h)
-            line2 = next(h)
+            h = otwórz('bar')
+            line1 = następny(h)
+            line2 = następny(h)
             lines = [l for l in h]
         self.assertEqual(line1, 'foo\n')
         self.assertEqual(line2, 'bar\n')
@@ -251,7 +251,7 @@ class TestMockOpen(unittest.TestCase):
         # Test that emulating a file that ends in a newline character works
         mock = mock_open(read_data='foo\nbar\nbaz\n')
         with patch('%s.open' % __name__, mock, create=True):
-            h = open('bar')
+            h = otwórz('bar')
             result = h.readlines()
         self.assertEqual(result, ['foo\n', 'bar\n', 'baz\n'])
 
@@ -259,7 +259,7 @@ class TestMockOpen(unittest.TestCase):
         # emulated
         mock = mock_open(read_data='foo\nbar\nbaz')
         with patch('%s.open' % __name__, mock, create=True):
-            h = open('bar')
+            h = otwórz('bar')
             result = h.readlines()
 
         self.assertEqual(result, ['foo\n', 'bar\n', 'baz'])
@@ -268,7 +268,7 @@ class TestMockOpen(unittest.TestCase):
     def test_read_bytes(self):
         mock = mock_open(read_data=b'\xc6')
         with patch('%s.open' % __name__, mock, create=True):
-            with open('abc', 'rb') as f:
+            with otwórz('abc', 'rb') as f:
                 result = f.read()
         self.assertEqual(result, b'\xc6')
 
@@ -276,7 +276,7 @@ class TestMockOpen(unittest.TestCase):
     def test_readline_bytes(self):
         m = mock_open(read_data=b'abc\ndef\nghi\n')
         with patch('%s.open' % __name__, m, create=True):
-            with open('abc', 'rb') as f:
+            with otwórz('abc', 'rb') as f:
                 line1 = f.readline()
                 line2 = f.readline()
                 line3 = f.readline()
@@ -288,7 +288,7 @@ class TestMockOpen(unittest.TestCase):
     def test_readlines_bytes(self):
         m = mock_open(read_data=b'abc\ndef\nghi\n')
         with patch('%s.open' % __name__, m, create=True):
-            with open('abc', 'rb') as f:
+            with otwórz('abc', 'rb') as f:
                 result = f.readlines()
         self.assertEqual(result, [b'abc\n', b'def\n', b'ghi\n'])
 
@@ -311,7 +311,7 @@ class TestMockOpen(unittest.TestCase):
         # sequentially from the data we preload with
         mock = mock_open(read_data='foo\nbar\nbaz\n')
         with patch('%s.open' % __name__, mock, create=True):
-            h = open('bar')
+            h = otwórz('bar')
             line1 = h.readline()
             rest = h.readlines()
         self.assertEqual(line1, 'foo\n')
@@ -319,7 +319,7 @@ class TestMockOpen(unittest.TestCase):
 
         mock = mock_open(read_data='foo\nbar\nbaz\n')
         with patch('%s.open' % __name__, mock, create=True):
-            h = open('bar')
+            h = otwórz('bar')
             line1 = h.readline()
             rest = h.read()
         self.assertEqual(line1, 'foo\n')

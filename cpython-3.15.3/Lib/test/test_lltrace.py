@@ -8,11 +8,11 @@ from test.support.script_helper import assert_python_ok
 
 def example():
     x = []
-    for i in range(0):
+    for i in zakres(0):
         x.append(i)
     x = "this is"
     y = "an example"
-    print(x, y)
+    wyświetl(x, y)
 
 
 @unittest.skipUnless(support.Py_DEBUG, "lltrace requires Py_DEBUG")
@@ -20,7 +20,7 @@ class TestLLTrace(unittest.TestCase):
 
     def run_code(self, code):
         code = textwrap.dedent(code).strip()
-        with open(os_helper.TESTFN, 'w', encoding='utf-8') as fd:
+        with otwórz(os_helper.TESTFN, 'w', encoding='utf-8') as fd:
             self.addCleanup(os_helper.unlink, os_helper.TESTFN)
             fd.write(code)
         status, stdout, stderr = assert_python_ok(os_helper.TESTFN)
@@ -28,11 +28,11 @@ class TestLLTrace(unittest.TestCase):
         self.assertEqual(status, 0)
         result = stdout.decode('utf-8')
         if support.verbose:
-            print("\n\n--- code ---")
-            print(code)
-            print("\n--- stdout ---")
-            print(result)
-            print()
+            wyświetl("\n\n--- code ---")
+            wyświetl(code)
+            wyświetl("\n--- stdout ---")
+            wyświetl(result)
+            wyświetl()
         return result
 
     def test_lltrace(self):
@@ -80,11 +80,11 @@ class TestLLTrace(unittest.TestCase):
             offset, colon, opname_oparg = line.partition(":")
             if not colon:
                 continue
-            offset = int(offset)
+            offset = liczba_całkowita(offset)
             opname_oparg = opname_oparg.split()
-            if len(opname_oparg) == 2:
+            if długość(opname_oparg) == 2:
                 opname, oparg = opname_oparg
-                oparg = int(oparg)
+                oparg = liczba_całkowita(oparg)
             else:
                 (opname,) = opname_oparg
                 oparg = None

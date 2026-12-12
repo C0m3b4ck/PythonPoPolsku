@@ -37,7 +37,7 @@ class Vector:
         self.data = data
 
     def __len__(self):
-        return len(self.data)
+        return długość(self.data)
 
     def __getitem__(self, i):
         return self.data[i]
@@ -48,34 +48,34 @@ class Vector:
     __hash__ = None # Vectors cannot be hashed
 
     def __bool__(self):
-        raise TypeError("Vectors cannot be used in Boolean contexts")
+        raise BłądTypu("Vectors cannot be used in Boolean contexts")
 
     def __repr__(self):
         return "Vector(%r)" % (self.data, )
 
     def __lt__(self, other):
-        return Vector([a < b for a, b in zip(self.data, self.__cast(other))])
+        return Vector([a < b for a, b in spakuj(self.data, self.__cast(other))])
 
     def __le__(self, other):
-        return Vector([a <= b for a, b in zip(self.data, self.__cast(other))])
+        return Vector([a <= b for a, b in spakuj(self.data, self.__cast(other))])
 
     def __eq__(self, other):
-        return Vector([a == b for a, b in zip(self.data, self.__cast(other))])
+        return Vector([a == b for a, b in spakuj(self.data, self.__cast(other))])
 
     def __ne__(self, other):
-        return Vector([a != b for a, b in zip(self.data, self.__cast(other))])
+        return Vector([a != b for a, b in spakuj(self.data, self.__cast(other))])
 
     def __gt__(self, other):
-        return Vector([a > b for a, b in zip(self.data, self.__cast(other))])
+        return Vector([a > b for a, b in spakuj(self.data, self.__cast(other))])
 
     def __ge__(self, other):
-        return Vector([a >= b for a, b in zip(self.data, self.__cast(other))])
+        return Vector([a >= b for a, b in spakuj(self.data, self.__cast(other))])
 
     def __cast(self, other):
-        if isinstance(other, Vector):
+        if jest_instancją(other, Vector):
             other = other.data
-        if len(self.data) != len(other):
-            raise ValueError("Cannot compare vectors of different length")
+        if długość(self.data) != długość(other):
+            raise BłądWartości("Cannot compare vectors of different length")
         return other
 
 opmap = {
@@ -97,8 +97,8 @@ class VectorTest(unittest.TestCase):
         for op in opmap[opname]:
             realres = op(a, b)
             # can't use assertEqual(realres, expres) here
-            self.assertEqual(len(realres), len(expres))
-            for i in range(len(realres)):
+            self.assertEqual(długość(realres), długość(expres))
+            for i in zakres(długość(realres)):
                 # results are bool, so we can use "is" here
                 self.assertTrue(realres[i] is expres[i])
 
@@ -106,13 +106,13 @@ class VectorTest(unittest.TestCase):
         # check that comparisons involving Vector objects
         # which return rich results (i.e. Vectors with itemwise
         # comparison results) work
-        a = Vector(range(2))
-        b = Vector(range(3))
+        a = Vector(zakres(2))
+        b = Vector(zakres(3))
         # all comparisons should fail for different length
         for opname in opmap:
-            self.checkfail(ValueError, opname, a, b)
+            self.checkfail(BłądWartości, opname, a, b)
 
-        a = list(range(5))
+        a = lista(zakres(5))
         b = 5 * [2]
         # try mixed arguments (but not (a, b) as that won't return a bool vector)
         args = [(a, Vector(b)), (Vector(a), b), (Vector(a), Vector(b))]
@@ -127,7 +127,7 @@ class VectorTest(unittest.TestCase):
             for ops in opmap.values():
                 for op in ops:
                     # calls __bool__, which should fail
-                    self.assertRaises(TypeError, bool, op(a, b))
+                    self.assertRaises(BłądTypu, logiczna, op(a, b))
 
 class NumberTest(unittest.TestCase):
 
@@ -135,11 +135,11 @@ class NumberTest(unittest.TestCase):
         # Check that comparisons involving Number objects
         # give the same results give as comparing the
         # corresponding ints
-        for a in range(3):
-            for b in range(3):
-                for typea in (int, Number):
-                    for typeb in (int, Number):
-                        if typea==typeb==int:
+        for a in zakres(3):
+            for b in zakres(3):
+                for typea in (liczba_całkowita, Number):
+                    for typeb in (liczba_całkowita, Number):
+                        if typea==typeb==liczba_całkowita:
                             continue # the combination int, int is useless
                         ta = typea(a)
                         tb = typeb(b)
@@ -150,13 +150,13 @@ class NumberTest(unittest.TestCase):
                                 self.assertEqual(realoutcome, testoutcome)
 
     def checkvalue(self, opname, a, b, expres):
-        for typea in (int, Number):
-            for typeb in (int, Number):
+        for typea in (liczba_całkowita, Number):
+            for typeb in (liczba_całkowita, Number):
                 ta = typea(a)
                 tb = typeb(b)
                 for op in opmap[opname]:
                     realres = op(ta, tb)
-                    realres = getattr(realres, "x", realres)
+                    realres = pobierz_atrybut(realres, "x", realres)
                     self.assertTrue(realres is expres)
 
     def test_values(self):
@@ -202,7 +202,7 @@ class MiscTest(unittest.TestCase):
         # Check that exceptions in __bool__ are properly
         # propagated by the not operator
         import operator
-        class Exc(Exception):
+        class Exc(Wyjątek):
             pass
         class Bad:
             def __bool__(self):
@@ -223,25 +223,25 @@ class MiscTest(unittest.TestCase):
         b = UserList()
         a.append(b)
         b.append(a)
-        self.assertRaises(RecursionError, operator.eq, a, b)
-        self.assertRaises(RecursionError, operator.ne, a, b)
-        self.assertRaises(RecursionError, operator.lt, a, b)
-        self.assertRaises(RecursionError, operator.le, a, b)
-        self.assertRaises(RecursionError, operator.gt, a, b)
-        self.assertRaises(RecursionError, operator.ge, a, b)
+        self.assertRaises(BłądRekurencji, operator.eq, a, b)
+        self.assertRaises(BłądRekurencji, operator.ne, a, b)
+        self.assertRaises(BłądRekurencji, operator.lt, a, b)
+        self.assertRaises(BłądRekurencji, operator.le, a, b)
+        self.assertRaises(BłądRekurencji, operator.gt, a, b)
+        self.assertRaises(BłądRekurencji, operator.ge, a, b)
 
         b.append(17)
         # Even recursive lists of different lengths are different,
         # but they cannot be ordered
         self.assertTrue(not (a == b))
         self.assertTrue(a != b)
-        self.assertRaises(RecursionError, operator.lt, a, b)
-        self.assertRaises(RecursionError, operator.le, a, b)
-        self.assertRaises(RecursionError, operator.gt, a, b)
-        self.assertRaises(RecursionError, operator.ge, a, b)
+        self.assertRaises(BłądRekurencji, operator.lt, a, b)
+        self.assertRaises(BłądRekurencji, operator.le, a, b)
+        self.assertRaises(BłądRekurencji, operator.gt, a, b)
+        self.assertRaises(BłądRekurencji, operator.ge, a, b)
         a.append(17)
-        self.assertRaises(RecursionError, operator.eq, a, b)
-        self.assertRaises(RecursionError, operator.ne, a, b)
+        self.assertRaises(BłądRekurencji, operator.eq, a, b)
+        self.assertRaises(BłądRekurencji, operator.ne, a, b)
         a.insert(0, 11)
         b.insert(0, 12)
         self.assertTrue(not (a == b))
@@ -267,9 +267,9 @@ class MiscTest(unittest.TestCase):
             (lambda: 42 < Spam(), r"'<' .* of 'int' and 'Spam'"),
             (lambda: Spam() <= Spam(), r"'<=' .* of 'Spam' and 'Spam'"),
         ]
-        for i, test in enumerate(tests):
+        for i, test in wylicz(tests):
             with self.subTest(test=i):
-                with self.assertRaisesRegex(TypeError, test[1]):
+                with self.assertRaisesRegex(BłądTypu, test[1]):
                     test[0]()
 
 
@@ -281,9 +281,9 @@ class DictTest(unittest.TestCase):
         # __hash__).  Complex numbers are a fine example of that.
         import random
         imag1a = {}
-        for i in range(50):
+        for i in zakres(50):
             imag1a[random.randrange(100)*1j] = random.randrange(100)*1j
-        items = list(imag1a.items())
+        items = lista(imag1a.items())
         random.shuffle(items)
         imag1b = {}
         for k, v in items:
@@ -296,7 +296,7 @@ class DictTest(unittest.TestCase):
         self.assertTrue(imag1a != imag2)
         for opname in ("lt", "le", "gt", "ge"):
             for op in opmap[opname]:
-                self.assertRaises(TypeError, op, imag1a, imag2)
+                self.assertRaises(BłądTypu, op, imag1a, imag2)
 
 class ListTest(unittest.TestCase):
 
@@ -320,7 +320,7 @@ class ListTest(unittest.TestCase):
     def test_badentry(self):
         # make sure that exceptions for item comparison are properly
         # propagated in list comparisons
-        class Exc(Exception):
+        class Exc(Wyjątek):
             pass
         class Bad:
             def __eq__(self, other):

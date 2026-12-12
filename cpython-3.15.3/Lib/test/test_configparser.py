@@ -12,22 +12,22 @@ from test.support import os_helper
 class SortedDict(collections.UserDict):
 
     def items(self):
-        return sorted(self.data.items())
+        return posortuj(self.data.items())
 
     def keys(self):
-        return sorted(self.data.keys())
+        return posortuj(self.data.keys())
 
     def values(self):
         return [i[1] for i in self.items()]
 
     def iteritems(self):
-        return iter(self.items())
+        return iterator(self.items())
 
     def iterkeys(self):
-        return iter(self.keys())
+        return iterator(self.keys())
 
     def itervalues(self):
-        return iter(self.values())
+        return iterator(self.values())
 
     __iter__ = iterkeys
 
@@ -44,7 +44,7 @@ class CfgParserTestCaseClass:
     interpolation = configparser._UNSET
 
     def newconfig(self, defaults=None, **kwargs):
-        arguments = dict(
+        arguments = słownik(
             defaults=defaults,
             allow_no_value=self.allow_no_value,
             delimiters=self.delimiters,
@@ -102,11 +102,11 @@ class BasicTestCase(CfgParserTestCaseClass):
         E.sort()
         eq(L, E)
         L = cf['Spacey Bar From The Beginning'].items()
-        L = sorted(list(L))
+        L = posortuj(lista(L))
         eq(L, F)
         L = cf.items()
-        L = sorted(list(L))
-        self.assertEqual(len(L), len(E))
+        L = posortuj(lista(L))
+        self.assertEqual(długość(L), długość(E))
         for name, section in L:
             eq(name, section.name)
         eq(cf.defaults(), cf[self.default_section])
@@ -175,9 +175,9 @@ class BasicTestCase(CfgParserTestCaseClass):
         section = cf['Spacey Bar From The Beginning']
         eq(section.name, 'Spacey Bar From The Beginning')
         self.assertIs(section.parser, cf)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             section.name = 'Name is read-only'
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             section.parser = 'Parser is read-only'
         eq(section['foo'], 'bar3')
         eq(section['baz'], 'qwe')
@@ -193,18 +193,18 @@ class BasicTestCase(CfgParserTestCaseClass):
         eq(cf['Foo Bar'].get('foo', 'baz'), 'bar1')
         eq(cf['Foo Bar'].get('foo', fallback='baz'), 'bar1')
         eq(cf['Foo Bar'].get('foo', vars={'foo': 'baz'}), 'baz')
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             cf['No Such Foo Bar']['foo']
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             cf['Foo Bar']['no-such-foo']
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             cf['No Such Foo Bar'].get('foo', fallback='baz')
         eq(cf['Foo Bar'].get('no-such-foo', 'baz'), 'baz')
         eq(cf['Foo Bar'].get('no-such-foo', fallback='baz'), 'baz')
         eq(cf['Foo Bar'].get('no-such-foo'), None)
         eq(cf['Spacey Bar'].get('foo', None), 'bar2')
         eq(cf['Spacey Bar'].get('foo', fallback=None), 'bar2')
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             cf['No Such Spacey Bar'].get('foo', None)
         eq(cf['Types'].getint('int', 18), 42)
         eq(cf['Types'].getint('int', fallback=18), 42)
@@ -271,22 +271,22 @@ class BasicTestCase(CfgParserTestCaseClass):
         # mapping access
         del cf['Types']
         self.assertFalse('Types' in cf)
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             del cf['Types']
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             del cf[self.default_section]
         del cf['Spacey Bar']['foo']
         self.assertFalse('foo' in cf['Spacey Bar'])
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             del cf['Spacey Bar']['foo']
         self.assertTrue('that_value' in cf['Spacey Bar'])
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             del cf['Spacey Bar']['that_value']
         del cf[self.default_section]['that_value']
         self.assertFalse('that_value' in cf['Spacey Bar'])
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             del cf[self.default_section]['that_value']
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             del cf['No Such Section']['foo']
 
         # Don't add new asserts below in this method as most of the options
@@ -512,11 +512,11 @@ boolean {0[0]} NO
         L.sort()
         eq = self.assertEqual
         elem_eq = self.assertCountEqual
-        eq(L, sorted(["A", "B", self.default_section, "a"]))
+        eq(L, posortuj(["A", "B", self.default_section, "a"]))
         eq(cf["a"].keys(), {"b"})
         eq(cf["a"]["b"], "value",
            "could not locate option, expecting case-insensitive option names")
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             # section names are case-sensitive
             cf["b"]["A"] = "value"
         self.assertTrue("b" in cf["a"])
@@ -588,12 +588,12 @@ boolean {0[0]} NO
                 error = configparser.MissingSectionHeaderError
                 expected = (tricky, 1,
                             '  # INI with as many tricky parts as possible\n')
-            with open(tricky, encoding='utf-8') as f:
+            with otwórz(tricky, encoding='utf-8') as f:
                 e = self.parse_error(cf, error, f)
             self.assertEqual(e.args, expected)
 
     def parse_error(self, cf, exc, src):
-        if hasattr(src, 'readline'):
+        if ma_atrybut(src, 'readline'):
             sio = src
         else:
             sio = io.StringIO(src)
@@ -646,10 +646,10 @@ boolean {0[0]} NO
             "E4{equals}0.1\n"
             "E5{equals}FALSE AND MORE".format(equals=self.delimiters[0])
             )
-        for x in range(1, 5):
+        for x in zakres(1, 5):
             self.assertTrue(cf.getboolean('BOOLTEST', 't%d' % x))
             self.assertFalse(cf.getboolean('BOOLTEST', 'f%d' % x))
-            self.assertRaises(ValueError,
+            self.assertRaises(BłądWartości,
                               cf.getboolean, 'BOOLTEST', 'e%d' % x)
 
     def test_weird_errors(self):
@@ -658,7 +658,7 @@ boolean {0[0]} NO
         with self.assertRaises(configparser.DuplicateSectionError) as cm:
             cf.add_section("Foo")
         e = cm.exception
-        self.assertEqual(str(e), "Section 'Foo' already exists")
+        self.assertEqual(tekst(e), "Section 'Foo' already exists")
         self.assertEqual(e.args, ("Foo", None, None))
 
         if self.strict:
@@ -672,14 +672,14 @@ boolean {0[0]} NO
                     oops{equals}this won't
                 """.format(equals=self.delimiters[0])), source='<foo-bar>')
             e = cm.exception
-            self.assertEqual(str(e), "While reading from '<foo-bar>' "
+            self.assertEqual(tekst(e), "While reading from '<foo-bar>' "
                                      "[line  5]: section 'Foo' already exists")
             self.assertEqual(e.args, ("Foo", '<foo-bar>', 5))
 
             with self.assertRaises(configparser.DuplicateOptionError) as cm:
                 cf.read_dict({'Bar': {'opt': 'val', 'OPT': 'is really `opt`'}})
             e = cm.exception
-            self.assertEqual(str(e), "While reading from '<dict>': option "
+            self.assertEqual(tekst(e), "While reading from '<dict>': option "
                                      "'opt' in section 'Bar' already exists")
             self.assertEqual(e.args, ("Bar", "opt", "<dict>", None))
 
@@ -757,7 +757,7 @@ boolean {0[0]} NO
                              "option1{eq}foo\n".format(eq=self.delimiters[0]))
         # Check that we don't get an exception when setting values in
         # an existing section using strings:
-        class mystr(str):
+        class mystr(tekst):
             pass
         cf.set("sect", "option1", "splat")
         cf.set("sect", "option1", mystr("splat"))
@@ -851,7 +851,7 @@ boolean {0[0]} NO
             key{0[1]} |%(name)s|
             getdefault{0[1]} |%(default)s|
         """.format(self.delimiters), defaults={"default": "<default>"})
-        L = list(cf.items("section", vars={'value': 'value'}))
+        L = lista(cf.items("section", vars={'value': 'value'}))
         L.sort()
         self.assertEqual(L, expected)
         with self.assertRaises(configparser.NoSectionError):
@@ -869,7 +869,7 @@ boolean {0[0]} NO
         self.assertEqual(cf.popitem()[0], 'section1')
         self.assertEqual(cf.popitem()[0], 'section2')
         self.assertEqual(cf.popitem()[0], 'section3')
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             cf.popitem()
 
     def test_clear(self):
@@ -879,10 +879,10 @@ boolean {0[0]} NO
             "could not locate option, expecting case-insensitive option names")
         cf['zing'] = {'option1': 'value1', 'option2': 'value2'}
         self.assertEqual(cf.sections(), ['zing'])
-        self.assertEqual(set(cf['zing'].keys()), {'option1', 'option2', 'foo'})
+        self.assertEqual(zbiór(cf['zing'].keys()), {'option1', 'option2', 'foo'})
         cf.clear()
-        self.assertEqual(set(cf.sections()), set())
-        self.assertEqual(set(cf[self.default_section].keys()), {'foo'})
+        self.assertEqual(zbiór(cf.sections()), zbiór())
+        self.assertEqual(zbiór(cf[self.default_section].keys()), {'foo'})
 
     def test_section_popitem(self):
         cf = self.fromstring(f"""
@@ -895,16 +895,16 @@ boolean {0[0]} NO
         self.assertEqual(section.popitem(), ('name1', 'value1'))
         self.assertEqual(section.popitem(), ('name2', 'value2'))
         self.assertEqual(section.popitem(), ('name3', 'value3'))
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             section.popitem()
-        self.assertEqual(dict(section), {'name2': '<default>',
+        self.assertEqual(słownik(section), {'name2': '<default>',
                                          'name4': '<default>'})
         default = cf[self.default_section]
         self.assertEqual(default.popitem(), ('name2', '<default>'))
         self.assertEqual(default.popitem(), ('name4', '<default>'))
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             default.popitem()
-        self.assertEqual(dict(section), {})
+        self.assertEqual(słownik(section), {})
         del cf['section']
         with self.assertRaises(configparser.NoSectionError):
             section.popitem()
@@ -919,13 +919,13 @@ boolean {0[0]} NO
         """, defaults={"name2": "<default>", "name4": "<default>"})
         section = cf['section1']
         section.clear()
-        self.assertEqual(dict(section), {'name2': '<default>',
+        self.assertEqual(słownik(section), {'name2': '<default>',
                                          'name4': '<default>'})
         self.assertEqual(cf.sections(), ['section1', 'section2'])
         cf[self.default_section].clear()
-        self.assertEqual(dict(cf[self.default_section]), {})
-        self.assertEqual(dict(section), {})
-        self.assertEqual(dict(cf['section2']), {'name3': 'value3'})
+        self.assertEqual(słownik(cf[self.default_section]), {})
+        self.assertEqual(słownik(section), {})
+        self.assertEqual(słownik(cf['section2']), {'name3': 'value3'})
         del cf['section1']
         with self.assertRaises(configparser.NoSectionError):
             section.clear()
@@ -939,34 +939,34 @@ boolean {0[0]} NO
             [section3]
             name3 {0[0]} value3
         """.format(self.delimiters), defaults={"nameD": "valueD"})
-        self.assertEqual(set(cf['section1'].keys()), {'name1', 'named'})
-        self.assertEqual(set(cf['section2'].keys()), {'name2', 'named'})
-        self.assertEqual(set(cf['section3'].keys()), {'name3', 'named'})
+        self.assertEqual(zbiór(cf['section1'].keys()), {'name1', 'named'})
+        self.assertEqual(zbiór(cf['section2'].keys()), {'name2', 'named'})
+        self.assertEqual(zbiór(cf['section3'].keys()), {'name3', 'named'})
         self.assertEqual(cf['section1']['name1'], 'value1')
         self.assertEqual(cf['section2']['name2'], 'value2')
         self.assertEqual(cf['section3']['name3'], 'value3')
         self.assertEqual(cf.sections(), ['section1', 'section2', 'section3'])
         cf['section2'] = {'name22': 'value22'}
-        self.assertEqual(set(cf['section2'].keys()), {'name22', 'named'})
+        self.assertEqual(zbiór(cf['section2'].keys()), {'name22', 'named'})
         self.assertEqual(cf['section2']['name22'], 'value22')
         self.assertNotIn('name2', cf['section2'])
         self.assertEqual(cf.sections(), ['section1', 'section2', 'section3'])
         cf['section3'] = {}
-        self.assertEqual(set(cf['section3'].keys()), {'named'})
+        self.assertEqual(zbiór(cf['section3'].keys()), {'named'})
         self.assertNotIn('name3', cf['section3'])
         self.assertEqual(cf.sections(), ['section1', 'section2', 'section3'])
         # For bpo-32108, assigning default_section to itself.
         cf[self.default_section] = cf[self.default_section]
-        self.assertNotEqual(set(cf[self.default_section].keys()), set())
+        self.assertNotEqual(zbiór(cf[self.default_section].keys()), zbiór())
         cf[self.default_section] = {}
-        self.assertEqual(set(cf[self.default_section].keys()), set())
-        self.assertEqual(set(cf['section1'].keys()), {'name1'})
-        self.assertEqual(set(cf['section2'].keys()), {'name22'})
-        self.assertEqual(set(cf['section3'].keys()), set())
+        self.assertEqual(zbiór(cf[self.default_section].keys()), zbiór())
+        self.assertEqual(zbiór(cf['section1'].keys()), {'name1'})
+        self.assertEqual(zbiór(cf['section2'].keys()), {'name22'})
+        self.assertEqual(zbiór(cf['section3'].keys()), zbiór())
         self.assertEqual(cf.sections(), ['section1', 'section2', 'section3'])
         # For bpo-32108, assigning section to itself.
         cf['section2'] = cf['section2']
-        self.assertEqual(set(cf['section2'].keys()), {'name22'})
+        self.assertEqual(zbiór(cf['section2'].keys()), {'name22'})
 
     def test_invalid_multiline_value(self):
         if self.allow_no_value:
@@ -1045,9 +1045,9 @@ class ConfigParserTestCase(BasicTestCase, unittest.TestCase):
 
         self.assertEqual(cf.get('sect', "option1"), "foo")
 
-        self.assertRaises(ValueError, cf.set, "sect", "option1", "%foo")
-        self.assertRaises(ValueError, cf.set, "sect", "option1", "foo%")
-        self.assertRaises(ValueError, cf.set, "sect", "option1", "f%oo")
+        self.assertRaises(BłądWartości, cf.set, "sect", "option1", "%foo")
+        self.assertRaises(BłądWartości, cf.set, "sect", "option1", "foo%")
+        self.assertRaises(BłądWartości, cf.set, "sect", "option1", "f%oo")
 
         self.assertEqual(cf.get('sect', "option1"), "foo")
 
@@ -1060,18 +1060,18 @@ class ConfigParserTestCase(BasicTestCase, unittest.TestCase):
                              "option1{eq}foo\n".format(eq=self.delimiters[0]))
         # Check that we get a TypeError when setting non-string values
         # in an existing section:
-        self.assertRaises(TypeError, cf.set, "sect", "option1", 1)
-        self.assertRaises(TypeError, cf.set, "sect", "option1", 1.0)
-        self.assertRaises(TypeError, cf.set, "sect", "option1", object())
-        self.assertRaises(TypeError, cf.set, "sect", "option2", 1)
-        self.assertRaises(TypeError, cf.set, "sect", "option2", 1.0)
-        self.assertRaises(TypeError, cf.set, "sect", "option2", object())
-        self.assertRaises(TypeError, cf.set, "sect", 123, "invalid opt name!")
-        self.assertRaises(TypeError, cf.add_section, 123)
+        self.assertRaises(BłądTypu, cf.set, "sect", "option1", 1)
+        self.assertRaises(BłądTypu, cf.set, "sect", "option1", 1.0)
+        self.assertRaises(BłądTypu, cf.set, "sect", "option1", obiekt())
+        self.assertRaises(BłądTypu, cf.set, "sect", "option2", 1)
+        self.assertRaises(BłądTypu, cf.set, "sect", "option2", 1.0)
+        self.assertRaises(BłądTypu, cf.set, "sect", "option2", obiekt())
+        self.assertRaises(BłądTypu, cf.set, "sect", 123, "invalid opt name!")
+        self.assertRaises(BłądTypu, cf.add_section, 123)
 
     def test_add_section_default(self):
         cf = self.newconfig()
-        self.assertRaises(ValueError, cf.add_section, self.default_section)
+        self.assertRaises(BłądWartości, cf.add_section, self.default_section)
 
     def test_defaults_keyword(self):
         """bpo-23835 fix for ConfigParser"""
@@ -1122,7 +1122,7 @@ class ConfigParserTestCaseInvalidInterpolationType(unittest.TestCase):
     def test_error_on_wrong_type_for_interpolation(self):
         for value in [configparser.ExtendedInterpolation,  42,  "a string"]:
             with self.subTest(value=value):
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     configparser.ConfigParser(interpolation=value)
 
 
@@ -1144,12 +1144,12 @@ class MultilineValuesTestCase(BasicTestCase, unittest.TestCase):
 
     def setUp(self):
         cf = self.newconfig()
-        for i in range(100):
+        for i in zakres(100):
             s = 'section{}'.format(i)
             cf.add_section(s)
-            for j in range(10):
+            for j in zakres(10):
                 cf.set(s, 'lovely_spam{}'.format(j), self.wonderful_spam)
-        with open(os_helper.TESTFN, 'w', encoding="utf-8") as f:
+        with otwórz(os_helper.TESTFN, 'w', encoding="utf-8") as f:
             cf.write(f)
 
     def tearDown(self):
@@ -1159,7 +1159,7 @@ class MultilineValuesTestCase(BasicTestCase, unittest.TestCase):
         # We're reading from file because this is where the code changed
         # during performance updates in Python 3.2
         cf_from_file = self.newconfig()
-        with open(os_helper.TESTFN, encoding="utf-8") as f:
+        with otwórz(os_helper.TESTFN, encoding="utf-8") as f:
             cf_from_file.read_file(f)
         self.assertEqual(cf_from_file.get('section8', 'lovely_spam4'),
                          self.wonderful_spam.replace('\t\n', '\n'))
@@ -1208,10 +1208,10 @@ class RawConfigParserTestCase(BasicTestCase, unittest.TestCase):
 
     def test_defaults_keyword(self):
         """bpo-23835 legacy behavior for RawConfigParser"""
-        with self.assertRaises(AttributeError) as ctx:
+        with self.assertRaises(BłądAtrybutu) as ctx:
             self.newconfig(defaults={1: 2.4})
         err = ctx.exception
-        self.assertEqual(str(err), "'int' object has no attribute 'lower'")
+        self.assertEqual(tekst(err), "'int' object has no attribute 'lower'")
         cf = self.newconfig(defaults={"A": 5.2})
         self.assertAlmostEqual(cf[self.default_section]['a'], 5.2)
 
@@ -1409,7 +1409,7 @@ class ConfigParserTestCaseExtendedInterpolation(BasicTestCase, unittest.TestCase
             cf['interpolation fail']['case4']
         with self.assertRaises(configparser.InterpolationSyntaxError):
             cf['interpolation fail']['case5']
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             cf['interpolation fail']['case6'] = "BLACK $ABBATH"
 
 
@@ -1467,7 +1467,7 @@ class ConfigParserTestCaseTrickyFile(CfgParserTestCaseClass, unittest.TestCase):
     def test_cfgparser_dot_3(self):
         tricky = support.findfile("cfgparser.3", subdir="configdata")
         cf = self.newconfig()
-        self.assertEqual(len(cf.read(tricky, encoding='utf-8')), 1)
+        self.assertEqual(długość(cf.read(tricky, encoding='utf-8')), 1)
         self.assertEqual(cf.sections(), ['strange',
                                          'corruption',
                                          'yeah, sections can be '
@@ -1478,16 +1478,16 @@ class ConfigParserTestCaseTrickyFile(CfgParserTestCaseClass, unittest.TestCase):
                                          'more interpolation'])
         self.assertEqual(cf.getint(self.default_section, 'go',
                                    vars={'interpolate': '-1'}), -1)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             # no interpolation will happen
             cf.getint(self.default_section, 'go', raw=True,
                       vars={'interpolate': '-1'})
-        self.assertEqual(len(cf.get('strange', 'other').split('\n')), 4)
-        self.assertEqual(len(cf.get('corruption', 'value').split('\n')), 10)
+        self.assertEqual(długość(cf.get('strange', 'other').split('\n')), 4)
+        self.assertEqual(długość(cf.get('corruption', 'value').split('\n')), 10)
         longname = 'yeah, sections can be indented as well'
         self.assertFalse(cf.getboolean(longname, 'are they subsections'))
         self.assertEqual(cf.get(longname, 'lets use some Unicode'), '片仮名')
-        self.assertEqual(len(cf.items('another one!')), 5) # 4 in section and
+        self.assertEqual(długość(cf.items('another one!')), 5) # 4 in section and
                                                            # `go` from DEFAULT
         with self.assertRaises(configparser.InterpolationMissingOptionError):
             cf.items('no values here')
@@ -1499,7 +1499,7 @@ class ConfigParserTestCaseTrickyFile(CfgParserTestCaseClass, unittest.TestCase):
     def test_unicode_failure(self):
         tricky = support.findfile("cfgparser.3", subdir="configdata")
         cf = self.newconfig()
-        with self.assertRaises(UnicodeDecodeError):
+        with self.assertRaises(BłądDekodowaniaUnicode):
             cf.read(tricky, encoding='ascii')
 
 
@@ -1524,7 +1524,7 @@ class Issue7005TestCase(unittest.TestCase):
     def test_none_as_value_stringified(self):
         cp = configparser.ConfigParser(allow_no_value=False)
         cp.add_section("section")
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             cp.set("section", "option", None)
 
     def test_none_as_value_stringified_raw(self):
@@ -1599,12 +1599,12 @@ class CopyTestCase(BasicTestCase, unittest.TestCase):
 class FakeFile:
     def __init__(self):
         file_path = support.findfile("cfgparser.1", subdir="configdata")
-        with open(file_path, encoding="utf-8") as f:
+        with otwórz(file_path, encoding="utf-8") as f:
             self.lines = f.readlines()
             self.lines.reverse()
 
     def readline(self):
-        if len(self.lines):
+        if długość(self.lines):
             return self.lines.pop()
         return ''
 
@@ -1622,11 +1622,11 @@ class ReadFileTestCase(unittest.TestCase):
         file_paths = [support.findfile("cfgparser.1", subdir="configdata")]
         try:
             file_paths.append(file_paths[0].encode('utf8'))
-        except UnicodeEncodeError:
+        except BłądKodowaniaUnicode:
             pass   # unfortunately we can't test bytes on this path
         for file_path in file_paths:
             parser = configparser.ConfigParser()
-            with open(file_path, encoding="utf-8") as f:
+            with otwórz(file_path, encoding="utf-8") as f:
                 parser.read_file(f)
             self.assertIn("Foo Bar", parser)
             self.assertIn("foo", parser["Foo Bar"])
@@ -1645,7 +1645,7 @@ class ReadFileTestCase(unittest.TestCase):
     def test_readline_generator(self):
         """Issue #11670."""
         parser = configparser.ConfigParser()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             parser.read_file(FakeFile())
         parser.read_file(readline_generator(FakeFile()))
         self.assertIn("Foo Bar", parser)
@@ -1661,7 +1661,7 @@ class ReadFileTestCase(unittest.TestCase):
         with self.assertRaises(configparser.DuplicateSectionError) as dse:
             parser.read_file(lines, source=b"badbad")
         self.assertEqual(
-            str(dse.exception),
+            tekst(dse.exception),
             "While reading from b'badbad' [line  2]: section 'badbad' "
             "already exists"
         )
@@ -1673,7 +1673,7 @@ class ReadFileTestCase(unittest.TestCase):
         with self.assertRaises(configparser.DuplicateOptionError) as dse:
             parser.read_file(lines, source=b"badbad")
         self.assertEqual(
-            str(dse.exception),
+            tekst(dse.exception),
             "While reading from b'badbad' [line  3]: option 'bad' in section "
             "'badbad' already exists"
         )
@@ -1684,7 +1684,7 @@ class ReadFileTestCase(unittest.TestCase):
         with self.assertRaises(configparser.ParsingError) as dse:
             parser.read_file(lines, source=b"badbad")
         self.assertEqual(
-            str(dse.exception),
+            tekst(dse.exception),
             "Source contains parsing errors: b'badbad'\n\t[line  2]: '= bad'"
         )
         lines = textwrap.dedent("""
@@ -1694,7 +1694,7 @@ class ReadFileTestCase(unittest.TestCase):
         with self.assertRaises(configparser.MissingSectionHeaderError) as dse:
             parser.read_file(lines, source=b"badbad")
         self.assertEqual(
-            str(dse.exception),
+            tekst(dse.exception),
             "File contains no section headers.\nfile: b'badbad', line: 1\n"
             "'[badbad'"
         )
@@ -1715,7 +1715,7 @@ class ReadFileTestCase(unittest.TestCase):
         with self.assertRaises(configparser.MultilineContinuationError) as dse:
             parser.read_file(lines)
         self.assertEqual(
-            str(dse.exception),
+            tekst(dse.exception),
             "Key without value continued with an indented line.\n"
             "file: '<???>', line: 3\n"
             "' KEY2 = VAL2\\n'"
@@ -1734,7 +1734,7 @@ class CoverageOneHundredTestCase(unittest.TestCase):
         self.assertEqual(error.source, None)
         self.assertEqual(error.lineno, None)
         self.assertEqual(error.args, ('section', 'option', None, None))
-        self.assertEqual(str(error), "Option 'option' in section 'section' "
+        self.assertEqual(tekst(error), "Option 'option' in section 'section' "
                                      "already exists")
 
     def test_interpolation_depth_error(self):
@@ -1745,7 +1745,7 @@ class CoverageOneHundredTestCase(unittest.TestCase):
         self.assertEqual(error.section, 'section')
 
     def test_parsing_error(self):
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             configparser.ParsingError()
         error = configparser.ParsingError(source='source')
         self.assertEqual(error.source, 'source')
@@ -1762,11 +1762,11 @@ class CoverageOneHundredTestCase(unittest.TestCase):
         """)
         with self.assertRaises(configparser.InterpolationSyntaxError) as cm:
             parser['section']['invalid_percent']
-        self.assertEqual(str(cm.exception), "'%' must be followed by '%' or "
+        self.assertEqual(tekst(cm.exception), "'%' must be followed by '%' or "
                                             "'(', found: '%'")
         with self.assertRaises(configparser.InterpolationSyntaxError) as cm:
             parser['section']['invalid_reference']
-        self.assertEqual(str(cm.exception), "bad interpolation variable "
+        self.assertEqual(tekst(cm.exception), "bad interpolation variable "
                                             "reference '%(()'")
 
     def test_sectionproxy_repr(self):
@@ -1775,7 +1775,7 @@ class CoverageOneHundredTestCase(unittest.TestCase):
             [section]
             key = value
         """)
-        self.assertEqual(repr(parser['section']), '<Section: section>')
+        self.assertEqual(reprezentacja(parser['section']), '<Section: section>')
 
     def test_inconsistent_converters_state(self):
         parser = configparser.ConfigParser()
@@ -1793,16 +1793,16 @@ class CoverageOneHundredTestCase(unittest.TestCase):
         self.assertEqual(parser['s1'].getdecimal('one'), 1)
         self.assertEqual(parser['s2'].getdecimal('two'), 2)
         del parser.getdecimal
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             parser.getdecimal('s1', 'one')
         self.assertIn('decimal', parser.converters)
         del parser.converters['decimal']
         self.assertNotIn('decimal', parser.converters)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             parser.getdecimal('s1', 'one')
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             parser['s1'].getdecimal('one')
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             parser['s2'].getdecimal('two')
 
 
@@ -1812,11 +1812,11 @@ class ExceptionPicklingTestCase(unittest.TestCase):
     def test_error(self):
         import pickle
         e1 = configparser.Error('value')
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             pickled = pickle.dumps(e1, proto)
             e2 = pickle.loads(pickled)
             self.assertEqual(e1.message, e2.message)
-            self.assertEqual(repr(e1), repr(e2))
+            self.assertEqual(reprezentacja(e1), reprezentacja(e2))
 
     def test_combine_error_linear_complexity(self):
         # Ensure that ParsingError.combine() has linear complexity.
@@ -1827,37 +1827,37 @@ class ExceptionPicklingTestCase(unittest.TestCase):
         with self.assertRaises(configparser.ParsingError) as cm:
             p.read_string(s)
         errlines = cm.exception.message.splitlines()
-        self.assertEqual(len(errlines), n + 1)
+        self.assertEqual(długość(errlines), n + 1)
         self.assertStartsWith(errlines[0], "Source contains parsing errors: ")
         self.assertEqual(errlines[42], f"\t[line {43:2d}]: {err_line!r}")
 
     def test_nosectionerror(self):
         import pickle
         e1 = configparser.NoSectionError('section')
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             pickled = pickle.dumps(e1, proto)
             e2 = pickle.loads(pickled)
             self.assertEqual(e1.message, e2.message)
             self.assertEqual(e1.args, e2.args)
             self.assertEqual(e1.section, e2.section)
-            self.assertEqual(repr(e1), repr(e2))
+            self.assertEqual(reprezentacja(e1), reprezentacja(e2))
 
     def test_nooptionerror(self):
         import pickle
         e1 = configparser.NoOptionError('option', 'section')
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             pickled = pickle.dumps(e1, proto)
             e2 = pickle.loads(pickled)
             self.assertEqual(e1.message, e2.message)
             self.assertEqual(e1.args, e2.args)
             self.assertEqual(e1.section, e2.section)
             self.assertEqual(e1.option, e2.option)
-            self.assertEqual(repr(e1), repr(e2))
+            self.assertEqual(reprezentacja(e1), reprezentacja(e2))
 
     def test_duplicatesectionerror(self):
         import pickle
         e1 = configparser.DuplicateSectionError('section', 'source', 123)
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             pickled = pickle.dumps(e1, proto)
             e2 = pickle.loads(pickled)
             self.assertEqual(e1.message, e2.message)
@@ -1865,13 +1865,13 @@ class ExceptionPicklingTestCase(unittest.TestCase):
             self.assertEqual(e1.section, e2.section)
             self.assertEqual(e1.source, e2.source)
             self.assertEqual(e1.lineno, e2.lineno)
-            self.assertEqual(repr(e1), repr(e2))
+            self.assertEqual(reprezentacja(e1), reprezentacja(e2))
 
     def test_duplicateoptionerror(self):
         import pickle
         e1 = configparser.DuplicateOptionError('section', 'option', 'source',
             123)
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             pickled = pickle.dumps(e1, proto)
             e2 = pickle.loads(pickled)
             self.assertEqual(e1.message, e2.message)
@@ -1880,25 +1880,25 @@ class ExceptionPicklingTestCase(unittest.TestCase):
             self.assertEqual(e1.option, e2.option)
             self.assertEqual(e1.source, e2.source)
             self.assertEqual(e1.lineno, e2.lineno)
-            self.assertEqual(repr(e1), repr(e2))
+            self.assertEqual(reprezentacja(e1), reprezentacja(e2))
 
     def test_interpolationerror(self):
         import pickle
         e1 = configparser.InterpolationError('option', 'section', 'msg')
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             pickled = pickle.dumps(e1, proto)
             e2 = pickle.loads(pickled)
             self.assertEqual(e1.message, e2.message)
             self.assertEqual(e1.args, e2.args)
             self.assertEqual(e1.section, e2.section)
             self.assertEqual(e1.option, e2.option)
-            self.assertEqual(repr(e1), repr(e2))
+            self.assertEqual(reprezentacja(e1), reprezentacja(e2))
 
     def test_interpolationmissingoptionerror(self):
         import pickle
         e1 = configparser.InterpolationMissingOptionError('option', 'section',
             'rawval', 'reference')
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             pickled = pickle.dumps(e1, proto)
             e2 = pickle.loads(pickled)
             self.assertEqual(e1.message, e2.message)
@@ -1906,32 +1906,32 @@ class ExceptionPicklingTestCase(unittest.TestCase):
             self.assertEqual(e1.section, e2.section)
             self.assertEqual(e1.option, e2.option)
             self.assertEqual(e1.reference, e2.reference)
-            self.assertEqual(repr(e1), repr(e2))
+            self.assertEqual(reprezentacja(e1), reprezentacja(e2))
 
     def test_interpolationsyntaxerror(self):
         import pickle
         e1 = configparser.InterpolationSyntaxError('option', 'section', 'msg')
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             pickled = pickle.dumps(e1, proto)
             e2 = pickle.loads(pickled)
             self.assertEqual(e1.message, e2.message)
             self.assertEqual(e1.args, e2.args)
             self.assertEqual(e1.section, e2.section)
             self.assertEqual(e1.option, e2.option)
-            self.assertEqual(repr(e1), repr(e2))
+            self.assertEqual(reprezentacja(e1), reprezentacja(e2))
 
     def test_interpolationdeptherror(self):
         import pickle
         e1 = configparser.InterpolationDepthError('option', 'section',
             'rawval')
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             pickled = pickle.dumps(e1, proto)
             e2 = pickle.loads(pickled)
             self.assertEqual(e1.message, e2.message)
             self.assertEqual(e1.args, e2.args)
             self.assertEqual(e1.section, e2.section)
             self.assertEqual(e1.option, e2.option)
-            self.assertEqual(repr(e1), repr(e2))
+            self.assertEqual(reprezentacja(e1), reprezentacja(e2))
 
     def test_parsingerror(self):
         import pickle
@@ -1939,31 +1939,31 @@ class ExceptionPicklingTestCase(unittest.TestCase):
         e1.append(1, 'line1')
         e1.append(2, 'line2')
         e1.append(3, 'line3')
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             pickled = pickle.dumps(e1, proto)
             e2 = pickle.loads(pickled)
             self.assertEqual(e1.message, e2.message)
             self.assertEqual(e1.args, e2.args)
             self.assertEqual(e1.source, e2.source)
             self.assertEqual(e1.errors, e2.errors)
-            self.assertEqual(repr(e1), repr(e2))
+            self.assertEqual(reprezentacja(e1), reprezentacja(e2))
         e1 = configparser.ParsingError('filename')
         e1.append(1, 'line1')
         e1.append(2, 'line2')
         e1.append(3, 'line3')
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             pickled = pickle.dumps(e1, proto)
             e2 = pickle.loads(pickled)
             self.assertEqual(e1.message, e2.message)
             self.assertEqual(e1.args, e2.args)
             self.assertEqual(e1.source, e2.source)
             self.assertEqual(e1.errors, e2.errors)
-            self.assertEqual(repr(e1), repr(e2))
+            self.assertEqual(reprezentacja(e1), reprezentacja(e2))
 
     def test_missingsectionheadererror(self):
         import pickle
         e1 = configparser.MissingSectionHeaderError('filename', 123, 'line')
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             pickled = pickle.dumps(e1, proto)
             e2 = pickle.loads(pickled)
             self.assertEqual(e1.message, e2.message)
@@ -1971,7 +1971,7 @@ class ExceptionPicklingTestCase(unittest.TestCase):
             self.assertEqual(e1.line, e2.line)
             self.assertEqual(e1.source, e2.source)
             self.assertEqual(e1.lineno, e2.lineno)
-            self.assertEqual(repr(e1), repr(e2))
+            self.assertEqual(reprezentacja(e1), reprezentacja(e2))
 
 
 class InlineCommentStrippingTestCase(unittest.TestCase):
@@ -2070,7 +2070,7 @@ class ConvertersTestCase(BasicTestCase, unittest.TestCase):
     config_class = configparser.ConfigParser
 
     def newconfig(self, defaults=None, **kwargs):
-        instance = super().newconfig(defaults=defaults, **kwargs)
+        instance = nadklasa().newconfig(defaults=defaults, **kwargs)
         instance.converters['list'] = lambda v: [e.strip() for e in v.split()
                                                  if e.strip()]
         return instance
@@ -2083,10 +2083,10 @@ class ConvertersTestCase(BasicTestCase, unittest.TestCase):
         self.assertIsNone(cfg.converters['float'])
         self.assertIsNone(cfg.converters['boolean'])
         self.assertIsNotNone(cfg.converters['list'])
-        self.assertEqual(len(cfg.converters), 4)
-        with self.assertRaises(ValueError):
+        self.assertEqual(długość(cfg.converters), 4)
+        with self.assertRaises(BłądWartości):
             cfg.converters[''] = lambda v: v
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             cfg.converters[None] = lambda v: v
         cfg.read_string("""
         [s]
@@ -2119,30 +2119,30 @@ class ConvertersTestCase(BasicTestCase, unittest.TestCase):
         self.assertEqual(s.getlist('list'), ['a', 'b', 'c', 'd',
                                              'e', 'f', 'g'])
         self.assertEqual(s.getboolean('bool'), True)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             cfg.getdecimal('s', 'float')
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             s.getdecimal('float')
         import decimal
         cfg.converters['decimal'] = decimal.Decimal
         self.assertIn('decimal', cfg.converters)
         self.assertIsNotNone(cfg.converters['decimal'])
-        self.assertEqual(len(cfg.converters), 5)
+        self.assertEqual(długość(cfg.converters), 5)
         dec0_5 = decimal.Decimal('0.5')
         self.assertEqual(cfg.getdecimal('s', 'float'), dec0_5)
         self.assertEqual(s.getdecimal('float'), dec0_5)
         del cfg.converters['decimal']
         self.assertNotIn('decimal', cfg.converters)
-        self.assertEqual(len(cfg.converters), 4)
-        with self.assertRaises(AttributeError):
+        self.assertEqual(długość(cfg.converters), 4)
+        with self.assertRaises(BłądAtrybutu):
             cfg.getdecimal('s', 'float')
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             s.getdecimal('float')
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             del cfg.converters['decimal']
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             del cfg.converters['']
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             del cfg.converters[None]
 
 
@@ -2163,7 +2163,7 @@ class BlatantOverrideConvertersTestCase(unittest.TestCase):
     """
 
     def test_converters_at_init(self):
-        cfg = configparser.ConfigParser(converters={'len': len})
+        cfg = configparser.ConfigParser(converters={'len': długość})
         cfg.read_string(self.config)
         self._test_len(cfg)
         self.assertIsNotNone(cfg.converters['len'])
@@ -2176,11 +2176,11 @@ class BlatantOverrideConvertersTestCase(unittest.TestCase):
                         fallback=configparser._UNSET):
                 if section == option:
                     return True
-                return super().getboolean(section, option, raw=raw, vars=vars,
+                return nadklasa().getboolean(section, option, raw=raw, vars=vars,
                                           fallback=fallback)
             def getlen(self, section, option, *, raw=False, vars=None,
                        fallback=configparser._UNSET):
-                return self._get_conv(section, option, len, raw=raw, vars=vars,
+                return self._get_conv(section, option, długość, raw=raw, vars=vars,
                                       fallback=fallback)
 
         cfg = StrangeConfigParser()
@@ -2198,7 +2198,7 @@ class BlatantOverrideConvertersTestCase(unittest.TestCase):
         self.assertFalse(cfg.getboolean('two', 'one'))
 
     def _test_len(self, cfg):
-        self.assertEqual(len(cfg.converters), 4)
+        self.assertEqual(długość(cfg.converters), 4)
         self.assertIn('boolean', cfg.converters)
         self.assertIn('len', cfg.converters)
         self.assertNotIn('tysburg', cfg.converters)
@@ -2226,9 +2226,9 @@ class BlatantOverrideConvertersTestCase(unittest.TestCase):
     def test_instance_assignment(self):
         cfg = configparser.ConfigParser()
         cfg.getboolean = lambda section, option: True
-        cfg.getlen = lambda section, option: len(cfg[section][option])
+        cfg.getlen = lambda section, option: długość(cfg[section][option])
         cfg.read_string(self.config)
-        self.assertEqual(len(cfg.converters), 3)
+        self.assertEqual(długość(cfg.converters), 3)
         self.assertIn('boolean', cfg.converters)
         self.assertNotIn('len', cfg.converters)
         self.assertIsNone(cfg.converters['int'])
@@ -2251,9 +2251,9 @@ class BlatantOverrideConvertersTestCase(unittest.TestCase):
         self.assertEqual(cfg.getlen('two', 'three'), 4)
         # If a getter impl is assigned straight to the instance, it won't
         # be available on the section proxies.
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             self.assertEqual(cfg['one'].getlen('one'), 5)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             self.assertEqual(cfg['two'].getlen('one'), 5)
 
 
@@ -2272,7 +2272,7 @@ class SectionlessTestCase(unittest.TestCase):
         c = 3
         """)
 
-        self.assertEqual(set([configparser.UNNAMED_SECTION, 'sect1']), set(cfg1.sections()))
+        self.assertEqual(zbiór([configparser.UNNAMED_SECTION, 'sect1']), zbiór(cfg1.sections()))
         self.assertEqual('1', cfg1[configparser.UNNAMED_SECTION]['a'])
         self.assertEqual('2', cfg1[configparser.UNNAMED_SECTION]['b'])
         self.assertEqual('3', cfg1['sect1']['c'])
@@ -2399,8 +2399,8 @@ class MappingComplexityTestCase(unittest.TestCase):
     def test_clear_many_sections(self):
         n = 50000
         parser = configparser.RawConfigParser()
-        parser.read_string("".join(f"[{i}]\n" for i in range(n)))
-        self.assertEqual(len(parser.sections()), n)
+        parser.read_string("".join(f"[{i}]\n" for i in zakres(n)))
+        self.assertEqual(długość(parser.sections()), n)
         # A quadratic clear() would copy the names of all remaining
         # sections for every removed section.
         parser.clear()
@@ -2410,13 +2410,13 @@ class MappingComplexityTestCase(unittest.TestCase):
     def test_clear_many_options(self):
         n = 50000
         parser = configparser.RawConfigParser({"key": "value"})
-        parser["section"] = {str(i): str(i) for i in range(n)}
+        parser["section"] = {tekst(i): tekst(i) for i in zakres(n)}
         section = parser["section"]
-        self.assertEqual(len(section), n + 1)
+        self.assertEqual(długość(section), n + 1)
         # A quadratic clear() would copy the whole section merged with
         # the defaults for every removed option.
         section.clear()
-        self.assertEqual(dict(section), {"key": "value"})
+        self.assertEqual(słownik(section), {"key": "value"})
 
 
 class MiscTestCase(unittest.TestCase):

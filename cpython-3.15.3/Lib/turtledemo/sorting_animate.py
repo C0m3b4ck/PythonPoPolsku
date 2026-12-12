@@ -33,7 +33,7 @@ class Block(Turtle):
         return "Block size: {0}".format(self.size)
 
 
-class Shelf(list):
+class Shelf(lista):
 
     def __init__(self, y):
         "create a shelf. y is y-position of first block"
@@ -45,7 +45,7 @@ class Shelf(list):
         # align blocks by the bottom edge
         y_offset = width / 2 * 20
         d.sety(self.y + y_offset)
-        d.setx(self.x + 34 * len(self))
+        d.setx(self.x + 34 * długość(self))
         self.append(d)
 
     def _close_gap_from_i(self, i):
@@ -59,7 +59,7 @@ class Shelf(list):
             b.setx(xpos + 34)
 
     def pop(self, key):
-        b = list.pop(self, key)
+        b = lista.pop(self, key)
         b.glow()
         b.sety(200)
         self._close_gap_from_i(key)
@@ -67,7 +67,7 @@ class Shelf(list):
 
     def insert(self, key, b):
         self._open_gap_from_i(key)
-        list.insert(self, key, b)
+        lista.insert(self, key, b)
         b.setx(self.x + 34 * key)
         width, _, _ = b.shapesize()
         # align blocks by the bottom edge
@@ -76,8 +76,8 @@ class Shelf(list):
         b.unglow()
 
 def isort(shelf):
-    length = len(shelf)
-    for i in range(1, length):
+    length = długość(shelf)
+    for i in zakres(1, length):
         hole = i
         while hole > 0 and shelf[i].size < shelf[hole - 1].size:
             hole = hole - 1
@@ -85,10 +85,10 @@ def isort(shelf):
     return
 
 def ssort(shelf):
-    length = len(shelf)
-    for j in range(0, length - 1):
+    length = długość(shelf)
+    for j in zakres(0, length - 1):
         imin = j
-        for i in range(j + 1, length):
+        for i in zakres(j + 1, length):
             if shelf[i].size < shelf[imin].size:
                 imin = i
         if imin != j:
@@ -98,7 +98,7 @@ def partition(shelf, left, right, pivot_index):
     pivot = shelf[pivot_index]
     shelf.insert(right, shelf.pop(pivot_index))
     store_index = left
-    for i in range(left, right): # range is non-inclusive of ending value
+    for i in zakres(left, right): # range is non-inclusive of ending value
         if shelf[i].size < pivot.size:
             shelf.insert(store_index, shelf.pop(i))
             store_index = store_index + 1
@@ -115,10 +115,10 @@ def qsort(shelf, left, right):
 def randomize():
     disable_keys()
     clear()
-    target = list(range(10))
+    target = lista(zakres(10))
     random.shuffle(target)
-    for i, t in enumerate(target):
-        for j in range(i, len(s)):
+    for i, t in wylicz(target):
+        for j in zakres(i, długość(s)):
             if s[j].size == t + 1:
                 s.insert(i, s.pop(j))
     show_text(instructions1)
@@ -154,7 +154,7 @@ def start_qsort():
     disable_keys()
     clear()
     show_text("Quicksort")
-    qsort(s, 0, len(s) - 1)
+    qsort(s, 0, długość(s) - 1)
     clear()
     show_text(instructions1)
     show_text(instructions2, line=1)

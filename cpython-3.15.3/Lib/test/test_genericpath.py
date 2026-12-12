@@ -17,7 +17,7 @@ from test.support.os_helper import FakePath
 
 
 def create_file(filename, data=b'foo'):
-    with open(filename, 'xb', 0) as fp:
+    with otwórz(filename, 'xb', 0) as fp:
         fp.write(data)
 
 
@@ -28,13 +28,13 @@ class GenericTest:
 
     def test_no_argument(self):
         for attr in self.common_attributes + self.attributes:
-            with self.assertRaises(TypeError):
-                getattr(self.pathmodule, attr)()
+            with self.assertRaises(BłądTypu):
+                pobierz_atrybut(self.pathmodule, attr)()
                 raise self.fail("{}.{}() did not raise a TypeError"
                                 .format(self.pathmodule.__name__, attr))
 
     def test_commonprefix(self):
-        with warnings_helper.check_warnings((".*commonpath().*", DeprecationWarning)):
+        with warnings_helper.check_warnings((".*commonpath().*", OstrzeżeniePrzestarzenia)):
             self.do_test_commonprefix()
 
     def do_test_commonprefix(self):
@@ -101,7 +101,7 @@ class GenericTest:
                 self.assertStartsWith(s1, p)
                 self.assertStartsWith(s2, p)
                 if s1 != s2:
-                    n = len(p)
+                    n = długość(p)
                     self.assertNotEqual(s1[n:n+1], s2[n:n+1])
 
     def test_getsize(self):
@@ -121,10 +121,10 @@ class GenericTest:
 
         create_file(filename, b'foo')
 
-        with open(filename, "ab", 0) as f:
+        with otwórz(filename, "ab", 0) as f:
             f.write(b"bar")
 
-        with open(filename, "rb", 0) as f:
+        with otwórz(filename, "rb", 0) as f:
             data = f.read()
         self.assertEqual(data, b"foobar")
 
@@ -166,7 +166,7 @@ class GenericTest:
         self.assertIs(self.pathmodule.exists(path=filename), True)
         self.assertIs(self.pathmodule.lexists(path=filename), True)
 
-    @unittest.skipUnless(hasattr(os, "pipe"), "requires os.pipe()")
+    @unittest.skipUnless(ma_atrybut(os, "pipe"), "requires os.pipe()")
     def test_exists_fd(self):
         r, w = os.pipe()
         try:
@@ -178,7 +178,7 @@ class GenericTest:
 
     def test_exists_bool(self):
         for fd in False, True:
-            with self.assertWarnsRegex(RuntimeWarning,
+            with self.assertWarnsRegex(OstrzeżenieWykonania,
                     'bool is used as a file descriptor'):
                 self.pathmodule.exists(fd)
 
@@ -244,7 +244,7 @@ class GenericTest:
         create_file(file2)
         self.assertFalse(self.pathmodule.samefile(file1, file2))
 
-        self.assertRaises(TypeError, self.pathmodule.samefile)
+        self.assertRaises(BłądTypu, self.pathmodule.samefile)
 
     def _test_samefile_on_link_func(self, func):
         test_fn1 = os_helper.TESTFN
@@ -265,11 +265,11 @@ class GenericTest:
     def test_samefile_on_symlink(self):
         self._test_samefile_on_link_func(os.symlink)
 
-    @unittest.skipUnless(hasattr(os, 'link'), 'requires os.link')
+    @unittest.skipUnless(ma_atrybut(os, 'link'), 'requires os.link')
     def test_samefile_on_link(self):
         try:
             self._test_samefile_on_link_func(os.link)
-        except PermissionError as e:
+        except BłądUprawnień as e:
             self.skipTest('os.link(): %s' % e)
 
     def test_samestat(self):
@@ -286,7 +286,7 @@ class GenericTest:
         stat2 = os.stat(test_fn2)
         self.assertFalse(self.pathmodule.samestat(stat1, stat2))
 
-        self.assertRaises(TypeError, self.pathmodule.samestat)
+        self.assertRaises(BłądTypu, self.pathmodule.samestat)
 
     def _test_samestat_on_link_func(self, func):
         test_fn1 = os_helper.TESTFN + "1"
@@ -308,11 +308,11 @@ class GenericTest:
     def test_samestat_on_symlink(self):
         self._test_samestat_on_link_func(os.symlink)
 
-    @unittest.skipUnless(hasattr(os, 'link'), 'requires os.link')
+    @unittest.skipUnless(ma_atrybut(os, 'link'), 'requires os.link')
     def test_samestat_on_link(self):
         try:
             self._test_samestat_on_link_func(os.link)
-        except PermissionError as e:
+        except BłądUprawnień as e:
             self.skipTest('os.link(): %s' % e)
 
     def test_sameopenfile(self):
@@ -320,22 +320,22 @@ class GenericTest:
         self.addCleanup(os_helper.unlink, filename)
         create_file(filename)
 
-        with open(filename, "rb", 0) as fp1:
+        with otwórz(filename, "rb", 0) as fp1:
             fd1 = fp1.fileno()
-            with open(filename, "rb", 0) as fp2:
+            with otwórz(filename, "rb", 0) as fp2:
                 fd2 = fp2.fileno()
                 self.assertTrue(self.pathmodule.sameopenfile(fd1, fd2))
 
     def test_realpath_mode_values(self):
         for name in 'ALL_BUT_LAST', 'ALLOW_MISSING':
             with self.subTest(name):
-                mode = getattr(self.pathmodule, name)
-                self.assertEqual(repr(mode), 'os.path.' + name)
-                self.assertEqual(str(mode), 'os.path.' + name)
+                mode = pobierz_atrybut(self.pathmodule, name)
+                self.assertEqual(reprezentacja(mode), 'os.path.' + name)
+                self.assertEqual(tekst(mode), 'os.path.' + name)
                 self.assertTrue(mode)
                 self.assertIs(copy.copy(mode), mode)
                 self.assertIs(copy.deepcopy(mode), mode)
-                for proto in range(pickle.HIGHEST_PROTOCOL+1):
+                for proto in zakres(pickle.HIGHEST_PROTOCOL+1):
                     with self.subTest(protocol=proto):
                         pickled = pickle.dumps(mode, proto)
                         unpickled = pickle.loads(pickled)
@@ -353,7 +353,7 @@ class TestGenericTest(GenericTest, unittest.TestCase):
             # os.path.commonprefix doesn't raise ValueError
             if attr == 'commonprefix':
                 continue
-            func = getattr(self.pathmodule, attr)
+            func = pobierz_atrybut(self.pathmodule, attr)
             with self.subTest(attr=attr):
                 if attr in ('exists', 'isdir', 'isfile'):
                     func('/tmp\udfffabcds')
@@ -361,13 +361,13 @@ class TestGenericTest(GenericTest, unittest.TestCase):
                     func('/tmp\x00abcds')
                     func(b'/tmp\x00abcds')
                 else:
-                    with self.assertRaises((OSError, UnicodeEncodeError)):
+                    with self.assertRaises((BłądSystemuOperacyjnego, BłądKodowaniaUnicode)):
                         func('/tmp\udfffabcds')
-                    with self.assertRaises((OSError, UnicodeDecodeError)):
+                    with self.assertRaises((BłądSystemuOperacyjnego, BłądDekodowaniaUnicode)):
                         func(b'/tmp\xffabcds')
-                    with self.assertRaisesRegex(ValueError, 'embedded null'):
+                    with self.assertRaisesRegex(BłądWartości, 'embedded null'):
                         func('/tmp\x00abcds')
-                    with self.assertRaisesRegex(ValueError, 'embedded null'):
+                    with self.assertRaisesRegex(BłądWartości, 'embedded null'):
                         func(b'/tmp\x00abcds')
 
 # Following TestCase is not supposed to be run from test_genericpath.
@@ -395,8 +395,8 @@ class CommonTest(GenericTest):
         self.assertEqual(normcase(b''), b'')
 
         # check that normcase raises a TypeError for invalid types
-        for path in (None, True, 0, 2.5, [], bytearray(b''), {'o','o'}):
-            self.assertRaises(TypeError, normcase, path)
+        for path in (None, True, 0, 2.5, [], tablica_bajtów(b''), {'o','o'}):
+            self.assertRaises(BłądTypu, normcase, path)
 
     def test_splitdrive(self):
         # splitdrive for non-NT paths
@@ -482,7 +482,7 @@ class CommonTest(GenericTest):
     def test_abspath(self):
         self.assertIn("foo", self.pathmodule.abspath("foo"))
         with warnings.catch_warnings():
-            warnings.simplefilter("ignore", DeprecationWarning)
+            warnings.simplefilter("ignore", OstrzeżeniePrzestarzenia)
             self.assertIn(b"foo", self.pathmodule.abspath(b"foo"))
 
         # avoid UnicodeDecodeError on Windows
@@ -490,20 +490,20 @@ class CommonTest(GenericTest):
 
         # Abspath returns bytes when the arg is bytes
         with warnings.catch_warnings():
-            warnings.simplefilter("ignore", DeprecationWarning)
+            warnings.simplefilter("ignore", OstrzeżeniePrzestarzenia)
             for path in (b'', b'foo', undecodable_path, b'/foo', b'C:\\'):
-                self.assertIsInstance(self.pathmodule.abspath(path), bytes)
+                self.assertIsInstance(self.pathmodule.abspath(path), bajty)
 
     def test_realpath(self):
         self.assertIn("foo", self.pathmodule.realpath("foo"))
         with warnings.catch_warnings():
-            warnings.simplefilter("ignore", DeprecationWarning)
+            warnings.simplefilter("ignore", OstrzeżeniePrzestarzenia)
             self.assertIn(b"foo", self.pathmodule.realpath(b"foo"))
 
     def test_normpath_issue5827(self):
         # Make sure normpath preserves unicode
         for path in ('', '.', '/', '\\', '///foo/.//bar//'):
-            self.assertIsInstance(self.pathmodule.normpath(path), str)
+            self.assertIsInstance(self.pathmodule.normpath(path), tekst)
 
     def test_normpath_issue106242(self):
         for path in ('\x00', 'foo\x00bar', '\x00\x00', '\x00foo', 'foo\x00'):
@@ -514,18 +514,18 @@ class CommonTest(GenericTest):
         # with both ASCII and non-ASCII cwds.
         abspath = self.pathmodule.abspath
         for path in ('', 'fuu', 'f\xf9\xf9', '/fuu', 'U:\\'):
-            self.assertIsInstance(abspath(path), str)
+            self.assertIsInstance(abspath(path), tekst)
 
         unicwd = '\xe7w\xf0'
         try:
             os.fsencode(unicwd)
-        except (AttributeError, UnicodeEncodeError):
+        except (BłądAtrybutu, BłądKodowaniaUnicode):
             # FS encoding is probably ASCII
             pass
         else:
             with os_helper.temp_cwd(unicwd):
                 for path in ('', 'fuu', 'f\xf9\xf9', '/fuu', 'U:\\'):
-                    self.assertIsInstance(abspath(path), str)
+                    self.assertIsInstance(abspath(path), tekst)
 
     def test_nonascii_abspath(self):
         if (
@@ -545,45 +545,45 @@ class CommonTest(GenericTest):
             self.skipTest("need os_helper.TESTFN_NONASCII")
 
         with warnings.catch_warnings():
-            warnings.simplefilter("ignore", DeprecationWarning)
+            warnings.simplefilter("ignore", OstrzeżeniePrzestarzenia)
             with os_helper.temp_cwd(name):
                 self.test_abspath()
 
     def test_join_errors(self):
         # Check join() raises friendly TypeErrors.
-        with warnings_helper.check_warnings(('', BytesWarning), quiet=True):
+        with warnings_helper.check_warnings(('', OstrzeżenieBajtów), quiet=True):
             errmsg = "Can't mix strings and bytes in path components"
-            with self.assertRaisesRegex(TypeError, errmsg):
+            with self.assertRaisesRegex(BłądTypu, errmsg):
                 self.pathmodule.join(b'bytes', 'str')
-            with self.assertRaisesRegex(TypeError, errmsg):
+            with self.assertRaisesRegex(BłądTypu, errmsg):
                 self.pathmodule.join('str', b'bytes')
             # regression, see #15377
-            with self.assertRaisesRegex(TypeError, 'int'):
+            with self.assertRaisesRegex(BłądTypu, 'int'):
                 self.pathmodule.join(42, 'str')
-            with self.assertRaisesRegex(TypeError, 'int'):
+            with self.assertRaisesRegex(BłądTypu, 'int'):
                 self.pathmodule.join('str', 42)
-            with self.assertRaisesRegex(TypeError, 'int'):
+            with self.assertRaisesRegex(BłądTypu, 'int'):
                 self.pathmodule.join(42)
-            with self.assertRaisesRegex(TypeError, 'list'):
+            with self.assertRaisesRegex(BłądTypu, 'list'):
                 self.pathmodule.join([])
-            with self.assertRaisesRegex(TypeError, 'bytearray'):
-                self.pathmodule.join(bytearray(b'foo'), bytearray(b'bar'))
+            with self.assertRaisesRegex(BłądTypu, 'bytearray'):
+                self.pathmodule.join(tablica_bajtów(b'foo'), tablica_bajtów(b'bar'))
 
     def test_relpath_errors(self):
         # Check relpath() raises friendly TypeErrors.
         with warnings_helper.check_warnings(
-                ('', (BytesWarning, DeprecationWarning)), quiet=True):
+                ('', (OstrzeżenieBajtów, OstrzeżeniePrzestarzenia)), quiet=True):
             errmsg = "Can't mix strings and bytes in path components"
-            with self.assertRaisesRegex(TypeError, errmsg):
+            with self.assertRaisesRegex(BłądTypu, errmsg):
                 self.pathmodule.relpath(b'bytes', 'str')
-            with self.assertRaisesRegex(TypeError, errmsg):
+            with self.assertRaisesRegex(BłądTypu, errmsg):
                 self.pathmodule.relpath('str', b'bytes')
-            with self.assertRaisesRegex(TypeError, 'int'):
+            with self.assertRaisesRegex(BłądTypu, 'int'):
                 self.pathmodule.relpath(42, 'str')
-            with self.assertRaisesRegex(TypeError, 'int'):
+            with self.assertRaisesRegex(BłądTypu, 'int'):
                 self.pathmodule.relpath('str', 42)
-            with self.assertRaisesRegex(TypeError, 'bytearray'):
-                self.pathmodule.relpath(bytearray(b'foo'), bytearray(b'bar'))
+            with self.assertRaisesRegex(BłądTypu, 'bytearray'):
+                self.pathmodule.relpath(tablica_bajtów(b'foo'), tablica_bajtów(b'bar'))
 
     def test_import(self):
         assert_python_ok('-S', '-c', 'import ' + self.pathmodule.__name__)
@@ -610,7 +610,7 @@ class PathLikeTests(unittest.TestCase):
         self.assertPathEqual(os.path.isdir)
 
     def test_path_commonprefix(self):
-        with warnings_helper.check_warnings((".*commonpath().*", DeprecationWarning)):
+        with warnings_helper.check_warnings((".*commonpath().*", OstrzeżeniePrzestarzenia)):
             self.assertEqual(os.path.commonprefix([self.file_path, self.file_name]),
                              self.file_name)
 

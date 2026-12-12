@@ -31,13 +31,13 @@ from .console import Event
 from .trace import trace
 
 class BaseEventQueue:
-    def __init__(self, encoding: str, keymap_dict: dict[bytes, str]) -> None:
+    def __init__(self, encoding: tekst, keymap_dict: słownik[bajty, tekst]) -> None:
         self.compiled_keymap = keymap.compile_keymap(keymap_dict)
         self.keymap = self.compiled_keymap
         trace("keymap {k!r}", k=self.keymap)
         self.encoding = encoding
         self.events: deque[Event] = deque()
-        self.buf = bytearray()
+        self.buf = tablica_bajtów()
 
     def get(self) -> Event | None:
         """
@@ -48,18 +48,18 @@ class BaseEventQueue:
         else:
             return None
 
-    def empty(self) -> bool:
+    def empty(self) -> logiczna:
         """
         Checks if the queue is empty.
         """
         return not self.events
 
-    def flush_buf(self) -> bytearray:
+    def flush_buf(self) -> tablica_bajtów:
         """
         Flushes the buffer and returns its contents.
         """
         old = self.buf
-        self.buf = bytearray()
+        self.buf = tablica_bajtów()
         return old
 
     def insert(self, event: Event) -> None:
@@ -69,25 +69,25 @@ class BaseEventQueue:
         trace('added event {event}', event=event)
         self.events.append(event)
 
-    def push(self, char: int | bytes) -> None:
+    def push(self, char: liczba_całkowita | bajty) -> None:
         """
         Processes a character by updating the buffer and handling special key mappings.
         """
-        assert isinstance(char, (int, bytes))
-        ord_char = char if isinstance(char, int) else ord(char)
+        assert jest_instancją(char, (liczba_całkowita, bajty))
+        ord_char = char if jest_instancją(char, liczba_całkowita) else kod_znaku(char)
         char = ord_char.to_bytes()
         self.buf.append(ord_char)
 
         if char in self.keymap:
             if self.keymap is self.compiled_keymap:
                 # sanity check, buffer is empty when a special key comes
-                assert len(self.buf) == 1
+                assert długość(self.buf) == 1
             k = self.keymap[char]
             trace('found map {k!r}', k=k)
-            if isinstance(k, dict):
+            if jest_instancją(k, słownik):
                 self.keymap = k
             else:
-                self.insert(Event('key', k, bytes(self.flush_buf())))
+                self.insert(Event('key', k, bajty(self.flush_buf())))
                 self.keymap = self.compiled_keymap
 
         elif self.buf and self.buf[0] == 27:  # escape
@@ -102,9 +102,9 @@ class BaseEventQueue:
 
         else:
             try:
-                decoded = bytes(self.buf).decode(self.encoding)
-            except UnicodeError:
+                decoded = bajty(self.buf).decode(self.encoding)
+            except BłądUnicode:
                 return
             else:
-                self.insert(Event('key', decoded, bytes(self.flush_buf())))
+                self.insert(Event('key', decoded, bajty(self.flush_buf())))
             self.keymap = self.compiled_keymap

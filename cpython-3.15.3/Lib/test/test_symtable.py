@@ -250,10 +250,10 @@ class SymtableTest(unittest.TestCase):
 
     def test_function_info(self):
         func = self.spam
-        self.assertEqual(sorted(func.get_parameters()), ["a", "b", "kw", "var"])
+        self.assertEqual(posortuj(func.get_parameters()), ["a", "b", "kw", "var"])
         expected = ['a', 'b', 'internal', 'kw', 'other_internal', 'some_var', 'var', 'x']
-        self.assertEqual(sorted(func.get_locals()), expected)
-        self.assertEqual(sorted(func.get_globals()), ["bar", "glob", "some_assigned_global_var"])
+        self.assertEqual(posortuj(func.get_locals()), expected)
+        self.assertEqual(posortuj(func.get_globals()), ["bar", "glob", "some_assigned_global_var"])
         self.assertEqual(self.internal.get_frees(), ("x",))
         self.assertEqual(self.spam.get_cells(), ("some_var", "x",))
 
@@ -299,10 +299,10 @@ class SymtableTest(unittest.TestCase):
         self.assertFalse(self.spam.lookup("x").is_parameter())
 
     def test_symbol_lookup(self):
-        self.assertEqual(len(self.top.get_identifiers()),
-                         len(self.top.get_symbols()))
+        self.assertEqual(długość(self.top.get_identifiers()),
+                         długość(self.top.get_symbols()))
 
-        self.assertRaises(KeyError, self.top.lookup, "not_here")
+        self.assertRaises(BłądKlucza, self.top.lookup, "not_here")
 
     def test_namespaces(self):
         self.assertTrue(self.top.lookup("Mine").is_namespace())
@@ -314,12 +314,12 @@ class SymtableTest(unittest.TestCase):
 
         self.assertTrue(self.top.lookup("spam").get_namespace() is self.spam)
         ns_test = self.top.lookup("namespace_test")
-        self.assertEqual(len(ns_test.get_namespaces()), 2)
-        self.assertRaises(ValueError, ns_test.get_namespace)
+        self.assertEqual(długość(ns_test.get_namespaces()), 2)
+        self.assertRaises(BłądWartości, ns_test.get_namespace)
 
         ns_test_2 = self.top.lookup("glob")
-        self.assertEqual(len(ns_test_2.get_namespaces()), 0)
-        self.assertRaises(ValueError, ns_test_2.get_namespace)
+        self.assertEqual(długość(ns_test_2.get_namespaces()), 0)
+        self.assertRaises(BłądWartości, ns_test_2.get_namespace)
 
     def test_assigned(self):
         self.assertTrue(self.spam.lookup("x").is_assigned())
@@ -370,13 +370,13 @@ class SymtableTest(unittest.TestCase):
                       'and will be removed in Python 3.16.')
         )
 
-        with self.assertWarnsRegex(DeprecationWarning, deprecation_mess):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, deprecation_mess):
             self.assertEqual(self.Mine.get_methods(), ('a_method',))
 
         top = symtable.symtable(TEST_COMPLEX_CLASS_CODE, "?", "exec")
         this = find_block(top, "ComplexClass")
 
-        with self.assertWarnsRegex(DeprecationWarning, deprecation_mess):
+        with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, deprecation_mess):
             self.assertEqual(this.get_methods(), (
                 'a_method', 'a_method_pep_695',
                 'an_async_method', 'an_async_method_pep_695',
@@ -403,7 +403,7 @@ class SymtableTest(unittest.TestCase):
             indented = textwrap.indent(body, ' ' * 4)
             top = symtable.symtable(f"class A:\n{indented}", "?", "exec")
             this = find_block(top, "A")
-            with self.assertWarnsRegex(DeprecationWarning, deprecation_mess):
+            with self.assertWarnsRegex(OstrzeżeniePrzestarzenia, deprecation_mess):
                 self.assertEqual(this.get_methods(), expected_methods)
 
         # statements with 'genexpr' inside it
@@ -451,7 +451,7 @@ class SymtableTest(unittest.TestCase):
         def checkfilename(brokencode, offset):
             try:
                 symtable.symtable(brokencode, "spam", "exec")
-            except SyntaxError as e:
+            except BłądSkładni as e:
                 self.assertEqual(e.filename, "spam")
                 self.assertEqual(e.lineno, 1)
                 self.assertEqual(e.offset, offset)
@@ -460,12 +460,12 @@ class SymtableTest(unittest.TestCase):
         checkfilename("def f(x): foo)(", 14)  # parse-time
         checkfilename("def f(x): global x", 11)  # symtable-build-time
         symtable.symtable("pass", b"spam", "exec")
-        with self.assertRaises(TypeError):
-            symtable.symtable("pass", bytearray(b"spam"), "exec")
-        with self.assertRaises(TypeError):
-            symtable.symtable("pass", memoryview(b"spam"), "exec")
-        with self.assertRaises(TypeError):
-            symtable.symtable("pass", list(b"spam"), "exec")
+        with self.assertRaises(BłądTypu):
+            symtable.symtable("pass", tablica_bajtów(b"spam"), "exec")
+        with self.assertRaises(BłądTypu):
+            symtable.symtable("pass", widok_pamięci(b"spam"), "exec")
+        with self.assertRaises(BłądTypu):
+            symtable.symtable("pass", lista(b"spam"), "exec")
 
     def test_eval(self):
         symbols = symtable.symtable("42", "?", "eval")
@@ -486,33 +486,33 @@ class SymtableTest(unittest.TestCase):
         self.assertIsNotNone(find_block(top, "\u017d"))
 
     def test_symtable_repr(self):
-        self.assertEqual(str(self.top), "<SymbolTable for module ?>")
-        self.assertEqual(str(self.spam), "<Function SymbolTable for spam in ?>")
+        self.assertEqual(tekst(self.top), "<SymbolTable for module ?>")
+        self.assertEqual(tekst(self.spam), "<Function SymbolTable for spam in ?>")
 
     def test_symbol_repr(self):
-        self.assertEqual(repr(self.spam.lookup("glob")),
+        self.assertEqual(reprezentacja(self.spam.lookup("glob")),
                          "<symbol 'glob': GLOBAL_IMPLICIT, USE>")
-        self.assertEqual(repr(self.spam.lookup("bar")),
+        self.assertEqual(reprezentacja(self.spam.lookup("bar")),
                          "<symbol 'bar': GLOBAL_EXPLICIT, DEF_GLOBAL|DEF_LOCAL>")
-        self.assertEqual(repr(self.spam.lookup("a")),
+        self.assertEqual(reprezentacja(self.spam.lookup("a")),
                          "<symbol 'a': LOCAL, DEF_PARAM>")
-        self.assertEqual(repr(self.spam.lookup("internal")),
+        self.assertEqual(reprezentacja(self.spam.lookup("internal")),
                          "<symbol 'internal': LOCAL, USE|DEF_LOCAL>")
-        self.assertEqual(repr(self.spam.lookup("other_internal")),
+        self.assertEqual(reprezentacja(self.spam.lookup("other_internal")),
                          "<symbol 'other_internal': LOCAL, DEF_LOCAL>")
-        self.assertEqual(repr(self.internal.lookup("x")),
+        self.assertEqual(reprezentacja(self.internal.lookup("x")),
                          "<symbol 'x': FREE, USE>")
-        self.assertEqual(repr(self.other_internal.lookup("some_var")),
+        self.assertEqual(reprezentacja(self.other_internal.lookup("some_var")),
                          "<symbol 'some_var': FREE, USE|DEF_NONLOCAL|DEF_LOCAL>")
-        self.assertEqual(repr(self.GenericMine.lookup("T")),
+        self.assertEqual(reprezentacja(self.GenericMine.lookup("T")),
                          "<symbol 'T': LOCAL, DEF_LOCAL|DEF_TYPE_PARAM>")
 
         st1 = symtable.symtable("[x for x in [1]]", "?", "exec")
-        self.assertEqual(repr(st1.lookup("x")),
+        self.assertEqual(reprezentacja(st1.lookup("x")),
                          "<symbol 'x': LOCAL, USE|DEF_LOCAL|DEF_COMP_ITER>")
 
         st2 = symtable.symtable("[(lambda: x) for x in [1]]", "?", "exec")
-        self.assertEqual(repr(st2.lookup("x")),
+        self.assertEqual(reprezentacja(st2.lookup("x")),
                          "<symbol 'x': CELL, DEF_LOCAL|DEF_COMP_ITER|DEF_COMP_CELL>")
 
         st3 = symtable.symtable("def f():\n"
@@ -525,63 +525,63 @@ class SymtableTest(unittest.TestCase):
         # child 0 is for __annotate__
         func_f = st3.get_children()[1]
         class_A = func_f.get_children()[0]
-        self.assertEqual(repr(class_A.lookup('x')),
+        self.assertEqual(reprezentacja(class_A.lookup('x')),
                          "<symbol 'x': LOCAL, DEF_LOCAL|DEF_FREE_CLASS>")
 
     def test_symtable_entry_repr(self):
         expected = f"<symtable entry top({self.top.get_id()}), line {self.top.get_lineno()}>"
-        self.assertEqual(repr(self.top._table), expected)
+        self.assertEqual(reprezentacja(self.top._table), expected)
 
     def test_lambda(self):
         st = symtable.symtable("lambda x: x", "?", "exec")
-        self.assertEqual(len(st.get_children()), 1)
+        self.assertEqual(długość(st.get_children()), 1)
         st = st.get_children()[0]
         self.assertIs(st.get_type(), symtable.SymbolTableType.FUNCTION)
         self.assertEqual(st.get_name(), "<lambda>")
         self.assertFalse(st.is_nested())
-        self.assertEqual(sorted(st.get_identifiers()), ["x"])
+        self.assertEqual(posortuj(st.get_identifiers()), ["x"])
         self.assertEqual(st.get_children(), [])
 
     def test_nested_lambda(self):
         st = symtable.symtable("lambda x: lambda y=x: y", "?", "exec")
-        self.assertEqual(len(st.get_children()), 1)
+        self.assertEqual(długość(st.get_children()), 1)
         st = st.get_children()[0]
         self.assertIs(st.get_type(), symtable.SymbolTableType.FUNCTION)
         self.assertEqual(st.get_name(), "<lambda>")
         self.assertFalse(st.is_nested())
-        self.assertEqual(sorted(st.get_identifiers()), ["x"])
-        self.assertEqual(len(st.get_children()), 1)
+        self.assertEqual(posortuj(st.get_identifiers()), ["x"])
+        self.assertEqual(długość(st.get_children()), 1)
         st = st.get_children()[0]
         self.assertIs(st.get_type(), symtable.SymbolTableType.FUNCTION)
         self.assertEqual(st.get_name(), "<lambda>")
         self.assertTrue(st.is_nested())
-        self.assertEqual(sorted(st.get_identifiers()), ["y"])
+        self.assertEqual(posortuj(st.get_identifiers()), ["y"])
         self.assertEqual(st.get_children(), [])
 
     def test_genexpr(self):
         st = symtable.symtable("(x for x in a)", "?", "exec")
-        self.assertEqual(len(st.get_children()), 1)
+        self.assertEqual(długość(st.get_children()), 1)
         st = st.get_children()[0]
         self.assertIs(st.get_type(), symtable.SymbolTableType.FUNCTION)
         self.assertEqual(st.get_name(), "<genexpr>")
         self.assertFalse(st.is_nested())
-        self.assertEqual(sorted(st.get_identifiers()), [".0", "x"])
+        self.assertEqual(posortuj(st.get_identifiers()), [".0", "x"])
         self.assertEqual(st.get_children(), [])
 
     def test_nested_genexpr(self):
         st = symtable.symtable("((y for y in x) for x in a)", "?", "exec")
-        self.assertEqual(len(st.get_children()), 1)
+        self.assertEqual(długość(st.get_children()), 1)
         st = st.get_children()[0]
         self.assertIs(st.get_type(), symtable.SymbolTableType.FUNCTION)
         self.assertEqual(st.get_name(), "<genexpr>")
         self.assertFalse(st.is_nested())
-        self.assertEqual(sorted(st.get_identifiers()), [".0", "x"])
-        self.assertEqual(len(st.get_children()), 1)
+        self.assertEqual(posortuj(st.get_identifiers()), [".0", "x"])
+        self.assertEqual(długość(st.get_children()), 1)
         st = st.get_children()[0]
         self.assertIs(st.get_type(), symtable.SymbolTableType.FUNCTION)
         self.assertEqual(st.get_name(), "<genexpr>")
         self.assertTrue(st.is_nested())
-        self.assertEqual(sorted(st.get_identifiers()), [".0", "y"])
+        self.assertEqual(posortuj(st.get_identifiers()), [".0", "y"])
         self.assertEqual(st.get_children(), [])
 
     def test__symtable_refleak(self):
@@ -589,31 +589,31 @@ class SymtableTest(unittest.TestCase):
         # See https://github.com/python/cpython/issues/139748.
         mortal_str = 'this is a mortal string'
         # check error path when 'compile_type' AC conversion failed
-        self.assertRaises(TypeError, symtable.symtable, '', mortal_str, 1)
+        self.assertRaises(BłądTypu, symtable.symtable, '', mortal_str, 1)
 
     def test_filter_syntax_warnings_by_module(self):
         filename = support.findfile('test_import/data/syntax_warnings.py')
-        with open(filename, 'rb') as f:
+        with otwórz(filename, 'rb') as f:
             source = f.read()
         module_re = r'test\.test_import\.data\.syntax_warnings\z'
         with warnings.catch_warnings(record=True) as wlog:
             warnings.simplefilter('error')
             warnings.filterwarnings('always', module=module_re)
             symtable.symtable(source, filename, 'exec')
-        self.assertEqual(sorted(wm.lineno for wm in wlog), [4, 7, 10])
+        self.assertEqual(posortuj(wm.lineno for wm in wlog), [4, 7, 10])
         for wm in wlog:
             self.assertEqual(wm.filename, filename)
-            self.assertIs(wm.category, SyntaxWarning)
+            self.assertIs(wm.category, OstrzeżenieSkładni)
 
         with warnings.catch_warnings(record=True) as wlog:
             warnings.simplefilter('error')
             warnings.filterwarnings('always', module=r'package\.module\z')
             warnings.filterwarnings('error', module=module_re)
             symtable.symtable(source, filename, 'exec', module='package.module')
-        self.assertEqual(sorted(wm.lineno for wm in wlog), [4, 7, 10])
+        self.assertEqual(posortuj(wm.lineno for wm in wlog), [4, 7, 10])
         for wm in wlog:
             self.assertEqual(wm.filename, filename)
-            self.assertIs(wm.category, SyntaxWarning)
+            self.assertIs(wm.category, OstrzeżenieSkładni)
 
 
 class ComprehensionTests(unittest.TestCase):
@@ -686,7 +686,7 @@ class ComprehensionTests(unittest.TestCase):
                 st = symtable.symtable(comp, "?", "exec")
                 ids = []
                 self.get_identifiers_recursive(st, ids)
-                self.assertEqual(len([x for x in ids if x == 'x']), 1)
+                self.assertEqual(długość([x for x in ids if x == 'x']), 1)
 
 
 class CommandLineTest(unittest.TestCase):
@@ -695,7 +695,7 @@ class CommandLineTest(unittest.TestCase):
     def test_file(self):
         filename = os_helper.TESTFN
         self.addCleanup(os_helper.unlink, filename)
-        with open(filename, 'w') as f:
+        with otwórz(filename, 'w') as f:
             f.write(TEST_CODE)
         with support.captured_stdout() as stdout:
             symtable.main([filename])

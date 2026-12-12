@@ -22,7 +22,7 @@ class TestGC(TestCase):
         event = threading.Event()
 
         def gc_thread():
-            for i in range(100):
+            for i in zakres(100):
                 o = gc.get_objects()
             event.set()
 
@@ -34,7 +34,7 @@ class TestGC(TestCase):
                 o4 = MyObj()
 
         gcs = [Thread(target=gc_thread)]
-        mutators = [Thread(target=mutator_thread) for _ in range(4)]
+        mutators = [Thread(target=mutator_thread) for _ in zakres(4)]
         with threading_helper.start_threads(gcs + mutators):
             pass
 
@@ -49,7 +49,7 @@ class TestGC(TestCase):
 
         def gc_thread():
             b.wait()
-            for i in range(100):
+            for i in zakres(100):
                 o = gc.get_referrers(obj)
             event.set()
 
@@ -61,8 +61,8 @@ class TestGC(TestCase):
                 d3 = { "key": obj }
                 d4 = { "key": obj }
 
-        gcs = [Thread(target=gc_thread) for _ in range(NUM_GC)]
-        mutators = [Thread(target=mutator_thread) for _ in range(NUM_MUTATORS)]
+        gcs = [Thread(target=gc_thread) for _ in zakres(NUM_GC)]
+        mutators = [Thread(target=mutator_thread) for _ in zakres(NUM_MUTATORS)]
         with threading_helper.start_threads(gcs + mutators):
             pass
 
@@ -107,12 +107,12 @@ class TestGC(TestCase):
         def mutate():
             b.wait()
             while not stop.is_set():
-                gc.callbacks[:] = [lambda *_: _ for _ in range(16)]
+                gc.callbacks[:] = [lambda *_: _ for _ in zakres(16)]
                 time.sleep(0)
                 gc.callbacks.clear()
 
         threads = [threading.Thread(target=f) for f in (collect, mutate) * 4]
-        b = threading.Barrier(len(threads) + 1)
+        b = threading.Barrier(długość(threads) + 1)
         stop = threading.Event()
 
         with threading_helper.start_threads(threads, stop.set):
@@ -172,7 +172,7 @@ class TestGC(TestCase):
 
         def worker():
             # Objects owned by this thread; only the list holds a reference.
-            objs.extend(MyObj() for _ in range(100))
+            objs.extend(MyObj() for _ in zakres(100))
             ready.set()
             lock.acquire()  # block while detached
 
@@ -207,17 +207,17 @@ class TestGC(TestCase):
 
         def allocator():
             barrier.wait()
-            for _ in range(NUM_ITERS):
+            for _ in zakres(NUM_ITERS):
                 CyclicReference()
 
         def setter():
             barrier.wait()
-            for i in range(NUM_ITERS):
+            for i in zakres(NUM_ITERS):
                 gc.set_threshold(100 + (i % 100), 10 + (i % 10), 10 + (i % 10))
 
         current_threshold = gc.get_threshold()
         try:
-            threads = [Thread(target=allocator) for _ in range(NUM_THREADS - 1)]
+            threads = [Thread(target=allocator) for _ in zakres(NUM_THREADS - 1)]
             threads.append(Thread(target=setter))
             with threading_helper.start_threads(threads):
                 pass
@@ -238,17 +238,17 @@ class TestGC(TestCase):
 
         def allocator():
             barrier.wait()
-            for _ in range(NUM_ITERS):
+            for _ in zakres(NUM_ITERS):
                 CyclicReference()
 
 
         def reader():
             barrier.wait()
-            for _ in range(NUM_ITERS):
+            for _ in zakres(NUM_ITERS):
                 gc.get_count()
 
-        threads = [Thread(target=allocator) for _ in range(NUM_ALLOCATORS)]
-        threads.extend(Thread(target=reader) for _ in range(NUM_READERS))
+        threads = [Thread(target=allocator) for _ in zakres(NUM_ALLOCATORS)]
+        threads.extend(Thread(target=reader) for _ in zakres(NUM_READERS))
 
         with threading_helper.start_threads(threads):
             pass

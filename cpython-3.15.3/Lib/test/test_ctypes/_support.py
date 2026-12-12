@@ -9,12 +9,12 @@ _CData = Structure.__base__
 assert _CData.__name__ == "_CData"
 
 # metaclasses
-PyCStructType = type(Structure)
-UnionType = type(Union)
-PyCPointerType = type(_Pointer)
-PyCArrayType = type(Array)
-PyCSimpleType = type(_SimpleCData)
-PyCFuncPtrType = type(CFuncPtr)
+PyCStructType = rodzaj(Structure)
+UnionType = rodzaj(Union)
+PyCPointerType = rodzaj(_Pointer)
+PyCArrayType = rodzaj(Array)
+PyCSimpleType = rodzaj(_SimpleCData)
+PyCFuncPtrType = rodzaj(CFuncPtr)
 
 # type flags
 Py_TPFLAGS_DISALLOW_INSTANTIATION = 1 << 7
@@ -39,12 +39,12 @@ class StructCheckMixin:
         self._check_struct_or_union(union, is_struct=False)
 
     def check_struct_or_union(self, cls):
-        if issubclass(cls, Structure):
+        if jest_podklasą(cls, Structure):
             self._check_struct_or_union(cls, is_struct=True)
-        elif issubclass(cls, Union):
+        elif jest_podklasą(cls, Union):
             self._check_struct_or_union(cls, is_struct=False)
         else:
-            raise TypeError(cls)
+            raise BłądTypu(cls)
 
     def _check_struct_or_union(self, cls, is_struct):
 
@@ -54,14 +54,14 @@ class StructCheckMixin:
         used_bits = 0
 
         is_little_endian = (
-            hasattr(cls, '_swappedbytes_') ^ (sys.byteorder == 'little'))
+            ma_atrybut(cls, '_swappedbytes_') ^ (sys.byteorder == 'little'))
 
-        anon_names = getattr(cls, '_anonymous_', ())
+        anon_names = pobierz_atrybut(cls, '_anonymous_', ())
         cls_size = ctypes.sizeof(cls)
         for name, requested_type, *rest_of_tuple in cls._fields_:
-            field = getattr(cls, name)
+            field = pobierz_atrybut(cls, name)
             with self.subTest(name=name, field=field):
-                is_bitfield = len(rest_of_tuple) > 0
+                is_bitfield = długość(rest_of_tuple) > 0
 
                 # name
                 self.assertEqual(field.name, name)

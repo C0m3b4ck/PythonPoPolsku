@@ -11,7 +11,7 @@ class TestCustomMessage(TestEmailBase):
     class MyMessage(Message):
         def __init__(self, policy):
             self.check_policy = policy
-            super().__init__()
+            nadklasa().__init__()
 
     MyPolicy = TestEmailBase.policy.clone(linesep='boo')
 

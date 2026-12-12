@@ -11,15 +11,15 @@ class TestStructSeq(unittest.TestCase):
         # ob_refcnt
         self.assertGreaterEqual(sys.getrefcount(obj_type), 1)
         # tp_base
-        self.assertIsSubclass(obj_type, tuple)
+        self.assertIsSubclass(obj_type, krotka)
         # tp_bases
-        self.assertEqual(obj_type.__bases__, (tuple,))
+        self.assertEqual(obj_type.__bases__, (krotka,))
         # tp_dict
         self.assertIsInstance(obj_type.__dict__, types.MappingProxyType)
         # tp_mro
-        self.assertEqual(obj_type.__mro__, (obj_type, tuple, object))
+        self.assertEqual(obj_type.__mro__, (obj_type, krotka, obiekt))
         # tp_name
-        self.assertIsInstance(type.__name__, str)
+        self.assertIsInstance(rodzaj.__name__, tekst)
         # tp_subclasses
         self.assertEqual(obj_type.__subclasses__(), [])
 
@@ -33,18 +33,18 @@ class TestStructSeq(unittest.TestCase):
             'version_info',   # VersionInfoType
         ):
             with self.subTest(attr=attr_name):
-                attr = getattr(sys, attr_name)
-                self.check_structseq(type(attr))
+                attr = pobierz_atrybut(sys, attr_name)
+                self.check_structseq(rodzaj(attr))
 
     def test_sys_funcs(self):
         func_names = ['get_asyncgen_hooks']  # AsyncGenHooksType
-        if hasattr(sys, 'getwindowsversion'):
+        if ma_atrybut(sys, 'getwindowsversion'):
             func_names.append('getwindowsversion')  # WindowsVersionType
         for func_name in func_names:
             with self.subTest(func=func_name):
-                func = getattr(sys, func_name)
+                func = pobierz_atrybut(sys, func_name)
                 obj = func()
-                self.check_structseq(type(obj))
+                self.check_structseq(rodzaj(obj))
 
 
 def main():
@@ -57,10 +57,10 @@ def main():
                 else sys.modules['test._test_embed_structseq']
             )
         )
-    except SystemExit as exc:
+    except WyjścieSystemowe as exc:
         if exc.args[0] != 0:
             raise
-    print("Tests passed")
+    wyświetl("Tests passed")
 
 
 if __name__ == "__main__":

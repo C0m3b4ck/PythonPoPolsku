@@ -14,7 +14,7 @@ def save_method_args(method):
     def wrapper(self, /, *args, **kwargs):
         attr_name = '_saved_' + method.__name__
         attr = args_and_kwargs(args, kwargs)
-        setattr(self, attr_name, attr)
+        ustaw_atrybut(self, attr_name, attr)
         return method(self, *args, **kwargs)
 
     return wrapper

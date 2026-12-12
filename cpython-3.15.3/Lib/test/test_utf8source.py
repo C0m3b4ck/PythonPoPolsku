@@ -15,8 +15,8 @@ class PEP3120Test(unittest.TestCase):
     def test_badsyntax(self):
         try:
             import test.tokenizedata.badsyntax_pep3120  # noqa: F401
-        except SyntaxError as msg:
-            msg = str(msg).lower()
+        except BłądSkładni as msg:
+            msg = tekst(msg).lower()
             self.assertTrue('utf-8' in msg)
         else:
             self.fail("expected exception didn't occur")
@@ -29,11 +29,11 @@ class BuiltinCompileTests(unittest.TestCase):
         # Allow compile() to read Latin-1 source.
         source_code = '# coding: Latin-1\nu = "Ç"\n'.encode("Latin-1")
         try:
-            code = compile(source_code, '<dummy>', 'exec')
-        except SyntaxError:
+            code = skompiluj(source_code, '<dummy>', 'exec')
+        except BłądSkładni:
             self.fail("compile() cannot handle Latin-1 source")
         ns = {}
-        exec(code, ns)
+        wykonaj(code, ns)
         self.assertEqual('Ç', ns['u'])
 
 

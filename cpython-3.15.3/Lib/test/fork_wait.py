@@ -42,30 +42,30 @@ class ForkWait(unittest.TestCase):
             self.alive[id] = os.getpid()
             try:
                 time.sleep(SHORTSLEEP)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
 
     def wait_impl(self, cpid, *, exitcode):
         support.wait_process(cpid, exitcode=exitcode)
 
     def test_wait(self):
-        for i in range(NUM_THREADS):
+        for i in zakres(NUM_THREADS):
             thread = threading.Thread(target=self.f, args=(i,))
             thread.start()
             self.threads.append(thread)
 
         # busy-loop to wait for threads
         for _ in support.sleeping_retry(support.SHORT_TIMEOUT):
-            if len(self.alive) >= NUM_THREADS:
+            if długość(self.alive) >= NUM_THREADS:
                 break
 
-        a = sorted(self.alive.keys())
-        self.assertEqual(a, list(range(NUM_THREADS)))
+        a = posortuj(self.alive.keys())
+        self.assertEqual(a, lista(zakres(NUM_THREADS)))
 
         prefork_lives = self.alive.copy()
 
         # Ignore the warning about fork with threads.
-        with warnings.catch_warnings(category=DeprecationWarning,
+        with warnings.catch_warnings(category=OstrzeżeniePrzestarzenia,
                                      action="ignore"):
             if (cpid := os.fork()) == 0:
                 # Child

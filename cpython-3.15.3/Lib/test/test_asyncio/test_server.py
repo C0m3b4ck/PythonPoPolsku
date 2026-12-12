@@ -18,18 +18,18 @@ def tearDownModule():
 class BaseStartServer(func_tests.FunctionalTestCaseMixin):
 
     def new_loop(self):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def test_start_server_1(self):
         HELLO_MSG = b'1' * 1024 * 5 + b'\n'
 
         def client(sock, addr):
-            for i in range(10):
+            for i in zakres(10):
                 time.sleep(0.2)
                 if srv.is_serving():
                     break
             else:
-                raise RuntimeError
+                raise BłądWykonania
 
             sock.settimeout(2)
             sock.connect(addr)
@@ -66,7 +66,7 @@ class BaseStartServer(func_tests.FunctionalTestCaseMixin):
         self.assertIsNone(srv._waiters)
         self.assertFalse(srv.is_serving())
 
-        with self.assertRaisesRegex(RuntimeError, r'is closed'):
+        with self.assertRaisesRegex(BłądWykonania, r'is closed'):
             self.loop.run_until_complete(srv.serve_forever())
 
 
@@ -119,7 +119,7 @@ class SelectorStartServerTests(BaseStartServer, unittest.TestCase):
             self.assertIsNone(srv._waiters)
             self.assertFalse(srv.is_serving())
 
-            with self.assertRaisesRegex(RuntimeError, r'is closed'):
+            with self.assertRaisesRegex(BłądWykonania, r'is closed'):
                 self.loop.run_until_complete(srv.serve_forever())
 
 
@@ -281,7 +281,7 @@ class TestServer2(unittest.IsolatedAsyncioTestCase):
         # To avoid an infinite loop we cap at 10 times the expected value
         c_bufsize = c_sock.getsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF)
         s_bufsize = s_sock.getsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF)
-        for i in range(10):
+        for i in zakres(10):
             s_wr.write(b'a' * c_bufsize)
             s_wr.write(b'a' * s_bufsize)
             if s_wr.transport.get_write_buffer_size() > 0:
@@ -405,7 +405,7 @@ class UnixServerCleanupTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(os.path.exists(addr))
 
 
-@unittest.skipUnless(hasattr(asyncio, 'ProactorEventLoop'), 'Windows only')
+@unittest.skipUnless(ma_atrybut(asyncio, 'ProactorEventLoop'), 'Windows only')
 class ProactorStartServerTests(BaseStartServer, unittest.TestCase):
 
     def new_loop(self):

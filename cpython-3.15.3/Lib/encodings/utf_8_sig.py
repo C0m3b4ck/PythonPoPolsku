@@ -13,7 +13,7 @@ import codecs
 
 def encode(input, errors='strict'):
     return (codecs.BOM_UTF8 + codecs.utf_8_encode(input, errors)[0],
-            len(input))
+            długość(input))
 
 def decode(input, errors='strict'):
     prefix = 0
@@ -53,7 +53,7 @@ class IncrementalDecoder(codecs.BufferedIncrementalDecoder):
 
     def _buffer_decode(self, input, errors, final):
         if self.first:
-            if len(input) < 3:
+            if długość(input) < 3:
                 if codecs.BOM_UTF8.startswith(input):
                     # not enough data to decide if this really is a BOM
                     # => try again on the next call
@@ -87,7 +87,7 @@ class StreamWriter(codecs.StreamWriter):
         codecs.StreamWriter.reset(self)
         try:
             del self.encode
-        except AttributeError:
+        except BłądAtrybutu:
             pass
 
     def encode(self, input, errors='strict'):
@@ -99,11 +99,11 @@ class StreamReader(codecs.StreamReader):
         codecs.StreamReader.reset(self)
         try:
             del self.decode
-        except AttributeError:
+        except BłądAtrybutu:
             pass
 
     def decode(self, input, errors='strict'):
-        if len(input) < 3:
+        if długość(input) < 3:
             if codecs.BOM_UTF8.startswith(input):
                 # not enough data to decide if this is a BOM
                 # => try again on the next call

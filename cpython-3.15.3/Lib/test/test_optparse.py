@@ -26,7 +26,7 @@ from optparse import make_option, Option, \
 from optparse import _match_abbrev
 from optparse import _parse_num
 
-class InterceptedError(Exception):
+class InterceptedError(Wyjątek):
     def __init__(self,
                  error_message=None,
                  exit_status=None,
@@ -61,19 +61,19 @@ class BaseTest(unittest.TestCase):
         """
 
         (options, positional_args) = self.parser.parse_args(args)
-        optdict = vars(options)
+        optdict = zmienne(options)
 
         self.assertEqual(optdict, expected_opts,
                          """
 Options are %(optdict)s.
 Should be %(expected_opts)s.
-Args were %(args)s.""" % locals())
+Args were %(args)s.""" % zmienne_lokalne())
 
         self.assertEqual(positional_args, expected_positional_args,
                          """
 Positional arguments are %(positional_args)s.
 Should be %(expected_positional_args)s.
-Args were %(args)s.""" % locals ())
+Args were %(args)s.""" % zmienne_lokalne ())
 
         return (options, positional_args)
 
@@ -106,8 +106,8 @@ Args were %(args)s.""" % locals ())
         try:
             func(*args, **kwargs)
         except expected_exception as err:
-            actual_message = str(err)
-            if isinstance(expected_message, re.Pattern):
+            actual_message = tekst(err)
+            if jest_instancją(expected_message, re.Pattern):
                 self.assertTrue(expected_message.search(actual_message),
                              """\
 expected exception message pattern:
@@ -131,7 +131,7 @@ actual exception message:
 called %(func)r
 with args %(args)r
 and kwargs %(kwargs)r
-""" % locals ())
+""" % zmienne_lokalne ())
 
 
     # -- Assertions used in more than one class --------------------
@@ -165,9 +165,9 @@ and kwargs %(kwargs)r
 
         except InterceptedError as err:
             self.assertTrue(
-                isinstance(output, str),
+                jest_instancją(output, tekst),
                 "expected output to be an ordinary string, not %r"
-                % type(output))
+                % rodzaj(output))
 
             if output != expected_output:
                 self.fail("expected: \n'''\n" + expected_output +
@@ -179,7 +179,7 @@ and kwargs %(kwargs)r
 
     def assertTypeError(self, func, expected_message, *args):
         """Assert that TypeError is raised when executing func."""
-        self.assertRaises(func, args, None, TypeError, expected_message)
+        self.assertRaises(func, args, None, BłądTypu, expected_message)
 
     def assertHelp(self, parser, expected_help):
         actual_help = parser.format_help()
@@ -240,7 +240,7 @@ class TestOptionChecks(BaseTest):
             ["-b"], {'type': 'foo'})
         self.assertOptionError(
             "option -b: invalid option type: 'tuple'",
-            ["-b"], {'type': tuple})
+            ["-b"], {'type': krotka})
 
     def test_no_type_for_action(self):
         self.assertOptionError(
@@ -254,7 +254,7 @@ class TestOptionChecks(BaseTest):
             ["-b", "--bad"], {'type': "choice"})
 
     def test_bad_choices_list(self):
-        typename = type('').__name__
+        typename = rodzaj('').__name__
         self.assertOptionError(
             "option -b/--bad: choices must be a list of "
             "strings ('%s' supplied)" % typename,
@@ -394,7 +394,7 @@ class TestOptionParser(BaseTest):
 
     def test_remove_nonexistent(self):
         self.assertRaises(self.parser.remove_option, ('foo',), None,
-                          ValueError, "no such option 'foo'")
+                          BłądWartości, "no such option 'foo'")
 
     @support.impl_detail('Relies on sys.getrefcount', cpython=True)
     def test_refleak(self):
@@ -420,14 +420,14 @@ class TestOptionValues(BaseTest):
 
     def test_basics(self):
         values = Values()
-        self.assertEqual(vars(values), {})
+        self.assertEqual(zmienne(values), {})
         self.assertEqual(values, {})
         self.assertNotEqual(values, {"foo": "bar"})
         self.assertNotEqual(values, "")
 
         dict = {"foo": "bar", "baz": 42}
         values = Values(defaults=dict)
-        self.assertEqual(vars(values), dict)
+        self.assertEqual(zmienne(values), dict)
         self.assertEqual(values, dict)
         self.assertNotEqual(values, {"foo": "bar"})
         self.assertNotEqual(values, {})
@@ -444,9 +444,9 @@ class TestTypeAliases(BaseTest):
         self.assertEqual(self.parser.get_option("-s").type, "string")
 
     def test_type_object(self):
-        self.parser.add_option("-s", type=str)
+        self.parser.add_option("-s", type=tekst)
         self.assertEqual(self.parser.get_option("-s").type, "string")
-        self.parser.add_option("-x", type=int)
+        self.parser.add_option("-x", type=liczba_całkowita)
         self.assertEqual(self.parser.get_option("-x").type, "int")
 
 
@@ -456,10 +456,10 @@ _time_units = { 's' : 1, 'm' : 60, 'h' : 60*60, 'd' : 60*60*24 }
 def _check_duration(option, opt, value):
     try:
         if value[-1].isdigit():
-            return int(value)
+            return liczba_całkowita(value)
         else:
-            return int(value[:-1]) * _time_units[value[-1]]
-    except (ValueError, IndexError):
+            return liczba_całkowita(value[:-1]) * _time_units[value[-1]]
+    except (BłądWartości, BłądIndeksu):
         raise OptionValueError(
             'option %s: invalid duration: %r' % (opt, value))
 
@@ -720,7 +720,7 @@ class TestStandard(BaseTest):
     def test_defaults(self):
         (options, args) = self.parser.parse_args([])
         defaults = self.parser.get_default_values()
-        self.assertEqual(vars(defaults), vars(options))
+        self.assertEqual(zmienne(defaults), zmienne(options))
 
     def test_ambiguous_option(self):
         self.parser.add_option("--foz", action="store",
@@ -1004,7 +1004,7 @@ class TestOptionGroup(BaseTest):
         group = OptionGroup(self.parser, "Spam")
         group.parser = OptionParser()
         self.assertRaises(self.parser.add_option_group, (group,), None,
-                          ValueError, "invalid OptionGroup (wrong parser)")
+                          BłądWartości, "invalid OptionGroup (wrong parser)")
 
     def test_group_manipulate(self):
         group = self.parser.add_option_group("Group 2",
@@ -1109,7 +1109,7 @@ class TestCallback(BaseTest):
             self.assertEqual(option._long_opts, [])
             self.assertTrue(parser_ is self.parser)
             self.assertTrue(value is None)
-            self.assertEqual(vars(parser_.values), {'filename': None})
+            self.assertEqual(zmienne(parser_.values), {'filename': None})
 
             parser_.values.x = 42
         elif opt == "--file":
@@ -1117,9 +1117,9 @@ class TestCallback(BaseTest):
             self.assertEqual(option._long_opts, ["--file"])
             self.assertTrue(parser_ is self.parser)
             self.assertEqual(value, "foo")
-            self.assertEqual(vars(parser_.values), {'filename': None, 'x': 42})
+            self.assertEqual(zmienne(parser_.values), {'filename': None, 'x': 42})
 
-            setattr(parser_.values, option.dest, value)
+            ustaw_atrybut(parser_.values, option.dest, value)
         else:
             self.fail("Unknown option %r in process_opt." % opt)
 
@@ -1147,21 +1147,21 @@ class TestCallbackExtraArgs(BaseTest):
     def setUp(self):
         options = [make_option("-p", "--point", action="callback",
                                callback=self.process_tuple,
-                               callback_args=(3, int), type="string",
+                               callback_args=(3, liczba_całkowita), type="string",
                                dest="points", default=[])]
         self.parser = OptionParser(option_list=options)
 
     def process_tuple(self, option, opt, value, parser_, len, type):
         self.assertEqual(len, 3)
-        self.assertTrue(type is int)
+        self.assertTrue(type is liczba_całkowita)
 
         if opt == "-p":
             self.assertEqual(value, "1,2,3")
         elif opt == "--point":
             self.assertEqual(value, "4,5,6")
 
-        value = tuple(map(type, value.split(",")))
-        getattr(parser_.values, option.dest).append(value)
+        value = krotka(przekształć(type, value.split(",")))
+        pobierz_atrybut(parser_.values, option.dest).append(value)
 
     def test_callback_extra_args(self):
         self.assertParseOK(["-p1,2,3", "--point", "4,5,6"],
@@ -1170,20 +1170,20 @@ class TestCallbackExtraArgs(BaseTest):
 
 class TestCallbackMeddleArgs(BaseTest):
     def setUp(self):
-        options = [make_option(str(x), action="callback",
+        options = [make_option(tekst(x), action="callback",
                                callback=self.process_n, dest='things')
-                   for x in range(-1, -6, -1)]
+                   for x in zakres(-1, -6, -1)]
         self.parser = OptionParser(option_list=options)
 
     # Callback that meddles in rargs, largs
     def process_n(self, option, opt, value, parser_):
         # option is -3, -5, etc.
-        nargs = int(opt[1:])
+        nargs = liczba_całkowita(opt[1:])
         rargs = parser_.rargs
-        if len(rargs) < nargs:
+        if długość(rargs) < nargs:
             self.fail("Expected %d arguments for %s option." % (nargs, opt))
         dest = parser_.values.ensure_value(option.dest, [])
-        dest.append(tuple(rargs[0:nargs]))
+        dest.append(krotka(rargs[0:nargs]))
         parser_.largs.append(nargs)
         del rargs[0:nargs]
 
@@ -1249,13 +1249,13 @@ class TestCallbackVarArgs(BaseTest):
         rargs = parser.rargs
         while rargs:
             arg = rargs[0]
-            if ((arg[:2] == "--" and len(arg) > 2) or
-                (arg[:1] == "-" and len(arg) > 1 and arg[1] != "-")):
+            if ((arg[:2] == "--" and długość(arg) > 2) or
+                (arg[:1] == "-" and długość(arg) > 1 and arg[1] != "-")):
                 break
             else:
                 value.append(arg)
                 del rargs[0]
-        setattr(parser.values, option.dest, value)
+        ustaw_atrybut(parser.values, option.dest, value)
 
     def test_variable_args(self):
         self.assertParseOK(["-a3", "-5", "--callback", "foo", "bar"],
@@ -1320,7 +1320,7 @@ class TestConflict(ConflictBase):
     def test_no_such_conflict_handler(self):
         self.assertRaises(
             self.parser.set_conflict_handler, ('foo',), None,
-            ValueError, "invalid conflict_resolution value 'foo'")
+            BłądWartości, "invalid conflict_resolution value 'foo'")
 
 
 class TestConflictResolve(ConflictBase):
@@ -1500,7 +1500,7 @@ class TestHelp(BaseTest):
         # screws things up for other tests when it's part of the Python
         # test suite.
         with os_helper.EnvironmentVarGuard() as env:
-            env['COLUMNS'] = str(columns)
+            env['COLUMNS'] = tekst(columns)
             return InterceptingOptionParser(option_list=options)
 
     def assertHelpEquals(self, expected_output):
@@ -1617,26 +1617,26 @@ class TestMatchAbbrev(BaseTest):
 class TestParseNumber(BaseTest):
     def setUp(self):
         self.parser = InterceptingOptionParser()
-        self.parser.add_option("-n", type=int)
-        self.parser.add_option("-l", type=int)
+        self.parser.add_option("-n", type=liczba_całkowita)
+        self.parser.add_option("-l", type=liczba_całkowita)
 
     def test_parse_num_fail(self):
         self.assertRaises(
-            _parse_num, ("", int), {},
-            ValueError,
+            _parse_num, ("", liczba_całkowita), {},
+            BłądWartości,
             re.compile(r"invalid literal for int().*: '?'?"))
         self.assertRaises(
-            _parse_num, ("0xOoops", int), {},
-            ValueError,
+            _parse_num, ("0xOoops", liczba_całkowita), {},
+            BłądWartości,
             re.compile(r"invalid literal for int().*: s?'?0xOoops'?"))
 
     def test_parse_num_ok(self):
-        self.assertEqual(_parse_num("0", int), 0)
-        self.assertEqual(_parse_num("0x10", int), 16)
-        self.assertEqual(_parse_num("0XA", int), 10)
-        self.assertEqual(_parse_num("010", int), 8)
-        self.assertEqual(_parse_num("0b11", int), 3)
-        self.assertEqual(_parse_num("0b", int), 0)
+        self.assertEqual(_parse_num("0", liczba_całkowita), 0)
+        self.assertEqual(_parse_num("0x10", liczba_całkowita), 16)
+        self.assertEqual(_parse_num("0XA", liczba_całkowita), 10)
+        self.assertEqual(_parse_num("010", liczba_całkowita), 8)
+        self.assertEqual(_parse_num("0b11", liczba_całkowita), 3)
+        self.assertEqual(_parse_num("0b", liczba_całkowita), 0)
 
     def test_numeric_options(self):
         self.assertParseOK(["-n", "42", "-l", "0x20"],
@@ -1669,16 +1669,16 @@ class TestTranslations(TestTranslationsBase):
 class TestModule(unittest.TestCase):
     def test_deprecated__version__(self):
         with self.assertWarnsRegex(
-            DeprecationWarning,
+            OstrzeżeniePrzestarzenia,
             "'__version__' is deprecated and slated for removal in Python 3.20",
         ) as cm:
-            getattr(optparse, "__version__")
+            pobierz_atrybut(optparse, "__version__")
         self.assertEqual(cm.filename, __file__)
 
 
 if __name__ == '__main__':
     # To regenerate translation snapshots
-    if len(sys.argv) > 1 and sys.argv[1] == '--snapshot-update':
+    if długość(sys.argv) > 1 and sys.argv[1] == '--snapshot-update':
         update_translation_snapshots(optparse)
         sys.exit(0)
     unittest.main()

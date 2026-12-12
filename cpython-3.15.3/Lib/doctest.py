@@ -112,7 +112,7 @@ lazy from _colorize import ANSIColors, can_colorize
 
 class TestResults(namedtuple('TestResults', 'failed attempted')):
     def __new__(cls, failed, attempted, *, skipped=0):
-        results = super().__new__(cls, failed, attempted)
+        results = nadklasa().__new__(cls, failed, attempted)
         results.skipped = skipped
         return results
 
@@ -124,7 +124,7 @@ class TestResults(namedtuple('TestResults', 'failed attempted')):
         else:
             # Leave the repr() unchanged for backward compatibility
             # if skipped is zero
-            return super().__repr__()
+            return nadklasa().__repr__()
 
 
 # There are 4 basic classes:
@@ -151,7 +151,7 @@ class TestResults(namedtuple('TestResults', 'failed attempted')):
 OPTIONFLAGS_BY_NAME = {}
 def register_optionflag(name):
     # Create a new flag unless `name` is already known.
-    return OPTIONFLAGS_BY_NAME.setdefault(name, 1 << len(OPTIONFLAGS_BY_NAME))
+    return OPTIONFLAGS_BY_NAME.setdefault(name, 1 << długość(OPTIONFLAGS_BY_NAME))
 
 DONT_ACCEPT_TRUE_FOR_1 = register_optionflag('DONT_ACCEPT_TRUE_FOR_1')
 DONT_ACCEPT_BLANKLINE = register_optionflag('DONT_ACCEPT_BLANKLINE')
@@ -208,7 +208,7 @@ def _extract_future_flags(globs):
     flags = 0
     for fname in __future__.all_feature_names:
         feature = globs.get(fname, None)
-        if feature is getattr(__future__, fname):
+        if feature is pobierz_atrybut(__future__, fname):
             flags |= feature.compiler_flag
     return flags
 
@@ -224,34 +224,34 @@ def _normalize_module(module, depth=2):
     """
     if inspect.ismodule(module):
         return module
-    elif isinstance(module, str):
-        return __import__(module, globals(), locals(), ["*"])
+    elif jest_instancją(module, tekst):
+        return __import__(module, zmienne_globalne(), zmienne_lokalne(), ["*"])
     elif module is None:
         try:
             try:
                 return sys.modules[sys._getframemodulename(depth)]
-            except AttributeError:
+            except BłądAtrybutu:
                 return sys.modules[sys._getframe(depth).f_globals['__name__']]
-        except KeyError:
+        except BłądKlucza:
             pass
     else:
-        raise TypeError("Expected a module, string, or None")
+        raise BłądTypu("Expected a module, string, or None")
 
 def _load_testfile(filename, package, module_relative, encoding):
     if module_relative:
         package = _normalize_module(package, 3)
         filename = _module_relative_path(package, filename)
-        if (loader := getattr(package, '__loader__', None)) is None:
+        if (loader := pobierz_atrybut(package, '__loader__', None)) is None:
             try:
                 loader = package.__spec__.loader
-            except AttributeError:
+            except BłądAtrybutu:
                 pass
-        if hasattr(loader, 'get_data'):
+        if ma_atrybut(loader, 'get_data'):
             file_contents = loader.get_data(filename)
             # get_data() opens files as 'rb', so one must do the equivalent
             # conversion as universal newlines would do.
             return TextIOWrapper(BytesIO(file_contents), encoding=encoding, newline=None).read(), filename
-    with open(filename, encoding=encoding) as f:
+    with otwórz(filename, encoding=encoding) as f:
         return f.read(), filename
 
 def _indent(s, indent=4):
@@ -301,21 +301,21 @@ def _ellipsis_match(want, got):
 
     # Find "the real" strings.
     ws = want.split(ELLIPSIS_MARKER)
-    assert len(ws) >= 2
+    assert długość(ws) >= 2
 
     # Deal with exact matches possibly needed at one or both ends.
-    startpos, endpos = 0, len(got)
+    startpos, endpos = 0, długość(got)
     w = ws[0]
     if w:   # starts with exact match
         if got.startswith(w):
-            startpos = len(w)
+            startpos = długość(w)
             del ws[0]
         else:
             return False
     w = ws[-1]
     if w:   # ends with exact match
         if got.endswith(w):
-            endpos -= len(w)
+            endpos -= długość(w)
             del ws[-1]
         else:
             return False
@@ -335,7 +335,7 @@ def _ellipsis_match(want, got):
         startpos = got.find(w, startpos, endpos)
         if startpos < 0:
             return False
-        startpos += len(w)
+        startpos += długość(w)
 
     return True
 
@@ -358,7 +358,7 @@ def _strip_exception_details(msg):
     # return "MyError"
     # Or for "abc.def" or "abc.def:\n" return "def".
 
-    start, end = 0, len(msg)
+    start, end = 0, długość(msg)
     # The exception name must appear on the first line.
     i = msg.find("\n")
     if i >= 0:
@@ -383,7 +383,7 @@ class _OutputRedirectingPdb(pdb.Pdb):
         self.__out = out
         self.__debugger_used = False
         # do not play signal games in the pdb
-        super().__init__(stdout=out, nosigint=True)
+        nadklasa().__init__(stdout=out, nosigint=True)
         # still use input() to get user input
         self.use_rawinput = 1
 
@@ -412,32 +412,32 @@ class _OutputRedirectingPdb(pdb.Pdb):
 # [XX] Normalize with respect to os.path.pardir?
 def _module_relative_path(module, test_path):
     if not inspect.ismodule(module):
-        raise TypeError('Expected a module: %r' % module)
+        raise BłądTypu('Expected a module: %r' % module)
     if test_path.startswith('/'):
-        raise ValueError('Module-relative files may not have absolute paths')
+        raise BłądWartości('Module-relative files may not have absolute paths')
 
     # Normalize the path. On Windows, replace "/" with "\".
     test_path = os.path.join(*(test_path.split('/')))
 
     # Find the base directory for the path.
-    if hasattr(module, '__file__'):
+    if ma_atrybut(module, '__file__'):
         # A normal module/package
         basedir = os.path.split(module.__file__)[0]
     elif module.__name__ == '__main__':
         # An interactive session.
-        if len(sys.argv)>0 and sys.argv[0] != '':
+        if długość(sys.argv)>0 and sys.argv[0] != '':
             basedir = os.path.split(sys.argv[0])[0]
         else:
             basedir = os.curdir
     else:
-        if hasattr(module, '__path__'):
+        if ma_atrybut(module, '__path__'):
             for directory in module.__path__:
                 fullpath = os.path.join(directory, test_path)
                 if os.path.exists(fullpath):
                     return fullpath
 
         # A module w/o __file__ (this includes builtins)
-        raise ValueError("Can't resolve paths relative to the module "
+        raise BłądWartości("Can't resolve paths relative to the module "
                          "%r (it has no __file__)"
                          % module.__name__)
 
@@ -510,8 +510,8 @@ class Example:
         self.exc_msg = exc_msg
 
     def __eq__(self, other):
-        if type(self) is not type(other):
-            return NotImplemented
+        if rodzaj(self) is not rodzaj(other):
+            return Niezaimplementowane
 
         return self.source == other.source and \
                self.want == other.want and \
@@ -521,7 +521,7 @@ class Example:
                self.exc_msg == other.exc_msg
 
     def __hash__(self):
-        return hash((self.source, self.want, self.lineno, self.indent,
+        return skrót((self.source, self.want, self.lineno, self.indent,
                      self.exc_msg))
 
 class DocTest:
@@ -553,7 +553,7 @@ class DocTest:
         Create a new DocTest containing the given examples.  The
         DocTest's globals are initialized with a copy of `globs`.
         """
-        assert not isinstance(examples, str), \
+        assert not jest_instancją(examples, tekst), \
                "DocTest no longer accepts str; use DocTestParser instead"
         self.examples = examples
         self.docstring = docstring
@@ -563,19 +563,19 @@ class DocTest:
         self.lineno = lineno
 
     def __repr__(self):
-        if len(self.examples) == 0:
+        if długość(self.examples) == 0:
             examples = 'no examples'
-        elif len(self.examples) == 1:
+        elif długość(self.examples) == 1:
             examples = '1 example'
         else:
-            examples = '%d examples' % len(self.examples)
+            examples = '%d examples' % długość(self.examples)
         return ('<%s %s from %s:%s (%s)>' %
                 (self.__class__.__name__,
                  self.name, self.filename, self.lineno, examples))
 
     def __eq__(self, other):
-        if type(self) is not type(other):
-            return NotImplemented
+        if rodzaj(self) is not rodzaj(other):
+            return Niezaimplementowane
 
         return self.examples == other.examples and \
                self.docstring == other.docstring and \
@@ -585,17 +585,17 @@ class DocTest:
                self.lineno == other.lineno
 
     def __hash__(self):
-        return hash((self.docstring, self.name, self.filename, self.lineno))
+        return skrót((self.docstring, self.name, self.filename, self.lineno))
 
     # This lets us sort tests by name:
     def __lt__(self, other):
-        if not isinstance(other, DocTest):
-            return NotImplemented
+        if not jest_instancją(other, DocTest):
+            return Niezaimplementowane
         self_lno = self.lineno if self.lineno is not None else -1
         other_lno = other.lineno if other.lineno is not None else -1
-        return ((self.name, self.filename, self_lno, id(self))
+        return ((self.name, self.filename, self_lno, identyfikator(self))
                 <
-                (other.name, other.filename, other_lno, id(other)))
+                (other.name, other.filename, other_lno, identyfikator(other)))
 
 ######################################################################
 ## 3. DocTestParser
@@ -678,7 +678,7 @@ class DocTestParser:
             if not self._IS_BLANK_OR_COMMENT(source):
                 output.append( Example(source, want, exc_msg,
                                     lineno=lineno,
-                                    indent=min_indent+len(m.group('indent')),
+                                    indent=min_indent+długość(m.group('indent')),
                                     options=options) )
             # Update lineno (lines inside this example)
             lineno += string.count('\n', m.start(), m.end())
@@ -712,7 +712,7 @@ class DocTestParser:
         string, and is only used for error messages.
         """
         return [x for x in self.parse(string, name)
-                if isinstance(x, Example)]
+                if jest_instancją(x, Example)]
 
     def _parse_example(self, m, name, lineno):
         """
@@ -726,7 +726,7 @@ class DocTestParser:
         where the example starts; both are used for error messages.
         """
         # Get the example's indentation level.
-        indent = len(m.group('indent'))
+        indent = długość(m.group('indent'))
 
         # Divide source into lines; check that they're properly
         # indented; and then strip their indentation & prompts.
@@ -740,10 +740,10 @@ class DocTestParser:
         # be preserved, so plain rstrip() isn't good enough.
         want = m.group('want')
         want_lines = want.split('\n')
-        if len(want_lines) > 1 and re.match(r' *$', want_lines[-1]):
+        if długość(want_lines) > 1 and re.match(r' *$', want_lines[-1]):
             del want_lines[-1]  # forget final newline & spaces after it
         self._check_prefix(want_lines, ' '*indent, name,
-                           lineno + len(source_lines))
+                           lineno + długość(source_lines))
         want = '\n'.join([wl[indent:] for wl in want_lines])
 
         # If `want` contains a traceback message, then extract it.
@@ -783,13 +783,13 @@ class DocTestParser:
             for option in option_strings:
                 if (option[0] not in '+-' or
                     option[1:] not in OPTIONFLAGS_BY_NAME):
-                    raise ValueError('line %r of the doctest for %s '
+                    raise BłądWartości('line %r of the doctest for %s '
                                      'has an invalid option: %r' %
                                      (lineno+1, name, option))
                 flag = OPTIONFLAGS_BY_NAME[option[1:]]
                 options[flag] = (option[0] == '+')
         if options and self._IS_BLANK_OR_COMMENT(source):
-            raise ValueError('line %r of the doctest for %s has an option '
+            raise BłądWartości('line %r of the doctest for %s has an option '
                              'directive on a line with no example: %r' %
                              (lineno, name, source))
         return options
@@ -800,9 +800,9 @@ class DocTestParser:
 
     def _min_indent(self, s):
         "Return the minimum indentation of any non-blank line in `s`"
-        indents = [len(indent) for indent in self._INDENT_RE.findall(s)]
-        if len(indents) > 0:
-            return min(indents)
+        indents = [długość(indent) for indent in self._INDENT_RE.findall(s)]
+        if długość(indents) > 0:
+            return minimum(indents)
         else:
             return 0
 
@@ -813,9 +813,9 @@ class DocTestParser:
         followed by a space character.  If any line is not followed by
         a space character, then raise ValueError.
         """
-        for i, line in enumerate(lines):
-            if len(line) >= indent+4 and line[indent+3] != ' ':
-                raise ValueError('line %r of the docstring for %s '
+        for i, line in wylicz(lines):
+            if długość(line) >= indent+4 and line[indent+3] != ' ':
+                raise BłądWartości('line %r of the docstring for %s '
                                  'lacks blank after %s: %r' %
                                  (lineno+i+1, name,
                                   line[indent:indent+3], line))
@@ -825,9 +825,9 @@ class DocTestParser:
         Check that every line in the given list starts with the given
         prefix; if any line does not, then raise a ValueError.
         """
-        for i, line in enumerate(lines):
+        for i, line in wylicz(lines):
             if line and not line.startswith(prefix):
-                raise ValueError('line %r of the docstring for %s has '
+                raise BłądWartości('line %r of the docstring for %s has '
                                  'inconsistent leading whitespace: %r' %
                                  (lineno+i+1, name, line))
 
@@ -904,11 +904,11 @@ class DocTestFinder:
         """
         # If name was not specified, then extract it from the object.
         if name is None:
-            name = getattr(obj, '__name__', None)
+            name = pobierz_atrybut(obj, '__name__', None)
             if name is None:
-                raise ValueError("DocTestFinder.find: name must be given "
+                raise BłądWartości("DocTestFinder.find: name must be given "
                         "when obj.__name__ doesn't exist: %r" %
-                                 (type(obj),))
+                                 (rodzaj(obj),))
 
         # Find the module that contains the given object (if obj is
         # a module, then module=obj.).  Note: this may fail, in which
@@ -923,7 +923,7 @@ class DocTestFinder:
         # given object's docstring.
         try:
             file = inspect.getsourcefile(obj)
-        except (TypeError, OSError):
+        except (BłądTypu, BłądSystemuOperacyjnego):
             source_lines = None
         else:
             if not file:
@@ -982,21 +982,21 @@ class DocTestFinder:
             return module.__dict__ is object.__globals__
         elif (inspect.ismethoddescriptor(object) or
               inspect.ismethodwrapper(object)):
-            if hasattr(object, '__objclass__'):
+            if ma_atrybut(object, '__objclass__'):
                 obj_mod = object.__objclass__.__module__
-            elif hasattr(object, '__module__'):
+            elif ma_atrybut(object, '__module__'):
                 obj_mod = object.__module__
             else:
                 return True # [XX] no easy way to tell otherwise
             return module.__name__ == obj_mod
         elif inspect.isclass(object):
             return module.__name__ == object.__module__
-        elif hasattr(object, '__module__'):
+        elif ma_atrybut(object, '__module__'):
             return module.__name__ == object.__module__
-        elif isinstance(object, property):
+        elif jest_instancją(object, właściwość):
             return True # [XX] no way not be sure.
         else:
-            raise ValueError("object must be a class or function")
+            raise BłądWartości("object must be a class or function")
 
     def _is_routine(self, obj):
         """
@@ -1005,7 +1005,7 @@ class DocTestFinder:
         maybe_routine = obj
         try:
             maybe_routine = inspect.unwrap(maybe_routine)
-        except ValueError:
+        except BłądWartości:
             pass
         return inspect.isroutine(maybe_routine)
 
@@ -1015,12 +1015,12 @@ class DocTestFinder:
         add them to `tests`.
         """
         if self._verbose:
-            print('Finding tests in %s' % name)
+            wyświetl('Finding tests in %s' % name)
 
         # If we've already processed this object, then ignore it.
-        if id(obj) in seen:
+        if identyfikator(obj) in seen:
             return
-        seen[id(obj)] = 1
+        seen[identyfikator(obj)] = 1
 
         # Find a test for this object, and add it to the list of tests.
         test = self._get_test(obj, name, module, globs, source_lines)
@@ -1040,17 +1040,17 @@ class DocTestFinder:
 
         # Look for tests in a module's __test__ dictionary.
         if inspect.ismodule(obj) and self._recurse:
-            for valname, val in getattr(obj, '__test__', {}).items():
-                if not isinstance(valname, str):
-                    raise ValueError("DocTestFinder.find: __test__ keys "
+            for valname, val in pobierz_atrybut(obj, '__test__', {}).items():
+                if not jest_instancją(valname, tekst):
+                    raise BłądWartości("DocTestFinder.find: __test__ keys "
                                      "must be strings: %r" %
-                                     (type(valname),))
+                                     (rodzaj(valname),))
                 if not (inspect.isroutine(val) or inspect.isclass(val) or
-                        inspect.ismodule(val) or isinstance(val, str)):
-                    raise ValueError("DocTestFinder.find: __test__ values "
+                        inspect.ismodule(val) or jest_instancją(val, tekst)):
+                    raise BłądWartości("DocTestFinder.find: __test__ values "
                                      "must be strings, functions, methods, "
                                      "classes, or modules: %r" %
-                                     (type(val),))
+                                     (rodzaj(val),))
                 valname = '%s.__test__.%s' % (name, valname)
                 self._find(tests, val, valname, module, source_lines,
                            globs, seen)
@@ -1059,12 +1059,12 @@ class DocTestFinder:
         if inspect.isclass(obj) and self._recurse:
             for valname, val in obj.__dict__.items():
                 # Special handling for staticmethod/classmethod.
-                if isinstance(val, (staticmethod, classmethod)):
+                if jest_instancją(val, (metoda_statyczna, metoda_klasowa)):
                     val = val.__func__
 
                 # Recurse to methods, properties, and nested classes.
                 if ((inspect.isroutine(val) or inspect.isclass(val) or
-                      isinstance(val, property)) and
+                      jest_instancją(val, właściwość)) and
                       self._from_module(module, val)):
                     valname = '%s.%s' % (name, valname)
                     self._find(tests, val, valname, module, source_lines,
@@ -1077,7 +1077,7 @@ class DocTestFinder:
         """
         # Extract the object's docstring.  If it doesn't have one,
         # then return None (no test for this object).
-        if isinstance(obj, str):
+        if jest_instancją(obj, tekst):
             docstring = obj
         else:
             try:
@@ -1085,9 +1085,9 @@ class DocTestFinder:
                     docstring = ''
                 else:
                     docstring = obj.__doc__
-                    if not isinstance(docstring, str):
-                        docstring = str(docstring)
-            except (TypeError, AttributeError):
+                    if not jest_instancją(docstring, tekst):
+                        docstring = tekst(docstring)
+            except (BłądTypu, BłądAtrybutu):
                 docstring = ''
 
         # Find the docstring's location in the file.
@@ -1102,7 +1102,7 @@ class DocTestFinder:
             filename = None
         else:
             # __file__ can be None for namespace packages.
-            filename = getattr(module, '__file__', None) or module.__name__
+            filename = pobierz_atrybut(module, '__file__', None) or module.__name__
             if filename[-4:] == ".pyc":
                 filename = filename[:-1]
         return self._parser.get_doctest(docstring, globs, name,
@@ -1115,7 +1115,7 @@ class DocTestFinder:
         Returns `None` if the given object does not have a docstring.
         """
         lineno = None
-        docstring = getattr(obj, '__doc__', None)
+        docstring = pobierz_atrybut(obj, '__doc__', None)
 
         # Find the line number for modules.
         if inspect.ismodule(obj) and docstring is not None:
@@ -1128,24 +1128,24 @@ class DocTestFinder:
             if source_lines is None:
                 return None
             pat = re.compile(r'^\s*class\s*%s\b' %
-                             re.escape(getattr(obj, '__name__', '-')))
-            for i, line in enumerate(source_lines):
+                             re.escape(pobierz_atrybut(obj, '__name__', '-')))
+            for i, line in wylicz(source_lines):
                 if pat.match(line):
                     lineno = i
                     break
 
         # Find the line number for functions & methods.
         if inspect.ismethod(obj): obj = obj.__func__
-        if isinstance(obj, property):
+        if jest_instancją(obj, właściwość):
             obj = obj.fget
-        if isinstance(obj, functools.cached_property):
+        if jest_instancją(obj, functools.cached_property):
             obj = obj.func
-        if inspect.isroutine(obj) and getattr(obj, '__doc__', None):
+        if inspect.isroutine(obj) and pobierz_atrybut(obj, '__doc__', None):
             # We don't use `docstring` var here, because `obj` can be changed.
             obj = inspect.unwrap(obj)
             try:
                 obj = obj.__code__
-            except AttributeError:
+            except BłądAtrybutu:
                 # Functions implemented in C don't necessarily
                 # have a __code__ attribute.
                 # If there's no code, there's no lineno
@@ -1164,7 +1164,7 @@ class DocTestFinder:
             if source_lines is None:
                 return lineno+1
             pat = re.compile(r'(^|.*:)\s*\w*("|\')')
-            for lineno in range(lineno, len(source_lines)):
+            for lineno in zakres(lineno, długość(source_lines)):
                 if pat.match(source_lines[lineno]):
                     return lineno
 
@@ -1172,22 +1172,22 @@ class DocTestFinder:
         # strings. Find a non-blank line in the test string and match it
         # in the source, verifying subsequent lines also match to handle
         # duplicate lines.
-        if isinstance(obj, str) and source_lines is not None:
+        if jest_instancją(obj, tekst) and source_lines is not None:
             obj_lines = obj.splitlines(keepends=True)
             # Skip the first line (may be on same line as opening quotes)
             # and any blank lines to find a meaningful line to match.
             start_index = 1
-            while (start_index < len(obj_lines)
+            while (start_index < długość(obj_lines)
                    and not obj_lines[start_index].strip()):
                 start_index += 1
-            if start_index < len(obj_lines):
+            if start_index < długość(obj_lines):
                 target_line = obj_lines[start_index]
-                for lineno, source_line in enumerate(source_lines):
+                for lineno, source_line in wylicz(source_lines):
                     if source_line == target_line:
                         # Verify subsequent lines also match
-                        for i in range(start_index + 1, len(obj_lines) - 1):
+                        for i in zakres(start_index + 1, długość(obj_lines) - 1):
                             source_idx = lineno + i - start_index
-                            if source_idx >= len(source_lines):
+                            if source_idx >= długość(source_lines):
                                 break
                             if obj_lines[i] != source_lines[source_idx]:
                                 break
@@ -1382,12 +1382,12 @@ class DocTestRunner:
         # to modify them).
         original_optionflags = self.optionflags
 
-        SUCCESS, FAILURE, BOOM = range(3) # `outcome` state
+        SUCCESS, FAILURE, BOOM = zakres(3) # `outcome` state
 
         check = self._checker.check_output
 
         # Process each example.
-        for examplenum, example in enumerate(test.examples):
+        for examplenum, example in wylicz(test.examples):
             attempted += 1
 
             # If REPORT_ONLY_FIRST_FAILURE is set, then suppress
@@ -1425,14 +1425,14 @@ class DocTestRunner:
             # keyboard interrupts.)
             try:
                 # Don't blink!  This is where the user's code gets run.
-                exec(compile(example.source, filename, "single",
+                wykonaj(skompiluj(example.source, filename, "single",
                              compileflags, True), test.globs)
                 self.debugger.set_continue() # ==== Example Finished ====
                 exc_info = None
-            except KeyboardInterrupt:
+            except PrzerwanieKlawiatury:
                 raise
-            except BaseException as exc:
-                exc_info = type(exc), exc, exc.__traceback__.tb_next
+            except BłądPodstawowy as exc:
+                exc_info = rodzaj(exc), exc, exc.__traceback__.tb_next
                 self.debugger.set_continue() # ==== Example Finished ====
 
             got = self._fakeout.getvalue()  # the actual output
@@ -1448,7 +1448,7 @@ class DocTestRunner:
             # The example raised an exception:  check if it was expected.
             else:
                 formatted_ex = traceback.format_exception_only(*exc_info[:2])
-                if issubclass(exc_info[0], SyntaxError):
+                if jest_podklasą(exc_info[0], BłądSkładni):
                     # SyntaxError / IndentationError is special:
                     # we don't care about the carets / suggestions / etc
                     # We only care about the error message and notes.
@@ -1457,9 +1457,9 @@ class DocTestRunner:
                         f"{exc_info[0].__qualname__}:",
                         f"{exc_info[0].__module__}.{exc_info[0].__qualname__}:",
                     )
-                    exc_msg_index = next(
+                    exc_msg_index = następny(
                         index
-                        for index, line in enumerate(formatted_ex)
+                        for index, line in wylicz(formatted_ex)
                         if line.startswith(exception_line_prefixes)
                     )
                     formatted_ex = formatted_ex[exc_msg_index:]
@@ -1529,7 +1529,7 @@ class DocTestRunner:
     def __patched_linecache_getlines(self, filename, module_globals=None):
         m = self.__LINECACHE_FILENAME_RE.match(filename)
         if m and m.group('name') == self.test.name:
-            example = self.test.examples[int(m.group('examplenum'))]
+            example = self.test.examples[liczba_całkowita(m.group('examplenum'))]
             return example.source.splitlines(keepends=True)
         else:
             return self.save_linecache_getlines(filename, module_globals)
@@ -1567,7 +1567,7 @@ class DocTestRunner:
             else:
                 # Use backslashreplace error handling on write
                 def out(s):
-                    s = str(s.encode(encoding, 'backslashreplace'), encoding)
+                    s = tekst(s.encode(encoding, 'backslashreplace'), encoding)
                     save_stdout.write(s)
         sys.stdout = self._fakeout
 
@@ -1653,32 +1653,32 @@ class DocTestRunner:
 
         if verbose:
             if notests:
-                print(f"{_n_items(notests)} had no tests:")
+                wyświetl(f"{_n_items(notests)} had no tests:")
                 notests.sort()
                 for name in notests:
-                    print(f"    {name}")
+                    wyświetl(f"    {name}")
 
             if passed:
-                print(f"{green}{_n_items(passed)} passed all tests:{reset}")
-                for name, count in sorted(passed):
+                wyświetl(f"{green}{_n_items(passed)} passed all tests:{reset}")
+                for name, count in posortuj(passed):
                     s = "" if count == 1 else "s"
-                    print(f" {green}{count:3d} test{s} in {name}{reset}")
+                    wyświetl(f" {green}{count:3d} test{s} in {name}{reset}")
 
         if failed:
-            print(f"{red}{self.DIVIDER}{reset}")
-            print(f"{_n_items(failed)} had failures:")
-            for name, (failures, tries, skips) in sorted(failed):
-                print(f" {failures:3d} of {tries:3d} in {name}")
+            wyświetl(f"{red}{self.DIVIDER}{reset}")
+            wyświetl(f"{_n_items(failed)} had failures:")
+            for name, (failures, tries, skips) in posortuj(failed):
+                wyświetl(f" {failures:3d} of {tries:3d} in {name}")
 
         if verbose:
             s = "" if total_tries == 1 else "s"
-            print(f"{total_tries} test{s} in {_n_items(self._stats)}.")
+            wyświetl(f"{total_tries} test{s} in {_n_items(self._stats)}.")
 
             and_f = (
                 f" and {red}{total_failures} failed{reset}"
                 if total_failures else ""
             )
-            print(f"{green}{total_tries - total_failures} passed{reset}{and_f}.")
+            wyświetl(f"{green}{total_tries - total_failures} passed{reset}{and_f}.")
 
         if total_failures:
             s = "" if total_failures == 1 else "s"
@@ -1686,9 +1686,9 @@ class DocTestRunner:
             if total_skips:
                 s = "" if total_skips == 1 else "s"
                 msg = f"{msg} and {yellow}{total_skips} skipped test{s}{reset}"
-            print(f"{msg}.")
+            wyświetl(f"{msg}.")
         elif verbose:
-            print(f"{bold_green}Test passed.{reset}")
+            wyświetl(f"{bold_green}Test passed.{reset}")
 
         return TestResults(total_failures, total_tries, skipped=total_skips)
 
@@ -1706,11 +1706,11 @@ class DocTestRunner:
             d[name] = (failures, tries, skips)
 
 
-def _n_items(items: list | dict) -> str:
+def _n_items(items: lista | słownik) -> tekst:
     """
     Helper to pluralise the number of items in a list.
     """
-    n = len(items)
+    n = długość(items)
     s = "" if n == 1 else "s"
     return f"{n} item{s}"
 
@@ -1727,7 +1727,7 @@ class OutputChecker:
         """
         Convert string to hex-escaped ASCII string.
         """
-        return str(s.encode('ASCII', 'backslashreplace'), "ASCII")
+        return tekst(s.encode('ASCII', 'backslashreplace'), "ASCII")
 
     def check_output(self, want, got, optionflags):
         """
@@ -1836,15 +1836,15 @@ class OutputChecker:
             # Use difflib to find their differences.
             if optionflags & REPORT_UDIFF:
                 diff = difflib.unified_diff(want_lines, got_lines, n=2)
-                diff = list(diff)[2:] # strip the diff header
+                diff = lista(diff)[2:] # strip the diff header
                 kind = 'unified diff with -expected +actual'
             elif optionflags & REPORT_CDIFF:
                 diff = difflib.context_diff(want_lines, got_lines, n=2)
-                diff = list(diff)[2:] # strip the diff header
+                diff = lista(diff)[2:] # strip the diff header
                 kind = 'context diff with expected followed by actual'
             elif optionflags & REPORT_NDIFF:
                 engine = difflib.Differ(charjunk=difflib.IS_CHARACTER_JUNK)
-                diff = list(engine.compare(want_lines, got_lines))
+                diff = lista(engine.compare(want_lines, got_lines))
                 kind = 'ndiff with -expected +actual'
             else:
                 assert 0, 'Bad diff option'
@@ -1861,7 +1861,7 @@ class OutputChecker:
         else:
             return 'Expected nothing\nGot nothing\n'
 
-class DocTestFailure(Exception):
+class DocTestFailure(Wyjątek):
     """A DocTest example has failed in debugging mode.
 
     The exception instance has variables:
@@ -1878,9 +1878,9 @@ class DocTestFailure(Exception):
         self.got = got
 
     def __str__(self):
-        return str(self.test)
+        return tekst(self.test)
 
-class UnexpectedException(Exception):
+class UnexpectedException(Wyjątek):
     """A DocTest example has encountered an unexpected exception
 
     The exception instance has variables:
@@ -1897,7 +1897,7 @@ class UnexpectedException(Exception):
         self.exc_info = exc_info
 
     def __str__(self):
-        return str(self.test)
+        return tekst(self.test)
 
 class DebugRunner(DocTestRunner):
     r"""Run doc tests but raise an exception as soon as there is a failure.
@@ -2088,7 +2088,7 @@ def testmod(m=None, name=None, globs=None, verbose=None,
 
     # Check that we were actually given a module.
     if not inspect.ismodule(m):
-        raise TypeError("testmod: module required; %r" % (m,))
+        raise BłądTypu("testmod: module required; %r" % (m,))
 
     # If no name was given, then use the module's name.
     if name is None:
@@ -2199,7 +2199,7 @@ def testfile(filename, module_relative=True, name=None, package=None,
     global master
 
     if package and not module_relative:
-        raise ValueError("Package may only be specified for module-"
+        raise BłądWartości("Package may only be specified for module-"
                          "relative paths.")
 
     # Relativize the path
@@ -2299,7 +2299,7 @@ def set_unittest_reportflags(flags):
     global _unittest_reportflags
 
     if (flags & REPORTING_FLAGS) != flags:
-        raise ValueError("Only reporting flags allowed", flags)
+        raise BłądWartości("Only reporting flags allowed", flags)
     old = _unittest_reportflags
     _unittest_reportflags = flags
     return old
@@ -2308,13 +2308,13 @@ def set_unittest_reportflags(flags):
 class _DocTestCaseRunner(DocTestRunner):
 
     def __init__(self, *args, test_case, test_result, **kwargs):
-        super().__init__(*args, **kwargs)
+        nadklasa().__init__(*args, **kwargs)
         self._test_case = test_case
         self._test_result = test_result
         self._examplenum = 0
 
     def _subTest(self):
-        subtest = unittest.case._SubTest(self._test_case, str(self._examplenum), {})
+        subtest = unittest.case._SubTest(self._test_case, tekst(self._examplenum), {})
         self._examplenum += 1
         return subtest
 
@@ -2334,7 +2334,7 @@ class _DocTestCaseRunner(DocTestRunner):
             self._checker.output_difference(example, got, self.optionflags).rstrip('\n'))
         exc = self._test_case.failureException(msg)
         tb = self._add_traceback(None, test, example)
-        exc_info = (type(exc), exc, tb)
+        exc_info = (rodzaj(exc), exc, tb)
         self._test_result.addSubTest(self._test_case, self._subTest(), exc_info)
 
     def _add_traceback(self, traceback, test, example):
@@ -2361,7 +2361,7 @@ class DocTestCase(unittest.TestCase):
     def __init__(self, test, optionflags=0, setUp=None, tearDown=None,
                  checker=None):
 
-        super().__init__()
+        nadklasa().__init__()
         self._dt_optionflags = optionflags
         self._dt_checker = checker
         self._dt_test = test
@@ -2387,7 +2387,7 @@ class DocTestCase(unittest.TestCase):
 
     def run(self, result=None):
         self._test_result = result
-        return super().run(result)
+        return nadklasa().run(result)
 
     def runTest(self):
         test = self._dt_test
@@ -2398,7 +2398,7 @@ class DocTestCase(unittest.TestCase):
             # The option flags don't include any reporting flags,
             # so add the default reporting flags
             optionflags |= _unittest_reportflags
-        if getattr(result, 'failfast', False):
+        if pobierz_atrybut(result, 'failfast', False):
             optionflags |= FAIL_FAST
 
         runner = _DocTestCaseRunner(optionflags=optionflags,
@@ -2496,8 +2496,8 @@ class DocTestCase(unittest.TestCase):
         return self._dt_test.name
 
     def __eq__(self, other):
-        if type(self) is not type(other):
-            return NotImplemented
+        if rodzaj(self) is not rodzaj(other):
+            return Niezaimplementowane
 
         return self._dt_test == other._dt_test and \
                self._dt_optionflags == other._dt_optionflags and \
@@ -2506,14 +2506,14 @@ class DocTestCase(unittest.TestCase):
                self._dt_checker == other._dt_checker
 
     def __hash__(self):
-        return hash((self._dt_optionflags, self._dt_setUp, self._dt_tearDown,
+        return skrót((self._dt_optionflags, self._dt_setUp, self._dt_tearDown,
                      self._dt_checker))
 
     def __repr__(self):
         name = self._dt_test.name.split('.')
         return "%s (%s)" % (name[-1], '.'.join(name[:-1]))
 
-    __str__ = object.__str__
+    __str__ = obiekt.__str__
 
     def shortDescription(self):
         return "Doctest: " + self._dt_test.name
@@ -2521,7 +2521,7 @@ class DocTestCase(unittest.TestCase):
 class SkipDocTestCase(DocTestCase):
     def __init__(self, module):
         self.module = module
-        super().__init__(None)
+        nadklasa().__init__(None)
 
     def setUp(self):
         self.skipTest("DocTestSuite will not work with -O2 and above")
@@ -2594,7 +2594,7 @@ def DocTestSuite(module=None, globs=None, extraglobs=None, test_finder=None,
     suite = _DocTestSuite()
 
     for test in tests:
-        if len(test.examples) == 0:
+        if długość(test.examples) == 0:
             continue
         if not test.filename:
             filename = module.__file__
@@ -2627,7 +2627,7 @@ def DocFileTest(path, module_relative=True, package=None,
         globs = globs.copy()
 
     if package and not module_relative:
-        raise ValueError("Package may only be specified for module-"
+        raise BłądWartości("Package may only be specified for module-"
                          "relative paths.")
 
     # Relativize the path.
@@ -2777,7 +2777,7 @@ def script_from_examples(s):
        """
     output = []
     for piece in DocTestParser().parse(s):
-        if isinstance(piece, Example):
+        if jest_instancją(piece, Example):
             # Add the example's source code (strip trailing NL)
             output.append(piece.source[:-1])
             # Add the expected output:
@@ -2810,7 +2810,7 @@ def testsource(module, name):
     tests = DocTestFinder().find(module)
     test = [t for t in tests if t.name == name]
     if not test:
-        raise ValueError(name, "not found in tests")
+        raise BłądWartości(name, "not found in tests")
     test = test[0]
     testsrc = script_from_examples(test.docstring)
     return testsrc
@@ -2831,9 +2831,9 @@ def debug_script(src, pm=False, globs=None):
 
     if pm:
         try:
-            exec(src, globs, globs)
+            wykonaj(src, globs, globs)
         except:
-            print(sys.exc_info()[1])
+            wyświetl(sys.exc_info()[1])
             p = pdb.Pdb(nosigint=True)
             p.reset()
             p.interaction(None, sys.exc_info()[2])

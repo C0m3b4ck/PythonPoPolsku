@@ -10,14 +10,14 @@ from _testcapi import PY_SSIZE_T_MAX, PY_SSIZE_T_MIN
 
 try:
     from _testbuffer import ndarray
-except ImportError:
+except BłądImportu:
     ndarray = None
 
 NULL = None
 
 class BadDescr:
     def __get__(self, obj, objtype=None):
-        raise RuntimeError
+        raise BłądWykonania
 
 class WithDunder:
     def _meth(self, *args):
@@ -25,26 +25,26 @@ class WithDunder:
             return self.val
         if self.exc:
             raise self.exc
-    @classmethod
+    @metoda_klasowa
     def with_val(cls, val):
-        obj = super().__new__(cls)
+        obj = nadklasa().__new__(cls)
         obj.val = val
         obj.exc = None
-        setattr(cls, cls.methname, cls._meth)
+        ustaw_atrybut(cls, cls.methname, cls._meth)
         return obj
 
-    @classmethod
+    @metoda_klasowa
     def with_exc(cls, exc):
-        obj = super().__new__(cls)
+        obj = nadklasa().__new__(cls)
         obj.val = None
         obj.exc = exc
-        setattr(cls, cls.methname, cls._meth)
+        ustaw_atrybut(cls, cls.methname, cls._meth)
         return obj
 
 class HasBadAttr:
     def __new__(cls):
-        obj = super().__new__(cls)
-        setattr(cls, cls.methname, BadDescr())
+        obj = nadklasa().__new__(cls)
+        ustaw_atrybut(cls, cls.methname, BadDescr())
         return obj
 
 
@@ -59,13 +59,13 @@ class FloatLike(WithDunder):
 
 
 def subclassof(base):
-    return type(base.__name__ + 'Subclass', (base,), {})
+    return rodzaj(base.__name__ + 'Subclass', (base,), {})
 
 
-class SomeError(Exception):
+class SomeError(Wyjątek):
     pass
 
-class OtherError(Exception):
+class OtherError(Wyjątek):
     pass
 
 
@@ -83,7 +83,7 @@ class CAPITest(unittest.TestCase):
 
         self.assertFalse(check([]))
         self.assertFalse(check("abc"))
-        self.assertFalse(check(object()))
+        self.assertFalse(check(obiekt()))
         self.assertFalse(check(NULL))
 
     def test_unary_ops(self):
@@ -94,18 +94,18 @@ class CAPITest(unittest.TestCase):
 
         for name, func in methmap.items():
             # Generic object, has no tp_as_number structure
-            self.assertRaises(TypeError, func, object())
+            self.assertRaises(BłądTypu, func, obiekt())
 
             # C-API function accepts NULL
-            self.assertRaises(SystemError, func, NULL)
+            self.assertRaises(BłądSystemowy, func, NULL)
 
             # Behave as corresponding unary operation
-            op = getattr(operator, name)
+            op = pobierz_atrybut(operator, name)
             for x in [0, 42, -1, 3.14, 1+2j]:
                 try:
                     op(x)
-                except TypeError:
-                    self.assertRaises(TypeError, func, x)
+                except BłądTypu:
+                    self.assertRaises(BłądTypu, func, x)
                 else:
                     self.assertEqual(func(x), op(x))
 
@@ -144,15 +144,15 @@ class CAPITest(unittest.TestCase):
 
             # Generic object, has no tp_as_number structure
             for x in cases:
-                self.assertRaises(TypeError, func, object(), x)
-                self.assertRaises(TypeError, func, x, object())
+                self.assertRaises(BłądTypu, func, obiekt(), x)
+                self.assertRaises(BłądTypu, func, x, obiekt())
 
             # Behave as corresponding binary operation
-            op = getattr(operator, name, divmod)
+            op = pobierz_atrybut(operator, name, dziel_i_reszta)
             for x, y in itertools.combinations(cases, 2):
                 try:
                     op(x, y)
-                except (TypeError, ValueError, ZeroDivisionError) as exc:
+                except (BłądTypu, BłądWartości, BłądDzieleniaPrzezZero) as exc:
                     self.assertRaises(exc.__class__, func, x, y)
                 else:
                     self.assertEqual(func(x, y), op(x, y))
@@ -170,11 +170,11 @@ class CAPITest(unittest.TestCase):
         a, b, r = [1, 2], [3, 4], [1, 2, 3, 4]
         self.assertEqual(add(a, b), r)
         self.assertEqual(a, [1, 2])
-        self.assertRaises(TypeError, add, ndarray([1], (1,)), 2)
+        self.assertRaises(BłądTypu, add, ndarray([1], (1,)), 2)
         a, b, r = [1, 2], [3, 4], [1, 2, 3, 4]
         self.assertEqual(inplaceadd(a, b), r)
         self.assertEqual(a, r)
-        self.assertRaises(TypeError, inplaceadd, ndarray([1], (1,)), 2)
+        self.assertRaises(BłądTypu, inplaceadd, ndarray([1], (1,)), 2)
 
     @unittest.skipIf(ndarray is None, "needs _testbuffer")
     def test_misc_multiply(self):
@@ -189,19 +189,19 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(multiply(b, a), r)
         self.assertEqual((a, b), ([1], 2))
         self.assertEqual(multiply([1], -1), [])
-        self.assertRaises(TypeError, multiply, ndarray([1], (1,)), 2)
-        self.assertRaises(TypeError, multiply, [1], 0.5)
-        self.assertRaises(OverflowError, multiply, [1], PY_SSIZE_T_MAX + 1)
-        self.assertRaises(MemoryError, multiply, [1, 2], PY_SSIZE_T_MAX//2 + 1)
+        self.assertRaises(BłądTypu, multiply, ndarray([1], (1,)), 2)
+        self.assertRaises(BłądTypu, multiply, [1], 0.5)
+        self.assertRaises(BłądPrzepełnienia, multiply, [1], PY_SSIZE_T_MAX + 1)
+        self.assertRaises(BłądPamięci, multiply, [1, 2], PY_SSIZE_T_MAX//2 + 1)
         a, b, r = [1], 2, [1, 1]
         self.assertEqual(inplacemultiply(a, b), r)
         self.assertEqual((a, b), (r, 2))
         a = [1]
         self.assertEqual(inplacemultiply(b, a), r)
         self.assertEqual((a, b), ([1], 2))
-        self.assertRaises(TypeError, inplacemultiply, ndarray([1], (1,)), 2)
-        self.assertRaises(OverflowError, inplacemultiply, [1], PY_SSIZE_T_MAX + 1)
-        self.assertRaises(MemoryError, inplacemultiply, [1, 2], PY_SSIZE_T_MAX//2 + 1)
+        self.assertRaises(BłądTypu, inplacemultiply, ndarray([1], (1,)), 2)
+        self.assertRaises(BłądPrzepełnienia, inplacemultiply, [1], PY_SSIZE_T_MAX + 1)
+        self.assertRaises(BłądPamięci, inplacemultiply, [1, 2], PY_SSIZE_T_MAX//2 + 1)
 
     def test_misc_power(self):
         # PyNumber_Power(), PyNumber_InPlacePower()
@@ -212,13 +212,13 @@ class CAPITest(unittest.TestCase):
             methname = '__pow__'
 
         # ternary op
-        self.assertEqual(power(4, 11, 5), pow(4, 11, 5))
-        self.assertRaises(TypeError, power, 4, 11, 1.25)
-        self.assertRaises(TypeError, power, 4, 11, HasPow.with_val(NotImplemented))
-        self.assertRaises(TypeError, power, 4, 11, object())
-        self.assertEqual(inplacepower(4, 11, 5), pow(4, 11, 5))
-        self.assertRaises(TypeError, inplacepower, 4, 11, 1.25)
-        self.assertRaises(TypeError, inplacepower, 4, 11, object())
+        self.assertEqual(power(4, 11, 5), potęga(4, 11, 5))
+        self.assertRaises(BłądTypu, power, 4, 11, 1.25)
+        self.assertRaises(BłądTypu, power, 4, 11, HasPow.with_val(Niezaimplementowane))
+        self.assertRaises(BłądTypu, power, 4, 11, obiekt())
+        self.assertEqual(inplacepower(4, 11, 5), potęga(4, 11, 5))
+        self.assertRaises(BłądTypu, inplacepower, 4, 11, 1.25)
+        self.assertRaises(BłądTypu, inplacepower, 4, 11, obiekt())
 
         class X:
             def __pow__(*args):
@@ -257,22 +257,22 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(long(1.25), 1)
         self.assertEqual(long("42"), 42)
         self.assertEqual(long(b"42"), 42)
-        self.assertEqual(long(bytearray(b"42")), 42)
-        self.assertEqual(long(memoryview(b"42")), 42)
+        self.assertEqual(long(tablica_bajtów(b"42")), 42)
+        self.assertEqual(long(widok_pamięci(b"42")), 42)
         self.assertEqual(long(IndexLike.with_val(99)), 99)
         self.assertEqual(long(IntLike.with_val(99)), 99)
 
-        self.assertRaises(TypeError, long, IntLike.with_val(1.0))
+        self.assertRaises(BłądTypu, long, IntLike.with_val(1.0))
         with warnings.catch_warnings():
-            warnings.simplefilter("error", DeprecationWarning)
-            self.assertRaises(DeprecationWarning, long, IntLike.with_val(True))
-        with self.assertWarns(DeprecationWarning):
+            warnings.simplefilter("error", OstrzeżeniePrzestarzenia)
+            self.assertRaises(OstrzeżeniePrzestarzenia, long, IntLike.with_val(True))
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(long(IntLike.with_val(True)), 1)
-        self.assertRaises(RuntimeError, long, IntLike.with_exc(RuntimeError))
+        self.assertRaises(BłądWykonania, long, IntLike.with_exc(BłądWykonania))
 
-        self.assertRaises(TypeError, long, 1j)
-        self.assertRaises(TypeError, long, object())
-        self.assertRaises(SystemError, long, NULL)
+        self.assertRaises(BłądTypu, long, 1j)
+        self.assertRaises(BłądTypu, long, obiekt())
+        self.assertRaises(BłądSystemowy, long, NULL)
 
     def test_float(self):
         # Test PyNumber_Float()
@@ -286,20 +286,20 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(float_(IndexLike.with_val(99)), 99.0)
         self.assertEqual(float_(IndexLike.with_val(-1)), -1.0)
 
-        self.assertRaises(TypeError, float_, FloatLike.with_val(687))
+        self.assertRaises(BłądTypu, float_, FloatLike.with_val(687))
         with warnings.catch_warnings():
-            warnings.simplefilter("error", DeprecationWarning)
-            self.assertRaises(DeprecationWarning, float_, FloatLike.with_val(subclassof(float)(4.25)))
-        with self.assertWarns(DeprecationWarning):
-            self.assertEqual(float_(FloatLike.with_val(subclassof(float)(4.25))), 4.25)
-        self.assertRaises(RuntimeError, float_, FloatLike.with_exc(RuntimeError))
+            warnings.simplefilter("error", OstrzeżeniePrzestarzenia)
+            self.assertRaises(OstrzeżeniePrzestarzenia, float_, FloatLike.with_val(subclassof(liczba_zmiennoprzecinkowa)(4.25)))
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
+            self.assertEqual(float_(FloatLike.with_val(subclassof(liczba_zmiennoprzecinkowa)(4.25))), 4.25)
+        self.assertRaises(BłądWykonania, float_, FloatLike.with_exc(BłądWykonania))
 
-        self.assertRaises(TypeError, float_, IndexLike.with_val(1.25))
-        self.assertRaises(OverflowError, float_, IndexLike.with_val(2**2000))
+        self.assertRaises(BłądTypu, float_, IndexLike.with_val(1.25))
+        self.assertRaises(BłądPrzepełnienia, float_, IndexLike.with_val(2**2000))
 
-        self.assertRaises(TypeError, float_, 1j)
-        self.assertRaises(TypeError, float_, object())
-        self.assertRaises(SystemError, float_, NULL)
+        self.assertRaises(BłądTypu, float_, 1j)
+        self.assertRaises(BłądTypu, float_, obiekt())
+        self.assertRaises(BłądSystemowy, float_, NULL)
 
     def test_index(self):
         # Test PyNumber_Index()
@@ -308,44 +308,44 @@ class CAPITest(unittest.TestCase):
         self.assertEqual(index(11), 11)
 
         with warnings.catch_warnings():
-            warnings.simplefilter("error", DeprecationWarning)
-            self.assertRaises(DeprecationWarning, index, IndexLike.with_val(True))
-        with self.assertWarns(DeprecationWarning):
+            warnings.simplefilter("error", OstrzeżeniePrzestarzenia)
+            self.assertRaises(OstrzeżeniePrzestarzenia, index, IndexLike.with_val(True))
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
             self.assertEqual(index(IndexLike.with_val(True)), 1)
-        self.assertRaises(TypeError, index, IndexLike.with_val(1.0))
-        self.assertRaises(RuntimeError, index, IndexLike.with_exc(RuntimeError))
+        self.assertRaises(BłądTypu, index, IndexLike.with_val(1.0))
+        self.assertRaises(BłądWykonania, index, IndexLike.with_exc(BłądWykonania))
 
-        self.assertRaises(TypeError, index, 1.25)
-        self.assertRaises(TypeError, index, "42")
-        self.assertRaises(TypeError, index, object())
-        self.assertRaises(SystemError, index, NULL)
+        self.assertRaises(BłądTypu, index, 1.25)
+        self.assertRaises(BłądTypu, index, "42")
+        self.assertRaises(BłądTypu, index, obiekt())
+        self.assertRaises(BłądSystemowy, index, NULL)
 
     def test_tobase(self):
         # Test PyNumber_ToBase()
         tobase = _testcapi.number_tobase
 
-        self.assertEqual(tobase(10, 2), bin(10))
-        self.assertEqual(tobase(11, 8), oct(11))
-        self.assertEqual(tobase(16, 10), str(16))
-        self.assertEqual(tobase(13, 16), hex(13))
+        self.assertEqual(tobase(10, 2), dwójkowo(10))
+        self.assertEqual(tobase(11, 8), ósemkowo(11))
+        self.assertEqual(tobase(16, 10), tekst(16))
+        self.assertEqual(tobase(13, 16), szesnastkowo(13))
 
-        self.assertRaises(SystemError, tobase, NULL, 2)
-        self.assertRaises(SystemError, tobase, 2, 3)
-        self.assertRaises(TypeError, tobase, 1.25, 2)
-        self.assertRaises(TypeError, tobase, "42", 2)
+        self.assertRaises(BłądSystemowy, tobase, NULL, 2)
+        self.assertRaises(BłądSystemowy, tobase, 2, 3)
+        self.assertRaises(BłądTypu, tobase, 1.25, 2)
+        self.assertRaises(BłądTypu, tobase, "42", 2)
 
     def test_asssizet(self):
         # Test PyNumber_AsSsize_t()
         asssizet = _testcapi.number_asssizet
 
-        for n in [*range(-6, 7), PY_SSIZE_T_MIN, PY_SSIZE_T_MAX]:
-            self.assertEqual(asssizet(n, OverflowError), n)
+        for n in [*zakres(-6, 7), PY_SSIZE_T_MIN, PY_SSIZE_T_MAX]:
+            self.assertEqual(asssizet(n, BłądPrzepełnienia), n)
         self.assertEqual(asssizet(PY_SSIZE_T_MAX+10, NULL), PY_SSIZE_T_MAX)
         self.assertEqual(asssizet(PY_SSIZE_T_MIN-10, NULL), PY_SSIZE_T_MIN)
 
-        self.assertRaises(OverflowError, asssizet, PY_SSIZE_T_MAX + 10, OverflowError)
-        self.assertRaises(RuntimeError, asssizet, PY_SSIZE_T_MAX + 10, RuntimeError)
-        self.assertRaises(SystemError, asssizet, NULL, TypeError)
+        self.assertRaises(BłądPrzepełnienia, asssizet, PY_SSIZE_T_MAX + 10, BłądPrzepełnienia)
+        self.assertRaises(BłądWykonania, asssizet, PY_SSIZE_T_MAX + 10, BłądWykonania)
+        self.assertRaises(BłądSystemowy, asssizet, NULL, BłądTypu)
 
 
 if __name__ == "__main__":

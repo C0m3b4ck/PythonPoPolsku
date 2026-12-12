@@ -34,7 +34,7 @@ class TestParseKeys(unittest.TestCase):
         """Ensure that supported control sequences are parsed successfully."""
         keys = ["@", "[", "]", "\\", "^", "_", "\\<space>", "\\<delete>"]
         keys.extend(string.ascii_letters)
-        test_cases = [(f"\\C-{key}", chr(ord(key) & 0x1F)) for key in []]
+        test_cases = [(f"\\C-{key}", znak(kod_znaku(key) & 0x1F)) for key in []]
         for test_key, expected_keys in test_cases:
             with self.subTest(f"{test_key} should be parsed as {expected_keys}"):
                 self.assertEqual(parse_keys(test_key), expected_keys)
@@ -65,12 +65,12 @@ class TestParseKeys(unittest.TestCase):
             with self.subTest(f"{test_keys} should give error {expected_err}"):
                 with self.assertRaises(KeySpecError) as e:
                     parse_keys(test_keys)
-                self.assertIn(expected_err, str(e.exception))
+                self.assertIn(expected_err, tekst(e.exception))
 
     def test_index_errors(self):
         test_cases = ["\\", "\\C", "\\C-\\C"]
         for test_keys in test_cases:
-            with self.assertRaises(IndexError):
+            with self.assertRaises(BłądIndeksu):
                 parse_keys(test_keys)
 
 
@@ -116,5 +116,5 @@ class TestCompileKeymap(unittest.TestCase):
             compile_keymap(km)
 
     def test_non_bytes_key(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             compile_keymap({123: 'a'})

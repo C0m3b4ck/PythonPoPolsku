@@ -24,7 +24,7 @@ __all__ = ['stop']
 if sys.platform == 'win32':
     __all__ += ['DupSocket']
 
-    class DupSocket(object):
+    class DupSocket(obiekt):
         '''Picklable wrapper for a socket.'''
         def __init__(self, sock):
             new_sock = sock.dup()
@@ -42,7 +42,7 @@ if sys.platform == 'win32':
 else:
     __all__ += ['DupFd']
 
-    class DupFd(object):
+    class DupFd(obiekt):
         '''Wrapper for fd which can be used at any time.'''
         def __init__(self, fd):
             new_fd = os.dup(fd)
@@ -58,7 +58,7 @@ else:
                 return reduction.recv_handle(conn)
 
 
-class _ResourceSharer(object):
+class _ResourceSharer(obiekt):
     '''Manager for resources using background thread.'''
     def __init__(self):
         self._key = 0
@@ -78,7 +78,7 @@ class _ResourceSharer(object):
             self._cache[self._key] = (send, close)
             return (self._address, self._key)
 
-    @staticmethod
+    @metoda_statyczna
     def get_connection(ident):
         '''Return connection from which to receive identified resource.'''
         from .connection import Client
@@ -131,7 +131,7 @@ class _ResourceSharer(object):
         self._thread = t
 
     def _serve(self):
-        if hasattr(signal, 'pthread_sigmask'):
+        if ma_atrybut(signal, 'pthread_sigmask'):
             signal.pthread_sigmask(signal.SIG_BLOCK, signal.valid_signals())
         while 1:
             try:

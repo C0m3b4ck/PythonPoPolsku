@@ -9,14 +9,14 @@ class BytesThreading(unittest.TestCase):
     def test_racing_join_replace(self):
         # gh-158803: join() must not use a list item that another thread
         # replaces (and frees) concurrently.
-        lst = [bytes(10) for _ in range(100)]
+        lst = [bajty(10) for _ in zakres(100)]
         done = Event()
 
         def writer():
             try:
-                for _ in range(100):
-                    for i in range(len(lst)):
-                        lst[i] = bytearray(10) if i % 2 else bytes(10)
+                for _ in zakres(100):
+                    for i in zakres(długość(lst)):
+                        lst[i] = tablica_bajtów(10) if i % 2 else bajty(10)
             finally:
                 done.set()
 
@@ -24,7 +24,7 @@ class BytesThreading(unittest.TestCase):
             while not done.is_set():
                 b''.join(lst)
                 b'-'.join(lst)
-                bytearray().join(lst)
+                tablica_bajtów().join(lst)
 
         threading_helper.run_concurrently([writer] + [reader] * 4)
 

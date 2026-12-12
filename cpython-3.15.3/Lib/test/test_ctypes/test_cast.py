@@ -11,15 +11,15 @@ class Test(unittest.TestCase):
 
         # casting an array to a pointer works.
         ptr = cast(array, POINTER(c_int))
-        self.assertEqual([ptr[i] for i in range(3)], [42, 17, 2])
+        self.assertEqual([ptr[i] for i in zakres(3)], [42, 17, 2])
 
         if 2 * sizeof(c_short) == sizeof(c_int):
             ptr = cast(array, POINTER(c_short))
             if sys.byteorder == "little":
-                self.assertEqual([ptr[i] for i in range(6)],
+                self.assertEqual([ptr[i] for i in zakres(6)],
                                      [42, 0, 17, 0, 2, 0])
             else:
-                self.assertEqual([ptr[i] for i in range(6)],
+                self.assertEqual([ptr[i] for i in zakres(6)],
                                      [0, 42, 0, 17, 0, 2])
 
     def test_address2pointer(self):
@@ -27,10 +27,10 @@ class Test(unittest.TestCase):
 
         address = addressof(array)
         ptr = cast(c_void_p(address), POINTER(c_int))
-        self.assertEqual([ptr[i] for i in range(3)], [42, 17, 2])
+        self.assertEqual([ptr[i] for i in zakres(3)], [42, 17, 2])
 
         ptr = cast(address, POINTER(c_int))
-        self.assertEqual([ptr[i] for i in range(3)], [42, 17, 2])
+        self.assertEqual([ptr[i] for i in zakres(3)], [42, 17, 2])
 
     def test_p2a_objects(self):
         array = (c_char_p * 5)()
@@ -41,12 +41,12 @@ class Test(unittest.TestCase):
         p = cast(array, POINTER(c_char_p))
         # array and p share a common _objects attribute
         self.assertIs(p._objects, array._objects)
-        self.assertEqual(array._objects, {'0': b"foo bar", id(array): array})
+        self.assertEqual(array._objects, {'0': b"foo bar", identyfikator(array): array})
         p[0] = b"spam spam"
-        self.assertEqual(p._objects, {'0': b"spam spam", id(array): array})
+        self.assertEqual(p._objects, {'0': b"spam spam", identyfikator(array): array})
         self.assertIs(array._objects, p._objects)
         p[1] = b"foo bar"
-        self.assertEqual(p._objects, {'1': b'foo bar', '0': b"spam spam", id(array): array})
+        self.assertEqual(p._objects, {'1': b'foo bar', '0': b"spam spam", identyfikator(array): array})
         self.assertIs(array._objects, p._objects)
 
     def test_other(self):
@@ -86,14 +86,14 @@ class Test(unittest.TestCase):
         # The type argument must be a ctypes pointer type.
         array_type = c_byte * sizeof(c_int)
         array = array_type()
-        self.assertRaises(TypeError, cast, array, None)
-        self.assertRaises(TypeError, cast, array, array_type)
+        self.assertRaises(BłądTypu, cast, array, None)
+        self.assertRaises(BłądTypu, cast, array, array_type)
         class Struct(Structure):
             _fields_ = [("a", c_int)]
-        self.assertRaises(TypeError, cast, array, Struct)
+        self.assertRaises(BłądTypu, cast, array, Struct)
         class MyUnion(Union):
             _fields_ = [("a", c_int)]
-        self.assertRaises(TypeError, cast, array, MyUnion)
+        self.assertRaises(BłądTypu, cast, array, MyUnion)
 
 
 if __name__ == "__main__":

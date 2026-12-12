@@ -11,17 +11,17 @@ NULL = None
 class BuiltinStaticTypesTests(unittest.TestCase):
 
     TYPES = [
-        object,
-        type,
-        int,
-        str,
-        dict,
-        type(None),
-        bool,
-        BaseException,
-        Exception,
-        Warning,
-        DeprecationWarning,  # Warning subclass
+        obiekt,
+        rodzaj,
+        liczba_całkowita,
+        tekst,
+        słownik,
+        rodzaj(None),
+        logiczna,
+        BłądPodstawowy,
+        Wyjątek,
+        Ostrzeżenie,
+        OstrzeżeniePrzestarzenia,  # Warning subclass
     ]
 
     def test_tp_bases_is_set(self):
@@ -56,7 +56,7 @@ class TypeTests(unittest.TestCase):
         from collections import OrderedDict
         ht = _testlimitedcapi.get_heaptype_for_name()
         for cls, fullname, modname, qualname, name in (
-            (int,
+            (liczba_całkowita,
              'int',
              'builtins',
              'int',
@@ -77,7 +77,7 @@ class TypeTests(unittest.TestCase):
              'TypeTests.test_get_type_name.<locals>.MyType',
              'MyType'),
         ):
-            with self.subTest(cls=repr(cls)):
+            with self.subTest(cls=reprezentacja(cls)):
                 self.assertEqual(get_type_fullyqualname(cls), fullname)
                 self.assertEqual(get_type_module_name(cls), modname)
                 self.assertEqual(get_type_qualname(cls), qualname)
@@ -151,8 +151,8 @@ class TypeTests(unittest.TestCase):
         A1 = create_type('_testcapi.A1', Py_TP_USE_SPEC)
         self.assertTrue(get_token(A1) != Py_TP_USE_SPEC)
 
-        B1 = create_type('_testcapi.B1', id(self))
-        self.assertTrue(get_token(B1) == id(self))
+        B1 = create_type('_testcapi.B1', identyfikator(self))
+        self.assertTrue(get_token(B1) == identyfikator(self))
 
         tokenA1 = get_token(A1)
         # find A1 from A1
@@ -160,7 +160,7 @@ class TypeTests(unittest.TestCase):
         self.assertIs(found, A1)
 
         # no token in static types
-        STATIC = type(1)
+        STATIC = rodzaj(1)
         self.assertEqual(get_token(STATIC), 0)
         found = get_base_by_token(STATIC, tokenA1)
         self.assertIs(found, None)
@@ -174,9 +174,9 @@ class TypeTests(unittest.TestCase):
         self.assertIs(found, A1)
 
         # searching for NULL token is an error
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             get_base_by_token(Z, 0)
-        with self.assertRaises(SystemError):
+        with self.assertRaises(BłądSystemowy):
             get_base_by_token(STATIC, 0)
 
         # share the token with A1
@@ -191,9 +191,9 @@ class TypeTests(unittest.TestCase):
         found = get_base_by_token(Z, get_token(B1))
         self.assertIs(found, None)
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _testcapi.pytype_getbasebytoken(
-                'not a type', id(self), True, False)
+                'not a type', identyfikator(self), True, False)
 
     def test_get_module_by_def(self):
         heaptype = _testcapi.create_type_with_token('_testcapi.H', 0)
@@ -204,11 +204,11 @@ class TypeTests(unittest.TestCase):
         mod = _testcapi.pytype_getmodulebydef(H1)
         self.assertIs(mod, _testcapi)
 
-        with self.assertRaises(TypeError):
-            _testcapi.pytype_getmodulebydef(int)
+        with self.assertRaises(BłądTypu):
+            _testcapi.pytype_getmodulebydef(liczba_całkowita)
 
-        class H2(int): pass
-        with self.assertRaises(TypeError):
+        class H2(liczba_całkowita): pass
+        with self.assertRaises(BłądTypu):
             _testcapi.pytype_getmodulebydef(H2)
 
     def test_get_module_by_token(self):
@@ -222,11 +222,11 @@ class TypeTests(unittest.TestCase):
         mod = _testcapi.pytype_getmodulebytoken(H1, token)
         self.assertIs(mod, _testcapi)
 
-        with self.assertRaises(TypeError):
-            _testcapi.pytype_getmodulebytoken(int, token)
+        with self.assertRaises(BłądTypu):
+            _testcapi.pytype_getmodulebytoken(liczba_całkowita, token)
 
-        class H2(int): pass
-        with self.assertRaises(TypeError):
+        class H2(liczba_całkowita): pass
+        with self.assertRaises(BłądTypu):
             _testcapi.pytype_getmodulebytoken(H2, token)
 
     def test_get_module_by_token_in_dealloc(self):
@@ -253,7 +253,7 @@ class TypeTests(unittest.TestCase):
 
         type_freeze(MyType)
         err_msg = "cannot set 'attr' attribute of immutable type 'MyType'"
-        with self.assertRaisesRegex(TypeError, err_msg):
+        with self.assertRaisesRegex(BłądTypu, err_msg):
             # the class is now immutable
             MyType.attr = "immutable"
 
@@ -263,8 +263,8 @@ class TypeTests(unittest.TestCase):
         class C(B): pass
         class D(A, C): pass
 
-        self.assertEqual(D.mro(), [D, A, C, B, object])
-        with self.assertRaises(TypeError):
+        self.assertEqual(D.mro(), [D, A, C, B, obiekt])
+        with self.assertRaises(BłądTypu):
             type_freeze(D)
 
         type_freeze(A)
@@ -287,23 +287,23 @@ class TypeTests(unittest.TestCase):
         class Base:
             value = 1
 
-        class Meta(type):
+        class Meta(rodzaj):
             def mro(cls):
-                return (cls, Base, object)
+                return (cls, Base, obiekt)
 
         class FreezeThis(metaclass=Meta):
             """This has `Base` in the MRO, but not tp_bases"""
 
         self.assertEqual(FreezeThis.value, 1)
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             type_freeze(FreezeThis)
 
         Base.value = 2
         self.assertEqual(FreezeThis.value, 2)
 
         type_freeze(Base)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             Base.value = 3
         type_freeze(FreezeThis)
         self.assertEqual(FreezeThis.value, 2)
@@ -312,7 +312,7 @@ class TypeTests(unittest.TestCase):
         # gh-128923: test that a manually allocated and initailized heap type
         # works correctly
         ManualHeapType = _testcapi.ManualHeapType
-        for i in range(100):
+        for i in zakres(100):
             self.assertIsInstance(ManualHeapType(), ManualHeapType)
 
     def test_extension_managed_dict_type(self):
@@ -329,7 +329,7 @@ class TypeTests(unittest.TestCase):
         msg = ("type _testcapi.ManagedWeakrefNoGCType "
                "has the Py_TPFLAGS_MANAGED_WEAKREF "
                "flag but not Py_TPFLAGS_HAVE_GC flag")
-        with self.assertRaisesRegex(SystemError, msg):
+        with self.assertRaisesRegex(BłądSystemowy, msg):
             _testcapi.create_managed_weakref_nogc_type()
 
     def test_type_ready(self):
@@ -340,8 +340,8 @@ class TypeTests(unittest.TestCase):
         class HeapType:
             pass
 
-        type_ready(int)
-        type_ready(dict)
+        type_ready(liczba_całkowita)
+        type_ready(słownik)
         type_ready(HeapType)
 
         # CRASHES type_ready(NULL)
@@ -351,7 +351,7 @@ class TypeTests(unittest.TestCase):
         # Test PyType_ClearCache()
         type_clearcache = _testlimitedcapi.type_clearcache
         version_tag = type_clearcache()
-        self.assertEqual(type(version_tag), int)
+        self.assertEqual(rodzaj(version_tag), liczba_całkowita)
         self.assertGreaterEqual(version_tag, 0)
 
     def test_type_getflags(self):
@@ -393,21 +393,21 @@ class TypeTests(unittest.TestCase):
         )
 
         def check_flag(flags, flag, expected):
-            self.assertEqual(bool(flags & flag), expected)
+            self.assertEqual(logiczna(flags & flag), expected)
 
         def check_subclasses(test_type, flags):
             for flag, base_type in (
-                (Py_TPFLAGS_LONG_SUBCLASS, int),
-                (Py_TPFLAGS_LIST_SUBCLASS, list),
-                (Py_TPFLAGS_TUPLE_SUBCLASS, tuple),
-                (Py_TPFLAGS_BYTES_SUBCLASS, bytes),
-                (Py_TPFLAGS_UNICODE_SUBCLASS, str),
-                (Py_TPFLAGS_DICT_SUBCLASS, dict),
-                (Py_TPFLAGS_BASE_EXC_SUBCLASS, BaseException),
-                (Py_TPFLAGS_TYPE_SUBCLASS, type),
+                (Py_TPFLAGS_LONG_SUBCLASS, liczba_całkowita),
+                (Py_TPFLAGS_LIST_SUBCLASS, lista),
+                (Py_TPFLAGS_TUPLE_SUBCLASS, krotka),
+                (Py_TPFLAGS_BYTES_SUBCLASS, bajty),
+                (Py_TPFLAGS_UNICODE_SUBCLASS, tekst),
+                (Py_TPFLAGS_DICT_SUBCLASS, słownik),
+                (Py_TPFLAGS_BASE_EXC_SUBCLASS, BłądPodstawowy),
+                (Py_TPFLAGS_TYPE_SUBCLASS, rodzaj),
             ):
                 with self.subTest(test_type=test_type, flag=flag, base_type=base_type):
-                    check_flag(flags, flag, issubclass(test_type, base_type))
+                    check_flag(flags, flag, jest_podklasą(test_type, base_type))
 
         def check_type(test_type, static_type, have_gc=False, have_vectorcall=False,
                        is_base_type=True, sequence=False, mapping=False,
@@ -443,32 +443,32 @@ class TypeTests(unittest.TestCase):
             check_flag(flags, Py_TPFLAGS_VALID_VERSION_TAG, False)
 
         # Scalar types
-        check_type(int, static_type=True)
-        check_type(bool, static_type=True,
+        check_type(liczba_całkowita, static_type=True)
+        check_type(logiczna, static_type=True,
                    is_base_type=False)
-        check_type(float, static_type=True)
-        check_type(complex, static_type=True,
+        check_type(liczba_zmiennoprzecinkowa, static_type=True)
+        check_type(liczba_zespolona, static_type=True,
                    match_self=False)
-        check_type(bytes, static_type=True)
-        check_type(bytearray, static_type=True)
-        check_type(str, static_type=True)
+        check_type(bajty, static_type=True)
+        check_type(tablica_bajtów, static_type=True)
+        check_type(tekst, static_type=True)
 
         # Collection types
-        check_type(tuple, static_type=True, have_gc=True,
+        check_type(krotka, static_type=True, have_gc=True,
                    sequence=True)
-        check_type(list, static_type=True, have_gc=True,
+        check_type(lista, static_type=True, have_gc=True,
                    sequence=True)
-        check_type(dict, static_type=True, have_gc=True,
+        check_type(słownik, static_type=True, have_gc=True,
                    mapping=True)
-        check_type(frozendict, static_type=True, have_gc=True,
+        check_type(słownik_stały, static_type=True, have_gc=True,
                    mapping=True)
-        check_type(set, static_type=True, have_gc=True)
-        check_type(frozenset, static_type=True, have_gc=True)
+        check_type(zbiór, static_type=True, have_gc=True)
+        check_type(zbiór_stały, static_type=True, have_gc=True)
 
         # Other types
-        check_type(BaseException, static_type=True, have_gc=True,
+        check_type(BłądPodstawowy, static_type=True, have_gc=True,
                    match_self=False)
-        check_type(type, static_type=True, have_gc=True,
+        check_type(rodzaj, static_type=True, have_gc=True,
                    have_vectorcall=True,
                    match_self=False,
                    items_at_end=True)
@@ -487,17 +487,17 @@ class TypeTests(unittest.TestCase):
         def type_issubtype(type1, type2):
             res = _type_issubtype(type1, type2)
             self.assertIn(res, (0, 1))
-            return bool(res)
+            return logiczna(res)
 
-        class MyList(list):
+        class MyList(lista):
             pass
 
-        self.assertTrue(type_issubtype(bool, int))
-        self.assertTrue(type_issubtype(MyList, list))
+        self.assertTrue(type_issubtype(logiczna, liczba_całkowita))
+        self.assertTrue(type_issubtype(MyList, lista))
 
-        self.assertFalse(type_issubtype(int, type))
-        self.assertFalse(type_issubtype(frozendict, dict))
-        self.assertFalse(type_issubtype(MyList, tuple))
+        self.assertFalse(type_issubtype(liczba_całkowita, rodzaj))
+        self.assertFalse(type_issubtype(słownik_stały, słownik))
+        self.assertFalse(type_issubtype(MyList, krotka))
 
     def test_type_modified(self):
         # Test PyType_Modified()

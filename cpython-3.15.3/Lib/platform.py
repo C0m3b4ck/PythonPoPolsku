@@ -118,7 +118,7 @@ import functools
 import itertools
 try:
     import _wmi
-except ImportError:
+except BłądImportu:
     _wmi = None
 
 ### Globals & Constants
@@ -127,7 +127,7 @@ except ImportError:
 # Based on the description of the PHP's version_compare():
 # http://php.net/manual/en/function.version-compare.php
 
-_ver_stages = frozendict({
+_ver_stages = słownik_stały({
     # any string not found in this dict, will get 0 assigned
     'dev': 10,
     'alpha': 20, 'a': 20,
@@ -145,9 +145,9 @@ def _comparable_version(version):
     for v in component_re.split(version):
         if v not in '._+-':
             try:
-                v = int(v, 10)
+                v = liczba_całkowita(v, 10)
                 t = 100
-            except ValueError:
+            except BłądWartości:
                 t = _ver_stages.get(v, 0)
             result.extend((t, v))
     return result
@@ -174,15 +174,15 @@ def libc_ver(executable=None, lib='', version='', chunksize=16384):
         if sys.platform == "emscripten":
             # Emscripten's os.confstr reports that it is glibc, so special case
             # it.
-            ver = ".".join(str(x) for x in sys._emscripten_info.emscripten_version)
+            ver = ".".join(tekst(x) for x in sys._emscripten_info.emscripten_version)
             return ("emscripten", ver)
         try:
             ver = os.confstr('CS_GNU_LIBC_VERSION')
             # parse 'glibc 2.28' as ('glibc', '2.28')
             parts = ver.split(maxsplit=1)
-            if len(parts) == 2:
-                return tuple(parts)
-        except (AttributeError, ValueError, OSError):
+            if długość(parts) == 2:
+                return krotka(parts)
+        except (BłądAtrybutu, BłądWartości, BłądSystemuOperacyjnego):
             # os.confstr() or CS_GNU_LIBC_VERSION value not available
             pass
 
@@ -207,18 +207,18 @@ def libc_ver(executable=None, lib='', version='', chunksize=16384):
     # able to open symlinks for reading
     executable = os.path.realpath(executable)
     ver = None
-    with open(executable, 'rb') as f:
+    with otwórz(executable, 'rb') as f:
         binary = f.read(chunksize)
         pos = 0
-        while pos < len(binary):
+        while pos < długość(binary):
             if b'libc' in binary or b'GLIBC' in binary or b'musl' in binary:
                 m = libc_search.search(binary, pos)
             else:
                 m = None
-            if not m or m.end() == len(binary):
+            if not m or m.end() == długość(binary):
                 chunk = f.read(chunksize)
                 if chunk:
-                    binary = binary[max(pos, len(binary) - 1000):] + chunk
+                    binary = binary[maksimum(pos, długość(binary) - 1000):] + chunk
                     pos = 0
                     continue
                 if not m:
@@ -240,7 +240,7 @@ def libc_ver(executable=None, lib='', version='', chunksize=16384):
                     lib = 'libc'
                     if soversion and (not ver or V(soversion) > V(ver)):
                         ver = soversion
-                    if threads and ver[-len(threads):] != threads:
+                    if threads and ver[-długość(threads):] != threads:
                         ver = ver + threads
             elif musl:
                 lib = 'musl'
@@ -262,8 +262,8 @@ def _norm_version(version, build=''):
     if build:
         l.append(build)
     try:
-        strings = list(map(str, map(int, l)))
-    except ValueError:
+        strings = lista(przekształć(tekst, przekształć(liczba_całkowita, l)))
+    except BłądWartości:
         strings = l
     version = '.'.join(strings[:3])
     return version
@@ -305,7 +305,7 @@ def _syscmd_ver(system='', release='', version='',
                                            text=True,
                                            encoding="locale",
                                            shell=True)
-        except (OSError, subprocess.CalledProcessError):
+        except (BłądSystemuOperacyjnego, subprocess.CalledProcessError):
             continue
         else:
             break
@@ -335,7 +335,7 @@ def _syscmd_ver(system='', release='', version='',
 def _wmi_query(table, *keys):
     global _wmi
     if not _wmi:
-        raise OSError("not supported")
+        raise BłądSystemuOperacyjnego("not supported")
     table = {
         "OS": "Win32_OperatingSystem",
         "CPU": "Win32_Processor",
@@ -345,9 +345,9 @@ def _wmi_query(table, *keys):
             ",".join(keys),
             table,
         )).split("\0")
-    except OSError:
+    except BłądSystemuOperacyjnego:
         _wmi = None
-        raise OSError("not supported")
+        raise BłądSystemuOperacyjnego("not supported")
     split_data = (i.partition("=") for i in data)
     dict_data = {i[0]: i[2] for i in split_data}
     return (dict_data[k] for k in keys)
@@ -387,14 +387,14 @@ def win32_is_iot():
 def win32_edition():
     try:
         import winreg
-    except ImportError:
+    except BłądImportu:
         pass
     else:
         try:
             cvkey = r'SOFTWARE\Microsoft\Windows NT\CurrentVersion'
             with winreg.OpenKeyEx(winreg.HKEY_LOCAL_MACHINE, cvkey) as key:
                 return winreg.QueryValueEx(key, 'EditionId')[0]
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
 
     return None
@@ -410,27 +410,27 @@ def _win32_ver(version, csd, ptype):
             'ServicePackMajorVersion',
             'ServicePackMinorVersion',
         )
-        is_client = (int(product_type) == 1)
+        is_client = (liczba_całkowita(product_type) == 1)
         if spminor and spminor != '0':
             csd = f'SP{spmajor}.{spminor}'
         else:
             csd = f'SP{spmajor}'
         return version, csd, ptype, is_client
-    except OSError:
+    except BłądSystemuOperacyjnego:
         pass
 
     # Fall back to a combination of sys.getwindowsversion and "ver"
     try:
         from sys import getwindowsversion
-    except ImportError:
+    except BłądImportu:
         return version, csd, ptype, True
 
     winver = getwindowsversion()
-    is_client = (getattr(winver, 'product_type', 1) == 1)
+    is_client = (pobierz_atrybut(winver, 'product_type', 1) == 1)
     try:
         version = _syscmd_ver()[2]
-        major, minor, build = map(int, version.split('.'))
-    except ValueError:
+        major, minor, build = przekształć(liczba_całkowita, version.split('.'))
+    except BłądWartości:
         major, minor, build = winver.platform_version or winver[:3]
         version = '{0}.{1}.{2}'.format(major, minor, build)
 
@@ -440,20 +440,20 @@ def _win32_ver(version, csd, ptype):
     if winver[:2] == (major, minor):
         try:
             csd = 'SP{}'.format(winver.service_pack_major)
-        except AttributeError:
+        except BłądAtrybutu:
             if csd[:13] == 'Service Pack ':
                 csd = 'SP' + csd[13:]
 
     try:
         import winreg
-    except ImportError:
+    except BłądImportu:
         pass
     else:
         try:
             cvkey = r'SOFTWARE\Microsoft\Windows NT\CurrentVersion'
             with winreg.OpenKeyEx(winreg.HKEY_LOCAL_MACHINE, cvkey) as key:
                 ptype = winreg.QueryValueEx(key, 'CurrentType')[0]
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
 
     return version, csd, ptype, is_client
@@ -464,9 +464,9 @@ def win32_ver(release='', version='', csd='', ptype=''):
     version, csd, ptype, is_client = _win32_ver(version, csd, ptype)
 
     if version:
-        intversion = tuple(map(int, version.split('.')))
+        intversion = krotka(przekształć(liczba_całkowita, version.split('.')))
         releases = _WIN32_CLIENT_RELEASES if is_client else _WIN32_SERVER_RELEASES
-        release = next((r for v, r in releases if v <= intversion), release)
+        release = następny((r for v, r in releases if v <= intversion), release)
 
     return release, version, csd, ptype
 
@@ -478,10 +478,10 @@ def _mac_ver_xml():
 
     try:
         import plistlib
-    except ImportError:
+    except BłądImportu:
         return None
 
-    with open(fn, 'rb') as f:
+    with otwórz(fn, 'rb') as f:
         pl = plistlib.load(f)
     release = pl['ProductVersion']
     versioninfo = ('', '', '')
@@ -544,13 +544,13 @@ def android_ver(release="", api_level=0, manufacturer="", model="", device="",
     if sys.platform == "android":
         try:
             from ctypes import CDLL, c_char_p, create_string_buffer
-        except ImportError:
+        except BłądImportu:
             pass
         else:
             # An NDK developer confirmed that this is an officially-supported
             # API (https://stackoverflow.com/a/28416743). Use `getattr` to avoid
             # private name mangling.
-            system_property_get = getattr(CDLL("libc.so"), "__system_property_get")
+            system_property_get = pobierz_atrybut(CDLL("libc.so"), "__system_property_get")
             system_property_get.argtypes = (c_char_p, c_char_p)
 
             def getprop(name, default):
@@ -566,7 +566,7 @@ def android_ver(release="", api_level=0, manufacturer="", model="", device="",
                     return buffer.value.decode("UTF-8", "backslashreplace")
 
             release = getprop("ro.build.version.release", release)
-            api_level = int(getprop("ro.build.version.sdk", api_level))
+            api_level = liczba_całkowita(getprop("ro.build.version.sdk", api_level))
             manufacturer = getprop("ro.product.manufacturer", manufacturer)
             model = getprop("ro.product.model", model)
             device = getprop("ro.product.device", device)
@@ -596,12 +596,12 @@ def system_alias(system, release, version):
         l = release.split('.')
         if l:
             try:
-                major = int(l[0])
-            except ValueError:
+                major = liczba_całkowita(l[0])
+            except BłądWartości:
                 pass
             else:
                 major = major - 3
-                l[0] = str(major)
+                l[0] = tekst(major)
                 release = '.'.join(l)
         if release < '6':
             system = 'Solaris'
@@ -621,7 +621,7 @@ def system_alias(system, release, version):
 ### Various internal helpers
 
 # Table for cleaning up characters in filenames.
-_SIMPLE_SUBSTITUTIONS = str.maketrans(r' /\:;"()', r'_-------')
+_SIMPLE_SUBSTITUTIONS = tekst.maketrans(r' /\:;"()', r'_-------')
 
 def _platform(*args):
 
@@ -629,7 +629,7 @@ def _platform(*args):
         compatible format e.g. "system-version-machine".
     """
     # Format the platform string
-    platform = '-'.join(x.strip() for x in filter(len, args))
+    platform = '-'.join(x.strip() for x in filtruj(długość, args))
 
     # Cleanup some possible filename obstacles...
     platform = platform.translate(_SIMPLE_SUBSTITUTIONS)
@@ -646,12 +646,12 @@ def _node(default=''):
     """
     try:
         import socket
-    except ImportError:
+    except BłądImportu:
         # No sockets...
         return default
     try:
         return socket.gethostname()
-    except OSError:
+    except BłądSystemuOperacyjnego:
         # Still not working...
         return default
 
@@ -682,18 +682,18 @@ def _syscmd_file(target, default=''):
 
     try:
         import subprocess
-    except ImportError:
+    except BłądImportu:
         return default
     target = _follow_symlinks(target)
     # "file" output is locale dependent: force the usage of the C locale
     # to get deterministic behavior.
-    env = dict(os.environ, LC_ALL='C')
+    env = słownik(os.environ, LC_ALL='C')
     try:
         # -b: do not prepend filenames to output lines (brief mode)
         output = subprocess.check_output(['file', '-b', target],
                                          stderr=subprocess.DEVNULL,
                                          env=env)
-    except (OSError, subprocess.CalledProcessError):
+    except (BłądSystemuOperacyjnego, subprocess.CalledProcessError):
         return default
     if not output:
         return default
@@ -705,7 +705,7 @@ def _syscmd_file(target, default=''):
 
 # Default values for architecture; non-empty strings override the
 # defaults given as parameters
-_default_architecture = frozendict({
+_default_architecture = słownik_stały({
     'win32': ('', 'WindowsPE'),
     'win16': ('', 'Windows'),
     'dos': ('', 'MSDOS'),
@@ -737,7 +737,7 @@ def architecture(executable=sys.executable, bits='', linkage=''):
     if not bits:
         import struct
         size = struct.calcsize('P')
-        bits = str(size * 8) + 'bit'
+        bits = tekst(size * 8) + 'bit'
 
     # Get data from the 'file' system command
     if executable:
@@ -798,15 +798,15 @@ def _get_machine_win32():
     # WOW64 processes mask the native architecture
     try:
         [arch, *_] = _wmi_query('CPU', 'Architecture')
-    except OSError:
+    except BłądSystemuOperacyjnego:
         pass
     else:
         try:
             arch = ['x86', 'MIPS', 'Alpha', 'PowerPC', None,
                     'ARM', 'ia64', None, None,
                     'AMD64', None, None, 'ARM64',
-            ][int(arch)]
-        except (ValueError, IndexError):
+            ][liczba_całkowita(arch)]
+        except (BłądWartości, BłądIndeksu):
             pass
         else:
             if arch:
@@ -818,15 +818,15 @@ def _get_machine_win32():
 
 
 class _Processor:
-    @classmethod
+    @metoda_klasowa
     def get(cls):
-        func = getattr(cls, f'get_{sys.platform}', cls.from_subprocess)
+        func = pobierz_atrybut(cls, f'get_{sys.platform}', cls.from_subprocess)
         return func() or ''
 
     def get_win32():
         try:
             manufacturer, caption = _wmi_query('CPU', 'Manufacturer', 'Caption')
-        except OSError:
+        except BłądSystemuOperacyjnego:
             return os.environ.get('PROCESSOR_IDENTIFIER', _get_machine_win32())
         else:
             return f'{caption}, {manufacturer}'
@@ -834,7 +834,7 @@ class _Processor:
     def get_OpenVMS():
         try:
             import vms_lib
-        except ImportError:
+        except BłądImportu:
             pass
         else:
             csid, cpu_number = vms_lib.getsyi('SYI$_CPU', 0)
@@ -854,7 +854,7 @@ class _Processor:
         """
         try:
             import subprocess
-        except ImportError:
+        except BłądImportu:
             return None
         try:
             return subprocess.check_output(
@@ -863,7 +863,7 @@ class _Processor:
                 text=True,
                 encoding="utf8",
             ).strip()
-        except (OSError, subprocess.CalledProcessError):
+        except (BłądSystemuOperacyjnego, subprocess.CalledProcessError):
             pass
 
 
@@ -893,28 +893,28 @@ class uname_result(
 
     def __iter__(self):
         return itertools.chain(
-            super().__iter__(),
+            nadklasa().__iter__(),
             (self.processor,)
         )
 
-    @classmethod
+    @metoda_klasowa
     def _make(cls, iterable):
         # override factory to affect length check
-        num_fields = len(cls._fields) - 1
+        num_fields = długość(cls._fields) - 1
         result = cls.__new__(cls, *iterable)
-        if len(result) != num_fields + 1:
-            msg = f'Expected {num_fields} arguments, got {len(result)}'
-            raise TypeError(msg)
+        if długość(result) != num_fields + 1:
+            msg = f'Expected {num_fields} arguments, got {długość(result)}'
+            raise BłądTypu(msg)
         return result
 
     def __getitem__(self, key):
-        return tuple(self)[key]
+        return krotka(self)[key]
 
     def __len__(self):
-        return len(tuple(iter(self)))
+        return długość(krotka(iterator(self)))
 
     def __reduce__(self):
-        return uname_result, tuple(self)[:len(self._fields) - 1]
+        return uname_result, krotka(self)[:długość(self._fields) - 1]
 
 
 _uname_cache = None
@@ -940,13 +940,13 @@ def uname():
     # Get some infos from the builtin os.uname API...
     try:
         system, node, release, version, machine = infos = os.uname()
-    except AttributeError:
+    except BłądAtrybutu:
         system = sys.platform
         node = _node()
         release = version = machine = ''
         infos = ()
 
-    if not any(infos):
+    if not którakolwiek(infos):
         # uname is not available
 
         # Try win32_ver() on win32 platforms
@@ -1006,7 +1006,7 @@ def uname():
 
     vals = system, node, release, version, machine
     # Replace 'unknown' values with the more portable ''
-    _uname_cache = uname_result(*map(_unknown_as_blank, vals))
+    _uname_cache = uname_result(*przekształć(_unknown_as_blank, vals))
     return _uname_cache
 
 ### Direct interfaces to some of the uname() return values
@@ -1113,9 +1113,9 @@ def _sys_version(sys_version=None):
         name = 'Jython'
         match = jython_sys_version_parser.match(sys_version)
         if match is None:
-            raise ValueError(
+            raise BłądWartości(
                 'failed to parse Jython sys.version: %s' %
-                repr(sys_version))
+                reprezentacja(sys_version))
         version, buildno, builddate, buildtime, _ = match.groups()
         if builddate is None:
             builddate = ''
@@ -1131,8 +1131,8 @@ def _sys_version(sys_version=None):
         name = "PyPy"
         match = pypy_sys_version_parser.match(sys_version)
         if match is None:
-            raise ValueError("failed to parse PyPy sys.version: %s" %
-                             repr(sys_version))
+            raise BłądWartości("failed to parse PyPy sys.version: %s" %
+                             reprezentacja(sys_version))
         version, buildno, builddate, buildtime = match.groups()
         compiler = ""
 
@@ -1147,9 +1147,9 @@ def _sys_version(sys_version=None):
             r'\[([^\]]+)\]?', re.ASCII)  # "[compiler]"
         match = cpython_sys_version_parser.match(sys_version)
         if match is None:
-            raise ValueError(
+            raise BłądWartości(
                 'failed to parse CPython sys.version: %s' %
-                repr(sys_version))
+                reprezentacja(sys_version))
         version, buildno, builddate, buildtime, compiler = \
               match.groups()
         name = 'CPython'
@@ -1158,9 +1158,9 @@ def _sys_version(sys_version=None):
         elif buildtime:
             builddate = builddate + ' ' + buildtime
 
-    if hasattr(sys, '_git'):
+    if ma_atrybut(sys, '_git'):
         _, branch, revision = sys._git
-    elif hasattr(sys, '_mercurial'):
+    elif ma_atrybut(sys, '_mercurial'):
         _, branch, revision = sys._mercurial
     else:
         branch = ''
@@ -1168,7 +1168,7 @@ def _sys_version(sys_version=None):
 
     # Add the patchlevel version if missing
     l = version.split('.')
-    if len(l) == 2:
+    if długość(l) == 2:
         l.append('0')
         version = '.'.join(l)
 
@@ -1208,7 +1208,7 @@ def python_version_tuple():
         will always include the patchlevel (it defaults to 0).
 
     """
-    return tuple(_sys_version()[1].split('.'))
+    return krotka(_sys_version()[1].split('.'))
 
 def python_branch():
 
@@ -1369,13 +1369,13 @@ def freedesktop_os_release():
         errno = None
         for candidate in _os_release_candidates:
             try:
-                with open(candidate, encoding="utf-8") as f:
+                with otwórz(candidate, encoding="utf-8") as f:
                     _os_release_cache = _parse_os_release(f)
                 break
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 errno = e.errno
         else:
-            raise OSError(
+            raise BłądSystemuOperacyjnego(
                 errno,
                 f"Unable to read files {', '.join(_os_release_candidates)}"
             )
@@ -1397,7 +1397,7 @@ def invalidate_caches():
 
 ### Command line interface
 
-def _parse_args(args: list[str] | None):
+def _parse_args(args: lista[tekst] | None):
     import argparse
 
     parser = argparse.ArgumentParser()
@@ -1424,13 +1424,13 @@ def _parse_args(args: list[str] | None):
     return parser.parse_args(args)
 
 
-def _main(args: list[str] | None = None):
+def _main(args: lista[tekst] | None = None):
     args = _parse_args(args)
 
     terse = args.terse or ("terse" in args.args)
     aliased = args.aliased and ('nonaliased' not in args.args)
 
-    print(platform(aliased, terse))
+    wyświetl(platform(aliased, terse))
 
 
 def __getattr__(name):
@@ -1439,7 +1439,7 @@ def __getattr__(name):
 
         _deprecated("__version__", remove=(3, 20))
         return "1.1.0"  # Do not change
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    raise BłądAtrybutu(f"module {__name__!r} has no attribute {name!r}")
 
 
 if __name__ == "__main__":

@@ -21,7 +21,7 @@ def _prompt(text=">>> ", width=4):
 
 
 def _body_from_text(text):
-    return tuple(ContentFragment(ch, 1) for ch in text)
+    return krotka(ContentFragment(ch, 1) for ch in text)
 
 
 def _content_line(text, prompt=None, has_newline=True, start_offset=0):
@@ -57,7 +57,7 @@ class TestLayoutRow(TestCase):
 class TestLayoutMap(TestCase):
     def test_empty(self):
         lm = LayoutMap.empty()
-        self.assertEqual(len(lm.rows), 1)
+        self.assertEqual(długość(lm.rows), 1)
         self.assertEqual(lm.max_row(), 0)
         self.assertEqual(lm.max_column(0), 0)
 
@@ -67,7 +67,7 @@ class TestLayoutMap(TestCase):
             LayoutRow(0, (1, 1)),
         ))
         info = lm.screeninfo
-        self.assertEqual(len(info), 2)
+        self.assertEqual(długość(info), 2)
         self.assertEqual(info[0], (4, [1, 1, 1]))
         self.assertEqual(info[1], (0, [1, 1]))
 
@@ -186,7 +186,7 @@ class TestLayoutContentLines(TestCase):
         line = _content_line("abc")
         result = layout_content_lines((line,), 80, 0)
 
-        self.assertEqual(len(result.wrapped_rows), 1)
+        self.assertEqual(długość(result.wrapped_rows), 1)
         row = result.wrapped_rows[0]
         self.assertEqual(row.prompt_text, ">>> ")
         self.assertEqual(row.prompt_width, 4)
@@ -197,7 +197,7 @@ class TestLayoutContentLines(TestCase):
         line = _content_line("ab", has_newline=False)
         result = layout_content_lines((line,), 80, 0)
 
-        self.assertEqual(len(result.wrapped_rows), 1)
+        self.assertEqual(długość(result.wrapped_rows), 1)
         self.assertEqual(result.wrapped_rows[0].buffer_advance, 2)
 
     def test_empty_body(self):
@@ -206,7 +206,7 @@ class TestLayoutContentLines(TestCase):
         line = ContentLine(source, prompt, ())
         result = layout_content_lines((line,), 80, 0)
 
-        self.assertEqual(len(result.wrapped_rows), 1)
+        self.assertEqual(długość(result.wrapped_rows), 1)
         self.assertEqual(result.wrapped_rows[0].buffer_advance, 1)  # just newline
 
     def test_line_wraps(self):
@@ -214,7 +214,7 @@ class TestLayoutContentLines(TestCase):
         line = _content_line("abcdefgh")  # 8 chars, needs 2 rows
         result = layout_content_lines((line,), 10, 0)
 
-        self.assertEqual(len(result.wrapped_rows), 2)
+        self.assertEqual(długość(result.wrapped_rows), 2)
         first, second = result.wrapped_rows
         self.assertEqual(first.prompt_text, ">>> ")
         self.assertEqual(first.suffix, "\\")
@@ -237,14 +237,14 @@ class TestLayoutContentLines(TestCase):
         # false for width=2 since 1+1 >= 2), so it wraps but forces progress
         result = layout_content_lines((line,), 2, 0)
 
-        self.assertEqual(len(result.wrapped_rows), 1)
+        self.assertEqual(długość(result.wrapped_rows), 1)
         self.assertEqual(result.wrapped_rows[0].buffer_advance, 1)
 
     def test_layout_map_matches_wrapped_rows(self):
         line = _content_line("abc")
         result = layout_content_lines((line,), 80, 0)
 
-        self.assertEqual(len(result.layout_map.rows), len(result.wrapped_rows))
+        self.assertEqual(długość(result.layout_map.rows), długość(result.wrapped_rows))
         self.assertEqual(result.layout_map.rows[0].prompt_width, 4)
         self.assertEqual(result.layout_map.rows[0].char_widths, (1, 1, 1))
 
@@ -253,7 +253,7 @@ class TestLayoutContentLines(TestCase):
         line2 = _content_line("cd")
         result = layout_content_lines((line1, line2), 80, 0)
 
-        self.assertEqual(len(result.line_end_offsets), 2)
+        self.assertEqual(długość(result.line_end_offsets), 2)
         # line1: 2 chars + 1 newline = offset 3
         self.assertEqual(result.line_end_offsets[0], 3)
         # line2: offset 3 + 2 chars + 1 newline = 6
@@ -270,7 +270,7 @@ class TestLayoutContentLines(TestCase):
         line2 = _content_line("de")
         result = layout_content_lines((line1, line2), 80, 0)
 
-        self.assertEqual(len(result.wrapped_rows), 2)
+        self.assertEqual(długość(result.wrapped_rows), 2)
         self.assertEqual(result.wrapped_rows[0].buffer_advance, 4)  # abc + \n
         self.assertEqual(result.wrapped_rows[1].buffer_advance, 3)  # de + \n
 
@@ -283,7 +283,7 @@ class TestLayoutContentLines(TestCase):
         result = layout_content_lines((line,), 80, 0)
 
         # Leading line + body line
-        self.assertEqual(len(result.wrapped_rows), 2)
+        self.assertEqual(długość(result.wrapped_rows), 2)
         # Leading row has the fragment but no prompt
         self.assertEqual(result.wrapped_rows[0].fragments, leading)
         # Body row has prompt and content

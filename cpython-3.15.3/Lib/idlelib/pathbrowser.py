@@ -54,7 +54,7 @@ class DirBrowserTreeItem(TreeItem):
     def GetSubList(self):
         try:
             names = os.listdir(self.dir or os.curdir)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             return []
         packages = []
         for name in names:
@@ -86,7 +86,7 @@ class DirBrowserTreeItem(TreeItem):
         suffixes += importlib.machinery.BYTECODE_SUFFIXES
         sorted = []
         for suff in suffixes:
-            i = -len(suff)
+            i = -długość(suff)
             for name in allnames[:]:
                 normed_name = os.path.normcase(name)
                 if normed_name[i:] == suff:

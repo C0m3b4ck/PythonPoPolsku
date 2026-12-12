@@ -35,7 +35,7 @@ Compile():
 import __future__
 import warnings
 
-_features = [getattr(__future__, fname)
+_features = [pobierz_atrybut(__future__, fname)
              for fname in __future__.all_feature_names]
 
 __all__ = ["compile_command", "Compile", "CommandCompiler"]
@@ -59,16 +59,16 @@ def _maybe_compile(compiler, source, filename, symbol, flags):
 
     # Disable compiler warnings when checking for incomplete input.
     with warnings.catch_warnings():
-        warnings.simplefilter("ignore", (SyntaxWarning, DeprecationWarning))
+        warnings.simplefilter("ignore", (OstrzeżenieSkładni, OstrzeżeniePrzestarzenia))
         try:
             compiler(source, filename, symbol, flags=flags)
-        except SyntaxError:  # Let other compile() errors propagate.
+        except BłądSkładni:  # Let other compile() errors propagate.
             try:
                 compiler(source + "\n", filename, symbol, flags=flags)
                 return None
-            except _IncompleteInputError:
+            except BłądNiekompletnegoWejścia:
                 return None
-            except SyntaxError:
+            except BłądSkładni:
                 pass
                 # fallthrough
 
@@ -78,7 +78,7 @@ def _compile(source, filename, symbol, incomplete_input=True, *, flags=0):
     if incomplete_input:
         flags |= PyCF_ALLOW_INCOMPLETE_INPUT
         flags |= PyCF_DONT_IMPLY_DEDENT
-    return compile(source, filename, symbol, flags)
+    return skompiluj(source, filename, symbol, flags)
 
 def compile_command(source, filename="<input>", symbol="single", flags=0):
     r"""Compile a command and determine whether it is incomplete.
@@ -114,7 +114,7 @@ class Compile:
         if kwargs.get('incomplete_input', True) is False:
             flags &= ~PyCF_DONT_IMPLY_DEDENT
             flags &= ~PyCF_ALLOW_INCOMPLETE_INPUT
-        codeob = compile(source, filename, symbol, flags, True)
+        codeob = skompiluj(source, filename, symbol, flags, True)
         if flags & PyCF_ONLY_AST:
             return codeob  # this is an ast.Module in this case
         for feature in _features:

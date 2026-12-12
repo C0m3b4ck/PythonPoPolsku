@@ -43,13 +43,13 @@ class TokenTests(unittest.TestCase):
         self.assertEqual(x, 0, 'backslash ending comment')
 
     def test_plain_integers(self):
-        self.assertEqual(type(000), type(0))
+        self.assertEqual(rodzaj(000), rodzaj(0))
         self.assertEqual(0xff, 255)
         self.assertEqual(0o377, 255)
         self.assertEqual(2147483647, 0o17777777777)
         self.assertEqual(0b1001, 9)
         # "0x" is not a valid literal
-        self.assertRaises(SyntaxError, eval, "0x")
+        self.assertRaises(BłądSkładni, oblicz, "0x")
         from sys import maxsize
         if maxsize == 2147483647:
             self.assertEqual(-2147483647-1, -0o20000000000)
@@ -60,8 +60,8 @@ class TokenTests(unittest.TestCase):
             for s in ('2147483648', '0o40000000000', '0x100000000',
                       '0b10000000000000000000000000000000'):
                 try:
-                    x = eval(s)
-                except OverflowError:
+                    x = oblicz(s)
+                except BłądPrzepełnienia:
                     self.fail("OverflowError on huge integer literal %r" % s)
         elif maxsize == 9223372036854775807:
             self.assertEqual(-9223372036854775807-1, -0o1000000000000000000000)
@@ -72,8 +72,8 @@ class TokenTests(unittest.TestCase):
                      '0x10000000000000000', \
                      '0b100000000000000000000000000000000000000000000000000000000000000':
                 try:
-                    x = eval(s)
-                except OverflowError:
+                    x = oblicz(s)
+                except BłądPrzepełnienia:
                     self.fail("OverflowError on huge integer literal %r" % s)
         else:
             self.fail('Weird maxsize value %r' % maxsize)
@@ -105,18 +105,18 @@ class TokenTests(unittest.TestCase):
     def test_float_exponent_tokenization(self):
         # See issue 21642.
         with warnings.catch_warnings():
-            warnings.simplefilter('ignore', SyntaxWarning)
-            self.assertEqual(eval("1 if 1else 0"), 1)
-            self.assertEqual(eval("1 if 0else 0"), 0)
-        self.assertRaises(SyntaxError, eval, "0 if 1Else 0")
+            warnings.simplefilter('ignore', OstrzeżenieSkładni)
+            self.assertEqual(oblicz("1 if 1else 0"), 1)
+            self.assertEqual(oblicz("1 if 0else 0"), 0)
+        self.assertRaises(BłądSkładni, oblicz, "0 if 1Else 0")
 
     def test_underscore_literals(self):
         for lit in VALID_UNDERSCORE_LITERALS:
-            self.assertEqual(eval(lit), eval(lit.replace('_', '')))
+            self.assertEqual(oblicz(lit), oblicz(lit.replace('_', '')))
         for lit in INVALID_UNDERSCORE_LITERALS:
-            self.assertRaises(SyntaxError, eval, lit)
+            self.assertRaises(BłądSkładni, oblicz, lit)
         # Sanity check: no literal begins with an underscore
-        self.assertRaises(NameError, eval, "_0")
+        self.assertRaises(BłądNazwy, oblicz, "_0")
 
     def test_bad_numerical_literals(self):
         check = self.check_syntax_error
@@ -145,16 +145,16 @@ class TokenTests(unittest.TestCase):
             with self.subTest(expr=test):
                 if error:
                     with warnings.catch_warnings(record=True) as w:
-                        with self.assertRaisesRegex(SyntaxError,
+                        with self.assertRaisesRegex(BłądSkładni,
                                     r'invalid \w+ literal'):
-                            compile(test, "<testcase>", "eval")
+                            skompiluj(test, "<testcase>", "eval")
                     self.assertEqual(w,  [])
                 else:
                     self.check_syntax_warning(test,
                             errtext=r'invalid \w+ literal')
 
         for num in "0xf", "0o7", "0b1", "9", "0", "1.", "1e3", "1j":
-            compile(num, "<testcase>", "eval")
+            skompiluj(num, "<testcase>", "eval")
             check(f"{num}and x", error=(num == "0xf"))
             check(f"{num}or x", error=(num == "0"))
             check(f"{num}in x")
@@ -165,31 +165,31 @@ class TokenTests(unittest.TestCase):
             check(f"{num}spam", error=True)
 
             # gh-88943: Invalid non-ASCII character following a numerical literal.
-            with self.assertRaisesRegex(SyntaxError, r"invalid character '⁄' \(U\+2044\)"):
-                compile(f"{num}⁄7", "<testcase>", "eval")
+            with self.assertRaisesRegex(BłądSkładni, r"invalid character '⁄' \(U\+2044\)"):
+                skompiluj(f"{num}⁄7", "<testcase>", "eval")
 
-            with self.assertWarnsRegex(SyntaxWarning, r'invalid \w+ literal'):
-                compile(f"{num}is x", "<testcase>", "eval")
+            with self.assertWarnsRegex(OstrzeżenieSkładni, r'invalid \w+ literal'):
+                skompiluj(f"{num}is x", "<testcase>", "eval")
             with warnings.catch_warnings():
-                warnings.simplefilter('error', SyntaxWarning)
-                with self.assertRaisesRegex(SyntaxError,
+                warnings.simplefilter('error', OstrzeżenieSkładni)
+                with self.assertRaisesRegex(BłądSkładni,
                             r'invalid \w+ literal'):
-                    compile(f"{num}is x", "<testcase>", "eval")
+                    skompiluj(f"{num}is x", "<testcase>", "eval")
 
         check("[0x1ffor x in ()]")
         check("[0x1for x in ()]")
         check("[0xfor x in ()]")
 
     def test_string_literals(self):
-        x = ''; y = ""; self.assertTrue(len(x) == 0 and x == y)
-        x = '\''; y = "'"; self.assertTrue(len(x) == 1 and x == y and ord(x) == 39)
-        x = '"'; y = "\""; self.assertTrue(len(x) == 1 and x == y and ord(x) == 34)
+        x = ''; y = ""; self.assertTrue(długość(x) == 0 and x == y)
+        x = '\''; y = "'"; self.assertTrue(długość(x) == 1 and x == y and kod_znaku(x) == 39)
+        x = '"'; y = "\""; self.assertTrue(długość(x) == 1 and x == y and kod_znaku(x) == 34)
         x = "doesn't \"shrink\" does it"
         y = 'doesn\'t "shrink" does it'
-        self.assertTrue(len(x) == 24 and x == y)
+        self.assertTrue(długość(x) == 24 and x == y)
         x = "does \"shrink\" doesn't it"
         y = 'does "shrink" doesn\'t it'
-        self.assertTrue(len(x) == 24 and x == y)
+        self.assertTrue(długość(x) == 24 and x == y)
         x = """
 The "quick"
 brown fox
@@ -222,9 +222,9 @@ the \'lazy\' dog.\n\
 
     def test_string_prefixes(self):
         def check(s):
-            parsed = eval(s)
-            self.assertIs(type(parsed), str)
-            self.assertGreater(len(parsed), 0)
+            parsed = oblicz(s)
+            self.assertIs(rodzaj(parsed), tekst)
+            self.assertGreater(długość(parsed), 0)
 
         check("u'abc'")
         check("r'abc\t'")
@@ -233,9 +233,9 @@ the \'lazy\' dog.\n\
 
     def test_bytes_prefixes(self):
         def check(s):
-            parsed = eval(s)
-            self.assertIs(type(parsed), bytes)
-            self.assertGreater(len(parsed), 0)
+            parsed = oblicz(s)
+            self.assertIs(rodzaj(parsed), bajty)
+            self.assertGreater(długość(parsed), 0)
 
         check("b'abc'")
         check("br'abc\t'")
@@ -243,15 +243,15 @@ the \'lazy\' dog.\n\
 
     def test_ellipsis(self):
         x = ...
-        self.assertTrue(x is Ellipsis)
-        self.assertRaises(SyntaxError, eval, ".. .")
+        self.assertTrue(x is Wielokropek)
+        self.assertRaises(BłądSkładni, oblicz, ".. .")
 
     def test_eof_error(self):
         samples = ("def foo(", "\ndef foo(", "def foo(\n")
         for s in samples:
-            with self.assertRaises(SyntaxError) as cm:
-                compile(s, "<test>", "exec")
-            self.assertIn("was never closed", str(cm.exception))
+            with self.assertRaises(BłądSkładni) as cm:
+                skompiluj(s, "<test>", "exec")
+            self.assertIn("was never closed", tekst(cm.exception))
 
     @skip_wasi_stack_overflow()
     @skip_emscripten_stack_overflow()
@@ -259,14 +259,14 @@ the \'lazy\' dog.\n\
         # Macro defined in Parser/lexer/state.h
         MAXLEVEL = 200
 
-        result = eval("(" * MAXLEVEL + ")" * MAXLEVEL)
+        result = oblicz("(" * MAXLEVEL + ")" * MAXLEVEL)
         self.assertEqual(result, ())
 
-        with self.assertRaises(SyntaxError) as cm:
-            eval("(" * (MAXLEVEL + 1) + ")" * (MAXLEVEL + 1))
-        self.assertStartsWith(str(cm.exception), 'too many nested parentheses')
+        with self.assertRaises(BłądSkładni) as cm:
+            oblicz("(" * (MAXLEVEL + 1) + ")" * (MAXLEVEL + 1))
+        self.assertStartsWith(tekst(cm.exception), 'too many nested parentheses')
 
-var_annot_global: int # a global annotated is necessary for test_var_annot
+var_annot_global: liczba_całkowita # a global annotated is necessary for test_var_annot
 
 
 class GrammarTests(unittest.TestCase):
@@ -286,18 +286,18 @@ class GrammarTests(unittest.TestCase):
 
     def test_eval_input(self):
         # testlist ENDMARKER
-        x = eval('1, 0 or 1')
+        x = oblicz('1, 0 or 1')
 
     def test_var_annot_basics(self):
         # all these should be allowed
-        var1: int = 5
-        var2: [int, str]
+        var1: liczba_całkowita = 5
+        var2: [liczba_całkowita, tekst]
         my_lst = [42]
         def one():
             return 1
-        int.new_attr: int
-        [list][0]: type
-        my_lst[one()-1]: int = 5
+        liczba_całkowita.new_attr: liczba_całkowita
+        [lista][0]: rodzaj
+        my_lst[one()-1]: liczba_całkowita = 5
         self.assertEqual(my_lst, [5])
 
     def test_var_annot_syntax_errors(self):
@@ -333,110 +333,110 @@ class GrammarTests(unittest.TestCase):
 
     def test_var_annot_basic_semantics(self):
         # execution order
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             no_name[does_not_exist]: no_name_again = 1/0
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             no_name[does_not_exist]: 1/0 = 0
         global var_annot_global
 
         # function semantics
         def f():
-            st: str = "Hello"
-            a.b: int = (1, 2)
+            st: tekst = "Hello"
+            a.b: liczba_całkowita = (1, 2)
             return st
         self.assertEqual(f.__annotations__, {})
         def f_OK():
             x: 1/0
         f_OK()
         def fbad():
-            x: int
-            print(x)
-        with self.assertRaises(UnboundLocalError):
+            x: liczba_całkowita
+            wyświetl(x)
+        with self.assertRaises(BłądNieprzypisanejZmiennejLokalnej):
             fbad()
         def f2bad():
-            (no_such_global): int
-            print(no_such_global)
+            (no_such_global): liczba_całkowita
+            wyświetl(no_such_global)
         try:
             f2bad()
-        except Exception as e:
-            self.assertIs(type(e), NameError)
+        except Wyjątek as e:
+            self.assertIs(rodzaj(e), BłądNazwy)
 
         # class semantics
         class C:
-            __foo: int
-            s: str = "attr"
+            __foo: liczba_całkowita
+            s: tekst = "attr"
             z = 2
             def __init__(self, x):
-                self.x: int = x
-        self.assertEqual(C.__annotations__, {'_C__foo': int, 's': str})
-        with self.assertRaises(NameError):
+                self.x: liczba_całkowita = x
+        self.assertEqual(C.__annotations__, {'_C__foo': liczba_całkowita, 's': tekst})
+        with self.assertRaises(BłądNazwy):
             class CBad:
-                no_such_name_defined.attr: int = 0
-        with self.assertRaises(NameError):
+                no_such_name_defined.attr: liczba_całkowita = 0
+        with self.assertRaises(BłądNazwy):
             class Cbad2(C):
-                x: int
-                x.y: list = []
+                x: liczba_całkowita
+                x.y: lista = []
 
     def test_annotations_inheritance(self):
         # Check that annotations are not inherited by derived classes
         class A:
-            attr: int
+            attr: liczba_całkowita
         class B(A):
             pass
         class C(A):
-            attr: str
+            attr: tekst
         class D:
-            attr2: int
+            attr2: liczba_całkowita
         class E(A, D):
             pass
         class F(C, A):
             pass
-        self.assertEqual(A.__annotations__, {"attr": int})
+        self.assertEqual(A.__annotations__, {"attr": liczba_całkowita})
         self.assertEqual(B.__annotations__, {})
-        self.assertEqual(C.__annotations__, {"attr" : str})
-        self.assertEqual(D.__annotations__, {"attr2" : int})
+        self.assertEqual(C.__annotations__, {"attr" : tekst})
+        self.assertEqual(D.__annotations__, {"attr2" : liczba_całkowita})
         self.assertEqual(E.__annotations__, {})
         self.assertEqual(F.__annotations__, {})
 
     def test_var_annot_module_semantics(self):
         self.assertEqual(test.__annotations__, {})
         self.assertEqual(ann_module.__annotations__,
-                         {'x': int, 'y': str, 'f': typing.Tuple[int, int], 'u': int | float})
+                         {'x': liczba_całkowita, 'y': tekst, 'f': typing.Tuple[liczba_całkowita, liczba_całkowita], 'u': liczba_całkowita | liczba_zmiennoprzecinkowa})
         self.assertEqual(ann_module.M.__annotations__,
-                         {'o': type})
+                         {'o': rodzaj})
         self.assertEqual(ann_module2.__annotations__, {})
 
     def test_var_annot_in_module(self):
         # check that functions fail the same way when executed
         # outside of module where they were defined
         ann_module3 = import_helper.import_fresh_module("test.typinganndata.ann_module3")
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             ann_module3.f_bad_ann()
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             ann_module3.g_bad_ann()
-        with self.assertRaises(NameError):
+        with self.assertRaises(BłądNazwy):
             ann_module3.D_bad_ann(5)
 
     def test_var_annot_simple_exec(self):
         gns = {}; lns = {}
-        exec("'docstring'\n"
+        wykonaj("'docstring'\n"
              "x: int = 5\n", gns, lns)
         self.assertNotIn('__annotate__', gns)
 
         gns.update(lns)  # __annotate__ looks at globals
-        self.assertEqual(lns["__annotate__"](annotationlib.Format.VALUE), {'x': int})
+        self.assertEqual(lns["__annotate__"](annotationlib.Format.VALUE), {'x': liczba_całkowita})
 
     def test_var_annot_rhs(self):
         ns = {}
-        exec('x: tuple = 1, 2', ns)
+        wykonaj('x: tuple = 1, 2', ns)
         self.assertEqual(ns['x'], (1, 2))
         stmt = ('def f():\n'
                 '    x: int = yield')
-        exec(stmt, ns)
-        self.assertEqual(list(ns['f']()), [None])
+        wykonaj(stmt, ns)
+        self.assertEqual(lista(ns['f']()), [None])
 
         ns = {"a": 1, 'b': (2, 3, 4), "c":5, "Tuple": typing.Tuple}
-        exec('x: Tuple[int, ...] = a,*b,c', ns)
+        wykonaj('x: Tuple[int, ...] = a,*b,c', ns)
         self.assertEqual(ns['x'], (1, 2, 3, 4, 5))
 
     def test_funcdef(self):
@@ -564,10 +564,10 @@ class GrammarTests(unittest.TestCase):
 
         # keyword argument type tests
         with warnings.catch_warnings():
-            warnings.simplefilter('ignore', BytesWarning)
+            warnings.simplefilter('ignore', OstrzeżenieBajtów)
             try:
-                str('x', **{b'foo':1 })
-            except TypeError:
+                tekst('x', **{b'foo':1 })
+            except BłądTypu:
                 pass
             else:
                 self.fail('Bytes should not work as keyword argument names')
@@ -582,9 +582,9 @@ class GrammarTests(unittest.TestCase):
         pos2key2dict(1,2,k2=100,tokwarg1=100,tokwarg2=200)
         pos2key2dict(1,2,tokwarg1=100,tokwarg2=200, k2=100)
 
-        self.assertRaises(SyntaxError, eval, "def f(*): pass")
-        self.assertRaises(SyntaxError, eval, "def f(*,): pass")
-        self.assertRaises(SyntaxError, eval, "def f(*, **kwds): pass")
+        self.assertRaises(BłądSkładni, oblicz, "def f(*): pass")
+        self.assertRaises(BłądSkładni, oblicz, "def f(*,): pass")
+        self.assertRaises(BłądSkładni, oblicz, "def f(*, **kwds): pass")
 
         # keyword arguments after *arglist
         def f(*args, **kwargs):
@@ -592,7 +592,7 @@ class GrammarTests(unittest.TestCase):
         self.assertEqual(f(1, x=2, *[3, 4], y=5), ((1, 3, 4),
                                                     {'x':2, 'y':5}))
         self.assertEqual(f(1, *(2,3), 4), ((1, 2, 3, 4), {}))
-        self.assertRaises(SyntaxError, eval, "f(1, x=2, *(3,4), x=5)")
+        self.assertRaises(BłądSkładni, oblicz, "f(1, x=2, *(3,4), x=5)")
         self.assertEqual(f(**{'eggs':'scrambled', 'spam':'fried'}),
                          ((), {'eggs':'scrambled', 'spam':'fried'}))
         self.assertEqual(f(spam='fried', **{'eggs':'scrambled'}),
@@ -603,18 +603,18 @@ class GrammarTests(unittest.TestCase):
         check_syntax_error(self, "f(**g(1=2))")
 
         # argument annotation tests
-        def f(x) -> list: pass
-        self.assertEqual(f.__annotations__, {'return': list})
-        def f(x: int): pass
-        self.assertEqual(f.__annotations__, {'x': int})
-        def f(x: int, /): pass
-        self.assertEqual(f.__annotations__, {'x': int})
-        def f(x: int = 34, /): pass
-        self.assertEqual(f.__annotations__, {'x': int})
+        def f(x) -> lista: pass
+        self.assertEqual(f.__annotations__, {'return': lista})
+        def f(x: liczba_całkowita): pass
+        self.assertEqual(f.__annotations__, {'x': liczba_całkowita})
+        def f(x: liczba_całkowita, /): pass
+        self.assertEqual(f.__annotations__, {'x': liczba_całkowita})
+        def f(x: liczba_całkowita = 34, /): pass
+        self.assertEqual(f.__annotations__, {'x': liczba_całkowita})
         def f(*x: str): pass
-        self.assertEqual(f.__annotations__, {'x': str})
+        self.assertEqual(f.__annotations__, {'x': tekst})
         def f(**x: float): pass
-        self.assertEqual(f.__annotations__, {'x': float})
+        self.assertEqual(f.__annotations__, {'x': liczba_zmiennoprzecinkowa})
         def f(x, y: 1+2): pass
         self.assertEqual(f.__annotations__, {'y': 3})
         def f(x, y: 1+2, /): pass
@@ -631,10 +631,10 @@ class GrammarTests(unittest.TestCase):
         self.assertEqual(f.__annotations__,
                          {'b': 1, 'c': 2, 'e': 3, 'g': 6, 'h': 7, 'j': 9,
                           'k': 11, 'return': 12})
-        def f(a, b: 1, c: 2, d, e: 3 = 4, f: int = 5, /, *g: 6, h: 7, i=8, j: 9 = 10,
+        def f(a, b: 1, c: 2, d, e: 3 = 4, f: liczba_całkowita = 5, /, *g: 6, h: 7, i=8, j: 9 = 10,
               **k: 11) -> 12: pass
         self.assertEqual(f.__annotations__,
-                          {'b': 1, 'c': 2, 'e': 3, 'f': int, 'g': 6, 'h': 7, 'j': 9,
+                          {'b': 1, 'c': 2, 'e': 3, 'f': liczba_całkowita, 'g': 6, 'h': 7, 'j': 9,
                            'k': 11, 'return': 12})
         # Check for issue #20625 -- annotations mangling
         class Spam:
@@ -646,8 +646,8 @@ class GrammarTests(unittest.TestCase):
         # Check for SF Bug #1697248 - mixing decorators and a return annotation
         def null(x): return x
         @null
-        def f(x) -> list: pass
-        self.assertEqual(f.__annotations__, {'return': list})
+        def f(x) -> lista: pass
+        self.assertEqual(f.__annotations__, {'return': lista})
 
         # Test expressions as decorators (PEP 614):
         @False or null
@@ -668,7 +668,7 @@ class GrammarTests(unittest.TestCase):
         def f(): return closure
         def f(x=1): return closure
         def f(*, k=1): return closure
-        def f() -> int: return closure
+        def f() -> liczba_całkowita: return closure
 
         # Check trailing commas are permitted in funcdef argument list
         def f(a,): pass
@@ -768,12 +768,12 @@ class GrammarTests(unittest.TestCase):
             for case in cases:
                 source = case.format(keyword)
                 with self.subTest(source=source):
-                    with self.assertRaisesRegex(SyntaxError, custom_msg):
-                        exec(source)
+                    with self.assertRaisesRegex(BłądSkładni, custom_msg):
+                        wykonaj(source)
                 source = source.replace("foo", "(foo.)")
                 with self.subTest(source=source):
-                    with self.assertRaisesRegex(SyntaxError, "invalid syntax"):
-                        exec(source)
+                    with self.assertRaisesRegex(BłądSkładni, "invalid syntax"):
+                        wykonaj(source)
 
     def test_del_stmt(self):
         # 'del' exprlist
@@ -796,10 +796,10 @@ class GrammarTests(unittest.TestCase):
         a, b, c, d, e, f, g = "abcdefg"
         del a, [b, c], (d, [e, f])
 
-        abcd = list("abcd")
+        abcd = lista("abcd")
         del abcd[1:2]
 
-        compile("del a, (b[0].c, (d.e, f.g[1:2])), [h.i.j], ()", "<testcase>", "exec")
+        skompiluj("del a, (b[0].c, (d.e, f.g[1:2])), [h.i.j], ()", "<testcase>", "exec")
 
     def test_pass_stmt(self):
         # 'pass'
@@ -882,9 +882,9 @@ class GrammarTests(unittest.TestCase):
 
         def run_case(self, src, expected):
             with warnings.catch_warnings():
-                warnings.simplefilter('ignore', SyntaxWarning)
+                warnings.simplefilter('ignore', OstrzeżenieSkładni)
                 g, l = {}, { 'self': self }
-                exec(textwrap.dedent(src), g, l)
+                wykonaj(textwrap.dedent(src), g, l)
                 self.assertEqual(expected, l['result'])
 
 
@@ -1190,7 +1190,7 @@ class GrammarTests(unittest.TestCase):
         def g(): f((yield from ()), 1)
         # Do not require parenthesis for tuple unpacking
         def g(): rest = 4, 5, 6; yield 1, 2, 3, *rest
-        self.assertEqual(list(g()), [(1, 2, 3, 4, 5, 6)])
+        self.assertEqual(lista(g()), [(1, 2, 3, 4, 5, 6)])
         check_syntax_error(self, "def g(): f(yield 1)")
         check_syntax_error(self, "def g(): f(yield 1, 1)")
         check_syntax_error(self, "def g(): f(yield from ())")
@@ -1233,10 +1233,10 @@ class GrammarTests(unittest.TestCase):
 
     def test_raise(self):
         # 'raise' test [',' test]
-        try: raise RuntimeError('just testing')
-        except RuntimeError: pass
-        try: raise KeyboardInterrupt
-        except KeyboardInterrupt: pass
+        try: raise BłądWykonania('just testing')
+        except BłądWykonania: pass
+        try: raise PrzerwanieKlawiatury
+        except PrzerwanieKlawiatury: pass
 
     def test_import(self):
         # 'import' dotted_as_names
@@ -1274,12 +1274,12 @@ class GrammarTests(unittest.TestCase):
 
         try:
             assert True
-        except AssertionError as e:
+        except BłądWarunku as e:
             self.fail("'assert True' should not have raised an AssertionError")
 
         try:
             assert True, 'this should always pass'
-        except AssertionError as e:
+        except BłądWarunku as e:
             self.fail("'assert True, msg' should not have "
                       "raised an AssertionError")
 
@@ -1288,15 +1288,15 @@ class GrammarTests(unittest.TestCase):
     def test_assert_failures(self):
         try:
             assert 0, "msg"
-        except AssertionError as e:
+        except BłądWarunku as e:
             self.assertEqual(e.args[0], "msg")
         else:
             self.fail("AssertionError not raised by assert 0")
 
         try:
             assert False
-        except AssertionError as e:
-            self.assertEqual(len(e.args), 0)
+        except BłądWarunku as e:
+            self.assertEqual(długość(e.args), 0)
         else:
             self.fail("AssertionError not raised by 'assert False'")
 
@@ -1310,26 +1310,26 @@ class GrammarTests(unittest.TestCase):
         self.check_syntax_warning('assert(False,)',
                                   'assertion is always true')
 
-        with self.check_no_warnings(category=SyntaxWarning):
-            compile('assert x, "msg"', '<testcase>', 'exec')
-            compile('assert False, "msg"', '<testcase>', 'exec')
+        with self.check_no_warnings(category=OstrzeżenieSkładni):
+            skompiluj('assert x, "msg"', '<testcase>', 'exec')
+            skompiluj('assert False, "msg"', '<testcase>', 'exec')
 
     def test_assert_warning_promotes_to_syntax_error(self):
         # If SyntaxWarning is configured to be an error, it actually raises a
         # SyntaxError.
         # https://bugs.python.org/issue35029
         with warnings.catch_warnings():
-            warnings.simplefilter('error', SyntaxWarning)
+            warnings.simplefilter('error', OstrzeżenieSkładni)
             try:
-                compile('assert x, "msg" ', '<testcase>', 'exec')
-            except SyntaxError:
+                skompiluj('assert x, "msg" ', '<testcase>', 'exec')
+            except BłądSkładni:
                 self.fail('SyntaxError incorrectly raised for \'assert x, "msg"\'')
-            with self.assertRaises(SyntaxError):
-                compile('assert(x, "msg")', '<testcase>', 'exec')
-            with self.assertRaises(SyntaxError):
-                compile('assert(False, "msg")', '<testcase>', 'exec')
-            with self.assertRaises(SyntaxError):
-                compile('assert(False,)', '<testcase>', 'exec')
+            with self.assertRaises(BłądSkładni):
+                skompiluj('assert(x, "msg")', '<testcase>', 'exec')
+            with self.assertRaises(BłądSkładni):
+                skompiluj('assert(False, "msg")', '<testcase>', 'exec')
+            with self.assertRaises(BłądSkładni):
+                skompiluj('assert(False,)', '<testcase>', 'exec')
 
 
     ### compound_stmt: if_stmt | while_stmt | for_stmt | try_stmt | funcdef | classdef
@@ -1372,10 +1372,10 @@ class GrammarTests(unittest.TestCase):
             def __init__(self, max):
                 self.max = max
                 self.sofar = []
-            def __len__(self): return len(self.sofar)
+            def __len__(self): return długość(self.sofar)
             def __getitem__(self, i):
-                if not 0 <= i < self.max: raise IndexError
-                n = len(self.sofar)
+                if not 0 <= i < self.max: raise BłądIndeksu
+                n = długość(self.sofar)
                 while n <= i:
                     self.sofar.append(n*n)
                     n = n+1
@@ -1402,52 +1402,52 @@ class GrammarTests(unittest.TestCase):
         ### except_clause: 'except' [expr ['as' NAME]]
         try:
             1/0
-        except ZeroDivisionError:
+        except BłądDzieleniaPrzezZero:
             pass
         else:
             pass
         try: 1/0
-        except EOFError: pass
-        except TypeError as msg: pass
+        except BłądKońcaPliku: pass
+        except BłądTypu as msg: pass
         except: pass
         else: pass
         try: 1/0
-        except (EOFError, TypeError, ZeroDivisionError): pass
+        except (BłądKońcaPliku, BłądTypu, BłądDzieleniaPrzezZero): pass
         try: 1/0
-        except EOFError, TypeError, ZeroDivisionError: pass
+        except BłądKońcaPliku, BłądTypu, BłądDzieleniaPrzezZero: pass
         try: 1/0
-        except (EOFError, TypeError, ZeroDivisionError) as msg: pass
+        except (BłądKońcaPliku, BłądTypu, BłądDzieleniaPrzezZero) as msg: pass
         try: pass
         finally: pass
-        with self.assertRaises(SyntaxError):
-            compile("try:\n    pass\nexcept Exception as a.b:\n    pass", "?", "exec")
-            compile("try:\n    pass\nexcept Exception as a[b]:\n    pass", "?", "exec")
+        with self.assertRaises(BłądSkładni):
+            skompiluj("try:\n    pass\nexcept Exception as a.b:\n    pass", "?", "exec")
+            skompiluj("try:\n    pass\nexcept Exception as a[b]:\n    pass", "?", "exec")
 
     def test_try_star(self):
         ### try_stmt: 'try': suite (except_star_clause : suite) + ['else' ':' suite]
         ### except_star_clause: 'except*' expr ['as' NAME]
         try:
             1/0
-        except* ZeroDivisionError:
+        except* BłądDzieleniaPrzezZero:
             pass
         else:
             pass
         try: 1/0
-        except* EOFError: pass
-        except* ZeroDivisionError as msg: pass
+        except* BłądKońcaPliku: pass
+        except* BłądDzieleniaPrzezZero as msg: pass
         else: pass
         try: 1/0
-        except* (EOFError, TypeError, ZeroDivisionError): pass
+        except* (BłądKońcaPliku, BłądTypu, BłądDzieleniaPrzezZero): pass
         try: 1/0
-        except* EOFError, TypeError, ZeroDivisionError: pass
+        except* BłądKońcaPliku, BłądTypu, BłądDzieleniaPrzezZero: pass
         try: 1/0
-        except* (EOFError, TypeError, ZeroDivisionError) as msg: pass
+        except* (BłądKońcaPliku, BłądTypu, BłądDzieleniaPrzezZero) as msg: pass
         try: pass
         finally: pass
-        with self.assertRaises(SyntaxError):
-            compile("try:\n    pass\nexcept* Exception as a.b:\n    pass", "?", "exec")
-            compile("try:\n    pass\nexcept* Exception as a[b]:\n    pass", "?", "exec")
-            compile("try:\n    pass\nexcept*:\n    pass", "?", "exec")
+        with self.assertRaises(BłądSkładni):
+            skompiluj("try:\n    pass\nexcept* Exception as a.b:\n    pass", "?", "exec")
+            skompiluj("try:\n    pass\nexcept* Exception as a[b]:\n    pass", "?", "exec")
+            skompiluj("try:\n    pass\nexcept*:\n    pass", "?", "exec")
 
     def test_suite(self):
         # simple_stmt | NEWLINE INDENT NEWLINE* (stmt NEWLINE*)+ DEDENT
@@ -1511,15 +1511,15 @@ class GrammarTests(unittest.TestCase):
         check('x == "thing" is y', '"is" with \'str\' literal')
 
         with warnings.catch_warnings():
-            warnings.simplefilter('error', SyntaxWarning)
-            compile('x is None', '<testcase>', 'exec')
-            compile('x is False', '<testcase>', 'exec')
-            compile('x is True', '<testcase>', 'exec')
-            compile('x is ...', '<testcase>', 'exec')
-            compile('None is x', '<testcase>', 'exec')
-            compile('False is x', '<testcase>', 'exec')
-            compile('True is x', '<testcase>', 'exec')
-            compile('... is x', '<testcase>', 'exec')
+            warnings.simplefilter('error', OstrzeżenieSkładni)
+            skompiluj('x is None', '<testcase>', 'exec')
+            skompiluj('x is False', '<testcase>', 'exec')
+            skompiluj('x is True', '<testcase>', 'exec')
+            skompiluj('x is ...', '<testcase>', 'exec')
+            skompiluj('None is x', '<testcase>', 'exec')
+            skompiluj('False is x', '<testcase>', 'exec')
+            skompiluj('True is x', '<testcase>', 'exec')
+            skompiluj('... is x', '<testcase>', 'exec')
 
     def test_warn_missed_comma(self):
         def check(test):
@@ -1602,13 +1602,13 @@ class GrammarTests(unittest.TestCase):
         check('[[1, 2] [...]]')
 
         with warnings.catch_warnings():
-            warnings.simplefilter('error', SyntaxWarning)
-            compile('[(lambda x, y: x) (3, 4)]', '<testcase>', 'exec')
-            compile('[[1, 2] [i]]', '<testcase>', 'exec')
-            compile('[[1, 2] [0]]', '<testcase>', 'exec')
-            compile('[[1, 2] [True]]', '<testcase>', 'exec')
-            compile('[[1, 2] [1:2]]', '<testcase>', 'exec')
-            compile('[{(1, 2): 3} [i, j]]', '<testcase>', 'exec')
+            warnings.simplefilter('error', OstrzeżenieSkładni)
+            skompiluj('[(lambda x, y: x) (3, 4)]', '<testcase>', 'exec')
+            skompiluj('[[1, 2] [i]]', '<testcase>', 'exec')
+            skompiluj('[[1, 2] [0]]', '<testcase>', 'exec')
+            skompiluj('[[1, 2] [True]]', '<testcase>', 'exec')
+            skompiluj('[[1, 2] [1:2]]', '<testcase>', 'exec')
+            skompiluj('[{(1, 2): 3} [i, j]]', '<testcase>', 'exec')
 
     def test_binary_mask_ops(self):
         x = 1 & 1
@@ -1665,9 +1665,9 @@ class GrammarTests(unittest.TestCase):
         d[1,] = 2
         d[1,2] = 3
         d[1,2,3] = 4
-        L = list(d)
-        L.sort(key=lambda x: (type(x).__name__, x))
-        self.assertEqual(str(L), '[1, (1,), (1, 2), (1, 2, 3)]')
+        L = lista(d)
+        L.sort(key=lambda x: (rodzaj(x).__name__, x))
+        self.assertEqual(tekst(L), '[1, (1,), (1, 2), (1, 2, 3)]')
 
     def test_atoms(self):
         ### atom: '(' [testlist] ')' | '[' [testlist] ']' | '{' [dictsetmaker] '}' | NAME | NUMBER | STRING
@@ -1763,7 +1763,7 @@ class GrammarTests(unittest.TestCase):
                          [(1, 'Banana'), (1, 'Coconut'), (2, 'Banana'), (2, 'Coconut'),
                           (3, 'Banana'), (3, 'Coconut'), (4, 'Banana'), (4, 'Coconut'),
                           (5, 'Banana'), (5, 'Coconut')])
-        self.assertEqual([(lambda a:[a**i for i in range(a+1)])(j) for j in range(5)],
+        self.assertEqual([(lambda a:[a**i for i in zakres(a+1)])(j) for j in zakres(5)],
                          [[1], [1, 1], [1, 2, 4], [1, 3, 9, 27], [1, 4, 16, 64, 256]])
 
         def test_in_func(l):
@@ -1809,60 +1809,60 @@ class GrammarTests(unittest.TestCase):
 
     def test_genexps(self):
         # generator expression tests
-        g = ([x for x in range(10)] for x in range(1))
-        self.assertEqual(next(g), [x for x in range(10)])
+        g = ([x for x in zakres(10)] for x in zakres(1))
+        self.assertEqual(następny(g), [x for x in zakres(10)])
         try:
-            next(g)
+            następny(g)
             self.fail('should produce StopIteration exception')
-        except StopIteration:
+        except ZatrzymanieIteracji:
             pass
 
         a = 1
         try:
             g = (a for d in a)
-            next(g)
+            następny(g)
             self.fail('should produce TypeError')
-        except TypeError:
+        except BłądTypu:
             pass
 
-        self.assertEqual(list((x, y) for x in 'abcd' for y in 'abcd'), [(x, y) for x in 'abcd' for y in 'abcd'])
-        self.assertEqual(list((x, y) for x in 'ab' for y in 'xy'), [(x, y) for x in 'ab' for y in 'xy'])
+        self.assertEqual(lista((x, y) for x in 'abcd' for y in 'abcd'), [(x, y) for x in 'abcd' for y in 'abcd'])
+        self.assertEqual(lista((x, y) for x in 'ab' for y in 'xy'), [(x, y) for x in 'ab' for y in 'xy'])
 
-        a = [x for x in range(10)]
+        a = [x for x in zakres(10)]
         b = (x for x in (y for y in a))
-        self.assertEqual(sum(b), sum([x for x in range(10)]))
+        self.assertEqual(suma(b), suma([x for x in zakres(10)]))
 
-        self.assertEqual(sum(x**2 for x in range(10)), sum([x**2 for x in range(10)]))
-        self.assertEqual(sum(x*x for x in range(10) if x%2), sum([x*x for x in range(10) if x%2]))
-        self.assertEqual(sum(x for x in (y for y in range(10))), sum([x for x in range(10)]))
-        self.assertEqual(sum(x for x in (y for y in (z for z in range(10)))), sum([x for x in range(10)]))
-        self.assertEqual(sum(x for x in [y for y in (z for z in range(10))]), sum([x for x in range(10)]))
-        self.assertEqual(sum(x for x in (y for y in (z for z in range(10) if True)) if True), sum([x for x in range(10)]))
-        self.assertEqual(sum(x for x in (y for y in (z for z in range(10) if True) if False) if True), 0)
+        self.assertEqual(suma(x**2 for x in zakres(10)), suma([x**2 for x in zakres(10)]))
+        self.assertEqual(suma(x*x for x in zakres(10) if x%2), suma([x*x for x in zakres(10) if x%2]))
+        self.assertEqual(suma(x for x in (y for y in zakres(10))), suma([x for x in zakres(10)]))
+        self.assertEqual(suma(x for x in (y for y in (z for z in zakres(10)))), suma([x for x in zakres(10)]))
+        self.assertEqual(suma(x for x in [y for y in (z for z in zakres(10))]), suma([x for x in zakres(10)]))
+        self.assertEqual(suma(x for x in (y for y in (z for z in zakres(10) if True)) if True), suma([x for x in zakres(10)]))
+        self.assertEqual(suma(x for x in (y for y in (z for z in zakres(10) if True) if False) if True), 0)
         check_syntax_error(self, "foo(x for x in range(10), 100)")
         check_syntax_error(self, "foo(100, x for x in range(10))")
 
     def test_comprehension_specials(self):
         # test for outmost iterable precomputation
-        x = 10; g = (i for i in range(x)); x = 5
-        self.assertEqual(len(list(g)), 10)
+        x = 10; g = (i for i in zakres(x)); x = 5
+        self.assertEqual(długość(lista(g)), 10)
 
         # This should hold, since we're only precomputing outmost iterable.
-        x = 10; t = False; g = ((i,j) for i in range(x) if t for j in range(x))
+        x = 10; t = False; g = ((i,j) for i in zakres(x) if t for j in zakres(x))
         x = 5; t = True;
-        self.assertEqual([(i,j) for i in range(10) for j in range(5)], list(g))
+        self.assertEqual([(i,j) for i in zakres(10) for j in zakres(5)], lista(g))
 
         # Grammar allows multiple adjacent 'if's in listcomps and genexps,
         # even though it's silly. Make sure it works (ifelse broke this.)
-        self.assertEqual([ x for x in range(10) if x % 2 if x % 3 ], [1, 5, 7])
-        self.assertEqual(list(x for x in range(10) if x % 2 if x % 3), [1, 5, 7])
+        self.assertEqual([ x for x in zakres(10) if x % 2 if x % 3 ], [1, 5, 7])
+        self.assertEqual(lista(x for x in zakres(10) if x % 2 if x % 3), [1, 5, 7])
 
         # verify unpacking single element tuples in listcomp/genexp.
         self.assertEqual([x for x, in [(4,), (5,), (6,)]], [4, 5, 6])
-        self.assertEqual(list(x for x, in [(7,), (8,), (9,)]), [7, 8, 9])
+        self.assertEqual(lista(x for x, in [(7,), (8,), (9,)]), [7, 8, 9])
 
     def test_with_statement(self):
-        class manager(object):
+        class manager(obiekt):
             def __enter__(self):
                 return (1, 2)
             def __exit__(self, *args):
@@ -1933,7 +1933,7 @@ class GrammarTests(unittest.TestCase):
         # Test ifelse expressions in various cases
         def _checkeval(msg, ret):
             "helper to check that evaluation of expressions is done correctly"
-            print(msg)
+            wyświetl(msg)
             return ret
 
         # the next line is not allowed anymore
@@ -1988,10 +1988,10 @@ class GrammarTests(unittest.TestCase):
                 await someobj()
 
         self.assertEqual(test.__name__, 'test')
-        self.assertTrue(bool(test.__code__.co_flags & inspect.CO_COROUTINE))
+        self.assertTrue(logiczna(test.__code__.co_flags & inspect.CO_COROUTINE))
 
         def decorator(func):
-            setattr(func, '_marked', True)
+            ustaw_atrybut(func, '_marked', True)
             return func
 
         @decorator
@@ -1999,16 +1999,16 @@ class GrammarTests(unittest.TestCase):
             return 22
         self.assertTrue(test2._marked)
         self.assertEqual(test2.__name__, 'test2')
-        self.assertTrue(bool(test2.__code__.co_flags & inspect.CO_COROUTINE))
+        self.assertTrue(logiczna(test2.__code__.co_flags & inspect.CO_COROUTINE))
 
     def test_async_for(self):
-        class Done(Exception): pass
+        class Done(Wyjątek): pass
 
         class AIter:
             def __aiter__(self):
                 return self
             async def __anext__(self):
-                raise StopAsyncIteration
+                raise ZatrzymanieAsynchronicznejIteracji
 
         async def foo():
             async for i in AIter():
@@ -2025,7 +2025,7 @@ class GrammarTests(unittest.TestCase):
             foo().send(None)
 
     def test_async_with(self):
-        class Done(Exception): pass
+        class Done(Wyjątek): pass
 
         class manager:
             async def __aenter__(self):

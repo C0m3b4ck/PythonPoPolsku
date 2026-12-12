@@ -52,7 +52,7 @@ class MemorySeekTestMixin:
 
         bytesIo.seek(3)
         self.assertEqual(buf[3:], bytesIo.read())
-        self.assertRaises(TypeError, bytesIo.seek, 0.0)
+        self.assertRaises(BłądTypu, bytesIo.seek, 0.0)
 
         self.assertEqual(sys.maxsize, bytesIo.seek(sys.maxsize))
         self.assertEqual(self.EOF, bytesIo.read(4))
@@ -99,9 +99,9 @@ class MemoryTestMixin:
         memio = self.ioclass()
         self.write_ops(memio, self.buftype)
         self.assertEqual(memio.getvalue(), buf)
-        self.assertRaises(TypeError, memio.write, None)
+        self.assertRaises(BłądTypu, memio.write, None)
         memio.close()
-        self.assertRaises(ValueError, memio.write, self.buftype(""))
+        self.assertRaises(BłądWartości, memio.write, self.buftype(""))
 
     def test_writelines(self):
         buf = self.buftype("1234567890")
@@ -112,26 +112,26 @@ class MemoryTestMixin:
         memio.writelines([])
         self.assertEqual(memio.getvalue(), buf * 100)
         memio = self.ioclass()
-        self.assertRaises(TypeError, memio.writelines, [buf] + [1])
+        self.assertRaises(BłądTypu, memio.writelines, [buf] + [1])
         self.assertEqual(memio.getvalue(), buf)
-        self.assertRaises(TypeError, memio.writelines, None)
+        self.assertRaises(BłądTypu, memio.writelines, None)
         memio.close()
-        self.assertRaises(ValueError, memio.writelines, [])
+        self.assertRaises(BłądWartości, memio.writelines, [])
 
     def test_writelines_error(self):
         memio = self.ioclass()
         def error_gen():
             yield self.buftype('spam')
-            raise KeyboardInterrupt
+            raise PrzerwanieKlawiatury
 
-        self.assertRaises(KeyboardInterrupt, memio.writelines, error_gen())
+        self.assertRaises(PrzerwanieKlawiatury, memio.writelines, error_gen())
 
     def test_truncate(self):
         buf = self.buftype("1234567890")
         memio = self.ioclass(buf)
 
-        self.assertRaises(ValueError, memio.truncate, -1)
-        self.assertRaises(ValueError, memio.truncate, IntLike(-1))
+        self.assertRaises(BłądWartości, memio.truncate, -1)
+        self.assertRaises(BłądWartości, memio.truncate, IntLike(-1))
         memio.seek(6)
         self.assertEqual(memio.truncate(IntLike(8)), 8)
         self.assertEqual(memio.getvalue(), buf[:8])
@@ -146,10 +146,10 @@ class MemoryTestMixin:
         pos = memio.tell()
         self.assertEqual(memio.truncate(None), pos)
         self.assertEqual(memio.tell(), pos)
-        self.assertRaises(TypeError, memio.truncate, '0')
+        self.assertRaises(BłądTypu, memio.truncate, '0')
         memio.close()
-        self.assertRaises(ValueError, memio.truncate, 0)
-        self.assertRaises(ValueError, memio.truncate, IntLike(0))
+        self.assertRaises(BłądWartości, memio.truncate, 0)
+        self.assertRaises(BłądWartości, memio.truncate, IntLike(0))
 
     def test_init(self):
         buf = self.buftype("1234567890")
@@ -161,7 +161,7 @@ class MemoryTestMixin:
         self.assertEqual(memio.getvalue(), buf * 2)
         memio.__init__(buf)
         self.assertEqual(memio.getvalue(), buf)
-        self.assertRaises(TypeError, memio.__init__, [])
+        self.assertRaises(BłądTypu, memio.__init__, [])
 
     def test_read(self):
         buf = self.buftype("1234567890")
@@ -186,20 +186,20 @@ class MemoryTestMixin:
         memio.seek(0)
         self.assertEqual(memio.read(IntLike(-1)), buf)
         memio.seek(0)
-        self.assertEqual(type(memio.read()), type(buf))
+        self.assertEqual(rodzaj(memio.read()), rodzaj(buf))
         memio.seek(100)
-        self.assertEqual(type(memio.read()), type(buf))
+        self.assertEqual(rodzaj(memio.read()), rodzaj(buf))
         memio.seek(0)
         self.assertEqual(memio.read(None), buf)
-        self.assertRaises(TypeError, memio.read, '')
-        memio.seek(len(buf) + 1)
+        self.assertRaises(BłądTypu, memio.read, '')
+        memio.seek(długość(buf) + 1)
         self.assertEqual(memio.read(1), self.EOF)
-        memio.seek(len(buf) + 1)
+        memio.seek(długość(buf) + 1)
         self.assertEqual(memio.read(IntLike(1)), self.EOF)
-        memio.seek(len(buf) + 1)
+        memio.seek(długość(buf) + 1)
         self.assertEqual(memio.read(), self.EOF)
         memio.close()
-        self.assertRaises(ValueError, memio.read)
+        self.assertRaises(BłądWartości, memio.read)
 
     def test_readline(self):
         buf = self.buftype("1234567890\n")
@@ -226,7 +226,7 @@ class MemoryTestMixin:
         self.assertEqual(memio.readline(0), self.EOF)
         self.assertEqual(memio.readline(IntLike(0)), self.EOF)
         # Issue #24989: Buffer overread
-        memio.seek(len(buf) * 2 + 1)
+        memio.seek(długość(buf) * 2 + 1)
         self.assertEqual(memio.readline(), self.EOF)
 
         buf = self.buftype("1234567890\n")
@@ -236,11 +236,11 @@ class MemoryTestMixin:
         self.assertEqual(memio.readline(), buf[:-1])
         self.assertEqual(memio.readline(), self.EOF)
         memio.seek(0)
-        self.assertEqual(type(memio.readline()), type(buf))
+        self.assertEqual(rodzaj(memio.readline()), rodzaj(buf))
         self.assertEqual(memio.readline(), buf)
-        self.assertRaises(TypeError, memio.readline, '')
+        self.assertRaises(BłądTypu, memio.readline, '')
         memio.close()
-        self.assertRaises(ValueError,  memio.readline)
+        self.assertRaises(BłądWartości,  memio.readline)
 
     def test_readlines(self):
         buf = self.buftype("1234567890\n")
@@ -256,21 +256,21 @@ class MemoryTestMixin:
         memio.seek(0)
         self.assertEqual(memio.readlines(0), [buf] * 10)
         memio.seek(0)
-        self.assertEqual(type(memio.readlines()[0]), type(buf))
+        self.assertEqual(rodzaj(memio.readlines()[0]), rodzaj(buf))
         memio.seek(0)
         self.assertEqual(memio.readlines(None), [buf] * 10)
-        self.assertRaises(TypeError, memio.readlines, '')
+        self.assertRaises(BłądTypu, memio.readlines, '')
         # Issue #24989: Buffer overread
-        memio.seek(len(buf) * 10 + 1)
+        memio.seek(długość(buf) * 10 + 1)
         self.assertEqual(memio.readlines(), [])
         memio.close()
-        self.assertRaises(ValueError, memio.readlines)
+        self.assertRaises(BłądWartości, memio.readlines)
 
     def test_iterator(self):
         buf = self.buftype("1234567890\n")
         memio = self.ioclass(buf * 10)
 
-        self.assertEqual(iter(memio), memio)
+        self.assertEqual(iterator(memio), memio)
         self.assertHasAttr(memio, '__iter__')
         self.assertHasAttr(memio, '__next__')
         i = 0
@@ -285,11 +285,11 @@ class MemoryTestMixin:
             i += 1
         self.assertEqual(i, 10)
         # Issue #24989: Buffer overread
-        memio.seek(len(buf) * 10 + 1)
-        self.assertEqual(list(memio), [])
+        memio.seek(długość(buf) * 10 + 1)
+        self.assertEqual(lista(memio), [])
         memio = self.ioclass(buf * 2)
         memio.close()
-        self.assertRaises(ValueError, memio.__next__)
+        self.assertRaises(BłądWartości, memio.__next__)
 
     def test_getvalue(self):
         buf = self.buftype("1234567890")
@@ -298,41 +298,41 @@ class MemoryTestMixin:
         self.assertEqual(memio.getvalue(), buf)
         memio.read()
         self.assertEqual(memio.getvalue(), buf)
-        self.assertEqual(type(memio.getvalue()), type(buf))
+        self.assertEqual(rodzaj(memio.getvalue()), rodzaj(buf))
         memio = self.ioclass(buf * 1000)
         self.assertEqual(memio.getvalue()[-3:], self.buftype("890"))
         memio = self.ioclass(buf)
         memio.close()
-        self.assertRaises(ValueError, memio.getvalue)
+        self.assertRaises(BłądWartości, memio.getvalue)
 
     def test_seek(self):
         buf = self.buftype("1234567890")
         memio = self.ioclass(buf)
 
         memio.read(5)
-        self.assertRaises(ValueError, memio.seek, -1)
-        self.assertRaises(ValueError, memio.seek, 1, -1)
-        self.assertRaises(ValueError, memio.seek, 1, 3)
+        self.assertRaises(BłądWartości, memio.seek, -1)
+        self.assertRaises(BłądWartości, memio.seek, 1, -1)
+        self.assertRaises(BłądWartości, memio.seek, 1, 3)
         self.assertEqual(memio.seek(0), 0)
         self.assertEqual(memio.seek(0, 0), 0)
         self.assertEqual(memio.read(), buf)
         self.assertEqual(memio.seek(3), 3)
         self.assertEqual(memio.seek(0, 1), 3)
         self.assertEqual(memio.read(), buf[3:])
-        self.assertEqual(memio.seek(len(buf)), len(buf))
+        self.assertEqual(memio.seek(długość(buf)), długość(buf))
         self.assertEqual(memio.read(), self.EOF)
-        memio.seek(len(buf) + 1)
+        memio.seek(długość(buf) + 1)
         self.assertEqual(memio.read(), self.EOF)
-        self.assertEqual(memio.seek(0, 2), len(buf))
+        self.assertEqual(memio.seek(0, 2), długość(buf))
         self.assertEqual(memio.read(), self.EOF)
         memio.close()
-        self.assertRaises(ValueError, memio.seek, 0)
+        self.assertRaises(BłądWartości, memio.seek, 0)
 
     def test_overseek(self):
         buf = self.buftype("1234567890")
         memio = self.ioclass(buf)
 
-        self.assertEqual(memio.seek(len(buf) + 1), 11)
+        self.assertEqual(memio.seek(długość(buf) + 1), 11)
         self.assertEqual(memio.read(), self.EOF)
         self.assertEqual(memio.tell(), 11)
         self.assertEqual(memio.getvalue(), buf)
@@ -351,7 +351,7 @@ class MemoryTestMixin:
         memio.seek(10000)
         self.assertEqual(memio.tell(), 10000)
         memio.close()
-        self.assertRaises(ValueError, memio.tell)
+        self.assertRaises(BłądWartości, memio.tell)
 
     def test_flush(self):
         buf = self.buftype("1234567890")
@@ -368,10 +368,10 @@ class MemoryTestMixin:
         self.assertEqual(memio.isatty(), False)
         self.assertEqual(memio.closed, False)
         memio.close()
-        self.assertRaises(ValueError, memio.writable)
-        self.assertRaises(ValueError, memio.readable)
-        self.assertRaises(ValueError, memio.seekable)
-        self.assertRaises(ValueError, memio.isatty)
+        self.assertRaises(BłądWartości, memio.writable)
+        self.assertRaises(BłądWartości, memio.readable)
+        self.assertRaises(BłądWartości, memio.seekable)
+        self.assertRaises(BłądWartości, memio.isatty)
         self.assertEqual(memio.closed, True)
 
     def test_subclassing(self):
@@ -393,7 +393,7 @@ class MemoryTestMixin:
     def test_instance_dict_leak(self):
         # Test case for issue #6242.
         # This will be caught by regrtest.py -R if this leak.
-        for _ in range(100):
+        for _ in zakres(100):
             memio = self.ioclass()
             memio.foo = 1
 
@@ -423,7 +423,7 @@ class MemoryTestMixin:
 
         # We only support pickle protocol 2 and onward since we use extended
         # __reduce__ API of PEP 307 to provide pickling support.
-        for proto in range(2, pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(2, pickle.HIGHEST_PROTOCOL + 1):
             for obj in (memio, submemio):
                 obj2 = pickle.loads(pickle.dumps(obj, protocol=proto))
                 self.assertEqual(obj.getvalue(), obj2.getvalue())
@@ -431,7 +431,7 @@ class MemoryTestMixin:
                 self.assertEqual(obj.foo, obj2.foo)
                 self.assertEqual(obj.tell(), obj2.tell())
                 obj2.close()
-                self.assertRaises(ValueError, pickle.dumps, obj2, proto)
+                self.assertRaises(BłądWartości, pickle.dumps, obj2, proto)
         del __main__.PickleTestMemIO
 
 
@@ -440,7 +440,7 @@ class PyBytesIOTest(MemoryTestMixin, MemorySeekTestMixin, unittest.TestCase):
 
     UnsupportedOperation = pyio.UnsupportedOperation
 
-    @staticmethod
+    @metoda_statyczna
     def buftype(s):
         return s.encode("ascii")
     ioclass = pyio.BytesIO
@@ -449,19 +449,19 @@ class PyBytesIOTest(MemoryTestMixin, MemorySeekTestMixin, unittest.TestCase):
     def test_getbuffer(self):
         memio = self.ioclass(b"1234567890")
         buf = memio.getbuffer()
-        self.assertEqual(bytes(buf), b"1234567890")
+        self.assertEqual(bajty(buf), b"1234567890")
         memio.seek(5)
         buf = memio.getbuffer()
-        self.assertEqual(bytes(buf), b"1234567890")
+        self.assertEqual(bajty(buf), b"1234567890")
         # Trying to change the size of the BytesIO while a buffer is exported
         # raises a BufferError.
-        self.assertRaises(BufferError, memio.write, b'x' * 100)
-        self.assertRaises(BufferError, memio.truncate)
-        self.assertRaises(BufferError, memio.close)
+        self.assertRaises(BłądBufora, memio.write, b'x' * 100)
+        self.assertRaises(BłądBufora, memio.truncate)
+        self.assertRaises(BłądBufora, memio.close)
         self.assertFalse(memio.closed)
         # Mutating the buffer updates the BytesIO
         buf[3:6] = b"abc"
-        self.assertEqual(bytes(buf), b"123abc7890")
+        self.assertEqual(bajty(buf), b"123abc7890")
         self.assertEqual(memio.getvalue(), b"123abc7890")
         # After the buffer gets released, we can resize and close the BytesIO
         # again
@@ -469,19 +469,19 @@ class PyBytesIOTest(MemoryTestMixin, MemorySeekTestMixin, unittest.TestCase):
         support.gc_collect()
         memio.truncate()
         memio.close()
-        self.assertRaises(ValueError, memio.getbuffer)
+        self.assertRaises(BłądWartości, memio.getbuffer)
 
     def test_getbuffer_empty(self):
         memio = self.ioclass()
         buf = memio.getbuffer()
-        self.assertEqual(bytes(buf), b"")
+        self.assertEqual(bajty(buf), b"")
         # Trying to change the size of the BytesIO while a buffer is exported
         # raises a BufferError.
-        self.assertRaises(BufferError, memio.write, b'x')
+        self.assertRaises(BłądBufora, memio.write, b'x')
         buf2 = memio.getbuffer()
-        self.assertRaises(BufferError, memio.write, b'x')
+        self.assertRaises(BłądBufora, memio.write, b'x')
         buf.release()
-        self.assertRaises(BufferError, memio.write, b'x')
+        self.assertRaises(BłądBufora, memio.write, b'x')
         buf2.release()
         memio.write(b'x')
 
@@ -513,31 +513,31 @@ class PyBytesIOTest(MemoryTestMixin, MemorySeekTestMixin, unittest.TestCase):
         buf = self.buftype("1234567890")
         memio = self.ioclass(buf)
 
-        b = bytearray(b"hello")
+        b = tablica_bajtów(b"hello")
         self.assertEqual(memio.readinto(b), 5)
         self.assertEqual(b, b"12345")
         self.assertEqual(memio.readinto(b), 5)
         self.assertEqual(b, b"67890")
         self.assertEqual(memio.readinto(b), 0)
         self.assertEqual(b, b"67890")
-        b = bytearray(b"hello world")
+        b = tablica_bajtów(b"hello world")
         memio.seek(0)
         self.assertEqual(memio.readinto(b), 10)
         self.assertEqual(b, b"1234567890d")
-        b = bytearray(b"")
+        b = tablica_bajtów(b"")
         memio.seek(0)
         self.assertEqual(memio.readinto(b), 0)
         self.assertEqual(b, b"")
-        self.assertRaises(TypeError, memio.readinto, '')
+        self.assertRaises(BłądTypu, memio.readinto, '')
         import array
         a = array.array('b', b"hello world")
         memio = self.ioclass(buf)
         memio.readinto(a)
         self.assertEqual(a.tobytes(), b"1234567890d")
         memio.close()
-        self.assertRaises(ValueError, memio.readinto, b)
+        self.assertRaises(BłądWartości, memio.readinto, b)
         memio = self.ioclass(b"123")
-        b = bytearray()
+        b = tablica_bajtów()
         memio.seek(42)
         memio.readinto(b)
         self.assertEqual(b, b"")
@@ -563,20 +563,20 @@ class PyBytesIOTest(MemoryTestMixin, MemorySeekTestMixin, unittest.TestCase):
         # Seek allows PY_SSIZE_T_MAX, read should handle that.
         # Past end of buffer read should always return 0 (EOF).
         self.assertEqual(sys.maxsize, memio.seek(sys.maxsize))
-        buf = bytearray(2)
+        buf = tablica_bajtów(2)
         self.assertEqual(0, memio.readinto(buf))
 
     def test_unicode(self):
         memio = self.ioclass()
 
-        self.assertRaises(TypeError, self.ioclass, "1234567890")
-        self.assertRaises(TypeError, memio.write, "1234567890")
-        self.assertRaises(TypeError, memio.writelines, ["1234567890"])
+        self.assertRaises(BłądTypu, self.ioclass, "1234567890")
+        self.assertRaises(BłądTypu, memio.write, "1234567890")
+        self.assertRaises(BłądTypu, memio.writelines, ["1234567890"])
 
     def test_bytes_array(self):
         buf = b"1234567890"
         import array
-        a = array.array('b', list(buf))
+        a = array.array('b', lista(buf))
         memio = self.ioclass(a)
         self.assertEqual(memio.getvalue(), buf)
         self.assertEqual(memio.write(a), 10)
@@ -585,16 +585,16 @@ class PyBytesIOTest(MemoryTestMixin, MemorySeekTestMixin, unittest.TestCase):
     def test_issue5449(self):
         buf = self.buftype("1234567890")
         self.ioclass(initial_bytes=buf)
-        self.assertRaises(TypeError, self.ioclass, buf, foo=None)
+        self.assertRaises(BłądTypu, self.ioclass, buf, foo=None)
 
     def test_write_concurrent_close(self):
         class B:
             def __buffer__(self, flags):
                 memio.close()
-                return memoryview(b"A")
+                return widok_pamięci(b"A")
 
         memio = self.ioclass()
-        self.assertRaises(ValueError, memio.write, B())
+        self.assertRaises(BłądWartości, memio.write, B())
 
     # Prevent crashes when memio.write() or memio.writelines()
     # concurrently mutates (e.g., closes or exports) 'memio'.
@@ -604,30 +604,30 @@ class PyBytesIOTest(MemoryTestMixin, MemorySeekTestMixin, unittest.TestCase):
         class B:
             def __buffer__(self, flags):
                 memio.close()
-                return memoryview(b"A")
+                return widok_pamięci(b"A")
 
         memio = self.ioclass()
-        self.assertRaises(ValueError, memio.writelines, [B()])
+        self.assertRaises(BłądWartości, memio.writelines, [B()])
 
     def test_write_concurrent_export(self):
         class B:
             buf = None
             def __buffer__(self, flags):
                 self.buf = memio.getbuffer()
-                return memoryview(b"A")
+                return widok_pamięci(b"A")
 
         memio = self.ioclass()
-        self.assertRaises(BufferError, memio.write, B())
+        self.assertRaises(BłądBufora, memio.write, B())
 
     def test_writelines_concurrent_export(self):
         class B:
             buf = None
             def __buffer__(self, flags):
                 self.buf = memio.getbuffer()
-                return memoryview(b"A")
+                return widok_pamięci(b"A")
 
         memio = self.ioclass()
-        self.assertRaises(BufferError, memio.writelines, [B()])
+        self.assertRaises(BłądBufora, memio.writelines, [B()])
 
     def test_write_mutating_buffer(self):
         # Test that buffer is exported only once during write().
@@ -637,9 +637,9 @@ class PyBytesIOTest(MemoryTestMixin, MemorySeekTestMixin, unittest.TestCase):
             def __buffer__(self, flags):
                 self.count += 1
                 if self.count == 1:
-                    return memoryview(b"AAA")
+                    return widok_pamięci(b"AAA")
                 else:
-                    return memoryview(b"BBBBBBBBB")
+                    return widok_pamięci(b"BBBBBBBBB")
 
         memio = self.ioclass(b'0123456789')
         memio.seek(2)
@@ -658,7 +658,7 @@ class PyBytesIOTest(MemoryTestMixin, MemorySeekTestMixin, unittest.TestCase):
         stream = self.ioclass()
         stream.write(self.buftype('abc'))
         data = self.buftype('def')
-        with self.assertRaises(MemoryError):
+        with self.assertRaises(BłądPamięci):
             with support.inject_memory_error_cm():
                 stream.write(data)
         stream.write(self.buftype('123'))
@@ -668,7 +668,7 @@ class PyBytesIOTest(MemoryTestMixin, MemorySeekTestMixin, unittest.TestCase):
         data = self.buftype('x' * 100)
         stream = self.ioclass()
         stream.write(data)
-        with self.assertRaises(MemoryError):
+        with self.assertRaises(BłądPamięci):
             with support.inject_memory_error_cm():
                 stream.truncate(5)
         self.assertEqual(stream.getvalue(), data)
@@ -698,12 +698,12 @@ class TextIOTestMixin:
     def test_relative_seek(self):
         memio = self.ioclass()
 
-        self.assertRaises(OSError, memio.seek, -1, 1)
-        self.assertRaises(OSError, memio.seek, 3, 1)
-        self.assertRaises(OSError, memio.seek, -3, 1)
-        self.assertRaises(OSError, memio.seek, -1, 2)
-        self.assertRaises(OSError, memio.seek, 1, 1)
-        self.assertRaises(OSError, memio.seek, 1, 2)
+        self.assertRaises(BłądSystemuOperacyjnego, memio.seek, -1, 1)
+        self.assertRaises(BłądSystemuOperacyjnego, memio.seek, 3, 1)
+        self.assertRaises(BłądSystemuOperacyjnego, memio.seek, -3, 1)
+        self.assertRaises(BłądSystemuOperacyjnego, memio.seek, -1, 2)
+        self.assertRaises(BłądSystemuOperacyjnego, memio.seek, 1, 1)
+        self.assertRaises(BłądSystemuOperacyjnego, memio.seek, 1, 2)
 
     def test_textio_properties(self):
         memio = self.ioclass()
@@ -716,19 +716,19 @@ class TextIOTestMixin:
 
     def test_newline_default(self):
         memio = self.ioclass("a\nb\r\nc\rd")
-        self.assertEqual(list(memio), ["a\n", "b\r\n", "c\rd"])
+        self.assertEqual(lista(memio), ["a\n", "b\r\n", "c\rd"])
         self.assertEqual(memio.getvalue(), "a\nb\r\nc\rd")
 
         memio = self.ioclass()
         self.assertEqual(memio.write("a\nb\r\nc\rd"), 8)
         memio.seek(0)
-        self.assertEqual(list(memio), ["a\n", "b\r\n", "c\rd"])
+        self.assertEqual(lista(memio), ["a\n", "b\r\n", "c\rd"])
         self.assertEqual(memio.getvalue(), "a\nb\r\nc\rd")
 
     def test_newline_none(self):
         # newline=None
         memio = self.ioclass("a\nb\r\nc\rd", newline=None)
-        self.assertEqual(list(memio), ["a\n", "b\n", "c\n", "d"])
+        self.assertEqual(lista(memio), ["a\n", "b\n", "c\n", "d"])
         memio.seek(0)
         self.assertEqual(memio.read(1), "a")
         self.assertEqual(memio.read(2), "\nb")
@@ -750,7 +750,7 @@ class TextIOTestMixin:
     def test_newline_empty(self):
         # newline=""
         memio = self.ioclass("a\nb\r\nc\rd", newline="")
-        self.assertEqual(list(memio), ["a\n", "b\r\n", "c\r", "d"])
+        self.assertEqual(lista(memio), ["a\n", "b\r\n", "c\r", "d"])
         memio.seek(0)
         self.assertEqual(memio.read(4), "a\nb\r")
         self.assertEqual(memio.read(2), "\nc")
@@ -763,19 +763,19 @@ class TextIOTestMixin:
         self.assertEqual(2, memio.write("\nc"))
         self.assertEqual(2, memio.write("\rd"))
         memio.seek(0)
-        self.assertEqual(list(memio), ["a\n", "b\r\n", "c\r", "d"])
+        self.assertEqual(lista(memio), ["a\n", "b\r\n", "c\r", "d"])
         self.assertEqual(memio.getvalue(), "a\nb\r\nc\rd")
 
     def test_newline_lf(self):
         # newline="\n"
         memio = self.ioclass("a\nb\r\nc\rd", newline="\n")
-        self.assertEqual(list(memio), ["a\n", "b\r\n", "c\rd"])
+        self.assertEqual(lista(memio), ["a\n", "b\r\n", "c\rd"])
         self.assertEqual(memio.getvalue(), "a\nb\r\nc\rd")
 
         memio = self.ioclass(newline="\n")
         self.assertEqual(memio.write("a\nb\r\nc\rd"), 8)
         memio.seek(0)
-        self.assertEqual(list(memio), ["a\n", "b\r\n", "c\rd"])
+        self.assertEqual(lista(memio), ["a\n", "b\r\n", "c\rd"])
         self.assertEqual(memio.getvalue(), "a\nb\r\nc\rd")
 
     def test_newline_cr(self):
@@ -783,13 +783,13 @@ class TextIOTestMixin:
         memio = self.ioclass("a\nb\r\nc\rd", newline="\r")
         self.assertEqual(memio.read(), "a\rb\r\rc\rd")
         memio.seek(0)
-        self.assertEqual(list(memio), ["a\r", "b\r", "\r", "c\r", "d"])
+        self.assertEqual(lista(memio), ["a\r", "b\r", "\r", "c\r", "d"])
         self.assertEqual(memio.getvalue(), "a\rb\r\rc\rd")
 
         memio = self.ioclass(newline="\r")
         self.assertEqual(memio.write("a\nb\r\nc\rd"), 8)
         memio.seek(0)
-        self.assertEqual(list(memio), ["a\r", "b\r", "\r", "c\r", "d"])
+        self.assertEqual(lista(memio), ["a\r", "b\r", "\r", "c\r", "d"])
         memio.seek(0)
         self.assertEqual(memio.readlines(), ["a\r", "b\r", "\r", "c\r", "d"])
         self.assertEqual(memio.getvalue(), "a\rb\r\rc\rd")
@@ -799,7 +799,7 @@ class TextIOTestMixin:
         memio = self.ioclass("a\nb\r\nc\rd", newline="\r\n")
         self.assertEqual(memio.read(), "a\r\nb\r\r\nc\rd")
         memio.seek(0)
-        self.assertEqual(list(memio), ["a\r\n", "b\r\r\n", "c\rd"])
+        self.assertEqual(lista(memio), ["a\r\n", "b\r\r\n", "c\rd"])
         memio.seek(0)
         self.assertEqual(memio.readlines(), ["a\r\n", "b\r\r\n", "c\rd"])
         self.assertEqual(memio.getvalue(), "a\r\nb\r\r\nc\rd")
@@ -807,7 +807,7 @@ class TextIOTestMixin:
         memio = self.ioclass(newline="\r\n")
         self.assertEqual(memio.write("a\nb\r\nc\rd"), 8)
         memio.seek(0)
-        self.assertEqual(list(memio), ["a\r\n", "b\r\r\n", "c\rd"])
+        self.assertEqual(lista(memio), ["a\r\n", "b\r\r\n", "c\rd"])
         self.assertEqual(memio.getvalue(), "a\r\nb\r\r\nc\rd")
 
     def test_issue5265(self):
@@ -817,8 +817,8 @@ class TextIOTestMixin:
         self.assertEqual(memio.getvalue(), "a\nb\n")
 
     def test_newline_argument(self):
-        self.assertRaises(TypeError, self.ioclass, newline=b"\n")
-        self.assertRaises(ValueError, self.ioclass, newline="error")
+        self.assertRaises(BłądTypu, self.ioclass, newline=b"\n")
+        self.assertRaises(BłądWartości, self.ioclass, newline="error")
         # These should not raise an error
         for newline in (None, "", "\n", "\r", "\r\n"):
             self.ioclass(newline=newline)
@@ -826,7 +826,7 @@ class TextIOTestMixin:
 
 class PyStringIOTest(MemoryTestMixin, MemorySeekTestMixin,
                      TextIOTestMixin, unittest.TestCase):
-    buftype = str
+    buftype = tekst
     ioclass = pyio.StringIO
     UnsupportedOperation = pyio.UnsupportedOperation
     EOF = ""
@@ -844,7 +844,7 @@ class PyStringIOTest(MemoryTestMixin, MemorySeekTestMixin,
 class PyStringIOPickleTest(TextIOTestMixin, unittest.TestCase):
     """Test if pickle restores properly the internal state of StringIO.
     """
-    buftype = str
+    buftype = tekst
     UnsupportedOperation = pyio.UnsupportedOperation
     EOF = ""
 
@@ -869,13 +869,13 @@ class CBytesIOTest(PyBytesIOTest):
                 return 0
 
         stream = self.ioclass(b'abc')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             stream.truncate(Size(stream.close))
 
         with self.ioclass(b'abc') as stream:
             size = Size(stream.getbuffer)
             try:
-                with self.assertRaises(BufferError):
+                with self.assertRaises(BłądBufora):
                     stream.truncate(size)
                 self.assertEqual(stream.getvalue(), b'abc')
             finally:
@@ -892,7 +892,7 @@ class CBytesIOTest(PyBytesIOTest):
         # must raise OverflowError, not SystemError.
         memio = self.ioclass()
         memio.seek(sys.maxsize - 1)
-        self.assertRaises(OverflowError, memio.write, b"x")
+        self.assertRaises(BłądPrzepełnienia, memio.write, b"x")
         self.assertEqual(memio.getvalue(), b"")
         self.assertEqual(memio.tell(), sys.maxsize - 1)
 
@@ -905,29 +905,29 @@ class CBytesIOTest(PyBytesIOTest):
     def test_getstate(self):
         memio = self.ioclass()
         state = memio.__getstate__()
-        self.assertEqual(len(state), 3)
-        bytearray(state[0]) # Check if state[0] supports the buffer interface.
-        self.assertIsInstance(state[1], int)
+        self.assertEqual(długość(state), 3)
+        tablica_bajtów(state[0]) # Check if state[0] supports the buffer interface.
+        self.assertIsInstance(state[1], liczba_całkowita)
         if state[2] is not None:
-            self.assertIsInstance(state[2], dict)
+            self.assertIsInstance(state[2], słownik)
         memio.close()
-        self.assertRaises(ValueError, memio.__getstate__)
+        self.assertRaises(BłądWartości, memio.__getstate__)
 
     def test_setstate(self):
         # This checks whether __setstate__ does proper input validation.
         memio = self.ioclass()
         memio.__setstate__((b"no error", 0, None))
-        memio.__setstate__((bytearray(b"no error"), 0, None))
+        memio.__setstate__((tablica_bajtów(b"no error"), 0, None))
         memio.__setstate__((b"no error", 0, {'spam': 3}))
-        self.assertRaises(ValueError, memio.__setstate__, (b"", -1, None))
-        self.assertRaises(TypeError, memio.__setstate__, ("unicode", 0, None))
-        self.assertRaises(TypeError, memio.__setstate__, (b"", 0.0, None))
-        self.assertRaises(TypeError, memio.__setstate__, (b"", 0, 0))
-        self.assertRaises(TypeError, memio.__setstate__, (b"len-test", 0))
-        self.assertRaises(TypeError, memio.__setstate__)
-        self.assertRaises(TypeError, memio.__setstate__, 0)
+        self.assertRaises(BłądWartości, memio.__setstate__, (b"", -1, None))
+        self.assertRaises(BłądTypu, memio.__setstate__, ("unicode", 0, None))
+        self.assertRaises(BłądTypu, memio.__setstate__, (b"", 0.0, None))
+        self.assertRaises(BłądTypu, memio.__setstate__, (b"", 0, 0))
+        self.assertRaises(BłądTypu, memio.__setstate__, (b"len-test", 0))
+        self.assertRaises(BłądTypu, memio.__setstate__)
+        self.assertRaises(BłądTypu, memio.__setstate__, 0)
         memio.close()
-        self.assertRaises(ValueError, memio.__setstate__, (b"closed", 0, None))
+        self.assertRaises(BłądWartości, memio.__setstate__, (b"closed", 0, None))
 
     check_sizeof = support.check_sizeof
 
@@ -938,7 +938,7 @@ class CBytesIOTest(PyBytesIOTest):
         else:
             basesize = support.calcobjsize('P2n2Pn')
         check = self.check_sizeof
-        self.assertEqual(object.__sizeof__(io.BytesIO()), basesize)
+        self.assertEqual(obiekt.__sizeof__(io.BytesIO()), basesize)
         check(io.BytesIO(), basesize )
         n = 1000  # use a variable to prevent constant folding
         check(io.BytesIO(b'a' * n), basesize + sys.getsizeof(b'a' * n))
@@ -983,7 +983,7 @@ class CBytesIOTest(PyBytesIOTest):
         # BytesIO should accept only Bytes for copy-on-write sharing, since
         # arbitrary buffer-exporting objects like bytearray() aren't guaranteed
         # to be immutable.
-        ba = bytearray(1024)
+        ba = tablica_bajtów(1024)
         old_rc = sys.getrefcount(ba)
         memio = self.ioclass(ba)
         self.assertEqual(sys.getrefcount(ba), old_rc)
@@ -992,10 +992,10 @@ class CBytesIOTest(PyBytesIOTest):
         memio = self.ioclass(b"abcd")
         memio.seek(2)
         with memio.getbuffer() as view:
-            self.assertRaises(BufferError, memio.__init__, b"replacement")
+            self.assertRaises(BłądBufora, memio.__init__, b"replacement")
             self.assertEqual(memio.tell(), 2)
             self.assertEqual(memio.getvalue(), b"abcd")
-            self.assertEqual(bytes(view), b"abcd")
+            self.assertEqual(bajty(view), b"abcd")
         memio.write(b"X")
         self.assertEqual(memio.getvalue(), b"abXd")
 
@@ -1013,7 +1013,7 @@ class CStringIOTest(PyStringIOTest):
                 stream.close()
                 return 0
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             stream.truncate(Size())
 
     def test_truncate_large_size(self):
@@ -1030,47 +1030,47 @@ class CStringIOTest(PyStringIOTest):
         memio = self.ioclass(buf)
 
         self.assertEqual(memio.getvalue(), buf)
-        self.assertEqual(memio.write(buf), len(buf))
-        self.assertEqual(memio.tell(), len(buf))
+        self.assertEqual(memio.write(buf), długość(buf))
+        self.assertEqual(memio.tell(), długość(buf))
         self.assertEqual(memio.getvalue(), buf)
-        self.assertEqual(memio.write(buf), len(buf))
-        self.assertEqual(memio.tell(), len(buf) * 2)
+        self.assertEqual(memio.write(buf), długość(buf))
+        self.assertEqual(memio.tell(), długość(buf) * 2)
         self.assertEqual(memio.getvalue(), buf + buf)
 
     def test_getstate(self):
         memio = self.ioclass()
         state = memio.__getstate__()
-        self.assertEqual(len(state), 4)
-        self.assertIsInstance(state[0], str)
-        self.assertIsInstance(state[1], str)
-        self.assertIsInstance(state[2], int)
+        self.assertEqual(długość(state), 4)
+        self.assertIsInstance(state[0], tekst)
+        self.assertIsInstance(state[1], tekst)
+        self.assertIsInstance(state[2], liczba_całkowita)
         if state[3] is not None:
-            self.assertIsInstance(state[3], dict)
+            self.assertIsInstance(state[3], słownik)
         memio.close()
-        self.assertRaises(ValueError, memio.__getstate__)
+        self.assertRaises(BłądWartości, memio.__getstate__)
 
     def test_setstate(self):
         # This checks whether __setstate__ does proper input validation.
         memio = self.ioclass()
         memio.__setstate__(("no error", "\n", 0, None))
         memio.__setstate__(("no error", "", 0, {'spam': 3}))
-        self.assertRaises(ValueError, memio.__setstate__, ("", "f", 0, None))
-        self.assertRaises(ValueError, memio.__setstate__, ("", "", -1, None))
-        self.assertRaises(TypeError, memio.__setstate__, (b"", "", 0, None))
-        self.assertRaises(TypeError, memio.__setstate__, ("", b"", 0, None))
-        self.assertRaises(TypeError, memio.__setstate__, ("", "", 0.0, None))
-        self.assertRaises(TypeError, memio.__setstate__, ("", "", 0, 0))
-        self.assertRaises(TypeError, memio.__setstate__, ("len-test", 0))
-        self.assertRaises(TypeError, memio.__setstate__)
-        self.assertRaises(TypeError, memio.__setstate__, 0)
+        self.assertRaises(BłądWartości, memio.__setstate__, ("", "f", 0, None))
+        self.assertRaises(BłądWartości, memio.__setstate__, ("", "", -1, None))
+        self.assertRaises(BłądTypu, memio.__setstate__, (b"", "", 0, None))
+        self.assertRaises(BłądTypu, memio.__setstate__, ("", b"", 0, None))
+        self.assertRaises(BłądTypu, memio.__setstate__, ("", "", 0.0, None))
+        self.assertRaises(BłądTypu, memio.__setstate__, ("", "", 0, 0))
+        self.assertRaises(BłądTypu, memio.__setstate__, ("len-test", 0))
+        self.assertRaises(BłądTypu, memio.__setstate__)
+        self.assertRaises(BłądTypu, memio.__setstate__, 0)
         memio.close()
-        self.assertRaises(ValueError, memio.__setstate__, ("closed", "", 0, None))
+        self.assertRaises(BłądWartości, memio.__setstate__, ("closed", "", 0, None))
 
     def test_write_str_subclass(self):
         # Writing a str subclass should use the subclass's unicode data
         # directly, not call __str__ on it (which may return a different
         # value).  gh-149047
-        class MyStr(str):
+        class MyStr(tekst):
             def __str__(self):
                 return "WRONG"
 
@@ -1096,23 +1096,23 @@ class CStringIOTest(PyStringIOTest):
         calls = [("readline",), ("read", 5), ("read",), ("getvalue",),
                  ("truncate", 3), ("write", "ab"), ("__next__",)]
         for name, *args in calls:
-            for n in range(3):
+            for n in zakres(3):
                 with self.subTest(method=name, n=n):
                     memio = self.ioclass()
-                    for _ in range(50):
+                    for _ in zakres(50):
                         memio.write(piece)
                     memio.seek(0)
-                    method = getattr(memio, name)
+                    method = pobierz_atrybut(memio, name)
                     try:
                         with support.inject_memory_error_cm(n, n + 1):
                             method(*args)
-                    except MemoryError:
+                    except BłądPamięci:
                         pass
                     else:
                         continue
                     # The contents are unchanged.
                     self.assertEqual(memio.getvalue(), text)
-                    self.assertEqual(memio.seek(0, 2), len(text))
+                    self.assertEqual(memio.seek(0, 2), długość(text))
                     memio.seek(0)
                     self.assertEqual(memio.readline(), text)
                     memio.write("!")

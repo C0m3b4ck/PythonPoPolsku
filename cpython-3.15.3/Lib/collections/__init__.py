@@ -45,7 +45,7 @@ from _weakref import proxy as _proxy
 
 try:
     from _collections import deque
-except ImportError:
+except BłądImportu:
     pass
 else:
     _collections_abc.MutableSequence.register(deque)
@@ -53,12 +53,12 @@ else:
 try:
     # Expose _deque_iterator to support pickling deque iterators
     from _collections import _deque_iterator  # noqa: F401
-except ImportError:
+except BłądImportu:
     pass
 
 try:
     from _collections import defaultdict
-except ImportError:
+except BłądImportu:
     pass
 
 
@@ -69,24 +69,24 @@ except ImportError:
 class _OrderedDictKeysView(_collections_abc.KeysView):
 
     def __reversed__(self):
-        yield from reversed(self._mapping)
+        yield from odwróć(self._mapping)
 
 class _OrderedDictItemsView(_collections_abc.ItemsView):
 
     def __reversed__(self):
-        for key in reversed(self._mapping):
+        for key in odwróć(self._mapping):
             yield (key, self._mapping[key])
 
 class _OrderedDictValuesView(_collections_abc.ValuesView):
 
     def __reversed__(self):
-        for key in reversed(self._mapping):
+        for key in odwróć(self._mapping):
             yield self._mapping[key]
 
-class _Link(object):
+class _Link(obiekt):
     __slots__ = 'prev', 'next', 'key', '__weakref__'
 
-class OrderedDict(dict):
+class OrderedDict(słownik):
     'Dictionary that remembers insertion order'
     # An inherited dict maps keys to values.
     # The inherited dict provides __getitem__, __len__, __contains__, and get.
@@ -103,7 +103,7 @@ class OrderedDict(dict):
 
     def __new__(cls, /, *args, **kwds):
         "Create the ordered dict object and set up the underlying structures."
-        self = dict.__new__(cls)
+        self = słownik.__new__(cls)
         self.__hardroot = _Link()
         self.__root = root = _proxy(self.__hardroot)
         root.prev = root.next = root
@@ -117,7 +117,7 @@ class OrderedDict(dict):
         self.__update(other, **kwds)
 
     def __setitem__(self, key, value,
-                    dict_setitem=dict.__setitem__, proxy=_proxy, Link=_Link):
+                    dict_setitem=słownik.__setitem__, proxy=_proxy, Link=_Link):
         'od.__setitem__(i, y) <==> od[i]=y'
         # Setting a new item creates a new link at the end of the linked list,
         # and the inherited dictionary is updated with the new key/value pair.
@@ -130,7 +130,7 @@ class OrderedDict(dict):
             root.prev = proxy(link)
         dict_setitem(self, key, value)
 
-    def __delitem__(self, key, dict_delitem=dict.__delitem__):
+    def __delitem__(self, key, dict_delitem=słownik.__delitem__):
         'od.__delitem__(y) <==> del od[y]'
         # Deleting an existing item uses self.__map to find the link which gets
         # removed by updating the links in the predecessor and successor nodes.
@@ -166,7 +166,7 @@ class OrderedDict(dict):
         root = self.__root
         root.prev = root.next = root
         self.__map.clear()
-        dict.clear(self)
+        słownik.clear(self)
 
     def popitem(self, last=True):
         '''Remove and return a (key, value) pair from the dictionary.
@@ -174,7 +174,7 @@ class OrderedDict(dict):
         Pairs are returned in LIFO order if last is true or FIFO order if false.
         '''
         if not self:
-            raise KeyError('dictionary is empty')
+            raise BłądKlucza('dictionary is empty')
         root = self.__root
         if last:
             link = root.prev
@@ -188,7 +188,7 @@ class OrderedDict(dict):
             link_next.prev = root
         key = link.key
         del self.__map[key]
-        value = dict.pop(self, key)
+        value = słownik.pop(self, key)
         return key, value
 
     def move_to_end(self, key, last=True):
@@ -218,7 +218,7 @@ class OrderedDict(dict):
 
     def __sizeof__(self):
         sizeof = _sys.getsizeof
-        n = len(self) + 1                       # number of links including root
+        n = długość(self) + 1                       # number of links including root
         size = sizeof(self.__dict__)            # instance dictionary
         size += sizeof(self.__map) * 2          # internal dict and inherited dict
         size += sizeof(self.__hardroot) * n     # link objects
@@ -241,7 +241,7 @@ class OrderedDict(dict):
 
     __ne__ = _collections_abc.MutableMapping.__ne__
 
-    __marker = object()
+    __marker = obiekt()
 
     def pop(self, key, default=__marker):
         '''od.pop(k[,d]) -> v, remove specified key and return the corresponding
@@ -250,7 +250,7 @@ class OrderedDict(dict):
 
         '''
         marker = self.__marker
-        result = dict.pop(self, key, marker)
+        result = słownik.pop(self, key, marker)
         if result is not marker:
             # The same as in __delitem__().
             link = self.__map.pop(key)
@@ -262,7 +262,7 @@ class OrderedDict(dict):
             link.next = None
             return result
         if default is marker:
-            raise KeyError(key)
+            raise BłądKlucza(key)
         return default
 
     def setdefault(self, key, default=None):
@@ -280,32 +280,32 @@ class OrderedDict(dict):
         'od.__repr__() <==> repr(od)'
         if not self:
             return '%s()' % (self.__class__.__name__,)
-        return '%s(%r)' % (self.__class__.__name__, dict(self.items()))
+        return '%s(%r)' % (self.__class__.__name__, słownik(self.items()))
 
     def __reduce__(self):
         'Return state information for pickling'
         state = self.__getstate__()
         if state:
-            if isinstance(state, tuple):
+            if jest_instancją(state, krotka):
                 state, slots = state
             else:
                 slots = {}
             state = state.copy()
             slots = slots.copy()
-            for k in vars(OrderedDict()):
+            for k in zmienne(OrderedDict()):
                 state.pop(k, None)
                 slots.pop(k, None)
             if slots:
                 state = state, slots
             else:
                 state = state or None
-        return self.__class__, (), state, None, iter(self.items())
+        return self.__class__, (), state, None, iterator(self.items())
 
     def copy(self):
         'od.copy() -> a shallow copy of od'
         return self.__class__(self)
 
-    @classmethod
+    @metoda_klasowa
     def fromkeys(cls, iterable, value=None):
         '''Create a new ordered dictionary with keys from iterable and values set to value.
         '''
@@ -319,24 +319,24 @@ class OrderedDict(dict):
         while comparison to a regular mapping is order-insensitive.
 
         '''
-        if isinstance(other, OrderedDict):
-            return dict.__eq__(self, other) and all(map(_eq, self, other))
-        return dict.__eq__(self, other)
+        if jest_instancją(other, OrderedDict):
+            return słownik.__eq__(self, other) and wszystkie(przekształć(_eq, self, other))
+        return słownik.__eq__(self, other)
 
     def __ior__(self, other):
         self.update(other)
         return self
 
     def __or__(self, other):
-        if not isinstance(other, (dict, frozendict)):
-            return NotImplemented
+        if not jest_instancją(other, (słownik, słownik_stały)):
+            return Niezaimplementowane
         new = self.__class__(self)
         new.update(other)
         return new
 
     def __ror__(self, other):
-        if not isinstance(other, (dict, frozendict)):
-            return NotImplemented
+        if not jest_instancją(other, (słownik, słownik_stały)):
+            return Niezaimplementowane
         new = self.__class__(other)
         new.update(self)
         return new
@@ -344,7 +344,7 @@ class OrderedDict(dict):
 
 try:
     from _collections import OrderedDict
-except ImportError:
+except BłądImportu:
     # Leave the pure Python version in place.
     pass
 
@@ -355,8 +355,8 @@ except ImportError:
 
 try:
     from _collections import _tuplegetter
-except ImportError:
-    _tuplegetter = lambda index, doc: property(_itemgetter(index), doc=doc)
+except BłądImportu:
+    _tuplegetter = lambda index, doc: właściwość(_itemgetter(index), doc=doc)
 
 def namedtuple(typename, field_names, *, rename=False, defaults=None, module=None):
     """Returns a new subclass of tuple with named fields.
@@ -384,14 +384,14 @@ def namedtuple(typename, field_names, *, rename=False, defaults=None, module=Non
 
     # Validate the field names.  At the user's option, either generate an error
     # message or automatically replace the field name with a valid name.
-    if isinstance(field_names, str):
+    if jest_instancją(field_names, tekst):
         field_names = field_names.replace(',', ' ').split()
-    field_names = list(map(str, field_names))
-    typename = _sys.intern(str(typename))
+    field_names = lista(przekształć(tekst, field_names))
+    typename = _sys.intern(tekst(typename))
 
     if rename:
-        seen = set()
-        for index, name in enumerate(field_names):
+        seen = zbiór()
+        for index, name in wylicz(field_names):
             if (not name.isidentifier()
                 or _iskeyword(name)
                 or name.startswith('_')
@@ -400,41 +400,41 @@ def namedtuple(typename, field_names, *, rename=False, defaults=None, module=Non
             seen.add(name)
 
     for name in [typename] + field_names:
-        if type(name) is not str:
-            raise TypeError('Type names and field names must be strings')
+        if rodzaj(name) is not tekst:
+            raise BłądTypu('Type names and field names must be strings')
         if not name.isidentifier():
-            raise ValueError('Type names and field names must be valid '
+            raise BłądWartości('Type names and field names must be valid '
                              f'identifiers: {name!r}')
         if _iskeyword(name):
-            raise ValueError('Type names and field names cannot be a '
+            raise BłądWartości('Type names and field names cannot be a '
                              f'keyword: {name!r}')
 
-    seen = set()
+    seen = zbiór()
     for name in field_names:
         if name.startswith('_') and not rename:
-            raise ValueError('Field names cannot start with an underscore: '
+            raise BłądWartości('Field names cannot start with an underscore: '
                              f'{name!r}')
         if name in seen:
-            raise ValueError(f'Encountered duplicate field name: {name!r}')
+            raise BłądWartości(f'Encountered duplicate field name: {name!r}')
         seen.add(name)
 
     field_defaults = {}
     if defaults is not None:
-        defaults = tuple(defaults)
-        if len(defaults) > len(field_names):
-            raise TypeError('Got more default values than field names')
-        field_defaults = dict(reversed(list(zip(reversed(field_names),
-                                                reversed(defaults)))))
+        defaults = krotka(defaults)
+        if długość(defaults) > długość(field_names):
+            raise BłądTypu('Got more default values than field names')
+        field_defaults = słownik(odwróć(lista(spakuj(odwróć(field_names),
+                                                odwróć(defaults)))))
 
     # Variables used in the methods and docstrings
-    field_names = tuple(map(_sys.intern, field_names))
-    num_fields = len(field_names)
+    field_names = krotka(przekształć(_sys.intern, field_names))
+    num_fields = długość(field_names)
     arg_list = ', '.join(field_names)
     if num_fields == 1:
         arg_list += ','
     repr_fmt = '(' + ', '.join(f'{name}=%r' for name in field_names) + ')'
-    tuple_new = tuple.__new__
-    _dict, _tuple, _len, _map, _zip = dict, tuple, len, map, zip
+    tuple_new = krotka.__new__
+    _dict, _tuple, _len, _map, _zip = słownik, krotka, długość, przekształć, spakuj
 
     # Create all the named tuple methods to be added to the class namespace
 
@@ -444,17 +444,17 @@ def namedtuple(typename, field_names, *, rename=False, defaults=None, module=Non
         '__name__': f'namedtuple_{typename}',
     }
     code = f'lambda _cls, {arg_list}: _tuple_new(_cls, ({arg_list}))'
-    __new__ = eval(code, namespace)
+    __new__ = oblicz(code, namespace)
     __new__.__name__ = '__new__'
     __new__.__doc__ = f'Create new instance of {typename}({arg_list})'
     if defaults is not None:
         __new__.__defaults__ = defaults
 
-    @classmethod
+    @metoda_klasowa
     def _make(cls, iterable):
         result = tuple_new(cls, iterable)
         if _len(result) != num_fields:
-            raise TypeError(f'Expected {num_fields} arguments, got {len(result)}')
+            raise BłądTypu(f'Expected {num_fields} arguments, got {długość(result)}')
         return result
 
     _make.__func__.__doc__ = (f'Make a new {typename} object from a sequence '
@@ -463,7 +463,7 @@ def namedtuple(typename, field_names, *, rename=False, defaults=None, module=Non
     def _replace(self, /, **kwds):
         result = self._make(_map(kwds.pop, field_names, self))
         if kwds:
-            raise TypeError(f'Got unexpected field names: {list(kwds)!r}')
+            raise BłądTypu(f'Got unexpected field names: {lista(kwds)!r}')
         return result
 
     _replace.__doc__ = (f'Return a new {typename} object replacing specified '
@@ -508,11 +508,11 @@ def namedtuple(typename, field_names, *, rename=False, defaults=None, module=Non
         '__getnewargs__': __getnewargs__,
         '__match_args__': field_names,
     }
-    for index, name in enumerate(field_names):
+    for index, name in wylicz(field_names):
         doc = _sys.intern(f'Alias for field number {index}')
         class_namespace[name] = _tuplegetter(index, doc)
 
-    result = type(typename, (tuple,), class_namespace)
+    result = rodzaj(typename, (krotka,), class_namespace)
 
     # For pickling to work, the __module__ variable needs to be set to the frame
     # where the named tuple is created.  Bypass this step in environments where
@@ -522,10 +522,10 @@ def namedtuple(typename, field_names, *, rename=False, defaults=None, module=Non
     if module is None:
         try:
             module = _sys._getframemodulename(1) or '__main__'
-        except AttributeError:
+        except BłądAtrybutu:
             try:
                 module = _sys._getframe(1).f_globals.get('__name__', '__main__')
-            except (AttributeError, ValueError):
+            except (BłądAtrybutu, BłądWartości):
                 pass
     if module is not None:
         result.__module__ = module
@@ -545,10 +545,10 @@ def _count_elements(mapping, iterable):
 
 try:                                    # Load C helper function if available
     from _collections import _count_elements
-except ImportError:
+except BłądImportu:
     pass
 
-class Counter(dict):
+class Counter(słownik):
     '''Dict subclass for counting hashable items.  Sometimes called a bag
     or multiset.  Elements are stored as dictionary keys and their counts
     are stored as dictionary values.
@@ -613,7 +613,7 @@ class Counter(dict):
         >>> c = Counter(a=4, b=2)                   # a new counter from keyword args
 
         '''
-        super().__init__()
+        nadklasa().__init__()
         self.update(iterable, **kwds)
 
     def __missing__(self, key):
@@ -623,7 +623,7 @@ class Counter(dict):
 
     def total(self):
         'Sum of the counts'
-        return sum(self.values())
+        return suma(self.values())
 
     def most_common(self, n=None):
         '''List the n most common elements and their counts from the most
@@ -635,7 +635,7 @@ class Counter(dict):
         '''
         # Emulate Bag.sortedByCount from Smalltalk
         if n is None:
-            return sorted(self.items(), key=_itemgetter(1), reverse=True)
+            return posortuj(self.items(), key=_itemgetter(1), reverse=True)
 
         return _nlargest(n, self.items(), key=_itemgetter(1))
 
@@ -662,7 +662,7 @@ class Counter(dict):
 
     # Override dict methods where necessary
 
-    @classmethod
+    @metoda_klasowa
     def fromkeys(cls, iterable, v=None):
         # There is no equivalent method for counters because the semantics
         # would be ambiguous in cases such as Counter.fromkeys('aaabbc', v=2).
@@ -671,7 +671,7 @@ class Counter(dict):
         # to one is easily accomplished with Counter(set(iterable)).  For
         # more exotic cases, create a dictionary first using a dictionary
         # comprehension or dict.fromkeys().
-        raise NotImplementedError(
+        raise BłądNiezaimplementowania(
             'Counter.fromkeys() is undefined.  Use Counter(iterable) instead.')
 
     def update(self, iterable=None, /, **kwds):
@@ -695,14 +695,14 @@ class Counter(dict):
         # and outputs are allowed to contain zero and negative counts.
 
         if iterable is not None:
-            if isinstance(iterable, _collections_abc.Mapping):
+            if jest_instancją(iterable, _collections_abc.Mapping):
                 if self:
                     self_get = self.get
                     for elem, count in iterable.items():
                         self[elem] = count + self_get(elem, 0)
                 else:
                     # fast path when counter is empty
-                    super().update(iterable)
+                    nadklasa().update(iterable)
             else:
                 _count_elements(self, iterable)
         if kwds:
@@ -726,7 +726,7 @@ class Counter(dict):
         '''
         if iterable is not None:
             self_get = self.get
-            if isinstance(iterable, _collections_abc.Mapping):
+            if jest_instancją(iterable, _collections_abc.Mapping):
                 for elem, count in iterable.items():
                     self[elem] = self_get(elem, 0) - count
             else:
@@ -740,22 +740,22 @@ class Counter(dict):
         return self.__class__(self)
 
     def __reduce__(self):
-        return self.__class__, (dict(self),)
+        return self.__class__, (słownik(self),)
 
     def __delitem__(self, elem):
         'Like dict.__delitem__() but does not raise KeyError for missing values.'
         if elem in self:
-            super().__delitem__(elem)
+            nadklasa().__delitem__(elem)
 
     def __repr__(self):
         if not self:
             return f'{self.__class__.__name__}()'
         try:
             # dict() preserves the ordering returned by most_common()
-            d = dict(self.most_common())
-        except TypeError:
+            d = słownik(self.most_common())
+        except BłądTypu:
             # handle case where values are not orderable
-            d = dict(self)
+            d = słownik(self)
         return f'{self.__class__.__name__}({d!r})'
 
     # Multiset-style mathematical operations discussed in:
@@ -798,38 +798,38 @@ class Counter(dict):
 
     def __eq__(self, other):
         'True if all counts agree. Missing counts are treated as zero.'
-        if not isinstance(other, Counter):
-            return NotImplemented
-        return all(self[e] == other[e] for c in (self, other) for e in c)
+        if not jest_instancją(other, Counter):
+            return Niezaimplementowane
+        return wszystkie(self[e] == other[e] for c in (self, other) for e in c)
 
     def __ne__(self, other):
         'True if any counts disagree. Missing counts are treated as zero.'
-        if not isinstance(other, Counter):
-            return NotImplemented
+        if not jest_instancją(other, Counter):
+            return Niezaimplementowane
         return not self == other
 
     def __le__(self, other):
         'True if all counts in self are a subset of those in other.'
-        if not isinstance(other, Counter):
-            return NotImplemented
-        return all(self[e] <= other[e] for c in (self, other) for e in c)
+        if not jest_instancją(other, Counter):
+            return Niezaimplementowane
+        return wszystkie(self[e] <= other[e] for c in (self, other) for e in c)
 
     def __lt__(self, other):
         'True if all counts in self are a proper subset of those in other.'
-        if not isinstance(other, Counter):
-            return NotImplemented
+        if not jest_instancją(other, Counter):
+            return Niezaimplementowane
         return self <= other and self != other
 
     def __ge__(self, other):
         'True if all counts in self are a superset of those in other.'
-        if not isinstance(other, Counter):
-            return NotImplemented
-        return all(self[e] >= other[e] for c in (self, other) for e in c)
+        if not jest_instancją(other, Counter):
+            return Niezaimplementowane
+        return wszystkie(self[e] >= other[e] for c in (self, other) for e in c)
 
     def __gt__(self, other):
         'True if all counts in self are a proper superset of those in other.'
-        if not isinstance(other, Counter):
-            return NotImplemented
+        if not jest_instancją(other, Counter):
+            return Niezaimplementowane
         return self >= other and self != other
 
     def __add__(self, other):
@@ -839,8 +839,8 @@ class Counter(dict):
         Counter({'b': 4, 'c': 2, 'a': 1})
 
         '''
-        if not isinstance(other, Counter):
-            return NotImplemented
+        if not jest_instancją(other, Counter):
+            return Niezaimplementowane
         result = Counter()
         for elem, count in self.items():
             newcount = count + other[elem]
@@ -858,8 +858,8 @@ class Counter(dict):
         Counter({'b': 2, 'a': 1})
 
         '''
-        if not isinstance(other, Counter):
-            return NotImplemented
+        if not jest_instancją(other, Counter):
+            return Niezaimplementowane
         result = Counter()
         for elem, count in self.items():
             newcount = count - other[elem]
@@ -877,8 +877,8 @@ class Counter(dict):
         Counter({'b': 3, 'c': 2, 'a': 1})
 
         '''
-        if not isinstance(other, Counter):
-            return NotImplemented
+        if not jest_instancją(other, Counter):
+            return Niezaimplementowane
         result = Counter()
         for elem, count in self.items():
             other_count = other[elem]
@@ -897,8 +897,8 @@ class Counter(dict):
         Counter({'b': 1})
 
         '''
-        if not isinstance(other, Counter):
-            return NotImplemented
+        if not jest_instancją(other, Counter):
+            return Niezaimplementowane
         result = Counter()
         for elem, count in self.items():
             other_count = other[elem]
@@ -922,16 +922,16 @@ class Counter(dict):
         Counter({'a': 4, 'c': 3, 'd': 2, 'e': 1})
 
         '''
-        if not isinstance(other, Counter):
-            return NotImplemented
+        if not jest_instancją(other, Counter):
+            return Niezaimplementowane
         result = Counter()
         for elem, count in self.items():
-            newcount = abs(count - other[elem])
+            newcount = bezwzględna(count - other[elem])
             if newcount:
                 result[elem] = newcount
         for elem, count in other.items():
             if elem not in self and count:
-                result[elem] = abs(count)
+                result[elem] = bezwzględna(count)
         return result
 
     def __pos__(self):
@@ -1026,10 +1026,10 @@ class Counter(dict):
 
         '''
         for elem, count in self.items():
-            self[elem] = abs(count - other[elem])
+            self[elem] = bezwzględna(count - other[elem])
         for elem, count in other.items():
             if elem not in self:
-                self[elem] = abs(count)
+                self[elem] = bezwzględna(count)
         return self._keep_positive()
 
 
@@ -1056,16 +1056,16 @@ class ChainMap(_collections_abc.MutableMapping):
         If no mappings are provided, a single empty dictionary is used.
 
         '''
-        self.maps = list(maps) or [{}]          # always at least one map
+        self.maps = lista(maps) or [{}]          # always at least one map
 
     def __missing__(self, key):
-        raise KeyError(key)
+        raise BłądKlucza(key)
 
     def __getitem__(self, key):
         for mapping in self.maps:
             try:
                 return mapping[key]             # can't use 'key in mapping' with defaultdict
-            except KeyError:
+            except BłądKlucza:
                 pass
         return self.__missing__(key)            # support subclasses that define __missing__
 
@@ -1073,13 +1073,13 @@ class ChainMap(_collections_abc.MutableMapping):
         return self[key] if key in self else default    # needs to make use of __contains__
 
     def __len__(self):
-        return len(set().union(*self.maps))     # reuses stored hash values if possible
+        return długość(zbiór().union(*self.maps))     # reuses stored hash values if possible
 
     def __iter__(self):
         d = {}
-        for mapping in map(dict.fromkeys, reversed(self.maps)):
+        for mapping in przekształć(słownik.fromkeys, odwróć(self.maps)):
             d |= mapping                        # reuses stored hash values if possible
-        return iter(d)
+        return iterator(d)
 
     def __contains__(self, key):
         for mapping in self.maps:
@@ -1088,16 +1088,16 @@ class ChainMap(_collections_abc.MutableMapping):
         return False
 
     def __bool__(self):
-        return any(self.maps)
+        return którakolwiek(self.maps)
 
     @_recursive_repr()
     def __repr__(self):
-        return f'{self.__class__.__name__}({", ".join(map(repr, self.maps))})'
+        return f'{self.__class__.__name__}({", ".join(przekształć(reprezentacja, self.maps))})'
 
-    @classmethod
+    @metoda_klasowa
     def fromkeys(cls, iterable, value=None, /):
         'Create a new ChainMap with keys from iterable and values set to value.'
-        return cls(dict.fromkeys(iterable, value))
+        return cls(słownik.fromkeys(iterable, value))
 
     def copy(self):
         'New ChainMap or subclass with a new copy of maps[0] and refs to maps[1:]'
@@ -1116,7 +1116,7 @@ class ChainMap(_collections_abc.MutableMapping):
             m.update(kwargs)
         return self.__class__(m, *self.maps)
 
-    @property
+    @właściwość
     def parents(self):                          # like Django's Context.pop()
         'New ChainMap from maps[1:].'
         return self.__class__(*self.maps[1:])
@@ -1127,22 +1127,22 @@ class ChainMap(_collections_abc.MutableMapping):
     def __delitem__(self, key):
         try:
             del self.maps[0][key]
-        except KeyError:
-            raise KeyError(f'Key not found in the first mapping: {key!r}')
+        except BłądKlucza:
+            raise BłądKlucza(f'Key not found in the first mapping: {key!r}')
 
     def popitem(self):
         'Remove and return an item pair from maps[0]. Raise KeyError is maps[0] is empty.'
         try:
             return self.maps[0].popitem()
-        except KeyError:
-            raise KeyError('No keys found in the first mapping.')
+        except BłądKlucza:
+            raise BłądKlucza('No keys found in the first mapping.')
 
     def pop(self, key, *args):
         'Remove *key* from maps[0] and return its value. Raise KeyError if *key* not in maps[0].'
         try:
             return self.maps[0].pop(key, *args)
-        except KeyError:
-            raise KeyError(f'Key not found in the first mapping: {key!r}')
+        except BłądKlucza:
+            raise BłądKlucza(f'Key not found in the first mapping: {key!r}')
 
     def clear(self):
         'Clear maps[0], leaving maps[1:] intact.'
@@ -1153,17 +1153,17 @@ class ChainMap(_collections_abc.MutableMapping):
         return self
 
     def __or__(self, other):
-        if not isinstance(other, _collections_abc.Mapping):
-            return NotImplemented
+        if not jest_instancją(other, _collections_abc.Mapping):
+            return Niezaimplementowane
         m = self.copy()
         m.maps[0].update(other)
         return m
 
     def __ror__(self, other):
-        if not isinstance(other, _collections_abc.Mapping):
-            return NotImplemented
-        m = dict(other)
-        for child in reversed(self.maps):
+        if not jest_instancją(other, _collections_abc.Mapping):
+            return Niezaimplementowane
+        m = słownik(other)
+        for child in odwróć(self.maps):
             m.update(child)
         return self.__class__(m)
 
@@ -1183,14 +1183,14 @@ class UserDict(_collections_abc.MutableMapping):
             self.update(kwargs)
 
     def __len__(self):
-        return len(self.data)
+        return długość(self.data)
 
     def __getitem__(self, key):
         if key in self.data:
             return self.data[key]
-        if hasattr(self.__class__, "__missing__"):
+        if ma_atrybut(self.__class__, "__missing__"):
             return self.__class__.__missing__(self, key)
-        raise KeyError(key)
+        raise BłądKlucza(key)
 
     def __setitem__(self, key, item):
         self.data[key] = item
@@ -1199,7 +1199,7 @@ class UserDict(_collections_abc.MutableMapping):
         del self.data[key]
 
     def __iter__(self):
-        return iter(self.data)
+        return iterator(self.data)
 
     # Modify __contains__ and get() to work like dict
     # does when __missing__ is present.
@@ -1214,24 +1214,24 @@ class UserDict(_collections_abc.MutableMapping):
 
     # Now, add the methods in dicts but not in MutableMapping
     def __repr__(self):
-        return repr(self.data)
+        return reprezentacja(self.data)
 
     def __or__(self, other):
-        if isinstance(other, UserDict):
+        if jest_instancją(other, UserDict):
             return self.__class__(self.data | other.data)
-        if isinstance(other, (dict, frozendict)):
+        if jest_instancją(other, (słownik, słownik_stały)):
             return self.__class__(self.data | other)
-        return NotImplemented
+        return Niezaimplementowane
 
     def __ror__(self, other):
-        if isinstance(other, UserDict):
+        if jest_instancją(other, UserDict):
             return self.__class__(other.data | self.data)
-        if isinstance(other, (dict, frozendict)):
+        if jest_instancją(other, (słownik, słownik_stały)):
             return self.__class__(other | self.data)
-        return NotImplemented
+        return Niezaimplementowane
 
     def __ior__(self, other):
-        if isinstance(other, UserDict):
+        if jest_instancją(other, UserDict):
             self.data |= other.data
         else:
             self.data |= other
@@ -1270,7 +1270,7 @@ class UserDict(_collections_abc.MutableMapping):
         return self.data.popitem()
 
 
-    @classmethod
+    @metoda_klasowa
     def fromkeys(cls, iterable, value=None):
         d = cls()
         for key in iterable:
@@ -1289,15 +1289,15 @@ class UserList(_collections_abc.MutableSequence):
         self.data = []
         if initlist is not None:
             # XXX should this accept an arbitrary sequence?
-            if type(initlist) == type(self.data):
+            if rodzaj(initlist) == rodzaj(self.data):
                 self.data[:] = initlist
-            elif isinstance(initlist, UserList):
+            elif jest_instancją(initlist, UserList):
                 self.data[:] = initlist.data[:]
             else:
-                self.data = list(initlist)
+                self.data = lista(initlist)
 
     def __repr__(self):
-        return repr(self.data)
+        return reprezentacja(self.data)
 
     def __lt__(self, other):
         return self.data < self.__cast(other)
@@ -1315,16 +1315,16 @@ class UserList(_collections_abc.MutableSequence):
         return self.data >= self.__cast(other)
 
     def __cast(self, other):
-        return other.data if isinstance(other, UserList) else other
+        return other.data if jest_instancją(other, UserList) else other
 
     def __contains__(self, item):
         return item in self.data
 
     def __len__(self):
-        return len(self.data)
+        return długość(self.data)
 
     def __getitem__(self, i):
-        if isinstance(i, slice):
+        if jest_instancją(i, wycinek):
             return self.__class__(self.data[i])
         else:
             return self.data[i]
@@ -1336,26 +1336,26 @@ class UserList(_collections_abc.MutableSequence):
         del self.data[i]
 
     def __add__(self, other):
-        if isinstance(other, UserList):
+        if jest_instancją(other, UserList):
             return self.__class__(self.data + other.data)
-        elif isinstance(other, type(self.data)):
+        elif jest_instancją(other, rodzaj(self.data)):
             return self.__class__(self.data + other)
-        return self.__class__(self.data + list(other))
+        return self.__class__(self.data + lista(other))
 
     def __radd__(self, other):
-        if isinstance(other, UserList):
+        if jest_instancją(other, UserList):
             return self.__class__(other.data + self.data)
-        elif isinstance(other, type(self.data)):
+        elif jest_instancją(other, rodzaj(self.data)):
             return self.__class__(other + self.data)
-        return self.__class__(list(other) + self.data)
+        return self.__class__(lista(other) + self.data)
 
     def __iadd__(self, other):
-        if isinstance(other, UserList):
+        if jest_instancją(other, UserList):
             self.data += other.data
-        elif isinstance(other, type(self.data)):
+        elif jest_instancją(other, rodzaj(self.data)):
             self.data += other
         else:
-            self.data += list(other)
+            self.data += lista(other)
         return self
 
     def __mul__(self, n):
@@ -1405,7 +1405,7 @@ class UserList(_collections_abc.MutableSequence):
         self.data.sort(*args, **kwds)
 
     def extend(self, other):
-        if isinstance(other, UserList):
+        if jest_instancją(other, UserList):
             self.data.extend(other.data)
         else:
             self.data.extend(other)
@@ -1418,81 +1418,81 @@ class UserList(_collections_abc.MutableSequence):
 class UserString(_collections_abc.Sequence):
 
     def __init__(self, seq):
-        if isinstance(seq, str):
+        if jest_instancją(seq, tekst):
             self.data = seq
-        elif isinstance(seq, UserString):
+        elif jest_instancją(seq, UserString):
             self.data = seq.data[:]
         else:
-            self.data = str(seq)
+            self.data = tekst(seq)
 
     def __str__(self):
-        return str(self.data)
+        return tekst(self.data)
 
     def __repr__(self):
-        return repr(self.data)
+        return reprezentacja(self.data)
 
     def __int__(self):
-        return int(self.data)
+        return liczba_całkowita(self.data)
 
     def __float__(self):
-        return float(self.data)
+        return liczba_zmiennoprzecinkowa(self.data)
 
     def __complex__(self):
-        return complex(self.data)
+        return liczba_zespolona(self.data)
 
     def __hash__(self):
-        return hash(self.data)
+        return skrót(self.data)
 
     def __getnewargs__(self):
         return (self.data[:],)
 
     def __eq__(self, string):
-        if isinstance(string, UserString):
+        if jest_instancją(string, UserString):
             return self.data == string.data
         return self.data == string
 
     def __lt__(self, string):
-        if isinstance(string, UserString):
+        if jest_instancją(string, UserString):
             return self.data < string.data
         return self.data < string
 
     def __le__(self, string):
-        if isinstance(string, UserString):
+        if jest_instancją(string, UserString):
             return self.data <= string.data
         return self.data <= string
 
     def __gt__(self, string):
-        if isinstance(string, UserString):
+        if jest_instancją(string, UserString):
             return self.data > string.data
         return self.data > string
 
     def __ge__(self, string):
-        if isinstance(string, UserString):
+        if jest_instancją(string, UserString):
             return self.data >= string.data
         return self.data >= string
 
     def __contains__(self, char):
-        if isinstance(char, UserString):
+        if jest_instancją(char, UserString):
             char = char.data
         return char in self.data
 
     def __len__(self):
-        return len(self.data)
+        return długość(self.data)
 
     def __getitem__(self, index):
         return self.__class__(self.data[index])
 
     def __add__(self, other):
-        if isinstance(other, UserString):
+        if jest_instancją(other, UserString):
             return self.__class__(self.data + other.data)
-        elif isinstance(other, str):
+        elif jest_instancją(other, tekst):
             return self.__class__(self.data + other)
-        return self.__class__(self.data + str(other))
+        return self.__class__(self.data + tekst(other))
 
     def __radd__(self, other):
-        if isinstance(other, str):
+        if jest_instancją(other, tekst):
             return self.__class__(other + self.data)
-        return self.__class__(str(other) + self.data)
+        return self.__class__(tekst(other) + self.data)
 
     def __mul__(self, n):
         return self.__class__(self.data * n)
@@ -1503,7 +1503,7 @@ class UserString(_collections_abc.Sequence):
         return self.__class__(self.data % args)
 
     def __rmod__(self, template):
-        return self.__class__(str(template) % self)
+        return self.__class__(tekst(template) % self)
 
     # the following methods are defined in alphabetical order:
     def capitalize(self):
@@ -1516,17 +1516,17 @@ class UserString(_collections_abc.Sequence):
         return self.__class__(self.data.center(width, *args))
 
     def count(self, sub, start=0, end=_sys.maxsize):
-        if isinstance(sub, UserString):
+        if jest_instancją(sub, UserString):
             sub = sub.data
         return self.data.count(sub, start, end)
 
     def removeprefix(self, prefix, /):
-        if isinstance(prefix, UserString):
+        if jest_instancją(prefix, UserString):
             prefix = prefix.data
         return self.__class__(self.data.removeprefix(prefix))
 
     def removesuffix(self, suffix, /):
-        if isinstance(suffix, UserString):
+        if jest_instancją(suffix, UserString):
             suffix = suffix.data
         return self.__class__(self.data.removesuffix(suffix))
 
@@ -1542,7 +1542,7 @@ class UserString(_collections_abc.Sequence):
         return self.__class__(self.data.expandtabs(tabsize))
 
     def find(self, sub, start=0, end=_sys.maxsize):
-        if isinstance(sub, UserString):
+        if jest_instancją(sub, UserString):
             sub = sub.data
         return self.data.find(sub, start, end)
 
@@ -1553,7 +1553,7 @@ class UserString(_collections_abc.Sequence):
         return self.data.format_map(mapping)
 
     def index(self, sub, start=0, end=_sys.maxsize):
-        if isinstance(sub, UserString):
+        if jest_instancją(sub, UserString):
             sub = sub.data
         return self.data.index(sub, start, end)
 
@@ -1605,25 +1605,25 @@ class UserString(_collections_abc.Sequence):
     def lstrip(self, chars=None):
         return self.__class__(self.data.lstrip(chars))
 
-    maketrans = str.maketrans
+    maketrans = tekst.maketrans
 
     def partition(self, sep):
         return self.data.partition(sep)
 
     def replace(self, old, new, maxsplit=-1):
-        if isinstance(old, UserString):
+        if jest_instancją(old, UserString):
             old = old.data
-        if isinstance(new, UserString):
+        if jest_instancją(new, UserString):
             new = new.data
         return self.__class__(self.data.replace(old, new, maxsplit))
 
     def rfind(self, sub, start=0, end=_sys.maxsize):
-        if isinstance(sub, UserString):
+        if jest_instancją(sub, UserString):
             sub = sub.data
         return self.data.rfind(sub, start, end)
 
     def rindex(self, sub, start=0, end=_sys.maxsize):
-        if isinstance(sub, UserString):
+        if jest_instancją(sub, UserString):
             sub = sub.data
         return self.data.rindex(sub, start, end)
 

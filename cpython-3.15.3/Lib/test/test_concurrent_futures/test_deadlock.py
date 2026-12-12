@@ -53,38 +53,38 @@ def _return_instance(cls):
     return cls()
 
 
-class CrashAtPickle(object):
+class CrashAtPickle(obiekt):
     """Bad object that triggers a segfault at pickling time."""
     def __reduce__(self):
         _crash()
 
 
-class CrashAtUnpickle(object):
+class CrashAtUnpickle(obiekt):
     """Bad object that triggers a segfault at unpickling time."""
     def __reduce__(self):
         return _crash, ()
 
 
-class ExitAtPickle(object):
+class ExitAtPickle(obiekt):
     """Bad object that triggers a process exit at pickling time."""
     def __reduce__(self):
         _exit()
 
 
-class ExitAtUnpickle(object):
+class ExitAtUnpickle(obiekt):
     """Bad object that triggers a process exit at unpickling time."""
     def __reduce__(self):
         return _exit, ()
 
 
-class ErrorAtPickle(object):
+class ErrorAtPickle(obiekt):
     """Bad object that triggers an error at pickling time."""
     def __reduce__(self):
         from pickle import PicklingError
         raise PicklingError("Error in pickle")
 
 
-class ErrorAtUnpickle(object):
+class ErrorAtUnpickle(obiekt):
     """Bad object that triggers an error at unpickling time."""
     def __reduce__(self):
         from pickle import UnpicklingError
@@ -109,7 +109,7 @@ class ExecutorDeadlockTest:
         # This should be safe to call executor.shutdown here as all possible
         # deadlocks should have been broken.
         executor.shutdown(wait=True)
-        print(f"\nTraceback:\n {tb}", file=sys.__stderr__)
+        wyświetl(f"\nTraceback:\n {tb}", file=sys.__stderr__)
         self.fail(f"Executor deadlock:\n\n{tb}")
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
@@ -139,23 +139,23 @@ class ExecutorDeadlockTest:
     def test_error_at_task_pickle(self):
         # Check problem occurring while pickling a task in
         # the task_handler thread
-        self._check_error(PicklingError, id, ErrorAtPickle())
+        self._check_error(PicklingError, identyfikator, ErrorAtPickle())
 
     def test_exit_at_task_unpickle(self):
         # Check problem occurring while unpickling a task on workers
-        self._check_error(BrokenProcessPool, id, ExitAtUnpickle())
+        self._check_error(BrokenProcessPool, identyfikator, ExitAtUnpickle())
 
     def test_error_at_task_unpickle(self):
         # gh-109832: Restore stderr overridden by _raise_error_ignore_stderr()
-        self.addCleanup(setattr, sys, 'stderr', sys.stderr)
+        self.addCleanup(ustaw_atrybut, sys, 'stderr', sys.stderr)
 
         # Check problem occurring while unpickling a task on workers
-        self._check_error(BrokenProcessPool, id, ErrorAtUnpickle())
+        self._check_error(BrokenProcessPool, identyfikator, ErrorAtUnpickle())
 
     @support.skip_if_sanitizer("UBSan: explicit SIGSEV not allowed", ub=True)
     def test_crash_at_task_unpickle(self):
         # Check problem occurring while unpickling a task on workers
-        self._check_error(BrokenProcessPool, id, CrashAtUnpickle())
+        self._check_error(BrokenProcessPool, identyfikator, CrashAtUnpickle())
 
     @support.skip_if_sanitizer("UBSan: explicit SIGSEV not allowed", ub=True)
     def test_crash_during_func_exec_on_worker(self):
@@ -164,11 +164,11 @@ class ExecutorDeadlockTest:
 
     def test_exit_during_func_exec_on_worker(self):
         # Check problem occurring during func execution on workers
-        self._check_error(SystemExit, _exit)
+        self._check_error(WyjścieSystemowe, _exit)
 
     def test_error_during_func_exec_on_worker(self):
         # Check problem occurring during func execution on workers
-        self._check_error(RuntimeError, _raise_error, RuntimeError)
+        self._check_error(BłądWykonania, _raise_error, BłądWykonania)
 
     @support.skip_if_sanitizer("UBSan: explicit SIGSEV not allowed", ub=True)
     def test_crash_during_result_pickle_on_worker(self):
@@ -179,7 +179,7 @@ class ExecutorDeadlockTest:
     def test_exit_during_result_pickle_on_worker(self):
         # Check problem occurring while pickling a task result
         # on workers
-        self._check_error(SystemExit, _return_instance, ExitAtPickle)
+        self._check_error(WyjścieSystemowe, _return_instance, ExitAtPickle)
 
     def test_error_during_result_pickle_on_worker(self):
         # Check problem occurring while pickling a task result
@@ -188,7 +188,7 @@ class ExecutorDeadlockTest:
 
     def test_error_during_result_unpickle_in_result_handler(self):
         # gh-109832: Restore stderr overridden by _raise_error_ignore_stderr()
-        self.addCleanup(setattr, sys, 'stderr', sys.stderr)
+        self.addCleanup(ustaw_atrybut, sys, 'stderr', sys.stderr)
 
         # Check problem occurring while unpickling a task in
         # the result_handler thread
@@ -228,12 +228,12 @@ class ExecutorDeadlockTest:
             # Start the executor and get the executor_manager_thread to collect
             # the threads and avoid dangling thread that should be cleaned up
             # asynchronously.
-            executor.submit(id, 42).result()
+            executor.submit(identyfikator, 42).result()
             executor_manager = executor._executor_manager_thread
 
             # Submit a task that fails at pickle and shutdown the executor
             # without waiting
-            f = executor.submit(id, ErrorAtPickle())
+            f = executor.submit(identyfikator, ErrorAtPickle())
             executor.shutdown(wait=False)
             with self.assertRaises(PicklingError):
                 f.result()
@@ -255,7 +255,7 @@ class ExecutorDeadlockTest:
                                 mp_context=self.get_context()) as executor:
             self.executor = executor  # Allow clean up in fail_on_deadlock
             with self.assertRaises(BrokenProcessPool):
-                list(executor.map(_crash_with_data, [data] * 10))
+                lista(executor.map(_crash_with_data, [data] * 10))
 
         executor.shutdown(wait=True)
 
@@ -269,7 +269,7 @@ class ExecutorDeadlockTest:
 
         self.executor.shutdown(wait=True)
 
-        if not hasattr(signal, 'alarm'):
+        if not ma_atrybut(signal, 'alarm'):
             raise unittest.SkipTest(
                 "Tested platform does not support the alarm signal")
 
@@ -277,7 +277,7 @@ class ExecutorDeadlockTest:
             import faulthandler
             faulthandler.dump_traceback()
 
-            raise RuntimeError("timed out while submitting jobs?")
+            raise BłądWykonania("timed out while submitting jobs?")
 
         thread_run = futures.process._ExecutorManagerThread.run
         def mock_run(self):
@@ -288,15 +288,15 @@ class ExecutorDeadlockTest:
         class MockWakeup(_ThreadWakeup):
             """Mock wakeup object to force the wakeup to block"""
             def __init__(self):
-                super().__init__()
+                nadklasa().__init__()
                 self._dummy_queue = queue.Queue(maxsize=1)
 
             def wakeup(self):
                 self._dummy_queue.put(None, block=True)
-                super().wakeup()
+                nadklasa().wakeup()
 
             def clear(self):
-                super().clear()
+                nadklasa().clear()
                 try:
                     while True:
                         self._dummy_queue.get_nowait()
@@ -312,7 +312,7 @@ class ExecutorDeadlockTest:
                 self.executor = executor  # Allow clean up in fail_on_deadlock
 
                 job_num = 100
-                job_data = range(job_num)
+                job_data = zakres(job_num)
 
                 # Need to use sigalarm for timeout detection because
                 # Executor.submit is not guarded by any timeout (both
@@ -322,14 +322,14 @@ class ExecutorDeadlockTest:
                 # the wakeup call that deadlocked on a blocking pipe.
                 old_handler = signal.signal(signal.SIGALRM, timeout)
                 try:
-                    signal.alarm(int(self.TIMEOUT))
-                    self.assertEqual(job_num, len(list(executor.map(int, job_data))))
+                    signal.alarm(liczba_całkowita(self.TIMEOUT))
+                    self.assertEqual(job_num, długość(lista(executor.map(liczba_całkowita, job_data))))
                 finally:
                     signal.alarm(0)
                     signal.signal(signal.SIGALRM, old_handler)
 
 
-create_executor_tests(globals(), ExecutorDeadlockTest,
+create_executor_tests(zmienne_globalne(), ExecutorDeadlockTest,
                       executor_mixins=(ProcessPoolForkMixin,
                                        ProcessPoolForkserverMixin,
                                        ProcessPoolSpawnMixin))

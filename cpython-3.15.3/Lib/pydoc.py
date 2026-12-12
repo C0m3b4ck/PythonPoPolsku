@@ -91,16 +91,16 @@ try:
     tempfilepager = tempfile_pager
     ttypager = tty_pager
 
-except ModuleNotFoundError:
+except NieZnalezionoModułu:
     # Minimal alternatives for cases where _pyrepl is absent.
 
-    def plain(text: str) -> str:
+    def plain(text: tekst) -> tekst:
         """Remove boldface formatting from text."""
         return re.sub('.\b', '', text)
 
-    def plain_pager(text: str, title: str = '') -> None:
+    def plain_pager(text: tekst, title: tekst = '') -> None:
         """Simply print unformatted text.  This is the ultimate fallback."""
-        encoding = getattr(sys.stdout, 'encoding', None) or 'utf-8'
+        encoding = pobierz_atrybut(sys.stdout, 'encoding', None) or 'utf-8'
         text = text.encode(encoding, 'backslashreplace').decode(encoding)
         text = plain(text)
         sys.stdout.write(text)
@@ -141,9 +141,9 @@ def getdoc(object):
 def splitdoc(doc):
     """Split a doc string into a synopsis line (if any) and the rest."""
     lines = doc.strip().split('\n')
-    if len(lines) == 1:
+    if długość(lines) == 1:
         return lines[0], ''
-    elif len(lines) >= 2 and not lines[1].rstrip():
+    elif długość(lines) >= 2 and not lines[1].rstrip():
         return lines[0], '\n'.join(lines[2:])
     return '', '\n'.join(lines)
 
@@ -151,16 +151,16 @@ def _getargspec(object):
     try:
         signature = inspect.signature(object, annotation_format=Format.STRING)
         if signature:
-            name = getattr(object, '__name__', '')
+            name = pobierz_atrybut(object, '__name__', '')
             # <lambda> function are always single-line and should not be formatted
-            max_width = (80 - len(name)) if name != '<lambda>' else None
+            max_width = (80 - długość(name)) if name != '<lambda>' else None
             return signature.format(max_width=max_width, quote_annotation_strings=False)
-    except (ValueError, TypeError):
-        argspec = getattr(object, '__text_signature__', None)
+    except (BłądWartości, BłądTypu):
+        argspec = pobierz_atrybut(object, '__text_signature__', None)
         if argspec:
             if argspec[:2] == '($':
                 argspec = '(' + argspec[2:]
-            if getattr(object, '__self__', None) is not None:
+            if pobierz_atrybut(object, '__self__', None) is not None:
                 # Strip the bound argument.
                 m = re.match(r'\(\w+(?:(?=\))|,\s*(?:/(?:(?=\))|,\s*))?)', argspec)
                 if m:
@@ -203,10 +203,10 @@ def replace(text, *pairs):
 
 def cram(text, maxlen):
     """Omit part of a string if needed to make it fit in a maximum length."""
-    if len(text) > maxlen:
-        pre = max(0, (maxlen-3)//2)
-        post = max(0, maxlen-3-pre)
-        return text[:pre] + '...' + text[len(text)-post:]
+    if długość(text) > maxlen:
+        pre = maksimum(0, (maxlen-3)//2)
+        post = maksimum(0, maxlen-3-pre)
+        return text[:pre] + '...' + text[długość(text)-post:]
     return text
 
 _re_stripid = re.compile(r' at 0x[0-9a-f]{6,16}(>+)$', re.IGNORECASE)
@@ -223,7 +223,7 @@ def _is_bound_method(fn):
     if inspect.ismethod(fn):
         return True
     if inspect.isbuiltin(fn):
-        self = getattr(fn, '__self__', None)
+        self = pobierz_atrybut(fn, '__self__', None)
         return not (inspect.ismodule(self) or (self is None))
     return False
 
@@ -235,7 +235,7 @@ def allmethods(cl):
     for base in cl.__bases__:
         methods.update(allmethods(base)) # all your base are belong to us
     for key in methods.keys():
-        methods[key] = getattr(cl, key)
+        methods[key] = pobierz_atrybut(cl, key)
     return methods
 
 def _split_list(s, predicate):
@@ -255,7 +255,7 @@ def _split_list(s, predicate):
             no.append(x)
     return yes, no
 
-_future_feature_names = set(__future__.all_feature_names)
+_future_feature_names = zbiór(__future__.all_feature_names)
 
 def visiblename(name, all=None, obj=None):
     """Decide whether to show documentation on a variable."""
@@ -271,11 +271,11 @@ def visiblename(name, all=None, obj=None):
     # Private names are hidden, but special names are displayed.
     if name.startswith('__') and name.endswith('__'): return 1
     # Namedtuples have public fields and methods with a single leading underscore
-    if name.startswith('_') and hasattr(obj, '_fields'):
+    if name.startswith('_') and ma_atrybut(obj, '_fields'):
         return True
     # Ignore __future__ imports.
     if obj is not __future__ and name in _future_feature_names:
-        if isinstance(getattr(obj, name, None), __future__._Feature):
+        if jest_instancją(pobierz_atrybut(obj, name, None), __future__._Feature):
             return False
     if all is not None:
         # only document that which the programmer exported in __all__
@@ -289,7 +289,7 @@ def classify_class_attrs(object):
     for (name, kind, cls, value) in inspect.classify_class_attrs(object):
         if inspect.isdatadescriptor(value):
             kind = 'data descriptor'
-            if isinstance(value, property) and value.fset is None:
+            if jest_instancją(value, właściwość) and value.fset is None:
                 kind = 'readonly property'
         elif kind == 'method' and _is_bound_method(value):
             kind = 'static method'
@@ -300,10 +300,10 @@ def sort_attributes(attrs, object):
     'Sort the attrs list in-place by _fields and then alphabetically by name'
     # This allows data descriptors to be ordered according
     # to a _fields attribute if present.
-    fields = getattr(object, '_fields', [])
+    fields = pobierz_atrybut(object, '_fields', [])
     try:
-        field_order = {name : i-len(fields) for (i, name) in enumerate(fields)}
-    except TypeError:
+        field_order = {name : i-długość(fields) for (i, name) in wylicz(fields)}
+    except BłądTypu:
         field_order = {}
     keyfunc = lambda attr: (field_order.get(attr[0], 0), attr[0])
     attrs.sort(key=keyfunc)
@@ -313,7 +313,7 @@ def sort_attributes(attrs, object):
 def ispackage(path):
     """Guess whether a path refers to a package directory."""
     warnings.warn('The pydoc.ispackage() function is deprecated',
-                  DeprecationWarning, stacklevel=2)
+                  OstrzeżeniePrzestarzenia, stacklevel=2)
     if os.path.isdir(path):
         for ext in ('.py', '.pyc'):
             if os.path.isfile(os.path.join(path, '__init__' + ext)):
@@ -332,16 +332,16 @@ def source_synopsis(file):
             elif tok_type == tokenize.NEWLINE:
                 with warnings.catch_warnings():
                     # Ignore the "invalid escape sequence" warning.
-                    warnings.simplefilter("ignore", SyntaxWarning)
+                    warnings.simplefilter("ignore", OstrzeżenieSkładni)
                     docstring = ast.literal_eval(string)
-                if not isinstance(docstring, str):
+                if not jest_instancją(docstring, tekst):
                     return None
                 return docstring.strip().split('\n')[0].strip()
             elif tok_type == tokenize.OP and tok_string in ('(', ')'):
                 string += tok_string
             elif tok_type not in (tokenize.COMMENT, tokenize.NL, tokenize.ENCODING):
                 return None
-    except (tokenize.TokenError, UnicodeDecodeError, SyntaxError):
+    except (tokenize.TokenError, BłądDekodowaniaUnicode, BłądSkładni):
         return None
     return None
 
@@ -351,9 +351,9 @@ def synopsis(filename, cache={}):
     lastupdate, result = cache.get(filename, (None, None))
     if lastupdate is None or lastupdate < mtime:
         # Look for binary suffixes first, falling back to source.
-        if filename.endswith(tuple(importlib.machinery.BYTECODE_SUFFIXES)):
+        if filename.endswith(krotka(importlib.machinery.BYTECODE_SUFFIXES)):
             loader_cls = importlib.machinery.SourcelessFileLoader
-        elif filename.endswith(tuple(importlib.machinery.EXTENSION_SUFFIXES)):
+        elif filename.endswith(krotka(importlib.machinery.EXTENSION_SUFFIXES)):
             loader_cls = importlib.machinery.ExtensionFileLoader
         else:
             loader_cls = None
@@ -362,7 +362,7 @@ def synopsis(filename, cache={}):
             # Must be a source file.
             try:
                 file = tokenize.open(filename)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 # module can't be opened, so skip it
                 return None
             # text modules can be directly examined
@@ -384,17 +384,17 @@ def synopsis(filename, cache={}):
         cache[filename] = (mtime, result)
     return result
 
-class ErrorDuringImport(Exception):
+class ErrorDuringImport(Wyjątek):
     """Errors that occurred while trying to import something to document it."""
     def __init__(self, filename, exc_info):
-        if not isinstance(exc_info, tuple):
-            assert isinstance(exc_info, BaseException)
-            self.exc = type(exc_info)
+        if not jest_instancją(exc_info, krotka):
+            assert jest_instancją(exc_info, BłądPodstawowy)
+            self.exc = rodzaj(exc_info)
             self.value = exc_info
             self.tb = exc_info.__traceback__
         else:
             warnings.warn("A tuple value for exc_info is deprecated, use an exception instance",
-                          DeprecationWarning)
+                          OstrzeżeniePrzestarzenia)
 
             self.exc, self.value, self.tb = exc_info
         self.filename = filename
@@ -406,8 +406,8 @@ class ErrorDuringImport(Exception):
 def importfile(path):
     """Import a Python source file or compiled file given its path."""
     magic = importlib.util.MAGIC_NUMBER
-    with open(path, 'rb') as file:
-        is_bytecode = magic == file.read(len(magic))
+    with otwórz(path, 'rb') as file:
+        is_bytecode = magic == file.read(długość(magic))
     filename = os.path.basename(path)
     name, ext = os.path.splitext(filename)
     if is_bytecode:
@@ -418,7 +418,7 @@ def importfile(path):
     spec = importlib.util.spec_from_file_location(name, path, loader=loader)
     try:
         return importlib._bootstrap._load(spec)
-    except BaseException as err:
+    except BłądPodstawowy as err:
         raise ErrorDuringImport(path, err)
 
 def safeimport(path, forceload=0, cache={}):
@@ -447,15 +447,15 @@ def safeimport(path, forceload=0, cache={}):
                     cache[key] = sys.modules[key]
                     del sys.modules[key]
         module = importlib.import_module(path)
-    except BaseException as err:
+    except BłądPodstawowy as err:
         # Did the error occur before or after the module was found?
         if path in sys.modules:
             # An error occurred while executing the imported module.
             raise ErrorDuringImport(sys.modules[path].__file__, err)
-        elif type(err) is SyntaxError:
+        elif rodzaj(err) is BłądSkładni:
             # A SyntaxError occurred before we could execute the module.
             raise ErrorDuringImport(err.filename, err)
-        elif isinstance(err, ImportError) and err.name == path:
+        elif jest_instancją(err, BłądImportu) and err.name == path:
             # No such module in the path.
             return None
         else:
@@ -483,7 +483,7 @@ class Doc:
             if inspect.ismodule(object): return self.docmodule(*args)
             if inspect.isclass(object): return self.docclass(*args)
             if inspect.isroutine(object): return self.docroutine(*args)
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         if inspect.isdatadescriptor(object): return self.docdata(*args)
         return self.docother(*args)
@@ -491,8 +491,8 @@ class Doc:
     def fail(self, object, name=None, *args):
         """Raise an exception for unimplemented types."""
         message = "don't know how to document object%s of type %s" % (
-            name and ' ' + repr(name), type(object).__name__)
-        raise TypeError(message)
+            name and ' ' + reprezentacja(name), rodzaj(object).__name__)
+        raise BłądTypu(message)
 
     docmodule = docclass = docroutine = docother = docproperty = docdata = fail
 
@@ -506,7 +506,7 @@ class Doc:
 
             try:
                 from pydoc_data import module_docs
-            except ImportError:
+            except BłądImportu:
                 module_docs = None
 
             if module_docs and object.__name__ in module_docs.module_docs:
@@ -524,18 +524,18 @@ class Doc:
     def _get_version(self, object):
         if self._is_stdlib_module(object):
             with warnings.catch_warnings():
-                warnings.simplefilter("ignore", DeprecationWarning)
-                version = getattr(object, '__version__', None)
+                warnings.simplefilter("ignore", OstrzeżeniePrzestarzenia)
+                version = pobierz_atrybut(object, '__version__', None)
         else:
-            version = getattr(object, '__version__', None)
-        return '' if version is None else str(version)
+            version = pobierz_atrybut(object, '__version__', None)
+        return '' if version is None else tekst(version)
 
     def _is_stdlib_module(self, object, basedir=None):
         basedir = self.STDLIB_DIR if basedir is None else basedir
 
         try:
             file = inspect.getabsfile(object)
-        except TypeError:
+        except BłądTypu:
             file = '(built-in)'
 
         if sysconfig.is_python_build():
@@ -544,7 +544,7 @@ class Doc:
                 basedir = os.path.join(srcdir, 'Lib')
 
         basedir = os.path.normcase(basedir)
-        return (isinstance(object, type(os)) and
+        return (jest_instancją(object, rodzaj(os)) and
                 (object.__name__ in ('errno', 'exceptions', 'gc',
                                      'marshal', 'posix', 'signal', 'sys',
                                      '_thread', 'zipimport')
@@ -568,15 +568,15 @@ class HTMLRepr(Repr):
         return Repr.repr(self, object)
 
     def repr1(self, x, level):
-        if hasattr(type(x), '__name__'):
-            methodname = 'repr_' + '_'.join(type(x).__name__.split())
-            if hasattr(self, methodname):
-                return getattr(self, methodname)(x, level)
-        return self.escape(cram(stripid(repr(x)), self.maxother))
+        if ma_atrybut(rodzaj(x), '__name__'):
+            methodname = 'repr_' + '_'.join(rodzaj(x).__name__.split())
+            if ma_atrybut(self, methodname):
+                return pobierz_atrybut(self, methodname)(x, level)
+        return self.escape(cram(stripid(reprezentacja(x)), self.maxother))
 
     def repr_string(self, x, level):
         test = cram(x, self.maxstring)
-        testrepr = repr(test)
+        testrepr = reprezentacja(test)
         if '\\' in test and '\\' not in replace(testrepr, r'\\', ''):
             # Backslashes are only literal in the string and are never
             # needed to make any special characters, so show a raw string.
@@ -589,7 +589,7 @@ class HTMLRepr(Repr):
 
     def repr_instance(self, x, level):
         try:
-            return self.escape(cram(stripid(repr(x)), self.maxstring))
+            return self.escape(cram(stripid(reprezentacja(x)), self.maxstring))
         except:
             return self.escape('<%s instance>' % x.__class__.__name__)
 
@@ -660,11 +660,11 @@ class HTMLDoc(Doc):
     def multicolumn(self, list, format):
         """Format a list of items into a multi-column list."""
         result = ''
-        rows = (len(list) + 3) // 4
-        for col in range(4):
+        rows = (długość(list) + 3) // 4
+        for col in zakres(4):
             result = result + '<td class="multicolumn">'
-            for i in range(rows*col, rows*col+rows):
-                if i < len(list):
+            for i in zakres(rows*col, rows*col+rows):
+                if i < długość(list):
                     result = result + format(list[i]) + '<br>\n'
             result = result + '</td>'
         return '<table><tr>%s</tr></table>' % result
@@ -681,7 +681,7 @@ class HTMLDoc(Doc):
     def classlink(self, object, modname):
         """Make a link for a class."""
         name, module = object.__name__, sys.modules.get(object.__module__)
-        if hasattr(module, name) and getattr(module, name) is object:
+        if ma_atrybut(module, name) and pobierz_atrybut(module, name) is object:
             return '<a href="%s.html#%s">%s</a>' % (
                 module.__name__, name, classname(object, modname))
         return classname(object, modname)
@@ -690,7 +690,7 @@ class HTMLDoc(Doc):
         """Make a link for the enclosing class or module."""
         link = None
         name, module = object.__name__, sys.modules.get(object.__module__)
-        if hasattr(module, name) and getattr(module, name) is object:
+        if ma_atrybut(module, name) and pobierz_atrybut(module, name) is object:
             if '.' in object.__qualname__:
                 name = object.__qualname__.rpartition('.')[0]
                 if object.__module__ != modname:
@@ -747,10 +747,10 @@ class HTMLDoc(Doc):
                 url = escape(all).replace('"', '&quot;')
                 results.append('<a href="%s">%s</a>' % (url, url))
             elif rfc:
-                url = 'https://www.rfc-editor.org/rfc/rfc%d.txt' % int(rfc)
+                url = 'https://www.rfc-editor.org/rfc/rfc%d.txt' % liczba_całkowita(rfc)
                 results.append('<a href="%s">%s</a>' % (url, escape(all)))
             elif pep:
-                url = 'https://peps.python.org/pep-%04d/' % int(pep)
+                url = 'https://peps.python.org/pep-%04d/' % liczba_całkowita(pep)
                 results.append('<a href="%s">%s</a>' % (url, escape(all)))
             elif selfdot:
                 # Create a link for methods like 'self.method(...)'
@@ -773,7 +773,7 @@ class HTMLDoc(Doc):
         """Produce HTML for a class tree as given by inspect.getclasstree()."""
         result = ''
         for entry in tree:
-            if isinstance(entry, tuple):
+            if jest_instancją(entry, krotka):
                 c, bases = entry
                 result = result + '<dt class="heading-text">'
                 result = result + self.classlink(c, modname)
@@ -783,7 +783,7 @@ class HTMLDoc(Doc):
                         parents.append(self.classlink(base, modname))
                     result = result + '(' + ', '.join(parents) + ')'
                 result = result + '\n</dt>'
-            elif isinstance(entry, list):
+            elif jest_instancją(entry, lista):
                 result = result + '<dd>\n%s</dd>\n' % self.formattree(
                     entry, modname, c)
         return '<dl>\n%s</dl>\n' % result
@@ -793,11 +793,11 @@ class HTMLDoc(Doc):
         name = object.__name__ # ignore the passed-in name
         try:
             all = object.__all__
-        except AttributeError:
+        except BłądAtrybutu:
             all = None
         parts = name.split('.')
         links = []
-        for i in range(len(parts)-1):
+        for i in zakres(długość(parts)-1):
             links.append(
                 '<a href="%s.html" class="white">%s</a>' %
                 ('.'.join(parts[:i+1]), parts[i]))
@@ -808,7 +808,7 @@ class HTMLDoc(Doc):
             import urllib.request
             url = urllib.request.pathname2url(path)
             filelink = self.filelink(url, path)
-        except TypeError:
+        except BłądTypu:
             filelink = '(built-in)'
         info = []
 
@@ -816,13 +816,13 @@ class HTMLDoc(Doc):
             if version[:11] == '$' + 'Revision: ' and version[-1:] == '$':
                 version = version[11:-1].strip()
             info.append('version %s' % self.escape(version))
-        if hasattr(object, '__date__'):
-            info.append(self.escape(str(object.__date__)))
+        if ma_atrybut(object, '__date__'):
+            info.append(self.escape(tekst(object.__date__)))
         if info:
             head = head + ' (%s)' % ', '.join(info)
         docloc = self.getdocloc(object)
         if docloc is not None:
-            docloc = '<br><a href="%(docloc)s">Module Reference</a>' % locals()
+            docloc = '<br><a href="%(docloc)s">Module Reference</a>' % zmienne_lokalne()
         else:
             docloc = ''
         result = self.heading(head, '<a href=".">index</a><br>' + filelink + docloc)
@@ -841,8 +841,8 @@ class HTMLDoc(Doc):
             for base in value.__bases__:
                 key, modname = base.__name__, base.__module__
                 module = sys.modules.get(modname)
-                if modname != name and module and hasattr(module, key):
-                    if getattr(module, key) is base:
+                if modname != name and module and ma_atrybut(module, key):
+                    if pobierz_atrybut(module, key) is base:
                         if not key in cdict:
                             cdict[key] = cdict[base] = modname + '.html#' + key
         funcs, fdict = [], {}
@@ -864,7 +864,7 @@ class HTMLDoc(Doc):
         doc = doc and '<span class="code">%s</span>' % doc
         result = result + '<p>%s</p>\n' % doc
 
-        if hasattr(object, '__path__'):
+        if ma_atrybut(object, '__path__'):
             modpkgs = []
             for importer, modname, ispkg in pkgutil.iter_modules(object.__path__):
                 modpkgs.append((modname, name, ispkg, 0))
@@ -898,11 +898,11 @@ class HTMLDoc(Doc):
                 contents.append(self.document(value, key))
             result = result + self.bigsection(
                 'Data', 'data', '<br>\n'.join(contents))
-        if hasattr(object, '__author__'):
-            contents = self.markup(str(object.__author__), self.preformat)
+        if ma_atrybut(object, '__author__'):
+            contents = self.markup(tekst(object.__author__), self.preformat)
             result = result + self.bigsection('Author', 'author', contents)
-        if hasattr(object, '__credits__'):
-            contents = self.markup(str(object.__credits__), self.preformat)
+        if ma_atrybut(object, '__credits__'):
+            contents = self.markup(tekst(object.__credits__), self.preformat)
             result = result + self.bigsection('Credits', 'credits', contents)
 
         return result
@@ -929,7 +929,7 @@ class HTMLDoc(Doc):
 
         # List the mro, if non-trivial.
         mro = deque(inspect.getmro(object))
-        if len(mro) > 2:
+        if długość(mro) > 2:
             hr.maybe()
             push('<dl><dt>Method resolution order:</dt>\n')
             for base in mro:
@@ -944,8 +944,8 @@ class HTMLDoc(Doc):
                 push(msg)
                 for name, kind, homecls, value in ok:
                     try:
-                        value = getattr(object, name)
-                    except Exception:
+                        value = pobierz_atrybut(object, name)
+                    except Wyjątek:
                         # Some descriptors may meet a failure in their __get__.
                         # (bug #1785)
                         push(self.docdata(value, name, mod))
@@ -970,7 +970,7 @@ class HTMLDoc(Doc):
                 hr.maybe()
                 push(msg)
                 for name, kind, homecls, value in ok:
-                    base = self.docother(getattr(object, name), name, mod)
+                    base = self.docother(pobierz_atrybut(object, name), name, mod)
                     doc = getdoc(value)
                     if not doc:
                         push('<dl><dt>%s</dl>\n' % base)
@@ -990,8 +990,8 @@ class HTMLDoc(Doc):
         for key, kind, homecls, value in attrs:
             mdict[key] = anchor = '#' + name + '-' + key
             try:
-                value = getattr(object, name)
-            except Exception:
+                value = pobierz_atrybut(object, name)
+            except Wyjątek:
                 # Some descriptors may meet a failure in their __get__.
                 # (bug #1785)
                 pass
@@ -999,7 +999,7 @@ class HTMLDoc(Doc):
                 # The value may not be hashable (e.g., a data attr with
                 # a dict or list value).
                 mdict[value] = anchor
-            except TypeError:
+            except BłądTypu:
                 pass
 
         while attrs:
@@ -1082,7 +1082,7 @@ class HTMLDoc(Doc):
         if _is_bound_method(object):
             imself = object.__self__
             if imself is cl:
-                imfunc = getattr(object, '__func__', None)
+                imfunc = pobierz_atrybut(object, '__func__', None)
             elif inspect.isclass(imself):
                 note = ' class method of %s' % self.classlink(imself, mod)
             else:
@@ -1092,7 +1092,7 @@ class HTMLDoc(Doc):
               inspect.ismethodwrapper(object)):
             try:
                 objclass = object.__objclass__
-            except AttributeError:
+            except BłądAtrybutu:
                 pass
             else:
                 if cl is None:
@@ -1178,7 +1178,7 @@ class HTMLDoc(Doc):
         modpkgs = []
         if shadowed is None: shadowed = {}
         for importer, name, ispkg in pkgutil.iter_modules([dir]):
-            if any((0xD800 <= ord(ch) <= 0xDFFF) for ch in name):
+            if którakolwiek((0xD800 <= kod_znaku(ch) <= 0xDFFF) for ch in name):
                 # ignore a module if its name contains a surrogate character
                 continue
             modpkgs.append((name, '', ispkg, name in shadowed))
@@ -1199,15 +1199,15 @@ class TextRepr(Repr):
         self.maxstring = self.maxother = 100
 
     def repr1(self, x, level):
-        if hasattr(type(x), '__name__'):
-            methodname = 'repr_' + '_'.join(type(x).__name__.split())
-            if hasattr(self, methodname):
-                return getattr(self, methodname)(x, level)
-        return cram(stripid(repr(x)), self.maxother)
+        if ma_atrybut(rodzaj(x), '__name__'):
+            methodname = 'repr_' + '_'.join(rodzaj(x).__name__.split())
+            if ma_atrybut(self, methodname):
+                return pobierz_atrybut(self, methodname)(x, level)
+        return cram(stripid(reprezentacja(x)), self.maxother)
 
     def repr_string(self, x, level):
         test = cram(x, self.maxstring)
-        testrepr = repr(test)
+        testrepr = reprezentacja(test)
         if '\\' in test and '\\' not in replace(testrepr, r'\\', ''):
             # Backslashes are only literal in the string and are never
             # needed to make any special characters, so show a raw string.
@@ -1218,7 +1218,7 @@ class TextRepr(Repr):
 
     def repr_instance(self, x, level):
         try:
-            return cram(stripid(repr(x)), self.maxstring)
+            return cram(stripid(reprezentacja(x)), self.maxstring)
         except:
             return '<%s instance>' % x.__class__.__name__
 
@@ -1251,14 +1251,14 @@ class TextDoc(Doc):
         """Render in text a class tree as returned by inspect.getclasstree()."""
         result = ''
         for entry in tree:
-            if isinstance(entry, tuple):
+            if jest_instancją(entry, krotka):
                 c, bases = entry
                 result = result + prefix + classname(c, modname)
                 if bases and bases != (parent,):
                     parents = (classname(c, modname) for c in bases)
                     result = result + '(%s)' % ', '.join(parents)
                 result = result + '\n'
-            elif isinstance(entry, list):
+            elif jest_instancją(entry, lista):
                 result = result + self.formattree(
                     entry, modname, c, prefix + '    ')
         return result
@@ -1268,7 +1268,7 @@ class TextDoc(Doc):
         name = object.__name__ # ignore the passed-in name
         synop, desc = splitdoc(getdoc(object))
         result = self.section('NAME', name + (synop and ' - ' + synop))
-        all = getattr(object, '__all__', None)
+        all = pobierz_atrybut(object, '__all__', None)
         docloc = self.getdocloc(object)
         if docloc is not None:
             result = result + self.section('MODULE REFERENCE', docloc + """
@@ -1304,8 +1304,8 @@ location listed above.
                 data.append((key, value))
 
         modpkgs = []
-        modpkgs_names = set()
-        if hasattr(object, '__path__'):
+        modpkgs_names = zbiór()
+        if ma_atrybut(object, '__path__'):
             for importer, modname, ispkg in pkgutil.iter_modules(object.__path__):
                 modpkgs_names.add(modname)
                 if ispkg:
@@ -1351,15 +1351,15 @@ location listed above.
             if version[:11] == '$' + 'Revision: ' and version[-1:] == '$':
                 version = version[11:-1].strip()
             result = result + self.section('VERSION', version)
-        if hasattr(object, '__date__'):
-            result = result + self.section('DATE', str(object.__date__))
-        if hasattr(object, '__author__'):
-            result = result + self.section('AUTHOR', str(object.__author__))
-        if hasattr(object, '__credits__'):
-            result = result + self.section('CREDITS', str(object.__credits__))
+        if ma_atrybut(object, '__date__'):
+            result = result + self.section('DATE', tekst(object.__date__))
+        if ma_atrybut(object, '__author__'):
+            result = result + self.section('AUTHOR', tekst(object.__author__))
+        if ma_atrybut(object, '__credits__'):
+            result = result + self.section('CREDITS', tekst(object.__credits__))
         try:
             file = inspect.getabsfile(object)
-        except TypeError:
+        except BłądTypu:
             file = '(built-in)'
         result = result + self.section('FILE', file)
         return result
@@ -1378,7 +1378,7 @@ location listed above.
         else:
             title = self.bold(name) + ' = class ' + realname
         if bases:
-            parents = map(makename, bases)
+            parents = przekształć(makename, bases)
             title = title + '(%s)' % ', '.join(parents)
 
         contents = []
@@ -1394,20 +1394,20 @@ location listed above.
 
         # List the mro, if non-trivial.
         mro = deque(inspect.getmro(object))
-        if len(mro) > 2:
+        if długość(mro) > 2:
             push("Method resolution order:")
             for base in mro:
                 push('    ' + makename(base))
             push('')
 
         # List the built-in subclasses, if any:
-        subclasses = sorted(
-            (str(cls.__name__) for cls in type.__subclasses__(object)
+        subclasses = posortuj(
+            (tekst(cls.__name__) for cls in rodzaj.__subclasses__(object)
              if (not cls.__name__.startswith("_") and
-                 getattr(cls, '__module__', '') == "builtins")),
-            key=str.lower
+                 pobierz_atrybut(cls, '__module__', '') == "builtins")),
+            key=tekst.lower
         )
-        no_of_subclasses = len(subclasses)
+        no_of_subclasses = długość(subclasses)
         MAX_SUBCLASSES_TO_DISPLAY = 4
         if subclasses:
             push("Built-in subclasses:")
@@ -1415,7 +1415,7 @@ location listed above.
                 push('    ' + subclassname)
             if no_of_subclasses > MAX_SUBCLASSES_TO_DISPLAY:
                 push('    ... and ' +
-                     str(no_of_subclasses - MAX_SUBCLASSES_TO_DISPLAY) +
+                     tekst(no_of_subclasses - MAX_SUBCLASSES_TO_DISPLAY) +
                      ' other subclasses')
             push('')
 
@@ -1436,8 +1436,8 @@ location listed above.
                 push(msg)
                 for name, kind, homecls, value in ok:
                     try:
-                        value = getattr(object, name)
-                    except Exception:
+                        value = pobierz_atrybut(object, name)
+                    except Wyjątek:
                         # Some descriptors may meet a failure in their __get__.
                         # (bug #1785)
                         push(self.docdata(value, name, mod))
@@ -1463,8 +1463,8 @@ location listed above.
                 for name, kind, homecls, value in ok:
                     doc = getdoc(value)
                     try:
-                        obj = getattr(object, name)
-                    except AttributeError:
+                        obj = pobierz_atrybut(object, name)
+                    except BłądAtrybutu:
                         obj = homecls.__dict__[name]
                     push(self.docother(obj, name, mod, maxlen=70, doc=doc) +
                          '\n')
@@ -1530,7 +1530,7 @@ location listed above.
         if _is_bound_method(object):
             imself = object.__self__
             if imself is cl:
-                imfunc = getattr(object, '__func__', None)
+                imfunc = pobierz_atrybut(object, '__func__', None)
             elif inspect.isclass(imself):
                 note = ' class method of %s' % classname(imself, mod)
             else:
@@ -1540,7 +1540,7 @@ location listed above.
               inspect.ismethodwrapper(object)):
             try:
                 objclass = object.__objclass__
-            except AttributeError:
+            except BłądAtrybutu:
                 pass
             else:
                 if cl is None:
@@ -1614,13 +1614,13 @@ location listed above.
         repr = self.repr(object)
         if maxlen:
             line = (name and name + ' = ' or '') + repr
-            chop = maxlen - len(line)
+            chop = maxlen - długość(line)
             if chop < 0: repr = repr[:chop] + '...'
         line = (name and self.bold(name) + ' = ' or '') + repr
         if not doc:
             doc = getdoc(object)
         if doc:
-            line += '\n' + self.indent(str(doc)) + '\n'
+            line += '\n' + self.indent(tekst(doc)) + '\n'
         return line
 
 class _PlainTextDoc(TextDoc):
@@ -1641,7 +1641,7 @@ def describe(thing):
     if inspect.ismodule(thing):
         if thing.__name__ in sys.builtin_module_names:
             return 'built-in module ' + thing.__name__
-        if hasattr(thing, '__path__'):
+        if ma_atrybut(thing, '__path__'):
             return 'package ' + thing.__name__
         else:
             return 'module ' + thing.__name__
@@ -1666,15 +1666,15 @@ def describe(thing):
     if inspect.ismethoddescriptor(thing):
         try:
             return 'method descriptor ' + thing.__name__
-        except AttributeError:
+        except BłądAtrybutu:
             pass
-    return type(thing).__name__
+    return rodzaj(thing).__name__
 
 def locate(path, forceload=0):
     """Locate an object by name or dotted path, importing as necessary."""
     parts = [part for part in path.split('.') if part]
     module, n = None, 0
-    while n < len(parts):
+    while n < długość(parts):
         nextmodule = safeimport('.'.join(parts[:n+1]), forceload)
         if nextmodule: module, n = nextmodule, n + 1
         else: break
@@ -1684,8 +1684,8 @@ def locate(path, forceload=0):
         object = builtins
     for part in parts[n:]:
         try:
-            object = getattr(object, part)
-        except AttributeError:
+            object = pobierz_atrybut(object, part)
+        except BłądAtrybutu:
             return None
     return object
 
@@ -1697,17 +1697,17 @@ html = HTMLDoc()
 
 def resolve(thing, forceload=0):
     """Given an object or a path to an object, get the object and its name."""
-    if isinstance(thing, str):
+    if jest_instancją(thing, tekst):
         object = locate(thing, forceload)
         if object is None:
-            raise ImportError('''\
+            raise BłądImportu('''\
 No Python documentation found for %r.
 Use help() to get the interactive help utility.
 Use help(str) for help on the str class.''' % thing)
         return object, thing
     else:
-        name = getattr(thing, '__name__', None)
-        return thing, name if isinstance(name, str) else None
+        name = pobierz_atrybut(thing, '__name__', None)
+        return thing, name if jest_instancją(name, tekst) else None
 
 def render_doc(thing, title='Python Library Documentation: %s', forceload=0,
         renderer=None):
@@ -1729,10 +1729,10 @@ def render_doc(thing, title='Python Library Documentation: %s', forceload=0,
               _getdoc(object)):
         # If the passed object is a piece of data or an instance,
         # document its available methods instead of its value.
-        if hasattr(object, '__origin__'):
+        if ma_atrybut(object, '__origin__'):
             object = object.__origin__
         else:
-            object = type(object)
+            object = rodzaj(object)
             desc += ' object'
     return title % desc + '\n\n' + renderer.document(object, name)
 
@@ -1741,34 +1741,34 @@ def doc(thing, title='Python Library Documentation: %s', forceload=0,
     """Display text documentation, given an object or a path to an object."""
     if output is None:
         try:
-            if isinstance(thing, str):
+            if jest_instancją(thing, tekst):
                 what = thing
             else:
-                what = getattr(thing, '__qualname__', None)
-                if not isinstance(what, str):
-                    what = getattr(thing, '__name__', None)
-                    if not isinstance(what, str):
-                        what = type(thing).__name__ + ' object'
+                what = pobierz_atrybut(thing, '__qualname__', None)
+                if not jest_instancją(what, tekst):
+                    what = pobierz_atrybut(thing, '__name__', None)
+                    if not jest_instancją(what, tekst):
+                        what = rodzaj(thing).__name__ + ' object'
             pager(render_doc(thing, title, forceload), f'Help on {what!s}')
-        except ImportError as exc:
+        except BłądImportu as exc:
             if is_cli:
                 raise
-            print(exc)
+            wyświetl(exc)
     else:
         try:
             s = render_doc(thing, title, forceload, plaintext)
-        except ImportError as exc:
-            s = str(exc)
+        except BłądImportu as exc:
+            s = tekst(exc)
         output.write(s)
 
 def writedoc(thing, forceload=0):
     """Write HTML documentation to a file in the current directory."""
     object, name = resolve(thing, forceload)
     page = html.page(describe(object), html.document(object, name))
-    with open(name + '.html', 'w', encoding='utf-8',
+    with otwórz(name + '.html', 'w', encoding='utf-8',
               errors='backslashreplace') as file:
         file.write(page)
-    print('wrote', name + '.html')
+    wyświetl('wrote', name + '.html')
 
 def writedocs(dir, pkgpath='', done=None):
     """Write out HTML documentation for all modules in a directory tree."""
@@ -1991,11 +1991,11 @@ class Helper:
         self._input = input
         self._output = output
 
-    @property
+    @właściwość
     def input(self):
         return self._input or sys.stdin
 
-    @property
+    @właściwość
     def output(self):
         return self._output or sys.stdout
 
@@ -2006,12 +2006,12 @@ class Helper:
         return '<%s.%s instance>' % (self.__class__.__module__,
                                      self.__class__.__qualname__)
 
-    _GoInteractive = object()
+    _GoInteractive = obiekt()
     def __call__(self, request=_GoInteractive):
         if request is not self._GoInteractive:
             try:
                 self.help(request)
-            except ImportError as err:
+            except BłądImportu as err:
                 self.output.write(f'{err}\n')
         else:
             self.intro()
@@ -2028,7 +2028,7 @@ has the same effect as typing a particular string at the help> prompt.
         while True:
             try:
                 request = self.getline('help> ')
-            except (KeyboardInterrupt, EOFError):
+            except (PrzerwanieKlawiatury, BłądKońcaPliku):
                 break
             request = request.strip()
             if not request:
@@ -2036,7 +2036,7 @@ has the same effect as typing a particular string at the help> prompt.
 
             # Make sure significant trailing quoting marks of literals don't
             # get deleted while cleaning input
-            if (len(request) > 2 and request[0] == request[-1] in ("'", '"')
+            if (długość(request) > 2 and request[0] == request[-1] in ("'", '"')
                     and request[0] not in request[1:-1]):
                 request = request[1:-1]
             if request.lower() in ('q', 'quit', 'exit'): break
@@ -2048,14 +2048,14 @@ has the same effect as typing a particular string at the help> prompt.
     def getline(self, prompt):
         """Read one line, using input() when appropriate."""
         if self.input is sys.stdin:
-            return input(prompt)
+            return wprowadź(prompt)
         else:
             self.output.write(prompt)
             self.output.flush()
             return self.input.readline()
 
     def help(self, request, is_cli=False):
-        if isinstance(request, str):
+        if jest_instancją(request, tekst):
             request = request.strip()
             if request == 'keywords': self.listkeywords()
             elif request == 'symbols': self.listsymbols()
@@ -2066,12 +2066,12 @@ has the same effect as typing a particular string at the help> prompt.
             elif request in self.symbols: self.showsymbol(request)
             elif request in ['True', 'False', 'None']:
                 # special case these keywords since they are objects too
-                doc(eval(request), 'Help on %s:', output=self._output, is_cli=is_cli)
+                doc(oblicz(request), 'Help on %s:', output=self._output, is_cli=is_cli)
             elif request in self.keywords: self.showtopic(request)
             elif request in self.topics: self.showtopic(request)
             elif request: doc(request, 'Help on %s:', output=self._output, is_cli=is_cli)
-            else: doc(str, 'Help on %s:', output=self._output, is_cli=is_cli)
-        elif isinstance(request, Helper): self()
+            else: doc(tekst, 'Help on %s:', output=self._output, is_cli=is_cli)
+        elif jest_instancją(request, Helper): self()
         else: doc(request, 'Help on %s:', output=self._output, is_cli=is_cli)
         self.output.write('\n')
 
@@ -2079,16 +2079,16 @@ has the same effect as typing a particular string at the help> prompt.
         self.output.write(_introdoc())
 
     def list(self, items, columns=4, width=80):
-        items = sorted(items)
+        items = posortuj(items)
         colw = width // columns
-        rows = (len(items) + columns - 1) // columns
-        for row in range(rows):
-            for col in range(columns):
+        rows = (długość(items) + columns - 1) // columns
+        for row in zakres(rows):
+            for col in zakres(columns):
                 i = col * rows + row
-                if i < len(items):
+                if i < długość(items):
                     self.output.write(items[i])
                     if col < columns - 1:
-                        self.output.write(' ' + ' ' * (colw - 1 - len(items[i])))
+                        self.output.write(' ' + ' ' * (colw - 1 - długość(items[i])))
             self.output.write('\n')
 
     def listkeywords(self):
@@ -2116,7 +2116,7 @@ Here is a list of available topics.  Enter any topic name to get more help.
     def showtopic(self, topic, more_xrefs=''):
         try:
             import pydoc_data.topics
-        except ImportError:
+        except BłądImportu:
             self.output.write('''
 Sorry, topic and keyword documentation is not available because the
 module "pydoc_data.topics" could not be found.
@@ -2124,16 +2124,16 @@ module "pydoc_data.topics" could not be found.
             return
         target = self.topics.get(topic, self.keywords.get(topic))
         if not target:
-            self.output.write('no documentation found for %s\n' % repr(topic))
+            self.output.write('no documentation found for %s\n' % reprezentacja(topic))
             return
-        if isinstance(target, str):
+        if jest_instancją(target, tekst):
             return self.showtopic(target, more_xrefs)
 
         label, xrefs = target
         try:
             doc = pydoc_data.topics.topics[label]
-        except KeyError:
-            self.output.write('no documentation found for %s\n' % repr(topic))
+        except BłądKlucza:
+            self.output.write('no documentation found for %s\n' % reprezentacja(topic))
             return
         doc = doc.strip() + '\n'
         if more_xrefs:
@@ -2159,15 +2159,15 @@ module "pydoc_data.topics" could not be found.
         """
         try:
             import pydoc_data.topics
-        except ImportError:
+        except BłądImportu:
             return('''
 Sorry, topic and keyword documentation is not available because the
 module "pydoc_data.topics" could not be found.
 ''' , '')
         target = self.topics.get(topic, self.keywords.get(topic))
         if not target:
-            raise ValueError('could not find topic')
-        if isinstance(target, str):
+            raise BłądWartości('could not find topic')
+        if jest_instancją(target, tekst):
             return self._gettopic(target, more_xrefs)
         label, xrefs = target
         doc = pydoc_data.topics.topics[label]
@@ -2239,31 +2239,31 @@ class ModuleScanner:
             else:
                 try:
                     spec = importer.find_spec(modname)
-                except SyntaxError:
+                except BłądSkładni:
                     # raised by tests for bad coding cookies or BOM
                     continue
                 loader = spec.loader
-                if hasattr(loader, 'get_source'):
+                if ma_atrybut(loader, 'get_source'):
                     try:
                         source = loader.get_source(modname)
-                    except Exception:
+                    except Wyjątek:
                         if onerror:
                             onerror(modname)
                         continue
                     desc = source_synopsis(io.StringIO(source)) or ''
-                    if hasattr(loader, 'get_filename'):
+                    if ma_atrybut(loader, 'get_filename'):
                         path = loader.get_filename(modname)
                     else:
                         path = None
                 else:
                     try:
                         module = importlib._bootstrap._load(spec)
-                    except ImportError:
+                    except BłądImportu:
                         if onerror:
                             onerror(modname)
                         continue
                     desc = module.__doc__.splitlines()[0] if module.__doc__ else ''
-                    path = getattr(module,'__file__',None)
+                    path = pobierz_atrybut(module,'__file__',None)
                 name = modname + ' - ' + desc
                 if name.lower().find(key) >= 0:
                     callback(path, modname, desc)
@@ -2276,7 +2276,7 @@ def apropos(key):
     def callback(path, modname, desc):
         if modname[-9:] == '.__init__':
             modname = modname[:-9] + ' (package)'
-        print(modname, desc and '- ' + desc)
+        wyświetl(modname, desc and '- ' + desc)
     def onerror(modname):
         pass
     with warnings.catch_warnings():
@@ -2394,7 +2394,7 @@ def _start_server(urlhandler, hostname, port):
         def __init__(self, urlhandler, host, port):
             self.urlhandler = urlhandler
             self.host = host
-            self.port = int(port)
+            self.port = liczba_całkowita(port)
             threading.Thread.__init__(self)
             self.serving = False
             self.error = None
@@ -2406,11 +2406,11 @@ def _start_server(urlhandler, hostname, port):
                 DocServer.base = http.server.HTTPServer
                 DocServer.handler = DocHandler
                 DocHandler.MessageClass = email.message.Message
-                DocHandler.urlhandler = staticmethod(self.urlhandler)
+                DocHandler.urlhandler = metoda_statyczna(self.urlhandler)
                 docsvr = DocServer(self.host, self.port, self.ready)
                 self.docserver = docsvr
                 docsvr.serve_until_quit()
-            except Exception as err:
+            except Wyjątek as err:
                 self.error = err
 
         def ready(self, server):
@@ -2557,7 +2557,7 @@ def _url_handler(url, content_type="text/html"):
         heading = html.heading(
             '<strong class="title">INDEX</strong>',
         )
-        names = sorted(Helper.topics.keys())
+        names = posortuj(Helper.topics.keys())
 
         contents = html.multicolumn(names, bltinlink)
         contents = heading + html.bigsection(
@@ -2569,7 +2569,7 @@ def _url_handler(url, content_type="text/html"):
         heading = html.heading(
             '<strong class="title">INDEX</strong>',
         )
-        names = sorted(Helper.keywords.keys())
+        names = posortuj(Helper.keywords.keys())
 
         def bltinlink(name):
             return '<a href="topic?key=%s">%s</a>' % (name, name)
@@ -2594,7 +2594,7 @@ def _url_handler(url, content_type="text/html"):
         contents = '<pre>%s</pre>' % html.markup(contents)
         contents = html.bigsection(topic , 'index', contents)
         if xrefs:
-            xrefs = sorted(xrefs.split())
+            xrefs = posortuj(xrefs.split())
 
             def bltinlink(name):
                 return '<a href="topic?key=%s">%s</a>' % (name, name)
@@ -2607,7 +2607,7 @@ def _url_handler(url, content_type="text/html"):
     def html_getobj(url):
         obj = locate(url, forceload=1)
         if obj is None and url != 'None':
-            raise ValueError('could not find object')
+            raise BłądWartości('could not find object')
         title = describe(obj)
         content = html.document(obj, url)
         return title, content
@@ -2617,7 +2617,7 @@ def _url_handler(url, content_type="text/html"):
             '<strong class="title">Error</strong>',
         )
         contents = '<br>'.join(html.escape(line) for line in
-                               format_exception_only(type(exc), exc))
+                               format_exception_only(rodzaj(exc), exc))
         contents = heading + html.bigsection(url, 'error', contents)
         return "Error - %s" % url, contents
 
@@ -2641,7 +2641,7 @@ def _url_handler(url, content_type="text/html"):
                     # try topics first, then objects.
                     try:
                         title, content = html_topicpage(url)
-                    except ValueError:
+                    except BłądWartości:
                         title, content = html_getobj(url)
                 elif op == "get?key":
                     # try objects first, then topics.
@@ -2650,13 +2650,13 @@ def _url_handler(url, content_type="text/html"):
                     else:
                         try:
                             title, content = html_getobj(url)
-                        except ValueError:
+                        except BłądWartości:
                             title, content = html_topicpage(url)
                 else:
-                    raise ValueError('bad pydoc url')
+                    raise BłądWartości('bad pydoc url')
             else:
                 title, content = html_getobj(url)
-        except Exception as exc:
+        except Wyjątek as exc:
             # Catch any errors and display them in an error page.
             title, content = html_error(complete_url, exc)
         return html.page(title, content)
@@ -2666,12 +2666,12 @@ def _url_handler(url, content_type="text/html"):
     if content_type == 'text/css':
         path_here = os.path.dirname(os.path.realpath(__file__))
         css_path = os.path.join(path_here, url)
-        with open(css_path) as fp:
+        with otwórz(css_path) as fp:
             return ''.join(fp.readlines())
     elif content_type == 'text/html':
         return get_html_page(url)
     # Errors outside the url handler are caught by the server.
-    raise TypeError('unknown content type %r for url %s' % (content_type, url))
+    raise BłądTypu('unknown content type %r for url %s' % (content_type, url))
 
 
 def browse(port=0, *, open_browser=True, hostname='localhost'):
@@ -2683,36 +2683,36 @@ def browse(port=0, *, open_browser=True, hostname='localhost'):
     import webbrowser
     serverthread = _start_server(_url_handler, hostname, port)
     if serverthread.error:
-        print(serverthread.error)
+        wyświetl(serverthread.error)
         return
     if serverthread.serving:
         server_help_msg = 'Server commands: [b]rowser, [q]uit'
         if open_browser:
             webbrowser.open(serverthread.url)
         try:
-            print('Server ready at', serverthread.url)
-            print(server_help_msg)
+            wyświetl('Server ready at', serverthread.url)
+            wyświetl(server_help_msg)
             while serverthread.serving:
-                cmd = input('server> ')
+                cmd = wprowadź('server> ')
                 cmd = cmd.lower()
                 if cmd == 'q':
                     break
                 elif cmd == 'b':
                     webbrowser.open(serverthread.url)
                 else:
-                    print(server_help_msg)
-        except (KeyboardInterrupt, EOFError):
-            print()
+                    wyświetl(server_help_msg)
+        except (PrzerwanieKlawiatury, BłądKońcaPliku):
+            wyświetl()
         finally:
             if serverthread.serving:
                 serverthread.stop()
-                print('Server stopped')
+                wyświetl('Server stopped')
 
 
 # -------------------------------------------------- command-line interface
 
 def ispath(x):
-    return isinstance(x, str) and x.find(os.sep) >= 0
+    return jest_instancją(x, tekst) and x.find(os.sep) >= 0
 
 def _get_revised_path(given_path, argv0):
     """Ensures current directory is on returned path, and argv0 directory is not
@@ -2755,7 +2755,7 @@ def _adjust_cli_sys_path():
 def cli():
     """Command-line interface (looks at sys.argv to decide what to do)."""
     import getopt
-    class BadUsage(Exception): pass
+    class BadUsage(Wyjątek): pass
 
     _adjust_cli_sys_path()
 
@@ -2789,7 +2789,7 @@ def cli():
         if not args: raise BadUsage
         for arg in args:
             if ispath(arg) and not os.path.exists(arg):
-                print('file %r does not exist' % arg)
+                wyświetl('file %r does not exist' % arg)
                 sys.exit(1)
             try:
                 if ispath(arg) and os.path.isfile(arg):
@@ -2801,13 +2801,13 @@ def cli():
                         writedoc(arg)
                 else:
                     help.help(arg, is_cli=True)
-            except (ImportError, ErrorDuringImport) as value:
-                print(value)
+            except (BłądImportu, ErrorDuringImport) as value:
+                wyświetl(value)
                 sys.exit(1)
 
     except (getopt.error, BadUsage):
         cmd = os.path.splitext(os.path.basename(sys.argv[0]))[0]
-        print("""pydoc - the Python documentation tool
+        wyświetl("""pydoc - the Python documentation tool
 
 {cmd} <name> ...
     Show text documentation on something.  <name> may be the name of a

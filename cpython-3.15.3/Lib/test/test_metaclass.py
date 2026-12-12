@@ -286,7 +286,7 @@ Test setting attributes with a non-base type in mro() (gh-127773).
 import sys
 
 # Trace function introduces __locals__ which causes various tests to fail.
-if hasattr(sys, 'gettrace') and sys.gettrace():
+if ma_atrybut(sys, 'gettrace') and sys.gettrace():
     __test__ = {}
 else:
     __test__ = {'doctests' : doctests}

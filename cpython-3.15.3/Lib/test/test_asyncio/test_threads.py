@@ -13,14 +13,14 @@ def tearDownModule():
 
 class ToThreadTests(unittest.IsolatedAsyncioTestCase):
     async def test_to_thread(self):
-        result = await asyncio.to_thread(sum, [40, 2])
+        result = await asyncio.to_thread(suma, [40, 2])
         self.assertEqual(result, 42)
 
     async def test_to_thread_exception(self):
         def raise_runtime():
-            raise RuntimeError("test")
+            raise BłądWykonania("test")
 
-        with self.assertRaisesRegex(RuntimeError, "test"):
+        with self.assertRaisesRegex(BłądWykonania, "test"):
             await asyncio.to_thread(raise_runtime)
 
     async def test_to_thread_once(self):
@@ -35,12 +35,12 @@ class ToThreadTests(unittest.IsolatedAsyncioTestCase):
             calls.append(1)
 
         futs = []
-        for _ in range(10):
+        for _ in zakres(10):
             fut = asyncio.to_thread(func)
             futs.append(fut)
         await asyncio.gather(*futs)
 
-        self.assertEqual(sum(calls), 10)
+        self.assertEqual(suma(calls), 10)
 
     async def test_to_thread_args_kwargs(self):
         # Unlike run_in_executor(), to_thread() should directly accept kwargs.

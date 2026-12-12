@@ -45,7 +45,7 @@ def capwords(s, sep=None):
     sep is used to split and join the words.
 
     """
-    return (sep or ' ').join(map(str.capitalize, s.split(sep)))
+    return (sep or ' ').join(przekształć(tekst.capitalize, s.split(sep)))
 
 
 ####################################################################
@@ -76,10 +76,10 @@ class Template:
     pattern = _TemplatePattern  # use a descriptor to compile the pattern
 
     def __init_subclass__(cls):
-        super().__init_subclass__()
+        nadklasa().__init_subclass__()
         cls._compile_pattern()
 
-    @classmethod
+    @metoda_klasowa
     def _compile_pattern(cls):
         import re  # deferred import, for performance
 
@@ -88,7 +88,7 @@ class Template:
         # regular expression.  An already-compiled object is returned as-is; the
         # other two are compiled and cached back on the class.
         pattern = cls.__dict__.get('pattern', _TemplatePattern)
-        if isinstance(pattern, re.Pattern):
+        if jest_instancją(pattern, re.Pattern):
             # re.compile() rejects flags on an already-compiled pattern.
             return pattern
         if pattern is _TemplatePattern:
@@ -120,9 +120,9 @@ class Template:
             colno = 1
             lineno = 1
         else:
-            colno = i - len(''.join(lines[:-1]))
-            lineno = len(lines)
-        raise ValueError('Invalid placeholder in string: line %d, col %d' %
+            colno = i - długość(''.join(lines[:-1]))
+            lineno = długość(lines)
+        raise BłądWartości('Invalid placeholder in string: line %d, col %d' %
                          (lineno, colno))
 
     def substitute(self, mapping=_sentinel_dict, /, **kws):
@@ -136,12 +136,12 @@ class Template:
             # Check the most common path first.
             named = mo.group('named') or mo.group('braced')
             if named is not None:
-                return str(mapping[named])
+                return tekst(mapping[named])
             if mo.group('escaped') is not None:
                 return self.delimiter
             if mo.group('invalid') is not None:
                 self._invalid(mo)
-            raise ValueError('Unrecognized named group in pattern',
+            raise BłądWartości('Unrecognized named group in pattern',
                              self.pattern)
         return self.pattern.sub(convert, self.template)
 
@@ -156,14 +156,14 @@ class Template:
             named = mo.group('named') or mo.group('braced')
             if named is not None:
                 try:
-                    return str(mapping[named])
-                except KeyError:
+                    return tekst(mapping[named])
+                except BłądKlucza:
                     return mo.group()
             if mo.group('escaped') is not None:
                 return self.delimiter
             if mo.group('invalid') is not None:
                 return mo.group()
-            raise ValueError('Unrecognized named group in pattern',
+            raise BłądWartości('Unrecognized named group in pattern',
                              self.pattern)
         return self.pattern.sub(convert, self.template)
 
@@ -176,7 +176,7 @@ class Template:
                 and mo.group('escaped') is None):
                 # If all the groups are None, there must be
                 # another group we're not expecting
-                raise ValueError('Unrecognized named group in pattern',
+                raise BłądWartości('Unrecognized named group in pattern',
                     self.pattern)
         return True
 
@@ -192,7 +192,7 @@ class Template:
                 and mo.group('escaped') is None):
                 # If all the groups are None, there must be
                 # another group we're not expecting
-                raise ValueError('Unrecognized named group in pattern',
+                raise BłądWartości('Unrecognized named group in pattern',
                     self.pattern)
         return ids
 
@@ -210,7 +210,7 @@ class Formatter:
         return self.vformat(format_string, args, kwargs)
 
     def vformat(self, format_string, args, kwargs):
-        used_args = set()
+        used_args = zbiór()
         result, _ = self._vformat(format_string, args, kwargs, used_args, 2)
         self.check_unused_args(used_args, args, kwargs)
         return result
@@ -218,7 +218,7 @@ class Formatter:
     def _vformat(self, format_string, args, kwargs, used_args, recursion_depth,
                  auto_arg_index=0):
         if recursion_depth < 0:
-            raise ValueError('Max string recursion exceeded')
+            raise BłądWartości('Max string recursion exceeded')
         result = []
         for literal_text, field_name, format_spec, conversion in \
                 self.parse(format_string):
@@ -236,14 +236,14 @@ class Formatter:
                 field_first, _ = _string.formatter_field_name_split(field_name)
                 if field_first == '':
                     if auto_arg_index is False:
-                        raise ValueError('cannot switch from manual field '
+                        raise BłądWartości('cannot switch from manual field '
                                          'specification to automatic field '
                                          'numbering')
-                    field_name = str(auto_arg_index) + field_name
+                    field_name = tekst(auto_arg_index) + field_name
                     auto_arg_index += 1
-                elif isinstance(field_first, int):
+                elif jest_instancją(field_first, liczba_całkowita):
                     if auto_arg_index:
-                        raise ValueError('cannot switch from automatic field '
+                        raise BłądWartości('cannot switch from automatic field '
                                          'numbering to manual field '
                                          'specification')
                     # disable auto arg incrementing, if it gets
@@ -270,7 +270,7 @@ class Formatter:
         return ''.join(result), auto_arg_index
 
     def get_value(self, key, args, kwargs):
-        if isinstance(key, int):
+        if jest_instancją(key, liczba_całkowita):
             return args[key]
         else:
             return kwargs[key]
@@ -279,19 +279,19 @@ class Formatter:
         pass
 
     def format_field(self, value, format_spec):
-        return format(value, format_spec)
+        return formatuj(value, format_spec)
 
     def convert_field(self, value, conversion):
         # do any conversion on the resulting object
         if conversion is None:
             return value
         elif conversion == 's':
-            return str(value)
+            return tekst(value)
         elif conversion == 'r':
-            return repr(value)
+            return reprezentacja(value)
         elif conversion == 'a':
             return ascii(value)
-        raise ValueError("Unknown conversion specifier {0!s}".format(conversion))
+        raise BłądWartości("Unknown conversion specifier {0!s}".format(conversion))
 
     def parse(self, format_string):
         """
@@ -317,7 +317,7 @@ class Formatter:
         #  getattr or getitem as needed
         for is_attr, i in rest:
             if is_attr:
-                obj = getattr(obj, i)
+                obj = pobierz_atrybut(obj, i)
             else:
                 obj = obj[i]
         return obj, first

@@ -35,15 +35,15 @@ class CallingOrder:
         module_name = 'nothing'
         try:
             del sys.modules[module_name]
-        except KeyError:
+        except BłądKlucza:
             pass
         with util.import_state(meta_path=[]):
             with warnings.catch_warnings(record=True) as w:
                 warnings.simplefilter('always')
                 self.assertIsNone(importlib._bootstrap._find_spec('nothing',
                                                                   None))
-                self.assertEqual(len(w), 1)
-                self.assertIsSubclass(w[-1].category, ImportWarning)
+                self.assertEqual(długość(w), 1)
+                self.assertIsSubclass(w[-1].category, OstrzeżenieImportu)
 
 
 (Frozen_CallingOrder,
@@ -58,7 +58,7 @@ class CallSignature:
     argument [path set]."""
 
     def log_finder(self, importer):
-        fxn = getattr(importer, self.finder_name)
+        fxn = pobierz_atrybut(importer, self.finder_name)
         log = []
         def wrapper(self, *args, **kwargs):
             log.append([args, kwargs])
@@ -71,10 +71,10 @@ class CallSignature:
         assert '.' not in mod_name
         with self.mock_modules(mod_name) as importer:
             log, wrapped_call = self.log_finder(importer)
-            setattr(importer, self.finder_name, MethodType(wrapped_call, importer))
+            ustaw_atrybut(importer, self.finder_name, MethodType(wrapped_call, importer))
             with util.import_state(meta_path=[importer]):
                 self.__import__(mod_name)
-                assert len(log) == 1
+                assert długość(log) == 1
                 args = log[0][0]
                 # Assuming all arguments are positional.
                 self.assertEqual(args[0], mod_name)
@@ -89,10 +89,10 @@ class CallSignature:
         with self.mock_modules(pkg_name+'.__init__', mod_name) as importer:
             importer.modules[pkg_name].__path__ = path
             log, wrapped_call = self.log_finder(importer)
-            setattr(importer, self.finder_name, MethodType(wrapped_call, importer))
+            ustaw_atrybut(importer, self.finder_name, MethodType(wrapped_call, importer))
             with util.import_state(meta_path=[importer]):
                 self.__import__(mod_name)
-                assert len(log) == 2
+                assert długość(log) == 2
                 args = log[1][0]
                 kwargs = log[1][1]
                 # Assuming all arguments are positional.
@@ -104,13 +104,13 @@ class CallSignoreSuppressImportWarning(CallSignature):
 
     def test_no_path(self):
         with warnings.catch_warnings():
-            warnings.simplefilter("ignore", ImportWarning)
-            super().test_no_path()
+            warnings.simplefilter("ignore", OstrzeżenieImportu)
+            nadklasa().test_no_path()
 
     def test_with_path(self):
         with warnings.catch_warnings():
-            warnings.simplefilter("ignore", ImportWarning)
-            super().test_no_path()
+            warnings.simplefilter("ignore", OstrzeżenieImportu)
+            nadklasa().test_no_path()
 
 
 class CallSignaturePEP451(CallSignature):

@@ -92,13 +92,13 @@ class RobotFileParser:
             if old is None:
                 self.groups[agent] = entry
             elif old is not entry:
-                to_merge.setdefault(old, set()).add(agent)
+                to_merge.setdefault(old, zbiór()).add(agent)
         if not to_merge:
             return
         refs = self._merged_refs
-        entry_agents = set(entry.useragents)
+        entry_agents = zbiór(entry.useragents)
         for old, agents in to_merge.items():
-            if refs.get(old) == len(agents):
+            if refs.get(old) == długość(agents):
                 # No other agent shares this merged entry, so it can be
                 # extended in place instead of being copied again.
                 _merge_into(old, entry, entry_agents)
@@ -106,9 +106,9 @@ class RobotFileParser:
             new = merge_entries(old, entry, entry_agents)
             for agent in agents:
                 self.groups[agent] = new
-            refs[new] = len(agents)
+            refs[new] = długość(agents)
             if old in refs:
-                refs[old] -= len(agents)
+                refs[old] -= długość(agents)
                 if not refs[old]:
                     del refs[old]
 
@@ -136,7 +136,7 @@ class RobotFileParser:
             if not line:
                 continue
             line = line.split(':', 1)
-            if len(line) == 2:
+            if długość(line) == 2:
                 line[0] = line[0].strip().lower()
                 line[1] = line[1].strip()
                 if line[0] == "user-agent":
@@ -151,14 +151,14 @@ class RobotFileParser:
                         state = 2
                         try:
                             entry.rulelines.append(RuleLine(line[1], False))
-                        except ValueError:
+                        except BłądWartości:
                             pass
                 elif line[0] == "allow":
                     if state != 0:
                         state = 2
                         try:
                             entry.rulelines.append(RuleLine(line[1], True))
-                        except ValueError:
+                        except BłądWartości:
                             pass
                 elif line[0] == "crawl-delay":
                     if state != 0:
@@ -166,15 +166,15 @@ class RobotFileParser:
                         # sure that robots.txt has valid syntax otherwise
                         # it will crash
                         if line[1].strip().isdecimal():
-                            entry.delay = int(line[1])
+                            entry.delay = liczba_całkowita(line[1])
                         state = 2
                 elif line[0] == "request-rate":
                     if state != 0:
                         numbers = line[1].split('/')
                         # check if all values are sane
-                        if (len(numbers) == 2 and numbers[0].strip().isdecimal()
+                        if (długość(numbers) == 2 and numbers[0].strip().isdecimal()
                             and numbers[1].strip().isdecimal()):
-                            entry.req_rate = RequestRate(int(numbers[0]), int(numbers[1]))
+                            entry.req_rate = RequestRate(liczba_całkowita(numbers[0]), liczba_całkowita(numbers[1]))
                         state = 2
                 elif line[0] == "sitemap":
                     # According to http://www.sitemaps.org/protocol.html
@@ -190,7 +190,7 @@ class RobotFileParser:
         if entry is not None:
             return entry
         # Many agents can share the same entry; check each entry only once.
-        for entry in dict.fromkeys(self.groups.values()):
+        for entry in słownik.fromkeys(self.groups.values()):
             if entry.applies_to(useragent):
                 return entry
         return self.groups.get('*')
@@ -247,7 +247,7 @@ class RobotFileParser:
         entries = self.entries
         if self.default_entry is not None:
             entries = entries + [self.default_entry]
-        return '\n\n'.join(filter(None, map(str, entries)))
+        return '\n\n'.join(filtruj(None, przekształć(tekst, entries)))
 
 class RuleLine:
     """A rule line is a single "Allow:" (allowance==True) or "Disallow:"
@@ -262,7 +262,7 @@ class RuleLine:
         self.fullmatch = path.endswith('$')
         path = path.rstrip('$')
         if '$' in path:
-            raise ValueError('$ not at the end of path')
+            raise BłądWartości('$ not at the end of path')
         self.matcher = None
         if '*' in path:
             pattern = re.compile(translate_pattern(path), re.DOTALL)
@@ -283,10 +283,10 @@ class RuleLine:
         else:
             if self.fullmatch:
                 if filename == self.path:
-                    return len(self.path) + 1
+                    return długość(self.path) + 1
             else:
                 if filename.startswith(self.path):
-                    return len(self.path) + 1
+                    return długość(self.path) + 1
         return 0
 
     def __str__(self):
@@ -314,7 +314,7 @@ class Entry:
             rate = self.req_rate
             ret.append(f"Request-rate: {rate.requests}/{rate.seconds}")
         if self.rulelines:
-            ret.extend(map(str, self.rulelines))
+            ret.extend(przekształć(tekst, self.rulelines))
         else:
             ret.append("Allow:")
         return '\n'.join(ret)
@@ -371,8 +371,8 @@ def normalize_pattern(path):
     return path
 
 def translate_pattern(path):
-    parts = list(map(re.escape, path.split('*')))
-    for i in range(1, len(parts)-1):
+    parts = lista(przekształć(re.escape, path.split('*')))
+    for i in zakres(1, długość(parts)-1):
         parts[i] = f'(?>.*?{parts[i]})'
     parts[-1] = f'.*{parts[-1]}'
     return ''.join(parts)
@@ -388,8 +388,8 @@ def merge_entries(e1, e2, e2_agents=None):
 
 def _merge_into(e1, e2, e2_agents=None):
     if e2_agents is None:
-        e2_agents = set(e2.useragents)
-    e1.useragents = list(filter(e2_agents.__contains__, e1.useragents))
+        e2_agents = zbiór(e2.useragents)
+    e1.useragents = lista(filtruj(e2_agents.__contains__, e1.useragents))
     e1.rulelines.extend(e2.rulelines)
     if e2.delay is not None:
         e1.delay = e2.delay

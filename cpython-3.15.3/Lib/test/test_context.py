@@ -13,7 +13,7 @@ from test.support import threading_helper
 
 try:
     from _testinternalcapi import hamt
-except ImportError:
+except BłądImportu:
     hamt = None
 
 
@@ -28,88 +28,88 @@ def isolated_context(func):
 
 class ContextTest(unittest.TestCase):
     def test_context_var_new_1(self):
-        with self.assertRaisesRegex(TypeError, 'takes exactly 1'):
+        with self.assertRaisesRegex(BłądTypu, 'takes exactly 1'):
             contextvars.ContextVar()
 
-        with self.assertRaisesRegex(TypeError, 'must be a str'):
+        with self.assertRaisesRegex(BłądTypu, 'must be a str'):
             contextvars.ContextVar(1)
 
         c = contextvars.ContextVar('aaa')
         self.assertEqual(c.name, 'aaa')
 
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             c.name = 'bbb'
 
-        self.assertNotEqual(hash(c), hash('aaa'))
+        self.assertNotEqual(skrót(c), skrót('aaa'))
 
     @isolated_context
     def test_context_var_repr_1(self):
         c = contextvars.ContextVar('a')
-        self.assertIn('a', repr(c))
+        self.assertIn('a', reprezentacja(c))
 
         c = contextvars.ContextVar('a', default=123)
-        self.assertIn('123', repr(c))
+        self.assertIn('123', reprezentacja(c))
 
         lst = []
         c = contextvars.ContextVar('a', default=lst)
         lst.append(c)
-        self.assertIn('...', repr(c))
-        self.assertIn('...', repr(lst))
+        self.assertIn('...', reprezentacja(c))
+        self.assertIn('...', reprezentacja(lst))
 
         t = c.set(1)
-        self.assertIn(repr(c), repr(t))
-        self.assertNotIn(' used ', repr(t))
+        self.assertIn(reprezentacja(c), reprezentacja(t))
+        self.assertNotIn(' used ', reprezentacja(t))
         c.reset(t)
-        self.assertIn(' used ', repr(t))
+        self.assertIn(' used ', reprezentacja(t))
 
     @isolated_context
     def test_token_repr_1(self):
         c = contextvars.ContextVar('a')
         tok = c.set(1)
-        self.assertRegex(repr(tok),
+        self.assertRegex(reprezentacja(tok),
                          r"^<Token var=<ContextVar name='a' "
                          r"at 0x[0-9a-fA-F]+> at 0x[0-9a-fA-F]+>$")
 
     def test_context_subclassing_1(self):
-        with self.assertRaisesRegex(TypeError, 'not an acceptable base type'):
+        with self.assertRaisesRegex(BłądTypu, 'not an acceptable base type'):
             class MyContextVar(contextvars.ContextVar):
                 # Potentially we might want ContextVars to be subclassable.
                 pass
 
-        with self.assertRaisesRegex(TypeError, 'not an acceptable base type'):
+        with self.assertRaisesRegex(BłądTypu, 'not an acceptable base type'):
             class MyContext(contextvars.Context):
                 pass
 
-        with self.assertRaisesRegex(TypeError, 'not an acceptable base type'):
+        with self.assertRaisesRegex(BłądTypu, 'not an acceptable base type'):
             class MyToken(contextvars.Token):
                 pass
 
     def test_context_new_1(self):
-        with self.assertRaisesRegex(TypeError, 'any arguments'):
+        with self.assertRaisesRegex(BłądTypu, 'any arguments'):
             contextvars.Context(1)
-        with self.assertRaisesRegex(TypeError, 'any arguments'):
+        with self.assertRaisesRegex(BłądTypu, 'any arguments'):
             contextvars.Context(1, a=1)
-        with self.assertRaisesRegex(TypeError, 'any arguments'):
+        with self.assertRaisesRegex(BłądTypu, 'any arguments'):
             contextvars.Context(a=1)
         contextvars.Context(**{})
 
     def test_context_new_unhashable_str_subclass(self):
         # gh-132002: it used to crash on unhashable str subtypes.
-        class weird_str(str):
+        class weird_str(tekst):
             def __eq__(self, other):
                 pass
 
-        with self.assertRaisesRegex(TypeError, 'unhashable type'):
+        with self.assertRaisesRegex(BłądTypu, 'unhashable type'):
             contextvars.ContextVar(weird_str())
 
     def test_context_typerrors_1(self):
         ctx = contextvars.Context()
 
-        with self.assertRaisesRegex(TypeError, 'ContextVar key was expected'):
+        with self.assertRaisesRegex(BłądTypu, 'ContextVar key was expected'):
             ctx[1]
-        with self.assertRaisesRegex(TypeError, 'ContextVar key was expected'):
+        with self.assertRaisesRegex(BłądTypu, 'ContextVar key was expected'):
             1 in ctx
-        with self.assertRaisesRegex(TypeError, 'ContextVar key was expected'):
+        with self.assertRaisesRegex(BłądTypu, 'ContextVar key was expected'):
             ctx.get(1)
 
     def test_context_get_context_1(self):
@@ -119,7 +119,7 @@ class ContextTest(unittest.TestCase):
     def test_context_run_1(self):
         ctx = contextvars.Context()
 
-        with self.assertRaisesRegex(TypeError, 'missing 1 required'):
+        with self.assertRaisesRegex(BłądTypu, 'missing 1 required'):
             ctx.run()
 
     def test_context_run_2(self):
@@ -156,11 +156,11 @@ class ContextTest(unittest.TestCase):
         def func(*args, **kwargs):
             1 / 0
 
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             ctx.run(func)
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             ctx.run(func, 1, 2)
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             ctx.run(func, 1, 2, a=123)
 
     @isolated_context
@@ -179,7 +179,7 @@ class ContextTest(unittest.TestCase):
             self.assertEqual(var.get(None), 'spam')
 
             cur = contextvars.copy_context()
-            self.assertEqual(len(cur), 1)
+            self.assertEqual(długość(cur), 1)
             self.assertEqual(cur[var], 'spam')
             return cur
 
@@ -197,7 +197,7 @@ class ContextTest(unittest.TestCase):
             var.set('spam')
             1 / 0
 
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             ctx.run(func)
 
         self.assertIsNone(var.get(None))
@@ -220,7 +220,7 @@ class ContextTest(unittest.TestCase):
         ctx = contextvars.Context()
 
         def fun():
-            with self.assertRaisesRegex(RuntimeError, 'is already entered'):
+            with self.assertRaisesRegex(BłądWykonania, 'is already entered'):
                 ctx.run(fun)
 
         ctx.run(fun)
@@ -228,7 +228,7 @@ class ContextTest(unittest.TestCase):
     @isolated_context
     def test_context_getset_1(self):
         c = contextvars.ContextVar('c')
-        with self.assertRaises(LookupError):
+        with self.assertRaises(BłądWyszukiwania):
             c.get()
 
         self.assertIsNone(c.get(None))
@@ -250,7 +250,7 @@ class ContextTest(unittest.TestCase):
         self.assertEqual(c.get(None), 42)
 
         c.set('spam2')
-        with self.assertRaisesRegex(RuntimeError, 'has already been used'):
+        with self.assertRaisesRegex(BłądWykonania, 'has already been used'):
             c.reset(t)
         self.assertEqual(c.get(), 'spam2')
 
@@ -258,26 +258,26 @@ class ContextTest(unittest.TestCase):
         self.assertIn(c, ctx1)
 
         c.reset(t0)
-        with self.assertRaisesRegex(RuntimeError, 'has already been used'):
+        with self.assertRaisesRegex(BłądWykonania, 'has already been used'):
             c.reset(t0)
         self.assertIsNone(c.get(None))
 
         self.assertIn(c, ctx1)
         self.assertEqual(ctx1[c], 'spam2')
         self.assertEqual(ctx1.get(c, 'aa'), 'spam2')
-        self.assertEqual(len(ctx1), 1)
-        self.assertEqual(list(ctx1.items()), [(c, 'spam2')])
-        self.assertEqual(list(ctx1.values()), ['spam2'])
-        self.assertEqual(list(ctx1.keys()), [c])
-        self.assertEqual(list(ctx1), [c])
+        self.assertEqual(długość(ctx1), 1)
+        self.assertEqual(lista(ctx1.items()), [(c, 'spam2')])
+        self.assertEqual(lista(ctx1.values()), ['spam2'])
+        self.assertEqual(lista(ctx1.keys()), [c])
+        self.assertEqual(lista(ctx1), [c])
 
         ctx2 = contextvars.copy_context()
         self.assertNotIn(c, ctx2)
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             ctx2[c]
         self.assertEqual(ctx2.get(c, 'aa'), 'aa')
-        self.assertEqual(len(ctx2), 0)
-        self.assertEqual(list(ctx2), [])
+        self.assertEqual(długość(ctx2), 0)
+        self.assertEqual(lista(ctx2), [])
 
     @isolated_context
     def test_context_getset_2(self):
@@ -285,7 +285,7 @@ class ContextTest(unittest.TestCase):
         v2 = contextvars.ContextVar('v2')
 
         t1 = v1.set(42)
-        with self.assertRaisesRegex(ValueError, 'by a different'):
+        with self.assertRaisesRegex(BłądWartości, 'by a different'):
             v2.reset(t1)
 
     @isolated_context
@@ -295,20 +295,20 @@ class ContextTest(unittest.TestCase):
 
         def fun():
             self.assertEqual(c.get(), 42)
-            with self.assertRaises(KeyError):
+            with self.assertRaises(BłądKlucza):
                 ctx[c]
             self.assertIsNone(ctx.get(c))
             self.assertEqual(ctx.get(c, 'spam'), 'spam')
             self.assertNotIn(c, ctx)
-            self.assertEqual(list(ctx.keys()), [])
+            self.assertEqual(lista(ctx.keys()), [])
 
             t = c.set(1)
-            self.assertEqual(list(ctx.keys()), [c])
+            self.assertEqual(lista(ctx.keys()), [c])
             self.assertEqual(ctx[c], 1)
 
             c.reset(t)
-            self.assertEqual(list(ctx.keys()), [])
-            with self.assertRaises(KeyError):
+            self.assertEqual(lista(ctx.keys()), [])
+            with self.assertRaises(BłądKlucza):
                 ctx[c]
 
         ctx.run(fun)
@@ -320,7 +320,7 @@ class ContextTest(unittest.TestCase):
 
         tok = ctx.run(c.set, 1)
 
-        with self.assertRaisesRegex(ValueError, 'different Context'):
+        with self.assertRaisesRegex(BłądWartości, 'different Context'):
             c.reset(tok)
 
     @isolated_context
@@ -377,7 +377,7 @@ class ContextTest(unittest.TestCase):
     def test_context_isinstance(self):
         ctx = contextvars.Context()
         self.assertIsInstance(ctx, collections.abc.Mapping)
-        self.assertTrue(issubclass(contextvars.Context, collections.abc.Mapping))
+        self.assertTrue(jest_podklasą(contextvars.Context, collections.abc.Mapping))
 
         mapping_methods = (
             '__contains__', '__eq__', '__getitem__', '__iter__', '__len__',
@@ -385,7 +385,7 @@ class ContextTest(unittest.TestCase):
         )
         for name in mapping_methods:
             with self.subTest(name=name):
-                self.assertTrue(callable(getattr(ctx, name)))
+                self.assertTrue(wywoływalny(pobierz_atrybut(ctx, name)))
 
     @isolated_context
     @threading_helper.requires_working_threading()
@@ -393,7 +393,7 @@ class ContextTest(unittest.TestCase):
         cvar = contextvars.ContextVar('cvar')
 
         def sub(num):
-            for i in range(10):
+            for i in zakres(10):
                 cvar.set(num + i)
                 time.sleep(random.uniform(0.001, 0.05))
                 self.assertEqual(cvar.get(), num + i)
@@ -401,10 +401,10 @@ class ContextTest(unittest.TestCase):
 
         tp = concurrent.futures.ThreadPoolExecutor(max_workers=10)
         try:
-            results = list(tp.map(sub, range(10)))
+            results = lista(tp.map(sub, zakres(10)))
         finally:
             tp.shutdown()
-        self.assertEqual(results, list(range(10)))
+        self.assertEqual(results, lista(zakres(10)))
 
     @isolated_context
     @threading_helper.requires_working_threading()
@@ -453,7 +453,7 @@ class ContextTest(unittest.TestCase):
 
         # You can also pass a new Context() object to start with an empty context
         def run_empty():
-            with self.assertRaises(LookupError):
+            with self.assertRaises(BłądWyszukiwania):
                 cvar.get()
 
         thread = threading.Thread(target=run_empty, context=contextvars.Context())
@@ -480,7 +480,7 @@ class ContextTest(unittest.TestCase):
             with c.set(36):
                 self.assertEqual(c.get(), 36)
 
-            with self.assertRaisesRegex(LookupError, "<ContextVar name='c'"):
+            with self.assertRaisesRegex(BłądWyszukiwania, "<ContextVar name='c'"):
                 c.get()
 
         ctx.run(fun)
@@ -492,11 +492,11 @@ class ContextTest(unittest.TestCase):
         def fun():
             with c.set(36):
                 self.assertEqual(c.get(), 36)
-                raise ValueError("custom exception")
+                raise BłądWartości("custom exception")
 
             self.assertEqual(c.get(), 42)
 
-        with self.assertRaisesRegex(ValueError, "custom exception"):
+        with self.assertRaisesRegex(BłądWartości, "custom exception"):
             ctx.run(fun)
 
     def test_token_contextmanager_reentrant(self):
@@ -506,7 +506,7 @@ class ContextTest(unittest.TestCase):
         def fun():
             token = c.set(36)
             with self.assertRaisesRegex(
-                    RuntimeError,
+                    BłądWykonania,
                     "<Token .+ has already been used once"
             ):
                 with token:
@@ -539,7 +539,7 @@ class ContextTest(unittest.TestCase):
 
         def fun():
             with self.assertRaisesRegex(
-                    RuntimeError,
+                    BłądWykonania,
                     "<Token .+ has already been used once"
             ):
                 with c.set(36) as token:
@@ -576,11 +576,11 @@ class ContextTest(unittest.TestCase):
 
         class ReentrantEq:
             def __eq__(self, other):
-                ctx1.run(lambda: var.set(object()))
+                ctx1.run(lambda: var.set(obiekt()))
                 return True
 
         ctx1.run(var.set, ReentrantEq())
-        ctx2.run(var.set, object())
+        ctx2.run(var.set, obiekt())
         ctx1 == ctx2
 
     def test_context_eq_reentrant_contextvar_set_in_hash(self):
@@ -590,10 +590,10 @@ class ContextTest(unittest.TestCase):
 
         class ReentrantHash:
             def __hash__(self):
-                ctx1.run(lambda: var.set(object()))
+                ctx1.run(lambda: var.set(obiekt()))
                 return 0
             def __eq__(self, other):
-                return isinstance(other, ReentrantHash)
+                return jest_instancją(other, ReentrantHash)
 
         ctx1.run(var.set, ReentrantHash())
         ctx2.run(var.set, ReentrantHash())
@@ -622,30 +622,30 @@ class HashKey:
         return self.hash
 
     def __eq__(self, other):
-        if not isinstance(other, HashKey):
-            return NotImplemented
+        if not jest_instancją(other, HashKey):
+            return Niezaimplementowane
 
         if self._crasher is not None and self._crasher.error_on_eq:
             raise EqError
 
         if self.error_on_eq_to is not None and self.error_on_eq_to is other:
-            raise ValueError(f'cannot compare {self!r} to {other!r}')
+            raise BłądWartości(f'cannot compare {self!r} to {other!r}')
         if other.error_on_eq_to is not None and other.error_on_eq_to is self:
-            raise ValueError(f'cannot compare {other!r} to {self!r}')
+            raise BłądWartości(f'cannot compare {other!r} to {self!r}')
 
         return (self.name, self.hash) == (other.name, other.hash)
 
 
-class KeyStr(str):
+class KeyStr(tekst):
     def __hash__(self):
         if HashKey._crasher is not None and HashKey._crasher.error_on_hash:
             raise HashingError
-        return super().__hash__()
+        return nadklasa().__hash__()
 
     def __eq__(self, other):
         if HashKey._crasher is not None and HashKey._crasher.error_on_eq:
             raise EqError
-        return super().__eq__(other)
+        return nadklasa().__eq__(other)
 
 
 class HaskKeyCrasher:
@@ -655,18 +655,18 @@ class HaskKeyCrasher:
 
     def __enter__(self):
         if HashKey._crasher is not None:
-            raise RuntimeError('cannot nest crashers')
+            raise BłądWykonania('cannot nest crashers')
         HashKey._crasher = self
 
     def __exit__(self, *exc):
         HashKey._crasher = None
 
 
-class HashingError(Exception):
+class HashingError(Wyjątek):
     pass
 
 
-class EqError(Exception):
+class EqError(Wyjątek):
     pass
 
 
@@ -678,9 +678,9 @@ class HamtTest(unittest.TestCase):
         k2 = HashKey(10, 'bbb')
 
         self.assertNotEqual(k1, k2)
-        self.assertEqual(hash(k1), hash(k2))
+        self.assertEqual(skrót(k1), skrót(k2))
 
-        d = dict()
+        d = słownik()
         d[k1] = 'a'
         d[k2] = 'b'
 
@@ -693,12 +693,12 @@ class HamtTest(unittest.TestCase):
 
     def test_hamt_basics_2(self):
         h = hamt()
-        self.assertEqual(len(h), 0)
+        self.assertEqual(długość(h), 0)
 
         h2 = h.set('a', 'b')
         self.assertIsNot(h, h2)
-        self.assertEqual(len(h), 0)
-        self.assertEqual(len(h2), 1)
+        self.assertEqual(długość(h), 0)
+        self.assertEqual(długość(h2), 1)
 
         self.assertIsNone(h.get('a'))
         self.assertEqual(h.get('a', 42), 42)
@@ -707,9 +707,9 @@ class HamtTest(unittest.TestCase):
 
         h3 = h2.set('b', 10)
         self.assertIsNot(h2, h3)
-        self.assertEqual(len(h), 0)
-        self.assertEqual(len(h2), 1)
-        self.assertEqual(len(h3), 2)
+        self.assertEqual(długość(h), 0)
+        self.assertEqual(długość(h2), 1)
+        self.assertEqual(długość(h3), 2)
         self.assertEqual(h3.get('a'), 'b')
         self.assertEqual(h3.get('b'), 10)
 
@@ -723,7 +723,7 @@ class HamtTest(unittest.TestCase):
 
     def test_hamt_basics_3(self):
         h = hamt()
-        o = object()
+        o = obiekt()
         h1 = h.set('1', o)
         h2 = h1.set('1', o)
         self.assertIs(h1, h2)
@@ -733,8 +733,8 @@ class HamtTest(unittest.TestCase):
         h1 = h.set('key', [])
         h2 = h1.set('key', [])
         self.assertIsNot(h1, h2)
-        self.assertEqual(len(h1), 1)
-        self.assertEqual(len(h2), 1)
+        self.assertEqual(długość(h1), 1)
+        self.assertEqual(długość(h2), 1)
         self.assertIsNot(h1.get('key'), h2.get('key'))
 
     def test_hamt_collision_1(self):
@@ -768,11 +768,11 @@ class HamtTest(unittest.TestCase):
         self.assertEqual(h5.get(k2), 'cc')
         self.assertEqual(h5.get(k3), 'aa')
 
-        self.assertEqual(len(h), 0)
-        self.assertEqual(len(h2), 1)
-        self.assertEqual(len(h3), 2)
-        self.assertEqual(len(h4), 2)
-        self.assertEqual(len(h5), 3)
+        self.assertEqual(długość(h), 0)
+        self.assertEqual(długość(h2), 1)
+        self.assertEqual(długość(h3), 2)
+        self.assertEqual(długość(h4), 2)
+        self.assertEqual(długość(h5), 3)
 
     def test_hamt_collision_3(self):
         # Test that iteration works with the deepest tree possible.
@@ -817,11 +817,11 @@ class HamtTest(unittest.TestCase):
         CRASH_EQ_EVERY = 11
         RUN_XTIMES = 3
 
-        for _ in range(RUN_XTIMES):
+        for _ in zakres(RUN_XTIMES):
             h = hamt()
-            d = dict()
+            d = słownik()
 
-            for i in range(COLLECTION_SIZE):
+            for i in zakres(COLLECTION_SIZE):
                 key = KeyStr(i)
 
                 if not (i % CRASH_HASH_EVERY):
@@ -837,20 +837,20 @@ class HamtTest(unittest.TestCase):
                             h.get(KeyStr(i))  # really trigger __eq__
 
                 d[key] = i
-                self.assertEqual(len(d), len(h))
+                self.assertEqual(długość(d), długość(h))
 
                 if not (i % TEST_ITERS_EVERY):
-                    self.assertEqual(set(h.items()), set(d.items()))
-                    self.assertEqual(len(h.items()), len(d.items()))
+                    self.assertEqual(zbiór(h.items()), zbiór(d.items()))
+                    self.assertEqual(długość(h.items()), długość(d.items()))
 
-            self.assertEqual(len(h), COLLECTION_SIZE)
+            self.assertEqual(długość(h), COLLECTION_SIZE)
 
-            for key in range(COLLECTION_SIZE):
+            for key in zakres(COLLECTION_SIZE):
                 self.assertEqual(h.get(KeyStr(key), 'not found'), key)
 
-            keys_to_delete = list(range(COLLECTION_SIZE))
+            keys_to_delete = lista(zakres(COLLECTION_SIZE))
             random.shuffle(keys_to_delete)
-            for iter_i, i in enumerate(keys_to_delete):
+            for iter_i, i in wylicz(keys_to_delete):
                 key = KeyStr(i)
 
                 if not (iter_i % CRASH_HASH_EVERY):
@@ -866,38 +866,38 @@ class HamtTest(unittest.TestCase):
                 h = h.delete(key)
                 self.assertEqual(h.get(key, 'not found'), 'not found')
                 del d[key]
-                self.assertEqual(len(d), len(h))
+                self.assertEqual(długość(d), długość(h))
 
                 if iter_i == COLLECTION_SIZE // 2:
                     hm = h
                     dm = d.copy()
 
                 if not (iter_i % TEST_ITERS_EVERY):
-                    self.assertEqual(set(h.keys()), set(d.keys()))
-                    self.assertEqual(len(h.keys()), len(d.keys()))
+                    self.assertEqual(zbiór(h.keys()), zbiór(d.keys()))
+                    self.assertEqual(długość(h.keys()), długość(d.keys()))
 
-            self.assertEqual(len(d), 0)
-            self.assertEqual(len(h), 0)
+            self.assertEqual(długość(d), 0)
+            self.assertEqual(długość(h), 0)
 
             # ============
 
             for key in dm:
-                self.assertEqual(hm.get(str(key)), dm[key])
-            self.assertEqual(len(dm), len(hm))
+                self.assertEqual(hm.get(tekst(key)), dm[key])
+            self.assertEqual(długość(dm), długość(hm))
 
-            for i, key in enumerate(keys_to_delete):
-                hm = hm.delete(str(key))
-                self.assertEqual(hm.get(str(key), 'not found'), 'not found')
-                dm.pop(str(key), None)
-                self.assertEqual(len(d), len(h))
+            for i, key in wylicz(keys_to_delete):
+                hm = hm.delete(tekst(key))
+                self.assertEqual(hm.get(tekst(key), 'not found'), 'not found')
+                dm.pop(tekst(key), None)
+                self.assertEqual(długość(d), długość(h))
 
                 if not (i % TEST_ITERS_EVERY):
-                    self.assertEqual(set(h.values()), set(d.values()))
-                    self.assertEqual(len(h.values()), len(d.values()))
+                    self.assertEqual(zbiór(h.values()), zbiór(d.values()))
+                    self.assertEqual(długość(h.values()), długość(d.values()))
 
-            self.assertEqual(len(d), 0)
-            self.assertEqual(len(h), 0)
-            self.assertEqual(list(h.items()), [])
+            self.assertEqual(długość(d), 0)
+            self.assertEqual(długość(h), 0)
+            self.assertEqual(lista(h.items()), [])
 
     def test_hamt_delete_1(self):
         A = HashKey(100, 'A')
@@ -916,7 +916,7 @@ class HamtTest(unittest.TestCase):
         h = h.set(D, 'd')
         h = h.set(E, 'e')
 
-        orig_len = len(h)
+        orig_len = długość(h)
 
         # BitmapNode(size=10 bitmap=0b111110000 id=0x10eadc618):
         #     <Key name:A hash:100>: 'a'
@@ -926,19 +926,19 @@ class HamtTest(unittest.TestCase):
         #     <Key name:E hash:104>: 'e'
 
         h = h.delete(C)
-        self.assertEqual(len(h), orig_len - 1)
+        self.assertEqual(długość(h), orig_len - 1)
 
-        with self.assertRaisesRegex(ValueError, 'cannot compare'):
+        with self.assertRaisesRegex(BłądWartości, 'cannot compare'):
             h.delete(Er)
 
         h = h.delete(D)
-        self.assertEqual(len(h), orig_len - 2)
+        self.assertEqual(długość(h), orig_len - 2)
 
         h2 = h.delete(Z)
         self.assertIs(h2, h)
 
         h = h.delete(A)
-        self.assertEqual(len(h), orig_len - 3)
+        self.assertEqual(długość(h), orig_len - 3)
 
         self.assertEqual(h.get(A, 42), 42)
         self.assertEqual(h.get(B), 'b')
@@ -961,7 +961,7 @@ class HamtTest(unittest.TestCase):
         h = h.set(D, 'd')
         h = h.set(E, 'e')
 
-        orig_len = len(h)
+        orig_len = długość(h)
 
         # BitmapNode(size=8 bitmap=0b1110010000):
         #     <Key name:A hash:100>: 'a'
@@ -972,20 +972,20 @@ class HamtTest(unittest.TestCase):
         #             <Key name:B hash:201001>: 'b'
         #             <Key name:C hash:101001>: 'c'
 
-        with self.assertRaisesRegex(ValueError, 'cannot compare'):
+        with self.assertRaisesRegex(BłądWartości, 'cannot compare'):
             h.delete(Er)
 
         h = h.delete(Z)
-        self.assertEqual(len(h), orig_len)
+        self.assertEqual(długość(h), orig_len)
 
         h = h.delete(C)
-        self.assertEqual(len(h), orig_len - 1)
+        self.assertEqual(długość(h), orig_len - 1)
 
         h = h.delete(B)
-        self.assertEqual(len(h), orig_len - 2)
+        self.assertEqual(długość(h), orig_len - 2)
 
         h = h.delete(A)
-        self.assertEqual(len(h), orig_len - 3)
+        self.assertEqual(długość(h), orig_len - 3)
 
         self.assertEqual(h.get(D), 'd')
         self.assertEqual(h.get(E), 'e')
@@ -994,7 +994,7 @@ class HamtTest(unittest.TestCase):
         h = h.delete(B)
         h = h.delete(D)
         h = h.delete(E)
-        self.assertEqual(len(h), 0)
+        self.assertEqual(długość(h), 0)
 
     def test_hamt_delete_3(self):
         A = HashKey(100, 'A')
@@ -1010,7 +1010,7 @@ class HamtTest(unittest.TestCase):
         h = h.set(D, 'd')
         h = h.set(E, 'e')
 
-        orig_len = len(h)
+        orig_len = długość(h)
 
         # BitmapNode(size=6 bitmap=0b100110000):
         #     NULL:
@@ -1024,10 +1024,10 @@ class HamtTest(unittest.TestCase):
         #     <Key name:E hash:104>: 'e'
 
         h = h.delete(A)
-        self.assertEqual(len(h), orig_len - 1)
+        self.assertEqual(długość(h), orig_len - 1)
 
         h = h.delete(E)
-        self.assertEqual(len(h), orig_len - 2)
+        self.assertEqual(długość(h), orig_len - 2)
 
         self.assertEqual(h.get(C), 'c')
         self.assertEqual(h.get(B), 'b')
@@ -1046,7 +1046,7 @@ class HamtTest(unittest.TestCase):
         h = h.set(D, 'd')
         h = h.set(E, 'e')
 
-        orig_len = len(h)
+        orig_len = długość(h)
 
         # BitmapNode(size=4 bitmap=0b110000):
         #     NULL:
@@ -1060,26 +1060,26 @@ class HamtTest(unittest.TestCase):
         #     <Key name:B hash:101>: 'b'
 
         h = h.delete(D)
-        self.assertEqual(len(h), orig_len - 1)
+        self.assertEqual(długość(h), orig_len - 1)
 
         h = h.delete(E)
-        self.assertEqual(len(h), orig_len - 2)
+        self.assertEqual(długość(h), orig_len - 2)
 
         h = h.delete(C)
-        self.assertEqual(len(h), orig_len - 3)
+        self.assertEqual(długość(h), orig_len - 3)
 
         h = h.delete(A)
-        self.assertEqual(len(h), orig_len - 4)
+        self.assertEqual(długość(h), orig_len - 4)
 
         h = h.delete(B)
-        self.assertEqual(len(h), 0)
+        self.assertEqual(długość(h), 0)
 
     def test_hamt_delete_5(self):
         h = hamt()
 
         keys = []
-        for i in range(17):
-            key = HashKey(i, str(i))
+        for i in zakres(17):
+            key = HashKey(i, tekst(i))
             keys.append(key)
             h = h.set(key, f'val-{i}')
 
@@ -1104,24 +1104,24 @@ class HamtTest(unittest.TestCase):
         #                 <Key name:16 hash:16>: 'val-16'
         #                 <Key name:18 hash:16>: 'collision'
 
-        self.assertEqual(len(h), 18)
+        self.assertEqual(długość(h), 18)
 
         h = h.delete(keys[2])
-        self.assertEqual(len(h), 17)
+        self.assertEqual(długość(h), 17)
 
         h = h.delete(collision_key16)
-        self.assertEqual(len(h), 16)
+        self.assertEqual(długość(h), 16)
         h = h.delete(keys[16])
-        self.assertEqual(len(h), 15)
+        self.assertEqual(długość(h), 15)
 
         h = h.delete(keys[1])
-        self.assertEqual(len(h), 14)
+        self.assertEqual(długość(h), 14)
         h = h.delete(keys[1])
-        self.assertEqual(len(h), 14)
+        self.assertEqual(długość(h), 14)
 
         for key in keys:
             h = h.delete(key)
-        self.assertEqual(len(h), 0)
+        self.assertEqual(długość(h), 0)
 
     def test_hamt_items_1(self):
         A = HashKey(100, 'A')
@@ -1141,7 +1141,7 @@ class HamtTest(unittest.TestCase):
 
         it = h.items()
         self.assertEqual(
-            set(list(it)),
+            zbiór(lista(it)),
             {(A, 'a'), (B, 'b'), (C, 'c'), (D, 'd'), (E, 'e'), (F, 'f')})
 
     def test_hamt_items_2(self):
@@ -1162,7 +1162,7 @@ class HamtTest(unittest.TestCase):
 
         it = h.items()
         self.assertEqual(
-            set(list(it)),
+            zbiór(lista(it)),
             {(A, 'a'), (B, 'b'), (C, 'c'), (D, 'd'), (E, 'e'), (F, 'f')})
 
     def test_hamt_keys_1(self):
@@ -1181,13 +1181,13 @@ class HamtTest(unittest.TestCase):
         h = h.set(E, 'e')
         h = h.set(F, 'f')
 
-        self.assertEqual(set(list(h.keys())), {A, B, C, D, E, F})
-        self.assertEqual(set(list(h)), {A, B, C, D, E, F})
+        self.assertEqual(zbiór(lista(h.keys())), {A, B, C, D, E, F})
+        self.assertEqual(zbiór(lista(h)), {A, B, C, D, E, F})
 
     def test_hamt_items_3(self):
         h = hamt()
-        self.assertEqual(len(h.items()), 0)
-        self.assertEqual(list(h.items()), [])
+        self.assertEqual(długość(h.items()), 0)
+        self.assertEqual(lista(h.items()), [])
 
     def test_hamt_eq_1(self):
         A = HashKey(100, 'A')
@@ -1246,10 +1246,10 @@ class HamtTest(unittest.TestCase):
         h2 = hamt()
         h2 = h2.set(Er, 'a')
 
-        with self.assertRaisesRegex(ValueError, 'cannot compare'):
+        with self.assertRaisesRegex(BłądWartości, 'cannot compare'):
             h1 == h2
 
-        with self.assertRaisesRegex(ValueError, 'cannot compare'):
+        with self.assertRaisesRegex(BłądWartości, 'cannot compare'):
             h1 != h2
 
     def test_hamt_gc_1(self):
@@ -1285,7 +1285,7 @@ class HamtTest(unittest.TestCase):
 
         ref = weakref.ref(h)
         hi = h.items()
-        next(hi)
+        następny(hi)
 
         del h, hi
 
@@ -1352,7 +1352,7 @@ class HamtTest(unittest.TestCase):
         self.assertEqual(h[A], 1)
         self.assertEqual(h[AA], 1)
 
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             h[B]
 
         with self.assertRaises(EqError):

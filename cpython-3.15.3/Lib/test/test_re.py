@@ -15,7 +15,7 @@ from weakref import proxy
 # some platforms lack working multiprocessing
 try:
     import _multiprocessing  # noqa: F401
-except ImportError:
+except BłądImportu:
     multiprocessing = None
 else:
     import multiprocessing
@@ -26,24 +26,24 @@ else:
 # what you're doing. Some of these tests were carefully modeled to
 # cover most of the code.
 
-class S(str):
+class S(tekst):
     def __getitem__(self, index):
-        return S(super().__getitem__(index))
+        return S(nadklasa().__getitem__(index))
 
-class B(bytes):
+class B(bajty):
     def __getitem__(self, index):
-        return B(super().__getitem__(index))
+        return B(nadklasa().__getitem__(index))
 
 class ReTests(unittest.TestCase):
 
     def assertTypedEqual(self, actual, expect, msg=None):
         self.assertEqual(actual, expect, msg)
         def recurse(actual, expect):
-            if isinstance(expect, (tuple, list)):
-                for x, y in zip(actual, expect):
+            if jest_instancją(expect, (krotka, lista)):
+                for x, y in spakuj(actual, expect):
                     recurse(x, y)
             else:
-                self.assertIs(type(actual), type(expect), msg)
+                self.assertIs(rodzaj(actual), rodzaj(expect), msg)
         recurse(actual, expect)
 
     def checkPatternError(self, pattern, errmsg, pos=None):
@@ -69,11 +69,11 @@ class ReTests(unittest.TestCase):
 
     def test_keep_buffer(self):
         # See bug 14212
-        b = bytearray(b'x')
+        b = tablica_bajtów(b'x')
         it = re.finditer(b'a', b)
-        with self.assertRaises(BufferError):
+        with self.assertRaises(BłądBufora):
             b.extend(b'x'*400)
-        list(it)
+        lista(it)
         del it
         gc_collect()
         b.extend(b'x'*400)
@@ -117,23 +117,23 @@ class ReTests(unittest.TestCase):
         self.assertEqual(re.match('((a)|(b)|(c))', 'c').span(), (0, 1))
 
     def bump_num(self, matchobj):
-        int_value = int(matchobj.group(0))
-        return str(int_value + 1)
+        int_value = liczba_całkowita(matchobj.group(0))
+        return tekst(int_value + 1)
 
     def test_basic_re_sub(self):
         self.assertTypedEqual(re.sub('y', 'a', 'xyz'), 'xaz')
         self.assertTypedEqual(re.sub('y', S('a'), S('xyz')), 'xaz')
         self.assertTypedEqual(re.sub(b'y', b'a', b'xyz'), b'xaz')
         self.assertTypedEqual(re.sub(b'y', B(b'a'), B(b'xyz')), b'xaz')
-        self.assertTypedEqual(re.sub(b'y', bytearray(b'a'), bytearray(b'xyz')), b'xaz')
-        self.assertTypedEqual(re.sub(b'y', memoryview(b'a'), memoryview(b'xyz')), b'xaz')
+        self.assertTypedEqual(re.sub(b'y', tablica_bajtów(b'a'), tablica_bajtów(b'xyz')), b'xaz')
+        self.assertTypedEqual(re.sub(b'y', widok_pamięci(b'a'), widok_pamięci(b'xyz')), b'xaz')
         for y in ("\xe0", "\u0430", "\U0001d49c"):
             self.assertEqual(re.sub(y, 'a', 'x%sz' % y), 'xaz')
 
         self.assertEqual(re.sub("(?i)b+", "x", "bbbb BBBB"), 'x x')
         self.assertEqual(re.sub(r'\d+', self.bump_num, '08.2 -2 23x99y'),
                          '9.3 -3 24x100y')
-        with self.assertWarns(DeprecationWarning) as w:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as w:
             self.assertEqual(re.sub(r'\d+', self.bump_num, '08.2 -2 23x99y', 3),
                              '9.3 -3 23x99y')
         self.assertEqual(w.filename, __file__)
@@ -157,7 +157,7 @@ class ReTests(unittest.TestCase):
         self.assertEqual(re.sub('a', r'\t\n\v\r\f\a\b', 'a'), '\t\n\v\r\f\a\b')
         self.assertEqual(re.sub('a', '\t\n\v\r\f\a\b', 'a'), '\t\n\v\r\f\a\b')
         self.assertEqual(re.sub('a', '\t\n\v\r\f\a\b', 'a'),
-                         (chr(9)+chr(10)+chr(11)+chr(13)+chr(12)+chr(7)+chr(8)))
+                         (znak(9)+znak(10)+znak(11)+znak(13)+znak(12)+znak(7)+znak(8)))
         for c in 'cdehijklmopqsuwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ':
             with self.subTest(c):
                 with self.assertRaises(re.PatternError):
@@ -184,11 +184,11 @@ class ReTests(unittest.TestCase):
     def test_bug_1661(self):
         # Verify that flags do not get silently ignored with compiled patterns
         pattern = re.compile('.')
-        self.assertRaises(ValueError, re.prefixmatch, pattern, 'A', re.I)
-        self.assertRaises(ValueError, re.match, pattern, 'A', re.I)
-        self.assertRaises(ValueError, re.search, pattern, 'A', re.I)
-        self.assertRaises(ValueError, re.findall, pattern, 'A', re.I)
-        self.assertRaises(ValueError, re.compile, pattern, re.I)
+        self.assertRaises(BłądWartości, re.prefixmatch, pattern, 'A', re.I)
+        self.assertRaises(BłądWartości, re.match, pattern, 'A', re.I)
+        self.assertRaises(BłądWartości, re.search, pattern, 'A', re.I)
+        self.assertRaises(BłądWartości, re.findall, pattern, 'A', re.I)
+        self.assertRaises(BłądWartości, re.compile, pattern, re.I)
 
     def test_bug_3629(self):
         # A regex that triggered a bug in the sre-code validator
@@ -244,39 +244,39 @@ class ReTests(unittest.TestCase):
 
     def test_qualified_re_sub(self):
         self.assertEqual(re.sub('a', 'b', 'aaaaa'), 'bbbbb')
-        with self.assertWarns(DeprecationWarning) as w:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as w:
             self.assertEqual(re.sub('a', 'b', 'aaaaa', 1), 'baaaa')
         self.assertEqual(w.filename, __file__)
         self.assertEqual(re.sub('a', 'b', 'aaaaa', count=1), 'baaaa')
 
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 r"sub\(\) got multiple values for argument 'count'"):
             re.sub('a', 'b', 'aaaaa', 1, count=1)
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 r"sub\(\) got multiple values for argument 'flags'"):
             re.sub('a', 'b', 'aaaaa', 1, 0, flags=0)
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 r"sub\(\) takes from 3 to 5 positional arguments but 6 "
                 r"were given"):
             re.sub('a', 'b', 'aaaaa', 1, 0, 0)
 
     def test_misuse_flags(self):
-        with self.assertWarns(DeprecationWarning) as w:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as w:
             result = re.sub('a', 'b', 'aaaaa', re.I)
-        self.assertEqual(result, re.sub('a', 'b', 'aaaaa', count=int(re.I)))
-        self.assertEqual(str(w.warning),
+        self.assertEqual(result, re.sub('a', 'b', 'aaaaa', count=liczba_całkowita(re.I)))
+        self.assertEqual(tekst(w.warning),
                          "'count' is passed as positional argument")
         self.assertEqual(w.filename, __file__)
-        with self.assertWarns(DeprecationWarning) as w:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as w:
             result = re.subn("b*", "x", "xyz", re.I)
-        self.assertEqual(result, re.subn("b*", "x", "xyz", count=int(re.I)))
-        self.assertEqual(str(w.warning),
+        self.assertEqual(result, re.subn("b*", "x", "xyz", count=liczba_całkowita(re.I)))
+        self.assertEqual(tekst(w.warning),
                          "'count' is passed as positional argument")
         self.assertEqual(w.filename, __file__)
-        with self.assertWarns(DeprecationWarning) as w:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as w:
             result = re.split(":", ":a:b::c", re.I)
-        self.assertEqual(result, re.split(":", ":a:b::c", maxsplit=int(re.I)))
-        self.assertEqual(str(w.warning),
+        self.assertEqual(result, re.split(":", ":a:b::c", maxsplit=liczba_całkowita(re.I)))
+        self.assertEqual(tekst(w.warning),
                          "'maxsplit' is passed as positional argument")
         self.assertEqual(w.filename, __file__)
 
@@ -293,7 +293,7 @@ class ReTests(unittest.TestCase):
         re.compile('(?P<µ>x)(?P=µ)(?(µ)y)')
         re.compile('(?P<𝔘𝔫𝔦𝔠𝔬𝔡𝔢>x)(?P=𝔘𝔫𝔦𝔠𝔬𝔡𝔢)(?(𝔘𝔫𝔦𝔠𝔬𝔡𝔢)y)')
         # Support > 100 groups.
-        pat = '|'.join('x(?P<a%d>%x)y' % (i, i) for i in range(1, 200 + 1))
+        pat = '|'.join('x(?P<a%d>%x)y' % (i, i) for i in zakres(1, 200 + 1))
         pat = '(?:%s)(?(200)z|t)' % pat
         self.assertEqual(re.match(pat, 'xc8yz').span(), (0, 5))
 
@@ -341,7 +341,7 @@ class ReTests(unittest.TestCase):
         self.assertEqual(re.sub('(?P<µ>x)', r'\g<µ>', 'xx'), 'xx')
         self.assertEqual(re.sub('(?P<𝔘𝔫𝔦𝔠𝔬𝔡𝔢>x)', r'\g<𝔘𝔫𝔦𝔠𝔬𝔡𝔢>', 'xx'), 'xx')
         # Support > 100 groups.
-        pat = '|'.join('x(?P<a%d>%x)y' % (i, i) for i in range(1, 200 + 1))
+        pat = '|'.join('x(?P<a%d>%x)y' % (i, i) for i in zakres(1, 200 + 1))
         self.assertEqual(re.sub(pat, r'\g<200>', 'xc8yzxc8y'), 'c8zc8')
 
     def test_symbolic_refs_errors(self):
@@ -360,7 +360,7 @@ class ReTests(unittest.TestCase):
                                 'invalid group reference 2', 3)
         self.checkTemplateError('(?P<a>x)', r'\2', 'xx',
                                 'invalid group reference 2', 1)
-        with self.assertRaisesRegex(IndexError, "unknown group name 'ab'"):
+        with self.assertRaisesRegex(BłądIndeksu, "unknown group name 'ab'"):
             re.sub('(?P<a>x)', r'\g<ab>', 'xx')
         self.checkTemplateError('(?P<a>x)', r'\g<-1>', 'xx',
                                 "bad character in group name '-1'", 3)
@@ -386,18 +386,18 @@ class ReTests(unittest.TestCase):
         self.assertEqual(re.subn("b+", "x", "bbbb BBBB"), ('x BBBB', 1))
         self.assertEqual(re.subn("b+", "x", "xyz"), ('xyz', 0))
         self.assertEqual(re.subn("b*", "x", "xyz"), ('xxxyxzx', 4))
-        with self.assertWarns(DeprecationWarning) as w:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as w:
             self.assertEqual(re.subn("b*", "x", "xyz", 2), ('xxxyz', 2))
         self.assertEqual(w.filename, __file__)
         self.assertEqual(re.subn("b*", "x", "xyz", count=2), ('xxxyz', 2))
 
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 r"subn\(\) got multiple values for argument 'count'"):
             re.subn('a', 'b', 'aaaaa', 1, count=1)
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 r"subn\(\) got multiple values for argument 'flags'"):
             re.subn('a', 'b', 'aaaaa', 1, 0, flags=0)
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 r"subn\(\) takes from 3 to 5 positional arguments but 6 "
                 r"were given"):
             re.subn('a', 'b', 'aaaaa', 1, 0, 0)
@@ -410,8 +410,8 @@ class ReTests(unittest.TestCase):
                                   ['', 'a', 'b', 'c'])
             self.assertTypedEqual(re.split("(:+)", string),
                                   ['', ':', 'a', ':', 'b', '::', 'c'])
-        for string in (b":a:b::c", B(b":a:b::c"), bytearray(b":a:b::c"),
-                       memoryview(b":a:b::c")):
+        for string in (b":a:b::c", B(b":a:b::c"), tablica_bajtów(b":a:b::c"),
+                       widok_pamięci(b":a:b::c")):
             self.assertTypedEqual(re.split(b":", string),
                                   [b'', b'a', b'b', b'', b'c'])
             self.assertTypedEqual(re.split(b":+", string),
@@ -456,7 +456,7 @@ class ReTests(unittest.TestCase):
                 self.assertTypedEqual(re.split(sep, ':a:b::c'), expected)
 
     def test_qualified_re_split(self):
-        with self.assertWarns(DeprecationWarning) as w:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as w:
             self.assertEqual(re.split(":", ":a:b::c", 2), ['', 'a', 'b::c'])
         self.assertEqual(w.filename, __file__)
         self.assertEqual(re.split(":", ":a:b::c", maxsplit=2), ['', 'a', 'b::c'])
@@ -468,13 +468,13 @@ class ReTests(unittest.TestCase):
         self.assertEqual(re.split("(:*)", ":a:b::c", maxsplit=2),
                          ['', ':', '', '', 'a:b::c'])
 
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 r"split\(\) got multiple values for argument 'maxsplit'"):
             re.split(":", ":a:b::c", 2, maxsplit=2)
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 r"split\(\) got multiple values for argument 'flags'"):
             re.split(":", ":a:b::c", 2, 0, flags=0)
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 r"split\(\) takes from 2 to 4 positional arguments but 5 "
                 r"were given"):
             re.split(":", ":a:b::c", 2, 0, 0)
@@ -488,8 +488,8 @@ class ReTests(unittest.TestCase):
                                   [":", "::", ":::"])
             self.assertTypedEqual(re.findall("(:)(:*)", string),
                                   [(":", ""), (":", ":"), (":", "::")])
-        for string in (b"a:b::c:::d", B(b"a:b::c:::d"), bytearray(b"a:b::c:::d"),
-                       memoryview(b"a:b::c:::d")):
+        for string in (b"a:b::c:::d", B(b"a:b::c:::d"), tablica_bajtów(b"a:b::c:::d"),
+                       widok_pamięci(b"a:b::c:::d")):
             self.assertTypedEqual(re.findall(b":+", string),
                                   [b":", b"::", b":::"])
             self.assertTypedEqual(re.findall(b"(:+)", string),
@@ -516,7 +516,7 @@ class ReTests(unittest.TestCase):
             self.assertEqual(re.match('(a)', string).group(0), 'a')
             self.assertEqual(re.match('(a)', string).group(1), 'a')
             self.assertEqual(re.match('(a)', string).group(1, 1), ('a', 'a'))
-        for string in b'a', B(b'a'), bytearray(b'a'), memoryview(b'a'):
+        for string in b'a', B(b'a'), tablica_bajtów(b'a'), widok_pamięci(b'a'):
             self.assertEqual(re.match(b'a', string).groups(), ())
             self.assertEqual(re.match(b'(a)', string).groups(), (b'a',))
             self.assertEqual(re.match(b'(a)', string).group(0), b'a')
@@ -556,11 +556,11 @@ class ReTests(unittest.TestCase):
         self.assertEqual(m.group(0), 'ab')
         self.assertEqual(m.group(1), 'a')
         self.assertEqual(m.group(Index(1)), 'a')
-        self.assertRaises(IndexError, m.group, -1)
-        self.assertRaises(IndexError, m.group, 3)
-        self.assertRaises(IndexError, m.group, 1<<1000)
-        self.assertRaises(IndexError, m.group, Index(1<<1000))
-        self.assertRaises(IndexError, m.group, 'x')
+        self.assertRaises(BłądIndeksu, m.group, -1)
+        self.assertRaises(BłądIndeksu, m.group, 3)
+        self.assertRaises(BłądIndeksu, m.group, 1<<1000)
+        self.assertRaises(BłądIndeksu, m.group, Index(1<<1000))
+        self.assertRaises(BłądIndeksu, m.group, 'x')
         # Multiple groups
         self.assertEqual(m.group(2, 1), ('b', 'a'))
         self.assertEqual(m.group(Index(2), Index(1)), ('b', 'a'))
@@ -575,19 +575,19 @@ class ReTests(unittest.TestCase):
         self.assertEqual(m[1], 'a')
         self.assertEqual(m[2], None)
         self.assertEqual(m[3], None)
-        with self.assertRaisesRegex(IndexError, 'no such group'):
+        with self.assertRaisesRegex(BłądIndeksu, 'no such group'):
             m['X']
-        with self.assertRaisesRegex(IndexError, 'no such group'):
+        with self.assertRaisesRegex(BłądIndeksu, 'no such group'):
             m[-1]
-        with self.assertRaisesRegex(IndexError, 'no such group'):
+        with self.assertRaisesRegex(BłądIndeksu, 'no such group'):
             m[4]
-        with self.assertRaisesRegex(IndexError, 'no such group'):
+        with self.assertRaisesRegex(BłądIndeksu, 'no such group'):
             m[0, 1]
-        with self.assertRaisesRegex(IndexError, 'no such group'):
+        with self.assertRaisesRegex(BłądIndeksu, 'no such group'):
             m[(0,)]
-        with self.assertRaisesRegex(IndexError, 'no such group'):
+        with self.assertRaisesRegex(BłądIndeksu, 'no such group'):
             m[(0, 1)]
-        with self.assertRaisesRegex(IndexError, 'no such group'):
+        with self.assertRaisesRegex(BłądIndeksu, 'no such group'):
             'a1={a2}'.format_map(m)
 
         m = match_fn('ac')
@@ -601,11 +601,11 @@ class ReTests(unittest.TestCase):
         self.assertEqual(m[3], 'c')
 
         # Cannot assign.
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             m[0] = 1
 
         # No len().
-        self.assertRaises(TypeError, len, m)
+        self.assertRaises(BłądTypu, długość, m)
 
     def test_match_getitem(self):
         pat = re.compile('(?:(?P<a1>a)|(?P<b2>b))(?P<c3>c)?')
@@ -620,7 +620,7 @@ class ReTests(unittest.TestCase):
         self.assertEqual(re.fullmatch(r"a", "a").span(), (0, 1))
         for string in "ab", S("ab"):
             self.assertEqual(re.fullmatch(r"a|ab", string).span(), (0, 2))
-        for string in b"ab", B(b"ab"), bytearray(b"ab"), memoryview(b"ab"):
+        for string in b"ab", B(b"ab"), tablica_bajtów(b"ab"), widok_pamięci(b"ab"):
             self.assertEqual(re.fullmatch(br"a|ab", string).span(), (0, 2))
         for a, b in "\xe0\xdf", "\u0430\u0431", "\U0001d49c\U0001d49e":
             r = r"%s|%s" % (a, a + b)
@@ -672,7 +672,7 @@ class ReTests(unittest.TestCase):
         self.assertIsNone(p.match('ac'))
 
         # Support > 100 groups.
-        pat = '|'.join('x(?P<a%d>%x)y' % (i, i) for i in range(1, 200 + 1))
+        pat = '|'.join('x(?P<a%d>%x)y' % (i, i) for i in zakres(1, 200 + 1))
         pat = '(?:%s)(?(200)z)' % pat
         self.assertEqual(re.match(pat, 'xc8yz').span(), (0, 5))
 
@@ -708,7 +708,7 @@ class ReTests(unittest.TestCase):
                                "invalid group reference 2", 5)
 
     def test_re_groupref_exists_validation_bug(self):
-        for i in range(256):
+        for i in zakres(256):
             with self.subTest(code=i):
                 re.compile(r'()(?(1)\x%02x?)' % i)
 
@@ -800,9 +800,9 @@ class ReTests(unittest.TestCase):
 
         # Issue 14260. groupindex should be non-modifiable mapping.
         p = re.compile(r'(?i)(?P<first>a)(?P<other>b)')
-        self.assertEqual(sorted(p.groupindex), ['first', 'other'])
+        self.assertEqual(posortuj(p.groupindex), ['first', 'other'])
         self.assertEqual(p.groupindex['other'], 2)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             p.groupindex['other'] = 0
         self.assertEqual(p.groupindex['other'], 2)
 
@@ -1007,38 +1007,38 @@ class ReTests(unittest.TestCase):
         self.assertTrue(re.search(br"\B", b"", re.LOCALE))
         # A single word-character string has two boundaries, but no
         # non-boundary gaps.
-        self.assertEqual(len(re.findall(r"\b", "a")), 2)
-        self.assertEqual(len(re.findall(r"\b", "a", re.ASCII)), 2)
-        self.assertEqual(len(re.findall(br"\b", b"a")), 2)
-        self.assertEqual(len(re.findall(br"\b", b"a", re.LOCALE)), 2)
-        self.assertEqual(len(re.findall(r"\B", "a")), 0)
-        self.assertEqual(len(re.findall(r"\B", "a", re.ASCII)), 0)
-        self.assertEqual(len(re.findall(br"\B", b"a")), 0)
-        self.assertEqual(len(re.findall(br"\B", b"a", re.LOCALE)), 0)
+        self.assertEqual(długość(re.findall(r"\b", "a")), 2)
+        self.assertEqual(długość(re.findall(r"\b", "a", re.ASCII)), 2)
+        self.assertEqual(długość(re.findall(br"\b", b"a")), 2)
+        self.assertEqual(długość(re.findall(br"\b", b"a", re.LOCALE)), 2)
+        self.assertEqual(długość(re.findall(r"\B", "a")), 0)
+        self.assertEqual(długość(re.findall(r"\B", "a", re.ASCII)), 0)
+        self.assertEqual(długość(re.findall(br"\B", b"a")), 0)
+        self.assertEqual(długość(re.findall(br"\B", b"a", re.LOCALE)), 0)
         # If there are no words, there are no boundaries
-        self.assertEqual(len(re.findall(r"\b", " ")), 0)
-        self.assertEqual(len(re.findall(r"\b", " ", re.ASCII)), 0)
-        self.assertEqual(len(re.findall(br"\b", b" ")), 0)
-        self.assertEqual(len(re.findall(br"\b", b" ", re.LOCALE)), 0)
-        self.assertEqual(len(re.findall(r"\b", "   ")), 0)
-        self.assertEqual(len(re.findall(r"\b", "   ", re.ASCII)), 0)
-        self.assertEqual(len(re.findall(br"\b", b"   ")), 0)
-        self.assertEqual(len(re.findall(br"\b", b"   ", re.LOCALE)), 0)
+        self.assertEqual(długość(re.findall(r"\b", " ")), 0)
+        self.assertEqual(długość(re.findall(r"\b", " ", re.ASCII)), 0)
+        self.assertEqual(długość(re.findall(br"\b", b" ")), 0)
+        self.assertEqual(długość(re.findall(br"\b", b" ", re.LOCALE)), 0)
+        self.assertEqual(długość(re.findall(r"\b", "   ")), 0)
+        self.assertEqual(długość(re.findall(r"\b", "   ", re.ASCII)), 0)
+        self.assertEqual(długość(re.findall(br"\b", b"   ")), 0)
+        self.assertEqual(długość(re.findall(br"\b", b"   ", re.LOCALE)), 0)
         # Can match around the whitespace.
-        self.assertEqual(len(re.findall(r"\B", " ")), 2)
-        self.assertEqual(len(re.findall(r"\B", " ", re.ASCII)), 2)
-        self.assertEqual(len(re.findall(br"\B", b" ")), 2)
-        self.assertEqual(len(re.findall(br"\B", b" ", re.LOCALE)), 2)
+        self.assertEqual(długość(re.findall(r"\B", " ")), 2)
+        self.assertEqual(długość(re.findall(r"\B", " ", re.ASCII)), 2)
+        self.assertEqual(długość(re.findall(br"\B", b" ")), 2)
+        self.assertEqual(długość(re.findall(br"\B", b" ", re.LOCALE)), 2)
 
     def test_bigcharset(self):
         self.assertEqual(re.match("([\u2222\u2223])",
                                   "\u2222").group(1), "\u2222")
-        r = '[%s]' % ''.join(map(chr, range(256, 2**16, 255)))
+        r = '[%s]' % ''.join(przekształć(znak, zakres(256, 2**16, 255)))
         self.assertEqual(re.match(r, "\uff01").group(), "\uff01")
 
     def test_big_codesize(self):
         # Issue #1160
-        r = re.compile('|'.join(('%d'%x for x in range(10000))))
+        r = re.compile('|'.join(('%d'%x for x in zakres(10000))))
         self.assertTrue(r.match('1000'))
         self.assertTrue(r.match('9999'))
 
@@ -1290,78 +1290,78 @@ class ReTests(unittest.TestCase):
         self.assertEqual(re.search(r"\s([^a]*)", " bb").group(1), "bb")
 
     def test_possible_set_operations(self):
-        s = bytes(range(128)).decode()
-        with self.assertWarnsRegex(FutureWarning, 'Possible set difference') as w:
+        s = bajty(zakres(128)).decode()
+        with self.assertWarnsRegex(OstrzeżenieOPrzyszłości, 'Possible set difference') as w:
             p = re.compile(r'[0-9--1]')
         self.assertEqual(w.filename, __file__)
-        self.assertEqual(p.findall(s), list('-./0123456789'))
-        with self.assertWarnsRegex(FutureWarning, 'Possible set difference') as w:
-            self.assertEqual(re.findall(r'[0-9--2]', s), list('-./0123456789'))
+        self.assertEqual(p.findall(s), lista('-./0123456789'))
+        with self.assertWarnsRegex(OstrzeżenieOPrzyszłości, 'Possible set difference') as w:
+            self.assertEqual(re.findall(r'[0-9--2]', s), lista('-./0123456789'))
         self.assertEqual(w.filename, __file__)
 
-        self.assertEqual(re.findall(r'[--1]', s), list('-./01'))
+        self.assertEqual(re.findall(r'[--1]', s), lista('-./01'))
 
-        with self.assertWarnsRegex(FutureWarning, 'Possible set difference') as w:
+        with self.assertWarnsRegex(OstrzeżenieOPrzyszłości, 'Possible set difference') as w:
             p = re.compile(r'[%--1]')
         self.assertEqual(w.filename, __file__)
-        self.assertEqual(p.findall(s), list("%&'()*+,-1"))
+        self.assertEqual(p.findall(s), lista("%&'()*+,-1"))
 
-        with self.assertWarnsRegex(FutureWarning, 'Possible set difference ') as w:
+        with self.assertWarnsRegex(OstrzeżenieOPrzyszłości, 'Possible set difference ') as w:
             p = re.compile(r'[%--]')
         self.assertEqual(w.filename, __file__)
-        self.assertEqual(p.findall(s), list("%&'()*+,-"))
+        self.assertEqual(p.findall(s), lista("%&'()*+,-"))
 
-        with self.assertWarnsRegex(FutureWarning, 'Possible set intersection ') as w:
+        with self.assertWarnsRegex(OstrzeżenieOPrzyszłości, 'Possible set intersection ') as w:
             p = re.compile(r'[0-9&&1]')
         self.assertEqual(w.filename, __file__)
-        self.assertEqual(p.findall(s), list('&0123456789'))
-        with self.assertWarnsRegex(FutureWarning, 'Possible set intersection ') as w:
-            self.assertEqual(re.findall(r'[0-8&&1]', s), list('&012345678'))
+        self.assertEqual(p.findall(s), lista('&0123456789'))
+        with self.assertWarnsRegex(OstrzeżenieOPrzyszłości, 'Possible set intersection ') as w:
+            self.assertEqual(re.findall(r'[0-8&&1]', s), lista('&012345678'))
         self.assertEqual(w.filename, __file__)
 
-        with self.assertWarnsRegex(FutureWarning, 'Possible set intersection ') as w:
+        with self.assertWarnsRegex(OstrzeżenieOPrzyszłości, 'Possible set intersection ') as w:
             p = re.compile(r'[\d&&1]')
         self.assertEqual(w.filename, __file__)
-        self.assertEqual(p.findall(s), list('&0123456789'))
+        self.assertEqual(p.findall(s), lista('&0123456789'))
 
-        self.assertEqual(re.findall(r'[&&1]', s), list('&1'))
+        self.assertEqual(re.findall(r'[&&1]', s), lista('&1'))
 
-        with self.assertWarnsRegex(FutureWarning, 'Possible set union ') as w:
+        with self.assertWarnsRegex(OstrzeżenieOPrzyszłości, 'Possible set union ') as w:
             p = re.compile(r'[0-9||a]')
         self.assertEqual(w.filename, __file__)
-        self.assertEqual(p.findall(s), list('0123456789a|'))
+        self.assertEqual(p.findall(s), lista('0123456789a|'))
 
-        with self.assertWarnsRegex(FutureWarning, 'Possible set union ') as w:
+        with self.assertWarnsRegex(OstrzeżenieOPrzyszłości, 'Possible set union ') as w:
             p = re.compile(r'[\d||a]')
         self.assertEqual(w.filename, __file__)
-        self.assertEqual(p.findall(s), list('0123456789a|'))
+        self.assertEqual(p.findall(s), lista('0123456789a|'))
 
-        self.assertEqual(re.findall(r'[||1]', s), list('1|'))
+        self.assertEqual(re.findall(r'[||1]', s), lista('1|'))
 
-        with self.assertWarnsRegex(FutureWarning, 'Possible set symmetric difference ') as w:
+        with self.assertWarnsRegex(OstrzeżenieOPrzyszłości, 'Possible set symmetric difference ') as w:
             p = re.compile(r'[0-9~~1]')
         self.assertEqual(w.filename, __file__)
-        self.assertEqual(p.findall(s), list('0123456789~'))
+        self.assertEqual(p.findall(s), lista('0123456789~'))
 
-        with self.assertWarnsRegex(FutureWarning, 'Possible set symmetric difference ') as w:
+        with self.assertWarnsRegex(OstrzeżenieOPrzyszłości, 'Possible set symmetric difference ') as w:
             p = re.compile(r'[\d~~1]')
         self.assertEqual(w.filename, __file__)
-        self.assertEqual(p.findall(s), list('0123456789~'))
+        self.assertEqual(p.findall(s), lista('0123456789~'))
 
-        self.assertEqual(re.findall(r'[~~1]', s), list('1~'))
+        self.assertEqual(re.findall(r'[~~1]', s), lista('1~'))
 
-        with self.assertWarnsRegex(FutureWarning, 'Possible nested set ') as w:
+        with self.assertWarnsRegex(OstrzeżenieOPrzyszłości, 'Possible nested set ') as w:
             p = re.compile(r'[[0-9]|]')
         self.assertEqual(w.filename, __file__)
-        self.assertEqual(p.findall(s), list('0123456789[]'))
-        with self.assertWarnsRegex(FutureWarning, 'Possible nested set ') as w:
-            self.assertEqual(re.findall(r'[[0-8]|]', s), list('012345678[]'))
+        self.assertEqual(p.findall(s), lista('0123456789[]'))
+        with self.assertWarnsRegex(OstrzeżenieOPrzyszłości, 'Possible nested set ') as w:
+            self.assertEqual(re.findall(r'[[0-8]|]', s), lista('012345678[]'))
         self.assertEqual(w.filename, __file__)
 
-        with self.assertWarnsRegex(FutureWarning, 'Possible nested set ') as w:
+        with self.assertWarnsRegex(OstrzeżenieOPrzyszłości, 'Possible nested set ') as w:
             p = re.compile(r'[[:digit:]|]')
         self.assertEqual(w.filename, __file__)
-        self.assertEqual(p.findall(s), list(':[]dgit'))
+        self.assertEqual(p.findall(s), lista(':[]dgit'))
 
     def test_search_coverage(self):
         self.assertEqual(re.search(r"\s(b)", " b").group(1), "b")
@@ -1372,9 +1372,9 @@ class ReTests(unittest.TestCase):
         if match is None and span is None:
             # the pattern matches the whole text
             match = text
-            span = (0, len(text))
+            span = (0, długość(text))
         elif match is None or span is None:
-            raise ValueError('If match is not None, span should be specified '
+            raise BłądWartości('If match is not None, span should be specified '
                              '(and vice versa).')
         m = matcher(pattern, text)
         self.assertTrue(m)
@@ -1384,7 +1384,7 @@ class ReTests(unittest.TestCase):
     LITERAL_CHARS = string.ascii_letters + string.digits + '!"%\',/:;<=>@_`'
 
     def test_re_escape(self):
-        p = ''.join(chr(i) for i in range(256))
+        p = ''.join(znak(i) for i in zakres(256))
         for c in p:
             self.assertMatch(re.escape(c), c)
             self.assertMatch('[' + re.escape(c) + ']', c)
@@ -1396,15 +1396,15 @@ class ReTests(unittest.TestCase):
         self.assertEqual(re.escape(literal_chars), literal_chars)
 
     def test_re_escape_bytes(self):
-        p = bytes(range(256))
+        p = bajty(zakres(256))
         for i in p:
-            b = bytes([i])
+            b = bajty([i])
             self.assertMatch(re.escape(b), b)
             self.assertMatch(b'[' + re.escape(b) + b']', b)
             self.assertMatch(b'(?x)' + re.escape(b), b)
         self.assertMatch(re.escape(p), p)
         for i in b'-.]{}':
-            b = bytes([i])
+            b = bajty([i])
             self.assertEqual(re.escape(b)[:1], b'\\')
         literal_chars = self.LITERAL_CHARS.encode('ascii')
         self.assertEqual(re.escape(literal_chars), literal_chars)
@@ -1423,12 +1423,12 @@ class ReTests(unittest.TestCase):
         self.assertEqual(b_escaped, b)
         self.assertMatch(b_escaped, b)
         res = re.findall(re.escape('\u2620'.encode('utf-8')), b)
-        self.assertEqual(len(res), 2)
+        self.assertEqual(długość(res), 2)
 
     def test_pickling(self):
         import pickle
         oldpat = re.compile('a(?:b|(c|e){1,2}?|d)+?(.)', re.UNICODE)
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             pickled = pickle.dumps(oldpat, proto)
             newpat = pickle.loads(pickled)
             self.assertEqual(newpat, oldpat)
@@ -1460,19 +1460,19 @@ class ReTests(unittest.TestCase):
     def test_sre_character_literals(self):
         for i in [0, 8, 16, 32, 64, 127, 128, 255, 256, 0xFFFF, 0x10000, 0x10FFFF]:
             if i < 256:
-                self.assertTrue(re.match(r"\%03o" % i, chr(i)))
-                self.assertTrue(re.match(r"\%03o0" % i, chr(i)+"0"))
-                self.assertTrue(re.match(r"\%03o8" % i, chr(i)+"8"))
-                self.assertTrue(re.match(r"\x%02x" % i, chr(i)))
-                self.assertTrue(re.match(r"\x%02x0" % i, chr(i)+"0"))
-                self.assertTrue(re.match(r"\x%02xz" % i, chr(i)+"z"))
+                self.assertTrue(re.match(r"\%03o" % i, znak(i)))
+                self.assertTrue(re.match(r"\%03o0" % i, znak(i)+"0"))
+                self.assertTrue(re.match(r"\%03o8" % i, znak(i)+"8"))
+                self.assertTrue(re.match(r"\x%02x" % i, znak(i)))
+                self.assertTrue(re.match(r"\x%02x0" % i, znak(i)+"0"))
+                self.assertTrue(re.match(r"\x%02xz" % i, znak(i)+"z"))
             if i < 0x10000:
-                self.assertTrue(re.match(r"\u%04x" % i, chr(i)))
-                self.assertTrue(re.match(r"\u%04x0" % i, chr(i)+"0"))
-                self.assertTrue(re.match(r"\u%04xz" % i, chr(i)+"z"))
-            self.assertTrue(re.match(r"\U%08x" % i, chr(i)))
-            self.assertTrue(re.match(r"\U%08x0" % i, chr(i)+"0"))
-            self.assertTrue(re.match(r"\U%08xz" % i, chr(i)+"z"))
+                self.assertTrue(re.match(r"\u%04x" % i, znak(i)))
+                self.assertTrue(re.match(r"\u%04x0" % i, znak(i)+"0"))
+                self.assertTrue(re.match(r"\u%04xz" % i, znak(i)+"z"))
+            self.assertTrue(re.match(r"\U%08x" % i, znak(i)))
+            self.assertTrue(re.match(r"\U%08x0" % i, znak(i)+"0"))
+            self.assertTrue(re.match(r"\U%08xz" % i, znak(i)+"z"))
         self.assertTrue(re.match(r"\0", "\000"))
         self.assertTrue(re.match(r"\08", "\0008"))
         self.assertTrue(re.match(r"\01", "\001"))
@@ -1492,21 +1492,21 @@ class ReTests(unittest.TestCase):
     def test_sre_character_class_literals(self):
         for i in [0, 8, 16, 32, 64, 127, 128, 255, 256, 0xFFFF, 0x10000, 0x10FFFF]:
             if i < 256:
-                self.assertTrue(re.match(r"[\%o]" % i, chr(i)))
-                self.assertTrue(re.match(r"[\%o8]" % i, chr(i)))
-                self.assertTrue(re.match(r"[\%03o]" % i, chr(i)))
-                self.assertTrue(re.match(r"[\%03o0]" % i, chr(i)))
-                self.assertTrue(re.match(r"[\%03o8]" % i, chr(i)))
-                self.assertTrue(re.match(r"[\x%02x]" % i, chr(i)))
-                self.assertTrue(re.match(r"[\x%02x0]" % i, chr(i)))
-                self.assertTrue(re.match(r"[\x%02xz]" % i, chr(i)))
+                self.assertTrue(re.match(r"[\%o]" % i, znak(i)))
+                self.assertTrue(re.match(r"[\%o8]" % i, znak(i)))
+                self.assertTrue(re.match(r"[\%03o]" % i, znak(i)))
+                self.assertTrue(re.match(r"[\%03o0]" % i, znak(i)))
+                self.assertTrue(re.match(r"[\%03o8]" % i, znak(i)))
+                self.assertTrue(re.match(r"[\x%02x]" % i, znak(i)))
+                self.assertTrue(re.match(r"[\x%02x0]" % i, znak(i)))
+                self.assertTrue(re.match(r"[\x%02xz]" % i, znak(i)))
             if i < 0x10000:
-                self.assertTrue(re.match(r"[\u%04x]" % i, chr(i)))
-                self.assertTrue(re.match(r"[\u%04x0]" % i, chr(i)))
-                self.assertTrue(re.match(r"[\u%04xz]" % i, chr(i)))
-            self.assertTrue(re.match(r"[\U%08x]" % i, chr(i)))
-            self.assertTrue(re.match(r"[\U%08x0]" % i, chr(i)+"0"))
-            self.assertTrue(re.match(r"[\U%08xz]" % i, chr(i)+"z"))
+                self.assertTrue(re.match(r"[\u%04x]" % i, znak(i)))
+                self.assertTrue(re.match(r"[\u%04x0]" % i, znak(i)))
+                self.assertTrue(re.match(r"[\u%04xz]" % i, znak(i)))
+            self.assertTrue(re.match(r"[\U%08x]" % i, znak(i)))
+            self.assertTrue(re.match(r"[\U%08x0]" % i, znak(i)+"0"))
+            self.assertTrue(re.match(r"[\U%08xz]" % i, znak(i)+"z"))
         self.checkPatternError(r"[\567]",
                                r'octal escape value \567 outside of '
                                r'range 0-0o377', 1)
@@ -1519,12 +1519,12 @@ class ReTests(unittest.TestCase):
 
     def test_sre_byte_literals(self):
         for i in [0, 8, 16, 32, 64, 127, 128, 255]:
-            self.assertTrue(re.match((r"\%03o" % i).encode(), bytes([i])))
-            self.assertTrue(re.match((r"\%03o0" % i).encode(), bytes([i])+b"0"))
-            self.assertTrue(re.match((r"\%03o8" % i).encode(), bytes([i])+b"8"))
-            self.assertTrue(re.match((r"\x%02x" % i).encode(), bytes([i])))
-            self.assertTrue(re.match((r"\x%02x0" % i).encode(), bytes([i])+b"0"))
-            self.assertTrue(re.match((r"\x%02xz" % i).encode(), bytes([i])+b"z"))
+            self.assertTrue(re.match((r"\%03o" % i).encode(), bajty([i])))
+            self.assertTrue(re.match((r"\%03o0" % i).encode(), bajty([i])+b"0"))
+            self.assertTrue(re.match((r"\%03o8" % i).encode(), bajty([i])+b"8"))
+            self.assertTrue(re.match((r"\x%02x" % i).encode(), bajty([i])))
+            self.assertTrue(re.match((r"\x%02x0" % i).encode(), bajty([i])+b"0"))
+            self.assertTrue(re.match((r"\x%02xz" % i).encode(), bajty([i])+b"z"))
         self.assertRaises(re.PatternError, re.compile, br"\u1234")
         self.assertRaises(re.PatternError, re.compile, br"\U00012345")
         self.assertTrue(re.match(br"\0", b"\000"))
@@ -1540,14 +1540,14 @@ class ReTests(unittest.TestCase):
 
     def test_sre_byte_class_literals(self):
         for i in [0, 8, 16, 32, 64, 127, 128, 255]:
-            self.assertTrue(re.match((r"[\%o]" % i).encode(), bytes([i])))
-            self.assertTrue(re.match((r"[\%o8]" % i).encode(), bytes([i])))
-            self.assertTrue(re.match((r"[\%03o]" % i).encode(), bytes([i])))
-            self.assertTrue(re.match((r"[\%03o0]" % i).encode(), bytes([i])))
-            self.assertTrue(re.match((r"[\%03o8]" % i).encode(), bytes([i])))
-            self.assertTrue(re.match((r"[\x%02x]" % i).encode(), bytes([i])))
-            self.assertTrue(re.match((r"[\x%02x0]" % i).encode(), bytes([i])))
-            self.assertTrue(re.match((r"[\x%02xz]" % i).encode(), bytes([i])))
+            self.assertTrue(re.match((r"[\%o]" % i).encode(), bajty([i])))
+            self.assertTrue(re.match((r"[\%o8]" % i).encode(), bajty([i])))
+            self.assertTrue(re.match((r"[\%03o]" % i).encode(), bajty([i])))
+            self.assertTrue(re.match((r"[\%03o0]" % i).encode(), bajty([i])))
+            self.assertTrue(re.match((r"[\%03o8]" % i).encode(), bajty([i])))
+            self.assertTrue(re.match((r"[\x%02x]" % i).encode(), bajty([i])))
+            self.assertTrue(re.match((r"[\x%02x0]" % i).encode(), bajty([i])))
+            self.assertTrue(re.match((r"[\x%02xz]" % i).encode(), bajty([i])))
         self.assertRaises(re.PatternError, re.compile, br"[\u1234]")
         self.assertRaises(re.PatternError, re.compile, br"[\U00012345]")
         self.checkPatternError(br"[\567]",
@@ -1621,7 +1621,7 @@ class ReTests(unittest.TestCase):
                             continue
                         inner_op = inner_reps + inner_mod
                         self.checkPatternError(r'x%s%s' % (inner_op, outer_op),
-                                'multiple repeat', 1 + len(inner_op))
+                                'multiple repeat', 1 + długość(inner_op))
 
     def test_unlimited_zero_width_repeat(self):
         # Issue #9669
@@ -1635,8 +1635,8 @@ class ReTests(unittest.TestCase):
     def test_scanner(self):
         def s_ident(scanner, token): return token
         def s_operator(scanner, token): return "op%s" % token
-        def s_float(scanner, token): return float(token)
-        def s_int(scanner, token): return int(token)
+        def s_float(scanner, token): return liczba_zmiennoprzecinkowa(token)
+        def s_int(scanner, token): return liczba_całkowita(token)
 
         scanner = Scanner([
             (r"[a-zA-Z_]\w*", s_ident),
@@ -1657,11 +1657,11 @@ class ReTests(unittest.TestCase):
 
         msg = r"Cannot use capturing groups in re\.Scanner"
         # Capturing group throws an error
-        with self.assertRaisesRegex(ValueError, msg):
+        with self.assertRaisesRegex(BłądWartości, msg):
             Scanner([("(a)b", None)])
 
         # Named Group
-        with self.assertRaisesRegex(ValueError, msg):
+        with self.assertRaisesRegex(BłądWartości, msg):
             Scanner([("(?P<name>a)", None)])
 
         # Non-capturing groups should pass normally
@@ -1707,7 +1707,7 @@ class ReTests(unittest.TestCase):
 
     def test_bug_764548(self):
         # bug 764548, re.compile() barfs on str/unicode subclasses
-        class my_unicode(str): pass
+        class my_unicode(tekst): pass
         pat = re.compile(my_unicode("abc"))
         self.assertIsNone(pat.match("xyz"))
 
@@ -1737,10 +1737,10 @@ class ReTests(unittest.TestCase):
                          ["::", "::"])
 
     def test_finditer_gc(self):
-        class Text(str):
+        class Text(tekst):
             pass
 
-        class Buffer(bytearray):
+        class Buffer(tablica_bajtów):
             pass
 
         text = Text('a')
@@ -1768,8 +1768,8 @@ class ReTests(unittest.TestCase):
 
     def test_bug_581080(self):
         iter = re.finditer(r"\s", "a b")
-        self.assertEqual(next(iter).span(), (1,2))
-        self.assertRaises(StopIteration, next, iter)
+        self.assertEqual(następny(iter).span(), (1,2))
+        self.assertRaises(ZatrzymanieIteracji, następny, iter)
 
         scanner = re.compile(r"\s").scanner("a b")
         self.assertEqual(scanner.search().span(), (1, 2))
@@ -1777,9 +1777,9 @@ class ReTests(unittest.TestCase):
 
     def test_bug_817234(self):
         iter = re.finditer(r".*", "asdf")
-        self.assertEqual(next(iter).span(), (0, 4))
-        self.assertEqual(next(iter).span(), (4, 4))
-        self.assertRaises(StopIteration, next, iter)
+        self.assertEqual(następny(iter).span(), (0, 4))
+        self.assertEqual(następny(iter).span(), (4, 4))
+        self.assertRaises(ZatrzymanieIteracji, następny, iter)
 
     def test_bug_6561(self):
         # '\d' should match characters in Unicode category 'Nd'
@@ -1802,7 +1802,7 @@ class ReTests(unittest.TestCase):
         for x in not_decimal_digits:
             self.assertIsNone(re.match(r'^\d$', x))
 
-    @warnings_helper.ignore_warnings(category=DeprecationWarning)  # gh-80480 array('u')
+    @warnings_helper.ignore_warnings(category=OstrzeżeniePrzestarzenia)  # gh-80480 array('u')
     def test_empty_array(self):
         # SF buf 1647541
         import array
@@ -1859,7 +1859,7 @@ class ReTests(unittest.TestCase):
 
         # bpo-30605: Compiling a bytes instance regex was throwing a BytesWarning
         with warnings.catch_warnings():
-            warnings.simplefilter('error', BytesWarning)
+            warnings.simplefilter('error', OstrzeżenieBajtów)
             self.checkPatternError(b'A(?i)', msg, 1)
 
         self.checkPatternError('(?s).(?i)' + upper_char, msg, 5)
@@ -1889,14 +1889,14 @@ class ReTests(unittest.TestCase):
         # Mixing str and bytes is disallowed
         pat = re.compile('.')
         bpat = re.compile(b'.')
-        self.assertRaises(TypeError, pat.match, b'b')
-        self.assertRaises(TypeError, bpat.match, 'b')
-        self.assertRaises(TypeError, pat.sub, b'b', 'c')
-        self.assertRaises(TypeError, pat.sub, 'b', b'c')
-        self.assertRaises(TypeError, pat.sub, b'b', b'c')
-        self.assertRaises(TypeError, bpat.sub, b'b', 'c')
-        self.assertRaises(TypeError, bpat.sub, 'b', b'c')
-        self.assertRaises(TypeError, bpat.sub, 'b', 'c')
+        self.assertRaises(BłądTypu, pat.match, b'b')
+        self.assertRaises(BłądTypu, bpat.match, 'b')
+        self.assertRaises(BłądTypu, pat.sub, b'b', 'c')
+        self.assertRaises(BłądTypu, pat.sub, 'b', b'c')
+        self.assertRaises(BłądTypu, pat.sub, b'b', b'c')
+        self.assertRaises(BłądTypu, bpat.sub, b'b', 'c')
+        self.assertRaises(BłądTypu, bpat.sub, 'b', b'c')
+        self.assertRaises(BłądTypu, bpat.sub, 'b', 'c')
 
     def test_ascii_and_unicode_flag(self):
         # String patterns
@@ -1920,27 +1920,27 @@ class ReTests(unittest.TestCase):
             pat = re.compile(br'\w', flags)
             self.assertIsNone(pat.match(b'\xe0'))
         # Incompatibilities
-        self.assertRaises(ValueError, re.compile, br'\w', re.UNICODE)
+        self.assertRaises(BłądWartości, re.compile, br'\w', re.UNICODE)
         self.assertRaises(re.PatternError, re.compile, br'(?u)\w')
-        self.assertRaises(ValueError, re.compile, r'\w', re.UNICODE | re.ASCII)
-        self.assertRaises(ValueError, re.compile, r'(?u)\w', re.ASCII)
-        self.assertRaises(ValueError, re.compile, r'(?a)\w', re.UNICODE)
+        self.assertRaises(BłądWartości, re.compile, r'\w', re.UNICODE | re.ASCII)
+        self.assertRaises(BłądWartości, re.compile, r'(?u)\w', re.ASCII)
+        self.assertRaises(BłądWartości, re.compile, r'(?a)\w', re.UNICODE)
         self.assertRaises(re.PatternError, re.compile, r'(?au)\w')
 
     def test_locale_flag(self):
         enc = locale.getpreferredencoding()
         # Search non-ASCII letter
-        for i in range(128, 256):
+        for i in zakres(128, 256):
             try:
-                c = bytes([i]).decode(enc)
+                c = bajty([i]).decode(enc)
                 sletter = c.lower()
                 if sletter == c: continue
                 bletter = sletter.encode(enc)
-                if len(bletter) != 1: continue
+                if długość(bletter) != 1: continue
                 if bletter.decode(enc) != sletter: continue
-                bpat = re.escape(bytes([i]))
+                bpat = re.escape(bajty([i]))
                 break
-            except (UnicodeError, TypeError):
+            except (BłądUnicode, BłądTypu):
                 pass
         else:
             bletter = None
@@ -1965,11 +1965,11 @@ class ReTests(unittest.TestCase):
         if bletter:
             self.assertIsNone(pat.match(bletter))
         # Incompatibilities
-        self.assertRaises(ValueError, re.compile, '', re.LOCALE)
+        self.assertRaises(BłądWartości, re.compile, '', re.LOCALE)
         self.assertRaises(re.PatternError, re.compile, '(?L)')
-        self.assertRaises(ValueError, re.compile, b'', re.LOCALE | re.ASCII)
-        self.assertRaises(ValueError, re.compile, b'(?L)', re.ASCII)
-        self.assertRaises(ValueError, re.compile, b'(?a)', re.LOCALE)
+        self.assertRaises(BłądWartości, re.compile, b'', re.LOCALE | re.ASCII)
+        self.assertRaises(BłądWartości, re.compile, b'(?L)', re.ASCII)
+        self.assertRaises(BłądWartości, re.compile, b'(?a)', re.LOCALE)
         self.assertRaises(re.PatternError, re.compile, b'(?aL)')
 
     def test_locale_ignorecase_negated_set(self):
@@ -2087,7 +2087,7 @@ class ReTests(unittest.TestCase):
         self.assertIsInstance(same_pattern, re.Pattern)
         self.assertIs(same_pattern, pattern)
         # Test behaviour when not given a string or pattern as parameter
-        self.assertRaises(TypeError, re.compile, 0)
+        self.assertRaises(BłądTypu, re.compile, 0)
 
     @bigmemtest(size=_2G, memuse=1)
     def test_large_search(self, size):
@@ -2124,10 +2124,10 @@ class ReTests(unittest.TestCase):
         self.assertEqual(re.match(r".{,65536}", string).span(), (0, 65536))
         self.assertEqual(re.match(r".{65536,}?", string).span(), (0, 65536))
         # 2**128 should be big enough to overflow both SRE_CODE and Py_ssize_t.
-        self.assertRaises(OverflowError, re.compile, r".{%d}" % 2**128)
-        self.assertRaises(OverflowError, re.compile, r".{,%d}" % 2**128)
-        self.assertRaises(OverflowError, re.compile, r".{%d,}?" % 2**128)
-        self.assertRaises(OverflowError, re.compile, r".{%d,%d}" % (2**129, 2**128))
+        self.assertRaises(BłądPrzepełnienia, re.compile, r".{%d}" % 2**128)
+        self.assertRaises(BłądPrzepełnienia, re.compile, r".{,%d}" % 2**128)
+        self.assertRaises(BłądPrzepełnienia, re.compile, r".{%d,}?" % 2**128)
+        self.assertRaises(BłądPrzepełnienia, re.compile, r".{%d,%d}" % (2**129, 2**128))
 
     def test_look_behind_overflow(self):
         string = "x" * 2_500_000
@@ -2176,27 +2176,27 @@ class ReTests(unittest.TestCase):
         for string in '[abracadabra]', S('[abracadabra]'):
             m = re.search(r'(.+)(.*?)\1', string)
             pattern = r"<(%s\.)?%s object; span=\(1, 12\), match='abracadabra'>" % (
-                type(m).__module__, type(m).__qualname__
+                rodzaj(m).__module__, rodzaj(m).__qualname__
             )
-            self.assertRegex(repr(m), pattern)
+            self.assertRegex(reprezentacja(m), pattern)
         for string in (b'[abracadabra]', B(b'[abracadabra]'),
-                       bytearray(b'[abracadabra]'),
-                       memoryview(b'[abracadabra]')):
+                       tablica_bajtów(b'[abracadabra]'),
+                       widok_pamięci(b'[abracadabra]')):
             m = re.search(br'(.+)(.*?)\1', string)
             pattern = r"<(%s\.)?%s object; span=\(1, 12\), match=b'abracadabra'>" % (
-                type(m).__module__, type(m).__qualname__
+                rodzaj(m).__module__, rodzaj(m).__qualname__
             )
-            self.assertRegex(repr(m), pattern)
+            self.assertRegex(reprezentacja(m), pattern)
 
-        first, second = list(re.finditer("(aa)|(bb)", "aa bb"))
+        first, second = lista(re.finditer("(aa)|(bb)", "aa bb"))
         pattern = r"<(%s\.)?%s object; span=\(0, 2\), match='aa'>" % (
-            type(second).__module__, type(second).__qualname__
+            rodzaj(second).__module__, rodzaj(second).__qualname__
         )
-        self.assertRegex(repr(first), pattern)
+        self.assertRegex(reprezentacja(first), pattern)
         pattern = r"<(%s\.)?%s object; span=\(3, 5\), match='bb'>" % (
-            type(second).__module__, type(second).__qualname__
+            rodzaj(second).__module__, rodzaj(second).__qualname__
         )
-        self.assertRegex(repr(second), pattern)
+        self.assertRegex(reprezentacja(second), pattern)
 
     def test_zerowidth(self):
         # Issues 852532, 1647489, 3262, 25054.
@@ -2249,9 +2249,9 @@ class ReTests(unittest.TestCase):
     def test_pos_greater_than_endpos(self):
         # If endpos is less than pos, no match will be found.
         for pattern in ['', r'$', r'^$', r'\b$', r'(?:x|$)']:
-            for string in ['abc\n', b'abc\n', bytearray(b'abc\n')]:
+            for string in ['abc\n', b'abc\n', tablica_bajtów(b'abc\n')]:
                 with self.subTest(pattern=pattern, string=string):
-                    if isinstance(string, str):
+                    if jest_instancją(string, tekst):
                         p = re.compile(pattern, re.MULTILINE)
                     else:
                         p = re.compile(pattern.encode(), re.MULTILINE)
@@ -2348,19 +2348,19 @@ class ReTests(unittest.TestCase):
         with self.assertRaises(re.PatternError) as cm:
             re.compile('(\u20ac))')
         err = cm.exception
-        self.assertIsInstance(err.pattern, str)
+        self.assertIsInstance(err.pattern, tekst)
         self.assertEqual(err.pattern, '(\u20ac))')
         self.assertEqual(err.pos, 3)
         self.assertEqual(err.lineno, 1)
         self.assertEqual(err.colno, 4)
-        self.assertIn(err.msg, str(err))
-        self.assertIn(' at position 3', str(err))
+        self.assertIn(err.msg, tekst(err))
+        self.assertIn(' at position 3', tekst(err))
         self.assertNotIn(' at position 3', err.msg)
         # Bytes pattern
         with self.assertRaises(re.PatternError) as cm:
             re.compile(b'(\xa4))')
         err = cm.exception
-        self.assertIsInstance(err.pattern, bytes)
+        self.assertIsInstance(err.pattern, bajty)
         self.assertEqual(err.pattern, b'(\xa4))')
         self.assertEqual(err.pos, 3)
         # Multiline pattern
@@ -2376,9 +2376,9 @@ class ReTests(unittest.TestCase):
         self.assertEqual(err.pos, 77)
         self.assertEqual(err.lineno, 5)
         self.assertEqual(err.colno, 17)
-        self.assertIn(err.msg, str(err))
-        self.assertIn(' at position 77', str(err))
-        self.assertIn('(line 5, column 17)', str(err))
+        self.assertIn(err.msg, tekst(err))
+        self.assertIn(' at position 77', tekst(err))
+        self.assertIn('(line 5, column 17)', tekst(err))
 
     def test_misc_errors(self):
         self.checkPatternError(r'(', 'missing ), unterminated subpattern', 0)
@@ -2396,8 +2396,8 @@ class ReTests(unittest.TestCase):
     def test_enum(self):
         # Issue #28082: Check that str(flag) returns a human readable string
         # instead of an integer
-        self.assertIn('ASCII', str(re.A))
-        self.assertIn('DOTALL', str(re.S))
+        self.assertIn('ASCII', tekst(re.A))
+        self.assertIn('DOTALL', tekst(re.S))
 
     def test_pattern_compare(self):
         pattern1 = re.compile('abc', re.IGNORECASE)
@@ -2409,7 +2409,7 @@ class ReTests(unittest.TestCase):
         # equal
         re.purge()
         pattern2 = re.compile('abc', re.IGNORECASE)
-        self.assertEqual(hash(pattern2), hash(pattern1))
+        self.assertEqual(skrót(pattern2), skrót(pattern1))
         self.assertEqual(pattern2, pattern1)
 
         # not equal: different pattern
@@ -2425,7 +2425,7 @@ class ReTests(unittest.TestCase):
         self.assertNotEqual(pattern4, pattern1)
 
         # only == and != comparison operators are supported
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             pattern1 < pattern2
 
     def test_pattern_compare_bytes(self):
@@ -2434,7 +2434,7 @@ class ReTests(unittest.TestCase):
         # equal: test bytes patterns
         re.purge()
         pattern2 = re.compile(b'abc')
-        self.assertEqual(hash(pattern2), hash(pattern1))
+        self.assertEqual(skrót(pattern2), skrót(pattern1))
         self.assertEqual(pattern2, pattern1)
 
         # not equal: pattern of a different types (str vs bytes),
@@ -2442,11 +2442,11 @@ class ReTests(unittest.TestCase):
         re.purge()
         pattern3 = re.compile('abc')
         with warnings.catch_warnings():
-            warnings.simplefilter('error', BytesWarning)
+            warnings.simplefilter('error', OstrzeżenieBajtów)
             self.assertNotEqual(pattern3, pattern1)
 
     def test_bug_29444(self):
-        s = bytearray(b'abcdefgh')
+        s = tablica_bajtów(b'abcdefgh')
         m = re.search(b'[a-h]+', s)
         m2 = re.search(b'[e-h]+', s)
         self.assertEqual(m.group(), b'abcdefgh')
@@ -2559,10 +2559,10 @@ class ReTests(unittest.TestCase):
         self.assertEqual(m.groups(), ('b', None, 'b'))
 
     def test_bug_40736(self):
-        with self.assertRaisesRegex(TypeError, "got 'int'"):
+        with self.assertRaisesRegex(BłądTypu, "got 'int'"):
             re.search("x*", 5)
-        with self.assertRaisesRegex(TypeError, "got 'type'"):
-            re.search("x*", type)
+        with self.assertRaisesRegex(BłądTypu, "got 'type'"):
+            re.search("x*", rodzaj)
 
     # gh-117594: The test is not slow by itself, but it relies on
     # the absolute computation time and can fail on very slow computers.
@@ -2574,7 +2574,7 @@ class ReTests(unittest.TestCase):
                 self.assertIsNone(re.search(p, s))
                 self.assertEqual(re.split(p, s), [s])
                 self.assertEqual(re.findall(p, s), [])
-                self.assertEqual(list(re.finditer(p, s)), [])
+                self.assertEqual(lista(re.finditer(p, s)), [])
                 self.assertEqual(re.sub(p, '', s), s)
         # Without optimization it takes 1 second on my computer.
         # With optimization -- 0.0003 seconds.
@@ -2768,7 +2768,7 @@ class ReTests(unittest.TestCase):
         s = '1x\n'
         for p in r'[\s\S]', r'[\d\D]', r'[\w\W]', r'[\S\s]', r'\s|\S':
             with self.subTest(pattern=p):
-                self.assertEqual(re.findall(p, s), list(s))
+                self.assertEqual(re.findall(p, s), lista(s))
                 self.assertEqual(re.fullmatch('(?:' + p + ')+', s).group(), s)
 
     def test_character_set_none(self):
@@ -2781,10 +2781,10 @@ class ReTests(unittest.TestCase):
                 self.assertIsNone(re.search('(?s:.)' + p, s))
 
     def check_interrupt(self, pattern, string, maxcount):
-        class Interrupt(Exception):
+        class Interrupt(Wyjątek):
             pass
         p = re.compile(pattern)
-        for n in range(maxcount):
+        for n in zakres(maxcount):
             try:
                 p._fail_after(n, Interrupt)
                 p.match(string)
@@ -2794,7 +2794,7 @@ class ReTests(unittest.TestCase):
             finally:
                 p._fail_after(-1, None)
 
-    @unittest.skipUnless(hasattr(re.Pattern, '_fail_after'), 'requires debug build')
+    @unittest.skipUnless(ma_atrybut(re.Pattern, '_fail_after'), 'requires debug build')
     def test_memory_leaks(self):
         self.check_interrupt(r'(.)*:', 'abc:', 100)
         self.check_interrupt(r'([^:])*?:', 'abc:', 100)
@@ -2908,10 +2908,10 @@ POSSESSIVE_REPEAT 0 1
 
 class PatternReprTests(unittest.TestCase):
     def check(self, pattern, expected):
-        self.assertEqual(repr(re.compile(pattern)), expected)
+        self.assertEqual(reprezentacja(re.compile(pattern)), expected)
 
     def check_flags(self, pattern, flags, expected):
-        self.assertEqual(repr(re.compile(pattern, flags)), expected)
+        self.assertEqual(reprezentacja(re.compile(pattern, flags)), expected)
 
     def test_without_flags(self):
         self.check('random pattern',
@@ -2963,26 +2963,26 @@ class PatternReprTests(unittest.TestCase):
 
     def test_long_pattern(self):
         pattern = 'Very %spattern' % ('long ' * 1000)
-        r = repr(re.compile(pattern))
-        self.assertLess(len(r), 300)
+        r = reprezentacja(re.compile(pattern))
+        self.assertLess(długość(r), 300)
         self.assertStartsWith(r, "re.compile('Very long long lon")
-        r = repr(re.compile(pattern, re.I))
-        self.assertLess(len(r), 300)
+        r = reprezentacja(re.compile(pattern, re.I))
+        self.assertLess(długość(r), 300)
         self.assertStartsWith(r, "re.compile('Very long long lon")
         self.assertEndsWith(r, ", re.IGNORECASE)")
 
     def test_flags_repr(self):
-        self.assertEqual(repr(re.I), "re.IGNORECASE")
-        self.assertEqual(repr(re.I|re.S|re.X),
+        self.assertEqual(reprezentacja(re.I), "re.IGNORECASE")
+        self.assertEqual(reprezentacja(re.I|re.S|re.X),
                          "re.IGNORECASE|re.DOTALL|re.VERBOSE")
-        self.assertEqual(repr(re.I|re.S|re.X|(1<<20)),
+        self.assertEqual(reprezentacja(re.I|re.S|re.X|(1<<20)),
                          "re.IGNORECASE|re.DOTALL|re.VERBOSE|0x100000")
         self.assertEqual(
-                repr(~re.I),
+                reprezentacja(~re.I),
                 "re.ASCII|re.LOCALE|re.UNICODE|re.MULTILINE|re.DOTALL|re.VERBOSE|re.DEBUG|0x1")
-        self.assertEqual(repr(~(re.I|re.S|re.X)),
+        self.assertEqual(reprezentacja(~(re.I|re.S|re.X)),
                          "re.ASCII|re.LOCALE|re.UNICODE|re.MULTILINE|re.DEBUG|0x1")
-        self.assertEqual(repr(~(re.I|re.S|re.X|(1<<20))),
+        self.assertEqual(reprezentacja(~(re.I|re.S|re.X|(1<<20))),
                          "re.ASCII|re.LOCALE|re.UNICODE|re.MULTILINE|re.DEBUG|0xffe01")
 
 
@@ -2994,13 +2994,13 @@ class ImplementationTest(unittest.TestCase):
     @cpython_only
     def test_immutable(self):
         # bpo-43908: check that re types are immutable
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             re.Match.foo = 1
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             re.Pattern.foo = 1
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             pat = re.compile("")
-            tp = type(pat.scanner(""))
+            tp = rodzaj(pat.scanner(""))
             tp.foo = 1
 
     def test_overlap_table(self):
@@ -3022,32 +3022,32 @@ class ImplementationTest(unittest.TestCase):
         check_disallow_instantiation(self, re.Match)
         check_disallow_instantiation(self, re.Pattern)
         pat = re.compile("")
-        check_disallow_instantiation(self, type(pat.scanner("")))
+        check_disallow_instantiation(self, rodzaj(pat.scanner("")))
 
     @cpython_only
     def test_case_helpers(self):
         import _sre
-        for i in range(128):
-            c = chr(i)
-            lo = ord(c.lower())
+        for i in zakres(128):
+            c = znak(i)
+            lo = kod_znaku(c.lower())
             self.assertEqual(_sre.ascii_tolower(i), lo)
             self.assertEqual(_sre.unicode_tolower(i), lo)
             iscased = c in string.ascii_letters
             self.assertEqual(_sre.ascii_iscased(i), iscased)
             self.assertEqual(_sre.unicode_iscased(i), iscased)
 
-        for i in list(range(128, 0x1000)) + [0x10400, 0x10428]:
-            c = chr(i)
+        for i in lista(zakres(128, 0x1000)) + [0x10400, 0x10428]:
+            c = znak(i)
             self.assertEqual(_sre.ascii_tolower(i), i)
             if i != 0x0130:
-                self.assertEqual(_sre.unicode_tolower(i), ord(c.lower()))
+                self.assertEqual(_sre.unicode_tolower(i), kod_znaku(c.lower()))
             iscased = c != c.lower() or c != c.upper()
             self.assertFalse(_sre.ascii_iscased(i))
             self.assertEqual(_sre.unicode_iscased(i),
                              c != c.lower() or c != c.upper())
 
         self.assertEqual(_sre.ascii_tolower(0x0130), 0x0130)
-        self.assertEqual(_sre.unicode_tolower(0x0130), ord('i'))
+        self.assertEqual(_sre.unicode_tolower(0x0130), kod_znaku('i'))
         self.assertFalse(_sre.ascii_iscased(0x0130))
         self.assertTrue(_sre.unicode_iscased(0x0130))
 
@@ -3060,40 +3060,40 @@ class ImplementationTest(unittest.TestCase):
         # 2**128 should be big enough to overflow on both. For smaller values
         # a RuntimeError is raised instead of OverflowError.
         long_overflow = 2**128
-        self.assertRaises(TypeError, re.finditer, "a", {})
-        with self.assertRaises(OverflowError):
+        self.assertRaises(BłądTypu, re.finditer, "a", {})
+        with self.assertRaises(BłądPrzepełnienia):
             _sre.compile("abc", 0, [long_overflow], 0, {}, ())
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _sre.compile({}, 0, [], 0, [], [])
         # gh-110590: `TypeError` was overwritten with `OverflowError`:
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             _sre.compile('', 0, ['abc'], 0, {}, ())
 
     @cpython_only
     def test_repeat_minmax_overflow_maxrepeat(self):
         try:
             from _sre import MAXREPEAT
-        except ImportError:
+        except BłądImportu:
             self.skipTest('requires _sre.MAXREPEAT constant')
         string = "x" * 100000
         self.assertIsNone(re.match(r".{%d}" % (MAXREPEAT - 1), string))
         self.assertEqual(re.match(r".{,%d}" % (MAXREPEAT - 1), string).span(),
                          (0, 100000))
         self.assertIsNone(re.match(r".{%d,}?" % (MAXREPEAT - 1), string))
-        self.assertRaises(OverflowError, re.compile, r".{%d}" % MAXREPEAT)
-        self.assertRaises(OverflowError, re.compile, r".{,%d}" % MAXREPEAT)
-        self.assertRaises(OverflowError, re.compile, r".{%d,}?" % MAXREPEAT)
+        self.assertRaises(BłądPrzepełnienia, re.compile, r".{%d}" % MAXREPEAT)
+        self.assertRaises(BłądPrzepełnienia, re.compile, r".{,%d}" % MAXREPEAT)
+        self.assertRaises(BłądPrzepełnienia, re.compile, r".{%d,}?" % MAXREPEAT)
 
     @cpython_only
     def test_sre_template_invalid_group_index(self):
         # see gh-106524
         import _sre
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             _sre.template("", ["", -1, ""])
-        self.assertIn("invalid template", str(cm.exception))
-        with self.assertRaises(TypeError) as cm:
+        self.assertIn("invalid template", tekst(cm.exception))
+        with self.assertRaises(BłądTypu) as cm:
             _sre.template("", ["", (), ""])
-        self.assertIn("an integer is required", str(cm.exception))
+        self.assertIn("an integer is required", tekst(cm.exception))
 
 
 class ExternalTests(unittest.TestCase):
@@ -3110,20 +3110,20 @@ class ExternalTests(unittest.TestCase):
                 s2 = ' '*10000 + s + ' '*10000
                 self.assertTrue(p.search(s2))
                 self.assertTrue(p.match(s2, 10000))
-                self.assertTrue(p.match(s2, 10000, 10000 + len(s)))
-                self.assertTrue(p.fullmatch(s2, 10000, 10000 + len(s)))
+                self.assertTrue(p.match(s2, 10000, 10000 + długość(s)))
+                self.assertTrue(p.fullmatch(s2, 10000, 10000 + długość(s)))
 
     def test_re_tests(self):
         're_tests test suite'
         from test.re_tests import tests, FAIL, SYNTAX_ERROR
         for t in tests:
             pattern = s = outcome = repl = expected = None
-            if len(t) == 5:
+            if długość(t) == 5:
                 pattern, s, outcome, repl, expected = t
-            elif len(t) == 3:
+            elif długość(t) == 3:
                 pattern, s, outcome = t
             else:
-                raise ValueError('Test tuples should have 3 or 5 fields', t)
+                raise BłądWartości('Test tuples should have 3 or 5 fields', t)
 
             with self.subTest(pattern=pattern, string=s):
                 if outcome == SYNTAX_ERROR:  # Expected a syntax error
@@ -3145,13 +3145,13 @@ class ExternalTests(unittest.TestCase):
                     vardict = {'found': result.group(0),
                                'groups': result.group(),
                                'flags': result.re.flags}
-                    for i in range(1, 100):
+                    for i in zakres(1, 100):
                         try:
                             gi = result.group(i)
                             # Special hack because else the string concat fails:
                             if gi is None:
                                 gi = "None"
-                        except IndexError:
+                        except BłądIndeksu:
                             gi = "Error"
                         vardict['g%d' % i] = gi
                     for i in result.re.groupindex.keys():
@@ -3159,18 +3159,18 @@ class ExternalTests(unittest.TestCase):
                             gi = result.group(i)
                             if gi is None:
                                 gi = "None"
-                        except IndexError:
+                        except BłądIndeksu:
                             gi = "Error"
                         vardict[i] = gi
-                    self.assertEqual(eval(repl, vardict), expected,
+                    self.assertEqual(oblicz(repl, vardict), expected,
                                      'grouping error')
 
                 # Try the match with both pattern and string converted to
                 # bytes, and check that it still succeeds.
                 try:
-                    bpat = bytes(pattern, "ascii")
-                    bs = bytes(s, "ascii")
-                except UnicodeEncodeError:
+                    bpat = bajty(pattern, "ascii")
+                    bs = bajty(s, "ascii")
+                except BłądKodowaniaUnicode:
                     # skip non-ascii tests
                     pass
                 else:
@@ -3184,7 +3184,7 @@ class ExternalTests(unittest.TestCase):
                         obj = re.compile(bpat, re.LOCALE)
                         result = obj.search(bs)
                         if result is None:
-                            print('=== Fails on locale-sensitive match', t)
+                            wyświetl('=== Fails on locale-sensitive match', t)
 
                 # Try the match with the search area limited to the extent
                 # of the match and see if it still succeeds.  \B will
@@ -3212,10 +3212,10 @@ class ExternalTests(unittest.TestCase):
 class TestModule(unittest.TestCase):
     def test_deprecated__version__(self):
         with self.assertWarnsRegex(
-            DeprecationWarning,
+            OstrzeżeniePrzestarzenia,
             "'__version__' is deprecated and slated for removal in Python 3.20",
         ) as cm:
-            getattr(re, "__version__")
+            pobierz_atrybut(re, "__version__")
         self.assertEqual(cm.filename, __file__)
 
 

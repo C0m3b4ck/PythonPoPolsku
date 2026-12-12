@@ -8,16 +8,16 @@ if False:
     from typing import IO
 
 
-trace_file: IO[str] | None = None
+trace_file: IO[tekst] | None = None
 if trace_filename := os.environ.get("PYREPL_TRACE"):
-    trace_file = open(trace_filename, "a")
+    trace_file = otwórz(trace_filename, "a")
 
 
 
 if sys.platform == "emscripten":
     from posix import _emscripten_log
 
-    def trace(line: str, *k: object, **kw: object) -> None:
+    def trace(line: tekst, *k: object, **kw: object) -> None:
         if "PYREPL_TRACE" not in os.environ:
             return
         if k or kw:
@@ -25,7 +25,7 @@ if sys.platform == "emscripten":
         _emscripten_log(line)
 
 else:
-    def trace(line: str, *k: object, **kw: object) -> None:
+    def trace(line: tekst, *k: object, **kw: object) -> None:
         if trace_file is None:
             return
         if k or kw:
@@ -34,7 +34,7 @@ else:
         trace_file.flush()
 
 
-def trace_text(text: str, limit: int = 60) -> str:
-    if len(text) > limit:
+def trace_text(text: tekst, limit: liczba_całkowita = 60) -> tekst:
+    if długość(text) > limit:
         text = text[:limit] + "..."
-    return repr(text)
+    return reprezentacja(text)

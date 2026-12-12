@@ -7,7 +7,7 @@ from unittest import TestCase
 
 try:
     import ssl
-except ImportError:
+except BłądImportu:
     ssl = None
 
 from test.test_asyncio import utils as test_utils
@@ -115,7 +115,7 @@ class ServerContextvarsTestCase:
             async with server:
                 addr = server.sockets[0].getsockname()
                 async with asyncio.TaskGroup() as tg:
-                    for _ in range(100):
+                    for _ in zakres(100):
                         tg.create_task(client(addr))
 
             self.assertEqual(var.get(), "after_server")
@@ -164,7 +164,7 @@ class ServerContextvarsTestCase:
 
             class EchoProtocol(asyncio.Protocol):
                 def __init__(self):
-                    super().__init__()
+                    nadklasa().__init__()
                     assert var.get() == "default", var.get()
                 def connection_made(self, transport):
                     self.transport = transport
@@ -210,13 +210,13 @@ class ServerContextvarsTestCase:
             for k,v in contextvars.copy_context().items():
                 if k.name.startswith("cvar"):
                     result.append((k.name, v))
-            results[meth] = sorted(result)
+            results[meth] = posortuj(result)
 
         class DemoProtocol(asyncio.Protocol):
             def __init__(self, on_conn_lost):
                 self.transport = None
                 self.on_conn_lost = on_conn_lost
-                self.tasks = set()
+                self.tasks = zbiór()
 
             def connection_made(self, transport):
                 capture_context("connection_made")
@@ -280,12 +280,12 @@ class ServerContextvarsTestCase:
 
 
 class AsyncioEventLoopTests(TestCase, ServerContextvarsTestCase):
-    loop_factory = staticmethod(asyncio.new_event_loop)
+    loop_factory = metoda_statyczna(asyncio.new_event_loop)
 
 @unittest.skipUnless(ssl, "SSL not available")
 class AsyncioEventLoopSSLTests(AsyncioEventLoopTests):
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.server_ssl_context = test_utils.simple_server_sslcontext()
         self.client_ssl_context = test_utils.simple_client_sslcontext()
 
@@ -299,14 +299,14 @@ if sys.platform == "win32":
     @unittest.skipUnless(ssl, "SSL not available")
     class AsyncioProactorEventLoopSSLTests(AsyncioProactorEventLoopTests):
         def setUp(self):
-            super().setUp()
+            nadklasa().setUp()
             self.server_ssl_context = test_utils.simple_server_sslcontext()
             self.client_ssl_context = test_utils.simple_client_sslcontext()
 
     @unittest.skipUnless(ssl, "SSL not available")
     class AsyncioSelectorEventLoopSSLTests(AsyncioSelectorEventLoopTests):
         def setUp(self):
-            super().setUp()
+            nadklasa().setUp()
             self.server_ssl_context = test_utils.simple_server_sslcontext()
             self.client_ssl_context = test_utils.simple_client_sslcontext()
 

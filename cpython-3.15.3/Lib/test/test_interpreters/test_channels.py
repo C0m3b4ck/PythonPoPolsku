@@ -73,18 +73,18 @@ class TestChannels(TestBase):
 
     def test_list_all(self):
         self.assertEqual(channels.list_all(), [])
-        created = set()
-        for _ in range(3):
+        created = zbiór()
+        for _ in zakres(3):
             ch = channels.create()
             created.add(ch)
-        after = set(channels.list_all())
+        after = zbiór(channels.list_all())
         self.assertEqual(after, created)
 
     def test_list_all_closed(self):
-        created = [channels.create() for _ in range(3)]
+        created = [channels.create() for _ in zakres(3)]
         rch, sch = created.pop(1)
         rch.close()
-        self.assertEqual(set(channels.list_all()), set(created))
+        self.assertEqual(zbiór(channels.list_all()), zbiór(created))
 
     def test_shareable(self):
         interp = interpreters.create()
@@ -144,12 +144,12 @@ class TestRecvChannelAttrs(TestBase):
         rch = channels.RecvChannel(1)
         self.assertEqual(rch.id, 1)
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             channels.RecvChannel('1')
 
     def test_id_readonly(self):
         rch = channels.RecvChannel(1)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             rch.id = 2
 
     def test_equality(self):
@@ -160,7 +160,7 @@ class TestRecvChannelAttrs(TestBase):
 
     def test_pickle(self):
         ch, _ = channels.create()
-        for protocol in range(pickle.HIGHEST_PROTOCOL + 1):
+        for protocol in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(protocol=protocol):
                 data = pickle.dumps(ch, protocol)
                 unpickled = pickle.loads(data)
@@ -177,12 +177,12 @@ class TestSendChannelAttrs(TestBase):
         sch = channels.SendChannel(1)
         self.assertEqual(sch.id, 1)
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             channels.SendChannel('1')
 
     def test_id_readonly(self):
         sch = channels.SendChannel(1)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             sch.id = 2
 
     def test_equality(self):
@@ -193,7 +193,7 @@ class TestSendChannelAttrs(TestBase):
 
     def test_pickle(self):
         _, ch = channels.create()
-        for protocol in range(pickle.HIGHEST_PROTOCOL + 1):
+        for protocol in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(protocol=protocol):
                 data = pickle.dumps(ch, protocol)
                 unpickled = pickle.loads(data)
@@ -235,17 +235,17 @@ class TestSendRecv(TestBase):
                 obj1 = r.recv()
                 assert obj1 == b'spam', 'expected: obj1 == orig1'
                 # When going to another interpreter we get a copy.
-                assert id(obj1) != {id(orig1)}, 'expected: obj1 is not orig1'
+                assert id(obj1) != {identyfikator(orig1)}, 'expected: obj1 is not orig1'
                 orig2 = b'eggs'
                 print(id(orig2))
                 s.send_nowait(orig2)
                 """),
-            channels=dict(r=r1, s=s2),
+            channels=słownik(r=r1, s=s2),
             )
         obj2 = r2.recv()
 
         self.assertEqual(obj2, b'eggs')
-        self.assertNotEqual(id(obj2), int(out))
+        self.assertNotEqual(identyfikator(obj2), liczba_całkowita(out))
 
     def test_send_recv_different_threads(self):
         r, s = channels.create()
@@ -309,21 +309,21 @@ class TestSendRecv(TestBase):
                 obj1 = r.recv_nowait()
                 assert obj1 == b'spam', 'expected: obj1 == orig1'
                 # When going to another interpreter we get a copy.
-                assert id(obj1) != {id(orig1)}, 'expected: obj1 is not orig1'
+                assert id(obj1) != {identyfikator(orig1)}, 'expected: obj1 is not orig1'
                 orig2 = b'eggs'
                 print(id(orig2))
                 s.send_nowait(orig2)
                 """),
-            channels=dict(r=r1, s=s2),
+            channels=słownik(r=r1, s=s2),
             )
         obj2 = r2.recv_nowait()
 
         self.assertEqual(obj2, b'eggs')
-        self.assertNotEqual(id(obj2), int(out))
+        self.assertNotEqual(identyfikator(obj2), liczba_całkowita(out))
 
     def test_recv_timeout(self):
         r, _ = channels.create()
-        with self.assertRaises(TimeoutError):
+        with self.assertRaises(PrzekroczonoCzas):
             r.recv(timeout=1)
 
     def test_recv_channel_does_not_exist(self):
@@ -352,7 +352,7 @@ class TestSendRecv(TestBase):
             ch.recv_nowait()
 
     def test_recv_nowait_default(self):
-        default = object()
+        default = obiekt()
         rch, sch = channels.create()
         obj1 = rch.recv_nowait(default)
         sch.send_nowait(None)
@@ -373,7 +373,7 @@ class TestSendRecv(TestBase):
         self.assertIs(obj6, default)
 
     def test_send_buffer(self):
-        buf = bytearray(b'spamspamspam')
+        buf = tablica_bajtów(b'spamspamspam')
         obj = None
         rch, sch = channels.create()
 
@@ -392,7 +392,7 @@ class TestSendRecv(TestBase):
         t.join()
 
         self.assertIsNot(obj, buf)
-        self.assertIsInstance(obj, memoryview)
+        self.assertIsInstance(obj, widok_pamięci)
         self.assertEqual(obj, buf)
 
         buf[4:8] = b'eggs'
@@ -401,13 +401,13 @@ class TestSendRecv(TestBase):
         self.assertEqual(obj, buf)
 
     def test_send_buffer_nowait(self):
-        buf = bytearray(b'spamspamspam')
+        buf = tablica_bajtów(b'spamspamspam')
         rch, sch = channels.create()
         sch.send_buffer_nowait(buf)
         obj = rch.recv()
 
         self.assertIsNot(obj, buf)
-        self.assertIsInstance(obj, memoryview)
+        self.assertIsInstance(obj, widok_pamięci)
         self.assertEqual(obj, buf)
 
         buf[4:8] = b'eggs'
@@ -426,7 +426,7 @@ class TestSendRecv(TestBase):
             elif unbound is channels.UNBOUND_REMOVE:
                 extraargs = ', unbounditems=channels.UNBOUND_REMOVE'
             else:
-                raise NotImplementedError(repr(unbound))
+                raise BłądNiezaimplementowania(reprezentacja(unbound))
             interp = interpreters.create()
 
             _run_output(interp, dedent(f"""

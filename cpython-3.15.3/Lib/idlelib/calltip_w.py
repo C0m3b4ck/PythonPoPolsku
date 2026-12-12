@@ -25,7 +25,7 @@ class CalltipWindow(TooltipBase):
         text_widget: a Text widget with code for which call-tips are desired
         """
         # Note: The Text widget will be accessible as self.anchor_widget
-        super().__init__(text_widget)
+        nadklasa().__init__(text_widget)
 
         self.label = self.text = None
         self.parenline = self.parencol = self.lastline = None
@@ -34,14 +34,14 @@ class CalltipWindow(TooltipBase):
 
     def get_position(self):
         """Choose the position of the call-tip."""
-        curline = int(self.anchor_widget.index("insert").split('.')[0])
+        curline = liczba_całkowita(self.anchor_widget.index("insert").split('.')[0])
         if curline == self.parenline:
             anchor_index = (self.parenline, self.parencol)
         else:
             anchor_index = (curline, 0)
         box = self.anchor_widget.bbox("%d.%d" % anchor_index)
         if not box:
-            box = list(self.anchor_widget.bbox("insert"))
+            box = lista(self.anchor_widget.bbox("insert"))
             # align to left of window
             box[0] = 0
             box[2] = 0
@@ -49,12 +49,12 @@ class CalltipWindow(TooltipBase):
 
     def position_window(self):
         "Reposition the window if needed."
-        curline = int(self.anchor_widget.index("insert").split('.')[0])
+        curline = liczba_całkowita(self.anchor_widget.index("insert").split('.')[0])
         if curline == self.lastline:
             return
         self.lastline = curline
         self.anchor_widget.see("insert")
-        super().position_window()
+        nadklasa().position_window()
 
     def showtip(self, text, parenleft, parenright):
         """Show the call-tip, bind events which will close it and reposition it.
@@ -70,10 +70,10 @@ class CalltipWindow(TooltipBase):
             return
 
         self.anchor_widget.mark_set(MARK_RIGHT, parenright)
-        self.parenline, self.parencol = map(
-            int, self.anchor_widget.index(parenleft).split("."))
+        self.parenline, self.parencol = przekształć(
+            liczba_całkowita, self.anchor_widget.index(parenleft).split("."))
 
-        super().showtip()
+        nadklasa().showtip()
 
         self._bind_events()
 
@@ -95,7 +95,7 @@ class CalltipWindow(TooltipBase):
 
         # Hide the call-tip if the insertion cursor moves outside of the
         # parenthesis.
-        curline, curcol = map(int, self.anchor_widget.index("insert").split('.'))
+        curline, curcol = przekształć(liczba_całkowita, self.anchor_widget.index("insert").split('.'))
         if curline < self.parenline or \
            (curline == self.parenline and curcol <= self.parencol) or \
            self.anchor_widget.compare("insert", ">", MARK_RIGHT):
@@ -139,11 +139,11 @@ class CalltipWindow(TooltipBase):
 
         try:
             self._unbind_events()
-        except (TclError, ValueError):
+        except (TclError, BłądWartości):
             # ValueError may be raised by MultiCall
             pass
 
-        super().hidetip()
+        nadklasa().hidetip()
 
     def _bind_events(self):
         """Bind event handlers."""
@@ -174,7 +174,7 @@ def _calltip_window(parent):  # htest #
 
     top = Toplevel(parent)
     top.title("Test call-tips")
-    x, y = map(int, parent.geometry().split('+')[1:])
+    x, y = przekształć(liczba_całkowita, parent.geometry().split('+')[1:])
     top.geometry("250x100+%d+%d" % (x + 175, y + 150))
     text = Text(top)
     text.pack(side=LEFT, fill=BOTH, expand=1)

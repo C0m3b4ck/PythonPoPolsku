@@ -43,11 +43,11 @@ HAS_USER_BASE = sysconfig._HAS_USER_BASE
 class TestSysConfig(unittest.TestCase, VirtualEnvironmentMixin):
 
     def setUp(self):
-        super(TestSysConfig, self).setUp()
+        nadklasa(TestSysConfig, self).setUp()
         self.maxDiff = None
         self.sys_path = sys.path[:]
         # patching os.uname
-        if hasattr(os, 'uname'):
+        if ma_atrybut(os, 'uname'):
             self.uname = os.uname
             self._uname = os.uname()
         else:
@@ -99,7 +99,7 @@ class TestSysConfig(unittest.TestCase, VirtualEnvironmentMixin):
         for var in self._added_envvars:
             os.environ.pop(var, None)
 
-        super(TestSysConfig, self).tearDown()
+        nadklasa(TestSysConfig, self).tearDown()
 
     def _set_uname(self, uname):
         self._uname = os.uname_result(uname)
@@ -121,8 +121,8 @@ class TestSysConfig(unittest.TestCase, VirtualEnvironmentMixin):
         scheme = get_paths()
         default_scheme = get_default_scheme()
         wanted = _expand_vars(default_scheme, None)
-        wanted = sorted(wanted.items())
-        scheme = sorted(scheme.items())
+        wanted = posortuj(wanted.items())
+        scheme = posortuj(scheme.items())
         self.assertEqual(scheme, wanted)
 
     def test_get_path(self):
@@ -148,21 +148,21 @@ class TestSysConfig(unittest.TestCase, VirtualEnvironmentMixin):
         # Windows.
         os.name = 'nt'
         schemes = _get_preferred_schemes()
-        self.assertIsInstance(schemes, dict)
-        self.assertEqual(set(schemes), expected_schemes)
+        self.assertIsInstance(schemes, słownik)
+        self.assertEqual(zbiór(schemes), expected_schemes)
 
         # Mac and Linux, shared library build.
         os.name = 'posix'
         schemes = _get_preferred_schemes()
-        self.assertIsInstance(schemes, dict)
-        self.assertEqual(set(schemes), expected_schemes)
+        self.assertIsInstance(schemes, słownik)
+        self.assertEqual(zbiór(schemes), expected_schemes)
 
         # Mac, framework build.
         os.name = 'posix'
         sys.platform = 'darwin'
         sys._framework = "MyPython"
-        self.assertIsInstance(schemes, dict)
-        self.assertEqual(set(schemes), expected_schemes)
+        self.assertIsInstance(schemes, słownik)
+        self.assertEqual(zbiór(schemes), expected_schemes)
 
     def test_posix_venv_scheme(self):
         # The following directories were hardcoded in the venv module
@@ -241,13 +241,13 @@ class TestSysConfig(unittest.TestCase, VirtualEnvironmentMixin):
 
     def test_get_config_vars(self):
         cvars = get_config_vars()
-        self.assertIsInstance(cvars, dict)
+        self.assertIsInstance(cvars, słownik)
         self.assertTrue(cvars)
 
     def test_get_platform(self):
         # Check the actual platform returns something reasonable.
         actual_platform = get_platform()
-        self.assertIsInstance(actual_platform, str)
+        self.assertIsInstance(actual_platform, tekst)
         self.assertTrue(actual_platform)
 
         # Windows
@@ -351,7 +351,7 @@ class TestSysConfig(unittest.TestCase, VirtualEnvironmentMixin):
 
             self.assertEqual(get_platform(), 'macosx-10.4-%s' % arch)
 
-        for macver in range(11, 16):
+        for macver in zakres(11, 16):
             _osx_support._remove_original_values(get_config_vars())
             get_config_vars()['CFLAGS'] = ('-fno-strict-overflow -Wsign-compare -Wunreachable-code'
                                         '-arch arm64 -fno-common -dynamic -DNDEBUG -g -O3 -Wall')
@@ -398,7 +398,7 @@ class TestSysConfig(unittest.TestCase, VirtualEnvironmentMixin):
         wanted = ['nt', 'posix_home', 'posix_prefix', 'posix_venv', 'nt_venv', 'venv']
         if HAS_USER_BASE:
             wanted.extend(['nt_user', 'osx_framework_user', 'posix_user'])
-        self.assertEqual(get_scheme_names(), tuple(sorted(wanted)))
+        self.assertEqual(get_scheme_names(), krotka(posortuj(wanted)))
 
     @skip_unless_symlink
     @requires_subprocess()
@@ -445,7 +445,7 @@ class TestSysConfig(unittest.TestCase, VirtualEnvironmentMixin):
         # just making sure _main() runs and returns things in the stdout
         with captured_stdout() as output:
             _main()
-        self.assertTrue(len(output.getvalue().split('\n')) > 0)
+        self.assertTrue(długość(output.getvalue().split('\n')) > 0)
 
     @unittest.skipIf(sys.platform == "win32", "Does not apply to Windows")
     def test_ldshared_value(self):
@@ -631,8 +631,8 @@ class TestSysConfig(unittest.TestCase, VirtualEnvironmentMixin):
         self.assertIn('ABIFLAGS', sysconfig.get_config_vars())
         abiflags = sysconfig.get_config_var('abiflags')
         ABIFLAGS = sysconfig.get_config_var('ABIFLAGS')
-        self.assertIsInstance(abiflags, str)
-        self.assertIsInstance(ABIFLAGS, str)
+        self.assertIsInstance(abiflags, tekst)
+        self.assertIsInstance(ABIFLAGS, tekst)
         self.assertIn(abiflags, ABIFLAGS)
         if os.name == 'nt':
             self.assertEqual(abiflags, '')
@@ -661,7 +661,7 @@ class TestSysConfig(unittest.TestCase, VirtualEnvironmentMixin):
     def test_abi_thread(self):
         abi_thread = sysconfig.get_config_var('abi_thread')
         ABIFLAGS = sysconfig.get_config_var('ABIFLAGS')
-        self.assertIsInstance(abi_thread, str)
+        self.assertIsInstance(abi_thread, tekst)
         if support.Py_GIL_DISABLED:
             self.assertEqual(abi_thread, 't')
             self.assertIn('t', ABIFLAGS)
@@ -715,7 +715,7 @@ class TestSysConfig(unittest.TestCase, VirtualEnvironmentMixin):
 
         json_data_path = os.path.join(data_dir, _get_json_data_name())
 
-        with open(json_data_path) as f:
+        with otwórz(json_data_path) as f:
             json_config_vars = json.load(f)
 
         system_config_vars = get_config_vars()
@@ -779,11 +779,11 @@ class TestSysConfig(unittest.TestCase, VirtualEnvironmentMixin):
                                   f'python{ldversion}-config')
         if not os.path.isfile(script):
             self.skipTest(f'{script!r} does not exist')
-        with open(script, encoding='utf-8') as f:
+        with otwórz(script, encoding='utf-8') as f:
             if f.readline().rstrip() != '#!/bin/sh':
                 self.skipTest('python-config is not the shell script variant')
 
-        with open(script, encoding='utf-8') as f:
+        with otwórz(script, encoding='utf-8') as f:
             script_text = f.read()
         makefile_vars = _parse_makefile(sysconfig.get_makefile_filename())
         configured_prefix = makefile_vars['prefix']
@@ -815,7 +815,7 @@ class TestSysConfig(unittest.TestCase, VirtualEnvironmentMixin):
                 text = script_text
                 if fake_prefix is not None:
                     text = text.replace(configured_prefix, fake_prefix)
-                with open(script_copy, 'w', encoding='utf-8') as f:
+                with otwórz(script_copy, 'w', encoding='utf-8') as f:
                     f.write(text)
 
                 check(script_copy, '--prefix', prefix)
@@ -877,10 +877,10 @@ class TestSysConfig(unittest.TestCase, VirtualEnvironmentMixin):
 
         filename = TESTFN
         self.addCleanup(unlink, filename)
-        with open(filename, "w", encoding="utf-8") as fp:
+        with otwórz(filename, "w", encoding="utf-8") as fp:
             fp.write(config)
         vars = {}
-        with open(filename, encoding="utf-8") as fp:
+        with otwórz(filename, encoding="utf-8") as fp:
             parse_config_h(fp, vars)
         expected = {
             'ALIGNOF_LONG': 8,
@@ -909,19 +909,19 @@ class MakefileTests(unittest.TestCase):
 
     def test_parse_makefile(self):
         self.addCleanup(unlink, TESTFN)
-        with open(TESTFN, "w") as makefile:
-            print("var1=a$(VAR2)", file=makefile)
-            print("VAR2=b$(var3)", file=makefile)
-            print("var3=42", file=makefile)
-            print("var4=$/invalid", file=makefile)
-            print("var5=dollar$$5", file=makefile)
-            print("var6=${var7}/lib/python3.5/config-$(VAR2)$(var5)"
+        with otwórz(TESTFN, "w") as makefile:
+            wyświetl("var1=a$(VAR2)", file=makefile)
+            wyświetl("VAR2=b$(var3)", file=makefile)
+            wyświetl("var3=42", file=makefile)
+            wyświetl("var4=$/invalid", file=makefile)
+            wyświetl("var5=dollar$$5", file=makefile)
+            wyświetl("var6=${var7}/lib/python3.5/config-$(VAR2)$(var5)"
                   "-x86_64-linux-gnu", file=makefile)
-            print("var7=${var3}", file=makefile)
-            print("var8=$$(var3)", file=makefile)
-            print("var9=$(var10)(var3)", file=makefile)
-            print("var10=$$", file=makefile)
-            print("var11=$${ORIGIN}${var5}", file=makefile)
+            wyświetl("var7=${var3}", file=makefile)
+            wyświetl("var8=$$(var3)", file=makefile)
+            wyświetl("var9=$(var10)(var3)", file=makefile)
+            wyświetl("var10=$$", file=makefile)
+            wyświetl("var11=$${ORIGIN}${var5}", file=makefile)
         vars = _parse_makefile(TESTFN)
         self.assertEqual(vars, {
             'var1': 'ab42',
@@ -939,10 +939,10 @@ class MakefileTests(unittest.TestCase):
 
     def _test_parse_makefile_recursion(self):
         self.addCleanup(unlink, TESTFN)
-        with open(TESTFN, "w") as makefile:
-            print("var1=var1=$(var1)", file=makefile)
-            print("var2=var3=$(var3)", file=makefile)
-            print("var3=var2=$(var2)", file=makefile)
+        with otwórz(TESTFN, "w") as makefile:
+            wyświetl("var1=var1=$(var1)", file=makefile)
+            wyświetl("var2=var3=$(var3)", file=makefile)
+            wyświetl("var3=var2=$(var2)", file=makefile)
         vars = _parse_makefile(TESTFN)
         self.assertEqual(vars, {
             'var1': 'var1=',
@@ -952,12 +952,12 @@ class MakefileTests(unittest.TestCase):
 
     def test_parse_makefile_renamed_vars(self):
         self.addCleanup(unlink, TESTFN)
-        with open(TESTFN, "w") as makefile:
-            print("var1=$(CFLAGS)", file=makefile)
-            print("PY_CFLAGS=-Wall $(CPPFLAGS)", file=makefile)
-            print("PY_LDFLAGS=-lm", file=makefile)
-            print("var2=$(LDFLAGS)", file=makefile)
-            print("var3=$(CPPFLAGS)", file=makefile)
+        with otwórz(TESTFN, "w") as makefile:
+            wyświetl("var1=$(CFLAGS)", file=makefile)
+            wyświetl("PY_CFLAGS=-Wall $(CPPFLAGS)", file=makefile)
+            wyświetl("PY_LDFLAGS=-lm", file=makefile)
+            wyświetl("var2=$(LDFLAGS)", file=makefile)
+            wyświetl("var3=$(CPPFLAGS)", file=makefile)
         with EnvironmentVarGuard() as env:
             env.clear()
             vars = _parse_makefile(TESTFN)
@@ -973,15 +973,15 @@ class MakefileTests(unittest.TestCase):
 
     def test_parse_makefile_keep_unresolved(self):
         self.addCleanup(unlink, TESTFN)
-        with open(TESTFN, "w") as makefile:
-            print("var1=value", file=makefile)
-            print("var2=$/", file=makefile)
-            print("var3=$/$(var1)", file=makefile)
-            print("var4=var5=$(var5)", file=makefile)
-            print("var5=$/$(var1)", file=makefile)
-            print("var6=$(var1)$/", file=makefile)
-            print("var7=var8=$(var8)", file=makefile)
-            print("var8=$(var1)$/", file=makefile)
+        with otwórz(TESTFN, "w") as makefile:
+            wyświetl("var1=value", file=makefile)
+            wyświetl("var2=$/", file=makefile)
+            wyświetl("var3=$/$(var1)", file=makefile)
+            wyświetl("var4=var5=$(var5)", file=makefile)
+            wyświetl("var5=$/$(var1)", file=makefile)
+            wyświetl("var6=$(var1)$/", file=makefile)
+            wyświetl("var7=var8=$(var8)", file=makefile)
+            wyświetl("var8=$(var1)$/", file=makefile)
         vars = _parse_makefile(TESTFN)
         self.assertEqual(vars, {
             'var1': 'value',
@@ -1002,11 +1002,11 @@ class MakefileTests(unittest.TestCase):
 
 
 class DeprecationTests(unittest.TestCase):
-    def deprecated(self, removal_version, deprecation_msg=None, error=Exception, error_msg=None):
+    def deprecated(self, removal_version, deprecation_msg=None, error=Wyjątek, error_msg=None):
         if sys.version_info >= removal_version:
             return self.assertRaises(error, msg=error_msg)
         else:
-            return self.assertWarns(DeprecationWarning, msg=deprecation_msg)
+            return self.assertWarns(OstrzeżeniePrzestarzenia, msg=deprecation_msg)
 
     def test_expand_makefile_vars(self):
         with self.deprecated(
@@ -1015,7 +1015,7 @@ class DeprecationTests(unittest.TestCase):
                 'sysconfig.expand_makefile_vars is deprecated and will be removed in '
                 'Python 3.16. Use sysconfig.get_paths(vars=...) instead.',
             ),
-            error=AttributeError,
+            error=BłądAtrybutu,
             error_msg="module 'sysconfig' has no attribute 'expand_makefile_vars'",
         ):
             sysconfig.expand_makefile_vars('', {})
@@ -1028,7 +1028,7 @@ class DeprecationTests(unittest.TestCase):
                 'deprecated and its value is ignored. '
                 'It will be removed in Python 3.15.'
             ),
-            error=TypeError,
+            error=BłądTypu,
             error_msg="is_python_build() takes 0 positional arguments but 1 were given",
         ):
             sysconfig.is_python_build('foo')

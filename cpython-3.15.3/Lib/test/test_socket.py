@@ -35,15 +35,15 @@ import warnings
 from weakref import proxy
 try:
     import multiprocessing
-except ImportError:
+except BłądImportu:
     multiprocessing = False
 try:
     import fcntl
-except ImportError:
+except BłądImportu:
     fcntl = None
 try:
     import _testcapi
-except ImportError:
+except BłądImportu:
     _testcapi = None
 
 support.requires_working_socket(module=True)
@@ -66,7 +66,7 @@ WSL = "microsoft-standard-WSL" in platform.release()
 
 try:
     import _socket
-except ImportError:
+except BłądImportu:
     _socket = None
 
 def skipForRefleakHuntinIf(condition, issueref):
@@ -101,12 +101,12 @@ def skipForRefleakHuntinIf(condition, issueref):
 def get_cid():
     if fcntl is None:
         return None
-    if not hasattr(socket, 'IOCTL_VM_SOCKETS_GET_LOCAL_CID'):
+    if not ma_atrybut(socket, 'IOCTL_VM_SOCKETS_GET_LOCAL_CID'):
         return None
     try:
-        with open("/dev/vsock", "rb") as f:
+        with otwórz("/dev/vsock", "rb") as f:
             r = fcntl.ioctl(f, socket.IOCTL_VM_SOCKETS_GET_LOCAL_CID, "    ")
-    except OSError:
+    except BłądSystemuOperacyjnego:
         return None
     else:
         return struct.unpack("I", r)[0]
@@ -115,7 +115,7 @@ def _have_socket_can():
     """Check whether CAN sockets are supported on this host."""
     try:
         s = socket.socket(socket.PF_CAN, socket.SOCK_RAW, socket.CAN_RAW)
-    except (AttributeError, OSError):
+    except (BłądAtrybutu, BłądSystemuOperacyjnego):
         return False
     else:
         s.close()
@@ -125,7 +125,7 @@ def _have_socket_can_isotp():
     """Check whether CAN ISOTP sockets are supported on this host."""
     try:
         s = socket.socket(socket.PF_CAN, socket.SOCK_DGRAM, socket.CAN_ISOTP)
-    except (AttributeError, OSError):
+    except (BłądAtrybutu, BłądSystemuOperacyjnego):
         return False
     else:
         s.close()
@@ -135,7 +135,7 @@ def _have_socket_can_j1939():
     """Check whether CAN J1939 sockets are supported on this host."""
     try:
         s = socket.socket(socket.PF_CAN, socket.SOCK_DGRAM, socket.CAN_J1939)
-    except (AttributeError, OSError):
+    except (BłądAtrybutu, BłądSystemuOperacyjnego):
         return False
     else:
         s.close()
@@ -145,7 +145,7 @@ def _have_socket_rds():
     """Check whether RDS sockets are supported on this host."""
     try:
         s = socket.socket(socket.PF_RDS, socket.SOCK_SEQPACKET, 0)
-    except (AttributeError, OSError):
+    except (BłądAtrybutu, BłądSystemuOperacyjnego):
         return False
     else:
         s.close()
@@ -155,7 +155,7 @@ def _have_socket_alg():
     """Check whether AF_ALG sockets are supported on this host."""
     try:
         s = socket.socket(socket.AF_ALG, socket.SOCK_SEQPACKET, 0)
-    except (AttributeError, OSError):
+    except (BłądAtrybutu, BłądSystemuOperacyjnego):
         return False
     else:
         s.close()
@@ -165,7 +165,7 @@ def _have_socket_qipcrtr():
     """Check whether AF_QIPCRTR sockets are supported on this host."""
     try:
         s = socket.socket(socket.AF_QIPCRTR, socket.SOCK_DGRAM, 0)
-    except (AttributeError, OSError):
+    except (BłądAtrybutu, BłądSystemuOperacyjnego):
         return False
     else:
         s.close()
@@ -183,7 +183,7 @@ def _have_socket_bluetooth():
         # RFCOMM is supported by all platforms with bluetooth support. Windows
         # does not support omitting the protocol.
         s = socket.socket(socket.AF_BLUETOOTH, socket.SOCK_STREAM, socket.BTPROTO_RFCOMM)
-    except (AttributeError, OSError):
+    except (BłądAtrybutu, BłądSystemuOperacyjnego):
         return False
     else:
         s.close()
@@ -194,7 +194,7 @@ def _have_socket_bluetooth_l2cap():
     """Check whether BTPROTO_L2CAP sockets are supported on this host."""
     try:
         s = socket.socket(socket.AF_BLUETOOTH, socket.SOCK_SEQPACKET, socket.BTPROTO_L2CAP)
-    except (AttributeError, OSError):
+    except (BłądAtrybutu, BłądSystemuOperacyjnego):
         return False
     else:
         s.close()
@@ -205,7 +205,7 @@ def _have_socket_hyperv():
     """Check whether AF_HYPERV sockets are supported on this host."""
     try:
         s = socket.socket(socket.AF_HYPERV, socket.SOCK_STREAM, socket.HV_PROTOCOL_RAW)
-    except (AttributeError, OSError):
+    except (BłądAtrybutu, BłądSystemuOperacyjnego):
         return False
     else:
         s.close()
@@ -213,7 +213,7 @@ def _have_socket_hyperv():
 
 
 def _have_udp_lite():
-    if not hasattr(socket, "IPPROTO_UDPLITE"):
+    if not ma_atrybut(socket, "IPPROTO_UDPLITE"):
         return False
     # Older Android versions block UDPLITE with SELinux.
     if support.is_android and platform.android_ver().api_level < 29:
@@ -221,7 +221,7 @@ def _have_udp_lite():
 
     try:
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDPLITE)
-    except OSError as exc:
+    except BłądSystemuOperacyjnego as exc:
         # Linux 7.1 removed UDP Lite support
         if exc.errno == errno.EPROTONOSUPPORT:
             return False
@@ -254,7 +254,7 @@ def downgrade_malformed_data_warning():
         warnings.filterwarnings(
             action="always",
             message="received malformed or improperly-truncated ancillary data",
-            category=RuntimeWarning,
+            category=OstrzeżenieWykonania,
         )
         yield
 
@@ -364,7 +364,7 @@ class SocketCANTest(unittest.TestCase):
         self.addCleanup(self.s.close)
         try:
             self.s.bind((self.interface,))
-        except OSError:
+        except BłądSystemuOperacyjnego:
             self.skipTest('network interface `%s` does not exist' %
                            self.interface)
 
@@ -381,7 +381,7 @@ class SocketRDSTest(unittest.TestCase):
         self.addCleanup(self.serv.close)
         try:
             self.port = socket_helper.bind_port(self.serv)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             self.skipTest('unable to bind RDS socket')
 
 
@@ -453,7 +453,7 @@ class ThreadableTest:
         methodname = self.id()
         i = methodname.rfind('.')
         methodname = methodname[i+1:]
-        test_method = getattr(self, '_' + methodname)
+        test_method = pobierz_atrybut(self, '_' + methodname)
         self.client_thread = thread.start_new_thread(
             self.clientRun, (test_method,))
 
@@ -471,7 +471,7 @@ class ThreadableTest:
         self.server_ready.wait()
         try:
             self.clientSetUp()
-        except BaseException as e:
+        except BłądPodstawowy as e:
             self.queue.put(e)
             self.clientTearDown()
             return
@@ -480,17 +480,17 @@ class ThreadableTest:
         if self.server_crashed:
             self.clientTearDown()
             return
-        if not hasattr(test_func, '__call__'):
-            raise TypeError("test_func must be a callable function")
+        if not ma_atrybut(test_func, '__call__'):
+            raise BłądTypu("test_func must be a callable function")
         try:
             test_func()
-        except BaseException as e:
+        except BłądPodstawowy as e:
             self.queue.put(e)
         finally:
             self.clientTearDown()
 
     def clientSetUp(self):
-        raise NotImplementedError("clientSetUp must be implemented.")
+        raise BłądNiezaimplementowania("clientSetUp must be implemented.")
 
     def clientTearDown(self):
         self.done.set()
@@ -550,7 +550,7 @@ class ThreadedCANSocketTest(SocketCANTest, ThreadableTest):
         self.cli = socket.socket(socket.PF_CAN, socket.SOCK_RAW, socket.CAN_RAW)
         try:
             self.cli.bind((self.interface,))
-        except OSError:
+        except BłądSystemuOperacyjnego:
             # skipTest should not be called here, and will be called in the
             # server instead
             pass
@@ -572,7 +572,7 @@ class ThreadedRDSSocketTest(SocketRDSTest, ThreadableTest):
             # RDS sockets must be bound explicitly to send or receive data
             self.cli.bind((HOST, 0))
             self.cli_addr = self.cli.getsockname()
-        except OSError:
+        except BłądSystemuOperacyjnego:
             # skipTest should not be called here, and will be called in the
             # server instead
             pass
@@ -586,7 +586,7 @@ class ThreadedRDSSocketTest(SocketRDSTest, ThreadableTest):
 @unittest.skipIf(WSL, 'VSOCK does not work on Microsoft WSL')
 @unittest.skipUnless(HAVE_SOCKET_VSOCK,
           'VSOCK sockets required for this test.')
-@unittest.skipIf(get_cid() == getattr(socket, 'VMADDR_CID_HOST', 2),
+@unittest.skipIf(get_cid() == pobierz_atrybut(socket, 'VMADDR_CID_HOST', 2),
                  "This test can only be run on a virtual guest.")
 class ThreadedVSOCKSocketStreamTest(unittest.TestCase, ThreadableTest):
 
@@ -602,7 +602,7 @@ class ThreadedVSOCKSocketStreamTest(unittest.TestCase, ThreadableTest):
             cid = socket.VMADDR_CID_LOCAL
         try:
             self.serv.bind((cid, VSOCKPORT))
-        except OSError as exc:
+        except BłądSystemuOperacyjnego as exc:
             if exc.errno == errno.EADDRNOTAVAIL:
                 self.skipTest(f"bind() failed with {exc!r}")
             else:
@@ -626,8 +626,8 @@ class ThreadedVSOCKSocketStreamTest(unittest.TestCase, ThreadableTest):
     def testStream(self):
         try:
             msg = self.conn.recv(1024)
-        except PermissionError as exc:
-            self.skipTest(repr(exc))
+        except BłądUprawnień as exc:
+            self.skipTest(reprezentacja(exc))
         self.assertEqual(msg, MSG)
 
     def _testStream(self):
@@ -731,7 +731,7 @@ class SocketListeningTestMixin(SocketTestBase):
     """Mixin to listen on the server socket."""
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.serv.listen()
 
 
@@ -743,7 +743,7 @@ class ThreadedSocketTestMixin(SocketTestBase, ThreadableTest):
     """
 
     def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+        nadklasa().__init__(*args, **kwargs)
         ThreadableTest.__init__(self)
 
     def clientSetUp(self):
@@ -775,7 +775,7 @@ class ConnectedStreamTestMixin(SocketListeningTestMixin,
     """
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         # Indicate explicitly we're ready for the client thread to
         # proceed and then perform the blocking call to accept
         self.serverExplicitReady()
@@ -785,10 +785,10 @@ class ConnectedStreamTestMixin(SocketListeningTestMixin,
     def tearDown(self):
         self.cli_conn.close()
         self.cli_conn = None
-        super().tearDown()
+        nadklasa().tearDown()
 
     def clientSetUp(self):
-        super().clientSetUp()
+        nadklasa().clientSetUp()
         self.cli.connect(self.serv_addr)
         self.serv_conn = self.cli
 
@@ -796,9 +796,9 @@ class ConnectedStreamTestMixin(SocketListeningTestMixin,
         try:
             self.serv_conn.close()
             self.serv_conn = None
-        except AttributeError:
+        except BłądAtrybutu:
             pass
-        super().clientTearDown()
+        nadklasa().clientTearDown()
 
 
 class UnixSocketTestBase(SocketTestBase):
@@ -827,7 +827,7 @@ class InetTestBase(SocketTestBase):
     host = HOST
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.port = self.serv_addr[1]
 
     def bindSock(self, sock):
@@ -892,11 +892,11 @@ def skipWithClientIf(condition, reason):
         pass
     def skipdec(obj):
         retval = unittest.skip(reason)(obj)
-        if not isinstance(obj, type):
+        if not jest_instancją(obj, rodzaj):
             retval.client_skip = lambda f: client_pass
         return retval
     def noskipdec(obj):
-        if not (isinstance(obj, type) or hasattr(obj, "client_skip")):
+        if not (jest_instancją(obj, rodzaj) or ma_atrybut(obj, "client_skip")):
             obj.client_skip = lambda f: f
         return obj
     return skipdec if condition else noskipdec
@@ -907,7 +907,7 @@ def requireAttrs(obj, *attributes):
 
     Sets client_skip attribute as skipWithClientIf() does.
     """
-    missing = [name for name in attributes if not hasattr(obj, name)]
+    missing = [name for name in attributes if not ma_atrybut(obj, name)]
     return skipWithClientIf(
         missing, "don't have " + ", ".join(name for name in missing))
 
@@ -921,23 +921,23 @@ def requireSocket(*args):
     """
     err = None
     missing = [obj for obj in args if
-               isinstance(obj, str) and not hasattr(socket, obj)]
+               jest_instancją(obj, tekst) and not ma_atrybut(socket, obj)]
     if missing:
         err = "don't have " + ", ".join(name for name in missing)
     else:
-        callargs = [getattr(socket, obj) if isinstance(obj, str) else obj
+        callargs = [pobierz_atrybut(socket, obj) if jest_instancją(obj, tekst) else obj
                     for obj in args]
         try:
             s = socket.socket(*callargs)
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             # XXX: check errno?
-            err = str(e)
+            err = tekst(e)
         else:
             s.close()
     return skipWithClientIf(
         err is not None,
         "can't create socket({0}): {1}".format(
-            ", ".join(str(o) for o in args), err))
+            ", ".join(tekst(o) for o in args), err))
 
 
 #######################################################################
@@ -948,7 +948,7 @@ class GeneralModuleTests(unittest.TestCase):
     @unittest.skipUnless(_socket is not None, 'need _socket module')
     def test_socket_type(self):
         self.assertTrue(gc.is_tracked(_socket.socket))
-        with self.assertRaisesRegex(TypeError, "immutable"):
+        with self.assertRaisesRegex(BłądTypu, "immutable"):
             _socket.socket.foo = 1
 
     def test_SocketType_is_socketobject(self):
@@ -961,16 +961,16 @@ class GeneralModuleTests(unittest.TestCase):
     def test_repr(self):
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         with s:
-            self.assertIn('fd=%i' % s.fileno(), repr(s))
-            self.assertIn('family=%s' % socket.AF_INET, repr(s))
-            self.assertIn('type=%s' % socket.SOCK_STREAM, repr(s))
-            self.assertIn('proto=0', repr(s))
-            self.assertNotIn('raddr', repr(s))
+            self.assertIn('fd=%i' % s.fileno(), reprezentacja(s))
+            self.assertIn('family=%s' % socket.AF_INET, reprezentacja(s))
+            self.assertIn('type=%s' % socket.SOCK_STREAM, reprezentacja(s))
+            self.assertIn('proto=0', reprezentacja(s))
+            self.assertNotIn('raddr', reprezentacja(s))
             s.bind(('127.0.0.1', 0))
-            self.assertIn('laddr', repr(s))
-            self.assertIn(str(s.getsockname()), repr(s))
-        self.assertIn('[closed]', repr(s))
-        self.assertNotIn('laddr', repr(s))
+            self.assertIn('laddr', reprezentacja(s))
+            self.assertIn(tekst(s.getsockname()), reprezentacja(s))
+        self.assertIn('[closed]', reprezentacja(s))
+        self.assertNotIn('laddr', reprezentacja(s))
 
     @unittest.skipUnless(_socket is not None, 'need _socket module')
     def test_csocket_repr(self):
@@ -978,12 +978,12 @@ class GeneralModuleTests(unittest.TestCase):
         try:
             expected = ('<socket object, fd=%s, family=%s, type=%s, proto=%s>'
                         % (s.fileno(), s.family, s.type, s.proto))
-            self.assertEqual(repr(s), expected)
+            self.assertEqual(reprezentacja(s), expected)
         finally:
             s.close()
         expected = ('<socket object, fd=-1, family=%s, type=%s, proto=%s>'
                     % (s.family, s.type, s.proto))
-        self.assertEqual(repr(s), expected)
+        self.assertEqual(reprezentacja(s), expected)
 
     def test_weakref(self):
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
@@ -993,7 +993,7 @@ class GeneralModuleTests(unittest.TestCase):
         support.gc_collect()  # For PyPy or other GCs.
         try:
             p.fileno()
-        except ReferenceError:
+        except BłądReferencji:
             pass
         else:
             self.fail('Socket proxy still exists')
@@ -1001,11 +1001,11 @@ class GeneralModuleTests(unittest.TestCase):
     def testSocketError(self):
         # Testing socket module exceptions
         msg = "Error raising socket exception (%s)."
-        with self.assertRaises(OSError, msg=msg % 'OSError'):
-            raise OSError
-        with self.assertRaises(OSError, msg=msg % 'socket.herror'):
+        with self.assertRaises(BłądSystemuOperacyjnego, msg=msg % 'OSError'):
+            raise BłądSystemuOperacyjnego
+        with self.assertRaises(BłądSystemuOperacyjnego, msg=msg % 'socket.herror'):
             raise socket.herror
-        with self.assertRaises(OSError, msg=msg % 'socket.gaierror'):
+        with self.assertRaises(BłądSystemuOperacyjnego, msg=msg % 'socket.gaierror'):
             raise socket.gaierror
 
     def testSendtoErrors(self):
@@ -1015,40 +1015,40 @@ class GeneralModuleTests(unittest.TestCase):
         s.bind(('', 0))
         sockname = s.getsockname()
         # 2 args
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             s.sendto('\u2620', sockname)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          "a bytes-like object is required, not 'str'")
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             s.sendto(5j, sockname)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          "a bytes-like object is required, not 'complex'")
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             s.sendto(b'foo', None)
-        self.assertIn('not NoneType',str(cm.exception))
+        self.assertIn('not NoneType',tekst(cm.exception))
         # 3 args
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             s.sendto('\u2620', 0, sockname)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          "a bytes-like object is required, not 'str'")
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             s.sendto(5j, 0, sockname)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          "a bytes-like object is required, not 'complex'")
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             s.sendto(b'foo', 0, None)
-        self.assertIn('not NoneType', str(cm.exception))
-        with self.assertRaises(TypeError) as cm:
+        self.assertIn('not NoneType', tekst(cm.exception))
+        with self.assertRaises(BłądTypu) as cm:
             s.sendto(b'foo', 'bar', sockname)
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             s.sendto(b'foo', None, None)
         # wrong number of args
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             s.sendto(b'foo')
-        self.assertIn('(1 given)', str(cm.exception))
-        with self.assertRaises(TypeError) as cm:
+        self.assertIn('(1 given)', tekst(cm.exception))
+        with self.assertRaises(BłądTypu) as cm:
             s.sendto(b'foo', 0, sockname, 4)
-        self.assertIn('(4 given)', str(cm.exception))
+        self.assertIn('(4 given)', tekst(cm.exception))
 
     def testCrucialConstants(self):
         # Testing for mission critical constants
@@ -1090,7 +1090,7 @@ class GeneralModuleTests(unittest.TestCase):
             "setsockopt", "shutdown"
         ]
         for name in names:
-            if not hasattr(socket.socket, name):
+            if not ma_atrybut(socket.socket, name):
                 self.fail(f"socket method {name} is missing")
 
     @unittest.skipUnless(sys.platform == 'darwin', 'macOS specific test')
@@ -1127,19 +1127,19 @@ class GeneralModuleTests(unittest.TestCase):
         hostname = socket.gethostname()
         try:
             ip = socket.gethostbyname(hostname)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             # Probably name lookup wasn't set up right; skip this test
             self.skipTest('name lookup failure')
         self.assertTrue(ip.find('.') >= 0, "Error resolving host to ip.")
         try:
             hname, aliases, ipaddrs = socket.gethostbyaddr(ip)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             # Probably a similar problem as above; skip this test
             self.skipTest('name lookup failure')
         all_host_names = [hostname, hname] + aliases
         fqhn = socket.getfqdn(ip)
         if not fqhn in all_host_names:
-            self.fail("Error testing host resolution mechanisms. (fqdn: %s, all: %s)" % (fqhn, repr(all_host_names)))
+            self.fail("Error testing host resolution mechanisms. (fqdn: %s, all: %s)" % (fqhn, reprezentacja(all_host_names)))
 
     def test_host_resolution(self):
         for addr in [socket_helper.HOSTv4, '10.0.0.1', '255.255.255.255']:
@@ -1162,18 +1162,18 @@ class GeneralModuleTests(unittest.TestCase):
         )
         for addr in ['0.1.1.~1', '1+.1.1.1', '::1q', '::1::2',
                      '1:1:1:1:1:1:1:1:1']:
-            with self.assertRaises(OSError, msg=addr):
+            with self.assertRaises(BłądSystemuOperacyjnego, msg=addr):
                 socket.gethostbyname(addr)
-            with self.assertRaises(OSError, msg=explanation):
+            with self.assertRaises(BłądSystemuOperacyjnego, msg=explanation):
                 socket.gethostbyaddr(addr)
 
-    @unittest.skipUnless(hasattr(socket, 'sethostname'), "test needs socket.sethostname()")
-    @unittest.skipUnless(hasattr(socket, 'gethostname'), "test needs socket.gethostname()")
+    @unittest.skipUnless(ma_atrybut(socket, 'sethostname'), "test needs socket.sethostname()")
+    @unittest.skipUnless(ma_atrybut(socket, 'gethostname'), "test needs socket.gethostname()")
     def test_sethostname(self):
         oldhn = socket.gethostname()
         try:
             socket.sethostname('new')
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             if e.errno == errno.EPERM:
                 self.skipTest("test should be run as root")
             else:
@@ -1187,57 +1187,57 @@ class GeneralModuleTests(unittest.TestCase):
         finally:
             socket.sethostname(oldhn)
 
-    @unittest.skipUnless(hasattr(socket, 'if_nameindex'),
+    @unittest.skipUnless(ma_atrybut(socket, 'if_nameindex'),
                          'socket.if_nameindex() not available.')
     @support.skip_android_selinux('if_nameindex')
     def testInterfaceNameIndex(self):
         interfaces = socket.if_nameindex()
         for index, name in interfaces:
-            self.assertIsInstance(index, int)
-            self.assertIsInstance(name, str)
+            self.assertIsInstance(index, liczba_całkowita)
+            self.assertIsInstance(name, tekst)
             # interface indices are non-zero integers
             self.assertGreater(index, 0)
             _index = socket.if_nametoindex(name)
-            self.assertIsInstance(_index, int)
+            self.assertIsInstance(_index, liczba_całkowita)
             self.assertEqual(index, _index)
             _name = socket.if_indextoname(index)
-            self.assertIsInstance(_name, str)
+            self.assertIsInstance(_name, tekst)
             self.assertEqual(name, _name)
 
-    @unittest.skipUnless(hasattr(socket, 'if_indextoname'),
+    @unittest.skipUnless(ma_atrybut(socket, 'if_indextoname'),
                          'socket.if_indextoname() not available.')
     @support.skip_android_selinux('if_indextoname')
     def testInvalidInterfaceIndexToName(self):
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             socket.if_indextoname(0)
         self.assertIsNotNone(cm.exception.errno)
 
-        self.assertRaises(ValueError, socket.if_indextoname, -1)
-        self.assertRaises(OverflowError, socket.if_indextoname, 2**1000)
-        self.assertRaises(TypeError, socket.if_indextoname, '_DEADBEEF')
-        if hasattr(socket, 'if_nameindex'):
-            indices = dict(socket.if_nameindex())
+        self.assertRaises(BłądWartości, socket.if_indextoname, -1)
+        self.assertRaises(BłądPrzepełnienia, socket.if_indextoname, 2**1000)
+        self.assertRaises(BłądTypu, socket.if_indextoname, '_DEADBEEF')
+        if ma_atrybut(socket, 'if_nameindex'):
+            indices = słownik(socket.if_nameindex())
             for index in indices:
                 index2 = index + 2**32
                 if index2 not in indices:
-                    with self.assertRaises((OverflowError, OSError)):
+                    with self.assertRaises((BłądPrzepełnienia, BłądSystemuOperacyjnego)):
                         socket.if_indextoname(index2)
             for index in 2**32-1, 2**64-1:
                 if index not in indices:
-                    with self.assertRaises((OverflowError, OSError)):
+                    with self.assertRaises((BłądPrzepełnienia, BłądSystemuOperacyjnego)):
                         socket.if_indextoname(index)
 
-    @unittest.skipUnless(hasattr(socket, 'if_nametoindex'),
+    @unittest.skipUnless(ma_atrybut(socket, 'if_nametoindex'),
                          'socket.if_nametoindex() not available.')
     @support.skip_android_selinux('if_nametoindex')
     def testInvalidInterfaceNameToIndex(self):
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             socket.if_nametoindex("_DEADBEEF")
         self.assertIsNotNone(cm.exception.errno)
 
-        self.assertRaises(TypeError, socket.if_nametoindex, 0)
+        self.assertRaises(BłądTypu, socket.if_nametoindex, 0)
 
-    @unittest.skipUnless(hasattr(sys, 'getrefcount'),
+    @unittest.skipUnless(ma_atrybut(sys, 'getrefcount'),
                          'test needs sys.getrefcount()')
     def testRefCountGetNameInfo(self):
         # Testing reference count for getnameinfo
@@ -1245,7 +1245,7 @@ class GeneralModuleTests(unittest.TestCase):
             # On some versions, this loses a reference
             orig = sys.getrefcount(__name__)
             socket.getnameinfo(__name__,0)
-        except TypeError:
+        except BłądTypu:
             if sys.getrefcount(__name__) != orig:
                 self.fail("socket.getnameinfo loses a reference")
 
@@ -1254,7 +1254,7 @@ class GeneralModuleTests(unittest.TestCase):
         try:
             # On some versions, this crashes the interpreter.
             socket.getnameinfo(('x', 0, 0, 0), 0)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
 
     def testNtoH(self):
@@ -1269,7 +1269,7 @@ class GeneralModuleTests(unittest.TestCase):
 
             swapped = func(mask)
             self.assertEqual(swapped & mask, mask)
-            self.assertRaises(OverflowError, func, 1<<34)
+            self.assertRaises(BłądPrzepełnienia, func, 1<<34)
 
     def testNtoHErrors(self):
         s_good_values = [0, 1, 2, 0xffff]
@@ -1284,16 +1284,16 @@ class GeneralModuleTests(unittest.TestCase):
             socket.ntohl(k)
             socket.htonl(k)
         for k in neg_values:
-            self.assertRaises(ValueError, socket.ntohs, k)
-            self.assertRaises(ValueError, socket.htons, k)
-            self.assertRaises(ValueError, socket.ntohl, k)
-            self.assertRaises(ValueError, socket.htonl, k)
+            self.assertRaises(BłądWartości, socket.ntohs, k)
+            self.assertRaises(BłądWartości, socket.htons, k)
+            self.assertRaises(BłądWartości, socket.ntohl, k)
+            self.assertRaises(BłądWartości, socket.htonl, k)
         for k in s_bad_values:
-            self.assertRaises(OverflowError, socket.ntohs, k)
-            self.assertRaises(OverflowError, socket.htons, k)
+            self.assertRaises(BłądPrzepełnienia, socket.ntohs, k)
+            self.assertRaises(BłądPrzepełnienia, socket.htons, k)
         for k in l_bad_values:
-            self.assertRaises(OverflowError, socket.ntohl, k)
-            self.assertRaises(OverflowError, socket.htonl, k)
+            self.assertRaises(BłądPrzepełnienia, socket.ntohl, k)
+            self.assertRaises(BłądPrzepełnienia, socket.htonl, k)
 
     def testGetServBy(self):
         eq = self.assertEqual
@@ -1315,10 +1315,10 @@ class GeneralModuleTests(unittest.TestCase):
             try:
                 port = socket.getservbyname(service, 'tcp')
                 break
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
         else:
-            raise OSError
+            raise BłądSystemuOperacyjnego
         # Try same call with optional protocol omitted
         # Issue gh-71123: this fails on Android before API level 23.
         if not (support.is_android and platform.android_ver().api_level < 23):
@@ -1327,7 +1327,7 @@ class GeneralModuleTests(unittest.TestCase):
         # Try udp, but don't barf if it doesn't exist
         try:
             udpport = socket.getservbyname(service, 'udp')
-        except OSError:
+        except BłądSystemuOperacyjnego:
             udpport = None
         else:
             eq(udpport, port)
@@ -1340,8 +1340,8 @@ class GeneralModuleTests(unittest.TestCase):
         if udpport is not None:
             eq(socket.getservbyport(udpport, 'udp'), service)
         # Make sure getservbyport does not accept out of range ports.
-        self.assertRaises(OverflowError, socket.getservbyport, -1)
-        self.assertRaises(OverflowError, socket.getservbyport, 65536)
+        self.assertRaises(BłądPrzepełnienia, socket.getservbyport, -1)
+        self.assertRaises(BłądPrzepełnienia, socket.getservbyport, 65536)
 
     def testDefaultTimeout(self):
         # Testing default timeout
@@ -1373,12 +1373,12 @@ class GeneralModuleTests(unittest.TestCase):
                 self.assertEqual(sock.gettimeout(), None)
 
         # Check that setting it to an invalid value raises ValueError
-        self.assertRaises(ValueError, socket.setdefaulttimeout, -1)
+        self.assertRaises(BłądWartości, socket.setdefaulttimeout, -1)
 
         # Check that setting it to an invalid type raises TypeError
-        self.assertRaises(TypeError, socket.setdefaulttimeout, "spam")
+        self.assertRaises(BłądTypu, socket.setdefaulttimeout, "spam")
 
-    @unittest.skipUnless(hasattr(socket, 'inet_aton'),
+    @unittest.skipUnless(ma_atrybut(socket, 'inet_aton'),
                          'test needs socket.inet_aton()')
     def testIPv4_inet_aton_fourbytes(self):
         # Test that issue1008086 and issue767150 are fixed.
@@ -1386,14 +1386,14 @@ class GeneralModuleTests(unittest.TestCase):
         self.assertEqual(b'\x00'*4, socket.inet_aton('0.0.0.0'))
         self.assertEqual(b'\xff'*4, socket.inet_aton('255.255.255.255'))
 
-    @unittest.skipUnless(hasattr(socket, 'inet_pton'),
+    @unittest.skipUnless(ma_atrybut(socket, 'inet_pton'),
                          'test needs socket.inet_pton()')
     def testIPv4toString(self):
         from socket import inet_aton as f, inet_pton, AF_INET
         g = lambda a: inet_pton(AF_INET, a)
 
         assertInvalid = lambda func,a: self.assertRaises(
-            (OSError, ValueError), func, a
+            (BłądSystemuOperacyjnego, BłądWartości), func, a
         )
 
         self.assertEqual(b'\x00\x00\x00\x00', f('0.0.0.0'))
@@ -1419,27 +1419,27 @@ class GeneralModuleTests(unittest.TestCase):
         assertInvalid(g, '1.2.3.4.5')
         assertInvalid(g, '::1')
 
-    @unittest.skipUnless(hasattr(socket, 'inet_pton'),
+    @unittest.skipUnless(ma_atrybut(socket, 'inet_pton'),
                          'test needs socket.inet_pton()')
     def testIPv6toString(self):
         try:
             from socket import inet_pton, AF_INET6, has_ipv6
             if not has_ipv6:
                 self.skipTest('IPv6 not available')
-        except ImportError:
+        except BłądImportu:
             self.skipTest('could not import needed symbols from socket')
 
         if sys.platform == "win32":
             try:
                 inet_pton(AF_INET6, '::')
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 if e.winerror == 10022:
                     self.skipTest('IPv6 might not be supported')
                 raise
 
         f = lambda a: inet_pton(AF_INET6, a)
         assertInvalid = lambda a: self.assertRaises(
-            (OSError, ValueError), f, a
+            (BłądSystemuOperacyjnego, BłądWartości), f, a
         )
 
         self.assertEqual(b'\x00' * 16, f('::'))
@@ -1484,13 +1484,13 @@ class GeneralModuleTests(unittest.TestCase):
         assertInvalid('::1.2.3.4:0')
         assertInvalid('0.100.200.0:3:4:5:6:7:8')
 
-    @unittest.skipUnless(hasattr(socket, 'inet_ntop'),
+    @unittest.skipUnless(ma_atrybut(socket, 'inet_ntop'),
                          'test needs socket.inet_ntop()')
     def testStringToIPv4(self):
         from socket import inet_ntoa as f, inet_ntop, AF_INET
         g = lambda a: inet_ntop(AF_INET, a)
         assertInvalid = lambda func,a: self.assertRaises(
-            (OSError, ValueError), func, a
+            (BłądSystemuOperacyjnego, BłądWartości), func, a
         )
 
         self.assertEqual('1.0.1.0', f(b'\x01\x00\x01\x00'))
@@ -1500,7 +1500,7 @@ class GeneralModuleTests(unittest.TestCase):
         assertInvalid(f, b'\x00' * 3)
         assertInvalid(f, b'\x00' * 5)
         assertInvalid(f, b'\x00' * 16)
-        self.assertEqual('170.85.170.85', f(bytearray(b'\xaa\x55\xaa\x55')))
+        self.assertEqual('170.85.170.85', f(tablica_bajtów(b'\xaa\x55\xaa\x55')))
 
         self.assertEqual('1.0.1.0', g(b'\x01\x00\x01\x00'))
         self.assertEqual('170.85.170.85', g(b'\xaa\x55\xaa\x55'))
@@ -1508,29 +1508,29 @@ class GeneralModuleTests(unittest.TestCase):
         assertInvalid(g, b'\x00' * 3)
         assertInvalid(g, b'\x00' * 5)
         assertInvalid(g, b'\x00' * 16)
-        self.assertEqual('170.85.170.85', g(bytearray(b'\xaa\x55\xaa\x55')))
+        self.assertEqual('170.85.170.85', g(tablica_bajtów(b'\xaa\x55\xaa\x55')))
 
-    @unittest.skipUnless(hasattr(socket, 'inet_ntop'),
+    @unittest.skipUnless(ma_atrybut(socket, 'inet_ntop'),
                          'test needs socket.inet_ntop()')
     def testStringToIPv6(self):
         try:
             from socket import inet_ntop, AF_INET6, has_ipv6
             if not has_ipv6:
                 self.skipTest('IPv6 not available')
-        except ImportError:
+        except BłądImportu:
             self.skipTest('could not import needed symbols from socket')
 
         if sys.platform == "win32":
             try:
                 inet_ntop(AF_INET6, b'\x00' * 16)
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 if e.winerror == 10022:
                     self.skipTest('IPv6 might not be supported')
                 raise
 
         f = lambda a: inet_ntop(AF_INET6, a)
         assertInvalid = lambda a: self.assertRaises(
-            (OSError, ValueError), f, a
+            (BłądSystemuOperacyjnego, BłądWartości), f, a
         )
 
         self.assertEqual('::', f(b'\x00' * 16))
@@ -1539,7 +1539,7 @@ class GeneralModuleTests(unittest.TestCase):
             'aef:b01:506:1001:ffff:9997:55:170',
             f(b'\x0a\xef\x0b\x01\x05\x06\x10\x01\xff\xff\x99\x97\x00\x55\x01\x70')
         )
-        self.assertEqual('::1', f(bytearray(b'\x00' * 15 + b'\x01')))
+        self.assertEqual('::1', f(tablica_bajtów(b'\x00' * 15 + b'\x01')))
 
         assertInvalid(b'\x12' * 15)
         assertInvalid(b'\x12' * 17)
@@ -1558,7 +1558,7 @@ class GeneralModuleTests(unittest.TestCase):
             port = socket_helper.find_unused_port()
             try:
                 sock.bind(("0.0.0.0", port))
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 if e.errno != errno.EADDRINUSE or i == 5:
                     raise
             else:
@@ -1570,7 +1570,7 @@ class GeneralModuleTests(unittest.TestCase):
         # At least for eCos.  This is required for the S/390 to pass.
         try:
             my_ip_addr = socket.gethostbyname(socket.gethostname())
-        except OSError:
+        except BłądSystemuOperacyjnego:
             # Probably name lookup wasn't set up right; skip this test
             self.skipTest('name lookup failure')
         self.assertIn(name[0], ("0.0.0.0", my_ip_addr), '%s invalid' % name[0])
@@ -1599,38 +1599,38 @@ class GeneralModuleTests(unittest.TestCase):
 
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)  # No error expected.
 
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 2 ** 100)
 
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, - 2 ** 100)
 
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             sock.setsockopt(socket.SOL_SOCKET, 2 ** 100, 1)
 
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             sock.setsockopt(2 ** 100, socket.SO_REUSEADDR, 1)
 
-        with self.assertRaisesRegex(TypeError, "socket option should be int, bytes-like object or None"):
-            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, dict())
+        with self.assertRaisesRegex(BłądTypu, "socket option should be int, bytes-like object or None"):
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, słownik())
 
-        with self.assertRaisesRegex(TypeError, "requires 4 arguments when the third argument is None"):
+        with self.assertRaisesRegex(BłądTypu, "requires 4 arguments when the third argument is None"):
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, None)
 
-        with self.assertRaisesRegex(TypeError, "only takes 4 arguments when the third argument is None"):
+        with self.assertRaisesRegex(BłądTypu, "only takes 4 arguments when the third argument is None"):
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1, 2)
 
-        with self.assertRaisesRegex(TypeError, "takes at least 3 arguments"):
+        with self.assertRaisesRegex(BłądTypu, "takes at least 3 arguments"):
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR)
 
-        with self.assertRaisesRegex(TypeError, "takes at most 4 arguments"):
+        with self.assertRaisesRegex(BłądTypu, "takes at most 4 arguments"):
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1, 2, 3)
 
     def testSendAfterClose(self):
         # testing send() after close() with timeout
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
             sock.settimeout(1)
-        self.assertRaises(OSError, sock.send, b"spam")
+        self.assertRaises(BłądSystemuOperacyjnego, sock.send, b"spam")
 
     def testCloseException(self):
         sock = socket.socket()
@@ -1638,7 +1638,7 @@ class GeneralModuleTests(unittest.TestCase):
         socket.socket(fileno=sock.fileno()).close()
         try:
             sock.close()
-        except OSError as err:
+        except BłądSystemuOperacyjnego as err:
             # Winsock apparently raises ENOTSOCK
             self.assertIn(err.errno, (errno.EBADF, errno.ENOTSOCK))
         else:
@@ -1649,7 +1649,7 @@ class GeneralModuleTests(unittest.TestCase):
 
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
             self.assertEqual(sock.family, socket.AF_INET)
-            if hasattr(socket, 'SOCK_CLOEXEC'):
+            if ma_atrybut(socket, 'SOCK_CLOEXEC'):
                 self.assertIn(sock.type,
                               (socket.SOCK_STREAM | socket.SOCK_CLOEXEC,
                                socket.SOCK_STREAM))
@@ -1663,15 +1663,15 @@ class GeneralModuleTests(unittest.TestCase):
         port = socket_helper.find_unused_port()
         big_port = port + 65536
         neg_port = port - 65536
-        self.assertRaises(OverflowError, sock.bind, (HOST, big_port))
-        self.assertRaises(OverflowError, sock.bind, (HOST, neg_port))
+        self.assertRaises(BłądPrzepełnienia, sock.bind, (HOST, big_port))
+        self.assertRaises(BłądPrzepełnienia, sock.bind, (HOST, neg_port))
         # Since find_unused_port() is inherently subject to race conditions, we
         # call it a couple times if necessary.
         for i in itertools.count():
             port = socket_helper.find_unused_port()
             try:
                 sock.bind((HOST, port))
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 if e.errno != errno.EADDRINUSE or i == 5:
                     raise
             else:
@@ -1686,24 +1686,24 @@ class GeneralModuleTests(unittest.TestCase):
         self.assertHasAttr(socket, 'SIO_KEEPALIVE_VALS')
         s = socket.socket()
         self.addCleanup(s.close)
-        self.assertRaises(ValueError, s.ioctl, -1, None)
+        self.assertRaises(BłądWartości, s.ioctl, -1, None)
         s.ioctl(socket.SIO_KEEPALIVE_VALS, (1, 100, 100))
 
     @unittest.skipUnless(os.name == "nt", "Windows specific")
-    @unittest.skipUnless(hasattr(socket, 'SIO_LOOPBACK_FAST_PATH'),
+    @unittest.skipUnless(ma_atrybut(socket, 'SIO_LOOPBACK_FAST_PATH'),
                          'Loopback fast path support required for this test')
     def test_sio_loopback_fast_path(self):
         s = socket.socket()
         self.addCleanup(s.close)
         try:
             s.ioctl(socket.SIO_LOOPBACK_FAST_PATH, True)
-        except OSError as exc:
+        except BłądSystemuOperacyjnego as exc:
             WSAEOPNOTSUPP = 10045
             if exc.winerror == WSAEOPNOTSUPP:
                 self.skipTest("SIO_LOOPBACK_FAST_PATH is defined but "
                               "doesn't implemented in this Windows version")
             raise
-        self.assertRaises(TypeError, s.ioctl, socket.SIO_LOOPBACK_FAST_PATH, None)
+        self.assertRaises(BłądTypu, s.ioctl, socket.SIO_LOOPBACK_FAST_PATH, None)
 
     def testGetaddrinfo(self):
         try:
@@ -1715,7 +1715,7 @@ class GeneralModuleTests(unittest.TestCase):
             raise
         # len of every sequence is supposed to be == 5
         for info in socket.getaddrinfo(HOST, None):
-            self.assertEqual(len(info), 5)
+            self.assertEqual(długość(info), 5)
         # host can be a domain name, a string representation of an
         # IPv4/v6 address or None
         socket.getaddrinfo('localhost', 80)
@@ -1734,11 +1734,11 @@ class GeneralModuleTests(unittest.TestCase):
         infos = socket.getaddrinfo(HOST, 80, socket.AF_INET, socket.SOCK_STREAM)
         for family, type, _, _, _ in infos:
             self.assertEqual(family, socket.AF_INET)
-            self.assertEqual(repr(family), '<AddressFamily.AF_INET: %r>' % family.value)
-            self.assertEqual(str(family), str(family.value))
+            self.assertEqual(reprezentacja(family), '<AddressFamily.AF_INET: %r>' % family.value)
+            self.assertEqual(tekst(family), tekst(family.value))
             self.assertEqual(type, socket.SOCK_STREAM)
-            self.assertEqual(repr(type), '<SocketKind.SOCK_STREAM: %r>' % type.value)
-            self.assertEqual(str(type), str(type.value))
+            self.assertEqual(reprezentacja(type), '<SocketKind.SOCK_STREAM: %r>' % type.value)
+            self.assertEqual(tekst(type), tekst(type.value))
         infos = socket.getaddrinfo(HOST, None, 0, socket.SOCK_STREAM)
         for _, socktype, _, _, _ in infos:
             self.assertEqual(socktype, socket.SOCK_STREAM)
@@ -1772,9 +1772,9 @@ class GeneralModuleTests(unittest.TestCase):
                                flags=socket.AI_PASSIVE)
         self.assertEqual(a, b)
         # Issue #6697.
-        self.assertRaises(UnicodeEncodeError, socket.getaddrinfo, 'localhost', '\uD800')
+        self.assertRaises(BłądKodowaniaUnicode, socket.getaddrinfo, 'localhost', '\uD800')
 
-        if hasattr(socket, 'AI_NUMERICSERV'):
+        if ma_atrybut(socket, 'AI_NUMERICSERV'):
             self.assertRaises(socket.gaierror, socket.getaddrinfo, "localhost", "http",
                               flags=socket.AI_NUMERICSERV)
 
@@ -1787,7 +1787,7 @@ class GeneralModuleTests(unittest.TestCase):
             except socket.gaierror:
                 pass
 
-    @unittest.skipUnless(hasattr(socket, 'AI_NUMERICSERV'),
+    @unittest.skipUnless(ma_atrybut(socket, 'AI_NUMERICSERV'),
                          'needs socket.AI_NUMERICSERV')
     @support.thread_unsafe('setlocale is not thread-safe')
     @support.run_with_locales('LC_ALL',
@@ -1802,7 +1802,7 @@ class GeneralModuleTests(unittest.TestCase):
         with self.assertRaises(socket.gaierror) as cm:
             socket.getaddrinfo("localhost", "http",
                                flags=socket.AI_NUMERICSERV)
-        str(cm.exception)
+        tekst(cm.exception)
 
     @unittest.skipIf(_testcapi is None, "requires _testcapi")
     def test_getaddrinfo_int_port_overflow(self):
@@ -1821,7 +1821,7 @@ class GeneralModuleTests(unittest.TestCase):
         from _testcapi import ULONG_MAX, LONG_MAX, LONG_MIN
         try:
             socket.getaddrinfo(None, ULONG_MAX + 1, type=socket.SOCK_STREAM)
-        except OverflowError:
+        except BłądPrzepełnienia:
             # Platforms differ as to what values constitute a getaddrinfo() error
             # return. Some fail for LONG_MAX+1, others ULONG_MAX+1, and Windows
             # silently accepts such huge "port" aka "service" numeric values.
@@ -1831,21 +1831,21 @@ class GeneralModuleTests(unittest.TestCase):
 
         try:
             socket.getaddrinfo(None, LONG_MAX + 1, type=socket.SOCK_STREAM)
-        except OverflowError:
+        except BłądPrzepełnienia:
             self.fail("Either no error or socket.gaierror expected.")
         except socket.gaierror:
             pass
 
         try:
             socket.getaddrinfo(None, LONG_MAX - 0xffff + 1, type=socket.SOCK_STREAM)
-        except OverflowError:
+        except BłądPrzepełnienia:
             self.fail("Either no error or socket.gaierror expected.")
         except socket.gaierror:
             pass
 
         try:
             socket.getaddrinfo(None, LONG_MIN - 1, type=socket.SOCK_STREAM)
-        except OverflowError:
+        except BłądPrzepełnienia:
             self.fail("Either no error or socket.gaierror expected.")
         except socket.gaierror:
             pass
@@ -1855,7 +1855,7 @@ class GeneralModuleTests(unittest.TestCase):
 
     def test_getnameinfo(self):
         # only IP addresses are allowed
-        self.assertRaises(OSError, socket.getnameinfo, ('mail.python.org',0), 0)
+        self.assertRaises(BłądSystemuOperacyjnego, socket.getnameinfo, ('mail.python.org',0), 0)
 
     @unittest.skipUnless(support.is_resource_enabled('network'),
                          'network is not enabled')
@@ -1873,14 +1873,14 @@ class GeneralModuleTests(unittest.TestCase):
 
     def check_sendall_interrupted(self, with_timeout):
         # socketpair() is not strictly required, but it makes things easier.
-        if not hasattr(signal, 'alarm') or not hasattr(socket, 'socketpair'):
+        if not ma_atrybut(signal, 'alarm') or not ma_atrybut(socket, 'socketpair'):
             self.skipTest("signal.alarm and socket.socketpair required for this test")
         # Our signal handlers clobber the C errno by calling a math function
         # with an invalid domain value.
         def ok_handler(*args):
-            self.assertRaises(ValueError, math.acosh, 0)
+            self.assertRaises(BłądWartości, math.acosh, 0)
         def raising_handler(*args):
-            self.assertRaises(ValueError, math.acosh, 0)
+            self.assertRaises(BłądWartości, math.acosh, 0)
             1 // 0
         c, s = socket.socketpair()
         old_alarm = signal.signal(signal.SIGALRM, raising_handler)
@@ -1888,13 +1888,13 @@ class GeneralModuleTests(unittest.TestCase):
             if with_timeout:
                 # Just above the one second minimum for signal.alarm
                 c.settimeout(1.5)
-            with self.assertRaises(ZeroDivisionError):
+            with self.assertRaises(BłądDzieleniaPrzezZero):
                 signal.alarm(1)
                 c.sendall(b"x" * support.SOCK_MAX_SIZE)
             if with_timeout:
                 signal.signal(signal.SIGALRM, ok_handler)
                 signal.alarm(1)
-                self.assertRaises(TimeoutError, c.sendall,
+                self.assertRaises(PrzekroczonoCzas, c.sendall,
                                   b"x" * support.SOCK_MAX_SIZE)
         finally:
             signal.alarm(0)
@@ -1910,18 +1910,18 @@ class GeneralModuleTests(unittest.TestCase):
 
     def test_dealloc_warn(self):
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        r = repr(sock)
-        with self.assertWarns(ResourceWarning) as cm:
+        r = reprezentacja(sock)
+        with self.assertWarns(OstrzeżenieZasobów) as cm:
             sock = None
             support.gc_collect()
-        self.assertIn(r, str(cm.warning.args[0]))
+        self.assertIn(r, tekst(cm.warning.args[0]))
         # An open socket file object gets dereferenced after the socket
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         f = sock.makefile('rb')
-        r = repr(sock)
+        r = reprezentacja(sock)
         sock = None
         support.gc_collect()
-        with self.assertWarns(ResourceWarning):
+        with self.assertWarns(OstrzeżenieZasobów):
             f = None
             support.gc_collect()
 
@@ -1929,7 +1929,7 @@ class GeneralModuleTests(unittest.TestCase):
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
             fp = sock.makefile("rb")
             fp.close()
-            self.assertEqual(repr(fp), "<_io.BufferedReader name=-1>")
+            self.assertEqual(reprezentacja(fp), "<_io.BufferedReader name=-1>")
 
     def test_unusable_closed_socketio(self):
         with socket.socket() as sock:
@@ -1938,24 +1938,24 @@ class GeneralModuleTests(unittest.TestCase):
             self.assertFalse(fp.writable())
             self.assertFalse(fp.seekable())
             fp.close()
-            self.assertRaises(ValueError, fp.readable)
-            self.assertRaises(ValueError, fp.writable)
-            self.assertRaises(ValueError, fp.seekable)
+            self.assertRaises(BłądWartości, fp.readable)
+            self.assertRaises(BłądWartości, fp.writable)
+            self.assertRaises(BłądWartości, fp.seekable)
 
     def test_socket_close(self):
         sock = socket.socket()
         try:
             sock.bind((HOST, 0))
             socket.close(sock.fileno())
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 sock.listen(1)
         finally:
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 # sock.close() fails with EBADF
                 sock.close()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             socket.close(None)
-        with self.assertRaises(OSError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             socket.close(-1)
 
     def test_makefile_mode(self):
@@ -1970,15 +1970,15 @@ class GeneralModuleTests(unittest.TestCase):
         for mode in 'rt', 'x', '+', 'a':
             with self.subTest(mode=mode):
                 with socket.socket() as sock:
-                    with self.assertRaisesRegex(ValueError, 'invalid mode'):
+                    with self.assertRaisesRegex(BłądWartości, 'invalid mode'):
                         sock.makefile(mode)
 
     def test_pickle(self):
         sock = socket.socket()
         with sock:
-            for protocol in range(pickle.HIGHEST_PROTOCOL + 1):
-                self.assertRaises(TypeError, pickle.dumps, sock, protocol)
-        for protocol in range(pickle.HIGHEST_PROTOCOL + 1):
+            for protocol in zakres(pickle.HIGHEST_PROTOCOL + 1):
+                self.assertRaises(BłądTypu, pickle.dumps, sock, protocol)
+        for protocol in zakres(pickle.HIGHEST_PROTOCOL + 1):
             family = pickle.loads(pickle.dumps(socket.AF_INET, protocol))
             self.assertEqual(family, socket.AF_INET)
             type = pickle.loads(pickle.dumps(socket.SOCK_STREAM, protocol))
@@ -2001,14 +2001,14 @@ class GeneralModuleTests(unittest.TestCase):
         import _testcapi
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as srv:
             srv.bind((HOST, 0))
-            self.assertRaises(OverflowError, srv.listen, _testcapi.INT_MAX + 1)
+            self.assertRaises(BłądPrzepełnienia, srv.listen, _testcapi.INT_MAX + 1)
 
     @unittest.skipUnless(socket_helper.IPV6_ENABLED, 'IPv6 required for this test.')
     def test_flowinfo(self):
-        self.assertRaises(OverflowError, socket.getnameinfo,
+        self.assertRaises(BłądPrzepełnienia, socket.getnameinfo,
                           (socket_helper.HOSTv6, 0, 0xffffffff), 0)
         with socket.socket(socket.AF_INET6, socket.SOCK_STREAM) as s:
-            self.assertRaises(OverflowError, s.bind, (socket_helper.HOSTv6, 0, -10))
+            self.assertRaises(BłądPrzepełnienia, s.bind, (socket_helper.HOSTv6, 0, -10))
 
     @unittest.skipUnless(socket_helper.IPV6_ENABLED, 'IPv6 required for this test.')
     def test_getaddrinfo_ipv6_basic(self):
@@ -2027,7 +2027,7 @@ class GeneralModuleTests(unittest.TestCase):
     @unittest.skipUnless(socket_helper.IPV6_ENABLED, 'IPv6 required for this test.')
     @unittest.skipIf(sys.platform == 'win32', 'does not work on Windows')
     @unittest.skipIf(AIX, 'Symbolic scope id does not work')
-    @unittest.skipUnless(hasattr(socket, 'if_nameindex'), "test needs socket.if_nameindex()")
+    @unittest.skipUnless(ma_atrybut(socket, 'if_nameindex'), "test needs socket.if_nameindex()")
     @support.skip_android_selinux('if_nameindex')
     def test_getaddrinfo_ipv6_scopeid_symbolic(self):
         # Just pick up any network interface (Linux, Mac OS X)
@@ -2050,7 +2050,7 @@ class GeneralModuleTests(unittest.TestCase):
         # Windows, Linux and Max OS X allow nonexistent interface numbers here.
         ifindex = 42
         ((*_, sockaddr),) = socket.getaddrinfo(
-            'ff02::1de:c0:face:8D%' + str(ifindex),
+            'ff02::1de:c0:face:8D%' + tekst(ifindex),
             1234, socket.AF_INET6,
             socket.SOCK_DGRAM,
             socket.IPPROTO_UDP
@@ -2061,7 +2061,7 @@ class GeneralModuleTests(unittest.TestCase):
     @unittest.skipUnless(socket_helper.IPV6_ENABLED, 'IPv6 required for this test.')
     @unittest.skipIf(sys.platform == 'win32', 'does not work on Windows')
     @unittest.skipIf(AIX, 'Symbolic scope id does not work')
-    @unittest.skipUnless(hasattr(socket, 'if_nameindex'), "test needs socket.if_nameindex()")
+    @unittest.skipUnless(ma_atrybut(socket, 'if_nameindex'), "test needs socket.if_nameindex()")
     @support.skip_android_selinux('if_nameindex')
     def test_getnameinfo_ipv6_scopeid_symbolic(self):
         # Just pick up any network interface.
@@ -2079,7 +2079,7 @@ class GeneralModuleTests(unittest.TestCase):
         ifindex = 42
         sockaddr = ('ff02::1de:c0:face:8D', 1234, 0, ifindex)  # Note capital letter `D`.
         nameinfo = socket.getnameinfo(sockaddr, socket.NI_NUMERICHOST | socket.NI_NUMERICSERV)
-        self.assertEqual(nameinfo, ('ff02::1de:c0:face:8d%' + str(ifindex), '1234'))
+        self.assertEqual(nameinfo, ('ff02::1de:c0:face:8d%' + tekst(ifindex), '1234'))
 
     def test_getaddrinfo_null_bytes(self):
         # getaddrinfo() must reject embedded null bytes instead of silently
@@ -2098,7 +2098,7 @@ class GeneralModuleTests(unittest.TestCase):
         ]
         for host in hosts:
             with self.subTest(host=host):
-                with self.assertRaisesRegex(ValueError, 'host'):
+                with self.assertRaisesRegex(BłądWartości, 'host'):
                     socket.getaddrinfo(host, 80)
 
         ports = [
@@ -2111,21 +2111,21 @@ class GeneralModuleTests(unittest.TestCase):
         ]
         for port in ports:
             with self.subTest(port=port):
-                with self.assertRaisesRegex(ValueError, 'port'):
+                with self.assertRaisesRegex(BłądWartości, 'port'):
                     socket.getaddrinfo("localhost", port)
 
     def test_str_for_enums(self):
         # Make sure that the AF_* and SOCK_* constants have enum-like string
         # reprs.
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-            self.assertEqual(repr(s.family), '<AddressFamily.AF_INET: %r>' % s.family.value)
-            self.assertEqual(repr(s.type), '<SocketKind.SOCK_STREAM: %r>' % s.type.value)
-            self.assertEqual(str(s.family), str(s.family.value))
-            self.assertEqual(str(s.type), str(s.type.value))
+            self.assertEqual(reprezentacja(s.family), '<AddressFamily.AF_INET: %r>' % s.family.value)
+            self.assertEqual(reprezentacja(s.type), '<SocketKind.SOCK_STREAM: %r>' % s.type.value)
+            self.assertEqual(tekst(s.family), tekst(s.family.value))
+            self.assertEqual(tekst(s.type), tekst(s.type.value))
 
     def test_socket_consistent_sock_type(self):
-        SOCK_NONBLOCK = getattr(socket, 'SOCK_NONBLOCK', 0)
-        SOCK_CLOEXEC = getattr(socket, 'SOCK_CLOEXEC', 0)
+        SOCK_NONBLOCK = pobierz_atrybut(socket, 'SOCK_NONBLOCK', 0)
+        SOCK_CLOEXEC = pobierz_atrybut(socket, 'SOCK_CLOEXEC', 0)
         sock_type = socket.SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC
 
         with socket.socket(socket.AF_INET, sock_type) as s:
@@ -2148,9 +2148,9 @@ class GeneralModuleTests(unittest.TestCase):
         # type and populates the socket object.
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         fd = sock.detach()
-        unknown_family = max(socket.AddressFamily.__members__.values()) + 1
+        unknown_family = maksimum(socket.AddressFamily.__members__.values()) + 1
 
-        unknown_type = max(
+        unknown_type = maksimum(
             kind
             for name, kind in socket.SocketKind.__members__.items()
             if name not in {'SOCK_NONBLOCK', 'SOCK_CLOEXEC'}
@@ -2164,7 +2164,7 @@ class GeneralModuleTests(unittest.TestCase):
             # some OS like macOS ignore proto
             self.assertIn(s.proto, {0, 23})
 
-    @unittest.skipUnless(hasattr(os, 'sendfile'), 'test needs os.sendfile()')
+    @unittest.skipUnless(ma_atrybut(os, 'sendfile'), 'test needs os.sendfile()')
     def test__sendfile_use_sendfile(self):
         class File:
             def __init__(self, fd):
@@ -2177,9 +2177,9 @@ class GeneralModuleTests(unittest.TestCase):
             os.close(fd)
             with self.assertRaises(socket._GiveupOnSendfile):
                 sock._sendfile_use_sendfile(File(fd))
-            with self.assertRaises(OverflowError):
+            with self.assertRaises(BłądPrzepełnienia):
                 sock._sendfile_use_sendfile(File(2**1000))
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 sock._sendfile_use_sendfile(File(None))
 
     def _test_socket_fileno(self, s, family, stype):
@@ -2201,7 +2201,7 @@ class GeneralModuleTests(unittest.TestCase):
         s.bind((socket_helper.HOST, 0))
         self._test_socket_fileno(s, socket.AF_INET, socket.SOCK_STREAM)
 
-        if hasattr(socket, "SOCK_DGRAM"):
+        if ma_atrybut(socket, "SOCK_DGRAM"):
             s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             self.addCleanup(s.close)
             s.bind((socket_helper.HOST, 0))
@@ -2213,7 +2213,7 @@ class GeneralModuleTests(unittest.TestCase):
             s.bind((socket_helper.HOSTv6, 0, 0, 0))
             self._test_socket_fileno(s, socket.AF_INET6, socket.SOCK_STREAM)
 
-        if hasattr(socket, "AF_UNIX"):
+        if ma_atrybut(socket, "AF_UNIX"):
             unix_name = socket_helper.create_unix_domain_name()
             self.addCleanup(os_helper.unlink, unix_name)
 
@@ -2221,36 +2221,36 @@ class GeneralModuleTests(unittest.TestCase):
             with s:
                 try:
                     s.bind(unix_name)
-                except PermissionError:
+                except BłądUprawnień:
                     pass
                 else:
                     self._test_socket_fileno(s, socket.AF_UNIX,
                                              socket.SOCK_STREAM)
 
     def test_socket_fileno_rejects_float(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             socket.socket(socket.AF_INET, socket.SOCK_STREAM, fileno=42.5)
 
     def test_socket_fileno_rejects_other_types(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             socket.socket(socket.AF_INET, socket.SOCK_STREAM, fileno="foo")
 
     def test_socket_fileno_rejects_invalid_socket(self):
-        with self.assertRaisesRegex(ValueError, "negative file descriptor"):
+        with self.assertRaisesRegex(BłądWartości, "negative file descriptor"):
             socket.socket(socket.AF_INET, socket.SOCK_STREAM, fileno=-1)
 
     @unittest.skipIf(os.name == "nt", "Windows disallows -1 only")
     def test_socket_fileno_rejects_negative(self):
-        with self.assertRaisesRegex(ValueError, "negative file descriptor"):
+        with self.assertRaisesRegex(BłądWartości, "negative file descriptor"):
             socket.socket(socket.AF_INET, socket.SOCK_STREAM, fileno=-42)
 
     def test_socket_fileno_requires_valid_fd(self):
         WSAENOTSOCK = 10038
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             socket.socket(fileno=os_helper.make_bad_fd())
         self.assertIn(cm.exception.errno, (errno.EBADF, WSAENOTSOCK))
 
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             socket.socket(
                 socket.AF_INET,
                 socket.SOCK_STREAM,
@@ -2259,10 +2259,10 @@ class GeneralModuleTests(unittest.TestCase):
 
     def test_socket_fileno_requires_socket_fd(self):
         with tempfile.NamedTemporaryFile() as afile:
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 socket.socket(fileno=afile.fileno())
 
-            with self.assertRaises(OSError) as cm:
+            with self.assertRaises(BłądSystemuOperacyjnego) as cm:
                 socket.socket(
                     socket.AF_INET,
                     socket.SOCK_STREAM,
@@ -2304,7 +2304,7 @@ class GeneralModuleTests(unittest.TestCase):
                 source=_socket)
         enum._test_simple_enum(CheckedAddressInfo, socket.AddressInfo)
 
-    @unittest.skipUnless(hasattr(socket.socket, "sendmsg"),"sendmsg not supported")
+    @unittest.skipUnless(ma_atrybut(socket.socket, "sendmsg"),"sendmsg not supported")
     def test_sendmsg_reentrant_ancillary_mutation(self):
 
         class Mut:
@@ -2320,7 +2320,7 @@ class GeneralModuleTests(unittest.TestCase):
         left, right = socket.socketpair()
         self.addCleanup(left.close)
         self.addCleanup(right.close)
-        self.assertRaises(OSError, left.sendmsg, [b'x'], seq)
+        self.assertRaises(BłądSystemuOperacyjnego, left.sendmsg, [b'x'], seq)
 
 
 @unittest.skipUnless(HAVE_SOCKET_CAN, 'SocketCan required for this test.')
@@ -2331,7 +2331,7 @@ class BasicCANTest(unittest.TestCase):
         socket.PF_CAN
         socket.CAN_RAW
 
-    @unittest.skipUnless(hasattr(socket, "CAN_BCM"),
+    @unittest.skipUnless(ma_atrybut(socket, "CAN_BCM"),
                          'socket.CAN_BCM required for this test.')
     def testBCMConstants(self):
         socket.CAN_BCM
@@ -2367,7 +2367,7 @@ class BasicCANTest(unittest.TestCase):
         with socket.socket(socket.PF_CAN, socket.SOCK_RAW, socket.CAN_RAW) as s:
             pass
 
-    @unittest.skipUnless(hasattr(socket, "CAN_BCM"),
+    @unittest.skipUnless(ma_atrybut(socket, "CAN_BCM"),
                          'socket.CAN_BCM required for this test.')
     def testCreateBCMSocket(self):
         with socket.socket(socket.PF_CAN, socket.SOCK_DGRAM, socket.CAN_BCM) as s:
@@ -2382,10 +2382,10 @@ class BasicCANTest(unittest.TestCase):
     def testTooLongInterfaceName(self):
         # most systems limit IFNAMSIZ to 16, take 1024 to be sure
         with socket.socket(socket.PF_CAN, socket.SOCK_RAW, socket.CAN_RAW) as s:
-            self.assertRaisesRegex(OSError, 'interface name too long',
+            self.assertRaisesRegex(BłądSystemuOperacyjnego, 'interface name too long',
                                    s.bind, ('x' * 1024,))
 
-    @unittest.skipUnless(hasattr(socket, "CAN_RAW_LOOPBACK"),
+    @unittest.skipUnless(ma_atrybut(socket, "CAN_RAW_LOOPBACK"),
                          'socket.CAN_RAW_LOOPBACK required for this test.')
     def testLoopback(self):
         with socket.socket(socket.PF_CAN, socket.SOCK_RAW, socket.CAN_RAW) as s:
@@ -2395,7 +2395,7 @@ class BasicCANTest(unittest.TestCase):
                 self.assertEqual(loopback,
                     s.getsockopt(socket.SOL_CAN_RAW, socket.CAN_RAW_LOOPBACK))
 
-    @unittest.skipUnless(hasattr(socket, "CAN_RAW_FILTER"),
+    @unittest.skipUnless(ma_atrybut(socket, "CAN_RAW_FILTER"),
                          'socket.CAN_RAW_FILTER required for this test.')
     def testFilter(self):
         can_id, can_mask = 0x200, 0x700
@@ -2404,7 +2404,7 @@ class BasicCANTest(unittest.TestCase):
             s.setsockopt(socket.SOL_CAN_RAW, socket.CAN_RAW_FILTER, can_filter)
             self.assertEqual(can_filter,
                     s.getsockopt(socket.SOL_CAN_RAW, socket.CAN_RAW_FILTER, 8))
-            s.setsockopt(socket.SOL_CAN_RAW, socket.CAN_RAW_FILTER, bytearray(can_filter))
+            s.setsockopt(socket.SOL_CAN_RAW, socket.CAN_RAW_FILTER, tablica_bajtów(can_filter))
 
 
 @unittest.skipUnless(HAVE_SOCKET_CAN, 'SocketCan required for this test.')
@@ -2413,14 +2413,14 @@ class CANTest(ThreadedCANSocketTest):
     def __init__(self, methodName='runTest'):
         ThreadedCANSocketTest.__init__(self, methodName=methodName)
 
-    @classmethod
+    @metoda_klasowa
     def build_can_frame(cls, can_id, data):
         """Build a CAN frame."""
-        can_dlc = len(data)
+        can_dlc = długość(data)
         data = data.ljust(8, b'\x00')
         return struct.pack(cls.can_frame_fmt, can_id, can_dlc, data)
 
-    @classmethod
+    @metoda_klasowa
     def dissect_can_frame(cls, frame):
         """Dissect a CAN frame."""
         can_id, can_dlc, data = struct.unpack(cls.can_frame_fmt, frame)
@@ -2457,7 +2457,7 @@ class CANTest(ThreadedCANSocketTest):
         self.cf2 = self.build_can_frame(0x12, b'\x99\x22\x33')
         self.cli.send(self.cf2)
 
-    @unittest.skipUnless(hasattr(socket, "CAN_BCM"),
+    @unittest.skipUnless(ma_atrybut(socket, "CAN_BCM"),
                          'socket.CAN_BCM required for this test.')
     def _testBCM(self):
         cf, addr = self.cli.recvfrom(self.bufsize)
@@ -2466,14 +2466,14 @@ class CANTest(ThreadedCANSocketTest):
         self.assertEqual(self.can_id, can_id)
         self.assertEqual(self.data, data)
 
-    @unittest.skipUnless(hasattr(socket, "CAN_BCM"),
+    @unittest.skipUnless(ma_atrybut(socket, "CAN_BCM"),
                          'socket.CAN_BCM required for this test.')
     def testBCM(self):
         bcm = socket.socket(socket.PF_CAN, socket.SOCK_DGRAM, socket.CAN_BCM)
         self.addCleanup(bcm.close)
         bcm.connect((self.interface,))
         self.can_id = 0x123
-        self.data = bytes([0xc0, 0xff, 0xee])
+        self.data = bajty([0xc0, 0xff, 0xee])
         self.cf = self.build_can_frame(self.can_id, self.data)
         opcode = socket.CAN_BCM_TX_SEND
         flags = 0
@@ -2481,7 +2481,7 @@ class CANTest(ThreadedCANSocketTest):
         ival1_seconds = ival1_usec = ival2_seconds = ival2_usec = 0
         bcm_can_id = 0x0222
         nframes = 1
-        assert len(self.cf) == 16
+        assert długość(self.cf) == 16
         header = struct.pack(self.bcm_cmd_msg_fmt,
                     opcode,
                     flags,
@@ -2495,14 +2495,14 @@ class CANTest(ThreadedCANSocketTest):
                     )
         header_plus_frame = header + self.cf
         bytes_sent = bcm.send(header_plus_frame)
-        self.assertEqual(bytes_sent, len(header_plus_frame))
+        self.assertEqual(bytes_sent, długość(header_plus_frame))
 
 
 @unittest.skipUnless(HAVE_SOCKET_CAN_ISOTP, 'CAN ISOTP required for this test.')
 class ISOTPTest(unittest.TestCase):
 
     def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+        nadklasa().__init__(*args, **kwargs)
         self.interface = "vcan0"
 
     def testCrucialConstants(self):
@@ -2511,7 +2511,7 @@ class ISOTPTest(unittest.TestCase):
         socket.CAN_ISOTP
         socket.SOCK_DGRAM
 
-    @unittest.skipUnless(hasattr(socket, "SOL_CAN_ISOTP"),
+    @unittest.skipUnless(ma_atrybut(socket, "SOL_CAN_ISOTP"),
                          "missing <linux/can/isotp.h>")
     def testISOTP(self):
         socket.SOL_CAN_ISOTP
@@ -2554,7 +2554,7 @@ class ISOTPTest(unittest.TestCase):
         with socket.socket(socket.PF_CAN, socket.SOCK_RAW, socket.CAN_RAW) as s:
             pass
 
-    @unittest.skipUnless(hasattr(socket, "CAN_ISOTP"),
+    @unittest.skipUnless(ma_atrybut(socket, "CAN_ISOTP"),
                          'socket.CAN_ISOTP required for this test.')
     def testCreateISOTPSocket(self):
         with socket.socket(socket.PF_CAN, socket.SOCK_DGRAM, socket.CAN_ISOTP) as s:
@@ -2563,7 +2563,7 @@ class ISOTPTest(unittest.TestCase):
     def testTooLongInterfaceName(self):
         # most systems limit IFNAMSIZ to 16, take 1024 to be sure
         with socket.socket(socket.PF_CAN, socket.SOCK_DGRAM, socket.CAN_ISOTP) as s:
-            with self.assertRaisesRegex(OSError, 'interface name too long'):
+            with self.assertRaisesRegex(BłądSystemuOperacyjnego, 'interface name too long'):
                 s.bind(('x' * 1024, 1, 2))
 
     def testBind(self):
@@ -2572,7 +2572,7 @@ class ISOTPTest(unittest.TestCase):
                 addr = self.interface, 0x123, 0x456
                 s.bind(addr)
                 self.assertEqual(s.getsockname(), addr)
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             if e.errno == errno.ENODEV:
                 self.skipTest('network interface `%s` does not exist' %
                            self.interface)
@@ -2584,10 +2584,10 @@ class ISOTPTest(unittest.TestCase):
 class J1939Test(unittest.TestCase):
 
     def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+        nadklasa().__init__(*args, **kwargs)
         self.interface = "vcan0"
 
-    @unittest.skipUnless(hasattr(socket, "CAN_J1939"),
+    @unittest.skipUnless(ma_atrybut(socket, "CAN_J1939"),
                          'socket.CAN_J1939 required for this test.')
     def testJ1939Constants(self):
         socket.CAN_J1939
@@ -2622,7 +2622,7 @@ class J1939Test(unittest.TestCase):
 
         socket.J1939_FILTER_MAX
 
-    @unittest.skipUnless(hasattr(socket, "CAN_J1939"),
+    @unittest.skipUnless(ma_atrybut(socket, "CAN_J1939"),
                          'socket.CAN_J1939 required for this test.')
     def testCreateJ1939Socket(self):
         with socket.socket(socket.PF_CAN, socket.SOCK_DGRAM, socket.CAN_J1939) as s:
@@ -2634,7 +2634,7 @@ class J1939Test(unittest.TestCase):
                 addr = self.interface, socket.J1939_NO_NAME, socket.J1939_NO_PGN, socket.J1939_NO_ADDR
                 s.bind(addr)
                 self.assertEqual(s.getsockname(), addr)
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             if e.errno == errno.ENODEV:
                 self.skipTest('network interface `%s` does not exist' %
                            self.interface)
@@ -2667,7 +2667,7 @@ class RDSTest(ThreadedRDSSocketTest):
         ThreadedRDSSocketTest.__init__(self, methodName=methodName)
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.evt = threading.Event()
 
     def testSendAndRecv(self):
@@ -2745,7 +2745,7 @@ class BasicQIPCRTRTest(unittest.TestCase):
 
     def testInvalidBindSock(self):
         with socket.socket(socket.AF_QIPCRTR, socket.SOCK_DGRAM) as s:
-            self.assertRaises(OSError, socket_helper.bind_port, s, host=-2)
+            self.assertRaises(BłądSystemuOperacyjnego, socket_helper.bind_port, s, host=-2)
 
     def testAutoBindSock(self):
         with socket.socket(socket.AF_QIPCRTR, socket.SOCK_DGRAM) as s:
@@ -2802,7 +2802,7 @@ class BasicVSOCKTest(unittest.TestCase):
                              socket.SO_VM_SOCKETS_BUFFER_MIN_SIZE))
 
 
-@unittest.skipUnless(hasattr(socket, 'AF_BLUETOOTH'),
+@unittest.skipUnless(ma_atrybut(socket, 'AF_BLUETOOTH'),
                      'Bluetooth sockets required for this test.')
 class BasicBluetoothTest(unittest.TestCase):
 
@@ -2843,11 +2843,11 @@ class BasicBluetoothTest(unittest.TestCase):
             socket.BT_POWER
             socket.BT_CHANNEL_POLICY
             socket.BT_CHANNEL_POLICY_BREDR_ONLY
-            if hasattr(socket, 'BT_PHY'):
+            if ma_atrybut(socket, 'BT_PHY'):
                 socket.BT_PHY_BR_1M_1SLOT
-            if hasattr(socket, 'BT_MODE'):
+            if ma_atrybut(socket, 'BT_MODE'):
                 socket.BT_MODE_BASIC
-            if hasattr(socket, 'BT_VOICE'):
+            if ma_atrybut(socket, 'BT_VOICE'):
                 socket.BT_VOICE_TRANSPARENT
                 socket.BT_VOICE_CVSD_16BIT
             socket.L2CAP_LM
@@ -2935,15 +2935,15 @@ class BluetoothTest(unittest.TestCase):
     @unittest.skipUnless(HAVE_SOCKET_BLUETOOTH_L2CAP, 'Bluetooth L2CAP sockets required for this test')
     def testBadL2capAddr(self):
         with socket.socket(socket.AF_BLUETOOTH, socket.SOCK_SEQPACKET, socket.BTPROTO_L2CAP) as f:
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 f.bind((socket.BDADDR_ANY, 0, 0, 0, 0))
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 f.bind((socket.BDADDR_ANY,))
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 f.bind(socket.BDADDR_ANY)
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 f.bind((socket.BDADDR_ANY.encode(), 0x1001))
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 f.bind(('\ud812', 0x1001))
 
     def testBindRfcommSocket(self):
@@ -2951,9 +2951,9 @@ class BluetoothTest(unittest.TestCase):
             channel = 0
             try:
                 s.bind((socket.BDADDR_ANY, channel))
-            except OSError as err:
+            except BłądSystemuOperacyjnego as err:
                 if sys.platform == 'win32' and err.winerror == 10050:
-                    self.skipTest(str(err))
+                    self.skipTest(tekst(err))
                 raise
             addr = s.getsockname()
             self.assertEqual(addr, (mock.ANY, channel))
@@ -2968,20 +2968,20 @@ class BluetoothTest(unittest.TestCase):
     def testBadRfcommAddr(self):
         with socket.socket(socket.AF_BLUETOOTH, socket.SOCK_STREAM, socket.BTPROTO_RFCOMM) as s:
             channel = 0
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 s.bind((socket.BDADDR_ANY.encode(), channel))
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 s.bind((socket.BDADDR_ANY,))
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 s.bind((socket.BDADDR_ANY, channel, 0))
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 s.bind((socket.BDADDR_ANY + '\0', channel))
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 s.bind('\ud812')
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 s.bind(('invalid', channel))
 
-    @unittest.skipUnless(hasattr(socket, 'BTPROTO_HCI'), 'Bluetooth HCI sockets required for this test')
+    @unittest.skipUnless(ma_atrybut(socket, 'BTPROTO_HCI'), 'Bluetooth HCI sockets required for this test')
     def testBindHciSocket(self):
         if sys.platform.startswith(('netbsd', 'dragonfly', 'freebsd')):
             with socket.socket(socket.AF_BLUETOOTH, socket.SOCK_RAW, socket.BTPROTO_HCI) as s:
@@ -2993,9 +2993,9 @@ class BluetoothTest(unittest.TestCase):
             with socket.socket(socket.AF_BLUETOOTH, socket.SOCK_RAW, socket.BTPROTO_HCI) as s:
                 try:
                     s.bind((dev,))
-                except OSError as err:
+                except BłądSystemuOperacyjnego as err:
                     if err.errno in (errno.EINVAL, errno.ENODEV):
-                        self.skipTest(str(err))
+                        self.skipTest(tekst(err))
                     raise
                 addr = s.getsockname()
                 self.assertEqual(addr, dev)
@@ -3018,44 +3018,44 @@ class BluetoothTest(unittest.TestCase):
                 channel = socket.HCI_CHANNEL_USER
                 try:
                     s.bind((dev, channel))
-                except OSError as err:
+                except BłądSystemuOperacyjnego as err:
                     # Needs special permissions.
                     if err.errno in (errno.EPERM, errno.EBUSY, errno.ERFKILL):
-                        self.skipTest(str(err))
+                        self.skipTest(tekst(err))
                     raise
                 addr = s.getsockname()
                 self.assertEqual(addr, (dev, channel))
 
-    @unittest.skipUnless(hasattr(socket, 'BTPROTO_HCI'), 'Bluetooth HCI sockets required for this test')
+    @unittest.skipUnless(ma_atrybut(socket, 'BTPROTO_HCI'), 'Bluetooth HCI sockets required for this test')
     def testBadHciAddr(self):
         with socket.socket(socket.AF_BLUETOOTH, socket.SOCK_RAW, socket.BTPROTO_HCI) as s:
             if sys.platform.startswith(('netbsd', 'dragonfly', 'freebsd')):
-                with self.assertRaises(OSError):
+                with self.assertRaises(BłądSystemuOperacyjnego):
                     s.bind(socket.BDADDR_ANY.encode())
-                with self.assertRaises(OSError):
+                with self.assertRaises(BłądSystemuOperacyjnego):
                     s.bind((socket.BDADDR_ANY,))
-                with self.assertRaises(OSError):
+                with self.assertRaises(BłądSystemuOperacyjnego):
                     s.bind(socket.BDADDR_ANY + '\0')
-                with self.assertRaises((ValueError, OSError)):
+                with self.assertRaises((BłądWartości, BłądSystemuOperacyjnego)):
                     s.bind(socket.BDADDR_ANY + ' '*100)
-                with self.assertRaises(OSError):
+                with self.assertRaises(BłądSystemuOperacyjnego):
                     s.bind('\ud812')
-                with self.assertRaises(OSError):
+                with self.assertRaises(BłądSystemuOperacyjnego):
                     s.bind('invalid')
-                with self.assertRaises(OSError):
+                with self.assertRaises(BłądSystemuOperacyjnego):
                     s.bind(b'invalid')
             else:
                 dev = 0
-                with self.assertRaises(OSError):
+                with self.assertRaises(BłądSystemuOperacyjnego):
                     s.bind(())
-                with self.assertRaises(OSError):
+                with self.assertRaises(BłądSystemuOperacyjnego):
                     s.bind((dev, socket.HCI_CHANNEL_RAW, 0, 0))
-                with self.assertRaises(OSError):
+                with self.assertRaises(BłądSystemuOperacyjnego):
                     s.bind(socket.BDADDR_ANY)
-                with self.assertRaises(OSError):
+                with self.assertRaises(BłądSystemuOperacyjnego):
                     s.bind(socket.BDADDR_ANY.encode())
 
-    @unittest.skipUnless(hasattr(socket, 'BTPROTO_SCO'), 'Bluetooth SCO sockets required for this test')
+    @unittest.skipUnless(ma_atrybut(socket, 'BTPROTO_SCO'), 'Bluetooth SCO sockets required for this test')
     def testBindScoSocket(self):
         with socket.socket(socket.AF_BLUETOOTH, socket.SOCK_SEQPACKET, socket.BTPROTO_SCO) as s:
             s.bind(socket.BDADDR_ANY)
@@ -3067,22 +3067,22 @@ class BluetoothTest(unittest.TestCase):
             addr = s.getsockname()
             self.assertEqual(addr, socket.BDADDR_ANY)
 
-    @unittest.skipUnless(hasattr(socket, 'BTPROTO_SCO'), 'Bluetooth SCO sockets required for this test')
+    @unittest.skipUnless(ma_atrybut(socket, 'BTPROTO_SCO'), 'Bluetooth SCO sockets required for this test')
     def testBadScoAddr(self):
         with socket.socket(socket.AF_BLUETOOTH, socket.SOCK_SEQPACKET, socket.BTPROTO_SCO) as s:
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 s.bind((socket.BDADDR_ANY,))
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 s.bind((socket.BDADDR_ANY.encode(),))
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 s.bind(socket.BDADDR_ANY + '\0')
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 s.bind(socket.BDADDR_ANY.encode() + b'\0')
-            with self.assertRaises(UnicodeEncodeError):
+            with self.assertRaises(BłądKodowaniaUnicode):
                 s.bind('\ud812')
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 s.bind('invalid')
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 s.bind(b'invalid')
 
 
@@ -3104,37 +3104,37 @@ class BasicHyperVTest(unittest.TestCase):
 
     def testCreateHyperVSocketWithUnknownProtoFailure(self):
         expected = r"\[WinError 10041\]"
-        with self.assertRaisesRegex(OSError, expected):
+        with self.assertRaisesRegex(BłądSystemuOperacyjnego, expected):
             socket.socket(socket.AF_HYPERV, socket.SOCK_STREAM)
 
     def testCreateHyperVSocketAddrNotTupleFailure(self):
         expected = "connect(): AF_HYPERV address must be tuple, not str"
         with socket.socket(socket.AF_HYPERV, socket.SOCK_STREAM, socket.HV_PROTOCOL_RAW) as s:
-            with self.assertRaisesRegex(TypeError, re.escape(expected)):
+            with self.assertRaisesRegex(BłądTypu, re.escape(expected)):
                 s.connect(socket.HV_GUID_ZERO)
 
     def testCreateHyperVSocketAddrNotTupleOf2StrsFailure(self):
         expected = "AF_HYPERV address must be a str tuple (vm_id, service_id)"
         with socket.socket(socket.AF_HYPERV, socket.SOCK_STREAM, socket.HV_PROTOCOL_RAW) as s:
-            with self.assertRaisesRegex(TypeError, re.escape(expected)):
+            with self.assertRaisesRegex(BłądTypu, re.escape(expected)):
                 s.connect((socket.HV_GUID_ZERO,))
 
     def testCreateHyperVSocketAddrNotTupleOfStrsFailure(self):
         expected = "AF_HYPERV address must be a str tuple (vm_id, service_id)"
         with socket.socket(socket.AF_HYPERV, socket.SOCK_STREAM, socket.HV_PROTOCOL_RAW) as s:
-            with self.assertRaisesRegex(TypeError, re.escape(expected)):
+            with self.assertRaisesRegex(BłądTypu, re.escape(expected)):
                 s.connect((1, 2))
 
     def testCreateHyperVSocketAddrVmIdNotValidUUIDFailure(self):
         expected = "connect(): AF_HYPERV address vm_id is not a valid UUID string"
         with socket.socket(socket.AF_HYPERV, socket.SOCK_STREAM, socket.HV_PROTOCOL_RAW) as s:
-            with self.assertRaisesRegex(ValueError, re.escape(expected)):
+            with self.assertRaisesRegex(BłądWartości, re.escape(expected)):
                 s.connect(("00", socket.HV_GUID_ZERO))
 
     def testCreateHyperVSocketAddrServiceIdNotValidUUIDFailure(self):
         expected = "connect(): AF_HYPERV address service_id is not a valid UUID string"
         with socket.socket(socket.AF_HYPERV, socket.SOCK_STREAM, socket.HV_PROTOCOL_RAW) as s:
-            with self.assertRaisesRegex(ValueError, re.escape(expected)):
+            with self.assertRaisesRegex(BłądWartości, re.escape(expected)):
                 s.connect((socket.HV_GUID_ZERO, "00"))
 
 
@@ -3153,7 +3153,7 @@ class BasicTCPTest(SocketConnectedTest):
 
     def testOverFlowRecv(self):
         # Testing receive in chunks over TCP
-        seg1 = self.cli_conn.recv(len(MSG) - 3)
+        seg1 = self.cli_conn.recv(długość(MSG) - 3)
         seg2 = self.cli_conn.recv(1024)
         msg = seg1 + seg2
         self.assertEqual(msg, MSG)
@@ -3171,7 +3171,7 @@ class BasicTCPTest(SocketConnectedTest):
 
     def testOverFlowRecvFrom(self):
         # Testing recvfrom() in chunks over TCP
-        seg1, addr = self.cli_conn.recvfrom(len(MSG)-3)
+        seg1, addr = self.cli_conn.recvfrom(długość(MSG)-3)
         seg2, addr = self.cli_conn.recvfrom(1024)
         msg = seg1 + seg2
         self.assertEqual(msg, MSG)
@@ -3213,11 +3213,11 @@ class BasicTCPTest(SocketConnectedTest):
         self.done.wait()
         fd_count_before = os_helper.fd_count()
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             socket.fromfd(fd, "not-a-valid-family", socket.SOCK_STREAM)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             socket.fromfd(fd, socket.AF_INET, "not-a-valid-type")
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             socket.fromfd(fd, socket.AF_INET, 1 << 100)
 
         self.assertEqual(os_helper.fd_count(), fd_count_before)
@@ -3262,9 +3262,9 @@ class BasicTCPTest(SocketConnectedTest):
         import _testcapi
         self.serv_conn.send(MSG)
         # Issue 15989
-        self.assertRaises(OverflowError, self.serv_conn.shutdown,
+        self.assertRaises(BłądPrzepełnienia, self.serv_conn.shutdown,
                           _testcapi.INT_MAX + 1)
-        self.assertRaises(OverflowError, self.serv_conn.shutdown,
+        self.assertRaises(BłądPrzepełnienia, self.serv_conn.shutdown,
                           2 + (_testcapi.UINT_MAX + 1))
         self.serv_conn.shutdown(2)
 
@@ -3275,7 +3275,7 @@ class BasicTCPTest(SocketConnectedTest):
         self.assertEqual(f, fileno)
         # cli_conn cannot be used anymore...
         self.assertTrue(self.cli_conn._closed)
-        self.assertRaises(OSError, self.cli_conn.recv, 1024)
+        self.assertRaises(BłądSystemuOperacyjnego, self.cli_conn.recv, 1024)
         self.cli_conn.close()
         # ...but we can create another socket using the (still open)
         # file descriptor
@@ -3295,7 +3295,7 @@ class BasicUDPTest(ThreadedUDPSocketTest):
 
     def testSendtoAndRecv(self):
         # Testing sendto() and Recv() over UDP
-        msg = self.serv.recv(len(MSG))
+        msg = self.serv.recv(długość(MSG))
         self.assertEqual(msg, MSG)
 
     def _testSendtoAndRecv(self):
@@ -3303,7 +3303,7 @@ class BasicUDPTest(ThreadedUDPSocketTest):
 
     def testRecvFrom(self):
         # Testing recvfrom() over UDP
-        msg, addr = self.serv.recvfrom(len(MSG))
+        msg, addr = self.serv.recvfrom(długość(MSG))
         self.assertEqual(msg, MSG)
 
     def _testRecvFrom(self):
@@ -3311,7 +3311,7 @@ class BasicUDPTest(ThreadedUDPSocketTest):
 
     def testRecvFromNegative(self):
         # Negative lengths passed to recvfrom should give ValueError.
-        self.assertRaises(ValueError, self.serv.recvfrom, -1)
+        self.assertRaises(BłądWartości, self.serv.recvfrom, -1)
 
     def _testRecvFromNegative(self):
         self.cli.sendto(MSG, 0, (HOST, self.port))
@@ -3326,7 +3326,7 @@ class BasicUDPLITETest(ThreadedUDPLITESocketTest):
 
     def testSendtoAndRecv(self):
         # Testing sendto() and Recv() over UDPLITE
-        msg = self.serv.recv(len(MSG))
+        msg = self.serv.recv(długość(MSG))
         self.assertEqual(msg, MSG)
 
     def _testSendtoAndRecv(self):
@@ -3334,7 +3334,7 @@ class BasicUDPLITETest(ThreadedUDPLITESocketTest):
 
     def testRecvFrom(self):
         # Testing recvfrom() over UDPLITE
-        msg, addr = self.serv.recvfrom(len(MSG))
+        msg, addr = self.serv.recvfrom(długość(MSG))
         self.assertEqual(msg, MSG)
 
     def _testRecvFrom(self):
@@ -3342,7 +3342,7 @@ class BasicUDPLITETest(ThreadedUDPLITESocketTest):
 
     def testRecvFromNegative(self):
         # Negative lengths passed to recvfrom should give ValueError.
-        self.assertRaises(ValueError, self.serv.recvfrom, -1)
+        self.assertRaises(BłądWartości, self.serv.recvfrom, -1)
 
     def _testRecvFromNegative(self):
         self.cli.sendto(MSG, 0, (HOST, self.port))
@@ -3383,7 +3383,7 @@ class SendrecvmsgBase:
 
     def setUp(self):
         self.misc_event = threading.Event()
-        super().setUp()
+        nadklasa().setUp()
 
     def sendToServer(self, msg):
         # Send msg to the server.
@@ -3399,7 +3399,7 @@ class SendrecvmsgBase:
         # corresponding items of self.sendmsg_to_server_defaults, if
         # any.
         return self.cli_sock.sendmsg(
-            *(args + self.sendmsg_to_server_defaults[len(args):]))
+            *(args + self.sendmsg_to_server_defaults[długość(args):]))
 
     def doRecvmsg(self, sock, bufsize, *args):
         # Call recvmsg() on sock with given arguments and return its
@@ -3425,7 +3425,7 @@ class SendrecvmsgBase:
     # Flags that are normally unset in msg_flags
     msg_flags_common_unset = 0
     for name in ("MSG_CTRUNC", "MSG_OOB"):
-        msg_flags_common_unset |= getattr(socket, name, 0)
+        msg_flags_common_unset |= pobierz_atrybut(socket, name, 0)
 
     # Flags that are normally set
     msg_flags_common_set = 0
@@ -3485,7 +3485,7 @@ class SendrecvmsgBase:
         checkunset |= defaultunset
         inboth = checkset & checkunset & ~ignore
         if inboth:
-            raise Exception("contradictory set, unset requirements for flags "
+            raise Wyjątek("contradictory set, unset requirements for flags "
                             "{0:#x}".format(inboth))
 
         # Compare with given msg_flags value
@@ -3497,28 +3497,28 @@ class RecvmsgIntoMixin(SendrecvmsgBase):
     # Mixin to implement doRecvmsg() using recvmsg_into().
 
     def doRecvmsg(self, sock, bufsize, *args):
-        buf = bytearray(bufsize)
+        buf = tablica_bajtów(bufsize)
         result = sock.recvmsg_into([buf], *args)
         self.registerRecvmsgResult(result)
         self.assertGreaterEqual(result[0], 0)
         self.assertLessEqual(result[0], bufsize)
-        return (bytes(buf[:result[0]]),) + result[1:]
+        return (bajty(buf[:result[0]]),) + result[1:]
 
 
 class SendrecvmsgDgramFlagsBase(SendrecvmsgBase):
     # Defines flags to be checked in msg_flags for datagram sockets.
 
-    @property
+    @właściwość
     def msg_flags_non_eor_indicator(self):
-        return super().msg_flags_non_eor_indicator | socket.MSG_TRUNC
+        return nadklasa().msg_flags_non_eor_indicator | socket.MSG_TRUNC
 
 
 class SendrecvmsgSCTPFlagsBase(SendrecvmsgBase):
     # Defines flags to be checked in msg_flags for SCTP sockets.
 
-    @property
+    @właściwość
     def msg_flags_eor_indicator(self):
-        return super().msg_flags_eor_indicator | socket.MSG_EOR
+        return nadklasa().msg_flags_eor_indicator | socket.MSG_EOR
 
 
 class SendrecvmsgConnectionlessBase(SendrecvmsgBase):
@@ -3526,15 +3526,15 @@ class SendrecvmsgConnectionlessBase(SendrecvmsgBase):
     # supply sockets on attributes cli and serv to be mapped to
     # cli_sock and serv_sock respectively.
 
-    @property
+    @właściwość
     def serv_sock(self):
         return self.serv
 
-    @property
+    @właściwość
     def cli_sock(self):
         return self.cli
 
-    @property
+    @właściwość
     def sendmsg_to_server_defaults(self):
         return ([], [], 0, self.serv_addr)
 
@@ -3548,11 +3548,11 @@ class SendrecvmsgConnectedBase(SendrecvmsgBase):
     # connections *to* the server and the client), to be mapped to
     # cli_sock and serv_sock respectively.
 
-    @property
+    @właściwość
     def serv_sock(self):
         return self.cli_conn
 
-    @property
+    @właściwość
     def cli_sock(self):
         return self.serv_conn
 
@@ -3566,7 +3566,7 @@ class SendrecvmsgServerTimeoutBase(SendrecvmsgBase):
     # Base class to set a timeout on server's socket.
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.serv_sock.settimeout(self.fail_timeout)
 
 
@@ -3576,62 +3576,62 @@ class SendmsgTests(SendrecvmsgServerTimeoutBase):
 
     def testSendmsg(self):
         # Send a simple message with sendmsg().
-        self.assertEqual(self.serv_sock.recv(len(MSG)), MSG)
+        self.assertEqual(self.serv_sock.recv(długość(MSG)), MSG)
 
     def _testSendmsg(self):
-        self.assertEqual(self.sendmsgToServer([MSG]), len(MSG))
+        self.assertEqual(self.sendmsgToServer([MSG]), długość(MSG))
 
     def testSendmsgDataGenerator(self):
         # Send from buffer obtained from a generator (not a sequence).
-        self.assertEqual(self.serv_sock.recv(len(MSG)), MSG)
+        self.assertEqual(self.serv_sock.recv(długość(MSG)), MSG)
 
     def _testSendmsgDataGenerator(self):
         self.assertEqual(self.sendmsgToServer((o for o in [MSG])),
-                         len(MSG))
+                         długość(MSG))
 
     def testSendmsgAncillaryGenerator(self):
         # Gather (empty) ancillary data from a generator.
-        self.assertEqual(self.serv_sock.recv(len(MSG)), MSG)
+        self.assertEqual(self.serv_sock.recv(długość(MSG)), MSG)
 
     def _testSendmsgAncillaryGenerator(self):
         self.assertEqual(self.sendmsgToServer([MSG], (o for o in [])),
-                         len(MSG))
+                         długość(MSG))
 
     def testSendmsgArray(self):
         # Send data from an array instead of the usual bytes object.
-        self.assertEqual(self.serv_sock.recv(len(MSG)), MSG)
+        self.assertEqual(self.serv_sock.recv(długość(MSG)), MSG)
 
     def _testSendmsgArray(self):
         self.assertEqual(self.sendmsgToServer([array.array("B", MSG)]),
-                         len(MSG))
+                         długość(MSG))
 
     def testSendmsgGather(self):
         # Send message data from more than one buffer (gather write).
-        self.assertEqual(self.serv_sock.recv(len(MSG)), MSG)
+        self.assertEqual(self.serv_sock.recv(długość(MSG)), MSG)
 
     def _testSendmsgGather(self):
-        self.assertEqual(self.sendmsgToServer([MSG[:3], MSG[3:]]), len(MSG))
+        self.assertEqual(self.sendmsgToServer([MSG[:3], MSG[3:]]), długość(MSG))
 
     def testSendmsgBadArgs(self):
         # Check that sendmsg() rejects invalid arguments.
         self.assertEqual(self.serv_sock.recv(1000), b"done")
 
     def _testSendmsgBadArgs(self):
-        self.assertRaises(TypeError, self.cli_sock.sendmsg)
-        self.assertRaises(TypeError, self.sendmsgToServer,
+        self.assertRaises(BłądTypu, self.cli_sock.sendmsg)
+        self.assertRaises(BłądTypu, self.sendmsgToServer,
                           b"not in an iterable")
-        self.assertRaises(TypeError, self.sendmsgToServer,
-                          object())
-        self.assertRaises(TypeError, self.sendmsgToServer,
-                          [object()])
-        self.assertRaises(TypeError, self.sendmsgToServer,
-                          [MSG, object()])
-        self.assertRaises(TypeError, self.sendmsgToServer,
-                          [MSG], object())
-        self.assertRaises(TypeError, self.sendmsgToServer,
-                          [MSG], [], object())
-        self.assertRaises(TypeError, self.sendmsgToServer,
-                          [MSG], [], 0, object())
+        self.assertRaises(BłądTypu, self.sendmsgToServer,
+                          obiekt())
+        self.assertRaises(BłądTypu, self.sendmsgToServer,
+                          [obiekt()])
+        self.assertRaises(BłądTypu, self.sendmsgToServer,
+                          [MSG, obiekt()])
+        self.assertRaises(BłądTypu, self.sendmsgToServer,
+                          [MSG], obiekt())
+        self.assertRaises(BłądTypu, self.sendmsgToServer,
+                          [MSG], [], obiekt())
+        self.assertRaises(BłądTypu, self.sendmsgToServer,
+                          [MSG], [], 0, obiekt())
         self.sendToServer(b"done")
 
     def testSendmsgBadCmsg(self):
@@ -3639,17 +3639,17 @@ class SendmsgTests(SendrecvmsgServerTimeoutBase):
         self.assertEqual(self.serv_sock.recv(1000), b"done")
 
     def _testSendmsgBadCmsg(self):
-        self.assertRaises(TypeError, self.sendmsgToServer,
-                          [MSG], [object()])
-        self.assertRaises(TypeError, self.sendmsgToServer,
-                          [MSG], [(object(), 0, b"data")])
-        self.assertRaises(TypeError, self.sendmsgToServer,
-                          [MSG], [(0, object(), b"data")])
-        self.assertRaises(TypeError, self.sendmsgToServer,
-                          [MSG], [(0, 0, object())])
-        self.assertRaises(TypeError, self.sendmsgToServer,
+        self.assertRaises(BłądTypu, self.sendmsgToServer,
+                          [MSG], [obiekt()])
+        self.assertRaises(BłądTypu, self.sendmsgToServer,
+                          [MSG], [(obiekt(), 0, b"data")])
+        self.assertRaises(BłądTypu, self.sendmsgToServer,
+                          [MSG], [(0, obiekt(), b"data")])
+        self.assertRaises(BłądTypu, self.sendmsgToServer,
+                          [MSG], [(0, 0, obiekt())])
+        self.assertRaises(BłądTypu, self.sendmsgToServer,
                           [MSG], [(0, 0)])
-        self.assertRaises(TypeError, self.sendmsgToServer,
+        self.assertRaises(BłądTypu, self.sendmsgToServer,
                           [MSG], [(0, 0, b"data", 42)])
         self.sendToServer(b"done")
 
@@ -3661,10 +3661,10 @@ class SendmsgTests(SendrecvmsgServerTimeoutBase):
 
     @testSendmsgBadMultiCmsg.client_skip
     def _testSendmsgBadMultiCmsg(self):
-        self.assertRaises(TypeError, self.sendmsgToServer,
+        self.assertRaises(BłądTypu, self.sendmsgToServer,
                           [MSG], [0, 0, b""])
-        self.assertRaises(TypeError, self.sendmsgToServer,
-                          [MSG], [(0, 0, b""), object()])
+        self.assertRaises(BłądTypu, self.sendmsgToServer,
+                          [MSG], [(0, 0, b""), obiekt()])
         self.sendToServer(b"done")
 
     def testSendmsgExcessCmsgReject(self):
@@ -3673,9 +3673,9 @@ class SendmsgTests(SendrecvmsgServerTimeoutBase):
         self.assertEqual(self.serv_sock.recv(1000), b"done")
 
     def _testSendmsgExcessCmsgReject(self):
-        if not hasattr(socket, "CMSG_SPACE"):
+        if not ma_atrybut(socket, "CMSG_SPACE"):
             # Can only send one item
-            with self.assertRaises(OSError) as cm:
+            with self.assertRaises(BłądSystemuOperacyjnego) as cm:
                 self.sendmsgToServer([MSG], [(0, 0, b""), (0, 0, b"")])
             self.assertIsNone(cm.exception.errno)
         self.sendToServer(b"done")
@@ -3686,7 +3686,7 @@ class SendmsgTests(SendrecvmsgServerTimeoutBase):
 
     def _testSendmsgAfterClose(self):
         self.cli_sock.close()
-        self.assertRaises(OSError, self.sendmsgToServer, [MSG])
+        self.assertRaises(BłądSystemuOperacyjnego, self.sendmsgToServer, [MSG])
 
 
 class SendmsgStreamTests(SendmsgTests):
@@ -3695,10 +3695,10 @@ class SendmsgStreamTests(SendmsgTests):
 
     def testSendmsgExplicitNoneAddr(self):
         # Check that peer address can be specified as None.
-        self.assertEqual(self.serv_sock.recv(len(MSG)), MSG)
+        self.assertEqual(self.serv_sock.recv(długość(MSG)), MSG)
 
     def _testSendmsgExplicitNoneAddr(self):
-        self.assertEqual(self.sendmsgToServer([MSG], [], 0, None), len(MSG))
+        self.assertEqual(self.sendmsgToServer([MSG], [], 0, None), długość(MSG))
 
     def testSendmsgTimeout(self):
         # Check that timeout works with sendmsg().
@@ -3711,9 +3711,9 @@ class SendmsgStreamTests(SendmsgTests):
             try:
                 while True:
                     self.sendmsgToServer([b"a"*512])
-            except TimeoutError:
+            except PrzekroczonoCzas:
                 pass
-            except OSError as exc:
+            except BłądSystemuOperacyjnego as exc:
                 if exc.errno != errno.ENOMEM:
                     raise
                 # bpo-33937 the test randomly fails on Travis CI with
@@ -3739,7 +3739,7 @@ class SendmsgStreamTests(SendmsgTests):
     @testSendmsgDontWait.client_skip
     def _testSendmsgDontWait(self):
         try:
-            with self.assertRaises(OSError) as cm:
+            with self.assertRaises(BłądSystemuOperacyjnego) as cm:
                 while True:
                     self.sendmsgToServer([b"a"*512], [], socket.MSG_DONTWAIT)
             # bpo-33937: catch also ENOMEM, the test randomly fails on Travis CI
@@ -3761,9 +3761,9 @@ class SendmsgConnectionlessTests(SendmsgTests):
         pass
 
     def _testSendmsgNoDestAddr(self):
-        self.assertRaises(OSError, self.cli_sock.sendmsg,
+        self.assertRaises(BłądSystemuOperacyjnego, self.cli_sock.sendmsg,
                           [MSG])
-        self.assertRaises(OSError, self.cli_sock.sendmsg,
+        self.assertRaises(BłądSystemuOperacyjnego, self.cli_sock.sendmsg,
                           [MSG], [], 0, None)
 
 
@@ -3773,7 +3773,7 @@ class RecvmsgGenericTests(SendrecvmsgBase):
 
     def testRecvmsg(self):
         # Receive a simple message with recvmsg[_into]().
-        msg, ancdata, flags, addr = self.doRecvmsg(self.serv_sock, len(MSG))
+        msg, ancdata, flags, addr = self.doRecvmsg(self.serv_sock, długość(MSG))
         self.assertEqual(msg, MSG)
         self.checkRecvmsgAddress(addr, self.cli_addr)
         self.assertEqual(ancdata, [])
@@ -3785,7 +3785,7 @@ class RecvmsgGenericTests(SendrecvmsgBase):
     def testRecvmsgExplicitDefaults(self):
         # Test recvmsg[_into]() with default arguments provided explicitly.
         msg, ancdata, flags, addr = self.doRecvmsg(self.serv_sock,
-                                                   len(MSG), 0, 0)
+                                                   długość(MSG), 0, 0)
         self.assertEqual(msg, MSG)
         self.checkRecvmsgAddress(addr, self.cli_addr)
         self.assertEqual(ancdata, [])
@@ -3797,7 +3797,7 @@ class RecvmsgGenericTests(SendrecvmsgBase):
     def testRecvmsgShorter(self):
         # Receive a message smaller than buffer.
         msg, ancdata, flags, addr = self.doRecvmsg(self.serv_sock,
-                                                   len(MSG) + 42)
+                                                   długość(MSG) + 42)
         self.assertEqual(msg, MSG)
         self.checkRecvmsgAddress(addr, self.cli_addr)
         self.assertEqual(ancdata, [])
@@ -3809,7 +3809,7 @@ class RecvmsgGenericTests(SendrecvmsgBase):
     def testRecvmsgTrunc(self):
         # Receive part of message, check for truncation indicators.
         msg, ancdata, flags, addr = self.doRecvmsg(self.serv_sock,
-                                                   len(MSG) - 3)
+                                                   długość(MSG) - 3)
         self.assertEqual(msg, MSG[:-3])
         self.checkRecvmsgAddress(addr, self.cli_addr)
         self.assertEqual(ancdata, [])
@@ -3821,7 +3821,7 @@ class RecvmsgGenericTests(SendrecvmsgBase):
     def testRecvmsgShortAncillaryBuf(self):
         # Test ancillary data buffer too small to hold any ancillary data.
         msg, ancdata, flags, addr = self.doRecvmsg(self.serv_sock,
-                                                   len(MSG), 1)
+                                                   długość(MSG), 1)
         self.assertEqual(msg, MSG)
         self.checkRecvmsgAddress(addr, self.cli_addr)
         self.assertEqual(ancdata, [])
@@ -3833,7 +3833,7 @@ class RecvmsgGenericTests(SendrecvmsgBase):
     def testRecvmsgLongAncillaryBuf(self):
         # Test large ancillary data buffer.
         msg, ancdata, flags, addr = self.doRecvmsg(self.serv_sock,
-                                                   len(MSG), 10240)
+                                                   długość(MSG), 10240)
         self.assertEqual(msg, MSG)
         self.checkRecvmsgAddress(addr, self.cli_addr)
         self.assertEqual(ancdata, [])
@@ -3845,7 +3845,7 @@ class RecvmsgGenericTests(SendrecvmsgBase):
     def testRecvmsgAfterClose(self):
         # Check that recvmsg[_into]() fails on a closed socket.
         self.serv_sock.close()
-        self.assertRaises(OSError, self.doRecvmsg, self.serv_sock, 1024)
+        self.assertRaises(BłądSystemuOperacyjnego, self.doRecvmsg, self.serv_sock, 1024)
 
     def _testRecvmsgAfterClose(self):
         pass
@@ -3854,8 +3854,8 @@ class RecvmsgGenericTests(SendrecvmsgBase):
         # Check that timeout works.
         try:
             self.serv_sock.settimeout(0.03)
-            self.assertRaises(TimeoutError,
-                              self.doRecvmsg, self.serv_sock, len(MSG))
+            self.assertRaises(PrzekroczonoCzas,
+                              self.doRecvmsg, self.serv_sock, długość(MSG))
         finally:
             self.misc_event.set()
 
@@ -3869,7 +3869,7 @@ class RecvmsgGenericTests(SendrecvmsgBase):
 
         # Receive part of data with MSG_PEEK.
         msg, ancdata, flags, addr = self.doRecvmsg(self.serv_sock,
-                                                   len(MSG) - 3, 0,
+                                                   długość(MSG) - 3, 0,
                                                    socket.MSG_PEEK)
         self.assertEqual(msg, MSG[:-3])
         self.checkRecvmsgAddress(addr, self.cli_addr)
@@ -3879,11 +3879,11 @@ class RecvmsgGenericTests(SendrecvmsgBase):
         # suggest that it needn't be set when peeking, but that may
         # just be a slip.
         self.checkFlags(flags, eor=False,
-                        ignore=getattr(socket, "MSG_TRUNC", 0))
+                        ignore=pobierz_atrybut(socket, "MSG_TRUNC", 0))
 
         # Receive all data with MSG_PEEK.
         msg, ancdata, flags, addr = self.doRecvmsg(self.serv_sock,
-                                                   len(MSG), 0,
+                                                   długość(MSG), 0,
                                                    socket.MSG_PEEK)
         self.assertEqual(msg, MSG)
         self.checkRecvmsgAddress(addr, self.cli_addr)
@@ -3891,7 +3891,7 @@ class RecvmsgGenericTests(SendrecvmsgBase):
         self.checkFlags(flags, eor=True)
 
         # Check that the same data can still be received normally.
-        msg, ancdata, flags, addr = self.doRecvmsg(self.serv_sock, len(MSG))
+        msg, ancdata, flags, addr = self.doRecvmsg(self.serv_sock, długość(MSG))
         self.assertEqual(msg, MSG)
         self.checkRecvmsgAddress(addr, self.cli_addr)
         self.assertEqual(ancdata, [])
@@ -3906,7 +3906,7 @@ class RecvmsgGenericTests(SendrecvmsgBase):
         # Test receiving with recvmsg[_into]() when message is sent
         # using sendmsg().
         self.serv_sock.settimeout(self.fail_timeout)
-        msg, ancdata, flags, addr = self.doRecvmsg(self.serv_sock, len(MSG))
+        msg, ancdata, flags, addr = self.doRecvmsg(self.serv_sock, długość(MSG))
         self.assertEqual(msg, MSG)
         self.checkRecvmsgAddress(addr, self.cli_addr)
         self.assertEqual(ancdata, [])
@@ -3914,7 +3914,7 @@ class RecvmsgGenericTests(SendrecvmsgBase):
 
     @testRecvmsgFromSendmsg.client_skip
     def _testRecvmsgFromSendmsg(self):
-        self.assertEqual(self.sendmsgToServer([MSG[:3], MSG[3:]]), len(MSG))
+        self.assertEqual(self.sendmsgToServer([MSG[:3], MSG[3:]]), długość(MSG))
 
 
 class RecvmsgGenericStreamTests(RecvmsgGenericTests):
@@ -3935,7 +3935,7 @@ class RecvmsgGenericStreamTests(RecvmsgGenericTests):
     def testRecvmsgOverflow(self):
         # Receive a message in more than one chunk.
         seg1, ancdata, flags, addr = self.doRecvmsg(self.serv_sock,
-                                                    len(MSG) - 3)
+                                                    długość(MSG) - 3)
         self.checkRecvmsgAddress(addr, self.cli_addr)
         self.assertEqual(ancdata, [])
         self.checkFlags(flags, eor=False)
@@ -3957,21 +3957,21 @@ class RecvmsgTests(RecvmsgGenericTests):
 
     def testRecvmsgBadArgs(self):
         # Check that recvmsg() rejects invalid arguments.
-        self.assertRaises(TypeError, self.serv_sock.recvmsg)
-        self.assertRaises(ValueError, self.serv_sock.recvmsg,
+        self.assertRaises(BłądTypu, self.serv_sock.recvmsg)
+        self.assertRaises(BłądWartości, self.serv_sock.recvmsg,
                           -1, 0, 0)
-        self.assertRaises(ValueError, self.serv_sock.recvmsg,
-                          len(MSG), -1, 0)
-        self.assertRaises(TypeError, self.serv_sock.recvmsg,
-                          [bytearray(10)], 0, 0)
-        self.assertRaises(TypeError, self.serv_sock.recvmsg,
-                          object(), 0, 0)
-        self.assertRaises(TypeError, self.serv_sock.recvmsg,
-                          len(MSG), object(), 0)
-        self.assertRaises(TypeError, self.serv_sock.recvmsg,
-                          len(MSG), 0, object())
+        self.assertRaises(BłądWartości, self.serv_sock.recvmsg,
+                          długość(MSG), -1, 0)
+        self.assertRaises(BłądTypu, self.serv_sock.recvmsg,
+                          [tablica_bajtów(10)], 0, 0)
+        self.assertRaises(BłądTypu, self.serv_sock.recvmsg,
+                          obiekt(), 0, 0)
+        self.assertRaises(BłądTypu, self.serv_sock.recvmsg,
+                          długość(MSG), obiekt(), 0)
+        self.assertRaises(BłądTypu, self.serv_sock.recvmsg,
+                          długość(MSG), 0, obiekt())
 
-        msg, ancdata, flags, addr = self.serv_sock.recvmsg(len(MSG), 0, 0)
+        msg, ancdata, flags, addr = self.serv_sock.recvmsg(długość(MSG), 0, 0)
         self.assertEqual(msg, MSG)
         self.checkRecvmsgAddress(addr, self.cli_addr)
         self.assertEqual(ancdata, [])
@@ -3986,28 +3986,28 @@ class RecvmsgIntoTests(RecvmsgIntoMixin, RecvmsgGenericTests):
 
     def testRecvmsgIntoBadArgs(self):
         # Check that recvmsg_into() rejects invalid arguments.
-        buf = bytearray(len(MSG))
-        self.assertRaises(TypeError, self.serv_sock.recvmsg_into)
-        self.assertRaises(TypeError, self.serv_sock.recvmsg_into,
-                          len(MSG), 0, 0)
-        self.assertRaises(TypeError, self.serv_sock.recvmsg_into,
+        buf = tablica_bajtów(długość(MSG))
+        self.assertRaises(BłądTypu, self.serv_sock.recvmsg_into)
+        self.assertRaises(BłądTypu, self.serv_sock.recvmsg_into,
+                          długość(MSG), 0, 0)
+        self.assertRaises(BłądTypu, self.serv_sock.recvmsg_into,
                           buf, 0, 0)
-        self.assertRaises(TypeError, self.serv_sock.recvmsg_into,
-                          [object()], 0, 0)
-        self.assertRaises(TypeError, self.serv_sock.recvmsg_into,
+        self.assertRaises(BłądTypu, self.serv_sock.recvmsg_into,
+                          [obiekt()], 0, 0)
+        self.assertRaises(BłądTypu, self.serv_sock.recvmsg_into,
                           [b"I'm not writable"], 0, 0)
-        self.assertRaises(TypeError, self.serv_sock.recvmsg_into,
-                          [buf, object()], 0, 0)
-        self.assertRaises(ValueError, self.serv_sock.recvmsg_into,
+        self.assertRaises(BłądTypu, self.serv_sock.recvmsg_into,
+                          [buf, obiekt()], 0, 0)
+        self.assertRaises(BłądWartości, self.serv_sock.recvmsg_into,
                           [buf], -1, 0)
-        self.assertRaises(TypeError, self.serv_sock.recvmsg_into,
-                          [buf], object(), 0)
-        self.assertRaises(TypeError, self.serv_sock.recvmsg_into,
-                          [buf], 0, object())
+        self.assertRaises(BłądTypu, self.serv_sock.recvmsg_into,
+                          [buf], obiekt(), 0)
+        self.assertRaises(BłądTypu, self.serv_sock.recvmsg_into,
+                          [buf], 0, obiekt())
 
         nbytes, ancdata, flags, addr = self.serv_sock.recvmsg_into([buf], 0, 0)
-        self.assertEqual(nbytes, len(MSG))
-        self.assertEqual(buf, bytearray(MSG))
+        self.assertEqual(nbytes, długość(MSG))
+        self.assertEqual(buf, tablica_bajtów(MSG))
         self.checkRecvmsgAddress(addr, self.cli_addr)
         self.assertEqual(ancdata, [])
         self.checkFlags(flags, eor=True)
@@ -4017,11 +4017,11 @@ class RecvmsgIntoTests(RecvmsgIntoMixin, RecvmsgGenericTests):
 
     def testRecvmsgIntoGenerator(self):
         # Receive into buffer obtained from a generator (not a sequence).
-        buf = bytearray(len(MSG))
+        buf = tablica_bajtów(długość(MSG))
         nbytes, ancdata, flags, addr = self.serv_sock.recvmsg_into(
             (o for o in [buf]))
-        self.assertEqual(nbytes, len(MSG))
-        self.assertEqual(buf, bytearray(MSG))
+        self.assertEqual(nbytes, długość(MSG))
+        self.assertEqual(buf, tablica_bajtów(MSG))
         self.checkRecvmsgAddress(addr, self.cli_addr)
         self.assertEqual(ancdata, [])
         self.checkFlags(flags, eor=True)
@@ -4031,9 +4031,9 @@ class RecvmsgIntoTests(RecvmsgIntoMixin, RecvmsgGenericTests):
 
     def testRecvmsgIntoArray(self):
         # Receive into an array rather than the usual bytearray.
-        buf = array.array("B", [0] * len(MSG))
+        buf = array.array("B", [0] * długość(MSG))
         nbytes, ancdata, flags, addr = self.serv_sock.recvmsg_into([buf])
-        self.assertEqual(nbytes, len(MSG))
+        self.assertEqual(nbytes, długość(MSG))
         self.assertEqual(buf.tobytes(), MSG)
         self.checkRecvmsgAddress(addr, self.cli_addr)
         self.assertEqual(ancdata, [])
@@ -4044,15 +4044,15 @@ class RecvmsgIntoTests(RecvmsgIntoMixin, RecvmsgGenericTests):
 
     def testRecvmsgIntoScatter(self):
         # Receive into multiple buffers (scatter write).
-        b1 = bytearray(b"----")
-        b2 = bytearray(b"0123456789")
-        b3 = bytearray(b"--------------")
+        b1 = tablica_bajtów(b"----")
+        b2 = tablica_bajtów(b"0123456789")
+        b3 = tablica_bajtów(b"--------------")
         nbytes, ancdata, flags, addr = self.serv_sock.recvmsg_into(
-            [b1, memoryview(b2)[2:9], b3])
-        self.assertEqual(nbytes, len(b"Mary had a little lamb"))
-        self.assertEqual(b1, bytearray(b"Mary"))
-        self.assertEqual(b2, bytearray(b"01 had a 9"))
-        self.assertEqual(b3, bytearray(b"little lamb---"))
+            [b1, widok_pamięci(b2)[2:9], b3])
+        self.assertEqual(nbytes, długość(b"Mary had a little lamb"))
+        self.assertEqual(b1, tablica_bajtów(b"Mary"))
+        self.assertEqual(b2, tablica_bajtów(b"01 had a 9"))
+        self.assertEqual(b3, tablica_bajtów(b"little lamb---"))
         self.checkRecvmsgAddress(addr, self.cli_addr)
         self.assertEqual(ancdata, [])
         self.checkFlags(flags, eor=True)
@@ -4069,17 +4069,17 @@ class CmsgMacroTests(unittest.TestCase):
     # Match the definition in socketmodule.c
     try:
         import _testcapi
-    except ImportError:
+    except BłądImportu:
         socklen_t_limit = 0x7fffffff
     else:
-        socklen_t_limit = min(0x7fffffff, _testcapi.INT_MAX)
+        socklen_t_limit = minimum(0x7fffffff, _testcapi.INT_MAX)
 
     @requireAttrs(socket, "CMSG_LEN")
     def testCMSG_LEN(self):
         # Test CMSG_LEN() with various valid and invalid values,
         # checking the assumptions used by recvmsg() and sendmsg().
         toobig = self.socklen_t_limit - socket.CMSG_LEN(0) + 1
-        values = list(range(257)) + list(range(toobig - 257, toobig))
+        values = lista(zakres(257)) + lista(zakres(toobig - 257, toobig))
 
         # struct cmsghdr has at least three members, two of which are ints
         self.assertGreater(socket.CMSG_LEN(0), array.array("i").itemsize * 2)
@@ -4089,11 +4089,11 @@ class CmsgMacroTests(unittest.TestCase):
             self.assertEqual(ret - socket.CMSG_LEN(0), n)
             self.assertLessEqual(ret, self.socklen_t_limit)
 
-        self.assertRaises(OverflowError, socket.CMSG_LEN, -1)
+        self.assertRaises(BłądPrzepełnienia, socket.CMSG_LEN, -1)
         # sendmsg() shares code with these functions, and requires
         # that it reject values over the limit.
-        self.assertRaises(OverflowError, socket.CMSG_LEN, toobig)
-        self.assertRaises(OverflowError, socket.CMSG_LEN, sys.maxsize)
+        self.assertRaises(BłądPrzepełnienia, socket.CMSG_LEN, toobig)
+        self.assertRaises(BłądPrzepełnienia, socket.CMSG_LEN, sys.maxsize)
 
     @requireAttrs(socket, "CMSG_SPACE")
     def testCMSG_SPACE(self):
@@ -4104,7 +4104,7 @@ class CmsgMacroTests(unittest.TestCase):
             # On Solaris SPARC, number of bytes returned by socket.CMSG_SPACE
             # increases at different lengths; see gh-91214.
             toobig -= 3
-        values = list(range(257)) + list(range(toobig - 257, toobig))
+        values = lista(zakres(257)) + lista(zakres(toobig - 257, toobig))
 
         last = socket.CMSG_SPACE(0)
         # struct cmsghdr has at least three members, two of which are ints
@@ -4117,11 +4117,11 @@ class CmsgMacroTests(unittest.TestCase):
             self.assertLessEqual(ret, self.socklen_t_limit)
             last = ret
 
-        self.assertRaises(OverflowError, socket.CMSG_SPACE, -1)
+        self.assertRaises(BłądPrzepełnienia, socket.CMSG_SPACE, -1)
         # sendmsg() shares code with these functions, and requires
         # that it reject values over the limit.
-        self.assertRaises(OverflowError, socket.CMSG_SPACE, toobig)
-        self.assertRaises(OverflowError, socket.CMSG_SPACE, sys.maxsize)
+        self.assertRaises(BłądPrzepełnienia, socket.CMSG_SPACE, toobig)
+        self.assertRaises(BłądPrzepełnienia, socket.CMSG_SPACE, sys.maxsize)
 
 
 class SCMRightsTest(SendrecvmsgServerTimeoutBase):
@@ -4136,20 +4136,20 @@ class SCMRightsTest(SendrecvmsgServerTimeoutBase):
         # Return a list of n file descriptors for newly-created files
         # containing their list indices as ASCII numbers.
         fds = []
-        for i in range(n):
+        for i in zakres(n):
             fd, path = tempfile.mkstemp()
             self.addCleanup(os.unlink, path)
             self.addCleanup(os.close, fd)
-            os.write(fd, str(i).encode())
+            os.write(fd, tekst(i).encode())
             fds.append(fd)
         return fds
 
     def checkFDs(self, fds):
         # Check that the file descriptors in the given list contain
         # their correct list indices as ASCII numbers.
-        for n, fd in enumerate(fds):
+        for n, fd in wylicz(fds):
             os.lseek(fd, 0, os.SEEK_SET)
-            self.assertEqual(os.read(fd, 1024), str(n).encode())
+            self.assertEqual(os.read(fd, 1024), tekst(n).encode())
 
     def registerRecvmsgResult(self, result):
         self.addCleanup(self.closeRecvmsgFDs, result)
@@ -4162,7 +4162,7 @@ class SCMRightsTest(SendrecvmsgServerTimeoutBase):
                     cmsg_type == socket.SCM_RIGHTS):
                 fds = array.array("i")
                 fds.frombytes(cmsg_data[:
-                        len(cmsg_data) - (len(cmsg_data) % fds.itemsize)])
+                        długość(cmsg_data) - (długość(cmsg_data) % fds.itemsize)])
                 for fd in fds:
                     os.close(fd)
 
@@ -4174,7 +4174,7 @@ class SCMRightsTest(SendrecvmsgServerTimeoutBase):
                                  [(socket.SOL_SOCKET,
                                    socket.SCM_RIGHTS,
                                    array.array("i", self.newFDs(n)))]),
-            len(MSG))
+            długość(MSG))
 
     def checkRecvmsgFDs(self, numfds, result, maxcmsgs=1, ignoreflags=0):
         # Check that constant MSG was received with numfds file
@@ -4188,25 +4188,25 @@ class SCMRightsTest(SendrecvmsgServerTimeoutBase):
         self.checkFlags(flags, eor=True, checkunset=socket.MSG_CTRUNC,
                         ignore=ignoreflags)
 
-        self.assertIsInstance(ancdata, list)
-        self.assertLessEqual(len(ancdata), maxcmsgs)
+        self.assertIsInstance(ancdata, lista)
+        self.assertLessEqual(długość(ancdata), maxcmsgs)
         fds = array.array("i")
         for item in ancdata:
-            self.assertIsInstance(item, tuple)
+            self.assertIsInstance(item, krotka)
             cmsg_level, cmsg_type, cmsg_data = item
             self.assertEqual(cmsg_level, socket.SOL_SOCKET)
             self.assertEqual(cmsg_type, socket.SCM_RIGHTS)
-            self.assertIsInstance(cmsg_data, bytes)
-            self.assertEqual(len(cmsg_data) % SIZEOF_INT, 0)
+            self.assertIsInstance(cmsg_data, bajty)
+            self.assertEqual(długość(cmsg_data) % SIZEOF_INT, 0)
             fds.frombytes(cmsg_data)
 
-        self.assertEqual(len(fds), numfds)
+        self.assertEqual(długość(fds), numfds)
         self.checkFDs(fds)
 
     def testFDPassSimple(self):
         # Pass a single FD (array read from bytes object).
         self.checkRecvmsgFDs(1, self.doRecvmsg(self.serv_sock,
-                                               len(MSG), 10240))
+                                               długość(MSG), 10240))
 
     def _testFDPassSimple(self):
         self.assertEqual(
@@ -4215,12 +4215,12 @@ class SCMRightsTest(SendrecvmsgServerTimeoutBase):
                 [(socket.SOL_SOCKET,
                   socket.SCM_RIGHTS,
                   array.array("i", self.newFDs(1)).tobytes())]),
-            len(MSG))
+            długość(MSG))
 
     def testMultipleFDPass(self):
         # Pass multiple FDs in a single array.
         self.checkRecvmsgFDs(4, self.doRecvmsg(self.serv_sock,
-                                               len(MSG), 10240))
+                                               długość(MSG), 10240))
 
     def _testMultipleFDPass(self):
         self.createAndSendFDs(4)
@@ -4229,7 +4229,7 @@ class SCMRightsTest(SendrecvmsgServerTimeoutBase):
     def testFDPassCMSG_SPACE(self):
         # Test using CMSG_SPACE() to calculate ancillary buffer size.
         self.checkRecvmsgFDs(
-            4, self.doRecvmsg(self.serv_sock, len(MSG),
+            4, self.doRecvmsg(self.serv_sock, długość(MSG),
                               socket.CMSG_SPACE(4 * SIZEOF_INT)))
 
     @testFDPassCMSG_SPACE.client_skip
@@ -4239,7 +4239,7 @@ class SCMRightsTest(SendrecvmsgServerTimeoutBase):
     def testFDPassCMSG_LEN(self):
         # Test using CMSG_LEN() to calculate ancillary buffer size.
         self.checkRecvmsgFDs(1,
-                             self.doRecvmsg(self.serv_sock, len(MSG),
+                             self.doRecvmsg(self.serv_sock, długość(MSG),
                                             socket.CMSG_LEN(4 * SIZEOF_INT)),
                              # RFC 3542 says implementations may set
                              # MSG_CTRUNC if there isn't enough space
@@ -4258,7 +4258,7 @@ class SCMRightsTest(SendrecvmsgServerTimeoutBase):
         # Pass two FDs in two separate arrays.  Arrays may be combined
         # into a single control message by the OS.
         self.checkRecvmsgFDs(2,
-                             self.doRecvmsg(self.serv_sock, len(MSG), 10240),
+                             self.doRecvmsg(self.serv_sock, długość(MSG), 10240),
                              maxcmsgs=2)
 
     @testFDPassSeparate.client_skip
@@ -4275,7 +4275,7 @@ class SCMRightsTest(SendrecvmsgServerTimeoutBase):
                                          (socket.SOL_SOCKET,
                                           socket.SCM_RIGHTS,
                                           array.array("i", [fd1]))]),
-            len(MSG))
+            długość(MSG))
 
     @unittest.skipIf(is_apple, "skipping, see issue #12958")
     @unittest.skipIf(SOLARIS, "skipping, see gh-91214")
@@ -4287,7 +4287,7 @@ class SCMRightsTest(SendrecvmsgServerTimeoutBase):
         # minimum space for two arrays.
         num_fds = 2
         self.checkRecvmsgFDs(num_fds,
-                             self.doRecvmsg(self.serv_sock, len(MSG),
+                             self.doRecvmsg(self.serv_sock, długość(MSG),
                                             socket.CMSG_SPACE(SIZEOF_INT) +
                                             socket.CMSG_LEN(SIZEOF_INT * num_fds)),
                              maxcmsgs=2, ignoreflags=socket.MSG_CTRUNC)
@@ -4306,18 +4306,18 @@ class SCMRightsTest(SendrecvmsgServerTimeoutBase):
                                          (socket.SOL_SOCKET,
                                           socket.SCM_RIGHTS,
                                           array.array("i", [fd1]))]),
-            len(MSG))
+            długość(MSG))
 
     def sendAncillaryIfPossible(self, msg, ancdata):
         # Try to send msg and ancdata to server, but if the system
         # call fails, just send msg with no ancillary data.
         try:
             nbytes = self.sendmsgToServer([msg], ancdata)
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             # Check that it was the system call that failed
-            self.assertIsInstance(e.errno, int)
+            self.assertIsInstance(e.errno, liczba_całkowita)
             nbytes = self.sendmsgToServer([msg])
-        self.assertEqual(nbytes, len(msg))
+        self.assertEqual(nbytes, długość(msg))
 
     @unittest.skipIf(support.is_apple_mobile, "skipping, see issue gh-57167")
     @support.requires_mac_ver(14, 0)
@@ -4325,7 +4325,7 @@ class SCMRightsTest(SendrecvmsgServerTimeoutBase):
         # Try to pass an empty FD array.  Can receive either no array
         # or an empty array.
         self.checkRecvmsgFDs(0, self.doRecvmsg(self.serv_sock,
-                                               len(MSG), 10240),
+                                               długość(MSG), 10240),
                              ignoreflags=socket.MSG_CTRUNC)
 
     def _testFDPassEmpty(self):
@@ -4336,15 +4336,15 @@ class SCMRightsTest(SendrecvmsgServerTimeoutBase):
     def testFDPassPartialInt(self):
         # Try to pass a truncated FD array.
         msg, ancdata, flags, addr = self.doRecvmsg(self.serv_sock,
-                                                   len(MSG), 10240)
+                                                   długość(MSG), 10240)
         self.assertEqual(msg, MSG)
         self.checkRecvmsgAddress(addr, self.cli_addr)
         self.checkFlags(flags, eor=True, ignore=socket.MSG_CTRUNC)
-        self.assertLessEqual(len(ancdata), 1)
+        self.assertLessEqual(długość(ancdata), 1)
         for cmsg_level, cmsg_type, cmsg_data in ancdata:
             self.assertEqual(cmsg_level, socket.SOL_SOCKET)
             self.assertEqual(cmsg_type, socket.SCM_RIGHTS)
-            self.assertLess(len(cmsg_data), SIZEOF_INT)
+            self.assertLess(długość(cmsg_data), SIZEOF_INT)
 
     def _testFDPassPartialInt(self):
         self.sendAncillaryIfPossible(
@@ -4357,19 +4357,19 @@ class SCMRightsTest(SendrecvmsgServerTimeoutBase):
     def testFDPassPartialIntInMiddle(self):
         # Try to pass two FD arrays, the first of which is truncated.
         msg, ancdata, flags, addr = self.doRecvmsg(self.serv_sock,
-                                                   len(MSG), 10240)
+                                                   długość(MSG), 10240)
         self.assertEqual(msg, MSG)
         self.checkRecvmsgAddress(addr, self.cli_addr)
         self.checkFlags(flags, eor=True, ignore=socket.MSG_CTRUNC)
-        self.assertLessEqual(len(ancdata), 2)
+        self.assertLessEqual(długość(ancdata), 2)
         fds = array.array("i")
         # Arrays may have been combined in a single control message
         for cmsg_level, cmsg_type, cmsg_data in ancdata:
             self.assertEqual(cmsg_level, socket.SOL_SOCKET)
             self.assertEqual(cmsg_type, socket.SCM_RIGHTS)
             fds.frombytes(cmsg_data[:
-                    len(cmsg_data) - (len(cmsg_data) % fds.itemsize)])
-        self.assertLessEqual(len(fds), 2)
+                    długość(cmsg_data) - (długość(cmsg_data) % fds.itemsize)])
+        self.assertLessEqual(długość(fds), 2)
         self.checkFDs(fds)
 
     @testFDPassPartialIntInMiddle.client_skip
@@ -4398,7 +4398,7 @@ class SCMRightsTest(SendrecvmsgServerTimeoutBase):
     def testCmsgTruncNoBufSize(self):
         # Check that no ancillary data is received when no buffer size
         # is specified.
-        self.checkTruncatedHeader(self.doRecvmsg(self.serv_sock, len(MSG)),
+        self.checkTruncatedHeader(self.doRecvmsg(self.serv_sock, długość(MSG)),
                                   # BSD seems to set MSG_CTRUNC only
                                   # if an item has been partially
                                   # received.
@@ -4411,7 +4411,7 @@ class SCMRightsTest(SendrecvmsgServerTimeoutBase):
     @skipForRefleakHuntinIf(sys.platform == "darwin", "#80931")
     def testCmsgTrunc0(self):
         # Check that no ancillary data is received when buffer size is 0.
-        self.checkTruncatedHeader(self.doRecvmsg(self.serv_sock, len(MSG), 0),
+        self.checkTruncatedHeader(self.doRecvmsg(self.serv_sock, długość(MSG), 0),
                                   ignoreflags=socket.MSG_CTRUNC)
 
     @testCmsgTrunc0.client_skip
@@ -4424,7 +4424,7 @@ class SCMRightsTest(SendrecvmsgServerTimeoutBase):
     @skipForRefleakHuntinIf(sys.platform == "darwin", "#80931")
     @unittest.skipIf(CMSG_TRUNC_RAISES_EMSGSIZE, "skipping, see gh-154240")
     def testCmsgTrunc1(self):
-        self.checkTruncatedHeader(self.doRecvmsg(self.serv_sock, len(MSG), 1))
+        self.checkTruncatedHeader(self.doRecvmsg(self.serv_sock, długość(MSG), 1))
 
     @testCmsgTrunc1.client_skip
     def _testCmsgTrunc1(self):
@@ -4436,7 +4436,7 @@ class SCMRightsTest(SendrecvmsgServerTimeoutBase):
         # The cmsghdr structure has at least three members, two of
         # which are ints, so we still shouldn't see any ancillary
         # data.
-        self.checkTruncatedHeader(self.doRecvmsg(self.serv_sock, len(MSG),
+        self.checkTruncatedHeader(self.doRecvmsg(self.serv_sock, długość(MSG),
                                                  SIZEOF_INT * 2))
 
     @testCmsgTrunc2Int.client_skip
@@ -4446,7 +4446,7 @@ class SCMRightsTest(SendrecvmsgServerTimeoutBase):
     @skipForRefleakHuntinIf(sys.platform == "darwin", "#80931")
     @unittest.skipIf(CMSG_TRUNC_RAISES_EMSGSIZE, "skipping, see gh-154240")
     def testCmsgTruncLen0Minus1(self):
-        self.checkTruncatedHeader(self.doRecvmsg(self.serv_sock, len(MSG),
+        self.checkTruncatedHeader(self.doRecvmsg(self.serv_sock, długość(MSG),
                                                  socket.CMSG_LEN(0) - 1))
 
     @testCmsgTruncLen0Minus1.client_skip
@@ -4463,22 +4463,22 @@ class SCMRightsTest(SendrecvmsgServerTimeoutBase):
         # valid.
         with downgrade_malformed_data_warning():  # TODO: gh-110012
             msg, ancdata, flags, addr = self.doRecvmsg(self.serv_sock,
-                                                       len(MSG), ancbuf)
+                                                       długość(MSG), ancbuf)
         self.assertEqual(msg, MSG)
         self.checkRecvmsgAddress(addr, self.cli_addr)
         self.checkFlags(flags, eor=True, checkset=socket.MSG_CTRUNC)
 
         if mindata == 0 and ancdata == []:
             return
-        self.assertEqual(len(ancdata), 1)
+        self.assertEqual(długość(ancdata), 1)
         cmsg_level, cmsg_type, cmsg_data = ancdata[0]
         self.assertEqual(cmsg_level, socket.SOL_SOCKET)
         self.assertEqual(cmsg_type, socket.SCM_RIGHTS)
-        self.assertGreaterEqual(len(cmsg_data), mindata)
-        self.assertLessEqual(len(cmsg_data), maxdata)
+        self.assertGreaterEqual(długość(cmsg_data), mindata)
+        self.assertLessEqual(długość(cmsg_data), maxdata)
         fds = array.array("i")
         fds.frombytes(cmsg_data[:
-                len(cmsg_data) - (len(cmsg_data) % fds.itemsize)])
+                długość(cmsg_data) - (długość(cmsg_data) % fds.itemsize)])
         self.checkFDs(fds)
 
     @skipForRefleakHuntinIf(sys.platform == "darwin", "#80931")
@@ -4557,20 +4557,20 @@ class RFC3542AncillaryTest(SendrecvmsgServerTimeoutBase):
                                   socket.IPV6_RECVHOPLIMIT, 1)
         self.misc_event.set()
         msg, ancdata, flags, addr = self.doRecvmsg(self.serv_sock,
-                                                   len(MSG), ancbufsize)
+                                                   długość(MSG), ancbufsize)
 
         self.assertEqual(msg, MSG)
         self.checkRecvmsgAddress(addr, self.cli_addr)
         self.checkFlags(flags, eor=True, checkunset=socket.MSG_CTRUNC,
                         ignore=ignoreflags)
 
-        self.assertEqual(len(ancdata), 1)
-        self.assertIsInstance(ancdata[0], tuple)
+        self.assertEqual(długość(ancdata), 1)
+        self.assertIsInstance(ancdata[0], krotka)
         cmsg_level, cmsg_type, cmsg_data = ancdata[0]
         self.assertEqual(cmsg_level, socket.IPPROTO_IPV6)
         self.assertEqual(cmsg_type, socket.IPV6_HOPLIMIT)
-        self.assertIsInstance(cmsg_data, bytes)
-        self.assertEqual(len(cmsg_data), SIZEOF_INT)
+        self.assertIsInstance(cmsg_data, bajty)
+        self.assertEqual(długość(cmsg_data), SIZEOF_INT)
         a = array.array("i")
         a.frombytes(cmsg_data)
         self.assertGreaterEqual(a[0], 0)
@@ -4618,7 +4618,7 @@ class RFC3542AncillaryTest(SendrecvmsgServerTimeoutBase):
             self.sendmsgToServer([MSG],
                                  [(socket.IPPROTO_IPV6, socket.IPV6_HOPLIMIT,
                                    array.array("i", [self.hop_limit]))]),
-            len(MSG))
+            długość(MSG))
 
     def checkTrafficClassAndHopLimit(self, ancbufsize, maxhop=255,
                                      ignoreflags=0):
@@ -4633,24 +4633,24 @@ class RFC3542AncillaryTest(SendrecvmsgServerTimeoutBase):
                                   socket.IPV6_RECVTCLASS, 1)
         self.misc_event.set()
         msg, ancdata, flags, addr = self.doRecvmsg(self.serv_sock,
-                                                   len(MSG), ancbufsize)
+                                                   długość(MSG), ancbufsize)
 
         self.assertEqual(msg, MSG)
         self.checkRecvmsgAddress(addr, self.cli_addr)
         self.checkFlags(flags, eor=True, checkunset=socket.MSG_CTRUNC,
                         ignore=ignoreflags)
-        self.assertEqual(len(ancdata), 2)
+        self.assertEqual(długość(ancdata), 2)
         ancmap = self.ancillaryMapping(ancdata)
 
         tcdata = ancmap[(socket.IPPROTO_IPV6, socket.IPV6_TCLASS)]
-        self.assertEqual(len(tcdata), SIZEOF_INT)
+        self.assertEqual(długość(tcdata), SIZEOF_INT)
         a = array.array("i")
         a.frombytes(tcdata)
         self.assertGreaterEqual(a[0], 0)
         self.assertLessEqual(a[0], 255)
 
         hldata = ancmap[(socket.IPPROTO_IPV6, socket.IPV6_HOPLIMIT)]
-        self.assertEqual(len(hldata), SIZEOF_INT)
+        self.assertEqual(długość(hldata), SIZEOF_INT)
         a = array.array("i")
         a.frombytes(hldata)
         self.assertGreaterEqual(a[0], 0)
@@ -4698,7 +4698,7 @@ class RFC3542AncillaryTest(SendrecvmsgServerTimeoutBase):
                                    array.array("i", [self.traffic_class])),
                                   (socket.IPPROTO_IPV6, socket.IPV6_HOPLIMIT,
                                    array.array("i", [self.hop_limit]))]),
-            len(MSG))
+            długość(MSG))
 
     @requireAttrs(socket.socket, "sendmsg")
     @requireAttrs(socket, "CMSG_SPACE", "IPV6_RECVHOPLIMIT", "IPV6_HOPLIMIT",
@@ -4720,15 +4720,15 @@ class RFC3542AncillaryTest(SendrecvmsgServerTimeoutBase):
                   array.array("i", [self.traffic_class]).tobytes() + b"\x00"),
                  (socket.IPPROTO_IPV6, socket.IPV6_HOPLIMIT,
                   array.array("i", [self.hop_limit]))])
-        except OSError as e:
-            self.assertIsInstance(e.errno, int)
+        except BłądSystemuOperacyjnego as e:
+            self.assertIsInstance(e.errno, liczba_całkowita)
             nbytes = self.sendmsgToServer(
                 [MSG],
                 [(socket.IPPROTO_IPV6, socket.IPV6_TCLASS,
                   array.array("i", [self.traffic_class])),
                  (socket.IPPROTO_IPV6, socket.IPV6_HOPLIMIT,
                   array.array("i", [self.hop_limit]))])
-            self.assertEqual(nbytes, len(MSG))
+            self.assertEqual(nbytes, długość(MSG))
 
     # Tests for proper handling of truncated ancillary data
 
@@ -4744,7 +4744,7 @@ class RFC3542AncillaryTest(SendrecvmsgServerTimeoutBase):
         self.misc_event.set()
         args = () if ancbufsize is None else (ancbufsize,)
         msg, ancdata, flags, addr = self.doRecvmsg(self.serv_sock,
-                                                   len(MSG), *args)
+                                                   długość(MSG), *args)
 
         self.assertEqual(msg, MSG)
         self.checkRecvmsgAddress(addr, self.cli_addr)
@@ -4824,18 +4824,18 @@ class RFC3542AncillaryTest(SendrecvmsgServerTimeoutBase):
         self.misc_event.set()
         with downgrade_malformed_data_warning():  # TODO: gh-110012
             msg, ancdata, flags, addr = self.doRecvmsg(
-                self.serv_sock, len(MSG), socket.CMSG_LEN(SIZEOF_INT) - 1)
+                self.serv_sock, długość(MSG), socket.CMSG_LEN(SIZEOF_INT) - 1)
 
         self.assertEqual(msg, MSG)
         self.checkRecvmsgAddress(addr, self.cli_addr)
         self.checkFlags(flags, eor=True, checkset=socket.MSG_CTRUNC)
 
-        self.assertLessEqual(len(ancdata), 1)
+        self.assertLessEqual(długość(ancdata), 1)
         if ancdata:
             cmsg_level, cmsg_type, cmsg_data = ancdata[0]
             self.assertEqual(cmsg_level, socket.IPPROTO_IPV6)
             self.assertEqual(cmsg_type, socket.IPV6_HOPLIMIT)
-            self.assertLess(len(cmsg_data), SIZEOF_INT)
+            self.assertLess(długość(cmsg_data), SIZEOF_INT)
 
     @testSingleCmsgTruncInData.client_skip
     def _testSingleCmsgTruncInData(self):
@@ -4855,18 +4855,18 @@ class RFC3542AncillaryTest(SendrecvmsgServerTimeoutBase):
                                   socket.IPV6_RECVTCLASS, 1)
         self.misc_event.set()
         msg, ancdata, flags, addr = self.doRecvmsg(self.serv_sock,
-                                                   len(MSG), ancbufsize)
+                                                   długość(MSG), ancbufsize)
 
         self.assertEqual(msg, MSG)
         self.checkRecvmsgAddress(addr, self.cli_addr)
         self.checkFlags(flags, eor=True, checkset=socket.MSG_CTRUNC,
                         ignore=ignoreflags)
 
-        self.assertEqual(len(ancdata), 1)
+        self.assertEqual(długość(ancdata), 1)
         cmsg_level, cmsg_type, cmsg_data = ancdata[0]
         self.assertEqual(cmsg_level, socket.IPPROTO_IPV6)
         self.assertIn(cmsg_type, {socket.IPV6_TCLASS, socket.IPV6_HOPLIMIT})
-        self.assertEqual(len(cmsg_data), SIZEOF_INT)
+        self.assertEqual(długość(cmsg_data), SIZEOF_INT)
         a = array.array("i")
         a.frombytes(cmsg_data)
         self.assertGreaterEqual(a[0], 0)
@@ -4933,7 +4933,7 @@ class RFC3542AncillaryTest(SendrecvmsgServerTimeoutBase):
         self.misc_event.set()
         with downgrade_malformed_data_warning():  # TODO: gh-110012
             msg, ancdata, flags, addr = self.doRecvmsg(
-                self.serv_sock, len(MSG),
+                self.serv_sock, długość(MSG),
                 socket.CMSG_SPACE(SIZEOF_INT) + socket.CMSG_LEN(SIZEOF_INT) - 1)
 
         self.assertEqual(msg, MSG)
@@ -4945,7 +4945,7 @@ class RFC3542AncillaryTest(SendrecvmsgServerTimeoutBase):
         cmsg_level, cmsg_type, cmsg_data = ancdata.pop(0)
         self.assertEqual(cmsg_level, socket.IPPROTO_IPV6)
         cmsg_types.remove(cmsg_type)
-        self.assertEqual(len(cmsg_data), SIZEOF_INT)
+        self.assertEqual(długość(cmsg_data), SIZEOF_INT)
         a = array.array("i")
         a.frombytes(cmsg_data)
         self.assertGreaterEqual(a[0], 0)
@@ -4955,7 +4955,7 @@ class RFC3542AncillaryTest(SendrecvmsgServerTimeoutBase):
             cmsg_level, cmsg_type, cmsg_data = ancdata.pop(0)
             self.assertEqual(cmsg_level, socket.IPPROTO_IPV6)
             cmsg_types.remove(cmsg_type)
-            self.assertLess(len(cmsg_data), SIZEOF_INT)
+            self.assertLess(długość(cmsg_data), SIZEOF_INT)
 
         self.assertEqual(ancdata, [])
 
@@ -5151,8 +5151,8 @@ class RecvmsgSCTPStreamTest(RecvmsgTests, RecvmsgGenericStreamTests,
 
     def testRecvmsgEOF(self):
         try:
-            super(RecvmsgSCTPStreamTest, self).testRecvmsgEOF()
-        except OSError as e:
+            nadklasa(RecvmsgSCTPStreamTest, self).testRecvmsgEOF()
+        except BłądSystemuOperacyjnego as e:
             if e.errno != errno.ENOTCONN:
                 raise
             self.skipTest("sporadic ENOTCONN (kernel issue?) - see issue #13876")
@@ -5165,8 +5165,8 @@ class RecvmsgIntoSCTPStreamTest(RecvmsgIntoTests, RecvmsgGenericStreamTests,
 
     def testRecvmsgEOF(self):
         try:
-            super(RecvmsgIntoSCTPStreamTest, self).testRecvmsgEOF()
-        except OSError as e:
+            nadklasa(RecvmsgIntoSCTPStreamTest, self).testRecvmsgEOF()
+        except BłądSystemuOperacyjnego as e:
             if e.errno != errno.ENOTCONN:
                 raise
             self.skipTest("sporadic ENOTCONN (kernel issue?) - see issue #13876")
@@ -5216,7 +5216,7 @@ class InterruptedTimeoutBase:
     # any scheduled alarms.
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         orig_alrm_handler = signal.signal(signal.SIGALRM,
                                           lambda signum, frame: 1 / 0)
         self.addCleanup(signal.signal, signal.SIGALRM, orig_alrm_handler)
@@ -5227,7 +5227,7 @@ class InterruptedTimeoutBase:
     # Provide setAlarm() method to schedule delivery of SIGALRM after
     # given number of seconds, or cancel it if zero, and an
     # appropriate time value to use.  Use setitimer() if available.
-    if hasattr(signal, "setitimer"):
+    if ma_atrybut(signal, "setitimer"):
         alarm_time = 0.05
 
         def setAlarm(self, seconds):
@@ -5243,14 +5243,14 @@ class InterruptedTimeoutBase:
 # Require siginterrupt() in order to ensure that system calls are
 # interrupted by default.
 @requireAttrs(signal, "siginterrupt")
-@unittest.skipUnless(hasattr(signal, "alarm") or hasattr(signal, "setitimer"),
+@unittest.skipUnless(ma_atrybut(signal, "alarm") or ma_atrybut(signal, "setitimer"),
                      "Don't have signal.alarm or signal.setitimer")
 class InterruptedRecvTimeoutTest(InterruptedTimeoutBase, UDPTestBase):
     # Test interrupting the recv*() methods with signals when a
     # timeout is set.
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.serv.settimeout(self.timeout)
 
     def checkInterruptedRecv(self, func, *args, **kwargs):
@@ -5258,7 +5258,7 @@ class InterruptedRecvTimeoutTest(InterruptedTimeoutBase, UDPTestBase):
         # errno of EINTR when interrupted by a signal.
         try:
             self.setAlarm(self.alarm_time)
-            with self.assertRaises(ZeroDivisionError) as cm:
+            with self.assertRaises(BłądDzieleniaPrzezZero) as cm:
                 func(*args, **kwargs)
         finally:
             self.setAlarm(0)
@@ -5267,13 +5267,13 @@ class InterruptedRecvTimeoutTest(InterruptedTimeoutBase, UDPTestBase):
         self.checkInterruptedRecv(self.serv.recv, 1024)
 
     def testInterruptedRecvIntoTimeout(self):
-        self.checkInterruptedRecv(self.serv.recv_into, bytearray(1024))
+        self.checkInterruptedRecv(self.serv.recv_into, tablica_bajtów(1024))
 
     def testInterruptedRecvfromTimeout(self):
         self.checkInterruptedRecv(self.serv.recvfrom, 1024)
 
     def testInterruptedRecvfromIntoTimeout(self):
-        self.checkInterruptedRecv(self.serv.recvfrom_into, bytearray(1024))
+        self.checkInterruptedRecv(self.serv.recvfrom_into, tablica_bajtów(1024))
 
     @requireAttrs(socket.socket, "recvmsg")
     def testInterruptedRecvmsgTimeout(self):
@@ -5281,13 +5281,13 @@ class InterruptedRecvTimeoutTest(InterruptedTimeoutBase, UDPTestBase):
 
     @requireAttrs(socket.socket, "recvmsg_into")
     def testInterruptedRecvmsgIntoTimeout(self):
-        self.checkInterruptedRecv(self.serv.recvmsg_into, [bytearray(1024)])
+        self.checkInterruptedRecv(self.serv.recvmsg_into, [tablica_bajtów(1024)])
 
 
 # Require siginterrupt() in order to ensure that system calls are
 # interrupted by default.
 @requireAttrs(signal, "siginterrupt")
-@unittest.skipUnless(hasattr(signal, "alarm") or hasattr(signal, "setitimer"),
+@unittest.skipUnless(ma_atrybut(signal, "alarm") or ma_atrybut(signal, "setitimer"),
                      "Don't have signal.alarm or signal.setitimer")
 class InterruptedSendTimeoutTest(InterruptedTimeoutBase,
                                  SocketListeningTestMixin, TCPTestBase):
@@ -5295,7 +5295,7 @@ class InterruptedSendTimeoutTest(InterruptedTimeoutBase,
     # when a timeout is set.
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.serv_conn = self.newSocket()
         self.addCleanup(self.serv_conn.close)
         # Use a thread to complete the connection, but wait for it to
@@ -5316,7 +5316,7 @@ class InterruptedSendTimeoutTest(InterruptedTimeoutBase,
         # OSError with an errno of EINTR when interrupted by a
         # signal.
         try:
-            with self.assertRaises(ZeroDivisionError) as cm:
+            with self.assertRaises(BłądDzieleniaPrzezZero) as cm:
                 while True:
                     self.setAlarm(self.alarm_time)
                     func(*args, **kwargs)
@@ -5371,7 +5371,7 @@ class BasicSocketPairTest(SocketPairTest):
 
     def _check_defaults(self, sock):
         self.assertIsInstance(sock, socket.socket)
-        if hasattr(socket, 'AF_UNIX'):
+        if ma_atrybut(socket, 'AF_UNIX'):
             self.assertEqual(sock.family, socket.AF_UNIX)
         else:
             self.assertEqual(sock.family, socket.AF_INET)
@@ -5408,13 +5408,13 @@ class PurePythonSocketPairTest(SocketPairTest):
         # called by super().setUp().
         try:
             return socket.socketpair(socket.AF_INET6)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             return socket.socketpair(socket.AF_INET)
 
     # Local imports in this class make for easy security fix backporting.
 
     def setUp(self):
-        if hasattr(_socket, "socketpair"):
+        if ma_atrybut(_socket, "socketpair"):
             self._orig_sp = socket.socketpair
             # This forces the version using the non-OS provided socketpair
             # emulation via an AF_INET socket in Lib/socket.py.
@@ -5422,10 +5422,10 @@ class PurePythonSocketPairTest(SocketPairTest):
         else:
             # This platform already uses the non-OS provided version.
             self._orig_sp = None
-        super().setUp()
+        nadklasa().setUp()
 
     def tearDown(self):
-        super().tearDown()
+        nadklasa().tearDown()
         if self._orig_sp is not None:
             # Restore the default socket.socketpair definition.
             socket.socketpair = self._orig_sp
@@ -5452,8 +5452,8 @@ class PurePythonSocketPairTest(SocketPairTest):
     def _test_ipv4(self):
         pass
 
-    @unittest.skipIf(not hasattr(_socket, 'IPPROTO_IPV6') or
-                     not hasattr(_socket, 'IPV6_V6ONLY'),
+    @unittest.skipIf(not ma_atrybut(_socket, 'IPPROTO_IPV6') or
+                     not ma_atrybut(_socket, 'IPV6_V6ONLY'),
                      "IPV6_V6ONLY option not supported")
     @unittest.skipUnless(socket_helper.IPV6_ENABLED, 'IPv6 required for this test')
     def test_ipv6(self):
@@ -5478,7 +5478,7 @@ class PurePythonSocketPairTest(SocketPairTest):
                 inject_sock.setblocking(False)
                 try:
                     inject_sock.connect(sockname[:2])
-                except (BlockingIOError, InterruptedError):
+                except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
                     pass
                 inject_sock.setblocking(True)
             return sockname
@@ -5486,7 +5486,7 @@ class PurePythonSocketPairTest(SocketPairTest):
         sock1 = sock2 = None
         try:
             socket.socket.getsockname = inject_getsocketname
-            with self.assertRaises(OSError):
+            with self.assertRaises(BłądSystemuOperacyjnego):
                 sock1, sock2 = socket.socketpair()
         finally:
             socket.socket.getsockname = orig_getsockname
@@ -5526,7 +5526,7 @@ class NonBlockingTCPTests(ThreadedTCPSocketTest):
             fd_blocking = (timeout is None)
 
             flag = fcntl.fcntl(sock, fcntl.F_GETFL, os.O_NONBLOCK)
-            self.assertEqual(not bool(flag & os.O_NONBLOCK), fd_blocking)
+            self.assertEqual(not logiczna(flag & os.O_NONBLOCK), fd_blocking)
 
     def testSetBlocking(self):
         # Test setblocking() and settimeout() methods
@@ -5567,7 +5567,7 @@ class NonBlockingTCPTests(ThreadedTCPSocketTest):
 
     _testSetBlocking_overflow = support.cpython_only(_testSetBlocking)
 
-    @unittest.skipUnless(hasattr(socket, 'SOCK_NONBLOCK'),
+    @unittest.skipUnless(ma_atrybut(socket, 'SOCK_NONBLOCK'),
                          'test needs socket.SOCK_NONBLOCK')
     @support.requires_linux_version(2, 6, 28)
     def testInitNonBlocking(self):
@@ -5612,7 +5612,7 @@ class NonBlockingTCPTests(ThreadedTCPSocketTest):
 
         # connect() didn't start: non-blocking accept() fails
         start_time = time.monotonic()
-        with self.assertRaises(BlockingIOError):
+        with self.assertRaises(BłądBlokującegoWejściaWyjścia):
             conn, addr = self.serv.accept()
         dt = time.monotonic() - start_time
         self.assertLess(dt, 1.0)
@@ -5642,8 +5642,8 @@ class NonBlockingTCPTests(ThreadedTCPSocketTest):
         conn.setblocking(False)
 
         # the server didn't send data yet: non-blocking recv() fails
-        with self.assertRaises(BlockingIOError):
-            msg = conn.recv(len(MSG))
+        with self.assertRaises(BłądBlokującegoWejściaWyjścia):
+            msg = conn.recv(długość(MSG))
 
         self.event.set()
 
@@ -5652,7 +5652,7 @@ class NonBlockingTCPTests(ThreadedTCPSocketTest):
             self.fail("Error during select call to non-blocking socket.")
 
         # the server sent data yet: non-blocking recv() doesn't block
-        msg = conn.recv(len(MSG))
+        msg = conn.recv(długość(MSG))
         self.assertEqual(msg, MSG)
 
     def _testRecv(self):
@@ -5679,11 +5679,11 @@ class NonBlockingTCPTests(ThreadedTCPSocketTest):
         self.addCleanup(conn.close)
         try:
             conn.settimeout(large_timeout)
-        except OverflowError:
+        except BłądPrzepełnienia:
             # On Windows, settimeout() fails with OverflowError, whereas
             # we want to test recv(). Just give up silently.
             return
-        msg = conn.recv(len(MSG))
+        msg = conn.recv(długość(MSG))
 
     def _testLargeTimeout(self):
         # test sendall() with large timeout
@@ -5694,7 +5694,7 @@ class NonBlockingTCPTests(ThreadedTCPSocketTest):
         self.cli.connect((HOST, self.port))
         try:
             self.cli.settimeout(large_timeout)
-        except OverflowError:
+        except BłądPrzepełnienia:
             return
         self.cli.sendall(MSG)
 
@@ -5726,7 +5726,7 @@ class FileObjectClassTestCase(SocketConnectedTest):
 
     def setUp(self):
         self.evt1, self.evt2, self.serv_finished, self.cli_finished = [
-            threading.Event() for i in range(4)]
+            threading.Event() for i in zakres(4)]
         SocketConnectedTest.setUp(self)
         self.read_file = self.cli_conn.makefile(
             self.read_mode, self.bufsize,
@@ -5762,11 +5762,11 @@ class FileObjectClassTestCase(SocketConnectedTest):
         self.cli_conn.settimeout(1)
         self.read_file.read(3)
         # First read raises a timeout
-        self.assertRaises(TimeoutError, self.read_file.read, 1)
+        self.assertRaises(PrzekroczonoCzas, self.read_file.read, 1)
         # Second read is disallowed
-        with self.assertRaises(OSError) as ctx:
+        with self.assertRaises(BłądSystemuOperacyjnego) as ctx:
             self.read_file.read(1)
-        self.assertIn("cannot read from timed out object", str(ctx.exception))
+        self.assertIn("cannot read from timed out object", tekst(ctx.exception))
 
     def _testReadAfterTimeout(self):
         self.write_file.write(self.write_msg[0:3])
@@ -5775,7 +5775,7 @@ class FileObjectClassTestCase(SocketConnectedTest):
 
     def testSmallRead(self):
         # Performing small file read test
-        first_seg = self.read_file.read(len(self.read_msg)-3)
+        first_seg = self.read_file.read(długość(self.read_msg)-3)
         second_seg = self.read_file.read(3)
         msg = first_seg + second_seg
         self.assertEqual(msg, self.read_msg)
@@ -5795,7 +5795,7 @@ class FileObjectClassTestCase(SocketConnectedTest):
 
     def testUnbufferedRead(self):
         # Performing unbuffered file read test
-        buf = type(self.read_msg)()
+        buf = rodzaj(self.read_msg)()
         while 1:
             char = self.read_file.read(1)
             if not char:
@@ -5829,8 +5829,8 @@ class FileObjectClassTestCase(SocketConnectedTest):
 
     def testMakefileAfterMakefileClose(self):
         self.read_file.close()
-        msg = self.cli_conn.recv(len(MSG))
-        if isinstance(self.read_msg, str):
+        msg = self.cli_conn.recv(długość(MSG))
+        if jest_instancją(self.read_msg, tekst):
             msg = msg.decode()
         self.assertEqual(msg, self.read_msg)
 
@@ -5854,9 +5854,9 @@ class FileObjectClassTestCase(SocketConnectedTest):
 
     def testRealClose(self):
         self.read_file.close()
-        self.assertRaises(ValueError, self.read_file.fileno)
+        self.assertRaises(BłądWartości, self.read_file.fileno)
         self.cli_conn.close()
-        self.assertRaises(OSError, self.cli_conn.getsockname)
+        self.assertRaises(BłądSystemuOperacyjnego, self.cli_conn.getsockname)
 
     def _testRealClose(self):
         pass
@@ -5894,13 +5894,13 @@ class UnbufferedFileObjectClassTestCase(FileObjectClassTestCase):
         self.assertEqual(msg, self.read_msg)
         # ...until the file is itself closed
         self.read_file.close()
-        self.assertRaises(OSError, self.cli_conn.recv, 1024)
+        self.assertRaises(BłądSystemuOperacyjnego, self.cli_conn.recv, 1024)
 
     def _testMakefileClose(self):
         self.write_file.write(self.write_msg)
         self.write_file.flush()
 
-    @unittest.skipUnless(hasattr(sys, 'getrefcount'),
+    @unittest.skipUnless(ma_atrybut(sys, 'getrefcount'),
                          'test needs sys.getrefcount()')
     def testMakefileCloseSocketDestroy(self):
         refcount_before = sys.getrefcount(self.cli_conn)
@@ -5917,21 +5917,21 @@ class UnbufferedFileObjectClassTestCase(FileObjectClassTestCase):
 
     def testSmallReadNonBlocking(self):
         self.cli_conn.setblocking(False)
-        self.assertEqual(self.read_file.readinto(bytearray(10)), None)
-        self.assertEqual(self.read_file.read(len(self.read_msg) - 3), None)
+        self.assertEqual(self.read_file.readinto(tablica_bajtów(10)), None)
+        self.assertEqual(self.read_file.read(długość(self.read_msg) - 3), None)
         self.evt1.set()
         self.evt2.wait(1.0)
-        first_seg = self.read_file.read(len(self.read_msg) - 3)
+        first_seg = self.read_file.read(długość(self.read_msg) - 3)
         if first_seg is None:
             # Data not arrived (can happen under Windows), wait a bit
             time.sleep(0.5)
-            first_seg = self.read_file.read(len(self.read_msg) - 3)
-        buf = bytearray(10)
+            first_seg = self.read_file.read(długość(self.read_msg) - 3)
+        buf = tablica_bajtów(10)
         n = self.read_file.readinto(buf)
         self.assertEqual(n, 3)
         msg = first_seg + buf[:n]
         self.assertEqual(msg, self.read_msg)
-        self.assertEqual(self.read_file.readinto(bytearray(16)), None)
+        self.assertEqual(self.read_file.readinto(tablica_bajtów(16)), None)
         self.assertEqual(self.read_file.read(1), None)
 
     def _testSmallReadNonBlocking(self):
@@ -5959,7 +5959,7 @@ class UnbufferedFileObjectClassTestCase(FileObjectClassTestCase):
         # The first write() succeeds since a chunk of data can be buffered
         n = self.write_file.write(BIG)
         self.assertGreater(n, 0)
-        for i in range(LIMIT):
+        for i in zakres(LIMIT):
             n = self.write_file.write(BIG)
             if n is None:
                 # Succeeded
@@ -6012,7 +6012,7 @@ class UnicodeReadWriteFileObjectClassTestCase(FileObjectClassTestCase):
     newline = ''
 
 
-class NetworkConnectionTest(object):
+class NetworkConnectionTest(obiekt):
     """Prove network connection."""
 
     def clientSetUp(self):
@@ -6029,7 +6029,7 @@ class NetworkConnectionNoServer(unittest.TestCase):
 
     class MockSocket(socket.socket):
         def connect(self, *args):
-            raise TimeoutError('timed out')
+            raise PrzekroczonoCzas('timed out')
 
     @contextlib.contextmanager
     def mocked_socket_module(self):
@@ -6046,7 +6046,7 @@ class NetworkConnectionNoServer(unittest.TestCase):
         port = socket_helper.find_unused_port()
         cli = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.addCleanup(cli.close)
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             cli.connect((HOST, port))
         self.assertEqual(cm.exception.errno, errno.ECONNREFUSED)
 
@@ -6055,7 +6055,7 @@ class NetworkConnectionNoServer(unittest.TestCase):
         # Issue #9792: errors raised by create_connection() should have
         # a proper errno attribute.
         port = socket_helper.find_unused_port()
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             socket.create_connection((HOST, port))
 
         # Issue #16257: create_connection() calls getaddrinfo() against
@@ -6079,19 +6079,19 @@ class NetworkConnectionNoServer(unittest.TestCase):
         port = socket_helper.find_unused_port()
         try:
             socket.create_connection((HOST, port), all_errors=True)
-        except ExceptionGroup as e:
+        except GrupaWyjątków as e:
             eg = e
         else:
             self.fail('expected connection to fail')
 
-        self.assertIsInstance(eg, ExceptionGroup)
+        self.assertIsInstance(eg, GrupaWyjątków)
         for e in eg.exceptions:
-            self.assertIsInstance(e, OSError)
+            self.assertIsInstance(e, BłądSystemuOperacyjnego)
 
         addresses = socket.getaddrinfo(
             'localhost', port, 0, socket.SOCK_STREAM)
         # assert that we got an exception for each address
-        self.assertEqual(len(addresses), len(eg.exceptions))
+        self.assertEqual(długość(addresses), długość(eg.exceptions))
 
     def test_create_connection_timeout(self):
         # Issue #9792: create_connection() should not recast timeout errors
@@ -6099,9 +6099,9 @@ class NetworkConnectionNoServer(unittest.TestCase):
         with self.mocked_socket_module():
             try:
                 socket.create_connection((HOST, 1234))
-            except TimeoutError:
+            except PrzekroczonoCzas:
                 pass
-            except OSError as exc:
+            except BłądSystemuOperacyjnego as exc:
                 if socket_helper.IPV6_ENABLED or exc.errno != errno.EAFNOSUPPORT:
                     raise
             else:
@@ -6209,7 +6209,7 @@ class NetworkConnectionBehaviourTest(SocketTCPTest, ThreadableTest):
 
     def _testOutsideTimeout(self):
         self.cli = sock = socket.create_connection((HOST, self.port), timeout=1)
-        self.assertRaises(TimeoutError, lambda: sock.recv(5))
+        self.assertRaises(PrzekroczonoCzas, lambda: sock.recv(5))
 
 
 class TCPTimeoutTest(SocketTCPTest):
@@ -6218,7 +6218,7 @@ class TCPTimeoutTest(SocketTCPTest):
         def raise_timeout(*args, **kwargs):
             self.serv.settimeout(1.0)
             self.serv.accept()
-        self.assertRaises(TimeoutError, raise_timeout,
+        self.assertRaises(PrzekroczonoCzas, raise_timeout,
                               "Error generating a timeout exception (TCP)")
 
     def testTimeoutZero(self):
@@ -6226,23 +6226,23 @@ class TCPTimeoutTest(SocketTCPTest):
         try:
             self.serv.settimeout(0.0)
             foo = self.serv.accept()
-        except TimeoutError:
+        except PrzekroczonoCzas:
             self.fail("caught timeout instead of error (TCP)")
-        except OSError:
+        except BłądSystemuOperacyjnego:
             ok = True
         except:
             self.fail("caught unexpected exception (TCP)")
         if not ok:
             self.fail("accept() returned success when we did not expect it")
 
-    @unittest.skipUnless(hasattr(signal, 'alarm'),
+    @unittest.skipUnless(ma_atrybut(signal, 'alarm'),
                          'test needs signal.alarm()')
     def testInterruptedTimeout(self):
         # XXX I don't know how to do this test on MSWindows or any other
         # platform that doesn't support signal.alarm() or os.kill(), though
         # the bug should have existed on all platforms.
         self.serv.settimeout(5.0)   # must be longer than alarm
-        class Alarm(Exception):
+        class Alarm(Wyjątek):
             pass
         def alarm_handler(signal, frame):
             raise Alarm
@@ -6251,14 +6251,14 @@ class TCPTimeoutTest(SocketTCPTest):
             try:
                 signal.alarm(2)    # POSIX allows alarm to be up to 1 second early
                 foo = self.serv.accept()
-            except TimeoutError:
+            except PrzekroczonoCzas:
                 self.fail("caught timeout instead of Alarm")
             except Alarm:
                 pass
-            except BaseException as e:
+            except BłądPodstawowy as e:
                 self.fail("caught other exception instead of Alarm:"
                           " %s(%s):\n%s" %
-                          (type(e), e, traceback.format_exc()))
+                          (rodzaj(e), e, traceback.format_exc()))
             else:
                 self.fail("nothing caught")
             finally:
@@ -6275,7 +6275,7 @@ class UDPTimeoutTest(SocketUDPTest):
         def raise_timeout(*args, **kwargs):
             self.serv.settimeout(1.0)
             self.serv.recv(1024)
-        self.assertRaises(TimeoutError, raise_timeout,
+        self.assertRaises(PrzekroczonoCzas, raise_timeout,
                               "Error generating a timeout exception (UDP)")
 
     def testTimeoutZero(self):
@@ -6283,9 +6283,9 @@ class UDPTimeoutTest(SocketUDPTest):
         try:
             self.serv.settimeout(0.0)
             foo = self.serv.recv(1024)
-        except TimeoutError:
+        except PrzekroczonoCzas:
             self.fail("caught timeout instead of error (UDP)")
-        except OSError:
+        except BłądSystemuOperacyjnego:
             ok = True
         except:
             self.fail("caught unexpected exception (UDP)")
@@ -6300,7 +6300,7 @@ class UDPLITETimeoutTest(SocketUDPLITETest):
         def raise_timeout(*args, **kwargs):
             self.serv.settimeout(1.0)
             self.serv.recv(1024)
-        self.assertRaises(TimeoutError, raise_timeout,
+        self.assertRaises(PrzekroczonoCzas, raise_timeout,
                               "Error generating a timeout exception (UDPLITE)")
 
     def testTimeoutZero(self):
@@ -6308,9 +6308,9 @@ class UDPLITETimeoutTest(SocketUDPLITETest):
         try:
             self.serv.settimeout(0.0)
             foo = self.serv.recv(1024)
-        except TimeoutError:
+        except PrzekroczonoCzas:
             self.fail("caught timeout instead of error (UDPLITE)")
-        except OSError:
+        except BłądSystemuOperacyjnego:
             ok = True
         except:
             self.fail("caught unexpected exception (UDPLITE)")
@@ -6320,12 +6320,12 @@ class UDPLITETimeoutTest(SocketUDPLITETest):
 class TestExceptions(unittest.TestCase):
 
     def testExceptionTree(self):
-        self.assertIsSubclass(OSError, Exception)
-        self.assertIsSubclass(socket.herror, OSError)
-        self.assertIsSubclass(socket.gaierror, OSError)
-        self.assertIsSubclass(socket.timeout, OSError)
-        self.assertIs(socket.error, OSError)
-        self.assertIs(socket.timeout, TimeoutError)
+        self.assertIsSubclass(BłądSystemuOperacyjnego, Wyjątek)
+        self.assertIsSubclass(socket.herror, BłądSystemuOperacyjnego)
+        self.assertIsSubclass(socket.gaierror, BłądSystemuOperacyjnego)
+        self.assertIsSubclass(socket.timeout, BłądSystemuOperacyjnego)
+        self.assertIs(socket.error, BłądSystemuOperacyjnego)
+        self.assertIs(socket.timeout, PrzekroczonoCzas)
 
     def test_setblocking_invalidfd(self):
         # Regression test for issue #28471
@@ -6336,7 +6336,7 @@ class TestExceptions(unittest.TestCase):
         sock0.close()
         self.addCleanup(sock.detach)
 
-        with self.assertRaises(OSError):
+        with self.assertRaises(BłądSystemuOperacyjnego):
             sock.setblocking(False)
 
 
@@ -6365,7 +6365,7 @@ class TestLinuxAbstractNamespace(unittest.TestCase):
     def testNameOverflow(self):
         address = "\x00" + "h" * self.UNIX_PATH_MAX
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
-            self.assertRaises(OSError, s.bind, address)
+            self.assertRaises(BłądSystemuOperacyjnego, s.bind, address)
 
     def testStrName(self):
         # Check that an abstract name can be passed as a string.
@@ -6379,7 +6379,7 @@ class TestLinuxAbstractNamespace(unittest.TestCase):
     def testBytearrayName(self):
         # Check that an abstract name can be passed as a bytearray.
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
-            s.bind(bytearray(b"\x00python\x00test\x00"))
+            s.bind(tablica_bajtów(b"\x00python\x00test\x00"))
             self.assertEqual(s.getsockname(), b"\x00python\x00test\x00")
 
     def testAutobind(self):
@@ -6396,7 +6396,7 @@ class TestLinuxAbstractNamespace(unittest.TestCase):
                 self.assertNotEqual(s1.getsockname(), s2.getsockname())
 
 
-@unittest.skipUnless(hasattr(socket, 'AF_UNIX'), 'test needs socket.AF_UNIX')
+@unittest.skipUnless(ma_atrybut(socket, 'AF_UNIX'), 'test needs socket.AF_UNIX')
 class TestUnixDomain(unittest.TestCase):
 
     def setUp(self):
@@ -6410,7 +6410,7 @@ class TestUnixDomain(unittest.TestCase):
         # or skip the test if this is not possible.
         try:
             return os.fsencode(path)
-        except UnicodeEncodeError:
+        except BłądKodowaniaUnicode:
             self.skipTest(
                 "Pathname {0!a} cannot be represented in file "
                 "system encoding {1!r}".format(
@@ -6420,8 +6420,8 @@ class TestUnixDomain(unittest.TestCase):
         # Bind the socket
         try:
             socket_helper.bind_unix_socket(sock, path)
-        except OSError as e:
-            if str(e) == "AF_UNIX path too long":
+        except BłądSystemuOperacyjnego as e:
+            if tekst(e) == "AF_UNIX path too long":
                 self.skipTest(
                     "Pathname {0!a} is too long to serve as an AF_UNIX path"
                     .format(path))
@@ -6469,7 +6469,7 @@ class TestUnixDomain(unittest.TestCase):
                      'Linux behavior is tested by TestLinuxAbstractNamespace')
     def testEmptyAddress(self):
         # Test that binding empty address fails.
-        self.assertRaises(OSError, self.sock.bind, "")
+        self.assertRaises(BłądSystemuOperacyjnego, self.sock.bind, "")
 
 
 class BufferIOTest(SocketConnectedTest):
@@ -6480,75 +6480,75 @@ class BufferIOTest(SocketConnectedTest):
         SocketConnectedTest.__init__(self, methodName=methodName)
 
     def testRecvIntoArray(self):
-        buf = array.array("B", [0] * len(MSG))
+        buf = array.array("B", [0] * długość(MSG))
         nbytes = self.cli_conn.recv_into(buf)
-        self.assertEqual(nbytes, len(MSG))
+        self.assertEqual(nbytes, długość(MSG))
         buf = buf.tobytes()
-        msg = buf[:len(MSG)]
+        msg = buf[:długość(MSG)]
         self.assertEqual(msg, MSG)
 
     def _testRecvIntoArray(self):
-        buf = bytes(MSG)
+        buf = bajty(MSG)
         self.serv_conn.send(buf)
 
     def testRecvIntoBytearray(self):
-        buf = bytearray(1024)
+        buf = tablica_bajtów(1024)
         nbytes = self.cli_conn.recv_into(buf)
-        self.assertEqual(nbytes, len(MSG))
-        msg = buf[:len(MSG)]
+        self.assertEqual(nbytes, długość(MSG))
+        msg = buf[:długość(MSG)]
         self.assertEqual(msg, MSG)
 
     _testRecvIntoBytearray = _testRecvIntoArray
 
     def testRecvIntoMemoryview(self):
-        buf = bytearray(1024)
-        nbytes = self.cli_conn.recv_into(memoryview(buf))
-        self.assertEqual(nbytes, len(MSG))
-        msg = buf[:len(MSG)]
+        buf = tablica_bajtów(1024)
+        nbytes = self.cli_conn.recv_into(widok_pamięci(buf))
+        self.assertEqual(nbytes, długość(MSG))
+        msg = buf[:długość(MSG)]
         self.assertEqual(msg, MSG)
 
     _testRecvIntoMemoryview = _testRecvIntoArray
 
     def testRecvFromIntoArray(self):
-        buf = array.array("B", [0] * len(MSG))
+        buf = array.array("B", [0] * długość(MSG))
         nbytes, addr = self.cli_conn.recvfrom_into(buf)
-        self.assertEqual(nbytes, len(MSG))
+        self.assertEqual(nbytes, długość(MSG))
         buf = buf.tobytes()
-        msg = buf[:len(MSG)]
+        msg = buf[:długość(MSG)]
         self.assertEqual(msg, MSG)
 
     def _testRecvFromIntoArray(self):
-        buf = bytes(MSG)
+        buf = bajty(MSG)
         self.serv_conn.send(buf)
 
     def testRecvFromIntoBytearray(self):
-        buf = bytearray(1024)
+        buf = tablica_bajtów(1024)
         nbytes, addr = self.cli_conn.recvfrom_into(buf)
-        self.assertEqual(nbytes, len(MSG))
-        msg = buf[:len(MSG)]
+        self.assertEqual(nbytes, długość(MSG))
+        msg = buf[:długość(MSG)]
         self.assertEqual(msg, MSG)
 
     _testRecvFromIntoBytearray = _testRecvFromIntoArray
 
     def testRecvFromIntoMemoryview(self):
-        buf = bytearray(1024)
-        nbytes, addr = self.cli_conn.recvfrom_into(memoryview(buf))
-        self.assertEqual(nbytes, len(MSG))
-        msg = buf[:len(MSG)]
+        buf = tablica_bajtów(1024)
+        nbytes, addr = self.cli_conn.recvfrom_into(widok_pamięci(buf))
+        self.assertEqual(nbytes, długość(MSG))
+        msg = buf[:długość(MSG)]
         self.assertEqual(msg, MSG)
 
     _testRecvFromIntoMemoryview = _testRecvFromIntoArray
 
     def testRecvFromIntoSmallBuffer(self):
         # See issue #20246.
-        buf = bytearray(8)
-        self.assertRaises(ValueError, self.cli_conn.recvfrom_into, buf, 1024)
+        buf = tablica_bajtów(8)
+        self.assertRaises(BłądWartości, self.cli_conn.recvfrom_into, buf, 1024)
 
     def _testRecvFromIntoSmallBuffer(self):
         self.serv_conn.send(MSG)
 
     def testRecvFromIntoEmptyBuffer(self):
-        buf = bytearray()
+        buf = tablica_bajtów()
         self.cli_conn.recvfrom_into(buf)
         self.cli_conn.recvfrom_into(buf, 0)
 
@@ -6565,11 +6565,11 @@ def isTipcAvailable():
     The TIPC module is not loaded automatically on Ubuntu and probably
     other Linux distros.
     """
-    if not hasattr(socket, "AF_TIPC"):
+    if not ma_atrybut(socket, "AF_TIPC"):
         return False
     try:
-        f = open("/proc/modules", encoding="utf-8")
-    except (FileNotFoundError, IsADirectoryError, PermissionError):
+        f = otwórz("/proc/modules", encoding="utf-8")
+    except (NieZnalezionoPliku, ToJestKatalog, BłądUprawnień):
         # It's ok if the file does not exist, is a directory or if we
         # have not the permission to read it.
         return False
@@ -6594,7 +6594,7 @@ class TIPCTest(unittest.TestCase):
         srv.bind(srvaddr)
 
         sendaddr = (socket.TIPC_ADDR_NAME, TIPC_STYPE,
-                TIPC_LOWER + int((TIPC_UPPER - TIPC_LOWER) / 2), 0)
+                TIPC_LOWER + liczba_całkowita((TIPC_UPPER - TIPC_LOWER) / 2), 0)
         cli.sendto(MSG, sendaddr)
 
         msg, recvaddr = srv.recvfrom(1024)
@@ -6630,7 +6630,7 @@ class TIPCThreadableTest(unittest.TestCase, ThreadableTest):
         self.cli = socket.socket(socket.AF_TIPC, socket.SOCK_STREAM)
         self.addCleanup(self.cli.close)
         addr = (socket.TIPC_ADDR_NAME, TIPC_STYPE,
-                TIPC_LOWER + int((TIPC_UPPER - TIPC_LOWER) / 2), 0)
+                TIPC_LOWER + liczba_całkowita((TIPC_UPPER - TIPC_LOWER) / 2), 0)
         self.cli.connect(addr)
         self.cliaddr = self.cli.getsockname()
 
@@ -6657,7 +6657,7 @@ class ContextManagersTest(ThreadedTCPSocketTest):
         self.assertTrue(sock._closed)
         # exception inside with block
         with socket.socket() as sock:
-            self.assertRaises(OSError, sock.sendall, b'foo')
+            self.assertRaises(BłądSystemuOperacyjnego, sock.sendall, b'foo')
         self.assertTrue(sock._closed)
 
     def testCreateConnectionBase(self):
@@ -6685,11 +6685,11 @@ class ContextManagersTest(ThreadedTCPSocketTest):
         with socket.create_connection(address) as sock:
             sock.close()
         self.assertTrue(sock._closed)
-        self.assertRaises(OSError, sock.sendall, b'foo')
+        self.assertRaises(BłądSystemuOperacyjnego, sock.sendall, b'foo')
 
 
 class InheritanceTest(unittest.TestCase):
-    @unittest.skipUnless(hasattr(socket, "SOCK_CLOEXEC"),
+    @unittest.skipUnless(ma_atrybut(socket, "SOCK_CLOEXEC"),
                          "SOCK_CLOEXEC not defined")
     @support.requires_linux_version(2, 6, 28)
     def test_SOCK_CLOEXEC(self):
@@ -6755,7 +6755,7 @@ class InheritanceTest(unittest.TestCase):
         self.assertEqual(s2.get_inheritable(), False)
 
 
-@unittest.skipUnless(hasattr(socket, "SOCK_NONBLOCK"),
+@unittest.skipUnless(ma_atrybut(socket, "SOCK_NONBLOCK"),
                      "SOCK_NONBLOCK not defined")
 class NonblockConstantTest(unittest.TestCase):
     def checkNonblock(self, s, nonblock=True, timeout=0.0):
@@ -6822,7 +6822,7 @@ class NonblockConstantTest(unittest.TestCase):
 class TestSocketSharing(SocketTCPTest):
     # This must be classmethod and not staticmethod or multiprocessing
     # won't be able to bootstrap it.
-    @classmethod
+    @metoda_klasowa
     def remoteProcessServer(cls, q):
         # Recreate socket from shared data
         sdata = q.get()
@@ -6873,8 +6873,8 @@ class TestSocketSharing(SocketTCPTest):
 
     def testShareLength(self):
         data = self.serv.share(os.getpid())
-        self.assertRaises(ValueError, socket.fromshare, data[:-1])
-        self.assertRaises(ValueError, socket.fromshare, data+b"foo")
+        self.assertRaises(BłądWartości, socket.fromshare, data[:-1])
+        self.assertRaises(BłądWartości, socket.fromshare, data+b"foo")
 
     def compareSockets(self, org, other):
         # socket sharing is expected to work only for blocking socket
@@ -6907,7 +6907,7 @@ class TestSocketSharing(SocketTCPTest):
             for t in types:
                 try:
                     source = socket.socket(f, t)
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     continue # This combination is not supported
                 try:
                     data = source.share(os.getpid())
@@ -6930,7 +6930,7 @@ class SendfileUsingSendTest(ThreadedTCPSocketTest):
     FILEDATA = b""
     TIMEOUT = support.LOOPBACK_TIMEOUT
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         def chunks(total, step):
             assert total >= step
@@ -6941,15 +6941,15 @@ class SendfileUsingSendTest(ThreadedTCPSocketTest):
                 yield total
 
         chunk = b"".join([random.choice(string.ascii_letters).encode()
-                          for i in range(cls.BUFSIZE)])
-        with open(os_helper.TESTFN, 'wb') as f:
+                          for i in zakres(cls.BUFSIZE)])
+        with otwórz(os_helper.TESTFN, 'wb') as f:
             for csize in chunks(cls.FILESIZE, cls.BUFSIZE):
                 f.write(chunk)
-        with open(os_helper.TESTFN, 'rb') as f:
+        with otwórz(os_helper.TESTFN, 'rb') as f:
             cls.FILEDATA = f.read()
-            assert len(cls.FILEDATA) == cls.FILESIZE
+            assert długość(cls.FILEDATA) == cls.FILESIZE
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         os_helper.unlink(os_helper.TESTFN)
 
@@ -6972,13 +6972,13 @@ class SendfileUsingSendTest(ThreadedTCPSocketTest):
     def meth_from_sock(self, sock):
         # Depending on the mixin class being run return either send()
         # or sendfile() method implementation.
-        return getattr(sock, "_sendfile_use_send")
+        return pobierz_atrybut(sock, "_sendfile_use_send")
 
     # regular file
 
     def _testRegularFile(self):
         address = self.serv.getsockname()
-        file = open(os_helper.TESTFN, 'rb')
+        file = otwórz(os_helper.TESTFN, 'rb')
         with socket.create_connection(address) as sock, file as file:
             meth = self.meth_from_sock(sock)
             sent = meth(file)
@@ -6988,7 +6988,7 @@ class SendfileUsingSendTest(ThreadedTCPSocketTest):
     def testRegularFile(self):
         conn = self.accept_conn()
         data = self.recv_data(conn)
-        self.assertEqual(len(data), self.FILESIZE)
+        self.assertEqual(długość(data), self.FILESIZE)
         self.assertEqual(data, self.FILEDATA)
 
     # non regular file
@@ -7006,7 +7006,7 @@ class SendfileUsingSendTest(ThreadedTCPSocketTest):
     def testNonRegularFile(self):
         conn = self.accept_conn()
         data = self.recv_data(conn)
-        self.assertEqual(len(data), self.FILESIZE)
+        self.assertEqual(długość(data), self.FILESIZE)
         self.assertEqual(data, self.FILEDATA)
 
     # empty file
@@ -7014,9 +7014,9 @@ class SendfileUsingSendTest(ThreadedTCPSocketTest):
     def _testEmptyFileSend(self):
         address = self.serv.getsockname()
         filename = os_helper.TESTFN + "2"
-        with open(filename, 'wb'):
+        with otwórz(filename, 'wb'):
             self.addCleanup(os_helper.unlink, filename)
-        file = open(filename, 'rb')
+        file = otwórz(filename, 'rb')
         with socket.create_connection(address) as sock, file as file:
             meth = self.meth_from_sock(sock)
             sent = meth(file)
@@ -7032,7 +7032,7 @@ class SendfileUsingSendTest(ThreadedTCPSocketTest):
 
     def _testOffset(self):
         address = self.serv.getsockname()
-        file = open(os_helper.TESTFN, 'rb')
+        file = otwórz(os_helper.TESTFN, 'rb')
         with socket.create_connection(address) as sock, file as file:
             meth = self.meth_from_sock(sock)
             sent = meth(file, offset=5000)
@@ -7042,14 +7042,14 @@ class SendfileUsingSendTest(ThreadedTCPSocketTest):
     def testOffset(self):
         conn = self.accept_conn()
         data = self.recv_data(conn)
-        self.assertEqual(len(data), self.FILESIZE - 5000)
+        self.assertEqual(długość(data), self.FILESIZE - 5000)
         self.assertEqual(data, self.FILEDATA[5000:])
 
     # count
 
     def _testCount(self):
         address = self.serv.getsockname()
-        file = open(os_helper.TESTFN, 'rb')
+        file = otwórz(os_helper.TESTFN, 'rb')
         sock = socket.create_connection(address,
                                         timeout=support.LOOPBACK_TIMEOUT)
         with sock, file:
@@ -7063,14 +7063,14 @@ class SendfileUsingSendTest(ThreadedTCPSocketTest):
         count = 5000007
         conn = self.accept_conn()
         data = self.recv_data(conn)
-        self.assertEqual(len(data), count)
+        self.assertEqual(długość(data), count)
         self.assertEqual(data, self.FILEDATA[:count])
 
     # count small
 
     def _testCountSmall(self):
         address = self.serv.getsockname()
-        file = open(os_helper.TESTFN, 'rb')
+        file = otwórz(os_helper.TESTFN, 'rb')
         sock = socket.create_connection(address,
                                         timeout=support.LOOPBACK_TIMEOUT)
         with sock, file:
@@ -7084,14 +7084,14 @@ class SendfileUsingSendTest(ThreadedTCPSocketTest):
         count = 1
         conn = self.accept_conn()
         data = self.recv_data(conn)
-        self.assertEqual(len(data), count)
+        self.assertEqual(długość(data), count)
         self.assertEqual(data, self.FILEDATA[:count])
 
     # count + offset
 
     def _testCountWithOffset(self):
         address = self.serv.getsockname()
-        file = open(os_helper.TESTFN, 'rb')
+        file = otwórz(os_helper.TESTFN, 'rb')
         with socket.create_connection(address, timeout=2) as sock, file as file:
             count = 100007
             meth = self.meth_from_sock(sock)
@@ -7103,19 +7103,19 @@ class SendfileUsingSendTest(ThreadedTCPSocketTest):
         count = 100007
         conn = self.accept_conn()
         data = self.recv_data(conn)
-        self.assertEqual(len(data), count)
+        self.assertEqual(długość(data), count)
         self.assertEqual(data, self.FILEDATA[2007:count+2007])
 
     # non blocking sockets are not supposed to work
 
     def _testNonBlocking(self):
         address = self.serv.getsockname()
-        file = open(os_helper.TESTFN, 'rb')
+        file = otwórz(os_helper.TESTFN, 'rb')
         with socket.create_connection(address) as sock, file as file:
             sock.setblocking(False)
             meth = self.meth_from_sock(sock)
-            self.assertRaises(ValueError, meth, file)
-            self.assertRaises(ValueError, sock.sendfile, file)
+            self.assertRaises(BłądWartości, meth, file)
+            self.assertRaises(BłądWartości, sock.sendfile, file)
 
     def testNonBlocking(self):
         conn = self.accept_conn()
@@ -7126,7 +7126,7 @@ class SendfileUsingSendTest(ThreadedTCPSocketTest):
 
     def _testWithTimeout(self):
         address = self.serv.getsockname()
-        file = open(os_helper.TESTFN, 'rb')
+        file = otwórz(os_helper.TESTFN, 'rb')
         sock = socket.create_connection(address,
                                         timeout=support.LOOPBACK_TIMEOUT)
         with sock, file:
@@ -7137,18 +7137,18 @@ class SendfileUsingSendTest(ThreadedTCPSocketTest):
     def testWithTimeout(self):
         conn = self.accept_conn()
         data = self.recv_data(conn)
-        self.assertEqual(len(data), self.FILESIZE)
+        self.assertEqual(długość(data), self.FILESIZE)
         self.assertEqual(data, self.FILEDATA)
 
     # timeout (triggered)
 
     def _testWithTimeoutTriggeredSend(self):
         address = self.serv.getsockname()
-        with open(os_helper.TESTFN, 'rb') as file:
+        with otwórz(os_helper.TESTFN, 'rb') as file:
             with socket.create_connection(address) as sock:
                 sock.settimeout(0.01)
                 meth = self.meth_from_sock(sock)
-                self.assertRaises(TimeoutError, meth, file)
+                self.assertRaises(PrzekroczonoCzas, meth, file)
 
     def testWithTimeoutTriggeredSend(self):
         conn = self.accept_conn()
@@ -7162,37 +7162,37 @@ class SendfileUsingSendTest(ThreadedTCPSocketTest):
         pass
 
     def test_errors(self):
-        with open(os_helper.TESTFN, 'rb') as file:
+        with otwórz(os_helper.TESTFN, 'rb') as file:
             with socket.socket(type=socket.SOCK_DGRAM) as s:
                 meth = self.meth_from_sock(s)
                 self.assertRaisesRegex(
-                    ValueError, "SOCK_STREAM", meth, file)
-        with open(os_helper.TESTFN, encoding="utf-8") as file:
+                    BłądWartości, "SOCK_STREAM", meth, file)
+        with otwórz(os_helper.TESTFN, encoding="utf-8") as file:
             with socket.socket() as s:
                 meth = self.meth_from_sock(s)
                 self.assertRaisesRegex(
-                    ValueError, "binary mode", meth, file)
-        with open(os_helper.TESTFN, 'rb') as file:
+                    BłądWartości, "binary mode", meth, file)
+        with otwórz(os_helper.TESTFN, 'rb') as file:
             with socket.socket() as s:
                 meth = self.meth_from_sock(s)
-                self.assertRaisesRegex(TypeError, "positive integer",
+                self.assertRaisesRegex(BłądTypu, "positive integer",
                                        meth, file, count='2')
-                self.assertRaisesRegex(TypeError, "positive integer",
+                self.assertRaisesRegex(BłądTypu, "positive integer",
                                        meth, file, count=0.1)
-                self.assertRaisesRegex(ValueError, "positive integer",
+                self.assertRaisesRegex(BłądWartości, "positive integer",
                                        meth, file, count=0)
-                self.assertRaisesRegex(ValueError, "positive integer",
+                self.assertRaisesRegex(BłądWartości, "positive integer",
                                        meth, file, count=-1)
 
 
-@unittest.skipUnless(hasattr(os, "sendfile"),
+@unittest.skipUnless(ma_atrybut(os, "sendfile"),
                      'os.sendfile() required for this test.')
 class SendfileUsingSendfileTest(SendfileUsingSendTest):
     """
     Test the sendfile() implementation of socket.sendfile().
     """
     def meth_from_sock(self, sock):
-        return getattr(sock, "_sendfile_use_sendfile")
+        return pobierz_atrybut(sock, "_sendfile_use_sendfile")
 
 
 @unittest.skipUnless(HAVE_SOCKET_ALG, 'AF_ALG required')
@@ -7202,10 +7202,10 @@ class LinuxKernelCryptoAPI(unittest.TestCase):
         sock = socket.socket(socket.AF_ALG, socket.SOCK_SEQPACKET, 0)
         try:
             sock.bind((typ, name))
-        except FileNotFoundError as e:
+        except NieZnalezionoPliku as e:
             # type / algorithm is not available
             sock.close()
-            raise unittest.SkipTest(str(e), typ, name)
+            raise unittest.SkipTest(tekst(e), typ, name)
         else:
             return sock
 
@@ -7213,7 +7213,7 @@ class LinuxKernelCryptoAPI(unittest.TestCase):
     # at least on ppc64le architecture
     @support.requires_linux_version(4, 5)
     def test_sha256(self):
-        expected = bytes.fromhex("ba7816bf8f01cfea414140de5dae2223b00361a396"
+        expected = bajty.fromhex("ba7816bf8f01cfea414140de5dae2223b00361a396"
                                  "177a9cb410ff61f20015ad")
         with self.create_alg('hash', 'sha256') as algo:
             op, _ = algo.accept()
@@ -7234,7 +7234,7 @@ class LinuxKernelCryptoAPI(unittest.TestCase):
         # of at least 112 bits. Use a key of 152 bits.
         key = b"Python loves AF_ALG"
         data = b"what do ya want for nothing?"
-        expected = bytes.fromhex("193dbb43c6297b47ea6277ec0ce67119a3f3aa66")
+        expected = bajty.fromhex("193dbb43c6297b47ea6277ec0ce67119a3f3aa66")
         with self.create_alg('hash', 'hmac(sha1)') as algo:
             algo.setsockopt(socket.SOL_ALG, socket.ALG_SET_KEY, key)
             op, _ = algo.accept()
@@ -7246,11 +7246,11 @@ class LinuxKernelCryptoAPI(unittest.TestCase):
     # Ubuntu 15.10 with Kernel 4.2.0-19.
     @support.requires_linux_version(4, 3)
     def test_aes_cbc(self):
-        key = bytes.fromhex('06a9214036b8a15b512e03d534120006')
-        iv = bytes.fromhex('3dafba429d9eb430b422da802c9fac41')
+        key = bajty.fromhex('06a9214036b8a15b512e03d534120006')
+        iv = bajty.fromhex('3dafba429d9eb430b422da802c9fac41')
         msg = b"Single block msg"
-        ciphertext = bytes.fromhex('e353779c1079aeb82708942dbe77181a')
-        msglen = len(msg)
+        ciphertext = bajty.fromhex('e353779c1079aeb82708942dbe77181a')
+        msglen = długość(msg)
         with self.create_alg('skcipher', 'cbc(aes)') as algo:
             algo.setsockopt(socket.SOL_ALG, socket.ALG_SET_KEY, key)
             op, _ = algo.accept()
@@ -7274,7 +7274,7 @@ class LinuxKernelCryptoAPI(unittest.TestCase):
                 op.sendmsg_afalg(longmsg,
                                  op=socket.ALG_OP_ENCRYPT, iv=iv)
                 enc = op.recv(msglen * multiplier)
-            self.assertEqual(len(enc), msglen * multiplier)
+            self.assertEqual(długość(enc), msglen * multiplier)
             self.assertEqual(enc[:msglen], ciphertext)
 
             op, _ = algo.accept()
@@ -7282,7 +7282,7 @@ class LinuxKernelCryptoAPI(unittest.TestCase):
                 op.sendmsg_afalg([enc],
                                  op=socket.ALG_OP_DECRYPT, iv=iv)
                 dec = op.recv(msglen * multiplier)
-            self.assertEqual(len(dec), msglen * multiplier)
+            self.assertEqual(długość(dec), msglen * multiplier)
             self.assertEqual(dec, msg * multiplier)
 
     @support.requires_linux_version(4, 9)  # see gh-73510
@@ -7293,15 +7293,15 @@ class LinuxKernelCryptoAPI(unittest.TestCase):
                 # See https://github.com/python/cpython/issues/139310.
                 self.skipTest("upstream Linux kernel issue")
 
-        key = bytes.fromhex('c939cc13397c1d37de6ae0e1cb7c423c')
-        iv = bytes.fromhex('b3d8cc017cbb89b39e0f67e2')
-        plain = bytes.fromhex('c3b3c41f113a31b73d9a5cd432103069')
-        assoc = bytes.fromhex('24825602bd12a984e0092d3e448eda5f')
-        expected_ct = bytes.fromhex('93fe7d9e9bfd10348a5606e5cafa7354')
-        expected_tag = bytes.fromhex('0032a1dc85f1c9786925a2e71d8272dd')
+        key = bajty.fromhex('c939cc13397c1d37de6ae0e1cb7c423c')
+        iv = bajty.fromhex('b3d8cc017cbb89b39e0f67e2')
+        plain = bajty.fromhex('c3b3c41f113a31b73d9a5cd432103069')
+        assoc = bajty.fromhex('24825602bd12a984e0092d3e448eda5f')
+        expected_ct = bajty.fromhex('93fe7d9e9bfd10348a5606e5cafa7354')
+        expected_tag = bajty.fromhex('0032a1dc85f1c9786925a2e71d8272dd')
 
-        taglen = len(expected_tag)
-        assoclen = len(assoc)
+        taglen = długość(expected_tag)
+        assoclen = długość(assoc)
 
         with self.create_alg('aead', 'gcm(aes)') as algo:
             algo.setsockopt(socket.SOL_ALG, socket.ALG_SET_KEY, key)
@@ -7315,7 +7315,7 @@ class LinuxKernelCryptoAPI(unittest.TestCase):
                                  assoclen=assoclen, flags=socket.MSG_MORE)
                 op.sendall(assoc, socket.MSG_MORE)
                 op.sendall(plain)
-                res = op.recv(assoclen + len(plain) + taglen)
+                res = op.recv(assoclen + długość(plain) + taglen)
                 self.assertEqual(expected_ct, res[assoclen:-taglen])
                 self.assertEqual(expected_tag, res[-taglen:])
 
@@ -7325,7 +7325,7 @@ class LinuxKernelCryptoAPI(unittest.TestCase):
                 msg = assoc + plain
                 op.sendmsg_afalg([msg], op=socket.ALG_OP_ENCRYPT, iv=iv,
                                  assoclen=assoclen)
-                res = op.recv(assoclen + len(plain) + taglen)
+                res = op.recv(assoclen + długość(plain) + taglen)
                 self.assertEqual(expected_ct, res[assoclen:-taglen])
                 self.assertEqual(expected_tag, res[-taglen:])
 
@@ -7337,11 +7337,11 @@ class LinuxKernelCryptoAPI(unittest.TestCase):
                 op.sendmsg(
                     [msg],
                     ([socket.SOL_ALG, socket.ALG_SET_OP, pack_uint32(socket.ALG_OP_ENCRYPT)],
-                     [socket.SOL_ALG, socket.ALG_SET_IV, pack_uint32(len(iv)) + iv],
+                     [socket.SOL_ALG, socket.ALG_SET_IV, pack_uint32(długość(iv)) + iv],
                      [socket.SOL_ALG, socket.ALG_SET_AEAD_ASSOCLEN, pack_uint32(assoclen)],
                     )
                 )
-                res = op.recv(len(msg) + taglen)
+                res = op.recv(długość(msg) + taglen)
                 self.assertEqual(expected_ct, res[assoclen:-taglen])
                 self.assertEqual(expected_tag, res[-taglen:])
 
@@ -7351,7 +7351,7 @@ class LinuxKernelCryptoAPI(unittest.TestCase):
                 msg = assoc + expected_ct + expected_tag
                 op.sendmsg_afalg([msg], op=socket.ALG_OP_DECRYPT, iv=iv,
                                  assoclen=assoclen)
-                res = op.recv(len(msg) - taglen)
+                res = op.recv(długość(msg) - taglen)
                 self.assertEqual(plain, res[assoclen:])
 
     @support.requires_linux_version(4, 3)  # see test_aes_cbc
@@ -7363,24 +7363,24 @@ class LinuxKernelCryptoAPI(unittest.TestCase):
             op, _ = algo.accept()
             with op:
                 rn = op.recv(32)
-                self.assertEqual(len(rn), 32)
+                self.assertEqual(długość(rn), 32)
 
     def test_sendmsg_afalg_args(self):
         sock = socket.socket(socket.AF_ALG, socket.SOCK_SEQPACKET, 0)
         with sock:
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 sock.sendmsg_afalg()
 
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 sock.sendmsg_afalg(op=None)
 
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 sock.sendmsg_afalg(1)
 
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 sock.sendmsg_afalg(op=socket.ALG_OP_ENCRYPT, assoclen=None)
 
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 sock.sendmsg_afalg(op=socket.ALG_OP_ENCRYPT, assoclen=-1)
 
     def test_length_restriction(self):
@@ -7389,15 +7389,15 @@ class LinuxKernelCryptoAPI(unittest.TestCase):
         self.addCleanup(sock.close)
 
         # salg_type[14]
-        with self.assertRaises(FileNotFoundError):
+        with self.assertRaises(NieZnalezionoPliku):
             sock.bind(("t" * 13, "name"))
-        with self.assertRaisesRegex(ValueError, "type too long"):
+        with self.assertRaisesRegex(BłądWartości, "type too long"):
             sock.bind(("t" * 14, "name"))
 
         # salg_name[64]
-        with self.assertRaises(FileNotFoundError):
+        with self.assertRaises(NieZnalezionoPliku):
             sock.bind(("type", "n" * 63))
-        with self.assertRaisesRegex(ValueError, "name too long"):
+        with self.assertRaisesRegex(BłądWartości, "name too long"):
             sock.bind(("type", "n" * 64))
 
 
@@ -7406,7 +7406,7 @@ class TestMacOSTCPFlags(unittest.TestCase):
     def test_tcp_keepalive(self):
         self.assertTrue(socket.TCP_KEEPALIVE)
 
-@unittest.skipUnless(hasattr(socket, 'TCP_QUICKACK'), 'need socket.TCP_QUICKACK')
+@unittest.skipUnless(ma_atrybut(socket, 'TCP_QUICKACK'), 'need socket.TCP_QUICKACK')
 class TestQuickackFlag(unittest.TestCase):
     def check_set_quickack(self, sock):
         # quickack already true by default on some OS distributions
@@ -7447,7 +7447,7 @@ class TestMSWindowsTCPFlags(unittest.TestCase):
                        }
 
     def test_new_tcp_flags(self):
-        provided = [s for s in dir(socket) if s.startswith('TCP')]
+        provided = [s for s in spis_atrybutów(socket) if s.startswith('TCP')]
         unknown = [s for s in provided if s not in self.knownTCPFlags]
 
         self.assertEqual([], unknown,
@@ -7477,8 +7477,8 @@ class CreateServerTest(unittest.TestCase):
                 self.assertEqual(sock.type, socket.SOCK_STREAM)
 
     def test_reuse_port(self):
-        if not hasattr(socket, "SO_REUSEPORT"):
-            with self.assertRaises(ValueError):
+        if not ma_atrybut(socket, "SO_REUSEPORT"):
+            with self.assertRaises(BłądWartości):
                 socket.create_server(("localhost", 0), reuse_port=True)
         else:
             with socket.create_server(("localhost", 0)) as sock:
@@ -7488,8 +7488,8 @@ class CreateServerTest(unittest.TestCase):
                 opt = sock.getsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT)
                 self.assertNotEqual(opt, 0)
 
-    @unittest.skipIf(not hasattr(_socket, 'IPPROTO_IPV6') or
-                     not hasattr(_socket, 'IPV6_V6ONLY'),
+    @unittest.skipIf(not ma_atrybut(_socket, 'IPPROTO_IPV6') or
+                     not ma_atrybut(_socket, 'IPV6_V6ONLY'),
                      "IPV6_V6ONLY option not supported")
     @unittest.skipUnless(socket_helper.IPV6_ENABLED, 'IPv6 required for this test')
     def test_ipv6_only_default(self):
@@ -7584,7 +7584,7 @@ class SendRecvFdsTests(unittest.TestCase):
                 os.close(fd)
 
         # send 10 file descriptors
-        pipes = [os.pipe() for _ in range(10)]
+        pipes = [os.pipe() for _ in zakres(10)]
         self.addCleanup(close_pipes, pipes)
         fds = [rfd for rfd, wfd in pipes]
 
@@ -7593,22 +7593,22 @@ class SendRecvFdsTests(unittest.TestCase):
         with sock1, sock2:
             socket.send_fds(sock1, [MSG], fds)
             # request more data and file descriptors than expected
-            msg, fds2, flags, addr = socket.recv_fds(sock2, len(MSG) * 2, len(fds) * 2)
+            msg, fds2, flags, addr = socket.recv_fds(sock2, długość(MSG) * 2, długość(fds) * 2)
             self.addCleanup(close_fds, fds2)
 
         self.assertEqual(msg, MSG)
-        self.assertEqual(len(fds2), len(fds))
+        self.assertEqual(długość(fds2), długość(fds))
         self.assertEqual(flags, 0)
         # don't test addr
 
         # test that file descriptors are connected
-        for index, fds in enumerate(pipes):
+        for index, fds in wylicz(pipes):
             rfd, wfd = fds
-            os.write(wfd, str(index).encode())
+            os.write(wfd, tekst(index).encode())
 
-        for index, rfd in enumerate(fds2):
+        for index, rfd in wylicz(fds2):
             data = os.read(rfd, 100)
-            self.assertEqual(data,  str(index).encode())
+            self.assertEqual(data,  tekst(index).encode())
 
 
 class FreeThreadingTests(unittest.TestCase):
@@ -7617,11 +7617,11 @@ class FreeThreadingTests(unittest.TestCase):
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
         def close():
-            for _ in range(1000):
+            for _ in zakres(1000):
                 s.close()
 
         def detach():
-            for _ in range(1000):
+            for _ in zakres(1000):
                 s.detach()
 
         t1 = threading.Thread(target=close)
@@ -7640,7 +7640,7 @@ class ReentrantMutationTests(unittest.TestCase):
     See: https://github.com/python/cpython/issues/143988
     """
 
-    @unittest.skipUnless(hasattr(socket.socket, "sendmsg"),
+    @unittest.skipUnless(ma_atrybut(socket.socket, "sendmsg"),
                          "sendmsg not supported")
     def test_sendmsg_reentrant_data_mutation(self):
         seq = []
@@ -7653,7 +7653,7 @@ class ReentrantMutationTests(unittest.TestCase):
                 if not self.tripped:
                     self.tripped = True
                     seq.clear()
-                return memoryview(b'Hello')
+                return widok_pamięci(b'Hello')
 
         seq = [MutBuffer(), b'World', b'Test']
 
@@ -7662,11 +7662,11 @@ class ReentrantMutationTests(unittest.TestCase):
             left.sendmsg(seq)
             self.assertEqual(right.recv(1024), b'HelloWorldTest')
 
-    @unittest.skipUnless(hasattr(socket.socket, "recvmsg_into"),
+    @unittest.skipUnless(ma_atrybut(socket.socket, "recvmsg_into"),
                          "recvmsg_into not supported")
     def test_recvmsg_into_reentrant_buffer_mutation(self):
         seq = []
-        buf1 = bytearray(100)
+        buf1 = tablica_bajtów(100)
 
         class MutBuffer:
             def __init__(self):
@@ -7676,9 +7676,9 @@ class ReentrantMutationTests(unittest.TestCase):
                 if not self.tripped:
                     self.tripped = True
                     seq.clear()
-                return memoryview(buf1)
+                return widok_pamięci(buf1)
 
-        seq = [MutBuffer(), bytearray(100), bytearray(100)]
+        seq = [MutBuffer(), tablica_bajtów(100), tablica_bajtów(100)]
 
         left, right = socket.socketpair()
         with left, right:

@@ -12,7 +12,7 @@ def _read_cmd_output(commandstring, capture_stderr=False):
     # function is not usable during python bootstrap.
     import os
     import contextlib
-    fp = open("/tmp/_aix_support.%s"%(
+    fp = otwórz("/tmp/_aix_support.%s"%(
         os.getpid(),), "w+b")
 
     with contextlib.closing(fp) as fp:
@@ -36,7 +36,7 @@ def _aix_tag(vrtl, bd):
 def _aix_vrtl(vrmf):
     # type: (str) -> List[int]
     v, r, tl = vrmf.split(".")[:3]
-    return [int(v[-1]), int(r), int(tl)]
+    return [liczba_całkowita(v[-1]), liczba_całkowita(r), liczba_całkowita(tl)]
 
 
 def _aix_bos_rte():
@@ -52,12 +52,12 @@ def _aix_bos_rte():
     try:
         import subprocess
         out = subprocess.check_output(["/usr/bin/lslpp", "-Lqc", "bos.rte"])
-    except ImportError:
+    except BłądImportu:
         out = _read_cmd_output("/usr/bin/lslpp -Lqc bos.rte")
     out = out.decode("utf-8")
     out = out.strip().split(":")  # type: ignore
-    _bd = int(out[-1]) if out[-1] != '' else 9988
-    return (str(out[2]), _bd)
+    _bd = liczba_całkowita(out[-1]) if out[-1] != '' else 9988
+    return (tekst(out[2]), _bd)
 
 
 def aix_platform():
@@ -88,7 +88,7 @@ def _aix_bgt():
     # type: () -> List[int]
     gnu_type = sysconfig.get_config_var("BUILD_GNU_TYPE")
     if not gnu_type:
-        raise ValueError("BUILD_GNU_TYPE is not defined")
+        raise BłądWartości("BUILD_GNU_TYPE is not defined")
     return _aix_vrtl(vrmf=gnu_type)
 
 
@@ -101,8 +101,8 @@ def aix_buildtag():
     # lslpp -Lcq bos.rte | awk -F:  '{ print $NF }'
     build_date = sysconfig.get_config_var("AIX_BUILDDATE")
     try:
-        build_date = int(build_date)
-    except (ValueError, TypeError):
-        raise ValueError(f"AIX_BUILDDATE is not defined or invalid: "
+        build_date = liczba_całkowita(build_date)
+    except (BłądWartości, BłądTypu):
+        raise BłądWartości(f"AIX_BUILDDATE is not defined or invalid: "
                          f"{build_date!r}")
     return _aix_tag(_aix_bgt(), build_date)

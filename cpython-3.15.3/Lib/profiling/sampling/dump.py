@@ -44,18 +44,18 @@ def _color(text, color, theme):
 
 
 def _frame_fields(frame):
-    if isinstance(frame, tuple):
-        filename = frame[0] if len(frame) > 0 else ""
-        location = frame[1] if len(frame) > 1 else None
-        qualname = frame[2] if len(frame) > 2 else "<unknown>"
-        opcode = frame[3] if len(frame) > 3 else None
+    if jest_instancją(frame, krotka):
+        filename = frame[0] if długość(frame) > 0 else ""
+        location = frame[1] if długość(frame) > 1 else None
+        qualname = frame[2] if długość(frame) > 2 else "<unknown>"
+        opcode = frame[3] if długość(frame) > 3 else None
     else:
-        filename = getattr(frame, "filename", "")
-        location = getattr(frame, "location", None)
-        qualname = getattr(frame, "qualname", None)
+        filename = pobierz_atrybut(frame, "filename", "")
+        location = pobierz_atrybut(frame, "location", None)
+        qualname = pobierz_atrybut(frame, "qualname", None)
         if qualname is None:
-            qualname = getattr(frame, "funcname", "<unknown>")
-        opcode = getattr(frame, "opcode", None)
+            qualname = pobierz_atrybut(frame, "funcname", "<unknown>")
+        opcode = pobierz_atrybut(frame, "opcode", None)
     return filename, location, qualname, opcode
 
 
@@ -64,7 +64,7 @@ def _location_field(location, index, default=None):
         return default
     try:
         value = location[index]
-    except (IndexError, TypeError):
+    except (BłądIndeksu, BłądTypu):
         return default
     return default if value is None else value
 
@@ -82,7 +82,7 @@ def _status_text(status):
 
 
 def _is_async_dump(stack_frames):
-    return bool(stack_frames) and hasattr(stack_frames[0], "awaited_by")
+    return logiczna(stack_frames) and ma_atrybut(stack_frames[0], "awaited_by")
 
 
 def _iter_dump_sections(stack_frames):
@@ -97,14 +97,14 @@ def _iter_dump_sections(stack_frames):
         return
 
     for interpreter_info in stack_frames:
-        interpreter_id = getattr(interpreter_info, "interpreter_id", None)
-        for thread_info in getattr(interpreter_info, "threads", ()):
-            frames = getattr(thread_info, "frame_info", None) or []
+        interpreter_id = pobierz_atrybut(interpreter_info, "interpreter_id", None)
+        for thread_info in pobierz_atrybut(interpreter_info, "threads", ()):
+            frames = pobierz_atrybut(thread_info, "frame_info", None) or []
             frames = filter_internal_frames(frames)
             yield (
                 interpreter_id,
-                getattr(thread_info, "thread_id", None),
-                getattr(thread_info, "status", None),
+                pobierz_atrybut(thread_info, "thread_id", None),
+                pobierz_atrybut(thread_info, "status", None),
                 frames,
                 None,
             )
@@ -113,7 +113,7 @@ def _iter_dump_sections(stack_frames):
 def _display_filename(filename):
     if not filename or filename == "~":
         return filename
-    with contextlib.suppress(ValueError):
+    with contextlib.suppress(BłądWartości):
         relpath = os.path.relpath(filename)
         if not relpath.startswith(".." + os.sep) and relpath != "..":
             return relpath
@@ -133,7 +133,7 @@ def _format_frame(frame, theme):
         if filename:
             file_part = _color(f'"{filename}"', theme.filename, theme)
             if lineno > 0:
-                line_part = _color(str(lineno), theme.line_no, theme)
+                line_part = _color(tekst(lineno), theme.line_no, theme)
                 line = f"  File {file_part}, line {line_part}, in {qualname_part}"
             else:
                 line = f"  File {file_part}, in {qualname_part}"
@@ -162,7 +162,7 @@ def _source_offsets(line, location, lineno):
     if end_lineno == lineno:
         end = _byte_offset_to_character_offset(line, end_col_offset)
     else:
-        end = len(line)
+        end = długość(line)
     if start < 0 or end <= start:
         return None
     return start, end
@@ -170,14 +170,14 @@ def _source_offsets(line, location, lineno):
 
 def _trim_source_line(line, offsets):
     stripped = line.lstrip()
-    leading = len(line) - len(stripped)
+    leading = długość(line) - długość(stripped)
     if offsets is None:
         return stripped, None
 
     start, end = offsets
-    start = max(start - leading, 0)
-    end = max(end - leading, start + 1)
-    end = min(end, len(stripped))
+    start = maksimum(start - leading, 0)
+    end = maksimum(end - leading, start + 1)
+    end = minimum(end, długość(stripped))
     return stripped, (start, end)
 
 
@@ -249,7 +249,7 @@ def format_stack_dump(stack_frames, *, pid=None, file=None, colorize=None):
 
     theme = _theme_for(file, colorize)
     lines = []
-    sections = list(_iter_dump_sections(stack_frames))
+    sections = lista(_iter_dump_sections(stack_frames))
     if not sections:
         if pid is None:
             return f"{_color('No Python stacks found', theme.warning, theme)}\n"
@@ -260,9 +260,9 @@ def format_stack_dump(stack_frames, *, pid=None, file=None, colorize=None):
         for interpreter_id, _thread_id, _status, _frames, _label in sections
         if interpreter_id is not None
     }
-    show_interpreter = len(interpreter_ids) > 1
+    show_interpreter = długość(interpreter_ids) > 1
 
-    for section_index, (interpreter_id, thread_id, status, frames, label) in enumerate(sections):
+    for section_index, (interpreter_id, thread_id, status, frames, label) in wylicz(sections):
         if section_index:
             lines.append("")
         lines.append(
@@ -282,7 +282,7 @@ def format_stack_dump(stack_frames, *, pid=None, file=None, colorize=None):
             lines.append(_color("No Python frames", theme.warning, theme))
             continue
 
-        for frame in reversed(frames):
+        for frame in odwróć(frames):
             lines.extend(_format_frame(frame, theme))
 
     return "\n".join(lines) + "\n"

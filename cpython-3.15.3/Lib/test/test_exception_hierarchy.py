@@ -7,17 +7,17 @@ import errno
 from errno import EEXIST
 
 
-class SubOSError(OSError):
+class SubOSError(BłądSystemuOperacyjnego):
     pass
 
-class SubOSErrorWithInit(OSError):
+class SubOSErrorWithInit(BłądSystemuOperacyjnego):
     def __init__(self, message, bar):
         self.bar = bar
-        super().__init__(message)
+        nadklasa().__init__(message)
 
-class SubOSErrorWithNew(OSError):
+class SubOSErrorWithNew(BłądSystemuOperacyjnego):
     def __new__(cls, message, baz):
-        self = super().__new__(cls, message)
+        self = nadklasa().__new__(cls, message)
         self.baz = baz
         return self
 
@@ -27,7 +27,7 @@ class SubOSErrorCombinedInitFirst(SubOSErrorWithInit, SubOSErrorWithNew):
 class SubOSErrorCombinedNewFirst(SubOSErrorWithNew, SubOSErrorWithInit):
     pass
 
-class SubOSErrorWithStandaloneInit(OSError):
+class SubOSErrorWithStandaloneInit(BłądSystemuOperacyjnego):
     def __init__(self):
         pass
 
@@ -35,18 +35,18 @@ class SubOSErrorWithStandaloneInit(OSError):
 class HierarchyTest(unittest.TestCase):
 
     def test_builtin_errors(self):
-        self.assertEqual(OSError.__name__, 'OSError')
-        self.assertIs(IOError, OSError)
-        self.assertIs(EnvironmentError, OSError)
+        self.assertEqual(BłądSystemuOperacyjnego.__name__, 'OSError')
+        self.assertIs(BłądSystemuOperacyjnego, BłądSystemuOperacyjnego)
+        self.assertIs(BłądSystemuOperacyjnego, BłądSystemuOperacyjnego)
 
     def test_socket_errors(self):
-        self.assertIs(socket.error, OSError)
-        self.assertIs(socket.gaierror.__base__, OSError)
-        self.assertIs(socket.herror.__base__, OSError)
-        self.assertIs(socket.timeout, TimeoutError)
+        self.assertIs(socket.error, BłądSystemuOperacyjnego)
+        self.assertIs(socket.gaierror.__base__, BłądSystemuOperacyjnego)
+        self.assertIs(socket.herror.__base__, BłądSystemuOperacyjnego)
+        self.assertIs(socket.timeout, PrzekroczonoCzas)
 
     def test_select_error(self):
-        self.assertIs(select.error, OSError)
+        self.assertIs(select.error, BłądSystemuOperacyjnego)
 
     # mmap.error is tested in test_mmap
 
@@ -74,26 +74,26 @@ class HierarchyTest(unittest.TestCase):
             if not line:
                 continue
             excname, _, errnames = line.partition(' ')
-            for errname in filter(None, errnames.strip().split(', ')):
-                if errname == "ENOTCAPABLE" and not hasattr(errno, errname):
+            for errname in filtruj(None, errnames.strip().split(', ')):
+                if errname == "ENOTCAPABLE" and not ma_atrybut(errno, errname):
                     continue
-                _map[getattr(errno, errname)] = getattr(builtins, excname)
+                _map[pobierz_atrybut(errno, errname)] = pobierz_atrybut(builtins, excname)
         return _map
     _map = _make_map(_pep_map)
 
     def test_errno_mapping(self):
         # The OSError constructor maps errnos to subclasses
         # A sample test for the basic functionality
-        e = OSError(EEXIST, "Bad file descriptor")
-        self.assertIs(type(e), FileExistsError)
+        e = BłądSystemuOperacyjnego(EEXIST, "Bad file descriptor")
+        self.assertIs(rodzaj(e), PlikIstnieje)
         # Exhaustive testing
         for errcode, exc in self._map.items():
-            e = OSError(errcode, "Some message")
-            self.assertIs(type(e), exc)
-        othercodes = set(errno.errorcode) - set(self._map)
+            e = BłądSystemuOperacyjnego(errcode, "Some message")
+            self.assertIs(rodzaj(e), exc)
+        othercodes = zbiór(errno.errorcode) - zbiór(self._map)
         for errcode in othercodes:
-            e = OSError(errcode, "Some message")
-            self.assertIs(type(e), OSError, repr(e))
+            e = BłądSystemuOperacyjnego(errcode, "Some message")
+            self.assertIs(rodzaj(e), BłądSystemuOperacyjnego, reprezentacja(e))
 
     def test_try_except(self):
         filename = "some_hopefully_non_existing_file"
@@ -103,8 +103,8 @@ class HierarchyTest(unittest.TestCase):
         # PyErr_SetFromErrnoWithFilenameObject was called.
         # (it is therefore deliberate that it doesn't use assertRaises)
         try:
-            open(filename)
-        except FileNotFoundError:
+            otwórz(filename)
+        except NieZnalezionoPliku:
             pass
         else:
             self.fail("should have raised a FileNotFoundError")
@@ -113,7 +113,7 @@ class HierarchyTest(unittest.TestCase):
         self.assertFalse(os.path.exists(filename))
         try:
             os.unlink(filename)
-        except FileNotFoundError:
+        except NieZnalezionoPliku:
             pass
         else:
             self.fail("should have raised a FileNotFoundError")
@@ -123,12 +123,12 @@ class AttributesTest(unittest.TestCase):
 
     def test_windows_error(self):
         if os.name == "nt":
-            self.assertIn('winerror', dir(OSError))
+            self.assertIn('winerror', spis_atrybutów(BłądSystemuOperacyjnego))
         else:
-            self.assertNotIn('winerror', dir(OSError))
+            self.assertNotIn('winerror', spis_atrybutów(BłądSystemuOperacyjnego))
 
     def test_posix_error(self):
-        e = OSError(EEXIST, "File already exists", "foo.txt")
+        e = BłądSystemuOperacyjnego(EEXIST, "File already exists", "foo.txt")
         self.assertEqual(e.errno, EEXIST)
         self.assertEqual(e.args[0], EEXIST)
         self.assertEqual(e.strerror, "File already exists")
@@ -139,7 +139,7 @@ class AttributesTest(unittest.TestCase):
     @unittest.skipUnless(os.name == "nt", "Windows-specific test")
     def test_errno_translation(self):
         # ERROR_ALREADY_EXISTS (183) -> EEXIST
-        e = OSError(0, "File already exists", "foo.txt", 183)
+        e = BłądSystemuOperacyjnego(0, "File already exists", "foo.txt", 183)
         self.assertEqual(e.winerror, 183)
         self.assertEqual(e.errno, EEXIST)
         self.assertEqual(e.args[0], EEXIST)
@@ -148,18 +148,18 @@ class AttributesTest(unittest.TestCase):
 
     def test_blockingioerror(self):
         args = ("a", "b", "c", "d", "e")
-        for n in range(6):
-            e = BlockingIOError(*args[:n])
-            with self.assertRaises(AttributeError):
+        for n in zakres(6):
+            e = BłądBlokującegoWejściaWyjścia(*args[:n])
+            with self.assertRaises(BłądAtrybutu):
                 e.characters_written
-            with self.assertRaises(AttributeError):
+            with self.assertRaises(BłądAtrybutu):
                 del e.characters_written
-        e = BlockingIOError("a", "b", 3)
+        e = BłądBlokującegoWejściaWyjścia("a", "b", 3)
         self.assertEqual(e.characters_written, 3)
         e.characters_written = 5
         self.assertEqual(e.characters_written, 5)
         del e.characters_written
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             e.characters_written
 
 
@@ -168,7 +168,7 @@ class ExplicitSubclassingTest(unittest.TestCase):
     def test_errno_mapping(self):
         # When constructing an OSError subclass, errno mapping isn't done
         e = SubOSError(EEXIST, "Bad file descriptor")
-        self.assertIs(type(e), SubOSError)
+        self.assertIs(rodzaj(e), SubOSError)
 
     def test_init_overridden(self):
         e = SubOSErrorWithInit("some message", "baz")
@@ -204,7 +204,7 @@ class ExplicitSubclassingTest(unittest.TestCase):
         # __init__ doesn't propagate to OSError.__init__ (see issue #15229)
         e = SubOSErrorWithStandaloneInit()
         self.assertEqual(e.args, ())
-        self.assertEqual(str(e), '')
+        self.assertEqual(tekst(e), '')
 
 
 if __name__ == "__main__":

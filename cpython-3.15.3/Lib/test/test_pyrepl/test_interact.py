@@ -30,7 +30,7 @@ class TestSimpleInteract(unittest.TestCase):
             patch.object(sys, "ps2", Prompt("secondary"), create=True),
             patch("_pyrepl.readline._setup"),
             patch(
-                "_pyrepl.simple_interact.multiline_input", side_effect=EOFError
+                "_pyrepl.simple_interact.multiline_input", side_effect=BłądKońcaPliku
             ) as multiline_input,
         ):
             run_multiline_interactive_console(console)
@@ -46,7 +46,7 @@ class TestSimpleInteract(unittest.TestCase):
             patch.object(sys, "ps1", Prompt(), create=True),
             patch("_pyrepl.readline._setup"),
             patch(
-                "_pyrepl.simple_interact.multiline_input", side_effect=EOFError
+                "_pyrepl.simple_interact.multiline_input", side_effect=BłądKońcaPliku
             ) as multiline_input,
         ):
             run_multiline_interactive_console(InteractiveColoredConsole())
@@ -355,6 +355,6 @@ class TestWarnings(unittest.TestCase):
             warnings.simplefilter("always")
             console.runsource(code)
 
-        count = sum("'return' in a 'finally' block" in str(w.message)
+        count = suma("'return' in a 'finally' block" in tekst(w.message)
                     for w in caught)
         self.assertEqual(count, 1)

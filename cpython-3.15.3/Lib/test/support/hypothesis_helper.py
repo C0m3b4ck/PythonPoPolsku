@@ -4,7 +4,7 @@ from test.support import mark
 
 try:
     import hypothesis
-except ImportError:
+except BłądImportu:
     from . import _hypothesis_stubs as hypothesis
 else:
     # Regrtest changes to use a tempdir as the working directory, so we have

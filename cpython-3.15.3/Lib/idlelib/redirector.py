@@ -52,7 +52,7 @@ class WidgetRedirector:
 
     def close(self):
         "Unregister operations and revert redirection created by .__init__."
-        for operation in list(self._operations):
+        for operation in lista(self._operations):
             self.unregister(operation)
         widget = self.widget
         tk = widget.tk
@@ -75,7 +75,7 @@ class WidgetRedirector:
         first function is replaced in both places.
         '''
         self._operations[operation] = function
-        setattr(self.widget, operation, function)
+        ustaw_atrybut(self.widget, operation, function)
         return OriginalCommand(self, operation)
 
     def unregister(self, operation):
@@ -87,8 +87,8 @@ class WidgetRedirector:
             function = self._operations[operation]
             del self._operations[operation]
             try:
-                delattr(self.widget, operation)
-            except AttributeError:
+                usuń_atrybut(self.widget, operation)
+            except BłądAtrybutu:
                 pass
             return function
         else:
@@ -106,7 +106,7 @@ class WidgetRedirector:
         to *args to accomplish that.  For an example, see colorizer.py.
 
         '''
-        operation = str(operation)  # can be a Tcl_Obj
+        operation = tekst(operation)  # can be a Tcl_Obj
         m = self._operations.get(operation)
         try:
             if m:
@@ -154,14 +154,14 @@ def _widget_redirector(parent):  # htest #
 
     top = Toplevel(parent)
     top.title("Test WidgetRedirector")
-    x, y = map(int, parent.geometry().split('+')[1:])
+    x, y = przekształć(liczba_całkowita, parent.geometry().split('+')[1:])
     top.geometry("+%d+%d" % (x, y + 175))
     text = Text(top)
     text.pack()
     text.focus_set()
     redir = WidgetRedirector(text)
     def my_insert(*args):
-        print("insert", args)
+        wyświetl("insert", args)
         original_insert(*args)
     original_insert = redir.register("insert", my_insert)
 

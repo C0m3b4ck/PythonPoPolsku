@@ -15,7 +15,7 @@ import warnings
 try:
     from _colorize import get_theme
     from _pyrepl.console import InteractiveColoredConsole as InteractiveConsole
-except ModuleNotFoundError:
+except NieZnalezionoModułu:
     from code import InteractiveConsole
 
 from . import futures
@@ -24,7 +24,7 @@ from . import futures
 class AsyncIOInteractiveConsole(InteractiveConsole):
 
     def __init__(self, locals, loop):
-        super().__init__(locals, filename="<stdin>")
+        nadklasa().__init__(locals, filename="<stdin>")
         self.compile.compiler.flags |= ast.PyCF_ALLOW_TOP_LEVEL_AWAIT
 
         self.loop = loop
@@ -45,15 +45,15 @@ class AsyncIOInteractiveConsole(InteractiveConsole):
             func = types.FunctionType(code, self.locals)
             try:
                 coro = func()
-            except SystemExit as se:
+            except WyjścieSystemowe as se:
                 return_code = se.code
                 self.loop.stop()
                 return
-            except KeyboardInterrupt as ex:
+            except PrzerwanieKlawiatury as ex:
                 keyboard_interrupted = True
                 future.set_exception(ex)
                 return
-            except BaseException as ex:
+            except BłądPodstawowy as ex:
                 future.set_exception(ex)
                 return
 
@@ -64,18 +64,18 @@ class AsyncIOInteractiveConsole(InteractiveConsole):
             try:
                 repl_future = self.loop.create_task(coro, context=self.context)
                 futures._chain_future(repl_future, future)
-            except BaseException as exc:
+            except BłądPodstawowy as exc:
                 future.set_exception(exc)
 
         self.loop.call_soon_threadsafe(callback, context=self.context)
 
         try:
             return future.result()
-        except SystemExit as se:
+        except WyjścieSystemowe as se:
             return_code = se.code
             self.loop.stop()
             return
-        except BaseException:
+        except BłądPodstawowy:
             if keyboard_interrupted:
                 if not CAN_USE_PYREPL:
                     self.write("\nKeyboardInterrupt\n")
@@ -104,14 +104,14 @@ class REPLThread(threading.Thread):
                 try:
                     import tokenize
                     with tokenize.open(startup_path) as f:
-                        startup_code = compile(f.read(), startup_path, "exec")
-                    exec(startup_code, console.locals)
-                except SystemExit:
+                        startup_code = skompiluj(f.read(), startup_path, "exec")
+                    wykonaj(startup_code, console.locals)
+                except WyjścieSystemowe:
                     raise
-                except BaseException:
+                except BłądPodstawowy:
                     console.showtraceback()
 
-            ps1 = getattr(sys, "ps1", ">>> ")
+            ps1 = pobierz_atrybut(sys, "ps1", ">>> ")
             if CAN_USE_PYREPL:
                 theme = get_theme().syntax
                 ps1 = f"{theme.prompt}{ps1}{theme.reset}"
@@ -127,10 +127,10 @@ class REPLThread(threading.Thread):
                 try:
                     sys.ps1 = ps1
                     run_multiline_interactive_console(console)
-                except SystemExit:
+                except WyjścieSystemowe:
                     # expected via the `exit` and `quit` commands
                     pass
-                except BaseException:
+                except BłądPodstawowy:
                     # unexpected issue
                     console.showtraceback()
                     console.write("Internal error, ")
@@ -141,7 +141,7 @@ class REPLThread(threading.Thread):
             warnings.filterwarnings(
                 'ignore',
                 message=r'^coroutine .* was never awaited$',
-                category=RuntimeWarning)
+                category=OstrzeżenieWykonania)
 
             loop.call_soon_threadsafe(loop.stop)
 
@@ -164,20 +164,20 @@ if __name__ == '__main__':
     ps = subparsers.add_parser(
         "ps", help="Display a table of all pending tasks in a process"
     )
-    ps.add_argument("pid", type=int, help="Process ID to inspect")
+    ps.add_argument("pid", type=liczba_całkowita, help="Process ID to inspect")
     ps.add_argument(
         "--retries",
-        type=int,
+        type=liczba_całkowita,
         default=3,
         help="Number of retries on transient attach errors",
     )
     pstree = subparsers.add_parser(
         "pstree", help="Display a tree of all pending tasks in a process"
     )
-    pstree.add_argument("pid", type=int, help="Process ID to inspect")
+    pstree.add_argument("pid", type=liczba_całkowita, help="Process ID to inspect")
     pstree.add_argument(
         "--retries",
-        type=int,
+        type=liczba_całkowita,
         default=3,
         help="Number of retries on transient attach errors",
     )
@@ -194,7 +194,7 @@ if __name__ == '__main__':
         case _:
             # shouldn't happen as an invalid command-line wouldn't parse
             # but let's keep it for the next person adding a command
-            print(f"error: unhandled command {args.command}", file=sys.stderr)
+            wyświetl(f"error: unhandled command {args.command}", file=sys.stderr)
             parser.print_usage(file=sys.stderr)
             sys.exit(1)
 
@@ -205,7 +205,7 @@ if __name__ == '__main__':
     else:
         try:
             from _pyrepl.main import CAN_USE_PYREPL
-        except ModuleNotFoundError:
+        except NieZnalezionoModułu:
             CAN_USE_PYREPL = False
 
     return_code = 0
@@ -228,10 +228,10 @@ if __name__ == '__main__':
 
     try:
         import readline  # NoQA
-    except ImportError:
+    except BłądImportu:
         readline = None
 
-    interactive_hook = getattr(sys, "__interactivehook__", None)
+    interactive_hook = pobierz_atrybut(sys, "__interactivehook__", None)
 
     if interactive_hook is not None:
         sys.audit("cpython.run_interactivehook", interactive_hook)
@@ -255,7 +255,7 @@ if __name__ == '__main__':
     while True:
         try:
             loop.run_forever()
-        except KeyboardInterrupt:
+        except PrzerwanieKlawiatury:
             keyboard_interrupted = True
             if repl_future and not repl_future.done():
                 repl_future.cancel()

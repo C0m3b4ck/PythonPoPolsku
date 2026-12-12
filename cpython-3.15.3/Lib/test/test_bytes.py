@@ -34,7 +34,7 @@ if sys.flags.bytes_warning:
     def check_bytes_warnings(func):
         @functools.wraps(func)
         def wrapper(*args, **kw):
-            with warnings_helper.check_warnings(('', BytesWarning)):
+            with warnings_helper.check_warnings(('', OstrzeżenieBajtów)):
                 return func(*args, **kw)
         return wrapper
 else:
@@ -52,7 +52,7 @@ class Indexable:
 
 @contextlib.contextmanager
 def inject_memory_error(testcase, start=0):
-    with testcase.assertRaises(MemoryError):
+    with testcase.assertRaises(BłądPamięci):
         with support.inject_memory_error_cm(start):
             yield
 
@@ -60,12 +60,12 @@ def inject_memory_error(testcase, start=0):
 class BaseBytesTest:
 
     def assertTypedEqual(self, actual, expected):
-        self.assertIs(type(actual), type(expected))
+        self.assertIs(rodzaj(actual), rodzaj(expected))
         self.assertEqual(actual, expected)
 
     def test_basics(self):
         b = self.type2test()
-        self.assertEqual(type(b), self.type2test)
+        self.assertEqual(rodzaj(b), self.type2test)
         self.assertEqual(b.__class__, self.type2test)
 
     def test_copy(self):
@@ -73,43 +73,43 @@ class BaseBytesTest:
         for copy_method in (copy.copy, copy.deepcopy):
             b = copy_method(a)
             self.assertEqual(a, b)
-            self.assertEqual(type(a), type(b))
+            self.assertEqual(rodzaj(a), rodzaj(b))
 
     def test_empty_sequence(self):
         b = self.type2test()
-        self.assertEqual(len(b), 0)
-        self.assertRaises(IndexError, lambda: b[0])
-        self.assertRaises(IndexError, lambda: b[1])
-        self.assertRaises(IndexError, lambda: b[sys.maxsize])
-        self.assertRaises(IndexError, lambda: b[sys.maxsize+1])
-        self.assertRaises(IndexError, lambda: b[10**100])
-        self.assertRaises(IndexError, lambda: b[-1])
-        self.assertRaises(IndexError, lambda: b[-2])
-        self.assertRaises(IndexError, lambda: b[-sys.maxsize])
-        self.assertRaises(IndexError, lambda: b[-sys.maxsize-1])
-        self.assertRaises(IndexError, lambda: b[-sys.maxsize-2])
-        self.assertRaises(IndexError, lambda: b[-10**100])
+        self.assertEqual(długość(b), 0)
+        self.assertRaises(BłądIndeksu, lambda: b[0])
+        self.assertRaises(BłądIndeksu, lambda: b[1])
+        self.assertRaises(BłądIndeksu, lambda: b[sys.maxsize])
+        self.assertRaises(BłądIndeksu, lambda: b[sys.maxsize+1])
+        self.assertRaises(BłądIndeksu, lambda: b[10**100])
+        self.assertRaises(BłądIndeksu, lambda: b[-1])
+        self.assertRaises(BłądIndeksu, lambda: b[-2])
+        self.assertRaises(BłądIndeksu, lambda: b[-sys.maxsize])
+        self.assertRaises(BłądIndeksu, lambda: b[-sys.maxsize-1])
+        self.assertRaises(BłądIndeksu, lambda: b[-sys.maxsize-2])
+        self.assertRaises(BłądIndeksu, lambda: b[-10**100])
 
     def test_from_iterable(self):
-        b = self.type2test(range(256))
-        self.assertEqual(len(b), 256)
-        self.assertEqual(list(b), list(range(256)))
+        b = self.type2test(zakres(256))
+        self.assertEqual(długość(b), 256)
+        self.assertEqual(lista(b), lista(zakres(256)))
 
         # Non-sequence iterable.
         b = self.type2test({42})
         self.assertEqual(b, b"*")
         b = self.type2test({43, 45})
-        self.assertIn(tuple(b), {(43, 45), (45, 43)})
+        self.assertIn(krotka(b), {(43, 45), (45, 43)})
 
         # Iterator that has a __length_hint__.
-        b = self.type2test(iter(range(256)))
-        self.assertEqual(len(b), 256)
-        self.assertEqual(list(b), list(range(256)))
+        b = self.type2test(iterator(zakres(256)))
+        self.assertEqual(długość(b), 256)
+        self.assertEqual(lista(b), lista(zakres(256)))
 
         # Iterator that doesn't have a __length_hint__.
-        b = self.type2test(i for i in range(256) if i % 2)
-        self.assertEqual(len(b), 128)
-        self.assertEqual(list(b), list(range(256))[1::2])
+        b = self.type2test(i for i in zakres(256) if i % 2)
+        self.assertEqual(długość(b), 128)
+        self.assertEqual(lista(b), lista(zakres(256))[1::2])
 
         # Sequence without __iter__.
         class S:
@@ -120,17 +120,17 @@ class BaseBytesTest:
 
     def test_from_tuple(self):
         # There is a special case for tuples.
-        b = self.type2test(tuple(range(256)))
-        self.assertEqual(len(b), 256)
-        self.assertEqual(list(b), list(range(256)))
+        b = self.type2test(krotka(zakres(256)))
+        self.assertEqual(długość(b), 256)
+        self.assertEqual(lista(b), lista(zakres(256)))
         b = self.type2test((1, 2, 3))
         self.assertEqual(b, b"\x01\x02\x03")
 
     def test_from_list(self):
         # There is a special case for lists.
-        b = self.type2test(list(range(256)))
-        self.assertEqual(len(b), 256)
-        self.assertEqual(list(b), list(range(256)))
+        b = self.type2test(lista(zakres(256)))
+        self.assertEqual(długość(b), 256)
+        self.assertEqual(lista(b), lista(zakres(256)))
         b = self.type2test([1, 2, 3])
         self.assertEqual(b, b"\x01\x02\x03")
 
@@ -141,22 +141,22 @@ class BaseBytesTest:
                 a.clear()
                 return 42
         a = [X(), X()]
-        self.assertEqual(bytes(a), b'*')
+        self.assertEqual(bajty(a), b'*')
 
         class Y:
             def __index__(self):
-                if len(a) < 1000:
+                if długość(a) < 1000:
                     a.append(self)
                 return 42
         a = [Y()]
-        self.assertEqual(bytes(a), b'*' * 1000)  # should not crash
+        self.assertEqual(bajty(a), b'*' * 1000)  # should not crash
 
     def test_from_index(self):
         b = self.type2test([Indexable(), Indexable(1), Indexable(254),
                             Indexable(255)])
-        self.assertEqual(list(b), [0, 1, 254, 255])
-        self.assertRaises(ValueError, self.type2test, [Indexable(-1)])
-        self.assertRaises(ValueError, self.type2test, [Indexable(256)])
+        self.assertEqual(lista(b), [0, 1, 254, 255])
+        self.assertRaises(BłądWartości, self.type2test, [Indexable(-1)])
+        self.assertRaises(BłądWartości, self.type2test, [Indexable(256)])
 
     def test_from_buffer(self):
         a = self.type2test(array.array('B', [1, 2, 3]))
@@ -166,9 +166,9 @@ class BaseBytesTest:
 
         # Issues #29159 and #34974.
         # Fallback when __index__ raises a TypeError
-        class B(bytes):
+        class B(bajty):
             def __index__(self):
-                raise TypeError
+                raise BłądTypu
 
         self.assertEqual(self.type2test(B(b"foobar")), b"foobar")
 
@@ -176,52 +176,52 @@ class BaseBytesTest:
         self.assertEqual(self.type2test(0), b'')
         self.assertEqual(self.type2test(1), b'\x00')
         self.assertEqual(self.type2test(5), b'\x00\x00\x00\x00\x00')
-        self.assertRaises(ValueError, self.type2test, -1)
+        self.assertRaises(BłądWartości, self.type2test, -1)
 
         self.assertEqual(self.type2test('0', 'ascii'), b'0')
         self.assertEqual(self.type2test(b'0'), b'0')
-        self.assertRaises(OverflowError, self.type2test, sys.maxsize + 1)
+        self.assertRaises(BłądPrzepełnienia, self.type2test, sys.maxsize + 1)
 
     def test_constructor_type_errors(self):
-        self.assertRaises(TypeError, self.type2test, 0.0)
+        self.assertRaises(BłądTypu, self.type2test, 0.0)
         class C:
             pass
-        self.assertRaises(TypeError, self.type2test, ["0"])
-        self.assertRaises(TypeError, self.type2test, [0.0])
-        self.assertRaises(TypeError, self.type2test, [None])
-        self.assertRaises(TypeError, self.type2test, [C()])
-        self.assertRaises(TypeError, self.type2test, encoding='ascii')
-        self.assertRaises(TypeError, self.type2test, errors='ignore')
-        self.assertRaises(TypeError, self.type2test, 0, 'ascii')
-        self.assertRaises(TypeError, self.type2test, b'', 'ascii')
-        self.assertRaises(TypeError, self.type2test, 0, errors='ignore')
-        self.assertRaises(TypeError, self.type2test, b'', errors='ignore')
-        self.assertRaises(TypeError, self.type2test, '')
-        self.assertRaises(TypeError, self.type2test, '', errors='ignore')
-        self.assertRaises(TypeError, self.type2test, '', b'ascii')
-        self.assertRaises(TypeError, self.type2test, '', 'ascii', b'ignore')
+        self.assertRaises(BłądTypu, self.type2test, ["0"])
+        self.assertRaises(BłądTypu, self.type2test, [0.0])
+        self.assertRaises(BłądTypu, self.type2test, [None])
+        self.assertRaises(BłądTypu, self.type2test, [C()])
+        self.assertRaises(BłądTypu, self.type2test, encoding='ascii')
+        self.assertRaises(BłądTypu, self.type2test, errors='ignore')
+        self.assertRaises(BłądTypu, self.type2test, 0, 'ascii')
+        self.assertRaises(BłądTypu, self.type2test, b'', 'ascii')
+        self.assertRaises(BłądTypu, self.type2test, 0, errors='ignore')
+        self.assertRaises(BłądTypu, self.type2test, b'', errors='ignore')
+        self.assertRaises(BłądTypu, self.type2test, '')
+        self.assertRaises(BłądTypu, self.type2test, '', errors='ignore')
+        self.assertRaises(BłądTypu, self.type2test, '', b'ascii')
+        self.assertRaises(BłądTypu, self.type2test, '', 'ascii', b'ignore')
 
     def test_constructor_value_errors(self):
-        self.assertRaises(ValueError, self.type2test, [-1])
-        self.assertRaises(ValueError, self.type2test, [-sys.maxsize])
-        self.assertRaises(ValueError, self.type2test, [-sys.maxsize-1])
-        self.assertRaises(ValueError, self.type2test, [-sys.maxsize-2])
-        self.assertRaises(ValueError, self.type2test, [-10**100])
-        self.assertRaises(ValueError, self.type2test, [256])
-        self.assertRaises(ValueError, self.type2test, [257])
-        self.assertRaises(ValueError, self.type2test, [sys.maxsize])
-        self.assertRaises(ValueError, self.type2test, [sys.maxsize+1])
-        self.assertRaises(ValueError, self.type2test, [10**100])
+        self.assertRaises(BłądWartości, self.type2test, [-1])
+        self.assertRaises(BłądWartości, self.type2test, [-sys.maxsize])
+        self.assertRaises(BłądWartości, self.type2test, [-sys.maxsize-1])
+        self.assertRaises(BłądWartości, self.type2test, [-sys.maxsize-2])
+        self.assertRaises(BłądWartości, self.type2test, [-10**100])
+        self.assertRaises(BłądWartości, self.type2test, [256])
+        self.assertRaises(BłądWartości, self.type2test, [257])
+        self.assertRaises(BłądWartości, self.type2test, [sys.maxsize])
+        self.assertRaises(BłądWartości, self.type2test, [sys.maxsize+1])
+        self.assertRaises(BłądWartości, self.type2test, [10**100])
 
     @bigaddrspacetest
     def test_constructor_overflow(self):
         size = MAX_Py_ssize_t
-        self.assertRaises((OverflowError, MemoryError), self.type2test, size)
+        self.assertRaises((BłądPrzepełnienia, BłądPamięci), self.type2test, size)
         try:
             # Should either pass or raise an error (e.g. on debug builds with
             # additional malloc() overhead), but shouldn't crash.
-            bytearray(size - 4)
-        except (OverflowError, MemoryError):
+            tablica_bajtów(size - 4)
+        except (BłądPrzepełnienia, BłądPamięci):
             pass
 
     def test_constructor_exceptions(self):
@@ -230,13 +230,13 @@ class BaseBytesTest:
         class BadInt:
             def __index__(self):
                 1/0
-        self.assertRaises(ZeroDivisionError, self.type2test, BadInt())
-        self.assertRaises(ZeroDivisionError, self.type2test, [BadInt()])
+        self.assertRaises(BłądDzieleniaPrzezZero, self.type2test, BadInt())
+        self.assertRaises(BłądDzieleniaPrzezZero, self.type2test, [BadInt()])
 
         class BadIterable:
             def __iter__(self):
                 1/0
-        self.assertRaises(ZeroDivisionError, self.type2test, BadIterable())
+        self.assertRaises(BłądDzieleniaPrzezZero, self.type2test, BadIterable())
 
     def test_compare(self):
         b1 = self.type2test([1, 2, 3])
@@ -272,19 +272,19 @@ class BaseBytesTest:
         self.assertEqual(self.type2test(b"a\0b\0c\0") == "abc", False)
         self.assertEqual(self.type2test(b"a\0\0\0b\0\0\0c\0\0\0") == "abc",
                             False)
-        self.assertEqual(self.type2test() == str(), False)
-        self.assertEqual(self.type2test() != str(), True)
+        self.assertEqual(self.type2test() == tekst(), False)
+        self.assertEqual(self.type2test() != tekst(), True)
 
     def test_reversed(self):
-        input = list(map(ord, "Hello"))
+        input = lista(przekształć(kod_znaku, "Hello"))
         b = self.type2test(input)
-        output = list(reversed(b))
+        output = lista(odwróć(b))
         input.reverse()
         self.assertEqual(output, input)
 
     def test_getslice(self):
         def by(s):
-            return self.type2test(map(ord, s))
+            return self.type2test(przekształć(kod_znaku, s))
         b = by("Hello, world")
 
         self.assertEqual(b[:5], by("Hello"))
@@ -304,7 +304,7 @@ class BaseBytesTest:
 
     def test_extended_getslice(self):
         # Test extended slicing by comparing with list slicing.
-        L = list(range(255))
+        L = lista(zakres(255))
         b = self.type2test(L)
         indices = (0, None, 1, 3, 19, 100, sys.maxsize, -1, -2, -31, -100)
         for start in indices:
@@ -318,7 +318,7 @@ class BaseBytesTest:
         for enc in ("utf-8", "utf-16"):
             b = self.type2test(sample, enc)
             self.assertEqual(b, self.type2test(sample.encode(enc)))
-        self.assertRaises(UnicodeEncodeError, self.type2test, sample, "latin-1")
+        self.assertRaises(BłądKodowaniaUnicode, self.type2test, sample, "latin-1")
         b = self.type2test(sample, "latin-1", "ignore")
         self.assertEqual(b, self.type2test(sample[:-3], "utf-8"))
 
@@ -329,7 +329,7 @@ class BaseBytesTest:
             self.assertEqual(b.decode(enc), sample)
         sample = "Hello world\n\x80\x81\xfe\xff"
         b = self.type2test(sample, "latin-1")
-        self.assertRaises(UnicodeDecodeError, b.decode, "utf-8")
+        self.assertRaises(BłądDekodowaniaUnicode, b.decode, "utf-8")
         self.assertEqual(b.decode("utf-8", "ignore"), "Hello world\n")
         self.assertEqual(b.decode(errors="ignore", encoding="utf-8"),
                          "Hello world\n")
@@ -404,39 +404,39 @@ class BaseBytesTest:
         b1 = self.type2test(b"abc")
         b2 = self.type2test(b"def")
         self.assertEqual(b1 + b2, b"abcdef")
-        self.assertEqual(b1 + bytes(b"def"), b"abcdef")
-        self.assertEqual(bytes(b"def") + b1, b"defabc")
-        self.assertRaises(TypeError, lambda: b1 + "def")
-        self.assertRaises(TypeError, lambda: "abc" + b2)
+        self.assertEqual(b1 + bajty(b"def"), b"abcdef")
+        self.assertEqual(bajty(b"def") + b1, b"defabc")
+        self.assertRaises(BłądTypu, lambda: b1 + "def")
+        self.assertRaises(BłądTypu, lambda: "abc" + b2)
 
     def test_repeat(self):
         for b in b"abc", self.type2test(b"abc"):
             self.assertEqual(b * 3, b"abcabcabc")
             self.assertEqual(b * 0, b"")
             self.assertEqual(b * -1, b"")
-            self.assertRaises(TypeError, lambda: b * 3.14)
-            self.assertRaises(TypeError, lambda: 3.14 * b)
+            self.assertRaises(BłądTypu, lambda: b * 3.14)
+            self.assertRaises(BłądTypu, lambda: 3.14 * b)
             # XXX Shouldn't bytes and bytearray agree on what to raise?
-            with self.assertRaises((OverflowError, MemoryError)):
+            with self.assertRaises((BłądPrzepełnienia, BłądPamięci)):
                 c = b * sys.maxsize
-            with self.assertRaises((OverflowError, MemoryError)):
+            with self.assertRaises((BłądPrzepełnienia, BłądPamięci)):
                 b *= sys.maxsize
 
     def test_repeat_1char(self):
-        self.assertEqual(self.type2test(b'x')*100, self.type2test([ord('x')]*100))
+        self.assertEqual(self.type2test(b'x')*100, self.type2test([kod_znaku('x')]*100))
 
     def test_contains(self):
         b = self.type2test(b"abc")
-        self.assertIn(ord('a'), b)
-        self.assertIn(int(ord('a')), b)
+        self.assertIn(kod_znaku('a'), b)
+        self.assertIn(liczba_całkowita(kod_znaku('a')), b)
         self.assertNotIn(200, b)
-        self.assertRaises(ValueError, lambda: 300 in b)
-        self.assertRaises(ValueError, lambda: -1 in b)
-        self.assertRaises(ValueError, lambda: sys.maxsize+1 in b)
-        self.assertRaises(TypeError, lambda: None in b)
-        self.assertRaises(TypeError, lambda: float(ord('a')) in b)
-        self.assertRaises(TypeError, lambda: "a" in b)
-        for f in bytes, bytearray:
+        self.assertRaises(BłądWartości, lambda: 300 in b)
+        self.assertRaises(BłądWartości, lambda: -1 in b)
+        self.assertRaises(BłądWartości, lambda: sys.maxsize+1 in b)
+        self.assertRaises(BłądTypu, lambda: None in b)
+        self.assertRaises(BłądTypu, lambda: liczba_zmiennoprzecinkowa(kod_znaku('a')) in b)
+        self.assertRaises(BłądTypu, lambda: "a" in b)
+        for f in bajty, tablica_bajtów:
             self.assertIn(f(b""), b)
             self.assertIn(f(b"a"), b)
             self.assertIn(f(b"b"), b)
@@ -450,10 +450,10 @@ class BaseBytesTest:
             self.assertNotIn(f(b"abd"), b)
 
     def test_fromhex(self):
-        self.assertRaises(TypeError, self.type2test.fromhex)
-        self.assertRaises(TypeError, self.type2test.fromhex, 1)
+        self.assertRaises(BłądTypu, self.type2test.fromhex)
+        self.assertRaises(BłądTypu, self.type2test.fromhex, 1)
         self.assertEqual(self.type2test.fromhex(''), self.type2test())
-        b = bytearray([0x1a, 0x2b, 0x30])
+        b = tablica_bajtów([0x1a, 0x2b, 0x30])
         self.assertEqual(self.type2test.fromhex('1a2B30'), b)
         self.assertEqual(self.type2test.fromhex('  1A 2B  30   '), b)
 
@@ -463,13 +463,13 @@ class BaseBytesTest:
         for c in "\x09\x0A\x0B\x0C\x0D\x20":
             self.assertEqual(self.type2test.fromhex(c), self.type2test())
         for c in "\x1C\x1D\x1E\x1F\x85\xa0\u2000\u2002\u2028":
-            self.assertRaises(ValueError, self.type2test.fromhex, c)
+            self.assertRaises(BłądWartości, self.type2test.fromhex, c)
 
         # Check that we can parse bytes and bytearray
         tests = [
-            ("bytes", bytes),
-            ("bytearray", bytearray),
-            ("memoryview", memoryview),
+            ("bytes", bajty),
+            ("bytearray", tablica_bajtów),
+            ("memoryview", widok_pamięci),
             ("array.array", lambda bs: array.array('B', bs)),
         ]
         for name, factory in tests:
@@ -478,30 +478,30 @@ class BaseBytesTest:
 
         # Invalid bytes are rejected
         for u8 in b"\0\x1C\x1D\x1E\x1F\x85\xa0":
-            b = bytes([30, 31, u8])
-            self.assertRaises(ValueError, self.type2test.fromhex, b)
+            b = bajty([30, 31, u8])
+            self.assertRaises(BłądWartości, self.type2test.fromhex, b)
 
         self.assertEqual(self.type2test.fromhex('0000'), b'\0\0')
         with self.assertRaisesRegex(
-            TypeError,
+            BłądTypu,
             r'fromhex\(\) argument must be str or bytes-like, not tuple',
         ):
             self.type2test.fromhex(())
-        self.assertRaises(ValueError, self.type2test.fromhex, 'a')
-        self.assertRaises(ValueError, self.type2test.fromhex, 'rt')
-        self.assertRaises(ValueError, self.type2test.fromhex, '1a b cd')
-        self.assertRaises(ValueError, self.type2test.fromhex, '\x00')
-        self.assertRaises(ValueError, self.type2test.fromhex, '12   \x00   34')
+        self.assertRaises(BłądWartości, self.type2test.fromhex, 'a')
+        self.assertRaises(BłądWartości, self.type2test.fromhex, 'rt')
+        self.assertRaises(BłądWartości, self.type2test.fromhex, '1a b cd')
+        self.assertRaises(BłądWartości, self.type2test.fromhex, '\x00')
+        self.assertRaises(BłądWartości, self.type2test.fromhex, '12   \x00   34')
 
         # For odd number of character(s)
         for value in ("a", "aaa", "deadbee"):
-            with self.assertRaises(ValueError) as cm:
+            with self.assertRaises(BłądWartości) as cm:
                 self.type2test.fromhex(value)
-            self.assertIn("fromhex() arg must contain an even number of hexadecimal digits", str(cm.exception))
+            self.assertIn("fromhex() arg must contain an even number of hexadecimal digits", tekst(cm.exception))
         for value, position in (("a ", 1), (" aa a ", 5), (" aa a a ", 5)):
-            with self.assertRaises(ValueError) as cm:
+            with self.assertRaises(BłądWartości) as cm:
                 self.type2test.fromhex(value)
-            self.assertIn(f"non-hexadecimal number found in fromhex() arg at position {position}", str(cm.exception))
+            self.assertIn(f"non-hexadecimal number found in fromhex() arg at position {position}", tekst(cm.exception))
 
         for data, pos in (
             # invalid first hexadecimal character
@@ -513,45 +513,45 @@ class BaseBytesTest:
             # test non-ASCII string
             ('12 3\xff 56', 4),
         ):
-            with self.assertRaises(ValueError) as cm:
+            with self.assertRaises(BłądWartości) as cm:
                 self.type2test.fromhex(data)
-            self.assertIn('at position %s' % pos, str(cm.exception))
+            self.assertIn('at position %s' % pos, tekst(cm.exception))
 
         # gh-158583: Check for out of bounds reads (uninitialized bytes).
         # Create an array from a list to not overallocate.
-        a = array.array('B', list(b'1234  '))  # Py_ISSPACE() loop
+        a = array.array('B', lista(b'1234  '))  # Py_ISSPACE() loop
         self.assertEqual(self.type2test.fromhex(a), b'\x12\x34')
 
-        a = array.array('B', list(b'12345'))  # Missing second digit
-        with self.assertRaises(ValueError):
+        a = array.array('B', lista(b'12345'))  # Missing second digit
+        with self.assertRaises(BłądWartości):
             self.type2test.fromhex(a)
 
     def test_hex(self):
-        self.assertRaises(TypeError, self.type2test.hex)
-        self.assertRaises(TypeError, self.type2test.hex, 1)
+        self.assertRaises(BłądTypu, self.type2test.hex)
+        self.assertRaises(BłądTypu, self.type2test.hex, 1)
         self.assertEqual(self.type2test(b"").hex(), "")
-        self.assertEqual(bytearray([0x1a, 0x2b, 0x30]).hex(), '1a2b30')
+        self.assertEqual(tablica_bajtów([0x1a, 0x2b, 0x30]).hex(), '1a2b30')
         self.assertEqual(self.type2test(b"\x1a\x2b\x30").hex(), '1a2b30')
-        self.assertEqual(memoryview(b"\x1a\x2b\x30").hex(), '1a2b30')
+        self.assertEqual(widok_pamięci(b"\x1a\x2b\x30").hex(), '1a2b30')
 
     def test_hex_separator_basics(self):
         three_bytes = self.type2test(b'\xb9\x01\xef')
         self.assertEqual(three_bytes.hex(), 'b901ef')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             three_bytes.hex('')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             three_bytes.hex('xx')
         self.assertEqual(three_bytes.hex(':', 0), 'b901ef')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             three_bytes.hex(None, 0)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             three_bytes.hex('\xff')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             three_bytes.hex(b'\xff')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             three_bytes.hex(b'\x80')
-        with self.assertRaises(ValueError):
-            three_bytes.hex(chr(0x100))
+        with self.assertRaises(BłądWartości):
+            three_bytes.hex(znak(0x100))
         self.assertEqual(three_bytes.hex(':', 0), 'b901ef')
         self.assertEqual(three_bytes.hex(b'\x00'), 'b9\x0001\x00ef')
         self.assertEqual(three_bytes.hex('\x00'), 'b9\x0001\x00ef')
@@ -576,18 +576,18 @@ class BaseBytesTest:
             with self.subTest(bytes_per_sep=bytes_per_sep):
                 try:
                     self.assertEqual(three_bytes.hex(':', bytes_per_sep), 'b901ef')
-                except OverflowError:
+                except BłądPrzepełnienia:
                     pass
 
         value = b'{s\005\000\000\000worldi\002\000\000\000s\005\000\000\000helloi\001\000\000\0000'
         self.assertEqual(value.hex('.', 8), '7b7305000000776f.726c646902000000.730500000068656c.6c6f690100000030')
 
     def test_hex_separator_five_bytes(self):
-        five_bytes = self.type2test(range(90,95))
+        five_bytes = self.type2test(zakres(90,95))
         self.assertEqual(five_bytes.hex(), '5a5b5c5d5e')
 
     def test_hex_separator_six_bytes(self):
-        six_bytes = self.type2test(x*3 for x in range(1, 7))
+        six_bytes = self.type2test(x*3 for x in zakres(1, 7))
         self.assertEqual(six_bytes.hex(), '0306090c0f12')
         self.assertEqual(six_bytes.hex('.', 1), '03.06.09.0c.0f.12')
         self.assertEqual(six_bytes.hex(' ', 2), '0306 090c 0f12')
@@ -606,8 +606,8 @@ class BaseBytesTest:
         # Test lengths around the SIMD threshold (16 bytes).
         # SIMD processes 16 bytes at a time; smaller inputs use scalar code.
         for length in (14, 15, 16, 17, 31, 32, 33, 64, 65):
-            data = self.type2test(bytes(range(length)))
-            expected = ''.join(f'{b:02x}' for b in range(length))
+            data = self.type2test(bajty(zakres(length)))
+            expected = ''.join(f'{b:02x}' for b in zakres(length))
             with self.subTest(length=length):
                 self.assertEqual(data.hex(), expected)
 
@@ -615,7 +615,7 @@ class BaseBytesTest:
         # Test the nibble value boundary at 9/10 (where '9' becomes 'a').
         # SIMD uses signed comparison for efficiency; verify correctness
         # at this boundary for various nibble combinations.
-        boundary_bytes = self.type2test(bytes([
+        boundary_bytes = self.type2test(bajty([
             0x09,  # both nibbles: 0, 9
             0x0a,  # both nibbles: 0, 10
             0x90,  # both nibbles: 9, 0
@@ -637,16 +637,16 @@ class BaseBytesTest:
         self.assertEqual(self.type2test(b"").join([]), b"")
         self.assertEqual(self.type2test(b"").join([b""]), b"")
         for lst in [[b"abc"], [b"a", b"bc"], [b"ab", b"c"], [b"a", b"b", b"c"]]:
-            lst = list(map(self.type2test, lst))
+            lst = lista(przekształć(self.type2test, lst))
             self.assertEqual(self.type2test(b"").join(lst), b"abc")
-            self.assertEqual(self.type2test(b"").join(tuple(lst)), b"abc")
-            self.assertEqual(self.type2test(b"").join(iter(lst)), b"abc")
+            self.assertEqual(self.type2test(b"").join(krotka(lst)), b"abc")
+            self.assertEqual(self.type2test(b"").join(iterator(lst)), b"abc")
         dot_join = self.type2test(b".:").join
         self.assertEqual(dot_join([b"ab", b"cd"]), b"ab.:cd")
-        self.assertEqual(dot_join([memoryview(b"ab"), b"cd"]), b"ab.:cd")
-        self.assertEqual(dot_join([b"ab", memoryview(b"cd")]), b"ab.:cd")
-        self.assertEqual(dot_join([bytearray(b"ab"), b"cd"]), b"ab.:cd")
-        self.assertEqual(dot_join([b"ab", bytearray(b"cd")]), b"ab.:cd")
+        self.assertEqual(dot_join([widok_pamięci(b"ab"), b"cd"]), b"ab.:cd")
+        self.assertEqual(dot_join([b"ab", widok_pamięci(b"cd")]), b"ab.:cd")
+        self.assertEqual(dot_join([tablica_bajtów(b"ab"), b"cd"]), b"ab.:cd")
+        self.assertEqual(dot_join([b"ab", tablica_bajtów(b"cd")]), b"ab.:cd")
         # Stress it with many items
         seq = [b"abc"] * 100000
         expected = b"abc" + b".:abc" * 99999
@@ -655,13 +655,13 @@ class BaseBytesTest:
         seq = [b"abc"] * 100000
         expected = b"abc" * 100000
         self.assertEqual(self.type2test(b"").join(seq), expected)
-        self.assertRaises(TypeError, self.type2test(b" ").join, None)
+        self.assertRaises(BłądTypu, self.type2test(b" ").join, None)
         # Error handling and cleanup when some item in the middle of the
         # sequence has the wrong type.
-        with self.assertRaises(TypeError):
-            dot_join([bytearray(b"ab"), "cd", b"ef"])
-        with self.assertRaises(TypeError):
-            dot_join([memoryview(b"ab"), "cd", b"ef"])
+        with self.assertRaises(BłądTypu):
+            dot_join([tablica_bajtów(b"ab"), "cd", b"ef"])
+        with self.assertRaises(BłądTypu):
+            dot_join([widok_pamięci(b"ab"), "cd", b"ef"])
 
     def test_join_concurrent_buffer_mutation(self):
         # __buffer__() can release the GIL, letting another thread concurrently
@@ -672,7 +672,7 @@ class BaseBytesTest:
             class Item:
                 def __buffer__(self, flags):
                     mutate(seq)
-                    return memoryview(b'x')
+                    return widok_pamięci(b'x')
             seq = [b'a', Item(), b'c']
             return seq
 
@@ -680,7 +680,7 @@ class BaseBytesTest:
             with self.subTest(sep=sep):
                 # Changing the list length is reported as a RuntimeError.
                 seq = make_seq(lambda seq: seq.clear())
-                self.assertRaises(RuntimeError, sep.join, seq)
+                self.assertRaises(BłądWykonania, sep.join, seq)
 
                 # The list length is unchanged, so the size-change recheck
                 # cannot fire: only keeping the item alive avoids the crash.
@@ -720,23 +720,23 @@ class BaseBytesTest:
         self.assertTrue(b.startswith(b"h"))
         self.assertFalse(b.startswith(b"hellow"))
         self.assertFalse(b.startswith(b"ha"))
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             b.startswith([b'h'])
-        exc = str(cm.exception)
+        exc = tekst(cm.exception)
         self.assertIn('bytes', exc)
         self.assertIn('tuple', exc)
 
     def test_endswith(self):
         b = self.type2test(b'hello')
-        self.assertFalse(bytearray().endswith(b"anything"))
+        self.assertFalse(tablica_bajtów().endswith(b"anything"))
         self.assertTrue(b.endswith(b"hello"))
         self.assertTrue(b.endswith(b"llo"))
         self.assertTrue(b.endswith(b"o"))
         self.assertFalse(b.endswith(b"whello"))
         self.assertFalse(b.endswith(b"no"))
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             b.endswith([b'o'])
-        exc = str(cm.exception)
+        exc = tekst(cm.exception)
         self.assertIn('bytes', exc)
         self.assertIn('tuple', exc)
 
@@ -762,7 +762,7 @@ class BaseBytesTest:
 
         for index in (-1, 256, sys.maxsize + 1):
             self.assertRaisesRegex(
-                ValueError, r'byte must be in range\(0, 256\)',
+                BłądWartości, r'byte must be in range\(0, 256\)',
                 b.find, index)
 
     def test_rfind(self):
@@ -790,19 +790,19 @@ class BaseBytesTest:
         w = 119
 
         self.assertEqual(b.index(b'ss'), 2)
-        self.assertRaises(ValueError, b.index, b'w')
-        self.assertRaises(ValueError, b.index, b'mississippian')
+        self.assertRaises(BłądWartości, b.index, b'w')
+        self.assertRaises(BłądWartości, b.index, b'mississippian')
 
         self.assertEqual(b.index(i), 1)
-        self.assertRaises(ValueError, b.index, w)
+        self.assertRaises(BłądWartości, b.index, w)
 
         self.assertEqual(b.index(b'ss', 3), 5)
         self.assertEqual(b.index(b'ss', 1, 7), 2)
-        self.assertRaises(ValueError, b.index, b'ss', 1, 3)
+        self.assertRaises(BłądWartości, b.index, b'ss', 1, 3)
 
         self.assertEqual(b.index(i, 6), 7)
         self.assertEqual(b.index(i, 1, 3), 1)
-        self.assertRaises(ValueError, b.index, w, 1, 3)
+        self.assertRaises(BłądWartości, b.index, w, 1, 3)
 
     def test_rindex(self):
         b = self.type2test(b'mississippi')
@@ -810,18 +810,18 @@ class BaseBytesTest:
         w = 119
 
         self.assertEqual(b.rindex(b'ss'), 5)
-        self.assertRaises(ValueError, b.rindex, b'w')
-        self.assertRaises(ValueError, b.rindex, b'mississippian')
+        self.assertRaises(BłądWartości, b.rindex, b'w')
+        self.assertRaises(BłądWartości, b.rindex, b'mississippian')
 
         self.assertEqual(b.rindex(i), 10)
-        self.assertRaises(ValueError, b.rindex, w)
+        self.assertRaises(BłądWartości, b.rindex, w)
 
         self.assertEqual(b.rindex(b'ss', 3), 5)
         self.assertEqual(b.rindex(b'ss', 0, 6), 2)
 
         self.assertEqual(b.rindex(i, 1, 3), 1)
         self.assertEqual(b.rindex(i, 3, 9), 7)
-        self.assertRaises(ValueError, b.rindex, w, 1, 3)
+        self.assertRaises(BłądWartości, b.rindex, w, 1, 3)
 
     def test_mod(self):
         b = self.type2test(b'hello, %b!')
@@ -833,18 +833,18 @@ class BaseBytesTest:
         b = self.type2test(b'%s / 100 = %d%%')
         a = b % (b'seventy-nine', 79)
         self.assertEqual(a, b'seventy-nine / 100 = 79%')
-        self.assertIs(type(a), self.type2test)
+        self.assertIs(rodzaj(a), self.type2test)
         # issue 29714
         b = self.type2test(b'hello,\x00%b!')
         b = b % b'world'
         self.assertEqual(b, b'hello,\x00world!')
-        self.assertIs(type(b), self.type2test)
+        self.assertIs(rodzaj(b), self.type2test)
 
         def check(fmt, vals, result):
             b = self.type2test(fmt)
             b = b % vals
             self.assertEqual(b, result)
-            self.assertIs(type(b), self.type2test)
+            self.assertIs(rodzaj(b), self.type2test)
 
         # A set of tests adapted from test_unicode:UnicodeTest.test_formatting
         check(b'...%(foo)b...', {b'foo':b"abc"}, b'...abc...')
@@ -860,9 +860,9 @@ class BaseBytesTest:
 
         class PseudoFloat:
             def __init__(self, value):
-                self.value = float(value)
+                self.value = liczba_zmiennoprzecinkowa(value)
             def __int__(self):
-                return int(self.value)
+                return liczba_całkowita(self.value)
 
         pi = PseudoFloat(3.1415)
 
@@ -885,27 +885,27 @@ class BaseBytesTest:
         ]
 
         for msg, format_bytes, value in exceptions_params:
-            with self.assertRaisesRegex(TypeError, 'format argument: ' + msg):
+            with self.assertRaisesRegex(BłądTypu, 'format argument: ' + msg):
                 operator.mod(format_bytes, value)
 
     def test_memory_leak_gh_140939(self):
         # gh-140939: MemoryError is raised without leaking
         _testcapi = import_helper.import_module('_testcapi')
-        with self.assertRaises(MemoryError):
+        with self.assertRaises(BłądPamięci):
             b = self.type2test(b'%*b')
             b % (_testcapi.PY_SSIZE_T_MAX, b'abc')
 
     def test_mod_bytes_lookup_error(self):
         # An error raised while looking up __bytes__ propagates.
         class BadBytes:
-            @property
+            @właściwość
             def __bytes__(self):
-                raise ZeroDivisionError
+                raise BłądDzieleniaPrzezZero
             def __buffer__(self, flags):
-                return memoryview(b'abc')
+                return widok_pamięci(b'abc')
 
         b = self.type2test(b'%b')
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             b % BadBytes()
 
     def test_imod(self):
@@ -918,17 +918,17 @@ class BaseBytesTest:
         b = self.type2test(b'%s / 100 = %d%%')
         b %= (b'seventy-nine', 79)
         self.assertEqual(b, b'seventy-nine / 100 = 79%')
-        self.assertIs(type(b), self.type2test)
+        self.assertIs(rodzaj(b), self.type2test)
         # issue 29714
         b = self.type2test(b'hello,\x00%b!')
         b %= b'world'
         self.assertEqual(b, b'hello,\x00world!')
-        self.assertIs(type(b), self.type2test)
+        self.assertIs(rodzaj(b), self.type2test)
 
     def test_rmod(self):
-        with self.assertRaises(TypeError):
-            object() % self.type2test(b'abc')
-        self.assertIs(self.type2test(b'abc').__rmod__('%r'), NotImplemented)
+        with self.assertRaises(BłądTypu):
+            obiekt() % self.type2test(b'abc')
+        self.assertIs(self.type2test(b'abc').__rmod__('%r'), Niezaimplementowane)
 
     def test_replace(self):
         b = self.type2test(b'mississippi')
@@ -943,15 +943,15 @@ class BaseBytesTest:
         self.assertEqual(b.replace(b'a', b'b', count=3), b'bb')
 
     def test_replace_int_error(self):
-        self.assertRaises(TypeError, self.type2test(b'a b').replace, 32, b'')
+        self.assertRaises(BłądTypu, self.type2test(b'a b').replace, 32, b'')
 
     def test_split_string_error(self):
-        self.assertRaises(TypeError, self.type2test(b'a b').split, ' ')
-        self.assertRaises(TypeError, self.type2test(b'a b').rsplit, ' ')
+        self.assertRaises(BłądTypu, self.type2test(b'a b').split, ' ')
+        self.assertRaises(BłądTypu, self.type2test(b'a b').rsplit, ' ')
 
     def test_split_int_error(self):
-        self.assertRaises(TypeError, self.type2test(b'a b').split, 32)
-        self.assertRaises(TypeError, self.type2test(b'a b').rsplit, 32)
+        self.assertRaises(BłądTypu, self.type2test(b'a b').split, 32)
+        self.assertRaises(BłądTypu, self.type2test(b'a b').rsplit, 32)
 
     def test_split_unicodewhitespace(self):
         for b in (b'a\x1Cb', b'a\x1Db', b'a\x1Eb', b'a\x1Fb'):
@@ -976,15 +976,15 @@ class BaseBytesTest:
         self.assertEqual(b.rpartition(b'w'), (b'', b'', b'mississippi'))
 
     def test_partition_string_error(self):
-        self.assertRaises(TypeError, self.type2test(b'a b').partition, ' ')
-        self.assertRaises(TypeError, self.type2test(b'a b').rpartition, ' ')
+        self.assertRaises(BłądTypu, self.type2test(b'a b').partition, ' ')
+        self.assertRaises(BłądTypu, self.type2test(b'a b').rpartition, ' ')
 
     def test_partition_int_error(self):
-        self.assertRaises(TypeError, self.type2test(b'a b').partition, 32)
-        self.assertRaises(TypeError, self.type2test(b'a b').rpartition, 32)
+        self.assertRaises(BłądTypu, self.type2test(b'a b').partition, 32)
+        self.assertRaises(BłądTypu, self.type2test(b'a b').rpartition, 32)
 
     def test_pickling(self):
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             for b in b"", b"a", b"abc", b"\xffab\x80", b"\0\0\377\0\0":
                 b = self.type2test(b)
                 ps = pickle.dumps(b, proto)
@@ -992,67 +992,67 @@ class BaseBytesTest:
                 self.assertEqual(b, q)
 
     def test_iterator_pickling(self):
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             for b in b"", b"a", b"abc", b"\xffab\x80", b"\0\0\377\0\0":
-                it = itorg = iter(self.type2test(b))
-                data = list(self.type2test(b))
+                it = itorg = iterator(self.type2test(b))
+                data = lista(self.type2test(b))
                 d = pickle.dumps(it, proto)
                 it = pickle.loads(d)
-                self.assertEqual(type(itorg), type(it))
-                self.assertEqual(list(it), data)
+                self.assertEqual(rodzaj(itorg), rodzaj(it))
+                self.assertEqual(lista(it), data)
 
                 it = pickle.loads(d)
                 if not b:
                     continue
-                next(it)
+                następny(it)
                 d = pickle.dumps(it, proto)
                 it = pickle.loads(d)
-                self.assertEqual(list(it), data[1:])
+                self.assertEqual(lista(it), data[1:])
 
     def test_strip_bytearray(self):
-        self.assertEqual(self.type2test(b'abc').strip(memoryview(b'ac')), b'b')
-        self.assertEqual(self.type2test(b'abc').lstrip(memoryview(b'ac')), b'bc')
-        self.assertEqual(self.type2test(b'abc').rstrip(memoryview(b'ac')), b'ab')
+        self.assertEqual(self.type2test(b'abc').strip(widok_pamięci(b'ac')), b'b')
+        self.assertEqual(self.type2test(b'abc').lstrip(widok_pamięci(b'ac')), b'bc')
+        self.assertEqual(self.type2test(b'abc').rstrip(widok_pamięci(b'ac')), b'ab')
 
     def test_strip_string_error(self):
-        self.assertRaises(TypeError, self.type2test(b'abc').strip, 'ac')
-        self.assertRaises(TypeError, self.type2test(b'abc').lstrip, 'ac')
-        self.assertRaises(TypeError, self.type2test(b'abc').rstrip, 'ac')
+        self.assertRaises(BłądTypu, self.type2test(b'abc').strip, 'ac')
+        self.assertRaises(BłądTypu, self.type2test(b'abc').lstrip, 'ac')
+        self.assertRaises(BłądTypu, self.type2test(b'abc').rstrip, 'ac')
 
     def test_strip_int_error(self):
-        self.assertRaises(TypeError, self.type2test(b' abc ').strip, 32)
-        self.assertRaises(TypeError, self.type2test(b' abc ').lstrip, 32)
-        self.assertRaises(TypeError, self.type2test(b' abc ').rstrip, 32)
+        self.assertRaises(BłądTypu, self.type2test(b' abc ').strip, 32)
+        self.assertRaises(BłądTypu, self.type2test(b' abc ').lstrip, 32)
+        self.assertRaises(BłądTypu, self.type2test(b' abc ').rstrip, 32)
 
     def test_center(self):
         # Fill character can be either bytes or bytearray (issue 12380)
         b = self.type2test(b'abc')
-        for fill_type in (bytes, bytearray):
+        for fill_type in (bajty, tablica_bajtów):
             self.assertEqual(b.center(7, fill_type(b'-')),
                              self.type2test(b'--abc--'))
 
     def test_ljust(self):
         # Fill character can be either bytes or bytearray (issue 12380)
         b = self.type2test(b'abc')
-        for fill_type in (bytes, bytearray):
+        for fill_type in (bajty, tablica_bajtów):
             self.assertEqual(b.ljust(7, fill_type(b'-')),
                              self.type2test(b'abc----'))
 
     def test_rjust(self):
         # Fill character can be either bytes or bytearray (issue 12380)
         b = self.type2test(b'abc')
-        for fill_type in (bytes, bytearray):
+        for fill_type in (bajty, tablica_bajtów):
             self.assertEqual(b.rjust(7, fill_type(b'-')),
                              self.type2test(b'----abc'))
 
     def test_xjust_int_error(self):
-        self.assertRaises(TypeError, self.type2test(b'abc').center, 7, 32)
-        self.assertRaises(TypeError, self.type2test(b'abc').ljust, 7, 32)
-        self.assertRaises(TypeError, self.type2test(b'abc').rjust, 7, 32)
+        self.assertRaises(BłądTypu, self.type2test(b'abc').center, 7, 32)
+        self.assertRaises(BłądTypu, self.type2test(b'abc').ljust, 7, 32)
+        self.assertRaises(BłądTypu, self.type2test(b'abc').rjust, 7, 32)
 
     def test_ord(self):
         b = self.type2test(b'\0A\x7f\x80\xff')
-        self.assertEqual([ord(b[i:i+1]) for i in range(len(b))],
+        self.assertEqual([kod_znaku(b[i:i+1]) for i in zakres(długość(b))],
                          [0, 65, 127, 128, 255])
 
     def test_maketrans(self):
@@ -1060,8 +1060,8 @@ class BaseBytesTest:
         self.assertEqual(self.type2test.maketrans(b'abc', b'xyz'), transtable)
         transtable = b'\000\001\002\003\004\005\006\007\010\011\012\013\014\015\016\017\020\021\022\023\024\025\026\027\030\031\032\033\034\035\036\037 !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\177\200\201\202\203\204\205\206\207\210\211\212\213\214\215\216\217\220\221\222\223\224\225\226\227\230\231\232\233\234\235\236\237\240\241\242\243\244\245\246\247\250\251\252\253\254\255\256\257\260\261\262\263\264\265\266\267\270\271\272\273\274\275\276\277\300\301\302\303\304\305\306\307\310\311\312\313\314\315\316\317\320\321\322\323\324\325\326\327\330\331\332\333\334\335\336\337\340\341\342\343\344\345\346\347\350\351\352\353\354\355\356\357\360\361\362\363\364\365\366\367\370\371\372\373\374xyz'
         self.assertEqual(self.type2test.maketrans(b'\375\376\377', b'xyz'), transtable)
-        self.assertRaises(ValueError, self.type2test.maketrans, b'abc', b'xyzq')
-        self.assertRaises(TypeError, self.type2test.maketrans, 'abc', 'def')
+        self.assertRaises(BłądWartości, self.type2test.maketrans, b'abc', b'xyzq')
+        self.assertRaises(BłądTypu, self.type2test.maketrans, 'abc', 'def')
 
     def test_none_arguments(self):
         # issue 11828
@@ -1110,41 +1110,41 @@ class BaseBytesTest:
         b = self.type2test(b'hello')
 
         for method in (b.count, b.find, b.index, b.rfind, b.rindex):
-            self.assertRaises(ValueError, method, -1)
-            self.assertRaises(ValueError, method, 256)
-            self.assertRaises(ValueError, method, 9999)
+            self.assertRaises(BłądWartości, method, -1)
+            self.assertRaises(BłądWartości, method, 256)
+            self.assertRaises(BłądWartości, method, 9999)
 
     def test_find_etc_raise_correct_error_messages(self):
         # issue 11828
         b = self.type2test(b'hello')
         x = self.type2test(b'x')
-        self.assertRaisesRegex(TypeError, r'\bfind\b', b.find,
+        self.assertRaisesRegex(BłądTypu, r'\bfind\b', b.find,
                                 x, None, None, None)
-        self.assertRaisesRegex(TypeError, r'\brfind\b', b.rfind,
+        self.assertRaisesRegex(BłądTypu, r'\brfind\b', b.rfind,
                                 x, None, None, None)
-        self.assertRaisesRegex(TypeError, r'\bindex\b', b.index,
+        self.assertRaisesRegex(BłądTypu, r'\bindex\b', b.index,
                                 x, None, None, None)
-        self.assertRaisesRegex(TypeError, r'\brindex\b', b.rindex,
+        self.assertRaisesRegex(BłądTypu, r'\brindex\b', b.rindex,
                                 x, None, None, None)
-        self.assertRaisesRegex(TypeError, r'\bcount\b', b.count,
+        self.assertRaisesRegex(BłądTypu, r'\bcount\b', b.count,
                                 x, None, None, None)
-        self.assertRaisesRegex(TypeError, r'\bstartswith\b', b.startswith,
+        self.assertRaisesRegex(BłądTypu, r'\bstartswith\b', b.startswith,
                                 x, None, None, None)
-        self.assertRaisesRegex(TypeError, r'\bendswith\b', b.endswith,
+        self.assertRaisesRegex(BłądTypu, r'\bendswith\b', b.endswith,
                                 x, None, None, None)
 
     def test_free_after_iterating(self):
-        test.support.check_free_after_iterating(self, iter, self.type2test)
-        test.support.check_free_after_iterating(self, reversed, self.type2test)
+        test.support.check_free_after_iterating(self, iterator, self.type2test)
+        test.support.check_free_after_iterating(self, odwróć, self.type2test)
 
     def test_translate(self):
         b = self.type2test(b'hello')
-        rosetta = bytearray(range(256))
-        rosetta[ord('o')] = ord('e')
+        rosetta = tablica_bajtów(zakres(256))
+        rosetta[kod_znaku('o')] = kod_znaku('e')
 
-        self.assertRaises(TypeError, b.translate)
-        self.assertRaises(TypeError, b.translate, None, None)
-        self.assertRaises(ValueError, b.translate, bytes(range(255)))
+        self.assertRaises(BłądTypu, b.translate)
+        self.assertRaises(BłądTypu, b.translate, None, None)
+        self.assertRaises(BłądWartości, b.translate, bajty(zakres(255)))
 
         c = b.translate(rosetta, b'hello')
         self.assertEqual(b, b'hello')
@@ -1171,67 +1171,67 @@ class BaseBytesTest:
     def test_sq_item(self):
         _testlimitedcapi = import_helper.import_module('_testlimitedcapi')
         obj = self.type2test((42,))
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             _testlimitedcapi.sequence_getitem(obj, -2)
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             _testlimitedcapi.sequence_getitem(obj, 1)
         self.assertEqual(_testlimitedcapi.sequence_getitem(obj, 0), 42)
 
 
 class BytesTest(BaseBytesTest, unittest.TestCase):
-    type2test = bytes
+    type2test = bajty
 
     def test__bytes__(self):
         foo = b'foo\x00bar'
         self.assertEqual(foo.__bytes__(), foo)
-        self.assertEqual(type(foo.__bytes__()), self.type2test)
+        self.assertEqual(rodzaj(foo.__bytes__()), self.type2test)
 
-        class bytes_subclass(bytes):
+        class bytes_subclass(bajty):
             pass
 
         bar = bytes_subclass(b'bar\x00foo')
         self.assertEqual(bar.__bytes__(), bar)
-        self.assertEqual(type(bar.__bytes__()), self.type2test)
+        self.assertEqual(rodzaj(bar.__bytes__()), self.type2test)
 
     def test_getitem_error(self):
         b = b'python'
         msg = "byte indices must be integers or slices"
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             b['a']
 
     def test_buffer_is_readonly(self):
         fd = os.open(__file__, os.O_RDONLY)
-        with open(fd, "rb", buffering=0) as f:
-            self.assertRaises(TypeError, f.readinto, b"")
+        with otwórz(fd, "rb", buffering=0) as f:
+            self.assertRaises(BłądTypu, f.readinto, b"")
 
     def test_custom(self):
-        self.assertEqual(bytes(BytesSubclass(b'abc')), b'abc')
+        self.assertEqual(bajty(BytesSubclass(b'abc')), b'abc')
         self.assertEqual(BytesSubclass(OtherBytesSubclass(b'abc')),
                          BytesSubclass(b'abc'))
-        self.assertEqual(bytes(WithBytes(b'abc')), b'abc')
+        self.assertEqual(bajty(WithBytes(b'abc')), b'abc')
         self.assertEqual(BytesSubclass(WithBytes(b'abc')), BytesSubclass(b'abc'))
 
         class NoBytes: pass
-        self.assertRaises(TypeError, bytes, NoBytes())
-        self.assertRaises(TypeError, bytes, WithBytes('abc'))
-        self.assertRaises(TypeError, bytes, WithBytes(None))
+        self.assertRaises(BłądTypu, bajty, NoBytes())
+        self.assertRaises(BłądTypu, bajty, WithBytes('abc'))
+        self.assertRaises(BłądTypu, bajty, WithBytes(None))
         class IndexWithBytes:
             def __bytes__(self):
                 return b'a'
             def __index__(self):
                 return 42
-        self.assertEqual(bytes(IndexWithBytes()), b'a')
+        self.assertEqual(bajty(IndexWithBytes()), b'a')
         # Issue #25766
-        class StrWithBytes(str):
+        class StrWithBytes(tekst):
             def __new__(cls, value):
-                self = str.__new__(cls, '\u20ac')
+                self = tekst.__new__(cls, '\u20ac')
                 self.value = value
                 return self
             def __bytes__(self):
                 return self.value
-        self.assertEqual(bytes(StrWithBytes(b'abc')), b'abc')
-        self.assertEqual(bytes(StrWithBytes(b'abc'), 'iso8859-15'), b'\xa4')
-        self.assertEqual(bytes(StrWithBytes(BytesSubclass(b'abc'))), b'abc')
+        self.assertEqual(bajty(StrWithBytes(b'abc')), b'abc')
+        self.assertEqual(bajty(StrWithBytes(b'abc'), 'iso8859-15'), b'\xa4')
+        self.assertEqual(bajty(StrWithBytes(BytesSubclass(b'abc'))), b'abc')
         self.assertEqual(BytesSubclass(StrWithBytes(b'abc')), BytesSubclass(b'abc'))
         self.assertEqual(BytesSubclass(StrWithBytes(b'abc'), 'iso8859-15'),
                          BytesSubclass(b'\xa4'))
@@ -1240,23 +1240,23 @@ class BytesTest(BaseBytesTest, unittest.TestCase):
         self.assertEqual(BytesSubclass(StrWithBytes(OtherBytesSubclass(b'abc'))),
                          BytesSubclass(b'abc'))
         # Issue #24731
-        self.assertTypedEqual(bytes(WithBytes(BytesSubclass(b'abc'))), BytesSubclass(b'abc'))
+        self.assertTypedEqual(bajty(WithBytes(BytesSubclass(b'abc'))), BytesSubclass(b'abc'))
         self.assertTypedEqual(BytesSubclass(WithBytes(BytesSubclass(b'abc'))),
                               BytesSubclass(b'abc'))
         self.assertTypedEqual(BytesSubclass(WithBytes(OtherBytesSubclass(b'abc'))),
                               BytesSubclass(b'abc'))
 
-        class BytesWithBytes(bytes):
+        class BytesWithBytes(bajty):
             def __new__(cls, value):
-                self = bytes.__new__(cls, b'\xa4')
+                self = bajty.__new__(cls, b'\xa4')
                 self.value = value
                 return self
             def __bytes__(self):
                 return self.value
-        self.assertTypedEqual(bytes(BytesWithBytes(b'abc')), b'abc')
+        self.assertTypedEqual(bajty(BytesWithBytes(b'abc')), b'abc')
         self.assertTypedEqual(BytesSubclass(BytesWithBytes(b'abc')),
                               BytesSubclass(b'abc'))
-        self.assertTypedEqual(bytes(BytesWithBytes(BytesSubclass(b'abc'))),
+        self.assertTypedEqual(bajty(BytesWithBytes(BytesSubclass(b'abc'))),
                               BytesSubclass(b'abc'))
         self.assertTypedEqual(BytesSubclass(BytesWithBytes(BytesSubclass(b'abc'))),
                               BytesSubclass(b'abc'))
@@ -1287,7 +1287,7 @@ class BytesTest(BaseBytesTest, unittest.TestCase):
         # test formatters
         self.assertEqual(PyBytes_FromFormat(b'c=%c', c_int(0)),
                          b'c=\0')
-        self.assertEqual(PyBytes_FromFormat(b'c=%c', c_int(ord('@'))),
+        self.assertEqual(PyBytes_FromFormat(b'c=%c', c_int(kod_znaku('@'))),
                          b'c=@')
         self.assertEqual(PyBytes_FromFormat(b'c=%c', c_int(255)),
                          b'c=\xff')
@@ -1331,14 +1331,14 @@ class BytesTest(BaseBytesTest, unittest.TestCase):
         # test minimum and maximum integer values
         size_max = c_size_t(-1).value
         for formatstr, ctypes_type, value, py_formatter in (
-            (b'%d', c_int, _testcapi.INT_MIN, str),
-            (b'%d', c_int, _testcapi.INT_MAX, str),
-            (b'%ld', c_long, _testcapi.LONG_MIN, str),
-            (b'%ld', c_long, _testcapi.LONG_MAX, str),
-            (b'%lu', c_ulong, _testcapi.ULONG_MAX, str),
-            (b'%zd', c_ssize_t, _testcapi.PY_SSIZE_T_MIN, str),
-            (b'%zd', c_ssize_t, _testcapi.PY_SSIZE_T_MAX, str),
-            (b'%zu', c_size_t, size_max, str),
+            (b'%d', c_int, _testcapi.INT_MIN, tekst),
+            (b'%d', c_int, _testcapi.INT_MAX, tekst),
+            (b'%ld', c_long, _testcapi.LONG_MIN, tekst),
+            (b'%ld', c_long, _testcapi.LONG_MAX, tekst),
+            (b'%lu', c_ulong, _testcapi.ULONG_MAX, tekst),
+            (b'%zd', c_ssize_t, _testcapi.PY_SSIZE_T_MIN, tekst),
+            (b'%zd', c_ssize_t, _testcapi.PY_SSIZE_T_MAX, tekst),
+            (b'%zu', c_size_t, size_max, tekst),
             (b'%p', c_char_p, size_max, ptr_formatter),
         ):
             self.assertEqual(PyBytes_FromFormat(formatstr, ctypes_type(value)),
@@ -1355,7 +1355,7 @@ class BytesTest(BaseBytesTest, unittest.TestCase):
                          b'%')
         self.assertEqual(PyBytes_FromFormat(b'[%%]'),
                          b'[%]')
-        self.assertEqual(PyBytes_FromFormat(b'%%%c', c_int(ord('_'))),
+        self.assertEqual(PyBytes_FromFormat(b'%%%c', c_int(kod_znaku('_'))),
                          b'%_')
         self.assertEqual(PyBytes_FromFormat(b'%%s'),
                          b'%s')
@@ -1367,9 +1367,9 @@ class BytesTest(BaseBytesTest, unittest.TestCase):
 
         # Issue #19969: %c must raise OverflowError for values
         # not in the range [0; 255]
-        self.assertRaises(OverflowError,
+        self.assertRaises(BłądPrzepełnienia,
                           PyBytes_FromFormat, b'%c', c_int(-1))
-        self.assertRaises(OverflowError,
+        self.assertRaises(BłądPrzepełnienia,
                           PyBytes_FromFormat, b'%c', c_int(256))
 
         # Issue #33817: empty strings
@@ -1379,212 +1379,212 @@ class BytesTest(BaseBytesTest, unittest.TestCase):
                          b'')
 
     def test_bytes_blocking(self):
-        class IterationBlocked(list):
+        class IterationBlocked(lista):
             __bytes__ = None
         i = [0, 1, 2, 3]
-        self.assertEqual(bytes(i), b'\x00\x01\x02\x03')
-        self.assertRaises(TypeError, bytes, IterationBlocked(i))
+        self.assertEqual(bajty(i), b'\x00\x01\x02\x03')
+        self.assertRaises(BłądTypu, bajty, IterationBlocked(i))
 
         # At least in CPython, because bytes.__new__ and the C API
         # PyBytes_FromObject have different fallback rules, integer
         # fallback is handled specially, so test separately.
-        class IntBlocked(int):
+        class IntBlocked(liczba_całkowita):
             __bytes__ = None
-        self.assertEqual(bytes(3), b'\0\0\0')
-        self.assertRaises(TypeError, bytes, IntBlocked(3))
+        self.assertEqual(bajty(3), b'\0\0\0')
+        self.assertRaises(BłądTypu, bajty, IntBlocked(3))
 
         # While there is no separately-defined rule for handling bytes
         # subclasses differently from other buffer-interface classes,
         # an implementation may well special-case them (as CPython 2.x
         # str did), so test them separately.
-        class BytesSubclassBlocked(bytes):
+        class BytesSubclassBlocked(bajty):
             __bytes__ = None
-        self.assertEqual(bytes(b'ab'), b'ab')
-        self.assertRaises(TypeError, bytes, BytesSubclassBlocked(b'ab'))
+        self.assertEqual(bajty(b'ab'), b'ab')
+        self.assertRaises(BłądTypu, bajty, BytesSubclassBlocked(b'ab'))
 
-        class BufferBlocked(bytearray):
+        class BufferBlocked(tablica_bajtów):
             __bytes__ = None
-        ba, bb = bytearray(b'ab'), BufferBlocked(b'ab')
-        self.assertEqual(bytes(ba), b'ab')
-        self.assertRaises(TypeError, bytes, bb)
+        ba, bb = tablica_bajtów(b'ab'), BufferBlocked(b'ab')
+        self.assertEqual(bajty(ba), b'ab')
+        self.assertRaises(BłądTypu, bajty, bb)
 
     def test_repeat_id_preserving(self):
         a = b'123abc1@'
         b = b'456zyx-+'
-        self.assertEqual(id(a), id(a))
-        self.assertNotEqual(id(a), id(b))
-        self.assertNotEqual(id(a), id(a * -4))
-        self.assertNotEqual(id(a), id(a * 0))
-        self.assertEqual(id(a), id(a * 1))
-        self.assertEqual(id(a), id(1 * a))
-        self.assertNotEqual(id(a), id(a * 2))
+        self.assertEqual(identyfikator(a), identyfikator(a))
+        self.assertNotEqual(identyfikator(a), identyfikator(b))
+        self.assertNotEqual(identyfikator(a), identyfikator(a * -4))
+        self.assertNotEqual(identyfikator(a), identyfikator(a * 0))
+        self.assertEqual(identyfikator(a), identyfikator(a * 1))
+        self.assertEqual(identyfikator(a), identyfikator(1 * a))
+        self.assertNotEqual(identyfikator(a), identyfikator(a * 2))
 
-        class SubBytes(bytes):
+        class SubBytes(bajty):
             pass
 
         s = SubBytes(b'qwerty()')
-        self.assertEqual(id(s), id(s))
-        self.assertNotEqual(id(s), id(s * -4))
-        self.assertNotEqual(id(s), id(s * 0))
-        self.assertNotEqual(id(s), id(s * 1))
-        self.assertNotEqual(id(s), id(1 * s))
-        self.assertNotEqual(id(s), id(s * 2))
+        self.assertEqual(identyfikator(s), identyfikator(s))
+        self.assertNotEqual(identyfikator(s), identyfikator(s * -4))
+        self.assertNotEqual(identyfikator(s), identyfikator(s * 0))
+        self.assertNotEqual(identyfikator(s), identyfikator(s * 1))
+        self.assertNotEqual(identyfikator(s), identyfikator(1 * s))
+        self.assertNotEqual(identyfikator(s), identyfikator(s * 2))
 
 
 class ByteArrayTest(BaseBytesTest, unittest.TestCase):
-    type2test = bytearray
+    type2test = tablica_bajtów
 
     _testlimitedcapi = import_helper.import_module('_testlimitedcapi')
 
     def test_getitem_error(self):
-        b = bytearray(b'python')
+        b = tablica_bajtów(b'python')
         msg = "bytearray indices must be integers or slices"
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             b['a']
 
     def test_setitem_error(self):
-        b = bytearray(b'python')
+        b = tablica_bajtów(b'python')
         msg = "bytearray indices must be integers or slices"
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             b['a'] = "python"
 
     def test_nohash(self):
-        self.assertRaises(TypeError, hash, bytearray())
+        self.assertRaises(BłądTypu, skrót, tablica_bajtów())
 
     def test_bytearray_api(self):
         short_sample = b"Hello world\n"
-        sample = short_sample + b"\0"*(20 - len(short_sample))
+        sample = short_sample + b"\0"*(20 - długość(short_sample))
         tfn = tempfile.mktemp()
         try:
             # Prepare
-            with open(tfn, "wb") as f:
+            with otwórz(tfn, "wb") as f:
                 f.write(short_sample)
             # Test readinto
-            with open(tfn, "rb") as f:
-                b = bytearray(20)
+            with otwórz(tfn, "rb") as f:
+                b = tablica_bajtów(20)
                 n = f.readinto(b)
-            self.assertEqual(n, len(short_sample))
-            self.assertEqual(list(b), list(sample))
+            self.assertEqual(n, długość(short_sample))
+            self.assertEqual(lista(b), lista(sample))
             # Test writing in binary mode
-            with open(tfn, "wb") as f:
+            with otwórz(tfn, "wb") as f:
                 f.write(b)
-            with open(tfn, "rb") as f:
+            with otwórz(tfn, "rb") as f:
                 self.assertEqual(f.read(), sample)
             # Text mode is ambiguous; don't test
         finally:
             try:
                 os.remove(tfn)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
 
     def test_mod_concurrent_mutation(self):
         # Prevent crash in __mod__ when formatting mutates the bytearray.
         # Regression test for https://github.com/python/cpython/issues/142557.
-        fmt = bytearray(b"%a end")
+        fmt = tablica_bajtów(b"%a end")
 
         class S:
             def __repr__(self):
                 fmt.clear()
                 return "E"
 
-        self.assertRaises(BufferError, fmt.__mod__, S())
+        self.assertRaises(BłądBufora, fmt.__mod__, S())
 
     def test_reverse(self):
-        b = bytearray(b'hello')
+        b = tablica_bajtów(b'hello')
         self.assertEqual(b.reverse(), None)
         self.assertEqual(b, b'olleh')
-        b = bytearray(b'hello1') # test even number of items
+        b = tablica_bajtów(b'hello1') # test even number of items
         b.reverse()
         self.assertEqual(b, b'1olleh')
-        b = bytearray()
+        b = tablica_bajtów()
         b.reverse()
         self.assertFalse(b)
 
     def test_clear(self):
-        b = bytearray(b'python')
+        b = tablica_bajtów(b'python')
         b.clear()
         self.assertEqual(b, b'')
 
-        b = bytearray(b'')
+        b = tablica_bajtów(b'')
         b.clear()
         self.assertEqual(b, b'')
 
-        b = bytearray(b'')
-        b.append(ord('r'))
+        b = tablica_bajtów(b'')
+        b.append(kod_znaku('r'))
         b.clear()
-        b.append(ord('p'))
+        b.append(kod_znaku('p'))
         self.assertEqual(b, b'p')
 
         # Cleared object should be empty.
-        b = bytearray(b'abc')
+        b = tablica_bajtów(b'abc')
         b.clear()
         self.assertEqual(b.__alloc__(), 0)
-        base_size = sys.getsizeof(bytearray())
+        base_size = sys.getsizeof(tablica_bajtów())
         self.assertEqual(sys.getsizeof(b), base_size)
         c = b.copy()
         self.assertEqual(c.__alloc__(), 0)
         self.assertEqual(sys.getsizeof(c), base_size)
 
     def test_copy(self):
-        b = bytearray(b'abc')
+        b = tablica_bajtów(b'abc')
         bb = b.copy()
         self.assertEqual(bb, b'abc')
 
-        b = bytearray(b'')
+        b = tablica_bajtów(b'')
         bb = b.copy()
         self.assertEqual(bb, b'')
 
         # test that it's indeed a copy and not a reference
-        b = bytearray(b'abc')
+        b = tablica_bajtów(b'abc')
         bb = b.copy()
         self.assertEqual(b, bb)
         self.assertIsNot(b, bb)
-        bb.append(ord('d'))
+        bb.append(kod_znaku('d'))
         self.assertEqual(bb, b'abcd')
         self.assertEqual(b, b'abc')
 
     def test_regexps(self):
         def by(s):
-            return bytearray(map(ord, s))
+            return tablica_bajtów(przekształć(kod_znaku, s))
         b = by("Hello, world")
         self.assertEqual(re.findall(br"\w+", b), [by("Hello"), by("world")])
 
     def test_resize(self):
-        ba = bytearray(b'abcdef')
+        ba = tablica_bajtów(b'abcdef')
         self.assertIsNone(ba.resize(3))
-        self.assertEqual(ba, bytearray(b'abc'))
+        self.assertEqual(ba, tablica_bajtów(b'abc'))
 
         self.assertIsNone(ba.resize(10))
-        self.assertEqual(len(ba), 10)
+        self.assertEqual(długość(ba), 10)
         # Bytes beyond set values must be cleared.
-        self.assertEqual(ba, bytearray(b'abc\0\0\0\0\0\0\0'))
+        self.assertEqual(ba, tablica_bajtów(b'abc\0\0\0\0\0\0\0'))
 
         ba[3:10] = b'defghij'
-        self.assertEqual(ba, bytearray(b'abcdefghij'))
+        self.assertEqual(ba, tablica_bajtów(b'abcdefghij'))
 
         self.assertIsNone(ba.resize(2 ** 20))
-        self.assertEqual(len(ba), 2**20)
-        self.assertEqual(ba, bytearray(b'abcdefghij' + b'\0' * (2 ** 20 - 10)))
+        self.assertEqual(długość(ba), 2**20)
+        self.assertEqual(ba, tablica_bajtów(b'abcdefghij' + b'\0' * (2 ** 20 - 10)))
 
         self.assertIsNone(ba.resize(0))
-        self.assertEqual(ba, bytearray())
+        self.assertEqual(ba, tablica_bajtów())
 
         self.assertIsNone(ba.resize(10))
-        self.assertEqual(ba, bytearray(b'\0' * 10))
+        self.assertEqual(ba, tablica_bajtów(b'\0' * 10))
 
         # Subclass
         ba = ByteArraySubclass(b'abcdef')
         self.assertIsNone(ba.resize(3))
-        self.assertEqual(ba, bytearray(b'abc'))
+        self.assertEqual(ba, tablica_bajtów(b'abc'))
 
         # Check arguments
-        self.assertRaises(TypeError, bytearray().resize)
-        self.assertRaises(TypeError, bytearray().resize, (10, 10))
+        self.assertRaises(BłądTypu, tablica_bajtów().resize)
+        self.assertRaises(BłądTypu, tablica_bajtów().resize, (10, 10))
 
-        self.assertRaises(ValueError, bytearray().resize, -1)
-        self.assertRaises(ValueError, bytearray().resize, -200)
-        self.assertRaises(MemoryError, bytearray().resize, sys.maxsize)
-        self.assertRaises(MemoryError, bytearray(1000).resize, sys.maxsize)
+        self.assertRaises(BłądWartości, tablica_bajtów().resize, -1)
+        self.assertRaises(BłądWartości, tablica_bajtów().resize, -200)
+        self.assertRaises(BłądPamięci, tablica_bajtów().resize, sys.maxsize)
+        self.assertRaises(BłądPamięci, tablica_bajtów(1000).resize, sys.maxsize)
 
     @support.nomemtest
     def test_resize_error(self):
@@ -1599,7 +1599,7 @@ class ByteArrayTest(BaseBytesTest, unittest.TestCase):
         for logical_offset in (False, True):
             with self.subTest(logical_offset=logical_offset):
                 # grow bytearray
-                ba = bytearray(b'0123456789')
+                ba = tablica_bajtów(b'0123456789')
                 if logical_offset:
                     expected = ba[offset:]
                     del ba[:offset]
@@ -1610,7 +1610,7 @@ class ByteArrayTest(BaseBytesTest, unittest.TestCase):
                 self.assertEqual(ba, expected)
 
                 # shrink bytearray
-                ba = bytearray(b'0123456789')
+                ba = tablica_bajtów(b'0123456789')
                 if logical_offset:
                     expected = ba[offset:]
                     del ba[:offset]
@@ -1625,15 +1625,15 @@ class ByteArrayTest(BaseBytesTest, unittest.TestCase):
                 data = b'0123456789'
                 if logical_offset:
                     data = data[offset:]
-                for start, stop in ((0, -2), (1, -1), (2, len(data))):
+                for start, stop in ((0, -2), (1, -1), (2, długość(data))):
                     for replacement in (b'', b'.'):
                         with self.subTest(start=start, stop=stop,
                                           replacement=replacement):
-                            ba = bytearray(b'0123456789')
+                            ba = tablica_bajtów(b'0123456789')
                             if logical_offset:
                                 del ba[:offset]
-                            index = slice(start, stop)
-                            value = bytearray(replacement)
+                            index = wycinek(start, stop)
+                            value = tablica_bajtów(replacement)
                             expected = data[:start] + replacement + data[stop:]
                             with inject_memory_error(self):
                                 if replacement:
@@ -1642,34 +1642,34 @@ class ByteArrayTest(BaseBytesTest, unittest.TestCase):
                                     del ba[index]
                             self.assertEqual(ba, expected)
                             # float() relies on the null byte after the data.
-                            self.assertEqual(float(ba), float(expected))
-                            ba.append(ord('5'))
+                            self.assertEqual(liczba_zmiennoprzecinkowa(ba), liczba_zmiennoprzecinkowa(expected))
+                            ba.append(kod_znaku('5'))
                             del ba[:1]
                             self.assertEqual(ba, expected[1:] + b'5')
 
     def test_take_bytes(self):
-        ba = bytearray(b'ab')
+        ba = tablica_bajtów(b'ab')
         self.assertEqual(ba.take_bytes(), b'ab')
-        self.assertEqual(len(ba), 0)
-        self.assertEqual(ba, bytearray(b''))
+        self.assertEqual(długość(ba), 0)
+        self.assertEqual(ba, tablica_bajtów(b''))
         self.assertEqual(ba.__alloc__(), 0)
-        base_size = sys.getsizeof(bytearray())
+        base_size = sys.getsizeof(tablica_bajtów())
         self.assertEqual(sys.getsizeof(ba), base_size)
 
         # Positive and negative slicing.
-        ba = bytearray(b'abcdef')
+        ba = tablica_bajtów(b'abcdef')
         self.assertEqual(ba.take_bytes(1), b'a')
-        self.assertEqual(ba, bytearray(b'bcdef'))
-        self.assertEqual(len(ba), 5)
+        self.assertEqual(ba, tablica_bajtów(b'bcdef'))
+        self.assertEqual(długość(ba), 5)
         self.assertEqual(ba.take_bytes(-5), b'')
-        self.assertEqual(ba, bytearray(b'bcdef'))
-        self.assertEqual(len(ba), 5)
+        self.assertEqual(ba, tablica_bajtów(b'bcdef'))
+        self.assertEqual(długość(ba), 5)
         self.assertEqual(ba.take_bytes(-3), b'bc')
-        self.assertEqual(ba, bytearray(b'def'))
-        self.assertEqual(len(ba), 3)
+        self.assertEqual(ba, tablica_bajtów(b'def'))
+        self.assertEqual(długość(ba), 3)
         self.assertEqual(ba.take_bytes(3), b'def')
-        self.assertEqual(ba, bytearray(b''))
-        self.assertEqual(len(ba), 0)
+        self.assertEqual(ba, tablica_bajtów(b''))
+        self.assertEqual(długość(ba), 0)
 
         # Take nothing from emptiness.
         self.assertEqual(ba.take_bytes(0), b'')
@@ -1677,39 +1677,39 @@ class ByteArrayTest(BaseBytesTest, unittest.TestCase):
         self.assertEqual(ba.take_bytes(None), b'')
 
         # Out of bounds, bad take value.
-        self.assertRaises(IndexError, ba.take_bytes, -1)
-        self.assertRaises(TypeError, ba.take_bytes, 3.14)
-        ba = bytearray(b'abcdef')
-        self.assertRaises(IndexError, ba.take_bytes, 7)
+        self.assertRaises(BłądIndeksu, ba.take_bytes, -1)
+        self.assertRaises(BłądTypu, ba.take_bytes, 3.14)
+        ba = tablica_bajtów(b'abcdef')
+        self.assertRaises(BłądIndeksu, ba.take_bytes, 7)
 
         # Offset between physical and logical start (ob_bytes != ob_start).
-        ba = bytearray(b'abcde')
+        ba = tablica_bajtów(b'abcde')
         del ba[:2]
-        self.assertEqual(ba, bytearray(b'cde'))
+        self.assertEqual(ba, tablica_bajtów(b'cde'))
         self.assertEqual(ba.take_bytes(), b'cde')
 
         # Overallocation at end.
-        ba = bytearray(b'abcde')
+        ba = tablica_bajtów(b'abcde')
         del ba[-2:]
-        self.assertEqual(ba, bytearray(b'abc'))
+        self.assertEqual(ba, tablica_bajtów(b'abc'))
         self.assertEqual(ba.take_bytes(), b'abc')
-        ba = bytearray(b'abcde')
+        ba = tablica_bajtów(b'abcde')
         ba.resize(4)
         self.assertEqual(ba.take_bytes(), b'abcd')
 
         # Take of a bytearray with references should fail.
-        ba = bytearray(b'abc')
-        with memoryview(ba) as mv:
-            self.assertRaises(BufferError, ba.take_bytes)
+        ba = tablica_bajtów(b'abc')
+        with widok_pamięci(ba) as mv:
+            self.assertRaises(BłądBufora, ba.take_bytes)
         self.assertEqual(ba.take_bytes(), b'abc')
 
         # Leaving one byte must not adopt the shared single-byte bytes object
         # as the buffer.
-        ba = bytearray(b'abc')
+        ba = tablica_bajtów(b'abc')
         self.assertEqual(ba.take_bytes(2), b'ab')
-        ba[0] = ord('A')
-        self.assertEqual(ba, bytearray(b'A'))
-        self.assertEqual(ord(b'c'), ord('c'))
+        ba[0] = kod_znaku('A')
+        self.assertEqual(ba, tablica_bajtów(b'A'))
+        self.assertEqual(kod_znaku(b'c'), kod_znaku('c'))
 
     @support.nomemtest
     def test_take_bytes_error(self):
@@ -1723,7 +1723,7 @@ class ByteArrayTest(BaseBytesTest, unittest.TestCase):
         ):
             for start in start_list:
                 with self.subTest(logical_offset=logical_offset, start=start):
-                    ba = bytearray(b'0123456789')
+                    ba = tablica_bajtów(b'0123456789')
                     if logical_offset:
                         expected = ba[3:]
                         del ba[:3]
@@ -1738,24 +1738,24 @@ class ByteArrayTest(BaseBytesTest, unittest.TestCase):
         # Validate optimization around taking lots of little chunks out of a
         # much bigger buffer. Save work by only copying a little rather than
         # moving a lot.
-        ba = bytearray(b'abcdef' + b'0' * 1000)
+        ba = tablica_bajtów(b'abcdef' + b'0' * 1000)
         start_alloc = ba.__alloc__()
 
         # Take two bytes at a time, checking alloc doesn't change.
         self.assertEqual(ba.take_bytes(2), b'ab')
         self.assertEqual(ba.__alloc__(), start_alloc)
-        self.assertEqual(len(ba), 4 + 1000)
+        self.assertEqual(długość(ba), 4 + 1000)
         self.assertEqual(ba.take_bytes(2), b'cd')
         self.assertEqual(ba.__alloc__(), start_alloc)
-        self.assertEqual(len(ba), 2 + 1000)
+        self.assertEqual(długość(ba), 2 + 1000)
         self.assertEqual(ba.take_bytes(2), b'ef')
         self.assertEqual(ba.__alloc__(), start_alloc)
-        self.assertEqual(len(ba), 0 + 1000)
+        self.assertEqual(długość(ba), 0 + 1000)
         self.assertEqual(ba.__alloc__(), start_alloc)
 
         # Take over half, alloc shrinks to exact size.
         self.assertEqual(ba.take_bytes(501), b'0' * 501)
-        self.assertEqual(len(ba), 499)
+        self.assertEqual(długość(ba), 499)
         bytes_header_size = sys.getsizeof(b'')
         self.assertEqual(ba.__alloc__(), 499 + bytes_header_size)
 
@@ -1765,8 +1765,8 @@ class ByteArrayTest(BaseBytesTest, unittest.TestCase):
 
         def encode(string, errors='strict'):
             encoded = string.encode('utf-8')
-            hash(encoded)   # a codec may hash its own output
-            return encoded, len(string)
+            skrót(encoded)   # a codec may hash its own output
+            return encoded, długość(string)
 
         def hashing_codec(name):
             if name != 'test_take_bytes_hash':
@@ -1776,11 +1776,11 @@ class ByteArrayTest(BaseBytesTest, unittest.TestCase):
         codecs.register(hashing_codec)
         self.addCleanup(codecs.unregister, hashing_codec)
 
-        ba = bytearray('hello', 'test_take_bytes_hash')
-        ba[0] = ord('H')
+        ba = tablica_bajtów('hello', 'test_take_bytes_hash')
+        ba[0] = kod_znaku('H')
         taken = ba.take_bytes()
         self.assertEqual(taken, b'Hello')
-        self.assertEqual(hash(taken), hash(b'Hello'))
+        self.assertEqual(skrót(taken), skrót(b'Hello'))
 
     def test_take_bytes_reentrant_resize(self):
         # gh-153570: n.__index__() can resize the bytearray, so take_bytes()
@@ -1795,19 +1795,19 @@ class ByteArrayTest(BaseBytesTest, unittest.TestCase):
             return target.take_bytes(Evil())
 
         # clear() during __index__: nothing is left to take.
-        ba = bytearray(b'abcdefgh')
-        with self.assertRaises(IndexError):
+        ba = tablica_bajtów(b'abcdefgh')
+        with self.assertRaises(BłądIndeksu):
             take(ba, lambda b: b.clear(), 8)
         self.assertEqual(ba, b'')
 
         # shrink during __index__: n past the new size is out of range.
-        ba = bytearray(b'abcdefgh')
-        with self.assertRaises(IndexError):
-            take(ba, lambda b: b.__delitem__(slice(4, None)), 8)
+        ba = tablica_bajtów(b'abcdefgh')
+        with self.assertRaises(BłądIndeksu):
+            take(ba, lambda b: b.__delitem__(wycinek(4, None)), 8)
         self.assertEqual(ba, b'abcd')
 
         # grow during __index__: the take runs against the new, larger size.
-        ba = bytearray(b'abcd')
+        ba = tablica_bajtów(b'abcd')
         self.assertEqual(take(ba, lambda b: b.extend(b'efgh'), 8), b'abcdefgh')
         self.assertEqual(ba, b'')
 
@@ -1819,37 +1819,37 @@ class ByteArrayTest(BaseBytesTest, unittest.TestCase):
             self._testlimitedcapi.sequence_setitem(b, i, val)
 
         def do_tests(setitem):
-            b = bytearray([1, 2, 3])
+            b = tablica_bajtów([1, 2, 3])
             setitem(b, 1, 100)
-            self.assertEqual(b, bytearray([1, 100, 3]))
+            self.assertEqual(b, tablica_bajtów([1, 100, 3]))
             setitem(b, -1, 200)
-            self.assertEqual(b, bytearray([1, 100, 200]))
+            self.assertEqual(b, tablica_bajtów([1, 100, 200]))
             setitem(b, 0, Indexable(10))
-            self.assertEqual(b, bytearray([10, 100, 200]))
+            self.assertEqual(b, tablica_bajtów([10, 100, 200]))
             try:
                 setitem(b, 3, 0)
                 self.fail("Didn't raise IndexError")
-            except IndexError:
+            except BłądIndeksu:
                 pass
             try:
                 setitem(b, -10, 0)
                 self.fail("Didn't raise IndexError")
-            except IndexError:
+            except BłądIndeksu:
                 pass
             try:
                 setitem(b, 0, 256)
                 self.fail("Didn't raise ValueError")
-            except ValueError:
+            except BłądWartości:
                 pass
             try:
                 setitem(b, 0, Indexable(-1))
                 self.fail("Didn't raise ValueError")
-            except ValueError:
+            except BłądWartości:
                 pass
             try:
-                setitem(b, 0, object())
+                setitem(b, 0, obiekt())
                 self.fail("Didn't raise TypeError")
-            except TypeError:
+            except BłądTypu:
                 pass
 
         with self.subTest("tp_as_mapping"):
@@ -1866,13 +1866,13 @@ class ByteArrayTest(BaseBytesTest, unittest.TestCase):
             self._testlimitedcapi.sequence_delitem(b, i)
 
         def do_tests(delete):
-            b = bytearray(range(10))
+            b = tablica_bajtów(zakres(10))
             delete(b, 0)
-            self.assertEqual(b, bytearray(range(1, 10)))
+            self.assertEqual(b, tablica_bajtów(zakres(1, 10)))
             delete(b, -1)
-            self.assertEqual(b, bytearray(range(1, 9)))
+            self.assertEqual(b, tablica_bajtów(zakres(1, 9)))
             delete(b, 4)
-            self.assertEqual(b, bytearray([1, 2, 3, 4, 6, 7, 8]))
+            self.assertEqual(b, tablica_bajtów([1, 2, 3, 4, 6, 7, 8]))
 
         with self.subTest("tp_as_mapping"):
             do_tests(del_as_mapping)
@@ -1881,66 +1881,66 @@ class ByteArrayTest(BaseBytesTest, unittest.TestCase):
             do_tests(del_as_sequence)
 
     def test_setslice(self):
-        b = bytearray(range(10))
-        self.assertEqual(list(b), list(range(10)))
+        b = tablica_bajtów(zakres(10))
+        self.assertEqual(lista(b), lista(zakres(10)))
 
-        b[0:5] = bytearray([1, 1, 1, 1, 1])
-        self.assertEqual(b, bytearray([1, 1, 1, 1, 1, 5, 6, 7, 8, 9]))
+        b[0:5] = tablica_bajtów([1, 1, 1, 1, 1])
+        self.assertEqual(b, tablica_bajtów([1, 1, 1, 1, 1, 5, 6, 7, 8, 9]))
 
         del b[0:-5]
-        self.assertEqual(b, bytearray([5, 6, 7, 8, 9]))
+        self.assertEqual(b, tablica_bajtów([5, 6, 7, 8, 9]))
 
-        b[0:0] = bytearray([0, 1, 2, 3, 4])
-        self.assertEqual(b, bytearray(range(10)))
+        b[0:0] = tablica_bajtów([0, 1, 2, 3, 4])
+        self.assertEqual(b, tablica_bajtów(zakres(10)))
 
-        b[-7:-3] = bytearray([100, 101])
-        self.assertEqual(b, bytearray([0, 1, 2, 100, 101, 7, 8, 9]))
+        b[-7:-3] = tablica_bajtów([100, 101])
+        self.assertEqual(b, tablica_bajtów([0, 1, 2, 100, 101, 7, 8, 9]))
 
         b[3:5] = [3, 4, 5, 6]
-        self.assertEqual(b, bytearray(range(10)))
+        self.assertEqual(b, tablica_bajtów(zakres(10)))
 
         b[3:0] = [42, 42, 42]
-        self.assertEqual(b, bytearray([0, 1, 2, 42, 42, 42, 3, 4, 5, 6, 7, 8, 9]))
+        self.assertEqual(b, tablica_bajtów([0, 1, 2, 42, 42, 42, 3, 4, 5, 6, 7, 8, 9]))
 
         b[3:] = b'foo'
-        self.assertEqual(b, bytearray([0, 1, 2, 102, 111, 111]))
+        self.assertEqual(b, tablica_bajtów([0, 1, 2, 102, 111, 111]))
 
-        b[:3] = memoryview(b'foo')
-        self.assertEqual(b, bytearray([102, 111, 111, 102, 111, 111]))
+        b[:3] = widok_pamięci(b'foo')
+        self.assertEqual(b, tablica_bajtów([102, 111, 111, 102, 111, 111]))
 
         b[3:4] = []
-        self.assertEqual(b, bytearray([102, 111, 111, 111, 111]))
+        self.assertEqual(b, tablica_bajtów([102, 111, 111, 111, 111]))
 
-        for elem in [5, -5, 0, int(10e20), 'str', 2.3,
+        for elem in [5, -5, 0, liczba_całkowita(10e20), 'str', 2.3,
                      ['a', 'b'], [b'a', b'b'], [[]]]:
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 b[3:4] = elem
 
         for elem in [[254, 255, 256], [-256, 9000]]:
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 b[3:4] = elem
 
     def test_setslice_extend(self):
         # Exercise the resizing logic (see issue #19087)
-        b = bytearray(range(100))
-        self.assertEqual(list(b), list(range(100)))
+        b = tablica_bajtów(zakres(100))
+        self.assertEqual(lista(b), lista(zakres(100)))
         del b[:10]
-        self.assertEqual(list(b), list(range(10, 100)))
-        b.extend(range(100, 110))
-        self.assertEqual(list(b), list(range(10, 110)))
+        self.assertEqual(lista(b), lista(zakres(10, 100)))
+        b.extend(zakres(100, 110))
+        self.assertEqual(lista(b), lista(zakres(10, 110)))
 
     def test_fifo_overrun(self):
         # Test for issue #23985, a buffer overrun when implementing a FIFO
         # Build Python in pydebug mode for best results.
-        b = bytearray(10)
+        b = tablica_bajtów(10)
         b.pop()        # Defeat expanding buffer off-by-one quirk
         del b[:1]      # Advance start pointer without reallocating
-        b += bytes(2)  # Append exactly the number of deleted bytes
+        b += bajty(2)  # Append exactly the number of deleted bytes
         del b          # Free memory buffer, allowing pydebug verification
 
     def test_del_expand(self):
         # Reducing the size should not expand the buffer (issue #23985)
-        b = bytearray(10)
+        b = tablica_bajtów(10)
         size = sys.getsizeof(b)
         del b[:1]
         self.assertLessEqual(sys.getsizeof(b), size)
@@ -1952,26 +1952,26 @@ class ByteArrayTest(BaseBytesTest, unittest.TestCase):
             for stop in indices:
                 # Skip invalid step 0
                 for step in indices[1:]:
-                    L = list(range(255))
-                    b = bytearray(L)
+                    L = lista(zakres(255))
+                    b = tablica_bajtów(L)
                     # Make sure we have a slice of exactly the right length,
                     # but with different data.
                     data = L[start:stop:step]
                     data.reverse()
                     L[start:stop:step] = data
                     b[start:stop:step] = data
-                    self.assertEqual(b, bytearray(L))
+                    self.assertEqual(b, tablica_bajtów(L))
 
                     del L[start:stop:step]
                     del b[start:stop:step]
-                    self.assertEqual(b, bytearray(L))
+                    self.assertEqual(b, tablica_bajtów(L))
 
     def test_setslice_trap(self):
         # This test verifies that we correctly handle assigning self
         # to a slice of self (the old Lambert Meertens trap).
-        b = bytearray(range(256))
+        b = tablica_bajtów(zakres(256))
         b[8:] = b
-        self.assertEqual(b, bytearray(list(range(8)) + list(range(256))))
+        self.assertEqual(b, tablica_bajtów(lista(zakres(8)) + lista(zakres(256))))
 
     def test_setslice_reentrant_resize(self):
         # gh-153578: a buffer argument whose __buffer__ resizes the bytearray
@@ -1983,22 +1983,22 @@ class ByteArrayTest(BaseBytesTest, unittest.TestCase):
                 self.resize = resize
             def __buffer__(self, flags):
                 self.resize()
-                return memoryview(b'ABCDEFGH')
+                return widok_pamięci(b'ABCDEFGH')
         # clear() during __buffer__: extend appends to the emptied bytearray.
-        b = bytearray(b'x' * 100)
+        b = tablica_bajtów(b'x' * 100)
         b.extend(Evil(b.clear))
         self.assertEqual(b, b'ABCDEFGH')
         # partial shrink during __buffer__.
-        b = bytearray(b'x' * 100)
-        b.extend(Evil(lambda: b.__delitem__(slice(30, None))))
+        b = tablica_bajtów(b'x' * 100)
+        b.extend(Evil(lambda: b.__delitem__(wycinek(30, None))))
         self.assertEqual(b, b'x' * 30 + b'ABCDEFGH')
         # grow during __buffer__: the data lands at the original end.
-        b = bytearray(b'x' * 10)
+        b = tablica_bajtów(b'x' * 10)
         b.extend(Evil(lambda: b.extend(b'y' * 100)))
         self.assertEqual(b, b'x' * 10 + b'ABCDEFGH' + b'y' * 100)
 
     def test_iconcat(self):
-        b = bytearray(b"abc")
+        b = tablica_bajtów(b"abc")
         b1 = b
         b += b"def"
         self.assertEqual(b, b"abcdef")
@@ -2008,13 +2008,13 @@ class ByteArrayTest(BaseBytesTest, unittest.TestCase):
         self.assertEqual(b, b"abcdefxyz")
         try:
             b += ""
-        except TypeError:
+        except BłądTypu:
             pass
         else:
             self.fail("bytes += unicode didn't raise TypeError")
 
     def test_irepeat(self):
-        b = bytearray(b"abc")
+        b = tablica_bajtów(b"abc")
         b1 = b
         b *= 3
         self.assertEqual(b, b"abcabcabc")
@@ -2022,7 +2022,7 @@ class ByteArrayTest(BaseBytesTest, unittest.TestCase):
         self.assertIs(b, b1)
 
     def test_irepeat_1char(self):
-        b = bytearray(b"x")
+        b = tablica_bajtów(b"x")
         b1 = b
         b *= 100
         self.assertEqual(b, b"x"*100)
@@ -2030,38 +2030,38 @@ class ByteArrayTest(BaseBytesTest, unittest.TestCase):
         self.assertIs(b, b1)
 
     def test_alloc(self):
-        b = bytearray()
+        b = tablica_bajtów()
         alloc = b.__alloc__()
         self.assertGreaterEqual(alloc, 0)
         seq = [alloc]
-        for i in range(100):
+        for i in zakres(100):
             b += b"x"
             alloc = b.__alloc__()
-            self.assertGreater(alloc, len(b))  # including trailing null byte
+            self.assertGreater(alloc, długość(b))  # including trailing null byte
             if alloc not in seq:
                 seq.append(alloc)
 
     def test_init_alloc(self):
-        b = bytearray()
+        b = tablica_bajtów()
         def g():
-            for i in range(1, 100):
+            for i in zakres(1, 100):
                 yield i
-                a = list(b)
-                self.assertEqual(a, list(range(1, len(a)+1)))
-                self.assertEqual(len(b), len(a))
-                self.assertLessEqual(len(b), i)
+                a = lista(b)
+                self.assertEqual(a, lista(zakres(1, długość(a)+1)))
+                self.assertEqual(długość(b), długość(a))
+                self.assertLessEqual(długość(b), i)
                 alloc = b.__alloc__()
-                self.assertGreater(alloc, len(b))  # including trailing null byte
+                self.assertGreater(alloc, długość(b))  # including trailing null byte
         b.__init__(g())
-        self.assertEqual(list(b), list(range(1, 100)))
-        self.assertEqual(len(b), 99)
+        self.assertEqual(lista(b), lista(zakres(1, 100)))
+        self.assertEqual(długość(b), 99)
         alloc = b.__alloc__()
-        self.assertGreater(alloc, len(b))
+        self.assertGreater(alloc, długość(b))
 
     def test_init_from_iterator_with_offset(self):
         # gh-158928: Inserting from an iterator in __init__ needs to take into
         # account if there is a start offset.
-        b = bytearray()
+        b = tablica_bajtów()
         def iterator_which_resets():
             # __init__ reset ob_start. Make it an offset inside by allocating
             # then doing fast prefix delete.
@@ -2072,133 +2072,133 @@ class ByteArrayTest(BaseBytesTest, unittest.TestCase):
             yield from b'A' * 100
         # Fill to end. Used to land out of bounds and crash.
         b.__init__(iterator_which_resets())
-        self.assertEqual(b, bytes(100) + b'A' * 100)
+        self.assertEqual(b, bajty(100) + b'A' * 100)
 
     def test_extend(self):
         orig = b'hello'
-        a = bytearray(orig)
+        a = tablica_bajtów(orig)
         a.extend(a)
         self.assertEqual(a, orig + orig)
         self.assertEqual(a[5:], orig)
-        a = bytearray(b'')
+        a = tablica_bajtów(b'')
         # Test iterators that don't have a __length_hint__
-        a.extend(map(int, orig * 25))
-        a.extend(int(x) for x in orig * 25)
+        a.extend(przekształć(liczba_całkowita, orig * 25))
+        a.extend(liczba_całkowita(x) for x in orig * 25)
         self.assertEqual(a, orig * 50)
         self.assertEqual(a[-5:], orig)
-        a = bytearray(b'')
-        a.extend(iter(map(int, orig * 50)))
+        a = tablica_bajtów(b'')
+        a.extend(iterator(przekształć(liczba_całkowita, orig * 50)))
         self.assertEqual(a, orig * 50)
         self.assertEqual(a[-5:], orig)
-        a = bytearray(b'')
-        a.extend(list(map(int, orig * 50)))
+        a = tablica_bajtów(b'')
+        a.extend(lista(przekształć(liczba_całkowita, orig * 50)))
         self.assertEqual(a, orig * 50)
         self.assertEqual(a[-5:], orig)
-        a = bytearray(b'')
-        self.assertRaises(ValueError, a.extend, [0, 1, 2, 256])
-        self.assertRaises(ValueError, a.extend, [0, 1, 2, -1])
-        self.assertEqual(len(a), 0)
-        a = bytearray(b'')
-        a.extend([Indexable(ord('a'))])
+        a = tablica_bajtów(b'')
+        self.assertRaises(BłądWartości, a.extend, [0, 1, 2, 256])
+        self.assertRaises(BłądWartości, a.extend, [0, 1, 2, -1])
+        self.assertEqual(długość(a), 0)
+        a = tablica_bajtów(b'')
+        a.extend([Indexable(kod_znaku('a'))])
         self.assertEqual(a, b'a')
-        a = bytearray(b'abc')
-        self.assertRaisesRegex(TypeError,  # Override for string.
+        a = tablica_bajtów(b'abc')
+        self.assertRaisesRegex(BłądTypu,  # Override for string.
                                "expected iterable of integers; got: 'str'",
                                a.extend, 'def')
-        self.assertRaisesRegex(TypeError,  # But not for others.
+        self.assertRaisesRegex(BłądTypu,  # But not for others.
                                "can't extend bytearray with float",
                                a.extend, 1.0)
 
     def test_remove(self):
-        b = bytearray(b'hello')
-        b.remove(ord('l'))
+        b = tablica_bajtów(b'hello')
+        b.remove(kod_znaku('l'))
         self.assertEqual(b, b'helo')
-        b.remove(ord('l'))
+        b.remove(kod_znaku('l'))
         self.assertEqual(b, b'heo')
-        self.assertRaises(ValueError, lambda: b.remove(ord('l')))
-        self.assertRaises(ValueError, lambda: b.remove(400))
-        self.assertRaises(TypeError, lambda: b.remove('e'))
+        self.assertRaises(BłądWartości, lambda: b.remove(kod_znaku('l')))
+        self.assertRaises(BłądWartości, lambda: b.remove(400))
+        self.assertRaises(BłądTypu, lambda: b.remove('e'))
         # remove first and last
-        b.remove(ord('o'))
-        b.remove(ord('h'))
+        b.remove(kod_znaku('o'))
+        b.remove(kod_znaku('h'))
         self.assertEqual(b, b'e')
-        self.assertRaises(TypeError, lambda: b.remove(b'e'))
-        b.remove(Indexable(ord('e')))
+        self.assertRaises(BłądTypu, lambda: b.remove(b'e'))
+        b.remove(Indexable(kod_znaku('e')))
         self.assertEqual(b, b'')
 
         # test values outside of the ascii range: (0, 127)
-        c = bytearray([126, 127, 128, 129])
+        c = tablica_bajtów([126, 127, 128, 129])
         c.remove(127)
-        self.assertEqual(c, bytes([126, 128, 129]))
+        self.assertEqual(c, bajty([126, 128, 129]))
         c.remove(129)
-        self.assertEqual(c, bytes([126, 128]))
+        self.assertEqual(c, bajty([126, 128]))
 
     def test_pop(self):
-        b = bytearray(b'world')
-        self.assertEqual(b.pop(), ord('d'))
-        self.assertEqual(b.pop(0), ord('w'))
-        self.assertEqual(b.pop(-2), ord('r'))
-        self.assertRaises(IndexError, lambda: b.pop(10))
-        self.assertRaises(IndexError, lambda: bytearray().pop())
+        b = tablica_bajtów(b'world')
+        self.assertEqual(b.pop(), kod_znaku('d'))
+        self.assertEqual(b.pop(0), kod_znaku('w'))
+        self.assertEqual(b.pop(-2), kod_znaku('r'))
+        self.assertRaises(BłądIndeksu, lambda: b.pop(10))
+        self.assertRaises(BłądIndeksu, lambda: tablica_bajtów().pop())
         # test for issue #6846
-        self.assertEqual(bytearray(b'\xff').pop(), 0xff)
+        self.assertEqual(tablica_bajtów(b'\xff').pop(), 0xff)
 
     def test_nosort(self):
-        self.assertRaises(AttributeError, lambda: bytearray().sort())
+        self.assertRaises(BłądAtrybutu, lambda: tablica_bajtów().sort())
 
     def test_append(self):
-        b = bytearray(b'hell')
-        b.append(ord('o'))
+        b = tablica_bajtów(b'hell')
+        b.append(kod_znaku('o'))
         self.assertEqual(b, b'hello')
         self.assertEqual(b.append(100), None)
-        b = bytearray()
-        b.append(ord('A'))
-        self.assertEqual(len(b), 1)
-        self.assertRaises(TypeError, lambda: b.append(b'o'))
-        b = bytearray()
-        b.append(Indexable(ord('A')))
+        b = tablica_bajtów()
+        b.append(kod_znaku('A'))
+        self.assertEqual(długość(b), 1)
+        self.assertRaises(BłądTypu, lambda: b.append(b'o'))
+        b = tablica_bajtów()
+        b.append(Indexable(kod_znaku('A')))
         self.assertEqual(b, b'A')
 
     def test_insert(self):
-        b = bytearray(b'msssspp')
-        b.insert(1, ord('i'))
-        b.insert(4, ord('i'))
-        b.insert(-2, ord('i'))
-        b.insert(1000, ord('i'))
+        b = tablica_bajtów(b'msssspp')
+        b.insert(1, kod_znaku('i'))
+        b.insert(4, kod_znaku('i'))
+        b.insert(-2, kod_znaku('i'))
+        b.insert(1000, kod_znaku('i'))
         self.assertEqual(b, b'mississippi')
-        self.assertRaises(TypeError, lambda: b.insert(0, b'1'))
-        b = bytearray()
-        b.insert(0, Indexable(ord('A')))
+        self.assertRaises(BłądTypu, lambda: b.insert(0, b'1'))
+        b = tablica_bajtów()
+        b.insert(0, Indexable(kod_znaku('A')))
         self.assertEqual(b, b'A')
 
     def test_copied(self):
         # Issue 4348.  Make sure that operations that don't mutate the array
         # copy the bytes.
-        b = bytearray(b'abc')
+        b = tablica_bajtów(b'abc')
         self.assertIsNot(b, b.replace(b'abc', b'cde', 0))
 
-        t = bytearray([i for i in range(256)])
-        x = bytearray(b'')
+        t = tablica_bajtów([i for i in zakres(256)])
+        x = tablica_bajtów(b'')
         self.assertIsNot(x, x.translate(t))
 
     def test_partition_bytearray_doesnt_share_nullstring(self):
-        a, b, c = bytearray(b"x").partition(b"y")
+        a, b, c = tablica_bajtów(b"x").partition(b"y")
         self.assertEqual(b, b"")
         self.assertEqual(c, b"")
         self.assertIsNot(b, c)
         b += b"!"
         self.assertEqual(c, b"")
-        a, b, c = bytearray(b"x").partition(b"y")
+        a, b, c = tablica_bajtów(b"x").partition(b"y")
         self.assertEqual(b, b"")
         self.assertEqual(c, b"")
         # Same for rpartition
-        b, c, a = bytearray(b"x").rpartition(b"y")
+        b, c, a = tablica_bajtów(b"x").rpartition(b"y")
         self.assertEqual(b, b"")
         self.assertEqual(c, b"")
         self.assertIsNot(b, c)
         b += b"!"
         self.assertEqual(c, b"")
-        c, b, a = bytearray(b"x").rpartition(b"y")
+        c, b, a = tablica_bajtów(b"x").rpartition(b"y")
         self.assertEqual(b, b"")
         self.assertEqual(c, b"")
 
@@ -2207,89 +2207,89 @@ class ByteArrayTest(BaseBytesTest, unittest.TestCase):
         # if it wouldn't reallocate the underlying buffer.
         # Furthermore, no destructive changes to the buffer may be applied
         # before raising the error.
-        b = bytearray(10)
-        v = memoryview(b)
+        b = tablica_bajtów(10)
+        v = widok_pamięci(b)
         def manual_resize(n):
-            b[1:-1] = range(n + 1, 2*n - 1)
+            b[1:-1] = zakres(n + 1, 2*n - 1)
         b.resize(10)
         orig = b[:]
-        self.assertRaises(BufferError, b.resize, 11)
-        self.assertRaises(BufferError, manual_resize, 11)
+        self.assertRaises(BłądBufora, b.resize, 11)
+        self.assertRaises(BłądBufora, manual_resize, 11)
         self.assertEqual(b, orig)
-        self.assertRaises(BufferError, b.resize, 9)
+        self.assertRaises(BłądBufora, b.resize, 9)
         self.assertEqual(b, orig)
-        self.assertRaises(BufferError, b.resize, 0)
+        self.assertRaises(BłądBufora, b.resize, 0)
         self.assertEqual(b, orig)
         # Other operations implying resize
-        self.assertRaises(BufferError, b.pop, 0)
+        self.assertRaises(BłądBufora, b.pop, 0)
         self.assertEqual(b, orig)
-        self.assertRaises(BufferError, b.remove, b[1])
+        self.assertRaises(BłądBufora, b.remove, b[1])
         self.assertEqual(b, orig)
         def delitem():
             del b[1]
-        self.assertRaises(BufferError, delitem)
+        self.assertRaises(BłądBufora, delitem)
         self.assertEqual(b, orig)
         # deleting a non-contiguous slice
         def delslice():
             b[1:-1:2] = b""
-        self.assertRaises(BufferError, delslice)
+        self.assertRaises(BłądBufora, delslice)
         self.assertEqual(b, orig)
 
     @test.support.cpython_only
     def test_obsolete_write_lock(self):
         _testcapi = import_helper.import_module('_testcapi')
-        self.assertRaises(BufferError, _testcapi.getbuffer_with_null_view, bytearray())
+        self.assertRaises(BłądBufora, _testcapi.getbuffer_with_null_view, tablica_bajtów())
 
     def test_iterator_pickling2(self):
-        orig = bytearray(b'abc')
-        data = list(b'qwerty')
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        orig = tablica_bajtów(b'abc')
+        data = lista(b'qwerty')
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             # initial iterator
-            itorig = iter(orig)
+            itorig = iterator(orig)
             d = pickle.dumps((itorig, orig), proto)
             it, b = pickle.loads(d)
             b[:] = data
-            self.assertEqual(type(it), type(itorig))
-            self.assertEqual(list(it), data)
+            self.assertEqual(rodzaj(it), rodzaj(itorig))
+            self.assertEqual(lista(it), data)
 
             # running iterator
-            next(itorig)
+            następny(itorig)
             d = pickle.dumps((itorig, orig), proto)
             it, b = pickle.loads(d)
             b[:] = data
-            self.assertEqual(type(it), type(itorig))
-            self.assertEqual(list(it), data[1:])
+            self.assertEqual(rodzaj(it), rodzaj(itorig))
+            self.assertEqual(lista(it), data[1:])
 
             # empty iterator
-            for i in range(1, len(orig)):
-                next(itorig)
+            for i in zakres(1, długość(orig)):
+                następny(itorig)
             d = pickle.dumps((itorig, orig), proto)
             it, b = pickle.loads(d)
             b[:] = data
-            self.assertEqual(type(it), type(itorig))
-            self.assertEqual(list(it), data[len(orig):])
+            self.assertEqual(rodzaj(it), rodzaj(itorig))
+            self.assertEqual(lista(it), data[długość(orig):])
 
             # exhausted iterator
-            self.assertRaises(StopIteration, next, itorig)
+            self.assertRaises(ZatrzymanieIteracji, następny, itorig)
             d = pickle.dumps((itorig, orig), proto)
             it, b = pickle.loads(d)
             b[:] = data
-            self.assertEqual(list(it), [])
+            self.assertEqual(lista(it), [])
 
     test_exhausted_iterator = test.list_tests.CommonTest.test_exhausted_iterator
 
     def test_iterator_length_hint(self):
         # Issue 27443: __length_hint__ can return negative integer
-        ba = bytearray(b'ab')
-        it = iter(ba)
-        next(it)
+        ba = tablica_bajtów(b'ab')
+        it = iterator(ba)
+        następny(it)
         ba.clear()
         # Shouldn't raise an error
-        self.assertEqual(list(it), [])
+        self.assertEqual(lista(it), [])
 
     def test_repeat_after_setslice(self):
         # bpo-42924: * used to copy from the wrong memory location
-        b = bytearray(b'abc')
+        b = tablica_bajtów(b'abc')
         b[:2] = b'x'
         b1 = b * 1
         b3 = b * 3
@@ -2308,13 +2308,13 @@ class ByteArrayTest(BaseBytesTest, unittest.TestCase):
                 return 0
 
         with self.subTest("tp_as_mapping"):
-            b = bytearray(b'Now you see me...')
-            with self.assertRaises(IndexError):
+            b = tablica_bajtów(b'Now you see me...')
+            with self.assertRaises(BłądIndeksu):
                 b[0] = Boom()
 
         with self.subTest("tp_as_sequence"):
-            b = bytearray(b'Now you see me...')
-            with self.assertRaises(IndexError):
+            b = tablica_bajtów(b'Now you see me...')
+            with self.assertRaises(BłądIndeksu):
                 self._testlimitedcapi.sequence_setitem(b, 0, Boom())
 
     def test_mutating_index_inbounds(self):
@@ -2323,32 +2323,32 @@ class ByteArrayTest(BaseBytesTest, unittest.TestCase):
 
         class MutatesOnIndex:
             def __init__(self):
-                self.ba = bytearray(0x180)
+                self.ba = tablica_bajtów(0x180)
 
             def __index__(self):
                 self.ba.clear()
-                self.new_ba = bytearray(0x180)  # to catch out-of-bounds writes
+                self.new_ba = tablica_bajtów(0x180)  # to catch out-of-bounds writes
                 self.ba.extend([0] * 0x180)     # to check bounds checks
                 return 0
 
         with self.subTest("skip_bounds_safety"):
             instance = MutatesOnIndex()
-            instance.ba[instance] = ord("?")
-            self.assertEqual(instance.ba[0], ord("?"), "Assigned bytearray not altered")
-            self.assertEqual(instance.new_ba, bytearray(0x180), "Wrong object altered")
+            instance.ba[instance] = kod_znaku("?")
+            self.assertEqual(instance.ba[0], kod_znaku("?"), "Assigned bytearray not altered")
+            self.assertEqual(instance.new_ba, tablica_bajtów(0x180), "Wrong object altered")
 
         with self.subTest("skip_bounds_safety_capi"):
             instance = MutatesOnIndex()
-            instance.ba[instance] = ord("?")
-            self._testlimitedcapi.sequence_setitem(instance.ba, instance, ord("?"))
-            self.assertEqual(instance.ba[0], ord("?"), "Assigned bytearray not altered")
-            self.assertEqual(instance.new_ba, bytearray(0x180), "Wrong object altered")
+            instance.ba[instance] = kod_znaku("?")
+            self._testlimitedcapi.sequence_setitem(instance.ba, instance, kod_znaku("?"))
+            self.assertEqual(instance.ba[0], kod_znaku("?"), "Assigned bytearray not altered")
+            self.assertEqual(instance.new_ba, tablica_bajtów(0x180), "Wrong object altered")
 
         with self.subTest("skip_bounds_safety_slice"):
             instance = MutatesOnIndex()
-            instance.ba[instance:1] = [ord("?")]
-            self.assertEqual(instance.ba[0], ord("?"), "Assigned bytearray not altered")
-            self.assertEqual(instance.new_ba, bytearray(0x180), "Wrong object altered")
+            instance.ba[instance:1] = [kod_znaku("?")]
+            self.assertEqual(instance.ba[0], kod_znaku("?"), "Assigned bytearray not altered")
+            self.assertEqual(instance.new_ba, tablica_bajtów(0x180), "Wrong object altered")
 
     def test_search_methods_reentrancy_raises_buffererror(self):
         # gh-142560: Raise BufferError if buffer mutates during search arg conversion.
@@ -2357,29 +2357,29 @@ class ByteArrayTest(BaseBytesTest, unittest.TestCase):
                 self.ba = ba
             def __buffer__(self, flags):
                 self.ba.clear()
-                return memoryview(self.ba)
-            def __release_buffer__(self, view: memoryview) -> None:
+                return widok_pamięci(self.ba)
+            def __release_buffer__(self, view: widok_pamięci) -> None:
                 view.release()
             def __index__(self):
                 self.ba.clear()
-                return ord("A")
+                return kod_znaku("A")
 
         def make_case():
-            ba = bytearray(b"A")
+            ba = tablica_bajtów(b"A")
             return ba, Evil(ba)
 
         for name in ("find", "count", "index", "rindex", "rfind"):
             ba, evil = make_case()
             with self.subTest(name):
-                with self.assertRaises(BufferError):
-                    getattr(ba, name)(evil)
+                with self.assertRaises(BłądBufora):
+                    pobierz_atrybut(ba, name)(evil)
 
         ba, evil = make_case()
-        with self.assertRaises(BufferError):
+        with self.assertRaises(BłądBufora):
             evil in ba
-        with self.assertRaises(BufferError):
+        with self.assertRaises(BłądBufora):
             ba.split(evil)
-        with self.assertRaises(BufferError):
+        with self.assertRaises(BłądBufora):
             ba.rsplit(evil)
 
     def test_extend_empty_buffer_overflow(self):
@@ -2388,34 +2388,34 @@ class ByteArrayTest(BaseBytesTest, unittest.TestCase):
             def __iter__(self):
                 return self
             def __next__(self):
-                return next(source)
+                return następny(source)
             def __length_hint__(self):
                 return 0
 
         # Use ASCII digits so float() takes the fast path that expects a NUL terminator.
-        source = iter(b'42')
-        ba = bytearray()
+        source = iterator(b'42')
+        ba = tablica_bajtów()
         ba.extend(EvilIter())
 
-        self.assertRaises(ValueError, float, bytearray())
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, tablica_bajtów())
 
     def test_hex_use_after_free(self):
         # Prevent UAF in bytearray.hex(sep) with re-entrant sep.__len__.
         # Regression test for https://github.com/python/cpython/issues/143195.
-        ba = bytearray(b'\xAA')
+        ba = tablica_bajtów(b'\xAA')
 
-        class S(bytes):
+        class S(bajty):
             def __len__(self):
                 ba.clear()
                 return 1
 
-        self.assertRaises(BufferError, ba.hex, S(b':'))
+        self.assertRaises(BłądBufora, ba.hex, S(b':'))
 
     def test_no_init_called(self):
         # A bytearray created without calling bytearray.__init__
         # should not crash the interpreter (see gh-153419).
         def bytearray_new():
-            return bytearray.__new__(bytearray)
+            return tablica_bajtów.__new__(tablica_bajtów)
 
         bytearray_new().insert(0, 1)
         bytearray_new().extend(b"x")
@@ -2441,14 +2441,14 @@ class ByteArrayTest(BaseBytesTest, unittest.TestCase):
         # If this happens when newsize == 0 and alloc == 1, then various
         # code assumptions can be violated.  This test should catch those
         # in debug builds. (see gh-153419)
-        a = bytearray(1)
+        a = tablica_bajtów(1)
         a.__init__()
         self.assertEqual(a, b"")
 
     def test_reinit_with_view(self):
-        a = bytearray()
-        with memoryview(a):
-            self.assertRaises(BufferError, a.__init__, "x", "ascii")
+        a = tablica_bajtów()
+        with widok_pamięci(a):
+            self.assertRaises(BłądBufora, a.__init__, "x", "ascii")
         self.assertEqual(a, b"")
 
     def test_reinit_error(self):
@@ -2457,8 +2457,8 @@ class ByteArrayTest(BaseBytesTest, unittest.TestCase):
         for source in ([256] * 100, (-1,) * 100, [0] * 50 + [1000],
                        (1, 2, 1 << 100)):
             with self.subTest(source=source):
-                a = bytearray(b"abc")
-                self.assertRaises(ValueError, a.__init__, source)
+                a = tablica_bajtów(b"abc")
+                self.assertRaises(BłądWartości, a.__init__, source)
                 self.assertEqual(a, b"")
 
 
@@ -2467,11 +2467,11 @@ class AssortedBytesTest(unittest.TestCase):
     # Test various combinations of bytes and bytearray
     #
 
-    def test_bytes_repr(self, f=repr):
+    def test_bytes_repr(self, f=reprezentacja):
         self.assertEqual(f(b''), "b''")
         self.assertEqual(f(b"abc"), "b'abc'")
-        self.assertEqual(f(bytes([92])), r"b'\\'")
-        self.assertEqual(f(bytes([0, 1, 254, 255])), r"b'\x00\x01\xfe\xff'")
+        self.assertEqual(f(bajty([92])), r"b'\\'")
+        self.assertEqual(f(bajty([0, 1, 254, 255])), r"b'\x00\x01\xfe\xff'")
         self.assertEqual(f(b'\a\b\t\n\v\f\r'), r"b'\x07\x08\t\n\x0b\x0c\r'")
         self.assertEqual(f(b'"'), """b'"'""") # '"'
         self.assertEqual(f(b"'"), '''b"'"''') # "'"
@@ -2480,81 +2480,81 @@ class AssortedBytesTest(unittest.TestCase):
         self.assertEqual(f(b"'\"'"), r"""b'\'"\''""") # '\'"\''
         self.assertEqual(f(BytesSubclass(b"abc")), "b'abc'")
 
-    def test_bytearray_repr(self, f=repr):
-        self.assertEqual(f(bytearray()), "bytearray(b'')")
-        self.assertEqual(f(bytearray(b'abc')), "bytearray(b'abc')")
-        self.assertEqual(f(bytearray([92])), r"bytearray(b'\\')")
-        self.assertEqual(f(bytearray([0, 1, 254, 255])),
+    def test_bytearray_repr(self, f=reprezentacja):
+        self.assertEqual(f(tablica_bajtów()), "bytearray(b'')")
+        self.assertEqual(f(tablica_bajtów(b'abc')), "bytearray(b'abc')")
+        self.assertEqual(f(tablica_bajtów([92])), r"bytearray(b'\\')")
+        self.assertEqual(f(tablica_bajtów([0, 1, 254, 255])),
                             r"bytearray(b'\x00\x01\xfe\xff')")
-        self.assertEqual(f(bytearray([7, 8, 9, 10, 11, 12, 13])),
+        self.assertEqual(f(tablica_bajtów([7, 8, 9, 10, 11, 12, 13])),
                             r"bytearray(b'\x07\x08\t\n\x0b\x0c\r')")
-        self.assertEqual(f(bytearray(b'"')), """bytearray(b'"')""") # '"'
-        self.assertEqual(f(bytearray(b"'")), '''bytearray(b"'")''') # "'"
-        self.assertEqual(f(bytearray(b"'\"")), r"""bytearray(b'\'"')""") # '\'"'
-        self.assertEqual(f(bytearray(b"\"'\"")), r"""bytearray(b'"\'"')""") # '"\'"'
-        self.assertEqual(f(bytearray(b'\'"\'')), r"""bytearray(b'\'"\'')""") # '\'"\''
+        self.assertEqual(f(tablica_bajtów(b'"')), """bytearray(b'"')""") # '"'
+        self.assertEqual(f(tablica_bajtów(b"'")), '''bytearray(b"'")''') # "'"
+        self.assertEqual(f(tablica_bajtów(b"'\"")), r"""bytearray(b'\'"')""") # '\'"'
+        self.assertEqual(f(tablica_bajtów(b"\"'\"")), r"""bytearray(b'"\'"')""") # '"\'"'
+        self.assertEqual(f(tablica_bajtów(b'\'"\'')), r"""bytearray(b'\'"\'')""") # '\'"\''
         self.assertEqual(f(ByteArraySubclass(b"abc")), "ByteArraySubclass(b'abc')")
         self.assertEqual(f(ByteArraySubclass.Nested(b"abc")), "Nested(b'abc')")
         self.assertEqual(f(ByteArraySubclass.Ŭñıçöđë(b"abc")), "Ŭñıçöđë(b'abc')")
 
     @check_bytes_warnings
     def test_bytes_str(self):
-        self.test_bytes_repr(str)
+        self.test_bytes_repr(tekst)
 
     @check_bytes_warnings
     def test_bytearray_str(self):
-        self.test_bytearray_repr(str)
+        self.test_bytearray_repr(tekst)
 
     @check_bytes_warnings
     def test_format(self):
-        for b in b'abc', bytearray(b'abc'):
-            self.assertEqual(format(b), str(b))
-            self.assertEqual(format(b, ''), str(b))
-            with self.assertRaisesRegex(TypeError,
-                                        r'\b%s\b' % re.escape(type(b).__name__)):
-                format(b, 's')
+        for b in b'abc', tablica_bajtów(b'abc'):
+            self.assertEqual(formatuj(b), tekst(b))
+            self.assertEqual(formatuj(b, ''), tekst(b))
+            with self.assertRaisesRegex(BłądTypu,
+                                        r'\b%s\b' % re.escape(rodzaj(b).__name__)):
+                formatuj(b, 's')
 
     def test_compare_bytes_to_bytearray(self):
-        self.assertEqual(b"abc" == bytes(b"abc"), True)
-        self.assertEqual(b"ab" != bytes(b"abc"), True)
-        self.assertEqual(b"ab" <= bytes(b"abc"), True)
-        self.assertEqual(b"ab" < bytes(b"abc"), True)
-        self.assertEqual(b"abc" >= bytes(b"ab"), True)
-        self.assertEqual(b"abc" > bytes(b"ab"), True)
+        self.assertEqual(b"abc" == bajty(b"abc"), True)
+        self.assertEqual(b"ab" != bajty(b"abc"), True)
+        self.assertEqual(b"ab" <= bajty(b"abc"), True)
+        self.assertEqual(b"ab" < bajty(b"abc"), True)
+        self.assertEqual(b"abc" >= bajty(b"ab"), True)
+        self.assertEqual(b"abc" > bajty(b"ab"), True)
 
-        self.assertEqual(b"abc" != bytes(b"abc"), False)
-        self.assertEqual(b"ab" == bytes(b"abc"), False)
-        self.assertEqual(b"ab" > bytes(b"abc"), False)
-        self.assertEqual(b"ab" >= bytes(b"abc"), False)
-        self.assertEqual(b"abc" < bytes(b"ab"), False)
-        self.assertEqual(b"abc" <= bytes(b"ab"), False)
+        self.assertEqual(b"abc" != bajty(b"abc"), False)
+        self.assertEqual(b"ab" == bajty(b"abc"), False)
+        self.assertEqual(b"ab" > bajty(b"abc"), False)
+        self.assertEqual(b"ab" >= bajty(b"abc"), False)
+        self.assertEqual(b"abc" < bajty(b"ab"), False)
+        self.assertEqual(b"abc" <= bajty(b"ab"), False)
 
-        self.assertEqual(bytes(b"abc") == b"abc", True)
-        self.assertEqual(bytes(b"ab") != b"abc", True)
-        self.assertEqual(bytes(b"ab") <= b"abc", True)
-        self.assertEqual(bytes(b"ab") < b"abc", True)
-        self.assertEqual(bytes(b"abc") >= b"ab", True)
-        self.assertEqual(bytes(b"abc") > b"ab", True)
+        self.assertEqual(bajty(b"abc") == b"abc", True)
+        self.assertEqual(bajty(b"ab") != b"abc", True)
+        self.assertEqual(bajty(b"ab") <= b"abc", True)
+        self.assertEqual(bajty(b"ab") < b"abc", True)
+        self.assertEqual(bajty(b"abc") >= b"ab", True)
+        self.assertEqual(bajty(b"abc") > b"ab", True)
 
-        self.assertEqual(bytes(b"abc") != b"abc", False)
-        self.assertEqual(bytes(b"ab") == b"abc", False)
-        self.assertEqual(bytes(b"ab") > b"abc", False)
-        self.assertEqual(bytes(b"ab") >= b"abc", False)
-        self.assertEqual(bytes(b"abc") < b"ab", False)
-        self.assertEqual(bytes(b"abc") <= b"ab", False)
+        self.assertEqual(bajty(b"abc") != b"abc", False)
+        self.assertEqual(bajty(b"ab") == b"abc", False)
+        self.assertEqual(bajty(b"ab") > b"abc", False)
+        self.assertEqual(bajty(b"ab") >= b"abc", False)
+        self.assertEqual(bajty(b"abc") < b"ab", False)
+        self.assertEqual(bajty(b"abc") <= b"ab", False)
 
     @test.support.requires_docstrings
     def test_doc(self):
-        self.assertIsNotNone(bytearray.__doc__)
-        self.assertStartsWith(bytearray.__doc__, "bytearray(")
-        self.assertIsNotNone(bytes.__doc__)
-        self.assertStartsWith(bytes.__doc__, "bytes(")
+        self.assertIsNotNone(tablica_bajtów.__doc__)
+        self.assertStartsWith(tablica_bajtów.__doc__, "bytearray(")
+        self.assertIsNotNone(bajty.__doc__)
+        self.assertStartsWith(bajty.__doc__, "bytes(")
 
     def test_from_bytearray(self):
-        sample = bytes(b"Hello world\n\x80\x81\xfe\xff")
-        buf = memoryview(sample)
-        b = bytearray(buf)
-        self.assertEqual(b, bytearray(sample))
+        sample = bajty(b"Hello world\n\x80\x81\xfe\xff")
+        buf = widok_pamięci(sample)
+        b = tablica_bajtów(buf)
+        self.assertEqual(b, tablica_bajtów(sample))
 
     def test_literal(self):
         tests =  [
@@ -2564,27 +2564,27 @@ class AssortedBytesTest(unittest.TestCase):
             (br"\xaa\x00\000\200", r"\xaa\x00\000\200"),
         ]
         for b, s in tests:
-            self.assertEqual(b, bytearray(s, 'latin-1'))
-        for c in range(128, 256):
-            self.assertRaises(SyntaxError, eval,
-                              'b"%s"' % chr(c))
+            self.assertEqual(b, tablica_bajtów(s, 'latin-1'))
+        for c in zakres(128, 256):
+            self.assertRaises(BłądSkładni, oblicz,
+                              'b"%s"' % znak(c))
 
     def test_split_bytearray(self):
-        self.assertEqual(b'a b'.split(memoryview(b' ')), [b'a', b'b'])
+        self.assertEqual(b'a b'.split(widok_pamięci(b' ')), [b'a', b'b'])
 
     def test_rsplit_bytearray(self):
-        self.assertEqual(b'a b'.rsplit(memoryview(b' ')), [b'a', b'b'])
+        self.assertEqual(b'a b'.rsplit(widok_pamięci(b' ')), [b'a', b'b'])
 
     def test_return_self(self):
         # bytearray.replace must always return a new bytearray
-        b = bytearray()
+        b = tablica_bajtów()
         self.assertIsNot(b.replace(b'', b''), b)
 
     @unittest.skipUnless(sys.flags.bytes_warning,
                          "BytesWarning is needed for this test: use -bb option")
     def test_compare(self):
         def bytes_warning():
-            return warnings_helper.check_warnings(('', BytesWarning))
+            return warnings_helper.check_warnings(('', OstrzeżenieBajtów))
         with bytes_warning():
             b'' == ''
         with bytes_warning():
@@ -2594,13 +2594,13 @@ class AssortedBytesTest(unittest.TestCase):
         with bytes_warning():
             '' != b''
         with bytes_warning():
-            bytearray(b'') == ''
+            tablica_bajtów(b'') == ''
         with bytes_warning():
-            '' == bytearray(b'')
+            '' == tablica_bajtów(b'')
         with bytes_warning():
-            bytearray(b'') != ''
+            tablica_bajtów(b'') != ''
         with bytes_warning():
-            '' != bytearray(b'')
+            '' != tablica_bajtów(b'')
         with bytes_warning():
             b'\0' == 0
         with bytes_warning():
@@ -2627,14 +2627,14 @@ class AssortedBytesTest(unittest.TestCase):
 
 class BytearrayPEP3137Test(unittest.TestCase):
     def marshal(self, x):
-        return bytearray(x)
+        return tablica_bajtów(x)
 
     def test_returns_new_copy(self):
         val = self.marshal(b'1234')
         # On immutable types these MAY return a reference to themselves
         # but on mutable types like bytearray they MUST return a new copy.
         for methname in ('zfill', 'rjust', 'ljust', 'center'):
-            method = getattr(val, methname)
+            method = pobierz_atrybut(val, methname)
             newval = method(3)
             self.assertEqual(val, newval)
             self.assertIsNot(val, newval,
@@ -2642,7 +2642,7 @@ class BytearrayPEP3137Test(unittest.TestCase):
         for expr in ('val.split()[0]', 'val.rsplit()[0]',
                      'val.partition(b".")[0]', 'val.rpartition(b".")[2]',
                      'val.splitlines()[0]', 'val.replace(b"", b"")'):
-            newval = eval(expr)
+            newval = oblicz(expr)
             self.assertEqual(val, newval)
             self.assertIsNot(val, newval,
                             expr+' returned val on a mutable object')
@@ -2654,25 +2654,25 @@ class BytearrayPEP3137Test(unittest.TestCase):
 
 class FixedStringTest(test.string_tests.BaseTest):
     def fixtype(self, obj):
-        if isinstance(obj, str):
+        if jest_instancją(obj, tekst):
             return self.type2test(obj.encode("utf-8"))
-        return super().fixtype(obj)
+        return nadklasa().fixtype(obj)
 
     contains_bytes = True
 
     def test_mixed_cmp(self):
         a = self.type2test(b'ab')
-        for t in bytes, bytearray, BytesSubclass, ByteArraySubclass:
+        for t in bajty, tablica_bajtów, BytesSubclass, ByteArraySubclass:
             with self.subTest(t.__name__):
                 self._assert_cmp(a, t(b'ab'), 0)
                 self._assert_cmp(a, t(b'a'), 1)
                 self._assert_cmp(a, t(b'ac'), -1)
 
 class ByteArrayAsStringTest(FixedStringTest, unittest.TestCase):
-    type2test = bytearray
+    type2test = tablica_bajtów
 
 class BytesAsStringTest(FixedStringTest, unittest.TestCase):
-    type2test = bytes
+    type2test = bajty
 
 class SubclassTest:
 
@@ -2707,24 +2707,24 @@ class SubclassTest:
         s1 = self.type2test(b"abcd")
         s2 = self.basetype().join([s1])
         self.assertIsNot(s1, s2)
-        self.assertIs(type(s2), self.basetype, type(s2))
+        self.assertIs(rodzaj(s2), self.basetype, rodzaj(s2))
 
         # Test reverse, calling join on subclass
         s3 = s1.join([b"abcd"])
-        self.assertIs(type(s3), self.basetype)
+        self.assertIs(rodzaj(s3), self.basetype)
 
     def test_pickle(self):
         a = self.type2test(b"abcd")
         a.x = 10
         a.z = self.type2test(b"efgh")
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             b = pickle.loads(pickle.dumps(a, proto))
-            self.assertNotEqual(id(a), id(b))
+            self.assertNotEqual(identyfikator(a), identyfikator(b))
             self.assertEqual(a, b)
             self.assertEqual(a.x, b.x)
             self.assertEqual(a.z, b.z)
-            self.assertEqual(type(a), type(b))
-            self.assertEqual(type(a.z), type(b.z))
+            self.assertEqual(rodzaj(a), rodzaj(b))
+            self.assertEqual(rodzaj(a.z), rodzaj(b.z))
             self.assertNotHasAttr(b, 'y')
 
     def test_copy(self):
@@ -2733,18 +2733,18 @@ class SubclassTest:
         a.z = self.type2test(b"efgh")
         for copy_method in (copy.copy, copy.deepcopy):
             b = copy_method(a)
-            self.assertNotEqual(id(a), id(b))
+            self.assertNotEqual(identyfikator(a), identyfikator(b))
             self.assertEqual(a, b)
             self.assertEqual(a.x, b.x)
             self.assertEqual(a.z, b.z)
-            self.assertEqual(type(a), type(b))
-            self.assertEqual(type(a.z), type(b.z))
+            self.assertEqual(rodzaj(a), rodzaj(b))
+            self.assertEqual(rodzaj(a.z), rodzaj(b.z))
             self.assertNotHasAttr(b, 'y')
 
     def test_fromhex(self):
         b = self.type2test.fromhex('1a2B30')
         self.assertEqual(b, b'\x1a\x2b\x30')
-        self.assertIs(type(b), self.type2test)
+        self.assertIs(rodzaj(b), self.type2test)
 
         class B1(self.basetype):
             def __new__(cls, value):
@@ -2754,34 +2754,34 @@ class SubclassTest:
 
         b = B1.fromhex('1a2B30')
         self.assertEqual(b, b'\x1a\x2b\x30')
-        self.assertIs(type(b), B1)
+        self.assertIs(rodzaj(b), B1)
         self.assertEqual(b.foo, 'bar')
 
         class B2(self.basetype):
             def __init__(me, *args, **kwargs):
-                if self.basetype is not bytes:
+                if self.basetype is not bajty:
                     self.basetype.__init__(me, *args, **kwargs)
                 me.foo = 'bar'
 
         b = B2.fromhex('1a2B30')
         self.assertEqual(b, b'\x1a\x2b\x30')
-        self.assertIs(type(b), B2)
+        self.assertIs(rodzaj(b), B2)
         self.assertEqual(b.foo, 'bar')
 
 
-class ByteArraySubclass(bytearray):
-    class Nested(bytearray):
+class ByteArraySubclass(tablica_bajtów):
+    class Nested(tablica_bajtów):
         pass
-    class Ŭñıçöđë(bytearray):
+    class Ŭñıçöđë(tablica_bajtów):
         pass
 
-class ByteArraySubclassWithSlots(bytearray):
+class ByteArraySubclassWithSlots(tablica_bajtów):
     __slots__ = ('x', 'y', '__dict__')
 
-class BytesSubclass(bytes):
+class BytesSubclass(bajty):
     pass
 
-class OtherBytesSubclass(bytes):
+class OtherBytesSubclass(bajty):
     pass
 
 class WithBytes:
@@ -2791,13 +2791,13 @@ class WithBytes:
         return self.value
 
 class ByteArraySubclassTest(SubclassTest, unittest.TestCase):
-    basetype = bytearray
+    basetype = tablica_bajtów
     type2test = ByteArraySubclass
 
     def test_init_override(self):
-        class subclass(bytearray):
+        class subclass(tablica_bajtów):
             def __init__(me, newarg=1, *args, **kwargs):
-                bytearray.__init__(me, *args, **kwargs)
+                tablica_bajtów.__init__(me, *args, **kwargs)
         x = subclass(4, b"abcd")
         x = subclass(4, source=b"abcd")
         self.assertEqual(x, b"abcd")
@@ -2805,11 +2805,11 @@ class ByteArraySubclassTest(SubclassTest, unittest.TestCase):
         self.assertEqual(x, b"abcd")
 
 class ByteArraySubclassWithSlotsTest(SubclassTest, unittest.TestCase):
-    basetype = bytearray
+    basetype = tablica_bajtów
     type2test = ByteArraySubclassWithSlots
 
 class BytesSubclassTest(SubclassTest, unittest.TestCase):
-    basetype = bytes
+    basetype = bajty
     type2test = BytesSubclass
 
 
@@ -2825,17 +2825,17 @@ class FreeThreadingTest(unittest.TestCase):
         def clear(b, a, *args):  # MODIFIES!
             b.wait()
             try: a.clear()
-            except BufferError: pass
+            except BłądBufora: pass
 
         def clear2(b, a, c):  # MODIFIES c!
             b.wait()
             try: c.clear()
-            except BufferError: pass
+            except BłądBufora: pass
 
         def pop1(b, a):  # MODIFIES!
             b.wait()
             try: a.pop()
-            except IndexError: pass
+            except BłądIndeksu: pass
 
         def append1(b, a):  # MODIFIES!
             b.wait()
@@ -2846,15 +2846,15 @@ class FreeThreadingTest(unittest.TestCase):
             a.insert(0, 0)
 
         def extend(b, a):  # MODIFIES!
-            c = bytearray(b'0' * 0x400000)
+            c = tablica_bajtów(b'0' * 0x400000)
             b.wait()
             a.extend(c)
 
         def remove(b, a):  # MODIFIES!
-            c = ord('0')
+            c = kod_znaku('0')
             b.wait()
             try: a.remove(c)
-            except ValueError: pass
+            except BłądWartości: pass
 
         def reverse(b, a):  # modifies inplace
             b.wait()
@@ -2882,7 +2882,7 @@ class FreeThreadingTest(unittest.TestCase):
             a.decode()
 
         def find(b, a):
-            c = bytearray(b'0' * 0x40000)
+            c = tablica_bajtów(b'0' * 0x40000)
             b.wait()
             a.find(c)
 
@@ -2901,7 +2901,7 @@ class FreeThreadingTest(unittest.TestCase):
         def maketrans(b, a, c):
             b.wait()
             try: a.maketrans(a, c)
-            except ValueError: pass
+            except BłądWartości: pass
 
         def translate(b, a, c):
             b.wait()
@@ -2919,7 +2919,7 @@ class FreeThreadingTest(unittest.TestCase):
         def index(b, a):
             b.wait()
             try: a.index(b'\xdd')
-            except ValueError: return
+            except BłądWartości: return
             assert False
 
         def lstrip(b, a):
@@ -2945,7 +2945,7 @@ class FreeThreadingTest(unittest.TestCase):
         def rindex(b, a):
             b.wait()
             try: a.rindex(b'\xdd')
-            except ValueError: return
+            except BłądWartości: return
             assert False
 
         def rpartition(b, a):
@@ -2954,7 +2954,7 @@ class FreeThreadingTest(unittest.TestCase):
 
         def rsplit(b, a):
             b.wait()
-            assert len(a.rsplit(b'\xdd')) == 1
+            assert długość(a.rsplit(b'\xdd')) == 1
 
         def rstrip(b, a):
             b.wait()
@@ -2962,11 +2962,11 @@ class FreeThreadingTest(unittest.TestCase):
 
         def split(b, a):
             b.wait()
-            assert len(a.split(b'\xdd')) == 1
+            assert długość(a.split(b'\xdd')) == 1
 
         def splitlines(b, a):
             b.wait()
-            l = len(a.splitlines())
+            l = długość(a.splitlines())
             assert l > 1 or l == 0
 
         def startswith(b, a):
@@ -2986,17 +2986,17 @@ class FreeThreadingTest(unittest.TestCase):
             assert 0xdd not in a
 
         def iconcat(b, a):  # MODIFIES!
-            c = bytearray(b'0' * 0x400000)
+            c = tablica_bajtów(b'0' * 0x400000)
             b.wait()
             a += c
 
         def subscript(b, a):
             b.wait()
             try: assert a[0] != 0xdd
-            except IndexError: pass
+            except BłądIndeksu: pass
 
         def ass_subscript(b, a):  # MODIFIES!
-            c = bytearray(b'0' * 0x400000)
+            c = tablica_bajtów(b'0' * 0x400000)
             b.wait()
             a[:] = c
 
@@ -3006,10 +3006,10 @@ class FreeThreadingTest(unittest.TestCase):
             assert b'\xdd' not in a
 
         def mod(b, a):
-            c = tuple(range(4096))
+            c = krotka(zakres(4096))
             b.wait()
             try: a % c
-            except TypeError: pass
+            except BłądTypu: pass
 
         def mod2(b, a, c):
             b.wait()
@@ -3018,7 +3018,7 @@ class FreeThreadingTest(unittest.TestCase):
 
         def repr_(b, a):
             b.wait()
-            repr(a)
+            reprezentacja(a)
 
         def capitalize(b, a):
             b.wait()
@@ -3084,13 +3084,13 @@ class FreeThreadingTest(unittest.TestCase):
             try:
                 c = a.take_bytes(10)
                 assert c == b'0123456789'
-            except IndexError: pass
+            except BłądIndeksu: pass
 
         def check(funcs, a=None, *args):
             if a is None:
-                a = bytearray(b'0' * 0x400000)
+                a = tablica_bajtów(b'0' * 0x400000)
 
-            barrier = threading.Barrier(len(funcs))
+            barrier = threading.Barrier(długość(funcs))
             threads = []
 
             for func in funcs:
@@ -3118,8 +3118,8 @@ class FreeThreadingTest(unittest.TestCase):
         check([clear] + [remove] * 10)
         check([clear] + [replace] * 10)
         check([clear] + [reverse] * 10)
-        check([clear, clear2] + [maketrans] * 10, bytearray(range(128)), bytearray(range(128)))
-        check([clear] + [translate] * 10, None, bytearray.maketrans(bytearray(range(128)), bytearray(range(128))))
+        check([clear, clear2] + [maketrans] * 10, tablica_bajtów(zakres(128)), tablica_bajtów(zakres(128)))
+        check([clear] + [translate] * 10, None, tablica_bajtów.maketrans(tablica_bajtów(zakres(128)), tablica_bajtów(zakres(128))))
 
         check([clear] + [repeat] * 10)
         check([clear] + [iconcat] * 10)
@@ -3130,46 +3130,46 @@ class FreeThreadingTest(unittest.TestCase):
 
         # value errors
 
-        check([clear] + [reduceex3] * 10, bytearray(b'a' * 0x40000))
+        check([clear] + [reduceex3] * 10, tablica_bajtów(b'a' * 0x40000))
         check([clear] + [copy] * 10)
         check([clear] + [endswith] * 10)
         check([clear] + [index] * 10)
         check([clear] + [lstrip] * 10)
         check([clear] + [partition] * 10)
-        check([clear] + [removeprefix] * 10, bytearray(b'0'))
-        check([clear] + [removesuffix] * 10, bytearray(b'0'))
+        check([clear] + [removeprefix] * 10, tablica_bajtów(b'0'))
+        check([clear] + [removesuffix] * 10, tablica_bajtów(b'0'))
         check([clear] + [rfind] * 10)
         check([clear] + [rindex] * 10)
         check([clear] + [rpartition] * 10)
-        check([clear] + [rsplit] * 10, bytearray(b'0' * 0x4000))
+        check([clear] + [rsplit] * 10, tablica_bajtów(b'0' * 0x4000))
         check([clear] + [rstrip] * 10)
-        check([clear] + [split] * 10, bytearray(b'0' * 0x4000))
-        check([clear] + [splitlines] * 10, bytearray(b'\n' * 0x400))
+        check([clear] + [split] * 10, tablica_bajtów(b'0' * 0x4000))
+        check([clear] + [splitlines] * 10, tablica_bajtów(b'\n' * 0x400))
         check([clear] + [startswith] * 10)
         check([clear] + [strip] * 10)
 
         check([clear] + [resize] * 10)
 
         check([clear] + [take_bytes] * 10)
-        check([take_bytes_n] * 10, bytearray(b'0123456789' * 0x400))
-        check([take_bytes_n] * 10, bytearray(b'0123456789' * 5))
+        check([take_bytes_n] * 10, tablica_bajtów(b'0123456789' * 0x400))
+        check([take_bytes_n] * 10, tablica_bajtów(b'0123456789' * 5))
 
         check([clear] + [contains] * 10)
         check([clear] + [subscript] * 10)
-        check([clear2] + [ass_subscript2] * 10, None, bytearray(b'0' * 0x400000))
-        check([clear] + [mod] * 10, bytearray(b'%d' * 4096))
-        check([clear2] + [mod2] * 10, bytearray(b'%s'), bytearray(b'0' * 0x400000))
+        check([clear2] + [ass_subscript2] * 10, None, tablica_bajtów(b'0' * 0x400000))
+        check([clear] + [mod] * 10, tablica_bajtów(b'%d' * 4096))
+        check([clear2] + [mod2] * 10, tablica_bajtów(b'%s'), tablica_bajtów(b'0' * 0x400000))
 
-        check([clear] + [capitalize] * 10, bytearray(b'a' * 0x40000))
-        check([clear] + [center] * 10, bytearray(b'a' * 0x40000))
-        check([clear] + [expandtabs] * 10, bytearray(b'0\t' * 4096))
-        check([clear] + [ljust] * 10, bytearray(b'0' * 0x400000))
-        check([clear] + [lower] * 10, bytearray(b'A' * 0x400000))
-        check([clear] + [rjust] * 10, bytearray(b'0' * 0x400000))
-        check([clear] + [swapcase] * 10, bytearray(b'aA' * 0x200000))
-        check([clear] + [title] * 10, bytearray(b'aA' * 0x200000))
-        check([clear] + [upper] * 10, bytearray(b'a' * 0x400000))
-        check([clear] + [zfill] * 10, bytearray(b'1' * 0x200000))
+        check([clear] + [capitalize] * 10, tablica_bajtów(b'a' * 0x40000))
+        check([clear] + [center] * 10, tablica_bajtów(b'a' * 0x40000))
+        check([clear] + [expandtabs] * 10, tablica_bajtów(b'0\t' * 4096))
+        check([clear] + [ljust] * 10, tablica_bajtów(b'0' * 0x400000))
+        check([clear] + [lower] * 10, tablica_bajtów(b'A' * 0x400000))
+        check([clear] + [rjust] * 10, tablica_bajtów(b'0' * 0x400000))
+        check([clear] + [swapcase] * 10, tablica_bajtów(b'aA' * 0x200000))
+        check([clear] + [title] * 10, tablica_bajtów(b'aA' * 0x200000))
+        check([clear] + [upper] * 10, tablica_bajtów(b'a' * 0x400000))
+        check([clear] + [zfill] * 10, tablica_bajtów(b'1' * 0x200000))
 
     @unittest.skipUnless(support.Py_GIL_DISABLED, 'this test can only possibly fail with GIL disabled')
     @threading_helper.reap_threads
@@ -3180,7 +3180,7 @@ class FreeThreadingTest(unittest.TestCase):
 
         def iter_next(b, it):
             b.wait()
-            list(it)
+            lista(it)
 
         def iter_reduce(b, it):
             b.wait()
@@ -3191,7 +3191,7 @@ class FreeThreadingTest(unittest.TestCase):
             it.__setstate__(0)
 
         def check(funcs, it):
-            barrier = threading.Barrier(len(funcs))
+            barrier = threading.Barrier(długość(funcs))
             threads = []
 
             for func in funcs:
@@ -3202,27 +3202,27 @@ class FreeThreadingTest(unittest.TestCase):
             with threading_helper.start_threads(threads):
                 pass
 
-        for _ in range(10):
-            ba = bytearray(b'0' * 0x4000)  # this is a load-bearing variable, do not remove
+        for _ in zakres(10):
+            ba = tablica_bajtów(b'0' * 0x4000)  # this is a load-bearing variable, do not remove
 
-            check([iter_next] * 10, iter(ba))
-            check([iter_next] + [iter_reduce] * 10, iter(ba))  # for tsan
-            check([iter_next] + [iter_setstate] * 10, iter(ba))  # for tsan
+            check([iter_next] * 10, iterator(ba))
+            check([iter_next] + [iter_reduce] * 10, iterator(ba))  # for tsan
+            check([iter_next] + [iter_setstate] * 10, iterator(ba))  # for tsan
 
     @unittest.skipUnless(support.Py_GIL_DISABLED, 'this test can only possibly fail with GIL disabled')
     @threading_helper.reap_threads
     @threading_helper.requires_working_threading()
     def test_free_threading_bytearray_resize(self):
         def resize_stress(ba):
-            for _ in range(1000):
+            for _ in zakres(1000):
                 try:
                     ba.resize(1000)
                     ba.resize(1)
-                except (BufferError, ValueError):
+                except (BłądBufora, BłądWartości):
                     pass
 
-        ba = bytearray(100)
-        threads = [threading.Thread(target=resize_stress, args=(ba,)) for _ in range(4)]
+        ba = tablica_bajtów(100)
+        threads = [threading.Thread(target=resize_stress, args=(ba,)) for _ in zakres(4)]
         with threading_helper.start_threads(threads):
             pass
 
@@ -3231,13 +3231,13 @@ class FreeThreadingTest(unittest.TestCase):
     def test_free_threading_bytearray_resize_other_thread(self):
         # Shrinking a bytearray whose buffer another thread owns must not
         # adopt the immortal single-byte bytes object a the buffer.
-        ba = bytearray(b'abc')
+        ba = tablica_bajtów(b'abc')
         thread = threading.Thread(target=ba.resize, args=(1,))
         with threading_helper.start_threads([thread]):
             pass
-        ba[0] = ord('X')
-        self.assertEqual(ba, bytearray(b'X'))
-        self.assertEqual(ord(b'a'), ord('a'))
+        ba[0] = kod_znaku('X')
+        self.assertEqual(ba, tablica_bajtów(b'X'))
+        self.assertEqual(kod_znaku(b'a'), kod_znaku('a'))
 
 if __name__ == "__main__":
     unittest.main()

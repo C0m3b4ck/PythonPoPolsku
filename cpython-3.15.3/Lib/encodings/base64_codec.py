@@ -12,11 +12,11 @@ import base64
 
 def base64_encode(input, errors='strict'):
     assert errors == 'strict'
-    return (base64.encodebytes(input), len(input))
+    return (base64.encodebytes(input), długość(input))
 
 def base64_decode(input, errors='strict'):
     assert errors == 'strict'
-    return (base64.decodebytes(input), len(input))
+    return (base64.decodebytes(input), długość(input))
 
 class Codec(codecs.Codec):
     def encode(self, input, errors='strict'):
@@ -35,10 +35,10 @@ class IncrementalDecoder(codecs.IncrementalDecoder):
         return base64.decodebytes(input)
 
 class StreamWriter(Codec, codecs.StreamWriter):
-    charbuffertype = bytes
+    charbuffertype = bajty
 
 class StreamReader(Codec, codecs.StreamReader):
-    charbuffertype = bytes
+    charbuffertype = bajty
 
 ### encodings module API
 

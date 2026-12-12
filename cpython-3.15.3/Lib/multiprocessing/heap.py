@@ -28,7 +28,7 @@ if sys.platform == 'win32':
 
     import _winapi
 
-    class Arena(object):
+    class Arena(obiekt):
         """
         A shared memory area backed by anonymous memory (Windows).
         """
@@ -37,15 +37,15 @@ if sys.platform == 'win32':
 
         def __init__(self, size):
             self.size = size
-            for i in range(100):
-                name = 'pym-%d-%s' % (os.getpid(), next(self._rand))
+            for i in zakres(100):
+                name = 'pym-%d-%s' % (os.getpid(), następny(self._rand))
                 buf = mmap.mmap(-1, size, tagname=name)
                 if _winapi.GetLastError() == 0:
                     break
                 # We have reopened a preexisting mmap.
                 buf.close()
             else:
-                raise FileExistsError('Cannot find name for new mmap')
+                raise PlikIstnieje('Cannot find name for new mmap')
             self.name = name
             self.buffer = buf
             self._state = (self.size, self.name)
@@ -64,7 +64,7 @@ if sys.platform == 'win32':
 
 else:
 
-    class Arena(object):
+    class Arena(obiekt):
         """
         A shared memory area backed by a temporary file (POSIX).
         """
@@ -99,7 +99,7 @@ else:
 
     def reduce_arena(a):
         if a.fd == -1:
-            raise ValueError('Arena is unpicklable because '
+            raise BłądWartości('Arena is unpicklable because '
                              'forking was enabled when it was created')
         return rebuild_arena, (a.size, reduction.DupFd(a.fd))
 
@@ -112,7 +112,7 @@ else:
 # Class allowing allocation of chunks of memory from arenas
 #
 
-class Heap(object):
+class Heap(obiekt):
 
     # Minimum malloc() alignment
     _alignment = 8
@@ -139,7 +139,7 @@ class Heap(object):
         self._stop_to_block = {}
 
         # Map arenas to their `(Arena, start, stop)` blocks in use
-        self._allocated_blocks = defaultdict(set)
+        self._allocated_blocks = defaultdict(zbiór)
         self._arenas = []
 
         # List of pending blocks to free - see comment in free() below
@@ -149,7 +149,7 @@ class Heap(object):
         self._n_mallocs = 0
         self._n_frees = 0
 
-    @staticmethod
+    @metoda_statyczna
     def _roundup(n, alignment):
         # alignment must be a power of 2
         mask = alignment - 1
@@ -157,7 +157,7 @@ class Heap(object):
 
     def _new_arena(self, size):
         # Create a new arena with at least the given *size*
-        length = self._roundup(max(self._size, size), mmap.PAGESIZE)
+        length = self._roundup(maksimum(self._size, size), mmap.PAGESIZE)
         # We carve larger and larger arenas, for efficiency, until we
         # reach a large-ish size (roughly L3 cache-sized)
         if self._size < self._DOUBLE_ARENA_SIZE_UNTIL:
@@ -188,7 +188,7 @@ class Heap(object):
     def _malloc(self, size):
         # returns a large enough block -- it might be much larger
         i = bisect.bisect_left(self._lengths, size)
-        if i == len(self._lengths):
+        if i == długość(self._lengths):
             return self._new_arena(size)
         else:
             length = self._lengths[i]
@@ -208,14 +208,14 @@ class Heap(object):
 
         try:
             prev_block = self._stop_to_block[(arena, start)]
-        except KeyError:
+        except BłądKlucza:
             pass
         else:
             start, _ = self._absorb(prev_block)
 
         try:
             next_block = self._start_to_block[(arena, stop)]
-        except KeyError:
+        except BłądKlucza:
             pass
         else:
             _, stop = self._absorb(next_block)
@@ -225,7 +225,7 @@ class Heap(object):
 
         try:
             self._len_to_seq[length].append(block)
-        except KeyError:
+        except BłądKlucza:
             self._len_to_seq[length] = [block]
             bisect.insort(self._lengths, length)
 
@@ -260,7 +260,7 @@ class Heap(object):
         while True:
             try:
                 block = self._pending_free_blocks.pop()
-            except IndexError:
+            except BłądIndeksu:
                 break
             self._add_free_block(block)
             self._remove_allocated_block(block)
@@ -276,7 +276,7 @@ class Heap(object):
         # _free_pending_blocks() (appending and retrieving from a list is not
         # strictly thread-safe but under CPython it's atomic thanks to the GIL).
         if os.getpid() != self._lastpid:
-            raise ValueError(
+            raise BłądWartości(
                 "My pid ({0:n}) is not last pid {1:n}".format(
                     os.getpid(),self._lastpid))
         if not self._lock.acquire(False):
@@ -296,16 +296,16 @@ class Heap(object):
     def malloc(self, size):
         # return a block of right size (possibly rounded up)
         if size < 0:
-            raise ValueError("Size {0:n} out of range".format(size))
+            raise BłądWartości("Size {0:n} out of range".format(size))
         if sys.maxsize <= size:
-            raise OverflowError("Size {0:n} too large".format(size))
+            raise BłądPrzepełnienia("Size {0:n} too large".format(size))
         if os.getpid() != self._lastpid:
             self.__init__()                     # reinitialize after fork
         with self._lock:
             self._n_mallocs += 1
             # allow pending blocks to be marked available
             self._free_pending_blocks()
-            size = self._roundup(max(size, 1), self._alignment)
+            size = self._roundup(maksimum(size, 1), self._alignment)
             (arena, start, stop) = self._malloc(size)
             real_stop = start + size
             if real_stop < stop:
@@ -319,7 +319,7 @@ class Heap(object):
 # Class wrapping a block allocated out of a Heap -- can be inherited by child process
 #
 
-class BufferWrapper(object):
+class BufferWrapper(obiekt):
 
     _heap = Heap()
 
@@ -330,4 +330,4 @@ class BufferWrapper(object):
 
     def create_memoryview(self):
         (arena, start, stop), size = self._state
-        return memoryview(arena.buffer)[start:start+size]
+        return widok_pamięci(arena.buffer)[start:start+size]

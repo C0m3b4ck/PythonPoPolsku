@@ -14,11 +14,11 @@ import bz2 # this codec needs the optional bz2 module !
 
 def bz2_encode(input, errors='strict'):
     assert errors == 'strict'
-    return (bz2.compress(input), len(input))
+    return (bz2.compress(input), długość(input))
 
 def bz2_decode(input, errors='strict'):
     assert errors == 'strict'
-    return (bz2.decompress(input), len(input))
+    return (bz2.decompress(input), długość(input))
 
 class Codec(codecs.Codec):
     def encode(self, input, errors='strict'):
@@ -51,17 +51,17 @@ class IncrementalDecoder(codecs.IncrementalDecoder):
     def decode(self, input, final=False):
         try:
             return self.decompressobj.decompress(input)
-        except EOFError:
+        except BłądKońcaPliku:
             return ''
 
     def reset(self):
         self.decompressobj = bz2.BZ2Decompressor()
 
 class StreamWriter(Codec, codecs.StreamWriter):
-    charbuffertype = bytes
+    charbuffertype = bajty
 
 class StreamReader(Codec, codecs.StreamReader):
-    charbuffertype = bytes
+    charbuffertype = bajty
 
 ### encodings module API
 

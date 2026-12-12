@@ -41,12 +41,12 @@ try:
     from _pickle import PickleBuffer
     __all__.append("PickleBuffer")
     _HAVE_PICKLE_BUFFER = True
-except ImportError:
+except BłądImportu:
     _HAVE_PICKLE_BUFFER = False
 
 
 # Shortcut for use in isinstance testing
-bytes_types = (bytes, bytearray)
+bytes_types = (bajty, tablica_bajtów)
 
 # These are purely informational; no code uses these.
 format_version = "5.0"                  # File format version we write
@@ -68,7 +68,7 @@ HIGHEST_PROTOCOL = 5
 # includes it.
 DEFAULT_PROTOCOL = 5
 
-class PickleError(Exception):
+class PickleError(Wyjątek):
     """A common base class for the other pickling exceptions."""
     pass
 
@@ -92,7 +92,7 @@ class UnpicklingError(PickleError):
 
 # An instance of _Stop is raised by Unpickler.load_stop() in response to
 # the STOP opcode, passing the object that is the result of unpickling.
-class _Stop(Exception):
+class _Stop(Wyjątek):
     def __init__(self, value):
         self.value = value
 
@@ -186,7 +186,7 @@ BYTEARRAY8       = b'\x96'  # push bytearray
 NEXT_BUFFER      = b'\x97'  # push next out-of-band buffer
 READONLY_BUFFER  = b'\x98'  # make top of stack readonly
 
-__all__.extend(x for x in dir() if x.isupper() and not x.startswith('_'))
+__all__.extend(x for x in spis_atrybutów() if x.isupper() and not x.startswith('_'))
 
 
 # Data larger than this will be read in chunks, to prevent extreme
@@ -217,12 +217,12 @@ class _Framer:
             if f.tell() >= self._FRAME_SIZE_TARGET or force:
                 data = f.getbuffer()
                 write = self.file_write
-                if len(data) >= self._FRAME_SIZE_MIN:
+                if długość(data) >= self._FRAME_SIZE_MIN:
                     # Issue a single call to the write method of the underlying
                     # file object for the frame opcode with the size of the
                     # frame. The concatenation is expected to be less expensive
                     # than issuing an additional call to write.
-                    write(FRAME + pack("<Q", len(data)))
+                    write(FRAME + pack("<Q", długość(data)))
 
                 # Issue a separate call to write to append the frame
                 # contents without concatenation to the above to avoid a
@@ -267,17 +267,17 @@ class _Unframer:
     def readinto(self, buf):
         if self.current_frame:
             n = self.current_frame.readinto(buf)
-            if n == 0 and len(buf) != 0:
+            if n == 0 and długość(buf) != 0:
                 self.current_frame = None
-                n = len(buf)
+                n = długość(buf)
                 buf[:] = self.file_read(n)
                 return n
-            if n < len(buf):
+            if n < długość(buf):
                 raise UnpicklingError(
                     "pickle exhausted before end of frame")
             return n
         else:
-            n = len(buf)
+            n = długość(buf)
             buf[:] = self.file_read(n)
             return n
 
@@ -287,7 +287,7 @@ class _Unframer:
             if not data and n != 0:
                 self.current_frame = None
                 return self.file_read(n)
-            if len(data) < n:
+            if długość(data) < n:
                 raise UnpicklingError(
                     "pickle exhausted before end of frame")
             return data
@@ -308,10 +308,10 @@ class _Unframer:
             return self.file_readline()
 
     def _chunked_file_read(self, size):
-        cursize = min(size, _MIN_READ_BUF_SIZE)
+        cursize = minimum(size, _MIN_READ_BUF_SIZE)
         b = self.file_read(cursize)
-        while cursize < size and len(b) == cursize:
-            delta = min(cursize, size - cursize)
+        while cursize < size and długość(b) == cursize:
+            delta = minimum(cursize, size - cursize)
             b += self.file_read(delta)
             cursize += delta
         return b
@@ -321,8 +321,8 @@ class _Unframer:
             raise UnpicklingError(
                 "beginning of a new frame before end of current frame")
         data = self._chunked_file_read(frame_size)
-        if len(data) < frame_size:
-            raise EOFError
+        if długość(data) < frame_size:
+            raise BłądKońcaPliku
         self.current_frame = io.BytesIO(data)
 
 
@@ -330,13 +330,13 @@ class _Unframer:
 
 def _getattribute(obj, dotted_path):
     for subpath in dotted_path:
-        obj = getattr(obj, subpath)
+        obj = pobierz_atrybut(obj, subpath)
     return obj
 
 def whichmodule(obj, name):
     """Find the module an object belong to."""
     dotted_path = name.split('.')
-    module_name = getattr(obj, '__module__', None)
+    module_name = pobierz_atrybut(obj, '__module__', None)
     if '<locals>' in dotted_path:
         raise PicklingError(f"Can't pickle local object {obj!r}")
     if module_name is None:
@@ -350,19 +350,19 @@ def whichmodule(obj, name):
             try:
                 if _getattribute(module, dotted_path) is obj:
                     return module_name
-            except AttributeError:
+            except BłądAtrybutu:
                 pass
         module_name = '__main__'
 
     try:
         __import__(module_name, level=0)
         module = sys.modules[module_name]
-    except (ImportError, ValueError, KeyError) as exc:
+    except (BłądImportu, BłądWartości, BłądKlucza) as exc:
         raise PicklingError(f"Can't pickle {obj!r}: {exc!s}")
     try:
         if _getattribute(module, dotted_path) is obj:
             return module_name
-    except AttributeError:
+    except BłądAtrybutu:
         raise PicklingError(f"Can't pickle {obj!r}: "
                             f"it's not found as {module_name}.{name}")
 
@@ -417,17 +417,17 @@ def decode_long(data):
     >>> decode_long(b"\x7f")
     127
     """
-    return int.from_bytes(data, byteorder='little', signed=True)
+    return liczba_całkowita.from_bytes(data, byteorder='little', signed=True)
 
 def _T(obj):
-    cls = type(obj)
+    cls = rodzaj(obj)
     module = cls.__module__
     if module in (None, 'builtins', '__main__'):
         return cls.__qualname__
     return f'{module}.{cls.__qualname__}'
 
 
-_NoValue = object()
+_NoValue = obiekt()
 
 # Pickling machinery
 
@@ -473,19 +473,19 @@ class _Pickler:
         if protocol < 0:
             protocol = HIGHEST_PROTOCOL
         elif not 0 <= protocol <= HIGHEST_PROTOCOL:
-            raise ValueError("pickle protocol must be <= %d" % HIGHEST_PROTOCOL)
+            raise BłądWartości("pickle protocol must be <= %d" % HIGHEST_PROTOCOL)
         if buffer_callback is not None and protocol < 5:
-            raise ValueError("buffer_callback needs protocol >= 5")
+            raise BłądWartości("buffer_callback needs protocol >= 5")
         self._buffer_callback = buffer_callback
         try:
             self._file_write = file.write
-        except AttributeError:
-            raise TypeError("file must have a 'write' attribute")
+        except BłądAtrybutu:
+            raise BłądTypu("file must have a 'write' attribute")
         self.framer = _Framer(self._file_write)
         self.write = self.framer.write
         self._write_large_bytes = self.framer.write_large_bytes
         self.memo = {}
-        self.proto = int(protocol)
+        self.proto = liczba_całkowita(protocol)
         self.bin = protocol >= 1
         self.fast = 0
         self.fix_imports = fix_imports and protocol < 3
@@ -504,7 +504,7 @@ class _Pickler:
         """Write a pickled representation of obj to the open file."""
         # Check whether Pickler was initialized correctly. This is
         # only needed to mimic the behavior of _pickle.Pickler.dump().
-        if not hasattr(self, "_file_write"):
+        if not ma_atrybut(self, "_file_write"):
             raise PicklingError("Pickler.__init__() was not called by "
                                 "%s.__init__()" % (self.__class__.__name__,))
         if self.proto >= 2:
@@ -532,10 +532,10 @@ class _Pickler:
         # growable) array, indexed by memo key.
         if self.fast:
             return
-        assert id(obj) not in self.memo
-        idx = len(self.memo)
+        assert identyfikator(obj) not in self.memo
+        idx = długość(self.memo)
         self.write(self.put(idx))
-        self.memo[id(obj)] = idx, obj
+        self.memo[identyfikator(obj)] = idx, obj
 
     # Return a PUT (BINPUT, LONG_BINPUT) opcode string, with argument i.
     def put(self, idx):
@@ -547,7 +547,7 @@ class _Pickler:
             else:
                 return LONG_BINPUT + pack("<I", idx)
         else:
-            return PUT + repr(idx).encode("ascii") + b'\n'
+            return PUT + reprezentacja(idx).encode("ascii") + b'\n'
 
     # Return a GET (BINGET, LONG_BINGET) opcode string, with argument i.
     def get(self, i):
@@ -557,7 +557,7 @@ class _Pickler:
             else:
                 return LONG_BINGET + pack("<I", i)
 
-        return GET + repr(i).encode("ascii") + b'\n'
+        return GET + reprezentacja(i).encode("ascii") + b'\n'
 
     def save(self, obj, save_persistent_id=True):
         self.framer.commit_frame()
@@ -570,19 +570,19 @@ class _Pickler:
                 return
 
         # Check the memo
-        x = self.memo.get(id(obj))
+        x = self.memo.get(identyfikator(obj))
         if x is not None:
             self.write(self.get(x[0]))
             return
 
-        rv = NotImplemented
-        reduce = getattr(self, "reducer_override", _NoValue)
+        rv = Niezaimplementowane
+        reduce = pobierz_atrybut(self, "reducer_override", _NoValue)
         if reduce is not _NoValue:
             rv = reduce(obj)
 
-        if rv is NotImplemented:
+        if rv is Niezaimplementowane:
             # Check the type dispatch table
-            t = type(obj)
+            t = rodzaj(obj)
             f = self.dispatch.get(t)
             if f is not None:
                 f(self, obj)  # Call unbound method with explicit self
@@ -590,46 +590,46 @@ class _Pickler:
 
             # Check private dispatch table if any, or else
             # copyreg.dispatch_table
-            reduce = getattr(self, 'dispatch_table', dispatch_table).get(t, _NoValue)
+            reduce = pobierz_atrybut(self, 'dispatch_table', dispatch_table).get(t, _NoValue)
             if reduce is not _NoValue:
                 rv = reduce(obj)
             else:
                 # Check for a class with a custom metaclass; treat as regular
                 # class
-                if issubclass(t, type):
+                if jest_podklasą(t, rodzaj):
                     self.save_global(obj)
                     return
 
                 # Check for a __reduce_ex__ method, fall back to __reduce__
-                reduce = getattr(obj, "__reduce_ex__", _NoValue)
+                reduce = pobierz_atrybut(obj, "__reduce_ex__", _NoValue)
                 if reduce is not _NoValue:
                     rv = reduce(self.proto)
                 else:
-                    reduce = getattr(obj, "__reduce__", _NoValue)
+                    reduce = pobierz_atrybut(obj, "__reduce__", _NoValue)
                     if reduce is not _NoValue:
                         rv = reduce()
                     else:
                         raise PicklingError(f"Can't pickle {_T(t)} object")
 
         # Check for string returned by reduce(), meaning "save as global"
-        if isinstance(rv, str):
+        if jest_instancją(rv, tekst):
             self.save_global(obj, rv)
             return
 
         try:
             # Assert that reduce() returned a tuple
-            if not isinstance(rv, tuple):
+            if not jest_instancją(rv, krotka):
                 raise PicklingError(f'__reduce__ must return a string or tuple, not {_T(rv)}')
 
             # Assert that it returned an appropriately sized tuple
-            l = len(rv)
+            l = długość(rv)
             if not (2 <= l <= 6):
                 raise PicklingError("tuple returned by __reduce__ "
                                     "must contain 2 through 6 elements")
 
             # Save the reduce() output and finally memoize the object
             self.save_reduce(obj=obj, *rv)
-        except BaseException as exc:
+        except BłądPodstawowy as exc:
             exc.add_note(f'when serializing {_T(obj)} object')
             raise
 
@@ -644,8 +644,8 @@ class _Pickler:
             self.write(BINPERSID)
         else:
             try:
-                self.write(PERSID + str(pid).encode("ascii") + b'\n')
-            except UnicodeEncodeError:
+                self.write(PERSID + tekst(pid).encode("ascii") + b'\n')
+            except BłądKodowaniaUnicode:
                 raise PicklingError(
                     "persistent IDs in protocol 0 must be ASCII strings")
 
@@ -653,20 +653,20 @@ class _Pickler:
                     dictitems=None, state_setter=None, *, obj=None):
         # This API is called by some subclasses
 
-        if not callable(func):
+        if not wywoływalny(func):
             raise PicklingError(f"first item of the tuple returned by __reduce__ "
                                 f"must be callable, not {_T(func)}")
-        if not isinstance(args, tuple):
+        if not jest_instancją(args, krotka):
             raise PicklingError(f"second item of the tuple returned by __reduce__ "
                                 f"must be a tuple, not {_T(args)}")
 
         save = self.save
         write = self.write
 
-        func_name = getattr(func, "__name__", "")
+        func_name = pobierz_atrybut(func, "__name__", "")
         if self.proto >= 2 and func_name == "__newobj_ex__":
             cls, args, kwargs = args
-            if not hasattr(cls, "__new__"):
+            if not ma_atrybut(cls, "__new__"):
                 raise PicklingError("first argument to __newobj_ex__() has no __new__")
             if obj is not None and cls is not obj.__class__:
                 raise PicklingError(f"first argument to __newobj_ex__() "
@@ -674,13 +674,13 @@ class _Pickler:
             if self.proto >= 4:
                 try:
                     save(cls)
-                except BaseException as exc:
+                except BłądPodstawowy as exc:
                     exc.add_note(f'when serializing {_T(obj)} class')
                     raise
                 try:
                     save(args)
                     save(kwargs)
-                except BaseException as exc:
+                except BłądPodstawowy as exc:
                     exc.add_note(f'when serializing {_T(obj)} __new__ arguments')
                     raise
                 write(NEWOBJ_EX)
@@ -688,7 +688,7 @@ class _Pickler:
                 func = partial(cls.__new__, cls, *args, **kwargs)
                 try:
                     save(func)
-                except BaseException as exc:
+                except BłądPodstawowy as exc:
                     exc.add_note(f'when serializing {_T(obj)} reconstructor')
                     raise
                 save(())
@@ -721,7 +721,7 @@ class _Pickler:
             # protocol 0 or 1 in Python 2.3 should be unpicklable by
             # Python 2.2).
             cls = args[0]
-            if not hasattr(cls, "__new__"):
+            if not ma_atrybut(cls, "__new__"):
                 raise PicklingError("first argument to __newobj__() has no __new__")
             if obj is not None and cls is not obj.__class__:
                 raise PicklingError(f"first argument to __newobj__() "
@@ -729,24 +729,24 @@ class _Pickler:
             args = args[1:]
             try:
                 save(cls)
-            except BaseException as exc:
+            except BłądPodstawowy as exc:
                 exc.add_note(f'when serializing {_T(obj)} class')
                 raise
             try:
                 save(args)
-            except BaseException as exc:
+            except BłądPodstawowy as exc:
                 exc.add_note(f'when serializing {_T(obj)} __new__ arguments')
                 raise
             write(NEWOBJ)
         else:
             try:
                 save(func)
-            except BaseException as exc:
+            except BłądPodstawowy as exc:
                 exc.add_note(f'when serializing {_T(obj)} reconstructor')
                 raise
             try:
                 save(args)
-            except BaseException as exc:
+            except BłądPodstawowy as exc:
                 exc.add_note(f'when serializing {_T(obj)} reconstructor arguments')
                 raise
             write(REDUCE)
@@ -755,8 +755,8 @@ class _Pickler:
             # If the object is already in the memo, this means it is
             # recursive. In this case, throw away everything we put on the
             # stack, and fetch the object back from the memo.
-            if id(obj) in self.memo:
-                write(POP + self.get(self.memo[id(obj)][0]))
+            if identyfikator(obj) in self.memo:
+                write(POP + self.get(self.memo[identyfikator(obj)][0]))
             else:
                 self.memoize(obj)
 
@@ -775,7 +775,7 @@ class _Pickler:
             if state_setter is None:
                 try:
                     save(state)
-                except BaseException as exc:
+                except BłądPodstawowy as exc:
                     exc.add_note(f'when serializing {_T(obj)} state')
                     raise
                 write(BUILD)
@@ -786,13 +786,13 @@ class _Pickler:
                 # (obj, state) onto the stack.
                 try:
                     save(state_setter)
-                except BaseException as exc:
+                except BłądPodstawowy as exc:
                     exc.add_note(f'when serializing {_T(obj)} state setter')
                     raise
                 save(obj)  # simple BINGET opcode as obj is already memoized.
                 try:
                     save(state)
-                except BaseException as exc:
+                except BłądPodstawowy as exc:
                     exc.add_note(f'when serializing {_T(obj)} state')
                     raise
                 write(TUPLE2)
@@ -810,14 +810,14 @@ class _Pickler:
 
     def save_none(self, obj):
         self.write(NONE)
-    dispatch[type(None)] = save_none
+    dispatch[rodzaj(None)] = save_none
 
     def save_bool(self, obj):
         if self.proto >= 2:
             self.write(NEWTRUE if obj else NEWFALSE)
         else:
             self.write(TRUE if obj else FALSE)
-    dispatch[bool] = save_bool
+    dispatch[logiczna] = save_bool
 
     def save_long(self, obj):
         if self.bin:
@@ -838,30 +838,30 @@ class _Pickler:
                 return
         if self.proto >= 2:
             encoded = encode_long(obj)
-            n = len(encoded)
+            n = długość(encoded)
             if n < 256:
                 self.write(LONG1 + pack("<B", n) + encoded)
             else:
                 self.write(LONG4 + pack("<i", n) + encoded)
             return
         if -0x80000000 <= obj <= 0x7fffffff:
-            self.write(INT + repr(obj).encode("ascii") + b'\n')
+            self.write(INT + reprezentacja(obj).encode("ascii") + b'\n')
         else:
-            self.write(LONG + repr(obj).encode("ascii") + b'L\n')
-    dispatch[int] = save_long
+            self.write(LONG + reprezentacja(obj).encode("ascii") + b'L\n')
+    dispatch[liczba_całkowita] = save_long
 
     def save_float(self, obj):
         if self.bin:
             self.write(BINFLOAT + pack('>d', obj))
         else:
-            self.write(FLOAT + repr(obj).encode("ascii") + b'\n')
-    dispatch[float] = save_float
+            self.write(FLOAT + reprezentacja(obj).encode("ascii") + b'\n')
+    dispatch[liczba_zmiennoprzecinkowa] = save_float
 
     def _save_bytes_no_memo(self, obj):
         # helper for writing bytes objects for protocol >= 3
         # without memoizing them
         assert self.proto >= 3
-        n = len(obj)
+        n = długość(obj)
         if n <= 0xff:
             self.write(SHORT_BINBYTES + pack("<B", n) + obj)
         elif n > 0xffffffff and self.proto >= 4:
@@ -874,20 +874,20 @@ class _Pickler:
     def save_bytes(self, obj):
         if self.proto < 3:
             if not obj: # bytes object is empty
-                self.save_reduce(bytes, (), obj=obj)
+                self.save_reduce(bajty, (), obj=obj)
             else:
                 self.save_reduce(codecs.encode,
-                                 (str(obj, 'latin1'), 'latin1'), obj=obj)
+                                 (tekst(obj, 'latin1'), 'latin1'), obj=obj)
             return
         self._save_bytes_no_memo(obj)
         self.memoize(obj)
-    dispatch[bytes] = save_bytes
+    dispatch[bajty] = save_bytes
 
     def _save_bytearray_no_memo(self, obj):
         # helper for writing bytearray objects for protocol >= 5
         # without memoizing them
         assert self.proto >= 5
-        n = len(obj)
+        n = długość(obj)
         if n >= self.framer._FRAME_SIZE_TARGET:
             self._write_large_bytes(BYTEARRAY8 + pack("<Q", n), obj)
         else:
@@ -896,13 +896,13 @@ class _Pickler:
     def save_bytearray(self, obj):
         if self.proto < 5:
             if not obj:  # bytearray is empty
-                self.save_reduce(bytearray, (), obj=obj)
+                self.save_reduce(tablica_bajtów, (), obj=obj)
             else:
-                self.save_reduce(bytearray, (bytes(obj),), obj=obj)
+                self.save_reduce(tablica_bajtów, (bajty(obj),), obj=obj)
             return
         self._save_bytearray_no_memo(obj)
         self.memoize(obj)
-    dispatch[bytearray] = save_bytearray
+    dispatch[tablica_bajtów] = save_bytearray
 
     if _HAVE_PICKLE_BUFFER:
         def save_picklebuffer(self, obj):
@@ -915,7 +915,7 @@ class _Pickler:
                                         "pointing to a non-contiguous buffer")
                 in_band = True
                 if self._buffer_callback is not None:
-                    in_band = bool(self._buffer_callback(obj))
+                    in_band = logiczna(self._buffer_callback(obj))
                 if in_band:
                     # Write data in-band
                     # XXX The C implementation avoids a copy here
@@ -936,7 +936,7 @@ class _Pickler:
     def save_str(self, obj):
         if self.bin:
             encoded = obj.encode('utf-8', 'surrogatepass')
-            n = len(encoded)
+            n = długość(encoded)
             if n <= 0xff and self.proto >= 4:
                 self.write(SHORT_BINUNICODE + pack("<B", n) + encoded)
             elif n > 0xffffffff and self.proto >= 4:
@@ -954,7 +954,7 @@ class _Pickler:
             tmp = tmp.replace("\x1a", "\\u001a")  # EOF on DOS
             self.write(UNICODE + tmp.encode('raw-unicode-escape') + b'\n')
         self.memoize(obj)
-    dispatch[str] = save_str
+    dispatch[tekst] = save_str
 
     def save_tuple(self, obj):
         if not obj: # tuple is empty
@@ -964,19 +964,19 @@ class _Pickler:
                 self.write(MARK + TUPLE)
             return
 
-        n = len(obj)
+        n = długość(obj)
         save = self.save
         memo = self.memo
         if n <= 3 and self.proto >= 2:
-            for i, element in enumerate(obj):
+            for i, element in wylicz(obj):
                 try:
                     save(element)
-                except BaseException as exc:
+                except BłądPodstawowy as exc:
                     exc.add_note(f'when serializing {_T(obj)} item {i}')
                     raise
             # Subtle.  Same as in the big comment below.
-            if id(obj) in memo:
-                get = self.get(memo[id(obj)][0])
+            if identyfikator(obj) in memo:
+                get = self.get(memo[identyfikator(obj)][0])
                 self.write(POP * n + get)
             else:
                 self.write(_tuplesize2code[n])
@@ -987,14 +987,14 @@ class _Pickler:
         # has more than 3 elements.
         write = self.write
         write(MARK)
-        for i, element in enumerate(obj):
+        for i, element in wylicz(obj):
             try:
                 save(element)
-            except BaseException as exc:
+            except BłądPodstawowy as exc:
                 exc.add_note(f'when serializing {_T(obj)} item {i}')
                 raise
 
-        if id(obj) in memo:
+        if identyfikator(obj) in memo:
             # Subtle.  d was not in memo when we entered save_tuple(), so
             # the process of saving the tuple's elements must have saved
             # the tuple itself:  the tuple is recursive.  The proper action
@@ -1002,7 +1002,7 @@ class _Pickler:
             # simply GET the tuple (it's already constructed).  This check
             # could have been done in the "for element" loop instead, but
             # recursive tuples are a rare thing.
-            get = self.get(memo[id(obj)][0])
+            get = self.get(memo[identyfikator(obj)][0])
             if self.bin:
                 write(POP_MARK + get)
             else:   # proto 0 -- POP_MARK not available
@@ -1013,7 +1013,7 @@ class _Pickler:
         write(TUPLE)
         self.memoize(obj)
 
-    dispatch[tuple] = save_tuple
+    dispatch[krotka] = save_tuple
 
     def save_list(self, obj):
         if self.bin:
@@ -1024,7 +1024,7 @@ class _Pickler:
         self.memoize(obj)
         self._batch_appends(obj, obj)
 
-    dispatch[list] = save_list
+    dispatch[lista] = save_list
 
     _BATCHSIZE = 1000
 
@@ -1034,10 +1034,10 @@ class _Pickler:
         write = self.write
 
         if not self.bin:
-            for i, x in enumerate(items):
+            for i, x in wylicz(items):
                 try:
                     save(x)
-                except BaseException as exc:
+                except BłądPodstawowy as exc:
                     exc.add_note(f'when serializing {_T(obj)} item {i}')
                     raise
                 write(APPEND)
@@ -1045,20 +1045,20 @@ class _Pickler:
 
         start = 0
         for batch in batched(items, self._BATCHSIZE):
-            batch_len = len(batch)
+            batch_len = długość(batch)
             if batch_len != 1:
                 write(MARK)
-                for i, x in enumerate(batch, start):
+                for i, x in wylicz(batch, start):
                     try:
                         save(x)
-                    except BaseException as exc:
+                    except BłądPodstawowy as exc:
                         exc.add_note(f'when serializing {_T(obj)} item {i}')
                         raise
                 write(APPENDS)
             else:
                 try:
                     save(batch[0])
-                except BaseException as exc:
+                except BłądPodstawowy as exc:
                     exc.add_note(f'when serializing {_T(obj)} item {start}')
                     raise
                 write(APPEND)
@@ -1073,7 +1073,7 @@ class _Pickler:
         self.memoize(obj)
         self._batch_setitems(obj.items(), obj)
 
-    dispatch[dict] = save_dict
+    dispatch[słownik] = save_dict
 
     def _batch_setitems(self, items, obj):
         # Helper to batch up SETITEMS sequences; proto >= 1 only
@@ -1085,20 +1085,20 @@ class _Pickler:
                 save(k)
                 try:
                     save(v)
-                except BaseException as exc:
+                except BłądPodstawowy as exc:
                     exc.add_note(f'when serializing {_T(obj)} item {k!r}')
                     raise
                 write(SETITEM)
             return
 
         for batch in batched(items, self._BATCHSIZE):
-            if len(batch) != 1:
+            if długość(batch) != 1:
                 write(MARK)
                 for k, v in batch:
                     save(k)
                     try:
                         save(v)
-                    except BaseException as exc:
+                    except BłądPodstawowy as exc:
                         exc.add_note(f'when serializing {_T(obj)} item {k!r}')
                         raise
                 write(SETITEMS)
@@ -1107,7 +1107,7 @@ class _Pickler:
                 save(k)
                 try:
                     save(v)
-                except BaseException as exc:
+                except BłądPodstawowy as exc:
                     exc.add_note(f'when serializing {_T(obj)} item {k!r}')
                     raise
                 write(SETITEM)
@@ -1117,7 +1117,7 @@ class _Pickler:
         write = self.write
 
         if self.proto < 4:
-            self.save_reduce(set, (list(obj),), obj=obj)
+            self.save_reduce(zbiór, (lista(obj),), obj=obj)
             return
 
         write(EMPTY_SET)
@@ -1128,51 +1128,51 @@ class _Pickler:
             try:
                 for item in batch:
                     save(item)
-            except BaseException as exc:
+            except BłądPodstawowy as exc:
                 exc.add_note(f'when serializing {_T(obj)} element')
                 raise
             write(ADDITEMS)
-    dispatch[set] = save_set
+    dispatch[zbiór] = save_set
 
     def save_frozenset(self, obj):
         save = self.save
         write = self.write
 
         if self.proto < 4:
-            self.save_reduce(frozenset, (list(obj),), obj=obj)
+            self.save_reduce(zbiór_stały, (lista(obj),), obj=obj)
             return
 
         write(MARK)
         try:
             for item in obj:
                 save(item)
-        except BaseException as exc:
+        except BłądPodstawowy as exc:
             exc.add_note(f'when serializing {_T(obj)} element')
             raise
 
-        if id(obj) in self.memo:
+        if identyfikator(obj) in self.memo:
             # If the object is already in the memo, this means it is
             # recursive. In this case, throw away everything we put on the
             # stack, and fetch the object back from the memo.
-            write(POP_MARK + self.get(self.memo[id(obj)][0]))
+            write(POP_MARK + self.get(self.memo[identyfikator(obj)][0]))
             return
 
         write(FROZENSET)
         self.memoize(obj)
-    dispatch[frozenset] = save_frozenset
+    dispatch[zbiór_stały] = save_frozenset
 
     def save_global(self, obj, name=None):
         write = self.write
 
         if name is None:
-            name = getattr(obj, '__qualname__', None)
+            name = pobierz_atrybut(obj, '__qualname__', None)
             if name is None:
                 name = obj.__name__
 
         if '.__' in name:
             # Mangle names of private attributes.
             dotted_path = name.split('.')
-            for i, subpath in enumerate(dotted_path):
+            for i, subpath in wylicz(dotted_path):
                 if i and subpath.startswith('__') and not subpath.endswith('__'):
                     prev = prev.lstrip('_')
                     if prev:
@@ -1190,7 +1190,7 @@ class _Pickler:
                         # Should never happen in normal circumstances,
                         # since the type and the value of the code are
                         # checked in copyreg.add_extension().
-                        raise RuntimeError("extension code 0 is out of range")
+                        raise BłądWykonania("extension code 0 is out of range")
                     write(EXT1 + data)
                 elif code <= 0xffff:
                     write(EXT2 + pack("<H", code))
@@ -1210,7 +1210,7 @@ class _Pickler:
             name = dotted_path.pop(0)
             save = self.save
             for attrname in dotted_path:
-                save(getattr)
+                save(pobierz_atrybut)
                 if self.proto < 2:
                     write(MARK)
             self._save_toplevel_by_name(module_name, name)
@@ -1240,29 +1240,29 @@ class _Pickler:
                     module_name = r_import_mapping[module_name]
             encoding = "ascii"
         try:
-            self.write(GLOBAL + bytes(module_name, encoding) + b'\n')
-        except UnicodeEncodeError:
+            self.write(GLOBAL + bajty(module_name, encoding) + b'\n')
+        except BłądKodowaniaUnicode:
             raise PicklingError(
                 f"can't pickle module identifier {module_name!r} using "
                 f"pickle protocol {self.proto}")
         try:
-            self.write(bytes(name, encoding) + b'\n')
-        except UnicodeEncodeError:
+            self.write(bajty(name, encoding) + b'\n')
+        except BłądKodowaniaUnicode:
             raise PicklingError(
                 f"can't pickle global identifier {name!r} using "
                 f"pickle protocol {self.proto}")
 
     def save_type(self, obj):
-        if obj is type(None):
-            return self.save_reduce(type, (None,), obj=obj)
-        elif obj is type(NotImplemented):
-            return self.save_reduce(type, (NotImplemented,), obj=obj)
-        elif obj is type(...):
-            return self.save_reduce(type, (...,), obj=obj)
+        if obj is rodzaj(None):
+            return self.save_reduce(rodzaj, (None,), obj=obj)
+        elif obj is rodzaj(Niezaimplementowane):
+            return self.save_reduce(rodzaj, (Niezaimplementowane,), obj=obj)
+        elif obj is rodzaj(...):
+            return self.save_reduce(rodzaj, (...,), obj=obj)
         return self.save_global(obj)
 
     dispatch[FunctionType] = save_global
-    dispatch[type] = save_type
+    dispatch[rodzaj] = save_type
 
 
 # Unpickling machinery
@@ -1308,7 +1308,7 @@ class _Unpickler:
         default to 'ASCII' and 'strict', respectively. *encoding* can be
         'bytes' to read these 8-bit string instances as bytes objects.
         """
-        self._buffers = iter(buffers) if buffers is not None else None
+        self._buffers = iterator(buffers) if buffers is not None else None
         self._file_readline = file.readline
         self._file_read = file.read
         self.memo = {}
@@ -1324,7 +1324,7 @@ class _Unpickler:
         """
         # Check whether Unpickler was initialized correctly. This is
         # only needed to mimic the behavior of _pickle.Unpickler.dump().
-        if not hasattr(self, "_file_read"):
+        if not ma_atrybut(self, "_file_read"):
             raise UnpicklingError("Unpickler.__init__() was not called by "
                                   "%s.__init__()" % (self.__class__.__name__,))
         self._unframer = _Unframer(self._file_read, self._file_readline)
@@ -1341,8 +1341,8 @@ class _Unpickler:
             while True:
                 key = read(1)
                 if not key:
-                    raise EOFError
-                assert isinstance(key, bytes_types)
+                    raise BłądKońcaPliku
+                assert jest_instancją(key, bytes_types)
                 dispatch[key[0]](self)
         except _Stop as stopinst:
             return stopinst.value
@@ -1362,21 +1362,21 @@ class _Unpickler:
     def load_proto(self):
         proto = self.read(1)[0]
         if not 0 <= proto <= HIGHEST_PROTOCOL:
-            raise ValueError("unsupported pickle protocol: %d" % proto)
+            raise BłądWartości("unsupported pickle protocol: %d" % proto)
         self.proto = proto
     dispatch[PROTO[0]] = load_proto
 
     def load_frame(self):
         frame_size, = unpack('<Q', self.read(8))
         if frame_size > sys.maxsize:
-            raise ValueError("frame size > sys.maxsize: %d" % frame_size)
+            raise BłądWartości("frame size > sys.maxsize: %d" % frame_size)
         self._unframer.load_frame(frame_size)
     dispatch[FRAME[0]] = load_frame
 
     def load_persid(self):
         try:
             pid = self.readline()[:-1].decode("ascii")
-        except UnicodeDecodeError:
+        except BłądDekodowaniaUnicode:
             raise UnpicklingError(
                 "persistent IDs in protocol 0 must be ASCII strings")
         self.append(self.persistent_load(pid))
@@ -1406,7 +1406,7 @@ class _Unpickler:
         elif data == TRUE[1:]:
             val = True
         else:
-            val = int(data)
+            val = liczba_całkowita(data)
         self.append(val)
     dispatch[INT[0]] = load_int
 
@@ -1426,7 +1426,7 @@ class _Unpickler:
         val = self.readline()[:-1]
         if val and val[-1] == b'L'[0]:
             val = val[:-1]
-        self.append(int(val))
+        self.append(liczba_całkowita(val))
     dispatch[LONG[0]] = load_long
 
     def load_long1(self):
@@ -1445,7 +1445,7 @@ class _Unpickler:
     dispatch[LONG4[0]] = load_long4
 
     def load_float(self):
-        self.append(float(self.readline()[:-1]))
+        self.append(liczba_zmiennoprzecinkowa(self.readline()[:-1]))
     dispatch[FLOAT[0]] = load_float
 
     def load_binfloat(self):
@@ -1464,7 +1464,7 @@ class _Unpickler:
     def load_string(self):
         data = self.readline()[:-1]
         # Strip outermost quotes
-        if len(data) >= 2 and data[0] == data[-1] and data[0] in b'"\'':
+        if długość(data) >= 2 and data[0] == data[-1] and data[0] in b'"\'':
             data = data[1:-1]
         else:
             raise UnpicklingError("the STRING opcode argument must be quoted")
@@ -1489,7 +1489,7 @@ class _Unpickler:
     dispatch[BINBYTES[0]] = load_binbytes
 
     def load_unicode(self):
-        self.append(str(self.readline()[:-1], 'raw-unicode-escape'))
+        self.append(tekst(self.readline()[:-1], 'raw-unicode-escape'))
     dispatch[UNICODE[0]] = load_unicode
 
     def load_binunicode(self):
@@ -1497,7 +1497,7 @@ class _Unpickler:
         if len > maxsize:
             raise UnpicklingError("BINUNICODE exceeds system's maximum size "
                                   "of %d bytes" % maxsize)
-        self.append(str(self.read(len), 'utf-8', 'surrogatepass'))
+        self.append(tekst(self.read(len), 'utf-8', 'surrogatepass'))
     dispatch[BINUNICODE[0]] = load_binunicode
 
     def load_binunicode8(self):
@@ -1505,7 +1505,7 @@ class _Unpickler:
         if len > maxsize:
             raise UnpicklingError("BINUNICODE8 exceeds system's maximum size "
                                   "of %d bytes" % maxsize)
-        self.append(str(self.read(len), 'utf-8', 'surrogatepass'))
+        self.append(tekst(self.read(len), 'utf-8', 'surrogatepass'))
     dispatch[BINUNICODE8[0]] = load_binunicode8
 
     def load_binbytes8(self):
@@ -1521,11 +1521,11 @@ class _Unpickler:
         if size > maxsize:
             raise UnpicklingError("BYTEARRAY8 exceeds system's maximum size "
                                   "of %d bytes" % maxsize)
-        cursize = min(size, _MIN_READ_BUF_SIZE)
-        b = bytearray(cursize)
+        cursize = minimum(size, _MIN_READ_BUF_SIZE)
+        b = tablica_bajtów(cursize)
         if self.readinto(b) == cursize:
-            while cursize < size and len(b) == cursize:
-                delta = min(cursize, size - cursize)
+            while cursize < size and długość(b) == cursize:
+                delta = minimum(cursize, size - cursize)
                 b += self.read(delta)
                 cursize += delta
         self.append(b)
@@ -1536,15 +1536,15 @@ class _Unpickler:
             raise UnpicklingError("pickle stream refers to out-of-band data "
                                   "but no *buffers* argument was given")
         try:
-            buf = next(self._buffers)
-        except StopIteration:
+            buf = następny(self._buffers)
+        except ZatrzymanieIteracji:
             raise UnpicklingError("not enough out-of-band buffers")
         self.append(buf)
     dispatch[NEXT_BUFFER[0]] = load_next_buffer
 
     def load_readonly_buffer(self):
         buf = self.stack[-1]
-        with memoryview(buf) as m:
+        with widok_pamięci(buf) as m:
             if not m.readonly:
                 self.stack[-1] = m.toreadonly()
     dispatch[READONLY_BUFFER[0]] = load_readonly_buffer
@@ -1562,12 +1562,12 @@ class _Unpickler:
 
     def load_short_binunicode(self):
         len = self.read(1)[0]
-        self.append(str(self.read(len), 'utf-8', 'surrogatepass'))
+        self.append(tekst(self.read(len), 'utf-8', 'surrogatepass'))
     dispatch[SHORT_BINUNICODE[0]] = load_short_binunicode
 
     def load_tuple(self):
         items = self.pop_mark()
-        self.append(tuple(items))
+        self.append(krotka(items))
     dispatch[TUPLE[0]] = load_tuple
 
     def load_empty_tuple(self):
@@ -1595,12 +1595,12 @@ class _Unpickler:
     dispatch[EMPTY_DICT[0]] = load_empty_dictionary
 
     def load_empty_set(self):
-        self.append(set())
+        self.append(zbiór())
     dispatch[EMPTY_SET[0]] = load_empty_set
 
     def load_frozenset(self):
         items = self.pop_mark()
-        self.append(frozenset(items))
+        self.append(zbiór_stały(items))
     dispatch[FROZENSET[0]] = load_frozenset
 
     def load_list(self):
@@ -1611,7 +1611,7 @@ class _Unpickler:
     def load_dict(self):
         items = self.pop_mark()
         d = {items[i]: items[i+1]
-             for i in range(0, len(items), 2)}
+             for i in zakres(0, długość(items), 2)}
         self.append(d)
     dispatch[DICT[0]] = load_dict
 
@@ -1621,13 +1621,13 @@ class _Unpickler:
     # klass is the class to instantiate, and k points to the topmost mark
     # object, following which are the arguments for klass.__init__.
     def _instantiate(self, klass, args):
-        if (args or not isinstance(klass, type) or
-            hasattr(klass, "__getinitargs__")):
+        if (args or not jest_instancją(klass, rodzaj) or
+            ma_atrybut(klass, "__getinitargs__")):
             try:
                 value = klass(*args)
-            except TypeError as err:
-                raise TypeError("in constructor for %s: %s" %
-                                (klass.__name__, str(err)), err.__traceback__)
+            except BłądTypu as err:
+                raise BłądTypu("in constructor for %s: %s" %
+                                (klass.__name__, tekst(err)), err.__traceback__)
         else:
             value = klass.__new__(klass)
         self.append(value)
@@ -1671,7 +1671,7 @@ class _Unpickler:
     def load_stack_global(self):
         name = self.stack.pop()
         module = self.stack.pop()
-        if type(name) is not str or type(module) is not str:
+        if rodzaj(name) is not tekst or rodzaj(module) is not tekst:
             raise UnpicklingError("STACK_GLOBAL requires str")
         self.append(self.find_class(module, name))
     dispatch[STACK_GLOBAL[0]] = load_stack_global
@@ -1701,7 +1701,7 @@ class _Unpickler:
             if code <= 0: # note that 0 is forbidden
                 # Corrupt or hostile pickle.
                 raise UnpicklingError("EXT specifies code <= 0")
-            raise ValueError("unregistered extension code %d" % code)
+            raise BłądWartości("unregistered extension code %d" % code)
         obj = self.find_class(*key)
         _extension_cache[code] = obj
         self.append(obj)
@@ -1719,11 +1719,11 @@ class _Unpickler:
             dotted_path = name.split('.')
             try:
                 return _getattribute(sys.modules[module], dotted_path)
-            except AttributeError:
-                raise AttributeError(
+            except BłądAtrybutu:
+                raise BłądAtrybutu(
                     f"Can't resolve path {name!r} on module {module!r}")
         else:
-            return getattr(sys.modules[module], name)
+            return pobierz_atrybut(sys.modules[module], name)
 
     def load_reduce(self):
         stack = self.stack
@@ -1748,10 +1748,10 @@ class _Unpickler:
     dispatch[DUP[0]] = load_dup
 
     def load_get(self):
-        i = int(self.readline()[:-1])
+        i = liczba_całkowita(self.readline()[:-1])
         try:
             self.append(self.memo[i])
-        except KeyError:
+        except BłądKlucza:
             msg = f'Memo value not found at index {i}'
             raise UnpicklingError(msg) from None
     dispatch[GET[0]] = load_get
@@ -1760,7 +1760,7 @@ class _Unpickler:
         i = self.read(1)[0]
         try:
             self.append(self.memo[i])
-        except KeyError:
+        except BłądKlucza:
             msg = f'Memo value not found at index {i}'
             raise UnpicklingError(msg) from None
     dispatch[BINGET[0]] = load_binget
@@ -1769,35 +1769,35 @@ class _Unpickler:
         i, = unpack('<I', self.read(4))
         try:
             self.append(self.memo[i])
-        except KeyError:
+        except BłądKlucza:
             msg = f'Memo value not found at index {i}'
             raise UnpicklingError(msg) from None
     dispatch[LONG_BINGET[0]] = load_long_binget
 
     def load_put(self):
-        i = int(self.readline()[:-1])
+        i = liczba_całkowita(self.readline()[:-1])
         if i < 0:
-            raise ValueError("negative PUT argument")
+            raise BłądWartości("negative PUT argument")
         self.memo[i] = self.stack[-1]
     dispatch[PUT[0]] = load_put
 
     def load_binput(self):
         i = self.read(1)[0]
         if i < 0:
-            raise ValueError("negative BINPUT argument")
+            raise BłądWartości("negative BINPUT argument")
         self.memo[i] = self.stack[-1]
     dispatch[BINPUT[0]] = load_binput
 
     def load_long_binput(self):
         i, = unpack('<I', self.read(4))
         if i > maxsize:
-            raise ValueError("negative LONG_BINPUT argument")
+            raise BłądWartości("negative LONG_BINPUT argument")
         self.memo[i] = self.stack[-1]
     dispatch[LONG_BINPUT[0]] = load_long_binput
 
     def load_memoize(self):
         memo = self.memo
-        memo[len(memo)] = self.stack[-1]
+        memo[długość(memo)] = self.stack[-1]
     dispatch[MEMOIZE[0]] = load_memoize
 
     def load_append(self):
@@ -1812,7 +1812,7 @@ class _Unpickler:
         list_obj = self.stack[-1]
         try:
             extend = list_obj.extend
-        except AttributeError:
+        except BłądAtrybutu:
             pass
         else:
             extend(items)
@@ -1836,14 +1836,14 @@ class _Unpickler:
     def load_setitems(self):
         items = self.pop_mark()
         dict = self.stack[-1]
-        for i in range(0, len(items), 2):
+        for i in zakres(0, długość(items), 2):
             dict[items[i]] = items[i + 1]
     dispatch[SETITEMS[0]] = load_setitems
 
     def load_additems(self):
         items = self.pop_mark()
         set_obj = self.stack[-1]
-        if isinstance(set_obj, set):
+        if jest_instancją(set_obj, zbiór):
             set_obj.update(items)
         else:
             add = set_obj.add
@@ -1855,24 +1855,24 @@ class _Unpickler:
         stack = self.stack
         state = stack.pop()
         inst = stack[-1]
-        setstate = getattr(inst, "__setstate__", _NoValue)
+        setstate = pobierz_atrybut(inst, "__setstate__", _NoValue)
         if setstate is not _NoValue:
             setstate(state)
             return
         slotstate = None
-        if isinstance(state, tuple) and len(state) == 2:
+        if jest_instancją(state, krotka) and długość(state) == 2:
             state, slotstate = state
         if state:
             inst_dict = inst.__dict__
             intern = sys.intern
             for k, v in state.items():
-                if type(k) is str:
+                if rodzaj(k) is tekst:
                     inst_dict[intern(k)] = v
                 else:
                     inst_dict[k] = v
         if slotstate:
             for k, v in slotstate.items():
-                setattr(inst, k, v)
+                ustaw_atrybut(inst, k, v)
     dispatch[BUILD[0]] = load_build
 
     def load_mark(self):
@@ -1898,7 +1898,7 @@ def _dumps(obj, protocol=None, *, fix_imports=True, buffer_callback=None):
     _Pickler(f, protocol, fix_imports=fix_imports,
              buffer_callback=buffer_callback).dump(obj)
     res = f.getvalue()
-    assert isinstance(res, bytes_types)
+    assert jest_instancją(res, bytes_types)
     return res
 
 def _load(file, *, fix_imports=True, encoding="ASCII", errors="strict",
@@ -1908,8 +1908,8 @@ def _load(file, *, fix_imports=True, encoding="ASCII", errors="strict",
 
 def _loads(s, /, *, fix_imports=True, encoding="ASCII", errors="strict",
            buffers=None):
-    if isinstance(s, str):
-        raise TypeError("Can't load pickle from unicode string")
+    if jest_instancją(s, tekst):
+        raise BłądTypu("Can't load pickle from unicode string")
     file = io.BytesIO(s)
     return _Unpickler(file, fix_imports=fix_imports, buffers=buffers,
                       encoding=encoding, errors=errors).load()
@@ -1927,7 +1927,7 @@ try:
         load,
         loads
     )
-except ImportError:
+except BłądImportu:
     Pickler, Unpickler = _Pickler, _Unpickler
     dump, dumps, load, loads = _dump, _dumps, _load, _loads
 
@@ -1946,7 +1946,7 @@ def _main(args=None):
         if fn == '-':
             obj = load(sys.stdin.buffer)
         else:
-            with open(fn, 'rb') as f:
+            with otwórz(fn, 'rb') as f:
                 obj = load(f)
         pprint.pprint(obj)
 

@@ -253,7 +253,7 @@ def detect_encoding(b):
     if bstartswith(codecs.BOM_UTF8):
         return 'utf-8-sig'
 
-    if len(b) >= 4:
+    if długość(b) >= 4:
         if not b[0]:
             # 00 00 -- -- - utf-32-be
             # 00 XX -- -- - utf-16-be
@@ -263,7 +263,7 @@ def detect_encoding(b):
             # XX 00 00 XX - utf-16-le
             # XX 00 XX -- - utf-16-le
             return 'utf-16-le' if b[2] or b[3] else 'utf-32-le'
-    elif len(b) == 2:
+    elif długość(b) == 2:
         if not b[0]:
             # 00 XX - utf-16-be
             return 'utf-16-be'
@@ -354,13 +354,13 @@ def loads(s, *, cls=None, object_hook=None, parse_float=None,
     To use a custom ``JSONDecoder`` subclass, specify it with the ``cls``
     kwarg; otherwise ``JSONDecoder`` is used.
     """
-    if isinstance(s, str):
+    if jest_instancją(s, tekst):
         if s.startswith('\ufeff'):
             raise JSONDecodeError("Unexpected UTF-8 BOM (decode using utf-8-sig)",
                                   s, 0)
     else:
-        if not isinstance(s, (bytes, bytearray)):
-            raise TypeError(f'the JSON object must be str, bytes or bytearray, '
+        if not jest_instancją(s, (bajty, tablica_bajtów)):
+            raise BłądTypu(f'the JSON object must be str, bytes or bytearray, '
                             f'not {s.__class__.__name__}')
         s = s.decode(detect_encoding(s), 'surrogatepass')
 
@@ -392,4 +392,4 @@ def __getattr__(name):
 
         _deprecated("__version__", remove=(3, 20))
         return "2.0.9"  # Do not change
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    raise BłądAtrybutu(f"module {__name__!r} has no attribute {name!r}")

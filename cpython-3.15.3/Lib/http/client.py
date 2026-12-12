@@ -102,7 +102,7 @@ _CS_REQ_SENT = 'Request-sent'
 
 
 # hack to maintain backwards compatibility
-globals().update(http.HTTPStatus.__members__)
+zmienne_globalne().update(http.HTTPStatus.__members__)
 
 # another hack to maintain backwards compatibility
 # Mapping status codes to official W3C names
@@ -180,8 +180,8 @@ def _encode(data, name='data'):
     """Call data.encode("latin-1") but show a better error message."""
     try:
         return data.encode("latin-1")
-    except UnicodeEncodeError as err:
-        raise UnicodeEncodeError(
+    except BłądKodowaniaUnicode as err:
+        raise BłądKodowaniaUnicode(
             err.encoding,
             err.object,
             err.start,
@@ -190,7 +190,7 @@ def _encode(data, name='data'):
             "if you want to send it encoded in UTF-8." %
             (name.title(), data[err.start:err.end], name)) from None
 
-def _strip_ipv6_iface(enc_name: bytes) -> bytes:
+def _strip_ipv6_iface(enc_name: bajty) -> bajty:
     """Remove interface scope from IPv6 address."""
     enc_name, percent, _ = enc_name.partition(b"%")
     if percent:
@@ -215,7 +215,7 @@ class HTTPMessage(email.message.Message):
 
         """
         name = name.lower() + ':'
-        n = len(name)
+        n = długość(name)
         lst = []
         hit = 0
         for line in self.keys():
@@ -238,12 +238,12 @@ def _read_headers(fp, max_headers):
         max_headers = _MAXHEADERS
     while True:
         line = fp.readline(_MAXLINE + 1)
-        if len(line) > _MAXLINE:
+        if długość(line) > _MAXLINE:
             raise LineTooLong("header line")
         if line in (b'\r\n', b'\n', b''):
             break
         headers.append(line)
-        if len(headers) > max_headers:
+        if długość(headers) > max_headers:
             raise HTTPException(f"got more than {max_headers} headers")
     return headers
 
@@ -309,11 +309,11 @@ class HTTPResponse(io.BufferedIOBase):
         self._max_headers = None        # configured header count limit
 
     def _read_status(self):
-        line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
-        if len(line) > _MAXLINE:
+        line = tekst(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+        if długość(line) > _MAXLINE:
             raise LineTooLong("status line")
         if self.debuglevel > 0:
-            print("reply:", repr(line))
+            wyświetl("reply:", reprezentacja(line))
         if not line:
             # Presumably, the server closed the connection before
             # sending a valid response.
@@ -321,11 +321,11 @@ class HTTPResponse(io.BufferedIOBase):
                                      " response")
         try:
             version, status, reason = line.split(None, 2)
-        except ValueError:
+        except BłądWartości:
             try:
                 version, status = line.split(None, 1)
                 reason = ""
-            except ValueError:
+            except BłądWartości:
                 # empty version will cause next test to fail.
                 version = ""
         if not version.startswith("HTTP/"):
@@ -334,10 +334,10 @@ class HTTPResponse(io.BufferedIOBase):
 
         # The status code is a three-digit number
         try:
-            status = int(status)
+            status = liczba_całkowita(status)
             if status < 100 or status > 999:
                 raise BadStatusLine(line)
-        except ValueError:
+        except BłądWartości:
             raise BadStatusLine(line)
         return version, status, reason
 
@@ -352,14 +352,14 @@ class HTTPResponse(io.BufferedIOBase):
         self._max_headers = _max_headers
 
         # read until we get a non-100 response
-        for _ in range(_MAXINTERIMRESPONSES):
+        for _ in zakres(_MAXINTERIMRESPONSES):
             version, status, reason = self._read_status()
             if status != CONTINUE:
                 break
             # skip the header from the 100 response
             skipped_headers = _read_headers(self.fp, _max_headers)
             if self.debuglevel > 0:
-                print("headers:", skipped_headers)
+                wyświetl("headers:", skipped_headers)
             del skipped_headers
         else:
             raise HTTPException(
@@ -381,7 +381,7 @@ class HTTPResponse(io.BufferedIOBase):
 
         if self.debuglevel > 0:
             for hdr, val in self.headers.items():
-                print("header:", hdr + ":", val)
+                wyświetl("header:", hdr + ":", val)
 
         # are we using the chunked-style of transfer encoding?
         tr_enc = self.headers.get("transfer-encoding")
@@ -403,7 +403,7 @@ class HTTPResponse(io.BufferedIOBase):
             # the field value is not part of the value.
             length = length.strip(' \t')
         if length and not self.chunked and _is_legal_content_length(length):
-            self.length = int(length)
+            self.length = liczba_całkowita(length)
         else:
             self.length = None
 
@@ -457,7 +457,7 @@ class HTTPResponse(io.BufferedIOBase):
 
     def close(self):
         try:
-            super().close() # set "closed" flag
+            nadklasa().close() # set "closed" flag
         finally:
             if self.fp:
                 self._close_conn()
@@ -468,7 +468,7 @@ class HTTPResponse(io.BufferedIOBase):
     # the "raw stream" that BufferedReader expects.
 
     def flush(self):
-        super().flush()
+        nadklasa().flush()
         if self.fp:
             self.fp.flush()
 
@@ -510,7 +510,7 @@ class HTTPResponse(io.BufferedIOBase):
                 # wasn't satisfied, but it might break compatibility.
                 self._close_conn()
             elif self.length is not None:
-                self.length -= len(s)
+                self.length -= długość(s)
                 if not self.length:
                     self._close_conn()
             return s
@@ -544,9 +544,9 @@ class HTTPResponse(io.BufferedIOBase):
             return self._readinto_chunked(b)
 
         if self.length is not None:
-            if len(b) > self.length:
+            if długość(b) > self.length:
                 # clip the read to the "end of response"
-                b = memoryview(b)[0:self.length]
+                b = widok_pamięci(b)[0:self.length]
 
         # we do not use _safe_read() here because this may be a .will_close
         # connection, and the user is reading more bytes than will be provided
@@ -565,7 +565,7 @@ class HTTPResponse(io.BufferedIOBase):
     def _read_next_chunk_size(self):
         # Read the next chunk size from the file
         line = self.fp.readline(_MAXLINE + 1)
-        if len(line) > _MAXLINE:
+        if długość(line) > _MAXLINE:
             raise LineTooLong("chunk size")
         i = line.find(b";")
         if i >= 0:
@@ -573,9 +573,9 @@ class HTTPResponse(io.BufferedIOBase):
         line = line.rstrip()
         try:
             if not _is_legal_chunk_size(line):
-                raise ValueError("invalid chunk size")
-            return int(line, 16)
-        except ValueError:
+                raise BłądWartości("invalid chunk size")
+            return liczba_całkowita(line, 16)
+        except BłądWartości:
             # close the connection as protocol synchronisation is
             # probably lost
             self._close_conn()
@@ -590,7 +590,7 @@ class HTTPResponse(io.BufferedIOBase):
         trailers_read = 0
         while True:
             line = self.fp.readline(_MAXLINE + 1)
-            if len(line) > _MAXLINE:
+            if długość(line) > _MAXLINE:
                 raise LineTooLong("trailer line")
             if not line:
                 # a vanishingly small number of sites EOF without
@@ -619,7 +619,7 @@ class HTTPResponse(io.BufferedIOBase):
                 self._safe_read(2)  # toss the CRLF at the end of the chunk
             try:
                 chunk_left = self._read_next_chunk_size()
-            except ValueError:
+            except BłądWartości:
                 raise IncompleteRead(b'')
             if chunk_left == 0:
                 # last chunk: 1*("0") [ chunk-extension ] CRLF
@@ -653,14 +653,14 @@ class HTTPResponse(io.BufferedIOBase):
     def _readinto_chunked(self, b):
         assert self.chunked != _UNKNOWN
         total_bytes = 0
-        mvb = memoryview(b)
+        mvb = widok_pamięci(b)
         try:
             while True:
                 chunk_left = self._get_chunk_left()
                 if chunk_left is None:
                     return total_bytes
 
-                if len(mvb) <= chunk_left:
+                if długość(mvb) <= chunk_left:
                     n = self._safe_readinto(mvb)
                     self.chunk_left = chunk_left - n
                     return total_bytes + n
@@ -672,7 +672,7 @@ class HTTPResponse(io.BufferedIOBase):
                 self.chunk_left = 0
 
         except IncompleteRead:
-            raise IncompleteRead(bytes(b[0:total_bytes]))
+            raise IncompleteRead(bajty(b[0:total_bytes]))
 
     def _safe_read(self, amt):
         """Read the number of bytes requested.
@@ -681,19 +681,19 @@ class HTTPResponse(io.BufferedIOBase):
         reading. If the bytes are truly not available (due to EOF), then the
         IncompleteRead exception can be used to detect the problem.
         """
-        cursize = min(amt, _MIN_READ_BUF_SIZE)
+        cursize = minimum(amt, _MIN_READ_BUF_SIZE)
         data = self.fp.read(cursize)
-        if len(data) >= amt:
+        if długość(data) >= amt:
             return data
-        if len(data) < cursize:
-            raise IncompleteRead(data, amt - len(data))
+        if długość(data) < cursize:
+            raise IncompleteRead(data, amt - długość(data))
 
         data = io.BytesIO(data)
         data.seek(0, 2)
         while True:
             # This is a geometric increase in read size (never more than
             # doubling out the current length of data per loop iteration).
-            delta = min(cursize, amt - cursize)
+            delta = minimum(cursize, amt - cursize)
             data.write(self.fp.read(delta))
             if data.tell() >= amt:
                 return data.getvalue()
@@ -703,10 +703,10 @@ class HTTPResponse(io.BufferedIOBase):
 
     def _safe_readinto(self, b):
         """Same as _safe_read, but for reading into a buffer."""
-        amt = len(b)
+        amt = długość(b)
         n = self.fp.readinto(b)
         if n < amt:
-            raise IncompleteRead(bytes(b[:n]), amt-n)
+            raise IncompleteRead(bajty(b[:n]), amt-n)
         return n
 
     def read1(self, n=-1):
@@ -723,7 +723,7 @@ class HTTPResponse(io.BufferedIOBase):
         if not result and n:
             self._close_conn()
         elif self.length is not None:
-            self.length -= len(result)
+            self.length -= długość(result)
             if not self.length:
                 self._close_conn()
         return result
@@ -742,14 +742,14 @@ class HTTPResponse(io.BufferedIOBase):
             return b""
         if self.chunked:
             # Fallback to IOBase readline which uses peek() and read()
-            return super().readline(limit)
+            return nadklasa().readline(limit)
         if self.length is not None and (limit < 0 or limit > self.length):
             limit = self.length
         result = self.fp.readline(limit)
         if not result and limit:
             self._close_conn()
         elif self.length is not None:
-            self.length -= len(result)
+            self.length -= długość(result)
             if not self.length:
                 self._close_conn()
         return result
@@ -763,7 +763,7 @@ class HTTPResponse(io.BufferedIOBase):
         if not (0 <= n <= chunk_left):
             n = chunk_left # if n is negative or larger than chunk_left
         read = self.fp.read1(n)
-        self.chunk_left -= len(read)
+        self.chunk_left -= długość(read)
         if not read:
             raise IncompleteRead(b"")
         return read
@@ -799,7 +799,7 @@ class HTTPResponse(io.BufferedIOBase):
         if self.headers is None:
             raise ResponseNotReady()
         headers = self.headers.get_all(name) or default
-        if isinstance(headers, str) or not hasattr(headers, '__iter__'):
+        if jest_instancją(headers, tekst) or not ma_atrybut(headers, '__iter__'):
             return headers
         else:
             return ', '.join(headers)
@@ -808,7 +808,7 @@ class HTTPResponse(io.BufferedIOBase):
         """Return list of (header, value) tuples."""
         if self.headers is None:
             raise ResponseNotReady()
-        return list(self.headers.items())
+        return lista(self.headers.items())
 
     # We override IOBase.__iter__ so that it doesn't check for closed-ness
 
@@ -883,13 +883,13 @@ class HTTPConnection:
     auto_open = 1
     debuglevel = 0
 
-    @staticmethod
+    @metoda_statyczna
     def _is_textIO(stream):
         """Test whether a file-like object is a text or a binary stream.
         """
-        return isinstance(stream, io.TextIOBase)
+        return jest_instancją(stream, io.TextIOBase)
 
-    @staticmethod
+    @metoda_statyczna
     def _get_content_length(body, method):
         """Get the content-length based on the body.
 
@@ -905,19 +905,19 @@ class HTTPConnection:
             else:
                 return None
 
-        if hasattr(body, 'read'):
+        if ma_atrybut(body, 'read'):
             # file-like object.
             return None
 
         try:
             # does it implement the buffer protocol (bytes, bytearray, array)?
-            mv = memoryview(body)
+            mv = widok_pamięci(body)
             return mv.nbytes
-        except TypeError:
+        except BłądTypu:
             pass
 
-        if isinstance(body, str):
-            return len(body)
+        if jest_instancją(body, tekst):
+            return długość(body)
 
         return None
 
@@ -968,7 +968,7 @@ class HTTPConnection:
         """
 
         if self.sock:
-            raise RuntimeError("Can't set up tunnel for established connection")
+            raise BłądWykonania("Can't set up tunnel for established connection")
 
         self._tunnel_host, self._tunnel_port = self._get_hostport(host, port)
         if headers:
@@ -976,7 +976,7 @@ class HTTPConnection:
         else:
             self._tunnel_headers.clear()
 
-        if not any(header.lower() == "host" for header in self._tunnel_headers):
+        if not którakolwiek(header.lower() == "host" for header in self._tunnel_headers):
             encoded_host = self._tunnel_host.encode("idna").decode("ascii")
             self._tunnel_headers["Host"] = "%s:%d" % (
                 encoded_host, self._tunnel_port)
@@ -987,8 +987,8 @@ class HTTPConnection:
             j = host.rfind(']')         # ipv6 addresses have [...]
             if i > j:
                 try:
-                    port = int(host[i+1:])
-                except ValueError:
+                    port = liczba_całkowita(host[i+1:])
+                except BłądWartości:
                     if host[i+1:] == "": # http://foo.com:/ == http://foo.com/
                         port = self.default_port
                     else:
@@ -1015,7 +1015,7 @@ class HTTPConnection:
         # e.g. U+00A0 (NO-BREAK SPACE) to a space.
         tunnel_host = self._tunnel_host.encode("idna")
         if _contains_disallowed_url_pchar_re.search(tunnel_host.decode("ascii")):
-            raise ValueError('Tunnel host can\'t contain control characters %r'
+            raise BłądWartości('Tunnel host can\'t contain control characters %r'
                              % (self._tunnel_host,))
         connect = b"CONNECT %s:%d %s\r\n" % (
             self._wrap_ipv6(tunnel_host),
@@ -1024,11 +1024,11 @@ class HTTPConnection:
         headers = [connect]
         for header, value in self._tunnel_headers.items():
             header_bytes = header.encode("latin-1")
-            value_bytes = str(value).encode("latin-1")
+            value_bytes = tekst(value).encode("latin-1")
             if not _is_legal_header_name(header_bytes):
-                raise ValueError('Invalid header name %r' % (header_bytes,))
+                raise BłądWartości('Invalid header name %r' % (header_bytes,))
             if _is_illegal_header_value(value_bytes):
-                raise ValueError('Invalid header value %r' % (value_bytes,))
+                raise BłądWartości('Invalid header value %r' % (value_bytes,))
             headers.append(b"%s: %s\r\n" % (header_bytes, value_bytes))
         headers.append(b"\r\n")
         # Making a single send() call instead of one per line encourages
@@ -1045,11 +1045,11 @@ class HTTPConnection:
 
             if self.debuglevel > 0:
                 for header in self._raw_proxy_headers:
-                    print('header:', header.decode())
+                    wyświetl('header:', header.decode())
 
             if code != http.HTTPStatus.OK:
                 self.close()
-                raise OSError(f"Tunnel connection failed: {code} {message.strip()}")
+                raise BłądSystemuOperacyjnego(f"Tunnel connection failed: {code} {message.strip()}")
 
         finally:
             response.close()
@@ -1076,7 +1076,7 @@ class HTTPConnection:
         # Might fail in OSs that don't implement TCP_NODELAY
         try:
             self.sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             if e.errno != errno.ENOPROTOOPT:
                 raise
 
@@ -1110,13 +1110,13 @@ class HTTPConnection:
                 raise NotConnected()
 
         if self.debuglevel > 0:
-            print("send:", repr(data))
-        if hasattr(data, "read") :
+            wyświetl("send:", reprezentacja(data))
+        if ma_atrybut(data, "read") :
             if self.debuglevel > 0:
-                print("sending a readable")
+                wyświetl("sending a readable")
             encode = self._is_textIO(data)
             if encode and self.debuglevel > 0:
-                print("encoding file using iso-8859-1")
+                wyświetl("encoding file using iso-8859-1")
             while datablock := data.read(self.blocksize):
                 if encode:
                     datablock = datablock.encode("iso-8859-1")
@@ -1126,13 +1126,13 @@ class HTTPConnection:
         sys.audit("http.client.send", self, data)
         try:
             self.sock.sendall(data)
-        except TypeError:
-            if isinstance(data, collections.abc.Iterable):
+        except BłądTypu:
+            if jest_instancją(data, collections.abc.Iterable):
                 for d in data:
                     self.sock.sendall(d)
             else:
-                raise TypeError("data should be a bytes-like object "
-                                "or an iterable, got %r" % type(data))
+                raise BłądTypu("data should be a bytes-like object "
+                                "or an iterable, got %r" % rodzaj(data))
 
     def _output(self, s):
         """Add a line of output to the current request buffer.
@@ -1143,10 +1143,10 @@ class HTTPConnection:
 
     def _read_readable(self, readable):
         if self.debuglevel > 0:
-            print("reading a readable")
+            wyświetl("reading a readable")
         encode = self._is_textIO(readable)
         if encode and self.debuglevel > 0:
-            print("encoding file using iso-8859-1")
+            wyświetl("encoding file using iso-8859-1")
         while datablock := readable.read(self.blocksize):
             if encode:
                 datablock = datablock.encode("iso-8859-1")
@@ -1166,7 +1166,7 @@ class HTTPConnection:
         if message_body is not None:
 
             # create a consistent interface to message_body
-            if hasattr(message_body, 'read'):
+            if ma_atrybut(message_body, 'read'):
                 # Let file-like take precedence over byte-like.  This
                 # is needed to allow the current position of mmap'ed
                 # files to be taken into account.
@@ -1177,14 +1177,14 @@ class HTTPConnection:
                     # implements the buffer API.  it /would/ be easier
                     # to capture if PyObject_CheckBuffer was exposed
                     # to Python.
-                    memoryview(message_body)
-                except TypeError:
+                    widok_pamięci(message_body)
+                except BłądTypu:
                     try:
-                        chunks = iter(message_body)
-                    except TypeError:
-                        raise TypeError("message_body should be a bytes-like "
+                        chunks = iterator(message_body)
+                    except BłądTypu:
+                        raise BłądTypu("message_body should be a bytes-like "
                                         "object or an iterable, got %r"
-                                        % type(message_body))
+                                        % rodzaj(message_body))
                 else:
                     # the object implements the buffer interface and
                     # can be passed directly into socket methods
@@ -1193,12 +1193,12 @@ class HTTPConnection:
             for chunk in chunks:
                 if not chunk:
                     if self.debuglevel > 0:
-                        print('Zero length chunk ignored')
+                        wyświetl('Zero length chunk ignored')
                     continue
 
                 if encode_chunked and self._http_vsn == 11:
                     # chunked encoding
-                    chunk = f'{len(chunk):X}\r\n'.encode('ascii') + chunk \
+                    chunk = f'{długość(chunk):X}\r\n'.encode('ascii') + chunk \
                         + b'\r\n'
                 self.send(chunk)
 
@@ -1282,7 +1282,7 @@ class HTTPConnection:
                 if netloc:
                     try:
                         netloc_enc = netloc.encode("ascii")
-                    except UnicodeEncodeError:
+                    except BłądKodowaniaUnicode:
                         netloc_enc = netloc.encode("idna")
                     self.putheader('Host', _strip_ipv6_iface(netloc_enc))
                 else:
@@ -1295,7 +1295,7 @@ class HTTPConnection:
 
                     try:
                         host_enc = host.encode("ascii")
-                    except UnicodeEncodeError:
+                    except BłądKodowaniaUnicode:
                         host_enc = host.encode("idna")
 
                     # As per RFC 273, IPv6 address should be wrapped with []
@@ -1342,7 +1342,7 @@ class HTTPConnection:
         # prevent http header injection
         match = _contains_disallowed_method_pchar_re.search(method)
         if match:
-            raise ValueError(
+            raise BłądWartości(
                     f"method can't contain control characters. {method!r} "
                     f"(found at least {match.group()!r})")
 
@@ -1370,21 +1370,21 @@ class HTTPConnection:
         if self.__state != _CS_REQ_STARTED:
             raise CannotSendHeader()
 
-        if hasattr(header, 'encode'):
+        if ma_atrybut(header, 'encode'):
             header = header.encode('ascii')
 
         if not _is_legal_header_name(header):
-            raise ValueError('Invalid header name %r' % (header,))
+            raise BłądWartości('Invalid header name %r' % (header,))
 
-        values = list(values)
-        for i, one_value in enumerate(values):
-            if hasattr(one_value, 'encode'):
+        values = lista(values)
+        for i, one_value in wylicz(values):
+            if ma_atrybut(one_value, 'encode'):
                 values[i] = one_value.encode('latin-1')
-            elif isinstance(one_value, int):
-                values[i] = str(one_value).encode('ascii')
+            elif jest_instancją(one_value, liczba_całkowita):
+                values[i] = tekst(one_value).encode('ascii')
 
             if _is_illegal_header_value(values[i]):
-                raise ValueError('Invalid header value %r' % (values[i],))
+                raise BłądWartości('Invalid header value %r' % (values[i],))
 
         value = b'\r\n\t'.join(values)
         header = header + b': ' + value
@@ -1410,7 +1410,7 @@ class HTTPConnection:
 
     def _send_request(self, method, url, body, headers, encode_chunked):
         # Honor explicitly requested Host: and Accept-Encoding: headers.
-        header_names = frozenset(k.lower() for k in headers)
+        header_names = zbiór_stały(k.lower() for k in headers)
         skips = {}
         if 'host' in header_names:
             skips['skip_host'] = 1
@@ -1438,17 +1438,17 @@ class HTTPConnection:
                 if content_length is None:
                     if body is not None:
                         if self.debuglevel > 0:
-                            print('Unable to determine size of %r' % body)
+                            wyświetl('Unable to determine size of %r' % body)
                         encode_chunked = True
                         self.putheader('Transfer-Encoding', 'chunked')
                 else:
-                    self.putheader('Content-Length', str(content_length))
+                    self.putheader('Content-Length', tekst(content_length))
         else:
             encode_chunked = False
 
         for hdr, value in headers.items():
             self.putheader(hdr, value)
-        if isinstance(body, str):
+        if jest_instancją(body, tekst):
             # RFC 2616 Section 3.7.1 says that text default has a
             # default charset of iso-8859-1.
             body = _encode(body, 'body')
@@ -1501,7 +1501,7 @@ class HTTPConnection:
                     response.begin()
                 else:
                     response.begin(_max_headers=self.max_response_headers)
-            except ConnectionError:
+            except BłądPołączenia:
                 self.close()
                 raise
             assert response.will_close != _UNKNOWN
@@ -1521,7 +1521,7 @@ class HTTPConnection:
 
 try:
     import ssl
-except ImportError:
+except BłądImportu:
     pass
 else:
     class HTTPSConnection(HTTPConnection):
@@ -1533,7 +1533,7 @@ else:
                      *, timeout=socket._GLOBAL_DEFAULT_TIMEOUT,
                      source_address=None, context=None, blocksize=8192,
                      max_response_headers=None):
-            super(HTTPSConnection, self).__init__(host, port, timeout,
+            nadklasa(HTTPSConnection, self).__init__(host, port, timeout,
                                                   source_address,
                                                   blocksize=blocksize,
                                                   max_response_headers=max_response_headers)
@@ -1544,7 +1544,7 @@ else:
         def connect(self):
             "Connect to a host on a given (SSL) port."
 
-            super().connect()
+            nadklasa().connect()
 
             if self._tunnel_host:
                 server_hostname = self._tunnel_host
@@ -1556,7 +1556,7 @@ else:
 
     __all__.append("HTTPSConnection")
 
-class HTTPException(Exception):
+class HTTPException(Wyjątek):
     # Subclasses that define an __init__ must call Exception.__init__
     # or define self.args.  Otherwise, str() will fail.
     pass
@@ -1589,8 +1589,8 @@ class IncompleteRead(HTTPException):
         else:
             e = ''
         return '%s(%i bytes read%s)' % (self.__class__.__name__,
-                                        len(self.partial), e)
-    __str__ = object.__str__
+                                        długość(self.partial), e)
+    __str__ = obiekt.__str__
 
 class ImproperConnectionState(HTTPException):
     pass
@@ -1607,7 +1607,7 @@ class ResponseNotReady(ImproperConnectionState):
 class BadStatusLine(HTTPException):
     def __init__(self, line):
         if not line:
-            line = repr(line)
+            line = reprezentacja(line)
         self.args = line,
         self.line = line
 
@@ -1616,10 +1616,10 @@ class LineTooLong(HTTPException):
         HTTPException.__init__(self, "got more than %d bytes when reading %s"
                                      % (_MAXLINE, line_type))
 
-class RemoteDisconnected(ConnectionResetError, BadStatusLine):
+class RemoteDisconnected(BłądZerwanegoPołączenia, BadStatusLine):
     def __init__(self, *pos, **kw):
         BadStatusLine.__init__(self, "")
-        ConnectionResetError.__init__(self, *pos, **kw)
+        BłądZerwanegoPołączenia.__init__(self, *pos, **kw)
 
 # for backwards compatibility
 error = HTTPException

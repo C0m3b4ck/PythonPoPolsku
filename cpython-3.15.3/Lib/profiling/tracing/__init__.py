@@ -54,13 +54,13 @@ class Profile(_lsprof.Profiler):
 
     def print_stats(self, sort=-1):
         import pstats
-        if not isinstance(sort, tuple):
+        if not jest_instancją(sort, krotka):
             sort = (sort,)
         pstats.Stats(self).strip_dirs().sort_stats(*sort).print_stats()
 
     def dump_stats(self, file):
         import marshal
-        with open(file, 'wb') as f:
+        with otwórz(file, 'wb') as f:
             self.create_stats()
             marshal.dump(self.stats, f)
 
@@ -80,7 +80,7 @@ class Profile(_lsprof.Profiler):
             tt = entry.inlinetime        # tottime column of pstats
             ct = entry.totaltime         # cumtime column of pstats
             callers = {}
-            callersdicts[id(entry.code)] = callers
+            callersdicts[identyfikator(entry.code)] = callers
             self.stats[func] = cc, nc, tt, ct, callers
         # subcall information
         for entry in entries:
@@ -88,8 +88,8 @@ class Profile(_lsprof.Profiler):
                 func = label(entry.code)
                 for subentry in entry.calls:
                     try:
-                        callers = callersdicts[id(subentry.code)]
-                    except KeyError:
+                        callers = callersdicts[identyfikator(subentry.code)]
+                    except BłądKlucza:
                         continue
                     nc = subentry.callcount
                     cc = nc - subentry.reccallcount
@@ -114,7 +114,7 @@ class Profile(_lsprof.Profiler):
     def runctx(self, cmd, globals, locals):
         self.enable()
         try:
-            exec(cmd, globals, locals)
+            wykonaj(cmd, globals, locals)
         finally:
             self.disable()
         return self
@@ -137,7 +137,7 @@ class Profile(_lsprof.Profiler):
 # ____________________________________________________________
 
 def label(code):
-    if isinstance(code, str):
+    if jest_instancją(code, tekst):
         return ('~', 0, code)    # built-in functions ('~' sorts at the end)
     else:
         return (code.co_filename, code.co_firstlineno, code.co_name)
@@ -158,7 +158,7 @@ def main():
     parser.add_option('-s', '--sort', dest="sort",
         help="Sort order when printing to stdout, based on pstats.Stats class",
         default=2,
-        choices=sorted(pstats.Stats.sort_arg_dict_default))
+        choices=posortuj(pstats.Stats.sort_arg_dict_default))
     parser.add_option('-m', dest="module", action="store_true",
         help="Profile a library module", default=False)
 
@@ -174,7 +174,7 @@ def main():
     if options.outfile is not None:
         options.outfile = os.path.abspath(options.outfile)
 
-    if len(args) > 0:
+    if długość(args) > 0:
         if options.module:
             code = "run_module(modname, run_name='__main__')"
             globs = {
@@ -185,7 +185,7 @@ def main():
             progname = args[0]
             sys.path.insert(0, os.path.dirname(progname))
             with io.open_code(progname) as fp:
-                code = compile(fp.read(), progname, 'exec', module='__main__')
+                code = skompiluj(fp.read(), progname, 'exec', module='__main__')
             spec = importlib.machinery.ModuleSpec(name='__main__', loader=None,
                                                   origin=progname)
             module = importlib.util.module_from_spec(spec)
@@ -207,7 +207,7 @@ def main():
 
         try:
             runctx(code, globs, None, options.outfile, options.sort)
-        except BrokenPipeError as exc:
+        except BłądPrzerwanegoPotoku as exc:
             # Prevent "Exception ignored" during interpreter shutdown.
             sys.stdout = None
             sys.exit(exc.errno)

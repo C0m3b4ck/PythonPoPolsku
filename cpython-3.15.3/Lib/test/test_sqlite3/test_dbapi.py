@@ -59,10 +59,10 @@ class ModuleTests(unittest.TestCase):
                          sqlite.paramstyle)
 
     def test_warning(self):
-        self.assertIsSubclass(sqlite.Warning, Exception)
+        self.assertIsSubclass(sqlite.Warning, Wyjątek)
 
     def test_error(self):
-        self.assertIsSubclass(sqlite.Error, Exception)
+        self.assertIsSubclass(sqlite.Error, Wyjątek)
 
     def test_interface_error(self):
         self.assertIsSubclass(sqlite.InterfaceError, sqlite.Error)
@@ -293,7 +293,7 @@ class ModuleTests(unittest.TestCase):
 
     def test_disallow_instantiation(self):
         with memory_database() as cx:
-            check_disallow_instantiation(self, type(cx("select 1")))
+            check_disallow_instantiation(self, rodzaj(cx("select 1")))
             check_disallow_instantiation(self, sqlite.Blob)
 
     def test_complete_statement(self):
@@ -397,7 +397,7 @@ class ConnectionTests(unittest.TestCase):
             cu.close()
 
     def test_in_transaction_ro(self):
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             self.cx.in_transaction = True
 
     def test_connection_exceptions(self):
@@ -415,7 +415,7 @@ class ConnectionTests(unittest.TestCase):
         for exc in exceptions:
             with self.subTest(exc=exc):
                 self.assertHasAttr(self.cx, exc)
-                self.assertIs(getattr(sqlite, exc), getattr(self.cx, exc))
+                self.assertIs(pobierz_atrybut(sqlite, exc), pobierz_atrybut(self.cx, exc))
 
     def test_interrupt_on_closed_db(self):
         self.cx.close()
@@ -426,7 +426,7 @@ class ConnectionTests(unittest.TestCase):
         self.assertIsNone(self.cx.interrupt())
 
     def test_drop_unused_refs(self):
-        for n in range(500):
+        for n in zakres(500):
             cu = self.cx.execute(f"select {n}")
             self.assertEqual(cu.fetchone()[0], n)
 
@@ -469,10 +469,10 @@ class ConnectionTests(unittest.TestCase):
         )
         for level in levels:
             with self.subTest(level=level):
-                with self.assertRaisesRegex(ValueError, msg):
+                with self.assertRaisesRegex(BłądWartości, msg):
                     memory_database(isolation_level=level)
                 with memory_database() as cx:
-                    with self.assertRaisesRegex(ValueError, msg):
+                    with self.assertRaisesRegex(BłądWartości, msg):
                         cx.isolation_level = level
                     # Check that the default level is not changed
                     self.assertEqual(cx.isolation_level, "")
@@ -489,23 +489,23 @@ class ConnectionTests(unittest.TestCase):
 
     def test_connection_delete_isolation_level(self):
         with memory_database() as cx:
-            with self.assertRaisesRegex(AttributeError,
+            with self.assertRaisesRegex(BłądAtrybutu,
                                         "cannot delete attribute"):
                 del cx.isolation_level
             self.assertEqual(cx.isolation_level, "")
 
     def test_connection_reinit(self):
         with memory_database() as cx:
-            cx.text_factory = bytes
+            cx.text_factory = bajty
             cx.row_factory = sqlite.Row
             cu = cx.cursor()
             cu.execute("create table foo (bar)")
             cu.executemany("insert into foo (bar) values (?)",
-                           ((str(v),) for v in range(4)))
+                           ((tekst(v),) for v in zakres(4)))
             cu.execute("select bar from foo")
 
             rows = [r for r in cu.fetchmany(2)]
-            self.assertTrue(all(isinstance(r, sqlite.Row) for r in rows))
+            self.assertTrue(wszystkie(jest_instancją(r, sqlite.Row) for r in rows))
             self.assertEqual([r[0] for r in rows], [b"0", b"1"])
 
             cx.__init__(":memory:")
@@ -515,7 +515,7 @@ class ConnectionTests(unittest.TestCase):
 
             # This uses the old database, old row factory, but new text factory
             rows = [r for r in cu.fetchall()]
-            self.assertTrue(all(isinstance(r, sqlite.Row) for r in rows))
+            self.assertTrue(wszystkie(jest_instancją(r, sqlite.Row) for r in rows))
             self.assertEqual([r[0] for r in rows], ["2", "3"])
             cu.close()
 
@@ -530,12 +530,12 @@ class ConnectionTests(unittest.TestCase):
             self.assertRaisesRegex(sqlite.ProgrammingError,
                                    "Base Connection.__init__ not called",
                                    cx.executemany, "insert into t values(?)",
-                                   ((v,) for v in range(3)))
+                                   ((v,) for v in zakres(3)))
 
     def test_connection_config(self):
         op = sqlite.SQLITE_DBCONFIG_ENABLE_FKEY
         with memory_database() as cx:
-            with self.assertRaisesRegex(ValueError, "unknown"):
+            with self.assertRaisesRegex(BłądWartości, "unknown"):
                 cx.getconfig(-1)
 
             # Toggle and verify.
@@ -557,12 +557,12 @@ class ConnectionTests(unittest.TestCase):
                 cx.execute("insert into u values(0)")
 
     def test_connect_positional_arguments(self):
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 r'connect\(\) takes at most 1 positional arguments'):
             sqlite.connect(":memory:", 1.0)
 
     def test_connection_resource_warning(self):
-        with self.assertWarns(ResourceWarning):
+        with self.assertWarns(OstrzeżenieZasobów):
             cx = sqlite.connect(":memory:")
             del cx
             gc_collect()
@@ -570,7 +570,7 @@ class ConnectionTests(unittest.TestCase):
     def test_connection_signature(self):
         from inspect import signature
         sig = signature(self.cx)
-        self.assertEqual(str(sig), "(sql, /)")
+        self.assertEqual(tekst(sig), "(sql, /)")
 
 
 class UninitialisedConnectionTests(unittest.TestCase):
@@ -593,7 +593,7 @@ class UninitialisedConnectionTests(unittest.TestCase):
                                        func)
 
 
-@unittest.skipUnless(hasattr(sqlite.Connection, "serialize"),
+@unittest.skipUnless(ma_atrybut(sqlite.Connection, "serialize"),
                      "Needs SQLite serialize API")
 class SerializeTests(unittest.TestCase):
     def test_serialize_deserialize(self):
@@ -615,10 +615,10 @@ class SerializeTests(unittest.TestCase):
 
     def test_deserialize_wrong_args(self):
         dataset = (
-            (BufferError, memoryview(b"blob")[::2]),
-            (TypeError, []),
-            (TypeError, 1),
-            (TypeError, None),
+            (BłądBufora, widok_pamięci(b"blob")[::2]),
+            (BłądTypu, []),
+            (BłądTypu, 1),
+            (BłądTypu, None),
         )
         for exc, arg in dataset:
             with self.subTest(exc=exc, arg=arg):
@@ -661,8 +661,8 @@ class OpenTests(unittest.TestCase):
         if not path:
             self.skipTest("only works if there are undecodable paths")
         try:
-            open(path, 'wb').close()
-        except OSError:
+            otwórz(path, 'wb').close()
+        except BłądSystemuOperacyjnego:
             self.skipTest(f"can't create file with undecodable path {path!r}")
         unlink(path)
         return path
@@ -732,7 +732,7 @@ class OpenTests(unittest.TestCase):
 
     def test_database_keyword(self):
         with contextlib.closing(sqlite.connect(database=":memory:")) as cx:
-            self.assertEqual(type(cx), sqlite.Connection)
+            self.assertEqual(rodzaj(cx), sqlite.Connection)
 
 
 class CursorTests(unittest.TestCase):
@@ -796,7 +796,7 @@ class CursorTests(unittest.TestCase):
                 self.cu.execute(query)
 
     def test_execute_wrong_sql_arg(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.cu.execute(42)
 
     def test_execute_arg_int(self):
@@ -818,7 +818,7 @@ class CursorTests(unittest.TestCase):
     def test_execute_non_iterable(self):
         with self.assertRaises(sqlite.ProgrammingError) as cm:
             self.cu.execute("insert into test(id) values (?)", 42)
-        self.assertEqual(str(cm.exception), 'parameters are of unsupported type')
+        self.assertEqual(tekst(cm.exception), 'parameters are of unsupported type')
 
     def test_execute_wrong_no_of_args1(self):
         # too many parameters
@@ -860,10 +860,10 @@ class CursorTests(unittest.TestCase):
             def __len__(self):
                 1/0
             def __getitem__(slf, x):
-                raise AssertionError
+                raise BłądWarunku
 
         self.cu.execute("insert into test(name) values ('foo')")
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             self.cu.execute("select name from test where name=?", L())
 
     def test_execute_named_param_and_sequence(self):
@@ -888,7 +888,7 @@ class CursorTests(unittest.TestCase):
         ):
             with self.subTest(query=query, params=params):
                 with warnings.catch_warnings():
-                    warnings.simplefilter("error", DeprecationWarning)
+                    warnings.simplefilter("error", OstrzeżeniePrzestarzenia)
                     cu = self.cu.execute(query, params)
                     actual, = cu.fetchall()
                     self.assertEqual(actual, expected)
@@ -909,7 +909,7 @@ class CursorTests(unittest.TestCase):
         self.assertEqual(row[0], "foo")
 
     def test_execute_dict_mapping_mapping(self):
-        class D(dict):
+        class D(słownik):
             def __missing__(self, key):
                 return "foo"
 
@@ -999,7 +999,7 @@ class CursorTests(unittest.TestCase):
     # enhancements in pysqlite.
 
     def test_execute_many_sequence(self):
-        self.cu.executemany("insert into test(income) values (?)", [(x,) for x in range(100, 110)])
+        self.cu.executemany("insert into test(income) values (?)", [(x,) for x in zakres(100, 110)])
 
     def test_execute_many_iterator(self):
         class MyIter:
@@ -1011,7 +1011,7 @@ class CursorTests(unittest.TestCase):
 
             def __next__(self):
                 if self.value == 10:
-                    raise StopIteration
+                    raise ZatrzymanieIteracji
                 else:
                     self.value += 1
                     return (self.value,)
@@ -1020,13 +1020,13 @@ class CursorTests(unittest.TestCase):
 
     def test_execute_many_generator(self):
         def mygen():
-            for i in range(5):
+            for i in zakres(5):
                 yield (i,)
 
         self.cu.executemany("insert into test(income) values (?)", mygen())
 
     def test_execute_many_wrong_sql_arg(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.cu.executemany(42, [(3,)])
 
     def test_execute_many_select(self):
@@ -1034,7 +1034,7 @@ class CursorTests(unittest.TestCase):
             self.cu.executemany("select ?", [(3,)])
 
     def test_execute_many_not_iterable(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.cu.executemany("insert into test(income) values (?)", 42)
 
     def test_fetch_iter(self):
@@ -1076,20 +1076,20 @@ class CursorTests(unittest.TestCase):
         self.cu.execute("select name from test")
         res = self.cu.fetchmany()
 
-        self.assertEqual(len(res), 2)
+        self.assertEqual(długość(res), 2)
 
     def test_invalid_array_size(self):
         UINT32_MAX = (1 << 32) - 1
-        setter = functools.partial(setattr, self.cu, 'arraysize')
+        setter = functools.partial(ustaw_atrybut, self.cu, 'arraysize')
 
         self.cu.arraysize = 2
-        self.assertRaises(TypeError, setter, 1.0)
-        self.assertRaises(ValueError, setter, -3)
-        self.assertRaises(OverflowError, setter, UINT32_MAX + 1)
-        self.assertRaises(OverflowError, setter, 2**1000)
-        self.assertRaises(ValueError, setter, -2**1000)
-        self.assertRaisesRegex(AttributeError, 'cannot be deleted',
-                               delattr, self.cu, 'arraysize')
+        self.assertRaises(BłądTypu, setter, 1.0)
+        self.assertRaises(BłądWartości, setter, -3)
+        self.assertRaises(BłądPrzepełnienia, setter, UINT32_MAX + 1)
+        self.assertRaises(BłądPrzepełnienia, setter, 2**1000)
+        self.assertRaises(BłądWartości, setter, -2**1000)
+        self.assertRaisesRegex(BłądAtrybutu, 'cannot be deleted',
+                               usuń_atrybut, self.cu, 'arraysize')
         # a failed assignment does not change the value
         self.assertEqual(self.cu.arraysize, 2)
 
@@ -1103,12 +1103,12 @@ class CursorTests(unittest.TestCase):
         # test default parameter
         self.cu.execute("select name from test")
         res = self.cu.fetchmany()
-        self.assertEqual(len(res), 1)
+        self.assertEqual(długość(res), 1)
 
         # test when the number of requested rows exceeds the actual count
         self.cu.execute("select name from test")
         res = self.cu.fetchmany(100)
-        self.assertEqual(len(res), 1)
+        self.assertEqual(długość(res), 1)
         res = self.cu.fetchmany(100)
         self.assertEqual(res, [])
 
@@ -1117,7 +1117,7 @@ class CursorTests(unittest.TestCase):
         res = self.cu.fetchmany(0)
         self.assertEqual(res, [])
         res = self.cu.fetchmany(100)
-        self.assertEqual(len(res), 1)
+        self.assertEqual(długość(res), 1)
         res = self.cu.fetchmany(100)
         self.assertEqual(res, [])
 
@@ -1125,20 +1125,20 @@ class CursorTests(unittest.TestCase):
         UINT32_MAX = (1 << 32) - 1
         fetchmany = self.cu.fetchmany
 
-        self.assertRaises(TypeError, fetchmany, 1.0)
-        self.assertRaises(ValueError, fetchmany, -3)
-        self.assertRaises(OverflowError, fetchmany, UINT32_MAX + 1)
+        self.assertRaises(BłądTypu, fetchmany, 1.0)
+        self.assertRaises(BłądWartości, fetchmany, -3)
+        self.assertRaises(BłądPrzepełnienia, fetchmany, UINT32_MAX + 1)
 
     def test_fetchmany_kw_arg(self):
         """Checks if fetchmany works with keyword arguments"""
         self.cu.execute("select name from test")
         res = self.cu.fetchmany(size=100)
-        self.assertEqual(len(res), 1)
+        self.assertEqual(długość(res), 1)
 
     def test_fetchall(self):
         self.cu.execute("select name from test")
         res = self.cu.fetchall()
-        self.assertEqual(len(res), 1)
+        self.assertEqual(długość(res), 1)
         res = self.cu.fetchall()
         self.assertEqual(res, [])
 
@@ -1156,14 +1156,14 @@ class CursorTests(unittest.TestCase):
         self.assertEqual(self.cu.connection, self.cx)
 
     def test_wrong_cursor_callable(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             def f(): pass
             cur = self.cx.cursor(f)
 
     def test_cursor_wrong_class(self):
         class Foo: pass
         foo = Foo()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             cur = sqlite.Cursor(foo)
 
     def test_last_row_id_on_replace(self):
@@ -1207,15 +1207,15 @@ class CursorTests(unittest.TestCase):
         # Check that column count is updated correctly for cached statements
         select = "select * from test"
         res = self.cu.execute(select)
-        old_count = len(res.description)
+        old_count = długość(res.description)
         # Add a new column and execute the cached select query again
         self.cu.execute("alter table test add newcol")
         res = self.cu.execute(select)
-        new_count = len(res.description)
+        new_count = długość(res.description)
         self.assertEqual(new_count - old_count, 1)
 
     def test_same_query_in_multiple_cursors(self):
-        cursors = [self.cx.execute("select 1") for _ in range(3)]
+        cursors = [self.cx.execute("select 1") for _ in zakres(3)]
         for cu in cursors:
             self.assertEqual(cu.fetchall(), [(1,)])
 
@@ -1253,10 +1253,10 @@ class BlobTests(unittest.TestCase):
         msg_orig = "'origin' should be os.SEEK_SET, os.SEEK_CUR, or os.SEEK_END"
 
         dataset = (
-            (ValueError, msg_oor, lambda: self.blob.seek(1000)),
-            (ValueError, msg_oor, lambda: self.blob.seek(-10)),
-            (ValueError, msg_orig, lambda: self.blob.seek(10, -1)),
-            (ValueError, msg_orig, lambda: self.blob.seek(10, 3)),
+            (BłądWartości, msg_oor, lambda: self.blob.seek(1000)),
+            (BłądWartości, msg_oor, lambda: self.blob.seek(-10)),
+            (BłądWartości, msg_orig, lambda: self.blob.seek(10, -1)),
+            (BłądWartości, msg_orig, lambda: self.blob.seek(10, 3)),
         )
         for exc, msg, fn in dataset:
             with self.subTest(exc=exc, msg=msg, fn=fn):
@@ -1267,9 +1267,9 @@ class BlobTests(unittest.TestCase):
         msg_of = "seek offset results in overflow"
         _testcapi = import_helper.import_module("_testcapi")
         self.blob.seek(1, SEEK_SET)
-        with self.assertRaisesRegex(OverflowError, msg_of):
+        with self.assertRaisesRegex(BłądPrzepełnienia, msg_of):
             self.blob.seek(_testcapi.INT_MAX, SEEK_CUR)
-        with self.assertRaisesRegex(OverflowError, msg_of):
+        with self.assertRaisesRegex(BłądPrzepełnienia, msg_of):
             self.blob.seek(_testcapi.INT_MAX, SEEK_END)
 
     def test_blob_read(self):
@@ -1277,7 +1277,7 @@ class BlobTests(unittest.TestCase):
         self.assertEqual(buf, self.data)
 
     def test_blob_read_oversized(self):
-        buf = self.blob.read(len(self.data) * 2)
+        buf = self.blob.read(długość(self.data) * 2)
         self.assertEqual(buf, self.data)
 
     def test_blob_read_advance_offset(self):
@@ -1313,14 +1313,14 @@ class BlobTests(unittest.TestCase):
         self.assertEqual(self.blob.tell(), 10)
 
     def test_blob_write_error_length(self):
-        with self.assertRaisesRegex(ValueError, "data longer than blob"):
+        with self.assertRaisesRegex(BłądWartości, "data longer than blob"):
             self.blob.write(b"a" * 1000)
 
         self.blob.seek(0, SEEK_SET)
-        n = len(self.blob)
+        n = długość(self.blob)
         self.blob.write(b"a" * (n-1))
         self.blob.write(b"a")
-        with self.assertRaisesRegex(ValueError, "data longer than blob"):
+        with self.assertRaisesRegex(BłądWartości, "data longer than blob"):
             self.blob.write(b"a")
 
     def test_blob_write_error_row_changed(self):
@@ -1348,17 +1348,17 @@ class BlobTests(unittest.TestCase):
                     self.cx.blobopen(*args, **kwds)
 
     def test_blob_length(self):
-        self.assertEqual(len(self.blob), 50)
+        self.assertEqual(długość(self.blob), 50)
 
     def test_blob_get_item(self):
-        self.assertEqual(self.blob[5], ord("b"))
-        self.assertEqual(self.blob[6], ord("l"))
-        self.assertEqual(self.blob[7], ord("o"))
-        self.assertEqual(self.blob[8], ord("b"))
-        self.assertEqual(self.blob[-1], ord("!"))
+        self.assertEqual(self.blob[5], kod_znaku("b"))
+        self.assertEqual(self.blob[6], kod_znaku("l"))
+        self.assertEqual(self.blob[7], kod_znaku("o"))
+        self.assertEqual(self.blob[8], kod_znaku("b"))
+        self.assertEqual(self.blob[-1], kod_znaku("!"))
 
     def test_blob_set_item(self):
-        self.blob[0] = ord("b")
+        self.blob[0] = kod_znaku("b")
         expected = b"b" + self.data[1:]
         actual = self.cx.execute("select b from test").fetchone()[0]
         self.assertEqual(actual, expected)
@@ -1366,18 +1366,18 @@ class BlobTests(unittest.TestCase):
     def test_blob_set_item_with_offset(self):
         self.blob.seek(0, SEEK_END)
         self.assertEqual(self.blob.read(), b"")  # verify that we're at EOB
-        self.blob[0] = ord("T")
-        self.blob[-1] = ord(".")
+        self.blob[0] = kod_znaku("T")
+        self.blob[-1] = kod_znaku(".")
         self.blob.seek(0, SEEK_SET)
         expected = b"This blob data string is exactly fifty bytes long."
         self.assertEqual(self.blob.read(), expected)
 
     def test_blob_set_slice_buffer_object(self):
         from array import array
-        self.blob[0:5] = memoryview(b"12345")
+        self.blob[0:5] = widok_pamięci(b"12345")
         self.assertEqual(self.blob[0:5], b"12345")
 
-        self.blob[0:5] = bytearray(b"23456")
+        self.blob[0:5] = tablica_bajtów(b"23456")
         self.assertEqual(self.blob[0:5], b"23456")
 
         self.blob[0:5] = array("b", [1, 2, 3, 4, 5])
@@ -1412,12 +1412,12 @@ class BlobTests(unittest.TestCase):
 
     def test_blob_slice_with_negative_step(self):
         # gh-150449: this used to raise SystemError
-        for sl in (slice(9, 0, -2), slice(None, None, -1), slice(9, None, -2)):
+        for sl in (wycinek(9, 0, -2), wycinek(None, None, -1), wycinek(9, None, -2)):
             with self.subTest(slice=sl):
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     self.blob[sl]
-                with self.assertRaises(ValueError):
-                    self.blob[sl] = b"1" * len(self.data[sl])
+                with self.assertRaises(BłądWartości):
+                    self.blob[sl] = b"1" * długość(self.data[sl])
         # an empty slice selects nothing and is still allowed
         self.assertEqual(self.blob[3:8:-1], b"")
         self.blob[3:8:-1] = b""
@@ -1429,7 +1429,7 @@ class BlobTests(unittest.TestCase):
         # immortal singleton.
         old_byte = self.data[5]
         self.blob[5:6:2] = b"\xab"
-        self.assertEqual(bytes([old_byte])[0], old_byte)
+        self.assertEqual(bajty([old_byte])[0], old_byte)
         self.assertEqual(self.blob[5:6], b"\xab")
         expected = self.data[:5] + b"\xab" + self.data[6:]
         actual = self.cx.execute("select b from test").fetchone()[0]
@@ -1440,11 +1440,11 @@ class BlobTests(unittest.TestCase):
         self.assertEqual(self.blob[:], self.data)
 
     def test_blob_set_empty_slice_wrong_type(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.blob[5:5] = None
 
     def test_blob_set_empty_slice_wrong_size(self):
-        with self.assertRaisesRegex(IndexError, "wrong size"):
+        with self.assertRaisesRegex(BłądIndeksu, "wrong size"):
             self.blob[5:5] = b"123"
 
     def test_blob_set_empty_slice_correct(self):
@@ -1459,18 +1459,18 @@ class BlobTests(unittest.TestCase):
 
     def test_blob_mapping_invalid_index_type(self):
         msg = "indices must be integers"
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             self.blob[5:5.5]
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             self.blob[1.5]
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
             self.blob["a"] = b"b"
 
     def test_blob_get_item_error(self):
-        dataset = [len(self.blob), 105, -105]
+        dataset = [długość(self.blob), 105, -105]
         for idx in dataset:
             with self.subTest(idx=idx):
-                with self.assertRaisesRegex(IndexError, "index out of range"):
+                with self.assertRaisesRegex(BłądIndeksu, "index out of range"):
                     self.blob[idx]
 
         # Provoke read error
@@ -1480,46 +1480,46 @@ class BlobTests(unittest.TestCase):
 
     def test_blob_get_item_error_bigint(self):
         _testcapi = import_helper.import_module("_testcapi")
-        with self.assertRaisesRegex(IndexError, "cannot fit 'int'"):
+        with self.assertRaisesRegex(BłądIndeksu, "cannot fit 'int'"):
             self.blob[_testcapi.ULLONG_MAX]
 
     def test_blob_set_item_error(self):
-        with self.assertRaisesRegex(TypeError, "cannot be interpreted"):
+        with self.assertRaisesRegex(BłądTypu, "cannot be interpreted"):
             self.blob[0] = b"multiple"
-        with self.assertRaisesRegex(TypeError, "cannot be interpreted"):
+        with self.assertRaisesRegex(BłądTypu, "cannot be interpreted"):
             self.blob[0] = b"1"
-        with self.assertRaisesRegex(TypeError, "cannot be interpreted"):
-            self.blob[0] = bytearray(b"1")
-        with self.assertRaisesRegex(TypeError, "doesn't support.*deletion"):
+        with self.assertRaisesRegex(BłądTypu, "cannot be interpreted"):
+            self.blob[0] = tablica_bajtów(b"1")
+        with self.assertRaisesRegex(BłądTypu, "doesn't support.*deletion"):
             del self.blob[0]
-        with self.assertRaisesRegex(IndexError, "Blob index out of range"):
+        with self.assertRaisesRegex(BłądIndeksu, "Blob index out of range"):
             self.blob[1000] = 0
-        with self.assertRaisesRegex(ValueError, "must be in range"):
+        with self.assertRaisesRegex(BłądWartości, "must be in range"):
             self.blob[0] = -1
-        with self.assertRaisesRegex(ValueError, "must be in range"):
+        with self.assertRaisesRegex(BłądWartości, "must be in range"):
             self.blob[0] = 256
         # Overflow errors are overridden with ValueError
-        with self.assertRaisesRegex(ValueError, "must be in range"):
+        with self.assertRaisesRegex(BłądWartości, "must be in range"):
             self.blob[0] = 2**65
 
     def test_blob_set_slice_error(self):
-        with self.assertRaisesRegex(IndexError, "wrong size"):
+        with self.assertRaisesRegex(BłądIndeksu, "wrong size"):
             self.blob[5:10] = b"a"
-        with self.assertRaisesRegex(IndexError, "wrong size"):
+        with self.assertRaisesRegex(BłądIndeksu, "wrong size"):
             self.blob[5:10] = b"a" * 1000
-        with self.assertRaisesRegex(TypeError, "doesn't support.*deletion"):
+        with self.assertRaisesRegex(BłądTypu, "doesn't support.*deletion"):
             del self.blob[5:10]
-        with self.assertRaisesRegex(ValueError, "step cannot be zero"):
+        with self.assertRaisesRegex(BłądWartości, "step cannot be zero"):
             self.blob[5:10:0] = b"12345"
-        with self.assertRaises(BufferError):
-            self.blob[5:10] = memoryview(b"abcde")[::2]
+        with self.assertRaises(BłądBufora):
+            self.blob[5:10] = widok_pamięci(b"abcde")[::2]
 
     def test_blob_sequence_not_supported(self):
-        with self.assertRaisesRegex(TypeError, "unsupported operand"):
+        with self.assertRaisesRegex(BłądTypu, "unsupported operand"):
             self.blob + self.blob
-        with self.assertRaisesRegex(TypeError, "unsupported operand"):
+        with self.assertRaisesRegex(BłądTypu, "unsupported operand"):
             self.blob * 5
-        with self.assertRaisesRegex(TypeError, "is not.+iterable"):
+        with self.assertRaisesRegex(BłądTypu, "is not.+iterable"):
             b"a" in self.blob
 
     def test_blob_context_manager(self):
@@ -1534,7 +1534,7 @@ class BlobTests(unittest.TestCase):
             blob.read()
 
     def test_blob_context_manager_reraise_exceptions(self):
-        class DummyException(Exception):
+        class DummyException(Wyjątek):
             pass
         with self.assertRaisesRegex(DummyException, "reraised"):
             with self.cx.blobopen("test", "b", 1) as blob:
@@ -1562,7 +1562,7 @@ class BlobTests(unittest.TestCase):
             with self.assertRaisesRegex(sqlite.ProgrammingError, msg):
                 blob.__exit__(None, None, None)
             with self.assertRaisesRegex(sqlite.ProgrammingError, msg):
-                len(blob)
+                długość(blob)
             with self.assertRaisesRegex(sqlite.ProgrammingError, msg):
                 blob[0]
             with self.assertRaisesRegex(sqlite.ProgrammingError, msg):
@@ -1632,7 +1632,7 @@ class ThreadTests(unittest.TestCase):
             lambda: self.con.getlimit(sqlite.SQLITE_LIMIT_LENGTH),
             lambda: self.con.blobopen("test", "b", 1),
         ]
-        if hasattr(sqlite.Connection, "serialize"):
+        if ma_atrybut(sqlite.Connection, "serialize"):
             fns.append(lambda: self.con.serialize())
             fns.append(lambda: self.con.deserialize(b""))
         if sqlite.sqlite_version_info >= (3, 25, 0):
@@ -1667,7 +1667,7 @@ class ThreadTests(unittest.TestCase):
             t = threading.Thread(target=run, kwargs={"con": con, "err": err})
             t.start()
             t.join()
-            self.assertEqual(len(err), 0, "\n".join(err))
+            self.assertEqual(długość(err), 0, "\n".join(err))
 
 
 class ConstructorTests(unittest.TestCase):
@@ -1729,21 +1729,21 @@ class ExtensionTests(unittest.TestCase):
             """)
 
     def test_cursor_executescript_as_bytes(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.cur.executescript(b"""
                 CREATE TABLE test(foo);
                 INSERT INTO test(foo) VALUES (5);
             """)
 
     def test_cursor_executescript_with_null_characters(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.cur.executescript("""
                 CREATE TABLE a(i);\0
                 INSERT INTO a(i) VALUES (5);
             """)
 
     def test_cursor_executescript_with_surrogates(self):
-        with self.assertRaises(UnicodeEncodeError):
+        with self.assertRaises(BłądKodowaniaUnicode):
             self.cur.executescript("""
                 CREATE TABLE a(s);
                 INSERT INTO a(s) VALUES ('\ud8ff');
@@ -1851,7 +1851,7 @@ class ClosedCurTests(MemoryDatabaseMixin, unittest.TestCase):
                 params = []
 
             with self.assertRaises(sqlite.ProgrammingError):
-                method = getattr(cur, method_name)
+                method = pobierz_atrybut(cur, method_name)
                 method(*params)
 
 
@@ -2003,7 +2003,7 @@ class MultiprocessTests(unittest.TestCase):
             with cx:
                 cx.execute("insert into t values('test')")
         except sqlite.OperationalError as exc:
-            proc.stdin.write(str(exc))
+            proc.stdin.write(tekst(exc))
         else:
             proc.stdin.write("no error")
         finally:
@@ -2037,7 +2037,7 @@ class RowTests(unittest.TestCase):
     def test_row_length(self):
         cu = self.cx.execute("SELECT 1, 2, 3")
         row = cu.fetchone()
-        self.assertEqual(len(row), 3)
+        self.assertEqual(długość(row), 3)
 
     def test_row_getitem(self):
         cu = self.cx.execute("SELECT 1 as a, 2 as b")
@@ -2048,7 +2048,7 @@ class RowTests(unittest.TestCase):
         self.assertEqual(row["b"], 2)
         for key in "nokey", 4, 1.2:
             with self.subTest(key=key):
-                with self.assertRaises(IndexError):
+                with self.assertRaises(BłądIndeksu):
                     row[key]
 
     def test_row_equality(self):
@@ -2072,7 +2072,7 @@ class RowTests(unittest.TestCase):
 
         row = sqlite.Row(cu, ())
         self.assertEqual(row.keys(), [])
-        with self.assertRaisesRegex(IndexError, "nokey"):
+        with self.assertRaisesRegex(BłądIndeksu, "nokey"):
             row["nokey"]
 
     def test_row_is_a_sequence(self):

@@ -12,7 +12,7 @@ NAME = "FREE_THREADING_RACE"
 NCOLUMNS = 64
 NITER = 3000
 QUERY = "select " + ", ".join(
-    f"'value' as 'c{i} [{NAME}]'" for i in range(NCOLUMNS)
+    f"'value' as 'c{i} [{NAME}]'" for i in zakres(NCOLUMNS)
 )
 
 
@@ -34,14 +34,14 @@ class TestSQLite3(unittest.TestCase):
             con = sqlite3.connect(":memory:",
                                   detect_types=sqlite3.PARSE_COLNAMES)
             try:
-                for _ in range(NITER):
+                for _ in zakres(NITER):
                     row = con.execute(QUERY).fetchone()
-                    self.assertEqual(len(row), NCOLUMNS)
+                    self.assertEqual(długość(row), NCOLUMNS)
             finally:
                 con.close()
 
         def mutator():
-            for i in range(NITER * NCOLUMNS):
+            for i in zakres(NITER * NCOLUMNS):
                 sqlite3.register_converter(NAME, Converter(i))
                 if i % 3 == 0:
                     sqlite3.converters.pop(NAME, None)

@@ -30,16 +30,16 @@ class ScrolledText(Text):
 
         # Copy geometry methods of self.frame without overriding Text
         # methods -- hack!
-        text_meths = vars(Text).keys()
-        methods = vars(Pack).keys() | vars(Grid).keys() | vars(Place).keys()
+        text_meths = zmienne(Text).keys()
+        methods = zmienne(Pack).keys() | zmienne(Grid).keys() | zmienne(Place).keys()
         methods = methods.difference(text_meths)
 
         for m in methods:
             if m[0] != '_' and m != 'config' and m != 'configure':
-                setattr(self, m, getattr(self.frame, m))
+                ustaw_atrybut(self, m, pobierz_atrybut(self.frame, m))
 
     def __str__(self):
-        return str(self.frame)
+        return tekst(self.frame)
 
 
 def example():

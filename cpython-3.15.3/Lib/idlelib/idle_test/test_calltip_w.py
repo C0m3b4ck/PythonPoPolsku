@@ -8,7 +8,7 @@ from tkinter import Tk, Text
 
 class CallTipWindowTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
@@ -16,7 +16,7 @@ class CallTipWindowTest(unittest.TestCase):
         cls.text = Text(cls.root)
         cls.calltip = calltip_w.CalltipWindow(cls.text)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.root.update_idletasks()
         cls.root.destroy()

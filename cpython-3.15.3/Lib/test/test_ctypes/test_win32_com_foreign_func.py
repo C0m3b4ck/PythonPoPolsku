@@ -124,7 +124,7 @@ class ForeignFunctionsThatWillCallComMethodsTests(unittest.TestCase):
         self.assertEqual(S_OK, hr_qi)
         self.assertEqual(3, punk.Release())
 
-        with self.assertRaises(OSError) as e:
+        with self.assertRaises(BłądSystemuOperacyjnego) as e:
             punk.QueryInterface(IID_IStream, IUnknown())
         self.assertEqual(E_NOINTERFACE, e.exception.winerror)
 
@@ -151,7 +151,7 @@ class ForeignFunctionsThatWillCallComMethodsTests(unittest.TestCase):
         self.assertEqual(S_OK, hr_qi)
         self.assertEqual(1, punk.Release())
 
-        with self.assertRaises(OSError) as e:
+        with self.assertRaises(BłądSystemuOperacyjnego) as e:
             ppst.QueryInterface(IID_IStream, IUnknown())
         self.assertEqual(E_NOINTERFACE, e.exception.winerror)
 
@@ -250,7 +250,7 @@ class CopyComPointerTests(unittest.TestCase):
         self.assertEqual(S_OK, hr)
         self.assertIsNone(dst.value)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             dst.GetClassID()  # NULL COM pointer access
 
         # This indicates that the refcount was 1 before the `Release` call.

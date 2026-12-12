@@ -131,7 +131,7 @@ class SqueezerTest(unittest.TestCase):
             with self.subTest(text_code=text_code,
                               line_width=line_width,
                               expected=expected):
-                text = eval(text_code)
+                text = oblicz(text_code)
                 with patch.object(editwin, 'width', line_width):
                     self.assertEqual(squeezer.count_lines(text), expected)
 
@@ -152,7 +152,7 @@ class SqueezerTest(unittest.TestCase):
             self.assertEqual(squeezer.editwin.write(text, ()), SENTINEL_VALUE)
             self.assertEqual(orig_write.call_count, 1)
             orig_write.assert_called_with(text, ())
-            self.assertEqual(len(squeezer.expandingbuttons), 0)
+            self.assertEqual(długość(squeezer.expandingbuttons), 0)
 
     def test_write_not_stdout(self):
         """Test Squeezer's overriding of the EditorWindow's write() method."""
@@ -166,7 +166,7 @@ class SqueezerTest(unittest.TestCase):
                               SENTINEL_VALUE)
             self.assertEqual(orig_write.call_count, 1)
             orig_write.assert_called_with(text, "stderr")
-            self.assertEqual(len(squeezer.expandingbuttons), 0)
+            self.assertEqual(długość(squeezer.expandingbuttons), 0)
 
     def test_write_stdout(self):
         """Test Squeezer's overriding of the EditorWindow's write() method."""
@@ -182,7 +182,7 @@ class SqueezerTest(unittest.TestCase):
                              SENTINEL_VALUE)
             self.assertEqual(orig_write.call_count, 1)
             orig_write.assert_called_with(text, "stdout")
-            self.assertEqual(len(squeezer.expandingbuttons), 0)
+            self.assertEqual(długość(squeezer.expandingbuttons), 0)
 
         for text in ['LONG TEXT' * 1000, 'MANY_LINES\n' * 100]:
             editwin.write = orig_write = Mock(return_value=SENTINEL_VALUE)
@@ -191,7 +191,7 @@ class SqueezerTest(unittest.TestCase):
 
             self.assertEqual(squeezer.editwin.write(text, "stdout"), None)
             self.assertEqual(orig_write.call_count, 0)
-            self.assertEqual(len(squeezer.expandingbuttons), 1)
+            self.assertEqual(długość(squeezer.expandingbuttons), 1)
 
     def test_auto_squeeze(self):
         """Test that the auto-squeezing creates an ExpandingButton properly."""
@@ -203,7 +203,7 @@ class SqueezerTest(unittest.TestCase):
 
         editwin.write('TEXT\n'*6, "stdout")
         self.assertEqual(text_widget.get('1.0', 'end'), '\n')
-        self.assertEqual(len(squeezer.expandingbuttons), 1)
+        self.assertEqual(długość(squeezer.expandingbuttons), 1)
 
     def test_squeeze_current_text(self):
         """Test the squeeze_current_text method."""
@@ -219,20 +219,20 @@ class SqueezerTest(unittest.TestCase):
             text_widget.mark_set("insert", "1.0")
             self.assertEqual(text_widget.get('1.0', 'end'), 'SOME\nTEXT\n\n')
 
-            self.assertEqual(len(squeezer.expandingbuttons), 0)
+            self.assertEqual(długość(squeezer.expandingbuttons), 0)
 
             # Test squeezing the current text.
             retval = squeezer.squeeze_current_text()
             self.assertEqual(retval, "break")
             self.assertEqual(text_widget.get('1.0', 'end'), '\n\n')
-            self.assertEqual(len(squeezer.expandingbuttons), 1)
+            self.assertEqual(długość(squeezer.expandingbuttons), 1)
             self.assertEqual(squeezer.expandingbuttons[0].s, 'SOME\nTEXT')
 
             # Test that expanding the squeezed text works and afterwards
             # the Text widget contains the original text.
             squeezer.expandingbuttons[0].expand()
             self.assertEqual(text_widget.get('1.0', 'end'), 'SOME\nTEXT\n\n')
-            self.assertEqual(len(squeezer.expandingbuttons), 0)
+            self.assertEqual(długość(squeezer.expandingbuttons), 0)
 
     def test_squeeze_current_text_no_allowed_tags(self):
         """Test that the event doesn't squeeze text without a relevant tag."""
@@ -246,13 +246,13 @@ class SqueezerTest(unittest.TestCase):
         text_widget.mark_set("insert", "1.0")
         self.assertEqual(text_widget.get('1.0', 'end'), 'SOME\nTEXT\n\n')
 
-        self.assertEqual(len(squeezer.expandingbuttons), 0)
+        self.assertEqual(długość(squeezer.expandingbuttons), 0)
 
         # Test squeezing the current text.
         retval = squeezer.squeeze_current_text()
         self.assertEqual(retval, "break")
         self.assertEqual(text_widget.get('1.0', 'end'), 'SOME\nTEXT\n\n')
-        self.assertEqual(len(squeezer.expandingbuttons), 0)
+        self.assertEqual(długość(squeezer.expandingbuttons), 0)
 
     def test_squeeze_text_before_existing_squeezed_text(self):
         """Test squeezing text before existing squeezed text."""
@@ -265,7 +265,7 @@ class SqueezerTest(unittest.TestCase):
         text_widget.insert("1.0", "SOME\nTEXT\n", "stdout")
         text_widget.mark_set("insert", "1.0")
         squeezer.squeeze_current_text()
-        self.assertEqual(len(squeezer.expandingbuttons), 1)
+        self.assertEqual(długość(squeezer.expandingbuttons), 1)
 
         # Test squeezing the current text.
         text_widget.insert("1.0", "MORE\nSTUFF\n", "stdout")
@@ -273,7 +273,7 @@ class SqueezerTest(unittest.TestCase):
         retval = squeezer.squeeze_current_text()
         self.assertEqual(retval, "break")
         self.assertEqual(text_widget.get('1.0', 'end'), '\n\n\n')
-        self.assertEqual(len(squeezer.expandingbuttons), 2)
+        self.assertEqual(długość(squeezer.expandingbuttons), 2)
         self.assertTrue(text_widget.compare(
             squeezer.expandingbuttons[0],
             '<',
@@ -291,7 +291,7 @@ class SqueezerTest(unittest.TestCase):
         new_auto_squeeze_min_lines = orig_auto_squeeze_min_lines + 10
         self.set_idleconf_option_with_cleanup(
             'main', 'PyShell', 'auto-squeeze-min-lines',
-            str(new_auto_squeeze_min_lines))
+            tekst(new_auto_squeeze_min_lines))
 
         Squeezer.reload()
         self.assertEqual(squeezer.auto_squeeze_min_lines,
@@ -458,7 +458,7 @@ class ExpandingButtonTest(unittest.TestCase):
             mock_event.y = 10
             expandingbutton.context_menu_event(event=mock_event)
             self.assertEqual(mock_menu.add_command.call_count,
-                             len(expandingbutton.rmenu_specs))
+                             długość(expandingbutton.rmenu_specs))
             for label, *data in expandingbutton.rmenu_specs:
                 mock_menu.add_command.assert_any_call(label=label, command=ANY)
 

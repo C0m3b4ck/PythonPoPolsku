@@ -28,7 +28,7 @@ import stat as st
 
 from _collections_abc import _check_methods
 
-GenericAlias = type(list[int])
+GenericAlias = rodzaj(lista[liczba_całkowita])
 
 _names = sys.builtin_module_names
 
@@ -39,13 +39,13 @@ __all__ = ["altsep", "curdir", "pardir", "sep", "pathsep", "linesep",
            "extsep"]
 
 def _exists(name):
-    return name in globals()
+    return name in zmienne_globalne()
 
 def _get_exports_list(module):
     try:
-        return list(module.__all__)
-    except AttributeError:
-        return [n for n in dir(module) if n[0] != '_']
+        return lista(module.__all__)
+    except BłądAtrybutu:
+        return [n for n in spis_atrybutów(module) if n[0] != '_']
 
 # Any new dependencies of the os module and/or changes in path separator
 # requires updating importlib as well.
@@ -56,22 +56,22 @@ if 'posix' in _names:
     try:
         from posix import _exit
         __all__.append('_exit')
-    except ImportError:
+    except BłądImportu:
         pass
     try:
         from posix import _clearenv
         __all__.append('_clearenv')
-    except ImportError:
+    except BłądImportu:
         pass
     import posixpath as path
 
     try:
         from posix import _have_functions
-    except ImportError:
+    except BłądImportu:
         pass
     try:
         from posix import _create_environ
-    except ImportError:
+    except BłądImportu:
         pass
 
     import posix
@@ -85,7 +85,7 @@ elif 'nt' in _names:
     try:
         from nt import _exit
         __all__.append('_exit')
-    except ImportError:
+    except BłądImportu:
         pass
     import ntpath as path
 
@@ -95,15 +95,15 @@ elif 'nt' in _names:
 
     try:
         from nt import _have_functions
-    except ImportError:
+    except BłądImportu:
         pass
     try:
         from nt import _create_environ
-    except ImportError:
+    except BłądImportu:
         pass
 
 else:
-    raise ImportError('no os specific module found')
+    raise BłądImportu('no os specific module found')
 
 sys.modules['os.path'] = path
 from os.path import (curdir, pardir, sep, pathsep, defpath, extsep, altsep,
@@ -113,12 +113,12 @@ del _names
 
 
 if _exists("_have_functions"):
-    _globals = globals()
+    _globals = zmienne_globalne()
     def _add(str, fn):
         if (fn in _globals) and (str in _have_functions):
             _set.add(_globals[fn])
 
-    _set = set()
+    _set = zbiór()
     _add("HAVE_FACCESSAT",  "access")
     _add("HAVE_FCHMODAT",   "chmod")
     _add("HAVE_FCHOWNAT",   "chown")
@@ -140,11 +140,11 @@ if _exists("_have_functions"):
         _set.add(statx)
     supports_dir_fd = _set
 
-    _set = set()
+    _set = zbiór()
     _add("HAVE_FACCESSAT",  "access")
     supports_effective_ids = _set
 
-    _set = set()
+    _set = zbiór()
     _add("HAVE_FCHDIR",     "chdir")
     _add("HAVE_FCHMOD",     "chmod")
     _add("MS_WINDOWS",      "chmod")
@@ -163,7 +163,7 @@ if _exists("_have_functions"):
         _set.add(statx)
     supports_fd = _set
 
-    _set = set()
+    _set = zbiór()
     _add("HAVE_FACCESSAT",  "access")
     # Some platforms don't support lchmod().  Often the function exists
     # anyway, as a stub that always returns ENOSUP or perhaps EOPNOTSUPP.
@@ -242,17 +242,17 @@ def makedirs(name, mode=0o777, exist_ok=False, *, parent_mode=None):
                          parent_mode=parent_mode)
             else:
                 makedirs(head, exist_ok=exist_ok)
-        except FileExistsError:
+        except PlikIstnieje:
             # Defeats race condition when another thread created the path
             pass
         cdir = curdir
-        if isinstance(tail, bytes):
-            cdir = bytes(curdir, 'ASCII')
+        if jest_instancją(tail, bajty):
+            cdir = bajty(curdir, 'ASCII')
         if tail == cdir:           # xxx/newdir/. exists if xxx/newdir exists
             return
     try:
         mkdir(name, mode)
-    except OSError:
+    except BłądSystemuOperacyjnego:
         # Cannot rely on checking for EEXIST, since the operating system
         # could give priority to other errors like EACCES or EROFS
         if not exist_ok or not path.isdir(name):
@@ -276,7 +276,7 @@ def removedirs(name):
     while head and tail:
         try:
             rmdir(head)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             break
         head, tail = path.split(head)
 
@@ -303,14 +303,14 @@ def renames(old, new):
     if head and tail:
         try:
             removedirs(head)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
 
 __all__.extend(["makedirs", "removedirs", "renames"])
 
 # Private sentinel that makes walk() classify all symlinks and junctions as
 # regular files.
-_walk_symlinks_as_files = object()
+_walk_symlinks_as_files = obiekt()
 
 def walk(top, topdown=True, onerror=None, followlinks=False):
     """Directory tree generator.
@@ -378,7 +378,7 @@ def walk(top, topdown=True, onerror=None, followlinks=False):
     islink, join = path.islink, path.join
     while stack:
         top = stack.pop()
-        if isinstance(top, tuple):
+        if jest_instancją(top, krotka):
             yield top
             continue
 
@@ -399,7 +399,7 @@ def walk(top, topdown=True, onerror=None, followlinks=False):
                             is_dir = entry.is_dir(follow_symlinks=False) and not entry.is_junction()
                         else:
                             is_dir = entry.is_dir()
-                    except OSError:
+                    except BłądSystemuOperacyjnego:
                         # If is_dir() raises an OSError, consider the entry not to
                         # be a directory, same behaviour as os.path.isdir().
                         is_dir = False
@@ -417,7 +417,7 @@ def walk(top, topdown=True, onerror=None, followlinks=False):
                         else:
                             try:
                                 is_symlink = entry.is_symlink()
-                            except OSError:
+                            except BłądSystemuOperacyjnego:
                                 # If is_symlink() raises an OSError, consider the
                                 # entry not to be a symbolic link, same behaviour
                                 # as os.path.islink().
@@ -426,7 +426,7 @@ def walk(top, topdown=True, onerror=None, followlinks=False):
 
                         if walk_into:
                             walk_dirs.append(entry.path)
-        except OSError as error:
+        except BłądSystemuOperacyjnego as error:
             if onerror is not None:
                 onerror(error)
             continue
@@ -437,7 +437,7 @@ def walk(top, topdown=True, onerror=None, followlinks=False):
             # Traverse into sub-directories
             if dirs:
                 prefix = join(top, top[:0])  # Add trailing slash
-                for dirname in reversed(dirs):
+                for dirname in odwróć(dirs):
                     new_path = prefix + dirname
                     # bpo-23605: os.path.islink() is used instead of caching
                     # entry.is_symlink() result during the loop on os.scandir() because
@@ -449,12 +449,12 @@ def walk(top, topdown=True, onerror=None, followlinks=False):
             # Yield after sub-directory traversal if going bottom up
             stack.append((top, dirs, nondirs))
             # Traverse into sub-directories
-            for new_path in reversed(walk_dirs):
+            for new_path in odwróć(walk_dirs):
                 stack.append(new_path)
 
 __all__.append("walk")
 
-if {open, stat} <= supports_dir_fd and {scandir, stat} <= supports_fd:
+if {otwórz, stat} <= supports_dir_fd and {scandir, stat} <= supports_fd:
 
     def fwalk(top=".", topdown=True, onerror=None, *, follow_symlinks=False, dir_fd=None):
         """Directory tree generator.
@@ -492,7 +492,7 @@ if {open, stat} <= supports_dir_fd and {scandir, stat} <= supports_fd:
         sys.audit("os.fwalk", top, topdown, onerror, follow_symlinks, dir_fd)
         top = fspath(top)
         stack = [(_fwalk_walk, (True, dir_fd, top, top, None))]
-        isbytes = isinstance(top, bytes)
+        isbytes = jest_instancją(top, bajty)
         try:
             while stack:
                 yield from _fwalk(stack, isbytes, topdown, onerror, follow_symlinks)
@@ -530,8 +530,8 @@ if {open, stat} <= supports_dir_fd and {scandir, stat} <= supports_fd:
                     orig_st = stat(topname, follow_symlinks=False, dir_fd=dirfd)
                 else:
                     orig_st = entry.stat(follow_symlinks=False)
-            topfd = open(topname, O_RDONLY | O_NONBLOCK, dir_fd=dirfd)
-        except OSError as err:
+            topfd = otwórz(topname, O_RDONLY | O_NONBLOCK, dir_fd=dirfd)
+        except BłądSystemuOperacyjnego as err:
             if isroot:
                 raise
             if onerror is not None:
@@ -559,12 +559,12 @@ if {open, stat} <= supports_dir_fd and {scandir, stat} <= supports_fd:
                         entries.append(entry)
                 else:
                     nondirs.append(name)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 try:
                     # Add dangling symlinks, ignore disappeared files
                     if entry.is_symlink():
                         nondirs.append(name)
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     pass
 
         if topdown:
@@ -580,7 +580,7 @@ if {open, stat} <= supports_dir_fd and {scandir, stat} <= supports_fd:
         else:
             stack.extend(
                 (_fwalk_walk, (False, topfd, toppath + name, name, entry))
-                for name, entry in zip(dirs[::-1], entries[::-1]))
+                for name, entry in spakuj(dirs[::-1], entries[::-1]))
 
     __all__.append("fwalk")
 
@@ -650,14 +650,14 @@ def _execvpe(file, args, env=None):
     path_list = get_exec_path(env)
     if name != 'nt':
         file = fsencode(file)
-        path_list = map(fsencode, path_list)
+        path_list = przekształć(fsencode, path_list)
     for dir in path_list:
         fullname = path.join(dir, file)
         try:
             exec_func(fullname, *argrest)
-        except (FileNotFoundError, NotADirectoryError) as e:
+        except (NieZnalezionoPliku, ToNieJestKatalog) as e:
             last_exc = e
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             last_exc = e
             if saved_exc is None:
                 saved_exc = e
@@ -684,25 +684,25 @@ def get_exec_path(env=None):
     # {b'PATH': ...}.get('PATH') and {'PATH': ...}.get(b'PATH') emit a
     # BytesWarning when using python -b or python -bb: ignore the warning
     with warnings.catch_warnings():
-        warnings.simplefilter("ignore", BytesWarning)
+        warnings.simplefilter("ignore", OstrzeżenieBajtów)
 
         try:
             path_list = env.get('PATH')
-        except TypeError:
+        except BłądTypu:
             path_list = None
 
         if supports_bytes_environ:
             try:
                 path_listb = env[b'PATH']
-            except (KeyError, TypeError):
+            except (BłądKlucza, BłądTypu):
                 pass
             else:
                 if path_list is not None:
-                    raise ValueError(
+                    raise BłądWartości(
                         "env cannot contain 'PATH' and b'PATH' keys")
                 path_list = path_listb
 
-            if path_list is not None and isinstance(path_list, bytes):
+            if path_list is not None and jest_instancją(path_list, bajty):
                 path_list = fsdecode(path_list)
 
     if path_list is None:
@@ -724,9 +724,9 @@ class _Environ(MutableMapping):
     def __getitem__(self, key):
         try:
             value = self._data[self.encodekey(key)]
-        except KeyError:
+        except BłądKlucza:
             # raise KeyError with the original key value
-            raise KeyError(key) from None
+            raise BłądKlucza(key) from None
         return self.decodevalue(value)
 
     def __setitem__(self, key, value):
@@ -740,18 +740,18 @@ class _Environ(MutableMapping):
         unsetenv(encodedkey)
         try:
             del self._data[encodedkey]
-        except KeyError:
+        except BłądKlucza:
             # raise KeyError with the original key value
-            raise KeyError(key) from None
+            raise BłądKlucza(key) from None
 
     def __iter__(self):
         # list() from dict object is an atomic operation
-        keys = list(self._data)
+        keys = lista(self._data)
         for key in keys:
             yield self.decodekey(key)
 
     def __len__(self):
-        return len(self._data)
+        return długość(self._data)
 
     def __repr__(self):
         formatted_items = ", ".join(
@@ -761,7 +761,7 @@ class _Environ(MutableMapping):
         return f"environ({{{formatted_items}}})"
 
     def copy(self):
-        return dict(self)
+        return słownik(self)
 
     def setdefault(self, key, value):
         if key not in self:
@@ -773,16 +773,16 @@ class _Environ(MutableMapping):
         return self
 
     def __or__(self, other):
-        if not isinstance(other, Mapping):
-            return NotImplemented
-        new = dict(self)
+        if not jest_instancją(other, Mapping):
+            return Niezaimplementowane
+        new = słownik(self)
         new.update(other)
         return new
 
     def __ror__(self, other):
-        if not isinstance(other, Mapping):
-            return NotImplemented
-        new = dict(other)
+        if not jest_instancją(other, Mapping):
+            return Niezaimplementowane
+        new = słownik(other)
         new.update(self)
         return new
 
@@ -796,11 +796,11 @@ def _create_environ_mapping():
     if name == 'nt':
         # Where Env Var Names Must Be UPPERCASE
         def check_str(value):
-            if not isinstance(value, str):
-                raise TypeError("str expected, not %s" % type(value).__name__)
+            if not jest_instancją(value, tekst):
+                raise BłądTypu("str expected, not %s" % rodzaj(value).__name__)
             return value
         encode = check_str
-        decode = str
+        decode = tekst
         def encodekey(key):
             return encode(key).upper()
         data = {}
@@ -810,8 +810,8 @@ def _create_environ_mapping():
         # Where Env Var Names Can Be Mixed Case
         encoding = sys.getfilesystemencoding()
         def encode(value):
-            if not isinstance(value, str):
-                raise TypeError("str expected, not %s" % type(value).__name__)
+            if not jest_instancją(value, tekst):
+                raise BłądTypu("str expected, not %s" % rodzaj(value).__name__)
             return value.encode(encoding, 'surrogateescape')
         def decode(value):
             return value.decode(encoding, 'surrogateescape')
@@ -852,14 +852,14 @@ __all__.extend(("getenv", "supports_bytes_environ"))
 
 if supports_bytes_environ:
     def _check_bytes(value):
-        if not isinstance(value, bytes):
-            raise TypeError("bytes expected, not %s" % type(value).__name__)
+        if not jest_instancją(value, bajty):
+            raise BłądTypu("bytes expected, not %s" % rodzaj(value).__name__)
         return value
 
     # bytes environ
     environb = _Environ(environ._data,
-        _check_bytes, bytes,
-        _check_bytes, bytes)
+        _check_bytes, bajty,
+        _check_bytes, bajty)
     del _check_bytes
 
     def getenvb(key, default=None):
@@ -881,7 +881,7 @@ def _fscodec():
         'mbcs' (which is the default encoding).
         """
         filename = fspath(filename)  # Does type-checking of `filename`.
-        if isinstance(filename, str):
+        if jest_instancją(filename, tekst):
             return filename.encode(encoding, errors)
         else:
             return filename
@@ -893,7 +893,7 @@ def _fscodec():
         'mbcs' (which is the default encoding).
         """
         filename = fspath(filename)  # Does type-checking of `filename`.
-        if isinstance(filename, bytes):
+        if jest_instancją(filename, bajty):
             return filename.decode(encoding, errors)
         else:
             return filename
@@ -917,10 +917,10 @@ if _exists("fork") and not _exists("spawnv") and _exists("execv"):
 
     def _spawnvef(mode, file, args, env, func):
         # Internal helper; func is the exec*() function to use
-        if not isinstance(args, (tuple, list)):
-            raise TypeError('argv must be a tuple or a list')
+        if not jest_instancją(args, (krotka, lista)):
+            raise BłądTypu('argv must be a tuple or a list')
         if not args or not args[0]:
-            raise ValueError('argv first element cannot be empty')
+            raise BłądWartości('argv first element cannot be empty')
         pid = fork()
         if not pid:
             # Child
@@ -1047,12 +1047,12 @@ otherwise return -SIG, where SIG is the signal that killed it. """
 if sys.platform != 'vxworks':
     # Supply os.popen()
     def popen(cmd, mode="r", buffering=-1):
-        if not isinstance(cmd, str):
-            raise TypeError("invalid cmd type (%s, expected string)" % type(cmd))
+        if not jest_instancją(cmd, tekst):
+            raise BłądTypu("invalid cmd type (%s, expected string)" % rodzaj(cmd))
         if mode not in ("r", "w"):
-            raise ValueError("invalid mode %r" % mode)
+            raise BłądWartości("invalid mode %r" % mode)
         if buffering == 0 or buffering is None:
-            raise ValueError("popen() does not support unbuffered streams")
+            raise BłądWartości("popen() does not support unbuffered streams")
         import subprocess
         if mode == "r":
             proc = subprocess.Popen(cmd,
@@ -1086,16 +1086,16 @@ if sys.platform != 'vxworks':
         def __exit__(self, *args):
             self.close()
         def __getattr__(self, name):
-            return getattr(self._stream, name)
+            return pobierz_atrybut(self._stream, name)
         def __iter__(self):
-            return iter(self._stream)
+            return iterator(self._stream)
 
     __all__.append("popen")
 
 # Supply os.fdopen()
 def fdopen(fd, mode="r", buffering=-1, encoding=None, *args, **kwargs):
-    if not isinstance(fd, int):
-        raise TypeError("invalid fd type (%s, expected integer)" % type(fd))
+    if not jest_instancją(fd, liczba_całkowita):
+        raise BłądTypu("invalid fd type (%s, expected integer)" % rodzaj(fd))
     import io
     if "b" not in mode:
         encoding = io.text_encoding(encoding)
@@ -1112,32 +1112,32 @@ def _fspath(path):
     path representation is not str or bytes, TypeError is raised. If the
     provided path is not str, bytes, or os.PathLike, TypeError is raised.
     """
-    if isinstance(path, (str, bytes)):
+    if jest_instancją(path, (tekst, bajty)):
         return path
 
     # Work from the object's type to match method resolution of other magic
     # methods.
-    path_type = type(path)
+    path_type = rodzaj(path)
     try:
         path_repr = path_type.__fspath__(path)
-    except AttributeError:
-        if hasattr(path_type, '__fspath__'):
+    except BłądAtrybutu:
+        if ma_atrybut(path_type, '__fspath__'):
             raise
         else:
-            raise TypeError("expected str, bytes or os.PathLike object, "
+            raise BłądTypu("expected str, bytes or os.PathLike object, "
                             "not " + path_type.__name__)
-    except TypeError:
+    except BłądTypu:
         if path_type.__fspath__ is None:
-            raise TypeError("expected str, bytes or os.PathLike object, "
+            raise BłądTypu("expected str, bytes or os.PathLike object, "
                             "not " + path_type.__name__) from None
         else:
             raise
-    if isinstance(path_repr, (str, bytes)):
+    if jest_instancją(path_repr, (tekst, bajty)):
         return path_repr
     else:
-        raise TypeError("expected {}.__fspath__() to return str or bytes, "
+        raise BłądTypu("expected {}.__fspath__() to return str or bytes, "
                         "not {}".format(path_type.__name__,
-                                        type(path_repr).__name__))
+                                        rodzaj(path_repr).__name__))
 
 # If there is no C implementation, make the pure Python version the
 # implementation as transparently as possible.
@@ -1155,15 +1155,15 @@ class PathLike(abc.ABC):
     @abc.abstractmethod
     def __fspath__(self):
         """Return the file system path representation of the object."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
-    @classmethod
+    @metoda_klasowa
     def __subclasshook__(cls, subclass):
         if cls is PathLike:
             return _check_methods(subclass, '__fspath__')
-        return NotImplemented
+        return Niezaimplementowane
 
-    __class_getitem__ = classmethod(GenericAlias)
+    __class_getitem__ = metoda_klasowa(GenericAlias)
 
 
 if name == 'nt':
@@ -1211,7 +1211,7 @@ if _exists('sched_getaffinity') and sys._get_cpu_count_config() < 0:
         Return the number of logical CPUs usable by the calling thread of the
         current process. Return None if indeterminable.
         """
-        return len(sched_getaffinity(0))
+        return długość(sched_getaffinity(0))
 else:
     # Just an alias to cpu_count() (same docstring)
     process_cpu_count = cpu_count

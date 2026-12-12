@@ -12,7 +12,7 @@ requires('gui')
 
 class ChooserTest(AbstractTkTest, unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         AbstractTkTest.setUpClass.__func__(cls)
         cls.cc = colorchooser.Chooser(initialcolor='dark blue slate')
@@ -47,22 +47,22 @@ class DefaultRootTest(AbstractDefaultRootTest, unittest.TestCase):
             nonlocal ismapped
             master.update()
             ismapped = master.winfo_ismapped()
-            raise ZeroDivisionError
+            raise BłądDzieleniaPrzezZero
 
         with swap_attr(Dialog, '_test_callback', test_callback):
             ismapped = None
-            self.assertRaises(ZeroDivisionError, askcolor)
+            self.assertRaises(BłądDzieleniaPrzezZero, askcolor)
             #askcolor()
             self.assertEqual(ismapped, False)
 
             root = tkinter.Tk()
             ismapped = None
-            self.assertRaises(ZeroDivisionError, askcolor)
+            self.assertRaises(BłądDzieleniaPrzezZero, askcolor)
             self.assertEqual(ismapped, True)
             root.destroy()
 
             tkinter.NoDefaultRoot()
-            self.assertRaises(RuntimeError, askcolor)
+            self.assertRaises(BłądWykonania, askcolor)
 
 
 if __name__ == "__main__":

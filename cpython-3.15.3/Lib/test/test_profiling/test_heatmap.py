@@ -31,7 +31,7 @@ class TestPathInfoFunctions(unittest.TestCase):
         """Test that get_python_path_info returns a dictionary with expected keys."""
         path_info = get_python_path_info()
 
-        self.assertIsInstance(path_info, dict)
+        self.assertIsInstance(path_info, słownik)
         self.assertIn('stdlib', path_info)
         self.assertIn('site_packages', path_info)
         self.assertIn('sys_path', path_info)
@@ -47,7 +47,7 @@ class TestPathInfoFunctions(unittest.TestCase):
         """Test that site_packages is a list."""
         path_info = get_python_path_info()
 
-        self.assertIsInstance(path_info['site_packages'], list)
+        self.assertIsInstance(path_info['site_packages'], lista)
         for item in path_info['site_packages']:
             self.assertIsInstance(item, Path)
 
@@ -55,7 +55,7 @@ class TestPathInfoFunctions(unittest.TestCase):
         """Test that sys_path is a list of Path objects."""
         path_info = get_python_path_info()
 
-        self.assertIsInstance(path_info['sys_path'], list)
+        self.assertIsInstance(path_info['sys_path'], lista)
         for item in path_info['sys_path']:
             self.assertIsInstance(item, Path)
 
@@ -81,7 +81,7 @@ class TestPathInfoFunctions(unittest.TestCase):
 
         # Use os module as a known stdlib file
         if path_info['stdlib']:
-            stdlib_file = str(path_info['stdlib'] / 'os.py')
+            stdlib_file = tekst(path_info['stdlib'] / 'os.py')
             module_name, module_type = extract_module_name(stdlib_file, path_info)
 
             self.assertEqual(module_type, 'stdlib')
@@ -98,11 +98,11 @@ class TestPathInfoFunctions(unittest.TestCase):
             'sys_path': [],
         }
 
-        site_packages_file = str(site_packages / 'requests' / 'api.py')
+        site_packages_file = tekst(site_packages / 'requests' / 'api.py')
         self.assertEqual(extract_module_name(site_packages_file, path_info),
                          ('requests.api', 'site-packages'))
 
-        stdlib_file = str(stdlib / 'json' / 'decoder.py')
+        stdlib_file = tekst(stdlib / 'json' / 'decoder.py')
         self.assertEqual(extract_module_name(stdlib_file, path_info),
                          ('json.decoder', 'stdlib'))
 
@@ -151,20 +151,20 @@ class TestHeatmapCollectorInit(unittest.TestCase):
         collector = HeatmapCollector(sample_interval_usec=100)
 
         # Check that data structures are initialized
-        self.assertIsInstance(collector.line_samples, dict)
-        self.assertIsInstance(collector.file_samples, dict)
-        self.assertIsInstance(collector.line_self_samples, dict)
-        self.assertIsInstance(collector.file_self_samples, dict)
-        self.assertIsInstance(collector.call_graph, dict)
-        self.assertIsInstance(collector.callers_graph, dict)
-        self.assertIsInstance(collector.function_definitions, dict)
-        self.assertIsInstance(collector.edge_samples, dict)
+        self.assertIsInstance(collector.line_samples, słownik)
+        self.assertIsInstance(collector.file_samples, słownik)
+        self.assertIsInstance(collector.line_self_samples, słownik)
+        self.assertIsInstance(collector.file_self_samples, słownik)
+        self.assertIsInstance(collector.call_graph, słownik)
+        self.assertIsInstance(collector.callers_graph, słownik)
+        self.assertIsInstance(collector.function_definitions, słownik)
+        self.assertIsInstance(collector.edge_samples, słownik)
 
         # Check that they're empty
-        self.assertEqual(len(collector.line_samples), 0)
-        self.assertEqual(len(collector.file_samples), 0)
-        self.assertEqual(len(collector.line_self_samples), 0)
-        self.assertEqual(len(collector.file_self_samples), 0)
+        self.assertEqual(długość(collector.line_samples), 0)
+        self.assertEqual(długość(collector.file_samples), 0)
+        self.assertEqual(długość(collector.line_self_samples), 0)
+        self.assertEqual(długość(collector.file_self_samples), 0)
 
     def test_init_sets_total_samples_to_zero(self):
         """Test that total samples starts at zero."""
@@ -363,7 +363,7 @@ class TestHeatmapCollectorProcessFrames(unittest.TestCase):
         collector.process_frames(frames, thread_id=1)
 
         # Check that edge count is tracked
-        self.assertGreater(len(collector.edge_samples), 0)
+        self.assertGreater(długość(collector.edge_samples), 0)
 
     def test_process_frames_weight_applies_to_identical_samples(self):
         collector = HeatmapCollector(sample_interval_usec=100)
@@ -546,7 +546,7 @@ class TestHeatmapCollectorExport(unittest.TestCase):
         # Check for file_XXXX.html files
         html_files = [f for f in os.listdir(output_path)
                       if f.startswith('file_') and f.endswith('.html')]
-        self.assertGreater(len(html_files), 0)
+        self.assertGreater(długość(html_files), 0)
 
     def test_export_with_empty_data(self):
         """Test export with no data collected."""
@@ -592,7 +592,7 @@ class TestHeatmapCollectorExport(unittest.TestCase):
         # Should create HTML for each file
         html_files = [f for f in os.listdir(output_path)
                       if f.startswith('file_') and f.endswith('.html')]
-        self.assertGreaterEqual(len(html_files), 3)
+        self.assertGreaterEqual(długość(html_files), 3)
 
     def test_export_index_contains_file_references(self):
         """Test that index.html contains references to profiled files."""
@@ -608,7 +608,7 @@ class TestHeatmapCollectorExport(unittest.TestCase):
             collector.export(output_path)
 
         index_path = os.path.join(output_path, 'index.html')
-        with open(index_path, 'r', encoding='utf-8') as f:
+        with otwórz(index_path, 'r', encoding='utf-8') as f:
             content = f.read()
 
         # Should contain reference to the file
@@ -620,7 +620,7 @@ class TestHeatmapCollectorExport(unittest.TestCase):
 
         # Create a temporary Python file
         temp_file = os.path.join(self.test_dir, 'temp_source.py')
-        with open(temp_file, 'w') as f:
+        with otwórz(temp_file, 'w') as f:
             f.write('def test():\n    pass\n')
 
         frames = [(temp_file, (1, 1, -1, -1), 'test', None)]
@@ -635,8 +635,8 @@ class TestHeatmapCollectorExport(unittest.TestCase):
         html_files = [f for f in os.listdir(output_path)
                       if f.startswith('file_') and f.endswith('.html')]
 
-        self.assertEqual(len(html_files), 1)
-        with open(os.path.join(output_path, html_files[0]), 'r', encoding='utf-8') as f:
+        self.assertEqual(długość(html_files), 1)
+        with otwórz(os.path.join(output_path, html_files[0]), 'r', encoding='utf-8') as f:
             content = f.read()
 
         # Should have line-related content
@@ -648,7 +648,7 @@ class TestHeatmapCollectorExport(unittest.TestCase):
     def test_export_skips_directory_source(self):
         self.check_unavailable_source(self.test_dir)
 
-    @unittest.skipUnless(hasattr(os, 'mkfifo'), 'requires os.mkfifo')
+    @unittest.skipUnless(ma_atrybut(os, 'mkfifo'), 'requires os.mkfifo')
     def test_export_skips_fifo_source(self):
         filename = os.path.join(self.test_dir, 'source.fifo')
         os.mkfifo(filename)
@@ -688,7 +688,7 @@ class MockFrameInfo:
         self.location = (lineno, lineno, -1, -1)
 
     def __iter__(self):
-        return iter((self.filename, self.location, self.funcname, self.opcode))
+        return iterator((self.filename, self.location, self.funcname, self.opcode))
 
     def __getitem__(self, index):
         return (self.filename, self.location, self.funcname, self.opcode)[index]
@@ -731,8 +731,8 @@ class TestHeatmapCollector(unittest.TestCase):
         collector = HeatmapCollector(sample_interval_usec=100)
 
         # Test empty state
-        self.assertEqual(len(collector.file_samples), 0)
-        self.assertEqual(len(collector.line_samples), 0)
+        self.assertEqual(długość(collector.file_samples), 0)
+        self.assertEqual(długość(collector.line_samples), 0)
 
         # Test collecting sample data - frames are 4-tuples: (filename, location, funcname, opcode)
         test_frames = [
@@ -747,12 +747,12 @@ class TestHeatmapCollector(unittest.TestCase):
         collector.collect(test_frames)
 
         # Should have recorded samples for the file
-        self.assertGreater(len(collector.line_samples), 0)
+        self.assertGreater(długość(collector.line_samples), 0)
         self.assertIn("file.py", collector.file_samples)
 
         # Check that line samples were recorded
         file_data = collector.file_samples["file.py"]
-        self.assertGreater(len(file_data), 0)
+        self.assertGreater(długość(file_data), 0)
 
     def test_heatmap_collector_export(self):
         """Test heatmap HTML export functionality."""
@@ -792,7 +792,7 @@ class TestHeatmapCollector(unittest.TestCase):
         self.assertGreater(os.path.getsize(index_path), 0)
 
         # Check index contains HTML content
-        with open(index_path, "r", encoding="utf-8") as f:
+        with otwórz(index_path, "r", encoding="utf-8") as f:
             content = f.read()
 
         # Should be valid HTML
@@ -806,11 +806,11 @@ class TestHeatmapCollector(unittest.TestCase):
 
         # Verify individual file HTMLs were created
         file_htmls = [f for f in os.listdir(heatmap_dir) if f.startswith("file_") and f.endswith(".html")]
-        self.assertGreater(len(file_htmls), 0)
+        self.assertGreater(długość(file_htmls), 0)
 
         # Check one of the file HTMLs
         file_html_path = os.path.join(heatmap_dir, file_htmls[0])
-        with open(file_html_path, "r", encoding="utf-8") as f:
+        with otwórz(file_html_path, "r", encoding="utf-8") as f:
             file_content = f.read()
 
         # Should contain heatmap styling and JavaScript

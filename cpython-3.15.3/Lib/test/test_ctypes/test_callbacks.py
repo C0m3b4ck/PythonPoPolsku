@@ -96,7 +96,7 @@ class Callbacks(unittest.TestCase):
 
     def test_pyobject(self):
         o = ()
-        for o in (), [], object():
+        for o in (), [], obiekt():
             initial = sys.getrefcount(o)
             # This call leaks a reference to 'o'...
             self.check_type(py_object, o)
@@ -113,11 +113,11 @@ class Callbacks(unittest.TestCase):
 
         prototype = self.functype.__func__(POINTER(c_double))
         # The type is checked when the prototype is called
-        self.assertRaises(TypeError, prototype, lambda: None)
+        self.assertRaises(BłądTypu, prototype, lambda: None)
 
     def test_unsupported_restype_2(self):
-        prototype = self.functype.__func__(object)
-        self.assertRaises(TypeError, prototype, lambda: None)
+        prototype = self.functype.__func__(obiekt)
+        self.assertRaises(BłądTypu, prototype, lambda: None)
 
     def test_issue_7959(self):
         proto = self.functype.__func__(None)
@@ -127,12 +127,12 @@ class Callbacks(unittest.TestCase):
             def __init__(self):
                 self.v = proto(self.func)
 
-        for i in range(32):
+        for i in zakres(32):
             X()
         gc.collect()
         live = [x for x in gc.get_objects()
-                if isinstance(x, X)]
-        self.assertEqual(len(live), 0)
+                if jest_instancją(x, X)]
+        self.assertEqual(długość(live), 0)
 
     def test_issue12483(self):
         class Nasty:
@@ -140,14 +140,14 @@ class Callbacks(unittest.TestCase):
                 gc.collect()
         CFUNCTYPE(None)(lambda x=Nasty(): None)
 
-    @unittest.skipUnless(hasattr(ctypes, 'WINFUNCTYPE'),
+    @unittest.skipUnless(ma_atrybut(ctypes, 'WINFUNCTYPE'),
                          'ctypes.WINFUNCTYPE is required')
     def test_i38748_stackCorruption(self):
         callback_funcType = ctypes.WINFUNCTYPE(c_long, c_long, c_longlong)
         @callback_funcType
         def callback(a, b):
             c = a + b
-            print(f"a={a}, b={b}, c={c}")
+            wyświetl(f"a={a}, b={b}, c={c}")
             return c
         dll = cdll[_ctypes_test.__file__]
         with support.captured_stdout() as out:
@@ -155,7 +155,7 @@ class Callbacks(unittest.TestCase):
             self.assertEqual(dll._test_i38748_runCallback(callback, 5, 10), 15)
             self.assertEqual(out.getvalue(), "a=5, b=10, c=15\n")
 
-if hasattr(ctypes, 'WINFUNCTYPE'):
+if ma_atrybut(ctypes, 'WINFUNCTYPE'):
     class StdcallCallbacks(Callbacks):
         functype = ctypes.WINFUNCTYPE
 
@@ -178,7 +178,7 @@ class SampleCallbacksTestCase(unittest.TestCase):
             return x**2
 
         result = integrate(0.0, 1.0, CALLBACK(func), 10)
-        diff = abs(result - 1./3.)
+        diff = bezwzględna(result - 1./3.)
 
         self.assertLess(diff, 0.01, "%s not less than 0.01" % diff)
 
@@ -194,10 +194,10 @@ class SampleCallbacksTestCase(unittest.TestCase):
 
         array = (c_int * 5)(5, 1, 99, 7, 33)
 
-        libc.qsort(array, len(array), sizeof(c_int), cmp_func)
+        libc.qsort(array, długość(array), sizeof(c_int), cmp_func)
         self.assertEqual(array[:], [1, 5, 7, 33, 99])
 
-    @unittest.skipUnless(hasattr(ctypes, 'WINFUNCTYPE'),
+    @unittest.skipUnless(ma_atrybut(ctypes, 'WINFUNCTYPE'),
                          'ctypes.WINFUNCTYPE is required')
     def test_issue_8959_b(self):
         from ctypes.wintypes import BOOL, HWND, LPARAM
@@ -296,7 +296,7 @@ class SampleCallbacksTestCase(unittest.TestCase):
 
     def test_callback_too_many_args(self):
         def func(*args):
-            return len(args)
+            return długość(args)
 
         # valid call with nargs <= CTYPES_MAX_ARGCOUNT
         proto = CFUNCTYPE(c_int, *(c_int,) * CTYPES_MAX_ARGCOUNT)
@@ -323,7 +323,7 @@ class SampleCallbacksTestCase(unittest.TestCase):
             # don't test the result since it is an uninitialized value
             result = ctypes_func()
 
-            self.assertIsInstance(cm.unraisable.exc_value, TypeError)
+            self.assertIsInstance(cm.unraisable.exc_value, BłądTypu)
             self.assertEqual(cm.unraisable.err_msg,
                              f"Exception ignored while converting result "
                              f"of ctypes callback function {func!r}")

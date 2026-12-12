@@ -25,11 +25,11 @@ class _FailedTest(case.TestCase):
 
     def __init__(self, method_name, exception):
         self._exception = exception
-        super(_FailedTest, self).__init__(method_name)
+        nadklasa(_FailedTest, self).__init__(method_name)
 
     def __getattr__(self, name):
         if name != self._testMethodName:
-            return super(_FailedTest, self).__getattr__(name)
+            return nadklasa(_FailedTest, self).__getattr__(name)
         def testFailure():
             raise self._exception
         return testFailure
@@ -38,7 +38,7 @@ class _FailedTest(case.TestCase):
 def _make_failed_import_test(name, suiteClass):
     message = 'Failed to import test module: %s\n%s' % (
         name, traceback.format_exc())
-    return _make_failed_test(name, ImportError(message), suiteClass, message)
+    return _make_failed_test(name, BłądImportu(message), suiteClass, message)
 
 def _make_failed_load_tests(name, exception, suiteClass):
     message = 'Failed to call load_tests:\n%s' % (traceback.format_exc(),)
@@ -50,39 +50,39 @@ def _make_failed_test(methodname, exception, suiteClass, message):
     return suiteClass((test,)), message
 
 def _make_skipped_test(methodname, exception, suiteClass):
-    @case.skip(str(exception))
+    @case.skip(tekst(exception))
     def testSkipped(self):
         pass
     attrs = {methodname: testSkipped}
-    TestClass = type("ModuleSkipped", (case.TestCase,), attrs)
+    TestClass = rodzaj("ModuleSkipped", (case.TestCase,), attrs)
     return suiteClass((TestClass(methodname),))
 
 def _splitext(path):
     return os.path.splitext(path)[0]
 
 
-class TestLoader(object):
+class TestLoader(obiekt):
     """
     This class is responsible for loading tests according to various criteria
     and returning them wrapped in a TestSuite
     """
     testMethodPrefix = 'test'
-    sortTestMethodsUsing = staticmethod(util.three_way_cmp)
+    sortTestMethodsUsing = metoda_statyczna(util.three_way_cmp)
     testNamePatterns = None
     suiteClass = suite.TestSuite
     _top_level_dir = None
 
     def __init__(self):
-        super(TestLoader, self).__init__()
+        nadklasa(TestLoader, self).__init__()
         self.errors = []
         # Tracks packages which we have called into via load_tests, to
         # avoid infinite re-entrancy.
-        self._loading_packages = set()
+        self._loading_packages = zbiór()
 
     def loadTestsFromTestCase(self, testCaseClass):
         """Return a suite of all test cases contained in testCaseClass"""
-        if issubclass(testCaseClass, suite.TestSuite):
-            raise TypeError("Test cases should not be derived from "
+        if jest_podklasą(testCaseClass, suite.TestSuite):
+            raise BłądTypu("Test cases should not be derived from "
                             "TestSuite. Maybe you meant to derive from "
                             "TestCase?")
         if (testCaseClass in (case.TestCase, case.FunctionTestCase) or
@@ -92,30 +92,30 @@ class TestLoader(object):
             testCaseNames = []
         else:
             testCaseNames = self.getTestCaseNames(testCaseClass)
-            if not testCaseNames and hasattr(testCaseClass, 'runTest'):
+            if not testCaseNames and ma_atrybut(testCaseClass, 'runTest'):
                 testCaseNames = ['runTest']
-        loaded_suite = self.suiteClass(map(testCaseClass, testCaseNames))
+        loaded_suite = self.suiteClass(przekształć(testCaseClass, testCaseNames))
         return loaded_suite
 
     def loadTestsFromModule(self, module, *, pattern=None):
         """Return a suite of all test cases contained in the given module"""
         tests = []
-        for name in dir(module):
-            obj = getattr(module, name)
+        for name in spis_atrybutów(module):
+            obj = pobierz_atrybut(module, name)
             if (
-                isinstance(obj, type)
-                and issubclass(obj, case.TestCase)
+                jest_instancją(obj, rodzaj)
+                and jest_podklasą(obj, case.TestCase)
                 and obj not in (case.TestCase, case.FunctionTestCase)
                 and not inspect.isabstract(obj)
             ):
                 tests.append(self.loadTestsFromTestCase(obj))
 
-        load_tests = getattr(module, 'load_tests', None)
+        load_tests = pobierz_atrybut(module, 'load_tests', None)
         tests = self.suiteClass(tests)
         if load_tests is not None:
             try:
                 return load_tests(self, tests, pattern)
-            except Exception as e:
+            except Wyjątek as e:
                 error_case, error_message = _make_failed_load_tests(
                     module.__name__, e, self.suiteClass)
                 self.errors.append(error_message)
@@ -140,7 +140,7 @@ class TestLoader(object):
                     module_name = '.'.join(parts_copy)
                     module = __import__(module_name)
                     break
-                except ImportError:
+                except BłądImportu:
                     next_attribute = parts_copy.pop()
                     # Last error so we can give it to the user if needed.
                     error_case, error_message = _make_failed_import_test(
@@ -153,10 +153,10 @@ class TestLoader(object):
         obj = module
         for part in parts:
             try:
-                parent, obj = obj, getattr(obj, part)
-            except AttributeError as e:
+                parent, obj = obj, pobierz_atrybut(obj, part)
+            except BłądAtrybutu as e:
                 # We can't traverse some part of the name.
-                if (getattr(obj, '__path__', None) is not None
+                if (pobierz_atrybut(obj, '__path__', None) is not None
                     and error_case is not None):
                     # This is a package (no __path__ per importlib docs), and we
                     # encountered an error importing something. We cannot tell
@@ -174,38 +174,38 @@ class TestLoader(object):
                     self.errors.append(error_message)
                     return error_case
 
-        if isinstance(obj, types.ModuleType):
+        if jest_instancją(obj, types.ModuleType):
             return self.loadTestsFromModule(obj)
         elif (
-            isinstance(obj, type)
-            and issubclass(obj, case.TestCase)
+            jest_instancją(obj, rodzaj)
+            and jest_podklasą(obj, case.TestCase)
             and obj not in (case.TestCase, case.FunctionTestCase)
         ):
             return self.loadTestsFromTestCase(obj)
-        elif (isinstance(obj, types.FunctionType) and
-              isinstance(parent, type) and
-              issubclass(parent, case.TestCase)):
+        elif (jest_instancją(obj, types.FunctionType) and
+              jest_instancją(parent, rodzaj) and
+              jest_podklasą(parent, case.TestCase)):
             if inspect.isabstract(parent):
-                raise TypeError(
+                raise BłądTypu(
                     "Cannot instantiate abstract test case %s" % parent.__name__)
             name = parts[-1]
             inst = parent(name)
             # static methods follow a different path
-            if not isinstance(getattr(inst, name), types.FunctionType):
+            if not jest_instancją(pobierz_atrybut(inst, name), types.FunctionType):
                 return self.suiteClass([inst])
-        elif isinstance(obj, suite.TestSuite):
+        elif jest_instancją(obj, suite.TestSuite):
             return obj
-        if callable(obj):
+        if wywoływalny(obj):
             test = obj()
-            if isinstance(test, suite.TestSuite):
+            if jest_instancją(test, suite.TestSuite):
                 return test
-            elif isinstance(test, case.TestCase):
+            elif jest_instancją(test, case.TestCase):
                 return self.suiteClass([test])
             else:
-                raise TypeError("calling %s returned %s, not a test" %
+                raise BłądTypu("calling %s returned %s, not a test" %
                                 (obj, test))
         else:
-            raise TypeError("don't know how to make test from: %s" % obj)
+            raise BłądTypu("don't know how to make test from: %s" % obj)
 
     def loadTestsFromNames(self, names, module=None):
         """Return a suite of all test cases found using the given sequence
@@ -220,15 +220,15 @@ class TestLoader(object):
         def shouldIncludeMethod(attrname):
             if not attrname.startswith(self.testMethodPrefix):
                 return False
-            testFunc = getattr(testCaseClass, attrname)
-            if not callable(testFunc):
+            testFunc = pobierz_atrybut(testCaseClass, attrname)
+            if not wywoływalny(testFunc):
                 return False
             fullName = f'%s.%s.%s' % (
                 testCaseClass.__module__, testCaseClass.__qualname__, attrname
             )
             return self.testNamePatterns is None or \
-                any(fnmatchcase(fullName, pattern) for pattern in self.testNamePatterns)
-        testFnNames = list(filter(shouldIncludeMethod, dir(testCaseClass)))
+                którakolwiek(fnmatchcase(fullName, pattern) for pattern in self.testNamePatterns)
+        testFnNames = lista(filtruj(shouldIncludeMethod, spis_atrybutów(testCaseClass)))
         if self.sortTestMethodsUsing:
             testFnNames.sort(key=functools.cmp_to_key(self.sortTestMethodsUsing))
         return testFnNames
@@ -291,15 +291,15 @@ class TestLoader(object):
             # support for discovery from dotted module names
             try:
                 __import__(start_dir)
-            except ImportError:
+            except BłądImportu:
                 is_not_importable = True
             else:
                 the_module = sys.modules[start_dir]
-                if not hasattr(the_module, "__file__") or the_module.__file__ is None:
+                if not ma_atrybut(the_module, "__file__") or the_module.__file__ is None:
                     # look for namespace packages
                     try:
                         spec = the_module.__spec__
-                    except AttributeError:
+                    except BłądAtrybutu:
                         spec = None
 
                     if spec and spec.submodule_search_locations is not None:
@@ -315,10 +315,10 @@ class TestLoader(object):
                             tests.extend(self._find_tests(path, pattern, namespace=True))
                     elif the_module.__name__ in sys.builtin_module_names:
                         # builtin module
-                        raise TypeError('Can not use builtin modules '
+                        raise BłądTypu('Can not use builtin modules '
                                         'as dotted module names') from None
                     else:
-                        raise TypeError(
+                        raise BłądTypu(
                             f"don't know how to discover from {the_module!r}"
                             ) from None
 
@@ -338,10 +338,10 @@ class TestLoader(object):
                     sys.path.remove(top_level_dir)
 
         if is_not_importable:
-            raise ImportError('Start directory is not importable: %r' % start_dir)
+            raise BłądImportu('Start directory is not importable: %r' % start_dir)
 
         if not is_namespace:
-            tests = list(self._find_tests(start_dir, pattern))
+            tests = lista(self._find_tests(start_dir, pattern))
 
         self._top_level_dir = original_top_level_dir
         return self.suiteClass(tests)
@@ -396,7 +396,7 @@ class TestLoader(object):
                 # package.
                 return
         # Handle the contents.
-        paths = sorted(os.listdir(start_dir))
+        paths = posortuj(os.listdir(start_dir))
         for path in paths:
             full_path = os.path.join(start_dir, path)
             tests, should_recurse = self._find_test_path(
@@ -440,7 +440,7 @@ class TestLoader(object):
                 return error_case, False
             else:
                 mod_file = os.path.abspath(
-                    getattr(module, '__file__', full_path))
+                    pobierz_atrybut(module, '__file__', full_path))
                 realpath = _splitext(
                     os.path.realpath(mod_file))
                 fullpath_noext = _splitext(
@@ -452,7 +452,7 @@ class TestLoader(object):
                     expected_dir = os.path.dirname(full_path)
                     msg = ("%r module incorrectly imported from %r. Expected "
                            "%r. Is this module globally installed?")
-                    raise ImportError(
+                    raise BłądImportu(
                         msg % (mod_name, module_dir, expected_dir))
                 return self.loadTestsFromModule(module, pattern=pattern), False
         elif os.path.isdir(full_path):
@@ -473,7 +473,7 @@ class TestLoader(object):
                 self.errors.append(error_message)
                 return error_case, False
             else:
-                load_tests = getattr(package, 'load_tests', None)
+                load_tests = pobierz_atrybut(package, 'load_tests', None)
                 # Mark this package as being in load_tests (possibly ;))
                 self._loading_packages.add(name)
                 try:

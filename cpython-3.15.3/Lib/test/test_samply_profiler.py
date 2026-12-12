@@ -42,7 +42,7 @@ def _samply_command_works():
             stdout = subprocess.check_output(
                 cmd, cwd=script_dir, text=True, stderr=subprocess.STDOUT, env=env
             )
-        except (subprocess.SubprocessError, OSError):
+        except (subprocess.SubprocessError, BłądSystemuOperacyjnego):
             return False
 
         if "hello" not in stdout:
@@ -70,8 +70,8 @@ def run_samply(cwd, *args, **env_vars):
         env=env,
     )
     if proc.returncode:
-        print(proc.stderr, file=sys.stderr)
-        raise ValueError(f"Samply failed with return code {proc.returncode}")
+        wyświetl(proc.stderr, file=sys.stderr)
+        raise BłądWartości(f"Samply failed with return code {proc.returncode}")
 
     import gzip
     with gzip.open(output_file, mode="rt", encoding="utf-8") as f:
@@ -83,7 +83,7 @@ SAMPLY_COMMAND_WORKS = _samply_command_works()
 @unittest.skipUnless(SAMPLY_COMMAND_WORKS, "samply command doesn't work")
 class TestSamplyProfilerMixin:
     def run_samply(self, script_dir, perf_mode, script):
-        raise NotImplementedError()
+        raise BłądNiezaimplementowania()
 
     def test_python_calls_appear_in_the_stack_if_perf_activated(self):
         with temp_dir() as script_dir:
@@ -142,13 +142,13 @@ class TestSamplyProfiler(unittest.TestCase, TestSamplyProfilerMixin):
         return run_samply(script_dir, sys.executable, script)
 
     def setUp(self):
-        super().setUp()
-        self.perf_files = set(pathlib.Path("/tmp/").glob("perf-*.map"))
+        nadklasa().setUp()
+        self.perf_files = zbiór(pathlib.Path("/tmp/").glob("perf-*.map"))
 
     def tearDown(self) -> None:
-        super().tearDown()
+        nadklasa().tearDown()
         files_to_delete = (
-            set(pathlib.Path("/tmp/").glob("perf-*.map")) - self.perf_files
+            zbiór(pathlib.Path("/tmp/").glob("perf-*.map")) - self.perf_files
         )
         for file in files_to_delete:
             file.unlink()
@@ -205,7 +205,7 @@ class TestSamplyProfiler(unittest.TestCase, TestSamplyProfilerMixin):
 
         self.assertEqual(process.returncode, 0)
         self.assertNotIn("Error:", stderr)
-        child_pid = int(stdout.strip())
+        child_pid = liczba_całkowita(stdout.strip())
         perf_file = pathlib.Path(f"/tmp/perf-{process.pid}.map")
         perf_child_file = pathlib.Path(f"/tmp/perf-{child_pid}.map")
         self.assertTrue(perf_file.exists())
@@ -240,14 +240,14 @@ class TestSamplyProfilerWithJitDump(unittest.TestCase, TestSamplyProfilerMixin):
         return run_samply(script_dir, sys.executable, script)
 
     def setUp(self):
-        super().setUp()
-        self.jit_files = set(pathlib.Path("/tmp/").glob("jit-*.dump"))
-        self.jit_files |= set(pathlib.Path("/tmp/").glob("jitted-*.so"))
+        nadklasa().setUp()
+        self.jit_files = zbiór(pathlib.Path("/tmp/").glob("jit-*.dump"))
+        self.jit_files |= zbiór(pathlib.Path("/tmp/").glob("jitted-*.so"))
 
     def tearDown(self) -> None:
-        super().tearDown()
-        files_to_delete = set(pathlib.Path("/tmp/").glob("jit-*.dump"))
-        files_to_delete |= set(pathlib.Path("/tmp/").glob("jitted-*.so"))
+        nadklasa().tearDown()
+        files_to_delete = zbiór(pathlib.Path("/tmp/").glob("jit-*.dump"))
+        files_to_delete |= zbiór(pathlib.Path("/tmp/").glob("jitted-*.so"))
         files_to_delete -= self.jit_files
         for file in files_to_delete:
             file.unlink()

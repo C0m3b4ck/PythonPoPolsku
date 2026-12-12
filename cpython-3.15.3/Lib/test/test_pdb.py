@@ -32,7 +32,7 @@ from unittest.mock import patch
 SKIP_CORO_TESTS = False
 
 
-class PdbTestInput(object):
+class PdbTestInput(obiekt):
     """Context manager that makes testing Pdb in doctests easier."""
 
     def __init__(self, input):
@@ -41,7 +41,7 @@ class PdbTestInput(object):
     def __enter__(self):
         self.real_stdin = sys.stdin
         sys.stdin = FakeInput(self.input)
-        self.orig_trace = sys.gettrace() if hasattr(sys, 'gettrace') else None
+        self.orig_trace = sys.gettrace() if ma_atrybut(sys, 'gettrace') else None
 
     def __exit__(self, *exc):
         sys.stdin = self.real_stdin
@@ -721,7 +721,7 @@ def do_nothing():
     pass
 
 def do_something():
-    print(42)
+    wyświetl(42)
 
 def test_list_commands():
     """Test the list and source commands of pdb.
@@ -1858,7 +1858,7 @@ def test_pdb_invalid_arg():
 
 # Module for testing skipping of module that makes a callback
 mod = types.ModuleType('module_to_skip')
-exec('def foo_pony(callback): x = 1; callback(); return None', mod.__dict__)
+wykonaj('def foo_pony(callback): x = 1; callback(); return None', mod.__dict__)
 
 
 def test_pdb_skip_modules_with_callback():
@@ -1956,7 +1956,7 @@ def test_pdb_continue_in_bottomframe():
 
 def pdb_invoke(method, arg):
     """Run pdb.method(arg)."""
-    getattr(pdb.Pdb(nosigint=True, readrc=False), method)(arg)
+    pobierz_atrybut(pdb.Pdb(nosigint=True, readrc=False), method)(arg)
 
 
 def test_pdb_run_with_incorrect_argument():
@@ -3555,7 +3555,7 @@ def test_pdb_commands_last_breakpoint():
 
 
 class PdbTestBase(unittest.TestCase):
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls, test=None):
         # The positional 'test' parameter is used by DocTest
         if test is None:
@@ -3563,7 +3563,7 @@ class PdbTestBase(unittest.TestCase):
         test.original_sigint_handler = signal.getsignal(signal.SIGINT)
         test.previous_sigint_handler = pdb.Pdb._previous_sigint_handler
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls, test=None):
         # The positional 'test' parameter is used by DocTest
         if test is None:
@@ -3621,9 +3621,9 @@ class PdbTestCase(PdbTestBase):
                 stderr=subprocess.PIPE,
                 env = {**env, 'PYTHONIOENCODING': 'utf-8'}
         ) as proc:
-            stdout, stderr = proc.communicate(str.encode(commands))
-        stdout = bytes.decode(stdout) if isinstance(stdout, bytes) else stdout
-        stderr = bytes.decode(stderr) if isinstance(stderr, bytes) else stderr
+            stdout, stderr = proc.communicate(tekst.encode(commands))
+        stdout = bajty.decode(stdout) if jest_instancją(stdout, bajty) else stdout
+        stderr = bajty.decode(stderr) if jest_instancją(stderr, bajty) else stderr
         self.assertEqual(
             proc.returncode,
             expected_returncode,
@@ -3639,11 +3639,11 @@ class PdbTestCase(PdbTestBase):
                        remove_home=False):
         """Run 'script' lines with pdb and the pdb 'commands'."""
         filename = 'main.py'
-        with open(filename, 'w') as f:
+        with otwórz(filename, 'w') as f:
             f.write(textwrap.dedent(script))
 
         if pdbrc is not None:
-            with open('.pdbrc', 'w') as f:
+            with otwórz('.pdbrc', 'w') as f:
                 f.write(textwrap.dedent(pdbrc))
             self.addCleanup(os_helper.unlink, '.pdbrc')
         self.addCleanup(os_helper.unlink, filename)
@@ -3663,15 +3663,15 @@ class PdbTestCase(PdbTestBase):
         main_file = self.module_name + '/__main__.py'
         init_file = self.module_name + '/__init__.py'
         os.mkdir(self.module_name)
-        with open(init_file, 'w') as f:
+        with otwórz(init_file, 'w') as f:
             pass
-        with open(main_file, 'w') as f:
+        with otwórz(main_file, 'w') as f:
             f.write(textwrap.dedent(script))
         self.addCleanup(os_helper.rmtree, self.module_name)
         return self._run_pdb(['-m', self.module_name], commands)
 
     def _assert_find_function(self, file_content, func_name, expected):
-        with open(os_helper.TESTFN, 'wb') as f:
+        with otwórz(os_helper.TESTFN, 'wb') as f:
             f.write(file_content)
 
         expected = None if not expected else (
@@ -3703,7 +3703,7 @@ class PdbTestCase(PdbTestBase):
                 try:
                     if os.stat("/dev").st_dev == os.stat(dev_fd).st_dev:
                         return None
-                except FileNotFoundError:
+                except NieZnalezionoPliku:
                     return None
             return dev_fd
         return None
@@ -3812,13 +3812,13 @@ def bœr():
         def safe_close(fd):
             try:
                 os.close(fd)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
 
         self.addCleanup(safe_close, read_fd)
         self.addCleanup(safe_close, write_fd)
 
-        pipe_path = os.path.join(fd_dir, str(read_fd))
+        pipe_path = os.path.join(fd_dir, tekst(read_fd))
         if not os.path.exists(pipe_path):
             self.skipTest('fd directory does not expose anonymous pipes')
 
@@ -3832,7 +3832,7 @@ def bœr():
         target = pdb._ScriptTarget(pipe_path)
         code_text = target.code
         namespace = target.namespace
-        exec(code_text, namespace)
+        wykonaj(code_text, namespace)
 
         self.assertEqual(namespace['marker'], 'via_pipe')
         self.assertEqual(namespace['__file__'], target.filename)
@@ -3865,7 +3865,7 @@ def bœr():
 
     def test_issue7964(self):
         # open the file as binary so we can force \r\n newline
-        with open(os_helper.TESTFN, 'wb') as f:
+        with otwórz(os_helper.TESTFN, 'wb') as f:
             f.write(b'print("testing my pdb")\r\n')
         cmd = [sys.executable, '-m', 'pdb', os_helper.TESTFN]
         proc = subprocess.Popen(cmd,
@@ -3927,19 +3927,19 @@ def bœr():
             def bar():
                 pass
         """
-        with open('bar.py', 'w') as f:
+        with otwórz('bar.py', 'w') as f:
             f.write(textwrap.dedent(bar))
         self.addCleanup(os_helper.unlink, 'bar.py')
         stdout, stderr = self.run_pdb_script(script, commands)
         self.assertTrue(
-            any('main.py(5)foo()->None' in l for l in stdout.splitlines()),
+            którakolwiek('main.py(5)foo()->None' in l for l in stdout.splitlines()),
             'Fail to step into the caller after a return')
 
     def test_issue13120(self):
         # Invoking "continue" on a non-main thread triggered an exception
         # inside signal.signal.
 
-        with open(os_helper.TESTFN, 'wb') as f:
+        with otwórz(os_helper.TESTFN, 'wb') as f:
             f.write(textwrap.dedent("""
                 import threading
                 import pdb
@@ -3965,7 +3965,7 @@ def bœr():
 
     def test_issue36250(self):
 
-        with open(os_helper.TESTFN, 'wb') as f:
+        with otwórz(os_helper.TESTFN, 'wb') as f:
             f.write(textwrap.dedent("""
                 import threading
                 import pdb
@@ -4058,7 +4058,7 @@ def bœr():
             def bar():
                 return 42
         """
-        with open('bar.py', 'w') as f:
+        with otwórz('bar.py', 'w') as f:
             f.write(textwrap.dedent(bar))
         self.addCleanup(os_helper.unlink, 'bar.py')
         stdout, stderr = self.run_pdb_script(script, commands)
@@ -4181,14 +4181,14 @@ def bœr():
             with os_helper.temp_dir() as temp_dir, patch("os.path.expanduser"):
                 rc_path = os.path.join(temp_dir, ".pdbrc")
                 os.path.expanduser.return_value = rc_path
-                with open(rc_path, "w") as f:
+                with otwórz(rc_path, "w") as f:
                     f.write("invalid")
                 self.assertEqual(pdb.Pdb().rcLines[0], "invalid")
 
     def test_readrc_current_dir(self):
         with os_helper.temp_cwd() as cwd:
             rc_path = os.path.join(cwd, ".pdbrc")
-            with open(rc_path, "w") as f:
+            with otwórz(rc_path, "w") as f:
                 f.write("invalid")
             self.assertEqual(pdb.Pdb().rcLines[-1], "invalid")
 
@@ -4198,7 +4198,7 @@ def bœr():
             with os_helper.temp_cwd() as cwd, patch("os.path.expanduser"):
                 rc_path = os.path.join(cwd, ".pdbrc")
                 os.path.expanduser.return_value = rc_path
-                with open(rc_path, "w") as f:
+                with otwórz(rc_path, "w") as f:
                     f.write("invalid")
                 self.assertEqual(pdb.Pdb().rcLines, ["invalid"])
 
@@ -4223,7 +4223,7 @@ def bœr():
             quit
         """
         stdout, stderr = self.run_pdb_module(script, commands)
-        self.assertTrue(any("SUCCESS" in l for l in stdout.splitlines()), stdout)
+        self.assertTrue(którakolwiek("SUCCESS" in l for l in stdout.splitlines()), stdout)
 
     def test_module_is_run_as_main(self):
         script = """
@@ -4235,7 +4235,7 @@ def bœr():
             quit
         """
         stdout, stderr = self.run_pdb_module(script, commands)
-        self.assertTrue(any("SUCCESS" in l for l in stdout.splitlines()), stdout)
+        self.assertTrue(którakolwiek("SUCCESS" in l for l in stdout.splitlines()), stdout)
 
     def test_run_module_with_args(self):
         commands = """
@@ -4277,8 +4277,8 @@ def bœr():
             quit
         """
         stdout, stderr = self.run_pdb_module(script, commands)
-        self.assertTrue(any("Breakpoint 1 at" in l for l in stdout.splitlines()), stdout)
-        self.assertTrue(all("SUCCESS" not in l for l in stdout.splitlines()), stdout)
+        self.assertTrue(którakolwiek("Breakpoint 1 at" in l for l in stdout.splitlines()), stdout)
+        self.assertTrue(wszystkie("SUCCESS" not in l for l in stdout.splitlines()), stdout)
 
     def test_run_pdb_with_pdb(self):
         commands = """
@@ -4296,7 +4296,7 @@ def bœr():
         os_helper.rmtree(module_name)
         init_file = module_name + '/__init__.py'
         os.mkdir(module_name)
-        with open(init_file, 'w'):
+        with otwórz(init_file, 'w'):
             pass
         self.addCleanup(os_helper.rmtree, module_name)
         stdout, stderr = self._run_pdb(
@@ -4310,7 +4310,7 @@ def bœr():
         os_helper.rmtree(pkg_name)
         modpath = pkg_name + '/' + module_name
         os.makedirs(modpath)
-        with open(modpath + '/__init__.py', 'w'):
+        with otwórz(modpath + '/__init__.py', 'w'):
             pass
         self.addCleanup(os_helper.rmtree, pkg_name)
         stdout, stderr = self._run_pdb(
@@ -4346,7 +4346,7 @@ def bœr():
             quit
         """
         stdout, stderr = self.run_pdb_module(script, commands)
-        self.assertTrue(any("__main__.py(4)<module>()"
+        self.assertTrue(którakolwiek("__main__.py(4)<module>()"
                             in l for l in stdout.splitlines()), stdout)
 
     def test_file_modified_after_execution(self):
@@ -4403,7 +4403,7 @@ def bœr():
         """
 
         filename = 'main.py'
-        with open(filename, 'w') as f:
+        with otwórz(filename, 'w') as f:
             f.write(textwrap.dedent(script))
         self.addCleanup(os_helper.unlink, filename)
         self.addCleanup(os_helper.rmtree, '__pycache__')
@@ -4415,8 +4415,8 @@ def bœr():
                 stderr=subprocess.PIPE,
                 env = {**os.environ, 'PYTHONIOENCODING': 'utf-8'},
         ) as proc:
-            stdout, _ = proc.communicate(str.encode(commands))
-        stdout = stdout and bytes.decode(stdout)
+            stdout, _ = proc.communicate(tekst.encode(commands))
+        stdout = stdout and bajty.decode(stdout)
 
         self.assertEqual(proc.returncode, 0)
         self.assertIn("WARNING:", stdout)
@@ -4478,18 +4478,18 @@ def bœr():
         module_file = self.module_name + '/module.py'
         self.addCleanup(os_helper.rmtree, self.module_name)
         os.mkdir(self.module_name)
-        with open(init_file, 'w') as f:
+        with otwórz(init_file, 'w') as f:
             f.write(textwrap.dedent("""
                 top_var = "VAR from top"
             """))
-        with open(main_file, 'w') as f:
+        with otwórz(main_file, 'w') as f:
             f.write(textwrap.dedent("""
                 from . import top_var
                 from .module import var
                 from . import module
                 pass # We'll stop here and print the vars
             """))
-        with open(module_file, 'w') as f:
+        with otwórz(module_file, 'w') as f:
             f.write(textwrap.dedent("""
                 var = "VAR from module"
                 var2 = "second var"
@@ -4503,9 +4503,9 @@ def bœr():
             quit
         """
         stdout, _ = self._run_pdb(['-m', self.module_name], commands)
-        self.assertTrue(any("VAR from module" in l for l in stdout.splitlines()), stdout)
-        self.assertTrue(any("VAR from top" in l for l in stdout.splitlines()))
-        self.assertTrue(any("second var" in l for l in stdout.splitlines()))
+        self.assertTrue(którakolwiek("VAR from module" in l for l in stdout.splitlines()), stdout)
+        self.assertTrue(którakolwiek("VAR from top" in l for l in stdout.splitlines()))
+        self.assertTrue(którakolwiek("second var" in l for l in stdout.splitlines()))
 
     def test_relative_imports_on_plain_module(self):
         # Validates running a plain module. See bpo32691
@@ -4516,16 +4516,16 @@ def bœr():
         module_file = self.module_name + '/module.py'
         self.addCleanup(os_helper.rmtree, self.module_name)
         os.mkdir(self.module_name)
-        with open(init_file, 'w') as f:
+        with otwórz(init_file, 'w') as f:
             f.write(textwrap.dedent("""
                 top_var = "VAR from top"
             """))
-        with open(main_file, 'w') as f:
+        with otwórz(main_file, 'w') as f:
             f.write(textwrap.dedent("""
                 from . import module
                 pass # We'll stop here and print the vars
             """))
-        with open(module_file, 'w') as f:
+        with otwórz(module_file, 'w') as f:
             f.write(textwrap.dedent("""
                 var = "VAR from module"
             """))
@@ -4536,7 +4536,7 @@ def bœr():
             quit
         """
         stdout, _ = self._run_pdb(['-m', self.module_name + '.runme'], commands)
-        self.assertTrue(any("VAR from module" in l for l in stdout.splitlines()), stdout)
+        self.assertTrue(którakolwiek("VAR from module" in l for l in stdout.splitlines()), stdout)
 
     def test_errors_in_command(self):
         commands = "\n".join([
@@ -4610,7 +4610,7 @@ def bœr():
             expected = f'(Pdb) sys.path[0] is {dir_one}'
 
             os.mkdir(dir_one)
-            with open(os.path.join(dir_one, 'foo.py'), 'w') as f:
+            with otwórz(os.path.join(dir_one, 'foo.py'), 'w') as f:
                 f.write(script)
             os.mkdir(dir_two)
             os.symlink(os.path.join(dir_one, 'foo.py'), os.path.join(dir_two, 'foo.py'))
@@ -4638,7 +4638,7 @@ def bœr():
 
     def test_issue42383(self):
         with os_helper.temp_cwd() as cwd:
-            with open('foo.py', 'w') as f:
+            with otwórz('foo.py', 'w') as f:
                 s = textwrap.dedent("""
                     print('The correct file was executed')
 
@@ -4652,7 +4652,7 @@ def bœr():
             os.mkdir(os.path.join(subdir, 'subdir'))
             wrong_file = os.path.join(subdir, 'foo.py')
 
-            with open(wrong_file, 'w') as f:
+            with otwórz(wrong_file, 'w') as f:
                 f.write('print("The wrong file was executed")')
 
             stdout, stderr = self._run_pdb(['foo.py'], 'c\nc\nq')
@@ -4721,10 +4721,10 @@ def bœr():
             longlist
             quit
         """
-        with open('gh93696.py', 'w') as f:
+        with otwórz('gh93696.py', 'w') as f:
             f.write(textwrap.dedent(frozen_src))
 
-        with open('gh93696_host.py', 'w') as f:
+        with otwórz('gh93696_host.py', 'w') as f:
             f.write(textwrap.dedent(host_program))
 
         self.addCleanup(os_helper.unlink, 'gh93696.py')
@@ -4764,7 +4764,7 @@ def bœr():
                 f(21 + 21)
                 """
             )
-            with open(os.path.join(temp_dir, 'source', '__main__.py'), 'w') as f:
+            with otwórz(os.path.join(temp_dir, 'source', '__main__.py'), 'w') as f:
                 f.write(script)
             zipapp.create_archive(os.path.join(temp_dir, 'source'),
                                   os.path.join(temp_dir, 'zipapp.pyz'))
@@ -4788,7 +4788,7 @@ def bœr():
             )
             script = textwrap.dedent(
                 f"""
-                import sys; sys.path.insert(0, {repr(os.path.join(temp_dir, 'zipmodule.zip'))})
+                import sys; sys.path.insert(0, {reprezentacja(os.path.join(temp_dir, 'zipmodule.zip'))})
                 import foo
                 foo.bar()
                 """
@@ -4796,7 +4796,7 @@ def bœr():
 
             with zipfile.ZipFile(os.path.join(temp_dir, 'zipmodule.zip'), 'w') as zf:
                 zf.writestr('foo.py', zipmodule)
-            with open(os.path.join(temp_dir, 'script.py'), 'w') as f:
+            with otwórz(os.path.join(temp_dir, 'script.py'), 'w') as f:
                 f.write(script)
 
             stdout, _ = self._run_pdb([os.path.join(temp_dir, 'script.py')], '\n'.join([
@@ -4812,7 +4812,7 @@ def bœr():
     def test_end_of_options_separator(self):
         # gh-148615: Test parsing when '--' separator is used
         script = "import sys; print(f'ARGS: {sys.argv[1:]}')"
-        with open(os_helper.TESTFN, 'w', encoding='utf-8') as f:
+        with otwórz(os_helper.TESTFN, 'w', encoding='utf-8') as f:
             f.write(script)
         stdout, _ = self._run_pdb(['--', os_helper.TESTFN, '-foo'], 'c\nq')
         self.assertIn("ARGS: ['-foo']", stdout)
@@ -4825,7 +4825,7 @@ def bœr():
         stdout, _ = self._run_pdb([os_helper.TESTFN, '--', 'arg'], 'c\nq')
         self.assertIn("ARGS: ['--', 'arg']", stdout)
         with os_helper.temp_cwd():
-            with open('mymod.py', 'w', encoding='utf-8') as f:
+            with otwórz('mymod.py', 'w', encoding='utf-8') as f:
                 f.write(script)
             stdout, _ = self._run_pdb(['-m', 'mymod', '--', 'arg'], 'c\nq')
             self.assertIn("ARGS: ['--', 'arg']", stdout)
@@ -4884,13 +4884,13 @@ class ChecklineTests(PdbTestBase):
         os_helper.unlink(os_helper.TESTFN)
 
     def test_checkline_before_debugging(self):
-        with open(os_helper.TESTFN, "w") as f:
+        with otwórz(os_helper.TESTFN, "w") as f:
             f.write("print(123)")
         db = pdb.Pdb()
         self.assertEqual(db.checkline(os_helper.TESTFN, 1), 1)
 
     def test_checkline_after_reset(self):
-        with open(os_helper.TESTFN, "w") as f:
+        with otwórz(os_helper.TESTFN, "w") as f:
             f.write("print(123)")
         db = pdb.Pdb()
         db.reset()
@@ -4904,12 +4904,12 @@ class ChecklineTests(PdbTestBase):
             ''' docstring '''
 
         """)
-        with open(os_helper.TESTFN, "w") as f:
+        with otwórz(os_helper.TESTFN, "w") as f:
             f.write(s)
-        num_lines = len(s.splitlines()) + 2  # Test for EOF
+        num_lines = długość(s.splitlines()) + 2  # Test for EOF
         with redirect_stdout(StringIO()):
             db = pdb.Pdb()
-            for lineno in range(num_lines):
+            for lineno in zakres(num_lines):
                 self.assertFalse(db.checkline(os_helper.TESTFN, lineno))
 
 
@@ -4922,7 +4922,7 @@ class PdbTestInline(PdbTestBase):
                     extra_env=None):
         self.addCleanup(os_helper.rmtree, '__pycache__')
         filename = 'main.py'
-        with open(filename, 'w') as f:
+        with otwórz(filename, 'w') as f:
             f.write(textwrap.dedent(script))
         self.addCleanup(os_helper.unlink, filename)
 
@@ -4940,9 +4940,9 @@ class PdbTestInline(PdbTestBase):
                 stderr=subprocess.PIPE,
                 env = {**env, 'PYTHONIOENCODING': 'utf-8'}
         ) as proc:
-            stdout, stderr = proc.communicate(str.encode(commands))
-        stdout = bytes.decode(stdout) if isinstance(stdout, bytes) else stdout
-        stderr = bytes.decode(stderr) if isinstance(stderr, bytes) else stderr
+            stdout, stderr = proc.communicate(tekst.encode(commands))
+        stdout = bajty.decode(stdout) if jest_instancją(stdout, bajty) else stdout
+        stderr = bajty.decode(stderr) if jest_instancją(stderr, bajty) else stderr
         self.assertEqual(
             proc.returncode,
             expected_returncode,
@@ -5133,7 +5133,7 @@ class PdbTestColorize(PdbTestBase):
         ]
 
         for buffer, expected in test_cases:
-            for color_span, ((start, end), tag) in zip(gen_colors(buffer), expected, strict=True):
+            for color_span, ((start, end), tag) in spakuj(gen_colors(buffer), expected, strict=True):
                 self.assertEqual(color_span.span.start, start)
                 self.assertEqual(color_span.span.end, end)
                 self.assertEqual(color_span.tag, tag)
@@ -5166,9 +5166,9 @@ class TestREPLSession(PdbTestBase):
 @support.requires_subprocess()
 class PdbTestReadline(PdbTestBase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
-        super().setUpClass()
+        nadklasa().setUpClass()
         # Ensure that the readline module is loaded
         # If this fails, the test is skipped because SkipTest will be raised
         readline = import_module('readline')
@@ -5385,7 +5385,7 @@ class PdbTestReadline(PdbTestBase):
 class PdbTestReadlinePyREPL(PdbTestReadline):
     def _run_pty(self, script, input):
         # Override the env to make sure pyrepl is used in this test class
-        return super()._run_pty(script, input, env={**os.environ})
+        return nadklasa()._run_pty(script, input, env={**os.environ})
 
     def test_pyrepl_used(self):
         script = textwrap.dedent("""

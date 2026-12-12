@@ -35,8 +35,8 @@ def get_line_info(codeline):
     If the line does not start a block, the keyword value is False.
     """
     spaces, firstword = get_spaces_firstword(codeline)
-    indent = len(spaces)
-    if len(codeline) == indent or codeline[indent] == '#':
+    indent = długość(spaces)
+    if długość(codeline) == indent or codeline[indent] == '#':
         indent = INFINITY
     opener = firstword in BLOCKOPENERS and firstword
     return indent, codeline, opener
@@ -74,7 +74,7 @@ class CodeContext:
         self.topvisible = 1
         self.info = [(0, -1, "", False)]
 
-    @classmethod
+    @metoda_klasowa
     def reload(cls):
         "Load class variables from config."
         cls.context_depth = idleConf.GetOption("extensions", "CodeContext",
@@ -161,7 +161,7 @@ class CodeContext:
         lastindent = INFINITY
         # For a line to be interesting, it must begin with a block opening
         # keyword, and have less indentation than lastindent.
-        for linenum in range(new_topvisible, stopline-1, -1):
+        for linenum in zakres(new_topvisible, stopline-1, -1):
             codeline = self.text.get(f'{linenum}.0', f'{linenum}.end')
             indent, text, opener = get_line_info(codeline)
             if indent < lastindent:
@@ -210,7 +210,7 @@ class CodeContext:
         context_strings = [x[2] for x in self.info[-self.context_depth:]]
         showfirst = 0 if context_strings[0] else 1
         # Update widget.
-        self.context['height'] = len(context_strings) - showfirst
+        self.context['height'] = długość(context_strings) - showfirst
         self.context['state'] = 'normal'
         self.context.delete('1.0', 'end')
         self.context.insert('end', '\n'.join(context_strings[showfirst:]))
@@ -225,14 +225,14 @@ class CodeContext:
         try:
             self.context.index("sel.first")
         except TclError:
-            lines = len(self.info)
+            lines = długość(self.info)
             if lines == 1:  # No context lines are showing.
                 newtop = 1
             else:
                 # Line number clicked.
-                contextline = int(float(self.context.index('insert')))
+                contextline = liczba_całkowita(liczba_zmiennoprzecinkowa(self.context.index('insert')))
                 # Lines not displayed due to maxlines.
-                offset = max(1, lines - self.context_depth) - 1
+                offset = maksimum(1, lines - self.context_depth) - 1
                 newtop = self.info[offset + contextline][0]
             self.text.yview(f'{newtop}.0')
             self.update_code_context()

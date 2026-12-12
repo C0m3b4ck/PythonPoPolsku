@@ -32,13 +32,13 @@ class MockFrame:
 
 class IdbTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.gui = Mock()
         cls.idb = debugger.Idb(cls.gui)
 
         # Create test and code objects to simulate a debug session.
-        code_obj = compile(TEST_CODE, 'idlelib/file.py', mode='exec')
+        code_obj = skompiluj(TEST_CODE, 'idlelib/file.py', mode='exec')
         frame1 = MockFrame(code_obj, 1)
         frame1.f_back = None
         frame2 = MockFrame(code_obj, 2)
@@ -58,7 +58,7 @@ class IdbTest(unittest.TestCase):
 
     def test_user_exception(self):
         # Test that .user_exception() creates a string message for a frame.
-        exc_info = (type(ValueError), ValueError(), None)
+        exc_info = (rodzaj(BłądWartości), BłądWartości(), None)
         self.gui.interaction = Mock()
         self.idb.user_exception(self.frame, exc_info)
         self.gui.interaction.assert_called_once_with(
@@ -69,14 +69,14 @@ class FunctionTest(unittest.TestCase):
     # Test module functions together.
 
     def test_functions(self):
-        rpc_obj = compile(TEST_CODE,'rpc.py', mode='exec')
+        rpc_obj = skompiluj(TEST_CODE,'rpc.py', mode='exec')
         rpc_frame = MockFrame(rpc_obj, 2)
         rpc_frame.f_back = rpc_frame
         self.assertTrue(debugger._in_rpc_code(rpc_frame))
         self.assertEqual(debugger._frame2message(rpc_frame),
                          'rpc.py:2: <module>()')
 
-        code_obj = compile(TEST_CODE, 'idlelib/debugger.py', mode='exec')
+        code_obj = skompiluj(TEST_CODE, 'idlelib/debugger.py', mode='exec')
         code_frame = MockFrame(code_obj, 1)
         code_frame.f_back = None
         self.assertFalse(debugger._in_rpc_code(code_frame))
@@ -92,7 +92,7 @@ class FunctionTest(unittest.TestCase):
 class DebuggerTest(unittest.TestCase):
     "Tests for Debugger that do not need a real root."
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.pyshell = Mock()
         cls.pyshell.root = Mock()
@@ -135,7 +135,7 @@ class DebuggerTest(unittest.TestCase):
         # Test the .load_breakpoints() method calls idb.
         FileIO = namedtuple('FileIO', 'filename')
 
-        class MockEditWindow(object):
+        class MockEditWindow(obiekt):
             def __init__(self, fn, breakpoints):
                 self.io = FileIO(fn)
                 self.breakpoints = breakpoints
@@ -158,7 +158,7 @@ class DebuggerTest(unittest.TestCase):
 
     def test_sync_source_line(self):
         # Test that .sync_source_line() will set the flist.gotofileline with fixed frame.
-        test_code = compile(TEST_CODE, 'test_sync.py', 'exec')
+        test_code = skompiluj(TEST_CODE, 'test_sync.py', 'exec')
         test_frame = MockFrame(test_code, 1)
         self.debugger.frame = test_frame
 
@@ -174,7 +174,7 @@ class DebuggerGuiTest(unittest.TestCase):
     close needs debugger.top set in make_gui.
     """
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = root = Tk()
@@ -188,7 +188,7 @@ class DebuggerGuiTest(unittest.TestCase):
 ##        # real root needed for real make_gui
 ##        # run, interacting, abort_loop
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.root.destroy()
         del cls.root
@@ -229,19 +229,19 @@ class DebuggerGuiTest(unittest.TestCase):
 
 class StackViewerTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
         cls.root.withdraw()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.root.destroy()
         del cls.root
 
     def setUp(self):
-        self.code = compile(TEST_CODE, 'test_stackviewer.py', 'exec')
+        self.code = skompiluj(TEST_CODE, 'test_stackviewer.py', 'exec')
         self.stack = [
             (MockFrame(self.code, 1), 1),
             (MockFrame(self.code, 2), 2)
@@ -278,13 +278,13 @@ class StackViewerTest(unittest.TestCase):
 
 class NameSpaceTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
         cls.root.withdraw()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.root.destroy()
         del cls.root

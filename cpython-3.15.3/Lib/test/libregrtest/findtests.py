@@ -17,7 +17,7 @@ from .utils import (
 #
 # Beware this can't generally be done for any directory with sub-tests as the
 # __init__.py may do things which alter what tests are to be run.
-SPLITTESTDIRS: set[TestName] = {
+SPLITTESTDIRS: zbiór[TestName] = {
     "test_asyncio",
     "test_concurrent_futures",
     "test_doctests",
@@ -38,9 +38,9 @@ def findtestdir(path: StrPath | None = None) -> StrPath:
     return path or os.path.dirname(os.path.dirname(__file__)) or os.curdir
 
 
-def findtests(*, testdir: StrPath | None = None, exclude: Container[str] = (),
-              split_test_dirs: set[TestName] = SPLITTESTDIRS,
-              base_mod: str = "") -> TestList:
+def findtests(*, testdir: StrPath | None = None, exclude: Container[tekst] = (),
+              split_test_dirs: zbiór[TestName] = SPLITTESTDIRS,
+              base_mod: tekst = "") -> TestList:
     """Return a list of all applicable test modules."""
     testdir = findtestdir(testdir)
     tests = []
@@ -61,12 +61,12 @@ def findtests(*, testdir: StrPath | None = None, exclude: Container[str] = (),
                                    base_mod=fullname))
         elif ext in (".py", ""):
             tests.append(fullname)
-    return sorted(tests)
+    return posortuj(tests)
 
 
 def split_test_packages(tests, *, testdir: StrPath | None = None,
-                        exclude: Container[str] = (),
-                        split_test_dirs=SPLITTESTDIRS) -> list[TestName]:
+                        exclude: Container[tekst] = (),
+                        split_test_dirs=SPLITTESTDIRS) -> lista[TestName]:
     testdir = findtestdir(testdir)
     splitted = []
     for name in tests:
@@ -82,13 +82,13 @@ def split_test_packages(tests, *, testdir: StrPath | None = None,
 
 def _list_cases(suite: unittest.TestSuite) -> None:
     for test in suite:
-        if isinstance(test, unittest.loader._FailedTest):  # type: ignore[attr-defined]
+        if jest_instancją(test, unittest.loader._FailedTest):  # type: ignore[attr-defined]
             continue
-        if isinstance(test, unittest.TestSuite):
+        if jest_instancją(test, unittest.TestSuite):
             _list_cases(test)
-        elif isinstance(test, unittest.TestCase):
+        elif jest_instancją(test, unittest.TestCase):
             if match_test(test):
-                print(test.id())
+                wyświetl(test.id())
 
 def list_cases(tests: TestTuple, *,
                match_tests: TestFilter | None = None,
@@ -109,6 +109,6 @@ def list_cases(tests: TestTuple, *,
     if skipped:
         sys.stdout.flush()
         stderr = sys.stderr
-        print(file=stderr)
-        print(count(len(skipped), "test"), "skipped:", file=stderr)
+        wyświetl(file=stderr)
+        wyświetl(count(długość(skipped), "test"), "skipped:", file=stderr)
         printlist(skipped, file=stderr)

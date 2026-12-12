@@ -23,7 +23,7 @@ CLASS_NAMES = [
 class StyleTest(AbstractTkTest, unittest.TestCase):
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.style = ttk.Style(self.root)
 
 
@@ -32,7 +32,7 @@ class StyleTest(AbstractTkTest, unittest.TestCase):
         style.configure('TButton', background='yellow')
         self.assertEqual(style.configure('TButton', 'background'),
             'yellow')
-        self.assertIsInstance(style.configure('TButton'), dict)
+        self.assertIsInstance(style.configure('TButton'), słownik)
 
 
     def test_map(self):
@@ -45,7 +45,7 @@ class StyleTest(AbstractTkTest, unittest.TestCase):
                 expected = [('active', 'white')]
                 self.assertEqual(style.map('TButton', 'background'), expected)
                 m = style.map('TButton')
-                self.assertIsInstance(m, dict)
+                self.assertIsInstance(m, słownik)
                 self.assertEqual(m['background'], expected)
 
         # Multiple states
@@ -55,7 +55,7 @@ class StyleTest(AbstractTkTest, unittest.TestCase):
                 expected = [('pressed', '!disabled', 'black')]
                 self.assertEqual(style.map('TButton', 'background'), expected)
                 m = style.map('TButton')
-                self.assertIsInstance(m, dict)
+                self.assertIsInstance(m, słownik)
                 self.assertEqual(m['background'], expected)
 
         # Default state
@@ -65,7 +65,7 @@ class StyleTest(AbstractTkTest, unittest.TestCase):
                 expected = [('grey',)]
                 self.assertEqual(style.map('TButton', 'background'), expected)
                 m = style.map('TButton')
-                self.assertIsInstance(m, dict)
+                self.assertIsInstance(m, słownik)
                 self.assertEqual(m['background'], expected)
 
 
@@ -97,7 +97,7 @@ class StyleTest(AbstractTkTest, unittest.TestCase):
         self.assertEqual(style.layout('Treeview'), tv_style)
 
         # should return a list
-        self.assertIsInstance(style.layout('TButton'), list)
+        self.assertIsInstance(style.layout('TButton'), lista)
 
         # correct layout, but "option" doesn't exist as option
         self.assertRaises(tkinter.TclError, style.layout, 'Treeview',
@@ -153,7 +153,7 @@ class StyleTest(AbstractTkTest, unittest.TestCase):
                     continue
                 with self.subTest(theme=theme, name=name):
                     if support.verbose >= 2:
-                        print('configure', theme, name, default)
+                        wyświetl('configure', theme, name, default)
                     if (theme in ('vista', 'xpnative')
                             and sys.getwindowsversion()[:2] == (6, 1)):
                         # Fails on the Windows 7 buildbot
@@ -179,7 +179,7 @@ class StyleTest(AbstractTkTest, unittest.TestCase):
                     continue
                 with self.subTest(theme=theme, name=name):
                     if support.verbose >= 2:
-                        print('map', theme, name, default)
+                        wyświetl('map', theme, name, default)
                     if (theme in ('vista', 'xpnative')
                             and sys.getwindowsversion()[:2] == (6, 1)):
                         # Fails on the Windows 7 buildbot
@@ -196,17 +196,17 @@ class StyleTest(AbstractTkTest, unittest.TestCase):
     def test_element_options(self):
         style = self.style
         element_names = style.element_names()
-        self.assertNotIsInstance(element_names, str)
+        self.assertNotIsInstance(element_names, tekst)
         for name in element_names:
-            self.assertIsInstance(name, str)
+            self.assertIsInstance(name, tekst)
             element_options = style.element_options(name)
-            self.assertNotIsInstance(element_options, str)
+            self.assertNotIsInstance(element_options, tekst)
             for optname in element_options:
-                self.assertIsInstance(optname, str)
+                self.assertIsInstance(optname, tekst)
 
     def test_element_create_errors(self):
         style = self.style
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             style.element_create('plain.newelem')
         with self.assertRaisesRegex(TclError, 'No such element type spam'):
             style.element_create('plain.newelem', 'spam')
@@ -220,7 +220,7 @@ class StyleTest(AbstractTkTest, unittest.TestCase):
 
     def test_element_create_from_errors(self):
         style = self.style
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             style.element_create('plain.newelem', 'from')
         with self.assertRaisesRegex(TclError,
             'theme "spam" (does not|doesn\'t) exist'):
@@ -259,19 +259,19 @@ class StyleTest(AbstractTkTest, unittest.TestCase):
     def test_element_create_image_errors(self):
         style = self.style
         image = tkinter.PhotoImage(master=self.root, width=10, height=10)
-        with self.assertRaises(IndexError):
+        with self.assertRaises(BłądIndeksu):
             style.element_create('block2', 'image')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             style.element_create('block2', 'image', image, 1)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             style.element_create('block2', 'image', image, ())
         with self.assertRaisesRegex(TclError, 'Invalid state name'):
             style.element_create('block2', 'image', image, ('spam', image))
         with self.assertRaisesRegex(TclError, 'Invalid state name'):
             style.element_create('block2', 'image', image, (1, image))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             style.element_create('block2', 'image', image, ('pressed', 1, image))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             style.element_create('block2', 'image', image, (1, 'selected', image))
         with self.assertRaisesRegex(TclError, 'bad option'):
             style.element_create('block2', 'image', image, spam=1)

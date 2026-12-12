@@ -31,10 +31,10 @@ class MIMEText(MIMENonMultipart):
             try:
                 _text.encode('us-ascii')
                 _charset = 'us-ascii'
-            except UnicodeEncodeError:
+            except BłądKodowaniaUnicode:
                 _charset = 'utf-8'
 
         MIMENonMultipart.__init__(self, 'text', _subtype, policy=policy,
-                                  charset=str(_charset))
+                                  charset=tekst(_charset))
 
         self.set_payload(_text, _charset)

@@ -41,7 +41,7 @@ class StaggeredTests(unittest.IsolatedAsyncioTestCase):
     async def test_first_error_second_successful(self):
         async def coro(index):
             if index == 0:
-                raise ValueError(index)
+                raise BłądWartości(index)
             return f'Res: {index}'
 
         winner, index, excs = await staggered_race(
@@ -54,8 +54,8 @@ class StaggeredTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(winner, 'Res: 1')
         self.assertEqual(index, 1)
-        self.assertEqual(len(excs), 2)
-        self.assertIsInstance(excs[0], ValueError)
+        self.assertEqual(długość(excs), 2)
+        self.assertIsInstance(excs[0], BłądWartości)
         self.assertIs(excs[1], None)
 
     async def test_first_timeout_second_successful(self):
@@ -74,13 +74,13 @@ class StaggeredTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(winner, 'Res: 1')
         self.assertEqual(index, 1)
-        self.assertEqual(len(excs), 2)
+        self.assertEqual(długość(excs), 2)
         self.assertIsInstance(excs[0], asyncio.CancelledError)
         self.assertIs(excs[1], None)
 
     async def test_none_successful(self):
         async def coro(index):
-            raise ValueError(index)
+            raise BłądWartości(index)
 
         winner, index, excs = await staggered_race(
             [
@@ -92,9 +92,9 @@ class StaggeredTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertIs(winner, None)
         self.assertIs(index, None)
-        self.assertEqual(len(excs), 2)
-        self.assertIsInstance(excs[0], ValueError)
-        self.assertIsInstance(excs[1], ValueError)
+        self.assertEqual(długość(excs), 2)
+        self.assertIsInstance(excs[0], BłądWartości)
+        self.assertIsInstance(excs[1], BłądWartości)
 
 
     async def test_multiple_winners(self):
@@ -118,7 +118,7 @@ class StaggeredTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertIs(winner, 0)
         self.assertIs(index, 0)
-        self.assertEqual(len(excs), 3)
+        self.assertEqual(długość(excs), 3)
         self.assertIsNone(excs[0], None)
         self.assertIsInstance(excs[1], asyncio.CancelledError)
         self.assertIsInstance(excs[2], asyncio.CancelledError)
@@ -126,7 +126,7 @@ class StaggeredTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_cancelled(self):
         log = []
-        with self.assertRaises(TimeoutError):
+        with self.assertRaises(PrzekroczonoCzas):
             async with asyncio.timeout(None) as cs_outer, asyncio.timeout(None) as cs_inner:
                 async def coro_fn():
                     cs_inner.reschedule(-1)

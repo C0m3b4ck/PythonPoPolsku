@@ -23,12 +23,12 @@ class LegacyBase64TestCase(unittest.TestCase):
 
     # Legacy API is not as permissive as the modern API
     def check_type_errors(self, f):
-        self.assertRaises(TypeError, f, "")
-        self.assertRaises(TypeError, f, [])
-        multidimensional = memoryview(b"1234").cast('B', (2, 2))
-        self.assertRaises(TypeError, f, multidimensional)
-        int_data = memoryview(b"1234").cast('I')
-        self.assertRaises(TypeError, f, int_data)
+        self.assertRaises(BłądTypu, f, "")
+        self.assertRaises(BłądTypu, f, [])
+        multidimensional = widok_pamięci(b"1234").cast('B', (2, 2))
+        self.assertRaises(BłądTypu, f, multidimensional)
+        int_data = widok_pamięci(b"1234").cast('I')
+        self.assertRaises(BłądTypu, f, int_data)
 
     def test_encodebytes(self):
         eq = self.assertEqual
@@ -46,8 +46,8 @@ class LegacyBase64TestCase(unittest.TestCase):
         eq(base64.encodebytes(b"Aladdin:open sesame"),
                               b"QWxhZGRpbjpvcGVuIHNlc2FtZQ==\n")
         # Non-bytes
-        eq(base64.encodebytes(bytearray(b'abc')), b'YWJj\n')
-        eq(base64.encodebytes(memoryview(b'abc')), b'YWJj\n')
+        eq(base64.encodebytes(tablica_bajtów(b'abc')), b'YWJj\n')
+        eq(base64.encodebytes(widok_pamięci(b'abc')), b'YWJj\n')
         eq(base64.encodebytes(array('B', b'abc')), b'YWJj\n')
         self.check_type_errors(base64.encodebytes)
 
@@ -67,8 +67,8 @@ class LegacyBase64TestCase(unittest.TestCase):
         eq(base64.decodebytes(b"QWxhZGRpbjpvcGVuIHNlc2FtZQ==\n"),
                               b"Aladdin:open sesame")
         # Non-bytes
-        eq(base64.decodebytes(bytearray(b'YWJj\n')), b'abc')
-        eq(base64.decodebytes(memoryview(b'YWJj\n')), b'abc')
+        eq(base64.decodebytes(tablica_bajtów(b'YWJj\n')), b'abc')
+        eq(base64.decodebytes(widok_pamięci(b'YWJj\n')), b'abc')
         eq(base64.decodebytes(array('B', b'YWJj\n')), b'abc')
         self.check_type_errors(base64.decodebytes)
 
@@ -93,9 +93,9 @@ class LegacyBase64TestCase(unittest.TestCase):
            b'RUZHSElKS0xNTk9QUVJTVFVWV1hZWjAxMjM0\nNT'
            b'Y3ODkhQCMwXiYqKCk7Ojw+LC4gW117fQ==\n')
         # Non-binary files
-        self.assertRaises(TypeError, base64.encode, StringIO('abc'), BytesIO())
-        self.assertRaises(TypeError, base64.encode, BytesIO(b'abc'), StringIO())
-        self.assertRaises(TypeError, base64.encode, StringIO('abc'), StringIO())
+        self.assertRaises(BłądTypu, base64.encode, StringIO('abc'), BytesIO())
+        self.assertRaises(BłądTypu, base64.encode, BytesIO(b'abc'), StringIO())
+        self.assertRaises(BłądTypu, base64.encode, StringIO('abc'), StringIO())
 
     def test_decode(self):
         from io import BytesIO, StringIO
@@ -104,9 +104,9 @@ class LegacyBase64TestCase(unittest.TestCase):
         base64.decode(infp, outfp)
         self.assertEqual(outfp.getvalue(), b'www.python.org')
         # Non-binary files
-        self.assertRaises(TypeError, base64.encode, StringIO('YWJj\n'), BytesIO())
-        self.assertRaises(TypeError, base64.encode, BytesIO(b'YWJj\n'), StringIO())
-        self.assertRaises(TypeError, base64.encode, StringIO('YWJj\n'), StringIO())
+        self.assertRaises(BłądTypu, base64.encode, StringIO('YWJj\n'), BytesIO())
+        self.assertRaises(BłądTypu, base64.encode, BytesIO(b'YWJj\n'), StringIO())
+        self.assertRaises(BłądTypu, base64.encode, StringIO('YWJj\n'), StringIO())
 
     @hypothesis.given(payload=hypothesis.strategies.binary())
     @hypothesis.example(b'abcdefghijklmnopqrstuvwxyz')
@@ -128,35 +128,35 @@ class BaseXYTestCase(unittest.TestCase):
     # Modern API completely ignores exported dimension and format data and
     # treats any buffer as a stream of bytes
     def check_encode_type_errors(self, f):
-        self.assertRaises(TypeError, f, "")
-        self.assertRaises(TypeError, f, [])
+        self.assertRaises(BłądTypu, f, "")
+        self.assertRaises(BłądTypu, f, [])
 
     def check_decode_type_errors(self, f):
-        self.assertRaises(TypeError, f, [])
+        self.assertRaises(BłądTypu, f, [])
 
     def check_other_types(self, f, bytes_data, expected):
         eq = self.assertEqual
-        b = bytearray(bytes_data)
+        b = tablica_bajtów(bytes_data)
         eq(f(b), expected)
         # The bytearray wasn't mutated
         eq(b, bytes_data)
-        eq(f(memoryview(bytes_data)), expected)
+        eq(f(widok_pamięci(bytes_data)), expected)
         eq(f(array('B', bytes_data)), expected)
         # XXX why is b64encode hardcoded here?
         self.check_nonbyte_element_format(base64.b64encode, bytes_data)
         self.check_multidimensional(base64.b64encode, bytes_data)
 
     def check_multidimensional(self, f, data):
-        padding = b"\x00" if len(data) % 2 else b""
+        padding = b"\x00" if długość(data) % 2 else b""
         bytes_data = data + padding # Make sure cast works
-        shape = (len(bytes_data) // 2, 2)
-        multidimensional = memoryview(bytes_data).cast('B', shape)
+        shape = (długość(bytes_data) // 2, 2)
+        multidimensional = widok_pamięci(bytes_data).cast('B', shape)
         self.assertEqual(f(multidimensional), f(bytes_data))
 
     def check_nonbyte_element_format(self, f, data):
-        padding = b"\x00" * ((4 - len(data)) % 4)
+        padding = b"\x00" * ((4 - długość(data)) % 4)
         bytes_data = data + padding # Make sure cast works
-        int_data = memoryview(bytes_data).cast('I')
+        int_data = widok_pamięci(bytes_data).cast('I')
         self.assertEqual(f(int_data), f(bytes_data))
 
 
@@ -178,16 +178,16 @@ class BaseXYTestCase(unittest.TestCase):
 
         # Test with arbitrary alternative characters
         eq(base64.b64encode(b'\xd3V\xbeo\xf7\x1d', altchars=b'*$'), b'01a*b$cd')
-        eq(base64.b64encode(b'\xd3V\xbeo\xf7\x1d', altchars=bytearray(b'*$')),
+        eq(base64.b64encode(b'\xd3V\xbeo\xf7\x1d', altchars=tablica_bajtów(b'*$')),
            b'01a*b$cd')
-        eq(base64.b64encode(b'\xd3V\xbeo\xf7\x1d', altchars=memoryview(b'*$')),
+        eq(base64.b64encode(b'\xd3V\xbeo\xf7\x1d', altchars=widok_pamięci(b'*$')),
            b'01a*b$cd')
         eq(base64.b64encode(b'\xd3V\xbeo\xf7\x1d', altchars=array('B', b'*$')),
            b'01a*b$cd')
         # Non-bytes
         self.check_other_types(base64.b64encode, b'abcd', b'YWJjZA==')
         self.check_encode_type_errors(base64.b64encode)
-        self.assertRaises(TypeError, base64.b64encode, b"", altchars="*$")
+        self.assertRaises(BłądTypu, base64.b64encode, b"", altchars="*$")
         # Test standard alphabet
         eq(base64.standard_b64encode(b"www.python.org"), b"d3d3LnB5dGhvbi5vcmc=")
         eq(base64.standard_b64encode(b"a"), b"YQ==")
@@ -240,16 +240,16 @@ class BaseXYTestCase(unittest.TestCase):
         eq(func(data, wrapcol=sys.maxsize), expected)
         if check_impl_detail():
             eq(func(data, wrapcol=sys.maxsize*2), expected)
-            with self.assertRaises(OverflowError):
+            with self.assertRaises(BłądPrzepełnienia):
                 func(data, wrapcol=2**1000)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             func(data, wrapcol=-80)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             func(data, wrapcol=80.0)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             func(data, wrapcol='80')
         if func is not base64.b16encode:
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 func(data, wrapcol=None)
 
     def test_b64encode_wrapcol(self):
@@ -309,7 +309,7 @@ class BaseXYTestCase(unittest.TestCase):
         eq = self.assertEqual
         res = b'\xd3V\xbeo\xf7\x1d'
         for altchars in b'*$', b'+/', b'/+', b'+_', b'-+', b'-/', b'/_':
-            data = b'01a%cb%ccd' % tuple(altchars)
+            data = b'01a%cb%ccd' % krotka(altchars)
             data_str = data.decode('ascii')
             altchars_str = altchars.decode('ascii')
 
@@ -326,10 +326,10 @@ class BaseXYTestCase(unittest.TestCase):
         eq(base64.b64decode(b'+/+/', altchars=b'/+', ignorechars=b''), b'\xff\xef\xfe')
         eq(base64.b64decode(b'/+/+', altchars=b'+/', ignorechars=b''), b'\xff\xef\xfe')
 
-        self.assertRaises(ValueError, base64.b64decode, b'', altchars=b'+')
-        self.assertRaises(ValueError, base64.b64decode, b'', altchars=b'+/-')
-        self.assertRaises(ValueError, base64.b64decode, '', altchars='+')
-        self.assertRaises(ValueError, base64.b64decode, '', altchars='+/-')
+        self.assertRaises(BłądWartości, base64.b64decode, b'', altchars=b'+')
+        self.assertRaises(BłądWartości, base64.b64decode, b'', altchars=b'+/-')
+        self.assertRaises(BłądWartości, base64.b64decode, '', altchars='+')
+        self.assertRaises(BłądWartości, base64.b64decode, '', altchars='+/-')
 
     def test_b64decode_padding_error(self):
         self.assertRaises(binascii.Error, base64.b64decode, b'abc')
@@ -376,11 +376,11 @@ class BaseXYTestCase(unittest.TestCase):
             func(b' \n', ignorechars=b' ')
         with self.assertRaises(binascii.Error):
             func(b' \n', ignorechars=b'\n')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             func(b'', ignorechars='')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             func(b'', ignorechars=[])
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             func(b'', ignorechars=None)
 
     def test_b64decode_invalid_chars(self):
@@ -402,8 +402,8 @@ class BaseXYTestCase(unittest.TestCase):
                  (b'YW=Jj', b'abc', b'='),
                  (b'YWJj=', b'abc', b'='),
                  (b'YW\nJj', b'abc', b'\n'),
-                 (b'YW\nJj', b'abc', bytearray(b'\n')),
-                 (b'YW\nJj', b'abc', memoryview(b'\n')),
+                 (b'YW\nJj', b'abc', tablica_bajtów(b'\n')),
+                 (b'YW\nJj', b'abc', widok_pamięci(b'\n')),
         )
         funcs = (
             base64.b64decode,
@@ -432,25 +432,25 @@ class BaseXYTestCase(unittest.TestCase):
                      "will be discarded in future Python versions")
         error = ("invalid character %a in Base64 data with %s "
                  "will be an error in future Python versions")
-        with self.assertWarns(FutureWarning) as cm:
+        with self.assertWarns(OstrzeżenieOPrzyszłości) as cm:
             r = base64.b64decode(b'++++', altchars=b'-_')
         self.assertEqual(r, b'\xfb\xef\xbe')
-        self.assertEqual(str(cm.warning),
+        self.assertEqual(tekst(cm.warning),
                          discarded % ('+', "altchars=b'-_' and validate=False"))
-        with self.assertWarns(FutureWarning) as cm:
+        with self.assertWarns(OstrzeżenieOPrzyszłości) as cm:
             r = base64.b64decode(b'////', altchars=b'-_')
         self.assertEqual(r, b'\xff\xff\xff')
-        self.assertEqual(str(cm.warning),
+        self.assertEqual(tekst(cm.warning),
                          discarded % ('/', "altchars=b'-_' and validate=False"))
-        with self.assertWarns(DeprecationWarning) as cm:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
             r = base64.b64decode(b'++++', altchars=b'-_', validate=True)
         self.assertEqual(r, b'\xfb\xef\xbe')
-        self.assertEqual(str(cm.warning),
+        self.assertEqual(tekst(cm.warning),
                          error % ('+', "altchars=b'-_' and validate=True"))
-        with self.assertWarns(DeprecationWarning) as cm:
+        with self.assertWarns(OstrzeżeniePrzestarzenia) as cm:
             r = base64.b64decode(b'////', altchars=b'-_', validate=True)
         self.assertEqual(r, b'\xff\xff\xff')
-        self.assertEqual(str(cm.warning),
+        self.assertEqual(tekst(cm.warning),
                          error % ('/', "altchars=b'-_' and validate=True"))
         r = base64.b64decode(b'++++', altchars=b'-_', ignorechars=b'+')
         self.assertEqual(r, b'')
@@ -475,14 +475,14 @@ class BaseXYTestCase(unittest.TestCase):
         r = base64.b64decode(b'++++YWJj----////', altchars=b'-/', ignorechars=b'+')
         self.assertEqual(r, b'abc\xfb\xef\xbe\xff\xff\xff')
 
-        with self.assertWarns(FutureWarning) as cm:
+        with self.assertWarns(OstrzeżenieOPrzyszłości) as cm:
             self.assertEqual(base64.urlsafe_b64decode(b'++++'), b'\xfb\xef\xbe')
-        self.assertEqual(str(cm.warning),
+        self.assertEqual(tekst(cm.warning),
                          "invalid character '+' in URL-safe Base64 data "
                          "will be discarded in future Python versions")
-        with self.assertWarns(FutureWarning) as cm:
+        with self.assertWarns(OstrzeżenieOPrzyszłości) as cm:
             self.assertEqual(base64.urlsafe_b64decode(b'////'), b'\xff\xff\xff')
-        self.assertEqual(str(cm.warning),
+        self.assertEqual(tekst(cm.warning),
                          "invalid character '/' in URL-safe Base64 data "
                          "will be discarded in future Python versions")
         with self.assertRaises(binascii.Error):
@@ -492,9 +492,9 @@ class BaseXYTestCase(unittest.TestCase):
         """Generate 'altchars' for base64 encoding."""
         reserved_chars = (string.digits + string.ascii_letters + "=").encode()
         allowed_chars = hypothesis.strategies.sampled_from(
-            [n for n in range(256) if n not in reserved_chars])
+            [n for n in zakres(256) if n not in reserved_chars])
         two_bytes_strategy = hypothesis.strategies.lists(
-            allowed_chars, min_size=2, max_size=2, unique=True).map(bytes)
+            allowed_chars, min_size=2, max_size=2, unique=True).map(bajty)
         return (hypothesis.strategies.none()
                 | hypothesis.strategies.just(b"_-")
                 | two_bytes_strategy)
@@ -612,9 +612,9 @@ class BaseXYTestCase(unittest.TestCase):
         self.assertRaises(binascii.Error, base64.b32decode, b'M1O23456')
         self.assertRaises(binascii.Error, base64.b32decode, b'ML023456')
         self.assertRaises(binascii.Error, base64.b32decode, b'MI023456')
-        self.assertRaises(ValueError, base64.b32decode, b'', map01=b'')
-        self.assertRaises(ValueError, base64.b32decode, b'', map01=b'LI')
-        self.assertRaises(TypeError, base64.b32decode, b'', map01=0)
+        self.assertRaises(BłądWartości, base64.b32decode, b'', map01=b'')
+        self.assertRaises(BłądWartości, base64.b32decode, b'', map01=b'LI')
+        self.assertRaises(BłądTypu, base64.b32decode, b'', map01=0)
         eq(base64.b32decode(b'MLO23456', map01=None), res_L)
         self.assertRaises(binascii.Error, base64.b32decode, b'M1023456', map01=None)
 
@@ -661,7 +661,7 @@ class BaseXYTestCase(unittest.TestCase):
         self._common_test_ignorechars(base64.b32decode)
         eq = self.assertEqual
         eq(base64.b32decode(b'MFRG\n GZDF\n', ignorechars=b' \n'), b'abcde')
-        eq(base64.b32decode(b'MFRG\n GZDF\n', ignorechars=bytearray(b' \n')), b'abcde')
+        eq(base64.b32decode(b'MFRG\n GZDF\n', ignorechars=tablica_bajtów(b' \n')), b'abcde')
         eq(base64.b32decode(b'M=======FRGGZDF', ignorechars=b'='), b'abcde')
         eq(base64.b32decode(b'MF======RGGZDF', ignorechars=b'='), b'abcde')
         eq(base64.b32decode(b'MFR=====GGZDF', ignorechars=b'='), b'abcde')
@@ -685,11 +685,11 @@ class BaseXYTestCase(unittest.TestCase):
     def test_b32decode_error(self):
         tests = [b'abc', b'ABCDEF==', b'==ABCDEF']
         prefixes = [b'M', b'ME', b'MFRA', b'MFRGG', b'MFRGGZA', b'MFRGGZDF']
-        for i in range(0, 17):
+        for i in zakres(0, 17):
             if i:
                 tests.append(b'='*i)
             for prefix in prefixes:
-                if len(prefix) + i != 8:
+                if długość(prefix) + i != 8:
                     tests.append(prefix + b'='*i)
         for data in tests:
             with self.subTest(data=data):
@@ -804,7 +804,7 @@ class BaseXYTestCase(unittest.TestCase):
         self._common_test_ignorechars(base64.b32hexdecode)
         eq = self.assertEqual
         eq(base64.b32hexdecode(b'C5H6\n 6P35\n', ignorechars=b' \n'), b'abcde')
-        eq(base64.b32hexdecode(b'C5H6\n 6P35\n', ignorechars=bytearray(b' \n')), b'abcde')
+        eq(base64.b32hexdecode(b'C5H6\n 6P35\n', ignorechars=tablica_bajtów(b' \n')), b'abcde')
         eq(base64.b32hexdecode(b'========C5H66P35', ignorechars=b'='), b'abcde')
         eq(base64.b32hexdecode(b'C=======5H66P35', ignorechars=b'='), b'abcde')
         eq(base64.b32hexdecode(b'C5======H66P35', ignorechars=b'='), b'abcde')
@@ -825,11 +825,11 @@ class BaseXYTestCase(unittest.TestCase):
     def test_b32hexdecode_error(self):
         tests = [b'abc', b'ABCDEF==', b'==ABCDEF', b'c4======']
         prefixes = [b'M', b'ME', b'MFRA', b'MFRGG', b'MFRGGZA', b'MFRGGZDF']
-        for i in range(0, 17):
+        for i in zakres(0, 17):
             if i:
                 tests.append(b'='*i)
             for prefix in prefixes:
-                if len(prefix) + i != 8:
+                if długość(prefix) + i != 8:
                     tests.append(prefix + b'='*i)
         for data in tests:
             with self.subTest(to_decode=data):
@@ -882,9 +882,9 @@ class BaseXYTestCase(unittest.TestCase):
         self.check_other_types(base64.b16decode, b"0102ABCDEF",
                                b'\x01\x02\xab\xcd\xef')
         self.check_decode_type_errors(base64.b16decode)
-        eq(base64.b16decode(bytearray(b"0102abcdef"), True),
+        eq(base64.b16decode(tablica_bajtów(b"0102abcdef"), True),
            b'\x01\x02\xab\xcd\xef')
-        eq(base64.b16decode(memoryview(b"0102abcdef"), True),
+        eq(base64.b16decode(widok_pamięci(b"0102abcdef"), True),
            b'\x01\x02\xab\xcd\xef')
         eq(base64.b16decode(array('B', b"0102abcdef"), True),
            b'\x01\x02\xab\xcd\xef')
@@ -897,7 +897,7 @@ class BaseXYTestCase(unittest.TestCase):
         self._common_test_ignorechars(base64.b16decode)
         eq = self.assertEqual
         eq(base64.b16decode(b'A B\nC D\n', ignorechars=b' \n'), b'\xab\xcd')
-        eq(base64.b16decode(b'A B\nC D\n', ignorechars=bytearray(b' \n')), b'\xab\xcd')
+        eq(base64.b16decode(b'A B\nC D\n', ignorechars=tablica_bajtów(b' \n')), b'\xab\xcd')
         eq(base64.b16decode(b'aBcD', ignorechars=b'ac'), b'\xbd')
         eq(base64.b16decode(b'aBcD', casefold=True, ignorechars=b'ac'), b'\xab\xcd')
 
@@ -918,7 +918,7 @@ class BaseXYTestCase(unittest.TestCase):
         tests = {
             b'': b'',
             b"www.python.org": b'GB\\6`E-ZP=Df.1GEb>',
-            bytes(range(255)): b"""!!*-'"9eu7#RLhG$k3[W&.oNg'GVB"(`=52*$$"""
+            bajty(zakres(255)): b"""!!*-'"9eu7#RLhG$k3[W&.oNg'GVB"(`=52*$$"""
                b"""(B+<_pR,UFcb-n-Vr/1iJ-0JP==1c70M3&s#]4?Ykm5X@_(6q'R884cE"""
                b"""H9MJ8X:f1+h<)lt#=BSg3>[:ZC?t!MSA7]@cBPD3sCi+'.E,fo>FEMbN"""
                b"""G^4U^I!pHnJ:W<)KS>/9Ll%"IN/`jYOHG]iPa.Q$R$jD4S=Q7DTV8*TU"""
@@ -948,7 +948,7 @@ class BaseXYTestCase(unittest.TestCase):
         self.check_other_types(base64.a85encode, b"www.python.org",
                                b'GB\\6`E-ZP=Df.1GEb>')
 
-        self.assertRaises(TypeError, base64.a85encode, "")
+        self.assertRaises(BłądTypu, base64.a85encode, "")
 
         eq(base64.a85encode(b' '*8, foldspaces=True, adobe=False), b'yy')
         eq(base64.a85encode(b' '*7, foldspaces=True, adobe=False), b'y+<Vd')
@@ -971,7 +971,7 @@ class BaseXYTestCase(unittest.TestCase):
            b'G\nB\n\\\n6\n`\nE\n-\nZ\nP\n=\nD\nf\n.\n1\nG\nE\nb\n>')
         eq(base64.a85encode(b, wrapcol=1, adobe=True),
            b'<~\nGB\n\\6\n`E\n-Z\nP=\nDf\n.1\nGE\nb>\n~>')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             base64.a85encode(b, wrapcol=-7, adobe=True)
         eq(base64.a85encode(b'', wrapcol=1, adobe=True), b'<~\n~>')
         eq(base64.a85encode(b'', wrapcol=3, adobe=True), b'<~\n~>')
@@ -983,7 +983,7 @@ class BaseXYTestCase(unittest.TestCase):
         tests = {
             b'': b'',
             b'www.python.org': b'cXxL#aCvlSZ*DGca%T',
-            bytes(range(255)): b"""009C61O)~M2nh-c3=Iws5D^j+6crX17#SKH9337X"""
+            bajty(zakres(255)): b"""009C61O)~M2nh-c3=Iws5D^j+6crX17#SKH9337X"""
                 b"""AR!_nBqb&%C@Cr{EG;fCFflSSG&MFiI5|2yJUu=?KtV!7L`6nNNJ&ad"""
                 b"""OifNtP*GA-R8>}2SXo+ITwPvYU}0ioWMyV&XlZI|Y;A6DaB*^Tbai%j"""
                 b"""czJqze0_d@fPsR8goTEOh>41ejE#<ukdcy;l$Dm3n3<ZJoSmMZprN9p"""
@@ -1026,7 +1026,7 @@ class BaseXYTestCase(unittest.TestCase):
             b'': b'',
             b'\x86\x4F\xD2\x6F\xB5\x59\xF7\x5B': b'HelloWorld',
             b'www.python.org': b'CxXl-AcVLsz/dgCA+t',
-            bytes(range(255)): b"""009c61o!#m2NH?C3>iWS5d]J*6CRx17-skh9337x"""
+            bajty(zakres(255)): b"""009c61o!#m2NH?C3>iWS5d]J*6CRx17-skh9337x"""
                 b"""ar.{NbQB=+c[cR@eg&FcfFLssg=mfIi5%2YjuU>)kTv.7l}6Nnnj=AD"""
                 b"""oIFnTp/ga?r8($2sxO*itWpVyu$0IOwmYv=xLzi%y&a6dAb/]tBAI+J"""
                 b"""CZjQZE0{D[FpSr8GOteoH(41EJe-<UKDCY&L:dM3N3<zjOsMmzPRn9P"""
@@ -1074,7 +1074,7 @@ class BaseXYTestCase(unittest.TestCase):
                b"""G^4U^I!pHnJ:W<)KS>/9Ll%"IN/`jYOHG]iPa.Q$R$jD4S=Q7DTV8*TU"""
                b"""nsrdW2ZetXKAY/Yd(L?['d?O\\@K2_]Y2%o^qmn*`5Ta:aN;TJbg"GZd"""
                b"""*^:jeCE.%f\\,!5gtgiEi8N\\UjQ5OekiqBum-X60nF?)@o_%qPq"ad`"""
-               b"""r;HT""": bytes(range(255)),
+               b"""r;HT""": bajty(zakres(255)),
             b"""@:E_WAS,RgBkhF"D/O92EH6,BF`qtRH$VbC6UX@47n?3D92&&T:Jand;c"""
                 b"""Hat='/U/0JP==1c70M3&r-I,;<FN.OZ`-3]oSW/g+A(H[P""":
                 b'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ01234'
@@ -1120,7 +1120,7 @@ class BaseXYTestCase(unittest.TestCase):
                 b"""czJqze0_d@fPsR8goTEOh>41ejE#<ukdcy;l$Dm3n3<ZJoSmMZprN9p"""
                 b"""q@|{(sHv)}tgWuEu(7hUw6(UkxVgH!yuH4^z`?@9#Kp$P$jQpf%+1cv"""
                 b"""(9zP<)YaD4*xB0K+}+;a;Njxq<mKk)=;`X~?CtLF@bU8V^!4`l`1$(#"""
-                b"""{Qdp""": bytes(range(255)),
+                b"""{Qdp""": bajty(zakres(255)),
             b"""VPa!sWoBn+X=-b1ZEkOHadLBXb#`}nd3r%YLqtVJM@UIZOH55pPf$@("""
                 b"""Q&d$}S6EqEFflSSG&MFiI5{CeBQRbjDkv#CIy^osE+AW7dwl""":
                 b"""abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"""
@@ -1155,7 +1155,7 @@ class BaseXYTestCase(unittest.TestCase):
                 b"""CZjQZE0{D[FpSr8GOteoH(41EJe-<UKDCY&L:dM3N3<zjOsMmzPRn9P"""
                 b"""Q[%@^ShV!$TGwUeU^7HuW6^uKXvGh.YUh4]Z})[9-kP:p:JqPF+*1CV"""
                 b"""^9Zp<!yAd4/Xb0k*$*&A&nJXQ<MkK!>&}x#)cTlf[Bu8v].4}L}1:^-"""
-                b"""@qDP""": bytes(range(255)),
+                b"""@qDP""": bajty(zakres(255)),
             b"""vpA.SwObN*x>?B1zeKohADlbxB-}$ND3R+ylQTvjm[uizoh55PpF:[^"""
                 b"""q=D:$s6eQefFLssg=mfIi5@cEbqrBJdKV-ciY]OSe*aw7DWL""":
                 b"""abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"""
@@ -1230,40 +1230,40 @@ class BaseXYTestCase(unittest.TestCase):
         eq(base64.z85decode(b'CZaETCMmZz'), b"xxxxx\x00\x00\x00")
 
     def test_a85decode_errors(self):
-        illegal = (set(range(32)) | set(range(118, 256))) - set(b' \t\n\r\v')
+        illegal = (zbiór(zakres(32)) | zbiór(zakres(118, 256))) - zbiór(b' \t\n\r\v')
         for c in illegal:
-            with self.assertRaises(ValueError, msg=bytes([c])):
-                base64.a85decode(b'!!!!' + bytes([c]))
-            with self.assertRaises(ValueError, msg=bytes([c])):
-                base64.a85decode(b'!!!!' + bytes([c]), adobe=False)
-            with self.assertRaises(ValueError, msg=bytes([c])):
-                base64.a85decode(b'<~!!!!' + bytes([c]) + b'~>', adobe=True)
+            with self.assertRaises(BłądWartości, msg=bajty([c])):
+                base64.a85decode(b'!!!!' + bajty([c]))
+            with self.assertRaises(BłądWartości, msg=bajty([c])):
+                base64.a85decode(b'!!!!' + bajty([c]), adobe=False)
+            with self.assertRaises(BłądWartości, msg=bajty([c])):
+                base64.a85decode(b'<~!!!!' + bajty([c]) + b'~>', adobe=True)
 
-        self.assertRaises(ValueError, base64.a85decode,
+        self.assertRaises(BłądWartości, base64.a85decode,
                                       b"malformed", adobe=True)
-        self.assertRaises(ValueError, base64.a85decode,
+        self.assertRaises(BłądWartości, base64.a85decode,
                                       b"<~still malformed", adobe=True)
 
         # With adobe=False (the default), Adobe framing markers are disallowed
-        self.assertRaises(ValueError, base64.a85decode,
+        self.assertRaises(BłądWartości, base64.a85decode,
                                       b"<~~>")
-        self.assertRaises(ValueError, base64.a85decode,
+        self.assertRaises(BłądWartości, base64.a85decode,
                                       b"<~~>", adobe=False)
         base64.a85decode(b"<~~>", adobe=True)  # sanity check
 
-        self.assertRaises(ValueError, base64.a85decode,
+        self.assertRaises(BłądWartości, base64.a85decode,
                                       b"abcx", adobe=False)
-        self.assertRaises(ValueError, base64.a85decode,
+        self.assertRaises(BłądWartości, base64.a85decode,
                                       b"abcdey", adobe=False)
-        self.assertRaises(ValueError, base64.a85decode,
+        self.assertRaises(BłądWartości, base64.a85decode,
                                       b"a b\nc", adobe=False, ignorechars=b"")
 
-        self.assertRaises(ValueError, base64.a85decode, b's', adobe=False)
-        self.assertRaises(ValueError, base64.a85decode, b's8', adobe=False)
-        self.assertRaises(ValueError, base64.a85decode, b's8W', adobe=False)
-        self.assertRaises(ValueError, base64.a85decode, b's8W-', adobe=False)
-        self.assertRaises(ValueError, base64.a85decode, b's8W-"', adobe=False)
-        self.assertRaises(ValueError, base64.a85decode, b'aaaay',
+        self.assertRaises(BłądWartości, base64.a85decode, b's', adobe=False)
+        self.assertRaises(BłądWartości, base64.a85decode, b's8', adobe=False)
+        self.assertRaises(BłądWartości, base64.a85decode, b's8W', adobe=False)
+        self.assertRaises(BłądWartości, base64.a85decode, b's8W-', adobe=False)
+        self.assertRaises(BłądWartości, base64.a85decode, b's8W-"', adobe=False)
+        self.assertRaises(BłądWartości, base64.a85decode, b'aaaay',
                           foldspaces=True)
 
         self.assertEqual(base64.a85decode(b"a b\nc", ignorechars=b" \n"),
@@ -1271,31 +1271,31 @@ class BaseXYTestCase(unittest.TestCase):
         self._common_test_ignorechars(base64.a85decode)
 
     def test_b85decode_errors(self):
-        illegal = list(range(33)) + \
-                  list(b'"\',./:[\\]') + \
-                  list(range(128, 256))
+        illegal = lista(zakres(33)) + \
+                  lista(b'"\',./:[\\]') + \
+                  lista(zakres(128, 256))
         for c in illegal:
-            b = bytes([c])
-            with self.assertRaises(ValueError, msg=b):
+            b = bajty([c])
+            with self.assertRaises(BłądWartości, msg=b):
                 base64.b85decode(b'0000' + b)
             self.assertEqual(base64.b85decode(b'0000' + b, ignorechars=b),
                              b'\x00\x00\x00')
 
         self._common_test_ignorechars(base64.b85decode)
 
-        self.assertRaises(ValueError, base64.b85decode, b'|')
-        self.assertRaises(ValueError, base64.b85decode, b'|N')
-        self.assertRaises(ValueError, base64.b85decode, b'|Ns')
-        self.assertRaises(ValueError, base64.b85decode, b'|NsC')
-        self.assertRaises(ValueError, base64.b85decode, b'|NsC1')
+        self.assertRaises(BłądWartości, base64.b85decode, b'|')
+        self.assertRaises(BłądWartości, base64.b85decode, b'|N')
+        self.assertRaises(BłądWartości, base64.b85decode, b'|Ns')
+        self.assertRaises(BłądWartości, base64.b85decode, b'|NsC')
+        self.assertRaises(BłądWartości, base64.b85decode, b'|NsC1')
 
     def test_z85decode_errors(self):
-        illegal = list(range(33)) + \
-                  list(b'"\',;_`|\\~') + \
-                  list(range(128, 256))
+        illegal = lista(zakres(33)) + \
+                  lista(b'"\',;_`|\\~') + \
+                  lista(zakres(128, 256))
         for c in illegal:
-            b = bytes([c])
-            with self.assertRaises(ValueError, msg=b):
+            b = bajty([c])
+            with self.assertRaises(BłądWartości, msg=b):
                 base64.z85decode(b'0000' + b)
             self.assertEqual(base64.z85decode(b'0000' + b, ignorechars=b),
                              b'\x00\x00\x00')
@@ -1303,16 +1303,16 @@ class BaseXYTestCase(unittest.TestCase):
         self._common_test_ignorechars(base64.z85decode)
 
         # b'\xff\xff\xff\xff' encodes to b'%nSc0', the following will overflow:
-        self.assertRaises(ValueError, base64.z85decode, b'%')
-        self.assertRaises(ValueError, base64.z85decode, b'%n')
-        self.assertRaises(ValueError, base64.z85decode, b'%nS')
-        self.assertRaises(ValueError, base64.z85decode, b'%nSc')
-        self.assertRaises(ValueError, base64.z85decode, b'%nSc1')
+        self.assertRaises(BłądWartości, base64.z85decode, b'%')
+        self.assertRaises(BłądWartości, base64.z85decode, b'%n')
+        self.assertRaises(BłądWartości, base64.z85decode, b'%nS')
+        self.assertRaises(BłądWartości, base64.z85decode, b'%nSc')
+        self.assertRaises(BłądWartości, base64.z85decode, b'%nSc1')
 
     def add_padding(self, payload):
         """Add the expected padding for test_?85_encode_decode_round_trip."""
-        if len(payload) % 4 != 0:
-            padding = b"\0" * ((-len(payload)) % 4)
+        if długość(payload) % 4 != 0:
+            padding = b"\0" * ((-długość(payload)) % 4)
             payload = payload + padding
         return payload
 
@@ -1344,7 +1344,7 @@ class BaseXYTestCase(unittest.TestCase):
                 # loudly deprecating this behavior.
                 wrapcol = 2
             for line in encoded.splitlines(keepends=False):
-                self.assertLessEqual(len(line), wrapcol)
+                self.assertLessEqual(długość(line), wrapcol)
         if adobe:
             self.assertTrue(encoded.startswith(b'<~'))
             self.assertTrue(encoded.endswith(b'~>'))
@@ -1376,10 +1376,10 @@ class BaseXYTestCase(unittest.TestCase):
                         base64.a85decode,
                         base64.z85decode)
         for f in decode_funcs:
-            self.assertRaises(ValueError, f, 'with non-ascii \xcb')
+            self.assertRaises(BłądWartości, f, 'with non-ascii \xcb')
 
     def test_ErrorHeritage(self):
-        self.assertIsSubclass(binascii.Error, ValueError)
+        self.assertIsSubclass(binascii.Error, BłądWartości)
 
     def test_RFC4648_test_cases(self):
         # test cases from RFC 4648 section 10
@@ -1430,7 +1430,7 @@ class TestMain(unittest.TestCase):
         return script_helper.assert_python_ok('-m', 'base64', *args).out
 
     def test_encode_file(self):
-        with open(os_helper.TESTFN, 'wb') as fp:
+        with otwórz(os_helper.TESTFN, 'wb') as fp:
             fp.write(b'a\xffb\n')
         output = self.get_output('-e', os_helper.TESTFN)
         self.assertEqual(output.rstrip(), b'Yf9iCg==')
@@ -1442,7 +1442,7 @@ class TestMain(unittest.TestCase):
         self.assertIsNone(err)
 
     def test_decode(self):
-        with open(os_helper.TESTFN, 'wb') as fp:
+        with otwórz(os_helper.TESTFN, 'wb') as fp:
             fp.write(b'Yf9iCg==')
         output = self.get_output('-d', os_helper.TESTFN)
         self.assertEqual(output.rstrip(), b'a\xffb')

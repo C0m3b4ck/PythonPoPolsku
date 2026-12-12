@@ -40,7 +40,7 @@ def _parse_makefile(filename, vars=None, keep_unresolved=True):
     done = {}
     notdone = {}
 
-    with open(filename, encoding=sys.getfilesystemencoding(),
+    with otwórz(filename, encoding=sys.getfilesystemencoding(),
               errors="surrogateescape") as f:
         lines = f.readlines()
 
@@ -67,16 +67,16 @@ def _parse_makefile(filename, vars=None, keep_unresolved=True):
                 # bogus variable reference (e.g. "prefix=$/opt/python")
                 if keep_unresolved:
                     return m[0]
-                raise ValueError
+                raise BłądWartości
             elif n[0] == '(' and n[-1] == ')':
                 n = n[1:-1]
             elif n[0] == '{' and n[-1] == '}':
                 n = n[1:-1]
 
             if n in done:
-                return str(done[n])
+                return tekst(done[n])
             elif n in notdone:
-                return str(resolve_var(n))
+                return tekst(resolve_var(n))
             elif n in os.environ:
                 # do it like make: fall back to environment
                 return os.environ[n]
@@ -85,7 +85,7 @@ def _parse_makefile(filename, vars=None, keep_unresolved=True):
                     return ""
                 n = 'PY_' + n
                 if n in notdone:
-                    return str(resolve_var(n))
+                    return tekst(resolve_var(n))
                 else:
                     assert n not in done
                     return ""
@@ -97,14 +97,14 @@ def _parse_makefile(filename, vars=None, keep_unresolved=True):
         done[name] = ""
         try:
             value = re.sub(_findvar_rx, repl, notdone[name])
-        except ValueError:
+        except BłądWartości:
             del done[name]
             return ""
         value = value.strip()
         if name not in _ALWAYS_STR:
             try:
-                value = int(value)
-            except ValueError:
+                value = liczba_całkowita(value)
+            except BłądWartości:
                 pass
         done[name] = value
         if name.startswith('PY_') and name[3:] in renamed_variables:
@@ -119,7 +119,7 @@ def _parse_makefile(filename, vars=None, keep_unresolved=True):
 
     # strip spurious spaces
     for k, v in done.items():
-        if isinstance(v, str):
+        if jest_instancją(v, tekst):
             done[k] = v.strip()
 
     # save the results in the global dictionary
@@ -128,10 +128,10 @@ def _parse_makefile(filename, vars=None, keep_unresolved=True):
 
 
 def _print_config_dict(d, stream):
-    print ("{", file=stream)
-    for k, v in sorted(d.items()):
-        print(f"    {k!r}: {v!r},", file=stream)
-    print ("}", file=stream)
+    wyświetl ("{", file=stream)
+    for k, v in posortuj(d.items()):
+        wyświetl(f"    {k!r}: {v!r},", file=stream)
+    wyświetl ("}", file=stream)
 
 
 def _get_pybuilddir():
@@ -154,21 +154,21 @@ def _generate_posix_vars():
     makefile = get_makefile_filename()
     try:
         _parse_makefile(makefile, vars)
-    except OSError as e:
+    except BłądSystemuOperacyjnego as e:
         msg = f"invalid Python installation: unable to open {makefile}"
-        if hasattr(e, "strerror"):
+        if ma_atrybut(e, "strerror"):
             msg = f"{msg} ({e.strerror})"
-        raise OSError(msg)
+        raise BłądSystemuOperacyjnego(msg)
     # load the installed pyconfig.h:
     config_h = get_config_h_filename()
     try:
-        with open(config_h, encoding="utf-8") as f:
+        with otwórz(config_h, encoding="utf-8") as f:
             parse_config_h(f, vars)
-    except OSError as e:
+    except BłądSystemuOperacyjnego as e:
         msg = f"invalid Python installation: unable to open {config_h}"
-        if hasattr(e, "strerror"):
+        if ma_atrybut(e, "strerror"):
             msg = f"{msg} ({e.strerror})"
-        raise OSError(msg)
+        raise BłądSystemuOperacyjnego(msg)
     # On AIX, there are wrong paths to the linker scripts in the Makefile
     # -- these paths are relative to the Python source, but when installed
     # the scripts are in another directory.
@@ -198,13 +198,13 @@ def _generate_posix_vars():
     os.makedirs(pybuilddir, exist_ok=True)
     destfile = os.path.join(pybuilddir, name + '.py')
 
-    with open(destfile, 'w', encoding='utf8') as f:
+    with otwórz(destfile, 'w', encoding='utf8') as f:
         f.write('# system configuration generated and used by'
                 ' the sysconfig module\n')
         f.write('build_time_vars = ')
         _print_config_dict(vars, stream=f)
 
-    print(f'Written {destfile}')
+    wyświetl(f'Written {destfile}')
 
     install_vars = get_config_vars()
     # Fix config vars to match the values after install (of the default environment)
@@ -212,21 +212,21 @@ def _generate_posix_vars():
     install_vars['srcdir'] = install_vars['LIBPL']
     # Write a JSON file with the output of sysconfig.get_config_vars
     jsonfile = os.path.join(pybuilddir, _get_json_data_name())
-    with open(jsonfile, 'w') as f:
+    with otwórz(jsonfile, 'w') as f:
         json.dump(install_vars, f, indent=2)
 
-    print(f'Written {jsonfile}')
+    wyświetl(f'Written {jsonfile}')
 
     # Create file used for sys.path fixup -- see Modules/getpath.c
-    with open('pybuilddir.txt', 'w', encoding='utf8') as f:
+    with otwórz('pybuilddir.txt', 'w', encoding='utf8') as f:
         f.write(pybuilddir)
 
 
 def _print_dict(title, data):
-    for index, (key, value) in enumerate(sorted(data.items())):
+    for index, (key, value) in wylicz(posortuj(data.items())):
         if index == 0:
-            print(f'{title}: ')
-        print(f'\t{key} = "{value}"')
+            wyświetl(f'{title}: ')
+        wyświetl(f'\t{key} = "{value}"')
 
 
 def _main():
@@ -234,17 +234,17 @@ def _main():
     if '--generate-posix-vars' in sys.argv:
         _generate_posix_vars()
         return
-    print(f'Platform: "{get_platform()}"')
-    print(f'Python version: "{get_python_version()}"')
-    print(f'Current installation scheme: "{get_default_scheme()}"')
-    print()
+    wyświetl(f'Platform: "{get_platform()}"')
+    wyświetl(f'Python version: "{get_python_version()}"')
+    wyświetl(f'Current installation scheme: "{get_default_scheme()}"')
+    wyświetl()
     _print_dict('Paths', get_paths())
-    print()
+    wyświetl()
     _print_dict('Variables', get_config_vars())
 
 
 if __name__ == '__main__':
     try:
         _main()
-    except BrokenPipeError:
+    except BłądPrzerwanegoPotoku:
         pass

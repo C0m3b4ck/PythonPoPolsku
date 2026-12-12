@@ -36,7 +36,7 @@ __all__ = ["run", "runctx", "Profile"]
 warnings.warn(
     "The profile module is deprecated and will be removed in Python 3.17. "
     "Use profiling.tracing (or cProfile) for tracing profilers instead.",
-    DeprecationWarning,
+    OstrzeżeniePrzestarzenia,
     stacklevel=2
 )
 
@@ -61,7 +61,7 @@ class _Utils:
         prof = self.profiler()
         try:
             prof.run(statement)
-        except SystemExit:
+        except WyjścieSystemowe:
             pass
         finally:
             self._show(prof, filename, sort)
@@ -70,7 +70,7 @@ class _Utils:
         prof = self.profiler()
         try:
             prof.runctx(statement, globals, locals)
-        except SystemExit:
+        except WyjścieSystemowe:
             pass
         finally:
             self._show(prof, filename, sort)
@@ -167,8 +167,8 @@ class Profile:
             self.timer = timer
             t = self.timer() # test out timer function
             try:
-                length = len(t)
-            except TypeError:
+                length = długość(t)
+            except BłądTypu:
                 self.get_time = timer
                 self.dispatcher = self.trace_dispatch_i
             else:
@@ -181,7 +181,7 @@ class Profile:
                 # list (for performance).  Note that we can't assume
                 # the timer() result contains two values in all
                 # cases.
-                def get_time_timer(timer=timer, sum=sum):
+                def get_time_timer(timer=timer, sum=suma):
                     return sum(timer())
                 self.get_time = get_time_timer
         self.t = self.get_time()
@@ -266,7 +266,7 @@ class Profile:
     def trace_dispatch_call(self, frame, t):
         if self.cur and frame.f_back is not self.cur[-2]:
             rpt, rit, ret, rfn, rframe, rcur = self.cur
-            if not isinstance(rframe, Profile.fake_frame):
+            if not jest_instancją(rframe, Profile.fake_frame):
                 assert rframe.f_back is frame.f_back, ("Bad call", rfn,
                                                        rframe, rframe.f_back,
                                                        frame, frame.f_back)
@@ -363,7 +363,7 @@ class Profile:
             self.co_firstlineno = 0
 
         def __repr__(self):
-            return repr((self.co_filename, self.co_line, self.co_name))
+            return reprezentacja((self.co_filename, self.co_line, self.co_name))
 
     class fake_frame:
         def __init__(self, code, prior):
@@ -395,12 +395,12 @@ class Profile:
 
     def print_stats(self, sort=-1):
         import pstats
-        if not isinstance(sort, tuple):
+        if not jest_instancją(sort, krotka):
             sort = (sort,)
         pstats.Stats(self).strip_dirs().sort_stats(*sort).print_stats()
 
     def dump_stats(self, file):
-        with open(file, 'wb') as f:
+        with otwórz(file, 'wb') as f:
             self.create_stats()
             marshal.dump(self.stats, f)
 
@@ -430,14 +430,14 @@ class Profile:
         self.set_cmd(cmd)
         sys.setprofile(self.dispatcher)
         try:
-            exec(cmd, globals, locals)
+            wykonaj(cmd, globals, locals)
         finally:
             sys.setprofile(None)
         return self
 
     # This method is more useful to profile a single function call.
     def runcall(self, func, /, *args, **kw):
-        self.set_cmd(repr(func))
+        self.set_cmd(reprezentacja(func))
         sys.setprofile(self.dispatcher)
         try:
             return func(*args, **kw)
@@ -487,7 +487,7 @@ class Profile:
 
     def calibrate(self, m, verbose=0):
         if self.__class__ is not Profile:
-            raise TypeError("Subclasses must override .calibrate().")
+            raise BłądTypu("Subclasses must override .calibrate().")
 
         saved_bias = self.bias
         self.bias = 0
@@ -506,11 +506,11 @@ class Profile:
         # one return event, per Python-level call).
 
         def f1(n):
-            for i in range(n):
+            for i in zakres(n):
                 x = 1
 
         def f(m, f1=f1):
-            for i in range(m):
+            for i in zakres(m):
                 f1(100)
 
         f(m)    # warm up the cache
@@ -521,18 +521,18 @@ class Profile:
         t1 = get_time()
         elapsed_noprofile = t1 - t0
         if verbose:
-            print("elapsed time without profiling =", elapsed_noprofile)
+            wyświetl("elapsed time without profiling =", elapsed_noprofile)
 
         # elapsed_profile <- time f(m) takes with profiling.  The difference
         # is profiling overhead, only some of which the profiler subtracts
         # out on its own.
         p = Profile()
         t0 = get_time()
-        p.runctx('f(m)', globals(), locals())
+        p.runctx('f(m)', zmienne_globalne(), zmienne_lokalne())
         t1 = get_time()
         elapsed_profile = t1 - t0
         if verbose:
-            print("elapsed time with profiling =", elapsed_profile)
+            wyświetl("elapsed time with profiling =", elapsed_profile)
 
         # reported_time <- "CPU seconds" the profiler charged to f and f1.
         total_calls = 0.0
@@ -544,10 +544,10 @@ class Profile:
                 reported_time += tt
 
         if verbose:
-            print("'CPU seconds' profiler reported =", reported_time)
-            print("total # calls =", total_calls)
+            wyświetl("'CPU seconds' profiler reported =", reported_time)
+            wyświetl("total # calls =", total_calls)
         if total_calls != m + 1:
-            raise ValueError("internal error: total calls = %d" % total_calls)
+            raise BłądWartości("internal error: total calls = %d" % total_calls)
 
         # reported_time - elapsed_noprofile = overhead the profiler wasn't
         # able to measure.  Divide by twice the number of calls (since there
@@ -555,7 +555,7 @@ class Profile:
         # overhead per event.
         mean = (reported_time - elapsed_noprofile) / 2.0 / total_calls
         if verbose:
-            print("mean stopwatch overhead per profile event =", mean)
+            wyświetl("mean stopwatch overhead per profile event =", mean)
         return mean
 
 #****************************************************************************
@@ -587,7 +587,7 @@ def main():
     if options.outfile is not None:
         options.outfile = os.path.abspath(options.outfile)
 
-    if len(args) > 0:
+    if długość(args) > 0:
         if options.module:
             import runpy
             code = "run_module(modname, run_name='__main__')"
@@ -599,7 +599,7 @@ def main():
             progname = args[0]
             sys.path.insert(0, os.path.dirname(progname))
             with io.open_code(progname) as fp:
-                code = compile(fp.read(), progname, 'exec')
+                code = skompiluj(fp.read(), progname, 'exec')
             spec = importlib.machinery.ModuleSpec(name='__main__', loader=None,
                                                   origin=progname)
             globs = {
@@ -610,7 +610,7 @@ def main():
             }
         try:
             runctx(code, globs, None, options.outfile, options.sort)
-        except BrokenPipeError as exc:
+        except BłądPrzerwanegoPotoku as exc:
             # Prevent "Exception ignored" during interpreter shutdown.
             sys.stdout = None
             sys.exit(exc.errno)

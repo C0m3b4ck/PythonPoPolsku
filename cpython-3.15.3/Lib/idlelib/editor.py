@@ -207,7 +207,7 @@ class EditorWindow:
 
         # Store the current value of the insertofftime now so we can restore
         # it if needed.
-        if not hasattr(idleConf, 'blink_off_time'):
+        if not ma_atrybut(idleConf, 'blink_off_time'):
             idleConf.blink_off_time = self.text['insertofftime']
         self.update_cursor_blink()
 
@@ -320,7 +320,7 @@ class EditorWindow:
 
     def set_width(self):
         text = self.text
-        inner_padding = sum(map(text.tk.getint, [text.cget('border'),
+        inner_padding = suma(przekształć(text.tk.getint, [text.cget('border'),
                                                  text.cget('padx')]))
         pixel_width = text.winfo_width() - 2 * inner_padding
 
@@ -346,18 +346,18 @@ class EditorWindow:
            self.text.compare("iomark", "<=", "insert lineend") and \
            self.text.compare("insert linestart", "<=", "iomark"):
             # In Shell on input line, go to just after prompt
-            insertpt = int(self.text.index("iomark").split(".")[1])
+            insertpt = liczba_całkowita(self.text.index("iomark").split(".")[1])
         else:
             line = self.text.get("insert linestart", "insert lineend")
-            for insertpt in range(len(line)):
+            for insertpt in zakres(długość(line)):
                 if line[insertpt] not in (' ','\t'):
                     break
             else:
-                insertpt=len(line)
-        lineat = int(self.text.index("insert").split('.')[1])
+                insertpt=długość(line)
+        lineat = liczba_całkowita(self.text.index("insert").split('.')[1])
         if insertpt == lineat:
             insertpt = 0
-        dest = "insert linestart+"+str(insertpt)+"c"
+        dest = "insert linestart+"+tekst(insertpt)+"c"
         if (event.state&1) == 0:
             # shift was not pressed
             self.text.tag_remove("sel", "1.0", "end")
@@ -452,7 +452,7 @@ class EditorWindow:
         self.menudict = menudict = {}
         for name, label in self.menu_specs:
             underline, label = prepstr(label)
-            postcommand = getattr(self, f'{name}_menu_postcommand', None)
+            postcommand = pobierz_atrybut(self, f'{name}_menu_postcommand', None)
             menudict[name] = menu = Menu(mbar, name=name, tearoff=0,
                                          postcommand=postcommand)
             mbar.add_cascade(label=label, menu=menu, underline=underline)
@@ -495,8 +495,8 @@ class EditorWindow:
     def handle_yview(self, event, *args):
         "Handle scrollbar."
         if event == 'moveto':
-            fraction = float(args[0])
-            lines = (round(self.getlineno('end') * fraction) -
+            fraction = liczba_zmiennoprzecinkowa(args[0])
+            lines = (zaokrąglij(self.getlineno('end') * fraction) -
                      self.getlineno('@0,0'))
             event = 'scroll'
             args = (lines, 'units')
@@ -527,12 +527,12 @@ class EditorWindow:
         for item in self.rmenu_specs:
             try:
                 label, eventname, verify_state = item
-            except ValueError: # see issue1207589
+            except BłądWartości: # see issue1207589
                 continue
 
             if verify_state is None:
                 continue
-            state = getattr(self, verify_state)()
+            state = pobierz_atrybut(self, verify_state)()
             rmenu.entryconfigure(label, state=state)
 
         rmenu.tk_popup(event.x_root, event.y_root)
@@ -602,9 +602,9 @@ class EditorWindow:
         if sys.platform[:3] == 'win':
             try:
                 os.startfile(self.help_url)
-            except OSError as why:
+            except BłądSystemuOperacyjnego as why:
                 messagebox.showerror(title='Document Start Failure',
-                    message=str(why), parent=self.text)
+                    message=tekst(why), parent=self.text)
         else:
             webbrowser.open(self.help_url)
         return "break"
@@ -892,7 +892,7 @@ class EditorWindow:
                 # Skip empty menus
                 continue
             end += 1
-            for index in range(0, end):
+            for index in zakres(0, end):
                 if menu.type(index) == 'command':
                     accel = menu.entrycget(index, 'accelerator')
                     if accel:
@@ -937,9 +937,9 @@ class EditorWindow:
             if sys.platform[:3] == 'win':
                 try:
                     os.startfile(helpfile)
-                except OSError as why:
+                except BłądSystemuOperacyjnego as why:
                     messagebox.showerror(title='Document Start Failure',
-                        message=str(why), parent=self.text)
+                        message=tekst(why), parent=self.text)
             else:
                 webbrowser.open(helpfile)
         return display_extra_help
@@ -950,7 +950,7 @@ class EditorWindow:
         rf_list = []
         file_path = self.recent_files_path
         if file_path and os.path.exists(file_path):
-            with open(file_path,
+            with otwórz(file_path,
                       encoding='utf_8', errors='replace') as rf_list_file:
                 rf_list = rf_list_file.readlines()
         if new_file:
@@ -965,14 +965,14 @@ class EditorWindow:
                 bad_paths.append(path)
         rf_list = [path for path in rf_list if path not in bad_paths]
         ulchars = "1234567890ABCDEFGHIJK"
-        rf_list = rf_list[0:len(ulchars)]
+        rf_list = rf_list[0:długość(ulchars)]
         if file_path:
             try:
-                with open(file_path, 'w',
+                with otwórz(file_path, 'w',
                           encoding='utf_8', errors='replace') as rf_file:
                     rf_file.writelines(rf_list)
-            except OSError as err:
-                if not getattr(self.root, "recentfiles_message", False):
+            except BłądSystemuOperacyjnego as err:
+                if not pobierz_atrybut(self.root, "recentfiles_message", False):
                     self.root.recentfiles_message = True
                     messagebox.showwarning(title='IDLE Warning',
                         message="Cannot save Recent Files list to disk.\n"
@@ -983,7 +983,7 @@ class EditorWindow:
         for instance in self.top.instance_dict:
             menu = instance.recent_files_menu
             menu.delete(0, END)  # clear, and rebuild:
-            for i, file_name in enumerate(rf_list):
+            for i, file_name in wylicz(rf_list):
                 file_name = file_name.rstrip()  # zap \n
                 callback = instance.__recent_file_callback(file_name)
                 menu.add_command(label=ulchars[i] + " " + file_name,
@@ -1053,8 +1053,8 @@ class EditorWindow:
         top, bot = self.getwindowlines()
         lineno = self.getlineno(mark)
         height = bot - top
-        newtop = max(1, lineno - height//2)
-        text.yview(float(newtop))
+        newtop = maksimum(1, lineno - height//2)
+        text.yview(liczba_zmiennoprzecinkowa(newtop))
 
     def getwindowlines(self):
         text = self.text
@@ -1062,19 +1062,19 @@ class EditorWindow:
         bot = self.getlineno("@0,65535")
         if top == bot and text.winfo_height() == 1:
             # Geometry manager hasn't run yet
-            height = int(text['height'])
+            height = liczba_całkowita(text['height'])
             bot = top + height - 1
         return top, bot
 
     def getlineno(self, mark="insert"):
         text = self.text
-        return int(float(text.index(mark)))
+        return liczba_całkowita(liczba_zmiennoprzecinkowa(text.index(mark)))
 
     def get_geometry(self):
         "Return (width, height, x, y)"
         geom = self.top.wm_geometry()
         m = re.match(r"(\d+)x(\d+)\+(-?\d+)\+(-?\d+)", geom)
-        return list(map(int, m.groups()))
+        return lista(przekształć(liczba_całkowita, m.groups()))
 
     def close_event(self, event):
         self.close()
@@ -1092,10 +1092,10 @@ class EditorWindow:
     def close(self):
         try:
             reply = self.maybesave()
-            if str(reply) != "cancel":
+            if tekst(reply) != "cancel":
                 self._close()
             return reply
-        except AttributeError:  # bpo-35379: close called twice
+        except BłądAtrybutu:  # bpo-35379: close called twice
             pass
 
     def _close(self):
@@ -1124,7 +1124,7 @@ class EditorWindow:
             return None
         try:
             return os.path.getmtime(file)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             # File is gone or cannot be stat'ed.
             return None
 
@@ -1169,8 +1169,8 @@ class EditorWindow:
         self.load_standard_extensions()
 
     def unload_extensions(self):
-        for ins in list(self.extensions.values()):
-            if hasattr(ins, "close"):
+        for ins in lista(self.extensions.values()):
+            if ma_atrybut(ins, "close"):
                 ins.close()
         self.extensions = {}
 
@@ -1179,7 +1179,7 @@ class EditorWindow:
             try:
                 self.load_extension(name)
             except:
-                print("Failed to load extension", repr(name))
+                wyświetl("Failed to load extension", reprezentacja(name))
                 traceback.print_exc()
 
     def get_standard_extension_names(self):
@@ -1194,14 +1194,14 @@ class EditorWindow:
         try:
             try:
                 mod = importlib.import_module('.' + fname, package=__package__)
-            except (ImportError, TypeError):
+            except (BłądImportu, BłądTypu):
                 mod = importlib.import_module(fname)
-        except ImportError:
-            print("\nFailed to import extension: ", name)
+        except BłądImportu:
+            wyświetl("\nFailed to import extension: ", name)
             raise
-        cls = getattr(mod, name)
+        cls = pobierz_atrybut(mod, name)
         keydefs = idleConf.GetExtensionBindings(name)
-        if hasattr(cls, "menudefs"):
+        if ma_atrybut(cls, "menudefs"):
             self.fill_menus(cls.menudefs, keydefs)
         ins = cls(self)
         self.extensions[name] = ins
@@ -1209,8 +1209,8 @@ class EditorWindow:
             self.apply_bindings(keydefs)
             for vevent in keydefs:
                 methodname = vevent.strip("<>").replace("-", "_") + "_event"
-                if hasattr(ins, methodname):
-                    self.text.bind(vevent, getattr(ins, methodname))
+                if ma_atrybut(ins, methodname):
+                    self.text.bind(vevent, pobierz_atrybut(ins, methodname))
 
     def apply_bindings(self, keydefs=None):
         """Add events with keys to self.text."""
@@ -1272,14 +1272,14 @@ class EditorWindow:
             value = var.get()
             return value
         else:
-            raise NameError(name)
+            raise BłądNazwy(name)
 
     def setvar(self, name, value, vartype=None):
         var = self.get_var_obj(name, vartype)
         if var:
             var.set(value)
         else:
-            raise NameError(name)
+            raise BłądNazwy(name)
 
     def get_var_obj(self, eventname, vartype=None):
         """Return a tkinter variable instance for the event.
@@ -1324,7 +1324,7 @@ class EditorWindow:
 
     def get_tk_tabwidth(self):
         current = self.text['tabs'] or TK_TABWIDTH_DEFAULT
-        return int(current)
+        return liczba_całkowita(current)
 
     # Set the text widget's current view of what a tab stop means.
 
@@ -1372,7 +1372,7 @@ class EditorWindow:
         # Ick.  It may require *inserting* spaces if we back up over a
         # tab character!  This is written to be clear, not fast.
         tabwidth = self.tabwidth
-        have = len(chars.expandtabs(tabwidth))
+        have = długość(chars.expandtabs(tabwidth))
         assert have > 0
         want = ((have - 1) // self.indentwidth) * self.indentwidth
         # Debug prompt is multilined....
@@ -1380,7 +1380,7 @@ class EditorWindow:
         while True:
             chars = chars[:-1]
             ncharsdeleted = ncharsdeleted + 1
-            have = len(chars.expandtabs(tabwidth))
+            have = długość(chars.expandtabs(tabwidth))
             if have <= want or chars[-1] not in " \t":
                 break
         text.undo_block_start()
@@ -1409,7 +1409,7 @@ class EditorWindow:
                 text.mark_set("insert", first)
             prefix = text.get("insert linestart", "insert")
             raw, effective = get_line_indent(prefix, self.tabwidth)
-            if raw == len(prefix):
+            if raw == długość(prefix):
                 # only whitespace to the left
                 self.reindent_to(effective + self.indentwidth)
             else:
@@ -1417,7 +1417,7 @@ class EditorWindow:
                 if self.usetabs:
                     pad = '\t'
                 else:
-                    effective = len(prefix.expandtabs(self.tabwidth))
+                    effective = długość(prefix.expandtabs(self.tabwidth))
                     n = self.indentwidth
                     pad = ' ' * (n - effective % n)
                 text.insert("insert", pad, self.user_input_insert_tags)
@@ -1445,7 +1445,7 @@ class EditorWindow:
             line = text.get("insert linestart", "insert")
 
             # Count leading whitespace for indent size.
-            i, n = 0, len(line)
+            i, n = 0, długość(line)
             while i < n and line[i] in " \t":
                 i += 1
             if i == n:
@@ -1477,8 +1477,8 @@ class EditorWindow:
             y = pyparse.Parser(self.indentwidth, self.tabwidth)
             if not self.is_shell:
                 for context in self.num_context_lines:
-                    startat = max(lno - context, 1)
-                    startatindex = repr(startat) + ".0"
+                    startat = maksimum(lno - context, 1)
+                    startatindex = reprezentacja(startat) + ".0"
                     rawtext = text.get(startatindex, "insert")
                     y.set_code(rawtext)
                     bod = y.find_good_parse_start(
@@ -1564,7 +1564,7 @@ class EditorWindow:
 
     def _make_blanks(self, n):
         if self.usetabs:
-            ntabs, nspaces = divmod(n, self.tabwidth)
+            ntabs, nspaces = dziel_i_reszta(n, self.tabwidth)
             return '\t' * ntabs + ' ' * nspaces
         else:
             return ' ' * n
@@ -1611,7 +1611,7 @@ class EditorWindow:
 
 # "line.col" -> line, as an int
 def index2line(index):
-    return int(float(index))
+    return liczba_całkowita(liczba_zmiennoprzecinkowa(index))
 
 
 _line_indent_re = re.compile(r'[ \t]*')
@@ -1622,7 +1622,7 @@ def get_line_indent(line, tabwidth):
     the tabs into spaces, as done by str.expandtabs(tabwidth).
     """
     m = _line_indent_re.match(line)
-    return m.end(), len(m.group().expandtabs(tabwidth))
+    return m.end(), długość(m.group().expandtabs(tabwidth))
 
 
 class IndentSearcher:
@@ -1637,7 +1637,7 @@ class IndentSearcher:
         if self.finished:
             return ""
         i = self.i = self.i + 1
-        mark = repr(i) + ".0"
+        mark = reprezentacja(i) + ".0"
         if self.text.compare(mark, ">=", "end"):
             return ""
         return self.text.get(mark, mark + " lineend+1c")
@@ -1664,7 +1664,7 @@ class IndentSearcher:
             tokens = tokenize.generate_tokens(self.readline)
             for token in tokens:
                 self.tokeneater(*token)
-        except (tokenize.TokenError, SyntaxError):
+        except (tokenize.TokenError, BłądSkładni):
             # Stopping the tokenizer early can trigger spurious errors.
             pass
         return self.blkopenline, self.indentedline
@@ -1750,8 +1750,8 @@ def _editor_window(root):  # htest #
     edit = EditorWindow(root=root, filename=filename)
     text = edit.text
     text['height'] = 10
-    for i in range(20):
-        text.insert('insert', '  '*i + str(i) + '\n')
+    for i in zakres(20):
+        text.insert('insert', '  '*i + tekst(i) + '\n')
     # text.bind("<<close-all-windows>>", edit.close_event)
     # Does not stop error, neither does following
     # edit.text.bind("<<close-window>>", edit.close_event)

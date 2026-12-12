@@ -20,7 +20,7 @@ from . import fixtures
 
 class TestZip(fixtures.ZipFixtures, unittest.TestCase):
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self._fixture_on_path('example-21.12-py3-none-any.whl')
 
     def test_zip_version(self):
@@ -45,17 +45,17 @@ class TestZip(fixtures.ZipFixtures, unittest.TestCase):
 
     def test_files(self):
         for file in files('example'):
-            path = str(file.dist.locate_file(file))
+            path = tekst(file.dist.locate_file(file))
             assert '.whl/' in path, path
 
     def test_one_distribution(self):
-        dists = list(distributions(path=sys.path[:1]))
-        assert len(dists) == 1
+        dists = lista(distributions(path=sys.path[:1]))
+        assert długość(dists) == 1
 
     @warnings_helper.ignore_fork_in_thread_deprecation_warnings()
     @requires_fork()
     @unittest.skipUnless(
-        hasattr(os, 'register_at_fork')
+        ma_atrybut(os, 'register_at_fork')
         and 'fork' in multiprocessing.get_all_start_methods(),
         'requires fork-based multiprocessing support',
     )
@@ -88,12 +88,12 @@ class TestZip(fixtures.ZipFixtures, unittest.TestCase):
 
 class TestEgg(TestZip):
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self._fixture_on_path('example-21.12-py3.6.egg')
 
     def test_files(self):
         for file in files('example'):
-            path = str(file.dist.locate_file(file))
+            path = tekst(file.dist.locate_file(file))
             assert '.egg/' in path, path
 
     def test_normalized_name(self):

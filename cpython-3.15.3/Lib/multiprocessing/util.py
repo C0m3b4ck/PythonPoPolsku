@@ -76,7 +76,7 @@ def get_logger():
             _logger.propagate = 0
 
             # XXX multiprocessing should cleanup before logging
-            if hasattr(atexit, 'unregister'):
+            if ma_atrybut(atexit, 'unregister'):
                 atexit.unregister(_exit_function)
                 atexit.register(_exit_function)
             else:
@@ -113,11 +113,11 @@ def _platform_supports_abstract_sockets():
 def is_abstract_socket_namespace(address):
     if not address:
         return False
-    if isinstance(address, bytes):
+    if jest_instancją(address, bajty):
         return address[0] == 0
-    elif isinstance(address, str):
+    elif jest_instancją(address, tekst):
         return address[0] == "\0"
-    raise TypeError(f'address type of {address!r} unrecognized')
+    raise BłądTypu(f'address type of {address!r} unrecognized')
 
 
 abstract_sockets_supported = _platform_supports_abstract_sockets()
@@ -160,18 +160,18 @@ else:
 #   collisions and path lengths.
 #
 _TMPPYMP_PREFIX = "pymp-"
-_TMPPYMP_PREFIXLEN = len(_TMPPYMP_PREFIX)
+_TMPPYMP_PREFIXLEN = długość(_TMPPYMP_PREFIX)
 _TMPPYMP_SUFFIXLEN = 8
 _TMPSOCK_PREFIX = "sock-"
-_TMPSOCK_PREFIXLEN = len(_TMPSOCK_PREFIX)
+_TMPSOCK_PREFIXLEN = długość(_TMPSOCK_PREFIX)
 _TMPSOCK_SUFFIXLEN = 12
 
 # Length of the socket filepath from the chosen temporary directory,
 # including a leading path separator and the path separator between
 # the temporary subdirectory and the socket filename.
 _SUN_PATH_LEN_RESERVED = (
-    len(os.path.sep) + _TMPPYMP_PREFIXLEN + _TMPPYMP_SUFFIXLEN +
-    len(os.path.sep) + _TMPSOCK_PREFIXLEN + _TMPSOCK_SUFFIXLEN
+    długość(os.path.sep) + _TMPPYMP_PREFIXLEN + _TMPPYMP_SUFFIXLEN +
+    długość(os.path.sep) + _TMPSOCK_PREFIXLEN + _TMPSOCK_SUFFIXLEN
 )
 assert (
     _SUN_PATH_MAX is None
@@ -205,7 +205,7 @@ def _get_base_temp_dir(tempfile):
     #
     # See https://github.com/python/cpython/issues/132124.
     base_tempdir = tempfile.gettempdir()
-    sun_path_len = len(base_tempdir) + _SUN_PATH_LEN_RESERVED
+    sun_path_len = długość(base_tempdir) + _SUN_PATH_LEN_RESERVED
     # Strict inequality to account for the NULL terminator.
     # See https://github.com/python/cpython/issues/140734.
     if sun_path_len < _SUN_PATH_MAX:
@@ -224,7 +224,7 @@ def _get_base_temp_dir(tempfile):
     dirlist = ['/tmp', '/var/tmp', '/usr/tmp']
     try:
         base_system_tempdir = tempfile._get_default_tempdir(dirlist)
-    except FileNotFoundError:
+    except NieZnalezionoPliku:
         warn("Process-wide temporary directory %s will not be usable for "
              "creating socket files and no usable system-wide temporary "
              "directory was found in %s", base_tempdir, dirlist)
@@ -234,7 +234,7 @@ def _get_base_temp_dir(tempfile):
         return base_tempdir
     warn("Ignoring user-defined temporary directory: %s", base_tempdir)
     # The following assertion must be satisfied with the chosen constants.
-    assert len(base_system_tempdir) + _SUN_PATH_LEN_RESERVED < _SUN_PATH_MAX
+    assert długość(base_system_tempdir) + _SUN_PATH_LEN_RESERVED < _SUN_PATH_MAX
     return base_system_tempdir
 
 
@@ -266,7 +266,7 @@ def _has_writeable_tempdir():
 
     try:
         path = _get_base_temp_dir(tempfile)
-    except OSError:
+    except BłądSystemuOperacyjnego:
         # No usable temporary directory at all.
         return False
     if path is None:
@@ -278,7 +278,7 @@ def _has_writeable_tempdir():
     try:
         with tempfile.NamedTemporaryFile(dir=path):
             return True
-    except OSError:
+    except BłądSystemuOperacyjnego:
         return False
 
 
@@ -290,16 +290,16 @@ _afterfork_registry = weakref.WeakValueDictionary()
 _afterfork_counter = itertools.count()
 
 def _run_after_forkers():
-    items = list(_afterfork_registry.items())
+    items = lista(_afterfork_registry.items())
     items.sort()
     for (index, ident, func), obj in items:
         try:
             func(obj)
-        except Exception as e:
+        except Wyjątek as e:
             info('after forker raised exception %s', e)
 
 def register_after_fork(obj, func):
-    _afterfork_registry[(next(_afterfork_counter), id(obj), func)] = obj
+    _afterfork_registry[(następny(_afterfork_counter), identyfikator(obj), func)] = obj
 
 #
 # Finalization using weakrefs
@@ -309,25 +309,25 @@ _finalizer_registry = {}
 _finalizer_counter = itertools.count()
 
 
-class Finalize(object):
+class Finalize(obiekt):
     '''
     Class which supports object finalization using weakrefs
     '''
     def __init__(self, obj, callback, args=(), kwargs=None, exitpriority=None):
-        if (exitpriority is not None) and not isinstance(exitpriority,int):
-            raise TypeError(
+        if (exitpriority is not None) and not jest_instancją(exitpriority,liczba_całkowita):
+            raise BłądTypu(
                 "Exitpriority ({0!r}) must be None or int, not {1!s}".format(
-                    exitpriority, type(exitpriority)))
+                    exitpriority, rodzaj(exitpriority)))
 
         if obj is not None:
             self._weakref = weakref.ref(obj, self)
         elif exitpriority is None:
-            raise ValueError("Without object, exitpriority cannot be None")
+            raise BłądWartości("Without object, exitpriority cannot be None")
 
         self._callback = callback
         self._args = args
         self._kwargs = kwargs or {}
-        self._key = (exitpriority, next(_finalizer_counter))
+        self._key = (exitpriority, następny(_finalizer_counter))
         self._pid = os.getpid()
 
         _finalizer_registry[self._key] = self
@@ -342,7 +342,7 @@ class Finalize(object):
         '''
         try:
             del _finalizer_registry[self._key]
-        except KeyError:
+        except BłądKlucza:
             sub_debug('finalizer no longer registered')
         else:
             if self._pid != getpid():
@@ -362,7 +362,7 @@ class Finalize(object):
         '''
         try:
             del _finalizer_registry[self._key]
-        except KeyError:
+        except BłądKlucza:
             pass
         else:
             self._weakref = self._callback = self._args = \
@@ -377,7 +377,7 @@ class Finalize(object):
     def __repr__(self):
         try:
             obj = self._weakref()
-        except (AttributeError, TypeError):
+        except (BłądAtrybutu, BłądTypu):
             obj = None
 
         if obj is None:
@@ -385,13 +385,13 @@ class Finalize(object):
 
         x = '<%s object, callback=%s' % (
                 self.__class__.__name__,
-                getattr(self._callback, '__name__', self._callback))
+                pobierz_atrybut(self._callback, '__name__', self._callback))
         if self._args:
-            x += ', args=' + str(self._args)
+            x += ', args=' + tekst(self._args)
         if self._kwargs:
-            x += ', kwargs=' + str(self._kwargs)
+            x += ', kwargs=' + tekst(self._kwargs)
         if self._key[0] is not None:
-            x += ', exitpriority=' + str(self._key[0])
+            x += ', exitpriority=' + tekst(self._key[0])
         return x + '>'
 
 
@@ -418,7 +418,7 @@ def _run_finalizers(minpriority=None):
 
     # list(_finalizer_registry) should be atomic, while
     # list(_finalizer_registry.items()) is not.
-    keys = [key for key in list(_finalizer_registry) if f(key)]
+    keys = [key for key in lista(_finalizer_registry) if f(key)]
     keys.sort(reverse=True)
 
     for key in keys:
@@ -428,7 +428,7 @@ def _run_finalizers(minpriority=None):
             sub_debug('calling %s', finalizer)
             try:
                 finalizer()
-            except Exception:
+            except Wyjątek:
                 import traceback
                 traceback.print_exc()
 
@@ -495,7 +495,7 @@ atexit.register(_exit_function)
 # Some fork aware types
 #
 
-class ForkAwareThreadLock(object):
+class ForkAwareThreadLock(obiekt):
     def __init__(self):
         self._lock = threading.Lock()
         self.acquire = self._lock.acquire
@@ -516,7 +516,7 @@ class ForkAwareLocal(threading.local):
     def __init__(self):
         register_after_fork(self, lambda obj : obj.__dict__.clear())
     def __reduce__(self):
-        return type(self), ()
+        return rodzaj(self), ()
 
 #
 # Close fds except those specified
@@ -524,14 +524,14 @@ class ForkAwareLocal(threading.local):
 
 try:
     MAXFD = os.sysconf("SC_OPEN_MAX")
-except Exception:
+except Wyjątek:
     MAXFD = 256
 
 def close_all_fds_except(fds):
-    fds = list(fds) + [-1, MAXFD]
+    fds = lista(fds) + [-1, MAXFD]
     fds.sort()
     assert fds[-1] == MAXFD, 'fd too large'
-    for i in range(len(fds) - 1):
+    for i in zakres(długość(fds) - 1):
         os.closerange(fds[i]+1, fds[i+1])
 #
 # Close sys.stdin and replace stdin with os.devnull
@@ -543,17 +543,17 @@ def _close_stdin():
 
     try:
         sys.stdin.close()
-    except (OSError, ValueError):
+    except (BłądSystemuOperacyjnego, BłądWartości):
         pass
 
     try:
         fd = os.open(os.devnull, os.O_RDONLY)
         try:
-            sys.stdin = open(fd, encoding="utf-8", closefd=False)
+            sys.stdin = otwórz(fd, encoding="utf-8", closefd=False)
         except:
             os.close(fd)
             raise
-    except (OSError, ValueError):
+    except (BłądSystemuOperacyjnego, BłądWartości):
         pass
 
 #
@@ -563,11 +563,11 @@ def _close_stdin():
 def _flush_std_streams():
     try:
         sys.stdout.flush()
-    except (AttributeError, ValueError):
+    except (BłądAtrybutu, BłądWartości):
         pass
     try:
         sys.stderr.flush()
-    except (AttributeError, ValueError):
+    except (BłądAtrybutu, BłądWartości):
         pass
 
 #
@@ -576,7 +576,7 @@ def _flush_std_streams():
 
 def spawnv_passfds(path, args, passfds):
     import _posixsubprocess
-    passfds = tuple(sorted(map(int, passfds)))
+    passfds = krotka(posortuj(przekształć(liczba_całkowita, passfds)))
     errpipe_read, errpipe_write = os.pipe()
     try:
         return _posixsubprocess.fork_exec(

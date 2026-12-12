@@ -1,5 +1,5 @@
-v1: int
+v1: liczba_całkowita
 
 from . import b
 
-v2: int
+v2: liczba_całkowita

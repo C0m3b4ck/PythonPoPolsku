@@ -7,7 +7,7 @@ def wrap(foo=None):
 # line 7
 def replace(func):
     def insteadfunc():
-        print('hello')
+        wyświetl('hello')
     return insteadfunc
 
 # line 13
@@ -51,7 +51,7 @@ a = [None,
 
 # line 52
 def setfunc(func):
-    globals()["anonymous"] = func
+    zmienne_globalne()["anonymous"] = func
 setfunc(lambda x, y: x*y)
 
 # line 57
@@ -103,7 +103,7 @@ def keyworded(*arg1, arg2=1):
     pass
 
 #line 105
-def annotated(arg1: list):
+def annotated(arg1: lista):
     pass
 
 #line 109
@@ -344,31 +344,31 @@ import typing
 
 # line 345
 class nt346(typing.NamedTuple):
-    x: int
-    y: int
+    x: liczba_całkowita
+    y: liczba_całkowita
 
 # line 350
-nt351 = typing.NamedTuple('nt351', (('x', int), ('y', int)))
+nt351 = typing.NamedTuple('nt351', (('x', liczba_całkowita), ('y', liczba_całkowita)))
 
 # line 353
 class td354(typing.TypedDict):
-    x: int
-    y: int
+    x: liczba_całkowita
+    y: liczba_całkowita
 
 # line 358
-td359 = typing.TypedDict('td359', (('x', int), ('y', int)))
+td359 = typing.TypedDict('td359', (('x', liczba_całkowita), ('y', liczba_całkowita)))
 
 import dataclasses
 
 # line 363
 @dataclasses.dataclass
 class dc364:
-    x: int
-    y: int
+    x: liczba_całkowita
+    y: liczba_całkowita
 
 # line 369
-dc370 = dataclasses.make_dataclass('dc370', (('x', int), ('y', int)))
-dc371 = dataclasses.make_dataclass('dc370', (('x', int), ('y', int)), module=__name__)
+dc370 = dataclasses.make_dataclass('dc370', (('x', liczba_całkowita), ('y', liczba_całkowita)))
+dc371 = dataclasses.make_dataclass('dc370', (('x', liczba_całkowita), ('y', liczba_całkowita)), module=__name__)
 
 import inspect
 import itertools

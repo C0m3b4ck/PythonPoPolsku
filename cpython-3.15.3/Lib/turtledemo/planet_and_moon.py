@@ -18,7 +18,7 @@ from turtle import Shape, Turtle, mainloop, Vec2D as Vec
 
 G = 8
 
-class GravSys(object):
+class GravSys(obiekt):
     def __init__(self):
         self.planets = []
         self.t = 0
@@ -27,7 +27,7 @@ class GravSys(object):
         for p in self.planets:
             p.init()
     def start(self):
-        for i in range(10000):
+        for i in zakres(10000):
             self.t += self.dt
             for p in self.planets:
                 p.step()
@@ -52,7 +52,7 @@ class Star(Turtle):
         for planet in self.gravSys.planets:
             if planet != self:
                 v = planet.pos()-self.pos()
-                a += (G*planet.m/abs(v)**3)*v
+                a += (G*planet.m/bezwzględna(v)**3)*v
         return a
     def step(self):
         dt = self.gravSys.dt

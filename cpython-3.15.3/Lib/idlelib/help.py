@@ -72,7 +72,7 @@ class HelpParser(HTMLParser):
     def indent(self, amt=1):
         "Change indent (+1, 0, -1) and tags."
         self.level += amt
-        self.tags = '' if self.level == 0 else 'l'+str(self.level)
+        self.tags = '' if self.level == 0 else 'l'+tekst(self.level)
 
     def handle_starttag(self, tag, attrs):
         "Handle starttags in help.html."
@@ -154,12 +154,12 @@ class HelpParser(HTMLParser):
                     self.hprefix = d[:d.index(' ')]
                     if not self.hprefix.isdigit():
                         self.hprefix = ''
-                except ValueError:
+                except BłądWartości:
                     self.hprefix = ''
             if self.tags in ['h1', 'h2', 'h3']:
                 if (self.hprefix != '' and
-                    d[0:len(self.hprefix)] == self.hprefix):
-                    d = d[len(self.hprefix):]
+                    d[0:długość(self.hprefix)] == self.hprefix):
+                    d = d[długość(self.hprefix):]
                 self.header += d.strip()
             self.text.insert('end', d, (self.tags, self.chartags))
 
@@ -192,7 +192,7 @@ class HelpText(Text):
         self.tag_configure('l4', lmargin1=100, lmargin2=100)
 
         self.parser = HelpParser(self)
-        with open(filename, encoding='utf-8') as f:
+        with otwórz(filename, encoding='utf-8') as f:
             contents = f.read()
         self.parser.feed(contents)
         self['state'] = 'disabled'
@@ -275,14 +275,14 @@ def copy_strip():  # pragma: no cover
             'Doc', 'build', 'html', 'library', 'idle.html')
     dst = join(abspath(dirname(__file__)), 'help.html')
 
-    with open(src, 'r', encoding="utf-8") as inn, open(dst, 'w', encoding="utf-8") as out:
+    with otwórz(src, 'r', encoding="utf-8") as inn, otwórz(dst, 'w', encoding="utf-8") as out:
         copy = False
         for line in inn:
             if '<section id="idle">' in line: copy = True
             if '<div class="clearer">' in line: break
             if copy: out.write(line.strip() + '\n')
 
-    print(f'{src} copied to {dst}')
+    wyświetl(f'{src} copied to {dst}')
 
 
 def show_idlehelp(parent):
@@ -314,10 +314,10 @@ def _get_dochome():
                r"\Help\Main Python Documentation")
         try:
             docfile = winreg.QueryValue(winreg.HKEY_CURRENT_USER, KEY)
-        except FileNotFoundError:
+        except NieZnalezionoPliku:
             try:
                 docfile = winreg.QueryValue(winreg.HKEY_LOCAL_MACHINE, KEY)
-            except FileNotFoundError:
+            except NieZnalezionoPliku:
                 pass
         if os.path.isfile(docfile):
             dochome = docfile

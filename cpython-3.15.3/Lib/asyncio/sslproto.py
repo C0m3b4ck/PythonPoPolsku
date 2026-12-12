@@ -7,7 +7,7 @@ import enum
 import warnings
 try:
     import ssl
-except ImportError:  # pragma: no cover
+except BłądImportu:  # pragma: no cover
     ssl = None
 
 from . import constants
@@ -46,7 +46,7 @@ class AppProtocolState(enum.Enum):
 
 def _create_transport_context(server_side, server_hostname):
     if server_side:
-        raise ValueError('Server side SSL needs a valid SSLContext')
+        raise BłądWartości('Server side SSL needs a valid SSLContext')
 
     # Client side may pass ssl=True to use a default
     # context; in that case the sslcontext passed is None.
@@ -73,7 +73,7 @@ def add_flowcontrol_defaults(high, low, kb):
         lo = low
 
     if not hi >= lo >= 0:
-        raise ValueError('high (%r) must be >= low (%r) must be >= 0' %
+        raise BłądWartości('high (%r) must be >= low (%r) must be >= 0' %
                          (hi, lo))
 
     return hi, lo
@@ -120,7 +120,7 @@ class _SSLProtocolTransport(transports._FlowControlMixin,
             self._closed = True
             _warnings.warn(
                 "unclosed transport <asyncio._SSLProtocolTransport "
-                "object>", ResourceWarning)
+                "object>", OstrzeżenieZasobów)
 
     def is_reading(self):
         return not self._ssl_protocol._app_reading_paused
@@ -201,7 +201,7 @@ class _SSLProtocolTransport(transports._FlowControlMixin,
         """Return the current size of the read buffer."""
         return self._ssl_protocol._get_read_buffer_size()
 
-    @property
+    @właściwość
     def _protocol_paused(self):
         # Required for sendfile fallback pause_writing/resume_writing logic
         return self._ssl_protocol._app_writing_paused
@@ -212,9 +212,9 @@ class _SSLProtocolTransport(transports._FlowControlMixin,
         This does not block; it buffers the data and arranges for it
         to be sent out asynchronously.
         """
-        if not isinstance(data, (bytes, bytearray, memoryview)):
-            raise TypeError(f"data: expecting a bytes-like instance, "
-                            f"got {type(data).__name__}")
+        if not jest_instancją(data, (bajty, tablica_bajtów, widok_pamięci)):
+            raise BłądTypu(f"data: expecting a bytes-like instance, "
+                            f"got {rodzaj(data).__name__}")
         if not data:
             return
         self._ssl_protocol._write_appdata((data,))
@@ -232,7 +232,7 @@ class _SSLProtocolTransport(transports._FlowControlMixin,
 
         This raises :exc:`NotImplementedError` right now.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def can_write_eof(self):
         """Return True if this transport supports write_eof(), False if not."""
@@ -255,7 +255,7 @@ class _SSLProtocolTransport(transports._FlowControlMixin,
     def _test__append_write_backlog(self, data):
         # for test only
         self._ssl_protocol._write_backlog.append(data)
-        self._ssl_protocol._write_buffer_size += len(data)
+        self._ssl_protocol._write_buffer_size += długość(data)
 
 
 class SSLProtocol(protocols.BufferedProtocol):
@@ -271,21 +271,21 @@ class SSLProtocol(protocols.BufferedProtocol):
                  ssl_handshake_timeout=None,
                  ssl_shutdown_timeout=None):
         if ssl is None:
-            raise RuntimeError("stdlib ssl module not available")
+            raise BłądWykonania("stdlib ssl module not available")
 
-        self._ssl_buffer = bytearray(self.max_size)
-        self._ssl_buffer_view = memoryview(self._ssl_buffer)
+        self._ssl_buffer = tablica_bajtów(self.max_size)
+        self._ssl_buffer_view = widok_pamięci(self._ssl_buffer)
 
         if ssl_handshake_timeout is None:
             ssl_handshake_timeout = constants.SSL_HANDSHAKE_TIMEOUT
         elif ssl_handshake_timeout <= 0:
-            raise ValueError(
+            raise BłądWartości(
                 f"ssl_handshake_timeout should be a positive number, "
                 f"got {ssl_handshake_timeout}")
         if ssl_shutdown_timeout is None:
             ssl_shutdown_timeout = constants.SSL_SHUTDOWN_TIMEOUT
         elif ssl_shutdown_timeout <= 0:
-            raise ValueError(
+            raise BłądWartości(
                 f"ssl_shutdown_timeout should be a positive number, "
                 f"got {ssl_shutdown_timeout}")
 
@@ -301,7 +301,7 @@ class SSLProtocol(protocols.BufferedProtocol):
         self._sslcontext = sslcontext
         # SSL-specific extra info. More info are set when the handshake
         # completes.
-        self._extra = dict(sslcontext=sslcontext)
+        self._extra = słownik(sslcontext=sslcontext)
 
         # App data write buffering
         self._write_backlog = collections.deque()
@@ -354,8 +354,8 @@ class SSLProtocol(protocols.BufferedProtocol):
     def _set_app_protocol(self, app_protocol):
         self._app_protocol = app_protocol
         # Make fast hasattr check first
-        if (hasattr(app_protocol, 'get_buffer') and
-                isinstance(app_protocol, protocols.BufferedProtocol)):
+        if (ma_atrybut(app_protocol, 'get_buffer') and
+                jest_instancją(app_protocol, protocols.BufferedProtocol)):
             self._app_protocol_get_buffer = app_protocol.get_buffer
             self._app_protocol_buffer_updated = app_protocol.buffer_updated
             self._app_protocol_is_buffer = True
@@ -375,7 +375,7 @@ class SSLProtocol(protocols.BufferedProtocol):
     def _get_app_transport(self):
         if self._app_transport is None:
             if self._app_transport_created:
-                raise RuntimeError('Creating _SSLProtocolTransport twice')
+                raise BłądWykonania('Creating _SSLProtocolTransport twice')
             self._app_transport = _SSLProtocolTransport(self._loop, self)
             self._app_transport_created = True
         return self._app_transport
@@ -450,9 +450,9 @@ class SSLProtocol(protocols.BufferedProtocol):
         want = n
         if want <= 0 or want > self.max_size:
             want = self.max_size
-        if len(self._ssl_buffer) < want:
-            self._ssl_buffer = bytearray(want)
-            self._ssl_buffer_view = memoryview(self._ssl_buffer)
+        if długość(self._ssl_buffer) < want:
+            self._ssl_buffer = tablica_bajtów(want)
+            self._ssl_buffer_view = widok_pamięci(self._ssl_buffer)
         return self._ssl_buffer_view
 
     def buffer_updated(self, nbytes):
@@ -484,7 +484,7 @@ class SSLProtocol(protocols.BufferedProtocol):
                 logger.debug("%r received EOF", self)
 
             if self._state == SSLProtocolState.DO_HANDSHAKE:
-                self._on_handshake_complete(ConnectionResetError)
+                self._on_handshake_complete(BłądZerwanegoPołączenia)
 
             elif self._state == SSLProtocolState.WRAPPED:
                 self._set_state(SSLProtocolState.FLUSHING)
@@ -501,7 +501,7 @@ class SSLProtocol(protocols.BufferedProtocol):
             elif self._state == SSLProtocolState.SHUTDOWN:
                 self._do_shutdown()
 
-        except Exception:
+        except Wyjątek:
             self._transport.close()
             raise
 
@@ -547,7 +547,7 @@ class SSLProtocol(protocols.BufferedProtocol):
             self._state = new_state
 
         else:
-            raise RuntimeError(
+            raise BłądWykonania(
                 'cannot switch state from {} to {}'.format(
                     self._state, new_state))
 
@@ -576,7 +576,7 @@ class SSLProtocol(protocols.BufferedProtocol):
                 f"{self._ssl_handshake_timeout} seconds: "
                 f"aborting the connection"
             )
-            self._fatal_error(ConnectionAbortedError(msg))
+            self._fatal_error(BłądPrzerwanegoPołączenia(msg))
 
     def _do_handshake(self):
         try:
@@ -601,10 +601,10 @@ class SSLProtocol(protocols.BufferedProtocol):
                 raise handshake_exc
 
             peercert = sslobj.getpeercert()
-        except Exception as exc:
+        except Wyjątek as exc:
             handshake_exc = None
             self._set_state(SSLProtocolState.UNWRAPPED)
-            if isinstance(exc, ssl.CertificateError):
+            if jest_instancją(exc, ssl.CertificateError):
                 msg = 'SSL handshake failed on verifying the certificate'
             else:
                 msg = 'SSL handshake failed'
@@ -718,13 +718,13 @@ class SSLProtocol(protocols.BufferedProtocol):
 
         for data in list_of_data:
             self._write_backlog.append(data)
-            self._write_buffer_size += len(data)
+            self._write_buffer_size += długość(data)
 
         try:
             if self._state == SSLProtocolState.WRAPPED:
                 self._do_write()
 
-        except Exception as ex:
+        except Wyjątek as ex:
             self._fatal_error(ex, 'Fatal error on SSL protocol')
 
     def _do_write(self):
@@ -733,7 +733,7 @@ class SSLProtocol(protocols.BufferedProtocol):
             while self._write_backlog:
                 data = self._write_backlog[0]
                 count = self._sslobj.write(data)
-                data_len = len(data)
+                data_len = długość(data)
                 if count < data_len:
                     self._write_backlog[0] = data[count:]
                     self._write_buffer_size -= count
@@ -749,7 +749,7 @@ class SSLProtocol(protocols.BufferedProtocol):
         if not self._ssl_writing_paused:
             data = self._outgoing.read()
             self._outgoing_app_size = 0
-            if len(data):
+            if długość(data):
                 self._transport.write(data)
         self._control_app_writing()
 
@@ -774,7 +774,7 @@ class SSLProtocol(protocols.BufferedProtocol):
                 else:
                     self._process_outgoing()
             self._control_ssl_reading()
-        except Exception as ex:
+        except Wyjątek as ex:
             self._fatal_error(ex, 'Fatal error on SSL protocol')
 
     def _do_read__buffered(self):
@@ -782,7 +782,7 @@ class SSLProtocol(protocols.BufferedProtocol):
         count = 1
 
         buf = self._app_protocol_get_buffer(self._get_read_buffer_size())
-        wants = len(buf)
+        wants = długość(buf)
 
         try:
             count = self._sslobj.read(wants, buf)
@@ -844,9 +844,9 @@ class SSLProtocol(protocols.BufferedProtocol):
                 if keep_open:
                     logger.warning('returning true from eof_received() '
                                    'has no effect when using ssl')
-        except (KeyboardInterrupt, SystemExit):
+        except (PrzerwanieKlawiatury, WyjścieSystemowe):
             raise
-        except BaseException as ex:
+        except BłądPodstawowy as ex:
             self._fatal_error(ex, 'Error calling eof_received()')
 
     # Flow control for writes from APP socket
@@ -857,9 +857,9 @@ class SSLProtocol(protocols.BufferedProtocol):
             self._app_writing_paused = True
             try:
                 self._app_protocol.pause_writing()
-            except (KeyboardInterrupt, SystemExit):
+            except (PrzerwanieKlawiatury, WyjścieSystemowe):
                 raise
-            except BaseException as exc:
+            except BłądPodstawowy as exc:
                 self._loop.call_exception_handler({
                     'message': 'protocol.pause_writing() failed',
                     'exception': exc,
@@ -870,9 +870,9 @@ class SSLProtocol(protocols.BufferedProtocol):
             self._app_writing_paused = False
             try:
                 self._app_protocol.resume_writing()
-            except (KeyboardInterrupt, SystemExit):
+            except (PrzerwanieKlawiatury, WyjścieSystemowe):
                 raise
-            except BaseException as exc:
+            except BłądPodstawowy as exc:
                 self._loop.call_exception_handler({
                     'message': 'protocol.resume_writing() failed',
                     'exception': exc,
@@ -957,10 +957,10 @@ class SSLProtocol(protocols.BufferedProtocol):
         if self._transport:
             self._transport._force_close(exc)
 
-        if isinstance(exc, OSError):
+        if jest_instancją(exc, BłądSystemuOperacyjnego):
             if self._loop.get_debug():
                 logger.debug("%r: %s", self, message, exc_info=True)
-        elif not isinstance(exc, exceptions.CancelledError):
+        elif not jest_instancją(exc, exceptions.CancelledError):
             self._loop.call_exception_handler({
                 'message': message,
                 'exception': exc,

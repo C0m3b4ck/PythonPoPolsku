@@ -20,7 +20,7 @@ def _setup(text):
     """
     root = text._root()
     engine = searchengine.get(root)
-    if not hasattr(engine, "_searchdialog"):
+    if not ma_atrybut(engine, "_searchdialog"):
         engine._searchdialog = SearchDialog(root, engine)
     return engine._searchdialog
 
@@ -139,7 +139,7 @@ def _search_dialog(parent):  # htest #
 
     top = Toplevel(parent)
     top.title("Test SearchDialog")
-    x, y = map(int, parent.geometry().split('+')[1:])
+    x, y = przekształć(liczba_całkowita, parent.geometry().split('+')[1:])
     top.geometry("+%d+%d" % (x, y + 175))
 
     frame = Frame(top)

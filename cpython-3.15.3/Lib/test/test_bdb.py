@@ -62,7 +62,7 @@ from test.support import os_helper
 from test.support import patch_list
 
 
-class BdbException(Exception): pass
+class BdbException(Wyjątek): pass
 class BdbError(BdbException): """Error raised by the Bdb instance."""
 class BdbSyntaxError(BdbException): """Syntax error in the test case."""
 class BdbNotExpectedError(BdbException): """Unexpected result."""
@@ -102,30 +102,30 @@ class Bdb(_bdb.Bdb):
 
     def trace_dispatch(self, frame, event, arg):
         self.currentbp = None
-        return super().trace_dispatch(frame, event, arg)
+        return nadklasa().trace_dispatch(frame, event, arg)
 
     def set_break(self, filename, lineno, temporary=False, cond=None,
                   funcname=None):
-        if isinstance(funcname, str):
+        if jest_instancją(funcname, tekst):
             if filename == __file__:
-                globals_ = globals()
+                globals_ = zmienne_globalne()
             else:
                 module = importlib.import_module(filename[:-3])
                 globals_ = module.__dict__
-            func = eval(funcname, globals_)
+            func = oblicz(funcname, globals_)
             code = func.__code__
             filename = code.co_filename
             lineno = code.co_firstlineno
             funcname = code.co_name
 
-        res = super().set_break(filename, lineno, temporary=temporary,
+        res = nadklasa().set_break(filename, lineno, temporary=temporary,
                                  cond=cond, funcname=funcname)
-        if isinstance(res, str):
+        if jest_instancją(res, tekst):
             raise BdbError(res)
         return res
 
     def get_stack(self, f, t):
-        self.stack, self.index = super().get_stack(f, t)
+        self.stack, self.index = nadklasa().get_stack(f, t)
         self.frame = self.stack[self.index][0]
         return self.stack, self.index
 
@@ -156,7 +156,7 @@ class Bdb(_bdb.Bdb):
 
     def set_down(self):
         """Move down in the frame stack."""
-        if self.index + 1 == len(self.stack):
+        if self.index + 1 == długość(self.stack):
             raise BdbError('Newest frame')
         self.index += 1
         self.frame = self.stack[self.index][0]
@@ -165,7 +165,7 @@ class Tracer(Bdb):
     """A tracer for testing the bdb module."""
 
     def __init__(self, expect_set, skip=None, dry_run=False, test_case=None):
-        super().__init__(skip=skip)
+        nadklasa().__init__(skip=skip)
         self.expect_set = expect_set
         self.dry_run = dry_run
         self.header = ('Dry-run results for %s:' % test_case if
@@ -176,8 +176,8 @@ class Tracer(Bdb):
         self.cur_except = None
         self.expect_set_no = 0
         self.breakpoint_hits = None
-        self.expected_list = list(islice(self.expect_set, 0, None, 2))
-        self.set_list = list(islice(self.expect_set, 1, None, 2))
+        self.expected_list = lista(islice(self.expect_set, 0, None, 2))
+        self.set_list = lista(islice(self.expect_set, 1, None, 2))
 
     def trace_dispatch(self, frame, event, arg):
         # On an 'exception' event, call_exc_trace() in Python/ceval.c discards
@@ -189,13 +189,13 @@ class Tracer(Bdb):
 
         if event == 'exception':
             try:
-                res = super().trace_dispatch(frame, event, arg)
+                res = nadklasa().trace_dispatch(frame, event, arg)
                 return res
             except BdbException as e:
                 self.cur_except = e
                 return self.trace_dispatch
         else:
-            return super().trace_dispatch(frame, event, arg)
+            return nadklasa().trace_dispatch(frame, event, arg)
 
     def user_call(self, frame, argument_list):
         # Adopt the same behavior as pdb and, as a side effect, skip also the
@@ -213,7 +213,7 @@ class Tracer(Bdb):
             info = info_breakpoints().strip('\n')
             # Indent each line.
             for line in info.split('\n'):
-                print('  ' + line)
+                wyświetl('  ' + line)
         self.delete_temporaries()
         self.breakpoint_hits = None
 
@@ -246,7 +246,7 @@ class Tracer(Bdb):
         self.expect_set_no += 1
         try:
             self.expect = self.expected_list.pop(0)
-        except IndexError:
+        except BłądIndeksu:
             raise BdbNotExpectedError(
                 'expect_set list exhausted, cannot pop item %d' %
                 self.expect_set_no)
@@ -279,10 +279,10 @@ class Tracer(Bdb):
 
         if event in ('call', 'return'):
             self.check_expect_max_size(3)
-        elif len(self.expect) > 3:
+        elif długość(self.expect) > 3:
             if event == 'line':
                 bps, temporaries = self.expect[3]
-                bpnums = sorted(bps.keys())
+                bpnums = posortuj(bps.keys())
                 if not self.breakpoint_hits:
                     self.raise_not_expected(
                         'No breakpoints hit at expect_set item %d' %
@@ -293,11 +293,11 @@ class Tracer(Bdb):
                     [self.get_bpbynumber(n).hits for
                         n in self.breakpoint_hits[0]],
                     'Wrong breakpoint hit count')
-                self.check_equal(sorted(temporaries), self.breakpoint_hits[1],
+                self.check_equal(posortuj(temporaries), self.breakpoint_hits[1],
                     'Wrong temporary breakpoints')
 
             elif event == 'exception':
-                if not isinstance(self.exc_info[1], self.expect[3]):
+                if not jest_instancją(self.exc_info[1], self.expect[3]):
                     self.raise_not_expected(
                         "Wrong exception at expect_set item %d, got '%s'" %
                         (self.expect_set_no, self.exc_info))
@@ -310,7 +310,7 @@ class Tracer(Bdb):
 
     def check_lno_name(self):
         """Check the line number and function co_name."""
-        s = len(self.expect)
+        s = długość(self.expect)
         if s > 1:
             lineno = self.lno_abs2rel()
             self.check_equal(self.expect[1], lineno, 'Wrong line number')
@@ -319,7 +319,7 @@ class Tracer(Bdb):
                                                 'Wrong function name')
 
     def check_expect_max_size(self, size):
-        if len(self.expect) > size:
+        if długość(self.expect) > size:
             raise BdbSyntaxError('Invalid size of the %s expect tuple: %s' %
                                  (self.event, self.expect))
 
@@ -345,29 +345,29 @@ class Tracer(Bdb):
                     bps += ', '
                 bps += '%s: %s' % (n, self.get_bpbynumber(n).hits)
             bps += '}'
-            bps = '(' + bps + ', ' + str(self.breakpoint_hits[1]) + ')'
+            bps = '(' + bps + ', ' + tekst(self.breakpoint_hits[1]) + ')'
             state += ', ' + bps
         elif self.event == 'exception':
             state += ', ' + self.exc_info[0].__name__
         state += '), '
-        return state.ljust(32) + str(self.set_tuple) + ','
+        return state.ljust(32) + tekst(self.set_tuple) + ','
 
     def print_state(self, header=None):
         if header is not None and self.expect_set_no == 1:
-            print()
-            print(header)
-        print('%d: %s' % (self.expect_set_no, self.get_state()))
+            wyświetl()
+            wyświetl(header)
+        wyświetl('%d: %s' % (self.expect_set_no, self.get_state()))
 
     def raise_not_expected(self, msg):
         msg += '\n'
-        msg += '  Expected: %s\n' % str(self.expect)
+        msg += '  Expected: %s\n' % tekst(self.expect)
         msg += '  Got:      ' + self.get_state()
         raise BdbNotExpectedError(msg)
 
     def next_set_method(self):
         set_type = self.set_tuple[0]
-        args = self.set_tuple[1] if len(self.set_tuple) == 2 else None
-        set_method = getattr(self, 'set_' + set_type)
+        args = self.set_tuple[1] if długość(self.set_tuple) == 2 else None
+        set_method = pobierz_atrybut(self, 'set_' + set_type)
 
         # The following set methods give back control to the tracer.
         if set_type in ('step', 'stepinstr', 'continue', 'quit'):
@@ -439,16 +439,16 @@ class TracerRun():
             not_empty += 'All paired tuples have not been processed, '
             not_empty += ('the last one was number %d\n' %
                           self.tracer.expect_set_no)
-            not_empty += repr(self.tracer.set_list)
+            not_empty += reprezentacja(self.tracer.set_list)
 
         # Make a BdbNotExpectedError a unittest failure.
-        if type_ is not None and issubclass(BdbNotExpectedError, type_):
-            if isinstance(value, BaseException) and value.args:
+        if type_ is not None and jest_podklasą(BdbNotExpectedError, type_):
+            if jest_instancją(value, BłądPodstawowy) and value.args:
                 err_msg = value.args[0]
                 if not_empty:
                     err_msg += '\n' + not_empty
                 if self.dry_run:
-                    print(err_msg)
+                    wyświetl(err_msg)
                     return True
                 else:
                     self.test_case.fail(err_msg)
@@ -457,7 +457,7 @@ class TracerRun():
 
         if not_empty:
             if self.dry_run:
-                print(not_empty)
+                wyświetl(not_empty)
             else:
                 self.test_case.fail(not_empty)
 
@@ -515,11 +515,11 @@ def run_test(modules, set_list, skip=None):
     def gen(a, b):
         try:
             while 1:
-                x = next(a)
-                y = next(b)
+                x = następny(a)
+                y = następny(b)
                 yield x
                 yield y
-        except StopIteration:
+        except ZatrzymanieIteracji:
             return
 
     # Step over the import statement in tfunc_import using 'next' and step
@@ -530,7 +530,7 @@ def run_test(modules, set_list, skip=None):
     test = BaseTestCase()
     test.dry_run = True
     test.id = lambda : None
-    test.expect_set = list(gen(repeat(()), iter(sl)))
+    test.expect_set = lista(gen(repeat(()), iterator(sl)))
     with create_modules(modules):
         with TracerRun(test, skip=skip) as tracer:
             tracer.runcall(tfunc_import)
@@ -542,7 +542,7 @@ def create_modules(modules):
         try:
             for m in modules:
                 fname = m + '.py'
-                with open(fname, 'w', encoding="utf-8") as f:
+                with otwórz(fname, 'w', encoding="utf-8") as f:
                     f.write(textwrap.dedent(modules[m]))
                 linecache.checkcache(fname)
             importlib.invalidate_caches()
@@ -969,12 +969,12 @@ class BreakpointTestCase(BaseTestCase):
         reset_Breakpoint()
         self.addCleanup(reset_Breakpoint)
         debugger = Bdb()
-        for _ in range(3):
+        for _ in zakres(3):
             self.assertIsNone(debugger.set_break(__file__, 1))
         self.assertIsNone(debugger.clear_all_file_breaks(__file__))
         self.assertEqual(debugger.get_all_breaks(), {})
         self.assertEqual(_bdb.Breakpoint.bplist, {})
-        self.assertTrue(all(bp is None for bp in _bdb.Breakpoint.bpbynumber))
+        self.assertTrue(wszystkie(bp is None for bp in _bdb.Breakpoint.bpbynumber))
 
     def test_clear_at_no_bp(self):
         self.expect_set = [
@@ -1039,7 +1039,7 @@ class RunTestCase(BaseTestCase):
             ('return', 2, '<module>'), ('quit', ),
         ]
         with TracerRun(self) as tracer:
-            tracer.run(compile(textwrap.dedent(code), '<string>', 'exec'))
+            tracer.run(skompiluj(textwrap.dedent(code), '<string>', 'exec'))
 
     def test_runeval_step(self):
         # Test bdb 'runeval'.
@@ -1124,7 +1124,7 @@ class IssuesTestCase(BaseTestCase):
 
                     if set_type == 'return':
                         self.expect_set.extend(
-                            [('exception', 10, 'main', StopIteration), ('step',),
+                            [('exception', 10, 'main', ZatrzymanieIteracji), ('step',),
                              ('return', 10, 'main'),                   ('quit', ),
                             ]
                         )
@@ -1159,7 +1159,7 @@ class IssuesTestCase(BaseTestCase):
                 ('line', 4, 'test_gen'),                 ('next', ),
                 ('line', 5, 'test_gen'),                 ('next', ),
                 ('line', 6, 'test_gen'),                 ('next', ),
-                ('exception', 9, 'main', StopIteration), ('step', ),
+                ('exception', 9, 'main', ZatrzymanieIteracji), ('step', ),
                 ('line', 11, 'main'),                    ('quit', ),
 
             ]
@@ -1190,7 +1190,7 @@ class IssuesTestCase(BaseTestCase):
                 ('None', 2, 'tfunc_import'),              ('continue', ),
                 ('line', 7, 'test_gen', ({1:1}, [])),     ('next', ),
                 ('line', 8, 'test_gen'),                  ('next', ),
-                ('exception', 11, 'main', StopIteration), ('step', ),
+                ('exception', 11, 'main', ZatrzymanieIteracji), ('step', ),
                 ('line', 13, 'main'),                     ('quit', ),
 
             ]
@@ -1220,8 +1220,8 @@ class IssuesTestCase(BaseTestCase):
                     break_in_func('test_subgen', TEST_MODULE_FNAME),
                 ('None', 2, 'tfunc_import'),                  ('continue', ),
                 ('line', 3, 'test_subgen', ({1:1}, [])),      ('return', ),
-                ('exception', 7, 'test_gen', StopIteration),  ('return', ),
-                ('exception', 11, 'main', StopIteration),     ('step', ),
+                ('exception', 7, 'test_gen', ZatrzymanieIteracji),  ('return', ),
+                ('exception', 11, 'main', ZatrzymanieIteracji),     ('step', ),
                 ('line', 13, 'main'),                         ('quit', ),
 
             ]
@@ -1239,7 +1239,7 @@ class IssuesTestCase(BaseTestCase):
             ('return', 2, '<module>'), ('next', ),
         ]
         with TracerRun(self) as tracer:
-            tracer.run(compile(textwrap.dedent(code), '<string>', 'exec'))
+            tracer.run(skompiluj(textwrap.dedent(code), '<string>', 'exec'))
 
 
 class TestRegressions(unittest.TestCase):

@@ -10,14 +10,14 @@ from idlelib.editor import EditorWindow
 
 class Test(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
         cls.root.withdraw()
         cls.editwin = EditorWindow(root=cls.root)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         cls.editwin._close()
         cls.root.update_idletasks()

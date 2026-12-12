@@ -38,17 +38,17 @@ class ReadTestBase:
 
     def test_open_r_buffering_error(self):
         p = self.root / 'fileA'
-        self.assertRaises(ValueError, vfsopen, p, 'r', buffering=0)
-        self.assertRaises(ValueError, vfsopen, p, 'r', buffering=1)
-        self.assertRaises(ValueError, vfsopen, p, 'r', buffering=1024)
+        self.assertRaises(BłądWartości, vfsopen, p, 'r', buffering=0)
+        self.assertRaises(BłądWartości, vfsopen, p, 'r', buffering=1)
+        self.assertRaises(BłądWartości, vfsopen, p, 'r', buffering=1024)
 
     @unittest.skipIf(
-        not getattr(sys.flags, 'warn_default_encoding', 0),
+        not pobierz_atrybut(sys.flags, 'warn_default_encoding', 0),
         "Requires warn_default_encoding",
     )
     def test_open_r_encoding_warning(self):
         p = self.root / 'fileA'
-        with self.assertWarns(EncodingWarning) as wc:
+        with self.assertWarns(OstrzeżenieKodowania) as wc:
             with vfsopen(p, 'r'):
                 pass
         self.assertEqual(wc.filename, __file__)
@@ -57,9 +57,9 @@ class ReadTestBase:
         p = self.root / 'fileA'
         with vfsopen(p, 'rb') as f:
             self.assertEqual(f.read(), b'this is file A\n')
-        self.assertRaises(ValueError, vfsopen, p, 'rb', encoding='utf8')
-        self.assertRaises(ValueError, vfsopen, p, 'rb', errors='strict')
-        self.assertRaises(ValueError, vfsopen, p, 'rb', newline='')
+        self.assertRaises(BłądWartości, vfsopen, p, 'rb', encoding='utf8')
+        self.assertRaises(BłądWartości, vfsopen, p, 'rb', errors='strict')
+        self.assertRaises(BłądWartości, vfsopen, p, 'rb', newline='')
 
     def test_read_bytes(self):
         p = self.root / 'fileA'
@@ -74,12 +74,12 @@ class ReadTestBase:
         self.assertEqual(q.read_text(encoding='utf-8', errors='ignore'), 'bcdefg')
 
     @unittest.skipIf(
-        not getattr(sys.flags, 'warn_default_encoding', 0),
+        not pobierz_atrybut(sys.flags, 'warn_default_encoding', 0),
         "Requires warn_default_encoding",
     )
     def test_read_text_encoding_warning(self):
         p = self.root / 'fileA'
-        with self.assertWarns(EncodingWarning) as wc:
+        with self.assertWarns(OstrzeżenieKodowania) as wc:
             p.read_text()
         self.assertEqual(wc.filename, __file__)
 
@@ -98,12 +98,12 @@ class ReadTestBase:
         if self.ground.can_symlink:
             expected += ['linkA', 'linkB', 'brokenLink', 'brokenLinkLoop']
         expected = {self.root.joinpath(name) for name in expected}
-        actual = set(self.root.iterdir())
+        actual = zbiór(self.root.iterdir())
         self.assertEqual(actual, expected)
 
     def test_iterdir_nodir(self):
         p = self.root / 'fileA'
-        self.assertRaises(OSError, p.iterdir)
+        self.assertRaises(BłądSystemuOperacyjnego, p.iterdir)
 
     def test_iterdir_info(self):
         for child in self.root.iterdir():
@@ -121,12 +121,12 @@ class ReadTestBase:
             if altsep:
                 expected = {name.replace(altsep, sep) for name in expected}
             expected = {p.joinpath(name) for name in expected}
-            actual = set(p.glob(pattern, recurse_symlinks=True))
+            actual = zbiór(p.glob(pattern, recurse_symlinks=True))
             self.assertEqual(actual, expected)
 
         it = p.glob("fileA")
         self.assertIsInstance(it, collections.abc.Iterator)
-        self.assertEqual(list(it), [p.joinpath("fileA")])
+        self.assertEqual(lista(it), [p.joinpath("fileA")])
         check("*A", ["dirA", "fileA", "linkA"])
         check("*A", ['dirA', 'fileA', 'linkA'])
         check("*B/*", ["dirB/fileB", "linkB/fileB"])
@@ -158,13 +158,13 @@ class ReadTestBase:
         check("**/file*",
               ["fileA", "dirA/linkC/fileB", "dirB/fileB", "dirC/fileC", "dirC/dirD/fileD",
                "linkB/fileB"])
-        with self.assertRaisesRegex(ValueError, 'Unacceptable pattern'):
-            list(p.glob(''))
+        with self.assertRaisesRegex(BłądWartości, 'Unacceptable pattern'):
+            lista(p.glob(''))
 
     def test_walk_top_down(self):
         it = self.root.walk()
 
-        path, dirnames, filenames = next(it)
+        path, dirnames, filenames = następny(it)
         dirnames.sort()
         filenames.sort()
         self.assertEqual(path, self.root)
@@ -172,32 +172,32 @@ class ReadTestBase:
         self.assertEqual(filenames, ['brokenLink', 'brokenLinkLoop', 'fileA', 'linkA', 'linkB']
                                     if self.ground.can_symlink else ['fileA'])
 
-        path, dirnames, filenames = next(it)
+        path, dirnames, filenames = następny(it)
         self.assertEqual(path, self.root / 'dirA')
         self.assertEqual(dirnames, [])
         self.assertEqual(filenames, ['linkC'] if self.ground.can_symlink else [])
 
-        path, dirnames, filenames = next(it)
+        path, dirnames, filenames = następny(it)
         self.assertEqual(path, self.root / 'dirB')
         self.assertEqual(dirnames, [])
         self.assertEqual(filenames, ['fileB'])
 
-        path, dirnames, filenames = next(it)
+        path, dirnames, filenames = następny(it)
         filenames.sort()
         self.assertEqual(path, self.root / 'dirC')
         self.assertEqual(dirnames, ['dirD'])
         self.assertEqual(filenames, ['fileC', 'novel.txt'])
 
-        path, dirnames, filenames = next(it)
+        path, dirnames, filenames = następny(it)
         self.assertEqual(path, self.root / 'dirC' / 'dirD')
         self.assertEqual(dirnames, [])
         self.assertEqual(filenames, ['fileD'])
 
-        self.assertRaises(StopIteration, next, it)
+        self.assertRaises(ZatrzymanieIteracji, następny, it)
 
     def test_walk_prune(self):
         expected = {self.root, self.root / 'dirA', self.root / 'dirC', self.root / 'dirC' / 'dirD'}
-        actual = set()
+        actual = zbiór()
         for path, dirnames, filenames in self.root.walk():
             actual.add(path)
             if path == self.root:
@@ -212,8 +212,8 @@ class ReadTestBase:
                 self.assertTrue(seen_dira)
                 self.assertTrue(seen_dirb)
                 self.assertTrue(seen_dirc)
-                self.assertEqual(sorted(dirnames), ['dirA', 'dirB', 'dirC'])
-                self.assertEqual(sorted(filenames),
+                self.assertEqual(posortuj(dirnames), ['dirA', 'dirB', 'dirC'])
+                self.assertEqual(posortuj(filenames),
                                  ['brokenLink', 'brokenLinkLoop', 'fileA', 'linkA', 'linkB']
                                  if self.ground.can_symlink else ['fileA'])
                 seen_root = True
@@ -234,7 +234,7 @@ class ReadTestBase:
                 self.assertFalse(seen_dirc)
                 self.assertTrue(seen_dird)
                 self.assertEqual(dirnames, ['dirD'])
-                self.assertEqual(sorted(filenames), ['fileC', 'novel.txt'])
+                self.assertEqual(posortuj(filenames), ['fileC', 'novel.txt'])
                 seen_dirc = True
             elif path == self.root / 'dirC' / 'dirD':
                 self.assertFalse(seen_root)
@@ -244,7 +244,7 @@ class ReadTestBase:
                 self.assertEqual(filenames, ['fileD'])
                 seen_dird = True
             else:
-                raise AssertionError(f"Unexpected path: {path}")
+                raise BłądWarunku(f"Unexpected path: {path}")
         self.assertTrue(seen_root)
 
     def test_info_exists(self):
@@ -331,7 +331,7 @@ class ReadTestBase:
 
     def test_invalid_mode(self):
         p = self.root / 'fileA'
-        with self.assertRaisesRegex(ValueError, 'invalid mode'):
+        with self.assertRaisesRegex(BłądWartości, 'invalid mode'):
             vfsopen(p, 'q')
 
 

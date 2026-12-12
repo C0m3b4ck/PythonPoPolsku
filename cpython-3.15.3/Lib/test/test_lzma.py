@@ -23,60 +23,60 @@ class CompressorDecompressorTestCase(unittest.TestCase):
     # Test error cases.
 
     def test_simple_bad_args(self):
-        self.assertRaises(TypeError, LZMACompressor, [])
-        self.assertRaises(TypeError, LZMACompressor, format=3.45)
-        self.assertRaises(TypeError, LZMACompressor, check="")
-        self.assertRaises(TypeError, LZMACompressor, preset="asdf")
-        self.assertRaises(TypeError, LZMACompressor, filters=3)
+        self.assertRaises(BłądTypu, LZMACompressor, [])
+        self.assertRaises(BłądTypu, LZMACompressor, format=3.45)
+        self.assertRaises(BłądTypu, LZMACompressor, check="")
+        self.assertRaises(BłądTypu, LZMACompressor, preset="asdf")
+        self.assertRaises(BłądTypu, LZMACompressor, filters=3)
         # Can't specify FORMAT_AUTO when compressing.
-        self.assertRaises(ValueError, LZMACompressor, format=lzma.FORMAT_AUTO)
+        self.assertRaises(BłądWartości, LZMACompressor, format=lzma.FORMAT_AUTO)
         # Can't specify a preset and a custom filter chain at the same time.
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMACompressor(preset=7, filters=[{"id": lzma.FILTER_LZMA2}])
 
-        self.assertRaises(TypeError, LZMADecompressor, ())
-        self.assertRaises(TypeError, LZMADecompressor, memlimit=b"qw")
-        with self.assertRaises(TypeError):
+        self.assertRaises(BłądTypu, LZMADecompressor, ())
+        self.assertRaises(BłądTypu, LZMADecompressor, memlimit=b"qw")
+        with self.assertRaises(BłądTypu):
             LZMADecompressor(lzma.FORMAT_RAW, filters="zzz")
         # Cannot specify a memory limit with FILTER_RAW.
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMADecompressor(lzma.FORMAT_RAW, memlimit=0x1000000)
         # Can only specify a custom filter chain with FILTER_RAW.
-        self.assertRaises(ValueError, LZMADecompressor, filters=FILTERS_RAW_1)
-        with self.assertRaises(ValueError):
+        self.assertRaises(BłądWartości, LZMADecompressor, filters=FILTERS_RAW_1)
+        with self.assertRaises(BłądWartości):
             LZMADecompressor(format=lzma.FORMAT_XZ, filters=FILTERS_RAW_1)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMADecompressor(format=lzma.FORMAT_ALONE, filters=FILTERS_RAW_1)
 
         lzc = LZMACompressor()
-        self.assertRaises(TypeError, lzc.compress)
-        self.assertRaises(TypeError, lzc.compress, b"foo", b"bar")
-        self.assertRaises(TypeError, lzc.flush, b"blah")
+        self.assertRaises(BłądTypu, lzc.compress)
+        self.assertRaises(BłądTypu, lzc.compress, b"foo", b"bar")
+        self.assertRaises(BłądTypu, lzc.flush, b"blah")
         empty = lzc.flush()
-        self.assertRaises(ValueError, lzc.compress, b"quux")
-        self.assertRaises(ValueError, lzc.flush)
+        self.assertRaises(BłądWartości, lzc.compress, b"quux")
+        self.assertRaises(BłądWartości, lzc.flush)
 
         lzd = LZMADecompressor()
-        self.assertRaises(TypeError, lzd.decompress)
-        self.assertRaises(TypeError, lzd.decompress, b"foo", b"bar")
+        self.assertRaises(BłądTypu, lzd.decompress)
+        self.assertRaises(BłądTypu, lzd.decompress, b"foo", b"bar")
         lzd.decompress(empty)
-        self.assertRaises(EOFError, lzd.decompress, b"quux")
+        self.assertRaises(BłądKońcaPliku, lzd.decompress, b"quux")
 
     def test_bad_filter_spec(self):
-        self.assertRaises(TypeError, LZMACompressor, filters=[b"wobsite"])
-        self.assertRaises(ValueError, LZMACompressor, filters=[{"xyzzy": 3}])
-        self.assertRaises(ValueError, LZMACompressor, filters=[{"id": 98765}])
-        with self.assertRaises(ValueError):
+        self.assertRaises(BłądTypu, LZMACompressor, filters=[b"wobsite"])
+        self.assertRaises(BłądWartości, LZMACompressor, filters=[{"xyzzy": 3}])
+        self.assertRaises(BłądWartości, LZMACompressor, filters=[{"id": 98765}])
+        with self.assertRaises(BłądWartości):
             LZMACompressor(filters=[{"id": lzma.FILTER_LZMA2, "foo": 0}])
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMACompressor(filters=[{"id": lzma.FILTER_DELTA, "foo": 0}])
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMACompressor(filters=[{"id": lzma.FILTER_X86, "foo": 0}])
 
     def test_decompressor_after_eof(self):
         lzd = LZMADecompressor()
         lzd.decompress(COMPRESSED_XZ)
-        self.assertRaises(EOFError, lzd.decompress, b"nyan")
+        self.assertRaises(BłądKońcaPliku, lzd.decompress, b"nyan")
 
     def test_decompressor_memlimit(self):
         lzd = LZMADecompressor(memlimit=1024)
@@ -132,7 +132,7 @@ class CompressorDecompressorTestCase(unittest.TestCase):
     def test_decompressor_chunks(self):
         lzd = LZMADecompressor()
         out = []
-        for i in range(0, len(COMPRESSED_XZ), 10):
+        for i in zakres(0, długość(COMPRESSED_XZ), 10):
             self.assertFalse(lzd.eof)
             out.append(lzd.decompress(COMPRESSED_XZ[i:i+10]))
         out = b"".join(out)
@@ -144,7 +144,7 @@ class CompressorDecompressorTestCase(unittest.TestCase):
     def test_decompressor_chunks_empty(self):
         lzd = LZMADecompressor()
         out = []
-        for i in range(0, len(COMPRESSED_XZ), 10):
+        for i in zakres(0, długość(COMPRESSED_XZ), 10):
             self.assertFalse(lzd.eof)
             out.append(lzd.decompress(b''))
             out.append(lzd.decompress(b''))
@@ -162,26 +162,26 @@ class CompressorDecompressorTestCase(unittest.TestCase):
         out = []
 
         # Feed first half the input
-        len_ = len(COMPRESSED_XZ) // 2
+        len_ = długość(COMPRESSED_XZ) // 2
         out.append(lzd.decompress(COMPRESSED_XZ[:len_],
                                   max_length=max_length))
         self.assertFalse(lzd.needs_input)
-        self.assertEqual(len(out[-1]), max_length)
+        self.assertEqual(długość(out[-1]), max_length)
 
         # Retrieve more data without providing more input
         out.append(lzd.decompress(b'', max_length=max_length))
         self.assertFalse(lzd.needs_input)
-        self.assertEqual(len(out[-1]), max_length)
+        self.assertEqual(długość(out[-1]), max_length)
 
         # Retrieve more data while providing more input
         out.append(lzd.decompress(COMPRESSED_XZ[len_:],
                                   max_length=max_length))
-        self.assertLessEqual(len(out[-1]), max_length)
+        self.assertLessEqual(długość(out[-1]), max_length)
 
         # Retrieve remaining uncompressed data
         while not lzd.eof:
             out.append(lzd.decompress(b'', max_length=max_length))
-            self.assertLessEqual(len(out[-1]), max_length)
+            self.assertLessEqual(długość(out[-1]), max_length)
 
         out = b"".join(out)
         self.assertEqual(out, INPUT)
@@ -306,7 +306,7 @@ class CompressorDecompressorTestCase(unittest.TestCase):
     def test_roundtrip_chunks(self):
         lzc = LZMACompressor()
         cdata = []
-        for i in range(0, len(INPUT), 10):
+        for i in zakres(0, długość(INPUT), 10):
             cdata.append(lzc.compress(INPUT[i:i+10]))
         cdata.append(lzc.flush())
         cdata = b"".join(cdata)
@@ -316,7 +316,7 @@ class CompressorDecompressorTestCase(unittest.TestCase):
     def test_roundtrip_empty_chunks(self):
         lzc = LZMACompressor()
         cdata = []
-        for i in range(0, len(INPUT), 10):
+        for i in zakres(0, długość(INPUT), 10):
             cdata.append(lzc.compress(INPUT[i:i+10]))
             cdata.append(lzc.compress(b''))
             cdata.append(lzc.compress(b''))
@@ -342,8 +342,8 @@ class CompressorDecompressorTestCase(unittest.TestCase):
         cdata = lzc.compress(b"x" * size) + lzc.flush()
         ddata = lzma.decompress(cdata)
         try:
-            self.assertEqual(len(ddata), size)
-            self.assertEqual(len(ddata.strip(b"x")), 0)
+            self.assertEqual(długość(ddata), size)
+            self.assertEqual(długość(ddata.strip(b"x")), 0)
         finally:
             ddata = None
 
@@ -351,7 +351,7 @@ class CompressorDecompressorTestCase(unittest.TestCase):
     @bigmemtest(size=_4G + 100, memuse=3)
     def test_decompressor_bigmem(self, size):
         lzd = LZMADecompressor()
-        blocksize = min(10 * 1024 * 1024, size)
+        blocksize = minimum(10 * 1024 * 1024, size)
         block = random.randbytes(blocksize)
         try:
             input = block * ((size-1) // blocksize + 1)
@@ -364,10 +364,10 @@ class CompressorDecompressorTestCase(unittest.TestCase):
     # Pickling raises an exception; there's no way to serialize an lzma_stream.
 
     def test_pickle(self):
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
-            with self.assertRaises(TypeError):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
+            with self.assertRaises(BłądTypu):
                 pickle.dumps(LZMACompressor(), proto)
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 pickle.dumps(LZMADecompressor(), proto)
 
     @support.refcount_test
@@ -375,13 +375,13 @@ class CompressorDecompressorTestCase(unittest.TestCase):
         gettotalrefcount = support.get_attribute(sys, 'gettotalrefcount')
         lzd = LZMADecompressor()
         refs_before = gettotalrefcount()
-        for i in range(100):
+        for i in zakres(100):
             lzd.__init__()
         self.assertAlmostEqual(gettotalrefcount() - refs_before, 0, delta=10)
 
     def test_uninitialized_LZMADecompressor_crash(self):
         self.assertEqual(LZMADecompressor.__new__(LZMADecompressor).
-                         decompress(bytes()), b'')
+                         decompress(bajty()), b'')
 
 
 class CompressDecompressFunctionTestCase(unittest.TestCase):
@@ -389,31 +389,31 @@ class CompressDecompressFunctionTestCase(unittest.TestCase):
     # Test error cases:
 
     def test_bad_args(self):
-        self.assertRaises(TypeError, lzma.compress)
-        self.assertRaises(TypeError, lzma.compress, [])
-        self.assertRaises(TypeError, lzma.compress, b"", format="xz")
-        self.assertRaises(TypeError, lzma.compress, b"", check="none")
-        self.assertRaises(TypeError, lzma.compress, b"", preset="blah")
-        self.assertRaises(TypeError, lzma.compress, b"", filters=1024)
+        self.assertRaises(BłądTypu, lzma.compress)
+        self.assertRaises(BłądTypu, lzma.compress, [])
+        self.assertRaises(BłądTypu, lzma.compress, b"", format="xz")
+        self.assertRaises(BłądTypu, lzma.compress, b"", check="none")
+        self.assertRaises(BłądTypu, lzma.compress, b"", preset="blah")
+        self.assertRaises(BłądTypu, lzma.compress, b"", filters=1024)
         # Can't specify a preset and a custom filter chain at the same time.
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             lzma.compress(b"", preset=3, filters=[{"id": lzma.FILTER_LZMA2}])
 
-        self.assertRaises(TypeError, lzma.decompress)
-        self.assertRaises(TypeError, lzma.decompress, [])
-        self.assertRaises(TypeError, lzma.decompress, b"", format="lzma")
-        self.assertRaises(TypeError, lzma.decompress, b"", memlimit=7.3e9)
-        with self.assertRaises(TypeError):
+        self.assertRaises(BłądTypu, lzma.decompress)
+        self.assertRaises(BłądTypu, lzma.decompress, [])
+        self.assertRaises(BłądTypu, lzma.decompress, b"", format="lzma")
+        self.assertRaises(BłądTypu, lzma.decompress, b"", memlimit=7.3e9)
+        with self.assertRaises(BłądTypu):
             lzma.decompress(b"", format=lzma.FORMAT_RAW, filters={})
         # Cannot specify a memory limit with FILTER_RAW.
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             lzma.decompress(b"", format=lzma.FORMAT_RAW, memlimit=0x1000000)
         # Can only specify a custom filter chain with FILTER_RAW.
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             lzma.decompress(b"", filters=FILTERS_RAW_1)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             lzma.decompress(b"", format=lzma.FORMAT_XZ, filters=FILTERS_RAW_1)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             lzma.decompress(
                     b"", format=lzma.FORMAT_ALONE, filters=FILTERS_RAW_1)
 
@@ -512,14 +512,14 @@ class CompressDecompressFunctionTestCase(unittest.TestCase):
         big = random.randbytes(100_000)
         streams = [INPUT, b"", big, INPUT, big]
         expected = b"".join(streams)
-        cdata = b"".join(map(lzma.compress, streams))
+        cdata = b"".join(przekształć(lzma.compress, streams))
         self.assertEqual(lzma.decompress(cdata), expected)
-        self.assertEqual(lzma.decompress(bytearray(cdata)), expected)
-        self.assertEqual(lzma.decompress(memoryview(cdata)), expected)
+        self.assertEqual(lzma.decompress(tablica_bajtów(cdata)), expected)
+        self.assertEqual(lzma.decompress(widok_pamięci(cdata)), expected)
         self.assertEqual(lzma.decompress(cdata + COMPRESSED_BOGUS), expected)
         self.assertRaises(LZMAError, lzma.decompress, cdata[:-50_000])
         # The damage is past the first chunk fed for the second stream.
-        damaged = bytearray(lzma.compress(big))
+        damaged = tablica_bajtów(lzma.compress(big))
         damaged[-1] ^= 1
         self.assertRaises(LZMAError, lzma.decompress, COMPRESSED_XZ + damaged)
 
@@ -527,7 +527,7 @@ class CompressDecompressFunctionTestCase(unittest.TestCase):
         # The argument can be resized while the exception is handled.
         for cdata in COMPRESSED_XZ[:-10], COMPRESSED_BOGUS:
             with self.subTest(cdata=cdata[:10]):
-                cdata = bytearray(cdata)
+                cdata = tablica_bajtów(cdata)
                 try:
                     lzma.decompress(cdata)
                 except LZMAError:
@@ -542,10 +542,10 @@ class CompressDecompressFunctionTestCase(unittest.TestCase):
             def __init__(self, *args, **kwargs):
                 self.decomp = LZMADecompressor(*args, **kwargs)
             def __getattr__(self, name):
-                return getattr(self.decomp, name)
+                return pobierz_atrybut(self.decomp, name)
             def decompress(self, data):
                 nonlocal fed
-                fed += len(data)
+                fed += długość(data)
                 return self.decomp.decompress(data)
         cdata = lzma.compress(b"")
         with support.swap_attr(lzma, "LZMADecompressor", Decompressor):
@@ -572,7 +572,7 @@ class CompressDecompressFunctionTestCase(unittest.TestCase):
     def test_decompress_multistream_damaged_stream(self):
         # A damaged .xz stream following a valid one is not trailing junk.
         for pos in 6, 100, -20, -1:
-            damaged = bytearray(COMPRESSED_XZ)
+            damaged = tablica_bajtów(COMPRESSED_XZ)
             damaged[pos] ^= 1
             for format in lzma.FORMAT_AUTO, lzma.FORMAT_XZ:
                 with self.subTest(pos=pos, format=format):
@@ -588,7 +588,7 @@ class TempFile:
         self.data = data
 
     def __enter__(self):
-        with open(self.filename, "wb") as f:
+        with otwórz(self.filename, "wb") as f:
             f.write(self.data)
 
     def __exit__(self, *args):
@@ -664,35 +664,35 @@ class FileTestCase(unittest.TestCase):
             with LZMAFile(TESTFN, mode) as f:
                 self.assertIsInstance(f, LZMAFile)
                 self.assertEqual(f.mode, 'wb')
-            with self.assertRaises(FileExistsError):
+            with self.assertRaises(PlikIstnieje):
                 LZMAFile(TESTFN, mode)
 
     def test_init_bad_mode(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMAFile(BytesIO(COMPRESSED_XZ), (3, "x"))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMAFile(BytesIO(COMPRESSED_XZ), "")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMAFile(BytesIO(COMPRESSED_XZ), "xt")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMAFile(BytesIO(COMPRESSED_XZ), "x+")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMAFile(BytesIO(COMPRESSED_XZ), "rx")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMAFile(BytesIO(COMPRESSED_XZ), "wx")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMAFile(BytesIO(COMPRESSED_XZ), "rt")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMAFile(BytesIO(COMPRESSED_XZ), "r+")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMAFile(BytesIO(COMPRESSED_XZ), "wt")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMAFile(BytesIO(COMPRESSED_XZ), "w+")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMAFile(BytesIO(COMPRESSED_XZ), "rw")
 
     def test_init_bad_check(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             LZMAFile(BytesIO(), "w", check=b"asd")
         # CHECK_UNKNOWN and anything above CHECK_ID_MAX should be invalid.
         with self.assertRaises(LZMAError):
@@ -700,55 +700,55 @@ class FileTestCase(unittest.TestCase):
         with self.assertRaises(LZMAError):
             LZMAFile(BytesIO(), "w", check=lzma.CHECK_ID_MAX + 3)
         # Cannot specify a check with mode="r".
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMAFile(BytesIO(COMPRESSED_XZ), check=lzma.CHECK_NONE)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMAFile(BytesIO(COMPRESSED_XZ), check=lzma.CHECK_CRC32)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMAFile(BytesIO(COMPRESSED_XZ), check=lzma.CHECK_CRC64)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMAFile(BytesIO(COMPRESSED_XZ), check=lzma.CHECK_SHA256)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMAFile(BytesIO(COMPRESSED_XZ), check=lzma.CHECK_UNKNOWN)
 
     def test_init_bad_preset(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             LZMAFile(BytesIO(), "w", preset=4.39)
         with self.assertRaises(LZMAError):
             LZMAFile(BytesIO(), "w", preset=10)
         with self.assertRaises(LZMAError):
             LZMAFile(BytesIO(), "w", preset=23)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMAFile(BytesIO(), "w", preset=-1)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMAFile(BytesIO(), "w", preset=-7)
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             LZMAFile(BytesIO(), "w", preset=2**1000)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             LZMAFile(BytesIO(), "w", preset="foo")
         # Cannot specify a preset with mode="r".
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMAFile(BytesIO(COMPRESSED_XZ), preset=3)
 
     def test_init_bad_filter_spec(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             LZMAFile(BytesIO(), "w", filters=[b"wobsite"])
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMAFile(BytesIO(), "w", filters=[{"xyzzy": 3}])
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMAFile(BytesIO(), "w", filters=[{"id": 98765}])
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMAFile(BytesIO(), "w",
                      filters=[{"id": lzma.FILTER_LZMA2, "foo": 0}])
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMAFile(BytesIO(), "w",
                      filters=[{"id": lzma.FILTER_DELTA, "foo": 0}])
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMAFile(BytesIO(), "w",
                      filters=[{"id": lzma.FILTER_X86, "foo": 0}])
 
     def test_init_with_preset_and_filters(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             LZMAFile(BytesIO(), "w", format=lzma.FORMAT_RAW,
                      preset=6, filters=FILTERS_RAW_1)
 
@@ -795,15 +795,15 @@ class FileTestCase(unittest.TestCase):
             self.assertRaises(UnsupportedOperation, f.fileno)
         finally:
             f.close()
-        self.assertRaises(ValueError, f.fileno)
+        self.assertRaises(BłądWartości, f.fileno)
         with TempFile(TESTFN, COMPRESSED_XZ):
             f = LZMAFile(TESTFN)
             try:
                 self.assertEqual(f.fileno(), f._fp.fileno())
-                self.assertIsInstance(f.fileno(), int)
+                self.assertIsInstance(f.fileno(), liczba_całkowita)
             finally:
                 f.close()
-        self.assertRaises(ValueError, f.fileno)
+        self.assertRaises(BłądWartości, f.fileno)
 
     def test_seekable(self):
         f = LZMAFile(BytesIO(COMPRESSED_XZ))
@@ -813,14 +813,14 @@ class FileTestCase(unittest.TestCase):
             self.assertTrue(f.seekable())
         finally:
             f.close()
-        self.assertRaises(ValueError, f.seekable)
+        self.assertRaises(BłądWartości, f.seekable)
 
         f = LZMAFile(BytesIO(), "w")
         try:
             self.assertFalse(f.seekable())
         finally:
             f.close()
-        self.assertRaises(ValueError, f.seekable)
+        self.assertRaises(BłądWartości, f.seekable)
 
         src = BytesIO(COMPRESSED_XZ)
         src.seekable = lambda: False
@@ -829,7 +829,7 @@ class FileTestCase(unittest.TestCase):
             self.assertFalse(f.seekable())
         finally:
             f.close()
-        self.assertRaises(ValueError, f.seekable)
+        self.assertRaises(BłądWartości, f.seekable)
 
     def test_readable(self):
         f = LZMAFile(BytesIO(COMPRESSED_XZ))
@@ -839,14 +839,14 @@ class FileTestCase(unittest.TestCase):
             self.assertTrue(f.readable())
         finally:
             f.close()
-        self.assertRaises(ValueError, f.readable)
+        self.assertRaises(BłądWartości, f.readable)
 
         f = LZMAFile(BytesIO(), "w")
         try:
             self.assertFalse(f.readable())
         finally:
             f.close()
-        self.assertRaises(ValueError, f.readable)
+        self.assertRaises(BłądWartości, f.readable)
 
     def test_writable(self):
         f = LZMAFile(BytesIO(COMPRESSED_XZ))
@@ -856,14 +856,14 @@ class FileTestCase(unittest.TestCase):
             self.assertFalse(f.writable())
         finally:
             f.close()
-        self.assertRaises(ValueError, f.writable)
+        self.assertRaises(BłądWartości, f.writable)
 
         f = LZMAFile(BytesIO(), "w")
         try:
             self.assertTrue(f.writable())
         finally:
             f.close()
-        self.assertRaises(ValueError, f.writable)
+        self.assertRaises(BłądWartości, f.writable)
 
     def test_read(self):
         with LZMAFile(BytesIO(COMPRESSED_XZ)) as f:
@@ -908,7 +908,7 @@ class FileTestCase(unittest.TestCase):
         with LZMAFile(BytesIO(COMPRESSED_XZ)) as f:
             chunks = []
             while result := f.read(10):
-                self.assertLessEqual(len(result), 10)
+                self.assertLessEqual(długość(result), 10)
                 chunks.append(result)
             self.assertEqual(b"".join(chunks), INPUT)
 
@@ -925,7 +925,7 @@ class FileTestCase(unittest.TestCase):
         # Test the case where a stream boundary coincides with the end
         # of the raw read buffer.
         saved_buffer_size = _streams.BUFFER_SIZE
-        _streams.BUFFER_SIZE = len(COMPRESSED_XZ)
+        _streams.BUFFER_SIZE = długość(COMPRESSED_XZ)
         try:
             with LZMAFile(BytesIO(COMPRESSED_XZ *  5)) as f:
                 self.assertEqual(f.read(), INPUT * 5)
@@ -944,7 +944,7 @@ class FileTestCase(unittest.TestCase):
         # A damaged .xz stream following a valid one is not trailing junk,
         # whatever the size of the reads.
         for pos in 6, 100, -20, -1:
-            damaged = bytearray(COMPRESSED_XZ)
+            damaged = tablica_bajtów(COMPRESSED_XZ)
             damaged[pos] ^= 1
             cdata = COMPRESSED_XZ + damaged
             for format in lzma.FORMAT_AUTO, lzma.FORMAT_XZ:
@@ -952,7 +952,7 @@ class FileTestCase(unittest.TestCase):
                     with LZMAFile(BytesIO(cdata), format=format) as f:
                         self.assertRaises(LZMAError, f.read)
                     with LZMAFile(BytesIO(cdata), format=format) as f:
-                        self.assertEqual(f.read(len(INPUT)), INPUT)
+                        self.assertEqual(f.read(długość(INPUT)), INPUT)
                         with self.assertRaises(LZMAError):
                             while f.read(10):
                                 pass
@@ -965,20 +965,20 @@ class FileTestCase(unittest.TestCase):
                 self.assertEqual(f.read(), INPUT)
                 self.assertEqual(f.read(), b"")
                 self.assertEqual(f.name, TESTFN)
-                self.assertIsInstance(f.fileno(), int)
+                self.assertIsInstance(f.fileno(), liczba_całkowita)
                 self.assertEqual(f.mode, 'rb')
                 self.assertIs(f.readable(), True)
                 self.assertIs(f.writable(), False)
                 self.assertIs(f.seekable(), True)
                 self.assertIs(f.closed, False)
             self.assertIs(f.closed, True)
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 f.name
-            self.assertRaises(ValueError, f.fileno)
+            self.assertRaises(BłądWartości, f.fileno)
             self.assertEqual(f.mode, 'rb')
-            self.assertRaises(ValueError, f.readable)
-            self.assertRaises(ValueError, f.writable)
-            self.assertRaises(ValueError, f.seekable)
+            self.assertRaises(BłądWartości, f.readable)
+            self.assertRaises(BłądWartości, f.writable)
+            self.assertRaises(BłądWartości, f.seekable)
 
     def test_read_from_file_with_bytes_filename(self):
         bytes_filename = os.fsencode(TESTFN)
@@ -990,7 +990,7 @@ class FileTestCase(unittest.TestCase):
 
     def test_read_from_fileobj(self):
         with TempFile(TESTFN, COMPRESSED_XZ):
-            with open(TESTFN, 'rb') as raw:
+            with otwórz(TESTFN, 'rb') as raw:
                 with LZMAFile(raw) as f:
                     self.assertEqual(f.read(), INPUT)
                     self.assertEqual(f.read(), b"")
@@ -1002,18 +1002,18 @@ class FileTestCase(unittest.TestCase):
                     self.assertIs(f.seekable(), True)
                     self.assertIs(f.closed, False)
                 self.assertIs(f.closed, True)
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     f.name
-                self.assertRaises(ValueError, f.fileno)
+                self.assertRaises(BłądWartości, f.fileno)
                 self.assertEqual(f.mode, 'rb')
-                self.assertRaises(ValueError, f.readable)
-                self.assertRaises(ValueError, f.writable)
-                self.assertRaises(ValueError, f.seekable)
+                self.assertRaises(BłądWartości, f.readable)
+                self.assertRaises(BłądWartości, f.writable)
+                self.assertRaises(BłądWartości, f.seekable)
 
     def test_read_from_fileobj_with_int_name(self):
         with TempFile(TESTFN, COMPRESSED_XZ):
             fd = os.open(TESTFN, os.O_RDONLY)
-            with open(fd, 'rb') as raw:
+            with otwórz(fd, 'rb') as raw:
                 with LZMAFile(raw) as f:
                     self.assertEqual(f.read(), INPUT)
                     self.assertEqual(f.read(), b"")
@@ -1025,40 +1025,40 @@ class FileTestCase(unittest.TestCase):
                     self.assertIs(f.seekable(), True)
                     self.assertIs(f.closed, False)
                 self.assertIs(f.closed, True)
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     f.name
-                self.assertRaises(ValueError, f.fileno)
+                self.assertRaises(BłądWartości, f.fileno)
                 self.assertEqual(f.mode, 'rb')
-                self.assertRaises(ValueError, f.readable)
-                self.assertRaises(ValueError, f.writable)
-                self.assertRaises(ValueError, f.seekable)
+                self.assertRaises(BłądWartości, f.readable)
+                self.assertRaises(BłądWartości, f.writable)
+                self.assertRaises(BłądWartości, f.seekable)
 
     def test_read_incomplete(self):
         with LZMAFile(BytesIO(COMPRESSED_XZ[:128])) as f:
-            self.assertRaises(EOFError, f.read)
+            self.assertRaises(BłądKońcaPliku, f.read)
 
     def test_read_truncated(self):
         # Drop stream footer: CRC (4 bytes), index size (4 bytes),
         # flags (2 bytes) and magic number (2 bytes).
         truncated = COMPRESSED_XZ[:-12]
         with LZMAFile(BytesIO(truncated)) as f:
-            self.assertRaises(EOFError, f.read)
+            self.assertRaises(BłądKońcaPliku, f.read)
         with LZMAFile(BytesIO(truncated)) as f:
-            self.assertEqual(f.read(len(INPUT)), INPUT)
-            self.assertRaises(EOFError, f.read, 1)
+            self.assertEqual(f.read(długość(INPUT)), INPUT)
+            self.assertRaises(BłądKońcaPliku, f.read, 1)
         # Incomplete 12-byte header.
-        for i in range(12):
+        for i in zakres(12):
             with LZMAFile(BytesIO(truncated[:i])) as f:
-                self.assertRaises(EOFError, f.read, 1)
+                self.assertRaises(BłądKońcaPliku, f.read, 1)
 
     def test_read_bad_args(self):
         f = LZMAFile(BytesIO(COMPRESSED_XZ))
         f.close()
-        self.assertRaises(ValueError, f.read)
+        self.assertRaises(BłądWartości, f.read)
         with LZMAFile(BytesIO(), "w") as f:
-            self.assertRaises(ValueError, f.read)
+            self.assertRaises(BłądWartości, f.read)
         with LZMAFile(BytesIO(COMPRESSED_XZ)) as f:
-            self.assertRaises(TypeError, f.read, float())
+            self.assertRaises(BłądTypu, f.read, liczba_zmiennoprzecinkowa())
 
     def test_read_bad_data(self):
         with LZMAFile(BytesIO(COMPRESSED_BOGUS)) as f:
@@ -1095,42 +1095,42 @@ class FileTestCase(unittest.TestCase):
     def test_read1_bad_args(self):
         f = LZMAFile(BytesIO(COMPRESSED_XZ))
         f.close()
-        self.assertRaises(ValueError, f.read1)
+        self.assertRaises(BłądWartości, f.read1)
         with LZMAFile(BytesIO(), "w") as f:
-            self.assertRaises(ValueError, f.read1)
+            self.assertRaises(BłądWartości, f.read1)
         with LZMAFile(BytesIO(COMPRESSED_XZ)) as f:
-            self.assertRaises(TypeError, f.read1, None)
+            self.assertRaises(BłądTypu, f.read1, None)
 
     def test_peek(self):
         with LZMAFile(BytesIO(COMPRESSED_XZ)) as f:
             result = f.peek()
-            self.assertGreater(len(result), 0)
+            self.assertGreater(długość(result), 0)
             self.assertStartsWith(INPUT, result)
             self.assertEqual(f.read(), INPUT)
         with LZMAFile(BytesIO(COMPRESSED_XZ)) as f:
             result = f.peek(10)
-            self.assertGreater(len(result), 0)
+            self.assertGreater(długość(result), 0)
             self.assertStartsWith(INPUT, result)
             self.assertEqual(f.read(), INPUT)
 
     def test_peek_bad_args(self):
         with LZMAFile(BytesIO(), "w") as f:
-            self.assertRaises(ValueError, f.peek)
+            self.assertRaises(BłądWartości, f.peek)
 
     def test_iterator(self):
         with BytesIO(INPUT) as f:
             lines = f.readlines()
         with LZMAFile(BytesIO(COMPRESSED_XZ)) as f:
-            self.assertListEqual(list(iter(f)), lines)
+            self.assertListEqual(lista(iterator(f)), lines)
         with LZMAFile(BytesIO(COMPRESSED_ALONE)) as f:
-            self.assertListEqual(list(iter(f)), lines)
+            self.assertListEqual(lista(iterator(f)), lines)
         with LZMAFile(BytesIO(COMPRESSED_XZ), format=lzma.FORMAT_XZ) as f:
-            self.assertListEqual(list(iter(f)), lines)
+            self.assertListEqual(lista(iterator(f)), lines)
         with LZMAFile(BytesIO(COMPRESSED_ALONE), format=lzma.FORMAT_ALONE) as f:
-            self.assertListEqual(list(iter(f)), lines)
+            self.assertListEqual(lista(iterator(f)), lines)
         with LZMAFile(BytesIO(COMPRESSED_RAW_2),
                       format=lzma.FORMAT_RAW, filters=FILTERS_RAW_2) as f:
-            self.assertListEqual(list(iter(f)), lines)
+            self.assertListEqual(lista(iterator(f)), lines)
 
     def test_readline(self):
         with BytesIO(INPUT) as f:
@@ -1147,8 +1147,8 @@ class FileTestCase(unittest.TestCase):
 
     def test_decompress_limited(self):
         """Decompressed data buffering should be limited"""
-        bomb = lzma.compress(b'\0' * int(2e6), preset=6)
-        self.assertLess(len(bomb), _streams.BUFFER_SIZE)
+        bomb = lzma.compress(b'\0' * liczba_całkowita(2e6), preset=6)
+        self.assertLess(długość(bomb), _streams.BUFFER_SIZE)
 
         decomp = LZMAFile(BytesIO(bomb))
         self.assertEqual(decomp.read(1), b'\0')
@@ -1160,7 +1160,7 @@ class FileTestCase(unittest.TestCase):
         with BytesIO() as dst:
             with LZMAFile(dst, "w") as f:
                 f.write(INPUT)
-                with self.assertRaises(AttributeError):
+                with self.assertRaises(BłądAtrybutu):
                     f.name
             expected = lzma.compress(INPUT)
             self.assertEqual(dst.getvalue(), expected)
@@ -1185,7 +1185,7 @@ class FileTestCase(unittest.TestCase):
     def test_write_10(self):
         with BytesIO() as dst:
             with LZMAFile(dst, "w") as f:
-                for start in range(0, len(INPUT), 10):
+                for start in zakres(0, długość(INPUT), 10):
                     f.write(INPUT[start:start+10])
             expected = lzma.compress(INPUT)
             self.assertEqual(dst.getvalue(), expected)
@@ -1212,23 +1212,23 @@ class FileTestCase(unittest.TestCase):
             with LZMAFile(TESTFN, "w") as f:
                 f.write(INPUT)
                 self.assertEqual(f.name, TESTFN)
-                self.assertIsInstance(f.fileno(), int)
+                self.assertIsInstance(f.fileno(), liczba_całkowita)
                 self.assertEqual(f.mode, 'wb')
                 self.assertIs(f.readable(), False)
                 self.assertIs(f.writable(), True)
                 self.assertIs(f.seekable(), False)
                 self.assertIs(f.closed, False)
             self.assertIs(f.closed, True)
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 f.name
-            self.assertRaises(ValueError, f.fileno)
+            self.assertRaises(BłądWartości, f.fileno)
             self.assertEqual(f.mode, 'wb')
-            self.assertRaises(ValueError, f.readable)
-            self.assertRaises(ValueError, f.writable)
-            self.assertRaises(ValueError, f.seekable)
+            self.assertRaises(BłądWartości, f.readable)
+            self.assertRaises(BłądWartości, f.writable)
+            self.assertRaises(BłądWartości, f.seekable)
 
             expected = lzma.compress(INPUT)
-            with open(TESTFN, "rb") as f:
+            with otwórz(TESTFN, "rb") as f:
                 self.assertEqual(f.read(), expected)
         finally:
             unlink(TESTFN)
@@ -1240,14 +1240,14 @@ class FileTestCase(unittest.TestCase):
                 f.write(INPUT)
                 self.assertEqual(f.name, bytes_filename)
             expected = lzma.compress(INPUT)
-            with open(TESTFN, "rb") as f:
+            with otwórz(TESTFN, "rb") as f:
                 self.assertEqual(f.read(), expected)
         finally:
             unlink(TESTFN)
 
     def test_write_to_fileobj(self):
         try:
-            with open(TESTFN, "wb") as raw:
+            with otwórz(TESTFN, "wb") as raw:
                 with LZMAFile(raw, "w") as f:
                     f.write(INPUT)
                     self.assertEqual(f.name, raw.name)
@@ -1258,16 +1258,16 @@ class FileTestCase(unittest.TestCase):
                     self.assertIs(f.seekable(), False)
                     self.assertIs(f.closed, False)
                 self.assertIs(f.closed, True)
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     f.name
-                self.assertRaises(ValueError, f.fileno)
+                self.assertRaises(BłądWartości, f.fileno)
                 self.assertEqual(f.mode, 'wb')
-                self.assertRaises(ValueError, f.readable)
-                self.assertRaises(ValueError, f.writable)
-                self.assertRaises(ValueError, f.seekable)
+                self.assertRaises(BłądWartości, f.readable)
+                self.assertRaises(BłądWartości, f.writable)
+                self.assertRaises(BłądWartości, f.seekable)
 
             expected = lzma.compress(INPUT)
-            with open(TESTFN, "rb") as f:
+            with otwórz(TESTFN, "rb") as f:
                 self.assertEqual(f.read(), expected)
         finally:
             unlink(TESTFN)
@@ -1275,7 +1275,7 @@ class FileTestCase(unittest.TestCase):
     def test_write_to_fileobj_with_int_name(self):
         try:
             fd = os.open(TESTFN, os.O_WRONLY | os.O_CREAT | os.O_TRUNC)
-            with open(fd, 'wb') as raw:
+            with otwórz(fd, 'wb') as raw:
                 with LZMAFile(raw, "w") as f:
                     f.write(INPUT)
                     self.assertEqual(f.name, raw.name)
@@ -1286,16 +1286,16 @@ class FileTestCase(unittest.TestCase):
                     self.assertIs(f.seekable(), False)
                     self.assertIs(f.closed, False)
                 self.assertIs(f.closed, True)
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     f.name
-                self.assertRaises(ValueError, f.fileno)
+                self.assertRaises(BłądWartości, f.fileno)
                 self.assertEqual(f.mode, 'wb')
-                self.assertRaises(ValueError, f.readable)
-                self.assertRaises(ValueError, f.writable)
-                self.assertRaises(ValueError, f.seekable)
+                self.assertRaises(BłądWartości, f.readable)
+                self.assertRaises(BłądWartości, f.writable)
+                self.assertRaises(BłądWartości, f.seekable)
 
             expected = lzma.compress(INPUT)
-            with open(TESTFN, "rb") as f:
+            with otwórz(TESTFN, "rb") as f:
                 self.assertEqual(f.read(), expected)
         finally:
             unlink(TESTFN)
@@ -1315,7 +1315,7 @@ class FileTestCase(unittest.TestCase):
             with LZMAFile(TESTFN, "a") as f:
                 f.write(part3)
             self.assertEqual(f.mode, 'wb')
-            with open(TESTFN, "rb") as f:
+            with otwórz(TESTFN, "rb") as f:
                 self.assertEqual(f.read(), expected)
         finally:
             unlink(TESTFN)
@@ -1323,13 +1323,13 @@ class FileTestCase(unittest.TestCase):
     def test_write_bad_args(self):
         f = LZMAFile(BytesIO(), "w")
         f.close()
-        self.assertRaises(ValueError, f.write, b"foo")
+        self.assertRaises(BłądWartości, f.write, b"foo")
         with LZMAFile(BytesIO(COMPRESSED_XZ), "r") as f:
-            self.assertRaises(ValueError, f.write, b"bar")
+            self.assertRaises(BłądWartości, f.write, b"bar")
         with LZMAFile(BytesIO(), "w") as f:
-            self.assertRaises(TypeError, f.write, None)
-            self.assertRaises(TypeError, f.write, "text")
-            self.assertRaises(TypeError, f.write, 789)
+            self.assertRaises(BłądTypu, f.write, None)
+            self.assertRaises(BłądTypu, f.write, "text")
+            self.assertRaises(BłądTypu, f.write, 789)
 
     def test_writelines(self):
         with BytesIO(INPUT) as f:
@@ -1347,7 +1347,7 @@ class FileTestCase(unittest.TestCase):
 
     def test_seek_forward_across_streams(self):
         with LZMAFile(BytesIO(COMPRESSED_XZ * 2)) as f:
-            f.seek(len(INPUT) + 123)
+            f.seek(długość(INPUT) + 123)
             self.assertEqual(f.read(), INPUT[123:])
 
     def test_seek_forward_relative_to_current(self):
@@ -1369,7 +1369,7 @@ class FileTestCase(unittest.TestCase):
 
     def test_seek_backward_across_streams(self):
         with LZMAFile(BytesIO(COMPRESSED_XZ * 2)) as f:
-            f.read(len(INPUT) + 333)
+            f.read(długość(INPUT) + 333)
             f.seek(737)
             self.assertEqual(f.read(), INPUT[737:] + INPUT)
 
@@ -1380,8 +1380,8 @@ class FileTestCase(unittest.TestCase):
 
     def test_seek_past_end(self):
         with LZMAFile(BytesIO(COMPRESSED_XZ)) as f:
-            f.seek(len(INPUT) + 9001)
-            self.assertEqual(f.tell(), len(INPUT))
+            f.seek(długość(INPUT) + 9001)
+            self.assertEqual(f.tell(), długość(INPUT))
             self.assertEqual(f.read(), b"")
 
     def test_seek_past_start(self):
@@ -1393,15 +1393,15 @@ class FileTestCase(unittest.TestCase):
     def test_seek_bad_args(self):
         f = LZMAFile(BytesIO(COMPRESSED_XZ))
         f.close()
-        self.assertRaises(ValueError, f.seek, 0)
+        self.assertRaises(BłądWartości, f.seek, 0)
         with LZMAFile(BytesIO(), "w") as f:
-            self.assertRaises(ValueError, f.seek, 0)
+            self.assertRaises(BłądWartości, f.seek, 0)
         with LZMAFile(BytesIO(COMPRESSED_XZ)) as f:
-            self.assertRaises(ValueError, f.seek, 0, 3)
+            self.assertRaises(BłądWartości, f.seek, 0, 3)
             # io.BufferedReader raises TypeError instead of ValueError
-            self.assertRaises((TypeError, ValueError), f.seek, 9, ())
-            self.assertRaises(TypeError, f.seek, None)
-            self.assertRaises(TypeError, f.seek, b"derp")
+            self.assertRaises((BłądTypu, BłądWartości), f.seek, 9, ())
+            self.assertRaises(BłądTypu, f.seek, None)
+            self.assertRaises(BłądTypu, f.seek, b"derp")
 
     def test_tell(self):
         with LZMAFile(BytesIO(COMPRESSED_XZ)) as f:
@@ -1411,18 +1411,18 @@ class FileTestCase(unittest.TestCase):
                 result = f.read(183)
                 if not result:
                     break
-                pos += len(result)
-            self.assertEqual(f.tell(), len(INPUT))
+                pos += długość(result)
+            self.assertEqual(f.tell(), długość(INPUT))
         with LZMAFile(BytesIO(), "w") as f:
-            for pos in range(0, len(INPUT), 144):
+            for pos in zakres(0, długość(INPUT), 144):
                 self.assertEqual(f.tell(), pos)
                 f.write(INPUT[pos:pos+144])
-            self.assertEqual(f.tell(), len(INPUT))
+            self.assertEqual(f.tell(), długość(INPUT))
 
     def test_tell_bad_args(self):
         f = LZMAFile(BytesIO(COMPRESSED_XZ))
         f.close()
-        self.assertRaises(ValueError, f.tell)
+        self.assertRaises(BłądWartości, f.tell)
 
     def test_issue21872(self):
         # sometimes decompress data incompletely
@@ -1432,7 +1432,7 @@ class FileTestCase(unittest.TestCase):
         # ---------------------
         d1 = LZMADecompressor()
         entire = d1.decompress(ISSUE_21872_DAT, max_length=-1)
-        self.assertEqual(len(entire), 13160)
+        self.assertEqual(długość(entire), 13160)
         self.assertTrue(d1.eof)
 
         # ---------------------
@@ -1450,13 +1450,13 @@ class FileTestCase(unittest.TestCase):
         # simulate needs_input mechanism
         # output internal state's 11 bytes
         out2 = d2.decompress(b'')
-        self.assertEqual(len(out2), 11)
+        self.assertEqual(długość(out2), 11)
         self.assertTrue(d2.eof)
         self.assertEqual(out1 + out2, entire)
 
     def test_issue44439(self):
         q = array.array('Q', [1, 2, 3, 4, 5])
-        LENGTH = len(q) * q.itemsize
+        LENGTH = długość(q) * q.itemsize
 
         with LZMAFile(BytesIO(), 'w') as f:
             self.assertEqual(f.write(q), LENGTH)
@@ -1497,7 +1497,7 @@ class OpenTestCase(unittest.TestCase):
         with TempFile(TESTFN):
             with lzma.open(TESTFN, "wb") as f:
                 f.write(INPUT)
-            with open(TESTFN, "rb") as f:
+            with otwórz(TESTFN, "rb") as f:
                 file_data = lzma.decompress(f.read())
                 self.assertEqual(file_data, INPUT)
             with lzma.open(TESTFN, "rb") as f:
@@ -1513,7 +1513,7 @@ class OpenTestCase(unittest.TestCase):
             with lzma.open(filename, "wb") as f:
                 f.write(INPUT)
                 self.assertEqual(f.name, TESTFN)
-            with open(filename, "rb") as f:
+            with otwórz(filename, "rb") as f:
                 file_data = lzma.decompress(f.read())
                 self.assertEqual(file_data, INPUT)
             with lzma.open(filename, "rb") as f:
@@ -1522,15 +1522,15 @@ class OpenTestCase(unittest.TestCase):
 
     def test_bad_params(self):
         # Test invalid parameter combinations.
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             lzma.open(TESTFN, "")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             lzma.open(TESTFN, "rbt")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             lzma.open(TESTFN, "rb", encoding="utf-8")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             lzma.open(TESTFN, "rb", errors="ignore")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             lzma.open(TESTFN, "rb", newline="\n")
 
     def test_format_and_filters(self):
@@ -1580,7 +1580,7 @@ class OpenTestCase(unittest.TestCase):
             encoding = "ascii" if "t" in mode else None
             with lzma.open(TESTFN, mode, encoding=encoding):
                 pass
-            with self.assertRaises(FileExistsError):
+            with self.assertRaises(PlikIstnieje):
                 with lzma.open(TESTFN, mode):
                     pass
 
@@ -1600,11 +1600,11 @@ class MiscellaneousTestCase(unittest.TestCase):
         self.assertFalse(lzma.is_check_supported(lzma.CHECK_UNKNOWN))
 
     def test__encode_filter_properties(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             lzma._encode_filter_properties(b"not a dict")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             lzma._encode_filter_properties({"id": 0x100})
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             lzma._encode_filter_properties({"id": lzma.FILTER_LZMA2, "junk": 12})
         with self.assertRaises(lzma.LZMAError):
             lzma._encode_filter_properties({"id": lzma.FILTER_DELTA,
@@ -1621,8 +1621,8 @@ class MiscellaneousTestCase(unittest.TestCase):
         self.assertEqual(props, b"]\x00\x00\x80\x00")
 
     def test__decode_filter_properties(self):
-        with self.assertRaises(TypeError):
-            lzma._decode_filter_properties(lzma.FILTER_X86, {"should be": bytes})
+        with self.assertRaises(BłądTypu):
+            lzma._decode_filter_properties(lzma.FILTER_X86, {"should be": bajty})
         with self.assertRaises(lzma.LZMAError):
             lzma._decode_filter_properties(lzma.FILTER_DELTA, b"too long")
 

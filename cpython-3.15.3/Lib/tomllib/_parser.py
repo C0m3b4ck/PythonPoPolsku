@@ -36,25 +36,25 @@ if TYPE_CHECKING:
 # and RecursionError.
 MAX_KEY_PARTS: Final = sys.getrecursionlimit()
 
-ASCII_CTRL: Final = frozenset(chr(i) for i in range(32)) | frozenset(chr(127))
+ASCII_CTRL: Final = zbiór_stały(znak(i) for i in zakres(32)) | zbiór_stały(znak(127))
 
 # Neither of these sets include quotation mark or backslash. They are
 # currently handled as separate cases in the parser functions.
-ILLEGAL_BASIC_STR_CHARS: Final = ASCII_CTRL - frozenset("\t")
-ILLEGAL_MULTILINE_BASIC_STR_CHARS: Final = ASCII_CTRL - frozenset("\t\n")
+ILLEGAL_BASIC_STR_CHARS: Final = ASCII_CTRL - zbiór_stały("\t")
+ILLEGAL_MULTILINE_BASIC_STR_CHARS: Final = ASCII_CTRL - zbiór_stały("\t\n")
 
 ILLEGAL_LITERAL_STR_CHARS: Final = ILLEGAL_BASIC_STR_CHARS
 ILLEGAL_MULTILINE_LITERAL_STR_CHARS: Final = ILLEGAL_MULTILINE_BASIC_STR_CHARS
 
 ILLEGAL_COMMENT_CHARS: Final = ILLEGAL_BASIC_STR_CHARS
 
-TOML_WS: Final = frozenset(" \t")
-TOML_WS_AND_NEWLINE: Final = TOML_WS | frozenset("\n")
-BARE_KEY_CHARS: Final = frozenset(
+TOML_WS: Final = zbiór_stały(" \t")
+TOML_WS_AND_NEWLINE: Final = TOML_WS | zbiór_stały("\n")
+BARE_KEY_CHARS: Final = zbiór_stały(
     "abcdefghijklmnopqrstuvwxyz" "ABCDEFGHIJKLMNOPQRSTUVWXYZ" "0123456789" "-_"
 )
-KEY_INITIAL_CHARS: Final = BARE_KEY_CHARS | frozenset("\"'")
-HEXDIGIT_CHARS: Final = frozenset("abcdef" "ABCDEF" "0123456789")
+KEY_INITIAL_CHARS: Final = BARE_KEY_CHARS | zbiór_stały("\"'")
+HEXDIGIT_CHARS: Final = zbiór_stały("abcdef" "ABCDEF" "0123456789")
 
 BASIC_STR_ESCAPE_REPLACEMENTS: Final = frozendict(
     {
@@ -75,7 +75,7 @@ class DEPRECATED_DEFAULT:
     period of TOMLDecodeError's free-form arguments."""
 
 
-class TOMLDecodeError(ValueError):
+class TOMLDecodeError(BłądWartości):
     """An error raised if a document is not valid TOML.
 
     Adds the following attributes to ValueError:
@@ -88,23 +88,23 @@ class TOMLDecodeError(ValueError):
 
     def __init__(
         self,
-        msg: str = DEPRECATED_DEFAULT,  # type: ignore[assignment]
-        doc: str = DEPRECATED_DEFAULT,  # type: ignore[assignment]
+        msg: tekst = DEPRECATED_DEFAULT,  # type: ignore[assignment]
+        doc: tekst = DEPRECATED_DEFAULT,  # type: ignore[assignment]
         pos: Pos = DEPRECATED_DEFAULT,  # type: ignore[assignment]
         *args: Any,
     ):
         if (
             args
-            or not isinstance(msg, str)
-            or not isinstance(doc, str)
-            or not isinstance(pos, int)
+            or not jest_instancją(msg, tekst)
+            or not jest_instancją(doc, tekst)
+            or not jest_instancją(pos, liczba_całkowita)
         ):
             import warnings
 
             warnings.warn(
                 "Free-form arguments for TOMLDecodeError are deprecated. "
                 "Please set 'msg' (str), 'doc' (str) and 'pos' (int) arguments only.",
-                DeprecationWarning,
+                OstrzeżeniePrzestarzenia,
                 stacklevel=2,
             )
             if pos is not DEPRECATED_DEFAULT:  # type: ignore[comparison-overlap]
@@ -113,7 +113,7 @@ class TOMLDecodeError(ValueError):
                 args = doc, *args
             if msg is not DEPRECATED_DEFAULT:  # type: ignore[comparison-overlap]
                 args = msg, *args
-            ValueError.__init__(self, *args)
+            BłądWartości.__init__(self, *args)
             return
 
         lineno = doc.count("\n", 0, pos) + 1
@@ -122,12 +122,12 @@ class TOMLDecodeError(ValueError):
         else:
             colno = pos - doc.rindex("\n", 0, pos)
 
-        if pos >= len(doc):
+        if pos >= długość(doc):
             coord_repr = "end of document"
         else:
             coord_repr = f"line {lineno}, column {colno}"
         errmsg = f"{msg} (at {coord_repr})"
-        ValueError.__init__(self, errmsg)
+        BłądWartości.__init__(self, errmsg)
 
         self.msg = msg
         self.doc = doc
@@ -136,28 +136,28 @@ class TOMLDecodeError(ValueError):
         self.colno = colno
 
 
-def load(fp: IO[bytes], /, *, parse_float: ParseFloat = float) -> dict[str, Any]:
+def load(fp: IO[bajty], /, *, parse_float: ParseFloat = liczba_zmiennoprzecinkowa) -> słownik[tekst, Any]:
     """Parse TOML from a binary file object."""
     b = fp.read()
     try:
         s = b.decode()
-    except AttributeError:
-        raise TypeError(
+    except BłądAtrybutu:
+        raise BłądTypu(
             "File must be opened in binary mode, e.g. use `open('foo.toml', 'rb')`"
         ) from None
     return loads(s, parse_float=parse_float)
 
 
-def loads(s: str, /, *, parse_float: ParseFloat = float) -> dict[str, Any]:
+def loads(s: tekst, /, *, parse_float: ParseFloat = liczba_zmiennoprzecinkowa) -> słownik[tekst, Any]:
     """Parse TOML from a string."""
 
     # The spec allows converting "\r\n" to "\n", even in string
     # literals. Let's do so to simplify parsing.
     try:
         src = s.replace("\r\n", "\n")
-    except (AttributeError, TypeError):
-        raise TypeError(
-            f"Expected str object, not '{type(s).__qualname__}'"
+    except (BłądAtrybutu, BłądTypu):
+        raise BłądTypu(
+            f"Expected str object, not '{rodzaj(s).__qualname__}'"
         ) from None
     pos = 0
     out = Output()
@@ -180,7 +180,7 @@ def loads(s: str, /, *, parse_float: ParseFloat = float) -> dict[str, Any]:
         # Skip trailing whitespace when applicable.
         try:
             char = src[pos]
-        except IndexError:
+        except BłądIndeksu:
             break
         if char == "\n":
             pos += 1
@@ -190,8 +190,8 @@ def loads(s: str, /, *, parse_float: ParseFloat = float) -> dict[str, Any]:
             pos = skip_chars(src, pos, TOML_WS)
         elif char == "[":
             try:
-                second_char: str | None = src[pos + 1]
-            except IndexError:
+                second_char: tekst | None = src[pos + 1]
+            except BłądIndeksu:
                 second_char = None
             out.flags.finalize_pending()
             if second_char == "[":
@@ -208,7 +208,7 @@ def loads(s: str, /, *, parse_float: ParseFloat = float) -> dict[str, Any]:
         # 4. Expect end of line or end of file
         try:
             char = src[pos]
-        except IndexError:
+        except BłądIndeksu:
             break
         if char != "\n":
             raise TOMLDecodeError(
@@ -229,10 +229,10 @@ class Flags:
     EXPLICIT_NEST: Final = 1
 
     def __init__(self) -> None:
-        self._flags: dict[str, dict[Any, Any]] = {}
-        self._pending_flags: set[tuple[Key, int]] = set()
+        self._flags: słownik[tekst, słownik[Any, Any]] = {}
+        self._pending_flags: zbiór[krotka[Key, liczba_całkowita]] = zbiór()
 
-    def add_pending(self, key: Key, flag: int) -> None:
+    def add_pending(self, key: Key, flag: liczba_całkowita) -> None:
         self._pending_flags.add((key, flag))
 
     def finalize_pending(self) -> None:
@@ -248,18 +248,18 @@ class Flags:
             cont = cont[k]["nested"]
         cont.pop(key[-1], None)
 
-    def set(self, key: Key, flag: int, *, recursive: bool) -> None:  # noqa: A003
+    def set(self, key: Key, flag: liczba_całkowita, *, recursive: logiczna) -> None:  # noqa: A003
         cont = self._flags
         key_parent, key_stem = key[:-1], key[-1]
         for k in key_parent:
             if k not in cont:
-                cont[k] = {"flags": set(), "recursive_flags": set(), "nested": {}}
+                cont[k] = {"flags": zbiór(), "recursive_flags": zbiór(), "nested": {}}
             cont = cont[k]["nested"]
         if key_stem not in cont:
-            cont[key_stem] = {"flags": set(), "recursive_flags": set(), "nested": {}}
+            cont[key_stem] = {"flags": zbiór(), "recursive_flags": zbiór(), "nested": {}}
         cont[key_stem]["recursive_flags" if recursive else "flags"].add(flag)
 
-    def is_(self, key: Key, flag: int) -> bool:
+    def is_(self, key: Key, flag: liczba_całkowita) -> logiczna:
         if not key:
             return False  # document root has no flags
         cont = self._flags
@@ -280,23 +280,23 @@ class Flags:
 class NestedDict:
     def __init__(self) -> None:
         # The parsed content of the TOML document
-        self.dict: dict[str, Any] = {}
+        self.dict: słownik[tekst, Any] = {}
 
     def get_or_create_nest(
         self,
         key: Key,
         *,
-        access_lists: bool = True,
-    ) -> dict[str, Any]:
+        access_lists: logiczna = True,
+    ) -> słownik[tekst, Any]:
         cont: Any = self.dict
         for k in key:
             if k not in cont:
                 cont[k] = {}
             cont = cont[k]
-            if access_lists and isinstance(cont, list):
+            if access_lists and jest_instancją(cont, lista):
                 cont = cont[-1]
-            if not isinstance(cont, dict):
-                raise KeyError("There is no nest behind this key")
+            if not jest_instancją(cont, słownik):
+                raise BłądKlucza("There is no nest behind this key")
         return cont  # type: ignore[no-any-return]
 
     def append_nest_to_list(self, key: Key) -> None:
@@ -304,8 +304,8 @@ class NestedDict:
         last_key = key[-1]
         if last_key in cont:
             list_ = cont[last_key]
-            if not isinstance(list_, list):
-                raise KeyError("An object other than list found behind this key")
+            if not jest_instancją(list_, lista):
+                raise BłądKlucza("An object other than list found behind this key")
             list_.append({})
         else:
             cont[last_key] = [{}]
@@ -317,27 +317,27 @@ class Output:
         self.flags = Flags()
 
 
-def skip_chars(src: str, pos: Pos, chars: Iterable[str]) -> Pos:
+def skip_chars(src: tekst, pos: Pos, chars: Iterable[tekst]) -> Pos:
     try:
         while src[pos] in chars:
             pos += 1
-    except IndexError:
+    except BłądIndeksu:
         pass
     return pos
 
 
 def skip_until(
-    src: str,
+    src: tekst,
     pos: Pos,
-    expect: str,
+    expect: tekst,
     *,
-    error_on: frozenset[str],
-    error_on_eof: bool,
+    error_on: zbiór_stały[tekst],
+    error_on_eof: logiczna,
 ) -> Pos:
     try:
         new_pos = src.index(expect, pos)
-    except ValueError:
-        new_pos = len(src)
+    except BłądWartości:
+        new_pos = długość(src)
         if error_on_eof:
             raise TOMLDecodeError(f"Expected {expect!r}", src, new_pos) from None
 
@@ -348,10 +348,10 @@ def skip_until(
     return new_pos
 
 
-def skip_comment(src: str, pos: Pos) -> Pos:
+def skip_comment(src: tekst, pos: Pos) -> Pos:
     try:
-        char: str | None = src[pos]
-    except IndexError:
+        char: tekst | None = src[pos]
+    except BłądIndeksu:
         char = None
     if char == "#":
         return skip_until(
@@ -360,7 +360,7 @@ def skip_comment(src: str, pos: Pos) -> Pos:
     return pos
 
 
-def skip_comments_and_array_ws(src: str, pos: Pos) -> Pos:
+def skip_comments_and_array_ws(src: tekst, pos: Pos) -> Pos:
     while True:
         pos_before_skip = pos
         pos = skip_chars(src, pos, TOML_WS_AND_NEWLINE)
@@ -369,7 +369,7 @@ def skip_comments_and_array_ws(src: str, pos: Pos) -> Pos:
             return pos
 
 
-def create_dict_rule(src: str, pos: Pos, out: Output) -> tuple[Pos, Key]:
+def create_dict_rule(src: tekst, pos: Pos, out: Output) -> krotka[Pos, Key]:
     pos += 1  # Skip "["
     pos = skip_chars(src, pos, TOML_WS)
     pos, key = parse_key(src, pos)
@@ -379,7 +379,7 @@ def create_dict_rule(src: str, pos: Pos, out: Output) -> tuple[Pos, Key]:
     out.flags.set(key, Flags.EXPLICIT_NEST, recursive=False)
     try:
         out.data.get_or_create_nest(key)
-    except KeyError:
+    except BłądKlucza:
         raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
 
     if not src.startswith("]", pos):
@@ -389,7 +389,7 @@ def create_dict_rule(src: str, pos: Pos, out: Output) -> tuple[Pos, Key]:
     return pos + 1, key
 
 
-def create_list_rule(src: str, pos: Pos, out: Output) -> tuple[Pos, Key]:
+def create_list_rule(src: tekst, pos: Pos, out: Output) -> krotka[Pos, Key]:
     pos += 2  # Skip "[["
     pos = skip_chars(src, pos, TOML_WS)
     pos, key = parse_key(src, pos)
@@ -402,7 +402,7 @@ def create_list_rule(src: str, pos: Pos, out: Output) -> tuple[Pos, Key]:
     out.flags.set(key, Flags.EXPLICIT_NEST, recursive=False)
     try:
         out.data.append_nest_to_list(key)
-    except KeyError:
+    except BłądKlucza:
         raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
 
     if not src.startswith("]]", pos):
@@ -413,13 +413,13 @@ def create_list_rule(src: str, pos: Pos, out: Output) -> tuple[Pos, Key]:
 
 
 def key_value_rule(
-    src: str, pos: Pos, out: Output, header: Key, parse_float: ParseFloat
+    src: tekst, pos: Pos, out: Output, header: Key, parse_float: ParseFloat
 ) -> Pos:
     pos, key, value = parse_key_value_pair(src, pos, parse_float)
     key_parent, key_stem = key[:-1], key[-1]
     abs_key_parent = header + key_parent
 
-    relative_path_cont_keys = (header + key[:i] for i in range(1, len(key)))
+    relative_path_cont_keys = (header + key[:i] for i in zakres(1, długość(key)))
     for cont_key in relative_path_cont_keys:
         # Check that dotted key syntax does not redefine an existing table
         if out.flags.is_(cont_key, Flags.EXPLICIT_NEST):
@@ -435,24 +435,24 @@ def key_value_rule(
 
     try:
         nest = out.data.get_or_create_nest(abs_key_parent)
-    except KeyError:
+    except BłądKlucza:
         raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
     if key_stem in nest:
         raise TOMLDecodeError("Cannot overwrite a value", src, pos)
     # Mark inline table and array namespaces recursively immutable
-    if isinstance(value, (dict, list)):
+    if jest_instancją(value, (słownik, lista)):
         out.flags.set(header + key, Flags.FROZEN, recursive=True)
     nest[key_stem] = value
     return pos
 
 
 def parse_key_value_pair(
-    src: str, pos: Pos, parse_float: ParseFloat
-) -> tuple[Pos, Key, Any]:
+    src: tekst, pos: Pos, parse_float: ParseFloat
+) -> krotka[Pos, Key, Any]:
     pos, key = parse_key(src, pos)
     try:
-        char: str | None = src[pos]
-    except IndexError:
+        char: tekst | None = src[pos]
+    except BłądIndeksu:
         char = None
     if char != "=":
         raise TOMLDecodeError("Expected '=' after a key in a key/value pair", src, pos)
@@ -462,14 +462,14 @@ def parse_key_value_pair(
     return pos, key, value
 
 
-def parse_key(src: str, pos: Pos) -> tuple[Pos, Key]:
+def parse_key(src: tekst, pos: Pos) -> krotka[Pos, Key]:
     pos, key_part = parse_key_part(src, pos)
     key: Key = (key_part,)
     pos = skip_chars(src, pos, TOML_WS)
     while True:
         try:
-            char: str | None = src[pos]
-        except IndexError:
+            char: tekst | None = src[pos]
+        except BłądIndeksu:
             char = None
         if char != ".":
             return pos, key
@@ -477,17 +477,17 @@ def parse_key(src: str, pos: Pos) -> tuple[Pos, Key]:
         pos = skip_chars(src, pos, TOML_WS)
         pos, key_part = parse_key_part(src, pos)
         key += (key_part,)
-        if len(key) > MAX_KEY_PARTS:
-            raise RecursionError(
+        if długość(key) > MAX_KEY_PARTS:
+            raise BłądRekurencji(
                 f"TOML key has more than the allowed {MAX_KEY_PARTS} parts"
             )
         pos = skip_chars(src, pos, TOML_WS)
 
 
-def parse_key_part(src: str, pos: Pos) -> tuple[Pos, str]:
+def parse_key_part(src: tekst, pos: Pos) -> krotka[Pos, tekst]:
     try:
-        char: str | None = src[pos]
-    except IndexError:
+        char: tekst | None = src[pos]
+    except BłądIndeksu:
         char = None
     if char in BARE_KEY_CHARS:
         start_pos = pos
@@ -500,14 +500,14 @@ def parse_key_part(src: str, pos: Pos) -> tuple[Pos, str]:
     raise TOMLDecodeError("Invalid initial character for a key part", src, pos)
 
 
-def parse_one_line_basic_str(src: str, pos: Pos) -> tuple[Pos, str]:
+def parse_one_line_basic_str(src: tekst, pos: Pos) -> krotka[Pos, tekst]:
     pos += 1
     return parse_basic_str(src, pos, multiline=False)
 
 
-def parse_array(src: str, pos: Pos, parse_float: ParseFloat) -> tuple[Pos, list[Any]]:
+def parse_array(src: tekst, pos: Pos, parse_float: ParseFloat) -> krotka[Pos, lista[Any]]:
     pos += 1
-    array: list[Any] = []
+    array: lista[Any] = []
 
     pos = skip_comments_and_array_ws(src, pos)
     if src.startswith("]", pos):
@@ -529,7 +529,7 @@ def parse_array(src: str, pos: Pos, parse_float: ParseFloat) -> tuple[Pos, list[
             return pos + 1, array
 
 
-def parse_inline_table(src: str, pos: Pos, parse_float: ParseFloat) -> tuple[Pos, dict[str, Any]]:
+def parse_inline_table(src: tekst, pos: Pos, parse_float: ParseFloat) -> krotka[Pos, słownik[tekst, Any]]:
     pos += 1
     nested_dict = NestedDict()
     flags = Flags()
@@ -544,7 +544,7 @@ def parse_inline_table(src: str, pos: Pos, parse_float: ParseFloat) -> tuple[Pos
             raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
         try:
             nest = nested_dict.get_or_create_nest(key_parent, access_lists=False)
-        except KeyError:
+        except BłądKlucza:
             raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
         if key_stem in nest:
             raise TOMLDecodeError(f"Duplicate inline table key {key_stem!r}", src, pos)
@@ -559,13 +559,13 @@ def parse_inline_table(src: str, pos: Pos, parse_float: ParseFloat) -> tuple[Pos
         pos = skip_comments_and_array_ws(src, pos)
         if src.startswith("}", pos):
             return pos + 1, nested_dict.dict
-        if isinstance(value, (dict, list)):
+        if jest_instancją(value, (słownik, lista)):
             flags.set(key, Flags.FROZEN, recursive=True)
 
 
 def parse_basic_str_escape(
-    src: str, pos: Pos, *, multiline: bool = False
-) -> tuple[Pos, str]:
+    src: tekst, pos: Pos, *, multiline: logiczna = False
+) -> krotka[Pos, tekst]:
     escape_id = src[pos : pos + 2]
     pos += 2
     if multiline and escape_id in {"\\ ", "\\\t", "\\\n"}:
@@ -575,7 +575,7 @@ def parse_basic_str_escape(
             pos = skip_chars(src, pos, TOML_WS)
             try:
                 char = src[pos]
-            except IndexError:
+            except BłądIndeksu:
                 return pos, ""
             if char != "\n":
                 raise TOMLDecodeError("Unescaped '\\' in a string", src, pos)
@@ -590,28 +590,28 @@ def parse_basic_str_escape(
         return parse_hex_char(src, pos, 8)
     try:
         return pos, BASIC_STR_ESCAPE_REPLACEMENTS[escape_id]
-    except KeyError:
+    except BłądKlucza:
         raise TOMLDecodeError("Unescaped '\\' in a string", src, pos) from None
 
 
-def parse_basic_str_escape_multiline(src: str, pos: Pos) -> tuple[Pos, str]:
+def parse_basic_str_escape_multiline(src: tekst, pos: Pos) -> krotka[Pos, tekst]:
     return parse_basic_str_escape(src, pos, multiline=True)
 
 
-def parse_hex_char(src: str, pos: Pos, hex_len: int) -> tuple[Pos, str]:
+def parse_hex_char(src: tekst, pos: Pos, hex_len: liczba_całkowita) -> krotka[Pos, tekst]:
     hex_str = src[pos : pos + hex_len]
-    if len(hex_str) != hex_len or not HEXDIGIT_CHARS.issuperset(hex_str):
+    if długość(hex_str) != hex_len or not HEXDIGIT_CHARS.issuperset(hex_str):
         raise TOMLDecodeError("Invalid hex value", src, pos)
     pos += hex_len
-    hex_int = int(hex_str, 16)
+    hex_int = liczba_całkowita(hex_str, 16)
     if not is_unicode_scalar_value(hex_int):
         raise TOMLDecodeError(
             "Escaped character is not a Unicode scalar value", src, pos
         )
-    return pos, chr(hex_int)
+    return pos, znak(hex_int)
 
 
-def parse_literal_str(src: str, pos: Pos) -> tuple[Pos, str]:
+def parse_literal_str(src: tekst, pos: Pos) -> krotka[Pos, tekst]:
     pos += 1  # Skip starting apostrophe
     start_pos = pos
     pos = skip_until(
@@ -620,7 +620,7 @@ def parse_literal_str(src: str, pos: Pos) -> tuple[Pos, str]:
     return pos + 1, src[start_pos:pos]  # Skip ending apostrophe
 
 
-def parse_multiline_str(src: str, pos: Pos, *, literal: bool) -> tuple[Pos, str]:
+def parse_multiline_str(src: tekst, pos: Pos, *, literal: logiczna) -> krotka[Pos, tekst]:
     pos += 3
     if src.startswith("\n", pos):
         pos += 1
@@ -651,7 +651,7 @@ def parse_multiline_str(src: str, pos: Pos, *, literal: bool) -> tuple[Pos, str]
     return pos, result + (delim * 2)
 
 
-def parse_basic_str(src: str, pos: Pos, *, multiline: bool) -> tuple[Pos, str]:
+def parse_basic_str(src: tekst, pos: Pos, *, multiline: logiczna) -> krotka[Pos, tekst]:
     if multiline:
         error_on = ILLEGAL_MULTILINE_BASIC_STR_CHARS
         parse_escapes = parse_basic_str_escape_multiline
@@ -663,7 +663,7 @@ def parse_basic_str(src: str, pos: Pos, *, multiline: bool) -> tuple[Pos, str]:
     while True:
         try:
             char = src[pos]
-        except IndexError:
+        except BłądIndeksu:
             raise TOMLDecodeError("Unterminated string", src, pos) from None
         if char == '"':
             if not multiline:
@@ -684,11 +684,11 @@ def parse_basic_str(src: str, pos: Pos, *, multiline: bool) -> tuple[Pos, str]:
 
 
 def parse_value(
-    src: str, pos: Pos, parse_float: ParseFloat
-) -> tuple[Pos, Any]:
+    src: tekst, pos: Pos, parse_float: ParseFloat
+) -> krotka[Pos, Any]:
     try:
-        char: str | None = src[pos]
-    except IndexError:
+        char: tekst | None = src[pos]
+    except BłądIndeksu:
         char = None
 
     # IMPORTANT: order conditions based on speed of checking and likelihood
@@ -726,7 +726,7 @@ def parse_value(
     if datetime_match:
         try:
             datetime_obj = match_to_datetime(datetime_match)
-        except ValueError as e:
+        except BłądWartości as e:
             raise TOMLDecodeError("Invalid date or datetime", src, pos) from e
         return datetime_match.end(), datetime_obj
     localtime_match = RE_LOCALTIME.match(src, pos)
@@ -751,7 +751,7 @@ def parse_value(
     raise TOMLDecodeError("Invalid value", src, pos)
 
 
-def is_unicode_scalar_value(codepoint: int) -> bool:
+def is_unicode_scalar_value(codepoint: liczba_całkowita) -> logiczna:
     return (0 <= codepoint <= 55295) or (57344 <= codepoint <= 1114111)
 
 
@@ -764,13 +764,13 @@ def make_safe_parse_float(parse_float: ParseFloat) -> ParseFloat:
     instead of returning illegal types.
     """
     # The default `float` callable never returns illegal types. Optimize it.
-    if parse_float is float:
-        return float
+    if parse_float is liczba_zmiennoprzecinkowa:
+        return liczba_zmiennoprzecinkowa
 
-    def safe_parse_float(float_str: str) -> Any:
+    def safe_parse_float(float_str: tekst) -> Any:
         float_value = parse_float(float_str)
-        if isinstance(float_value, (dict, list)):
-            raise ValueError("parse_float must not return dicts or lists")
+        if jest_instancją(float_value, (słownik, lista)):
+            raise BłądWartości("parse_float must not return dicts or lists")
         return float_value
 
     return safe_parse_float

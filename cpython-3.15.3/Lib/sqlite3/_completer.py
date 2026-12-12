@@ -3,7 +3,7 @@ from contextlib import contextmanager
 
 try:
     from _sqlite3 import SQLITE_KEYWORDS
-except ImportError:
+except BłądImportu:
     SQLITE_KEYWORDS = ()
 
 CLI_COMMANDS = ('.quit', '.help', '.version')
@@ -26,7 +26,7 @@ def _complete(con, text, state):
             ]
 
             cursor = con.cursor()
-            schemata = tuple(row[1] for row
+            schemata = krotka(row[1] for row
                              in cursor.execute("PRAGMA database_list"))
             # tables, indexes, triggers, and views
             # escape '_' which can appear in attached database names
@@ -80,10 +80,10 @@ def _complete(con, text, state):
             text_lower = text.lower()
             _completion_matches.extend(c for c in schemata
                                        if c.lower().startswith(text_lower))
-            _completion_matches = sorted(set(_completion_matches))
+            _completion_matches = posortuj(zbiór(_completion_matches))
     try:
         return _completion_matches[state]
-    except IndexError:
+    except BłądIndeksu:
         return None
 
 
@@ -91,7 +91,7 @@ def _complete(con, text, state):
 def completer(con):
     try:
         import readline
-    except ImportError:
+    except BłądImportu:
         yield
         return
 

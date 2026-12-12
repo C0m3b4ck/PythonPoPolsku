@@ -45,7 +45,7 @@ def positive_address(a):
 
 
 def c_wbuffer(init):
-    n = len(init) + 1
+    n = długość(init) + 1
     return (c_wchar * n)(*init)
 
 
@@ -64,8 +64,8 @@ class CharPointersTestCase(unittest.TestCase):
 
         try:
             func()
-        except TypeError as details:
-            self.assertEqual(str(details), "required argument 'input' missing")
+        except BłądTypu as details:
+            self.assertEqual(tekst(details), "required argument 'input' missing")
         else:
             self.fail("TypeError not raised")
 
@@ -74,29 +74,29 @@ class CharPointersTestCase(unittest.TestCase):
 
     def test_invalid_paramflags(self):
         proto = CFUNCTYPE(c_int, c_char_p)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             func = proto(("myprintf", testdll), ((1, "fmt"), (1, "arg1")))
 
     def test_invalid_setattr_argtypes(self):
         proto = CFUNCTYPE(c_int, c_char_p)
         func = proto(("myprintf", testdll), ((1, "fmt"),))
 
-        with self.assertRaisesRegex(TypeError, "_argtypes_ must be a sequence of types"):
+        with self.assertRaisesRegex(BłądTypu, "_argtypes_ must be a sequence of types"):
             func.argtypes = 123
         self.assertEqual(func.argtypes, (c_char_p,))
 
-        with self.assertRaisesRegex(ValueError, "paramflags must have the same length as argtypes"):
+        with self.assertRaisesRegex(BłądWartości, "paramflags must have the same length as argtypes"):
             func.argtypes = (c_char_p, c_int)
         self.assertEqual(func.argtypes, (c_char_p,))
 
     def test_paramflags_outarg(self):
         proto = CFUNCTYPE(c_int, c_char_p, c_int)
-        with self.assertRaisesRegex(TypeError, "must be a pointer type"):
+        with self.assertRaisesRegex(BłądTypu, "must be a pointer type"):
             func = proto(("myprintf", testdll), ((1, "fmt"), (2, "out")))
 
         proto = CFUNCTYPE(c_int, c_char_p, c_void_p)
         func = proto(("myprintf", testdll), ((1, "fmt"), (2, "out")))
-        with self.assertRaisesRegex(TypeError, "must be a pointer type"):
+        with self.assertRaisesRegex(BłądTypu, "must be a pointer type"):
             func.argtypes = (c_char_p, c_int)
 
     def test_int_pointer_arg(self):
@@ -134,8 +134,8 @@ class CharPointersTestCase(unittest.TestCase):
 
         self.assertEqual(b"123", func(create_string_buffer(b"123")))
         ca = c_char(b"a")
-        self.assertEqual(ord(b"a"), func(pointer(ca))[0])
-        self.assertEqual(ord(b"a"), func(byref(ca))[0])
+        self.assertEqual(kod_znaku(b"a"), func(pointer(ca))[0])
+        self.assertEqual(kod_znaku(b"a"), func(byref(ca))[0])
 
     def test_c_char_p_arg(self):
         func = testdll._testfunc_p_p
@@ -149,8 +149,8 @@ class CharPointersTestCase(unittest.TestCase):
 
         self.assertEqual(b"123", func(create_string_buffer(b"123")))
         ca = c_char(b"a")
-        self.assertEqual(ord(b"a"), func(pointer(ca))[0])
-        self.assertEqual(ord(b"a"), func(byref(ca))[0])
+        self.assertEqual(kod_znaku(b"a"), func(pointer(ca))[0])
+        self.assertEqual(kod_znaku(b"a"), func(byref(ca))[0])
 
     def test_c_void_p_arg(self):
         func = testdll._testfunc_p_p
@@ -164,8 +164,8 @@ class CharPointersTestCase(unittest.TestCase):
 
         self.assertEqual(b"123", func(create_string_buffer(b"123")))
         ca = c_char(b"a")
-        self.assertEqual(ord(b"a"), func(pointer(ca))[0])
-        self.assertEqual(ord(b"a"), func(byref(ca))[0])
+        self.assertEqual(kod_znaku(b"a"), func(pointer(ca))[0])
+        self.assertEqual(kod_znaku(b"a"), func(byref(ca))[0])
 
         func(byref(c_int()))
         func(pointer(c_int()))

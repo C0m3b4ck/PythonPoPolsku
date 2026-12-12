@@ -25,7 +25,7 @@ PENDING_FUTURE = create_future(state=PENDING)
 RUNNING_FUTURE = create_future(state=RUNNING)
 CANCELLED_FUTURE = create_future(state=CANCELLED)
 CANCELLED_AND_NOTIFIED_FUTURE = create_future(state=CANCELLED_AND_NOTIFIED)
-EXCEPTION_FUTURE = create_future(state=FINISHED, exception=OSError())
+EXCEPTION_FUTURE = create_future(state=FINISHED, exception=BłądSystemuOperacyjnego())
 SUCCESSFUL_FUTURE = create_future(state=FINISHED, result=42)
 
 
@@ -43,10 +43,10 @@ class ExecutorMixin:
     executor_kwargs = {}
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
 
         self.t1 = time.monotonic()
-        if hasattr(self, "ctx"):
+        if ma_atrybut(self, "ctx"):
             self.executor = self.executor_type(
                 max_workers=self.worker_count,
                 mp_context=self.get_context(),
@@ -68,10 +68,10 @@ class ExecutorMixin:
 
         dt = time.monotonic() - self.t1
         if support.verbose:
-            print("%.2fs" % dt, end=' ')
+            wyświetl("%.2fs" % dt, end=' ')
         self.assertLess(dt, 300, "synchronization issue: test lasted too long")
 
-        super().tearDown()
+        nadklasa().tearDown()
 
     def get_context(self):
         return multiprocessing.get_context(self.ctx)
@@ -99,13 +99,13 @@ class ProcessPoolForkMixin(ExecutorMixin):
     def get_context(self):
         try:
             _check_system_limits()
-        except NotImplementedError:
+        except BłądNiezaimplementowania:
             self.skipTest("ProcessPoolExecutor unavailable on this system")
         if sys.platform == "win32":
             self.skipTest("require unix system")
         if support.check_sanitizer(thread=True):
             self.skipTest("TSAN doesn't support threads after fork")
-        return super().get_context()
+        return nadklasa().get_context()
 
     def create_event(self):
         return self.manager.Event()
@@ -118,9 +118,9 @@ class ProcessPoolSpawnMixin(ExecutorMixin):
     def get_context(self):
         try:
             _check_system_limits()
-        except NotImplementedError:
+        except BłądNiezaimplementowania:
             self.skipTest("ProcessPoolExecutor unavailable on this system")
-        return super().get_context()
+        return nadklasa().get_context()
 
     def create_event(self):
         return self.manager.Event()
@@ -133,7 +133,7 @@ class ProcessPoolForkserverMixin(ExecutorMixin):
     def get_context(self):
         try:
             _check_system_limits()
-        except NotImplementedError:
+        except BłądNiezaimplementowania:
             self.skipTest("ProcessPoolExecutor unavailable on this system")
         if sys.platform == "win32":
             self.skipTest("require unix system")
@@ -141,7 +141,7 @@ class ProcessPoolForkserverMixin(ExecutorMixin):
             self.skipTest("TSAN doesn't support threads after fork")
         if "forkserver" not in multiprocessing.get_all_start_methods():
             self.skipTest("forkserver start method is not available")
-        return super().get_context()
+        return nadklasa().get_context()
 
     def create_event(self):
         return self.manager.Event()
@@ -165,14 +165,14 @@ def create_executor_tests(remote_globals, mixin, bases=(BaseTestCase,),
     for exe in executor_mixins:
         name = ("%s%sTest"
                 % (strip_mixin(exe.__name__), strip_mixin(mixin.__name__)))
-        cls = type(name, (mixin,) + (exe,) + bases, {'__module__': module})
+        cls = rodzaj(name, (mixin,) + (exe,) + bases, {'__module__': module})
         remote_globals[name] = cls
 
 
 def setup_module():
     try:
         _check_system_limits()
-    except NotImplementedError:
+    except BłądNiezaimplementowania:
         pass
     else:
         unittest.addModuleCleanup(multiprocessing.util._cleanup_tests)

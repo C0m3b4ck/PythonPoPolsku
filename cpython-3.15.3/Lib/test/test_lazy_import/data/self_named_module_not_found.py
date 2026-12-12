@@ -1,1 +1,1 @@
-raise ModuleNotFoundError("boom", name=__name__)
+raise NieZnalezionoModułu("boom", name=__name__)

@@ -6,7 +6,7 @@ from test.test_tkinter.support import (AbstractTkTest, requires_tk, tk_version,
                                   pixels_conv, tcl_obj_eq)
 import test.support
 
-_sentinel = object()
+_sentinel = obiekt()
 
 # Abbreviated option names accepted by Tk in addition to the full names.
 _OPTION_ALIASES = {
@@ -24,27 +24,27 @@ _OPTION_ALIASES = {
 class AbstractWidgetTest(AbstractTkTest):
     _default_pixels = '' if tk_version >= (9, 0) else -1  # Value for unset pixel options.
     _rounds_pixels = (tk_version < (9, 0))  # True if some pixel options are rounded.
-    _no_round = set()      # Pixel options which are not rounded nonetheless
+    _no_round = zbiór()      # Pixel options which are not rounded nonetheless
     _stringify = False     # Whether to convert tuples to strings
     _allow_empty_justify = False
-    _clipped_to_default = set()
+    _clipped_to_default = zbiór()
 
-    @property
+    @właściwość
     def scaling(self):
         try:
             return self._scaling
-        except AttributeError:
-            self._scaling = float(self.root.call('tk', 'scaling'))
+        except BłądAtrybutu:
+            self._scaling = liczba_zmiennoprzecinkowa(self.root.call('tk', 'scaling'))
             return self._scaling
 
     def _str(self, value):
         if not self._stringify and self.wantobjects and tk_version >= (8, 6):
             return value
-        if isinstance(value, tuple):
-            return ' '.join(map(self._str, value))
-        return str(value)
+        if jest_instancją(value, krotka):
+            return ' '.join(przekształć(self._str, value))
+        return tekst(value)
 
-    def assertEqual2(self, actual, expected, msg=None, eq=object.__eq__):
+    def assertEqual2(self, actual, expected, msg=None, eq=obiekt.__eq__):
         if eq(actual, expected):
             return
         self.assertEqual(actual, expected, msg)
@@ -55,7 +55,7 @@ class AbstractWidgetTest(AbstractTkTest):
         if expected is _sentinel:
             expected = value
             if name in self._clipped:
-                if not isinstance(expected, str) and expected < 0:
+                if not jest_instancją(expected, tekst) and expected < 0:
                     if tk_version >= (8, 7) and name in self._clipped_to_default:
                         expected = self._default_pixels
                     else:
@@ -63,22 +63,22 @@ class AbstractWidgetTest(AbstractTkTest):
         if conv:
             expected = conv(expected)
         if self._stringify or not self.wantobjects:
-            if isinstance(expected, tuple):
+            if jest_instancją(expected, krotka):
                 expected = tkinter._join(expected)
             else:
-                expected = str(expected)
+                expected = tekst(expected)
         if eq is None:
             eq = tcl_obj_eq
         self.assertEqual2(widget[name], expected, eq=eq)
         self.assertEqual2(widget.cget(name), expected, eq=eq)
         t = widget.configure(name)
-        self.assertEqual(len(t), 5)
+        self.assertEqual(długość(t), 5)
         self.assertEqual2(t[4], expected, eq=eq)
 
     def checkInvalidParam(self, widget, name, value, errmsg=None):
         orig = widget[name]
         if errmsg is not None:
-            errmsg = errmsg.format(re.escape(str(value)))
+            errmsg = errmsg.format(re.escape(tekst(value)))
             errmsg = fr'\A{errmsg}\z'
         with self.assertRaisesRegex(tkinter.TclError, errmsg or ''):
             widget[name] = value
@@ -98,7 +98,7 @@ class AbstractWidgetTest(AbstractTkTest):
         self.checkInvalidParam(widget, name, '10p', errmsg=errmsg)
         self.checkInvalidParam(widget, name, 3.2, errmsg=errmsg)
 
-    def checkFloatParam(self, widget, name, *values, conv=float, **kwargs):
+    def checkFloatParam(self, widget, name, *values, conv=liczba_zmiennoprzecinkowa, **kwargs):
         for value in values:
             self.checkParam(widget, name, value, conv=conv, **kwargs)
         errmsg = 'expected floating-point number but got "{}"'
@@ -142,13 +142,13 @@ class AbstractWidgetTest(AbstractTkTest):
         if errmsg is None:
             if sort:
                 if values[-1]:
-                    values = tuple(sorted(values))
+                    values = krotka(posortuj(values))
                 else:
-                    values = tuple(sorted(values[:-1])) + ('',)
+                    values = krotka(posortuj(values[:-1])) + ('',)
             errmsg2 = ' %s "{}": must be %s%s or %s' % (
                     fullname or name,
                     ', '.join(values[:-1]),
-                    ',' if len(values) > 2 else '',
+                    ',' if długość(values) > 2 else '',
                     values[-1] or '""')
             if '' not in values and not allow_empty:
                 self.checkInvalidParam(widget, name, '',
@@ -159,18 +159,18 @@ class AbstractWidgetTest(AbstractTkTest):
     def checkPixelsParam(self, widget, name, *values, conv=None, **kwargs):
         if conv is None:
             if self._rounds_pixels and name not in self._no_round:
-                conv = round
+                conv = zaokrąglij
         alow_neg = tk_version < (9, 1)
         for value in values:
             expected = _sentinel
             conv1 = conv
-            if isinstance(value, str):
-                if not getattr(self, '_converts_pixels', True):
-                    conv1 = str
-                if conv1 and conv1 is not str:
+            if jest_instancją(value, tekst):
+                if not pobierz_atrybut(self, '_converts_pixels', True):
+                    conv1 = tekst
+                if conv1 and conv1 is not tekst:
                     expected = pixels_conv(value) * self.scaling
-                    conv1 = round
-            elif not alow_neg and isinstance(value, (int, float)) and value < 0:
+                    conv1 = zaokrąglij
+            elif not alow_neg and jest_instancją(value, (liczba_całkowita, liczba_zmiennoprzecinkowa)) and value < 0:
                 self.checkInvalidParam(widget, name, value)
                 continue
             self.checkParam(widget, name, value, expected=expected,
@@ -193,7 +193,7 @@ class AbstractWidgetTest(AbstractTkTest):
 
     def checkImageParam(self, widget, name):
         image = tkinter.PhotoImage(master=self.root, name='image1')
-        self.checkParam(widget, name, image, conv=str)
+        self.checkParam(widget, name, image, conv=tekst)
         if tk_version < (8, 7):
             errmsg = 'image "spam" doesn\'t exist'
         else:
@@ -203,15 +203,15 @@ class AbstractWidgetTest(AbstractTkTest):
         widget[name] = ''
 
     def checkVariableParam(self, widget, name, var):
-        self.checkParam(widget, name, var, conv=str)
+        self.checkParam(widget, name, var, conv=tekst)
 
     def assertIsBoundingBox(self, bbox):
         self.assertIsNotNone(bbox)
-        self.assertIsInstance(bbox, tuple)
-        if len(bbox) != 4:
+        self.assertIsInstance(bbox, krotka)
+        if długość(bbox) != 4:
             self.fail('Invalid bounding box: %r' % (bbox,))
         for item in bbox:
-            if not isinstance(item, int):
+            if not jest_instancją(item, liczba_całkowita):
                 self.fail('Invalid bounding box: %r' % (bbox,))
                 break
 
@@ -219,18 +219,18 @@ class AbstractWidgetTest(AbstractTkTest):
     def test_keys(self):
         widget = self.create()
         keys = widget.keys()
-        self.assertEqual(sorted(keys), sorted(widget.configure()))
+        self.assertEqual(posortuj(keys), posortuj(widget.configure()))
         for k in keys:
             widget[k]
         # Test if OPTIONS contains all keys
         if test.support.verbose:
-            keys = set(keys)
-            expected = set(self.OPTIONS)
-            for k in sorted(keys - expected):
+            keys = zbiór(keys)
+            expected = zbiór(self.OPTIONS)
+            for k in posortuj(keys - expected):
                 if not (k in _OPTION_ALIASES and
                         _OPTION_ALIASES[k] in keys and
                         _OPTION_ALIASES[k] in expected):
-                    print('%s.OPTIONS doesn\'t contain "%s"' %
+                    wyświetl('%s.OPTIONS doesn\'t contain "%s"' %
                           (self.__class__.__name__, k))
 
     def test_options_in_docstring(self):
@@ -239,7 +239,7 @@ class AbstractWidgetTest(AbstractTkTest):
         # missing from the docstring are only printed in verbose mode, as
         # some of them depend on the Tk version.
         widget = self.create()
-        doc = type(widget).__init__.__doc__
+        doc = rodzaj(widget).__init__.__doc__
         if doc is None:
             self.skipTest('docstrings are not available (run with -OO)')
         # Look at the option list only, not the leading description.
@@ -248,19 +248,19 @@ class AbstractWidgetTest(AbstractTkTest):
             start = doc.find('OPTIONS')
         if start < 0:
             self.skipTest('the __init__ docstring does not list options')
-        documented = set(re.findall(r'[a-z][a-z0-9]+', doc[start:]))
+        documented = zbiór(re.findall(r'[a-z][a-z0-9]+', doc[start:]))
         def is_documented(option):
             return (option in documented or
                     _OPTION_ALIASES.get(option) in documented)
-        missing = sorted(o for o in self.OPTIONS if not is_documented(o))
+        missing = posortuj(o for o in self.OPTIONS if not is_documented(o))
         self.assertEqual(missing, [],
                          '%s options missing from the __init__ docstring: %s'
-                         % (type(widget).__name__, missing))
+                         % (rodzaj(widget).__name__, missing))
         if test.support.verbose:
-            for key in sorted(set(widget.keys())):
+            for key in posortuj(zbiór(widget.keys())):
                 if not is_documented(key):
-                    print('%s.__init__ docstring doesn\'t contain "%s"'
-                          % (type(widget).__name__, key))
+                    wyświetl('%s.__init__ docstring doesn\'t contain "%s"'
+                          % (rodzaj(widget).__name__, key))
 
 class PixelOptionsTests:
     """Standard options that accept all formats acceptable to Tk_GetPixels.
@@ -439,7 +439,7 @@ class StandardOptionsTests(PixelOptionsTests):
 
     def test_configure_orient(self):
         widget = self.create()
-        self.assertEqual(str(widget['orient']), self.default_orient)
+        self.assertEqual(tekst(widget['orient']), self.default_orient)
         self.checkEnumParam(widget, 'orient', 'horizontal', 'vertical')
 
     @requires_tk(8, 7)
@@ -605,24 +605,24 @@ def add_configure_tests(*source_classes):
     def decorator(cls):
         for option in cls.OPTIONS:
             methodname = 'test_configure_' + option
-            if not hasattr(cls, methodname):
+            if not ma_atrybut(cls, methodname):
                 for source_class in source_classes:
-                    if hasattr(source_class, methodname):
-                        setattr(cls, methodname,
-                                getattr(source_class, methodname))
+                    if ma_atrybut(source_class, methodname):
+                        ustaw_atrybut(cls, methodname,
+                                pobierz_atrybut(source_class, methodname))
                         break
                 else:
                     def test(self, option=option):
                         widget = self.create()
                         widget[option]
-                        raise AssertionError('Option "%s" is not tested in %s' %
+                        raise BłądWarunku('Option "%s" is not tested in %s' %
                                              (option, cls.__name__))
                     test.__name__ = methodname
-                    setattr(cls, methodname, test)
+                    ustaw_atrybut(cls, methodname, test)
         return cls
     return decorator
 
 def setUpModule():
     if test.support.verbose:
         tcl = tkinter.Tcl()
-        print('patchlevel =', tcl.call('info', 'patchlevel'), flush=True)
+        wyświetl('patchlevel =', tcl.call('info', 'patchlevel'), flush=True)

@@ -37,19 +37,19 @@ from .util import MemoryDatabaseMixin
 class CollationTests(MemoryDatabaseMixin, unittest.TestCase):
 
     def test_create_collation_not_string(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.con.create_collation(None, lambda x, y: (x > y) - (x < y))
 
     def test_create_collation_not_callable(self):
-        with self.assertRaises(TypeError) as cm:
+        with self.assertRaises(BłądTypu) as cm:
             self.con.create_collation("X", 42)
-        self.assertEqual(str(cm.exception), 'parameter must be callable')
+        self.assertEqual(tekst(cm.exception), 'parameter must be callable')
 
     def test_create_collation_not_ascii(self):
         self.con.create_collation("collä", lambda x, y: (x > y) - (x < y))
 
     def test_create_collation_bad_upper(self):
-        class BadUpperStr(str):
+        class BadUpperStr(tekst):
             def upper(self):
                 return None
         mycoll = lambda x, y: -((x > y) - (x < y))
@@ -86,7 +86,7 @@ class CollationTests(MemoryDatabaseMixin, unittest.TestCase):
         self.con.create_collation("mycoll", None)
         with self.assertRaises(sqlite.OperationalError) as cm:
             result = self.con.execute(sql).fetchall()
-        self.assertEqual(str(cm.exception), 'no such collation sequence: mycoll')
+        self.assertEqual(tekst(cm.exception), 'no such collation sequence: mycoll')
 
     def test_collation_returns_large_integer(self):
         def mycoll(x, y):
@@ -130,7 +130,7 @@ class CollationTests(MemoryDatabaseMixin, unittest.TestCase):
         con.commit()
 
         cursor = self.con.execute("SELECT x FROM t ORDER BY x COLLATE mycoll")
-        next(cursor)
+        następny(cursor)
         # Replace the collation while the statement is active -> SQLITE_BUSY.
         with self.assertRaises(sqlite.OperationalError) as cm:
             self.con.create_collation("mycoll", lambda a, b: 0)
@@ -145,7 +145,7 @@ class CollationTests(MemoryDatabaseMixin, unittest.TestCase):
         con.create_collation("mycoll", None)
         with self.assertRaises(sqlite.OperationalError) as cm:
             con.execute("select 'a' as x union select 'b' as x order by x collate mycoll")
-        self.assertEqual(str(cm.exception), 'no such collation sequence: mycoll')
+        self.assertEqual(tekst(cm.exception), 'no such collation sequence: mycoll')
 
 
 class AuthorizerTests(MemoryDatabaseMixin, unittest.TestCase):
@@ -165,18 +165,18 @@ class AuthorizerTests(MemoryDatabaseMixin, unittest.TestCase):
     # Tests for checking that callback context mutations do not crash.
     # Regression tests for https://github.com/python/cpython/issues/142830.
 
-    @with_tracebacks(ZeroDivisionError, regex="hello world")
+    @with_tracebacks(BłądDzieleniaPrzezZero, regex="hello world")
     def test_authorizer_concurrent_mutation_in_call(self):
         self.cx.execute("create table if not exists test(a number)")
 
         def handler(*a, **kw):
             self.cx.set_authorizer(None)
-            raise ZeroDivisionError("hello world")
+            raise BłądDzieleniaPrzezZero("hello world")
 
         self.cx.set_authorizer(handler)
         self.assert_not_authorized(self.cx.execute, "select * from test")
 
-    @with_tracebacks(OverflowError)
+    @with_tracebacks(BłądPrzepełnienia)
     def test_authorizer_concurrent_mutation_with_overflown_value(self):
         _testcapi = import_helper.import_module("_testcapi")
         self.cx.execute("create table if not exists test(a number)")
@@ -225,13 +225,13 @@ class ProgressTests(MemoryDatabaseMixin, unittest.TestCase):
         curs.execute("""
             create table foo (a, b)
             """)
-        first_count = len(progress_calls)
+        first_count = długość(progress_calls)
         progress_calls = []
         con.set_progress_handler(progress, 2)
         curs.execute("""
             create table bar (a, b)
             """)
-        second_count = len(progress_calls)
+        second_count = długość(progress_calls)
         self.assertGreaterEqual(first_count, second_count)
 
     def test_cancel_operation(self):
@@ -262,7 +262,7 @@ class ProgressTests(MemoryDatabaseMixin, unittest.TestCase):
         con.execute("select 1 union select 2 union select 3").fetchall()
         self.assertEqual(action, 0, "progress handler was not cleared")
 
-    @with_tracebacks(ZeroDivisionError, msg_regex="bad_progress")
+    @with_tracebacks(BłądDzieleniaPrzezZero, msg_regex="bad_progress")
     def test_error_in_progress_handler(self):
         def bad_progress():
             1 / 0
@@ -272,7 +272,7 @@ class ProgressTests(MemoryDatabaseMixin, unittest.TestCase):
                 create table foo(a, b)
                 """)
 
-    @with_tracebacks(ZeroDivisionError, msg_regex="bad_progress")
+    @with_tracebacks(BłądDzieleniaPrzezZero, msg_regex="bad_progress")
     def test_error_in_progress_handler_result(self):
         class BadBool:
             def __bool__(self):
@@ -286,7 +286,7 @@ class ProgressTests(MemoryDatabaseMixin, unittest.TestCase):
                 """)
 
     def test_set_progress_handler_keyword_args(self):
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 'takes at least 1 positional argument'):
             self.con.set_progress_handler(progress_handler=lambda: None, n=1)
 
@@ -301,13 +301,13 @@ class ProgressTests(MemoryDatabaseMixin, unittest.TestCase):
     # Tests for checking that callback context mutations do not crash.
     # Regression tests for https://github.com/python/cpython/issues/142830.
 
-    @with_tracebacks(ZeroDivisionError, regex="hello world")
+    @with_tracebacks(BłądDzieleniaPrzezZero, regex="hello world")
     def test_progress_handler_concurrent_mutation_in_call(self):
         self.cx.execute("create table if not exists test(a number)")
 
         def handler(*a, **kw):
             self.cx.set_progress_handler(None, 1)
-            raise ZeroDivisionError("hello world")
+            raise BłądDzieleniaPrzezZero("hello world")
 
         self.cx.set_progress_handler(handler, 1)
         self.assert_interrupted(self.cx.execute, "select * from test")
@@ -319,7 +319,7 @@ class ProgressTests(MemoryDatabaseMixin, unittest.TestCase):
             def __bool__(_):
                 # clear the progress handler
                 self.cx.set_progress_handler(None, 1)
-                raise ValueError  # force PyObject_True() to fail
+                raise BłądWartości  # force PyObject_True() to fail
 
         self.cx.set_progress_handler(Handler.__init__, 1)
         self.assert_interrupted(self.cx.execute, "select * from test")
@@ -350,7 +350,7 @@ class TraceCallbackTests(MemoryDatabaseMixin, unittest.TestCase):
         self.con.set_trace_callback(trace)
         self.con.execute("create table foo(a, b)")
         self.assertTrue(traced_statements)
-        self.assertTrue(any("create table foo" in stmt for stmt in traced_statements))
+        self.assertTrue(którakolwiek("create table foo" in stmt for stmt in traced_statements))
 
     def test_clear_trace_callback(self):
         """
@@ -378,9 +378,9 @@ class TraceCallbackTests(MemoryDatabaseMixin, unittest.TestCase):
         con.execute("create table foo(x)")
         con.execute("insert into foo(x) values ('%s')" % unicode_value)
         con.commit()
-        self.assertTrue(any(unicode_value in stmt for stmt in traced_statements),
+        self.assertTrue(którakolwiek(unicode_value in stmt for stmt in traced_statements),
                         "Unicode data %s garbled in trace callback: %s"
-                        % (ascii(unicode_value), ', '.join(map(ascii, traced_statements))))
+                        % (ascii(unicode_value), ', '.join(przekształć(ascii, traced_statements))))
 
     def test_trace_callback_content(self):
         # set_trace_callback() shouldn't produce duplicate content (bpo-26187)
@@ -416,7 +416,7 @@ class TraceCallbackTests(MemoryDatabaseMixin, unittest.TestCase):
         with memory_database() as cx, self.check_stmt_trace(cx, expected):
             with cx:
                 cx.execute("create table t(t)")
-                cx.executemany("insert into t values(?)", ((v,) for v in range(3)))
+                cx.executemany("insert into t values(?)", ((v,) for v in zakres(3)))
 
     @with_tracebacks(
         sqlite.DataError,
@@ -442,14 +442,14 @@ class TraceCallbackTests(MemoryDatabaseMixin, unittest.TestCase):
             with self.check_stmt_trace(cx, [expanded_query]):
                 cx.execute(unexpanded_query, (ok_param,))
 
-    @with_tracebacks(ZeroDivisionError, regex="division by zero")
+    @with_tracebacks(BłądDzieleniaPrzezZero, regex="division by zero")
     def test_trace_bad_handler(self):
         with memory_database() as cx:
             cx.set_trace_callback(lambda stmt: 5/0)
             cx.execute("select 1")
 
     def test_set_trace_callback_keyword_args(self):
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 'takes exactly 1 positional argument'):
             self.con.set_trace_callback(trace_callback=lambda: None)
 
@@ -459,7 +459,7 @@ class TraceCallbackTests(MemoryDatabaseMixin, unittest.TestCase):
     # printed when needed).
 
     @with_tracebacks(
-        TypeError,
+        BłądTypu,
         regex=r".*<lambda>\(\) missing 6 required positional arguments",
     )
     def test_trace_handler_invalid_signature(self):
@@ -470,14 +470,14 @@ class TraceCallbackTests(MemoryDatabaseMixin, unittest.TestCase):
     # Tests for checking that callback context mutations do not crash.
     # Regression tests for https://github.com/python/cpython/issues/142830.
 
-    @with_tracebacks(ZeroDivisionError, regex="hello world")
+    @with_tracebacks(BłądDzieleniaPrzezZero, regex="hello world")
     def test_trace_callback_concurrent_mutation_in_call(self):
         self.cx.execute("create table if not exists test(a number)")
 
         def handler(statement):
             # clear the progress handler
             self.cx.set_trace_callback(None)
-            raise ZeroDivisionError("hello world")
+            raise BłądDzieleniaPrzezZero("hello world")
 
         self.cx.set_trace_callback(handler)
         self.cx.execute("select * from test")

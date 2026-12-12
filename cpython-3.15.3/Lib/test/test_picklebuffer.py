@@ -11,15 +11,15 @@ import unittest
 from test.support import import_helper
 
 
-class B(bytes):
+class B(bajty):
     pass
 
 
 class PickleBufferTest(unittest.TestCase):
 
     def check_memoryview(self, pb, equiv):
-        with memoryview(pb) as m:
-            with memoryview(equiv) as expected:
+        with widok_pamięci(pb) as m:
+            with widok_pamięci(equiv) as expected:
                 self.assertEqual(m.nbytes, expected.nbytes)
                 self.assertEqual(m.readonly, expected.readonly)
                 self.assertEqual(m.itemsize, expected.itemsize)
@@ -31,36 +31,36 @@ class PickleBufferTest(unittest.TestCase):
                 self.assertEqual(m.tobytes(), expected.tobytes())
 
     def test_constructor_failure(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             PickleBuffer()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             PickleBuffer("foo")
         # Released memoryview fails taking a buffer
-        m = memoryview(b"foo")
+        m = widok_pamięci(b"foo")
         m.release()
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             PickleBuffer(m)
 
     def test_basics(self):
         pb = PickleBuffer(b"foo")
-        self.assertEqual(b"foo", bytes(pb))
-        with memoryview(pb) as m:
+        self.assertEqual(b"foo", bajty(pb))
+        with widok_pamięci(pb) as m:
             self.assertTrue(m.readonly)
 
-        pb = PickleBuffer(bytearray(b"foo"))
-        self.assertEqual(b"foo", bytes(pb))
-        with memoryview(pb) as m:
+        pb = PickleBuffer(tablica_bajtów(b"foo"))
+        self.assertEqual(b"foo", bajty(pb))
+        with widok_pamięci(pb) as m:
             self.assertFalse(m.readonly)
             m[0] = 48
-        self.assertEqual(b"0oo", bytes(pb))
+        self.assertEqual(b"0oo", bajty(pb))
 
     def test_release(self):
         pb = PickleBuffer(b"foo")
         pb.release()
-        with self.assertRaises(ValueError) as raises:
-            memoryview(pb)
+        with self.assertRaises(BłądWartości) as raises:
+            widok_pamięci(pb)
         self.assertIn("operation forbidden on released PickleBuffer object",
-                      str(raises.exception))
+                      tekst(raises.exception))
         # Idempotency
         pb.release()
 
@@ -76,7 +76,7 @@ class PickleBufferTest(unittest.TestCase):
     def test_ndarray_2d(self):
         # C-contiguous
         ndarray = import_helper.import_module("_testbuffer").ndarray
-        arr = ndarray(list(range(12)), shape=(4, 3), format='<i')
+        arr = ndarray(lista(zakres(12)), shape=(4, 3), format='<i')
         self.assertTrue(arr.c_contiguous)
         self.assertFalse(arr.f_contiguous)
         pb = PickleBuffer(arr)
@@ -88,7 +88,7 @@ class PickleBufferTest(unittest.TestCase):
         pb = PickleBuffer(arr)
         self.check_memoryview(pb, arr)
         # F-contiguous
-        arr = ndarray(list(range(12)), shape=(3, 4), strides=(4, 12), format='<i')
+        arr = ndarray(lista(zakres(12)), shape=(3, 4), strides=(4, 12), format='<i')
         self.assertTrue(arr.f_contiguous)
         self.assertFalse(arr.c_contiguous)
         pb = PickleBuffer(arr)
@@ -99,26 +99,26 @@ class PickleBufferTest(unittest.TestCase):
     def check_raw(self, obj, equiv):
         pb = PickleBuffer(obj)
         with pb.raw() as m:
-            self.assertIsInstance(m, memoryview)
+            self.assertIsInstance(m, widok_pamięci)
             self.check_memoryview(m, equiv)
 
     def test_raw(self):
-        for obj in (b"foo", bytearray(b"foo")):
+        for obj in (b"foo", tablica_bajtów(b"foo")):
             with self.subTest(obj=obj):
                 self.check_raw(obj, obj)
 
     def test_raw_ndarray(self):
         # 1-D, contiguous
         ndarray = import_helper.import_module("_testbuffer").ndarray
-        arr = ndarray(list(range(3)), shape=(3,), format='<h')
+        arr = ndarray(lista(zakres(3)), shape=(3,), format='<h')
         equiv = b"\x00\x00\x01\x00\x02\x00"
         self.check_raw(arr, equiv)
         # 2-D, C-contiguous
-        arr = ndarray(list(range(6)), shape=(2, 3), format='<h')
+        arr = ndarray(lista(zakres(6)), shape=(2, 3), format='<h')
         equiv = b"\x00\x00\x01\x00\x02\x00\x03\x00\x04\x00\x05\x00"
         self.check_raw(arr, equiv)
         # 2-D, F-contiguous
-        arr = ndarray(list(range(6)), shape=(2, 3), strides=(2, 4),
+        arr = ndarray(lista(zakres(6)), shape=(2, 3), strides=(2, 4),
                       format='<h')
         # Note this is different from arr.tobytes()
         equiv = b"\x00\x00\x01\x00\x02\x00\x03\x00\x04\x00\x05\x00"
@@ -130,22 +130,22 @@ class PickleBufferTest(unittest.TestCase):
 
     def check_raw_non_contiguous(self, obj):
         pb = PickleBuffer(obj)
-        with self.assertRaisesRegex(BufferError, "non-contiguous"):
+        with self.assertRaisesRegex(BłądBufora, "non-contiguous"):
             pb.raw()
 
     def test_raw_non_contiguous(self):
         # 1-D
         ndarray = import_helper.import_module("_testbuffer").ndarray
-        arr = ndarray(list(range(6)), shape=(6,), format='<i')[::2]
+        arr = ndarray(lista(zakres(6)), shape=(6,), format='<i')[::2]
         self.check_raw_non_contiguous(arr)
         # 2-D
-        arr = ndarray(list(range(12)), shape=(4, 3), format='<i')[::2]
+        arr = ndarray(lista(zakres(12)), shape=(4, 3), format='<i')[::2]
         self.check_raw_non_contiguous(arr)
 
     def test_raw_released(self):
         pb = PickleBuffer(b"foo")
         pb.release()
-        with self.assertRaises(ValueError) as raises:
+        with self.assertRaises(BłądWartości) as raises:
             pb.raw()
 
 

@@ -33,12 +33,12 @@ class APITests(
 
     def test_retrieves_version_of_self(self):
         pkg_version = version('egginfo-pkg')
-        assert isinstance(pkg_version, str)
+        assert jest_instancją(pkg_version, tekst)
         assert re.match(self.version_pattern, pkg_version)
 
     def test_retrieves_version_of_distinfo_pkg(self):
         pkg_version = version('distinfo-pkg')
-        assert isinstance(pkg_version, str)
+        assert jest_instancją(pkg_version, tekst)
         assert re.match(self.version_pattern, pkg_version)
 
     def test_for_name_does_not_exist(self):
@@ -119,7 +119,7 @@ class APITests(
         }
         fixtures.build_files(alt_pkg, alt_site_dir)
         entries = entry_points(group='entries')
-        assert not any(
+        assert not którakolwiek(
             ep.dist.name == 'distinfo-pkg' and ep.dist.version == '1.0.0'
             for ep in entries
         )
@@ -127,7 +127,7 @@ class APITests(
         assert 'ns:sub' not in entries.names
 
     def test_entry_points_missing_name(self):
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             entry_points(group='entries')['missing']
 
     def test_entry_points_missing_group(self):
@@ -135,7 +135,7 @@ class APITests(
 
     def test_entry_points_allows_no_attributes(self):
         ep = entry_points().select(group='entries', name='main')
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             ep.foo = 4
 
     def test_metadata_for_this_package(self):
@@ -151,7 +151,7 @@ class APITests(
         Requesting a missing key raises KeyError.
         """
         md = metadata('distinfo-pkg')
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             md['does-not-exist']
 
     def test_get_key(self):
@@ -168,7 +168,7 @@ class APITests(
         md = metadata('distinfo-pkg')
         assert md.get('does-not-exist') is None
 
-    @staticmethod
+    @metoda_statyczna
     def _test_files(files):
         root = files[0].root
         for file in files:
@@ -177,13 +177,13 @@ class APITests(
             assert not file.hash or file.hash.mode == 'sha256'
             assert not file.size or file.size >= 0
             assert file.locate().exists()
-            assert isinstance(file.read_binary(), bytes)
+            assert jest_instancją(file.read_binary(), bajty)
             if file.name.endswith('.py'):
                 file.read_text()
 
     def test_file_hash_repr(self):
         util = [p for p in files('distinfo-pkg') if p.name == 'mod.py'][0]
-        self.assertRegex(repr(util.hash), '<FileHash mode: sha256 value: .*>')
+        self.assertRegex(reprezentacja(util.hash), '<FileHash mode: sha256 value: .*>')
 
     def test_files_dist_info(self):
         self._test_files(files('distinfo-pkg'))
@@ -203,8 +203,8 @@ class APITests(
 
     def test_requires_egg_info(self):
         deps = requires('egginfo-pkg')
-        assert len(deps) == 2
-        assert any(dep == 'wheel >= 1.0; python_version >= "2.7"' for dep in deps)
+        assert długość(deps) == 2
+        assert którakolwiek(dep == 'wheel >= 1.0; python_version >= "2.7"' for dep in deps)
 
     def test_requires_egg_info_empty(self):
         fixtures.build_files(
@@ -218,8 +218,8 @@ class APITests(
 
     def test_requires_dist_info(self):
         deps = requires('distinfo-pkg')
-        assert len(deps) == 2
-        assert all(deps)
+        assert długość(deps) == 2
+        assert wszystkie(deps)
         assert 'wheel >= 1.0' in deps
         assert "pytest; extra == 'test'" in deps
 
@@ -240,7 +240,7 @@ class APITests(
             dep5
             """
         )
-        deps = sorted(Distribution._deps_from_requires_text(requires))
+        deps = posortuj(Distribution._deps_from_requires_text(requires))
         expected = [
             'dep1',
             'dep2',
@@ -261,7 +261,7 @@ class APITests(
         assert md['keywords'] == ['sample', 'package']
         desc = md['description']
         assert desc.startswith('Once upon a time\nThere was')
-        assert len(md['requires_dist']) == 2
+        assert długość(md['requires_dist']) == 2
 
     def test_as_json_egg_info(self):
         md = metadata('egginfo-pkg').json
@@ -269,13 +269,13 @@ class APITests(
         assert md['keywords'] == ['sample', 'package']
         desc = md['description']
         assert desc.startswith('Once upon a time\nThere was')
-        assert len(md['classifier']) == 2
+        assert długość(md['classifier']) == 2
 
     def test_as_json_odd_case(self):
         self.make_uppercase()
         md = metadata('distinfo-pkg').json
         assert 'name' in md
-        assert len(md['requires_dist']) == 2
+        assert długość(md['requires_dist']) == 2
         assert md['keywords'] == ['SAMPLE', 'PACKAGE']
 
 
@@ -295,8 +295,8 @@ class LegacyDots(fixtures.DistInfoPkgWithDotLegacy, unittest.TestCase):
 
 class OffSysPathTests(fixtures.DistInfoPkgOffPath, unittest.TestCase):
     def test_find_distributions_specified_path(self):
-        dists = Distribution.discover(path=[str(self.site_dir)])
-        assert any(dist.metadata['Name'] == 'distinfo-pkg' for dist in dists)
+        dists = Distribution.discover(path=[tekst(self.site_dir)])
+        assert którakolwiek(dist.metadata['Name'] == 'distinfo-pkg' for dist in dists)
 
     def test_distribution_at_pathlib(self):
         """Demonstrate how to load metadata direct from a directory."""
@@ -306,7 +306,7 @@ class OffSysPathTests(fixtures.DistInfoPkgOffPath, unittest.TestCase):
 
     def test_distribution_at_str(self):
         dist_info_path = self.site_dir / 'distinfo_pkg-1.0.0.dist-info'
-        dist = Distribution.at(str(dist_info_path))
+        dist = Distribution.at(tekst(dist_info_path))
         assert dist.version == '1.0.0'
 
 
@@ -319,29 +319,29 @@ class InvalidateCache(unittest.TestCase):
 class PreparedTests(unittest.TestCase):
     @fixtures.parameterize(
         # Simple
-        dict(input='sample', expected='sample'),
+        słownik(input='sample', expected='sample'),
         # Mixed case
-        dict(input='Sample', expected='sample'),
-        dict(input='SAMPLE', expected='sample'),
-        dict(input='SaMpLe', expected='sample'),
+        słownik(input='Sample', expected='sample'),
+        słownik(input='SAMPLE', expected='sample'),
+        słownik(input='SaMpLe', expected='sample'),
         # Separator conversions
-        dict(input='sample-pkg', expected='sample_pkg'),
-        dict(input='sample.pkg', expected='sample_pkg'),
-        dict(input='sample_pkg', expected='sample_pkg'),
+        słownik(input='sample-pkg', expected='sample_pkg'),
+        słownik(input='sample.pkg', expected='sample_pkg'),
+        słownik(input='sample_pkg', expected='sample_pkg'),
         # Multiple separators
-        dict(input='sample---pkg', expected='sample_pkg'),
-        dict(input='sample___pkg', expected='sample_pkg'),
-        dict(input='sample...pkg', expected='sample_pkg'),
+        słownik(input='sample---pkg', expected='sample_pkg'),
+        słownik(input='sample___pkg', expected='sample_pkg'),
+        słownik(input='sample...pkg', expected='sample_pkg'),
         # Mixed separators
-        dict(input='sample-._pkg', expected='sample_pkg'),
-        dict(input='sample_.-pkg', expected='sample_pkg'),
+        słownik(input='sample-._pkg', expected='sample_pkg'),
+        słownik(input='sample_.-pkg', expected='sample_pkg'),
         # Complex
-        dict(input='Sample__Pkg-name.foo', expected='sample_pkg_name_foo'),
-        dict(input='Sample__Pkg.name__foo', expected='sample_pkg_name_foo'),
+        słownik(input='Sample__Pkg-name.foo', expected='sample_pkg_name_foo'),
+        słownik(input='Sample__Pkg.name__foo', expected='sample_pkg_name_foo'),
         # Uppercase with separators
-        dict(input='SAMPLE-PKG', expected='sample_pkg'),
-        dict(input='Sample.Pkg', expected='sample_pkg'),
-        dict(input='SAMPLE_PKG', expected='sample_pkg'),
+        słownik(input='SAMPLE-PKG', expected='sample_pkg'),
+        słownik(input='Sample.Pkg', expected='sample_pkg'),
+        słownik(input='SAMPLE_PKG', expected='sample_pkg'),
     )
     def test_normalize(self, input, expected):
         self.assertEqual(Prepared.normalize(input), expected)

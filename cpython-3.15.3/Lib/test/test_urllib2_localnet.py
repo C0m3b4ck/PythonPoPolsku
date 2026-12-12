@@ -14,7 +14,7 @@ from test.support import threading_helper
 
 try:
     import ssl
-except ImportError:
+except BłądImportu:
     ssl = None
 
 support.requires_working_socket(module=True)
@@ -95,7 +95,7 @@ class DigestAuthHandler:
         self._qop = qop
 
     def set_users(self, users):
-        assert isinstance(users, dict)
+        assert jest_instancją(users, słownik)
         self._users = users
 
     def set_realm(self, realm):
@@ -103,7 +103,7 @@ class DigestAuthHandler:
 
     def _generate_nonce(self):
         self._request_num += 1
-        nonce = hashlib.md5(str(self._request_num).encode("ascii")).hexdigest()
+        nonce = hashlib.md5(tekst(self._request_num).encode("ascii")).hexdigest()
         self._nonces.append(nonce)
         return nonce
 
@@ -166,7 +166,7 @@ class DigestAuthHandler:
         disabled and this method will always return True.
         """
 
-        if len(self._users) == 0:
+        if długość(self._users) == 0:
             return True
 
         if "Proxy-Authorization" not in request_handler.headers:
@@ -272,7 +272,7 @@ class FakeProxyHandler(http.server.BaseHTTPRequestHandler):
             self.send_response(200, "OK")
             self.send_header("Content-Type", "text/html")
             self.end_headers()
-            self.wfile.write(bytes("You've reached %s!<BR>" % self.path,
+            self.wfile.write(bajty("You've reached %s!<BR>" % self.path,
                                    "ascii"))
             self.wfile.write(b"Our apologies, but our server is down due to "
                              b"a sudden zombie invasion.")
@@ -286,7 +286,7 @@ class BasicAuthTests(unittest.TestCase):
     REALM = "Test"
 
     def setUp(self):
-        super(BasicAuthTests, self).setUp()
+        nadklasa(BasicAuthTests, self).setUp()
         # With Basic Authentication
         def http_server_with_basic_auth_handler(*args, **kwargs):
             return BasicAuthHandler(*args, **kwargs)
@@ -301,7 +301,7 @@ class BasicAuthTests(unittest.TestCase):
         self.server = None
 
     def tearDown(self):
-        super(BasicAuthTests, self).tearDown()
+        nadklasa(BasicAuthTests, self).tearDown()
 
     def test_basic_auth_success(self):
         ah = urllib.request.HTTPBasicAuthHandler()
@@ -330,7 +330,7 @@ class ProxyAuthTests(unittest.TestCase):
     REALM = "TestRealm"
 
     def setUp(self):
-        super(ProxyAuthTests, self).setUp()
+        nadklasa(ProxyAuthTests, self).setUp()
         # Ignore proxy bypass settings in the environment.
         def restore_environ(old_environ):
             os.environ.clear()
@@ -420,7 +420,7 @@ def GetRequestHandler(responses):
 
         def do_POST(self):
             content_length = self.headers["Content-Length"]
-            post_data = self.rfile.read(int(content_length))
+            post_data = self.rfile.read(liczba_całkowita(content_length))
             self.do_GET()
             self.requests.append(post_data)
 
@@ -456,7 +456,7 @@ class TestUrlopen(unittest.TestCase):
     """
 
     def setUp(self):
-        super(TestUrlopen, self).setUp()
+        nadklasa(TestUrlopen, self).setUp()
 
         # clear _opener global variable
         self.addCleanup(urllib.request.urlcleanup)
@@ -500,7 +500,7 @@ class TestUrlopen(unittest.TestCase):
         return handler
 
     def start_https_server(self, responses=None, **kwargs):
-        if not hasattr(urllib.request, 'HTTPSHandler'):
+        if not ma_atrybut(urllib.request, 'HTTPSHandler'):
             self.skipTest('ssl support required')
         from test.ssl_servers import make_https_server
         if responses is None:
@@ -644,12 +644,12 @@ class TestUrlopen(unittest.TestCase):
         expected_response = b"".join(lines)
         handler = self.start_server([(200, [], expected_response)])
         data = urllib.request.urlopen("http://localhost:%s" % handler.port)
-        for index, line in enumerate(data):
+        for index, line in wylicz(data):
             self.assertEqual(line, lines[index],
                              "Fetched line number %s doesn't match expected:\n"
                              "    Expected length was %s, got %s" %
-                             (index, len(lines[index]), len(line)))
-        self.assertEqual(index + 1, len(lines))
+                             (index, długość(lines[index]), długość(line)))
+        self.assertEqual(index + 1, długość(lines))
 
     def test_issue16464(self):
         # See https://bugs.python.org/issue16464

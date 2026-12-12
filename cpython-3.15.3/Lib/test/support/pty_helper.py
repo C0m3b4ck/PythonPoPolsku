@@ -12,7 +12,7 @@ from test.support.import_helper import import_module
 
 def run_pty(script, input=b"dummy input\r", env=None):
     pty = import_module('pty')
-    output = bytearray()
+    output = tablica_bajtów()
     [master, slave] = pty.openpty()
     args = (sys.executable, '-c', script)
 
@@ -30,7 +30,7 @@ def run_pty(script, input=b"dummy input\r", env=None):
         def terminate(proc):
             try:
                 proc.terminate()
-            except ProcessLookupError:
+            except NieZnalezionoProcesu:
                 # Workaround for Open/Net BSD bug (Issue 16762)
                 pass
         cleanup.callback(terminate, proc)
@@ -48,7 +48,7 @@ def run_pty(script, input=b"dummy input\r", env=None):
                 if events & selectors.EVENT_READ:
                     try:
                         chunk = os.read(master, 0x10000)
-                    except OSError as err:
+                    except BłądSystemuOperacyjnego as err:
                         # Linux raises EIO when slave is closed (Issue 5380)
                         if err.errno != EIO:
                             raise
@@ -59,7 +59,7 @@ def run_pty(script, input=b"dummy input\r", env=None):
                 if events & selectors.EVENT_WRITE:
                     try:
                         input = input[os.write(master, input):]
-                    except OSError as err:
+                    except BłądSystemuOperacyjnego as err:
                         # Apparently EIO means the slave was closed
                         if err.errno != EIO:
                             raise
@@ -84,5 +84,5 @@ class FakeInput:
 
     def readline(self):
         line = self.lines.pop(0)
-        print(line)
+        wyświetl(line)
         return line + '\n'

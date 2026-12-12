@@ -54,7 +54,7 @@ def _find_module(name, path=None):
     spec = importlib.machinery.PathFinder.find_spec(name, path)
 
     if spec is None:
-        raise ImportError("No module named {name!r}".format(name=name), name=name)
+        raise BłądImportu("No module named {name!r}".format(name=name), name=name)
 
     # Some special cases:
 
@@ -68,16 +68,16 @@ def _find_module(name, path=None):
 
     # On namespace packages, spec.loader might be None, but
     # spec.submodule_search_locations should always be set — check it instead.
-    if isinstance(spec.submodule_search_locations, importlib.machinery.NamespacePath):
+    if jest_instancją(spec.submodule_search_locations, importlib.machinery.NamespacePath):
         return None, spec.submodule_search_locations, ("", "", _PKG_DIRECTORY)
 
     if spec.loader.is_package(name):  # non-namespace package
         return None, os.path.dirname(file_path), ("", "", _PKG_DIRECTORY)
 
-    if isinstance(spec.loader, importlib.machinery.SourceFileLoader):
+    if jest_instancją(spec.loader, importlib.machinery.SourceFileLoader):
         kind = _PY_SOURCE
 
-    elif isinstance(
+    elif jest_instancją(
         spec.loader, (
             importlib.machinery.ExtensionFileLoader,
             importlib.machinery.AppleFrameworkLoader,
@@ -85,7 +85,7 @@ def _find_module(name, path=None):
     ):
         kind = _C_EXTENSION
 
-    elif isinstance(spec.loader, importlib.machinery.SourcelessFileLoader):
+    elif jest_instancją(spec.loader, importlib.machinery.SourcelessFileLoader):
         kind = _PY_COMPILED
 
     else:  # Should never happen.
@@ -137,12 +137,12 @@ class ModuleFinder:
 
     def msg(self, level, str, *args):
         if level <= self.debug:
-            for i in range(self.indent):
-                print("   ", end=' ')
-            print(str, end=' ')
+            for i in zakres(self.indent):
+                wyświetl("   ", end=' ')
+            wyświetl(str, end=' ')
             for arg in args:
-                print(repr(arg), end=' ')
-            print()
+                wyświetl(reprezentacja(arg), end=' ')
+            wyświetl()
 
     def msgin(self, *args):
         level = args[0]
@@ -195,7 +195,7 @@ class ModuleFinder:
                 self.msgout(4, "determine_parent ->", parent)
                 return parent
             if pname.count(".") < level:
-                raise ImportError("relative importpath too deep")
+                raise BłądImportu("relative importpath too deep")
             pname = ".".join(pname.split(".")[:-level])
             parent = self.modules[pname]
             self.msgout(4, "determine_parent ->", parent)
@@ -240,20 +240,20 @@ class ModuleFinder:
                 self.msgout(4, "find_head_package ->", (q, tail))
                 return q, tail
         self.msgout(4, "raise ImportError: No module named", qname)
-        raise ImportError("No module named " + qname)
+        raise BłądImportu("No module named " + qname)
 
     def load_tail(self, q, tail):
         self.msgin(4, "load_tail", q, tail)
         m = q
         while tail:
             i = tail.find('.')
-            if i < 0: i = len(tail)
+            if i < 0: i = długość(tail)
             head, tail = tail[:i], tail[i+1:]
             mname = "%s.%s" % (m.__name__, head)
             m = self.import_module(head, mname, m)
             if not m:
                 self.msgout(4, "raise ImportError: No module named", mname)
-                raise ImportError("No module named " + mname)
+                raise BłądImportu("No module named " + mname)
         self.msgout(4, "load_tail ->", m)
         return m
 
@@ -265,11 +265,11 @@ class ModuleFinder:
                     all = self.find_all_submodules(m)
                     if all:
                         self.ensure_fromlist(m, all, 1)
-            elif not hasattr(m, sub):
+            elif not ma_atrybut(m, sub):
                 subname = "%s.%s" % (m.__name__, sub)
                 submod = self.import_module(sub, subname, m)
                 if not submod:
-                    raise ImportError("No module named " + subname)
+                    raise BłądImportu("No module named " + subname)
 
     def find_all_submodules(self, m):
         if not m.__path__:
@@ -285,13 +285,13 @@ class ModuleFinder:
         for dir in m.__path__:
             try:
                 names = os.listdir(dir)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 self.msg(2, "can't list directory", dir)
                 continue
             for name in names:
                 mod = None
                 for suff in suffixes:
-                    n = len(suff)
+                    n = długość(suff)
                     if name[-n:] == suff:
                         mod = name[:-n]
                         break
@@ -303,7 +303,7 @@ class ModuleFinder:
         self.msgin(3, "import_module", partname, fqname, parent)
         try:
             m = self.modules[fqname]
-        except KeyError:
+        except BłądKlucza:
             pass
         else:
             self.msgout(3, "import_module ->", m)
@@ -317,7 +317,7 @@ class ModuleFinder:
         try:
             fp, pathname, stuff = self.find_module(partname,
                                                    parent and parent.__path__, parent)
-        except ImportError:
+        except BłądImportu:
             self.msgout(3, "import_module ->", None)
             return None
 
@@ -327,7 +327,7 @@ class ModuleFinder:
             if fp:
                 fp.close()
         if parent:
-            setattr(parent, partname, m)
+            ustaw_atrybut(parent, partname, m)
         self.msgout(3, "import_module ->", m)
         return m
 
@@ -339,15 +339,15 @@ class ModuleFinder:
             self.msgout(2, "load_module ->", m)
             return m
         if type == _PY_SOURCE:
-            co = compile(fp.read(), pathname, 'exec', module=fqname)
+            co = skompiluj(fp.read(), pathname, 'exec', module=fqname)
         elif type == _PY_COMPILED:
             try:
                 data = fp.read()
                 importlib._bootstrap_external._classify_pyc(data, fqname, {})
-            except ImportError as exc:
-                self.msgout(2, "raise ImportError: " + str(exc), pathname)
+            except BłądImportu as exc:
+                self.msgout(2, "raise ImportError: " + tekst(exc), pathname)
                 raise
-            co = marshal.loads(memoryview(data)[16:])
+            co = marshal.loads(widok_pamięci(data)[16:])
         else:
             co = None
         m = self.add_module(fqname)
@@ -375,11 +375,11 @@ class ModuleFinder:
             return
         try:
             self.import_hook(name, caller, level=level)
-        except ImportError as msg:
-            self.msg(2, "ImportError:", str(msg))
+        except BłądImportu as msg:
+            self.msg(2, "ImportError:", tekst(msg))
             self._add_badmodule(name, caller)
-        except SyntaxError as msg:
-            self.msg(2, "SyntaxError:", str(msg))
+        except BłądSkładni as msg:
+            self.msg(2, "SyntaxError:", tekst(msg))
             self._add_badmodule(name, caller)
         else:
             if fromlist:
@@ -390,8 +390,8 @@ class ModuleFinder:
                         continue
                     try:
                         self.import_hook(name, caller, [sub], level=level)
-                    except ImportError as msg:
-                        self.msg(2, "ImportError:", str(msg))
+                    except BłądImportu as msg:
+                        self.msg(2, "ImportError:", tekst(msg))
                         self._add_badmodule(fullname, caller)
 
     def scan_opcodes(self, co):
@@ -446,10 +446,10 @@ class ModuleFinder:
                     self._safe_import_hook(parent.__name__, None, fromlist, level=0)
             else:
                 # We don't expect anything else from the generator.
-                raise RuntimeError(what)
+                raise BłądWykonania(what)
 
         for c in co.co_consts:
-            if isinstance(c, type(co)):
+            if jest_instancją(c, rodzaj(co)):
                 self.scan_code(c, m)
 
     def load_package(self, fqname, pathname):
@@ -459,7 +459,7 @@ class ModuleFinder:
             fqname = newname
         m = self.add_module(fqname)
 
-        if isinstance(pathname, importlib.machinery.NamespacePath):
+        if jest_instancją(pathname, importlib.machinery.NamespacePath):
             m.__path__ = pathname
             return m
 
@@ -492,7 +492,7 @@ class ModuleFinder:
             fullname = name
         if fullname in self.excludes:
             self.msgout(3, "find_module -> Excluded", fullname)
-            raise ImportError(name)
+            raise BłądImportu(name)
 
         if path is None:
             if name in sys.builtin_module_names:
@@ -506,35 +506,35 @@ class ModuleFinder:
         """Print a report to stdout, listing the found modules with their
         paths, as well as modules that are missing, or seem to be missing.
         """
-        print()
-        print("  %-25s %s" % ("Name", "File"))
-        print("  %-25s %s" % ("----", "----"))
+        wyświetl()
+        wyświetl("  %-25s %s" % ("Name", "File"))
+        wyświetl("  %-25s %s" % ("----", "----"))
         # Print modules found
-        keys = sorted(self.modules.keys())
+        keys = posortuj(self.modules.keys())
         for key in keys:
             m = self.modules[key]
             if m.__path__:
-                print("P", end=' ')
+                wyświetl("P", end=' ')
             else:
-                print("m", end=' ')
-            print("%-25s" % key, m.__file__ or "")
+                wyświetl("m", end=' ')
+            wyświetl("%-25s" % key, m.__file__ or "")
 
         # Print missing modules
         missing, maybe = self.any_missing_maybe()
         if missing:
-            print()
-            print("Missing modules:")
+            wyświetl()
+            wyświetl("Missing modules:")
             for name in missing:
-                mods = sorted(self.badmodules[name].keys())
-                print("?", name, "imported from", ', '.join(mods))
+                mods = posortuj(self.badmodules[name].keys())
+                wyświetl("?", name, "imported from", ', '.join(mods))
         # Print modules that may be missing, but then again, maybe not...
         if maybe:
-            print()
-            print("Submodules that appear to be missing, but could also be", end=' ')
-            print("global names in the parent package:")
+            wyświetl()
+            wyświetl("Submodules that appear to be missing, but could also be", end=' ')
+            wyświetl("global names in the parent package:")
             for name in maybe:
-                mods = sorted(self.badmodules[name].keys())
-                print("?", name, "imported from", ', '.join(mods))
+                mods = posortuj(self.badmodules[name].keys())
+                wyświetl("?", name, "imported from", ', '.join(mods))
 
     def any_missing(self):
         """Return a list of modules that appear to be missing. Use
@@ -594,7 +594,7 @@ class ModuleFinder:
         new_filename = original_filename = os.path.normpath(co.co_filename)
         for f, r in self.replace_paths:
             if original_filename.startswith(f):
-                new_filename = r + original_filename[len(f):]
+                new_filename = r + original_filename[długość(f):]
                 break
 
         if self.debug and original_filename not in self.processed_paths:
@@ -606,12 +606,12 @@ class ModuleFinder:
                                     % (original_filename,))
             self.processed_paths.append(original_filename)
 
-        consts = list(co.co_consts)
-        for i in range(len(consts)):
-            if isinstance(consts[i], type(co)):
+        consts = lista(co.co_consts)
+        for i in zakres(długość(consts)):
+            if jest_instancją(consts[i], rodzaj(co)):
                 consts[i] = self.replace_paths_in_code(consts[i])
 
-        return co.replace(co_consts=tuple(consts), co_filename=new_filename)
+        return co.replace(co_consts=krotka(consts), co_filename=new_filename)
 
 
 def test():
@@ -620,7 +620,7 @@ def test():
     try:
         opts, args = getopt.getopt(sys.argv[1:], "dmp:qx:")
     except getopt.error as msg:
-        print(msg)
+        wyświetl(msg)
         return
 
     # Process options
@@ -651,9 +651,9 @@ def test():
     path[0] = os.path.dirname(script)
     path = addpath + path
     if debug > 1:
-        print("path:")
+        wyświetl("path:")
         for item in path:
-            print("   ", repr(item))
+            wyświetl("   ", reprezentacja(item))
 
     # Create the module finder and turn its crank
     mf = ModuleFinder(path, debug, exclude)
@@ -676,5 +676,5 @@ def test():
 if __name__ == '__main__':
     try:
         mf = test()
-    except KeyboardInterrupt:
-        print("\n[interrupted]")
+    except PrzerwanieKlawiatury:
+        wyświetl("\n[interrupted]")

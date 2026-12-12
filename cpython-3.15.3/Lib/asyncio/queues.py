@@ -15,17 +15,17 @@ from . import locks
 from . import mixins
 
 
-class QueueEmpty(Exception):
+class QueueEmpty(Wyjątek):
     """Raised when Queue.get_nowait() is called on an empty Queue."""
     pass
 
 
-class QueueFull(Exception):
+class QueueFull(Wyjątek):
     """Raised when the Queue.put_nowait() method is called on a full Queue."""
     pass
 
 
-class QueueShutDown(Exception):
+class QueueShutDown(Wyjątek):
     """Raised when putting on to or getting from a shut-down Queue."""
     pass
 
@@ -77,21 +77,21 @@ class Queue(mixins._LoopBoundMixin):
                 break
 
     def __repr__(self):
-        return f'<{type(self).__name__} at {id(self):#x} {self._format()}>'
+        return f'<{rodzaj(self).__name__} at {identyfikator(self):#x} {self._format()}>'
 
     def __str__(self):
-        return f'<{type(self).__name__} {self._format()}>'
+        return f'<{rodzaj(self).__name__} {self._format()}>'
 
-    __class_getitem__ = classmethod(GenericAlias)
+    __class_getitem__ = metoda_klasowa(GenericAlias)
 
     def _format(self):
         result = f'maxsize={self._maxsize!r}'
-        if getattr(self, '_queue', None):
-            result += f' _queue={list(self._queue)!r}'
+        if pobierz_atrybut(self, '_queue', None):
+            result += f' _queue={lista(self._queue)!r}'
         if self._getters:
-            result += f' _getters[{len(self._getters)}]'
+            result += f' _getters[{długość(self._getters)}]'
         if self._putters:
-            result += f' _putters[{len(self._putters)}]'
+            result += f' _putters[{długość(self._putters)}]'
         if self._unfinished_tasks:
             result += f' tasks={self._unfinished_tasks}'
         if self._is_shutdown:
@@ -100,9 +100,9 @@ class Queue(mixins._LoopBoundMixin):
 
     def qsize(self):
         """Number of items in the queue."""
-        return len(self._queue)
+        return długość(self._queue)
 
-    @property
+    @właściwość
     def maxsize(self):
         """Number of items allowed in the queue."""
         return self._maxsize
@@ -142,7 +142,7 @@ class Queue(mixins._LoopBoundMixin):
                 try:
                     # Clean self._putters from canceled putters.
                     self._putters.remove(putter)
-                except ValueError:
+                except BłądWartości:
                     # The putter could be removed from self._putters by a
                     # previous get_nowait call or a shutdown call.
                     pass
@@ -189,7 +189,7 @@ class Queue(mixins._LoopBoundMixin):
                 try:
                     # Clean self._getters from canceled getters.
                     self._getters.remove(getter)
-                except ValueError:
+                except BłądWartości:
                     # The getter could be removed from self._getters by a
                     # previous put_nowait call, or a shutdown call.
                     pass
@@ -232,7 +232,7 @@ class Queue(mixins._LoopBoundMixin):
         in the queue.
         """
         if self._unfinished_tasks <= 0:
-            raise ValueError('task_done() called too many times')
+            raise BłądWartości('task_done() called too many times')
         self._unfinished_tasks -= 1
         if self._unfinished_tasks == 0:
             self._finished.set()

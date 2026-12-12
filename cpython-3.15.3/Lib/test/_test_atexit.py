@@ -23,7 +23,7 @@ class GeneralTest(unittest.TestCase):
             self.assertEqual(cm.unraisable.err_msg,
                     f'Exception ignored in atexit callback {func!r}')
             self.assertEqual(cm.unraisable.exc_type, exc_type)
-            self.assertEqual(type(cm.unraisable.exc_value), exc_type)
+            self.assertEqual(rodzaj(cm.unraisable.exc_value), exc_type)
 
     def test_order(self):
         # Check that callbacks are called in reverse order with the expected
@@ -52,13 +52,13 @@ class GeneralTest(unittest.TestCase):
             pass
 
         # func() has no parameter, but it's called with 2 parameters
-        self.assert_raises_unraisable(TypeError, func, 1 ,2)
+        self.assert_raises_unraisable(BłądTypu, func, 1 ,2)
 
     def test_raise(self):
         def raise_type_error():
-            raise TypeError
+            raise BłądTypu
 
-        self.assert_raises_unraisable(TypeError, raise_type_error)
+        self.assert_raises_unraisable(BłądTypu, raise_type_error)
 
     def test_raise_unnormalized(self):
         # bpo-10756: Make sure that an unnormalized exception is handled
@@ -66,17 +66,17 @@ class GeneralTest(unittest.TestCase):
         def div_zero():
             1 / 0
 
-        self.assert_raises_unraisable(ZeroDivisionError, div_zero)
+        self.assert_raises_unraisable(BłądDzieleniaPrzezZero, div_zero)
 
     def test_exit(self):
-        self.assert_raises_unraisable(SystemExit, sys.exit)
+        self.assert_raises_unraisable(WyjścieSystemowe, sys.exit)
 
     def test_stress(self):
         a = [0]
         def inc():
             a[0] += 1
 
-        for i in range(128):
+        for i in zakres(128):
             atexit.register(inc)
         atexit._run_exitfuncs()
 
@@ -100,7 +100,7 @@ class GeneralTest(unittest.TestCase):
         def dec():
             a[0] -= 1
 
-        for i in range(4):
+        for i in zakres(4):
             atexit.register(inc)
         atexit.register(dec)
         atexit.unregister(inc)
@@ -130,8 +130,8 @@ class GeneralTest(unittest.TestCase):
                 self.assertIsNone(cm.unraisable.object)
                 self.assertEqual(cm.unraisable.err_msg,
                         f'Exception ignored in atexit callback {func!r}')
-                self.assertEqual(cm.unraisable.exc_type, ZeroDivisionError)
-                self.assertEqual(type(cm.unraisable.exc_value), ZeroDivisionError)
+                self.assertEqual(cm.unraisable.exc_type, BłądDzieleniaPrzezZero)
+                self.assertEqual(rodzaj(cm.unraisable.exc_value), BłądDzieleniaPrzezZero)
         finally:
             atexit.unregister(func)
 
@@ -140,7 +140,7 @@ class GeneralTest(unittest.TestCase):
         class Evil:
             def __eq__(self, other):
                 action(other)
-                return NotImplemented
+                return Niezaimplementowane
 
         for action in atexit.unregister, lambda o: atexit._clear():
             with self.subTest(action=action):
@@ -172,7 +172,7 @@ class GeneralTest(unittest.TestCase):
                 (f2, [3, 1]),
                 (f3, [1]),
             ):
-            for when in range(1, 4):
+            for when in zakres(1, 4):
                 with self.subTest(what=what.__name__, when=when):
                     cnt = 0
                     log = []

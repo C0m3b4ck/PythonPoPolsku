@@ -26,9 +26,9 @@ class Test_Assertions(unittest.TestCase):
         self.assertRaises(self.failureException,
                           self.assertNotAlmostEqual, 0, .1+.1j, places=0)
 
-        self.assertAlmostEqual(float('inf'), float('inf'))
+        self.assertAlmostEqual(liczba_zmiennoprzecinkowa('inf'), liczba_zmiennoprzecinkowa('inf'))
         self.assertRaises(self.failureException, self.assertNotAlmostEqual,
-                          float('inf'), float('inf'))
+                          liczba_zmiennoprzecinkowa('inf'), liczba_zmiennoprzecinkowa('inf'))
 
     def test_AmostEqualWithDelta(self):
         self.assertAlmostEqual(1.1, 1.0, delta=0.5)
@@ -45,9 +45,9 @@ class Test_Assertions(unittest.TestCase):
         self.assertRaises(self.failureException, self.assertNotAlmostEqual,
                           1.1, 1.0, delta=0.5)
 
-        self.assertRaises(TypeError, self.assertAlmostEqual,
+        self.assertRaises(BłądTypu, self.assertAlmostEqual,
                           1.1, 1.0, places=2, delta=2)
-        self.assertRaises(TypeError, self.assertNotAlmostEqual,
+        self.assertRaises(BłądTypu, self.assertNotAlmostEqual,
                           1.1, 1.0, places=2, delta=2)
 
         first = datetime.datetime.now()
@@ -60,41 +60,41 @@ class Test_Assertions(unittest.TestCase):
     def test_assertRaises(self):
         def _raise(e):
             raise e
-        self.assertRaises(KeyError, _raise, KeyError)
-        self.assertRaises(KeyError, _raise, KeyError("key"))
+        self.assertRaises(BłądKlucza, _raise, BłądKlucza)
+        self.assertRaises(BłądKlucza, _raise, BłądKlucza("key"))
         try:
-            self.assertRaises(KeyError, lambda: None)
+            self.assertRaises(BłądKlucza, lambda: None)
         except self.failureException as e:
-            self.assertIn("KeyError not raised", str(e))
+            self.assertIn("KeyError not raised", tekst(e))
         else:
             self.fail("assertRaises() didn't fail")
         try:
-            self.assertRaises(KeyError, _raise, ValueError)
-        except ValueError:
+            self.assertRaises(BłądKlucza, _raise, BłądWartości)
+        except BłądWartości:
             pass
         else:
             self.fail("assertRaises() didn't let exception pass through")
-        with self.assertRaises(KeyError) as cm:
+        with self.assertRaises(BłądKlucza) as cm:
             try:
-                raise KeyError
-            except Exception as e:
+                raise BłądKlucza
+            except Wyjątek as e:
                 exc = e
                 raise
         self.assertIs(cm.exception, exc)
 
-        with self.assertRaises(KeyError):
-            raise KeyError("key")
+        with self.assertRaises(BłądKlucza):
+            raise BłądKlucza("key")
         try:
-            with self.assertRaises(KeyError):
+            with self.assertRaises(BłądKlucza):
                 pass
         except self.failureException as e:
-            self.assertIn("KeyError not raised", str(e))
+            self.assertIn("KeyError not raised", tekst(e))
         else:
             self.fail("assertRaises() didn't fail")
         try:
-            with self.assertRaises(KeyError):
-                raise ValueError
-        except ValueError:
+            with self.assertRaises(BłądKlucza):
+                raise BłądWartości
+        except BłądWartości:
             pass
         else:
             self.fail("assertRaises() didn't let exception pass through")
@@ -113,15 +113,15 @@ class Test_Assertions(unittest.TestCase):
                 a = A()
                 wr = weakref.ref(a)
                 try:
-                    raise OSError
-                except OSError:
-                    raise ValueError
+                    raise BłądSystemuOperacyjnego
+                except BłądSystemuOperacyjnego:
+                    raise BłądWartości
 
             def test_functional(self):
-                self.assertRaises(ValueError, self.foo)
+                self.assertRaises(BłądWartości, self.foo)
 
             def test_with(self):
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     self.foo()
 
         Foo("test_functional").run()
@@ -175,10 +175,10 @@ class TestLongMessage(unittest.TestCase):
         self.assertEqual(self.testableTrue._formatMessage("foo", "bar"), "bar : foo")
 
         # This blows up if _formatMessage uses string concatenation
-        self.testableTrue._formatMessage(object(), 'foo')
+        self.testableTrue._formatMessage(obiekt(), 'foo')
 
     def test_formatMessage_unicode_error(self):
-        one = ''.join(chr(i) for i in range(255))
+        one = ''.join(znak(i) for i in zakres(255))
         # this used to cause a UnicodeDecodeError constructing msg
         self.testableTrue._formatMessage(one, '\uFFFD')
 
@@ -197,9 +197,9 @@ class TestLongMessage(unittest.TestCase):
                 test = self.testableFalse
             else:
                 test = self.testableTrue
-            return getattr(test, methodName)
+            return pobierz_atrybut(test, methodName)
 
-        for i, expected_regex in enumerate(errors):
+        for i, expected_regex in wylicz(errors):
             testMethod = getMethod(i)
             kwargs = {}
             withMsg = i % 2
@@ -249,7 +249,7 @@ class TestLongMessage(unittest.TestCase):
                              r"\+ \[None\] : oops$"])
 
     def testAssertSetEqual(self):
-        self.assertMessages('assertSetEqual', (set(), set([None])),
+        self.assertMessages('assertSetEqual', (zbiór(), zbiór([None])),
                             ["None$", "^oops$", "None$",
                              "None : oops$"])
 
@@ -352,44 +352,44 @@ class TestLongMessage(unittest.TestCase):
         """
         p = product((self.testableFalse, self.testableTrue),
                     ({}, {"msg": "oops"}))
-        for (cls, kwargs), err in zip(p, errors):
-            method = getattr(cls, methodName)
+        for (cls, kwargs), err in spakuj(p, errors):
+            method = pobierz_atrybut(cls, methodName)
             with self.assertRaisesRegex(cls.failureException, err):
                 with method(*args, **kwargs) as cm:
                     func()
 
     def testAssertRaises(self):
-        self.assertMessagesCM('assertRaises', (TypeError,), lambda: None,
+        self.assertMessagesCM('assertRaises', (BłądTypu,), lambda: None,
                               ['^TypeError not raised$', '^oops$',
                                '^TypeError not raised$',
                                '^TypeError not raised : oops$'])
 
     def testAssertRaisesRegex(self):
         # test error not raised
-        self.assertMessagesCM('assertRaisesRegex', (TypeError, 'unused regex'),
+        self.assertMessagesCM('assertRaisesRegex', (BłądTypu, 'unused regex'),
                               lambda: None,
                               ['^TypeError not raised$', '^oops$',
                                '^TypeError not raised$',
                                '^TypeError not raised : oops$'])
         # test error raised but with wrong message
         def raise_wrong_message():
-            raise TypeError('foo')
-        self.assertMessagesCM('assertRaisesRegex', (TypeError, 'regex'),
+            raise BłądTypu('foo')
+        self.assertMessagesCM('assertRaisesRegex', (BłądTypu, 'regex'),
                               raise_wrong_message,
                               ['^"regex" does not match "foo"$', '^oops$',
                                '^"regex" does not match "foo"$',
                                '^"regex" does not match "foo" : oops$'])
 
     def testAssertWarns(self):
-        self.assertMessagesCM('assertWarns', (UserWarning,), lambda: None,
+        self.assertMessagesCM('assertWarns', (OstrzeżenieUżytkownika,), lambda: None,
                               ['^UserWarning not triggered$', '^oops$',
                                '^UserWarning not triggered$',
                                '^UserWarning not triggered : oops$'])
 
     def test_assertNotWarns(self):
         def warn_future():
-            warnings.warn('xyz', FutureWarning, stacklevel=2)
-        self.assertMessagesCM('_assertNotWarns', (FutureWarning,),
+            warnings.warn('xyz', OstrzeżenieOPrzyszłości, stacklevel=2)
+        self.assertMessagesCM('_assertNotWarns', (OstrzeżenieOPrzyszłości,),
                               warn_future,
                               ['^FutureWarning triggered$',
                                '^oops$',
@@ -398,7 +398,7 @@ class TestLongMessage(unittest.TestCase):
 
     def testAssertWarnsRegex(self):
         # test error not raised
-        self.assertMessagesCM('assertWarnsRegex', (UserWarning, 'unused regex'),
+        self.assertMessagesCM('assertWarnsRegex', (OstrzeżenieUżytkownika, 'unused regex'),
                               lambda: None,
                               ['^UserWarning not triggered$', '^oops$',
                                '^UserWarning not triggered$',
@@ -406,8 +406,8 @@ class TestLongMessage(unittest.TestCase):
         # test warning raised but with wrong message
         def raise_wrong_message():
             warnings.warn('foo')
-        with self.assertWarnsRegex(UserWarning, 'foo'):
-            self.assertMessagesCM('assertWarnsRegex', (UserWarning, 'regex'),
+        with self.assertWarnsRegex(OstrzeżenieUżytkownika, 'foo'):
+            self.assertMessagesCM('assertWarnsRegex', (OstrzeżenieUżytkownika, 'regex'),
                                   raise_wrong_message,
                                   ['^"regex" does not match "foo"$', '^oops$',
                                    '^"regex" does not match "foo"$',

@@ -17,12 +17,12 @@ class TestSetRepr(unittest.TestCase):
 
         def repr_set():
             barrier.wait()
-            set_reprs.append(repr(s))
+            set_reprs.append(reprezentacja(s))
 
-        for _ in range(NUM_ITERS):
+        for _ in zakres(NUM_ITERS):
             set_reprs = []
             threads = [Thread(target=clear_set)]
-            for _ in range(NUM_REPR_THREADS):
+            for _ in zakres(NUM_REPR_THREADS):
                 threads.append(Thread(target=repr_set))
             for t in threads:
                 t.start()
@@ -37,7 +37,7 @@ class RaceTestBase:
     def test_contains_mutate(self):
         """Test set contains operation combined with mutation."""
         barrier = Barrier(2, timeout=2)
-        s = set()
+        s = zbiór()
         done = Event()
 
         NUM_LOOPS = 1000
@@ -45,20 +45,20 @@ class RaceTestBase:
         def read_set():
             barrier.wait()
             while not done.is_set():
-                for i in range(self.SET_SIZE):
+                for i in zakres(self.SET_SIZE):
                     item = i >> 1
                     result = item in s
 
         def mutate_set():
             barrier.wait()
-            for i in range(NUM_LOOPS):
+            for i in zakres(NUM_LOOPS):
                 s.clear()
-                for j in range(self.SET_SIZE):
+                for j in zakres(self.SET_SIZE):
                     s.add(j)
-                for j in range(self.SET_SIZE):
+                for j in zakres(self.SET_SIZE):
                     s.discard(j)
                 # executes the set_swap_bodies() function
-                s.__iand__(set(k for k in range(10, 20)))
+                s.__iand__(zbiór(k for k in zakres(10, 20)))
             done.set()
 
         threads = [Thread(target=read_set), Thread(target=mutate_set)]
@@ -75,7 +75,7 @@ class RaceTestBase:
 
         # This mutates the key used for contains test, not the container
         # itself.  This works because frozenset allows the key to be a set().
-        s = set()
+        s = zbiór()
 
         def mutate_set():
             barrier.wait()
@@ -86,9 +86,9 @@ class RaceTestBase:
 
         def read_set():
             barrier.wait()
-            container = frozenset([frozenset([0])])
-            self.assertTrue(set([0]) in container)
-            for _ in range(NUM_LOOPS):
+            container = zbiór_stały([zbiór_stały([0])])
+            self.assertTrue(zbiór([0]) in container)
+            for _ in zakres(NUM_LOOPS):
                 # Will return True when {0} is the key and False otherwise
                 result = s in container
             done.set()
@@ -110,7 +110,7 @@ class RaceTestBase:
         NUM_LOOPS = 1_000
         SET_SIZE = self.SET_SIZE
 
-        s = set(range(SET_SIZE))
+        s = zbiór(zakres(SET_SIZE))
 
         class Key:
             def __init__(self):
@@ -125,8 +125,8 @@ class RaceTestBase:
                 if self.count % 2 == 0:
                     s.clear()
                 else:
-                    s.update(range(SET_SIZE))
-                return hash(self.value)
+                    s.update(zakres(SET_SIZE))
+                return skrót(self.value)
 
             def __eq__(self, other):
                 return self.value == other
@@ -139,7 +139,7 @@ class RaceTestBase:
 
         def read_set():
             barrier.wait()
-            for i in range(NUM_LOOPS):
+            for i in zakres(NUM_LOOPS):
                 result = key in s
 
         threads = [Thread(target=read_set), Thread(target=read_set)]

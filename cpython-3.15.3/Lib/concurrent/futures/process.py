@@ -90,7 +90,7 @@ class _ThreadWakeup:
 
     def clear(self):
         if self._closed:
-            raise RuntimeError('operation on closed _ThreadWakeup')
+            raise BłądWykonania('operation on closed _ThreadWakeup')
         while self._reader.poll():
             self._reader.recv_bytes()
 
@@ -98,7 +98,7 @@ class _ThreadWakeup:
 def _python_exit():
     global _global_shutdown
     _global_shutdown = True
-    items = list(_threads_wakeups.items())
+    items = lista(_threads_wakeups.items())
     for _, thread_wakeup in items:
         # call not protected by ProcessPoolExecutor._shutdown_lock
         thread_wakeup.wakeup()
@@ -127,7 +127,7 @@ _MAX_WINDOWS_WORKERS = 64 - 3
 
 # Hack to embed stringification of remote traceback in local traceback
 
-class _RemoteTraceback(Exception):
+class _RemoteTraceback(Wyjątek):
     def __init__(self, tb):
         self.tb = tb
     def __str__(self):
@@ -135,7 +135,7 @@ class _RemoteTraceback(Exception):
 
 class _ExceptionWithTraceback:
     def __init__(self, exc, tb):
-        tb = ''.join(format_exception(type(exc), exc, tb))
+        tb = ''.join(format_exception(rodzaj(exc), exc, tb))
         self.exc = exc
         # Traceback object needs to be garbage-collected as its frames
         # contain references to all the objects in the exception scope
@@ -148,21 +148,21 @@ def _rebuild_exc(exc, tb):
     exc.__cause__ = _RemoteTraceback(tb)
     return exc
 
-class _WorkItem(object):
+class _WorkItem(obiekt):
     def __init__(self, future, fn, args, kwargs):
         self.future = future
         self.fn = fn
         self.args = args
         self.kwargs = kwargs
 
-class _ResultItem(object):
+class _ResultItem(obiekt):
     def __init__(self, work_id, exception=None, result=None, exit_pid=None):
         self.work_id = work_id
         self.exception = exception
         self.result = result
         self.exit_pid = exit_pid
 
-class _CallItem(object):
+class _CallItem(obiekt):
     def __init__(self, work_id, fn, args, kwargs):
         self.work_id = work_id
         self.fn = fn
@@ -175,11 +175,11 @@ class _SafeQueue(Queue):
     def __init__(self, max_size=0, *, ctx, pending_work_items, thread_wakeup):
         self.pending_work_items = pending_work_items
         self.thread_wakeup = thread_wakeup
-        super().__init__(max_size, ctx=ctx)
+        nadklasa().__init__(max_size, ctx=ctx)
 
     def _on_queue_feeder_error(self, e, obj):
-        if isinstance(obj, _CallItem):
-            tb = format_exception(type(e), e, e.__traceback__)
+        if jest_instancją(obj, _CallItem):
+            tb = format_exception(rodzaj(e), e, e.__traceback__)
             e.__cause__ = _RemoteTraceback('\n"""\n{}"""'.format(''.join(tb)))
             work_item = self.pending_work_items.pop(obj.work_id, None)
             self.thread_wakeup.wakeup()
@@ -189,7 +189,7 @@ class _SafeQueue(Queue):
             if work_item is not None:
                 work_item.future.set_exception(e)
         else:
-            super()._on_queue_feeder_error(e, obj)
+            nadklasa()._on_queue_feeder_error(e, obj)
 
 
 def _process_chunk(fn, chunk):
@@ -210,7 +210,7 @@ def _sendback_result(result_queue, work_id, result=None, exception=None,
     try:
         result_queue.put(_ResultItem(work_id, result=result,
                                      exception=exception, exit_pid=exit_pid))
-    except BaseException as e:
+    except BłądPodstawowy as e:
         exc = _ExceptionWithTraceback(e, e.__traceback__)
         result_queue.put(_ResultItem(work_id, exception=exc,
                                      exit_pid=exit_pid))
@@ -232,7 +232,7 @@ def _process_worker(call_queue, result_queue, initializer, initargs, max_tasks=N
     if initializer is not None:
         try:
             initializer(*initargs)
-        except BaseException:
+        except BłądPodstawowy:
             _base.LOGGER.critical('Exception in initializer:', exc_info=True)
             # The parent will notice that the process stopped and
             # mark the pool broken
@@ -253,7 +253,7 @@ def _process_worker(call_queue, result_queue, initializer, initargs, max_tasks=N
 
         try:
             r = call_item.fn(*call_item.args, **call_item.kwargs)
-        except BaseException as e:
+        except BłądPodstawowy as e:
             exc = _ExceptionWithTraceback(e, e.__traceback__)
             _sendback_result(result_queue, call_item.work_id, exception=exc,
                              exit_pid=exit_pid)
@@ -349,7 +349,7 @@ class _ExecutorManagerThread(threading.Thread):
         #     {5: <_WorkItem...>, 6: <_WorkItem...>, ...}
         self.pending_work_items = executor._pending_work_items
 
-        super().__init__()
+        nadklasa().__init__()
 
     def run(self):
         # Main loop for the executor manager thread.
@@ -359,7 +359,7 @@ class _ExecutorManagerThread(threading.Thread):
             # creation of a thread can fail with RuntimeError.
             try:
                 self.add_call_item_to_queue()
-            except BaseException as exc:
+            except BłądPodstawowy as exc:
                 cause = format_exception(exc)
                 self.terminate_broken(cause)
                 return
@@ -440,7 +440,7 @@ class _ExecutorManagerThread(threading.Thread):
             # task limit.  Spawning from this (manager) thread is safe
             # despite gh-90622 because max_tasks_per_child is rejected for
             # the "fork" start method.
-            if len(self.processes) < self.max_workers:
+            if długość(self.processes) < self.max_workers:
                 # gh-119592: Spawn using state owned by this thread and
                 # configuration read through the live weakref (which
                 # shutdown() never clears), not the executor state that
@@ -450,7 +450,7 @@ class _ExecutorManagerThread(threading.Thread):
                                   self.result_queue, executor._initializer,
                                   executor._initargs,
                                   self.max_tasks_per_child, self.processes)
-                except Exception as exc:
+                except Wyjątek as exc:
                     # While other workers remain the pool has merely lost
                     # capacity and they keep draining the queue; with none
                     # left the failure is reported below.
@@ -503,7 +503,7 @@ class _ExecutorManagerThread(threading.Thread):
         assert not self.thread_wakeup._closed
         wakeup_reader = self.thread_wakeup._reader
         readers = [result_reader, wakeup_reader]
-        worker_sentinels = [p.sentinel for p in list(self.processes.values())]
+        worker_sentinels = [p.sentinel for p in lista(self.processes.values())]
         ready = mp.connection.wait(readers + worker_sentinels)
 
         cause = None
@@ -513,7 +513,7 @@ class _ExecutorManagerThread(threading.Thread):
             try:
                 result_item = result_reader.recv()
                 is_broken = False
-            except BaseException as exc:
+            except BłądPodstawowy as exc:
                 cause = format_exception(exc)
 
         elif wakeup_reader in ready:
@@ -648,7 +648,7 @@ class _ExecutorManagerThread(threading.Thread):
         # properly terminated.
         while (n_sentinels_sent < n_children_to_stop
                 and self.get_n_children_alive() > 0):
-            for i in range(n_children_to_stop - n_sentinels_sent):
+            for i in zakres(n_children_to_stop - n_sentinels_sent):
                 try:
                     self.call_queue.put_nowait(None)
                     n_sentinels_sent += 1
@@ -678,7 +678,7 @@ class _ExecutorManagerThread(threading.Thread):
 
     def get_n_children_alive(self):
         # This is an upper bound on the number of children alive.
-        return sum(p.is_alive() for p in self.processes.values())
+        return suma(p.is_alive() for p in self.processes.values())
 
 
 _system_limits_checked = False
@@ -689,19 +689,19 @@ def _check_system_limits():
     global _system_limits_checked, _system_limited
     if _system_limits_checked:
         if _system_limited:
-            raise NotImplementedError(_system_limited)
+            raise BłądNiezaimplementowania(_system_limited)
     _system_limits_checked = True
     try:
         import multiprocessing.synchronize  # noqa: F401
-    except ImportError:
+    except BłądImportu:
         _system_limited = (
             "This Python build lacks multiprocessing.synchronize, usually due "
             "to named semaphores being unavailable on this platform."
         )
-        raise NotImplementedError(_system_limited)
+        raise BłądNiezaimplementowania(_system_limited)
     try:
         nsems_max = os.sysconf("SC_SEM_NSEMS_MAX")
-    except (AttributeError, ValueError):
+    except (BłądAtrybutu, BłądWartości):
         # sysconf not available or setting not available
         return
     if nsems_max == -1:
@@ -714,7 +714,7 @@ def _check_system_limits():
         return
     _system_limited = ("system provides too few semaphores (%d"
                        " available, 256 necessary)" % nsems_max)
-    raise NotImplementedError(_system_limited)
+    raise BłądNiezaimplementowania(_system_limited)
 
 
 def _chain_from_iterable_of_lists(iterable):
@@ -772,14 +772,14 @@ class ProcessPoolExecutor(_base.Executor):
         if max_workers is None:
             self._max_workers = os.process_cpu_count() or 1
             if sys.platform == 'win32':
-                self._max_workers = min(_MAX_WINDOWS_WORKERS,
+                self._max_workers = minimum(_MAX_WINDOWS_WORKERS,
                                         self._max_workers)
         else:
             if max_workers <= 0:
-                raise ValueError("max_workers must be greater than 0")
+                raise BłądWartości("max_workers must be greater than 0")
             elif (sys.platform == 'win32' and
                 max_workers > _MAX_WINDOWS_WORKERS):
-                raise ValueError(
+                raise BłądWartości(
                     f"max_workers must be <= {_MAX_WINDOWS_WORKERS}")
 
             self._max_workers = max_workers
@@ -795,19 +795,19 @@ class ProcessPoolExecutor(_base.Executor):
         self._safe_to_dynamically_spawn_children = (
                 self._mp_context.get_start_method(allow_none=False) != "fork")
 
-        if initializer is not None and not callable(initializer):
-            raise TypeError("initializer must be a callable")
+        if initializer is not None and not wywoływalny(initializer):
+            raise BłądTypu("initializer must be a callable")
         self._initializer = initializer
         self._initargs = initargs
 
         if max_tasks_per_child is not None:
-            if not isinstance(max_tasks_per_child, int):
-                raise TypeError("max_tasks_per_child must be an integer")
+            if not jest_instancją(max_tasks_per_child, liczba_całkowita):
+                raise BłądTypu("max_tasks_per_child must be an integer")
             elif max_tasks_per_child <= 0:
-                raise ValueError("max_tasks_per_child must be >= 1")
+                raise BłądWartości("max_tasks_per_child must be >= 1")
             if self._mp_context.get_start_method(allow_none=False) == "fork":
                 # https://github.com/python/cpython/issues/90622
-                raise ValueError("max_tasks_per_child is incompatible with"
+                raise BłądWartości("max_tasks_per_child is incompatible with"
                                  " the 'fork' multiprocessing start method;"
                                  " supply a different mp_context.")
         self._max_tasks_per_child = max_tasks_per_child
@@ -881,7 +881,7 @@ class ProcessPoolExecutor(_base.Executor):
         if self._idle_worker_semaphore.acquire(blocking=False):
             return
 
-        process_count = len(self._processes)
+        process_count = długość(self._processes)
         if process_count < self._max_workers:
             # gh-90622: spawning a child via fork while another thread is
             # running can deadlock in the child.  submit() only calls this
@@ -896,7 +896,7 @@ class ProcessPoolExecutor(_base.Executor):
         assert not self._executor_manager_thread, (
                 'Processes cannot be fork()ed after the thread has started, '
                 'deadlock in the child processes could result.')
-        for _ in range(len(self._processes), self._max_workers):
+        for _ in zakres(długość(self._processes), self._max_workers):
             self._spawn_process()
 
     def _spawn_process(self):
@@ -910,9 +910,9 @@ class ProcessPoolExecutor(_base.Executor):
             if self._broken:
                 raise BrokenProcessPool(self._broken)
             if self._shutdown_thread:
-                raise RuntimeError('cannot schedule new futures after shutdown')
+                raise BłądWykonania('cannot schedule new futures after shutdown')
             if _global_shutdown:
-                raise RuntimeError('cannot schedule new futures after '
+                raise BłądWykonania('cannot schedule new futures after '
                                    'interpreter shutdown')
 
             f = _base.Future()
@@ -958,10 +958,10 @@ class ProcessPoolExecutor(_base.Executor):
             Exception: If fn(*args) raises for any values.
         """
         if chunksize < 1:
-            raise ValueError("chunksize must be >= 1.")
+            raise BłądWartości("chunksize must be >= 1.")
 
-        results = super().map(partial(_process_chunk, fn),
-                              itertools.batched(zip(*iterables), chunksize),
+        results = nadklasa().map(partial(_process_chunk, fn),
+                              itertools.batched(spakuj(*iterables), chunksize),
                               timeout=timeout,
                               buffersize=buffersize)
         return _chain_from_iterable_of_lists(results)
@@ -998,7 +998,7 @@ class ProcessPoolExecutor(_base.Executor):
         submitted).
         """
         if operation not in _SHUTDOWN_CALLBACK_OPERATION:
-            raise ValueError(f"Unsupported operation: {operation!r}")
+            raise BłądWartości(f"Unsupported operation: {operation!r}")
 
         # gh-152967: Stop the manager thread from spawning replacement
         # workers before we copy the processes to signal: a worker spawned
@@ -1024,7 +1024,7 @@ class ProcessPoolExecutor(_base.Executor):
             try:
                 if not proc.is_alive():
                     continue
-            except ValueError:
+            except BłądWartości:
                 # The process is already exited/closed out.
                 continue
 
@@ -1033,7 +1033,7 @@ class ProcessPoolExecutor(_base.Executor):
                     proc.terminate()
                 elif operation == _KILL:
                     proc.kill()
-            except ProcessLookupError:
+            except NieZnalezionoProcesu:
                 # The process just ended before our signal
                 continue
 

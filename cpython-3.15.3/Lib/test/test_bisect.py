@@ -7,7 +7,7 @@ from collections import UserList
 py_bisect = import_helper.import_fresh_module('bisect', blocked=['_bisect'])
 c_bisect = import_helper.import_fresh_module('bisect', fresh=['_bisect'])
 
-class Range(object):
+class Range(obiekt):
     """A trivial range()-like object that has an insert() method."""
     def __init__(self, start, stop):
         self.start = start
@@ -22,7 +22,7 @@ class Range(object):
         if idx < 0:
             idx += n
         if idx >= n:
-            raise IndexError(idx)
+            raise BłądIndeksu(idx)
         return self.start + idx
 
     def insert(self, idx, item):
@@ -121,16 +121,16 @@ class TestBisect:
     def test_negative_lo(self):
         # Issue 3301
         mod = self.module
-        self.assertRaises(ValueError, mod.bisect_left, [1, 2, 3], 5, -1, 3)
-        self.assertRaises(ValueError, mod.bisect_right, [1, 2, 3], 5, -1, 3)
-        self.assertRaises(ValueError, mod.insort_left, [1, 2, 3], 5, -1, 3)
-        self.assertRaises(ValueError, mod.insort_right, [1, 2, 3], 5, -1, 3)
+        self.assertRaises(BłądWartości, mod.bisect_left, [1, 2, 3], 5, -1, 3)
+        self.assertRaises(BłądWartości, mod.bisect_right, [1, 2, 3], 5, -1, 3)
+        self.assertRaises(BłądWartości, mod.insort_left, [1, 2, 3], 5, -1, 3)
+        self.assertRaises(BłądWartości, mod.insort_right, [1, 2, 3], 5, -1, 3)
 
     def test_large_range(self):
         # Issue 13496
         mod = self.module
         n = sys.maxsize
-        data = range(n-1)
+        data = zakres(n-1)
         self.assertEqual(mod.bisect_left(data, n-3), n-3)
         self.assertEqual(mod.bisect_right(data, n-3), n-2)
         self.assertEqual(mod.bisect_left(data, n-3, n-10, n), n-3)
@@ -154,27 +154,27 @@ class TestBisect:
 
     def test_random(self, n=25):
         from random import randrange
-        for i in range(n):
-            data = [randrange(0, n, 2) for j in range(i)]
+        for i in zakres(n):
+            data = [randrange(0, n, 2) for j in zakres(i)]
             data.sort()
             elem = randrange(-1, n+1)
             ip = self.module.bisect_left(data, elem)
-            if ip < len(data):
+            if ip < długość(data):
                 self.assertTrue(elem <= data[ip])
             if ip > 0:
                 self.assertTrue(data[ip-1] < elem)
             ip = self.module.bisect_right(data, elem)
-            if ip < len(data):
+            if ip < długość(data):
                 self.assertTrue(elem < data[ip])
             if ip > 0:
                 self.assertTrue(data[ip-1] <= elem)
 
     def test_optionalSlicing(self):
         for func, data, elem, expected in self.precomputedCases:
-            for lo in range(4):
-                lo = min(len(data), lo)
-                for hi in range(3,8):
-                    hi = min(len(data), hi)
+            for lo in zakres(4):
+                lo = minimum(długość(data), lo)
+                for hi in zakres(3,8):
+                    hi = minimum(długość(data), hi)
                     ip = func(data, elem, lo, hi)
                     self.assertTrue(lo <= ip <= hi)
                     if func is self.module.bisect_left and ip < hi:
@@ -185,7 +185,7 @@ class TestBisect:
                         self.assertTrue(elem < data[ip])
                     if func is self.module.bisect_right and ip > lo:
                         self.assertTrue(data[ip-1] <= elem)
-                    self.assertEqual(ip, max(lo, min(hi, expected)))
+                    self.assertEqual(ip, maksimum(lo, minimum(hi, expected)))
 
     def test_backcompatibility(self):
         self.assertEqual(self.module.bisect, self.module.bisect_right)
@@ -207,9 +207,9 @@ class TestBisect:
         # should match the index on an array where
         # key function has already been applied.
 
-        keyfunc = abs
-        arr = sorted([2, -4, 6, 8, -10], key=keyfunc)
-        precomputed_arr = list(map(keyfunc, arr))
+        keyfunc = bezwzględna
+        arr = posortuj([2, -4, 6, 8, -10], key=keyfunc)
+        precomputed_arr = lista(przekształć(keyfunc, arr))
         for x in precomputed_arr:
             self.assertEqual(
                 mod.bisect_left(arr, x, key=keyfunc),
@@ -220,9 +220,9 @@ class TestBisect:
                 mod.bisect_right(precomputed_arr, x)
             )
 
-        keyfunc = str.casefold
-        arr = sorted('aBcDeEfgHhiIiij', key=keyfunc)
-        precomputed_arr = list(map(keyfunc, arr))
+        keyfunc = tekst.casefold
+        arr = posortuj('aBcDeEfgHhiIiij', key=keyfunc)
+        precomputed_arr = lista(przekształć(keyfunc, arr))
         for x in precomputed_arr:
             self.assertEqual(
                 mod.bisect_left(arr, x, key=keyfunc),
@@ -239,21 +239,21 @@ class TestBisect:
 
         # Invariant:  As random elements are inserted in
         # a target list, the targetlist remains sorted.
-        keyfunc = abs
-        data = list(range(-10, 11)) + list(range(-20, 20, 2))
+        keyfunc = bezwzględna
+        data = lista(zakres(-10, 11)) + lista(zakres(-20, 20, 2))
         shuffle(data)
         target = []
         for x in data:
             mod.insort_left(target, x, key=keyfunc)
             self.assertEqual(
-                sorted(target, key=keyfunc),
+                posortuj(target, key=keyfunc),
                 target
             )
         target = []
         for x in data:
             mod.insort_right(target, x, key=keyfunc)
             self.assertEqual(
-                sorted(target, key=keyfunc),
+                posortuj(target, key=keyfunc),
                 target
             )
 
@@ -261,7 +261,7 @@ class TestBisect:
         x = []
         y = {"a": 2, "b": 1}
         for f in (self.module.insort_left, self.module.insort_right):
-            self.assertRaises(TypeError, f, x, y, key = "b")
+            self.assertRaises(BłądTypu, f, x, y, key = "b")
 
     def test_lt_returns_non_bool(self):
         class A:
@@ -270,7 +270,7 @@ class TestBisect:
             def __lt__(self, other):
                 return "nonempty" if self.val < other.val else ""
 
-        data = [A(i) for i in range(100)]
+        data = [A(i) for i in zakres(100)]
         i1 = self.module.bisect_left(data, A(33))
         i2 = self.module.bisect_right(data, A(33))
         self.assertEqual(i1, 33)
@@ -281,11 +281,11 @@ class TestBisect:
             def __init__(self, val):
                 self.val = val
             def __lt__(self, other):
-                return NotImplemented
+                return Niezaimplementowane
             def __gt__(self, other):
                 return self.val > other.val
 
-        data = [A(i) for i in range(100)]
+        data = [A(i) for i in zakres(100)]
         i1 = self.module.bisect_left(data, A(40))
         i2 = self.module.bisect_right(data, A(40))
         self.assertEqual(i1, 40)
@@ -302,21 +302,21 @@ class TestBisectC(TestBisect, unittest.TestCase):
 class TestInsort:
     def test_vsBuiltinSort(self, n=500):
         from random import choice
-        for insorted in (list(), UserList()):
-            for i in range(n):
+        for insorted in (lista(), UserList()):
+            for i in zakres(n):
                 digit = choice("0123456789")
                 if digit in "02468":
                     f = self.module.insort_left
                 else:
                     f = self.module.insort_right
                 f(insorted, digit)
-            self.assertEqual(sorted(insorted), insorted)
+            self.assertEqual(posortuj(insorted), insorted)
 
     def test_backcompatibility(self):
         self.assertEqual(self.module.insort, self.module.insort_right)
 
     def test_listDerived(self):
-        class List(list):
+        class List(lista):
             data = []
             def insert(self, index, item):
                 self.data.insert(index, item)
@@ -347,7 +347,7 @@ class GetOnly:
 class CmpErr:
     "Dummy element that always raises an error during comparison"
     def __lt__(self, other):
-        raise ZeroDivisionError
+        raise BłądDzieleniaPrzezZero
     __gt__ = __lt__
     __le__ = __lt__
     __ge__ = __lt__
@@ -358,28 +358,28 @@ class TestErrorHandling:
     def test_non_sequence(self):
         for f in (self.module.bisect_left, self.module.bisect_right,
                   self.module.insort_left, self.module.insort_right):
-            self.assertRaises(TypeError, f, 10, 10)
+            self.assertRaises(BłądTypu, f, 10, 10)
 
     def test_len_only(self):
         for f in (self.module.bisect_left, self.module.bisect_right,
                   self.module.insort_left, self.module.insort_right):
-            self.assertRaises(TypeError, f, LenOnly(), 10)
+            self.assertRaises(BłądTypu, f, LenOnly(), 10)
 
     def test_get_only(self):
         for f in (self.module.bisect_left, self.module.bisect_right,
                   self.module.insort_left, self.module.insort_right):
-            self.assertRaises(TypeError, f, GetOnly(), 10)
+            self.assertRaises(BłądTypu, f, GetOnly(), 10)
 
     def test_cmp_err(self):
         seq = [CmpErr(), CmpErr(), CmpErr()]
         for f in (self.module.bisect_left, self.module.bisect_right,
                   self.module.insort_left, self.module.insort_right):
-            self.assertRaises(ZeroDivisionError, f, seq, 10)
+            self.assertRaises(BłądDzieleniaPrzezZero, f, seq, 10)
 
     def test_arg_parsing(self):
         for f in (self.module.bisect_left, self.module.bisect_right,
                   self.module.insort_left, self.module.insort_right):
-            self.assertRaises(TypeError, f, 10)
+            self.assertRaises(BłądTypu, f, 10)
 
 class TestErrorHandlingPython(TestErrorHandling, unittest.TestCase):
     module = py_bisect

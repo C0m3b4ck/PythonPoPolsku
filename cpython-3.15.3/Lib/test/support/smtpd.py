@@ -101,9 +101,9 @@ DATA_SIZE_DEFAULT = 33554432
 
 
 def usage(code, msg=''):
-    print(__doc__ % globals(), file=sys.stderr)
+    wyświetl(__doc__ % zmienne_globalne(), file=sys.stderr)
     if msg:
-        print(msg, file=sys.stderr)
+        wyświetl(msg, file=sys.stderr)
     sys.exit(code)
 
 
@@ -114,11 +114,11 @@ class SMTPChannel(asynchat.async_chat):
     command_size_limit = 512
     command_size_limits = collections.defaultdict(lambda x=command_size_limit: x)
 
-    @property
+    @właściwość
     def max_command_size_limit(self):
         try:
-            return max(self.command_size_limits.values())
-        except ValueError:
+            return maksimum(self.command_size_limits.values())
+        except BłądWartości:
             return self.command_size_limit
 
     def __init__(self, server, conn, addr, data_size_limit=DATA_SIZE_DEFAULT,
@@ -131,7 +131,7 @@ class SMTPChannel(asynchat.async_chat):
         self.enable_SMTPUTF8 = enable_SMTPUTF8
         self._decode_data = decode_data
         if enable_SMTPUTF8 and decode_data:
-            raise ValueError("decode_data and enable_SMTPUTF8 cannot"
+            raise BłądWartości("decode_data and enable_SMTPUTF8 cannot"
                              " be set to True at the same time")
         if decode_data:
             self._emptystring = ''
@@ -141,7 +141,7 @@ class SMTPChannel(asynchat.async_chat):
         else:
             self._emptystring = b''
             self._linesep = b'\r\n'
-            self._dotsep = ord(b'.')
+            self._dotsep = kod_znaku(b'.')
             self._newline = b'\n'
         self._set_rset_state()
         self.seen_greeting = ''
@@ -150,14 +150,14 @@ class SMTPChannel(asynchat.async_chat):
         self.fqdn = socket.getfqdn()
         try:
             self.peer = conn.getpeername()
-        except OSError as err:
+        except BłądSystemuOperacyjnego as err:
             # a race condition  may occur if the other end is closing
             # before we can get the peername
             self.close()
             if err.errno != errno.ENOTCONN:
                 raise
             return
-        print('Peer:', repr(self.peer), file=DEBUGSTREAM)
+        wyświetl('Peer:', reprezentacja(self.peer), file=DEBUGSTREAM)
         self.push('220 %s %s' % (self.fqdn, __version__))
 
     def _set_post_data_state(self):
@@ -177,130 +177,130 @@ class SMTPChannel(asynchat.async_chat):
 
 
     # properties for backwards-compatibility
-    @property
+    @właściwość
     def __server(self):
         warn("Access to __server attribute on SMTPChannel is deprecated, "
-            "use 'smtp_server' instead", DeprecationWarning, 2)
+            "use 'smtp_server' instead", OstrzeżeniePrzestarzenia, 2)
         return self.smtp_server
     @__server.setter
     def __server(self, value):
         warn("Setting __server attribute on SMTPChannel is deprecated, "
-            "set 'smtp_server' instead", DeprecationWarning, 2)
+            "set 'smtp_server' instead", OstrzeżeniePrzestarzenia, 2)
         self.smtp_server = value
 
-    @property
+    @właściwość
     def __line(self):
         warn("Access to __line attribute on SMTPChannel is deprecated, "
-            "use 'received_lines' instead", DeprecationWarning, 2)
+            "use 'received_lines' instead", OstrzeżeniePrzestarzenia, 2)
         return self.received_lines
     @__line.setter
     def __line(self, value):
         warn("Setting __line attribute on SMTPChannel is deprecated, "
-            "set 'received_lines' instead", DeprecationWarning, 2)
+            "set 'received_lines' instead", OstrzeżeniePrzestarzenia, 2)
         self.received_lines = value
 
-    @property
+    @właściwość
     def __state(self):
         warn("Access to __state attribute on SMTPChannel is deprecated, "
-            "use 'smtp_state' instead", DeprecationWarning, 2)
+            "use 'smtp_state' instead", OstrzeżeniePrzestarzenia, 2)
         return self.smtp_state
     @__state.setter
     def __state(self, value):
         warn("Setting __state attribute on SMTPChannel is deprecated, "
-            "set 'smtp_state' instead", DeprecationWarning, 2)
+            "set 'smtp_state' instead", OstrzeżeniePrzestarzenia, 2)
         self.smtp_state = value
 
-    @property
+    @właściwość
     def __greeting(self):
         warn("Access to __greeting attribute on SMTPChannel is deprecated, "
-            "use 'seen_greeting' instead", DeprecationWarning, 2)
+            "use 'seen_greeting' instead", OstrzeżeniePrzestarzenia, 2)
         return self.seen_greeting
     @__greeting.setter
     def __greeting(self, value):
         warn("Setting __greeting attribute on SMTPChannel is deprecated, "
-            "set 'seen_greeting' instead", DeprecationWarning, 2)
+            "set 'seen_greeting' instead", OstrzeżeniePrzestarzenia, 2)
         self.seen_greeting = value
 
-    @property
+    @właściwość
     def __mailfrom(self):
         warn("Access to __mailfrom attribute on SMTPChannel is deprecated, "
-            "use 'mailfrom' instead", DeprecationWarning, 2)
+            "use 'mailfrom' instead", OstrzeżeniePrzestarzenia, 2)
         return self.mailfrom
     @__mailfrom.setter
     def __mailfrom(self, value):
         warn("Setting __mailfrom attribute on SMTPChannel is deprecated, "
-            "set 'mailfrom' instead", DeprecationWarning, 2)
+            "set 'mailfrom' instead", OstrzeżeniePrzestarzenia, 2)
         self.mailfrom = value
 
-    @property
+    @właściwość
     def __rcpttos(self):
         warn("Access to __rcpttos attribute on SMTPChannel is deprecated, "
-            "use 'rcpttos' instead", DeprecationWarning, 2)
+            "use 'rcpttos' instead", OstrzeżeniePrzestarzenia, 2)
         return self.rcpttos
     @__rcpttos.setter
     def __rcpttos(self, value):
         warn("Setting __rcpttos attribute on SMTPChannel is deprecated, "
-            "set 'rcpttos' instead", DeprecationWarning, 2)
+            "set 'rcpttos' instead", OstrzeżeniePrzestarzenia, 2)
         self.rcpttos = value
 
-    @property
+    @właściwość
     def __data(self):
         warn("Access to __data attribute on SMTPChannel is deprecated, "
-            "use 'received_data' instead", DeprecationWarning, 2)
+            "use 'received_data' instead", OstrzeżeniePrzestarzenia, 2)
         return self.received_data
     @__data.setter
     def __data(self, value):
         warn("Setting __data attribute on SMTPChannel is deprecated, "
-            "set 'received_data' instead", DeprecationWarning, 2)
+            "set 'received_data' instead", OstrzeżeniePrzestarzenia, 2)
         self.received_data = value
 
-    @property
+    @właściwość
     def __fqdn(self):
         warn("Access to __fqdn attribute on SMTPChannel is deprecated, "
-            "use 'fqdn' instead", DeprecationWarning, 2)
+            "use 'fqdn' instead", OstrzeżeniePrzestarzenia, 2)
         return self.fqdn
     @__fqdn.setter
     def __fqdn(self, value):
         warn("Setting __fqdn attribute on SMTPChannel is deprecated, "
-            "set 'fqdn' instead", DeprecationWarning, 2)
+            "set 'fqdn' instead", OstrzeżeniePrzestarzenia, 2)
         self.fqdn = value
 
-    @property
+    @właściwość
     def __peer(self):
         warn("Access to __peer attribute on SMTPChannel is deprecated, "
-            "use 'peer' instead", DeprecationWarning, 2)
+            "use 'peer' instead", OstrzeżeniePrzestarzenia, 2)
         return self.peer
     @__peer.setter
     def __peer(self, value):
         warn("Setting __peer attribute on SMTPChannel is deprecated, "
-            "set 'peer' instead", DeprecationWarning, 2)
+            "set 'peer' instead", OstrzeżeniePrzestarzenia, 2)
         self.peer = value
 
-    @property
+    @właściwość
     def __conn(self):
         warn("Access to __conn attribute on SMTPChannel is deprecated, "
-            "use 'conn' instead", DeprecationWarning, 2)
+            "use 'conn' instead", OstrzeżeniePrzestarzenia, 2)
         return self.conn
     @__conn.setter
     def __conn(self, value):
         warn("Setting __conn attribute on SMTPChannel is deprecated, "
-            "set 'conn' instead", DeprecationWarning, 2)
+            "set 'conn' instead", OstrzeżeniePrzestarzenia, 2)
         self.conn = value
 
-    @property
+    @właściwość
     def __addr(self):
         warn("Access to __addr attribute on SMTPChannel is deprecated, "
-            "use 'addr' instead", DeprecationWarning, 2)
+            "use 'addr' instead", OstrzeżeniePrzestarzenia, 2)
         return self.addr
     @__addr.setter
     def __addr(self, value):
         warn("Setting __addr attribute on SMTPChannel is deprecated, "
-            "set 'addr' instead", DeprecationWarning, 2)
+            "set 'addr' instead", OstrzeżeniePrzestarzenia, 2)
         self.addr = value
 
     # Overrides base class for convenience.
     def push(self, msg):
-        asynchat.async_chat.push(self, bytes(
+        asynchat.async_chat.push(self, bajty(
             msg + '\r\n', 'utf-8' if self.require_SMTPUTF8 else 'ascii'))
 
     # Implementation of base class abstract method
@@ -313,16 +313,16 @@ class SMTPChannel(asynchat.async_chat):
         if limit and self.num_bytes > limit:
             return
         elif limit:
-            self.num_bytes += len(data)
+            self.num_bytes += długość(data)
         if self._decode_data:
-            self.received_lines.append(str(data, 'utf-8'))
+            self.received_lines.append(tekst(data, 'utf-8'))
         else:
             self.received_lines.append(data)
 
     # Implementation of base class abstract method
     def found_terminator(self):
         line = self._emptystring.join(self.received_lines)
-        print('Data:', repr(line), file=DEBUGSTREAM)
+        wyświetl('Data:', reprezentacja(line), file=DEBUGSTREAM)
         self.received_lines = []
         if self.smtp_state == self.COMMAND:
             sz, self.num_bytes = self.num_bytes, 0
@@ -330,7 +330,7 @@ class SMTPChannel(asynchat.async_chat):
                 self.push('500 Error: bad syntax')
                 return
             if not self._decode_data:
-                line = str(line, 'utf-8')
+                line = tekst(line, 'utf-8')
             i = line.find(' ')
             if i < 0:
                 command = line.upper()
@@ -343,7 +343,7 @@ class SMTPChannel(asynchat.async_chat):
             if sz > max_sz:
                 self.push('500 Error: line too long')
                 return
-            method = getattr(self, 'smtp_' + command, None)
+            method = pobierz_atrybut(self, 'smtp_' + command, None)
             if not method:
                 self.push('500 Error: command "%s" not recognized' % command)
                 return
@@ -428,7 +428,7 @@ class SMTPChannel(asynchat.async_chat):
         self.close_when_done()
 
     def _strip_command_keyword(self, keyword, arg):
-        keylen = len(keyword)
+        keylen = długość(keyword)
         if arg[:keylen].upper() == keyword:
             return arg[keylen:].strip()
         return ''
@@ -505,7 +505,7 @@ class SMTPChannel(asynchat.async_chat):
         if not self.seen_greeting:
             self.push('503 Error: send HELO first')
             return
-        print('===> MAIL', arg, file=DEBUGSTREAM)
+        wyświetl('===> MAIL', arg, file=DEBUGSTREAM)
         syntaxerr = '501 Syntax: MAIL FROM: <address>'
         if self.extended_smtp:
             syntaxerr += ' [SP <mail-parameters>]'
@@ -545,21 +545,21 @@ class SMTPChannel(asynchat.async_chat):
             if not size.isdigit():
                 self.push(syntaxerr)
                 return
-            elif self.data_size_limit and int(size) > self.data_size_limit:
+            elif self.data_size_limit and liczba_całkowita(size) > self.data_size_limit:
                 self.push('552 Error: message size exceeds fixed maximum message size')
                 return
-        if len(params.keys()) > 0:
+        if długość(params.keys()) > 0:
             self.push('555 MAIL FROM parameters not recognized or not implemented')
             return
         self.mailfrom = address
-        print('sender:', self.mailfrom, file=DEBUGSTREAM)
+        wyświetl('sender:', self.mailfrom, file=DEBUGSTREAM)
         self.push('250 OK')
 
     def smtp_RCPT(self, arg):
         if not self.seen_greeting:
             self.push('503 Error: send HELO first');
             return
-        print('===> RCPT', arg, file=DEBUGSTREAM)
+        wyświetl('===> RCPT', arg, file=DEBUGSTREAM)
         if not self.mailfrom:
             self.push('503 Error: need MAIL command')
             return
@@ -583,11 +583,11 @@ class SMTPChannel(asynchat.async_chat):
             self.push(syntaxerr)
             return
         # XXX currently there are no options we recognize.
-        if len(params.keys()) > 0:
+        if długość(params.keys()) > 0:
             self.push('555 RCPT TO parameters not recognized or not implemented')
             return
         self.rcpttos.append(address)
-        print('recips:', self.rcpttos, file=DEBUGSTREAM)
+        wyświetl('recips:', self.rcpttos, file=DEBUGSTREAM)
         self.push('250 OK')
 
     def smtp_RSET(self, arg):
@@ -629,7 +629,7 @@ class SMTPServer(asyncore.dispatcher):
         self.enable_SMTPUTF8 = enable_SMTPUTF8
         self._decode_data = decode_data
         if enable_SMTPUTF8 and decode_data:
-            raise ValueError("decode_data and enable_SMTPUTF8 cannot"
+            raise BłądWartości("decode_data and enable_SMTPUTF8 cannot"
                              " be set to True at the same time")
         asyncore.dispatcher.__init__(self, map=map)
         try:
@@ -645,12 +645,12 @@ class SMTPServer(asyncore.dispatcher):
             self.close()
             raise
         else:
-            print('%s started at %s\n\tLocal addr: %s\n\tRemote addr:%s' % (
+            wyświetl('%s started at %s\n\tLocal addr: %s\n\tRemote addr:%s' % (
                 self.__class__.__name__, time.ctime(time.time()),
                 localaddr, remoteaddr), file=DEBUGSTREAM)
 
     def handle_accepted(self, conn, addr):
-        print('Incoming connection from %s' % repr(addr), file=DEBUGSTREAM)
+        wyświetl('Incoming connection from %s' % reprezentacja(addr), file=DEBUGSTREAM)
         channel = self.channel_class(self,
                                      conn,
                                      addr,
@@ -691,7 +691,7 @@ class SMTPServer(asyncore.dispatcher):
         format.
 
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
 
 class DebuggingServer(SMTPServer):
@@ -703,32 +703,32 @@ class DebuggingServer(SMTPServer):
             # headers first
             if inheaders and not line:
                 peerheader = 'X-Peer: ' + peer[0]
-                if not isinstance(data, str):
+                if not jest_instancją(data, tekst):
                     # decoded_data=false; make header match other binary output
-                    peerheader = repr(peerheader.encode('utf-8'))
-                print(peerheader)
+                    peerheader = reprezentacja(peerheader.encode('utf-8'))
+                wyświetl(peerheader)
                 inheaders = 0
-            if not isinstance(data, str):
+            if not jest_instancją(data, tekst):
                 # Avoid spurious 'str on bytes instance' warning.
-                line = repr(line)
-            print(line)
+                line = reprezentacja(line)
+            wyświetl(line)
 
     def process_message(self, peer, mailfrom, rcpttos, data, **kwargs):
-        print('---------- MESSAGE FOLLOWS ----------')
+        wyświetl('---------- MESSAGE FOLLOWS ----------')
         if kwargs:
             if kwargs.get('mail_options'):
-                print('mail options: %s' % kwargs['mail_options'])
+                wyświetl('mail options: %s' % kwargs['mail_options'])
             if kwargs.get('rcpt_options'):
-                print('rcpt options: %s\n' % kwargs['rcpt_options'])
+                wyświetl('rcpt options: %s\n' % kwargs['rcpt_options'])
         self._print_message_content(peer, data)
-        print('------------ END MESSAGE ------------')
+        wyświetl('------------ END MESSAGE ------------')
 
 
 class PureProxy(SMTPServer):
     def __init__(self, *args, **kwargs):
         if 'enable_SMTPUTF8' in kwargs and kwargs['enable_SMTPUTF8']:
-            raise ValueError("PureProxy does not support SMTPUTF8.")
-        super(PureProxy, self).__init__(*args, **kwargs)
+            raise BłądWartości("PureProxy does not support SMTPUTF8.")
+        nadklasa(PureProxy, self).__init__(*args, **kwargs)
 
     def process_message(self, peer, mailfrom, rcpttos, data):
         lines = data.split('\n')
@@ -742,7 +742,7 @@ class PureProxy(SMTPServer):
         data = NEWLINE.join(lines)
         refused = self._deliver(mailfrom, rcpttos, data)
         # TBD: what to do with refused addresses?
-        print('we got some refusals:', refused, file=DEBUGSTREAM)
+        wyświetl('we got some refusals:', refused, file=DEBUGSTREAM)
 
     def _deliver(self, mailfrom, rcpttos, data):
         import smtplib
@@ -755,15 +755,15 @@ class PureProxy(SMTPServer):
             finally:
                 s.quit()
         except smtplib.SMTPRecipientsRefused as e:
-            print('got SMTPRecipientsRefused', file=DEBUGSTREAM)
+            wyświetl('got SMTPRecipientsRefused', file=DEBUGSTREAM)
             refused = e.recipients
-        except (OSError, smtplib.SMTPException) as e:
-            print('got', e.__class__, file=DEBUGSTREAM)
+        except (BłądSystemuOperacyjnego, smtplib.SMTPException) as e:
+            wyświetl('got', e.__class__, file=DEBUGSTREAM)
             # All recipients were refused.  If the exception had an associated
             # error code, use it.  Otherwise,fake it with a non-triggering
             # exception code.
-            errcode = getattr(e, 'smtp_code', -1)
-            errmsg = getattr(e, 'smtp_error', 'ignore')
+            errcode = pobierz_atrybut(e, 'smtp_code', -1)
+            errmsg = pobierz_atrybut(e, 'smtp_error', 'ignore')
             for r in rcpttos:
                 refused[r] = (errcode, errmsg)
         return refused
@@ -791,7 +791,7 @@ def parseargs():
         if opt in ('-h', '--help'):
             usage(0)
         elif opt in ('-V', '--version'):
-            print(__version__)
+            wyświetl(__version__)
             sys.exit(0)
         elif opt in ('-n', '--nosetuid'):
             options.setuid = False
@@ -803,20 +803,20 @@ def parseargs():
             options.enable_SMTPUTF8 = True
         elif opt in ('-s', '--size'):
             try:
-                int_size = int(arg)
+                int_size = liczba_całkowita(arg)
                 options.size_limit = int_size
             except:
-                print('Invalid size: ' + arg, file=sys.stderr)
+                wyświetl('Invalid size: ' + arg, file=sys.stderr)
                 sys.exit(1)
 
     # parse the rest of the arguments
-    if len(args) < 1:
+    if długość(args) < 1:
         localspec = 'localhost:8025'
         remotespec = 'localhost:25'
-    elif len(args) < 2:
+    elif długość(args) < 2:
         localspec = args[0]
         remotespec = 'localhost:25'
-    elif len(args) < 3:
+    elif długość(args) < 3:
         localspec = args[0]
         remotespec = args[1]
     else:
@@ -828,16 +828,16 @@ def parseargs():
         usage(1, 'Bad local spec: %s' % localspec)
     options.localhost = localspec[:i]
     try:
-        options.localport = int(localspec[i+1:])
-    except ValueError:
+        options.localport = liczba_całkowita(localspec[i+1:])
+    except BłądWartości:
         usage(1, 'Bad local port: %s' % localspec)
     i = remotespec.find(':')
     if i < 0:
         usage(1, 'Bad remote spec: %s' % remotespec)
     options.remotehost = remotespec[:i]
     try:
-        options.remoteport = int(remotespec[i+1:])
-    except ValueError:
+        options.remoteport = liczba_całkowita(remotespec[i+1:])
+    except BłądWartości:
         usage(1, 'Bad remote port: %s' % remotespec)
     return options
 
@@ -848,27 +848,27 @@ if __name__ == '__main__':
     classname = options.classname
     if "." in classname:
         lastdot = classname.rfind(".")
-        mod = __import__(classname[:lastdot], globals(), locals(), [""])
+        mod = __import__(classname[:lastdot], zmienne_globalne(), zmienne_lokalne(), [""])
         classname = classname[lastdot+1:]
     else:
         import __main__ as mod
-    class_ = getattr(mod, classname)
+    class_ = pobierz_atrybut(mod, classname)
     proxy = class_((options.localhost, options.localport),
                    (options.remotehost, options.remoteport),
                    options.size_limit, enable_SMTPUTF8=options.enable_SMTPUTF8)
     if options.setuid:
         try:
             import pwd
-        except ImportError:
-            print('Cannot import module "pwd"; try running with -n option.', file=sys.stderr)
+        except BłądImportu:
+            wyświetl('Cannot import module "pwd"; try running with -n option.', file=sys.stderr)
             sys.exit(1)
         nobody = pwd.getpwnam('nobody')[2]
         try:
             os.setuid(nobody)
-        except PermissionError:
-            print('Cannot setuid "nobody"; try running with -n option.', file=sys.stderr)
+        except BłądUprawnień:
+            wyświetl('Cannot setuid "nobody"; try running with -n option.', file=sys.stderr)
             sys.exit(1)
     try:
         asyncore.loop()
-    except KeyboardInterrupt:
+    except PrzerwanieKlawiatury:
         pass

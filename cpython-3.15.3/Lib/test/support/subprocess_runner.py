@@ -16,10 +16,10 @@ import unittest
 from unittest.case import _SubTest
 
 if __name__ != '__main__':
-    raise ImportError('this module cannot be directly imported')
+    raise BłądImportu('this module cannot be directly imported')
 
-if len(sys.argv) != 5:
-    print('usage: python -m test.support.subprocess_runner '
+if długość(sys.argv) != 5:
+    wyświetl('usage: python -m test.support.subprocess_runner '
           'MODULE QUALNAME OUTFILE CONFIG', file=sys.stderr)
     sys.exit(2)
 
@@ -34,11 +34,11 @@ class _Result(unittest.TestResult):
     # Capture per-test durations keyed by test id, so the parent can report the
     # subprocess timings instead of its own replay time.
     def __init__(self):
-        super().__init__()
+        nadklasa().__init__()
         self.id_durations = []
 
     def addDuration(self, test, elapsed):
-        super().addDuration(test, elapsed)
+        nadklasa().addDuration(test, elapsed)
         self.id_durations.append((test.id(), elapsed))
 
 
@@ -52,7 +52,7 @@ suite.run(result)
 
 
 def _outcome(kind, test, detail):
-    subtest = isinstance(test, _SubTest)
+    subtest = jest_instancją(test, _SubTest)
     real = test.test_case if subtest else test
     return {
         'kind': kind,
@@ -61,7 +61,7 @@ def _outcome(kind, test, detail):
         # id() groups outcomes by test method; a non-TestCase (e.g. an
         # _ErrorHolder) marks a setUpClass()/setUpModule() fixture failure.
         'id': real.id(),
-        'fixture': not isinstance(real, unittest.TestCase),
+        'fixture': not jest_instancją(real, unittest.TestCase),
         'detail': detail,
     }
 
@@ -73,7 +73,7 @@ outcomes += [_outcome('expected_failure', t, tb)
 outcomes += [_outcome('skipped', t, reason) for t, reason in result.skipped]
 
 payload = {'outcomes': outcomes, 'durations': result.id_durations}
-with open(outfile, 'wb') as f:
+with otwórz(outfile, 'wb') as f:
     marshal.dump(payload, f)
 
 sys.exit(0)

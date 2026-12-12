@@ -33,15 +33,15 @@ def execute(c, sql, suppress_errors=True, theme=theme_no_color):
 
     try:
         for row in c.execute(sql):
-            print(row)
+            wyświetl(row)
     except sqlite3.Error as e:
         t = theme.traceback
-        tp = type(e).__name__
+        tp = rodzaj(e).__name__
         try:
             tp += f" ({e.sqlite_errorname})"
-        except AttributeError:
+        except BłądAtrybutu:
             pass
-        print(
+        wyświetl(
             f"{t.type}{tp}{t.reset}: {t.message}{e}{t.reset}", file=sys.stderr
         )
         if not suppress_errors:
@@ -52,7 +52,7 @@ class SqliteInteractiveConsole(InteractiveConsole):
     """A simple SQLite REPL."""
 
     def __init__(self, connection, use_color=False):
-        super().__init__()
+        nadklasa().__init__()
         self._con = connection
         self._cur = connection.cursor()
         self._use_color = use_color
@@ -71,10 +71,10 @@ class SqliteInteractiveConsole(InteractiveConsole):
         if source[0] == ".":
             match source[1:].strip():
                 case "version":
-                    print(sqlite3.sqlite_version)
+                    wyświetl(sqlite3.sqlite_version)
                 case "help":
                     t = theme.syntax
-                    print(f"Enter SQL code or one of the below commands, and press enter.\n\n"
+                    wyświetl(f"Enter SQL code or one of the below commands, and press enter.\n\n"
                           f"{t.builtin}.version{t.reset}    Print underlying SQLite library version\n"
                           f"{t.builtin}.help{t.reset}       Print this help message\n"
                           f"{t.builtin}.quit{t.reset}       Exit the CLI, equivalent to {EOF_KEY}\n")
@@ -96,14 +96,14 @@ class SqliteInteractiveConsole(InteractiveConsole):
 def main(*args):
     parser = ArgumentParser(description="Python sqlite3 CLI")
     parser.add_argument(
-        "filename", type=str, default=":memory:", nargs="?",
+        "filename", type=tekst, default=":memory:", nargs="?",
         help=(
             "SQLite database to open (defaults to `:memory:`). "
             "A new database is created if the file does not previously exist."
         ),
     )
     parser.add_argument(
-        "sql", type=str, nargs="?",
+        "sql", type=tekst, nargs="?",
         help=(
             "An SQL query to execute. "
             "Any returned rows are printed to `stdout`."
@@ -119,7 +119,7 @@ def main(*args):
     if args.filename == ":memory:":
         db_name = "a transient in-memory database"
     else:
-        db_name = repr(args.filename)
+        db_name = reprezentacja(args.filename)
 
     # Prepare REPL banner and prompts.
     banner = dedent(f"""

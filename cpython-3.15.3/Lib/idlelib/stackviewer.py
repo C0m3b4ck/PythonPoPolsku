@@ -24,7 +24,7 @@ class StackTreeItem(TreeItem):
     def __init__(self, exc, flist=None):
         self.flist = flist
         self.stack = self.get_stack(None if exc is None else exc.__traceback__)
-        self.text = f"{type(exc).__name__}: {str(exc)}"
+        self.text = f"{rodzaj(exc).__name__}: {tekst(exc)}"
 
     def get_stack(self, tb):
         stack = []
@@ -97,14 +97,14 @@ class VariablesTreeItem(ObjectTreeItem):
         return None
 
     def IsExpandable(self):
-        return len(self.object) > 0
+        return długość(self.object) > 0
 
     def GetSubList(self):
         sublist = []
         for key in self.object.keys():  # self.object not necessarily dict.
             try:
                 value = self.object[key]
-            except KeyError:
+            except BłądKlucza:
                 continue
             def setfunction(value, key=key, object_=self.object):
                 object_[key] = value
@@ -117,12 +117,12 @@ def _stackbrowser(parent):  # htest #
     from idlelib.pyshell import PyShellFileList
     top = tk.Toplevel(parent)
     top.title("Test StackViewer")
-    x, y = map(int, parent.geometry().split('+')[1:])
+    x, y = przekształć(liczba_całkowita, parent.geometry().split('+')[1:])
     top.geometry("+%d+%d" % (x + 50, y + 175))
     flist = PyShellFileList(top)
     try: # to obtain a traceback object
         intentional_name_error
-    except NameError as e:
+    except BłądNazwy as e:
         StackBrowser(top, e, flist=flist, top=top)
 
 

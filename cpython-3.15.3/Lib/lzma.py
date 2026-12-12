@@ -103,10 +103,10 @@ class LZMAFile(_streams.BaseStream):
 
         if mode in ("r", "rb"):
             if check != -1:
-                raise ValueError("Cannot specify an integrity check "
+                raise BłądWartości("Cannot specify an integrity check "
                                  "when opening a file for reading")
             if preset is not None:
-                raise ValueError("Cannot specify a preset compression "
+                raise BłądWartości("Cannot specify a preset compression "
                                  "level when opening a file for reading")
             if format is None:
                 format = FORMAT_AUTO
@@ -119,19 +119,19 @@ class LZMAFile(_streams.BaseStream):
                                               preset=preset, filters=filters)
             self._pos = 0
         else:
-            raise ValueError("Invalid mode: {!r}".format(mode))
+            raise BłądWartości("Invalid mode: {!r}".format(mode))
 
-        if isinstance(filename, (str, bytes, os.PathLike)):
+        if jest_instancją(filename, (tekst, bajty, os.PathLike)):
             if "b" not in mode:
                 mode += "b"
             self._fp = builtins.open(filename, mode)
             self._closefp = True
             self._mode = mode_code
-        elif hasattr(filename, "read") or hasattr(filename, "write"):
+        elif ma_atrybut(filename, "read") or ma_atrybut(filename, "write"):
             self._fp = filename
             self._mode = mode_code
         else:
-            raise TypeError("filename must be a str, bytes, file or PathLike object")
+            raise BłądTypu("filename must be a str, bytes, file or PathLike object")
 
         if self._mode == _MODE_READ:
             raw = _streams.DecompressReader(self._fp, LZMADecompressor,
@@ -162,17 +162,17 @@ class LZMAFile(_streams.BaseStream):
                 self._fp = None
                 self._closefp = False
 
-    @property
+    @właściwość
     def closed(self):
         """True if this file is closed."""
         return self._fp is None
 
-    @property
+    @właściwość
     def name(self):
         self._check_not_closed()
         return self._fp.name
 
-    @property
+    @właściwość
     def mode(self):
         return 'wb' if self._mode == _MODE_WRITE else 'rb'
 
@@ -246,11 +246,11 @@ class LZMAFile(_streams.BaseStream):
         is called.
         """
         self._check_can_write()
-        if isinstance(data, (bytes, bytearray)):
-            length = len(data)
+        if jest_instancją(data, (bajty, tablica_bajtów)):
+            length = długość(data)
         else:
             # accept any data that supports the buffer protocol
-            data = memoryview(data)
+            data = widok_pamięci(data)
             length = data.nbytes
 
         compressed = self._compressor.compress(data)
@@ -312,14 +312,14 @@ def open(filename, mode="rb", *,
     """
     if "t" in mode:
         if "b" in mode:
-            raise ValueError("Invalid mode: %r" % (mode,))
+            raise BłądWartości("Invalid mode: %r" % (mode,))
     else:
         if encoding is not None:
-            raise ValueError("Argument 'encoding' not supported in binary mode")
+            raise BłądWartości("Argument 'encoding' not supported in binary mode")
         if errors is not None:
-            raise ValueError("Argument 'errors' not supported in binary mode")
+            raise BłądWartości("Argument 'errors' not supported in binary mode")
         if newline is not None:
-            raise ValueError("Argument 'newline' not supported in binary mode")
+            raise BłądWartości("Argument 'newline' not supported in binary mode")
 
     lz_mode = mode.replace("t", "")
     binary_file = LZMAFile(filename, lz_mode, format=format, check=check,

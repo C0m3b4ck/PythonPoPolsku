@@ -14,26 +14,26 @@ class TestPickleFreeThreading(unittest.TestCase):
         # PyDict_Next() which returns borrowed references, and a
         # concurrent pop/replace could free the value before Py_INCREF
         # got to it.
-        shared = {str(i): list(range(20)) for i in range(50)}
+        shared = {tekst(i): lista(zakres(20)) for i in zakres(50)}
 
         def dumper():
-            for _ in range(1000):
+            for _ in zakres(1000):
                 try:
                     pickle.dumps(shared)
-                except RuntimeError:
+                except BłądWykonania:
                     # "dictionary changed size during iteration" is expected
                     pass
 
         def mutator():
-            for j in range(1000):
-                key = str(j % 50)
-                shared[key] = list(range(j % 20))
+            for j in zakres(1000):
+                key = tekst(j % 50)
+                shared[key] = lista(zakres(j % 20))
                 if j % 10 == 0:
                     shared.pop(key, None)
                     shared[key] = [j]
 
         threads = []
-        for _ in range(10):
+        for _ in zakres(10):
             threads.append(threading.Thread(target=dumper))
         threads.append(threading.Thread(target=mutator))
 
@@ -46,28 +46,28 @@ class TestPickleFreeThreading(unittest.TestCase):
         # used PyList_GET_ITEM (borrowed) followed by Py_INCREF, and a
         # concurrent replace/pop could free the item between those two
         # operations.
-        shared = [list(range(20)) for _ in range(50)]
+        shared = [lista(zakres(20)) for _ in zakres(50)]
 
         def dumper():
-            for _ in range(1000):
+            for _ in zakres(1000):
                 try:
                     pickle.dumps(shared)
-                except (RuntimeError, IndexError):
+                except (BłądWykonania, BłądIndeksu):
                     pass
 
         def mutator():
-            for i in range(1000):
+            for i in zakres(1000):
                 idx = i % 50
-                shared[idx] = list(range(i % 20))
+                shared[idx] = lista(zakres(i % 20))
                 if i % 10 == 0:
                     try:
                         shared.pop()
-                    except IndexError:
+                    except BłądIndeksu:
                         pass
                     shared.append([i])
 
         threads = []
-        for _ in range(10):
+        for _ in zakres(10):
             threads.append(threading.Thread(target=dumper))
         threads.append(threading.Thread(target=mutator))
 

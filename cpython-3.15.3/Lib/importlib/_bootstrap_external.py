@@ -43,9 +43,9 @@ if _MS_WINDOWS:
 else:
     path_separators = ['/']
 # Assumption made in _path_join()
-assert all(len(sep) == 1 for sep in path_separators)
+assert wszystkie(długość(sep) == 1 for sep in path_separators)
 path_sep = path_separators[0]
-path_sep_tuple = tuple(path_separators)
+path_sep_tuple = krotka(path_separators)
 path_separators = ''.join(path_separators)
 _pathseps_with_colon = {f':{s}' for s in path_separators}
 
@@ -78,23 +78,23 @@ _relax_case = _make_relax_case()
 
 def _pack_uint32(x):
     """Convert a 32-bit integer to little-endian."""
-    return (int(x) & 0xFFFFFFFF).to_bytes(4, 'little')
+    return (liczba_całkowita(x) & 0xFFFFFFFF).to_bytes(4, 'little')
 
 
 def _unpack_uint64(data):
     """Convert 8 bytes in little-endian to an integer."""
-    assert len(data) == 8
-    return int.from_bytes(data, 'little')
+    assert długość(data) == 8
+    return liczba_całkowita.from_bytes(data, 'little')
 
 def _unpack_uint32(data):
     """Convert 4 bytes in little-endian to an integer."""
-    assert len(data) == 4
-    return int.from_bytes(data, 'little')
+    assert długość(data) == 4
+    return liczba_całkowita.from_bytes(data, 'little')
 
 def _unpack_uint16(data):
     """Convert 2 bytes in little-endian to an integer."""
-    assert len(data) == 2
-    return int.from_bytes(data, 'little')
+    assert długość(data) == 2
+    return liczba_całkowita.from_bytes(data, 'little')
 
 
 if _MS_WINDOWS:
@@ -102,11 +102,11 @@ if _MS_WINDOWS:
         """Replacement for os.path.join()."""
         if not path_parts:
             return ""
-        if len(path_parts) == 1:
+        if długość(path_parts) == 1:
             return path_parts[0]
         root = ""
         path = []
-        for new_root, tail in map(_os._path_splitroot, path_parts):
+        for new_root, tail in przekształć(_os._path_splitroot, path_parts):
             if new_root.startswith(path_sep_tuple) or new_root.endswith(path_sep_tuple):
                 root = new_root.rstrip(path_separators) or root
                 path = [path_sep + tail]
@@ -122,7 +122,7 @@ if _MS_WINDOWS:
                 root = new_root or root
                 path.append(tail)
         path = [p.rstrip(path_separators) for p in path if p]
-        if len(path) == 1 and not path[0]:
+        if długość(path) == 1 and not path[0]:
             # Avoid losing the root's trailing separator when joining with nothing
             return root + path_sep
         return root + path_sep.join(path)
@@ -136,7 +136,7 @@ else:
 
 def _path_split(path):
     """Replacement for os.path.split()."""
-    i = max(path.rfind(p) for p in path_separators)
+    i = maksimum(path.rfind(p) for p in path_separators)
     if i < 0:
         return '', path
     return path[:i], path[i + 1:]
@@ -156,7 +156,7 @@ def _path_is_mode_type(path, mode):
     """Test whether the path is the specified mode type."""
     try:
         stat_info = _path_stat(path)
-    except OSError:
+    except BłądSystemuOperacyjnego:
         return False
     return (stat_info.st_mode & 0o170000) == mode
 
@@ -179,7 +179,7 @@ if _MS_WINDOWS:
         if not path:
             return False
         root = _os._path_splitroot(path)[0].replace('/', '\\')
-        return len(root) > 1 and (root.startswith('\\\\') or root.endswith('\\'))
+        return długość(root) > 1 and (root.startswith('\\\\') or root.endswith('\\'))
 
 else:
     def _path_isabs(path):
@@ -202,7 +202,7 @@ def _write_atomic(path, data, mode=0o666):
     Be prepared to handle a FileExistsError if concurrent writing of the
     temporary file is attempted."""
     # id() is used to generate a pseudo-random filename.
-    path_tmp = f'{path}.{id(path)}'
+    path_tmp = f'{path}.{identyfikator(path)}'
     fd = _os.open(path_tmp,
                   _os.O_EXCL | _os.O_CREAT | _os.O_WRONLY, mode & 0o666)
     try:
@@ -211,15 +211,15 @@ def _write_atomic(path, data, mode=0o666):
         with _io.open(fd, 'wb') as file:
             file.write(data)
         _os.replace(path_tmp, path)
-    except OSError:
+    except BłądSystemuOperacyjnego:
         try:
             _os.unlink(path_tmp)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
         raise
 
 
-_code_type = type(_write_atomic.__code__)
+_code_type = rodzaj(_write_atomic.__code__)
 
 MAGIC_NUMBER = _imp.pyc_magic_number_token.to_bytes(4, 'little')
 
@@ -255,17 +255,17 @@ def cache_from_source(path, *, optimization=None):
     base, sep, rest = tail.rpartition('.')
     tag = sys.implementation.cache_tag
     if tag is None:
-        raise NotImplementedError('sys.implementation.cache_tag is None')
+        raise BłądNiezaimplementowania('sys.implementation.cache_tag is None')
     almost_filename = ''.join([(base if base else rest), sep, tag])
     if optimization is None:
         if sys.flags.optimize == 0:
             optimization = ''
         else:
             optimization = sys.flags.optimize
-    optimization = str(optimization)
+    optimization = tekst(optimization)
     if optimization != '':
         if not optimization.isalnum():
-            raise ValueError(f'{optimization!r} is not alphanumeric')
+            raise BłądWartości(f'{optimization!r} is not alphanumeric')
         almost_filename = f'{almost_filename}.{_OPT}{optimization}'
     filename = almost_filename + BYTECODE_SUFFIXES[0]
     if sys.pycache_prefix is not None:
@@ -306,31 +306,31 @@ def source_from_cache(path):
 
     """
     if sys.implementation.cache_tag is None:
-        raise NotImplementedError('sys.implementation.cache_tag is None')
+        raise BłądNiezaimplementowania('sys.implementation.cache_tag is None')
     path = _os.fspath(path)
     head, pycache_filename = _path_split(path)
     found_in_pycache_prefix = False
     if sys.pycache_prefix is not None:
         stripped_path = sys.pycache_prefix.rstrip(path_separators)
         if head.startswith(stripped_path + path_sep):
-            head = head[len(stripped_path):]
+            head = head[długość(stripped_path):]
             found_in_pycache_prefix = True
     if not found_in_pycache_prefix:
         head, pycache = _path_split(head)
         if pycache != _PYCACHE:
-            raise ValueError(f'{_PYCACHE} not bottom-level directory in '
+            raise BłądWartości(f'{_PYCACHE} not bottom-level directory in '
                              f'{path!r}')
     dot_count = pycache_filename.count('.')
     if dot_count not in {2, 3}:
-        raise ValueError(f'expected only 2 or 3 dots in {pycache_filename!r}')
+        raise BłądWartości(f'expected only 2 or 3 dots in {pycache_filename!r}')
     elif dot_count == 3:
         optimization = pycache_filename.rsplit('.', 2)[-2]
         if not optimization.startswith(_OPT):
-            raise ValueError("optimization portion of filename does not start "
+            raise BłądWartości("optimization portion of filename does not start "
                              f"with {_OPT!r}")
-        opt_level = optimization[len(_OPT):]
+        opt_level = optimization[długość(_OPT):]
         if not opt_level.isalnum():
-            raise ValueError(f"optimization level {optimization!r} is not an "
+            raise BłądWartości(f"optimization level {optimization!r} is not an "
                              "alphanumeric value")
     base_filename = pycache_filename.partition('.')[0]
     return _path_join(head, base_filename + SOURCE_SUFFIXES[0])
@@ -343,25 +343,25 @@ def _get_sourcefile(bytecode_path):
     PyImport_ExecCodeModuleWithFilenames() in the C API.
 
     """
-    if len(bytecode_path) == 0:
+    if długość(bytecode_path) == 0:
         return None
     rest, _, extension = bytecode_path.rpartition('.')
     if not rest or extension.lower()[-3:-1] != 'py':
         return bytecode_path
     try:
         source_path = source_from_cache(bytecode_path)
-    except (NotImplementedError, ValueError):
+    except (BłądNiezaimplementowania, BłądWartości):
         source_path = bytecode_path[:-1]
     return source_path if _path_isfile(source_path) else bytecode_path
 
 
 def _get_cached(filename):
-    if filename.endswith(tuple(SOURCE_SUFFIXES)):
+    if filename.endswith(krotka(SOURCE_SUFFIXES)):
         try:
             return cache_from_source(filename)
-        except NotImplementedError:
+        except BłądNiezaimplementowania:
             pass
-    elif filename.endswith(tuple(BYTECODE_SUFFIXES)):
+    elif filename.endswith(krotka(BYTECODE_SUFFIXES)):
         return filename
     else:
         return None
@@ -371,7 +371,7 @@ def _calc_mode(path):
     """Calculate the mode permissions for a bytecode file."""
     try:
         mode = _path_stat(path).st_mode
-    except OSError:
+    except BłądSystemuOperacyjnego:
         mode = 0o666
     # We always ensure write access so we can update cached files
     # later even when the source files are read-only on Windows (#6074)
@@ -391,7 +391,7 @@ def _check_name(method):
         if name is None:
             name = self.name
         elif self.name != name:
-            raise ImportError('loader for %s cannot handle %s' %
+            raise BłądImportu('loader for %s cannot handle %s' %
                                 (self.name, name), name=name)
         return method(self, name, *args, **kwargs)
 
@@ -402,8 +402,8 @@ def _check_name(method):
     else:
         def _wrap(new, old):
             for replace in ['__module__', '__name__', '__qualname__', '__doc__']:
-                if hasattr(old, replace):
-                    setattr(new, replace, getattr(old, replace))
+                if ma_atrybut(old, replace):
+                    ustaw_atrybut(new, replace, pobierz_atrybut(old, replace))
             new.__dict__.update(old.__dict__)
 
     _wrap(_check_name_wrapper, method)
@@ -430,16 +430,16 @@ def _classify_pyc(data, name, exc_details):
     if magic != MAGIC_NUMBER:
         message = f'bad magic number in {name!r}: {magic!r}'
         _bootstrap._verbose_message('{}', message)
-        raise ImportError(message, **exc_details)
-    if len(data) < 16:
+        raise BłądImportu(message, **exc_details)
+    if długość(data) < 16:
         message = f'reached EOF while reading pyc header of {name!r}'
         _bootstrap._verbose_message('{}', message)
-        raise EOFError(message)
+        raise BłądKońcaPliku(message)
     flags = _unpack_uint32(data[4:8])
     # Only the first two flags are defined.
     if flags & ~0b11:
         message = f'invalid flags {flags!r} in {name!r}'
-        raise ImportError(message, **exc_details)
+        raise BłądImportu(message, **exc_details)
     return flags
 
 
@@ -465,10 +465,10 @@ def _validate_timestamp_pyc(data, source_mtime, source_size, name,
     if _unpack_uint32(data[8:12]) != (source_mtime & 0xFFFFFFFF):
         message = f'bytecode is stale for {name!r}'
         _bootstrap._verbose_message('{}', message)
-        raise ImportError(message, **exc_details)
+        raise BłądImportu(message, **exc_details)
     if (source_size is not None and
         _unpack_uint32(data[12:16]) != (source_size & 0xFFFFFFFF)):
-        raise ImportError(f'bytecode is stale for {name!r}', **exc_details)
+        raise BłądImportu(f'bytecode is stale for {name!r}', **exc_details)
 
 
 def _validate_hash_pyc(data, source_hash, name, exc_details):
@@ -489,7 +489,7 @@ def _validate_hash_pyc(data, source_hash, name, exc_details):
 
     """
     if data[8:16] != source_hash:
-        raise ImportError(
+        raise BłądImportu(
             f'hash in bytecode doesn\'t match hash of source {name!r}',
             **exc_details,
         )
@@ -498,19 +498,19 @@ def _validate_hash_pyc(data, source_hash, name, exc_details):
 def _compile_bytecode(data, name=None, bytecode_path=None, source_path=None):
     """Compile bytecode as found in a pyc."""
     code = marshal.loads(data)
-    if isinstance(code, _code_type):
+    if jest_instancją(code, _code_type):
         _bootstrap._verbose_message('code object from {!r}', bytecode_path)
         if source_path is not None:
             _imp._fix_co_filename(code, source_path)
         return code
     else:
-        raise ImportError(f'Non-code object in {bytecode_path!r}',
+        raise BłądImportu(f'Non-code object in {bytecode_path!r}',
                           name=name, path=bytecode_path)
 
 
 def _code_to_timestamp_pyc(code, mtime=0, source_size=0):
     "Produce the data for a timestamp-based pyc."
-    data = bytearray(MAGIC_NUMBER)
+    data = tablica_bajtów(MAGIC_NUMBER)
     data.extend(_pack_uint32(0))
     data.extend(_pack_uint32(mtime))
     data.extend(_pack_uint32(source_size))
@@ -520,10 +520,10 @@ def _code_to_timestamp_pyc(code, mtime=0, source_size=0):
 
 def _code_to_hash_pyc(code, source_hash, checked=True):
     "Produce the data for a hash-based pyc."
-    data = bytearray(MAGIC_NUMBER)
+    data = tablica_bajtów(MAGIC_NUMBER)
     flags = 0b1 | checked << 1
     data.extend(_pack_uint32(flags))
-    assert len(source_hash) == 8
+    assert długość(source_hash) == 8
     data.extend(source_hash)
     data.extend(marshal.dumps(code))
     return data
@@ -542,7 +542,7 @@ def decode_source(source_bytes):
 
 # Module specifications #######################################################
 
-_POPULATE = object()
+_POPULATE = obiekt()
 
 
 def spec_from_file_location(name, location=None, *, loader=None,
@@ -562,17 +562,17 @@ def spec_from_file_location(name, location=None, *, loader=None,
         # oriented spec.  So we set the location to a bogus value and
         # fill in as much as we can.
         location = '<unknown>'
-        if hasattr(loader, 'get_filename'):
+        if ma_atrybut(loader, 'get_filename'):
             # ExecutionLoader
             try:
                 location = loader.get_filename(name)
-            except ImportError:
+            except BłądImportu:
                 pass
     else:
         location = _os.fspath(location)
         try:
             location = _path_abspath(location)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
 
     # If the location is on the filesystem, but doesn't actually exist,
@@ -587,7 +587,7 @@ def spec_from_file_location(name, location=None, *, loader=None,
     # Pick a loader if one wasn't provided.
     if loader is None:
         for loader_class, suffixes in _get_supported_file_loaders():
-            if location.endswith(tuple(suffixes)):
+            if location.endswith(krotka(suffixes)):
                 loader = loader_class(name, location)
                 spec.loader = loader
                 break
@@ -597,10 +597,10 @@ def spec_from_file_location(name, location=None, *, loader=None,
     # Set submodule_search_paths appropriately.
     if submodule_search_locations is _POPULATE:
         # Check the loader.
-        if hasattr(loader, 'is_package'):
+        if ma_atrybut(loader, 'is_package'):
             try:
                 is_package = loader.is_package(name)
-            except ImportError:
+            except BłądImportu:
                 pass
             else:
                 if is_package:
@@ -627,10 +627,10 @@ def _bless_my_loader(module_globals):
     # at a module, which should have either a __loader__ or __spec__.loader.
     # For backward compatibility, it is possible that we'll get an empty
     # dictionary for the module globals, and that cannot raise an exception.
-    if not isinstance(module_globals, dict):
+    if not jest_instancją(module_globals, słownik):
         return None
 
-    missing = object()
+    missing = obiekt()
     loader = module_globals.get('__loader__', None)
     spec = module_globals.get('__spec__', missing)
 
@@ -644,24 +644,24 @@ def _bless_my_loader(module_globals):
             # raise AttributeError('Module globals is missing a __spec__')
             return None
         elif spec is None:
-            raise ValueError('Module globals is missing a __spec__.loader')
+            raise BłądWartości('Module globals is missing a __spec__.loader')
 
-    spec_loader = getattr(spec, 'loader', missing)
+    spec_loader = pobierz_atrybut(spec, 'loader', missing)
 
     if spec_loader in (missing, None):
         if loader is None:
-            exc = AttributeError if spec_loader is missing else ValueError
+            exc = BłądAtrybutu if spec_loader is missing else BłądWartości
             raise exc('Module globals is missing a __spec__.loader')
         _warnings.warn(
             'Module globals is missing a __spec__.loader',
-            DeprecationWarning)
+            OstrzeżeniePrzestarzenia)
         spec_loader = loader
 
     assert spec_loader is not None
     if loader is not None and loader != spec_loader:
         _warnings.warn(
             'Module globals; __loader__ != __spec__.loader',
-            DeprecationWarning)
+            OstrzeżeniePrzestarzenia)
         return loader
 
     return spec_loader
@@ -681,14 +681,14 @@ class WindowsRegistryFinder:
         '\\Modules\\{fullname}\\Debug')
     DEBUG_BUILD = (_MS_WINDOWS and '_d.pyd' in EXTENSION_SUFFIXES)
 
-    @staticmethod
+    @metoda_statyczna
     def _open_registry(key):
         try:
             return winreg.OpenKey(winreg.HKEY_CURRENT_USER, key)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             return winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, key)
 
-    @classmethod
+    @metoda_klasowa
     def _search_registry(cls, fullname):
         if cls.DEBUG_BUILD:
             registry_key = cls.REGISTRY_KEY_DEBUG
@@ -699,27 +699,27 @@ class WindowsRegistryFinder:
         try:
             with cls._open_registry(key) as hkey:
                 filepath = winreg.QueryValue(hkey, '')
-        except OSError:
+        except BłądSystemuOperacyjnego:
             return None
         return filepath
 
-    @classmethod
+    @metoda_klasowa
     def find_spec(cls, fullname, path=None, target=None):
         _warnings.warn('importlib.machinery.WindowsRegistryFinder is '
                        'deprecated; use site configuration instead. '
                        'Future versions of Python may not enable this '
                        'finder by default.',
-                       DeprecationWarning, stacklevel=2)
+                       OstrzeżeniePrzestarzenia, stacklevel=2)
 
         filepath = cls._search_registry(fullname)
         if filepath is None:
             return None
         try:
             _path_stat(filepath)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             return None
         for loader, suffixes in _get_supported_file_loaders():
-            if filepath.endswith(tuple(suffixes)):
+            if filepath.endswith(krotka(suffixes)):
                 spec = _bootstrap.spec_from_loader(fullname,
                                                    loader(fullname, filepath),
                                                    origin=filepath)
@@ -746,9 +746,9 @@ class _LoaderBasics:
         """Execute the module."""
         code = self.get_code(module.__name__)
         if code is None:
-            raise ImportError(f'cannot load module {module.__name__!r} when '
+            raise BłądImportu(f'cannot load module {module.__name__!r} when '
                               'get_code() returns None')
-        _bootstrap._call_with_frames_removed(exec, code, module.__dict__)
+        _bootstrap._call_with_frames_removed(wykonaj, code, module.__dict__)
 
 
 class SourceLoader(_LoaderBasics):
@@ -759,7 +759,7 @@ class SourceLoader(_LoaderBasics):
 
         Raises OSError when the path cannot be handled.
         """
-        raise OSError
+        raise BłądSystemuOperacyjnego
 
     def path_stats(self, path):
         """Optional method returning a metadata dict for the specified
@@ -797,8 +797,8 @@ class SourceLoader(_LoaderBasics):
         path = self.get_filename(fullname)
         try:
             source_bytes = self.get_data(path)
-        except OSError as exc:
-            raise ImportError('source not available through get_data()',
+        except BłądSystemuOperacyjnego as exc:
+            raise BłądImportu('source not available through get_data()',
                               name=fullname) from exc
         return decode_source(source_bytes)
 
@@ -807,7 +807,7 @@ class SourceLoader(_LoaderBasics):
 
         The 'data' argument can be any object type that compile() supports.
         """
-        return _bootstrap._call_with_frames_removed(compile, data, path, 'exec',
+        return _bootstrap._call_with_frames_removed(skompiluj, data, path, 'exec',
                                         dont_inherit=True, optimize=_optimize,
                                         module=fullname)
 
@@ -826,18 +826,18 @@ class SourceLoader(_LoaderBasics):
         check_source = True
         try:
             bytecode_path = cache_from_source(source_path)
-        except NotImplementedError:
+        except BłądNiezaimplementowania:
             bytecode_path = None
         else:
             try:
                 st = self.path_stats(source_path)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
             else:
-                source_mtime = int(st['mtime'])
+                source_mtime = liczba_całkowita(st['mtime'])
                 try:
                     data = self.get_data(bytecode_path)
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     pass
                 else:
                     exc_details = {
@@ -846,7 +846,7 @@ class SourceLoader(_LoaderBasics):
                     }
                     try:
                         flags = _classify_pyc(data, fullname, exc_details)
-                        bytes_data = memoryview(data)[16:]
+                        bytes_data = widok_pamięci(data)[16:]
                         hash_based = flags & 0b1 != 0
                         if hash_based:
                             check_source = flags & 0b10 != 0
@@ -868,7 +868,7 @@ class SourceLoader(_LoaderBasics):
                                 fullname,
                                 exc_details,
                             )
-                    except (ImportError, EOFError):
+                    except (BłądImportu, BłądKońcaPliku):
                         pass
                     else:
                         _bootstrap._verbose_message('{} matches {}', bytecode_path,
@@ -889,10 +889,10 @@ class SourceLoader(_LoaderBasics):
                 data = _code_to_hash_pyc(code_object, source_hash, check_source)
             else:
                 data = _code_to_timestamp_pyc(code_object, source_mtime,
-                                              len(source_bytes))
+                                              długość(source_bytes))
             try:
                 self._cache_bytecode(source_path, bytecode_path, data)
-            except NotImplementedError:
+            except BłądNiezaimplementowania:
                 pass
         return code_object
 
@@ -913,7 +913,7 @@ class FileLoader:
                 self.__dict__ == other.__dict__)
 
     def __hash__(self):
-        return hash(self.name) ^ hash(self.path)
+        return skrót(self.name) ^ skrót(self.path)
 
     @_check_name
     def get_filename(self, fullname):
@@ -922,8 +922,8 @@ class FileLoader:
 
     def get_data(self, path):
         """Return the data from path as raw bytes."""
-        if isinstance(self, (SourceLoader, SourcelessFileLoader, ExtensionFileLoader)):
-            with _io.open_code(str(path)) as file:
+        if jest_instancją(self, (SourceLoader, SourcelessFileLoader, ExtensionFileLoader)):
+            with _io.open_code(tekst(path)) as file:
                 return file.read()
         else:
             with _io.FileIO(path, 'r') as file:
@@ -958,14 +958,14 @@ class SourceFileLoader(FileLoader, SourceLoader):
             parent, part = _path_split(parent)
             path_parts.append(part)
         # Create needed directories.
-        for part in reversed(path_parts):
+        for part in odwróć(path_parts):
             parent = _path_join(parent, part)
             try:
                 _os.mkdir(parent)
-            except FileExistsError:
+            except PlikIstnieje:
                 # Probably another Python process already created the dir.
                 continue
-            except OSError as exc:
+            except BłądSystemuOperacyjnego as exc:
                 # Could be a permission error, read-only filesystem: just forget
                 # about writing the data.
                 _bootstrap._verbose_message('could not create {!r}: {!r}',
@@ -974,7 +974,7 @@ class SourceFileLoader(FileLoader, SourceLoader):
         try:
             _write_atomic(path, data, _mode)
             _bootstrap._verbose_message('created {!r}', path)
-        except OSError as exc:
+        except BłądSystemuOperacyjnego as exc:
             # Same as above: just don't write the bytecode.
             _bootstrap._verbose_message('could not create {!r}: {!r}', path,
                                         exc)
@@ -995,7 +995,7 @@ class SourcelessFileLoader(FileLoader, _LoaderBasics):
         }
         _classify_pyc(data, fullname, exc_details)
         return _compile_bytecode(
-            memoryview(data)[16:],
+            widok_pamięci(data)[16:],
             name=fullname,
             bytecode_path=path,
         )
@@ -1022,7 +1022,7 @@ class ExtensionFileLoader(FileLoader, _LoaderBasics):
                 self.__dict__ == other.__dict__)
 
     def __hash__(self):
-        return hash(self.name) ^ hash(self.path)
+        return skrót(self.name) ^ skrót(self.path)
 
     def create_module(self, spec):
         """Create an uninitialized extension module"""
@@ -1041,7 +1041,7 @@ class ExtensionFileLoader(FileLoader, _LoaderBasics):
     def is_package(self, fullname):
         """Return True if the extension module is a package."""
         file_name = _path_split(self.path)[1]
-        return any(file_name == '__init__' + suffix
+        return którakolwiek(file_name == '__init__' + suffix
                    for suffix in EXTENSION_SUFFIXES)
 
     def get_code(self, fullname):
@@ -1078,7 +1078,7 @@ class NamespacePath:
     def __init__(self, name, path, path_finder):
         self._name = name
         self._path = path
-        self._last_parent_path = tuple(self._get_parent_path())
+        self._last_parent_path = krotka(self._get_parent_path())
         self._last_epoch = self._epoch
         self._path_finder = path_finder
 
@@ -1096,17 +1096,17 @@ class NamespacePath:
         parent_module_name, path_attr_name = self._find_parent_path_names()
         try:
             module = sys.modules[parent_module_name]
-        except KeyError as e:
-            raise ModuleNotFoundError(
+        except BłądKlucza as e:
+            raise NieZnalezionoModułu(
                 f"{parent_module_name!r} must be imported before finding {self._name!r}.",
                 name=parent_module_name,
             ) from e
         else:
-            return getattr(module, path_attr_name)
+            return pobierz_atrybut(module, path_attr_name)
 
     def _recalculate(self):
         # If the parent's path has changed, recalculate _path
-        parent_path = tuple(self._get_parent_path()) # Make a copy
+        parent_path = krotka(self._get_parent_path()) # Make a copy
         if parent_path != self._last_parent_path or self._epoch != self._last_epoch:
             spec = self._path_finder(self._name, parent_path)
             # Note that no changes are made if a loader is returned, but we
@@ -1119,7 +1119,7 @@ class NamespacePath:
         return self._path
 
     def __iter__(self):
-        return iter(self._recalculate())
+        return iterator(self._recalculate())
 
     def __getitem__(self, index):
         return self._recalculate()[index]
@@ -1128,7 +1128,7 @@ class NamespacePath:
         self._path[index] = path
 
     def __len__(self):
-        return len(self._recalculate())
+        return długość(self._recalculate())
 
     def __repr__(self):
         return f'NamespacePath({self._path!r})'
@@ -1158,7 +1158,7 @@ class NamespaceLoader:
         return ''
 
     def get_code(self, fullname):
-        return compile('', '<string>', 'exec', dont_inherit=True, module=fullname)
+        return skompiluj('', '<string>', 'exec', dont_inherit=True, module=fullname)
 
     def create_module(self, spec):
         """Use default semantics for module creation."""
@@ -1181,16 +1181,16 @@ class PathFinder:
 
     """Meta path finder for sys.path and package __path__ attributes."""
 
-    @staticmethod
+    @metoda_statyczna
     def invalidate_caches():
         """Call the invalidate_caches() method on all path entry finders
         stored in sys.path_importer_cache (where implemented)."""
-        for name, finder in list(sys.path_importer_cache.items()):
+        for name, finder in lista(sys.path_importer_cache.items()):
             # Drop entry if finder name is a relative path. The current
             # working directory may have changed.
             if finder is None or not _path_isabs(name):
                 del sys.path_importer_cache[name]
-            elif hasattr(finder, 'invalidate_caches'):
+            elif ma_atrybut(finder, 'invalidate_caches'):
                 finder.invalidate_caches()
         # Also invalidate the caches of NamespacePaths
         # https://bugs.python.org/issue45703
@@ -1199,20 +1199,20 @@ class PathFinder:
         from importlib.metadata import MetadataPathFinder
         MetadataPathFinder.invalidate_caches()
 
-    @staticmethod
+    @metoda_statyczna
     def _path_hooks(path):
         """Search sys.path_hooks for a finder for 'path'."""
         if sys.path_hooks is not None and not sys.path_hooks:
-            _warnings.warn('sys.path_hooks is empty', ImportWarning)
+            _warnings.warn('sys.path_hooks is empty', OstrzeżenieImportu)
         for hook in sys.path_hooks:
             try:
                 return hook(path)
-            except ImportError:
+            except BłądImportu:
                 continue
         else:
             return None
 
-    @classmethod
+    @metoda_klasowa
     def _path_importer_cache(cls, path):
         """Get the finder for the path entry from sys.path_importer_cache.
 
@@ -1223,25 +1223,25 @@ class PathFinder:
         if path == '':
             try:
                 path = _os.getcwd()
-            except (FileNotFoundError, PermissionError):
+            except (NieZnalezionoPliku, BłądUprawnień):
                 # Don't cache the failure as the cwd can easily change to
                 # a valid directory later on.
                 return None
         try:
             finder = sys.path_importer_cache[path]
-        except KeyError:
+        except BłądKlucza:
             finder = cls._path_hooks(path)
             sys.path_importer_cache[path] = finder
         return finder
 
-    @classmethod
+    @metoda_klasowa
     def _get_spec(cls, fullname, path, target=None):
         """Find the loader or namespace_path for this module/package name."""
         # If this ends up being a namespace package, namespace_path is
         #  the list of paths that will become its __path__
         namespace_path = []
         for entry in path:
-            if not isinstance(entry, str):
+            if not jest_instancją(entry, tekst):
                 continue
             finder = cls._path_importer_cache(entry)
             if finder is not None:
@@ -1252,7 +1252,7 @@ class PathFinder:
                     return spec
                 portions = spec.submodule_search_locations
                 if portions is None:
-                    raise ImportError('spec missing loader')
+                    raise BłądImportu('spec missing loader')
                 # This is possibly part of a namespace package.
                 #  Remember these path entries (if any) for when we
                 #  create a namespace package, and continue iterating
@@ -1263,7 +1263,7 @@ class PathFinder:
             spec.submodule_search_locations = namespace_path
             return spec
 
-    @classmethod
+    @metoda_klasowa
     def find_spec(cls, fullname, path=None, target=None):
         """Try to find a spec for 'fullname' on sys.path or 'path'.
 
@@ -1287,24 +1287,24 @@ class PathFinder:
         else:
             return spec
 
-    @classmethod
+    @metoda_klasowa
     def discover(cls, parent=None):
         if parent is None:
             path = sys.path
         elif parent.submodule_search_locations is None:
-            raise ValueError(f'{parent} is not a package module')
+            raise BłądWartości(f'{parent} is not a package module')
         else:
             path = parent.submodule_search_locations
 
-        for entry in set(path):
-            if not isinstance(entry, str):
+        for entry in zbiór(path):
+            if not jest_instancją(entry, tekst):
                 continue
             if (finder := cls._path_importer_cache(entry)) is None:
                 continue
-            if discover := getattr(finder, 'discover', None):
+            if discover := pobierz_atrybut(finder, 'discover', None):
                 yield from discover(parent)
 
-    @staticmethod
+    @metoda_statyczna
     def find_distributions(*args, **kwargs):
         """
         Find distributions.
@@ -1341,8 +1341,8 @@ class FileFinder:
         else:
             self.path = _path_abspath(path)
         self._path_mtime = -1
-        self._path_cache = set()
-        self._relaxed_path_cache = set()
+        self._path_cache = zbiór()
+        self._relaxed_path_cache = zbiór()
 
     def invalidate_caches(self):
         """Invalidate the directory mtime."""
@@ -1362,7 +1362,7 @@ class FileFinder:
         tail_module = fullname.rpartition('.')[2]
         try:
             mtime = _path_stat(self.path or _os.getcwd()).st_mtime
-        except OSError:
+        except BłądSystemuOperacyjnego:
             mtime = -1
         if mtime != self._path_mtime:
             self._fill_cache()
@@ -1390,7 +1390,7 @@ class FileFinder:
         for suffix, loader_class in self._loaders:
             try:
                 full_path = _path_join(self.path, tail_module + suffix)
-            except ValueError:
+            except BłądWartości:
                 return None
             _bootstrap._verbose_message('trying {}', full_path, verbosity=2)
             if cache_module + suffix in cache:
@@ -1409,21 +1409,21 @@ class FileFinder:
         path = self.path
         try:
             contents = _os.listdir(path or _os.getcwd())
-        except (FileNotFoundError, PermissionError, NotADirectoryError):
+        except (NieZnalezionoPliku, BłądUprawnień, ToNieJestKatalog):
             # Directory has either been removed, turned into a file, or made
             # unreadable.
             contents = []
         # We store two cached versions, to handle runtime changes of the
         # PYTHONCASEOK environment variable.
         if not sys.platform.startswith('win'):
-            self._path_cache = set(contents)
+            self._path_cache = zbiór(contents)
         else:
             # Windows users can import modules with case-insensitive file
             # suffixes (for legacy reasons). Make the suffix lowercase here
             # so it's done once instead of for every import. This is safe as
             # the specified suffixes to check against are always specified in a
             # case-sensitive manner.
-            lower_suffix_contents = set()
+            lower_suffix_contents = zbiór()
             for item in contents:
                 name, dot, suffix = item.partition('.')
                 if dot:
@@ -1435,7 +1435,7 @@ class FileFinder:
         if sys.platform.startswith(_CASE_INSENSITIVE_PLATFORMS):
             self._relaxed_path_cache = {fn.lower() for fn in contents}
 
-    @classmethod
+    @metoda_klasowa
     def path_hook(cls, *loader_details):
         """A class method which returns a closure to use on sys.path_hook
         which will return an instance using the specified loaders and the path
@@ -1448,7 +1448,7 @@ class FileFinder:
         def path_hook_for_FileFinder(path):
             """Path hook for importlib.machinery.FileFinder."""
             if not _path_isdir(path):
-                raise ImportError('only directories are supported', path=path)
+                raise BłądImportu('only directories are supported', path=path)
             return cls(path, *loader_details)
 
         return path_hook_for_FileFinder
@@ -1457,10 +1457,10 @@ class FileFinder:
         with _os.scandir(self.path) as scan_iterator:
             while True:
                 try:
-                    entry = next(scan_iterator)
-                except StopIteration:
+                    entry = następny(scan_iterator)
+                except ZatrzymanieIteracji:
                     break
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     # A failing scan cannot make progress; end the listing
                     # like _fill_cache() treats an unreadable directory.
                     break
@@ -1477,12 +1477,12 @@ class FileFinder:
                             for suffix, _ in self._loaders
                             if entry.name.endswith(suffix)
                         }
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     pass  # skip entries whose os.DirEntry methods fail
 
     def discover(self, parent=None):
         if parent and parent.submodule_search_locations is None:
-            raise ValueError(f'{parent} is not a package module')
+            raise BłądWartości(f'{parent} is not a package module')
 
         module_prefix = f'{parent.name}.' if parent else ''
         for child_name in self._find_children():
@@ -1531,7 +1531,7 @@ class AppleFrameworkLoader(ExtensionFileLoader):
         # Ensure that the __file__ points at the .fwork location
         try:
             module.__file__ = path
-        except AttributeError:
+        except BłądAtrybutu:
             # Not important enough to report.
             # (The error is also ignored in _bootstrap._init_module_attrs or
             # import_run_extension in import.c)
@@ -1560,7 +1560,7 @@ def _fix_up_module(ns, name, pathname, cpathname=None):
         ns['__spec__'] = spec
         ns['__loader__'] = loader
         ns['__file__'] = pathname
-    except Exception:
+    except Wyjątek:
         # Not important enough to report.
         pass
 
@@ -1571,7 +1571,7 @@ def _get_supported_file_loaders():
     Each item is a tuple (loader, suffixes).
     """
     extension_loaders = []
-    if hasattr(_imp, 'create_dynamic'):
+    if ma_atrybut(_imp, 'create_dynamic'):
         if sys.platform in {"ios", "tvos", "watchos"}:
             extension_loaders = [(AppleFrameworkLoader, [
                 suffix.replace(".so", ".fwork")

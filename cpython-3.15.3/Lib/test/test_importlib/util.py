@@ -78,7 +78,7 @@ def specialize_class(cls, kind, base=None, **kwargs):
     # That would clean up the test modules a bit more.
     if base is None:
         base = unittest.TestCase
-    elif not isinstance(base, type):
+    elif not jest_instancją(base, rodzaj):
         base = base[kind]
     name = '{}_{}'.format(kind, cls.__name__)
     bases = (cls, base)
@@ -88,7 +88,7 @@ def specialize_class(cls, kind, base=None, **kwargs):
     specialized._KIND = kind
     for attr, values in kwargs.items():
         value = values[kind]
-        setattr(specialized, attr, value)
+        ustaw_atrybut(specialized, attr, value)
     return specialized
 
 
@@ -113,8 +113,8 @@ if sys.platform not in ('win32', 'cygwin'):
         CASE_INSENSITIVE_FS = False
 
 source_importlib = import_importlib('importlib')['Source']
-__import__ = {'Frozen': staticmethod(builtins.__import__),
-              'Source': staticmethod(source_importlib.__import__)}
+__import__ = {'Frozen': metoda_statyczna(builtins.__import__),
+              'Source': metoda_statyczna(source_importlib.__import__)}
 
 
 def case_insensitive_tests(test):
@@ -126,7 +126,7 @@ def case_insensitive_tests(test):
 
 def submodule(parent, name, pkg_dir, content=''):
     path = os.path.join(pkg_dir, name + '.py')
-    with open(path, 'w', encoding='utf-8') as subfile:
+    with otwórz(path, 'w', encoding='utf-8') as subfile:
         subfile.write(content)
     return '{}.{}'.format(parent, name), path
 
@@ -136,7 +136,7 @@ def get_code_from_pyc(pyc_path):
 
     No header validation is performed.
     """
-    with open(pyc_path, 'rb') as pyc_f:
+    with otwórz(pyc_path, 'rb') as pyc_f:
         pyc_f.seek(16)
         return marshal.load(pyc_f)
 
@@ -151,10 +151,10 @@ def uncache(*names):
     """
     for name in names:
         if name in ('sys', 'marshal'):
-            raise ValueError("cannot uncache {}".format(name))
+            raise BłądWartości("cannot uncache {}".format(name))
         try:
             del sys.modules[name]
-        except KeyError:
+        except BłądKlucza:
             pass
     try:
         yield
@@ -162,7 +162,7 @@ def uncache(*names):
         for name in names:
             try:
                 del sys.modules[name]
-            except KeyError:
+            except BłądKlucza:
                 pass
 
 
@@ -185,7 +185,7 @@ def temp_module(name, content='', *, pkg=False):
                         content = ''
                 if content is not None:
                     # not a namespace package
-                    with open(modpath, 'w', encoding='utf-8') as modfile:
+                    with otwórz(modpath, 'w', encoding='utf-8') as modfile:
                         modfile.write(content)
                 yield location
 
@@ -205,19 +205,19 @@ def import_state(**kwargs):
         for attr, default in (('meta_path', []), ('path', []),
                               ('path_hooks', []),
                               ('path_importer_cache', {})):
-            originals[attr] = getattr(sys, attr)
+            originals[attr] = pobierz_atrybut(sys, attr)
             if attr in kwargs:
                 new_value = kwargs[attr]
                 del kwargs[attr]
             else:
                 new_value = default
-            setattr(sys, attr, new_value)
-        if len(kwargs):
-            raise ValueError('unrecognized arguments: {}'.format(kwargs))
+            ustaw_atrybut(sys, attr, new_value)
+        if długość(kwargs):
+            raise BłądWartości('unrecognized arguments: {}'.format(kwargs))
         yield
     finally:
         for attr, value in originals.items():
-            setattr(sys, attr, value)
+            ustaw_atrybut(sys, attr, value)
 
 
 class _ImporterMock:
@@ -231,7 +231,7 @@ class _ImporterMock:
             if not name.endswith('.__init__'):
                 import_name = name
             else:
-                import_name = name[:-len('.__init__')]
+                import_name = name[:-długość('.__init__')]
             if '.' not in name:
                 package = None
             elif import_name == name:
@@ -268,22 +268,22 @@ class mock_spec(_ImporterMock):
     def find_spec(self, fullname, path=None, parent=None):
         try:
             module = self.modules[fullname]
-        except KeyError:
+        except BłądKlucza:
             return None
         spec = util.spec_from_file_location(
                 fullname, module.__file__, loader=self,
-                submodule_search_locations=getattr(module, '__path__', None))
+                submodule_search_locations=pobierz_atrybut(module, '__path__', None))
         return spec
 
     def create_module(self, spec):
         if spec.name not in self.modules:
-            raise ImportError
+            raise BłądImportu
         return self.modules[spec.name]
 
     def exec_module(self, module):
         try:
             self.module_code[module.__spec__.name]()
-        except KeyError:
+        except BłądKlucza:
             pass
 
 
@@ -314,7 +314,7 @@ def ensure_bytecode_path(bytecode_path):
     """
     try:
         os.mkdir(os.path.dirname(bytecode_path))
-    except OSError as error:
+    except BłądSystemuOperacyjnego as error:
         if error.errno != errno.EEXIST:
             raise
 
@@ -354,12 +354,12 @@ def create_modules(*names):
     try:
         temp_dir = tempfile.mkdtemp()
         mapping['.root'] = temp_dir
-        import_names = set()
+        import_names = zbiór()
         for name in names:
             if not name.endswith('__init__'):
                 import_name = name
             else:
-                import_name = name[:-len('.__init__')]
+                import_name = name[:-długość('.__init__')]
             import_names.add(import_name)
             if import_name in sys.modules:
                 del sys.modules[import_name]
@@ -371,7 +371,7 @@ def create_modules(*names):
                     os.mkdir(file_path)
                     created_paths.append(file_path)
             file_path = os.path.join(file_path, name_parts[-1] + '.py')
-            with open(file_path, 'w', encoding='utf-8') as file:
+            with otwórz(file_path, 'w', encoding='utf-8') as file:
                 file.write(source.format(name))
             created_paths.append(file_path)
             mapping[name] = file_path
@@ -392,7 +392,7 @@ def mock_path_hook(*entries, importer):
     """A mock sys.path_hooks entry."""
     def hook(entry):
         if entry not in entries:
-            raise ImportError
+            raise BłądImportu
         return importer
     return hook
 
@@ -401,6 +401,6 @@ class CASEOKTestBase:
 
     def caseok_env_changed(self, *, should_exist):
         possibilities = b'PYTHONCASEOK', 'PYTHONCASEOK'
-        if any(x in self.importlib._bootstrap_external._os.environ
+        if którakolwiek(x in self.importlib._bootstrap_external._os.environ
                     for x in possibilities) != should_exist:
             self.skipTest('os.environ changes not reflected in _os.environ')

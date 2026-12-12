@@ -207,7 +207,7 @@ class HelpsourcePathokTest(unittest.TestCase):
             self.path_error['text'] = message
 
     orig_platform = query.platform  # Set in test_path_ok_file.
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         query.platform = cls.orig_platform
 
@@ -326,7 +326,7 @@ class CustomRunEntryokTest(unittest.TestCase):
 
 class QueryGuiTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = root = Tk()
@@ -334,7 +334,7 @@ class QueryGuiTest(unittest.TestCase):
         cls.dialog = query.Query(root, 'TEST', 'test', _utest=True)
         cls.dialog.destroy = mock.Mock()
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.dialog.destroy
         del cls.dialog
@@ -369,7 +369,7 @@ class QueryGuiTest(unittest.TestCase):
 
 class SectionnameGuiTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
 
@@ -387,7 +387,7 @@ class SectionnameGuiTest(unittest.TestCase):
 
 class ModulenameGuiTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
 
@@ -404,7 +404,7 @@ class ModulenameGuiTest(unittest.TestCase):
 
 class GotoGuiTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
 
@@ -420,7 +420,7 @@ class GotoGuiTest(unittest.TestCase):
 
 class HelpsourceGuiTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
 
@@ -440,7 +440,7 @@ class HelpsourceGuiTest(unittest.TestCase):
 
 class CustomRunGuiTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
 

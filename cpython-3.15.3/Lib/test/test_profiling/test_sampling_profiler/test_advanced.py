@@ -13,7 +13,7 @@ try:
     import profiling.sampling.sample
     from profiling.sampling.pstats_collector import PstatsCollector
     from profiling.sampling.stack_collector import CollapsedStackCollector
-except ImportError:
+except BłądImportu:
     raise unittest.SkipTest(
         "Test only runs when _remote_debugging is available"
     )
@@ -33,7 +33,7 @@ from .helpers import close_and_unlink, test_subprocess
 class TestGCFrameTracking(unittest.TestCase):
     """Tests for GC frame tracking in the sampling profiler."""
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         """Create a static test script with GC frames and CPU-intensive work."""
         cls.gc_test_script = '''
@@ -113,7 +113,7 @@ while True:
 class TestNativeFrameTracking(unittest.TestCase):
     """Tests for native frame tracking in the sampling profiler."""
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         """Create a static test script with native frames and CPU-intensive work."""
         cls.native_test_script = """
@@ -154,19 +154,19 @@ while True:
             self.assertGreater(os.path.getsize(collapsed_file.name), 0)
 
             # Check file format
-            with open(collapsed_file.name, "r") as f:
+            with otwórz(collapsed_file.name, "r") as f:
                 content = f.read()
 
         lines = content.strip().split("\n")
-        self.assertGreater(len(lines), 0)
+        self.assertGreater(długość(lines), 0)
 
         stacks = [line.rsplit(" ", 1)[0] for line in lines]
 
         # Most samples should have native code in the middle of the stack:
-        self.assertTrue(any(";<native>;" in stack for stack in stacks))
+        self.assertTrue(którakolwiek(";<native>;" in stack for stack in stacks))
 
         # No samples should have native code at the top of the stack:
-        self.assertFalse(any(stack.endswith(";<native>") for stack in stacks))
+        self.assertFalse(którakolwiek(stack.endswith(";<native>") for stack in stacks))
 
     def test_native_frames_disabled(self):
         """Test that native frames do not appear when native tracking is disabled."""

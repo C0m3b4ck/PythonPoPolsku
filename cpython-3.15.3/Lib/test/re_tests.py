@@ -4,7 +4,7 @@
 # Re test suite and benchmark suite v1.5
 
 # The 3 possible outcomes for each pattern
-[SUCCEED, FAIL, SYNTAX_ERROR] = range(3)
+[SUCCEED, FAIL, SYNTAX_ERROR] = zakres(3)
 
 # Benchmark suite (needs expansion)
 #
@@ -72,7 +72,7 @@ tests = [
     # Test octal escapes
     ('\\1', 'a', SYNTAX_ERROR),    # Backreference
     ('[\\1]', '\1', SUCCEED, 'found', '\1'),  # Character
-    ('\\09', chr(0) + '9', SUCCEED, 'found', chr(0) + '9'),
+    ('\\09', znak(0) + '9', SUCCEED, 'found', znak(0) + '9'),
     ('\\141', 'a', SUCCEED, 'found', 'a'),
     ('(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)(l)\\119', 'abcdefghijklk9', SUCCEED, 'found+"-"+g11', 'abcdefghijklk9-k'),
 
@@ -89,9 +89,9 @@ tests = [
     (r'\u', '', SYNTAX_ERROR),    # A Perl escape
     # (r'\c\e\g\h\i\j\k\m\o\p\q\y\z', 'ceghijkmopqyz', SUCCEED, 'found', 'ceghijkmopqyz'),
     # new \x semantics
-    (r'\x00ffffffffffffff', '\377', FAIL, 'found', chr(255)),
-    (r'\x00f', '\017', FAIL, 'found', chr(15)),
-    (r'\x00fe', '\376', FAIL, 'found', chr(254)),
+    (r'\x00ffffffffffffff', '\377', FAIL, 'found', znak(255)),
+    (r'\x00f', '\017', FAIL, 'found', znak(15)),
+    (r'\x00fe', '\376', FAIL, 'found', znak(254)),
     # (r'\x00ffffffffffffff', '\377', SUCCEED, 'found', chr(255)),
     # (r'\x00f', '\017', SUCCEED, 'found', chr(15)),
     # (r'\x00fe', '\376', SUCCEED, 'found', chr(254)),
@@ -497,13 +497,13 @@ xyzabc
     (r'([\s]*)([\S]*)([\s]*)', ' testing!1972', SUCCEED, 'g3+g2+g1', 'testing!1972 '),
     (r'(\s*)(\S*)(\s*)', ' testing!1972', SUCCEED, 'g3+g2+g1', 'testing!1972 '),
 
-    (r'\xff', '\377', SUCCEED, 'found', chr(255)),
+    (r'\xff', '\377', SUCCEED, 'found', znak(255)),
     # new \x semantics
     (r'\x00ff', '\377', FAIL),
     # (r'\x00ff', '\377', SUCCEED, 'found', chr(255)),
     (r'\t\n\v\r\f\a', '\t\n\v\r\f\a', SUCCEED, 'found', '\t\n\v\r\f\a'),
     ('\t\n\v\r\f\a', '\t\n\v\r\f\a', SUCCEED, 'found', '\t\n\v\r\f\a'),
-    (r'\t\n\v\r\f\a', '\t\n\v\r\f\a', SUCCEED, 'found', chr(9)+chr(10)+chr(11)+chr(13)+chr(12)+chr(7)),
+    (r'\t\n\v\r\f\a', '\t\n\v\r\f\a', SUCCEED, 'found', znak(9)+znak(10)+znak(11)+znak(13)+znak(12)+znak(7)),
     (r'[\t][\n][\v][\r][\f][\b]', '\t\n\v\r\f\b', SUCCEED, 'found', '\t\n\v\r\f\b'),
 
     #

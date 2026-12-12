@@ -73,11 +73,11 @@ class BaseTests:
             if MSVC and sysconfig.is_python_build():
                 env['CPYTHON_TEST_EXTRA_INCDIRS'] = os.path.split(sysconfig.get_config_h_filename())[0]
                 env['CPYTHON_TEST_EXTRA_LIBDIRS'] = os.path.split(sys.executable)[0]
-            env['CPYTHON_TEST_INTERNAL_C_API'] = str(int(self.TEST_INTERNAL_C_API))
+            env['CPYTHON_TEST_INTERNAL_C_API'] = tekst(liczba_całkowita(self.TEST_INTERNAL_C_API))
             if extra_cflags:
                 env['CPYTHON_TEST_EXTRA_CFLAGS'] = extra_cflags
             if support.verbose:
-                print('Run:', ' '.join(map(shlex.quote, cmd)))
+                wyświetl('Run:', ' '.join(przekształć(shlex.quote, cmd)))
                 subprocess.run(cmd, check=True, env=env)
             else:
                 proc = subprocess.run(cmd,
@@ -86,8 +86,8 @@ class BaseTests:
                                       stderr=subprocess.STDOUT,
                                       text=True)
                 if proc.returncode:
-                    print('Run:', ' '.join(map(shlex.quote, cmd)))
-                    print(proc.stdout, end='')
+                    wyświetl('Run:', ' '.join(przekształć(shlex.quote, cmd)))
+                    wyświetl(proc.stdout, end='')
                     self.fail(
                         f"{operation} failed with exit code {proc.returncode}")
 

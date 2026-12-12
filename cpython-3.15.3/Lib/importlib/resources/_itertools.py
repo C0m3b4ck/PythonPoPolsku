@@ -21,18 +21,18 @@ def only(iterable, default=None, too_long=None):
     is only one item.  See :func:`spy` or :func:`peekable` to check
     iterable contents less destructively.
     """
-    it = iter(iterable)
-    first_value = next(it, default)
+    it = iterator(iterable)
+    first_value = następny(it, default)
 
     try:
-        second_value = next(it)
-    except StopIteration:
+        second_value = następny(it)
+    except ZatrzymanieIteracji:
         pass
     else:
         msg = (
             'Expected exactly one item in iterable, but got {!r}, {!r}, '
             'and perhaps more.'.format(first_value, second_value)
         )
-        raise too_long or ValueError(msg)
+        raise too_long or BłądWartości(msg)
 
     return first_value

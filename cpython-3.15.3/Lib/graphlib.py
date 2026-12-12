@@ -23,7 +23,7 @@ class _NodeInfo:
         self.successors = []
 
 
-class CycleError(ValueError):
+class CycleError(BłądWartości):
     """Subclass of ValueError raised by TopologicalSorter.prepare if cycles
     exist in the working graph.
 
@@ -72,11 +72,11 @@ class TopologicalSorter:
         Raises ValueError if called after "prepare".
         """
         if self._ready_nodes is not None:
-            raise ValueError("Nodes cannot be added after a call to prepare()")
+            raise BłądWartości("Nodes cannot be added after a call to prepare()")
 
         # Create the node -> predecessor edges
         nodeinfo = self._get_nodeinfo(node)
-        nodeinfo.npredecessors += len(predecessors)
+        nodeinfo.npredecessors += długość(predecessors)
 
         # Create the predecessor -> node edges
         for pred in predecessors:
@@ -95,7 +95,7 @@ class TopologicalSorter:
 
         """
         if self._npassedout > 0:
-            raise ValueError("cannot prepare() after starting sort")
+            raise BłądWartości("cannot prepare() after starting sort")
 
         if self._ready_nodes is None:
             self._ready_nodes = [
@@ -120,10 +120,10 @@ class TopologicalSorter:
         Raises ValueError if called without calling "prepare" previously.
         """
         if self._ready_nodes is None:
-            raise ValueError("prepare() must be called first")
+            raise BłądWartości("prepare() must be called first")
 
         # Get the nodes that are ready and mark them
-        result = tuple(self._ready_nodes)
+        result = krotka(self._ready_nodes)
         n2i = self._node2info
         for node in result:
             n2i[node].npredecessors = _NODE_OUT
@@ -131,7 +131,7 @@ class TopologicalSorter:
         # Clean the list of nodes that are ready and update
         # the counter of nodes that we have returned.
         self._ready_nodes.clear()
-        self._npassedout += len(result)
+        self._npassedout += długość(result)
 
         return result
 
@@ -146,8 +146,8 @@ class TopologicalSorter:
         Raises ValueError if called without calling "prepare" previously.
         """
         if self._ready_nodes is None:
-            raise ValueError("prepare() must be called first")
-        return self._nfinished < self._npassedout or bool(self._ready_nodes)
+            raise BłądWartości("prepare() must be called first")
+        return self._nfinished < self._npassedout or logiczna(self._ready_nodes)
 
     def __bool__(self):
         return self.is_active()
@@ -165,7 +165,7 @@ class TopologicalSorter:
         """
 
         if self._ready_nodes is None:
-            raise ValueError("prepare() must be called first")
+            raise BłądWartości("prepare() must be called first")
 
         n2i = self._node2info
 
@@ -173,17 +173,17 @@ class TopologicalSorter:
 
             # Check if we know about this node (it was added previously using add()
             if (nodeinfo := n2i.get(node)) is None:
-                raise ValueError(f"node {node!r} was not added using add()")
+                raise BłądWartości(f"node {node!r} was not added using add()")
 
             # If the node has not being returned (marked as ready) previously, inform the user.
             stat = nodeinfo.npredecessors
             if stat != _NODE_OUT:
                 if stat >= 0:
-                    raise ValueError(
+                    raise BłądWartości(
                         f"node {node!r} was not passed out (still not ready)"
                     )
                 elif stat == _NODE_DONE:
-                    raise ValueError(f"node {node!r} was already marked done")
+                    raise BłądWartości(f"node {node!r} was already marked done")
                 else:
                     assert False, f"node {node!r}: unknown status {stat}"
 
@@ -204,7 +204,7 @@ class TopologicalSorter:
         n2i = self._node2info
         stack = []
         itstack = []
-        seen = set()
+        seen = zbiór()
         node2stacki = {}
 
         for node in n2i:
@@ -218,8 +218,8 @@ class TopologicalSorter:
                     # else go on to get next successor
                 else:
                     seen.add(node)
-                    itstack.append(iter(n2i[node].successors).__next__)
-                    node2stacki[node] = len(stack)
+                    itstack.append(iterator(n2i[node].successors).__next__)
+                    node2stacki[node] = długość(stack)
                     stack.append(node)
 
                 # Backtrack to the topmost stack entry with
@@ -228,7 +228,7 @@ class TopologicalSorter:
                     try:
                         node = itstack[-1]()
                         break # resume at top of "while True:"
-                    except StopIteration:
+                    except ZatrzymanieIteracji:
                         # no more successors; pop the stack
                         # and continue looking up
                         del node2stacki[stack.pop()]
@@ -254,7 +254,7 @@ class TopologicalSorter:
             yield from node_group
             self.done(*node_group)
 
-    __class_getitem__ = classmethod(GenericAlias)
+    __class_getitem__ = metoda_klasowa(GenericAlias)
 
 
 # On Finding Cycles

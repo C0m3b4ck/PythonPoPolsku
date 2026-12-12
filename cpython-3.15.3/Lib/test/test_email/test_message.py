@@ -7,7 +7,7 @@ from test.test_email import TestEmailBase, parameterize
 
 # Helper.
 def first(iterable):
-    return next(filter(lambda x: x is not None, iterable), None)
+    return następny(filtruj(lambda x: x is not None, iterable), None)
 
 
 class Test(TestEmailBase):
@@ -17,7 +17,7 @@ class Test(TestEmailBase):
     def test_error_on_setitem_if_max_count_exceeded(self):
         m = self._str_msg("")
         m['To'] = 'abc@xyz'
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             m['To'] = 'xyz@abc'
 
     def test_rfc2043_auto_decoded_and_emailmessage_used(self):
@@ -450,7 +450,7 @@ class TestEmailMessageBase:
 
     def message_as_get_body(self, body_parts, attachments, parts, msg):
         m = self._str_msg(msg)
-        allparts = list(m.walk())
+        allparts = lista(m.walk())
         expected = [None if n is None else allparts[n] for n in body_parts]
         related = 0; html = 1; plain = 2
         self.assertEqual(m.get_body(), first(expected))
@@ -482,18 +482,18 @@ class TestEmailMessageBase:
 
     def message_as_iter_attachment(self, body_parts, attachments, parts, msg):
         m = self._str_msg(msg)
-        allparts = list(m.walk())
+        allparts = lista(m.walk())
         attachments = [allparts[n] for n in attachments]
-        self.assertEqual(list(m.iter_attachments()), attachments)
+        self.assertEqual(lista(m.iter_attachments()), attachments)
 
     def message_as_iter_parts(self, body_parts, attachments, parts, msg):
         def _is_multipart_msg(msg):
             return 'Content-Type: multipart' in msg
 
         m = self._str_msg(msg)
-        allparts = list(m.walk())
+        allparts = lista(m.walk())
         parts = [allparts[n] for n in parts]
-        iter_parts = list(m.iter_parts()) if _is_multipart_msg(msg) else []
+        iter_parts = lista(m.iter_parts()) if _is_multipart_msg(msg) else []
         self.assertEqual(iter_parts, parts)
 
     class _TestContentManager:
@@ -511,7 +511,7 @@ class TestEmailMessageBase:
         msg, args, kw = m.get_content('foo', content_manager=cm, bar=1, k=2)
         self.assertEqual(msg, m)
         self.assertEqual(args, ('foo',))
-        self.assertEqual(kw, dict(bar=1, k=2))
+        self.assertEqual(kw, słownik(bar=1, k=2))
 
     def test_get_content_default_cm_comes_from_policy(self):
         p = policy.default.clone(content_manager=self._TestContentManager())
@@ -520,7 +520,7 @@ class TestEmailMessageBase:
         msg, args, kw = m.get_content('foo', bar=1, k=2)
         self.assertEqual(msg, m)
         self.assertEqual(args, ('foo',))
-        self.assertEqual(kw, dict(bar=1, k=2))
+        self.assertEqual(kw, słownik(bar=1, k=2))
 
     def test_set_content_with_cm(self):
         m = self._str_msg('')
@@ -532,7 +532,7 @@ class TestEmailMessageBase:
         m.set_content('foo', content_manager=cm, bar=1, k=2)
         self.assertEqual(cm.msg, m)
         self.assertEqual(cm.args, ('foo',))
-        self.assertEqual(cm.kw, dict(bar=1, k=2))
+        self.assertEqual(cm.kw, słownik(bar=1, k=2))
 
     def test_set_content_default_cm_comes_from_policy(self):
         cm = self._TestContentManager()
@@ -545,7 +545,7 @@ class TestEmailMessageBase:
         m.set_content('foo', bar=1, k=2)
         self.assertEqual(cm.msg, m)
         self.assertEqual(cm.args, ('foo',))
-        self.assertEqual(cm.kw, dict(bar=1, k=2))
+        self.assertEqual(cm.kw, słownik(bar=1, k=2))
 
     # outcome is whether xxx_method should raise ValueError error when called
     # on multipart/subtype.  Blank outcome means it depends on xxx (add
@@ -598,9 +598,9 @@ class TestEmailMessageBase:
         return m, msg_headers, payload
 
     def _check_disallowed_subtype_raises(self, m, method_name, subtype, method):
-        with self.assertRaises(ValueError) as ar:
-            getattr(m, method)()
-        exc_text = str(ar.exception)
+        with self.assertRaises(BłądWartości) as ar:
+            pobierz_atrybut(m, method)()
+        exc_text = tekst(ar.exception)
         self.assertIn(subtype, exc_text)
         self.assertIn(method_name, exc_text)
 
@@ -610,14 +610,14 @@ class TestEmailMessageBase:
             if not name.lower().startswith('content-'):
                 self.assertEqual(m[name], value)
                 count += 1
-        self.assertEqual(len(m), count+1) # +1 for new Content-Type
-        part = next(m.iter_parts())
+        self.assertEqual(długość(m), count+1) # +1 for new Content-Type
+        part = następny(m.iter_parts())
         count = 0
         for name, value in msg_headers:
             if name.lower().startswith('content-'):
                 self.assertEqual(part[name], value)
                 count += 1
-        self.assertEqual(len(part), count)
+        self.assertEqual(długość(part), count)
         self.assertEqual(part.get_payload(), payload)
 
     def subtype_as_make(self, method, subtype, outcome):
@@ -626,16 +626,16 @@ class TestEmailMessageBase:
         if outcome in ('', 'raises'):
             self._check_disallowed_subtype_raises(m, method, subtype, make_method)
             return
-        getattr(m, make_method)()
+        pobierz_atrybut(m, make_method)()
         self.assertEqual(m.get_content_maintype(), 'multipart')
         self.assertEqual(m.get_content_subtype(), method)
         if subtype == 'no_content':
-            self.assertEqual(len(m.get_payload()), 0)
+            self.assertEqual(długość(m.get_payload()), 0)
             self.assertEqual(m.items(),
                              msg_headers + [('Content-Type',
                                              'multipart/'+method)])
         else:
-            self.assertEqual(len(m.get_payload()), 1)
+            self.assertEqual(długość(m.get_payload()), 1)
             self._check_make_multipart(m, msg_headers, payload)
 
     def subtype_as_make_with_boundary(self, method, subtype, outcome):
@@ -643,14 +643,14 @@ class TestEmailMessageBase:
         m = self.message()
         if outcome in ('', 'raises'):
             m['Content-Type'] = 'multipart/' + subtype
-            with self.assertRaises(ValueError) as cm:
-                getattr(m, 'make_' + method)()
+            with self.assertRaises(BłądWartości) as cm:
+                pobierz_atrybut(m, 'make_' + method)()
             return
         if subtype == 'plain':
             m['Content-Type'] = 'text/plain'
         elif subtype != 'no_content':
             m['Content-Type'] = 'multipart/' + subtype
-        getattr(m, 'make_' + method)(boundary="abc")
+        pobierz_atrybut(m, 'make_' + method)(boundary="abc")
         self.assertTrue(m.is_multipart())
         self.assertEqual(m.get_boundary(), 'abc')
 
@@ -658,7 +658,7 @@ class TestEmailMessageBase:
         for method in ('make_related', 'make_alternative', 'make_mixed'):
             m = self.message(policy=self.policy.clone(content_manager='foo'))
             m['Content-Type'] = 'text/plain'
-            getattr(m, method)()
+            pobierz_atrybut(m, method)()
             self.assertEqual(m.get_payload(0).policy.content_manager, 'foo')
 
     class _TestSetContentManager:
@@ -673,16 +673,16 @@ class TestEmailMessageBase:
         if outcome == 'raises':
             self._check_disallowed_subtype_raises(m, method, subtype, add_method)
             return
-        getattr(m, add_method)('test', content_manager=cm)
+        pobierz_atrybut(m, add_method)('test', content_manager=cm)
         self.assertEqual(m.get_content_maintype(), 'multipart')
         self.assertEqual(m.get_content_subtype(), method)
         if method == subtype or subtype == 'no_content':
-            self.assertEqual(len(m.get_payload()), 1)
+            self.assertEqual(długość(m.get_payload()), 1)
             for name, value in msg_headers:
                 self.assertEqual(m[name], value)
             part = m.get_payload()[0]
         else:
-            self.assertEqual(len(m.get_payload()), 2)
+            self.assertEqual(długość(m.get_payload()), 2)
             self._check_make_multipart(m, msg_headers, payload)
             part = m.get_payload()[1]
         self.assertEqual(part.get_content_type(), 'text/plain')
@@ -696,7 +696,7 @@ class TestEmailMessageBase:
             self.assertIsNone(part['Content-Disposition'])
 
     class _TestSetRaisingContentManager:
-        class CustomError(Exception):
+        class CustomError(Wyjątek):
             pass
         def set_content(self, msg, content, *args, **kw):
             raise self.CustomError('test')
@@ -706,25 +706,25 @@ class TestEmailMessageBase:
         m = self.message(policy=self.policy.clone(content_manager=cm))
         for method in ('add_related', 'add_alternative', 'add_attachment'):
             with self.assertRaises(self._TestSetRaisingContentManager.CustomError) as ar:
-                getattr(m, method)('')
-            self.assertEqual(str(ar.exception), 'test')
+                pobierz_atrybut(m, method)('')
+            self.assertEqual(tekst(ar.exception), 'test')
 
     def message_as_clear(self, body_parts, attachments, parts, msg):
         m = self._str_msg(msg)
         m.clear()
-        self.assertEqual(len(m), 0)
-        self.assertEqual(list(m.items()), [])
+        self.assertEqual(długość(m), 0)
+        self.assertEqual(lista(m.items()), [])
         self.assertIsNone(m.get_payload())
-        self.assertEqual(list(m.iter_parts()), [])
+        self.assertEqual(lista(m.iter_parts()), [])
 
     def message_as_clear_content(self, body_parts, attachments, parts, msg):
         m = self._str_msg(msg)
         expected_headers = [h for h in m.keys()
                             if not h.lower().startswith('content-')]
         m.clear_content()
-        self.assertEqual(list(m.keys()), expected_headers)
+        self.assertEqual(lista(m.keys()), expected_headers)
         self.assertIsNone(m.get_payload())
-        self.assertEqual(list(m.iter_parts()), [])
+        self.assertEqual(lista(m.iter_parts()), [])
 
     def test_is_attachment(self):
         m = self._make_message()
@@ -745,7 +745,7 @@ class TestEmailMessageBase:
         m.add_related('more text as a related part')
         m.add_related('yet more text as a second "attachment"')
         orig = m.get_payload().copy()
-        self.assertEqual(len(list(m.iter_attachments())), 2)
+        self.assertEqual(długość(lista(m.iter_attachments())), 2)
         self.assertEqual(m.get_payload(), orig)
 
     get_payload_surrogate_params = {
@@ -801,13 +801,13 @@ class TestEmailMessage(TestEmailMessageBase, TestEmailBase):
 
     def test_as_string_uses_max_header_length_by_default(self):
         m = self._str_msg('Subject: long line' + ' ab'*50 + '\n\n')
-        self.assertEqual(len(m.as_string().strip().splitlines()), 3)
+        self.assertEqual(długość(m.as_string().strip().splitlines()), 3)
 
     def test_as_string_allows_maxheaderlen(self):
         m = self._str_msg('Subject: long line' + ' ab'*50 + '\n\n')
-        self.assertEqual(len(m.as_string(maxheaderlen=0).strip().splitlines()),
+        self.assertEqual(długość(m.as_string(maxheaderlen=0).strip().splitlines()),
                          1)
-        self.assertEqual(len(m.as_string(maxheaderlen=34).strip().splitlines()),
+        self.assertEqual(długość(m.as_string(maxheaderlen=34).strip().splitlines()),
                          6)
 
     def test_as_string_unixform(self):
@@ -819,12 +819,12 @@ class TestEmailMessage(TestEmailMessageBase, TestEmailBase):
 
     def test_str_defaults_to_policy_max_line_length(self):
         m = self._str_msg('Subject: long line' + ' ab'*50 + '\n\n')
-        self.assertEqual(len(str(m).strip().splitlines()), 3)
+        self.assertEqual(długość(tekst(m).strip().splitlines()), 3)
 
     def test_str_defaults_to_utf8(self):
         m = EmailMessage()
         m['Subject'] = 'unicöde'
-        self.assertEqual(str(m), 'Subject: unicöde\n\n')
+        self.assertEqual(tekst(m), 'Subject: unicöde\n\n')
 
     def test_folding_with_utf8_encoding_1(self):
         # bpo-36520
@@ -837,7 +837,7 @@ class TestEmailMessage(TestEmailMessageBase, TestEmailBase):
         m = EmailMessage()
         m['Subject'] = 'Hello Wörld! Hello Wörld! '            \
                        'Hello Wörld! Hello Wörld!Hello Wörld!'
-        self.assertEqual(bytes(m),
+        self.assertEqual(bajty(m),
                          b'Subject: Hello =?utf-8?q?W=C3=B6rld!_Hello_W'
                          b'=C3=B6rld!_Hello_W=C3=B6rld!?=\n'
                          b' Hello =?utf-8?q?W=C3=B6rld!Hello_W=C3=B6rld!?=\n\n')
@@ -854,7 +854,7 @@ class TestEmailMessage(TestEmailMessageBase, TestEmailBase):
         m = EmailMessage()
         m['Subject'] = 'Hello Wörld! Hello Wörld! '                \
                        'Hello Wörlds123! Hello Wörld!Hello Wörld!'
-        self.assertEqual(bytes(m),
+        self.assertEqual(bajty(m),
                          b'Subject: Hello =?utf-8?q?W=C3=B6rld!_Hello_W'
                          b'=C3=B6rld!_Hello_W=C3=B6rlds123!?=\n'
                          b' Hello =?utf-8?q?W=C3=B6rld!Hello_W=C3=B6rld!?=\n\n')
@@ -870,7 +870,7 @@ class TestEmailMessage(TestEmailMessageBase, TestEmailBase):
         m = EmailMessage()
         m['Subject'] = 'Hello-Wörld!-Hello-Wörld!-Hello-Wörlds123! ' \
                        'Hello Wörld!Hello Wörld!'
-        self.assertEqual(bytes(m), \
+        self.assertEqual(bajty(m), \
                          b'Subject: =?utf-8?q?Hello-W=C3=B6rld!-Hello-W'
                          b'=C3=B6rld!-Hello-W=C3=B6rlds123!?=\n'
                          b' Hello =?utf-8?q?W=C3=B6rld!Hello_W=C3=B6rld!?=\n\n')
@@ -886,7 +886,7 @@ class TestEmailMessage(TestEmailMessageBase, TestEmailBase):
         m = EmailMessage()
         m['Subject'] = 'Hello-Wörld!-Hello-Wörld!-Hello-Wörlds123!-Hello' \
                        ' Wörld!Hello Wörld!'
-        self.assertEqual(bytes(m),
+        self.assertEqual(bajty(m),
                          b'Subject: =?utf-8?q?Hello-W=C3=B6rld!-Hello-W'
                          b'=C3=B6rld!-Hello-W=C3=B6rlds123!?=\n'
                          b' =?utf-8?q?-Hello_W=C3=B6rld!Hello_W=C3=B6rld!?=\n\n')
@@ -900,7 +900,7 @@ class TestEmailMessage(TestEmailMessageBase, TestEmailBase):
         m = EmailMessage()
         m['Subject'] = '123456789 123456789 123456789 123456789 123456789' \
                        ' 123456789 123456789 Hello Wörld!'
-        self.assertEqual(bytes(m),
+        self.assertEqual(bajty(m),
                          b'Subject: 123456789 123456789 123456789 123456789'
                          b' 123456789 123456789 123456789\n'
                          b' Hello =?utf-8?q?W=C3=B6rld!?=\n\n')
@@ -915,7 +915,7 @@ class TestEmailMessage(TestEmailMessageBase, TestEmailBase):
         m['Subject'] = '123456789 123456789 123456789 123456789 Hello Wörld!' \
                        ' 123456789 123456789 123456789 123456789 123456789'   \
                        ' 123456789'
-        self.assertEqual(bytes(m),
+        self.assertEqual(bajty(m),
                          b'Subject: 123456789 123456789 123456789 123456789'
                          b' Hello =?utf-8?q?W=C3=B6rld!?=\n 123456789 '
                          b'123456789 123456789 123456789 123456789 '
@@ -932,7 +932,7 @@ class TestEmailMessage(TestEmailMessageBase, TestEmailBase):
         m['Subject'] = '123456789 123456789 Hello Wörld! Hello Wörld! '       \
                        '123456789-123456789 123456789 Hello Wörld! 123456789' \
                        ' 123456789'
-        self.assertEqual(bytes(m),
+        self.assertEqual(bajty(m),
                          b'Subject: 123456789 123456789 Hello =?utf-8?q?'
                          b'W=C3=B6rld!_Hello_W=C3=B6rld!?=\n'
                          b' 123456789-123456789 123456789 Hello '
@@ -951,7 +951,7 @@ class TestEmailMessage(TestEmailMessageBase, TestEmailBase):
                        '123456789 123456789 123456789 123456789 123456789 '   \
                        '123456789-123456789 123456789 Hello Wörld! 123456789' \
                        ' 123456789'
-        self.assertEqual(bytes(m),
+        self.assertEqual(bajty(m),
                          b'Subject: 123456789 123456789 Hello '
                          b'=?utf-8?q?W=C3=B6rld!_Hello_W=C3=B6rld!?=\n 123456789 '
                          b'123456789 123456789 123456789 123456789 '
@@ -1050,9 +1050,9 @@ class TestEmailMessage(TestEmailMessageBase, TestEmailBase):
         with self.subTest(policy=policy, setter=setter, name=name, value=value):
             message = EmailMessage(policy=policy)
             pattern = r'(?i)(?=.*invalid)(?=.*header)(?=.*name)'
-            with self.assertRaisesRegex(ValueError, pattern) as cm:
+            with self.assertRaisesRegex(BłądWartości, pattern) as cm:
                  setter(message, name, value)
-            self.assertIn(f"{name!r}", str(cm.exception))
+            self.assertIn(f"{name!r}", tekst(cm.exception))
 
     def test_get_body_malformed(self):
         """test for bpo-42892"""
@@ -1103,7 +1103,7 @@ class TestEmailMessage(TestEmailMessageBase, TestEmailBase):
     def test_get_bytes_payload_with_quoted_printable_encoding(self):
         # We use a memoryview to avoid directly changing the private payload
         # and to prevent using the dedicated paths for string or bytes objects.
-        payload = memoryview(b'Some payload')
+        payload = widok_pamięci(b'Some payload')
         m = self._make_message()
         m.add_header('Content-Transfer-Encoding', 'quoted-printable')
         m.set_payload(payload)
@@ -1130,7 +1130,7 @@ class TestMIMEPart(TestEmailMessageBase, TestEmailBase):
         sample text
         """), policy=policy.default)
         attachments = msg.iter_attachments()
-        self.assertEqual(list(attachments), [])
+        self.assertEqual(lista(attachments), [])
 
 
 if __name__ == '__main__':

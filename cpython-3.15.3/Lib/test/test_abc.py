@@ -27,28 +27,28 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
             class C(metaclass=abc_ABCMeta):
                 @abc.abstractproperty
                 def foo(self): return 3
-            self.assertRaises(TypeError, C)
+            self.assertRaises(BłądTypu, C)
             class D(C):
-                @property
-                def foo(self): return super().foo
+                @właściwość
+                def foo(self): return nadklasa().foo
             self.assertEqual(D().foo, 3)
-            self.assertFalse(getattr(D.foo, "__isabstractmethod__", False))
+            self.assertFalse(pobierz_atrybut(D.foo, "__isabstractmethod__", False))
 
         def test_abstractclassmethod_basics(self):
             @abc.abstractclassmethod
             def foo(cls): pass
             self.assertTrue(foo.__isabstractmethod__)
-            @classmethod
+            @metoda_klasowa
             def bar(cls): pass
-            self.assertFalse(getattr(bar, "__isabstractmethod__", False))
+            self.assertFalse(pobierz_atrybut(bar, "__isabstractmethod__", False))
 
             class C(metaclass=abc_ABCMeta):
                 @abc.abstractclassmethod
                 def foo(cls): return cls.__name__
-            self.assertRaises(TypeError, C)
+            self.assertRaises(BłądTypu, C)
             class D(C):
-                @classmethod
-                def foo(cls): return super().foo()
+                @metoda_klasowa
+                def foo(cls): return nadklasa().foo()
             self.assertEqual(D.foo(), 'D')
             self.assertEqual(D().foo(), 'D')
 
@@ -56,16 +56,16 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
             @abc.abstractstaticmethod
             def foo(): pass
             self.assertTrue(foo.__isabstractmethod__)
-            @staticmethod
+            @metoda_statyczna
             def bar(): pass
-            self.assertFalse(getattr(bar, "__isabstractmethod__", False))
+            self.assertFalse(pobierz_atrybut(bar, "__isabstractmethod__", False))
 
             class C(metaclass=abc_ABCMeta):
                 @abc.abstractstaticmethod
                 def foo(): return 3
-            self.assertRaises(TypeError, C)
+            self.assertRaises(BłądTypu, C)
             class D(C):
-                @staticmethod
+                @metoda_statyczna
                 def foo(): return 4
             self.assertEqual(D.foo(), 4)
             self.assertEqual(D().foo(), 4)
@@ -76,14 +76,14 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
         def test_ABC_helper(self):
             # create an ABC using the helper class and perform basic checks
             class C(abc.ABC):
-                @classmethod
+                @metoda_klasowa
                 @abc.abstractmethod
                 def foo(cls): return cls.__name__
-            self.assertEqual(type(C), abc.ABCMeta)
-            self.assertRaises(TypeError, C)
+            self.assertEqual(rodzaj(C), abc.ABCMeta)
+            self.assertRaises(BłądTypu, C)
             class D(C):
-                @classmethod
-                def foo(cls): return super().foo()
+                @metoda_klasowa
+                def foo(cls): return nadklasa().foo()
             self.assertEqual(D.foo(), 'D')
 
         def test_abstractmethod_basics(self):
@@ -94,59 +94,59 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
             self.assertNotHasAttr(bar, "__isabstractmethod__")
 
         def test_abstractproperty_basics(self):
-            @property
+            @właściwość
             @abc.abstractmethod
             def foo(self): pass
             self.assertTrue(foo.__isabstractmethod__)
             def bar(self): pass
-            self.assertFalse(getattr(bar, "__isabstractmethod__", False))
+            self.assertFalse(pobierz_atrybut(bar, "__isabstractmethod__", False))
 
             class C(metaclass=abc_ABCMeta):
-                @property
+                @właściwość
                 @abc.abstractmethod
                 def foo(self): return 3
-            self.assertRaises(TypeError, C)
+            self.assertRaises(BłądTypu, C)
             class D(C):
                 @C.foo.getter
-                def foo(self): return super().foo
+                def foo(self): return nadklasa().foo
             self.assertEqual(D().foo, 3)
 
         def test_abstractclassmethod_basics(self):
-            @classmethod
+            @metoda_klasowa
             @abc.abstractmethod
             def foo(cls): pass
             self.assertTrue(foo.__isabstractmethod__)
-            @classmethod
+            @metoda_klasowa
             def bar(cls): pass
-            self.assertFalse(getattr(bar, "__isabstractmethod__", False))
+            self.assertFalse(pobierz_atrybut(bar, "__isabstractmethod__", False))
 
             class C(metaclass=abc_ABCMeta):
-                @classmethod
+                @metoda_klasowa
                 @abc.abstractmethod
                 def foo(cls): return cls.__name__
-            self.assertRaises(TypeError, C)
+            self.assertRaises(BłądTypu, C)
             class D(C):
-                @classmethod
-                def foo(cls): return super().foo()
+                @metoda_klasowa
+                def foo(cls): return nadklasa().foo()
             self.assertEqual(D.foo(), 'D')
             self.assertEqual(D().foo(), 'D')
 
         def test_abstractstaticmethod_basics(self):
-            @staticmethod
+            @metoda_statyczna
             @abc.abstractmethod
             def foo(): pass
             self.assertTrue(foo.__isabstractmethod__)
-            @staticmethod
+            @metoda_statyczna
             def bar(): pass
-            self.assertFalse(getattr(bar, "__isabstractmethod__", False))
+            self.assertFalse(pobierz_atrybut(bar, "__isabstractmethod__", False))
 
             class C(metaclass=abc_ABCMeta):
-                @staticmethod
+                @metoda_statyczna
                 @abc.abstractmethod
                 def foo(): return 3
-            self.assertRaises(TypeError, C)
+            self.assertRaises(BłądTypu, C)
             class D(C):
-                @staticmethod
+                @metoda_statyczna
                 def foo(): return 4
             self.assertEqual(D.foo(), 4)
             self.assertEqual(D().foo(), 4)
@@ -157,7 +157,7 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
                 def method_one(self):
                     pass
             msg = r"class C without an implementation for abstract method 'method_one'"
-            self.assertRaisesRegex(TypeError, msg, C)
+            self.assertRaisesRegex(BłądTypu, msg, C)
 
         def test_object_new_with_many_abstractmethods(self):
             class C(metaclass=abc_ABCMeta):
@@ -168,7 +168,7 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
                 def method_two(self):
                     pass
             msg = r"class C without an implementation for abstract methods 'method_one', 'method_two'"
-            self.assertRaisesRegex(TypeError, msg, C)
+            self.assertRaisesRegex(BłądTypu, msg, C)
 
         def test_abstractmethod_integration(self):
             for abstractthing in [abc.abstractmethod, abc.abstractproperty,
@@ -179,54 +179,54 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
                     def foo(self): pass  # abstract
                     def bar(self): pass  # concrete
                 self.assertEqual(C.__abstractmethods__, {"foo"})
-                self.assertRaises(TypeError, C)  # because foo is abstract
+                self.assertRaises(BłądTypu, C)  # because foo is abstract
                 self.assertTrue(isabstract(C))
                 class D(C):
                     def bar(self): pass  # concrete override of concrete
                 self.assertEqual(D.__abstractmethods__, {"foo"})
-                self.assertRaises(TypeError, D)  # because foo is still abstract
+                self.assertRaises(BłądTypu, D)  # because foo is still abstract
                 self.assertTrue(isabstract(D))
                 class E(D):
                     def foo(self): pass
-                self.assertEqual(E.__abstractmethods__, set())
+                self.assertEqual(E.__abstractmethods__, zbiór())
                 E()  # now foo is concrete, too
                 self.assertFalse(isabstract(E))
                 class F(E):
                     @abstractthing
                     def bar(self): pass  # abstract override of concrete
                 self.assertEqual(F.__abstractmethods__, {"bar"})
-                self.assertRaises(TypeError, F)  # because bar is abstract now
+                self.assertRaises(BłądTypu, F)  # because bar is abstract now
                 self.assertTrue(isabstract(F))
 
         def test_descriptors_with_abstractmethod(self):
             class C(metaclass=abc_ABCMeta):
-                @property
+                @właściwość
                 @abc.abstractmethod
                 def foo(self): return 3
                 @foo.setter
                 @abc.abstractmethod
                 def foo(self, val): pass
-            self.assertRaises(TypeError, C)
+            self.assertRaises(BłądTypu, C)
             class D(C):
                 @C.foo.getter
-                def foo(self): return super().foo
-            self.assertRaises(TypeError, D)
+                def foo(self): return nadklasa().foo
+            self.assertRaises(BłądTypu, D)
             class E(D):
                 @D.foo.setter
                 def foo(self, val): pass
             self.assertEqual(E().foo, 3)
             # check that the property's __isabstractmethod__ descriptor does the
             # right thing when presented with a value that fails truth testing:
-            class NotBool(object):
+            class NotBool(obiekt):
                 def __bool__(self):
-                    raise ValueError()
+                    raise BłądWartości()
                 __len__ = __bool__
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 class F(C):
                     def bar(self):
                         pass
                     bar.__isabstractmethod__ = NotBool()
-                    foo = property(bar)
+                    foo = właściwość(bar)
 
 
         def test_customdescriptors_with_abstractmethod(self):
@@ -238,10 +238,10 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
                     return Descriptor(callable, self._fget)
                 def setter(self, callable):
                     return Descriptor(self._fget, callable)
-                @property
+                @właściwość
                 def __isabstractmethod__(self):
-                    return (getattr(self._fget, '__isabstractmethod__', False)
-                            or getattr(self._fset, '__isabstractmethod__', False))
+                    return (pobierz_atrybut(self._fget, '__isabstractmethod__', False)
+                            or pobierz_atrybut(self._fset, '__isabstractmethod__', False))
             class C(metaclass=abc_ABCMeta):
                 @Descriptor
                 @abc.abstractmethod
@@ -249,11 +249,11 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
                 @foo.setter
                 @abc.abstractmethod
                 def foo(self, val): pass
-            self.assertRaises(TypeError, C)
+            self.assertRaises(BłądTypu, C)
             class D(C):
                 @C.foo.getter
-                def foo(self): return super().foo
-            self.assertRaises(TypeError, D)
+                def foo(self): return nadklasa().foo
+            self.assertRaises(BłądTypu, D)
             class E(D):
                 @D.foo.setter
                 def foo(self, val): pass
@@ -266,7 +266,7 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
                 def x(self):
                     pass
             self.assertEqual(A.__abstractmethods__, {"x"})
-            class meta(type, A):
+            class meta(rodzaj, A):
                 def x(self):
                     return 1
             class C(metaclass=meta):
@@ -275,7 +275,7 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
         def test_registration_basics(self):
             class A(metaclass=abc_ABCMeta):
                 pass
-            class B(object):
+            class B(obiekt):
                 pass
             b = B()
             self.assertNotIsSubclass(B, A)
@@ -300,7 +300,7 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
             class A(metaclass=abc_ABCMeta):
                 pass
             @A.register
-            class B(object):
+            class B(obiekt):
                 pass
             b = B()
             self.assertIsSubclass(B, A)
@@ -335,19 +335,19 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
         def test_registration_builtins(self):
             class A(metaclass=abc_ABCMeta):
                 pass
-            A.register(int)
+            A.register(liczba_całkowita)
             self.assertIsInstance(42, A)
             self.assertIsInstance(42, (A,))
-            self.assertIsSubclass(int, A)
-            self.assertIsSubclass(int, (A,))
+            self.assertIsSubclass(liczba_całkowita, A)
+            self.assertIsSubclass(liczba_całkowita, (A,))
             class B(A):
                 pass
-            B.register(str)
-            class C(str): pass
+            B.register(tekst)
+            class C(tekst): pass
             self.assertIsInstance("", A)
             self.assertIsInstance("", (A,))
-            self.assertIsSubclass(str, A)
-            self.assertIsSubclass(str, (A,))
+            self.assertIsSubclass(tekst, A)
+            self.assertIsSubclass(tekst, (A,))
             self.assertIsSubclass(C, A)
             self.assertIsSubclass(C, (A,))
 
@@ -355,8 +355,8 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
             class Original:
                 def __getattribute__(self, name):
                     if name == '__class__':
-                        return int
-                    return object.__getattribute__(self, name)
+                        return liczba_całkowita
+                    return obiekt.__getattribute__(self, name)
 
             class Replacement:
                 pass
@@ -367,7 +367,7 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
 
             class Meta(abc_ABCMeta):
                 def __subclasscheck__(cls, candidate):
-                    if candidate is int:
+                    if candidate is liczba_całkowita:
                         instance.__class__ = Replacement
                         gc_collect()
                         self.assertIsNotNone(original())
@@ -384,8 +384,8 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
             class NoClass:
                 def __getattribute__(self, name):
                     if name == "__class__":
-                        raise AttributeError(name)
-                    return super().__getattribute__(name)
+                        raise BłądAtrybutu(name)
+                    return nadklasa().__getattribute__(name)
 
             class A(metaclass=abc_ABCMeta):
                 pass
@@ -403,21 +403,21 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
             A.register(A)  # should pass silently
             class A1(A):
                 pass
-            self.assertRaises(RuntimeError, A1.register, A)  # cycles not allowed
-            class B(object):
+            self.assertRaises(BłądWykonania, A1.register, A)  # cycles not allowed
+            class B(obiekt):
                 pass
             A1.register(B)  # ok
             A1.register(B)  # should pass silently
             class C(A):
                 pass
             A.register(C)  # should pass silently
-            self.assertRaises(RuntimeError, C.register, A)  # cycles not allowed
+            self.assertRaises(BłądWykonania, C.register, A)  # cycles not allowed
             C.register(B)  # ok
 
         def test_register_non_class(self):
             class A(metaclass=abc_ABCMeta):
                 pass
-            self.assertRaisesRegex(TypeError, "Can only register classes",
+            self.assertRaisesRegex(BłądTypu, "Can only register classes",
                                    A.register, 4)
 
         def test_registration_transitiveness(self):
@@ -451,8 +451,8 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
             self.assertIsSubclass(C1, (B,))
             self.assertIsSubclass(C1, B1)
             self.assertIsSubclass(C1, (B1,))
-            C1.register(int)
-            class MyInt(int):
+            C1.register(liczba_całkowita)
+            class MyInt(liczba_całkowita):
                 pass
             self.assertIsSubclass(MyInt, A)
             self.assertIsSubclass(MyInt, (A,))
@@ -463,19 +463,19 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
             class A(metaclass=abc_ABCMeta):
                 pass
 
-            with self.assertRaises(TypeError):
-                issubclass({}, A)  # unhashable
+            with self.assertRaises(BłądTypu):
+                jest_podklasą({}, A)  # unhashable
 
-            with self.assertRaises(TypeError):
-                issubclass(42, A)  # No __mro__
+            with self.assertRaises(BłądTypu):
+                jest_podklasą(42, A)  # No __mro__
 
             # Python version supports any iterable as __mro__.
             # But it's implementation detail and don't emulate it in C version.
             class C:
                 __mro__ = 42  # __mro__ is not tuple
 
-            with self.assertRaises(TypeError):
-                issubclass(C(), A)
+            with self.assertRaises(BłądTypu):
+                jest_podklasą(C(), A)
 
             # bpo-34441: Check that issubclass() doesn't crash on bogus
             # classes.
@@ -486,17 +486,17 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
                 lambda: [42],
             ]
 
-            for i, func in enumerate(bogus_subclasses):
+            for i, func in wylicz(bogus_subclasses):
                 class S(metaclass=abc_ABCMeta):
                     __subclasses__ = func
 
                 with self.subTest(i=i):
-                    with self.assertRaises(TypeError):
-                        issubclass(int, S)
+                    with self.assertRaises(BłądTypu):
+                        jest_podklasą(liczba_całkowita, S)
 
             # Also check that issubclass() propagates exceptions raised by
             # __subclasses__.
-            class CustomError(Exception): ...
+            class CustomError(Wyjątek): ...
             exc_msg = "exception from __subclasses__"
 
             def raise_exc():
@@ -506,15 +506,15 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
                 __subclasses__ = raise_exc
 
             with self.assertRaisesRegex(CustomError, exc_msg):
-                issubclass(int, S)
+                jest_podklasą(liczba_całkowita, S)
 
         def test_subclasshook(self):
             class A(metaclass=abc.ABCMeta):
-                @classmethod
+                @metoda_klasowa
                 def __subclasshook__(cls, C):
                     if cls is A:
                         return 'foo' in C.__dict__
-                    return NotImplemented
+                    return Niezaimplementowane
             self.assertNotIsSubclass(A, A)
             self.assertNotIsSubclass(A, (A,))
             class B:
@@ -529,11 +529,11 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
         def test_all_new_methods_are_called(self):
             class A(metaclass=abc_ABCMeta):
                 pass
-            class B(object):
+            class B(obiekt):
                 counter = 0
                 def __new__(cls):
                     B.counter += 1
-                    return super().__new__(cls)
+                    return nadklasa().__new__(cls)
             class C(A, B):
                 pass
             self.assertEqual(B.counter, 0)
@@ -545,10 +545,10 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
 
         def test_tricky_new_works(self):
             def with_metaclass(meta, *bases):
-                class metaclass(type):
+                class metaclass(rodzaj):
                     def __new__(cls, name, this_bases, d):
                         return meta(name, bases, d)
-                return type.__new__(metaclass, 'temporary_class', (), {})
+                return rodzaj.__new__(metaclass, 'temporary_class', (), {})
             class A: ...
             class B: ...
             class C(with_metaclass(abc_ABCMeta, A, B)):
@@ -567,7 +567,7 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
 
             abc.update_abstractmethods(A)
 
-            self.assertEqual(A.__abstractmethods__, set())
+            self.assertEqual(A.__abstractmethods__, zbiór())
             A()
 
 
@@ -585,7 +585,7 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
             abc.update_abstractmethods(A)
             self.assertEqual(A.__abstractmethods__, {'foo', 'bar'})
             msg = "class A without an implementation for abstract methods 'bar', 'foo'"
-            self.assertRaisesRegex(TypeError, msg, A)
+            self.assertRaisesRegex(BłądTypu, msg, A)
 
         def test_update_implementation(self):
             class A(metaclass=abc_ABCMeta):
@@ -597,7 +597,7 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
                 pass
 
             msg = "class B without an implementation for abstract method 'foo'"
-            self.assertRaisesRegex(TypeError, msg, B)
+            self.assertRaisesRegex(BłądTypu, msg, B)
             self.assertEqual(B.__abstractmethods__, {'foo'})
 
             B.foo = lambda self: None
@@ -605,7 +605,7 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
             abc.update_abstractmethods(B)
 
             B()
-            self.assertEqual(B.__abstractmethods__, set())
+            self.assertEqual(B.__abstractmethods__, zbiór())
 
         def test_update_as_decorator(self):
             class A(metaclass=abc_ABCMeta):
@@ -623,7 +623,7 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
                 pass
 
             B()
-            self.assertEqual(B.__abstractmethods__, set())
+            self.assertEqual(B.__abstractmethods__, zbiór())
 
         def test_update_non_abc(self):
             class A:
@@ -655,7 +655,7 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
             abc.update_abstractmethods(B)
 
             msg = "class B without an implementation for abstract method 'foo'"
-            self.assertRaisesRegex(TypeError, msg, B)
+            self.assertRaisesRegex(BłądTypu, msg, B)
 
         def test_update_layered_implementation(self):
             class A(metaclass=abc_ABCMeta):
@@ -677,7 +677,7 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
             abc.update_abstractmethods(C)
 
             msg = "class C without an implementation for abstract method 'foo'"
-            self.assertRaisesRegex(TypeError, msg, C)
+            self.assertRaisesRegex(BłądTypu, msg, C)
 
         def test_update_multi_inheritance(self):
             class A(metaclass=abc_ABCMeta):
@@ -700,7 +700,7 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
 
             abc.update_abstractmethods(C)
 
-            self.assertEqual(C.__abstractmethods__, set())
+            self.assertEqual(C.__abstractmethods__, zbiór())
 
             C()
 
@@ -712,23 +712,23 @@ def test_factory(abc_ABCMeta, abc_get_cache_token):
             saved_kwargs = {}
             class ReceivesClassKwargs:
                 def __init_subclass__(cls, **kwargs):
-                    super().__init_subclass__()
+                    nadklasa().__init_subclass__()
                     saved_kwargs.update(kwargs)
             class Receiver(ReceivesClassKwargs, abc_ABC, x=1, y=2, z=3):
                 pass
-            self.assertEqual(saved_kwargs, dict(x=1, y=2, z=3))
+            self.assertEqual(saved_kwargs, słownik(x=1, y=2, z=3))
 
         def test_positional_only_and_kwonlyargs_with_init_subclass(self):
             saved_kwargs = {}
 
             class A:
                 def __init_subclass__(cls, **kwargs):
-                    super().__init_subclass__()
+                    nadklasa().__init_subclass__()
                     saved_kwargs.update(kwargs)
 
             class B(A, metaclass=abc_ABCMeta, name="test"):
                 pass
-            self.assertEqual(saved_kwargs, dict(name="test"))
+            self.assertEqual(saved_kwargs, słownik(name="test"))
 
     return TestLegacyAPI, TestABC, TestABCWithInitSubclass
 

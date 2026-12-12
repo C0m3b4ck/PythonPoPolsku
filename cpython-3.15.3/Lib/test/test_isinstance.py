@@ -24,77 +24,77 @@ class TestIsInstanceExceptions(unittest.TestCase):
     # extension type raises an AttributeError when its __bases__ attribute is
     # gotten.  In that case, isinstance() should return False.
     def test_class_has_no_bases(self):
-        class I(object):
+        class I(obiekt):
             def getclass(self):
                 # This must return an object that has no __bases__ attribute
                 return None
-            __class__ = property(getclass)
+            __class__ = właściwość(getclass)
 
-        class C(object):
+        class C(obiekt):
             def getbases(self):
                 return ()
-            __bases__ = property(getbases)
+            __bases__ = właściwość(getbases)
 
-        self.assertEqual(False, isinstance(I(), C()))
+        self.assertEqual(False, jest_instancją(I(), C()))
 
     # Like above except that inst.__class__.__bases__ raises an exception
     # other than AttributeError
     def test_bases_raises_other_than_attribute_error(self):
-        class E(object):
+        class E(obiekt):
             def getbases(self):
-                raise RuntimeError
-            __bases__ = property(getbases)
+                raise BłądWykonania
+            __bases__ = właściwość(getbases)
 
-        class I(object):
+        class I(obiekt):
             def getclass(self):
                 return E()
-            __class__ = property(getclass)
+            __class__ = właściwość(getclass)
 
-        class C(object):
+        class C(obiekt):
             def getbases(self):
                 return ()
-            __bases__ = property(getbases)
+            __bases__ = właściwość(getbases)
 
-        self.assertRaises(RuntimeError, isinstance, I(), C())
+        self.assertRaises(BłądWykonania, jest_instancją, I(), C())
 
     # Here's a situation where getattr(cls, '__bases__') raises an exception.
     # If that exception is not AttributeError, it should not get masked
     def test_dont_mask_non_attribute_error(self):
         class I: pass
 
-        class C(object):
+        class C(obiekt):
             def getbases(self):
-                raise RuntimeError
-            __bases__ = property(getbases)
+                raise BłądWykonania
+            __bases__ = właściwość(getbases)
 
-        self.assertRaises(RuntimeError, isinstance, I(), C())
+        self.assertRaises(BłądWykonania, jest_instancją, I(), C())
 
     # Like above, except that getattr(cls, '__bases__') raises an
     # AttributeError, which /should/ get masked as a TypeError
     def test_mask_attribute_error(self):
         class I: pass
 
-        class C(object):
+        class C(obiekt):
             def getbases(self):
-                raise AttributeError
-            __bases__ = property(getbases)
+                raise BłądAtrybutu
+            __bases__ = właściwość(getbases)
 
-        self.assertRaises(TypeError, isinstance, I(), C())
+        self.assertRaises(BłądTypu, jest_instancją, I(), C())
 
     # check that we don't mask non AttributeErrors
     # see: http://bugs.python.org/issue1574217
     def test_isinstance_dont_mask_non_attribute_error(self):
-        class C(object):
+        class C(obiekt):
             def getclass(self):
-                raise RuntimeError
-            __class__ = property(getclass)
+                raise BłądWykonania
+            __class__ = właściwość(getclass)
 
         c = C()
-        self.assertRaises(RuntimeError, isinstance, c, bool)
+        self.assertRaises(BłądWykonania, jest_instancją, c, logiczna)
 
         # test another code path
         class D: pass
-        self.assertRaises(RuntimeError, isinstance, c, D)
+        self.assertRaises(BłądWykonania, jest_instancją, c, D)
 
 
 # These tests are similar to above, but tickle certain code paths in
@@ -102,24 +102,24 @@ class TestIsInstanceExceptions(unittest.TestCase):
 # vs. PyObject_IsInstance().
 class TestIsSubclassExceptions(unittest.TestCase):
     def test_dont_mask_non_attribute_error(self):
-        class C(object):
+        class C(obiekt):
             def getbases(self):
-                raise RuntimeError
-            __bases__ = property(getbases)
+                raise BłądWykonania
+            __bases__ = właściwość(getbases)
 
         class S(C): pass
 
-        self.assertRaises(RuntimeError, issubclass, C(), S())
+        self.assertRaises(BłądWykonania, jest_podklasą, C(), S())
 
     def test_mask_attribute_error(self):
-        class C(object):
+        class C(obiekt):
             def getbases(self):
-                raise AttributeError
-            __bases__ = property(getbases)
+                raise BłądAtrybutu
+            __bases__ = właściwość(getbases)
 
         class S(C): pass
 
-        self.assertRaises(TypeError, issubclass, C(), S())
+        self.assertRaises(BłądTypu, jest_podklasą, C(), S())
 
     # Like above, but test the second branch, where the __bases__ of the
     # second arg (the cls arg) is tested.  This means the first arg must
@@ -128,44 +128,44 @@ class TestIsSubclassExceptions(unittest.TestCase):
     def test_dont_mask_non_attribute_error_in_cls_arg(self):
         class B: pass
 
-        class C(object):
+        class C(obiekt):
             def getbases(self):
-                raise RuntimeError
-            __bases__ = property(getbases)
+                raise BłądWykonania
+            __bases__ = właściwość(getbases)
 
-        self.assertRaises(RuntimeError, issubclass, B, C())
+        self.assertRaises(BłądWykonania, jest_podklasą, B, C())
 
     def test_mask_attribute_error_in_cls_arg(self):
         class B: pass
 
-        class C(object):
+        class C(obiekt):
             def getbases(self):
-                raise AttributeError
-            __bases__ = property(getbases)
+                raise BłądAtrybutu
+            __bases__ = właściwość(getbases)
 
-        self.assertRaises(TypeError, issubclass, B, C())
+        self.assertRaises(BłądTypu, jest_podklasą, B, C())
 
 
 
 # meta classes for creating abstract classes and instances
-class AbstractClass(object):
+class AbstractClass(obiekt):
     def __init__(self, bases):
         self.bases = bases
 
     def getbases(self):
         return self.bases
-    __bases__ = property(getbases)
+    __bases__ = właściwość(getbases)
 
     def __call__(self):
         return AbstractInstance(self)
 
-class AbstractInstance(object):
+class AbstractInstance(obiekt):
     def __init__(self, klass):
         self.klass = klass
 
     def getclass(self):
         return self.klass
-    __class__ = property(getclass)
+    __class__ = właściwość(getclass)
 
 # abstract classes
 AbstractSuper = AbstractClass(bases=())
@@ -189,79 +189,79 @@ class TestIsInstanceIsSubclass(unittest.TestCase):
 
     def test_isinstance_normal(self):
         # normal instances
-        self.assertEqual(True, isinstance(Super(), Super))
-        self.assertEqual(False, isinstance(Super(), Child))
-        self.assertEqual(False, isinstance(Super(), AbstractSuper))
-        self.assertEqual(False, isinstance(Super(), AbstractChild))
+        self.assertEqual(True, jest_instancją(Super(), Super))
+        self.assertEqual(False, jest_instancją(Super(), Child))
+        self.assertEqual(False, jest_instancją(Super(), AbstractSuper))
+        self.assertEqual(False, jest_instancją(Super(), AbstractChild))
 
-        self.assertEqual(True, isinstance(Child(), Super))
-        self.assertEqual(False, isinstance(Child(), AbstractSuper))
+        self.assertEqual(True, jest_instancją(Child(), Super))
+        self.assertEqual(False, jest_instancją(Child(), AbstractSuper))
 
     def test_isinstance_abstract(self):
         # abstract instances
-        self.assertEqual(True, isinstance(AbstractSuper(), AbstractSuper))
-        self.assertEqual(False, isinstance(AbstractSuper(), AbstractChild))
-        self.assertEqual(False, isinstance(AbstractSuper(), Super))
-        self.assertEqual(False, isinstance(AbstractSuper(), Child))
+        self.assertEqual(True, jest_instancją(AbstractSuper(), AbstractSuper))
+        self.assertEqual(False, jest_instancją(AbstractSuper(), AbstractChild))
+        self.assertEqual(False, jest_instancją(AbstractSuper(), Super))
+        self.assertEqual(False, jest_instancją(AbstractSuper(), Child))
 
-        self.assertEqual(True, isinstance(AbstractChild(), AbstractChild))
-        self.assertEqual(True, isinstance(AbstractChild(), AbstractSuper))
-        self.assertEqual(False, isinstance(AbstractChild(), Super))
-        self.assertEqual(False, isinstance(AbstractChild(), Child))
+        self.assertEqual(True, jest_instancją(AbstractChild(), AbstractChild))
+        self.assertEqual(True, jest_instancją(AbstractChild(), AbstractSuper))
+        self.assertEqual(False, jest_instancją(AbstractChild(), Super))
+        self.assertEqual(False, jest_instancją(AbstractChild(), Child))
 
     def test_isinstance_with_or_union(self):
-        self.assertTrue(isinstance(Super(), Super | int))
-        self.assertFalse(isinstance(None, str | int))
-        self.assertTrue(isinstance(3, str | int))
-        self.assertTrue(isinstance("", str | int))
-        self.assertTrue(isinstance([], typing.List | typing.Tuple))
-        self.assertTrue(isinstance(2, typing.List | int))
-        self.assertFalse(isinstance(2, typing.List | typing.Tuple))
-        self.assertTrue(isinstance(None, int | None))
-        self.assertFalse(isinstance(3.14, int | str))
-        with self.assertRaises(TypeError):
-            isinstance(2, list[int])
-        with self.assertRaises(TypeError):
-            isinstance(2, list[int] | int)
-        with self.assertRaises(TypeError):
-            isinstance(2, float | str | list[int] | int)
+        self.assertTrue(jest_instancją(Super(), Super | liczba_całkowita))
+        self.assertFalse(jest_instancją(None, tekst | liczba_całkowita))
+        self.assertTrue(jest_instancją(3, tekst | liczba_całkowita))
+        self.assertTrue(jest_instancją("", tekst | liczba_całkowita))
+        self.assertTrue(jest_instancją([], typing.List | typing.Tuple))
+        self.assertTrue(jest_instancją(2, typing.List | liczba_całkowita))
+        self.assertFalse(jest_instancją(2, typing.List | typing.Tuple))
+        self.assertTrue(jest_instancją(None, liczba_całkowita | None))
+        self.assertFalse(jest_instancją(3.14, liczba_całkowita | tekst))
+        with self.assertRaises(BłądTypu):
+            jest_instancją(2, lista[liczba_całkowita])
+        with self.assertRaises(BłądTypu):
+            jest_instancją(2, lista[liczba_całkowita] | liczba_całkowita)
+        with self.assertRaises(BłądTypu):
+            jest_instancją(2, liczba_zmiennoprzecinkowa | tekst | lista[liczba_całkowita] | liczba_całkowita)
 
 
 
     def test_subclass_normal(self):
         # normal classes
-        self.assertEqual(True, issubclass(Super, Super))
-        self.assertEqual(False, issubclass(Super, AbstractSuper))
-        self.assertEqual(False, issubclass(Super, Child))
+        self.assertEqual(True, jest_podklasą(Super, Super))
+        self.assertEqual(False, jest_podklasą(Super, AbstractSuper))
+        self.assertEqual(False, jest_podklasą(Super, Child))
 
-        self.assertEqual(True, issubclass(Child, Child))
-        self.assertEqual(True, issubclass(Child, Super))
-        self.assertEqual(False, issubclass(Child, AbstractSuper))
-        self.assertTrue(issubclass(typing.List, typing.List|typing.Tuple))
-        self.assertFalse(issubclass(int, typing.List|typing.Tuple))
+        self.assertEqual(True, jest_podklasą(Child, Child))
+        self.assertEqual(True, jest_podklasą(Child, Super))
+        self.assertEqual(False, jest_podklasą(Child, AbstractSuper))
+        self.assertTrue(jest_podklasą(typing.List, typing.List|typing.Tuple))
+        self.assertFalse(jest_podklasą(liczba_całkowita, typing.List|typing.Tuple))
 
     def test_subclass_abstract(self):
         # abstract classes
-        self.assertEqual(True, issubclass(AbstractSuper, AbstractSuper))
-        self.assertEqual(False, issubclass(AbstractSuper, AbstractChild))
-        self.assertEqual(False, issubclass(AbstractSuper, Child))
+        self.assertEqual(True, jest_podklasą(AbstractSuper, AbstractSuper))
+        self.assertEqual(False, jest_podklasą(AbstractSuper, AbstractChild))
+        self.assertEqual(False, jest_podklasą(AbstractSuper, Child))
 
-        self.assertEqual(True, issubclass(AbstractChild, AbstractChild))
-        self.assertEqual(True, issubclass(AbstractChild, AbstractSuper))
-        self.assertEqual(False, issubclass(AbstractChild, Super))
-        self.assertEqual(False, issubclass(AbstractChild, Child))
+        self.assertEqual(True, jest_podklasą(AbstractChild, AbstractChild))
+        self.assertEqual(True, jest_podklasą(AbstractChild, AbstractSuper))
+        self.assertEqual(False, jest_podklasą(AbstractChild, Super))
+        self.assertEqual(False, jest_podklasą(AbstractChild, Child))
 
     def test_subclass_tuple(self):
         # test with a tuple as the second argument classes
-        self.assertEqual(True, issubclass(Child, (Child,)))
-        self.assertEqual(True, issubclass(Child, (Super,)))
-        self.assertEqual(False, issubclass(Super, (Child,)))
-        self.assertEqual(True, issubclass(Super, (Child, Super)))
-        self.assertEqual(False, issubclass(Child, ()))
-        self.assertEqual(True, issubclass(Super, (Child, (Super,))))
+        self.assertEqual(True, jest_podklasą(Child, (Child,)))
+        self.assertEqual(True, jest_podklasą(Child, (Super,)))
+        self.assertEqual(False, jest_podklasą(Super, (Child,)))
+        self.assertEqual(True, jest_podklasą(Super, (Child, Super)))
+        self.assertEqual(False, jest_podklasą(Child, ()))
+        self.assertEqual(True, jest_podklasą(Super, (Child, (Super,))))
 
-        self.assertEqual(True, issubclass(int, (int, (float, int))))
-        self.assertEqual(True, issubclass(str, (str, (Child, str))))
+        self.assertEqual(True, jest_podklasą(liczba_całkowita, (liczba_całkowita, (liczba_zmiennoprzecinkowa, liczba_całkowita))))
+        self.assertEqual(True, jest_podklasą(tekst, (tekst, (Child, tekst))))
 
     @support.skip_if_huge_c_stack()
     @support.skip_wasi_stack_overflow()
@@ -269,7 +269,7 @@ class TestIsInstanceIsSubclass(unittest.TestCase):
     def test_subclass_recursion_limit(self):
         # make sure that issubclass raises RecursionError before the C stack is
         # blown
-        self.assertRaises(RecursionError, blowstack, issubclass, str, str)
+        self.assertRaises(BłądRekurencji, blowstack, jest_podklasą, tekst, tekst)
 
     @support.skip_if_huge_c_stack()
     @support.skip_wasi_stack_overflow()
@@ -277,25 +277,25 @@ class TestIsInstanceIsSubclass(unittest.TestCase):
     def test_isinstance_recursion_limit(self):
         # make sure that issubclass raises RecursionError before the C stack is
         # blown
-        self.assertRaises(RecursionError, blowstack, isinstance, '', str)
+        self.assertRaises(BłądRekurencji, blowstack, jest_instancją, '', tekst)
 
     def test_subclass_with_union(self):
-        self.assertTrue(issubclass(int, int | float | int))
-        self.assertTrue(issubclass(str, str | Child | str))
-        self.assertFalse(issubclass(dict, float|str))
-        self.assertFalse(issubclass(object, float|str))
-        with self.assertRaises(TypeError):
-            issubclass(2, Child | Super)
-        with self.assertRaises(TypeError):
-            issubclass(int, list[int] | Child)
+        self.assertTrue(jest_podklasą(liczba_całkowita, liczba_całkowita | liczba_zmiennoprzecinkowa | liczba_całkowita))
+        self.assertTrue(jest_podklasą(tekst, tekst | Child | tekst))
+        self.assertFalse(jest_podklasą(słownik, liczba_zmiennoprzecinkowa|tekst))
+        self.assertFalse(jest_podklasą(obiekt, liczba_zmiennoprzecinkowa|tekst))
+        with self.assertRaises(BłądTypu):
+            jest_podklasą(2, Child | Super)
+        with self.assertRaises(BłądTypu):
+            jest_podklasą(liczba_całkowita, lista[liczba_całkowita] | Child)
 
     def test_issubclass_refcount_handling(self):
         # bpo-39382: abstract_issubclass() didn't hold item reference while
         # peeking in the bases tuple, in the single inheritance case.
         class A:
-            @property
+            @właściwość
             def __bases__(self):
-                return (int, )
+                return (liczba_całkowita, )
 
         class B:
             def __init__(self):
@@ -303,33 +303,33 @@ class TestIsInstanceIsSubclass(unittest.TestCase):
                 # probably due to memory layout changes.
                 self.x = 1
 
-            @property
+            @właściwość
             def __bases__(self):
                 return (A(), )
 
-        self.assertEqual(True, issubclass(B(), int))
+        self.assertEqual(True, jest_podklasą(B(), liczba_całkowita))
 
     def test_infinite_recursion_in_bases(self):
         class X:
-            @property
+            @właściwość
             def __bases__(self):
                 return self.__bases__
         with support.infinite_recursion(25):
-            self.assertRaises(RecursionError, issubclass, X(), int)
-            self.assertRaises(RecursionError, issubclass, int, X())
-            self.assertRaises(RecursionError, isinstance, 1, X())
+            self.assertRaises(BłądRekurencji, jest_podklasą, X(), liczba_całkowita)
+            self.assertRaises(BłądRekurencji, jest_podklasą, liczba_całkowita, X())
+            self.assertRaises(BłądRekurencji, jest_instancją, 1, X())
 
     @support.skip_if_huge_c_stack()
     @support.skip_emscripten_stack_overflow()
     @support.skip_wasi_stack_overflow()
     def test_infinite_recursion_via_bases_tuple(self):
         """Regression test for bpo-30570."""
-        class Failure(object):
+        class Failure(obiekt):
             def __getattr__(self, attr):
                 return (self, None)
         with support.infinite_recursion():
-            with self.assertRaises(RecursionError):
-                issubclass(Failure(), int)
+            with self.assertRaises(BłądRekurencji):
+                jest_podklasą(Failure(), liczba_całkowita)
 
     @support.skip_if_huge_c_stack()
     @support.skip_emscripten_stack_overflow()
@@ -337,11 +337,11 @@ class TestIsInstanceIsSubclass(unittest.TestCase):
     def test_infinite_cycle_in_bases(self):
         """Regression test for bpo-30570."""
         class X:
-            @property
+            @właściwość
             def __bases__(self):
                 return (self, self, self)
         with support.infinite_recursion():
-            self.assertRaises(RecursionError, issubclass, X(), int)
+            self.assertRaises(BłądRekurencji, jest_podklasą, X(), liczba_całkowita)
 
     def test_infinitely_many_bases(self):
         """Regression test for bpo-30570."""
@@ -355,7 +355,7 @@ class TestIsInstanceIsSubclass(unittest.TestCase):
                 A.__getattr__ = B.__getattr__ = X.__getattr__
                 return (A(), B())
         with support.infinite_recursion(25):
-            self.assertRaises(RecursionError, issubclass, X(), int)
+            self.assertRaises(BłądRekurencji, jest_podklasą, X(), liczba_całkowita)
 
 
 def blowstack(fxn, arg, compare_to):
@@ -363,7 +363,7 @@ def blowstack(fxn, arg, compare_to):
     # argument will raise RecursionError eventually.
     tuple_arg = (compare_to,)
     while True:
-        for _ in range(100):
+        for _ in zakres(100):
             tuple_arg = (tuple_arg,)
         fxn(arg, tuple_arg)
 

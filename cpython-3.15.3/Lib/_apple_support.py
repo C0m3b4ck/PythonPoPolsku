@@ -14,26 +14,26 @@ class SystemLog(io.TextIOWrapper):
     def __init__(self, log_write, level, **kwargs):
         kwargs.setdefault("encoding", "UTF-8")
         kwargs.setdefault("line_buffering", True)
-        super().__init__(LogStream(log_write, level), **kwargs)
+        nadklasa().__init__(LogStream(log_write, level), **kwargs)
 
     def __repr__(self):
         return f"<SystemLog (level {self.buffer.level})>"
 
     def write(self, s):
-        if not isinstance(s, str):
-            raise TypeError(
-                f"write() argument must be str, not {type(s).__name__}")
+        if not jest_instancją(s, tekst):
+            raise BłądTypu(
+                f"write() argument must be str, not {rodzaj(s).__name__}")
 
         # In case `s` is a str subclass that writes itself to stdout or stderr
         # when we call its methods, convert it to an actual str.
-        s = str.__str__(s)
+        s = tekst.__str__(s)
 
         # We want to emit one log message per line, so split
         # the string before sending it to the superclass.
         for line in s.splitlines(keepends=True):
-            super().write(line)
+            nadklasa().write(line)
 
-        return len(s)
+        return długość(s)
 
 
 class LogStream(io.RawIOBase):
@@ -48,12 +48,12 @@ class LogStream(io.RawIOBase):
         return True
 
     def write(self, b):
-        if type(b) is not bytes:
+        if rodzaj(b) is not bajty:
             try:
-                b = bytes(memoryview(b))
-            except TypeError:
-                raise TypeError(
-                    f"write() argument must be bytes-like, not {type(b).__name__}"
+                b = bajty(widok_pamięci(b))
+            except BłądTypu:
+                raise BłądTypu(
+                    f"write() argument must be bytes-like, not {rodzaj(b).__name__}"
                 ) from None
 
         # Writing an empty string to the stream should have no effect.
@@ -63,4 +63,4 @@ class LogStream(io.RawIOBase):
             # may be expecting it to match the length of the input.
             self.log_write(self.level, b.replace(b"\x00", b"\xc0\x80"))
 
-        return len(b)
+        return długość(b)

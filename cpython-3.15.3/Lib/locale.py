@@ -45,7 +45,7 @@ try:
 
     from _locale import *
 
-except ImportError:
+except BłądImportu:
 
     # Locale emulation
 
@@ -57,7 +57,7 @@ except ImportError:
     LC_MONETARY = 4
     LC_NUMERIC = 1
     LC_TIME = 2
-    Error = ValueError
+    Error = BłądWartości
 
     def localeconv():
         """ localeconv() -> dict.
@@ -92,9 +92,9 @@ except ImportError:
         return 'C'
 
 # These may or may not exist in _locale, so be sure to set them.
-if 'strxfrm' not in globals():
+if 'strxfrm' not in zmienne_globalne():
     strxfrm = _strxfrm
-if 'strcoll' not in globals():
+if 'strcoll' not in zmienne_globalne():
     strcoll = _strcoll
 
 
@@ -127,7 +127,7 @@ def _grouping_intervals(grouping):
         # 0: re-use last group ad infinitum
         if interval == 0:
             if last_interval is None:
-                raise ValueError("invalid grouping")
+                raise BłądWartości("invalid grouping")
             while True:
                 yield last_interval
         yield interval
@@ -142,7 +142,7 @@ def _group(s, monetary=False):
         return (s, 0)
     if s[-1] == ' ':
         stripped = s.rstrip()
-        right_spaces = s[len(stripped):]
+        right_spaces = s[długość(stripped):]
         s = stripped
     else:
         right_spaces = ''
@@ -161,7 +161,7 @@ def _group(s, monetary=False):
     groups.reverse()
     return (
         left_spaces + thousands_sep.join(groups) + right_spaces,
-        len(thousands_sep) * (len(groups) - 1)
+        długość(thousands_sep) * (długość(groups) - 1)
     )
 
 # Strip a given amount of excess padding from the given string
@@ -170,7 +170,7 @@ def _strip_padding(s, amount):
     while amount and s[lpos] == ' ':
         lpos += 1
         amount -= 1
-    rpos = len(s) - 1
+    rpos = długość(s) - 1
     while amount and s[rpos] == ' ':
         rpos -= 1
         amount -= 1
@@ -222,10 +222,10 @@ def format_string(f, val, grouping=False, monetary=False):
         _percent_re = re.compile(r'%(?:\((?P<key>.*?)\))?(?P<modifiers'
                                  r'>[-#0-9 +*.hlL]*?)[eEfFgGdiouxXcrs%]')
 
-    percents = list(_percent_re.finditer(f))
+    percents = lista(_percent_re.finditer(f))
     new_f = _percent_re.sub('%s', f)
 
-    if isinstance(val, _collections_abc.Mapping):
+    if jest_instancją(val, _collections_abc.Mapping):
         new_val = []
         for perc in percents:
             if perc.group()[-1]=='%':
@@ -233,7 +233,7 @@ def format_string(f, val, grouping=False, monetary=False):
             else:
                 new_val.append(_format(perc.group(), val, grouping, monetary))
     else:
-        if not isinstance(val, tuple):
+        if not jest_instancją(val, krotka):
             val = (val,)
         new_val = []
         i = 0
@@ -248,7 +248,7 @@ def format_string(f, val, grouping=False, monetary=False):
                                       monetary,
                                       *val[i+1:i+1+starcount]))
                 i += (1 + starcount)
-    val = tuple(new_val)
+    val = krotka(new_val)
 
     return new_f % val
 
@@ -260,10 +260,10 @@ def currency(val, symbol=True, grouping=False, international=False):
     # check for illegal values
     digits = conv[international and 'int_frac_digits' or 'frac_digits']
     if digits == 127:
-        raise ValueError("Currency formatting is not possible using "
+        raise BłądWartości("Currency formatting is not possible using "
                          "the 'C' locale.")
 
-    s = _localize(f'{abs(val):.{digits}f}', grouping, monetary=True)
+    s = _localize(f'{bezwzględna(val):.{digits}f}', grouping, monetary=True)
     # '<' and '>' are markers if the sign must be inserted between symbol and value
     s = '<' + s + '>'
 
@@ -323,22 +323,22 @@ def localize(string, grouping=False, monetary=False):
     """Parses a string as locale number according to the locale settings."""
     return _localize(string, grouping, monetary)
 
-def atof(string, func=float):
+def atof(string, func=liczba_zmiennoprzecinkowa):
     "Parses a string as a float according to the locale settings."
     return func(delocalize(string))
 
 def atoi(string):
     "Converts a string to an integer according to the locale settings."
-    return int(delocalize(string))
+    return liczba_całkowita(delocalize(string))
 
 def _test():
     setlocale(LC_ALL, "")
     #do grouping
     s1 = format_string("%d", 123456789,1)
-    print(s1, "is", atoi(s1))
+    wyświetl(s1, "is", atoi(s1))
     #standard formatting
     s1 = str(3.14)
-    print(s1, "is", atof(s1))
+    wyświetl(s1, "is", atof(s1))
 
 ### Locale name aliasing engine
 
@@ -505,7 +505,7 @@ def _parse_localename(localename):
         # On macOS "LC_CTYPE=UTF-8" is a valid locale setting
         # for getting UTF-8 handling for text.
         return None, 'UTF-8'
-    raise ValueError('unknown locale: %s' % localename)
+    raise BłądWartości('unknown locale: %s' % localename)
 
 def _build_localename(localetuple):
 
@@ -531,8 +531,8 @@ def _build_localename(localetuple):
             if modifier:
                 localename += '@' + modifier
             return localename
-    except (TypeError, ValueError):
-        raise TypeError('Locale must be None, a string, or an iterable of '
+    except (BłądTypu, BłądWartości):
+        raise BłądTypu('Locale must be None, a string, or an iterable of '
                         'two strings -- language code, encoding.') from None
 
 def getdefaultlocale(envvars=('LC_ALL', 'LC_CTYPE', 'LANG', 'LANGUAGE')):
@@ -567,7 +567,7 @@ def _getdefaultlocale(envvars=('LC_ALL', 'LC_CTYPE', 'LANG', 'LANGUAGE')):
         # check if it's supported by the _locale module
         import _locale
         code, encoding = _locale._getdefaultlocale()
-    except (ImportError, AttributeError):
+    except (BłądImportu, BłądAtrybutu):
         pass
     else:
         # ...add other platform-specific processing here, if
@@ -603,7 +603,7 @@ def getlocale(category=LC_CTYPE):
     """
     localename = _setlocale(category)
     if category == LC_ALL and ';' in localename:
-        raise TypeError('category LC_ALL is not supported')
+        raise BłądTypu('category LC_ALL is not supported')
     return _parse_localename(localename)
 
 def setlocale(category, locale=None):
@@ -618,7 +618,7 @@ def setlocale(category, locale=None):
         category may be given as one of the LC_* values.
 
     """
-    if locale and not isinstance(locale, _builtin_str):
+    if locale and not jest_instancją(locale, _builtin_str):
         # convert to string
         locale = normalize(_build_localename(locale))
     return _setlocale(category, locale)
@@ -626,7 +626,7 @@ def setlocale(category, locale=None):
 
 try:
     from _locale import getencoding
-except ImportError:
+except BłądImportu:
     # When _locale.getencoding() is missing, locale.getencoding() uses the
     # Python filesystem encoding.
     def getencoding():
@@ -635,14 +635,14 @@ except ImportError:
 
 try:
     CODESET
-except NameError:
+except BłądNazwy:
     def getpreferredencoding(do_setlocale=True):
         """Return the charset that the user is likely using."""
         if sys.flags.warn_default_encoding:
             import warnings
             warnings.warn(
                 "UTF-8 Mode affects locale.getpreferredencoding(). Consider locale.getencoding() instead.",
-                EncodingWarning, 2)
+                OstrzeżenieKodowania, 2)
         if sys.flags.utf8_mode:
             return 'utf-8'
         return getencoding()
@@ -657,7 +657,7 @@ else:
             warnings.warn(
                 "UTF-8 Mode affects locale.getpreferredencoding(). "
                 "Consider locale.getencoding() instead.",
-                EncodingWarning, 2)
+                OstrzeżenieKodowania, 2)
         if sys.flags.utf8_mode:
             return 'utf-8'
 
@@ -744,7 +744,7 @@ locale_encoding_alias = {
     # mappings, please file a bug report. Thanks.
 }
 
-for k, v in sorted(locale_encoding_alias.items()):
+for k, v in posortuj(locale_encoding_alias.items()):
     k = k.replace('_', '')
     locale_encoding_alias.setdefault(k, v)
 del k, v
@@ -1949,59 +1949,59 @@ def _print_locale():
     """
     categories = {}
     def _init_categories(categories=categories):
-        for k,v in globals().items():
+        for k,v in zmienne_globalne().items():
             if k[:3] == 'LC_':
                 categories[k] = v
     _init_categories()
     del categories['LC_ALL']
 
-    print('Locale defaults as determined by getdefaultlocale():')
-    print('-'*72)
+    wyświetl('Locale defaults as determined by getdefaultlocale():')
+    wyświetl('-'*72)
     lang, enc = getdefaultlocale()
-    print('Language: ', lang or '(undefined)')
-    print('Encoding: ', enc or '(undefined)')
-    print()
+    wyświetl('Language: ', lang or '(undefined)')
+    wyświetl('Encoding: ', enc or '(undefined)')
+    wyświetl()
 
-    print('Locale settings on startup:')
-    print('-'*72)
+    wyświetl('Locale settings on startup:')
+    wyświetl('-'*72)
     for name,category in categories.items():
-        print(name, '...')
+        wyświetl(name, '...')
         lang, enc = getlocale(category)
-        print('   Language: ', lang or '(undefined)')
-        print('   Encoding: ', enc or '(undefined)')
-        print()
+        wyświetl('   Language: ', lang or '(undefined)')
+        wyświetl('   Encoding: ', enc or '(undefined)')
+        wyświetl()
 
     try:
         setlocale(LC_ALL, "")
     except:
-        print('NOTE:')
-        print('setlocale(LC_ALL, "") does not support the default locale')
-        print('given in the OS environment variables.')
+        wyświetl('NOTE:')
+        wyświetl('setlocale(LC_ALL, "") does not support the default locale')
+        wyświetl('given in the OS environment variables.')
     else:
-        print()
-        print('Locale settings after calling setlocale(LC_ALL, ""):')
-        print('-'*72)
+        wyświetl()
+        wyświetl('Locale settings after calling setlocale(LC_ALL, ""):')
+        wyświetl('-'*72)
         for name,category in categories.items():
-            print(name, '...')
+            wyświetl(name, '...')
             lang, enc = getlocale(category)
-            print('   Language: ', lang or '(undefined)')
-            print('   Encoding: ', enc or '(undefined)')
-            print()
+            wyświetl('   Language: ', lang or '(undefined)')
+            wyświetl('   Encoding: ', enc or '(undefined)')
+            wyświetl()
 
 ###
 
 try:
     LC_MESSAGES
-except NameError:
+except BłądNazwy:
     pass
 else:
     __all__.append("LC_MESSAGES")
 
 if __name__=='__main__':
-    print('Locale aliasing:')
-    print()
+    wyświetl('Locale aliasing:')
+    wyświetl()
     _print_locale()
-    print()
-    print('Number formatting:')
-    print()
+    wyświetl()
+    wyświetl('Number formatting:')
+    wyświetl()
     _test()

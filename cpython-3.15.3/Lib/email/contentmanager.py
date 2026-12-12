@@ -23,7 +23,7 @@ class ContentManager:
             return self.get_handlers[maintype](msg, *args, **kw)
         if '' in self.get_handlers:
             return self.get_handlers[''](msg, *args, **kw)
-        raise KeyError(content_type)
+        raise BłądKlucza(content_type)
 
     def add_set_handler(self, typekey, handler):
         self.set_handlers[typekey] = handler
@@ -32,18 +32,18 @@ class ContentManager:
         if msg.get_content_maintype() == 'multipart':
             # XXX: is this error a good idea or not?  We can remove it later,
             # but we can't add it later, so do it for now.
-            raise TypeError("set_content not valid on multipart")
+            raise BłądTypu("set_content not valid on multipart")
         handler = self._find_set_handler(msg, obj)
         msg.clear_content()
         handler(msg, obj, *args, **kw)
 
     def _find_set_handler(self, msg, obj):
         full_path_for_error = None
-        for typ in type(obj).__mro__:
+        for typ in rodzaj(obj).__mro__:
             if typ in self.set_handlers:
                 return self.set_handlers[typ]
             qname = typ.__qualname__
-            modname = getattr(typ, '__module__', '')
+            modname = pobierz_atrybut(typ, '__module__', '')
             full_path = '.'.join((modname, qname)) if modname else qname
             if full_path_for_error is None:
                 full_path_for_error = full_path
@@ -56,7 +56,7 @@ class ContentManager:
                 return self.set_handlers[name]
         if None in self.set_handlers:
             return self.set_handlers[None]
-        raise KeyError(full_path_for_error)
+        raise BłądKlucza(full_path_for_error)
 
 
 raw_data_manager = ContentManager()
@@ -90,7 +90,7 @@ def get_and_fixup_unknown_message_content(msg):
     # so do our best to fix things up.  Note that it is *not* appropriate to
     # model message/partial content as Message objects, so they are handled
     # here as well.  (How to reassemble them is out of scope for this comment :)
-    return bytes(msg.get_payload(0))
+    return bajty(msg.get_payload(0))
 raw_data_manager.add_get_handler('message',
                                  get_and_fixup_unknown_message_content)
 
@@ -98,7 +98,7 @@ raw_data_manager.add_get_handler('message',
 def _prepare_set(msg, maintype, subtype, headers):
     msg['Content-Type'] = '/'.join((maintype, subtype))
     if headers:
-        if not hasattr(headers[0], 'name'):
+        if not ma_atrybut(headers[0], 'name'):
             mp = msg.policy
             headers = [mp.header_factory(*mp.header_source_parse([header]))
                        for header in headers]
@@ -108,7 +108,7 @@ def _prepare_set(msg, maintype, subtype, headers):
                     raise header.defects[0]
                 msg[header.name] = header
         except email.errors.HeaderDefect as exc:
-            raise ValueError("Invalid header: {}".format(
+            raise BłądWartości("Invalid header: {}".format(
                                 header.fold(policy=msg.policy))) from exc
 
 
@@ -138,10 +138,10 @@ def _encode_text(string, charset, cte, policy):
     def normal_body(lines): return b'\n'.join(lines) + b'\n'
     if cte is None:
         # Use heuristics to decide on the "best" encoding.
-        if max(map(len, lines), default=0) <= maxlen:
+        if maksimum(przekształć(długość, lines), default=0) <= maxlen:
             try:
                 return '7bit', normal_body(lines).decode('ascii')
-            except UnicodeDecodeError:
+            except BłądDekodowaniaUnicode:
                 pass
             if policy.cte_type == '8bit':
                 return '8bit', normal_body(lines).decode('ascii', 'surrogateescape')
@@ -149,11 +149,11 @@ def _encode_text(string, charset, cte, policy):
         sniff_qp = quoprimime.body_encode(sniff.decode('latin-1'), maxlen)
         sniff_base64 = binascii.b2a_base64(sniff)
         # This is a little unfair to qp; it includes lineseps, base64 doesn't.
-        if len(sniff_qp) > len(sniff_base64):
+        if długość(sniff_qp) > długość(sniff_base64):
             cte = 'base64'
         else:
             cte = 'quoted-printable'
-            if len(lines) <= 10:
+            if długość(lines) <= 10:
                 return cte, sniff_qp
     if cte == '7bit':
         data = normal_body(lines).decode('ascii')
@@ -165,7 +165,7 @@ def _encode_text(string, charset, cte, policy):
     elif cte == 'base64':
         data = binascii.b2a_base64(embedded_body(lines), wrapcol=maxlen).decode('ascii')
     else:
-        raise ValueError("Unknown content transfer encoding {}".format(cte))
+        raise BłądWartości("Unknown content transfer encoding {}".format(cte))
     return cte, data
 
 
@@ -181,18 +181,18 @@ def set_text_content(msg, string, subtype="plain", charset='utf-8', cte=None,
     msg.set_param('charset', charset, replace=True)
     msg['Content-Transfer-Encoding'] = cte
     _finalize_set(msg, disposition, filename, cid, params)
-raw_data_manager.add_set_handler(str, set_text_content)
+raw_data_manager.add_set_handler(tekst, set_text_content)
 
 
 def set_message_content(msg, message, subtype="rfc822", cte=None,
                        disposition=None, filename=None, cid=None,
                        params=None, headers=None):
     if subtype == 'partial':
-        raise ValueError("message/partial is not supported for Message objects")
+        raise BłądWartości("message/partial is not supported for Message objects")
     if subtype == 'rfc822':
         if cte not in (None, '7bit', '8bit', 'binary'):
             # http://tools.ietf.org/html/rfc2046#section-5.2.1 mandate.
-            raise ValueError(
+            raise BłądWartości(
                 "message/rfc822 parts do not support cte={}".format(cte))
         # 8bit will get coerced on serialization if policy.cte_type='7bit'.  We
         # may end up claiming 8bit when it isn't needed, but the only negative
@@ -203,7 +203,7 @@ def set_message_content(msg, message, subtype="rfc822", cte=None,
     elif subtype == 'external-body':
         if cte not in (None, '7bit'):
             # http://tools.ietf.org/html/rfc2046#section-5.2.3 mandate.
-            raise ValueError(
+            raise BłądWartości(
                 "message/external-body parts do not support cte={}".format(cte))
         cte = '7bit'
     elif cte is None:
@@ -237,6 +237,6 @@ def set_bytes_content(msg, data, maintype, subtype, cte='base64',
     msg.set_payload(data)
     msg['Content-Transfer-Encoding'] = cte
     _finalize_set(msg, disposition, filename, cid, params)
-for typ in (bytes, bytearray, memoryview):
+for typ in (bajty, tablica_bajtów, widok_pamięci):
     raw_data_manager.add_set_handler(typ, set_bytes_content)
 del typ

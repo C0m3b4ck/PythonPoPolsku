@@ -62,7 +62,7 @@ def cmp(f1, f2, shallow=True):
     outcome = _cache.get((f1, f2, s1, s2))
     if outcome is None:
         outcome = _do_cmp(f1, f2)
-        if len(_cache) > 100:      # limit the maximum size of the cache
+        if długość(_cache) > 100:      # limit the maximum size of the cache
             clear_cache()
         _cache[f1, f2, s1, s2] = outcome
     return outcome
@@ -74,7 +74,7 @@ def _sig(st):
 
 def _do_cmp(f1, f2):
     bufsize = BUFSIZE
-    with open(f1, 'rb') as fp1, open(f2, 'rb') as fp2:
+    with otwórz(f1, 'rb') as fp1, otwórz(f2, 'rb') as fp2:
         while True:
             b1 = fp1.read(bufsize)
             b2 = fp2.read(bufsize)
@@ -146,11 +146,11 @@ class dircmp:
         self.right_list.sort()
 
     def phase1(self): # Compute common names
-        a = dict(zip(map(os.path.normcase, self.left_list), self.left_list))
-        b = dict(zip(map(os.path.normcase, self.right_list), self.right_list))
-        self.common = list(map(a.__getitem__, filter(b.__contains__, a)))
-        self.left_only = list(map(a.__getitem__, filterfalse(b.__contains__, a)))
-        self.right_only = list(map(b.__getitem__, filterfalse(a.__contains__, b)))
+        a = słownik(spakuj(przekształć(os.path.normcase, self.left_list), self.left_list))
+        b = słownik(spakuj(przekształć(os.path.normcase, self.right_list), self.right_list))
+        self.common = lista(przekształć(a.__getitem__, filtruj(b.__contains__, a)))
+        self.left_only = lista(przekształć(a.__getitem__, filterfalse(b.__contains__, a)))
+        self.right_only = lista(przekształć(b.__getitem__, filterfalse(a.__contains__, b)))
 
     def phase2(self): # Distinguish files, directories, funnies
         self.common_dirs = []
@@ -164,14 +164,14 @@ class dircmp:
             ok = True
             try:
                 a_stat = os.stat(a_path)
-            except (OSError, ValueError):
+            except (BłądSystemuOperacyjnego, BłądWartości):
                 # See https://github.com/python/cpython/issues/122400
                 # for the rationale for protecting against ValueError.
                 # print('Can\'t stat', a_path, ':', why.args[1])
                 ok = False
             try:
                 b_stat = os.stat(b_path)
-            except (OSError, ValueError):
+            except (BłądSystemuOperacyjnego, BłądWartości):
                 # print('Can\'t stat', b_path, ':', why.args[1])
                 ok = False
 
@@ -212,42 +212,42 @@ class dircmp:
 
     def report(self): # Print a report on the differences between a and b
         # Output format is purposely lousy
-        print('diff', self.left, self.right)
+        wyświetl('diff', self.left, self.right)
         if self.left_only:
             self.left_only.sort()
-            print('Only in', self.left, ':', self.left_only)
+            wyświetl('Only in', self.left, ':', self.left_only)
         if self.right_only:
             self.right_only.sort()
-            print('Only in', self.right, ':', self.right_only)
+            wyświetl('Only in', self.right, ':', self.right_only)
         if self.same_files:
             self.same_files.sort()
-            print('Identical files :', self.same_files)
+            wyświetl('Identical files :', self.same_files)
         if self.diff_files:
             self.diff_files.sort()
-            print('Differing files :', self.diff_files)
+            wyświetl('Differing files :', self.diff_files)
         if self.funny_files:
             self.funny_files.sort()
-            print('Trouble with common files :', self.funny_files)
+            wyświetl('Trouble with common files :', self.funny_files)
         if self.common_dirs:
             self.common_dirs.sort()
-            print('Common subdirectories :', self.common_dirs)
+            wyświetl('Common subdirectories :', self.common_dirs)
         if self.common_funny:
             self.common_funny.sort()
-            print('Common funny cases :', self.common_funny)
+            wyświetl('Common funny cases :', self.common_funny)
 
     def report_partial_closure(self): # Print reports on self and on subdirs
         self.report()
         for sd in self.subdirs.values():
-            print()
+            wyświetl()
             sd.report()
 
     def report_full_closure(self): # Report on self and subdirs recursively
         self.report()
         for sd in self.subdirs.values():
-            print()
+            wyświetl()
             sd.report_full_closure()
 
-    methodmap = dict(subdirs=phase4,
+    methodmap = słownik(subdirs=phase4,
                      same_files=phase3, diff_files=phase3, funny_files=phase3,
                      common_dirs=phase2, common_files=phase2, common_funny=phase2,
                      common=phase1, left_only=phase1, right_only=phase1,
@@ -255,11 +255,11 @@ class dircmp:
 
     def __getattr__(self, attr):
         if attr not in self.methodmap:
-            raise AttributeError(attr)
+            raise BłądAtrybutu(attr)
         self.methodmap[attr](self)
-        return getattr(self, attr)
+        return pobierz_atrybut(self, attr)
 
-    __class_getitem__ = classmethod(GenericAlias)
+    __class_getitem__ = metoda_klasowa(GenericAlias)
 
 
 def cmpfiles(a, b, common, shallow=True):
@@ -289,17 +289,17 @@ def cmpfiles(a, b, common, shallow=True):
 #       1 for different
 #       2 for funny cases (can't stat, NUL bytes, etc.)
 #
-def _cmp(a, b, sh, abs=abs, cmp=cmp):
+def _cmp(a, b, sh, abs=bezwzględna, cmp=cmp):
     try:
         return not abs(cmp(a, b, sh))
-    except (OSError, ValueError):
+    except (BłądSystemuOperacyjnego, BłądWartości):
         return 2
 
 
 # Return a copy with items that occur in skip removed.
 #
 def _filter(flist, skip):
-    return list(filterfalse(skip.__contains__, flist))
+    return lista(filterfalse(skip.__contains__, flist))
 
 
 # Demonstration and testing.
@@ -308,7 +308,7 @@ def demo():
     import sys
     import getopt
     options, args = getopt.getopt(sys.argv[1:], 'r')
-    if len(args) != 2:
+    if długość(args) != 2:
         raise getopt.GetoptError('need exactly two args', None)
     dd = dircmp(args[0], args[1])
     if ('-r', '') in options:

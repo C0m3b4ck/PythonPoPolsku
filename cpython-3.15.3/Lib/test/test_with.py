@@ -25,7 +25,7 @@ async def do_async_with(obj):
 
 class MockContextManager(_GeneratorContextManager):
     def __init__(self, *args):
-        super().__init__(*args)
+        nadklasa().__init__(*args)
         self.enter_called = False
         self.exit_called = False
         self.exit_args = None
@@ -47,7 +47,7 @@ def mock_contextmanager(func):
     return helper
 
 
-class MockResource(object):
+class MockResource(obiekt):
     def __init__(self):
         self.yielded = False
         self.stopped = False
@@ -63,7 +63,7 @@ def mock_contextmanager_generator():
         mock.stopped = True
 
 
-class Nested(object):
+class Nested(obiekt):
 
     def __init__(self, *managers):
         self.managers = managers
@@ -71,7 +71,7 @@ class Nested(object):
 
     def __enter__(self):
         if self.entered is not None:
-            raise RuntimeError("Context is not reentrant")
+            raise BłądWykonania("Context is not reentrant")
         self.entered = deque()
         vars = []
         try:
@@ -92,8 +92,8 @@ class Nested(object):
             try:
                 if mgr.__exit__(*ex):
                     ex = (None, None, None)
-            except BaseException as e:
-                ex = (type(e), e, e.__traceback__)
+            except BłądPodstawowy as e:
+                ex = (rodzaj(e), e, e.__traceback__)
         self.entered = None
         if ex is not exc_info:
             raise ex
@@ -120,13 +120,13 @@ class FailureTestCase(unittest.TestCase):
     def testNameError(self):
         def fooNotDeclared():
             with foo: pass
-        self.assertRaises(NameError, fooNotDeclared)
+        self.assertRaises(BłądNazwy, fooNotDeclared)
 
     def testEnterAttributeError(self):
         class LacksEnter:
             def __exit__(self, type, value, traceback): ...
 
-        with self.assertRaisesRegex(TypeError, re.escape((
+        with self.assertRaisesRegex(BłądTypu, re.escape((
             "object does not support the context manager protocol "
             "(missed __enter__ method)"
         ))):
@@ -141,9 +141,9 @@ class FailureTestCase(unittest.TestCase):
             "(missed __exit__ method)"
         ))
         # a missing __exit__ is reported missing before a missing __enter__
-        with self.assertRaisesRegex(TypeError, msg):
-            do_with(object())
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
+            do_with(obiekt())
+        with self.assertRaisesRegex(BłądTypu, msg):
             do_with(LacksExit())
 
     def testWithForAsyncManager(self):
@@ -151,7 +151,7 @@ class FailureTestCase(unittest.TestCase):
             async def __aenter__(self): ...
             async def __aexit__(self, type, value, traceback): ...
 
-        with self.assertRaisesRegex(TypeError, re.escape((
+        with self.assertRaisesRegex(BłądTypu, re.escape((
             "object does not support the context manager protocol "
             "(missed __exit__ method) but it supports the asynchronous "
             "context manager protocol. Did you mean to use 'async with'?"
@@ -162,7 +162,7 @@ class FailureTestCase(unittest.TestCase):
         class LacksAsyncEnter:
             async def __aexit__(self, type, value, traceback): ...
 
-        with self.assertRaisesRegex(TypeError, re.escape((
+        with self.assertRaisesRegex(BłądTypu, re.escape((
             "object does not support the asynchronous context manager protocol "
             "(missed __aenter__ method)"
         ))):
@@ -177,9 +177,9 @@ class FailureTestCase(unittest.TestCase):
             "(missed __aexit__ method)"
         ))
         # a missing __aexit__ is reported missing before a missing __aenter__
-        with self.assertRaisesRegex(TypeError, msg):
-            do_async_with(object()).send(None)
-        with self.assertRaisesRegex(TypeError, msg):
+        with self.assertRaisesRegex(BłądTypu, msg):
+            do_async_with(obiekt()).send(None)
+        with self.assertRaisesRegex(BłądTypu, msg):
             do_async_with(LacksAsyncExit()).send(None)
 
     def testAsyncWithForSyncManager(self):
@@ -187,7 +187,7 @@ class FailureTestCase(unittest.TestCase):
             def __enter__(self): ...
             def __exit__(self, type, value, traceback): ...
 
-        with self.assertRaisesRegex(TypeError, re.escape((
+        with self.assertRaisesRegex(BłądTypu, re.escape((
             "object does not support the asynchronous context manager protocol "
             "(missed __aexit__ method) but it supports the context manager "
             "protocol. Did you mean to use 'with'?"
@@ -196,8 +196,8 @@ class FailureTestCase(unittest.TestCase):
 
     def assertRaisesSyntaxError(self, codestr):
         def shouldRaiseSyntaxError(s):
-            compile(s, '', 'single')
-        self.assertRaises(SyntaxError, shouldRaiseSyntaxError, codestr)
+            skompiluj(s, '', 'single')
+        self.assertRaises(BłądSkładni, shouldRaiseSyntaxError, codestr)
 
     def testAssignmentToNoneError(self):
         self.assertRaisesSyntaxError('with mock as None:\n  pass')
@@ -217,9 +217,9 @@ class FailureTestCase(unittest.TestCase):
             '  pass')
 
     def testEnterThrows(self):
-        class EnterThrows(object):
+        class EnterThrows(obiekt):
             def __enter__(self):
-                raise RuntimeError("Enter threw")
+                raise BłądWykonania("Enter threw")
             def __exit__(self, *args):
                 pass
 
@@ -231,25 +231,25 @@ class FailureTestCase(unittest.TestCase):
             # is *not* redefined (because `__enter__` raises)
             with ct as self.foo:  # noqa: F811
                 pass
-        self.assertRaises(RuntimeError, shouldThrow)
+        self.assertRaises(BłądWykonania, shouldThrow)
         self.assertEqual(self.foo, None)
 
     def testExitThrows(self):
-        class ExitThrows(object):
+        class ExitThrows(obiekt):
             def __enter__(self):
                 return
             def __exit__(self, *args):
-                raise RuntimeError(42)
+                raise BłądWykonania(42)
         def shouldThrow():
             with ExitThrows():
                 pass
-        self.assertRaises(RuntimeError, shouldThrow)
+        self.assertRaises(BłądWykonania, shouldThrow)
 
 
-class ContextmanagerAssertionMixin(object):
+class ContextmanagerAssertionMixin(obiekt):
 
     def setUp(self):
-        self.TEST_EXCEPTION = RuntimeError("test exception")
+        self.TEST_EXCEPTION = BłądWykonania("test exception")
 
     def assertInWithManagerInvariants(self, mock_manager):
         self.assertTrue(mock_manager.enter_called)
@@ -282,7 +282,7 @@ class ContextmanagerAssertionMixin(object):
         self.assertTrue(mock_manager.exit_called)
         if exc_type is None:
             self.assertEqual(mock_manager.exit_args[1], self.TEST_EXCEPTION)
-            exc_type = type(self.TEST_EXCEPTION)
+            exc_type = rodzaj(self.TEST_EXCEPTION)
         self.assertEqual(mock_manager.exit_args[0], exc_type)
         # Test the __exit__ arguments. Issue #7853
         self.assertIsInstance(mock_manager.exit_args[1], exc_type)
@@ -371,7 +371,7 @@ class NestedNonexceptionalTestCase(unittest.TestCase,
         def shouldThrowValueError():
             with Nested(mock_contextmanager_generator()) as (foo, bar):
                 pass
-        self.assertRaises(ValueError, shouldThrowValueError)
+        self.assertRaises(BłądWartości, shouldThrowValueError)
 
     def testSingleArgUnbound(self):
         mock_contextmanager = mock_contextmanager_generator()
@@ -419,7 +419,7 @@ class ExceptionalTestCase(ContextmanagerAssertionMixin, unittest.TestCase):
                 self.assertInWithManagerInvariants(cm)
                 self.assertInWithGeneratorInvariants(self.resource)
                 self.raiseTestException()
-        self.assertRaises(RuntimeError, shouldThrow)
+        self.assertRaises(BłądWykonania, shouldThrow)
         self.assertAfterWithManagerInvariantsWithError(cm)
         self.assertAfterWithGeneratorInvariantsWithError(self.resource)
 
@@ -430,8 +430,8 @@ class ExceptionalTestCase(ContextmanagerAssertionMixin, unittest.TestCase):
                 # Note this relies on the fact that 1 // 0 produces an exception
                 # that is not normalized immediately.
                 1 // 0
-        self.assertRaises(ZeroDivisionError, shouldThrow)
-        self.assertAfterWithManagerInvariantsWithError(cm, ZeroDivisionError)
+        self.assertRaises(BłądDzieleniaPrzezZero, shouldThrow)
+        self.assertAfterWithManagerInvariantsWithError(cm, BłądDzieleniaPrzezZero)
 
     def testNestedSingleStatements(self):
         mock_a = mock_contextmanager_generator()
@@ -444,7 +444,7 @@ class ExceptionalTestCase(ContextmanagerAssertionMixin, unittest.TestCase):
                     self.assertInWithGeneratorInvariants(self.foo)
                     self.assertInWithGeneratorInvariants(self.bar)
                     self.raiseTestException()
-        self.assertRaises(RuntimeError, shouldThrow)
+        self.assertRaises(BłądWykonania, shouldThrow)
         self.assertAfterWithManagerInvariantsWithError(mock_a)
         self.assertAfterWithManagerInvariantsWithError(mock_b)
         self.assertAfterWithGeneratorInvariantsWithError(self.foo)
@@ -462,7 +462,7 @@ class ExceptionalTestCase(ContextmanagerAssertionMixin, unittest.TestCase):
                 self.assertInWithGeneratorInvariants(self.resource_a)
                 self.assertInWithGeneratorInvariants(self.resource_b)
                 self.raiseTestException()
-        self.assertRaises(RuntimeError, shouldThrow)
+        self.assertRaises(BłądWykonania, shouldThrow)
         self.assertAfterWithManagerInvariantsWithError(cm_a)
         self.assertAfterWithManagerInvariantsWithError(cm_b)
         self.assertAfterWithManagerInvariantsWithError(mock_nested)
@@ -480,7 +480,7 @@ class ExceptionalTestCase(ContextmanagerAssertionMixin, unittest.TestCase):
                 self.raiseTestException()
                 with mock_b as self.bar:
                     pass
-        self.assertRaises(RuntimeError, shouldThrow)
+        self.assertRaises(BłądWykonania, shouldThrow)
         self.assertAfterWithManagerInvariantsWithError(mock_a)
         self.assertAfterWithGeneratorInvariantsWithError(self.foo)
 
@@ -501,7 +501,7 @@ class ExceptionalTestCase(ContextmanagerAssertionMixin, unittest.TestCase):
                     self.assertInWithGeneratorInvariants(self.foo)
                     self.assertInWithGeneratorInvariants(self.bar)
                 self.raiseTestException()
-        self.assertRaises(RuntimeError, shouldThrow)
+        self.assertRaises(BłądWykonania, shouldThrow)
         self.assertAfterWithManagerInvariantsWithError(mock_a)
         self.assertAfterWithManagerInvariantsNoError(mock_b)
         self.assertAfterWithGeneratorInvariantsWithError(self.foo)
@@ -515,14 +515,14 @@ class ExceptionalTestCase(ContextmanagerAssertionMixin, unittest.TestCase):
 
         def shouldThrow():
             with cm():
-                raise StopIteration("from with")
+                raise ZatrzymanieIteracji("from with")
 
-        with self.assertRaisesRegex(StopIteration, 'from with'):
+        with self.assertRaisesRegex(ZatrzymanieIteracji, 'from with'):
             shouldThrow()
 
     def testRaisedStopIteration2(self):
         # From bug 1462485
-        class cm(object):
+        class cm(obiekt):
             def __enter__(self):
                 pass
             def __exit__(self, type, value, traceback):
@@ -530,9 +530,9 @@ class ExceptionalTestCase(ContextmanagerAssertionMixin, unittest.TestCase):
 
         def shouldThrow():
             with cm():
-                raise StopIteration("from with")
+                raise ZatrzymanieIteracji("from with")
 
-        with self.assertRaisesRegex(StopIteration, 'from with'):
+        with self.assertRaisesRegex(ZatrzymanieIteracji, 'from with'):
             shouldThrow()
 
     def testRaisedStopIteration3(self):
@@ -544,9 +544,9 @@ class ExceptionalTestCase(ContextmanagerAssertionMixin, unittest.TestCase):
 
         def shouldThrow():
             with cm():
-                raise next(iter([]))
+                raise następny(iterator([]))
 
-        with self.assertRaises(StopIteration):
+        with self.assertRaises(ZatrzymanieIteracji):
             shouldThrow()
 
     def testRaisedGeneratorExit1(self):
@@ -557,13 +557,13 @@ class ExceptionalTestCase(ContextmanagerAssertionMixin, unittest.TestCase):
 
         def shouldThrow():
             with cm():
-                raise GeneratorExit("from with")
+                raise WyjścieGeneratora("from with")
 
-        self.assertRaises(GeneratorExit, shouldThrow)
+        self.assertRaises(WyjścieGeneratora, shouldThrow)
 
     def testRaisedGeneratorExit2(self):
         # From bug 1462485
-        class cm (object):
+        class cm (obiekt):
             def __enter__(self):
                 pass
             def __exit__(self, type, value, traceback):
@@ -571,15 +571,15 @@ class ExceptionalTestCase(ContextmanagerAssertionMixin, unittest.TestCase):
 
         def shouldThrow():
             with cm():
-                raise GeneratorExit("from with")
+                raise WyjścieGeneratora("from with")
 
-        self.assertRaises(GeneratorExit, shouldThrow)
+        self.assertRaises(WyjścieGeneratora, shouldThrow)
 
     def testErrorsInBool(self):
         # issue4589: __exit__ return code may raise an exception
         # when looking at its truth value.
 
-        class cm(object):
+        class cm(obiekt):
             def __init__(self, bool_conversion):
                 class Bool:
                     def __bool__(self):
@@ -598,12 +598,12 @@ class ExceptionalTestCase(ContextmanagerAssertionMixin, unittest.TestCase):
         def falseAsBool():
             with cm(lambda: False):
                 self.fail("Should raise")
-        self.assertRaises(AssertionError, falseAsBool)
+        self.assertRaises(BłądWarunku, falseAsBool)
 
         def failAsBool():
             with cm(lambda: 1//0):
                 self.fail("Should NOT see this")
-        self.assertRaises(ZeroDivisionError, failAsBool)
+        self.assertRaises(BłądDzieleniaPrzezZero, failAsBool)
 
 
 class NonLocalFlowControlTestCase(unittest.TestCase):
@@ -646,7 +646,7 @@ class NonLocalFlowControlTestCase(unittest.TestCase):
             with mock_contextmanager_generator():
                 yield 12
                 yield 13
-        x = list(gen())
+        x = lista(gen())
         self.assertEqual(x, [12, 13])
 
     def testWithRaise(self):
@@ -655,9 +655,9 @@ class NonLocalFlowControlTestCase(unittest.TestCase):
             counter += 1
             with mock_contextmanager_generator():
                 counter += 10
-                raise RuntimeError
+                raise BłądWykonania
             counter += 100 # Not reached
-        except RuntimeError:
+        except BłądWykonania:
             self.assertEqual(counter, 11)
         else:
             self.fail("Didn't raise RuntimeError")
@@ -668,13 +668,13 @@ class AssignmentTargetTestCase(unittest.TestCase):
     def testSingleComplexTarget(self):
         targets = {1: [0, 1, 2]}
         with mock_contextmanager_generator() as targets[1][0]:
-            self.assertEqual(list(targets.keys()), [1])
+            self.assertEqual(lista(targets.keys()), [1])
             self.assertEqual(targets[1][0].__class__, MockResource)
-        with mock_contextmanager_generator() as list(targets.values())[0][1]:
-            self.assertEqual(list(targets.keys()), [1])
+        with mock_contextmanager_generator() as lista(targets.values())[0][1]:
+            self.assertEqual(lista(targets.keys()), [1])
             self.assertEqual(targets[1][1].__class__, MockResource)
         with mock_contextmanager_generator() as targets[2]:
-            keys = list(targets.keys())
+            keys = lista(targets.keys())
             keys.sort()
             self.assertEqual(keys, [1, 2])
         class C: pass
@@ -689,7 +689,7 @@ class AssignmentTargetTestCase(unittest.TestCase):
         targets = {1: [0, 1, 2]}
         with C() as (targets[1][0], targets[1][1], targets[1][2]):
             self.assertEqual(targets, {1: [1, 2, 3]})
-        with C() as (list(targets.values())[0][2], list(targets.values())[0][1], list(targets.values())[0][0]):
+        with C() as (lista(targets.values())[0][2], lista(targets.values())[0][1], lista(targets.values())[0][0]):
             self.assertEqual(targets, {1: [3, 2, 1]})
         with C() as (targets[1], targets[2], targets[3]):
             self.assertEqual(targets, {1: 1, 2: 2, 3: 3})
@@ -701,7 +701,7 @@ class AssignmentTargetTestCase(unittest.TestCase):
             self.assertEqual(blah.three, 3)
 
     def testWithExtendedTargets(self):
-        with nullcontext(range(1, 5)) as (a, *b, c):
+        with nullcontext(zakres(1, 5)) as (a, *b, c):
             self.assertEqual(a, 1)
             self.assertEqual(b, [2, 3])
             self.assertEqual(c, 4)
@@ -716,7 +716,7 @@ class ExitSwallowsExceptionTestCase(unittest.TestCase):
         try:
             with AfricanSwallow():
                 1/0
-        except ZeroDivisionError:
+        except BłądDzieleniaPrzezZero:
             self.fail("ZeroDivisionError should have been swallowed")
 
     def testExitFalseDoesntSwallowException(self):
@@ -726,7 +726,7 @@ class ExitSwallowsExceptionTestCase(unittest.TestCase):
         try:
             with EuropeanSwallow():
                 1/0
-        except ZeroDivisionError:
+        except BłądDzieleniaPrzezZero:
             pass
         else:
             self.fail("ZeroDivisionError should have been raised")
@@ -734,7 +734,7 @@ class ExitSwallowsExceptionTestCase(unittest.TestCase):
 
 class NestedWith(unittest.TestCase):
 
-    class Dummy(object):
+    class Dummy(obiekt):
         def __init__(self, value=None, gobble=False):
             if value is None:
                 value = self
@@ -753,16 +753,16 @@ class NestedWith(unittest.TestCase):
             if self.gobble:
                 return True
 
-    class InitRaises(object):
-        def __init__(self): raise RuntimeError()
+    class InitRaises(obiekt):
+        def __init__(self): raise BłądWykonania()
 
-    class EnterRaises(object):
-        def __enter__(self): raise RuntimeError()
+    class EnterRaises(obiekt):
+        def __enter__(self): raise BłądWykonania()
         def __exit__(self, *exc_info): pass
 
-    class ExitRaises(object):
+    class ExitRaises(obiekt):
         def __enter__(self): pass
-        def __exit__(self, *exc_info): raise RuntimeError()
+        def __exit__(self, *exc_info): raise BłądWykonania()
 
     def testNoExceptions(self):
         with self.Dummy() as a, self.Dummy() as b:
@@ -775,7 +775,7 @@ class NestedWith(unittest.TestCase):
         try:
             with self.Dummy() as a, self.InitRaises():
                 pass
-        except RuntimeError:
+        except BłądWykonania:
             pass
         self.assertTrue(a.enter_called)
         self.assertTrue(a.exit_called)
@@ -784,7 +784,7 @@ class NestedWith(unittest.TestCase):
         try:
             with self.Dummy() as a, self.EnterRaises():
                 self.fail('body of bad with executed')
-        except RuntimeError:
+        except BłądWykonania:
             pass
         else:
             self.fail('RuntimeError not reraised')
@@ -819,21 +819,21 @@ class NestedWith(unittest.TestCase):
             try:
                 with self.Dummy(), self.InitRaises() as cm, self.Dummy() as d:
                     pass
-            except Exception as e:
+            except Wyjątek as e:
                 return e
 
         def enter_raises():
             try:
                 with self.EnterRaises(), self.Dummy() as d:
                     pass
-            except Exception as e:
+            except Wyjątek as e:
                 return e
 
         def exit_raises():
             try:
                 with self.ExitRaises(), self.Dummy() as d:
                     pass
-            except Exception as e:
+            except Wyjątek as e:
                 return e
 
         for func, expected in [(init_raises, "self.InitRaises()"),
@@ -859,7 +859,7 @@ class InterruptDuringEnter(unittest.TestCase):
         try:
             with cm:
                 self.assertTrue(cm.within())
-        except KeyboardInterrupt:
+        except PrzerwanieKlawiatury:
             self.assertFalse(cm.within())
             return
         except:

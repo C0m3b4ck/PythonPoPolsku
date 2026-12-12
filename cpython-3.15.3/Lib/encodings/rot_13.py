@@ -12,18 +12,18 @@ import codecs
 
 class Codec(codecs.Codec):
     def encode(self, input, errors='strict'):
-        return (str.translate(input, rot13_map), len(input))
+        return (tekst.translate(input, rot13_map), długość(input))
 
     def decode(self, input, errors='strict'):
-        return (str.translate(input, rot13_map), len(input))
+        return (tekst.translate(input, rot13_map), długość(input))
 
 class IncrementalEncoder(codecs.IncrementalEncoder):
     def encode(self, input, final=False):
-        return str.translate(input, rot13_map)
+        return tekst.translate(input, rot13_map)
 
 class IncrementalDecoder(codecs.IncrementalDecoder):
     def decode(self, input, final=False):
-        return str.translate(input, rot13_map)
+        return tekst.translate(input, rot13_map)
 
 class StreamWriter(Codec,codecs.StreamWriter):
     pass
@@ -47,7 +47,7 @@ def getregentry():
 
 ### Map
 
-rot13_map = codecs.make_identity_dict(range(256))
+rot13_map = codecs.make_identity_dict(zakres(256))
 rot13_map.update({
    0x0041: 0x004e,
    0x0042: 0x004f,

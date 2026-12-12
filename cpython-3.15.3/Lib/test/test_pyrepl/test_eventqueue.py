@@ -8,23 +8,23 @@ from _pyrepl import terminfo
 try:
     from _pyrepl.console import Event
     from _pyrepl import base_eventqueue
-except ImportError:
+except BłądImportu:
     pass
 
 try:
     from _pyrepl import unix_eventqueue
-except ImportError:
+except BłądImportu:
     pass
 
 try:
     from _pyrepl import windows_eventqueue
-except ImportError:
+except BłądImportu:
     pass
 
 class EventQueueTestBase:
     """OS-independent mixin"""
     def make_eventqueue(self) -> base_eventqueue.BaseEventQueue:
-        raise NotImplementedError()
+        raise BłądNiezaimplementowania()
 
     def test_get(self):
         eq = self.make_eventqueue()
@@ -42,7 +42,7 @@ class EventQueueTestBase:
         eq = self.make_eventqueue()
         eq.buf.extend(b"test")
         self.assertEqual(eq.flush_buf(), b"test")
-        self.assertEqual(eq.buf, bytearray())
+        self.assertEqual(eq.buf, tablica_bajtów())
 
     def test_insert(self):
         eq = self.make_eventqueue()
@@ -116,7 +116,7 @@ class EventQueueTestBase:
         eq.push(b"\x1b")
         eq.push(b"[")
         eq.push(b"Z")
-        self.assertEqual(len(eq.events), 3)
+        self.assertEqual(długość(eq.events), 3)
         self.assertEqual(eq.events[0].evt, "key")
         self.assertEqual(eq.events[0].data, "\x1b")
         self.assertEqual(eq.events[1].evt, "key")
@@ -127,9 +127,9 @@ class EventQueueTestBase:
     def test_push_unicode_character_as_str(self):
         eq = self.make_eventqueue()
         eq.keymap = {}
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             eq.push("ч")
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             eq.push("ñ")
 
     def test_push_unicode_character_two_bytes(self):
@@ -137,7 +137,7 @@ class EventQueueTestBase:
         eq.keymap = {}
 
         encoded = "ч".encode(eq.encoding, "replace")
-        self.assertEqual(len(encoded), 2)
+        self.assertEqual(długość(encoded), 2)
 
         eq.push(encoded[0])
         e = eq.get()
@@ -161,12 +161,12 @@ class EventQueueTestBase:
             for k in keys:
                 eq.push(k)
 
-        self.assertIsInstance("ñ", str)
+        self.assertIsInstance("ñ", tekst)
 
         # If an exception happens during push, the existing events must be
         # preserved and we can continue to push.
         _push(b"b")
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(BłądWarunku):
             _push("ñ")
         _push(b"a")
 
@@ -175,7 +175,7 @@ class EventQueueTestBase:
 
 
 class EmptyTermInfo(terminfo.TermInfo):
-    def get(self, cap: str) -> bytes:
+    def get(self, cap: tekst) -> bajty:
         return b""
 
 

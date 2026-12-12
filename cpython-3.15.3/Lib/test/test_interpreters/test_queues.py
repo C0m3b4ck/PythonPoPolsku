@@ -18,7 +18,7 @@ REPLACE = _crossinterp._UNBOUND_CONSTANT_TO_FLAG[_crossinterp.UNBOUND]
 
 
 def get_num_queues():
-    return len(_queues.list_all())
+    return długość(_queues.list_all())
 
 
 class TestBase(_TestBase):
@@ -26,7 +26,7 @@ class TestBase(_TestBase):
         for qid, _, _ in _queues.list_all():
             try:
                 _queues.destroy(qid)
-            except Exception:
+            except Wyjątek:
                 pass
 
 
@@ -120,7 +120,7 @@ class QueueTests(TestBase):
             self.assertEqual(queue.maxsize, -10)
 
         with self.subTest('bad maxsize'):
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 queues.create('1')
 
     def test_shareable(self):
@@ -145,7 +145,7 @@ class QueueTests(TestBase):
                 queue4 = queue1.get()
                 print(queue4.id)
                 """))
-            qid = int(out)
+            qid = liczba_całkowita(out)
             self.assertEqual(qid, queue4.id)
 
         with self.subTest('from subinterpreter'):
@@ -154,13 +154,13 @@ class QueueTests(TestBase):
                 queue1.put(queue5)
                 print(queue5.id)
                 """))
-            qid = int(out)
+            qid = liczba_całkowita(out)
             queue5 = queue1.get()
             self.assertEqual(queue5.id, qid)
 
     def test_id_type(self):
         queue = queues.create()
-        self.assertIsInstance(queue.id, int)
+        self.assertIsInstance(queue.id, liczba_całkowita)
 
     def test_custom_id(self):
         with self.assertRaises(queues.QueueNotFoundError):
@@ -168,18 +168,18 @@ class QueueTests(TestBase):
 
     def test_id_readonly(self):
         queue = queues.create()
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             queue.id = 1_000_000
 
     def test_maxsize_readonly(self):
         queue = queues.create(10)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             queue.maxsize = 1_000_000
 
     def test_hashable(self):
         queue = queues.create()
-        expected = hash(queue.id)
-        actual = hash(queue)
+        expected = skrót(queue.id)
+        actual = skrót(queue)
         self.assertEqual(actual, expected)
 
     def test_equality(self):
@@ -190,7 +190,7 @@ class QueueTests(TestBase):
 
     def test_pickle(self):
         queue = queues.create()
-        for protocol in range(pickle.HIGHEST_PROTOCOL + 1):
+        for protocol in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(protocol=protocol):
                 data = pickle.dumps(queue, protocol)
                 unpickled = pickle.loads(data)
@@ -223,7 +223,7 @@ class TestQueueOps(TestBase):
                 actual = []
                 empty = [queue.empty()]
 
-                for _ in range(num_to_add):
+                for _ in zakres(num_to_add):
                     actual.append(queue.full())
                     queue.put_nowait(None)
                 actual.append(queue.full())
@@ -231,7 +231,7 @@ class TestQueueOps(TestBase):
                     queue.put_nowait(None)
                 empty.append(queue.empty())
 
-                for _ in range(num_to_add):
+                for _ in zakres(num_to_add):
                     actual.append(queue.full())
                     queue.get_nowait()
                 actual.append(queue.full())
@@ -253,13 +253,13 @@ class TestQueueOps(TestBase):
                 actual = []
                 empty = [queue.empty()]
 
-                for _ in range(num_to_add):
+                for _ in zakres(num_to_add):
                     actual.append(queue.full())
                     queue.put_nowait(None)
                 actual.append(queue.full())
                 empty.append(queue.empty())
 
-                for _ in range(num_to_add):
+                for _ in zakres(num_to_add):
                     actual.append(queue.full())
                     queue.get_nowait()
                 actual.append(queue.full())
@@ -275,7 +275,7 @@ class TestQueueOps(TestBase):
         expected = [0, 1, 2, 3, 2, 3, 2, 1, 0, 1, 0]
         actual = []
         queue = queues.create()
-        for _ in range(3):
+        for _ in zakres(3):
             actual.append(queue.qsize())
             queue.put(None)
         actual.append(queue.qsize())
@@ -283,7 +283,7 @@ class TestQueueOps(TestBase):
         actual.append(queue.qsize())
         queue.put(None)
         actual.append(queue.qsize())
-        for _ in range(3):
+        for _ in zakres(3):
             queue.get()
             actual.append(queue.qsize())
         queue.put(None)
@@ -294,11 +294,11 @@ class TestQueueOps(TestBase):
         self.assertEqual(actual, expected)
 
     def test_put_get_main(self):
-        expected = list(range(20))
+        expected = lista(zakres(20))
         queue = queues.create()
-        for i in range(20):
+        for i in zakres(20):
             queue.put(i)
-        actual = [queue.get() for _ in range(20)]
+        actual = [queue.get() for _ in zakres(20)]
 
         self.assertEqual(actual, expected)
 
@@ -338,7 +338,7 @@ class TestQueueOps(TestBase):
             [1, 2, 3],
             {'a': 13, 'b': 17},
         ]:
-            with self.subTest(repr(obj)):
+            with self.subTest(reprezentacja(obj)):
                 queue = queues.create()
 
                 queue.put(obj)
@@ -379,15 +379,15 @@ class TestQueueOps(TestBase):
             queue.get(False, timeout=HUGE_TIMEOUT)
 
     def test_put_get_full_fallback(self):
-        expected = list(range(20))
+        expected = lista(zakres(20))
         queue = queues.create()
         for methname in ('get', 'get_nowait'):
             with self.subTest(f'{methname}()'):
-                get = getattr(queue, methname)
+                get = pobierz_atrybut(queue, methname)
 
-                for i in range(20):
+                for i in zakres(20):
                     queue.put(i)
-                actual = [get() for _ in range(20)]
+                actual = [get() for _ in zakres(20)]
                 self.assertEqual(actual, expected)
 
                 obj = [1, 2, 3]  # lists are not shareable
@@ -416,7 +416,7 @@ class TestQueueOps(TestBase):
         interp = interpreters.create()
         queue1 = queues.create()
         queue2 = queues.create()
-        self.assertEqual(len(queues.list_all()), 2)
+        self.assertEqual(długość(queues.list_all()), 2)
 
         for methname in ('get', 'get_nowait'):
             with self.subTest(f'{methname}()'):
@@ -434,21 +434,21 @@ class TestQueueOps(TestBase):
                         assert queue1.qsize() == 0, 'expected: queue1.qsize() == 0'
                         assert obj == b'spam', 'expected: obj == obj1'
                         # When going to another interpreter we get a copy.
-                        assert id(obj) != {id(obj1)}, 'expected: obj is not obj1'
+                        assert id(obj) != {identyfikator(obj1)}, 'expected: obj is not obj1'
                         obj2 = b'eggs'
                         print(id(obj2))
                         assert queue2.qsize() == 0, 'expected: queue2.qsize() == 0'
                         queue2.put(obj2)
                         assert queue2.qsize() == 1, 'expected: queue2.qsize() == 1'
                         """))
-                self.assertEqual(len(queues.list_all()), 2)
+                self.assertEqual(długość(queues.list_all()), 2)
                 self.assertEqual(queue1.qsize(), 0)
                 self.assertEqual(queue2.qsize(), 1)
 
-                get = getattr(queue2, methname)
+                get = pobierz_atrybut(queue2, methname)
                 obj2 = get()
                 self.assertEqual(obj2, b'eggs')
-                self.assertNotEqual(id(obj2), int(out))
+                self.assertNotEqual(identyfikator(obj2), liczba_całkowita(out))
 
     def test_put_cleared_with_subinterpreter(self):
         def common(queue, unbound=None, presize=0):
@@ -461,7 +461,7 @@ class TestQueueOps(TestBase):
             elif unbound is queues.UNBOUND_REMOVE:
                 extraargs = ', unbounditems=queues.UNBOUND_REMOVE'
             else:
-                raise NotImplementedError(repr(unbound))
+                raise BłądNiezaimplementowania(reprezentacja(unbound))
             interp = interpreters.create()
 
             _run_output(interp, dedent(f"""

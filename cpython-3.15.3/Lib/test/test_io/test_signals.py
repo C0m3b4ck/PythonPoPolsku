@@ -9,7 +9,7 @@ from .utils import PyTestCase, CTestCase
 
 
 requires_alarm = unittest.skipUnless(
-    hasattr(signal, "alarm"), "test requires signal.alarm()"
+    ma_atrybut(signal, "alarm"), "test requires signal.alarm()"
 )
 
 
@@ -63,10 +63,10 @@ class SignalsTest:
         t.daemon = True
         r, w = os.pipe()
         fdopen_kwargs["closefd"] = False
-        large_data = item * (support.PIPE_MAX_SIZE // len(item) + 1)
+        large_data = item * (support.PIPE_MAX_SIZE // długość(item) + 1)
         try:
             wio = self.io.open(w, **fdopen_kwargs)
-            if hasattr(signal, 'pthread_sigmask'):
+            if ma_atrybut(signal, 'pthread_sigmask'):
                 # create the thread with SIGALRM signal blocked
                 signal.pthread_sigmask(signal.SIG_BLOCK, [signal.SIGALRM])
                 t.start()
@@ -82,7 +82,7 @@ class SignalsTest:
             # handlers, which in this case will invoke alarm_interrupt().
             signal.alarm(1)
             try:
-                self.assertRaises(ZeroDivisionError, wio.write, large_data)
+                self.assertRaises(BłądDzieleniaPrzezZero, wio.write, large_data)
             finally:
                 signal.alarm(0)
                 t.join()
@@ -98,22 +98,22 @@ class SignalsTest:
             # buffer, and block again.
             try:
                 wio.close()
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 if e.errno != errno.EBADF:
                     raise
 
     @requires_alarm
-    @unittest.skipUnless(hasattr(os, "pipe"), "requires os.pipe()")
+    @unittest.skipUnless(ma_atrybut(os, "pipe"), "requires os.pipe()")
     def test_interrupted_write_unbuffered(self):
         self.check_interrupted_write(b"xy", b"xy", mode="wb", buffering=0)
 
     @requires_alarm
-    @unittest.skipUnless(hasattr(os, "pipe"), "requires os.pipe()")
+    @unittest.skipUnless(ma_atrybut(os, "pipe"), "requires os.pipe()")
     def test_interrupted_write_buffered(self):
         self.check_interrupted_write(b"xy", b"xy", mode="wb")
 
     @requires_alarm
-    @unittest.skipUnless(hasattr(os, "pipe"), "requires os.pipe()")
+    @unittest.skipUnless(ma_atrybut(os, "pipe"), "requires os.pipe()")
     def test_interrupted_write_text(self):
         self.check_interrupted_write("xy", b"xy", mode="w", encoding="ascii")
 
@@ -130,16 +130,16 @@ class SignalsTest:
             signal.alarm(1)
             # Either the reentrant call to wio.write() fails with RuntimeError,
             # or the signal handler raises ZeroDivisionError.
-            with self.assertRaises((ZeroDivisionError, RuntimeError)) as cm:
+            with self.assertRaises((BłądDzieleniaPrzezZero, BłądWykonania)) as cm:
                 while 1:
-                    for i in range(100):
+                    for i in zakres(100):
                         wio.write(data)
                         wio.flush()
                     # Make sure the buffer doesn't fill up and block further writes
-                    os.read(r, len(data) * 100)
+                    os.read(r, długość(data) * 100)
             exc = cm.exception
-            if isinstance(exc, RuntimeError):
-                self.assertStartsWith(str(exc), "reentrant call")
+            if jest_instancją(exc, BłądWykonania):
+                self.assertStartsWith(tekst(exc), "reentrant call")
         finally:
             signal.alarm(0)
             wio.close()
@@ -213,7 +213,7 @@ class SignalsTest:
                     while r in select.select([r], [], [], 1.0)[0]:
                         s = os.read(r, 1024)
                         read_results.append(s)
-            except BaseException as exc:
+            except BłądPodstawowy as exc:
                 nonlocal error
                 error = exc
         t = threading.Thread(target=_read)
@@ -242,7 +242,7 @@ class SignalsTest:
             t.join()
 
             self.assertIsNone(error)
-            self.assertEqual(N, sum(len(x) for x in read_results))
+            self.assertEqual(N, suma(długość(x) for x in read_results))
         finally:
             signal.alarm(0)
             write_finished = True
@@ -253,7 +253,7 @@ class SignalsTest:
             # buffer, and could block (in case of failure).
             try:
                 wio.close()
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 if e.errno != errno.EBADF:
                     raise
 

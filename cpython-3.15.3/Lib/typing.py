@@ -168,8 +168,8 @@ __all__ = [
 def _type_convert(arg, module=None, *, allow_special_forms=False, owner=None):
     """For converting None to type(None), and strings to ForwardRef."""
     if arg is None:
-        return type(None)
-    if isinstance(arg, str):
+        return rodzaj(None)
+    if jest_instancją(arg, tekst):
         return _make_forward_ref(arg, module=module, is_class=allow_special_forms, owner=owner)
     return arg
 
@@ -193,23 +193,23 @@ def _type_check(arg, msg, is_argument=True, module=None, *, allow_special_forms=
             invalid_generic_forms += (Final,)
 
     arg = _type_convert(arg, module=module, allow_special_forms=allow_special_forms, owner=owner)
-    if (isinstance(arg, _GenericAlias) and
+    if (jest_instancją(arg, _GenericAlias) and
             arg.__origin__ in invalid_generic_forms):
-        raise TypeError(f"{arg} is not valid as type argument")
+        raise BłądTypu(f"{arg} is not valid as type argument")
     if arg in (Any, LiteralString, NoReturn, Never, Self, TypeAlias):
         return arg
     if allow_special_forms and arg in (ClassVar, Final):
         return arg
-    if isinstance(arg, _SpecialForm) or arg in (Generic, Protocol):
-        raise TypeError(f"Plain {arg} is not valid as type argument")
-    if type(arg) is tuple:
-        raise TypeError(f"{msg} Got {arg!r:.100}.")
+    if jest_instancją(arg, _SpecialForm) or arg in (Generic, Protocol):
+        raise BłądTypu(f"Plain {arg} is not valid as type argument")
+    if rodzaj(arg) is krotka:
+        raise BłądTypu(f"{msg} Got {arg!r:.100}.")
     return arg
 
 
 def _is_param_expr(arg):
-    return arg is ... or isinstance(arg,
-            (tuple, list, ParamSpec, _ConcatenateGenericAlias))
+    return arg is ... or jest_instancją(arg,
+            (krotka, lista, ParamSpec, _ConcatenateGenericAlias))
 
 
 def _should_unflatten_callable_args(typ, args):
@@ -232,7 +232,7 @@ def _should_unflatten_callable_args(typ, args):
     """
     return (
         typ.__origin__ is collections.abc.Callable
-        and not (len(args) == 2 and _is_param_expr(args[0]))
+        and not (długość(args) == 2 and _is_param_expr(args[0]))
     )
 
 
@@ -244,7 +244,7 @@ def _type_repr(obj):
     typically enough to uniquely identify a type.  For everything
     else, we fall back on repr(obj).
     """
-    if isinstance(obj, tuple):
+    if jest_instancją(obj, krotka):
         # Special case for `repr` of types with `ParamSpec`:
         return '[' + ', '.join(_type_repr(t) for t in obj) + ']'
     return annotationlib.type_repr(obj)
@@ -253,8 +253,8 @@ def _type_repr(obj):
 def _collect_type_parameters(
     args,
     *,
-    enforce_default_ordering: bool = True,
-    validate_all: bool = False,
+    enforce_default_ordering: logiczna = True,
+    validate_all: logiczna = False,
 ):
     """Collect all type parameters in args
     in order of first appearance (lexicographic order).
@@ -278,33 +278,33 @@ def _collect_type_parameters(
     type_var_tuple_encountered = False
     parameters = []
     for t in args:
-        if isinstance(t, type):
+        if jest_instancją(t, rodzaj):
             # We don't want __parameters__ descriptor of a bare Python class.
             pass
-        elif isinstance(t, tuple):
+        elif jest_instancją(t, krotka):
             # `t` might be a tuple, when `ParamSpec` is substituted with
             # `[T, int]`, or `[int, *Ts]`, etc.
             for x in t:
                 for collected in _collect_type_parameters([x]):
                     if collected not in parameters:
                         parameters.append(collected)
-        elif hasattr(t, '__typing_subst__'):
+        elif ma_atrybut(t, '__typing_subst__'):
             if t not in parameters:
                 if enforce_default_ordering:
                     if type_var_tuple_encountered and t.has_default():
-                        raise TypeError('Type parameter with a default'
+                        raise BłądTypu('Type parameter with a default'
                                         ' follows TypeVarTuple')
 
                     if t.has_default():
                         default_encountered = True
                     elif default_encountered:
-                        raise TypeError(f'Type parameter {t!r} without a default'
+                        raise BłądTypu(f'Type parameter {t!r} without a default'
                                         ' follows type parameter with a default')
 
                 parameters.append(t)
         elif (
             not validate_all
-            and isinstance(t, _GenericAlias)
+            and jest_instancją(t, _GenericAlias)
             and t.__origin__ in (Generic, Protocol)
         ):
             # If we see explicit `Generic[...]` or `Protocol[...]` base classes,
@@ -316,10 +316,10 @@ def _collect_type_parameters(
         else:
             if _is_unpacked_typevartuple(t):
                 type_var_tuple_encountered = True
-            for x in getattr(t, '__parameters__', ()):
+            for x in pobierz_atrybut(t, '__parameters__', ()):
                 if x not in parameters:
                     parameters.append(x)
-    return tuple(parameters)
+    return krotka(parameters)
 
 
 def _check_generic_specialization(cls, arguments):
@@ -327,10 +327,10 @@ def _check_generic_specialization(cls, arguments):
 
     This gives a nice error message in case of count mismatch.
     """
-    expected_len = len(cls.__parameters__)
+    expected_len = długość(cls.__parameters__)
     if not expected_len:
-        raise TypeError(f"{cls} is not a generic class")
-    actual_len = len(arguments)
+        raise BłądTypu(f"{cls} is not a generic class")
+    actual_len = długość(arguments)
     if actual_len != expected_len:
         # deal with defaults
         if actual_len < expected_len:
@@ -344,19 +344,19 @@ def _check_generic_specialization(cls, arguments):
             if cls.__parameters__[actual_len].has_default():
                 return
 
-            expected_len -= sum(p.has_default() for p in cls.__parameters__)
+            expected_len -= suma(p.has_default() for p in cls.__parameters__)
             expect_val = f"at least {expected_len}"
         else:
             expect_val = expected_len
 
-        raise TypeError(f"Too {'many' if actual_len > expected_len else 'few'} arguments"
+        raise BłądTypu(f"Too {'many' if actual_len > expected_len else 'few'} arguments"
                         f" for {cls}; actual {actual_len}, expected {expect_val}")
 
 
 def _unpack_args(*args):
     newargs = []
     for arg in args:
-        subargs = getattr(arg, '__typing_unpacked_tuple_args__', None)
+        subargs = pobierz_atrybut(arg, '__typing_unpacked_tuple_args__', None)
         if subargs is not None and not (subargs and subargs[-1] is ...):
             newargs.extend(subargs)
         else:
@@ -366,8 +366,8 @@ def _unpack_args(*args):
 def _deduplicate(params, *, unhashable_fallback=False):
     # Weed out strict duplicates, preserving the first of each occurrence.
     try:
-        return dict.fromkeys(params)
-    except TypeError:
+        return słownik.fromkeys(params)
+    except BłądTypu:
         if not unhashable_fallback:
             raise
         # Happens for cases like `Annotated[dict, {'x': IntValidator()}]`
@@ -381,11 +381,11 @@ def _flatten_literal_params(parameters):
     """Internal helper for Literal creation: flatten Literals among parameters."""
     params = []
     for p in parameters:
-        if isinstance(p, _LiteralGenericAlias):
+        if jest_instancją(p, _LiteralGenericAlias):
             params.extend(p.__args__)
         else:
             params.append(p)
-    return tuple(params)
+    return krotka(params)
 
 
 _cleanups = []
@@ -412,7 +412,7 @@ def _tp_cache(func=None, /, *, typed=False):
         def inner(*args, **kwds):
             try:
                 return _caches[func](*args, **kwds)
-            except TypeError:
+            except BłądTypu:
                 pass  # All real errors (not unhashable args) are raised below.
             return func(*args, **kwds)
         return inner
@@ -423,7 +423,7 @@ def _tp_cache(func=None, /, *, typed=False):
     return decorator
 
 
-def _rebuild_generic_alias(alias: GenericAlias, args: tuple[object, ...]) -> GenericAlias:
+def _rebuild_generic_alias(alias: GenericAlias, args: krotka[obiekt, ...]) -> GenericAlias:
     is_unpacked = alias.__unpacked__
     if _should_unflatten_callable_args(alias, args):
         t = alias.__origin__[(args[:-1], args[-1])]
@@ -434,7 +434,7 @@ def _rebuild_generic_alias(alias: GenericAlias, args: tuple[object, ...]) -> Gen
     return t
 
 
-def _deprecation_warning_for_no_type_params_passed(funcname: str) -> None:
+def _deprecation_warning_for_no_type_params_passed(funcname: tekst) -> None:
     import warnings
 
     depr_message = (
@@ -444,10 +444,10 @@ def _deprecation_warning_for_no_type_params_passed(funcname: str) -> None:
         f"that references a PEP 695 type parameter. "
         f"It will be disallowed in Python 3.15."
     )
-    warnings.warn(depr_message, category=DeprecationWarning, stacklevel=3)
+    warnings.warn(depr_message, category=OstrzeżeniePrzestarzenia, stacklevel=3)
 
 
-def _eval_type(t, globalns, localns, type_params, *, recursive_guard=frozenset(),
+def _eval_type(t, globalns, localns, type_params, *, recursive_guard=zbiór_stały(),
                format=None, owner=None, parent_fwdref=None, prefer_fwd_module=False):
     """Evaluate all forward references in the given type t.
 
@@ -455,7 +455,7 @@ def _eval_type(t, globalns, localns, type_params, *, recursive_guard=frozenset()
     recursive_guard is used to prevent infinite recursion with a recursive
     ForwardRef.
     """
-    if isinstance(t, annotationlib.ForwardRef):
+    if jest_instancją(t, annotationlib.ForwardRef):
         # If the forward_ref has __forward_module__ set, evaluate() infers the globals
         # from the module, and it will probably pick better than the globals we have here.
         # We do this only for calls from get_type_hints() (which opts in through the
@@ -464,27 +464,27 @@ def _eval_type(t, globalns, localns, type_params, *, recursive_guard=frozenset()
             globalns = None
             # If there are type params on the owner, we need to add them back, because
             # annotationlib won't.
-            if owner_type_params := getattr(owner, "__type_params__", None):
-                globalns = getattr(
+            if owner_type_params := pobierz_atrybut(owner, "__type_params__", None):
+                globalns = pobierz_atrybut(
                     sys.modules.get(t.__forward_module__, None), "__dict__", None
                 )
                 if globalns is not None:
-                    globalns = dict(globalns)
+                    globalns = słownik(globalns)
                     for type_param in owner_type_params:
                         globalns[type_param.__name__] = type_param
         return evaluate_forward_ref(t, globals=globalns, locals=localns,
                                     type_params=type_params, owner=owner,
                                     _recursive_guard=recursive_guard, format=format)
-    if isinstance(t, (_GenericAlias, GenericAlias, Union)):
-        if isinstance(t, GenericAlias):
-            args = tuple(
-                _make_forward_ref(arg, parent_fwdref=parent_fwdref) if isinstance(arg, str) else arg
+    if jest_instancją(t, (_GenericAlias, GenericAlias, Union)):
+        if jest_instancją(t, GenericAlias):
+            args = krotka(
+                _make_forward_ref(arg, parent_fwdref=parent_fwdref) if jest_instancją(arg, tekst) else arg
                 for arg in t.__args__
             )
         else:
             args = t.__args__
 
-        ev_args = tuple(
+        ev_args = krotka(
             _eval_type(
                 a, globalns, localns, type_params, recursive_guard=recursive_guard,
                 format=format, owner=owner, prefer_fwd_module=prefer_fwd_module,
@@ -493,9 +493,9 @@ def _eval_type(t, globalns, localns, type_params, *, recursive_guard=frozenset()
         )
         if ev_args == t.__args__:
             return t
-        if isinstance(t, GenericAlias):
+        if jest_instancją(t, GenericAlias):
             return _rebuild_generic_alias(t, ev_args)
-        if isinstance(t, Union):
+        if jest_instancją(t, Union):
             return functools.reduce(operator.or_, ev_args)
         else:
             return t.copy_with(ev_args)
@@ -509,7 +509,7 @@ class _Final:
 
     def __init_subclass__(cls, /, *args, **kwds):
         if '_root' not in kwds:
-            raise TypeError("Cannot subclass special typing classes")
+            raise BłądTypu("Cannot subclass special typing classes")
 
 
 class _NotIterable:
@@ -544,10 +544,10 @@ class _SpecialForm(_Final, _NotIterable, _root=True):
         if item in {'__name__', '__qualname__'}:
             return self._name
 
-        raise AttributeError(item)
+        raise BłądAtrybutu(item)
 
     def __mro_entries__(self, bases):
-        raise TypeError(f"Cannot subclass {self!r}")
+        raise BłądTypu(f"Cannot subclass {self!r}")
 
     def __repr__(self):
         return 'typing.' + self._name
@@ -556,7 +556,7 @@ class _SpecialForm(_Final, _NotIterable, _root=True):
         return self._name
 
     def __call__(self, *args, **kwds):
-        raise TypeError(f"Cannot instantiate {self!r}")
+        raise BłądTypu(f"Cannot instantiate {self!r}")
 
     def __or__(self, other):
         return Union[self, other]
@@ -565,10 +565,10 @@ class _SpecialForm(_Final, _NotIterable, _root=True):
         return Union[other, self]
 
     def __instancecheck__(self, obj):
-        raise TypeError(f"{self} cannot be used with isinstance()")
+        raise BłądTypu(f"{self} cannot be used with isinstance()")
 
     def __subclasscheck__(self, cls):
-        raise TypeError(f"{self} cannot be used with issubclass()")
+        raise BłądTypu(f"{self} cannot be used with issubclass()")
 
     @_tp_cache
     def __getitem__(self, parameters):
@@ -577,7 +577,7 @@ class _SpecialForm(_Final, _NotIterable, _root=True):
 
 class _TypedCacheSpecialForm(_SpecialForm, _root=True):
     def __getitem__(self, parameters):
-        if not isinstance(parameters, tuple):
+        if not jest_instancją(parameters, krotka):
             parameters = (parameters,)
         return self._getitem(self, *parameters)
 
@@ -589,16 +589,16 @@ class _TypeFormForm(_SpecialForm, _root=True):
         return obj
 
 
-class _AnyMeta(type):
+class _AnyMeta(rodzaj):
     def __instancecheck__(self, obj):
         if self is Any:
-            raise TypeError("typing.Any cannot be used with isinstance()")
-        return super().__instancecheck__(obj)
+            raise BłądTypu("typing.Any cannot be used with isinstance()")
+        return nadklasa().__instancecheck__(obj)
 
     def __repr__(self):
         if self is Any:
             return "typing.Any"
-        return super().__repr__()  # respect to subclasses
+        return nadklasa().__repr__()  # respect to subclasses
 
 
 class Any(metaclass=_AnyMeta):
@@ -615,8 +615,8 @@ class Any(metaclass=_AnyMeta):
 
     def __new__(cls, *args, **kwargs):
         if cls is Any:
-            raise TypeError("Any cannot be instantiated")
-        return super().__new__(cls)
+            raise BłądTypu("Any cannot be instantiated")
+        return nadklasa().__new__(cls)
 
 
 @_SpecialForm
@@ -635,7 +635,7 @@ def NoReturn(self, parameters):
     be used for this concept instead. Type checkers should treat the two
     equivalently.
     """
-    raise TypeError(f"{self} is not subscriptable")
+    raise BłądTypu(f"{self} is not subscriptable")
 
 # This is semantically identical to NoReturn, but it is implemented
 # separately so that type checkers can distinguish between the two
@@ -662,7 +662,7 @@ def Never(self, parameters):
                 case _:
                     never_call_me(arg)  # OK, arg is of type Never
     """
-    raise TypeError(f"{self} is not subscriptable")
+    raise BłądTypu(f"{self} is not subscriptable")
 
 
 @_SpecialForm
@@ -682,7 +682,7 @@ def Self(self, parameters):
         - classmethods that are used as alternative constructors
         - annotating an `__enter__` method which returns self
     """
-    raise TypeError(f"{self} is not subscriptable")
+    raise BłądTypu(f"{self} is not subscriptable")
 
 
 @_SpecialForm
@@ -709,7 +709,7 @@ def LiteralString(self, parameters):
     with LiteralString. This provides a tool to help prevent
     security issues such as SQL injection.
     """
-    raise TypeError(f"{self} is not subscriptable")
+    raise BłądTypu(f"{self} is not subscriptable")
 
 
 @_SpecialForm
@@ -760,7 +760,7 @@ def Final(self, parameters):
 def Optional(self, parameters):
     """Optional[X] is equivalent to X | None."""
     arg = _type_check(parameters, f"{self} requires a single type.")
-    return Union[arg, type(None)]
+    return Union[arg, rodzaj(None)]
 
 @_TypedCacheSpecialForm
 @_tp_cache(typed=True)
@@ -788,8 +788,8 @@ def Literal(self, *parameters):
     # There is no '_type_check' call because arguments to Literal[...] are
     # values, not types.
     parameters = _flatten_literal_params(parameters)
-    value_and_type_parameters = list(_value_and_type_iter(parameters))
-    deduplicated_parameters = tuple(
+    value_and_type_parameters = lista(_value_and_type_iter(parameters))
+    deduplicated_parameters = krotka(
         p
         for p, _ in _deduplicate(
             value_and_type_parameters,
@@ -814,7 +814,7 @@ def TypeAlias(self, parameters):
 
     It's invalid when used anywhere except as in the example above.
     """
-    raise TypeError(f"{self} is not subscriptable")
+    raise BłądTypu(f"{self} is not subscriptable")
 
 
 @_SpecialForm
@@ -832,11 +832,11 @@ def Concatenate(self, parameters):
     See PEP 612 for detailed information.
     """
     if parameters == ():
-        raise TypeError("Cannot take a Concatenate of no types.")
-    if not isinstance(parameters, tuple):
+        raise BłądTypu("Cannot take a Concatenate of no types.")
+    if not jest_instancją(parameters, krotka):
         parameters = (parameters,)
-    if not (parameters[-1] is ... or isinstance(parameters[-1], ParamSpec)):
-        raise TypeError("The last parameter to Concatenate should be a "
+    if not (parameters[-1] is ... or jest_instancją(parameters[-1], ParamSpec)):
+        raise BłądTypu("The last parameter to Concatenate should be a "
                         "ParamSpec variable or ellipsis.")
     msg = "Concatenate[arg, ...]: each arg must be a type."
     parameters = (*(_type_check(p, msg) for p in parameters[:-1]), parameters[-1])
@@ -1013,7 +1013,7 @@ def evaluate_forward_ref(
     locals=None,
     type_params=None,
     format=None,
-    _recursive_guard=frozenset(),
+    _recursive_guard=zbiór_stały(),
 ):
     """Evaluate a forward reference as a type hint.
 
@@ -1044,11 +1044,11 @@ def evaluate_forward_ref(
     value = forward_ref.evaluate(globals=globals, locals=locals,
                                  type_params=type_params, owner=owner, format=format)
 
-    if (isinstance(value, annotationlib.ForwardRef)
+    if (jest_instancją(value, annotationlib.ForwardRef)
             and format == annotationlib.Format.FORWARDREF):
         return value
 
-    if isinstance(value, str):
+    if jest_instancją(value, tekst):
         value = _make_forward_ref(value, module=forward_ref.__forward_module__,
                                   owner=owner or forward_ref.__owner__,
                                   is_argument=forward_ref.__forward_is_argument__,
@@ -1067,23 +1067,23 @@ def evaluate_forward_ref(
     )
 
 
-def _is_unpacked_typevartuple(x: Any) -> bool:
+def _is_unpacked_typevartuple(x: Any) -> logiczna:
     # Need to check 'is True' here
     # See: https://github.com/python/cpython/issues/137706
-    return ((not isinstance(x, type)) and
-            getattr(x, '__typing_is_unpacked_typevartuple__', False) is True)
+    return ((not jest_instancją(x, rodzaj)) and
+            pobierz_atrybut(x, '__typing_is_unpacked_typevartuple__', False) is True)
 
 
-def _is_typevar_like(x: Any) -> bool:
-    return isinstance(x, (TypeVar, ParamSpec)) or _is_unpacked_typevartuple(x)
+def _is_typevar_like(x: Any) -> logiczna:
+    return jest_instancją(x, (TypeVar, ParamSpec)) or _is_unpacked_typevartuple(x)
 
 
 def _typevar_subst(self, arg):
     msg = "Parameters to generic types must be types."
     arg = _type_check(arg, msg, is_argument=True)
-    if ((isinstance(arg, _GenericAlias) and arg.__origin__ is Unpack) or
-        (isinstance(arg, GenericAlias) and getattr(arg, '__unpacked__', False))):
-        raise TypeError(f"{arg} is not valid as type argument")
+    if ((jest_instancją(arg, _GenericAlias) and arg.__origin__ is Unpack) or
+        (jest_instancją(arg, GenericAlias) and pobierz_atrybut(arg, '__unpacked__', False))):
+        raise BłądTypu(f"{arg} is not valid as type argument")
     return arg
 
 
@@ -1091,28 +1091,28 @@ def _typevartuple_prepare_subst(self, alias, args):
     params = alias.__parameters__
     typevartuple_index = params.index(self)
     for param in params[typevartuple_index + 1:]:
-        if isinstance(param, TypeVarTuple):
-            raise TypeError(f"More than one TypeVarTuple parameter in {alias}")
+        if jest_instancją(param, TypeVarTuple):
+            raise BłądTypu(f"More than one TypeVarTuple parameter in {alias}")
 
-    alen = len(args)
-    plen = len(params)
+    alen = długość(args)
+    plen = długość(params)
     left = typevartuple_index
     right = plen - typevartuple_index - 1
     var_tuple_index = None
     fillarg = None
-    for k, arg in enumerate(args):
-        if not isinstance(arg, type):
-            subargs = getattr(arg, '__typing_unpacked_tuple_args__', None)
-            if subargs and len(subargs) == 2 and subargs[-1] is ...:
+    for k, arg in wylicz(args):
+        if not jest_instancją(arg, rodzaj):
+            subargs = pobierz_atrybut(arg, '__typing_unpacked_tuple_args__', None)
+            if subargs and długość(subargs) == 2 and subargs[-1] is ...:
                 if var_tuple_index is not None:
-                    raise TypeError("More than one unpacked arbitrary-length tuple argument")
+                    raise BłądTypu("More than one unpacked arbitrary-length tuple argument")
                 var_tuple_index = k
                 fillarg = subargs[0]
     if var_tuple_index is not None:
-        left = min(left, var_tuple_index)
-        right = min(right, alen - var_tuple_index - 1)
+        left = minimum(left, var_tuple_index)
+        right = minimum(right, alen - var_tuple_index - 1)
     elif left + right > alen:
-        raise TypeError(f"Too few arguments for {alias};"
+        raise BłądTypu(f"Too few arguments for {alias};"
                         f" actual {alen}, expected at least {plen-1}")
     if left == alen - right and self.has_default():
         replacement = _unpack_args(self.__default__)
@@ -1129,10 +1129,10 @@ def _typevartuple_prepare_subst(self, alias, args):
 
 
 def _paramspec_subst(self, arg):
-    if isinstance(arg, (list, tuple)):
-        arg = tuple(_type_check(a, "Expected a type.") for a in arg)
+    if jest_instancją(arg, (lista, krotka)):
+        arg = krotka(_type_check(a, "Expected a type.") for a in arg)
     elif not _is_param_expr(arg):
-        raise TypeError(f"Expected a list of types, an ellipsis, "
+        raise BłądTypu(f"Expected a list of types, an ellipsis, "
                         f"ParamSpec, or Concatenate. Got {arg}")
     return arg
 
@@ -1140,17 +1140,17 @@ def _paramspec_subst(self, arg):
 def _paramspec_prepare_subst(self, alias, args):
     params = alias.__parameters__
     i = params.index(self)
-    if i == len(args) and self.has_default():
+    if i == długość(args) and self.has_default():
         args = (*args, self.__default__)
-    if i >= len(args):
-        raise TypeError(f"Too few arguments for {alias}")
+    if i >= długość(args):
+        raise BłądTypu(f"Too few arguments for {alias}")
     # Special case where Z[[int, str, bool]] == Z[int, str, bool] in PEP 612.
-    if len(params) == 1 and not _is_param_expr(args[0]):
+    if długość(params) == 1 and not _is_param_expr(args[0]):
         assert i == 0
         args = (args,)
     # Convert lists to tuples to help other libraries cache the results.
-    elif isinstance(args[i], list):
-        args = (*args[:i], tuple(args[i]), *args[i+1:])
+    elif jest_instancją(args[i], lista):
+        args = (*args[:i], krotka(args[i]), *args[i+1:])
     return args
 
 
@@ -1165,31 +1165,31 @@ def _generic_class_getitem(cls, args):
     However, note that this method is also called when defining generic
     classes in the first place with `class Foo(Generic[T]): ...`.
     """
-    if not isinstance(args, tuple):
+    if not jest_instancją(args, krotka):
         args = (args,)
 
-    args = tuple(_type_convert(p) for p in args)
+    args = krotka(_type_convert(p) for p in args)
     is_generic_or_protocol = cls in (Generic, Protocol)
 
     if is_generic_or_protocol:
         # Generic and Protocol can only be subscripted with unique type variables.
         if not args:
-            raise TypeError(
+            raise BłądTypu(
                 f"Parameter list to {cls.__qualname__}[...] cannot be empty"
             )
-        if not all(_is_typevar_like(p) for p in args):
-            raise TypeError(
+        if not wszystkie(_is_typevar_like(p) for p in args):
+            raise BłądTypu(
                 f"Parameters to {cls.__name__}[...] must all be type variables "
                 f"or parameter specification variables.")
-        if len(set(args)) != len(args):
-            raise TypeError(
+        if długość(zbiór(args)) != długość(args):
+            raise BłądTypu(
                 f"Parameters to {cls.__name__}[...] must all be unique")
     else:
         # Subscripting a regular Generic subclass.
         try:
             parameters = cls.__parameters__
-        except AttributeError as e:
-            init_subclass = getattr(cls, '__init_subclass__', None)
+        except BłądAtrybutu as e:
+            init_subclass = pobierz_atrybut(cls, '__init_subclass__', None)
             if init_subclass not in {None, Generic.__init_subclass__}:
                 e.add_note(
                     f"Note: this exception may have been caused by "
@@ -1199,33 +1199,33 @@ def _generic_class_getitem(cls, args):
                 )
             raise
         for param in parameters:
-            prepare = getattr(param, '__typing_prepare_subst__', None)
+            prepare = pobierz_atrybut(param, '__typing_prepare_subst__', None)
             if prepare is not None:
                 args = prepare(cls, args)
         _check_generic_specialization(cls, args)
 
         new_args = []
-        for param, new_arg in zip(parameters, args):
-            if isinstance(param, TypeVarTuple):
+        for param, new_arg in spakuj(parameters, args):
+            if jest_instancją(param, TypeVarTuple):
                 new_args.extend(new_arg)
             else:
                 new_args.append(new_arg)
-        args = tuple(new_args)
+        args = krotka(new_args)
 
     return _GenericAlias(cls, args)
 
 
 def _generic_init_subclass(cls, *args, **kwargs):
-    super(Generic, cls).__init_subclass__(*args, **kwargs)
+    nadklasa(Generic, cls).__init_subclass__(*args, **kwargs)
     tvars = []
     if '__orig_bases__' in cls.__dict__:
         error = Generic in cls.__orig_bases__
     else:
         error = (Generic in cls.__bases__ and
                     cls.__name__ != 'Protocol' and
-                    type(cls) != _TypedDictMeta)
+                    rodzaj(cls) != _TypedDictMeta)
     if error:
-        raise TypeError("Cannot inherit from plain Generic")
+        raise BłądTypu("Cannot inherit from plain Generic")
     if '__orig_bases__' in cls.__dict__:
         tvars = _collect_type_parameters(cls.__orig_bases__, validate_all=True)
         # Look for Generic[T1, ..., Tn].
@@ -1236,23 +1236,23 @@ def _generic_init_subclass(cls, *args, **kwargs):
         gvars = None
         basename = None
         for base in cls.__orig_bases__:
-            if (isinstance(base, _GenericAlias) and
+            if (jest_instancją(base, _GenericAlias) and
                     base.__origin__ in (Generic, Protocol)):
                 if gvars is not None:
-                    raise TypeError(
+                    raise BłądTypu(
                         "Cannot inherit from Generic[...] multiple times.")
                 gvars = base.__parameters__
                 basename = base.__origin__.__name__
         if gvars is not None:
-            tvarset = set(tvars)
-            gvarset = set(gvars)
+            tvarset = zbiór(tvars)
+            gvarset = zbiór(gvars)
             if not tvarset <= gvarset:
-                s_vars = ', '.join(str(t) for t in tvars if t not in gvarset)
-                s_args = ', '.join(str(g) for g in gvars)
-                raise TypeError(f"Some type variables ({s_vars}) are"
+                s_vars = ', '.join(tekst(t) for t in tvars if t not in gvarset)
+                s_args = ', '.join(tekst(g) for g in gvars)
+                raise BłądTypu(f"Some type variables ({s_vars}) are"
                                 f" not listed in {basename}[{s_args}]")
             tvars = gvars
-    cls.__parameters__ = tuple(tvars)
+    cls.__parameters__ = krotka(tvars)
 
 
 def _is_dunder(attr):
@@ -1276,14 +1276,14 @@ class _BaseGenericAlias(_Final, _root=True):
 
     def __call__(self, *args, **kwargs):
         if not self._inst:
-            raise TypeError(f"Type {self._name} cannot be instantiated; "
+            raise BłądTypu(f"Type {self._name} cannot be instantiated; "
                             f"use {self.__origin__.__name__}() instead")
         result = self.__origin__(*args, **kwargs)
         try:
             result.__orig_class__ = self
         # Some objects raise TypeError (or something even more exotic)
         # if you try to set attributes on them; we guard against that here
-        except Exception:
+        except Wyjątek:
             pass
         return result
 
@@ -1300,24 +1300,24 @@ class _BaseGenericAlias(_Final, _root=True):
         # multiple times, we risk "can't form a consistent MRO" errors.
         i = bases.index(self)
         for b in bases[i+1:]:
-            if isinstance(b, _BaseGenericAlias):
+            if jest_instancją(b, _BaseGenericAlias):
                 break
-            if not isinstance(b, type):
-                meth = getattr(b, "__mro_entries__", None)
+            if not jest_instancją(b, rodzaj):
+                meth = pobierz_atrybut(b, "__mro_entries__", None)
                 new_bases = meth(bases) if meth else None
                 if (
-                    isinstance(new_bases, tuple) and
-                    any(
-                        isinstance(b2, type) and issubclass(b2, Generic)
+                    jest_instancją(new_bases, krotka) and
+                    którakolwiek(
+                        jest_instancją(b2, rodzaj) and jest_podklasą(b2, Generic)
                         for b2 in new_bases
                     )
                 ):
                     break
-            elif issubclass(b, Generic):
+            elif jest_podklasą(b, Generic):
                 break
         else:
             res.append(Generic)
-        return tuple(res)
+        return krotka(res)
 
     def __getattr__(self, attr):
         if attr in {'__name__', '__qualname__'}:
@@ -1326,25 +1326,25 @@ class _BaseGenericAlias(_Final, _root=True):
         # We are careful for copy and pickle.
         # Also for simplicity we don't relay any dunder names
         if '__origin__' in self.__dict__ and not _is_dunder(attr):
-            return getattr(self.__origin__, attr)
-        raise AttributeError(attr)
+            return pobierz_atrybut(self.__origin__, attr)
+        raise BłądAtrybutu(attr)
 
     def __setattr__(self, attr, val):
         if _is_dunder(attr) or attr in {'_name', '_inst', '_nparams', '_defaults'}:
-            super().__setattr__(attr, val)
+            nadklasa().__setattr__(attr, val)
         else:
-            setattr(self.__origin__, attr, val)
+            ustaw_atrybut(self.__origin__, attr, val)
 
     def __instancecheck__(self, obj):
-        return self.__subclasscheck__(type(obj))
+        return self.__subclasscheck__(rodzaj(obj))
 
     def __subclasscheck__(self, cls):
-        raise TypeError("Subscripted generics cannot be used with"
+        raise BłądTypu("Subscripted generics cannot be used with"
                         " class and instance checks")
 
     def __dir__(self):
-        return list(set(super().__dir__()
-                + [attr for attr in dir(self.__origin__) if not _is_dunder(attr)]))
+        return lista(zbiór(nadklasa().__dir__()
+                + [attr for attr in spis_atrybutów(self.__origin__) if not _is_dunder(attr)]))
 
 
 # Special typing constructs Union, Optional, Generic, Callable and Tuple
@@ -1389,10 +1389,10 @@ class _GenericAlias(_BaseGenericAlias, _root=True):
     even though they behave like them.
     """
     def __init__(self, origin, args, *, inst=True, name=None):
-        super().__init__(origin, inst=inst, name=name)
-        if not isinstance(args, tuple):
+        nadklasa().__init__(origin, inst=inst, name=name)
+        if not jest_instancją(args, krotka):
             args = (args,)
-        self.__args__ = tuple(... if a is _TypingEllipsis else
+        self.__args__ = krotka(... if a is _TypingEllipsis else
                               a for a in args)
         enforce_default_ordering = origin in (Generic, Protocol)
         self.__parameters__ = _collect_type_parameters(
@@ -1403,13 +1403,13 @@ class _GenericAlias(_BaseGenericAlias, _root=True):
             self.__module__ = origin.__module__
 
     def __eq__(self, other):
-        if not isinstance(other, _GenericAlias):
-            return NotImplemented
+        if not jest_instancją(other, _GenericAlias):
+            return Niezaimplementowane
         return (self.__origin__ == other.__origin__
                 and self.__args__ == other.__args__)
 
     def __hash__(self):
-        return hash((self.__origin__, self.__args__))
+        return skrót((self.__origin__, self.__args__))
 
     def __or__(self, right):
         return Union[self, right]
@@ -1437,12 +1437,12 @@ class _GenericAlias(_BaseGenericAlias, _root=True):
 
         if self.__origin__ in (Generic, Protocol):
             # Can't subscript Generic[...] or Protocol[...].
-            raise TypeError(f"Cannot subscript already-subscripted {self}")
+            raise BłądTypu(f"Cannot subscript already-subscripted {self}")
         if not self.__parameters__:
-            raise TypeError(f"{self} is not a generic class")
+            raise BłądTypu(f"{self} is not a generic class")
 
         # Preprocess `args`.
-        if not isinstance(args, tuple):
+        if not jest_instancją(args, krotka):
             args = (args,)
         args = _unpack_args(*(_type_convert(p) for p in args))
         new_args = self._determine_new_args(args)
@@ -1467,42 +1467,42 @@ class _GenericAlias(_BaseGenericAlias, _root=True):
         params = self.__parameters__
         # In the example above, this would be {T3: str}
         for param in params:
-            prepare = getattr(param, '__typing_prepare_subst__', None)
+            prepare = pobierz_atrybut(param, '__typing_prepare_subst__', None)
             if prepare is not None:
                 args = prepare(self, args)
-        alen = len(args)
-        plen = len(params)
+        alen = długość(args)
+        plen = długość(params)
         if alen != plen:
-            raise TypeError(f"Too {'many' if alen > plen else 'few'} arguments for {self};"
+            raise BłądTypu(f"Too {'many' if alen > plen else 'few'} arguments for {self};"
                             f" actual {alen}, expected {plen}")
-        new_arg_by_param = dict(zip(params, args))
-        return tuple(self._make_substitution(self.__args__, new_arg_by_param))
+        new_arg_by_param = słownik(spakuj(params, args))
+        return krotka(self._make_substitution(self.__args__, new_arg_by_param))
 
     def _make_substitution(self, args, new_arg_by_param):
         """Create a list of new type arguments."""
         new_args = []
         for old_arg in args:
-            if isinstance(old_arg, type):
+            if jest_instancją(old_arg, rodzaj):
                 new_args.append(old_arg)
                 continue
 
-            substfunc = getattr(old_arg, '__typing_subst__', None)
+            substfunc = pobierz_atrybut(old_arg, '__typing_subst__', None)
             if substfunc:
                 new_arg = substfunc(new_arg_by_param[old_arg])
             else:
-                subparams = getattr(old_arg, '__parameters__', ())
+                subparams = pobierz_atrybut(old_arg, '__parameters__', ())
                 if not subparams:
                     new_arg = old_arg
                 else:
                     subargs = []
                     for x in subparams:
-                        if isinstance(x, TypeVarTuple):
+                        if jest_instancją(x, TypeVarTuple):
                             subargs.extend(new_arg_by_param[x])
                         else:
                             subargs.append(new_arg_by_param[x])
-                    new_arg = old_arg[tuple(subargs)]
+                    new_arg = old_arg[krotka(subargs)]
 
-            if self.__origin__ == collections.abc.Callable and isinstance(new_arg, tuple):
+            if self.__origin__ == collections.abc.Callable and jest_instancją(new_arg, krotka):
                 # Consider the following `Callable`.
                 #   C = Callable[[int], str]
                 # Here, `C.__args__` should be (int, str) - NOT ([int], str).
@@ -1525,7 +1525,7 @@ class _GenericAlias(_BaseGenericAlias, _root=True):
                 # should join all these types together in a flat list
                 # `(float, int, str)` - so again, we should `extend`.
                 new_args.extend(new_arg)
-            elif isinstance(old_arg, tuple):
+            elif jest_instancją(old_arg, krotka):
                 # Corner case:
                 #    P = ParamSpec('P')
                 #    T = TypeVar('T')
@@ -1534,7 +1534,7 @@ class _GenericAlias(_BaseGenericAlias, _root=True):
                 #    X = Base[[int, T]]
                 # In this case, `old_arg` will be a tuple:
                 new_args.append(
-                    tuple(self._make_substitution(old_arg, new_arg_by_param)),
+                    krotka(self._make_substitution(old_arg, new_arg_by_param)),
                 )
             else:
                 new_args.append(new_arg)
@@ -1557,26 +1557,26 @@ class _GenericAlias(_BaseGenericAlias, _root=True):
 
     def __reduce__(self):
         if self._name:
-            origin = globals()[self._name]
+            origin = zmienne_globalne()[self._name]
         else:
             origin = self.__origin__
-        args = tuple(self.__args__)
-        if len(args) == 1 and not isinstance(args[0], tuple):
+        args = krotka(self.__args__)
+        if długość(args) == 1 and not jest_instancją(args[0], krotka):
             args, = args
         return operator.getitem, (origin, args)
 
     def __mro_entries__(self, bases):
-        if isinstance(self.__origin__, _SpecialForm):
-            raise TypeError(f"Cannot subclass {self!r}")
+        if jest_instancją(self.__origin__, _SpecialForm):
+            raise BłądTypu(f"Cannot subclass {self!r}")
 
         if self._name:  # generic version of an ABC or built-in class
-            return super().__mro_entries__(bases)
+            return nadklasa().__mro_entries__(bases)
         if self.__origin__ is Generic:
             if Protocol in bases:
                 return ()
             i = bases.index(self)
             for b in bases[i+1:]:
-                if isinstance(b, _BaseGenericAlias) and b is not self:
+                if jest_instancją(b, _BaseGenericAlias) and b is not self:
                     return ()
         return (self.__origin__,)
 
@@ -1592,7 +1592,7 @@ class _SpecialGenericAlias(_NotIterable, _BaseGenericAlias, _root=True):
     def __init__(self, origin, nparams, *, inst=True, name=None, defaults=()):
         if name is None:
             name = origin.__name__
-        super().__init__(origin, inst=inst, name=name)
+        nadklasa().__init__(origin, inst=inst, name=name)
         self._nparams = nparams
         self._defaults = defaults
         if origin.__module__ == 'builtins':
@@ -1602,25 +1602,25 @@ class _SpecialGenericAlias(_NotIterable, _BaseGenericAlias, _root=True):
 
     @_tp_cache
     def __getitem__(self, params):
-        if not isinstance(params, tuple):
+        if not jest_instancją(params, krotka):
             params = (params,)
         msg = "Parameters to generic types must be types."
-        params = tuple(_type_check(p, msg) for p in params)
+        params = krotka(_type_check(p, msg) for p in params)
         if (self._defaults
-            and len(params) < self._nparams
-            and len(params) + len(self._defaults) >= self._nparams
+            and długość(params) < self._nparams
+            and długość(params) + długość(self._defaults) >= self._nparams
         ):
-            params = (*params, *self._defaults[len(params) - self._nparams:])
-        actual_len = len(params)
+            params = (*params, *self._defaults[długość(params) - self._nparams:])
+        actual_len = długość(params)
 
         if actual_len != self._nparams:
             if self._defaults:
-                expected = f"at least {self._nparams - len(self._defaults)}"
+                expected = f"at least {self._nparams - długość(self._defaults)}"
             else:
-                expected = str(self._nparams)
+                expected = tekst(self._nparams)
             if not self._nparams:
-                raise TypeError(f"{self} is not a generic class")
-            raise TypeError(f"Too {'many' if actual_len > self._nparams else 'few'} arguments for {self};"
+                raise BłądTypu(f"{self} is not a generic class")
+            raise BłądTypu(f"Too {'many' if actual_len > self._nparams else 'few'} arguments for {self};"
                             f" actual {actual_len}, expected {expected}")
         return self.copy_with(params)
 
@@ -1632,11 +1632,11 @@ class _SpecialGenericAlias(_NotIterable, _BaseGenericAlias, _root=True):
         return 'typing.' + self._name
 
     def __subclasscheck__(self, cls):
-        if isinstance(cls, _SpecialGenericAlias):
-            return issubclass(cls.__origin__, self.__origin__)
-        if not isinstance(cls, _GenericAlias):
-            return issubclass(cls, self.__origin__)
-        return super().__subclasscheck__(cls)
+        if jest_instancją(cls, _SpecialGenericAlias):
+            return jest_podklasą(cls.__origin__, self.__origin__)
+        if not jest_instancją(cls, _GenericAlias):
+            return jest_podklasą(cls, self.__origin__)
+        return nadklasa().__subclasscheck__(cls)
 
     def __reduce__(self):
         return self._name
@@ -1652,16 +1652,16 @@ class _CallableGenericAlias(_NotIterable, _GenericAlias, _root=True):
     def __repr__(self):
         assert self._name == 'Callable'
         args = self.__args__
-        if len(args) == 2 and _is_param_expr(args[0]):
-            return super().__repr__()
+        if długość(args) == 2 and _is_param_expr(args[0]):
+            return nadklasa().__repr__()
         return (f'typing.Callable'
                 f'[[{", ".join([_type_repr(a) for a in args[:-1]])}], '
                 f'{_type_repr(args[-1])}]')
 
     def __reduce__(self):
         args = self.__args__
-        if not (len(args) == 2 and _is_param_expr(args[0])):
-            args = list(args[:-1]), args[-1]
+        if not (długość(args) == 2 and _is_param_expr(args[0])):
+            args = lista(args[:-1]), args[-1]
         return operator.getitem, (Callable, args)
 
 
@@ -1671,15 +1671,15 @@ class _CallableType(_SpecialGenericAlias, _root=True):
                                      name=self._name, inst=self._inst)
 
     def __getitem__(self, params):
-        if not isinstance(params, tuple) or len(params) != 2:
-            raise TypeError("Callable must be used as "
+        if not jest_instancją(params, krotka) or długość(params) != 2:
+            raise BłądTypu("Callable must be used as "
                             "Callable[[arg, ...], result].")
         args, result = params
         # This relaxes what args can be on purpose to allow things like
         # PEP 612 ParamSpec.  Responsibility for whether a user is using
         # Callable[...] properly is deferred to static type checkers.
-        if isinstance(args, list):
-            params = (tuple(args), result)
+        if jest_instancją(args, lista):
+            params = (krotka(args), result)
         else:
             params = (args, result)
         return self.__getitem_inner__(params)
@@ -1689,11 +1689,11 @@ class _CallableType(_SpecialGenericAlias, _root=True):
         args, result = params
         msg = "Callable[args, result]: result must be a type."
         result = _type_check(result, msg)
-        if args is Ellipsis:
+        if args is Wielokropek:
             return self.copy_with((_TypingEllipsis, result))
-        if not isinstance(args, tuple):
+        if not jest_instancją(args, krotka):
             args = (args,)
-        args = tuple(_type_convert(arg) for arg in args)
+        args = krotka(_type_convert(arg) for arg in args)
         params = args + (result,)
         return self.copy_with(params)
 
@@ -1701,37 +1701,37 @@ class _CallableType(_SpecialGenericAlias, _root=True):
 class _TupleType(_SpecialGenericAlias, _root=True):
     @_tp_cache
     def __getitem__(self, params):
-        if not isinstance(params, tuple):
+        if not jest_instancją(params, krotka):
             params = (params,)
-        if len(params) >= 2 and params[-1] is ...:
+        if długość(params) >= 2 and params[-1] is ...:
             msg = "Tuple[t, ...]: t must be a type."
-            params = tuple(_type_check(p, msg) for p in params[:-1])
+            params = krotka(_type_check(p, msg) for p in params[:-1])
             return self.copy_with((*params, _TypingEllipsis))
         msg = "Tuple[t0, t1, ...]: each t must be a type."
-        params = tuple(_type_check(p, msg) for p in params)
+        params = krotka(_type_check(p, msg) for p in params)
         return self.copy_with(params)
 
 
-class _UnionGenericAliasMeta(type):
-    def __instancecheck__(self, inst: object) -> bool:
+class _UnionGenericAliasMeta(rodzaj):
+    def __instancecheck__(self, inst: obiekt) -> logiczna:
         import warnings
         warnings._deprecated("_UnionGenericAlias", remove=(3, 17))
-        return isinstance(inst, Union)
+        return jest_instancją(inst, Union)
 
-    def __subclasscheck__(self, inst: type) -> bool:
+    def __subclasscheck__(self, inst: rodzaj) -> logiczna:
         import warnings
         warnings._deprecated("_UnionGenericAlias", remove=(3, 17))
-        return issubclass(inst, Union)
+        return jest_podklasą(inst, Union)
 
     def __eq__(self, other):
         import warnings
         warnings._deprecated("_UnionGenericAlias", remove=(3, 17))
         if other is _UnionGenericAlias or other is Union:
             return True
-        return NotImplemented
+        return Niezaimplementowane
 
     def __hash__(self):
-        return hash(Union)
+        return skrót(Union)
 
 
 class _UnionGenericAlias(metaclass=_UnionGenericAliasMeta):
@@ -1750,27 +1750,27 @@ class _UnionGenericAlias(metaclass=_UnionGenericAliasMeta):
 
 
 def _value_and_type_iter(parameters):
-    return ((p, type(p)) for p in parameters)
+    return ((p, rodzaj(p)) for p in parameters)
 
 
 class _LiteralGenericAlias(_GenericAlias, _root=True):
     def __eq__(self, other):
-        if not isinstance(other, _LiteralGenericAlias):
-            return NotImplemented
+        if not jest_instancją(other, _LiteralGenericAlias):
+            return Niezaimplementowane
 
-        return set(_value_and_type_iter(self.__args__)) == set(_value_and_type_iter(other.__args__))
+        return zbiór(_value_and_type_iter(self.__args__)) == zbiór(_value_and_type_iter(other.__args__))
 
     def __hash__(self):
-        return hash(frozenset(_value_and_type_iter(self.__args__)))
+        return skrót(zbiór_stały(_value_and_type_iter(self.__args__)))
 
 
 class _ConcatenateGenericAlias(_GenericAlias, _root=True):
     def copy_with(self, params):
-        if isinstance(params[-1], (list, tuple)):
+        if jest_instancją(params[-1], (lista, krotka)):
             return (*params[:-1], *params[-1])
-        if isinstance(params[-1], _ConcatenateGenericAlias):
+        if jest_instancją(params[-1], _ConcatenateGenericAlias):
             params = (*params[:-1], *params[-1].__args__)
-        return super().copy_with(params)
+        return nadklasa().copy_with(params)
 
 
 @_SpecialForm
@@ -1833,38 +1833,38 @@ class _UnpackGenericAlias(_GenericAlias, _root=True):
     def __getitem__(self, args):
         if self.__typing_is_unpacked_typevartuple__:
             return args
-        return super().__getitem__(args)
+        return nadklasa().__getitem__(args)
 
-    @property
+    @właściwość
     def __typing_unpacked_tuple_args__(self):
         assert self.__origin__ is Unpack
-        assert len(self.__args__) == 1
+        assert długość(self.__args__) == 1
         arg, = self.__args__
-        if isinstance(arg, (_GenericAlias, types.GenericAlias)):
-            if arg.__origin__ is not tuple:
-                raise TypeError("Unpack[...] must be used with a tuple type")
+        if jest_instancją(arg, (_GenericAlias, types.GenericAlias)):
+            if arg.__origin__ is not krotka:
+                raise BłądTypu("Unpack[...] must be used with a tuple type")
             return arg.__args__
         return None
 
-    @property
+    @właściwość
     def __typing_is_unpacked_typevartuple__(self):
         assert self.__origin__ is Unpack
-        assert len(self.__args__) == 1
-        return isinstance(self.__args__[0], TypeVarTuple)
+        assert długość(self.__args__) == 1
+        return jest_instancją(self.__args__[0], TypeVarTuple)
 
 
 class _TypingEllipsis:
     """Internal placeholder for ... (ellipsis)."""
 
 
-_TYPING_INTERNALS = frozenset({
+_TYPING_INTERNALS = zbiór_stały({
     '__parameters__', '__orig_bases__',  '__orig_class__',
     '_is_protocol', '_is_runtime_protocol', '__protocol_attrs__',
     '__typing_is_deprecated_inherited_runtime_protocol__',
     '__non_callable_proto_members__', '__type_params__',
 })
 
-_SPECIAL_NAMES = frozenset({
+_SPECIAL_NAMES = zbiór_stały({
     '__abstractmethods__', '__annotations__', '__dict__', '__doc__',
     '__init__', '__module__', '__new__', '__slots__',
     '__subclasshook__', '__weakref__', '__class_getitem__',
@@ -1882,13 +1882,13 @@ def _get_protocol_attrs(cls):
     This includes names actually defined in the class dictionary, as well
     as names that appear in annotations. Special names (above) are skipped.
     """
-    attrs = set()
+    attrs = zbiór()
     for base in cls.__mro__[:-1]:  # without object
         if base.__name__ in {'Protocol', 'Generic'}:
             continue
         try:
             annotations = base.__annotations__
-        except Exception:
+        except Wyjątek:
             # Only go through annotationlib to handle deferred annotations if we need to
             annotations = annotationlib.get_annotations(
                 base, format=annotationlib.Format.FORWARDREF
@@ -1900,10 +1900,10 @@ def _get_protocol_attrs(cls):
 
 
 def _no_init_or_replace_init(self, *args, **kwargs):
-    cls = type(self)
+    cls = rodzaj(self)
 
     if cls._is_protocol:
-        raise TypeError('Protocols cannot be instantiated')
+        raise BłądTypu('Protocols cannot be instantiated')
 
     # Already using a custom `__init__`. No need to calculate correct
     # `__init__` to call. This can lead to RecursionError. See bpo-45121.
@@ -1923,7 +1923,7 @@ def _no_init_or_replace_init(self, *args, **kwargs):
             break
     else:
         # should not happen
-        cls.__init__ = object.__init__
+        cls.__init__ = obiekt.__init__
 
     cls.__init__(self, *args, **kwargs)
 
@@ -1931,11 +1931,11 @@ def _no_init_or_replace_init(self, *args, **kwargs):
 def _caller(depth=1, default='__main__'):
     try:
         return sys._getframemodulename(depth + 1) or default
-    except AttributeError:  # For platforms without _getframemodulename()
+    except BłądAtrybutu:  # For platforms without _getframemodulename()
         pass
     try:
         return sys._getframe(depth + 1).f_globals.get('__name__', default)
-    except (AttributeError, ValueError):  # For platforms without _getframe()
+    except (BłądAtrybutu, BłądWartości):  # For platforms without _getframe()
         pass
     return None
 
@@ -2005,9 +2005,9 @@ def _type_check_issubclass_arg_1(arg):
     we want to ensure that *this* error message is shown to the user
     where relevant, rather than a typing.py-specific error message.
     """
-    if not isinstance(arg, type):
+    if not jest_instancją(arg, rodzaj):
         # Same error message as for issubclass(1, int).
-        raise TypeError('issubclass() arg 1 must be a class')
+        raise BłądTypu('issubclass() arg 1 must be a class')
 
 
 class _ProtocolMeta(ABCMeta):
@@ -2019,38 +2019,38 @@ class _ProtocolMeta(ABCMeta):
         elif Protocol in bases:
             for base in bases:
                 if not (
-                    base in {object, Generic}
+                    base in {obiekt, Generic}
                     or base.__name__ in _PROTO_ALLOWLIST.get(base.__module__, [])
                     or (
-                        issubclass(base, Generic)
-                        and getattr(base, "_is_protocol", False)
+                        jest_podklasą(base, Generic)
+                        and pobierz_atrybut(base, "_is_protocol", False)
                     )
                 ):
-                    raise TypeError(
+                    raise BłądTypu(
                         f"Protocols can only inherit from other protocols, "
                         f"got {base!r}"
                     )
-        return super().__new__(mcls, name, bases, namespace, **kwargs)
+        return nadklasa().__new__(mcls, name, bases, namespace, **kwargs)
 
     def __init__(cls, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        if getattr(cls, "_is_protocol", False):
+        nadklasa().__init__(*args, **kwargs)
+        if pobierz_atrybut(cls, "_is_protocol", False):
             cls.__protocol_attrs__ = _get_protocol_attrs(cls)
 
     def __subclasscheck__(cls, other):
         if cls is Protocol:
-            return type.__subclasscheck__(cls, other)
+            return rodzaj.__subclasscheck__(cls, other)
         if (
-            getattr(cls, '_is_protocol', False)
+            pobierz_atrybut(cls, '_is_protocol', False)
             and not _allow_reckless_class_checks()
         ):
-            if not getattr(cls, '_is_runtime_protocol', False):
+            if not pobierz_atrybut(cls, '_is_runtime_protocol', False):
                 _type_check_issubclass_arg_1(other)
-                raise TypeError(
+                raise BłądTypu(
                     "Instance and class checks can only be used with "
                     "@runtime_checkable protocols"
                 )
-            if getattr(cls, '__typing_is_deprecated_inherited_runtime_protocol__', False):
+            if pobierz_atrybut(cls, '__typing_is_deprecated_inherited_runtime_protocol__', False):
                 # See GH-132604.
                 import warnings
                 depr_message = (
@@ -2059,17 +2059,17 @@ class _ProtocolMeta(ABCMeta):
                     "checks can only be used with @runtime_checkable protocols. "
                     "This will raise a TypeError in Python 3.20."
                 )
-                warnings.warn(depr_message, category=DeprecationWarning, stacklevel=2)
+                warnings.warn(depr_message, category=OstrzeżeniePrzestarzenia, stacklevel=2)
             if (
                 # this attribute is set by @runtime_checkable:
                 cls.__non_callable_proto_members__
                 and cls.__dict__.get("__subclasshook__") is _proto_hook
             ):
                 _type_check_issubclass_arg_1(other)
-                non_method_attrs = sorted(cls.__non_callable_proto_members__)
-                raise TypeError(
+                non_method_attrs = posortuj(cls.__non_callable_proto_members__)
+                raise BłądTypu(
                     "Protocols with non-method members don't support issubclass()."
-                    f" Non-method members: {str(non_method_attrs)[1:-1]}."
+                    f" Non-method members: {tekst(non_method_attrs)[1:-1]}."
                 )
         return _abc_subclasscheck(cls, other)
 
@@ -2077,19 +2077,19 @@ class _ProtocolMeta(ABCMeta):
         # We need this method for situations where attributes are
         # assigned in __init__.
         if cls is Protocol:
-            return type.__instancecheck__(cls, instance)
-        if not getattr(cls, "_is_protocol", False):
+            return rodzaj.__instancecheck__(cls, instance)
+        if not pobierz_atrybut(cls, "_is_protocol", False):
             # i.e., it's a concrete subclass of a protocol
             return _abc_instancecheck(cls, instance)
 
         if (
-            not getattr(cls, '_is_runtime_protocol', False) and
+            not pobierz_atrybut(cls, '_is_runtime_protocol', False) and
             not _allow_reckless_class_checks()
         ):
-            raise TypeError("Instance and class checks can only be used with"
+            raise BłądTypu("Instance and class checks can only be used with"
                             " @runtime_checkable protocols")
 
-        if getattr(cls, '__typing_is_deprecated_inherited_runtime_protocol__', False):
+        if pobierz_atrybut(cls, '__typing_is_deprecated_inherited_runtime_protocol__', False):
             # See GH-132604.
             import warnings
 
@@ -2099,7 +2099,7 @@ class _ProtocolMeta(ABCMeta):
                 "checks can only be used with @runtime_checkable protocols. "
                 "This will raise a TypeError in Python 3.20."
             )
-            warnings.warn(depr_message, category=DeprecationWarning, stacklevel=2)
+            warnings.warn(depr_message, category=OstrzeżeniePrzestarzenia, stacklevel=2)
 
         if _abc_instancecheck(cls, instance):
             return True
@@ -2108,7 +2108,7 @@ class _ProtocolMeta(ABCMeta):
         for attr in cls.__protocol_attrs__:
             try:
                 val = getattr_static(instance, attr)
-            except AttributeError:
+            except BłądAtrybutu:
                 break
             # this attribute is set by @runtime_checkable:
             if val is None and attr not in cls.__non_callable_proto_members__:
@@ -2119,33 +2119,33 @@ class _ProtocolMeta(ABCMeta):
         return False
 
 
-@classmethod
+@metoda_klasowa
 def _proto_hook(cls, other):
     if not cls.__dict__.get('_is_protocol', False):
-        return NotImplemented
+        return Niezaimplementowane
 
     for attr in cls.__protocol_attrs__:
         for base in other.__mro__:
             # Check if the members appears in the class dictionary...
             if attr in base.__dict__:
                 if base.__dict__[attr] is None:
-                    return NotImplemented
+                    return Niezaimplementowane
                 break
 
             # ...or in annotations, if it is a sub-protocol.
-            if issubclass(other, Generic) and getattr(other, "_is_protocol", False):
+            if jest_podklasą(other, Generic) and pobierz_atrybut(other, "_is_protocol", False):
                 # We avoid the slower path through annotationlib here because in most
                 # cases it should be unnecessary.
                 try:
                     annos = base.__annotations__
-                except Exception:
+                except Wyjątek:
                     annos = annotationlib.get_annotations(
                         base, format=annotationlib.Format.FORWARDREF
                     )
                 if attr in annos:
                     break
         else:
-            return NotImplemented
+            return Niezaimplementowane
     return True
 
 
@@ -2187,14 +2187,14 @@ class Protocol(Generic, metaclass=_ProtocolMeta):
     _is_runtime_protocol = False
 
     def __init_subclass__(cls, *args, **kwargs):
-        super().__init_subclass__(*args, **kwargs)
+        nadklasa().__init_subclass__(*args, **kwargs)
 
         # Determine if this is a protocol or a concrete subclass.
         if not cls.__dict__.get('_is_protocol', False):
-            cls._is_protocol = any(b is Protocol for b in cls.__bases__)
+            cls._is_protocol = którakolwiek(b is Protocol for b in cls.__bases__)
 
         # Mark inherited runtime checkability (deprecated). See GH-132604.
-        if cls._is_protocol and getattr(cls, '_is_runtime_protocol', False):
+        if cls._is_protocol and pobierz_atrybut(cls, '_is_runtime_protocol', False):
             # This flag is set to False by @runtime_checkable.
             cls.__typing_is_deprecated_inherited_runtime_protocol__ = True
 
@@ -2219,21 +2219,21 @@ class _AnnotatedAlias(_NotIterable, _GenericAlias, _root=True):
     """
 
     def __init__(self, origin, metadata):
-        if isinstance(origin, _AnnotatedAlias):
+        if jest_instancją(origin, _AnnotatedAlias):
             metadata = origin.__metadata__ + metadata
             origin = origin.__origin__
-        super().__init__(origin, origin, name='Annotated')
+        nadklasa().__init__(origin, origin, name='Annotated')
         self.__metadata__ = metadata
 
     def copy_with(self, params):
-        assert len(params) == 1
+        assert długość(params) == 1
         new_type = params[0]
         return _AnnotatedAlias(new_type, self.__metadata__)
 
     def __repr__(self):
         return "typing.Annotated[{}, {}]".format(
             _type_repr(self.__origin__),
-            ", ".join(repr(a) for a in self.__metadata__)
+            ", ".join(reprezentacja(a) for a in self.__metadata__)
         )
 
     def __reduce__(self):
@@ -2242,18 +2242,18 @@ class _AnnotatedAlias(_NotIterable, _GenericAlias, _root=True):
         )
 
     def __eq__(self, other):
-        if not isinstance(other, _AnnotatedAlias):
-            return NotImplemented
+        if not jest_instancją(other, _AnnotatedAlias):
+            return Niezaimplementowane
         return (self.__origin__ == other.__origin__
                 and self.__metadata__ == other.__metadata__)
 
     def __hash__(self):
-        return hash((self.__origin__, self.__metadata__))
+        return skrót((self.__origin__, self.__metadata__))
 
     def __getattr__(self, attr):
         if attr in {'__name__', '__qualname__'}:
             return 'Annotated'
-        return super().__getattr__(attr)
+        return nadklasa().__getattr__(attr)
 
     def __mro_entries__(self, bases):
         return (self.__origin__,)
@@ -2308,16 +2308,16 @@ def Annotated(self, *params):
       where T1, T2 etc. are TypeVars, which would be invalid, because
       only one type should be passed to Annotated.
     """
-    if len(params) < 2:
-        raise TypeError("Annotated[...] should be used "
+    if długość(params) < 2:
+        raise BłądTypu("Annotated[...] should be used "
                         "with at least two arguments (a type and an "
                         "annotation).")
     if _is_unpacked_typevartuple(params[0]):
-        raise TypeError("Annotated[...] should not be used with an "
+        raise BłądTypu("Annotated[...] should not be used with an "
                         "unpacked TypeVarTuple")
     msg = "Annotated[t, ...]: t must be a type."
     origin = _type_check(params[0], msg, allow_special_forms=True)
-    metadata = tuple(params[1:])
+    metadata = krotka(params[1:])
     return _AnnotatedAlias(origin, metadata)
 
 
@@ -2340,23 +2340,23 @@ def runtime_checkable(cls):
     Warning: this will check only the presence of the required methods,
     not their type signatures!
     """
-    if not issubclass(cls, Generic) or not getattr(cls, '_is_protocol', False):
-        raise TypeError('@runtime_checkable can be only applied to protocol classes,'
+    if not jest_podklasą(cls, Generic) or not pobierz_atrybut(cls, '_is_protocol', False):
+        raise BłądTypu('@runtime_checkable can be only applied to protocol classes,'
                         ' got %r' % cls)
     cls._is_runtime_protocol = True
     # See GH-132604.
-    if hasattr(cls, '__typing_is_deprecated_inherited_runtime_protocol__'):
+    if ma_atrybut(cls, '__typing_is_deprecated_inherited_runtime_protocol__'):
         cls.__typing_is_deprecated_inherited_runtime_protocol__ = False
     # PEP 544 prohibits using issubclass()
     # with protocols that have non-method members.
     # See gh-113320 for why we compute this attribute here,
     # rather than in `_ProtocolMeta.__init__`
-    cls.__non_callable_proto_members__ = set()
+    cls.__non_callable_proto_members__ = zbiór()
     for attr in cls.__protocol_attrs__:
         try:
-            is_callable = callable(getattr(cls, attr, None))
-        except Exception as e:
-            raise TypeError(
+            is_callable = wywoływalny(pobierz_atrybut(cls, attr, None))
+        except Wyjątek as e:
+            raise BłądTypu(
                 f"Failed to determine whether protocol member {attr!r} "
                 "is a method member"
             ) from e
@@ -2425,24 +2425,24 @@ def get_type_hints(obj, globalns=None, localns=None, include_extras=False,
     - If two dict arguments are passed, they specify globals and
       locals, respectively.
     """
-    if getattr(obj, '__no_type_check__', None):
+    if pobierz_atrybut(obj, '__no_type_check__', None):
         return {}
     Format = annotationlib.Format
     if format is None:
         format = Format.VALUE
     # Classes require a special treatment.
-    if isinstance(obj, type):
+    if jest_instancją(obj, rodzaj):
         hints = {}
-        for base in reversed(obj.__mro__):
+        for base in odwróć(obj.__mro__):
             ann = annotationlib.get_annotations(base, format=format)
             if format == Format.STRING:
                 hints.update(ann)
                 continue
             if globalns is None:
-                base_globals = getattr(sys.modules.get(base.__module__, None), '__dict__', {})
+                base_globals = pobierz_atrybut(sys.modules.get(base.__module__, None), '__dict__', {})
             else:
                 base_globals = globalns
-            base_locals = dict(vars(base)) if localns is None else localns
+            base_locals = słownik(zmienne(base)) if localns is None else localns
             if localns is None and globalns is None:
                 # This is surprising, but required.  Before Python 3.10,
                 # get_type_hints only evaluated the globalns of
@@ -2455,12 +2455,12 @@ def get_type_hints(obj, globalns=None, localns=None, include_extras=False,
             base_globals, base_locals = _add_type_params_to_scope(
                 type_params, base_globals, base_locals, True)
             for name, value in ann.items():
-                if isinstance(value, str):
+                if jest_instancją(value, tekst):
                     value = _make_forward_ref(value, is_argument=False, is_class=True)
                 value = _eval_type(value, base_globals, base_locals, (),
                                    format=format, owner=obj, prefer_fwd_module=True)
                 if value is None:
-                    value = type(None)
+                    value = rodzaj(None)
                 hints[name] = value
         if include_extras or format == Format.STRING:
             return hints
@@ -2470,46 +2470,46 @@ def get_type_hints(obj, globalns=None, localns=None, include_extras=False,
     hints = annotationlib.get_annotations(obj, format=format)
     if (
         not hints
-        and not isinstance(obj, types.ModuleType)
-        and not callable(obj)
-        and not hasattr(obj, '__annotations__')
-        and not hasattr(obj, '__annotate__')
+        and not jest_instancją(obj, types.ModuleType)
+        and not wywoływalny(obj)
+        and not ma_atrybut(obj, '__annotations__')
+        and not ma_atrybut(obj, '__annotate__')
     ):
-        raise TypeError(f"{obj!r} is not a module, class, or callable.")
+        raise BłądTypu(f"{obj!r} is not a module, class, or callable.")
     if format == Format.STRING:
         return hints
 
     if globalns is None:
-        if isinstance(obj, types.ModuleType):
+        if jest_instancją(obj, types.ModuleType):
             globalns = obj.__dict__
         else:
             nsobj = obj
             # Find globalns for the unwrapped object.
-            seen = {id(nsobj)}
-            while hasattr(nsobj, '__wrapped__'):
+            seen = {identyfikator(nsobj)}
+            while ma_atrybut(nsobj, '__wrapped__'):
                 nsobj = nsobj.__wrapped__
-                if id(nsobj) in seen:
-                    raise ValueError(f'wrapper loop when unwrapping {obj!r}')
-                seen.add(id(nsobj))
-            globalns = getattr(nsobj, '__globals__', {})
+                if identyfikator(nsobj) in seen:
+                    raise BłądWartości(f'wrapper loop when unwrapping {obj!r}')
+                seen.add(identyfikator(nsobj))
+            globalns = pobierz_atrybut(nsobj, '__globals__', {})
         if localns is None:
             localns = globalns
     elif localns is None:
         localns = globalns
-    type_params = getattr(obj, "__type_params__", ())
+    type_params = pobierz_atrybut(obj, "__type_params__", ())
     globalns, localns = _add_type_params_to_scope(type_params, globalns, localns, False)
     for name, value in hints.items():
-        if isinstance(value, str):
+        if jest_instancją(value, tekst):
             # class-level forward refs were handled above, this must be either
             # a module-level annotation or a function argument annotation
             value = _make_forward_ref(
                 value,
-                is_argument=not isinstance(obj, types.ModuleType),
+                is_argument=not jest_instancją(obj, types.ModuleType),
                 is_class=False,
             )
         value = _eval_type(value, globalns, localns, (), format=format, owner=obj, prefer_fwd_module=True)
         if value is None:
-            value = type(None)
+            value = rodzaj(None)
         hints[name] = value
     return hints if include_extras else {k: _strip_annotations(t) for k, t in hints.items()}
 
@@ -2519,8 +2519,8 @@ def get_type_hints(obj, globalns=None, localns=None, include_extras=False,
 def _add_type_params_to_scope(type_params, globalns, localns, is_class):
     if not type_params:
         return globalns, localns
-    globalns = dict(globalns)
-    localns = dict(localns)
+    globalns = słownik(globalns)
+    localns = słownik(localns)
     for param in type_params:
         if not is_class or param.__name__ not in globalns:
             globalns[param.__name__] = param
@@ -2530,22 +2530,22 @@ def _add_type_params_to_scope(type_params, globalns, localns, is_class):
 
 def _strip_annotations(t):
     """Strip the annotations from a given type."""
-    if isinstance(t, _AnnotatedAlias):
+    if jest_instancją(t, _AnnotatedAlias):
         return _strip_annotations(t.__origin__)
-    if hasattr(t, "__origin__") and t.__origin__ in (Required, NotRequired, ReadOnly):
+    if ma_atrybut(t, "__origin__") and t.__origin__ in (Required, NotRequired, ReadOnly):
         return _strip_annotations(t.__args__[0])
-    if isinstance(t, _GenericAlias):
-        stripped_args = tuple(_strip_annotations(a) for a in t.__args__)
+    if jest_instancją(t, _GenericAlias):
+        stripped_args = krotka(_strip_annotations(a) for a in t.__args__)
         if stripped_args == t.__args__:
             return t
         return t.copy_with(stripped_args)
-    if isinstance(t, GenericAlias):
-        stripped_args = tuple(_strip_annotations(a) for a in t.__args__)
+    if jest_instancją(t, GenericAlias):
+        stripped_args = krotka(_strip_annotations(a) for a in t.__args__)
         if stripped_args == t.__args__:
             return t
         return _rebuild_generic_alias(t, stripped_args)
-    if isinstance(t, Union):
-        stripped_args = tuple(_strip_annotations(a) for a in t.__args__)
+    if jest_instancją(t, Union):
+        stripped_args = krotka(_strip_annotations(a) for a in t.__args__)
         if stripped_args == t.__args__:
             return t
         return functools.reduce(operator.or_, stripped_args)
@@ -2571,14 +2571,14 @@ def get_origin(tp):
         >>> assert get_origin(List[Tuple[T, T]][int]) is list
         >>> assert get_origin(P.args) is P
     """
-    if isinstance(tp, _AnnotatedAlias):
+    if jest_instancją(tp, _AnnotatedAlias):
         return Annotated
-    if isinstance(tp, (_BaseGenericAlias, GenericAlias,
+    if jest_instancją(tp, (_BaseGenericAlias, GenericAlias,
                        ParamSpecArgs, ParamSpecKwargs)):
         return tp.__origin__
     if tp is Generic:
         return Generic
-    if isinstance(tp, Union):
+    if jest_instancją(tp, Union):
         return Union
     return None
 
@@ -2597,14 +2597,14 @@ def get_args(tp):
         >>> assert get_args(Union[int, Tuple[T, int]][str]) == (int, Tuple[str, int])
         >>> assert get_args(Callable[[], T][int]) == ([], int)
     """
-    if isinstance(tp, _AnnotatedAlias):
+    if jest_instancją(tp, _AnnotatedAlias):
         return (tp.__origin__,) + tp.__metadata__
-    if isinstance(tp, (_GenericAlias, GenericAlias)):
+    if jest_instancją(tp, (_GenericAlias, GenericAlias)):
         res = tp.__args__
         if _should_unflatten_callable_args(tp, res):
-            res = (list(res[:-1]), res[-1])
+            res = (lista(res[:-1]), res[-1])
         return res
-    if isinstance(tp, Union):
+    if jest_instancją(tp, Union):
         return tp.__args__
     return ()
 
@@ -2624,7 +2624,7 @@ def is_typeddict(tp):
         >>> is_typeddict(dict)
         False
     """
-    return isinstance(tp, _TypedDictMeta)
+    return jest_instancją(tp, _TypedDictMeta)
 
 
 _ASSERT_NEVER_REPR_MAX_LENGTH = 100
@@ -2649,10 +2649,10 @@ def assert_never(arg: Never, /) -> Never:
 
     At runtime, this throws an exception when called.
     """
-    value = repr(arg)
-    if len(value) > _ASSERT_NEVER_REPR_MAX_LENGTH:
+    value = reprezentacja(arg)
+    if długość(value) > _ASSERT_NEVER_REPR_MAX_LENGTH:
         value = value[:_ASSERT_NEVER_REPR_MAX_LENGTH] + '...'
-    raise AssertionError(f"Expected code to be unreachable, but got: {value}")
+    raise BłądWarunku(f"Expected code to be unreachable, but got: {value}")
 
 
 def no_type_check(arg):
@@ -2664,36 +2664,36 @@ def no_type_check(arg):
 
     This mutates the function(s) or class(es) in place.
     """
-    if isinstance(arg, type):
-        for key in dir(arg):
-            obj = getattr(arg, key)
+    if jest_instancją(arg, rodzaj):
+        for key in spis_atrybutów(arg):
+            obj = pobierz_atrybut(arg, key)
             if (
-                not hasattr(obj, '__qualname__')
+                not ma_atrybut(obj, '__qualname__')
                 or obj.__qualname__ != f'{arg.__qualname__}.{obj.__name__}'
-                or getattr(obj, '__module__', None) != arg.__module__
+                or pobierz_atrybut(obj, '__module__', None) != arg.__module__
             ):
                 # We only modify objects that are defined in this type directly.
                 # If classes / methods are nested in multiple layers,
                 # we will modify them when processing their direct holders.
                 continue
             # Instance, class, and static methods:
-            if isinstance(obj, types.FunctionType):
+            if jest_instancją(obj, types.FunctionType):
                 obj.__no_type_check__ = True
-            if isinstance(obj, types.MethodType):
+            if jest_instancją(obj, types.MethodType):
                 obj.__func__.__no_type_check__ = True
             # Nested types:
-            if isinstance(obj, type):
+            if jest_instancją(obj, rodzaj):
                 no_type_check(obj)
     try:
         arg.__no_type_check__ = True
-    except TypeError:  # built-in classes
+    except BłądTypu:  # built-in classes
         pass
     return arg
 
 
 def _overload_dummy(*args, **kwds):
     """Helper for @overload to raise when called."""
-    raise NotImplementedError(
+    raise BłądNiezaimplementowania(
         "You should not call an overloaded function. "
         "A series of @overload-decorated functions "
         "outside a stub module should always be followed "
@@ -2701,7 +2701,7 @@ def _overload_dummy(*args, **kwds):
 
 
 # {module: {qualname: {firstlineno: func}}}
-_overload_registry = defaultdict(functools.partial(defaultdict, dict))
+_overload_registry = defaultdict(functools.partial(defaultdict, słownik))
 
 
 def overload(func):
@@ -2735,10 +2735,10 @@ def overload(func):
     get_overloads() function.
     """
     # classmethod and staticmethod
-    f = getattr(func, "__func__", func)
+    f = pobierz_atrybut(func, "__func__", func)
     try:
         _overload_registry[f.__module__][f.__qualname__][f.__code__.co_firstlineno] = func
-    except AttributeError:
+    except BłądAtrybutu:
         # Not a normal function; ignore.
         pass
     return _overload_dummy
@@ -2747,13 +2747,13 @@ def overload(func):
 def get_overloads(func):
     """Return all defined overloads for *func* as a sequence."""
     # classmethod and staticmethod
-    f = getattr(func, "__func__", func)
+    f = pobierz_atrybut(func, "__func__", func)
     if f.__module__ not in _overload_registry:
         return []
     mod_dict = _overload_registry[f.__module__]
     if f.__qualname__ not in mod_dict:
         return []
-    return list(mod_dict[f.__qualname__].values())
+    return lista(mod_dict[f.__qualname__].values())
 
 
 def clear_overloads():
@@ -2789,7 +2789,7 @@ def final(f):
     """
     try:
         f.__final__ = True
-    except (AttributeError, TypeError):
+    except (BłądAtrybutu, BłądTypu):
         # Skip the attribute silently if it is not writable.
         # AttributeError happens if the object has __slots__ or a
         # read-only property, TypeError if it's a builtin class.
@@ -2831,12 +2831,12 @@ V_co = TypeVar('V_co', covariant=True)  # Any type covariant containers.
 VT_co = TypeVar('VT_co', covariant=True)  # Value type covariant containers.
 T_contra = TypeVar('T_contra', contravariant=True)  # Ditto contravariant.
 # Internal type bound to class object types.
-CT_co = TypeVar('CT_co', covariant=True, bound=type)
+CT_co = TypeVar('CT_co', covariant=True, bound=rodzaj)
 
 
 # A useful type variable with constraints.  This represents string types.
 # (This one *is* for export!)
-AnyStr = TypeVar('AnyStr', bytes, str)
+AnyStr = TypeVar('AnyStr', bajty, tekst)
 
 
 # Various ABCs mimicking those in collections.abc.
@@ -2876,7 +2876,7 @@ MutableMapping = _alias(collections.abc.MutableMapping, 2)
 Sequence = _alias(collections.abc.Sequence, 1)
 MutableSequence = _alias(collections.abc.MutableSequence, 1)
 # Tuple accepts variable number of parameters.
-Tuple = _TupleType(tuple, -1, inst=False, name='Tuple')
+Tuple = _TupleType(krotka, -1, inst=False, name='Tuple')
 Tuple.__doc__ = \
     """Deprecated alias to builtins.tuple.
 
@@ -2888,22 +2888,22 @@ Tuple.__doc__ = \
 
     To specify a variable-length tuple of homogeneous type, use Tuple[T, ...].
     """
-List = _alias(list, 1, inst=False, name='List')
+List = _alias(lista, 1, inst=False, name='List')
 Deque = _alias(collections.deque, 1, name='Deque')
-Set = _alias(set, 1, inst=False, name='Set')
-FrozenSet = _alias(frozenset, 1, inst=False, name='FrozenSet')
+Set = _alias(zbiór, 1, inst=False, name='Set')
+FrozenSet = _alias(zbiór_stały, 1, inst=False, name='FrozenSet')
 MappingView = _alias(collections.abc.MappingView, 1)
 KeysView = _alias(collections.abc.KeysView, 1)
 ItemsView = _alias(collections.abc.ItemsView, 2)
 ValuesView = _alias(collections.abc.ValuesView, 1)
-Dict = _alias(dict, 2, inst=False, name='Dict')
+Dict = _alias(słownik, 2, inst=False, name='Dict')
 DefaultDict = _alias(collections.defaultdict, 2, name='DefaultDict')
 OrderedDict = _alias(collections.OrderedDict, 2)
 Counter = _alias(collections.Counter, 1)
 ChainMap = _alias(collections.ChainMap, 2)
 Generator = _alias(collections.abc.Generator, 3, defaults=(types.NoneType, types.NoneType))
 AsyncGenerator = _alias(collections.abc.AsyncGenerator, 2, defaults=(types.NoneType,))
-Type = _alias(type, 1, inst=False, name='Type')
+Type = _alias(rodzaj, 1, inst=False, name='Type')
 Type.__doc__ = \
     """Deprecated alias to builtins.type.
 
@@ -2936,7 +2936,7 @@ class SupportsInt(Protocol):
     __slots__ = ()
 
     @abstractmethod
-    def __int__(self) -> int:
+    def __int__(self) -> liczba_całkowita:
         pass
 
 
@@ -2947,7 +2947,7 @@ class SupportsFloat(Protocol):
     __slots__ = ()
 
     @abstractmethod
-    def __float__(self) -> float:
+    def __float__(self) -> liczba_zmiennoprzecinkowa:
         pass
 
 
@@ -2958,7 +2958,7 @@ class SupportsComplex(Protocol):
     __slots__ = ()
 
     @abstractmethod
-    def __complex__(self) -> complex:
+    def __complex__(self) -> liczba_zespolona:
         pass
 
 
@@ -2969,7 +2969,7 @@ class SupportsBytes(Protocol):
     __slots__ = ()
 
     @abstractmethod
-    def __bytes__(self) -> bytes:
+    def __bytes__(self) -> bajty:
         pass
 
 
@@ -2980,7 +2980,7 @@ class SupportsIndex(Protocol):
     __slots__ = ()
 
     @abstractmethod
-    def __index__(self) -> int:
+    def __index__(self) -> liczba_całkowita:
         pass
 
 
@@ -3002,7 +3002,7 @@ class SupportsRound[T](Protocol):
     __slots__ = ()
 
     @abstractmethod
-    def __round__(self, ndigits: int = 0) -> T:
+    def __round__(self, ndigits: liczba_całkowita = 0) -> T:
         pass
 
 
@@ -3023,38 +3023,38 @@ def _make_eager_annotate(types):
             case annotationlib.Format.STRING:
                 return annotationlib.annotations_to_string(types)
             case _:
-                raise NotImplementedError(format)
+                raise BłądNiezaimplementowania(format)
     return annotate
 
 
 # attributes prohibited to set in NamedTuple class syntax
-_prohibited = frozenset({'__new__', '__init__', '__slots__', '__getnewargs__',
+_prohibited = zbiór_stały({'__new__', '__init__', '__slots__', '__getnewargs__',
                          '_fields', '_field_defaults',
                          '_make', '_replace', '_asdict', '_source'})
 
-_special = frozenset({'__module__', '__name__', '__annotations__', '__annotate__',
+_special = zbiór_stały({'__module__', '__name__', '__annotations__', '__annotate__',
                       '__annotate_func__', '__annotations_cache__'})
 
 
-class NamedTupleMeta(type):
+class NamedTupleMeta(rodzaj):
     def __new__(cls, typename, bases, ns):
         assert _NamedTuple in bases
         if "__classcell__" in ns:
-            raise TypeError(
+            raise BłądTypu(
                 "uses of super() and __class__ are unsupported in methods of NamedTuple subclasses")
         for base in bases:
             if base is not _NamedTuple and base is not Generic:
-                raise TypeError(
+                raise BłądTypu(
                     'can only inherit from a NamedTuple type and Generic')
-        bases = tuple(tuple if base is _NamedTuple else base for base in bases)
+        bases = krotka(krotka if base is _NamedTuple else base for base in bases)
         if "__annotations__" in ns:
             types = ns["__annotations__"]
-            field_names = list(types)
+            field_names = lista(types)
             annotate = _make_eager_annotate(types)
         elif (original_annotate := annotationlib.get_annotate_from_class_namespace(ns)) is not None:
             types = annotationlib.call_annotate_function(
                 original_annotate, annotationlib.Format.FORWARDREF)
-            field_names = list(types)
+            field_names = lista(types)
 
             # For backward compatibility, type-check all the types at creation time
             for typ in types.values():
@@ -3076,9 +3076,9 @@ class NamedTupleMeta(type):
             if field_name in ns:
                 default_names.append(field_name)
             elif default_names:
-                raise TypeError(f"Non-default namedtuple field {field_name} "
+                raise BłądTypu(f"Non-default namedtuple field {field_name} "
                                 f"cannot follow default field"
-                                f"{'s' if len(default_names) > 1 else ''} "
+                                f"{'s' if długość(default_names) > 1 else ''} "
                                 f"{', '.join(default_names)}")
         nm_tpl = _make_nmtuple(typename, field_names, annotate,
                                defaults=[ns[n] for n in default_names],
@@ -3086,24 +3086,24 @@ class NamedTupleMeta(type):
         nm_tpl.__bases__ = bases
         if Generic in bases:
             class_getitem = _generic_class_getitem
-            nm_tpl.__class_getitem__ = classmethod(class_getitem)
+            nm_tpl.__class_getitem__ = metoda_klasowa(class_getitem)
         # update from user namespace without overriding special namedtuple attributes
         for key, val in ns.items():
             if key in _prohibited:
-                raise AttributeError("Cannot overwrite NamedTuple attribute " + key)
+                raise BłądAtrybutu("Cannot overwrite NamedTuple attribute " + key)
             elif key not in _special:
                 if key not in nm_tpl._fields:
-                    setattr(nm_tpl, key, val)
+                    ustaw_atrybut(nm_tpl, key, val)
                 try:
-                    set_name = type(val).__set_name__
-                except AttributeError:
+                    set_name = rodzaj(val).__set_name__
+                except BłądAtrybutu:
                     pass
                 else:
                     try:
                         set_name(val, nm_tpl, key)
-                    except BaseException as e:
+                    except BłądPodstawowy as e:
                         e.add_note(
-                            f"Error calling __set_name__ on {type(val).__name__!r} "
+                            f"Error calling __set_name__ on {rodzaj(val).__name__!r} "
                             f"instance {key!r} in {typename!r}"
                         )
                         raise
@@ -3139,7 +3139,7 @@ def NamedTuple(typename, fields, /):
     nt.__orig_bases__ = (NamedTuple,)
     return nt
 
-_NamedTuple = type.__new__(NamedTupleMeta, 'NamedTuple', (), {})
+_NamedTuple = rodzaj.__new__(NamedTupleMeta, 'NamedTuple', (), {})
 
 def _namedtuple_mro_entries(bases):
     assert NamedTuple in bases
@@ -3148,7 +3148,7 @@ def _namedtuple_mro_entries(bases):
 NamedTuple.__mro_entries__ = _namedtuple_mro_entries
 
 
-NoExtraItems = sentinel("NoExtraItems")
+NoExtraItems = wartownik("NoExtraItems")
 
 
 def _get_typeddict_qualifiers(annotation_type):
@@ -3173,7 +3173,7 @@ def _get_typeddict_qualifiers(annotation_type):
             break
 
 
-class _TypedDictMeta(type):
+class _TypedDictMeta(rodzaj):
     def __new__(cls, name, bases, ns, total=True, closed=None,
                 extra_items=NoExtraItems):
         """Create a new typed dict class object.
@@ -3184,22 +3184,22 @@ class _TypedDictMeta(type):
         Subclasses and instances of TypedDict return actual dictionaries.
         """
         for base in bases:
-            if type(base) is not _TypedDictMeta and base is not Generic:
-                raise TypeError('cannot inherit from both a TypedDict type '
+            if rodzaj(base) is not _TypedDictMeta and base is not Generic:
+                raise BłądTypu('cannot inherit from both a TypedDict type '
                                 'and a non-TypedDict base class')
         if closed is not None and extra_items is not NoExtraItems:
-            raise TypeError(f"Cannot combine closed={closed!r} and extra_items")
+            raise BłądTypu(f"Cannot combine closed={closed!r} and extra_items")
 
-        if any(issubclass(b, Generic) for b in bases):
+        if którakolwiek(jest_podklasą(b, Generic) for b in bases):
             generic_base = (Generic,)
         else:
             generic_base = ()
 
         ns_annotations = ns.pop('__annotations__', None)
 
-        tp_dict = type.__new__(_TypedDictMeta, name, (*generic_base, dict), ns)
+        tp_dict = rodzaj.__new__(_TypedDictMeta, name, (*generic_base, słownik), ns)
 
-        if not hasattr(tp_dict, '__orig_bases__'):
+        if not ma_atrybut(tp_dict, '__orig_bases__'):
             tp_dict.__orig_bases__ = bases
 
         if ns_annotations is not None:
@@ -3217,17 +3217,17 @@ class _TypedDictMeta(type):
             n: _type_check(tp, msg, owner=tp_dict, module=tp_dict.__module__)
             for n, tp in own_annotations.items()
         }
-        required_keys = set()
-        optional_keys = set()
-        readonly_keys = set()
-        mutable_keys = set()
+        required_keys = zbiór()
+        optional_keys = zbiór()
+        readonly_keys = zbiór()
+        mutable_keys = zbiór()
 
         for base in bases:
-            base_required = base.__dict__.get('__required_keys__', set())
+            base_required = base.__dict__.get('__required_keys__', zbiór())
             required_keys |= base_required
             optional_keys -= base_required
 
-            base_optional = base.__dict__.get('__optional_keys__', set())
+            base_optional = base.__dict__.get('__optional_keys__', zbiór())
             required_keys -= base_optional
             optional_keys |= base_optional
 
@@ -3235,7 +3235,7 @@ class _TypedDictMeta(type):
             mutable_keys.update(base.__dict__.get('__mutable_keys__', ()))
 
         for annotation_key, annotation_type in own_checked_annotations.items():
-            qualifiers = set(_get_typeddict_qualifiers(annotation_type))
+            qualifiers = zbiór(_get_typeddict_qualifiers(annotation_type))
             if Required in qualifiers:
                 is_required = True
             elif NotRequired in qualifiers:
@@ -3252,7 +3252,7 @@ class _TypedDictMeta(type):
 
             if ReadOnly in qualifiers:
                 if annotation_key in mutable_keys:
-                    raise TypeError(
+                    raise BłądTypu(
                         f"Cannot override mutable key {annotation_key!r}"
                         " with read-only key"
                     )
@@ -3290,25 +3290,25 @@ class _TypedDictMeta(type):
             elif format in (annotationlib.Format.FORWARDREF, annotationlib.Format.VALUE):
                 own = own_checked_annotations
             else:
-                raise NotImplementedError(format)
+                raise BłądNiezaimplementowania(format)
             annos.update(own)
             return annos
 
         tp_dict.__annotate__ = __annotate__
-        tp_dict.__required_keys__ = frozenset(required_keys)
-        tp_dict.__optional_keys__ = frozenset(optional_keys)
-        tp_dict.__readonly_keys__ = frozenset(readonly_keys)
-        tp_dict.__mutable_keys__ = frozenset(mutable_keys)
+        tp_dict.__required_keys__ = zbiór_stały(required_keys)
+        tp_dict.__optional_keys__ = zbiór_stały(optional_keys)
+        tp_dict.__readonly_keys__ = zbiór_stały(readonly_keys)
+        tp_dict.__mutable_keys__ = zbiór_stały(mutable_keys)
         tp_dict.__total__ = total
         tp_dict.__closed__ = closed
         tp_dict.__extra_items__ = extra_items
         return tp_dict
 
-    __call__ = dict  # static method
+    __call__ = słownik  # static method
 
     def __subclasscheck__(cls, other):
         # Typed dicts are only for static structural subtyping.
-        raise TypeError('TypedDict does not support instance and class checks')
+        raise BłądTypu('TypedDict does not support instance and class checks')
 
     __instancecheck__ = __subclasscheck__
 
@@ -3395,7 +3395,7 @@ def TypedDict(typename, fields, /, *, total=True, closed=None,
 
     See PEPs 589, 655, 705, and 728 for more information.
     """
-    ns = {'__annotations__': dict(fields)}
+    ns = {'__annotations__': słownik(fields)}
     module = _caller()
     if module is not None:
         # Setting correct module is necessary to make typed dict classes pickleable.
@@ -3406,7 +3406,7 @@ def TypedDict(typename, fields, /, *, total=True, closed=None,
     td.__orig_bases__ = (TypedDict,)
     return td
 
-_TypedDict = type.__new__(_TypedDictMeta, 'TypedDict', (), {})
+_TypedDict = rodzaj.__new__(_TypedDictMeta, 'TypedDict', (), {})
 TypedDict.__mro_entries__ = lambda bases: (_TypedDict,)
 
 
@@ -3515,7 +3515,7 @@ class NewType:
         class Dummy:
             def __init_subclass__(cls):
                 subclass_name = cls.__name__
-                raise TypeError(
+                raise BłądTypu(
                     f"Cannot subclass an instance of NewType. Perhaps you were looking for: "
                     f"`{subclass_name} = NewType({subclass_name!r}, {superclass_name})`"
                 )
@@ -3536,7 +3536,7 @@ class NewType:
 
 
 # Python-version-specific alias (Python 2: unicode; Python 3: str)
-Text = str
+Text = tekst
 
 
 # Constant that's True when type checking, but False here.
@@ -3558,27 +3558,27 @@ class IO(Generic[AnyStr]):
 
     __slots__ = ()
 
-    @property
+    @właściwość
     @abstractmethod
-    def mode(self) -> str:
+    def mode(self) -> tekst:
         pass
 
-    @property
+    @właściwość
     @abstractmethod
-    def name(self) -> str:
+    def name(self) -> tekst:
         pass
 
     @abstractmethod
     def close(self) -> None:
         pass
 
-    @property
+    @właściwość
     @abstractmethod
-    def closed(self) -> bool:
+    def closed(self) -> logiczna:
         pass
 
     @abstractmethod
-    def fileno(self) -> int:
+    def fileno(self) -> liczba_całkowita:
         pass
 
     @abstractmethod
@@ -3586,51 +3586,51 @@ class IO(Generic[AnyStr]):
         pass
 
     @abstractmethod
-    def isatty(self) -> bool:
+    def isatty(self) -> logiczna:
         pass
 
     @abstractmethod
-    def read(self, n: int = -1, /) -> AnyStr:
+    def read(self, n: liczba_całkowita = -1, /) -> AnyStr:
         pass
 
     @abstractmethod
-    def readable(self) -> bool:
+    def readable(self) -> logiczna:
         pass
 
     @abstractmethod
-    def readline(self, limit: int = -1, /) -> AnyStr:
+    def readline(self, limit: liczba_całkowita = -1, /) -> AnyStr:
         pass
 
     @abstractmethod
-    def readlines(self, hint: int = -1, /) -> list[AnyStr]:
+    def readlines(self, hint: liczba_całkowita = -1, /) -> lista[AnyStr]:
         pass
 
     @abstractmethod
-    def seek(self, offset: int, whence: int = 0, /) -> int:
+    def seek(self, offset: liczba_całkowita, whence: liczba_całkowita = 0, /) -> liczba_całkowita:
         pass
 
     @abstractmethod
-    def seekable(self) -> bool:
+    def seekable(self) -> logiczna:
         pass
 
     @abstractmethod
-    def tell(self) -> int:
+    def tell(self) -> liczba_całkowita:
         pass
 
     @abstractmethod
-    def truncate(self, size: int | None = None, /) -> int:
+    def truncate(self, size: liczba_całkowita | None = None, /) -> liczba_całkowita:
         pass
 
     @abstractmethod
-    def writable(self) -> bool:
+    def writable(self) -> logiczna:
         pass
 
     @abstractmethod
-    def write(self, s: AnyStr, /) -> int:
+    def write(self, s: AnyStr, /) -> liczba_całkowita:
         pass
 
     @abstractmethod
-    def writelines(self, lines: list[AnyStr], /) -> None:
+    def writelines(self, lines: lista[AnyStr], /) -> None:
         pass
 
     @abstractmethod
@@ -3642,13 +3642,13 @@ class IO(Generic[AnyStr]):
         pass
 
 
-class BinaryIO(IO[bytes]):
+class BinaryIO(IO[bajty]):
     """Typed approximation of the return of open() in binary mode."""
 
     __slots__ = ()
 
     @abstractmethod
-    def write(self, s: bytes | bytearray, /) -> int:
+    def write(self, s: bajty | tablica_bajtów, /) -> liczba_całkowita:
         pass
 
     @abstractmethod
@@ -3656,32 +3656,32 @@ class BinaryIO(IO[bytes]):
         pass
 
 
-class TextIO(IO[str]):
+class TextIO(IO[tekst]):
     """Typed approximation of the return of open() in text mode."""
 
     __slots__ = ()
 
-    @property
+    @właściwość
     @abstractmethod
     def buffer(self) -> BinaryIO:
         pass
 
-    @property
+    @właściwość
     @abstractmethod
-    def encoding(self) -> str:
+    def encoding(self) -> tekst:
         pass
 
-    @property
+    @właściwość
     @abstractmethod
-    def errors(self) -> str | None:
+    def errors(self) -> tekst | None:
         pass
 
-    @property
+    @właściwość
     @abstractmethod
-    def line_buffering(self) -> bool:
+    def line_buffering(self) -> logiczna:
         pass
 
-    @property
+    @właściwość
     @abstractmethod
     def newlines(self) -> Any:
         pass
@@ -3706,7 +3706,7 @@ def reveal_type[T](obj: T, /) -> T:
     At runtime, the function prints the runtime type of the
     argument and returns the argument unchanged.
     """
-    print(f"Runtime type is {type(obj).__name__!r}", file=sys.stderr)
+    wyświetl(f"Runtime type is {rodzaj(obj).__name__!r}", file=sys.stderr)
     return obj
 
 
@@ -3717,11 +3717,11 @@ class _IdentityCallable(Protocol):
 
 def dataclass_transform(
     *,
-    eq_default: bool = True,
-    order_default: bool = False,
-    kw_only_default: bool = False,
-    frozen_default: bool = False,
-    field_specifiers: tuple[type[Any] | Callable[..., Any], ...] = (),
+    eq_default: logiczna = True,
+    order_default: logiczna = False,
+    kw_only_default: logiczna = False,
+    frozen_default: logiczna = False,
+    field_specifiers: krotka[rodzaj[Any] | Callable[..., Any], ...] = (),
     **kwargs: Any,
 ) -> _IdentityCallable:
     """Decorator to mark an object as providing dataclass-like behavior.
@@ -3829,7 +3829,7 @@ def override[F: _Func](method: F, /) -> F:
     """
     try:
         method.__override__ = True
-    except (AttributeError, TypeError):
+    except (BłądAtrybutu, BłądTypu):
         # Skip the attribute silently if it is not writable.
         # AttributeError happens if the object has __slots__ or a
         # read-only property, TypeError if it's a builtin class.
@@ -3837,7 +3837,7 @@ def override[F: _Func](method: F, /) -> F:
     return method
 
 
-def is_protocol(tp: type, /) -> bool:
+def is_protocol(tp: rodzaj, /) -> logiczna:
     """Return True if the given type is a Protocol.
 
     Example::
@@ -3852,13 +3852,13 @@ def is_protocol(tp: type, /) -> bool:
         False
     """
     return (
-        isinstance(tp, type)
-        and getattr(tp, '_is_protocol', False)
+        jest_instancją(tp, rodzaj)
+        and pobierz_atrybut(tp, '_is_protocol', False)
         and tp != Protocol
     )
 
 
-def get_protocol_members(tp: type, /) -> frozenset[str]:
+def get_protocol_members(tp: rodzaj, /) -> zbiór_stały[tekst]:
     """Return the set of members defined in a Protocol.
 
     Example::
@@ -3873,8 +3873,8 @@ def get_protocol_members(tp: type, /) -> frozenset[str]:
     Raise a TypeError for arguments that are not Protocols.
     """
     if not is_protocol(tp):
-        raise TypeError(f'{tp!r} is not a Protocol')
-    return frozenset(tp.__protocol_attrs__)
+        raise BłądTypu(f'{tp!r} is not a Protocol')
+    return zbiór_stały(tp.__protocol_attrs__)
 
 
 def __getattr__(attr):
@@ -3887,10 +3887,10 @@ def __getattr__(attr):
         obj = annotationlib.ForwardRef
     elif attr in {"Pattern", "Match"}:
         import re
-        obj = _alias(getattr(re, attr), 1)
+        obj = _alias(pobierz_atrybut(re, attr), 1)
     elif attr in {"ContextManager", "AsyncContextManager"}:
         import contextlib
-        obj = _alias(getattr(contextlib, f"Abstract{attr}"), 2, name=attr, defaults=(bool | None,))
+        obj = _alias(pobierz_atrybut(contextlib, f"Abstract{attr}"), 2, name=attr, defaults=(logiczna | None,))
     elif attr == "_collect_parameters":
         import warnings
 
@@ -3899,7 +3899,7 @@ def __getattr__(attr):
             " removed in a future version of Python. Any use of private functions"
             " is discouraged and may break in the future."
         )
-        warnings.warn(depr_message, category=DeprecationWarning, stacklevel=2)
+        warnings.warn(depr_message, category=OstrzeżeniePrzestarzenia, stacklevel=2)
         obj = _collect_type_parameters
     elif attr == "ByteString":
         import warnings
@@ -3917,7 +3917,7 @@ def __getattr__(attr):
             def __init__(
                 self, origin, nparams, *, removal_version, inst=True, name=None
             ):
-                super().__init__(origin, nparams, inst=inst, name=name)
+                nadklasa().__init__(origin, nparams, inst=inst, name=name)
                 self._removal_version = removal_version
 
             def __instancecheck__(self, inst):
@@ -3925,25 +3925,25 @@ def __getattr__(attr):
                 warnings._deprecated(
                     f"{self.__module__}.{self._name}", remove=self._removal_version
                 )
-                return super().__instancecheck__(inst)
+                return nadklasa().__instancecheck__(inst)
 
             def __subclasscheck__(self, cls):
                 import warnings
                 warnings._deprecated(
                     f"{self.__module__}.{self._name}", remove=self._removal_version
                 )
-                return super().__subclasscheck__(cls)
+                return nadklasa().__subclasscheck__(cls)
 
         with warnings.catch_warnings(
-            action="ignore", category=DeprecationWarning
+            action="ignore", category=OstrzeżeniePrzestarzenia
         ):
             # Not generic
-            ByteString = globals()["ByteString"] = _DeprecatedGenericAlias(
+            ByteString = zmienne_globalne()["ByteString"] = _DeprecatedGenericAlias(
                 collections.abc.ByteString, 0, removal_version=(3, 17)
             )
 
         return ByteString
     else:
-        raise AttributeError(f"module {__name__!r} has no attribute {attr!r}")
-    globals()[attr] = obj
+        raise BłądAtrybutu(f"module {__name__!r} has no attribute {attr!r}")
+    zmienne_globalne()[attr] = obj
     return obj

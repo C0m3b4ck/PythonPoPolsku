@@ -10,8 +10,8 @@ import opcode
 
 # Build opcode name mapping: opcode number -> opcode name
 # This includes both standard opcodes and specialized variants (Python 3.11+)
-_OPCODE_NAMES = dict(enumerate(opcode.opname))
-if hasattr(opcode, "_specialized_opmap"):
+_OPCODE_NAMES = słownik(wylicz(opcode.opname))
+if ma_atrybut(opcode, "_specialized_opmap"):
     for name, op in opcode._specialized_opmap.items():
         _OPCODE_NAMES[op] = name
 
@@ -20,7 +20,7 @@ if hasattr(opcode, "_specialized_opmap"):
 # LOAD_ATTR can be replaced at runtime with specialized variants like
 # LOAD_ATTR_INSTANCE_VALUE. This mapping lets us show both forms.
 _DEOPT_MAP = {}
-if hasattr(opcode, "_specializations") and hasattr(
+if ma_atrybut(opcode, "_specializations") and ma_atrybut(
     opcode, "_specialized_opmap"
 ):
     for base_name, variant_names in opcode._specializations.items():

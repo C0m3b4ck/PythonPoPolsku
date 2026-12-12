@@ -49,10 +49,10 @@ class TestContentManager(TestEmailBase):
         cm = ContentManager()
         m = self._make_message()
         m['Content-Type'] = 'text/plain'
-        with self.assertRaisesRegex(KeyError, 'text/plain'):
+        with self.assertRaisesRegex(BłądKlucza, 'text/plain'):
             cm.get_content(m)
 
-    class BaseThing(str):
+    class BaseThing(tekst):
         pass
     baseobject_full_path = __name__ + '.' + 'TestContentManager.BaseThing'
     class Thing(BaseThing):
@@ -68,7 +68,7 @@ class TestContentManager(TestEmailBase):
         'base_full_path':   (5,  baseobject_full_path,),
         'base_qualname':    (6,  'TestContentManager.BaseThing',),
         'base_name':        (7,  'BaseThing',),
-        'str_type':         (8,  str,),
+        'str_type':         (8,  tekst,),
         'str_full_path':    (9,  'builtins.str',),
         'str_name':         (10, 'str',),   # str name and qualname are the same
         'null_key':         (11, None,),
@@ -107,14 +107,14 @@ class TestContentManager(TestEmailBase):
         cm = ContentManager()
         m = self._make_message()
         msg_obj = self.Thing()
-        with self.assertRaisesRegex(KeyError, self.testobject_full_path):
+        with self.assertRaisesRegex(BłądKlucza, self.testobject_full_path):
             cm.set_content(m, msg_obj)
 
     def test_set_content_raises_if_called_on_multipart(self):
         cm = ContentManager()
         m = self._make_message()
         m['Content-Type'] = 'multipart/foo'
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             cm.set_content(m, 'test')
 
     def test_set_content_calls_clear_content(self):
@@ -124,7 +124,7 @@ class TestContentManager(TestEmailBase):
         m['To'] = 'test'
         m.set_payload('abc')
         cm = ContentManager()
-        cm.add_set_handler(str, lambda *args, **kw: None)
+        cm.add_set_handler(tekst, lambda *args, **kw: None)
         m.set_content('xyz', content_manager=cm)
         self.assertIsNone(m['Content-Foo'])
         self.assertIsNone(m['Content-Type'])
@@ -223,7 +223,7 @@ class TestRawDataManager(TestEmailBase):
 
             Basic text.
             """))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             raw_data_manager.get_content(m, foo='ignore')
 
     def test_get_non_text(self):
@@ -245,7 +245,7 @@ class TestRawDataManager(TestEmailBase):
 
             Ym9ndXMgZGF0YQ==
             """))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             raw_data_manager.get_content(m, errors='ignore')
 
     def test_get_raises_on_multipart(self):
@@ -255,7 +255,7 @@ class TestRawDataManager(TestEmailBase):
             --===
             --===--
             """))
-        with self.assertRaises(KeyError):
+        with self.assertRaises(BłądKlucza):
             raw_data_manager.get_content(m)
 
     def test_get_message_rfc822_and_external_body(self):
@@ -294,7 +294,7 @@ class TestRawDataManager(TestEmailBase):
         m = self._make_message()
         content = "Simple message.\n"
         raw_data_manager.set_content(m, content)
-        self.assertEqual(str(m), textwrap.dedent("""\
+        self.assertEqual(tekst(m), textwrap.dedent("""\
             Content-Type: text/plain; charset="utf-8"
             Content-Transfer-Encoding: 7bit
 
@@ -307,7 +307,7 @@ class TestRawDataManager(TestEmailBase):
         m = self._make_message()
         content = ''
         raw_data_manager.set_content(m, content)
-        self.assertEqual(str(m), textwrap.dedent("""\
+        self.assertEqual(tekst(m), textwrap.dedent("""\
             Content-Type: text/plain; charset="utf-8"
             Content-Transfer-Encoding: 7bit
 
@@ -320,7 +320,7 @@ class TestRawDataManager(TestEmailBase):
         m = self._make_message()
         content = "<p>Simple message.</p>\n"
         raw_data_manager.set_content(m, content, subtype='html')
-        self.assertEqual(str(m), textwrap.dedent("""\
+        self.assertEqual(tekst(m), textwrap.dedent("""\
             Content-Type: text/html; charset="utf-8"
             Content-Transfer-Encoding: 7bit
 
@@ -333,7 +333,7 @@ class TestRawDataManager(TestEmailBase):
         m = self._make_message()
         content = "Simple message.\n"
         raw_data_manager.set_content(m, content, charset='latin-1')
-        self.assertEqual(str(m), textwrap.dedent("""\
+        self.assertEqual(tekst(m), textwrap.dedent("""\
             Content-Type: text/plain; charset="iso-8859-1"
             Content-Transfer-Encoding: 7bit
 
@@ -346,13 +346,13 @@ class TestRawDataManager(TestEmailBase):
         m = self._make_message()
         content = "\ud55c\uad6d\uc5b4\n\uac02\n"
         raw_data_manager.set_content(m, content, charset='cp949')
-        self.assertEqual(str(m), textwrap.dedent("""\
+        self.assertEqual(tekst(m), textwrap.dedent("""\
             Content-Type: text/plain; charset="ks_c_5601-1987"
             Content-Transfer-Encoding: base64
 
             x9Gxub7uCoFBCg==
             """))
-        self.assertEqual(bytes(m), textwrap.dedent("""\
+        self.assertEqual(bajty(m), textwrap.dedent("""\
             Content-Type: text/plain; charset="ks_c_5601-1987"
             Content-Transfer-Encoding: 8bit
 
@@ -369,13 +369,13 @@ class TestRawDataManager(TestEmailBase):
         self.assertEqual(m['Content-Type'], 'text/plain; charset="iso-2022-jp"')
         self.assertEqual(m.get_payload(decode=True), content.encode('iso-2022-jp'))
         self.assertEqual(m.get_content(), content)
-        self.assertEqual(str(m), textwrap.dedent("""\
+        self.assertEqual(tekst(m), textwrap.dedent("""\
             Content-Type: text/plain; charset="iso-2022-jp"
             Content-Transfer-Encoding: 7bit
 
             \x1b$BF|K\\8l\x1b(B
             """))
-        self.assertEqual(bytes(m), textwrap.dedent("""\
+        self.assertEqual(bajty(m), textwrap.dedent("""\
             Content-Type: text/plain; charset="iso-2022-jp"
             Content-Transfer-Encoding: 7bit
 
@@ -389,13 +389,13 @@ class TestRawDataManager(TestEmailBase):
         self.assertEqual(m['Content-Type'], 'text/plain; charset="iso-2022-jp"')
         self.assertEqual(m.get_payload(decode=True), content.encode('iso-2022-jp'))
         self.assertEqual(m.get_content(), content)
-        self.assertEqual(str(m), textwrap.dedent("""\
+        self.assertEqual(tekst(m), textwrap.dedent("""\
             Content-Type: text/plain; charset="iso-2022-jp"
             Content-Transfer-Encoding: 7bit
 
             \x1b$BF|K\\8l\x1b(B
             """))
-        self.assertEqual(bytes(m), textwrap.dedent("""\
+        self.assertEqual(bajty(m), textwrap.dedent("""\
             Content-Type: text/plain; charset="iso-2022-jp"
             Content-Transfer-Encoding: 7bit
 
@@ -407,7 +407,7 @@ class TestRawDataManager(TestEmailBase):
         content = ("Simple but long message that is over 78 characters"
                    " long to force transfer encoding.\n")
         raw_data_manager.set_content(m, content)
-        self.assertEqual(str(m), textwrap.dedent("""\
+        self.assertEqual(tekst(m), textwrap.dedent("""\
             Content-Type: text/plain; charset="utf-8"
             Content-Transfer-Encoding: quoted-printable
 
@@ -421,7 +421,7 @@ class TestRawDataManager(TestEmailBase):
         m = self._make_message()
         content = "et là il est monté sur moi et il commence à m'éto.\n"
         raw_data_manager.set_content(m, content)
-        self.assertEqual(bytes(m), textwrap.dedent("""\
+        self.assertEqual(bajty(m), textwrap.dedent("""\
             Content-Type: text/plain; charset="utf-8"
             Content-Transfer-Encoding: 8bit
 
@@ -436,7 +436,7 @@ class TestRawDataManager(TestEmailBase):
                    " vivarium.  et là il est monté sur moi et il commence"
                    " à m'éto.\n")
         raw_data_manager.set_content(m, content)
-        self.assertEqual(bytes(m), textwrap.dedent("""\
+        self.assertEqual(bajty(m), textwrap.dedent("""\
             Content-Type: text/plain; charset="utf-8"
             Content-Transfer-Encoding: quoted-printable
 
@@ -454,7 +454,7 @@ class TestRawDataManager(TestEmailBase):
                   " vivarium.  et là il est monté sur moi et il commence"
                   " à m'éto.\n")
         raw_data_manager.set_content(m, content)
-        self.assertEqual(bytes(m), textwrap.dedent("""\
+        self.assertEqual(bajty(m), textwrap.dedent("""\
             Content-Type: text/plain; charset="utf-8"
             Content-Transfer-Encoding: quoted-printable
             """ + '\n'*10 + """
@@ -469,7 +469,7 @@ class TestRawDataManager(TestEmailBase):
         m = self._make_message()
         content = "áàäéèęöő.\n"
         raw_data_manager.set_content(m, content)
-        self.assertEqual(bytes(m), textwrap.dedent("""\
+        self.assertEqual(bajty(m), textwrap.dedent("""\
             Content-Type: text/plain; charset="utf-8"
             Content-Transfer-Encoding: 8bit
 
@@ -482,7 +482,7 @@ class TestRawDataManager(TestEmailBase):
         m = self._make_message()
         content = '\n'*10 + "áàäéèęöő.\n"
         raw_data_manager.set_content(m, content)
-        self.assertEqual(bytes(m), textwrap.dedent("""\
+        self.assertEqual(bajty(m), textwrap.dedent("""\
             Content-Type: text/plain; charset="utf-8"
             Content-Transfer-Encoding: 8bit
             """ + '\n'*10 + """
@@ -497,7 +497,7 @@ class TestRawDataManager(TestEmailBase):
                    "áàäéèęöőáàäéèęöőáàäéèęöőáàäéèęöő"
                    "áàäéèęöőáàäéèęöőáàäéèęöőáàäéèęöő.\n")
         raw_data_manager.set_content(m, content)
-        self.assertEqual(bytes(m), textwrap.dedent("""\
+        self.assertEqual(bajty(m), textwrap.dedent("""\
             Content-Type: text/plain; charset="utf-8"
             Content-Transfer-Encoding: base64
 
@@ -522,7 +522,7 @@ class TestRawDataManager(TestEmailBase):
                                         "áàäéèęöőáàäéèęöőáàäéèęöőáàäéèęöő"
                                         "áàäéèęöőáàäéèęöőáàäéèęöőáàäéèęöő"
                                         "áàäéèęöőáàäéèęöőáàäéèęöőáàäéèęöő.\n")
-        self.assertEqual(bytes(m), textwrap.dedent("""\
+        self.assertEqual(bajty(m), textwrap.dedent("""\
             Content-Type: text/plain; charset="utf-8"
             Content-Transfer-Encoding: quoted-printable
             """ + '\n'*10 + """
@@ -543,17 +543,17 @@ class TestRawDataManager(TestEmailBase):
 
     def test_set_text_non_ascii_with_cte_7bit_raises(self):
         m = self._make_message()
-        with self.assertRaises(UnicodeError):
+        with self.assertRaises(BłądUnicode):
             raw_data_manager.set_content(m,"áàäéèęöő.\n", cte='7bit')
 
     def test_set_text_non_ascii_with_charset_ascii_raises(self):
         m = self._make_message()
-        with self.assertRaises(UnicodeError):
+        with self.assertRaises(BłądUnicode):
             raw_data_manager.set_content(m,"áàäéèęöő.\n", charset='ascii')
 
     def test_set_text_non_ascii_with_cte_7bit_and_charset_ascii_raises(self):
         m = self._make_message()
-        with self.assertRaises(UnicodeError):
+        with self.assertRaises(BłądUnicode):
             raw_data_manager.set_content(m,"áàäéèęöő.\n", cte='7bit', charset='ascii')
 
     def test_set_message(self):
@@ -565,7 +565,7 @@ class TestRawDataManager(TestEmailBase):
         content['Subject'] = "get back in your box"
         content.set_content("Or face the comfy chair.")
         raw_data_manager.set_content(m, content)
-        self.assertEqual(str(m), textwrap.dedent("""\
+        self.assertEqual(tekst(m), textwrap.dedent("""\
             Subject: Forwarded message
             Content-Type: message/rfc822
             Content-Transfer-Encoding: 8bit
@@ -581,9 +581,9 @@ class TestRawDataManager(TestEmailBase):
             """))
         payload = m.get_payload(0)
         self.assertIsInstance(payload, self.message)
-        self.assertEqual(str(payload), str(content))
+        self.assertEqual(tekst(payload), tekst(content))
         self.assertIsInstance(m.get_content(), self.message)
-        self.assertEqual(str(m.get_content()), str(content))
+        self.assertEqual(tekst(m.get_content()), tekst(content))
 
     def test_set_message_with_non_ascii_and_coercion_to_7bit(self):
         m = self._make_message()
@@ -595,7 +595,7 @@ class TestRawDataManager(TestEmailBase):
         content.set_content("j'ai un problème de python. il est sorti de son"
                             " vivarium.")
         raw_data_manager.set_content(m, content)
-        self.assertEqual(bytes(m), textwrap.dedent("""\
+        self.assertEqual(bajty(m), textwrap.dedent("""\
             Subject: Escape report
             Content-Type: message/rfc822
             Content-Transfer-Encoding: 8bit
@@ -631,7 +631,7 @@ class TestRawDataManager(TestEmailBase):
             Lgo=
             """))
         self.assertIsInstance(m.get_content(), self.message)
-        self.assertEqual(str(m.get_content()), str(content))
+        self.assertEqual(tekst(m.get_content()), tekst(content))
 
     def test_set_message_invalid_cte_raises(self):
         m = self._make_message()
@@ -639,28 +639,28 @@ class TestRawDataManager(TestEmailBase):
         for cte in 'quoted-printable base64'.split():
             for subtype in 'rfc822 external-body'.split():
                 with self.subTest(cte=cte, subtype=subtype):
-                    with self.assertRaises(ValueError) as ar:
+                    with self.assertRaises(BłądWartości) as ar:
                         m.set_content(content, subtype, cte=cte)
-                    exc = str(ar.exception)
+                    exc = tekst(ar.exception)
                     self.assertIn(cte, exc)
                     self.assertIn(subtype, exc)
         subtype = 'external-body'
         for cte in '8bit binary'.split():
             with self.subTest(cte=cte, subtype=subtype):
-                with self.assertRaises(ValueError) as ar:
+                with self.assertRaises(BłądWartości) as ar:
                     m.set_content(content, subtype, cte=cte)
-                exc = str(ar.exception)
+                exc = tekst(ar.exception)
                 self.assertIn(cte, exc)
                 self.assertIn(subtype, exc)
 
     def test_set_image_jpg(self):
         for content in (b"bogus content",
-                        bytearray(b"bogus content"),
-                        memoryview(b"bogus content")):
+                        tablica_bajtów(b"bogus content"),
+                        widok_pamięci(b"bogus content")):
             with self.subTest(content=content):
                 m = self._make_message()
                 raw_data_manager.set_content(m, content, 'image', 'jpeg')
-                self.assertEqual(str(m), textwrap.dedent("""\
+                self.assertEqual(tekst(m), textwrap.dedent("""\
                     Content-Type: image/jpeg
                     Content-Transfer-Encoding: base64
 
@@ -681,7 +681,7 @@ class TestRawDataManager(TestEmailBase):
         m = self._make_message()
         content = b'b\xFFgus\tcon\nt\rent ' + b'z'*100
         m.set_content(content, 'audio', 'aif', cte='quoted-printable')
-        self.assertEqual(bytes(m), textwrap.dedent("""\
+        self.assertEqual(bajty(m), textwrap.dedent("""\
             Content-Type: audio/aif
             Content-Transfer-Encoding: quoted-printable
             MIME-Version: 1.0
@@ -695,7 +695,7 @@ class TestRawDataManager(TestEmailBase):
         m = self._make_message()
         content = b'b\xFFgus\tcon\nt\rent ' + b'z'*100
         m.set_content(content, 'video', 'mpeg', cte='binary')
-        self.assertEqual(bytes(m), textwrap.dedent("""\
+        self.assertEqual(bajty(m), textwrap.dedent("""\
             Content-Type: video/mpeg
             Content-Transfer-Encoding: binary
             MIME-Version: 1.0
@@ -714,7 +714,7 @@ class TestRawDataManager(TestEmailBase):
         m = self._make_message()
         content = b'b\xFFgus\tcon\nt\rent\n' + b'z'*60 + b'\n'
         m.set_content(content, 'application', 'octet-stream', cte='8bit')
-        self.assertEqual(bytes(m), textwrap.dedent("""\
+        self.assertEqual(bajty(m), textwrap.dedent("""\
             Content-Type: application/octet-stream
             Content-Transfer-Encoding: 8bit
             MIME-Version: 1.0
@@ -733,7 +733,7 @@ class TestRawDataManager(TestEmailBase):
             header_factory("To", "foo@example.com"),
             header_factory("From", "foo@example.com"),
             header_factory("Subject", "I'm talking to myself.")))
-        self.assertEqual(str(m), textwrap.dedent("""\
+        self.assertEqual(tekst(m), textwrap.dedent("""\
             Content-Type: text/plain; charset="utf-8"
             To: foo@example.com
             From: foo@example.com
@@ -749,7 +749,7 @@ class TestRawDataManager(TestEmailBase):
         raw_data_manager.set_content(m, content, headers=(
             "X-Foo-Header: foo",
             "X-Bar-Header: bar",))
-        self.assertEqual(str(m), textwrap.dedent("""\
+        self.assertEqual(tekst(m), textwrap.dedent("""\
             Content-Type: text/plain; charset="utf-8"
             X-Foo-Header: foo
             X-Bar-Header: bar
@@ -761,7 +761,7 @@ class TestRawDataManager(TestEmailBase):
     def test_set_headers_with_invalid_duplicate_string_header_raises(self):
         m = self._make_message()
         content = "Simple message.\n"
-        with self.assertRaisesRegex(ValueError, 'Content-Type'):
+        with self.assertRaisesRegex(BłądWartości, 'Content-Type'):
             raw_data_manager.set_content(m, content, headers=(
                 "Content-Type: foo/bar",)
                 )
@@ -770,7 +770,7 @@ class TestRawDataManager(TestEmailBase):
         m = self._make_message()
         content = "Simple message.\n"
         header_factory = self.policy.header_factory
-        with self.assertRaisesRegex(ValueError, 'Content-Type'):
+        with self.assertRaisesRegex(BłądWartości, 'Content-Type'):
             raw_data_manager.set_content(m, content, headers=(
                 header_factory("Content-Type", " foo/bar"),)
                 )
@@ -778,21 +778,21 @@ class TestRawDataManager(TestEmailBase):
     def test_set_headers_with_defective_string_header_raises(self):
         m = self._make_message()
         content = "Simple message.\n"
-        with self.assertRaisesRegex(ValueError, 'a@fairly@@invalid@address'):
+        with self.assertRaisesRegex(BłądWartości, 'a@fairly@@invalid@address'):
             raw_data_manager.set_content(m, content, headers=(
                 'To: a@fairly@@invalid@address',)
                 )
-            print(m['To'].defects)
+            wyświetl(m['To'].defects)
 
     def test_set_headers_with_defective_header_header_raises(self):
         m = self._make_message()
         content = "Simple message.\n"
         header_factory = self.policy.header_factory
-        with self.assertRaisesRegex(ValueError, 'a@fairly@@invalid@address'):
+        with self.assertRaisesRegex(BłądWartości, 'a@fairly@@invalid@address'):
             raw_data_manager.set_content(m, content, headers=(
                 header_factory('To', 'a@fairly@@invalid@address'),)
                 )
-            print(m['To'].defects)
+            wyświetl(m['To'].defects)
 
     def test_set_disposition_inline(self):
         m = self._make_message()
@@ -826,7 +826,7 @@ class TestRawDataManager(TestEmailBase):
     def test_set_non_ascii_filename(self):
         m = self._make_message()
         m.set_content('foo', filename='ábárî.txt')
-        self.assertEqual(bytes(m), textwrap.dedent("""\
+        self.assertEqual(bajty(m), textwrap.dedent("""\
             Content-Type: text/plain; charset="utf-8"
             Content-Transfer-Encoding: 7bit
             Content-Disposition: attachment;
@@ -840,7 +840,7 @@ class TestRawDataManager(TestEmailBase):
         m = self._make_message()
         m.set_content(b'ASCII-only message.\n',
             maintype='application', subtype='octet-stream', cte='7bit')
-        self.assertEqual(str(m), textwrap.dedent("""\
+        self.assertEqual(tekst(m), textwrap.dedent("""\
             Content-Type: application/octet-stream
             Content-Transfer-Encoding: 7bit
             MIME-Version: 1.0
@@ -887,7 +887,7 @@ class TestRawDataManager(TestEmailBase):
         m = self._make_message()
         params = {'foo': 'bár', 'abc': 'xyz'}
         m.set_content(obj, *mimetype, params=params)
-        if isinstance(obj, str):
+        if jest_instancją(obj, tekst):
             params['charset'] = 'utf-8'
         self.assertEqual(m['Content-Type'].params, params)
 

@@ -10,10 +10,10 @@ if __name__ == "__main__":
 
 try:
     from tkinter import *
-except ImportError:
-    print("** IDLE can't import Tkinter.\n"
+except BłądImportu:
+    wyświetl("** IDLE can't import Tkinter.\n"
           "Your Python may not be configured for Tk. **", file=sys.__stderr__)
-    raise SystemExit(1)
+    raise WyjścieSystemowe(1)
 
 if sys.platform == 'win32':
     from idlelib.util import fix_win_hidpi
@@ -57,9 +57,9 @@ PORT = 0  # someday pass in host, port for remote debug capability
 
 try:  # In case IDLE started with -n.
     eof = 'Ctrl-D (end-of-file)'
-    exit.eof = eof
-    quit.eof = eof
-except NameError: # In case python started with -S.
+    wyjdź.eof = eof
+    zakończ.eof = eof
+except BłądNazwy: # In case python started with -S.
     pass
 
 # Override warnings module to write to warning_stream.  Initialize to send IDLE
@@ -82,7 +82,7 @@ def idle_showwarning(
         file.write(idle_formatwarning(
                 message, category, filename, lineno, line=line))
         file.write(">>> ")
-    except (AttributeError, OSError):
+    except (BłądAtrybutu, BłądSystemuOperacyjnego):
         pass  # if file (probably __stderr__) is invalid, skip warning.
 
 _warnings_showwarning = None
@@ -115,7 +115,7 @@ def extended_linecache_checkcache(filename=None,
     """
     cache = linecache.cache
     save = {}
-    for key in list(cache):
+    for key in lista(cache):
         if key[:1] + key[-1:] == '<>':
             save[key] = cache.pop(key)
     orig_checkcache(filename)
@@ -175,7 +175,7 @@ class PyShellEditorWindow(EditorWindow):
         text.tag_add("BREAK", "%d.0" % lineno, "%d.0" % (lineno+1))
         try:
             self.breakpoints.index(lineno)
-        except ValueError:  # only add if missing, i.e. do once
+        except BłądWartości:  # only add if missing, i.e. do once
             self.breakpoints.append(lineno)
         try:    # update the subprocess debugger
             debug = self.flist.pyshell.interp.debugger
@@ -189,7 +189,7 @@ class PyShellEditorWindow(EditorWindow):
         if not filename:
             text.bell()
             return
-        lineno = int(float(text.index("insert")))
+        lineno = liczba_całkowita(liczba_zmiennoprzecinkowa(text.index("insert")))
         self.set_breakpoint(lineno)
 
     def clear_breakpoint_event(self, event=None):
@@ -198,7 +198,7 @@ class PyShellEditorWindow(EditorWindow):
         if not filename:
             text.bell()
             return
-        lineno = int(float(text.index("insert")))
+        lineno = liczba_całkowita(liczba_zmiennoprzecinkowa(text.index("insert")))
         try:
             self.breakpoints.remove(lineno)
         except:
@@ -247,26 +247,26 @@ class PyShellEditorWindow(EditorWindow):
         breaks = self.breakpoints
         filename = self.io.filename
         try:
-            with open(self.breakpointPath,
+            with otwórz(self.breakpointPath,
                       encoding='utf-8', errors='replace') as fp:
                 lines = fp.readlines()
-        except OSError:
+        except BłądSystemuOperacyjnego:
             lines = []
         try:
-            with open(self.breakpointPath, "w", encoding='utf-8') as new_file:
+            with otwórz(self.breakpointPath, "w", encoding='utf-8') as new_file:
                 for line in lines:
                     if not line.startswith(filename + '='):
                         new_file.write(line)
                 self.update_breakpoints()
                 breaks = self.breakpoints
                 if breaks:
-                    new_file.write(filename + '=' + str(breaks) + '\n')
-        except OSError as err:
-            if not getattr(self.root, "breakpoint_error_displayed", False):
+                    new_file.write(filename + '=' + tekst(breaks) + '\n')
+        except BłądSystemuOperacyjnego as err:
+            if not pobierz_atrybut(self.root, "breakpoint_error_displayed", False):
                 self.root.breakpoint_error_displayed = True
                 messagebox.showerror(title='IDLE Error',
                     message='Unable to update breakpoint list:\n%s'
-                        % str(err),
+                        % tekst(err),
                     parent=self.text)
 
     def restore_file_breaks(self):
@@ -278,12 +278,12 @@ class PyShellEditorWindow(EditorWindow):
         if filename is None:
             return
         if os.path.isfile(self.breakpointPath):
-            with open(self.breakpointPath,
+            with otwórz(self.breakpointPath,
                       encoding='utf-8', errors='replace') as fp:
                 lines = fp.readlines()
             for line in lines:
                 if line.startswith(filename + '='):
-                    breakpoint_linenumbers = eval(line[len(filename)+1:])
+                    breakpoint_linenumbers = oblicz(line[długość(filename)+1:])
                     for breakpoint_linenumber in breakpoint_linenumbers:
                         self.set_breakpoint(breakpoint_linenumber)
 
@@ -296,9 +296,9 @@ class PyShellEditorWindow(EditorWindow):
 
     def ranges_to_linenumbers(self, ranges):
         lines = []
-        for index in range(0, len(ranges), 2):
-            lineno = int(float(ranges[index].string))
-            end = int(float(ranges[index+1].string))
+        for index in zakres(0, długość(ranges), 2):
+            lineno = liczba_całkowita(liczba_zmiennoprzecinkowa(ranges[index].string))
+            end = liczba_całkowita(liczba_zmiennoprzecinkowa(ranges[index+1].string))
             while lineno < end:
                 lines.append(lineno)
                 lineno += 1
@@ -383,7 +383,7 @@ class ModifiedUndoDelegator(UndoDelegator):
         self.delegate.insert = \
             lambda index, chars: orig_insert(index, chars, "stdin")
         try:
-            super().undo_event(event)
+            nadklasa().undo_event(event)
         finally:
             self.delegate.insert = orig_insert
 
@@ -400,7 +400,7 @@ class MyRPCClient(rpc.RPCClient):
 
     def handle_EOF(self):
         "Override the base class - just re-raise EOFError"
-        raise EOFError
+        raise BłądKońcaPliku
 
 def restart_line(width, filename):  # See bpo-38141.
     """Return width long restart line formatted with filename.
@@ -409,8 +409,8 @@ def restart_line(width, filename):  # See bpo-38141.
     the beginning.  Do not end with a trailing space.
     """
     tag = f"= RESTART: {filename or 'Shell'} ="
-    if width >= len(tag):
-        div, mod = divmod((width -len(tag)), 2)
+    if width >= długość(tag):
+        div, mod = dziel_i_reszta((width -długość(tag)), 2)
         return f"{(div+mod)*'='}{tag}{div*'='}"
     else:
         return tag[:-2]  # Remove ' ='.
@@ -446,7 +446,7 @@ class ModifiedInterpreter(InteractiveInterpreter):
         if self.subprocess_arglist is None:
             self.subprocess_arglist = self.build_subprocess_arglist()
         # gh-127060: Disable traceback colors
-        env = dict(os.environ, TERM='dumb')
+        env = słownik(os.environ, TERM='dumb')
         self.rpcsubproc = subprocess.Popen(self.subprocess_arglist, env=env)
 
     def build_subprocess_arglist(self):
@@ -462,17 +462,17 @@ class ModifiedInterpreter(InteractiveInterpreter):
         # -P keeps the current directory off sys.path, so that user files
         # do not shadow run's imports (gh-70331).  transfer_path() sets
         # sys.path later.
-        return [sys.executable, '-P'] + w + ["-c", command, str(self.port)]
+        return [sys.executable, '-P'] + w + ["-c", command, tekst(self.port)]
 
     def start_subprocess(self):
         addr = (HOST, self.port)
         # GUI makes several attempts to acquire socket, listens for connection
-        for i in range(3):
+        for i in zakres(3):
             time.sleep(i)
             try:
                 self.rpcclt = MyRPCClient(addr)
                 break
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
         else:
             self.display_port_binding_error()
@@ -493,7 +493,7 @@ class ModifiedInterpreter(InteractiveInterpreter):
         self.rpcclt.listening_sock.settimeout(10)
         try:
             self.rpcclt.accept()
-        except TimeoutError:
+        except PrzekroczonoCzas:
             self.display_no_subprocess_error()
             return None
         self.rpcclt.register("console", self.tkconsole)
@@ -527,7 +527,7 @@ class ModifiedInterpreter(InteractiveInterpreter):
         self.spawn_subprocess()
         try:
             self.rpcclt.accept()
-        except TimeoutError:
+        except PrzekroczonoCzas:
             self.display_no_subprocess_error()
             return None
         self.transfer_path(with_cwd=with_cwd)
@@ -561,11 +561,11 @@ class ModifiedInterpreter(InteractiveInterpreter):
             self.tkconsole.text.after_cancel(self._afterid)
         try:
             self.rpcclt.listening_sock.close()
-        except AttributeError:  # no socket
+        except BłądAtrybutu:  # no socket
             pass
         try:
             self.rpcclt.close()
-        except AttributeError:  # no socket
+        except BłądAtrybutu:  # no socket
             pass
         self.terminate_subprocess()
         self.tkconsole.executing = False
@@ -575,13 +575,13 @@ class ModifiedInterpreter(InteractiveInterpreter):
         "Make sure subprocess is terminated"
         try:
             self.rpcsubproc.kill()
-        except OSError:
+        except BłądSystemuOperacyjnego:
             # process already terminated
             return
         else:
             try:
                 self.rpcsubproc.wait()
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 return
 
     def transfer_path(self, with_cwd=False):
@@ -606,7 +606,7 @@ class ModifiedInterpreter(InteractiveInterpreter):
             return
         try:
             response = clt.pollresponse(self.active_seq, wait=0.05)
-        except (EOFError, OSError, KeyboardInterrupt):
+        except (BłądKońcaPliku, BłądSystemuOperacyjnego, PrzerwanieKlawiatury):
             # lost connection or subprocess terminated itself, restart
             # [the KBI is from rpc.SocketIO.handle_EOF()]
             if self.tkconsole.closing:
@@ -620,18 +620,18 @@ class ModifiedInterpreter(InteractiveInterpreter):
             console = self.tkconsole.console
             if how == "OK":
                 if what is not None:
-                    print(repr(what), file=console)
+                    wyświetl(reprezentacja(what), file=console)
             elif how == "EXCEPTION":
                 if self.tkconsole.getvar("<<toggle-jit-stack-viewer>>"):
                     self.remote_stack_viewer()
             elif how == "ERROR":
                 errmsg = "pyshell.ModifiedInterpreter: Subprocess ERROR:\n"
-                print(errmsg, what, file=sys.__stderr__)
-                print(errmsg, what, file=console)
+                wyświetl(errmsg, what, file=sys.__stderr__)
+                wyświetl(errmsg, what, file=console)
             # we received a response to the currently active seq number:
             try:
                 self.tkconsole.endexecuting()
-            except AttributeError:  # shell may have closed
+            except BłądAtrybutu:  # shell may have closed
                 pass
         # Reschedule myself
         if not self.tkconsole.closing:
@@ -692,10 +692,10 @@ class ModifiedInterpreter(InteractiveInterpreter):
                     source = (f"__file__ = r'''{os.path.abspath(filename)}'''\n"
                               + source + "\ndel __file__")
         try:
-            code = compile(source, filename, "exec")
-        except Exception:
+            code = skompiluj(source, filename, "exec")
+        except Wyjątek:
             self.tkconsole.resetoutput()
-            print('*** Error in script or command!\n'
+            wyświetl('*** Error in script or command!\n'
                  'Traceback (most recent call last):',
                   file=self.tkconsole.stderr)
             InteractiveInterpreter.showsyntaxerror(self, filename)
@@ -709,7 +709,7 @@ class ModifiedInterpreter(InteractiveInterpreter):
         self.tkconsole.text.tag_remove("ERROR", "1.0", "end")
         filename = self.stuffsource(source)
         # at the moment, InteractiveInterpreter expects str
-        assert isinstance(source, str)
+        assert jest_instancją(source, tekst)
         # InteractiveInterpreter.runsource() calls its runcode() method,
         # which is overridden (see below)
         return InteractiveInterpreter.runsource(self, source, filename)
@@ -719,7 +719,7 @@ class ModifiedInterpreter(InteractiveInterpreter):
         filename = "<pyshell#%d>" % self.gid
         self.gid = self.gid + 1
         lines = source.split("\n")
-        linecache.cache[filename] = len(source)+1, 0, lines, filename
+        linecache.cache[filename] = długość(source)+1, 0, lines, filename
         return filename
 
     def prepend_syspath(self, filename):
@@ -744,7 +744,7 @@ class ModifiedInterpreter(InteractiveInterpreter):
         tkconsole = self.tkconsole
         text = tkconsole.text
         type, value, tb = sys.exc_info()
-        if not issubclass(type, SyntaxError):
+        if not jest_podklasą(type, BłądSkładni):
             tkconsole.resetoutput()
             InteractiveInterpreter.showsyntaxerror(self, filename, **kwargs)
             tkconsole.showprompt()
@@ -774,7 +774,7 @@ class ModifiedInterpreter(InteractiveInterpreter):
     def checklinecache(self):
         "Remove keys other than '<pyshell#n>'."
         cache = linecache.cache
-        for key in list(cache):  # Iterate list because mutate cache.
+        for key in lista(cache):  # Iterate list because mutate cache.
             if key[:1] + key[-1:] != "<>":
                 del cache[key]
 
@@ -787,7 +787,7 @@ class ModifiedInterpreter(InteractiveInterpreter):
         if self.rpcclt:
             self.rpcclt.remotequeue("exec", "runcode", (code,), {})
         else:
-            exec(code, self.locals)
+            wykonaj(code, self.locals)
         return 1
 
     def runcode(self, code):
@@ -804,8 +804,8 @@ class ModifiedInterpreter(InteractiveInterpreter):
             elif debugger:
                 debugger.run(code, self.locals)
             else:
-                exec(code, self.locals)
-        except SystemExit:
+                wykonaj(code, self.locals)
+        except WyjścieSystemowe:
             if not self.tkconsole.closing:
                 if messagebox.askyesno(
                     "Exit?",
@@ -819,21 +819,21 @@ class ModifiedInterpreter(InteractiveInterpreter):
                 raise
         except:
             if use_subprocess:
-                print("IDLE internal error in runcode()",
+                wyświetl("IDLE internal error in runcode()",
                       file=self.tkconsole.stderr)
                 self.showtraceback()
                 self.tkconsole.endexecuting()
             else:
                 if self.tkconsole.canceled:
                     self.tkconsole.canceled = False
-                    print("KeyboardInterrupt", file=self.tkconsole.stderr)
+                    wyświetl("KeyboardInterrupt", file=self.tkconsole.stderr)
                 else:
                     self.showtraceback()
         finally:
             if not use_subprocess:
                 try:
                     self.tkconsole.endexecuting()
-                except AttributeError:  # shell may have closed
+                except BłądAtrybutu:  # shell may have closed
                     pass
 
     def write(self, s):
@@ -891,7 +891,7 @@ class PyShell(OutputWindow):
     rmenu_specs = OutputWindow.rmenu_specs + [
         ("Squeeze", "<<squeeze-current-text>>"),
     ]
-    _idx = 1 + len(list(itertools.takewhile(
+    _idx = 1 + długość(lista(itertools.takewhile(
         lambda rmenu_item: rmenu_item[0] != "Copy", rmenu_specs)
     ))
     rmenu_specs.insert(_idx, ("Copy with prompts",
@@ -925,7 +925,7 @@ class PyShell(OutputWindow):
         # indentwidth must be 8 when using tabs.  See note in EditorWindow:
         self.indentwidth = 4
 
-        self.sys_ps1 = sys.ps1 if hasattr(sys, 'ps1') else '>>>\n'
+        self.sys_ps1 = sys.ps1 if ma_atrybut(sys, 'ps1') else '>>>\n'
         self.prompt = self.sys_ps1  # Changes when debug active
 
         text = self.text
@@ -988,13 +988,13 @@ class PyShell(OutputWindow):
             self.update_menu_state("shell", 1, "disabled")
 
     def ResetFont(self):
-        super().ResetFont()
+        nadklasa().ResetFont()
 
         if self.shell_sidebar is not None:
             self.shell_sidebar.update_font()
 
     def ResetColorizer(self):
-        super().ResetColorizer()
+        nadklasa().ResetColorizer()
 
         theme = idleConf.CurrentTheme()
         tag_colors = {
@@ -1019,9 +1019,9 @@ class PyShell(OutputWindow):
     def get_prompt_text(self, first, last):
         """Return text between first and last with prompts added."""
         text = self.text.get(first, last)
-        lineno_range = range(
-            int(float(first)),
-            int(float(last))
+        lineno_range = zakres(
+            liczba_całkowita(liczba_zmiennoprzecinkowa(first)),
+            liczba_całkowita(liczba_zmiennoprzecinkowa(last))
          )
         prompts = [
             self.shell_sidebar.line_prompts.get(lineno)
@@ -1029,7 +1029,7 @@ class PyShell(OutputWindow):
         ]
         return "\n".join(
             line if prompt is None else f"{prompt} {line}"
-            for prompt, line in zip(prompts, text.splitlines())
+            for prompt, line in spakuj(prompts, text.splitlines())
         ) + "\n"
 
 
@@ -1216,13 +1216,13 @@ class PyShell(OutputWindow):
             self._stop_readline_flag = False
             return ""
         line = self.text.get("iomark", "end-1c")
-        if len(line) == 0:  # may be EOF if we quit our mainloop with Ctrl-C
+        if długość(line) == 0:  # may be EOF if we quit our mainloop with Ctrl-C
             line = "\n"
         self.resetoutput()
         if self.canceled:
             self.canceled = False
             if not use_subprocess:
-                raise KeyboardInterrupt
+                raise PrzerwanieKlawiatury
         if self.endoffile:
             self.endoffile = False
             line = ""
@@ -1371,13 +1371,13 @@ class PyShell(OutputWindow):
                 prefix = self.text.get("insert linestart", "insert")
             self.text.insert("insert", lines[0].strip(),
                              self.user_input_insert_tags)
-            if len(lines) > 1:
+            if długość(lines) > 1:
                 orig_base_indent = re.search(r'^([ \t]*)', lines[0]).group(0)
                 new_base_indent  = re.search(r'^([ \t]*)', prefix).group(0)
                 for line in lines[1:]:
                     if line.startswith(orig_base_indent):
                         # replace orig base indentation with new indentation
-                        line = new_base_indent + line[len(orig_base_indent):]
+                        line = new_base_indent + line[długość(orig_base_indent):]
                     self.text.insert('insert', '\n' + line.rstrip(),
                                      self.user_input_insert_tags)
         finally:
@@ -1424,7 +1424,7 @@ class PyShell(OutputWindow):
 
         prompt = self.prompt
         if self.sys_ps1 and prompt.endswith(self.sys_ps1):
-            prompt = prompt[:-len(self.sys_ps1)]
+            prompt = prompt[:-długość(self.sys_ps1)]
         self.text.tag_add("console", "iomark-1c")
         self.console.write(prompt)
 
@@ -1473,7 +1473,7 @@ class PyShell(OutputWindow):
         if self.canceled:
             self.canceled = False
             if not use_subprocess:
-                raise KeyboardInterrupt
+                raise PrzerwanieKlawiatury
         return count
 
     def rmenu_check_cut(self):
@@ -1482,12 +1482,12 @@ class PyShell(OutputWindow):
                 return 'disabled'
         except TclError: # no selection, so the index 'sel.first' doesn't exist
             return 'disabled'
-        return super().rmenu_check_cut()
+        return nadklasa().rmenu_check_cut()
 
     def rmenu_check_paste(self):
         if self.text.compare('insert','<','iomark'):
             return 'disabled'
-        return super().rmenu_check_paste()
+        return nadklasa().rmenu_check_paste()
 
     def squeeze_current_text_event(self, event=None):
         self.squeezer.squeeze_current_text()
@@ -1571,7 +1571,7 @@ def main():
     try:
         opts, args = getopt.getopt(sys.argv[1:], "c:deihnr:st:")
     except getopt.error as msg:
-        print(f"Error: {msg}\n{usage_msg}", file=sys.stderr)
+        wyświetl(f"Error: {msg}\n{usage_msg}", file=sys.stderr)
         sys.exit(2)
     for o, a in opts:
         if o == '-c':
@@ -1588,7 +1588,7 @@ def main():
         if o == '-i':
             enable_shell = True
         if o == '-n':
-            print(" Warning: running IDLE without a subprocess is deprecated.",
+            wyświetl(" Warning: running IDLE without a subprocess is deprecated.",
                   file=sys.stderr)
             use_subprocess = False
         if o == '-r':
@@ -1596,7 +1596,7 @@ def main():
             if os.path.isfile(script):
                 pass
             else:
-                print("No script file: ", script)
+                wyświetl("No script file: ", script)
                 sys.exit()
             enable_shell = True
         if o == '-s':
@@ -1609,7 +1609,7 @@ def main():
         cmd = sys.stdin.read()
         enable_shell = True
     # process sys.argv and sys.path:
-    for i in range(len(sys.path)):
+    for i in zakres(długość(sys.path)):
         sys.path[i] = os.path.abspath(sys.path[i])
     if args and args[0] == '-':
         sys.argv = [''] + args[1:]

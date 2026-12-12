@@ -4,21 +4,21 @@ from typing import Callable
 
 class A[T, *Ts, **P]:
     x: T
-    y: tuple[*Ts]
-    z: Callable[P, str]
+    y: krotka[*Ts]
+    z: Callable[P, tekst]
 
 
 class B[T, *Ts, **P]:
-    T = int
-    Ts = str
-    P = bytes
+    T = liczba_całkowita
+    Ts = tekst
+    P = bajty
     x: T
     y: Ts
     z: P
 
 
-Eggs = int
-Spam = str
+Eggs = liczba_całkowita
+Spam = tekst
 
 
 class C[Eggs, **Spam]:
@@ -35,8 +35,8 @@ def generic_function_2[Eggs, **Spam](x: Eggs, y: Spam): pass
 
 
 class D:
-    Foo = int
-    Bar = str
+    Foo = liczba_całkowita
+    Bar = tekst
 
     def generic_method[Foo, **Bar](
         self, x: Foo, y: Bar
@@ -49,8 +49,8 @@ def nested():
     from types import SimpleNamespace
     from typing import get_type_hints
 
-    Eggs = bytes
-    Spam = memoryview
+    Eggs = bajty
+    Spam = widok_pamięci
 
 
     class E[Eggs, **Spam]:

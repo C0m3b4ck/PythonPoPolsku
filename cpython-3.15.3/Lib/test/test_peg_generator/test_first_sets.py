@@ -12,7 +12,7 @@ with test_tools.imports_under_tool("peg_generator"):
 
 
 class TestFirstSets(unittest.TestCase):
-    def calculate_first_sets(self, grammar_source: str) -> Dict[str, Set[str]]:
+    def calculate_first_sets(self, grammar_source: tekst) -> Dict[tekst, Set[tekst]]:
         grammar: Grammar = parse_string(grammar_source, GrammarParser)
         return FirstSetCalculator(grammar.rules).calculate()
 
@@ -240,7 +240,7 @@ class TestFirstSets(unittest.TestCase):
         """
         self.assertEqual(
             self.calculate_first_sets(grammar),
-            {"maybe": set(), "target": {"NAME"}, "start": {"NAME"}},
+            {"maybe": zbiór(), "target": {"NAME"}, "start": {"NAME"}},
         )
 
     def test_nullable_rule(self) -> None:

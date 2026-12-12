@@ -7,7 +7,7 @@ import unittest
 from test import support
 import os, sys
 
-if not hasattr(os, 'popen'):
+if not ma_atrybut(os, 'popen'):
     raise unittest.SkipTest("need os.popen()")
 
 # Test that command-lines get down as we expect.
@@ -27,11 +27,11 @@ class PopenTest(unittest.TestCase):
         cmd = cmd % (python, cmdline)
         with os.popen(cmd) as p:
             data = p.read()
-        got = eval(data)[1:] # strip off argv[0]
+        got = oblicz(data)[1:] # strip off argv[0]
         self.assertEqual(got, expected)
 
     def test_popen(self):
-        self.assertRaises(TypeError, os.popen)
+        self.assertRaises(BłądTypu, os.popen)
         self._do_test_commandline(
             "foo bar",
             ["foo", "bar"]
@@ -62,7 +62,7 @@ class PopenTest(unittest.TestCase):
 
     def test_iterating(self):
         with os.popen("echo hello") as f:
-            self.assertEqual(list(f), ["hello\n"])
+            self.assertEqual(lista(f), ["hello\n"])
             self.assertFalse(f.closed)
         self.assertTrue(f.closed)
 

@@ -12,11 +12,11 @@ import binascii
 
 def hex_encode(input, errors='strict'):
     assert errors == 'strict'
-    return (binascii.b2a_hex(input), len(input))
+    return (binascii.b2a_hex(input), długość(input))
 
 def hex_decode(input, errors='strict'):
     assert errors == 'strict'
-    return (binascii.a2b_hex(input), len(input))
+    return (binascii.a2b_hex(input), długość(input))
 
 class Codec(codecs.Codec):
     def encode(self, input, errors='strict'):
@@ -35,10 +35,10 @@ class IncrementalDecoder(codecs.IncrementalDecoder):
         return binascii.a2b_hex(input)
 
 class StreamWriter(Codec, codecs.StreamWriter):
-    charbuffertype = bytes
+    charbuffertype = bajty
 
 class StreamReader(Codec, codecs.StreamReader):
-    charbuffertype = bytes
+    charbuffertype = bajty
 
 ### encodings module API
 

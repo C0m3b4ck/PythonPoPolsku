@@ -25,9 +25,9 @@ class CommonBufferedTests:
         raw = self.MockRawIO()
         buf = self.tp(raw)
         self.assertIs(buf.detach(), raw)
-        self.assertRaises(ValueError, buf.detach)
+        self.assertRaises(BłądWartości, buf.detach)
 
-        repr(buf)  # Should still work
+        reprezentacja(buf)  # Should still work
 
     def test_fileno(self):
         rawio = self.MockRawIO()
@@ -39,8 +39,8 @@ class CommonBufferedTests:
         rawio = self.MockRawIO()
         bufio = self.tp(rawio)
         # Invalid whence
-        self.assertRaises(ValueError, bufio.seek, 0, -1)
-        self.assertRaises(ValueError, bufio.seek, 0, 9)
+        self.assertRaises(BłądWartości, bufio.seek, 0, -1)
+        self.assertRaises(BłądWartości, bufio.seek, 0, 9)
 
     def test_override_destructor(self):
         tp = self.tp
@@ -49,17 +49,17 @@ class CommonBufferedTests:
             def __del__(self):
                 record.append(1)
                 try:
-                    f = super().__del__
-                except AttributeError:
+                    f = nadklasa().__del__
+                except BłądAtrybutu:
                     pass
                 else:
                     f()
             def close(self):
                 record.append(2)
-                super().close()
+                nadklasa().close()
             def flush(self):
                 record.append(3)
-                super().flush()
+                nadklasa().flush()
         rawio = self.MockRawIO()
         bufio = MyBufferedIO(rawio)
         del bufio
@@ -76,35 +76,35 @@ class CommonBufferedTests:
         _with()
         # bufio should now be closed, and using it a second time should raise
         # a ValueError.
-        self.assertRaises(ValueError, _with)
+        self.assertRaises(BłądWartości, _with)
 
     def test_error_through_destructor(self):
         # Test that the exception state is not modified by a destructor,
         # even if close() fails.
         rawio = self.CloseFailureIO()
         with support.catch_unraisable_exception() as cm:
-            with self.assertRaises(AttributeError):
+            with self.assertRaises(BłądAtrybutu):
                 self.tp(rawio).xyzzy
 
-            self.assertEqual(cm.unraisable.exc_type, OSError)
+            self.assertEqual(cm.unraisable.exc_type, BłądSystemuOperacyjnego)
 
     def test_repr(self):
         raw = self.MockRawIO()
         b = self.tp(raw)
         clsname = r"(%s\.)?%s" % (self.tp.__module__, self.tp.__qualname__)
-        self.assertRegex(repr(b), "<%s>" % clsname)
+        self.assertRegex(reprezentacja(b), "<%s>" % clsname)
         raw.name = "dummy"
-        self.assertRegex(repr(b), "<%s name='dummy'>" % clsname)
+        self.assertRegex(reprezentacja(b), "<%s name='dummy'>" % clsname)
         raw.name = b"dummy"
-        self.assertRegex(repr(b), "<%s name=b'dummy'>" % clsname)
+        self.assertRegex(reprezentacja(b), "<%s name=b'dummy'>" % clsname)
 
     def test_recursive_repr(self):
         # Issue #25455
         raw = self.MockRawIO()
         b = self.tp(raw)
         with support.swap_attr(raw, 'name', b), support.infinite_recursion(25):
-            with self.assertRaises(RuntimeError):
-                repr(b)  # Should not crash
+            with self.assertRaises(BłądWykonania):
+                reprezentacja(b)  # Should not crash
 
     def test_flush_error_on_close(self):
         # Test that buffered file is closed despite failed flush
@@ -113,10 +113,10 @@ class CommonBufferedTests:
         closed = []
         def bad_flush():
             closed[:] = [b.closed, raw.closed]
-            raise OSError()
+            raise BłądSystemuOperacyjnego()
         raw.flush = bad_flush
         b = self.tp(raw)
-        self.assertRaises(OSError, b.close) # exception not swallowed
+        self.assertRaises(BłądSystemuOperacyjnego, b.close) # exception not swallowed
         self.assertTrue(b.closed)
         self.assertTrue(raw.closed)
         self.assertTrue(closed)      # flush() called
@@ -127,16 +127,16 @@ class CommonBufferedTests:
     def test_close_error_on_close(self):
         raw = self.MockRawIO()
         def bad_flush():
-            raise OSError('flush')
+            raise BłądSystemuOperacyjnego('flush')
         def bad_close():
-            raise OSError('close')
+            raise BłądSystemuOperacyjnego('close')
         raw.close = bad_close
         b = self.tp(raw)
         b.flush = bad_flush
-        with self.assertRaises(OSError) as err: # exception not swallowed
+        with self.assertRaises(BłądSystemuOperacyjnego) as err: # exception not swallowed
             b.close()
         self.assertEqual(err.exception.args, ('close',))
-        self.assertIsInstance(err.exception.__context__, OSError)
+        self.assertIsInstance(err.exception.__context__, BłądSystemuOperacyjnego)
         self.assertEqual(err.exception.__context__.args, ('flush',))
         self.assertFalse(b.closed)
 
@@ -154,11 +154,11 @@ class CommonBufferedTests:
         raw.close = bad_close
         b = self.tp(raw)
         b.flush = bad_flush
-        with self.assertRaises(NameError) as err: # exception not swallowed
+        with self.assertRaises(BłądNazwy) as err: # exception not swallowed
             b.close()
-        self.assertIn('non_existing_close', str(err.exception))
-        self.assertIsInstance(err.exception.__context__, NameError)
-        self.assertIn('non_existing_flush', str(err.exception.__context__))
+        self.assertIn('non_existing_close', tekst(err.exception))
+        self.assertIsInstance(err.exception.__context__, BłądNazwy)
+        self.assertIn('non_existing_flush', tekst(err.exception.__context__))
         self.assertFalse(b.closed)
 
         # Silence destructor error
@@ -171,7 +171,7 @@ class CommonBufferedTests:
         b.close()
         b.close()
         b.close()
-        self.assertRaises(ValueError, b.flush)
+        self.assertRaises(BłądWartości, b.flush)
 
     def test_unseekable(self):
         bufio = self.tp(self.MockUnseekableIO(b"A" * 10))
@@ -182,14 +182,14 @@ class CommonBufferedTests:
         raw = self.MockRawIO()
         buf = self.tp(raw)
         x = self.MockRawIO()
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             buf.raw = x
 
     def test_pickling_subclass(self):
         global MyBufferedIO
         class MyBufferedIO(self.tp):
             def __init__(self, raw, tag):
-                super().__init__(raw)
+                nadklasa().__init__(raw)
                 self.tag = tag
             def __getstate__(self):
                 return self.tag, self.raw.getvalue()
@@ -199,7 +199,7 @@ class CommonBufferedTests:
 
         raw = self.BytesIO(b'data')
         buf = MyBufferedIO(raw, tag='ham')
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(protocol=proto):
                 pickled = pickle.dumps(buf, proto)
                 newbuf = pickle.loads(pickled)
@@ -240,9 +240,9 @@ class BufferedReaderTest(CommonBufferedTests):
         bufio.__init__(rawio, buffer_size=1024)
         bufio.__init__(rawio, buffer_size=16)
         self.assertEqual(b"abc", bufio.read())
-        self.assertRaises(ValueError, bufio.__init__, rawio, buffer_size=0)
-        self.assertRaises(ValueError, bufio.__init__, rawio, buffer_size=-16)
-        self.assertRaises(ValueError, bufio.__init__, rawio, buffer_size=-1)
+        self.assertRaises(BłądWartości, bufio.__init__, rawio, buffer_size=0)
+        self.assertRaises(BłądWartości, bufio.__init__, rawio, buffer_size=-16)
+        self.assertRaises(BłądWartości, bufio.__init__, rawio, buffer_size=-1)
         rawio = self.MockRawIO([b"abc"])
         bufio.__init__(rawio)
         self.assertEqual(b"abc", bufio.read())
@@ -251,7 +251,7 @@ class BufferedReaderTest(CommonBufferedTests):
         bufio = self.tp.__new__(self.tp)
         del bufio
         bufio = self.tp.__new__(self.tp)
-        self.assertRaisesRegex((ValueError, AttributeError),
+        self.assertRaisesRegex((BłądWartości, BłądAtrybutu),
                                'uninitialized|has no attribute',
                                bufio.read, 0)
         bufio.__init__(self.MockRawIO())
@@ -263,7 +263,7 @@ class BufferedReaderTest(CommonBufferedTests):
             bufio = self.tp(rawio)
             self.assertEqual(b"abcdefg", bufio.read(arg))
         # Invalid args
-        self.assertRaises(ValueError, bufio.read, -2)
+        self.assertRaises(BłądWartości, bufio.read, -2)
 
     def test_read1(self):
         rawio = self.MockRawIO((b"abc", b"d", b"efg"))
@@ -295,7 +295,7 @@ class BufferedReaderTest(CommonBufferedTests):
     def test_readinto(self):
         rawio = self.MockRawIO((b"abc", b"d", b"efg"))
         bufio = self.tp(rawio)
-        b = bytearray(2)
+        b = tablica_bajtów(2)
         self.assertEqual(bufio.readinto(b), 2)
         self.assertEqual(b, b"ab")
         self.assertEqual(bufio.readinto(b), 2)
@@ -317,7 +317,7 @@ class BufferedReaderTest(CommonBufferedTests):
         buffer_size = 10
         rawio = self.MockRawIO((b"abc", b"de", b"fgh", b"jkl"))
         bufio = self.tp(rawio, buffer_size=buffer_size)
-        b = bytearray(2)
+        b = tablica_bajtów(2)
         self.assertEqual(bufio.peek(3), b'abc')
         self.assertEqual(rawio._reads, 1)
         self.assertEqual(bufio.readinto1(b), 2)
@@ -329,7 +329,7 @@ class BufferedReaderTest(CommonBufferedTests):
         self.assertEqual(bufio.readinto1(b), 2)
         self.assertEqual(b, b"de")
         self.assertEqual(rawio._reads, 2)
-        b = bytearray(2*buffer_size)
+        b = tablica_bajtów(2*buffer_size)
         self.assertEqual(bufio.peek(3), b'fgh')
         self.assertEqual(rawio._reads, 3)
         self.assertEqual(bufio.readinto1(b), 6)
@@ -344,18 +344,18 @@ class BufferedReaderTest(CommonBufferedTests):
 
         # Create an array with element size > 1 byte
         b = array.array('i', b'x' * 32)
-        assert len(b) != 16
+        assert długość(b) != 16
 
         # Read into it. We should get as many *bytes* as we can fit into b
         # (which is more than the number of elements)
         n = bufio.readinto(b)
-        self.assertGreater(n, len(b))
+        self.assertGreater(n, długość(b))
 
         # Check that old contents of b are preserved
-        bm = memoryview(b).cast('B')
-        self.assertLess(n, len(bm))
+        bm = widok_pamięci(b).cast('B')
+        self.assertLess(n, długość(bm))
         self.assertEqual(bm[:n], data[:n])
-        self.assertEqual(bm[n:], b'x' * (len(bm[n:])))
+        self.assertEqual(bm[n:], b'x' * (długość(bm[n:])))
 
     def test_readinto1_array(self):
         buffer_size = 60
@@ -365,18 +365,18 @@ class BufferedReaderTest(CommonBufferedTests):
 
         # Create an array with element size > 1 byte
         b = array.array('i', b'x' * 32)
-        assert len(b) != 16
+        assert długość(b) != 16
 
         # Read into it. We should get as many *bytes* as we can fit into b
         # (which is more than the number of elements)
         n = bufio.readinto1(b)
-        self.assertGreater(n, len(b))
+        self.assertGreater(n, długość(b))
 
         # Check that old contents of b are preserved
-        bm = memoryview(b).cast('B')
-        self.assertLess(n, len(bm))
+        bm = widok_pamięci(b).cast('B')
+        self.assertLess(n, długość(bm))
         self.assertEqual(bm[:n], data[:n])
-        self.assertEqual(bm[n:], b'x' * (len(bm[n:])))
+        self.assertEqual(bm[n:], b'x' * (długość(bm[n:])))
 
     def test_readlines(self):
         def bufio():
@@ -388,7 +388,7 @@ class BufferedReaderTest(CommonBufferedTests):
 
     def test_buffering(self):
         data = b"abcdefghi"
-        dlen = len(data)
+        dlen = długość(data)
 
         tests = [
             [ 100, [ 3, 1, 4, 8 ], [ dlen, 0 ] ],
@@ -441,9 +441,9 @@ class BufferedReaderTest(CommonBufferedTests):
             # 1's... 255's. This will help us check that concurrent reading
             # doesn't duplicate or forget contents.
             N = 1000
-            l = list(range(256)) * N
+            l = lista(zakres(256)) * N
             random.shuffle(l)
-            s = bytes(bytearray(l))
+            s = bajty(tablica_bajtów(l))
             with self.open(os_helper.TESTFN, "wb") as f:
                 f.write(s)
             with self.open(os_helper.TESTFN, self.read_mode, buffering=0) as raw:
@@ -459,17 +459,17 @@ class BufferedReaderTest(CommonBufferedTests):
                                 break
                             # list.append() is atomic
                             results.append(s)
-                    except Exception as e:
+                    except Wyjątek as e:
                         errors.append(e)
                         raise
-                threads = [threading.Thread(target=f) for x in range(20)]
+                threads = [threading.Thread(target=f) for x in zakres(20)]
                 with threading_helper.start_threads(threads):
                     time.sleep(0.02) # yield
                 self.assertFalse(errors,
                     "the following exceptions were caught: %r" % errors)
                 s = b''.join(results)
-                for i in range(256):
-                    c = bytes(bytearray([i]))
+                for i in zakres(256):
+                    c = bajty(tablica_bajtów([i]))
                     self.assertEqual(s.count(c), N)
         finally:
             os_helper.unlink(os_helper.TESTFN)
@@ -485,8 +485,8 @@ class BufferedReaderTest(CommonBufferedTests):
     def test_misbehaved_io(self):
         rawio = self.MisbehavedRawIO((b"abc", b"d", b"efg"))
         bufio = self.tp(rawio)
-        self.assertRaises(OSError, bufio.seek, 0)
-        self.assertRaises(OSError, bufio.tell)
+        self.assertRaises(BłądSystemuOperacyjnego, bufio.seek, 0)
+        self.assertRaises(BłądSystemuOperacyjnego, bufio.tell)
 
         # Silence destructor error
         bufio.close = lambda: None
@@ -517,21 +517,21 @@ class BufferedReaderTest(CommonBufferedTests):
         b.read(1)
         b.close()
         with self.subTest('peek'):
-            self.assertRaises(ValueError, b.peek)
+            self.assertRaises(BłądWartości, b.peek)
         with self.subTest('read1'):
-            self.assertRaises(ValueError, b.read1, 1)
+            self.assertRaises(BłądWartości, b.read1, 1)
         with self.subTest('read'):
-            self.assertRaises(ValueError, b.read)
+            self.assertRaises(BłądWartości, b.read)
         with self.subTest('readinto'):
-            self.assertRaises(ValueError, b.readinto, bytearray())
+            self.assertRaises(BłądWartości, b.readinto, tablica_bajtów())
         with self.subTest('readinto1'):
-            self.assertRaises(ValueError, b.readinto1, bytearray())
+            self.assertRaises(BłądWartości, b.readinto1, tablica_bajtów())
         with self.subTest('flush'):
-            self.assertRaises(ValueError, b.flush)
+            self.assertRaises(BłądWartości, b.flush)
         with self.subTest('truncate'):
-            self.assertRaises(ValueError, b.truncate)
+            self.assertRaises(BłądWartości, b.truncate)
         with self.subTest('seek'):
-            self.assertRaises(ValueError, b.seek, 0)
+            self.assertRaises(BłądWartości, b.seek, 0)
 
     def test_truncate_on_read_only(self):
         rawio = self.MockFileIO(b"abc")
@@ -571,19 +571,19 @@ class CBufferedReaderTest(BufferedReaderTest, SizeofTest, CTestCase):
     def test_initialization(self):
         rawio = self.MockRawIO([b"abc"])
         bufio = self.tp(rawio)
-        self.assertRaises(ValueError, bufio.__init__, rawio, buffer_size=0)
-        self.assertRaises(ValueError, bufio.read)
-        self.assertRaises(ValueError, bufio.__init__, rawio, buffer_size=-16)
-        self.assertRaises(ValueError, bufio.read)
-        self.assertRaises(ValueError, bufio.__init__, rawio, buffer_size=-1)
-        self.assertRaises(ValueError, bufio.read)
+        self.assertRaises(BłądWartości, bufio.__init__, rawio, buffer_size=0)
+        self.assertRaises(BłądWartości, bufio.read)
+        self.assertRaises(BłądWartości, bufio.__init__, rawio, buffer_size=-16)
+        self.assertRaises(BłądWartości, bufio.read)
+        self.assertRaises(BłądWartości, bufio.__init__, rawio, buffer_size=-1)
+        self.assertRaises(BłądWartości, bufio.read)
 
     def test_misbehaved_io_read(self):
         rawio = self.MisbehavedRawIO((b"abc", b"d", b"efg"))
         bufio = self.tp(rawio)
         # _pyio.BufferedReader seems to implement reading different, so that
         # checking this is not so easy.
-        self.assertRaises(OSError, bufio.read, 10)
+        self.assertRaises(BłądSystemuOperacyjnego, bufio.read, 10)
 
     def test_garbage_collection(self):
         # C BufferedReader objects are collected.
@@ -593,7 +593,7 @@ class CBufferedReaderTest(BufferedReaderTest, SizeofTest, CTestCase):
         # file alive due to the `source` argument to warn().  So, use
         # catch_warnings() instead.
         with warnings.catch_warnings():
-            warnings.simplefilter("ignore", ResourceWarning)
+            warnings.simplefilter("ignore", OstrzeżenieZasobów)
             rawio = self.FileIO(os_helper.TESTFN, "w+b")
             f = self.tp(rawio)
             f.f = f
@@ -604,14 +604,14 @@ class CBufferedReaderTest(BufferedReaderTest, SizeofTest, CTestCase):
 
     def test_args_error(self):
         # Issue #17275
-        with self.assertRaisesRegex(TypeError, "BufferedReader"):
+        with self.assertRaisesRegex(BłądTypu, "BufferedReader"):
             self.tp(self.BytesIO(), 1024, 1024, 1024)
 
     def test_bad_readinto_value(self):
         rawio = self.tp(self.BytesIO(b"12"))
         rawio.readinto = lambda buf: -1
         bufio = self.tp(rawio)
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             bufio.readline()
         self.assertIsNone(cm.exception.__cause__)
 
@@ -619,9 +619,9 @@ class CBufferedReaderTest(BufferedReaderTest, SizeofTest, CTestCase):
         rawio = self.tp(self.BytesIO(b"12"))
         rawio.readinto = lambda buf: b''
         bufio = self.tp(rawio)
-        with self.assertRaises(OSError) as cm:
+        with self.assertRaises(BłądSystemuOperacyjnego) as cm:
             bufio.readline()
-        self.assertIsInstance(cm.exception.__cause__, TypeError)
+        self.assertIsInstance(cm.exception.__cause__, BłądTypu)
 
     @unittest.skipUnless(sys.maxsize > 2**32, 'requires 64bit platform')
     @unittest.skipIf(check_sanitizer(thread=True),
@@ -636,7 +636,7 @@ class CBufferedReaderTest(BufferedReaderTest, SizeofTest, CTestCase):
             # To request a size that is far too huge to ever be satisfied,
             # so that the internal buffer allocation reliably fails with MemoryError.
             huge = sys.maxsize // 2 + 1
-            with self.assertRaises(MemoryError):
+            with self.assertRaises(BłądPamięci):
                 bufio.read1(huge)
 
             # Used to crash before gh-143689:
@@ -658,9 +658,9 @@ class BufferedWriterTest(CommonBufferedTests):
         bufio.__init__(rawio, buffer_size=16)
         self.assertEqual(3, bufio.write(b"abc"))
         bufio.flush()
-        self.assertRaises(ValueError, bufio.__init__, rawio, buffer_size=0)
-        self.assertRaises(ValueError, bufio.__init__, rawio, buffer_size=-16)
-        self.assertRaises(ValueError, bufio.__init__, rawio, buffer_size=-1)
+        self.assertRaises(BłądWartości, bufio.__init__, rawio, buffer_size=0)
+        self.assertRaises(BłądWartości, bufio.__init__, rawio, buffer_size=-16)
+        self.assertRaises(BłądWartości, bufio.__init__, rawio, buffer_size=-1)
         bufio.__init__(rawio)
         self.assertEqual(3, bufio.write(b"ghi"))
         bufio.flush()
@@ -670,7 +670,7 @@ class BufferedWriterTest(CommonBufferedTests):
         bufio = self.tp.__new__(self.tp)
         del bufio
         bufio = self.tp.__new__(self.tp)
-        self.assertRaisesRegex((ValueError, AttributeError),
+        self.assertRaisesRegex((BłądWartości, BłądAtrybutu),
                                'uninitialized|has no attribute',
                                bufio.write, b'')
         bufio.__init__(self.MockRawIO())
@@ -690,7 +690,7 @@ class BufferedWriterTest(CommonBufferedTests):
         bufio = self.tp(writer, 8)
         bufio.write(b"abc")
         self.assertFalse(writer._write_stack)
-        buffer = bytearray(b"def")
+        buffer = tablica_bajtów(b"def")
         bufio.write(buffer)
         buffer[:] = b"***"  # Overwrite our copy of the data
         bufio.flush()
@@ -700,7 +700,7 @@ class BufferedWriterTest(CommonBufferedTests):
         writer = self.MockRawIO()
         bufio = self.tp(writer, 8)
         contents = b"abcdefghijklmnop"
-        for n in range(0, len(contents), 3):
+        for n in zakres(0, długość(contents), 3):
             bufio.write(contents[n:n+3])
         flushed = b"".join(writer._write_stack)
         # At least (total - 8) bytes were implicitly flushed, perhaps more
@@ -709,18 +709,18 @@ class BufferedWriterTest(CommonBufferedTests):
 
     def check_writes(self, intermediate_func):
         # Lots of writes, test the flushed output is as expected.
-        contents = bytes(range(256)) * 1000
+        contents = bajty(zakres(256)) * 1000
         n = 0
         writer = self.MockRawIO()
         bufio = self.tp(writer, 13)
         # Generator of write sizes: repeat each N 15 times then proceed to N+1
         def gen_sizes():
             for size in count(1):
-                for i in range(15):
+                for i in zakres(15):
                     yield size
         sizes = gen_sizes()
-        while n < len(contents):
-            size = min(next(sizes), len(contents) - n)
+        while n < długość(contents):
+            size = minimum(następny(sizes), długość(contents) - n)
             self.assertEqual(bufio.write(contents[n:n+size]), size)
             intermediate_func(bufio)
             n += size
@@ -816,9 +816,9 @@ class BufferedWriterTest(CommonBufferedTests):
     def test_writelines_error(self):
         writer = self.MockRawIO()
         bufio = self.tp(writer, 8)
-        self.assertRaises(TypeError, bufio.writelines, [1, 2, 3])
-        self.assertRaises(TypeError, bufio.writelines, None)
-        self.assertRaises(TypeError, bufio.writelines, 'abc')
+        self.assertRaises(BłądTypu, bufio.writelines, [1, 2, 3])
+        self.assertRaises(BłądTypu, bufio.writelines, None)
+        self.assertRaises(BłądTypu, bufio.writelines, 'abc')
 
     def test_destructor(self):
         writer = self.MockRawIO()
@@ -864,12 +864,12 @@ class BufferedWriterTest(CommonBufferedTests):
             # Write out many bytes from many threads and test they were
             # all flushed.
             N = 1000
-            contents = bytes(range(256)) * N
+            contents = bajty(zakres(256)) * N
             sizes = cycle([1, 19])
             n = 0
             queue = deque()
-            while n < len(contents):
-                size = next(sizes)
+            while n < długość(contents):
+                size = następny(sizes)
                 queue.append(contents[n:n+size])
                 n += size
             del contents
@@ -886,13 +886,13 @@ class BufferedWriterTest(CommonBufferedTests):
                         while True:
                             try:
                                 s = queue.popleft()
-                            except IndexError:
+                            except BłądIndeksu:
                                 return
                             bufio.write(s)
-                    except Exception as e:
+                    except Wyjątek as e:
                         errors.append(e)
                         raise
-                threads = [threading.Thread(target=f) for x in range(20)]
+                threads = [threading.Thread(target=f) for x in zakres(20)]
                 with threading_helper.start_threads(threads):
                     time.sleep(0.02) # yield
                 self.assertFalse(errors,
@@ -900,33 +900,33 @@ class BufferedWriterTest(CommonBufferedTests):
                 bufio.close()
             with self.open(os_helper.TESTFN, "rb") as f:
                 s = f.read()
-            for i in range(256):
-                self.assertEqual(s.count(bytes([i])), N)
+            for i in zakres(256):
+                self.assertEqual(s.count(bajty([i])), N)
         finally:
             os_helper.unlink(os_helper.TESTFN)
 
     def test_misbehaved_io(self):
         rawio = self.MisbehavedRawIO()
         bufio = self.tp(rawio, 5)
-        self.assertRaises(OSError, bufio.seek, 0)
-        self.assertRaises(OSError, bufio.tell)
-        self.assertRaises(OSError, bufio.write, b"abcdef")
+        self.assertRaises(BłądSystemuOperacyjnego, bufio.seek, 0)
+        self.assertRaises(BłądSystemuOperacyjnego, bufio.tell)
+        self.assertRaises(BłądSystemuOperacyjnego, bufio.write, b"abcdef")
 
         # Silence destructor error
         bufio.close = lambda: None
 
     def test_max_buffer_size_removal(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.tp(self.MockRawIO(), 8, 12)
 
     def test_write_error_on_close(self):
         raw = self.MockRawIO()
         def bad_write(b):
-            raise OSError()
+            raise BłądSystemuOperacyjnego()
         raw.write = bad_write
         b = self.tp(raw)
         b.write(b'spam')
-        self.assertRaises(OSError, b.close) # exception not swallowed
+        self.assertRaises(BłądSystemuOperacyjnego, b.close) # exception not swallowed
         self.assertTrue(b.closed)
 
     @threading_helper.requires_working_threading()
@@ -937,7 +937,7 @@ class BufferedWriterTest(CommonBufferedTests):
         t = threading.Thread(target=bufio.close)
         t.start()
         rawio.in_flush.wait()
-        self.assertRaises(ValueError, bufio.write, b'spam')
+        self.assertRaises(BłądWartości, bufio.write, b'spam')
         self.assertTrue(bufio.closed)
         t.join()
 
@@ -948,12 +948,12 @@ class CBufferedWriterTest(BufferedWriterTest, SizeofTest, CTestCase):
     def test_initialization(self):
         rawio = self.MockRawIO()
         bufio = self.tp(rawio)
-        self.assertRaises(ValueError, bufio.__init__, rawio, buffer_size=0)
-        self.assertRaises(ValueError, bufio.write, b"def")
-        self.assertRaises(ValueError, bufio.__init__, rawio, buffer_size=-16)
-        self.assertRaises(ValueError, bufio.write, b"def")
-        self.assertRaises(ValueError, bufio.__init__, rawio, buffer_size=-1)
-        self.assertRaises(ValueError, bufio.write, b"def")
+        self.assertRaises(BłądWartości, bufio.__init__, rawio, buffer_size=0)
+        self.assertRaises(BłądWartości, bufio.write, b"def")
+        self.assertRaises(BłądWartości, bufio.__init__, rawio, buffer_size=-16)
+        self.assertRaises(BłądWartości, bufio.write, b"def")
+        self.assertRaises(BłądWartości, bufio.__init__, rawio, buffer_size=-1)
+        self.assertRaises(BłądWartości, bufio.write, b"def")
 
     def test_garbage_collection(self):
         # C BufferedWriter objects are collected, and collecting them flushes
@@ -964,7 +964,7 @@ class CBufferedWriterTest(BufferedWriterTest, SizeofTest, CTestCase):
         # file alive due to the `source` argument to warn().  So, use
         # catch_warnings() instead.
         with warnings.catch_warnings():
-            warnings.simplefilter("ignore", ResourceWarning)
+            warnings.simplefilter("ignore", OstrzeżenieZasobów)
             rawio = self.FileIO(os_helper.TESTFN, "w+b")
             f = self.tp(rawio)
             f.write(b"123xxx")
@@ -978,29 +978,29 @@ class CBufferedWriterTest(BufferedWriterTest, SizeofTest, CTestCase):
 
     def test_args_error(self):
         # Issue #17275
-        with self.assertRaisesRegex(TypeError, "BufferedWriter"):
+        with self.assertRaisesRegex(BłądTypu, "BufferedWriter"):
             self.tp(self.BytesIO(), 1024, 1024, 1024)
 
     def test_non_boolean_closed_attr(self):
         # gh-140650: check TypeError is raised
         class MockRawIOWithoutClosed(self.MockRawIO):
-            closed = NotImplemented
+            closed = Niezaimplementowane
 
         bufio = self.tp(MockRawIOWithoutClosed())
-        self.assertRaises(TypeError, bufio.write, b"")
-        self.assertRaises(TypeError, bufio.flush)
-        self.assertRaises(TypeError, bufio.close)
+        self.assertRaises(BłądTypu, bufio.write, b"")
+        self.assertRaises(BłądTypu, bufio.flush)
+        self.assertRaises(BłądTypu, bufio.close)
 
     def test_closed_attr_raises(self):
         class MockRawIOClosedRaises(self.MockRawIO):
-            @property
+            @właściwość
             def closed(self):
-                raise ValueError("test")
+                raise BłądWartości("test")
 
         bufio = self.tp(MockRawIOClosedRaises())
-        self.assertRaisesRegex(ValueError, "test", bufio.write, b"")
-        self.assertRaisesRegex(ValueError, "test", bufio.flush)
-        self.assertRaisesRegex(ValueError, "test", bufio.close)
+        self.assertRaisesRegex(BłądWartości, "test", bufio.write, b"")
+        self.assertRaisesRegex(BłądWartości, "test", bufio.flush)
+        self.assertRaisesRegex(BłądWartości, "test", bufio.close)
 
 
 class PyBufferedWriterTest(BufferedWriterTest, PyTestCase):
@@ -1016,10 +1016,10 @@ class BufferedRWPairTest:
         pair = self.tp.__new__(self.tp)
         del pair
         pair = self.tp.__new__(self.tp)
-        self.assertRaisesRegex((ValueError, AttributeError),
+        self.assertRaisesRegex((BłądWartości, BłądAtrybutu),
                                'uninitialized|has no attribute',
                                pair.read, 0)
-        self.assertRaisesRegex((ValueError, AttributeError),
+        self.assertRaisesRegex((BłądWartości, BłądAtrybutu),
                                'uninitialized|has no attribute',
                                pair.write, b'')
         pair.__init__(self.MockRawIO(), self.MockRawIO())
@@ -1046,7 +1046,7 @@ class BufferedRWPairTest:
         self.assertRaises(self.UnsupportedOperation, pair.detach)
 
     def test_constructor_max_buffer_size_removal(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.tp(self.MockRawIO(), self.MockRawIO(), 8, 12)
 
     def test_constructor_with_not_readable(self):
@@ -1054,14 +1054,14 @@ class BufferedRWPairTest:
             def readable(self):
                 return False
 
-        self.assertRaises(OSError, self.tp, NotReadable(), self.MockRawIO())
+        self.assertRaises(BłądSystemuOperacyjnego, self.tp, NotReadable(), self.MockRawIO())
 
     def test_constructor_with_not_writeable(self):
         class NotWriteable(self.MockRawIO):
             def writable(self):
                 return False
 
-        self.assertRaises(OSError, self.tp, self.MockRawIO(), NotWriteable())
+        self.assertRaises(BłądSystemuOperacyjnego, self.tp, self.MockRawIO(), NotWriteable())
 
     def test_read(self):
         pair = self.tp(self.BytesIO(b"abcdef"), self.MockRawIO())
@@ -1092,8 +1092,8 @@ class BufferedRWPairTest:
                 pair = self.tp(self.BytesIO(b"abcdef"), self.MockRawIO())
 
                 data = byteslike(b'\0' * 5)
-                self.assertEqual(getattr(pair, method)(data), 5)
-                self.assertEqual(bytes(data), b"abcde")
+                self.assertEqual(pobierz_atrybut(pair, method)(data), 5)
+                self.assertEqual(bajty(data), b"abcde")
 
         # gh-138720: C BufferedRWPair would destruct in a bad order resulting in
         # an unraisable exception.
@@ -1105,7 +1105,7 @@ class BufferedRWPairTest:
 
         pair.write(b"abc")
         pair.flush()
-        buffer = bytearray(b"def")
+        buffer = tablica_bajtów(b"def")
         pair.write(buffer)
         buffer[:] = b"***"  # Overwrite our copy of the data
         pair.flush()
@@ -1156,9 +1156,9 @@ class BufferedRWPairTest:
         reader.close = reader_close
         writer = self.MockRawIO()
         pair = self.tp(reader, writer)
-        with self.assertRaises(NameError) as err:
+        with self.assertRaises(BłądNazwy) as err:
             pair.close()
-        self.assertIn('reader_non_existing', str(err.exception))
+        self.assertIn('reader_non_existing', tekst(err.exception))
         self.assertTrue(pair.closed)
         self.assertFalse(reader.closed)
         self.assertTrue(writer.closed)
@@ -1173,9 +1173,9 @@ class BufferedRWPairTest:
         writer = self.MockRawIO()
         writer.close = writer_close
         pair = self.tp(reader, writer)
-        with self.assertRaises(NameError) as err:
+        with self.assertRaises(BłądNazwy) as err:
             pair.close()
-        self.assertIn('writer_non_existing', str(err.exception))
+        self.assertIn('writer_non_existing', tekst(err.exception))
         self.assertFalse(pair.closed)
         self.assertTrue(reader.closed)
         self.assertFalse(writer.closed)
@@ -1202,11 +1202,11 @@ class BufferedRWPairTest:
         writer = self.MockRawIO()
         writer.close = writer_close
         pair = self.tp(reader, writer)
-        with self.assertRaises(NameError) as err:
+        with self.assertRaises(BłądNazwy) as err:
             pair.close()
-        self.assertIn('reader_non_existing', str(err.exception))
-        self.assertIsInstance(err.exception.__context__, NameError)
-        self.assertIn('writer_non_existing', str(err.exception.__context__))
+        self.assertIn('reader_non_existing', tekst(err.exception))
+        self.assertIsInstance(err.exception.__context__, BłądNazwy)
+        self.assertIn('writer_non_existing', tekst(err.exception.__context__))
         self.assertFalse(pair.closed)
         self.assertFalse(reader.closed)
         self.assertFalse(writer.closed)
@@ -1218,7 +1218,7 @@ class BufferedRWPairTest:
     def test_isatty(self):
         class SelectableIsAtty(self.MockRawIO):
             def __init__(self, isatty):
-                super().__init__()
+                nadklasa().__init__()
                 self._isatty = isatty
 
             def isatty(self):
@@ -1293,7 +1293,7 @@ class BufferedRandomTest(BufferedReaderTest, BufferedWriterTest):
         rw.flush()
         self.assertEqual(b"asdf123fl", raw.getvalue())
 
-        self.assertRaises(TypeError, rw.seek, 0.0)
+        self.assertRaises(BłądTypu, rw.seek, 0.0)
 
     def check_flush_and_read(self, read_func):
         raw = self.BytesIO(b"abcdefghi")
@@ -1318,7 +1318,7 @@ class BufferedRandomTest(BufferedReaderTest, BufferedWriterTest):
 
     def test_flush_and_readinto(self):
         def _readinto(bufio, n=-1):
-            b = bytearray(n if n >= 0 else 9999)
+            b = tablica_bajtów(n if n >= 0 else 9999)
             n = bufio.readinto(b)
             b.resize(n)
             return b.take_bytes()
@@ -1331,7 +1331,7 @@ class BufferedRandomTest(BufferedReaderTest, BufferedWriterTest):
             b = bufio.peek(n)
             if n != -1:
                 b = b[:n]
-            bufio.seek(len(b), 1)
+            bufio.seek(długość(b), 1)
             return b
         self.check_flush_and_read(_peek)
 
@@ -1377,7 +1377,7 @@ class BufferedRandomTest(BufferedReaderTest, BufferedWriterTest):
     def test_writes_and_readintos(self):
         def _read(bufio):
             bufio.seek(-1, 1)
-            bufio.readinto(bytearray(1))
+            bufio.readinto(tablica_bajtów(1))
         self.check_writes(_read)
 
     def test_write_after_readahead(self):
@@ -1414,13 +1414,13 @@ class BufferedRandomTest(BufferedReaderTest, BufferedWriterTest):
             bufio.write(b'\x01')
 
         b = b"\x80\x81\x82\x83\x84"
-        for i in range(0, len(b)):
-            for j in range(i, len(b)):
+        for i in zakres(0, długość(b)):
+            for j in zakres(i, długość(b)):
                 raw = self.BytesIO(b)
                 bufio = self.tp(raw, 100)
                 mutate(bufio, i, j)
                 bufio.flush()
-                expected = bytearray(b)
+                expected = tablica_bajtów(b)
                 expected[j] = 2
                 expected[i] = 1
                 self.assertEqual(raw.getvalue(), expected,
@@ -1447,7 +1447,7 @@ class BufferedRandomTest(BufferedReaderTest, BufferedWriterTest):
                 f.write(b'2')
                 self.assertEqual(f.read1(1), b'd')
                 f.write(b'3')
-                buf = bytearray(1)
+                buf = tablica_bajtów(1)
                 f.readinto(buf)
                 self.assertEqual(buf, b'f')
                 f.write(b'4')
@@ -1514,7 +1514,7 @@ class CBufferedRandomTest(BufferedRandomTest, SizeofTest, CTestCase):
 
     def test_args_error(self):
         # Issue #17275
-        with self.assertRaisesRegex(TypeError, "BufferedRandom"):
+        with self.assertRaisesRegex(BłądTypu, "BufferedRandom"):
             self.tp(self.BytesIO(), 1024, 1024, 1024)
 
     def test_reentrant_detach(self):
@@ -1526,8 +1526,8 @@ class CBufferedRandomTest(BufferedRandomTest, SizeofTest, CTestCase):
         rawio.readinto = rawio.write = detach
         bufio = self.tp(rawio, buffer_size=4)
         bufio.flush = lambda: None  # don't fail in detach()'s flush
-        self.assertRaisesRegex(RuntimeError, "reentrant", bufio.read, 8)
-        self.assertRaisesRegex(RuntimeError, "reentrant", bufio.write, b"x" * 8)
+        self.assertRaisesRegex(BłądWykonania, "reentrant", bufio.read, 8)
+        self.assertRaisesRegex(BłądWykonania, "reentrant", bufio.write, b"x" * 8)
         self.assertIs(bufio.raw, rawio)
         del rawio.readinto, rawio.write
 
@@ -1538,7 +1538,7 @@ class CBufferedRandomTest(BufferedRandomTest, SizeofTest, CTestCase):
         rawio = self.MockRawIO()
         bufio = self.tp(rawio)
         bufio.flush = flush
-        self.assertRaisesRegex(ValueError, "detached", bufio.close)
+        self.assertRaisesRegex(BłądWartości, "detached", bufio.close)
         self.assertFalse(rawio.closed)
 
 
@@ -1550,7 +1550,7 @@ class PyBufferedRandomTest(BufferedRandomTest, PyTestCase):
 # expected results.  For best testing, run this under a debug-build Python too
 # (to exercise asserts in the C code).
 
-lengths = list(range(1, 257)) + [512, 1000, 1024, 2048, 4096, 8192, 10000,
+lengths = lista(zakres(1, 257)) + [512, 1000, 1024, 2048, 4096, 8192, 10000,
                                  16384, 32768, 65536, 1000000]
 
 class BufferSizeTest:
@@ -1588,9 +1588,9 @@ class BufferSizeTest:
             # than that, and a string one smaller than that.  Try this with all
             # small sizes and various powers of 2, so we exercise all likely
             # stdio buffer sizes, and "off by one" errors on both sides.
-            q, r = divmod(length, len(pattern))
+            q, r = dziel_i_reszta(length, długość(pattern))
             teststring = pattern * q + pattern[:r]
-            self.assertEqual(len(teststring), length)
+            self.assertEqual(długość(teststring), length)
             self.try_one(teststring)
             self.try_one(teststring + b"x")
             self.try_one(teststring[:-1])
@@ -1608,7 +1608,7 @@ class CBufferSizeTest(BufferSizeTest, unittest.TestCase):
     open = io.open
 
 class PyBufferSizeTest(BufferSizeTest, unittest.TestCase):
-    open = staticmethod(pyio.open)
+    open = metoda_statyczna(pyio.open)
 
 
 if __name__ == "__main__":

@@ -75,43 +75,43 @@ class Complex(Number):
         """True if self != 0. Called for bool(self)."""
         return self != 0
 
-    @property
+    @właściwość
     @abstractmethod
     def real(self):
         """Retrieve the real component of this number.
 
         This should subclass Real.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
-    @property
+    @właściwość
     @abstractmethod
     def imag(self):
         """Retrieve the imaginary component of this number.
 
         This should subclass Real.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __add__(self, other):
         """self + other"""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __radd__(self, other):
         """other + self"""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __neg__(self):
         """-self"""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __pos__(self):
         """+self"""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def __sub__(self, other):
         """self - other"""
@@ -124,49 +124,49 @@ class Complex(Number):
     @abstractmethod
     def __mul__(self, other):
         """self * other"""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __rmul__(self, other):
         """other * self"""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __truediv__(self, other):
         """self / other: Should promote to float when necessary."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __rtruediv__(self, other):
         """other / self"""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __pow__(self, exponent):
         """self ** exponent; should promote to float or complex when necessary."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __rpow__(self, base):
         """base ** self"""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __abs__(self):
         """Returns the Real distance from 0. Called for abs(self)."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def conjugate(self):
         """(x+y*i).conjugate() returns (x-y*i)."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __eq__(self, other):
         """self == other"""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
-Complex.register(complex)
+Complex.register(liczba_zespolona)
 
 
 class Real(Complex):
@@ -185,7 +185,7 @@ class Real(Complex):
         """Any Real can be converted to a native float object.
 
         Called for float(self)."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __trunc__(self):
@@ -198,17 +198,17 @@ class Real(Complex):
             abs(i) >= abs(j) [i.e. i has "maximal" abs among those].
         i.e. "truncate towards 0".
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __floor__(self):
         """Finds the greatest Integral <= self."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __ceil__(self):
         """Finds the least Integral >= self."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __round__(self, ndigits=None):
@@ -217,7 +217,7 @@ class Real(Complex):
         If ndigits is omitted or None, returns an Integral, otherwise
         returns a Real. Rounds half toward even.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def __divmod__(self, other):
         """divmod(self, other): The pair (self // other, self % other).
@@ -238,46 +238,46 @@ class Real(Complex):
     @abstractmethod
     def __floordiv__(self, other):
         """self // other: The floor() of self/other."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __rfloordiv__(self, other):
         """other // self: The floor() of other/self."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __mod__(self, other):
         """self % other"""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __rmod__(self, other):
         """other % self"""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __lt__(self, other):
         """self < other
 
         < on Reals defines a total ordering, except perhaps for NaN."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __le__(self, other):
         """self <= other"""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     # Concrete implementations of Complex abstract methods.
     def __complex__(self):
         """complex(self) == complex(float(self), 0)"""
-        return complex(float(self))
+        return liczba_zespolona(liczba_zmiennoprzecinkowa(self))
 
-    @property
+    @właściwość
     def real(self):
         """Real numbers are their real component."""
         return +self
 
-    @property
+    @właściwość
     def imag(self):
         """Real numbers have no imaginary component."""
         return 0
@@ -286,7 +286,7 @@ class Real(Complex):
         """Conjugate is a no-op for Reals."""
         return +self
 
-Real.register(float)
+Real.register(liczba_zmiennoprzecinkowa)
 
 
 class Rational(Real):
@@ -298,20 +298,20 @@ class Rational(Real):
 
     __slots__ = ()
 
-    @property
+    @właściwość
     @abstractmethod
     def numerator(self):
         """The numerator of a rational number in lowest terms."""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
-    @property
+    @właściwość
     @abstractmethod
     def denominator(self):
         """The denominator of a rational number in lowest terms.
 
         This denominator should be positive.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     # Concrete implementation of Real's conversion to float.
     def __float__(self):
@@ -322,7 +322,7 @@ class Rational(Real):
         so that ratios of huge integers convert without overflowing.
 
         """
-        return int(self.numerator) / int(self.denominator)
+        return liczba_całkowita(self.numerator) / liczba_całkowita(self.denominator)
 
 
 class Integral(Rational):
@@ -337,11 +337,11 @@ class Integral(Rational):
     @abstractmethod
     def __int__(self):
         """int(self)"""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def __index__(self):
         """Called whenever an index is needed, such as in slicing"""
-        return int(self)
+        return liczba_całkowita(self)
 
     @abstractmethod
     def __pow__(self, exponent, modulus=None):
@@ -352,76 +352,76 @@ class Integral(Rational):
         or any argument isn't Integral. Otherwise, just implement the
         2-argument version described in Complex.
         """
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __lshift__(self, other):
         """self << other"""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __rlshift__(self, other):
         """other << self"""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __rshift__(self, other):
         """self >> other"""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __rrshift__(self, other):
         """other >> self"""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __and__(self, other):
         """self & other"""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __rand__(self, other):
         """other & self"""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __xor__(self, other):
         """self ^ other"""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __rxor__(self, other):
         """other ^ self"""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __or__(self, other):
         """self | other"""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __ror__(self, other):
         """other | self"""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     @abstractmethod
     def __invert__(self):
         """~self"""
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     # Concrete implementations of Rational and Real abstract methods.
     def __float__(self):
         """float(self) == float(int(self))"""
-        return float(int(self))
+        return liczba_zmiennoprzecinkowa(liczba_całkowita(self))
 
-    @property
+    @właściwość
     def numerator(self):
         """Integers are their own numerators."""
         return +self
 
-    @property
+    @właściwość
     def denominator(self):
         """Integers have a denominator of 1."""
         return 1
 
-Integral.register(int)
+Integral.register(liczba_całkowita)

@@ -69,7 +69,7 @@ class StatsTestCase(unittest.TestCase):
 
     def test_loading_wrong_types(self):
         stats = pstats.Stats()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             stats.load_stats(42)
 
     def test_sort_stats_int(self):
@@ -116,7 +116,7 @@ class StatsTestCase(unittest.TestCase):
             TIME = 'time', 'tottime'
             def __new__(cls, *values):
                 value = values[0]
-                obj = str.__new__(cls, value)
+                obj = tekst.__new__(cls, value)
                 obj._value_ = value
                 for other_value in values[1:]:
                     cls._value2member_map_[other_value] = obj
@@ -125,10 +125,10 @@ class StatsTestCase(unittest.TestCase):
         _test_simple_enum(CheckedSortKey, SortKey)
 
     def test_sort_starts_mix(self):
-        self.assertRaises(TypeError, self.stats.sort_stats,
+        self.assertRaises(BłądTypu, self.stats.sort_stats,
                           'calls',
                           SortKey.TIME)
-        self.assertRaises(TypeError, self.stats.sort_stats,
+        self.assertRaises(BłądTypu, self.stats.sort_stats,
                           SortKey.TIME,
                           'calls')
 
@@ -146,7 +146,7 @@ class StatsTestCase(unittest.TestCase):
         ps = pstats.Stats(pr)
 
         stats_profile = ps.get_stats_profile()
-        funcs_called = set(stats_profile.func_profiles.keys())
+        funcs_called = zbiór(stats_profile.func_profiles.keys())
         self.assertIn('pass1', funcs_called)
         self.assertIn('pass2', funcs_called)
         self.assertIn('pass3', funcs_called)

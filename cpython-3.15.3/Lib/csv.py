@@ -109,9 +109,9 @@ class Dialect:
     def _validate(self):
         try:
             _Dialect(self)
-        except TypeError as e:
+        except BłądTypu as e:
             # Re-raise to get a traceback showing more user code.
-            raise Error(str(e)) from None
+            raise Error(tekst(e)) from None
 
 class excel(Dialect):
     """Describe the usual properties of Excel-generated CSV files."""
@@ -142,8 +142,8 @@ register_dialect("unix", unix_dialect)
 class DictReader:
     def __init__(self, f, fieldnames=None, restkey=None, restval=None,
                  dialect="excel", *args, **kwds):
-        if fieldnames is not None and iter(fieldnames) is fieldnames:
-            fieldnames = list(fieldnames)
+        if fieldnames is not None and iterator(fieldnames) is fieldnames:
+            fieldnames = lista(fieldnames)
         self._fieldnames = fieldnames   # list of keys for the dict
         self.restkey = restkey          # key to catch long rows
         self.restval = restval          # default value for short rows
@@ -154,12 +154,12 @@ class DictReader:
     def __iter__(self):
         return self
 
-    @property
+    @właściwość
     def fieldnames(self):
         if self._fieldnames is None:
             try:
-                self._fieldnames = next(self.reader)
-            except StopIteration:
+                self._fieldnames = następny(self.reader)
+            except ZatrzymanieIteracji:
                 pass
         self.line_num = self.reader.line_num
         return self._fieldnames
@@ -172,17 +172,17 @@ class DictReader:
         if self.line_num == 0:
             # Used only for its side effect.
             self.fieldnames
-        row = next(self.reader)
+        row = następny(self.reader)
         self.line_num = self.reader.line_num
 
         # unlike the basic reader, we prefer not to return blanks,
         # because we will typically wind up with a dict full of None
         # values
         while row == []:
-            row = next(self.reader)
-        d = dict(zip(self.fieldnames, row))
-        lf = len(self.fieldnames)
-        lr = len(row)
+            row = następny(self.reader)
+        d = słownik(spakuj(self.fieldnames, row))
+        lf = długość(self.fieldnames)
+        lr = długość(row)
         if lf < lr:
             d[self.restkey] = row[lf:]
         elif lf > lr:
@@ -190,42 +190,42 @@ class DictReader:
                 d[key] = self.restval
         return d
 
-    __class_getitem__ = classmethod(types.GenericAlias)
+    __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
 
 class DictWriter:
     def __init__(self, f, fieldnames, restval="", extrasaction="raise",
                  dialect="excel", *args, **kwds):
-        if fieldnames is not None and iter(fieldnames) is fieldnames:
-            fieldnames = list(fieldnames)
+        if fieldnames is not None and iterator(fieldnames) is fieldnames:
+            fieldnames = lista(fieldnames)
         self.fieldnames = fieldnames    # list of keys for the dict
         self.restval = restval          # for writing short dicts
         extrasaction = extrasaction.lower()
         if extrasaction not in ("raise", "ignore"):
-            raise ValueError("extrasaction (%s) must be 'raise' or 'ignore'"
+            raise BłądWartości("extrasaction (%s) must be 'raise' or 'ignore'"
                              % extrasaction)
         self.extrasaction = extrasaction
         self.writer = writer(f, dialect, *args, **kwds)
 
     def writeheader(self):
-        header = dict(zip(self.fieldnames, self.fieldnames))
+        header = słownik(spakuj(self.fieldnames, self.fieldnames))
         return self.writerow(header)
 
     def _dict_to_list(self, rowdict):
         if self.extrasaction == "raise":
             wrong_fields = rowdict.keys() - self.fieldnames
             if wrong_fields:
-                raise ValueError("dict contains fields not in fieldnames: "
-                                 + ", ".join([repr(x) for x in wrong_fields]))
+                raise BłądWartości("dict contains fields not in fieldnames: "
+                                 + ", ".join([reprezentacja(x) for x in wrong_fields]))
         return (rowdict.get(key, self.restval) for key in self.fieldnames)
 
     def writerow(self, rowdict):
         return self.writer.writerow(self._dict_to_list(rowdict))
 
     def writerows(self, rowdicts):
-        return self.writer.writerows(map(self._dict_to_list, rowdicts))
+        return self.writer.writerows(przekształć(self._dict_to_list, rowdicts))
 
-    __class_getitem__ = classmethod(types.GenericAlias)
+    __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
 
 class Sniffer:
@@ -315,21 +315,21 @@ class Sniffer:
             try:
                 n = groupindex['delim'] - 1
                 key = m[n]
-            except KeyError:
+            except BłądKlucza:
                 continue
             if key and (delimiters is None or key in delimiters):
                 delims[key] = delims.get(key, 0) + 1
             try:
                 n = groupindex['space'] - 1
-            except KeyError:
+            except BłądKlucza:
                 continue
             if m[n]:
                 spaces += 1
 
-        quotechar = max(quotes, key=quotes.get)
+        quotechar = maksimum(quotes, key=quotes.get)
 
         if delims:
-            delim = max(delims, key=delims.get)
+            delim = maksimum(delims, key=delims.get)
             skipinitialspace = delims[delim] == spaces
             if delim == '\n': # most likely a file with a single column
                 delim = ''
@@ -352,7 +352,7 @@ class Sniffer:
                        'space': ' *+' if delim != ' ' else ''},
                     re.MULTILINE)
             dquotechar = quotechar * 2
-            doublequote = any(dquotechar in m[1]
+            doublequote = którakolwiek(dquotechar in m[1]
                               for m in dq_regexp.finditer(data))
 
         return (quotechar, doublequote, delim, skipinitialspace)
@@ -378,10 +378,10 @@ class Sniffer:
         """
         from collections import Counter, defaultdict
 
-        data = list(filter(None, data.split('\n')))
+        data = lista(filtruj(None, data.split('\n')))
 
         # build frequency tables
-        chunkLength = min(10, len(data))
+        chunkLength = minimum(10, długość(data))
         iteration = 0
         num_lines = 0
         # {char -> {count_per_line -> num_lines_with_that_count}}
@@ -389,7 +389,7 @@ class Sniffer:
         modes = {}
         delims = {}
         start, end = 0, chunkLength
-        while start < len(data):
+        while start < długość(data):
             iteration += 1
             for line in data[start:end]:
                 num_lines += 1
@@ -398,32 +398,32 @@ class Sniffer:
                         char_frequency[char][count] += 1
 
             for char, counts in char_frequency.items():
-                items = list(counts.items())
-                missed_lines = num_lines - sum(counts.values())
+                items = lista(counts.items())
+                missed_lines = num_lines - suma(counts.values())
                 if missed_lines:
                     # Store the number of lines 'char' was missing from.
                     items.append((0, missed_lines))
-                if len(items) == 1 and items[0][0] == 0:
+                if długość(items) == 1 and items[0][0] == 0:
                     continue
                 # get the mode of the frequencies
-                if len(items) > 1:
-                    modes[char] = max(items, key=lambda x: x[1])
+                if długość(items) > 1:
+                    modes[char] = maksimum(items, key=lambda x: x[1])
                     # adjust the mode - subtract the sum of all
                     # other frequencies
                     items.remove(modes[char])
                     modes[char] = (modes[char][0], modes[char][1]
-                                   - sum(item[1] for item in items))
+                                   - suma(item[1] for item in items))
                 else:
                     modes[char] = items[0]
 
             # build a list of possible delimiters
             modeList = modes.items()
-            total = float(min(chunkLength * iteration, len(data)))
+            total = liczba_zmiennoprzecinkowa(minimum(chunkLength * iteration, długość(data)))
             # (rows of consistent data) / (number of rows) = 100%
             consistency = 1.0
             # minimum consistency threshold
             threshold = 0.9
-            while len(delims) == 0 and consistency >= threshold:
+            while długość(delims) == 0 and consistency >= threshold:
                 for k, v in modeList:
                     if v[0] > 0 and v[1] > 0:
                         if ((v[1]/total) >= consistency and
@@ -431,8 +431,8 @@ class Sniffer:
                             delims[k] = v
                 consistency -= 0.01
 
-            if len(delims) == 1:
-                delim = list(delims.keys())[0]
+            if długość(delims) == 1:
+                delim = lista(delims.keys())[0]
                 skipinitialspace = (data[0].count(delim) ==
                                     data[0].count("%c " % delim))
                 return (delim, skipinitialspace)
@@ -445,7 +445,7 @@ class Sniffer:
             return ('', 0)
 
         # if there's more than one, fall back to a 'preferred' list
-        if len(delims) > 1:
+        if długość(delims) > 1:
             for d in self.preferred:
                 if d in delims.keys():
                     skipinitialspace = (data[0].count(d) ==
@@ -475,11 +475,11 @@ class Sniffer:
 
         rdr = reader(StringIO(sample), self.sniff(sample))
 
-        header = next(rdr) # assume first row is header
+        header = następny(rdr) # assume first row is header
 
-        columns = len(header)
+        columns = długość(header)
         columnTypes = {}
-        for i in range(columns): columnTypes[i] = None
+        for i in zakres(columns): columnTypes[i] = None
 
         checked = 0
         for row in rdr:
@@ -488,16 +488,16 @@ class Sniffer:
                 break
             checked += 1
 
-            if len(row) != columns:
+            if długość(row) != columns:
                 continue # skip rows that have irregular number of columns
 
-            for col in list(columnTypes.keys()):
-                thisType = complex
+            for col in lista(columnTypes.keys()):
+                thisType = liczba_zespolona
                 try:
                     thisType(row[col])
-                except (ValueError, OverflowError):
+                except (BłądWartości, BłądPrzepełnienia):
                     # fallback to length of string
-                    thisType = len(row[col])
+                    thisType = długość(row[col])
 
                 if thisType != columnTypes[col]:
                     if columnTypes[col] is None: # add new column type
@@ -511,15 +511,15 @@ class Sniffer:
         # on whether it's a header
         hasHeader = 0
         for col, colType in columnTypes.items():
-            if isinstance(colType, int): # it's a length
-                if len(header[col]) != colType:
+            if jest_instancją(colType, liczba_całkowita): # it's a length
+                if długość(header[col]) != colType:
                     hasHeader += 1
                 else:
                     hasHeader -= 1
             else: # attempt typecast
                 try:
                     colType(header[col])
-                except (ValueError, TypeError):
+                except (BłądWartości, BłądTypu):
                     hasHeader += 1
                 else:
                     hasHeader -= 1
@@ -533,4 +533,4 @@ def __getattr__(name):
 
         _deprecated("__version__", remove=(3, 20))
         return "1.0"  # Do not change
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    raise BłądAtrybutu(f"module {__name__!r} has no attribute {name!r}")

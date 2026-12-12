@@ -3,7 +3,7 @@
 import sys
 
 if sys.platform != 'win32':  # pragma: no cover
-    raise ImportError('win32 only')
+    raise BłądImportu('win32 only')
 
 import _overlapped
 import _winapi
@@ -52,13 +52,13 @@ class _OverlappedFuture(futures.Future):
     """
 
     def __init__(self, ov, *, loop=None):
-        super().__init__(loop=loop)
+        nadklasa().__init__(loop=loop)
         if self._source_traceback:
             del self._source_traceback[-1]
         self._ov = ov
 
     def _repr_info(self):
-        info = super()._repr_info()
+        info = nadklasa()._repr_info()
         if self._ov is not None:
             state = 'pending' if self._ov.pending else 'completed'
             info.insert(1, f'overlapped=<{state}, {self._ov.address:#x}>')
@@ -69,7 +69,7 @@ class _OverlappedFuture(futures.Future):
             return
         try:
             self._ov.cancel()
-        except OSError as exc:
+        except BłądSystemuOperacyjnego as exc:
             context = {
                 'message': 'Cancelling an overlapped future failed',
                 'exception': exc,
@@ -82,14 +82,14 @@ class _OverlappedFuture(futures.Future):
 
     def cancel(self, msg=None):
         self._cancel_overlapped()
-        return super().cancel(msg=msg)
+        return nadklasa().cancel(msg=msg)
 
     def set_exception(self, exception):
-        super().set_exception(exception)
+        nadklasa().set_exception(exception)
         self._cancel_overlapped()
 
     def set_result(self, result):
-        super().set_result(result)
+        nadklasa().set_result(result)
         self._ov = None
 
 
@@ -97,7 +97,7 @@ class _BaseWaitHandleFuture(futures.Future):
     """Subclass of Future which represents a wait handle."""
 
     def __init__(self, ov, handle, wait_handle, *, loop=None):
-        super().__init__(loop=loop)
+        nadklasa().__init__(loop=loop)
         if self._source_traceback:
             del self._source_traceback[-1]
         # Keep a reference to the Overlapped object to keep it alive until the
@@ -116,7 +116,7 @@ class _BaseWaitHandleFuture(futures.Future):
                 _winapi.WAIT_OBJECT_0)
 
     def _repr_info(self):
-        info = super()._repr_info()
+        info = nadklasa()._repr_info()
         info.append(f'handle={self._handle:#x}')
         if self._handle is not None:
             state = 'signaled' if self._poll() else 'waiting'
@@ -139,7 +139,7 @@ class _BaseWaitHandleFuture(futures.Future):
         self._wait_handle = None
         try:
             _overlapped.UnregisterWait(wait_handle)
-        except OSError as exc:
+        except BłądSystemuOperacyjnego as exc:
             if exc.winerror != _overlapped.ERROR_IO_PENDING:
                 context = {
                     'message': 'Failed to unregister the wait handle',
@@ -156,15 +156,15 @@ class _BaseWaitHandleFuture(futures.Future):
 
     def cancel(self, msg=None):
         self._unregister_wait()
-        return super().cancel(msg=msg)
+        return nadklasa().cancel(msg=msg)
 
     def set_exception(self, exception):
         self._unregister_wait()
-        super().set_exception(exception)
+        nadklasa().set_exception(exception)
 
     def set_result(self, result):
         self._unregister_wait()
-        super().set_result(result)
+        nadklasa().set_result(result)
 
 
 class _WaitCancelFuture(_BaseWaitHandleFuture):
@@ -173,27 +173,27 @@ class _WaitCancelFuture(_BaseWaitHandleFuture):
     """
 
     def __init__(self, ov, event, wait_handle, *, loop=None):
-        super().__init__(ov, event, wait_handle, loop=loop)
+        nadklasa().__init__(ov, event, wait_handle, loop=loop)
 
         self._done_callback = None
 
     def cancel(self):
-        raise RuntimeError("_WaitCancelFuture must not be cancelled")
+        raise BłądWykonania("_WaitCancelFuture must not be cancelled")
 
     def set_result(self, result):
-        super().set_result(result)
+        nadklasa().set_result(result)
         if self._done_callback is not None:
             self._done_callback(self)
 
     def set_exception(self, exception):
-        super().set_exception(exception)
+        nadklasa().set_exception(exception)
         if self._done_callback is not None:
             self._done_callback(self)
 
 
 class _WaitHandleFuture(_BaseWaitHandleFuture):
     def __init__(self, ov, handle, wait_handle, proactor, *, loop=None):
-        super().__init__(ov, handle, wait_handle, loop=loop)
+        nadklasa().__init__(ov, handle, wait_handle, loop=loop)
         self._proactor = proactor
         self._unregister_proactor = True
         self._event = _overlapped.CreateEvent(None, True, False, None)
@@ -215,7 +215,7 @@ class _WaitHandleFuture(_BaseWaitHandleFuture):
         self._proactor._unregister(self._ov)
         self._proactor = None
 
-        super()._unregister_wait_cb(fut)
+        nadklasa()._unregister_wait_cb(fut)
 
     def _unregister_wait(self):
         if not self._registered:
@@ -226,7 +226,7 @@ class _WaitHandleFuture(_BaseWaitHandleFuture):
         self._wait_handle = None
         try:
             _overlapped.UnregisterWaitEx(wait_handle, self._event)
-        except OSError as exc:
+        except BłądSystemuOperacyjnego as exc:
             if exc.winerror != _overlapped.ERROR_IO_PENDING:
                 context = {
                     'message': 'Failed to unregister the wait handle',
@@ -243,7 +243,7 @@ class _WaitHandleFuture(_BaseWaitHandleFuture):
                                                       self._unregister_wait_cb)
 
 
-class PipeServer(object):
+class PipeServer(obiekt):
     """Class representing a pipe server.
 
     This is much like a bound, listening socket.
@@ -312,15 +312,15 @@ class ProactorEventLoop(proactor_events.BaseProactorEventLoop):
     def __init__(self, proactor=None):
         if proactor is None:
             proactor = IocpProactor()
-        super().__init__(proactor)
+        nadklasa().__init__(proactor)
 
     def _run_forever_setup(self):
         assert self._self_reading_future is None
         self.call_soon(self._loop_self_reading)
-        super()._run_forever_setup()
+        nadklasa()._run_forever_setup()
 
     def _run_forever_cleanup(self):
-        super()._run_forever_cleanup()
+        nadklasa()._run_forever_cleanup()
         if self._self_reading_future is not None:
             ov = self._self_reading_future._ov
             self._self_reading_future.cancel()
@@ -367,11 +367,11 @@ class ProactorEventLoop(proactor_events.BaseProactorEventLoop):
                     return
 
                 f = self._proactor.accept_pipe(pipe)
-            except BrokenPipeError:
+            except BłądPrzerwanegoPotoku:
                 if pipe and pipe.fileno() != -1:
                     pipe.close()
                 self.call_soon(loop_accept_pipe)
-            except OSError as exc:
+            except BłądSystemuOperacyjnego as exc:
                 if pipe and pipe.fileno() != -1:
                     self.call_exception_handler({
                         'message': 'Pipe accept failed',
@@ -403,9 +403,9 @@ class ProactorEventLoop(proactor_events.BaseProactorEventLoop):
                                              **kwargs)
         try:
             await waiter
-        except (SystemExit, KeyboardInterrupt):
+        except (WyjścieSystemowe, PrzerwanieKlawiatury):
             raise
-        except BaseException:
+        except BłądPodstawowy:
             transp.close()
             await tasks.shield(transp._wait())
             raise
@@ -428,11 +428,11 @@ class IocpProactor:
 
     def _check_closed(self):
         if self._iocp is None:
-            raise RuntimeError('IocpProactor is closed')
+            raise BłądWykonania('IocpProactor is closed')
 
     def __repr__(self):
-        info = ['overlapped#=%s' % len(self._cache),
-                'result#=%s' % len(self._results)]
+        info = ['overlapped#=%s' % długość(self._cache),
+                'result#=%s' % długość(self._results)]
         if self._iocp is None:
             info.append('closed')
         return '<%s %s>' % (self.__class__.__name__, " ".join(info))
@@ -456,11 +456,11 @@ class IocpProactor:
         fut.set_result(value)
         return fut
 
-    @staticmethod
+    @metoda_statyczna
     def finish_socket_func(trans, key, ov):
         try:
             return ov.getresult()
-        except OSError as exc:
+        except BłądSystemuOperacyjnego as exc:
             # ERROR_PORT_UNREACHABLE is reported by WSARecvFrom when the
             # same socket was previously used to send to an address that
             # isn't listening (gh-91227). Surface it as a
@@ -471,7 +471,7 @@ class IocpProactor:
             if exc.winerror in (_overlapped.ERROR_NETNAME_DELETED,
                                 _overlapped.ERROR_OPERATION_ABORTED,
                                 _overlapped.ERROR_PORT_UNREACHABLE):
-                raise ConnectionResetError(*exc.args)
+                raise BłądZerwanegoPołączenia(*exc.args)
             else:
                 raise
 
@@ -479,11 +479,11 @@ class IocpProactor:
         self._register_with_iocp(conn)
         ov = _overlapped.Overlapped(NULL)
         try:
-            if isinstance(conn, socket.socket):
+            if jest_instancją(conn, socket.socket):
                 ov.WSARecv(conn.fileno(), nbytes, flags)
             else:
                 ov.ReadFile(conn.fileno(), nbytes)
-        except BrokenPipeError:
+        except BłądPrzerwanegoPotoku:
             return self._result(b'')
 
         return self._register(ov, conn, self.finish_socket_func)
@@ -492,11 +492,11 @@ class IocpProactor:
         self._register_with_iocp(conn)
         ov = _overlapped.Overlapped(NULL)
         try:
-            if isinstance(conn, socket.socket):
+            if jest_instancją(conn, socket.socket):
                 ov.WSARecvInto(conn.fileno(), buf, flags)
             else:
                 ov.ReadFileInto(conn.fileno(), buf)
-        except BrokenPipeError:
+        except BłądPrzerwanegoPotoku:
             return self._result(0)
 
         return self._register(ov, conn, self.finish_socket_func)
@@ -506,7 +506,7 @@ class IocpProactor:
         ov = _overlapped.Overlapped(NULL)
         try:
             ov.WSARecvFrom(conn.fileno(), nbytes, flags)
-        except BrokenPipeError:
+        except BłądPrzerwanegoPotoku:
             return self._result((b'', None))
 
         return self._register(ov, conn, self.finish_socket_func)
@@ -516,7 +516,7 @@ class IocpProactor:
         ov = _overlapped.Overlapped(NULL)
         try:
             ov.WSARecvFromInto(conn.fileno(), buf, flags)
-        except BrokenPipeError:
+        except BłądPrzerwanegoPotoku:
             return self._result((0, None))
 
         return self._register(ov, conn, self.finish_socket_func)
@@ -532,7 +532,7 @@ class IocpProactor:
     def send(self, conn, buf, flags=0):
         self._register_with_iocp(conn)
         ov = _overlapped.Overlapped(NULL)
-        if isinstance(conn, socket.socket):
+        if jest_instancją(conn, socket.socket):
             ov.WSASend(conn.fileno(), buf, flags)
         else:
             ov.WriteFile(conn.fileno(), buf)
@@ -548,11 +548,11 @@ class IocpProactor:
         def finish_accept(trans, key, ov):
             try:
                 ov.getresult()
-            except OSError as exc:
+            except BłądSystemuOperacyjnego as exc:
                 conn.close()
                 # The peer reset the connection before it was accepted.
                 if exc.winerror == _overlapped.ERROR_NETNAME_DELETED:
-                    raise ConnectionResetError(*exc.args)
+                    raise BłądZerwanegoPołączenia(*exc.args)
                 raise
             # Use SO_UPDATE_ACCEPT_CONTEXT so getsockname() etc work.
             buf = struct.pack('@P', listener.fileno())
@@ -568,7 +568,7 @@ class IocpProactor:
             except exceptions.CancelledError:
                 conn.close()
                 raise
-            except ConnectionResetError:
+            except BłądZerwanegoPołączenia:
                 # Reported to the caller through the future.
                 pass
 
@@ -590,7 +590,7 @@ class IocpProactor:
         # The socket needs to be locally bound before we call ConnectEx().
         try:
             _overlapped.BindLocal(conn.fileno(), conn.family)
-        except OSError as e:
+        except BłądSystemuOperacyjnego as e:
             if e.winerror != errno.WSAEINVAL:
                 raise
             # Probably already locally bound; check using getsockname().
@@ -649,12 +649,12 @@ class IocpProactor:
             try:
                 handle = _overlapped.ConnectPipe(address)
                 break
-            except OSError as exc:
+            except BłądSystemuOperacyjnego as exc:
                 if exc.winerror != _overlapped.ERROR_PIPE_BUSY:
                     raise
 
             # ConnectPipe() failed with ERROR_PIPE_BUSY: retry later
-            delay = min(delay * 2, CONNECT_PIPE_MAX_DELAY)
+            delay = minimum(delay * 2, CONNECT_PIPE_MAX_DELAY)
             await tasks.sleep(delay)
 
         return windows_utils.PipeHandle(handle)
@@ -734,7 +734,7 @@ class IocpProactor:
             # PostQueuedCompletionStatus().
             try:
                 value = callback(None, None, ov)
-            except OSError as e:
+            except BłądSystemuOperacyjnego as e:
                 f.set_exception(e)
             else:
                 f.set_result(value)
@@ -769,13 +769,13 @@ class IocpProactor:
         if timeout is None:
             ms = INFINITE
         elif timeout < 0:
-            raise ValueError("negative timeout")
+            raise BłądWartości("negative timeout")
         else:
             # GetQueuedCompletionStatus() has a resolution of 1 millisecond,
             # round away from zero to wait *at least* timeout seconds.
             ms = math.ceil(timeout * 1e3)
             if ms >= INFINITE:
-                raise ValueError("timeout too big")
+                raise BłądWartości("timeout too big")
 
         while True:
             status = _overlapped.GetQueuedCompletionStatus(self._iocp, ms)
@@ -786,7 +786,7 @@ class IocpProactor:
             err, transferred, key, address = status
             try:
                 f, ov, obj, callback = self._cache.pop(address)
-            except KeyError:
+            except BłądKlucza:
                 if self._loop.get_debug():
                     self._loop.call_exception_handler({
                         'message': ('GetQueuedCompletionStatus() returned an '
@@ -808,7 +808,7 @@ class IocpProactor:
             elif not f.done():
                 try:
                     value = callback(transferred, key, ov)
-                except OSError as e:
+                except BłądSystemuOperacyjnego as e:
                     f.set_exception(e)
                     self._results.append(f)
                 else:
@@ -834,17 +834,17 @@ class IocpProactor:
             return
 
         # Cancel remaining registered operations.
-        for fut, ov, obj, callback in list(self._cache.values()):
+        for fut, ov, obj, callback in lista(self._cache.values()):
             if fut.cancelled():
                 # Nothing to do with cancelled futures
                 pass
-            elif isinstance(fut, _WaitCancelFuture):
+            elif jest_instancją(fut, _WaitCancelFuture):
                 # _WaitCancelFuture must not be cancelled
                 pass
             else:
                 try:
                     fut.cancel()
-                except OSError as exc:
+                except BłądSystemuOperacyjnego as exc:
                     if self._loop is not None:
                         context = {
                             'message': 'Cancelling a future failed',
@@ -890,7 +890,7 @@ class _WindowsSubprocessTransport(base_subprocess.BaseSubprocessTransport):
             returncode = self._proc.poll()
             self._process_exited(returncode)
 
-        f = self._loop._proactor.wait_for_handle(int(self._proc._handle))
+        f = self._loop._proactor.wait_for_handle(liczba_całkowita(self._proc._handle))
         f.add_done_callback(callback)
 
 

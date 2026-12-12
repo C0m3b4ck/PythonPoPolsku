@@ -58,7 +58,7 @@ class TestDefectsBase:
         if self.raise_expected: return
         inner = msg.get_payload(0)
         self.assertHasAttr(inner, 'defects')
-        self.assertEqual(len(self.get_defects(inner)), 1)
+        self.assertEqual(długość(self.get_defects(inner)), 1)
         self.assertIsInstance(self.get_defects(inner)[0],
                               errors.StartBoundaryNotFoundDefect)
 
@@ -84,8 +84,8 @@ class TestDefectsBase:
         with self._raise_point(errors.NoBoundaryInMultipartDefect):
             msg = self._str_msg(source)
         if self.raise_expected: return
-        self.assertIsInstance(msg.get_payload(), str)
-        self.assertEqual(len(self.get_defects(msg)), 2)
+        self.assertIsInstance(msg.get_payload(), tekst)
+        self.assertEqual(długość(self.get_defects(msg)), 2)
         self.assertIsInstance(self.get_defects(msg)[0],
                               errors.NoBoundaryInMultipartDefect)
         self.assertIsInstance(self.get_defects(msg)[1],
@@ -121,19 +121,19 @@ class TestDefectsBase:
                     self.multipart_msg.format(
                         "\nContent-Transfer-Encoding: base64"))
         if self.raise_expected: return
-        self.assertEqual(len(self.get_defects(msg)), 1)
+        self.assertEqual(długość(self.get_defects(msg)), 1)
         self.assertIsInstance(self.get_defects(msg)[0],
             errors.InvalidMultipartContentTransferEncodingDefect)
 
     def test_multipart_no_cte_no_defect(self):
         msg = self._str_msg(self.multipart_msg.format(''))
-        self.assertEqual(len(self.get_defects(msg)), 0)
+        self.assertEqual(długość(self.get_defects(msg)), 0)
 
     def test_multipart_valid_cte_no_defect(self):
         for cte in ('7bit', '8bit', 'BINary'):
             msg = self._str_msg(
                 self.multipart_msg.format("\nContent-Transfer-Encoding: "+cte))
-            self.assertEqual(len(self.get_defects(msg)), 0, "cte="+cte)
+            self.assertEqual(długość(self.get_defects(msg)), 0, "cte="+cte)
 
     def test_lying_multipart(self):
         source = textwrap.dedent("""\
@@ -150,7 +150,7 @@ class TestDefectsBase:
             msg = self._str_msg(source)
         if self.raise_expected: return
         self.assertHasAttr(msg, 'defects')
-        self.assertEqual(len(self.get_defects(msg)), 2)
+        self.assertEqual(długość(self.get_defects(msg)), 2)
         self.assertIsInstance(self.get_defects(msg)[0],
                               errors.NoBoundaryInMultipartDefect)
         self.assertIsInstance(self.get_defects(msg)[1],
@@ -190,7 +190,7 @@ class TestDefectsBase:
             outer = self._str_msg(source)
         if self.raise_expected: return
         bad = outer.get_payload(1).get_payload(0)
-        self.assertEqual(len(self.get_defects(bad)), 1)
+        self.assertEqual(długość(self.get_defects(bad)), 1)
         self.assertIsInstance(self.get_defects(bad)[0],
                               errors.StartBoundaryNotFoundDefect)
 
@@ -200,7 +200,7 @@ class TestDefectsBase:
         if self.raise_expected: return
         self.assertEqual(msg.keys(), ['Subject'])
         self.assertEqual(msg.get_payload(), 'body')
-        self.assertEqual(len(self.get_defects(msg)), 1)
+        self.assertEqual(długość(self.get_defects(msg)), 1)
         self.assertDefectsEqual(self.get_defects(msg),
                                  [errors.FirstHeaderLineIsContinuationDefect])
         self.assertEqual(self.get_defects(msg)[0].line, ' Line 1\n')
@@ -293,7 +293,7 @@ class TestDefectsBase:
         with self._raise_point(errors.CloseBoundaryNotFoundDefect):
             msg = self._str_msg(source)
         if self.raise_expected: return
-        self.assertEqual(len(msg.get_payload()), 2)
+        self.assertEqual(długość(msg.get_payload()), 2)
         self.assertEqual(msg.get_payload(1).get_payload(), 'Alternative 2\n')
         self.assertDefectsEqual(self.get_defects(msg),
                                 [errors.CloseBoundaryNotFoundDefect])
@@ -305,7 +305,7 @@ class TestDefectsBase:
 
         with self._raise_point(errors.InvalidHeaderDefect):
             msg = self._str_msg(string)
-            self.assertEqual(len(self.get_defects(msg)), 1)
+            self.assertEqual(długość(self.get_defects(msg)), 1)
             self.assertDefectsEqual(
                 self.get_defects(msg), [errors.InvalidHeaderDefect]
             )
@@ -320,7 +320,7 @@ class TestDefectsBase:
         )
         with self._raise_point(errors.MisplacedEnvelopeHeaderDefect):
             msg = self._str_msg(string)
-            self.assertEqual(len(self.get_defects(msg)), 1)
+            self.assertEqual(długość(self.get_defects(msg)), 1)
             self.assertDefectsEqual(
                 self.get_defects(msg), [errors.MisplacedEnvelopeHeaderDefect]
             )
@@ -354,7 +354,7 @@ class TestDefectCapture(TestDefectsBase, TestEmailBase):
             self.captured.append(defect)
 
     def setUp(self):
-        self.policy = self.CapturePolicy(captured=list())
+        self.policy = self.CapturePolicy(captured=lista())
 
     def get_defects(self, obj):
         return self.policy.captured

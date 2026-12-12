@@ -27,13 +27,13 @@ try:
         ERASE_IN_LINE,
     )
     import _pyrepl.windows_console as wc
-except ImportError:
+except BłądImportu:
     pass
 
 
 def _mock_console_init(self, f_in=0, f_out=1, term="", encoding="utf-8"):
     """Mock __init__ to avoid real Windows API calls in headless environments."""
-    super(WindowsConsole, self).__init__(f_in, f_out, term, encoding)
+    nadklasa(WindowsConsole, self).__init__(f_in, f_out, term, encoding)
     self.width = 80
     self.height = 25
     self._WindowsConsole__offset = 0
@@ -63,7 +63,7 @@ class WindowsConsoleTests(TestCase):
 
         console.prepare()
         for key, val in kwargs.items():
-            setattr(console, key, val)
+            ustaw_atrybut(console, key, val)
         return console
 
     def handle_events(
@@ -179,7 +179,7 @@ class WindowsConsoleTests(TestCase):
         code = "1"
         events = itertools.chain(
             code_to_events(code),
-            [Event(evt="key", data="left", raw=bytearray(b"\x1bOD"))],
+            [Event(evt="key", data="left", raw=tablica_bajtów(b"\x1bOD"))],
         )
         _, con = self.handle_events(events)
         con.out.write.assert_any_call(self.move_left())
@@ -190,8 +190,8 @@ class WindowsConsoleTests(TestCase):
         events = itertools.chain(
             code_to_events(code),
             [
-                Event(evt="key", data="left", raw=bytearray(b"\x1bOD")),
-                Event(evt="key", data="right", raw=bytearray(b"\x1bOC")),
+                Event(evt="key", data="left", raw=tablica_bajtów(b"\x1bOD")),
+                Event(evt="key", data="right", raw=tablica_bajtów(b"\x1bOC")),
             ],
         )
         _, con = self.handle_events(events)
@@ -203,7 +203,7 @@ class WindowsConsoleTests(TestCase):
         code = "1\n2+3"
         events = itertools.chain(
             code_to_events(code),
-            [Event(evt="key", data="up", raw=bytearray(b"\x1bOA"))],
+            [Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA"))],
         )
         _, con = self.handle_events(events)
         con.out.write.assert_any_call(self.move_up())
@@ -214,8 +214,8 @@ class WindowsConsoleTests(TestCase):
         events = itertools.chain(
             code_to_events(code),
             [
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
-                Event(evt="key", data="down", raw=bytearray(b"\x1bOB")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
+                Event(evt="key", data="down", raw=tablica_bajtów(b"\x1bOB")),
             ],
         )
         _, con = self.handle_events(events)
@@ -226,7 +226,7 @@ class WindowsConsoleTests(TestCase):
     def test_cursor_back_write(self):
         events = itertools.chain(
             code_to_events("1"),
-            [Event(evt="key", data="left", raw=bytearray(b"\x1bOD"))],
+            [Event(evt="key", data="left", raw=tablica_bajtów(b"\x1bOD"))],
             code_to_events("2"),
         )
         _, con = self.handle_events(events)
@@ -246,7 +246,7 @@ class WindowsConsoleTests(TestCase):
         events = itertools.chain(
             code_to_events(code),
             [
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
                 Event(evt="scroll", data=None),
             ],
         )
@@ -266,9 +266,9 @@ class WindowsConsoleTests(TestCase):
         events = itertools.chain(
             code_to_events(code),
             [
-                Event(evt="key", data="up", raw=bytearray(b"\x1bOA")),
+                Event(evt="key", data="up", raw=tablica_bajtów(b"\x1bOA")),
                 Event(evt="scroll", data=None),
-                Event(evt="key", data="down", raw=bytearray(b"\x1bOB")),
+                Event(evt="key", data="down", raw=tablica_bajtów(b"\x1bOB")),
                 Event(evt="scroll", data=None),
             ],
         )
@@ -373,8 +373,8 @@ class WindowsConsoleTests(TestCase):
         events = itertools.chain(
             code_to_events(code),
             [
-                Event(evt="key", data='\x1a', raw=bytearray(b'\x1a')),
-                Event(evt="key", data='\x1a', raw=bytearray(b'\x1a')),
+                Event(evt="key", data='\x1a', raw=tablica_bajtów(b'\x1a')),
+                Event(evt="key", data='\x1a', raw=tablica_bajtów(b'\x1a')),
             ],
         )
         reader, con = self.handle_events_narrow(events)
@@ -619,7 +619,7 @@ class WindowsConsoleGetEventTests(TestCase):
     def test_up_vt(self):
         irs = [self.get_input_record(x) for x in "\x1b[A"]
         self.assertEqual(self.get_event(irs, vt_support=True),
-                         Event(evt='key', data='up', raw=bytearray(b'\x1b[A')))
+                         Event(evt='key', data='up', raw=tablica_bajtów(b'\x1b[A')))
         self.assertEqual(self.mock.call_count, 3)
 
     # All tests above assume that there is always keyboard data to read,

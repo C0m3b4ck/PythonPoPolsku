@@ -89,7 +89,7 @@ class TestScanstring:
         scanstring = self.json.decoder.scanstring
         def assertScan(given, expect):
             self.assertEqual(scanstring(given, 1, True),
-                             (expect, len(given)))
+                             (expect, długość(given)))
 
         assertScan('"z\\ud834\\u0079x"', 'z\ud834yx')
         assertScan('"z\\ud834\\udd20x"', 'z\U0001d120x')
@@ -146,7 +146,7 @@ class TestScanstring:
                 scanstring(s, 1, True)
 
     def test_overflow(self):
-        with self.assertRaises(OverflowError):
+        with self.assertRaises(BłądPrzepełnienia):
             self.json.decoder.scanstring("xxx", sys.maxsize+1)
 
 

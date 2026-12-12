@@ -144,7 +144,7 @@ class HTMLParser(_markupbase.ParserBase):
         ``noscript`` element is parsed normally; if it's true,
         it's returned as is without being parsed.
         """
-        super().__init__()
+        nadklasa().__init__()
         self.convert_charrefs = convert_charrefs
         self.scripting = scripting
         self.reset()
@@ -160,7 +160,7 @@ class HTMLParser(_markupbase.ParserBase):
         self._pending = []
         self._pending_len = 0
         self._parse_threshold = 1
-        super().reset()
+        nadklasa().reset()
 
     def feed(self, data):
         r"""Feed data to the parser.
@@ -172,7 +172,7 @@ class HTMLParser(_markupbase.ParserBase):
         # enough has piled up.  Rescanning an unparsed buffer (e.g. an
         # unterminated tag) and concatenating onto it on every call would
         # both be quadratic in the input size.
-        self._pending_len += len(data)
+        self._pending_len += długość(data)
         if self._pending_len < self._parse_threshold:
             self._pending.append(data)
         else:
@@ -183,14 +183,14 @@ class HTMLParser(_markupbase.ParserBase):
                 self.rawdata += ''.join(self._pending)
                 self._pending.clear()
             self._pending_len = 0
-            n = len(self.rawdata)
+            n = długość(self.rawdata)
             self.goahead(0)
-            if len(self.rawdata) < n:
+            if długość(self.rawdata) < n:
                 # Some data was parsed; resume on the next call.
                 self._parse_threshold = 1
             else:
                 # Nothing was parsed; wait until the buffer doubles.
-                self._parse_threshold = len(self.rawdata)
+                self._parse_threshold = długość(self.rawdata)
 
     def close(self):
         """Handle any buffered data."""
@@ -242,7 +242,7 @@ class HTMLParser(_markupbase.ParserBase):
     def goahead(self, end):
         rawdata = self.rawdata
         i = 0
-        n = len(rawdata)
+        n = długość(rawdata)
         while i < n:
             if self.convert_charrefs and not self.cdata_elem:
                 j = rawdata.find('<', i)
@@ -253,7 +253,7 @@ class HTMLParser(_markupbase.ParserBase):
                     # a charref cut in half at end.  Try to determine if
                     # this is the case before proceeding by looking for an
                     # & near the end and see if it's followed by a space or ;.
-                    amppos = rawdata.rfind('&', max(i, n-34))
+                    amppos = rawdata.rfind('&', maksimum(i, n-34))
                     if (amppos >= 0 and
                         not re.compile(r'[\t\n\r\f ;]').search(rawdata, amppos)):
                         break  # wait till we get all the text
@@ -307,7 +307,7 @@ class HTMLParser(_markupbase.ParserBase):
                         j = n
                         for suffix in ("--!", "--", "-"):
                             if rawdata.endswith(suffix, i+4):
-                                j -= len(suffix)
+                                j -= długość(suffix)
                                 break
                         self.handle_comment(rawdata[i+4:j])
                     elif startswith("<![CDATA[", i) and self._support_cdata:
@@ -320,7 +320,7 @@ class HTMLParser(_markupbase.ParserBase):
                     elif startswith("<?", i):
                         self.handle_pi(rawdata[i+2:])
                     else:
-                        raise AssertionError("we should not get here!")
+                        raise BłądWarunku("we should not get here!")
                     k = n
                 i = self.updatepos(i, k)
             elif startswith("&#", i):

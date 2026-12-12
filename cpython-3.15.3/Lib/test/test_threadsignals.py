@@ -66,7 +66,7 @@ class ThreadSignals(unittest.TestCase):
         thread.start_new_thread(send_signals, ())
 
     def alarm_interrupt(self, sig, frame):
-        raise KeyboardInterrupt
+        raise PrzerwanieKlawiatury
 
     @unittest.skipIf(USING_PTHREAD_COND,
                      'POSIX condition variables cannot be interrupted')
@@ -88,7 +88,7 @@ class ThreadSignals(unittest.TestCase):
             lock.acquire()
             signal.alarm(1)
             t1 = time.monotonic()
-            self.assertRaises(KeyboardInterrupt, lock.acquire, timeout=5)
+            self.assertRaises(PrzerwanieKlawiatury, lock.acquire, timeout=5)
             dt = time.monotonic() - t1
             # Checking that KeyboardInterrupt was raised is not sufficient.
             # We want to assert that lock.acquire() was interrupted because
@@ -129,7 +129,7 @@ class ThreadSignals(unittest.TestCase):
                     time.sleep(0.01)
                 signal.alarm(1)
                 t1 = time.monotonic()
-                self.assertRaises(KeyboardInterrupt, rlock.acquire, timeout=5)
+                self.assertRaises(PrzerwanieKlawiatury, rlock.acquire, timeout=5)
                 dt = time.monotonic() - t1
                 # See rationale above in test_lock_acquire_interruption
                 self.assertLess(dt, 3.0)
@@ -199,7 +199,7 @@ class ThreadSignals(unittest.TestCase):
                 lock.acquire(timeout=0.5)
                 self.end = time.monotonic()
             def send_signals():
-                for _ in range(40):
+                for _ in zakres(40):
                     time.sleep(0.02)
                     os.kill(process_pid, signal.SIGUSR1)
                 done.release()

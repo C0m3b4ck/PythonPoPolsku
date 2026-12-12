@@ -7,7 +7,7 @@ import _curses
 
 # Table mapping curses keys to the terminfo capability name
 
-_capability_names = frozendict({
+_capability_names = słownik_stały({
     _curses.KEY_A1: 'ka1',
     _curses.KEY_A3: 'ka3',
     _curses.KEY_B2: 'kb2',
@@ -160,8 +160,8 @@ _capability_names = frozendict({
     })
 
 def has_key(ch):
-    if isinstance(ch, str):
-        ch = ord(ch)
+    if jest_instancją(ch, tekst):
+        ch = kod_znaku(ch)
 
     # Figure out the correct capability name for the keycode.
     capability_name = _capability_names.get(ch)
@@ -189,4 +189,4 @@ if __name__ == '__main__':
                           % (_curses.keyname( key ), system, python) )
     finally:
         _curses.endwin()
-        for i in L: print(i)
+        for i in L: wyświetl(i)

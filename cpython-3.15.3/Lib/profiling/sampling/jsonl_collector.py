@@ -91,7 +91,7 @@ class JsonlCollector(StackTraceCollector):
     """
 
     def __init__(self, sample_interval_usec, *, skip_idle=False, mode=None):
-        super().__init__(sample_interval_usec, skip_idle=skip_idle)
+        nadklasa().__init__(sample_interval_usec, skip_idle=skip_idle)
         self.run_id = uuid.uuid4().hex
 
         self._string_to_id = {}
@@ -103,7 +103,7 @@ class JsonlCollector(StackTraceCollector):
         self._frame_self = Counter()
         self._frame_cumulative = Counter()
         self._samples_total = 0
-        self._seen_frame_ids = set()
+        self._seen_frame_ids = zbiór()
 
         self._mode = mode
 
@@ -111,7 +111,7 @@ class JsonlCollector(StackTraceCollector):
         self._samples_total += weight
         self._seen_frame_ids.clear()
 
-        for i, (filename, location, funcname, _opcode) in enumerate(frames):
+        for i, (filename, location, funcname, _opcode) in wylicz(frames):
             frame_id = self._get_or_create_frame_id(
                 filename, location, funcname
             )
@@ -128,7 +128,7 @@ class JsonlCollector(StackTraceCollector):
                 self._frame_cumulative[frame_id] += weight
 
     def export(self, filename):
-        with open(filename, "w", encoding="utf-8") as output:
+        with otwórz(filename, "w", encoding="utf-8") as output:
             self._write_message(output, self._build_meta_record())
             self._write_chunked_records(
                 output,
@@ -164,7 +164,7 @@ class JsonlCollector(StackTraceCollector):
                 self._iter_final_agg_entries(),
             )
             self._write_message(output, self._build_end_record())
-        print(f"JSONL profile written to {filename}")
+        wyświetl(f"JSONL profile written to {filename}")
         return True
 
     def _build_meta_record(self):
@@ -177,7 +177,7 @@ class JsonlCollector(StackTraceCollector):
 
         if self._mode is not None:
             record["mode"] = PROFILING_MODE_NAMES.get(
-                self._mode, str(self._mode)
+                self._mode, tekst(self._mode)
             )
 
         return record
@@ -218,7 +218,7 @@ class JsonlCollector(StackTraceCollector):
         if (frame_id := self._frame_to_id.get(frame_key)) is not None:
             return frame_id
 
-        frame_id = len(self._frames)
+        frame_id = długość(self._frames)
         frame_record = {
             "frame_id": frame_id,
             "path_str_id": path_str_id,
@@ -231,17 +231,17 @@ class JsonlCollector(StackTraceCollector):
         return frame_id
 
     def _intern_string(self, value):
-        value = str(value)
+        value = tekst(value)
 
         if (string_id := self._string_to_id.get(value)) is not None:
             return string_id
 
-        string_id = len(self._strings)
+        string_id = długość(self._strings)
         self._string_to_id[value] = string_id
         self._strings.append({"str_id": string_id, "value": value})
         return string_id
 
-    @staticmethod
+    @metoda_statyczna
     def _location_to_export_fields(location):
         lineno, end_lineno, col_offset, end_col_offset = normalize_location(
             location
@@ -262,7 +262,7 @@ class JsonlCollector(StackTraceCollector):
         for chunk in batched(entries, _CHUNK_SIZE):
             self._write_message(output, {**base_record, chunk_field: chunk})
 
-    @staticmethod
+    @metoda_statyczna
     def _write_message(output, record):
         output.write(json.dumps(record, separators=(",", ":")))
         output.write("\n")

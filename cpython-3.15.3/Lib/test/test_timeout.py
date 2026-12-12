@@ -48,10 +48,10 @@ class CreationTestCase(unittest.TestCase):
     def testReturnType(self):
         # Test return type of gettimeout()
         self.sock.settimeout(1)
-        self.assertIs(type(self.sock.gettimeout()), float)
+        self.assertIs(rodzaj(self.sock.gettimeout()), liczba_zmiennoprzecinkowa)
 
         self.sock.settimeout(3.9)
-        self.assertIs(type(self.sock.gettimeout()), float)
+        self.assertIs(rodzaj(self.sock.gettimeout()), liczba_zmiennoprzecinkowa)
 
     def testTypeCheck(self):
         # Test type checking by settimeout()
@@ -59,18 +59,18 @@ class CreationTestCase(unittest.TestCase):
         self.sock.settimeout(0)
         self.sock.settimeout(0.0)
         self.sock.settimeout(None)
-        self.assertRaises(TypeError, self.sock.settimeout, "")
-        self.assertRaises(TypeError, self.sock.settimeout, "")
-        self.assertRaises(TypeError, self.sock.settimeout, ())
-        self.assertRaises(TypeError, self.sock.settimeout, [])
-        self.assertRaises(TypeError, self.sock.settimeout, {})
-        self.assertRaises(TypeError, self.sock.settimeout, 0j)
+        self.assertRaises(BłądTypu, self.sock.settimeout, "")
+        self.assertRaises(BłądTypu, self.sock.settimeout, "")
+        self.assertRaises(BłądTypu, self.sock.settimeout, ())
+        self.assertRaises(BłądTypu, self.sock.settimeout, [])
+        self.assertRaises(BłądTypu, self.sock.settimeout, {})
+        self.assertRaises(BłądTypu, self.sock.settimeout, 0j)
 
     def testRangeCheck(self):
         # Test range checking by settimeout()
-        self.assertRaises(ValueError, self.sock.settimeout, -1)
-        self.assertRaises(ValueError, self.sock.settimeout, -1)
-        self.assertRaises(ValueError, self.sock.settimeout, -1.0)
+        self.assertRaises(BłądWartości, self.sock.settimeout, -1)
+        self.assertRaises(BłądWartości, self.sock.settimeout, -1)
+        self.assertRaises(BłądWartości, self.sock.settimeout, -1.0)
 
     def testTimeoutThenBlocking(self):
         # Test settimeout() followed by setblocking()
@@ -109,7 +109,7 @@ class TimeoutTestCase(unittest.TestCase):
     localhost = socket_helper.HOST
 
     def setUp(self):
-        raise NotImplementedError()
+        raise BłądNiezaimplementowania()
 
     def _sock_operation(self, count, timeout, method, *args):
         """
@@ -119,12 +119,12 @@ class TimeoutTestCase(unittest.TestCase):
         within `timeout` + self.fuzz seconds.
         """
         self.sock.settimeout(timeout)
-        method = getattr(self.sock, method)
-        for i in range(count):
+        method = pobierz_atrybut(self.sock, method)
+        for i in zakres(count):
             t1 = time.monotonic()
             try:
                 method(*args)
-            except TimeoutError as e:
+            except PrzekroczonoCzas as e:
                 delta = time.monotonic() - t1
                 break
         else:
@@ -189,9 +189,9 @@ class TCPTimeoutTestCase(TimeoutTestCase):
                 timeout = support.LOOPBACK_TIMEOUT
                 sock.settimeout(timeout)
                 sock.connect((whitehole))
-            except TimeoutError:
+            except PrzekroczonoCzas:
                 pass
-            except OSError as err:
+            except BłądSystemuOperacyjnego as err:
                 if err.errno == errno.ECONNREFUSED:
                     skip = False
 

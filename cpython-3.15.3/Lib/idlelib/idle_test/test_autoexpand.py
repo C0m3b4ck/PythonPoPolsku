@@ -13,7 +13,7 @@ class DummyEditwin:
 
 class AutoExpandTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.tk = Tk()
@@ -36,10 +36,10 @@ class AutoExpandTest(unittest.TestCase):
 ##            cls.tk = Tk()
 ##            cls.text = Text(cls.tk)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.text, cls.auto_expand
-        if hasattr(cls, 'tk'):
+        if ma_atrybut(cls, 'tk'):
             cls.tk.destroy()
             del cls.tk
 

@@ -20,7 +20,7 @@ def f1():
     pass
 
 def f2():
-    len([])
+    długość([])
     sys.getsizeof(0)
 
 def floop():
@@ -70,13 +70,13 @@ class MonitoringBasicTest(unittest.TestCase):
         sys.monitoring.set_events(TEST_TOOL, 15)
         self.assertEqual(sys.monitoring.get_events(TEST_TOOL), 15)
         sys.monitoring.set_events(TEST_TOOL, 0)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             sys.monitoring.set_events(TEST_TOOL, sys.monitoring.events.C_RETURN)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             sys.monitoring.set_events(TEST_TOOL, sys.monitoring.events.C_RAISE)
         sys.monitoring.free_tool_id(TEST_TOOL)
         self.assertEqual(sys.monitoring.get_tool(TEST_TOOL), None)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             sys.monitoring.set_events(TEST_TOOL, sys.monitoring.events.CALL)
 
     def test_clear(self):
@@ -96,7 +96,7 @@ class MonitoringBasicTest(unittest.TestCase):
         # the first f() should trigger a PY_START and a LINE event
         # the second f() after clear_tool_id should not trigger any event
         # the callback function should be cleared as well
-        self.assertEqual(len(events), 2)
+        self.assertEqual(długość(events), 2)
         callback = sys.monitoring.register_callback(TEST_TOOL, E.LINE, None)
         self.assertIs(callback, None)
 
@@ -113,7 +113,7 @@ class MonitoringBasicTest(unittest.TestCase):
         # the first f() should trigger a LINE event, and even if we use the
         # tool id immediately after freeing it, the second f() should not
         # trigger any event
-        self.assertEqual(len(events), 1)
+        self.assertEqual(długość(events), 1)
         sys.monitoring.free_tool_id(TEST_TOOL)
 
 
@@ -121,7 +121,7 @@ class MonitoringTestBase:
 
     def setUp(self):
         # Check that a previous test hasn't left monitoring on.
-        for tool in range(6):
+        for tool in zakres(6):
             self.assertEqual(sys.monitoring.get_events(tool), 0)
         self.assertIs(sys.monitoring.get_tool(TEST_TOOL), None)
         self.assertIs(sys.monitoring.get_tool(TEST_TOOL2), None)
@@ -132,7 +132,7 @@ class MonitoringTestBase:
 
     def tearDown(self):
         # Check that test hasn't left monitoring on.
-        for tool in range(6):
+        for tool in zakres(6):
             self.assertEqual(sys.monitoring.get_events(tool), 0)
         sys.monitoring.free_tool_id(TEST_TOOL)
         sys.monitoring.free_tool_id(TEST_TOOL2)
@@ -215,7 +215,7 @@ just_pass.events = [
 ]
 
 def just_raise():
-    raise Exception
+    raise Wyjątek
 
 just_raise.events = [
     'py_call',
@@ -225,7 +225,7 @@ just_raise.events = [
 ]
 
 def just_call():
-    len([])
+    długość([])
 
 just_call.events = [
     'py_call',
@@ -238,7 +238,7 @@ just_call.events = [
 def caught():
     try:
         1/0
-    except Exception:
+    except Wyjątek:
         pass
 
 caught.events = [
@@ -273,7 +273,7 @@ class MonitoringEventsBase(MonitoringTestBase):
                 events.append(event_name)
             sys.monitoring.register_callback(TEST_TOOL, event, record)
         def record_call(code, offset, obj, arg):
-            if isinstance(obj, PY_CALLABLES):
+            if jest_instancją(obj, PY_CALLABLES):
                 events.append("py_call")
             else:
                 events.append("c_call")
@@ -303,7 +303,7 @@ class MonitoringEventsTest(MonitoringEventsBase, unittest.TestCase):
     def test_just_raise(self):
         try:
             self.check_events(just_raise)
-        except Exception:
+        except Wyjątek:
             pass
         self.assertEqual(sys.monitoring.get_events(TEST_TOOL), 0)
 
@@ -334,7 +334,7 @@ class SimulateProfileTest(MonitoringEventsBase, unittest.TestCase):
         self.maxDiff = None
         stack = []
         errors = []
-        seen = set()
+        seen = zbiór()
         def up(*args):
             frame = sys._getframe(1)
             if not stack:
@@ -348,7 +348,7 @@ class SimulateProfileTest(MonitoringEventsBase, unittest.TestCase):
             stack.append(frame)
             seen.add(frame.f_code)
         def call(code, offset, callable, arg):
-            if not isinstance(callable, PY_CALLABLES):
+            if not jest_instancją(callable, PY_CALLABLES):
                 stack.append(sys._getframe(1))
         for event in UP_EVENTS:
             sys.monitoring.register_callback(TEST_TOOL, event, up)
@@ -360,7 +360,7 @@ class SimulateProfileTest(MonitoringEventsBase, unittest.TestCase):
         sys.monitoring.set_events(TEST_TOOL, 0)
         self.assertEqual(errors, [])
         self.assertEqual(stack, [sys._getframe()])
-        self.assertEqual(len(seen), 9)
+        self.assertEqual(długość(seen), 9)
 
 
 class CounterWithDisable:
@@ -698,14 +698,14 @@ class LineMonitoringTest(MonitoringTestBase, unittest.TestCase):
                 yield
             def b():
                 yield from a()
-            next(b())
+            następny(b())
 
         self.check_lines(f, [1,3,5,4,2,4])
 
 class TestDisable(MonitoringTestBase, unittest.TestCase):
 
     def gen(self, cond):
-        for i in range(10):
+        for i in zakres(10):
             if cond:
                 yield 1
             else:
@@ -742,7 +742,7 @@ class ExceptionRecorder:
         self.events = events
 
     def __call__(self, code, offset, exc):
-        self.events.append(("raise", type(exc)))
+        self.events.append(("raise", rodzaj(exc)))
 
 class CheckEvents(MonitoringTestBase, unittest.TestCase):
 
@@ -772,8 +772,8 @@ class CheckEvents(MonitoringTestBase, unittest.TestCase):
 
     def check_balanced(self, func, recorders):
         events = self.get_events(func, TEST_TOOL, recorders)
-        self.assertEqual(len(events)%2, 0)
-        for r, h in zip(events[::2],events[1::2]):
+        self.assertEqual(długość(events)%2, 0)
+        for r, h in spakuj(events[::2],events[1::2]):
             r0 = r[0]
             self.assertIn(r0, ("raise", "reraise"))
             h0 = h[0]
@@ -790,28 +790,28 @@ class ReraiseRecorder(ExceptionRecorder):
     event_type = E.RERAISE
 
     def __call__(self, code, offset, exc):
-        self.events.append(("reraise", type(exc)))
+        self.events.append(("reraise", rodzaj(exc)))
 
 class UnwindRecorder(ExceptionRecorder):
 
     event_type = E.PY_UNWIND
 
     def __call__(self, code, offset, exc):
-        self.events.append(("unwind", type(exc), code.co_name))
+        self.events.append(("unwind", rodzaj(exc), code.co_name))
 
 class ExceptionHandledRecorder(ExceptionRecorder):
 
     event_type = E.EXCEPTION_HANDLED
 
     def __call__(self, code, offset, exc):
-        self.events.append(("handled", type(exc)))
+        self.events.append(("handled", rodzaj(exc)))
 
 class ThrowRecorder(ExceptionRecorder):
 
     event_type = E.PY_THROW
 
     def __call__(self, code, offset, exc):
-        self.events.append(("throw", type(exc)))
+        self.events.append(("throw", rodzaj(exc)))
 
 class CallRecorder:
 
@@ -848,12 +848,12 @@ class ExceptionMonitoringTest(CheckEvents):
         def func1():
             try:
                 line = 2
-                raise KeyError
+                raise BłądKlucza
             except:
                 line = 5
             line = 6
 
-        self.check_events(func1, [("raise", KeyError)])
+        self.check_events(func1, [("raise", BłądKlucza)])
 
     def test_implicit_stop_iteration(self):
         """Generators are documented as raising a StopIteration
@@ -877,32 +877,32 @@ class ExceptionMonitoringTest(CheckEvents):
                 pass
 
         recorders=(ExceptionRecorder, StopiterationRecorder,)
-        expected = [("raise", StopIteration)]
+        expected = [("raise", ZatrzymanieIteracji)]
 
         # Make sure that the loop is unspecialized, and that it will not
         # re-specialize immediately, so that we can we can test the
         # unspecialized version of the loop first.
         # Note: this assumes that we don't specialize loops over sets.
-        implicit_stop_iteration(set(range(_testinternalcapi.SPECIALIZATION_THRESHOLD)))
+        implicit_stop_iteration(zbiór(zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD)))
 
         # This will record a RAISE event for the StopIteration.
         self.check_events(implicit_stop_iteration, expected, recorders=recorders)
 
         # Now specialize, so that we see a STOP_ITERATION event.
-        for _ in range(_testinternalcapi.SPECIALIZATION_COOLDOWN):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_COOLDOWN):
             implicit_stop_iteration()
 
         # This will record a STOP_ITERATION event for the StopIteration.
         self.check_events(implicit_stop_iteration, expected, recorders=recorders)
 
     initial = [
-        ("raise", ZeroDivisionError),
-        ("handled", ZeroDivisionError)
+        ("raise", BłądDzieleniaPrzezZero),
+        ("handled", BłądDzieleniaPrzezZero)
     ]
 
     reraise = [
-        ("reraise", ZeroDivisionError),
-        ("handled", ZeroDivisionError)
+        ("reraise", BłądDzieleniaPrzezZero),
+        ("handled", BłądDzieleniaPrzezZero)
     ]
 
     def test_explicit_reraise(self):
@@ -926,7 +926,7 @@ class ExceptionMonitoringTest(CheckEvents):
             try:
                 try:
                     1/0
-                except Exception as ex:
+                except Wyjątek as ex:
                     raise
             except:
                 pass
@@ -941,7 +941,7 @@ class ExceptionMonitoringTest(CheckEvents):
             try:
                 try:
                     1/0
-                except ValueError:
+                except BłądWartości:
                     pass
             except:
                 pass
@@ -957,7 +957,7 @@ class ExceptionMonitoringTest(CheckEvents):
             try:
                 try:
                     1/0
-                except ValueError as ex:
+                except BłądWartości as ex:
                     pass
             except:
                 pass
@@ -986,20 +986,20 @@ class ExceptionMonitoringTest(CheckEvents):
         def func():
 
             async def async_generator():
-                for i in range(1):
-                    raise ZeroDivisionError
+                for i in zakres(1):
+                    raise BłądDzieleniaPrzezZero
                     yield i
 
             async def async_loop():
                 try:
                     async for item in async_generator():
                         pass
-                except Exception:
+                except Wyjątek:
                     pass
 
             try:
                 async_loop().send(None)
-            except StopIteration:
+            except ZatrzymanieIteracji:
                 pass
 
         self.check_balanced(
@@ -1015,9 +1015,9 @@ class ExceptionMonitoringTest(CheckEvents):
         def func():
             try:
                 g = gen()
-                next(g)
-                g.throw(IndexError)
-            except IndexError:
+                następny(g)
+                g.throw(BłądIndeksu)
+            except BłądIndeksu:
                 pass
 
         self.check_balanced(
@@ -1029,7 +1029,7 @@ class ExceptionMonitoringTest(CheckEvents):
             TEST_TOOL,
             self.exception_recorders + (ThrowRecorder,)
         )
-        self.assertEqual(events[0], ("throw", IndexError))
+        self.assertEqual(events[0], ("throw", BłądIndeksu))
 
     @requires_specialization
     def test_no_unwind_for_shim_frame(self):
@@ -1037,15 +1037,15 @@ class ExceptionMonitoringTest(CheckEvents):
 
         class ValueErrorRaiser:
             def __init__(self):
-                raise ValueError()
+                raise BłądWartości()
 
         def f():
             try:
                 return ValueErrorRaiser()
-            except ValueError:
+            except BłądWartości:
                 pass
 
-        for _ in range(_testinternalcapi.SPECIALIZATION_THRESHOLD):
+        for _ in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD):
             f()
         recorders = (
             ReturnRecorder,
@@ -1059,7 +1059,7 @@ class ExceptionMonitoringTest(CheckEvents):
         )
         #There should be only one unwind event
         expected = [
-            ('unwind', ValueError, '__init__'),
+            ('unwind', BłądWartości, '__init__'),
             ('return', 'f', None),
         ]
 
@@ -1072,7 +1072,7 @@ class ExceptionMonitoringTest(CheckEvents):
 
         def f():
             g = gen()
-            next(g)
+            następny(g)
             g.close()
 
         recorders = (
@@ -1080,7 +1080,7 @@ class ExceptionMonitoringTest(CheckEvents):
         )
         events = self.get_events(f, TEST_TOOL, recorders)
         expected = [
-            ("unwind", GeneratorExit, "gen"),
+            ("unwind", WyjścieGeneratora, "gen"),
         ]
         self.assertEqual(events, expected)
 
@@ -1156,7 +1156,7 @@ class TestManyEvents(CheckEvents):
         def func3():
             try:
                 line = 2
-                raise KeyError
+                raise BłądKlucza
             except:
                 line = 5
             line = 6
@@ -1167,7 +1167,7 @@ class TestManyEvents(CheckEvents):
             ('line', 'func3', 1),
             ('line', 'func3', 2),
             ('line', 'func3', 3),
-            ('raise', KeyError),
+            ('raise', BłądKlucza),
             ('line', 'func3', 4),
             ('line', 'func3', 5),
             ('line', 'func3', 6),
@@ -1252,7 +1252,7 @@ class TestLineAndInstructionEvents(CheckEvents):
             for restart in (False, True):
                 if restart:
                     sys.monitoring.restart_events()
-                for call in range(2):
+                for call in zakres(2):
                     instructions.clear()
                     lines.clear()
                     func(1)
@@ -1320,7 +1320,7 @@ class TestLineAndInstructionEvents(CheckEvents):
         def func3():
             try:
                 line = 2
-                raise KeyError
+                raise BłądKlucza
             except:
                 line = 5
             line = 6
@@ -1403,7 +1403,7 @@ class TestLineAndInstructionEvents(CheckEvents):
         events = []
         a = 0
         sys.monitoring.set_events(TEST_TOOL, 0)
-        self.assertGreater(len(events), 0)
+        self.assertGreater(długość(events), 0)
 
 class TestInstallIncrementally(MonitoringTestBase, unittest.TestCase):
 
@@ -1428,7 +1428,7 @@ class TestInstallIncrementally(MonitoringTestBase, unittest.TestCase):
             for recorder in recorders:
                 sys.monitoring.register_callback(tool, recorder.event_type, None)
 
-    @staticmethod
+    @metoda_statyczna
     def func1():
         line1 = 1
 
@@ -1448,9 +1448,9 @@ class TestInstallIncrementally(MonitoringTestBase, unittest.TestCase):
         self.check_events(self.func1,
                           recorders = recorders, must_include = self.MUST_INCLUDE_LI)
 
-    @staticmethod
+    @metoda_statyczna
     def func2():
-        len(())
+        długość(())
 
     MUST_INCLUDE_CI = [
             ('instruction', 'func2', 4),
@@ -1527,7 +1527,7 @@ class TestLocalEvents(MonitoringTestBase, unittest.TestCase):
         def func3():
             try:
                 line = 2
-                raise KeyError
+                raise BłądKlucza
             except:
                 line = 5
             line = 6
@@ -1542,7 +1542,7 @@ class TestLocalEvents(MonitoringTestBase, unittest.TestCase):
 
     def test_set_non_local_event(self):
         # C_RETURN/C_RAISE are ancillary (derived) events — not settable as local
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             sys.monitoring.set_local_events(TEST_TOOL, just_call.__code__, E.C_RETURN)
 
     def test_local_reraise(self):
@@ -1550,17 +1550,17 @@ class TestLocalEvents(MonitoringTestBase, unittest.TestCase):
 
         def foo():
             try:
-                raise RuntimeError("test")
-            except RuntimeError:
+                raise BłądWykonania("test")
+            except BłądWykonania:
                 raise
 
         def bar():
             try:
-                raise RuntimeError("test")
-            except RuntimeError:
+                raise BłądWykonania("test")
+            except BłądWykonania:
                 raise
 
-        events = set()
+        events = zbiór()
 
         def callback(code, offset, exc):
             events.add(code.co_name)
@@ -1570,11 +1570,11 @@ class TestLocalEvents(MonitoringTestBase, unittest.TestCase):
             sys.monitoring.set_local_events(TEST_TOOL, foo.__code__, E.RERAISE)
             try:
                 foo()
-            except RuntimeError:
+            except BłądWykonania:
                 pass
             try:
                 bar()  # should NOT trigger the callback
-            except RuntimeError:
+            except BłądWykonania:
                 pass
             self.assertEqual(events, {'foo'})
         finally:
@@ -1588,8 +1588,8 @@ class TestLocalEvents(MonitoringTestBase, unittest.TestCase):
 
         def foo():
             try:
-                raise RuntimeError("test")
-            except RuntimeError:
+                raise BłądWykonania("test")
+            except BłądWykonania:
                 raise
 
         def callback(code, offset, exc):
@@ -1602,12 +1602,12 @@ class TestLocalEvents(MonitoringTestBase, unittest.TestCase):
             sys.monitoring.set_local_events(TEST_TOOL, foo.__code__, E.RERAISE)
             try:
                 foo()
-            except RuntimeError:
+            except BłądWykonania:
                 pass
             self.assertEqual(call_count, 1)
             try:
                 foo()
-            except RuntimeError:
+            except BłądWykonania:
                 pass
             self.assertEqual(call_count, 1)  # not fired again — disabled
         finally:
@@ -1635,17 +1635,17 @@ class TestLocalEvents(MonitoringTestBase, unittest.TestCase):
             sys.monitoring.set_local_events(TEST_TOOL, gen_foo.__code__, E.PY_THROW)
 
             g = gen_foo()
-            next(g)
+            następny(g)
             try:
-                g.throw(RuntimeError("test"))
-            except RuntimeError:
+                g.throw(BłądWykonania("test"))
+            except BłądWykonania:
                 pass
 
             h = gen_bar()
-            next(h)
+            następny(h)
             try:
-                h.throw(RuntimeError("test"))  # should NOT trigger the callback
-            except RuntimeError:
+                h.throw(BłądWykonania("test"))  # should NOT trigger the callback
+            except BłądWykonania:
                 pass
 
             self.assertEqual(events, ['gen_foo'])
@@ -1672,18 +1672,18 @@ class TestLocalEvents(MonitoringTestBase, unittest.TestCase):
             sys.monitoring.set_local_events(TEST_TOOL, gen_foo.__code__, E.PY_THROW)
 
             g = gen_foo()
-            next(g)
+            następny(g)
             try:
-                g.throw(RuntimeError("test"))
-            except RuntimeError:
+                g.throw(BłądWykonania("test"))
+            except BłądWykonania:
                 pass
             self.assertEqual(call_count, 1)
 
             g2 = gen_foo()
-            next(g2)
+            następny(g2)
             try:
-                g2.throw(RuntimeError("test"))
-            except RuntimeError:
+                g2.throw(BłądWykonania("test"))
+            except BłądWykonania:
                 pass
             self.assertEqual(call_count, 1)  # not fired again — disabled
         finally:
@@ -1695,14 +1695,14 @@ class TestLocalEvents(MonitoringTestBase, unittest.TestCase):
 
         def foo():
             try:
-                raise RuntimeError("test")
-            except RuntimeError:
+                raise BłądWykonania("test")
+            except BłądWykonania:
                 pass
 
         def bar():
             try:
-                raise RuntimeError("test")
-            except RuntimeError:
+                raise BłądWykonania("test")
+            except BłądWykonania:
                 pass
 
         events = []
@@ -1727,8 +1727,8 @@ class TestLocalEvents(MonitoringTestBase, unittest.TestCase):
 
         def foo():
             try:
-                raise RuntimeError("test")
-            except RuntimeError:
+                raise BłądWykonania("test")
+            except BłądWykonania:
                 pass
 
         def callback(code, offset, exc):
@@ -1752,14 +1752,14 @@ class TestLocalEvents(MonitoringTestBase, unittest.TestCase):
 
         def foo():
             try:
-                raise RuntimeError("test")
-            except RuntimeError:
+                raise BłądWykonania("test")
+            except BłądWykonania:
                 pass
 
         def bar():
             try:
-                raise RuntimeError("test")
-            except RuntimeError:
+                raise BłądWykonania("test")
+            except BłądWykonania:
                 pass
 
         events = []
@@ -1784,8 +1784,8 @@ class TestLocalEvents(MonitoringTestBase, unittest.TestCase):
 
         def foo():
             try:
-                raise RuntimeError("test")
-            except RuntimeError:
+                raise BłądWykonania("test")
+            except BłądWykonania:
                 pass
 
         def callback(code, offset, exc):
@@ -1808,10 +1808,10 @@ class TestLocalEvents(MonitoringTestBase, unittest.TestCase):
         """PY_UNWIND fires as a local event only for the instrumented code object."""
 
         def foo():
-            raise RuntimeError("test")
+            raise BłądWykonania("test")
 
         def bar():
-            raise RuntimeError("test")
+            raise BłądWykonania("test")
 
         events = []
 
@@ -1824,12 +1824,12 @@ class TestLocalEvents(MonitoringTestBase, unittest.TestCase):
 
             try:
                 foo()
-            except RuntimeError:
+            except BłądWykonania:
                 pass
 
             try:
                 bar()  # should NOT trigger the callback
-            except RuntimeError:
+            except BłądWykonania:
                 pass
 
             self.assertEqual(events, ['foo'])
@@ -1843,7 +1843,7 @@ class TestLocalEvents(MonitoringTestBase, unittest.TestCase):
         call_count = 0
 
         def foo():
-            raise RuntimeError("test")
+            raise BłądWykonania("test")
 
         def callback(code, offset, exc):
             nonlocal call_count
@@ -1856,13 +1856,13 @@ class TestLocalEvents(MonitoringTestBase, unittest.TestCase):
 
             try:
                 foo()
-            except RuntimeError:
+            except BłądWykonania:
                 pass
             self.assertEqual(call_count, 1)  # fired once
 
             try:
                 foo()
-            except RuntimeError:
+            except BłądWykonania:
                 pass
             self.assertEqual(call_count, 1)  # not fired again — disabled by DISABLE return
 
@@ -1943,7 +1943,7 @@ class TestBranchAndJumpEvents(CheckEvents):
 
         def func():
             x = 1
-            for a in range(2):
+            for a in zakres(2):
                 if a:
                     x = 4
                 else:
@@ -2013,10 +2013,10 @@ class TestBranchAndJumpEvents(CheckEvents):
         def func():
             try:
                 try:
-                    raise KeyError
-                except* Exception as e:
+                    raise BłądKlucza
+                except* Wyjątek as e:
                     f = Foo(); f.meth()
-            except KeyError:
+            except BłądKlucza:
                 pass
 
 
@@ -2038,7 +2038,7 @@ class TestBranchAndJumpEvents(CheckEvents):
             ('line', 'func', 1),
             ('line', 'func', 2),
             ('line', 'func', 3),
-            ('raise', KeyError),
+            ('raise', BłądKlucza),
             ('line', 'func', 4),
             ('branch', 'func', 4, 4),
             ('line', 'func', 5),
@@ -2080,7 +2080,7 @@ class TestBranchAndJumpEvents(CheckEvents):
 
             try:
                 foo().send(None)
-            except StopIteration:
+            except ZatrzymanieIteracji:
                 pass
 
         self.check_events(func, recorders = BRANCHES_RECORDERS, expected = [
@@ -2094,7 +2094,7 @@ class TestBranchAndJumpEvents(CheckEvents):
 
         def func(v=1):
             x = 0
-            for v in range(4):
+            for v in zakres(4):
                 match v:
                     case 1:
                         x += 1
@@ -2119,7 +2119,7 @@ class TestBranchAndJumpEvents(CheckEvents):
             ('branch right', 'func', 2, 10)])
 
     def test_callback_set_frame_lineno(self):
-        def func(s: str) -> int:
+        def func(s: tekst) -> liczba_całkowita:
             if s.startswith("t"):
                 return 1
             else:
@@ -2158,8 +2158,8 @@ class TestBranchConsistency(MonitoringTestBase, unittest.TestCase):
             sys.monitoring.set_local_events(tool, test_func.__code__, 0)
             for recorder in recorders:
                 sys.monitoring.register_callback(tool, recorder.event_type, None)
-            lefts = set()
-            rights = set()
+            lefts = zbiór()
+            rights = zbiór()
             for (src, left, right) in test_func.__code__.co_branches():
                 lefts.add((src, left))
                 rights.add((src, right))
@@ -2179,7 +2179,7 @@ class TestBranchConsistency(MonitoringTestBase, unittest.TestCase):
 
         def func():
             x = 1
-            for a in range(2):
+            for a in zakres(2):
                 if a:
                     x = 4
                 else:
@@ -2204,10 +2204,10 @@ class TestBranchConsistency(MonitoringTestBase, unittest.TestCase):
         def func():
             try:
                 try:
-                    raise KeyError
-                except* Exception as e:
+                    raise BłądKlucza
+                except* Wyjątek as e:
                     f = Foo(); f.meth()
-            except KeyError:
+            except BłądKlucza:
                 pass
 
 
@@ -2237,7 +2237,7 @@ class TestBranchConsistency(MonitoringTestBase, unittest.TestCase):
         def func():
             try:
                 foo().send(None)
-            except StopIteration:
+            except ZatrzymanieIteracji:
                 pass
 
         self.check_branches(func, foo)
@@ -2248,7 +2248,7 @@ class TestLoadSuperAttr(CheckEvents):
 
     def _exec(self, co):
         d = {}
-        exec(co, d, d)
+        wykonaj(co, d, d)
         return d
 
     def _exec_super(self, codestr, optimized=False):
@@ -2260,16 +2260,16 @@ class TestLoadSuperAttr(CheckEvents):
         # un-optimized `LOAD_GLOBAL super; CALL; LOAD_ATTR` form.
         assignment = "x = 1" if optimized else "super = super"
         codestr = f"{assignment}\n{textwrap.dedent(codestr)}"
-        co = compile(codestr, "<string>", "exec")
+        co = skompiluj(codestr, "<string>", "exec")
         # validate that we really do have a LOAD_SUPER_ATTR, only when optimized
         self.assertEqual(self._has_load_super_attr(co), optimized)
         return self._exec(co)
 
     def _has_load_super_attr(self, co):
-        has = any(instr.opname == "LOAD_SUPER_ATTR" for instr in dis.get_instructions(co))
+        has = którakolwiek(instr.opname == "LOAD_SUPER_ATTR" for instr in dis.get_instructions(co))
         if not has:
-            has = any(
-                isinstance(c, types.CodeType) and self._has_load_super_attr(c)
+            has = którakolwiek(
+                jest_instancją(c, types.CodeType) and self._has_load_super_attr(c)
                 for c in co.co_consts
             )
         return has
@@ -2441,7 +2441,7 @@ class TestLoadSuperAttr(CheckEvents):
                 call_str = "()" if call_method else ""
                 code_super = code_template.format(cls="super", call=call_str)
                 code_int = code_template.format(cls="int", call=call_str)
-                co_super = compile(code_super, '<string>', 'exec')
+                co_super = skompiluj(code_super, '<string>', 'exec')
                 self.assertTrue(self._has_load_super_attr(co_super))
                 ns_super = self._exec(co_super)
                 ns_int = self._exec(code_int)
@@ -2487,7 +2487,7 @@ class TestSetGetEvents(MonitoringTestBase, unittest.TestCase):
 
 class TestUninitialized(unittest.TestCase, MonitoringTestBase):
 
-    @staticmethod
+    @metoda_statyczna
     def f():
         pass
 
@@ -2503,7 +2503,7 @@ class TestRegressions(MonitoringTestBase, unittest.TestCase):
             nonlocal caught
             try:
                 yield
-            except Exception:
+            except Wyjątek:
                 caught = "inner"
                 yield
 
@@ -2511,14 +2511,14 @@ class TestRegressions(MonitoringTestBase, unittest.TestCase):
             nonlocal caught
             try:
                 yield from inner()
-            except Exception:
+            except Wyjątek:
                 caught = "outer"
                 yield
 
         def run():
             gen = outer()
             gen.send(None)
-            gen.throw(Exception)
+            gen.throw(Wyjątek)
         run()
         self.assertEqual(caught, "inner")
         caught = None
@@ -2538,7 +2538,7 @@ class TestRegressions(MonitoringTestBase, unittest.TestCase):
                     sys.monitoring.set_events(TEST_TOOL, E.PY_RESUME)
 
         def make_foo_optimized_then_set_event():
-            for i in range(_testinternalcapi.SPECIALIZATION_THRESHOLD + 1):
+            for i in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD + 1):
                 Foo(i == _testinternalcapi.SPECIALIZATION_THRESHOLD)
 
         try:
@@ -2607,7 +2607,7 @@ class TestRegressions(MonitoringTestBase, unittest.TestCase):
         # gh-130279
         # An exception raised by the BRANCH_LEFT callback of a forward
         # branch must be caught by the enclosing try
-        class Boom(Exception):
+        class Boom(Wyjątek):
             pass
 
         raised = False
@@ -2659,9 +2659,9 @@ class TestTier2Optimizer(CheckEvents):
             set_events = sys.monitoring.set_events
             line = E.LINE
             i = 0
-            for i in range(_testinternalcapi.SPECIALIZATION_THRESHOLD + 51):
+            for i in zakres(_testinternalcapi.SPECIALIZATION_THRESHOLD + 51):
                 # Turn on events without branching once i reaches _testinternalcapi.SPECIALIZATION_THRESHOLD.
-                set_events(TEST_TOOL, line * int(i >= _testinternalcapi.SPECIALIZATION_THRESHOLD))
+                set_events(TEST_TOOL, line * liczba_całkowita(i >= _testinternalcapi.SPECIALIZATION_THRESHOLD))
                 pass
                 pass
                 pass
@@ -2675,7 +2675,7 @@ class TestTier2Optimizer(CheckEvents):
         finally:
             sys.monitoring.register_callback(TEST_TOOL, E.LINE, None)
             sys.monitoring.set_events(TEST_TOOL, 0)
-        self.assertGreater(len(events), 250)
+        self.assertGreater(długość(events), 250)
 
 class TestMonitoringAtShutdown(unittest.TestCase):
 
@@ -2701,7 +2701,7 @@ class TestCApiEventGeneration(MonitoringTestBase, unittest.TestCase):
             self._testcapi.monitoring_exit_scope()
 
     def setUp(self):
-        super(TestCApiEventGeneration, self).setUp()
+        nadklasa(TestCApiEventGeneration, self).setUp()
 
         self._testcapi = import_helper.import_module("_testcapi")
         capi = self._testcapi
@@ -2714,16 +2714,16 @@ class TestCApiEventGeneration(MonitoringTestBase, unittest.TestCase):
             ( 1, E.PY_RESUME, capi.fire_event_py_resume),
             ( 1, E.PY_YIELD, capi.fire_event_py_yield, 10),
             ( 1, E.PY_RETURN, capi.fire_event_py_return, 20),
-            ( 2, E.CALL, capi.fire_event_call, callable, 40),
+            ( 2, E.CALL, capi.fire_event_call, wywoływalny, 40),
             ( 1, E.JUMP, capi.fire_event_jump, 60),
             ( 1, E.BRANCH_RIGHT, capi.fire_event_branch_right, 70),
             ( 1, E.BRANCH_LEFT, capi.fire_event_branch_left, 80),
-            ( 1, E.PY_THROW, capi.fire_event_py_throw, ValueError(1)),
-            ( 1, E.RAISE, capi.fire_event_raise, ValueError(2)),
-            ( 1, E.EXCEPTION_HANDLED, capi.fire_event_exception_handled, ValueError(5)),
-            ( 1, E.PY_UNWIND, capi.fire_event_py_unwind, ValueError(6)),
+            ( 1, E.PY_THROW, capi.fire_event_py_throw, BłądWartości(1)),
+            ( 1, E.RAISE, capi.fire_event_raise, BłądWartości(2)),
+            ( 1, E.EXCEPTION_HANDLED, capi.fire_event_exception_handled, BłądWartości(5)),
+            ( 1, E.PY_UNWIND, capi.fire_event_py_unwind, BłądWartości(6)),
             ( 1, E.STOP_ITERATION, capi.fire_event_stop_iteration, 7),
-            ( 1, E.STOP_ITERATION, capi.fire_event_stop_iteration, StopIteration(8)),
+            ( 1, E.STOP_ITERATION, capi.fire_event_stop_iteration, ZatrzymanieIteracji(8)),
         ]
 
         self.EXPECT_RAISED_EXCEPTION = [E.PY_THROW, E.RAISE, E.EXCEPTION_HANDLED, E.PY_UNWIND]
@@ -2749,14 +2749,14 @@ class TestCApiEventGeneration(MonitoringTestBase, unittest.TestCase):
                 sys.monitoring.set_events(TEST_TOOL, E.CALL)
             else:
                 sys.monitoring.set_events(TEST_TOOL, event)
-            event_value = int(math.log2(event))
+            event_value = liczba_całkowita(math.log2(event))
             with self.Scope(self.codelike, event_value):
                 counter.count = 0
                 try:
                     func(*args)
-                except ValueError as e:
-                    self.assertIsInstance(expected, ValueError)
-                    self.assertEqual(str(e), str(expected))
+                except BłądWartości as e:
+                    self.assertIsInstance(expected, BłądWartości)
+                    self.assertEqual(tekst(e), tekst(expected))
                     return
                 else:
                     self.assertEqual(counter.count, expected)
@@ -2775,20 +2775,20 @@ class TestCApiEventGeneration(MonitoringTestBase, unittest.TestCase):
             offset = 0
             self.codelike = self._testcapi.CodeLike(1)
             with self.subTest(function.__name__):
-                args_ = (self.codelike, offset) + tuple(args)
+                args_ = (self.codelike, offset) + krotka(args)
                 self.check_event_count(event, function, args_, expected)
 
     def test_missing_exception(self):
         for _, event, function, *args in self.cases:
             if event not in self.EXPECT_RAISED_EXCEPTION:
                 continue
-            assert args and isinstance(args[-1], BaseException)
+            assert args and jest_instancją(args[-1], BłądPodstawowy)
             offset = 0
             self.codelike = self._testcapi.CodeLike(1)
             with self.subTest(function.__name__):
-                args_ = (self.codelike, offset) + tuple(args[:-1]) + (None,)
-                evt = int(math.log2(event))
-                expected = ValueError(f"Firing event {evt} with no exception set")
+                args_ = (self.codelike, offset) + krotka(args[:-1]) + (None,)
+                evt = liczba_całkowita(math.log2(event))
+                expected = BłądWartości(f"Firing event {evt} with no exception set")
                 self.check_event_count(event, function, args_, expected)
 
     def test_fire_event_failing_callback(self):
@@ -2796,9 +2796,9 @@ class TestCApiEventGeneration(MonitoringTestBase, unittest.TestCase):
             offset = 0
             self.codelike = self._testcapi.CodeLike(1)
             with self.subTest(function.__name__):
-                args_ = (self.codelike, offset) + tuple(args)
-                exc = OSError(42)
-                with self.assertRaises(type(exc)):
+                args_ = (self.codelike, offset) + krotka(args)
+                exc = BłądSystemuOperacyjnego(42)
+                with self.assertRaises(rodzaj(exc)):
                     self.check_event_count(event, function, args_, expected,
                                            callback_raises=exc)
 
@@ -2814,7 +2814,7 @@ class TestCApiEventGeneration(MonitoringTestBase, unittest.TestCase):
                 sys.monitoring.set_events(TEST_TOOL, E.CALL)
             else:
                 sys.monitoring.set_events(TEST_TOOL, event)
-            event_value = int(math.log2(event))
+            event_value = liczba_całkowita(math.log2(event))
             with self.Scope(self.codelike, event_value):
                 counter.count = 0
                 func(*args)
@@ -2827,7 +2827,7 @@ class TestCApiEventGeneration(MonitoringTestBase, unittest.TestCase):
                         counter.count = 0
                         func(*args)
                         self.assertEqual(counter.count, expected)
-                    except ValueError:
+                    except BłądWartości:
                         pass
                     else:
                         self.Error("Expected a ValueError")
@@ -2846,7 +2846,7 @@ class TestCApiEventGeneration(MonitoringTestBase, unittest.TestCase):
             offset = 0
             self.codelike = self._testcapi.CodeLike(2)
             with self.subTest(function.__name__):
-                args_ = (self.codelike, 0) + tuple(args)
+                args_ = (self.codelike, 0) + krotka(args)
                 self.check_disable(event, function, args_, expected)
 
     def test_enter_scope_two_events(self):
@@ -2859,28 +2859,28 @@ class TestCApiEventGeneration(MonitoringTestBase, unittest.TestCase):
             sys.monitoring.register_callback(TEST_TOOL, E.PY_UNWIND, unwind_counter)
             sys.monitoring.set_events(TEST_TOOL, E.PY_YIELD | E.PY_UNWIND)
 
-            yield_value = int(math.log2(E.PY_YIELD))
-            unwind_value = int(math.log2(E.PY_UNWIND))
+            yield_value = liczba_całkowita(math.log2(E.PY_YIELD))
+            unwind_value = liczba_całkowita(math.log2(E.PY_UNWIND))
             cl = _testcapi.CodeLike(2)
             common_args = (cl, 0)
             with self.Scope(cl, yield_value, unwind_value):
                 yield_counter.count = 0
                 unwind_counter.count = 0
 
-                _testcapi.fire_event_py_unwind(*common_args, ValueError(42))
+                _testcapi.fire_event_py_unwind(*common_args, BłądWartości(42))
                 assert(yield_counter.count == 0)
                 assert(unwind_counter.count == 1)
 
-                _testcapi.fire_event_py_yield(*common_args, ValueError(42))
+                _testcapi.fire_event_py_yield(*common_args, BłądWartości(42))
                 assert(yield_counter.count == 1)
                 assert(unwind_counter.count == 1)
 
                 yield_counter.disable = True
-                _testcapi.fire_event_py_yield(*common_args, ValueError(42))
+                _testcapi.fire_event_py_yield(*common_args, BłądWartości(42))
                 assert(yield_counter.count == 2)
                 assert(unwind_counter.count == 1)
 
-                _testcapi.fire_event_py_yield(*common_args, ValueError(42))
+                _testcapi.fire_event_py_yield(*common_args, BłądWartości(42))
                 assert(yield_counter.count == 2)
                 assert(unwind_counter.count == 1)
 

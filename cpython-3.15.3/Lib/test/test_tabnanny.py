@@ -111,7 +111,7 @@ class TestErrPrint(TestCase):
 
         for args, expected in tests:
             with self.subTest(arguments=args, expected=expected):
-                with self.assertRaises(SystemExit):
+                with self.assertRaises(WyjścieSystemowe):
                     with captured_stderr() as stderr:
                         tabnanny.errprint(*args)
                     self.assertEqual(stderr.getvalue() , expected)
@@ -148,7 +148,7 @@ class TestCheck(TestCase):
     """Testing tabnanny.check()."""
 
     def setUp(self):
-        self.addCleanup(setattr, tabnanny, 'verbose', tabnanny.verbose)
+        self.addCleanup(ustaw_atrybut, tabnanny, 'verbose', tabnanny.verbose)
         tabnanny.verbose = 0  # Forcefully deactivating verbose mode.
 
     def verify_tabnanny_check(self, dir_or_file, out="", err=""):
@@ -205,7 +205,7 @@ class TestCheck(TestCase):
             err = ('unindent does not match any outer indentation level'
                 ' (<tokenize>, line 3)\n')
             err = f"{file_path!r}: Indentation Error: {err}"
-            with self.assertRaises(SystemExit):
+            with self.assertRaises(WyjścieSystemowe):
                 self.verify_tabnanny_check(file_path, err=err)
 
     def test_when_tokenize_tokenerror(self):
@@ -213,7 +213,7 @@ class TestCheck(TestCase):
         with TemporaryPyFile(SOURCE_CODES["incomplete_expression"]) as file_path:
             err = "('EOF in multi-line statement', (7, 0))\n"
             err = f"{file_path!r}: Token Error: {err}"
-            with self.assertRaises(SystemExit):
+            with self.assertRaises(WyjścieSystemowe):
                 self.verify_tabnanny_check(file_path, err=err)
 
     def test_when_nannynag_error_verbose(self):
@@ -240,7 +240,7 @@ class TestCheck(TestCase):
         path = 'no_file.py'
         err = (f"{path!r}: I/O Error: [Errno {errno.ENOENT}] "
               f"{os.strerror(errno.ENOENT)}: {path!r}\n")
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(WyjścieSystemowe):
             self.verify_tabnanny_check(path, err=err)
 
     def test_errored_directory(self):
@@ -256,7 +256,7 @@ class TestCheck(TestCase):
                 err = ('unindent does not match any outer indentation level'
                             ' (<tokenize>, line 3)\n')
                 err = f"{e_file!r}: Indentation Error: {err}"
-                with self.assertRaises(SystemExit):
+                with self.assertRaises(WyjścieSystemowe):
                     self.verify_tabnanny_check(tmp_dir, err=err)
 
 
@@ -268,7 +268,7 @@ class TestProcessTokens(TestCase):
         """A python source code without any whitespace related problems."""
 
         with TemporaryPyFile(SOURCE_CODES["error_free"]) as file_path:
-            with open(file_path) as f:
+            with otwórz(file_path) as f:
                 tabnanny.process_tokens(tokenize.generate_tokens(f.readline))
             self.assertFalse(MockNannyNag.called)
 
@@ -284,7 +284,7 @@ class TestProcessTokens(TestCase):
         for key in ["tab_space_errored_1", "tab_space_errored_2"]:
             with self.subTest(key=key):
                 with TemporaryPyFile(SOURCE_CODES[key]) as file_path:
-                    with open(file_path) as f:
+                    with otwórz(file_path) as f:
                         tokens = tokenize.generate_tokens(f.readline)
                         with self.assertRaises(tabnanny.NannyNag):
                             tabnanny.process_tokens(tokens)
@@ -357,10 +357,10 @@ class TestCommandLine(TestCase):
 class TestModule(TestCase):
     def test_deprecated__version__(self):
         with self.assertWarnsRegex(
-            DeprecationWarning,
+            OstrzeżeniePrzestarzenia,
             "'__version__' is deprecated and slated for removal in Python 3.20",
         ) as cm:
-            getattr(tabnanny, "__version__")
+            pobierz_atrybut(tabnanny, "__version__")
         self.assertEqual(cm.filename, __file__)
 
 

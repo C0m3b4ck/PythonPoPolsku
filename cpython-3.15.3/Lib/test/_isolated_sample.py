@@ -30,7 +30,7 @@ class MethodSample(unittest.TestCase):
 
     @isolation.runInSubprocess()
     def test_error(self):
-        raise RuntimeError('boom')
+        raise BłądWykonania('boom')
 
     @isolation.runInSubprocess()
     def test_skip(self):
@@ -65,7 +65,7 @@ class SubtestSample(unittest.TestCase):
 
     @isolation.runInSubprocess()
     def test_subtests(self):
-        for i in range(3):
+        for i in zakres(3):
             with self.subTest(i=i):
                 self.assertNotEqual(i, 1)
 
@@ -82,7 +82,7 @@ class SubclassingSample(unittest.TestCase):
     # setUpClass must run bound to the runtime class, so a subclass sees its own
     # name here rather than the base class's.
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.setup_class_name = cls.__name__
 
@@ -90,14 +90,14 @@ class SubclassingSample(unittest.TestCase):
         self.set_up = True
 
     def test_runtime_class(self):
-        self.assertEqual(self.setup_class_name, type(self).__name__)
+        self.assertEqual(self.setup_class_name, rodzaj(self).__name__)
 
 
 class SubclassSample(SubclassingSample):
     # What a subclass adds or overrides must run in the subprocess too.
 
     def setUp(self):
-        super().setUp()
+        nadklasa().setUp()
         self.set_up_in_subclass = True
 
     def test_added_in_subclass(self):
@@ -110,7 +110,7 @@ class BrokenSubclassSample(SubclassingSample):
     # An overriding setUpClass() that does not call super() bypasses the
     # subprocess entirely.
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         pass
 
@@ -187,4 +187,4 @@ class BigmemSample(unittest.TestCase):
     def test_where_it_runs(self, size):
         # A real run is isolated by bigmemtest() itself, a dummy run is not.
         self.assertEqual(isolation.runningInSubprocess,
-                         bool(support.real_max_memuse))
+                         logiczna(support.real_max_memuse))

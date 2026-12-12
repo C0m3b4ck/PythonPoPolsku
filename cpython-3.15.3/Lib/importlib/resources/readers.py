@@ -15,7 +15,7 @@ from ._itertools import only
 
 
 def remove_duplicates(items):
-    return iter(collections.OrderedDict.fromkeys(items))
+    return iterator(collections.OrderedDict.fromkeys(items))
 
 
 class FileReader(abc.TraversableResources):
@@ -28,7 +28,7 @@ class FileReader(abc.TraversableResources):
         `resources.path()` from creating a temporary
         copy.
         """
-        return str(self.path.joinpath(resource))
+        return tekst(self.path.joinpath(resource))
 
     def files(self):
         return self.path
@@ -44,9 +44,9 @@ class ZipReader(abc.TraversableResources):
 
     def open_resource(self, resource):
         try:
-            return super().open_resource(resource)
-        except KeyError as exc:
-            raise FileNotFoundError(exc.args[0])
+            return nadklasa().open_resource(resource)
+        except BłądKlucza as exc:
+            raise NieZnalezionoPliku(exc.args[0])
 
     def is_resource(self, path):
         """
@@ -69,24 +69,24 @@ class MultiplexedPath(abc.Traversable):
     """
 
     def __init__(self, *paths):
-        self._paths = list(map(_ensure_traversable, remove_duplicates(paths)))
+        self._paths = lista(przekształć(_ensure_traversable, remove_duplicates(paths)))
         if not self._paths:
             message = 'MultiplexedPath must contain at least one path'
-            raise FileNotFoundError(message)
-        if not all(path.is_dir() for path in self._paths):
-            raise NotADirectoryError('MultiplexedPath only supports directories')
+            raise NieZnalezionoPliku(message)
+        if not wszystkie(path.is_dir() for path in self._paths):
+            raise ToNieJestKatalog('MultiplexedPath only supports directories')
 
     def iterdir(self):
         children = (child for path in self._paths for child in path.iterdir())
         by_name = operator.attrgetter('name')
-        groups = itertools.groupby(sorted(children, key=by_name), key=by_name)
-        return map(self._follow, (locs for name, locs in groups))
+        groups = itertools.groupby(posortuj(children, key=by_name), key=by_name)
+        return przekształć(self._follow, (locs for name, locs in groups))
 
     def read_bytes(self):
-        raise FileNotFoundError(f'{self} is not a file')
+        raise NieZnalezionoPliku(f'{self} is not a file')
 
     def read_text(self, *args, **kwargs):
-        raise FileNotFoundError(f'{self} is not a file')
+        raise NieZnalezionoPliku(f'{self} is not a file')
 
     def is_dir(self):
         return True
@@ -96,13 +96,13 @@ class MultiplexedPath(abc.Traversable):
 
     def joinpath(self, *descendants):
         try:
-            return super().joinpath(*descendants)
+            return nadklasa().joinpath(*descendants)
         except abc.TraversalError:
             # One of the paths did not resolve (a directory does not exist).
             # Just return something that will not exist.
             return self._paths[0].joinpath(*descendants)
 
-    @classmethod
+    @metoda_klasowa
     def _follow(cls, children):
         """
         Construct a MultiplexedPath if needed.
@@ -115,16 +115,16 @@ class MultiplexedPath(abc.Traversable):
 
         try:
             return only(one_dir)
-        except ValueError:
+        except BłądWartości:
             try:
                 return cls(*subdirs)
-            except NotADirectoryError:
-                return next(one_file)
+            except ToNieJestKatalog:
+                return następny(one_file)
 
     def open(self, *args, **kwargs):
-        raise FileNotFoundError(f'{self} is not a file')
+        raise NieZnalezionoPliku(f'{self} is not a file')
 
-    @property
+    @właściwość
     def name(self):
         return self._paths[0].name
 
@@ -135,11 +135,11 @@ class MultiplexedPath(abc.Traversable):
 
 class NamespaceReader(abc.TraversableResources):
     def __init__(self, namespace_path):
-        if 'NamespacePath' not in str(namespace_path):
-            raise ValueError('Invalid path')
-        self.path = MultiplexedPath(*filter(bool, map(self._resolve, namespace_path)))
+        if 'NamespacePath' not in tekst(namespace_path):
+            raise BłądWartości('Invalid path')
+        self.path = MultiplexedPath(*filtruj(logiczna, przekształć(self._resolve, namespace_path)))
 
-    @classmethod
+    @metoda_klasowa
     def _resolve(cls, path_str) -> abc.Traversable | None:
         r"""
         Given an item from a namespace path, resolve it to a Traversable.
@@ -153,21 +153,21 @@ class NamespaceReader(abc.TraversableResources):
         In that case, return None.
         """
         dirs = (cand for cand in cls._candidate_paths(path_str) if cand.is_dir())
-        return next(dirs, None)
+        return następny(dirs, None)
 
-    @classmethod
-    def _candidate_paths(cls, path_str: str) -> Iterator[abc.Traversable]:
+    @metoda_klasowa
+    def _candidate_paths(cls, path_str: tekst) -> Iterator[abc.Traversable]:
         yield pathlib.Path(path_str)
         yield from cls._resolve_zip_path(path_str)
 
-    @staticmethod
-    def _resolve_zip_path(path_str: str):
-        for match in reversed(list(re.finditer(r'[\\/]', path_str))):
+    @metoda_statyczna
+    def _resolve_zip_path(path_str: tekst):
+        for match in odwróć(lista(re.finditer(r'[\\/]', path_str))):
             with contextlib.suppress(
-                FileNotFoundError,
-                IsADirectoryError,
-                NotADirectoryError,
-                PermissionError,
+                NieZnalezionoPliku,
+                ToJestKatalog,
+                ToNieJestKatalog,
+                BłądUprawnień,
             ):
                 inner = path_str[match.end() :].replace('\\', '/') + '/'
                 yield zipfile.Path(path_str[: match.start()], inner.lstrip('/'))
@@ -178,7 +178,7 @@ class NamespaceReader(abc.TraversableResources):
         `resources.path()` from creating a temporary
         copy.
         """
-        return str(self.path.joinpath(resource))
+        return tekst(self.path.joinpath(resource))
 
     def files(self):
         return self.path
@@ -190,12 +190,12 @@ def _ensure_traversable(path):
 
     Remove with Python 3.15.
     """
-    if not isinstance(path, str):
+    if not jest_instancją(path, tekst):
         return path
 
     warnings.warn(
         "String arguments are deprecated. Pass a Traversable instead.",
-        DeprecationWarning,
+        OstrzeżeniePrzestarzenia,
         stacklevel=3,
     )
 

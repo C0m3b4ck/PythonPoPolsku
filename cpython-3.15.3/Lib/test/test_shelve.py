@@ -28,7 +28,7 @@ class byteskeydict(MutableMapping):
         del self.d[L1(key)]
 
     def __len__(self):
-        return len(self.d)
+        return długość(self.d)
 
     def iterkeys(self):
         for k in self.d.keys():
@@ -37,7 +37,7 @@ class byteskeydict(MutableMapping):
     __iter__ = iterkeys
 
     def keys(self):
-        return list(self.iterkeys())
+        return lista(self.iterkeys())
 
     def copy(self):
         return byteskeydict(self.d)
@@ -52,12 +52,12 @@ class TestCase(unittest.TestCase):
         s = shelve.Shelf(d1, protocol=2, writeback=False)
         s['key1'] = [1,2,3,4]
         self.assertEqual(s['key1'], [1,2,3,4])
-        self.assertEqual(len(s), 1)
+        self.assertEqual(długość(s), 1)
         s.close()
-        self.assertRaises(ValueError, len, s)
+        self.assertRaises(BłądWartości, długość, s)
         try:
             s['key1']
-        except ValueError:
+        except BłądWartości:
             pass
         else:
             self.fail('Closed shelf should not find a key')
@@ -101,8 +101,8 @@ class TestCase(unittest.TestCase):
             s['key1'] = (1,2,3,4)
             self.assertEqual(s['key1'], (1,2,3,4))
 
-        self.assertEqual(len(d1), 1)
-        self.assertEqual(len(d2), 1)
+        self.assertEqual(długość(d1), 1)
+        self.assertEqual(długość(d2), 1)
         self.assertNotEqual(d1.items(), d2.items())
 
     def test_mutable_entry(self):
@@ -120,8 +120,8 @@ class TestCase(unittest.TestCase):
             s['key1'].append(5)
             self.assertEqual(s['key1'], [1,2,3,4,5])
 
-        self.assertEqual(len(d1), 1)
-        self.assertEqual(len(d2), 1)
+        self.assertEqual(długość(d1), 1)
+        self.assertEqual(długość(d2), 1)
 
     def test_keyencoding(self):
         d = {}
@@ -134,7 +134,7 @@ class TestCase(unittest.TestCase):
         self.assertIn(key.encode('latin-1'), d)
         # with all consequences
         s = shelve.Shelf(d, keyencoding='ascii')
-        self.assertRaises(UnicodeEncodeError, s.__setitem__, key, [1])
+        self.assertRaises(BłądKodowaniaUnicode, s.__setitem__, key, [1])
 
     def test_writeback_also_writes_immediately(self):
         # Issue 5754
@@ -153,11 +153,11 @@ class TestCase(unittest.TestCase):
         with shelve.Shelf(d1, protocol=2, writeback=False) as s:
             s['key1'] = [1,2,3,4]
             self.assertEqual(s['key1'], [1,2,3,4])
-            self.assertEqual(len(s), 1)
-        self.assertRaises(ValueError, len, s)
+            self.assertEqual(długość(s), 1)
+        self.assertRaises(BłądWartości, długość, s)
         try:
             s['key1']
-        except ValueError:
+        except BłądWartości:
             pass
         else:
             self.fail('Closed shelf should not find a key')
@@ -171,26 +171,26 @@ class TestCase(unittest.TestCase):
         self.addCleanup(os_helper.rmtree, self.dirname)
 
         def serializer(obj, protocol):
-            if isinstance(obj, (bytes, bytearray, str)):
+            if jest_instancją(obj, (bajty, tablica_bajtów, tekst)):
                 if protocol == 5:
-                    if isinstance(obj, bytearray):
-                        return bytes(obj)  # DBM backends expect bytes
+                    if jest_instancją(obj, tablica_bajtów):
+                        return bajty(obj)  # DBM backends expect bytes
                     return obj
-                return type(obj).__name__
-            elif isinstance(obj, array.array):
+                return rodzaj(obj).__name__
+            elif jest_instancją(obj, array.array):
                 return obj.tobytes()
-            raise TypeError(f"Unsupported type for serialization: {type(obj)}")
+            raise BłądTypu(f"Unsupported type for serialization: {rodzaj(obj)}")
 
         def deserializer(data):
-            if isinstance(data, (bytes, bytearray, str)):
+            if jest_instancją(data, (bajty, tablica_bajtów, tekst)):
                 return data.decode("utf-8")
-            elif isinstance(data, array.array):
+            elif jest_instancją(data, array.array):
                 return array.array("b", data)
-            raise TypeError(
-                f"Unsupported type for deserialization: {type(data)}"
+            raise BłądTypu(
+                f"Unsupported type for deserialization: {rodzaj(data)}"
             )
 
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(proto=proto), shelve.open(
                 self.fn,
                 protocol=proto,
@@ -199,7 +199,7 @@ class TestCase(unittest.TestCase):
             ) as s:
                 bar = "bar"
                 bytes_data = b"Hello, world!"
-                bytearray_data = bytearray(b"\x00\x01\x02\x03\x04")
+                bytearray_data = tablica_bajtów(b"\x00\x01\x02\x03\x04")
                 array_data = array.array("i", [1, 2, 3, 4, 5])
 
                 s["foo"] = bar
@@ -208,7 +208,7 @@ class TestCase(unittest.TestCase):
                 s["array_data"] = array_data
 
                 if proto == 5:
-                    self.assertEqual(s["foo"], str(bar))
+                    self.assertEqual(s["foo"], tekst(bar))
                     self.assertEqual(s["bytes_data"], "Hello, world!")
                     self.assertEqual(
                         s["bytearray_data"], bytearray_data.decode()
@@ -226,7 +226,7 @@ class TestCase(unittest.TestCase):
 
     @subTests("serialized", [None, ["invalid type"]])
     def test_custom_invalid_serializer(self, serialized):
-        test_dir = f"{self.dirname}_{id(serialized)}"
+        test_dir = f"{self.dirname}_{identyfikator(serialized)}"
         os.mkdir(test_dir)
         self.addCleanup(os_helper.rmtree, test_dir)
         test_fn = os.path.join(test_dir, "shelftemp.db")
@@ -240,7 +240,7 @@ class TestCase(unittest.TestCase):
         # Since the serializer returns an invalid type or None,
         # dbm.error is raised by dbm.sqlite3 and TypeError is raised
         # by other backends.
-        with self.assertRaises((TypeError, dbm.error)):
+        with self.assertRaises((BłądTypu, dbm.error)):
             with shelve.open(test_fn, serializer=serializer,
                              deserializer=deserializer) as s:
                 s["foo"] = "bar"
@@ -250,7 +250,7 @@ class TestCase(unittest.TestCase):
         self.addCleanup(os_helper.rmtree, self.dirname)
 
         def serializer(obj, protocol=None):
-            return type(obj).__name__.encode("utf-8")
+            return rodzaj(obj).__name__.encode("utf-8")
 
         def deserializer(data):
             pass
@@ -269,16 +269,16 @@ class TestCase(unittest.TestCase):
         def serializer(obj, protocol=None):
             data = obj.__class__.__name__
             if protocol == 5:
-                data = str(len(data))
+                data = tekst(długość(data))
             return data.encode("utf-8")
 
         def deserializer(data):
             return data.decode("utf-8")
 
         def type_name_len(obj):
-            return f"{(len(type(obj).__name__))}"
+            return f"{(długość(rodzaj(obj).__name__))}"
 
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(proto=proto), shelve.BsdDbShelf(
                 berkeleydb.btopen(self.fn),
                 protocol=proto,
@@ -287,7 +287,7 @@ class TestCase(unittest.TestCase):
             ) as s:
                 bar = "bar"
                 bytes_obj = b"Hello, world!"
-                bytearray_obj = bytearray(b"\x00\x01\x02\x03\x04")
+                bytearray_obj = tablica_bajtów(b"\x00\x01\x02\x03\x04")
                 arr_obj = array.array("i", [1, 2, 3, 4, 5])
 
                 s["foo"] = bar
@@ -369,7 +369,7 @@ class TestCase(unittest.TestCase):
         self.addCleanup(os_helper.rmtree, self.dirname)
 
         def serializer(obj, protocol=None):
-            return type(obj).__name__.encode("utf-8")
+            return rodzaj(obj).__name__.encode("utf-8")
 
         def deserializer(data):
             pass
@@ -403,7 +403,7 @@ class TestCase(unittest.TestCase):
         def serializer(obj, protocol=None):
             pass
 
-        kwargs = dict(protocol=2, writeback=False, serializer=serializer)
+        kwargs = słownik(protocol=2, writeback=False, serializer=serializer)
         self.assertRaises(shelve.ShelveError, shelve.Shelf, {}, **kwargs)
         self.assertRaises(shelve.ShelveError, shelve.BsdDbShelf, {}, **kwargs)
 
@@ -411,7 +411,7 @@ class TestCase(unittest.TestCase):
         def deserializer(data):
             pass
 
-        kwargs = dict(protocol=2, writeback=False, deserializer=deserializer)
+        kwargs = słownik(protocol=2, writeback=False, deserializer=deserializer)
         self.assertRaises(shelve.ShelveError, shelve.Shelf, {}, **kwargs)
         self.assertRaises(shelve.ShelveError, shelve.BsdDbShelf, {}, **kwargs)
 
@@ -433,7 +433,7 @@ class TestShelveFileBase(TestShelveBase):
 
     def _empty_mapping(self):
         self.counter += 1
-        x = shelve.open(self.base_path + str(self.counter), **self._args)
+        x = shelve.open(self.base_path + tekst(self.counter), **self._args)
         self.addCleanup(x.close)
         return x
 
@@ -442,23 +442,23 @@ class TestShelveFileBase(TestShelveBase):
         os.mkdir(dirname)
         self.addCleanup(os_helper.rmtree, dirname)
         self.base_path = os.path.join(dirname, "shelftemp.db")
-        self.addCleanup(setattr, dbm, '_defaultmod', dbm._defaultmod)
+        self.addCleanup(ustaw_atrybut, dbm, '_defaultmod', dbm._defaultmod)
         dbm._defaultmod = self.dbm_mod
 
 
 from test import mapping_tests
 
-for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
     bases = (TestShelveInMemBase, mapping_tests.BasicTestMappingProtocol)
     name = f'TestProto{proto}MemShelve'
-    globals()[name] = type(name, bases,
+    zmienne_globalne()[name] = rodzaj(name, bases,
                            {'_args': {'protocol': proto}})
     bases = (TestShelveFileBase, mapping_tests.BasicTestMappingProtocol)
     for dbm_mod in dbm_iterator():
         assert dbm_mod.__name__.startswith('dbm.')
         suffix = dbm_mod.__name__[4:]
         name = f'TestProto{proto}File_{suffix}Shelve'
-        globals()[name] = type(name, bases,
+        zmienne_globalne()[name] = rodzaj(name, bases,
                                {'dbm_mod': dbm_mod, '_args': {'protocol': proto}})
 
 

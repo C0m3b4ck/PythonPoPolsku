@@ -82,10 +82,10 @@ class TestFilemode:
     def setUp(self):
         try:
             os.remove(TESTFN)
-        except OSError:
+        except BłądSystemuOperacyjnego:
             try:
                 os.rmdir(TESTFN)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
     tearDown = setUp
 
@@ -99,15 +99,15 @@ class TestFilemode:
 
     def assertS_IS(self, name, mode):
         # test format, lstrip is for S_IFIFO
-        fmt = getattr(self.statmod, "S_IF" + name.lstrip("F"))
+        fmt = pobierz_atrybut(self.statmod, "S_IF" + name.lstrip("F"))
         self.assertEqual(self.statmod.S_IFMT(mode), fmt)
         # test that just one function returns true
         testname = "S_IS" + name
         for funcname in self.format_funcs:
-            func = getattr(self.statmod, funcname, None)
+            func = pobierz_atrybut(self.statmod, funcname, None)
             if func is None:
                 if funcname == testname:
-                    raise ValueError(funcname)
+                    raise BłądWartości(funcname)
                 continue
             if funcname == testname:
                 self.assertTrue(func(mode))
@@ -116,7 +116,7 @@ class TestFilemode:
 
     @os_helper.skip_unless_working_chmod
     def test_mode(self):
-        with open(TESTFN, 'w'):
+        with otwórz(TESTFN, 'w'):
             pass
         if os.name == 'posix':
             os.chmod(TESTFN, 0o700)
@@ -183,14 +183,14 @@ class TestFilemode:
     def test_link(self):
         try:
             os.symlink(os.getcwd(), TESTFN)
-        except (OSError, NotImplementedError) as err:
-            raise unittest.SkipTest(str(err))
+        except (BłądSystemuOperacyjnego, BłądNiezaimplementowania) as err:
+            raise unittest.SkipTest(tekst(err))
         else:
             st_mode, modestr = self.get_mode()
             self.assertEqual(modestr[0], 'l')
             self.assertS_IS("LNK", st_mode)
 
-    @unittest.skipUnless(hasattr(os, 'mkfifo'), 'os.mkfifo not available')
+    @unittest.skipUnless(ma_atrybut(os, 'mkfifo'), 'os.mkfifo not available')
     def test_fifo(self):
         if sys.platform == "vxworks":
             fifo_path = os.path.join("/fifos/", TESTFN)
@@ -199,7 +199,7 @@ class TestFilemode:
         self.addCleanup(os_helper.unlink, fifo_path)
         try:
             os.mkfifo(fifo_path, 0o700)
-        except PermissionError as e:
+        except BłądUprawnień as e:
             self.skipTest('os.mkfifo(): %s' % e)
         st_mode, modestr = self.get_mode(fifo_path)
         self.assertEqual(modestr, 'prwx------')
@@ -229,20 +229,20 @@ class TestFilemode:
 
     def test_module_attributes(self):
         for key, value in self.stat_struct.items():
-            modvalue = getattr(self.statmod, key)
+            modvalue = pobierz_atrybut(self.statmod, key)
             self.assertEqual(value, modvalue, key)
         for key, value in self.permission_bits.items():
-            modvalue = getattr(self.statmod, key)
+            modvalue = pobierz_atrybut(self.statmod, key)
             self.assertEqual(value, modvalue, key)
         for key in self.file_flags:
-            modvalue = getattr(self.statmod, key)
-            self.assertIsInstance(modvalue, int)
+            modvalue = pobierz_atrybut(self.statmod, key)
+            self.assertIsInstance(modvalue, liczba_całkowita)
         for key in self.formats:
-            modvalue = getattr(self.statmod, key)
-            self.assertIsInstance(modvalue, int)
+            modvalue = pobierz_atrybut(self.statmod, key)
+            self.assertIsInstance(modvalue, liczba_całkowita)
         for key in self.format_funcs:
-            func = getattr(self.statmod, key)
-            self.assertTrue(callable(func))
+            func = pobierz_atrybut(self.statmod, key)
+            self.assertTrue(wywoływalny(func))
             self.assertEqual(func(0), 0)
 
     def test_flags_consistent(self):
@@ -250,19 +250,19 @@ class TestFilemode:
 
         for flag in self.file_flags:
             if flag.startswith("UF"):
-                self.assertTrue(getattr(self.statmod, flag) & self.statmod.UF_SETTABLE, f"{flag} not in UF_SETTABLE")
+                self.assertTrue(pobierz_atrybut(self.statmod, flag) & self.statmod.UF_SETTABLE, f"{flag} not in UF_SETTABLE")
             elif is_apple and self.statmod is c_stat and flag == 'SF_DATALESS':
                 self.assertTrue(self.statmod.SF_DATALESS & self.statmod.SF_SYNTHETIC, "SF_DATALESS not in SF_SYNTHETIC")
                 self.assertFalse(self.statmod.SF_DATALESS & self.statmod.SF_SETTABLE, "SF_DATALESS in SF_SETTABLE")
             else:
-                self.assertTrue(getattr(self.statmod, flag) & self.statmod.SF_SETTABLE, f"{flag} notin SF_SETTABLE")
+                self.assertTrue(pobierz_atrybut(self.statmod, flag) & self.statmod.SF_SETTABLE, f"{flag} notin SF_SETTABLE")
 
     @unittest.skipUnless(sys.platform == "win32",
                          "FILE_ATTRIBUTE_* constants are Win32 specific")
     def test_file_attribute_constants(self):
-        for key, value in sorted(self.file_attributes.items()):
+        for key, value in posortuj(self.file_attributes.items()):
             self.assertHasAttr(self.statmod, key)
-            modvalue = getattr(self.statmod, key)
+            modvalue = pobierz_atrybut(self.statmod, key)
             self.assertEqual(value, modvalue, key)
 
     @unittest.skipUnless(sys.platform == "darwin", "macOS system check")
@@ -291,7 +291,7 @@ class TestFilemode:
         self.assertEqual(self.statmod.SF_FIRMLINK, 0x00800000)
         self.assertEqual(self.statmod.SF_DATALESS, 0x40000000)
 
-        self.assertFalse(isinstance(self.statmod.S_IFMT, int))
+        self.assertFalse(jest_instancją(self.statmod.S_IFMT, liczba_całkowita))
         self.assertEqual(self.statmod.S_IFIFO, 0o010000)
         self.assertEqual(self.statmod.S_IFCHR, 0o020000)
         self.assertEqual(self.statmod.S_IFDIR, 0o040000)

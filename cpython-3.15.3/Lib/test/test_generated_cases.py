@@ -79,7 +79,7 @@ class TestEffects(unittest.TestCase):
 
 class TestGeneratedCases(unittest.TestCase):
     def setUp(self) -> None:
-        super().setUp()
+        nadklasa().setUp()
         self.maxDiff = None
 
         self.temp_dir = tempfile.gettempdir()
@@ -101,10 +101,10 @@ class TestGeneratedCases(unittest.TestCase):
                 os.remove(filename)
             except:
                 pass
-        super().tearDown()
+        nadklasa().tearDown()
 
-    def run_cases_test(self, input: str, expected: str):
-        with open(self.temp_input_filename, "w+") as temp_input:
+    def run_cases_test(self, input: tekst, expected: tekst):
+        with otwórz(self.temp_input_filename, "w+") as temp_input:
             temp_input.write(parser.BEGIN_MARKER)
             temp_input.write(input)
             temp_input.write(parser.END_MARKER)
@@ -115,7 +115,7 @@ class TestGeneratedCases(unittest.TestCase):
                 [self.temp_input_filename], self.temp_output_filename, False
             )
 
-        with open(self.temp_output_filename) as temp_output:
+        with otwórz(self.temp_output_filename) as temp_output:
             lines = temp_output.read()
             _, rest = lines.split(tier1_generator.INSTRUCTION_START_MARKER)
             instructions, labels_with_prelude_and_postlude = rest.split(tier1_generator.INSTRUCTION_END_MARKER)
@@ -411,7 +411,7 @@ class TestGeneratedCases(unittest.TestCase):
         }
         """
         output = ""
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             self.run_cases_test(input, output)
 
     def test_error_if_plain(self):
@@ -1075,7 +1075,7 @@ class TestGeneratedCases(unittest.TestCase):
         }
         """
         output = ""
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             self.run_cases_test(input, output)
 
     def test_array_of_one(self):
@@ -1117,7 +1117,7 @@ class TestGeneratedCases(unittest.TestCase):
         """
         output = """
         """
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             self.run_cases_test(input, output)
 
     def test_unused_named_values(self):
@@ -1433,7 +1433,7 @@ class TestGeneratedCases(unittest.TestCase):
 
         output = """
         """
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             self.run_cases_test(input, output)
 
     def test_array_size_inconsistency(self):
@@ -1452,7 +1452,7 @@ class TestGeneratedCases(unittest.TestCase):
 
         output = """
         """
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             self.run_cases_test(input, output)
 
     def test_stack_save_reload(self):
@@ -1527,7 +1527,7 @@ class TestGeneratedCases(unittest.TestCase):
             DISPATCH();
         }
         """
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             self.run_cases_test(input, output)
 
     def test_stack_save_only(self):
@@ -1554,7 +1554,7 @@ class TestGeneratedCases(unittest.TestCase):
             DISPATCH();
         }
         """
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             self.run_cases_test(input, output)
 
     def test_instruction_size_macro(self):
@@ -1589,7 +1589,7 @@ class TestGeneratedCases(unittest.TestCase):
         """
 
         output = ""  # No output needed as this should raise an error.
-        with self.assertRaisesRegex(SyntaxError, "All instructions containing a uop"):
+        with self.assertRaisesRegex(BłądSkładni, "All instructions containing a uop"):
             self.run_cases_test(input, output)
 
     def test_escaping_call_next_to_cmacro(self):
@@ -1675,7 +1675,7 @@ class TestGeneratedCases(unittest.TestCase):
             DEOPT_IF(escaping_call());
         }
         """
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             self.run_cases_test(input, "")
 
         input = """
@@ -1683,7 +1683,7 @@ class TestGeneratedCases(unittest.TestCase):
             EXIT_IF(escaping_call());
         }
         """
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             self.run_cases_test(input, "")
 
         input = """
@@ -1691,7 +1691,7 @@ class TestGeneratedCases(unittest.TestCase):
             ERROR_IF(escaping_call());
         }
         """
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             self.run_cases_test(input, "")
 
     def test_kill_in_wrong_order(self):
@@ -1702,7 +1702,7 @@ class TestGeneratedCases(unittest.TestCase):
             PyStackRef_CLOSE(b);
         }
         """
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             self.run_cases_test(input, "")
 
     def test_complex_label(self):
@@ -1792,9 +1792,9 @@ class TestGeneratedCases(unittest.TestCase):
             goto one;
         }
         """
-        with self.assertRaisesRegex(SyntaxError, ".*reload.*"):
+        with self.assertRaisesRegex(BłądSkładni, ".*reload.*"):
             self.run_cases_test(input1, "")
-        with self.assertRaisesRegex(SyntaxError, ".*spill.*"):
+        with self.assertRaisesRegex(BłądSkładni, ".*spill.*"):
             self.run_cases_test(input2, "")
 
 
@@ -1946,7 +1946,7 @@ class TestGeneratedCases(unittest.TestCase):
 
         macro(OP) = REGULAR + REC;
         """
-        with self.assertRaisesRegex(SyntaxError, "Recording uop"):
+        with self.assertRaisesRegex(BłądSkładni, "Recording uop"):
             self.run_cases_test(input, "")
 
     def test_multiple_consecutive_recording_uops(self):
@@ -2053,7 +2053,7 @@ class TestGeneratedCases(unittest.TestCase):
         }
         macro(OP) = _RECORD_A + _FIRST + _RECORD_B;
         """
-        with self.assertRaisesRegex(SyntaxError,
+        with self.assertRaisesRegex(BłądSkładni,
                                     "must precede all "
                                     "non-recording, non-specializing uops"):
             self.run_cases_test(input, "")
@@ -2062,7 +2062,7 @@ class TestGeneratedCases(unittest.TestCase):
 class TestRecorderTableGeneration(unittest.TestCase):
 
     def setUp(self) -> None:
-        super().setUp()
+        nadklasa().setUp()
         self.maxDiff = None
         self.temp_dir = tempfile.gettempdir()
         self.temp_input_filename = os.path.join(self.temp_dir, "input.txt")
@@ -2070,19 +2070,19 @@ class TestRecorderTableGeneration(unittest.TestCase):
     def tearDown(self) -> None:
         try:
             os.remove(self.temp_input_filename)
-        except FileNotFoundError:
+        except NieZnalezionoPliku:
             pass
-        super().tearDown()
+        nadklasa().tearDown()
 
-    def analyze_input(self, input: str):
-        with open(self.temp_input_filename, "w+") as f:
+    def analyze_input(self, input: tekst):
+        with otwórz(self.temp_input_filename, "w+") as f:
             f.write(parser.BEGIN_MARKER)
             f.write(input)
             f.write(parser.END_MARKER)
         with handle_stderr():
             return analyze_files([self.temp_input_filename])
 
-    def generate_tables(self, input: str) -> str:
+    def generate_tables(self, input: tekst) -> tekst:
         import io
         analysis = self.analyze_input(input)
         buf = io.StringIO()
@@ -2090,13 +2090,13 @@ class TestRecorderTableGeneration(unittest.TestCase):
         record_function_generator.generate_recorder_tables(analysis, out)
         return buf.getvalue()
 
-    def get_slot_map_section(self, output: str) -> str:
+    def get_slot_map_section(self, output: tekst) -> tekst:
         return output.split(
             "const _PyOpcodeRecordSlotMap _PyOpcode_RecordSlotMaps[256] = {\n",
             1,
         )[1].split("};\n\n", 1)[0]
 
-    def assert_slot_map_lines(self, output: str, *lines: str) -> None:
+    def assert_slot_map_lines(self, output: tekst, *lines: str) -> None:
         slot_map_section = self.get_slot_map_section(output)
         for line in lines:
             self.assertIn(line, slot_map_section)
@@ -2156,7 +2156,7 @@ class TestRecorderTableGeneration(unittest.TestCase):
         }
         macro(OP) = _RECORD_A + _RECORD_B + _RECORD_C + _RECORD_D + _DO_STUFF;
         """
-        with self.assertRaisesRegex(ValueError, "exceeds MAX_RECORDED_VALUES"):
+        with self.assertRaisesRegex(BłądWartości, "exceeds MAX_RECORDED_VALUES"):
             self.generate_tables(input)
 
     def test_family_member_needs_transform_only_when_shape_changes(self):
@@ -2329,7 +2329,7 @@ class TestRecorderTableGeneration(unittest.TestCase):
 
 class TestGeneratedAbstractCases(unittest.TestCase):
     def setUp(self) -> None:
-        super().setUp()
+        nadklasa().setUp()
         self.maxDiff = None
 
         self.temp_dir = tempfile.gettempdir()
@@ -2347,16 +2347,16 @@ class TestGeneratedAbstractCases(unittest.TestCase):
                 os.remove(filename)
             except:
                 pass
-        super().tearDown()
+        nadklasa().tearDown()
 
-    def run_cases_test(self, input: str, input2: str, expected: str):
-        with open(self.temp_input_filename, "w+") as temp_input:
+    def run_cases_test(self, input: tekst, input2: tekst, expected: tekst):
+        with otwórz(self.temp_input_filename, "w+") as temp_input:
             temp_input.write(parser.BEGIN_MARKER)
             temp_input.write(input)
             temp_input.write(parser.END_MARKER)
             temp_input.flush()
 
-        with open(self.temp_input2_filename, "w+") as temp_input:
+        with otwórz(self.temp_input2_filename, "w+") as temp_input:
             temp_input.write(parser.BEGIN_MARKER)
             temp_input.write(input2)
             temp_input.write(parser.END_MARKER)
@@ -2368,7 +2368,7 @@ class TestGeneratedAbstractCases(unittest.TestCase):
                 self.temp_output_filename
             )
 
-        with open(self.temp_output_filename) as temp_output:
+        with otwórz(self.temp_output_filename) as temp_output:
             lines = temp_output.readlines()
             while lines and lines[0].startswith(("// ", "#", "    #", "\n")):
                 lines.pop(0)
@@ -2473,7 +2473,7 @@ class TestGeneratedAbstractCases(unittest.TestCase):
         """
         output = """
         """
-        with self.assertRaisesRegex(ValueError, "All abstract uops"):
+        with self.assertRaisesRegex(BłądWartości, "All abstract uops"):
             self.run_cases_test(input, input2, output)
 
     def test_validate_uop_input_length_mismatch(self):
@@ -2488,7 +2488,7 @@ class TestGeneratedAbstractCases(unittest.TestCase):
         """
         output = """
         """
-        with self.assertRaisesRegex(SyntaxError,
+        with self.assertRaisesRegex(BłądSkładni,
                                     "Must have the same number of inputs"):
             self.run_cases_test(input, input2, output)
 
@@ -2504,7 +2504,7 @@ class TestGeneratedAbstractCases(unittest.TestCase):
         """
         output = """
         """
-        with self.assertRaisesRegex(SyntaxError,
+        with self.assertRaisesRegex(BłądSkładni,
                                     "Must have the same number of outputs"):
             self.run_cases_test(input, input2, output)
 
@@ -2520,7 +2520,7 @@ class TestGeneratedAbstractCases(unittest.TestCase):
         """
         output = """
         """
-        with self.assertRaisesRegex(SyntaxError,
+        with self.assertRaisesRegex(BłądSkładni,
                                     "Inputs must have equal names"):
             self.run_cases_test(input, input2, output)
 
@@ -2536,7 +2536,7 @@ class TestGeneratedAbstractCases(unittest.TestCase):
         """
         output = """
         """
-        with self.assertRaisesRegex(SyntaxError,
+        with self.assertRaisesRegex(BłądSkładni,
                                     "Outputs must have equal names"):
             self.run_cases_test(input, input2, output)
 
@@ -2630,7 +2630,7 @@ class TestGeneratedAbstractCases(unittest.TestCase):
         """
         output = """
         """
-        with self.assertRaisesRegex(SyntaxError,
+        with self.assertRaisesRegex(BłądSkładni,
                                     "Inputs must have equal sizes"):
             self.run_cases_test(input, input2, output)
 
@@ -2645,7 +2645,7 @@ class TestGeneratedAbstractCases(unittest.TestCase):
         """
         output = """
         """
-        with self.assertRaisesRegex(SyntaxError,
+        with self.assertRaisesRegex(BłądSkładni,
                                     "Outputs must have equal sizes"):
             self.run_cases_test(input, input2, output)
 
@@ -2660,7 +2660,7 @@ class TestGeneratedAbstractCases(unittest.TestCase):
         """
         output = """
         """
-        with self.assertRaisesRegex(SyntaxError,
+        with self.assertRaisesRegex(BłądSkładni,
                                     "Inputs must have equal sizes"):
             self.run_cases_test(input, input2, output)
 
@@ -3070,7 +3070,7 @@ class TestGeneratedAbstractCases(unittest.TestCase):
         """
         output = """
         """
-        with self.assertRaisesRegex(SyntaxError,
+        with self.assertRaisesRegex(BłądSkładni,
                                     "Pure evaluation cannot take array-like inputs"):
             self.run_cases_test(input, input2, output)
 

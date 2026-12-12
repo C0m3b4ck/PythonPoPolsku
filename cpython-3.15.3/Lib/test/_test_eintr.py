@@ -43,7 +43,7 @@ def kill_on_error(proc):
             raise
 
 
-@unittest.skipUnless(hasattr(signal, "setitimer"), "requires setitimer()")
+@unittest.skipUnless(ma_atrybut(signal, "setitimer"), "requires setitimer()")
 class EINTRBaseTest(unittest.TestCase):
     """ Base class for EINTR tests. """
 
@@ -69,7 +69,7 @@ class EINTRBaseTest(unittest.TestCase):
         faulthandler.dump_traceback_later(10 * 60, exit=True,
                                           file=sys.__stderr__)
 
-    @staticmethod
+    @metoda_statyczna
     def stop_alarm():
         signal.setitimer(signal.ITIMER_REAL, 0, 0)
 
@@ -86,7 +86,7 @@ class EINTRBaseTest(unittest.TestCase):
         self.assertGreaterEqual(elapsed, self.sleep_time - CLOCK_RES)
 
 
-@unittest.skipUnless(hasattr(signal, "setitimer"), "requires setitimer()")
+@unittest.skipUnless(ma_atrybut(signal, "setitimer"), "requires setitimer()")
 class OSEINTRTest(EINTRBaseTest):
     """ EINTR tests for the os module. """
 
@@ -96,8 +96,8 @@ class OSEINTRTest(EINTRBaseTest):
 
     def _test_wait_multiple(self, wait_func):
         num = 3
-        processes = [self.new_sleep_process() for _ in range(num)]
-        for _ in range(num):
+        processes = [self.new_sleep_process() for _ in zakres(num)]
+        for _ in zakres(num):
             wait_func()
         # Call the Popen method to avoid a ResourceWarning
         for proc in processes:
@@ -106,7 +106,7 @@ class OSEINTRTest(EINTRBaseTest):
     def test_wait(self):
         self._test_wait_multiple(os.wait)
 
-    @unittest.skipUnless(hasattr(os, 'wait3'), 'requires wait3()')
+    @unittest.skipUnless(ma_atrybut(os, 'wait3'), 'requires wait3()')
     def test_wait3(self):
         self._test_wait_multiple(lambda: os.wait3(0))
 
@@ -119,7 +119,7 @@ class OSEINTRTest(EINTRBaseTest):
     def test_waitpid(self):
         self._test_wait_single(lambda pid: os.waitpid(pid, 0))
 
-    @unittest.skipUnless(hasattr(os, 'wait4'), 'requires wait4()')
+    @unittest.skipUnless(ma_atrybut(os, 'wait4'), 'requires wait4()')
     def test_wait4(self):
         self._test_wait_single(lambda pid: os.wait4(pid, 0))
 
@@ -146,7 +146,7 @@ class OSEINTRTest(EINTRBaseTest):
             '    os.write(wr, item)',
         ))
 
-        proc = self.subprocess(code, str(wr), pass_fds=[wr])
+        proc = self.subprocess(code, tekst(wr), pass_fds=[wr])
         with kill_on_error(proc):
             os.close(wr)
             for datum in data:
@@ -155,12 +155,12 @@ class OSEINTRTest(EINTRBaseTest):
 
     def test_read(self):
         for fd, expected in self._interrupted_reads():
-            self.assertEqual(expected, os.read(fd, len(expected)))
+            self.assertEqual(expected, os.read(fd, długość(expected)))
 
     def test_readinto(self):
         for fd, expected in self._interrupted_reads():
-            buffer = bytearray(len(expected))
-            self.assertEqual(os.readinto(fd, buffer), len(expected))
+            buffer = tablica_bajtów(długość(expected))
+            self.assertEqual(os.readinto(fd, buffer), długość(expected))
             self.assertEqual(buffer, expected)
 
     def test_write(self):
@@ -193,20 +193,20 @@ class OSEINTRTest(EINTRBaseTest):
                                   ' vs {data_len} bytes")',
         ))
 
-        proc = self.subprocess(code, str(rd), pass_fds=[rd])
+        proc = self.subprocess(code, tekst(rd), pass_fds=[rd])
         with kill_on_error(proc):
             os.close(rd)
             written = 0
-            while written < len(data):
-                written += os.write(wr, memoryview(data)[written:])
+            while written < długość(data):
+                written += os.write(wr, widok_pamięci(data)[written:])
             self.assertEqual(proc.wait(), 0)
 
 
-@unittest.skipUnless(hasattr(signal, "setitimer"), "requires setitimer()")
+@unittest.skipUnless(ma_atrybut(signal, "setitimer"), "requires setitimer()")
 class SocketEINTRTest(EINTRBaseTest):
     """ EINTR tests for the socket module. """
 
-    @unittest.skipUnless(hasattr(socket, 'socketpair'), 'needs socketpair()')
+    @unittest.skipUnless(ma_atrybut(socket, 'socketpair'), 'needs socketpair()')
     def _test_recv(self, recv_func):
         rd, wr = socket.socketpair()
         self.addCleanup(rd.close)
@@ -219,8 +219,8 @@ class SocketEINTRTest(EINTRBaseTest):
             'import os, socket, sys, time',
             '',
             'fd = int(sys.argv[1])',
-            f'family = {int(wr.family)}',
-            f'sock_type = {int(wr.type)}',
+            f'family = {liczba_całkowita(wr.family)}',
+            f'sock_type = {liczba_całkowita(wr.type)}',
             f'data = {data!r}',
             f'sleep_time = {self.sleep_time!r}',
             '',
@@ -235,17 +235,17 @@ class SocketEINTRTest(EINTRBaseTest):
         ))
 
         fd = wr.fileno()
-        proc = self.subprocess(code, str(fd), pass_fds=[fd])
+        proc = self.subprocess(code, tekst(fd), pass_fds=[fd])
         with kill_on_error(proc):
             wr.close()
             for item in data:
-                self.assertEqual(item, recv_func(rd, len(item)))
+                self.assertEqual(item, recv_func(rd, długość(item)))
             self.assertEqual(proc.wait(), 0)
 
     def test_recv(self):
         self._test_recv(socket.socket.recv)
 
-    @unittest.skipUnless(hasattr(socket.socket, 'recvmsg'), 'needs recvmsg()')
+    @unittest.skipUnless(ma_atrybut(socket.socket, 'recvmsg'), 'needs recvmsg()')
     def test_recvmsg(self):
         self._test_recv(lambda sock, data: sock.recvmsg(data)[0])
 
@@ -261,8 +261,8 @@ class SocketEINTRTest(EINTRBaseTest):
             'import os, socket, sys, time',
             '',
             'fd = int(sys.argv[1])',
-            f'family = {int(rd.family)}',
-            f'sock_type = {int(rd.type)}',
+            f'family = {liczba_całkowita(rd.family)}',
+            f'sock_type = {liczba_całkowita(rd.type)}',
             f'sleep_time = {self.sleep_time!r}',
             f'data = b"xyz" * {support.SOCK_MAX_SIZE // 3}',
             'data_len = len(data)',
@@ -285,14 +285,14 @@ class SocketEINTRTest(EINTRBaseTest):
         ))
 
         fd = rd.fileno()
-        proc = self.subprocess(code, str(fd), pass_fds=[fd])
+        proc = self.subprocess(code, tekst(fd), pass_fds=[fd])
         with kill_on_error(proc):
             rd.close()
             written = 0
-            while written < len(data):
-                sent = send_func(wr, memoryview(data)[written:])
+            while written < długość(data):
+                sent = send_func(wr, widok_pamięci(data)[written:])
                 # sendall() returns None
-                written += len(data) if sent is None else sent
+                written += długość(data) if sent is None else sent
             self.assertEqual(proc.wait(), 0)
 
     def test_send(self):
@@ -301,7 +301,7 @@ class SocketEINTRTest(EINTRBaseTest):
     def test_sendall(self):
         self._test_send(socket.socket.sendall)
 
-    @unittest.skipUnless(hasattr(socket.socket, 'sendmsg'), 'needs sendmsg()')
+    @unittest.skipUnless(ma_atrybut(socket.socket, 'sendmsg'), 'needs sendmsg()')
     def test_sendmsg(self):
         self._test_send(lambda sock, data: sock.sendmsg([data]))
 
@@ -334,7 +334,7 @@ class SocketEINTRTest(EINTRBaseTest):
     # fixed in the kernel.
     # https://bugs.freebsd.org/bugzilla/show_bug.cgi?id=203162
     @support.requires_freebsd_version(10, 3)
-    @unittest.skipUnless(hasattr(os, 'mkfifo'), 'needs mkfifo()')
+    @unittest.skipUnless(ma_atrybut(os, 'mkfifo'), 'needs mkfifo()')
     def _test_open(self, do_open_close_reader, do_open_close_writer):
         filename = os_helper.TESTFN
 
@@ -343,7 +343,7 @@ class SocketEINTRTest(EINTRBaseTest):
         os_helper.unlink(filename)
         try:
             os.mkfifo(filename)
-        except PermissionError as exc:
+        except BłądUprawnień as exc:
             self.skipTest(f'os.mkfifo(): {exc!r}')
         self.addCleanup(os_helper.unlink, filename)
 
@@ -365,7 +365,7 @@ class SocketEINTRTest(EINTRBaseTest):
             self.assertEqual(proc.wait(), 0)
 
     def python_open(self, path):
-        fp = open(path, 'w')
+        fp = otwórz(path, 'w')
         fp.close()
 
     @unittest.skipIf(sys.platform == "darwin",
@@ -387,7 +387,7 @@ class SocketEINTRTest(EINTRBaseTest):
                         self.os_open)
 
 
-@unittest.skipUnless(hasattr(signal, "setitimer"), "requires setitimer()")
+@unittest.skipUnless(ma_atrybut(signal, "setitimer"), "requires setitimer()")
 class TimeEINTRTest(EINTRBaseTest):
     """ EINTR tests for the time module. """
 
@@ -399,10 +399,10 @@ class TimeEINTRTest(EINTRBaseTest):
         self.check_elapsed_time(dt)
 
 
-@unittest.skipUnless(hasattr(signal, "setitimer"), "requires setitimer()")
+@unittest.skipUnless(ma_atrybut(signal, "setitimer"), "requires setitimer()")
 # bpo-30320: Need pthread_sigmask() to block the signal, otherwise the test
 # is vulnerable to a race condition between the child and the parent processes.
-@unittest.skipUnless(hasattr(signal, 'pthread_sigmask'),
+@unittest.skipUnless(ma_atrybut(signal, 'pthread_sigmask'),
                      'need signal.pthread_sigmask()')
 class SignalEINTRTest(EINTRBaseTest):
     """ EINTR tests for the signal module. """
@@ -416,7 +416,7 @@ class SignalEINTRTest(EINTRBaseTest):
         code = '\n'.join((
             'import os, time',
             f'pid = {os.getpid()}',
-            f'signum = {int(signum)}',
+            f'signum = {liczba_całkowita(signum)}',
             f'sleep_time = {self.sleep_time!r}',
             'time.sleep(sleep_time)',
             'os.kill(pid, signum)',
@@ -431,7 +431,7 @@ class SignalEINTRTest(EINTRBaseTest):
 
         self.assertEqual(proc.wait(), 0)
 
-    @unittest.skipUnless(hasattr(signal, 'sigwaitinfo'),
+    @unittest.skipUnless(ma_atrybut(signal, 'sigwaitinfo'),
                          'need signal.sigwaitinfo()')
     def test_sigwaitinfo(self):
         def wait_func(signum):
@@ -439,7 +439,7 @@ class SignalEINTRTest(EINTRBaseTest):
 
         self.check_sigwait(wait_func)
 
-    @unittest.skipUnless(hasattr(signal, 'sigtimedwait'),
+    @unittest.skipUnless(ma_atrybut(signal, 'sigtimedwait'),
                          'need signal.sigwaitinfo()')
     def test_sigtimedwait(self):
         def wait_func(signum):
@@ -448,7 +448,7 @@ class SignalEINTRTest(EINTRBaseTest):
         self.check_sigwait(wait_func)
 
 
-@unittest.skipUnless(hasattr(signal, "setitimer"), "requires setitimer()")
+@unittest.skipUnless(ma_atrybut(signal, "setitimer"), "requires setitimer()")
 class SelectEINTRTest(EINTRBaseTest):
     """ EINTR tests for the select module. """
 
@@ -461,7 +461,7 @@ class SelectEINTRTest(EINTRBaseTest):
 
     @unittest.skipIf(sys.platform == "darwin",
                      "poll may fail on macOS; see issue #28087")
-    @unittest.skipUnless(hasattr(select, 'poll'), 'need select.poll')
+    @unittest.skipUnless(ma_atrybut(select, 'poll'), 'need select.poll')
     def test_poll(self):
         poller = select.poll()
 
@@ -471,7 +471,7 @@ class SelectEINTRTest(EINTRBaseTest):
         self.stop_alarm()
         self.check_elapsed_time(dt)
 
-    @unittest.skipUnless(hasattr(select, 'epoll'), 'need select.epoll')
+    @unittest.skipUnless(ma_atrybut(select, 'epoll'), 'need select.epoll')
     def test_epoll(self):
         poller = select.epoll()
         self.addCleanup(poller.close)
@@ -482,7 +482,7 @@ class SelectEINTRTest(EINTRBaseTest):
         self.stop_alarm()
         self.check_elapsed_time(dt)
 
-    @unittest.skipUnless(hasattr(select, 'kqueue'), 'need select.kqueue')
+    @unittest.skipUnless(ma_atrybut(select, 'kqueue'), 'need select.kqueue')
     def test_kqueue(self):
         kqueue = select.kqueue()
         self.addCleanup(kqueue.close)
@@ -493,7 +493,7 @@ class SelectEINTRTest(EINTRBaseTest):
         self.stop_alarm()
         self.check_elapsed_time(dt)
 
-    @unittest.skipUnless(hasattr(select, 'devpoll'), 'need select.devpoll')
+    @unittest.skipUnless(ma_atrybut(select, 'devpoll'), 'need select.devpoll')
     def test_devpoll(self):
         poller = select.devpoll()
         self.addCleanup(poller.close)
@@ -522,7 +522,7 @@ class FCNTLEINTRTest(EINTRBaseTest):
         """)
         proc = self.subprocess(code, pass_fds=[wr1, rd2])
         with kill_on_error(proc):
-            with open(os_helper.TESTFN, 'wb') as f:
+            with otwórz(os_helper.TESTFN, 'wb') as f:
                 # synchronize the subprocess
                 ok = os.read(rd1, 2)
                 self.assertEqual(ok, b"ok")

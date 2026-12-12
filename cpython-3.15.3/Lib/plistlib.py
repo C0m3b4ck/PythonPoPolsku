@@ -71,7 +71,7 @@ from xml.parsers.expat import ParserCreate
 
 
 PlistFormat = enum.Enum('PlistFormat', 'FMT_XML FMT_BINARY', module=__name__)
-globals().update(PlistFormat.__members__)
+zmienne_globalne().update(PlistFormat.__members__)
 
 # Data larger than this will be read in chunks, to prevent extreme
 # overallocation.
@@ -79,30 +79,30 @@ _MIN_READ_BUF_SIZE = 1 << 20
 
 class UID:
     def __init__(self, data):
-        if not isinstance(data, int):
-            raise TypeError("data must be an int")
+        if not jest_instancją(data, liczba_całkowita):
+            raise BłądTypu("data must be an int")
         if data >= 1 << 64:
-            raise ValueError("UIDs cannot be >= 2**64")
+            raise BłądWartości("UIDs cannot be >= 2**64")
         if data < 0:
-            raise ValueError("UIDs must be positive")
+            raise BłądWartości("UIDs must be positive")
         self.data = data
 
     def __index__(self):
         return self.data
 
     def __repr__(self):
-        return "%s(%s)" % (self.__class__.__name__, repr(self.data))
+        return "%s(%s)" % (self.__class__.__name__, reprezentacja(self.data))
 
     def __reduce__(self):
         return self.__class__, (self.data,)
 
     def __eq__(self, other):
-        if not isinstance(other, UID):
-            return NotImplemented
+        if not jest_instancją(other, UID):
+            return Niezaimplementowane
         return self.data == other.data
 
     def __hash__(self):
-        return hash(self.data)
+        return skrót(self.data)
 
 #
 # XML support
@@ -125,7 +125,7 @@ def _encode_base64(s, maxlinelength=76):
     return binascii.b2a_base64(s, wrapcol=maxlinelength, newline=False)
 
 def _decode_base64(s):
-    if isinstance(s, str):
+    if jest_instancją(s, tekst):
         return binascii.a2b_base64(s.encode("utf-8"))
 
     else:
@@ -145,7 +145,7 @@ def _date_from_string(s, aware_datetime):
         val = gd[key]
         if val is None:
             break
-        lst.append(int(val))
+        lst.append(liczba_całkowita(val))
     if aware_datetime:
         return datetime.datetime(*lst, tzinfo=datetime.UTC)
     return datetime.datetime(*lst)
@@ -168,20 +168,20 @@ def _dict_items(d, sort_keys, skipkeys):
     items = d.items()
     if sort_keys:
         if skipkeys:
-            items = [item for item in items if isinstance(item[0], str)]
+            items = [item for item in items if jest_instancją(item[0], tekst)]
             items.sort()
         else:
             for key in d:
-                if not isinstance(key, str):
-                    raise TypeError("keys must be strings")
-            items = sorted(items)
+                if not jest_instancją(key, tekst):
+                    raise BłądTypu("keys must be strings")
+            items = posortuj(items)
     return items
 
 
 def _escape(text):
     m = _controlCharPat.search(text)
     if m is not None:
-        raise ValueError("strings can't contain control characters; "
+        raise BłądWartości("strings can't contain control characters; "
                          "use bytes instead")
     text = text.replace("\r\n", "\n")       # convert DOS line endings
     text = text.replace("\r", "\n")         # convert Mac line endings
@@ -215,12 +215,12 @@ class _PlistParser:
 
     def handle_begin_element(self, element, attrs):
         self.data = []
-        handler = getattr(self, "begin_" + element, None)
+        handler = pobierz_atrybut(self, "begin_" + element, None)
         if handler is not None:
             handler(attrs)
 
     def handle_end_element(self, element):
-        handler = getattr(self, "end_" + element, None)
+        handler = pobierz_atrybut(self, "end_" + element, None)
         if handler is not None:
             handler()
 
@@ -229,8 +229,8 @@ class _PlistParser:
 
     def add_object(self, value):
         if self.current_key is not None:
-            if not isinstance(self.stack[-1], dict):
-                raise ValueError("unexpected element at line %d" %
+            if not jest_instancją(self.stack[-1], słownik):
+                raise BłądWartości("unexpected element at line %d" %
                                  self.parser.CurrentLineNumber)
             self.stack[-1][self.current_key] = value
             self.current_key = None
@@ -238,8 +238,8 @@ class _PlistParser:
             # this is the root object
             self.root = value
         else:
-            if not isinstance(self.stack[-1], list):
-                raise ValueError("unexpected element at line %d" %
+            if not jest_instancją(self.stack[-1], lista):
+                raise BłądWartości("unexpected element at line %d" %
                                  self.parser.CurrentLineNumber)
             self.stack[-1].append(value)
 
@@ -257,13 +257,13 @@ class _PlistParser:
 
     def end_dict(self):
         if self.current_key:
-            raise ValueError("missing value for key '%s' at line %d" %
+            raise BłądWartości("missing value for key '%s' at line %d" %
                              (self.current_key,self.parser.CurrentLineNumber))
         self.stack.pop()
 
     def end_key(self):
-        if self.current_key or not isinstance(self.stack[-1], dict):
-            raise ValueError("unexpected key at line %d" %
+        if self.current_key or not jest_instancją(self.stack[-1], słownik):
+            raise BłądWartości("unexpected key at line %d" %
                              self.parser.CurrentLineNumber)
         self.current_key = self.get_data()
 
@@ -284,12 +284,12 @@ class _PlistParser:
     def end_integer(self):
         raw = self.get_data()
         if raw.startswith('0x') or raw.startswith('0X'):
-            self.add_object(int(raw, 16))
+            self.add_object(liczba_całkowita(raw, 16))
         else:
-            self.add_object(int(raw))
+            self.add_object(liczba_całkowita(raw))
 
     def end_real(self):
-        self.add_object(float(self.get_data()))
+        self.add_object(liczba_zmiennoprzecinkowa(self.get_data()))
 
     def end_string(self):
         self.add_object(self.get_data())
@@ -333,7 +333,7 @@ class _DumbXMLWriter:
             # plist has fixed encoding of utf-8
 
             # XXX: is this test needed?
-            if isinstance(line, str):
+            if jest_instancją(line, tekst):
                 line = line.encode('utf-8')
             self.file.write(self._indent_level * self.indent)
             self.file.write(line)
@@ -358,7 +358,7 @@ class _PlistWriter(_DumbXMLWriter):
         self.writeln("</plist>")
 
     def write_value(self, value):
-        if isinstance(value, str):
+        if jest_instancją(value, tekst):
             self.simple_element("string", value)
 
         elif value is True:
@@ -367,36 +367,36 @@ class _PlistWriter(_DumbXMLWriter):
         elif value is False:
             self.simple_element("false")
 
-        elif isinstance(value, int):
+        elif jest_instancją(value, liczba_całkowita):
             if -1 << 63 <= value < 1 << 64:
                 self.simple_element("integer", "%d" % value)
             else:
-                raise OverflowError(value)
+                raise BłądPrzepełnienia(value)
 
-        elif isinstance(value, float):
-            self.simple_element("real", repr(value))
+        elif jest_instancją(value, liczba_zmiennoprzecinkowa):
+            self.simple_element("real", reprezentacja(value))
 
-        elif isinstance(value, (dict, frozendict)):
+        elif jest_instancją(value, (słownik, słownik_stały)):
             self.write_dict(value)
 
-        elif isinstance(value, (bytes, bytearray)):
+        elif jest_instancją(value, (bajty, tablica_bajtów)):
             self.write_bytes(value)
 
-        elif isinstance(value, datetime.datetime):
+        elif jest_instancją(value, datetime.datetime):
             self.simple_element("date",
                                 _date_to_string(value, self._aware_datetime))
 
-        elif isinstance(value, (tuple, list)):
+        elif jest_instancją(value, (krotka, lista)):
             self.write_array(value)
 
         else:
-            raise TypeError("unsupported type: %s" % type(value))
+            raise BłądTypu("unsupported type: %s" % rodzaj(value))
 
     def write_bytes(self, data):
         self.begin_element("data")
         self._indent_level -= 1
-        wrapcol = 76 - len((self.indent * self._indent_level).expandtabs())
-        wrapcol = max(16, wrapcol)
+        wrapcol = 76 - długość((self.indent * self._indent_level).expandtabs())
+        wrapcol = maksimum(16, wrapcol)
         encoded = binascii.b2a_base64(data, wrapcol=wrapcol, newline=False)
         for line in encoded.split(b"\n"):
             if line:
@@ -409,10 +409,10 @@ class _PlistWriter(_DumbXMLWriter):
             self.begin_element("dict")
             items = _dict_items(d, self._sort_keys, self._skipkeys)
             for key, value in items:
-                if not isinstance(key, str):
+                if not jest_instancją(key, tekst):
                     if self._skipkeys:
                         continue
-                    raise TypeError("keys must be strings")
+                    raise BłądTypu("keys must be strings")
                 self.simple_element("key", key)
                 self.write_value(value)
             self.end_element("dict")
@@ -454,7 +454,7 @@ def _is_fmt_xml(header):
 
         for start in prefixes:
             prefix = bom + start.decode('ascii').encode(encoding)
-            if header[:len(prefix)] == prefix:
+            if header[:długość(prefix)] == prefix:
                 return True
 
     return False
@@ -464,13 +464,13 @@ def _is_fmt_xml(header):
 #
 
 
-class InvalidFileException (ValueError):
+class InvalidFileException (BłądWartości):
     def __init__(self, message="Invalid file"):
-        ValueError.__init__(self, message)
+        BłądWartości.__init__(self, message)
 
-_BINARY_FORMAT = frozendict({1: 'B', 2: 'H', 4: 'L', 8: 'Q'})
+_BINARY_FORMAT = słownik_stały({1: 'B', 2: 'H', 4: 'L', 8: 'Q'})
 
-_undefined = object()
+_undefined = obiekt()
 
 class _BinaryPlistParser:
     """
@@ -494,7 +494,7 @@ class _BinaryPlistParser:
             self._fp = fp
             self._fp.seek(-32, os.SEEK_END)
             trailer = self._fp.read(32)
-            if len(trailer) != 32:
+            if długość(trailer) != 32:
                 raise InvalidFileException()
             (
                 offset_size, self._ref_size, num_objects, top_object,
@@ -505,8 +505,8 @@ class _BinaryPlistParser:
             self._objects = [_undefined] * num_objects
             return self._read_object(top_object)
 
-        except (OSError, IndexError, struct.error, OverflowError,
-                ValueError):
+        except (BłądSystemuOperacyjnego, BłądIndeksu, struct.error, BłądPrzepełnienia,
+                BłądWartości):
             raise InvalidFileException()
 
     def _get_size(self, tokenL):
@@ -520,14 +520,14 @@ class _BinaryPlistParser:
         return tokenL
 
     def _read(self, size):
-        cursize = min(size, _MIN_READ_BUF_SIZE)
+        cursize = minimum(size, _MIN_READ_BUF_SIZE)
         data = self._fp.read(cursize)
         while True:
-            if len(data) != cursize:
+            if długość(data) != cursize:
                 raise InvalidFileException
             if cursize == size:
                 return data
-            delta = min(cursize, size - cursize)
+            delta = minimum(cursize, size - cursize)
             data += self._fp.read(delta)
             cursize += delta
 
@@ -538,8 +538,8 @@ class _BinaryPlistParser:
         else:
             if not size:
                 raise InvalidFileException()
-            return tuple(int.from_bytes(data[i: i + size], 'big')
-                         for i in range(0, size * n, size))
+            return krotka(liczba_całkowita.from_bytes(data[i: i + size], 'big')
+                         for i in zakres(0, size * n, size))
 
     def _read_refs(self, n):
         return self._read_ints(n, self._ref_size)
@@ -575,7 +575,7 @@ class _BinaryPlistParser:
             result = b''
 
         elif tokenH == 0x10:  # int
-            result = int.from_bytes(self._fp.read(1 << tokenL),
+            result = liczba_całkowita.from_bytes(self._fp.read(1 << tokenL),
                                     'big', signed=tokenL >= 3)
 
         elif token == 0x22: # real
@@ -610,7 +610,7 @@ class _BinaryPlistParser:
 
         elif tokenH == 0x80:  # UID
             # used by Key-Archiver plist files
-            result = UID(int.from_bytes(self._fp.read(1 + tokenL), 'big'))
+            result = UID(liczba_całkowita.from_bytes(self._fp.read(1 + tokenL), 'big'))
 
         elif tokenH == 0xA0:  # array
             s = self._get_size(tokenL)
@@ -633,9 +633,9 @@ class _BinaryPlistParser:
             result = self._dict_type()
             self._objects[ref] = result
             try:
-                for k, o in zip(key_refs, obj_refs):
+                for k, o in spakuj(key_refs, obj_refs):
                     result[self._read_object(k)] = self._read_object(o)
-            except TypeError:
+            except BłądTypu:
                 raise InvalidFileException()
         else:
             raise InvalidFileException()
@@ -656,9 +656,9 @@ def _count_to_size(count):
     else:
         return 8
 
-_scalars = (str, int, float, datetime.datetime, bytes)
+_scalars = (tekst, liczba_całkowita, liczba_zmiennoprzecinkowa, datetime.datetime, bajty)
 
-class _BinaryPlistWriter (object):
+class _BinaryPlistWriter (obiekt):
     def __init__(self, fp, sort_keys, skipkeys, aware_datetime=False):
         self._fp = fp
         self._sort_keys = sort_keys
@@ -682,7 +682,7 @@ class _BinaryPlistWriter (object):
 
         # Size of object references in serialized containers
         # depends on the number of objects in the plist.
-        num_objects = len(self._objlist)
+        num_objects = długość(self._objlist)
         self._object_offsets = [0]*num_objects
         self._ref_size = _count_to_size(num_objects)
 
@@ -714,46 +714,46 @@ class _BinaryPlistWriter (object):
         # First check if the object is in the object table, not used for
         # containers to ensure that two subcontainers with the same contents
         # will be serialized as distinct values.
-        if isinstance(value, _scalars):
-            if (type(value), value) in self._objtable:
+        if jest_instancją(value, _scalars):
+            if (rodzaj(value), value) in self._objtable:
                 return
 
-        elif id(value) in self._objidtable:
+        elif identyfikator(value) in self._objidtable:
             return
 
         # Add to objectreference map
-        refnum = len(self._objlist)
+        refnum = długość(self._objlist)
         self._objlist.append(value)
-        if isinstance(value, _scalars):
-            self._objtable[(type(value), value)] = refnum
+        if jest_instancją(value, _scalars):
+            self._objtable[(rodzaj(value), value)] = refnum
         else:
-            self._objidtable[id(value)] = refnum
+            self._objidtable[identyfikator(value)] = refnum
 
         # And finally recurse into containers
-        if isinstance(value, (dict, frozendict)):
+        if jest_instancją(value, (słownik, słownik_stały)):
             keys = []
             values = []
             items = _dict_items(value, self._sort_keys, self._skipkeys)
             for k, v in items:
-                if not isinstance(k, str):
+                if not jest_instancją(k, tekst):
                     if self._skipkeys:
                         continue
-                    raise TypeError("keys must be strings")
+                    raise BłądTypu("keys must be strings")
                 keys.append(k)
                 values.append(v)
 
             for o in itertools.chain(keys, values):
                 self._flatten(o)
 
-        elif isinstance(value, (list, tuple)):
+        elif jest_instancją(value, (lista, krotka)):
             for o in value:
                 self._flatten(o)
 
     def _getrefnum(self, value):
-        if isinstance(value, _scalars):
-            return self._objtable[(type(value), value)]
+        if jest_instancją(value, _scalars):
+            return self._objtable[(rodzaj(value), value)]
         else:
-            return self._objidtable[id(value)]
+            return self._objidtable[identyfikator(value)]
 
     def _write_size(self, token, size):
         if size < 15:
@@ -783,12 +783,12 @@ class _BinaryPlistWriter (object):
         elif value is True:
             self._fp.write(b'\x09')
 
-        elif isinstance(value, int):
+        elif jest_instancją(value, liczba_całkowita):
             if value < 0:
                 try:
                     self._fp.write(struct.pack('>Bq', 0x13, value))
                 except struct.error:
-                    raise OverflowError(value) from None
+                    raise BłądPrzepełnienia(value) from None
             elif value < 1 << 8:
                 self._fp.write(struct.pack('>BB', 0x10, value))
             elif value < 1 << 16:
@@ -800,12 +800,12 @@ class _BinaryPlistWriter (object):
             elif value < 1 << 64:
                 self._fp.write(b'\x14' + value.to_bytes(16, 'big', signed=True))
             else:
-                raise OverflowError(value)
+                raise BłądPrzepełnienia(value)
 
-        elif isinstance(value, float):
+        elif jest_instancją(value, liczba_zmiennoprzecinkowa):
             self._fp.write(struct.pack('>Bd', 0x23, value))
 
-        elif isinstance(value, datetime.datetime):
+        elif jest_instancją(value, datetime.datetime):
             if self._aware_datetime:
                 dt = value.astimezone(datetime.UTC)
                 offset = dt - datetime.datetime(2001, 1, 1, tzinfo=datetime.UTC)
@@ -814,23 +814,23 @@ class _BinaryPlistWriter (object):
                 f = (value - datetime.datetime(2001, 1, 1)).total_seconds()
             self._fp.write(struct.pack('>Bd', 0x33, f))
 
-        elif isinstance(value, (bytes, bytearray)):
-            self._write_size(0x40, len(value))
+        elif jest_instancją(value, (bajty, tablica_bajtów)):
+            self._write_size(0x40, długość(value))
             self._fp.write(value)
 
-        elif isinstance(value, str):
+        elif jest_instancją(value, tekst):
             try:
                 t = value.encode('ascii')
-                self._write_size(0x50, len(value))
-            except UnicodeEncodeError:
+                self._write_size(0x50, długość(value))
+            except BłądKodowaniaUnicode:
                 t = value.encode('utf-16be')
-                self._write_size(0x60, len(t) // 2)
+                self._write_size(0x60, długość(t) // 2)
 
             self._fp.write(t)
 
-        elif isinstance(value, UID):
+        elif jest_instancją(value, UID):
             if value.data < 0:
-                raise ValueError("UIDs must be positive")
+                raise BłądWartości("UIDs must be positive")
             elif value.data < 1 << 8:
                 self._fp.write(struct.pack('>BB', 0x80, value))
             elif value.data < 1 << 16:
@@ -840,33 +840,33 @@ class _BinaryPlistWriter (object):
             elif value.data < 1 << 64:
                 self._fp.write(struct.pack('>BQ', 0x87, value))
             else:
-                raise OverflowError(value)
+                raise BłądPrzepełnienia(value)
 
-        elif isinstance(value, (list, tuple)):
+        elif jest_instancją(value, (lista, krotka)):
             refs = [self._getrefnum(o) for o in value]
-            s = len(refs)
+            s = długość(refs)
             self._write_size(0xA0, s)
             self._fp.write(struct.pack(f'>{s}{self._ref_format}', *refs))
 
-        elif isinstance(value, (dict, frozendict)):
+        elif jest_instancją(value, (słownik, słownik_stały)):
             keyRefs, valRefs = [], []
 
             rootItems = _dict_items(value, self._sort_keys, self._skipkeys)
             for k, v in rootItems:
-                if not isinstance(k, str):
+                if not jest_instancją(k, tekst):
                     if self._skipkeys:
                         continue
-                    raise TypeError("keys must be strings")
+                    raise BłądTypu("keys must be strings")
                 keyRefs.append(self._getrefnum(k))
                 valRefs.append(self._getrefnum(v))
 
-            s = len(keyRefs)
+            s = długość(keyRefs)
             self._write_size(0xD0, s)
             self._fp.write(struct.pack(f'>{s}{self._ref_format}', *keyRefs))
             self._fp.write(struct.pack(f'>{s}{self._ref_format}', *valRefs))
 
         else:
-            raise TypeError(value)
+            raise BłądTypu(value)
 
 
 def _is_fmt_binary(header):
@@ -877,13 +877,13 @@ def _is_fmt_binary(header):
 # Generic bits
 #
 
-_FORMATS=frozendict({
-    FMT_XML: frozendict(
+_FORMATS=słownik_stały({
+    FMT_XML: słownik_stały(
         detect=_is_fmt_xml,
         parser=_PlistParser,
         writer=_PlistWriter,
     ),
-    FMT_BINARY: frozendict(
+    FMT_BINARY: słownik_stały(
         detect=_is_fmt_binary,
         parser=_BinaryPlistParser,
         writer=_BinaryPlistWriter,
@@ -891,7 +891,7 @@ _FORMATS=frozendict({
 })
 
 
-def load(fp, *, fmt=None, dict_type=dict, aware_datetime=False):
+def load(fp, *, fmt=None, dict_type=słownik, aware_datetime=False):
     """Read a .plist file. 'fp' should be a readable and binary file object.
     Return the unpacked root object (which usually is a dictionary).
     """
@@ -913,13 +913,13 @@ def load(fp, *, fmt=None, dict_type=dict, aware_datetime=False):
     return p.parse(fp)
 
 
-def loads(value, *, fmt=None, dict_type=dict, aware_datetime=False):
+def loads(value, *, fmt=None, dict_type=słownik, aware_datetime=False):
     """Read a .plist file from a bytes object.
     Return the unpacked root object (which usually is a dictionary).
     """
-    if isinstance(value, str):
+    if jest_instancją(value, tekst):
         if fmt == FMT_BINARY:
-            raise TypeError("value must be bytes-like object when fmt is "
+            raise BłądTypu("value must be bytes-like object when fmt is "
                             "FMT_BINARY")
         value = value.encode()
     fp = BytesIO(value)
@@ -932,7 +932,7 @@ def dump(value, fp, *, fmt=FMT_XML, sort_keys=True, skipkeys=False,
     binary file object.
     """
     if fmt not in _FORMATS:
-        raise ValueError("Unsupported format: %r"%(fmt,))
+        raise BłądWartości("Unsupported format: %r"%(fmt,))
 
     writer = _FORMATS[fmt]["writer"](fp, sort_keys=sort_keys, skipkeys=skipkeys,
                                      aware_datetime=aware_datetime)

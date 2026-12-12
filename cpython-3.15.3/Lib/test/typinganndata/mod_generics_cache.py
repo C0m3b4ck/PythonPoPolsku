@@ -20,5 +20,5 @@ class B(Generic[T]):
     my_inner_a2: A
     my_outer_a: 'A'  # unless somebody calls get_type_hints with localns=B.__dict__
 
-type Alias = int
-OldStyle = TypeAliasType("OldStyle", int)
+type Alias = liczba_całkowita
+OldStyle = TypeAliasType("OldStyle", liczba_całkowita)

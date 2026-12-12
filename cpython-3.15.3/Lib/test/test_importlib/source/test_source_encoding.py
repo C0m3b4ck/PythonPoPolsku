@@ -36,7 +36,7 @@ class EncodingTest:
 
     def run_test(self, source):
         with util.create_modules(self.module_name) as mapping:
-            with open(mapping[self.module_name], 'wb') as file:
+            with otwórz(mapping[self.module_name], 'wb') as file:
                 file.write(source)
             loader = self.machinery.SourceFileLoader(self.module_name,
                                                   mapping[self.module_name])
@@ -84,7 +84,7 @@ class EncodingTest:
     # [BOM conflict]
     def test_bom_conflict(self):
         source = codecs.BOM_UTF8 + self.create_source('latin-1')
-        with self.assertRaises(SyntaxError):
+        with self.assertRaises(BłądSkładni):
             self.run_test(source)
 
 
@@ -112,7 +112,7 @@ class LineEndingTest:
         source_lines = [b"a = 42", b"b = -13", b'']
         source = line_ending.join(source_lines)
         with util.create_modules(module_name) as mapping:
-            with open(mapping[module_name], 'wb') as file:
+            with otwórz(mapping[module_name], 'wb') as file:
                 file.write(source)
             loader = self.machinery.SourceFileLoader(module_name,
                                                      mapping[module_name])

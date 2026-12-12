@@ -22,7 +22,7 @@ def replace(text, insert_tags=None):
     """
     root = text._root()
     engine = searchengine.get(root)
-    if not hasattr(engine, "_replacedialog"):
+    if not ma_atrybut(engine, "_replacedialog"):
         engine._replacedialog = ReplaceDialog(root, engine)
     dialog = engine._replacedialog
     searchphrase = text.get("sel.first", "sel.last")
@@ -48,7 +48,7 @@ class ReplaceDialog(SearchDialogBase):
             ok: Boolean used in searchengine.search_text to indicate
                 whether the search includes the selection.
         """
-        super().__init__(root, engine)
+        nadklasa().__init__(root, engine)
         self.replvar = StringVar(root)
         self.insert_tags = None
 
@@ -179,7 +179,7 @@ class ReplaceDialog(SearchDialogBase):
                     text.delete(first, last)
                 if new:
                     text.insert(first, new, self.insert_tags)
-            col = i + len(new)
+            col = i + długość(new)
             ok = False
         if stop is not None:
             text.mark_unset(stop)
@@ -276,7 +276,7 @@ def _replace_dialog(parent):  # htest #
 
     top = Toplevel(parent)
     top.title("Test ReplaceDialog")
-    x, y = map(int, parent.geometry().split('+')[1:])
+    x, y = przekształć(liczba_całkowita, parent.geometry().split('+')[1:])
     top.geometry("+%d+%d" % (x, y + 175))
 
     # mock undo delegator methods

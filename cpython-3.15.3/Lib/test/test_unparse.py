@@ -138,7 +138,7 @@ class ASTTestCase(ASTTestMixin, unittest.TestCase):
             ast2 = ast.parse(code2, **kwargs)
             self.assertASTEqual(ast1, ast2)
 
-    def check_invalid(self, node, raises=ValueError):
+    def check_invalid(self, node, raises=BłądWartości):
         with self.subTest(node=node):
             self.assertRaises(raises, ast.unparse, node)
 
@@ -343,13 +343,13 @@ class UnparseTestCase(ASTTestCase):
 
     def test_nan(self):
         self.assertASTEqual(
-            ast.parse(ast.unparse(ast.Constant(value=float('nan')))),
+            ast.parse(ast.unparse(ast.Constant(value=liczba_zmiennoprzecinkowa('nan')))),
             ast.parse('1e1000 - 1e1000')
         )
 
     def test_min_int(self):
-        self.check_ast_roundtrip(str(-(2 ** 31)))
-        self.check_ast_roundtrip(str(-(2 ** 63)))
+        self.check_ast_roundtrip(tekst(-(2 ** 31)))
+        self.check_ast_roundtrip(tekst(-(2 ** 63)))
 
     def test_imaginary_literals(self):
         self.check_ast_roundtrip("7j")
@@ -901,13 +901,13 @@ class CosmeticTestCase(ASTTestCase):
         msg = re.escape('"\\ " is an invalid escape sequence. '
                         'Such sequences will not work in the future. '
                         'Did you mean "\\\\ "? A raw string is also an option.')
-        with self.assertWarnsRegex(SyntaxWarning, msg):
+        with self.assertWarnsRegex(OstrzeżenieSkładni, msg):
             self.check_ast_roundtrip("""f"{x:\\ }" """)
         self.check_ast_roundtrip("""f"{x:\\n}" """)
 
         self.check_ast_roundtrip("""f"{x:\\\\ }" """)
 
-        with self.assertWarnsRegex(SyntaxWarning, msg):
+        with self.assertWarnsRegex(OstrzeżenieSkładni, msg):
             self.check_ast_roundtrip("""f"{x:\\\\\\ }" """)
         self.check_ast_roundtrip("""f"{x:\\\\\\n}" """)
 
@@ -1056,7 +1056,7 @@ class DirectoryTestCase(ASTTestCase):
 
     _files_to_test = None
 
-    @classmethod
+    @metoda_klasowa
     def files_to_test(cls):
 
         if cls._files_to_test is not None:
@@ -1075,11 +1075,11 @@ class DirectoryTestCase(ASTTestCase):
             tests_to_run_always = {item for item in items if
                                    item.name in cls.run_always_files}
 
-            items = set(random.sample(items, 10))
+            items = zbiór(random.sample(items, 10))
 
             # Make sure that at least tests that heavily use grammar features are
             # always considered in order to reduce the chance of missing something.
-            items = list(items | tests_to_run_always)
+            items = lista(items | tests_to_run_always)
 
         # bpo-31174: Store the names sample to always test the same files.
         # It prevents false alarms when hunting reference leaks.
@@ -1089,11 +1089,11 @@ class DirectoryTestCase(ASTTestCase):
 
     def test_files(self):
         with warnings.catch_warnings():
-            warnings.simplefilter('ignore', SyntaxWarning)
+            warnings.simplefilter('ignore', OstrzeżenieSkładni)
 
             for item in self.files_to_test():
                 if test.support.verbose:
-                    print(f"Testing {item.absolute()}")
+                    wyświetl(f"Testing {item.absolute()}")
 
                 with self.subTest(filename=item):
                     source = read_pyfile(item)

@@ -60,9 +60,9 @@ def _nan_equal(a, b):
 
     NAN payloads are not compared.
     """
-    if type(a) is not type(b):
+    if rodzaj(a) is not rodzaj(b):
         return False
-    if isinstance(a, float):
+    if jest_instancją(a, liczba_zmiennoprzecinkowa):
         return math.isnan(a) and math.isnan(b)
     aexp = a.as_tuple()[2]
     bexp = b.as_tuple()[2]
@@ -79,9 +79,9 @@ def _calc_errors(actual, expected):
 
     Returns the (absolute error, relative error) between the two arguments.
     """
-    base = max(abs(actual), abs(expected))
-    abs_err = abs(actual - expected)
-    rel_err = abs_err/base if base else float('inf')
+    base = maksimum(bezwzględna(actual), bezwzględna(expected))
+    abs_err = bezwzględna(actual - expected)
+    rel_err = abs_err/base if base else liczba_zmiennoprzecinkowa('inf')
     return (abs_err, rel_err)
 
 
@@ -120,7 +120,7 @@ def approx_equal(x, y, tol=1e-12, rel=1e-7):
     comparisons of infinities with finite numbers.
     """
     if tol < 0 or rel < 0:
-        raise ValueError('error tolerances must be non-negative')
+        raise BłądWartości('error tolerances must be non-negative')
     # NANs are never equal to anything, approximately or otherwise.
     if math.isnan(x) or math.isnan(y):
         return False
@@ -133,8 +133,8 @@ def approx_equal(x, y, tol=1e-12, rel=1e-7):
         # one infinity and one finite number.
         return False
     # Two finite numbers.
-    actual_error = abs(x - y)
-    allowed_error = max(tol, rel*max(abs(x), abs(y)))
+    actual_error = bezwzględna(x - y)
+    allowed_error = maksimum(tol, rel*maksimum(bezwzględna(x), bezwzględna(y)))
     return actual_error <= allowed_error
 
 
@@ -197,12 +197,12 @@ class TestModules(unittest.TestCase):
 
     def test_py_functions(self):
         for fname in self.func_names:
-            self.assertEqual(getattr(py_statistics, fname).__module__, 'statistics')
+            self.assertEqual(pobierz_atrybut(py_statistics, fname).__module__, 'statistics')
 
     @unittest.skipUnless(c_statistics, 'requires _statistics')
     def test_c_functions(self):
         for fname in self.func_names:
-            self.assertEqual(getattr(c_statistics, fname).__module__, '_statistics')
+            self.assertEqual(pobierz_atrybut(c_statistics, fname).__module__, '_statistics')
 
 
 class NumericTestCase(unittest.TestCase):
@@ -250,8 +250,8 @@ class NumericTestCase(unittest.TestCase):
         if rel is None:
             rel = self.rel
         if (
-                isinstance(first, collections.abc.Sequence) and
-                isinstance(second, collections.abc.Sequence)
+                jest_instancją(first, collections.abc.Sequence) and
+                jest_instancją(second, collections.abc.Sequence)
             ):
             check = self._check_approx_seq
         else:
@@ -259,14 +259,14 @@ class NumericTestCase(unittest.TestCase):
         check(first, second, tol, rel, msg)
 
     def _check_approx_seq(self, first, second, tol, rel, msg):
-        if len(first) != len(second):
+        if długość(first) != długość(second):
             standardMsg = (
                 "sequences differ in length: %d items != %d items"
-                % (len(first), len(second))
+                % (długość(first), długość(second))
                 )
             msg = self._formatMessage(msg, standardMsg)
             raise self.failureException(msg)
-        for i, (a,e) in enumerate(zip(first, second)):
+        for i, (a,e) in wylicz(spakuj(first, second)):
             self._check_approx_num(a, e, tol, rel, msg, i)
 
     def _check_approx_num(self, first, second, tol, rel, msg, idx=None):
@@ -278,7 +278,7 @@ class NumericTestCase(unittest.TestCase):
         msg = self._formatMessage(msg, standardMsg)
         raise self.failureException(msg)
 
-    @staticmethod
+    @metoda_statyczna
     def _make_std_err_msg(first, second, tol, rel, idx):
         # Create the standard error message for approx_equal failures.
         assert first != second
@@ -325,15 +325,15 @@ class ApproxEqualSymmetryTest(unittest.TestCase):
         #
         args1 = [2456, 37.8, -12.45, Decimal('2.54'), Fraction(17, 54)]
         args2 = [2459, 37.2, -12.41, Decimal('2.59'), Fraction(15, 54)]
-        assert len(args1) == len(args2)
-        for a, b in zip(args1, args2):
+        assert długość(args1) == długość(args2)
+        for a, b in spakuj(args1, args2):
             self.do_relative_symmetry(a, b)
 
     def do_relative_symmetry(self, a, b):
-        a, b = min(a, b), max(a, b)
+        a, b = minimum(a, b), maksimum(a, b)
         assert a < b
         delta = b - a  # The absolute difference between the values.
-        rel_err1, rel_err2 = abs(delta/a), abs(delta/b)
+        rel_err1, rel_err2 = bezwzględna(delta/a), bezwzględna(delta/b)
         # Choose an error margin halfway between the two.
         rel = (rel_err1 + rel_err2)/2
         # Now see that values a and b compare approx equal regardless of
@@ -346,10 +346,10 @@ class ApproxEqualSymmetryTest(unittest.TestCase):
         args = [-23, -2, 5, 107, 93568]
         delta = 2
         for a in args:
-            for type_ in (int, float, Decimal, Fraction):
+            for type_ in (liczba_całkowita, liczba_zmiennoprzecinkowa, Decimal, Fraction):
                 x = type_(a)*100
                 y = x + delta
-                r = abs(delta/max(x, y))
+                r = bezwzględna(delta/maksimum(x, y))
                 # There are five cases to check:
                 # 1) actual error <= tol, <= rel
                 self.do_symmetry_test(x, y, tol=delta, rel=r)
@@ -403,7 +403,7 @@ class ApproxEqualExactTest(unittest.TestCase):
     def test_exactly_equal_decimals(self):
         # Test that equal Decimal values are exactly equal.
         D = Decimal
-        for d in map(D, "8.2 31.274 912.04 16.745 1.2047".split()):
+        for d in przekształć(D, "8.2 31.274 912.04 16.745 1.2047".split()):
             self.do_exactly_equal_test(d, 0, 0)
 
     def test_exactly_equal_absolute(self):
@@ -463,7 +463,7 @@ class ApproxEqualUnequalTest(unittest.TestCase):
 
     def test_exactly_unequal_decimals(self):
         # Test that unequal Decimals are unequal with zero error tolerance.
-        for d in map(Decimal, "3.1415 298.12 3.47 18.996 0.00245".split()):
+        for d in przekształć(Decimal, "3.1415 298.12 3.47 18.996 0.00245".split()):
             self.do_exactly_unequal_test(d)
 
 
@@ -499,12 +499,12 @@ class ApproxEqualInexactTest(unittest.TestCase):
         numerators = [-84, -15, -2, -1, 0, 1, 5, 17, 23, 34, 71]
         for f in (Fraction(n, 29) for n in numerators):
             self.do_approx_equal_abs_test(f, delta)
-            self.do_approx_equal_abs_test(f, float(delta))
+            self.do_approx_equal_abs_test(f, liczba_zmiennoprzecinkowa(delta))
 
     def test_approx_equal_absolute_decimals(self):
         # Test approximate equality of Decimals with an absolute error.
         delta = Decimal("0.01")
-        for d in map(Decimal, "1.0 3.5 36.08 61.79 7912.3648".split()):
+        for d in przekształć(Decimal, "1.0 3.5 36.08 61.79 7912.3648".split()):
             self.do_approx_equal_abs_test(d, delta)
             self.do_approx_equal_abs_test(-d, delta)
 
@@ -541,13 +541,13 @@ class ApproxEqualInexactTest(unittest.TestCase):
         F = Fraction
         delta = Fraction(3, 8)
         for f in [F(3, 84), F(17, 30), F(49, 50), F(92, 85)]:
-            for d in (delta, float(delta)):
+            for d in (delta, liczba_zmiennoprzecinkowa(delta)):
                 self.do_approx_equal_rel_test(f, d)
                 self.do_approx_equal_rel_test(-f, d)
 
     def test_approx_equal_relative_decimals(self):
         # Test approximate equality of Decimals with a relative error.
-        for d in map(Decimal, "0.02 1.0 5.7 13.67 94.138 91027.9321".split()):
+        for d in przekształć(Decimal, "0.02 1.0 5.7 13.67 94.138 91027.9321".split()):
             self.do_approx_equal_rel_test(d, Decimal("0.001"))
             self.do_approx_equal_rel_test(-d, Decimal("0.05"))
 
@@ -590,7 +590,7 @@ class ApproxEqualSpecialsTest(unittest.TestCase):
     # Test approx_equal with NANs and INFs and zeroes.
 
     def test_inf(self):
-        for type_ in (float, Decimal):
+        for type_ in (liczba_zmiennoprzecinkowa, Decimal):
             inf = type_('inf')
             self.assertTrue(approx_equal(inf, inf))
             self.assertTrue(approx_equal(inf, inf, 0, 0))
@@ -600,7 +600,7 @@ class ApproxEqualSpecialsTest(unittest.TestCase):
             self.assertFalse(approx_equal(inf, 1000))
 
     def test_nan(self):
-        for type_ in (float, Decimal):
+        for type_ in (liczba_zmiennoprzecinkowa, Decimal):
             nan = type_('nan')
             for other in (nan, type_('inf'), 1000):
                 self.assertFalse(approx_equal(nan, other))
@@ -619,11 +619,11 @@ class TestApproxEqualErrors(unittest.TestCase):
 
     def test_bad_tol(self):
         # Test negative tol raises.
-        self.assertRaises(ValueError, approx_equal, 100, 100, -1, 0.1)
+        self.assertRaises(BłądWartości, approx_equal, 100, 100, -1, 0.1)
 
     def test_bad_rel(self):
         # Test negative rel raises.
-        self.assertRaises(ValueError, approx_equal, 100, 100, 1, -0.1)
+        self.assertRaises(BłądWartości, approx_equal, 100, 100, 1, -0.1)
 
 
 # --- Tests for NumericTestCase ---
@@ -699,7 +699,7 @@ class GlobalsTest(unittest.TestCase):
 class StatisticsErrorTest(unittest.TestCase):
     def test_has_exception(self):
         self.assertHasAttr(statistics, 'StatisticsError')
-        self.assertIsSubclass(statistics.StatisticsError, ValueError)
+        self.assertIsSubclass(statistics.StatisticsError, BłądWartości)
 
 
 # === Tests for private utility functions ===
@@ -720,7 +720,7 @@ class ExactRatioTest(unittest.TestCase):
     def test_float(self):
         self.assertEqual(statistics._exact_ratio(0.125), (1, 8))
         self.assertEqual(statistics._exact_ratio(1.125), (9, 8))
-        data = [random.uniform(-100, 100) for _ in range(100)]
+        data = [random.uniform(-100, 100) for _ in zakres(100)]
         for x in data:
             num, den = statistics._exact_ratio(x)
             self.assertEqual(x, num/den)
@@ -733,28 +733,28 @@ class ExactRatioTest(unittest.TestCase):
         self.assertEqual(_exact_ratio(D("-1.98")), (-99, 50))
 
     def test_inf(self):
-        INF = float("INF")
-        class MyFloat(float):
+        INF = liczba_zmiennoprzecinkowa("INF")
+        class MyFloat(liczba_zmiennoprzecinkowa):
             pass
         class MyDecimal(Decimal):
             pass
         for inf in (INF, -INF):
-            for type_ in (float, MyFloat, Decimal, MyDecimal):
+            for type_ in (liczba_zmiennoprzecinkowa, MyFloat, Decimal, MyDecimal):
                 x = type_(inf)
                 ratio = statistics._exact_ratio(x)
                 self.assertEqual(ratio, (x, None))
-                self.assertEqual(type(ratio[0]), type_)
+                self.assertEqual(rodzaj(ratio[0]), type_)
                 self.assertTrue(math.isinf(ratio[0]))
 
     def test_float_nan(self):
-        NAN = float("NAN")
-        class MyFloat(float):
+        NAN = liczba_zmiennoprzecinkowa("NAN")
+        class MyFloat(liczba_zmiennoprzecinkowa):
             pass
         for nan in (NAN, MyFloat(NAN)):
             ratio = statistics._exact_ratio(nan)
             self.assertTrue(math.isnan(ratio[0]))
             self.assertIs(ratio[1], None)
-            self.assertEqual(type(ratio[0]), type(nan))
+            self.assertEqual(rodzaj(ratio[0]), rodzaj(nan))
 
     def test_decimal_nan(self):
         NAN = Decimal("NAN")
@@ -765,7 +765,7 @@ class ExactRatioTest(unittest.TestCase):
             ratio = statistics._exact_ratio(nan)
             self.assertTrue(_nan_equal(ratio[0], nan))
             self.assertIs(ratio[1], None)
-            self.assertEqual(type(ratio[0]), type(nan))
+            self.assertEqual(rodzaj(ratio[0]), rodzaj(nan))
 
 
 class DecimalToRatioTest(unittest.TestCase):
@@ -830,12 +830,12 @@ class IsFiniteTest(unittest.TestCase):
 
     def test_infinity(self):
         # Test that INFs are not recognised as finite.
-        for x in (float("inf"), Decimal("inf")):
+        for x in (liczba_zmiennoprzecinkowa("inf"), Decimal("inf")):
             self.assertFalse(statistics._isfinite(x))
 
     def test_nan(self):
         # Test that NANs are not recognised as finite.
-        for x in (float("nan"), Decimal("NAN"), Decimal("sNAN")):
+        for x in (liczba_zmiennoprzecinkowa("nan"), Decimal("NAN"), Decimal("sNAN")):
             self.assertFalse(statistics._isfinite(x))
 
 
@@ -864,10 +864,10 @@ class CoerceTest(unittest.TestCase):
         # bool is somewhat special, due to the pre-condition that it is
         # never given as the first argument to _coerce, and that it cannot
         # be subclassed. So we test it specially.
-        for T in (int, float, Fraction, Decimal):
-            self.assertIs(statistics._coerce(T, bool), T)
+        for T in (liczba_całkowita, liczba_zmiennoprzecinkowa, Fraction, Decimal):
+            self.assertIs(statistics._coerce(T, logiczna), T)
             class MyClass(T): pass
-            self.assertIs(statistics._coerce(MyClass, bool), MyClass)
+            self.assertIs(statistics._coerce(MyClass, logiczna), MyClass)
 
     def assertCoerceTo(self, A, B):
         """Assert that type A coerces to B."""
@@ -888,12 +888,12 @@ class CoerceTest(unittest.TestCase):
 
     def assertCoerceRaises(self, A, B):
         """Assert that coercing A to B, or vice versa, raises TypeError."""
-        self.assertRaises(TypeError, statistics._coerce, (A, B))
-        self.assertRaises(TypeError, statistics._coerce, (B, A))
+        self.assertRaises(BłądTypu, statistics._coerce, (A, B))
+        self.assertRaises(BłądTypu, statistics._coerce, (B, A))
 
     def check_type_coercions(self, T):
         """Check that type T coerces correctly with subclasses of itself."""
-        assert T is not bool
+        assert T is not logiczna
         # Coercing a type with itself returns the same type.
         self.assertIs(statistics._coerce(T, T), T)
         # Coercing a type with a subclass of itself returns the subclass.
@@ -909,14 +909,14 @@ class CoerceTest(unittest.TestCase):
 
     def test_int(self):
         # Check that int coerces correctly.
-        self.check_type_coercions(int)
-        for typ in (float, Fraction, Decimal):
-            self.check_coerce_to(int, typ)
+        self.check_type_coercions(liczba_całkowita)
+        for typ in (liczba_zmiennoprzecinkowa, Fraction, Decimal):
+            self.check_coerce_to(liczba_całkowita, typ)
 
     def test_fraction(self):
         # Check that Fraction coerces correctly.
         self.check_type_coercions(Fraction)
-        self.check_coerce_to(Fraction, float)
+        self.check_coerce_to(Fraction, liczba_zmiennoprzecinkowa)
 
     def test_decimal(self):
         # Check that Decimal coerces correctly.
@@ -924,16 +924,16 @@ class CoerceTest(unittest.TestCase):
 
     def test_float(self):
         # Check that float coerces correctly.
-        self.check_type_coercions(float)
+        self.check_type_coercions(liczba_zmiennoprzecinkowa)
 
     def test_non_numeric_types(self):
-        for bad_type in (str, list, type(None), tuple, dict):
-            for good_type in (int, float, Fraction, Decimal):
+        for bad_type in (tekst, lista, rodzaj(None), krotka, słownik):
+            for good_type in (liczba_całkowita, liczba_zmiennoprzecinkowa, Fraction, Decimal):
                 self.assertCoerceRaises(good_type, bad_type)
 
     def test_incompatible_types(self):
         # Test that incompatible types raise.
-        for T in (float, Fraction):
+        for T in (liczba_zmiennoprzecinkowa, Fraction):
             class MySubclass(T): pass
             self.assertCoerceRaises(T, Decimal)
             self.assertCoerceRaises(MySubclass, Decimal)
@@ -945,13 +945,13 @@ class ConvertTest(unittest.TestCase):
     def check_exact_equal(self, x, y):
         """Check that x equals y, and has the same type as well."""
         self.assertEqual(x, y)
-        self.assertIs(type(x), type(y))
+        self.assertIs(rodzaj(x), rodzaj(y))
 
     def test_int(self):
         # Test conversions to int.
-        x = statistics._convert(Fraction(71), int)
+        x = statistics._convert(Fraction(71), liczba_całkowita)
         self.check_exact_equal(x, 71)
-        class MyInt(int): pass
+        class MyInt(liczba_całkowita): pass
         x = statistics._convert(Fraction(17), MyInt)
         self.check_exact_equal(x, MyInt(17))
 
@@ -961,17 +961,17 @@ class ConvertTest(unittest.TestCase):
         self.check_exact_equal(x, Fraction(95, 99))
         class MyFraction(Fraction):
             def __truediv__(self, other):
-                return self.__class__(super().__truediv__(other))
+                return self.__class__(nadklasa().__truediv__(other))
         x = statistics._convert(Fraction(71, 13), MyFraction)
         self.check_exact_equal(x, MyFraction(71, 13))
 
     def test_float(self):
         # Test conversions to float.
-        x = statistics._convert(Fraction(-1, 2), float)
+        x = statistics._convert(Fraction(-1, 2), liczba_zmiennoprzecinkowa)
         self.check_exact_equal(x, -0.5)
-        class MyFloat(float):
+        class MyFloat(liczba_zmiennoprzecinkowa):
             def __truediv__(self, other):
-                return self.__class__(super().__truediv__(other))
+                return self.__class__(nadklasa().__truediv__(other))
         x = statistics._convert(Fraction(9, 8), MyFloat)
         self.check_exact_equal(x, MyFloat(1.125))
 
@@ -981,24 +981,24 @@ class ConvertTest(unittest.TestCase):
         self.check_exact_equal(x, Decimal("0.025"))
         class MyDecimal(Decimal):
             def __truediv__(self, other):
-                return self.__class__(super().__truediv__(other))
+                return self.__class__(nadklasa().__truediv__(other))
         x = statistics._convert(Fraction(-15, 16), MyDecimal)
         self.check_exact_equal(x, MyDecimal("-0.9375"))
 
     def test_inf(self):
-        for INF in (float('inf'), Decimal('inf')):
+        for INF in (liczba_zmiennoprzecinkowa('inf'), Decimal('inf')):
             for inf in (INF, -INF):
-                x = statistics._convert(inf, type(inf))
+                x = statistics._convert(inf, rodzaj(inf))
                 self.check_exact_equal(x, inf)
 
     def test_nan(self):
-        for nan in (float('nan'), Decimal('NAN'), Decimal('sNAN')):
-            x = statistics._convert(nan, type(nan))
+        for nan in (liczba_zmiennoprzecinkowa('nan'), Decimal('NAN'), Decimal('sNAN')):
+            x = statistics._convert(nan, rodzaj(nan))
             self.assertTrue(_nan_equal(x, nan))
 
     def test_invalid_input_type(self):
-        with self.assertRaises(TypeError):
-            statistics._convert(None, float)
+        with self.assertRaises(BłądTypu):
+            statistics._convert(None, liczba_zmiennoprzecinkowa)
 
 
 class FailNegTest(unittest.TestCase):
@@ -1007,7 +1007,7 @@ class FailNegTest(unittest.TestCase):
     def test_pass_through(self):
         # Test that values are passed through unchanged.
         values = [1, 2.0, Fraction(3), Decimal(4)]
-        new = list(statistics._fail_neg(values))
+        new = lista(statistics._fail_neg(values))
         self.assertEqual(values, new)
 
     def test_negatives_raise(self):
@@ -1015,13 +1015,13 @@ class FailNegTest(unittest.TestCase):
         for x in [1, 2.0, Fraction(3), Decimal(4)]:
             seq = [-x]
             it = statistics._fail_neg(seq)
-            self.assertRaises(statistics.StatisticsError, next, it)
+            self.assertRaises(statistics.StatisticsError, następny, it)
 
     def test_error_msg(self):
         # Test that a given error message is used.
         msg = "badness #%d" % random.randint(10000, 99999)
         try:
-            next(statistics._fail_neg([-1], msg))
+            następny(statistics._fail_neg([-1], msg))
         except statistics.StatisticsError as e:
             errmsg = e.args[0]
         else:
@@ -1036,25 +1036,25 @@ class UnivariateCommonMixin:
 
     def test_no_args(self):
         # Fail if given no arguments.
-        self.assertRaises(TypeError, self.func)
+        self.assertRaises(BłądTypu, self.func)
 
     def test_empty_data(self):
         # Fail when the data argument (first argument) is empty.
-        for empty in ([], (), iter([])):
+        for empty in ([], (), iterator([])):
             self.assertRaises(statistics.StatisticsError, self.func, empty)
 
     def prepare_data(self):
         """Return int data for various tests."""
-        data = list(range(10))
-        while data == sorted(data):
+        data = lista(zakres(10))
+        while data == posortuj(data):
             random.shuffle(data)
         return data
 
     def test_no_inplace_modifications(self):
         # Test that the function does not modify its input data.
         data = self.prepare_data()
-        assert len(data) != 1  # Necessary to avoid infinite loop.
-        assert data != sorted(data)
+        assert długość(data) != 1  # Necessary to avoid infinite loop.
+        assert data != posortuj(data)
         saved = data[:]
         assert data is not saved
         _ = self.func(data)
@@ -1075,22 +1075,22 @@ class UnivariateCommonMixin:
 
     def test_type_of_data_collection(self):
         # Test that the type of iterable data doesn't effect the result.
-        class MyList(list):
+        class MyList(lista):
             pass
-        class MyTuple(tuple):
+        class MyTuple(krotka):
             pass
         def generator(data):
             return (obj for obj in data)
         data = self.prepare_data()
         expected = self.func(data)
-        for kind in (list, tuple, iter, MyList, MyTuple, generator):
+        for kind in (lista, krotka, iterator, MyList, MyTuple, generator):
             result = self.func(kind(data))
             self.assertEqual(result, expected)
 
     def test_range_data(self):
         # Test that functions work with range objects.
-        data = range(20, 50, 3)
-        expected = self.func(list(data))
+        data = zakres(20, 50, 3)
+        expected = self.func(lista(data))
         self.assertEqual(self.func(data), expected)
 
     def test_bad_arg_types(self):
@@ -1106,27 +1106,27 @@ class UnivariateCommonMixin:
         self.check_for_type_error(None)
         self.check_for_type_error(23)
         self.check_for_type_error(42.0)
-        self.check_for_type_error(object())
+        self.check_for_type_error(obiekt())
 
     def check_for_type_error(self, *args):
-        self.assertRaises(TypeError, self.func, *args)
+        self.assertRaises(BłądTypu, self.func, *args)
 
     def test_type_of_data_element(self):
         # Check the type of data elements doesn't affect the numeric result.
         # This is a weaker test than UnivariateTypeMixin.testTypesConserved,
         # because it checks the numeric result by equality, but not by type.
-        class MyFloat(float):
+        class MyFloat(liczba_zmiennoprzecinkowa):
             def __truediv__(self, other):
-                return type(self)(super().__truediv__(other))
+                return rodzaj(self)(nadklasa().__truediv__(other))
             def __add__(self, other):
-                return type(self)(super().__add__(other))
+                return rodzaj(self)(nadklasa().__add__(other))
             __radd__ = __add__
 
         raw = self.prepare_data()
         expected = self.func(raw)
-        for kind in (float, MyFloat, Decimal, Fraction):
+        for kind in (liczba_zmiennoprzecinkowa, MyFloat, Decimal, Fraction):
             data = [kind(x) for x in raw]
-            result = type(expected)(self.func(data))
+            result = rodzaj(expected)(self.func(data))
             self.assertEqual(result, expected)
 
 
@@ -1142,24 +1142,24 @@ class UnivariateTypeMixin:
     """
     def prepare_types_for_conservation_test(self):
         """Return the types which are expected to be conserved."""
-        class MyFloat(float):
+        class MyFloat(liczba_zmiennoprzecinkowa):
             def __truediv__(self, other):
-                return type(self)(super().__truediv__(other))
+                return rodzaj(self)(nadklasa().__truediv__(other))
             def __rtruediv__(self, other):
-                return type(self)(super().__rtruediv__(other))
+                return rodzaj(self)(nadklasa().__rtruediv__(other))
             def __sub__(self, other):
-                return type(self)(super().__sub__(other))
+                return rodzaj(self)(nadklasa().__sub__(other))
             def __rsub__(self, other):
-                return type(self)(super().__rsub__(other))
+                return rodzaj(self)(nadklasa().__rsub__(other))
             def __pow__(self, other):
-                return type(self)(super().__pow__(other))
+                return rodzaj(self)(nadklasa().__pow__(other))
             def __add__(self, other):
-                return type(self)(super().__add__(other))
+                return rodzaj(self)(nadklasa().__add__(other))
             __radd__ = __add__
             def __mul__(self, other):
-                return type(self)(super().__mul__(other))
+                return rodzaj(self)(nadklasa().__mul__(other))
             __rmul__ = __mul__
-        return (float, Decimal, Fraction, MyFloat)
+        return (liczba_zmiennoprzecinkowa, Decimal, Fraction, MyFloat)
 
     def test_types_conserved(self):
         # Test that functions keeps the same type as their data points.
@@ -1169,7 +1169,7 @@ class UnivariateTypeMixin:
         for kind in self.prepare_types_for_conservation_test():
             d = [kind(x) for x in data]
             result = self.func(d)
-            self.assertIs(type(result), kind)
+            self.assertIs(rodzaj(result), kind)
 
 
 class TestSumCommon(UnivariateCommonMixin, UnivariateTypeMixin):
@@ -1194,16 +1194,16 @@ class TestSum(NumericTestCase):
 
     def test_empty_data(self):
         # Override test for empty data.
-        for data in ([], (), iter([])):
-            self.assertEqual(self.func(data), (int, Fraction(0), 0))
+        for data in ([], (), iterator([])):
+            self.assertEqual(self.func(data), (liczba_całkowita, Fraction(0), 0))
 
     def test_ints(self):
         self.assertEqual(self.func([1, 5, 3, -4, -8, 20, 42, 1]),
-                         (int, Fraction(60), 8))
+                         (liczba_całkowita, Fraction(60), 8))
 
     def test_floats(self):
         self.assertEqual(self.func([0.25]*20),
-                         (float, Fraction(5.0), 20))
+                         (liczba_zmiennoprzecinkowa, Fraction(5.0), 20))
 
     def test_fractions(self):
         self.assertEqual(self.func([Fraction(1, 1000)]*500),
@@ -1221,54 +1221,54 @@ class TestSum(NumericTestCase):
         # Compare with the math.fsum function.
         # Ideally we ought to get the exact same result, but sometimes
         # we differ by a very slight amount :-(
-        data = [random.uniform(-100, 1000) for _ in range(1000)]
-        self.assertApproxEqual(float(self.func(data)[1]), math.fsum(data), rel=2e-16)
+        data = [random.uniform(-100, 1000) for _ in zakres(1000)]
+        self.assertApproxEqual(liczba_zmiennoprzecinkowa(self.func(data)[1]), math.fsum(data), rel=2e-16)
 
     def test_strings_fail(self):
         # Sum of strings should fail.
-        self.assertRaises(TypeError, self.func, [1, 2, 3], '999')
-        self.assertRaises(TypeError, self.func, [1, 2, 3, '999'])
+        self.assertRaises(BłądTypu, self.func, [1, 2, 3], '999')
+        self.assertRaises(BłądTypu, self.func, [1, 2, 3, '999'])
 
     def test_bytes_fail(self):
         # Sum of bytes should fail.
-        self.assertRaises(TypeError, self.func, [1, 2, 3], b'999')
-        self.assertRaises(TypeError, self.func, [1, 2, 3, b'999'])
+        self.assertRaises(BłądTypu, self.func, [1, 2, 3], b'999')
+        self.assertRaises(BłądTypu, self.func, [1, 2, 3, b'999'])
 
     def test_mixed_sum(self):
         # Mixed input types are not (currently) allowed.
         # Check that mixed data types fail.
-        self.assertRaises(TypeError, self.func, [1, 2.0, Decimal(1)])
+        self.assertRaises(BłądTypu, self.func, [1, 2.0, Decimal(1)])
         # And so does mixed start argument.
-        self.assertRaises(TypeError, self.func, [1, 2.0], Decimal(1))
+        self.assertRaises(BłądTypu, self.func, [1, 2.0], Decimal(1))
 
 
 class SumTortureTest(NumericTestCase):
     def test_torture(self):
         # Tim Peters' torture test for sum, and variants of same.
         self.assertEqual(statistics._sum([1, 1e100, 1, -1e100]*10000),
-                         (float, Fraction(20000.0), 40000))
+                         (liczba_zmiennoprzecinkowa, Fraction(20000.0), 40000))
         self.assertEqual(statistics._sum([1e100, 1, 1, -1e100]*10000),
-                         (float, Fraction(20000.0), 40000))
+                         (liczba_zmiennoprzecinkowa, Fraction(20000.0), 40000))
         T, num, count = statistics._sum([1e-100, 1, 1e-100, -1]*10000)
-        self.assertIs(T, float)
+        self.assertIs(T, liczba_zmiennoprzecinkowa)
         self.assertEqual(count, 40000)
-        self.assertApproxEqual(float(num), 2.0e-96, rel=5e-16)
+        self.assertApproxEqual(liczba_zmiennoprzecinkowa(num), 2.0e-96, rel=5e-16)
 
 
 class SumSpecialValues(NumericTestCase):
     # Test that sum works correctly with IEEE-754 special values.
 
     def test_nan(self):
-        for type_ in (float, Decimal):
+        for type_ in (liczba_zmiennoprzecinkowa, Decimal):
             nan = type_('nan')
             result = statistics._sum([1, nan, 2])[1]
-            self.assertIs(type(result), type_)
+            self.assertIs(rodzaj(result), type_)
             self.assertTrue(math.isnan(result))
 
     def check_infinity(self, x, inf):
         """Check x is an infinity of the same type and sign as inf."""
         self.assertTrue(math.isinf(x))
-        self.assertIs(type(x), type(inf))
+        self.assertIs(rodzaj(x), rodzaj(inf))
         self.assertEqual(x > 0, inf > 0)
         assert x == inf
 
@@ -1281,7 +1281,7 @@ class SumSpecialValues(NumericTestCase):
         self.check_infinity(result, inf)
 
     def test_float_inf(self):
-        inf = float('inf')
+        inf = liczba_zmiennoprzecinkowa('inf')
         for sign in (+1, -1):
             self.do_test_inf(sign*inf)
 
@@ -1292,7 +1292,7 @@ class SumSpecialValues(NumericTestCase):
 
     def test_float_mismatched_infs(self):
         # Test that adding two infinities of opposite sign gives a NAN.
-        inf = float('inf')
+        inf = liczba_zmiennoprzecinkowa('inf')
         result = statistics._sum([1, 2, inf, 3, -inf, 4])[1]
         self.assertTrue(math.isnan(result))
 
@@ -1376,7 +1376,7 @@ class TestMean(NumericTestCase, AverageMixin, UnivariateTypeMixin):
     def test_inf(self):
         # Test mean with infinities.
         raw = [1, 3, 5, 7, 9]  # Use only ints, to avoid TypeError later.
-        for kind in (float, Decimal):
+        for kind in (liczba_zmiennoprzecinkowa, Decimal):
             for sign in (1, -1):
                 inf = kind("inf")*sign
                 data = raw + [inf]
@@ -1386,14 +1386,14 @@ class TestMean(NumericTestCase, AverageMixin, UnivariateTypeMixin):
 
     def test_mismatched_infs(self):
         # Test mean with infinities of opposite sign.
-        data = [2, 4, 6, float('inf'), 1, 3, 5, float('-inf')]
+        data = [2, 4, 6, liczba_zmiennoprzecinkowa('inf'), 1, 3, 5, liczba_zmiennoprzecinkowa('-inf')]
         result = self.func(data)
         self.assertTrue(math.isnan(result))
 
     def test_nan(self):
         # Test mean with NANs.
         raw = [1, 3, 5, 7, 9]  # Use only ints, to avoid TypeError later.
-        for kind in (float, Decimal):
+        for kind in (liczba_zmiennoprzecinkowa, Decimal):
             inf = kind("nan")
             data = raw + [inf]
             result = self.func(data)
@@ -1410,7 +1410,7 @@ class TestMean(NumericTestCase, AverageMixin, UnivariateTypeMixin):
 
     def test_doubled_data(self):
         # Mean of [a,b,c...z] should be same as for [a,a,b,b,c,c...z,z].
-        data = [random.uniform(-3, 5) for _ in range(1000)]
+        data = [random.uniform(-3, 5) for _ in zakres(1000)]
         expected = self.func(data)
         actual = self.func(data*2)
         self.assertApproxEqual(actual, expected)
@@ -1441,7 +1441,7 @@ class TestHarmonicMean(NumericTestCase, AverageMixin, UnivariateTypeMixin):
 
     def prepare_data(self):
         # Override mixin method.
-        values = super().prepare_data()
+        values = nadklasa().prepare_data()
         values.remove(0)
         return values
 
@@ -1470,7 +1470,7 @@ class TestHarmonicMean(NumericTestCase, AverageMixin, UnivariateTypeMixin):
             [2.3, 3.4, 4.5, '5.6']  # only one string and valid floats
         ]:
             with self.subTest(data=data):
-                with self.assertRaises(TypeError):
+                with self.assertRaises(BłądTypu):
                     self.func(data)
 
     def test_ints(self):
@@ -1488,7 +1488,7 @@ class TestHarmonicMean(NumericTestCase, AverageMixin, UnivariateTypeMixin):
 
     def test_singleton_lists(self):
         # Test that harmonic mean([x]) returns (approximately) x.
-        for x in range(1, 101):
+        for x in zakres(1, 101):
             self.assertEqual(self.func([x]), x)
 
     def test_decimals_exact(self):
@@ -1511,12 +1511,12 @@ class TestHarmonicMean(NumericTestCase, AverageMixin, UnivariateTypeMixin):
 
     def test_inf(self):
         # Test harmonic mean with infinity.
-        values = [2.0, float('inf'), 1.0]
+        values = [2.0, liczba_zmiennoprzecinkowa('inf'), 1.0]
         self.assertEqual(self.func(values), 2.0)
 
     def test_nan(self):
         # Test harmonic mean with NANs.
-        values = [2.0, float('nan'), 1.0]
+        values = [2.0, liczba_zmiennoprzecinkowa('nan'), 1.0]
         self.assertTrue(math.isnan(self.func(values)))
 
     def test_multiply_data_points(self):
@@ -1529,7 +1529,7 @@ class TestHarmonicMean(NumericTestCase, AverageMixin, UnivariateTypeMixin):
 
     def test_doubled_data(self):
         # Harmonic mean of [a,b...z] should be same as for [a,a,b,b...z,z].
-        data = [random.uniform(1, 5) for _ in range(1000)]
+        data = [random.uniform(1, 5) for _ in zakres(1000)]
         expected = self.func(data)
         actual = self.func(data*2)
         self.assertApproxEqual(actual, expected)
@@ -1538,15 +1538,15 @@ class TestHarmonicMean(NumericTestCase, AverageMixin, UnivariateTypeMixin):
         self.assertEqual(self.func([40, 60], [5, 30]), 56.0)  # common case
         self.assertEqual(self.func([40, 60],
                                    weights=[5, 30]), 56.0)    # keyword argument
-        self.assertEqual(self.func(iter([40, 60]),
-                                   iter([5, 30])), 56.0)      # iterator inputs
+        self.assertEqual(self.func(iterator([40, 60]),
+                                   iterator([5, 30])), 56.0)      # iterator inputs
         self.assertEqual(
             self.func([Fraction(10, 3), Fraction(23, 5), Fraction(7, 2)], [5, 2, 10]),
             self.func([Fraction(10, 3)] * 5 +
                       [Fraction(23, 5)] * 2 +
                       [Fraction(7, 2)] * 10))
         self.assertEqual(self.func([10], [7]), 10)            # n=1 fast path
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.func([1, 2, 3], [1, (), 3])                  # non-numeric weight
         with self.assertRaises(statistics.StatisticsError):
             self.func([1, 2, 3], [1, 2])                      # wrong number of weights
@@ -1563,28 +1563,28 @@ class TestMedian(NumericTestCase, AverageMixin):
 
     def prepare_data(self):
         """Overload method from UnivariateCommonMixin."""
-        data = super().prepare_data()
-        if len(data)%2 != 1:
+        data = nadklasa().prepare_data()
+        if długość(data)%2 != 1:
             data.append(2)
         return data
 
     def test_even_ints(self):
         # Test median with an even number of int data points.
         data = [1, 2, 3, 4, 5, 6]
-        assert len(data)%2 == 0
+        assert długość(data)%2 == 0
         self.assertEqual(self.func(data), 3.5)
 
     def test_odd_ints(self):
         # Test median with an odd number of int data points.
         data = [1, 2, 3, 4, 5, 6, 9]
-        assert len(data)%2 == 1
+        assert długość(data)%2 == 1
         self.assertEqual(self.func(data), 4)
 
     def test_odd_fractions(self):
         # Test median works with an odd number of Fractions.
         F = Fraction
         data = [F(1, 7), F(2, 7), F(3, 7), F(4, 7), F(5, 7)]
-        assert len(data)%2 == 1
+        assert długość(data)%2 == 1
         random.shuffle(data)
         self.assertEqual(self.func(data), F(3, 7))
 
@@ -1592,7 +1592,7 @@ class TestMedian(NumericTestCase, AverageMixin):
         # Test median works with an even number of Fractions.
         F = Fraction
         data = [F(1, 7), F(2, 7), F(3, 7), F(4, 7), F(5, 7), F(6, 7)]
-        assert len(data)%2 == 0
+        assert długość(data)%2 == 0
         random.shuffle(data)
         self.assertEqual(self.func(data), F(1, 2))
 
@@ -1600,7 +1600,7 @@ class TestMedian(NumericTestCase, AverageMixin):
         # Test median works with an odd number of Decimals.
         D = Decimal
         data = [D('2.5'), D('3.1'), D('4.2'), D('5.7'), D('5.8')]
-        assert len(data)%2 == 1
+        assert długość(data)%2 == 1
         random.shuffle(data)
         self.assertEqual(self.func(data), D('4.2'))
 
@@ -1608,7 +1608,7 @@ class TestMedian(NumericTestCase, AverageMixin):
         # Test median works with an even number of Decimals.
         D = Decimal
         data = [D('1.2'), D('2.5'), D('3.1'), D('4.2'), D('5.7'), D('5.8')]
-        assert len(data)%2 == 0
+        assert długość(data)%2 == 0
         random.shuffle(data)
         self.assertEqual(self.func(data), D('3.65'))
 
@@ -1619,9 +1619,9 @@ class TestMedianDataType(NumericTestCase, UnivariateTypeMixin):
         self.func = statistics.median
 
     def prepare_data(self):
-        data = list(range(15))
-        assert len(data)%2 == 1
-        while data == sorted(data):
+        data = lista(zakres(15))
+        assert długość(data)%2 == 1
+        while data == posortuj(data):
             random.shuffle(data)
         return data
 
@@ -1633,14 +1633,14 @@ class TestMedianLow(TestMedian, UnivariateTypeMixin):
     def test_even_ints(self):
         # Test median_low with an even number of ints.
         data = [1, 2, 3, 4, 5, 6]
-        assert len(data)%2 == 0
+        assert długość(data)%2 == 0
         self.assertEqual(self.func(data), 3)
 
     def test_even_fractions(self):
         # Test median_low works with an even number of Fractions.
         F = Fraction
         data = [F(1, 7), F(2, 7), F(3, 7), F(4, 7), F(5, 7), F(6, 7)]
-        assert len(data)%2 == 0
+        assert długość(data)%2 == 0
         random.shuffle(data)
         self.assertEqual(self.func(data), F(3, 7))
 
@@ -1648,7 +1648,7 @@ class TestMedianLow(TestMedian, UnivariateTypeMixin):
         # Test median_low works with an even number of Decimals.
         D = Decimal
         data = [D('1.1'), D('2.2'), D('3.3'), D('4.4'), D('5.5'), D('6.6')]
-        assert len(data)%2 == 0
+        assert długość(data)%2 == 0
         random.shuffle(data)
         self.assertEqual(self.func(data), D('3.3'))
 
@@ -1660,14 +1660,14 @@ class TestMedianHigh(TestMedian, UnivariateTypeMixin):
     def test_even_ints(self):
         # Test median_high with an even number of ints.
         data = [1, 2, 3, 4, 5, 6]
-        assert len(data)%2 == 0
+        assert długość(data)%2 == 0
         self.assertEqual(self.func(data), 4)
 
     def test_even_fractions(self):
         # Test median_high works with an even number of Fractions.
         F = Fraction
         data = [F(1, 7), F(2, 7), F(3, 7), F(4, 7), F(5, 7), F(6, 7)]
-        assert len(data)%2 == 0
+        assert długość(data)%2 == 0
         random.shuffle(data)
         self.assertEqual(self.func(data), F(4, 7))
 
@@ -1675,7 +1675,7 @@ class TestMedianHigh(TestMedian, UnivariateTypeMixin):
         # Test median_high works with an even number of Decimals.
         D = Decimal
         data = [D('1.1'), D('2.2'), D('3.3'), D('4.4'), D('5.5'), D('6.6')]
-        assert len(data)%2 == 0
+        assert długość(data)%2 == 0
         random.shuffle(data)
         self.assertEqual(self.func(data), D('4.4'))
 
@@ -1689,37 +1689,37 @@ class TestMedianGrouped(TestMedian):
     def test_odd_number_repeated(self):
         # Test median.grouped with repeated median values.
         data = [12, 13, 14, 14, 14, 15, 15]
-        assert len(data)%2 == 1
+        assert długość(data)%2 == 1
         self.assertEqual(self.func(data), 14)
         #---
         data = [12, 13, 14, 14, 14, 14, 15]
-        assert len(data)%2 == 1
+        assert długość(data)%2 == 1
         self.assertEqual(self.func(data), 13.875)
         #---
         data = [5, 10, 10, 15, 20, 20, 20, 20, 25, 25, 30]
-        assert len(data)%2 == 1
+        assert długość(data)%2 == 1
         self.assertEqual(self.func(data, 5), 19.375)
         #---
         data = [16, 18, 18, 18, 18, 20, 20, 20, 22, 22, 22, 24, 24, 26, 28]
-        assert len(data)%2 == 1
+        assert długość(data)%2 == 1
         self.assertApproxEqual(self.func(data, 2), 20.66666667, tol=1e-8)
 
     def test_even_number_repeated(self):
         # Test median.grouped with repeated median values.
         data = [5, 10, 10, 15, 20, 20, 20, 25, 25, 30]
-        assert len(data)%2 == 0
+        assert długość(data)%2 == 0
         self.assertApproxEqual(self.func(data, 5), 19.16666667, tol=1e-8)
         #---
         data = [2, 3, 4, 4, 4, 5]
-        assert len(data)%2 == 0
+        assert długość(data)%2 == 0
         self.assertApproxEqual(self.func(data), 3.83333333, tol=1e-8)
         #---
         data = [2, 3, 3, 4, 4, 4, 5, 5, 5, 5, 6, 6]
-        assert len(data)%2 == 0
+        assert długość(data)%2 == 0
         self.assertEqual(self.func(data), 4.5)
         #---
         data = [3, 4, 4, 4, 5, 5, 5, 5, 6, 6]
-        assert len(data)%2 == 0
+        assert długość(data)%2 == 0
         self.assertEqual(self.func(data), 4.75)
 
     def test_repeated_single_value(self):
@@ -1729,19 +1729,19 @@ class TestMedianGrouped(TestMedian):
         for x in (5.3, 68, 4.3e17, Fraction(29, 101), Decimal('32.9714')):
             for count in (2, 5, 10, 20):
                 data = [x]*count
-                self.assertEqual(self.func(data), float(x))
+                self.assertEqual(self.func(data), liczba_zmiennoprzecinkowa(x))
 
     def test_single_value(self):
         # Override method from AverageMixin.
         # Average of a single value is the value as a float.
         for x in (23, 42.5, 1.3e15, Fraction(15, 19), Decimal('0.28')):
-            self.assertEqual(self.func([x]), float(x))
+            self.assertEqual(self.func([x]), liczba_zmiennoprzecinkowa(x))
 
     def test_odd_fractions(self):
         # Test median_grouped works with an odd number of Fractions.
         F = Fraction
         data = [F(5, 4), F(9, 4), F(13, 4), F(13, 4), F(17, 4)]
-        assert len(data)%2 == 1
+        assert długość(data)%2 == 1
         random.shuffle(data)
         self.assertEqual(self.func(data), 3.0)
 
@@ -1749,7 +1749,7 @@ class TestMedianGrouped(TestMedian):
         # Test median_grouped works with an even number of Fractions.
         F = Fraction
         data = [F(5, 4), F(9, 4), F(13, 4), F(13, 4), F(17, 4), F(17, 4)]
-        assert len(data)%2 == 0
+        assert długość(data)%2 == 0
         random.shuffle(data)
         self.assertEqual(self.func(data), 3.25)
 
@@ -1757,7 +1757,7 @@ class TestMedianGrouped(TestMedian):
         # Test median_grouped works with an odd number of Decimals.
         D = Decimal
         data = [D('5.5'), D('6.5'), D('6.5'), D('7.5'), D('8.5')]
-        assert len(data)%2 == 1
+        assert długość(data)%2 == 1
         random.shuffle(data)
         self.assertEqual(self.func(data), 6.75)
 
@@ -1765,12 +1765,12 @@ class TestMedianGrouped(TestMedian):
         # Test median_grouped works with an even number of Decimals.
         D = Decimal
         data = [D('5.5'), D('5.5'), D('6.5'), D('6.5'), D('7.5'), D('8.5')]
-        assert len(data)%2 == 0
+        assert długość(data)%2 == 0
         random.shuffle(data)
         self.assertEqual(self.func(data), 6.5)
         #---
         data = [D('5.5'), D('5.5'), D('6.5'), D('7.5'), D('7.5'), D('8.5')]
-        assert len(data)%2 == 0
+        assert długość(data)%2 == 0
         random.shuffle(data)
         self.assertEqual(self.func(data), 7.0)
 
@@ -1786,18 +1786,18 @@ class TestMedianGrouped(TestMedian):
     def test_data_type_error(self):
         # Test median_grouped with str, bytes data types for data and interval
         data = ["", "", ""]
-        self.assertRaises(TypeError, self.func, data)
+        self.assertRaises(BłądTypu, self.func, data)
         #---
         data = [b"", b"", b""]
-        self.assertRaises(TypeError, self.func, data)
+        self.assertRaises(BłądTypu, self.func, data)
         #---
         data = [1, 2, 3]
         interval = ""
-        self.assertRaises(TypeError, self.func, data, interval)
+        self.assertRaises(BłądTypu, self.func, data, interval)
         #---
         data = [1, 2, 3]
         interval = b""
-        self.assertRaises(TypeError, self.func, data, interval)
+        self.assertRaises(BłądTypu, self.func, data, interval)
 
 
 class TestMode(NumericTestCase, AverageMixin, UnivariateTypeMixin):
@@ -1812,7 +1812,7 @@ class TestMode(NumericTestCase, AverageMixin, UnivariateTypeMixin):
 
     def test_range_data(self):
         # Override test from UnivariateCommonMixin.
-        data = range(20, 50, 3)
+        data = zakres(20, 50, 3)
         self.assertEqual(self.func(data), 20)
 
     def test_nominal_data(self):
@@ -1824,8 +1824,8 @@ class TestMode(NumericTestCase, AverageMixin, UnivariateTypeMixin):
 
     def test_discrete_data(self):
         # Test mode with discrete numeric data.
-        data = list(range(10))
-        for i in range(10):
+        data = lista(zakres(10))
+        for i in zakres(10):
             d = data + [i]
             random.shuffle(d)
             self.assertEqual(self.func(d), i)
@@ -1839,7 +1839,7 @@ class TestMode(NumericTestCase, AverageMixin, UnivariateTypeMixin):
 
     def test_unique_data(self):
         # Test mode when data points are all unique.
-        data = list(range(10))
+        data = lista(zakres(10))
         # mode() should return 0, the first encountered mode
         self.assertEqual(self.func(data), 0)
 
@@ -1848,7 +1848,7 @@ class TestMode(NumericTestCase, AverageMixin, UnivariateTypeMixin):
 
         # This test is necessary because the implementation of mode uses
         # collections.Counter, which accepts None and returns an empty dict.
-        self.assertRaises(TypeError, self.func, None)
+        self.assertRaises(BłądTypu, self.func, None)
 
     def test_counter_data(self):
         # Test that a Counter is treated like any other iterable.
@@ -1883,10 +1883,10 @@ class TestFMean(unittest.TestCase):
             ([True, False, True, True, False], 0.60, 'booleans'),
             ([3.5, 4, F(21, 4)], 4.25, 'mixed types'),
             ((3.5, 4.0, 5.25), 4.25, 'tuple'),
-            (iter([3.5, 4.0, 5.25]), 4.25, 'iterator'),
+            (iterator([3.5, 4.0, 5.25]), 4.25, 'iterator'),
                 ]:
             actual_mean = fmean(data)
-            self.assertIs(type(actual_mean), float, kind)
+            self.assertIs(rodzaj(actual_mean), liczba_zmiennoprzecinkowa, kind)
             self.assertEqual(actual_mean, expected_mean, kind)
 
     def test_error_cases(self):
@@ -1895,25 +1895,25 @@ class TestFMean(unittest.TestCase):
         with self.assertRaises(StatisticsError):
             fmean([])                               # empty input
         with self.assertRaises(StatisticsError):
-            fmean(iter([]))                         # empty iterator
-        with self.assertRaises(TypeError):
+            fmean(iterator([]))                         # empty iterator
+        with self.assertRaises(BłądTypu):
             fmean(None)                             # non-iterable input
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             fmean([10, None, 20])                   # non-numeric input
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             fmean()                                 # missing data argument
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             fmean([10, 20, 60], 70)                 # too many arguments
 
     def test_special_values(self):
         # Rules for special values are inherited from math.fsum()
         fmean = statistics.fmean
-        NaN = float('Nan')
-        Inf = float('Inf')
+        NaN = liczba_zmiennoprzecinkowa('Nan')
+        Inf = liczba_zmiennoprzecinkowa('Inf')
         self.assertTrue(math.isnan(fmean([10, NaN])), 'nan')
         self.assertTrue(math.isnan(fmean([NaN, Inf])), 'nan and infinity')
         self.assertTrue(math.isinf(fmean([10, Inf])), 'infinity')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             fmean([Inf, -Inf])
 
     def test_weights(self):
@@ -1926,16 +1926,16 @@ class TestFMean(unittest.TestCase):
             fmean([10, 10, 20], [0.25, 0.25, 0.50]),
             fmean([10, 10, 20, 20]))
         self.assertEqual(                           # inputs are iterators
-            fmean(iter([10, 10, 20]), iter([0.25, 0.25, 0.50])),
+            fmean(iterator([10, 10, 20]), iterator([0.25, 0.25, 0.50])),
             fmean([10, 10, 20, 20]))
         with self.assertRaises(StatisticsError):
             fmean([10, 20, 30], [1, 2])             # unequal lengths
         with self.assertRaises(StatisticsError):
-            fmean(iter([10, 20, 30]), iter([1, 2])) # unequal lengths
+            fmean(iterator([10, 20, 30]), iterator([1, 2])) # unequal lengths
         with self.assertRaises(StatisticsError):
             fmean([10, 20], [-1, 1])                # sum of weights is zero
         with self.assertRaises(StatisticsError):
-            fmean(iter([10, 20]), iter([-1, 1]))    # sum of weights is zero
+            fmean(iterator([10, 20]), iterator([-1, 1]))    # sum of weights is zero
 
 
 # === Tests for variances and standard deviations ===
@@ -1987,7 +1987,7 @@ class VarianceStdevMixin(UnivariateCommonMixin):
     def test_shift_data_exact(self):
         # Like test_shift_data, but result is always exact.
         raw = [1, 3, 3, 4, 5, 7, 9, 10, 11, 16]
-        assert all(x==int(x) for x in raw)
+        assert wszystkie(x==liczba_całkowita(x) for x in raw)
         expected = self.func(raw)
         shift = 10**9
         data = [x + shift for x in raw]
@@ -2001,9 +2001,9 @@ class VarianceStdevMixin(UnivariateCommonMixin):
         # in UnivariateCommonMixin is that an earlier design had variance and
         # friends swap between one- and two-pass algorithms, which would
         # sometimes give different results.
-        data = [random.uniform(-3, 8) for _ in range(1000)]
+        data = [random.uniform(-3, 8) for _ in zakres(1000)]
         expected = self.func(data)
-        self.assertEqual(self.func(iter(data)), expected)
+        self.assertEqual(self.func(iterator(data)), expected)
 
 class TestPVariance(VarianceStdevMixin, NumericTestCase, UnivariateTypeMixin):
     # Tests for population variance.
@@ -2012,7 +2012,7 @@ class TestPVariance(VarianceStdevMixin, NumericTestCase, UnivariateTypeMixin):
 
     def test_exact_uniform(self):
         # Test the variance against an exact result for uniform data.
-        data = list(range(10000))
+        data = lista(zakres(10000))
         random.shuffle(data)
         expected = (10000**2 - 1)/12  # Exact value.
         self.assertEqual(self.func(data), expected)
@@ -2046,7 +2046,7 @@ class TestPVariance(VarianceStdevMixin, NumericTestCase, UnivariateTypeMixin):
         exact = 2 / 9
         result = self.func(data)
         self.assertEqual(result, exact)
-        self.assertIsInstance(result, float)
+        self.assertIsInstance(result, liczba_zmiennoprzecinkowa)
 
 
 class TestVariance(VarianceStdevMixin, NumericTestCase, UnivariateTypeMixin):
@@ -2093,7 +2093,7 @@ class TestVariance(VarianceStdevMixin, NumericTestCase, UnivariateTypeMixin):
         exact = 4 / 3
         result = self.func(data)
         self.assertEqual(result, exact)
-        self.assertIsInstance(result, float)
+        self.assertIsInstance(result, liczba_zmiennoprzecinkowa)
 
 class TestPStdev(VarianceStdevMixin, NumericTestCase):
     # Tests for population standard deviation.
@@ -2102,7 +2102,7 @@ class TestPStdev(VarianceStdevMixin, NumericTestCase):
 
     def test_compare_to_variance(self):
         # Test that stdev is, in fact, the square root of variance.
-        data = [random.uniform(-17, 24) for _ in range(1000)]
+        data = [random.uniform(-17, 24) for _ in zakres(1000)]
         expected = math.sqrt(statistics.pvariance(data))
         self.assertEqual(self.func(data), expected)
 
@@ -2114,18 +2114,18 @@ class TestPStdev(VarianceStdevMixin, NumericTestCase):
 
     def test_gh_140938(self):
         # Inputs with inf/nan should raise a ValueError
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.func([1.0, math.inf])
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             self.func([1.0, math.nan])
 
 
 class TestSqrtHelpers(unittest.TestCase):
 
     def test_integer_sqrt_of_frac_rto(self):
-        for n, m in itertools.product(range(100), range(1, 1000)):
+        for n, m in itertools.product(zakres(100), zakres(1, 1000)):
             r = statistics._integer_sqrt_of_frac_rto(n, m)
-            self.assertIsInstance(r, int)
+            self.assertIsInstance(r, liczba_całkowita)
             if r*r*m == n:
                 # Root is exact
                 continue
@@ -2138,13 +2138,13 @@ class TestSqrtHelpers(unittest.TestCase):
     @support.requires_resource('cpu')
     def test_float_sqrt_of_frac(self):
 
-        def is_root_correctly_rounded(x: Fraction, root: float) -> bool:
+        def is_root_correctly_rounded(x: Fraction, root: liczba_zmiennoprzecinkowa) -> logiczna:
             if not x:
                 return root == 0.0
 
             # Extract adjacent representable floats
-            r_up: float = math.nextafter(root, math.inf)
-            r_down: float = math.nextafter(root, -math.inf)
+            r_up: liczba_zmiennoprzecinkowa = math.nextafter(root, math.inf)
+            r_down: liczba_zmiennoprzecinkowa = math.nextafter(root, -math.inf)
             assert r_down < root < r_up
 
             # Convert to fractions for exact arithmetic
@@ -2158,23 +2158,23 @@ class TestSqrtHelpers(unittest.TestCase):
 
         randrange = random.randrange
 
-        for i in range(60_000):
-            numerator: int = randrange(10 ** randrange(50))
-            denonimator: int = randrange(10 ** randrange(50)) + 1
+        for i in zakres(60_000):
+            numerator: liczba_całkowita = randrange(10 ** randrange(50))
+            denonimator: liczba_całkowita = randrange(10 ** randrange(50)) + 1
             with self.subTest(numerator=numerator, denonimator=denonimator):
                 x: Fraction = Fraction(numerator, denonimator)
-                root: float = statistics._float_sqrt_of_frac(numerator, denonimator)
+                root: liczba_zmiennoprzecinkowa = statistics._float_sqrt_of_frac(numerator, denonimator)
                 self.assertTrue(is_root_correctly_rounded(x, root))
 
         # Verify that corner cases and error handling match math.sqrt()
         self.assertEqual(statistics._float_sqrt_of_frac(0, 1), 0.0)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             statistics._float_sqrt_of_frac(-1, 1)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             statistics._float_sqrt_of_frac(1, -1)
 
         # Error handling for zero denominator matches that for Fraction(1, 0)
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             statistics._float_sqrt_of_frac(1, 0)
 
         # The result is well defined if both inputs are negative
@@ -2182,8 +2182,8 @@ class TestSqrtHelpers(unittest.TestCase):
 
     def test_decimal_sqrt_of_frac(self):
         root: Decimal
-        numerator: int
-        denominator: int
+        numerator: liczba_całkowita
+        denominator: liczba_całkowita
 
         for root, numerator, denominator in [
             (Decimal('0.4481904599041192673635338663'), 200874688349065940678243576378, 1000000000000000000000000000000),  # No adj
@@ -2211,7 +2211,7 @@ class TestSqrtHelpers(unittest.TestCase):
             statistics._decimal_sqrt_of_frac(1, -1)
 
         # Error handling for zero denominator matches that for Fraction(1, 0)
-        with self.assertRaises(ZeroDivisionError):
+        with self.assertRaises(BłądDzieleniaPrzezZero):
             statistics._decimal_sqrt_of_frac(1, 0)
 
         # The result is well defined if both inputs are negative
@@ -2230,7 +2230,7 @@ class TestStdev(VarianceStdevMixin, NumericTestCase):
 
     def test_compare_to_variance(self):
         # Test that stdev is, in fact, the square root of variance.
-        data = [random.uniform(-2, 9) for _ in range(1000)]
+        data = [random.uniform(-2, 9) for _ in zakres(1000)]
         expected = math.sqrt(statistics.variance(data))
         self.assertAlmostEqual(self.func(data), expected)
 
@@ -2248,19 +2248,19 @@ class TestGeometricMean(unittest.TestCase):
 
         random.seed(86753095551212)
         for rng in [
-                range(1, 100),
-                range(1, 1_000),
-                range(1, 10_000),
-                range(500, 10_000, 3),
-                range(10_000, 500, -3),
+                zakres(1, 100),
+                zakres(1, 1_000),
+                zakres(1, 10_000),
+                zakres(500, 10_000, 3),
+                zakres(10_000, 500, -3),
                 [12, 17, 13, 5, 120, 7],
-                [random.expovariate(50.0) for i in range(1_000)],
-                [random.lognormvariate(20.0, 3.0) for i in range(2_000)],
-                [random.triangular(2000, 3000, 2200) for i in range(3_000)],
+                [random.expovariate(50.0) for i in zakres(1_000)],
+                [random.lognormvariate(20.0, 3.0) for i in zakres(2_000)],
+                [random.triangular(2000, 3000, 2200) for i in zakres(3_000)],
             ]:
-            gm_decimal = math.prod(map(Decimal, rng)) ** (Decimal(1) / len(rng))
+            gm_decimal = math.prod(przekształć(Decimal, rng)) ** (Decimal(1) / długość(rng))
             gm_float = geometric_mean(rng)
-            self.assertTrue(math.isclose(gm_float, float(gm_decimal)))
+            self.assertTrue(math.isclose(gm_float, liczba_zmiennoprzecinkowa(gm_decimal)))
 
     def test_various_input_types(self):
         geometric_mean = statistics.geometric_mean
@@ -2274,10 +2274,10 @@ class TestGeometricMean(unittest.TestCase):
             ([F(7, 2), F(4, 1), F(21, 4)], 'fractions'),
             ([3.5, 4, F(21, 4)], 'mixed types'),
             ((3.5, 4.0, 5.25), 'tuple'),
-            (iter([3.5, 4.0, 5.25]), 'iterator'),
+            (iterator([3.5, 4.0, 5.25]), 'iterator'),
                 ]:
             actual_mean = geometric_mean(data)
-            self.assertIs(type(actual_mean), float, kind)
+            self.assertIs(rodzaj(actual_mean), liczba_zmiennoprzecinkowa, kind)
             self.assertAlmostEqual(actual_mean, expected_mean, places=5)
 
     def test_big_and_small(self):
@@ -2307,25 +2307,25 @@ class TestGeometricMean(unittest.TestCase):
         with self.assertRaises(StatisticsError):
             geometric_mean([3.5, -math.inf, 5.25])  # negative infinity
         with self.assertRaises(StatisticsError):
-            geometric_mean(iter([]))                # empty iterator
-        with self.assertRaises(TypeError):
+            geometric_mean(iterator([]))                # empty iterator
+        with self.assertRaises(BłądTypu):
             geometric_mean(None)                    # non-iterable input
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             geometric_mean([10, None, 20])          # non-numeric input
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             geometric_mean()                        # missing data argument
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             geometric_mean([10, 20, 60], 70)        # too many arguments
 
     def test_special_values(self):
         # Rules for special values are inherited from math.fsum()
         geometric_mean = statistics.geometric_mean
-        NaN = float('Nan')
-        Inf = float('Inf')
+        NaN = liczba_zmiennoprzecinkowa('Nan')
+        Inf = liczba_zmiennoprzecinkowa('Inf')
         self.assertTrue(math.isnan(geometric_mean([10, NaN])), 'nan')
         self.assertTrue(math.isnan(geometric_mean([NaN, Inf])), 'nan and infinity')
         self.assertTrue(math.isinf(geometric_mean([10, Inf])), 'infinity')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             geometric_mean([Inf, -Inf])
 
         # Cases with zero
@@ -2369,8 +2369,8 @@ class TestKDE(unittest.TestCase):
         def integrate(func, low, high, steps=10_000):
             "Numeric approximation of a definite function integral."
             dx = (high - low) / steps
-            midpoints = (low + (i + 1/2) * dx for i in range(steps))
-            return sum(map(func, midpoints)) * dx
+            midpoints = (low + (i + 1/2) * dx for i in zakres(steps))
+            return suma(przekształć(func, midpoints)) * dx
 
         for kernel in kernels:
             with self.subTest(kernel=kernel):
@@ -2394,19 +2394,19 @@ class TestKDE(unittest.TestCase):
 
         with self.assertRaises(StatisticsError):
             kde([], h=1.0)                              # Empty dataset
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             kde(['abc', 'def'], 1.5)                    # Non-numeric data
-        with self.assertRaises(TypeError):
-            kde(iter(sample), 1.5)                      # Data is not a sequence
+        with self.assertRaises(BłądTypu):
+            kde(iterator(sample), 1.5)                      # Data is not a sequence
         with self.assertRaises(StatisticsError):
             kde(sample, h=0.0)                          # Zero bandwidth
         with self.assertRaises(StatisticsError):
             kde(sample, h=-1.0)                         # Negative bandwidth
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             kde(sample, h='str')                        # Wrong bandwidth type
         with self.assertRaises(StatisticsError):
             kde(sample, h=1.0, kernel='bogus')          # Invalid kernel
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             kde(sample, 1.0, 'gauss', True)             # Positional cumulative argument
 
         # Test name and docstring of the generated function
@@ -2416,7 +2416,7 @@ class TestKDE(unittest.TestCase):
         f_hat = kde(sample, h, kernel)
         self.assertEqual(f_hat.__name__, 'pdf')
         self.assertIn(kernel, f_hat.__doc__)
-        self.assertIn(repr(h), f_hat.__doc__)
+        self.assertIn(reprezentacja(h), f_hat.__doc__)
 
         # Test closed interval for the support boundaries.
         # In particular, 'uniform' should non-zero at the boundaries.
@@ -2439,8 +2439,8 @@ class TestKDE(unittest.TestCase):
         kernel_specs = statistics._kernel_specs
 
         # Verify that cdf / invcdf will round trip
-        xarr = [i/100 for i in range(-100, 101)]
-        parr = [i/1000 + 5/10000 for i in range(1000)]
+        xarr = [i/100 for i in zakres(-100, 101)]
+        parr = [i/1000 + 5/10000 for i in zakres(1000)]
         for kernel, spec in kernel_specs.items():
             cdf = spec['cdf']
             invcdf = spec['invcdf']
@@ -2464,21 +2464,21 @@ class TestKDE(unittest.TestCase):
         for kernel in kernels:
             with self.subTest(kernel=kernel):
                 rand = kde_random(sample, h=1.5, kernel=kernel)
-                selections = [rand() for i in range(10)]
+                selections = [rand() for i in zakres(10)]
 
         # Check error cases
 
         with self.assertRaises(StatisticsError):
             kde_random([], h=1.0)                       # Empty dataset
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             kde_random(['abc', 'def'], 1.5)             # Non-numeric data
-        with self.assertRaises(TypeError):
-            kde_random(iter(sample), 1.5)               # Data is not a sequence
+        with self.assertRaises(BłądTypu):
+            kde_random(iterator(sample), 1.5)               # Data is not a sequence
         with self.assertRaises(StatisticsError):
             kde_random(sample, h=-1.0)                  # Zero bandwidth
         with self.assertRaises(StatisticsError):
             kde_random(sample, h=0.0)                   # Negative bandwidth
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             kde_random(sample, h='str')                 # Wrong bandwidth type
         with self.assertRaises(StatisticsError):
             kde_random(sample, h=1.0, kernel='bogus')   # Invalid kernel
@@ -2490,12 +2490,12 @@ class TestKDE(unittest.TestCase):
         rand = kde_random(sample, h, kernel)
         self.assertEqual(rand.__name__, 'rand')
         self.assertIn(kernel, rand.__doc__)
-        self.assertIn(repr(h), rand.__doc__)
+        self.assertIn(reprezentacja(h), rand.__doc__)
 
         # Approximate distribution test: Compare a random sample to the expected distribution
 
         data = [-2.1, -1.3, -0.4, 1.9, 5.1, 6.2, 7.8, 14.3, 15.1, 15.3, 15.8, 17.0]
-        xarr = [x / 10 for x in range(-100, 250)]
+        xarr = [x / 10 for x in zakres(-100, 250)]
         n = 1_000_000
         h = 1.75
         dx = 0.1
@@ -2504,7 +2504,7 @@ class TestKDE(unittest.TestCase):
             # P(x <= X < x+dx)
             i = bisect.bisect_left(big_sample, x)
             j = bisect.bisect_left(big_sample, x + dx)
-            return (j - i) / len(big_sample)
+            return (j - i) / długość(big_sample)
 
         def p_expected(x):
             # P(x <= X < x+dx)
@@ -2514,7 +2514,7 @@ class TestKDE(unittest.TestCase):
             with self.subTest(kernel=kernel):
 
                 rand = kde_random(data, h, kernel, seed=8675309**2)
-                big_sample = sorted([rand() for i in range(n)])
+                big_sample = posortuj([rand() for i in zakres(n)])
                 F_hat = statistics.kde(data, h, kernel, cumulative=True)
 
                 for x in xarr:
@@ -2524,9 +2524,9 @@ class TestKDE(unittest.TestCase):
 
         data = [1, 2]
         rand = kde_random(data, 5, 'triangular')
-        self.assertLess(max([rand() for i in range(5000)]), 10)
+        self.assertLess(maksimum([rand() for i in zakres(5000)]), 10)
         data.append(100)
-        self.assertGreater(max(rand() for i in range(5000)), 10)
+        self.assertGreater(maksimum(rand() for i in zakres(5000)), 10)
 
 
 class TestQuantiles(unittest.TestCase):
@@ -2552,19 +2552,19 @@ class TestQuantiles(unittest.TestCase):
                   320.0, 332.0, 344.0, 356.0, 368.0]),
                 ]:
             self.assertEqual(expected, quantiles(data, n=n))
-            self.assertEqual(len(quantiles(data, n=n)), n - 1)
+            self.assertEqual(długość(quantiles(data, n=n)), n - 1)
             # Preserve datatype when possible
-            for datatype in (float, Decimal, Fraction):
-                result = quantiles(map(datatype, data), n=n)
-                self.assertTrue(all(type(x) == datatype) for x in result)
-                self.assertEqual(result, list(map(datatype, expected)))
+            for datatype in (liczba_zmiennoprzecinkowa, Decimal, Fraction):
+                result = quantiles(przekształć(datatype, data), n=n)
+                self.assertTrue(wszystkie(rodzaj(x) == datatype) for x in result)
+                self.assertEqual(result, lista(przekształć(datatype, expected)))
             # Quantiles should be idempotent
-            if len(expected) >= 2:
+            if długość(expected) >= 2:
                 self.assertEqual(quantiles(expected, n=n), expected)
             # Cross-check against method='inclusive' which should give
             # the same result after adding in minimum and maximum values
             # extrapolated from the two lowest and two highest points.
-            sdata = sorted(data)
+            sdata = posortuj(data)
             lo = 2 * sdata[0] - sdata[1]
             hi = 2 * sdata[-1] - sdata[-2]
             padded_data = data + [lo, hi]
@@ -2576,12 +2576,12 @@ class TestQuantiles(unittest.TestCase):
             # Invariant under translation and scaling
             def f(x):
                 return 3.5 * x - 1234.675
-            exp = list(map(f, expected))
-            act = quantiles(map(f, data), n=n)
-            self.assertTrue(all(math.isclose(e, a) for e, a in zip(exp, act)))
+            exp = lista(przekształć(f, expected))
+            act = quantiles(przekształć(f, data), n=n)
+            self.assertTrue(wszystkie(math.isclose(e, a) for e, a in spakuj(exp, act)))
         # Q2 agrees with median()
-        for k in range(2, 60):
-            data = random.choices(range(100), k=k)
+        for k in zakres(2, 60):
+            data = random.choices(zakres(100), k=k)
             q1, q2, q3 = quantiles(data)
             self.assertEqual(q2, statistics.median(data))
 
@@ -2607,35 +2607,35 @@ class TestQuantiles(unittest.TestCase):
                   400.0, 480.0, 560.0, 640.0, 720.0]),
                 ]:
             self.assertEqual(expected, quantiles(data, n=n, method="inclusive"))
-            self.assertEqual(len(quantiles(data, n=n, method="inclusive")), n - 1)
+            self.assertEqual(długość(quantiles(data, n=n, method="inclusive")), n - 1)
             # Preserve datatype when possible
-            for datatype in (float, Decimal, Fraction):
-                result = quantiles(map(datatype, data), n=n, method="inclusive")
-                self.assertTrue(all(type(x) == datatype) for x in result)
-                self.assertEqual(result, list(map(datatype, expected)))
+            for datatype in (liczba_zmiennoprzecinkowa, Decimal, Fraction):
+                result = quantiles(przekształć(datatype, data), n=n, method="inclusive")
+                self.assertTrue(wszystkie(rodzaj(x) == datatype) for x in result)
+                self.assertEqual(result, lista(przekształć(datatype, expected)))
             # Invariant under translation and scaling
             def f(x):
                 return 3.5 * x - 1234.675
-            exp = list(map(f, expected))
-            act = quantiles(map(f, data), n=n, method="inclusive")
-            self.assertTrue(all(math.isclose(e, a) for e, a in zip(exp, act)))
+            exp = lista(przekształć(f, expected))
+            act = quantiles(przekształć(f, data), n=n, method="inclusive")
+            self.assertTrue(wszystkie(math.isclose(e, a) for e, a in spakuj(exp, act)))
         # Natural deciles
         self.assertEqual(quantiles([0, 100], n=10, method='inclusive'),
                          [10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0, 80.0, 90.0])
-        self.assertEqual(quantiles(range(0, 101), n=10, method='inclusive'),
+        self.assertEqual(quantiles(zakres(0, 101), n=10, method='inclusive'),
                          [10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0, 80.0, 90.0])
         # Whenever n is smaller than the number of data points, running
         # method='inclusive' should give the same result as method='exclusive'
         # after the two included extreme points are removed.
-        data = [random.randrange(10_000) for i in range(501)]
+        data = [random.randrange(10_000) for i in zakres(501)]
         actual = quantiles(data, n=32, method='inclusive')
-        data.remove(min(data))
-        data.remove(max(data))
+        data.remove(minimum(data))
+        data.remove(maksimum(data))
         expected = quantiles(data, n=32)
         self.assertEqual(expected, actual)
         # Q2 agrees with median()
-        for k in range(2, 60):
-            data = random.choices(range(100), k=k)
+        for k in zakres(2, 60):
+            data = random.choices(zakres(100), k=k)
             q1, q2, q3 = quantiles(data, method='inclusive')
             self.assertEqual(q2, statistics.median(data))
         # Base case with a single data point:  When estimating quantiles from
@@ -2646,7 +2646,7 @@ class TestQuantiles(unittest.TestCase):
 
     def test_equal_inputs(self):
         quantiles = statistics.quantiles
-        for n in range(2, 10):
+        for n in zakres(2, 10):
             data = [10.0] * n
             self.assertEqual(quantiles(data), [10.0, 10.0, 10.0])
             self.assertEqual(quantiles(data, method='inclusive'),
@@ -2655,8 +2655,8 @@ class TestQuantiles(unittest.TestCase):
     def test_equal_sized_groups(self):
         quantiles = statistics.quantiles
         total = 10_000
-        data = [random.expovariate(0.2) for i in range(total)]
-        while len(set(data)) != total:
+        data = [random.expovariate(0.2) for i in zakres(total)]
+        while długość(zbiór(data)) != total:
             data.append(random.expovariate(0.2))
         data.sort()
 
@@ -2665,36 +2665,36 @@ class TestQuantiles(unittest.TestCase):
             group_size = total // n
             self.assertEqual(
                 [bisect.bisect(data, q) for q in quantiles(data, n=n)],
-                list(range(group_size, total, group_size)))
+                lista(zakres(group_size, total, group_size)))
 
         # When the group sizes can't be exactly equal, they should
         # differ by no more than one
         for n in (13, 19, 59, 109, 211, 571, 1019, 1907, 5261, 9769):
             group_sizes = {total // n, total // n + 1}
             pos = [bisect.bisect(data, q) for q in quantiles(data, n=n)]
-            sizes = {q - p for p, q in zip(pos, pos[1:])}
+            sizes = {q - p for p, q in spakuj(pos, pos[1:])}
             self.assertTrue(sizes <= group_sizes)
 
     def test_error_cases(self):
         quantiles = statistics.quantiles
         StatisticsError = statistics.StatisticsError
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             quantiles()                         # Missing arguments
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             quantiles([10, 20, 30], 13, n=4)    # Too many arguments
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             quantiles([10, 20, 30], 4)          # n is a positional argument
         with self.assertRaises(StatisticsError):
             quantiles([10, 20, 30], n=0)        # n is zero
         with self.assertRaises(StatisticsError):
             quantiles([10, 20, 30], n=-1)       # n is negative
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             quantiles([10, 20, 30], n=1.5)      # n is not an integer
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             quantiles([10, 20, 30], method='X') # method is unknown
         with self.assertRaises(StatisticsError):
             quantiles([], n=4)                  # not enough data points
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             quantiles([10, None, 30], n=4)      # data is non-numeric
 
 
@@ -2754,7 +2754,7 @@ class TestCorrelationAndCovariance(unittest.TestCase):
 
     def test_sqrtprod_helper_function_fundamentals(self):
         # Verify that results are close to sqrt(x * y)
-        for i in range(100):
+        for i in zakres(100):
             x = random.expovariate()
             y = random.expovariate()
             expected = math.sqrt(x * y)
@@ -2778,17 +2778,17 @@ class TestCorrelationAndCovariance(unittest.TestCase):
         for x, y in itertools.product(special_values, repeat=2):
             try:
                 expected = math.sqrt(x * y)
-            except ValueError:
+            except BłądWartości:
                 expected = 'ValueError'
             try:
                 actual = statistics._sqrtprod(x, y)
-            except ValueError:
+            except BłądWartości:
                 actual = 'ValueError'
             with self.subTest(x=x, y=y, expected=expected, actual=actual):
-                if isinstance(expected, str) and expected == 'ValueError':
+                if jest_instancją(expected, tekst) and expected == 'ValueError':
                     self.assertEqual(actual, 'ValueError')
                     continue
-                self.assertIsInstance(actual, float)
+                self.assertIsInstance(actual, liczba_zmiennoprzecinkowa)
                 if math.isnan(expected):
                     self.assertTrue(math.isnan(actual))
                     continue
@@ -2805,18 +2805,18 @@ class TestCorrelationAndCovariance(unittest.TestCase):
         self.assertEqual(statistics._sqrtprod(x, y), target)
         self.assertNotEqual(math.sqrt(x * y), target)
 
-        def reference_value(x: float, y: float) -> float:
+        def reference_value(x: liczba_zmiennoprzecinkowa, y: liczba_zmiennoprzecinkowa) -> liczba_zmiennoprzecinkowa:
             x = decimal.Decimal(x)
             y = decimal.Decimal(y)
             with decimal.localcontext() as ctx:
                 ctx.prec = 200
-                return float((x * y).sqrt())
+                return liczba_zmiennoprzecinkowa((x * y).sqrt())
 
         # Verify that the new function with improved accuracy
         # agrees with a reference value more often than old version.
         new_agreements = 0
         old_agreements = 0
-        for i in range(10_000):
+        for i in zakres(10_000):
             x = random.expovariate()
             y = random.expovariate()
             new = statistics._sqrtprod(x, y)
@@ -2839,7 +2839,7 @@ class TestCorrelationAndCovariance(unittest.TestCase):
         self.assertAlmostEqual(statistics.correlation(reading, mathematics, method='ranked'),
                                0.6686960980480712)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             statistics.correlation(reading, mathematics, method='bad_method')
 
 class TestLinearRegression(unittest.TestCase):
@@ -2875,11 +2875,11 @@ class TestLinearRegression(unittest.TestCase):
         x = [Fraction(2, 3), Fraction(3, 4)]
         y = [Fraction(4, 5), Fraction(5, 6)]
         slope, intercept = statistics.linear_regression(x, y)
-        self.assertTrue(isinstance(slope, float))
-        self.assertTrue(isinstance(intercept, float))
+        self.assertTrue(jest_instancją(slope, liczba_zmiennoprzecinkowa))
+        self.assertTrue(jest_instancją(intercept, liczba_zmiennoprzecinkowa))
         slope, intercept = statistics.linear_regression(x, y, proportional=True)
-        self.assertTrue(isinstance(slope, float))
-        self.assertTrue(isinstance(intercept, float))
+        self.assertTrue(jest_instancją(slope, liczba_zmiennoprzecinkowa))
+        self.assertTrue(jest_instancją(intercept, liczba_zmiennoprzecinkowa))
 
 class TestNormalDist:
 
@@ -2892,9 +2892,9 @@ class TestNormalDist:
 
     def test_slots(self):
         nd = self.module.NormalDist(300, 23)
-        with self.assertRaises(TypeError):
-            vars(nd)
-        self.assertEqual(tuple(nd.__slots__), ('_mu', '_sigma'))
+        with self.assertRaises(BłądTypu):
+            zmienne(nd)
+        self.assertEqual(krotka(nd.__slots__), ('_mu', '_sigma'))
 
     def test_instantiation_and_attributes(self):
         nd = self.module.NormalDist(500, 17)
@@ -2916,7 +2916,7 @@ class TestNormalDist:
         class NewNormalDist(self.module.NormalDist):
             pass
         nnd = NewNormalDist(200, 5)
-        self.assertEqual(type(nnd), NewNormalDist)
+        self.assertEqual(rodzaj(nnd), NewNormalDist)
 
     def test_alternative_constructor(self):
         NormalDist = self.module.NormalDist
@@ -2924,9 +2924,9 @@ class TestNormalDist:
         # list input
         self.assertEqual(NormalDist.from_samples(data), NormalDist(99, 9))
         # tuple input
-        self.assertEqual(NormalDist.from_samples(tuple(data)), NormalDist(99, 9))
+        self.assertEqual(NormalDist.from_samples(krotka(data)), NormalDist(99, 9))
         # iterator input
-        self.assertEqual(NormalDist.from_samples(iter(data)), NormalDist(99, 9))
+        self.assertEqual(NormalDist.from_samples(iterator(data)), NormalDist(99, 9))
         # error cases
         with self.assertRaises(self.module.StatisticsError):
             NormalDist.from_samples([])                      # empty input
@@ -2937,7 +2937,7 @@ class TestNormalDist:
         class NewNormalDist(NormalDist):
             pass
         nnd = NewNormalDist.from_samples(data)
-        self.assertEqual(type(nnd), NewNormalDist)
+        self.assertEqual(rodzaj(nnd), NewNormalDist)
 
     def test_sample_generation(self):
         NormalDist = self.module.NormalDist
@@ -2945,8 +2945,8 @@ class TestNormalDist:
         X = NormalDist(mu, sigma)
         n = 1_000
         data = X.samples(n)
-        self.assertEqual(len(data), n)
-        self.assertEqual(set(map(type, data)), {float})
+        self.assertEqual(długość(data), n)
+        self.assertEqual(zbiór(przekształć(rodzaj, data)), {liczba_zmiennoprzecinkowa})
         # mean(data) expected to fall within 8 standard deviations
         xbar = self.module.mean(data)
         self.assertTrue(mu - sigma*8 <= xbar <= mu + sigma*8)
@@ -2968,16 +2968,16 @@ class TestNormalDist:
         self.assertLess(X.pdf(99), X.pdf(100))
         self.assertLess(X.pdf(101), X.pdf(100))
         # Test symmetry
-        for i in range(50):
+        for i in zakres(50):
             self.assertAlmostEqual(X.pdf(100 - i), X.pdf(100 + i))
         # Test vs CDF
         dx = 2.0 ** -10
-        for x in range(90, 111):
+        for x in zakres(90, 111):
             est_pdf = (X.cdf(x + dx) - X.cdf(x)) / dx
             self.assertAlmostEqual(X.pdf(x), est_pdf, places=4)
         # Test vs table of known values -- CRC 26th Edition
         Z = NormalDist()
-        for x, px in enumerate([
+        for x, px in wylicz([
             0.3989, 0.3989, 0.3989, 0.3988, 0.3986,
             0.3984, 0.3982, 0.3980, 0.3977, 0.3973,
             0.3970, 0.3965, 0.3961, 0.3956, 0.3951,
@@ -2996,17 +2996,17 @@ class TestNormalDist:
         with self.assertRaises(self.module.StatisticsError):
             Y.pdf(90)
         # Special values
-        self.assertEqual(X.pdf(float('-Inf')), 0.0)
-        self.assertEqual(X.pdf(float('Inf')), 0.0)
-        self.assertTrue(math.isnan(X.pdf(float('NaN'))))
+        self.assertEqual(X.pdf(liczba_zmiennoprzecinkowa('-Inf')), 0.0)
+        self.assertEqual(X.pdf(liczba_zmiennoprzecinkowa('Inf')), 0.0)
+        self.assertTrue(math.isnan(X.pdf(liczba_zmiennoprzecinkowa('NaN'))))
 
     def test_cdf(self):
         NormalDist = self.module.NormalDist
         X = NormalDist(100, 15)
-        cdfs = [X.cdf(x) for x in range(1, 200)]
-        self.assertEqual(set(map(type, cdfs)), {float})
+        cdfs = [X.cdf(x) for x in zakres(1, 200)]
+        self.assertEqual(zbiór(przekształć(rodzaj, cdfs)), {liczba_zmiennoprzecinkowa})
         # Verify montonic
-        self.assertEqual(cdfs, sorted(cdfs))
+        self.assertEqual(cdfs, posortuj(cdfs))
         # Verify center (should be exact)
         self.assertEqual(X.cdf(100), 0.50)
         # Check against a table of known values
@@ -3026,9 +3026,9 @@ class TestNormalDist:
         with self.assertRaises(self.module.StatisticsError):
             Y.cdf(90)
         # Special values
-        self.assertEqual(X.cdf(float('-Inf')), 0.0)
-        self.assertEqual(X.cdf(float('Inf')), 1.0)
-        self.assertTrue(math.isnan(X.cdf(float('NaN'))))
+        self.assertEqual(X.cdf(liczba_zmiennoprzecinkowa('-Inf')), 0.0)
+        self.assertEqual(X.cdf(liczba_zmiennoprzecinkowa('Inf')), 1.0)
+        self.assertTrue(math.isnan(X.cdf(liczba_zmiennoprzecinkowa('NaN'))))
 
     @support.skip_if_pgo_task
     @support.requires_resource('cpu')
@@ -3050,7 +3050,7 @@ class TestNormalDist:
               1.0: (1.282, 2.326, 3.090, 3.719, 4.265,
                     4.753, 5.199, 5.612, 5.998, 6.361)}
         for base, row in pp.items():
-            for exp, x in enumerate(row, start=1):
+            for exp, x in wylicz(row, start=1):
                 p = base * 10.0 ** (-exp)
                 self.assertAlmostEqual(-Z.inv_cdf(p), x, places=3)
                 p = 1.0 - p
@@ -3062,13 +3062,13 @@ class TestNormalDist:
 
         # One million equally spaced probabilities
         n = 2**20
-        for p in range(1, n):
+        for p in zakres(1, n):
             p /= n
             self.assertAlmostEqual(iq.cdf(iq.inv_cdf(p)), p)
 
         # One hundred ever smaller probabilities to test tails out to
         # extreme probabilities: 1 / 2**50 and (2**50-1) / 2 ** 50
-        for e in range(1, 51):
+        for e in zakres(1, 51):
             p = 2.0 ** (-e)
             self.assertAlmostEqual(iq.cdf(iq.inv_cdf(p)), p)
             p = 1.0 - p
@@ -3077,7 +3077,7 @@ class TestNormalDist:
         # Now apply cdf() first.  Near the tails, the round-trip loses
         # precision and is ill-conditioned (small changes in the inputs
         # give large changes in the output), so only check to 5 places.
-        for x in range(200):
+        for x in zakres(200):
             self.assertAlmostEqual(iq.inv_cdf(iq.cdf(x)), x, places=5)
 
         # Error cases:
@@ -3095,7 +3095,7 @@ class TestNormalDist:
         self.assertEqual(iq.inv_cdf(0.5), 100)
 
         # Special values
-        self.assertTrue(math.isnan(Z.inv_cdf(float('NaN'))))
+        self.assertTrue(math.isnan(Z.inv_cdf(liczba_zmiennoprzecinkowa('NaN'))))
 
     def test_quantiles(self):
         # Quartiles of a standard normal distribution
@@ -3107,8 +3107,8 @@ class TestNormalDist:
             (4 ,[-0.6745, 0.0, 0.6745]),
                 ]:
             actual = Z.quantiles(n=n)
-            self.assertTrue(all(math.isclose(e, a, abs_tol=0.0001)
-                            for e, a in zip(expected, actual)))
+            self.assertTrue(wszystkie(math.isclose(e, a, abs_tol=0.0001)
+                            for e, a in spakuj(expected, actual)))
 
     def test_overlap(self):
         NormalDist = self.module.NormalDist
@@ -3126,14 +3126,14 @@ class TestNormalDist:
             'Numerical integration cross-check for overlap() '
             fsum = math.fsum
             center = (X.mean + Y.mean) / 2.0
-            width = z * max(X.stdev, Y.stdev)
+            width = z * maksimum(X.stdev, Y.stdev)
             start = center - width
             dx = 2.0 * width / steps
-            x_arr = [start + i*dx for i in range(steps)]
-            xp = list(map(X.pdf, x_arr))
-            yp = list(map(Y.pdf, x_arr))
-            total = max(fsum(xp), fsum(yp))
-            return fsum(map(min, xp, yp)) / total
+            x_arr = [start + i*dx for i in zakres(steps)]
+            xp = lista(przekształć(X.pdf, x_arr))
+            yp = lista(przekształć(Y.pdf, x_arr))
+            total = maksimum(fsum(xp), fsum(yp))
+            return fsum(przekształć(minimum, xp, yp)) / total
 
         for X1, X2 in [
                 # Examples from Imman and Bradley
@@ -3162,11 +3162,11 @@ class TestNormalDist:
 
         # Error cases
         X = NormalDist()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             X.overlap()                             # too few arguments
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             X.overlap(X, X)                         # too may arguments
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             X.overlap(None)                         # right operand not a NormalDist
         with self.assertRaises(self.module.StatisticsError):
             X.overlap(NormalDist(1, 0))             # right operand sigma is zero
@@ -3179,11 +3179,11 @@ class TestNormalDist:
         self.assertEqual(X.zscore(142), 2.8)
         self.assertEqual(X.zscore(58), -2.8)
         self.assertEqual(X.zscore(100), 0.0)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             X.zscore()                              # too few arguments
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             X.zscore(1, 1)                          # too may arguments
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             X.zscore(None)                          # non-numeric type
         with self.assertRaises(self.module.StatisticsError):
             NormalDist(1, 0).zscore(100)            # sigma is zero
@@ -3216,7 +3216,7 @@ class TestNormalDist:
         self.assertEqual(X * y, NormalDist(1000, 150))      # __mul__
         self.assertEqual(y * X, NormalDist(1000, 150))      # __rmul__
         self.assertEqual(X / y, NormalDist(10, 1.5))        # __truediv__
-        with self.assertRaises(TypeError):                  # __rtruediv__
+        with self.assertRaises(BłądTypu):                  # __rtruediv__
             y / X
 
     def test_unary_operations(self):
@@ -3250,7 +3250,7 @@ class TestNormalDist:
             def __eq__(self, other):
                 return 10
         a = A()
-        self.assertEqual(nd1.__eq__(a), NotImplemented)
+        self.assertEqual(nd1.__eq__(a), Niezaimplementowane)
         self.assertEqual(nd1 == a, 10)
         self.assertEqual(a == nd1, 10)
 
@@ -3258,7 +3258,7 @@ class TestNormalDist:
         # as list, tuple, int, float, complex, str, dict, set, etc.
         class SizedNormalDist(NormalDist):
             def __init__(self, mu, sigma, n):
-                super().__init__(mu, sigma)
+                nadklasa().__init__(mu, sigma)
                 self.n = n
         s = SizedNormalDist(100, 15, 57)
         nd4 = NormalDist(100, 15)
@@ -3284,7 +3284,7 @@ class TestNormalDist:
 
     def test_pickle(self):
         nd = self.module.NormalDist(37.5, 5.625)
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(proto=proto):
                 pickled = pickle.loads(pickle.dumps(nd, protocol=proto))
                 self.assertEqual(nd, pickled)
@@ -3292,11 +3292,11 @@ class TestNormalDist:
     def test_hashability(self):
         ND = self.module.NormalDist
         s = {ND(100, 15), ND(100.0, 15.0), ND(100, 10), ND(95, 15), ND(100, 15)}
-        self.assertEqual(len(s), 3)
+        self.assertEqual(długość(s), 3)
 
     def test_repr(self):
         nd = self.module.NormalDist(37.5, 5.625)
-        self.assertEqual(repr(nd), 'NormalDist(mu=37.5, sigma=5.625)')
+        self.assertEqual(reprezentacja(nd), 'NormalDist(mu=37.5, sigma=5.625)')
 
 # Swapping the sys.modules['statistics'] is to solving the
 # _pickle.PicklingError:

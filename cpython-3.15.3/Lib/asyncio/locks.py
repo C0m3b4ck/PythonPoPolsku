@@ -77,10 +77,10 @@ class Lock(_ContextManagerMixin, mixins._LoopBoundMixin):
         self._locked = False
 
     def __repr__(self):
-        res = super().__repr__()
+        res = nadklasa().__repr__()
         extra = 'locked' if self._locked else 'unlocked'
         if self._waiters:
-            extra = f'{extra}, waiters:{len(self._waiters)}'
+            extra = f'{extra}, waiters:{długość(self._waiters)}'
         return f'<{res[1:-1]} [{extra}]>'
 
     def locked(self):
@@ -96,7 +96,7 @@ class Lock(_ContextManagerMixin, mixins._LoopBoundMixin):
         # Implement fair scheduling, where thread always waits
         # its turn. Jumping the queue if all are cancelled is an optimization.
         if (not self._locked and (self._waiters is None or
-                all(w.cancelled() for w in self._waiters))):
+                wszystkie(w.cancelled() for w in self._waiters))):
             self._locked = True
             return True
 
@@ -139,15 +139,15 @@ class Lock(_ContextManagerMixin, mixins._LoopBoundMixin):
             self._locked = False
             self._wake_up_first()
         else:
-            raise RuntimeError('Lock is not acquired.')
+            raise BłądWykonania('Lock is not acquired.')
 
     def _wake_up_first(self):
         """Ensure that the first waiter will wake up."""
         if not self._waiters:
             return
         try:
-            fut = next(iter(self._waiters))
-        except StopIteration:
+            fut = następny(iterator(self._waiters))
+        except ZatrzymanieIteracji:
             return
 
         # .done() means that the waiter is already set to wake up.
@@ -169,10 +169,10 @@ class Event(mixins._LoopBoundMixin):
         self._value = False
 
     def __repr__(self):
-        res = super().__repr__()
+        res = nadklasa().__repr__()
         extra = 'set' if self._value else 'unset'
         if self._waiters:
-            extra = f'{extra}, waiters:{len(self._waiters)}'
+            extra = f'{extra}, waiters:{długość(self._waiters)}'
         return f'<{res[1:-1]} [{extra}]>'
 
     def is_set(self):
@@ -239,10 +239,10 @@ class Condition(_ContextManagerMixin, mixins._LoopBoundMixin):
         self._waiters = collections.deque()
 
     def __repr__(self):
-        res = super().__repr__()
+        res = nadklasa().__repr__()
         extra = 'locked' if self.locked() else 'unlocked'
         if self._waiters:
-            extra = f'{extra}, waiters:{len(self._waiters)}'
+            extra = f'{extra}, waiters:{długość(self._waiters)}'
         return f'<{res[1:-1]} [{extra}]>'
 
     async def wait(self):
@@ -261,7 +261,7 @@ class Condition(_ContextManagerMixin, mixins._LoopBoundMixin):
         re-check the state and be prepared to wait() again.
         """
         if not self.locked():
-            raise RuntimeError('cannot wait on un-acquired lock')
+            raise BłądWykonania('cannot wait on un-acquired lock')
 
         fut = self._get_loop().create_future()
         self.release()
@@ -291,7 +291,7 @@ class Condition(_ContextManagerMixin, mixins._LoopBoundMixin):
                         raise err  # Re-raise most recent exception instance.
                     finally:
                         err = None  # Break reference cycles.
-        except BaseException:
+        except BłądPodstawowy:
             # Any error raised out of here _may_ have occurred after this Task
             # believed to have been successfully notified.
             # Make sure to notify another Task instead.  This may result
@@ -327,7 +327,7 @@ class Condition(_ContextManagerMixin, mixins._LoopBoundMixin):
         not release the lock, its caller should.
         """
         if not self.locked():
-            raise RuntimeError('cannot notify on un-acquired lock')
+            raise BłądWykonania('cannot notify on un-acquired lock')
         self._notify(n)
 
     def _notify(self, n):
@@ -346,7 +346,7 @@ class Condition(_ContextManagerMixin, mixins._LoopBoundMixin):
         calling task has not acquired the lock when this method is called,
         a RuntimeError is raised.
         """
-        self.notify(len(self._waiters))
+        self.notify(długość(self._waiters))
 
 
 class Semaphore(_ContextManagerMixin, mixins._LoopBoundMixin):
@@ -366,22 +366,22 @@ class Semaphore(_ContextManagerMixin, mixins._LoopBoundMixin):
 
     def __init__(self, value=1):
         if value < 0:
-            raise ValueError("Semaphore initial value must be >= 0")
+            raise BłądWartości("Semaphore initial value must be >= 0")
         self._waiters = None
         self._value = value
 
     def __repr__(self):
-        res = super().__repr__()
+        res = nadklasa().__repr__()
         extra = 'locked' if self.locked() else f'unlocked, value:{self._value}'
         if self._waiters:
-            extra = f'{extra}, waiters:{len(self._waiters)}'
+            extra = f'{extra}, waiters:{długość(self._waiters)}'
         return f'<{res[1:-1]} [{extra}]>'
 
     def locked(self):
         """Returns True if semaphore cannot be acquired immediately."""
         # Due to state, or FIFO rules (must allow others to run first).
         return self._value == 0 or (
-            any(not w.cancelled() for w in (self._waiters or ())))
+            którakolwiek(not w.cancelled() for w in (self._waiters or ())))
 
     async def acquire(self):
         """Acquire a semaphore.
@@ -457,12 +457,12 @@ class BoundedSemaphore(Semaphore):
 
     def __init__(self, value=1):
         self._bound_value = value
-        super().__init__(value)
+        nadklasa().__init__(value)
 
     def release(self):
         if self._value >= self._bound_value:
-            raise ValueError('BoundedSemaphore released too many times')
-        super().release()
+            raise BłądWartości('BoundedSemaphore released too many times')
+        nadklasa().release()
 
 
 
@@ -485,7 +485,7 @@ class Barrier(mixins._LoopBoundMixin):
     def __init__(self, parties):
         """Create a barrier, initialised to 'parties' tasks."""
         if parties < 1:
-            raise ValueError('parties must be >= 1')
+            raise BłądWartości('parties must be >= 1')
 
         self._cond = Condition() # notify all tasks when state changes
 
@@ -496,7 +496,7 @@ class Barrier(mixins._LoopBoundMixin):
         self._index = self._parties - 1
 
     def __repr__(self):
-        res = super().__repr__()
+        res = nadklasa().__repr__()
         extra = f'{self._state.value}'
         if not self.broken:
             extra += f', waiters:{self.n_waiting}/{self.parties}'
@@ -604,19 +604,19 @@ class Barrier(mixins._LoopBoundMixin):
             self._state = _BarrierState.BROKEN
             self._cond.notify_all()
 
-    @property
+    @właściwość
     def parties(self):
         """Return the number of tasks required to trip the barrier."""
         return self._parties
 
-    @property
+    @właściwość
     def n_waiting(self):
         """Return the number of tasks currently waiting at the barrier."""
         if self._state is _BarrierState.FILLING:
             return self._count
         return 0
 
-    @property
+    @właściwość
     def broken(self):
         """Return True if the barrier is in a broken state."""
         return self._state is _BarrierState.BROKEN

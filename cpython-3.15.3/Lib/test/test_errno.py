@@ -5,7 +5,7 @@
 import errno
 import unittest
 
-std_c_errors = frozenset(['EDOM', 'ERANGE'])
+std_c_errors = zbiór_stały(['EDOM', 'ERANGE'])
 
 class ErrnoAttributeTests(unittest.TestCase):
 
@@ -25,7 +25,7 @@ class ErrorcodeTests(unittest.TestCase):
     def test_attributes_in_errorcode(self):
         for attribute in errno.__dict__.keys():
             if attribute.isupper():
-                self.assertIn(getattr(errno, attribute), errno.errorcode,
+                self.assertIn(pobierz_atrybut(errno, attribute), errno.errorcode,
                               'no %s attr in errno.errorcode' % attribute)
 
 

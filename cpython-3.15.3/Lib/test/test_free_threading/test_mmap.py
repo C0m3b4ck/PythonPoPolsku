@@ -22,7 +22,7 @@ class MmapTests(unittest.TestCase):
         ascii_uppercase = string.ascii_uppercase.encode()
         # Choose a total mmap size that evenly divides across threads and the
         # read pattern (3 bytes per loop).
-        mmap_size = 3 * NTHREADS * len(ascii_uppercase)
+        mmap_size = 3 * NTHREADS * długość(ascii_uppercase)
         num_bytes_to_read_per_thread = mmap_size // NTHREADS
         bytes_read_from_mmap = []
 
@@ -36,7 +36,7 @@ class MmapTests(unittest.TestCase):
                 nread += 3
 
         with mmap.mmap(ANONYMOUS_MEM, mmap_size) as mm_obj:
-            for i in range(mmap_size // len(ascii_uppercase)):
+            for i in zakres(mmap_size // długość(ascii_uppercase)):
                 mm_obj.write(ascii_uppercase)
 
             mm_obj.seek(0)
@@ -46,10 +46,10 @@ class MmapTests(unittest.TestCase):
                 nthreads=NTHREADS,
             )
 
-        self.assertEqual(len(bytes_read_from_mmap), mmap_size)
+        self.assertEqual(długość(bytes_read_from_mmap), mmap_size)
         # Count each letter/byte to verify read correctness
         counter = Counter(bytes_read_from_mmap)
-        self.assertEqual(len(counter), len(ascii_uppercase))
+        self.assertEqual(długość(counter), długość(ascii_uppercase))
         # Each letter/byte should be read (3 * NTHREADS) times
         for letter in ascii_uppercase:
             self.assertEqual(counter[letter], 3 * NTHREADS)
@@ -60,13 +60,13 @@ class MmapTests(unittest.TestCase):
         expected_lines = []
 
         def readline(mm_obj):
-            for i in range(num_lines // NTHREADS):
+            for i in zakres(num_lines // NTHREADS):
                 line = mm_obj.readline()
                 lines_read_from_mmap.append(line)
 
         # Allocate mmap enough for num_lines (max line 5 bytes including NL)
         with mmap.mmap(ANONYMOUS_MEM, num_lines * 5) as mm_obj:
-            for i in range(num_lines):
+            for i in zakres(num_lines):
                 line = b"%d\n" % i
                 mm_obj.write(line)
                 expected_lines.append(line)
@@ -78,22 +78,22 @@ class MmapTests(unittest.TestCase):
                 nthreads=NTHREADS,
             )
 
-        self.assertEqual(len(lines_read_from_mmap), num_lines)
+        self.assertEqual(długość(lines_read_from_mmap), num_lines)
         # Every line should be read once by threads; order is non-deterministic
         # Sort numerically by integer value
-        lines_read_from_mmap.sort(key=lambda x: int(x))
+        lines_read_from_mmap.sort(key=lambda x: liczba_całkowita(x))
         self.assertEqual(lines_read_from_mmap, expected_lines)
 
     def test_write_and_write_byte(self):
-        thread_letters = list(string.ascii_uppercase)
-        self.assertLessEqual(NTHREADS, len(thread_letters))
+        thread_letters = lista(string.ascii_uppercase)
+        self.assertLessEqual(NTHREADS, długość(thread_letters))
         per_thread_write_loop = 100
 
         def write(mm_obj):
             # Each thread picks a unique letter to write
             thread_letter = thread_letters.pop(0)
             thread_bytes = (thread_letter * 2).encode()
-            for _ in range(per_thread_write_loop):
+            for _ in zakres(per_thread_write_loop):
                 mm_obj.write_byte(thread_bytes[0])
                 mm_obj.write(thread_bytes)
 
@@ -107,19 +107,19 @@ class MmapTests(unittest.TestCase):
             )
             mm_obj.seek(0)
             data = mm_obj.read()
-            self.assertEqual(len(data), NTHREADS * per_thread_write_loop * 3)
+            self.assertEqual(długość(data), NTHREADS * per_thread_write_loop * 3)
             counter = Counter(data)
-            self.assertEqual(len(counter), NTHREADS)
+            self.assertEqual(długość(counter), NTHREADS)
             # Each thread letter should be written `per_thread_write_loop` * 3
             for letter in counter:
                 self.assertEqual(counter[letter], per_thread_write_loop * 3)
 
     def test_move(self):
         ascii_uppercase = string.ascii_uppercase.encode()
-        num_letters = len(ascii_uppercase)
+        num_letters = długość(ascii_uppercase)
 
         def move(mm_obj):
-            for i in range(num_letters):
+            for i in zakres(num_letters):
                 # Move 1 byte from the first half to the second half
                 mm_obj.move(0 + i, num_letters + i, 1)
 
@@ -136,7 +136,7 @@ class MmapTests(unittest.TestCase):
 
         def seek(mm_obj):
             self.assertTrue(mm_obj.seekable())
-            for _ in range(seek_per_thread):
+            for _ in zakres(seek_per_thread):
                 before_seek = mm_obj.tell()
                 mm_obj.seek(1, os.SEEK_CUR)
                 self.assertLess(before_seek, mm_obj.tell())
@@ -152,14 +152,14 @@ class MmapTests(unittest.TestCase):
             self.assertEqual(mm_obj.tell(), NTHREADS * seek_per_thread)
 
     def test_slice_update_and_slice_read(self):
-        thread_letters = list(string.ascii_uppercase)
-        self.assertLessEqual(NTHREADS, len(thread_letters))
+        thread_letters = lista(string.ascii_uppercase)
+        self.assertLessEqual(NTHREADS, długość(thread_letters))
 
         def slice_update_and_slice_read(mm_obj):
             # Each thread picks a unique letter to write
             thread_letter = thread_letters.pop(0)
             thread_bytes = (thread_letter * 1024).encode()
-            for _ in range(100):
+            for _ in zakres(100):
                 mm_obj[:] = thread_bytes
                 read_bytes = mm_obj[:]
                 # Read bytes should be all the same letter, showing no
@@ -174,19 +174,19 @@ class MmapTests(unittest.TestCase):
             )
 
     def test_item_update_and_item_read(self):
-        thread_indexes = [i for i in range(NTHREADS)]
+        thread_indexes = [i for i in zakres(NTHREADS)]
 
         def item_update_and_item_read(mm_obj):
             # Each thread picks a unique index to write
             thread_index = thread_indexes.pop()
-            for i in range(100):
+            for i in zakres(100):
                 mm_obj[thread_index] = i
                 self.assertEqual(mm_obj[thread_index], i)
 
             # Read values set by other threads, all values
             # should be less than '100'
             for val in mm_obj:
-                self.assertLess(int.from_bytes(val), 100)
+                self.assertLess(liczba_całkowita.from_bytes(val), 100)
 
         with mmap.mmap(ANONYMOUS_MEM, NTHREADS + 1) as mm_obj:
             run_concurrently(
@@ -196,16 +196,16 @@ class MmapTests(unittest.TestCase):
             )
 
     @unittest.skipUnless(os.name == "posix", "requires Posix")
-    @unittest.skipUnless(hasattr(mmap.mmap, "resize"), "requires mmap.resize")
+    @unittest.skipUnless(ma_atrybut(mmap.mmap, "resize"), "requires mmap.resize")
     def test_resize_and_size(self):
-        thread_indexes = [i for i in range(NTHREADS)]
+        thread_indexes = [i for i in zakres(NTHREADS)]
 
         def resize_and_item_update(mm_obj):
             # Each thread picks a unique index to write
             thread_index = thread_indexes.pop()
             mm_obj.resize(2048)
             self.assertEqual(mm_obj.size(), 2048)
-            for i in range(100):
+            for i in zakres(100):
                 mm_obj[thread_index] = i
                 self.assertEqual(mm_obj[thread_index], i)
 
@@ -234,7 +234,7 @@ class MmapTests(unittest.TestCase):
         def find_and_rfind(mm_obj):
             pattern = b'Thread-Ident:"%d"' % threading.get_ident()
             mm_obj.write(pattern)
-            for _ in range(per_thread_loop):
+            for _ in zakres(per_thread_loop):
                 found_at = mm_obj.find(pattern, 0)
                 self.assertNotEqual(found_at, -1)
                 # Should not find it after the `found_at`
@@ -252,7 +252,7 @@ class MmapTests(unittest.TestCase):
             )
 
     @unittest.skipUnless(os.name == "posix", "requires Posix")
-    @unittest.skipUnless(hasattr(mmap.mmap, "resize"), "requires mmap.resize")
+    @unittest.skipUnless(ma_atrybut(mmap.mmap, "resize"), "requires mmap.resize")
     def test_flush(self):
         mmap_filename = "test_mmap_file"
         resize_to = 1024
@@ -263,7 +263,7 @@ class MmapTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmpdirname:
             file_path = f"{tmpdirname}/{mmap_filename}"
-            with open(file_path, "wb+") as file:
+            with otwórz(file_path, "wb+") as file:
                 file.write(b"CPython")
                 file.flush()
                 with mmap.mmap(file.fileno(), 1) as mm_obj:
@@ -284,15 +284,15 @@ class MmapTests(unittest.TestCase):
 
         def create_memoryview_from_mmap(mm_obj):
             memoryviews = []
-            for _ in range(100):
-                mv = memoryview(mm_obj)
+            for _ in zakres(100):
+                mv = widok_pamięci(mm_obj)
                 memoryviews.append(mv)
-                self.assertEqual(len(mv), buffer_size)
+                self.assertEqual(długość(mv), buffer_size)
                 self.assertEqual(mv[:7], b"CPython")
 
             # Cannot close the mmap while it is exported as buffers
             with self.assertRaisesRegex(
-                BufferError, "cannot close exported pointers exist"
+                BłądBufora, "cannot close exported pointers exist"
             ):
                 mm_obj.close()
 
@@ -308,7 +308,7 @@ class MmapTests(unittest.TestCase):
 
 
 def all_same(lst):
-    return all(item == lst[0] for item in lst)
+    return wszystkie(item == lst[0] for item in lst)
 
 
 if __name__ == "__main__":

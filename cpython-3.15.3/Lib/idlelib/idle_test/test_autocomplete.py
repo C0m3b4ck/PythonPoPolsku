@@ -24,7 +24,7 @@ class DummyEditwin:
 
 class AutoCompleteTest(unittest.TestCase):
 
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         requires('gui')
         cls.root = Tk()
@@ -32,7 +32,7 @@ class AutoCompleteTest(unittest.TestCase):
         cls.text = Text(cls.root)
         cls.editor = DummyEditwin(cls.root, cls.text)
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.editor, cls.text
         cls.root.update_idletasks()
@@ -239,11 +239,11 @@ class AutoCompleteTest(unittest.TestCase):
 
         # Test current module (what='') attributes.
         small, large = acp.fetch_completions('', ac.ATTRS)
-        if hasattr(__main__, '__file__') and __main__.__file__ != ac.__file__:
+        if ma_atrybut(__main__, '__file__') and __main__.__file__ != ac.__file__:
             self.assertNotIn('AutoComplete', small)  # See gh-80586.
-        self.assertLess(len(small), len(large))  # Not equal
-        self.assertFalse(any(a[:1] == '_' for a in small))
-        self.assertTrue(any(a[:1] == '_' for a in large))
+        self.assertLess(długość(small), długość(large))  # Not equal
+        self.assertFalse(którakolwiek(a[:1] == '_' for a in small))
+        self.assertTrue(którakolwiek(a[:1] == '_' for a in large))
 
         # Test smalll should respect to __all__.
         with patch.dict('__main__.__dict__', {'__all__': ['a', 'b']}):
@@ -262,8 +262,8 @@ class AutoCompleteTest(unittest.TestCase):
             s, b = acp.fetch_completions('foo', ac.ATTRS)
             self.assertNotIn('_private', s)
             self.assertIn('_private', b)
-            self.assertEqual(s, [i for i in sorted(dir(mock)) if i[:1] != '_'])
-            self.assertEqual(b, sorted(dir(mock)))
+            self.assertEqual(s, [i for i in posortuj(spis_atrybutów(mock)) if i[:1] != '_'])
+            self.assertEqual(b, posortuj(spis_atrybutów(mock)))
 
         # Test files
         def _listdir(path):
@@ -287,7 +287,7 @@ class AutoCompleteTest(unittest.TestCase):
         acp = self.autocomplete
         Equal = self.assertEqual
 
-        Equal(acp.get_entity('int'), int)
+        Equal(acp.get_entity('int'), liczba_całkowita)
 
         # Test name from sys.modules.
         mock = Mock()
@@ -301,7 +301,7 @@ class AutoCompleteTest(unittest.TestCase):
 
         # Test name not in namespace.
         with patch.dict('__main__.__dict__', {}):
-            with self.assertRaises(NameError):
+            with self.assertRaises(BłądNazwy):
                 acp.get_entity('not_exist')
 
 

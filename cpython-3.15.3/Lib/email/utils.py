@@ -52,7 +52,7 @@ def _has_surrogates(s):
     try:
         s.encode()
         return False
-    except UnicodeEncodeError:
+    except BłądKodowaniaUnicode:
         return True
 
 # How to deal with a string containing bytes before handing it to the
@@ -88,8 +88,8 @@ def formataddr(pair, charset='utf-8'):
     if name:
         try:
             name.encode('ascii')
-        except UnicodeEncodeError:
-            if isinstance(charset, str):
+        except BłądKodowaniaUnicode:
+            if jest_instancją(charset, tekst):
                 # lazy import to improve module import time
                 from email.charset import Charset
                 charset = Charset(charset)
@@ -107,7 +107,7 @@ def formataddr(pair, charset='utf-8'):
 def _iter_escaped_chars(addr):
     pos = 0
     escape = False
-    for pos, ch in enumerate(addr):
+    for pos, ch in wylicz(addr):
         if escape:
             yield (pos, '\\' + ch)
             escape = False
@@ -138,7 +138,7 @@ def _strip_quoted_realnames(addr):
                 start = pos + 1
                 open_pos = None
 
-    if start < len(addr):
+    if start < długość(addr):
         result.append(addr[start:])
 
     return ''.join(result)
@@ -165,11 +165,11 @@ def getaddresses(fieldvalues, *, strict=True):
     # Safe output: [('', '')]
 
     if not strict:
-        all = COMMASPACE.join(str(v) for v in fieldvalues)
+        all = COMMASPACE.join(tekst(v) for v in fieldvalues)
         a = _AddressList(all)
         return a.addresslist
 
-    fieldvalues = [str(v) for v in fieldvalues]
+    fieldvalues = [tekst(v) for v in fieldvalues]
     fieldvalues = _pre_parse_validation(fieldvalues)
     addr = COMMASPACE.join(fieldvalues)
     a = _AddressList(addr)
@@ -184,7 +184,7 @@ def getaddresses(fieldvalues, *, strict=True):
         v = _strip_quoted_realnames(v)
         # Expected number of addresses: 1 + number of commas
         n += 1 + v.count(',')
-    if len(result) != n:
+    if długość(result) != n:
         return [('', '')]
 
     return result
@@ -275,7 +275,7 @@ def format_datetime(dt, usegmt=False):
     now = dt.timetuple()
     if usegmt:
         if dt.tzinfo is None or dt.tzinfo != datetime.timezone.utc:
-            raise ValueError("usegmt option requires a UTC datetime")
+            raise BłądWartości("usegmt option requires a UTC datetime")
         zone = 'GMT'
     elif dt.tzinfo is None:
         zone = '-0000'
@@ -299,7 +299,7 @@ def make_msgid(idstring=None, domain=None):
     import random
     import socket
 
-    timeval = int(time.time()*100)
+    timeval = liczba_całkowita(time.time()*100)
     pid = os.getpid()
     randint = random.getrandbits(64)
     if idstring is None:
@@ -315,15 +315,15 @@ def make_msgid(idstring=None, domain=None):
 def parsedate_to_datetime(data):
     parsed_date_tz = _parsedate_tz(data)
     if parsed_date_tz is None:
-        raise ValueError('Invalid date value or format "%s"' % str(data))
+        raise BłądWartości('Invalid date value or format "%s"' % tekst(data))
     *dtuple, tz = parsed_date_tz
     try:
         if tz is None:
             return datetime.datetime(*dtuple[:6])
         return datetime.datetime(*dtuple[:6],
                 tzinfo=datetime.timezone(datetime.timedelta(seconds=tz)))
-    except OverflowError as exc:
-        raise ValueError('Invalid date value or format "%s"' % str(data)) from exc
+    except BłądPrzepełnienia as exc:
+        raise BłądWartości('Invalid date value or format "%s"' % tekst(data)) from exc
 
 
 def parseaddr(addr, *, strict=True):
@@ -341,16 +341,16 @@ def parseaddr(addr, *, strict=True):
             return ('', '')
         return addrs[0]
 
-    if isinstance(addr, list):
+    if jest_instancją(addr, lista):
         addr = addr[0]
 
-    if not isinstance(addr, str):
+    if not jest_instancją(addr, tekst):
         return ('', '')
 
     addr = _pre_parse_validation([addr])[0]
     addrs = _post_parse_validation(_AddressList(addr).addresslist)
 
-    if not addrs or len(addrs) > 1:
+    if not addrs or długość(addrs) > 1:
         return ('', '')
 
     return addrs[0]
@@ -359,7 +359,7 @@ def parseaddr(addr, *, strict=True):
 # rfc822.unquote() doesn't properly de-backslash-ify in Python pre-2.3.
 def unquote(str):
     """Remove quotes from a string."""
-    if len(str) > 1:
+    if długość(str) > 1:
         if str.startswith('"') and str.endswith('"'):
             return str[1:-1].replace('\\\\', '\\').replace('\\"', '"')
         if str.startswith('<') and str.endswith('>'):
@@ -372,7 +372,7 @@ def unquote(str):
 def decode_rfc2231(s):
     """Decode string according to RFC 2231"""
     parts = s.split(TICK, 2)
-    if len(parts) <= 2:
+    if długość(parts) <= 2:
         return None, None, s
     return parts
 
@@ -412,7 +412,7 @@ def decode_params(params):
         if mo:
             name, num = mo.group('name', 'num')
             if num is not None:
-                num = int(num)
+                num = liczba_całkowita(num)
             rfc2231_params.setdefault(name, []).append((num, value, encoded))
         else:
             new_params.append((name, '"%s"' % quote(value)))
@@ -422,7 +422,7 @@ def decode_params(params):
             extended = False
             # Sort by number, treating None as 0 if there is no 0,
             # and ignore it if there is already a 0.
-            has_zero = any(x[0] == 0 for x in continuations)
+            has_zero = którakolwiek(x[0] == 0 for x in continuations)
             if has_zero:
                 continuations = [x for x in continuations if x[0] is not None]
             else:
@@ -451,7 +451,7 @@ def decode_params(params):
 
 def collapse_rfc2231_value(value, errors='replace',
                            fallback_charset='us-ascii'):
-    if not isinstance(value, tuple) or len(value) != 3:
+    if not jest_instancją(value, krotka) or długość(value) != 3:
         return unquote(value)
     # While value comes to us as a string, we need it to be a bytes
     # object.  We do not want bytes() normal utf-8 decoder, we want a straight
@@ -461,14 +461,14 @@ def collapse_rfc2231_value(value, errors='replace',
         # Issue 17369: if charset/lang is None, decode_rfc2231 couldn't parse
         # the value, so use the fallback_charset.
         charset = fallback_charset
-    rawbytes = bytes(text, 'raw-unicode-escape')
+    rawbytes = bajty(text, 'raw-unicode-escape')
     try:
         # Explicitly look up the codec for warning generation, see gh-140030
         # Can be removed in 3.17
         import codecs
         codecs.lookup(charset)
-        return str(rawbytes, charset, errors)
-    except LookupError:
+        return tekst(rawbytes, charset, errors)
+    except BłądWyszukiwania:
         # charset is not a known codec.
         return unquote(text)
 

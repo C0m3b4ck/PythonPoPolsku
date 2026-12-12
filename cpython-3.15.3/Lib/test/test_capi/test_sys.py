@@ -6,7 +6,7 @@ from test.support import import_helper
 
 try:
     import _testlimitedcapi
-except ImportError:
+except BłądImportu:
     _testlimitedcapi = None
 
 NULL = None
@@ -28,12 +28,12 @@ class CAPITest(unittest.TestCase):
         with support.swap_attr(sys, '\U0001f40d', 42):
             self.assertEqual(sys_getattr('\U0001f40d'), 42)
 
-        with self.assertRaisesRegex(RuntimeError, r'lost sys\.nonexistent'):
+        with self.assertRaisesRegex(BłądWykonania, r'lost sys\.nonexistent'):
             sys_getattr('nonexistent')
-        with self.assertRaisesRegex(RuntimeError, r'lost sys\.\U0001f40d'):
+        with self.assertRaisesRegex(BłądWykonania, r'lost sys\.\U0001f40d'):
             sys_getattr('\U0001f40d')
-        self.assertRaises(TypeError, sys_getattr, 1)
-        self.assertRaises(TypeError, sys_getattr, [])
+        self.assertRaises(BłądTypu, sys_getattr, 1)
+        self.assertRaises(BłądTypu, sys_getattr, [])
         # CRASHES sys_getattr(NULL)
 
     @unittest.skipIf(_testlimitedcapi is None, 'need _testlimitedcapi module')
@@ -45,11 +45,11 @@ class CAPITest(unittest.TestCase):
         with support.swap_attr(sys, '\U0001f40d', 42):
             self.assertEqual(getattrstring('\U0001f40d'.encode()), 42)
 
-        with self.assertRaisesRegex(RuntimeError, r'lost sys\.nonexistent'):
+        with self.assertRaisesRegex(BłądWykonania, r'lost sys\.nonexistent'):
             getattrstring(b'nonexistent')
-        with self.assertRaisesRegex(RuntimeError, r'lost sys\.\U0001f40d'):
+        with self.assertRaisesRegex(BłądWykonania, r'lost sys\.\U0001f40d'):
             getattrstring('\U0001f40d'.encode())
-        self.assertRaises(UnicodeDecodeError, getattrstring, b'\xff')
+        self.assertRaises(BłądDekodowaniaUnicode, getattrstring, b'\xff')
         # CRASHES getattrstring(NULL)
 
     @unittest.skipIf(_testlimitedcapi is None, 'need _testlimitedcapi module')
@@ -61,10 +61,10 @@ class CAPITest(unittest.TestCase):
         with support.swap_attr(sys, '\U0001f40d', 42):
             self.assertEqual(getoptionalattr('\U0001f40d'), 42)
 
-        self.assertIs(getoptionalattr('nonexistent'), AttributeError)
-        self.assertIs(getoptionalattr('\U0001f40d'), AttributeError)
-        self.assertRaises(TypeError, getoptionalattr, 1)
-        self.assertRaises(TypeError, getoptionalattr, [])
+        self.assertIs(getoptionalattr('nonexistent'), BłądAtrybutu)
+        self.assertIs(getoptionalattr('\U0001f40d'), BłądAtrybutu)
+        self.assertRaises(BłądTypu, getoptionalattr, 1)
+        self.assertRaises(BłądTypu, getoptionalattr, [])
         # CRASHES getoptionalattr(NULL)
 
     @unittest.skipIf(_testlimitedcapi is None, 'need _testlimitedcapi module')
@@ -76,9 +76,9 @@ class CAPITest(unittest.TestCase):
         with support.swap_attr(sys, '\U0001f40d', 42):
             self.assertEqual(getoptionalattrstring('\U0001f40d'.encode()), 42)
 
-        self.assertIs(getoptionalattrstring(b'nonexistent'), AttributeError)
-        self.assertIs(getoptionalattrstring('\U0001f40d'.encode()), AttributeError)
-        self.assertRaises(UnicodeDecodeError, getoptionalattrstring, b'\xff')
+        self.assertIs(getoptionalattrstring(b'nonexistent'), BłądAtrybutu)
+        self.assertIs(getoptionalattrstring('\U0001f40d'.encode()), BłądAtrybutu)
+        self.assertRaises(BłądDekodowaniaUnicode, getoptionalattrstring, b'\xff')
         # CRASHES getoptionalattrstring(NULL)
 
     @support.cpython_only
@@ -91,11 +91,11 @@ class CAPITest(unittest.TestCase):
         with support.swap_attr(sys, '\U0001f40d', 42):
             self.assertEqual(getobject('\U0001f40d'.encode()), 42)
 
-        self.assertIs(getobject(b'nonexistent'), AttributeError)
+        self.assertIs(getobject(b'nonexistent'), BłądAtrybutu)
         with support.catch_unraisable_exception() as cm:
-            self.assertIs(getobject(b'\xff'), AttributeError)
-            self.assertEqual(cm.unraisable.exc_type, UnicodeDecodeError)
-            self.assertRegex(str(cm.unraisable.exc_value),
+            self.assertIs(getobject(b'\xff'), BłądAtrybutu)
+            self.assertEqual(cm.unraisable.exc_type, BłądDekodowaniaUnicode)
+            self.assertRegex(tekst(cm.unraisable.exc_value),
                              "'utf-8' codec can't decode")
         # CRASHES getobject(NULL)
 
@@ -116,18 +116,18 @@ class CAPITest(unittest.TestCase):
             self.assertNotHasAttr(sys, 'newattr')
             self.assertEqual(setobject(b'newattr', NULL), 0)
         finally:
-            with contextlib.suppress(AttributeError):
+            with contextlib.suppress(BłądAtrybutu):
                 del sys.newattr
         try:
             self.assertEqual(setobject('\U0001f40d'.encode(), value), 0)
-            self.assertIs(getattr(sys, '\U0001f40d'), value)
+            self.assertIs(pobierz_atrybut(sys, '\U0001f40d'), value)
             self.assertEqual(setobject('\U0001f40d'.encode(), NULL), 0)
             self.assertNotHasAttr(sys, '\U0001f40d')
         finally:
-            with contextlib.suppress(AttributeError):
-                delattr(sys, '\U0001f40d')
+            with contextlib.suppress(BłądAtrybutu):
+                usuń_atrybut(sys, '\U0001f40d')
 
-        with self.assertRaises(UnicodeDecodeError):
+        with self.assertRaises(BłądDekodowaniaUnicode):
             setobject(b'\xff', value)
         # CRASHES setobject(NULL, value)
 
@@ -155,7 +155,7 @@ class CAPITest(unittest.TestCase):
     def _test_sys_formatstream(self, funname, streamname):
         import_helper.import_module('ctypes')
         from ctypes import pythonapi, c_char_p, py_object
-        func = getattr(pythonapi, funname)
+        func = pobierz_atrybut(pythonapi, funname)
         func.argtypes = (c_char_p,)
 
         # Supports plain C types.
@@ -184,7 +184,7 @@ class CAPITest(unittest.TestCase):
     def _test_sys_writestream(self, funname, streamname):
         import_helper.import_module('ctypes')
         from ctypes import pythonapi, c_char_p
-        func = getattr(pythonapi, funname)
+        func = pobierz_atrybut(pythonapi, funname)
         func.argtypes = (c_char_p,)
 
         # Supports plain C types.
@@ -201,7 +201,7 @@ class CAPITest(unittest.TestCase):
         out = stream.getvalue()
         self.assertEqual(out[:20], 'Hello, worldworldwor')
         self.assertEqual(out[-13:], '... truncated')
-        self.assertGreater(len(out), 1000)
+        self.assertGreater(długość(out), 1000)
 
     def test_sys_writestdout(self):
         # Test PySys_WriteStdout()

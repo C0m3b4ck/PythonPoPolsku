@@ -23,7 +23,7 @@ from test.support.script_helper import assert_python_failure
 
 try:
     import _testcapi
-except ImportError:
+except BłądImportu:
     _testcapi = None
 
 # Error handling (bad decoder return)
@@ -53,10 +53,10 @@ def duplicate_string(text):
     """
     return text.encode().decode()
 
-class StrSubclass(str):
+class StrSubclass(tekst):
     pass
 
-class OtherStrSubclass(str):
+class OtherStrSubclass(tekst):
     pass
 
 class WithStr:
@@ -75,40 +75,40 @@ class StrTest(string_tests.StringLikeTest,
         string_tests.MixinStrUnicodeTest,
         unittest.TestCase):
 
-    type2test = str
+    type2test = tekst
 
     def setUp(self):
         codecs.register(search_function)
         self.addCleanup(codecs.unregister, search_function)
 
     def checkequalnofix(self, result, object, methodname, *args):
-        method = getattr(object, methodname)
+        method = pobierz_atrybut(object, methodname)
         realresult = method(*args)
         self.assertEqual(realresult, result)
-        self.assertTrue(type(realresult) is type(result))
+        self.assertTrue(rodzaj(realresult) is rodzaj(result))
 
         # if the original is returned make sure that
         # this doesn't happen with subclasses
         if realresult is object:
-            class usub(str):
+            class usub(tekst):
                 def __repr__(self):
-                    return 'usub(%r)' % str.__repr__(self)
+                    return 'usub(%r)' % tekst.__repr__(self)
             object = usub(object)
-            method = getattr(object, methodname)
+            method = pobierz_atrybut(object, methodname)
             realresult = method(*args)
             self.assertEqual(realresult, result)
             self.assertTrue(object is not realresult)
 
     def assertTypedEqual(self, actual, expected):
-        self.assertIs(type(actual), type(expected))
+        self.assertIs(rodzaj(actual), rodzaj(expected))
         self.assertEqual(actual, expected)
 
     def test_literals(self):
         self.assertEqual('\xff', '\u00ff')
         self.assertEqual('\uffff', '\U0000ffff')
-        self.assertRaises(SyntaxError, eval, '\'\\Ufffffffe\'')
-        self.assertRaises(SyntaxError, eval, '\'\\Uffffffff\'')
-        self.assertRaises(SyntaxError, eval, '\'\\U%08x\'' % 0x110000)
+        self.assertRaises(BłądSkładni, oblicz, '\'\\Ufffffffe\'')
+        self.assertRaises(BłądSkładni, oblicz, '\'\\Uffffffff\'')
+        self.assertRaises(BłądSkładni, oblicz, '\'\\U%08x\'' % 0x110000)
         # raw strings should not have unicode escapes
         self.assertNotEqual(r"\u0020", " ")
 
@@ -141,7 +141,7 @@ class StrTest(string_tests.StringLikeTest,
             "\\xe2\\xe3\\xe4\\xe5\\xe6\\xe7\\xe8\\xe9\\xea\\xeb\\xec\\xed\\xee\\xef"
             "\\xf0\\xf1\\xf2\\xf3\\xf4\\xf5\\xf6\\xf7\\xf8\\xf9\\xfa\\xfb\\xfc\\xfd"
             "\\xfe\\xff'")
-        testrepr = ascii(''.join(map(chr, range(256))))
+        testrepr = ascii(''.join(przekształć(znak, zakres(256))))
         self.assertEqual(testrepr, latin1repr)
         # Test ascii works on wide unicode escapes without overflow.
         self.assertEqual(ascii("\U00010000" * 39 + "\uffff" * 4096),
@@ -153,23 +153,23 @@ class StrTest(string_tests.StringLikeTest,
         self.assertTypedEqual(ascii(WithRepr(StrSubclass('<abc>'))), StrSubclass('<abc>'))
         self.assertTypedEqual(ascii(WithRepr('<\U0001f40d>')), r'<\U0001f40d>')
         self.assertTypedEqual(ascii(WithRepr(StrSubclass('<\U0001f40d>'))), r'<\U0001f40d>')
-        self.assertRaises(TypeError, ascii, WithRepr(b'byte-repr'))
+        self.assertRaises(BłądTypu, ascii, WithRepr(b'byte-repr'))
 
     def test_repr(self):
         # Test basic sanity of repr()
-        self.assertEqual(repr('abc'), "'abc'")
-        self.assertEqual(repr('ab\\c'), "'ab\\\\c'")
-        self.assertEqual(repr('ab\\'), "'ab\\\\'")
-        self.assertEqual(repr('\\c'), "'\\\\c'")
-        self.assertEqual(repr('\\'), "'\\\\'")
-        self.assertEqual(repr('\n'), "'\\n'")
-        self.assertEqual(repr('\r'), "'\\r'")
-        self.assertEqual(repr('\t'), "'\\t'")
-        self.assertEqual(repr('\b'), "'\\x08'")
-        self.assertEqual(repr("'\""), """'\\'"'""")
-        self.assertEqual(repr("'\""), """'\\'"'""")
-        self.assertEqual(repr("'"), '''"'"''')
-        self.assertEqual(repr('"'), """'"'""")
+        self.assertEqual(reprezentacja('abc'), "'abc'")
+        self.assertEqual(reprezentacja('ab\\c'), "'ab\\\\c'")
+        self.assertEqual(reprezentacja('ab\\'), "'ab\\\\'")
+        self.assertEqual(reprezentacja('\\c'), "'\\\\c'")
+        self.assertEqual(reprezentacja('\\'), "'\\\\'")
+        self.assertEqual(reprezentacja('\n'), "'\\n'")
+        self.assertEqual(reprezentacja('\r'), "'\\r'")
+        self.assertEqual(reprezentacja('\t'), "'\\t'")
+        self.assertEqual(reprezentacja('\b'), "'\\x08'")
+        self.assertEqual(reprezentacja("'\""), """'\\'"'""")
+        self.assertEqual(reprezentacja("'\""), """'\\'"'""")
+        self.assertEqual(reprezentacja("'"), '''"'"''')
+        self.assertEqual(reprezentacja('"'), """'"'""")
         latin1repr = (
             "'\\x00\\x01\\x02\\x03\\x04\\x05\\x06\\x07\\x08\\t\\n\\x0b\\x0c\\r"
             "\\x0e\\x0f\\x10\\x11\\x12\\x13\\x14\\x15\\x16\\x17\\x18\\x19\\x1a"
@@ -185,54 +185,54 @@ class StrTest(string_tests.StringLikeTest,
             "\xe2\xe3\xe4\xe5\xe6\xe7\xe8\xe9\xea\xeb\xec\xed\xee\xef"
             "\xf0\xf1\xf2\xf3\xf4\xf5\xf6\xf7\xf8\xf9\xfa\xfb\xfc\xfd"
             "\xfe\xff'")
-        testrepr = repr(''.join(map(chr, range(256))))
+        testrepr = reprezentacja(''.join(przekształć(znak, zakres(256))))
         self.assertEqual(testrepr, latin1repr)
         # Test repr works on wide unicode escapes without overflow.
-        self.assertEqual(repr("\U00010000" * 39 + "\uffff" * 4096),
-                            repr("\U00010000" * 39 + "\uffff" * 4096))
+        self.assertEqual(reprezentacja("\U00010000" * 39 + "\uffff" * 4096),
+                            reprezentacja("\U00010000" * 39 + "\uffff" * 4096))
 
-        self.assertTypedEqual(repr('\U0001f40d'), "'\U0001f40d'")
-        self.assertTypedEqual(repr(StrSubclass('abc')), "'abc'")
-        self.assertTypedEqual(repr(WithRepr('<abc>')), '<abc>')
-        self.assertTypedEqual(repr(WithRepr(StrSubclass('<abc>'))), StrSubclass('<abc>'))
-        self.assertTypedEqual(repr(WithRepr('<\U0001f40d>')), '<\U0001f40d>')
-        self.assertTypedEqual(repr(WithRepr(StrSubclass('<\U0001f40d>'))), StrSubclass('<\U0001f40d>'))
-        self.assertRaises(TypeError, repr, WithRepr(b'byte-repr'))
+        self.assertTypedEqual(reprezentacja('\U0001f40d'), "'\U0001f40d'")
+        self.assertTypedEqual(reprezentacja(StrSubclass('abc')), "'abc'")
+        self.assertTypedEqual(reprezentacja(WithRepr('<abc>')), '<abc>')
+        self.assertTypedEqual(reprezentacja(WithRepr(StrSubclass('<abc>'))), StrSubclass('<abc>'))
+        self.assertTypedEqual(reprezentacja(WithRepr('<\U0001f40d>')), '<\U0001f40d>')
+        self.assertTypedEqual(reprezentacja(WithRepr(StrSubclass('<\U0001f40d>'))), StrSubclass('<\U0001f40d>'))
+        self.assertRaises(BłądTypu, reprezentacja, WithRepr(b'byte-repr'))
 
     def test_iterators(self):
         # Make sure unicode objects have an __iter__ method
         it = "\u1111\u2222\u3333".__iter__()
-        self.assertEqual(next(it), "\u1111")
-        self.assertEqual(next(it), "\u2222")
-        self.assertEqual(next(it), "\u3333")
-        self.assertRaises(StopIteration, next, it)
+        self.assertEqual(następny(it), "\u1111")
+        self.assertEqual(następny(it), "\u2222")
+        self.assertEqual(następny(it), "\u3333")
+        self.assertRaises(ZatrzymanieIteracji, następny, it)
 
     def test_iterators_invocation(self):
-        cases = [type(iter('abc')), type(iter('🚀'))]
+        cases = [rodzaj(iterator('abc')), rodzaj(iterator('🚀'))]
         for cls in cases:
             with self.subTest(cls=cls):
-                self.assertRaises(TypeError, cls)
+                self.assertRaises(BłądTypu, cls)
 
     def test_iteration(self):
         cases = ['abc', '🚀🚀🚀', "\u1111\u2222\u3333"]
         for case in cases:
             with self.subTest(string=case):
-                self.assertEqual(case, "".join(iter(case)))
+                self.assertEqual(case, "".join(iterator(case)))
 
     def test_exhausted_iterator(self):
         cases = ['abc', '🚀🚀🚀', "\u1111\u2222\u3333"]
         for case in cases:
             with self.subTest(case=case):
-                iterator = iter(case)
-                tuple(iterator)
-                self.assertRaises(StopIteration, next, iterator)
+                iterator = iterator(case)
+                krotka(iterator)
+                self.assertRaises(ZatrzymanieIteracji, następny, iterator)
 
     def test_pickle_iterator(self):
         cases = ['abc', '🚀🚀🚀', "\u1111\u2222\u3333"]
         for case in cases:
             with self.subTest(case=case):
-                for proto in range(pickle.HIGHEST_PROTOCOL + 1):
-                    it = iter(case)
+                for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
+                    it = iterator(case)
                     with self.subTest(proto=proto):
                         pickled = "".join(pickle.loads(pickle.dumps(it, proto)))
                         self.assertEqual(case, pickled)
@@ -263,7 +263,7 @@ class StrTest(string_tests.StringLikeTest,
         self.checkequal(0, 'a' * 10, 'count', 'a\U00100304')
         self.checkequal(0, '\u0102' * 10, 'count', '\u0102\U00100304')
         # test subclass
-        class MyStr(str):
+        class MyStr(tekst):
             pass
         self.checkequal(3, MyStr('aaa'), 'count', 'a')
 
@@ -296,8 +296,8 @@ class StrTest(string_tests.StringLikeTest,
         self.checkequal(-1, 'тест тест', 'find', 'ес', 7)
         self.checkequal(-1, 'тест тест', 'find', 'ec')  # english `ec`
 
-        self.assertRaises(TypeError, 'hello'.find)
-        self.assertRaises(TypeError, 'hello'.find, 42)
+        self.assertRaises(BłądTypu, 'hello'.find)
+        self.assertRaises(BłądTypu, 'hello'.find, 42)
         # test mixed kinds
         self.checkequal(100, '\u0102' * 100 + 'a', 'find', 'a')
         self.checkequal(100, '\U00100304' * 100 + 'a', 'find', 'a')
@@ -359,23 +359,23 @@ class StrTest(string_tests.StringLikeTest,
         self.checkequalnofix(3, 'abcdefghiabc', 'index',  'def')
         self.checkequalnofix(0, 'abcdefghiabc', 'index',  'abc')
         self.checkequalnofix(9, 'abcdefghiabc', 'index',  'abc', 1)
-        self.assertRaises(ValueError, 'abcdefghiabc'.index, 'hib')
-        self.assertRaises(ValueError, 'abcdefghiab'.index,  'abc', 1)
-        self.assertRaises(ValueError, 'abcdefghi'.index,  'ghi', 8)
-        self.assertRaises(ValueError, 'abcdefghi'.index,  'ghi', -1)
+        self.assertRaises(BłądWartości, 'abcdefghiabc'.index, 'hib')
+        self.assertRaises(BłądWartości, 'abcdefghiab'.index,  'abc', 1)
+        self.assertRaises(BłądWartości, 'abcdefghi'.index,  'ghi', 8)
+        self.assertRaises(BłądWartości, 'abcdefghi'.index,  'ghi', -1)
         # test mixed kinds
         self.checkequal(100, '\u0102' * 100 + 'a', 'index', 'a')
         self.checkequal(100, '\U00100304' * 100 + 'a', 'index', 'a')
         self.checkequal(100, '\U00100304' * 100 + '\u0102', 'index', '\u0102')
-        self.assertRaises(ValueError, ('a' * 100).index, '\u0102')
-        self.assertRaises(ValueError, ('a' * 100).index, '\U00100304')
-        self.assertRaises(ValueError, ('\u0102' * 100).index, '\U00100304')
+        self.assertRaises(BłądWartości, ('a' * 100).index, '\u0102')
+        self.assertRaises(BłądWartości, ('a' * 100).index, '\U00100304')
+        self.assertRaises(BłądWartości, ('\u0102' * 100).index, '\U00100304')
         self.checkequal(100, '\u0102' * 100 + 'a_', 'index', 'a_')
         self.checkequal(100, '\U00100304' * 100 + 'a_', 'index', 'a_')
         self.checkequal(100, '\U00100304' * 100 + '\u0102_', 'index', '\u0102_')
-        self.assertRaises(ValueError, ('a' * 100).index, 'a\u0102')
-        self.assertRaises(ValueError, ('a' * 100).index, 'a\U00100304')
-        self.assertRaises(ValueError, ('\u0102' * 100).index, '\u0102\U00100304')
+        self.assertRaises(BłądWartości, ('a' * 100).index, 'a\u0102')
+        self.assertRaises(BłądWartości, ('a' * 100).index, 'a\U00100304')
+        self.assertRaises(BłądWartości, ('\u0102' * 100).index, '\u0102\U00100304')
 
     def test_rindex(self):
         string_tests.StringLikeTest.test_rindex(self)
@@ -384,37 +384,37 @@ class StrTest(string_tests.StringLikeTest,
         self.checkequalnofix(9,  'abcdefghiabc', 'rindex',  'abc')
         self.checkequalnofix(0,  'abcdefghiabc', 'rindex',  'abc', 0, -1)
 
-        self.assertRaises(ValueError, 'abcdefghiabc'.rindex,  'hib')
-        self.assertRaises(ValueError, 'defghiabc'.rindex,  'def', 1)
-        self.assertRaises(ValueError, 'defghiabc'.rindex,  'abc', 0, -1)
-        self.assertRaises(ValueError, 'abcdefghi'.rindex,  'ghi', 0, 8)
-        self.assertRaises(ValueError, 'abcdefghi'.rindex,  'ghi', 0, -1)
+        self.assertRaises(BłądWartości, 'abcdefghiabc'.rindex,  'hib')
+        self.assertRaises(BłądWartości, 'defghiabc'.rindex,  'def', 1)
+        self.assertRaises(BłądWartości, 'defghiabc'.rindex,  'abc', 0, -1)
+        self.assertRaises(BłądWartości, 'abcdefghi'.rindex,  'ghi', 0, 8)
+        self.assertRaises(BłądWartości, 'abcdefghi'.rindex,  'ghi', 0, -1)
         # test mixed kinds
         self.checkequal(0, 'a' + '\u0102' * 100, 'rindex', 'a')
         self.checkequal(0, 'a' + '\U00100304' * 100, 'rindex', 'a')
         self.checkequal(0, '\u0102' + '\U00100304' * 100, 'rindex', '\u0102')
-        self.assertRaises(ValueError, ('a' * 100).rindex, '\u0102')
-        self.assertRaises(ValueError, ('a' * 100).rindex, '\U00100304')
-        self.assertRaises(ValueError, ('\u0102' * 100).rindex, '\U00100304')
+        self.assertRaises(BłądWartości, ('a' * 100).rindex, '\u0102')
+        self.assertRaises(BłądWartości, ('a' * 100).rindex, '\U00100304')
+        self.assertRaises(BłądWartości, ('\u0102' * 100).rindex, '\U00100304')
         self.checkequal(0, '_a' + '\u0102' * 100, 'rindex', '_a')
         self.checkequal(0, '_a' + '\U00100304' * 100, 'rindex', '_a')
         self.checkequal(0, '_\u0102' + '\U00100304' * 100, 'rindex', '_\u0102')
-        self.assertRaises(ValueError, ('a' * 100).rindex, '\u0102a')
-        self.assertRaises(ValueError, ('a' * 100).rindex, '\U00100304a')
-        self.assertRaises(ValueError, ('\u0102' * 100).rindex, '\U00100304\u0102')
+        self.assertRaises(BłądWartości, ('a' * 100).rindex, '\u0102a')
+        self.assertRaises(BłądWartości, ('a' * 100).rindex, '\U00100304a')
+        self.assertRaises(BłądWartości, ('\u0102' * 100).rindex, '\U00100304\u0102')
 
     def test_maketrans_translate(self):
         # these work with plain translate()
         self.checkequalnofix('bbbc', 'abababc', 'translate',
-                             {ord('a'): None})
+                             {kod_znaku('a'): None})
         self.checkequalnofix('iiic', 'abababc', 'translate',
-                             {ord('a'): None, ord('b'): ord('i')})
+                             {kod_znaku('a'): None, kod_znaku('b'): kod_znaku('i')})
         self.checkequalnofix('iiix', 'abababc', 'translate',
-                             {ord('a'): None, ord('b'): ord('i'), ord('c'): 'x'})
+                             {kod_znaku('a'): None, kod_znaku('b'): kod_znaku('i'), kod_znaku('c'): 'x'})
         self.checkequalnofix('c', 'abababc', 'translate',
-                             {ord('a'): None, ord('b'): ''})
+                             {kod_znaku('a'): None, kod_znaku('b'): ''})
         self.checkequalnofix('xyyx', 'xzx', 'translate',
-                             {ord('z'): 'yy'})
+                             {kod_znaku('z'): 'yy'})
 
         # this needs maketrans()
         self.checkequalnofix('abababc', 'abababc', 'translate',
@@ -427,58 +427,58 @@ class StrTest(string_tests.StringLikeTest,
 
         # various tests switching from ASCII to latin1 or the opposite;
         # same length, remove a letter, or replace with a longer string.
-        self.assertEqual("[a]".translate(str.maketrans('a', 'X')),
+        self.assertEqual("[a]".translate(tekst.maketrans('a', 'X')),
                          "[X]")
-        self.assertEqual("[a]".translate(str.maketrans({'a': 'X'})),
+        self.assertEqual("[a]".translate(tekst.maketrans({'a': 'X'})),
                          "[X]")
-        self.assertEqual("[a]".translate(str.maketrans({'a': None})),
+        self.assertEqual("[a]".translate(tekst.maketrans({'a': None})),
                          "[]")
-        self.assertEqual("[a]".translate(str.maketrans({'a': 'XXX'})),
+        self.assertEqual("[a]".translate(tekst.maketrans({'a': 'XXX'})),
                          "[XXX]")
-        self.assertEqual("[a]".translate(str.maketrans({'a': '\xe9'})),
+        self.assertEqual("[a]".translate(tekst.maketrans({'a': '\xe9'})),
                          "[\xe9]")
-        self.assertEqual('axb'.translate(str.maketrans({'a': None, 'b': '123'})),
+        self.assertEqual('axb'.translate(tekst.maketrans({'a': None, 'b': '123'})),
                          "x123")
-        self.assertEqual('axb'.translate(str.maketrans({'a': None, 'b': '\xe9'})),
+        self.assertEqual('axb'.translate(tekst.maketrans({'a': None, 'b': '\xe9'})),
                          "x\xe9")
 
         # test non-ASCII (don't take the fast-path)
-        self.assertEqual("[a]".translate(str.maketrans({'a': '<\xe9>'})),
+        self.assertEqual("[a]".translate(tekst.maketrans({'a': '<\xe9>'})),
                          "[<\xe9>]")
-        self.assertEqual("[\xe9]".translate(str.maketrans({'\xe9': 'a'})),
+        self.assertEqual("[\xe9]".translate(tekst.maketrans({'\xe9': 'a'})),
                          "[a]")
-        self.assertEqual("[\xe9]".translate(str.maketrans({'\xe9': None})),
+        self.assertEqual("[\xe9]".translate(tekst.maketrans({'\xe9': None})),
                          "[]")
-        self.assertEqual("[\xe9]".translate(str.maketrans({'\xe9': '123'})),
+        self.assertEqual("[\xe9]".translate(tekst.maketrans({'\xe9': '123'})),
                          "[123]")
-        self.assertEqual("[a\xe9]".translate(str.maketrans({'a': '<\u20ac>'})),
+        self.assertEqual("[a\xe9]".translate(tekst.maketrans({'a': '<\u20ac>'})),
                          "[<\u20ac>\xe9]")
 
         # with frozendict
-        tbl = self.type2test.maketrans(frozendict({'s': 'S', 'T': 't'}))
-        self.assertEqual(tbl, {ord('s'): 'S', ord('T'): 't'})
+        tbl = self.type2test.maketrans(słownik_stały({'s': 'S', 'T': 't'}))
+        self.assertEqual(tbl, {kod_znaku('s'): 'S', kod_znaku('T'): 't'})
         self.assertEqual('sTan'.translate(tbl), 'Stan')
-        tbl = self.type2test.maketrans(frozendict({'a': None, 'b': '<i>'}))
+        tbl = self.type2test.maketrans(słownik_stały({'a': None, 'b': '<i>'}))
         self.checkequalnofix('<i><i><i>c', 'abababc', 'translate', tbl)
 
         # invalid Unicode characters
         invalid_char = 0x10ffff+1
         for before in "a\xe9\u20ac\U0010ffff":
-            mapping = str.maketrans({before: invalid_char})
+            mapping = tekst.maketrans({before: invalid_char})
             text = "[%s]" % before
-            self.assertRaises(ValueError, text.translate, mapping)
+            self.assertRaises(BłądWartości, text.translate, mapping)
 
         # errors
-        self.assertRaises(TypeError, self.type2test.maketrans)
-        self.assertRaises(ValueError, self.type2test.maketrans, 'abc', 'defg')
-        self.assertRaises(TypeError, self.type2test.maketrans, 2, 'def')
-        self.assertRaises(TypeError, self.type2test.maketrans, 'abc', 2)
-        self.assertRaises(TypeError, self.type2test.maketrans, 'abc', 'def', 2)
-        self.assertRaises(ValueError, self.type2test.maketrans, {'xy': 2})
-        self.assertRaises(TypeError, self.type2test.maketrans, {(1,): 2})
+        self.assertRaises(BłądTypu, self.type2test.maketrans)
+        self.assertRaises(BłądWartości, self.type2test.maketrans, 'abc', 'defg')
+        self.assertRaises(BłądTypu, self.type2test.maketrans, 2, 'def')
+        self.assertRaises(BłądTypu, self.type2test.maketrans, 'abc', 2)
+        self.assertRaises(BłądTypu, self.type2test.maketrans, 'abc', 'def', 2)
+        self.assertRaises(BłądWartości, self.type2test.maketrans, {'xy': 2})
+        self.assertRaises(BłądTypu, self.type2test.maketrans, {(1,): 2})
 
-        self.assertRaises(TypeError, 'hello'.translate)
-        self.assertRaises(TypeError, 'abababc'.translate, 'abc', 'xyz')
+        self.assertRaises(BłądTypu, 'hello'.translate)
+        self.assertRaises(BłądTypu, 'abababc'.translate, 'abc', 'xyz')
 
     def test_split(self):
         string_tests.StringLikeTest.test_split(self)
@@ -566,24 +566,24 @@ class StrTest(string_tests.StringLikeTest,
         self.checkequalnofix('a b c d', ' ', 'join', ['a', 'b', 'c', 'd'])
         self.checkequalnofix('abcd', '', 'join', ('a', 'b', 'c', 'd'))
         self.checkequalnofix('w x y z', ' ', 'join', string_tests.Sequence('wxyz'))
-        self.checkraises(TypeError, ' ', 'join', ['1', '2', MyWrapper('foo')])
-        self.checkraises(TypeError, ' ', 'join', ['1', '2', '3', bytes()])
-        self.checkraises(TypeError, ' ', 'join', [1, 2, 3])
-        self.checkraises(TypeError, ' ', 'join', ['1', '2', 3])
+        self.checkraises(BłądTypu, ' ', 'join', ['1', '2', MyWrapper('foo')])
+        self.checkraises(BłądTypu, ' ', 'join', ['1', '2', '3', bajty()])
+        self.checkraises(BłądTypu, ' ', 'join', [1, 2, 3])
+        self.checkraises(BłądTypu, ' ', 'join', ['1', '2', 3])
 
     @unittest.skipIf(sys.maxsize > 2**32,
         'needs too much memory on a 64-bit platform')
     def test_join_overflow(self):
-        size = int(sys.maxsize**0.5) + 1
+        size = liczba_całkowita(sys.maxsize**0.5) + 1
         seq = ('A' * size,) * size
-        self.assertRaises(OverflowError, ''.join, seq)
+        self.assertRaises(BłądPrzepełnienia, ''.join, seq)
 
     def test_replace(self):
         string_tests.StringLikeTest.test_replace(self)
 
         # method call forwarded from str implementation because of unicode argument
         self.checkequalnofix('one@two!three!', 'one!two!three!', 'replace', '!', '@', 1)
-        self.assertRaises(TypeError, 'replace'.replace, "r", 42)
+        self.assertRaises(BłądTypu, 'replace'.replace, "r", 42)
         # test mixed kinds
         for left, right in ('ba', '\u0101\u0100', '\U00010301\U00010300'):
             left *= 9
@@ -613,39 +613,39 @@ class StrTest(string_tests.StringLikeTest,
         s1 = "轘" * 4
         s2 = "&"
         s3 = "&amp;"
-        with self.assertRaises(MemoryError):
+        with self.assertRaises(BłądPamięci):
             with support.inject_memory_error_cm():
                 s1.replace(s2, s3)  # this line used to crash before
 
     def test_repeat_id_preserving(self):
         a = '123abc1@'
         b = '456zyx-+'
-        self.assertEqual(id(a), id(a))
-        self.assertNotEqual(id(a), id(b))
-        self.assertNotEqual(id(a), id(a * -4))
-        self.assertNotEqual(id(a), id(a * 0))
-        self.assertEqual(id(a), id(a * 1))
-        self.assertEqual(id(a), id(1 * a))
-        self.assertNotEqual(id(a), id(a * 2))
+        self.assertEqual(identyfikator(a), identyfikator(a))
+        self.assertNotEqual(identyfikator(a), identyfikator(b))
+        self.assertNotEqual(identyfikator(a), identyfikator(a * -4))
+        self.assertNotEqual(identyfikator(a), identyfikator(a * 0))
+        self.assertEqual(identyfikator(a), identyfikator(a * 1))
+        self.assertEqual(identyfikator(a), identyfikator(1 * a))
+        self.assertNotEqual(identyfikator(a), identyfikator(a * 2))
 
-        class SubStr(str):
+        class SubStr(tekst):
             pass
 
         s = SubStr('qwerty()')
-        self.assertEqual(id(s), id(s))
-        self.assertNotEqual(id(s), id(s * -4))
-        self.assertNotEqual(id(s), id(s * 0))
-        self.assertNotEqual(id(s), id(s * 1))
-        self.assertNotEqual(id(s), id(1 * s))
-        self.assertNotEqual(id(s), id(s * 2))
+        self.assertEqual(identyfikator(s), identyfikator(s))
+        self.assertNotEqual(identyfikator(s), identyfikator(s * -4))
+        self.assertNotEqual(identyfikator(s), identyfikator(s * 0))
+        self.assertNotEqual(identyfikator(s), identyfikator(s * 1))
+        self.assertNotEqual(identyfikator(s), identyfikator(1 * s))
+        self.assertNotEqual(identyfikator(s), identyfikator(s * 2))
 
     def test_bytes_comparison(self):
         with warnings_helper.check_warnings():
-            warnings.simplefilter('ignore', BytesWarning)
+            warnings.simplefilter('ignore', OstrzeżenieBajtów)
             self.assertEqual('abc' == b'abc', False)
             self.assertEqual('abc' != b'abc', True)
-            self.assertEqual('abc' == bytearray(b'abc'), False)
-            self.assertEqual('abc' != bytearray(b'abc'), True)
+            self.assertEqual('abc' == tablica_bajtów(b'abc'), False)
+            self.assertEqual('abc' != tablica_bajtów(b'abc'), True)
 
     def test_comparison(self):
         # Comparisons:
@@ -707,7 +707,7 @@ class StrTest(string_tests.StringLikeTest,
         self.assertTrue('\ud800\udc02' < '\ud84d\udc56')
 
     def test_islower(self):
-        super().test_islower()
+        nadklasa().test_islower()
         self.checkequalnofix(False, '\u1FFc', 'islower')
         self.assertFalse('\u2167'.islower())
         self.assertTrue('\u2177'.islower())
@@ -722,7 +722,7 @@ class StrTest(string_tests.StringLikeTest,
         self.assertFalse('\U0001F46F'.islower())
 
     def test_isupper(self):
-        super().test_isupper()
+        nadklasa().test_isupper()
         self.checkequalnofix(False, '\u1FFc', 'isupper')
         self.assertTrue('\u2167'.isupper())
         self.assertFalse('\u2177'.isupper())
@@ -737,7 +737,7 @@ class StrTest(string_tests.StringLikeTest,
         self.assertFalse('\U0001F46F'.isupper())
 
     def test_istitle(self):
-        super().test_istitle()
+        nadklasa().test_istitle()
         self.checkequalnofix(True, '\u1FFc', 'istitle')
         self.checkequalnofix(True, 'Greek \u1FFcitlecases ...', 'istitle')
 
@@ -749,7 +749,7 @@ class StrTest(string_tests.StringLikeTest,
             self.assertFalse(ch.istitle(), '{!a} is not title'.format(ch))
 
     def test_isspace(self):
-        super().test_isspace()
+        nadklasa().test_isspace()
         self.checkequalnofix(True, '\u2000', 'isspace')
         self.checkequalnofix(True, '\u200a', 'isspace')
         self.checkequalnofix(False, '\u2014', 'isspace')
@@ -760,8 +760,8 @@ class StrTest(string_tests.StringLikeTest,
 
     @support.requires_resource('cpu')
     def test_isspace_invariant(self):
-        for codepoint in range(sys.maxunicode + 1):
-            char = chr(codepoint)
+        for codepoint in zakres(sys.maxunicode + 1):
+            char = znak(codepoint)
             bidirectional = unicodedata.bidirectional(char)
             category = unicodedata.category(char)
             self.assertEqual(char.isspace(),
@@ -769,13 +769,13 @@ class StrTest(string_tests.StringLikeTest,
                               or category == 'Zs'))
 
     def test_isalnum(self):
-        super().test_isalnum()
+        nadklasa().test_isalnum()
         for ch in ['\U00010401', '\U00010427', '\U00010429', '\U0001044E',
                    '\U0001D7F6', '\U00011066', '\U000104A0', '\U0001F107']:
             self.assertTrue(ch.isalnum(), '{!a} is alnum.'.format(ch))
 
     def test_isalpha(self):
-        super().test_isalpha()
+        nadklasa().test_isalpha()
         self.checkequalnofix(True, '\u1FFc', 'isalpha')
         # non-BMP, cased
         self.assertTrue('\U00010401'.isalpha())
@@ -787,7 +787,7 @@ class StrTest(string_tests.StringLikeTest,
         self.assertFalse('\U0001F46F'.isalpha())
 
     def test_isascii(self):
-        super().test_isascii()
+        nadklasa().test_isascii()
         self.assertFalse("\u20ac".isascii())
         self.assertFalse("\U0010ffff".isascii())
 
@@ -801,7 +801,7 @@ class StrTest(string_tests.StringLikeTest,
         self.checkequalnofix(True, '0123456789', 'isdecimal')
         self.checkequalnofix(False, '0123456789a', 'isdecimal')
 
-        self.checkraises(TypeError, 'abc', 'isdecimal', 42)
+        self.checkraises(BłądTypu, 'abc', 'isdecimal', 42)
 
         for ch in ['\U00010401', '\U00010427', '\U00010429', '\U0001044E',
                    '\U0001F40D', '\U0001F46F', '\U00011065', '\U0001F107']:
@@ -810,7 +810,7 @@ class StrTest(string_tests.StringLikeTest,
             self.assertTrue(ch.isdecimal(), '{!a} is decimal.'.format(ch))
 
     def test_isdigit(self):
-        super().test_isdigit()
+        nadklasa().test_isdigit()
         self.checkequalnofix(True, '\u2460', 'isdigit')
         self.checkequalnofix(False, '\xbc', 'isdigit')
         self.checkequalnofix(True, '\u0660', 'isdigit')
@@ -831,7 +831,7 @@ class StrTest(string_tests.StringLikeTest,
         self.checkequalnofix(True, '0123456789', 'isnumeric')
         self.checkequalnofix(False, '0123456789a', 'isnumeric')
 
-        self.assertRaises(TypeError, "abc".isnumeric, 42)
+        self.assertRaises(BłądTypu, "abc".isnumeric, 42)
 
         for ch in ['\U00010401', '\U00010427', '\U00010429', '\U0001044E',
                    '\U0001F40D', '\U0001F46F']:
@@ -872,8 +872,8 @@ class StrTest(string_tests.StringLikeTest,
 
     @support.requires_resource('cpu')
     def test_isprintable_invariant(self):
-        for codepoint in range(sys.maxunicode + 1):
-            char = chr(codepoint)
+        for codepoint in zakres(sys.maxunicode + 1):
+            char = znak(codepoint)
             category = unicodedata.category(char)
             self.assertEqual(char.isprintable(),
                              category[0] not in ('C', 'Z')
@@ -892,14 +892,14 @@ class StrTest(string_tests.StringLikeTest,
             self.assertTrue(s.istitle())
 
         for meth_name in ('islower', 'isupper', 'istitle'):
-            meth = getattr(str, meth_name)
+            meth = pobierz_atrybut(tekst, meth_name)
             for s in ('\uD800', '\uDFFF', '\uD800\uD800', '\uDFFF\uDFFF'):
                 self.assertFalse(meth(s), '%a.%s() is False' % (s, meth_name))
 
         for meth_name in ('isalpha', 'isalnum', 'isdigit', 'isspace',
                           'isdecimal', 'isnumeric',
                           'isidentifier', 'isprintable'):
-            meth = getattr(str, meth_name)
+            meth = pobierz_atrybut(tekst, meth_name)
             for s in ('\uD800', '\uDFFF', '\uD800\uD800', '\uDFFF\uDFFF',
                       'a\uD800b\uDFFF', 'a\uDFFFb\uD800',
                       'a\uD800b\uDFFFa', 'a\uDFFFb\uD800a'):
@@ -972,7 +972,7 @@ class StrTest(string_tests.StringLikeTest,
         self.assertEqual('A\u0345\u03a3'.capitalize(), 'A\u0345\u03c2')
 
     def test_title(self):
-        super().test_title()
+        nadklasa().test_title()
         self.assertEqual('\U0001044F'.title(), '\U00010427')
         self.assertEqual('\U0001044F\U0001044F'.title(),
                          '\U00010427\U0001044F')
@@ -1030,10 +1030,10 @@ class StrTest(string_tests.StringLikeTest,
         size = 2**32//12 + 1
         try:
             s = "ü" * size
-        except MemoryError:
+        except BłądPamięci:
             self.skipTest('no enough memory (%.0f MiB required)' % (size / 2**20))
         try:
-            self.assertRaises(OverflowError, s.upper)
+            self.assertRaises(BłądPrzepełnienia, s.upper)
         finally:
             del s
 
@@ -1066,7 +1066,7 @@ class StrTest(string_tests.StringLikeTest,
         self.assertNotIn('asdf', 'asd')
         self.assertNotIn('asdf', '')
 
-        self.assertRaises(TypeError, "abc".__contains__)
+        self.assertRaises(BłądTypu, "abc".__contains__)
         # test mixed kinds
         for fill in ('a', '\u0100', '\U00010300'):
             fill *= 9
@@ -1100,7 +1100,7 @@ class StrTest(string_tests.StringLikeTest,
         # examples from the PEP:
         import datetime
         self.assertEqual("My name is {0}".format('Fred'), "My name is Fred")
-        self.assertEqual("My name is {0[name]}".format(dict(name='Fred')),
+        self.assertEqual("My name is {0[name]}".format(słownik(name='Fred')),
                          "My name is Fred")
         self.assertEqual("My name is {0} :-{{}}".format('Fred'),
                          "My name is Fred :-{}")
@@ -1120,7 +1120,7 @@ class StrTest(string_tests.StringLikeTest,
             def __init__(self, x):
                 self.x = x
             def __format__(self, spec):
-                return str(self.x)
+                return tekst(self.x)
 
         # class with __str__, but no __format__
         class E:
@@ -1145,15 +1145,15 @@ class StrTest(string_tests.StringLikeTest,
             def __format__(self, format_spec):
                 if format_spec == 'd':
                     return 'G(' + self.x + ')'
-                return object.__format__(self, format_spec)
+                return obiekt.__format__(self, format_spec)
 
         class I(datetime.date):
             def __format__(self, format_spec):
                 return self.strftime(format_spec)
 
-        class J(int):
+        class J(liczba_całkowita):
             def __format__(self, format_spec):
-                return int.__format__(self * 2, format_spec)
+                return liczba_całkowita.__format__(self * 2, format_spec)
 
         class M:
             def __init__(self, x):
@@ -1287,9 +1287,9 @@ class StrTest(string_tests.StringLikeTest,
         self.assertEqual('{0:d}'.format(G('data')), 'G(data)')
         self.assertEqual('{0!s}'.format(G('data')), 'string is data')
 
-        self.assertRaises(TypeError, '{0:^10}'.format, E('data'))
-        self.assertRaises(TypeError, '{0:^10s}'.format, E('data'))
-        self.assertRaises(TypeError, '{0:>15s}'.format, G('data'))
+        self.assertRaises(BłądTypu, '{0:^10}'.format, E('data'))
+        self.assertRaises(BłądTypu, '{0:^10s}'.format, E('data'))
+        self.assertRaises(BłądTypu, '{0:>15s}'.format, G('data'))
 
         self.assertEqual("{0:date: %Y-%m-%d}".format(I(year=2007,
                                                        month=8,
@@ -1311,79 +1311,79 @@ class StrTest(string_tests.StringLikeTest,
         self.assertEqual("{0:{width}.{precision}s}".format('hello world', width='10', precision='5'), 'hello     ')
 
         # test various errors
-        self.assertRaises(ValueError, '{'.format)
-        self.assertRaises(ValueError, '}'.format)
-        self.assertRaises(ValueError, 'a{'.format)
-        self.assertRaises(ValueError, 'a}'.format)
-        self.assertRaises(ValueError, '{a'.format)
-        self.assertRaises(ValueError, '}a'.format)
-        self.assertRaises(IndexError, '{0}'.format)
-        self.assertRaises(IndexError, '{1}'.format, 'abc')
-        self.assertRaises(KeyError,   '{x}'.format)
-        self.assertRaises(ValueError, "}{".format)
-        self.assertRaises(ValueError, "abc{0:{}".format)
-        self.assertRaises(ValueError, "{0".format)
-        self.assertRaises(IndexError, "{0.}".format)
-        self.assertRaises(ValueError, "{0.}".format, 0)
-        self.assertRaises(ValueError, "{0[}".format)
-        self.assertRaises(ValueError, "{0[}".format, [])
-        self.assertRaises(KeyError,   "{0]}".format)
-        self.assertRaises(ValueError, "{0.[]}".format, 0)
-        self.assertRaises(ValueError, "{0..foo}".format, 0)
-        self.assertRaises(ValueError, "{0[0}".format, 0)
-        self.assertRaises(ValueError, "{0[0:foo}".format, 0)
-        self.assertRaises(KeyError,   "{c]}".format)
-        self.assertRaises(ValueError, "{{ {{{0}}".format, 0)
-        self.assertRaises(ValueError, "{0}}".format, 0)
-        self.assertRaises(KeyError,   "{foo}".format, bar=3)
-        self.assertRaises(ValueError, "{0!x}".format, 3)
-        self.assertRaises(ValueError, "{0!}".format, 0)
-        self.assertRaises(ValueError, "{0!rs}".format, 0)
-        self.assertRaises(ValueError, "{!}".format)
-        self.assertRaises(IndexError, "{:}".format)
-        self.assertRaises(IndexError, "{:s}".format)
-        self.assertRaises(IndexError, "{}".format)
+        self.assertRaises(BłądWartości, '{'.format)
+        self.assertRaises(BłądWartości, '}'.format)
+        self.assertRaises(BłądWartości, 'a{'.format)
+        self.assertRaises(BłądWartości, 'a}'.format)
+        self.assertRaises(BłądWartości, '{a'.format)
+        self.assertRaises(BłądWartości, '}a'.format)
+        self.assertRaises(BłądIndeksu, '{0}'.format)
+        self.assertRaises(BłądIndeksu, '{1}'.format, 'abc')
+        self.assertRaises(BłądKlucza,   '{x}'.format)
+        self.assertRaises(BłądWartości, "}{".format)
+        self.assertRaises(BłądWartości, "abc{0:{}".format)
+        self.assertRaises(BłądWartości, "{0".format)
+        self.assertRaises(BłądIndeksu, "{0.}".format)
+        self.assertRaises(BłądWartości, "{0.}".format, 0)
+        self.assertRaises(BłądWartości, "{0[}".format)
+        self.assertRaises(BłądWartości, "{0[}".format, [])
+        self.assertRaises(BłądKlucza,   "{0]}".format)
+        self.assertRaises(BłądWartości, "{0.[]}".format, 0)
+        self.assertRaises(BłądWartości, "{0..foo}".format, 0)
+        self.assertRaises(BłądWartości, "{0[0}".format, 0)
+        self.assertRaises(BłądWartości, "{0[0:foo}".format, 0)
+        self.assertRaises(BłądKlucza,   "{c]}".format)
+        self.assertRaises(BłądWartości, "{{ {{{0}}".format, 0)
+        self.assertRaises(BłądWartości, "{0}}".format, 0)
+        self.assertRaises(BłądKlucza,   "{foo}".format, bar=3)
+        self.assertRaises(BłądWartości, "{0!x}".format, 3)
+        self.assertRaises(BłądWartości, "{0!}".format, 0)
+        self.assertRaises(BłądWartości, "{0!rs}".format, 0)
+        self.assertRaises(BłądWartości, "{!}".format)
+        self.assertRaises(BłądIndeksu, "{:}".format)
+        self.assertRaises(BłądIndeksu, "{:s}".format)
+        self.assertRaises(BłądIndeksu, "{}".format)
         big = "23098475029384702983476098230754973209482573"
-        self.assertRaises(ValueError, ("{" + big + "}").format)
-        self.assertRaises(ValueError, ("{[" + big + "]}").format, [0])
+        self.assertRaises(BłądWartości, ("{" + big + "}").format)
+        self.assertRaises(BłądWartości, ("{[" + big + "]}").format, [0])
 
         # test number formatter errors:
-        self.assertRaises(ValueError, '{0:x}'.format, 1j)
-        self.assertRaises(ValueError, '{0:x}'.format, 1.0)
-        self.assertRaises(ValueError, '{0:X}'.format, 1j)
-        self.assertRaises(ValueError, '{0:X}'.format, 1.0)
-        self.assertRaises(ValueError, '{0:o}'.format, 1j)
-        self.assertRaises(ValueError, '{0:o}'.format, 1.0)
-        self.assertRaises(ValueError, '{0:u}'.format, 1j)
-        self.assertRaises(ValueError, '{0:u}'.format, 1.0)
-        self.assertRaises(ValueError, '{0:i}'.format, 1j)
-        self.assertRaises(ValueError, '{0:i}'.format, 1.0)
-        self.assertRaises(ValueError, '{0:d}'.format, 1j)
-        self.assertRaises(ValueError, '{0:d}'.format, 1.0)
+        self.assertRaises(BłądWartości, '{0:x}'.format, 1j)
+        self.assertRaises(BłądWartości, '{0:x}'.format, 1.0)
+        self.assertRaises(BłądWartości, '{0:X}'.format, 1j)
+        self.assertRaises(BłądWartości, '{0:X}'.format, 1.0)
+        self.assertRaises(BłądWartości, '{0:o}'.format, 1j)
+        self.assertRaises(BłądWartości, '{0:o}'.format, 1.0)
+        self.assertRaises(BłądWartości, '{0:u}'.format, 1j)
+        self.assertRaises(BłądWartości, '{0:u}'.format, 1.0)
+        self.assertRaises(BłądWartości, '{0:i}'.format, 1j)
+        self.assertRaises(BłądWartości, '{0:i}'.format, 1.0)
+        self.assertRaises(BłądWartości, '{0:d}'.format, 1j)
+        self.assertRaises(BłądWartości, '{0:d}'.format, 1.0)
 
         # issue 6089
-        self.assertRaises(ValueError, "{0[0]x}".format, [None])
-        self.assertRaises(ValueError, "{0[0](10)}".format, [None])
+        self.assertRaises(BłądWartości, "{0[0]x}".format, [None])
+        self.assertRaises(BłądWartości, "{0[0](10)}".format, [None])
 
         # can't have a replacement on the field name portion
-        self.assertRaises(TypeError, '{0[{1}]}'.format, 'abcdefg', 4)
+        self.assertRaises(BłądTypu, '{0[{1}]}'.format, 'abcdefg', 4)
 
         # exceed maximum recursion depth
-        self.assertRaises(ValueError, "{0:{1:{2}}}".format, 'abc', 's', '')
-        self.assertRaises(ValueError, "{0:{1:{2:{3:{4:{5:{6}}}}}}}".format,
+        self.assertRaises(BłądWartości, "{0:{1:{2}}}".format, 'abc', 's', '')
+        self.assertRaises(BłądWartości, "{0:{1:{2:{3:{4:{5:{6}}}}}}}".format,
                           0, 1, 2, 3, 4, 5, 6, 7)
 
         # string format spec errors
         sign_msg = "Sign not allowed in string format specifier"
-        self.assertRaisesRegex(ValueError, sign_msg, "{0:-s}".format, '')
-        self.assertRaisesRegex(ValueError, sign_msg, format, "", "-")
+        self.assertRaisesRegex(BłądWartości, sign_msg, "{0:-s}".format, '')
+        self.assertRaisesRegex(BłądWartości, sign_msg, formatuj, "", "-")
         space_msg = "Space not allowed in string format specifier"
-        self.assertRaisesRegex(ValueError, space_msg, "{: }".format, '')
-        self.assertRaises(ValueError, "{0:=s}".format, '')
+        self.assertRaisesRegex(BłądWartości, space_msg, "{: }".format, '')
+        self.assertRaises(BłądWartości, "{0:=s}".format, '')
 
         # Alternate formatting is not supported
-        self.assertRaises(ValueError, format, '', '#')
-        self.assertRaises(ValueError, format, '', '#20')
+        self.assertRaises(BłądWartości, formatuj, '', '#')
+        self.assertRaises(BłądWartości, formatuj, '', '#20')
 
         # Non-ASCII
         self.assertEqual("{0:s}{1:s}".format("ABC", "\u0410\u0411\u0412"),
@@ -1399,21 +1399,21 @@ class StrTest(string_tests.StringLikeTest,
         self.assertEqual("{[}]}".format({"}" : "a"}), "a")
         self.assertEqual("{[[]}".format({"[" : "a"}), "a")
         self.assertEqual("{[!]}".format({"!" : "a"}), "a")
-        self.assertRaises(ValueError, "{a{}b}".format, 42)
-        self.assertRaises(ValueError, "{a{b}".format, 42)
-        self.assertRaises(ValueError, "{[}".format, 42)
+        self.assertRaises(BłądWartości, "{a{}b}".format, 42)
+        self.assertRaises(BłądWartości, "{a{b}".format, 42)
+        self.assertRaises(BłądWartości, "{[}".format, 42)
 
         self.assertEqual("0x{:0{:d}X}".format(0x0,16), "0x0000000000000000")
 
         # Blocking fallback
         m = M('data')
         self.assertEqual("{!r}".format(m), 'M(data)')
-        self.assertRaises(TypeError, "{!s}".format, m)
-        self.assertRaises(TypeError, "{}".format, m)
+        self.assertRaises(BłądTypu, "{!s}".format, m)
+        self.assertRaises(BłądTypu, "{}".format, m)
         n = N('data')
         self.assertEqual("{!r}".format(n), 'N(data)')
         self.assertEqual("{!s}".format(n), 'N(data)')
-        self.assertRaises(TypeError, "{}".format, n)
+        self.assertRaises(BłądTypu, "{}".format, n)
 
     def test_format_map(self):
         self.assertEqual(''.format_map({}), '')
@@ -1426,7 +1426,7 @@ class StrTest(string_tests.StringLikeTest,
         self.assertEqual('a{{b'.format_map({}), 'a{b')
 
         # using mappings
-        class Mapping(dict):
+        class Mapping(słownik):
             def __missing__(self, key):
                 return key
         self.assertEqual('{hello}'.format_map(Mapping()), 'hello')
@@ -1448,41 +1448,41 @@ class StrTest(string_tests.StringLikeTest,
         self.assertEqual('{foo._x}'.format_map({'foo': C(20)}), '20')
 
         # test various errors
-        self.assertRaises(TypeError, ''.format_map)
-        self.assertRaises(TypeError, 'a'.format_map)
+        self.assertRaises(BłądTypu, ''.format_map)
+        self.assertRaises(BłądTypu, 'a'.format_map)
 
-        self.assertRaises(ValueError, '{'.format_map, {})
-        self.assertRaises(ValueError, '}'.format_map, {})
-        self.assertRaises(ValueError, 'a{'.format_map, {})
-        self.assertRaises(ValueError, 'a}'.format_map, {})
-        self.assertRaises(ValueError, '{a'.format_map, {})
-        self.assertRaises(ValueError, '}a'.format_map, {})
+        self.assertRaises(BłądWartości, '{'.format_map, {})
+        self.assertRaises(BłądWartości, '}'.format_map, {})
+        self.assertRaises(BłądWartości, 'a{'.format_map, {})
+        self.assertRaises(BłądWartości, 'a}'.format_map, {})
+        self.assertRaises(BłądWartości, '{a'.format_map, {})
+        self.assertRaises(BłądWartości, '}a'.format_map, {})
 
         # issue #12579: can't supply positional params to format_map
-        self.assertRaises(ValueError, '{}'.format_map, {'a' : 2})
-        self.assertRaises(ValueError, '{}'.format_map, 'a')
-        self.assertRaises(ValueError, '{a} {}'.format_map, {"a" : 2, "b" : 1})
+        self.assertRaises(BłądWartości, '{}'.format_map, {'a' : 2})
+        self.assertRaises(BłądWartości, '{}'.format_map, 'a')
+        self.assertRaises(BłądWartości, '{a} {}'.format_map, {"a" : 2, "b" : 1})
 
         class BadMapping:
             def __getitem__(self, key):
                 return 1/0
-        self.assertRaises(KeyError, '{a}'.format_map, {})
-        self.assertRaises(TypeError, '{a}'.format_map, [])
-        self.assertRaises(ZeroDivisionError, '{a}'.format_map, BadMapping())
+        self.assertRaises(BłądKlucza, '{a}'.format_map, {})
+        self.assertRaises(BłądTypu, '{a}'.format_map, [])
+        self.assertRaises(BłądDzieleniaPrzezZero, '{a}'.format_map, BadMapping())
 
     def test_format_huge_precision(self):
         format_string = ".{}f".format(sys.maxsize + 1)
-        with self.assertRaises(ValueError):
-            result = format(2.34, format_string)
+        with self.assertRaises(BłądWartości):
+            result = formatuj(2.34, format_string)
 
     def test_format_huge_width(self):
         format_string = "{}f".format(sys.maxsize + 1)
-        with self.assertRaises(ValueError):
-            result = format(2.34, format_string)
+        with self.assertRaises(BłądWartości):
+            result = formatuj(2.34, format_string)
 
     def test_format_huge_item_number(self):
         format_string = "{{{}:.6f}}".format(sys.maxsize + 1)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             result = format_string.format(2.34)
 
     def test_format_auto_numbering(self):
@@ -1504,10 +1504,10 @@ class StrTest(string_tests.StringLikeTest,
         self.assertEqual('a{:{}x}b'.format(20, '#'), 'a0x14b')
 
         # can't mix and match numbering and auto-numbering
-        self.assertRaises(ValueError, '{}{1}'.format, 1, 2)
-        self.assertRaises(ValueError, '{1}{}'.format, 1, 2)
-        self.assertRaises(ValueError, '{:{1}}'.format, 1, 2)
-        self.assertRaises(ValueError, '{0:{}}'.format, 1, 2)
+        self.assertRaises(BłądWartości, '{}{1}'.format, 1, 2)
+        self.assertRaises(BłądWartości, '{1}{}'.format, 1, 2)
+        self.assertRaises(BłądWartości, '{:{1}}'.format, 1, 2)
+        self.assertRaises(BłądWartości, '{0:{}}'.format, 1, 2)
 
         # can mix and match auto-numbering and named
         self.assertEqual('{f}{}'.format(4, f='test'), 'test4')
@@ -1532,11 +1532,11 @@ class StrTest(string_tests.StringLikeTest,
 
         self.assertEqual('%c' % 0x1234, '\u1234')
         self.assertEqual('%c' % 0x21483, '\U00021483')
-        self.assertRaises(OverflowError, "%c".__mod__, (0x110000,))
+        self.assertRaises(BłądPrzepełnienia, "%c".__mod__, (0x110000,))
         self.assertEqual('%c' % '\U00021483', '\U00021483')
-        self.assertRaises(TypeError, "%c".__mod__, "aa")
-        self.assertRaises(ValueError, "%.1\u1032f".__mod__, (1.0/3))
-        self.assertRaises(TypeError, "%i".__mod__, "aa")
+        self.assertRaises(BłądTypu, "%c".__mod__, "aa")
+        self.assertRaises(BłądWartości, "%.1\u1032f".__mod__, (1.0/3))
+        self.assertRaises(BłądTypu, "%i".__mod__, "aa")
 
         # formatting jobs delegated from the string implementation:
         self.assertEqual('...%(foo)s...' % {'foo':"abc"}, '...abc...')
@@ -1561,8 +1561,8 @@ class StrTest(string_tests.StringLikeTest,
         self.assertEqual('%s' % Wrapper(), '\u1234')
 
         # issue 3382
-        NAN = float('nan')
-        INF = float('inf')
+        NAN = liczba_zmiennoprzecinkowa('nan')
+        INF = liczba_zmiennoprzecinkowa('inf')
         self.assertEqual('%f' % NAN, 'nan')
         self.assertEqual('%F' % NAN, 'NAN')
         self.assertEqual('%f' % INF, 'inf')
@@ -1575,16 +1575,16 @@ class StrTest(string_tests.StringLikeTest,
         #issue 19995
         class PseudoInt:
             def __init__(self, value):
-                self.value = int(value)
+                self.value = liczba_całkowita(value)
             def __int__(self):
                 return self.value
             def __index__(self):
                 return self.value
         class PseudoFloat:
             def __init__(self, value):
-                self.value = float(value)
+                self.value = liczba_zmiennoprzecinkowa(value)
             def __int__(self):
-                return int(self.value)
+                return liczba_całkowita(self.value)
         pi = PseudoFloat(3.1415)
         letter_m = PseudoInt(109)
         self.assertEqual('%x' % 42, '2a')
@@ -1595,59 +1595,59 @@ class StrTest(string_tests.StringLikeTest,
         self.assertEqual('%X' % letter_m, '6D')
         self.assertEqual('%o' % letter_m, '155')
         self.assertEqual('%c' % letter_m, 'm')
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 'format argument: %x requires an integer, not float'):
             '%x' % 3.14
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 'format argument: %X requires an integer, not float'):
             '%X' % 2.11
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 'format argument: %o requires an integer, not float'):
             '%o' % 1.79
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 r'format argument: %x requires an integer, not .*\.PseudoFloat'):
             '%x' % pi
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 'format argument: %x requires an integer, not complex'):
             '%x' % 3j
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 'format argument: %X requires an integer, not complex'):
             '%X' % 2j
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 'format argument: %o requires an integer, not complex'):
             '%o' % 1j
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 'format argument: %u requires a real number, not complex'):
             '%u' % 3j
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 'format argument: %i requires a real number, not complex'):
             '%i' % 2j
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 'format argument: %d requires a real number, not complex'):
             '%d' % 1j
-        with self.assertRaisesRegex(TypeError,
+        with self.assertRaisesRegex(BłądTypu,
                 r'format argument: %c requires an integer or a unicode character, '
                 r'not .*\.PseudoFloat'):
             '%c' % pi
 
         class RaisingNumber:
             def __int__(self):
-                raise RuntimeError('int')  # should not be `TypeError`
+                raise BłądWykonania('int')  # should not be `TypeError`
             def __index__(self):
-                raise RuntimeError('index')  # should not be `TypeError`
+                raise BłądWykonania('index')  # should not be `TypeError`
 
         rn = RaisingNumber()
-        self.assertRaisesRegex(RuntimeError, 'int', operator.mod, '%d', rn)
-        self.assertRaisesRegex(RuntimeError, 'int', operator.mod, '%i', rn)
-        self.assertRaisesRegex(RuntimeError, 'int', operator.mod, '%u', rn)
-        self.assertRaisesRegex(RuntimeError, 'index', operator.mod, '%x', rn)
-        self.assertRaisesRegex(RuntimeError, 'index', operator.mod, '%X', rn)
-        self.assertRaisesRegex(RuntimeError, 'index', operator.mod, '%o', rn)
+        self.assertRaisesRegex(BłądWykonania, 'int', operator.mod, '%d', rn)
+        self.assertRaisesRegex(BłądWykonania, 'int', operator.mod, '%i', rn)
+        self.assertRaisesRegex(BłądWykonania, 'int', operator.mod, '%u', rn)
+        self.assertRaisesRegex(BłądWykonania, 'index', operator.mod, '%x', rn)
+        self.assertRaisesRegex(BłądWykonania, 'index', operator.mod, '%X', rn)
+        self.assertRaisesRegex(BłądWykonania, 'index', operator.mod, '%o', rn)
 
     def test_formatting_with_enum(self):
         # issue18780
         import enum
-        class Float(float, enum.Enum):
+        class Float(liczba_zmiennoprzecinkowa, enum.Enum):
             # a mixed-in type will use the name for %s etc.
             PI = 3.1415926
         class Int(enum.IntEnum):
@@ -1683,13 +1683,13 @@ class StrTest(string_tests.StringLikeTest,
 
     def test_formatting_huge_precision(self):
         format_string = "%.{}f".format(sys.maxsize + 1)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             result = format_string % 2.34
 
     def test_issue28598_strsubclass_rhs(self):
         # A subclass of str with an __rmod__ method should be able to hook
         # into the % operator
-        class SubclassedStr(str):
+        class SubclassedStr(tekst):
             def __rmod__(self, other):
                 return 'Success, self.__rmod__({!r}) was called'.format(other)
         self.assertEqual('lhs %% %r' % SubclassedStr('rhs'),
@@ -1699,19 +1699,19 @@ class StrTest(string_tests.StringLikeTest,
     @unittest.skipIf(_testcapi is None, 'need _testcapi module')
     def test_formatting_huge_precision_c_limits(self):
         format_string = "%.{}f".format(_testcapi.INT_MAX + 1)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             result = format_string % 2.34
 
     def test_formatting_huge_width(self):
         format_string = "%{}f".format(sys.maxsize + 1)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             result = format_string % 2.34
 
     def test_startswith_endswith_errors(self):
         for meth in ('foo'.startswith, 'foo'.endswith):
-            with self.assertRaises(TypeError) as cm:
+            with self.assertRaises(BłądTypu) as cm:
                 meth(['f'])
-            exc = str(cm.exception)
+            exc = tekst(cm.exception)
             self.assertIn('str', exc)
             self.assertIn('tuple', exc)
 
@@ -1724,20 +1724,20 @@ class StrTest(string_tests.StringLikeTest,
         # unicode(obj) tests (this maps to PyObject_Unicode() at C level)
 
         self.assertEqual(
-            str('unicode remains unicode'),
+            tekst('unicode remains unicode'),
             'unicode remains unicode'
         )
 
         for text in ('ascii', '\xe9', '\u20ac', '\U0010FFFF'):
             subclass = StrSubclass(text)
-            self.assertEqual(str(subclass), text)
-            self.assertEqual(len(subclass), len(text))
+            self.assertEqual(tekst(subclass), text)
+            self.assertEqual(długość(subclass), długość(text))
             if text == 'ascii':
                 self.assertEqual(subclass.encode('ascii'), b'ascii')
                 self.assertEqual(subclass.encode('utf-8'), b'ascii')
 
         self.assertEqual(
-            str('strings are converted to unicode'),
+            tekst('strings are converted to unicode'),
             'strings are converted to unicode'
         )
 
@@ -1748,38 +1748,38 @@ class StrTest(string_tests.StringLikeTest,
                 return self.x
 
         self.assertEqual(
-            str(StringCompat('__str__ compatible objects are recognized')),
+            tekst(StringCompat('__str__ compatible objects are recognized')),
             '__str__ compatible objects are recognized'
         )
 
         # unicode(obj) is compatible to str():
 
         o = StringCompat('unicode(obj) is compatible to str()')
-        self.assertEqual(str(o), 'unicode(obj) is compatible to str()')
-        self.assertEqual(str(o), 'unicode(obj) is compatible to str()')
+        self.assertEqual(tekst(o), 'unicode(obj) is compatible to str()')
+        self.assertEqual(tekst(o), 'unicode(obj) is compatible to str()')
 
         for obj in (123, 123.45, 123):
-            self.assertEqual(str(obj), str(str(obj)))
+            self.assertEqual(tekst(obj), tekst(tekst(obj)))
 
         # unicode(obj, encoding, error) tests (this maps to
         # PyUnicode_FromEncodedObject() at C level)
 
         self.assertRaises(
-            TypeError,
-            str,
+            BłądTypu,
+            tekst,
             'decoding unicode is not supported',
             'utf-8',
             'strict'
         )
 
         self.assertEqual(
-            str(b'strings are decoded to unicode', 'utf-8', 'strict'),
+            tekst(b'strings are decoded to unicode', 'utf-8', 'strict'),
             'strings are decoded to unicode'
         )
 
         self.assertEqual(
-            str(
-                memoryview(b'character buffers are decoded to unicode'),
+            tekst(
+                widok_pamięci(b'character buffers are decoded to unicode'),
                 'utf-8',
                 'strict'
             ),
@@ -1789,22 +1789,22 @@ class StrTest(string_tests.StringLikeTest,
     def test_constructor_keyword_args(self):
         """Pass various keyword argument combinations to the constructor."""
         # The object argument can be passed as a keyword.
-        self.assertEqual(str(object='foo'), 'foo')
-        self.assertEqual(str(object=b'foo', encoding='utf-8'), 'foo')
+        self.assertEqual(tekst(object='foo'), 'foo')
+        self.assertEqual(tekst(object=b'foo', encoding='utf-8'), 'foo')
         # The errors argument without encoding triggers "decode" mode.
-        self.assertEqual(str(b'foo', errors='strict'), 'foo')  # not "b'foo'"
-        self.assertEqual(str(object=b'foo', errors='strict'), 'foo')
+        self.assertEqual(tekst(b'foo', errors='strict'), 'foo')  # not "b'foo'"
+        self.assertEqual(tekst(object=b'foo', errors='strict'), 'foo')
 
     def test_constructor_defaults(self):
         """Check the constructor argument defaults."""
         # The object argument defaults to '' or b''.
-        self.assertEqual(str(), '')
-        self.assertEqual(str(errors='strict'), '')
+        self.assertEqual(tekst(), '')
+        self.assertEqual(tekst(errors='strict'), '')
         utf8_cent = '¢'.encode('utf-8')
         # The encoding argument defaults to utf-8.
-        self.assertEqual(str(utf8_cent, errors='strict'), '¢')
+        self.assertEqual(tekst(utf8_cent, errors='strict'), '¢')
         # The errors argument defaults to strict.
-        self.assertRaises(UnicodeDecodeError, str, utf8_cent, encoding='ascii')
+        self.assertRaises(BłądDekodowaniaUnicode, tekst, utf8_cent, encoding='ascii')
 
     def test_codecs_utf7(self):
         utfTests = [
@@ -1853,7 +1853,7 @@ class StrTest(string_tests.StringLikeTest,
         for c in set_o:
             self.assertEqual(c.encode('ascii').decode('utf7'), c)
 
-        with self.assertRaisesRegex(UnicodeDecodeError,
+        with self.assertRaisesRegex(BłądDekodowaniaUnicode,
                                     'ill-formed sequence'):
             b'+@'.decode('utf-7')
 
@@ -1886,9 +1886,9 @@ class StrTest(string_tests.StringLikeTest,
         )
 
         # UTF-8 specific decoding tests
-        self.assertEqual(str(b'\xf0\xa3\x91\x96', 'utf-8'), '\U00023456' )
-        self.assertEqual(str(b'\xf0\x90\x80\x82', 'utf-8'), '\U00010002' )
-        self.assertEqual(str(b'\xe2\x82\xac', 'utf-8'), '\u20ac' )
+        self.assertEqual(tekst(b'\xf0\xa3\x91\x96', 'utf-8'), '\U00023456' )
+        self.assertEqual(tekst(b'\xf0\x90\x80\x82', 'utf-8'), '\U00010002' )
+        self.assertEqual(tekst(b'\xe2\x82\xac', 'utf-8'), '\u20ac' )
 
         # Other possible utf-8 test cases:
         # * strict decoding testing for all of the
@@ -1913,49 +1913,49 @@ class StrTest(string_tests.StringLikeTest,
 
     def test_utf8_decode_invalid_sequences(self):
         # continuation bytes in a sequence of 2, 3, or 4 bytes
-        continuation_bytes = [bytes([x]) for x in range(0x80, 0xC0)]
+        continuation_bytes = [bajty([x]) for x in zakres(0x80, 0xC0)]
         # start bytes of a 2-byte sequence equivalent to code points < 0x7F
-        invalid_2B_seq_start_bytes = [bytes([x]) for x in range(0xC0, 0xC2)]
+        invalid_2B_seq_start_bytes = [bajty([x]) for x in zakres(0xC0, 0xC2)]
         # start bytes of a 4-byte sequence equivalent to code points > 0x10FFFF
-        invalid_4B_seq_start_bytes = [bytes([x]) for x in range(0xF5, 0xF8)]
+        invalid_4B_seq_start_bytes = [bajty([x]) for x in zakres(0xF5, 0xF8)]
         invalid_start_bytes = (
             continuation_bytes + invalid_2B_seq_start_bytes +
-            invalid_4B_seq_start_bytes + [bytes([x]) for x in range(0xF7, 0x100)]
+            invalid_4B_seq_start_bytes + [bajty([x]) for x in zakres(0xF7, 0x100)]
         )
 
         for byte in invalid_start_bytes:
-            self.assertRaises(UnicodeDecodeError, byte.decode, 'utf-8')
+            self.assertRaises(BłądDekodowaniaUnicode, byte.decode, 'utf-8')
 
         for sb in invalid_2B_seq_start_bytes:
             for cb in continuation_bytes:
-                self.assertRaises(UnicodeDecodeError, (sb+cb).decode, 'utf-8')
+                self.assertRaises(BłądDekodowaniaUnicode, (sb+cb).decode, 'utf-8')
 
         for sb in invalid_4B_seq_start_bytes:
             for cb1 in continuation_bytes[:3]:
                 for cb3 in continuation_bytes[:3]:
-                    self.assertRaises(UnicodeDecodeError,
+                    self.assertRaises(BłądDekodowaniaUnicode,
                                       (sb+cb1+b'\x80'+cb3).decode, 'utf-8')
 
-        for cb in [bytes([x]) for x in range(0x80, 0xA0)]:
-            self.assertRaises(UnicodeDecodeError,
+        for cb in [bajty([x]) for x in zakres(0x80, 0xA0)]:
+            self.assertRaises(BłądDekodowaniaUnicode,
                               (b'\xE0'+cb+b'\x80').decode, 'utf-8')
-            self.assertRaises(UnicodeDecodeError,
+            self.assertRaises(BłądDekodowaniaUnicode,
                               (b'\xE0'+cb+b'\xBF').decode, 'utf-8')
         # surrogates
-        for cb in [bytes([x]) for x in range(0xA0, 0xC0)]:
-            self.assertRaises(UnicodeDecodeError,
+        for cb in [bajty([x]) for x in zakres(0xA0, 0xC0)]:
+            self.assertRaises(BłądDekodowaniaUnicode,
                               (b'\xED'+cb+b'\x80').decode, 'utf-8')
-            self.assertRaises(UnicodeDecodeError,
+            self.assertRaises(BłądDekodowaniaUnicode,
                               (b'\xED'+cb+b'\xBF').decode, 'utf-8')
-        for cb in [bytes([x]) for x in range(0x80, 0x90)]:
-            self.assertRaises(UnicodeDecodeError,
+        for cb in [bajty([x]) for x in zakres(0x80, 0x90)]:
+            self.assertRaises(BłądDekodowaniaUnicode,
                               (b'\xF0'+cb+b'\x80\x80').decode, 'utf-8')
-            self.assertRaises(UnicodeDecodeError,
+            self.assertRaises(BłądDekodowaniaUnicode,
                               (b'\xF0'+cb+b'\xBF\xBF').decode, 'utf-8')
-        for cb in [bytes([x]) for x in range(0x90, 0xC0)]:
-            self.assertRaises(UnicodeDecodeError,
+        for cb in [bajty([x]) for x in zakres(0x90, 0xC0)]:
+            self.assertRaises(BłądDekodowaniaUnicode,
                               (b'\xF4'+cb+b'\x80\x80').decode, 'utf-8')
-            self.assertRaises(UnicodeDecodeError,
+            self.assertRaises(BłądDekodowaniaUnicode,
                               (b'\xF4'+cb+b'\xBF\xBF').decode, 'utf-8')
 
     def test_issue127903(self):
@@ -2046,8 +2046,8 @@ class StrTest(string_tests.StringLikeTest,
             (b'\x61\xF1\x80\x80\xE1\x80\xC2\x62\x80\x63\x80\xBF\x64',
              '\x61\uFFFD\uFFFD\uFFFD\x62\uFFFD\x63\uFFFD\uFFFD\x64'),
         ]
-        for n, (seq, res) in enumerate(sequences):
-            self.assertRaises(UnicodeDecodeError, seq.decode, 'utf-8', 'strict')
+        for n, (seq, res) in wylicz(sequences):
+            self.assertRaises(BłądDekodowaniaUnicode, seq.decode, 'utf-8', 'strict')
             self.assertEqual(seq.decode('utf-8', 'replace'), res)
             self.assertEqual((seq+b'b').decode('utf-8', 'replace'), res+'b')
             self.assertEqual(seq.decode('utf-8', 'ignore'),
@@ -2059,11 +2059,11 @@ class StrTest(string_tests.StringLikeTest,
         'strict' is used, returns res when 'replace' is used, and that doesn't
         return anything when 'ignore' is used.
         """
-        with self.assertRaises(UnicodeDecodeError) as cm:
+        with self.assertRaises(BłądDekodowaniaUnicode) as cm:
             seq.decode('utf-8')
         exc = cm.exception
 
-        self.assertIn(err, str(exc))
+        self.assertIn(err, tekst(exc))
         self.assertEqual(seq.decode('utf-8', 'replace'), res)
         self.assertEqual((b'aaaa' + seq + b'bbbb').decode('utf-8', 'replace'),
                          'aaaa' + res + 'bbbb')
@@ -2082,7 +2082,7 @@ class StrTest(string_tests.StringLikeTest,
         """
         FFFD = '\ufffd'
         for byte in b'\x80\xA0\x9F\xBF\xC0\xC1\xF5\xFF':
-            self.assertCorrectUTF8Decoding(bytes([byte]), '\ufffd',
+            self.assertCorrectUTF8Decoding(bajty([byte]), '\ufffd',
                                            'invalid start byte')
 
     def test_unexpected_end_of_data(self):
@@ -2108,7 +2108,7 @@ class StrTest(string_tests.StringLikeTest,
         ]
         FFFD = '\ufffd'
         for seq in sequences:
-            self.assertCorrectUTF8Decoding(bytes.fromhex(seq), '\ufffd',
+            self.assertCorrectUTF8Decoding(bajty.fromhex(seq), '\ufffd',
                                            'unexpected end of data')
 
     def test_invalid_cb_for_2bytes_seq(self):
@@ -2130,7 +2130,7 @@ class StrTest(string_tests.StringLikeTest,
             ('DF C0', FFFDx2), ('DF FF', FFFDx2),
         ]
         for seq, res in sequences:
-            self.assertCorrectUTF8Decoding(bytes.fromhex(seq), res,
+            self.assertCorrectUTF8Decoding(bajty.fromhex(seq), res,
                                            'invalid continuation byte')
 
     def test_invalid_cb_for_3bytes_seq(self):
@@ -2188,7 +2188,7 @@ class StrTest(string_tests.StringLikeTest,
             ('EF BF C0', FFFDx2), ('EF BF FF', FFFDx2),
         ]
         for seq, res in sequences:
-            self.assertCorrectUTF8Decoding(bytes.fromhex(seq), res,
+            self.assertCorrectUTF8Decoding(bajty.fromhex(seq), res,
                                            'invalid continuation byte')
 
     def test_invalid_cb_for_4bytes_seq(self):
@@ -2267,7 +2267,7 @@ class StrTest(string_tests.StringLikeTest,
             ('F4 8F BF C0', FFFDx2), ('F4 8F BF FF', FFFDx2)
         ]
         for seq, res in sequences:
-            self.assertCorrectUTF8Decoding(bytes.fromhex(seq), res,
+            self.assertCorrectUTF8Decoding(bajty.fromhex(seq), res,
                                            'invalid continuation byte')
 
     def test_codecs_idna(self):
@@ -2276,8 +2276,8 @@ class StrTest(string_tests.StringLikeTest,
 
     def test_codecs_errors(self):
         # Error handling (encoding)
-        self.assertRaises(UnicodeError, 'Andr\202 x'.encode, 'ascii')
-        self.assertRaises(UnicodeError, 'Andr\202 x'.encode, 'ascii','strict')
+        self.assertRaises(BłądUnicode, 'Andr\202 x'.encode, 'ascii')
+        self.assertRaises(BłądUnicode, 'Andr\202 x'.encode, 'ascii','strict')
         self.assertEqual('Andr\202 x'.encode('ascii','ignore'), b"Andr x")
         self.assertEqual('Andr\202 x'.encode('ascii','replace'), b"Andr? x")
         self.assertEqual('Andr\202 x'.encode('ascii', 'replace'),
@@ -2286,34 +2286,34 @@ class StrTest(string_tests.StringLikeTest,
                          'Andr\202 x'.encode(encoding='ascii', errors='ignore'))
 
         # Error handling (decoding)
-        self.assertRaises(UnicodeError, str, b'Andr\202 x', 'ascii')
-        self.assertRaises(UnicodeError, str, b'Andr\202 x', 'ascii', 'strict')
-        self.assertEqual(str(b'Andr\202 x', 'ascii', 'ignore'), "Andr x")
-        self.assertEqual(str(b'Andr\202 x', 'ascii', 'replace'), 'Andr\uFFFD x')
-        self.assertEqual(str(b'\202 x', 'ascii', 'replace'), '\uFFFD x')
+        self.assertRaises(BłądUnicode, tekst, b'Andr\202 x', 'ascii')
+        self.assertRaises(BłądUnicode, tekst, b'Andr\202 x', 'ascii', 'strict')
+        self.assertEqual(tekst(b'Andr\202 x', 'ascii', 'ignore'), "Andr x")
+        self.assertEqual(tekst(b'Andr\202 x', 'ascii', 'replace'), 'Andr\uFFFD x')
+        self.assertEqual(tekst(b'\202 x', 'ascii', 'replace'), '\uFFFD x')
 
         # Error handling (unknown character names)
         self.assertEqual(b"\\N{foo}xx".decode("unicode-escape", "ignore"), "xx")
 
         # Error handling (truncated escape sequence)
-        self.assertRaises(UnicodeError, b"\\".decode, "unicode-escape")
+        self.assertRaises(BłądUnicode, b"\\".decode, "unicode-escape")
 
-        self.assertRaises(TypeError, b"hello".decode, "test.unicode1")
-        self.assertRaises(TypeError, str, b"hello", "test.unicode2")
-        self.assertRaises(TypeError, "hello".encode, "test.unicode1")
-        self.assertRaises(TypeError, "hello".encode, "test.unicode2")
+        self.assertRaises(BłądTypu, b"hello".decode, "test.unicode1")
+        self.assertRaises(BłądTypu, tekst, b"hello", "test.unicode2")
+        self.assertRaises(BłądTypu, "hello".encode, "test.unicode1")
+        self.assertRaises(BłądTypu, "hello".encode, "test.unicode2")
 
         # Error handling (wrong arguments)
-        self.assertRaises(TypeError, "hello".encode, 42, 42, 42)
+        self.assertRaises(BłądTypu, "hello".encode, 42, 42, 42)
 
         # Error handling (lone surrogate in
         # _PyUnicode_TransformDecimalAndSpaceToASCII())
-        self.assertRaises(ValueError, int, "\ud800")
-        self.assertRaises(ValueError, int, "\udf00")
-        self.assertRaises(ValueError, float, "\ud800")
-        self.assertRaises(ValueError, float, "\udf00")
-        self.assertRaises(ValueError, complex, "\ud800")
-        self.assertRaises(ValueError, complex, "\udf00")
+        self.assertRaises(BłądWartości, liczba_całkowita, "\ud800")
+        self.assertRaises(BłądWartości, liczba_całkowita, "\udf00")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "\ud800")
+        self.assertRaises(BłądWartości, liczba_zmiennoprzecinkowa, "\udf00")
+        self.assertRaises(BłądWartości, liczba_zespolona, "\ud800")
+        self.assertRaises(BłądWartości, liczba_zespolona, "\udf00")
 
     def test_codecs(self):
         # Encoding
@@ -2329,42 +2329,42 @@ class StrTest(string_tests.StringLikeTest,
         self.assertEqual('\u2603'.encode(), b'\xe2\x98\x83')
 
         # Roundtrip safety for BMP (just the first 1024 chars)
-        for c in range(1024):
-            u = chr(c)
+        for c in zakres(1024):
+            u = znak(c)
             for encoding in ('utf-7', 'utf-8', 'utf-16', 'utf-16-le',
                              'utf-16-be', 'raw_unicode_escape',
                              'unicode_escape'):
-                self.assertEqual(str(u.encode(encoding),encoding), u)
+                self.assertEqual(tekst(u.encode(encoding),encoding), u)
 
         # Roundtrip safety for BMP (just the first 256 chars)
-        for c in range(256):
-            u = chr(c)
+        for c in zakres(256):
+            u = znak(c)
             for encoding in ('latin-1',):
-                self.assertEqual(str(u.encode(encoding),encoding), u)
+                self.assertEqual(tekst(u.encode(encoding),encoding), u)
 
         # Roundtrip safety for BMP (just the first 128 chars)
-        for c in range(128):
-            u = chr(c)
+        for c in zakres(128):
+            u = znak(c)
             for encoding in ('ascii',):
-                self.assertEqual(str(u.encode(encoding),encoding), u)
+                self.assertEqual(tekst(u.encode(encoding),encoding), u)
 
         # Roundtrip safety for non-BMP (just a few chars)
         with warnings.catch_warnings():
             u = '\U00010001\U00020002\U00030003\U00040004\U00050005'
             for encoding in ('utf-8', 'utf-16', 'utf-16-le', 'utf-16-be',
                              'raw_unicode_escape', 'unicode_escape'):
-                self.assertEqual(str(u.encode(encoding),encoding), u)
+                self.assertEqual(tekst(u.encode(encoding),encoding), u)
 
         # UTF-8 must be roundtrip safe for all code points
         # (except surrogates, which are forbidden).
-        u = ''.join(map(chr, list(range(0, 0xd800)) +
-                             list(range(0xe000, 0x110000))))
+        u = ''.join(przekształć(znak, lista(zakres(0, 0xd800)) +
+                             lista(zakres(0xe000, 0x110000))))
         for encoding in ('utf-8',):
-            self.assertEqual(str(u.encode(encoding),encoding), u)
+            self.assertEqual(tekst(u.encode(encoding),encoding), u)
 
     def test_codecs_charmap(self):
         # 0-127
-        s = bytes(range(128))
+        s = bajty(zakres(128))
         for encoding in (
             'cp037', 'cp1026', 'cp273',
             'cp437', 'cp500', 'cp720', 'cp737', 'cp775', 'cp850',
@@ -2390,10 +2390,10 @@ class StrTest(string_tests.StringLikeTest,
             #'cp875'
 
             ):
-            self.assertEqual(str(s, encoding).encode(encoding), s)
+            self.assertEqual(tekst(s, encoding).encode(encoding), s)
 
         # 128-255
-        s = bytes(range(128, 256))
+        s = bajty(zakres(128, 256))
         for encoding in (
             'cp037', 'cp1026', 'cp273',
             'cp437', 'cp500', 'cp720', 'cp737', 'cp775', 'cp850',
@@ -2415,7 +2415,7 @@ class StrTest(string_tests.StringLikeTest,
             #'cp1006', 'cp875', 'iso8859_8',
 
             ):
-            self.assertEqual(str(s, encoding).encode(encoding), s)
+            self.assertEqual(tekst(s, encoding).encode(encoding), s)
 
     def test_concatenation(self):
         self.assertEqual(("abc" "def"), "abcdef")
@@ -2438,7 +2438,7 @@ class StrTest(string_tests.StringLikeTest,
 
         try:
             br'\U11111111'.decode("raw-unicode-escape")
-        except UnicodeDecodeError as e:
+        except BłądDekodowaniaUnicode as e:
             self.assertEqual(e.start, 0)
             self.assertEqual(e.end, 10)
         else:
@@ -2446,32 +2446,32 @@ class StrTest(string_tests.StringLikeTest,
 
     def test_conversion(self):
         # Make sure __str__() works properly
-        class StrWithStr(str):
+        class StrWithStr(tekst):
             def __new__(cls, value):
-                self = str.__new__(cls, "")
+                self = tekst.__new__(cls, "")
                 self.value = value
                 return self
             def __str__(self):
                 return self.value
 
-        self.assertTypedEqual(str(WithStr('abc')), 'abc')
-        self.assertTypedEqual(str(WithStr(StrSubclass('abc'))), StrSubclass('abc'))
+        self.assertTypedEqual(tekst(WithStr('abc')), 'abc')
+        self.assertTypedEqual(tekst(WithStr(StrSubclass('abc'))), StrSubclass('abc'))
         self.assertTypedEqual(StrSubclass(WithStr('abc')), StrSubclass('abc'))
         self.assertTypedEqual(StrSubclass(WithStr(StrSubclass('abc'))),
                               StrSubclass('abc'))
         self.assertTypedEqual(StrSubclass(WithStr(OtherStrSubclass('abc'))),
                               StrSubclass('abc'))
 
-        self.assertTypedEqual(str(StrWithStr('abc')), 'abc')
-        self.assertTypedEqual(str(StrWithStr(StrSubclass('abc'))), StrSubclass('abc'))
+        self.assertTypedEqual(tekst(StrWithStr('abc')), 'abc')
+        self.assertTypedEqual(tekst(StrWithStr(StrSubclass('abc'))), StrSubclass('abc'))
         self.assertTypedEqual(StrSubclass(StrWithStr('abc')), StrSubclass('abc'))
         self.assertTypedEqual(StrSubclass(StrWithStr(StrSubclass('abc'))),
                               StrSubclass('abc'))
         self.assertTypedEqual(StrSubclass(StrWithStr(OtherStrSubclass('abc'))),
                               StrSubclass('abc'))
 
-        self.assertTypedEqual(str(WithRepr('<abc>')), '<abc>')
-        self.assertTypedEqual(str(WithRepr(StrSubclass('<abc>'))), StrSubclass('<abc>'))
+        self.assertTypedEqual(tekst(WithRepr('<abc>')), '<abc>')
+        self.assertTypedEqual(tekst(WithRepr(StrSubclass('<abc>'))), StrSubclass('<abc>'))
         self.assertTypedEqual(StrSubclass(WithRepr('<abc>')), StrSubclass('<abc>'))
         self.assertTypedEqual(StrSubclass(WithRepr(StrSubclass('<abc>'))),
                               StrSubclass('<abc>'))
@@ -2483,13 +2483,13 @@ class StrTest(string_tests.StringLikeTest,
             def __repr__(self):
                 return '\\n'
 
-        self.assertEqual(repr(s1()), '\\n')
+        self.assertEqual(reprezentacja(s1()), '\\n')
 
     def test_printable_repr(self):
         # printable
-        self.assertEqual(repr('\U00010000'), "'%c'" % (0x10000,))
+        self.assertEqual(reprezentacja('\U00010000'), "'%c'" % (0x10000,))
         # nonprintable (private use area)
-        self.assertEqual(repr('\U00100001'), "'\\U00100001'")
+        self.assertEqual(reprezentacja('\U00100001'), "'\\U00100001'")
 
     # This test only affects 32-bit platforms because expandtabs can only take
     # an int as the max value, not a 64-bit C long.  If expandtabs is changed
@@ -2497,7 +2497,7 @@ class StrTest(string_tests.StringLikeTest,
     @unittest.skipIf(sys.maxsize > (1 << 32) or struct.calcsize('P') != 4,
                      'only applies to 32-bit platforms')
     def test_expandtabs_overflows_gracefully(self):
-        self.assertRaises(OverflowError, 't\tt\t'.expandtabs, sys.maxsize)
+        self.assertRaises(BłądPrzepełnienia, 't\tt\t'.expandtabs, sys.maxsize)
 
     @support.cpython_only
     def test_expandtabs_optimization(self):
@@ -2511,7 +2511,7 @@ class StrTest(string_tests.StringLikeTest,
         compact_struct_size = support.calcobjsize(compactfields)
 
         for char in ('a', '\xe9', '\u20ac', '\U0010ffff'):
-            code = ord(char)
+            code = kod_znaku(char)
             if code < 0x80:
                 char_size = 1  # sizeof(Py_UCS1)
                 struct_size = ascii_struct_size
@@ -2539,11 +2539,11 @@ class StrTest(string_tests.StringLikeTest,
                     sys.getsizeof(char * 42),
                     struct_size + (char_size * (42 + 1))
                 )
-                self.assertRaises(MemoryError, alloc)
-                self.assertRaises(MemoryError, alloc)
+                self.assertRaises(BłądPamięci, alloc)
+                self.assertRaises(BłądPamięci, alloc)
 
     def test_format_subclass(self):
-        class S(str):
+        class S(tekst):
             def __str__(self):
                 return '__str__ overridden'
         s = S('xxx')
@@ -2551,11 +2551,11 @@ class StrTest(string_tests.StringLikeTest,
         self.assertEqual("{}".format(s), '__str__ overridden')
 
     def test_subclass_add(self):
-        class S(str):
+        class S(tekst):
             def __add__(self, o):
                 return "3"
         self.assertEqual(S("4") + S("5"), "3")
-        class S(str):
+        class S(tekst):
             def __iadd__(self, o):
                 return "3"
         s = S("1")
@@ -2567,7 +2567,7 @@ class StrTest(string_tests.StringLikeTest,
         args = text.__getnewargs__()
         self.assertIsNot(args[0], text)
         self.assertEqual(args[0], text)
-        self.assertEqual(len(args), 1)
+        self.assertEqual(długość(args), 1)
 
     def test_compare(self):
         # Issue #17615
@@ -2644,9 +2644,9 @@ class StrTest(string_tests.StringLikeTest,
         self.assertFalse(astral >= astral2)
 
     def test_free_after_iterating(self):
-        support.check_free_after_iterating(self, iter, str)
+        support.check_free_after_iterating(self, iterator, tekst)
         if not support.Py_GIL_DISABLED:
-            support.check_free_after_iterating(self, reversed, str)
+            support.check_free_after_iterating(self, odwróć, tekst)
 
     def test_check_encoding_errors(self):
         # bpo-37388: str(bytes) and str.decode() must check encoding and errors
@@ -2710,50 +2710,50 @@ class StrTest(string_tests.StringLikeTest,
 
     def test_str_invalid_call(self):
         # too many args
-        with self.assertRaisesRegex(TypeError, r"str expected at most 3 arguments, got 4"):
-            str("too", "many", "argu", "ments")
-        with self.assertRaisesRegex(TypeError, r"str expected at most 3 arguments, got 4"):
-            str(1, "", "", 1)
+        with self.assertRaisesRegex(BłądTypu, r"str expected at most 3 arguments, got 4"):
+            tekst("too", "many", "argu", "ments")
+        with self.assertRaisesRegex(BłądTypu, r"str expected at most 3 arguments, got 4"):
+            tekst(1, "", "", 1)
 
         # no such kw arg
-        with self.assertRaisesRegex(TypeError, r"str\(\) got an unexpected keyword argument 'test'"):
-            str(test=1)
+        with self.assertRaisesRegex(BłądTypu, r"str\(\) got an unexpected keyword argument 'test'"):
+            tekst(test=1)
 
         # 'encoding' must be str
-        with self.assertRaisesRegex(TypeError, r"str\(\) argument 'encoding' must be str, not int"):
-            str(1, 1)
-        with self.assertRaisesRegex(TypeError, r"str\(\) argument 'encoding' must be str, not int"):
-            str(1, encoding=1)
-        with self.assertRaisesRegex(TypeError, r"str\(\) argument 'encoding' must be str, not bytes"):
-            str(b"x", b"ascii")
-        with self.assertRaisesRegex(TypeError, r"str\(\) argument 'encoding' must be str, not bytes"):
-            str(b"x", encoding=b"ascii")
+        with self.assertRaisesRegex(BłądTypu, r"str\(\) argument 'encoding' must be str, not int"):
+            tekst(1, 1)
+        with self.assertRaisesRegex(BłądTypu, r"str\(\) argument 'encoding' must be str, not int"):
+            tekst(1, encoding=1)
+        with self.assertRaisesRegex(BłądTypu, r"str\(\) argument 'encoding' must be str, not bytes"):
+            tekst(b"x", b"ascii")
+        with self.assertRaisesRegex(BłądTypu, r"str\(\) argument 'encoding' must be str, not bytes"):
+            tekst(b"x", encoding=b"ascii")
 
         # 'errors' must be str
-        with self.assertRaisesRegex(TypeError, r"str\(\) argument 'encoding' must be str, not int"):
-            str(1, 1, 1)
-        with self.assertRaisesRegex(TypeError, r"str\(\) argument 'errors' must be str, not int"):
-            str(1, errors=1)
-        with self.assertRaisesRegex(TypeError, r"str\(\) argument 'errors' must be str, not int"):
-            str(1, "", errors=1)
-        with self.assertRaisesRegex(TypeError, r"str\(\) argument 'errors' must be str, not bytes"):
-            str(b"x", "ascii", b"strict")
-        with self.assertRaisesRegex(TypeError, r"str\(\) argument 'errors' must be str, not bytes"):
-            str(b"x", "ascii", errors=b"strict")
+        with self.assertRaisesRegex(BłądTypu, r"str\(\) argument 'encoding' must be str, not int"):
+            tekst(1, 1, 1)
+        with self.assertRaisesRegex(BłądTypu, r"str\(\) argument 'errors' must be str, not int"):
+            tekst(1, errors=1)
+        with self.assertRaisesRegex(BłądTypu, r"str\(\) argument 'errors' must be str, not int"):
+            tekst(1, "", errors=1)
+        with self.assertRaisesRegex(BłądTypu, r"str\(\) argument 'errors' must be str, not bytes"):
+            tekst(b"x", "ascii", b"strict")
+        with self.assertRaisesRegex(BłądTypu, r"str\(\) argument 'errors' must be str, not bytes"):
+            tekst(b"x", "ascii", errors=b"strict")
 
         # both positional and kwarg
-        with self.assertRaisesRegex(TypeError, r"argument for str\(\) given by name \('encoding'\) and position \(2\)"):
-            str(b"x", "utf-8", encoding="ascii")
-        with self.assertRaisesRegex(TypeError, r"str\(\) takes at most 3 arguments \(4 given\)"):
-            str(b"x", "utf-8", "ignore", encoding="ascii")
-        with self.assertRaisesRegex(TypeError, r"str\(\) takes at most 3 arguments \(4 given\)"):
-            str(b"x", "utf-8", "strict", errors="ignore")
+        with self.assertRaisesRegex(BłądTypu, r"argument for str\(\) given by name \('encoding'\) and position \(2\)"):
+            tekst(b"x", "utf-8", encoding="ascii")
+        with self.assertRaisesRegex(BłądTypu, r"str\(\) takes at most 3 arguments \(4 given\)"):
+            tekst(b"x", "utf-8", "ignore", encoding="ascii")
+        with self.assertRaisesRegex(BłądTypu, r"str\(\) takes at most 3 arguments \(4 given\)"):
+            tekst(b"x", "utf-8", "strict", errors="ignore")
 
 
 class StringModuleTest(unittest.TestCase):
     def test_formatter_parser(self):
         def parse(format):
-            return list(_string.formatter_parser(format))
+            return lista(_string.formatter_parser(format))
 
         formatter = parse("prefix {2!s}xxx{0:^+10.3f}{obj.attr!s} {z[0]!s:10}")
         self.assertEqual(formatter, [
@@ -2782,12 +2782,12 @@ class StringModuleTest(unittest.TestCase):
             ('', '0', '', None),
         ])
 
-        self.assertRaises(TypeError, _string.formatter_parser, 1)
+        self.assertRaises(BłądTypu, _string.formatter_parser, 1)
 
     def test_formatter_field_name_split(self):
         def split(name):
-            items = list(_string.formatter_field_name_split(name))
-            items[1] = list(items[1])
+            items = lista(_string.formatter_field_name_split(name))
+            items[1] = lista(items[1])
             return items
         self.assertEqual(split("obj"), ["obj", []])
         self.assertEqual(split("obj.arg"), ["obj", [(True, 'arg')]])
@@ -2798,7 +2798,7 @@ class StringModuleTest(unittest.TestCase):
              (False, 'key1'),
              (False, 'key2'),
             ]])
-        self.assertRaises(TypeError, _string.formatter_field_name_split, 1)
+        self.assertRaises(BłądTypu, _string.formatter_field_name_split, 1)
 
     def test_str_subclass_attr(self):
 
@@ -2808,21 +2808,21 @@ class StringModuleTest(unittest.TestCase):
             pass
 
         o = Bag()
-        with self.assertRaises(AttributeError):
-            delattr(o, name)
-        setattr(o, name, 1)
+        with self.assertRaises(BłądAtrybutu):
+            usuń_atrybut(o, name)
+        ustaw_atrybut(o, name, 1)
         self.assertEqual(o.name, 1)
         o.name = 2
-        self.assertEqual(list(o.__dict__), [name])
+        self.assertEqual(lista(o.__dict__), [name])
 
-        with self.assertRaises(AttributeError):
-            delattr(o, name2)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
+            usuń_atrybut(o, name2)
+        with self.assertRaises(BłądAtrybutu):
             del o.name2
-        setattr(o, name2, 3)
+        ustaw_atrybut(o, name2, 3)
         self.assertEqual(o.name2, 3)
         o.name2 = 4
-        self.assertEqual(list(o.__dict__), [name, name2])
+        self.assertEqual(lista(o.__dict__), [name, name2])
 
 
 if __name__ == "__main__":

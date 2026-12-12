@@ -17,34 +17,34 @@ class TestInvalidExceptStar(unittest.TestCase):
         ]
 
         for err in errors:
-            with self.assertRaises(SyntaxError):
-                compile(err, "<string>", "exec")
+            with self.assertRaises(BłądSkładni):
+                skompiluj(err, "<string>", "exec")
 
     def test_except_star_ExceptionGroup_is_runtime_error_single(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             try:
-                raise OSError("blah")
-            except* ExceptionGroup as e:
+                raise BłądSystemuOperacyjnego("blah")
+            except* GrupaWyjątków as e:
                 pass
 
     def test_except_star_ExceptionGroup_is_runtime_error_tuple(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             try:
-                raise ExceptionGroup("eg", [ValueError(42)])
-            except* (TypeError, ExceptionGroup):
+                raise GrupaWyjątków("eg", [BłądWartości(42)])
+            except* (BłądTypu, GrupaWyjątków):
                 pass
 
     def test_except_star_invalid_exception_type(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             try:
-                raise ValueError
+                raise BłądWartości
             except* 42:
                 pass
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             try:
-                raise ValueError
-            except* (ValueError, 42):
+                raise BłądWartości
+            except* (BłądWartości, 42):
                 pass
 
 
@@ -53,8 +53,8 @@ class TestBreakContinueReturnInExceptStarBlock(unittest.TestCase):
            r" cannot appear in an except\* block")
 
     def check_invalid(self, src):
-        with self.assertRaisesRegex(SyntaxError, self.MSG):
-            compile(textwrap.dedent(src), "<string>", "exec")
+        with self.assertRaisesRegex(BłądSkładni, self.MSG):
+            skompiluj(textwrap.dedent(src), "<string>", "exec")
 
     def test_break_in_except_star(self):
         self.check_invalid(
@@ -145,10 +145,10 @@ class TestBreakContinueReturnInExceptStarBlock(unittest.TestCase):
 
     def test_break_continue_in_except_star_block_valid(self):
         try:
-            raise ValueError(42)
-        except* Exception as e:
+            raise BłądWartości(42)
+        except* Wyjątek as e:
             count = 0
-            for i in range(5):
+            for i in zakres(5):
                 if i == 0:
                     continue
                 if i == 4:
@@ -158,18 +158,18 @@ class TestBreakContinueReturnInExceptStarBlock(unittest.TestCase):
             self.assertEqual(count, 3)
             self.assertEqual(i, 4)
             exc = e
-        self.assertIsInstance(exc, ExceptionGroup)
+        self.assertIsInstance(exc, GrupaWyjątków)
 
     def test_return_in_except_star_block_valid(self):
         try:
-            raise ValueError(42)
-        except* Exception as e:
+            raise BłądWartości(42)
+        except* Wyjątek as e:
             def f(x):
                 return 2*x
             r = f(3)
             exc = e
         self.assertEqual(r, 6)
-        self.assertIsInstance(exc, ExceptionGroup)
+        self.assertIsInstance(exc, GrupaWyjątków)
 
 
 class ExceptStarTest(ExceptionIsLikeMixin, unittest.TestCase):
@@ -200,7 +200,7 @@ class TestExceptStarSplitSemantics(ExceptStarTest):
             except* T as e:
                 sys_exception = sys.exception()
                 match = e
-        except BaseException as e:
+        except BłądPodstawowy as e:
             rest = e
 
         self.assertEqual(sys_exception, match)
@@ -219,7 +219,7 @@ class TestExceptStarSplitSemantics(ExceptStarTest):
             else:
                 if rest_template:
                     self.fail("Exception not raised")
-        except BaseException as e:
+        except BłądPodstawowy as e:
             rest = e
         self.assertExceptionIsLike(match, match_template)
         self.assertExceptionIsLike(rest, rest_template)
@@ -227,15 +227,15 @@ class TestExceptStarSplitSemantics(ExceptStarTest):
 
     def doSplitTestInExceptHandler(self, exc, T, match_template, rest_template):
         try:
-            raise ExceptionGroup('eg', [TypeError(1), ValueError(2)])
-        except Exception:
+            raise GrupaWyjątków('eg', [BłądTypu(1), BłądWartości(2)])
+        except Wyjątek:
             self.doSplitTestNamed(exc, T, match_template, rest_template)
             self.doSplitTestUnnamed(exc, T, match_template, rest_template)
 
     def doSplitTestInExceptStarHandler(self, exc, T, match_template, rest_template):
         try:
-            raise ExceptionGroup('eg', [TypeError(1), ValueError(2)])
-        except* Exception:
+            raise GrupaWyjątków('eg', [BłądTypu(1), BłądWartości(2)])
+        except* Wyjątek:
             self.doSplitTestNamed(exc, T, match_template, rest_template)
             self.doSplitTestUnnamed(exc, T, match_template, rest_template)
 
@@ -247,200 +247,200 @@ class TestExceptStarSplitSemantics(ExceptStarTest):
 
     def test_no_match_single_type(self):
         self.doSplitTest(
-            ExceptionGroup("test1", [ValueError("V"), TypeError("T")]),
-            SyntaxError,
+            GrupaWyjątków("test1", [BłądWartości("V"), BłądTypu("T")]),
+            BłądSkładni,
             None,
-            ExceptionGroup("test1", [ValueError("V"), TypeError("T")]))
+            GrupaWyjątków("test1", [BłądWartości("V"), BłądTypu("T")]))
 
     def test_match_single_type(self):
         self.doSplitTest(
-            ExceptionGroup("test2", [ValueError("V1"), ValueError("V2")]),
-            ValueError,
-            ExceptionGroup("test2", [ValueError("V1"), ValueError("V2")]),
+            GrupaWyjątków("test2", [BłądWartości("V1"), BłądWartości("V2")]),
+            BłądWartości,
+            GrupaWyjątków("test2", [BłądWartości("V1"), BłądWartości("V2")]),
             None)
 
     def test_match_single_type_partial_match(self):
         self.doSplitTest(
-            ExceptionGroup(
+            GrupaWyjątków(
                 "test3",
-                [ValueError("V1"), OSError("OS"), ValueError("V2")]),
-            ValueError,
-            ExceptionGroup("test3", [ValueError("V1"), ValueError("V2")]),
-            ExceptionGroup("test3", [OSError("OS")]))
+                [BłądWartości("V1"), BłądSystemuOperacyjnego("OS"), BłądWartości("V2")]),
+            BłądWartości,
+            GrupaWyjątków("test3", [BłądWartości("V1"), BłądWartości("V2")]),
+            GrupaWyjątków("test3", [BłądSystemuOperacyjnego("OS")]))
 
     def test_match_single_type_nested(self):
         self.doSplitTest(
-            ExceptionGroup(
+            GrupaWyjątków(
                 "g1", [
-                ValueError("V1"),
-                OSError("OS1"),
-                ExceptionGroup(
+                BłądWartości("V1"),
+                BłądSystemuOperacyjnego("OS1"),
+                GrupaWyjątków(
                     "g2", [
-                    OSError("OS2"),
-                    ValueError("V2"),
-                    TypeError("T")])]),
-            ValueError,
-            ExceptionGroup(
+                    BłądSystemuOperacyjnego("OS2"),
+                    BłądWartości("V2"),
+                    BłądTypu("T")])]),
+            BłądWartości,
+            GrupaWyjątków(
                 "g1", [
-                ValueError("V1"),
-                ExceptionGroup("g2", [ValueError("V2")])]),
-            ExceptionGroup("g1", [
-                OSError("OS1"),
-                ExceptionGroup("g2", [
-                    OSError("OS2"), TypeError("T")])]))
+                BłądWartości("V1"),
+                GrupaWyjątków("g2", [BłądWartości("V2")])]),
+            GrupaWyjątków("g1", [
+                BłądSystemuOperacyjnego("OS1"),
+                GrupaWyjątków("g2", [
+                    BłądSystemuOperacyjnego("OS2"), BłądTypu("T")])]))
 
     def test_match_type_tuple_nested(self):
         self.doSplitTest(
-            ExceptionGroup(
+            GrupaWyjątków(
                 "h1", [
-                ValueError("V1"),
-                OSError("OS1"),
-                ExceptionGroup(
-                    "h2", [OSError("OS2"), ValueError("V2"), TypeError("T")])]),
-            (ValueError, TypeError),
-            ExceptionGroup(
+                BłądWartości("V1"),
+                BłądSystemuOperacyjnego("OS1"),
+                GrupaWyjątków(
+                    "h2", [BłądSystemuOperacyjnego("OS2"), BłądWartości("V2"), BłądTypu("T")])]),
+            (BłądWartości, BłądTypu),
+            GrupaWyjątków(
                 "h1", [
-                ValueError("V1"),
-                ExceptionGroup("h2", [ValueError("V2"), TypeError("T")])]),
-            ExceptionGroup(
+                BłądWartości("V1"),
+                GrupaWyjątków("h2", [BłądWartości("V2"), BłądTypu("T")])]),
+            GrupaWyjątków(
                 "h1", [
-                OSError("OS1"),
-                ExceptionGroup("h2", [OSError("OS2")])]))
+                BłądSystemuOperacyjnego("OS1"),
+                GrupaWyjątków("h2", [BłądSystemuOperacyjnego("OS2")])]))
 
     def test_empty_groups_removed(self):
         self.doSplitTest(
-            ExceptionGroup(
+            GrupaWyjątków(
                 "eg", [
-                ExceptionGroup("i1", [ValueError("V1")]),
-                ExceptionGroup("i2", [ValueError("V2"), TypeError("T1")]),
-                ExceptionGroup("i3", [TypeError("T2")])]),
-            TypeError,
-            ExceptionGroup("eg", [
-                ExceptionGroup("i2", [TypeError("T1")]),
-                ExceptionGroup("i3", [TypeError("T2")])]),
-            ExceptionGroup("eg", [
-                    ExceptionGroup("i1", [ValueError("V1")]),
-                    ExceptionGroup("i2", [ValueError("V2")])]))
+                GrupaWyjątków("i1", [BłądWartości("V1")]),
+                GrupaWyjątków("i2", [BłądWartości("V2"), BłądTypu("T1")]),
+                GrupaWyjątków("i3", [BłądTypu("T2")])]),
+            BłądTypu,
+            GrupaWyjątków("eg", [
+                GrupaWyjątków("i2", [BłądTypu("T1")]),
+                GrupaWyjątków("i3", [BłądTypu("T2")])]),
+            GrupaWyjątków("eg", [
+                    GrupaWyjątków("i1", [BłądWartości("V1")]),
+                    GrupaWyjątków("i2", [BłądWartości("V2")])]))
 
     def test_singleton_groups_are_kept(self):
         self.doSplitTest(
-            ExceptionGroup("j1", [
-                ExceptionGroup("j2", [
-                    ExceptionGroup("j3", [ValueError("V1")]),
-                    ExceptionGroup("j4", [TypeError("T")])])]),
-            TypeError,
-            ExceptionGroup(
+            GrupaWyjątków("j1", [
+                GrupaWyjątków("j2", [
+                    GrupaWyjątków("j3", [BłądWartości("V1")]),
+                    GrupaWyjątków("j4", [BłądTypu("T")])])]),
+            BłądTypu,
+            GrupaWyjątków(
                 "j1",
-                [ExceptionGroup("j2", [ExceptionGroup("j4", [TypeError("T")])])]),
-            ExceptionGroup(
+                [GrupaWyjątków("j2", [GrupaWyjątków("j4", [BłądTypu("T")])])]),
+            GrupaWyjątków(
                 "j1",
-                [ExceptionGroup("j2", [ExceptionGroup("j3", [ValueError("V1")])])]))
+                [GrupaWyjątków("j2", [GrupaWyjątków("j3", [BłądWartości("V1")])])]))
 
     def test_naked_exception_matched_wrapped1(self):
         self.doSplitTest(
-            ValueError("V"),
-            ValueError,
-            ExceptionGroup("", [ValueError("V")]),
+            BłądWartości("V"),
+            BłądWartości,
+            GrupaWyjątków("", [BłądWartości("V")]),
             None)
 
     def test_naked_exception_matched_wrapped2(self):
         self.doSplitTest(
-            ValueError("V"),
-            Exception,
-            ExceptionGroup("", [ValueError("V")]),
+            BłądWartości("V"),
+            Wyjątek,
+            GrupaWyjątków("", [BłądWartości("V")]),
             None)
 
     def test_exception_group_except_star_Exception_not_wrapped(self):
         self.doSplitTest(
-            ExceptionGroup("eg", [ValueError("V")]),
-            Exception,
-            ExceptionGroup("eg", [ValueError("V")]),
+            GrupaWyjątków("eg", [BłądWartości("V")]),
+            Wyjątek,
+            GrupaWyjątków("eg", [BłądWartości("V")]),
             None)
 
     def test_plain_exception_not_matched(self):
         self.doSplitTest(
-            ValueError("V"),
-            TypeError,
+            BłądWartości("V"),
+            BłądTypu,
             None,
-            ValueError("V"))
+            BłądWartości("V"))
 
     def test_match__supertype(self):
         self.doSplitTest(
-            ExceptionGroup("st", [BlockingIOError("io"), TypeError("T")]),
-            OSError,
-            ExceptionGroup("st", [BlockingIOError("io")]),
-            ExceptionGroup("st", [TypeError("T")]))
+            GrupaWyjątków("st", [BłądBlokującegoWejściaWyjścia("io"), BłądTypu("T")]),
+            BłądSystemuOperacyjnego,
+            GrupaWyjątków("st", [BłądBlokującegoWejściaWyjścia("io")]),
+            GrupaWyjątków("st", [BłądTypu("T")]))
 
     def test_multiple_matches_named(self):
         try:
-            raise ExceptionGroup("mmn", [OSError("os"), BlockingIOError("io")])
-        except* BlockingIOError as e:
+            raise GrupaWyjątków("mmn", [BłądSystemuOperacyjnego("os"), BłądBlokującegoWejściaWyjścia("io")])
+        except* BłądBlokującegoWejściaWyjścia as e:
             self.assertExceptionIsLike(e,
-                ExceptionGroup("mmn", [BlockingIOError("io")]))
-        except* OSError as e:
+                GrupaWyjątków("mmn", [BłądBlokującegoWejściaWyjścia("io")]))
+        except* BłądSystemuOperacyjnego as e:
             self.assertExceptionIsLike(e,
-                ExceptionGroup("mmn", [OSError("os")]))
+                GrupaWyjątków("mmn", [BłądSystemuOperacyjnego("os")]))
         else:
             self.fail("Exception not raised")
 
     def test_multiple_matches_unnamed(self):
         try:
-            raise ExceptionGroup("mmu", [OSError("os"), BlockingIOError("io")])
-        except* BlockingIOError:
+            raise GrupaWyjątków("mmu", [BłądSystemuOperacyjnego("os"), BłądBlokującegoWejściaWyjścia("io")])
+        except* BłądBlokującegoWejściaWyjścia:
             e = sys.exception()
             self.assertExceptionIsLike(e,
-                ExceptionGroup("mmu", [BlockingIOError("io")]))
-        except* OSError:
+                GrupaWyjątków("mmu", [BłądBlokującegoWejściaWyjścia("io")]))
+        except* BłądSystemuOperacyjnego:
             e = sys.exception()
             self.assertExceptionIsLike(e,
-                ExceptionGroup("mmu", [OSError("os")]))
+                GrupaWyjątków("mmu", [BłądSystemuOperacyjnego("os")]))
         else:
             self.fail("Exception not raised")
 
     def test_first_match_wins_named(self):
         try:
-            raise ExceptionGroup("fst", [BlockingIOError("io")])
-        except* OSError as e:
+            raise GrupaWyjątków("fst", [BłądBlokującegoWejściaWyjścia("io")])
+        except* BłądSystemuOperacyjnego as e:
             self.assertExceptionIsLike(e,
-                ExceptionGroup("fst", [BlockingIOError("io")]))
-        except* BlockingIOError:
+                GrupaWyjątków("fst", [BłądBlokującegoWejściaWyjścia("io")]))
+        except* BłądBlokującegoWejściaWyjścia:
             self.fail("Should have been matched as OSError")
         else:
             self.fail("Exception not raised")
 
     def test_first_match_wins_unnamed(self):
         try:
-            raise ExceptionGroup("fstu", [BlockingIOError("io")])
-        except* OSError:
+            raise GrupaWyjątków("fstu", [BłądBlokującegoWejściaWyjścia("io")])
+        except* BłądSystemuOperacyjnego:
             e = sys.exception()
             self.assertExceptionIsLike(e,
-                ExceptionGroup("fstu", [BlockingIOError("io")]))
-        except* BlockingIOError:
+                GrupaWyjątków("fstu", [BłądBlokującegoWejściaWyjścia("io")]))
+        except* BłądBlokującegoWejściaWyjścia:
             pass
         else:
             self.fail("Exception not raised")
 
     def test_nested_except_stars(self):
         try:
-            raise ExceptionGroup("n", [BlockingIOError("io")])
-        except* BlockingIOError:
+            raise GrupaWyjątków("n", [BłądBlokującegoWejściaWyjścia("io")])
+        except* BłądBlokującegoWejściaWyjścia:
             try:
-                raise ExceptionGroup("n", [ValueError("io")])
-            except* ValueError:
+                raise GrupaWyjątków("n", [BłądWartości("io")])
+            except* BłądWartości:
                 pass
             else:
                 self.fail("Exception not raised")
             e = sys.exception()
             self.assertExceptionIsLike(e,
-                 ExceptionGroup("n", [BlockingIOError("io")]))
+                 GrupaWyjątków("n", [BłądBlokującegoWejściaWyjścia("io")]))
         else:
             self.fail("Exception not raised")
 
     def test_nested_in_loop(self):
-        for _ in range(2):
+        for _ in zakres(2):
             try:
-                raise ExceptionGroup("nl", [BlockingIOError("io")])
-            except* BlockingIOError:
+                raise GrupaWyjątków("nl", [BłądBlokującegoWejściaWyjścia("io")])
+            except* BłądBlokującegoWejściaWyjścia:
                 pass
             else:
                 self.fail("Exception not raised")
@@ -450,256 +450,256 @@ class TestExceptStarReraise(ExceptStarTest):
     def test_reraise_all_named(self):
         try:
             try:
-                raise ExceptionGroup(
-                    "eg", [TypeError(1), ValueError(2), OSError(3)])
-            except* TypeError as e:
+                raise GrupaWyjątków(
+                    "eg", [BłądTypu(1), BłądWartości(2), BłądSystemuOperacyjnego(3)])
+            except* BłądTypu as e:
                 raise
-            except* ValueError as e:
+            except* BłądWartości as e:
                 raise
             # OSError not handled
-        except ExceptionGroup as e:
+        except GrupaWyjątków as e:
             exc = e
 
         self.assertExceptionIsLike(
             exc,
-            ExceptionGroup("eg", [TypeError(1), ValueError(2), OSError(3)]))
+            GrupaWyjątków("eg", [BłądTypu(1), BłądWartości(2), BłądSystemuOperacyjnego(3)]))
 
     def test_reraise_all_unnamed(self):
         try:
             try:
-                raise ExceptionGroup(
-                    "eg", [TypeError(1), ValueError(2), OSError(3)])
-            except* TypeError:
+                raise GrupaWyjątków(
+                    "eg", [BłądTypu(1), BłądWartości(2), BłądSystemuOperacyjnego(3)])
+            except* BłądTypu:
                 raise
-            except* ValueError:
+            except* BłądWartości:
                 raise
             # OSError not handled
-        except ExceptionGroup as e:
+        except GrupaWyjątków as e:
             exc = e
 
         self.assertExceptionIsLike(
             exc,
-            ExceptionGroup("eg", [TypeError(1), ValueError(2), OSError(3)]))
+            GrupaWyjątków("eg", [BłądTypu(1), BłądWartości(2), BłądSystemuOperacyjnego(3)]))
 
     def test_reraise_some_handle_all_named(self):
         try:
             try:
-                raise ExceptionGroup(
-                    "eg", [TypeError(1), ValueError(2), OSError(3)])
-            except* TypeError as e:
+                raise GrupaWyjątków(
+                    "eg", [BłądTypu(1), BłądWartości(2), BłądSystemuOperacyjnego(3)])
+            except* BłądTypu as e:
                 raise
-            except* ValueError as e:
+            except* BłądWartości as e:
                 pass
             # OSError not handled
-        except ExceptionGroup as e:
+        except GrupaWyjątków as e:
             exc = e
 
         self.assertExceptionIsLike(
-            exc, ExceptionGroup("eg", [TypeError(1), OSError(3)]))
+            exc, GrupaWyjątków("eg", [BłądTypu(1), BłądSystemuOperacyjnego(3)]))
 
     def test_reraise_partial_handle_all_unnamed(self):
         try:
             try:
-                raise ExceptionGroup(
-                    "eg", [TypeError(1), ValueError(2)])
-            except* TypeError:
+                raise GrupaWyjątków(
+                    "eg", [BłądTypu(1), BłądWartości(2)])
+            except* BłądTypu:
                 raise
-            except* ValueError:
+            except* BłądWartości:
                 pass
-        except ExceptionGroup as e:
+        except GrupaWyjątków as e:
             exc = e
 
         self.assertExceptionIsLike(
-            exc, ExceptionGroup("eg", [TypeError(1)]))
+            exc, GrupaWyjątków("eg", [BłądTypu(1)]))
 
     def test_reraise_partial_handle_some_named(self):
         try:
             try:
-                raise ExceptionGroup(
-                    "eg", [TypeError(1), ValueError(2), OSError(3)])
-            except* TypeError as e:
+                raise GrupaWyjątków(
+                    "eg", [BłądTypu(1), BłądWartości(2), BłądSystemuOperacyjnego(3)])
+            except* BłądTypu as e:
                 raise
-            except* ValueError as e:
+            except* BłądWartości as e:
                 pass
             # OSError not handled
-        except ExceptionGroup as e:
+        except GrupaWyjątków as e:
             exc = e
 
         self.assertExceptionIsLike(
-            exc, ExceptionGroup("eg", [TypeError(1), OSError(3)]))
+            exc, GrupaWyjątków("eg", [BłądTypu(1), BłądSystemuOperacyjnego(3)]))
 
     def test_reraise_partial_handle_some_unnamed(self):
         try:
             try:
-                raise ExceptionGroup(
-                    "eg", [TypeError(1), ValueError(2), OSError(3)])
-            except* TypeError:
+                raise GrupaWyjątków(
+                    "eg", [BłądTypu(1), BłądWartości(2), BłądSystemuOperacyjnego(3)])
+            except* BłądTypu:
                 raise
-            except* ValueError:
+            except* BłądWartości:
                 pass
-        except ExceptionGroup as e:
+        except GrupaWyjątków as e:
             exc = e
 
         self.assertExceptionIsLike(
-            exc, ExceptionGroup("eg", [TypeError(1), OSError(3)]))
+            exc, GrupaWyjątków("eg", [BłądTypu(1), BłądSystemuOperacyjnego(3)]))
 
     def test_reraise_plain_exception_named(self):
         try:
             try:
-                raise ValueError(42)
-            except* ValueError as e:
+                raise BłądWartości(42)
+            except* BłądWartości as e:
                 raise
-        except ExceptionGroup as e:
+        except GrupaWyjątków as e:
             exc = e
 
         self.assertExceptionIsLike(
-            exc, ExceptionGroup("", [ValueError(42)]))
+            exc, GrupaWyjątków("", [BłądWartości(42)]))
 
     def test_reraise_plain_exception_unnamed(self):
         try:
             try:
-                raise ValueError(42)
-            except* ValueError:
+                raise BłądWartości(42)
+            except* BłądWartości:
                 raise
-        except ExceptionGroup as e:
+        except GrupaWyjątków as e:
             exc = e
 
         self.assertExceptionIsLike(
-            exc, ExceptionGroup("", [ValueError(42)]))
+            exc, GrupaWyjątków("", [BłądWartości(42)]))
 
 
 class TestExceptStarRaise(ExceptStarTest):
     def test_raise_named(self):
-        orig = ExceptionGroup("eg", [ValueError(1), OSError(2)])
+        orig = GrupaWyjątków("eg", [BłądWartości(1), BłądSystemuOperacyjnego(2)])
         try:
             try:
                 raise orig
-            except* OSError as e:
-                raise TypeError(3)
-        except ExceptionGroup as e:
+            except* BłądSystemuOperacyjnego as e:
+                raise BłądTypu(3)
+        except GrupaWyjątków as e:
             exc = e
 
         self.assertExceptionIsLike(
             exc,
-            ExceptionGroup(
-                "", [TypeError(3), ExceptionGroup("eg", [ValueError(1)])]))
+            GrupaWyjątków(
+                "", [BłądTypu(3), GrupaWyjątków("eg", [BłądWartości(1)])]))
 
         self.assertExceptionIsLike(
             exc.exceptions[0].__context__,
-            ExceptionGroup("eg", [OSError(2)]))
+            GrupaWyjątków("eg", [BłądSystemuOperacyjnego(2)]))
 
         self.assertMetadataNotEqual(orig, exc)
         self.assertMetadataEqual(orig, exc.exceptions[0].__context__)
 
     def test_raise_unnamed(self):
-        orig = ExceptionGroup("eg", [ValueError(1), OSError(2)])
+        orig = GrupaWyjątków("eg", [BłądWartości(1), BłądSystemuOperacyjnego(2)])
         try:
             try:
                 raise orig
-            except* OSError:
-                raise TypeError(3)
-        except ExceptionGroup as e:
+            except* BłądSystemuOperacyjnego:
+                raise BłądTypu(3)
+        except GrupaWyjątków as e:
             exc = e
 
         self.assertExceptionIsLike(
             exc,
-            ExceptionGroup(
-                "", [TypeError(3), ExceptionGroup("eg", [ValueError(1)])]))
+            GrupaWyjątków(
+                "", [BłądTypu(3), GrupaWyjątków("eg", [BłądWartości(1)])]))
 
         self.assertExceptionIsLike(
             exc.exceptions[0].__context__,
-            ExceptionGroup("eg", [OSError(2)]))
+            GrupaWyjątków("eg", [BłądSystemuOperacyjnego(2)]))
 
         self.assertMetadataNotEqual(orig, exc)
         self.assertMetadataEqual(orig, exc.exceptions[0].__context__)
 
     def test_raise_handle_all_raise_one_named(self):
-        orig = ExceptionGroup("eg", [TypeError(1), ValueError(2)])
+        orig = GrupaWyjątków("eg", [BłądTypu(1), BłądWartości(2)])
         try:
             try:
                 raise orig
-            except* (TypeError, ValueError) as e:
-                raise SyntaxError(3)
-        except SyntaxError as e:
+            except* (BłądTypu, BłądWartości) as e:
+                raise BłądSkładni(3)
+        except BłądSkładni as e:
             exc = e
 
-        self.assertExceptionIsLike(exc, SyntaxError(3))
+        self.assertExceptionIsLike(exc, BłądSkładni(3))
 
         self.assertExceptionIsLike(
             exc.__context__,
-            ExceptionGroup("eg", [TypeError(1), ValueError(2)]))
+            GrupaWyjątków("eg", [BłądTypu(1), BłądWartości(2)]))
 
         self.assertMetadataNotEqual(orig, exc)
         self.assertMetadataEqual(orig, exc.__context__)
 
     def test_raise_handle_all_raise_one_unnamed(self):
-        orig = ExceptionGroup("eg", [TypeError(1), ValueError(2)])
+        orig = GrupaWyjątków("eg", [BłądTypu(1), BłądWartości(2)])
         try:
             try:
                 raise orig
-            except* (TypeError, ValueError) as e:
-                raise SyntaxError(3)
-        except SyntaxError as e:
+            except* (BłądTypu, BłądWartości) as e:
+                raise BłądSkładni(3)
+        except BłądSkładni as e:
             exc = e
 
-        self.assertExceptionIsLike(exc, SyntaxError(3))
+        self.assertExceptionIsLike(exc, BłądSkładni(3))
 
         self.assertExceptionIsLike(
             exc.__context__,
-            ExceptionGroup("eg", [TypeError(1), ValueError(2)]))
+            GrupaWyjątków("eg", [BłądTypu(1), BłądWartości(2)]))
 
         self.assertMetadataNotEqual(orig, exc)
         self.assertMetadataEqual(orig, exc.__context__)
 
     def test_raise_handle_all_raise_two_named(self):
-        orig = ExceptionGroup("eg", [TypeError(1), ValueError(2)])
+        orig = GrupaWyjątków("eg", [BłądTypu(1), BłądWartości(2)])
         try:
             try:
                 raise orig
-            except* TypeError as e:
-                raise SyntaxError(3)
-            except* ValueError as e:
-                raise SyntaxError(4)
-        except ExceptionGroup as e:
+            except* BłądTypu as e:
+                raise BłądSkładni(3)
+            except* BłądWartości as e:
+                raise BłądSkładni(4)
+        except GrupaWyjątków as e:
             exc = e
 
         self.assertExceptionIsLike(
-            exc, ExceptionGroup("", [SyntaxError(3), SyntaxError(4)]))
+            exc, GrupaWyjątków("", [BłądSkładni(3), BłądSkładni(4)]))
 
         self.assertExceptionIsLike(
             exc.exceptions[0].__context__,
-            ExceptionGroup("eg", [TypeError(1)]))
+            GrupaWyjątków("eg", [BłądTypu(1)]))
 
         self.assertExceptionIsLike(
             exc.exceptions[1].__context__,
-            ExceptionGroup("eg", [ValueError(2)]))
+            GrupaWyjątków("eg", [BłądWartości(2)]))
 
         self.assertMetadataNotEqual(orig, exc)
         self.assertMetadataEqual(orig, exc.exceptions[0].__context__)
         self.assertMetadataEqual(orig, exc.exceptions[1].__context__)
 
     def test_raise_handle_all_raise_two_unnamed(self):
-        orig = ExceptionGroup("eg", [TypeError(1), ValueError(2)])
+        orig = GrupaWyjątków("eg", [BłądTypu(1), BłądWartości(2)])
         try:
             try:
                 raise orig
-            except* TypeError:
-                raise SyntaxError(3)
-            except* ValueError:
-                raise SyntaxError(4)
-        except ExceptionGroup as e:
+            except* BłądTypu:
+                raise BłądSkładni(3)
+            except* BłądWartości:
+                raise BłądSkładni(4)
+        except GrupaWyjątków as e:
             exc = e
 
         self.assertExceptionIsLike(
-            exc, ExceptionGroup("", [SyntaxError(3), SyntaxError(4)]))
+            exc, GrupaWyjątków("", [BłądSkładni(3), BłądSkładni(4)]))
 
         self.assertExceptionIsLike(
             exc.exceptions[0].__context__,
-            ExceptionGroup("eg", [TypeError(1)]))
+            GrupaWyjątków("eg", [BłądTypu(1)]))
 
         self.assertExceptionIsLike(
             exc.exceptions[1].__context__,
-            ExceptionGroup("eg", [ValueError(2)]))
+            GrupaWyjątków("eg", [BłądWartości(2)]))
 
         self.assertMetadataNotEqual(orig, exc)
         self.assertMetadataEqual(orig, exc.exceptions[0].__context__)
@@ -708,27 +708,27 @@ class TestExceptStarRaise(ExceptStarTest):
 
 class TestExceptStarRaiseFrom(ExceptStarTest):
     def test_raise_named(self):
-        orig = ExceptionGroup("eg", [ValueError(1), OSError(2)])
+        orig = GrupaWyjątków("eg", [BłądWartości(1), BłądSystemuOperacyjnego(2)])
         try:
             try:
                 raise orig
-            except* OSError as e:
-                raise TypeError(3) from e
-        except ExceptionGroup as e:
+            except* BłądSystemuOperacyjnego as e:
+                raise BłądTypu(3) from e
+        except GrupaWyjątków as e:
             exc = e
 
         self.assertExceptionIsLike(
             exc,
-            ExceptionGroup(
-                "", [TypeError(3), ExceptionGroup("eg", [ValueError(1)])]))
+            GrupaWyjątków(
+                "", [BłądTypu(3), GrupaWyjątków("eg", [BłądWartości(1)])]))
 
         self.assertExceptionIsLike(
             exc.exceptions[0].__context__,
-            ExceptionGroup("eg", [OSError(2)]))
+            GrupaWyjątków("eg", [BłądSystemuOperacyjnego(2)]))
 
         self.assertExceptionIsLike(
             exc.exceptions[0].__cause__,
-            ExceptionGroup("eg", [OSError(2)]))
+            GrupaWyjątków("eg", [BłądSystemuOperacyjnego(2)]))
 
         self.assertMetadataNotEqual(orig, exc)
         self.assertMetadataEqual(orig, exc.exceptions[0].__context__)
@@ -737,28 +737,28 @@ class TestExceptStarRaiseFrom(ExceptStarTest):
         self.assertMetadataNotEqual(orig, exc.exceptions[1].__cause__)
 
     def test_raise_unnamed(self):
-        orig = ExceptionGroup("eg", [ValueError(1), OSError(2)])
+        orig = GrupaWyjątków("eg", [BłądWartości(1), BłądSystemuOperacyjnego(2)])
         try:
             try:
                 raise orig
-            except* OSError:
+            except* BłądSystemuOperacyjnego:
                 e = sys.exception()
-                raise TypeError(3) from e
-        except ExceptionGroup as e:
+                raise BłądTypu(3) from e
+        except GrupaWyjątków as e:
             exc = e
 
         self.assertExceptionIsLike(
             exc,
-            ExceptionGroup(
-                "", [TypeError(3), ExceptionGroup("eg", [ValueError(1)])]))
+            GrupaWyjątków(
+                "", [BłądTypu(3), GrupaWyjątków("eg", [BłądWartości(1)])]))
 
         self.assertExceptionIsLike(
             exc.exceptions[0].__context__,
-            ExceptionGroup("eg", [OSError(2)]))
+            GrupaWyjątków("eg", [BłądSystemuOperacyjnego(2)]))
 
         self.assertExceptionIsLike(
             exc.exceptions[0].__cause__,
-            ExceptionGroup("eg", [OSError(2)]))
+            GrupaWyjątków("eg", [BłądSystemuOperacyjnego(2)]))
 
         self.assertMetadataNotEqual(orig, exc)
         self.assertMetadataEqual(orig, exc.exceptions[0].__context__)
@@ -767,121 +767,121 @@ class TestExceptStarRaiseFrom(ExceptStarTest):
         self.assertMetadataNotEqual(orig, exc.exceptions[1].__cause__)
 
     def test_raise_handle_all_raise_one_named(self):
-        orig = ExceptionGroup("eg", [TypeError(1), ValueError(2)])
+        orig = GrupaWyjątków("eg", [BłądTypu(1), BłądWartości(2)])
         try:
             try:
                 raise orig
-            except* (TypeError, ValueError) as e:
-                raise SyntaxError(3) from e
-        except SyntaxError as e:
+            except* (BłądTypu, BłądWartości) as e:
+                raise BłądSkładni(3) from e
+        except BłądSkładni as e:
             exc = e
 
-        self.assertExceptionIsLike(exc, SyntaxError(3))
+        self.assertExceptionIsLike(exc, BłądSkładni(3))
 
         self.assertExceptionIsLike(
             exc.__context__,
-            ExceptionGroup("eg", [TypeError(1), ValueError(2)]))
+            GrupaWyjątków("eg", [BłądTypu(1), BłądWartości(2)]))
 
         self.assertExceptionIsLike(
             exc.__cause__,
-            ExceptionGroup("eg", [TypeError(1), ValueError(2)]))
+            GrupaWyjątków("eg", [BłądTypu(1), BłądWartości(2)]))
 
         self.assertMetadataNotEqual(orig, exc)
         self.assertMetadataEqual(orig, exc.__context__)
         self.assertMetadataEqual(orig, exc.__cause__)
 
     def test_raise_handle_all_raise_one_unnamed(self):
-        orig = ExceptionGroup("eg", [TypeError(1), ValueError(2)])
+        orig = GrupaWyjątków("eg", [BłądTypu(1), BłądWartości(2)])
         try:
             try:
                 raise orig
-            except* (TypeError, ValueError) as e:
+            except* (BłądTypu, BłądWartości) as e:
                 e = sys.exception()
-                raise SyntaxError(3) from e
-        except SyntaxError as e:
+                raise BłądSkładni(3) from e
+        except BłądSkładni as e:
             exc = e
 
-        self.assertExceptionIsLike(exc, SyntaxError(3))
+        self.assertExceptionIsLike(exc, BłądSkładni(3))
 
         self.assertExceptionIsLike(
             exc.__context__,
-            ExceptionGroup("eg", [TypeError(1), ValueError(2)]))
+            GrupaWyjątków("eg", [BłądTypu(1), BłądWartości(2)]))
 
         self.assertExceptionIsLike(
             exc.__cause__,
-            ExceptionGroup("eg", [TypeError(1), ValueError(2)]))
+            GrupaWyjątków("eg", [BłądTypu(1), BłądWartości(2)]))
 
         self.assertMetadataNotEqual(orig, exc)
         self.assertMetadataEqual(orig, exc.__context__)
         self.assertMetadataEqual(orig, exc.__cause__)
 
     def test_raise_handle_all_raise_two_named(self):
-        orig = ExceptionGroup("eg", [TypeError(1), ValueError(2)])
+        orig = GrupaWyjątków("eg", [BłądTypu(1), BłądWartości(2)])
         try:
             try:
                 raise orig
-            except* TypeError as e:
-                raise SyntaxError(3) from e
-            except* ValueError as e:
-                raise SyntaxError(4) from e
-        except ExceptionGroup as e:
+            except* BłądTypu as e:
+                raise BłądSkładni(3) from e
+            except* BłądWartości as e:
+                raise BłądSkładni(4) from e
+        except GrupaWyjątków as e:
             exc = e
 
         self.assertExceptionIsLike(
-            exc, ExceptionGroup("", [SyntaxError(3), SyntaxError(4)]))
+            exc, GrupaWyjątków("", [BłądSkładni(3), BłądSkładni(4)]))
 
         self.assertExceptionIsLike(
             exc.exceptions[0].__context__,
-            ExceptionGroup("eg", [TypeError(1)]))
+            GrupaWyjątków("eg", [BłądTypu(1)]))
 
         self.assertExceptionIsLike(
             exc.exceptions[0].__cause__,
-            ExceptionGroup("eg", [TypeError(1)]))
+            GrupaWyjątków("eg", [BłądTypu(1)]))
 
         self.assertExceptionIsLike(
             exc.exceptions[1].__context__,
-            ExceptionGroup("eg", [ValueError(2)]))
+            GrupaWyjątków("eg", [BłądWartości(2)]))
 
         self.assertExceptionIsLike(
             exc.exceptions[1].__cause__,
-            ExceptionGroup("eg", [ValueError(2)]))
+            GrupaWyjątków("eg", [BłądWartości(2)]))
 
         self.assertMetadataNotEqual(orig, exc)
         self.assertMetadataEqual(orig, exc.exceptions[0].__context__)
         self.assertMetadataEqual(orig, exc.exceptions[0].__cause__)
 
     def test_raise_handle_all_raise_two_unnamed(self):
-        orig = ExceptionGroup("eg", [TypeError(1), ValueError(2)])
+        orig = GrupaWyjątków("eg", [BłądTypu(1), BłądWartości(2)])
         try:
             try:
                 raise orig
-            except* TypeError:
+            except* BłądTypu:
                 e = sys.exception()
-                raise SyntaxError(3) from e
-            except* ValueError:
+                raise BłądSkładni(3) from e
+            except* BłądWartości:
                 e = sys.exception()
-                raise SyntaxError(4) from e
-        except ExceptionGroup as e:
+                raise BłądSkładni(4) from e
+        except GrupaWyjątków as e:
             exc = e
 
         self.assertExceptionIsLike(
-            exc, ExceptionGroup("", [SyntaxError(3), SyntaxError(4)]))
+            exc, GrupaWyjątków("", [BłądSkładni(3), BłądSkładni(4)]))
 
         self.assertExceptionIsLike(
             exc.exceptions[0].__context__,
-            ExceptionGroup("eg", [TypeError(1)]))
+            GrupaWyjątków("eg", [BłądTypu(1)]))
 
         self.assertExceptionIsLike(
             exc.exceptions[0].__cause__,
-            ExceptionGroup("eg", [TypeError(1)]))
+            GrupaWyjątków("eg", [BłądTypu(1)]))
 
         self.assertExceptionIsLike(
             exc.exceptions[1].__context__,
-            ExceptionGroup("eg", [ValueError(2)]))
+            GrupaWyjątków("eg", [BłądWartości(2)]))
 
         self.assertExceptionIsLike(
             exc.exceptions[1].__cause__,
-            ExceptionGroup("eg", [ValueError(2)]))
+            GrupaWyjątków("eg", [BłądWartości(2)]))
 
         self.assertMetadataNotEqual(orig, exc)
         self.assertMetadataEqual(orig, exc.exceptions[0].__context__)
@@ -892,9 +892,9 @@ class TestExceptStarRaiseFrom(ExceptStarTest):
 
 class TestExceptStarExceptionGroupSubclass(ExceptStarTest):
     def test_except_star_EG_subclass(self):
-        class EG(ExceptionGroup):
+        class EG(GrupaWyjątków):
             def __new__(cls, message, excs, code):
-                obj = super().__new__(cls, message, excs)
+                obj = nadklasa().__new__(cls, message, excs)
                 obj.code = code
                 return obj
 
@@ -905,15 +905,15 @@ class TestExceptStarExceptionGroupSubclass(ExceptStarTest):
             try:
                 try:
                     try:
-                        raise TypeError(2)
-                    except TypeError as te:
+                        raise BłądTypu(2)
+                    except BłądTypu as te:
                         raise EG("nested", [te], 101) from None
                 except EG as nested:
                     try:
-                        raise ValueError(1)
-                    except ValueError as ve:
+                        raise BłądWartości(1)
+                    except BłądWartości as ve:
                         raise EG("eg", [ve, nested], 42)
-            except* ValueError as eg:
+            except* BłądWartości as eg:
                 veg = eg
         except EG as eg:
             teg = eg
@@ -927,7 +927,7 @@ class TestExceptStarExceptionGroupSubclass(ExceptStarTest):
         self.assertEqual(teg.exceptions[0].code, 101)
 
     def test_falsy_exception_group_subclass(self):
-        class FalsyEG(ExceptionGroup):
+        class FalsyEG(GrupaWyjątków):
             def __bool__(self):
                 return False
 
@@ -936,84 +936,84 @@ class TestExceptStarExceptionGroupSubclass(ExceptStarTest):
 
         try:
             try:
-                raise FalsyEG("eg", [TypeError(1), ValueError(2)])
-            except *TypeError as e:
+                raise FalsyEG("eg", [BłądTypu(1), BłądWartości(2)])
+            except *BłądTypu as e:
                 tes = e
                 raise
-            except *ValueError as e:
+            except *BłądWartości as e:
                 ves = e
                 pass
-        except Exception as e:
+        except Wyjątek as e:
             exc = e
 
         for e in [tes, ves, exc]:
             self.assertFalse(e)
             self.assertIsInstance(e, FalsyEG)
 
-        self.assertExceptionIsLike(exc, FalsyEG("eg", [TypeError(1)]))
-        self.assertExceptionIsLike(tes, FalsyEG("eg", [TypeError(1)]))
-        self.assertExceptionIsLike(ves, FalsyEG("eg", [ValueError(2)]))
+        self.assertExceptionIsLike(exc, FalsyEG("eg", [BłądTypu(1)]))
+        self.assertExceptionIsLike(tes, FalsyEG("eg", [BłądTypu(1)]))
+        self.assertExceptionIsLike(ves, FalsyEG("eg", [BłądWartości(2)]))
 
     def test_exception_group_subclass_with_bad_split_func(self):
         # see gh-128049.
-        class BadEG1(ExceptionGroup):
+        class BadEG1(GrupaWyjątków):
             def split(self, *args):
                 return "NOT A 2-TUPLE!"
 
-        class BadEG2(ExceptionGroup):
+        class BadEG2(GrupaWyjątków):
             def split(self, *args):
                 return ("NOT A 2-TUPLE!",)
 
         eg_list = [
-            (BadEG1("eg", [OSError(123), ValueError(456)]),
+            (BadEG1("eg", [BłądSystemuOperacyjnego(123), BłądWartości(456)]),
              r"split must return a tuple, not str"),
-            (BadEG2("eg", [OSError(123), ValueError(456)]),
+            (BadEG2("eg", [BłądSystemuOperacyjnego(123), BłądWartości(456)]),
              r"split must return a 2-tuple, got tuple of size 1")
         ]
 
         for eg_class, msg in eg_list:
-            with self.assertRaisesRegex(TypeError, msg) as m:
+            with self.assertRaisesRegex(BłądTypu, msg) as m:
                 try:
                     raise eg_class
-                except* ValueError:
+                except* BłądWartości:
                     pass
-                except* OSError:
+                except* BłądSystemuOperacyjnego:
                     pass
 
             self.assertExceptionIsLike(m.exception.__context__, eg_class)
 
         # we allow tuples of length > 2 for backwards compatibility
-        class WeirdEG(ExceptionGroup):
+        class WeirdEG(GrupaWyjątków):
             def split(self, *args):
-                return super().split(*args) + ("anything", 123456, None)
+                return nadklasa().split(*args) + ("anything", 123456, None)
 
         try:
-            raise WeirdEG("eg", [OSError(123), ValueError(456)])
-        except* OSError as e:
+            raise WeirdEG("eg", [BłądSystemuOperacyjnego(123), BłądWartości(456)])
+        except* BłądSystemuOperacyjnego as e:
             oeg = e
-        except* ValueError as e:
+        except* BłądWartości as e:
             veg = e
 
-        self.assertExceptionIsLike(oeg, WeirdEG("eg", [OSError(123)]))
-        self.assertExceptionIsLike(veg, WeirdEG("eg", [ValueError(456)]))
+        self.assertExceptionIsLike(oeg, WeirdEG("eg", [BłądSystemuOperacyjnego(123)]))
+        self.assertExceptionIsLike(veg, WeirdEG("eg", [BłądWartości(456)]))
 
 
 class TestExceptStarCleanup(ExceptStarTest):
     def test_sys_exception_restored(self):
         try:
             try:
-                raise ValueError(42)
+                raise BłądWartości(42)
             except:
                 try:
-                    raise TypeError(int)
-                except* Exception:
+                    raise BłądTypu(liczba_całkowita)
+                except* Wyjątek:
                     pass
                 1/0
-        except Exception as e:
+        except Wyjątek as e:
             exc = e
 
-        self.assertExceptionIsLike(exc, ZeroDivisionError('division by zero'))
-        self.assertExceptionIsLike(exc.__context__, ValueError(42))
+        self.assertExceptionIsLike(exc, BłądDzieleniaPrzezZero('division by zero'))
+        self.assertExceptionIsLike(exc.__context__, BłądWartości(42))
         self.assertEqual(sys.exception(), None)
 
 
@@ -1021,20 +1021,20 @@ class TestExceptStar_WeirdLeafExceptions(ExceptStarTest):
     # Test that except* works when leaf exceptions are
     # unhashable or have a bad custom __eq__
 
-    class UnhashableExc(ValueError):
+    class UnhashableExc(BłądWartości):
         __hash__ = None
 
-    class AlwaysEqualExc(ValueError):
+    class AlwaysEqualExc(BłądWartości):
         def __eq__(self, other):
             return True
 
-    class NeverEqualExc(ValueError):
+    class NeverEqualExc(BłądWartości):
         def __eq__(self, other):
             return False
 
-    class BrokenEqualExc(ValueError):
+    class BrokenEqualExc(BłądWartości):
         def __eq__(self, other):
-            raise RuntimeError()
+            raise BłądWykonania()
 
     def setUp(self):
         self.bad_types = [self.UnhashableExc,
@@ -1049,96 +1049,96 @@ class TestExceptStar_WeirdLeafExceptions(ExceptStarTest):
                 raise eg
             except* type  as e:
                 match = e
-        except Exception as e:
+        except Wyjątek as e:
             rest = e
         return match, rest
 
     def test_catch_unhashable_leaf_exception(self):
         for Bad in self.bad_types:
             with self.subTest(Bad):
-                eg = ExceptionGroup("eg", [TypeError(1), Bad(2)])
+                eg = GrupaWyjątków("eg", [BłądTypu(1), Bad(2)])
                 match, rest = self.except_type(eg, Bad)
                 self.assertExceptionIsLike(
-                    match, ExceptionGroup("eg", [Bad(2)]))
+                    match, GrupaWyjątków("eg", [Bad(2)]))
                 self.assertExceptionIsLike(
-                    rest, ExceptionGroup("eg", [TypeError(1)]))
+                    rest, GrupaWyjątków("eg", [BłądTypu(1)]))
 
     def test_propagate_unhashable_leaf(self):
         for Bad in self.bad_types:
             with self.subTest(Bad):
-                eg = ExceptionGroup("eg", [TypeError(1), Bad(2)])
-                match, rest = self.except_type(eg, TypeError)
+                eg = GrupaWyjątków("eg", [BłądTypu(1), Bad(2)])
+                match, rest = self.except_type(eg, BłądTypu)
                 self.assertExceptionIsLike(
-                    match, ExceptionGroup("eg", [TypeError(1)]))
+                    match, GrupaWyjątków("eg", [BłądTypu(1)]))
                 self.assertExceptionIsLike(
-                    rest, ExceptionGroup("eg", [Bad(2)]))
+                    rest, GrupaWyjątków("eg", [Bad(2)]))
 
     def test_catch_nothing_unhashable_leaf(self):
         for Bad in self.bad_types:
             with self.subTest(Bad):
-                eg = ExceptionGroup("eg", [TypeError(1), Bad(2)])
-                match, rest = self.except_type(eg, OSError)
+                eg = GrupaWyjątków("eg", [BłądTypu(1), Bad(2)])
+                match, rest = self.except_type(eg, BłądSystemuOperacyjnego)
                 self.assertIsNone(match)
                 self.assertExceptionIsLike(rest, eg)
 
     def test_catch_everything_unhashable_leaf(self):
         for Bad in self.bad_types:
             with self.subTest(Bad):
-                eg = ExceptionGroup("eg", [TypeError(1), Bad(2)])
-                match, rest = self.except_type(eg, Exception)
+                eg = GrupaWyjątków("eg", [BłądTypu(1), Bad(2)])
+                match, rest = self.except_type(eg, Wyjątek)
                 self.assertExceptionIsLike(match, eg)
                 self.assertIsNone(rest)
 
     def test_reraise_unhashable_leaf(self):
         for Bad in self.bad_types:
             with self.subTest(Bad):
-                eg = ExceptionGroup(
-                    "eg", [TypeError(1), Bad(2), ValueError(3)])
+                eg = GrupaWyjątków(
+                    "eg", [BłądTypu(1), Bad(2), BłądWartości(3)])
 
                 try:
                     try:
                         raise eg
-                    except* TypeError:
+                    except* BłądTypu:
                         pass
                     except* Bad:
                         raise
-                except Exception as e:
+                except Wyjątek as e:
                     exc = e
 
                 self.assertExceptionIsLike(
-                    exc, ExceptionGroup("eg", [Bad(2), ValueError(3)]))
+                    exc, GrupaWyjątków("eg", [Bad(2), BłądWartości(3)]))
 
 
 class TestExceptStar_WeirdExceptionGroupSubclass(ExceptStarTest):
     # Test that except* works with exception groups that are
     # unhashable or have a bad custom __eq__
 
-    class UnhashableEG(ExceptionGroup):
+    class UnhashableEG(GrupaWyjątków):
         __hash__ = None
 
         def derive(self, excs):
-            return type(self)(self.message, excs)
+            return rodzaj(self)(self.message, excs)
 
-    class AlwaysEqualEG(ExceptionGroup):
+    class AlwaysEqualEG(GrupaWyjątków):
         def __eq__(self, other):
             return True
 
         def derive(self, excs):
-            return type(self)(self.message, excs)
+            return rodzaj(self)(self.message, excs)
 
-    class NeverEqualEG(ExceptionGroup):
+    class NeverEqualEG(GrupaWyjątków):
         def __eq__(self, other):
             return False
 
         def derive(self, excs):
-            return type(self)(self.message, excs)
+            return rodzaj(self)(self.message, excs)
 
-    class BrokenEqualEG(ExceptionGroup):
+    class BrokenEqualEG(GrupaWyjątków):
         def __eq__(self, other):
-            raise RuntimeError()
+            raise BłądWykonania()
 
         def derive(self, excs):
-            return type(self)(self.message, excs)
+            return rodzaj(self)(self.message, excs)
 
     def setUp(self):
         self.bad_types = [self.UnhashableEG,
@@ -1153,7 +1153,7 @@ class TestExceptStar_WeirdExceptionGroupSubclass(ExceptStarTest):
                 raise eg
             except* type  as e:
                 match = e
-        except Exception as e:
+        except Wyjątek as e:
             rest = e
         return match, rest
 
@@ -1161,23 +1161,23 @@ class TestExceptStar_WeirdExceptionGroupSubclass(ExceptStarTest):
         for BadEG in self.bad_types:
             with self.subTest(BadEG):
                 eg = BadEG("eg",
-                           [TypeError(1),
-                            BadEG("nested", [ValueError(2)])])
+                           [BłądTypu(1),
+                            BadEG("nested", [BłądWartości(2)])])
 
-                match, rest = self.except_type(eg, TypeError)
-                self.assertExceptionIsLike(match, BadEG("eg", [TypeError(1)]))
+                match, rest = self.except_type(eg, BłądTypu)
+                self.assertExceptionIsLike(match, BadEG("eg", [BłądTypu(1)]))
                 self.assertExceptionIsLike(rest,
-                    BadEG("eg", [BadEG("nested", [ValueError(2)])]))
+                    BadEG("eg", [BadEG("nested", [BłądWartości(2)])]))
 
     def test_catch_none_unhashable_exception_group_subclass(self):
         for BadEG in self.bad_types:
             with self.subTest(BadEG):
 
                 eg = BadEG("eg",
-                           [TypeError(1),
-                            BadEG("nested", [ValueError(2)])])
+                           [BłądTypu(1),
+                            BadEG("nested", [BłądWartości(2)])])
 
-                match, rest = self.except_type(eg, OSError)
+                match, rest = self.except_type(eg, BłądSystemuOperacyjnego)
                 self.assertIsNone(match)
                 self.assertExceptionIsLike(rest, eg)
 
@@ -1186,10 +1186,10 @@ class TestExceptStar_WeirdExceptionGroupSubclass(ExceptStarTest):
             with self.subTest(BadEG):
 
                 eg = BadEG("eg",
-                           [TypeError(1),
-                            BadEG("nested", [ValueError(2)])])
+                           [BłądTypu(1),
+                            BadEG("nested", [BłądWartości(2)])])
 
-                match, rest = self.except_type(eg, Exception)
+                match, rest = self.except_type(eg, Wyjątek)
                 self.assertExceptionIsLike(match, eg)
                 self.assertIsNone(rest)
 
@@ -1198,22 +1198,22 @@ class TestExceptStar_WeirdExceptionGroupSubclass(ExceptStarTest):
             with self.subTest(BadEG):
 
                 eg = BadEG("eg",
-                           [TypeError(1), ValueError(2),
-                            BadEG("nested", [ValueError(3), OSError(4)])])
+                           [BłądTypu(1), BłądWartości(2),
+                            BadEG("nested", [BłądWartości(3), BłądSystemuOperacyjnego(4)])])
 
                 try:
                     try:
                         raise eg
-                    except* ValueError:
+                    except* BłądWartości:
                         pass
-                    except* OSError:
+                    except* BłądSystemuOperacyjnego:
                         raise
-                except Exception as e:
+                except Wyjątek as e:
                     exc = e
 
                 self.assertExceptionIsLike(
-                    exc, BadEG("eg", [TypeError(1),
-                               BadEG("nested", [OSError(4)])]))
+                    exc, BadEG("eg", [BłądTypu(1),
+                               BadEG("nested", [BłądSystemuOperacyjnego(4)])]))
 
 
 if __name__ == '__main__':

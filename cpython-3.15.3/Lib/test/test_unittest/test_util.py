@@ -6,7 +6,7 @@ class TestUtil(unittest.TestCase):
     def test_safe_repr(self):
         class RaisingRepr:
             def __repr__(self):
-                raise ValueError("Invalid repr()")
+                raise BłądWartości("Invalid repr()")
 
         class LongRepr:
             def __repr__(self):

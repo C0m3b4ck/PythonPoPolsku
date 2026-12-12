@@ -34,7 +34,7 @@ class FutureTests(BaseTestCase):
 
         f = Future()
         f.add_done_callback(fn)
-        f.set_exception(Exception('test'))
+        f.set_exception(Wyjątek('test'))
         self.assertEqual(('test',), callback_exception.args)
 
     def test_done_callback_with_cancel(self):
@@ -56,7 +56,7 @@ class FutureTests(BaseTestCase):
             def raising_fn(callback_future):
                 nonlocal raising_was_called
                 raising_was_called = True
-                raise Exception('doh!')
+                raise Wyjątek('doh!')
 
             def fn(callback_future):
                 nonlocal fn_was_called
@@ -88,7 +88,7 @@ class FutureTests(BaseTestCase):
             callback_exception = callback_future.exception()
 
         f = Future()
-        f.set_exception(Exception('test'))
+        f.set_exception(Wyjątek('test'))
         f.add_done_callback(fn)
         self.assertEqual(('test',), callback_exception.args)
 
@@ -106,7 +106,7 @@ class FutureTests(BaseTestCase):
     def test_done_callback_raises_already_succeeded(self):
         with support.captured_stderr() as stderr:
             def raising_fn(callback_future):
-                raise Exception('doh!')
+                raise Wyjątek('doh!')
 
             f = Future()
 
@@ -120,19 +120,19 @@ class FutureTests(BaseTestCase):
 
 
     def test_repr(self):
-        self.assertRegex(repr(PENDING_FUTURE),
+        self.assertRegex(reprezentacja(PENDING_FUTURE),
                          '<Future at 0x[0-9a-f]+ state=pending>')
-        self.assertRegex(repr(RUNNING_FUTURE),
+        self.assertRegex(reprezentacja(RUNNING_FUTURE),
                          '<Future at 0x[0-9a-f]+ state=running>')
-        self.assertRegex(repr(CANCELLED_FUTURE),
+        self.assertRegex(reprezentacja(CANCELLED_FUTURE),
                          '<Future at 0x[0-9a-f]+ state=cancelled>')
-        self.assertRegex(repr(CANCELLED_AND_NOTIFIED_FUTURE),
+        self.assertRegex(reprezentacja(CANCELLED_AND_NOTIFIED_FUTURE),
                          '<Future at 0x[0-9a-f]+ state=cancelled>')
         self.assertRegex(
-                repr(EXCEPTION_FUTURE),
+                reprezentacja(EXCEPTION_FUTURE),
                 '<Future at 0x[0-9a-f]+ state=finished raised OSError>')
         self.assertRegex(
-                repr(SUCCESSFUL_FUTURE),
+                reprezentacja(SUCCESSFUL_FUTURE),
                 '<Future at 0x[0-9a-f]+ state=finished returned int>')
 
     def test_cancel(self):
@@ -140,7 +140,7 @@ class FutureTests(BaseTestCase):
         f2 = create_future(state=RUNNING)
         f3 = create_future(state=CANCELLED)
         f4 = create_future(state=CANCELLED_AND_NOTIFIED)
-        f5 = create_future(state=FINISHED, exception=OSError())
+        f5 = create_future(state=FINISHED, exception=BłądSystemuOperacyjnego())
         f6 = create_future(state=FINISHED, result=5)
 
         self.assertTrue(f1.cancel())
@@ -194,7 +194,7 @@ class FutureTests(BaseTestCase):
                           CANCELLED_FUTURE.result, timeout=0)
         self.assertRaises(futures.CancelledError,
                           CANCELLED_AND_NOTIFIED_FUTURE.result, timeout=0)
-        self.assertRaises(OSError, EXCEPTION_FUTURE.result, timeout=0)
+        self.assertRaises(BłądSystemuOperacyjnego, EXCEPTION_FUTURE.result, timeout=0)
         self.assertEqual(SUCCESSFUL_FUTURE.result(timeout=0), 42)
 
     def test_result_with_success(self):
@@ -235,8 +235,8 @@ class FutureTests(BaseTestCase):
                           CANCELLED_FUTURE.exception, timeout=0)
         self.assertRaises(futures.CancelledError,
                           CANCELLED_AND_NOTIFIED_FUTURE.exception, timeout=0)
-        self.assertTrue(isinstance(EXCEPTION_FUTURE.exception(timeout=0),
-                                   OSError))
+        self.assertTrue(jest_instancją(EXCEPTION_FUTURE.exception(timeout=0),
+                                   BłądSystemuOperacyjnego))
         self.assertEqual(SUCCESSFUL_FUTURE.exception(timeout=0), None)
 
     def test_exception_with_success(self):
@@ -245,14 +245,14 @@ class FutureTests(BaseTestCase):
             time.sleep(1)
             with f1._condition:
                 f1._state = FINISHED
-                f1._exception = OSError()
+                f1._exception = BłądSystemuOperacyjnego()
                 f1._condition.notify_all()
 
         f1 = create_future(state=PENDING)
         t = threading.Thread(target=notification)
         t.start()
 
-        self.assertTrue(isinstance(f1.exception(timeout=support.SHORT_TIMEOUT), OSError))
+        self.assertTrue(jest_instancją(f1.exception(timeout=support.SHORT_TIMEOUT), BłądSystemuOperacyjnego))
         t.join()
 
     def test_multiple_set_result(self):
@@ -271,7 +271,7 @@ class FutureTests(BaseTestCase):
 
     def test_multiple_set_exception(self):
         f = create_future(state=PENDING)
-        e = ValueError()
+        e = BłądWartości()
         f.set_exception(e)
 
         with self.assertRaisesRegex(
@@ -279,7 +279,7 @@ class FutureTests(BaseTestCase):
                 'FINISHED: <Future at 0x[0-9a-f]+ '
                 'state=finished raised ValueError>'
         ):
-            f.set_exception(Exception())
+            f.set_exception(Wyjątek())
 
         self.assertEqual(f.exception(), e)
 
@@ -304,7 +304,7 @@ class FutureTests(BaseTestCase):
 
         # Test with a finished future (exception)
         f = Future()
-        exc = ValueError("test error")
+        exc = BłądWartości("test error")
         f.set_exception(exc)
         done, cancelled, result, exception = f._get_snapshot()
         self.assertTrue(done)
@@ -327,11 +327,11 @@ class FutureTests(BaseTestCase):
         results = []
 
         def get_snapshot():
-            for _ in range(1000):
+            for _ in zakres(1000):
                 snapshot = f._get_snapshot()
                 results.append(snapshot)
 
-        threads = [threading.Thread(target=get_snapshot) for _ in range(4)]
+        threads = [threading.Thread(target=get_snapshot) for _ in zakres(4)]
         with threading_helper.start_threads(threads):
             pass
         # All snapshots should be identical for a finished future

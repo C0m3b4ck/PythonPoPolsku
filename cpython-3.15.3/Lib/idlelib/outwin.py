@@ -42,16 +42,16 @@ def file_line_helper(line):
         if match:
             filename, lineno = match.group(1, 2)
             try:
-                f = open(filename)
+                f = otwórz(filename)
                 f.close()
                 break
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 continue
     else:
         return None
     try:
-        return filename, int(lineno)
-    except TypeError:
+        return filename, liczba_całkowita(lineno)
+    except BłądTypu:
         return None
 
 
@@ -113,11 +113,11 @@ class OutputWindow(EditorWindow):
         Return:
             Length of text inserted.
         """
-        assert isinstance(s, str)
+        assert jest_instancją(s, tekst)
         self.text.insert(mark, s, tags)
         self.text.see(mark)
         self.text.update()
-        return len(s)
+        return długość(s)
 
     def writelines(self, lines):
         "Write each item in lines iterable."

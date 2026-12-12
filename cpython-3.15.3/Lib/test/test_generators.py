@@ -13,7 +13,7 @@ from test import support
 
 try:
     import _testcapi
-except ImportError:
+except BłądImportu:
     _testcapi = None
 
 
@@ -21,7 +21,7 @@ except ImportError:
 # yield from chain, the KeyboardInterrupt is raised in the innermost
 # generator (see bpo-30039).
 @unittest.skipUnless(_testcapi is not None and
-                     hasattr(_testcapi, "raise_SIGINT_then_send_None"),
+                     ma_atrybut(_testcapi, "raise_SIGINT_then_send_None"),
                      "needs _testcapi.raise_SIGINT_then_send_None")
 class SignalAndYieldFromTest(unittest.TestCase):
 
@@ -31,7 +31,7 @@ class SignalAndYieldFromTest(unittest.TestCase):
     def generator2(self):
         try:
             yield
-        except KeyboardInterrupt:
+        except PrzerwanieKlawiatury:
             return "PASSED"
         else:
             return "FAILED"
@@ -41,9 +41,9 @@ class SignalAndYieldFromTest(unittest.TestCase):
         gen.send(None)
         try:
             _testcapi.raise_SIGINT_then_send_None(gen)
-        except BaseException as _exc:
+        except BłądPodstawowy as _exc:
             exc = _exc
-        self.assertIs(type(exc), StopIteration)
+        self.assertIs(rodzaj(exc), ZatrzymanieIteracji)
         self.assertEqual(exc.value, "PASSED")
 
 
@@ -60,7 +60,7 @@ class FinalizationTest(unittest.TestCase):
 
         g = gen()
         wr = weakref.ref(g)
-        next(g)
+        następny(g)
         del g
         support.gc_collect()
         self.assertIs(wr(), None)
@@ -81,7 +81,7 @@ class FinalizationTest(unittest.TestCase):
                 finalized = True
 
         g = gen()
-        next(g)
+        następny(g)
         g.send(g)
         self.assertGreaterEqual(sys.getrefcount(g), 2)
         self.assertFalse(finalized)
@@ -95,7 +95,7 @@ class FinalizationTest(unittest.TestCase):
         # like the equivalent function
         f = lambda: (yield 1)
         self.assertIsInstance(f(), types.GeneratorType)
-        self.assertEqual(next(f()), 1)
+        self.assertEqual(następny(f()), 1)
 
         def g(): return (yield 1)
 
@@ -108,8 +108,8 @@ class FinalizationTest(unittest.TestCase):
 
         for gen_fun in (f, g, f2, g2, f3, g3):
             gen = gen_fun()
-            self.assertEqual(next(gen), 1)
-            with self.assertRaises(StopIteration) as cm:
+            self.assertEqual(następny(gen), 1)
+            with self.assertRaises(ZatrzymanieIteracji) as cm:
                 gen.send(2)
             self.assertEqual(cm.exception.value, 2)
 
@@ -118,7 +118,7 @@ class FinalizationTest(unittest.TestCase):
         resurrected = []
 
         # Resurrect a generator in a finalizer
-        exec(textwrap.dedent("""
+        wykonaj(textwrap.dedent("""
             def gen():
                 try:
                     yield
@@ -131,7 +131,7 @@ class FinalizationTest(unittest.TestCase):
 
         support.gc_collect()
 
-        self.assertEqual(len(resurrected), 1)
+        self.assertEqual(długość(resurrected), 1)
         self.assertIsInstance(resurrected[0].gi_code, types.CodeType)
 
     def test_exhausted_generator_frame_cycle(self):
@@ -141,9 +141,9 @@ class FinalizationTest(unittest.TestCase):
         generator = g()
         frame = generator.gi_frame
         self.assertIsNone(frame.f_back)
-        next(generator)
+        następny(generator)
         self.assertIsNone(frame.f_back)
-        next(generator, None)
+        następny(generator, None)
         self.assertIsNone(frame.f_back)
 
 
@@ -166,10 +166,10 @@ class GeneratorTest(unittest.TestCase):
         self.assertEqual(gen.__qualname__, "qualname")
 
         # generator names must be a string and cannot be deleted
-        self.assertRaises(TypeError, setattr, gen, '__name__', 123)
-        self.assertRaises(TypeError, setattr, gen, '__qualname__', 123)
-        self.assertRaises(TypeError, delattr, gen, '__name__')
-        self.assertRaises(TypeError, delattr, gen, '__qualname__')
+        self.assertRaises(BłądTypu, ustaw_atrybut, gen, '__name__', 123)
+        self.assertRaises(BłądTypu, ustaw_atrybut, gen, '__qualname__', 123)
+        self.assertRaises(BłądTypu, usuń_atrybut, gen, '__name__')
+        self.assertRaises(BłądTypu, usuń_atrybut, gen, '__qualname__')
 
         # modify names of the function creating the generator
         func.__qualname__ = "func_qualname"
@@ -179,7 +179,7 @@ class GeneratorTest(unittest.TestCase):
         self.assertEqual(gen.__qualname__, "func_qualname")
 
         # unnamed generator
-        gen = (x for x in range(10))
+        gen = (x for x in zakres(10))
         self.assertEqual(gen.__name__,
                          "<genexpr>")
         self.assertEqual(gen.__qualname__,
@@ -189,24 +189,24 @@ class GeneratorTest(unittest.TestCase):
         def f():
             yield 1
         g = f()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             copy.copy(g)
 
     def test_pickle(self):
         def f():
             yield 1
         g = f()
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
-            with self.assertRaises((TypeError, pickle.PicklingError)):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
+            with self.assertRaises((BłądTypu, pickle.PicklingError)):
                 pickle.dumps(g, proto)
 
     def test_send_non_none_to_new_gen(self):
         def f():
             yield 1
         g = f()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             g.send(0)
-        self.assertEqual(next(g), 1)
+        self.assertEqual(następny(g), 1)
 
     def test_handle_frame_object_in_creation(self):
 
@@ -267,14 +267,14 @@ class GeneratorTest(unittest.TestCase):
 
         def gen_raises():
             yield
-            raise ValueError()
+            raise BłądWartości()
 
         def loop():
             try:
                 for _ in gen_raises():
                     if True is False:
                         return
-            except ValueError:
+            except BłądWartości:
                 pass
 
         #This should not raise
@@ -289,7 +289,7 @@ class GeneratorTest(unittest.TestCase):
 
             def __next__(self):
                 if self.val == 2:
-                    raise StopIteration
+                    raise ZatrzymanieIteracji
                 self.val += 1
                 return self.val
 
@@ -300,7 +300,7 @@ class GeneratorTest(unittest.TestCase):
             def __iter__(self):
                 return Iterator()
 
-        self.assertEqual([1,2], list(i for i in C()))
+        self.assertEqual([1,2], lista(i for i in C()))
 
     def test_close_clears_frame(self):
         # gh-142766: Test that closing a generator clears its frame
@@ -321,7 +321,7 @@ class GeneratorTest(unittest.TestCase):
 
         # Test a suspended generator
         g = generator(DetectDelete())
-        next(g)
+        następny(g)
         g.close()
         self.assertTrue(DetectDelete.deleted)
 
@@ -332,12 +332,12 @@ class GeneratorTest(unittest.TestCase):
 
 class ModifyUnderlyingIterableTest(unittest.TestCase):
     iterables = [
-        range(0),
-        range(20),
+        zakres(0),
+        zakres(20),
         [1, 2, 3],
         (2,),
         {13, 48, 211},
-        frozenset((15, 8, 6)),
+        zbiór_stały((15, 8, 6)),
         {1: 2, 3: 4},
     ]
 
@@ -349,33 +349,33 @@ class ModifyUnderlyingIterableTest(unittest.TestCase):
     ]
 
     def genexpr(self):
-        return (x for x in range(10))
+        return (x for x in zakres(10))
 
     def genfunc(self):
         def gen(it):
             for x in it:
                 yield x
-        return gen(range(10))
+        return gen(zakres(10))
 
     def process_tests(self, get_generator, changes_iterable):
         if changes_iterable:
             for obj in self.iterables:
                 g_obj = get_generator(obj)
                 with self.subTest(g_obj=g_obj, obj=obj):
-                    self.assertListEqual(list(g_obj), list(obj))
+                    self.assertListEqual(lista(g_obj), lista(obj))
 
-                g_iter = get_generator(iter(obj))
+                g_iter = get_generator(iterator(obj))
                 with self.subTest(g_iter=g_iter, obj=obj):
-                    self.assertListEqual(list(g_iter), list(obj))
+                    self.assertListEqual(lista(g_iter), lista(obj))
 
         err_regex = "'.*' object is not iterable"
         for obj in self.non_iterables:
             g_obj = get_generator(obj)
             with self.subTest(g_obj=g_obj):
                 if changes_iterable:
-                    self.assertRaisesRegex(TypeError, err_regex, list, g_obj)
+                    self.assertRaisesRegex(BłądTypu, err_regex, lista, g_obj)
                 else:
-                    next(g_obj)
+                    następny(g_obj)
 
     def test_modify_f_locals(self):
         def modify_f_locals(g, local, obj):
@@ -397,7 +397,7 @@ class ModifyUnderlyingIterableTest(unittest.TestCase):
             return generator_func(obj)
 
         for obj in self.non_iterables:
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 new_gen_from_gi_code(self.genexpr(), obj)
 
         def get_generator_genfunc(obj):
@@ -415,47 +415,47 @@ class ExceptionTest(unittest.TestCase):
             try:
                 self.assertIsNone(sys.exception())
                 yield
-            except Exception as exc:
+            except Wyjątek as exc:
                 # exception raised by gen.throw(exc)
-                self.assertIsInstance(sys.exception(), ValueError)
+                self.assertIsInstance(sys.exception(), BłądWartości)
                 self.assertIsNone(exc.__context__)
                 yield
 
                 # ensure that the exception is not lost
-                self.assertIsInstance(sys.exception(), ValueError)
+                self.assertIsInstance(sys.exception(), BłądWartości)
                 yield
 
                 # we should be able to raise back the ValueError
                 raise
 
         make = store_raise_exc_generator()
-        next(make)
+        następny(make)
 
         try:
-            raise ValueError()
-        except Exception as exc:
+            raise BłądWartości()
+        except Wyjątek as exc:
             try:
                 make.throw(exc)
-            except Exception:
+            except Wyjątek:
                 pass
 
-        next(make)
-        with self.assertRaises(ValueError) as cm:
-            next(make)
+        następny(make)
+        with self.assertRaises(BłądWartości) as cm:
+            następny(make)
         self.assertIsNone(cm.exception.__context__)
 
         self.assertIsNone(sys.exception())
 
     def test_except_next(self):
         def gen():
-            self.assertIsInstance(sys.exception(), ValueError)
+            self.assertIsInstance(sys.exception(), BłądWartości)
             yield "done"
 
         g = gen()
         try:
-            raise ValueError
-        except Exception:
-            self.assertEqual(next(g), "done")
+            raise BłądWartości
+        except Wyjątek:
+            self.assertEqual(następny(g), "done")
         self.assertIsNone(sys.exception())
 
     def test_except_gen_except(self):
@@ -465,42 +465,42 @@ class ExceptionTest(unittest.TestCase):
                 yield
                 # we are called from "except ValueError:", TypeError must
                 # inherit ValueError in its context
-                raise TypeError()
-            except TypeError as exc:
-                self.assertIsInstance(sys.exception(), TypeError)
-                self.assertEqual(type(exc.__context__), ValueError)
+                raise BłądTypu()
+            except BłądTypu as exc:
+                self.assertIsInstance(sys.exception(), BłądTypu)
+                self.assertEqual(rodzaj(exc.__context__), BłądWartości)
             # here we are still called from the "except ValueError:"
-            self.assertIsInstance(sys.exception(), ValueError)
+            self.assertIsInstance(sys.exception(), BłądWartości)
             yield
             self.assertIsNone(sys.exception())
             yield "done"
 
         g = gen()
-        next(g)
+        następny(g)
         try:
-            raise ValueError
-        except Exception:
-            next(g)
+            raise BłądWartości
+        except Wyjątek:
+            następny(g)
 
-        self.assertEqual(next(g), "done")
+        self.assertEqual(następny(g), "done")
         self.assertIsNone(sys.exception())
 
     def test_nested_gen_except_loop(self):
         def gen():
-            for i in range(100):
-                self.assertIsInstance(sys.exception(), TypeError)
+            for i in zakres(100):
+                self.assertIsInstance(sys.exception(), BłądTypu)
                 yield "doing"
 
         def outer():
             try:
-                raise TypeError
+                raise BłądTypu
             except:
                 for x in gen():
                     yield x
 
         try:
-            raise ValueError
-        except Exception:
+            raise BłądWartości
+        except Wyjątek:
             for x in outer():
                 self.assertEqual(x, "doing")
         self.assertEqual(sys.exception(), None)
@@ -511,31 +511,31 @@ class ExceptionTest(unittest.TestCase):
                 try:
                     self.assertIsNone(sys.exception())
                     yield
-                except ValueError:
+                except BłądWartości:
                     # we are called from "except ValueError:"
-                    self.assertIsInstance(sys.exception(), ValueError)
-                    raise TypeError()
-            except Exception as exc:
-                self.assertIsInstance(sys.exception(), TypeError)
-                self.assertEqual(type(exc.__context__), ValueError)
+                    self.assertIsInstance(sys.exception(), BłądWartości)
+                    raise BłądTypu()
+            except Wyjątek as exc:
+                self.assertIsInstance(sys.exception(), BłądTypu)
+                self.assertEqual(rodzaj(exc.__context__), BłądWartości)
             # we are still called from "except ValueError:"
-            self.assertIsInstance(sys.exception(), ValueError)
+            self.assertIsInstance(sys.exception(), BłądWartości)
             yield
             self.assertIsNone(sys.exception())
             yield "done"
 
         g = gen()
-        next(g)
+        następny(g)
         try:
-            raise ValueError
-        except Exception as exc:
+            raise BłądWartości
+        except Wyjątek as exc:
             g.throw(exc)
 
-        self.assertEqual(next(g), "done")
+        self.assertEqual(następny(g), "done")
         self.assertIsNone(sys.exception())
 
     def test_except_throw_bad_exception(self):
-        class E(Exception):
+        class E(Wyjątek):
             def __new__(cls, *args, **kwargs):
                 return cls
 
@@ -546,18 +546,18 @@ class ExceptionTest(unittest.TestCase):
 
         err_msg = 'should have returned an instance of BaseException'
 
-        with self.assertRaisesRegex(TypeError, err_msg):
+        with self.assertRaisesRegex(BłądTypu, err_msg):
             gen.throw(E)
 
-        self.assertRaises(StopIteration, next, gen)
+        self.assertRaises(ZatrzymanieIteracji, następny, gen)
 
         def generator():
-            with self.assertRaisesRegex(TypeError, err_msg):
+            with self.assertRaisesRegex(BłądTypu, err_msg):
                 yield
 
         gen = generator()
-        next(gen)
-        with self.assertRaises(StopIteration):
+        następny(gen)
+        with self.assertRaises(ZatrzymanieIteracji):
             gen.throw(E)
 
     def test_gen_3_arg_deprecation_warning(self):
@@ -565,41 +565,41 @@ class ExceptionTest(unittest.TestCase):
             yield 42
 
         gen = g()
-        with self.assertWarns(DeprecationWarning):
-            with self.assertRaises(TypeError):
-                gen.throw(TypeError, TypeError(24), None)
+        with self.assertWarns(OstrzeżeniePrzestarzenia):
+            with self.assertRaises(BłądTypu):
+                gen.throw(BłądTypu, BłądTypu(24), None)
 
     def test_stopiteration_error(self):
         # See also PEP 479.
 
         def gen():
-            raise StopIteration
+            raise ZatrzymanieIteracji
             yield
 
-        with self.assertRaisesRegex(RuntimeError, 'raised StopIteration'):
-            next(gen())
+        with self.assertRaisesRegex(BłądWykonania, 'raised StopIteration'):
+            następny(gen())
 
     def test_tutorial_stopiteration(self):
         # Raise StopIteration" stops the generator too:
 
         def f():
             yield 1
-            raise StopIteration
+            raise ZatrzymanieIteracji
             yield 2 # never reached
 
         g = f()
-        self.assertEqual(next(g), 1)
+        self.assertEqual(następny(g), 1)
 
-        with self.assertRaisesRegex(RuntimeError, 'raised StopIteration'):
-            next(g)
+        with self.assertRaisesRegex(BłądWykonania, 'raised StopIteration'):
+            następny(g)
 
     def test_return_tuple(self):
         def g():
             return (yield 1)
 
         gen = g()
-        self.assertEqual(next(gen), 1)
-        with self.assertRaises(StopIteration) as cm:
+        self.assertEqual(następny(gen), 1)
+        with self.assertRaises(ZatrzymanieIteracji) as cm:
             gen.send((2,))
         self.assertEqual(cm.exception.value, (2,))
 
@@ -608,10 +608,10 @@ class ExceptionTest(unittest.TestCase):
             return (yield 1)
 
         gen = g()
-        self.assertEqual(next(gen), 1)
-        with self.assertRaises(StopIteration) as cm:
-            gen.send(StopIteration(2))
-        self.assertIsInstance(cm.exception.value, StopIteration)
+        self.assertEqual(następny(gen), 1)
+        with self.assertRaises(ZatrzymanieIteracji) as cm:
+            gen.send(ZatrzymanieIteracji(2))
+        self.assertIsInstance(cm.exception.value, ZatrzymanieIteracji)
         self.assertEqual(cm.exception.value.value, 2)
 
 
@@ -630,7 +630,7 @@ class GeneratorCloseTest(unittest.TestCase):
             try:
                 yield
                 # close() raises GeneratorExit here, which is caught
-            except GeneratorExit:
+            except WyjścieGeneratora:
                 return 0
 
         gen = f()
@@ -652,7 +652,7 @@ class GeneratorCloseTest(unittest.TestCase):
         def f():
             try:
                 yield
-            except GeneratorExit:
+            except WyjścieGeneratora:
                 return 0
 
         gen = f()
@@ -662,20 +662,20 @@ class GeneratorCloseTest(unittest.TestCase):
         def f():
             try:
                 yield
-            except GeneratorExit:
+            except WyjścieGeneratora:
                 return 0
 
         gen = f()
-        next(gen)
-        with self.assertRaises(StopIteration):
-            next(gen)
+        następny(gen)
+        with self.assertRaises(ZatrzymanieIteracji):
+            następny(gen)
         self.assertIsNone(gen.close())
 
     def test_close_closed(self):
         def f():
             try:
                 yield
-            except GeneratorExit:
+            except WyjścieGeneratora:
                 return 0
 
         gen = f()
@@ -687,13 +687,13 @@ class GeneratorCloseTest(unittest.TestCase):
         def f():
             try:
                 yield
-            except GeneratorExit:
+            except WyjścieGeneratora:
                 pass
-            raise RuntimeError
+            raise BłądWykonania
 
         gen = f()
         gen.send(None)
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(BłądWykonania):
             gen.close()
 
     def test_close_releases_frame_locals(self):
@@ -710,7 +710,7 @@ class GeneratorCloseTest(unittest.TestCase):
             yield
 
         g = genfn()
-        next(g)
+        następny(g)
         del f
         g.close()
         support.gc_collect()
@@ -739,14 +739,14 @@ class GeneratorDeallocTest(unittest.TestCase):
 
         def get_frame(index):
             if index == 1:
-                return next(g1())
+                return następny(g1())
             elif index == 2:
                 gen = g2()
-                next(gen)
+                następny(gen)
                 return gen.gi_frame
             elif index == 3:
                 obj = ObjectWithFrame()
-                next(g3(obj))
+                następny(g3(obj))
                 return obj.frame
             else:
                 return None
@@ -774,10 +774,10 @@ class GeneratorDeallocTest(unittest.TestCase):
         def get_frame_locals(index):
             if index == 1:
                 nonlocal frame_locals1
-                next(g1())
+                następny(g1())
                 return frame_locals1
             if index == 2:
-                return next(g2())
+                return następny(g2())
             else:
                 return None
 
@@ -790,11 +790,11 @@ class GeneratorDeallocTest(unittest.TestCase):
     def test_frame_locals_outlive_generator_with_exec(self):
         def g():
             a = 42
-            yield locals(), sys._getframe().f_locals
+            yield zmienne_lokalne(), sys._getframe().f_locals
 
         locals_ = {'g': g}
-        for i in range(10):
-            exec("snapshot, live_locals = next(g())", locals=locals_)
+        for i in zakres(10):
+            wykonaj("snapshot, live_locals = next(g())", locals=locals_)
             for l in (locals_['snapshot'], locals_['live_locals']):
                 self.assertIn('a', l)
                 self.assertEqual(l['a'], 42)
@@ -805,36 +805,36 @@ class GeneratorThrowTest(unittest.TestCase):
     def test_exception_context_with_yield(self):
         def f():
             try:
-                raise KeyError('a')
-            except Exception:
+                raise BłądKlucza('a')
+            except Wyjątek:
                 yield
 
         gen = f()
         gen.send(None)
-        with self.assertRaises(ValueError) as cm:
-            gen.throw(ValueError)
+        with self.assertRaises(BłądWartości) as cm:
+            gen.throw(BłądWartości)
         context = cm.exception.__context__
-        self.assertEqual((type(context), context.args), (KeyError, ('a',)))
+        self.assertEqual((rodzaj(context), context.args), (BłądKlucza, ('a',)))
 
     def test_exception_context_with_yield_inside_generator(self):
         # Check that the context is also available from inside the generator
         # with yield, as opposed to outside.
         def f():
             try:
-                raise KeyError('a')
-            except Exception:
+                raise BłądKlucza('a')
+            except Wyjątek:
                 try:
                     yield
-                except Exception as exc:
-                    self.assertEqual(type(exc), ValueError)
+                except Wyjątek as exc:
+                    self.assertEqual(rodzaj(exc), BłądWartości)
                     context = exc.__context__
-                    self.assertEqual((type(context), context.args),
-                        (KeyError, ('a',)))
+                    self.assertEqual((rodzaj(context), context.args),
+                        (BłądKlucza, ('a',)))
                     yield 'b'
 
         gen = f()
         gen.send(None)
-        actual = gen.throw(ValueError)
+        actual = gen.throw(BłądWartości)
         # This ensures that the assertions inside were executed.
         self.assertEqual(actual, 'b')
 
@@ -844,16 +844,16 @@ class GeneratorThrowTest(unittest.TestCase):
 
         def g():
             try:
-                raise KeyError('a')
-            except Exception:
+                raise BłądKlucza('a')
+            except Wyjątek:
                 yield from f()
 
         gen = g()
         gen.send(None)
-        with self.assertRaises(ValueError) as cm:
-            gen.throw(ValueError)
+        with self.assertRaises(BłądWartości) as cm:
+            gen.throw(BłądWartości)
         context = cm.exception.__context__
-        self.assertEqual((type(context), context.args), (KeyError, ('a',)))
+        self.assertEqual((rodzaj(context), context.args), (BłądKlucza, ('a',)))
 
     def test_exception_context_with_yield_from_with_context_cycle(self):
         # Check trying to create an exception context cycle:
@@ -867,14 +867,14 @@ class GeneratorThrowTest(unittest.TestCase):
             nonlocal has_cycle
             try:
                 raise exc
-            except Exception:
+            except Wyjątek:
                 try:
                     yield from f()
-                except Exception as exc:
+                except Wyjątek as exc:
                     has_cycle = (exc is exc.__context__)
             yield
 
-        exc = KeyError('a')
+        exc = BłądKlucza('a')
         gen = g(exc)
         gen.send(None)
         gen.throw(exc)
@@ -884,19 +884,19 @@ class GeneratorThrowTest(unittest.TestCase):
     def test_throw_after_none_exc_type(self):
         def g():
             try:
-                raise KeyError
-            except KeyError:
+                raise BłądKlucza
+            except BłądKlucza:
                 pass
 
             try:
                 yield
-            except Exception:
-                raise RuntimeError
+            except Wyjątek:
+                raise BłądWykonania
 
         gen = g()
         gen.send(None)
-        with self.assertRaises(RuntimeError) as cm:
-            gen.throw(ValueError)
+        with self.assertRaises(BłądWykonania) as cm:
+            gen.throw(BłądWartości)
 
 
 class GeneratorStackTraceTest(unittest.TestCase):
@@ -920,7 +920,7 @@ class GeneratorStackTraceTest(unittest.TestCase):
             self.check_stack_names(sys._getframe(), ['f', 'g'])
             try:
                 yield
-            except Exception:
+            except Wyjątek:
                 pass
             self.check_stack_names(sys._getframe(), ['f', 'g'])
 
@@ -933,7 +933,7 @@ class GeneratorStackTraceTest(unittest.TestCase):
         gen.send(None)
         try:
             call_method(gen)
-        except StopIteration:
+        except ZatrzymanieIteracji:
             pass
 
     def test_send_with_yield_from(self):
@@ -944,7 +944,7 @@ class GeneratorStackTraceTest(unittest.TestCase):
 
     def test_throw_with_yield_from(self):
         def call_throw(gen):
-            gen.throw(RuntimeError)
+            gen.throw(BłądWykonania)
 
         self.check_yield_from_example(call_throw)
 
@@ -965,7 +965,7 @@ class GeneratorStackTraceTest(unittest.TestCase):
 
         gen = g(CustomGen(self))
         gen.send(None)
-        gen.throw(RuntimeError)
+        gen.throw(BłądWykonania)
 
 
 class YieldFromTests(unittest.TestCase):
@@ -1910,10 +1910,10 @@ Lambdas shouldn't have their usual return behavior.
 
 def simple_conjoin(gs):
 
-    values = [None] * len(gs)
+    values = [None] * długość(gs)
 
     def gen(i):
-        if i >= len(gs):
+        if i >= długość(gs):
             yield values
         else:
             for values[i] in gs[i]():
@@ -1931,7 +1931,7 @@ def simple_conjoin(gs):
 
 def conjoin(gs):
 
-    n = len(gs)
+    n = długość(gs)
     values = [None] * n
 
     # Do one loop nest at time recursively, until the # of loop nests
@@ -1991,10 +1991,10 @@ def conjoin(gs):
 # than the fancy unrolled recursive conjoin.
 
 def flat_conjoin(gs):  # rename to conjoin to run tests with this instead
-    n = len(gs)
+    n = długość(gs)
     values = [None] * n
     iters  = [None] * n
-    _StopIteration = StopIteration  # make local because caught a *lot*
+    _StopIteration = ZatrzymanieIteracji  # make local because caught a *lot*
     i = 0
     while 1:
         # Descend.
@@ -2029,7 +2029,7 @@ def flat_conjoin(gs):  # rename to conjoin to run tests with this instead
 class Queens:
     def __init__(self, n):
         self.n = n
-        rangen = range(n)
+        rangen = zakres(n)
 
         # Assign a unique int to each column and diagonal.
         # columns:  n of those, range(n).
@@ -2067,14 +2067,14 @@ class Queens:
 
     def printsolution(self, row2col):
         n = self.n
-        assert n == len(row2col)
+        assert n == długość(row2col)
         sep = "+" + "-+" * n
-        print(sep)
-        for i in range(n):
-            squares = [" " for j in range(n)]
+        wyświetl(sep)
+        for i in zakres(n):
+            squares = [" " for j in zakres(n)]
             squares[row2col[i]] = "Q"
-            print("|" + "|".join(squares) + "|")
-            print(sep)
+            wyświetl("|" + "|".join(squares) + "|")
+            wyświetl(sep)
 
 # A conjoin-based Knight's Tour solver.  This is pretty sophisticated
 # (e.g., when used with flat_conjoin above, and passing hard=1 to the
@@ -2093,7 +2093,7 @@ class Knights:
         # successors can't go back to i0 again.  Return 0 if we can
         # detect this makes a solution impossible, else return 1.
 
-        def remove_from_successors(i0, len=len):
+        def remove_from_successors(i0, len=długość):
             # If we remove all exits from a free square, we're dead:
             # even if we move to it next, we can't leave it again.
             # If we create a square with one exit, we must visit it next;
@@ -2138,7 +2138,7 @@ class Knights:
             assert self.lastij == corner  # i.e., we started in the corner
             if m < 3 or n < 3:
                 return
-            assert len(succs[corner]) == 2
+            assert długość(succs[corner]) == 2
             assert self.coords2index(1, 2) in succs[corner]
             assert self.coords2index(2, 1) in succs[corner]
             # Only two choices.  Whichever we pick, the other must be the
@@ -2158,7 +2158,7 @@ class Knights:
                 add_to_successors(this)
 
         # Generate moves 3 through m*n-1.
-        def advance(len=len):
+        def advance(len=długość):
             # If some successor has only one exit, must take it.
             # Else favor successors with fewer exits.
             candidates = []
@@ -2184,7 +2184,7 @@ class Knights:
         # Since the # of backtracking levels is m*n, a poor move early on
         # can take eons to undo.  Smallest square board for which this
         # matters a lot is 52x52.
-        def advance_hard(vmid=(m-1)/2.0, hmid=(n-1)/2.0, len=len):
+        def advance_hard(vmid=(m-1)/2.0, hmid=(n-1)/2.0, len=długość):
             # If some successor has only one exit, must take it.
             # Else favor successors with fewer exits.
             # Break ties via max distance from board centerpoint (favor
@@ -2228,7 +2228,7 @@ class Knights:
 
     def index2coords(self, index):
         assert 0 <= index < self.m * self.n
-        return divmod(index, self.n)
+        return dziel_i_reszta(index, self.n)
 
     def _init_board(self):
         succs = self.succs
@@ -2238,8 +2238,8 @@ class Knights:
 
         offsets = [( 1,  2), ( 2,  1), ( 2, -1), ( 1, -2),
                    (-1, -2), (-2, -1), (-2,  1), (-1,  2)]
-        rangen = range(n)
-        for i in range(m):
+        rangen = zakres(n)
+        for i in zakres(m):
             for j in rangen:
                 s = [c2i(i+io, j+jo) for io, jo in offsets
                                      if 0 <= i+io < m and
@@ -2254,11 +2254,11 @@ class Knights:
 
     def printsolution(self, x):
         m, n = self.m, self.n
-        assert len(x) == m*n
-        w = len(str(m*n))
-        format = "%" + str(w) + "d"
+        assert długość(x) == m*n
+        w = długość(tekst(m*n))
+        format = "%" + tekst(w) + "d"
 
-        squares = [[None] * n for i in range(m)]
+        squares = [[None] * n for i in zakres(m)]
         k = 1
         for i in x:
             i1, j1 = self.index2coords(i)
@@ -2266,11 +2266,11 @@ class Knights:
             k += 1
 
         sep = "+" + ("-" * w + "+") * n
-        print(sep)
-        for i in range(m):
+        wyświetl(sep)
+        for i in zakres(m):
             row = squares[i]
-            print("|" + "|".join(row) + "|")
-            print(sep)
+            wyświetl("|" + "|".join(row) + "|")
+            wyświetl(sep)
 
 conjoin_tests = """
 

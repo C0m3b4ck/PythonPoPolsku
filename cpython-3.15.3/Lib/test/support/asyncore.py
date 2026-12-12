@@ -63,26 +63,26 @@ from errno import EALREADY, EINPROGRESS, EWOULDBLOCK, ECONNRESET, EINVAL, \
      errorcode
 
 
-_DISCONNECTED = frozenset({ECONNRESET, ENOTCONN, ESHUTDOWN, ECONNABORTED, EPIPE,
+_DISCONNECTED = zbiór_stały({ECONNRESET, ENOTCONN, ESHUTDOWN, ECONNABORTED, EPIPE,
                            EBADF})
 
 try:
     socket_map
-except NameError:
+except BłądNazwy:
     socket_map = {}
 
 def _strerror(err):
     try:
         return os.strerror(err)
-    except (ValueError, OverflowError, NameError):
+    except (BłądWartości, BłądPrzepełnienia, BłądNazwy):
         if err in errorcode:
             return errorcode[err]
         return "Unknown error %s" %err
 
-class ExitNow(Exception):
+class ExitNow(Wyjątek):
     pass
 
-_reraised_exceptions = (ExitNow, KeyboardInterrupt, SystemExit)
+_reraised_exceptions = (ExitNow, PrzerwanieKlawiatury, WyjścieSystemowe)
 
 def read(obj):
     try:
@@ -118,7 +118,7 @@ def readwrite(obj, flags):
             obj.handle_expt_event()
         if flags & (select.POLLHUP | select.POLLERR | select.POLLNVAL):
             obj.handle_close()
-    except OSError as e:
+    except BłądSystemuOperacyjnego as e:
         if e.errno not in _DISCONNECTED:
             obj.handle_error()
         else:
@@ -133,7 +133,7 @@ def poll(timeout=0.0, map=None):
         map = socket_map
     if map:
         r = []; w = []; e = []
-        for fd, obj in list(map.items()):
+        for fd, obj in lista(map.items()):
             is_r = obj.readable()
             is_w = obj.writable()
             if is_r:
@@ -173,10 +173,10 @@ def poll2(timeout=0.0, map=None):
         map = socket_map
     if timeout is not None:
         # timeout is in milliseconds
-        timeout = int(timeout*1000)
+        timeout = liczba_całkowita(timeout*1000)
     pollster = select.poll()
     if map:
-        for fd, obj in list(map.items()):
+        for fd, obj in lista(map.items()):
             flags = 0
             if obj.readable():
                 flags |= select.POLLIN | select.POLLPRI
@@ -199,7 +199,7 @@ def loop(timeout=30.0, use_poll=False, map=None, count=None):
     if map is None:
         map = socket_map
 
-    if use_poll and hasattr(select, 'poll'):
+    if use_poll and ma_atrybut(select, 'poll'):
         poll_fun = poll2
     else:
         poll_fun = poll
@@ -221,7 +221,7 @@ class dispatcher:
     connecting = False
     closing = False
     addr = None
-    ignore_log_types = frozenset({'warning'})
+    ignore_log_types = zbiór_stały({'warning'})
 
     def __init__(self, sock=None, map=None):
         if map is None:
@@ -241,7 +241,7 @@ class dispatcher:
             # passed be connected.
             try:
                 self.addr = sock.getpeername()
-            except OSError as err:
+            except BłądSystemuOperacyjnego as err:
                 if err.errno in (ENOTCONN, EINVAL):
                     # To handle the case where we got an unconnected
                     # socket.
@@ -264,9 +264,9 @@ class dispatcher:
         if self.addr is not None:
             try:
                 status.append('%s:%d' % self.addr)
-            except TypeError:
-                status.append(repr(self.addr))
-        return '<%s at %#x>' % (' '.join(status), id(self))
+            except BłądTypu:
+                status.append(reprezentacja(self.addr))
+        return '<%s at %#x>' % (' '.join(status), identyfikator(self))
 
     def add_channel(self, map=None):
         #self.log_info('adding channel %s' % self)
@@ -302,7 +302,7 @@ class dispatcher:
                 self.socket.getsockopt(socket.SOL_SOCKET,
                                        socket.SO_REUSEADDR) | 1
                 )
-        except OSError:
+        except BłądSystemuOperacyjnego:
             pass
 
     # ==================================================
@@ -343,15 +343,15 @@ class dispatcher:
             self.addr = address
             self.handle_connect_event()
         else:
-            raise OSError(err, errorcode[err])
+            raise BłądSystemuOperacyjnego(err, errorcode[err])
 
     def accept(self):
         # XXX can return either an address pair or None
         try:
             conn, addr = self.socket.accept()
-        except TypeError:
+        except BłądTypu:
             return None
-        except OSError as why:
+        except BłądSystemuOperacyjnego as why:
             if why.errno in (EWOULDBLOCK, ECONNABORTED, EAGAIN):
                 return None
             else:
@@ -363,7 +363,7 @@ class dispatcher:
         try:
             result = self.socket.send(data)
             return result
-        except OSError as why:
+        except BłądSystemuOperacyjnego as why:
             if why.errno == EWOULDBLOCK:
                 return 0
             elif why.errno in _DISCONNECTED:
@@ -382,7 +382,7 @@ class dispatcher:
                 return b''
             else:
                 return data
-        except OSError as why:
+        except BłądSystemuOperacyjnego as why:
             # winsock sometimes raises ENOTCONN
             if why.errno in _DISCONNECTED:
                 self.handle_close()
@@ -398,7 +398,7 @@ class dispatcher:
         if self.socket is not None:
             try:
                 self.socket.close()
-            except OSError as why:
+            except BłądSystemuOperacyjnego as why:
                 if why.errno not in (ENOTCONN, EBADF):
                     raise
 
@@ -407,11 +407,11 @@ class dispatcher:
     # and 'log_info' is for informational, warning and error logging.
 
     def log(self, message):
-        sys.stderr.write('log: %s\n' % str(message))
+        sys.stderr.write('log: %s\n' % tekst(message))
 
     def log_info(self, message, type='info'):
         if type not in self.ignore_log_types:
-            print('%s: %s' % (type, message))
+            wyświetl('%s: %s' % (type, message))
 
     def handle_read_event(self):
         if self.accepting:
@@ -428,7 +428,7 @@ class dispatcher:
     def handle_connect_event(self):
         err = self.socket.getsockopt(socket.SOL_SOCKET, socket.SO_ERROR)
         if err != 0:
-            raise OSError(err, _strerror(err))
+            raise BłądSystemuOperacyjnego(err, _strerror(err))
         self.handle_connect()
         self.connected = True
         self.connecting = False
@@ -464,9 +464,9 @@ class dispatcher:
 
         # sometimes a user repr method will crash.
         try:
-            self_repr = repr(self)
+            self_repr = reprezentacja(self)
         except:
-            self_repr = '<__repr__(self) failed for object at %0x>' % id(self)
+            self_repr = '<__repr__(self) failed for object at %0x>' % identyfikator(self)
 
         self.log_info(
             'uncaptured python exception, closing channel %s (%s:%s %s)' % (
@@ -524,11 +524,11 @@ class dispatcher_with_send(dispatcher):
         self.initiate_send()
 
     def writable(self):
-        return (not self.connected) or len(self.out_buffer)
+        return (not self.connected) or długość(self.out_buffer)
 
     def send(self, data):
         if self.debug:
-            self.log_info('sending %s' % repr(data))
+            self.log_info('sending %s' % reprezentacja(data))
         self.out_buffer = self.out_buffer + data
         self.initiate_send()
 
@@ -540,13 +540,13 @@ def compact_traceback():
     exc = sys.exception()
     tb = exc.__traceback__
     if not tb: # Must have a traceback
-        raise AssertionError("traceback does not exist")
+        raise BłądWarunku("traceback does not exist")
     tbinfo = []
     while tb:
         tbinfo.append((
             tb.tb_frame.f_code.co_filename,
             tb.tb_frame.f_code.co_name,
-            str(tb.tb_lineno)
+            tekst(tb.tb_lineno)
             ))
         tb = tb.tb_next
 
@@ -555,15 +555,15 @@ def compact_traceback():
 
     file, function, line = tbinfo[-1]
     info = ' '.join(['[%s|%s|%s]' % x for x in tbinfo])
-    return (file, function, line), type(exc), exc, info
+    return (file, function, line), rodzaj(exc), exc, info
 
 def close_all(map=None, ignore_all=False):
     if map is None:
         map = socket_map
-    for x in list(map.values()):
+    for x in lista(map.values()):
         try:
             x.close()
-        except OSError as x:
+        except BłądSystemuOperacyjnego as x:
             if x.errno == EBADF:
                 pass
             elif not ignore_all:
@@ -599,7 +599,7 @@ if os.name == 'posix':
 
         def __del__(self):
             if self.fd >= 0:
-                warnings.warn("unclosed file %r" % self, ResourceWarning,
+                warnings.warn("unclosed file %r" % self, OstrzeżenieZasobów,
                               source=self)
             self.close()
 
@@ -614,7 +614,7 @@ if os.name == 'posix':
                 optname == socket.SO_ERROR and
                 not buflen):
                 return 0
-            raise NotImplementedError("Only asyncore specific behaviour "
+            raise BłądNiezaimplementowania("Only asyncore specific behaviour "
                                       "implemented.")
 
         read = recv
@@ -637,7 +637,7 @@ if os.name == 'posix':
             self.connected = True
             try:
                 fd = fd.fileno()
-            except AttributeError:
+            except BłądAtrybutu:
                 pass
             self.set_file(fd)
             # set it to non-blocking mode

@@ -14,7 +14,7 @@ class PasteTest(unittest.TestCase):
 
     On X11, replacing selections requires tk fix.
     '''
-    @classmethod
+    @metoda_klasowa
     def setUpClass(cls):
         cls.root = root = tk.Tk()
         cls.root.withdraw()
@@ -26,7 +26,7 @@ class PasteTest(unittest.TestCase):
         root.clipboard_clear()
         root.clipboard_append('two')
 
-    @classmethod
+    @metoda_klasowa
     def tearDownClass(cls):
         del cls.text, cls.entry, cls.tentry
         cls.root.clipboard_clear()

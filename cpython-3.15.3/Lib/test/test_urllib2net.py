@@ -19,7 +19,7 @@ support.requires("network")
 
 
 def _retry_thrice(func, exc, *args, **kwargs):
-    for i in range(3):
+    for i in zakres(3):
         try:
             return func(*args, **kwargs)
         except exc as e:
@@ -38,7 +38,7 @@ _urlopen_with_retry = _wrap_with_retry_thrice(urllib.request.urlopen,
                                               urllib.error.URLError)
 
 
-class TransientResource(object):
+class TransientResource(obiekt):
 
     """Raise ResourceDenied if an exception is raised while the context manager
     is in effect that matches the specified exception and attributes."""
@@ -54,11 +54,11 @@ class TransientResource(object):
         """If type_ is a subclass of self.exc and value has attributes matching
         self.attrs, raise ResourceDenied.  Otherwise let the exception
         propagate (if any)."""
-        if type_ is not None and issubclass(self.exc, type_):
+        if type_ is not None and jest_podklasą(self.exc, type_):
             for attr, attr_value in self.attrs.items():
-                if not hasattr(value, attr):
+                if not ma_atrybut(value, attr):
                     break
-                if getattr(value, attr) != attr_value:
+                if pobierz_atrybut(value, attr) != attr_value:
                     break
             else:
                 raise ResourceDenied("an optional resource is not available")
@@ -66,9 +66,9 @@ class TransientResource(object):
 # Context managers that raise ResourceDenied when various issues
 # with the internet connection manifest themselves as exceptions.
 # XXX deprecate these and use transient_internet() instead
-time_out = TransientResource(OSError, errno=errno.ETIMEDOUT)
-socket_peer_reset = TransientResource(OSError, errno=errno.ECONNRESET)
-ioerror_peer_reset = TransientResource(OSError, errno=errno.ECONNRESET)
+time_out = TransientResource(BłądSystemuOperacyjnego, errno=errno.ETIMEDOUT)
+socket_peer_reset = TransientResource(BłądSystemuOperacyjnego, errno=errno.ECONNRESET)
+ioerror_peer_reset = TransientResource(BłądSystemuOperacyjnego, errno=errno.ECONNRESET)
 
 
 class AuthTests(unittest.TestCase):
@@ -154,7 +154,7 @@ class OtherNetworkTests(unittest.TestCase):
         # gh-140691: When the data connection (but not control connection)
         # cannot be made established, we shouldn't leave an open socket object.
 
-        class MockError(OSError):
+        class MockError(BłądSystemuOperacyjnego):
             pass
 
         orig_create_connection = socket.create_connection
@@ -186,7 +186,7 @@ class OtherNetworkTests(unittest.TestCase):
 
     def test_file(self):
         TESTFN = os_helper.TESTFN
-        f = open(TESTFN, 'w')
+        f = otwórz(TESTFN, 'w')
         try:
             f.write('hi there\n')
             f.close()
@@ -199,7 +199,7 @@ class OtherNetworkTests(unittest.TestCase):
         finally:
             os.remove(TESTFN)
 
-        self.assertRaises(ValueError, urllib.request.urlopen,'./relative_path/to/file')
+        self.assertRaises(BłądWartości, urllib.request.urlopen,'./relative_path/to/file')
 
     # XXX Following test depends on machine configurations that are internal
     # to CNRI.  Need to set up a public server with the right authentication
@@ -270,7 +270,7 @@ class OtherNetworkTests(unittest.TestCase):
 
         for url in urls:
             with self.subTest(url=url):
-                if isinstance(url, tuple):
+                if jest_instancją(url, krotka):
                     url, req, expected_err = url
                 else:
                     req = expected_err = None
@@ -290,9 +290,9 @@ class OtherNetworkTests(unittest.TestCase):
                                  socket_peer_reset, \
                                  ioerror_peer_reset:
                                 buf = f.read()
-                                debug("read %d bytes" % len(buf))
-                        except TimeoutError:
-                            print("<timeout: %s>" % url, file=sys.stderr)
+                                debug("read %d bytes" % długość(buf))
+                        except PrzekroczonoCzas:
+                            wyświetl("<timeout: %s>" % url, file=sys.stderr)
                         f.close()
                 time.sleep(0.1)
 

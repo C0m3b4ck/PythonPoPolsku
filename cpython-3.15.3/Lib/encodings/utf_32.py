@@ -59,7 +59,7 @@ class IncrementalDecoder(codecs.BufferedIncrementalDecoder):
             elif byteorder == 1:
                 self.decoder = codecs.utf_32_be_decode
             elif consumed >= 4:
-                raise UnicodeDecodeError("utf-32", input, 0, 4, "Stream does not start with BOM")
+                raise BłądDekodowaniaUnicode("utf-32", input, 0, 4, "Stream does not start with BOM")
             return (output, consumed)
         return self.decoder(input, self.errors, final)
 
@@ -77,7 +77,7 @@ class IncrementalDecoder(codecs.BufferedIncrementalDecoder):
         # 2: endianness hasn't been determined yet
         if self.decoder is None:
             return (state, 2)
-        addstate = int((sys.byteorder == "big") !=
+        addstate = liczba_całkowita((sys.byteorder == "big") !=
                        (self.decoder is codecs.utf_32_be_decode))
         return (state, addstate)
 
@@ -122,7 +122,7 @@ class StreamReader(codecs.StreamReader):
         codecs.StreamReader.reset(self)
         try:
             del self.decode
-        except AttributeError:
+        except BłądAtrybutu:
             pass
 
     def decode(self, input, errors='strict'):
@@ -133,7 +133,7 @@ class StreamReader(codecs.StreamReader):
         elif byteorder == 1:
             self.decode = codecs.utf_32_be_decode
         elif consumed >= 4:
-            raise UnicodeDecodeError("utf-32", input, 0, 4, "Stream does not start with BOM")
+            raise BłądDekodowaniaUnicode("utf-32", input, 0, 4, "Stream does not start with BOM")
         return (object, consumed)
 
 ### encodings module API

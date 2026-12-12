@@ -9,11 +9,11 @@ __unittest = True
 
 
 def _call_if_exists(parent, attr):
-    func = getattr(parent, attr, lambda: None)
+    func = pobierz_atrybut(parent, attr, lambda: None)
     func()
 
 
-class BaseTestSuite(object):
+class BaseTestSuite(obiekt):
     """A simple test suite that doesn't provide class or module shared fixtures.
     """
     _cleanup = True
@@ -24,15 +24,15 @@ class BaseTestSuite(object):
         self.addTests(tests)
 
     def __repr__(self):
-        return "<%s tests=%s>" % (util.strclass(self.__class__), list(self))
+        return "<%s tests=%s>" % (util.strclass(self.__class__), lista(self))
 
     def __eq__(self, other):
-        if not isinstance(other, self.__class__):
-            return NotImplemented
-        return list(self) == list(other)
+        if not jest_instancją(other, self.__class__):
+            return Niezaimplementowane
+        return lista(self) == lista(other)
 
     def __iter__(self):
-        return iter(self._tests)
+        return iterator(self._tests)
 
     def countTestCases(self):
         cases = self._removed_tests
@@ -43,22 +43,22 @@ class BaseTestSuite(object):
 
     def addTest(self, test):
         # sanity checks
-        if not callable(test):
-            raise TypeError("{} is not callable".format(repr(test)))
-        if isinstance(test, type) and issubclass(test,
+        if not wywoływalny(test):
+            raise BłądTypu("{} is not callable".format(reprezentacja(test)))
+        if jest_instancją(test, rodzaj) and jest_podklasą(test,
                                                  (case.TestCase, TestSuite)):
-            raise TypeError("TestCases and TestSuites must be instantiated "
+            raise BłądTypu("TestCases and TestSuites must be instantiated "
                             "before passing them to addTest()")
         self._tests.append(test)
 
     def addTests(self, tests):
-        if isinstance(tests, str):
-            raise TypeError("tests must be an iterable of tests, not a string")
+        if jest_instancją(tests, tekst):
+            raise BłądTypu("tests must be an iterable of tests, not a string")
         for test in tests:
             self.addTest(test)
 
     def run(self, result):
-        for index, test in enumerate(self):
+        for index, test in wylicz(self):
             if result.shouldStop:
                 break
             test(result)
@@ -70,13 +70,13 @@ class BaseTestSuite(object):
         """Stop holding a reference to the TestCase at index."""
         try:
             test = self._tests[index]
-        except TypeError:
+        except BłądTypu:
             # support for suite implementations that have overridden self._tests
             pass
         else:
             # Some unittest tests add non TestCase/TestSuite objects to
             # the suite.
-            if hasattr(test, 'countTestCases'):
+            if ma_atrybut(test, 'countTestCases'):
                 self._removed_tests += test.countTestCases()
             self._tests[index] = None
 
@@ -101,10 +101,10 @@ class TestSuite(BaseTestSuite):
 
     def run(self, result, debug=False):
         topLevel = False
-        if getattr(result, '_testRunEntered', False) is False:
+        if pobierz_atrybut(result, '_testRunEntered', False) is False:
             result._testRunEntered = topLevel = True
 
-        for index, test in enumerate(self):
+        for index, test in wylicz(self):
             if result.shouldStop:
                 break
 
@@ -114,8 +114,8 @@ class TestSuite(BaseTestSuite):
                 self._handleClassSetUp(test, result)
                 result._previousTestClass = test.__class__
 
-                if (getattr(test.__class__, '_classSetupFailed', False) or
-                    getattr(result, '_moduleSetUpFailed', False)):
+                if (pobierz_atrybut(test.__class__, '_classSetupFailed', False) or
+                    pobierz_atrybut(result, '_moduleSetUpFailed', False)):
                     continue
 
             if not debug:
@@ -140,37 +140,37 @@ class TestSuite(BaseTestSuite):
     ################################
 
     def _handleClassSetUp(self, test, result):
-        previousClass = getattr(result, '_previousTestClass', None)
+        previousClass = pobierz_atrybut(result, '_previousTestClass', None)
         currentClass = test.__class__
         if currentClass == previousClass:
             return
         if result._moduleSetUpFailed:
             return
-        if getattr(currentClass, "__unittest_skip__", False):
+        if pobierz_atrybut(currentClass, "__unittest_skip__", False):
             return
 
         failed = False
         try:
             currentClass._classSetupFailed = False
-        except TypeError:
+        except BłądTypu:
             # test may actually be a function
             # so its class will be a builtin-type
             pass
 
-        setUpClass = getattr(currentClass, 'setUpClass', None)
-        doClassCleanups = getattr(currentClass, 'doClassCleanups', None)
+        setUpClass = pobierz_atrybut(currentClass, 'setUpClass', None)
+        doClassCleanups = pobierz_atrybut(currentClass, 'doClassCleanups', None)
         if setUpClass is not None:
             _call_if_exists(result, '_setupStdout')
             try:
                 try:
                     setUpClass()
-                except Exception as e:
-                    if isinstance(result, _DebugResult):
+                except Wyjątek as e:
+                    if jest_instancją(result, _DebugResult):
                         raise
                     failed = True
                     try:
                         currentClass._classSetupFailed = True
-                    except TypeError:
+                    except BłądTypu:
                         pass
                     className = util.strclass(currentClass)
                     self._createClassOrModuleLevelException(result, e,
@@ -187,7 +187,7 @@ class TestSuite(BaseTestSuite):
 
     def _get_previous_module(self, result):
         previousModule = None
-        previousClass = getattr(result, '_previousTestClass', None)
+        previousClass = pobierz_atrybut(result, '_previousTestClass', None)
         if previousClass is not None:
             previousModule = previousClass.__module__
         return previousModule
@@ -205,16 +205,16 @@ class TestSuite(BaseTestSuite):
         result._moduleSetUpFailed = False
         try:
             module = sys.modules[currentModule]
-        except KeyError:
+        except BłądKlucza:
             return
-        setUpModule = getattr(module, 'setUpModule', None)
+        setUpModule = pobierz_atrybut(module, 'setUpModule', None)
         if setUpModule is not None:
             _call_if_exists(result, '_setupStdout')
             try:
                 try:
                     setUpModule()
-                except Exception as e:
-                    if isinstance(result, _DebugResult):
+                except Wyjątek as e:
+                    if jest_instancją(result, _DebugResult):
                         raise
                     result._moduleSetUpFailed = True
                     self._createClassOrModuleLevelException(result, e,
@@ -223,12 +223,12 @@ class TestSuite(BaseTestSuite):
                 if result._moduleSetUpFailed:
                     try:
                         case.doModuleCleanups()
-                    except ExceptionGroup as eg:
+                    except GrupaWyjątków as eg:
                         for e in eg.exceptions:
                             self._createClassOrModuleLevelException(result, e,
                                                                     'setUpModule',
                                                                     currentModule)
-                    except Exception as e:
+                    except Wyjątek as e:
                         self._createClassOrModuleLevelException(result, e,
                                                                 'setUpModule',
                                                                 currentModule)
@@ -243,12 +243,12 @@ class TestSuite(BaseTestSuite):
     def _addClassOrModuleLevelException(self, result, exc, errorName,
                                         info=None):
         error = _ErrorHolder(errorName)
-        addSkip = getattr(result, 'addSkip', None)
-        if addSkip is not None and isinstance(exc, case.SkipTest):
-            addSkip(error, str(exc))
+        addSkip = pobierz_atrybut(result, 'addSkip', None)
+        if addSkip is not None and jest_instancją(exc, case.SkipTest):
+            addSkip(error, tekst(exc))
         else:
             if not info:
-                result.addError(error, (type(exc), exc, exc.__traceback__))
+                result.addError(error, (rodzaj(exc), exc, exc.__traceback__))
             else:
                 result.addError(error, info)
 
@@ -261,32 +261,32 @@ class TestSuite(BaseTestSuite):
 
         try:
             module = sys.modules[previousModule]
-        except KeyError:
+        except BłądKlucza:
             return
 
         _call_if_exists(result, '_setupStdout')
         try:
-            tearDownModule = getattr(module, 'tearDownModule', None)
+            tearDownModule = pobierz_atrybut(module, 'tearDownModule', None)
             if tearDownModule is not None:
                 try:
                     tearDownModule()
-                except Exception as e:
-                    if isinstance(result, _DebugResult):
+                except Wyjątek as e:
+                    if jest_instancją(result, _DebugResult):
                         raise
                     self._createClassOrModuleLevelException(result, e,
                                                             'tearDownModule',
                                                             previousModule)
             try:
                 case.doModuleCleanups()
-            except ExceptionGroup as eg:
-                if isinstance(result, _DebugResult):
+            except GrupaWyjątków as eg:
+                if jest_instancją(result, _DebugResult):
                     raise
                 for e in eg.exceptions:
                     self._createClassOrModuleLevelException(result, e,
                                                             'tearDownModule',
                                                             previousModule)
-            except Exception as e:
-                if isinstance(result, _DebugResult):
+            except Wyjątek as e:
+                if jest_instancją(result, _DebugResult):
                     raise
                 self._createClassOrModuleLevelException(result, e,
                                                         'tearDownModule',
@@ -295,19 +295,19 @@ class TestSuite(BaseTestSuite):
             _call_if_exists(result, '_restoreStdout')
 
     def _tearDownPreviousClass(self, test, result):
-        previousClass = getattr(result, '_previousTestClass', None)
+        previousClass = pobierz_atrybut(result, '_previousTestClass', None)
         currentClass = test.__class__
         if currentClass == previousClass or previousClass is None:
             return
-        if getattr(previousClass, '_classSetupFailed', False):
+        if pobierz_atrybut(previousClass, '_classSetupFailed', False):
             return
-        if getattr(result, '_moduleSetUpFailed', False):
+        if pobierz_atrybut(result, '_moduleSetUpFailed', False):
             return
-        if getattr(previousClass, "__unittest_skip__", False):
+        if pobierz_atrybut(previousClass, "__unittest_skip__", False):
             return
 
-        tearDownClass = getattr(previousClass, 'tearDownClass', None)
-        doClassCleanups = getattr(previousClass, 'doClassCleanups', None)
+        tearDownClass = pobierz_atrybut(previousClass, 'tearDownClass', None)
+        doClassCleanups = pobierz_atrybut(previousClass, 'doClassCleanups', None)
         if tearDownClass is None and doClassCleanups is None:
             return
 
@@ -316,8 +316,8 @@ class TestSuite(BaseTestSuite):
             if tearDownClass is not None:
                 try:
                     tearDownClass()
-                except Exception as e:
-                    if isinstance(result, _DebugResult):
+                except Wyjątek as e:
+                    if jest_instancją(result, _DebugResult):
                         raise
                     className = util.strclass(previousClass)
                     self._createClassOrModuleLevelException(result, e,
@@ -326,7 +326,7 @@ class TestSuite(BaseTestSuite):
             if doClassCleanups is not None:
                 doClassCleanups()
                 for exc_info in previousClass.tearDown_exceptions:
-                    if isinstance(result, _DebugResult):
+                    if jest_instancją(result, _DebugResult):
                         raise exc_info[1]
                     className = util.strclass(previousClass)
                     self._createClassOrModuleLevelException(result, exc_info[1],
@@ -337,7 +337,7 @@ class TestSuite(BaseTestSuite):
             _call_if_exists(result, '_restoreStdout')
 
 
-class _ErrorHolder(object):
+class _ErrorHolder(obiekt):
     """
     Placeholder for a TestCase inside a result. As far as a TestResult
     is concerned, this looks exactly like a unit test. Used to insert
@@ -378,13 +378,13 @@ class _ErrorHolder(object):
 def _isnotsuite(test):
     "A crude way to tell apart testcases and suites with duck-typing"
     try:
-        iter(test)
-    except TypeError:
+        iterator(test)
+    except BłądTypu:
         return True
     return False
 
 
-class _DebugResult(object):
+class _DebugResult(obiekt):
     "Used by the TestSuite to hold previous class when running in debug."
     _previousTestClass = None
     _moduleSetUpFailed = False

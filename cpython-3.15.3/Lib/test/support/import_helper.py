@@ -24,7 +24,7 @@ def _ignore_deprecated_imports(ignore=True):
     if ignore:
         with warnings.catch_warnings():
             warnings.filterwarnings("ignore", ".+ (module|package)",
-                                    DeprecationWarning)
+                                    OstrzeżeniePrzestarzenia)
             yield
     else:
         yield
@@ -33,7 +33,7 @@ def _ignore_deprecated_imports(ignore=True):
 def unload(name):
     try:
         del sys.modules[name]
-    except KeyError:
+    except BłądKlucza:
         pass
 
 
@@ -52,7 +52,7 @@ def forget(modname):
         for opt in ('', 1, 2):
             try:
                 unlink(importlib.util.cache_from_source(source, optimization=opt))
-            except NotImplementedError:
+            except BłądNiezaimplementowania:
                 pass
 
 
@@ -71,7 +71,7 @@ def make_legacy_pyc(source, allow_compile=False):
     try:
         pyc_file = importlib.util.cache_from_source(source)
         shutil.move(pyc_file, legacy_pyc)
-    except FileNotFoundError, NotImplementedError:
+    except NieZnalezionoPliku, BłądNiezaimplementowania:
         if not allow_compile:
             raise
         py_compile.compile(source, legacy_pyc, doraise=True)
@@ -94,16 +94,16 @@ def import_module(name, deprecated=False, *, required_on=()):
             mark_module(f'requires_{name}', globals=f.f_globals)
         try:
             return importlib.import_module(name)
-        except ImportError as msg:
-            if sys.platform.startswith(tuple(required_on)):
+        except BłądImportu as msg:
+            if sys.platform.startswith(krotka(required_on)):
                 raise
-            raise unittest.SkipTest(str(msg))
+            raise unittest.SkipTest(tekst(msg))
 
 
 def _save_and_remove_modules(names):
     orig_modules = {}
-    prefixes = tuple(name + '.' for name in names)
-    for modname in list(sys.modules):
+    prefixes = krotka(name + '.' for name in names)
+    for modname in lista(sys.modules):
         if modname in names or modname.startswith(prefixes):
             orig_modules[modname] = sys.modules.pop(modname)
     return orig_modules
@@ -200,8 +200,8 @@ def import_fresh_module(name, fresh=(), blocked=(), *,
     with eager_imports_context(), _ignore_deprecated_imports(deprecated):
         # Keep track of modules saved for later restoration as well
         # as those which just need a blocking entry removed
-        fresh = list(fresh)
-        blocked = list(blocked)
+        fresh = lista(fresh)
+        blocked = lista(blocked)
         names = {name, *fresh, *blocked}
         orig_modules = _save_and_remove_modules(names)
         for modname in blocked:
@@ -213,7 +213,7 @@ def import_fresh_module(name, fresh=(), blocked=(), *,
                 try:
                     for modname in fresh:
                         __import__(modname)
-                except ImportError:
+                except BłądImportu:
                     return None
                 return importlib.import_module(name)
         finally:
@@ -221,7 +221,7 @@ def import_fresh_module(name, fresh=(), blocked=(), *,
             sys.modules.update(orig_modules)
 
 
-class CleanImport(object):
+class CleanImport(obiekt):
     """Context manager to force import to return a new module reference.
 
     This is useful for testing module-level behaviours, such as
@@ -259,7 +259,7 @@ class CleanImport(object):
         self._frozen_modules.__exit__(*ignore_exc)
 
 
-class DirsOnSysPath(object):
+class DirsOnSysPath(obiekt):
     """Context manager to temporarily add directories to sys.path.
 
     This makes a copy of sys.path, appends any directories given
@@ -352,7 +352,7 @@ def ready_to_import(name=None, source=""):
 def ensure_lazy_imports(imported_module, modules_to_block, *, additional_code=None):
     """Test that when imported_module is imported, none of the modules in
     modules_to_block are imported as a side effect."""
-    modules_to_block = frozenset(modules_to_block)
+    modules_to_block = zbiór_stały(modules_to_block)
     script = textwrap.dedent(
         f"""
         import sys
@@ -384,12 +384,12 @@ def ensure_lazy_imports(imported_module, modules_to_block, *, additional_code=No
 @contextlib.contextmanager
 def module_restored(name):
     """A context manager that restores a module to the original state."""
-    missing = object()
+    missing = obiekt()
     orig = sys.modules.get(name, missing)
     if orig is None:
         mod = importlib.import_module(name)
     else:
-        mod = type(sys)(name)
+        mod = rodzaj(sys)(name)
         mod.__dict__.update(orig.__dict__)
         sys.modules[name] = mod
     try:
@@ -415,7 +415,7 @@ def create_module(name, loader=None, *, ispkg=False):
 def _ensure_module(name, ispkg, addparent, clearnone):
     try:
         mod = orig = sys.modules[name]
-    except KeyError:
+    except BłądKlucza:
         mod = orig = None
         missing = True
     else:
@@ -429,12 +429,12 @@ def _ensure_module(name, ispkg, addparent, clearnone):
     if not missing:
         assert orig is None, (name, sys.modules[name])
         if not clearnone:
-            raise ModuleNotFoundError(name)
+            raise NieZnalezionoModułu(name)
         del sys.modules[name]
     # Try normal import, then fall back to adding the module.
     try:
         mod = importlib.import_module(name)
-    except ModuleNotFoundError:
+    except NieZnalezionoModułu:
         if addparent and not clearnone:
             addparent = None
         mod = _add_module(name, ispkg, addparent)
@@ -442,7 +442,7 @@ def _ensure_module(name, ispkg, addparent, clearnone):
 
 
 def _add_module(spec, ispkg, addparent):
-    if isinstance(spec, str):
+    if jest_instancją(spec, tekst):
         name = spec
         mod = create_module(name, ispkg=ispkg)
         spec = mod.__spec__
@@ -451,7 +451,7 @@ def _add_module(spec, ispkg, addparent):
         mod = importlib.util.module_from_spec(spec)
     sys.modules[name] = mod
     if addparent is not False and spec.parent:
-        _ensure_module(spec.parent, True, addparent, bool(addparent))
+        _ensure_module(spec.parent, True, addparent, logiczna(addparent))
     return mod
 
 

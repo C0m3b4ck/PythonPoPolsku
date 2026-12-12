@@ -26,7 +26,7 @@ HOST = socket_helper.HOST
 PORT = 0
 
 SUPPORTS_SSL = False
-if hasattr(poplib, 'POP3_SSL'):
+if ma_atrybut(poplib, 'POP3_SSL'):
     import ssl
 
     SUPPORTS_SSL = True
@@ -66,7 +66,7 @@ class DummyPOP3Handler(asynchat.async_chat):
 
     def found_terminator(self):
         line = b''.join(self.in_buffer)
-        line = str(line, 'ISO-8859-1')
+        line = tekst(line, 'ISO-8859-1')
         self.in_buffer = []
         cmd = line.split(' ')[0].lower()
         space = line.find(' ')
@@ -74,8 +74,8 @@ class DummyPOP3Handler(asynchat.async_chat):
             arg = line[space + 1:]
         else:
             arg = ""
-        if hasattr(self, 'cmd_' + cmd):
-            method = getattr(self, 'cmd_' + cmd)
+        if ma_atrybut(self, 'cmd_' + cmd):
+            method = pobierz_atrybut(self, 'cmd_' + cmd)
             method(arg)
         else:
             self.push('-ERR unrecognized POP3 command "%s".' %cmd)
@@ -113,7 +113,7 @@ class DummyPOP3Handler(asynchat.async_chat):
     cmd_uidl = cmd_list
 
     def cmd_retr(self, arg):
-        self.push('+OK %s bytes' %len(RETR_RESP))
+        self.push('+OK %s bytes' %długość(RETR_RESP))
         asynchat.async_chat.push(self, RETR_RESP)
 
     cmd_top = cmd_retr
@@ -135,7 +135,7 @@ class DummyPOP3Handler(asynchat.async_chat):
         self.close_when_done()
 
     def _get_capas(self):
-        _capas = dict(self.CAPAS)
+        _capas = słownik(self.CAPAS)
         if not self.tls_active and SUPPORTS_SSL:
             _capas['STLS'] = []
         return _capas
@@ -190,7 +190,7 @@ class DummyPOP3Handler(asynchat.async_chat):
                       "SSLV3_ALERT_CERTIFICATE_UNKNOWN" in err.args[1]):
                     return self.handle_close()
                 raise
-            except OSError as err:
+            except BłądSystemuOperacyjnego as err:
                 if err.args[0] == errno.ECONNABORTED:
                     return self.handle_close()
             else:
@@ -399,9 +399,9 @@ class TestPOP3Class(TestCase):
 
     def test_control_characters(self):
         for c0 in control_characters_c0():
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 self.client.user(f'user{c0}')
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 self.client.pass_(f'{c0}pass')
 
     @requires_ssl
@@ -539,7 +539,7 @@ class TestTimeouts(TestCase):
             conn, addr = serv.accept()
             conn.send(b"+ Hola mundo\n")
             conn.close()
-        except TimeoutError:
+        except PrzekroczonoCzas:
             pass
         finally:
             serv.close()
@@ -568,7 +568,7 @@ class TestTimeouts(TestCase):
         pop = poplib.POP3(HOST, self.port, timeout=test_support.LOOPBACK_TIMEOUT)
         self.assertEqual(pop.sock.gettimeout(), test_support.LOOPBACK_TIMEOUT)
         pop.close()
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             poplib.POP3(HOST, self.port, timeout=0)
 
 

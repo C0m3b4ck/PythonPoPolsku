@@ -100,8 +100,8 @@ class EmailPolicy(Policy):
         # Ensure that each new instance gets a unique header factory
         # (as opposed to clones, which share the factory).
         if 'header_factory' not in kw:
-            object.__setattr__(self, 'header_factory', HeaderRegistry())
-        super().__init__(**kw)
+            obiekt.__setattr__(self, 'header_factory', HeaderRegistry())
+        nadklasa().__init__(**kw)
 
     def header_max_count(self, name):
         """+
@@ -145,12 +145,12 @@ class EmailPolicy(Policy):
 
         """
         validate_header_name(name)
-        if hasattr(value, 'name') and value.name.lower() == name.lower():
+        if ma_atrybut(value, 'name') and value.name.lower() == name.lower():
             return (name, value)
-        if isinstance(value, str) and len(value.splitlines())>1:
+        if jest_instancją(value, tekst) and długość(value.splitlines())>1:
             # XXX this error message isn't quite right when we use splitlines
             # (see issue 22233), but I'm not sure what should happen here.
-            raise ValueError("Header values may not contain linefeed "
+            raise BłądWartości("Header values may not contain linefeed "
                              "or carriage return characters")
         return (name, self.header_factory(name, value))
 
@@ -163,7 +163,7 @@ class EmailPolicy(Policy):
         into the Unicode unknown-character glyph.
 
         """
-        if hasattr(value, 'name'):
+        if ma_atrybut(value, 'name'):
             return value
         # We can't use splitlines here because it splits on more than \r and \n.
         value = ''.join(linesep_splitter.split(value))
@@ -209,15 +209,15 @@ class EmailPolicy(Policy):
         return folded.encode(charset, 'surrogateescape')
 
     def _fold(self, name, value, refold_binary=False):
-        if hasattr(value, 'name'):
+        if ma_atrybut(value, 'name'):
             return value.fold(policy=self)
         maxlen = self.max_line_length if self.max_line_length else sys.maxsize
         # We can't use splitlines here because it splits on more than \r and \n.
         lines = linesep_splitter.split(value)
         refold = (self.refold_source == 'all' or
                   self.refold_source == 'long' and
-                    (lines and len(lines[0])+len(name)+2 > maxlen or
-                     any(len(x) > maxlen for x in lines[1:])))
+                    (lines and długość(lines[0])+długość(name)+2 > maxlen or
+                     którakolwiek(długość(x) > maxlen for x in lines[1:])))
 
         if not refold:
             if not self.utf8:

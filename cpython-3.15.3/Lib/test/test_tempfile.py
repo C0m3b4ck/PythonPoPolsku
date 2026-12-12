@@ -25,7 +25,7 @@ from test.support import warnings_helper
 
 
 has_textmode = (tempfile._text_openflags != tempfile._bin_openflags)
-has_spawnl = hasattr(os, 'spawnl')
+has_spawnl = ma_atrybut(os, 'spawnl')
 
 # TEST_FILES may need to be tweaked for systems depending on the maximum
 # number of files that can be opened at one time (see ulimit -n)
@@ -40,44 +40,44 @@ else:
 
 class TestLowLevelInternals(unittest.TestCase):
     def test_infer_return_type_singles(self):
-        self.assertIs(str, tempfile._infer_return_type(''))
-        self.assertIs(bytes, tempfile._infer_return_type(b''))
-        self.assertIs(str, tempfile._infer_return_type(None))
+        self.assertIs(tekst, tempfile._infer_return_type(''))
+        self.assertIs(bajty, tempfile._infer_return_type(b''))
+        self.assertIs(tekst, tempfile._infer_return_type(None))
 
     def test_infer_return_type_multiples(self):
-        self.assertIs(str, tempfile._infer_return_type('', ''))
-        self.assertIs(bytes, tempfile._infer_return_type(b'', b''))
-        with self.assertRaises(TypeError):
+        self.assertIs(tekst, tempfile._infer_return_type('', ''))
+        self.assertIs(bajty, tempfile._infer_return_type(b'', b''))
+        with self.assertRaises(BłądTypu):
             tempfile._infer_return_type('', b'')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             tempfile._infer_return_type(b'', '')
 
     def test_infer_return_type_multiples_and_none(self):
-        self.assertIs(str, tempfile._infer_return_type(None, ''))
-        self.assertIs(str, tempfile._infer_return_type('', None))
-        self.assertIs(str, tempfile._infer_return_type(None, None))
-        self.assertIs(bytes, tempfile._infer_return_type(b'', None))
-        self.assertIs(bytes, tempfile._infer_return_type(None, b''))
-        with self.assertRaises(TypeError):
+        self.assertIs(tekst, tempfile._infer_return_type(None, ''))
+        self.assertIs(tekst, tempfile._infer_return_type('', None))
+        self.assertIs(tekst, tempfile._infer_return_type(None, None))
+        self.assertIs(bajty, tempfile._infer_return_type(b'', None))
+        self.assertIs(bajty, tempfile._infer_return_type(None, b''))
+        with self.assertRaises(BłądTypu):
             tempfile._infer_return_type('', None, b'')
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             tempfile._infer_return_type(b'', None, '')
 
     def test_infer_return_type_pathlib(self):
-        self.assertIs(str, tempfile._infer_return_type(os_helper.FakePath('/')))
+        self.assertIs(tekst, tempfile._infer_return_type(os_helper.FakePath('/')))
 
     def test_infer_return_type_pathlike(self):
         Path = os_helper.FakePath
-        self.assertIs(str, tempfile._infer_return_type(Path('/')))
-        self.assertIs(bytes, tempfile._infer_return_type(Path(b'/')))
-        self.assertIs(str, tempfile._infer_return_type('', Path('')))
-        self.assertIs(bytes, tempfile._infer_return_type(b'', Path(b'')))
-        self.assertIs(bytes, tempfile._infer_return_type(None, Path(b'')))
-        self.assertIs(str, tempfile._infer_return_type(None, Path('')))
+        self.assertIs(tekst, tempfile._infer_return_type(Path('/')))
+        self.assertIs(bajty, tempfile._infer_return_type(Path(b'/')))
+        self.assertIs(tekst, tempfile._infer_return_type('', Path('')))
+        self.assertIs(bajty, tempfile._infer_return_type(b'', Path(b'')))
+        self.assertIs(bajty, tempfile._infer_return_type(None, Path(b'')))
+        self.assertIs(tekst, tempfile._infer_return_type(None, Path('')))
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             tempfile._infer_return_type('', Path(b''))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             tempfile._infer_return_type(b'', Path(''))
 
 # Common functionality.
@@ -89,30 +89,30 @@ class BaseTestCase(unittest.TestCase):
 
     def setUp(self):
         self.enterContext(warnings_helper.check_warnings())
-        warnings.filterwarnings("ignore", category=RuntimeWarning,
+        warnings.filterwarnings("ignore", category=OstrzeżenieWykonania,
                                 message="mktemp", module=__name__)
 
     def nameCheck(self, name, dir, pre, suf):
         (ndir, nbase) = os.path.split(name)
-        npre  = nbase[:len(pre)]
-        nsuf  = nbase[len(nbase)-len(suf):]
+        npre  = nbase[:długość(pre)]
+        nsuf  = nbase[długość(nbase)-długość(suf):]
 
         if dir is not None:
             self.assertIs(
-                type(name),
-                str
-                if type(dir) is str or isinstance(dir, os.PathLike) else
-                bytes,
+                rodzaj(name),
+                tekst
+                if rodzaj(dir) is tekst or jest_instancją(dir, os.PathLike) else
+                bajty,
                 "unexpected return type",
             )
         if pre is not None:
-            self.assertIs(type(name), str if type(pre) is str else bytes,
+            self.assertIs(rodzaj(name), tekst if rodzaj(pre) is tekst else bajty,
                           "unexpected return type")
         if suf is not None:
-            self.assertIs(type(name), str if type(suf) is str else bytes,
+            self.assertIs(rodzaj(name), tekst if rodzaj(suf) is tekst else bajty,
                           "unexpected return type")
         if (dir, pre, suf) == (None, None, None):
-            self.assertIs(type(name), str, "default return type must be str")
+            self.assertIs(rodzaj(name), tekst, "default return type must be str")
 
         # check for equality of the absolute paths!
         self.assertEqual(os.path.abspath(ndir), os.path.abspath(dir),
@@ -122,8 +122,8 @@ class BaseTestCase(unittest.TestCase):
         self.assertEqual(nsuf, suf,
                          "file %r does not end with %r" % (nbase, suf))
 
-        nbase = nbase[len(pre):len(nbase)-len(suf)]
-        check = self.str_check if isinstance(nbase, str) else self.b_check
+        nbase = nbase[długość(pre):długość(nbase)-długość(suf)]
+        check = self.str_check if jest_instancją(nbase, tekst) else self.b_check
         self.assertTrue(check.match(nbase),
                         "random characters %r do not match %r"
                         % (nbase, check.pattern))
@@ -155,7 +155,7 @@ class TestExports(BaseTestCase):
         for key in dict:
             if key[0] != '_' and key not in expected:
                 unexp.append(key)
-        self.assertTrue(len(unexp) == 0,
+        self.assertTrue(długość(unexp) == 0,
                         "unexpected keys: %s" % unexp)
 
 
@@ -164,11 +164,11 @@ class TestRandomNameSequence(BaseTestCase):
 
     def setUp(self):
         self.r = tempfile._RandomNameSequence()
-        super().setUp()
+        nadklasa().setUp()
 
     def test_get_eight_char_str(self):
         # _RandomNameSequence returns a eight-character string
-        s = next(self.r)
+        s = następny(self.r)
         self.nameCheck(s, '', '', '')
 
     def test_many(self):
@@ -176,8 +176,8 @@ class TestRandomNameSequence(BaseTestCase):
 
         dict = {}
         r = self.r
-        for i in range(TEST_FILES):
-            s = next(r)
+        for i in zakres(TEST_FILES):
+            s = następny(r)
             self.nameCheck(s, '', '', '')
             self.assertNotIn(s, dict)
             dict[s] = 1
@@ -203,15 +203,15 @@ class TestRandomNameSequence(BaseTestCase):
             if not pid:
                 # child process
                 os.close(read_fd)
-                os.write(write_fd, next(self.r).encode("ascii"))
+                os.write(write_fd, następny(self.r).encode("ascii"))
                 os.close(write_fd)
                 # bypass the normal exit handlers- leave those to
                 # the parent.
                 os._exit(0)
 
             # parent process
-            parent_value = next(self.r)
-            child_value = os.read(read_fd, len(parent_value)).decode("ascii")
+            parent_value = następny(self.r)
+            child_value = os.read(read_fd, długość(parent_value)).decode("ascii")
         finally:
             if pid:
                 support.wait_process(pid, exitcode=0)
@@ -230,9 +230,9 @@ class TestCandidateTempdirList(BaseTestCase):
 
         cand = tempfile._candidate_tempdir_list()
 
-        self.assertFalse(len(cand) == 0)
+        self.assertFalse(długość(cand) == 0)
         for c in cand:
-            self.assertIsInstance(c, str)
+            self.assertIsInstance(c, tekst)
 
     def test_wanted_dirs(self):
         # _candidate_tempdir_list contains the expected directories
@@ -248,12 +248,12 @@ class TestCandidateTempdirList(BaseTestCase):
 
             for envname in 'TMPDIR', 'TEMP', 'TMP':
                 dirname = os.getenv(envname)
-                if not dirname: raise ValueError
+                if not dirname: raise BłądWartości
                 self.assertIn(dirname, cand)
 
             try:
                 dirname = os.getcwd()
-            except (AttributeError, OSError):
+            except (BłądAtrybutu, BłądSystemuOperacyjnego):
                 dirname = os.curdir
 
             self.assertIn(dirname, cand)
@@ -281,17 +281,17 @@ class TestGetDefaultTempdir(BaseTestCase):
                 self.assertEqual(os.listdir(our_temp_directory), [])
 
                 def raise_OSError(*args, **kwargs):
-                    raise OSError()
+                    raise BłądSystemuOperacyjnego()
 
                 with support.swap_attr(os, "open", raise_OSError):
                     # test again with failing os.open()
-                    with self.assertRaises(FileNotFoundError):
+                    with self.assertRaises(NieZnalezionoPliku):
                         tempfile._get_default_tempdir()
                     self.assertEqual(os.listdir(our_temp_directory), [])
 
                 with support.swap_attr(os, "write", raise_OSError):
                     # test again with failing os.write()
-                    with self.assertRaises(FileNotFoundError):
+                    with self.assertRaises(NieZnalezionoPliku):
                         tempfile._get_default_tempdir()
                     self.assertEqual(os.listdir(our_temp_directory), [])
 
@@ -325,7 +325,7 @@ def _inside_empty_temp_dir():
 def _mock_candidate_names(*names):
     return support.swap_attr(tempfile,
                              '_get_candidate_names',
-                             lambda: iter(names))
+                             lambda: iterator(names))
 
 
 class TestBadTempdir:
@@ -347,14 +347,14 @@ class TestBadTempdir:
                 # Check that the directory is read-only.
                 try:
                     os.mkdir(probe)
-                except PermissionError:
+                except BłądUprawnień:
                     pass
                 else:
                     os.rmdir(probe)
                     self.skipTest("can't set the directory read-only")
                 # gh-66305: Now it takes a split second, but previously
                 # it took about 10 days on Windows.
-                with self.assertRaises(PermissionError):
+                with self.assertRaises(BłądUprawnień):
                     self.make_temp()
             finally:
                 if os.name == 'nt':
@@ -370,15 +370,15 @@ class TestBadTempdir:
         with _inside_empty_temp_dir():
             tempdir = os.path.join(tempfile.tempdir, 'nonexistent')
             with support.swap_attr(tempfile, 'tempdir', tempdir):
-                with self.assertRaises(FileNotFoundError):
+                with self.assertRaises(NieZnalezionoPliku):
                     self.make_temp()
 
     def test_non_directory(self):
         with _inside_empty_temp_dir():
             tempdir = os.path.join(tempfile.tempdir, 'file')
-            open(tempdir, 'wb').close()
+            otwórz(tempdir, 'wb').close()
             with support.swap_attr(tempfile, 'tempdir', tempdir):
-                with self.assertRaises((NotADirectoryError, FileNotFoundError)):
+                with self.assertRaises((ToNieJestKatalog, NieZnalezionoPliku)):
                     self.make_temp()
 
 
@@ -408,7 +408,7 @@ class TestMkstempInner(TestBadTempdir, BaseTestCase):
     def do_create(self, dir=None, pre=None, suf=None, bin=1):
         output_type = tempfile._infer_return_type(dir, pre, suf)
         if dir is None:
-            if output_type is str:
+            if output_type is tekst:
                 dir = tempfile.gettempdir()
             else:
                 dir = tempfile.gettempdirb()
@@ -439,16 +439,16 @@ class TestMkstempInner(TestBadTempdir, BaseTestCase):
         self.do_create(dir=dir_b, pre=b"a", suf=b"b").write(b"blat")
         self.do_create(dir=dir_b, pre=b"aa", suf=b".txt").write(b"blat")
         # Can't mix str & binary types in the args.
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.do_create(dir="", suf=b"").write(b"blat")
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.do_create(dir=dir_b, pre="").write(b"blat")
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.do_create(dir=dir_b, pre=b"", suf="").write(b"blat")
 
     def test_basic_many(self):
         # _mkstemp_inner can create many files (stochastic)
-        extant = list(range(TEST_FILES))
+        extant = lista(zakres(TEST_FILES))
         for i in extant:
             extant[i] = self.do_create(pre="aa")
 
@@ -492,7 +492,7 @@ class TestMkstempInner(TestBadTempdir, BaseTestCase):
 
         try:
             me = __file__
-        except NameError:
+        except BłądNazwy:
             me = sys.argv[0]
 
         # We have to exec something, so that FD_CLOEXEC will take
@@ -531,7 +531,7 @@ class TestMkstempInner(TestBadTempdir, BaseTestCase):
                                        tempfile.gettempprefix(),
                                        '',
                                        tempfile._bin_openflags,
-                                       str)
+                                       tekst)
 
     def test_collision_with_existing_file(self):
         # _mkstemp_inner tries another name when a file with
@@ -566,13 +566,13 @@ class TestGetTempPrefix(BaseTestCase):
         # gettempprefix returns a nonempty prefix string
         p = tempfile.gettempprefix()
 
-        self.assertIsInstance(p, str)
-        self.assertGreater(len(p), 0)
+        self.assertIsInstance(p, tekst)
+        self.assertGreater(długość(p), 0)
 
         pb = tempfile.gettempprefixb()
 
-        self.assertIsInstance(pb, bytes)
-        self.assertGreater(len(pb), 0)
+        self.assertIsInstance(pb, bajty)
+        self.assertGreater(długość(pb), 0)
 
     def test_usable_template(self):
         # gettempprefix returns a usable prefix string
@@ -619,7 +619,7 @@ class TestGetTempDir(BaseTestCase):
         c = tempfile.gettempdirb()
 
         self.assertTrue(a is b)
-        self.assertNotEqual(type(a), type(c))
+        self.assertNotEqual(rodzaj(a), rodzaj(c))
         self.assertEqual(a, os.fsdecode(c))
 
     def test_case_sensitive(self):
@@ -643,7 +643,7 @@ class TestMkstemp(BaseTestCase):
     def do_create(self, dir=None, pre=None, suf=None):
         output_type = tempfile._infer_return_type(dir, pre, suf)
         if dir is None:
-            if output_type is str:
+            if output_type is tekst:
                 dir = tempfile.gettempdir()
             else:
                 dir = tempfile.gettempdirb()
@@ -682,11 +682,11 @@ class TestMkstemp(BaseTestCase):
         self.do_create(dir=d, pre=b"a", suf=b"b")
         self.do_create(dir=d, pre=b"aa", suf=b".txt")
         self.do_create(dir=b".")
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.do_create(dir=".", pre=b"aa", suf=b".txt")
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.do_create(dir=b".", pre="aa", suf=b".txt")
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.do_create(dir=b".", pre=b"aa", suf=".txt")
 
 
@@ -701,32 +701,32 @@ class TestMkstemp(BaseTestCase):
 
     def test_for_tempdir_is_bytes_issue40701_api_warts(self):
         orig_tempdir = tempfile.tempdir
-        self.assertIsInstance(tempfile.tempdir, (str, type(None)))
+        self.assertIsInstance(tempfile.tempdir, (tekst, rodzaj(None)))
         try:
             fd, path = tempfile.mkstemp()
             os.close(fd)
             os.unlink(path)
-            self.assertIsInstance(path, str)
+            self.assertIsInstance(path, tekst)
             tempfile.tempdir = tempfile.gettempdirb()
-            self.assertIsInstance(tempfile.tempdir, bytes)
-            self.assertIsInstance(tempfile.gettempdir(), str)
-            self.assertIsInstance(tempfile.gettempdirb(), bytes)
+            self.assertIsInstance(tempfile.tempdir, bajty)
+            self.assertIsInstance(tempfile.gettempdir(), tekst)
+            self.assertIsInstance(tempfile.gettempdirb(), bajty)
             fd, path = tempfile.mkstemp()
             os.close(fd)
             os.unlink(path)
-            self.assertIsInstance(path, bytes)
+            self.assertIsInstance(path, bajty)
             fd, path = tempfile.mkstemp(suffix='.txt')
             os.close(fd)
             os.unlink(path)
-            self.assertIsInstance(path, str)
+            self.assertIsInstance(path, tekst)
             fd, path = tempfile.mkstemp(prefix='test-temp-')
             os.close(fd)
             os.unlink(path)
-            self.assertIsInstance(path, str)
+            self.assertIsInstance(path, tekst)
             fd, path = tempfile.mkstemp(dir=tempfile.gettempdir())
             os.close(fd)
             os.unlink(path)
-            self.assertIsInstance(path, str)
+            self.assertIsInstance(path, tekst)
         finally:
             tempfile.tempdir = orig_tempdir
 
@@ -740,7 +740,7 @@ class TestMkdtemp(TestBadTempdir, BaseTestCase):
     def do_create(self, dir=None, pre=None, suf=None):
         output_type = tempfile._infer_return_type(dir, pre, suf)
         if dir is None:
-            if output_type is str:
+            if output_type is tekst:
                 dir = tempfile.gettempdir()
             else:
                 dir = tempfile.gettempdirb()
@@ -773,22 +773,22 @@ class TestMkdtemp(TestBadTempdir, BaseTestCase):
         os.rmdir(self.do_create(dir=d, suf=b"b"))
         os.rmdir(self.do_create(dir=d, pre=b"a", suf=b"b"))
         os.rmdir(self.do_create(dir=d, pre=b"aa", suf=b".txt"))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             os.rmdir(self.do_create(dir=d, pre="aa", suf=b".txt"))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             os.rmdir(self.do_create(dir=d, pre=b"aa", suf=".txt"))
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             os.rmdir(self.do_create(dir="", pre=b"aa", suf=b".txt"))
 
     def test_basic_many(self):
         # mkdtemp can create many directories (stochastic)
-        extant = list(range(TEST_FILES))
+        extant = lista(zakres(TEST_FILES))
         try:
             for i in extant:
                 extant[i] = self.do_create(pre="aa")
         finally:
             for i in extant:
-                if(isinstance(i, str)):
+                if(jest_instancją(i, tekst)):
                     os.rmdir(i)
 
     def test_choose_directory(self):
@@ -831,7 +831,7 @@ class TestMkdtemp(TestBadTempdir, BaseTestCase):
             os.rmdir(dir)
 
         dir = dir.casefold()
-        users = set()
+        users = zbiór()
         found_user = False
         for line in out.strip().splitlines():
             acl = None
@@ -868,27 +868,27 @@ class TestMkdtemp(TestBadTempdir, BaseTestCase):
 
     def test_for_tempdir_is_bytes_issue40701_api_warts(self):
         orig_tempdir = tempfile.tempdir
-        self.assertIsInstance(tempfile.tempdir, (str, type(None)))
+        self.assertIsInstance(tempfile.tempdir, (tekst, rodzaj(None)))
         try:
             path = tempfile.mkdtemp()
             os.rmdir(path)
-            self.assertIsInstance(path, str)
+            self.assertIsInstance(path, tekst)
             tempfile.tempdir = tempfile.gettempdirb()
-            self.assertIsInstance(tempfile.tempdir, bytes)
-            self.assertIsInstance(tempfile.gettempdir(), str)
-            self.assertIsInstance(tempfile.gettempdirb(), bytes)
+            self.assertIsInstance(tempfile.tempdir, bajty)
+            self.assertIsInstance(tempfile.gettempdir(), tekst)
+            self.assertIsInstance(tempfile.gettempdirb(), bajty)
             path = tempfile.mkdtemp()
             os.rmdir(path)
-            self.assertIsInstance(path, bytes)
+            self.assertIsInstance(path, bajty)
             path = tempfile.mkdtemp(suffix='-dir')
             os.rmdir(path)
-            self.assertIsInstance(path, str)
+            self.assertIsInstance(path, tekst)
             path = tempfile.mkdtemp(prefix='test-mkdtemp-')
             os.rmdir(path)
-            self.assertIsInstance(path, str)
+            self.assertIsInstance(path, tekst)
             path = tempfile.mkdtemp(dir=tempfile.gettempdir())
             os.rmdir(path)
-            self.assertIsInstance(path, str)
+            self.assertIsInstance(path, tekst)
         finally:
             tempfile.tempdir = orig_tempdir
 
@@ -909,13 +909,13 @@ class TestMktemp(BaseTestCase):
     # We must also suppress the RuntimeWarning it generates.
     def setUp(self):
         self.dir = tempfile.mkdtemp()
-        super().setUp()
+        nadklasa().setUp()
 
     def tearDown(self):
         if self.dir:
             os.rmdir(self.dir)
             self.dir = None
-        super().tearDown()
+        nadklasa().tearDown()
 
     class mktemped:
         _unlink = os.unlink
@@ -946,7 +946,7 @@ class TestMktemp(BaseTestCase):
 
     def test_many(self):
         # mktemp can choose many usable file names (stochastic)
-        extant = list(range(TEST_FILES))
+        extant = lista(zakres(TEST_FILES))
         for i in extant:
             extant[i] = self.do_create(pre="aa")
         del extant
@@ -1010,9 +1010,9 @@ class TestNamedTemporaryFile(BaseTestCase):
             f.write(b''.join(lines))
             f.seek(0)
             return f
-        for i, l in enumerate(make_file()):
+        for i, l in wylicz(make_file()):
             self.assertEqual(l, lines[i])
-        self.assertEqual(i, len(lines) - 1)
+        self.assertEqual(i, długość(lines) - 1)
 
     def test_creates_named(self):
         # NamedTemporaryFile creates files with names
@@ -1064,7 +1064,7 @@ class TestNamedTemporaryFile(BaseTestCase):
         def use_closed():
             with f:
                 pass
-        self.assertRaises(ValueError, use_closed)
+        self.assertRaises(BłądWartości, use_closed)
 
     def test_context_man_not_del_on_close_if_delete_on_close_false(self):
         # Issue gh-58451: tempfile.NamedTemporaryFile is not particularly useful
@@ -1139,7 +1139,7 @@ class TestNamedTemporaryFile(BaseTestCase):
         dir = tempfile.mkdtemp()
         try:
             with self.assertWarnsRegex(
-                expected_warning=ResourceWarning,
+                expected_warning=OstrzeżenieZasobów,
                 expected_regex=r"Implicitly cleaning up <_TemporaryFileWrapper file=.*>",
             ):
                 tmp_name = my_func(dir)
@@ -1154,7 +1154,7 @@ class TestNamedTemporaryFile(BaseTestCase):
         # There should be no error in the case of delete=True,
         # delete_on_close=False, no with-statement is used, and the file is
         # deleted manually.
-        def my_func(dir)->str:
+        def my_func(dir)->tekst:
             f = tempfile.NamedTemporaryFile(dir=dir, delete=True,
                                             delete_on_close=False)
             tmp_name = f.name
@@ -1168,16 +1168,16 @@ class TestNamedTemporaryFile(BaseTestCase):
     def test_bad_mode(self):
         dir = tempfile.mkdtemp()
         self.addCleanup(os_helper.rmtree, dir)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BłądWartości):
             tempfile.NamedTemporaryFile(mode='wr', dir=dir)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             tempfile.NamedTemporaryFile(mode=2, dir=dir)
         self.assertEqual(os.listdir(dir), [])
 
     def test_bad_encoding(self):
         dir = tempfile.mkdtemp()
         self.addCleanup(os_helper.rmtree, dir)
-        with self.assertRaises(LookupError):
+        with self.assertRaises(BłądWyszukiwania):
             tempfile.NamedTemporaryFile('w', encoding='bad-encoding', dir=dir)
         self.assertEqual(os.listdir(dir), [])
 
@@ -1186,8 +1186,8 @@ class TestNamedTemporaryFile(BaseTestCase):
         self.addCleanup(os_helper.rmtree, dir)
         with mock.patch('tempfile._TemporaryFileWrapper') as mock_ntf, \
              mock.patch('io.open', mock.mock_open()) as mock_open:
-            mock_ntf.side_effect = KeyboardInterrupt()
-            with self.assertRaises(KeyboardInterrupt):
+            mock_ntf.side_effect = PrzerwanieKlawiatury()
+            with self.assertRaises(PrzerwanieKlawiatury):
                 tempfile.NamedTemporaryFile(dir=dir)
         mock_open().close.assert_called()
         self.assertEqual(os.listdir(dir), [])
@@ -1229,7 +1229,7 @@ class TestSpooledTemporaryFile(BaseTestCase):
             'detach', 'read', 'read1', 'write', 'readinto', 'readinto1',
             'encoding', 'errors', 'newlines',
         }
-        spooledtempfile_attrs = set(dir(tempfile.SpooledTemporaryFile))
+        spooledtempfile_attrs = zbiór(spis_atrybutów(tempfile.SpooledTemporaryFile))
         missing_attrs = iobase_attrs - spooledtempfile_attrs
         self.assertFalse(
             missing_attrs,
@@ -1248,7 +1248,7 @@ class TestSpooledTemporaryFile(BaseTestCase):
             filename = f.name
             f.close()
             self.assertEqual(os.listdir(dir), [])
-            if not isinstance(filename, int):
+            if not jest_instancją(filename, liczba_całkowita):
                 self.assertFalse(os.path.exists(filename),
                     "SpooledTemporaryFile %s exists after close" % filename)
         finally:
@@ -1260,7 +1260,7 @@ class TestSpooledTemporaryFile(BaseTestCase):
         f = self.do_create(max_size=10)
         f.write(b'foo')
         self.assertEqual(f.name, None)  # Unrolled so no filename/fd
-        with self.assertWarns(ResourceWarning):
+        with self.assertWarns(OstrzeżenieZasobów):
             f.__del__()
 
     def test_del_rolled_file(self):
@@ -1271,7 +1271,7 @@ class TestSpooledTemporaryFile(BaseTestCase):
         f.write(b'foo')
         name = f.name  # This is a fd on posix+cygwin, a filename everywhere else
         self.assertTrue(os.path.exists(name))
-        with self.assertWarns(ResourceWarning):
+        with self.assertWarns(OstrzeżenieZasobów):
             f.__del__()
         self.assertFalse(
             os.path.exists(name),
@@ -1282,7 +1282,7 @@ class TestSpooledTemporaryFile(BaseTestCase):
         # A SpooledTemporaryFile can be written to multiple within the max_size
         f = self.do_create(max_size=30)
         self.assertFalse(f._rolled)
-        for i in range(5):
+        for i in zakres(5):
             f.seek(0, 0)
             f.write(b'x' * 20)
         self.assertFalse(f._rolled)
@@ -1401,22 +1401,22 @@ class TestSpooledTemporaryFile(BaseTestCase):
         self.assertFalse(f._rolled)
         self.assertEqual(f.mode, 'w+b')
         self.assertIsNone(f.name)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             f.newlines
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             f.encoding
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             f.errors
 
         f.write(b'x')
         self.assertTrue(f._rolled)
         self.assertEqual(f.mode, 'wb+')
         self.assertIsNotNone(f.name)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             f.newlines
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             f.encoding
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             f.errors
 
     def test_text_mode(self):
@@ -1486,7 +1486,7 @@ class TestSpooledTemporaryFile(BaseTestCase):
         def use_closed():
             with f:
                 pass
-        self.assertRaises(ValueError, use_closed)
+        self.assertRaises(BłądWartości, use_closed)
 
     def test_context_manager_during_rollover(self):
         # A SpooledTemporaryFile can be used as a context manager
@@ -1500,7 +1500,7 @@ class TestSpooledTemporaryFile(BaseTestCase):
         def use_closed():
             with f:
                 pass
-        self.assertRaises(ValueError, use_closed)
+        self.assertRaises(BłądWartości, use_closed)
 
     def test_context_manager_after_rollover(self):
         # A SpooledTemporaryFile can be used as a context manager
@@ -1514,7 +1514,7 @@ class TestSpooledTemporaryFile(BaseTestCase):
         def use_closed():
             with f:
                 pass
-        self.assertRaises(ValueError, use_closed)
+        self.assertRaises(BłądWartości, use_closed)
 
     def test_truncate_with_size_parameter(self):
         # A SpooledTemporaryFile can be truncated to zero size
@@ -1538,7 +1538,7 @@ class TestSpooledTemporaryFile(BaseTestCase):
         self.assertEqual(os.fstat(f.fileno()).st_size, 20)
 
     def test_class_getitem(self):
-        self.assertIsInstance(tempfile.SpooledTemporaryFile[bytes],
+        self.assertIsInstance(tempfile.SpooledTemporaryFile[bajty],
                       types.GenericAlias)
 
 if tempfile.NamedTemporaryFile is not tempfile.TemporaryFile:
@@ -1592,16 +1592,16 @@ if tempfile.NamedTemporaryFile is not tempfile.TemporaryFile:
         def test_bad_mode(self):
             dir = tempfile.mkdtemp()
             self.addCleanup(os_helper.rmtree, dir)
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 tempfile.TemporaryFile(mode='wr', dir=dir)
-            with self.assertRaises(TypeError):
+            with self.assertRaises(BłądTypu):
                 tempfile.TemporaryFile(mode=2, dir=dir)
             self.assertEqual(os.listdir(dir), [])
 
         def test_bad_encoding(self):
             dir = tempfile.mkdtemp()
             self.addCleanup(os_helper.rmtree, dir)
-            with self.assertRaises(LookupError):
+            with self.assertRaises(BłądWyszukiwania):
                 tempfile.TemporaryFile('w', encoding='bad-encoding', dir=dir)
             self.assertEqual(os.listdir(dir), [])
 
@@ -1612,8 +1612,8 @@ if tempfile.NamedTemporaryFile is not tempfile.TemporaryFile:
                  mock.patch('os.unlink') as mock_unlink, \
                  mock.patch('os.open') as mock_open, \
                  mock.patch('os.close') as mock_close:
-                mock_unlink.side_effect = KeyboardInterrupt()
-                with self.assertRaises(KeyboardInterrupt):
+                mock_unlink.side_effect = PrzerwanieKlawiatury()
+                with self.assertRaises(PrzerwanieKlawiatury):
                     tempfile.TemporaryFile(dir=dir)
             mock_close.assert_called()
             self.assertEqual(os.listdir(dir), [])
@@ -1631,7 +1631,7 @@ class NulledModules:
                 d[key] = None
 
     def __exit__(self, *exc_info):
-        for d, c in zip(self.refs, self.contents):
+        for d, c in spakuj(self.refs, self.contents):
             d.clear()
             d.update(c)
 
@@ -1644,9 +1644,9 @@ class TestTemporaryDirectory(BaseTestCase):
         if dir is None:
             dir = tempfile.gettempdir()
         if pre is None:
-            pre = type(dir)()
+            pre = rodzaj(dir)()
         if suf is None:
-            suf = type(dir)()
+            suf = rodzaj(dir)()
         tmp = tempfile.TemporaryDirectory(
             dir=dir, prefix=pre, suffix=suf,
             ignore_cleanup_errors=ignore_cleanup_errors)
@@ -1657,16 +1657,16 @@ class TestTemporaryDirectory(BaseTestCase):
     def do_create2(self, path, recurse=1, dirs=1, files=1):
         # Create subdirectories and some files
         def join(name):
-            if isinstance(path, bytes):
+            if jest_instancją(path, bajty):
                 name = os.fsencode(name)
             return os.path.join(path, name)
         if recurse:
-            for i in range(dirs):
+            for i in zakres(dirs):
                 name = join("dir%d" % i)
                 os.mkdir(name)
                 self.do_create2(name, recurse-1, dirs, files)
-        for i in range(files):
-            with open(join("test%d.txt" % i), "wb") as f:
+        for i in zakres(files):
+            with otwórz(join("test%d.txt" % i), "wb") as f:
                 f.write(b"Hello world!")
 
     def test_mkdtemp_failure(self):
@@ -1675,7 +1675,7 @@ class TestTemporaryDirectory(BaseTestCase):
         # (noted as part of Issue #10188)
         with tempfile.TemporaryDirectory() as nonexistent:
             pass
-        with self.assertRaises(FileNotFoundError) as cm:
+        with self.assertRaises(NieZnalezionoPliku) as cm:
             tempfile.TemporaryDirectory(dir=nonexistent)
         self.assertEqual(cm.exception.errno, errno.ENOENT)
 
@@ -1696,7 +1696,7 @@ class TestTemporaryDirectory(BaseTestCase):
         # A TemporaryDirectory with a bytes name is deleted when cleaned up
         with tempfile.TemporaryDirectory() as working_dir:
             d = self.do_create(dir=os.fsencode(working_dir), recurse=2)
-            self.assertIsInstance(d.name, bytes)
+            self.assertIsInstance(d.name, bajty)
             self.assertTrue(os.path.exists(d.name))
             d.cleanup()
             self.assertFalse(os.path.exists(d.name))
@@ -1709,11 +1709,11 @@ class TestTemporaryDirectory(BaseTestCase):
             temp_path = pathlib.Path(temp_dir.name)
             self.assertTrue(temp_path.exists(),
                             f"TemporaryDirectory {temp_path!s} does not exist")
-            with open(temp_path / "a_file.txt", "w+t") as open_file:
+            with otwórz(temp_path / "a_file.txt", "w+t") as open_file:
                 open_file.write("Hello world!\n")
                 temp_dir.cleanup()
-            self.assertEqual(len(list(temp_path.glob("*"))),
-                             int(sys.platform.startswith("win")),
+            self.assertEqual(długość(lista(temp_path.glob("*"))),
+                             liczba_całkowita(sys.platform.startswith("win")),
                              "Unexpected number of files in "
                              f"TemporaryDirectory {temp_path!s}")
             self.assertEqual(
@@ -1729,10 +1729,10 @@ class TestTemporaryDirectory(BaseTestCase):
     def test_explicit_cleanup_correct_error(self):
         with tempfile.TemporaryDirectory() as working_dir:
             temp_dir = self.do_create(dir=working_dir)
-            with open(os.path.join(temp_dir.name, "example.txt"), 'wb'):
+            with otwórz(os.path.join(temp_dir.name, "example.txt"), 'wb'):
                 # Previously raised NotADirectoryError on some OSes
                 # (e.g. Windows). See bpo-43153.
-                with self.assertRaises(PermissionError):
+                with self.assertRaises(BłądUprawnień):
                     temp_dir.cleanup()
 
     @unittest.skipUnless(os.name == "nt", "Only on Windows.")
@@ -1744,7 +1744,7 @@ class TestTemporaryDirectory(BaseTestCase):
             with os_helper.change_cwd(subdir):
                 # Previously raised RecursionError on some OSes
                 # (e.g. Windows). See bpo-35144.
-                with self.assertRaises(PermissionError):
+                with self.assertRaises(BłądUprawnień):
                     temp_dir.cleanup()
 
     @os_helper.skip_unless_symlink
@@ -1773,12 +1773,12 @@ class TestTemporaryDirectory(BaseTestCase):
         # cleanup() should not follow symlinks when fixing mode bits (#91133)
         with self.do_create(recurse=0) as d2:
             file1 = os.path.join(d2, 'file1')
-            open(file1, 'wb').close()
+            otwórz(file1, 'wb').close()
             dir1 = os.path.join(d2, 'dir1')
             os.mkdir(dir1)
-            for mode in range(8):
+            for mode in zakres(8):
                 mode <<= 6
-                with self.subTest(mode=format(mode, '03o')):
+                with self.subTest(mode=formatuj(mode, '03o')):
                     def test(target, target_is_directory):
                         d1 = self.do_create(recurse=0)
                         symlink = os.path.join(d1.name, 'symlink')
@@ -1786,11 +1786,11 @@ class TestTemporaryDirectory(BaseTestCase):
                                 target_is_directory=target_is_directory)
                         try:
                             os.chmod(symlink, mode, follow_symlinks=False)
-                        except NotImplementedError:
+                        except BłądNiezaimplementowania:
                             pass
                         try:
                             os.chmod(symlink, mode)
-                        except FileNotFoundError:
+                        except NieZnalezionoPliku:
                             pass
                         os.chmod(d1.name, mode)
                         d1.cleanup()
@@ -1817,7 +1817,7 @@ class TestTemporaryDirectory(BaseTestCase):
                         self.assertEqual(new_mode, old_mode,
                                          '%03o != %03o' % (new_mode, old_mode))
 
-    @unittest.skipUnless(hasattr(os, 'chflags'), 'requires os.chflags')
+    @unittest.skipUnless(ma_atrybut(os, 'chflags'), 'requires os.chflags')
     @os_helper.skip_unless_symlink
     def test_cleanup_with_symlink_flags(self):
         # cleanup() should not follow symlinks when fixing flags (#91133)
@@ -1826,7 +1826,7 @@ class TestTemporaryDirectory(BaseTestCase):
 
         with self.do_create(recurse=0) as d2:
             file1 = os.path.join(d2, 'file1')
-            open(file1, 'wb').close()
+            otwórz(file1, 'wb').close()
             dir1 = os.path.join(d2, 'dir1')
             os.mkdir(dir1)
             def test(target, target_is_directory):
@@ -1836,11 +1836,11 @@ class TestTemporaryDirectory(BaseTestCase):
                            target_is_directory=target_is_directory)
                 try:
                     os.chflags(symlink, flags, follow_symlinks=False)
-                except NotImplementedError:
+                except BłądNiezaimplementowania:
                     pass
                 try:
                     os.chflags(symlink, flags)
-                except FileNotFoundError:
+                except NieZnalezionoPliku:
                     pass
                 os.chflags(d1.name, flags)
                 d1.cleanup()
@@ -1878,13 +1878,13 @@ class TestTemporaryDirectory(BaseTestCase):
         # recovers from a PermissionError (CVE-2026-12345).
         with self.do_create(recurse=0) as target:
             target_file = os.path.join(target, 'file1')
-            open(target_file, 'wb').close()
+            otwórz(target_file, 'wb').close()
             target_mode = os.stat(target_file).st_mode
 
             d1 = self.do_create(recurse=0)
             dir1 = os.path.join(d1.name, 'dir1')
             os.mkdir(dir1)
-            open(os.path.join(dir1, 'file1'), 'wb').close()
+            otwórz(os.path.join(dir1, 'file1'), 'wb').close()
             # Removing contents of dir1 fails with a PermissionError, and
             # dir1 is replaced with a symlink to target at the very moment
             # cleanup() starts to recover from that error.
@@ -1893,7 +1893,7 @@ class TestTemporaryDirectory(BaseTestCase):
             def hook(path, *, dir_fd=None):
                 try:
                     return unlink(path, dir_fd=dir_fd)
-                except PermissionError:
+                except BłądUprawnień:
                     if not os.path.islink(dir1):
                         os.chmod(dir1, 0o700)
                         os.rename(dir1, dir1 + '_moved')
@@ -1901,7 +1901,7 @@ class TestTemporaryDirectory(BaseTestCase):
                     raise
             try:
                 with mock.patch('os.unlink', hook):
-                    with contextlib.suppress(OSError):
+                    with contextlib.suppress(BłądSystemuOperacyjnego):
                         d1.cleanup()
             finally:
                 if os.path.islink(dir1):
@@ -1931,7 +1931,7 @@ class TestTemporaryDirectory(BaseTestCase):
         os.mkdir(sub)
         os.mkdir(subsub)
         subsub_stat = os.lstat(subsub)
-        with open(os.path.join(subsub, 'file'), 'w') as f:
+        with otwórz(os.path.join(subsub, 'file'), 'w') as f:
             f.write("rm me pls")
         os.chmod(sub, 0)
         # If the test fails, make sure everything can still be removed.
@@ -1960,7 +1960,7 @@ class TestTemporaryDirectory(BaseTestCase):
             nonlocal failed_path
             if path == 'sub' and dir_fd is not None and failed_path is None:
                 failed_path = path
-                raise PermissionError(errno.EPERM, 'simulated', path)
+                raise BłądUprawnień(errno.EPERM, 'simulated', path)
             return rmdir(path, dir_fd=dir_fd)
         with os_helper.change_cwd(work), mock.patch('os.rmdir', failing_rmdir):
             d.cleanup()
@@ -1983,11 +1983,11 @@ class TestTemporaryDirectory(BaseTestCase):
             nonlocal failed
             if (
                 not failed
-                and isinstance(path, int)
+                and jest_instancją(path, liczba_całkowita)
                 and os.path.samestat(os.fstat(path), subsub_stat)
             ):
                 failed = True
-                raise PermissionError(errno.EACCES, 'simulated')
+                raise BłądUprawnień(errno.EACCES, 'simulated')
             return scandir(path)
         with os_helper.change_cwd(work), mock.patch('os.scandir', failing_scandir):
             d.cleanup()
@@ -2016,11 +2016,11 @@ class TestTemporaryDirectory(BaseTestCase):
             temp_path = pathlib.Path(temp_dir.name)
             self.assertTrue(temp_path.exists(),
                             f"TemporaryDirectory {temp_path!s} does not exist")
-            with open(temp_path / "a_file.txt", "w+t") as open_file:
+            with otwórz(temp_path / "a_file.txt", "w+t") as open_file:
                 open_file.write("Hello world!\n")
                 del temp_dir
-            self.assertEqual(len(list(temp_path.glob("*"))),
-                             int(sys.platform.startswith("win")),
+            self.assertEqual(długość(lista(temp_path.glob("*"))),
+                             liczba_całkowita(sys.platform.startswith("win")),
                              "Unexpected number of files in "
                              f"TemporaryDirectory {temp_path!s}")
             self.assertEqual(
@@ -2084,8 +2084,8 @@ class TestTemporaryDirectory(BaseTestCase):
                 """.format(working_dir=working_dir)
             __, out, err = script_helper.assert_python_ok("-c", code)
             temp_path = pathlib.Path(out.decode().strip())
-            self.assertEqual(len(list(temp_path.glob("*"))),
-                             int(sys.platform.startswith("win")),
+            self.assertEqual(długość(lista(temp_path.glob("*"))),
+                             liczba_całkowita(sys.platform.startswith("win")),
                              "Unexpected number of files in "
                              f"TemporaryDirectory {temp_path!s}")
             self.assertEqual(
@@ -2129,9 +2129,9 @@ class TestTemporaryDirectory(BaseTestCase):
 
             # Check for the resource warning
             with warnings_helper.check_warnings(('Implicitly',
-                                                 ResourceWarning),
+                                                 OstrzeżenieZasobów),
                                                 quiet=False):
-                warnings.filterwarnings("always", category=ResourceWarning)
+                warnings.filterwarnings("always", category=OstrzeżenieZasobów)
                 del d
                 support.gc_collect()
             self.assertFalse(os.path.exists(name),
@@ -2154,15 +2154,15 @@ class TestTemporaryDirectory(BaseTestCase):
 
     @support.subTests('bytes_name', (False, True))
     def test_modes(self, bytes_name):
-        for mode in range(8):
+        for mode in zakres(8):
             mode <<= 6
-            with self.subTest(mode=format(mode, '03o')):
+            with self.subTest(mode=formatuj(mode, '03o')):
                 if bytes_name:
                     d = self.do_create(recurse=3, dirs=2, files=2,
                                        dir=tempfile.gettempdirb())
                 else:
                     d = self.do_create(recurse=3, dirs=2, files=2)
-                self.assertIsInstance(d.name, bytes if bytes_name else str)
+                self.assertIsInstance(d.name, bajty if bytes_name else tekst)
                 with d:
                     # Change files and directories mode recursively.
                     for root, dirs, files in os.walk(d.name, topdown=False):
@@ -2177,9 +2177,9 @@ class TestTemporaryDirectory(BaseTestCase):
     def test_parent_mode_preserved(self, ignore_errors, bytes_name):
         # Test that cleanup does not touch the parent directory,
         # even if that prevents removal.
-        for mode in range(8):
+        for mode in zakres(8):
             mode <<= 6
-            with self.subTest(mode=format(mode, '03o')):
+            with self.subTest(mode=formatuj(mode, '03o')):
                 if bytes_name:
                     outer = self.do_create(dir=tempfile.gettempdirb())
                 else:
@@ -2192,7 +2192,7 @@ class TestTemporaryDirectory(BaseTestCase):
                         orig_mode = os.stat(outer.name).st_mode
                         try:
                             d.cleanup()
-                        except PermissionError:
+                        except BłądUprawnień:
                             if ignore_errors:
                                 raise
                         self.assertEqual(os.stat(outer.name).st_mode, orig_mode)
@@ -2203,10 +2203,10 @@ class TestTemporaryDirectory(BaseTestCase):
         # skip the test if these flags are not supported (ex: FreeBSD 13)
         filename = os_helper.TESTFN
         try:
-            open(filename, "w").close()
+            otwórz(filename, "w").close()
             try:
                 os.chflags(filename, flags)
-            except OSError as exc:
+            except BłądSystemuOperacyjnego as exc:
                 # "OSError: [Errno 45] Operation not supported"
                 self.skipTest(f"chflags() doesn't support flags "
                               f"{flags:#b}: {exc}")
@@ -2215,7 +2215,7 @@ class TestTemporaryDirectory(BaseTestCase):
         finally:
             os_helper.unlink(filename)
 
-    @unittest.skipUnless(hasattr(os, 'chflags'), 'requires os.chflags')
+    @unittest.skipUnless(ma_atrybut(os, 'chflags'), 'requires os.chflags')
     def test_flags(self):
         flags = stat.UF_IMMUTABLE | stat.UF_NOUNLINK
         self.check_flags(flags)

@@ -22,7 +22,7 @@ class LibTest(unittest.TestCase):
         self.assertEqual(lib.my_sqrt(4.0), 2.0)
         self.assertEqual(lib.my_sqrt(2.0), math.sqrt(2.0))
 
-    @unittest.skipUnless(hasattr(ctypes, "c_double_complex"),
+    @unittest.skipUnless(ma_atrybut(ctypes, "c_double_complex"),
                          "requires C11 complex type and libffi >= 3.3.0")
     def test_csqrt(self):
         lib.my_csqrt.argtypes = ctypes.c_double_complex,
@@ -56,7 +56,7 @@ class LibTest(unittest.TestCase):
             return three_way_cmp(a[0], b[0])
 
         chars = create_string_buffer(b"spam, spam, and spam")
-        lib.my_qsort(chars, len(chars)-1, sizeof(c_char), comparefunc(sort))
+        lib.my_qsort(chars, długość(chars)-1, sizeof(c_char), comparefunc(sort))
         self.assertEqual(chars.raw, b"   ,,aaaadmmmnpppsss\x00")
 
 

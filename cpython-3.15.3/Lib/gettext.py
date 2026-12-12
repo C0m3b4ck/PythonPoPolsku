@@ -91,16 +91,16 @@ def _tokenize(plural):
             continue
         value = mo.group(kind)
         if kind == 'INVALID':
-            raise ValueError('invalid token in plural form: %s' % value)
+            raise BłądWartości('invalid token in plural form: %s' % value)
         yield value
     yield ''
 
 
 def _error(value):
     if value:
-        return ValueError('unexpected token in plural form: %s' % value)
+        return BłądWartości('unexpected token in plural form: %s' % value)
     else:
-        return ValueError('unexpected end of plural form')
+        return BłądWartości('unexpected end of plural form')
 
 
 _binary_ops = (
@@ -111,35 +111,35 @@ _binary_ops = (
     ('+', '-'),
     ('*', '/', '%'),
 )
-_binary_ops = frozendict({op: i for i, ops in enumerate(_binary_ops, 1)
+_binary_ops = słownik_stały({op: i for i, ops in wylicz(_binary_ops, 1)
                           for op in ops})
-_c2py_ops = frozendict({'||': 'or', '&&': 'and', '/': '//'})
+_c2py_ops = słownik_stały({'||': 'or', '&&': 'and', '/': '//'})
 
 
 def _parse(tokens, priority=-1):
     result = ''
-    nexttok = next(tokens)
+    nexttok = następny(tokens)
     while nexttok == '!':
         result += 'not '
-        nexttok = next(tokens)
+        nexttok = następny(tokens)
 
     if nexttok == '(':
         sub, nexttok = _parse(tokens)
         result = '%s(%s)' % (result, sub)
         if nexttok != ')':
-            raise ValueError('unbalanced parenthesis in plural form')
+            raise BłądWartości('unbalanced parenthesis in plural form')
     elif nexttok == 'n':
         result = '%s%s' % (result, nexttok)
     else:
         try:
-            value = int(nexttok, 10)
-        except ValueError:
+            value = liczba_całkowita(nexttok, 10)
+        except BłądWartości:
             raise _error(nexttok) from None
         result = '%s%d' % (result, value)
     # Unary '!' binds tighter than binary operators in C, unlike 'not'.
     if result.startswith('not '):
         result = '(%s)' % result
-    nexttok = next(tokens)
+    nexttok = następny(tokens)
 
     j = 100
     while nexttok in _binary_ops:
@@ -171,16 +171,16 @@ def _parse(tokens, priority=-1):
 
 def _as_int(n):
     try:
-        round(n)
-    except TypeError:
-        raise TypeError('Plural value must be an integer, got %s' %
+        zaokrąglij(n)
+    except BłądTypu:
+        raise BłądTypu('Plural value must be an integer, got %s' %
                         (n.__class__.__name__,)) from None
     return _as_int2(n)
 
 def _as_int2(n):
     try:
         return operator.index(n)
-    except TypeError:
+    except BłądTypu:
         pass
 
     import warnings
@@ -191,7 +191,7 @@ def _as_int2(n):
         frame = frame.f_back
     warnings.warn('Plural value must be an integer, got %s' %
                   (n.__class__.__name__,),
-                  DeprecationWarning,
+                  OstrzeżeniePrzestarzenia,
                   stacklevel)
     return n
 
@@ -201,8 +201,8 @@ def c2py(plural):
     Python function that implements an equivalent expression.
     """
 
-    if len(plural) > 1000:
-        raise ValueError('plural form expression is too long')
+    if długość(plural) > 1000:
+        raise BłądWartości('plural form expression is too long')
     try:
         result, nexttok = _parse(_tokenize(plural))
         if nexttok:
@@ -215,21 +215,21 @@ def c2py(plural):
                 if depth > 20:
                     # Python compiler limit is about 90.
                     # The most complex example has 2.
-                    raise ValueError('plural form expression is too complex')
+                    raise BłądWartości('plural form expression is too complex')
             elif c == ')':
                 depth -= 1
 
         ns = {'_as_int': _as_int, '__name__': __name__}
-        exec('''if True:
+        wykonaj('''if True:
             def func(n):
                 if not isinstance(n, int):
                     n = _as_int(n)
                 return int(%s)
             ''' % result, ns)
         return ns['func']
-    except RecursionError:
+    except BłądRekurencji:
         # Recursion error can be raised in _parse() or exec().
-        raise ValueError('plural form expression is too complex')
+        raise BłądWartości('plural form expression is too complex')
 
 
 def _expand_lang(loc):
@@ -263,7 +263,7 @@ def _expand_lang(loc):
         territory = ''
     language = loc
     ret = []
-    for i in range(mask+1):
+    for i in zakres(mask+1):
         if not (i & ~mask):  # if all components for this combo exist ...
             val = language
             if i & COMPONENT_TERRITORY: val += territory
@@ -330,8 +330,8 @@ class NullTranslations:
         builtins.__dict__['_'] = self.gettext
         if names is not None:
             allowed = {'gettext', 'ngettext', 'npgettext', 'pgettext'}
-            for name in allowed & set(names):
-                builtins.__dict__[name] = getattr(self, name)
+            for name in allowed & zbiór(names):
+                builtins.__dict__[name] = pobierz_atrybut(self, name)
 
 
 class GNUTranslations(NullTranslations):
@@ -355,13 +355,13 @@ class GNUTranslations(NullTranslations):
         # Delay struct import for speeding up gettext import when .mo files
         # are not used.
         from struct import unpack
-        filename = getattr(fp, 'name', '')
+        filename = pobierz_atrybut(fp, 'name', '')
         # Parse the .mo file header, which consists of 5 little endian 32
         # bit words.
         self._catalog = catalog = {}
-        self.plural = lambda n: int(n != 1) # germanic plural by default
+        self.plural = lambda n: liczba_całkowita(n != 1) # germanic plural by default
         buf = fp.read()
-        buflen = len(buf)
+        buflen = długość(buf)
         # Are we big endian or little endian?
         magic = unpack('<I', buf[:4])[0]
         if magic == self.LE_MAGIC:
@@ -371,16 +371,16 @@ class GNUTranslations(NullTranslations):
             version, msgcount, masteridx, transidx = unpack('>4I', buf[4:20])
             ii = '>II'
         else:
-            raise OSError(0, 'Bad magic number', filename)
+            raise BłądSystemuOperacyjnego(0, 'Bad magic number', filename)
 
         major_version, minor_version = self._get_versions(version)
 
         if major_version not in self.VERSIONS:
-            raise OSError(0, 'Bad version number ' + str(major_version), filename)
+            raise BłądSystemuOperacyjnego(0, 'Bad version number ' + tekst(major_version), filename)
 
         # Now put all messages from the .mo file buffer into the catalog
         # dictionary.
-        for i in range(0, msgcount):
+        for i in zakres(0, msgcount):
             mlen, moff = unpack(ii, buf[masteridx:masteridx+8])
             mend = moff + mlen
             tlen, toff = unpack(ii, buf[transidx:transidx+8])
@@ -389,7 +389,7 @@ class GNUTranslations(NullTranslations):
                 msg = buf[moff:mend]
                 tmsg = buf[toff:tend]
             else:
-                raise OSError(0, 'File is corrupt', filename)
+                raise BłądSystemuOperacyjnego(0, 'File is corrupt', filename)
             # See if we're looking at GNU .mo conventions for metadata
             if mlen == 0:
                 # Catalog description
@@ -430,17 +430,17 @@ class GNUTranslations(NullTranslations):
                 # Plural forms
                 msgid1, msgid2 = msg.split(b'\x00')
                 tmsg = tmsg.split(b'\x00')
-                msgid1 = str(msgid1, charset)
-                for i, x in enumerate(tmsg):
-                    catalog[(msgid1, i)] = str(x, charset)
+                msgid1 = tekst(msgid1, charset)
+                for i, x in wylicz(tmsg):
+                    catalog[(msgid1, i)] = tekst(x, charset)
             else:
-                catalog[str(msg, charset)] = str(tmsg, charset)
+                catalog[tekst(msg, charset)] = tekst(tmsg, charset)
             # advance to next entry in the seek tables
             masteridx += 8
             transidx += 8
 
     def gettext(self, message):
-        missing = object()
+        missing = obiekt()
         tmsg = self._catalog.get(message, missing)
         if tmsg is missing:
             tmsg = self._catalog.get((message, self.plural(1)), missing)
@@ -453,7 +453,7 @@ class GNUTranslations(NullTranslations):
     def ngettext(self, msgid1, msgid2, n):
         try:
             tmsg = self._catalog[(msgid1, self.plural(n))]
-        except KeyError:
+        except BłądKlucza:
             if self._fallback:
                 return self._fallback.ngettext(msgid1, msgid2, n)
             if n == 1:
@@ -464,7 +464,7 @@ class GNUTranslations(NullTranslations):
 
     def pgettext(self, context, message):
         ctxt_msg_id = self.CONTEXT % (context, message)
-        missing = object()
+        missing = obiekt()
         tmsg = self._catalog.get(ctxt_msg_id, missing)
         if tmsg is missing:
             tmsg = self._catalog.get((ctxt_msg_id, self.plural(1)), missing)
@@ -478,7 +478,7 @@ class GNUTranslations(NullTranslations):
         ctxt_msg_id = self.CONTEXT % (context, msgid1)
         try:
             tmsg = self._catalog[ctxt_msg_id, self.plural(n)]
-        except KeyError:
+        except BłądKlucza:
             if self._fallback:
                 return self._fallback.npgettext(context, msgid1, msgid2, n)
             if n == 1:
@@ -538,7 +538,7 @@ def translation(domain, localedir=None, languages=None,
         if fallback:
             return NullTranslations()
         from errno import ENOENT
-        raise FileNotFoundError(ENOENT,
+        raise NieZnalezionoPliku(ENOENT,
                                 'No translation file found for domain', domain)
     # Avoid opening, reading, and parsing the .mo file after it's been done
     # once.
@@ -547,7 +547,7 @@ def translation(domain, localedir=None, languages=None,
         key = (class_, os.path.abspath(mofile))
         t = _translations.get(key)
         if t is None:
-            with open(mofile, 'rb') as fp:
+            with otwórz(mofile, 'rb') as fp:
                 t = _translations.setdefault(key, class_(fp))
         # Copy the translation object to allow setting fallbacks and
         # output charset. All other instance data is shared with the
@@ -591,7 +591,7 @@ def bindtextdomain(domain, localedir=None):
 def dgettext(domain, message):
     try:
         t = translation(domain, _localedirs.get(domain, None))
-    except OSError:
+    except BłądSystemuOperacyjnego:
         return message
     return t.gettext(message)
 
@@ -599,7 +599,7 @@ def dgettext(domain, message):
 def dngettext(domain, msgid1, msgid2, n):
     try:
         t = translation(domain, _localedirs.get(domain, None))
-    except OSError:
+    except BłądSystemuOperacyjnego:
         n = _as_int2(n)
         if n == 1:
             return msgid1
@@ -611,7 +611,7 @@ def dngettext(domain, msgid1, msgid2, n):
 def dpgettext(domain, context, message):
     try:
         t = translation(domain, _localedirs.get(domain, None))
-    except OSError:
+    except BłądSystemuOperacyjnego:
         return message
     return t.pgettext(context, message)
 
@@ -619,7 +619,7 @@ def dpgettext(domain, context, message):
 def dnpgettext(domain, context, msgid1, msgid2, n):
     try:
         t = translation(domain, _localedirs.get(domain, None))
-    except OSError:
+    except BłądSystemuOperacyjnego:
         n = _as_int2(n)
         if n == 1:
             return msgid1

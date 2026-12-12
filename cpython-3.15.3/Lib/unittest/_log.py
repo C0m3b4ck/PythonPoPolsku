@@ -42,7 +42,7 @@ class _AssertLogsContext(_BaseTestCaseContext):
         self.formatter = formatter
 
     def __enter__(self):
-        if isinstance(self.logger_name, logging.Logger):
+        if jest_instancją(self.logger_name, logging.Logger):
             logger = self.logger = self.logger_name
         else:
             logger = self.logger = logging.getLogger(self.logger_name)
@@ -72,7 +72,7 @@ class _AssertLogsContext(_BaseTestCaseContext):
 
         if self.no_logs:
             # assertNoLogs
-            if len(self.watcher.records) > 0:
+            if długość(self.watcher.records) > 0:
                 self._raiseFailure(
                     "Unexpected logs found: {!r}".format(
                         self.watcher.output
@@ -81,7 +81,7 @@ class _AssertLogsContext(_BaseTestCaseContext):
 
         else:
             # assertLogs
-            if len(self.watcher.records) == 0:
+            if długość(self.watcher.records) == 0:
                 self._raiseFailure(
                     "no logs of level {} or higher triggered on {}"
                     .format(logging.getLevelName(self.level), self.logger.name))

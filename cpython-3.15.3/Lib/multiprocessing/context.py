@@ -12,7 +12,7 @@ __all__ = ()
 # Exceptions
 #
 
-class ProcessError(Exception):
+class ProcessError(Wyjątek):
     pass
 
 class BufferTooShort(ProcessError):
@@ -28,22 +28,22 @@ class AuthenticationError(ProcessError):
 # Base type for contexts. Bound methods of an instance of this type are included in __all__ of __init__.py
 #
 
-class BaseContext(object):
+class BaseContext(obiekt):
 
     ProcessError = ProcessError
     BufferTooShort = BufferTooShort
     TimeoutError = TimeoutError
     AuthenticationError = AuthenticationError
 
-    current_process = staticmethod(process.current_process)
-    parent_process = staticmethod(process.parent_process)
-    active_children = staticmethod(process.active_children)
+    current_process = metoda_statyczna(process.current_process)
+    parent_process = metoda_statyczna(process.parent_process)
+    active_children = metoda_statyczna(process.active_children)
 
     def cpu_count(self):
         '''Returns the number of CPUs in the system'''
         num = os.cpu_count()
         if num is None:
-            raise NotImplementedError('cannot determine number of cpus')
+            raise BłądNiezaimplementowania('cannot determine number of cpus')
         else:
             return num
 
@@ -151,7 +151,7 @@ class BaseContext(object):
         # None is safe to pass through: spawn.freeze_support()
         # independently detects whether this process is a spawned
         # child, so the start method check here is only an optimization.
-        if (getattr(sys, 'frozen', False)
+        if (pobierz_atrybut(sys, 'frozen', False)
                 and self.get_start_method(allow_none=True) in ('spawn', None)):
             from .spawn import freeze_support
             freeze_support()
@@ -199,8 +199,8 @@ class BaseContext(object):
             return self
         try:
             ctx = _concrete_contexts[method]
-        except KeyError:
-            raise ValueError('cannot find context for %r' % method) from None
+        except BłądKlucza:
+            raise BłądWartości('cannot find context for %r' % method) from None
         ctx._check_available()
         return ctx
 
@@ -208,17 +208,17 @@ class BaseContext(object):
         return self._name
 
     def set_start_method(self, method, force=False):
-        raise ValueError('cannot set start method of concrete context')
+        raise BłądWartości('cannot set start method of concrete context')
 
-    @property
+    @właściwość
     def reducer(self):
         '''Controls how objects will be reduced to a form that can be
         shared with other processes.'''
-        return globals().get('reduction')
+        return zmienne_globalne().get('reduction')
 
     @reducer.setter
     def reducer(self, reduction):
-        globals()['reduction'] = reduction
+        zmienne_globalne()['reduction'] = reduction
 
     def _check_available(self):
         pass
@@ -229,11 +229,11 @@ class BaseContext(object):
 
 class Process(process.BaseProcess):
     _start_method = None
-    @staticmethod
+    @metoda_statyczna
     def _Popen(process_obj):
         return _default_context.get_context().Process._Popen(process_obj)
 
-    @staticmethod
+    @metoda_statyczna
     def _after_fork():
         return _default_context.get_context().Process._after_fork()
 
@@ -259,11 +259,11 @@ class DefaultContext(BaseContext):
                 self._actual_context = self._default_context
             return self._actual_context
         else:
-            return super().get_context(method)
+            return nadklasa().get_context(method)
 
     def set_start_method(self, method, force=False):
         if self._actual_context is not None and not force:
-            raise RuntimeError('context has already been set')
+            raise BłądWykonania('context has already been set')
         if method is None and force:
             self._actual_context = None
             return
@@ -294,26 +294,26 @@ if sys.platform != 'win32':
 
     class ForkProcess(process.BaseProcess):
         _start_method = 'fork'
-        @staticmethod
+        @metoda_statyczna
         def _Popen(process_obj):
             from .popen_fork import Popen
             return Popen(process_obj)
 
     class SpawnProcess(process.BaseProcess):
         _start_method = 'spawn'
-        @staticmethod
+        @metoda_statyczna
         def _Popen(process_obj):
             from .popen_spawn_posix import Popen
             return Popen(process_obj)
 
-        @staticmethod
+        @metoda_statyczna
         def _after_fork():
             # process is spawned, nothing to do
             pass
 
     class ForkServerProcess(process.BaseProcess):
         _start_method = 'forkserver'
-        @staticmethod
+        @metoda_statyczna
         def _Popen(process_obj):
             from .popen_forkserver import Popen
             return Popen(process_obj)
@@ -331,7 +331,7 @@ if sys.platform != 'win32':
         Process = ForkServerProcess
         def _check_available(self):
             if not reduction.HAVE_SEND_HANDLE:
-                raise ValueError('forkserver start method not available')
+                raise BłądWartości('forkserver start method not available')
 
     _concrete_contexts = {
         'fork': ForkContext(),
@@ -359,12 +359,12 @@ else:  # Windows
 
     class SpawnProcess(process.BaseProcess):
         _start_method = 'spawn'
-        @staticmethod
+        @metoda_statyczna
         def _Popen(process_obj):
             from .popen_spawn_win32 import Popen
             return Popen(process_obj)
 
-        @staticmethod
+        @metoda_statyczna
         def _after_fork():
             # process is spawned, nothing to do
             pass
@@ -395,14 +395,14 @@ def _force_start_method(method):
 _tls = threading.local()
 
 def get_spawning_popen():
-    return getattr(_tls, 'spawning_popen', None)
+    return pobierz_atrybut(_tls, 'spawning_popen', None)
 
 def set_spawning_popen(popen):
     _tls.spawning_popen = popen
 
 def assert_spawning(obj):
     if get_spawning_popen() is None:
-        raise RuntimeError(
+        raise BłądWykonania(
             '%s objects should only be shared between processes'
-            ' through inheritance' % type(obj).__name__
+            ' through inheritance' % rodzaj(obj).__name__
             )

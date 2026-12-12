@@ -21,7 +21,7 @@ from http.cookies import SimpleCookie
 
 try:
     import _testbuffer
-except ImportError:
+except BłądImportu:
     _testbuffer = None
 
 from test import support
@@ -45,7 +45,7 @@ from pickle import bytes_types
 try:
     with save_restore_warnings_filters():
         import numpy as np
-except ImportError:
+except BłądImportu:
     np = None
 
 
@@ -55,7 +55,7 @@ requires_32b = unittest.skipUnless(sys.maxsize < 2**32,
 # Tests that try a number of pickle protocols should have a
 #     for proto in protocols:
 # kind of outer loop.
-protocols = range(pickle.HIGHEST_PROTOCOL + 1)
+protocols = zakres(pickle.HIGHEST_PROTOCOL + 1)
 
 FAST_NESTING_LIMIT = 50
 
@@ -91,7 +91,7 @@ def itersize(start, stop):
 
 class UnseekableIO(io.BytesIO):
     def peek(self, *args):
-        raise NotImplementedError
+        raise BłądNiezaimplementowania
 
     def seekable(self):
         return False
@@ -103,7 +103,7 @@ class UnseekableIO(io.BytesIO):
         raise io.UnsupportedOperation
 
 
-class MinimalIO(object):
+class MinimalIO(obiekt):
     """
     A file-like object that doesn't support readinto().
     """
@@ -146,16 +146,16 @@ class ExtensionSaver:
         if pair is not None:
             copyreg.add_extension(pair[0], pair[1], code)
 
-class pickling_metaclass(type):
+class pickling_metaclass(rodzaj):
     def __eq__(self, other):
-        return (type(self) == type(other) and
+        return (rodzaj(self) == rodzaj(other) and
                 self.reduce_args == other.reduce_args)
 
     def __reduce__(self):
         return (create_dynamic_class, self.reduce_args)
 
 def create_dynamic_class(name, bases):
-    result = pickling_metaclass(name, bases, dict())
+    result = pickling_metaclass(name, bases, słownik())
     result.reduce_args = (name, bases)
     return result
 
@@ -172,26 +172,26 @@ if _testbuffer is not None:
             self.array = _testbuffer.ndarray(*args, **kwargs)
 
         def __getitem__(self, idx):
-            cls = type(self)
+            cls = rodzaj(self)
             new = cls.__new__(cls)
             new.array = self.array[idx]
             return new
 
-        @property
+        @właściwość
         def readonly(self):
             return self.array.readonly
 
-        @property
+        @właściwość
         def c_contiguous(self):
             return self.array.c_contiguous
 
-        @property
+        @właściwość
         def f_contiguous(self):
             return self.array.f_contiguous
 
         def __eq__(self, other):
-            if not isinstance(other, PicklableNDArray):
-                return NotImplemented
+            if not jest_instancją(other, PicklableNDArray):
+                return Niezaimplementowane
             return (other.array.format == self.array.format and
                     other.array.shape == self.array.shape and
                     other.array.strides == self.array.strides and
@@ -199,19 +199,19 @@ if _testbuffer is not None:
                     other.array.tobytes() == self.array.tobytes())
 
         def __ne__(self, other):
-            if not isinstance(other, PicklableNDArray):
-                return NotImplemented
+            if not jest_instancją(other, PicklableNDArray):
+                return Niezaimplementowane
             return not (self == other)
 
         def __repr__(self):
             return ("{name}(shape={array.shape},"
                     "strides={array.strides}, "
                     "bytes={array.tobytes()})").format(
-                    name=type(self).__name__, array=self.array.shape)
+                    name=rodzaj(self).__name__, array=self.array.shape)
 
         def __reduce_ex__(self, protocol):
             if not self.array.contiguous:
-                raise NotImplementedError("Reconstructing a non-contiguous "
+                raise BłądNiezaimplementowania("Reconstructing a non-contiguous "
                                           "ndarray does not seem possible")
             ndarray_kwargs = {"shape": self.array.shape,
                               "strides": self.array.strides,
@@ -220,20 +220,20 @@ if _testbuffer is not None:
                                         else _testbuffer.ND_WRITABLE)}
             pb = pickle.PickleBuffer(self.array)
             if protocol >= 5:
-                return (type(self)._reconstruct,
+                return (rodzaj(self)._reconstruct,
                         (pb, ndarray_kwargs))
             else:
                 # Need to serialize the bytes in physical order
                 with pb.raw() as m:
-                    return (type(self)._reconstruct,
+                    return (rodzaj(self)._reconstruct,
                             (m.tobytes(), ndarray_kwargs))
 
-        @classmethod
+        @metoda_klasowa
         def _reconstruct(cls, obj, kwargs):
-            with memoryview(obj) as m:
+            with widok_pamięci(obj) as m:
                 # For some reason, ndarray() wants a list of integers...
                 # XXX This only works if format == 'B'
-                items = list(m.tobytes())
+                items = lista(m.tobytes())
             return cls(items, **kwargs)
 
 
@@ -661,51 +661,51 @@ DATA_COOKIE = (b'\x80\x02cCookie\nSimpleCookie\nq\x00)\x81q\x01U\x03key'
 DATA_SET2 = b'\x80\x02c__builtin__\nset\nq\x00]q\x01K\x03a\x85q\x02Rq\x03.'
 
 python2_exceptions_without_args = (
-    ArithmeticError,
-    AssertionError,
-    AttributeError,
-    BaseException,
-    BufferError,
-    BytesWarning,
-    DeprecationWarning,
-    EOFError,
-    EnvironmentError,
-    Exception,
-    FloatingPointError,
-    FutureWarning,
-    GeneratorExit,
-    IOError,
-    ImportError,
-    ImportWarning,
-    IndentationError,
-    IndexError,
-    KeyError,
-    KeyboardInterrupt,
-    LookupError,
-    MemoryError,
-    NameError,
-    NotImplementedError,
-    OSError,
-    OverflowError,
-    PendingDeprecationWarning,
-    ReferenceError,
-    RuntimeError,
-    RuntimeWarning,
+    BłądArytmetyczny,
+    BłądWarunku,
+    BłądAtrybutu,
+    BłądPodstawowy,
+    BłądBufora,
+    OstrzeżenieBajtów,
+    OstrzeżeniePrzestarzenia,
+    BłądKońcaPliku,
+    BłądSystemuOperacyjnego,
+    Wyjątek,
+    BłądZmiennoprzecinkowy,
+    OstrzeżenieOPrzyszłości,
+    WyjścieGeneratora,
+    BłądSystemuOperacyjnego,
+    BłądImportu,
+    OstrzeżenieImportu,
+    BłądWcięcia,
+    BłądIndeksu,
+    BłądKlucza,
+    PrzerwanieKlawiatury,
+    BłądWyszukiwania,
+    BłądPamięci,
+    BłądNazwy,
+    BłądNiezaimplementowania,
+    BłądSystemuOperacyjnego,
+    BłądPrzepełnienia,
+    OstrzeżenieOPrzyszłymPrzestarzeniu,
+    BłądReferencji,
+    BłądWykonania,
+    OstrzeżenieWykonania,
     # StandardError is gone in Python 3, we map it to Exception
-    StopIteration,
-    SyntaxError,
-    SyntaxWarning,
-    SystemError,
-    SystemExit,
-    TabError,
-    TypeError,
-    UnboundLocalError,
-    UnicodeError,
-    UnicodeWarning,
-    UserWarning,
-    ValueError,
-    Warning,
-    ZeroDivisionError,
+    ZatrzymanieIteracji,
+    BłądSkładni,
+    OstrzeżenieSkładni,
+    BłądSystemowy,
+    WyjścieSystemowe,
+    BłądTabulacji,
+    BłądTypu,
+    BłądNieprzypisanejZmiennejLokalnej,
+    BłądUnicode,
+    OstrzeżenieUnicode,
+    OstrzeżenieUżytkownika,
+    BłądWartości,
+    Ostrzeżenie,
+    BłądDzieleniaPrzezZero,
 )
 
 exception_pickle = b'\x80\x02cexceptions\n?\nq\x00)Rq\x01.'
@@ -748,25 +748,25 @@ class AbstractUnpickleTests:
         if msg is None:
             msg = "{!r} is not a copy of {!r}".format(obj, objcopy)
         self.assertEqual(obj, objcopy, msg=msg)
-        self.assertIs(type(obj), type(objcopy), msg=msg)
-        if hasattr(obj, '__dict__'):
+        self.assertIs(rodzaj(obj), rodzaj(objcopy), msg=msg)
+        if ma_atrybut(obj, '__dict__'):
             self.assertDictEqual(obj.__dict__, objcopy.__dict__, msg=msg)
             self.assertIsNot(obj.__dict__, objcopy.__dict__, msg=msg)
-        if hasattr(obj, '__slots__'):
+        if ma_atrybut(obj, '__slots__'):
             self.assertListEqual(obj.__slots__, objcopy.__slots__, msg=msg)
             for slot in obj.__slots__:
                 self.assertEqual(
-                    hasattr(obj, slot), hasattr(objcopy, slot), msg=msg)
-                self.assertEqual(getattr(obj, slot, None),
-                                 getattr(objcopy, slot, None), msg=msg)
+                    ma_atrybut(obj, slot), ma_atrybut(objcopy, slot), msg=msg)
+                self.assertEqual(pobierz_atrybut(obj, slot, None),
+                                 pobierz_atrybut(objcopy, slot, None), msg=msg)
 
     def check_unpickling_error_strict(self, errors, data):
         with self.assertRaises(errors):
             try:
                 self.loads(data)
-            except BaseException as exc:
+            except BłądPodstawowy as exc:
                 if support.verbose > 1:
-                    print('%-32r - %s: %s' %
+                    wyświetl('%-32r - %s: %s' %
                           (data, exc.__class__.__name__, exc))
                 raise
 
@@ -848,38 +848,38 @@ class AbstractUnpickleTests:
 
     def test_maxint64(self):
         maxint64 = (1 << 63) - 1
-        data = b'I' + str(maxint64).encode("ascii") + b'\n.'
+        data = b'I' + tekst(maxint64).encode("ascii") + b'\n.'
         got = self.loads(data)
         self.assert_is_copy(maxint64, got)
 
         # Try too with a bogus literal.
-        data = b'I' + str(maxint64).encode("ascii") + b'JUNK\n.'
-        self.check_unpickling_error(ValueError, data)
+        data = b'I' + tekst(maxint64).encode("ascii") + b'JUNK\n.'
+        self.check_unpickling_error(BłądWartości, data)
 
     def test_unpickle_from_2x(self):
         # Unpickle non-trivial data from Python 2.x.
         loaded = self.loads(DATA_SET)
-        self.assertEqual(loaded, set([1, 2]))
+        self.assertEqual(loaded, zbiór([1, 2]))
         loaded = self.loads(DATA_XRANGE)
-        self.assertEqual(type(loaded), type(range(0)))
-        self.assertEqual(list(loaded), list(range(5)))
+        self.assertEqual(rodzaj(loaded), rodzaj(zakres(0)))
+        self.assertEqual(lista(loaded), lista(zakres(5)))
         loaded = self.loads(DATA_COOKIE)
-        self.assertEqual(type(loaded), SimpleCookie)
-        self.assertEqual(list(loaded.keys()), ["key"])
+        self.assertEqual(rodzaj(loaded), SimpleCookie)
+        self.assertEqual(lista(loaded.keys()), ["key"])
         self.assertEqual(loaded["key"].value, "value")
 
         # Exception objects without arguments pickled from 2.x with protocol 2
         for exc in python2_exceptions_without_args:
             data = exception_pickle.replace(b'?', exc.__name__.encode("ascii"))
             loaded = self.loads(data)
-            self.assertIs(type(loaded), exc)
+            self.assertIs(rodzaj(loaded), exc)
 
         # StandardError is mapped to Exception, test that separately
         loaded = self.loads(exception_pickle.replace(b'?', b'StandardError'))
-        self.assertIs(type(loaded), Exception)
+        self.assertIs(rodzaj(loaded), Wyjątek)
 
         loaded = self.loads(DATA_UEERR)
-        self.assertIs(type(loaded), UnicodeEncodeError)
+        self.assertIs(rodzaj(loaded), BłądKodowaniaUnicode)
         self.assertEqual(loaded.object, "foo")
         self.assertEqual(loaded.encoding, "ascii")
         self.assertEqual(loaded.start, 0)
@@ -928,9 +928,9 @@ class AbstractUnpickleTests:
         # to bypass truthy/falsy comparisons. These payloads should return
         # 0, not False.
         out1 = self.loads(b'I+0\n.')
-        self.assertEqual(str(out1), '0')
+        self.assertEqual(tekst(out1), '0')
         out2 = self.loads(b'I 0\n.')
-        self.assertEqual(str(out2), '0')
+        self.assertEqual(tekst(out2), '0')
 
     def test_zero_padded_integers(self):
         self.assertEqual(self.loads(b'I010\n.'), 10)
@@ -945,12 +945,12 @@ class AbstractUnpickleTests:
         self.assertEqual(self.loads(b'L-010L\n.'), -10)
 
     def test_nondecimal_integers(self):
-        self.assertRaises(ValueError, self.loads, b'I0b10\n.')
-        self.assertRaises(ValueError, self.loads, b'I0o10\n.')
-        self.assertRaises(ValueError, self.loads, b'I0x10\n.')
-        self.assertRaises(ValueError, self.loads, b'L0b10L\n.')
-        self.assertRaises(ValueError, self.loads, b'L0o10L\n.')
-        self.assertRaises(ValueError, self.loads, b'L0x10L\n.')
+        self.assertRaises(BłądWartości, self.loads, b'I0b10\n.')
+        self.assertRaises(BłądWartości, self.loads, b'I0o10\n.')
+        self.assertRaises(BłądWartości, self.loads, b'I0x10\n.')
+        self.assertRaises(BłądWartości, self.loads, b'L0b10L\n.')
+        self.assertRaises(BłądWartości, self.loads, b'L0o10L\n.')
+        self.assertRaises(BłądWartości, self.loads, b'L0x10L\n.')
 
     def test_empty_bytestring(self):
         # issue 11286
@@ -969,14 +969,14 @@ class AbstractUnpickleTests:
     def test_negative_32b_binbytes(self):
         # On 32-bit builds, a BINBYTES of 2**31 or more is refused
         dumped = b'\x80\x03B\xff\xff\xff\xffxyzq\x00.'
-        self.check_unpickling_error((pickle.UnpicklingError, OverflowError),
+        self.check_unpickling_error((pickle.UnpicklingError, BłądPrzepełnienia),
                                     dumped)
 
     @requires_32b
     def test_negative_32b_binunicode(self):
         # On 32-bit builds, a BINUNICODE of 2**31 or more is refused
         dumped = b'\x80\x03X\xff\xff\xff\xffxyzq\x00.'
-        self.check_unpickling_error((pickle.UnpicklingError, OverflowError),
+        self.check_unpickling_error((pickle.UnpicklingError, BłądPrzepełnienia),
                                     dumped)
 
     def test_short_binunicode(self):
@@ -1000,24 +1000,24 @@ class AbstractUnpickleTests:
 
     def test_bytearray8(self):
         dumped = b'\x80\x05\x96\x03\x00\x00\x00\x00\x00\x00\x00xxx.'
-        self.assertEqual(self.loads(dumped), bytearray(b'xxx'))
+        self.assertEqual(self.loads(dumped), tablica_bajtów(b'xxx'))
 
     @requires_32b
     def test_large_32b_binbytes8(self):
         dumped = b'\x80\x04\x8e\4\0\0\0\1\0\0\0\xe2\x82\xac\x00.'
-        self.check_unpickling_error((pickle.UnpicklingError, OverflowError),
+        self.check_unpickling_error((pickle.UnpicklingError, BłądPrzepełnienia),
                                     dumped)
 
     @requires_32b
     def test_large_32b_bytearray8(self):
         dumped = b'\x80\x05\x96\4\0\0\0\1\0\0\0\xe2\x82\xac\x00.'
-        self.check_unpickling_error((pickle.UnpicklingError, OverflowError),
+        self.check_unpickling_error((pickle.UnpicklingError, BłądPrzepełnienia),
                                     dumped)
 
     @requires_32b
     def test_large_32b_binunicode8(self):
         dumped = b'\x80\x04\x8d\4\0\0\0\1\0\0\0\xe2\x82\xac\x00.'
-        self.check_unpickling_error((pickle.UnpicklingError, OverflowError),
+        self.check_unpickling_error((pickle.UnpicklingError, BłądPrzepełnienia),
                                     dumped)
 
     def test_large_binstring(self):
@@ -1052,13 +1052,13 @@ class AbstractUnpickleTests:
     def test_negative_put(self):
         # Issue #12847
         dumped = b'Va\np-1\n.'
-        self.check_unpickling_error(ValueError, dumped)
+        self.check_unpickling_error(BłądWartości, dumped)
 
     @requires_32b
     def test_negative_32b_binput(self):
         # Issue #12847
         dumped = b'\x80\x03X\x01\x00\x00\x00ar\xff\xff\xff\xff.'
-        self.check_unpickling_error(ValueError, dumped)
+        self.check_unpickling_error(BłądWartości, dumped)
 
     def test_too_large_put(self):
         # Test that PUT with large id does not cause allocation of
@@ -1070,8 +1070,8 @@ class AbstractUnpickleTests:
         # The following simple pickle creates an empty list, memoizes it
         # using a large index, then loads it back on the stack, builds
         # a tuple containing 2 identical empty lists and returns it.
-        data = lambda n: (b'((lp' + str(n).encode() + b'\n' +
-                          b'g' + str(n).encode() + b'\nt.')
+        data = lambda n: (b'((lp' + tekst(n).encode() + b'\n' +
+                          b'g' + tekst(n).encode() + b'\nt.')
         #    0: (    MARK
         #    1: (        MARK
         #    2: l            LIST       (MARK at 1)
@@ -1102,7 +1102,7 @@ class AbstractUnpickleTests:
         #    7: j        LONG_BINGET 4294967295
         #   12: t        TUPLE      (MARK at 0)
         #   13: .    STOP
-        for idx in itersize(1 << 20, min(sys.maxsize, (1 << 32) - 1)):
+        for idx in itersize(1 << 20, minimum(sys.maxsize, (1 << 32) - 1)):
             self.assertEqual(self.loads(data(idx)), ([],)*2)
 
     def _test_truncated_data(self, dumped, expected_error=None):
@@ -1113,17 +1113,17 @@ class AbstractUnpickleTests:
         # BytesIO
         with self.assertRaisesRegex(*expected_error):
             self.loads(dumped)
-        if hasattr(self, 'unpickler'):
+        if ma_atrybut(self, 'unpickler'):
             try:
-                with open(TESTFN, 'wb') as f:
+                with otwórz(TESTFN, 'wb') as f:
                     f.write(dumped)
                 # buffered file
-                with open(TESTFN, 'rb') as f:
+                with otwórz(TESTFN, 'rb') as f:
                     u = self.unpickler(f)
                     with self.assertRaisesRegex(*expected_error):
                         u.load()
                 # unbuffered file
-                with open(TESTFN, 'rb', buffering=0) as f:
+                with otwórz(TESTFN, 'rb', buffering=0) as f:
                     u = self.unpickler(f)
                     with self.assertRaisesRegex(*expected_error):
                         u.load()
@@ -1135,7 +1135,7 @@ class AbstractUnpickleTests:
         #    0: T    BINSTRING  '....'
         #    9: .    STOP
         self.assertEqual(self.loads(data(4)), '....') # self-testing
-        for size in itersize(1 << 10, min(sys.maxsize - 5, (1 << 31) - 1)):
+        for size in itersize(1 << 10, minimum(sys.maxsize - 5, (1 << 31) - 1)):
             self._test_truncated_data(data(size))
         self._test_truncated_data(data(1 << 31),
             (pickle.UnpicklingError, 'truncated|exceeds|negative byte count'))
@@ -1145,7 +1145,7 @@ class AbstractUnpickleTests:
         #    0: X    BINUNICODE '....'
         #    9: .    STOP
         self.assertEqual(self.loads(data(4)), '....') # self-testing
-        for size in itersize(1 << 10, min(sys.maxsize - 5, (1 << 32) - 1)):
+        for size in itersize(1 << 10, minimum(sys.maxsize - 5, (1 << 32) - 1)):
             self._test_truncated_data(data(size))
 
     def test_truncated_large_binbytes(self):
@@ -1153,7 +1153,7 @@ class AbstractUnpickleTests:
         #    0: B    BINBYTES   b'....'
         #    9: .    STOP
         self.assertEqual(self.loads(data(4)), b'....') # self-testing
-        for size in itersize(1 << 10, min(sys.maxsize, 1 << 31)):
+        for size in itersize(1 << 10, minimum(sys.maxsize, 1 << 31)):
             self._test_truncated_data(data(size))
 
     def test_truncated_large_long4(self):
@@ -1161,7 +1161,7 @@ class AbstractUnpickleTests:
         #    0: \x8b LONG4      0x2e2e2e2e
         #    9: .    STOP
         self.assertEqual(self.loads(data(4)), 0x2e2e2e2e) # self-testing
-        for size in itersize(1 << 10, min(sys.maxsize - 5, (1 << 31) - 1)):
+        for size in itersize(1 << 10, minimum(sys.maxsize - 5, (1 << 31) - 1)):
             self._test_truncated_data(data(size))
         self._test_truncated_data(data(1 << 31),
             (pickle.UnpicklingError, 'LONG pickle has negative byte count'))
@@ -1176,7 +1176,7 @@ class AbstractUnpickleTests:
             self._test_truncated_data(data(size))
         if sys.maxsize + 1 < 1 << 64:
             self._test_truncated_data(data(sys.maxsize + 1),
-                ((OverflowError, ValueError),
+                ((BłądPrzepełnienia, BłądWartości),
                  'FRAME length exceeds|frame size > sys.maxsize'))
 
     def test_truncated_large_binunicode8(self):
@@ -1203,14 +1203,14 @@ class AbstractUnpickleTests:
         data = lambda size: b'\x96' + struct.pack('<Q', size) + b'.' * 5
         #    0: \x96 BYTEARRAY8 bytearray(b'....')
         #   13: .    STOP
-        self.assertEqual(self.loads(data(4)), bytearray(b'....')) # self-testing
+        self.assertEqual(self.loads(data(4)), tablica_bajtów(b'....')) # self-testing
         for size in itersize(1 << 10, sys.maxsize):
             self._test_truncated_data(data(size))
         if sys.maxsize + 1 < 1 << 64:
             self._test_truncated_data(data(sys.maxsize + 1), self.size_overflow_error)
 
     def test_badly_escaped_string(self):
-        self.check_unpickling_error(ValueError, b"S'\\'\n.")
+        self.check_unpickling_error(BłądWartości, b"S'\\'\n.")
 
     def test_badly_quoted_string(self):
         # Issue #17710
@@ -1292,9 +1292,9 @@ class AbstractUnpickleTests:
         # xrange(1, 7)
         pickled = b'\x80\x02c__builtin__\nxrange\nK\x01K\x07K\x01\x87R.'
         unpickled = self.loads(pickled)
-        self.assertIs(type(unpickled), range)
-        self.assertEqual(unpickled, range(1, 7))
-        self.assertEqual(list(unpickled), [1, 2, 3, 4, 5, 6])
+        self.assertIs(rodzaj(unpickled), zakres)
+        self.assertEqual(unpickled, zakres(1, 7))
+        self.assertEqual(lista(unpickled), [1, 2, 3, 4, 5, 6])
         # reduce
         pickled = b'\x80\x02c__builtin__\nreduce\n.'
         self.assertIs(self.loads(pickled), functools.reduce)
@@ -1305,45 +1305,45 @@ class AbstractUnpickleTests:
         for name in (b'Exception', b'StandardError'):
             pickled = (b'\x80\x02cexceptions\n' + name + b'\nU\x03ugh\x85R.')
             unpickled = self.loads(pickled)
-            self.assertIs(type(unpickled), Exception)
-            self.assertEqual(str(unpickled), 'ugh')
+            self.assertIs(rodzaj(unpickled), Wyjątek)
+            self.assertEqual(tekst(unpickled), 'ugh')
         # UserDict.UserDict({1: 2}), UserDict.IterableUserDict({1: 2})
         for name in (b'UserDict', b'IterableUserDict'):
             pickled = (b'\x80\x02(cUserDict\n' + name +
                        b'\no}U\x04data}K\x01K\x02ssb.')
             unpickled = self.loads(pickled)
-            self.assertIs(type(unpickled), collections.UserDict)
+            self.assertIs(rodzaj(unpickled), collections.UserDict)
             self.assertEqual(unpickled, collections.UserDict({1: 2}))
 
     def test_load_global(self):
-        self.assertIs(self.loads(b'cbuiltins\nstr\n.'), str)
+        self.assertIs(self.loads(b'cbuiltins\nstr\n.'), tekst)
         self.assertIs(self.loads(b'cmath\nlog\n.'), math.log)
         self.assertIs(self.loads(b'cos.path\njoin\n.'), os.path.join)
-        self.assertIs(self.loads(b'\x80\x04cbuiltins\nstr.upper\n.'), str.upper)
+        self.assertIs(self.loads(b'\x80\x04cbuiltins\nstr.upper\n.'), tekst.upper)
         with support.swap_item(sys.modules, 'mödule', types.SimpleNamespace(glöbal=42)):
             self.assertEqual(self.loads(b'\x80\x04cm\xc3\xb6dule\ngl\xc3\xb6bal\n.'), 42)
 
-        self.assertRaises(UnicodeDecodeError, self.loads, b'c\xff\nlog\n.')
-        self.assertRaises(UnicodeDecodeError, self.loads, b'cmath\n\xff\n.')
+        self.assertRaises(BłądDekodowaniaUnicode, self.loads, b'c\xff\nlog\n.')
+        self.assertRaises(BłądDekodowaniaUnicode, self.loads, b'cmath\n\xff\n.')
         self.assertRaises(self.truncated_errors, self.loads, b'c\nlog\n.')
         self.assertRaises(self.truncated_errors, self.loads, b'cmath\n\n.')
         self.assertRaises(self.truncated_errors, self.loads, b'\x80\x04cmath\n\n.')
 
     def test_load_stack_global(self):
-        self.assertIs(self.loads(b'\x8c\x08builtins\x8c\x03str\x93.'), str)
+        self.assertIs(self.loads(b'\x8c\x08builtins\x8c\x03str\x93.'), tekst)
         self.assertIs(self.loads(b'\x8c\x04math\x8c\x03log\x93.'), math.log)
         self.assertIs(self.loads(b'\x8c\x07os.path\x8c\x04join\x93.'),
                       os.path.join)
         self.assertIs(self.loads(b'\x80\x04\x8c\x08builtins\x8c\x09str.upper\x93.'),
-                      str.upper)
+                      tekst.upper)
         with support.swap_item(sys.modules, 'mödule', types.SimpleNamespace(glöbal=42)):
             self.assertEqual(self.loads(b'\x80\x04\x8c\x07m\xc3\xb6dule\x8c\x07gl\xc3\xb6bal\x93.'), 42)
 
-        self.assertRaises(UnicodeDecodeError, self.loads, b'\x8c\x01\xff\x8c\x03log\x93.')
-        self.assertRaises(UnicodeDecodeError, self.loads, b'\x8c\x04math\x8c\x01\xff\x93.')
-        self.assertRaises(ValueError, self.loads, b'\x8c\x00\x8c\x03log\x93.')
-        self.assertRaises(AttributeError, self.loads, b'\x8c\x04math\x8c\x00\x93.')
-        self.assertRaises(AttributeError, self.loads, b'\x80\x04\x8c\x04math\x8c\x00\x93.')
+        self.assertRaises(BłądDekodowaniaUnicode, self.loads, b'\x8c\x01\xff\x8c\x03log\x93.')
+        self.assertRaises(BłądDekodowaniaUnicode, self.loads, b'\x8c\x04math\x8c\x01\xff\x93.')
+        self.assertRaises(BłądWartości, self.loads, b'\x8c\x00\x8c\x03log\x93.')
+        self.assertRaises(BłądAtrybutu, self.loads, b'\x8c\x04math\x8c\x00\x93.')
+        self.assertRaises(BłądAtrybutu, self.loads, b'\x80\x04\x8c\x04math\x8c\x00\x93.')
 
         self.assertRaises(pickle.UnpicklingError, self.loads, b'N\x8c\x03log\x93.')
         self.assertRaises(pickle.UnpicklingError, self.loads, b'\x8c\x04mathN\x93.')
@@ -1355,54 +1355,54 @@ class AbstractUnpickleTests:
         unpickler4 = self.unpickler(io.BytesIO(b'\x80\x04N.'))
         unpickler4.load()
 
-        self.assertIs(unpickler.find_class('__builtin__', 'str'), str)
-        self.assertRaises(ModuleNotFoundError,
+        self.assertIs(unpickler.find_class('__builtin__', 'str'), tekst)
+        self.assertRaises(NieZnalezionoModułu,
                           unpickler_nofix.find_class, '__builtin__', 'str')
-        self.assertIs(unpickler.find_class('builtins', 'str'), str)
-        self.assertIs(unpickler_nofix.find_class('builtins', 'str'), str)
+        self.assertIs(unpickler.find_class('builtins', 'str'), tekst)
+        self.assertIs(unpickler_nofix.find_class('builtins', 'str'), tekst)
         self.assertIs(unpickler.find_class('math', 'log'), math.log)
         self.assertIs(unpickler.find_class('os.path', 'join'), os.path.join)
         self.assertIs(unpickler.find_class('os.path', 'join'), os.path.join)
 
-        self.assertIs(unpickler4.find_class('builtins', 'str.upper'), str.upper)
-        with self.assertRaisesRegex(AttributeError,
+        self.assertIs(unpickler4.find_class('builtins', 'str.upper'), tekst.upper)
+        with self.assertRaisesRegex(BłądAtrybutu,
                 r"module 'builtins' has no attribute 'str\.upper'"):
             unpickler.find_class('builtins', 'str.upper')
 
-        with self.assertRaisesRegex(AttributeError,
+        with self.assertRaisesRegex(BłądAtrybutu,
                 "module 'math' has no attribute 'spam'"):
             unpickler.find_class('math', 'spam')
-        with self.assertRaisesRegex(AttributeError,
+        with self.assertRaisesRegex(BłądAtrybutu,
                 "module 'math' has no attribute 'spam'"):
             unpickler4.find_class('math', 'spam')
-        with self.assertRaisesRegex(AttributeError,
+        with self.assertRaisesRegex(BłądAtrybutu,
                 r"module 'math' has no attribute 'log\.spam'"):
             unpickler.find_class('math', 'log.spam')
-        with self.assertRaisesRegex(AttributeError,
+        with self.assertRaisesRegex(BłądAtrybutu,
                 r"Can't resolve path 'log\.spam' on module 'math'") as cm:
             unpickler4.find_class('math', 'log.spam')
-        self.assertEqual(str(cm.exception.__context__),
+        self.assertEqual(tekst(cm.exception.__context__),
             "'builtin_function_or_method' object has no attribute 'spam'")
-        with self.assertRaisesRegex(AttributeError,
+        with self.assertRaisesRegex(BłądAtrybutu,
                 r"module 'math' has no attribute 'log\.<locals>\.spam'"):
             unpickler.find_class('math', 'log.<locals>.spam')
-        with self.assertRaisesRegex(AttributeError,
+        with self.assertRaisesRegex(BłądAtrybutu,
                 r"Can't resolve path 'log\.<locals>\.spam' on module 'math'") as cm:
             unpickler4.find_class('math', 'log.<locals>.spam')
-        self.assertEqual(str(cm.exception.__context__),
+        self.assertEqual(tekst(cm.exception.__context__),
             "'builtin_function_or_method' object has no attribute '<locals>'")
-        with self.assertRaisesRegex(AttributeError,
+        with self.assertRaisesRegex(BłądAtrybutu,
                 "module 'math' has no attribute ''"):
             unpickler.find_class('math', '')
-        with self.assertRaisesRegex(AttributeError,
+        with self.assertRaisesRegex(BłądAtrybutu,
                 "module 'math' has no attribute ''"):
             unpickler4.find_class('math', '')
-        self.assertRaises(ModuleNotFoundError, unpickler.find_class, 'spam', 'log')
-        self.assertRaises(ValueError, unpickler.find_class, '', 'log')
+        self.assertRaises(NieZnalezionoModułu, unpickler.find_class, 'spam', 'log')
+        self.assertRaises(BłądWartości, unpickler.find_class, '', 'log')
 
-        self.assertRaises(TypeError, unpickler.find_class, None, 'log')
-        self.assertRaises(TypeError, unpickler.find_class, 'math', None)
-        self.assertRaises((TypeError, AttributeError), unpickler4.find_class, 'math', None)
+        self.assertRaises(BłądTypu, unpickler.find_class, None, 'log')
+        self.assertRaises(BłądTypu, unpickler.find_class, 'math', None)
+        self.assertRaises((BłądTypu, BłądAtrybutu), unpickler4.find_class, 'math', None)
 
     def test_custom_find_class(self):
         def loads(data):
@@ -1416,7 +1416,7 @@ class AbstractUnpickleTests:
 
         def loads(data):
             class Unpickler(self.unpickler):
-                @staticmethod
+                @metoda_statyczna
                 def find_class(module_name, global_name):
                     return (module_name, global_name)
             return Unpickler(io.BytesIO(data)).load()
@@ -1426,7 +1426,7 @@ class AbstractUnpickleTests:
 
         def loads(data):
             class Unpickler(self.unpickler):
-                @classmethod
+                @metoda_klasowa
                 def find_class(cls, module_name, global_name):
                     return (module_name, global_name)
             return Unpickler(io.BytesIO(data)).load()
@@ -1448,12 +1448,12 @@ class AbstractUnpickleTests:
 
     def test_bad_ext_code(self):
         # unregistered extension code
-        self.check_unpickling_error(ValueError, b'\x82\x01.')
-        self.check_unpickling_error(ValueError, b'\x82\xff.')
-        self.check_unpickling_error(ValueError, b'\x83\x01\x00.')
-        self.check_unpickling_error(ValueError, b'\x83\xff\xff.')
-        self.check_unpickling_error(ValueError, b'\x84\x01\x00\x00\x00.')
-        self.check_unpickling_error(ValueError, b'\x84\xff\xff\xff\x7f.')
+        self.check_unpickling_error(BłądWartości, b'\x82\x01.')
+        self.check_unpickling_error(BłądWartości, b'\x82\xff.')
+        self.check_unpickling_error(BłądWartości, b'\x83\x01\x00.')
+        self.check_unpickling_error(BłądWartości, b'\x83\xff\xff.')
+        self.check_unpickling_error(BłądWartości, b'\x84\x01\x00\x00\x00.')
+        self.check_unpickling_error(BłądWartości, b'\x84\xff\xff\xff\x7f.')
         # EXT specifies code <= 0
         self.check_unpickling_error(pickle.UnpicklingError, b'\x82\x00.')
         self.check_unpickling_error(pickle.UnpicklingError, b'\x83\x00\x00.')
@@ -1468,26 +1468,26 @@ class AbstractUnpickleTests:
             with support.swap_item(copyreg._inverted_registry, code, key):
                 with self.assertRaises(exc):
                     self.loads(b'\x82\x01.')
-        check(None, ValueError)
-        check((), ValueError)
-        check((MyList.__module__,), (TypeError, ValueError))
-        check((MyList.__module__, "MyList", "x"), (TypeError, ValueError))
-        check((MyList.__module__, None), (TypeError, ValueError))
-        check((None, "MyList"), (TypeError, ValueError))
+        check(None, BłądWartości)
+        check((), BłądWartości)
+        check((MyList.__module__,), (BłądTypu, BłądWartości))
+        check((MyList.__module__, "MyList", "x"), (BłądTypu, BłądWartości))
+        check((MyList.__module__, None), (BłądTypu, BłądWartości))
+        check((None, "MyList"), (BłądTypu, BłądWartości))
 
     def test_bad_reduce(self):
         self.assertEqual(self.loads(b'cbuiltins\nint\n)R.'), 0)
-        self.check_unpickling_error(TypeError, b'N)R.')
-        self.check_unpickling_error(TypeError, b'cbuiltins\nint\nNR.')
+        self.check_unpickling_error(BłądTypu, b'N)R.')
+        self.check_unpickling_error(BłądTypu, b'cbuiltins\nint\nNR.')
 
     def test_bad_newobj(self):
-        error = (pickle.UnpicklingError, TypeError)
+        error = (pickle.UnpicklingError, BłądTypu)
         self.assertEqual(self.loads(b'cbuiltins\nint\n)\x81.'), 0)
         self.check_unpickling_error(error, b'cbuiltins\nlen\n)\x81.')
         self.check_unpickling_error(error, b'cbuiltins\nint\nN\x81.')
 
     def test_bad_newobj_ex(self):
-        error = (pickle.UnpicklingError, TypeError)
+        error = (pickle.UnpicklingError, BłądTypu)
         self.assertEqual(self.loads(b'cbuiltins\nint\n)}\x92.'), 0)
         self.check_unpickling_error(error, b'cbuiltins\nlen\n)}\x92.')
         self.check_unpickling_error(error, b'cbuiltins\nint\nN}\x92.')
@@ -1500,18 +1500,18 @@ class AbstractUnpickleTests:
         self.assertEqual(self.loads(base + b'}X\x01\x00\x00\x00xNsb.'), c)
         self.assertEqual(self.loads(base + b'N}X\x01\x00\x00\x00xNs\x86b.'), c)
         # non-hashable dict key
-        self.check_unpickling_error(TypeError, base + b'}]Nsb.')
+        self.check_unpickling_error(BłądTypu, base + b'}]Nsb.')
         # state = list
-        error = (pickle.UnpicklingError, AttributeError)
+        error = (pickle.UnpicklingError, BłądAtrybutu)
         self.check_unpickling_error(error, base + b'](}}eb.')
         # state = 1-tuple
         self.check_unpickling_error(error, base + b'}\x85b.')
         # state = 3-tuple
         self.check_unpickling_error(error, base + b'}}}\x87b.')
         # non-hashable slot name
-        self.check_unpickling_error(TypeError, base + b'}}]Ns\x86b.')
+        self.check_unpickling_error(BłądTypu, base + b'}}]Ns\x86b.')
         # non-string slot name
-        self.check_unpickling_error(TypeError, base + b'}}NNs\x86b.')
+        self.check_unpickling_error(BłądTypu, base + b'}}NNs\x86b.')
         # dict = True
         self.check_unpickling_error(error, base + b'\x88}\x86b.')
         # slots dict = True
@@ -1531,25 +1531,25 @@ class AbstractUnpickleTests:
     def test_bad_types(self):
         # APPEND
         self.assertEqual(self.loads(b']Na.'), [None])
-        self.check_unpickling_error(AttributeError, b'NNa.')  # non-list
+        self.check_unpickling_error(BłądAtrybutu, b'NNa.')  # non-list
         # APPENDS
         self.assertEqual(self.loads(b'](Ne.'), [None])
-        self.check_unpickling_error(AttributeError, b'N(Ne.')  # non-list
-        self.check_unpickling_error(AttributeError, b'N(e.')
+        self.check_unpickling_error(BłądAtrybutu, b'N(Ne.')  # non-list
+        self.check_unpickling_error(BłądAtrybutu, b'N(e.')
         # SETITEM
         self.assertEqual(self.loads(b'}NNs.'), {None: None})
-        self.check_unpickling_error(TypeError, b'NNNs.')  # non-dict
-        self.check_unpickling_error(TypeError, b'}]Ns.')  # non-hashable key
+        self.check_unpickling_error(BłądTypu, b'NNNs.')  # non-dict
+        self.check_unpickling_error(BłądTypu, b'}]Ns.')  # non-hashable key
         # SETITEMS
         self.assertEqual(self.loads(b'}(NNu.'), {None: None})
-        self.check_unpickling_error(TypeError, b'N(NNu.')  # non-dict
+        self.check_unpickling_error(BłądTypu, b'N(NNu.')  # non-dict
         self.assertEqual(self.loads(b'N(u.'), None)  # no validation for empty items
-        self.check_unpickling_error(TypeError, b'}(]Nu.')  # non-hashable key
+        self.check_unpickling_error(BłądTypu, b'}(]Nu.')  # non-hashable key
         # ADDITEMS
         self.assertEqual(self.loads(b'\x8f(N\x90.'), {None})
-        self.check_unpickling_error(AttributeError, b'N(N\x90.')  # non-set
-        self.check_unpickling_error(AttributeError, b'N(\x90.')
-        self.check_unpickling_error(TypeError, b'\x8f(]\x90.')  # non-hashable element
+        self.check_unpickling_error(BłądAtrybutu, b'N(N\x90.')  # non-set
+        self.check_unpickling_error(BłądAtrybutu, b'N(\x90.')
+        self.check_unpickling_error(BłądTypu, b'\x8f(]\x90.')  # non-hashable element
 
     def test_bad_stack(self):
         badpickles = [
@@ -1641,8 +1641,8 @@ class AbstractUnpickleTests:
             self.check_unpickling_error(self.bad_stack_errors, p)
 
     def test_truncated_data(self):
-        self.check_unpickling_error(EOFError, b'')
-        self.check_unpickling_error(EOFError, b'N')
+        self.check_unpickling_error(BłądKońcaPliku, b'')
+        self.check_unpickling_error(BłądKońcaPliku, b'N')
         badpickles = [
             b'B',                       # BINBYTES
             b'B\x03\x00\x00',
@@ -1754,9 +1754,9 @@ class AbstractUnpickleTests:
         self.addCleanup(shutil.rmtree, TESTFN)
         sys.path.insert(0, TESTFN)
         self.addCleanup(sys.path.remove, TESTFN)
-        with open(os.path.join(TESTFN, "locker.py"), "wb") as f:
+        with otwórz(os.path.join(TESTFN, "locker.py"), "wb") as f:
             f.write(locker_module.encode('utf-8'))
-        with open(os.path.join(TESTFN, "locking_import.py"), "wb") as f:
+        with otwórz(os.path.join(TESTFN, "locking_import.py"), "wb") as f:
             f.write(locking_import_module.encode('utf-8'))
         self.addCleanup(forget, "locker")
         self.addCleanup(forget, "locking_import")
@@ -1793,7 +1793,7 @@ class AbstractUnpickleTests:
 
         from locking_import import ToBeUnpickled
         self.assertEqual(
-            [type(x) for x in results],
+            [rodzaj(x) for x in results],
             [ToBeUnpickled] * 2)
 
 
@@ -1801,32 +1801,32 @@ class AbstractPicklingErrorTests:
     # Subclass must define self.dumps, self.pickler.
 
     def test_bad_reduce_result(self):
-        obj = REX([print, ()])
+        obj = REX([wyświetl, ()])
         for proto in protocols:
             with self.subTest(proto=proto):
                 with self.assertRaises(pickle.PicklingError) as cm:
                     self.dumps(obj, proto)
-                self.assertEqual(str(cm.exception),
+                self.assertEqual(tekst(cm.exception),
                     '__reduce__ must return a string or tuple, not list')
                 self.assertEqual(cm.exception.__notes__, [
                     f'when serializing {REX.__module__}.REX object'])
 
-        obj = REX((print,))
+        obj = REX((wyświetl,))
         for proto in protocols:
             with self.subTest(proto=proto):
                 with self.assertRaises(pickle.PicklingError) as cm:
                     self.dumps(obj, proto)
-                self.assertEqual(str(cm.exception),
+                self.assertEqual(tekst(cm.exception),
                     'tuple returned by __reduce__ must contain 2 through 6 elements')
                 self.assertEqual(cm.exception.__notes__, [
                     f'when serializing {REX.__module__}.REX object'])
 
-        obj = REX((print, (), None, None, None, None, None))
+        obj = REX((wyświetl, (), None, None, None, None, None))
         for proto in protocols:
             with self.subTest(proto=proto):
                 with self.assertRaises(pickle.PicklingError) as cm:
                     self.dumps(obj, proto)
-                self.assertEqual(str(cm.exception),
+                self.assertEqual(tekst(cm.exception),
                     'tuple returned by __reduce__ must contain 2 through 6 elements')
                 self.assertEqual(cm.exception.__notes__, [
                     f'when serializing {REX.__module__}.REX object'])
@@ -1837,7 +1837,7 @@ class AbstractPicklingErrorTests:
             with self.subTest(proto=proto):
                 with self.assertRaises(pickle.PicklingError) as cm:
                     self.dumps(obj, proto)
-                self.assertEqual(str(cm.exception),
+                self.assertEqual(tekst(cm.exception),
                     'first item of the tuple returned by __reduce__ '
                     'must be callable, not int')
                 self.assertEqual(cm.exception.__notes__, [
@@ -1854,19 +1854,19 @@ class AbstractPicklingErrorTests:
                     f'when serializing {REX.__module__}.REX object'])
 
     def test_bad_reconstructor_args(self):
-        obj = REX((print, []))
+        obj = REX((wyświetl, []))
         for proto in protocols:
             with self.subTest(proto=proto):
                 with self.assertRaises(pickle.PicklingError) as cm:
                     self.dumps(obj, proto)
-                self.assertEqual(str(cm.exception),
+                self.assertEqual(tekst(cm.exception),
                     'second item of the tuple returned by __reduce__ '
                     'must be a tuple, not list')
                 self.assertEqual(cm.exception.__notes__, [
                     f'when serializing {REX.__module__}.REX object'])
 
     def test_unpickleable_reconstructor_args(self):
-        obj = REX((print, (1, 2, UNPICKLEABLE)))
+        obj = REX((wyświetl, (1, 2, UNPICKLEABLE)))
         for proto in protocols:
             with self.subTest(proto=proto):
                 with self.assertRaises(CustomError) as cm:
@@ -1880,9 +1880,9 @@ class AbstractPicklingErrorTests:
         obj = REX((copyreg.__newobj__, ()))
         for proto in protocols[2:]:
             with self.subTest(proto=proto):
-                with self.assertRaises((IndexError, pickle.PicklingError)) as cm:
+                with self.assertRaises((BłądIndeksu, pickle.PicklingError)) as cm:
                     self.dumps(obj, proto)
-                self.assertIn(str(cm.exception), {
+                self.assertIn(tekst(cm.exception), {
                     'tuple index out of range',
                     '__newobj__ expected at least 1 argument, got 0'})
                 self.assertEqual(cm.exception.__notes__, [
@@ -1893,7 +1893,7 @@ class AbstractPicklingErrorTests:
             with self.subTest(proto=proto):
                 with self.assertRaises(pickle.PicklingError) as cm:
                     self.dumps(obj, proto)
-                self.assertEqual(str(cm.exception),
+                self.assertEqual(tekst(cm.exception),
                     'second item of the tuple returned by __reduce__ '
                     'must be a tuple, not list')
                 self.assertEqual(cm.exception.__notes__, [
@@ -1905,20 +1905,20 @@ class AbstractPicklingErrorTests:
             with self.subTest(proto=proto):
                 with self.assertRaises(pickle.PicklingError) as cm:
                     self.dumps(obj, proto)
-                self.assertIn(str(cm.exception), {
+                self.assertIn(tekst(cm.exception), {
                     'first argument to __newobj__() has no __new__',
                     f'first argument to __newobj__() must be a class, not {NoNew.__module__}.NoNew'})
                 self.assertEqual(cm.exception.__notes__, [
                     f'when serializing {REX.__module__}.REX object'])
 
     def test_wrong_newobj_class(self):
-        obj = REX((copyreg.__newobj__, (str,)))
+        obj = REX((copyreg.__newobj__, (tekst,)))
         for proto in protocols[2:]:
             with self.subTest(proto=proto):
                 with self.assertRaises(pickle.PicklingError) as cm:
                     self.dumps(obj, proto)
-                self.assertEqual(str(cm.exception),
-                    f'first argument to __newobj__() must be {REX!r}, not {str!r}')
+                self.assertEqual(tekst(cm.exception),
+                    f'first argument to __newobj__() must be {REX!r}, not {tekst!r}')
                 self.assertEqual(cm.exception.__notes__, [
                     f'when serializing {REX.__module__}.REX object'])
 
@@ -1960,9 +1960,9 @@ class AbstractPicklingErrorTests:
         obj = REX((copyreg.__newobj_ex__, ()))
         for proto in protocols[2:]:
             with self.subTest(proto=proto):
-                with self.assertRaises((ValueError, pickle.PicklingError)) as cm:
+                with self.assertRaises((BłądWartości, pickle.PicklingError)) as cm:
                     self.dumps(obj, proto)
-                self.assertIn(str(cm.exception), {
+                self.assertIn(tekst(cm.exception), {
                     'not enough values to unpack (expected 3, got 0)',
                     '__newobj_ex__ expected 3 arguments, got 0'})
                 self.assertEqual(cm.exception.__notes__, [
@@ -1973,7 +1973,7 @@ class AbstractPicklingErrorTests:
             with self.subTest(proto=proto):
                 with self.assertRaises(pickle.PicklingError) as cm:
                     self.dumps(obj, proto)
-                self.assertEqual(str(cm.exception),
+                self.assertEqual(tekst(cm.exception),
                     'second item of the tuple returned by __reduce__ '
                     'must be a tuple, not int')
                 self.assertEqual(cm.exception.__notes__, [
@@ -1983,9 +1983,9 @@ class AbstractPicklingErrorTests:
         if self.pickler is pickle._Pickler:
             for proto in protocols[2:4]:
                 with self.subTest(proto=proto):
-                    with self.assertRaises(TypeError) as cm:
+                    with self.assertRaises(BłądTypu) as cm:
                         self.dumps(obj, proto)
-                    self.assertEqual(str(cm.exception),
+                    self.assertEqual(tekst(cm.exception),
                         'Value after * must be an iterable, not int')
                     self.assertEqual(cm.exception.__notes__, [
                         f'when serializing {REX.__module__}.REX object'])
@@ -1994,7 +1994,7 @@ class AbstractPicklingErrorTests:
                 with self.subTest(proto=proto):
                     with self.assertRaises(pickle.PicklingError) as cm:
                         self.dumps(obj, proto)
-                    self.assertEqual(str(cm.exception),
+                    self.assertEqual(tekst(cm.exception),
                         'second argument to __newobj_ex__() must be a tuple, not int')
                     self.assertEqual(cm.exception.__notes__, [
                         f'when serializing {REX.__module__}.REX object'])
@@ -2003,9 +2003,9 @@ class AbstractPicklingErrorTests:
         if self.pickler is pickle._Pickler:
             for proto in protocols[2:4]:
                 with self.subTest(proto=proto):
-                    with self.assertRaises(TypeError) as cm:
+                    with self.assertRaises(BłądTypu) as cm:
                         self.dumps(obj, proto)
-                    self.assertEqual(str(cm.exception),
+                    self.assertEqual(tekst(cm.exception),
                         'Value after ** must be a mapping, not list')
                     self.assertEqual(cm.exception.__notes__, [
                         f'when serializing {REX.__module__}.REX object'])
@@ -2014,7 +2014,7 @@ class AbstractPicklingErrorTests:
                 with self.subTest(proto=proto):
                     with self.assertRaises(pickle.PicklingError) as cm:
                         self.dumps(obj, proto)
-                    self.assertEqual(str(cm.exception),
+                    self.assertEqual(tekst(cm.exception),
                         'third argument to __newobj_ex__() must be a dict, not list')
                     self.assertEqual(cm.exception.__notes__, [
                         f'when serializing {REX.__module__}.REX object'])
@@ -2025,7 +2025,7 @@ class AbstractPicklingErrorTests:
             with self.subTest(proto=proto):
                 with self.assertRaises(pickle.PicklingError) as cm:
                     self.dumps(obj, proto)
-                self.assertIn(str(cm.exception), {
+                self.assertIn(tekst(cm.exception), {
                     'first argument to __newobj_ex__() has no __new__',
                     f'first argument to __newobj_ex__() must be a class, not {NoNew.__module__}.NoNew'})
                 self.assertEqual(cm.exception.__notes__, [
@@ -2034,13 +2034,13 @@ class AbstractPicklingErrorTests:
     def test_wrong_newobj_ex_class(self):
         if self.pickler is not pickle._Pickler:
             self.skipTest('only verified in the Python implementation')
-        obj = REX((copyreg.__newobj_ex__, (str, (), {})))
+        obj = REX((copyreg.__newobj_ex__, (tekst, (), {})))
         for proto in protocols[2:]:
             with self.subTest(proto=proto):
                 with self.assertRaises(pickle.PicklingError) as cm:
                     self.dumps(obj, proto)
-                self.assertEqual(str(cm.exception),
-                    f'first argument to __newobj_ex__() must be {REX}, not {str}')
+                self.assertEqual(tekst(cm.exception),
+                    f'first argument to __newobj_ex__() must be {REX}, not {tekst}')
                 self.assertEqual(cm.exception.__notes__, [
                     f'when serializing {REX.__module__}.REX object'])
 
@@ -2134,19 +2134,19 @@ class AbstractPicklingErrorTests:
     def test_bad_state_setter(self):
         if self.pickler is pickle._Pickler:
             self.skipTest('only verified in the C implementation')
-        obj = REX((print, (), 'state', None, None, 42))
+        obj = REX((wyświetl, (), 'state', None, None, 42))
         for proto in protocols:
             with self.subTest(proto=proto):
                 with self.assertRaises(pickle.PicklingError) as cm:
                     self.dumps(obj, proto)
-                self.assertEqual(str(cm.exception),
+                self.assertEqual(tekst(cm.exception),
                     'sixth item of the tuple returned by __reduce__ '
                     'must be callable, not int')
                 self.assertEqual(cm.exception.__notes__, [
                     f'when serializing {REX.__module__}.REX object'])
 
     def test_unpickleable_state_setter(self):
-        obj = REX((print, (), 'state', None, None, UnpickleableCallable()))
+        obj = REX((wyświetl, (), 'state', None, None, UnpickleableCallable()))
         for proto in protocols:
             with self.subTest(proto=proto):
                 with self.assertRaises(CustomError) as cm:
@@ -2156,7 +2156,7 @@ class AbstractPicklingErrorTests:
                     f'when serializing {REX.__module__}.REX object'])
 
     def test_unpickleable_state_with_state_setter(self):
-        obj = REX((print, (), UNPICKLEABLE, None, None, print))
+        obj = REX((wyświetl, (), UNPICKLEABLE, None, None, wyświetl))
         for proto in protocols:
             with self.subTest(proto=proto):
                 with self.assertRaises(CustomError) as cm:
@@ -2168,12 +2168,12 @@ class AbstractPicklingErrorTests:
     def test_bad_object_list_items(self):
         # Issue4176: crash when 4th and 5th items of __reduce__()
         # are not iterators
-        obj = REX((list, (), None, 42))
+        obj = REX((lista, (), None, 42))
         for proto in protocols:
             with self.subTest(proto=proto):
-                with self.assertRaises((TypeError, pickle.PicklingError)) as cm:
+                with self.assertRaises((BłądTypu, pickle.PicklingError)) as cm:
                     self.dumps(obj, proto)
-                self.assertIn(str(cm.exception), {
+                self.assertIn(tekst(cm.exception), {
                     "'int' object is not iterable",
                     'fourth item of the tuple returned by __reduce__ '
                     'must be an iterator, not int'})
@@ -2182,12 +2182,12 @@ class AbstractPicklingErrorTests:
 
         if self.pickler is not pickle._Pickler:
             # Python implementation is less strict and also accepts iterables.
-            obj = REX((list, (), None, []))
+            obj = REX((lista, (), None, []))
             for proto in protocols:
                 with self.subTest(proto=proto):
                     with self.assertRaises(pickle.PicklingError):
                         self.dumps(obj, proto)
-                    self.assertEqual(str(cm.exception),
+                    self.assertEqual(tekst(cm.exception),
                         'fourth item of the tuple returned by __reduce__ '
                         'must be an iterator, not int')
                     self.assertEqual(cm.exception.__notes__, [
@@ -2206,12 +2206,12 @@ class AbstractPicklingErrorTests:
     def test_bad_object_dict_items(self):
         # Issue4176: crash when 4th and 5th items of __reduce__()
         # are not iterators
-        obj = REX((dict, (), None, None, 42))
+        obj = REX((słownik, (), None, None, 42))
         for proto in protocols:
             with self.subTest(proto=proto):
-                with self.assertRaises((TypeError, pickle.PicklingError)) as cm:
+                with self.assertRaises((BłądTypu, pickle.PicklingError)) as cm:
                     self.dumps(obj, proto)
-                self.assertIn(str(cm.exception), {
+                self.assertIn(tekst(cm.exception), {
                     "'int' object is not iterable",
                     'fifth item of the tuple returned by __reduce__ '
                     'must be an iterator, not int'})
@@ -2219,11 +2219,11 @@ class AbstractPicklingErrorTests:
                     f'when serializing {REX.__module__}.REX object'])
 
         for proto in protocols:
-            obj = REX((dict, (), None, None, iter([('a',)])))
+            obj = REX((słownik, (), None, None, iterator([('a',)])))
             with self.subTest(proto=proto):
-                with self.assertRaises((ValueError, TypeError)) as cm:
+                with self.assertRaises((BłądWartości, BłądTypu)) as cm:
                     self.dumps(obj, proto)
-                self.assertIn(str(cm.exception), {
+                self.assertIn(tekst(cm.exception), {
                     'not enough values to unpack (expected 2, got 1)',
                     'dict items iterator must return 2-tuples'})
                 self.assertEqual(cm.exception.__notes__, [
@@ -2231,12 +2231,12 @@ class AbstractPicklingErrorTests:
 
         if self.pickler is not pickle._Pickler:
             # Python implementation is less strict and also accepts iterables.
-            obj = REX((dict, (), None, None, []))
+            obj = REX((słownik, (), None, None, []))
             for proto in protocols:
                 with self.subTest(proto=proto):
                     with self.assertRaises(pickle.PicklingError):
                         self.dumps(obj, proto)
-                    self.assertEqual(str(cm.exception),
+                    self.assertEqual(tekst(cm.exception),
                         'dict items iterator must return 2-tuples')
                     self.assertEqual(cm.exception.__notes__, [
                         f'when serializing {REX.__module__}.REX object'])
@@ -2261,7 +2261,7 @@ class AbstractPicklingErrorTests:
                     'when serializing list item 2',
                     'when serializing list item 1'])
         for n in [0, 1, 1000, 1005]:
-            obj = [*range(n), UNPICKLEABLE]
+            obj = [*zakres(n), UNPICKLEABLE]
             for proto in protocols:
                 with self.subTest(proto=proto):
                     with self.assertRaises(CustomError) as cm:
@@ -2278,7 +2278,7 @@ class AbstractPicklingErrorTests:
                 self.assertEqual(cm.exception.__notes__, [
                     'when serializing tuple item 2',
                     'when serializing tuple item 1'])
-        obj = (*range(10), UNPICKLEABLE)
+        obj = (*zakres(10), UNPICKLEABLE)
         for proto in protocols:
             with self.subTest(proto=proto):
                 with self.assertRaises(CustomError) as cm:
@@ -2296,7 +2296,7 @@ class AbstractPicklingErrorTests:
                     "when serializing dict item 'b'",
                     "when serializing dict item 'a'"])
         for n in [0, 1, 1000, 1005]:
-            obj = dict.fromkeys(range(n))
+            obj = słownik.fromkeys(zakres(n))
             obj['a'] = UNPICKLEABLE
             for proto in protocols:
                 with self.subTest(proto=proto, n=n):
@@ -2321,7 +2321,7 @@ class AbstractPicklingErrorTests:
                         'when serializing set reconstructor arguments'])
 
     def test_unpickleable_frozenset_items(self):
-        obj = frozenset({frozenset({UNPICKLEABLE})})
+        obj = zbiór_stały({zbiór_stały({UNPICKLEABLE})})
         for proto in protocols:
             with self.subTest(proto=proto):
                 with self.assertRaises(CustomError) as cm:
@@ -2347,9 +2347,9 @@ class AbstractPicklingErrorTests:
             with self.subTest(proto=proto):
                 with self.assertRaises(pickle.PicklingError) as cm:
                     self.dumps(obj, proto)
-                self.assertEqual(str(cm.exception),
+                self.assertEqual(tekst(cm.exception),
                     f"Can't pickle {obj!r}: it's not found as test.picklecommon.spam")
-                self.assertEqual(str(cm.exception.__context__),
+                self.assertEqual(tekst(cm.exception.__context__),
                     "module 'test.picklecommon' has no attribute 'spam'")
 
         obj.__module__ = 'nonexisting'
@@ -2357,9 +2357,9 @@ class AbstractPicklingErrorTests:
             with self.subTest(proto=proto):
                 with self.assertRaises(pickle.PicklingError) as cm:
                     self.dumps(obj, proto)
-                self.assertEqual(str(cm.exception),
+                self.assertEqual(tekst(cm.exception),
                     f"Can't pickle {obj!r}: No module named 'nonexisting'")
-                self.assertEqual(str(cm.exception.__context__),
+                self.assertEqual(tekst(cm.exception.__context__),
                     "No module named 'nonexisting'")
 
         obj.__module__ = ''
@@ -2367,9 +2367,9 @@ class AbstractPicklingErrorTests:
             with self.subTest(proto=proto):
                 with self.assertRaises(pickle.PicklingError) as cm:
                     self.dumps(obj, proto)
-                self.assertEqual(str(cm.exception),
+                self.assertEqual(tekst(cm.exception),
                     f"Can't pickle {obj!r}: Empty module name")
-                self.assertEqual(str(cm.exception.__context__),
+                self.assertEqual(tekst(cm.exception.__context__),
                     "Empty module name")
 
         obj.__module__ = None
@@ -2377,9 +2377,9 @@ class AbstractPicklingErrorTests:
             with self.subTest(proto=proto):
                 with self.assertRaises(pickle.PicklingError) as cm:
                     self.dumps(obj, proto)
-                self.assertEqual(str(cm.exception),
+                self.assertEqual(tekst(cm.exception),
                     f"Can't pickle {obj!r}: it's not found as __main__.spam")
-                self.assertEqual(str(cm.exception.__context__),
+                self.assertEqual(tekst(cm.exception.__context__),
                     "module '__main__' has no attribute 'spam'")
 
     def test_nonencodable_global_name_error(self):
@@ -2388,12 +2388,12 @@ class AbstractPicklingErrorTests:
                 name = 'nonascii\xff' if proto < 3 else 'nonencodable\udbff'
                 obj = REX(name)
                 obj.__module__ = __name__
-                with support.swap_item(globals(), name, obj):
+                with support.swap_item(zmienne_globalne(), name, obj):
                     with self.assertRaises(pickle.PicklingError) as cm:
                         self.dumps(obj, proto)
-                    self.assertEqual(str(cm.exception),
+                    self.assertEqual(tekst(cm.exception),
                         f"can't pickle global identifier {name!r} using pickle protocol {proto}")
-                    self.assertIsInstance(cm.exception.__context__, UnicodeEncodeError)
+                    self.assertIsInstance(cm.exception.__context__, BłądKodowaniaUnicode)
 
     def test_nonencodable_module_name_error(self):
         for proto in protocols[:4]:
@@ -2405,9 +2405,9 @@ class AbstractPicklingErrorTests:
                 with support.swap_item(sys.modules, name, mod):
                     with self.assertRaises(pickle.PicklingError) as cm:
                         self.dumps(obj, proto)
-                    self.assertEqual(str(cm.exception),
+                    self.assertEqual(tekst(cm.exception),
                         f"can't pickle module identifier {name!r} using pickle protocol {proto}")
-                    self.assertIsInstance(cm.exception.__context__, UnicodeEncodeError)
+                    self.assertIsInstance(cm.exception.__context__, BłądKodowaniaUnicode)
 
     def test_nested_lookup_error(self):
         # Nested name does not exist
@@ -2421,10 +2421,10 @@ class AbstractPicklingErrorTests:
             with self.subTest(proto=proto):
                 with self.assertRaises(pickle.PicklingError) as cm:
                     self.dumps(obj, proto)
-                self.assertEqual(str(cm.exception),
+                self.assertEqual(tekst(cm.exception),
                     f"Can't pickle {obj!r}: "
                     f"it's not found as {__name__}.TestGlobal.A.B.C")
-                self.assertEqual(str(cm.exception.__context__),
+                self.assertEqual(tekst(cm.exception.__context__),
                     "type object 'A' has no attribute 'B'")
 
         obj.__module__ = None
@@ -2432,10 +2432,10 @@ class AbstractPicklingErrorTests:
             with self.subTest(proto=proto):
                 with self.assertRaises(pickle.PicklingError) as cm:
                     self.dumps(obj, proto)
-                self.assertEqual(str(cm.exception),
+                self.assertEqual(tekst(cm.exception),
                     f"Can't pickle {obj!r}: "
                     f"it's not found as __main__.TestGlobal.A.B.C")
-                self.assertEqual(str(cm.exception.__context__),
+                self.assertEqual(tekst(cm.exception.__context__),
                     "module '__main__' has no attribute 'TestGlobal'")
 
     def test_wrong_object_lookup_error(self):
@@ -2449,7 +2449,7 @@ class AbstractPicklingErrorTests:
             with self.subTest(proto=proto):
                 with self.assertRaises(pickle.PicklingError) as cm:
                     self.dumps(obj, proto)
-                self.assertEqual(str(cm.exception),
+                self.assertEqual(tekst(cm.exception),
                     f"Can't pickle {obj!r}: "
                     f"it's not the same object as {__name__}.TestGlobal")
                 self.assertIsNone(cm.exception.__context__)
@@ -2459,10 +2459,10 @@ class AbstractPicklingErrorTests:
             with self.subTest(proto=proto):
                 with self.assertRaises(pickle.PicklingError) as cm:
                     self.dumps(obj, proto)
-                self.assertEqual(str(cm.exception),
+                self.assertEqual(tekst(cm.exception),
                     f"Can't pickle {obj!r}: "
                     f"it's not found as __main__.TestGlobal")
-                self.assertEqual(str(cm.exception.__context__),
+                self.assertEqual(tekst(cm.exception.__context__),
                     "module '__main__' has no attribute 'TestGlobal'")
 
     def test_local_lookup_error(self):
@@ -2475,7 +2475,7 @@ class AbstractPicklingErrorTests:
             with self.subTest(proto=proto):
                 with self.assertRaises(pickle.PicklingError) as cm:
                     self.dumps(f, proto)
-                self.assertEqual(str(cm.exception),
+                self.assertEqual(tekst(cm.exception),
                     f"Can't pickle local object {f!r}")
         # Same without a __module__ attribute (exercises a different path
         # in _pickle.c).
@@ -2484,7 +2484,7 @@ class AbstractPicklingErrorTests:
             with self.subTest(proto=proto):
                 with self.assertRaises(pickle.PicklingError) as cm:
                     self.dumps(f, proto)
-                self.assertEqual(str(cm.exception),
+                self.assertEqual(tekst(cm.exception),
                     f"Can't pickle local object {f!r}")
         # Yet a different path.
         f.__name__ = f.__qualname__
@@ -2492,17 +2492,17 @@ class AbstractPicklingErrorTests:
             with self.subTest(proto=proto):
                 with self.assertRaises(pickle.PicklingError) as cm:
                     self.dumps(f, proto)
-                self.assertEqual(str(cm.exception),
+                self.assertEqual(tekst(cm.exception),
                     f"Can't pickle local object {f!r}")
 
     def test_reduce_ex_None(self):
         c = REX_None()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.dumps(c)
 
     def test_reduce_None(self):
         c = R_None()
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.dumps(c)
 
     @support.skip_if_unlimited_stack_size
@@ -2510,27 +2510,27 @@ class AbstractPicklingErrorTests:
     def test_bad_getattr(self):
         # Issue #3514: crash when there is an infinite loop in __getattr__
         x = BadGetattr()
-        for proto in range(2):
+        for proto in zakres(2):
             with support.infinite_recursion(25):
-                self.assertRaises(RuntimeError, self.dumps, x, proto)
-        for proto in range(2, pickle.HIGHEST_PROTOCOL + 1):
+                self.assertRaises(BłądWykonania, self.dumps, x, proto)
+        for proto in zakres(2, pickle.HIGHEST_PROTOCOL + 1):
             s = self.dumps(x, proto)
 
     def test_picklebuffer_error(self):
         # PickleBuffer forbidden with protocol < 5
         pb = pickle.PickleBuffer(b"foobar")
-        for proto in range(0, 5):
+        for proto in zakres(0, 5):
             with self.subTest(proto=proto):
                 with self.assertRaises(pickle.PickleError) as cm:
                     self.dumps(pb, proto)
-                self.assertEqual(str(cm.exception),
+                self.assertEqual(tekst(cm.exception),
                     'PickleBuffer can only be pickled with protocol >= 5')
 
     def test_non_continuous_buffer(self):
         for proto in protocols[5:]:
             with self.subTest(proto=proto):
-                pb = pickle.PickleBuffer(memoryview(b"foobar")[::2])
-                with self.assertRaises((pickle.PicklingError, BufferError)):
+                pb = pickle.PickleBuffer(widok_pamięci(b"foobar")[::2])
+                with self.assertRaises((pickle.PicklingError, BłądBufora)):
                     self.dumps(pb, proto)
 
     def test_buffer_callback_error(self):
@@ -2549,15 +2549,15 @@ class AbstractPicklingErrorTests:
         def check(collection):
             class EvilPickler(self.pickler):
                 def persistent_id(self, obj):
-                    if isinstance(obj, Clearer):
+                    if jest_instancją(obj, Clearer):
                         collection.clear()
                     return None
             pickler = EvilPickler(io.BytesIO(), proto)
             try:
                 pickler.dump(collection)
-            except RuntimeError as e:
+            except BłądWykonania as e:
                 expected = "changed size during iteration"
-                self.assertIn(expected, str(e))
+                self.assertIn(expected, tekst(e))
 
         for proto in protocols:
             check([Clearer()])
@@ -2582,13 +2582,13 @@ class AbstractPicklingErrorTests:
                     with self.assertRaises(exc):
                         self.dumps(MyList, proto)
 
-        check(object(), TypeError)
-        check(None, TypeError)
-        check(-1, (RuntimeError, struct.error))
-        check(0, RuntimeError)
-        check(2**31, (RuntimeError, OverflowError, struct.error))
-        check(2**1000, (OverflowError, struct.error))
-        check(-2**1000, (OverflowError, struct.error))
+        check(obiekt(), BłądTypu)
+        check(None, BłądTypu)
+        check(-1, (BłądWykonania, struct.error))
+        check(0, BłądWykonania)
+        check(2**31, (BłądWykonania, BłądPrzepełnienia, struct.error))
+        check(2**1000, (BłądPrzepełnienia, struct.error))
+        check(-2**1000, (BłądPrzepełnienia, struct.error))
 
 
 class AbstractPickleTests:
@@ -2661,16 +2661,16 @@ class AbstractPickleTests:
         # List containing itself.
         l = cls()
         l.append(l)
-        for proto in range(minprotocol, pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(minprotocol, pickle.HIGHEST_PROTOCOL + 1):
             s = self.dumps(l, proto)
             x = self.loads(s)
             self.assertIsInstance(x, cls)
             y = aslist(x)
-            self.assertEqual(len(y), 1)
+            self.assertEqual(długość(y), 1)
             self.assertIs(y[0], x)
 
     def test_recursive_list(self):
-        self._test_recursive_list(list)
+        self._test_recursive_list(lista)
 
     def test_recursive_list_subclass(self):
         self._test_recursive_list(MyList, minprotocol=2)
@@ -2682,30 +2682,30 @@ class AbstractPickleTests:
         # Tuple containing a list containing the original tuple.
         t = (cls(),)
         t[0].append(t)
-        for proto in range(minprotocol, pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(minprotocol, pickle.HIGHEST_PROTOCOL + 1):
             s = self.dumps(t, proto)
             x = self.loads(s)
-            self.assertIsInstance(x, tuple)
-            self.assertEqual(len(x), 1)
+            self.assertIsInstance(x, krotka)
+            self.assertEqual(długość(x), 1)
             self.assertIsInstance(x[0], cls)
             y = aslist(x[0])
-            self.assertEqual(len(y), 1)
+            self.assertEqual(długość(y), 1)
             self.assertIs(y[0], x)
 
         # List containing a tuple containing the original list.
         t, = t
-        for proto in range(minprotocol, pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(minprotocol, pickle.HIGHEST_PROTOCOL + 1):
             s = self.dumps(t, proto)
             x = self.loads(s)
             self.assertIsInstance(x, cls)
             y = aslist(x)
-            self.assertEqual(len(y), 1)
-            self.assertIsInstance(y[0], tuple)
-            self.assertEqual(len(y[0]), 1)
+            self.assertEqual(długość(y), 1)
+            self.assertIsInstance(y[0], krotka)
+            self.assertEqual(długość(y[0]), 1)
             self.assertIs(y[0][0], x)
 
     def test_recursive_tuple_and_list(self):
-        self._test_recursive_tuple_and_list(list)
+        self._test_recursive_tuple_and_list(lista)
 
     def test_recursive_tuple_and_list_subclass(self):
         self._test_recursive_tuple_and_list(MyList, minprotocol=2)
@@ -2717,16 +2717,16 @@ class AbstractPickleTests:
         # Dict containing itself.
         d = cls()
         d[1] = d
-        for proto in range(minprotocol, pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(minprotocol, pickle.HIGHEST_PROTOCOL + 1):
             s = self.dumps(d, proto)
             x = self.loads(s)
             self.assertIsInstance(x, cls)
             y = asdict(x)
-            self.assertEqual(list(y.keys()), [1])
+            self.assertEqual(lista(y.keys()), [1])
             self.assertIs(y[1], x)
 
     def test_recursive_dict(self):
-        self._test_recursive_dict(dict)
+        self._test_recursive_dict(słownik)
 
     def test_recursive_dict_subclass(self):
         self._test_recursive_dict(MyDict, minprotocol=2)
@@ -2738,30 +2738,30 @@ class AbstractPickleTests:
         # Tuple containing a dict containing the original tuple.
         t = (cls(),)
         t[0][1] = t
-        for proto in range(minprotocol, pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(minprotocol, pickle.HIGHEST_PROTOCOL + 1):
             s = self.dumps(t, proto)
             x = self.loads(s)
-            self.assertIsInstance(x, tuple)
-            self.assertEqual(len(x), 1)
+            self.assertIsInstance(x, krotka)
+            self.assertEqual(długość(x), 1)
             self.assertIsInstance(x[0], cls)
             y = asdict(x[0])
-            self.assertEqual(list(y), [1])
+            self.assertEqual(lista(y), [1])
             self.assertIs(y[1], x)
 
         # Dict containing a tuple containing the original dict.
         t, = t
-        for proto in range(minprotocol, pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(minprotocol, pickle.HIGHEST_PROTOCOL + 1):
             s = self.dumps(t, proto)
             x = self.loads(s)
             self.assertIsInstance(x, cls)
             y = asdict(x)
-            self.assertEqual(list(y), [1])
-            self.assertIsInstance(y[1], tuple)
-            self.assertEqual(len(y[1]), 1)
+            self.assertEqual(lista(y), [1])
+            self.assertIsInstance(y[1], krotka)
+            self.assertEqual(długość(y[1]), 1)
             self.assertIs(y[1][0], x)
 
     def test_recursive_tuple_and_dict(self):
-        self._test_recursive_tuple_and_dict(dict)
+        self._test_recursive_tuple_and_dict(słownik)
 
     def test_recursive_tuple_and_dict_subclass(self):
         self._test_recursive_tuple_and_dict(MyDict, minprotocol=2)
@@ -2774,17 +2774,17 @@ class AbstractPickleTests:
         # dict.
         d = cls()
         d[K(d)] = 1
-        for proto in range(minprotocol, pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(minprotocol, pickle.HIGHEST_PROTOCOL + 1):
             s = self.dumps(d, proto)
             x = self.loads(s)
             self.assertIsInstance(x, cls)
             y = asdict(x)
-            self.assertEqual(len(y.keys()), 1)
-            self.assertIsInstance(list(y.keys())[0], K)
-            self.assertIs(list(y.keys())[0].value, x)
+            self.assertEqual(długość(y.keys()), 1)
+            self.assertIsInstance(lista(y.keys())[0], K)
+            self.assertIs(lista(y.keys())[0].value, x)
 
     def test_recursive_dict_key(self):
-        self._test_recursive_dict_key(dict)
+        self._test_recursive_dict_key(słownik)
 
     def test_recursive_dict_subclass_key(self):
         self._test_recursive_dict_key(MyDict, minprotocol=2)
@@ -2797,31 +2797,31 @@ class AbstractPickleTests:
         # containing the original tuple.
         t = (cls(),)
         t[0][K(t)] = 1
-        for proto in range(minprotocol, pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(minprotocol, pickle.HIGHEST_PROTOCOL + 1):
             s = self.dumps(t, proto)
             x = self.loads(s)
-            self.assertIsInstance(x, tuple)
-            self.assertEqual(len(x), 1)
+            self.assertIsInstance(x, krotka)
+            self.assertEqual(długość(x), 1)
             self.assertIsInstance(x[0], cls)
             y = asdict(x[0])
-            self.assertEqual(len(y), 1)
-            self.assertIsInstance(list(y.keys())[0], K)
-            self.assertIs(list(y.keys())[0].value, x)
+            self.assertEqual(długość(y), 1)
+            self.assertIsInstance(lista(y.keys())[0], K)
+            self.assertIs(lista(y.keys())[0].value, x)
 
         # Dict containing an immutable object (as key) containing a tuple
         # containing the original dict.
         t, = t
-        for proto in range(minprotocol, pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(minprotocol, pickle.HIGHEST_PROTOCOL + 1):
             s = self.dumps(t, proto)
             x = self.loads(s)
             self.assertIsInstance(x, cls)
             y = asdict(x)
-            self.assertEqual(len(y), 1)
-            self.assertIsInstance(list(y.keys())[0], K)
-            self.assertIs(list(y.keys())[0].value[0], x)
+            self.assertEqual(długość(y), 1)
+            self.assertIsInstance(lista(y.keys())[0], K)
+            self.assertIs(lista(y.keys())[0].value[0], x)
 
     def test_recursive_tuple_and_dict_key(self):
-        self._test_recursive_tuple_and_dict_key(dict)
+        self._test_recursive_tuple_and_dict_key(słownik)
 
     def test_recursive_tuple_and_dict_subclass_key(self):
         self._test_recursive_tuple_and_dict_key(MyDict, minprotocol=2)
@@ -2833,25 +2833,25 @@ class AbstractPickleTests:
         if self.py_version < (3, 4):
             self.skipTest('not supported in Python < 3.4')
         # Set containing an immutable object containing the original set.
-        y = set()
+        y = zbiór()
         y.add(K(y))
-        for proto in range(4, pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(4, pickle.HIGHEST_PROTOCOL + 1):
             s = self.dumps(y, proto)
             x = self.loads(s)
-            self.assertIsInstance(x, set)
-            self.assertEqual(len(x), 1)
-            self.assertIsInstance(list(x)[0], K)
-            self.assertIs(list(x)[0].value, x)
+            self.assertIsInstance(x, zbiór)
+            self.assertEqual(długość(x), 1)
+            self.assertIsInstance(lista(x)[0], K)
+            self.assertIs(lista(x)[0].value, x)
 
         # Immutable object containing a set containing the original object.
         y, = y
-        for proto in range(4, pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(4, pickle.HIGHEST_PROTOCOL + 1):
             s = self.dumps(y, proto)
             x = self.loads(s)
             self.assertIsInstance(x, K)
-            self.assertIsInstance(x.value, set)
-            self.assertEqual(len(x.value), 1)
-            self.assertIs(list(x.value)[0], x)
+            self.assertIsInstance(x.value, zbiór)
+            self.assertEqual(długość(x.value), 1)
+            self.assertIs(lista(x.value)[0], x)
 
     def test_recursive_inst(self):
         # Mutable object containing itself.
@@ -2863,7 +2863,7 @@ class AbstractPickleTests:
             s = self.dumps(i, proto)
             x = self.loads(s)
             self.assertIsInstance(x, Object)
-            self.assertEqual(dir(x), dir(i))
+            self.assertEqual(spis_atrybutów(x), spis_atrybutów(i))
             self.assertIs(x.attr, x)
 
     def test_recursive_multi(self):
@@ -2877,10 +2877,10 @@ class AbstractPickleTests:
         for proto in protocols:
             s = self.dumps(l, proto)
             x = self.loads(s)
-            self.assertIsInstance(x, list)
-            self.assertEqual(len(x), 1)
-            self.assertEqual(dir(x[0]), dir(i))
-            self.assertEqual(list(x[0].attr.keys()), [1])
+            self.assertIsInstance(x, lista)
+            self.assertEqual(długość(x), 1)
+            self.assertEqual(spis_atrybutów(x[0]), spis_atrybutów(i))
+            self.assertEqual(lista(x[0].attr.keys()), [1])
             self.assertIs(x[0].attr[1], x)
 
     def _test_recursive_collection_and_inst(self, factory, oldminproto=None,
@@ -2889,19 +2889,19 @@ class AbstractPickleTests:
             self.skipTest('"classic" classes are not interoperable with Python 2')
         # Mutable object containing a collection containing the original
         # object.
-        protocols = range(minprotocol, pickle.HIGHEST_PROTOCOL + 1)
+        protocols = zakres(minprotocol, pickle.HIGHEST_PROTOCOL + 1)
         o = Object()
         o.attr = factory([o])
-        t = type(o.attr)
+        t = rodzaj(o.attr)
         with self.subTest('obj -> {t.__name__} -> obj'):
             for proto in protocols:
                 with self.subTest(proto=proto):
                     s = self.dumps(o, proto)
                     x = self.loads(s)
                     self.assertIsInstance(x.attr, t)
-                    self.assertEqual(len(x.attr), 1)
-                    self.assertIsInstance(list(x.attr)[0], Object)
-                    self.assertIs(list(x.attr)[0], x)
+                    self.assertEqual(długość(x.attr), 1)
+                    self.assertIsInstance(lista(x.attr)[0], Object)
+                    self.assertIs(lista(x.attr)[0], x)
 
         # Collection containing a mutable object containing the original
         # collection.
@@ -2916,29 +2916,29 @@ class AbstractPickleTests:
                     s = self.dumps(o, proto)
                     x = self.loads(s)
                     self.assertIsInstance(x, t)
-                    self.assertEqual(len(x), 1)
-                    self.assertIsInstance(list(x)[0], Object)
-                    self.assertIs(list(x)[0].attr, x)
+                    self.assertEqual(długość(x), 1)
+                    self.assertIsInstance(lista(x)[0], Object)
+                    self.assertIs(lista(x)[0].attr, x)
 
     def test_recursive_list_and_inst(self):
-        self._test_recursive_collection_and_inst(list, oldminproto=0)
+        self._test_recursive_collection_and_inst(lista, oldminproto=0)
 
     def test_recursive_tuple_and_inst(self):
-        self._test_recursive_collection_and_inst(tuple, oldminproto=0)
+        self._test_recursive_collection_and_inst(krotka, oldminproto=0)
 
     def test_recursive_dict_and_inst(self):
-        self._test_recursive_collection_and_inst(dict.fromkeys, oldminproto=0)
+        self._test_recursive_collection_and_inst(słownik.fromkeys, oldminproto=0)
 
     def test_recursive_frozendict_and_inst(self):
         if self.py_version < (3, 15):
             self.skipTest('need frozendict')
-        self._test_recursive_collection_and_inst(frozendict.fromkeys, minprotocol=2)
+        self._test_recursive_collection_and_inst(słownik_stały.fromkeys, minprotocol=2)
 
     def test_recursive_set_and_inst(self):
-        self._test_recursive_collection_and_inst(set)
+        self._test_recursive_collection_and_inst(zbiór)
 
     def test_recursive_frozenset_and_inst(self):
-        self._test_recursive_collection_and_inst(frozenset)
+        self._test_recursive_collection_and_inst(zbiór_stały)
 
     def test_recursive_list_subclass_and_inst(self):
         self._test_recursive_collection_and_inst(MyList, oldminproto=2)
@@ -2956,7 +2956,7 @@ class AbstractPickleTests:
         self._test_recursive_collection_and_inst(MyFrozenSet)
 
     def _test_recursive_collection_in_key(self, factory, minprotocol=0):
-        protocols = range(minprotocol, pickle.HIGHEST_PROTOCOL + 1)
+        protocols = zakres(minprotocol, pickle.HIGHEST_PROTOCOL + 1)
         key = Object()
         o = factory({key: 1})
         key.attr = o
@@ -2964,14 +2964,14 @@ class AbstractPickleTests:
             with self.subTest(proto=proto):
                 s = self.dumps(o, proto)
                 x = self.loads(s)
-                keys = list(x.keys())
-                self.assertEqual(len(keys), 1)
+                keys = lista(x.keys())
+                self.assertEqual(długość(keys), 1)
                 self.assertIs(keys[0].attr, x)
 
     def test_recursive_frozendict_in_key(self):
         if self.py_version < (3, 15):
             self.skipTest('need frozendict')
-        self._test_recursive_collection_in_key(frozendict, minprotocol=2)
+        self._test_recursive_collection_in_key(słownik_stały, minprotocol=2)
 
     def test_recursive_frozendict_subclass_in_key(self):
         if self.py_version < (3, 15):
@@ -2979,20 +2979,20 @@ class AbstractPickleTests:
         self._test_recursive_collection_in_key(MyFrozenDict)
 
     def _test_recursive_collection_in_value(self, factory, minprotocol=0):
-        protocols = range(minprotocol, pickle.HIGHEST_PROTOCOL + 1)
+        protocols = zakres(minprotocol, pickle.HIGHEST_PROTOCOL + 1)
         o = factory(key=[])
         o['key'].append(o)
         for proto in protocols:
             with self.subTest(proto=proto):
                 s = self.dumps(o, proto)
                 x = self.loads(s)
-                self.assertEqual(len(x['key']), 1)
+                self.assertEqual(długość(x['key']), 1)
                 self.assertIs(x['key'][0], x)
 
     def test_recursive_frozendict_in_value(self):
         if self.py_version < (3, 15):
             self.skipTest('need frozendict')
-        self._test_recursive_collection_in_value(frozendict, minprotocol=2)
+        self._test_recursive_collection_in_value(słownik_stały, minprotocol=2)
 
     def test_recursive_frozendict_subclass_in_value(self):
         if self.py_version < (3, 15):
@@ -3016,8 +3016,8 @@ class AbstractPickleTests:
         for proto in protocols:
             s = self.dumps(t, proto)
             x = self.loads(s)
-            self.assertIsInstance(x, tuple)
-            self.assertEqual(len(x), 1)
+            self.assertIsInstance(x, krotka)
+            self.assertEqual(długość(x), 1)
             self.assertIsInstance(x[0], REX_state)
             self.assertIs(x[0].state, x)
 
@@ -3027,8 +3027,8 @@ class AbstractPickleTests:
             s = self.dumps(t, proto)
             x = self.loads(s)
             self.assertIsInstance(x, REX_state)
-            self.assertIsInstance(x.state, tuple)
-            self.assertEqual(len(x.state), 1)
+            self.assertIsInstance(x.state, krotka)
+            self.assertEqual(długość(x.state), 1)
             self.assertIs(x.state[0], x)
 
     def test_unicode(self):
@@ -3064,15 +3064,15 @@ class AbstractPickleTests:
             for s in b'', b'xyz', b'xyz'*100:
                 p = self.dumps(s, proto)
                 self.assert_is_copy(s, self.loads(p))
-            for s in [bytes([i]) for i in range(256)]:
+            for s in [bajty([i]) for i in zakres(256)]:
                 p = self.dumps(s, proto)
                 self.assert_is_copy(s, self.loads(p))
-            for s in [bytes([i, i]) for i in range(256)]:
+            for s in [bajty([i, i]) for i in zakres(256)]:
                 p = self.dumps(s, proto)
                 self.assert_is_copy(s, self.loads(p))
 
     def test_bytes_memoization(self):
-        array_types = [bytes]
+        array_types = [bajty]
         if self.py_version >= (3, 4):
             array_types += [ZeroCopyBytes]
         for proto in protocols:
@@ -3097,7 +3097,7 @@ class AbstractPickleTests:
     def test_bytearray(self):
         for proto in protocols:
             for s in b'', b'xyz', b'xyz'*100:
-                b = bytearray(s)
+                b = tablica_bajtów(s)
                 p = self.dumps(b, proto)
                 bb = self.loads(p)
                 self.assertIsNot(bb, b)
@@ -3114,7 +3114,7 @@ class AbstractPickleTests:
                     self.assertTrue(opcode_in_pickle(pickle.BYTEARRAY8, p))
 
     def test_bytearray_memoization(self):
-        array_types = [bytearray]
+        array_types = [tablica_bajtów]
         if self.py_version >= (3, 4):
             array_types += [ZeroCopyBytearray]
         for proto in protocols:
@@ -3145,8 +3145,8 @@ class AbstractPickleTests:
     def test_picklebuffer_memoization(self):
         if self.py_version < (3, 8):
             self.skipTest('not supported in Python < 3.8')
-        array_types = [bytes, bytearray]
-        for proto in range(5, pickle.HIGHEST_PROTOCOL + 1):
+        array_types = [bajty, tablica_bajtów]
+        for proto in zakres(5, pickle.HIGHEST_PROTOCOL + 1):
             for array_type in array_types:
                 for s in b'', b'xyz', b'xyz'*100:
                     with self.subTest(proto=proto, array_type=array_type, s=s, independent=False):
@@ -3161,7 +3161,7 @@ class AbstractPickleTests:
                         b2a = pickle.PickleBuffer(b)
                         p = self.dumps((b1a, b2a), proto)
                         b1b, b2b = self.loads(p)
-                        if array_type is not bytes:
+                        if array_type is not bajty:
                             self.assertIsNot(b1b, b2b)
                         self.assert_is_copy(b1b, b)
                         self.assert_is_copy(b2b, b)
@@ -3171,18 +3171,18 @@ class AbstractPickleTests:
         # with the id of b'' (a singleton in CPython).
         if self.py_version < (3, 8):
             self.skipTest('not supported in Python < 3.8')
-        for proto in range(5, pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(5, pickle.HIGHEST_PROTOCOL + 1):
             for readonly in False, True:
                 with self.subTest(proto=proto, readonly=readonly):
                     b = b''
-                    ba = bytearray()
+                    ba = tablica_bajtów()
                     buf = pickle.PickleBuffer(b if readonly else ba)
                     p = self.dumps((buf, b, ba), proto)
                     buf, b, ba = self.loads(p)
-                    array_type = bytes if readonly else bytearray
+                    array_type = bajty if readonly else tablica_bajtów
                     self.assertIsInstance(buf, array_type)
-                    self.assertIsInstance(b, bytes)
-                    self.assertIsInstance(ba, bytearray)
+                    self.assertIsInstance(b, bajty)
+                    self.assertIsInstance(ba, tablica_bajtów)
                     self.assertEqual(buf, b'')
                     self.assertEqual(b, b'')
                     self.assertEqual(ba, b'')
@@ -3209,7 +3209,7 @@ class AbstractPickleTests:
                         self.assert_is_copy(n, got)
         # Try a monster.  This is quadratic-time in protos 0 & 1, so don't
         # bother with those.
-        nbase = int("deadbeeffeedface", 16)
+        nbase = liczba_całkowita("deadbeeffeedface", 16)
         nbase += nbase << 1000000
         for n in nbase, -nbase:
             p = self.dumps(n, 2)
@@ -3217,7 +3217,7 @@ class AbstractPickleTests:
             # assert_is_copy is very expensive here as it precomputes
             # a failure message by computing the repr() of n and got,
             # we just do the check ourselves.
-            self.assertIs(type(got), int)
+            self.assertIs(rodzaj(got), liczba_całkowita)
             self.assertEqual(n, got)
 
     def test_float(self):
@@ -3255,7 +3255,7 @@ class AbstractPickleTests:
             self.assert_is_copy(inst, loaded)
 
     def test_metaclass(self):
-        self.assertEqual(type(use_metaclass), metaclass)
+        self.assertEqual(rodzaj(use_metaclass), metaclass)
         a = use_metaclass()
         for proto in protocols:
             s = self.dumps(a, proto)
@@ -3263,13 +3263,13 @@ class AbstractPickleTests:
             self.assertEqual(a.__class__, b.__class__)
 
     def test_dynamic_class(self):
-        a = create_dynamic_class("my_dynamic_class", (object,))
+        a = create_dynamic_class("my_dynamic_class", (obiekt,))
         copyreg.pickle(pickling_metaclass, pickling_metaclass.__reduce__)
         for proto in protocols:
             s = self.dumps(a, proto)
             b = self.loads(s)
             self.assertEqual(a, b)
-            self.assertIs(type(a), type(b))
+            self.assertIs(rodzaj(a), rodzaj(b))
 
     def test_structseq(self):
         import time
@@ -3288,7 +3288,7 @@ class AbstractPickleTests:
             s = self.dumps(t, proto)
             u = self.loads(s)
             self.assert_is_copy(t, u)
-            if hasattr(os, "statvfs"):
+            if ma_atrybut(os, "statvfs"):
                 t = os.statvfs(os.curdir)
                 s = self.dumps(t, proto)
                 u = self.loads(s)
@@ -3308,17 +3308,17 @@ class AbstractPickleTests:
             self.skipTest('not supported in Python < 3.3')
         for proto in protocols:
             with self.subTest(proto=proto):
-                s = self.dumps(NotImplemented, proto)
+                s = self.dumps(Niezaimplementowane, proto)
                 u = self.loads(s)
-                self.assertIs(NotImplemented, u)
+                self.assertIs(Niezaimplementowane, u)
 
     def test_singleton_types(self):
         # Issue #6477: Test that types of built-in singletons can be pickled.
         if self.py_version < (3, 3):
             self.skipTest('not supported in Python < 3.3')
-        singletons = [None, ..., NotImplemented]
+        singletons = [None, ..., Niezaimplementowane]
         for singleton in singletons:
-            t = type(singleton)
+            t = rodzaj(singleton)
             for proto in protocols:
                 with self.subTest(name=t.__name__, proto=proto):
                     s = self.dumps(t, proto)
@@ -3334,7 +3334,7 @@ class AbstractPickleTests:
             'sentinel': (3, 15),
         }
         for t in builtins.__dict__.values():
-            if isinstance(t, type) and not issubclass(t, BaseException):
+            if jest_instancją(t, rodzaj) and not jest_podklasą(t, BłądPodstawowy):
                 if t.__name__ in new_names and self.py_version < new_names[t.__name__]:
                     continue
                 for proto in protocols:
@@ -3370,7 +3370,7 @@ class AbstractPickleTests:
             'ImportCycleError': (3, 15),
         }
         for t in builtins.__dict__.values():
-            if isinstance(t, type) and issubclass(t, BaseException):
+            if jest_instancją(t, rodzaj) and jest_podklasą(t, BłądPodstawowy):
                 if t.__name__ in new_names and self.py_version < new_names[t.__name__]:
                     continue
                 for proto in protocols:
@@ -3379,10 +3379,10 @@ class AbstractPickleTests:
                             self.skipTest('exception classes are not interoperable with Python < 3.3')
                         s = self.dumps(t, proto)
                         u = self.loads(s)
-                        if proto <= 2 and issubclass(t, OSError) and t is not BlockingIOError:
-                            self.assertIs(u, OSError)
-                        elif proto <= 2 and issubclass(t, ImportError):
-                            self.assertIs(u, ImportError)
+                        if proto <= 2 and jest_podklasą(t, BłądSystemuOperacyjnego) and t is not BłądBlokującegoWejściaWyjścia:
+                            self.assertIs(u, BłądSystemuOperacyjnego)
+                        elif proto <= 2 and jest_podklasą(t, BłądImportu):
+                            self.assertIs(u, BłądImportu)
                         else:
                             self.assertIs(u, t)
 
@@ -3397,7 +3397,7 @@ class AbstractPickleTests:
             '__lazy_import__': (3, 15),
         }
         for t in builtins.__dict__.values():
-            if isinstance(t, types.BuiltinFunctionType):
+            if jest_instancją(t, types.BuiltinFunctionType):
                 if t.__name__ in new_names and self.py_version < new_names[t.__name__]:
                     continue
                 for proto in protocols:
@@ -3411,7 +3411,7 @@ class AbstractPickleTests:
         for proto in protocols:
             pickled = self.dumps(None, proto)
             if proto >= 2:
-                proto_header = pickle.PROTO + bytes([proto])
+                proto_header = pickle.PROTO + bajty([proto])
                 self.assertStartsWith(pickled, proto_header)
             else:
                 self.assertEqual(count_opcode(pickle.PROTO, pickled), 0)
@@ -3421,11 +3421,11 @@ class AbstractPickleTests:
             self.skipTest('no protocol validation in Python < 3.8')
         oob = protocols[-1] + 1     # a future protocol
         build_none = pickle.NONE + pickle.STOP
-        badpickle = pickle.PROTO + bytes([oob]) + build_none
+        badpickle = pickle.PROTO + bajty([oob]) + build_none
         try:
             self.loads(badpickle)
-        except ValueError as err:
-            self.assertIn("unsupported pickle protocol", str(err))
+        except BłądWartości as err:
+            self.assertIn("unsupported pickle protocol", tekst(err))
         else:
             self.fail("expected bad protocol number to raise ValueError")
 
@@ -3481,7 +3481,7 @@ class AbstractPickleTests:
                 s = self.dumps(x, proto)
                 y = self.loads(s)
                 self.assert_is_copy(x, y)
-                expected = expected_opcode[min(proto, 3), len(x)]
+                expected = expected_opcode[minimum(proto, 3), długość(x)]
                 self.assertTrue(opcode_in_pickle(expected, s))
 
     def test_singletons(self):
@@ -3506,7 +3506,7 @@ class AbstractPickleTests:
                 s = self.dumps(x, proto)
                 y = self.loads(s)
                 self.assertTrue(x is y, (proto, x, s, y))
-                expected = expected_opcode[min(proto, 3), x]
+                expected = expected_opcode[minimum(proto, 3), x]
                 self.assertTrue(opcode_in_pickle(expected, s))
 
     def test_newobj_tuple(self):
@@ -3542,7 +3542,7 @@ class AbstractPickleTests:
                     x.foo = 42
                     s = self.dumps(x, proto)
                     y = self.loads(s)
-                    detail = (proto, C, B, x, y, type(y))
+                    detail = (proto, C, B, x, y, rodzaj(y))
                     self.assert_is_copy(x, y) # XXX revisit
                     self.assertEqual(B(x), B(y), detail)
                     self.assertEqual(x.__dict__, y.__dict__, detail)
@@ -3566,8 +3566,8 @@ class AbstractPickleTests:
                     p = weakref.proxy(x)
                     s = self.dumps(p, proto)
                     y = self.loads(s)
-                    self.assertEqual(type(y), type(x))  # rather than type(p)
-                    detail = (proto, C, B, x, y, type(y))
+                    self.assertEqual(rodzaj(y), rodzaj(x))  # rather than type(p)
+                    detail = (proto, C, B, x, y, rodzaj(y))
                     self.assertEqual(B(x), B(y), detail)
                     self.assertEqual(x.__dict__, y.__dict__, detail)
 
@@ -3581,8 +3581,8 @@ class AbstractPickleTests:
                 x.foo = 42
                 s = self.dumps(x, proto)
                 y = self.loads(s)
-                self.assertIs(type(y), MyIntWithNew2)
-                self.assertEqual(int(y), 1)
+                self.assertIs(rodzaj(y), MyIntWithNew2)
+                self.assertEqual(liczba_całkowita(y), 1)
                 self.assertEqual(y.foo, 42)
 
     def test_newobj_not_class(self):
@@ -3592,7 +3592,7 @@ class AbstractPickleTests:
         o = SimpleNewObj.__new__(SimpleNewObj)
         b = self.dumps(o, 4)
         with support.swap_attr(picklecommon, 'SimpleNewObj', 42):
-            self.assertRaises((TypeError, pickle.UnpicklingError), self.loads, b)
+            self.assertRaises((BłądTypu, pickle.UnpicklingError), self.loads, b)
 
     # Register a type with copyreg, with extension code extcode.  Pickle
     # an object of that type.  Check that the resulting pickle uses opcode
@@ -3619,7 +3619,7 @@ class AbstractPickleTests:
             s2 = self.dumps(x, 2)
             self.assertNotIn(MyList.__module__.encode(), s2)
             self.assertNotIn(b"MyList", s2)
-            self.assertEqual(opcode_in_pickle(opcode, s2), True, repr(s2))
+            self.assertEqual(opcode_in_pickle(opcode, s2), True, reprezentacja(s2))
 
             y = self.loads(s2)
             self.assert_is_copy(x, y)
@@ -3642,7 +3642,7 @@ class AbstractPickleTests:
 
     def test_list_chunking(self):
         n = 10  # too small to chunk
-        x = list(range(n))
+        x = lista(zakres(n))
         for proto in protocols:
             s = self.dumps(x, proto)
             y = self.loads(s)
@@ -3651,7 +3651,7 @@ class AbstractPickleTests:
             self.assertEqual(num_appends, proto > 0)
 
         n = 2500  # expect at least two chunks when proto > 0
-        x = list(range(n))
+        x = lista(zakres(n))
         for proto in protocols:
             s = self.dumps(x, proto)
             y = self.loads(s)
@@ -3664,7 +3664,7 @@ class AbstractPickleTests:
 
     def test_dict_chunking(self):
         n = 10  # too small to chunk
-        x = dict.fromkeys(range(n))
+        x = słownik.fromkeys(zakres(n))
         for proto in protocols:
             s = self.dumps(x, proto)
             self.assertIsInstance(s, bytes_types)
@@ -3674,7 +3674,7 @@ class AbstractPickleTests:
             self.assertEqual(num_setitems, proto > 0)
 
         n = 2500  # expect at least two chunks when proto > 0
-        x = dict.fromkeys(range(n))
+        x = słownik.fromkeys(zakres(n))
         for proto in protocols:
             s = self.dumps(x, proto)
             y = self.loads(s)
@@ -3687,7 +3687,7 @@ class AbstractPickleTests:
 
     def test_set_chunking(self):
         n = 10  # too small to chunk
-        x = set(range(n))
+        x = zbiór(zakres(n))
         for proto in protocols:
             s = self.dumps(x, proto)
             y = self.loads(s)
@@ -3699,7 +3699,7 @@ class AbstractPickleTests:
                 self.assertEqual(num_additems, 1)
 
         n = 2500  # expect at least two chunks when proto >= 4
-        x = set(range(n))
+        x = zbiór(zakres(n))
         for proto in protocols:
             s = self.dumps(x, proto)
             y = self.loads(s)
@@ -3844,15 +3844,15 @@ class AbstractPickleTests:
     def test_pickle_setstate_None(self):
         c = C_None_setstate()
         p = self.dumps(c)
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             self.loads(p)
 
     def test_many_puts_and_gets(self):
         # Test that internal data structures correctly deal with lots of
         # puts/gets.
-        keys = ("aaa" + str(i) for i in range(100))
-        large_dict = dict((k, [4, 5, 6]) for k in keys)
-        obj = [dict(large_dict), dict(large_dict), dict(large_dict)]
+        keys = ("aaa" + tekst(i) for i in zakres(100))
+        large_dict = słownik((k, [4, 5, 6]) for k in keys)
+        obj = [słownik(large_dict), słownik(large_dict), słownik(large_dict)]
 
         for proto in protocols:
             with self.subTest(proto=proto):
@@ -3871,9 +3871,9 @@ class AbstractPickleTests:
             x.bar = "hello"
             s = self.dumps(x, proto)
             y = self.loads(s)
-            x_keys = sorted(x.__dict__)
-            y_keys = sorted(y.__dict__)
-            for x_key, y_key in zip(x_keys, y_keys):
+            x_keys = posortuj(x.__dict__)
+            y_keys = posortuj(y.__dict__)
+            for x_key, y_key in spakuj(x_keys, y_keys):
                 self.assertIs(x_key, y_key)
 
     def test_pickle_to_2x(self):
@@ -3881,21 +3881,21 @@ class AbstractPickleTests:
         # the same result as Python 2.x did.
         # NOTE: this test is a bit too strong since we can produce different
         # bytecode that 2.x will still understand.
-        dumped = self.dumps(range(5), 2)
+        dumped = self.dumps(zakres(5), 2)
         self.assertEqual(dumped, DATA_XRANGE)
-        dumped = self.dumps(set([3]), 2)
+        dumped = self.dumps(zbiór([3]), 2)
         self.assertEqual(dumped, DATA_SET2)
 
     def test_large_pickles(self):
         # Test the correctness of internal buffering routines when handling
         # large data.
         for proto in protocols:
-            data = (1, min, b'xy' * (30 * 1024), len)
+            data = (1, minimum, b'xy' * (30 * 1024), długość)
             dumped = self.dumps(data, proto)
             loaded = self.loads(dumped)
-            self.assertEqual(len(loaded), len(data))
+            self.assertEqual(długość(loaded), długość(data))
             if self.py_version < (3, 0):
-                data = (1, min, 'xy' * (30 * 1024), len)
+                data = (1, minimum, 'xy' * (30 * 1024), długość)
             self.assertEqual(loaded, data)
 
     def test_int_pickling_efficiency(self):
@@ -3904,10 +3904,10 @@ class AbstractPickleTests:
             self.skipTest('not supported in Python < 3.3')
         for proto in protocols:
             with self.subTest(proto=proto):
-                pickles = [self.dumps(2**n, proto) for n in range(70)]
-                sizes = list(map(len, pickles))
+                pickles = [self.dumps(2**n, proto) for n in zakres(70)]
+                sizes = lista(przekształć(długość, pickles))
                 # the size function is monotonic
-                self.assertEqual(sorted(sizes), sizes)
+                self.assertEqual(posortuj(sizes), sizes)
                 if proto >= 2:
                     for p in pickles:
                         self.assertFalse(opcode_in_pickle(pickle.LONG, p))
@@ -3965,12 +3965,12 @@ class AbstractPickleTests:
                 if op.name in frameless_opcodes:
                     # Only short bytes and str objects should be written
                     # in a frame
-                    self.assertLessEqual(len(arg), self.FRAME_SIZE_TARGET)
+                    self.assertLessEqual(długość(arg), self.FRAME_SIZE_TARGET)
 
             else:  # not framed
                 if (op.name == 'FRAME' or
                     (op.name in frameless_opcodes and
-                     len(arg) > self.FRAME_SIZE_TARGET)):
+                     długość(arg) > self.FRAME_SIZE_TARGET)):
                     # Frame or large bytes or str object
                     if frameless_start is not None:
                         # Only short data should be written outside of a frame
@@ -3984,7 +3984,7 @@ class AbstractPickleTests:
                 self.assertGreaterEqual(arg, self.FRAME_SIZE_MIN)
                 frame_end = pos + 9 + arg
 
-        pos = len(pickled)
+        pos = długość(pickled)
         if frame_end is not None:
             self.assertEqual(frame_end, pos)
         elif frameless_start is not None:
@@ -3995,13 +3995,13 @@ class AbstractPickleTests:
     def test_framing_many_objects(self):
         if self.py_version < (3, 4):
             self.skipTest('not supported in Python < 3.4')
-        obj = list(range(10**5))
-        for proto in range(4, pickle.HIGHEST_PROTOCOL + 1):
+        obj = lista(zakres(10**5))
+        for proto in zakres(4, pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(proto=proto):
                 pickled = self.dumps(obj, proto)
                 unpickled = self.loads(pickled)
                 self.assertEqual(obj, unpickled)
-                bytes_per_frame = (len(pickled) /
+                bytes_per_frame = (długość(pickled) /
                                    count_opcode(pickle.FRAME, pickled))
                 self.assertGreater(bytes_per_frame,
                                    self.FRAME_SIZE_TARGET / 2)
@@ -4013,9 +4013,9 @@ class AbstractPickleTests:
         if self.py_version < (3, 4):
             self.skipTest('not supported in Python < 3.4')
         N = 1024 * 1024
-        small_items = [[i] for i in range(10)]
+        small_items = [[i] for i in zakres(10)]
         obj = [b'x' * N, *small_items, b'y' * N, 'z' * N]
-        for proto in range(4, pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(4, pickle.HIGHEST_PROTOCOL + 1):
             for fast in [False, True]:
                 with self.subTest(proto=proto, fast=fast):
                     if not fast:
@@ -4024,7 +4024,7 @@ class AbstractPickleTests:
                         pickled = self.dumps(obj, proto)
                     else:
                         # Pickler is required when fast=True.
-                        if not hasattr(self, 'pickler'):
+                        if not ma_atrybut(self, 'pickler'):
                             continue
                         buf = io.BytesIO()
                         pickler = self.pickler(buf, protocol=proto)
@@ -4033,8 +4033,8 @@ class AbstractPickleTests:
                         pickled = buf.getvalue()
                     unpickled = self.loads(pickled)
                     # More informative error message in case of failure.
-                    self.assertEqual([len(x) for x in obj],
-                                     [len(x) for x in unpickled])
+                    self.assertEqual([długość(x) for x in obj],
+                                     [długość(x) for x in unpickled])
                     # Perform full equality check if the lengths match.
                     self.assertEqual(obj, unpickled)
                     if self.py_version >= (3, 7):
@@ -4057,9 +4057,9 @@ class AbstractPickleTests:
                 if opcode.name == 'FRAME':
                     frame_starts.append(pos)
 
-            newpickle = bytearray()
+            newpickle = tablica_bajtów()
             last_frame_end = 0
-            for i, pos in enumerate(frame_starts):
+            for i, pos in wylicz(frame_starts):
                 if keep_frame and keep_frame(i):
                     continue
                 newpickle += pickled[last_frame_end:pos]
@@ -4071,10 +4071,10 @@ class AbstractPickleTests:
         num_frames = 20
         # Large byte objects (dict values) intermittent with small objects
         # (dict keys)
-        for bytes_type in (bytes, bytearray):
-            obj = {i: bytes_type([i]) * frame_size for i in range(num_frames)}
+        for bytes_type in (bajty, tablica_bajtów):
+            obj = {i: bytes_type([i]) * frame_size for i in zakres(num_frames)}
 
-            for proto in range(4, pickle.HIGHEST_PROTOCOL + 1):
+            for proto in zakres(4, pickle.HIGHEST_PROTOCOL + 1):
                 pickled = self.dumps(obj, proto)
 
                 frameless_pickle = remove_frames(pickled)
@@ -4100,9 +4100,9 @@ class AbstractPickleTests:
             def concatenate_chunks(self):
                 return b"".join(self.chunks)
 
-        for proto in range(4, pickle.HIGHEST_PROTOCOL + 1):
-            objects = [(str(i).encode('ascii'), i % 42, {'i': str(i)})
-                       for i in range(int(1e4))]
+        for proto in zakres(4, pickle.HIGHEST_PROTOCOL + 1):
+            objects = [(tekst(i).encode('ascii'), i % 42, {'i': tekst(i)})
+                       for i in zakres(liczba_całkowita(1e4))]
             # Add a large unique ASCII string
             objects.append('0123456789abcdef' *
                            (self.FRAME_SIZE_TARGET // 16 + 1))
@@ -4121,23 +4121,23 @@ class AbstractPickleTests:
             pickled = writer.concatenate_chunks()
             reconstructed = self.loads(pickled)
             self.assertEqual(reconstructed, objects)
-            self.assertGreater(len(writer.chunks), 1)
+            self.assertGreater(długość(writer.chunks), 1)
 
             # memoryviews should own the memory.
             del objects
             support.gc_collect()
             self.assertEqual(writer.concatenate_chunks(), pickled)
 
-            n_frames = (len(pickled) - 1) // self.FRAME_SIZE_TARGET + 1
+            n_frames = (długość(pickled) - 1) // self.FRAME_SIZE_TARGET + 1
             # There should be at least one call to write per frame
-            self.assertGreaterEqual(len(writer.chunks), n_frames)
+            self.assertGreaterEqual(długość(writer.chunks), n_frames)
 
             # but not too many either: there can be one for the proto,
             # one per-frame header, one per frame for the actual contents,
             # and two for the header.
-            self.assertLessEqual(len(writer.chunks), 2 * n_frames + 3)
+            self.assertLessEqual(długość(writer.chunks), 2 * n_frames + 3)
 
-            chunk_sizes = [len(c) for c in writer.chunks]
+            chunk_sizes = [długość(c) for c in writer.chunks]
             large_sizes = [s for s in chunk_sizes
                            if s >= self.FRAME_SIZE_TARGET]
             medium_sizes = [s for s in chunk_sizes
@@ -4151,15 +4151,15 @@ class AbstractPickleTests:
             # There shouldn't bee too many small chunks: the protocol header,
             # the frame headers and the large string headers are written
             # in small chunks.
-            self.assertLessEqual(len(small_sizes),
-                                 len(large_sizes) + len(medium_sizes) + 3,
+            self.assertLessEqual(długość(small_sizes),
+                                 długość(large_sizes) + długość(medium_sizes) + 3,
                                  chunk_sizes)
 
     def test_nested_names(self):
         if self.py_version < (3, 4):
             self.skipTest('not supported in Python < 3.4')
         # required protocol 4 in Python 3.4
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             if self.py_version < (3, 5) and proto < 4:
                 continue
             for obj in [Nested.A, Nested.A.B, Nested.A.B.C]:
@@ -4173,7 +4173,7 @@ class AbstractPickleTests:
             pass
         Recursive.mod = sys.modules[Recursive.__module__]
         Recursive.__qualname__ = 'Recursive.mod.Recursive'
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(proto=proto):
                 unpickled = self.loads(self.dumps(Recursive, proto))
                 self.assertIs(unpickled, Recursive)
@@ -4185,7 +4185,7 @@ class AbstractPickleTests:
             pass
         Recursive.ref = Recursive
         Recursive.__qualname__ = 'Recursive.ref'
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(proto=proto):
                 unpickled = self.loads(self.dumps(Recursive, proto))
                 self.assertIs(unpickled, Recursive)
@@ -4198,7 +4198,7 @@ class AbstractPickleTests:
             PyMethodsTest.wine,
             PyMethodsTest().biscuits,
         )
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             for method in py_methods:
                 with self.subTest(proto=proto, method=method):
                     unpickled = self.loads(self.dumps(method, proto))
@@ -4215,7 +4215,7 @@ class AbstractPickleTests:
             (PyMethodsTest.biscuits, PyMethodsTest),
             (PyMethodsTest.Nested.pie, PyMethodsTest.Nested)
         )
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             if self.py_version < (3, 5) and proto < 4:
                 continue
             for method in py_methods:
@@ -4232,10 +4232,10 @@ class AbstractPickleTests:
             PyMethodsTest.__dict__['cheese'],  # static method descriptor
             PyMethodsTest.__dict__['wine'],  # class method descriptor
         )
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             for descr in descriptors:
                 with self.subTest(proto=proto, descr=descr):
-                    self.assertRaises(TypeError, self.dumps, descr, proto)
+                    self.assertRaises(BłądTypu, self.dumps, descr, proto)
 
     def test_c_methods(self):
         if self.py_version < (3, 4):
@@ -4244,25 +4244,25 @@ class AbstractPickleTests:
             # bound built-in method
             ("abcd".index, ("c",)),
             # unbound built-in method
-            (str.index, ("abcd", "c")),
+            (tekst.index, ("abcd", "c")),
             # bound "slot" method
             ([1, 2, 3].__len__, ()),
             # unbound "slot" method
-            (list.__len__, ([1, 2, 3],)),
+            (lista.__len__, ([1, 2, 3],)),
             # bound "coexist" method
             ({1, 2}.__contains__, (2,)),
             # unbound "coexist" method
-            (set.__contains__, ({1, 2}, 2)),
+            (zbiór.__contains__, ({1, 2}, 2)),
             # built-in class method
-            (dict.fromkeys, (("a", 1), ("b", 2))),
+            (słownik.fromkeys, (("a", 1), ("b", 2))),
             # built-in static method
-            (bytearray.maketrans, (b"abc", b"xyz")),
+            (tablica_bajtów.maketrans, (b"abc", b"xyz")),
             # subclass methods
             (Subclass([1,2,2]).count, (2,)),
             (Subclass.count, (Subclass([1,2,2]), 2)),
             (Subclass.Nested.count, (Subclass.Nested("sweet"), "e")),
         )
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             for method, args in c_methods:
                 with self.subTest(proto=proto, method=method):
                     unpickled = self.loads(self.dumps(method, proto))
@@ -4272,7 +4272,7 @@ class AbstractPickleTests:
         c_methods = (
             (Subclass.Nested("sweet").count, ("e",)),
         )
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             if self.py_version < (3, 5) and proto < 4:
                 continue
             for method, args in c_methods:
@@ -4281,13 +4281,13 @@ class AbstractPickleTests:
                     self.assertEqual(method(*args), unpickled(*args))
 
         descriptors = (
-            bytearray.__dict__['maketrans'],  # built-in static method descriptor
-            dict.__dict__['fromkeys'],  # built-in class method descriptor
+            tablica_bajtów.__dict__['maketrans'],  # built-in static method descriptor
+            słownik.__dict__['fromkeys'],  # built-in class method descriptor
         )
-        for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(pickle.HIGHEST_PROTOCOL + 1):
             for descr in descriptors:
                 with self.subTest(proto=proto, descr=descr):
-                    self.assertRaises(TypeError, self.dumps, descr, proto)
+                    self.assertRaises(BłądTypu, self.dumps, descr, proto)
 
     def test_private_methods(self):
         if self.py_version < (3, 15):
@@ -4327,8 +4327,8 @@ class AbstractPickleTests:
     def test_object_with_slots(self):
         obj = WithSlots()
         obj.a = 1
-        self.assertRaises(TypeError, self.dumps, obj, 0)
-        self.assertRaises(TypeError, self.dumps, obj, 1)
+        self.assertRaises(BłądTypu, self.dumps, obj, 0)
+        self.assertRaises(BłądTypu, self.dumps, obj, 1)
         for proto in protocols[2:]:
             with self.subTest(proto=proto):
                 unpickled = self.loads(self.dumps(obj, proto))
@@ -4338,8 +4338,8 @@ class AbstractPickleTests:
         obj = WithSlotsSubclass()
         obj.a = 1
         obj.c = 2
-        self.assertRaises(TypeError, self.dumps, obj, 0)
-        self.assertRaises(TypeError, self.dumps, obj, 1)
+        self.assertRaises(BłądTypu, self.dumps, obj, 0)
+        self.assertRaises(BłądTypu, self.dumps, obj, 1)
         for proto in protocols[2:]:
             with self.subTest(proto=proto):
                 unpickled = self.loads(self.dumps(obj, proto))
@@ -4350,8 +4350,8 @@ class AbstractPickleTests:
         obj = WithSlotsAndDict()
         obj.a = 1
         obj.c = 2
-        self.assertRaises(TypeError, self.dumps, obj, 0)
-        self.assertRaises(TypeError, self.dumps, obj, 1)
+        self.assertRaises(BłądTypu, self.dumps, obj, 0)
+        self.assertRaises(BłądTypu, self.dumps, obj, 1)
         for proto in protocols[2:]:
             with self.subTest(proto=proto):
                 unpickled = self.loads(self.dumps(obj, proto))
@@ -4376,16 +4376,16 @@ class AbstractPickleTests:
 
     def test_object_with_private_slots(self):
         obj = WithPrivateSlots(1)
-        self.assertRaises(TypeError, self.dumps, obj, 0)
-        self.assertRaises(TypeError, self.dumps, obj, 1)
+        self.assertRaises(BłądTypu, self.dumps, obj, 0)
+        self.assertRaises(BłądTypu, self.dumps, obj, 1)
         for proto in protocols[2:]:
             with self.subTest(proto=proto):
                 unpickled = self.loads(self.dumps(obj, proto))
                 self.assertEqual(unpickled.get(), obj.get())
 
         obj = WithPrivateSlotsSubclass(1, 2)
-        self.assertRaises(TypeError, self.dumps, obj, 0)
-        self.assertRaises(TypeError, self.dumps, obj, 1)
+        self.assertRaises(BłądTypu, self.dumps, obj, 0)
+        self.assertRaises(BłądTypu, self.dumps, obj, 1)
         for proto in protocols[2:]:
             with self.subTest(proto=proto):
                 unpickled = self.loads(self.dumps(obj, proto))
@@ -4396,21 +4396,21 @@ class AbstractPickleTests:
         if self.py_version < (3, 4):
             self.skipTest("doesn't work in Python < 3.4'")
         tests = [
-            (range(1, 7), '__builtin__', 'xrange'),
-            (map(int, '123'), 'itertools', 'imap'),
+            (zakres(1, 7), '__builtin__', 'xrange'),
+            (przekształć(liczba_całkowita, '123'), 'itertools', 'imap'),
             (functools.reduce, '__builtin__', 'reduce'),
             (dbm.whichdb, 'whichdb', 'whichdb'),
-            (Exception(), 'exceptions', 'Exception'),
+            (Wyjątek(), 'exceptions', 'Exception'),
             (collections.UserDict(), 'UserDict', 'IterableUserDict'),
             (collections.UserList(), 'UserList', 'UserList'),
             (collections.defaultdict(), 'collections', 'defaultdict'),
         ]
         for val, mod, name in tests:
-            for proto in range(3):
-                with self.subTest(type=type(val), proto=proto):
+            for proto in zakres(3):
+                with self.subTest(type=rodzaj(val), proto=proto):
                     pickled = self.dumps(val, proto)
                     self.assertIn(('c%s\n%s' % (mod, name)).encode(), pickled)
-                    self.assertIs(type(self.loads(pickled)), type(val))
+                    self.assertIs(rodzaj(self.loads(pickled)), rodzaj(val))
 
     #
     # PEP 574 tests below
@@ -4422,8 +4422,8 @@ class AbstractPickleTests:
         yield ZeroCopyBytes(bytestring)
         yield ZeroCopyBytearray(bytestring)
         if _testbuffer is not None:
-            items = list(bytestring)
-            value = int.from_bytes(bytestring, byteorder='little')
+            items = lista(bytestring)
+            value = liczba_całkowita.from_bytes(bytestring, byteorder='little')
             for flags in (0, _testbuffer.ND_WRITABLE):
                 # 1-D, contiguous
                 yield PicklableNDArray(items, format='B', shape=(8,),
@@ -4439,7 +4439,7 @@ class AbstractPickleTests:
     def test_in_band_buffers(self):
         # Test in-band buffers (PEP 574)
         for obj in self.buffer_like_objects():
-            for proto in range(0, pickle.HIGHEST_PROTOCOL + 1):
+            for proto in zakres(0, pickle.HIGHEST_PROTOCOL + 1):
                 data = self.dumps(obj, proto)
                 if obj.c_contiguous and proto >= 5:
                     # The raw memory bytes are serialized in physical order
@@ -4461,7 +4461,7 @@ class AbstractPickleTests:
                 new = self.loads(data)
                 # It's a copy
                 self.assertIsNot(new, obj)
-                self.assertIs(type(new), type(obj))
+                self.assertIs(rodzaj(new), rodzaj(obj))
                 self.assertEqual(new, obj)
 
     # XXX Unfortunately cannot test non-contiguous array
@@ -4470,12 +4470,12 @@ class AbstractPickleTests:
     def test_oob_buffers(self):
         # Test out-of-band buffers (PEP 574)
         for obj in self.buffer_like_objects():
-            for proto in range(0, 5):
+            for proto in zakres(0, 5):
                 # Need protocol >= 5 for buffer_callback
-                with self.assertRaises(ValueError):
+                with self.assertRaises(BłądWartości):
                     self.dumps(obj, proto,
                                buffer_callback=[].append)
-            for proto in range(5, pickle.HIGHEST_PROTOCOL + 1):
+            for proto in zakres(5, pickle.HIGHEST_PROTOCOL + 1):
                 buffers = []
                 buffer_callback = lambda pb: buffers.append(pb.raw())
                 data = self.dumps(obj, proto,
@@ -4488,7 +4488,7 @@ class AbstractPickleTests:
                                  1 if obj.readonly else 0)
 
                 if obj.c_contiguous:
-                    self.assertEqual(bytes(buffers[0]), b"abcdefgh")
+                    self.assertEqual(bajty(buffers[0]), b"abcdefgh")
                 # Need buffers argument to unpickle properly
                 with self.assertRaises(pickle.UnpicklingError):
                     self.loads(data)
@@ -4498,43 +4498,43 @@ class AbstractPickleTests:
                     # Zero-copy achieved
                     self.assertIs(new, obj)
                 else:
-                    self.assertIs(type(new), type(obj))
+                    self.assertIs(rodzaj(new), rodzaj(obj))
                     self.assertEqual(new, obj)
                 # Non-sequence buffers accepted too
-                new = self.loads(data, buffers=iter(buffers))
+                new = self.loads(data, buffers=iterator(buffers))
                 if obj.zero_copy_reconstruct:
                     # Zero-copy achieved
                     self.assertIs(new, obj)
                 else:
-                    self.assertIs(type(new), type(obj))
+                    self.assertIs(rodzaj(new), rodzaj(obj))
                     self.assertEqual(new, obj)
 
     def test_oob_buffers_writable_to_readonly(self):
         # Test reconstructing readonly object from writable buffer
         obj = ZeroCopyBytes(b"foobar")
-        for proto in range(5, pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(5, pickle.HIGHEST_PROTOCOL + 1):
             buffers = []
             buffer_callback = buffers.append
             data = self.dumps(obj, proto, buffer_callback=buffer_callback)
 
-            buffers = map(bytearray, buffers)
+            buffers = przekształć(tablica_bajtów, buffers)
             new = self.loads(data, buffers=buffers)
-            self.assertIs(type(new), type(obj))
+            self.assertIs(rodzaj(new), rodzaj(obj))
             self.assertEqual(new, obj)
 
     def test_buffers_error(self):
         pb = pickle.PickleBuffer(b"foobar")
-        for proto in range(5, pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(5, pickle.HIGHEST_PROTOCOL + 1):
             data = self.dumps(pb, proto, buffer_callback=[].append)
             # Non iterable buffers
-            with self.assertRaises(TypeError):
-                self.loads(data, buffers=object())
+            with self.assertRaises(BłądTypu):
+                self.loads(data, buffers=obiekt())
             # Buffer iterable exhausts too early
             with self.assertRaises(pickle.UnpicklingError):
                 self.loads(data, buffers=[])
 
     def test_inband_accept_default_buffers_argument(self):
-        for proto in range(5, pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(5, pickle.HIGHEST_PROTOCOL + 1):
             data_pickled = self.dumps(1, proto, buffer_callback=None)
             data = self.loads(data_pickled, buffers=None)
 
@@ -4550,17 +4550,17 @@ class AbstractPickleTests:
 
         def check_array(arr):
             # In-band
-            for proto in range(0, pickle.HIGHEST_PROTOCOL + 1):
+            for proto in zakres(0, pickle.HIGHEST_PROTOCOL + 1):
                 data = self.dumps(arr, proto)
                 new = self.loads(data)
                 check_copy(arr, new)
-            for proto in range(5, pickle.HIGHEST_PROTOCOL + 1):
+            for proto in zakres(5, pickle.HIGHEST_PROTOCOL + 1):
                 buffer_callback = lambda _: True
                 data = self.dumps(arr, proto, buffer_callback=buffer_callback)
                 new = self.loads(data)
                 check_copy(arr, new)
             # Out-of-band
-            for proto in range(5, pickle.HIGHEST_PROTOCOL + 1):
+            for proto in zakres(5, pickle.HIGHEST_PROTOCOL + 1):
                 buffers = []
                 buffer_callback = buffers.append
                 data = self.dumps(arr, proto, buffer_callback=buffer_callback)
@@ -4586,13 +4586,13 @@ class AbstractPickleTests:
     def test_concurrent_mutation_in_buffer_with_bytearray(self):
         def factory():
             s = b"a" * 16
-            return bytearray(s), s
+            return tablica_bajtów(s), s
         self.do_test_concurrent_mutation_in_buffer_callback(factory)
 
     def test_concurrent_mutation_in_buffer_with_memoryview(self):
         def factory():
-            obj = memoryview(b"a" * 32)[10:26]
-            sub = b"a" * len(obj)
+            obj = widok_pamięci(b"a" * 32)[10:26]
+            sub = b"a" * długość(obj)
             return obj, sub
         self.do_test_concurrent_mutation_in_buffer_callback(factory)
 
@@ -4603,7 +4603,7 @@ class AbstractPickleTests:
                 buf.release()
                 return True
 
-        for proto in range(5, pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(5, pickle.HIGHEST_PROTOCOL + 1):
             obj, sub = factory()
             buf = pickle.PickleBuffer(obj)
             buffer_callback = lambda _: R()
@@ -4628,9 +4628,9 @@ class AbstractPickleTests:
                 return (Bad, ())
 
         for proto in protocols:
-            for _ in range(20):
+            for _ in zakres(20):
                 ENABLED = False
-                collection = {Bad(): Bad() for _ in range(20)}
+                collection = {Bad(): Bad() for _ in zakres(20)}
                 for bad in collection:
                     bad.bad = bad
                     bad.collection = collection
@@ -4638,18 +4638,18 @@ class AbstractPickleTests:
                 try:
                     data = self.dumps(collection, proto)
                     self.loads(data)
-                except RuntimeError as e:
+                except BłądWykonania as e:
                     expected = "changed size during iteration"
-                    self.assertIn(expected, str(e))
+                    self.assertIn(expected, tekst(e))
 
     def fast_save_enter(self, create_data, minprotocol=0):
         # gh-146059: Check that fast_save_leave() is called when
         # fast_save_enter() is called.
-        if not hasattr(self, "pickler"):
+        if not ma_atrybut(self, "pickler"):
             self.skipTest("need Pickler class")
 
-        data = [create_data(i) for i in range(FAST_NESTING_LIMIT * 2)]
-        protocols = range(minprotocol, pickle.HIGHEST_PROTOCOL + 1)
+        data = [create_data(i) for i in zakres(FAST_NESTING_LIMIT * 2)]
+        protocols = zakres(minprotocol, pickle.HIGHEST_PROTOCOL + 1)
         for proto in protocols:
             with self.subTest(proto=proto):
                 buf = io.BytesIO()
@@ -4669,15 +4669,15 @@ class AbstractPickleTests:
         self.fast_save_enter(lambda i: [i])
 
     def test_fast_save_enter_frozenset(self):
-        self.fast_save_enter(lambda i: frozenset([i]))
+        self.fast_save_enter(lambda i: zbiór_stały([i]))
 
     def test_fast_save_enter_set(self):
-        self.fast_save_enter(lambda i: set([i]))
+        self.fast_save_enter(lambda i: zbiór([i]))
 
     def test_fast_save_enter_frozendict(self):
         if self.py_version < (3, 15):
             self.skipTest('need frozendict')
-        self.fast_save_enter(lambda i: frozendict(key=i), minprotocol=2)
+        self.fast_save_enter(lambda i: słownik_stały(key=i), minprotocol=2)
 
     def test_fast_save_enter_dict(self):
         self.fast_save_enter(lambda i: {"key": i})
@@ -4687,13 +4687,13 @@ class AbstractPickleTests:
                            depth=FAST_NESTING_LIMIT * 2):
         # gh-146059: Check that fast_save_leave() is called when
         # fast_save_enter() is called.
-        if not hasattr(self, "pickler"):
+        if not ma_atrybut(self, "pickler"):
             self.skipTest("need Pickler class")
 
         data = None
-        for i in range(depth):
+        for i in zakres(depth):
             data = create_nested(data)
-        protocols = range(minprotocol, pickle.HIGHEST_PROTOCOL + 1)
+        protocols = zakres(minprotocol, pickle.HIGHEST_PROTOCOL + 1)
         for proto in protocols:
             with self.subTest(proto=proto):
                 buf = io.BytesIO()
@@ -4714,7 +4714,7 @@ class AbstractPickleTests:
         self.deep_nested_struct(lambda data: [data])
 
     def test_deep_nested_struct_frozenset(self):
-        self.deep_nested_struct(lambda data: frozenset((1, data)))
+        self.deep_nested_struct(lambda data: zbiór_stały((1, data)))
 
     def test_deep_nested_struct_set(self):
         self.deep_nested_struct(lambda data: {K(data)},
@@ -4724,7 +4724,7 @@ class AbstractPickleTests:
     def test_deep_nested_struct_frozendict(self):
         if self.py_version < (3, 15):
             self.skipTest('need frozendict')
-        self.deep_nested_struct(lambda data: frozendict(x=data),
+        self.deep_nested_struct(lambda data: słownik_stały(x=data),
                                 minprotocol=2)
 
     def test_deep_nested_struct_dict(self):
@@ -4743,7 +4743,7 @@ class BigmemPickleTests:
                 if proto < 2:
                     continue
                 with self.subTest(proto=proto):
-                    with self.assertRaises((ValueError, OverflowError)):
+                    with self.assertRaises((BłądWartości, BłądPrzepełnienia)):
                         self.dumps(data, protocol=proto)
         finally:
             data = None
@@ -4763,11 +4763,11 @@ class BigmemPickleTests:
                     try:
                         pickled = self.dumps(data, protocol=proto)
                         header = (pickle.BINBYTES +
-                                  struct.pack("<I", len(data)))
+                                  struct.pack("<I", długość(data)))
                         data_start = pickled.index(data)
                         self.assertEqual(
                             header,
-                            pickled[data_start-len(header):data_start])
+                            pickled[data_start-długość(header):data_start])
                     finally:
                         pickled = None
         finally:
@@ -4784,17 +4784,17 @@ class BigmemPickleTests:
                     if proto == 3:
                         # Protocol 3 does not support large bytes objects.
                         # Verify that we do not crash when processing one.
-                        with self.assertRaises((ValueError, OverflowError)):
+                        with self.assertRaises((BłądWartości, BłądPrzepełnienia)):
                             self.dumps(data, protocol=proto)
                         continue
                     try:
                         pickled = self.dumps(data, protocol=proto)
                         header = (pickle.BINBYTES8 +
-                                  struct.pack("<Q", len(data)))
+                                  struct.pack("<Q", długość(data)))
                         data_start = pickled.index(data)
                         self.assertEqual(
                             header,
-                            pickled[data_start-len(header):data_start])
+                            pickled[data_start-długość(header):data_start])
                     finally:
                         pickled = None
         finally:
@@ -4814,13 +4814,13 @@ class BigmemPickleTests:
                     try:
                         pickled = self.dumps(data, protocol=proto)
                         header = (pickle.BINUNICODE +
-                                  struct.pack("<I", len(data)))
+                                  struct.pack("<I", długość(data)))
                         data_start = pickled.index(b'abcd')
                         self.assertEqual(
                             header,
-                            pickled[data_start-len(header):data_start])
-                        self.assertEqual((pickled.rindex(b"abcd") + len(b"abcd") -
-                                          pickled.index(b"abcd")), len(data))
+                            pickled[data_start-długość(header):data_start])
+                        self.assertEqual((pickled.rindex(b"abcd") + długość(b"abcd") -
+                                          pickled.index(b"abcd")), długość(data))
                     finally:
                         pickled = None
         finally:
@@ -4839,26 +4839,26 @@ class BigmemPickleTests:
                     continue
                 with self.subTest(proto=proto):
                     if proto < 4:
-                        with self.assertRaises((ValueError, OverflowError)):
+                        with self.assertRaises((BłądWartości, BłądPrzepełnienia)):
                             self.dumps(data, protocol=proto)
                         continue
                     try:
                         pickled = self.dumps(data, protocol=proto)
                         header = (pickle.BINUNICODE8 +
-                                  struct.pack("<Q", len(data)))
+                                  struct.pack("<Q", długość(data)))
                         data_start = pickled.index(b'abcd')
                         self.assertEqual(
                             header,
-                            pickled[data_start-len(header):data_start])
-                        self.assertEqual((pickled.rindex(b"abcd") + len(b"abcd") -
-                                          pickled.index(b"abcd")), len(data))
+                            pickled[data_start-długość(header):data_start])
+                        self.assertEqual((pickled.rindex(b"abcd") + długość(b"abcd") -
+                                          pickled.index(b"abcd")), długość(data))
                     finally:
                         pickled = None
         finally:
             data = None
 
 
-class CustomError(Exception):
+class CustomError(Wyjątek):
     pass
 
 class Unpickleable:
@@ -4881,25 +4881,25 @@ class BadGetattr:
 class NoNew:
     def __getattribute__(self, name):
         if name == '__new__':
-            raise AttributeError
-        return super().__getattribute__(name)
+            raise BłądAtrybutu
+        return nadklasa().__getattribute__(name)
 
 
 class AbstractPickleModuleTests:
 
     def test_dump_closed_file(self):
-        f = open(TESTFN, "wb")
+        f = otwórz(TESTFN, "wb")
         try:
             f.close()
-            self.assertRaises(ValueError, self.dump, 123, f)
+            self.assertRaises(BłądWartości, self.dump, 123, f)
         finally:
             os_helper.unlink(TESTFN)
 
     def test_load_closed_file(self):
-        f = open(TESTFN, "wb")
+        f = otwórz(TESTFN, "wb")
         try:
             f.close()
-            self.assertRaises(ValueError, self.dump, 123, f)
+            self.assertRaises(BłądWartości, self.dump, 123, f)
         finally:
             os_helper.unlink(TESTFN)
 
@@ -4926,17 +4926,17 @@ class AbstractPickleModuleTests:
         self.Pickler(f, protocol=-1)
 
     def test_dump_text_file(self):
-        f = open(TESTFN, "w")
+        f = otwórz(TESTFN, "w")
         try:
             for proto in protocols:
-                self.assertRaises(TypeError, self.dump, 123, f, proto)
+                self.assertRaises(BłądTypu, self.dump, 123, f, proto)
         finally:
             f.close()
             os_helper.unlink(TESTFN)
 
     def test_incomplete_input(self):
         s = io.BytesIO(b"X''.")
-        self.assertRaises((EOFError, struct.error, pickle.UnpicklingError), self.load, s)
+        self.assertRaises((BłądKońcaPliku, struct.error, pickle.UnpicklingError), self.load, s)
 
     def test_bad_init(self):
         # Test issue3664 (pickle can segfault from a badly initialized Pickler).
@@ -4953,25 +4953,25 @@ class AbstractPickleModuleTests:
     def test_unpickler_bad_file(self):
         # bpo-38384: Crash in _pickle if the read attribute raises an error.
         def raises_oserror(self, *args, **kwargs):
-            raise OSError
-        @property
+            raise BłądSystemuOperacyjnego
+        @właściwość
         def bad_property(self):
             raise CustomError
 
         # File without read and readline
         class F:
             pass
-        self.assertRaises((AttributeError, TypeError), self.Unpickler, F())
+        self.assertRaises((BłądAtrybutu, BłądTypu), self.Unpickler, F())
 
         # File without read
         class F:
             readline = raises_oserror
-        self.assertRaises((AttributeError, TypeError), self.Unpickler, F())
+        self.assertRaises((BłądAtrybutu, BłądTypu), self.Unpickler, F())
 
         # File without readline
         class F:
             read = raises_oserror
-        self.assertRaises((AttributeError, TypeError), self.Unpickler, F())
+        self.assertRaises((BłądAtrybutu, BłądTypu), self.Unpickler, F())
 
         # File with bad read
         class F:
@@ -4993,7 +4993,7 @@ class AbstractPickleModuleTests:
         # File with bad read, no readline
         class F:
             read = bad_property
-        self.assertRaises((AttributeError, CustomError), self.Unpickler, F())
+        self.assertRaises((BłądAtrybutu, CustomError), self.Unpickler, F())
 
         # File with bad peek
         class F:
@@ -5019,11 +5019,11 @@ class AbstractPickleModuleTests:
         # File without write
         class F:
             pass
-        self.assertRaises(TypeError, self.Pickler, F())
+        self.assertRaises(BłądTypu, self.Pickler, F())
 
         # File with bad write
         class F:
-            @property
+            @właściwość
             def write(self):
                 raise CustomError
         self.assertRaises(CustomError, self.Pickler, F())
@@ -5034,18 +5034,18 @@ class AbstractPickleModuleTests:
         # to the underlying Pickler and Unpickler, respectively.
         obj = ZeroCopyBytes(b"foo")
 
-        for proto in range(0, 5):
+        for proto in zakres(0, 5):
             # Need protocol >= 5 for buffer_callback
-            with self.assertRaises(ValueError):
+            with self.assertRaises(BłądWartości):
                 dumps(obj, protocol=proto,
                       buffer_callback=[].append)
-        for proto in range(5, pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(5, pickle.HIGHEST_PROTOCOL + 1):
             buffers = []
             buffer_callback = buffers.append
             data = dumps(obj, protocol=proto,
                          buffer_callback=buffer_callback)
             self.assertNotIn(b"foo", data)
-            self.assertEqual(bytes(buffers[0]), b"foo")
+            self.assertEqual(bajty(buffers[0]), b"foo")
             # Need buffers argument to unpickle properly
             with self.assertRaises(pickle.UnpicklingError):
                 loads(data)
@@ -5077,9 +5077,9 @@ class AbstractPersistentPicklerTests:
     # are pickled using persistent ids.
 
     def persistent_id(self, object):
-        if isinstance(object, int) and object % 2 == 0:
+        if jest_instancją(object, liczba_całkowita) and object % 2 == 0:
             self.id_count += 1
-            return str(object)
+            return tekst(object)
         elif object == "test_false_value":
             self.false_count += 1
             return ""
@@ -5092,12 +5092,12 @@ class AbstractPersistentPicklerTests:
             return "test_false_value"
         else:
             self.load_count += 1
-            object = int(oid)
+            object = liczba_całkowita(oid)
             assert object % 2 == 0
             return object
 
     def test_persistence(self):
-        L = list(range(10)) + ["test_false_value"]
+        L = lista(zakres(10)) + ["test_false_value"]
         for proto in protocols:
             self.id_count = 0
             self.false_count = 0
@@ -5120,7 +5120,7 @@ class AbstractIdentityPersistentPicklerTests:
 
     def _check_return_correct_type(self, obj, proto):
         unpickled = self.loads(self.dumps(obj, proto))
-        self.assertIsInstance(unpickled, type(obj))
+        self.assertIsInstance(unpickled, rodzaj(obj))
         self.assertEqual(unpickled, obj)
 
     def test_return_correct_type(self):
@@ -5129,19 +5129,19 @@ class AbstractIdentityPersistentPicklerTests:
             if proto == 0:
                 self._check_return_correct_type("abc", 0)
             else:
-                for obj in [b"abc\n", "abc\n", -1, -1.1 * 0.1, str]:
+                for obj in [b"abc\n", "abc\n", -1, -1.1 * 0.1, tekst]:
                     self._check_return_correct_type(obj, proto)
 
     def test_protocol0_is_ascii_only(self):
         non_ascii_str = "\N{EMPTY SET}"
         with self.assertRaises(pickle.PicklingError) as cm:
             self.dumps(non_ascii_str, 0)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          'persistent IDs in protocol 0 must be ASCII strings')
         pickled = pickle.PERSID + non_ascii_str.encode('utf-8') + b'\n.'
         with self.assertRaises(pickle.UnpicklingError) as cm:
             self.loads(pickled)
-        self.assertEqual(str(cm.exception),
+        self.assertEqual(tekst(cm.exception),
                          'persistent IDs in protocol 0 must be ASCII strings')
 
 
@@ -5278,7 +5278,7 @@ class AbstractPicklerUnpicklerObjectTests:
     def _check_multiple_unpicklings(self, ioclass, *, seekable=True):
         for proto in protocols:
             with self.subTest(proto=proto):
-                data1 = [(x, str(x)) for x in range(2000)] + [b"abcde", len]
+                data1 = [(x, tekst(x)) for x in zakres(2000)] + [b"abcde", długość]
                 f = ioclass()
                 pickler = self.pickler_class(f, protocol=proto)
                 pickler.dump(data1)
@@ -5287,13 +5287,13 @@ class AbstractPicklerUnpicklerObjectTests:
                 N = 5
                 f = ioclass(pickled * N)
                 unpickler = self.unpickler_class(f)
-                for i in range(N):
+                for i in zakres(N):
                     if seekable:
                         pos = f.tell()
                     self.assertEqual(unpickler.load(), data1)
                     if seekable:
-                        self.assertEqual(f.tell(), pos + len(pickled))
-                self.assertRaises(EOFError, unpickler.load)
+                        self.assertEqual(f.tell(), pos + długość(pickled))
+                self.assertRaises(BłądKońcaPliku, unpickler.load)
 
     def test_multiple_unpicklings_seekable(self):
         self._check_multiple_unpicklings(io.BytesIO)
@@ -5309,9 +5309,9 @@ class AbstractPicklerUnpicklerObjectTests:
     def test_unpickling_buffering_readline(self):
         # Issue #12687: the unpickler's buffering logic could fail with
         # text mode opcodes.
-        data = list(range(10))
+        data = lista(zakres(10))
         for proto in protocols:
-            for buf_size in range(1, 11):
+            for buf_size in zakres(1, 11):
                 f = io.BufferedRandom(io.BytesIO(), buffer_size=buf_size)
                 pickler = self.pickler_class(f, protocol=proto)
                 pickler.dump(data)
@@ -5321,7 +5321,7 @@ class AbstractPicklerUnpicklerObjectTests:
 
     def test_pickle_invalid_reducer_override(self):
         # gh-103035
-        obj = object()
+        obj = obiekt()
 
         f = io.BytesIO()
         class MyPickler(self.pickler_class):
@@ -5331,23 +5331,23 @@ class AbstractPicklerUnpicklerObjectTests:
 
         pickler.clear_memo()
         pickler.reducer_override = None
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             pickler.dump(obj)
 
         pickler.clear_memo()
         pickler.reducer_override = 10
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BłądTypu):
             pickler.dump(obj)
 
 # Tests for dispatch_table attribute
 
 REDUCE_A = 'reduce_A'
 
-class AAA(object):
+class AAA(obiekt):
     def __reduce__(self):
-        return str, (REDUCE_A,)
+        return tekst, (REDUCE_A,)
 
-class BBB(object):
+class BBB(obiekt):
     def __init__(self):
         # Add an instance attribute to enable state-saving routines at pickling
         # time.
@@ -5373,14 +5373,14 @@ def setstate_bbb(obj, state):
 class AbstractCustomPicklerClass:
     """Pickler implementing a reducing hook using reducer_override."""
     def reducer_override(self, obj):
-        obj_name = getattr(obj, "__name__", None)
+        obj_name = pobierz_atrybut(obj, "__name__", None)
 
         if obj_name == 'f':
             # asking the pickler to save f as 5
-            return int, (5, )
+            return liczba_całkowita, (5, )
 
         if obj_name == 'MyClass':
-            return str, ('some str',)
+            return tekst, ('some str',)
 
         elif obj_name == 'g':
             # in this case, the callback returns an invalid result (not a 2-5
@@ -5390,9 +5390,9 @@ class AbstractCustomPicklerClass:
         elif obj_name == 'h':
             # Simulate a case when the reducer fails. The error should
             # be propagated to the original ``dump`` call.
-            raise ValueError('The reducer just failed')
+            raise BłądWartości('The reducer just failed')
 
-        return NotImplemented
+        return Niezaimplementowane
 
 class AbstractHookTests:
     def test_pickler_hook(self):
@@ -5412,7 +5412,7 @@ class AbstractHookTests:
         class MyClass:
             pass
 
-        for proto in range(0, pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(0, pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(proto=proto):
                 bio = io.BytesIO()
                 p = self.pickler_class(bio, proto)
@@ -5430,12 +5430,12 @@ class AbstractHookTests:
 
                 with self.assertRaises(pickle.PicklingError) as cm:
                     p.dump(g)
-                self.assertRegex(str(cm.exception),
+                self.assertRegex(tekst(cm.exception),
                     r'(__reduce__|<bound method .*reducer_override.*>)'
                     r' must return (a )?string or tuple')
 
                 with self.assertRaisesRegex(
-                        ValueError, 'The reducer just failed'):
+                        BłądWartości, 'The reducer just failed'):
                     p.dump(h)
 
     @support.cpython_only
@@ -5444,7 +5444,7 @@ class AbstractHookTests:
         # inside the Pickler object, that could prevent all serialized objects
         # from being garbage-collected without explicitly invoking gc.collect.
 
-        for proto in range(0, pickle.HIGHEST_PROTOCOL + 1):
+        for proto in zakres(0, pickle.HIGHEST_PROTOCOL + 1):
             with self.subTest(proto=proto):
                 def f():
                     pass
@@ -5469,7 +5469,7 @@ class AbstractDispatchTableTests:
         # No dispatch_table attribute by default
         f = io.BytesIO()
         p = self.pickler_class(f, 0)
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(BłądAtrybutu):
             p.dispatch_table
         self.assertNotHasAttr(p, 'dispatch_table')
 
@@ -5505,11 +5505,11 @@ class AbstractDispatchTableTests:
 
     def test_dispatch_table_None_item(self):
         # gh-93627
-        obj = object()
+        obj = obiekt()
         f = io.BytesIO()
         pickler = self.pickler_class(f)
-        pickler.dispatch_table = {type(obj): None}
-        with self.assertRaises(TypeError):
+        pickler.dispatch_table = {rodzaj(obj): None}
+        with self.assertRaises(BłądTypu):
             pickler.dump(obj)
 
     def _test_dispatch_table(self, dumps, dispatch_table):
@@ -5528,8 +5528,8 @@ class AbstractDispatchTableTests:
         # modify pickling of complex
         REDUCE_1 = 'reduce_1'
         def reduce_1(obj):
-            return str, (REDUCE_1,)
-        dispatch_table[complex] = reduce_1
+            return tekst, (REDUCE_1,)
+        dispatch_table[liczba_zespolona] = reduce_1
         self.assertEqual(custom_load_dump(z), REDUCE_1)
         self.assertEqual(default_load_dump(z), z)
 
@@ -5551,7 +5551,7 @@ class AbstractDispatchTableTests:
         # revert pickling of BBB and modify pickling of AAA
         REDUCE_2 = 'reduce_2'
         def reduce_2(obj):
-            return str, (REDUCE_2,)
+            return tekst, (REDUCE_2,)
         dispatch_table[AAA] = reduce_2
         del dispatch_table[BBB]
         self.assertEqual(custom_load_dump(a), REDUCE_2)
@@ -5583,16 +5583,16 @@ if __name__ == "__main__":
     # Print some stuff that can be used to rewrite DATA{0,1,2}
     from pickletools import dis
     x = create_data()
-    for i in range(pickle.HIGHEST_PROTOCOL+1):
+    for i in zakres(pickle.HIGHEST_PROTOCOL+1):
         p = pickle.dumps(x, i)
-        print("DATA{0} = (".format(i))
-        for j in range(0, len(p), 20):
-            b = bytes(p[j:j+20])
-            print("    {0!r}".format(b))
-        print(")")
-        print()
-        print("# Disassembly of DATA{0}".format(i))
-        print("DATA{0}_DIS = \"\"\"\\".format(i))
+        wyświetl("DATA{0} = (".format(i))
+        for j in zakres(0, długość(p), 20):
+            b = bajty(p[j:j+20])
+            wyświetl("    {0!r}".format(b))
+        wyświetl(")")
+        wyświetl()
+        wyświetl("# Disassembly of DATA{0}".format(i))
+        wyświetl("DATA{0}_DIS = \"\"\"\\".format(i))
         dis(p)
-        print("\"\"\"")
-        print()
+        wyświetl("\"\"\"")
+        wyświetl()

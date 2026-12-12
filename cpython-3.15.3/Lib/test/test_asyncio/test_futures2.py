@@ -15,14 +15,14 @@ class FutureTests:
     async def test_future_traceback(self):
 
         async def raise_exc():
-            raise TypeError(42)
+            raise BłądTypu(42)
 
         future = self.cls(raise_exc())
 
-        for _ in range(5):
+        for _ in zakres(5):
             try:
                 await future
-            except TypeError as e:
+            except BłądTypu as e:
                 tb = ''.join(traceback.format_tb(e.__traceback__))
                 self.assertEqual(tb.count("await future"), 1)
             else:
@@ -68,7 +68,7 @@ class FutureTests:
         await asyncio.sleep(0)
         self.assertTrue(exc_handler_called)
 
-@unittest.skipUnless(hasattr(tasks, '_CTask'),
+@unittest.skipUnless(ma_atrybut(tasks, '_CTask'),
                        'requires the C _asyncio module')
 class CFutureTests(FutureTests, unittest.IsolatedAsyncioTestCase):
     cls = tasks._CTask
@@ -88,7 +88,7 @@ class FutureReprTests(unittest.IsolatedAsyncioTestCase):
 
         # The repr() call should not raise RecursionError at first.
         waiter = await asyncio.wait_for(asyncio.Task(func()),timeout=10)
-        self.assertIn('...', repr(waiter))
+        self.assertIn('...', reprezentacja(waiter))
 
 
 if __name__ == '__main__':

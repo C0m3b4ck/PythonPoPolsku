@@ -6,7 +6,7 @@ def unique_everseen(iterable, key=None):
     "List unique elements, preserving order. Remember all elements ever seen."
     # unique_everseen('AAAABBBCCDAABBB') --> A B C D
     # unique_everseen('ABBCcAD', str.lower) --> A B C D
-    seen = set()
+    seen = zbiór()
     seen_add = seen.add
     if key is None:
         for element in filterfalse(seen.__contains__, iterable):
@@ -21,7 +21,7 @@ def unique_everseen(iterable, key=None):
 
 
 # copied from more_itertools 8.8
-def always_iterable(obj, base_type=(str, bytes)):
+def always_iterable(obj, base_type=(tekst, bajty)):
     """If *obj* is iterable, return an iterator over its items::
 
         >>> obj = (1, 2, 3)
@@ -63,15 +63,15 @@ def always_iterable(obj, base_type=(str, bytes)):
         ['f', 'o', 'o']
     """
     if obj is None:
-        return iter(())
+        return iterator(())
 
-    if (base_type is not None) and isinstance(obj, base_type):
-        return iter((obj,))
+    if (base_type is not None) and jest_instancją(obj, base_type):
+        return iterator((obj,))
 
     try:
-        return iter(obj)
-    except TypeError:
-        return iter((obj,))
+        return iterator(obj)
+    except BłądTypu:
+        return iterator((obj,))
 
 
 # Copied from more_itertools 10.3
@@ -112,7 +112,7 @@ class bucket:
     """
 
     def __init__(self, iterable, key, validator=None):
-        self._it = iter(iterable)
+        self._it = iterator(iterable)
         self._key = key
         self._cache = defaultdict(deque)
         self._validator = validator or (lambda x: True)
@@ -122,8 +122,8 @@ class bucket:
             return False
 
         try:
-            item = next(self[value])
-        except StopIteration:
+            item = następny(self[value])
+        except ZatrzymanieIteracji:
             return False
         else:
             self._cache[value].appendleft(item)
@@ -146,8 +146,8 @@ class bucket:
             else:
                 while True:
                     try:
-                        item = next(self._it)
-                    except StopIteration:
+                        item = następny(self._it)
+                    except ZatrzymanieIteracji:
                         return
                     item_value = self._key(item)
                     if item_value == value:
@@ -166,6 +166,6 @@ class bucket:
 
     def __getitem__(self, value):
         if not self._validator(value):
-            return iter(())
+            return iterator(())
 
         return self._get_values(value)
